@@ -139,7 +139,7 @@ Szczegóły, w tym cofanie i hasło do przedsionka: [`deploy/wydania/README.md`]
 
 ## Narzędzia agenta
 
-Rejestr `backend/nexus/tools/` liczy **101 narzędzi**. Claude sam decyduje, których użyć
+Rejestr `backend/nexus/tools/` liczy **110 narzędzi**. Claude sam decyduje, których użyć
 i z jakimi parametrami; wbudowane narzędzia CLI są wyłączone.
 
 Wykaz nie jest przepisywany ręcznie w trzech miejscach. `frontend/scripts/narzedzia.py`
@@ -149,7 +149,7 @@ dziedzin” na stronie produktu, strona `/portal/narzedzia` i moduł „Narzędz
 Nowe narzędzie bez przypisanej dziedziny i polskiej nazwy zatrzymuje budowę — dzięki temu
 witryna nie może obiecać czegoś, czego agent nie ma, ani przemilczeć tego, co doszło.
 
-Nie każdy program zainstalowany na serwerze ma swoje narzędzie. Wykaz tego, co jest podpięte, co nie, i ile pracy kosztowałoby domknięcie luki: [`docs/LUKA-NARZEDZI.md`](docs/LUKA-NARZEDZI.md).
+Agent ma do użycia wszystkie programy serwera (ponad 500): najważniejsze przez narzędzia dedykowane, a każdy inny przez `run_program` — w piaskownicy bez sieci, na kopiach plików z rozmowy; spis z przykładami wywołań daje `server_programs`. Które programy zasługują na narzędzie dedykowane, które mają zastrzeżenia (licencje, zgody) i czego `run_program` nie uruchamia: [`docs/LUKA-NARZEDZI.md`](docs/LUKA-NARZEDZI.md). Programy dołożone na serwer, a jeszcze nierozpatrzone, wypisuje diagnostyka (kontrola „programy serwera”) i bramka budowy; po decyzji stan przeglądu zapisuje `python -m nexus.programy_serwera --zapisz`.
 
 ### Rdzeń: pliki, dokumenty, obraz, dźwięk
 
@@ -172,6 +172,15 @@ Nie każdy program zainstalowany na serwerze ma swoje narzędzie. Wykaz tego, co
 | `animate_photo` | Zdjęcie → krótki film z paralaksą 2.5D: mapa głębi rozdziela plany, kamera przesuwa się nad kadrem | Depth Anything V2, LaMa, FFmpeg |
 | `clean_audio` | Usunięcie szumu, wiatru, brumu i pogłosu z nagrania mowy (także ze ścieżki filmu) | DeepFilterNet 3 |
 | `split_audio_tracks` | Rozdzielenie utworu na wokal, perkusję, bas i resztę — albo na wokal i podkład | Demucs (htdemucs) |
+| `generate_image` | Obraz z opisu: zdjęcie produktu, scena, tło, ilustracja; przedmiot ze zdjęcia wzorcowego w nowej scenie; do 4 wariantów | `danaco-obraz`: Z-Image-Turbo, FLUX.2 klein 4B, Qwen-Image (CPU) |
+| `generate_music` | Piosenka z wokalem po polsku, podkład, dżingiel; do 3 wariantów | `danaco-muzyka`: ACE-Step 1.5 turbo (CPU) |
+| `voice_over` | Lektor po polsku z tekstu, liczby i daty słownie, głośność pod internet albo emisję | `danaco-lektor`: Chatterbox Multilingual V3 |
+| `master_audio` | Mastering pod platformę (−14, −16, −23 LUFS, true peak ≤ −1 dBTP), dopasowanie do utworu wzorcowego, raport | `danaco-mastering`: FFmpeg, Matchering |
+| `print_ready_pdf` | PDF/X-4 lub X-1a w CMYK drukarni (FOGRA39/51/52), spady, kontrola krojów i rozdzielczości | `danaco-druk`: Ghostscript, pikepdf (w piaskownicy) |
+| `render_diagram` | Diagram z kodu: architektura, proces, sekwencja, Gantt, mapa myśli, UML → SVG, PNG, PDF | D2, Mermaid, PlantUML, librsvg (w piaskownicy) |
+| `cut_silence` | Wycięcie ciszy i przestojów z nagrania albo filmu | auto-editor |
+| `server_programs` | Spis programów serwera: do czego służy program, kiedy go używać, przykład wywołania, droga dostępu | katalog `/danaco/programy/katalog` |
+| `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy; pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap bez sieci, `xvfb-run` dla programów okienkowych |
 | `write_document` | Raporty i pisma przygotowane przez asystenta (DOCX, PDF, MD, TXT, XLSX, CSV) | python-docx, LibreOffice |
 | `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool |
 | `pdf_split`, `pdf_merge`, `pdf_edit_pages` | Podział, łączenie, kolejność, obrót i usuwanie stron | PyMuPDF |

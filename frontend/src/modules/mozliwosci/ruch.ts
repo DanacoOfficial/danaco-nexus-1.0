@@ -115,6 +115,15 @@ const PRZYPISANIE: Record<string, IdStanu> = {
   site_delete_file: "szuflada",
   site_unpublish: "ostrzezenie",
   calendar_delete: "ostrzezenie",
+  generate_image: "ilustracja",
+  render_diagram: "ilustracja",
+  print_ready_pdf: "czytanie",
+  generate_music: "transkrypcja",
+  voice_over: "transkrypcja",
+  master_audio: "transkrypcja",
+  cut_silence: "transkrypcja",
+  server_programs: "widoki",
+  run_program: "automatyzacja",
 };
 
 const PO_ID = new Map<IdStanu, (typeof STANY)[number]>(STANY.map((nagranie) => [nagranie.id, nagranie]));

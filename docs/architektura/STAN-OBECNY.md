@@ -121,7 +121,7 @@ Rozmiary warstw (stan na dzień dokumentu):
         └────────────────────────────────────────────┘  │
                                                          ▼
                                     ┌───────────────────────────────┐
-                                    │ python -m nexus.mcp_server    │ ← 101 narzędzi
+                                    │ python -m nexus.mcp_server    │ ← 110 narzędzi
                                     │ (poza piaskownicą: kod i baza)│
                                     └───────────────────────────────┘
                     │

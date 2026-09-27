@@ -107,11 +107,13 @@ def test_diagnostyka_widzi_sprzecznosc_licencji_ze_sprzedaza(monkeypatch: pytest
     ze_sprzedaza = check_licencje_narzedzi(ustawienia)
     assert ze_sprzedaza.ok is False
     assert "find_faces" in ze_sprzedaza.detail
+    # Uruchamianie programów serwera sięga też po modele niekomercyjne (XTTS-v2, F5-TTS…).
+    assert "run_program" in ze_sprzedaza.detail
 
     # Właściciel może sprzeczność przyjąć — wtedy kontrola przestaje zapalać czerwone
     # światło, ale nadal wypisuje, czego decyzja dotyczy. Milczenie byłoby zamiataniem:
     # przy następnym przeglądzie nikt by nie wiedział, że sprawa jest otwarta.
-    monkeypatch.setenv("NEXUS_LICENCJE_PRZYJETE", "find_faces")
+    monkeypatch.setenv("NEXUS_LICENCJE_PRZYJETE", ",".join(NARZEDZIA_NIEKOMERCYJNE))
     przyjete = check_licencje_narzedzi(Settings())
     assert przyjete.ok is True
     assert "decyzją właściciela" in przyjete.detail and "find_faces" in przyjete.detail

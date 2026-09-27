@@ -23,6 +23,24 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "przyklad": "Zrób baner na stronę z tym zdjęciem i hasłem u góry."
       },
       {
+        "id": "generate_image",
+        "nazwa": "Wygeneruj obraz z opisu",
+        "opis": "Tworzy obraz z opisu: zdjęcie produktu, scenę lifestyle, tło, ilustrację, grafikę koncepcyjną.",
+        "przyklad": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle — trzy wersje."
+      },
+      {
+        "id": "render_diagram",
+        "nazwa": "Narysuj diagram",
+        "opis": "Rysuje diagram z opisu tekstowego: schemat procesu, architekturę systemu, przepływ decyzji, diagram sekwencji, harmonogram Gantta, mapę myśli, oś czasu, pełny UML.",
+        "przyklad": "Narysuj schemat obiegu faktury w naszej firmie."
+      },
+      {
+        "id": "print_ready_pdf",
+        "nazwa": "Plik dla drukarni",
+        "opis": "Przygotowuje PDF dla drukarni: zamienia barwy na CMYK z profilem drukarni (FOGRA39, FOGRA51, FOGRA52), zapisuje PDF/X-4 albo PDF/X-1a, ustawia pola spadu i przycięcia (TrimBox, BleedBox) i sprawdza plik: osadzenie krojów, rozdzielczość zdjęć, profil wyjściowy.",
+        "przyklad": "Przygotuj tę ulotkę dla drukarni: papier powlekany, spad 3 mm."
+      },
+      {
         "id": "icon_find",
         "nazwa": "Znajdź ikonę",
         "opis": "Znajduje gotową ikonę i wstawia ją do projektu albo do strony.",
@@ -403,7 +421,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "dzwiek",
     "tytul": "Dźwięk i wideo",
-    "opis": "Nagranie wraca jako tekst z napisami i czasem każdego słowa. Ze zdjęć i klipów powstaje gotowy film, a z opisu — animacja.",
+    "opis": "Nagranie wraca jako tekst z napisami i czasem każdego słowa. Ze zdjęć i klipów powstaje gotowy film, a z opisu — piosenka, lektor albo animacja.",
     "narzedzia": [
       {
         "id": "video_compose",
@@ -416,6 +434,30 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "nazwa": "Złóż spot albo intro dźwiękowe",
         "opis": "Składa gotowy materiał dźwiękowy: spot radiowy, intro do podcastu, zapowiedź, wiadomość głosową z podkładem.",
         "przyklad": "Zrób spot radiowy: trzy zdania lektora i muzyka w tle."
+      },
+      {
+        "id": "generate_music",
+        "nazwa": "Skomponuj utwór",
+        "opis": "Komponuje utwór z opisu stylu: piosenkę z wokalem po polsku (albo w innym języku), podkład instrumentalny, dżingiel, tło do filmu lub podcastu (ACE-Step 1.5).",
+        "przyklad": "Skomponuj minutową piosenkę o naszej kawiarni: pop, gitara akustyczna, damski wokal."
+      },
+      {
+        "id": "voice_over",
+        "nazwa": "Nagraj lektora",
+        "opis": "Nagrywa lektora po polsku z tekstu: ścieżkę do filmu, spot, zapowiedź, instrukcję, nagranie na infolinię (Chatterbox Multilingual).",
+        "przyklad": "Nagraj lektora do tego tekstu reklamy, spokojnie, pod film na YouTube."
+      },
+      {
+        "id": "master_audio",
+        "nazwa": "Mastering nagrania",
+        "opis": "Robi mastering nagrania pod platformę docelową: wyrównuje głośność do normy (Spotify i YouTube −14 LUFS, podcast −16, radio i telewizja −23 według EBU R128), pilnuje szczytów (true peak ≤ −1 dBTP) i podaje raport pomiarów przed i po.",
+        "przyklad": "Przygotuj ten utwór do wysłania na Spotify."
+      },
+      {
+        "id": "cut_silence",
+        "nazwa": "Wytnij ciszę z nagrania",
+        "opis": "Wycina z nagrania ciszę i przestoje: pauzy w wykładzie, martwe chwile w podcaście, czekanie na nagraniu ekranu.",
+        "przyklad": "Wytnij ciszę i przestoje z nagrania wykładu."
       },
       {
         "id": "transcribe_audio",
@@ -622,7 +664,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "aplikacje",
     "tytul": "Aplikacje i kod",
-    "opis": "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu projektu.",
+    "opis": "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu i ponad 500 programów serwera do użycia na Twoich plikach.",
     "narzedzia": [
       {
         "id": "app_templates",
@@ -641,6 +683,18 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "nazwa": "Sprawdź jakość kodu",
         "opis": "Przegląda projekt i wypisuje błędy, podatności oraz hasła zostawione wprost w kodzie.",
         "przyklad": "Przejrzyj ten projekt pod kątem błędów i podatności."
+      },
+      {
+        "id": "server_programs",
+        "nazwa": "Programy serwera",
+        "opis": "Spis programów serwera — ponad 500 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.",
+        "przyklad": "Jakie programy do nut i muzyki masz na serwerze?"
+      },
+      {
+        "id": "run_program",
+        "nazwa": "Uruchom program serwera",
+        "opis": "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI (musescore, fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, enfuse), filtry obrazu (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame, python-dzwiek), PDF (mutool, pdfcpu, gs), skład (typst, weasyprint) i dane (python, jq, sqlite3).",
+        "przyklad": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI."
       }
     ]
   },
@@ -683,4 +737,4 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   }
 ];
 
-export const LICZBA_NARZEDZI = 101;
+export const LICZBA_NARZEDZI = 110;

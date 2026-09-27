@@ -36,10 +36,17 @@ PROGRAMS = ("soffice", "ffmpeg", "ffprobe", "magick", "unpaper", "inkscape")
 #: przy użytkowniku. Dlatego pyta o nie diagnostyka. Zgodności tej listy ze źródłami
 #: pilnuje ``backend/tests/test_tools.py``.
 PROGRAMY_NARZEDZI = (
+    "auto-editor",
+    "d2",
     "danaco-dokument-na-tekst",
+    "danaco-druk",
     "danaco-glebia",
     "danaco-koloryzacja",
+    "danaco-lektor",
     "danaco-lottie",
+    "danaco-mastering",
+    "danaco-muzyka",
+    "danaco-obraz",
     "danaco-odszum",
     "danaco-ozyw-zdjecie",
     "danaco-retusz-twarzy",
@@ -52,11 +59,14 @@ PROGRAMY_NARZEDZI = (
     "gitleaks",
     "jscpd",
     "lighthouse",
+    "mmdc",
     "osv-scanner",
     "oxipng",
     "pa11y",
     "pandoc",
+    "plantuml",
     "playwright",
+    "rsvg-convert",
     "ruff",
     "semgrep",
     "shellcheck",
@@ -335,6 +345,8 @@ async def check_poczta_portalu(settings: Settings) -> Check:
 #: każdym uruchomieniu — dlatego wykaz jest ręczny, a nie czytany z dysku.
 NARZEDZIA_NIEKOMERCYJNE: dict[str, str] = {
     "find_faces": "modele InsightFace — licencja wyłącznie niekomercyjna",
+    "run_program": "uruchamia każdy program serwera, także modele niekomercyjne: XTTS-v2 (CPML), "
+    "F5-TTS (CC-BY-NC), InsightFace, SDXL-Turbo, pyiqa (PolyForm-NC), FaceFusion i Wav2Lip",
 }
 
 
@@ -490,6 +502,27 @@ def check_licencje_narzedzi(settings: Settings) -> Check:
     )
 
 
+def check_programy_serwera() -> Check:
+    """Czy na serwerze przybyło programów, których nikt nie rozpatrzył pod kątem agenta.
+
+    Program bez narzędzia nie psuje niczego, co działa, więc kontrola nie zapala czerwonego
+    światła. Ma za to być widoczny: 24 września przybyło ponad siedemdziesiąt programów,
+    a agent nie wiedział o żadnym, dopóki użytkownik nie poprosił o muzykę.
+    """
+    from nexus.programy_serwera import nowe_programy, opis_nowosci, stan_przegladu
+
+    try:
+        nowe = nowe_programy()
+    except FileNotFoundError:
+        return Check(
+            "programy serwera", True, "katalog programów serwera niedostępny — nie ma czego porównać"
+        )
+    if nowe:
+        return Check("programy serwera", True, opis_nowosci(nowe))
+    przejrzano = stan_przegladu().get("przejrzano") or "nigdy"
+    return Check("programy serwera", True, f"wszystkie rozpatrzone (przegląd z {przejrzano})")
+
+
 def check_programy_narzedzi() -> Check:
     """Czy każdy program wywoływany przez narzędzia agenta jest na ścieżce usługi."""
     brakujace = [program for program in PROGRAMY_NARZEDZI if shutil.which(program) is None]
@@ -637,6 +670,7 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
         check_font,
         check_programs,
         check_programy_narzedzi,
+        check_programy_serwera,
         lambda: check_licencje_narzedzi(settings),
         lambda: check_miejsce(settings),
         lambda: check_kopia_zapasowa(settings),

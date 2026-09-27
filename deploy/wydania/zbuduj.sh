@@ -136,6 +136,11 @@ wynik = check_programy_narzedzi()
 print(wynik.detail)
 sys.exit(0 if wynik.ok else 1)
 " ) >>"$DZIENNIK" 2>&1
+  powiedz "--- programy serwera bez decyzji ---"
+  # Nie blokuje wydania: program bez narzędzia niczego nie psuje. Ma za to być widoczny przy
+  # każdej budowie — 24.09 przybyło ponad siedemdziesiąt programów, a agent nie wiedział
+  # o żadnym, dopóki użytkownik nie poprosił o muzykę (docs/LUKA-NARZEDZI.md).
+  ( cd backend && "$PYTHON" -m nexus.programy_serwera ) 2>&1 | tee -a "$DZIENNIK" >&2 || true
 fi
 
 powiedz "--- budowa interfejsu ---"

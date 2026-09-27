@@ -35,6 +35,20 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Dodano
 
+- **Wszystkie programy serwera w rozmowie (27.09.2026).** Na serwerze stoi ponad 500 programów,
+  a agent widział tylko te z własnym narzędziem — na prośbę o piosenkę odpowiadał, że nie umie,
+  choć kompozytor stał na serwerze od trzech dni. Teraz `server_programs` podaje spis z katalogu
+  serwera (do czego służy program, kiedy go używać, przykład wywołania), a `run_program`
+  uruchamia każdy z nich na kopiach plików z rozmowy w piaskownicy bez sieci: nuty i MIDI,
+  zdjęcia RAW, 3D i CAD, dźwięk, PDF, dane, także kilka programów po kolei skryptem i programy
+  okienkowe przez `xvfb-run`. Dla najważniejszych doszło siedem narzędzi dedykowanych —
+  `generate_image`, `generate_music`, `voice_over`, `master_audio`, `print_ready_pdf`,
+  `render_diagram` (D2, Mermaid i PlantUML) i `cut_silence` — z ustawieniami zawodowymi,
+  kontrolą licencji wag na każdym wyniku i oznaczeniem treści AI. Ciężkie modele liczą po jednym
+  naraz na całym serwerze, a przerwanie zabija też proces potomny nakładki, który liczy model.
+  Tryb Kod dostał wskazanie spisu `/danaco/programy/INDEKS.md`, a diagnostyka i bramka budowy —
+  kontrolę „programy serwera”, która wypisuje programy dołożone na serwer, a jeszcze
+  nierozpatrzone (`docs/LUKA-NARZEDZI.md`).
 - **Materiały portalu sprawdzone z kodem i opublikowane (24.09.2026).** Dokumentację, centrum
   wiedzy i blog napisano 21 września, ale do bazy — z której portal je pokazuje — trafiło tylko
   5 z 24 materiałów, i to w starszych wersjach. Każde twierdzenie wszystkich 24 materiałów

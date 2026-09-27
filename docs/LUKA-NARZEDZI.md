@@ -1,15 +1,126 @@
-# Programy na serwerze bez narzędzia agenta
+# Programy serwera a narzędzia agenta
 
-Stan na 20 września 2026, wieczorem. Rejestr `backend/nexus/tools/` liczy **101 narzędzi**
-(rano było 59); stoi za nimi ponad trzydzieści programów i bibliotek. W `/danaco/programy`
-leży **53 katalogi** programów i bibliotek (doszły: `grafika`, `motion-zasoby`,
-`media-zasoby`) — reszta nie ma żadnego narzędzia, więc agent nie może ich użyć, choćby
-użytkownik wprost o to poprosił.
+Stan na 27 września 2026. Rejestr `backend/nexus/tools/` liczy **110 narzędzi**. Katalog
+programów serwera (`/danaco/programy/katalog/rejestr/*.json`) ma 544 wpisy z programem na dysku;
+24 września doszło ponad siedemdziesiąt programów i ok. 250 GB modeli (obraz, muzyka, lektor,
+wideo, druk, 3D). Do 27 września agent w rozmowie widział wyłącznie narzędzia z rejestru, więc
+program bez narzędzia był dla niego niewidoczny — model odpowiadał, że nie umie tworzyć muzyki,
+choć kompozytor stał na serwerze od trzech dni.
 
-Ten dokument jest wykazem tej luki, a nie obietnicą. Każda pozycja ma wpisaną funkcję,
-którą dałaby użytkownikowi, i szacunek pracy.
+Od 27 września **agent ma do użycia wszystkie programy serwera** (decyzja właściciela):
 
-## Podpięte dziś
+* 45 programów stoi za **narzędziami dedykowanymi** — z ustawieniami zawodowymi, kontrolą licencji
+  i oznaczeniem treści AI (mapa: `NARZEDZIA_DEDYKOWANE` w `backend/nexus/programy_serwera.py`);
+* każdy inny uruchamia **`run_program`** w piaskownicy bez sieci, na kopiach plików z rozmowy,
+  a **`server_programs`** podaje spis: do czego służy program, kiedy go używać, przykład wywołania
+  i drogę dostępu.
+
+Ten dokument mówi, które programy zasługują na narzędzie dedykowane, które mają zastrzeżenia
+i czego `run_program` nie uruchamia.
+
+## Jak luka nie wraca
+
+* Nowy program w katalogu serwera jest dostępny od razu — `server_programs` czyta katalog przy
+  każdym wywołaniu, a `run_program` uruchamia każdy program z `PATH` usługi albo z katalogu.
+* **Diagnostyka** (`python -m nexus.cli doctor`, kontrola „programy serwera”) i bramka budowy
+  wypisują programy, których nikt jeszcze nie rozpatrzył: czy któryś zasługuje na narzędzie
+  dedykowane albo wzmiankę w instrukcji agenta. Nie zapala czerwonego światła — program bez
+  narzędzia dedykowanego niczego nie psuje. Stan przeglądu: `backend/nexus/programy_przejrzane.json`,
+  zapis po decyzji: `python -m nexus.programy_serwera --zapisz`.
+* Programy z kategorii `kod`, `devops`, `bezpieczenstwo` i `testy` przeglądu nie wymagają.
+  W trybie Kod agent ma do nich powłokę, a instrukcja trybu (`backend/nexus/agent/tryby/code.md`)
+  wskazuje spis `/danaco/programy/INDEKS.md`.
+
+## Przegląd z 27 września 2026 — instalacja z 24 września
+
+### Podpięte
+
+| Narzędzie | Program serwera | Co daje użytkownikowi |
+|---|---|---|
+| `generate_image` | `danaco-obraz` (Z-Image-Turbo, FLUX.2 klein 4B, Qwen-Image-2512 — Apache-2.0) | obraz z opisu: zdjęcie produktu, scena, tło, ilustracja; przedmiot ze zdjęcia użytkownika w nowej scenie. Pomiary: Z-Image 512² w 2 min 45 s, klein ze wzorcem w 2 min 10 s, Qwen-Image z napisem w 12 min (18 GB) |
+| `generate_music` | `danaco-muzyka` (ACE-Step 1.5 turbo — MIT) | piosenka z polskim wokalem, podkład, dżingiel. Pomiar: 60 s z wokalem w 73 s |
+| `voice_over` | `danaco-lektor` (Chatterbox Multilingual V3 — MIT, znak wodny Perth) | lektor po polsku; daty i godziny model zapisuje słownie sam (automat nakładki czyta je jak liczby główne). Pomiar: dwa zdania w 20–33 s |
+| `master_audio` | `danaco-mastering` (ffmpeg `loudnorm`, Matchering) | głośność platformy: Spotify, YouTube, podcast, emisja; raport przed i po |
+| `print_ready_pdf` | `danaco-druk` (Ghostscript, profile basICColor, pikepdf) | PDF/X-4 albo X-1a w CMYK drukarni, spady, kontrola krojów i rozdzielczości |
+| `render_diagram` | `d2`, `mmdc` (Mermaid), `plantuml`, `rsvg-convert` | schemat, proces, sekwencja, Gantt, mapa myśli, UML z kodu |
+| `cut_silence` | `auto-editor` (Unlicense) | nagranie bez ciszy i przestojów |
+| `server_programs` | katalog serwera | spis ponad 500 programów z drogą dostępu do każdego |
+| `run_program` | każdy program serwera | uruchomienie w piaskownicy bez sieci; sprawdzone m.in. OpenSCAD → STL, Python (mido) → FluidSynth → MP3, Krita przez `xvfb-run`, Blender, 55 programów medialnych |
+
+Wspólne zasady: jeden ciężki model naraz na całym serwerze (`common.ciezki_model`, blokada
+w `/dev/shm`; `run_program` zna ciężkie programy po nazwie), przerwanie zabija całą grupę
+procesów programu (a nie tylko nakładkę, która go uruchomiła), licencja wag sprawdzana na
+metadanych każdego wyniku narzędzi dedykowanych i oznaczenie treści AI w wyniku (art. 50
+AI Act). Programy, które wykonują kod pisany przez model albo interpretują plik użytkownika,
+pracują w piaskownicy bez sieci.
+
+### Czego `run_program` nie uruchamia
+
+| Program | Dlaczego |
+|---|---|
+| `claude`, obsługa kosza serwera | silnik agenta i infrastruktura serwera — nie ma ich też w spisie |
+| usługi w tle (`postgres`, `pg_ctl`, `valkey-server`, `qdrant`, `comfyui`, `gradio`, `uvicorn`, `caddy`, `*-server`, `docker`, `systemctl`…) | w piaskownicy bez sieci nie mają klientów i wisiałyby do limitu czasu |
+| programy wyłącznie interaktywne (`htop`, `top`, `lnav`, `jconsole`, `audacity`, `kdenlive`, `shotcut`) | bez trybu wsadowego; montaż robi `melt`, dźwięk `sox` i `python-dzwiek` |
+
+### Usterki programów serwera wykryte przy przeglądzie
+
+Dotyczyły wszystkich, nie tylko Nexusa. Przekazane sesji prowadzącej katalog programów
+i naprawione w uruchamiaczach `/danaco/programy/bin` jeszcze 27.09; sprawdzone potem przez
+`run_program` w piaskownicy (LilyPond: PDF i MIDI z polskim tytułem w 1 s).
+
+| Program | Objaw | Poprawka |
+|---|---|---|
+| `lilypond` | każdy skład nut kończył się kodem 134 bez komunikatu | `GUILE_LOAD_PATH` i `GUILE_LOAD_COMPILED_PATH` z warstwy `aplikacje`, domyślnie `-dbackend=cairo` (krok PS → PDF przez Ghostscript zawodził) |
+| `krita` | kod 134: brak wtyczki Qt `offscreen` | bez ekranu sama uruchamia się przez `xvfb-run` z `QT_QPA_PLATFORM=xcb` |
+| `scribus` | kod 127: `libc` z AppImage w `LD_LIBRARY_PATH` wywracała `/bin/sh` | uruchamiacz czyści `LD_LIBRARY_PATH`, bez ekranu używa `xvfb-run` |
+
+### Ryzyka, które zostają
+
+* **Pamięć.** Proces roboczy ma `MemoryMax=infinity`; program uruchomiony skryptem `bash` omija
+  kolejkę ciężkich modeli, więc dwa naraz mogą wypchnąć usługi z pamięci. Limit pamięci dla
+  jednostki `danaco-nexus-worker` to decyzja w `/etc/systemd` — po stronie człowieka.
+* **Dysk.** Katalog roboczy leży na tym samym systemie plików co baza i pliki klientów; program
+  może go zapełnić w swoim limicie czasu (`MAX_ROZMIAR_WYNIKOW` ogranicza tylko to, co wraca).
+  Limit miejsca albo osobny wolumen na katalog roboczy — ta sama decyzja właściciela co pamięć.
+* **Co widać w piaskownicy:** `/usr`, `/etc` i cały `/danaco/programy` do odczytu — ta sama
+  granica co w trybie Kod i w renderowaniu scen Manim, teraz dostępna w każdej rozmowie.
+* **Licencje i zgody.** `run_program` sięga też po modele niekomercyjne i po klonowanie głosu
+  oraz zamianę twarzy. Licencje pilnuje diagnostyka (`NARZEDZIA_NIEKOMERCYJNE`: zielona w trybie
+  próbnym Stripe, czerwona po kluczu produkcyjnym); zgodę osoby — tylko instrukcja agenta.
+
+### Bez narzędzia dedykowanego — dostępne przez `run_program`
+
+Wszystko z tej tabeli agent uruchomi przez `run_program`; kolumna mówi, dlaczego program nie ma
+(jeszcze) narzędzia z ustawieniami zawodowymi i co trzeba rozstrzygnąć, zanim je dostanie.
+
+| Program | Dlaczego bez narzędzia dedykowanego |
+|---|---|
+| **klon głosu** (`danaco-lektor --glos`, `python-lektor-chatterbox` z próbką) | wymaga pisemnej zgody właściciela głosu (dobra osobiste, RODO), a produkt nie ma miejsca, w którym by ją odebrał i przechował |
+| **`python-lektor-xtts`, `python-lektor-f5`** | wagi XTTS-v2 na licencji CPML, F5-TTS na CC-BY-NC — bez użycia komercyjnego |
+| **`python-lektor-voxcpm`** (VoxCPM2, Apache-2.0) | kandydat: „głos z opisu” zamiast klonu. Dziś `voice_over` pokrywa lektora; do dołożenia jako drugi głos |
+| **`python-lektor-lekkie`, `kokoro`, `piper`** | Supertonic i sherpa to szkice gorsze od Chatterboxa; Kokoro nie ma polskich głosów; głosy Piper pl_PL są dostrojone z „lessac” (nakładka serwera oznacza je jako wykluczające użycie komercyjne) — zostają w rozmowie głosowej do decyzji właściciela |
+| **`python-glos-konwersja`** (Seed-VC GPL-3.0, Applio MIT) | zamiana barwy głosu i śpiewu — ta sama sprawa zgody co klon głosu |
+| **awatary: `python-awatar-*`** (MuseTalk, FasterLivePortrait, LivePortrait, SadTalker, LatentSync, FaceFusion) | wizerunek prawdziwej osoby (art. 81 prawa autorskiego) i treść syntetyczna (art. 50 AI Act) wymagają zgody i widocznego oznaczenia; LivePortrait, LatentSync, FaceFusion i SadTalker wciągają modele niekomercyjne (InsightFace, Wav2Lip); LatentSync liczy 2,6 s filmu przez 27 min. Najbliżej użycia: MuseTalk (MIT) i FasterLivePortrait `--mp` (MIT) — po zaprojektowaniu zgody |
+| **wideo generatywne** (`sd-cpp` z Wan 2.2, LTX-Video) | na tym procesorze godziny na kilka sekund obrazu — `run_program` utnie to limitem 60 min; wymaga kolejki zadań długich i limitu czasu na konto. `comfyui` to usługa w tle, której `run_program` nie uruchamia. LTX-Video ma licencję warunkową (próg przychodu) |
+| **`audiocpp-*`** (MiniMax-Music3) | 14 s muzyki w 22 min — `generate_music` robi to samo w sekundach |
+| **`acestep-ace-synth`, `python-muzyka-ace`** | silnik pod `danaco-muzyka`; poprawianie fragmentu i cover — kandydat na rozbudowę `generate_music` |
+| **nuty i MIDI** (`lilypond`, `musescore`, `fluidsynth`, `sfizz_render`) | kandydat na następną rundę: nuty do PDF z zapisu tekstowego i odsłuch MIDI na instrumentach VSCO-2 i Salamander. LilyPond wykonuje kod Scheme — tylko w piaskownicy |
+| **produkcja dźwięku** (`python-dzwiek`, `lv2apply`, `rubberband`, `csound`, `scsynth`, `faust`, `lmms`, `audacity`, `fpcalc`, kodery `lame`, `flac`, `oggenc`, `opusenc`) | konwersje i głośność mają `media_process` i `master_audio`; syntezatory i DAW to narzędzia dla realizatora, nie odpowiedź w rozmowie. Kandydat: analiza utworu (tempo, tonacja, głośność) z `python-dzwiek` |
+| **RAW i HDR** (`darktable-cli`, `rawtherapee-cli`, `enfuse`) | kandydat: wywołanie zdjęć RAW i łączenie ekspozycji (zdjęcia nieruchomości). Dziś `enhance_photo` pracuje na JPEG/PNG |
+| **edytory i skład** (`gimp`, `krita`, `scribus`, `fontforge`, `hb-view`, `gmic`, `oiiotool`, `resvg`, `transicc`, `mutool`, `pdfcpu`, `gs`, `weasyprint`, `python-druk`) | pokrywają je `imagemagick`, `design_vector`, `typeset_document` i `print_ready_pdf` (Ghostscript i pikepdf pracują w nim pod spodem) |
+| **ocena obrazu** (`python-ocena`, `unisal-mapa`) | pyiqa ma licencję PolyForm-NC. UNISAL (Apache-2.0) — kandydat: mapa uwagi widza dla projektu graficznego |
+| **`c2patool`** | manifest pochodzenia C2PA wymaga certyfikatu podpisu; do tego czasu oznaczenie AI idzie w treści wyniku, a lektor ma znak wodny Perth |
+| **3D** (`blender`, `openscad`, `freecadcmd`, `f3d`, `gltfpack`, `gltf-transform`, `colmap`, OpenMVS, `python-3d`) | render i fotogrametria to kwadranse na procesorze i wymagają kolejki zadań długich; podgląd modelu (`f3d`) i odchudzenie glTF na stronę (`gltfpack`) — kandydaci, gdy moduł stron dostanie modele 3D |
+| **montaż** (`melt`, `kdenlive`, `shotcut`, `mkvmerge`, `SvtAv1EncApp`, `ffmpeg9`, `python-wideo`, `hyperframes`, `remotion`) | `video_compose` i `media_process` składają i przerabiają film; HyperFrames (Apache-2.0) — kandydat na filmy z animowaną typografią. Remotion wymaga licencji firmowej od czterech pracowników |
+| **`yt-dlp`** | pobieranie z serwisów wideo przez klienta usługi to ryzyko praw autorskich i regulaminów serwisów |
+| **tokeny projektowe** (`terrazzo`, `style-dictionary`) | tryb Kod; dla rozmowy — przy module identyfikacji marki |
+| **strony** (`danaco-zasoby`, `danaco-web-katalog`, `danaco-witryna-z-mapy`, `danaco-nowa-strona`, `lychee`, `vnu`, `unlighthouse`, `audyt-strony`) | moduł stron ma własne narzędzia (`site_kit_catalog`, `asset_library`, `web_audit`); `lychee` (martwe odnośniki) i `vnu` (poprawność HTML) — kandydaci do `web_audit` |
+| **treści** (`tekst-sprawdz`, `vale`, `hunspell`, `easyocr`, `rapidocr`, `docling-*`) | `check_grammar` (LanguageTool) i `ocr_documents` pokrywają rozmowę; `tekst-sprawdz` (czytelność, frazesy, ślady modelu) — kandydat do rozbudowy `check_grammar` |
+| **dane i system** (narzędzia PostgreSQL, powłoka, `jq`, `yq`, `spacy`, `transformers`, `hf`, `ct2-*`, `qdrant`, `valkey`, RDF i CSVW) | infrastruktura serwera albo tryb Kod |
+| **`llama-cli`** | lokalny model językowy — agent ma własny silnik |
+| **`claude`** | silnik agenta; nie jest i nie będzie narzędziem |
+
+## Podpięte 20 września
 
 ImageMagick · LibreOffice · Inkscape · FFmpeg i ffprobe · Real-ESRGAN · Tesseract ·
 unpaper · rembg · Apache Tika · PyMuPDF · OpenCV · Pillow · pikepdf · reportlab ·
@@ -114,9 +225,16 @@ Sprawdzone na prawdziwych plikach, nie tylko w testach: koloryzacja małego zdj�
 
 ## Kolejność dalszej pracy
 
-1. **Blender** — dopiero gdy będzie kolejka zadań długich i limit czasu renderu na konto.
-2. **zoekt** — szybkie wyszukiwanie w dużym repozytorium dla modułu Kod, gdy projekty urosną.
-3. **Szablony Typst** — `typeset_document` ma sześć układów (raport, oferta, CV, broszura,
+1. **Nuty i MIDI** — `lilypond` i `musescore` (nuty do PDF), `fluidsynth` i `sfizz_render`
+   (odsłuch na instrumentach VSCO-2, Salamander, Virtuosity Drums). LilyPond w piaskownicy.
+2. **RAW i HDR** — `darktable-cli` i `enfuse` pod zdjęcia nieruchomości i produktów.
+3. **Kontrole stron** — `lychee` i `vnu` jako dodatkowe kontrole `web_audit`.
+4. **Drugi głos lektora** — VoxCPM2 (Apache-2.0): głos z opisu zamiast klonu cudzego głosu.
+5. **Awatary za zgodą** — MuseTalk i FasterLivePortrait `--mp` (MIT), gdy produkt dostanie
+   odbiór i przechowanie zgody na wizerunek oraz widoczne oznaczenie treści syntetycznej.
+6. **Blender** — dopiero gdy będzie kolejka zadań długich i limit czasu renderu na konto.
+7. **zoekt** — szybkie wyszukiwanie w dużym repozytorium dla modułu Kod, gdy projekty urosną.
+8. **Szablony Typst** — `typeset_document` ma sześć układów (raport, oferta, CV, broszura,
    plakat, umowa). Do rozważenia kolejne pod konkretne zastosowania: faktura i katalog
    produktów. Obie potrzebują jednak danych, których dziś narzędzie nie przyjmuje (pozycje
    z ceną i stawką podatku, zdjęcia produktów), więc to nie jest sam szablon.

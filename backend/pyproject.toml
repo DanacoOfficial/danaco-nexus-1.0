@@ -61,5 +61,7 @@ markers = ["tools: test wymaga programów narzędziowych (LibreOffice, FFmpeg, u
 # --- moduł agenci ---
 # Instrukcje trybów rozmów (nexus/agent/tryby/<tryb>.md) w instalacji nieedytowalnej.
 [tool.setuptools.package-data]
+# Stan przeglądu programów serwera (nexus/programy_serwera.py).
+"nexus" = ["programy_przejrzane.json"]
 "nexus.agent" = ["tryby/*.md"]
 "nexus.demo" = ["przyklady/*", "przyklady/nagrania/*.json", "przyklady/nagrania/pliki/**/*"]
