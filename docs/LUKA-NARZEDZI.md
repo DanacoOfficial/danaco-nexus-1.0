@@ -54,13 +54,27 @@ metadanych każdego wyniku narzędzi dedykowanych i oznaczenie treści AI w wyni
 AI Act). Programy, które wykonują kod pisany przez model albo interpretują plik użytkownika,
 pracują w piaskownicy bez sieci.
 
-### Czego `run_program` nie uruchamia
+### Czego `run_program` nie uruchamia albo czego nie zrobi
+
+Środowisko programu to środowisko systemu z `/etc/environment`: pełny `PATH` (skrypt znajduje
+po nazwie pythona, javę, blendera, go, narzędzia Rusta), `RUSTUP_HOME`, `JAVA_HOME`, `GOROOT`,
+położenia przeglądarek i modeli. `CARGO_HOME` i pamięć podręczna `uv` idą do katalogu domowego
+uruchomienia, bo `/danaco/programy` jest tylko do odczytu; `/danaco/cache` jest widoczne do
+odczytu. Test z 27.09 (sesja katalogu programów, wszystkie 532 dopuszczone pozycje w piaskownicy
+wydania produkcyjnego) wykazał 18 programów, które nie startowały — po tej zmianie działają
+Rust (12 poleceń) i Electron.
 
 | Program | Dlaczego |
 |---|---|
 | `claude`, obsługa kosza serwera | silnik agenta i infrastruktura serwera — nie ma ich też w spisie |
-| usługi w tle (`postgres`, `pg_ctl`, `valkey-server`, `qdrant`, `comfyui`, `gradio`, `uvicorn`, `caddy`, `*-server`, `docker`, `systemctl`…) | w piaskownicy bez sieci nie mają klientów i wisiałyby do limitu czasu |
-| programy wyłącznie interaktywne (`htop`, `top`, `lnav`, `jconsole`, `audacity`, `kdenlive`, `shotcut`) | bez trybu wsadowego; montaż robi `melt`, dźwięk `sox` i `python-dzwiek` |
+| `docker`, `systemctl`, `mount`, `logrotate`, `ssh` | obsługa samego serwera albo sieć |
+| programy wyłącznie interaktywne (`htop`, `jconsole`, `audacity`, `kdenlive`, `shotcut`) | bez trybu wsadowego; projekty Kdenlive i Shotcut renderuje `melt`, dźwięk `sox` i `python-dzwiek` |
+| `flutter`, `dart` | przy każdym starcie przepisują pliki we własnym `flutter/bin/cache`; nakładka zapisywalna (`--tmp-overlay`) pada na listach ACL z obcymi kontami (`EOVERFLOW`). Potrzebna zmiana po stronie uruchamiacza albo praw katalogu — zgłoszone sesji katalogu programów |
+| programy sieciowe (`yt-dlp`, `curl`, `wget`, `aria2c`, `gh`, `hf`, instalacja pakietów, `lighthouse` i `lychee` na żywych adresach) | uruchamiają się, ale piaskownica nie ma sieci — **decyzja właściciela**: sieć w piaskownicy z plikami klientów to droga wyprowadzenia danych |
+
+Usługi (`postgres`, `qdrant`, `valkey-server`, `llama-server`) i programy z trybem wsadowym
+(`top -b`, `lnav -n`) są dozwolone: skrypt uruchamia usługę w tle i używa jej w tym samym
+wywołaniu.
 
 ### Usterki programów serwera wykryte przy przeglądzie
 

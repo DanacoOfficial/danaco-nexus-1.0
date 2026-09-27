@@ -48,7 +48,9 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   naraz na całym serwerze, a przerwanie zabija też proces potomny nakładki, który liczy model.
   Tryb Kod dostał wskazanie spisu `/danaco/programy/INDEKS.md`, a diagnostyka i bramka budowy —
   kontrolę „programy serwera”, która wypisuje programy dołożone na serwer, a jeszcze
-  nierozpatrzone (`docs/LUKA-NARZEDZI.md`).
+  nierozpatrzone (`docs/LUKA-NARZEDZI.md`). Programy dostają środowisko systemu
+  (`/etc/environment`: pełny `PATH`, położenia Rusta, Javy, Go, przeglądarek i modeli), więc
+  skrypt znajduje je po nazwie; usługi w tle (postgres, qdrant) są dozwolone w obrębie skryptu.
 - **Materiały portalu sprawdzone z kodem i opublikowane (24.09.2026).** Dokumentację, centrum
   wiedzy i blog napisano 21 września, ale do bazy — z której portal je pokazuje — trafiło tylko
   5 z 24 materiałów, i to w starszych wersjach. Każde twierdzenie wszystkich 24 materiałów
