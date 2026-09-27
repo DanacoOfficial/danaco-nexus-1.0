@@ -31,6 +31,8 @@ export function useChat({ onUnauthorized, onOpened }: Options) {
   const [brakKredytow, setBrakKredytow] = useState(false);
   const activeRunRef = useRef<string | null>(null);
   activeRunRef.current = activeRun;
+  const currentIdRef = useRef<string | null>(null);
+  currentIdRef.current = currentId;
   const unsubscribe = useRef<(() => void) | null>(null);
   const callbacks = useRef({ onUnauthorized, onOpened });
   callbacks.current = { onUnauthorized, onOpened };
@@ -73,16 +75,40 @@ export function useChat({ onUnauthorized, onOpened }: Options) {
         if (event.type === "run.completed" || event.type === "run.failed" || event.type === "run.cancelled") {
           setActiveRun(null);
           unsubscribe.current = null;
-          api
-            .conversation(conversationId)
-            .then((fresh) => setDetail((current) => (current && current.id === conversationId ? fresh : current)))
-            .catch(handleError);
+          // Dopisek, którego agent nie zdążył odebrać, otwiera na serwerze następne zadanie
+          // tej rozmowy — okno od razu przechodzi do śledzenia go.
+          reload.current(conversationId);
           refreshList();
         }
       });
     },
     [handleError, refreshList],
   );
+
+  /** Wczytuje rozmowę z serwera i śledzi jej trwające zadanie (zdarzenia odtwarzane od początku). */
+  const load = useCallback(
+    (id: string, onFailure?: (failure: unknown) => void) => {
+      api
+        .conversation(id)
+        .then((data) => {
+          if (data.active_run) {
+            const hasTurn = data.turns.some((turn) => turn.type === "assistant" && turn.run_id === data.active_run?.id);
+            if (!hasTurn) data.turns.push(emptyAssistantTurn(data.active_run.id));
+            data.turns = data.turns.map((turn) =>
+              turn.type === "assistant" && turn.run_id === data.active_run?.id ? { ...turn, items: [], status: "running" } : turn,
+            );
+          }
+          // Po zakończeniu zadania wczytanie dotyczy rozmowy, którą ktoś mógł już zamknąć.
+          if (onFailure === undefined && currentIdRef.current !== id) return;
+          setDetail(data);
+          if (data.active_run) follow(data.active_run.id, id);
+        })
+        .catch(onFailure ?? handleError);
+    },
+    [follow, handleError],
+  );
+  const reload = useRef(load);
+  reload.current = load;
 
   const open = useCallback(
     (id: string | null) => {
@@ -95,26 +121,13 @@ export function useChat({ onUnauthorized, onOpened }: Options) {
         setDetail(null);
         return;
       }
-      api
-        .conversation(id)
-        .then((data) => {
-          if (data.active_run) {
-            const hasTurn = data.turns.some((turn) => turn.type === "assistant" && turn.run_id === data.active_run?.id);
-            if (!hasTurn) data.turns.push(emptyAssistantTurn(data.active_run.id));
-            data.turns = data.turns.map((turn) =>
-              turn.type === "assistant" && turn.run_id === data.active_run?.id ? { ...turn, items: [], status: "running" } : turn,
-            );
-          }
-          setDetail(data);
-          if (data.active_run) follow(data.active_run.id, id);
-        })
-        .catch((failure) => {
-          handleError(failure);
-          setCurrentId(null);
-          callbacks.current.onOpened?.(null);
-        });
+      load(id, (failure) => {
+        handleError(failure);
+        setCurrentId(null);
+        callbacks.current.onOpened?.(null);
+      });
     },
-    [follow, handleError],
+    [load, handleError],
   );
 
   useEffect(() => () => unsubscribe.current?.(), []);
@@ -141,7 +154,21 @@ export function useChat({ onUnauthorized, onOpened }: Options) {
         setDetail({ id: created.id, title: created.title, turns: [], files: [], active_run: null });
       }
       if (voice) await waitForIdle();
-      const { run_id } = await api.sendMessage(conversationId, text, files.map((file) => file.id), voice);
+      const wyslana = await api.sendMessage(conversationId, text, files.map((file) => file.id), voice);
+      const { run_id } = wyslana;
+      if (wyslana.dopisek !== undefined) {
+        // Dopisek do trwającej pracy: pojawi się w turze agenta ze strumienia zdarzeń
+        // (zdarzenie „dopisek”), więc tu nie powstaje ani tura, ani nowe śledzenie.
+        refreshList();
+        return run_id;
+      }
+      if (wyslana.dolaczona) {
+        // Wiadomość dołączyła do zadania w kolejce albo otwiera następne po zatrzymywanym:
+        // kształt tur zna serwer, więc rozmowa wczytuje się od nowa.
+        load(conversationId);
+        refreshList();
+        return run_id;
+      }
       const userTurn: Turn = {
         type: "user",
         id: `local-${run_id}`,

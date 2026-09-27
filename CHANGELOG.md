@@ -35,6 +35,14 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Dodano
 
+- **Pisanie do Nexusa w trakcie pracy (27.09.2026).** Wiadomość wysłana, gdy agent pracuje,
+  nie dostaje już odmowy „Poprzednie zadanie jeszcze trwa”: trafia do agenta zaraz po
+  bieżącym kroku (CLI w trybie `--input-format stream-json`), stoi w jego turze z oznaczeniem
+  „przeczyta po bieżącym kroku” → „przeczytał”. Nieodebrana przed końcem pracy (koniec,
+  zatrzymanie, restart) otwiera następne zadanie rozmowy — nie ginie. Wiadomość do zadania
+  w kolejce dołącza do jego treści. `backend/nexus/dopiski.py`, testy `test_dopiski.py`.
+- **Rozmowa głosowa obok zajętej rozmowy.** Głos uruchomiony, gdy bieżąca rozmowa pracuje,
+  rusza w nowej rozmowie (równoległe zadanie), zamiast czekać na koniec cudzej pracy.
 - **Wszystkie programy serwera w rozmowie (27.09.2026).** Na serwerze stoi ponad 500 programów,
   a agent widział tylko te z własnym narzędziem — na prośbę o piosenkę odpowiadał, że nie umie,
   choć kompozytor stał na serwerze od trzech dni. Teraz `server_programs` podaje spis z katalogu
@@ -73,6 +81,16 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Poprawiono
 
+- **Animacje w kartach narzędzi.** Karta kroku odtwarzała nagrania `motion/stany/wideo` — plansze
+  specyfikacji z tytułem, podpisami i miniaturą okna — przycięte do paska 112 px. Teraz gra
+  kod referencyjny pakietu (`frontend/src/ruch/stany`, kopia 1:1 `motion/stany/kod`), wersja
+  „duża” 160 px, tylko dla rodziny „praca agenta”. Nakładka upuszczania pliku dostała spinacz
+  zamiast zmniejszonej planszy.
+- **Rysunki `design_vector` bez fałszywych odmów.** Walidator odrzucał poprawne SVG:
+  `xlink:href="#id"`, każdy obraz `data:` i komentarze z `--`. Teraz wolno odwołania do wnętrza
+  pliku i osadzone obrazy rastrowe, komentarze znikają, gołe `&`, encje HTML i brakujące
+  przestrzenie nazw są poprawiane, a kontrola działa też na drzewie po rozwinięciu encji
+  (`u&#114;l(file:…)`, `<svg:script>`). Błąd składni wskazuje wiersz.
 - **Usunięcie konta usuwa dane, a nie tylko logowanie.** Konto portalu jest kontem aplikacji,
   a jego usunięcie kasowało wyłącznie rekord konta i sesje portalu: rozmowy, pliki, baza wiedzy,
   strony, projekty i przestrzeń w chmurze zostawały na serwerze bez właściciela, a sesja okna

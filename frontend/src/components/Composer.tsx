@@ -110,7 +110,9 @@ export function Composer(props: Props) {
 
   const uploading = attachments.some((item) => item.status === "uploading");
   const ready = attachments.filter((item) => item.status === "done" && item.info);
-  const canSend = !running && !sending && !uploading && (text.trim().length > 0 || ready.length > 0);
+  // W trakcie pracy agenta wiadomość też wychodzi: staje się dopiskiem, który agent dostaje
+  // po bieżącym kroku (``nexus.dopiski`` na serwerze). Wcześniej jedyną drogą było „Zatrzymaj”.
+  const canSend = !sending && !uploading && (text.trim().length > 0 || ready.length > 0);
 
   const submit = async () => {
     if (!canSend) return;
@@ -224,13 +226,13 @@ export function Composer(props: Props) {
           rows={1}
           value={text}
           aria-label="Wiadomość do Nexusa"
-          placeholder="Napisz do Nexusa…"
+          placeholder={running ? "Dopisz do Nexusa — przeczyta po bieżącym kroku…" : "Napisz do Nexusa…"}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
           className="max-h-[260px] min-h-10 flex-1 resize-none bg-transparent px-1 py-2 leading-6 text-fg outline-none placeholder:truncate placeholder:text-muted"
         />
-        {dyktowanieDostepne() && !running && (
+        {dyktowanieDostepne() && (
           <button
             type="button"
             className={`icon-btn size-10 rounded-full ${
@@ -244,7 +246,7 @@ export function Composer(props: Props) {
             {dyktowanie.stan === "rozpoznawanie" ? <span className="spinner" /> : <MicIcon />}
           </button>
         )}
-        {onVoice && !running && (
+        {onVoice && (
           <button
             type="button"
             className="icon-btn size-10 rounded-full"
@@ -255,16 +257,18 @@ export function Composer(props: Props) {
             <WaveIcon />
           </button>
         )}
-        {running ? (
+        {running && (
           <button
             type="button"
             className="grid size-10 shrink-0 place-items-center rounded-full bg-fg text-app transition-opacity hover:opacity-85"
             onClick={onStop}
             aria-label="Zatrzymaj"
+            title="Zatrzymaj pracę"
           >
             <StopIcon size={16} />
           </button>
-        ) : (
+        )}
+        {(!running || canSend) && (
           <button
             type="button"
             // Aurora na przycisku wysyłki oznacza „gotowe do wysłania” (DESIGN_SYSTEM, rozdz. 4.2).
@@ -273,7 +277,8 @@ export function Composer(props: Props) {
             }`}
             disabled={!canSend}
             onClick={() => void submit()}
-            aria-label="Wyślij"
+            aria-label={running ? "Dopisz" : "Wyślij"}
+            title={running ? "Dopisz — Nexus przeczyta po bieżącym kroku" : undefined}
           >
             {sending ? <span className="spinner" /> : <SendIcon size={18} />}
           </button>

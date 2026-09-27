@@ -50,6 +50,56 @@ def test_rysunek_odrzuca_zasoby_z_sieci_i_kod(harness: ToolHarness, svg: str) ->
         wywolaj(harness, "design_vector", svg=svg, formaty=["svg"])
 
 
+@pytest.mark.parametrize(
+    "svg",
+    [
+        '<svg viewBox="0 0 10 10"><image href="file:///etc/passwd"/></svg>',
+        '<svg viewBox="0 0 10 10"><rect style="fill:url(/danaco/inny.svg#g)"/></svg>',
+        # Encja w wartości: tekst jej nie widzi, parser XML rozwija ją do url(file:…).
+        '<svg viewBox="0 0 10 10"><rect fill="u&#114;l(file:///x.svg#g)"/></svg>',
+        '<svg viewBox="0 0 10 10" xmlns:s="http://www.w3.org/2000/svg"><s:script>1</s:script></svg>',
+        # Osadzony SVG może mieć własne odwołania — z data: wolno tylko obrazy rastrowe.
+        '<svg viewBox="0 0 10 10"><image href="data:image/svg+xml;base64,PHN2Zz4="/></svg>',
+        '<svg viewBox="0 0 10 10"><style>@import "http://obcy.example/a.css";</style></svg>',
+    ],
+)
+def test_rysunek_nie_siega_poza_plik(harness: ToolHarness, svg: str) -> None:
+    with pytest.raises(ToolError, match="sieci|skrypt|zewnątrz"):
+        wywolaj(harness, "design_vector", svg=svg, formaty=["svg"])
+
+
+def test_rysunek_przyjmuje_to_co_model_pisze_naprawde(harness: ToolHarness) -> None:
+    """Poprawne rysunki, za które model dostawał czerwone błędy i przepisywał je w kółko.
+
+    Wewnętrzne ``xlink:href="#id"`` (bez deklaracji przestrzeni xlink), komentarz z ``--``,
+    goły ``&`` i encja HTML w tekście, obraz osadzony w ``data:``.
+    """
+    svg = (
+        '<svg viewBox="0 0 100 100" width="100" height="100">\n'
+        "<!-- ucho -- lewe -->\n"
+        '<defs><linearGradient id="g"><stop offset="0" stop-color="#F90"/></linearGradient>'
+        '<path id="ucho" d="M10 10 L30 5 L25 30 Z"/></defs>\n'
+        '<use xlink:href="#ucho" fill="url(#g)"/>'
+        '<use href="#ucho" transform="scale(-1,1) translate(-100,0)"/>\n'
+        '<text x="10" y="90">Kowalski & Syn&nbsp;&copy;</text>\n'
+        '<image href="data:image/png;base64,iVBORw0KGgo=" width="1" height="1"/>\n'
+        "</svg>"
+    )
+    wynik = wywolaj(harness, "design_vector", svg=svg, nazwa="rys", formaty=["svg"])
+    zapisany = Path(wynik.files[0].path).read_text(encoding="utf-8")
+    # Zapisany jest tekst po poprawkach — Inkscape renderuje dokładnie to, co przeszło kontrolę.
+    assert "<!--" not in zapisany
+    assert 'xmlns="http://www.w3.org/2000/svg"' in zapisany
+    assert 'xmlns:xlink="http://www.w3.org/1999/xlink"' in zapisany
+    assert "Kowalski &amp; Syn&#160;&#169;" in zapisany
+
+
+def test_blad_skladni_wskazuje_wiersz(harness: ToolHarness) -> None:
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">\n<g>\n<rect width="1">\n</svg>'
+    with pytest.raises(ToolError, match="wiersz 4"):
+        wywolaj(harness, "design_vector", svg=svg, formaty=["svg"])
+
+
 def test_rysunek_wymaga_rozmiaru(harness: ToolHarness) -> None:
     bez_rozmiaru = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>'
     with pytest.raises(ToolError, match="viewBox"):

@@ -71,6 +71,32 @@ export function UserMessage({ turn, onPreview }: { turn: UserTurn; onPreview: Pr
   );
 }
 
+/**
+ * Wiadomość wysłana w trakcie pracy agenta. Stoi w jego turze tam, gdzie padła, i mówi,
+ * czy agent już ją przeczytał — dostaje ją dopiero po bieżącym kroku, a krok (np. generowanie
+ * kilku obrazów) potrafi trwać minuty.
+ */
+function Dopisek({ item, onPreview }: { item: Extract<TurnItem, { kind: "dopisek" }>; onPreview: Preview }) {
+  const odebrany = item.stan === "odebrana";
+  return (
+    <div className="flex animate-rise flex-col items-end gap-1.5">
+      {item.files.length > 0 && (
+        <div className="flex max-w-[85%] flex-wrap justify-end gap-2">
+          {item.files.map((file) => (
+            <FileCard key={file.id} file={file} onPreview={onPreview} compact />
+          ))}
+        </div>
+      )}
+      {item.text && (
+        <div className="max-w-[85%] rounded-2xl bg-bubble px-4 py-2.5 break-words whitespace-pre-wrap">{item.text}</div>
+      )}
+      <span className="text-xs text-muted" role="status">
+        {odebrany ? "Nexus przeczytał" : "Nexus przeczyta po bieżącym kroku"}
+      </span>
+    </div>
+  );
+}
+
 function Thinking({ text, live }: { text: string; live: boolean }) {
   const [open, setOpen] = useState(false);
   return (
@@ -235,6 +261,7 @@ function TurnItems({ items, live, onPreview }: { items: TurnItem[]; live: boolea
             </div>
           );
         }
+        if (item.kind === "dopisek") return <Dopisek key={`dopisek-${item.id}`} item={item} onPreview={onPreview} />;
         const agent = agentInfo(item);
         if (agent) return <AgentItem key={item.tool_use_id} item={item} agent={agent} onPreview={onPreview} />;
         return <ToolItem key={item.tool_use_id} item={item} onPreview={onPreview} />;

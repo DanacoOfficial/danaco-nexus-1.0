@@ -18,7 +18,7 @@ import { unlockAudio } from "../voice/player";
 import { VoiceMode } from "../voice/VoiceMode";
 import { ArrowRightIcon, PanelIcon } from "./icons";
 import { BottomBar, NavRail, navEntries } from "./ModuleNav";
-import { NagranieStanu, NagranieStartu, ograniczonyRuch, PrzejscieWidoku, ZnakRuchu } from "../ruch";
+import { NagranieStartu, ograniczonyRuch, PrzejscieWidoku, ZnakRuchu } from "../ruch";
 import { useNieprzeczytaneNowosci } from "../nowosci";
 import { BezPolaczenia } from "./BezPolaczenia";
 import { EkranWylogowania } from "./EkranWylogowania";
@@ -274,6 +274,13 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
       return;
     }
     unlockAudio();
+    // Zajęta rozmowa nie blokuje głosu: rozmowa głosowa rusza obok, w nowej rozmowie, a tamto
+    // zadanie pracuje dalej (widać je w pasku bocznym i w „Zadaniach w toku”). Wcześniej głos
+    // czekał na koniec cudzej pracy — przy generowaniu obrazów kilkanaście minut ciszy.
+    if (chat.activeRun) {
+      navigate(SCIEZKA.czat);
+      chat.open(null);
+    }
     setVoiceOpen(true);
   };
 
@@ -573,13 +580,10 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         </div>
         {dragging && (
           <div className="pointer-events-none absolute inset-3 z-20 flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-accent bg-accent-soft/90 text-lg font-medium text-accent">
-            {/* Przeciąganie pliku ma w pakiecie ruchu własne ujęcie (stany/upuszczanie);
-              przy ograniczonym ruchu zostaje spinacz. */}
-            {ograniczonyRuch() ? (
-              <PaperclipIcon size={32} />
-            ) : (
-              <NagranieStanu nazwa="upuszczanie" className="h-20 w-32 object-contain" />
-            )}
+            {/* Ujęcie stany/upuszczanie to plansza specyfikacji (makieta okna z podpisami) —
+              w nakładce 128 × 80 px czytało się jak zmniejszony zrzut ekranu. Zostaje spinacz,
+              który przy pełnym ruchu podskakuje. */}
+            <PaperclipIcon size={32} className={ograniczonyRuch() ? undefined : "animate-bounce"} />
             Upuść pliki, aby je dodać
           </div>
         )}

@@ -193,6 +193,23 @@ export function applyRunEvent(turn: AssistantTurn, event: RunEvent): AssistantTu
       };
     case "notice":
       return { ...turn, items: [...turn.items, { kind: "notice", text: String(data.text ?? "") }] };
+    case "dopisek": {
+      // Wiadomość wysłana w trakcie pracy: pojawia się w turze agenta tam, gdzie padła.
+      const id = Number(data.id);
+      if (turn.items.some((item) => item.kind === "dopisek" && item.id === id)) return turn;
+      const files = Array.isArray(data.files) ? (data.files as FileInfo[]) : [];
+      return {
+        ...turn,
+        items: [...turn.items, { kind: "dopisek", id, text: String(data.text ?? ""), files, stan: "oczekuje" }],
+      };
+    }
+    case "dopisek.odebrany": {
+      const id = Number(data.id);
+      return {
+        ...turn,
+        items: turn.items.map((item) => (item.kind === "dopisek" && item.id === id ? { ...item, stan: "odebrana" } : item)),
+      };
+    }
     case "run.completed":
       return { ...turn, status: "done" };
     case "run.failed":

@@ -1,40 +1,49 @@
-// Nagranie pracującego narzędzia w karcie kroku.
+// Animacja pracującego narzędzia w karcie kroku.
 //
-// Strona produktu pokazuje przy każdej dziedzinie ujęcie z pakietu motion/stany. Dopóki
-// te same ujęcia nie pojawiały się w samej aplikacji, obietnica ze strony była pusta:
-// ktoś oglądał ruch w witrynie, wchodził do okna i widział sam wiersz tekstu. Klip leci
-// wyłącznie w czasie pracy narzędzia i tylko wtedy, gdy pakiet ma ujęcie dla tego narzędzia.
+// Do 27 września 2026 karta odtwarzała nagranie z `motion/stany/wideo` — a to są plansze
+// specyfikacji (tytuł, podpisy skali, oś czasu i miniatura okna aplikacji), przycięte do
+// paska 112 px. W karcie widać było ucięty kadr z cudzym interfejsem w środku. Teraz gra sama
+// animacja: kod referencyjny pakietu (`ruch/stany`, kopia 1:1 z motion/stany/kod) w wersji
+// „duża” — pusty obszar wyniku, 160 px — tak jak rysuje ją plansza w rozmiarze 1 : 1.
+// Tylko rodzina „praca agenta według narzędzia”; stany i przejścia widoków zostają w katalogu
+// „Możliwości”, a narzędzie bez własnej animacji pokazuje sam wiersz kroku.
 
 import { useEffect, useRef } from "react";
-import { odtworz } from "../modules/mozliwosci/odtwarzanie";
-import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
+import { animacjaNarzedzia } from "../modules/mozliwosci/ruch";
 import { ograniczonyRuch } from "../preferencje";
+import "../ruch/stany/narzedzia.js";
+import "../ruch/stany/stany.css";
+import { NexusRuch } from "../ruch/stany/ruch.js";
+
+const ROZMIAR = 160;
 
 export function NagranieKroku({ narzedzie }: { narzedzie: string }) {
-  const wideo = useRef<HTMLVideoElement>(null);
-  const nagranie = nagranieNarzedzia(narzedzie);
+  const miejsce = useRef<HTMLDivElement>(null);
+  const animacja = animacjaNarzedzia(narzedzie);
 
   useEffect(() => {
-    const element = wideo.current;
-    if (element && !ograniczonyRuch()) odtworz(element);
-  }, [narzedzie]);
+    const element = miejsce.current;
+    if (!element || !animacja) return;
+    let komponent: ReturnType<typeof NexusRuch.utworz> | null = null;
+    try {
+      komponent = NexusRuch.utworz(animacja, element, { wariant: "duza", rozmiar: ROZMIAR });
+      if (ograniczonyRuch()) komponent.statyczny();
+      else komponent.odtworz();
+    } catch {
+      // Animacja jest ozdobą kroku: brak Web Animations API nie może zasłonić samej pracy.
+      komponent = null;
+    }
+    return () => komponent?.zniszcz();
+  }, [animacja]);
 
-  if (!nagranie || ograniczonyRuch()) return null;
+  if (!animacja) return null;
   return (
-    <div className="mt-2.5 ml-7 overflow-hidden rounded-xl border border-line/60 bg-app">
-      <video
-        ref={wideo}
-        key={narzedzie}
-        className="aspect-video max-h-28 w-full object-cover"
-        muted
-        loop
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-      >
-        {nagranie.webm && <source src={nagranie.webm} type="video/webm" />}
-        {nagranie.mp4 && <source src={nagranie.mp4} type="video/mp4" />}
-      </video>
+    <div
+      className="mt-2.5 ml-7 flex flex-col items-center gap-1 overflow-hidden rounded-xl border border-line/60 bg-app px-3 pt-3 pb-2 text-fg"
+      data-animacja-narzedzia={animacja}
+    >
+      <div ref={miejsce} className="grid place-items-center" style={{ minHeight: ROZMIAR }} aria-hidden="true" />
+      <span className="text-xs text-muted">Wynik pojawi się tutaj</span>
     </div>
   );
 }

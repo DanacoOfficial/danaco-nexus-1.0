@@ -161,15 +161,22 @@ def test_conversation_message_run_and_events(client: TestClient, settings: Setti
     assert sent.status_code == 202, sent.text
     run_id = sent.json()["run_id"]
 
-    busy = client.post(
+    # Rozmowa z zadaniem w kolejce nie odmawia: druga wiadomość dołącza do tego zadania.
+    second = client.post(
         f"/api/conversations/{conversation['id']}/messages", json={"text": "Drugie"}, headers=HEADERS
     )
-    assert busy.status_code == 409
+    assert second.status_code == 202, second.text
+    assert second.json() == {"run_id": run_id, "dolaczona": True}
 
     detail = client.get(f"/api/conversations/{conversation['id']}").json()
     assert detail["title"] == "Wykonaj OCR tego skanu"
     assert detail["active_run"] == {"id": run_id, "status": "queued"}
     assert detail["turns"][0]["files"][0]["id"] == file_info["id"]
+    assert [(turn["type"], turn["run_id"]) for turn in detail["turns"]] == [
+        ("user", run_id),
+        ("user", run_id),
+        ("assistant", run_id),
+    ]
     listed = client.get("/api/conversations").json()
     assert listed[0]["active"] is True
 

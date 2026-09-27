@@ -134,3 +134,19 @@ export function nagranieNarzedzia(idNarzedzia: string): { mp4?: string; webm?: s
   if (!nazwa) return null;
   return PO_ID.get(nazwa)?.zrodla ?? null;
 }
+
+/** Rodzina „praca agenta według narzędzia”: jedyne animacje, które pasują do karty kroku. */
+const RODZINA_NARZEDZI = new Set<string>(
+  STANY.filter((nagranie) => nagranie.rodzina === "praca agenta").map((nagranie) => nagranie.id),
+);
+
+/**
+ * Animacja karty kroku dla narzędzia albo `null`. Przypisanie może wskazywać stan czy przejście
+ * widoku (np. „widoki”, „szuflada”) — w katalogu „Możliwości” to ilustracja, ale w karcie kroku
+ * byłaby planszą z cudzym interfejsem, więc karta pokazuje wtedy sam wiersz kroku.
+ */
+export function animacjaNarzedzia(idNarzedzia: string): IdStanu | null {
+  const nazwa = PRZYPISANIE[idNarzedzia];
+  return nazwa && RODZINA_NARZEDZI.has(nazwa) ? nazwa : null;
+}
+

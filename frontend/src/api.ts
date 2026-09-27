@@ -34,7 +34,9 @@ export type TurnItem =
       progress?: string;
       input?: Record<string, unknown>;
     }
-  | { kind: "notice"; text: string };
+  | { kind: "notice"; text: string }
+  /** Wiadomość dopisana w trakcie pracy: czeka na przerwę między krokami albo już odebrana. */
+  | { kind: "dopisek"; id: number; text: string; files: FileInfo[]; stan: "oczekuje" | "przekazana" | "odebrana" };
 
 export interface UserTurn {
   type: "user";
@@ -56,6 +58,17 @@ export interface AssistantTurn {
 }
 
 export type Turn = UserTurn | AssistantTurn;
+
+/**
+ * Odpowiedź na wysłanie wiadomości. Rozmowa z pracującym agentem nie odmawia: wiadomość
+ * staje się dopiskiem do trwającego zadania (`dopisek`) albo dołącza do zadania w kolejce
+ * (`dolaczona`); w obu przypadkach nowe zadanie nie powstaje.
+ */
+export interface WyslanaWiadomosc {
+  run_id: string;
+  dopisek?: number;
+  dolaczona?: boolean;
+}
 
 export interface ConversationDetail {
   id: string;
@@ -170,7 +183,7 @@ export const api = {
     request<{ id: string; title: string }>("PATCH", `/api/conversations/${id}`, { title }),
   deleteConversation: (id: string) => request<{ ok: boolean }>("DELETE", `/api/conversations/${id}`),
   sendMessage: (id: string, text: string, fileIds: string[], voice = false) =>
-    request<{ run_id: string }>("POST", `/api/conversations/${id}/messages`, { text, file_ids: fileIds, voice }),
+    request<WyslanaWiadomosc>("POST", `/api/conversations/${id}/messages`, { text, file_ids: fileIds, voice }),
   voiceConfig: () => request<VoiceConfig>("GET", "/api/voice/config"),
   cancelRun: (id: string) => request<{ status: string }>("POST", `/api/runs/${id}/cancel`),
 };

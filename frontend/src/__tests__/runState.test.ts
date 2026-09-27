@@ -20,6 +20,23 @@ describe("applyRunEvent", () => {
     ]);
   });
 
+  it("wstawia dopisek z czasu pracy w turę i oznacza go jako przeczytany", () => {
+    let turn = emptyAssistantTurn("r1");
+    turn = applyRunEvent(turn, event("run.started"));
+    turn = applyRunEvent(turn, event("text.delta", { text: "Generuję obrazy." }));
+    turn = applyRunEvent(turn, event("dopisek", { id: 7, text: "Zrób je na niebiesko", files: [], stan: "oczekuje" }));
+    // Powtórzone zdarzenie (odtworzenie strumienia po ponownym połączeniu) nie dubluje dopisku.
+    turn = applyRunEvent(turn, event("dopisek", { id: 7, text: "Zrób je na niebiesko", files: [], stan: "oczekuje" }));
+    expect(turn.items).toEqual([
+      { kind: "text", text: "Generuję obrazy." },
+      { kind: "dopisek", id: 7, text: "Zrób je na niebiesko", files: [], stan: "oczekuje" },
+    ]);
+    turn = applyRunEvent(turn, event("dopisek.odebrany", { id: 7 }));
+    turn = applyRunEvent(turn, event("text.delta", { text: "Zmieniam na niebieskie." }));
+    expect(turn.items[1]).toMatchObject({ kind: "dopisek", stan: "odebrana" });
+    expect(turn.items[2]).toEqual({ kind: "text", text: "Zmieniam na niebieskie." });
+  });
+
   it("śledzi cykl życia narzędzia i pliki wynikowe", () => {
     let turn = emptyAssistantTurn("r1");
     turn = applyRunEvent(turn, event("tool.started", { tool_use_id: "t1", name: "ocr_documents", input: {} }));
