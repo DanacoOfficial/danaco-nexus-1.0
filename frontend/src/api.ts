@@ -239,7 +239,7 @@ export interface RunEvent {
   data: Record<string, unknown>;
 }
 
-const EVENT_TYPES = [
+export const EVENT_TYPES = [
   "run.started",
   "text.block",
   "text.delta",
@@ -249,6 +249,9 @@ const EVENT_TYPES = [
   "tool.progress",
   "tool.finished",
   "notice",
+  // Wiadomość dopisana w trakcie pracy i chwila, w której agent ją odebrał (nexus.dopiski).
+  "dopisek",
+  "dopisek.odebrany",
   "run.completed",
   "run.failed",
   "run.cancelled",

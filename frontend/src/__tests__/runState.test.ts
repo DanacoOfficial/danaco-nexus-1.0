@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RunEvent } from "../api";
+import { EVENT_TYPES, type RunEvent } from "../api";
 import { renderMarkdown } from "../components/Markdown";
 import { applyRunEvent, emptyAssistantTurn, formatSize, toolLabel } from "../runState";
 
@@ -35,6 +35,8 @@ describe("applyRunEvent", () => {
     turn = applyRunEvent(turn, event("text.delta", { text: "Zmieniam na niebieskie." }));
     expect(turn.items[1]).toMatchObject({ kind: "dopisek", stan: "odebrana" });
     expect(turn.items[2]).toEqual({ kind: "text", text: "Zmieniam na niebieskie." });
+    // Klient strumienia przepuszcza tylko znane typy — bez nich dopisek nie dotarłby do tury.
+    expect(EVENT_TYPES).toEqual(expect.arrayContaining(["dopisek", "dopisek.odebrany"]));
   });
 
   it("śledzi cykl życia narzędzia i pliki wynikowe", () => {
