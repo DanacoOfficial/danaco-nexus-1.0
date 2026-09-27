@@ -51,6 +51,8 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   nierozpatrzone (`docs/LUKA-NARZEDZI.md`). Programy dostają środowisko systemu
   (`/etc/environment`: pełny `PATH`, położenia Rusta, Javy, Go, przeglądarek i modeli), więc
   skrypt znajduje je po nazwie; usługi w tle (postgres, qdrant) są dozwolone w obrębie skryptu.
+  Internet idzie przez pośrednika, który wpuszcza tylko adresy publiczne — usługi serwera
+  i sieci prywatne zostają poza zasięgiem programu.
 - **Materiały portalu sprawdzone z kodem i opublikowane (24.09.2026).** Dokumentację, centrum
   wiedzy i blog napisano 21 września, ale do bazy — z której portal je pokazuje — trafiło tylko
   5 z 24 materiałów, i to w starszych wersjach. Każde twierdzenie wszystkich 24 materiałów

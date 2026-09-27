@@ -11,7 +11,7 @@ Od 27 września **agent ma do użycia wszystkie programy serwera** (decyzja wła
 
 * 45 programów stoi za **narzędziami dedykowanymi** — z ustawieniami zawodowymi, kontrolą licencji
   i oznaczeniem treści AI (mapa: `NARZEDZIA_DEDYKOWANE` w `backend/nexus/programy_serwera.py`);
-* każdy inny uruchamia **`run_program`** w piaskownicy bez sieci, na kopiach plików z rozmowy,
+* każdy inny uruchamia **`run_program`** w piaskownicy, na kopiach plików z rozmowy, z internetem przez pośrednika,
   a **`server_programs`** podaje spis: do czego służy program, kiedy go używać, przykład wywołania
   i drogę dostępu.
 
@@ -70,7 +70,13 @@ Rust (12 poleceń) i Electron.
 | `docker`, `systemctl`, `mount`, `logrotate`, `ssh` | obsługa samego serwera albo sieć |
 | programy wyłącznie interaktywne (`htop`, `jconsole`, `audacity`, `kdenlive`, `shotcut`) | bez trybu wsadowego; projekty Kdenlive i Shotcut renderuje `melt`, dźwięk `sox` i `python-dzwiek` |
 | `flutter`, `dart` | przy każdym starcie przepisują pliki we własnym `flutter/bin/cache`; nakładka zapisywalna (`--tmp-overlay`) pada na listach ACL z obcymi kontami (`EOVERFLOW`). Potrzebna zmiana po stronie uruchamiacza albo praw katalogu — zgłoszone sesji katalogu programów |
-| programy sieciowe (`yt-dlp`, `curl`, `wget`, `aria2c`, `gh`, `hf`, instalacja pakietów, `lighthouse` i `lychee` na żywych adresach) | uruchamiają się, ale piaskownica nie ma sieci — **decyzja właściciela**: sieć w piaskownicy z plikami klientów to droga wyprowadzenia danych |
+
+**Sieć (decyzja właściciela z 27.09).** Piaskownica nie ma własnego wyjścia do sieci; programy
+łączą się przez pośrednika HTTP(S) (`backend/nexus/agent/posrednik_sieci.py`), który działa poza
+piaskownicą i wpuszcza wyłącznie adresy publiczne. Pętla serwera (baza, Qdrant, Valkey, API
+Nexusa i sąsiednich projektów), sieci prywatne, adresy lokalne łącza (w tym metadane chmury)
+i zarezerwowane dostają odmowę. Zostaje ryzyko wysłania plików użytkownika na zewnątrz po
+wstrzyknięciu polecenia w dokumencie albo na stronie — pilnuje go instrukcja agenta, nie mechanizm.
 
 Usługi (`postgres`, `qdrant`, `valkey-server`, `llama-server`) i programy z trybem wsadowym
 (`top -b`, `lnav -n`) są dozwolone: skrypt uruchamia usługę w tle i używa jej w tym samym
