@@ -333,6 +333,26 @@ def test_przekroczenie_czasu_zabija_tez_potomka(harness: ToolHarness, tmp_path: 
         pytest.fail("proces potomny przeżył przerwanie programu")
 
 
+def test_plik_blokady_otwiera_sie_bez_zakladania_na_nowo(tmp_path: Path) -> None:
+    """Istniejący plik otwieramy bez O_CREAT: przy fs.protected_regular jądro odmawia O_CREAT
+    na pliku innego konta w /dev/shm — tak kolejka przestała działać dla usługi."""
+    from nexus.tools.common import _otworz_blokade
+
+    nowy = tmp_path / "nowa.lock"
+    uchwyt = _otworz_blokade(str(nowy))
+    os.close(uchwyt)
+    assert nowy.stat().st_mode & 0o777 == 0o666, "plik ma być dostępny także dla innych kont"
+
+    tylko_odczyt = tmp_path / "cudza.lock"
+    tylko_odczyt.write_text("", encoding="utf-8")
+    tylko_odczyt.chmod(0o444)
+    uchwyt = _otworz_blokade(str(tylko_odczyt))
+    try:
+        fcntl.flock(uchwyt, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    finally:
+        os.close(uchwyt)
+
+
 def test_kolejka_zwalnia_blokade_po_pracy(harness: ToolHarness) -> None:
     with ciezki_model(harness.context(), "Obraz"):
         pass
