@@ -72,6 +72,8 @@ class PlanKatalogu:
     probny_przestrzen_mb: int = 0
     probny_kredyty: int = 0
     znacznik: str = ""
+    # Plan nadawany ręcznie (właściciel instalacji): poza cennikiem, poza Stripe, nie do kupienia.
+    wewnetrzny: bool = False
 
     @property
     def przestrzen_gb(self) -> float:
@@ -163,7 +165,24 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         kolejnosc=30,
     ),
 )
-KATALOG_WG_KODU: dict[str, PlanKatalogu] = {pozycja.kod: pozycja for pozycja in KATALOG}
+#: Plan właściciela instalacji. Nie jest w ``KATALOG``, więc nie trafia do cennika ani do
+#: planów w bazie, a ``do_kupienia`` go odrzuca. Nadaje się go ręcznie subskrypcją konta;
+#: limity są tak wysokie, że o pracy rozstrzyga pojemność serwera, a nie plan.
+PLAN_BEZ_LIMITU = PlanKatalogu(
+    kod="bez_limitu",
+    nazwa="Właściciel",
+    opis="Konto właściciela instalacji — bez limitów planu.",
+    limity={"zadania_rownolegle": 1_000, "automatyzacje": 100_000, "konta": 1_000, "skrzynki": 1_000},
+    kredyty_okresowo=1_000_000,
+    przestrzen_mb=10_000_000,
+    skrzynki_poczty=1_000,
+    wersjonowanie=True,
+    synchronizacja=True,
+    zawartosc=("Bez limitów planu",),
+    kolejnosc=999,
+    wewnetrzny=True,
+)
+KATALOG_WG_KODU: dict[str, PlanKatalogu] = {pozycja.kod: pozycja for pozycja in (*KATALOG, PLAN_BEZ_LIMITU)}
 
 
 def pozycja_katalogu(kod: str) -> PlanKatalogu | None:
@@ -212,6 +231,6 @@ def do_kupienia(pozycja: PlanKatalogu, okres: str, ustawienia: UstawieniaPlatnos
     Brak klucza Stripe (także nieczytelny plik klucza) zatrzymuje zakup w API, więc
     znacznik „Dostępny” nie może się wtedy pojawić przy żadnym planie.
     """
-    if pozycja.bezplatny or not ustawienia.skonfigurowane:
+    if pozycja.bezplatny or pozycja.wewnetrzny or not ustawienia.skonfigurowane:
         return False
     return kwota_gr > 0 and bool(ustawienia.cena_stripe(pozycja.kod, okres))
