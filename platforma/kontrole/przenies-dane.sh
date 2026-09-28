@@ -27,7 +27,8 @@
 # pracy, gdy któryś leży w parze bez wykluczenia. Właściciel nadawany od nowa, bez ACL i xattr,
 # bez praw dla „innych”. Pozycję źródła, której mapowanie nie zna, wypisuje jako NIEZNANE: kopia
 # idzie dalej, ale kończy się kodem 3.
-# Po każdej fazie przenies-chmure.sh — config.php Nextcloud przychodzi w postaci ze starego serwera.
+# config.php Nextcloud przychodzi w postaci ze starego serwera: poprawia go przenies-chmure.sh w G3,
+# po przenies-baze.sh (occ potrzebuje bazy nextcloud z przeniesionego klastra) — uwagi-w2c-przenosiny.md.
 # Kody wyjścia: 0 dobrze, 1 błąd, 2 zły argument, 3 nieznane pozycje w źródle.
 
 set -Eeuo pipefail
@@ -475,9 +476,9 @@ pisz "== koniec fazy $FAZA: par ${#MAPOWANIA[@]} (bez źródła $BEZ_ZRODLA), b�
 pisz "   pełny wykaz zmian: $DZIENNIK"
 if ((!SPRAWDZ && BLEDY == 0)); then
   if [[ $FAZA == wstepnie ]]; then
-    pisz "   dalej: klucze osobno (--lista), przenies-chmure.sh przed instalacja.sh na ns341156"
+    pisz "   dalej: klucze osobno (--lista); config.php Nextcloud poprawia przenies-chmure.sh w G3"
   else
-    pisz "   dalej (W4 pkt 5): przenies-baze.sh, przenies-chmure.sh, sprawdz-przeniesienie.sh, start usług"
+    pisz "   dalej (W4 pkt 5): przenies-certyfikaty.sh, przenies-baze.sh, przenies-chmure.sh, sprawdz-przeniesienie.sh, start usług"
   fi
 fi
 if ((BLEDY)); then exit 1; fi
