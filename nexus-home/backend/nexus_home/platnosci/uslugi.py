@@ -17,6 +17,7 @@ from sqlalchemy import select
 from nexus.api.auth import DEFAULT_USERNAME, GOSC_DOMENA, USERNAME_KEY
 from nexus.db import ADMIN_OWNER, Database, Setting, utcnow
 from nexus.models.portal import PortalUser
+from nexus.platnosci.grupy import plan_grupy_czlonka
 from nexus.platnosci.klient import BladStripe, KlientStripe
 from nexus.platnosci.konfiguracja import OKRESY, AdresyPowrotu, UstawieniaPlatnosci
 from nexus.platnosci.model import (
@@ -35,6 +36,8 @@ from nexus.platnosci.plany import PLAN_DOMYSLNY, PlanKatalogu, do_kupienia, pozy
 from nexus.platnosci.stany import (
     KOMUNIKATY_KUPONU,
     STATUSY_FAKTURY_DO_ZAPLATY,
+    odmowa_doladowania_w_grupie,
+    odmowa_zakupu_w_grupie,
     zapis_daty,
 )
 
@@ -306,7 +309,18 @@ async def rozpocznij_zakup(
     okres: str,
     kupon: str = "",
 ) -> Zakup:
-    """Prowadzi do zakupu planu: nowa sesja Checkout albo zmiana planu w portalu."""
+    """Prowadzi do zakupu planu: nowa sesja Checkout albo zmiana planu w portalu.
+
+    Członek opłaconej grupy nie kupuje ani nie zmienia planu (odmowa 409, zanim cokolwiek
+    trafi do Stripe) — po wyjściu z grupy albo wygaśnięciu jej planu kupuje jak każdy.
+    """
+    grupowy = await plan_grupy_czlonka(database, uzytkownik)
+    if grupowy is not None:
+        # Plan członka kupił założyciel dla całej grupy, a limity idą za nim, nie za planem
+        # członka (``limity_uzytkownika``) — własny zakup byłby drugą opłatą za to samo.
+        raise BladStripe(
+            odmowa_zakupu_w_grupie(grupowy.subskrypcja, grupowy.grupa, grupowy.opis_zalozyciela), 409
+        )
     if okres not in OKRESY:
         raise BladStripe("Nieznany okres rozliczeniowy. Wybierz rozliczenie miesięczne albo roczne.", 400)
     pozycja = pozycja_katalogu(plan)
@@ -404,9 +418,14 @@ async def rozpocznij_doladowanie(
     potwierdzeniu wpłaty, a nie powrót z przeglądarki — adres powrotu da się otworzyć
     ponownie. Ile kredytów przypada na tę kwotę, liczy serwer; nie trafia to ani na
     ekran, ani na fakturę, bo użytkownik kupuje dostęp, nie sztuki jednostek.
+
+    Członkowi opłaconej grupy kasa odmawia: zakres pracy grupy przedłuża założyciel.
     """
     from nexus.platnosci import kredyty as ksiega
 
+    grupowy = await plan_grupy_czlonka(database, uzytkownik)
+    if grupowy is not None:
+        raise BladStripe(odmowa_doladowania_w_grupie(grupowy.grupa, grupowy.opis_zalozyciela), 409)
     if kwota_gr not in ksiega.KWOTY_DOLADOWANIA_GR:
         kwoty = ", ".join(f"{gr // 100}" for gr in ksiega.KWOTY_DOLADOWANIA_GR)
         raise BladStripe(f"Wybierz jedną z kwot doładowania: {kwoty} zł.", 400)
