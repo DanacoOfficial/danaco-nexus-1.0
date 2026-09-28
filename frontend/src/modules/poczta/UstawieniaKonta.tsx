@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { describe } from "../_biuro/http";
 import { buttonClass, ErrorBanner, Field, inputClass } from "../_biuro/ui";
 import { mailApi, type KontoPocztowe, type MailAccount } from "./api";
+import { AdresSkrzynki, SkrzynkaNexusa } from "./SkrzynkaNexusa";
 
 const PUSTE: KontoPocztowe = {
   login: "",
@@ -131,6 +132,8 @@ export function UstawieniaKonta({ konta, onZmiana, onZamknij }: Props) {
         )}
       </div>
 
+      <SkrzynkaNexusa onZmiana={onZmiana} />
+
       {konta.length > 0 && (
         <ul className="mt-6 space-y-2">
           {konta.map((konto) => (
@@ -139,17 +142,26 @@ export function UstawieniaKonta({ konta, onZmiana, onZamknij }: Props) {
               className="flex items-center justify-between gap-4 rounded-xl border border-line bg-raised px-4 py-3"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-fg">{konto.address}</p>
+                {konto.zrodlo === "nexus" ? (
+                  <AdresSkrzynki adres={konto.address} />
+                ) : (
+                  <p className="truncate text-sm font-medium text-fg">{konto.address}</p>
+                )}
                 {konto.name && <p className="truncate text-xs text-muted">{konto.name}</p>}
               </div>
-              <button
-                type="button"
-                disabled={zajety !== ""}
-                onClick={() => void odlacz(konto.id)}
-                className={buttonClass.secondary}
-              >
-                Odłącz
-              </button>
+              {konto.zrodlo === "nexus" ? (
+                // Odłączona skrzynka Nexusa przyjmowałaby pocztę, której nikt nie widzi — usuwa się ją w sekcji wyżej.
+                <span className="shrink-0 text-xs text-subtle">Skrzynka Nexusa</span>
+              ) : (
+                <button
+                  type="button"
+                  disabled={zajety !== ""}
+                  onClick={() => void odlacz(konto.id)}
+                  className={buttonClass.secondary}
+                >
+                  Odłącz
+                </button>
+              )}
             </li>
           ))}
         </ul>

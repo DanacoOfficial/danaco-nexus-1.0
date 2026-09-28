@@ -90,7 +90,7 @@ def powitania(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Wiadomość powitalna trafia na listę zamiast do skrzynki przez IMAP."""
     dostarczone: list[str] = []
 
-    def dostarcz(_settings: Settings, konto: Any) -> None:
+    def dostarcz(_settings: Settings, konto: Any, *_reszta: Any) -> None:
         dostarczone.append(konto.address)
 
     monkeypatch.setattr(uslugi, "dostarcz_powitanie", dostarcz, raising=False)

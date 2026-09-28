@@ -40,6 +40,7 @@ from nexus.skrzynki.model import (
     NagrobekAdresu,
     Skrzynka,
 )
+from nexus.skrzynki.powitanie import dostarcz_powitanie
 
 logger = logging.getLogger(__name__)
 
@@ -348,7 +349,7 @@ def _konta_poczty(settings: Settings, owner: uuid.UUID) -> list[MailConfig]:
 
 def podepnij_w_poczcie(
     settings: Settings, ustawienia: UstawieniaSkrzynek, owner: uuid.UUID, adres: str, haslo: str, nazwa: str
-) -> None:
+) -> MailConfig:
     """Zapisuje skrzynkę jako konto modułu Poczta — bez ręcznej konfiguracji IMAP/SMTP.
 
     Domyślna skrzynka konta się nie zmienia; skrzynka Nexusa jest domyślna tylko wtedy,
@@ -357,23 +358,23 @@ def podepnij_w_poczcie(
     konta = [
         konto for konto in _konta_poczty(settings, owner) if adres not in (konto.id, konto.address.lower())
     ]
-    konta.append(
-        MailConfig(
-            login=adres,
-            password=haslo,
-            address=adres,
-            name=nazwa,
-            imap_host=ustawienia.serwer_poczty,
-            imap_port=ustawienia.imap_port,
-            smtp_host=ustawienia.serwer_poczty,
-            smtp_port=ustawienia.smtp_port,
-            smtp_security="ssl",
-            id=adres,
-            label=adres,
-            zrodlo=ZRODLO_NEXUS,
-        )
+    nowe = MailConfig(
+        login=adres,
+        password=haslo,
+        address=adres,
+        name=nazwa,
+        imap_host=ustawienia.serwer_poczty,
+        imap_port=ustawienia.imap_port,
+        smtp_host=ustawienia.serwer_poczty,
+        smtp_port=ustawienia.smtp_port,
+        smtp_security="ssl",
+        id=adres,
+        label=adres,
+        zrodlo=ZRODLO_NEXUS,
     )
+    konta.append(nowe)
     save_accounts(settings, konta, konta[0].id, owner)
+    return nowe
 
 
 def konto_poczty(settings: Settings, owner: uuid.UUID, adres: str) -> MailConfig | None:
@@ -463,7 +464,7 @@ async def zaloz(
             odmowa = await _po_nieudanym_zalozeniu(database, skrzynka, blad)
             raise odmowa from blad
         try:
-            await asyncio.to_thread(
+            konto = await asyncio.to_thread(
                 podepnij_w_poczcie, settings, ustawienia, owner, adres, haslo, nazwa_konta
             )
         except (OSError, MailError) as blad:
@@ -483,6 +484,11 @@ async def zaloz(
             rekord.aktywna_od = teraz
             rekord.blad = ""
             rekord.updated_at = teraz
+    try:
+        await asyncio.to_thread(dostarcz_powitanie, settings, konto, ustawienia.karencja_dni)
+    except (OSError, MailError) as blad:
+        # Skrzynka działa; ten sam tekst o końcówce adresu pokazuje interfejs po założeniu.
+        logger.warning("Skrzynka %s bez wiadomości powitalnej: %s", adres, blad)
     try:
         if await wyrownaj_liste_nowych(ustawienia, database, klient, rekord, teraz):
             await klient.przeladuj_listy()

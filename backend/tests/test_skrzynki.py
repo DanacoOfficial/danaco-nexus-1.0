@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 
 import pytest
+from biuro_pomoc import MailServer
 from skrzynki_pomoc import (  # noqa: F401
     DOMENA,
     atrapa,
@@ -15,6 +16,7 @@ from skrzynki_pomoc import (  # noqa: F401
     klient,
     konto_portalu,
     powitania,
+    serwer_imap,
     settings,
     ustawienia,
     ustawienia_skrzynek,
@@ -32,6 +34,7 @@ from nexus.skrzynki.adresy import BladNazwy, nazwa_skrzynki, propozycja
 from nexus.skrzynki.klient import KlientStalwart
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, STAN_ZAKLADANA, NagrobekAdresu, Skrzynka
+from nexus.skrzynki.powitanie import dostarcz_powitanie, tresc_powitania
 
 MB = 1024 * 1024
 
@@ -485,3 +488,56 @@ async def test_skrzynka_to_konto_poczty_ze_zrodlem_nexus(
     assert "zrodlo" not in zapis["accounts"][0], "konto dodane ręcznie zapisuje się jak dotąd"
     assert zapis["accounts"][1]["zrodlo"] == "nexus"
     assert zapis["accounts"][1]["imap_port"] == ustawienia.imap_port
+
+
+# --- wiadomość powitalna: adres kończy się na @nexus.mail.pl ---
+
+
+def test_powitanie_mowi_wprost_o_koncowce_adresu() -> None:
+    wiadomosc = tresc_powitania("jan.nowak@nexus.mail.pl", "mail.danaco-nexus.pl", 993, 465, 30)
+
+    assert "jan.nowak@nexus.mail.pl" in wiadomosc["Subject"] and "@nexus.mail.pl" in wiadomosc["Subject"]
+    tekst = wiadomosc.get_body(("plain",)).get_content()  # type: ignore[union-attr]
+    assert "adres kończy się na @nexus.mail.pl — nie na @nexus.pl" in tekst
+    assert "jan.nowak@nexus.pl nie trafią do Ciebie" in tekst
+    assert "mail.danaco-nexus.pl" in tekst and "30 dni" in tekst
+    html = wiadomosc.get_body(("html",)).get_content()  # type: ignore[union-attr]
+    assert "<strong>jan.nowak@nexus.mail.pl</strong>" in html
+
+
+async def test_zalozenie_wysyla_powitanie_a_jego_blad_nie_psuje_skrzynki(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    powitania: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner = await konto_portalu(database)
+    await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ela")
+    assert powitania == ["ela@nexus.mail.pl"]
+
+    def awaria(*_argumenty: object) -> None:
+        raise MailError("Serwer poczty nie odpowiada.")
+
+    monkeypatch.setattr(uslugi, "dostarcz_powitanie", awaria)
+    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ela.firma")
+    assert skrzynka.stan == STAN_CZYNNA
+
+
+async def test_powitanie_trafia_do_odebranych_nowej_skrzynki(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    serwer_imap: MailServer,
+) -> None:
+    owner = await konto_portalu(database)
+    await uslugi.zaloz(settings, ustawienia, database, klient, owner, "olek")
+    (konto,) = load_accounts(settings, owner)
+
+    dostarcz_powitanie(settings, konto)
+
+    (wiadomosc,) = serwer_imap.boxes["INBOX"]
+    assert b"olek@nexus.mail.pl" in wiadomosc.raw
+    assert serwer_imap.logins == ["imap:olek@nexus.mail.pl"], "powitanie wkłada sama skrzynka, jej hasłem"
