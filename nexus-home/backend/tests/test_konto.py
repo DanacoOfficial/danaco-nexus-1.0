@@ -9,6 +9,7 @@ import smtplib
 import socket
 from collections.abc import Iterator
 from datetime import timedelta
+from email.utils import parseaddr
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,7 @@ from nexus.config import Settings
 from nexus.db import Database, utcnow
 from nexus.models.portal import PortalContent, PortalEmailConfirmation, PortalSession
 from nexus.portal import kanaly, konta, poczta_portalu, repozytorium, tresc
+from nexus.portal.korespondencja import Wiadomosc
 from nexus.portal.materialy import POMIJANE, BladMaterialu, wczytaj_katalog, zapisz
 from nexus.portal.ustawienia import portal_settings
 
@@ -41,17 +43,28 @@ ZMIENNE_PORTALU = (
     "NEXUS_PORTAL_LOGIN_PROBY_15MIN",
     "NEXUS_PORTAL_RESET_PROBY_15MIN",
     "NEXUS_PORTAL_KONTAKT_PROBY_15MIN",
+    "NEXUS_PORTAL_MAIL_REPLY_TO",
+    "NEXUS_PORTAL_FIRMA_NAZWA",
+    "NEXUS_PORTAL_FIRMA_ADRES",
+    "NEXUS_PORTAL_FIRMA_REJESTR",
 )
 
 
+def wiadomosc(temat: str = "Temat", tekst: str = "Treść") -> Wiadomosc:
+    """Wiadomość do sprawdzenia nadawcy bez szablonu."""
+    return Wiadomosc(kod="reset-hasla", temat=temat, tekst=tekst, html=f"<p>{tekst}</p>")
+
+
 class NadawcaTestowy:
-    """Nadawca zapamiętujący wiadomości zamiast je wysyłać."""
+    """Nadawca zapamiętujący wiadomości zamiast je wysyłać (odbiorca, temat, wersja tekstowa)."""
 
     def __init__(self) -> None:
         self.wiadomosci: list[tuple[str, str, str]] = []
+        self.pelne: list[Wiadomosc] = []
 
-    def wyslij(self, odbiorca: str, temat: str, tresc_wiadomosci: str) -> None:
-        self.wiadomosci.append((odbiorca, temat, tresc_wiadomosci))
+    def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc) -> None:
+        self.wiadomosci.append((odbiorca, wiadomosc.temat, wiadomosc.tekst))
+        self.pelne.append(wiadomosc)
 
     @property
     def ostatni_token(self) -> str:
@@ -966,7 +979,8 @@ def test_nadawca_zastepczy_zapisuje_w_dzienniku(
     portal = portal_settings(settings)
     tresc_z_tokenem = "Odsyłacz: https://danaco-nexus.pl/portal/konto?token=tajny-token-resetu"
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
-        poczta_portalu.nadawca(settings, portal).wyslij("klient@example.com", "Temat", tresc_z_tokenem)
+        nadawca = poczta_portalu.nadawca(settings, portal)
+        nadawca.wyslij("klient@example.com", wiadomosc(tekst=tresc_z_tokenem))
     assert "klient@example.com" in caplog.text
     assert "Temat" in caplog.text
     assert "token=" not in caplog.text
@@ -976,7 +990,7 @@ def test_nadawca_zastepczy_zapisuje_w_dzienniku(
 def test_wyslij_oddaje_wiadomosc_nadawcy(
     settings: Settings, nadawca: NadawcaTestowy
 ) -> None:
-    poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", "Temat", "Treść")
+    poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", wiadomosc())
     assert nadawca.wiadomosci == [("klient@example.com", "Temat", "Treść")]
 
 
@@ -984,14 +998,13 @@ def test_wyslij_zapisuje_w_dzienniku_gdy_wysylka_zawiedzie(
     settings: Settings, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     class NadawcaAwaryjny:
-        def wyslij(self, odbiorca: str, temat: str, tresc_wiadomosci: str) -> None:
+        def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc) -> None:
             raise poczta_portalu.BladWysylki("Serwer poczty nie odpowiada.")
 
     monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: NadawcaAwaryjny())
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
-        poczta_portalu.wyslij(
-            settings, portal_settings(settings), "klient@example.com", "Temat", "Odsyłacz ?token=abc123"
-        )
+        z_tokenem = wiadomosc(tekst="Odsyłacz ?token=abc123")
+        poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", z_tokenem)
     assert "nie powiodła się" in caplog.text
     assert "Serwer poczty nie odpowiada." in caplog.text
     assert "klient@example.com" in caplog.text
@@ -1007,7 +1020,7 @@ def test_wysylka_poczty_nie_blokuje_petli_zdarzen(
         def __init__(self) -> None:
             self.poza_petla = False
 
-        def wyslij(self, odbiorca: str, temat: str, tresc_wiadomosci: str) -> None:
+        def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc) -> None:
             try:
                 asyncio.get_running_loop()
             except RuntimeError:
@@ -1117,12 +1130,12 @@ def test_poczta_systemowa_wychodzi_kontem_noreply_z_osobnego_pliku(
     monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
     monkeypatch.setenv("NEXUS_PORTAL_MAIL_FROM", KONTO_SYSTEMOWE)
 
-    poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", "Temat", "Treść")
+    poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", wiadomosc())
 
     [wyslana] = serwer_smtp
     assert (wyslana["host"], wyslana["port"]) == ("mail.danaco-nexus.pl", 465)
     assert wyslana["login"] == wyslana["koperta"] == KONTO_SYSTEMOWE
-    assert str(wyslana["wiadomosc"]["From"]) == KONTO_SYSTEMOWE
+    assert parseaddr(str(wyslana["wiadomosc"]["From"])) == ("Danaco Nexus", KONTO_SYSTEMOWE)
     assert wyslana["do"] == ["klient@example.com"]
     assert skrzynki.read_text(encoding="utf-8") == przed
     assert [konto.address for konto in mail.load_accounts(settings)] == ["biuro@danaco-group.pl"]
@@ -1135,7 +1148,7 @@ def test_bez_konta_systemowego_poczta_portalu_idzie_jak_dotad(
     zapisz_skrzynke_wlasciciela(settings)
     monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
 
-    poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", "Temat", "Treść")
+    poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", wiadomosc())
 
     [wyslana] = serwer_smtp
     assert wyslana["host"] == "mail.danaco-group.pl"
@@ -1156,7 +1169,7 @@ def test_konto_systemowe_bez_pliku_nie_wysyla_skrzynka_wlasciciela(
 
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
         assert isinstance(poczta_portalu.nadawca(settings, portal), poczta_portalu.NadawcaDoDziennika)
-        poczta_portalu.wyslij(settings, portal, "klient@example.com", "Temat", "Treść")
+        poczta_portalu.wyslij(settings, portal, "klient@example.com", wiadomosc())
 
     assert serwer_smtp == []
     assert poczta_portalu.PLIK_KONTA_SYSTEMOWEGO in caplog.text
