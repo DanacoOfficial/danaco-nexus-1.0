@@ -24,6 +24,7 @@ from stalwart_atrapa import AtrapaStalwarta
 
 from nexus.api.app import create_app
 from nexus.api.auth import COOKIE_NAME
+from nexus.api.modules import poczta as poczta_api
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.skrzynki.klient import KlientStalwart
@@ -185,7 +186,12 @@ def test_zlecenie_eksportu_tylko_przez_wlasciciela(srodowisko: Srodowisko) -> No
     assert wlasne.status_code == 202 and wlasne.json()["skrzynka"]["eksport_zlecony_at"]
 
 
-def test_skrzynki_nexusa_nie_da_sie_odlaczyc_ani_nadpisac(srodowisko: Srodowisko) -> None:
+def test_skrzynki_nexusa_nie_da_sie_odlaczyc_ani_nadpisac(
+    srodowisko: Srodowisko, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Serwer z formularza przechodzi kontrolę adresu publicznego (bez DNS w testach), więc
+    # odpowiedź zależy wyłącznie od tego, że adres należy do skrzynki Nexusa.
+    monkeypatch.setattr(poczta_api, "_public_host", lambda host, _port: host == "imap.example.com")
     _zaloz(srodowisko, srodowisko.anna, "anna")
     anna = srodowisko.jako(srodowisko.anna)
 
