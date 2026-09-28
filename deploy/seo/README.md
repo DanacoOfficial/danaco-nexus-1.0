@@ -34,6 +34,22 @@ Retencja surowego dziennika zależy od `roll_keep` w `/etc/caddy/Caddyfile` (dec
 rekomendacja: 14 dni surowych, agregaty bez limitu). Agregaty przeżywają obrót dziennika, bo
 każdy dzień ma osobny plik.
 
+## Kontrola renderowania jak robot (po każdej zmianie technicznej)
+
+`render_kontrola.py` otwiera strony w Chromium bez okna tak, jak robi to renderer przestrzegający
+`robots.txt`: żądania do zamkniętych ścieżek są przerywane, a wszystko poza GET/HEAD blokowane
+(skrypt nie zakłada kont próbnych). Wypisuje meta robots, adres kanoniczny, H1, liczbę słów,
+obecność kwot i odpowiedź FAQ o cenie. Do czasu Search Console to jedyny sposób, żeby sprawdzić,
+czy artykuły nie renderują się jako „nie znaleziono” z „noindex”.
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=/danaco/programy/web/playwright TMPDIR=/tmp /danaco/programy/bin/python-przegladarka deploy/seo/render_kontrola.py https://danaco-nexus.pl
+```
+
+Stan 28.09.2026 przed poprawką: `/portal/blog/plany-nexusa` → H1 „Nie znaleziono treści”,
+`noindex, follow`, 20 słów; `/portal/cennik` bez kwot; FAQ strony głównej „Ceny podamy przed
+startem sprzedaży”.
+
 ## Z1 — Google Search Console i Bing Webmaster Tools
 
 1. **Search Console** (konto Google właściciela, nie konto techniczne): „Dodaj usługę” →
