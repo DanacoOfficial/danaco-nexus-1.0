@@ -47,3 +47,6 @@ platnosci_zdarzenia	liczba	backend/nexus/platnosci/model.py	przyjęte zdarzenia 
 platnosci_kredyty	liczba	backend/nexus/platnosci/kredyty.py	salda kredytów (SaldoKredytow; rejestruje je backend/nexus/models/platnosci.py)
 platnosci_kredyty_ruchy	liczba	backend/nexus/platnosci/kredyty.py	ruchy kredytów (RuchKredytow)
 platnosci_plany	pomin	backend/nexus/platnosci/model.py	katalog planów (Plan) zapisywany z kodu przy każdym starcie API (synchronizuj_plany w api/modules/platnosci.py), nie dane kont
+poczta_skrzynki	liczba	backend/nexus/skrzynki/model.py	skrzynki w domenie Nexusa należące do kont (Skrzynka; rejestruje ją backend/nexus/models/skrzynki.py)
+poczta_skrzynki_hasla	liczba	backend/nexus/skrzynki/model.py	opisy haseł aplikacji skrzynek, bez treści haseł (HasloAplikacji)
+poczta_skrzynki_nagrobki	liczba	backend/nexus/skrzynki/model.py	skróty adresów usuniętych skrzynek, które nie wracają do puli nazw (NagrobekAdresu) — ich utrata pozwoliłaby wydać cudzy adres ponownie
