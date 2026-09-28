@@ -68,6 +68,12 @@ Format pliku (`NEXUS_POCZTA_CONFIG_FILE`, domyślnie `poczta.json` w katalogu da
 `{"login", "password", "address", "name", "imap_host", "imap_port", "smtp_host", "smtp_port",
 "smtp_security": "ssl" | "starttls"}`. Zmiana konta nie wymaga restartu usług.
 
+Serwery skrzynki muszą mieć adresy publiczne i porty poczty (993, 143, 465, 587, 25): łączy się
+z nimi maszyna Nexusa, więc formularz konta nie może posłużyć do sondowania usług na `127.0.0.1`
+ani w sieci wewnętrznej. `POST /api/poczta/konta/sprawdz` i `POST /api/poczta/konta` odrzucają
+inne serwery kodem 400 (`_konto`), a `nexus.mail` powtarza tę kontrolę przy każdym połączeniu IMAP
+i SMTP (`sprawdz_serwer`) — zapisana nazwa może później wskazać inny adres.
+
 Bezpieczeństwo czytania: treść HTML oczyszcza DOMPurify (osobna instancja, bez skryptów, formularzy,
 ramek i zdarzeń) i jest wyświetlana w Shadow DOM (style e-maila nie wpływają na aplikację).
 Zdalne obrazy są domyślnie zablokowane; „Pokaż obrazy” ładuje je przez pośrednika

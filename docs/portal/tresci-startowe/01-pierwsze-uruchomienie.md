@@ -32,6 +32,6 @@ To samo robisz na telefonie. Oprócz tego są aplikacja na Androida, Nexus Deskt
 
 ## Siedem dni próbnych
 
-Plan Osobisty zaczyna się od siedmiu dni bez opłaty. Masz wtedy 100 MB miejsca zamiast 1 GB. Adres e-mail w domenie Nexusa jest w przygotowaniu, ale własną skrzynkę pocztową podłączysz już w okresie próbnym. Wersje plików i synchronizacja z komputerem i telefonem są tylko w planach Pro i Grupa, więc plan Osobisty nie ma ich także po okresie próbnym. Kartę podajesz przy zakupie, więc po siedmiu dniach plan przechodzi w płatny i praca się nie zatrzymuje.
+Plan Osobisty zaczyna się od siedmiu dni bez opłaty. Masz wtedy 100 MB miejsca zamiast 1 GB. Adres e-mail @nexus.mail.pl jest w przygotowaniu i ruszy przy aktywnej subskrypcji, poza okresem próbnym, ale własną skrzynkę pocztową podłączysz już w okresie próbnym. Wersje plików i synchronizacja z komputerem i telefonem są tylko w planach Pro i Grupa, więc plan Osobisty nie ma ich także po okresie próbnym. Kartę podajesz przy zakupie, więc po siedmiu dniach plan przechodzi w płatny i praca się nie zatrzymuje.
 
 Konto próbne spod adresu `/wyprobuj` jest czym innym: nie ma w nim karty ani rejestracji, a po dwóch dniach od założenia jest usuwane automatycznie razem z rozmowami i plikami.

@@ -210,7 +210,7 @@ export function Cennik() {
               Gdy zaczynasz pracować w Nexusie codziennie. Pro dokłada wersje plików, czyli powrót
               do wczorajszej wersji dokumentu, synchronizację z komputerem i telefonem oraz cztery
               zadania naraz zamiast jednego. Zakres pracy rośnie dziesięciokrotnie, a przestrzeń do
-              2 GB. Adresów e-mail w domenie Nexusa, gdy je uruchomimy, będzie do 10 zamiast jednego.
+              2 GB. Adresów e-mail @nexus.mail.pl, gdy je uruchomimy, będzie do 10 zamiast jednego.
             </dd>
           </div>
           <div className="rounded-xl border border-line bg-raised p-5">

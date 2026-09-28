@@ -286,22 +286,30 @@ async def check_poczta_portalu(settings: Settings) -> Check:
     dopiero wtedy, gdy klient czeka na wiadomość, która nigdy nie przyjdzie.
 
     Zamknięcie rejestracji nie zdejmuje sprawy: odzyskanie hasła dotyczy kont, które już
-    są. Dlatego kontrola pyta też bazę, ile ich jest.
+    są. Dlatego kontrola pyta też bazę, ile ich jest. Przy wysyłce SMTP sprawdza jeszcze, czy
+    nagłówek From jest w domenie konta — inaczej wiadomość wychodzi, ale nie przechodzi DMARC.
     """
     from sqlalchemy import func, select
 
-    from nexus import mail
     from nexus.models.portal import PortalUser
+    from nexus.portal.poczta_portalu import konto_wysylki, plik_konta, rozjazd_dmarc
     from nexus.portal.ustawienia import NADAWCA_SMTP, portal_settings
 
     portal = portal_settings(settings)
-    if portal.mail_sender == NADAWCA_SMTP and mail.is_configured(settings):
-        return Check("poczta portalu", True, "wysyłka kontem aplikacji (SMTP)")
-    powod = (
-        "nadawca „dziennik”"
-        if portal.mail_sender != NADAWCA_SMTP
-        else "wybrano SMTP, ale konto pocztowe nie jest podłączone"
-    )
+    adres_konta = konto_wysylki(settings, portal) if portal.mail_sender == NADAWCA_SMTP else ""
+    if adres_konta:
+        rozjazd = rozjazd_dmarc(portal, adres_konta)
+        if rozjazd:
+            return Check("poczta portalu", False, rozjazd)
+        konto = f"kontem systemowym {adres_konta}" if portal.mail_konto else "kontem aplikacji"
+        return Check("poczta portalu", True, f"wysyłka {konto} (SMTP)")
+    if portal.mail_sender != NADAWCA_SMTP:
+        powod = "nadawca „dziennik”"
+    elif portal.mail_konto:
+        plik = plik_konta(settings, portal)
+        powod = f"wybrano SMTP, ale konta systemowego {portal.mail_konto} nie ma w {plik}"
+    else:
+        powod = "wybrano SMTP, ale konto pocztowe nie jest podłączone"
     database = Database(settings.database_url)
     try:
         async with database.session() as session:

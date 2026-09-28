@@ -6,7 +6,8 @@ albo – w starszym formacie – jedno konto. Każde konto może mieć podpis HT
 (``signature_html``) dołączany do wysyłanych wiadomości. Operacje są synchroniczne (imaplib,
 smtplib) – API wywołuje je w wątku (``asyncio.to_thread``), narzędzia agenta
 działają w wątku puli. Połączenia wyłącznie szyfrowane (TLS / STARTTLS),
-z weryfikacją certyfikatu.
+z weryfikacją certyfikatu, i wyłącznie z serwerami o adresach publicznych na portach poczty
+(``sprawdz_serwer``).
 
 Sprawdzenie konfiguracji: ``python -m nexus.mail sprawdz``.
 """
@@ -17,10 +18,12 @@ import base64
 import email
 import html as html_lib
 import imaplib
+import ipaddress
 import json
 import os
 import re
 import smtplib
+import socket
 import ssl
 import sys
 import time
@@ -59,6 +62,8 @@ FOLDER_NAMES_PL = {
     "\\Archive": "Archiwum",
 }
 LIST_LINE = re.compile(rb'^\((?P<flags>[^)]*)\)\s+(?P<delim>"(?:[^"\\]|\\.)*"|NIL)\s+(?P<name>.+)$')
+#: Porty, z którymi Nexus łączy się w imieniu użytkownika: IMAP (993, 143) i SMTP (465, 587, 25).
+PORTY_POCZTY = (993, 143, 465, 587, 25)
 
 
 class MailError(Exception):
@@ -140,9 +145,15 @@ def _account(raw: Any) -> MailConfig:
     )
 
 
-def load_accounts(settings: Settings, owner: uuid.UUID | None = None) -> list[MailConfig]:
-    """Wszystkie konta z pliku (pierwsze – domyślne); brak lub błąd pliku: ``MailNotConfigured``."""
-    path = config_path(settings, owner)
+def load_accounts(
+    settings: Settings, owner: uuid.UUID | None = None, path: Path | None = None
+) -> list[MailConfig]:
+    """Wszystkie konta z pliku (pierwsze – domyślne); brak lub błąd pliku: ``MailNotConfigured``.
+
+    ``path`` wskazuje plik spoza skrzynek kont użytkowników — tak czyta się konto systemowe
+    poczty portalu (``nexus.portal.poczta_portalu``), którego moduł Poczta nie pokazuje.
+    """
+    path = path or config_path(settings, owner)
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as error:
@@ -172,20 +183,23 @@ def find_account(accounts: list[MailConfig], account: str | None) -> MailConfig:
 
 
 def load_config(
-    settings: Settings, account: str | None = None, owner: uuid.UUID | None = None
+    settings: Settings,
+    account: str | None = None,
+    owner: uuid.UUID | None = None,
+    path: Path | None = None,
 ) -> MailConfig:
     """Konto ``account`` (identyfikator lub adres; puste – domyślne)."""
-    return find_account(load_accounts(settings, owner), account)
+    return find_account(load_accounts(settings, owner, path), account)
 
 
-def is_configured(settings: Settings, owner: uuid.UUID | None = None) -> bool:
+def is_configured(settings: Settings, owner: uuid.UUID | None = None, path: Path | None = None) -> bool:
     """Czy da się wczytać choć jedno konto.
 
     Sam plik nie wystarcza: pusty albo wyczyszczony plik (``{}``) zostaje po odłączeniu
     konta i wtedy poczta ma być zgłoszona jako niepodłączona, a nie jako zepsuta.
     """
     try:
-        return bool(load_accounts(settings, owner))
+        return bool(load_accounts(settings, owner, path))
     except MailError:
         return False
 
@@ -450,6 +464,47 @@ def imap_date(value: date) -> str:
     return f"{value.day}-{months[value.month - 1]}-{value.year}"
 
 
+def host_publiczny(host: str, port: int) -> bool:
+    """Czy ``host`` rozwiązuje się wyłącznie na adresy publiczne (bez pętli zwrotnej i sieci lokalnych)."""
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except (OSError, UnicodeError, ValueError):
+        return False
+    addresses = {info[4][0] for info in infos}
+    return bool(addresses) and all(
+        ipaddress.ip_address(str(address).split("%")[0]).is_global for address in addresses
+    )
+
+
+def sprawdz_serwer(host: str, port: int) -> None:
+    """Przepuszcza wyłącznie serwer o adresie publicznym na porcie poczty; inaczej ``MailError``.
+
+    Serwer skrzynki wskazuje użytkownik, a łączy się z nim maszyna Nexusa — bez tej kontroli
+    formularz konta sondowałby usługi na 127.0.0.1 i w sieci wewnętrznej. Kontrola idzie przy
+    każdym połączeniu, bo zapisana nazwa może później wskazać inny adres. Skrzynki Nexusa łączą
+    się z ``mail.danaco-nexus.pl``, czyli z adresem publicznym — przechodzą ją bez wyjątków.
+    """
+    if port not in PORTY_POCZTY:
+        dozwolone = ", ".join(str(numer) for numer in PORTY_POCZTY)
+        raise MailError(f"Port {port} nie jest portem poczty (dozwolone: {dozwolone}).")
+    if not host_publiczny(host, port):
+        raise MailError(
+            f"Serwer poczty {host} nie ma publicznego adresu w internecie — Nexus nie łączy się "
+            "z siecią lokalną ani z własną maszyną."
+        )
+
+
+def _polacz_smtp(config: MailConfig, timeout: float) -> smtplib.SMTP:
+    """Połączenie SMTP (TLS albo STARTTLS) z weryfikacją certyfikatu, po kontroli adresu serwera."""
+    sprawdz_serwer(config.smtp_host, config.smtp_port)
+    context = ssl.create_default_context()
+    if config.smtp_security == "ssl":
+        return smtplib.SMTP_SSL(config.smtp_host, config.smtp_port, context=context, timeout=timeout)
+    smtp = smtplib.SMTP(config.smtp_host, config.smtp_port, timeout=timeout)
+    smtp.starttls(context=context)
+    return smtp
+
+
 class MailClient:
     """Połączenie IMAP z kontem (menedżer kontekstu)."""
 
@@ -461,6 +516,7 @@ class MailClient:
         self._folders: list[dict[str, Any]] | None = None
 
     def __enter__(self) -> MailClient:
+        sprawdz_serwer(self.config.imap_host, self.config.imap_port)
         context = ssl.create_default_context()
         try:
             imap = imaplib.IMAP4_SSL(
@@ -852,16 +908,8 @@ def send_message(
     to_addrs = recipients(message, valid_addresses(bcc or []))
     if not to_addrs:
         raise MailError("Wiadomość nie ma odbiorców.")
-    context = ssl.create_default_context()
     try:
-        if config.smtp_security == "ssl":
-            smtp: smtplib.SMTP = smtplib.SMTP_SSL(
-                config.smtp_host, config.smtp_port, context=context, timeout=timeout
-            )
-        else:
-            smtp = smtplib.SMTP(config.smtp_host, config.smtp_port, timeout=timeout)
-            smtp.starttls(context=context)
-        with smtp:
+        with _polacz_smtp(config, timeout) as smtp:
             smtp.login(config.login, config.password)
             smtp.send_message(message, from_addr=config.address, to_addrs=to_addrs)
     except smtplib.SMTPAuthenticationError as error:
@@ -882,16 +930,8 @@ def check_account(config: MailConfig, timeout: float = 20) -> dict[str, Any]:
     with MailClient(config, timeout=timeout) as klient:
         wynik["imap"] = True
         wynik["folders"] = len(klient.folders())
-    context = ssl.create_default_context()
     try:
-        if config.smtp_security == "ssl":
-            smtp: smtplib.SMTP = smtplib.SMTP_SSL(
-                config.smtp_host, config.smtp_port, context=context, timeout=timeout
-            )
-        else:
-            smtp = smtplib.SMTP(config.smtp_host, config.smtp_port, timeout=timeout)
-            smtp.starttls(context=context)
-        with smtp:
+        with _polacz_smtp(config, timeout) as smtp:
             smtp.login(config.login, config.password)
     except smtplib.SMTPAuthenticationError as error:
         raise MailError("Serwer wysyłkowy (SMTP) odrzucił login lub hasło.") from error
@@ -945,18 +985,10 @@ def check(settings: Settings) -> int:
             failed += 1
             continue
         try:
-            context = ssl.create_default_context()
-            if config.smtp_security == "ssl":
-                smtp: smtplib.SMTP = smtplib.SMTP_SSL(
-                    config.smtp_host, config.smtp_port, context=context, timeout=30
-                )
-            else:
-                smtp = smtplib.SMTP(config.smtp_host, config.smtp_port, timeout=30)
-                smtp.starttls(context=context)
-            with smtp:
+            with _polacz_smtp(config, 30) as smtp:
                 smtp.login(config.login, config.password)
             print(f"{config.address}: SMTP {config.smtp_host}:{config.smtp_port} zalogowano")
-        except (smtplib.SMTPException, OSError) as error:
+        except (smtplib.SMTPException, OSError, MailError) as error:
             print(f"{config.address}: SMTP: {error}", file=sys.stderr)
             failed += 1
     return 1 if failed else 0

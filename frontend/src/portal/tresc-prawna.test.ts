@@ -131,3 +131,31 @@ describe("regulamin — zakres usługi i plany", () => {
     expect(postanowienia).not.toContain("**Kredyt**");
   });
 });
+
+describe("skrzynki @nexus.mail.pl — usługa w przygotowaniu", () => {
+  // Skrzynki ruszają dopiero po testach własnego serwera poczty (docs/poczta/PLAN-USLUGI-POCZTY.md),
+  // więc oba dokumenty opisują je jako zapowiedź, z pełną domeną i karencją 30 dni z eksportem.
+  for (const dokument of [POLITYKA_PRYWATNOSCI, REGULAMIN]) {
+    it(`„${dokument.tytul}” ma rozdział o skrzynkach bez obietnicy, że już działają`, () => {
+      const skrzynki = sekcja(dokument, "skrzynki");
+      expect(skrzynki).toContain("@nexus.mail.pl");
+      expect(skrzynki).toContain("w przygotowaniu");
+      expect(skrzynki).toContain("30 dni");
+      expect(skrzynki).toContain("eksport");
+      expect(skrzynki).not.toMatch(/już działa|od dnia \d/);
+    });
+  }
+
+  it("rozdziały mają kolejne numery, bo dokumenty odsyłają do nich numerem", () => {
+    for (const dokument of [POLITYKA_PRYWATNOSCI, REGULAMIN, COOKIES]) {
+      const numery = dokument.sekcje.map((pozycja) => Number.parseInt(pozycja.tytul, 10));
+      expect(numery, dokument.tytul).toEqual(numery.map((_numer, indeks) => indeks + 1));
+    }
+  });
+
+  it("polityka wiąże okres przechowywania skrzynki z rozdziałem o skrzynkach", () => {
+    const numer = POLITYKA_PRYWATNOSCI.sekcje.findIndex((pozycja) => pozycja.id === "skrzynki") + 1;
+    expect(sekcja(POLITYKA_PRYWATNOSCI, "okresy")).toContain(`szczegóły w rozdziale ${numer}`);
+    expect(sekcja(REGULAMIN, "skrzynki")).toContain("art. 28 RODO");
+  });
+});
