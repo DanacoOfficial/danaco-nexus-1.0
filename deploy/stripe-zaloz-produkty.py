@@ -8,8 +8,8 @@ przy innej kwocie skrypt zakłada nową cenę i to jej identyfikator wypisuje.
 
   deploy/stripe-zaloz-produkty.py [--na-sucho]
 
-Klucz bierze z pliku wskazanego przez `NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK`, a gdy go nie
-ma — z `/etc/danaco/ekancelaria.env` (to samo konto Stripe obsługuje projekty Danaco).
+Klucz bierze wyłącznie z pliku wskazanego przez `NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK` —
+tego samego, który czyta aplikacja; pliki innych produktów nie są zapasem.
 """
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ from __future__ import annotations
 import json
 import os
 import pathlib
-import re
 import sys
 import urllib.error
 import urllib.parse
@@ -47,11 +46,6 @@ def klucz_stripe() -> str:
     plik = os.environ.get("NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK", "")
     if plik and pathlib.Path(plik).is_file():
         return pathlib.Path(plik).read_text(encoding="utf-8").strip()
-    zapas = pathlib.Path("/etc/danaco/ekancelaria.env")
-    if zapas.is_file():
-        trafienie = re.search(r'^STRIPE_SECRET_KEY=["\']?([^"\'\n]*)', zapas.read_text(), re.M)
-        if trafienie and trafienie.group(1).strip():
-            return trafienie.group(1).strip()
     raise SystemExit("Nie znalazłem klucza Stripe. Ustaw NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK.")
 
 
