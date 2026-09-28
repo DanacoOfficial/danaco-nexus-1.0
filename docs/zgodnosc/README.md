@@ -152,7 +152,9 @@ Cztery z nich stawiają przy tym **jedno wspólne pytanie** o rolę administrato
 danych osób trzecich — opisane osobno w §6.3c. Warto zacząć od niego, bo rozstrzyga
 brzmienie pozostałych.
 **Do polityki nie został wpisany** — dokument prawny zmienia się z podpisem właściciela,
-nie decyzją wykonawcy.
+nie decyzją wykonawcy. **Stan 28.09.2026:** teksty z 6.2–6.3c (z opisem wizerunku zamiast
+usuniętego `find_faces`) są w projekcie wersji 1.4 — [PROJEKT-1.4.md](PROJEKT-1.4.md),
+do akceptacji prawnika i właściciela.
 
 ### 6.1 Dwa wiersze do tabeli „3. Jakie dane zbieramy”
 

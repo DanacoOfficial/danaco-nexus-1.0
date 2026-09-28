@@ -12,7 +12,7 @@
 // 14 dni od zapowiedzi (regulamin § 14), te same wartości w REGULAMIN_WERSJA i REGULAMIN_DATA
 // (backend/nexus/portal/korespondencja.py), potem `nexus-cli zmiana-dokumentow` i eksport do witryny.
 
-import { COOKIES, POLITYKA_PRYWATNOSCI, REGULAMIN, type DokumentPrawny } from "./tresc-prawna";
+import { ADMINISTRATOR, COOKIES, POLITYKA_PRYWATNOSCI, REGULAMIN, type DokumentPrawny } from "./tresc-prawna";
 
 export const WERSJA_PROJEKTU = "1.4";
 /** Data wejścia w życie ustala właściciel po opinii prawnika — co najmniej 14 dni od zapowiedzi. */
@@ -105,6 +105,106 @@ export const ZMIANY: ZmianaProjektu[] = [
       "| Token potwierdzenia adresu poczty | do użycia albo do wygaśnięcia (24 godziny) |",
     nowe:
       "| Token potwierdzenia adresu poczty | do użycia albo do wygaśnięcia (24 godziny) |\n| Zapis akceptacji regulaminu | do usunięcia konta; usunięcie konta kasuje także zapisy akceptacji |",
+  },
+
+  // --- Z38: kategorie, których polityka dotąd nie wymieniała --------------------------------------
+  {
+    dokument: "prywatnosc",
+    sekcja: "kategorie",
+    zadanie: "Z38",
+    powod:
+      "Dziennik dostępu serwera WWW (Caddy) jest kategorią danych: adres IP i nagłówki przy każdym żądaniu; nagłówki z ciasteczkami Caddy zaciera (log_credentials wyłączone).",
+    stare:
+      "| Sesja i logowanie | skrót tokenu sesji, adres IP, nagłówek przeglądarki (User-Agent), daty założenia, ostatniej aktywności i wygaśnięcia | zapisywane automatycznie przy logowaniu |",
+    nowe:
+      "| Sesja i logowanie | skrót tokenu sesji, adres IP, nagłówek przeglądarki (User-Agent), daty założenia, ostatniej aktywności i wygaśnięcia | zapisywane automatycznie przy logowaniu |\n| Dziennik dostępu serwera WWW | adres IP, data i czas, metoda i adres żądania, kod odpowiedzi, nagłówki przeglądarki (w tym User-Agent i adres strony odsyłającej) — bez treści ciasteczek | zapisywany automatycznie przy każdym wejściu na strony i do aplikacji |",
+  },
+  {
+    dokument: "prywatnosc",
+    sekcja: "kategorie",
+    zadanie: "Z38",
+    powod:
+      "Agent uruchamia na serwerze programy przetwarzające twarze (poprawa zdjęć twarzy, podmiana twarzy, animacja portretu, synchronizacja ust) — wizerunek jako kategoria danych (D18: czy zostaje dostępny klientom).",
+    stare:
+      "| Pliki | nazwa, typ, rozmiar, suma kontrolna SHA-256, ścieżka w magazynie na serwerze oraz sama treść pliku | pliki przesłane przez Ciebie i wytworzone przez narzędzia |",
+    nowe:
+      "| Pliki | nazwa, typ, rozmiar, suma kontrolna SHA-256, ścieżka w magazynie na serwerze oraz sama treść pliku | pliki przesłane przez Ciebie i wytworzone przez narzędzia |\n| Wizerunek na zdjęciach i nagraniach | twarze osób widocznych na zdjęciach i nagraniach, które przekażesz, gdy zlecisz zadanie ich dotyczące — na przykład poprawę zdjęcia twarzy, podmianę twarzy, animację portretu albo dopasowanie ruchu ust do nagrania głosu; wynik zapisujemy jako plik w Twojej przestrzeni | Twoje polecenie dla agenta |",
+  },
+  {
+    dokument: "prywatnosc",
+    sekcja: "kategorie",
+    zadanie: "Z38",
+    powod:
+      "Dodatek do przeglądarki czyta treść strony, a aplikacja na Androida — wątki SMS i zawartość ekranu (CZ-16, CZ-17 rejestru); teksty z docs/zgodnosc/README.md rozdz. 6.3–6.3b.",
+    stare:
+      "| Klucze urządzeń | nazwa i rodzaj urządzenia, skrót klucza, data ostatniego użycia | włączenie połączenia z komputerem albo dodatku do przeglądarki |",
+    nowe:
+      "| Klucze urządzeń | nazwa i rodzaj urządzenia, skrót klucza, data ostatniego użycia | włączenie połączenia z komputerem albo dodatku do przeglądarki |\n| Praca z dodatkiem do przeglądarki | tytuł i adres strony otwartej w przeglądarce oraz jej treść (zaznaczenie, artykuł albo cała strona, do 24 000 znaków); przy włączonym ustawieniu także zrzut widocznej karty | Twoje polecenie w dodatku: otwarcie panelu albo pozycja z menu kontekstowego |\n| Treść wiadomości SMS (tylko aplikacja na Androida) | numer nadawcy, treść, data i kierunek wiadomości z wątku, który wybierzesz | funkcja „Szkice odpowiedzi na SMS”, włączana w ustawieniach aplikacji razem z uprawnieniem do czytania wiadomości |\n| Zawartość ekranu telefonu (tylko aplikacja na Androida) | zrzut ekranu albo tekst widoczny w aplikacji pod panelem Nexusa, tytuł okna | naciśnięcie przycisku „ekran” w panelu Nexusa |",
+  },
+  {
+    dokument: "prywatnosc",
+    sekcja: "kategorie",
+    zadanie: "Z38",
+    powod: "Tabela grupy_zaproszenia trzyma adres e-mail osoby zapraszanej, także bez konta (dane osoby trzeciej).",
+    stare:
+      "| Pokaz bez konta | sesja gościa, adres IP, pliki wgrane na pokaz i treść wiadomości do agenta | wejście na stronę pokazu |",
+    nowe:
+      "| Zaproszenia do grupy | adres poczty osoby zapraszanej, skrót tokenu zaproszenia, kto zaprosił, data wygaśnięcia i przyjęcia | zaproszenie wysłane przez założyciela grupy — także do osoby, która nie ma jeszcze konta |\n| Pokaz bez konta | sesja gościa, adres IP, pliki wgrane na pokaz i treść wiadomości do agenta | wejście na stronę pokazu |",
+  },
+  {
+    dokument: "prywatnosc",
+    sekcja: "kategorie",
+    zadanie: "Z38",
+    powod:
+      "Akapity z docs/zgodnosc/README.md rozdz. 6.2–6.3c: jak działają funkcje z nowych wierszy i kto odpowiada za dane osób trzecich (rozstrzygnięcie właściciela z 21.09.2026). Opis wizerunku zamiast find_faces, którego już nie ma (be41518).",
+    stare:
+      "Numerów kart płatniczych nie przyjmujemy i nie przechowujemy — dane karty podajesz bezpośrednio na stronie Stripe.",
+    nowe: `Numerów kart płatniczych nie przyjmujemy i nie przechowujemy — dane karty podajesz bezpośrednio na stronie Stripe.
+
+**Wizerunek.** Gdy zlecisz zadanie na zdjęciach albo nagraniach z ludźmi, agent uruchamia na serwerze Danaco programy, które odnajdują twarz na obrazie i ją przetwarzają. Część z nich wyznacza przy tym liczbowe cechy twarzy — to dane biometryczne w rozumieniu art. 4 pkt 14 RODO — bo bez nich nie da się wskazać, której twarzy dotyczy zadanie. Nie porównujemy ich z żadną bazą poza plikami, które przekażesz. Wynik trafia do Twojej przestrzeni jako plik i usuwasz go tak jak każdy inny.
+
+**Dodatek do przeglądarki (rozszerzenie).** Dodatek nie czyta stron w tle. Treść odczytuje dopiero wtedy, gdy sam o to poprosisz — otwierając jego panel albo wybierając pozycję z menu po zaznaczeniu tekstu — i tylko z karty, w której to robisz. Odczytana treść trafia tą samą drogą co wiadomość napisana w oknie: do Twojej rozmowy i do modelu, który ją prowadzi. Na których stronach dodatek może działać, wybierasz w jego opcjach, a zrzut widocznej karty dołącza tylko wtedy, gdy włączysz to ustawienie — domyślnie jest wyłączone.
+
+**SMS-y.** Jeżeli w aplikacji na Androida włączysz funkcję „Szkice odpowiedzi na SMS” i nadasz jej uprawnienie do czytania wiadomości, przy każdym użyciu wybierasz jeden wątek — i dopiero wtedy jego treść trafia na nasz serwer jako nowa rozmowa, na tych samych zasadach co wszystko, co piszesz Nexusowi. Aplikacja nie czyta wiadomości w tle i nie wysyła niczego bez Twojego wyboru. W wątku są też słowa drugiej strony — wysyłasz wtedy również cudzą wiadomość.
+
+**Zawartość ekranu.** Panel Nexusa można otworzyć nad inną aplikacją. Po naciśnięciu w nim przycisku „ekran” wysyłasz zrzut tego, co widać, albo tekst z tej aplikacji — po to, żeby asystent mógł się do tego odnieść. Za każdym razem system prosi o zgodę, a poza tą chwilą aplikacja nie patrzy na ekran i nic z niego nie zbiera. Na zrzucie znajdzie się wszystko, co w tej chwili widać — także cudze wiadomości i dane.
+
+**Zaproszenia do grupy.** Adres poczty osoby, którą zapraszasz do grupy, przetwarzamy po to, żeby doręczyć jej zaproszenie i powiązać jego przyjęcie z właściwą grupą. Zaproszenie jest ważne 14 dni.
+
+**Dane innych osób w tym, co przekazujesz.** Na zdjęciach, stronach, w wątkach SMS i na zrzutach ekranu bywają dane osób, które nie korzystają z Nexusa. Wobec tych danych administratorem jesteś Ty — to Ty decydujesz, co przekazujesz agentowi — a ${ADMINISTRATOR.nazwa} przetwarza je w Twoim imieniu, wyłącznie po to, żeby wykonać zlecone zadanie. Jeżeli korzystasz z tych funkcji w sprawach zawodowych, potrzebujesz podstawy prawnej wobec tych osób.`,
+  },
+
+  // --- Z38: odbiorcy, przekazanie poza EOG i okresy przechowywania -----------------------------------
+  {
+    dokument: "prywatnosc",
+    sekcja: "odbiorcy",
+    zadanie: "Z38",
+    powod:
+      "Moduł Badania i praca z siecią łączą się z serwera z wyszukiwarką i serwisami naukowymi (backend/nexus/research: DuckDuckGo, Semantic Scholar, OpenAlex, Crossref, arXiv) — odbiorcy nazwani wprost.",
+    stare: "| Serwisy wskazane w zadaniu | odbiorca | zapytanie wyszukiwania i adres strony | gdy zlecisz zadanie badawcze |",
+    nowe:
+      "| Wyszukiwarka DuckDuckGo i serwisy naukowe Semantic Scholar, OpenAlex, Crossref i arXiv | odbiorca | treść zapytania wyszukiwania — łączy się serwer Danaco, więc serwisy nie dostają Twojego adresu IP | gdy zlecisz wyszukiwanie albo badanie w module Badania |\n| Strony internetowe otwierane przez agenta | odbiorca | żądanie strony wysłane z serwera Danaco, a gdy o to poprosisz — treść wpisywana w pola formularza | gdy zlecisz pracę ze stroną w sieci |",
+  },
+  {
+    dokument: "prywatnosc",
+    sekcja: "poza-eog",
+    zadanie: "Z38",
+    powod:
+      "Umów powierzenia z dostawcami nie ma jeszcze w dokumentacji (Z39) — do ich zawarcia polityka mówi tyle, ile da się wykazać. Brzmienie do opinii prawnika.",
+    stare:
+      "Takie przekazanie odbywa się wyłącznie na podstawie instrumentu przewidzianego w rozdziale V RODO wskazanego w umowie zawartej z danym dostawcą — decyzji o odpowiednim stopniu ochrony albo standardowych klauzul umownych.",
+    nowe:
+      "Przekazanie opiera się na instrumentach przewidzianych w rozdziale V RODO, które dostawcy stosują w swoich warunkach przetwarzania danych — decyzji Komisji Europejskiej o odpowiednim stopniu ochrony albo standardowych klauzulach umownych. Wykaz instrumentów zastosowanych przez poszczególnych dostawców uzupełnimy w tym rozdziale po zawarciu z nimi umów powierzenia.",
+  },
+  {
+    dokument: "prywatnosc",
+    sekcja: "okresy",
+    zadanie: "Z38",
+    powod:
+      "Okres dziennika dostępu równy roll_keep_for bramy (720h = 30 dni, deploy/caddy/danaco-nexus.caddy i /etc/caddy/witryny/danaco-nexus.caddy, D7 planu SEO); okres zaproszeń według kodu (14 dni, usuwane z grupą).",
+    stare: "| Sesja aplikacji | do wygaśnięcia (domyślnie 30 dni) albo do wylogowania |",
+    nowe:
+      "| Sesja aplikacji | do wygaśnięcia (domyślnie 30 dni) albo do wylogowania |\n| Dziennik dostępu serwera WWW | 30 dni; potem plik dziennika jest usuwany |\n| Zaproszenie do grupy | ważne 14 dni; zapis zaproszenia — przyjętego albo nie — usuwamy razem z grupą, przy jej rozwiązaniu albo usunięciu konta założyciela |",
   },
 ];
 

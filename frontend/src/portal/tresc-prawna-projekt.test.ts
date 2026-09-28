@@ -56,6 +56,44 @@ describe("projekt dokumentów 1.4 — bezpieczeństwo publikacji", () => {
   });
 });
 
+describe("projekt dokumentów 1.4 — Z38", () => {
+  const polityka = calosc(POLITYKA_PRYWATNOSCI_PROJEKT);
+
+  it("wymienia kategorie, których wersja obowiązująca nie miała", () => {
+    // Kryterium Z38 planu napraw: każda z fraz co najmniej raz.
+    for (const fraza of ["wizerun", "SMS", "ekran", "rozszerzeni", "zaprasza", "OpenAlex", "dziennik"]) {
+      expect(polityka.toLowerCase(), fraza).toContain(fraza.toLowerCase());
+    }
+    for (const kategoria of [
+      "| Wizerunek na zdjęciach i nagraniach |",
+      "| Praca z dodatkiem do przeglądarki |",
+      "| Treść wiadomości SMS (tylko aplikacja na Androida) |",
+      "| Zawartość ekranu telefonu (tylko aplikacja na Androida) |",
+      "| Zaproszenia do grupy |",
+      "| Dziennik dostępu serwera WWW |",
+    ]) {
+      expect(sekcja(POLITYKA_PRYWATNOSCI_PROJEKT, "kategorie"), kategoria).toContain(kategoria);
+    }
+  });
+
+  it("okres dziennika dostępu to roll_keep_for bramy: 720h, czyli 30 dni", () => {
+    expect(sekcja(POLITYKA_PRYWATNOSCI_PROJEKT, "okresy")).toContain("| Dziennik dostępu serwera WWW | 30 dni;");
+  });
+
+  it("nazywa serwisy wyszukiwania i nie opisuje narzędzia, którego nie ma", () => {
+    const odbiorcy = sekcja(POLITYKA_PRYWATNOSCI_PROJEKT, "odbiorcy");
+    for (const serwis of ["DuckDuckGo", "Semantic Scholar", "OpenAlex", "Crossref", "arXiv"]) {
+      expect(odbiorcy, serwis).toContain(serwis);
+    }
+    expect(polityka).not.toContain("find_faces");
+    expect(polityka).not.toContain("znajdź twarze");
+  });
+
+  it("do zawarcia umów powierzenia nie twierdzi, że instrument transferu wskazuje umowa", () => {
+    expect(sekcja(POLITYKA_PRYWATNOSCI_PROJEKT, "poza-eog")).not.toContain("wskazanego w umowie zawartej");
+  });
+});
+
 describe("projekt dokumentów 1.4 — Z37", () => {
   it("regulamin wymaga akceptacji przy rejestracji i w kasie", () => {
     expect(sekcja(REGULAMIN_PROJEKT, "konto")).toContain("Rejestracja wymaga akceptacji regulaminu.");

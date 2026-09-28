@@ -5,7 +5,7 @@
 | **Status** | **Projekt do akceptacji prawnika i właściciela — nieopublikowany.** W mocy jest wersja 1.3. |
 | **Tekst projektu** | [`frontend/src/portal/tresc-prawna-projekt.ts`](../../frontend/src/portal/tresc-prawna-projekt.ts) — lista zmian „stare → nowe” nakładanych na wersję obowiązującą (`tresc-prawna.ts`) |
 | **Data przygotowania** | 2026-09-28 |
-| **Źródło zmian** | plan naprawy (Z36–Z38) i plan naprawczy lejka (S19) z 28.09.2026 |
+| **Źródło zmian** | plan naprawy (Z36–Z38) i plan naprawczy lejka (S19) z 28.09.2026; akapity polityki z [README, rozdz. 6](README.md#6-gotowe-brzmienie-brakujących-akapitów-polityki-do-zatwierdzenia) |
 | **Przełącznik** | `NEXUS_PORTAL_ZGODA_REGULAMINU` — pole akceptacji regulaminu w rejestracji; **domyślnie wyłączony**, włączenie po akceptacji brzmienia |
 
 Ten dokument nie jest opinią prawną. Zbiera zmiany, ich powód i decyzje, na które każda czeka.
@@ -44,6 +44,11 @@ albo wdrożenie w kodzie, bez którego zdanie nie byłoby prawdziwe.
 | 3 | Z37 | regulamin § 5 ust. 6 | bez „albo rocznym” — tylko okres miesięczny | decyzja o planie rocznym (D17, S54 lejka) |
 | 4 | Z37 | regulamin § 15 | numer i data wersji | data wejścia w życie |
 | 5 | Z37 | polityka rozdz. 3, 4 i 8 | nowa kategoria „Akceptacja regulaminu”: dane, cel i podstawa (art. 6 ust. 1 lit. b i f), okres — do usunięcia konta | pytanie 3 z rozdz. 5 |
+| 6 | Z38 | polityka rozdz. 3 (tabela) | nowe kategorie: dziennik dostępu serwera WWW, wizerunek na zdjęciach i nagraniach, praca z dodatkiem do przeglądarki, treść SMS (Android), zawartość ekranu (Android), zaproszenia do grupy | D18: czy przetwarzanie wizerunku zostaje dostępne klientom — przy „nie” wiersz i akapit „Wizerunek” wypadają, a agent traci programy twarzy |
+| 7 | Z38 | polityka rozdz. 3 (akapity) | jak działają: wizerunek (programy serwera zamiast usuniętego `find_faces`), dodatek, SMS-y, zawartość ekranu, zaproszenia; kto jest administratorem danych osób trzecich (użytkownik — rozstrzygnięcie właściciela z 21.09.2026) | pytania 5 i 6 z rozdz. 5 |
+| 8 | Z38 | polityka rozdz. 6 | odbiorcy nazwani wprost: DuckDuckGo, Semantic Scholar, OpenAlex, Crossref, arXiv (zapytanie bez adresu IP użytkownika) i strony otwierane przez agenta | — |
+| 9 | Z38 | polityka rozdz. 7 | do zawarcia umów powierzenia (Z39) bez twierdzenia, że instrument transferu „wskazuje umowa” — instrumenty z warunków dostawców, wykaz po zawarciu umów | D19 (umowy powierzenia), pytanie 7 z rozdz. 5 |
+| 10 | Z38 | polityka rozdz. 8 | dziennik dostępu 30 dni (= `roll_keep_for 720h` bramy, w `/etc/caddy/witryny/danaco-nexus.caddy` od 28.09.2026); zaproszenie do grupy — ważne 14 dni, zapis usuwany z grupą | D18: okres dzienników **aplikacji** (journald bez limitu czasu, rotacja według miejsca) i dziennika poczty — w projekcie jeszcze ich nie ma |
 
 ## 4. Brzmienia poza dokumentami (do akceptacji)
 
@@ -66,3 +71,12 @@ albo wdrożenie w kodzie, bez którego zdanie nie byłoby prawdziwe.
 4. Czy uzupełnienie danych identyfikacyjnych usługodawcy (siedziba, KRS, NIP, REGON) w wersji 1.3
    bez zmiany numeru jest dopuszczalne jako uzupełnienie obowiązku informacyjnego (zrobione w Z36,
    do akceptacji przy scaleniu)?
+5. Wizerunek: programy serwera przetwarzające twarze na zlecenie użytkownika (poprawa zdjęcia,
+   podmiana twarzy, animacja portretu, synchronizacja ust) — czy wystarcza rola podmiotu
+   przetwarzającego wobec osób na zdjęciach, czy potrzebna jest wyraźna zgoda przy pierwszym
+   użyciu (art. 9 ust. 2 lit. a RODO) albo wyłączenie funkcji dla klientów (D18)?
+6. Czy zdanie o roli administratora danych osób trzecich (akapit „Dane innych osób w tym, co
+   przekazujesz”) wystarcza wobec konsumentów, a dla klientów biznesowych — czy potrzebny jest
+   osobny wzór umowy powierzenia (plan: S56 lejka)?
+7. Brzmienie rozdz. 7 polityki (przekazanie poza EOG) do czasu zawarcia i opisania umów
+   powierzenia z dostawcami (Z39).
