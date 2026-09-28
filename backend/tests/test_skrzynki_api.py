@@ -157,3 +157,19 @@ def test_haslo_aplikacji_pokazane_raz_i_tylko_wlascicielowi(srodowisko: Srodowis
         "ok": True
     }
     assert not srodowisko.atrapa.sprawdz_logowanie("anna@nexus.mail.pl", dane["tajne"])
+
+
+def test_usuniecie_skrzynki_tylko_przez_wlasciciela(srodowisko: Srodowisko) -> None:
+    skrzynka = _zaloz(srodowisko, srodowisko.anna, "anna")
+
+    bartek = srodowisko.jako(srodowisko.bartek)
+    obce = bartek.post(f"/api/poczta/skrzynki/{skrzynka['id']}/usun", json={"adres": "anna@nexus.mail.pl"})
+    assert obce.status_code == 404
+    assert srodowisko.atrapa.konto_adresu("anna@nexus.mail.pl") is not None
+
+    anna = srodowisko.jako(srodowisko.anna)
+    wynik = anna.post(f"/api/poczta/skrzynki/{skrzynka['id']}/usun", json={"adres": "anna@nexus.mail.pl"})
+    assert wynik.json() == {"ok": True, "zakonczone": True}
+    assert srodowisko.atrapa.konto_adresu("anna@nexus.mail.pl") is None
+    assert anna.get("/api/poczta/skrzynki").json()["skrzynki"] == []
+    assert anna.post("/api/poczta/skrzynki", json={"nazwa": "anna"}).status_code == 409

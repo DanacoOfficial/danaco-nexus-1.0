@@ -23,15 +23,22 @@ from stalwart_atrapa import AtrapaStalwarta
 from nexus.api.files import zajete_miejsce
 from nexus.config import Settings
 from nexus.db import Database
-from nexus.mail import load_accounts
+from nexus.mail import MailConfig, MailError, load_accounts
 from nexus.platnosci.uprawnienia import limity_planu
 from nexus.skrzynki import uslugi
 from nexus.skrzynki.adresy import BladNazwy, nazwa_skrzynki, propozycja
 from nexus.skrzynki.klient import KlientStalwart
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
-from nexus.skrzynki.model import STAN_CZYNNA, STAN_ZAKLADANA, Skrzynka
+from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, STAN_ZAKLADANA, NagrobekAdresu, Skrzynka
 
 MB = 1024 * 1024
+
+
+def load_accounts_or_empty(settings: Settings, owner: object) -> list[MailConfig]:
+    try:
+        return load_accounts(settings, owner)  # type: ignore[arg-type]
+    except MailError:
+        return []
 
 
 # --- nazwy ---
@@ -343,3 +350,112 @@ async def test_hasla_aplikacji_cudzej_skrzynki(
     assert zalozenie.value.status == odwolanie.value.status == 404
     assert atrapa.sprawdz_logowanie("anna@nexus.mail.pl", tajne)
     assert await uslugi.hasla_konta(database, obcy) == []
+
+
+# --- usunięcie i nagrobki ---
+
+
+async def test_usuniety_adres_nie_wraca_do_puli(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+) -> None:
+    owner = await konto_portalu(database)
+    nastepca = await konto_portalu(database)
+    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "jan")
+    await uslugi.utworz_haslo_aplikacji(settings, ustawienia, database, klient, owner, skrzynka.id, "Telefon")
+
+    with pytest.raises(uslugi.BladSkrzynki, match="wpisz jej pełny adres") as bez_potwierdzenia:
+        await uslugi.usun(settings, ustawienia, database, klient, owner, skrzynka.id, "jan")
+    assert bez_potwierdzenia.value.status == 400
+    assert await uslugi.usun(settings, ustawienia, database, klient, owner, skrzynka.id, "Jan@nexus.mail.pl")
+
+    assert atrapa.konto_adresu("jan@nexus.mail.pl") is None
+    assert load_accounts_or_empty(settings, owner) == []
+    assert await uslugi.skrzynki_konta(database, owner) == []
+    assert await uslugi.hasla_konta(database, owner) == []
+    # Adres nie wraca do puli — ani dla tego samego konta, ani dla innego.
+    with pytest.raises(uslugi.BladSkrzynki, match="zajęty") as ponownie:
+        await uslugi.zaloz(settings, ustawienia, database, klient, nastepca, "jan")
+    assert ponownie.value.status == 409
+    assert not (await uslugi.sprawdz_nazwe(ustawienia, database, "jan"))["wolny"]
+    assert atrapa.konto_adresu("jan@nexus.mail.pl") is None
+    # Nagrobek trzyma skrót, nie adres usuniętego konta.
+    async with database.session() as session:
+        (nagrobek,) = (await session.scalars(select(NagrobekAdresu))).all()
+    assert nagrobek.skrot == uslugi.skrot_adresu("jan@nexus.mail.pl") and "jan" not in nagrobek.skrot
+
+
+async def test_usuwanie_przy_awarii_serwera_czeka_na_uzgodnienie(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+) -> None:
+    owner = await konto_portalu(database, plan="osobisty", status="aktywna")
+    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ola")
+    atrapa.awaria = "polaczenie"
+
+    assert not await uslugi.usun(
+        settings, ustawienia, database, klient, owner, skrzynka.id, "ola@nexus.mail.pl"
+    )
+
+    (usuwana,) = await uslugi.skrzynki_konta(database, owner)
+    assert usuwana.stan == STAN_USUWANA and usuwana.blad
+    assert await uslugi.adres_zajety(database, "ola@nexus.mail.pl")
+    # Usuwana skrzynka nie zajmuje miejsca w limicie planu.
+    assert (await uslugi.stan_konta(ustawienia, database, owner))["mozna_zalozyc"]
+
+
+async def test_usuniecie_konta_portalu_kasuje_skrzynki_od_razu(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from nexus import usuwanie_konta
+    from nexus.skrzynki import klient as modul_klienta
+    from nexus.skrzynki import konfiguracja
+
+    owner = await konto_portalu(database)
+    obcy = await konto_portalu(database)
+    await uslugi.zaloz(settings, ustawienia, database, klient, owner, "anna")
+    await uslugi.zaloz(settings, ustawienia, database, klient, owner, "anna.firma")
+    await uslugi.zaloz(settings, ustawienia, database, klient, obcy, "obcy")
+    monkeypatch.setattr(konfiguracja, "ustawienia_skrzynek", lambda: ustawienia)
+    monkeypatch.setattr(modul_klienta, "KlientStalwart", lambda _ustawienia: klient)
+
+    await usuwanie_konta._usun_skrzynki(settings, database, owner)
+
+    assert atrapa.konto_adresu("anna@nexus.mail.pl") is None
+    assert atrapa.konto_adresu("anna.firma@nexus.mail.pl") is None
+    assert atrapa.konto_adresu("obcy@nexus.mail.pl") is not None
+    assert await uslugi.skrzynki_konta(database, owner) == []
+    assert len(await uslugi.skrzynki_konta(database, obcy)) == 1
+    assert await uslugi.adres_zajety(database, "anna.firma@nexus.mail.pl")
+
+
+async def test_usuniecie_konta_bez_modulu_skrzynek_niczego_nie_wola(
+    settings: Settings, database: Database, atrapa: AtrapaStalwarta, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from nexus import usuwanie_konta
+    from nexus.skrzynki import konfiguracja
+
+    monkeypatch.setattr(konfiguracja, "ustawienia_skrzynek", UstawieniaSkrzynek)
+    owner = await konto_portalu(database)
+    async with database.session() as session:
+        session.add(Skrzynka(owner_id=owner, adres="ola@nexus.mail.pl", stan=STAN_CZYNNA, stalwart_id="k9"))
+
+    await usuwanie_konta._usun_skrzynki(settings, database, owner)
+
+    # Bez ustawień serwera poczty: nagrobek i stan „usuwana” w bazie, żadnego połączenia —
+    # resztę dokończy uzgodnienie, gdy moduł zostanie włączony.
+    (skrzynka,) = await uslugi.skrzynki_konta(database, owner)
+    assert skrzynka.stan == STAN_USUWANA
+    assert await uslugi.adres_zajety(database, "ola@nexus.mail.pl")
+    assert atrapa.zadania == []

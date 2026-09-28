@@ -71,3 +71,17 @@ class HasloAplikacji(Base):
     stalwart_id: Mapped[str] = mapped_column(String(64))
     etykieta: Mapped[str] = mapped_column(String(100), default="")
     utworzone_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+
+
+class NagrobekAdresu(Base):
+    """Adres skrzynki, która kiedyś istniała — nie wraca do puli nazw (PLAN-USLUGI-POCZTY 4.4).
+
+    Wydanie zwolnionego adresu innej osobie oznaczałoby doręczanie jej cudzej korespondencji,
+    w tym wiadomości resetujących hasła. Tabela trzyma wyłącznie skrót SHA-256 adresu: to
+    wystarcza, żeby odmówić ponownego wydania, i nie przechowuje adresu usuniętego konta.
+    """
+
+    __tablename__ = "poczta_skrzynki_nagrobki"
+
+    skrot: Mapped[str] = mapped_column(String(64), primary_key=True)
+    usunieta_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)

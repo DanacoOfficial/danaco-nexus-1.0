@@ -8,4 +8,4 @@ kolumna nie dochodzi do tabel, które już istnieją.
 
 from __future__ import annotations
 
-from nexus.skrzynki.model import HasloAplikacji, Skrzynka  # noqa: F401
+from nexus.skrzynki.model import HasloAplikacji, NagrobekAdresu, Skrzynka  # noqa: F401

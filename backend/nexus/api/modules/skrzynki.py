@@ -147,3 +147,30 @@ async def odwolaj_haslo(
     except uslugi.BladSkrzynki as blad:
         raise _odmowa(blad) from blad
     return {"ok": True}
+
+
+class Potwierdzenie(BaseModel):
+    """Pełny adres skrzynki przepisany przez użytkownika."""
+
+    adres: str = Field(min_length=1, max_length=320)
+
+
+@router.post("/{identyfikator}/usun")
+async def usun(
+    identyfikator: uuid.UUID, payload: Potwierdzenie, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, bool]:
+    """Usuwa skrzynkę konta razem z treścią; adres nie wraca do puli."""
+    ustawienia = _ustawienia(request)
+    try:
+        zakonczone = await uslugi.usun(
+            request.app.state.settings,
+            ustawienia,
+            _baza(request),
+            _klient(request, ustawienia),
+            owner,
+            identyfikator,
+            payload.adres,
+        )
+    except uslugi.BladSkrzynki as blad:
+        raise _odmowa(blad) from blad
+    return {"ok": True, "zakonczone": zakonczone}

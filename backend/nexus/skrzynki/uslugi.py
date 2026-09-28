@@ -13,6 +13,7 @@ samą drogą co hasła kont dodanych ręcznie (plik kont modułu Poczta, prawa 6
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import secrets
 import string
@@ -36,6 +37,7 @@ from nexus.skrzynki.model import (
     STAN_WSTRZYMANA,
     STAN_ZAKLADANA,
     HasloAplikacji,
+    NagrobekAdresu,
     Skrzynka,
 )
 
@@ -258,10 +260,17 @@ async def odswiez_uzycie(database: Database, klient: KlientSerweraPoczty, owner:
             await zapisz_pomiar(database, skrzynka.id, konto)
 
 
+def skrot_adresu(adres: str) -> str:
+    """Skrót adresu w tabeli nagrobków (SHA-256 małych liter)."""
+    return hashlib.sha256(adres.strip().lower().encode("utf-8")).hexdigest()
+
+
 async def adres_zajety(database: Database, adres: str) -> bool:
-    """Czy adres ma już skrzynkę (w każdym stanie)."""
+    """Czy adres ma skrzynkę (w każdym stanie) albo miał ją kiedyś (nagrobek)."""
     async with database.session() as session:
-        return (await session.scalar(select(Skrzynka.id).where(Skrzynka.adres == adres))) is not None
+        if (await session.scalar(select(Skrzynka.id).where(Skrzynka.adres == adres))) is not None:
+            return True
+        return (await session.get(NagrobekAdresu, skrot_adresu(adres))) is not None
 
 
 async def sprawdz_nazwe(ustawienia: UstawieniaSkrzynek, database: Database, tekst: str) -> dict[str, Any]:
@@ -395,6 +404,8 @@ async def zaloz(
         powod = powod_odmowy(limity, len(zajmujace_limit(await skrzynki_konta(database, owner))))
         if powod:
             raise BladSkrzynki(powod, 402)
+        if await adres_zajety(database, adres):
+            raise BladSkrzynki(f"Adres {adres} jest już zajęty. Wybierz inną nazwę.", 409)
         skrzynka = Skrzynka(
             owner_id=owner, adres=adres, stan=STAN_ZAKLADANA, limit_bajtow=limit_planu(limity)
         )
@@ -512,3 +523,114 @@ async def odwolaj_haslo_aplikacji(
         raise BladSkrzynki("Serwer poczty nie odwołał hasła. Spróbuj ponownie później.", 502) from blad
     async with database.session() as session:
         await session.execute(delete(HasloAplikacji).where(HasloAplikacji.id == rekord.id))
+
+
+# --- usunięcie i nagrobki ---
+
+
+async def oznacz_do_usuniecia(database: Database, identyfikator: uuid.UUID) -> Skrzynka | None:
+    """Stan „usuwana” i nagrobek adresu w jednej transakcji — od tej chwili adres nie wróci.
+
+    Dalsze kroki (serwer poczty, plik kont Poczty) wykonuje ``dokoncz_usuwanie``; gdy serwer
+    nie odpowie, kończy je uzgodnienie.
+    """
+    async with database.session() as session:
+        rekord = await session.get(Skrzynka, identyfikator)
+        if rekord is None:
+            return None
+        rekord.stan = STAN_USUWANA
+        rekord.updated_at = utcnow()
+        if await session.get(NagrobekAdresu, skrot_adresu(rekord.adres)) is None:
+            session.add(NagrobekAdresu(skrot=skrot_adresu(rekord.adres)))
+    return rekord
+
+
+async def dokoncz_usuwanie(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientSerweraPoczty,
+    skrzynka: Skrzynka,
+) -> bool:
+    """Kasuje konto i treść na serwerze, wpis w Poczcie, hasła aplikacji i wiersz skrzynki.
+
+    Zwraca ``True``, gdy zmieniła się lista nowych skrzynek (trzeba ją przeładować).
+    Błąd serwera poczty przerywa usuwanie — skrzynka zostaje „usuwana” do uzgodnienia.
+    """
+    stalwart_id = skrzynka.stalwart_id
+    if not stalwart_id:
+        nazwa, _, domena = skrzynka.adres.partition("@")
+        znalezione = await klient.znajdz_konto(nazwa, domena)
+        stalwart_id = znalezione.id if znalezione is not None else ""
+    if stalwart_id:
+        await klient.usun_konto(stalwart_id)
+    lista = False
+    if skrzynka.na_liscie_nowych:
+        await klient.usun_z_listy(ustawienia.lista_nowych, skrzynka.adres)
+        lista = True
+    await asyncio.to_thread(odepnij_z_poczty, settings, skrzynka.owner_id, skrzynka.adres)
+    async with database.session() as session:
+        await session.execute(delete(HasloAplikacji).where(HasloAplikacji.skrzynka_id == skrzynka.id))
+        await session.execute(delete(Skrzynka).where(Skrzynka.id == skrzynka.id))
+    logger.info("Usunięto skrzynkę %s konta %s.", skrzynka.adres, skrzynka.owner_id)
+    return lista
+
+
+async def usun_teraz(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientSerweraPoczty,
+    skrzynka: Skrzynka,
+) -> bool:
+    """Oznacza skrzynkę do usunięcia i próbuje od razu dokończyć; ``True`` — usunięta cała."""
+    rekord = await oznacz_do_usuniecia(database, skrzynka.id)
+    if rekord is None:
+        return True
+    if not ustawienia.wlaczone:
+        return False
+    try:
+        if await dokoncz_usuwanie(settings, ustawienia, database, klient, rekord):
+            await klient.przeladuj_listy()
+    except (BladSerweraPoczty, OSError, MailError) as blad:
+        logger.warning("Usuwanie skrzynki %s dokończy uzgodnienie: %s", rekord.adres, blad)
+        async with database.session() as session:
+            zapisany = await session.get(Skrzynka, rekord.id)
+            if zapisany is not None:
+                zapisany.blad = str(blad)[:500]
+        return False
+    return True
+
+
+async def usun(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientSerweraPoczty,
+    owner: uuid.UUID,
+    identyfikator: uuid.UUID,
+    potwierdzenie: str,
+) -> bool:
+    """Usunięcie skrzynki na życzenie właściciela — natychmiast, razem z treścią.
+
+    Potwierdzeniem jest pełny adres skrzynki wpisany przez użytkownika: pomyłka kasuje
+    korespondencję bez możliwości odzyskania, a adres nie wraca już do puli.
+    """
+    skrzynka = await skrzynka_konta(database, identyfikator, owner)
+    if potwierdzenie.strip().lower() != skrzynka.adres:
+        raise BladSkrzynki(f"Aby usunąć skrzynkę, wpisz jej pełny adres: {skrzynka.adres}.", 400)
+    return await usun_teraz(settings, ustawienia, database, klient, skrzynka)
+
+
+async def usun_skrzynki_konta(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientSerweraPoczty,
+    owner: uuid.UUID,
+) -> int:
+    """Usuwa wszystkie skrzynki konta bez karencji (usunięcie konta portalu); zwraca ich liczbę."""
+    skrzynki = await skrzynki_konta(database, owner)
+    for skrzynka in skrzynki:
+        await usun_teraz(settings, ustawienia, database, klient, skrzynka)
+    return len(skrzynki)
