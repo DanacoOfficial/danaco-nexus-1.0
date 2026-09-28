@@ -22,8 +22,10 @@ KONTO="${NEXUS_CHMURA_KONTO:-danaco-serwis}"
 NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PROJEKT/dane/nextcloud}"
 NC="$NC_KATALOG/nextcloud"
 NC_DANE="${NEXUS_CHMURA_DANE:-$NC_KATALOG/dane}"
-FRANKENPHP="/danaco/programy/frankenphp/frankenphp"
-PG_BIN=/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin
+# Polecenia z /danaco/programy/bin: te same w obu układach katalogu programów; nakładka
+# PostgreSQL sama ustawia LD_LIBRARY_PATH swoich bibliotek.
+FRANKENPHP=/danaco/programy/bin/frankenphp
+PG_BIN=/danaco/programy/bin
 GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PROJEKT/dane/run}"
 PG_GNIAZDO="$GNIAZDA"
 PG_PORT=5433
@@ -32,7 +34,6 @@ ADMIN="admin"
 TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PROJEKT/dane/tmp}"
 PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PROJEKT/deploy/chmura/php}"
 
-export LD_LIBRARY_PATH=/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu
 export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$NC_KATALOG"
 
 if [ "$(id -un)" != "$KONTO" ]; then

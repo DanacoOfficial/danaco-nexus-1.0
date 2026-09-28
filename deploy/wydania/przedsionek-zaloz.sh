@@ -26,15 +26,17 @@ PROFIL=""
 BAZA=nexus_przedsionek
 PG_GNIAZDO="$KORZEN/dane/run"
 PG_PORT=5433
-PG_BIN=/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin
-PG_LIB=/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu
+# Polecenia z /danaco/programy/bin są te same w obu układach katalogu programów; nakładka
+# PostgreSQL sama dopisuje swoje biblioteki do LD_LIBRARY_PATH, więc PG_LIB zostaje puste.
+PG_BIN=/danaco/programy/bin
+PG_LIB=""
 KOLEKCJA=nexus_przedsionek
 VALKEY_GNIAZDO="$KORZEN/dane/run/valkey.sock"
 # Baza 0 to produkcja, 1 — pamięć podręczna i blokady Nextcloud (deploy/chmura/konfiguracja.sh),
 # a deploy/valkey/valkey.conf ma `databases 4`.
 VALKEY_BAZA=2
 VALKEY_BAZA_CHMURY=1
-VALKEY_CLI=/danaco/programy/valkey/bin/valkey-cli
+VALKEY_CLI=/danaco/programy/bin/valkey-cli
 
 pomoc() {
   cat <<POMOC
