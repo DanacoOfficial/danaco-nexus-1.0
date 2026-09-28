@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instalacja i konfiguracja Nextcloud (chmura osobista Danaco Nexus).
-# Uruchamiana przez deploy/instalacja.sh jako danaco-serwis; idempotentna.
+# Uruchamiana przez deploy/instalacja.sh jako konto usługi; idempotentna.
 #
 # Tworzy (tylko raz):
 #   rolę i bazę PostgreSQL „nextcloud” (hasło losowe w dane/nextcloud/db-haslo, prawa 600),
@@ -8,23 +8,35 @@
 #   dane/nextcloud/admin-haslo-poczatkowe – do zmiany przez właściciela),
 #   hasło aplikacji dla Nexusa (dane/app/chmura-token) do WebDAV.
 # Za każdym razem ustawia konfigurację systemową (domeny, proxy, pamięć podręczna, język).
+#
+# Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ serwera ns3066572
+# (ścieżki wyżej względem katalogu projektu). Oprócz parametrów
+# deploy/chmura/occ.sh (NEXUS_CHMURA_KONTO, _KATALOG, _PHP_INI, _TMP):
+#   NEXUS_CHMURA_DANE        pliki kont Nextcloud (dane/nextcloud/dane),
+#   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey (dane/run),
+#   NEXUS_CHMURA_TOKEN_FILE  hasło aplikacji dla Nexusa — to samo ustawienie czyta Nexus.
 set -euo pipefail
 
 PROJEKT=/danaco/projekty/danaco-nexus
-NC_KATALOG="$PROJEKT/dane/nextcloud"
+KONTO="${NEXUS_CHMURA_KONTO:-danaco-serwis}"
+NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PROJEKT/dane/nextcloud}"
 NC="$NC_KATALOG/nextcloud"
+NC_DANE="${NEXUS_CHMURA_DANE:-$NC_KATALOG/dane}"
 FRANKENPHP="/danaco/programy/frankenphp/frankenphp"
 PG_BIN=/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin
-PG_GNIAZDO="$PROJEKT/dane/run"
+GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PROJEKT/dane/run}"
+PG_GNIAZDO="$GNIAZDA"
 PG_PORT=5433
 DOMENA_CHMURY="${NEXUS_CHMURA_DOMENA:-cloud.danaco-nexus.pl}"
-ADMIN=admin
+ADMIN="admin"
+TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PROJEKT/dane/tmp}"
+PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PROJEKT/deploy/chmura/php}"
 
 export LD_LIBRARY_PATH=/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu
-export PHP_INI_SCAN_DIR="$PROJEKT/deploy/chmura/php" TMPDIR="$PROJEKT/dane/tmp" HOME="$NC_KATALOG"
+export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$NC_KATALOG"
 
-if [ "$(id -un)" != "danaco-serwis" ]; then
-    echo "Uruchom jako danaco-serwis: sudo -u danaco-serwis $0" >&2
+if [ "$(id -un)" != "$KONTO" ]; then
+    echo "Uruchom jako $KONTO: sudo -u $KONTO $0" >&2
     exit 1
 fi
 umask 077
@@ -43,14 +55,14 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'nextcloud') \gexec
 SQL
 
 echo "== Instalacja Nextcloud"
-mkdir -p "$NC_KATALOG/dane"
+mkdir -p "$NC_DANE"
 if ! occ status --output=json 2>/dev/null | grep -q '"installed":true'; then
     [ -s "$NC_KATALOG/admin-haslo-poczatkowe" ] || losowe_haslo > "$NC_KATALOG/admin-haslo-poczatkowe"
     occ maintenance:install \
         --database pgsql --database-name nextcloud --database-user nextcloud \
         --database-host "$PG_GNIAZDO:$PG_PORT" --database-pass "$(cat "$NC_KATALOG/db-haslo")" \
         --admin-user "$ADMIN" --admin-pass "$(cat "$NC_KATALOG/admin-haslo-poczatkowe")" \
-        --data-dir "$NC_KATALOG/dane"
+        --data-dir "$NC_DANE"
 fi
 
 echo "== Konfiguracja systemowa"
@@ -67,8 +79,8 @@ occ config:system:set overwriteprotocol --value=https
 occ config:system:set overwritecondaddr --value='^127\.0\.0\.1$'
 occ config:system:set memcache.local --value='\OC\Memcache\APCu'
 # Valkey (Redis) projektu: pamięć rozproszona i blokady plików (baza 1; baza 0 należy do Nexusa).
-if [ -S "$PROJEKT/dane/run/valkey.sock" ]; then
-    occ config:system:set redis host --value="$PROJEKT/dane/run/valkey.sock"
+if [ -S "$GNIAZDA/valkey.sock" ]; then
+    occ config:system:set redis host --value="$GNIAZDA/valkey.sock"
     occ config:system:set redis port --type=integer --value=0
     occ config:system:set redis dbindex --type=integer --value=1
     occ config:system:set redis timeout --type=float --value=1.5
@@ -83,7 +95,7 @@ occ config:system:set maintenance_window_start --type=integer --value=1
 occ config:system:set log_type --value=file
 occ config:system:set logfile --value="$NC_KATALOG/nextcloud.log"
 occ config:system:set loglevel --type=integer --value=2
-occ config:system:set tempdirectory --value="$PROJEKT/dane/tmp"
+occ config:system:set tempdirectory --value="$TYMCZASOWE"
 occ config:system:set htaccess.RewriteBase --value=/
 occ config:system:set updatechecker --type=boolean --value=true
 occ background:cron
@@ -107,7 +119,7 @@ occ saml:config:set --general-uid_mapping=HTTP_X_NEXUS_USER 1
 occ saml:config:set --general-idp0_display_name="Danaco Nexus" 1
 
 echo "== Hasło aplikacji dla Nexusa (WebDAV)"
-TOKEN="$PROJEKT/dane/app/chmura-token"
+TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$PROJEKT/dane/app/chmura-token}"
 if [ ! -s "$TOKEN" ]; then
     # Bez hasła logowania (tryb nieinteraktywny) – hasło aplikacji wyłącznie dla WebDAV Nexusa.
     wynik="$(occ user:auth-tokens:add --name="Danaco Nexus" "$ADMIN" 2>&1 || true)"
