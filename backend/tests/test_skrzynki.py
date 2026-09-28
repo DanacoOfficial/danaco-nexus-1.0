@@ -284,3 +284,62 @@ async def test_zajetosc_skrzynki_liczy_sie_do_przestrzeni_konta(
     atrapa.awaria = "polaczenie"
     await uslugi.odswiez_uzycie(database, klient, owner)
     assert await zajete_miejsce(database, owner) == 5 * MB
+
+
+# --- hasła aplikacji ---
+
+
+async def test_hasla_aplikacji_zakladanie_limit_i_odwolanie(
+    settings: Settings, database: Database, klient: KlientStalwart, atrapa: AtrapaStalwarta
+) -> None:
+    ustawienia = ustawienia_skrzynek(hasla_aplikacji=2)
+    owner = await konto_portalu(database)
+    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "piotr")
+
+    telefon, tajne = await uslugi.utworz_haslo_aplikacji(
+        settings, ustawienia, database, klient, owner, skrzynka.id, "  Telefon  "
+    )
+    await uslugi.utworz_haslo_aplikacji(settings, ustawienia, database, klient, owner, skrzynka.id, "")
+
+    assert telefon.etykieta == "Telefon"
+    assert atrapa.sprawdz_logowanie("piotr@nexus.mail.pl", tajne)
+    (opisana,) = (await uslugi.stan_konta(ustawienia, database, owner))["skrzynki"]
+    assert [haslo["etykieta"] for haslo in opisana["hasla_aplikacji"]] == ["Telefon", "Program pocztowy"]
+    assert tajne not in str(opisana), "treść hasła nie wraca w stanie skrzynki"
+    with pytest.raises(uslugi.BladSkrzynki, match="najwyżej 2") as limit:
+        await uslugi.utworz_haslo_aplikacji(
+            settings, ustawienia, database, klient, owner, skrzynka.id, "Trzeci"
+        )
+    assert limit.value.status == 409
+
+    await uslugi.odwolaj_haslo_aplikacji(settings, database, klient, owner, skrzynka.id, telefon.id)
+
+    assert not atrapa.sprawdz_logowanie("piotr@nexus.mail.pl", tajne)
+    assert len(await uslugi.hasla_konta(database, owner)) == 1
+    # Hasło skrzynki, którego używa moduł Poczta, działa dalej.
+    (wpis,) = load_accounts(settings, owner)
+    assert atrapa.sprawdz_logowanie(wpis.login, wpis.password)
+
+
+async def test_hasla_aplikacji_cudzej_skrzynki(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+) -> None:
+    anna = await konto_portalu(database)
+    obcy = await konto_portalu(database)
+    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, anna, "anna")
+    haslo, tajne = await uslugi.utworz_haslo_aplikacji(
+        settings, ustawienia, database, klient, anna, skrzynka.id, "Telefon"
+    )
+
+    with pytest.raises(uslugi.BladSkrzynki) as zalozenie:
+        await uslugi.utworz_haslo_aplikacji(settings, ustawienia, database, klient, obcy, skrzynka.id, "x")
+    with pytest.raises(uslugi.BladSkrzynki) as odwolanie:
+        await uslugi.odwolaj_haslo_aplikacji(settings, database, klient, obcy, skrzynka.id, haslo.id)
+
+    assert zalozenie.value.status == odwolanie.value.status == 404
+    assert atrapa.sprawdz_logowanie("anna@nexus.mail.pl", tajne)
+    assert await uslugi.hasla_konta(database, obcy) == []

@@ -127,3 +127,33 @@ def test_bez_ustawien_stalwarta_trasy_mowia_ze_skrzynek_nie_ma(wylaczone: Srodow
     assert wylaczone.atrapa.zadania == []
     # Istniejące trasy modułu Poczta działają jak przed modułem skrzynek.
     assert anna.get("/api/poczta/stan").json() == {"configured": False, "address": "", "accounts": []}
+
+
+def _zaloz(srodowisko: Srodowisko, owner: uuid.UUID, nazwa: str) -> dict[str, object]:
+    odpowiedz = srodowisko.jako(owner).post("/api/poczta/skrzynki", json={"nazwa": nazwa})
+    assert odpowiedz.status_code == 201, odpowiedz.text
+    return odpowiedz.json()["skrzynka"]
+
+
+def test_haslo_aplikacji_pokazane_raz_i_tylko_wlascicielowi(srodowisko: Srodowisko) -> None:
+    skrzynka = _zaloz(srodowisko, srodowisko.anna, "anna")
+    anna = srodowisko.jako(srodowisko.anna)
+
+    nowe = anna.post(f"/api/poczta/skrzynki/{skrzynka['id']}/hasla", json={"etykieta": "Thunderbird"})
+    assert nowe.status_code == 201, nowe.text
+    dane = nowe.json()
+    assert dane["login"] == "anna@nexus.mail.pl" and dane["tajne"]
+    assert srodowisko.atrapa.sprawdz_logowanie("anna@nexus.mail.pl", dane["tajne"])
+    assert dane["tajne"] not in anna.get("/api/poczta/skrzynki").text
+
+    bartek = srodowisko.jako(srodowisko.bartek)
+    obce = bartek.post(f"/api/poczta/skrzynki/{skrzynka['id']}/hasla", json={"etykieta": "x"})
+    odwolanie = bartek.delete(f"/api/poczta/skrzynki/{skrzynka['id']}/hasla/{dane['haslo']['id']}")
+    assert obce.status_code == odwolanie.status_code == 404
+    assert srodowisko.atrapa.sprawdz_logowanie("anna@nexus.mail.pl", dane["tajne"])
+
+    anna = srodowisko.jako(srodowisko.anna)
+    assert anna.delete(f"/api/poczta/skrzynki/{skrzynka['id']}/hasla/{dane['haslo']['id']}").json() == {
+        "ok": True
+    }
+    assert not srodowisko.atrapa.sprawdz_logowanie("anna@nexus.mail.pl", dane["tajne"])

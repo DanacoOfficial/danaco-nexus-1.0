@@ -30,7 +30,14 @@ from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
 from nexus.skrzynki.adresy import BladNazwy, alternatywy, nazwa_skrzynki, propozycja
 from nexus.skrzynki.klient import ISTNIEJE, BladSerweraPoczty, KlientSerweraPoczty, KontoSerwera
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
-from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, STAN_WSTRZYMANA, STAN_ZAKLADANA, Skrzynka
+from nexus.skrzynki.model import (
+    STAN_CZYNNA,
+    STAN_USUWANA,
+    STAN_WSTRZYMANA,
+    STAN_ZAKLADANA,
+    HasloAplikacji,
+    Skrzynka,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -111,11 +118,29 @@ async def skrzynka_konta(database: Database, identyfikator: uuid.UUID, owner: uu
     return skrzynka
 
 
+async def hasla_konta(
+    database: Database, owner: uuid.UUID, skrzynka: uuid.UUID | None = None
+) -> list[HasloAplikacji]:
+    """Hasła aplikacji skrzynek konta (albo jednej jego skrzynki) od najstarszego."""
+    zapytanie = select(HasloAplikacji).where(HasloAplikacji.owner_id == owner)
+    if skrzynka is not None:
+        zapytanie = zapytanie.where(HasloAplikacji.skrzynka_id == skrzynka)
+    async with database.session() as session:
+        return list((await session.scalars(zapytanie.order_by(HasloAplikacji.utworzone_at))).all())
+
+
 def _czas(wartosc: Any) -> str | None:
     return wartosc.isoformat() if wartosc is not None else None
 
 
-def opis(skrzynka: Skrzynka, ustawienia: UstawieniaSkrzynek) -> dict[str, Any]:
+def opis_hasla(haslo: HasloAplikacji) -> dict[str, Any]:
+    """Hasło aplikacji w postaci dla interfejsu (bez treści — ta pada raz, przy założeniu)."""
+    return {"id": str(haslo.id), "etykieta": haslo.etykieta, "utworzone_at": _czas(haslo.utworzone_at)}
+
+
+def opis(
+    skrzynka: Skrzynka, ustawienia: UstawieniaSkrzynek, hasla: list[HasloAplikacji] | None = None
+) -> dict[str, Any]:
     """Skrzynka w postaci dla interfejsu — pełny adres zawsze razem z domeną."""
     usuniecie = (
         skrzynka.wstrzymana_at + timedelta(days=ustawienia.karencja_dni)
@@ -132,6 +157,7 @@ def opis(skrzynka: Skrzynka, ustawienia: UstawieniaSkrzynek) -> dict[str, Any]:
         "uzyte_bajty": int(skrzynka.uzyte_bajty or 0),
         "limit_bajtow": int(skrzynka.limit_bajtow or 0),
         "pomiar_at": _czas(skrzynka.pomiar_at),
+        "hasla_aplikacji": [opis_hasla(haslo) for haslo in hasla or [] if haslo.skrzynka_id == skrzynka.id],
     }
 
 
@@ -143,6 +169,7 @@ def zajmujace_limit(skrzynki: list[Skrzynka]) -> list[Skrzynka]:
 async def stan_konta(ustawienia: UstawieniaSkrzynek, database: Database, owner: uuid.UUID) -> dict[str, Any]:
     """Skrzynki konta i to, czy może założyć kolejną (z powodem odmowy)."""
     skrzynki = await skrzynki_konta(database, owner)
+    hasla = await hasla_konta(database, owner)
     email, nazwa_konta = await dane_konta(database, owner)
     otwarte = ustawienia.wlaczone and ustawienia.otwarte_dla(owner, email)
     wynik: dict[str, Any] = {
@@ -160,7 +187,7 @@ async def stan_konta(ustawienia: UstawieniaSkrzynek, database: Database, owner: 
             "imap_port": ustawienia.imap_port,
             "smtp_port": ustawienia.smtp_port,
         },
-        "skrzynki": [opis(skrzynka, ustawienia) for skrzynka in skrzynki],
+        "skrzynki": [opis(skrzynka, ustawienia, hasla) for skrzynka in skrzynki],
     }
     if not ustawienia.wlaczone:
         wynik["powod"] = KOMUNIKAT_NIEDOSTEPNE
@@ -407,3 +434,81 @@ async def zaloz(
             rekord.updated_at = teraz
     logger.info("Założono skrzynkę %s dla konta %s.", adres, owner)
     return rekord
+
+
+# --- hasła aplikacji ---
+
+
+def _haslo_skrzynki(settings: Settings, owner: uuid.UUID, adres: str) -> str:
+    """Hasło skrzynki z pliku kont modułu Poczta; bez niego nie da się działać w imieniu konta."""
+    wpis = konto_poczty(settings, owner, adres)
+    if wpis is None:
+        raise BladSkrzynki(
+            f"Skrzynka {adres} nie ma wpisu w module Poczta. Napisz do pomocy technicznej Nexusa.",
+            409,
+        )
+    return wpis.password
+
+
+async def utworz_haslo_aplikacji(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientSerweraPoczty,
+    owner: uuid.UUID,
+    identyfikator: uuid.UUID,
+    etykieta: str,
+) -> tuple[HasloAplikacji, str]:
+    """Nowe hasło aplikacji dla programu pocztowego; treść zwracana jest ten jeden raz.
+
+    Każdy program dostaje osobne hasło z własną etykietą, więc zgubiony telefon odwołuje się
+    bez zmiany hasła skrzynki i bez odcinania pozostałych programów (PLAN-USLUGI-POCZTY 4.4).
+    """
+    if not ustawienia.wlaczone:
+        raise BladSkrzynki(KOMUNIKAT_NIEDOSTEPNE, 503)
+    skrzynka = await skrzynka_konta(database, identyfikator, owner)
+    if skrzynka.stan not in (STAN_CZYNNA, STAN_WSTRZYMANA):
+        raise BladSkrzynki("Skrzynka nie jest gotowa do użycia.", 409)
+    etykieta = " ".join(etykieta.split())[:100] or "Program pocztowy"
+    if len(await hasla_konta(database, owner, skrzynka.id)) >= ustawienia.hasla_aplikacji:
+        raise BladSkrzynki(
+            f"Skrzynka może mieć najwyżej {ustawienia.hasla_aplikacji} haseł aplikacji. "
+            "Odwołaj hasło programu, którego już nie używasz.",
+            409,
+        )
+    haslo_skrzynki = await asyncio.to_thread(_haslo_skrzynki, settings, owner, skrzynka.adres)
+    try:
+        nowe = await klient.utworz_haslo_aplikacji(skrzynka.adres, haslo_skrzynki, etykieta)
+    except BladSerweraPoczty as blad:
+        logger.warning("Serwer poczty nie założył hasła aplikacji dla %s: %s", skrzynka.adres, blad)
+        raise BladSkrzynki(
+            "Serwer poczty nie założył hasła aplikacji. Spróbuj ponownie później.", 502
+        ) from blad
+    rekord = HasloAplikacji(skrzynka_id=skrzynka.id, owner_id=owner, stalwart_id=nowe.id, etykieta=etykieta)
+    async with database.session() as session:
+        session.add(rekord)
+    return rekord, nowe.haslo
+
+
+async def odwolaj_haslo_aplikacji(
+    settings: Settings,
+    database: Database,
+    klient: KlientSerweraPoczty,
+    owner: uuid.UUID,
+    identyfikator: uuid.UUID,
+    haslo_id: uuid.UUID,
+) -> None:
+    """Odwołuje hasło aplikacji: program, który go używał, przestaje się logować."""
+    skrzynka = await skrzynka_konta(database, identyfikator, owner)
+    async with database.session() as session:
+        rekord = await session.get(HasloAplikacji, haslo_id)
+    if rekord is None or rekord.skrzynka_id != skrzynka.id or rekord.owner_id != owner:
+        raise BladSkrzynki("Nie znaleziono hasła aplikacji.", 404)
+    haslo_skrzynki = await asyncio.to_thread(_haslo_skrzynki, settings, owner, skrzynka.adres)
+    try:
+        await klient.odwolaj_haslo_aplikacji(skrzynka.adres, haslo_skrzynki, rekord.stalwart_id)
+    except BladSerweraPoczty as blad:
+        logger.warning("Serwer poczty nie odwołał hasła aplikacji %s: %s", skrzynka.adres, blad)
+        raise BladSkrzynki("Serwer poczty nie odwołał hasła. Spróbuj ponownie później.", 502) from blad
+    async with database.session() as session:
+        await session.execute(delete(HasloAplikacji).where(HasloAplikacji.id == rekord.id))

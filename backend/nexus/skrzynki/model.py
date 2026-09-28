@@ -54,3 +54,20 @@ class Skrzynka(Base):
     # Ostatni błąd uzgodnienia z serwerem poczty — dla diagnostyki, nie dla użytkownika.
     blad: Mapped[str] = mapped_column(Text, default="")
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+
+
+class HasloAplikacji(Base):
+    """Hasło aplikacji skrzynki (program pocztowy, telefon) — tylko opis, bez treści hasła.
+
+    Treść zna wyłącznie serwer poczty i użytkownik, któremu pokazano ją raz przy założeniu.
+    """
+
+    __tablename__ = "poczta_skrzynki_hasla"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    skrzynka_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    # Identyfikator obiektu ``x:AppPassword`` na serwerze poczty.
+    stalwart_id: Mapped[str] = mapped_column(String(64))
+    etykieta: Mapped[str] = mapped_column(String(100), default="")
+    utworzone_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)

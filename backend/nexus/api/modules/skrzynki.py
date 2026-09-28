@@ -90,3 +90,60 @@ async def zaloz(
     except uslugi.BladSkrzynki as blad:
         raise _odmowa(blad) from blad
     return {"skrzynka": uslugi.opis(skrzynka, ustawienia)}
+
+
+class NoweHaslo(BaseModel):
+    """Etykieta hasła aplikacji, np. „Thunderbird w domu”, „Telefon”."""
+
+    etykieta: str = Field(default="", max_length=100)
+
+
+@router.post("/{identyfikator}/hasla", status_code=status.HTTP_201_CREATED)
+async def nowe_haslo(
+    identyfikator: uuid.UUID, payload: NoweHaslo, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Hasło aplikacji dla programu pocztowego — treść pokazywana jest tylko w tej odpowiedzi."""
+    ustawienia = _ustawienia(request)
+    try:
+        rekord, haslo = await uslugi.utworz_haslo_aplikacji(
+            request.app.state.settings,
+            ustawienia,
+            _baza(request),
+            _klient(request, ustawienia),
+            owner,
+            identyfikator,
+            payload.etykieta,
+        )
+        skrzynka = await uslugi.skrzynka_konta(_baza(request), identyfikator, owner)
+    except uslugi.BladSkrzynki as blad:
+        raise _odmowa(blad) from blad
+    return {
+        "haslo": uslugi.opis_hasla(rekord),
+        "tajne": haslo,
+        "login": skrzynka.adres,
+        "serwer": {
+            "host": ustawienia.serwer_poczty,
+            "imap_port": ustawienia.imap_port,
+            "smtp_port": ustawienia.smtp_port,
+        },
+    }
+
+
+@router.delete("/{identyfikator}/hasla/{haslo_id}")
+async def odwolaj_haslo(
+    identyfikator: uuid.UUID, haslo_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, bool]:
+    """Odwołuje hasło aplikacji skrzynki konta."""
+    ustawienia = _ustawienia(request)
+    try:
+        await uslugi.odwolaj_haslo_aplikacji(
+            request.app.state.settings,
+            _baza(request),
+            _klient(request, ustawienia),
+            owner,
+            identyfikator,
+            haslo_id,
+        )
+    except uslugi.BladSkrzynki as blad:
+        raise _odmowa(blad) from blad
+    return {"ok": True}
