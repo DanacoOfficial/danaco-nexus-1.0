@@ -145,3 +145,31 @@ Systemy: ChatGPT (z wyszukiwaniem), Perplexity, Gemini, Copilot, Tryb AI Google.
 
 Zapis w arkuszu: data, system, pytanie, czy jest wzmianka, czy jest odnośnik do
 `danaco-nexus.pl`, błędne informacje (np. „open source”, „ceny przed startem sprzedaży”).
+
+## Z37 — opisy do katalogów narzędzi AI (po przełączeniu witryny, Z31, i decyzji D8)
+
+Ten sam opis i te same fakty we wszystkich zgłoszeniach; cen nie wpisujemy — katalogi rzadko je
+aktualizują, więc zawsze odnośnik do cennika. Listę zgłoszeń (katalog, data, adres wpisu, stan)
+prowadzi właściciel w arkuszu pomiaru.
+
+- **Nazwa:** Danaco Nexus
+- **Adres:** `https://danaco-nexus.pl/`
+- **Cennik:** `https://danaco-nexus.pl/portal/cennik`
+- **Kategoria:** asystent AI / automatyzacja dokumentów
+- **Język interfejsu:** polski
+- **Wydawca:** Danaco Group (pełne dane spółki z decyzji D3)
+
+**Opis krótki (do 160 znaków):**
+
+> Asystent AI po polsku, który oddaje gotowy plik: skan na arkusz, nagranie na notatkę, PDF
+> przetłumaczony z zachowaniem układu.
+
+**Opis długi:**
+
+> Danaco Nexus to osobisty asystent AI po polsku nastawiony na gotowe pliki zamiast odpowiedzi
+> w czacie. Zamienia skany i zdjęcia dokumentów w tekst i arkusze, spisuje nagrania ze spotkań
+> i przygotowuje z nich notatki, tłumaczy PDF i DOCX z zachowaniem układu oraz odnawia stare
+> zdjęcia do druku. Wynik pobierasz jako plik — DOCX, XLSX, PDF albo obraz. Działa w
+> przeglądarce, bez instalacji; aktualne plany i ceny są w cenniku.
+
+Bez nazwy dostawcy silnika, bez „open source” i bez hasła „serwer w Polsce” do decyzji D4.
