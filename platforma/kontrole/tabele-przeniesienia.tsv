@@ -50,3 +50,5 @@ platnosci_plany	pomin	backend/nexus/platnosci/model.py	katalog planów (Plan) za
 poczta_skrzynki	liczba	backend/nexus/skrzynki/model.py	skrzynki w domenie Nexusa należące do kont (Skrzynka; rejestruje ją backend/nexus/models/skrzynki.py)
 poczta_skrzynki_hasla	liczba	backend/nexus/skrzynki/model.py	opisy haseł aplikacji skrzynek, bez treści haseł (HasloAplikacji)
 poczta_skrzynki_nagrobki	liczba	backend/nexus/skrzynki/model.py	skróty adresów usuniętych skrzynek, które nie wracają do puli nazw (NagrobekAdresu) — ich utrata pozwoliłaby wydać cudzy adres ponownie
+poczta_kolejka	liczba	backend/nexus/models/korespondencja.py	kolejka korespondencji stałej (WiadomoscWKolejce) — klucz jednoznaczności chroni przed powtórną wiadomością o tym samym zdarzeniu
+logowania_urzadzenia	liczba	backend/nexus/models/korespondencja.py	znane urządzenia logowania kont, same skróty bez adresów IP (UrzadzenieLogowania) — ich utrata daje fałszywe wiadomości o nowym logowaniu
