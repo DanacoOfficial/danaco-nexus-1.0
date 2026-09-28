@@ -4,7 +4,7 @@
     "repozytorium": "DanacoGroup/danaco-nexus",
     "plik": "frontend/src/portal/tresc-prawna.ts",
     "ref": "main",
-    "commit": "15e0b05",
+    "commit": "78661bf",
     "dataZmiany": "2026-09-28"
   },
   "administrator": {
@@ -18,7 +18,7 @@
     "prywatnosc": {
       "tytul": "Polityka prywatności",
       "opis": "Jakie dane zbiera Danaco Nexus, po co, na jakiej podstawie, jak długo je trzyma i co trafia do modelu językowego.",
-      "wersja": "1.2",
+      "wersja": "1.3",
       "obowiazujeOd": "28 września 2026",
       "sekcje": [
         {
@@ -29,7 +29,7 @@
         {
           "id": "zakres",
           "tytul": "2. Czego dotyczy ta polityka",
-          "tresc": "Polityka obejmuje wszystkie części produktu Danaco Nexus:\n\n- stronę produktu i portal pod adresem https://danaco-nexus.pl,\n- konto klienta zakładane w portalu,\n- aplikację Nexus (rozmowy z agentem, rozmowa głosowa, pliki, poczta, kalendarz, chmura osobista, baza wiedzy),\n- wejście bez rejestracji pod adresem `/wyprobuj`, czyli tę samą aplikację na koncie próbnym,\n- okno aplikacji dodane z przeglądarki na telefonie, tablecie albo komputerze — ta sama usługa, jedno logowanie.\n\nKażde konto ma w Nexusie własną przestrzeń. Rozmowy, pliki, przebiegi zadań, podłączone skrzynki pocztowe, spis Twoich kolekcji bazy wiedzy i materiały badawcze są przypisane do konta, które je założyło, i widzi je wyłącznie jego właściciel — także wtedy, gdy ta sama osoba ma u nas kilka kont. Na urządzeniu nie zostaje nic poza oknem aplikacji.\n\nDotyczy to również wyszukiwania po znaczeniu: każdy fragment zaindeksowany w bazie wiedzy nosi znacznik konta, a wyszukiwanie przeszukuje wyłącznie fragmenty tego konta, z którego pyta agent.\n\nIle miejsca ma konto, rozstrzyga wybrany plan: 100 MB w okresie próbnym, 1 GB w planie Osobistym, 2 GB w planie Pro i 2 GB w planie Grupa, wspólne dla całej grupy. Przestrzeń jest wspólna dla plików, poczty i chmury osobistej; po jej zapełnieniu kolejny plik nie zostanie przyjęty, dopóki czegoś nie usuniesz albo nie przejdziesz na wyższy plan.\n\nPolityka nie obejmuje serwisów, do których przejdziesz z odsyłacza w wynikach pracy agenta ani kont poczty i kalendarza, którymi zarządzasz u swoich dostawców."
+          "tresc": "Polityka obejmuje wszystkie części produktu Danaco Nexus:\n\n- stronę produktu i portal pod adresem https://danaco-nexus.pl,\n- konto klienta zakładane w portalu,\n- aplikację Nexus (rozmowy z agentem, rozmowa głosowa, pliki, poczta, kalendarz, chmura osobista, baza wiedzy),\n- wejście bez rejestracji pod adresem `/wyprobuj`, czyli tę samą aplikację na koncie próbnym,\n- okno aplikacji dodane z przeglądarki na telefonie, tablecie albo komputerze — ta sama usługa, jedno logowanie.\n\nKażde konto ma w Nexusie własną przestrzeń. Rozmowy, pliki, przebiegi zadań, podłączone skrzynki pocztowe, spis Twoich kolekcji bazy wiedzy i materiały badawcze są przypisane do konta, które je założyło, i widzi je wyłącznie jego właściciel — także wtedy, gdy ta sama osoba ma u nas kilka kont. Na urządzeniu nie zostaje nic poza oknem aplikacji.\n\nDotyczy to również wyszukiwania po znaczeniu: każdy fragment zaindeksowany w bazie wiedzy nosi znacznik konta, a wyszukiwanie przeszukuje wyłącznie fragmenty tego konta, z którego pyta agent.\n\nIle miejsca ma konto, rozstrzyga wybrany plan: 100 MB w okresie próbnym, 1 GB w planie Osobistym, 2 GB w planie Pro i 2 GB na każdego użytkownika w planie Grupa. Przestrzeń jest wspólna dla plików, poczty i chmury osobistej; po jej zapełnieniu kolejny plik nie zostanie przyjęty, dopóki czegoś nie usuniesz albo nie przejdziesz na wyższy plan.\n\nPolityka nie obejmuje serwisów, do których przejdziesz z odsyłacza w wynikach pracy agenta ani kont poczty i kalendarza, którymi zarządzasz u swoich dostawców."
         },
         {
           "id": "kategorie",
@@ -91,7 +91,7 @@
     "regulamin": {
       "tytul": "Regulamin",
       "opis": "Zasady korzystania z Danaco Nexus: zakres usług, konto, plany i płatności, reklamacje i odpowiedzialność.",
-      "wersja": "1.2",
+      "wersja": "1.3",
       "obowiazujeOd": "28 września 2026",
       "sekcje": [
         {
@@ -167,14 +167,14 @@
         {
           "id": "koncowe",
           "tytul": "15. Postanowienia końcowe",
-          "tresc": "W sprawach nieuregulowanych regulaminem stosuje się prawo polskie, w szczególności Kodeks cywilny, ustawę o świadczeniu usług drogą elektroniczną i ustawę o prawach konsumenta.\n\nWybór prawa polskiego nie pozbawia konsumenta ochrony wynikającej z bezwzględnie obowiązujących przepisów państwa jego zwykłego pobytu.\n\nSpory z Użytkownikiem niebędącym konsumentem rozstrzyga sąd właściwy dla siedziby Usługodawcy.\n\nRegulamin obowiązuje od 28 września 2026, wersja 1.2."
+          "tresc": "W sprawach nieuregulowanych regulaminem stosuje się prawo polskie, w szczególności Kodeks cywilny, ustawę o świadczeniu usług drogą elektroniczną i ustawę o prawach konsumenta.\n\nWybór prawa polskiego nie pozbawia konsumenta ochrony wynikającej z bezwzględnie obowiązujących przepisów państwa jego zwykłego pobytu.\n\nSpory z Użytkownikiem niebędącym konsumentem rozstrzyga sąd właściwy dla siedziby Usługodawcy.\n\nRegulamin obowiązuje od 28 września 2026, wersja 1.3."
         }
       ]
     },
     "cookies": {
       "tytul": "Pliki cookie",
       "opis": "Trzy ciasteczka niezbędne do działania usługi, wpisy pamięci przeglądarki, dwa zasobniki pamięci podręcznej, zero narzędzi śledzących.",
-      "wersja": "1.2",
+      "wersja": "1.3",
       "obowiazujeOd": "28 września 2026",
       "sekcje": [
         {
