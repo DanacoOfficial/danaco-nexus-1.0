@@ -620,7 +620,7 @@ def check_mcp_server() -> Check:
 
 def check_claude_online(settings: Settings) -> Check:
     """Krótkie zapytanie testowe przez CLI (weryfikuje token i dostęp do modelu)."""
-    from nexus.agent.runner import cli_environment, friendly_error
+    from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW, cli_environment, friendly_error
 
     with tempfile.TemporaryDirectory() as directory:
         completed = _run(
@@ -634,6 +634,7 @@ def check_claude_online(settings: Settings) -> Check:
                 "json",
                 "--no-session-persistence",
                 "--strict-mcp-config",
+                *BEZ_USTAWIEN_Z_PLIKOW,
                 "--allowed-tools",
                 "ToolSearch",
             ],
