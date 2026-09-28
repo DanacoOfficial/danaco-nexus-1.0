@@ -219,14 +219,16 @@ się zasypać skrzynki. Adres już potwierdzony daje `{"ok": true}` bez nowej wi
 
 `nexus.portal.poczta_portalu` definiuje interfejs `NadawcaPoczty` i dwie implementacje:
 
-- `NadawcaDoDziennika` (domyślna) — zapisuje treść wiadomości w dzienniku aplikacji
-  (`nexus.portal.poczta` na poziomie INFO). Token odzyskiwania trafia do dziennika, nie do skrzynki.
+- `NadawcaDoDziennika` (domyślna) — zapisuje w dzienniku aplikacji odbiorcę i temat wiadomości
+  (`nexus.portal.poczta` na poziomie INFO), bez treści. Treść niesie jednorazowy odsyłacz (token
+  odzyskania hasła albo potwierdzenia adresu), a kto czyta dziennik, przejąłby nim konto.
 - `NadawcaSmtp` — wysyła przez konto SMTP (`nexus.mail`): konto systemowe `NEXUS_PORTAL_MAIL_KONTO`
   z osobnego pliku (`NEXUS_PORTAL_MAIL_KONTO_PLIK`), a bez tego ustawienia — domyślną skrzynkę
   administratora z pliku `NEXUS_POCZTA_CONFIG_FILE`, jak przed własnym serwerem poczty.
 
 Funkcja `poczta_portalu.wyslij` jest jedynym wejściem używanym przez API: przy błędzie wysyłki
-zapisuje treść w dzienniku, więc żadna wiadomość nie ginie po cichu. Wysyłka jest synchroniczna
+zapisuje w dzienniku ostrzeżenie z przyczyną oraz odbiorcę i temat — także bez treści — więc żadna
+wiadomość nie ginie po cichu, a klient prosi o nowy odsyłacz. Wysyłka jest synchroniczna
 (`smtplib`, limit `NEXUS_POCZTA_TIMEOUT_S`), dlatego punkty API wołają ją przez `asyncio.to_thread` —
 niedostępny serwer poczty spowalnia jedno żądanie, nie zatrzymuje pętli zdarzeń całego procesu. Portal wysyła cztery wiadomości:
 odsyłacz potwierdzający adres po rejestracji (`tresc_potwierdzenia_adresu`), odsyłacz do ustawienia

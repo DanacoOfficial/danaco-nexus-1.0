@@ -752,8 +752,8 @@ async def wyslij_potwierdzenie(
 async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str, bool]:
     """Wysyła odsyłacz do ustawienia nowego hasła.
 
-    Odpowiedź nie zdradza, czy konto istnieje. Bez skonfigurowanej poczty wiadomość trafia do
-    dziennika aplikacji (``NEXUS_PORTAL_MAIL_NADAWCA``).
+    Odpowiedź nie zdradza, czy konto istnieje. Bez skonfigurowanej poczty dziennik aplikacji
+    dostaje tylko odbiorcę i temat, bez odsyłacza (``NEXUS_PORTAL_MAIL_NADAWCA``).
     """
     konta.sprawdz_naglowek(request)
     settings, portal = _ustawienia(request)

@@ -149,7 +149,7 @@ Każdy odczyt i zapis jest w bloku `try`, więc blokada pamięci przeglądarki n
 | Stripe | adres poczty i nazwa klienta, plan, dane płatności podane w kasie | zakup i obsługa planu oraz jednorazowy zakup pakietu kredytów | `backend/nexus/platnosci/klient.py`, `backend/nexus/platnosci/pakiety.py` |
 | dostawca powiadomień przeglądarki | punkt odbioru i zaszyfrowana treść powiadomienia | wysyłka powiadomienia | `backend/nexus/push_service.py` |
 | serwer poczty użytkownika (IMAP i SMTP) | treść czytanych i wysyłanych wiadomości wraz z załącznikami; wysyłka po zatwierdzeniu działania | praca w module Poczta | `backend/nexus/mail.py` |
-| serwer poczty portalu (SMTP) | adres odbiorcy, temat i treść wiadomości o odzyskaniu hasła, zmianie hasła i usunięciu konta | gdy `NEXUS_PORTAL_MAIL_NADAWCA=smtp` i konto poczty jest skonfigurowane; inaczej `NadawcaDoDziennika` zapisuje wiadomość w dzienniku i nic nie wysyła | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`, `nadawca`) |
+| serwer poczty portalu (SMTP) | adres odbiorcy, temat i treść wiadomości o odzyskaniu hasła, zmianie hasła i usunięciu konta | gdy `NEXUS_PORTAL_MAIL_NADAWCA=smtp` i konto poczty jest skonfigurowane; inaczej `NadawcaDoDziennika` zapisuje w dzienniku odbiorcę i temat (bez treści z odsyłaczem) i nic nie wysyła | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`, `nadawca`) |
 
 Stan klucza mowy na tym serwerze: plik `dane/app/google-api-key` istnieje (40 B, prawa 600),
 a `.env.example` ustawia go domyślnie — czyli kierunek „Google Cloud” jest aktywny, nie hipotetyczny.

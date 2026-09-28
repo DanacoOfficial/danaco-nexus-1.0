@@ -1,7 +1,8 @@
 """Wysyłka poczty portalu (potwierdzenie adresu, odzyskiwanie hasła, zmiana hasła, usunięcie konta).
 
-Domyślnie działa nadawca zapisujący wiadomość w dzienniku aplikacji – instalacja bez skonfigurowanej
-poczty nie traci tokenów, ale też niczego nie wysyła. Po ustawieniu ``NEXUS_PORTAL_MAIL_NADAWCA=smtp``
+Domyślnie działa nadawca zapisujący w dzienniku aplikacji odbiorcę i temat – instalacja bez skonfigurowanej
+poczty niczego nie wysyła, a treść z odsyłaczem (token odzyskania hasła albo potwierdzenia adresu) nie
+trafia do dziennika, bo kto go czyta, przejąłby nim konto. Po ustawieniu ``NEXUS_PORTAL_MAIL_NADAWCA=smtp``
 wiadomości idą przez konto SMTP (``nexus.mail``): konto systemowe ``NEXUS_PORTAL_MAIL_KONTO`` z osobnego
 pliku albo – bez tego ustawienia – domyślną skrzynkę administratora. Szczegóły: ``docs/portal/README.md``.
 """
@@ -36,10 +37,10 @@ class NadawcaPoczty(Protocol):
 
 
 class NadawcaDoDziennika:
-    """Nadawca zastępczy: zapisuje wiadomość w dzienniku zamiast wysyłać."""
+    """Nadawca zastępczy: zapisuje w dzienniku odbiorcę i temat zamiast wysyłać — bez treści."""
 
     def wyslij(self, odbiorca: str, temat: str, tresc: str) -> None:
-        logger.info("Poczta portalu (tylko dziennik) do %s: %s\n%s", odbiorca, temat, tresc)
+        logger.info("Poczta portalu (tylko dziennik, bez treści) do %s: %s", odbiorca, temat)
 
 
 def plik_konta(settings: Settings, portal: PortalSettings) -> Path | None:
@@ -177,9 +178,13 @@ def tresc_usuniecia_konta() -> tuple[str, str]:
 
 
 def wyslij(settings: Settings, portal: PortalSettings, odbiorca: str, temat: str, tresc: str) -> None:
-    """Wysyła wiadomość portalu; przy błędzie wysyłki treść trafia do dziennika, nie ginie."""
+    """Wysyła wiadomość portalu; przy błędzie wysyłki dziennik dostaje odbiorcę, temat i przyczynę.
+
+    Treści nie zapisujemy także tu — niesie jednorazowy odsyłacz. Klient, do którego wiadomość
+    nie doszła, prosi o nowy odsyłacz; ostrzeżenie mówi, komu i dlaczego go nie wysłano.
+    """
     try:
         nadawca(settings, portal).wyslij(odbiorca, temat, tresc)
-    except BladWysylki:
-        logger.warning("Wysyłka poczty portalu nie powiodła się – treść trafia do dziennika.")
+    except BladWysylki as error:
+        logger.warning("Wysyłka poczty portalu nie powiodła się (%s).", error)
         NadawcaDoDziennika().wyslij(odbiorca, temat, tresc)
