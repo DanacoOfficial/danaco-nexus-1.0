@@ -130,7 +130,7 @@ export function Grupa() {
         </h2>
         <p className="mt-1.5 text-sm text-muted">
           Na planie Grupa pracuje do {miejsca || 5} osób na jednej puli dostępu — kupuje ją
-          założyciel, a rozliczenie idzie za każdego użytkownika. Rolę założyciela można
+          założyciel, a do opłaty za plan dochodzi opłata za każdego użytkownika. Rolę założyciela można
           później przekazać komuś innemu.
         </p>
         {blad && (

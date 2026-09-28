@@ -347,9 +347,9 @@ describe("moja subskrypcja", () => {
 });
 
 const DOLADOWANIE = {
-  minimum_gr: 1000,
-  maksimum_gr: 500_000,
-  kwoty_szybkie_gr: [2000, 5000, 7000, 15_000],
+  minimum_gr: 2000,
+  maksimum_gr: 20_000,
+  kwoty_szybkie_gr: [2000, 5000, 10_000, 15_000, 20_000],
   sprzedaz: true,
 };
 
@@ -408,15 +408,15 @@ describe("wykorzystanie dostępu", () => {
     expect(przejscie).toHaveBeenCalledWith("https://checkout.stripe.test/cs_2");
   });
 
-  it("własna kwota poniżej minimum nie przechodzi", async () => {
+  it("przedłużenie tylko kwotami z cennika — bez pola własnej kwoty", async () => {
+    // Cennik z 28.09.2026: 20, 50, 100, 150 albo 200 zł; własnej kwoty nie ma.
     vi.spyOn(platnosciApi, "kredyty").mockResolvedValue(DOSTEP);
-    const zakup = vi.spyOn(platnosciApi, "doladowanie");
     render(<Kredyty />);
-    const pole = (await screen.findByLabelText("Kwota przedłużenia w złotych")) as HTMLInputElement;
-    fireEvent.change(pole, { target: { value: "5" } });
-    expect(screen.getByText(/Kwota musi mieścić się/)).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Przedłuż" }) as HTMLButtonElement).disabled).toBe(true);
-    expect(zakup).not.toHaveBeenCalled();
+    await screen.findByText(/Wybierz kwotę/);
+    expect(screen.queryByLabelText("Kwota przedłużenia w złotych")).toBeNull();
+    for (const zl of ["20", "50", "100", "150", "200"]) {
+      expect(screen.getByRole("button", { name: new RegExp(`^${zl}(,00)?\\s*zł$`) })).toBeTruthy();
+    }
   });
 
   it("bez uruchomionej sprzedaży mówi wprost, że przedłużenie będzie możliwe później", async () => {

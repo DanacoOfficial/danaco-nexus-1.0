@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "../../api";
 import {
-  PLAN_ZA_UZYTKOWNIKA,
+  dopisekMiejsc,
   cenaPlanu,
   kwota,
   opisOkresuProbnego,
@@ -48,15 +48,15 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
   }
   const rok = cenaPlanu(plan, "rok");
   const oszczednosc = oszczednoscRoczna(plan);
-  // Plan grupowy rozlicza się za każdego użytkownika; sama kwota obok „miesięcznie”
-  // czytałaby się jak cena całej grupy, a to kilka razy mniej niż rachunek.
-  const zaOsobe = plan.kod === PLAN_ZA_UZYTKOWNIKA;
+  // Grupa: opłata za plan i osobno za każdego użytkownika (co najmniej dwóch) — tak jak w kasie.
+  const miejsca = dopisekMiejsc(plan, "miesiac", waluta);
   return (
     <div>
       <p>
         <span className="font-heading text-2xl font-semibold text-fg">{kwota(miesiac, waluta)}</span>{" "}
-        <span className="text-sm text-subtle">{zaOsobe ? "za osobę, miesięcznie" : "miesięcznie"}</span>
+        <span className="text-sm text-subtle">miesięcznie</span>
       </p>
+      {miejsca && <p className="mt-1 text-sm text-muted">{miejsca}, miesięcznie</p>}
       {rok > 0 && (
         <p className="mt-1 text-sm text-muted">
           Rocznie {kwota(rok, waluta)}
@@ -218,8 +218,8 @@ export function Cennik() {
             <dd className="mt-2 text-sm text-muted">
               Gdy z Nexusa ma korzystać więcej niż jedna osoba. Każdy pracuje na własnym koncie
               i własnej skrzynce, a wspólny zakres pracy przedłuża założyciel grupy.
-              Osiem zadań naraz pozwala pracować kilku osobom jednocześnie, przestrzeń rośnie do
-              10 GB, a cena liczy się za każdego użytkownika.
+              Osiem zadań naraz pozwala pracować kilku osobom jednocześnie, 2 GB przestrzeni jest
+              wspólne dla grupy, a do opłaty za plan dochodzi opłata za każdego użytkownika.
             </dd>
           </div>
         </dl>

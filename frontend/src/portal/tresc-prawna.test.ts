@@ -49,7 +49,7 @@ describe("polityka prywatności — przechowywanie haseł", () => {
 describe("polityka prywatności — przestrzeń konta i kredyty", () => {
   it("rozdział o zakresie wiąże przestrzeń konta z planem, a nie z jedną wartością", () => {
     const zakres = sekcja(POLITYKA_PRYWATNOSCI, "zakres");
-    for (const fragment of ["rozmowy", "skrzynki pocztowe", "100 MB", "1 GB", "2 GB", "10 GB"]) {
+    for (const fragment of ["rozmowy", "skrzynki pocztowe", "100 MB", "1 GB", "2 GB", "wspólne dla całej grupy"]) {
       expect(zakres, fragment).toContain(fragment);
     }
     // Przestrzeń bierze się z planu (backend/nexus/platnosci/plany.py), więc polityka nie

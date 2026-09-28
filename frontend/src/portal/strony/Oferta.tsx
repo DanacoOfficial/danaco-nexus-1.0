@@ -68,7 +68,7 @@ export function Oferta() {
         <p className="max-w-2xl text-muted">
           Osobisty, Pro i Grupa różnią się miejscem w chmurze i liczbą zadań
           prowadzonych naraz. Plan Osobisty zaczyna się od 7&nbsp;dni próbnych ze 100&nbsp;MB miejsca. Plan Grupa
-          liczy się za użytkownika i daje wspólny zakres pracy.
+          to opłata za plan i za każdego użytkownika i daje wspólny zakres pracy.
         </p>
       </Sekcja>
 

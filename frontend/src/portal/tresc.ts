@@ -156,7 +156,7 @@ export const FUNKCJONALNOSCI: Funkcjonalnosc[] = [
   {
     grupa: "Biuro",
     nazwa: "Chmura osobista",
-    opis: "Od 1 GB do 10 GB na pliki, zależnie od planu. Poczta zostaje u Twojego dostawcy i nie zajmuje tego miejsca. W planie Pro i wyżej wersje plików oraz synchronizacja z komputerem.",
+    opis: "Od 1 GB do 2 GB na pliki, zależnie od planu; w Grupie przestrzeń jest wspólna. Poczta zostaje u Twojego dostawcy i nie zajmuje tego miejsca. W planie Pro i wyżej wersje plików oraz synchronizacja z komputerem.",
   },
   {
     grupa: "Biuro",
@@ -264,7 +264,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Gdzie leżą moje dane?",
     odpowiedz:
-      "Na serwerze w Polsce, w przestrzeni Twojego konta. Plan Osobisty daje 1 GB, Pro 2 GB, Grupa 10 GB, a pierwsze 7 dni 100 MB. Na Twoim urządzeniu zostaje sam interfejs.",
+      "Na serwerze w Polsce, w przestrzeni Twojego konta. Plan Osobisty daje 1 GB, Pro 2 GB, Grupa 2 GB wspólne dla grupy, a pierwsze 7 dni 100 MB. Na Twoim urządzeniu zostaje sam interfejs.",
   },
   {
     pytanie: "Kto widzi moje pliki?",

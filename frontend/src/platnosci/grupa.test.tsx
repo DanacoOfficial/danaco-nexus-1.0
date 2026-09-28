@@ -112,9 +112,9 @@ describe("panel grupy", () => {
 });
 
 describe("cena planu grupowego", () => {
-  it("jest podawana jako cena za osobę, a nie za całą grupę", async () => {
-    // 49 zł obok samego „/ miesiąc” czytałoby się jak rachunek całej grupy — a to
-    // kilka razy mniej, niż klient naprawdę zapłaci.
+  it("pokazuje opłatę za plan i osobno za każdą osobę", async () => {
+    // Cennik z 28.09.2026: Grupa = opłata za plan (jak Pro) + 49 zł za osobę, co najmniej dwie.
+    // Sama kwota planu czytałaby się jak cały rachunek grupy.
     const { Plany } = await import("./Plany");
     const { PLAN_ZA_UZYTKOWNIKA } = await import("./api");
     const plan = {
@@ -125,8 +125,13 @@ describe("cena planu grupowego", () => {
       znacznik: "",
       zawartosc: [],
       limity: { plik_mb: 2048 },
-      ceny: { miesiac: 4900, rok: 49000 },
-      do_kupienia: { miesiac: true, rok: true },
+      cena_miesiac_gr: 24_900,
+      cena_rok_gr: 0,
+      oplata_za_miejsce: true,
+      cena_miejsca_miesiac_gr: 4_900,
+      cena_miejsca_rok_gr: 0,
+      miejsca_min: 2,
+      do_kupienia: { miesiac: true, rok: false },
       okres_probny_dni: 0,
     } as unknown as Parameters<typeof Plany>[0]["cennik"]["plany"][number];
     const cennik = {
@@ -136,6 +141,7 @@ describe("cena planu grupowego", () => {
       subskrypcja: { stan: "brak", plan: "", okres: "", faktura_do_zaplaty: null } as unknown,
     } as unknown as Parameters<typeof Plany>[0]["cennik"];
     render(<Plany cennik={cennik} />);
-    expect(screen.getByText(/za osobę/)).toBeTruthy();
+    expect(screen.getByText(/249,00\s*zł|249\s*zł/)).toBeTruthy();
+    expect(screen.getByText(/\+ 49(,00)?\s*zł za osobę \(min\. 2\)/)).toBeTruthy();
   });
 });

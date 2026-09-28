@@ -30,7 +30,7 @@ export const ADMINISTRATOR = {
   daneRejestrowe: "",
 };
 
-const WERSJA = "1.1";
+const WERSJA = "1.2";
 const OBOWIAZUJE_OD = "28 września 2026";
 
 const REJESTR = ADMINISTRATOR.daneRejestrowe ? `\n\n${ADMINISTRATOR.daneRejestrowe}` : "";
@@ -67,7 +67,7 @@ Każde konto ma w Nexusie własną przestrzeń. Rozmowy, pliki, przebiegi zadań
 
 Dotyczy to również wyszukiwania po znaczeniu: każdy fragment zaindeksowany w bazie wiedzy nosi znacznik konta, a wyszukiwanie przeszukuje wyłącznie fragmenty tego konta, z którego pyta agent.
 
-Ile miejsca ma konto, rozstrzyga wybrany plan: 100 MB w okresie próbnym, 1 GB w planie Osobistym, 2 GB w planie Pro i 10 GB w planie Grupa. Przestrzeń jest wspólna dla plików, poczty i chmury osobistej; po jej zapełnieniu kolejny plik nie zostanie przyjęty, dopóki czegoś nie usuniesz albo nie przejdziesz na wyższy plan.
+Ile miejsca ma konto, rozstrzyga wybrany plan: 100 MB w okresie próbnym, 1 GB w planie Osobistym, 2 GB w planie Pro i 2 GB w planie Grupa, wspólne dla całej grupy. Przestrzeń jest wspólna dla plików, poczty i chmury osobistej; po jej zapełnieniu kolejny plik nie zostanie przyjęty, dopóki czegoś nie usuniesz albo nie przejdziesz na wyższy plan.
 
 Polityka nie obejmuje serwisów, do których przejdziesz z odsyłacza w wynikach pracy agenta ani kont poczty i kalendarza, którymi zarządzasz u swoich dostawców.`,
     },
@@ -94,7 +94,7 @@ Polityka nie obejmuje serwisów, do których przejdziesz z odsyłacza w wynikach
 | Klucze urządzeń | nazwa i rodzaj urządzenia, skrót klucza, data ostatniego użycia | włączenie połączenia z komputerem albo dodatku do przeglądarki |
 | Powiadomienia | adres punktu odbioru powiadomień w przeglądarce, klucze szyfrujące, nagłówek przeglądarki, nazwa urządzenia | zgoda na powiadomienia udzielona w przeglądarce |
 | Płatności | wybrany plan, okres i stan subskrypcji wraz z datą końca okresu próbnego, identyfikatory klienta i subskrypcji w Stripe, numer, kwota i stan faktury, odsyłacze do dokumentu, treść zdarzeń rozliczeniowych | zakup planu i przedłużenie zakresu pracy |
-| Kredyty konta | saldo kredytów, suma przydzielonych i zużytych oraz księga zmian: data, liczba kredytów, powód, saldo po operacji i wskazanie zadania, którego dotyczy | przydział z planu, dokupiony pakiet i praca agenta |
+| Kredyty konta | saldo kredytów, suma przydzielonych i zużytych oraz księga zmian: data, liczba kredytów, powód, saldo po operacji i wskazanie zadania, którego dotyczy | przydział z planu, doładowanie i praca agenta |
 | Pokaz bez konta | sesja gościa, adres IP, pliki wgrane na pokaz i treść wiadomości do agenta | wejście na stronę pokazu |
 
 Nagranie z mikrofonu leży w katalogu roboczym serwera tylko na czas rozpoznania mowy i jest kasowane zaraz po nim. Zapisany zostaje rozpoznany tekst, jeżeli wyślesz go jako wiadomość do agenta.
@@ -112,7 +112,7 @@ Numerów kart płatniczych nie przyjmujemy i nie przechowujemy — dane karty po
 | Rozmowa głosowa: rozpoznanie Twojej wypowiedzi i przeczytanie odpowiedzi na głos | nagranie z mikrofonu, rozpoznany tekst, tekst czytany na głos | art. 6 ust. 1 lit. b RODO — wykonanie umowy |
 | Praca z pocztą, kalendarzem i chmurą osobistą na Twoje polecenie | dane konta poczty, treść wiadomości wraz z załącznikami i adresami korespondentów, wydarzenia kalendarza, pliki chmury osobistej, działanie przygotowane do zatwierdzenia | art. 6 ust. 1 lit. b RODO — wykonanie umowy |
 | Sprzedaż planu, rozliczenie subskrypcji, wystawienie faktury | dane subskrypcji i faktur | art. 6 ust. 1 lit. b RODO oraz art. 6 ust. 1 lit. c RODO — obowiązek podatkowy i rachunkowy |
-| Rozliczenie kredytów: przydział z planu, dopisanie dokupionego pakietu, naliczenie za wykonane zadanie i pokazanie Ci, za co kredyty zeszły | saldo kredytów i księga ich zmian | art. 6 ust. 1 lit. b RODO — wykonanie umowy |
+| Rozliczenie kredytów: przydział z planu, dopisanie doładowania, naliczenie za wykonane zadanie i pokazanie Ci, za co kredyty zeszły | saldo kredytów i księga ich zmian | art. 6 ust. 1 lit. b RODO — wykonanie umowy |
 | Potwierdzenie, że adres poczty należy do Ciebie | adres poczty, skrót tokenu jednorazowego, daty | art. 6 ust. 1 lit. b RODO — wykonanie umowy |
 | Bezpieczeństwo: rozpoznanie nadużyć, ograniczenie tempa prób logowania i odzyskiwania hasła, wygaszanie sesji | adres IP, nagłówek przeglądarki, skróty tokenów, daty aktywności | art. 6 ust. 1 lit. f RODO — prawnie uzasadniony interes w ochronie usługi |
 | Odpowiedź na wiadomość z formularza kontaktu | imię, adres poczty, treść wiadomości | art. 6 ust. 1 lit. f RODO — prawnie uzasadniony interes w obsłudze zapytania |
@@ -343,7 +343,7 @@ Korzystanie z internetu wiąże się z ryzykiem typowym dla sieci publicznej. Us
       tytul: "5. Plany i płatności",
       tresc: `1. Usługa jest dostępna w planach **Osobisty**, **Pro** i **Grupa**. Zakres każdego planu podaje strona **Cennik**.
 2. Wszystkie trzy plany są płatne. Plan Osobisty zaczyna się okresem próbnym: przez pierwsze 7 dni nie pobieramy opłaty, kartę podajesz od razu przy zakupie, a po upływie tych dni subskrypcja przechodzi w płatną bez dodatkowego kroku. Rezygnacja przed końcem okresu próbnego nie kosztuje nic.
-3. Plan **Grupa** rozlicza się za każdego użytkownika: liczbę miejsc wskazuje Użytkownik przy zakupie, a cena jest iloczynem ceny za miejsce i liczby miejsc. Zakres pracy w grupie jest wspólny i przedłuża go założyciel grupy; rolę założyciela można przekazać innemu członkowi grupy.
+3. Plan **Grupa** składa się z opłaty za plan i opłaty za każde miejsce (użytkownika), co najmniej dwa: liczbę miejsc wskazuje Użytkownik przy zakupie, a cena jest sumą opłaty za plan i iloczynu ceny za miejsce i liczby miejsc. Zakres pracy w grupie jest wspólny i przedłuża go założyciel grupy; rolę założyciela można przekazać innemu członkowi grupy.
 4. Ceny i limity planów rozstrzyga serwer. Cena widoczna w kasie płatności jest ceną wiążącą.
 5. Płatności obsługuje **Stripe**. Dane karty podajesz bezpośrednio na stronie Stripe; Usługodawca ich nie przyjmuje ani nie przechowuje.
 6. Subskrypcję rozlicza się w okresie miesięcznym albo rocznym, z góry, w złotych, i odnawia automatycznie na kolejny okres.

@@ -215,26 +215,29 @@ def ma_platna_subskrypcje(rekord: Subskrypcja) -> bool:
     return bool(rekord.stripe_subscription_id) and rekord.status in STATUSY_UPRAWNIAJACE
 
 
-#: Plan rozliczany za każdego użytkownika — kupujący sam ustala liczbę miejsc w kasie.
+#: Plan rozliczany także za każdego użytkownika — kupujący sam ustala liczbę miejsc w kasie.
 PLAN_ZA_UZYTKOWNIKA = "zespol"
 MIEJSC_MIN = 2
 MIEJSC_MAX = 20
 
 
-def _pozycja_zakupu(pozycja: PlanKatalogu, cena: str) -> dict[str, Any]:
-    """Pozycja kasy Stripe. Plan „Grupa” kosztuje za użytkownika, więc ilość wybiera kupujący.
+def _pozycje_zakupu(pozycja: PlanKatalogu, cena: str, cena_miejsca: str = "") -> list[dict[str, Any]]:
+    """Pozycje kasy Stripe. Grupa to opłata za plan i osobno za każde miejsce (użytkownika).
 
-    Bez tego cena 49 zł była ceną całej grupy, a nie ceną za osobę — czyli czymś innym,
-    niż obiecuje cennik. ``adjustable_quantity`` pozwala ustalić liczbę miejsc w kasie
-    i zmienić ją później w portalu rozliczeniowym; liczbę zapisuje webhook.
+    Cennik z 28.09.2026: Grupa kosztuje tyle co plan Pro plus 49 zł za każdego użytkownika,
+    co najmniej dwóch. ``adjustable_quantity`` pozwala ustalić liczbę miejsc w kasie i zmienić
+    ją później w portalu rozliczeniowym; liczbę zapisuje webhook z pozycji miejsc.
     """
-    if pozycja.kod != PLAN_ZA_UZYTKOWNIKA:
-        return {"price": cena, "quantity": 1}
-    return {
-        "price": cena,
-        "quantity": MIEJSC_MIN,
-        "adjustable_quantity": {"enabled": True, "minimum": MIEJSC_MIN, "maximum": MIEJSC_MAX},
-    }
+    if not pozycja.oplata_za_miejsce:
+        return [{"price": cena, "quantity": 1}]
+    return [
+        {"price": cena, "quantity": 1},
+        {
+            "price": cena_miejsca,
+            "quantity": MIEJSC_MIN,
+            "adjustable_quantity": {"enabled": True, "minimum": MIEJSC_MIN, "maximum": MIEJSC_MAX},
+        },
+    ]
 
 
 async def rozpocznij_zakup(
@@ -264,6 +267,17 @@ async def rozpocznij_zakup(
     zmiana_planu = ma_platna_subskrypcje(biezaca)
     if zmiana_planu and biezaca.plan_kod == pozycja.kod and biezaca.okres == okres:
         raise BladStripe(f"Plan {pozycja.nazwa} jest już aktywny na tym koncie.", 409)
+    biezacy_katalog = pozycja_katalogu(biezaca.plan_kod)
+    if zmiana_planu and (
+        pozycja.oplata_za_miejsce or (biezacy_katalog is not None and biezacy_katalog.oplata_za_miejsce)
+    ):
+        # Portal Stripe zmienia jedną pozycję subskrypcji, a Grupa ma dwie (plan i miejsca):
+        # zmiana w portalu zostawiłaby opłatę za miejsca albo Grupę bez miejsc.
+        raise BladStripe(
+            "Przejście na plan Grupa i z planu Grupa przygotujemy bez podwójnej opłaty — "
+            "napisz do nas na support@danaco-nexus.pl.",
+            409,
+        )
     cena = ustawienia.cena_stripe(pozycja.kod, okres)
     promocja = ""
     if kupon.strip():
@@ -291,7 +305,7 @@ async def rozpocznij_zakup(
         "customer": rekord.stripe_customer_id,
         "client_reference_id": uzytkownik,
         "locale": "pl",
-        "line_items": [_pozycja_zakupu(pozycja, cena)],
+        "line_items": _pozycje_zakupu(pozycja, cena, ustawienia.cena_miejsca(okres)),
         "success_url": adresy.sukces,
         "cancel_url": adresy.anulowanie,
         "metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres},
@@ -381,14 +395,9 @@ async def rozpocznij_doladowanie(
     """
     from nexus.platnosci import kredyty as ksiega
 
-    if kwota_gr < ksiega.MINIMUM_DOLADOWANIA_GR:
-        raise BladStripe(
-            f"Najmniejsze doładowanie to {ksiega.MINIMUM_DOLADOWANIA_GR / 100:.0f} zł."
-        )
-    if kwota_gr > ksiega.MAKSIMUM_DOLADOWANIA_GR:
-        raise BladStripe(
-            f"Jednorazowo można doładować najwyżej {ksiega.MAKSIMUM_DOLADOWANIA_GR / 100:.0f} zł."
-        )
+    if kwota_gr not in ksiega.KWOTY_DOLADOWANIA_GR:
+        kwoty = ", ".join(f"{gr // 100}" for gr in ksiega.KWOTY_DOLADOWANIA_GR)
+        raise BladStripe(f"Wybierz jedną z kwot doładowania: {kwoty} zł.", 400)
     ile_kredytow = ksiega.kredyty_za_kwote(kwota_gr)
     if ile_kredytow <= 0:
         raise BladStripe("Ta kwota jest za niska, żeby przedłużyć dostęp.")
@@ -484,29 +493,34 @@ def _okres_subskrypcji(dane: dict[str, Any]) -> tuple[datetime | None, datetime 
     return od, do
 
 
-def _cena_subskrypcji(dane: dict[str, Any]) -> str:
-    """Identyfikator ceny z pierwszej pozycji subskrypcji."""
+def _ceny_subskrypcji(dane: dict[str, Any]) -> list[str]:
+    """Identyfikatory cen wszystkich pozycji subskrypcji, w kolejności Stripe."""
     pozycje = (dane.get("items") or {}).get("data") or []
-    if not pozycje:
-        return ""
-    return _identyfikator((pozycje[0] or {}).get("price"))
+    return [cena for pozycja in pozycje if (cena := _identyfikator((pozycja or {}).get("price")))]
 
 
-def _miejsca_subskrypcji(dane: dict[str, Any]) -> int:
-    """Liczba opłaconych miejsc z pozycji subskrypcji (plan „Grupa” liczy za użytkownika).
-
-    Plany jednoosobowe mają ilość 1 i nic się dla nich nie zmienia. Brak pozycji albo
-    ilość mniejsza od 1 oznacza subskrypcję jednoosobową — nie zgadujemy w górę, bo to
-    byłoby rozdanie miejsc, za które nikt nie zapłacił.
-    """
-    pozycje = ((dane.get("items") or {}).get("data")) or []
-    if not pozycje:
-        return 1
+def _ilosc(pozycja: dict[str, Any]) -> int:
     try:
-        ilosc = int((pozycje[0] or {}).get("quantity") or 1)
+        return max(1, int(pozycja.get("quantity") or 1))
     except (TypeError, ValueError):
         return 1
-    return max(1, ilosc)
+
+
+def _miejsca_subskrypcji(dane: dict[str, Any], ceny_miejsc: set[str] | None = None) -> int:
+    """Liczba opłaconych miejsc: ilość w pozycji ceny miejsca (Grupa), inaczej w pierwszej pozycji.
+
+    Grupa ma dwie pozycje — opłatę za plan (ilość 1) i miejsca (ilość = liczba użytkowników).
+    Subskrypcje sprzed 28.09.2026 miały jedną pozycję z ceną za osobę, więc bez rozpoznanej
+    pozycji miejsc liczy się pierwsza pozycja. Brak pozycji albo ilość mniejsza od 1 to jedno
+    miejsce — nie zgadujemy w górę, bo to byłoby rozdanie miejsc, za które nikt nie zapłacił.
+    """
+    pozycje = [pozycja or {} for pozycja in ((dane.get("items") or {}).get("data")) or []]
+    if not pozycje:
+        return 1
+    for pozycja in pozycje:
+        if ceny_miejsc and _identyfikator(pozycja.get("price")) in ceny_miejsc:
+            return _ilosc(pozycja)
+    return _ilosc(pozycje[0])
 
 
 async def zapisz_subskrypcje(
@@ -519,7 +533,9 @@ async def zapisz_subskrypcje(
     if klient_id:
         rekord.stripe_customer_id = klient_id
     rekord.status = STATUSY_STRIPE.get(str(dane.get("status") or ""), STATUS_NIEPELNA)
-    rozpoznany = ustawienia.plan_dla_ceny(_cena_subskrypcji(dane))
+    rozpoznany = next(
+        (plan for cena in _ceny_subskrypcji(dane) if (plan := ustawienia.plan_dla_ceny(cena))), None
+    )
     metadane = dane.get("metadata") or {}
     if rozpoznany:
         rekord.plan_kod, rekord.okres = rozpoznany
@@ -530,7 +546,7 @@ async def zapisz_subskrypcje(
     # W trybie rozliczeń „flexible” (od 2025-09-30.clover domyślnym) Stripe odradza
     # cancel_at_period_end na rzecz cancel_at z datą, więc rezygnację znaczy każde z nich.
     rekord.anuluj_na_koniec = bool(dane.get("cancel_at_period_end")) or bool(czas(dane.get("cancel_at")))
-    rekord.miejsca = _miejsca_subskrypcji(dane)
+    rekord.miejsca = _miejsca_subskrypcji(dane, ustawienia.ceny_miejsc())
     if rekord.status == STATUS_ANULOWANA:
         rekord.plan_kod = PLAN_DOMYSLNY
         rekord.okres = ""
