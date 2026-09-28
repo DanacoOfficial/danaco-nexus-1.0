@@ -8,6 +8,7 @@ Część publiczna (lista i szczegóły opublikowanych treści, wyszukiwanie, At
 
 from __future__ import annotations
 
+import logging
 import uuid
 from typing import Any
 
@@ -21,10 +22,12 @@ from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage, PortalUser
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus.portal import formaty_poczty as formaty
-from nexus.portal import kanaly, konta, logowania, poczta_portalu, repozytorium, tresc
+from nexus.portal import kanaly, konta, logowania, poczta_portalu, repozytorium, tresc, zgloszenia
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
 from nexus.portal.ustawienia import PortalSettings, portal_settings
 from nexus.usuwanie_konta import usun_dane_konta
+
+logger = logging.getLogger(__name__)
 
 MAX_TRESC = 400_000
 CACHE_PUBLICZNY = "public, max-age=300"
@@ -147,6 +150,13 @@ class Kontakt(BaseModel):
     email: str = Field(max_length=320)
     subject: str = Field("", max_length=200)
     message: str = Field(min_length=10, max_length=5000)
+
+
+class ObslugaZgloszenia(BaseModel):
+    """Znacznik „odpowiedziano” i kategoria zgłoszenia nadawane w panelu administratora."""
+
+    odpowiedziano: bool | None = None
+    kategoria: str | None = Field(None, max_length=40)
 
 
 def _ustawienia(request: Request) -> tuple[Settings, PortalSettings]:
@@ -325,17 +335,22 @@ async def wyslij_kontakt(payload: Kontakt, request: Request) -> dict[str, bool]:
         adres = tresc.sprawdz_adres_poczty(payload.email)
     except tresc.BladTresci as error:
         raise _blad(error) from error
+    zgloszenie = PortalMessage(
+        name=payload.name.strip(),
+        email=adres,
+        subject=payload.subject.strip(),
+        body=payload.message.strip(),
+    )
     async with _baza(request).session() as session:
-        session.add(
-            PortalMessage(
-                name=payload.name.strip(),
-                email=adres,
-                subject=payload.subject.strip(),
-                body=payload.message.strip(),
-            )
-        )
+        session.add(zgloszenie)
     # Formularz jest publiczny – limit liczy wszystkie zgłoszenia z jednego adresu.
     licznik.failure(adres_ip)
+    # Powiadomienie zespołu i potwierdzenie dla nadawcy; zgłoszenie jest już zapisane, więc
+    # kłopot z kolejką poczty nie odbiera nadawcy odpowiedzi „przyjęte”.
+    try:
+        await zgloszenia.po_zgloszeniu(request.app.state.settings, _baza(request), zgloszenie)
+    except Exception:  # noqa: BLE001
+        logger.exception("Wiadomości po zgłoszeniu %s nie trafiły do kolejki.", zgloszenie.id)
     return {"ok": True}
 
 
@@ -489,9 +504,41 @@ async def admin_wiadomosci(request: Request, limit: int = Query(50, ge=1, le=200
             "body": record.body,
             "handled": record.handled,
             "created_at": record.created_at.isoformat(),
+            "odpowiedziano_at": record.odpowiedziano_at.isoformat() if record.odpowiedziano_at else None,
+            "kategoria": record.kategoria,
         }
         for record in rekordy
     ]
+
+
+@admin.patch("/wiadomosci/{identyfikator}")
+async def admin_obsluz_wiadomosc(
+    identyfikator: uuid.UUID, payload: ObslugaZgloszenia, request: Request
+) -> dict[str, Any]:
+    """Znacznik „odpowiedziano” (data ustawiana przez serwer) i kategoria zgłoszenia."""
+    if payload.kategoria is not None and payload.kategoria not in ("", *zgloszenia.KATEGORIE):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"Nieznana kategoria. Dozwolone: {', '.join(zgloszenia.KATEGORIE)}.",
+        )
+    async with _baza(request).session() as session:
+        record = await session.get(PortalMessage, identyfikator)
+        if record is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie ma takiego zgłoszenia.")
+        if payload.odpowiedziano is not None:
+            record.handled = payload.odpowiedziano
+            if not payload.odpowiedziano:
+                record.odpowiedziano_at = None
+            elif record.odpowiedziano_at is None:
+                record.odpowiedziano_at = utcnow()
+        if payload.kategoria is not None:
+            record.kategoria = payload.kategoria
+        return {
+            "id": str(record.id),
+            "handled": record.handled,
+            "odpowiedziano_at": record.odpowiedziano_at.isoformat() if record.odpowiedziano_at else None,
+            "kategoria": record.kategoria,
+        }
 
 
 @admin.get("/klienci")
