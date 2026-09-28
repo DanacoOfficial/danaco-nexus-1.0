@@ -411,9 +411,13 @@ def check_kopia_zapasowa(settings: Settings) -> Check:
     timer, pełny dysk albo zmieniona ścieżka wychodzą wtedy dopiero w dniu, w którym
     trzeba coś odtworzyć — czyli najgorszym możliwym. Dlatego pyta o to diagnostyka.
     """
-    katalog = settings.data_dir.parent / "kopie" if settings.data_dir.name == "app" else Path("")
+    # Kopie leżą w dane/kopie (CEL w deploy/kopia-zapasowa.sh). Katalog danych aplikacji to
+    # w układzie repozytorium dane/app, a w układzie ns341156 samo dane/ — bez tego rozróżnienia
+    # pusta ścieżka oznaczała bieżący katalog i jego podkatalogi liczyły się jako kopie.
+    dane = settings.data_dir.parent if settings.data_dir.name == "app" else settings.data_dir
+    katalog = dane / "kopie"
     if not katalog.is_dir():
-        return Check("kopia zapasowa", False, f"nie ma katalogu kopii ({katalog or 'nieznany'})")
+        return Check("kopia zapasowa", False, f"nie ma katalogu kopii ({katalog})")
     kopie = sorted((p for p in katalog.iterdir() if p.is_dir()), key=lambda p: p.name)
     if not kopie:
         return Check("kopia zapasowa", False, f"katalog {katalog} jest pusty — kopia nigdy nie powstała")
