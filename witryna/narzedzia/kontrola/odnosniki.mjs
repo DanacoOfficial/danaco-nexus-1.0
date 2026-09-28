@@ -36,13 +36,28 @@ function idW(plik) {
   return identyfikatory.get(plik);
 }
 
+// Wezwania do działania (Z24 planu SEO): ścieżki aplikacji prowadzą pod adres aplikacji z witryna.json,
+// nigdy pod domenę witryny — po etapie 3 aplikacja jest na app., a domena główna to już witryna.
+const { adres: ADRES_WITRYNY, aplikacja } = JSON.parse(readFileSync(join(KORZEN, "src/dane/witryna.json"), "utf8"));
+const SCIEZKI_APLIKACJI = [...Object.values(aplikacja.sciezki), "/m/", "/portal/panel", "/portal/admin"];
+const HOST_WITRYNY = new URL(ADRES_WITRYNY).host;
+const HOST_APLIKACJI = new URL(aplikacja.adres).host;
+const sciezkaAplikacji = (sciezka) =>
+  SCIEZKI_APLIKACJI.some((s) => (s.endsWith("/") ? sciezka.startsWith(s) : sciezka === s || sciezka.startsWith(`${s}/`)));
+
 const html = pliki(strona).filter((p) => p.endsWith(".html"));
 let odnosnikow = 0;
 for (const plik of html) {
   const tresc = readFileSync(plik, "utf8");
   const nazwa = relative(strona, plik);
   for (const [, atrybut, adres] of tresc.matchAll(/\s(href|src)="([^"]*)"/g)) {
-    if (!adres || /^(https?:|mailto:|tel:|data:)/.test(adres)) continue;
+    if (/^https?:/.test(adres)) {
+      const url = new URL(adres);
+      if (HOST_WITRYNY !== HOST_APLIKACJI && url.host === HOST_WITRYNY && sciezkaAplikacji(url.pathname))
+        bledy.push(`${nazwa}: ${adres} — ścieżka aplikacji na domenie witryny zamiast ${aplikacja.adres}`);
+      continue;
+    }
+    if (!adres || /^(mailto:|tel:|data:)/.test(adres)) continue;
     odnosnikow += 1;
     if (adres.startsWith("#")) {
       if (adres.length > 1 && !idW(plik).has(adres.slice(1))) bledy.push(`${nazwa}: brak kotwicy ${adres} (${atrybut})`);
@@ -50,6 +65,10 @@ for (const plik of html) {
     }
     if (!adres.startsWith("/") || adres.startsWith("//")) {
       bledy.push(`${nazwa}: adres względny ${adres} — witryna używa ścieżek od korzenia`);
+      continue;
+    }
+    if (sciezkaAplikacji(adres.split(/[?#]/)[0])) {
+      bledy.push(`${nazwa}: ${adres} — ścieżka aplikacji bez adresu aplikacji (${aplikacja.adres})`);
       continue;
     }
     const cel = plikDla(adres);
