@@ -41,8 +41,11 @@ przeglądarka (Windows, Android, iPhone, tablet)
 ```
 
 Agent nie korzysta z API Anthropic. Każde zadanie uruchamia Claude Code CLI
-(`claude -p --output-format stream-json`) na subskrypcji konta Claude (token OAuth
-w profilu projektu, 4 konta przypisane dla dnaharnowicz@danaco-group.pl, dnaharnowicz@danacogroup.com.pl, support@danaco-group.pl, support@danaco-core.pl). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
+(`claude -p --output-format stream-json`) na subskrypcjach kont Claude. Tokeny OAuth kont leżą w profilu projektu, po jednym
+w pliku `claude-profil/oauth-tokeny/<konto>` (`konto-1`, `konto-2`, …); przebieg bierze
+pierwsze konto bez przerwy, a po limicie użycia albo odrzuceniu tokenu przechodzi na następne
+i wznawia tę samą sesję CLI (`backend/nexus/agent/konta.py`). Profil bez katalogu kont pracuje
+na jednym tokenie `claude-profil/oauth-token`. Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
 widzi przestrzeń użytkownika i łańcuch narzędzi serwera, nie widzi kodu Nexusa ani
 pozostałych projektów na dysku. Narzędzia Nexusa dostarcza serwer MCP — uruchamiany
 **poza** piaskownicą, bo potrzebuje kodu i bazy, i dostępny dla CLI przez gniazdo
@@ -215,7 +218,7 @@ znajduje się w katalogu projektu (`/danaco/projekty/danaco-nexus`):
 | `dane/qdrant/` | magazyn Qdrant (127.0.0.1:6335) |
 | `programy/valkey/` | Valkey – serwer zgodny z Redis (gniazdo `dane/run/valkey.sock`) |
 | `dane/app/` | pliki rozmów, pamięć podręczna, logi aplikacji |
-| `dane/claude-profil/` | profil Claude Code CLI projektu (sesje, token OAuth) |
+| `dane/claude-profil/` | profil Claude Code CLI projektu (sesje, tokeny OAuth kont w `oauth-tokeny/`) |
 | `.cache/` | pamięć podręczna pip/uv/npm (poza partycją systemową) |
 
 Współdzielone programy serwera są tylko używane: PostgreSQL 18, Java 17,
@@ -293,8 +296,8 @@ dotychczasowymi ścieżkami zostają bez zmian, bo stary serwer czyta je na żyw
 Kroki administratora po instalacji:
 
 ```bash
-claude setup-token                                   # na koncie Claude właściciela
-sudo -u danaco-serwis deploy/zapisz-token.sh         # wklejenie tokenu (bez echa)
+claude setup-token                                   # na każdym koncie Claude właściciela
+sudo -u danaco-serwis deploy/zapisz-token.sh --konto konto-1   # wklejenie tokenu (bez echa); tak samo konto-2, konto-3
 deploy/nexus-cli.sh set-password                     # login: admin
 deploy/nexus-cli.sh doctor --online
 deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe --rodzaj dokumentacja
@@ -468,7 +471,7 @@ Ustawienia z pliku `.env` (pełna lista z opisami w `.env.example`):
 |---|---|---|
 | `NEXUS_DATABASE_URL` | Baza PostgreSQL (gniazdo projektu) | `…@/nexus?host=…/dane/run&port=5433` |
 | `NEXUS_CLAUDE_BIN` | Program Claude Code CLI | `/danaco/programy/node/bin/claude` |
-| `NEXUS_CLAUDE_PROFILE_DIR` | Profil CLI projektu (token w `oauth-token`) | `dane/claude-profil` |
+| `NEXUS_CLAUDE_PROFILE_DIR` | Profil CLI projektu (tokeny kont w `oauth-tokeny/`, zapasowo `oauth-token`) | `dane/claude-profil` |
 | `NEXUS_CLAUDE_MODEL` | Model agenta | `claude-opus-5` |
 | `NEXUS_CLAUDE_FALLBACK_MODEL` | Model zapasowy przy przeciążeniu | `claude-sonnet-5` |
 | `NEXUS_CLAUDE_EFFORT` | Poziom wysiłku (`low`…`max`); puste = domyślny CLI | puste |

@@ -493,7 +493,7 @@ Część stanu żyje wyłącznie na dysku, bez odwzorowania w bazie:
 | Projekty modułu Kod | `dane/app/kod/<nazwa>` | `config.py:124-127`, `agent/przestrzenie.py:10-20` |
 | Strony WWW (szkice, wersje, publikacje) | `dane/app/strony/…` | `tworczy/strony.py:3-8` |
 | Sesje Claude Code CLI | `dane/claude-profil/projects/*/<id>.jsonl` | `runner.py:209-214` |
-| Token OAuth konta Claude | `dane/claude-profil/oauth-token` | `runner.py:217-223` |
+| Tokeny OAuth kont Claude | `dane/claude-profil/oauth-tokeny/<konto>` (zapasowo `oauth-token`) | `agent/konta.py` |
 | Konfiguracja poczty | `dane/app/poczta.json` | `mail.py:3-6`, `config.py:85` |
 | Klucz VAPID | `dane/app/vapid` (prawa 600) | `push_service.py:53-75` |
 | Hasło aplikacji chmury | `dane/app/chmura-token` | `config.py:52` |

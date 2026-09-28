@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Zapisuje token OAuth Claude Code CLI w profilu projektu (dane/claude-profil/oauth-token).
+# Zapisuje token OAuth Claude Code CLI w profilu projektu.
 #
 # Token tworzy właściciel konta poleceniem:  claude setup-token
-# Następnie:  sudo -u <konto usługi> deploy/zapisz-token.sh
+# Następnie:  sudo -u <konto usługi> deploy/zapisz-token.sh [--konto NAZWA]
+# Z --konto token trafia do <profil>/oauth-tokeny/NAZWA (np. konto-1): agent pracuje na kolejnych
+# kontach z tego katalogu i przechodzi na następne po limicie (backend/nexus/agent/konta.py).
+# Bez --konto — do <profil>/oauth-token, używanego tylko wtedy, gdy katalogu kont nie ma.
 # Token można wkleić w całości, także zawinięty w kilka linii (tak wyświetla go
 # setup-token); wklejanie kończy pusta linia (Enter). Znaki nie są wyświetlane.
 # Zapisywany jest wyłącznie poprawny token (sk-ant-oat01-…) z prawami 600.
@@ -15,6 +18,23 @@ PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
 PROFIL="${NEXUS_CLAUDE_PROFILE_DIR:-$PROJEKT/dane/claude-profil}"
 WZOR='^sk-ant-oat01-[A-Za-z0-9_-]{60,}$'
+KONTO=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --konto) KONTO="${2:-}"; shift 2 || { echo "Po --konto podaj nazwę konta." >&2; exit 1; } ;;
+        --konto=*) KONTO="${1#--konto=}"; shift ;;
+        *) echo "Nieznany parametr: $1 (dozwolony: --konto NAZWA)" >&2; exit 1 ;;
+    esac
+done
+if [ -n "$KONTO" ] && ! [[ "$KONTO" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]]; then
+    echo "Nazwa konta: litery, cyfry, - i _ (np. konto-1)." >&2
+    exit 1
+fi
+if [ -n "$KONTO" ]; then
+    CEL="$PROFIL/oauth-tokeny/$KONTO"
+else
+    CEL="$PROFIL/oauth-token"
+fi
 
 if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
     echo "Uruchom jako $USLUGA_UZYTKOWNIK: sudo -u $USLUGA_UZYTKOWNIK $0" >&2
@@ -35,7 +55,9 @@ if ! [[ "$token" =~ $WZOR ]]; then
     exit 1
 fi
 umask 077
-mkdir -p "$PROFIL"
-printf '%s\n' "$token" > "$PROFIL/oauth-token.nowy"
-mv -f "$PROFIL/oauth-token.nowy" "$PROFIL/oauth-token"
-echo "Zapisano token (${#token} znaków) w $PROFIL/oauth-token. Sprawdzenie: deploy/nexus-cli.sh doctor --online"
+mkdir -p "$(dirname "$CEL")"
+# Plik tymczasowy zaczyna się kropką: wybór kont (konta.py) pomija takie nazwy.
+TYMCZASOWY="$(dirname "$CEL")/.$(basename "$CEL").nowy"
+printf '%s\n' "$token" > "$TYMCZASOWY"
+mv -f "$TYMCZASOWY" "$CEL"
+echo "Zapisano token (${#token} znaków) w $CEL. Sprawdzenie: deploy/nexus-cli.sh doctor --online"

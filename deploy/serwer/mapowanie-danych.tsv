@@ -43,10 +43,10 @@ dane/app/agent	produkcja/dane/praca/agent	tresc	-	-	katalog roboczy CLI agenta w
 dane/app/cache	produkcja/dane/cache	tresc	-	-	pamięć podręczna: miniatury, modele fastembed (Settings.cache_dir, NEXUS_CACHE_DIR)
 dane/app/pobieranie	produkcja/dane/pobieranie	tresc	-	-	instalatory pod /pobierz/ (Settings.downloads_dir, NEXUS_POBIERANIE_DIR)
 dane/nextcloud	produkcja/dane/nextcloud	tresc	/dane/,/db-haslo,/admin-haslo-poczatkowe,/nextcloud.log,/nextcloud.log.*,/serwer.log	/nextcloud/config/config.php,/nextcloud/.htaccess	program Nextcloud, config.php z instanceid i passwordsalt (bez niego instalacja.sh założy nową, pustą chmurę — W4 pkt 2), HOME i magazyn Caddy chmury; config.php zmienia przenies-chmure.sh, .htaccess — konfiguracja.sh
-dane/claude-profil	produkcja/dane/claude-profil	tresc	/oauth-token,/.credentials.json	-	sesje agenta Nexusa (Settings.claude_profile_dir); token subskrypcji przenosi koordynator
+dane/claude-profil	produkcja/dane/claude-profil	tresc	/oauth-token,/.credentials.json,/oauth-tokeny/	-	sesje agenta Nexusa (Settings.claude_profile_dir); token subskrypcji przenosi koordynator
 dane/qdrant	produkcja/dane/qdrant	tresc	/tmp/	-	wektory bazy wiedzy (storage/, snapshots/; deploy/qdrant/config.yaml.szablon); tmp/ to temp_path
 wydania/dane-przedsionek/app	przedsionek/dane/app	tresc	/chmura-token,/google-api-key,/semantic-scholar-key,/stripe-*,/vapid,/poczta.json*,/poczta-zapas/,/android-keystore/,/logs/,/zaznaczenia/	-	dane przedsionka (NEXUS_DATA_DIR przedsionka, układ domyślny); klucze przenosi koordynator, dzienniki i prośby zaznaczeń zostają
-wydania/dane-przedsionek/claude-profil	przedsionek/dane/claude-profil	tresc	/oauth-token,/.credentials.json	-	profil Claude przedsionka (deploy/wydania/przedsionek-zaloz.sh); powstaje dopiero z własnym tokenem
+wydania/dane-przedsionek/claude-profil	przedsionek/dane/claude-profil	tresc	/oauth-token,/.credentials.json,/oauth-tokeny/	-	profil Claude przedsionka (deploy/wydania/przedsionek-zaloz.sh); powstaje dopiero z własnym tokenem
 dane/postgres	-	-	-	-	klaster PostgreSQL przenosi przenies-baze.sh (W2c-3)
 dane/kopie	-	-	-	-	kopii zapasowych nie przenosimy (plan W4 pkt 2)
 dane/valkey	-	-	-	-	Valkey pracuje bez zapisu na dysk (deploy/valkey/valkey.conf: save "", appendonly no)

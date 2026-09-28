@@ -63,8 +63,10 @@ KLUCZE=(
   dane/nextcloud/admin-haslo-poczatkowe
   dane/claude-profil/oauth-token
   dane/claude-profil/.credentials.json
+  dane/claude-profil/oauth-tokeny
   wydania/dane-przedsionek/claude-profil/oauth-token
   wydania/dane-przedsionek/claude-profil/.credentials.json
+  wydania/dane-przedsionek/claude-profil/oauth-tokeny
 )
 for k in "${KLUCZE_APP[@]}"; do
   KLUCZE+=("dane/app/$k" "wydania/dane-przedsionek/app/$k")
@@ -72,6 +74,8 @@ done
 # Klucze-katalogi: w wykluczeniu potrzebny „/” na końcu, inaczej rsync pominąłby też plik o tej nazwie.
 KLUCZE_KATALOGI=" dane/klucze dane/app/poczta-zapas dane/app/android-keystore"
 KLUCZE_KATALOGI+=" wydania/dane-przedsionek/app/poczta-zapas wydania/dane-przedsionek/app/android-keystore "
+# Tokeny kont Claude (backend/nexus/agent/konta.py), po jednym pliku na konto.
+KLUCZE_KATALOGI+=" dane/claude-profil/oauth-tokeny wydania/dane-przedsionek/claude-profil/oauth-tokeny "
 
 # Katalogi źródła, których każda pozycja musi mieć klasę: mapowanie, klucz albo pominięcie.
 SKANOWANE=(dane dane/app wydania/dane-przedsionek)
