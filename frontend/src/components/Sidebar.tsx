@@ -266,7 +266,14 @@ export function Sidebar(props: Props) {
                           className="icon-btn size-7 hover:text-danger"
                           aria-label="Usuń rozmowę"
                           onClick={() => {
-                            if (window.confirm(`Usunąć rozmowę „${conversation.title}” wraz z jej plikami?`)) {
+                            // Usunięcie rozmowy z trwającym zadaniem kończy je razem z procesami
+                            // w tle (piaskownica agenta), więc pytanie mówi o tym wprost.
+                            const pytanie = conversation.active
+                              ? `Rozmowa „${conversation.title}” ma trwające zadanie.\n\n` +
+                                "Usunięcie zakończy je i wszystkie procesy uruchomione w tej rozmowie, " +
+                                "także w tle, oraz skasuje rozmowę wraz z plikami.\n\nZakończyć i usunąć?"
+                              : `Usunąć rozmowę „${conversation.title}” wraz z jej plikami?`;
+                            if (window.confirm(pytanie)) {
                               props.onDelete(conversation.id);
                             }
                           }}
