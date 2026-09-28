@@ -33,6 +33,7 @@ from starlette.background import BackgroundTask
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
 from nexus.agent.piaskownica import srodowisko as srodowisko_piaskownicy
 from nexus.agent.piaskownica import znajdz_bwrap
+from nexus.agent.posrednik_sieci import Lacze
 from nexus.agent.przestrzenie import (
     WorkspaceError,
     project_dir,
@@ -42,7 +43,7 @@ from nexus.agent.przestrzenie import (
     safe_path,
     zapomnij_projekt,
 )
-from nexus.agent.runner import piaskownica_wlaczona
+from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
 from nexus.api.auth import require_session, wlasciciel
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run
@@ -675,23 +676,40 @@ def _rozbierz(tresc: str, katalog: Path) -> list[str]:
     return czesci
 
 
-def _w_piaskownicy(settings: Settings, katalog: Path, czesci: list[str]) -> tuple[list[str], dict[str, str]]:
-    """Polecenie i środowisko procesu: ta sama piaskownica, w której pracuje agent.
+def _w_piaskownicy(
+    settings: Settings, katalog: Path, czesci: list[str]
+) -> tuple[list[str], dict[str, str], Lacze | None]:
+    """Polecenie, środowisko procesu i łącze sieci: ta sama piaskownica, w której pracuje agent.
 
     Program z wykazu nadal wykonuje dowolny kod (``python``, ``make``, ``npm``), więc
     o granicy nie rozstrzyga wykaz, tylko przestrzeń montowań: widać projekt, łańcuch
-    narzędzi i katalog domowy zadania, nie widać kodu Nexusa ani cudzych projektów.
+    narzędzi i katalog domowy zadania, nie widać kodu Nexusa ani cudzych projektów. Sieci
+    hosta też nie ma: ``npm install`` czy ``git clone`` idą przez pośrednika, jak proces CLI
+    agenta i ``run_program``, a usługi na pętli zwrotnej serwera są poza zasięgiem. Łącze
+    (``None`` przy sieci hosta) otwiera i zamyka wywołujący.
     """
     dom = settings.work_dir / f"terminal-{katalog.name}"
     dom.mkdir(parents=True, exist_ok=True)
     czyste = srodowisko_piaskownicy(dom=str(dom))
-    argumenty = polecenie_piaskownicy(
-        znajdz_bwrap(), czesci, cwd=katalog, zapis=(katalog, dom), srodowisko_procesu=czyste
-    )
+    lacze = None if siec_hosta(settings) else Lacze()
+    try:
+        argumenty = polecenie_piaskownicy(
+            znajdz_bwrap(),
+            czesci,
+            cwd=katalog,
+            zapis=(katalog, dom),
+            srodowisko_procesu=czyste,
+            siec=lacze is None,
+            posrednik=lacze,
+        )
+    except BaseException:
+        if lacze is not None:
+            lacze.zamknij()
+        raise
     # Środowisko budowane od zera. Poprzednio szło tu całe `os.environ` procesu roboczego:
     # adres bazy, ścieżki do plików z kluczem Stripe i hasłem chmury, adresy usług
     # wewnętrznych. `node -p process.env` z konta próbnego wypisywał to jednym poleceniem.
-    return argumenty, czyste
+    return argumenty, czyste, lacze
 
 
 #: Ostatnie uruchomienia poleceń na konto (czas jednostajny, nie zegar ścienny).
@@ -721,8 +739,9 @@ async def uruchom_polecenie(
     katalog = await _project(request, name)
     settings = _settings(request)
     czesci = _rozbierz(payload.polecenie.strip(), katalog)
+    lacze: Lacze | None = None
     if piaskownica_wlaczona(settings):
-        argumenty, srodowisko = _w_piaskownicy(settings, katalog, czesci)
+        argumenty, srodowisko, lacze = _w_piaskownicy(settings, katalog, czesci)
     elif owner == ADMIN_OWNER:
         argumenty, srodowisko = czesci, dict(os.environ)
     else:
@@ -750,6 +769,9 @@ async def uruchom_polecenie(
         return proces.returncode or 0, surowe.decode("utf-8", "replace")
 
     try:
+        if lacze is not None:
+            # Pośrednik słucha, zanim w piaskownicy ruszy przekaźnik.
+            lacze.otworz()
         kod, wyjscie = await bieg()
     except TimeoutError:
         raise HTTPException(
@@ -761,6 +783,9 @@ async def uruchom_polecenie(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             f"Nie ma programu „{czesci[0]}” na tym serwerze.",
         ) from None
+    finally:
+        if lacze is not None:
+            lacze.zamknij()
 
     obciete = len(wyjscie) > LIMIT_WYJSCIA
     return {
