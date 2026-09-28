@@ -14,6 +14,7 @@ import {
   planBiezacy,
   platnosciApi,
   wyliczenieKwot,
+  zadaniaNaraz,
   type CennikInfo,
   type FakturaInfo,
   type KredytyInfo,
@@ -377,6 +378,15 @@ describe("ekran planów: kredyty i okres próbny", () => {
     const { container } = render(<Plany cennik={cennik({ plany: [PLAN_PRO] })} />);
     expect(container.textContent).not.toMatch(/kredyt/i);
     expect(screen.getByText(/zadania naraz|zadanie naraz/)).toBeTruthy();
+  });
+
+  it("odmienia liczbę zadań naraz po polsku", () => {
+    // Pro i Grupa dają osiem zadań naraz: „8 zadania” byłoby błędem na karcie planu.
+    expect(zadaniaNaraz(1)).toBe("jedno zadanie naraz");
+    expect(zadaniaNaraz(4)).toBe("4 zadania naraz");
+    expect(zadaniaNaraz(8)).toBe("8 zadań naraz");
+    expect(zadaniaNaraz(12)).toBe("12 zadań naraz");
+    expect(zadaniaNaraz(22)).toBe("22 zadania naraz");
   });
 
   it("przy planie z okresem próbnym mówi o nim obok przycisku zakupu", () => {

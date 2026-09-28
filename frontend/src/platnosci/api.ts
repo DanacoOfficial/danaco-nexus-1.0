@@ -359,10 +359,7 @@ export function opisOkresu(okres: string): string {
  * ile zadań naraz i jak długo można pracować bez przedłużania dostępu.
  */
 export function opisZakresuPracy(plan: PlanInfo): string {
-  const zadania =
-    plan.limity.zadania_rownolegle > 1
-      ? `${plan.limity.zadania_rownolegle} zadania naraz`
-      : "jedno zadanie naraz";
+  const zadania = zadaniaNaraz(plan.limity.zadania_rownolegle);
   const ile =
     plan.kredyty_okresowo >= 40_000
       ? "Praca bez oglądania się na limity"
@@ -370,6 +367,15 @@ export function opisZakresuPracy(plan: PlanInfo): string {
         ? "Codzienna praca z Nexusem"
         : "Praca od czasu do czasu";
   return `${ile} · ${zadania}`;
+}
+
+/** „jedno zadanie naraz”, „4 zadania naraz”, „8 zadań naraz” — liczebnik w polskiej odmianie. */
+export function zadaniaNaraz(liczba: number): string {
+  if (liczba <= 1) return "jedno zadanie naraz";
+  const jednosci = liczba % 10;
+  const setki = liczba % 100;
+  const forma = jednosci >= 2 && jednosci <= 4 && (setki < 12 || setki > 14) ? "zadania" : "zadań";
+  return `${liczba} ${forma} naraz`;
 }
 
 /** Czy plan w danym okresie jest właśnie tym, który konto ma opłacony. */

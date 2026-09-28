@@ -610,7 +610,7 @@ def test_zadania_naraz_licza_sie_dla_calej_grupy(
             f"/api/conversations/{rozmowa}/messages", json={"text": "Zadanie"}, headers=HEADERS
         )
         assert odmowa.status_code == 409, f"{email}: {odmowa.text}"
-        assert "8 zadania naraz" in odmowa.json()["detail"]
+        assert "8 zadań naraz" in odmowa.json()["detail"]
 
     async def zakoncz(baza: Database) -> None:
         async with baza.session() as session:
