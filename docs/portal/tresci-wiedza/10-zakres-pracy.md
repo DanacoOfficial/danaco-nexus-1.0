@@ -61,7 +61,7 @@ do tego podstawę.
 
 ## Gdzie dane wychodzą poza serwer
 
-Serwer stoi w Polsce, a na Twoim urządzeniu zostaje sam interfejs. Do wykonania zadania
+Serwer stoi w Unii Europejskiej, a na Twoim urządzeniu zostaje sam interfejs. Do wykonania zadania
 model językowy dostaje treść polecenia, historię bieżącej rozmowy, wyniki narzędzi oraz te
 fragmenty plików i wiadomości, które agent musi przeczytać. Nie chodzi tylko o pliki dołączone:
 bywają to też fragmenty z bazy wiedzy (także z innych rozmów), pliki z chmury albo wiadomości

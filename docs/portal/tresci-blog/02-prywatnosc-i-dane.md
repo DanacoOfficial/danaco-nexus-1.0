@@ -6,7 +6,7 @@ znaczniki: prywatność, bezpieczeństwo, dane
 ---
 # Prywatność w Nexusie: gdzie leżą Twoje pliki
 
-Konto, rozmowy, pliki i przestrzeń robocza leżą na serwerze w Polsce, a na Twoim urządzeniu
+Konto, rozmowy, pliki i przestrzeń robocza leżą na serwerze w Unii Europejskiej, a na Twoim urządzeniu
 zostaje sam interfejs. Poza serwer wychodzi to, czego wymaga bieżące zadanie, a także dane
 potrzebne do płatności, do wiadomości z portalu (na przykład przy odzyskiwaniu hasła)
 i do powiadomień w przeglądarce, jeśli je włączysz. Poniżej streszczenie zasad; wiążące

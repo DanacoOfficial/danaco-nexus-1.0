@@ -264,7 +264,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Gdzie leżą moje dane?",
     odpowiedz:
-      "Na serwerze w Polsce, w przestrzeni Twojego konta. Plan Osobisty daje 1 GB, Pro 2 GB, Grupa 2 GB na każdą osobę, a pierwsze 7 dni 100 MB. Na Twoim urządzeniu zostaje sam interfejs.",
+      "Na serwerze w Unii Europejskiej, w przestrzeni Twojego konta. Plan Osobisty daje 1 GB, Pro 2 GB, Grupa 2 GB na każdą osobę, a pierwsze 7 dni 100 MB. Na Twoim urządzeniu zostaje sam interfejs.",
   },
   {
     pytanie: "Kto widzi moje pliki?",

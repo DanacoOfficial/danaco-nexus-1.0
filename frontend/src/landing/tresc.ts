@@ -309,7 +309,7 @@ export const GWARANCJE = [
     opis: "Własna przestrzeń w chmurze Nexusa: 1 GB w planie Osobistym, 2 GB w Pro, 2 GB na osobę w Grupie. Tylko Ty widzisz swoje pliki, wyniki i historię rozmów. Usuniesz je w dowolnej chwili.",
   },
   {
-    tytul: "Serwer stoi w Polsce",
+    tytul: "Serwer stoi w Unii Europejskiej",
     opis: "Rozpoznawanie tekstu, poprawę zdjęć, transkrypcję i wyszukiwanie po znaczeniu liczy sama usługa. Do silnika prowadzącego rozmowę idzie treść polecenia i te fragmenty plików, których wymaga zadanie.",
   },
   {
@@ -363,7 +363,7 @@ export const ZASADY = [
 // Pasek faktów pod liczbami. Wcześniej stały tu nazwy silników i modeli, których czytelnik
 // nie ma jak sprawdzić i które nie mówią mu nic o jego własnej pracy.
 export const TECHNOLOGIE = [
-  "Serwer w Polsce",
+  "Serwer w UE",
   "Połączenie HTTPS",
   "Hasło chronione Argon2",
   "OCR z językiem polskim",
@@ -490,7 +490,7 @@ export const PYTANIA = [
   {
     pytanie: "Co Nexus liczy u siebie?",
     odpowiedz:
-      "Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu liczy sama usługa, na serwerze w Polsce. Rozumowanie i plan zadania prowadzi silnik Nexusa: idzie do niego treść polecenia i te fragmenty plików, których zadanie wymaga. Niczego nie wybierasz — przy przeciążeniu Nexus sam przechodzi na silnik zapasowy.",
+      "Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu liczy sama usługa, na serwerze w Unii Europejskiej. Rozumowanie i plan zadania prowadzi silnik Nexusa: idzie do niego treść polecenia i te fragmenty plików, których zadanie wymaga. Niczego nie wybierasz — przy przeciążeniu Nexus sam przechodzi na silnik zapasowy.",
   },
   {
     pytanie: "Czy OCR dobrze radzi sobie z polskim tekstem?",
