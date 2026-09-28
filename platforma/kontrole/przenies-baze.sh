@@ -48,8 +48,12 @@
 #   --rola-przejsciowa N    [przenosiny]        --port N           [5433]
 #   --usluga-celu J         usługa klastra na ns341156 [danaco-nexus-postgres.service]; '' = bez systemctl
 #   --uslugi-celu "J …"     inne usługi ns341156, które muszą stać [usługi aplikacji i chmury]
-#   --pg-bin KATALOG        [/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin]
+#   --pg-bin KATALOG        PostgreSQL starego serwera (źródło; pg_controldata)
+#                           [/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin]
 #   --pg-lib KATALOG        [/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu]
+#   --pg-bin-celu KATALOG   PostgreSQL usług Nexusa na ns341156 (cel; /danaco/uslugi, poza
+#                           katalogiem programów) [/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin]
+#   --pg-lib-celu KATALOG   [/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu]
 #   --usun-nexus-audyt      po zmianie roli DROP DATABASE nexus_audyt (pozostałość audytu, za zgodą)
 #   --od-nowa               kopiuj ponownie mimo etapu „gotowe”
 #   --bez-startu            nie uruchamiaj usługi klastra na końcu
@@ -77,6 +81,8 @@ USLUGI_CELU="danaco-nexus-api.service danaco-nexus-worker.service danaco-nexus-p
 USLUGI_CELU+=" danaco-nexus-worker-przedsionek.service danaco-nexus-chmura.service danaco-nexus-chmura-cron.timer"
 PG_BIN=/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin
 PG_LIB=/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu
+PG_BIN_CELU=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
+PG_LIB_CELU=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
 USUN_AUDYT=0
 OD_NOWA=0
 BEZ_STARTU=0
@@ -85,7 +91,8 @@ DZIENNIK=
 
 # ---------------------------------------------------------------------------------------------
 # Część wykonywana po stronie celu (root przez ssh + sudo -n albo lokalnie). Dostaje akcję
-# i wartości NAZWA=wartość; niczego nie bierze ze środowiska strony źródła.
+# i wartości NAZWA=wartość; niczego nie bierze ze środowiska strony źródła. pg_bin i pg_lib
+# to programy celu (--pg-bin-celu, --pg-lib-celu), nie źródła.
 read -r -d '' SKRYPT_CELU <<'KONIEC' || true
 set -Eeuo pipefail
 export LC_ALL=C
@@ -350,7 +357,7 @@ while (($#)); do
     -h | --help) pomoc; exit 0 ;;
     --zrodlo | --uslugi-zrodla | --host | --klucz | --znane-hosty | --cel | --pg-hba | --gniazda | --konto | \
       --stara-rola | --nowa-rola | --rola-przejsciowa | --port | --usluga-celu | --uslugi-celu | --pg-bin | \
-      --pg-lib | --dziennik)
+      --pg-lib | --pg-bin-celu | --pg-lib-celu | --dziennik)
       [[ $# -ge 2 ]] || blad_argumentu "$1 wymaga wartości"
       case $1 in
         --zrodlo) ZRODLO=$2 ;;
@@ -370,6 +377,8 @@ while (($#)); do
         --uslugi-celu) USLUGI_CELU=$2 ;;
         --pg-bin) PG_BIN=$2 ;;
         --pg-lib) PG_LIB=$2 ;;
+        --pg-bin-celu) PG_BIN_CELU=$2 ;;
+        --pg-lib-celu) PG_LIB_CELU=$2 ;;
         --dziennik) DZIENNIK=$2 ;;
       esac
       shift 2
@@ -380,7 +389,8 @@ done
 NOWA=${NOWA:-$KONTO}
 
 # Wartości trafiają do poleceń po stronie celu, SQL i opcji pg_ctl -o: tylko bezpieczne znaki.
-for s in "$ZRODLO" "$CEL" "$PG_HBA" "$GNIAZDA" "$PG_BIN" "$PG_LIB" "$KLUCZ" "$ZNANE_HOSTY"; do
+for s in "$ZRODLO" "$CEL" "$PG_HBA" "$GNIAZDA" "$PG_BIN" "$PG_LIB" "$PG_BIN_CELU" "$PG_LIB_CELU" "$KLUCZ" \
+  "$ZNANE_HOSTY"; do
   [[ $s =~ ^/[A-Za-z0-9._/-]*[A-Za-z0-9._-]$ && /$s/ != */../* ]] ||
     blad_argumentu "ścieżka musi być bezwzględna, bez spacji i '..', bez / na końcu: $s"
 done
@@ -412,7 +422,7 @@ na_celu() {
   local akcja=$1
   local -a parametry=(akcja "konto=$KONTO" "cel=$CEL" "hba=$PG_HBA" "gniazda=$GNIAZDA" "stara=$STARA"
     "nowa=$NOWA" "przejsciowa=$PRZEJSCIOWA" "port=$PORT" "usluga=$USLUGA_CELU" "inne=$USLUGI_CELU"
-    "pg_bin=$PG_BIN" "pg_lib=$PG_LIB" "zrodlo_id=${ZRODLO_ID:-}" "usun_audyt=$USUN_AUDYT"
+    "pg_bin=$PG_BIN_CELU" "pg_lib=$PG_LIB_CELU" "zrodlo_id=${ZRODLO_ID:-}" "usun_audyt=$USUN_AUDYT"
     "od_nowa=$OD_NOWA")
   parametry[0]=$akcja
   if [[ -z $HOST ]]; then
@@ -431,6 +441,7 @@ pg_zrodla() {
 pisz "== przenies-baze$( ((SPRAWDZ)) && echo ': --sprawdz (bez zmian)')"
 pisz "   źródło: $ZRODLO"
 pisz "   cel:    $(adres_celu "$CEL") (konto $KONTO, hba_file $PG_HBA)"
+pisz "   PostgreSQL: źródło $PG_BIN, cel $PG_BIN_CELU"
 pisz "   rola:   $STARA → $NOWA przez przejściową $PRZEJSCIOWA"
 pisz "   dziennik: $DZIENNIK"
 printf '   polecenie: %s\n   uruchomił: %s (sudo: %s), %s\n' "$(printf '%q ' "$0" "${ARGUMENTY[@]}")" \

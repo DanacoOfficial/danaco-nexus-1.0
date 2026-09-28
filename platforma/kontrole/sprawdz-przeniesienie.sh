@@ -39,8 +39,11 @@
 #   --nowe-gniazdo KATALOG    <nowy-korzen>/produkcja/dane/run       --nowy-port N   5433
 #   --stary-wlasciciel KONTO  danaco-serwis               --nowy-wlasciciel KONTO  danaco-nexus
 #   --baza NAZWA              nexus
-#   --pg-bin KATALOG          /danaco/programy/postgresql-18/usr/lib/postgresql/18/bin
+#   --pg-bin KATALOG          /danaco/programy/postgresql-18/usr/lib/postgresql/18/bin (stary serwer)
 #   --pg-lib KATALOG          /danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu
+#   --pg-bin-celu KATALOG     /danaco/uslugi/postgresql/usr/lib/postgresql/18/bin (nowy serwer:
+#                             usługi Nexusa w /danaco/uslugi, poza katalogiem programów)
+#   --pg-lib-celu KATALOG     /danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
 #   --mapowanie PLIK          deploy/serwer/mapowanie-danych.tsv
 #   --tabele PLIK             deploy/serwer/tabele-przeniesienia.tsv
 #   --uslugi "JEDNOSTKI"      usługi, które w czasie kontroli mają stać po obu stronach
@@ -66,6 +69,8 @@ NOWY_WLASCICIEL=danaco-nexus
 BAZA=nexus
 PG_BIN=/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin
 PG_LIB=/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu
+PG_BIN_CELU=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
+PG_LIB_CELU=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
 MAPOWANIE="$REPO/deploy/serwer/mapowanie-danych.tsv"
 TABELE="$REPO/deploy/serwer/tabele-przeniesienia.tsv"
 USLUGI="danaco-nexus-api.service danaco-nexus-worker.service danaco-nexus-przedsionek.service"
@@ -318,11 +323,11 @@ SELECT format('SELECT %L || ''|'' || count(*) FROM public.%I', t, t)
 COMMIT;"
   local gotowy_s=(sudo -n -u "$STARY_WLASCICIEL" env "LD_LIBRARY_PATH=$PG_LIB" "$PG_BIN/pg_isready" -q
     -h "$STARE_GNIAZDO" -p "$STARY_PORT" -d "$BAZA")
-  local gotowy_n=(sudo -n -u "$NOWY_WLASCICIEL" env "LD_LIBRARY_PATH=$PG_LIB" "$PG_BIN/pg_isready" -q
+  local gotowy_n=(sudo -n -u "$NOWY_WLASCICIEL" env "LD_LIBRARY_PATH=$PG_LIB_CELU" "$PG_BIN_CELU/pg_isready" -q
     -h "$NOWE_GNIAZDO" -p "$NOWY_PORT" -d "$BAZA")
   local psql_s=(sudo -n -u "$STARY_WLASCICIEL" env "LD_LIBRARY_PATH=$PG_LIB" "$PG_BIN/psql"
     -X -q -t -A -v ON_ERROR_STOP=1 -h "$STARE_GNIAZDO" -p "$STARY_PORT" -d "$BAZA")
-  local psql_n=(sudo -n -u "$NOWY_WLASCICIEL" env "LD_LIBRARY_PATH=$PG_LIB" "$PG_BIN/psql"
+  local psql_n=(sudo -n -u "$NOWY_WLASCICIEL" env "LD_LIBRARY_PATH=$PG_LIB_CELU" "$PG_BIN_CELU/psql"
     -X -q -t -A -v ON_ERROR_STOP=1 -h "$NOWE_GNIAZDO" -p "$NOWY_PORT" -d "$BAZA")
 
   echo
@@ -420,6 +425,8 @@ while [ $# -gt 0 ]; do
     --baza) BAZA="$wartosc" ;;
     --pg-bin) PG_BIN="$wartosc" ;;
     --pg-lib) PG_LIB="$wartosc" ;;
+    --pg-bin-celu) PG_BIN_CELU="$wartosc" ;;
+    --pg-lib-celu) PG_LIB_CELU="$wartosc" ;;
     --mapowanie) MAPOWANIE="$wartosc" ;;
     --tabele) TABELE="$wartosc" ;;
     --uslugi) USLUGI="$wartosc" ;;
@@ -444,6 +451,8 @@ sciezka --stare-gniazdo "$STARE_GNIAZDO"
 sciezka --nowe-gniazdo "$NOWE_GNIAZDO"
 sciezka --pg-bin "$PG_BIN"
 sciezka --pg-lib "$PG_LIB"
+sciezka --pg-bin-celu "$PG_BIN_CELU"
+sciezka --pg-lib-celu "$PG_LIB_CELU"
 [[ "$HOST" =~ ^[A-Za-z0-9.:-]+$ ]] || zle "--host: niedozwolone znaki ($HOST)"
 for nazwa in "$KONTO" "$STARY_WLASCICIEL" "$NOWY_WLASCICIEL"; do
   [[ "$nazwa" =~ ^[a-z_][a-z0-9_-]*$ ]] || zle "niedozwolona nazwa konta: $nazwa"
