@@ -1,13 +1,15 @@
 """Polecenia administracyjne: ``python -m nexus.cli set-password``, ``doctor``,
-``konto-testowe`` oraz ``materialy-portalu``."""
+``konto-testowe``, ``materialy-portalu`` oraz ``eksport-tresci-portalu``."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
 import getpass
+import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from nexus.api.auth import DEFAULT_USERNAME, set_admin_credentials
 from nexus.config import get_settings
@@ -57,6 +59,19 @@ async def _konto_testowe(email: str, haslo: str, plan: str, kredyty_dodatkowe: i
         await database.close()
     stan_konta = "założone" if utworzone else "już istniało"
     return f"Konto {email} ({stan_konta}). Plan {plan}, saldo kredytów: {saldo}."
+
+
+async def _eksport_tresci_portalu() -> dict[str, Any]:
+    """Opublikowane treści portalu do budowy witryny (osobne repozytorium)."""
+    from nexus.portal import repozytorium
+
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        async with database.session() as session:
+            return await repozytorium.eksport_dla_witryny(session)
+    finally:
+        await database.close()
 
 
 async def _materialy_portalu(
@@ -162,10 +177,25 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Usuń z portalu pozycje tego rodzaju, których nie ma w katalogu",
     )
+    eksport = commands.add_parser(
+        "eksport-tresci-portalu",
+        help="Zapisz opublikowane treści portalu (JSON) do budowy witryny rodziny Nexus",
+    )
+    eksport.add_argument("--do", default="-", help="Plik wynikowy (domyślnie wyjście standardowe)")
     commands.add_parser(
         "przeindeksuj-wiedze", help="Zaindeksuj od nowa bazę wiedzy (źródła i notatki z właścicielem)"
     )
     arguments = parser.parse_args(argv)
+
+    if arguments.command == "eksport-tresci-portalu":
+        dane = asyncio.run(_eksport_tresci_portalu())
+        tekst = json.dumps(dane, ensure_ascii=False, indent=2) + "\n"
+        if arguments.do == "-":
+            sys.stdout.write(tekst)
+        else:
+            Path(arguments.do).write_text(tekst, encoding="utf-8")
+            liczba = sum(len(pozycje) for pozycje in dane["rodzaje"].values())
+            print(f"Zapisano {liczba} opublikowanych pozycji do {arguments.do}.", file=sys.stderr)
 
     if arguments.command == "przeindeksuj-wiedze":
         print(asyncio.run(_przeindeksuj_wiedze()))
