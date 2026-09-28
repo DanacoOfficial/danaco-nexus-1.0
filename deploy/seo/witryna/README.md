@@ -8,11 +8,12 @@ repozytorium witryny (37 stron, `astro build` bez błędów). Łatka jest w form
 | `0001-SEO-przed-publikacj-…patch` | Z18, Z19, Z22, Z23, Z12, Z6, zasada 3.4 | katalog narzędzi `/portal/narzedzia` (ten sam adres co w aplikacji), strona `/zastosowania` z ośmioma scenariuszami i 301 z `/portal/zastosowania`, `{?query}` w przekierowaniach, `/404` z kodem 404 i bez `canonical`, tytuł i opis strony głównej z kategorią, liczba programów z rejestru aplikacji, bez hasła „serwer w Polsce” |
 | `0002-Bramka-migracji-…patch` | Z28 | `narzedzia/kontrola/migracja.mjs` w `wydania/zbuduj.sh`: każdy z 39 adresów mapy aplikacji ma w wersji stronę albo jedno 301; mapa bez `noindex`, kanoniczne na siebie. Sprawdzone: obecna wersja przechodzi, wersja bez katalogu narzędzi — kod 1 |
 | `0003-Bramka-odno-nik-w-…patch` | Z24 | `narzedzia/kontrola/odnosniki.mjs`: ścieżki aplikacji (`/wyprobuj`, `/zaloguj`, `/m/…`, `/portal/konto`, `/portal/panel`) tylko pod `aplikacja.adres` z `witryna.json`, nigdy na domenie witryny. Po etapie 3 wystarczy wpisać `https://app.danaco-nexus.pl` i przebudować; wersja ze starym adresem daje 202 błędy |
+| `0004-Bramka-cen-…patch` | Z25 | `narzedzia/kontrola/cennik.mjs` w `wydania/zbuduj.sh`: cena, cena za użytkownika, zakres pracy, zadania naraz, przestrzeń, okres próbny i kwoty przedłużenia zgodne z `GET /api/platnosci/cennik`. Pierwszy przebieg wykrył, że witryna podawała 1 i 4 zadania naraz (Osobisty, Pro), a aplikacja ma 4 i 8 — `cennik.json` poprawiony. Budowa bez sieci: `CENNIK_PLIK=zapisany.json` |
 
 Nałożenie i sprawdzenie:
 
 ```bash
-git -C /danaco/nexus/witryna/repozytorium am /danaco/nexus/repozytorium/deploy/seo/witryna/0001-SEO-przed-publikacj-katalog-narz-dzi-zastosowania-pa.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0002-Bramka-migracji-adres-w-w-budowie-wersji.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0003-Bramka-odno-nik-w-wezwania-do-dzia-ania-pod-adresem-.patch
+git -C /danaco/nexus/witryna/repozytorium am /danaco/nexus/repozytorium/deploy/seo/witryna/0001-SEO-przed-publikacj-katalog-narz-dzi-zastosowania-pa.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0002-Bramka-migracji-adres-w-w-budowie-wersji.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0003-Bramka-odno-nik-w-wezwania-do-dzia-ania-pod-adresem-.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0004-Bramka-cen-w-budowie-wersji-liczba-zada-naraz-jak-w-.patch
 ```
 
 ```bash
