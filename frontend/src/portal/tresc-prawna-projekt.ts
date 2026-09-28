@@ -107,6 +107,84 @@ export const ZMIANY: ZmianaProjektu[] = [
       "| Token potwierdzenia adresu poczty | do użycia albo do wygaśnięcia (24 godziny) |\n| Zapis akceptacji regulaminu | do usunięcia konta; usunięcie konta kasuje także zapisy akceptacji |",
   },
 
+  // --- S19: regulamin zgodny z ofertą i z kodem ------------------------------------------------------
+  {
+    dokument: "regulamin",
+    sekcja: "postanowienia",
+    zadanie: "S19",
+    powod: "Podwójna kropka po skrócie „o.o.” kończącym zdanie (raport lejka 03, ustalenie 13 pkt 2).",
+    stare: "Usługodawcą jest **Danaco Holding Group Sp. z o.o.**.",
+    nowe: "Usługodawcą jest **Danaco Holding Group Sp. z o.o.**",
+  },
+  {
+    dokument: "regulamin",
+    sekcja: "postanowienia",
+    zadanie: "S19",
+    powod:
+      "Doładowanie przyjmuje wyłącznie stałe kwoty (KWOTY_DOLADOWANIA_GR), a nie „kwotę wskazaną przez Użytkownika”. Jednostka wewnętrzna — wariant B decyzji S05 (przy wariancie A zdanie o jednostce się zmienia).",
+    stare: "Po wyczerpaniu zakresu dostęp przedłuża się kwotą wskazaną przez Użytkownika.",
+    nowe: "Po wyczerpaniu zakresu dostęp przedłuża się jedną z kwot podanych w Aplikacji (rozdział 5 pkt 12).",
+  },
+  {
+    dokument: "regulamin",
+    sekcja: "uslugi",
+    zadanie: "S19",
+    powod:
+      "Kodu przenoszącego pracę z Konta próbnego nie ma (stan do S32); „kredyty” poza jedną jednostką regulaminu; akceptacja regulaminu także przy wejściu bez rejestracji (Z37 — wymaga wpięcia w torze kont próbnych).",
+    stare:
+      "4. **Wejście bez rejestracji** — pod adresem `/wyprobuj` Usługodawca zakłada Konto próbne i udostępnia na nim Aplikację Nexus w pełnym zakresie funkcji, z przydziałem kredytów i przestrzeni okresu próbnego oraz terminem ważności. Po jego upływie Konto próbne wraz z rozmowami i plikami jest kasowane. Założenie Konta klienta przenosi pracę na konto stałe.",
+    nowe:
+      "4. **Wejście bez rejestracji** — pod adresem `/wyprobuj`, po akceptacji regulaminu, Usługodawca zakłada Konto próbne i udostępnia na nim Aplikację Nexus w pełnym zakresie funkcji, z zakresem pracy i przestrzenią okresu próbnego oraz terminem ważności 2 dni. Po jego upływie Konto próbne wraz z rozmowami i plikami jest kasowane. Założenie Konta klienta nie przenosi pracy z Konta próbnego — pliki, które Użytkownik chce zachować, powinien wcześniej pobrać.",
+  },
+  {
+    dokument: "regulamin",
+    sekcja: "plany",
+    zadanie: "S19",
+    powod:
+      "Fakturę wystawia sprzedawca, a Stripe ją przygotowuje i udostępnia; faktury dla nabywców z NIP i KSeF — według decyzji S06 (z księgowością).",
+    stare: "7. Faktury wystawia Stripe. Wykaz faktur i odsyłacze do dokumentów są dostępne w panelu klienta.",
+    nowe:
+      "7. Faktury wystawia Usługodawca za pośrednictwem Stripe. Wykaz faktur i odsyłacze do dokumentów są dostępne w panelu klienta.",
+  },
+  {
+    dokument: "regulamin",
+    sekcja: "plany",
+    zadanie: "S19",
+    powod: "Pięć stałych kwot doładowania (20–200 zł) zamiast kwoty wskazanej przez Użytkownika z minimum.",
+    stare:
+      "12. Zakres można przedłużyć poza subskrypcją, wskazując kwotę (nie mniejszą niż kwota minimalna podana w Aplikacji).",
+    nowe:
+      "12. Zakres można przedłużyć poza subskrypcją jedną z kwot podanych w Aplikacji (obecnie 20, 50, 100, 150 albo 200 zł).",
+  },
+
+  // --- S19: polityka — jedna jednostka, konto próbne -------------------------------------------------
+  {
+    dokument: "prywatnosc",
+    sekcja: "kategorie",
+    zadanie: "S19",
+    powod: "Jedno znaczenie jednostki: kredyty to wewnętrzna jednostka rozliczania zakresu pracy (S05, wariant B).",
+    stare: "| Kredyty konta | saldo kredytów,",
+    nowe: "| Kredyty konta (wewnętrzna jednostka rozliczania zakresu pracy) | saldo kredytów,",
+  },
+  {
+    dokument: "prywatnosc",
+    sekcja: "podstawy",
+    zadanie: "S19",
+    powod: "Aplikacja nie pokazuje, za co kredyty zeszły (pasek wykorzystania bez liczb) — polityka nie może tego obiecywać (przy wariancie A decyzji S05 obietnica wraca razem z funkcją).",
+    stare:
+      "| Rozliczenie kredytów: przydział z planu, dopisanie doładowania, naliczenie za wykonane zadanie i pokazanie Ci, za co kredyty zeszły | saldo kredytów i księga ich zmian |",
+    nowe:
+      "| Rozliczenie zakresu pracy: przydział z planu, dopisanie doładowania i naliczenie za wykonane zadanie | saldo kredytów i księga ich zmian |",
+  },
+  {
+    dokument: "prywatnosc",
+    sekcja: "bezpieczenstwo",
+    zadanie: "S19",
+    powod: "„Mniejszy przydział” — sprzeczne opisy konta próbnego (raport lejka 03, tabela 4.5 poz. 19); termin 2 dni jak w rozdz. 8.",
+    stare: "ma własną przestrzeń jak każde inne konto, mniejszy przydział i termin ważności;",
+    nowe: "ma własną przestrzeń jak każde inne konto, własny, ograniczony zakres pracy i termin ważności 2 dni;",
+  },
+
   // --- Z38: kategorie, których polityka dotąd nie wymieniała --------------------------------------
   {
     dokument: "prywatnosc",

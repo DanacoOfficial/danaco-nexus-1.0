@@ -35,7 +35,8 @@ Ten dokument nie jest opinią prawną. Zbiera zmiany, ich powód i decyzje, na k
 ## 3. Zmiany w projekcie
 
 Kolumna „Czeka na” wskazuje decyzję właściciela (numeracja planu naprawy: D…, planu lejka: D… lejka)
-albo wdrożenie w kodzie, bez którego zdanie nie byłoby prawdziwe.
+albo wdrożenie w kodzie, bez którego zdanie nie byłoby prawdziwe. Kolejność wierszy: Z37, S19, Z38 —
+tak jak zmiany w pliku projektu.
 
 | Nr | Zadanie | Dokument, miejsce | Zmiana | Czeka na |
 |---|---|---|---|---|
@@ -44,11 +45,29 @@ albo wdrożenie w kodzie, bez którego zdanie nie byłoby prawdziwe.
 | 3 | Z37 | regulamin § 5 ust. 6 | bez „albo rocznym” — tylko okres miesięczny | decyzja o planie rocznym (D17, S54 lejka) |
 | 4 | Z37 | regulamin § 15 | numer i data wersji | data wejścia w życie |
 | 5 | Z37 | polityka rozdz. 3, 4 i 8 | nowa kategoria „Akceptacja regulaminu”: dane, cel i podstawa (art. 6 ust. 1 lit. b i f), okres — do usunięcia konta | pytanie 3 z rozdz. 5 |
-| 6 | Z38 | polityka rozdz. 3 (tabela) | nowe kategorie: dziennik dostępu serwera WWW, wizerunek na zdjęciach i nagraniach, praca z dodatkiem do przeglądarki, treść SMS (Android), zawartość ekranu (Android), zaproszenia do grupy | D18: czy przetwarzanie wizerunku zostaje dostępne klientom — przy „nie” wiersz i akapit „Wizerunek” wypadają, a agent traci programy twarzy |
-| 7 | Z38 | polityka rozdz. 3 (akapity) | jak działają: wizerunek (programy serwera zamiast usuniętego narzędzia rozpoznawania twarzy), dodatek, SMS-y, zawartość ekranu, zaproszenia; kto jest administratorem danych osób trzecich (użytkownik — rozstrzygnięcie właściciela z 21.09.2026) | pytania 5 i 6 z rozdz. 5 |
-| 8 | Z38 | polityka rozdz. 6 | odbiorcy nazwani wprost: DuckDuckGo, Semantic Scholar, OpenAlex, Crossref, arXiv (zapytanie bez adresu IP użytkownika) i strony otwierane przez agenta | — |
-| 9 | Z38 | polityka rozdz. 7 | do zawarcia umów powierzenia (Z39) bez twierdzenia, że instrument transferu „wskazuje umowa” — instrumenty z warunków dostawców, wykaz po zawarciu umów | D19 (umowy powierzenia), pytanie 7 z rozdz. 5 |
-| 10 | Z38 | polityka rozdz. 8 | dziennik dostępu 30 dni (= `roll_keep_for 720h` bramy, w `/etc/caddy/witryny/danaco-nexus.caddy` od 28.09.2026); zaproszenie do grupy — ważne 14 dni, zapis usuwany z grupą | D18: okres dzienników **aplikacji** (journald bez limitu czasu, rotacja według miejsca) i dziennika poczty — w projekcie jeszcze ich nie ma |
+| 6 | S19 | regulamin § 1 | bez podwójnej kropki po „Sp. z o.o.”; przedłużenie „jedną z kwot podanych w Aplikacji” zamiast „kwotą wskazaną przez Użytkownika” | S05 — przy wariancie A (saldo i koszt zadania widoczne w aplikacji) zdanie o wewnętrznej jednostce się zmienia |
+| 7 | S19 | regulamin § 2 pkt 4 | konto próbne: akceptacja regulaminu, zakres pracy zamiast „kredytów”, termin 2 dni, **praca nie przechodzi na Konto klienta** (stan do S32) | wpięcie akceptacji na `/wyprobuj` (tor kont próbnych); brzmienie docelowe po S32 — wersja 1.5 |
+| 8 | S19 | regulamin § 5 ust. 7 | „Faktury wystawia Usługodawca za pośrednictwem Stripe” | S06 (z księgowością): faktury dla nabywców z NIP i KSeF |
+| 9 | S19 | regulamin § 5 ust. 12 | stałe kwoty doładowania: 20, 50, 100, 150 albo 200 zł (test `test_dokumenty_prawne.py` porównuje z `KWOTY_DOLADOWANIA_GR`) | — |
+| 10 | S19 | polityka rozdz. 3, 4 i 10 | kredyty nazwane wewnętrzną jednostką rozliczania zakresu pracy; bez obietnicy „pokazania, za co kredyty zeszły” (aplikacja tego nie pokazuje); konto próbne bez „mniejszego przydziału” | S05 |
+| 11 | Z38 | polityka rozdz. 3 (tabela) | nowe kategorie: dziennik dostępu serwera WWW, wizerunek na zdjęciach i nagraniach, praca z dodatkiem do przeglądarki, treść SMS (Android), zawartość ekranu (Android), zaproszenia do grupy | D18: czy przetwarzanie wizerunku zostaje dostępne klientom — przy „nie” wiersz i akapit „Wizerunek” wypadają, a agent traci programy twarzy |
+| 12 | Z38 | polityka rozdz. 3 (akapity) | jak działają: wizerunek (programy serwera zamiast usuniętego narzędzia rozpoznawania twarzy), dodatek, SMS-y, zawartość ekranu, zaproszenia; kto jest administratorem danych osób trzecich (użytkownik — rozstrzygnięcie właściciela z 21.09.2026) | pytania 5 i 6 z rozdz. 5 |
+| 13 | Z38 | polityka rozdz. 6 | odbiorcy nazwani wprost: DuckDuckGo, Semantic Scholar, OpenAlex, Crossref, arXiv (zapytanie bez adresu IP użytkownika) i strony otwierane przez agenta | — |
+| 14 | Z38 | polityka rozdz. 7 | do zawarcia umów powierzenia (Z39) bez twierdzenia, że instrument transferu „wskazuje umowa” — instrumenty z warunków dostawców, wykaz po zawarciu umów | D19 (umowy powierzenia), pytanie 7 z rozdz. 5 |
+| 15 | Z38 | polityka rozdz. 8 | dziennik dostępu 30 dni (= `roll_keep_for 720h` bramy, w `/etc/caddy/witryny/danaco-nexus.caddy` od 28.09.2026); zaproszenie do grupy — ważne 14 dni, zapis usuwany z grupą | D18: okres dzienników **aplikacji** (journald bez limitu czasu, rotacja według miejsca) i dziennika poczty — w projekcie jeszcze ich nie ma |
+
+### 3.1 Czego projekt jeszcze nie ma — warunki publikacji 1.4
+
+| Sprawa | Dlaczego czeka | Od czego zależy |
+|---|---|---|
+| Zapis źródła pierwszego wejścia i zdarzeń lejka (polityka rozdz. 3, 4 i 8) | kodu jeszcze nie ma w gałęzi; akapit ma opisać to, co zapisuje kod, a zapis ma się włączyć dopiero po wejściu 1.4 w życie | S17 lejka (tor pomiaru); brzmienie według jego zakresu i opinii radcy (D8 lejka) |
+| Agregaty dziennika dostępu bez adresów IP | agregaty jeszcze nie powstają (timer spoza repozytorium aplikacji) | SEO Z11 / S23 lejka |
+| **Kopie zapasowe — polityka rozdz. 8 mówi „14 dni”** | dziś to nieprawda: timer kopii jest wyłączony (audyt, Z17); także wersja 1.3 twierdzi to samo | Z17 (tor serwerowy) i D02 — liczba dni kopii lokalnych; wpis w 1.4 dopiero wtedy |
+| Okres dzienników aplikacji i dziennika poczty | journald bez limitu czasu, rotacja według miejsca | D18 |
+| Akceptacja regulaminu na `/wyprobuj` i w kasie | § 2 pkt 4 i § 5 ust. 4 opisują mechanizm, którego wpięcie należy do torów kont próbnych i płatności | wdrożenie tam (raport R3, Kolizje) |
+| Ta sama wersja w witrynie | witryna wczytuje `tresc-prawna.ts` z gałęzi `main` | publikacja w aplikacji, potem `node narzedzia/przenies-tresc-prawna.mjs` |
+| Notatka prawnika w `docs/zgodnosc` | kryterium S19 | opinia radcy (Z02) |
+| Zapowiedź pocztą do aktywnych kont | procedura `zmiana-dokumentow` wymaga działającej poczty systemowej | S10 lejka (poczta), potem `nexus-cli zmiana-dokumentow --wyslij` |
 
 ## 4. Brzmienia poza dokumentami (do akceptacji)
 

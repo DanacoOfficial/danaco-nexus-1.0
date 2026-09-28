@@ -56,6 +56,35 @@ describe("projekt dokumentów 1.4 — bezpieczeństwo publikacji", () => {
   });
 });
 
+describe("projekt dokumentów 1.4 — S19", () => {
+  it("regulamin nie zawiera zdań sprzecznych z ofertą i kodem", () => {
+    const regulamin = calosc(REGULAMIN_PROJEKT);
+    for (const zdanie of [
+      "kwotą wskazaną",
+      "wskazując kwotę",
+      "nie mniejszą niż kwota minimalna",
+      "miesięcznym albo rocznym",
+      "przenosi pracę",
+      "o.o.**.",
+      "o.o..",
+    ]) {
+      expect(regulamin, zdanie).not.toContain(zdanie);
+    }
+  });
+
+  it("regulamin mówi o zakresie pracy, a nie o kredytach", () => {
+    expect(calosc(REGULAMIN_PROJEKT)).not.toMatch(/kredyt/i);
+    expect(sekcja(REGULAMIN_PROJEKT, "plany")).toContain("jedną z kwot podanych w Aplikacji (obecnie 20, 50, 100, 150 albo 200 zł)");
+  });
+
+  it("konto próbne: praca nie przechodzi, termin 2 dni, jedno znaczenie przydziału", () => {
+    expect(sekcja(REGULAMIN_PROJEKT, "uslugi")).toContain("nie przenosi pracy z Konta próbnego");
+    const polityka = calosc(POLITYKA_PRYWATNOSCI_PROJEKT);
+    expect(polityka).not.toContain("mniejszy przydział");
+    expect(polityka).not.toContain("za co kredyty zeszły");
+  });
+});
+
 describe("projekt dokumentów 1.4 — Z38", () => {
   const polityka = calosc(POLITYKA_PRYWATNOSCI_PROJEKT);
 

@@ -162,7 +162,7 @@ do akceptacji prawnika i właściciela.
 
 Wiersz o twarzach opisywał narzędzie rozpoznawania twarzy, które 28.09.2026 zniknęło z rejestru
 narzędzi agenta (be41518). Brzmienie według stanu obecnego — wizerunek przetwarzany programami
-serwera — jest w projekcie 1.4 ([PROJEKT-1.4.md](PROJEKT-1.4.md), zmiany 6 i 7). Zostaje wiersz
+serwera — jest w projekcie 1.4 ([PROJEKT-1.4.md](PROJEKT-1.4.md), zmiany 11 i 12). Zostaje wiersz
 o zaproszeniach:
 
 ```
