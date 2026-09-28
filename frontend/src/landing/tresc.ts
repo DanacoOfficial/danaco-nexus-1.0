@@ -451,6 +451,9 @@ export const PLANY: Plan[] = [
   },
 ];
 
+/** Pytanie, do którego odpowiedzi `landing/ceny.ts` dopisuje kwoty z cennika serwera. */
+export const PYTANIE_O_CENE = "Ile kosztuje Danaco Nexus?";
+
 export const PYTANIA = [
   {
     pytanie: "Gdzie trzymacie moje pliki?",
@@ -505,9 +508,11 @@ export const PYTANIA = [
       "To Twój dysk w Nexusie: przechowuje pliki i wyniki pracy, a asystent pobiera z niego pliki i zapisuje w nim wyniki. W planach Pro i Grupa dostajesz też własne konto pod adresem cloud.danaco-nexus.pl — z synchronizacją z komputerem i telefonem i udostępnianiem. Logujesz się raz: sesja Nexusa otwiera też chmurę.",
   },
   {
-    pytanie: "Ile kosztuje Nexus?",
+    pytanie: PYTANIE_O_CENE,
+    // Kwoty dopisuje `landing/ceny.ts` z `GET /api/platnosci/cennik` — tu tylko zdanie,
+    // które jest prawdą także wtedy, gdy cennik się nie wczyta.
     odpowiedz:
-      "Każdy z trzech planów kosztuje. Plan Osobisty zaczyna się od 7 dni próbnych. Kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Rezygnację składasz w dowolnym dniu okresu próbnego. Ceny podamy przed startem sprzedaży.",
+      "Każdy z trzech planów jest płatny miesięcznie. Plan Osobisty zaczyna się od 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Rezygnację składasz w dowolnym dniu okresu próbnego. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
   },
   {
     pytanie: "Jak Nexus chroni dostęp do moich danych?",

@@ -1,3 +1,9 @@
+---
+seo_tytul: Skany faktur do arkusza: OCR po polsku — Danaco Nexus
+seo_opis: Jak zamienić stos skanów lub zdjęć faktur w arkusz z datami i kwotami oraz PDF z warstwą tekstową. Przykładowe polecenie i kontrola wyniku.
+zajawka: Stos skanów w arkusz albo przeszukiwalny PDF jednym poleceniem: przygotowanie materiału, polecenie, postać wyniku i sprawdzenie odczytu.
+znaczniki: OCR, skany, faktury, arkusz
+---
 # Jak przepisać stos skanów na dane
 
 Stos skanów przepisujesz jednym poleceniem: dołączasz pliki, piszesz, co ma z nich powstać,
@@ -6,7 +12,8 @@ odczytuje tekst po polsku i układa go w tabelę.
 
 ## Przygotowanie materiału
 
-Skaner daje lepszy wynik niż telefon. Zdjęcie zrobione pod kątem, w cieniu albo z odbiciem
+Skaner daje lepszy wynik niż telefon (przyjmowane formaty zbiera poradnik
+[obsługiwane formaty i limity](/portal/wiedza/formaty-i-limity)). Zdjęcie zrobione pod kątem, w cieniu albo z odbiciem
 światła czyta się gorzej. Nexus wyprostuje kadr i oczyści tło, natomiast nie odtworzy tego,
 czego na obrazie nie ma.
 
@@ -40,7 +47,7 @@ dziesiętny w kwocie.
 Poproś też o oznaczenie pozycji niepewnych. Krótka lista do sprawdzenia jest szybsza niż
 przegląd całości.
 
-## Archiwum, w którym da się szukać
+## Archiwum, w którym da się szukać
 
 Przepisany stos warto wrzucić do kolekcji w module Wiedza. Zapytanie własnymi słowami —
 „umowa najmu z klauzulą waloryzacji” — znajduje wtedy fragment razem ze wskazaniem pliku,
@@ -48,5 +55,6 @@ z którego pochodzi.
 
 ## Od czego zacząć
 
-Wejdź na /wyprobuj, dołącz dziesięć skanów i poproś o arkusz z datami i kwotami. Plik
+[Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz dziesięć skanów i poproś o arkusz z datami
+i kwotami. Plik
 dostaniesz w tej samej rozmowie i znajdziesz go później w module Pliki.

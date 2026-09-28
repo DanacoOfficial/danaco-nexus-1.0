@@ -16,9 +16,10 @@ from nexus.models.portal import PortalContent
 # odpowiadają trasowaniu w ``frontend/src/portal/trasy.ts``; adres strony produktu to korzeń witryny,
 # bo „/start” pokazuje tę samą treść i wskazuje „/” jako kanoniczny. Trzy strony zgodności są
 # publiczne i indeksowalne, więc mają wpis w mapie — rzadko się zmieniają, stąd niski priorytet.
+#: ``/wyprobuj`` celowo poza mapą: otwarcie adresu zakłada konto próbne, a robot przestrzegający
+#: ``robots.txt`` widzi tam tylko komunikat; strona ma „noindex” (``nexus.api.znaczniki``).
 STRONY_STALE = (
     ("/", "1.0", "daily"),
-    ("/wyprobuj", "0.7", "monthly"),
     ("/portal", "0.9", "daily"),
     ("/portal/oferta", "0.9", "weekly"),
     ("/portal/funkcje", "0.9", "weekly"),
@@ -55,6 +56,13 @@ ZAMKNIETE = (
     "/portal/szukaj",
     "/s/",
 )
+#: Punkty API, z których strony portalu biorą treść: artykuły i ich znaczniki oraz cennik.
+#: Renderer wyszukiwarki przestrzega ``robots.txt`` także przy pobieraniu danych przez skrypt —
+#: bez tych wyjątków od ``Disallow: /api/`` 24 strony treści renderowały się jako „nie
+#: znaleziono” z „noindex”, a cennik bez kwot. Dokładne przedrostki: konto, sesja, stan
+#: portalu, wyszukiwarka i reszta API zostają zamknięte. Same odpowiedzi API mają
+#: ``X-Robots-Tag: noindex`` (``nexus.api.app``), więc do indeksu trafiają strony, nie JSON.
+OTWARTE_API = ("/api/portal/tresci", "/api/portal/znaczniki", "/api/platnosci/cennik")
 # Adres wariantowy tej samej treści; kanoniczny wskazuje korzeń witryny (``frontend/src/seo.ts``).
 ZAMKNIETE_WZORCE = ("/*?widok=panel",)
 # Adresy zamknięte dokładnie, bez podrzędnych: ``/portal/s`` to sam przedrostek stron Twórcy (nie ma
@@ -141,10 +149,28 @@ def sitemap(baza: str, pozycje: list[PortalContent]) -> str:
     return "\n".join(wiersze)
 
 
-def robots(baza: str) -> str:
-    """Treść ``robots.txt``: część publiczna otwarta, aplikacja i API zamknięte."""
+#: Hosty samej aplikacji po rozdziale witryny (``docs/PLAN-ROZDZIALU.md`` repozytorium witryny,
+#: etap 3). Portal podawany stamtąd jest kopią witryny: nie może trafić do indeksu ani zgłaszać
+#: mapy witryny — robot ma go odwiedzić i zobaczyć ``X-Robots-Tag: noindex`` (``nexus.api.app``).
+PRZEDROSTKI_HOSTOW_APLIKACJI = ("app.", "test-app.")
+
+
+def host_aplikacji(host: str) -> bool:
+    """Czy żądanie przyszło na host samej aplikacji (``app.…``, ``test-app.…``)."""
+    return host.split(":")[0].lower().startswith(PRZEDROSTKI_HOSTOW_APLIKACJI)
+
+
+def robots(baza: str, mapa: bool = True) -> str:
+    """Treść ``robots.txt``: część publiczna otwarta, aplikacja i API zamknięte.
+
+    ``mapa=False`` dla hosta aplikacji: bez wiersza ``Sitemap``, reguły te same.
+    """
+    # Reguła dłuższa wygrywa z krótszą (RFC 9309, 2.2.2), więc „Allow: /api/portal/tresci”
+    # otwiera ten przedrostek mimo „Disallow: /api/”.
     wiersze = ["User-agent: *", "Allow: /portal"]
+    wiersze += [f"Allow: {sciezka}" for sciezka in OTWARTE_API]
     wiersze += [f"Disallow: {sciezka}" for sciezka in (*ZAMKNIETE, *ZAMKNIETE_WZORCE)]
     wiersze += [f"Disallow: {sciezka}$" for sciezka in ZAMKNIETE_DOKLADNE]
-    wiersze += ["", f"Sitemap: {baza}/sitemap.xml"]
+    if mapa:
+        wiersze += ["", f"Sitemap: {baza}/sitemap.xml"]
     return "\n".join(wiersze) + "\n"

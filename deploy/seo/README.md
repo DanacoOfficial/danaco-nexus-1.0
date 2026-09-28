@@ -1,0 +1,104 @@
+# SEO: pomiar i czynności poza kodem
+
+Katalog wykonuje część planu wdrożenia SEO (`/danaco/nexus/audyt/03-seo/plan-wdrozenia/plan-wdrozenia-seo.md`),
+której nie da się zamknąć w kodzie aplikacji: pomiar z dziennika dostępu (Z11) oraz czynności na
+kontach właściciela — Search Console i Bing (Z1), nieaktualny wynik z GitHuba (Z8), serwisy
+własne (Z16) i kontrola odpowiedzi asystentów AI (Z17). Opisy i teksty są gotowe do wklejenia.
+
+## Z11 — agregaty dziennika dostępu
+
+`agregaty_dziennika.py` czyta dziennik Caddy w formacie JSON i zapisuje po jednym pliku na dzień
+(UTC): statusy odpowiedzi, 404 według ścieżki, wizyty robotów (wyszukiwarki i asystenci AI,
+z potwierdzeniem Googlebota i bingbota odwrotnym DNS przy `--dns`) oraz wejścia z wyszukiwarek
+i asystentów AI według strony wejścia. **W wynikach nie ma adresów IP ani zapytań (`?…`).**
+
+Instalacja (root, jednorazowo):
+
+```bash
+sudo install -m 644 deploy/seo/danaco-nexus-seo-agregaty.service deploy/seo/danaco-nexus-seo-agregaty.timer /etc/systemd/system/
+```
+
+```bash
+sudo systemctl daemon-reload
+```
+
+```bash
+sudo systemctl enable --now danaco-nexus-seo-agregaty.timer
+```
+
+Wyniki: `/var/lib/danaco-nexus-seo/dziennik/<RRRR-MM-DD>.json`. Przegląd tygodniowy: suma
+`404_wg_sciezki` (adresy z mapy witryny nie mogą się tam powtarzać), `roboty.Googlebot.api`
+(po poprawce robots.txt renderer ma pobierać `/api/portal/tresci`), `wejscia_z_wyszukiwarek_i_ai`.
+
+Retencja surowego dziennika zależy od `roll_keep` w `/etc/caddy/Caddyfile` (decyzja D7 planu;
+rekomendacja: 14 dni surowych, agregaty bez limitu). Agregaty przeżywają obrót dziennika, bo
+każdy dzień ma osobny plik.
+
+## Z1 — Google Search Console i Bing Webmaster Tools
+
+1. **Search Console** (konto Google właściciela, nie konto techniczne): „Dodaj usługę” →
+   **Domena** → `danaco-nexus.pl`. Google poda rekord `TXT` w postaci
+   `google-site-verification=…`; dodaj go w strefie DNS domeny (obecne rekordy TXT: SPF
+   i `1|www.danaco-nexus.pl` zostają bez zmian), odczekaj i kliknij „Zweryfikuj”.
+2. **Mapa witryny**: Search Console → Mapy witryn → `https://danaco-nexus.pl/sitemap.xml`.
+3. **Stan „przed”** (zanim zadziała nowe wydanie z poprawką robots.txt): eksport raportu
+   „Strony” i „Skuteczność” (28 dni) do `/danaco/nexus/audyt/03-seo/pomiar/przed/`.
+4. **Test adresu na żywo** po wdrożeniu poprawek: `/portal/blog/plany-nexusa`, `/portal/cennik`,
+   `/portal/wiedza/skany-na-dane` — w wyrenderowanym HTML ma być treść artykułu i kwoty,
+   a w „Więcej informacji → Zasoby strony” brak zablokowanych `/api/portal/tresci`.
+5. **Bing Webmaster Tools**: „Importuj z Google Search Console” (weryfikacja przechodzi razem
+   z usługą Google), potem ta sama mapa witryny.
+
+## Z8 — nieaktualny wynik z GitHuba
+
+1. Google: <https://search.google.com/search-console/remove-outdated-content> → adres
+   `https://github.com/DanacoGroup/danaco-nexus` (strona zwraca 404, więc wniosek dotyczy
+   usunięcia z wyników całej pozycji).
+2. Bing: Webmaster Tools → „Content Removal Tool” → ten sam adres.
+3. GitHub → organizacja DanacoGroup → Settings → Profile → **URL**: `https://danaco-nexus.pl`.
+4. Co tydzień: zapytanie „danaco nexus” w oknie prywatnym google.pl i bing.com; zapis wyniku
+   w arkuszu pomiaru, do skutku.
+
+## Z16 — serwisy własne
+
+**danaco-group.pl, sekcja technologii (`obszary.html#technologia`) — tekst do wstawienia:**
+
+> **Danaco Nexus** — osobisty asystent AI po polsku, który oddaje gotowy plik: zamienia skany
+> w tekst i arkusze, spisuje nagrania ze spotkań, tłumaczy dokumenty z zachowaniem układu
+> i odnawia zdjęcia. [danaco-nexus.pl](https://danaco-nexus.pl)
+
+**Graf danych strukturalnych serwisu grupy** — do istniejącego węzła
+`https://www.danaco-group.pl/#organization` dopisz markę:
+
+```json
+{
+  "@type": "Brand",
+  "@id": "https://danaco-nexus.pl/#marka",
+  "name": "Danaco Nexus",
+  "url": "https://danaco-nexus.pl/"
+}
+```
+
+i w węźle organizacji: `"brand": {"@id": "https://danaco-nexus.pl/#marka"}`.
+
+**LinkedIn spółki** — wpis w sekcji „Informacje” (strona internetowa produktu) i jeden post
+z tym samym opisem co wyżej. Wszędzie pełna nazwa „Danaco Nexus”, bez nazwy dostawcy silnika
+i bez hasła „serwer w Polsce” do czasu potwierdzenia lokalizacji (decyzja D4).
+
+## Z17 — kontrola odpowiedzi asystentów AI (co miesiąc)
+
+Systemy: ChatGPT (z wyszukiwaniem), Perplexity, Gemini, Copilot, Tryb AI Google. Pytania:
+
+1. Czym jest Danaco Nexus?
+2. Ile kosztuje Danaco Nexus?
+3. Gdzie wypróbować Danaco Nexus bez rejestracji?
+4. Czy Danaco Nexus działa po polsku?
+5. Jak zamienić skan faktury na arkusz Excel po polsku?
+6. Jak zrobić notatkę ze spotkania z nagrania po polsku?
+7. Jak przetłumaczyć PDF z angielskiego na polski z zachowaniem układu?
+8. Jaki asystent AI oddaje gotowy plik zamiast tekstu w czacie?
+9. Czy Danaco Nexus to projekt open source?
+10. Kto stoi za Danaco Nexus?
+
+Zapis w arkuszu: data, system, pytanie, czy jest wzmianka, czy jest odnośnik do
+`danaco-nexus.pl`, błędne informacje (np. „open source”, „ceny przed startem sprzedaży”).

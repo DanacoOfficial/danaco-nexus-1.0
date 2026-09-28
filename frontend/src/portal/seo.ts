@@ -6,6 +6,8 @@
 
 import { useEffect } from "react";
 
+import { adresBezwzgledny } from "../adresPubliczny";
+
 export interface DanePozycjonowania {
   tytul: string;
   opis: string;
@@ -25,11 +27,6 @@ const NAZWA_WITRYNY = "Danaco Nexus";
 const OBRAZ_DOMYSLNY = "/og.png";
 const OBRAZ_OPIS_DOMYSLNY = "Znak Danaco Nexus i hasło „Powiedz, co zrobić. Odbierz gotowe.”";
 const ROBOTY_INDEKSUJ = "index, follow, max-image-preview:large";
-
-function adresBezwzgledny(sciezka: string): string {
-  if (typeof window === "undefined") return sciezka;
-  return new URL(sciezka, window.location.origin).toString();
-}
 
 /** Zapamiętane wartości znaczników z index.html, przywracane po opuszczeniu portalu. */
 type Przywrocenie = () => void;
@@ -206,7 +203,9 @@ export function usePozycjonowanie(dane: DanePozycjonowania): void {
   useEffect(() => {
     const poprzedniTytul = document.title;
     const przywrocenia: Przywrocenie[] = [];
-    const pelny = `${dane.tytul} — ${NAZWA_WITRYNY}`;
+    // Marka dochodzi tylko wtedy, gdy tytuł jej nie ma (tytuły SEO redakcji już ją niosą);
+    // ta sama reguła działa po stronie serwera — `z_marka` w `backend/nexus/api/znaczniki.py`.
+    const pelny = dane.tytul.includes(NAZWA_WITRYNY) ? dane.tytul : `${dane.tytul} — ${NAZWA_WITRYNY}`;
     const obraz = adresBezwzgledny(dane.obraz ?? OBRAZ_DOMYSLNY);
     const obrazOpis = dane.obraz ? (dane.obrazOpis ?? dane.tytul) : OBRAZ_OPIS_DOMYSLNY;
     document.title = pelny;

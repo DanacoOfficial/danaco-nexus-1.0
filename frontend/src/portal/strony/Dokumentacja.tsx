@@ -46,7 +46,8 @@ function TrescStrony({ slug }: { slug: string }) {
     tytul: pozycja?.seo?.meta_title || pozycja?.title || "Dokumentacja",
     opis: pozycja?.seo?.meta_description || pozycja?.excerpt || OPIS,
     sciezka: pozycja?.seo?.canonical || sciezka("dokumentacja", slug),
-    noindex: Boolean(pozycja?.seo?.noindex) || !pozycja,
+    // „noindex” tylko po 404 z serwera albo z decyzji redakcji (jak w `Wpis.tsx`).
+    noindex: Boolean(pozycja?.seo?.noindex) || zasob.brak,
     dane: pozycja
       ? [
           artykul({

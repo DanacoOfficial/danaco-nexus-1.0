@@ -23,6 +23,7 @@ from nexus.db import Database
 from nexus.events import EventBus
 from nexus.knowledge import KnowledgeBase
 from nexus.logging_setup import configure_logging
+from nexus.portal.kanaly import host_aplikacji
 from nexus.storage import FileStorage
 from nexus.voice import VoiceEngine
 
@@ -135,6 +136,11 @@ class SecurityHeaders(BaseHTTPMiddleware):
         response = await call_next(request)
         for name, value in SECURITY_HEADERS.items():
             response.headers.setdefault(name, value)
+        if request.url.path.startswith("/api/") or host_aplikacji(request.headers.get("host", "")):
+            # Część API jest otwarta dla renderera wyszukiwarki (``kanaly.OTWARTE_API``), ale
+            # do indeksu mają trafić strony zbudowane z tych danych, nie surowy JSON. Host samej
+            # aplikacji (po rozdziale witryny) nie trafia do indeksu wcale.
+            response.headers.setdefault("X-Robots-Tag", "noindex")
         return response
 
 
@@ -284,8 +290,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return "nieznane"
             seo = record.seo if isinstance(record.seo, dict) else {}
             return znaczniki.Znaczniki(
-                tytul=str(seo.get("meta_title") or record.title),
-                opis=str(seo.get("meta_description") or record.excerpt or "")[:300],
+                tytul=znaczniki.z_marka(str(seo.get("meta_title") or record.title)),
+                opis=znaczniki.skroc_opis(str(seo.get("meta_description") or record.excerpt or "")),
                 sciezka=f"/portal/{ 'blog' if rodzaj == 'blog' else rodzaj }/{record.slug}"
                 if rodzaj != "strona"
                 else f"/portal/s/{record.slug}",

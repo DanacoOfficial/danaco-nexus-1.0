@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from "react";
 import { KAMPANIA } from "../../media/katalog";
-import { DZIEDZINY } from "../../dane/narzedzia";
+import { DZIEDZINY, LICZBA_NARZEDZI } from "../../dane/narzedzia";
 import { ZASTOSOWANIA, type Zastosowanie } from "../../dane/zastosowania";
 import { odtworz } from "../../modules/mozliwosci/odtwarzanie";
 import { okruszki, usePozycjonowanie } from "../seo";
@@ -163,7 +163,7 @@ export function Zastosowania() {
         <div className="mt-6 flex flex-wrap gap-3">
           <OdsylaczPrzycisk adres="/wyprobuj">Otwórz Nexusa bez rejestracji</OdsylaczPrzycisk>
           <OdsylaczPrzycisk adres={sciezka("narzedzia")} wariant="drugorzedny">
-            Zobacz wszystkie 101 narzędzi
+            Zobacz wszystkie narzędzia ({LICZBA_NARZEDZI})
           </OdsylaczPrzycisk>
         </div>
       </div>

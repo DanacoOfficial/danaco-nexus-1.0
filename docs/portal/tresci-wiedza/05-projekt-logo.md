@@ -1,3 +1,9 @@
+---
+seo_tytul: Logo z opisu: jak zlecić projekt znaku — Danaco Nexus
+seo_opis: Jak zlecić projekt logo w rozmowie: co podać, jak pracować na wariantach, o które wersje poprosić i co daje plik SVG. Znak w PNG, SVG i PDF.
+zajawka: Logo zaprojektowane od zera z opisu firmy: informacje do zlecenia, warianty, wersje znaku, plik wektorowy i prawa do projektu.
+znaczniki: logo, grafika, projekt
+---
 # Jak zlecić projekt logo
 
 Logo zlecasz w rozmowie, tak jak zleciłbyś je grafikowi: piszesz, czym firma się zajmuje,
@@ -5,7 +11,7 @@ do kogo mówi i czego ma unikać. Wraca znak zaprojektowany od zera: PNG do sie
 do dalszej edycji. Jeśli potrzebujesz wersji do druku, napisz to w zleceniu, a dostaniesz
 także PDF.
 
-## Informacje do podania w zleceniu
+## Informacje do podania w zleceniu
 
 **Nazwa i branża.** Pełne brzmienie nazwy, z wielkimi literami tam, gdzie mają być,
 oraz jedno zdanie o tym, czym firma się zajmuje.
@@ -21,20 +27,21 @@ skojarzenia do uniknięcia.
 
 ## Praca na wariantach
 
-Poproś o trzy propozycje w jednym poleceniu, zamiast prosić o jedną i odrzucać ją w kółko.
+Poproś o trzy propozycje w jednym poleceniu (więcej o dobrym poleceniu w poradniku
+[jak formułować polecenia](/portal/wiedza/jak-formulowac-polecenia)), zamiast prosić o jedną i odrzucać ją w kółko.
 Porównanie wariantów obok siebie szybciej pokazuje, co Ci odpowiada.
 
 Potem wskazuj pojedyncze zmiany: „Zostaw wariant drugi, pogrub znak, odsuń napis o pół
 wysokości litery”. Nexus pracuje wtedy na powstałym projekcie.
 
-## Wersje, o które warto poprosić
+## Wersje, o które warto poprosić
 
 - **Poziomą i pionową** — pierwsza wchodzi w nagłówek strony, druga w stopkę i awatar.
 - **Jednokolorową** — do pieczątki, faksu i haftu.
 - **Na ciemnym tle** — inwersja rzadko powstaje sama z siebie.
 - **Samą sygnaturę** — znak bez napisu, jako ikona i znak wodny.
 
-## Plik wektorowy i co z niego wynika
+## Plik wektorowy i co z niego wynika
 
 SVG to zapis krzywych, a nie siatki punktów. Znak z pliku wektorowego skaluje się od ikony
 po baner bez utraty ostrości, a drukarnia dostaje PDF, który otworzy w swoim programie.
@@ -48,5 +55,5 @@ zastrzeżonymi i nie prowadzi zgłoszenia.
 
 ## Od czego zacząć
 
-Wejdź na /wyprobuj i opisz firmę w trzech zdaniach: nazwa, czym się zajmuje, dla kogo
+[Wypróbuj Nexusa bez rejestracji](/wyprobuj) i opisz firmę w trzech zdaniach: nazwa, czym się zajmuje, dla kogo
 pracuje. Pierwsze warianty zobaczysz w tej samej rozmowie, a pliki odbierzesz w module Pliki.

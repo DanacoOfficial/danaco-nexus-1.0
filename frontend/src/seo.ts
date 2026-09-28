@@ -5,6 +5,7 @@
 // i regułę dla robotów. Ekrany za logowaniem dostają „noindex”, bo gość nie ma tam czego oglądać,
 // oraz własny opis i podgląd — inaczej odsyłacz do logowania pokazywałby treść poprzedniego ekranu.
 
+import { adresBezwzgledny } from "./adresPubliczny";
 import { SCIEZKA, type Screen } from "./shell/route";
 
 const WITRYNA = "Danaco Nexus";
@@ -67,10 +68,6 @@ const APLIKACJA: Omit<MetadaneEkranu, "sciezka"> = {
     opis: "Osobista przestrzeń pracy z agentem AI. Zaloguj się, aby wrócić do swoich spraw.",
   },
 };
-
-function adresBezwzgledny(sciezka: string): string {
-  return new URL(sciezka, window.location.origin).toString();
-}
 
 /** Ustawia znacznik meta po nazwie albo właściwości; brakujący element dopisuje do nagłówka. */
 function ustawMeta(atrybut: "name" | "property", klucz: string, wartosc: string): void {

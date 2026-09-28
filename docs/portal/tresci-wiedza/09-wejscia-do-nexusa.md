@@ -1,8 +1,15 @@
+---
+seo_tytul: Nexus w przeglądarce, na telefonie i komputerze — Danaco Nexus
+seo_opis: Kiedy wystarczy przeglądarka, a kiedy opłaca się własne okno, aplikacja na Androida, Nexus Desktop albo dodatek do przeglądarki. Porządek w kluczach.
+zajawka: Przeglądarka, własne okno, telefon, Nexus Desktop i dodatek do przeglądarki — które wejście wybrać i kiedy każde się opłaca.
+znaczniki: urządzenia, aplikacje
+---
 # Które wejście do Nexusa wybrać
 
 Przeglądarka wystarcza do wszystkiego i od niej warto zacząć. Pozostałe wejścia — własne
 okno, telefon, Nexus Desktop i dodatek do przeglądarki — dokładają wygodę albo dostęp do
-rzeczy spoza serwera. Poniżej wskazówki, kiedy który z nich się opłaca.
+rzeczy spoza serwera. Poniżej wskazówki, kiedy który z nich się opłaca; łączenie urządzeń krok po kroku opisuje
+dokumentacja [urządzeń i zgód](/portal/dokumentacja/urzadzenia-i-zgody).
 
 ## Zacznij od przeglądarki
 
@@ -19,7 +26,7 @@ a z paska zadań wraca jednym kliknięciem.
 Instaluj ją na maszynie, przy której faktycznie pracujesz. Na cudzym albo wspólnym
 komputerze zostań przy przeglądarce i wyloguj się po skończonej pracy.
 
-## Telefon, gdy praca dzieje się w ruchu
+## Telefon, gdy praca dzieje się w ruchu
 
 Aplikacja na Androida dokłada rzeczy, których przeglądarka nie ma. Dwie z nich — przekazanie
 zawartości ekranu telefonu do rozmowy (z panelu nad innymi aplikacjami) i szkice odpowiedzi
@@ -42,7 +49,7 @@ Panel obok otwartej karty przekazuje do rozmowy tytuł, adres i treść witryny
 na Twoje polecenie, a nie z własnej inicjatywy. Przydaje się przy zbieraniu materiału do notatki
 albo porównania ofert.
 
-## Porządek w kluczach
+## Porządek w kluczach
 
 Każde urządzenie łączy się własnym kluczem, więc wejść można przybywać bez szkody dla
 bezpieczeństwa. Raz na jakiś czas przejrzyj listę w module Sprzęt i odetnij przyciskiem
@@ -55,6 +62,6 @@ urządzeniach i od razu odłącza ich klucze, a klucze rozszerzeń zostają.
 
 ## Od czego zacząć
 
-Wejdź na /wyprobuj w przeglądarce i zleć jedno własne zadanie. Jeśli wrócisz do Nexusa
+[Wypróbuj Nexusa bez rejestracji](/wyprobuj) w przeglądarce i zleć jedno własne zadanie. Jeśli wrócisz do Nexusa
 nazajutrz, dodaj go jako własne okno — resztę wejść podłączysz z modułu Sprzęt, gdy okażą
 się potrzebne.

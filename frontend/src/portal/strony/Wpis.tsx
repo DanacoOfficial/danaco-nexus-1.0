@@ -50,7 +50,10 @@ export function Wpis({
     sciezka: pozycja?.seo?.canonical || adres,
     obraz: pozycja?.seo?.og_image,
     rodzaj: "article",
-    noindex: Boolean(pozycja?.seo?.noindex) || !pozycja,
+    // „noindex” tylko dla pozycji oznaczonej przez redakcję albo po 404 z serwera. W trakcie
+    // wczytywania i po błędzie sieci strona go nie deklaruje: renderer wyszukiwarki, któremu
+    // nie udało się pobrać danych, nie może dostać prośby o wyrzucenie artykułu z indeksu.
+    noindex: Boolean(pozycja?.seo?.noindex) || zasob.brak,
     dane: pozycja
       ? [
           artykul({

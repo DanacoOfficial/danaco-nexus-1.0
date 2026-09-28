@@ -567,4 +567,4 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
 /** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */
 export const LICZBA_NARZEDZI = 81;
 /** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */
-export const LICZBA_PROGRAMOW = 537;
+export const LICZBA_PROGRAMOW = 1050;

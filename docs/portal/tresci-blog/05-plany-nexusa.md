@@ -1,6 +1,12 @@
-# Trzy plany Nexusa i co je różni
+---
+seo_tytul: Plany Osobisty, Pro i Grupa: czym się różnią — Danaco Nexus
+seo_opis: Zakres pracy, miejsce na pliki, zadania naraz, wersje i synchronizacja — sześć różnic między planami Danaco Nexus i to, jak liczy się rozliczenie.
+zajawka: Nexus ma trzy plany: Osobisty, Pro i Grupa. Czym się różnią, na czym opiera się rozliczenie i jak zmienić plan.
+znaczniki: plany, cennik
+---
+# Trzy plany Nexusa i co je różni
 
-Nexus ma trzy plany: Osobisty, Pro i Grupa. Różnią się zakresem pracy na okres
+Nexus ma trzy plany: Osobisty, Pro i Grupa (ceny podaje [cennik Danaco Nexus](/portal/cennik)). Różnią się zakresem pracy na okres
 rozliczeniowy, miejscem na dane i liczbą zadań liczonych równocześnie, a od planu Pro
 dochodzą wersje plików oraz synchronizacja chmury i kalendarza z Twoimi urządzeniami.
 Rodzaje pracy — rozmowa, pliki, odczyt dokumentów, obraz, dźwięk, tłumaczenia, strony —
@@ -31,7 +37,7 @@ arkuszy.
 **Wersje i synchronizacja.** Od planu Pro chmura pamięta poprzednie postaci pliku
 i podłącza się do komputera jako dysk.
 
-**Praca zespołowa.** Plan Grupa to opłata za plan i za każdego użytkownika (co najmniej dwóch). Każda osoba pracuje na własnym
+**Praca zespołowa.** Plan Grupa to opłata za plan i za każdego użytkownika (co najmniej dwóch). Każda osoba pracuje na własnym
 koncie, a jej rozmowy i pliki należą tylko do niej. Wspólny zakres pracy kupuje
 i przedłuża założyciel grupy, a korzystają z niego wszyscy członkowie.
 
@@ -44,6 +50,8 @@ dobiega końca albo się wyczerpał, nad rozmową pojawia się pasek z przycisk
 **Zmień plan**. Po wyczerpaniu zakresu Nexus nie przyjmuje kolejnego zlecenia, dopóki nie
 przedłużysz dostępu albo nie odnowisz planu.
 
+Co agent robi sam, a co czeka na Twoje zatwierdzenie, opisuje poradnik
+[co Nexus robi sam, co po zatwierdzeniu, a co zostaje Tobie](/portal/wiedza/zakres-pracy).
 Zakres schodzi według rzeczywistej pracy: ile tekstu model przeczyta, także z wcześniejszej
 rozmowy i dołączonych plików, i ile napisze. Cięższe narzędzia, takie jak odczyt skanów,
 transkrypcja czy powiększanie zdjęć, liczą się dodatkowo. Nie liczy się liczba wiadomości:
@@ -57,5 +65,5 @@ danych.
 
 ## Od czego zacząć
 
-Zanim wybierzesz plan, wejdź na /wyprobuj i zleć jedno własne zadanie. Po nim będziesz
-wiedzieć, czy wystarczą Ci cztery zadania naraz, czy potrzebujesz od razu ośmiu.
+Zanim wybierzesz plan, [wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć jedno własne
+zadanie. Po nim będziesz wiedzieć, czy wystarczą Ci cztery zadania naraz, czy potrzebujesz od razu ośmiu.

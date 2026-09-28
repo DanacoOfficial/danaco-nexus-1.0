@@ -1,10 +1,16 @@
-# Obsługiwane formaty i limity
+---
+seo_tytul: Formaty plików i limity w Nexusie — Danaco Nexus
+seo_opis: Jakie pliki przyjmuje Danaco Nexus — dokumenty, arkusze, skany, zdjęcia, nagrania i wideo — w jakiej postaci oddaje wynik i jakie limity obowiązują.
+zajawka: Wykaz przyjmowanych formatów dokumentów, obrazów, dźwięku i wideo, postać wyniku oraz limity przestrzeni, pliku i czasu zadania.
+znaczniki: formaty, limity, pliki
+---
+# Obsługiwane formaty i limity
 
 Nexus przyjmuje pliki, którymi pracuje się w biurze na co dzień, i oddaje wynik w postaci
 gotowej do użycia. Poniżej wykaz tego, co wchodzi i co wychodzi, oraz granice, o które
 warto wiedzieć przed wgraniem pierwszego pliku.
 
-## Dokumenty, arkusze i skany
+## Dokumenty, arkusze i skany
 
 - **Dokumenty** — PDF, DOC, DOCX, ODT, RTF, TXT, Markdown, HTML.
 - **Arkusze** — XLS, XLSX, ODS, CSV.
@@ -14,7 +20,7 @@ warto wiedzieć przed wgraniem pierwszego pliku.
 Na tych plikach Nexus czyta, streszcza, przeredagowuje i składa nowe wersje. Ze skanów
 odczytuje tekst po polsku, prostując przy tym stronę i czyszcząc kadr.
 
-## Obraz, dźwięk i archiwa
+## Obraz, dźwięk i archiwa
 
 - **Zdjęcia i grafika** — JPG, PNG, WEBP, HEIC, BMP, TIFF, GIF, SVG.
 - **Dźwięk** — MP3, WAV, M4A, OGG, FLAC.
@@ -39,7 +45,8 @@ wątku kasuje je razem z nim. Co chcesz zachować, pobierz przed jego usunięci
 
 Od planu zależą łączna przestrzeń konta, liczba zadań wykonywanych naraz i zakres pracy
 na okres rozliczeniowy. Wersje plików i synchronizację z komputerem i telefonem mają
-plany Pro i Grupa. Bieżące wartości pokazuje moduł Twój plan.
+plany Pro i Grupa. Bieżące wartości pokazuje moduł Twój plan, a porównanie planów —
+[cennik](/portal/cennik).
 
 Gdy dostęp w okresie dobiega końca albo się wyczerpał, nad rozmową pojawia się pasek
 z przyciskiem **Zmień plan**. Po wyczerpaniu dostępu nowe zadania ruszą dopiero po jego
@@ -67,5 +74,6 @@ gorzej niż rozmowa z komunikatora, gdzie każdy mówi do własnego urządzenia
 
 ## Od czego zacząć
 
-Wejdź na /wyprobuj i dołącz plik w formacie, którego używasz najczęściej. Zobaczysz od razu,
+[Wypróbuj Nexusa bez rejestracji](/wyprobuj) i dołącz plik w formacie, którego używasz
+najczęściej. Zobaczysz od razu,
 czy wchodzi bez konwersji, a gotowy wynik odbierzesz w module Pliki.

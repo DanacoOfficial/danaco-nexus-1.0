@@ -179,6 +179,17 @@ fi
 powiedz "--- budowa interfejsu ---"
 ( cd frontend && npm run build ) >>"$DZIENNIK" 2>&1
 
+# Hak `prebuild` odtwarza `frontend/src/dane/narzedzia.ts` z rejestru serwera (także liczbę
+# programów). Gdy wynik różni się od wersji w repozytorium, wydanie niesie liczby, których
+# nie ma w historii zmian — tak powstała sprzeczność 537 i 1050 programów z audytu SEO
+# (28.09.2026). Bramka tego nie blokuje (rejestr serwera zmienia się niezależnie od kodu),
+# ale mówi o tym wprost, żeby nowy stan trafił do repozytorium razem z wydaniem.
+if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1 \
+    && ! git diff --quiet -- frontend/src/dane/narzedzia.ts 2>/dev/null; then
+  powiedz "UWAGA: rejestr narzędzi (frontend/src/dane/narzedzia.ts) różni się od zatwierdzonego — zatwierdź go"
+  git diff --stat -- frontend/src/dane/narzedzia.ts >>"$DZIENNIK" 2>&1 || true
+fi
+
 # Zanim skopiujemy artefakt: czy to wciąż ten sam kod, który przeszedł bramkę?
 powiedz "--- odcisk źródeł ---"
 ODCISK_KONIEC="$(odcisk_zrodel)"

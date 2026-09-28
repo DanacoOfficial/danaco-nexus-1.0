@@ -2,10 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { ApiError } from "../api";
+
 export interface Zasob<T> {
   dane: T | null;
   blad: string;
   ladowanie: boolean;
+  /**
+   * Serwer odpowiedział 404 — zasobu naprawdę nie ma. Tylko wtedy strona może prosić
+   * wyszukiwarkę o pominięcie adresu; wczytywanie i chwilowy błąd sieci to nie brak treści.
+   */
+  brak: boolean;
   odswiez: () => void;
 }
 
@@ -17,12 +24,14 @@ export function useZasob<T>(pobierz: () => Promise<T>, klucz: string): Zasob<T> 
   const [dane, setDane] = useState<T | null>(null);
   const [blad, setBlad] = useState("");
   const [ladowanie, setLadowanie] = useState(true);
+  const [brak, setBrak] = useState(false);
   const [licznik, setLicznik] = useState(0);
 
   useEffect(() => {
     let aktualne = true;
     setLadowanie(true);
     setBlad("");
+    setBrak(false);
     pobierz()
       .then((wynik) => {
         if (!aktualne) return;
@@ -32,6 +41,7 @@ export function useZasob<T>(pobierz: () => Promise<T>, klucz: string): Zasob<T> 
       .catch((error: unknown) => {
         if (!aktualne) return;
         setDane(null);
+        setBrak(error instanceof ApiError && error.status === 404);
         // Komunikat serwera nie trafia na stronę. Ten hak wczytuje **treść** portalu —
         // stronę główną, wpisy, dokumentację, wyszukiwanie — czyli miejsca, które czyta
         // każdy, kto wejdzie z wyszukiwarki. Odpowiedź serwera jest pisana do klienta
@@ -50,5 +60,5 @@ export function useZasob<T>(pobierz: () => Promise<T>, klucz: string): Zasob<T> 
   }, [klucz, licznik]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const odswiez = useCallback(() => setLicznik((wartosc) => wartosc + 1), []);
-  return { dane, blad, ladowanie, odswiez };
+  return { dane, blad, ladowanie, brak, odswiez };
 }

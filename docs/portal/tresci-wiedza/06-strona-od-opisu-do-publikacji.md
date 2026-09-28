@@ -1,8 +1,15 @@
-# Jak zbudować i opublikować stronę
+---
+seo_tytul: Strona firmowa z opisu: budowa i publikacja — Danaco Nexus
+seo_opis: Jak zbudować stronę firmową z opisu w rozmowie: od czego zacząć, jakie treści dołączyć, jak poprawiać szkic i co sprawdzić przed publikacją.
+zajawka: Strona internetowa z opisu: cel strony, treść i zdjęcia, poprawki na szkicu, wersje, publikacja i kontrola przed pokazaniem jej innym.
+znaczniki: strony www, strona firmowa
+---
+# Jak zbudować i opublikować stronę
 
 Stronę opisujesz zdaniami, a moduł Strony składa ją na żywo: widzisz szkic obok rozmowy
 i poprawiasz go kolejnymi poleceniami. Gotową witrynę publikujesz własnym przyciskiem pod
-adresem Nexusa, w postaci /s/nazwa-strony/.
+adresem Nexusa, w postaci /s/nazwa-strony/. Przyciski i panele modułu opisuje dokumentacja
+[modułu Strony](/portal/dokumentacja/strony-www).
 
 ## Punkt wyjścia opisu
 
@@ -13,7 +20,7 @@ adres. Układ strony idzie za tym celem.
 Wymień też podstrony, których potrzebujesz. Cztery dobrze napisane wystarczą częściej, niż
 się wydaje: strona główna, oferta, o firmie, kontakt.
 
-## Treść, zdjęcia i dane
+## Treść, zdjęcia i dane
 
 Dołącz teksty, które już masz, choćby w postaci starego folderu albo pliku z ofertą. Nexus
 przepisze je na potrzeby strony, zamiast wymyślać opisy firmy od zera.
@@ -56,7 +63,8 @@ zanim przeniesiesz ją na docelowy hosting.
 
 ## Od czego zacząć
 
-Wejdź na /wyprobuj, otwórz moduł Strony i opisz witrynę w pięciu zdaniach. Pierwszy szkic
+[Wypróbuj Nexusa bez rejestracji](/wyprobuj), otwórz moduł Strony i opisz witrynę w pięciu
+zdaniach. Pierwszy szkic
 zobaczysz w tej samej rozmowie. Konto próbne jest usuwane automatycznie po 2 dniach, a razem
 z nim wszystkie jego strony, także opublikowane. Stronę, którą chcesz zachować, zbuduj
 i opublikuj na własnym koncie.

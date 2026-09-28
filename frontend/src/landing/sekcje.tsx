@@ -13,7 +13,6 @@ import {
   LICZBY,
   NAGRANIA,
   PLANY,
-  PYTANIA,
   ROZNICE,
   TECHNOLOGIE,
   ZASADY,
@@ -22,13 +21,8 @@ import {
   type FilmPromocyjny,
 } from "./tresc";
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
-import {
-  kwota,
-  opisZakresuPracy,
-  platnosciApi,
-  dopisekMiejsc,
-  type CennikPubliczny,
-} from "../platnosci/api";
+import { kwota, opisZakresuPracy, dopisekMiejsc, type CennikPubliczny } from "../platnosci/api";
+import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, tlo } from "./uzyj";
 import { kaskada, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
@@ -548,12 +542,10 @@ export function SekcjaCennik() {
 
   useEffect(() => {
     let aktualne = true;
-    platnosciApi
-      .cennikPubliczny()
-      .then((dane) => {
-        if (aktualne) setZServera(dane);
-      })
-      .catch(() => undefined);
+    // Jedno pobranie cennika dla tej sekcji i odpowiedzi o cenie (`landing/ceny.ts`).
+    void pobierzCennik().then((dane) => {
+      if (aktualne && dane) setZServera(dane);
+    });
     return () => {
       aktualne = false;
     };
@@ -667,8 +659,9 @@ const PYTAN_OD_RAZU = 6;
 
 export function SekcjaPytania() {
   const [wszystkie, setWszystkie] = useState(false);
-  const widoczne = wszystkie ? PYTANIA : PYTANIA.slice(0, PYTAN_OD_RAZU);
-  const zostalo = PYTANIA.length - PYTAN_OD_RAZU;
+  const pytania = pytaniaZCenami(useCennikPubliczny());
+  const widoczne = wszystkie ? pytania : pytania.slice(0, PYTAN_OD_RAZU);
+  const zostalo = pytania.length - PYTAN_OD_RAZU;
   return (
     <Sekcja id="pytania">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">

@@ -1,11 +1,17 @@
-# Jak przetłumaczyć umowę z zachowaniem układu
+---
+seo_tytul: Tłumaczenie PDF i DOCX z zachowaniem układu — Danaco Nexus
+seo_opis: Przetłumacz umowę lub instrukcję w DOCX, PPTX albo PDF tak, by tabele, numeracja i podpisy zostały na miejscu. Kiedy potrzebny jest tłumacz przysięgły.
+zajawka: Tłumaczenie dokumentu z zachowaniem układu: polecenie, terminologia, zakres przekładu, sprawdzenie przed podpisem i granice — bez tłumaczeń uwierzytelnionych.
+znaczniki: tłumaczenie, dokumenty, PDF
+---
+# Jak przetłumaczyć umowę z zachowaniem układu
 
 Umowę tłumaczysz bez rozbierania jej na kawałki: dołączasz plik DOCX, PPTX albo PDF
 z tekstem cyfrowym i podajesz język docelowy (zeskanowaną umowę najpierw przepuść przez OCR
-na czacie). Wraca dokument o tym samym układzie — tabele, numeracja paragrafów i podpisy
+na czacie — [jak przepisać skany](/portal/wiedza/skany-na-dane)). Wraca dokument o tym samym układzie — tabele, numeracja paragrafów i podpisy
 zostają na swoich miejscach.
 
-## Układ dokumentu i odwołania po numerach
+## Układ dokumentu i odwołania po numerach
 
 W umowie odwołania idą po numerach. Przesunięty paragraf albo rozjechana tabela załącznika
 zmieniają sens odwołania nawet przy bezbłędnym przekładzie każdego zdania.
@@ -46,6 +52,7 @@ zastąpi. Do negocjacji, korespondencji i pracy wewnętrznej przekład z Nexus
 
 ## Od czego zacząć
 
-Wejdź na /wyprobuj, dołącz umowę w formacie DOCX i podaj język docelowy. Przetłumaczony plik
+[Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz umowę w formacie DOCX i podaj język
+docelowy. Przetłumaczony plik
 odbierzesz w tej samej rozmowie, a jego kopia trafi do modułu Pliki. Możesz też wgrać umowę
 w module Tłumacz, w zakładce „Dokumenty”.

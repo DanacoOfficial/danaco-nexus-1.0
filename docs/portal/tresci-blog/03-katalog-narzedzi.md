@@ -1,7 +1,13 @@
-# Katalog narzędzi agenta otwarty w portalu
+---
+seo_tytul: Katalog narzędzi AI: co Nexus zrobi za Ciebie — Danaco Nexus
+seo_opis: Wykaz zadań, które Nexus wykonuje za Ciebie: OCR skanów, transkrypcja nagrań, tłumaczenie dokumentów, grafika i strony WWW — z przykładem przy każdym.
+zajawka: Pełny wykaz narzędzi, po które Nexus sięga w Twoim imieniu, podzielony na dziedziny, z opisem i przykładem użycia przy każdej pozycji.
+znaczniki: narzędzia, katalog
+---
+# Katalog narzędzi agenta otwarty w portalu
 
-Pod adresem /portal/narzedzia stoi pełny wykaz tego, po co Nexus sięga w Twoim imieniu.
-Jest tam 101 pozycji w dziesięciu dziedzinach, każda z opisem i przykładem użycia.
+W [katalogu narzędzi](/portal/narzedzia) stoi pełny wykaz tego, po co Nexus sięga w Twoim
+imieniu. Pozycje są podzielone na dziedziny, a każda ma opis i przykład użycia.
 Wyszukiwarka nad listą zostawia tylko pozycje, których nazwa, opis albo przykład użycia
 zawiera wpisany tekst.
 
@@ -15,7 +21,7 @@ Katalog przydaje się też przed pierwszym zadaniem. Zamiast zgadywać, czy Nexu
 sobie z rozdzieleniem ścieżek dźwiękowych, znajdujesz pozycję w dziedzinie dźwięku
 i czytasz przykład.
 
-## Dziesięć dziedzin
+## Dziedziny katalogu
 
 Projektowanie grafiki, zdjęcia i obrazy, dokumenty i PDF, wiedza i wyszukiwanie oraz poczta
 i kalendarz. Dalej dźwięk i wideo, strony internetowe, pliki i chmura, aplikacje i kod oraz
@@ -41,5 +47,7 @@ chcą wiedzieć, co dokładnie się z nimi stanie.
 
 ## Gdzie to obejrzeć
 
-Otwórz /portal/narzedzia i wpisz w wyszukiwarkę nazwę swojego zadania — „faktury”,
-„napisy”, „logo”. Potem wejdź na /wyprobuj i zleć to samo zadanie na własnym pliku.
+Otwórz [katalog narzędzi](/portal/narzedzia) i wpisz w wyszukiwarkę nazwę swojego zadania —
+„faktury”, „napisy”, „logo”. Gotowe sytuacje z poleceniem i wynikiem pokazują
+[zastosowania Nexusa](/portal/zastosowania). Potem
+[wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć to samo zadanie na własnym pliku.
