@@ -22,6 +22,7 @@
 10. [Wpięcie ekranów w interfejs](#10-wpięcie-ekranów-w-interfejs)
 11. [Zasady bezpieczeństwa przyjęte w module](#11-zasady-bezpieczeństwa-przyjęte-w-module)
 12. [Plan Grupa: miejsca, wspólny zakres pracy, przekazanie roli](#12-plan-grupa-miejsca-wspólny-zakres-pracy-przekazanie-roli)
+13. [Zaproszenia do Grupy: odsyłacz, podgląd i przyjęcie](#13-zaproszenia-do-grupy-odsyłacz-podgląd-i-przyjęcie)
 
 ## 1. Decyzja: bez biblioteki `stripe`
 
@@ -463,7 +464,8 @@ osobno** — zgodnie z cennikiem (decyzja właściciela z 28.09.2026: 2 GB na u�
 **Zaproszenia.** Jednorazowy token, w bazie wyłącznie jako skrót, z terminem ważności
 (`WAZNOSC_ZAPROSZENIA_DNI`). Przyjąć je może tylko konto o adresie, na który je wystawiono.
 Odsyłacz wraca do interfejsu zapraszającego zamiast iść pocztą: skrzynka bywa
-nieskonfigurowana, a wtedy zaproszenie przepadałoby bez śladu.
+nieskonfigurowana, a wtedy zaproszenie przepadałoby bez śladu. Postać odsyłacza, podgląd
+i przyjęcie opisuje [rozdział 13](#13-zaproszenia-do-grupy-odsyłacz-podgląd-i-przyjęcie).
 
 **Role.** Założyciel jest dokładnie jeden. `przekaz_zalozyciela` zamienia role, a nie dodaje
 drugiego założyciela; od tej chwili płaci i rozlicza się nowy. Subskrypcja Stripe nie
@@ -472,9 +474,71 @@ jest odrzucane (członkowie straciliby limity planu i pulę pracy). Założyciel
 z grupy, dopóki roli nie przekaże — inaczej zostałaby grupa bez płatnika. Konto należy
 najwyżej do jednej grupy (warunek jednoznaczności w `grupy_czlonkowie`).
 
-**Trasy.** `GET/POST/DELETE /api/grupa`, `POST /api/grupa/zaproszenia`,
+**Trasy.** `GET/POST/DELETE /api/grupa`, `POST /api/grupa/zaproszenia`, `POST /api/grupa/podglad`,
 `POST /api/grupa/przyjmij`, `DELETE /api/grupa/czlonkowie/{id}`, `POST /api/grupa/zalozyciel`
 (`api/modules/grupy.py`). Ekran: `frontend/src/platnosci/Grupa.tsx` w module Płatności.
 
 **Testy.** `backend/tests/test_grupy.py` (reguły i trasy), `frontend/src/platnosci/grupa.test.tsx`
 (co widzi założyciel, czego nie widzi członek, gdzie stoją działania nieodwracalne).
+
+## 13. Zaproszenia do Grupy: odsyłacz, podgląd i przyjęcie
+
+Do 28.09.2026 zaproszenia nie dało się przyjąć. API wydawało odsyłacz
+`/portal/grupa?zaproszenie=<token>`, portal nie miał takiej strony (404), a przyjęcia
+(`POST /api/grupa/przyjmij`) nie wołał żaden ekran.
+
+**Odsyłacz.** Powstaje w jednym miejscu: `platnosci/grupy.py:odsylacz_zaproszenia(token, adres_bazowy="")`.
+Bez adresu bazowego zwraca ścieżkę `/m/platnosci?zaproszenie=<token>` (moduł Płatności, sekcja
+Grupa) — taką oddaje `POST /api/grupa/zaproszenia` w polu `odsylacz`, a interfejs zapraszającego
+dokleja do niej adres witryny. Wiadomość e-mail z zaproszeniem ma wołać tę samą funkcję
+z `settings.public_url` i dostanie adres pełny. Nazwę parametru trzymają stałe
+`PARAMETR_ZAPROSZENIA` w `platnosci/grupy.py` i w `frontend/src/platnosci/api.ts`.
+
+**Przebieg.**
+
+| Krok | Miejsce | Co się dzieje |
+|---|---|---|
+| 1 | `Grupa.tsx`, założyciel | `POST /api/grupa/zaproszenia` zwraca odsyłacz do przekazania osobie zapraszanej |
+| 2 | przeglądarka zaproszonego | Otwiera `/m/platnosci?zaproszenie=…`; bez sesji widzi ekran logowania pod tym samym adresem |
+| 3 | `Grupa.tsx`, karta zaproszenia | `POST /api/grupa/podglad` zwraca grupę, założyciela i termin ważności albo powód odmowy |
+| 4 | przycisk „Przyjmij zaproszenie” | `POST /api/grupa/przyjmij`: konto wchodzi do grupy, token znika z adresu, sekcja pokazuje grupę i potwierdzenie, a strona przeładowuje pasek dostępu i limity planu |
+
+**Podgląd.** `POST /api/grupa/podglad` przyjmuje `{token}` w treści żądania, nie w adresie, więc
+token nie trafia do dziennika dostępu; działa pod sesją i nagłówkiem aplikacji. Sprawdza to samo
+i w tej samej kolejności co przyjęcie (`grupy._zaproszenie_do_przyjecia`): zaproszenie nieznane,
+wykorzystane, wygasłe, adres konta inny niż w zaproszeniu, konto już w grupie, grupa nie istnieje,
+brak wolnych miejsc. Nazwę grupy, założyciela i termin dostaje wyłącznie konto o adresie
+z zaproszenia; każda odmowa to `400` z powodem i bez danych grupy. Podgląd niczego nie zapisuje.
+
+**Miejsca przy przyjęciu.** Zapraszanie liczy członków razem z oczekującymi zaproszeniami, ale
+liczba miejsc potrafi potem spaść: założyciel zmniejsza ją w portalu Stripe albo subskrypcja
+wygasa i zostaje limit planu. Przyjęcie sprawdza więc miejsca jeszcze raz i przy komplecie
+odmawia („Wszystkie miejsca w grupie są już zajęte…”). W sesji zapisu przyjęcie odczytuje
+zaproszenie ponownie — przyjęte w międzyczasie (druga karta, drugie kliknięcie) kończy się odmową.
+
+**Karta w interfejsie.** Konto bez grupy widzi kartę zamiast formularza założenia grupy
+(zaproszony zwykle nie ma planu Grupa, więc formularz prowadziłby do odmowy). Konto w grupie widzi
+nad swoją grupą kartę z odmową serwera („najpierw z niej wyjdź”). Odmowa z podglądu chowa przycisk
+przyjęcia; odmowa przy przyjęciu zostawia token w adresie. „Nie teraz” i „Zamknij” zdejmują token
+z adresu, a zaproszenie zostaje ważne — ten sam odsyłacz działa ponownie.
+
+**Logowanie.** Adres modułu bez sesji pokazuje ekran logowania w tym samym miejscu (`App.tsx`,
+`resolveScreen`), więc po zalogowaniu okno otwiera moduł pod adresem z tokenem. Wejście przez
+`/zaloguj?next=<adres>` wraca pod `next` razem z zapytaniem (`shell/route.ts:safeNext`).
+
+**Zgodność.** Odsyłacze wydane wcześniej (`/portal/grupa?zaproszenie=…`, ważne do
+`WAZNOSC_ZAPROSZENIA_DNI` dni) przekierowuje interfejs: `shell/route.ts:przeniesienie` podmienia
+adres na `/m/platnosci?zaproszenie=…` w `App.tsx:currentLocation`, przed wyborem ekranu i bez
+przeładowania. Działa to także wtedy, gdy powłokę podaje service worker z pamięci podręcznej.
+Serwer odpowiada na stary adres powłoką aplikacji z kodem 404 (adresu nie ma w mapie portalu),
+a przekierowanie wykonuje skrypt strony.
+
+**Poza zakresem.** Zaproszony bez konta: ekran logowania aplikacji nie prowadzi do rejestracji,
+a rejestracja w portalu (`/portal/konto`) nie wraca pod odsyłacz. Konto zakłada się w portalu
+na adres z zaproszenia, a potem otwiera odsyłacz ponownie.
+
+**Testy.** `backend/tests/test_grupy.py` (postać odsyłacza, podgląd tylko dla adresu z zaproszenia,
+wygasłe zaproszenie, miejsca przy przyjęciu, droga przez API od odsyłacza do przyjęcia),
+`frontend/src/platnosci/grupa.test.tsx` (karta, przyjęcie, zdjęcie tokenu z adresu, komunikaty
+odmowy), `frontend/src/__tests__/zaproszenie-grupy.test.tsx` (przekierowanie z portalu, logowanie
+w miejscu i przez `?next=`), `frontend/src/__tests__/route.test.ts` (`przeniesienie`).

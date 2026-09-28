@@ -6,6 +6,7 @@ mechanikę, której nie było. Te punkty ją udostępniają:
 * ``GET  /api/grupa``                 — moja grupa: skład, miejsca, zaproszenia, moja rola;
 * ``POST /api/grupa``                 — założenie grupy (tylko na planie grupowym);
 * ``POST /api/grupa/zaproszenia``     — zaproszenie adresu e-mail (zwraca odsyłacz);
+* ``POST /api/grupa/podglad``         — podgląd zaproszenia dla konta, na którego adres je wystawiono;
 * ``POST /api/grupa/przyjmij``        — przyjęcie zaproszenia tokenem z odsyłacza;
 * ``DELETE /api/grupa/czlonkowie/{id}`` — usunięcie członka albo własne wyjście;
 * ``POST /api/grupa/zalozyciel``      — przekazanie roli założyciela;
@@ -144,8 +145,32 @@ async def zapros_do_grupy(
     except uslugi.BladGrupy as blad:
         raise _odmowa(blad) from blad
     return {
-        "odsylacz": f"/portal/grupa?zaproszenie={token}",
+        "odsylacz": uslugi.odsylacz_zaproszenia(token),
         "grupa": await _opis(database, grupa, sesja.owner_id),
+    }
+
+
+@router.post("/podglad")
+async def podglad_zaproszenia(
+    payload: PrzyjecieBody, request: Request, sesja: UserSession = Depends(require_session)
+) -> dict[str, Any]:
+    """Co zaproszony zobaczy na karcie zaproszenia, zanim je przyjmie.
+
+    Token idzie w treści żądania, jak przy przyjęciu, a nie w adresie — nie trafia do
+    dziennika dostępu. Odmowa ma te same powody co przyjęcie i nie zawiera danych grupy.
+    """
+    try:
+        podglad = await uslugi.podglad_zaproszenia(_baza(request), payload.token, sesja.owner_id)
+    except uslugi.BladGrupy as blad:
+        raise _odmowa(blad) from blad
+    return {
+        "zaproszenie": {
+            "grupa": podglad.grupa,
+            "zalozyciel": podglad.zalozyciel,
+            "zalozyciel_email": podglad.zalozyciel_email,
+            "email": podglad.email,
+            "wygasa": podglad.wygasa_at.isoformat(),
+        }
     }
 
 
