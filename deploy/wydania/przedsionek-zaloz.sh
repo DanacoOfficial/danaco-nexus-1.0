@@ -26,17 +26,23 @@ PROFIL=""
 BAZA=nexus_przedsionek
 PG_GNIAZDO="$KORZEN/dane/run"
 PG_PORT=5433
-# Polecenia z /danaco/programy/bin są te same w obu układach katalogu programów; nakładka
-# PostgreSQL sama dopisuje swoje biblioteki do LD_LIBRARY_PATH, więc PG_LIB zostaje puste.
+# PostgreSQL i Valkey usług samego Nexusa z /danaco/uslugi (ns341156), jak w
+# deploy/chmura/konfiguracja.sh; na starym serwerze polecenia z /danaco/programy/bin — tam
+# nakładka PostgreSQL sama dopisuje swoje biblioteki do LD_LIBRARY_PATH, więc PG_LIB jest puste.
 PG_BIN=/danaco/programy/bin
 PG_LIB=""
+if [ -d /danaco/uslugi/postgresql ]; then
+  PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
+  PG_LIB=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
+fi
 KOLEKCJA=nexus_przedsionek
 VALKEY_GNIAZDO="$KORZEN/dane/run/valkey.sock"
 # Baza 0 to produkcja, 1 — pamięć podręczna i blokady Nextcloud (deploy/chmura/konfiguracja.sh),
 # a deploy/valkey/valkey.conf ma `databases 4`.
 VALKEY_BAZA=2
 VALKEY_BAZA_CHMURY=1
-VALKEY_CLI=/danaco/programy/bin/valkey-cli
+VALKEY_CLI=/danaco/uslugi/valkey/bin/valkey-cli
+[ -x "$VALKEY_CLI" ] || VALKEY_CLI=/danaco/programy/bin/valkey-cli
 
 pomoc() {
   cat <<POMOC
