@@ -76,6 +76,21 @@ class PodgladZaproszenia:
     wygasa_at: datetime
 
 
+@dataclass(frozen=True)
+class PlanGrupyCzlonka:
+    """Plan Grupa, na którym pracuje członek opłaconej grupy — kupił go założyciel."""
+
+    grupa: str
+    zalozyciel: str
+    zalozyciel_email: str
+    subskrypcja: Subskrypcja
+
+    @property
+    def opis_zalozyciela(self) -> str:
+        """Założyciel tak, jak nazywa go komunikat: nazwa konta, bez niej adres e-mail."""
+        return self.zalozyciel or self.zalozyciel_email
+
+
 def _skrot(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
@@ -158,6 +173,34 @@ async def subskrypcja_grupy(database: Database, uzytkownik: uuid.UUID) -> Subskr
     if zalozyciel == uzytkownik:
         return None
     return await oplacony_plan_grupy(database, zalozyciel)
+
+
+async def plan_grupy_czlonka(database: Database, uzytkownik: uuid.UUID | str) -> PlanGrupyCzlonka | None:
+    """Plan Grupa członka opłaconej grupy: nazwa grupy, założyciel i jego subskrypcja.
+
+    Rozstrzyga ten sam warunek co limity (``subskrypcja_grupy``), więc widok planu i odmowa
+    zakupu zmieniają się dokładnie wtedy, gdy limity. Założyciel, konto spoza grupy, członek
+    grupy bez opłaty i klucz niebędący identyfikatorem konta dostają ``None``.
+    """
+    if isinstance(uzytkownik, str):
+        try:
+            uzytkownik = uuid.UUID(uzytkownik)
+        except ValueError:
+            return None
+    subskrypcja = await subskrypcja_grupy(database, uzytkownik)
+    if subskrypcja is None:
+        return None
+    grupa = await grupa_uzytkownika(database, uzytkownik)
+    if grupa is None:
+        return None
+    async with database.session() as session:
+        zalozyciel = await session.get(PortalUser, grupa.zalozyciel_id)
+    return PlanGrupyCzlonka(
+        grupa=(grupa.nazwa or "").strip(),
+        zalozyciel=(zalozyciel.name or "").strip() if zalozyciel is not None else "",
+        zalozyciel_email=(zalozyciel.email or "").strip() if zalozyciel is not None else "",
+        subskrypcja=subskrypcja,
+    )
 
 
 async def konta_wspolnego_limitu_zadan(database: Database, uzytkownik: uuid.UUID) -> list[uuid.UUID]:
