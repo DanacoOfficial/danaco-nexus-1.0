@@ -15,7 +15,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
@@ -99,6 +99,25 @@ async def migawka(database: Database, uzytkownik: str) -> Migawka | None:
         okres_do=rekord.okres_do,
         stripe_subscription_id=rekord.stripe_subscription_id,
     )
+
+
+def migawka_do_zapisu(stan: Migawka) -> dict[str, Any]:
+    """Migawka w postaci JSON (dziennik zdarzeń Stripe): daty jako napisy ISO."""
+    return {
+        pole.name: wartosc.isoformat() if isinstance(wartosc, datetime) else wartosc
+        for pole in fields(stan)
+        for wartosc in (getattr(stan, pole.name),)
+    }
+
+
+def migawka_z_zapisu(dane: dict[str, Any]) -> Migawka:
+    """Migawka odczytana z dziennika zdarzeń; nieznane pola są pomijane."""
+    znane = {pole.name for pole in fields(Migawka)}
+    wartosci = {nazwa: wartosc for nazwa, wartosc in dane.items() if nazwa in znane}
+    for nazwa in ("okres_od", "okres_do"):
+        if isinstance(wartosci.get(nazwa), str):
+            wartosci[nazwa] = datetime.fromisoformat(wartosci[nazwa])
+    return Migawka(**wartosci)
 
 
 async def odbiorca(database: Database, konto: uuid.UUID | None) -> Odbiorca | None:
