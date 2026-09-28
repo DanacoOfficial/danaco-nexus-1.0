@@ -94,6 +94,9 @@ Promocja zapisuje poprzedni znacznik w `wydania/POPRZEDNIA-PRODUKCJA`. `cofnij.s
 argumentu wraca właśnie tam; z argumentem — do dowolnego wydania z `wydania/wersje`.
 Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekundy i nie
 wymaga budowania. Dane i baza nie są cofane — wydanie zmienia wyłącznie kod.
+Dlatego zmiany schematu bazy są wyłącznie dodające (nowa tabela albo nowa kolumna z `DEFAULT`
+lub bez `NOT NULL`), żeby wydanie, do którego wraca `cofnij.sh`, działało na nowszym schemacie —
+kolumny z list `COLUMNS` sprawdza w bramce `backend/tests/test_schemat_dodajacy.py`.
 
 ## Sprzątanie
 
