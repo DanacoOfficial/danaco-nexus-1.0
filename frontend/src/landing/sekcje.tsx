@@ -20,7 +20,47 @@ import {
   ZDANIA_TOR_2,
   type FilmPromocyjny,
 } from "./tresc";
-import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
+import { DZIEDZINY, LICZBA_PROGRAMOW } from "../dane/narzedzia";
+
+/** Polskie nazwy narzędzi z katalogu po identyfikatorze rejestru. */
+const NAZWY_NARZEDZI = new Map(
+  DZIEDZINY.flatMap((grupa) => grupa.narzedzia.map((n) => [n.id, n.nazwa] as const)),
+);
+
+/**
+ * Dawne identyfikatory narzędzi, które przeszły do programów serwera (`run_program`) i nie mają
+ * już własnej pozycji w rejestrze — wskazują pozycję katalogu albo podają nazwę wprost.
+ */
+const DAWNE_NARZEDZIA: Record<string, string> = {
+  enhance_document_scan: "program-ocr",
+  ocr_documents: "program-ocr",
+  design_vector: "program-grafika-wektorowa",
+  design_compose: "program-druk",
+  write_document: "program-dokument",
+  transcribe_audio: "program-transkrypcja",
+  enhance_photo: "program-zdjecie-korekta",
+  convert_images: "Zmień format i rozmiar zdjęć",
+  video_compose: "program-film",
+  video_to_gif: "Zrób GIF z filmu",
+  remove_background: "program-zdjecie-tlo",
+  change_background: "Wstaw nowe tło",
+  erase_objects: "Usuń obiekt z kadru",
+  translate_document: "program-tlumaczenie",
+};
+
+/**
+ * Karta wymienia narzędzia identyfikatorami z rejestru („ocr_documents · write_document”);
+ * odwiedzający i wyszukiwarka widzą je po polsku, tak jak w katalogu narzędzi (audyt SEO,
+ * raport 02, ustalenie 13). Opis spoza rejestru (np. „Tryb rozmowy głosowej”) zostaje
+ * bez zmian, a powtórzona nazwa pojawia się raz.
+ */
+export function nazwyNarzedzi(opis: string): string {
+  const nazwy = opis.split(" · ").map((czesc) => {
+    const id = DAWNE_NARZEDZIA[czesc.trim()] ?? czesc.trim();
+    return NAZWY_NARZEDZI.get(id) ?? id;
+  });
+  return [...new Set(nazwy)].join(" · ");
+}
 import { kwota, opisZakresuPracy, dopisekMiejsc, type CennikPubliczny } from "../platnosci/api";
 import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, tlo } from "./uzyj";
@@ -284,7 +324,7 @@ export function SekcjaFunkcje() {
             />
             <h3 className="mt-4 font-heading text-xl font-bold tracking-tight text-balance">{karta.naglowek}</h3>
             <p className="mt-2.5 leading-relaxed text-muted">{karta.opis}</p>
-            <p className="mt-auto pt-5 font-mono text-xs text-subtle">{karta.narzedzia}</p>
+            <p className="mt-auto pt-5 font-mono text-xs text-subtle">{nazwyNarzedzi(karta.narzedzia)}</p>
           </article>
         ))}
       </div>
