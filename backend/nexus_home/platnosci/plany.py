@@ -143,13 +143,13 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         kod="zespol",
         # Nazwa „Grupa”, bo tak działa: rodzina, wspólnicy, mały zespół. Cena (28.09.2026):
         # opłata jak za plan Pro i 49 zł za każdego użytkownika, co najmniej dwóch; zakres pracy
-        # i przestrzeń są wspólne i kupuje je założyciel grupy.
+        # jest wspólny i kupuje go założyciel grupy, a przestrzeń (2 GB) ma każde konto osobno.
         # „konta: 5” jest tylko wartością zastępczą, zanim powstanie subskrypcja: o liczbie
         # miejsc rozstrzyga to, za ile zapłacono w kasie (`platnosci.grupy.miejsca_grupy`).
         nazwa="Grupa",
         opis=(
-            "Dla rodziny albo małego zespołu. Każdy pracuje na własnym koncie, a zakres "
-            "pracy i 2 GB przestrzeni dzieli cała grupa. Opłata za plan i za każdego użytkownika."
+            "Dla rodziny albo małego zespołu. Każdy pracuje na własnym koncie z 2 GB przestrzeni, "
+            "a zakres pracy dzieli cała grupa. Opłata za plan i za każdego użytkownika."
         ),
         limity={"zadania_rownolegle": 8, "automatyzacje": 100, "konta": 5, "skrzynki": 10},
         kredyty_okresowo=20_000,
@@ -162,7 +162,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
             "Własne konto i własna skrzynka dla każdej osoby w grupie",
             "Wspólny zakres pracy — przedłuża go założyciel grupy",
             "Osiem zadań naraz, więc kilka osób pracuje jednocześnie",
-            "2 GB przestrzeni na pliki — wspólne dla grupy",
+            "2 GB przestrzeni na pliki dla każdej osoby",
             "Rolę założyciela można przekazać innej osobie",
             "Opłata za plan i za każdego użytkownika (co najmniej 2)",
         ),
