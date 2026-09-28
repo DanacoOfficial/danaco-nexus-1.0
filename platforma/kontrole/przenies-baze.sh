@@ -222,7 +222,7 @@ posprzataj() {
 }
 
 cel_rola() {
-  local obecne wynik
+  local obecne wynik ma_stara=0 ma_nowa=0
   [ "$(zrodlo_znacznika)" = "$zrodlo_id" ] || { echo "BŁĄD: znacznik nie pochodzi z tego klastra źródła" >&2; exit 1; }
   [ "$(identyfikator "$cel")" = "$zrodlo_id" ] || { echo "BŁĄD: klaster w $cel ma inny identyfikator niż źródło" >&2; exit 1; }
   [ "$(cat "$cel/PG_VERSION")" = 18 ] || { echo "BŁĄD: $cel nie jest klastrem PostgreSQL 18" >&2; exit 1; }
@@ -243,26 +243,27 @@ cel_rola() {
     >/dev/null
   if obecne=$(role "$stara" 2>/dev/null); then :; else obecne=$(role "$nowa"); fi
   echo "role przed zmianą: $obecne"
-  case " $obecne " in
-    *" $stara "*" $nowa "* | *" $nowa "*" $stara "*)
-      echo "BŁĄD: istnieją obie role, $stara i $nowa — rozstrzygnij ręcznie" >&2
-      exit 1
-      ;;
-    *" $stara "*)
-      psql_jako "$stara" -c "DO \$\$ BEGIN
-        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '$przejsciowa') THEN
-          CREATE ROLE \"$przejsciowa\" SUPERUSER LOGIN;
-        END IF; END \$\$"
-      echo "jako $stara: CREATE ROLE $przejsciowa SUPERUSER LOGIN"
-      psql_jako "$przejsciowa" -c "ALTER ROLE \"$stara\" RENAME TO \"$nowa\""
-      echo "jako $przejsciowa: ALTER ROLE \"$stara\" RENAME TO \"$nowa\""
-      ;;
-    *" $nowa "*) echo "nazwa roli już zmieniona — dalej tylko sprzątanie i kontrola" ;;
-    *)
-      echo "BŁĄD: nie ma ani $stara, ani $nowa" >&2
-      exit 1
-      ;;
-  esac
+  # Każda rola osobno: nazwy rozdziela jedna spacja, więc jeden wzorzec z obiema nazwami
+  # (*" stara "*" nowa "*) nie trafia w role sąsiadujące na liście.
+  case " $obecne " in *" $stara "*) ma_stara=1 ;; esac
+  case " $obecne " in *" $nowa "*) ma_nowa=1 ;; esac
+  if [ "$ma_stara$ma_nowa" = 11 ]; then
+    echo "BŁĄD: istnieją obie role, $stara i $nowa — rozstrzygnij ręcznie" >&2
+    exit 1
+  elif [ "$ma_stara" = 1 ]; then
+    psql_jako "$stara" -c "DO \$\$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '$przejsciowa') THEN
+        CREATE ROLE \"$przejsciowa\" SUPERUSER LOGIN;
+      END IF; END \$\$"
+    echo "jako $stara: CREATE ROLE $przejsciowa SUPERUSER LOGIN"
+    psql_jako "$przejsciowa" -c "ALTER ROLE \"$stara\" RENAME TO \"$nowa\""
+    echo "jako $przejsciowa: ALTER ROLE \"$stara\" RENAME TO \"$nowa\""
+  elif [ "$ma_nowa" = 1 ]; then
+    echo "nazwa roli już zmieniona — dalej tylko sprzątanie i kontrola"
+  else
+    echo "BŁĄD: nie ma ani $stara, ani $nowa" >&2
+    exit 1
+  fi
   cat "$hba" >"$tymczasowy/pg_hba.conf"
   pg pg_ctl reload -D "$cel" >/dev/null
   sleep 2
