@@ -1,0 +1,61 @@
+# Mapowanie katalogów danych Danaco Nexus: stary serwer → ns341156 (plan przeprowadzki: W2c pkt 2
+# i 6, W4 pkt 2 i 5, ustalenie K-03). Jedno źródło prawdy dla dwóch skryptów:
+#   deploy/serwer/przenies-dane.sh          co i dokąd kopiować, czego nie kopiować;
+#   deploy/serwer/sprawdz-przeniesienie.sh  czy skopiowane jest kompletne.
+#
+# Jeden wiersz = jedna pozycja, pola rozdzielone TABULATOREM:
+#   zrodlo    ścieżka względem korzenia starej instalacji (--zrodlo, /danaco/projekty/danaco-nexus);
+#             w wierszach z celem „-” wolno użyć wzorca powłoki (np. dane/.*)
+#   cel       ścieżka względem katalogu aplikacji na ns341156 (--cel, /danaco/nexus/aplikacja);
+#             „-” = pozycja zostaje na starym serwerze (powód w polu opis)
+#   kontrola  jak parę sprawdza sprawdz-przeniesienie.sh:
+#               pliki  rsync --dry-run --checksum bez różnic i równa liczba plików po obu stronach
+#               tresc  rsync --dry-run --checksum bez różnic
+#               brak   bez kontroli (powód w polu opis)
+#               -      w wierszu z celem „-”
+#   pomin     wzorce --exclude rsync rozdzielone przecinkami, zakotwiczone w parze („/x” — tylko na
+#             jej szczycie). Nie jadą i nie są porównywane; rsync --delete ich po stronie celu nie
+#             rusza. Tu stoją też pliki z kluczami — przenies-dane.sh odmawia pracy, gdy klucz
+#             z jego wykazu KLUCZE leży w parze bez wykluczenia. „-” = bez wykluczeń
+#   rozne     wzorce jak wyżej dla plików, które jadą, ale na nowym serwerze zmieniają je kolejne
+#             kroki — sprawdz-przeniesienie.sh ich nie porównuje. „-” = brak
+#   opis      co to jest i skąd wynika (odwołania do kodu)
+# Pustego pola nie ma — read z tabulatorem skleja puste pola, dlatego „-”.
+#
+# Cele w produkcji według „Układu docelowego” planu i ustawień W2-2 (backend/nexus/config.py):
+# NEXUS_UZYTKOWNICY_DIR=produkcja/uzytkownicy (pliki/, kod/, strony/, poczta-konta/, chmura-konta/),
+# NEXUS_PRACA_DIR=produkcja/dane/praca (work/, agent/), NEXUS_CACHE_DIR=produkcja/dane/cache,
+# NEXUS_POBIERANIE_DIR=produkcja/dane/pobieranie, NEXUS_CLAUDE_PROFILE_DIR=produkcja/dane/claude-profil,
+# Qdrant i Nextcloud w PRODUKCJA_DANE (deploy/qdrant/config.yaml.szablon, konfiguracja.sh).
+# Przedsionek zachowuje układ domyślny: NEXUS_DATA_DIR=przedsionek/dane/app, jak domyślne
+# --dane-aplikacji w deploy/wydania/przedsionek-zaloz.sh; jego baza nexus_przedsionek jedzie
+# z klastrem (przenies-baze.sh), więc jego pliki jadą razem z nią.
+#
+# zrodlo	cel	kontrola	pomin	rozne	opis
+dane/app/files	produkcja/uzytkownicy/pliki	pliki	-	-	pliki kont (Settings.files_dir; storage.py)
+dane/app/kod	produkcja/uzytkownicy/kod	pliki	-	-	projekty modułu Kod (Settings.kod_dir, agent/przestrzenie.py)
+dane/app/strony	produkcja/uzytkownicy/strony	pliki	-	-	strony Twórcy stron (Settings.strony_dir, tworczy/strony.py); katalog powstaje przy pierwszej stronie
+dane/app/poczta	produkcja/uzytkownicy/poczta-konta	pliki	-	-	skrzynki klientów <konto>.json obok poczta.json (Settings.poczta_konta_dir, mail.py); katalog powstaje przy pierwszym koncie
+dane/app/chmura-konta	produkcja/uzytkownicy/chmura-konta	pliki	-	-	hasła kont Nextcloud klientów obok chmura-token (Settings.chmura_konta_dir, chmura_konta.py)
+dane/nextcloud/dane	produkcja/uzytkownicy/chmura	pliki	/nextcloud.log,/nextcloud.log.*,/flow.log	-	pliki Nextcloud z .ncdata (datadirectory, deploy/chmura/konfiguracja.sh --data-dir); datadirectory i oc_storages przestawia przenies-chmure.sh
+dane/app/work	produkcja/dane/praca/work	tresc	-	-	katalogi robocze zadań (Settings.work_dir, NEXUS_PRACA_DIR)
+dane/app/agent	produkcja/dane/praca/agent	tresc	-	-	katalog roboczy CLI agenta w trybie rozmowy (Settings.agent_dir, agent/runner.py)
+dane/app/cache	produkcja/dane/cache	tresc	-	-	pamięć podręczna: miniatury, modele fastembed (Settings.cache_dir, NEXUS_CACHE_DIR)
+dane/app/pobieranie	produkcja/dane/pobieranie	tresc	-	-	instalatory pod /pobierz/ (Settings.downloads_dir, NEXUS_POBIERANIE_DIR)
+dane/nextcloud	produkcja/dane/nextcloud	tresc	/dane/,/db-haslo,/admin-haslo-poczatkowe,/nextcloud.log,/nextcloud.log.*,/serwer.log	/nextcloud/config/config.php,/nextcloud/.htaccess	program Nextcloud, config.php z instanceid i passwordsalt (bez niego instalacja.sh założy nową, pustą chmurę — W4 pkt 2), HOME i magazyn Caddy chmury; config.php zmienia przenies-chmure.sh, .htaccess — konfiguracja.sh
+dane/claude-profil	produkcja/dane/claude-profil	tresc	/oauth-token,/.credentials.json	-	sesje agenta Nexusa (Settings.claude_profile_dir); token subskrypcji przenosi koordynator
+dane/qdrant	produkcja/dane/qdrant	tresc	/tmp/	-	wektory bazy wiedzy (storage/, snapshots/; deploy/qdrant/config.yaml.szablon); tmp/ to temp_path
+wydania/dane-przedsionek/app	przedsionek/dane/app	tresc	/chmura-token,/google-api-key,/semantic-scholar-key,/stripe-*,/vapid,/poczta.json*,/poczta-zapas/,/android-keystore/,/logs/,/zaznaczenia/	-	dane przedsionka (NEXUS_DATA_DIR przedsionka, układ domyślny); klucze przenosi koordynator, dzienniki i prośby zaznaczeń zostają
+wydania/dane-przedsionek/claude-profil	przedsionek/dane/claude-profil	tresc	/oauth-token,/.credentials.json	-	profil Claude przedsionka (deploy/wydania/przedsionek-zaloz.sh); powstaje dopiero z własnym tokenem
+dane/postgres	-	-	-	-	klaster PostgreSQL przenosi przenies-baze.sh (W2c-3)
+dane/kopie	-	-	-	-	kopii zapasowych nie przenosimy (plan W4 pkt 2)
+dane/valkey	-	-	-	-	Valkey pracuje bez zapisu na dysk (deploy/valkey/valkey.conf: save "", appendonly no)
+dane/run	-	-	-	-	gniazda działających usług
+dane/tmp	-	-	-	-	pliki tymczasowe usług
+dane/testy	-	-	-	-	pozostałości testów
+dane/audyt	-	-	-	-	pozostałość audytu z 20.09, jak baza nexus_audyt (plan W4 pkt 2)
+dane/kod	-	-	-	-	pozostałość próby; projekty modułu Kod leżą w dane/app/kod
+dane/.*	-	-	-	-	HOME usług: pamięci podręczne programów (.cache, .config, .local, .fontconfig, .pkuseg), odtwarzalne
+dane/app/logs	-	-	-	-	dzienniki zostają na starym serwerze; nowe powstają w produkcja/logi (NEXUS_LOGI_DIR)
+dane/app/zaznaczenia	-	-	-	-	prośby zaznaczenia obiektu żyją do 10 minut (zaznaczenia.py, DOMYSLNY_CZAS_S)
+wydania/dane-przedsionek/.*	-	-	-	-	HOME przedsionka: pamięci podręczne programów, odtwarzalne
