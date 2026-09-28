@@ -306,7 +306,7 @@ export const NAGRANIA: Nagranie[] = [
 export const GWARANCJE = [
   {
     tytul: "Twoja przestrzeń, tylko Twoja",
-    opis: "Własna przestrzeń w chmurze Nexusa: 1 GB w planie Osobistym, 2 GB w Pro, 2 GB wspólne w Grupie. Tylko Ty widzisz swoje pliki, wyniki i historię rozmów. Usuniesz je w dowolnej chwili.",
+    opis: "Własna przestrzeń w chmurze Nexusa: 1 GB w planie Osobistym, 2 GB w Pro, 2 GB na osobę w Grupie. Tylko Ty widzisz swoje pliki, wyniki i historię rozmów. Usuniesz je w dowolnej chwili.",
   },
   {
     tytul: "Serwer stoi w Polsce",
@@ -442,7 +442,7 @@ export const PLANY: Plan[] = [
     przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Pro",
-      "2 GB na pliki, pocztę i chmurę — wspólne dla grupy",
+      "2 GB na pliki, pocztę i chmurę dla każdej osoby",
       "Opłata za plan i za każdego użytkownika (min. 2)",
       "Wspólny zakres pracy — przedłuża go założyciel",
       "Zaproszenia adresem e-mail",
@@ -455,7 +455,7 @@ export const PYTANIA = [
   {
     pytanie: "Gdzie trzymacie moje pliki?",
     odpowiedz:
-      "W Twojej przestrzeni w chmurze Nexusa. Ile miejsca, rozstrzyga plan: 100 MB przez pierwsze 7 dni, 1 GB w planie Osobistym, 2 GB w Pro i 2 GB wspólne w Grupie. Trafiają tam przesłane pliki, wyniki pracy, historia rozmów i indeks wiedzy. Przestrzeń jest przypisana do Twojego konta: nikt inny, kto korzysta z Nexusa, nie zobaczy jej zawartości.",
+      "W Twojej przestrzeni w chmurze Nexusa. Ile miejsca, rozstrzyga plan: 100 MB przez pierwsze 7 dni, 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Trafiają tam przesłane pliki, wyniki pracy, historia rozmów i indeks wiedzy. Przestrzeń jest przypisana do Twojego konta: nikt inny, kto korzysta z Nexusa, nie zobaczy jej zawartości.",
   },
   {
     pytanie: "Czy muszę coś instalować?",
@@ -497,7 +497,7 @@ export const PYTANIA = [
   {
     pytanie: "Jakie są limity plików i zadań?",
     odpowiedz:
-      "Jeden plik może mieć do 2 GB — niezależnie od planu. Przestrzeń całego konta zależy już od planu: 1 GB w Osobistym, 2 GB w Pro, 2 GB wspólne w Grupie. Zwykłe zadanie trwa najwyżej 2 godziny, a raport badawczy — do 6 godzin.",
+      "Jeden plik może mieć do 2 GB — niezależnie od planu. Przestrzeń całego konta zależy już od planu: 1 GB w Osobistym, 2 GB w Pro, 2 GB na osobę w Grupie. Zwykłe zadanie trwa najwyżej 2 godziny, a raport badawczy — do 6 godzin.",
   },
   {
     pytanie: "Czym jest chmura osobista?",

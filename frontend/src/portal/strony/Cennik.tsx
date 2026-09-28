@@ -220,8 +220,8 @@ export function Cennik() {
             <dd className="mt-2 text-sm text-muted">
               Gdy z Nexusa ma korzystać więcej niż jedna osoba. Każdy pracuje na własnym koncie
               i własnej skrzynce, a wspólny zakres pracy przedłuża założyciel grupy.
-              Osiem zadań naraz pozwala pracować kilku osobom jednocześnie, 2 GB przestrzeni jest
-              wspólne dla grupy, a do opłaty za plan dochodzi opłata za każdego użytkownika.
+              Osiem zadań naraz pozwala pracować kilku osobom jednocześnie, każda osoba ma własne
+              2 GB przestrzeni, a do opłaty za plan dochodzi opłata za każdego użytkownika.
             </dd>
           </div>
         </dl>
