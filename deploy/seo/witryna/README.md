@@ -18,6 +18,7 @@ kategoriach na 8 stronach (telefon i komputer), CLS 0. Łatki 0001–0007 nakła
 | `0006-robots.txt-…patch` | Z27 | `witryna.json` → `roboty`: `zablokowane` (np. roboty uczące modele) dostają `Disallow: /`, `osobneGrupy` — pełny zestaw zamkniętych ścieżek. Puste listy = dzisiejszy plik; decyzja D2 to wpisanie list i przebudowa |
 | `0008-Tre-ci-portalu-odno-niki-…patch` | bramka odnośników przy świeżym eksporcie | `src/lib/markdown.js` przepisuje odnośniki treści aplikacji: przeniesione (`/portal/cennik`…) na stronę docelową, ścieżki aplikacji (`/wyprobuj`, `/portal/szukaj`…) na pełny adres aplikacji. Świeży eksport: 41 stron, 2601 odnośników, 0 błędów |
 | `0007-Katalog-narzedzi-…patch` | poprawka do 0001 | kafle `/portal/narzedzia` nie poszerzają strony na telefonie (320–390 px); kontrola przewijania: 148 przebiegów, 0 z przewijaniem |
+| `0009-Caddy-fragment-witryny-…patch` | Z29–Z30 (próba etapu 4 na przedsionku) | fragment Caddy witryny działa w ostatnim `handle` bloku adresu obok ścieżek aplikacji: bez `handle_errors` (strona błędu przez `file_server { status 404 }` dla `/404`, `/404.html` i ścieżek bez pliku — `/404` odpowiada 404), `narzedzia/caddy.mjs` odrzuca szablon z `handle_errors`, `wydania/zbuduj.sh` sprawdza fragment także w `handle`, plik klucza IndexNow w `public/`. Druga próba na przedsionku (wersja 20260928-224207-bced2b7): nagłówki aplikacji bez zmian, bez pętli `/s/…` |
 
 Nałożenie i sprawdzenie:
 

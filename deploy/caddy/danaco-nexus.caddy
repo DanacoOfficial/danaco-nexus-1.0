@@ -71,7 +71,11 @@ test.danaco-nexus.pl {
 	import danaco-nexus-naglowki
 	header X-Robots-Tag "noindex, nofollow, noarchive"
 	respond /robots.txt 200 {
-		body "User-agent: *\nDisallow: /\n"
+		body <<ROBOTS
+			User-agent: *
+			Disallow: /
+
+			ROBOTS
 	}
 	# Hasło obowiązuje wszystkich poza samym serwerem: sprawdzanie wydania przeglądarką
 	# uruchomioną lokalnie nie ma jak wypełnić okienka Basic Auth, a ruch z 127.0.0.1
