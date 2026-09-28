@@ -1,0 +1,31 @@
+{
+  "strefa": "danaco-nexus.pl",
+  "opis": "Rekordy bez etapu: witryna i aplikacja ({ipv4}, {ipv6} z --ipv4/--ipv6). Rekordy poczty według Załącznika B planu przeprowadzki: etap w3a (A nazwy poczty), w3b (SPF, DKIM, DMARC bez raportów), w5 (MX, raporty DMARC, TLS-RPT, MTA-STS, SRV, autoconfig). AAAA i PTR IPv6 dla mail.danaco-nexus.pl dopiero razem, później.",
+  "rekordy": [
+    {"nazwa": "", "typ": "A", "wartosc": "{ipv4}"},
+    {"nazwa": "", "typ": "AAAA", "wartosc": "{ipv6}"},
+    {"nazwa": "www", "typ": "A", "wartosc": "{ipv4}"},
+    {"nazwa": "www", "typ": "AAAA", "wartosc": "{ipv6}"},
+    {"nazwa": "api", "typ": "A", "wartosc": "{ipv4}"},
+    {"nazwa": "api", "typ": "AAAA", "wartosc": "{ipv6}"},
+    {"nazwa": "cloud", "typ": "A", "wartosc": "{ipv4}"},
+    {"nazwa": "cloud", "typ": "AAAA", "wartosc": "{ipv6}"},
+    {"nazwa": "test", "typ": "A", "wartosc": "{ipv4}", "uwaga": "przedsionek: wydanie po bramce, przed produkcją (deploy/wydania/README.md)"},
+    {"nazwa": "test", "typ": "AAAA", "wartosc": "{ipv6}"},
+
+    {"nazwa": "mail", "typ": "A", "wartosc": "5.39.69.152", "etap": "w3a", "uwaga": "przed PTR i przed certyfikatem Caddy dla Stalwarta"},
+    {"nazwa": "mail", "typ": "TXT", "wartosc": "v=spf1 a -all", "etap": "w3b", "uwaga": "SPF nazwy HELO"},
+    {"nazwa": "", "typ": "TXT", "wartosc": "v=spf1 ip4:5.39.69.152 -all", "etap": "w3b", "uwaga": "zastępuje include:mx.ovh.com; niezależny od MX"},
+    {"nazwa": "{selektor}._domainkey", "typ": "TXT", "wartosc": "{dkim}", "etap": "w3b", "uwaga": "RSA-2048 i Ed25519, selektor z datą; wartość z pliku --dkim"},
+    {"nazwa": "_dmarc", "typ": "TXT", "wartosc": "v=DMARC1; p=none; adkim=s; aspf=s", "etap": "w3b", "uwaga": "bez rua do przepięcia MX (W5)"},
+    {"nazwa": "_dmarc", "typ": "TXT", "wartosc": "v=DMARC1; p=none; rua=mailto:dmarc@danaco-nexus.pl; adkim=s; aspf=s", "etap": "w5"},
+    {"nazwa": "", "typ": "MX", "wartosc": "10 mail.danaco-nexus.pl.", "etap": "w5", "uwaga": "zastępuje MX OVH"},
+    {"nazwa": "_smtp._tls", "typ": "TXT", "wartosc": "v=TLSRPTv1; rua=mailto:tlsrpt@danaco-nexus.pl", "etap": "w5"},
+    {"nazwa": "_mta-sts", "typ": "TXT", "wartosc": "v=STSv1; id=20260928000000", "etap": "w5", "uwaga": "id zmienia się przy każdej zmianie polityki MTA-STS (testing, enforce)"},
+    {"nazwa": "mta-sts", "typ": "A", "wartosc": "5.39.69.152", "etap": "w5"},
+    {"nazwa": "_imaps._tcp", "typ": "SRV", "wartosc": "0 1 993 mail.danaco-nexus.pl.", "etap": "w5"},
+    {"nazwa": "_submissions._tcp", "typ": "SRV", "wartosc": "0 1 465 mail.danaco-nexus.pl.", "etap": "w5"},
+    {"nazwa": "_submission._tcp", "typ": "SRV", "wartosc": "0 1 587 mail.danaco-nexus.pl.", "etap": "w5"},
+    {"nazwa": "autoconfig", "typ": "A", "wartosc": "5.39.69.152", "etap": "w5"}
+  ]
+}
