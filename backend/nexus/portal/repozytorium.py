@@ -319,6 +319,23 @@ async def szukaj(
     ]
 
 
+#: Rodzaje treści, które witryna rodziny Nexus buduje z eksportu (``eksport_dla_witryny``).
+RODZAJE_EKSPORTU = ("blog", "wiedza", "dokumentacja", "strona")
+
+
+async def eksport_dla_witryny(session: AsyncSession) -> dict[str, Any]:
+    """Opublikowane pozycje wszystkich rodzajów w kolejności spisu — wejście budowy witryny.
+
+    Witryna rodziny Nexus żyje w osobnym repozytorium i nie czyta bazy aplikacji: przy budowie
+    dostaje ten eksport (``nexus-cli eksport-tresci-portalu``) i publikuje treści jako pliki.
+    """
+    rodzaje: dict[str, list[dict[str, Any]]] = {}
+    for kind in RODZAJE_EKSPORTU:
+        zapytanie = _kolejnosc(_opublikowane(select(PortalContent)).where(PortalContent.kind == kind), kind)
+        rodzaje[kind] = [pelna(record) for record in (await session.scalars(zapytanie)).all()]
+    return {"wersja": 1, "rodzaje": rodzaje}
+
+
 async def opublikowane_do_kanalu(
     session: AsyncSession, *, kind: str | None = None, limit: int = 50
 ) -> list[PortalContent]:
