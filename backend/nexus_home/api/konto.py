@@ -377,7 +377,7 @@ async def robots(request: Request) -> Response:
     """Reguły dla robotów wyszukiwarek."""
     _, portal = _ustawienia(request)
     return Response(
-        kanaly.robots(portal.base_url),
+        kanaly.robots(portal.base_url, mapa=not kanaly.host_aplikacji(request.headers.get("host", ""))),
         media_type="text/plain; charset=utf-8",
         headers={"Cache-Control": CACHE_PUBLICZNY},
     )
