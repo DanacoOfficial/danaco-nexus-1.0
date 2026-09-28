@@ -1,0 +1,35 @@
+{
+  "dzial": "poczta-serwera",
+  "narzedzia": [
+    {
+      "polecenie": "stalwart",
+      "sciezka": "/danaco/programy/stalwart/@WERSJA@/stalwart",
+      "proba": "/danaco/programy/stalwart/@WERSJA@/stalwart --version",
+      "kategoria": "devops",
+      "do_czego": "Serwer poczty Stalwart @WERSJA@ Nexusa (SMTP, IMAP) jako usluga danaco-poczta; obsluga serwera, ukryty przed agentem.",
+      "kiedy_uzywac": [
+        "diagnostyka uslugi danaco-poczta przez administratora",
+        "aktualizacja wersji po lekturze informacji o wydaniu"
+      ],
+      "kiedy_NIE_uzywac": "Nie dla agenta Nexusa ani uzytkownikow (UKRYTE w programy_serwera.py); konfiguracja tylko przez deploy/poczta/zastosuj.sh.",
+      "wersja": "@WERSJA@",
+      "status": "dziala",
+      "zweryfikowano": "@DATA@"
+    },
+    {
+      "polecenie": "stalwart-cli",
+      "sciezka": "/danaco/programy/bin/stalwart-cli",
+      "proba": "/danaco/programy/bin/stalwart-cli --version",
+      "kategoria": "devops",
+      "do_czego": "Klient API zarzadzania Stalwarta @WERSJA_CLI@ (apply, snapshot, akcje przeladowania); obsluga serwera poczty, ukryty przed agentem.",
+      "kiedy_uzywac": [
+        "zastosowanie planu deploy/poczta/konfiguracja.ndjson",
+        "przeladowanie certyfikatow i list w Stalwarcie"
+      ],
+      "kiedy_NIE_uzywac": "Nie dla agenta Nexusa (UKRYTE w programy_serwera.py); API zarzadzania slucha tylko na 127.0.0.1:8080.",
+      "wersja": "@WERSJA_CLI@",
+      "status": "dziala",
+      "zweryfikowano": "@DATA@"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Odnowienie certyfikatu mail.danaco-nexus.pl przez Caddy → kopia dla Stalwarta (Załącznik C).
+# Magazyn Caddy na ns341156 to /var/lib/caddy (w dokumentacji Stalwarta: …/.local/share/caddy).
+# Instaluje deploy/poczta/instaluj.sh.
+[Unit]
+Description=Obserwacja certyfikatu mail.danaco-nexus.pl w magazynie Caddy
+
+[Path]
+PathModified=/var/lib/caddy/certificates/acme-v02.api.letsencrypt.org-directory/mail.danaco-nexus.pl/mail.danaco-nexus.pl.crt
+Unit=danaco-poczta-cert.service
+
+[Install]
+WantedBy=multi-user.target
