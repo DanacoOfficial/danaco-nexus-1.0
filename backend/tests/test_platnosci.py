@@ -359,7 +359,7 @@ def test_plany_zapisane_w_bazie(client: TestClient, settings: Settings) -> None:
         return wynik
 
     rekordy = {rekord.kod: rekord for rekord in asyncio.run(run())}
-    assert rekordy["pro"].limity["zadania_rownolegle"] == 4
+    assert rekordy["pro"].limity["zadania_rownolegle"] == 8
     assert rekordy["pro"].cena_rok_gr == 49000
 
 
@@ -845,7 +845,7 @@ def test_webhook_anulowanie_wraca_do_planu_bezplatnego(client: TestClient, setti
     zaloguj(client, settings)
     stan = client.get("/api/platnosci/subskrypcja").json()
     assert stan["plan"] == "osobisty" and stan["status"] == "anulowana"
-    assert stan["limity"]["zadania_rownolegle"] == 1
+    assert stan["limity"]["zadania_rownolegle"] == 4
 
 
 def test_webhook_faktury_trafiaja_na_liste(client: TestClient, settings: Settings) -> None:
@@ -882,10 +882,10 @@ def test_limity_planu_egzekwowane(settings: Settings) -> None:
         database = Database(settings.database_url)
         await database.create_schema()
         await set_admin_credentials(database, "admin", PASSWORD)
-        limity = await sprawdz_limit(database, "zadania_rownolegle", 1)
+        limity = await sprawdz_limit(database, "zadania_rownolegle", 4)
         assert limity.plan == "osobisty"
         with pytest.raises(LimitPrzekroczony):
-            await sprawdz_limit(database, "zadania_rownolegle", 2)
+            await sprawdz_limit(database, "zadania_rownolegle", 5)
         with pytest.raises(LimitPrzekroczony) as blad:
             await sprawdz_limit(database, "automatyzacje", 1)
         assert blad.value.status == 402
@@ -894,7 +894,7 @@ def test_limity_planu_egzekwowane(settings: Settings) -> None:
         async with database.session() as session:
             rekord.plan_kod, rekord.status = "pro", "aktywna"
             await session.merge(rekord)
-        limity = await sprawdz_limit(database, "zadania_rownolegle", 4)
+        limity = await sprawdz_limit(database, "zadania_rownolegle", 8)
         assert limity.plan == "pro"
         await sprawdz_limit(database, "automatyzacje", 20)
         with pytest.raises(LimitPrzekroczony):
