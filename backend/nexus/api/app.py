@@ -12,9 +12,12 @@ from urllib.parse import quote
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import Response
+from starlette.routing import Match, Route
+from starlette.types import Receive, Scope, Send
 
 from nexus import __version__
 from nexus.api import auth, conversations, files, modules, runs, voice, znaczniki
@@ -138,6 +141,45 @@ class SecurityHeaders(BaseHTTPMiddleware):
         return response
 
 
+class TrasaStronAplikacji(APIRoute):
+    """Zapas stron aplikacji (``/{path:path}``) z pominięciem adresów pod ``/api/``.
+
+    Tam rozstrzyga router API. Zapas przyjmujący ``GET`` pod ``/api/`` zasłaniał 405 punktów
+    przyjmujących inną metodę, a jego częściowe dopasowanie dawało 405 zamiast 404 każdemu
+    ``POST``, ``PUT``, ``PATCH`` i ``DELETE`` na nieistniejący adres.
+    """
+
+    def matches(self, scope: Scope) -> tuple[Match, Scope]:
+        dopasowanie, zakres = super().matches(scope)
+        if dopasowanie is not Match.NONE and str(zakres["path_params"]["path"]).startswith("api/"):
+            return Match.NONE, {}
+        return dopasowanie, zakres
+
+
+class NieznanyAdresApi(Route):
+    """Nieznany adres pod ``/api/``: 404 JSON dla każdej metody.
+
+    Dopasowanie jest zawsze częściowe, a trasa stoi na końcu wykazu, więc router sięga po nią
+    tylko wtedy, gdy żadna trasa nie pasuje w pełni i żadna wcześniejsza częściowo. Istniejący
+    adres z inną metodą dostaje dalej 405 od własnej trasy, a adres pod ``/api/`` nie
+    przekierowuje na wariant z ukośnikiem na końcu lub bez niego.
+    """
+
+    def matches(self, scope: Scope) -> tuple[Match, Scope]:
+        dopasowanie, zakres = super().matches(scope)
+        return (Match.NONE if dopasowanie is Match.NONE else Match.PARTIAL), zakres
+
+    async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
+        # Bez sprawdzenia metody z `Route.handle`: trasa z funkcją przyjmuje tylko GET i HEAD,
+        # więc każda inna metoda dostałaby tu 405 zamiast 404.
+        await self.app(scope, receive, send)
+
+
+async def nie_znaleziono_w_api(request: Request) -> Response:
+    """Odpowiedź trasy ``NieznanyAdresApi``; na ``HEAD`` te same nagłówki bez treści."""
+    return bez_tresci(JSONResponse({"detail": "Nie znaleziono."}, status_code=404), request)
+
+
 #: Najczęstsze powody odrzucenia danych — po polsku i tak, żeby dało się poprawić.
 #:
 #: Reszta trafia na zdanie ogólne. Wykaz jest krótki celowo: ma pokrywać to, co klient
@@ -236,10 +278,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(router)
 
     # `HEAD` obok `GET`, bo trasy FastAPI (`APIRoute`) nie dokładają `HEAD` samoczynnie —
-    # inaczej niż zwykłe trasy Starlette. Żądanie `HEAD /api/health` nie pasowało więc do tej
-    # trasy, spadało do zapasu SPA niżej (ten `HEAD` przyjmuje) i tam trafiało na gałąź
-    # „wszystko pod `api/` to 404”. Efekt: `GET` zwracał 200, a `HEAD` na tym samym adresie
-    # **404**. Sondy dostępności pytają zwykle metodą `HEAD`, bo nie potrzebują ciała
+    # inaczej niż zwykłe trasy Starlette. Bez tego `HEAD /api/health` nie pasowało do tej
+    # trasy i kończyło się błędem (wtedy 404 z zapasu SPA, dziś byłoby 405), choć `GET`
+    # zwracał 200. Sondy dostępności pytają zwykle metodą `HEAD`, bo nie potrzebują ciała
     # odpowiedzi, więc monitor zgłaszałby działającą usługę jako niedostępną.
     @app.api_route("/api/health", methods=["GET", "HEAD"])
     async def health() -> dict[str, str]:
@@ -335,10 +376,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 headers={"Cache-Control": "no-cache"},
             )
 
-        @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
         async def spa(path: str, request: Request) -> Response:
-            if path.startswith("api/"):
-                return JSONResponse({"detail": "Nie znaleziono."}, status_code=404)
             candidate = (static / path).resolve()
             # Brakujący **plik** to 404, nie strona aplikacji.
             #
@@ -361,6 +399,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 return bez_tresci(plik_z_warunkiem(candidate, cache, request), request)
             return bez_tresci(await _strona_spa(static / "index.html", path, request, settings), request)
 
+        app.router.add_api_route(
+            "/{path:path}",
+            spa,
+            methods=["GET", "HEAD"],
+            include_in_schema=False,
+            route_class_override=TrasaStronAplikacji,
+        )
+
+    # Na końcu wykazu także bez zbudowanego interfejsu: te same 404 w każdej instalacji. Goły
+    # „/api” nie przekierowuje wtedy na „/api/”; przy interfejsie obsługuje go, jak dotąd,
+    # wcześniejszy zapas stron.
+    for wzorzec in ("/api", "/api/{reszta:path}"):
+        app.router.routes.append(NieznanyAdresApi(wzorzec, nie_znaleziono_w_api, include_in_schema=False))
     return app
 
 
