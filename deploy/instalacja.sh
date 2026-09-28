@@ -18,8 +18,9 @@
 # Nowy serwer (jako danaco-admin):  NEXUS_UKLAD=nowy deploy/instalacja.sh
 #   - dane w układzie docelowym, konto usług danaco-nexus; .env nie powstaje (zmienne
 #     środowiska i klucze leżą w konfiguracja/ obok danych, zakłada je administrator);
-#   - jednostki systemd renderowane z szablonów i kopiowane do /etc/systemd/system, a nie
-#     dowiązywane do repozytorium — przełączenie gałęzi nie zmienia jednostek produkcji;
+#   - jednostki systemd renderowane z szablonów i wartości serwera (deploy/serwer/wartosci-<serwer>.env)
+#     i kopiowane do /etc/systemd/system, a nie dowiązywane do repozytorium — przełączenie
+#     gałęzi nie zmienia jednostek produkcji;
 #   - bez kroku „Kopia zapasowa”: timer danaco-nexus-kopia włącza właściciel osobnym poleceniem;
 #   - diagnostyka rozstrzyga o wyniku; czerwone wolno tylko kontrolom z NEXUS_CZERWONE_Z_ZALOZENIA.
 # Parametry (zmienne środowiska) zastępują wartości poniżej:
@@ -27,6 +28,9 @@
 #   NEXUS_DANE                   katalog danych usług
 #   NEXUS_WYDANIE_PRODUKCJI      dowiązanie do wydania, z którego działa produkcja
 #   NEXUS_PROGRAMY               programy serwera
+#   NEXUS_SERWER                 nowy układ: <serwer> pliku deploy/serwer/wartosci-<serwer>.env
+#                                dla jednostek systemd [ns341156]; konto, dane i wydanie produkcji
+#                                muszą się z nim zgadzać
 #   NEXUS_PAMIEC                 pamięć podręczna pip/uv/npm i pobieranych archiwów
 #   NEXUS_CZERWONE_Z_ZALOZENIA   nazwy kontroli doctor po przecinku
 set -euo pipefail
@@ -43,12 +47,29 @@ case "$UKLAD" in
         USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-nexus}"
         DANE="${NEXUS_DANE:-/danaco/nexus/aplikacja/produkcja/dane}"
         WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco/nexus/aplikacja/produkcja/biezaca}"
+        SERWER="${NEXUS_SERWER:-ns341156}"
+        WARTOSCI_JEDNOSTEK="$PROJEKT/deploy/serwer/wartosci-$SERWER.env"
         ;;
     *)
         echo "NEXUS_UKLAD: stary albo nowy, a jest: $UKLAD" >&2
         exit 2
         ;;
 esac
+# Jednostki nowego układu biorą konto i ścieżki z pliku wartości serwera, a nie z NEXUS_* —
+# rozjazd sprawdzamy od razu, zanim instalacja cokolwiek pobierze albo założy.
+if [ "$UKLAD" = nowy ]; then
+    if [ ! -f "$WARTOSCI_JEDNOSTEK" ]; then
+        echo "NEXUS_SERWER=$SERWER: brak pliku wartości $WARTOSCI_JEDNOSTEK" >&2
+        exit 2
+    fi
+    for para in "NEXUS_UZYTKOWNIK=$USLUGA_UZYTKOWNIK" "PRODUKCJA_DANE=$DANE" "PRODUKCJA_KOD=$WYDANIE_PRODUKCJI"; do
+        w_pliku="$(sed -n "s/^${para%%=*}=//p" "$WARTOSCI_JEDNOSTEK")"
+        if [ "$w_pliku" != "${para#*=}" ]; then
+            echo "${WARTOSCI_JEDNOSTEK##*/}: ${para%%=*}=$w_pliku, a instalacja ma ${para#*=}" >&2
+            exit 2
+        fi
+    done
+fi
 PROGRAMY="${NEXUS_PROGRAMY:-/danaco/programy}"
 PAMIEC="${NEXUS_PAMIEC:-$PROJEKT/.cache}"
 # Katalog programu: w układzie /danaco/programy według dziedzin (ns341156), jeśli tam jest,
@@ -97,10 +118,12 @@ jest_w_danych() {
 }
 
 # Nowy układ: jednostki to kopie wyrenderowanych szablonów, więc zmienia je dopiero ponowna
-# instalacja, a nie gałąź w strefie roboczej. Umowa z rendererem: „renderuj.py <katalog>”
-# zapisuje do <katalog> gotowe *.service, *.target i *.timer; ścieżki i konto bierze z NEXUS_*.
+# instalacja, a nie gałąź w strefie roboczej. Renderer (--wartosci plik serwera, --do katalog)
+# pisze do katalogu roboczego gotowe *.service, *.target i *.timer, a do $JEDNOSTKI_SYSTEMD
+# trafiają przez sudo install; na końcu --sprawdz porównuje je z szablonami co do bajtu.
+JEDNOSTKI_SYSTEMD=/etc/systemd/system
 zainstaluj_jednostki() {
-    local renderer="$PROJEKT/deploy/systemd/renderuj.py" katalog plik nazwa cel
+    local renderer="$PROJEKT/deploy/systemd/renderuj.py" katalog plik nazwa cel wynik
     local -a jednostki
     if [ ! -f "$renderer" ]; then
         echo "Brak $renderer — nowy układ nie ma z czego zbudować jednostek systemd." >&2
@@ -108,7 +131,7 @@ zainstaluj_jednostki() {
     fi
     mkdir -p "$PROJEKT/.tmp"
     katalog="$(mktemp -d "$PROJEKT/.tmp/jednostki.XXXXXX")"
-    env "${PARAMETRY_UKLADU[@]}" .venv/bin/python "$renderer" "$katalog"
+    .venv/bin/python "$renderer" --wartosci "$WARTOSCI_JEDNOSTEK" --do "$katalog" >/dev/null
     shopt -s nullglob
     jednostki=("$katalog"/*.service "$katalog"/*.target "$katalog"/*.timer)
     shopt -u nullglob
@@ -118,7 +141,7 @@ zainstaluj_jednostki() {
     fi
     for plik in "${jednostki[@]}"; do
         nazwa="$(basename "$plik")"
-        cel="/etc/systemd/system/$nazwa"
+        cel="$JEDNOSTKI_SYSTEMD/$nazwa"
         # Dowiązanie (ślad po systemctl link) zastępuje kopia, nawet przy tej samej treści.
         if [ -L "$cel" ] || ! cmp -s "$plik" "$cel"; then
             sudo install -m 0644 "$plik" "$cel"
@@ -126,6 +149,11 @@ zainstaluj_jednostki() {
         fi
     done
     rm -rf "$katalog"
+    if ! wynik="$(.venv/bin/python "$renderer" --wartosci "$WARTOSCI_JEDNOSTEK" --do "$JEDNOSTKI_SYSTEMD" --sprawdz)"; then
+        printf '%s\n' "$wynik" >&2
+        echo "Jednostki w $JEDNOSTKI_SYSTEMD różnią się od szablonów z ${WARTOSCI_JEDNOSTEK##*/}." >&2
+        return 1
+    fi
 }
 
 # Nowy układ: diagnostyka rozstrzyga o wyniku instalacji. Kod doctor mówi tylko, że coś jest

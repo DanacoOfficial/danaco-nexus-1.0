@@ -202,3 +202,93 @@ def test_renderer_nie_zapisuje_w_katalogu_oryginalow(tmp_path: Path) -> None:
     assert wynik.returncode == 2 and "oryginały" in wynik.stderr, wynik.stderr
     assert (kopia / "danaco-nexus.target").read_text(encoding="utf-8") == "oryginał\n"
     assert sorted(p.name for p in kopia.iterdir()) == ["danaco-nexus.target", "renderuj.py"]
+
+
+INSTALACJA = KORZEN / "deploy" / "instalacja.sh"
+
+
+def _zainstaluj_jednostki(projekt: Path, cel: Path, sudo: str = '"$@"') -> subprocess.CompletedProcess[str]:
+    """``zainstaluj_jednostki`` z deploy/instalacja.sh: sudo podstawione, cel zamiast /etc/systemd/system."""
+    skrypt = (
+        "set -euo pipefail\n"
+        f"eval \"$(sed -n '/^zainstaluj_jednostki() {{/,/^}}/p' {INSTALACJA})\"\n"
+        f"sudo() {{ {sudo}; }}\n"
+        f"PROJEKT={projekt} WARTOSCI_JEDNOSTEK={projekt}/deploy/serwer/{WARTOSCI_NS341156.name}"
+        f" JEDNOSTKI_SYSTEMD={cel}\n"
+        f"cd {projekt}\n"
+        "zainstaluj_jednostki\n"
+    )
+    return subprocess.run(
+        ["bash", "-c", skrypt],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+        stdin=subprocess.DEVNULL,
+    )
+
+
+def test_instalacja_renderuje_jednostki_z_wartosci_serwera(tmp_path: Path) -> None:
+    """Instalacja nowego układu woła renderer z --wartosci i --do, a kopie sprawdza --sprawdz."""
+    projekt = tmp_path / "projekt"
+    (projekt / "deploy" / "serwer").mkdir(parents=True)
+    (projekt / "deploy" / "systemd").mkdir()
+    (projekt / "deploy" / "systemd" / "renderuj.py").write_bytes(RENDERER.read_bytes())
+    (projekt / "deploy" / "systemd" / "szablony").symlink_to(SYSTEMD / "szablony")
+    (projekt / "deploy" / "serwer" / WARTOSCI_NS341156.name).write_bytes(WARTOSCI_NS341156.read_bytes())
+    (projekt / ".venv" / "bin").mkdir(parents=True)
+    (projekt / ".venv" / "bin" / "python").symlink_to(sys.executable)
+    cel = tmp_path / "systemd-system"
+    cel.mkdir()
+    # Ślad po „systemctl link” na starym układzie: dowiązanie zastępuje kopia.
+    (cel / "danaco-nexus.target").symlink_to(SYSTEMD / "danaco-nexus.target")
+
+    wynik = _zainstaluj_jednostki(projekt, cel)
+
+    assert wynik.returncode == 0, wynik.stdout[-2000:] + wynik.stderr[-2000:]
+    oczekiwane = _renderer().renderuj_katalog(
+        SYSTEMD / "szablony", _renderer().wczytaj_wartosci(WARTOSCI_NS341156), WARTOSCI_NS341156.name
+    )
+    assert sorted(p.name for p in cel.iterdir()) == sorted(oczekiwane)
+    for nazwa, tekst in oczekiwane.items():
+        assert not (cel / nazwa).is_symlink(), nazwa
+        assert (cel / nazwa).read_text(encoding="utf-8") == tekst, nazwa
+    assert list((projekt / ".tmp").iterdir()) == [], "katalog roboczy renderera został"
+
+    powtorka = _zainstaluj_jednostki(projekt, cel)
+    assert powtorka.returncode == 0, powtorka.stderr[-2000:]
+    assert "zainstalowano" not in powtorka.stdout
+
+    # Kontrola po instalacji: kopia, której install nie podmienił, zatrzymuje instalację.
+    (cel / "danaco-nexus-api.service").write_text("[Service]\n", encoding="utf-8")
+    bez_zapisu = _zainstaluj_jednostki(projekt, cel, sudo=":")
+    assert bez_zapisu.returncode == 1
+    assert "RÓŻNICA  danaco-nexus-api.service" in bez_zapisu.stderr
+    assert "różnią się od szablonów" in bez_zapisu.stderr
+
+
+@pytest.mark.parametrize(
+    ("srodowisko", "komunikat"),
+    [
+        ({"NEXUS_SERWER": "nie-ma-takiego"}, "brak pliku wartości"),
+        ({"NEXUS_KONTO": "inne-konto"}, "NEXUS_UZYTKOWNIK=danaco-nexus, a instalacja ma inne-konto"),
+        ({"NEXUS_DANE": "/inne/dane"}, "PRODUKCJA_DANE="),
+    ],
+)
+def test_instalacja_nowego_ukladu_odrzuca_rozjazd_z_plikiem_wartosci(
+    srodowisko: dict[str, str], komunikat: str
+) -> None:
+    """Rozjazd parametrów z plikiem wartości zatrzymuje instalację przed pierwszym krokiem."""
+    wynik = subprocess.run(
+        ["bash", str(INSTALACJA)],
+        env={"PATH": "/usr/bin:/bin", "NEXUS_UKLAD": "nowy", **srodowisko},
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+        stdin=subprocess.DEVNULL,
+    )
+
+    assert wynik.returncode == 2, wynik.stdout[-1000:] + wynik.stderr[-1000:]
+    assert komunikat in wynik.stderr
+    assert "==" not in wynik.stdout, "instalacja zaczęła kroki mimo rozjazdu"
