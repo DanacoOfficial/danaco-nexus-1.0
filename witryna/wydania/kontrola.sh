@@ -31,6 +31,10 @@ PODGLAD_TLO=1 bash "$KORZEN/wydania/podglad.sh" "$ZNACZNIK" "$PORT" >/dev/null
 trap 'bash "$KORZEN/wydania/podglad.sh" zatrzymaj "$PORT" >/dev/null 2>&1 || true' EXIT
 for _ in 1 2 3 4 5 6 7 8 9 10; do curl -fs -o /dev/null "$ADRES/" && break; sleep 0.5; done
 
+echo "--- walidacja HTML (Nu Html Checker) ---" >&2
+( cd "$WERSJE/$ZNACZNIK/strona" && find . -name '*.html' -print0 | sort -z | xargs -0 flock "$BLOKADA_CIEZKA" nice -n 19 "${VNU:-/danaco/programy/bin/vnu}" --errors-only --format text ) > "$WYNIKI/vnu.txt" 2>&1 || true
+tail -1 "$WYNIKI/vnu.txt" >&2
+
 echo "--- podglądy PNG ---" >&2
 ciezki node "$KORZEN/narzedzia/kontrola/podglady.mjs" "$ADRES" "$WYNIKI/podglady" >/dev/null
 
@@ -86,6 +90,7 @@ cat "$WYNIKI/lighthouse.txt" >&2
 {
   echo "Kontrola wersji $ZNACZNIK — $(date --iso-8601=seconds)"
   echo
+  echo "vnu: $(tail -1 "$WYNIKI/vnu.txt")"
   tail -1 "$WYNIKI/axe.txt"
   tail -1 "$WYNIKI/kontrast.txt"
   awk '{b+=$4; o+=$6} END {print "pa11y: błędy " b ", ostrzeżenia " o}' "$WYNIKI/pa11y.txt"
