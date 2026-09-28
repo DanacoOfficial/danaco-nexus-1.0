@@ -137,14 +137,12 @@ const PROGRAMY_ANIMACJI: [string, IdStanu][] = [
   ["blender", "ilustracja"],
   ["d2", "ilustracja"],
   ["mmdc", "ilustracja"],
-  ["plantuml", "ilustracja"],
   ["drawio", "ilustracja"],
   ["ffmpeg", "ilustracja"],
   ["melt", "ilustracja"],
   ["hyperframes", "ilustracja"],
   ["remotion", "ilustracja"],
   ["rembg", "tlo"],
-  ["python-rembg", "tlo"],
   ["realesrgan", "powiekszanie"],
   ["tesseract", "ocr"],
   ["easyocr", "ocr"],
@@ -154,20 +152,13 @@ const PROGRAMY_ANIMACJI: [string, IdStanu][] = [
   ["deep-filter", "transkrypcja"],
   ["auto-editor", "transkrypcja"],
   ["sox", "transkrypcja"],
-  ["python-muzyka", "transkrypcja"],
-  ["python-stable-audio", "transkrypcja"],
   ["acestep-", "transkrypcja"],
-  ["python-lektor", "transkrypcja"],
-  ["python-dzwiek", "transkrypcja"],
-  ["moss-tts", "transkrypcja"],
   ["piper", "transkrypcja"],
   ["kokoro", "transkrypcja"],
   ["darktable-cli", "odnawianie"],
   ["rawtherapee-cli", "odnawianie"],
   ["gmic", "odnawianie"],
   ["magick", "odnawianie"],
-  ["python-twarze", "odnawianie"],
-  ["python-obrazy", "odnawianie"],
   ["pandoc", "czytanie"],
   ["libreoffice", "czytanie"],
   ["soffice", "czytanie"],
@@ -178,9 +169,22 @@ const PROGRAMY_ANIMACJI: [string, IdStanu][] = [
   ["mutool", "czytanie"],
 ];
 
+/**
+ * Środowiska Pythona (`/danaco/programy/srodowiska/<nazwa>/bin/python`) i katalogi programów bez
+ * własnego polecenia: serwer zdjął uruchamiacze `python-*`, więc o rodzaju pracy mówi ścieżka.
+ */
+const SCIEZKI_ANIMACJI: [RegExp, IdStanu][] = [
+  [/\/srodowiska\/rembg\//, "tlo"],
+  [/\/srodowiska\/(muzyka-|stable-audio|lektor-|dzwiek|glos)/, "transkrypcja"],
+  [/\/srodowiska\/(twarze|obrazy)\//, "odnawianie"],
+  [/\/(comfyui)\//, "ilustracja"],
+];
+
 /** Animacja karty kroku: dla `run_program` według uruchomionego programu, inaczej według narzędzia. */
 export function animacjaKroku(idNarzedzia: string, program?: string): IdStanu | null {
   if (idNarzedzia === "run_program" && program) {
+    const wedlugSciezki = SCIEZKI_ANIMACJI.find(([wzor]) => wzor.test(program));
+    if (wedlugSciezki && RODZINA_NARZEDZI.has(wedlugSciezki[1])) return wedlugSciezki[1];
     const nazwa = program.split("/").pop() ?? program;
     const trafienie = PROGRAMY_ANIMACJI.find(([poczatek]) => nazwa.startsWith(poczatek));
     if (trafienie && RODZINA_NARZEDZI.has(trafienie[1])) return trafienie[1];
