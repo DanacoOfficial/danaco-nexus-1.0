@@ -51,11 +51,24 @@ case "$UKLAD" in
 esac
 PROGRAMY="${NEXUS_PROGRAMY:-/danaco/programy}"
 PAMIEC="${NEXUS_PAMIEC:-$PROJEKT/.cache}"
-PYTHON="$PROGRAMY/uv-pythony/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12"
+# Katalog programu: w układzie /danaco/programy według dziedzin (ns341156), jeśli tam jest,
+# inaczej w starym, a bez obu — w nowym (ta sama zasada co backend/nexus/sciezki_programow.py).
+program_katalog() { # nowy stary
+    if [ -e "$PROGRAMY/$1" ] || [ ! -e "$PROGRAMY/$2" ]; then
+        echo "$PROGRAMY/$1"
+    else
+        echo "$PROGRAMY/$2"
+    fi
+}
+PYTHON="$(program_katalog kod/python/interpretery uv-pythony)/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12"
 UV="$PROGRAMY/bin/uv"
-NODE_BIN="$PROGRAMY/node/bin"
-PG_BIN="$PROGRAMY/postgresql-18/usr/lib/postgresql/18/bin"
-PG_LIB="$PROGRAMY/postgresql-18/usr/lib/x86_64-linux-gnu"
+NODE_BIN="$(program_katalog kod/node node)/bin"
+POSTGRESQL="$(program_katalog uslugi/postgresql postgresql-18)"
+PG_BIN="$POSTGRESQL/usr/lib/postgresql/18/bin"
+PG_LIB="$POSTGRESQL/usr/lib/x86_64-linux-gnu"
+QDRANT="$(program_katalog uslugi/qdrant qdrant)"
+VALKEY="$(program_katalog uslugi/valkey valkey)"
+FRANKENPHP="$(program_katalog uslugi/frankenphp frankenphp)"
 QDRANT_WERSJA=v1.19.1
 VALKEY_WERSJA=9.1.2
 FRANKENPHP_WERSJA=v1.12.7
@@ -175,38 +188,38 @@ krok "Środowisko Pythona (.venv)"
 krok "Interfejs WWW (frontend/dist)"
 (cd frontend && PATH="$NODE_BIN:$PATH" npm ci --no-audit --no-fund && PATH="$NODE_BIN:$PATH" npm run build)
 
-krok "Qdrant $QDRANT_WERSJA ($PROGRAMY/qdrant)"
-if [ ! -x "$PROGRAMY/qdrant/qdrant" ] || [ "$(cat "$PROGRAMY/qdrant/WERSJA" 2>/dev/null)" != "$QDRANT_WERSJA" ]; then
-    mkdir -p "$PROGRAMY/qdrant"
+krok "Qdrant $QDRANT_WERSJA ($QDRANT)"
+if [ ! -x "$QDRANT/qdrant" ] || [ "$(cat "$QDRANT/WERSJA" 2>/dev/null)" != "$QDRANT_WERSJA" ]; then
+    mkdir -p "$QDRANT"
     archiwum="$PAMIEC/qdrant-$QDRANT_WERSJA.tar.gz"
     curl -fsSL --retry 3 -o "$archiwum" \
         "https://github.com/qdrant/qdrant/releases/download/$QDRANT_WERSJA/qdrant-x86_64-unknown-linux-gnu.tar.gz"
-    tar -xzf "$archiwum" -C "$PROGRAMY/qdrant" qdrant
-    echo "$QDRANT_WERSJA" > "$PROGRAMY/qdrant/WERSJA"
+    tar -xzf "$archiwum" -C "$QDRANT" qdrant
+    echo "$QDRANT_WERSJA" > "$QDRANT/WERSJA"
 fi
-"$PROGRAMY/qdrant/qdrant" --version
+"$QDRANT/qdrant" --version
 
-krok "Valkey $VALKEY_WERSJA ($PROGRAMY/valkey) – Redis projektu"
-if [ ! -x "$PROGRAMY/valkey/bin/valkey-server" ] || [ "$(cat "$PROGRAMY/valkey/WERSJA" 2>/dev/null)" != "$VALKEY_WERSJA" ]; then
+krok "Valkey $VALKEY_WERSJA ($VALKEY) – Redis projektu"
+if [ ! -x "$VALKEY/bin/valkey-server" ] || [ "$(cat "$VALKEY/WERSJA" 2>/dev/null)" != "$VALKEY_WERSJA" ]; then
     archiwum="$PAMIEC/valkey-$VALKEY_WERSJA-noble-x86_64.tar.gz"
     adres="https://download.valkey.io/releases/valkey-$VALKEY_WERSJA-noble-x86_64.tar.gz"
     curl -fsSL --retry 3 -o "$archiwum" "$adres"
     oczekiwana="$(curl -fsSL "$adres.sha256" | cut -d' ' -f1)"
     [ "$(sha256sum "$archiwum" | cut -d' ' -f1)" = "$oczekiwana" ] || { echo "Błędna suma kontrolna Valkey" >&2; exit 1; }
-    mkdir -p "$PROGRAMY/valkey"
-    tar -xzf "$archiwum" -C "$PROGRAMY/valkey" --strip-components=1
-    echo "$VALKEY_WERSJA" > "$PROGRAMY/valkey/WERSJA"
+    mkdir -p "$VALKEY"
+    tar -xzf "$archiwum" -C "$VALKEY" --strip-components=1
+    echo "$VALKEY_WERSJA" > "$VALKEY/WERSJA"
 fi
-"$PROGRAMY/valkey/bin/valkey-server" --version
+"$VALKEY/bin/valkey-server" --version
 
-krok "FrankenPHP $FRANKENPHP_WERSJA ($PROGRAMY/frankenphp) – serwer PHP chmury"
-if [ ! -x "$PROGRAMY/frankenphp/frankenphp" ] || [ "$(cat "$PROGRAMY/frankenphp/WERSJA" 2>/dev/null)" != "$FRANKENPHP_WERSJA" ]; then
-    mkdir -p "$PROGRAMY/frankenphp"
-    curl -fsSL --retry 3 -o "$PROGRAMY/frankenphp/frankenphp.nowy" \
+krok "FrankenPHP $FRANKENPHP_WERSJA ($FRANKENPHP) – serwer PHP chmury"
+if [ ! -x "$FRANKENPHP/frankenphp" ] || [ "$(cat "$FRANKENPHP/WERSJA" 2>/dev/null)" != "$FRANKENPHP_WERSJA" ]; then
+    mkdir -p "$FRANKENPHP"
+    curl -fsSL --retry 3 -o "$FRANKENPHP/frankenphp.nowy" \
         "https://github.com/php/frankenphp/releases/download/$FRANKENPHP_WERSJA/frankenphp-linux-x86_64"
-    chmod 755 "$PROGRAMY/frankenphp/frankenphp.nowy"
-    mv -f "$PROGRAMY/frankenphp/frankenphp.nowy" "$PROGRAMY/frankenphp/frankenphp"
-    echo "$FRANKENPHP_WERSJA" > "$PROGRAMY/frankenphp/WERSJA"
+    chmod 755 "$FRANKENPHP/frankenphp.nowy"
+    mv -f "$FRANKENPHP/frankenphp.nowy" "$FRANKENPHP/frankenphp"
+    echo "$FRANKENPHP_WERSJA" > "$FRANKENPHP/WERSJA"
 fi
 
 krok "Nextcloud $NEXTCLOUD_WERSJA (dane/nextcloud/nextcloud) – chmura osobista"

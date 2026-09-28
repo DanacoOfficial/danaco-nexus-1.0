@@ -26,12 +26,14 @@ from types import ModuleType
 
 import pytest
 
+from nexus.sciezki_programow import sciezka_programu
+
 KORZEN = Path(__file__).resolve().parents[2]
 DEPLOY = KORZEN / "deploy"
 RENDERER = DEPLOY / "serwer" / "renderuj.py"
 WARTOSCI = DEPLOY / "serwer" / "wartosci"
 OCC = DEPLOY / "chmura" / "occ.sh"
-FRANKENPHP = Path("/danaco/programy/frankenphp/frankenphp")
+FRANKENPHP = sciezka_programu("frankenphp", "frankenphp")
 #: Szablon → plik, który usługa serwera ns3066572 czyta na żywo (ścieżki względem deploy/).
 SZABLONY = {
     "postgres/pg_hba.conf.szablon": "postgres/pg_hba.conf",

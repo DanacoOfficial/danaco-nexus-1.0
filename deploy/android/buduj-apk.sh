@@ -7,6 +7,7 @@
 # serwera /danaco/programy:
 #   programy/jdk-21        – Temurin 21 (wymagany przez Capacitor 8 i AGP 8.13),
 #   programy/android-sdk   – Android SDK: cmdline-tools, platform-tools, platforma i build-tools,
+#   (w układzie według dziedzin: programy/kod/java/jdk-21 i programy/kod/android/sdk)
 #   .cache/gradle, .cache/npm – pamięć podręczna Gradle i npm.
 # Klucz podpisu wydania (keystore + keystore.properties z hasłem) powstaje raz w katalogu
 # $KLUCZE (domyślnie dane/app/android-keystore) z prawami 600 – hasło nie jest nigdzie wypisywane.
@@ -18,14 +19,23 @@ set -euo pipefail
 PROJEKT="${NEXUS_PROJEKT:-/danaco/projekty/danaco-nexus}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PROGRAMY=/danaco/programy
-JDK="${JDK21_HOME:-$PROGRAMY/jdk-21}"
-SDK="${ANDROID_HOME:-$PROGRAMY/android-sdk}"
+# Katalog programu: w układzie /danaco/programy według dziedzin (ns341156), jeśli tam jest,
+# inaczej w starym, a bez obu — w nowym (ta sama zasada co backend/nexus/sciezki_programow.py).
+program_katalog() { # nowy stary
+    if [ -e "$PROGRAMY/$1" ] || [ ! -e "$PROGRAMY/$2" ]; then
+        echo "$PROGRAMY/$1"
+    else
+        echo "$PROGRAMY/$2"
+    fi
+}
+JDK="${JDK21_HOME:-$(program_katalog kod/java/jdk-21 jdk-21)}"
+SDK="${ANDROID_HOME:-$(program_katalog kod/android/sdk android-sdk)}"
 WYJSCIE="${WYJSCIE:-$PROJEKT/.tmp/android/out}"
 # Klucz podpisu musi przetrwać sprzątanie katalogu roboczego — jego utrata oznacza,
 # że kolejnej wersji nie da się zainstalować jako aktualizacji. Stąd katalog danych,
 # a nie .tmp; kopia zapasowa zabiera go razem z resztą sekretów.
 KLUCZE="${KLUCZE:-$PROJEKT/dane/app/android-keystore}"
-NODE_BIN="${NODE_BIN:-/danaco/programy/node/bin}"
+NODE_BIN="${NODE_BIN:-$(program_katalog kod/node node)/bin}"
 
 CMDLINE_TOOLS_ZIP="commandlinetools-linux-16111833_latest.zip"
 PLATFORMA="platforms;android-36"
