@@ -11,7 +11,7 @@
       "dlaKogo": "Dla jednej osoby — do pracy i do domu.",
       "cena": 89,
       "kredyty": 4000,
-      "zadaniaNaraz": 1,
+      "zadaniaNaraz": 4,
       "przestrzenGb": 1,
       "okresProbny": {
         "dni": 7,
@@ -30,7 +30,7 @@
         "Dokumenty, zdjęcia i nagrania — wynikiem jest plik",
         "OCR skanów z językiem polskim",
         "Wyszukiwanie w Twoich plikach i notatkach",
-        "Jedno zadanie naraz"
+        "Cztery zadania naraz"
       ]
     },
     {
@@ -40,7 +40,7 @@
       "dlaKogo": "Dla osób, które pracują w Nexusie codziennie.",
       "cena": 249,
       "kredyty": 20000,
-      "zadaniaNaraz": 4,
+      "zadaniaNaraz": 8,
       "przestrzenGb": 2,
       "znacznik": "",
       "wyrozniony": false,
@@ -48,7 +48,7 @@
         "Wszystko z planu Osobistego",
         "Wersje plików — powrót do wczorajszej wersji dokumentu",
         "Synchronizacja z komputerem i telefonem",
-        "Cztery zadania naraz zamiast jednego"
+        "Osiem zadań naraz zamiast czterech"
       ]
     },
     {

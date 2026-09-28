@@ -74,6 +74,11 @@ else
   ZRODLO_TRESCI="eksport z aplikacji Nexus (deploy/nexus-cli.sh eksport-tresci-portalu)"
 fi
 
+# Bramka cen (Z25 planu SEO): ceny i limity planów witryny = cennik aplikacji. CENNIK_API wskazuje
+# inny cennik (np. przedsionek), CENNIK_PLIK — cennik zapisany wcześniej (budowa bez sieci).
+powiedz "--- bramka cen ---"
+node "$KORZEN/narzedzia/kontrola/cennik.mjs" ${CENNIK_PLIK:+"$CENNIK_PLIK"} 2>&1 | tee -a "$DZIENNIK" >&2
+
 powiedz "--- zależności (bez sieci) ---"
 "$PNPM" install --offline --frozen-lockfile >>"$DZIENNIK" 2>&1
 
