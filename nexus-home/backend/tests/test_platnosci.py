@@ -610,6 +610,8 @@ def test_cennik_publiczny_dostepny_bez_logowania(client: TestClient) -> None:
     dane = odpowiedz.json()
     assert [pozycja["kod"] for pozycja in dane["plany"]] == ["osobisty", "pro", "zespol"]
     assert dane["sprzedaz_aktywna"] is True and dane["waluta"] == "pln"
+    # Przedłużenie dostępu: tylko kwoty z cennika z 28.09.2026 (20–200 zł).
+    assert dane["doladowania_gr"] == [2_000, 5_000, 10_000, 15_000, 20_000]
     # Publiczny cennik nie niesie żadnych danych konta.
     assert "subskrypcja" not in dane
 
