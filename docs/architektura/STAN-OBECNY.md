@@ -536,6 +536,12 @@ ograniczenia zakresu (klucz daje pełny dostęp do API tak samo jak sesja przegl
 klienta (`danaco-nexus.caddy:84`). Ciasteczko obejmuje domenę nadrzędną
 (`config.py:65`, `auth.py:202-203`).
 
+Serwer chmury na 127.0.0.1:8940 na starym serwerze przyjmuje `X-Nexus-User` od każdego, kto
+do niego dojdzie. Na ns341156 Caddy hosta dokłada do żądań chmury nagłówek `X-Nexus-Sekret`
+z pliku `/etc/danaco/chmura-sso-sekret`, a serwer chmury (`deploy/chmura/sso-sekret.caddy`)
+usuwa `X-Nexus-User`, gdy sekretu brak albo się nie zgadza, i sam sekret przed PHP
+(`deploy/serwer/uwagi-w2b-4.md`).
+
 Stan od 24.09.2026: nagłówek dostaje sesja właściciela instalacji (konto techniczne) oraz konto
 klienta, które ma własne konto Nextcloud `nexus-<owner>` — zakładane przy pierwszym wejściu do
 chmury, gdy plan obejmuje synchronizację (Pro, Grupa), przez `occ` (`backend/nexus/chmura_konta.py`).
