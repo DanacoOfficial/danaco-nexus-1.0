@@ -18,6 +18,11 @@ from typing import Any
 import httpx
 
 KLUCZ_API = "klucz-api-testowy"
+#: Progi MtaInboundThrottle z deploy/poczta/konfiguracja.ndjson (adresaci na dobę) i odpowiedź
+#: po przekroczeniu — na Stalwarcie 0.16.24 to 452 4.4.5 (nie 451).
+LIMIT_NOWYCH_DOBA = 30
+LIMIT_KONTA_DOBA = 400
+KOD_LIMITU = 452
 USING = {"urn:ietf:params:jmap:core", "urn:stalwart:jmap"}
 #: Uprawnienia znane atrapie (wycinek ``ref/permissions`` dokumentacji Stalwarta).
 UPRAWNIENIA = frozenset(
@@ -84,6 +89,10 @@ class AtrapaStalwarta:
         self.domeny = {f"dom{numer}": nazwa for numer, nazwa in enumerate(domeny, 1)}
         self.konta: dict[str, Konto] = {}
         self.klucze: dict[str, tuple[str, str]] = {}
+        # Listy wyszukiwania, które serwer stosuje: zapis MemoryLookupKey działa dopiero po
+        # Action/ReloadLookupStores (potwierdzone na Stalwarcie 0.16.24).
+        self.klucze_wczytane: set[tuple[str, str]] = set()
+        self.wyslane: dict[str, int] = {}
         self.akcje: list[str] = []
         self.wywolania: list[tuple[str, str]] = []
         self.zadania: list[dict[str, Any]] = []
@@ -104,6 +113,22 @@ class AtrapaStalwarta:
 
     def klucze_listy(self, lista: str) -> list[str]:
         return sorted(klucz for przestrzen, klucz in self.klucze.values() if przestrzen == lista)
+
+    def wyslij(self, nadawca: str, adresatow: int, lista_nowych: str = "nowe-skrzynki") -> list[int]:
+        """Kody RCPT TO dla kolejnych adresatów sesji zalogowanej jako ``nadawca`` (dobowy licznik).
+
+        Jak ``key_exists('nowe-skrzynki', authenticated_as)``: ``authenticated_as`` to pełny
+        adres, więc próg nowych skrzynek łapie tylko klucz będący pełnym adresem, i tylko
+        z listy wczytanej przez ostatnie ``ReloadLookupStores``.
+        """
+        adres = nadawca.lower()
+        nowa = (lista_nowych, adres) in self.klucze_wczytane
+        limit = LIMIT_NOWYCH_DOBA if nowa else LIMIT_KONTA_DOBA
+        kody = []
+        for _ in range(adresatow):
+            self.wyslane[adres] = self.wyslane.get(adres, 0) + 1
+            kody.append(250 if self.wyslane[adres] <= limit else KOD_LIMITU)
+        return kody
 
     def sprawdz_logowanie(self, login: str, haslo: str) -> bool:
         """Logowanie IMAP/SMTP: hasło konta albo któreś z jego haseł aplikacji."""
@@ -352,6 +377,8 @@ class AtrapaStalwarta:
         utworzone: dict[str, Any] = {}
         for znacznik, obiekt in (argumenty.get("create") or {}).items():
             self.akcje.append(str(obiekt.get("@type")))
+            if obiekt.get("@type") == "ReloadLookupStores":
+                self.klucze_wczytane = set(self.klucze.values())
             utworzone[znacznik] = {"id": self._nowy_id("a")}
         return {"created": utworzone}
 

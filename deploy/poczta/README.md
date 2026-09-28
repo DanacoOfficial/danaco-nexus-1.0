@@ -5,14 +5,14 @@ na ns341156, jako root, z katalogu repozytorium.
 
 | Plik | Rola |
 |---|---|
-| `instaluj.sh` | Stalwart i `stalwart-cli` w przypiętych wersjach w `/danaco/uslugi/stalwart` (usługi Nexusa poza katalogiem programów agenta), rejestr programów, katalogi `/danaco/poczta`, `config.json`, jednostki, pliki statyczne; z `--caddy` witryny Caddy |
+| `instaluj.sh` | Stalwart i `stalwart-cli` w przypiętych wersjach w `/danaco/uslugi/stalwart` (usługi Nexusa poza katalogiem programów agenta — bez wpisu w jego rejestrze i indeksie), katalogi `/danaco/poczta`, `config.json`, jednostki, pliki statyczne; z `--caddy` witryny Caddy |
 | `zastosuj.sh` | plan `konfiguracja.ndjson` przez `stalwart-cli apply`; pierwszy raz `--recovery` |
 | `konfiguracja.ndjson` | plan konfiguracji (operacje `upsert`, `reconcile`, `update`) — bez sekretów |
 | `plan.py` | kontrola planu (także wobec schematu serwera), lista plików, rendering haseł |
 | `config.json` | jedyny plik konfiguracji Stalwarta: magazyn RocksDB w `/danaco/poczta/dane/` |
 | `danaco-poczta.service` | jednostka Stalwarta według Załącznika C |
 | `danaco-poczta-cert.path`, `.service`, `danaco-poczta-cert` | kopia certyfikatu `mail.danaco-nexus.pl` z magazynu Caddy i przeładowanie w Stalwarcie |
-| `rejestr-poczta.json` | wzór wpisu `/danaco/programy/katalog/rejestr/poczta.json` |
+| `danaco-poczta-logi.service`, `.timer` | raz na dobę usuwa z `/danaco/poczta/logi` dzienniki starsze niż 30 dni (Stalwart dzieli je codziennie, starych nie kasuje) |
 | `www/` | `mta-sts/`, `autoconfig/`, `nexus-mail-pl/` → `/var/www/<katalog>/` dla `deploy/caddy/poczta.caddy` |
 
 ## Kolejność (W3a)
@@ -26,6 +26,10 @@ sudo deploy/poczta/instaluj.sh --caddy       # witryny poczty; mta-sts./autoconf
 
 Każdy następny raz: `sudo deploy/poczta/zastosuj.sh` (po zmianie nasłuchów z `--restart`).
 Dzienniki: `.tmp/przeprowadzka/dzienniki/poczta-*.log`.
+
+Stalwart i `stalwart-cli` nie mają wpisu w katalogu programów agenta (`/danaco/programy/katalog`):
+usługi z `/danaco/uslugi` do niego nie należą (decyzja właściciela z 28.09.2026). `instaluj.sh`
+rejestru ani indeksu nie zmienia; zastany `rejestr/poczta.json` tylko zgłasza.
 
 ## Wersje i sumy kontrolne
 
@@ -56,7 +60,7 @@ https://stalw.art/docs/configuration/recovery-mode.
 | 4 | `upsert Account` (`name`, `domainId`) | `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@` w obu domenach, `noreply@danaco-nexus.pl` i `administrator@danaco-nexus.pl` (rola Admin, logowanie tylko z 127.0.0.1 i ::1); hasła `{"@plik": …}` z `/danaco/poczta/konfiguracja/hasla/<adres>` | https://stalw.art/docs/ref/object/account, https://stalw.art/docs/auth/principals/individual, https://stalw.art/docs/management/cli/create |
 | 5 | `upsert DkimSignature` (`selector`, `domainId`) | RSA-SHA256 `r202609` i Ed25519 `e202609` w obu domenach, klucze typu `File` z `/danaco/poczta/konfiguracja/dkim/<domena>/<selektor>.key` (W3b) | https://stalw.art/docs/ref/object/dkim-signature, https://stalw.art/docs/mta/authentication/dkim/sign |
 | 6 | `upsert MtaRoute` (`name`) | trasa `mx` z `ipLookupStrategy: v4Only` (do czasu PTR IPv6) i trasa `local` | https://stalw.art/docs/ref/object/mta-route, https://stalw.art/docs/mta/outbound/routing |
-| 7 | `upsert MtaInboundThrottle` (`description`) | klucz `authenticatedAs`: 100 adresatów / 1 h, 400 / 1 d; nowe skrzynki (lista `nowe-skrzynki`, 72 h): 30 / 1 d; tylko sesje zalogowane (`!is_empty(authenticated_as)`) — bez tego anonimowe sesje dzieliłyby jeden limit; `!is_empty(rcpt)` przenosi liczenie na etap RCPT (bez zmiennej adresata Stalwart liczy transakcje przy MAIL FROM); przekroczenie → `452` przy RCPT | https://stalw.art/docs/ref/object/mta-inbound-throttle, https://stalw.art/docs/mta/outbound/rate-limit, https://stalw.art/docs/ref/expression/variable/mta-rcpt-to-variable, https://stalw.art/docs/configuration/expressions/functions |
+| 7 | `upsert MtaInboundThrottle` (`description`) | klucz `authenticatedAs`: 100 adresatów / 1 h, 400 / 1 d; nowe skrzynki (lista `nowe-skrzynki`, 72 h): 30 / 1 d; tylko sesje zalogowane (`!is_empty(authenticated_as)`) — bez tego anonimowe sesje dzieliłyby jeden limit; `!is_empty(rcpt)` przenosi liczenie na etap RCPT (bez zmiennej adresata Stalwart liczy transakcje przy MAIL FROM); przekroczenie → `452 4.4.5` przy RCPT (sprawdzone na Stalwarcie 0.16.24) | https://stalw.art/docs/ref/object/mta-inbound-throttle, https://stalw.art/docs/mta/outbound/rate-limit, https://stalw.art/docs/ref/expression/variable/mta-rcpt-to-variable, https://stalw.art/docs/configuration/expressions/functions |
 | 8 | `upsert MtaOutboundThrottle` (`description`) | wariant zapasowy limitu wiadomości 30 / 1 h i 200 / 1 d z kluczem `sender`, **wyłączony** (`enable: false`) — wiersz 7 liczy adresatów (próba W3a), wariant zbędny, zostaje wyłączony | https://stalw.art/docs/ref/object/mta-outbound-throttle, https://stalw.art/docs/ref/expression/variable/mta-queue-host-variable |
 | 9 | `update MtaStageRcpt` | `maxRecipients` 100 | https://stalw.art/docs/ref/object/mta-stage-rcpt |
 | 10 | `update MtaStageData` | `maxMessageSize` 50 MiB (52 428 800 B) | https://stalw.art/docs/ref/object/mta-stage-data |
@@ -89,7 +93,10 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
 4. `allowedIps` hasła administratora w zapisie `127.0.0.1/32`, `::1/128`.
 5. `key_exists('nowe-skrzynki', authenticated_as)` — według dokumentacji pierwszym argumentem
    jest identyfikator magazynu, a lista `MemoryLookupKey` ma przestrzeń nazw `nowe-skrzynki`.
-   Kryterium: 31. adresat w dobie z nowej skrzynki dostaje odmowę przy RCPT.
+   Kryterium: 31. adresat w dobie z nowej skrzynki dostaje `452 4.4.5` (potwierdzone na 0.16.24).
+   Potwierdzone też: kluczem na liście musi być pełny adres e-mail (tak jak `authenticated_as`),
+   a lista działa dopiero po `Action/ReloadLookupStores` — Nexus (`nexus/skrzynki`) wywołuje je
+   po każdej zmianie listy.
 6. Czy `MtaInboundThrottle` z kluczem konta liczy adresatów (etap RCPT) czy wiadomości —
    od tego zależy włączenie wiersza 8.
 7. Zmienna `sender` w `match` limitu wychodzącego (lista zmiennych `MtaQueueHostVariable` ją ma).

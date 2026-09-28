@@ -12,7 +12,9 @@ wszystkie skrzynki i dla każdej:
 - po 30 dniach wstrzymania eksportuje korespondencję do plików konta i kasuje skrzynkę
   (nieudany eksport ponawia do ``zapas_eksportu_dni``, potem kasuje bez niego);
 - prowadzi listę ``nowe-skrzynki`` (niższy próg wysyłki przez pierwsze 72 h) i przeładowuje
-  listy Stalwarta (``Action/ReloadLookupStores``) raz na bieg, gdy lista ma wpisy.
+  listy Stalwarta (``Action/ReloadLookupStores``) raz na bieg, gdy lista się zmieniła (także
+  gdy zmiana mogła zajść przed błędem skrzynki) albo ma wpisy — bez przeładowania Stalwart
+  zmiany listy nie stosuje.
 
 Co kilka minut, niezależnie od doby, wykonuje eksporty zlecone przez użytkowników.
 Każdy krok jest idempotentny: błąd jednej skrzynki trafia do jej pola ``blad`` i nie
@@ -47,7 +49,9 @@ ZAKLADANIE_TRWA = timedelta(minutes=15)
 #: Co ile proces roboczy zagląda do skrzynek (zlecone eksporty; uzgodnienie raz na dobę).
 PRACA_CO_SEKUND = 300.0
 
-_BLEDY = (BladSerweraPoczty, uslugi.BladSkrzynki, MailError, OSError)
+# ValueError: adres, który nie nadaje się na klucz listy nowych skrzynek (KlientStalwart) — błąd
+# jednej skrzynki, nie całego biegu.
+_BLEDY = (BladSerweraPoczty, uslugi.BladSkrzynki, MailError, OSError, ValueError)
 
 
 async def _zapisz(database: Database, identyfikator: uuid.UUID, **pola: object) -> None:
@@ -218,6 +222,7 @@ async def uzgodnij(
     uzyte_miejsca: defaultdict[uuid.UUID, int] = defaultdict(int)
     przeladuj = False
     for skrzynka in skrzynki:
+        byla_na_liscie = skrzynka.na_liscie_nowych
         try:
             if skrzynka.stan == STAN_USUWANA:
                 przeladuj |= await uslugi.dokoncz_usuwanie(settings, ustawienia, database, klient, skrzynka)
@@ -241,6 +246,9 @@ async def uzgodnij(
             logger.warning("Uzgodnienie skrzynki %s: %s", skrzynka.adres, blad)
             await _zapisz(database, skrzynka.id, blad=str(blad)[:500])
             wynik["bledy"] += 1
+            # Błąd po zdjęciu adresu z listy (np. eksport po karencji) gubi wynik „lista się
+            # zmieniła”; Stalwart stosuje zmianę listy dopiero po przeładowaniu.
+            przeladuj |= byla_na_liscie
     # Przeładowanie także przy niezmienionej liście, gdy ma wpisy: przeładowanie po zmianie
     # w trakcie zakładania mogło się nie udać, a lista Stalwarta żyje w pamięci.
     if przeladuj or any(skrzynka.na_liscie_nowych for skrzynka in skrzynki):

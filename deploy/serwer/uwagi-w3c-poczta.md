@@ -33,9 +33,10 @@ zablokowałby pocztę systemową. Warunek: `getent ahosts mail.danaco-nexus.pl` 
 
 ## 3. Wykaz programów dla agenta
 
-`stalwart` i `stalwart-cli` są w `programy_serwera.UKRYTE`. Filtr działa po polu `polecenie` wpisu
-w `/danaco/programy/katalog/rejestr/*.json` — wpis Stalwarta na ns341156 musi mieć dokładnie te dwie
-nazwy poleceń (inna nazwa, np. `stalwart-mail`, byłaby widoczna dla agenta).
+Nieaktualne od W2-18: Stalwart jest usługą w `/danaco/uslugi` i nie ma wpisu w rejestrze programów
+(`deploy/poczta/instaluj.sh` go nie zakłada, zastany tylko zgłasza). `stalwart` i `stalwart-cli`
+zostają w `programy_serwera.UKRYTE` jako dodatkowe zabezpieczenie, a wpisy prowadzące do
+`/danaco/uslugi` odrzuca `wpisy_katalogu`.
 
 ## 4. Materiały portalu
 

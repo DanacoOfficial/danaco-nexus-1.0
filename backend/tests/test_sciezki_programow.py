@@ -70,6 +70,7 @@ def test_katalogi_ukladow_bez_dysku() -> None:
     assert katalogi_ukladow("postgresql") == (USLUGI / "postgresql", PROGRAMY / "postgresql-18")
     assert katalogi_ukladow("tika") == (PROGRAMY / "serwery/tika", PROGRAMY / "tika")
     assert katalogi_ukladow("java") == (PROGRAMY / "kod/java/jdk-21", PROGRAMY / "java")
+    assert katalogi_ukladow("java-uslugi") == (USLUGI / "java/jdk-21", PROGRAMY / "java")
 
 
 def test_sam_stary_uklad_daje_stara_sciezke(tmp_path: Path) -> None:
@@ -136,7 +137,12 @@ def test_mapa_ma_sciezki_wzgledne_albo_uslugi_i_rozne_uklady() -> None:
 
 def test_uslugi_samego_nexusa_leza_w_uslugach() -> None:
     uslugi = {p for p, (nowa, _) in UKLAD.items() if nowa.startswith("/")}
-    assert uslugi == {"postgresql", "valkey", "qdrant", "frankenphp", "languagetool"}
+    assert uslugi == {"postgresql", "valkey", "qdrant", "frankenphp", "languagetool", "java-uslugi"}
+
+
+#: Wartości, których pozycja w ``UKLAD`` nie wynika z nazwy: Java jednostek to JDK usług Nexusa
+#: (``java-uslugi``), nie JDK agenta (``java``).
+POZYCJE_WARTOSCI = {"PROGRAMY_JAVA": "java-uslugi"}
 
 
 @pytest.mark.parametrize(("plik", "uklad"), [("wartosci-ns341156.env", 0), ("wartosci-danaco-server.env", 1)])
@@ -147,7 +153,8 @@ def test_programy_jednostek_systemd_z_mapy(plik: str, uklad: int) -> None:
 
     assert katalogi
     for nazwa, katalog in katalogi.items():
-        assert katalog == str(katalogi_ukladow(nazwa.removeprefix("PROGRAMY_").lower())[uklad]), nazwa
+        pozycja = POZYCJE_WARTOSCI.get(nazwa, nazwa.removeprefix("PROGRAMY_").lower())
+        assert katalog == str(katalogi_ukladow(pozycja)[uklad]), nazwa
 
 
 # Skrypty powłoki z parami „nowy układ, stary układ”: wywołania ``program_katalog NOWY STARY``
@@ -205,3 +212,69 @@ def test_pary_sciezek_w_skryptach_z_mapy(skrypt: str) -> None:
     w_parach |= {nowa for nowa, _ in PARY_PROGRAM_KATALOG.findall(tresc)}
     for sciezka in SCIEZKI_SERWERA.findall(tresc):
         assert sciezka in w_parach, f"{skrypt}: {sciezka} poza parą nowy/stary"
+
+
+# Usługi samego Nexusa, które na starym serwerze leżą w /danaco/programy, i ich ślady w starym
+# układzie: katalog pozycji, polecenie w bin/ albo katalog bin/ jako PG_BIN (nakładka PostgreSQL).
+STARE_SCIEZKI_USLUG = {
+    "postgresql": re.compile(
+        r"/danaco/programy/(?:postgresql-18\b|bin/(?:psql|pg_\w+|createdb|dropdb|initdb|postgres)\b)"
+        r"|PG_BIN=/danaco/programy/bin\b"
+    ),
+    "valkey": re.compile(r"/danaco/programy/(?:valkey\b|bin/valkey-)"),
+    "qdrant": re.compile(r"/danaco/programy/(?:bin/)?qdrant\b"),
+    "frankenphp": re.compile(r"/danaco/programy/(?:bin/)?frankenphp\b"),
+    "languagetool": re.compile(r"/danaco/programy/(?:bin/)?languagetool"),
+    "caddy": re.compile(r"/danaco/programy/(?:bin/)?caddy\b"),
+    "stalwart": re.compile(r"/danaco/programy/(?:bin/)?stalwart"),
+}
+
+
+def _samotne_stare_sciezki(tresc: str) -> list[str]:
+    """Usługi, których stara ścieżka stoi w skrypcie bez pary ``/danaco/uslugi/<usługa>``."""
+    return [
+        usluga
+        for usluga, wzorzec in STARE_SCIEZKI_USLUG.items()
+        if wzorzec.search(tresc) and f"/danaco/uslugi/{usluga}" not in tresc
+    ]
+
+
+def _skrypty_deploy() -> list[Path]:
+    """``deploy/**/*.sh`` i skrypty powłoki bez rozszerzenia (np. ``deploy/poczta/danaco-poczta-cert``)."""
+    powloki = (b"#!/bin/sh", b"#!/bin/bash", b"#!/usr/bin/env bash", b"#!/usr/bin/env sh")
+    return [
+        plik
+        for plik in sorted((REPO / "deploy").rglob("*"))
+        if plik.is_file()
+        and "node_modules" not in plik.parts
+        and (plik.suffix == ".sh" or plik.read_bytes()[:32].startswith(powloki))
+    ]
+
+
+def test_wzorzec_samotnych_sciezek_lapie_stary_uklad() -> None:
+    assert _samotne_stare_sciezki("PG_BIN=/danaco/programy/bin\n") == ["postgresql"]
+    assert _samotne_stare_sciezki("X=/danaco/programy/bin/valkey-cli\n") == ["valkey"]
+    assert _samotne_stare_sciezki("F=/danaco/uslugi/frankenphp/frankenphp\n") == []
+    zapasowa = 'F=/danaco/uslugi/frankenphp/frankenphp\n[ -x "$F" ] || F=/danaco/programy/bin/frankenphp\n'
+    assert _samotne_stare_sciezki(zapasowa) == []
+    # JDK agenta (buduj-apk.sh) i narzędzia agenta nie są usługami Nexusa.
+    assert _samotne_stare_sciezki("JDK=/danaco/programy/kod/java/jdk-21\nT=/danaco/programy/bin/tika\n") == []
+
+
+def test_skrypty_deploy_bez_samotnych_sciezek_uslug_ze_starego_ukladu() -> None:
+    """Stara ścieżka usługi Nexusa w skrypcie wdrożenia tylko w parze z nowym układem.
+
+    Na ns341156 usługi Nexusa leżą w /danaco/uslugi, a /danaco/programy to programy agenta
+    (bez postgresql-18, valkey… i bez ich poleceń w bin/). Stara ścieżka zostaje tam, gdzie
+    skrypt działa też na starym serwerze — jako gałąź zapasowa obok /danaco/uslugi/<usługa>
+    (pliki czytane na żywo, np. deploy/chmura/konfiguracja.sh) albo jako strona źródła
+    przeprowadzki obok strony celu (deploy/serwer/przenies-baze.sh).
+    """
+    skrypty = _skrypty_deploy()
+    assert len(skrypty) > 10 and REPO / "deploy/poczta/danaco-poczta-cert" in skrypty
+    samotne = {
+        str(skrypt.relative_to(REPO)): uslugi
+        for skrypt in skrypty
+        if (uslugi := _samotne_stare_sciezki(skrypt.read_text(encoding="utf-8")))
+    }
+    assert samotne == {}

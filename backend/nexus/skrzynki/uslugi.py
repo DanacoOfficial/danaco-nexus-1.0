@@ -222,8 +222,9 @@ async def wyrownaj_liste_nowych(
 
     Stalwart stosuje do adresów z tej listy niższy próg wysyłki (30 wiadomości na dobę,
     Załącznik C planu przeprowadzki): przejęte albo założone pod spam konto najwięcej szkody
-    robi w pierwszych godzinach. Zwraca ``True``, gdy lista się zmieniła — wtedy trzeba
-    wywołać ``przeladuj_listy`` (raz po wszystkich zmianach).
+    robi w pierwszych godzinach. Kluczem jest pełny adres (``authenticated_as`` w wyrażeniu
+    limitu). Zwraca ``True``, gdy lista się zmieniła — wtedy trzeba wywołać ``przeladuj_listy``
+    (raz po wszystkich zmianach); bez tego Stalwart zmiany nie stosuje.
     """
     nowa = (
         skrzynka.stan == STAN_CZYNNA
