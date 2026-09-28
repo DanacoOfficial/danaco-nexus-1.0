@@ -271,8 +271,8 @@ async def check_database(settings: Settings) -> Check:
         await database.close()
 
 
-# Po tylu minutach w kolejce zadanie nie czeka już na wolne miejsce, tylko na proces,
-# którego nie ma. Najdłuższy przebieg ma limit dwóch godzin, ale *podjęcie* zadania to
+# Po tylu minutach w kolejce, przy wolnych miejscach, zadanie nie czeka już na miejsce,
+# tylko na proces, którego nie ma. Przebieg może trwać dobę, ale *podjęcie* zadania to
 # ułamek sekundy — proces roboczy odpytuje bazę co sekundę.
 KOLEJKA_ALARM_MIN = 5
 
@@ -541,13 +541,19 @@ async def check_kolejka(settings: Settings) -> Check:
 
     database = Database(settings.database_url)
     prog = utcnow() - timedelta(minutes=KOLEJKA_ALARM_MIN)
+    # Przebieg wznowiony po restarcie wraca do kolejki z chwilą powrotu w `heartbeat_at`:
+    # liczy się czas czekania, a nie wiek zadania.
+    w_kolejce_od = func.coalesce(Run.heartbeat_at, Run.created_at)
     try:
         async with database.session() as session:
             zalegle = await session.scalar(
-                select(func.count()).select_from(Run).where(Run.status == "queued", Run.created_at < prog)
+                select(func.count()).select_from(Run).where(Run.status == "queued", w_kolejce_od < prog)
             )
             najstarsze = await session.scalar(
-                select(func.min(Run.created_at)).where(Run.status == "queued", Run.created_at < prog)
+                select(func.min(w_kolejce_od)).where(Run.status == "queued", w_kolejce_od < prog)
+            )
+            trwajace = await session.scalar(
+                select(func.count()).select_from(Run).where(Run.status == "running")
             )
     except Exception as error:  # noqa: BLE001 - wynik diagnostyki
         return Check("kolejka zadań", False, f"{error.__class__.__name__}: {error}"[:300])
@@ -555,6 +561,13 @@ async def check_kolejka(settings: Settings) -> Check:
         await database.close()
     if not zalegle:
         return Check("kolejka zadań", True, "brak zaległości")
+    if (trwajace or 0) >= settings.worker_concurrency:
+        # Wszystkie miejsca zajmuje praca (zadania trwają do doby): kolejka czeka na miejsce.
+        return Check(
+            "kolejka zadań",
+            True,
+            f"{zalegle} zadań czeka na wolne miejsce (zajęte: {trwajace}/{settings.worker_concurrency})",
+        )
     wiek = utcnow() - najstarsze if najstarsze else timedelta()
     minuty = int(wiek.total_seconds() // 60)
     return Check(

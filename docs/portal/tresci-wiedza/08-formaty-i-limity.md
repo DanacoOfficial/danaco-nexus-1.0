@@ -51,9 +51,10 @@ pracy; największy przyjmowany plik pozostaje ten sam.
 
 Przestrzeń i wielkość pliku Nexus sprawdza przy wgrywaniu, zanim praca ruszy. Zapełnioną
 przestrzeń zgłasza przed przyjęciem pliku, a przekroczoną wielkość w trakcie jego odbioru.
-Żaden z tych limitów nie przerwie więc zadania w połowie. Osobną granicą jest czas: zwykłe
-zadanie trwa najwyżej 2 godziny, a badanie w module Badania do 6 godzin. Po tym czasie
-zadanie zostaje przerwane z komunikatem o przekroczeniu limitu czasu.
+Żaden z tych limitów nie przerwie więc zadania w połowie. Osobne granice to czas
+i kredyty: zadanie trwa najwyżej dobę, dopóki na koncie są kredyty. Po dobie zostaje przerwane
+z komunikatem o przekroczeniu limitu czasu. Gdy skończą się kredyty, zadanie jest zatrzymywane;
+po doładowaniu konta w ciągu doby wystarczy napisać w rozmowie, a praca ruszy dalej.
 
 ## Jakość materiału źródłowego
 
