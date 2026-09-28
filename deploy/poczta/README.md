@@ -57,7 +57,7 @@ https://stalw.art/docs/configuration/recovery-mode.
 | 1 | `upsert Domain` (`name`) | `danaco-nexus.pl`, `nexus.mail.pl`; DNS, DKIM i certyfikat zarządzane ręcznie (`Manual`) — strefą rządzi `ustaw-dns.py`, certyfikatem Caddy | https://stalw.art/docs/ref/object/domain, https://stalw.art/docs/domains/dkim-rotation |
 | 2 | `upsert Certificate` (`certificate`) | certyfikat typu `File`: `/danaco/poczta/konfiguracja/tls/mail.danaco-nexus.pl.{crt,key}` | https://stalw.art/docs/ref/object/certificate, https://stalw.art/docs/server/tls/certificates, https://stalw.art/docs/server/reverse-proxy/caddy |
 | 3 | `reconcile NetworkListener` (`name`) | dokładnie: `smtp` [::]:25, `submission` [::]:587 (STARTTLS), `submissions` [::]:465 i `imaptls` [::]:993 (TLS od razu), `management` 127.0.0.1:8080 (HTTP); pozostałe, w tym domyślne 443, 143, 110, 995, 4190, usuwa | https://stalw.art/docs/ref/object/network-listener, https://stalw.art/docs/server/listener |
-| 4 | `upsert Account` (`name`, `domainId`) | `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@` w obu domenach, `noreply@danaco-nexus.pl` i `administrator@danaco-nexus.pl` (rola Admin, logowanie tylko z 127.0.0.1 i ::1); hasła `{"@plik": …}` z `/danaco/poczta/konfiguracja/hasla/<adres>` | https://stalw.art/docs/ref/object/account, https://stalw.art/docs/auth/principals/individual, https://stalw.art/docs/management/cli/create |
+| 4 | `upsert Account` (`name`, `domainId`) | `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@` w obu domenach, `noreply@danaco-nexus.pl`, `support@danaco-nexus.pl` (obsługa klientów) i `administrator@danaco-nexus.pl` (rola Admin, logowanie tylko z 127.0.0.1 i ::1); hasła `{"@plik": …}` z `/danaco/poczta/konfiguracja/hasla/<adres>` | https://stalw.art/docs/ref/object/account, https://stalw.art/docs/auth/principals/individual, https://stalw.art/docs/management/cli/create |
 | 5 | `upsert DkimSignature` (`selector`, `domainId`) | RSA-SHA256 `r202609` i Ed25519 `e202609` w obu domenach, klucze typu `File` z `/danaco/poczta/konfiguracja/dkim/<domena>/<selektor>.key` (W3b) | https://stalw.art/docs/ref/object/dkim-signature, https://stalw.art/docs/mta/authentication/dkim/sign |
 | 6 | `upsert MtaRoute` (`name`) | trasa `mx` z `ipLookupStrategy: v4Only` (do czasu PTR IPv6) i trasa `local` | https://stalw.art/docs/ref/object/mta-route, https://stalw.art/docs/mta/outbound/routing |
 | 7 | `upsert MtaInboundThrottle` (`description`) | klucz `authenticatedAs`: 100 adresatów / 1 h, 400 / 1 d; nowe skrzynki (lista `nowe-skrzynki`, 72 h): 30 / 1 d; tylko sesje zalogowane (`!is_empty(authenticated_as)`) — bez tego anonimowe sesje dzieliłyby jeden limit; `!is_empty(rcpt)` przenosi liczenie na etap RCPT (bez zmiennej adresata Stalwart liczy transakcje przy MAIL FROM); przekroczenie → `452 4.4.5` przy RCPT (sprawdzone na Stalwarcie 0.16.24) | https://stalw.art/docs/ref/object/mta-inbound-throttle, https://stalw.art/docs/mta/outbound/rate-limit, https://stalw.art/docs/ref/expression/variable/mta-rcpt-to-variable, https://stalw.art/docs/configuration/expressions/functions |
@@ -160,6 +160,12 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
   i 400 na dobę.
 - Hasło `noreply@danaco-nexus.pl` (`/danaco/poczta/konfiguracja/hasla/noreply@danaco-nexus.pl`)
   trafia do konfiguracji Nexusa w W3c pkt 1 (przepisuje koordynator).
+- `support@danaco-nexus.pl` to skrzynka obsługi klientów czytana przez człowieka (decyzja
+  właściciela z 28.09.2026), zwykłe konto bez roli Admin. Zakłada ją plan, nie Nexus, więc nie
+  trafia na listę `nowe-skrzynki` i nie obejmuje jej limit nowych skrzynek — tylko zwykłe limity
+  z wiersza 7 (100 adresatów na godzinę, 400 na dobę). Hasło:
+  `/danaco/poczta/konfiguracja/hasla/support@danaco-nexus.pl` (tworzy `zastosuj.sh`, jak pozostałe).
+  Nazwa `support` jest zastrzeżona po stronie Nexusa (`backend/nexus/skrzynki/adresy.py`).
 - API zarządzania (127.0.0.1:8080) jest dostępne dla każdego procesu hosta; ograniczenie do kont
   (zapora według uid, P-01) i dostęp Nexusa (W3c) są poza tym katalogiem.
 - Rotacja DKIM raz w roku: nowe klucze (W3b), nowe selektory w wierszu 5 i rekordy DNS.
