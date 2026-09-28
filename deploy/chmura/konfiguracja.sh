@@ -84,6 +84,15 @@ if [ -f "$KONFIGURACJA_NC" ]; then
 fi
 
 echo "== Baza danych nextcloud"
+if [ ! -s "$NC_KATALOG/db-haslo" ] && [ "${stan_nc[0]:-nie}" = tak ]; then
+    # Zainstalowana instancja bez db-haslo (np. po przeprowadzce, gdzie plik jest sekretem poza
+    # kopią): hasło roli jest już w config.php. Nowe losowe hasło zmieniłoby rolę, a Nextcloud
+    # łączyłby się starym — chmura przestałaby działać (28.09, ns341156).
+    # shellcheck disable=SC2016  # $CONFIG rozwija PHP, nie powłoka.
+    (umask 077; PLIK_KONFIGURACJI="$KONFIGURACJA_NC" "$FRANKENPHP" php-cli -r '
+        include getenv("PLIK_KONFIGURACJI");
+        echo $CONFIG["dbpassword"] ?? "";' > "$NC_KATALOG/db-haslo")
+fi
 [ -s "$NC_KATALOG/db-haslo" ] || losowe_haslo > "$NC_KATALOG/db-haslo"
 psql_nexus -v haslo="$(cat "$NC_KATALOG/db-haslo")" <<'SQL'
 SELECT 'CREATE ROLE nextcloud LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nextcloud') \gexec

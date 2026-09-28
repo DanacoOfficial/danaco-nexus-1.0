@@ -246,6 +246,25 @@ zainstaluj_konfiguracje_uslug() {
     done
 }
 
+# Logowanie jednokrotne do chmury (W2b pkt 4): Caddyfile chmury importuje
+# konfiguracja/chmura/sso-sekret.caddy z sekretem w konfiguracja/chmura-sso-sekret, a Caddy hosta
+# dokłada ten sam sekret z /etc/danaco/chmura-sso-sekret. Sekret powstaje raz; nigdy nie jest wypisywany.
+zainstaluj_sso_chmury() {
+    local sekret_hosta=/etc/danaco/chmura-sso-sekret sekret_uslug="$KONFIGURACJA_USLUG/chmura-sso-sekret"
+    sudo -u "$USLUGA_UZYTKOWNIK" install -m 0640 "$PROJEKT/deploy/chmura/sso-sekret.caddy" \
+        "$KONFIGURACJA_USLUG/chmura/sso-sekret.caddy"
+    if ! sudo test -s "$sekret_hosta"; then
+        openssl rand -hex 32 | tr -d '\n' | sudo install -o root -g caddy -m 0640 /dev/stdin "$sekret_hosta"
+        echo "zapisano $sekret_hosta"
+    fi
+    if ! sudo -u "$USLUGA_UZYTKOWNIK" test -s "$sekret_uslug" \
+        || ! sudo cmp -s "$sekret_hosta" "$sekret_uslug"; then
+        sudo cat "$sekret_hosta" | sudo -u "$USLUGA_UZYTKOWNIK" sh -c "umask 077; cat > '$sekret_uslug'"
+        echo "zapisano $sekret_uslug"
+        ZMIENIONE_USLUGI+=("danaco-nexus-chmura.service")
+    fi
+}
+
 # Nowy układ: zmienna z plików środowiska usług produkcji (później wczytany wygrywa, jak
 # w systemd) — z tego samego źródła, z którego biorą ją usługi. Pliki czyta tylko konto usług.
 zmienna_uslug() {
@@ -373,6 +392,7 @@ fi
 if [ "$UKLAD" = nowy ]; then
     krok "Konfiguracja usług pomocniczych ($KONFIGURACJA_USLUG)"
     zainstaluj_konfiguracje_uslug
+    zainstaluj_sso_chmury
 fi
 
 krok "Usługi systemd"
@@ -457,7 +477,9 @@ if [ ! -e "$WYDANIE_PRODUKCJI" ] && [ "$UKLAD" = nowy ]; then
         echo "Bramka nie zbudowała wersji w $APLIKACJA/wersje (znacznik: ${ZNACZNIK:-pusty})." >&2
         exit 1
     fi
-    NEXUS_APLIKACJA_DIR="$APLIKACJA" deploy/wydania/wypchnij.sh produkcja "$ZNACZNIK"
+    # Katalog produkcja/ należy do root (w środku konfiguracja/ usług), więc dowiązania wydania
+    # przestawia root — jako admin wypchnij.sh kończył się „Permission denied” (28.09).
+    sudo env NEXUS_APLIKACJA_DIR="$APLIKACJA" deploy/wydania/wypchnij.sh produkcja "$ZNACZNIK"
 elif [ ! -e "$WYDANIE_PRODUKCJI" ]; then
     # Wprost wskazany znacznik: produkcja normalnie bierze to, co stoi w przedsionku,
     # ale na świeżej maszynie przedsionka jeszcze nie ma i nie trzeba go podnosić.
