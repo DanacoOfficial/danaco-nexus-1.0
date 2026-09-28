@@ -51,6 +51,26 @@ def _values(command: list[str], name: str) -> list[str]:
 # --- polecenie CLI ------------------------------------------------------------------------------
 
 
+def test_cli_nie_czyta_ustawien_z_plikow(tmp_path: Path) -> None:
+    """``settings.json`` profilu i ``.claude`` projektu klienta nie wpływają na CLI (W2-16).
+
+    Z nich ``env.ANTHROPIC_BASE_URL`` wysyłał token subskrypcji pod dowolny adres, a ``hooks``
+    wykonywały polecenia — także w wywołaniach CLI poza piaskownicą (tłumaczenie, krótkie pytania).
+    """
+    from nexus import model_krotki
+    from nexus.tworczy import tlumaczenie
+
+    kod = RunOptions(mode="code", workspace=tmp_path)
+    polecenia = (
+        build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False),
+        build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False, options=kod),
+        model_krotki.polecenie_cli(Settings(), "pytanie"),
+        tlumaczenie.ClaudeTranslator(Settings(), "en").command("tekst"),
+    )
+    for polecenie in polecenia:
+        assert _option(polecenie, "--setting-sources") == "", polecenie
+
+
 def test_chat_command_enables_subagents_and_web(tmp_path: Path) -> None:
     command = build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False)
     assert _option(command, "--tools") == "ToolSearch,Agent,WebSearch,WebFetch"
