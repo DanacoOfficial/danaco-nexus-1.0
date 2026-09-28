@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import email
 import json
+import socket
 import uuid
+from email.message import EmailMessage
 from email.policy import default as default_policy
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -22,11 +25,14 @@ from nexus.mail import (
     MailNotConfigured,
     UnknownAccount,
     build_message,
+    host_publiczny,
     html_to_text,
     load_accounts,
     load_config,
     parse_message,
     reply_headers,
+    send_message,
+    sprawdz_serwer,
     utf7_decode,
     utf7_encode,
 )
@@ -349,6 +355,10 @@ def test_public_host_blocks_private_addresses() -> None:
     assert poczta_api._public_host("10.1.2.3", 443) is False
     assert poczta_api._public_host("169.254.169.254", 80) is False
     assert poczta_api._public_host("nie-istnieje.invalid", 80) is False
+    assert poczta_api._public_host("localhost", 993) is False
+    assert poczta_api._public_host("10.0.0.1", 465) is False
+    # Obrazy zdalne i serwery skrzynek sprawdza ta sama funkcja, co połączenia w nexus.mail.
+    assert poczta_api._public_host is host_publiczny
 
 
 # --- wiele kont i podpisy ---
@@ -533,3 +543,89 @@ def test_api_odlacza_skrzynke(
 def test_api_konta_wymagaja_naglowka_csrf(api: TestClient, mail_server: MailServer) -> None:  # noqa: F811
     assert api.post("/api/poczta/konta", json=KONTO).status_code == 403
     assert api.delete("/api/poczta/konta/biuro@danaco-group.pl").status_code == 403
+
+
+# --- serwery skrzynek wyłącznie pod adresami publicznymi (plan W3c pkt 3) ---
+
+ADRESY_NIEPUBLICZNE = ("127.0.0.1", "localhost", "10.0.0.1")
+TRASY_KONT = ("/api/poczta/konta/sprawdz", "/api/poczta/konta")
+
+
+@pytest.mark.parametrize("trasa", TRASY_KONT)
+@pytest.mark.parametrize("host", ADRESY_NIEPUBLICZNE)
+def test_konto_z_serwerem_niepublicznym_odrzucone_na_obu_trasach(
+    api: TestClient,  # noqa: F811
+    mail_server: MailServer,  # noqa: F811
+    biuro_settings: Settings,  # noqa: F811
+    trasa: str,
+    host: str,
+) -> None:
+    """Atrapa serwera przyjęłaby każde połączenie, więc 400 bierze się wyłącznie z kontroli adresu."""
+    plik = Path(biuro_settings.poczta_config_file)
+    plik.write_text("{}", encoding="utf-8")
+    for pola in ({"imap_host": host}, {"smtp_host": host}):
+        odpowiedz = api.post(trasa, json={**KONTO, "haslo": mail_server.password, **pola}, headers=HEADERS)
+        assert odpowiedz.status_code == 400, odpowiedz.text
+        assert "publicznego adresu" in odpowiedz.json()["detail"]
+    assert mail_server.logins == [], "z serwerem spoza internetu Nexus nie próbuje się nawet łączyć"
+    assert plik.read_text(encoding="utf-8") == "{}"
+
+
+@pytest.mark.parametrize("trasa", TRASY_KONT)
+def test_konto_na_porcie_spoza_poczty_odrzucone(
+    api: TestClient,  # noqa: F811
+    mail_server: MailServer,  # noqa: F811
+    trasa: str,
+) -> None:
+    for pola in ({"imap_port": 8080}, {"smtp_port": 22}, {"imap_port": 6379}):
+        odpowiedz = api.post(trasa, json={**KONTO, "haslo": mail_server.password, **pola}, headers=HEADERS)
+        assert odpowiedz.status_code == 400, odpowiedz.text
+        assert "nie jest portem poczty" in odpowiedz.json()["detail"]
+    assert mail_server.logins == []
+
+
+def test_zapisany_serwer_sprawdzany_przy_kazdym_polaczeniu(
+    api: TestClient,  # noqa: F811
+    mail_server: MailServer,  # noqa: F811
+    biuro_settings: Settings,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Nazwa sprawdzona przy zapisie może później wskazać sieć wewnętrzną — połączenie wtedy odpada."""
+    assert api.get("/api/poczta/foldery").status_code == 200
+    przed = list(mail_server.logins)
+    atrapa_dns = socket.getaddrinfo
+
+    def dns_po_zmianie(host: Any, port: Any, *args: Any, **kwargs: Any) -> Any:
+        if host == "mail.test":
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.5", port))]
+        return atrapa_dns(host, port, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", dns_po_zmianie)
+
+    odpowiedz = api.get("/api/poczta/foldery")
+    assert odpowiedz.status_code == 502
+    assert "publicznego adresu" in odpowiedz.json()["detail"]
+    wiadomosc = EmailMessage()
+    wiadomosc["To"] = "klient@example.pl"
+    wiadomosc.set_content("Treść")
+    with pytest.raises(MailError, match="publicznego adresu"):
+        send_message(load_config(biuro_settings), wiadomosc)
+    assert mail_server.logins == przed and mail_server.sent == []
+
+
+def test_skrzynki_nexusa_lacza_sie_z_publicznym_serwerem_poczty(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Skrzynki @nexus.mail.pl i konto noreply@ łączą się z mail.danaco-nexus.pl — adresem publicznym."""
+    prawdziwe = socket.getaddrinfo
+
+    def dns(host: Any, port: Any, *args: Any, **kwargs: Any) -> Any:
+        if host == "mail.danaco-nexus.pl":
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("5.39.69.152", port))]
+        return prawdziwe(host, port, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", dns)
+    for port in (993, 143, 465, 587, 25):
+        sprawdz_serwer("mail.danaco-nexus.pl", port)
+    with pytest.raises(MailError, match="nie jest portem poczty"):
+        sprawdz_serwer("mail.danaco-nexus.pl", 8080)
+    with pytest.raises(MailError, match="publicznego adresu"):
+        sprawdz_serwer("127.0.0.1", 465)

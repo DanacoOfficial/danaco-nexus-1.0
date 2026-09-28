@@ -8,8 +8,6 @@ użytkownik przyciskiem (``POST /api/poczta/wyslij/<id>`` z nagłówkiem CSRF).
 from __future__ import annotations
 
 import asyncio
-import ipaddress
-import socket
 import uuid
 from collections.abc import Callable
 from datetime import date
@@ -29,6 +27,7 @@ from nexus.api.files import _content_disposition
 from nexus.config import Settings
 from nexus.db import Database, StoredFile
 from nexus.mail import (
+    PORTY_POCZTY,
     Attachment,
     MailClient,
     MailConfig,
@@ -39,6 +38,7 @@ from nexus.mail import (
     attachment_part,
     build_message,
     check_account,
+    host_publiczny,
     is_configured,
     load_accounts,
     load_config,
@@ -202,10 +202,29 @@ class KontoBody(BaseModel):
 
 
 def _konto(payload: KontoBody) -> MailConfig:
-    """Konto z danych formularza; walidację prowadzi ta sama funkcja co przy odczycie pliku."""
+    """Konto z danych formularza; walidację prowadzi ta sama funkcja co przy odczycie pliku.
+
+    Z serwerami skrzynki łączy się maszyna Nexusa, więc oba muszą mieć adresy publiczne i porty
+    poczty — inaczej formularz sondowałby usługi na 127.0.0.1 i w sieci wewnętrznej. Nazwy są
+    rozwiązywane w DNS, dlatego trasy wołają tę funkcję w wątku.
+    """
     adres = payload.adres.strip() or payload.login.strip()
-    smtp_host = payload.smtp_host.strip() or payload.imap_host.strip()
+    imap_host = payload.imap_host.strip()
+    smtp_host = payload.smtp_host.strip() or imap_host
     smtp_port = payload.smtp_port or (465 if payload.smtp_security == "ssl" else 587)
+    for rodzaj, host, port in (("IMAP", imap_host, payload.imap_port), ("SMTP", smtp_host, smtp_port)):
+        if port not in PORTY_POCZTY:
+            dozwolone = ", ".join(str(numer) for numer in PORTY_POCZTY)
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                f"Port {rodzaj} {port} nie jest portem poczty (dozwolone: {dozwolone}).",
+            )
+        if not _public_host(host, port):
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                f"Serwer {rodzaj} {host} nie ma publicznego adresu w internecie — Nexus nie łączy się "
+                "z siecią lokalną ani z własną maszyną.",
+            )
     try:
         return account_from_dict(
             {
@@ -214,7 +233,7 @@ def _konto(payload: KontoBody) -> MailConfig:
                 "address": adres,
                 "name": payload.nazwa.strip(),
                 "label": payload.etykieta.strip() or adres,
-                "imap_host": payload.imap_host.strip(),
+                "imap_host": imap_host,
                 "imap_port": payload.imap_port,
                 "smtp_host": smtp_host,
                 "smtp_port": smtp_port,
@@ -238,7 +257,7 @@ def _biezace(settings: Settings, owner: uuid.UUID) -> list[MailConfig]:
 @router.post("/konta/sprawdz")
 async def check_mail_account(payload: KontoBody, request: Request) -> dict[str, Any]:
     """Sprawdza logowanie do skrzynki bez zapisywania czegokolwiek."""
-    config = _konto(payload)
+    config = await asyncio.to_thread(_konto, payload)
     try:
         wynik = await asyncio.to_thread(check_account, config)
     except MailError as error:
@@ -256,7 +275,7 @@ async def save_mail_account(
     na zepsuty, a przyczyną byłaby literówka w haśle.
     """
     settings = _settings(request)
-    config = _konto(payload)
+    config = await asyncio.to_thread(_konto, payload)
     try:
         await asyncio.to_thread(check_account, config)
     except MailError as error:
@@ -381,15 +400,9 @@ async def set_flag(payload: FlagBody, request: Request) -> dict[str, bool]:
 # --- zdalne obrazy (na życzenie użytkownika, przez Nexusa – bez ujawniania adresu IP) ---
 
 
-def _public_host(host: str, port: int) -> bool:
-    try:
-        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    except (socket.gaierror, UnicodeError):
-        return False
-    addresses = {info[4][0] for info in infos}
-    return bool(addresses) and all(
-        ipaddress.ip_address(address.split("%")[0]).is_global for address in addresses
-    )
+#: Czy nazwa rozwiązuje się wyłącznie na adresy publiczne — obrazy zdalne i serwery skrzynek
+#: (``_konto``). Samo sprawdzenie mieszka w ``nexus.mail``, który powtarza je przy każdym połączeniu.
+_public_host = host_publiczny
 
 
 def _allowed_url(url: str) -> bool:

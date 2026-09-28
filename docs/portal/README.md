@@ -260,7 +260,7 @@ NEXUS_PORTAL_MAIL_KONTO_PLIK=<katalog konfiguracji>/poczta-systemowa.json
   "smtp_host": "mail.danaco-nexus.pl", "smtp_port": 465, "smtp_security": "ssl"}`.
   Pusty `NEXUS_PORTAL_MAIL_KONTO_PLIK` oznacza `poczta-systemowa.json` obok pliku skrzynek administratora.
 - Serwer podaje się nazwą `mail.danaco-nexus.pl`, nie `127.0.0.1`: `nexus.mail` sprawdza nazwę
-  w certyfikacie.
+  w certyfikacie i łączy się wyłącznie z adresami publicznymi (`sprawdz_serwer`).
 - Konto systemowe jest osobno od skrzynek modułu Poczta — właściciel go tam nie widzi, a jego
   skrzynka domyślna się nie zmienia. Bez pliku konta poczta systemowa trafia do dziennika (z ostrzeżeniem),
   a nie do skrzynki właściciela.
