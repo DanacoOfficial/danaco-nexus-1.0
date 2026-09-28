@@ -253,3 +253,40 @@ def test_generator_buduje_indeks_z_listy_i_uwag_autorow(
     assert instrukcje.id_programu("python 3.12 / 3.13") == "python-3.12-3.13"
     assert instrukcje.id_programu("npx") == "node" and instrukcje.dziedziny["postgresql"] == "serwery"
     assert _instrukcja(nazwa="npm").data["instrukcja"] == "node"
+
+
+def test_generator_nie_dzieli_nazw_z_odstepem(tmp_path: Path) -> None:
+    """Rejestr ma nazwy z dopiskiem w nawiasie i wielowyrazowe — lista rozdziela polecenia spacją.
+
+    Wcześniej „platnosci-pl (npm)” rozpadało się na „platnosci-pl” i „(npm)”, a „(npm)” trafiało
+    do indeksu jako „npm” — skill bramek płatności przejmował polecenie npm od skilla node.
+    """
+    generator = _generator()
+    znane = {programy_serwera.klucz_polecenia(nazwa) for nazwa in ("mix credo", "elixir", "expert")}
+    assert generator.polecenia_wiersza("platnosci-pl (npm) platnosci-pl (php)") == [
+        "platnosci-pl (npm)",
+        "platnosci-pl (php)",
+    ]
+    assert generator.polecenia_wiersza("comfyui (wezly P2)") == ["comfyui (wezly P2)"]
+    assert generator.polecenia_wiersza("elixir mix credo expert", znane) == ["elixir", "mix credo", "expert"]
+    # Bez rejestru słowa zostają osobno — sklejanie tylko według znanych poleceń.
+    assert generator.polecenia_wiersza("elixir mix credo") == ["elixir", "mix", "credo"]
+
+    katalog = tmp_path / "skille"
+    _skill(katalog, "node", "npm install\n")
+    _skill(katalog, "platnosci-pl-biblioteki", "pnpm add w projekcie\n")
+    _skill(katalog, "elixir", "mix credo --strict\n")
+    (katalog / "lista.tsv").write_text(
+        "id\tdzial\tkatalog\tpolecenia\n"
+        "node\tkod\tkod/node\tnode npm\n"
+        "platnosci-pl-biblioteki\tweb\tzasoby/web-biblioteki\tplatnosci-pl (npm) platnosci-pl (php)\n"
+        "elixir\tkod\tkod/elixir\telixir mix credo expert\n",
+        encoding="utf-8",
+    )
+    lista = generator.wczytaj_liste(katalog / "lista.tsv")
+    indeks, _ostrzezenia = generator.zbuduj(katalog, lista, {}, znane)
+    polecenia = indeks["polecenia"]
+    assert polecenia["npm"] == "node"
+    assert polecenia["platnosci-pl-npm"] == polecenia["platnosci-pl-php"] == "platnosci-pl-biblioteki"
+    assert polecenia["mix-credo"] == "elixir"
+    assert not {"platnosci-pl", "mix", "credo"} & polecenia.keys()
