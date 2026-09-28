@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Kopiuje certyfikat mail.danaco-nexus.pl z magazynu Caddy dla Stalwarta i każe go przeładować
+# (plan przeprowadzki: Załącznik C). Instalowany jako /usr/local/sbin/danaco-poczta-cert;
+# uruchamia go danaco-poczta-cert.service (root), wyzwalana przez danaco-poczta-cert.path.
+#
+#   danaco-poczta-cert             kopia (gdy certyfikat się zmienił) i przeładowanie w Stalwarcie
+#   danaco-poczta-cert --sprawdz   co by zrobił, bez zmian
+#
+# Przeładowanie: stalwart-cli create action/ReloadTlsCertificates kontem administratora poczty
+# (hasło z pliku, login z zarzadzanie.env — oba zakłada zastosuj.sh). Gdy API nie odpowiada
+# albo konta jeszcze nie ma, skrypt restartuje usługę. Zatrzymanej usługi nie uruchamia.
+# Zmienne środowiska nadpisują ścieżki (próby na atrapie).
+set -euo pipefail
+
+NAZWA=${POCZTA_CERT_NAZWA:-mail.danaco-nexus.pl}
+ZRODLO=${POCZTA_CERT_ZRODLO:-/var/lib/caddy/certificates/acme-v02.api.letsencrypt.org-directory/$NAZWA}
+KONFIGURACJA=${POCZTA_KONFIGURACJA:-/danaco/poczta/konfiguracja}
+CEL=$KONFIGURACJA/tls
+KONTO=${POCZTA_KONTO:-danaco-poczta}
+USLUGA=${POCZTA_USLUGA:-danaco-poczta.service}
+CLI=${POCZTA_CLI:-/danaco/programy/bin/stalwart-cli}
+ADRES_API=${POCZTA_API:-http://127.0.0.1:8080}
+SPRAWDZ=0
+
+case "${1:-}" in
+	"") ;;
+	--sprawdz) SPRAWDZ=1 ;;
+	*)
+		echo "Użycie: danaco-poczta-cert [--sprawdz]" >&2
+		exit 2
+		;;
+esac
+
+blad() {
+	echo "danaco-poczta-cert: $*" >&2
+	exit 1
+}
+klucz_publiczny() { openssl pkey -pubin -in /dev/stdin -outform DER 2>/dev/null | sha256sum; }
+para_zgodna() {
+	[[ "$(openssl x509 -in "$1" -noout -pubkey | klucz_publiczny)" == "$(openssl pkey -in "$2" -pubout | klucz_publiczny)" ]]
+}
+
+crt=$ZRODLO/$NAZWA.crt
+key=$ZRODLO/$NAZWA.key
+[[ -s $crt && -s $key ]] || blad "brak certyfikatu albo klucza w $ZRODLO"
+
+# Caddy zapisuje .crt i .key osobno; jednostka .path rusza po pierwszym z nich. Czekamy, aż para
+# będzie zgodna, zamiast skopiować nowy certyfikat ze starym kluczem.
+for _ in $(seq 1 30); do
+	para_zgodna "$crt" "$key" && break
+	sleep 1
+done
+para_zgodna "$crt" "$key" || blad "klucz w $ZRODLO nie pasuje do certyfikatu (po 30 s)"
+
+if cmp -s "$crt" "$CEL/$NAZWA.crt" && cmp -s "$key" "$CEL/$NAZWA.key"; then
+	echo "certyfikat bez zmian: $(openssl x509 -noout -enddate -in "$crt")"
+	exit 0
+fi
+if ((SPRAWDZ)); then
+	echo "--sprawdz: skopiowałbym $crt i $NAZWA.key do $CEL (0600 $KONTO) i przeładował certyfikaty"
+	exit 0
+fi
+
+install -d -m 0700 -o "$KONTO" -g "$KONTO" "$CEL"
+install -m 0600 -o "$KONTO" -g "$KONTO" "$key" "$CEL/$NAZWA.key"
+install -m 0600 -o "$KONTO" -g "$KONTO" "$crt" "$CEL/$NAZWA.crt"
+echo "certyfikat skopiowany: $(openssl x509 -noout -enddate -in "$CEL/$NAZWA.crt")"
+
+systemctl is-active --quiet "$USLUGA" || {
+	echo "$USLUGA nie działa — Stalwart wczyta certyfikat przy starcie"
+	exit 0
+}
+przeladowano=0
+if [[ -x $CLI && -r $KONFIGURACJA/zarzadzanie.env ]]; then
+	# zarzadzanie.env: STALWART_USER i STALWART_HASLO_PLIK (bez hasła; zapisuje zastosuj.sh).
+	# shellcheck source=/dev/null
+	. "$KONFIGURACJA/zarzadzanie.env"
+	if [[ -n ${STALWART_USER:-} && -r ${STALWART_HASLO_PLIK:-} ]]; then
+		if STALWART_URL=$ADRES_API STALWART_USER=$STALWART_USER STALWART_PASSWORD=$(<"$STALWART_HASLO_PLIK") \
+			"$CLI" --no-color create action/ReloadTlsCertificates >/dev/null; then
+			przeladowano=1
+			echo "Stalwart przeładował certyfikaty (Action/ReloadTlsCertificates)"
+		fi
+	fi
+fi
+if ((!przeladowano)); then
+	echo "API Stalwarta niedostępne albo bez konta administratora — restart $USLUGA"
+	systemctl restart "$USLUGA"
+fi
