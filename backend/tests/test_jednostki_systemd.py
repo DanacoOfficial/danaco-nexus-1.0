@@ -1,0 +1,198 @@
+"""Jednostki systemd z szablonów: stary serwer dostaje dzisiejsze pliki, ns341156 — układ planu.
+
+Stary serwer czyta `deploy/systemd/danaco-nexus.target` przez dowiązanie do drzewa roboczego,
+a pozostałe jednostki ma jako kopie plików z `deploy/systemd`. Do końca przeprowadzki zostają
+one bez zmian, a szablony w `deploy/systemd/szablony` muszą z wartościami starego serwera dawać
+je co do bajtu — inaczej zmiana w jednym miejscu po cichu rozejdzie się z drugim.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import subprocess
+import sys
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+KORZEN = Path(__file__).resolve().parents[2]
+SYSTEMD = KORZEN / "deploy" / "systemd"
+RENDERER = SYSTEMD / "renderuj.py"
+WARTOSCI_STARE = KORZEN / "deploy" / "serwer" / "wartosci-danaco-server.env"
+WARTOSCI_NS341156 = KORZEN / "deploy" / "serwer" / "wartosci-ns341156.env"
+PRODUKCJA = "/danaco/nexus/aplikacja/produkcja"
+PRZEDSIONEK = "/danaco/nexus/aplikacja/przedsionek"
+
+
+def _renderer() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("renderuj_jednostki", RENDERER)
+    assert spec is not None and spec.loader is not None
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul
+
+
+def _uruchom(*argumenty: str, renderer: Path = RENDERER) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(renderer), *argumenty], capture_output=True, text=True, check=False
+    )
+
+
+def _oryginaly() -> list[Path]:
+    return sorted(p for p in SYSTEMD.iterdir() if p.suffix in {".service", ".timer", ".target"})
+
+
+def _zapis(jednostka: str) -> set[str]:
+    """Ścieżki ze wszystkich wierszy ReadWritePaths= jednostki."""
+    return {
+        sciezka
+        for wiersz in jednostka.splitlines()
+        if wiersz.startswith("ReadWritePaths=")
+        for sciezka in wiersz.removeprefix("ReadWritePaths=").split()
+    }
+
+
+def test_wartosci_starego_serwera_daja_obecne_jednostki(tmp_path: Path) -> None:
+    wynik = _uruchom("--wartosci", str(WARTOSCI_STARE), "--do", str(tmp_path), "--bez-naglowka")
+    assert wynik.returncode == 0, wynik.stderr
+
+    oryginaly = _oryginaly()
+    assert sorted(p.name for p in tmp_path.iterdir()) == [p.name for p in oryginaly]
+    for oryginal in oryginaly:
+        assert (tmp_path / oryginal.name).read_bytes() == oryginal.read_bytes(), (
+            f"szablony/{oryginal.name}.szablon rozszedł się z deploy/systemd/{oryginal.name}"
+        )
+
+    # To samo porównanie wbudowane w renderer (--sprawdz niczego nie zapisuje).
+    sprawdzenie = _uruchom(
+        "--wartosci", str(WARTOSCI_STARE), "--do", str(SYSTEMD), "--bez-naglowka", "--sprawdz"
+    )
+    assert sprawdzenie.returncode == 0, sprawdzenie.stdout[-2000:]
+
+
+def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
+    wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
+    assert wynik.returncode == 0, wynik.stderr
+    jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
+    uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
+    assert len(jednostki) == len(_oryginaly()) and len(uslugi) == 11
+
+    for nazwa, tekst in jednostki.items():
+        assert tekst.startswith("# Wygenerowano z szablonu deploy/systemd/szablony/"), nazwa
+        # Jednostki nie mogą zależeć od drzewa roboczego — przełączenie gałęzi zmieniałoby produkcję.
+        for obce in ("/danaco/projekty", "/danaco/nexus/repozytorium", "danaco-serwis", "danaco-projekty"):
+            assert obce not in tekst, f"{nazwa}: {obce}"
+        # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
+        assert not re.search(r"^[A-Za-z]+=[ \t]*$", tekst, re.MULTILINE), nazwa
+
+    for nazwa, tekst in uslugi.items():
+        wiersze = tekst.splitlines()
+        assert "User=danaco-nexus" in wiersze and "Group=danaco-nexus" in wiersze, nazwa
+        assert "Environment=LANG=C.UTF-8" in wiersze, nazwa
+        montowania = [w for w in wiersze if w.startswith("RequiresMountsFor=")]
+        assert montowania in ([], ["RequiresMountsFor=/danaco"]), nazwa
+
+    for nazwa in ("danaco-nexus-api.service", "danaco-nexus-worker.service"):
+        wiersze = uslugi[nazwa].splitlines()
+        assert f"WorkingDirectory={PRODUKCJA}/biezaca/backend" in wiersze, nazwa
+        assert any(w.startswith(f"ExecStart={PRODUKCJA}/biezaca/.venv/bin/python -m ") for w in wiersze)
+        assert f"EnvironmentFile={PRODUKCJA}/konfiguracja/nexus.env" in wiersze, nazwa
+        assert f"EnvironmentFile={PRODUKCJA}/konfiguracja/produkcja.env" in wiersze, nazwa
+        assert _zapis(uslugi[nazwa]) == {f"{PRODUKCJA}/dane", f"{PRODUKCJA}/logi", f"{PRODUKCJA}/uzytkownicy"}
+
+    for nazwa in ("danaco-nexus-przedsionek.service", "danaco-nexus-worker-przedsionek.service"):
+        wiersze = uslugi[nazwa].splitlines()
+        assert f"WorkingDirectory={PRZEDSIONEK}/wersja/backend" in wiersze, nazwa
+        assert any(w.startswith(f"ExecStart={PRZEDSIONEK}/wersja/.venv/bin/python -m ") for w in wiersze)
+        assert f"EnvironmentFile={PRZEDSIONEK}/konfiguracja/przedsionek.env" in wiersze, nazwa
+        assert f"Environment=HOME={PRZEDSIONEK}/dane" in wiersze, nazwa
+        # Przedsionek pisze tylko u siebie; z produkcji dostaje wyłącznie gniazda bazy i Valkey.
+        zapis = _zapis(uslugi[nazwa])
+        assert {f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi"} <= zapis, nazwa
+        assert zapis - {f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi"} <= {f"{PRODUKCJA}/dane/run"}, nazwa
+
+    konfiguracja = f"{PRODUKCJA}/konfiguracja"
+    assert f"hba_file={konfiguracja}/postgres/pg_hba.conf" in uslugi["danaco-nexus-postgres.service"]
+    assert f"valkey-server {konfiguracja}/valkey/valkey.conf" in uslugi["danaco-nexus-valkey.service"]
+    assert f"--config-path {konfiguracja}/qdrant/config.yaml" in uslugi["danaco-nexus-qdrant.service"]
+    assert f"--config {konfiguracja}/chmura/Caddyfile" in uslugi["danaco-nexus-chmura.service"]
+    for nazwa in ("danaco-nexus-chmura.service", "danaco-nexus-chmura-cron.service"):
+        assert f"{PRODUKCJA}/uzytkownicy/chmura" in _zapis(uslugi[nazwa]), nazwa
+
+    # Target uruchamia każdą usługę, która się do niego instaluje — od ns341156 także przedsionek.
+    target = jednostki["danaco-nexus.target"]
+    chciane = {j for w in target.splitlines() if w.startswith("Wants=") for j in w.split("=", 1)[1].split()}
+    do_targetu = {n for n, t in uslugi.items() if "WantedBy=danaco-nexus.target" in t.splitlines()}
+    assert {"danaco-nexus-przedsionek.service", "danaco-nexus-worker-przedsionek.service"} <= do_targetu
+    assert do_targetu <= chciane
+
+
+def test_renderer_odrzuca_to_co_daloby_zla_jednostke() -> None:
+    renderuj = _renderer()
+    wartosci = {"KONTO": "danaco-nexus", "JEZYK": "", "FLAGA": "tak"}
+
+    assert renderuj.renderuj("User=@KONTO@\n", wartosci) == "User=danaco-nexus\n"
+    # Wiersz warunkowy: pusta wartość go usuwa, niepusta zostawia bez znacznika.
+    assert renderuj.renderuj("A=1\n@?JEZYK@Environment=LANG=@JEZYK@\nB=2\n", wartosci) == "A=1\nB=2\n"
+    assert renderuj.renderuj("@?FLAGA@Wants=x.service\n", wartosci) == "Wants=x.service\n"
+
+    bledne = {
+        "User=@JEZYK@\n": "jest pusta",
+        "User=@BRAK@\n": "brak BRAK",
+        "  @?FLAGA@Wants=x.service\n": "na początku wiersza",
+        "User=@konto@\n": "nierozpoznany symbol @konto@",
+    }
+    for szablon, komunikat in bledne.items():
+        with pytest.raises(renderuj.BladSzablonu, match=komunikat):
+            renderuj.renderuj(szablon, wartosci)
+    with pytest.raises(renderuj.BladSzablonu, match="wyłącza go pusta wartość"):
+        renderuj.renderuj("@?FLAGA@Wants=x.service\n", {"FLAGA": "nie"})
+
+
+def test_pliki_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> None:
+    renderuj = _renderer()
+    stare = renderuj.wczytaj_wartosci(WARTOSCI_STARE)
+    nowe = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
+    assert set(stare) == set(nowe), "klucz dopisany tylko do jednego pliku wartości"
+
+    for plik, wartosci in ((WARTOSCI_STARE, stare), (WARTOSCI_NS341156, nowe)):
+        wypisz = f'for n in {" ".join(wartosci)}; do printf "%s=%s\\n" "$n" "${{!n}}"; done'
+        skrypt = f'set -euo pipefail; set -a; . "{plik}"; {wypisz}'
+        wynik = subprocess.run(["bash", "-c", skrypt], capture_output=True, text=True, check=False)
+        assert wynik.returncode == 0, wynik.stderr[-300:]
+        assert wynik.stdout.splitlines() == [f"{n}={w}" for n, w in wartosci.items()], plik.name
+
+    zly = tmp_path / "zly.env"
+    for tresc, komunikat in (
+        ("A=a b\n", "spoza"),
+        ('A="a"\n', "spoza"),
+        ("A=1\nA=2\n", "drugi raz"),
+        ("a=1\n", "oczekiwano"),
+    ):
+        zly.write_text(tresc, encoding="utf-8")
+        with pytest.raises(renderuj.BladSzablonu, match=komunikat):
+            renderuj.wczytaj_wartosci(zly)
+
+
+def test_renderer_nie_zapisuje_w_katalogu_oryginalow(tmp_path: Path) -> None:
+    """Zapis do deploy/systemd podmieniłby target, który stary serwer czyta przez dowiązanie."""
+    kopia = tmp_path / "systemd"
+    kopia.mkdir()
+    (kopia / "renderuj.py").write_bytes(RENDERER.read_bytes())
+    (kopia / "danaco-nexus.target").write_text("oryginał\n", encoding="utf-8")
+
+    wynik = _uruchom(
+        "--wartosci",
+        str(WARTOSCI_NS341156),
+        "--do",
+        str(kopia),
+        "--szablony",
+        str(SYSTEMD / "szablony"),
+        renderer=kopia / "renderuj.py",
+    )
+
+    assert wynik.returncode == 2 and "oryginały" in wynik.stderr, wynik.stderr
+    assert (kopia / "danaco-nexus.target").read_text(encoding="utf-8") == "oryginał\n"
+    assert sorted(p.name for p in kopia.iterdir()) == ["danaco-nexus.target", "renderuj.py"]

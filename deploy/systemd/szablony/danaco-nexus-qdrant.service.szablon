@@ -1,0 +1,25 @@
+[Unit]
+Description=Danaco Nexus — Qdrant (baza wiedzy, 127.0.0.1:6335)
+Documentation=file://@NEXUS_KOD@/README.md
+After=network.target
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+WorkingDirectory=@PRODUKCJA_DANE@/qdrant
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=/danaco/programy/qdrant/qdrant --config-path @KONFIGURACJA_USLUG@/qdrant/config.yaml
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRODUKCJA_DANE@/qdrant
+
+[Install]
+WantedBy=danaco-nexus.target
