@@ -169,6 +169,15 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Poprawiono
 
+- **Członek opłaconej Grupy widzi plan Grupa założyciela, a nie konto bez planu (28.09.2026).**
+  Świeżo przyjęty członek widział w module Płatności „Konto bez wykupionego planu”, „Wybierz
+  plan” i „Plan Osobisty”, choć serwer stosował już u niego limity planu Grupa. Teraz widzi
+  „Plan Grupa — opłaca założyciel <nazwa>”, grupę, datę „opłacony do”, wspólny zakres pracy
+  i zadania naraz oraz własne 2 GB; cennik jest tylko do wglądu, a pasek nad rozmową nie
+  proponuje zmiany planu. Kasa odmawia członkowi zakupu i zmiany planu oraz przedłużenia
+  dostępu (`409`, zanim cokolwiek trafi do Stripe) — wpłata trafiłaby na jego konto, z którego
+  w grupie nic nie schodzi. Po wyjściu z grupy albo wygaśnięciu planu założyciela wraca zwykły
+  widok własnego planu.
 - **Plik większy niż wolne miejsce nie przechodzi już przez limit przestrzeni (28.09.2026).**
   Wysyłka sprawdzała tylko, czy konto jest już pełne: konto z 2047 MB z 2048 przyjęło plik
   5 MB, a jeden plik mógł przekroczyć przydział planu nawet o 2 GB. Teraz zapis urywa się

@@ -1,5 +1,6 @@
 // Ekran „Moja subskrypcja”: stan planu, limity, faktury oraz zmiana planu i rezygnacja.
 // Zmiana planu i rezygnacja prowadzą do portalu rozliczeniowego Stripe — adres daje serwer.
+// Członek opłaconej grupy widzi plan Grupa założyciela, bez zmiany planu i bez zakupu.
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../api";
@@ -11,8 +12,11 @@ import {
   data,
   kwota,
   opisOkresu,
+  opisPrzestrzeni,
   platnosciApi,
+  zalozycielGrupy,
   type FakturaInfo,
+  type PlanGrupyInfo,
   type SubskrypcjaInfo,
 } from "./api";
 
@@ -96,6 +100,76 @@ function Faktury({ faktury, zajety, onOdswiez }: { faktury: FakturaInfo[]; zajet
   );
 }
 
+/** Plan członka opłaconej grupy: kto go opłaca, do kiedy, co jest wspólne, a co własne.
+ *
+ * Bez zmiany planu: dopóki konto jest w grupie, kasa nie przyjmie zakupu. Z grupy wychodzi
+ * się w sekcji Grupa. Własny plan opłacany osobno (sprzed wejścia do grupy) da się wypowiedzieć.
+ */
+function PlanGrupy({
+  grupa,
+  subskrypcja,
+  zajety,
+  onPortal,
+  onZrezygnuj,
+}: {
+  grupa: PlanGrupyInfo;
+  subskrypcja: SubskrypcjaInfo;
+  zajety: boolean;
+  onPortal: () => void;
+  onZrezygnuj: () => void;
+}) {
+  const { limity } = subskrypcja;
+  const wlasnyPlan = subskrypcja.ma_platny_plan && !subskrypcja.anuluj_na_koniec;
+  return (
+    <section className={KARTA}>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl">Plan {grupa.nazwa_planu}</h2>
+          <p className="mt-1 text-sm text-muted">
+            Opłaca założyciel {zalozycielGrupy(grupa)}
+            {grupa.nazwa ? ` · grupa „${grupa.nazwa}”` : ""}
+          </p>
+        </div>
+        {subskrypcja.ma_konto_stripe && (
+          <button type="button" className={OBRAMOWANY} disabled={zajety} onClick={onPortal}>
+            Zarządzaj płatnościami
+          </button>
+        )}
+      </header>
+      <dl className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+        <Pozycja etykieta="Opłacony do" wartosc={data(grupa.okres_do)} />
+        <Pozycja
+          etykieta="Twoja przestrzeń"
+          wartosc={limity.przestrzen_mb ? opisPrzestrzeni(limity.przestrzen_mb) : "—"}
+        />
+        <Pozycja etykieta="Zadania naraz w grupie" wartosc={String(limity.zadania_rownolegle)} />
+        <Pozycja etykieta="Największy plik" wartosc={`${limity.plik_mb} MB`} />
+      </dl>
+      <p className="mt-4 text-sm text-muted">
+        Zakres pracy i zadania naraz są wspólne dla całej grupy — przedłuża je założyciel. Przestrzeń
+        masz na własnym koncie. Dopóki jesteś w grupie, nie kupujesz ani nie zmieniasz własnego planu;
+        z grupy wyjdziesz w sekcji Grupa.
+      </p>
+      {wlasnyPlan && (
+        <div className="mt-5 border-t border-line pt-4">
+          <p className="text-sm text-muted">
+            Masz też własny plan {subskrypcja.nazwa_planu}, opłacany osobno — w grupie pracujesz na planie{" "}
+            {grupa.nazwa_planu}. Rezygnację potwierdzisz w rozliczeniach Stripe.
+          </p>
+          <button
+            type="button"
+            className={`${OBRAMOWANY} mt-3 text-danger`}
+            disabled={zajety}
+            onClick={onZrezygnuj}
+          >
+            Zrezygnuj z planu {subskrypcja.nazwa_planu}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function MojaSubskrypcja({
   subskrypcja,
   poZakupie = false,
@@ -125,10 +199,15 @@ export function MojaSubskrypcja({
     }
   }, []);
 
+  // Członek grupy bez własnych rozliczeń nie ma faktur ani za co ich dostać — pusta lista
+  // z zapowiedzią „pierwszej płatności” sugerowałaby zakup, którego w grupie nie robi.
+  const bezFaktur = Boolean(subskrypcja.grupa) && !subskrypcja.ma_konto_stripe;
+
   useEffect(() => {
+    if (bezFaktur) return;
     // Zaraz po zakupie faktura bywa jeszcze tylko w Stripe – wtedy pobieramy ją od razu.
     void wczytaj(poZakupie);
-  }, [wczytaj, poZakupie]);
+  }, [wczytaj, poZakupie, bezFaktur]);
 
   const zrezygnuj = async () => {
     setZajety(true);
@@ -145,60 +224,71 @@ export function MojaSubskrypcja({
   const limity = subskrypcja.limity;
   const rozliczenie = opisOkresu(subskrypcja.okres);
   const mozeZrezygnowac = subskrypcja.ma_platny_plan && !subskrypcja.anuluj_na_koniec;
+  const grupa = subskrypcja.grupa;
   return (
     <div className="space-y-4">
-      <section className={KARTA}>
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="font-heading text-xl">Plan {subskrypcja.nazwa_planu}</h2>
-            <p className="mt-1 text-sm text-muted">
-              {OPISY_STATUSU[subskrypcja.status] ?? subskrypcja.status}
-              {rozliczenie ? ` · ${rozliczenie}` : ""}
+      {grupa ? (
+        <PlanGrupy
+          grupa={grupa}
+          subskrypcja={subskrypcja}
+          zajety={zajety}
+          onPortal={onPortal}
+          onZrezygnuj={() => void zrezygnuj()}
+        />
+      ) : (
+        <section className={KARTA}>
+          <header className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="font-heading text-xl">Plan {subskrypcja.nazwa_planu}</h2>
+              <p className="mt-1 text-sm text-muted">
+                {OPISY_STATUSU[subskrypcja.status] ?? subskrypcja.status}
+                {rozliczenie ? ` · ${rozliczenie}` : ""}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={OBRAMOWANY} onClick={onZmienPlan}>
+                Zmień plan
+              </button>
+              <button
+                type="button"
+                className={`${PRZYCISK} bg-accent-fill text-on-accent hover:bg-accent-fill-hover`}
+                disabled={zajety || !subskrypcja.ma_konto_stripe}
+                onClick={onPortal}
+              >
+                Zarządzaj płatnościami
+              </button>
+            </div>
+          </header>
+          {subskrypcja.anuluj_na_koniec && (
+            <p className="mt-4 rounded-xl border border-warning/40 px-3.5 py-2.5 text-sm text-muted">
+              Plan kończy się {data(subskrypcja.okres_do)} i nie odnowi się. Do tego dnia wznowisz go
+              w rozliczeniach, bez ponownego zakupu.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className={OBRAMOWANY} onClick={onZmienPlan}>
-              Zmień plan
-            </button>
-            <button
-              type="button"
-              className={`${PRZYCISK} bg-accent-fill text-on-accent hover:bg-accent-fill-hover`}
-              disabled={zajety || !subskrypcja.ma_konto_stripe}
-              onClick={onPortal}
-            >
-              Zarządzaj płatnościami
-            </button>
-          </div>
-        </header>
-        {subskrypcja.anuluj_na_koniec && (
-          <p className="mt-4 rounded-xl border border-warning/40 px-3.5 py-2.5 text-sm text-muted">
-            Plan kończy się {data(subskrypcja.okres_do)} i nie odnowi się. Do tego dnia wznowisz go
-            w rozliczeniach, bez ponownego zakupu.
-          </p>
-        )}
-        <dl className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3">
-          <Pozycja etykieta="Okres od" wartosc={data(subskrypcja.okres_od)} />
-          <Pozycja etykieta="Okres do" wartosc={data(subskrypcja.okres_do)} />
-          <Pozycja etykieta="Największy plik" wartosc={`${limity.plik_mb} MB`} />
-        </dl>
-        {mozeZrezygnowac ? (
-          <div className="mt-5 border-t border-line pt-4">
-            <button type="button" className={`${OBRAMOWANY} text-danger`} disabled={zajety} onClick={() => void zrezygnuj()}>
-              Zrezygnuj z planu
-            </button>
-            <p className="mt-2 text-sm text-muted">
-              Rezygnację potwierdzasz w rozliczeniach Stripe. Plan działa do końca opłaconego okresu,
-              a dane zostają na koncie.
-            </p>
-          </div>
-        ) : (
-          !subskrypcja.ma_konto_stripe && (
-            <p className="mt-4 text-sm text-muted">
-              Rozliczenia otworzysz po pierwszym zakupie — tam zmienisz kartę, plan i zrezygnujesz.
-            </p>
-          )
-        )}
-      </section>
+          )}
+          <dl className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3">
+            <Pozycja etykieta="Okres od" wartosc={data(subskrypcja.okres_od)} />
+            <Pozycja etykieta="Okres do" wartosc={data(subskrypcja.okres_do)} />
+            <Pozycja etykieta="Największy plik" wartosc={`${limity.plik_mb} MB`} />
+          </dl>
+          {mozeZrezygnowac ? (
+            <div className="mt-5 border-t border-line pt-4">
+              <button type="button" className={`${OBRAMOWANY} text-danger`} disabled={zajety} onClick={() => void zrezygnuj()}>
+                Zrezygnuj z planu
+              </button>
+              <p className="mt-2 text-sm text-muted">
+                Rezygnację potwierdzasz w rozliczeniach Stripe. Plan działa do końca opłaconego okresu,
+                a dane zostają na koncie.
+              </p>
+            </div>
+          ) : (
+            !subskrypcja.ma_konto_stripe && (
+              <p className="mt-4 text-sm text-muted">
+                Rozliczenia otworzysz po pierwszym zakupie — tam zmienisz kartę, plan i zrezygnujesz.
+              </p>
+            )
+          )}
+        </section>
+      )}
 
       {blad && (
         <p role="alert" className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-2.5 text-sm text-muted">
@@ -206,14 +296,16 @@ export function MojaSubskrypcja({
         </p>
       )}
 
-      <Faktury
-        faktury={faktury}
-        zajety={zajety}
-        onOdswiez={() => {
-          void wczytaj(true);
-          onOdswiez();
-        }}
-      />
+      {!bezFaktur && (
+        <Faktury
+          faktury={faktury}
+          zajety={zajety}
+          onOdswiez={() => {
+            void wczytaj(true);
+            onOdswiez();
+          }}
+        />
+      )}
     </div>
   );
 }
