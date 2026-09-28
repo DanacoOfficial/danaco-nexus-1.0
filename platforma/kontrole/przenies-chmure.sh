@@ -41,9 +41,10 @@ LOGFILE=
 DOMENA="${NEXUS_CHMURA_DOMENA:-cloud.danaco-nexus.pl}"
 KONTO=danaco-nexus
 PHP_INI=
-FRANKENPHP=/danaco/programy/frankenphp/frankenphp
-PG_BIN=/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin
-PG_LIB=/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu
+# Usługi samego Nexusa na ns341156 leżą w /danaco/uslugi, poza katalogiem programów.
+FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
+PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
+PG_LIB=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
 HOST=danaco-nexus
 DZIENNIK=
 

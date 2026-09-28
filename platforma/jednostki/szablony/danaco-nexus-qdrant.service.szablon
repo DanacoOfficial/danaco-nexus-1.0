@@ -11,7 +11,7 @@ User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
 WorkingDirectory=@PRODUKCJA_DANE@/qdrant
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-ExecStart=/danaco/programy/@PROGRAMY_QDRANT@/qdrant --config-path @KONFIGURACJA_USLUG@/qdrant/config.yaml
+ExecStart=@PROGRAMY_QDRANT@/qdrant --config-path @KONFIGURACJA_USLUG@/qdrant/config.yaml
 Restart=on-failure
 RestartSec=5
 LimitNOFILE=65536
