@@ -79,6 +79,9 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   maskę programem `sam3` przez `run_program`, pokazuje nakładkę i pyta, czy pasuje. Osobny moduł
   „Wycinanie” robi to samo bez agenta (plik → kliknięcia → maska i podgląd, film: 12 klatek
   podglądu) i ma obok rozmowę, która dostaje plik i maskę jako załączniki.
+- **Pliki robocze agenta nie trafiają do rozmowy.** `run_program` ma pole `do_wgladu`: próby,
+  kanały i maski pośrednie agent ogląda w podglądach, a w rozmowie zostają tylko wyniki. Po
+  zaznaczeniu obiektu agent pokazuje maskę i czeka na potwierdzenie, zanim zmieni obraz.
 
 - **Pisanie do Nexusa w trakcie pracy (27.09.2026).** Wiadomość wysłana, gdy agent pracuje,
   nie dostaje już odmowy „Poprzednie zadanie jeszcze trwa”: trafia do agenta zaraz po
