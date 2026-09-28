@@ -56,11 +56,12 @@ https://stalw.art/docs/configuration/recovery-mode.
 | 4 | `upsert Account` (`name`, `domainId`) | `postmaster@`, `abuse@`, `dmarc@`, `tlsrpt@` w obu domenach, `noreply@danaco-nexus.pl` i `administrator@danaco-nexus.pl` (rola Admin, logowanie tylko z 127.0.0.1 i ::1); hasła `{"@plik": …}` z `/danaco/poczta/konfiguracja/hasla/<adres>` | https://stalw.art/docs/ref/object/account, https://stalw.art/docs/auth/principals/individual, https://stalw.art/docs/management/cli/create |
 | 5 | `upsert DkimSignature` (`selector`, `domainId`) | RSA-SHA256 `r202609` i Ed25519 `e202609` w obu domenach, klucze typu `File` z `/danaco/poczta/konfiguracja/dkim/<domena>/<selektor>.key` (W3b) | https://stalw.art/docs/ref/object/dkim-signature, https://stalw.art/docs/mta/authentication/dkim/sign |
 | 6 | `upsert MtaRoute` (`name`) | trasa `mx` z `ipLookupStrategy: v4Only` (do czasu PTR IPv6) i trasa `local` | https://stalw.art/docs/ref/object/mta-route, https://stalw.art/docs/mta/outbound/routing |
-| 7 | `upsert MtaInboundThrottle` (`description`) | klucz `authenticatedAs`: 100 adresatów / 1 h, 400 / 1 d; nowe skrzynki (lista `nowe-skrzynki`, 72 h): 30 / 1 d; tylko sesje zalogowane (`!is_empty(authenticated_as)`) — bez tego anonimowe sesje dzieliłyby jeden limit; przekroczenie → `451 4.4.5` | https://stalw.art/docs/ref/object/mta-inbound-throttle, https://stalw.art/docs/mta/outbound/rate-limit, https://stalw.art/docs/ref/expression/variable/mta-rcpt-to-variable, https://stalw.art/docs/configuration/expressions/functions |
-| 8 | `upsert MtaOutboundThrottle` (`description`) | wariant zapasowy limitu wiadomości 30 / 1 h i 200 / 1 d z kluczem `sender`, **wyłączony** (`enable: false`) — włączyć, jeśli próba pokaże, że limit z wiersza 7 liczy adresatów | https://stalw.art/docs/ref/object/mta-outbound-throttle, https://stalw.art/docs/ref/expression/variable/mta-queue-host-variable |
+| 7 | `upsert MtaInboundThrottle` (`description`) | klucz `authenticatedAs`: 100 adresatów / 1 h, 400 / 1 d; nowe skrzynki (lista `nowe-skrzynki`, 72 h): 30 / 1 d; tylko sesje zalogowane (`!is_empty(authenticated_as)`) — bez tego anonimowe sesje dzieliłyby jeden limit; `!is_empty(rcpt)` przenosi liczenie na etap RCPT (bez zmiennej adresata Stalwart liczy transakcje przy MAIL FROM); przekroczenie → `452` przy RCPT | https://stalw.art/docs/ref/object/mta-inbound-throttle, https://stalw.art/docs/mta/outbound/rate-limit, https://stalw.art/docs/ref/expression/variable/mta-rcpt-to-variable, https://stalw.art/docs/configuration/expressions/functions |
+| 8 | `upsert MtaOutboundThrottle` (`description`) | wariant zapasowy limitu wiadomości 30 / 1 h i 200 / 1 d z kluczem `sender`, **wyłączony** (`enable: false`) — wiersz 7 liczy adresatów (próba W3a), wariant zbędny, zostaje wyłączony | https://stalw.art/docs/ref/object/mta-outbound-throttle, https://stalw.art/docs/ref/expression/variable/mta-queue-host-variable |
 | 9 | `update MtaStageRcpt` | `maxRecipients` 100 | https://stalw.art/docs/ref/object/mta-stage-rcpt |
 | 10 | `update MtaStageData` | `maxMessageSize` 50 MiB (52 428 800 B) | https://stalw.art/docs/ref/object/mta-stage-data |
 | 11 | `update SystemSettings` | `defaultHostname` `mail.danaco-nexus.pl` (nie nazwa systemu), domyślna domena i certyfikat, MX do generowanych rekordów | https://stalw.art/docs/ref/object/system-settings |
+| 12 | `reconcile Tracer` (`path`) | jeden dziennik: plik `/danaco/poczta/logi/stalwart.log.<data>`, poziom `info`, rotacja dobowa; domyślny tracer pisze do `/var/log/stalwart`, a przy `ProtectSystem=strict` serwer nie zostawiał żadnych dzienników | https://stalw.art/docs/ref/object/tracer |
 
 Poza planem: `config.json` (https://stalw.art/docs/ref/object/data-store,
 https://stalw.art/docs/configuration), akcje `ReloadSettings`, `ReloadTlsCertificates`,
@@ -88,7 +89,7 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
 4. `allowedIps` hasła administratora w zapisie `127.0.0.1/32`, `::1/128`.
 5. `key_exists('nowe-skrzynki', authenticated_as)` — według dokumentacji pierwszym argumentem
    jest identyfikator magazynu, a lista `MemoryLookupKey` ma przestrzeń nazw `nowe-skrzynki`.
-   Kryterium: 31. adresat w dobie z nowej skrzynki dostaje `451 4.4.5`.
+   Kryterium: 31. adresat w dobie z nowej skrzynki dostaje odmowę przy RCPT.
 6. Czy `MtaInboundThrottle` z kluczem konta liczy adresatów (etap RCPT) czy wiadomości —
    od tego zależy włączenie wiersza 8.
 7. Zmienna `sender` w `match` limitu wychodzącego (lista zmiennych `MtaQueueHostVariable` ją ma).
@@ -105,6 +106,40 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
     zmienia przyjmowania połączeń. Gdyby Basic po HTTP nie działał: TLS na `management`
     (certyfikat `mail.danaco-nexus.pl`, `--url https://mail.danaco-nexus.pl:8080` z wpisem
     w `/etc/hosts`) albo klucz API (`--api-key`).
+
+### Wyniki na działającym serwerze (W3a, 28.09.2026, Stalwart 0.16.24, stalwart-cli 1.0.12)
+
+1. **Tak.** Start z samym `config.json` tworzy `MtaDeliverySchedule` (`remote`, `local`, `dsn`, `report`),
+   `MtaTlsStrategy` (`default`, `invalid-tls`), `MtaConnectionStrategy` (`default`) i cztery
+   `MtaVirtualQueue`; `MtaOutboundStrategy` wskazuje tylko istniejące nazwy (`mx`, `local`, …).
+   Próba: wiadomość lokalna doręczona, wiadomość na null MX (`example.com`) wróciła jako DSN
+   od `MAILER-DAEMON@danaco-nexus.pl` (kolejki `remote` i `dsn` działają).
+2. **Tak.** `matchOn: ["certificate"]` dopasowuje istniejący certyfikat: kolejne `zastosuj.sh`
+   aktualizują jeden obiekt. Zapas `"matchOn": "*"` **nie** działa jak „dowolny”: przy `Tracer`
+   utworzył drugi obiekt obok istniejącego — nie używać.
+3. Obie postaci loginu działają (`administrator@danaco-nexus.pl` i `administrator`);
+   `zastosuj.sh` zapisuje pełny adres.
+4. **Tak.** `allowedIps` `127.0.0.1/32`, `::1/128` przyjęte; administrator loguje się przez IMAP
+   z 127.0.0.1, z adresu publicznego serwer zrywa połączenie.
+5. **Tak.** `key_exists('nowe-skrzynki', authenticated_as)` działa z kluczem = pełny adres
+   (po `Action/ReloadLookupStores`): nowa skrzynka — 30 × `250`, 31. adresat `452`
+   (dziennik: `smtp.rate-limit-exceeded`, limit `[30, 86400000ms]`); zwykła skrzynka — 32 × `250`.
+6. **Bez zmiennej adresata — wiadomości (MAIL FROM), nie adresatów.** Plan z repozytorium
+   przepuszczał 102 adresatów w dwóch transakcjach. Po dodaniu `!is_empty(rcpt)` do `match`
+   limit liczy adresatów przy RCPT; wiersz 8 zbędny. Limity z tym samym kluczem mają osobne
+   kubełki (próba 5 / h i 8 / d: zwykła skrzynka — 5 adresatów, nowa (3 / d) — 3).
+7. **Tak (pośrednio).** Serwer sprawdza zmienne wyrażeń przy zapisie (nieznana zmienna →
+   `validationFailed: Invalid variable or constant`), a `sender` w wierszu 8 został przyjęty.
+   Samego limitu nie włączano.
+8. **Restart.** `Action/ReloadSettings` nie otwiera nowego nasłuchu ani nie zamyka usuniętego;
+   restart usługi tak (próba na 127.0.0.1:2525). Zmiana nasłuchów: `zastosuj.sh --restart`.
+9. **Nie jest ograniczony.** W trybie recovery Stalwart słucha wyłącznie na `*:8080` (bez SMTP
+   i IMAP); z zewnątrz zamyka go ufw (8080 nie jest przepuszczany).
+10. **Tak.** Klucze Ed25519 z `openssl genpkey` (PKCS#8) działają: wiadomość ma podpisy
+    `rsa-sha256 s=r202609` i `ed25519-sha256 s=e202609` (`d=danaco-nexus.pl`).
+11. **Tak.** Basic po HTTP na `management` (127.0.0.1:8080) działa w zwykłym trybie.
+    `/api/schema` wymaga logowania (401 bez niego), przekierowuje pod adres z wersją
+    i oddaje treść skompresowaną — `zastosuj.sh` pobiera go kontem administratora.
 
 ## Uwagi eksploatacyjne
 

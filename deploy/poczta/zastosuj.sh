@@ -135,6 +135,10 @@ fi
 KONFIGURACJA=$POCZTA/konfiguracja
 HASLA=$KONFIGURACJA/hasla
 ZARZADZANIE=$KONFIGURACJA/zarzadzanie.env
+HASLO_ADMINA=$HASLA/$LOGIN
+if [[ $LOGIN != *@* ]]; then
+	HASLO_ADMINA=$HASLA/$LOGIN@danaco-nexus.pl
+fi
 RUN_ENV=/run/danaco-poczta-recovery.env
 RUN_DODATEK=/run/systemd/system/${USLUGA}.d/zz-recovery.conf
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/poczta-zastosuj.XXXXXX")
@@ -166,7 +170,10 @@ czekaj_na_api() {
 krok "1. Plan $PLAN"
 plan_py sprawdz "$PLAN" | sed 's/^/   /'
 mapfile -t WYMAGANE < <(plan_py pliki "$PLAN")
-if curl -fsSL --max-time 10 -o "$TMP/schemat.json" "$API/api/schema" 2>/dev/null; then
+# /api/schema wymaga logowania, przekierowuje pod adres z wersją i oddaje treść skompresowaną.
+# Hasło przez -K z potoku, nie w argumentach procesu.
+if [[ -s $HASLO_ADMINA ]] && curl -fsSL --compressed --max-time 10 -o "$TMP/schemat.json" \
+	-K <(printf 'user = "%s:%s"\n' "$LOGIN" "$(<"$HASLO_ADMINA")") "$API/api/schema" 2>/dev/null; then
 	plan_py sprawdz --schemat "$TMP/schemat.json" "$PLAN" | sed 's/^/   zgodność ze schematem serwera: /'
 else
 	info "schemat serwera niedostępny ($API/api/schema) — kontrola pól dopiero przy stosowaniu"
@@ -202,10 +209,6 @@ for wpis in "${WYMAGANE[@]}"; do
 	fi
 done
 ((brakuje == 0)) || blad "brakuje plików wskazanych w planie (certyfikat: danaco-poczta-cert.service, DKIM: klucze z W3b)"
-HASLO_ADMINA=$HASLA/$LOGIN
-if [[ $LOGIN != *@* ]]; then
-	HASLO_ADMINA=$HASLA/$LOGIN@danaco-nexus.pl
-fi
 [[ -s $HASLO_ADMINA ]] || ((SPRAWDZ)) || blad "brak hasła administratora $HASLO_ADMINA (konto z planu)"
 
 # --- 3. Kontrola na sucho ---------------------------------------------------------------------
@@ -214,8 +217,14 @@ if ((SPRAWDZ)); then
 	if ((! ATRAPA)); then
 		info "usługa $USLUGA: $(systemctl is-active "$USLUGA" 2>/dev/null || true), $(systemctl is-enabled "$USLUGA" 2>/dev/null || true)"
 	fi
-	if plan_py renderuj --atrapy "$PLAN" | STALWART_URL=$API STALWART_USER=x STALWART_PASSWORD=x \
-		"$CLI" --no-color apply --stdin --dry-run 2>&1 | sed 's/^/   /'; then
+	# --dry-run pobiera schemat z serwera, a ten wymaga logowania: kontem administratora, gdy już
+	# jest (przed pierwszym --recovery serwer i tak nie odpowiada).
+	login_proby=x haslo_proby=-x
+	if [[ -s $HASLO_ADMINA ]]; then
+		login_proby=$LOGIN haslo_proby=$HASLO_ADMINA
+	fi
+	if plan_py renderuj --atrapy "$PLAN" | cli_jako "$login_proby" "$haslo_proby" apply --stdin --dry-run 2>&1 |
+		sed 's/^/   /'; then
 		info "plan przechodzi kontrolę stalwart-cli"
 	else
 		uwaga "stalwart-cli --dry-run nie przeszedł (serwer niedostępny albo błąd planu — wyżej)"
@@ -318,9 +327,11 @@ if ((ATRAPA)); then
 	info "(atrapa) pomijam"
 else
 	nasluchy=$(ss -ltnH)
-	for adres in '\]:25' '\]:465' '\]:587' '\]:993' '127.0.0.1:8080'; do
-		grep -q "${adres} " <<<"$nasluchy" || uwaga "brak nasłuchu ${adres//\\/} (nowe porty: --restart)"
+	# Gniazdo dwustosowe [::] ss pokazuje jako *:port.
+	for port in 25 465 587 993; do
+		grep -Eq "(\]|\*):$port " <<<"$nasluchy" || uwaga "brak nasłuchu [::]:$port (nowe porty: --restart)"
 	done
+	grep -q '127.0.0.1:8080 ' <<<"$nasluchy" || uwaga "brak nasłuchu 127.0.0.1:8080 (nowe porty: --restart)"
 	stalwart_porty=$(ss -ltnpH | grep '"stalwart"' | awk '{print $4}' | sed 's/.*://' | sort -un | paste -sd' ' -)
 	info "porty Stalwarta: $stalwart_porty"
 	for port in 443 143 110 995 4190; do

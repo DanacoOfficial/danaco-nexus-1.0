@@ -85,6 +85,12 @@ def test_limity_trasa_i_nazwa_hosta() -> None:
         # Bez warunku anonimowe sesje SMTP dzieliłyby jeden wspólny kubełek limitu.
         assert limit["key"] == {"authenticatedAs": True}
         assert "!is_empty(authenticated_as)" in limit["match"]["else"]
+        # Bez zmiennej adresata Stalwart liczy limit przy MAIL FROM (transakcje), nie przy RCPT.
+        assert "!is_empty(rcpt)" in limit["match"]["else"]
+    (dziennik,) = _operacja("Tracer")["value"].values()
+    assert _operacja("Tracer")["@type"] == "reconcile"
+    # Domyślne /var/log/stalwart jest tylko do odczytu przy ProtectSystem=strict.
+    assert dziennik["path"] == "/danaco/poczta/logi"
     assert all(not t["enable"] for t in _operacja("MtaOutboundThrottle")["value"].values())
     assert _operacja("MtaStageRcpt")["value"] == {"maxRecipients": {"else": "100"}}
     assert _operacja("MtaStageData")["value"] == {"maxMessageSize": {"else": str(50 * 1024 * 1024)}}
