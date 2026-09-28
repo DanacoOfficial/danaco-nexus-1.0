@@ -281,9 +281,7 @@ def test_dzialania_w_nieistniejacej_grupie_daja_404(
         ("post", "/api/grupa/zaproszenia", {"email": "ktos@example.com"}),
         ("delete", "/api/grupa", None),
     ):
-        odpowiedz = getattr(client, metoda)(
-            adres, headers=HEADERS, **({"json": tresc} if tresc else {})
-        )
+        odpowiedz = getattr(client, metoda)(adres, headers=HEADERS, **({"json": tresc} if tresc else {}))
         assert odpowiedz.status_code == 404, f"{adres}: {odpowiedz.text}"
 
 
@@ -299,9 +297,7 @@ async def test_miejsca_bierze_sie_z_oplaconej_subskrypcji(baza: Database) -> Non
 
     szef = await konto(baza, "szef@example.com")
     async with baza.session() as session:
-        session.add(
-            Subskrypcja(uzytkownik=str(szef), plan_kod=grupy.PLAN_GRUPY, okres="miesiac", miejsca=9)
-        )
+        session.add(Subskrypcja(uzytkownik=str(szef), plan_kod=grupy.PLAN_GRUPY, okres="miesiac", miejsca=9))
     assert await grupy.miejsca_grupy(baza, szef) == 9
 
 
@@ -360,7 +356,7 @@ async def test_czlonek_oplaconej_grupy_ma_limity_planu_grupa(baza: Database) -> 
 
     zalozyciel = await limity_uzytkownika(baza, str(szef))
     czlonek = await limity_uzytkownika(baza, str(pracownik))
-    assert zakres(zalozyciel) == (8, 10_240, True)
+    assert zakres(zalozyciel) == (8, 2_048, True)
     assert zakres(czlonek) == zakres(zalozyciel)
     assert czlonek.nazwa_planu == "Grupa"
     assert czlonek.probny is False
@@ -383,7 +379,7 @@ async def test_po_wygasnieciu_subskrypcji_grupy_czlonek_wraca_do_wlasnego_planu(
 
     _, szef, pracownik = await grupa_z_czlonkiem(baza)
     await subskrypcja(baza, pracownik, "pro", "aktywna")
-    assert zakres(await limity_uzytkownika(baza, str(pracownik))) == (8, 10_240, True)
+    assert zakres(await limity_uzytkownika(baza, str(pracownik))) == (8, 2_048, True)
 
     await zmien_status(baza, szef, "anulowana")
 
@@ -450,16 +446,17 @@ async def test_blad_chmury_jednego_konta_nie_zatrzymuje_uzgadniania_reszty(
     assert uzgodnione == [pracownik]
 
 
-def test_kasa_planu_grupowego_pozwala_wybrac_liczbe_miejsc() -> None:
-    """Bez tego 49 zł byłoby ceną całej grupy, a nie ceną za osobę — czyli czymś innym niż cennik."""
+def test_kasa_grupy_to_oplata_za_plan_i_za_miejsca() -> None:
+    """Cennik z 28.09.2026: Grupa = opłata jak za Pro + 49 zł za każdego użytkownika (min. 2)."""
     from nexus.platnosci.plany import pozycja_katalogu
-    from nexus.platnosci.uslugi import MIEJSC_MAX, MIEJSC_MIN, _pozycja_zakupu
+    from nexus.platnosci.uslugi import MIEJSC_MAX, MIEJSC_MIN, _pozycje_zakupu
 
     grupowy = pozycja_katalogu("zespol")
-    assert grupowy is not None
-    pozycja = _pozycja_zakupu(grupowy, "price_x")
-    assert pozycja["quantity"] == MIEJSC_MIN
-    assert pozycja["adjustable_quantity"] == {
+    assert grupowy is not None and grupowy.oplata_za_miejsce
+    plan, miejsca = _pozycje_zakupu(grupowy, "price_plan", "price_miejsce")
+    assert plan == {"price": "price_plan", "quantity": 1}
+    assert miejsca["price"] == "price_miejsce" and miejsca["quantity"] == MIEJSC_MIN == 2
+    assert miejsca["adjustable_quantity"] == {
         "enabled": True,
         "minimum": MIEJSC_MIN,
         "maximum": MIEJSC_MAX,
@@ -467,8 +464,49 @@ def test_kasa_planu_grupowego_pozwala_wybrac_liczbe_miejsc() -> None:
 
     osobisty = pozycja_katalogu("osobisty")
     assert osobisty is not None
-    jednoosobowa = _pozycja_zakupu(osobisty, "price_y")
-    assert jednoosobowa == {"price": "price_y", "quantity": 1}
+    assert _pozycje_zakupu(osobisty, "price_y") == [{"price": "price_y", "quantity": 1}]
+
+
+def test_miejsca_i_plan_z_subskrypcji_z_dwiema_pozycjami() -> None:
+    """Webhook liczy miejsca z pozycji ceny miejsca, a plan rozpoznaje po cenie planu.
+
+    Kolejność pozycji w subskrypcji nie ma znaczenia.
+    """
+    from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
+    from nexus.platnosci.uslugi import _ceny_subskrypcji, _miejsca_subskrypcji
+
+    ustawienia = UstawieniaPlatnosci(
+        stripe_klucz="sk_test_x", ceny="zespol:miesiac=price_plan;miejsca:miesiac=price_miejsce"
+    )
+    dane = {
+        "items": {
+            "data": [
+                {"price": {"id": "price_miejsce"}, "quantity": 3},
+                {"price": {"id": "price_plan"}, "quantity": 1},
+            ]
+        }
+    }
+    assert _miejsca_subskrypcji(dane, ustawienia.ceny_miejsc()) == 3
+    assert ustawienia.plan_dla_ceny("price_miejsce") is None
+    rozpoznane = [ustawienia.plan_dla_ceny(cena) for cena in _ceny_subskrypcji(dane)]
+    assert ("zespol", "miesiac") in rozpoznane
+    # Subskrypcja sprzed 28.09.2026: jedna pozycja z ceną za osobę.
+    stara = {"items": {"data": [{"price": {"id": "price_stara"}, "quantity": 4}]}}
+    assert _miejsca_subskrypcji(stara, ustawienia.ceny_miejsc()) == 4
+
+
+def test_grupa_bez_ceny_miejsca_nie_jest_do_kupienia() -> None:
+    from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
+    from nexus.platnosci.plany import do_kupienia, pozycja_katalogu
+
+    grupowy = pozycja_katalogu("zespol")
+    assert grupowy is not None
+    bez_miejsc = UstawieniaPlatnosci(stripe_klucz="sk_test_x", ceny="zespol:miesiac=price_plan")
+    z_miejscami = UstawieniaPlatnosci(
+        stripe_klucz="sk_test_x", ceny="zespol:miesiac=price_plan;miejsca:miesiac=price_miejsce"
+    )
+    assert not do_kupienia(grupowy, "miesiac", bez_miejsc, 24_900)
+    assert do_kupienia(grupowy, "miesiac", z_miejscami, 24_900)
 
 
 @pytest.mark.asyncio
