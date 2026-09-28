@@ -6,17 +6,22 @@ import asyncio
 import io
 import os
 import subprocess
+import threading
+import time
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
+from sqlalchemy import update
 
+from nexus.api import conversations
 from nexus.api.app import create_app
 from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
-from nexus.db import Base, Database
+from nexus.db import Base, Database, Run
 
 PASSWORD = "bardzo-tajne-haslo-2026"
 HEADERS = {"X-Nexus-Request": "1"}
@@ -195,6 +200,83 @@ def test_conversation_message_run_and_events(client: TestClient, settings: Setti
     assert client.delete(f"/api/conversations/{conversation['id']}", headers=HEADERS).json() == {"ok": True}
     assert not stored[0].exists()
     assert client.get(f"/api/conversations/{conversation['id']}").status_code == 404
+
+
+def _rozmowa_z_zadaniem(client: TestClient, settings: Settings) -> tuple[str, str]:
+    set_password(settings)
+    login(client)
+    rozmowa = client.post("/api/conversations", json={}, headers=HEADERS).json()
+    wyslana = client.post(
+        f"/api/conversations/{rozmowa['id']}/messages",
+        json={"text": "Postaw serwer podglądu"},
+        headers=HEADERS,
+    )
+    assert wyslana.status_code == 202, wyslana.text
+    return rozmowa["id"], wyslana.json()["run_id"]
+
+
+def _ustaw_przebieg(settings: Settings, run_id: str, **wartosci: object) -> None:
+    async def run() -> None:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            await session.execute(update(Run).where(Run.id == uuid.UUID(run_id)).values(**wartosci))
+        await database.close()
+
+    asyncio.run(run())
+
+
+def _przebieg(settings: Settings, run_id: str) -> tuple[str, bool]:
+    async def run() -> tuple[str, bool]:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            przebieg = await session.get(Run, uuid.UUID(run_id))
+            assert przebieg is not None
+            wynik = (przebieg.status, przebieg.cancel_requested)
+        await database.close()
+        return wynik
+
+    return asyncio.run(run())
+
+
+def test_usuniecie_rozmowy_anuluje_zadanie_z_kolejki(client: TestClient, settings: Settings) -> None:
+    rozmowa, _run_id = _rozmowa_z_zadaniem(client, settings)
+    assert client.delete(f"/api/conversations/{rozmowa}", headers=HEADERS).json() == {"ok": True}
+    assert client.get(f"/api/conversations/{rozmowa}").status_code == 404
+
+
+def test_usuniecie_rozmowy_zatrzymuje_trwajace_zadanie(client: TestClient, settings: Settings) -> None:
+    rozmowa, run_id = _rozmowa_z_zadaniem(client, settings)
+    _ustaw_przebieg(settings, run_id, status="running")
+
+    def proces_roboczy() -> None:
+        # Atrapa procesu roboczego: po prośbie o anulowanie zamyka przebieg jak `AgentRunner`.
+        for _ in range(200):
+            if _przebieg(settings, run_id)[1]:
+                _ustaw_przebieg(settings, run_id, status="cancelled")
+                return
+            time.sleep(0.05)
+
+    watek = threading.Thread(target=proces_roboczy)
+    watek.start()
+    odpowiedz = client.delete(f"/api/conversations/{rozmowa}", headers=HEADERS)
+    watek.join(15)
+    assert odpowiedz.json() == {"ok": True}
+    assert client.get(f"/api/conversations/{rozmowa}").status_code == 404
+
+
+def test_usuniecie_rozmowy_gdy_zadanie_jeszcze_sie_zatrzymuje(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(conversations, "ZATRZYMANIE_PRZED_USUNIECIEM_S", 0.3)
+    monkeypatch.setattr(conversations, "ZATRZYMANIE_CO_S", 0.05)
+    rozmowa, run_id = _rozmowa_z_zadaniem(client, settings)
+    _ustaw_przebieg(settings, run_id, status="running")
+    odpowiedz = client.delete(f"/api/conversations/{rozmowa}", headers=HEADERS)
+    assert odpowiedz.status_code == 409
+    assert "jeszcze się zatrzymuje" in odpowiedz.json()["detail"]
+    # Prośba o zatrzymanie już poszła: proces roboczy zakończy zadanie, a rozmowa zostaje.
+    assert _przebieg(settings, run_id) == ("running", True)
+    assert client.get(f"/api/conversations/{rozmowa}").status_code == 200
 
 
 def test_upload_limit(client: TestClient, settings: Settings) -> None:
