@@ -110,7 +110,9 @@
 .zastosowania-lista .kropka--praca { margin-left: 0; }
 /* Katalog narzędzi (/portal/narzedzia): te same kafle bez ikony, z przykładowym poleceniem. */
 .katalog-lista { margin-top: var(--space-8); }
-.katalog-lista li { grid-template-columns: 1fr; gap: var(--space-2); }
+/* minmax(0, 1fr) i overflow-wrap: długie nazwy programów i poleceń bez spacji nie rozpychają
+   kafla poza ekran telefonu (kontrola przewijania w poziomie, 320–390 px). */
+.katalog-lista li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
 .katalog-lista h3 { font: var(--text-style-title); font-size: var(--font-size-lg); line-height: var(--font-line-height-snug); }
 .katalog-przyklad { font-style: italic; }
 .katalog-spis { margin-top: var(--space-8); }
@@ -302,7 +304,7 @@ html:not(.js) .kalkulator, html:not(.js) .formularz[data-kontakt] { display: non
   .bok { position: static; max-height: none; overflow: visible; }
 }
 @media (max-width: 767px) {
-  .zasady-rodziny, .roznice__siatka, .zastosowania-lista, .lista-wpisow, .lista-wpisow--dwie { grid-template-columns: 1fr; }
+  .zasady-rodziny, .roznice__siatka, .zastosowania-lista, .lista-wpisow, .lista-wpisow--dwie { grid-template-columns: minmax(0, 1fr); }
   .produkt__akcje .przycisk { width: 100%; }
   .produkt--wkrotce .plakietka { position: static; align-self: flex-start; margin-bottom: var(--space-4); }
   .sasiedzi { grid-template-columns: 1fr; }
