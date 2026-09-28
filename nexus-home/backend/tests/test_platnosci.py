@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import uuid
-from collections.abc import Iterator, Mapping
+from collections.abc import Awaitable, Callable, Iterator, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl
 
 import httpx
 import pytest
@@ -24,7 +26,7 @@ from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings, get_settings
 from nexus.db import ADMIN_OWNER, Database
 from nexus.platnosci import kredyty
-from nexus.platnosci.klient import KlientHttpStripe, koduj_formularz
+from nexus.platnosci.klient import BladStripe, KlientHttpStripe, koduj_formularz
 from nexus.platnosci.konfiguracja import (
     UstawieniaPlatnosci,
     adresy_powrotu,
@@ -37,6 +39,7 @@ from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_sprzedazy
 from nexus.platnosci.uprawnienia import LimitPrzekroczony, limity_planu, sprawdz_limit
 from nexus.platnosci.uslugi import subskrypcja_uzytkownika
 from nexus.platnosci.zdarzenia import POMINIETE_CENA_NEXUSA, POMINIETE_OBCE
+from nexus.portal.konta import utworz_konto
 
 PASSWORD = "bardzo-tajne-haslo-2026"
 HEADERS = {"X-Nexus-Request": "1"}
@@ -126,6 +129,11 @@ class AtrapaStripe:
         self.portale: list[tuple[str, str]] = []
         self.przeplywy: list[dict[str, Any]] = []
         self.utworzeni_klienci: list[str] = []
+        # Klienci Stripe po identyfikatorze — stan, który widziałby panel Stripe.
+        self.klienci: dict[str, dict[str, Any]] = {}
+        self.pobrani_klienci: list[str] = []
+        self.aktualizacje_klientow: list[tuple[str, str, str]] = []
+        self.blad_aktualizacji: BladStripe | None = None
         self.faktury: list[dict[str, Any]] = [faktura_stripe()]
         self.subskrypcja = subskrypcja_stripe()
         self.kupony = {
@@ -155,7 +163,31 @@ class AtrapaStripe:
 
     async def utworz_klienta(self, email: str, nazwa: str, metadane: Mapping[str, str]) -> dict[str, Any]:
         self.utworzeni_klienci.append(nazwa)
-        return {"id": KLIENT_STRIPE, "email": email, "metadata": dict(metadane)}
+        # Jak KlientHttpStripe: pustej wartości nie wysyła, więc Stripe zapisuje brak (null).
+        klient = {
+            "id": KLIENT_STRIPE,
+            "email": email or None,
+            "name": nazwa or None,
+            "metadata": dict(metadane),
+        }
+        self.klienci[KLIENT_STRIPE] = klient
+        return dict(klient)
+
+    async def pobierz_klienta(self, identyfikator: str) -> dict[str, Any]:
+        self.pobrani_klienci.append(identyfikator)
+        if identyfikator not in self.klienci:
+            raise BladStripe(f"No such customer: '{identyfikator}'", 400)
+        return dict(self.klienci[identyfikator])
+
+    async def aktualizuj_klienta(
+        self, identyfikator: str, email: str = "", nazwa: str = ""
+    ) -> dict[str, Any]:
+        if self.blad_aktualizacji is not None:
+            raise self.blad_aktualizacji
+        self.aktualizacje_klientow.append((identyfikator, email, nazwa))
+        klient = self.klienci.setdefault(identyfikator, {"id": identyfikator})
+        klient.update({pole: wartosc for pole, wartosc in (("email", email), ("name", nazwa)) if wartosc})
+        return dict(klient)
 
     async def utworz_sesje_checkout(self, dane: Mapping[str, Any]) -> dict[str, Any]:
         self.sesje_checkout.append(dict(dane))
@@ -396,6 +428,282 @@ def test_portal_po_zakupie(client: TestClient, settings: Settings, atrapa: Atrap
     assert odpowiedz.status_code == 200
     assert odpowiedz.json()["url"].startswith("https://billing.stripe.test/")
     assert atrapa.portale[-1][0] == KLIENT_STRIPE
+
+
+# --- Klient Stripe z adresem e-mail i nazwą konta ---------------------------------------------
+
+HASLO_KUPUJACEGO = "Haslo-Kupujacego-2026!"
+ADRES_KUPUJACEGO = "jan@example.com"
+
+
+def konto_kupujacego(settings: Settings, nazwa: str = "", firma: str = "") -> str:
+    """Konto portalu z hasłem, które loguje się do aplikacji; zwraca klucz subskrypcji konta."""
+
+    async def run() -> str:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                konto = await utworz_konto(
+                    session, ADRES_KUPUJACEGO, HASLO_KUPUJACEGO, name=nazwa, company=firma
+                )
+                return str(konto.id)
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def zaloguj_kupujacego(client: TestClient, settings: Settings) -> None:
+    """Loguje konto portalu; bez hasła administratora logowanie kończy się odpowiedzią 503."""
+    zaloguj(client, settings)
+    client.cookies.clear()
+    odpowiedz = client.post(
+        "/api/auth/login", json={"username": ADRES_KUPUJACEGO, "password": HASLO_KUPUJACEGO}, headers=HEADERS
+    )
+    assert odpowiedz.status_code == 200, odpowiedz.text
+
+
+def klient_z_wczesniejszej_wersji(
+    settings: Settings,
+    atrapa: AtrapaStripe,
+    konto: str,
+    email: str | None = None,
+    nazwa: str = "",
+    **pola: Any,
+) -> None:
+    """Konto, któremu kasa założyła już klienta Stripe: rekord subskrypcji i klient w atrapie.
+
+    Stan domyślny to klient z wcześniejszej wersji kasy: bez adresu, z kluczem konta jako nazwą.
+    """
+
+    async def run() -> None:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                dane = {"uzytkownik": konto, "plan_kod": "osobisty", "stripe_customer_id": KLIENT_STRIPE}
+                session.add(Subskrypcja(**(dane | pola)))
+        finally:
+            await database.close()
+
+    asyncio.run(run())
+    atrapa.klienci[KLIENT_STRIPE] = {"id": KLIENT_STRIPE, "email": email, "name": nazwa or konto}
+
+
+def kup_plan(client: TestClient, okres: str = "miesiac") -> dict[str, Any]:
+    odpowiedz = client.post("/api/platnosci/checkout", json={"plan": "pro", "okres": okres}, headers=HEADERS)
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    return odpowiedz.json()
+
+
+@pytest.mark.parametrize(
+    ("nazwa", "firma", "nabywca"),
+    [
+        ("Jan Kowalski", "Kowalski Studio", "Kowalski Studio"),
+        ("Jan Kowalski", "", "Jan Kowalski"),
+        ("", "", None),
+    ],
+)
+def test_nowy_klient_stripe_ma_adres_i_nazwe_konta(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe, nazwa: str, firma: str, nabywca: str | None
+) -> None:
+    """Klient Stripe dostaje adres konta, a jako nazwę nabywcy firmę albo — bez niej — nazwę konta.
+
+    Stripe drukuje tę nazwę na fakturze i pokazuje w portalu rozliczeniowym, więc klucz konta
+    (identyfikator UUID) nie może jej zastępować, nawet gdy konto nie ma ani nazwy, ani firmy.
+    """
+    konto = konto_kupujacego(settings, nazwa, firma)
+    zaloguj_kupujacego(client, settings)
+    kup_plan(client)
+    klient = atrapa.klienci[KLIENT_STRIPE]
+    assert (klient["email"], klient["name"]) == (ADRES_KUPUJACEGO, nabywca)
+    assert klient["metadata"] == {"uzytkownik": konto}
+    sesja = atrapa.sesje_checkout[-1]
+    assert (sesja["customer"], sesja["client_reference_id"]) == (KLIENT_STRIPE, konto)
+    # Świeży klient ma komplet danych — nie ma czego odczytywać ani uzupełniać.
+    assert atrapa.pobrani_klienci == [] and atrapa.aktualizacje_klientow == []
+
+
+def test_klient_bez_adresu_dostaje_go_przy_nastepnym_zakupie(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Klient bez adresu i z kluczem konta jako nazwą zostaje uzupełniony raz, bez zakładania nowego."""
+    konto = konto_kupujacego(settings, "Jan Kowalski")
+    klient_z_wczesniejszej_wersji(settings, atrapa, konto)
+    zaloguj_kupujacego(client, settings)
+
+    kup_plan(client)
+    assert atrapa.utworzeni_klienci == []
+    assert atrapa.aktualizacje_klientow == [(KLIENT_STRIPE, ADRES_KUPUJACEGO, "Jan Kowalski")]
+    assert atrapa.klienci[KLIENT_STRIPE]["email"] == ADRES_KUPUJACEGO
+    assert atrapa.sesje_checkout[-1]["customer"] == KLIENT_STRIPE
+
+    # Przy kolejnym zakupie klient ma już dane: jest odczyt, nie ma drugiej zmiany.
+    kup_plan(client, "rok")
+    assert atrapa.pobrani_klienci == [KLIENT_STRIPE, KLIENT_STRIPE]
+    assert len(atrapa.aktualizacje_klientow) == 1
+
+
+def test_zmiana_planu_tez_uzupelnia_klienta(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Opłacony plan zmienia się w portalu rozliczeniowym, a to też zakup — klient dostaje adres i tu."""
+    konto = konto_kupujacego(settings, "Jan Kowalski")
+    klient_z_wczesniejszej_wersji(
+        settings,
+        atrapa,
+        konto,
+        plan_kod="pro",
+        okres="miesiac",
+        status="aktywna",
+        stripe_subscription_id=SUBSKRYPCJA_STRIPE,
+    )
+    zaloguj_kupujacego(client, settings)
+    assert kup_plan(client, "rok")["tryb"] == "portal"
+    assert atrapa.przeplywy[-1]["type"] == "subscription_update_confirm"
+    assert atrapa.aktualizacje_klientow == [(KLIENT_STRIPE, ADRES_KUPUJACEGO, "Jan Kowalski")]
+    assert atrapa.utworzeni_klienci == [] and atrapa.sesje_checkout == []
+
+
+@pytest.mark.parametrize(
+    ("email", "nazwa", "zmiana"),
+    [
+        # Adres wpisany w kasie albo w portalu rozliczeniowym zostaje; klucz konta ustępuje nazwie.
+        ("ksiegowosc@example.com", "", ("", "Jan Kowalski")),
+        # Nazwa ustawiona w portalu rozliczeniowym też zostaje — dochodzi tylko brakujący adres.
+        (None, "Biuro Rachunkowe Nowak", (ADRES_KUPUJACEGO, "")),
+        # Komplet danych: bez zmiany.
+        ("ksiegowosc@example.com", "Biuro Rachunkowe Nowak", None),
+    ],
+)
+def test_uzupelnienie_nie_nadpisuje_danych_klienta(
+    client: TestClient,
+    settings: Settings,
+    atrapa: AtrapaStripe,
+    email: str | None,
+    nazwa: str,
+    zmiana: tuple[str, str] | None,
+) -> None:
+    konto = konto_kupujacego(settings, "Jan Kowalski")
+    klient_z_wczesniejszej_wersji(settings, atrapa, konto, email, nazwa)
+    zaloguj_kupujacego(client, settings)
+    kup_plan(client)
+    assert atrapa.aktualizacje_klientow == ([] if zmiana is None else [(KLIENT_STRIPE, *zmiana)])
+
+
+def test_konto_wlasciciela_zaklada_klienta_jak_dotad(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Właściciel instalacji nie ma konta w portalu, więc nie ma adresu ani nazwy do przekazania.
+
+    Klient powstaje jak dotąd — bez adresu, z kluczem konta jako nazwą — a kolejny zakup
+    nie odczytuje go ani nie uzupełnia.
+    """
+    zaloguj(client, settings)
+    kup_plan(client)
+    kup_plan(client, "rok")
+    assert atrapa.utworzeni_klienci == [KONTO_ADMINA]
+    klient = atrapa.klienci[KLIENT_STRIPE]
+    assert (klient["email"], klient["name"]) == (None, KONTO_ADMINA)
+    assert atrapa.pobrani_klienci == [] and atrapa.aktualizacje_klientow == []
+    assert [sesja["customer"] for sesja in atrapa.sesje_checkout] == [KLIENT_STRIPE, KLIENT_STRIPE]
+
+
+def test_konto_probne_nie_przekazuje_adresu_technicznego(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Adres konta próbnego jest techniczny i nie odbiera poczty, więc nie trafia do Stripe."""
+    zaloguj(client, settings)
+    client.cookies.clear()
+    assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    kup_plan(client)
+    konto = atrapa.sesje_checkout[-1]["client_reference_id"]
+    assert konto != KONTO_ADMINA
+    assert atrapa.utworzeni_klienci == [konto]
+    assert atrapa.klienci[KLIENT_STRIPE]["email"] is None
+
+
+def test_blad_uzupelnienia_nie_zatrzymuje_zakupu(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Uzupełnienie danych klienta nie jest warunkiem płatności; błąd Stripe trafia do dziennika."""
+    konto = konto_kupujacego(settings, "Jan Kowalski")
+    klient_z_wczesniejszej_wersji(settings, atrapa, konto)
+    atrapa.blad_aktualizacji = BladStripe("Invalid email address", 400)
+    zaloguj_kupujacego(client, settings)
+    with caplog.at_level(logging.WARNING, logger="nexus.platnosci.uslugi"):
+        kup_plan(client)
+    assert atrapa.sesje_checkout[-1]["customer"] == KLIENT_STRIPE
+    wpisy = [wpis.getMessage() for wpis in caplog.records if wpis.name == "nexus.platnosci.uslugi"]
+    assert any(KLIENT_STRIPE in wpis for wpis in wpisy)
+    # W dzienniku jest identyfikator klienta, nie adres konta.
+    assert not any(ADRES_KUPUJACEGO in wpis for wpis in wpisy)
+
+
+# Metoda, ścieżka i pola formularza jednego żądania wysłanego przez klienta HTTP Stripe.
+ZadanieHttp = tuple[str, str, list[tuple[str, str]]]
+
+
+def zadania_http(praca: Callable[[KlientHttpStripe], Awaitable[None]]) -> list[ZadanieHttp]:
+    """Żądania, które ``KlientHttpStripe`` wysłał w trakcie ``praca`` (atrapa transportu, bez sieci)."""
+    zadania: list[ZadanieHttp] = []
+
+    def obsluz(zadanie: httpx.Request) -> httpx.Response:
+        zadania.append((zadanie.method, zadanie.url.path, parse_qsl(zadanie.read().decode())))
+        return httpx.Response(200, json={"id": "cus_1", "object": "customer", "url": "https://stripe.test/x"})
+
+    ustawienia = UstawieniaPlatnosci(stripe_klucz=KLUCZ_TESTOWY, api_url="https://stripe.test/v1")
+
+    async def run() -> None:
+        klient = KlientHttpStripe(ustawienia, transport=httpx.MockTransport(obsluz))
+        try:
+            await praca(klient)
+        finally:
+            await klient.zamknij()
+
+    asyncio.run(run())
+    return zadania
+
+
+def test_klient_http_wysyla_post_formularzem() -> None:
+    """POST do Stripe idzie formularzem, a pola zagnieżdżone są spłaszczone jak w API Stripe.
+
+    Lista par podana jako ``data=`` szła w httpx 0.28 jako surowy strumień, a AsyncClient
+    zgłaszał RuntimeError — żaden POST (klient, Checkout, portal) nie dochodził do Stripe.
+    """
+
+    async def praca(klient: KlientHttpStripe) -> None:
+        await klient.utworz_klienta("anna@example.com", "Nowak Studio", {"uzytkownik": "konto-1"})
+        await klient.utworz_sesje_checkout(
+            {"mode": "payment", "line_items": [{"price": "price_1", "quantity": 1}]}
+        )
+
+    assert zadania_http(praca) == [
+        (
+            "POST",
+            "/v1/customers",
+            [("metadata[uzytkownik]", "konto-1"), ("email", "anna@example.com"), ("name", "Nowak Studio")],
+        ),
+        (
+            "POST",
+            "/v1/checkout/sessions",
+            [("mode", "payment"), ("line_items[0][price]", "price_1"), ("line_items[0][quantity]", "1")],
+        ),
+    ]
+
+
+def test_klient_http_odczytuje_i_uzupelnia_klienta() -> None:
+    """Odczyt i zmiana klienta idą na ``/customers/{id}``; pusta wartość zmiany nie trafia do Stripe."""
+
+    async def praca(klient: KlientHttpStripe) -> None:
+        await klient.pobierz_klienta("cus_1")
+        await klient.aktualizuj_klienta("cus_1", ADRES_KUPUJACEGO, "Kowalski Studio")
+        await klient.aktualizuj_klienta("cus_1", nazwa="Kowalski Studio")
+
+    assert zadania_http(praca) == [
+        ("GET", "/v1/customers/cus_1", []),
+        ("POST", "/v1/customers/cus_1", [("email", ADRES_KUPUJACEGO), ("name", "Kowalski Studio")]),
+        ("POST", "/v1/customers/cus_1", [("name", "Kowalski Studio")]),
+    ]
 
 
 def test_webhook_bez_podpisu_odrzucony(client: TestClient) -> None:
