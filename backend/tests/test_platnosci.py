@@ -883,15 +883,15 @@ def test_cennik_podaje_kredyty_i_okres_probny(client: TestClient, settings: Sett
     """Cennik niesie jedyny egzekwowany limit planu i warunki okresu próbnego."""
     zaloguj(client, settings)
     plany = {pozycja["kod"]: pozycja for pozycja in client.get("/api/platnosci/plany").json()["plany"]}
-    assert plany["osobisty"]["kredyty_okresowo"] == 2_000
+    assert plany["osobisty"]["kredyty_okresowo"] == 4_000
     assert plany["pro"]["kredyty_okresowo"] == 20_000
-    assert plany["zespol"]["kredyty_okresowo"] == 60_000
+    assert plany["zespol"]["kredyty_okresowo"] == 20_000
     # Okres próbny ma tylko najniższy plan; cennik publiczny podaje to samo co moduł.
     assert plany["osobisty"]["okres_probny_dni"] == 7
     assert plany["pro"]["okres_probny_dni"] == 0
     publiczny = {pozycja["kod"]: pozycja for pozycja in client.get("/api/platnosci/cennik").json()["plany"]}
     assert publiczny["osobisty"]["okres_probny_dni"] == 7
-    assert publiczny["osobisty"]["kredyty_okresowo"] == 2_000
+    assert publiczny["osobisty"]["kredyty_okresowo"] == 4_000
 
 
 def test_limit_pliku_pochodzi_z_ustawien_instalacji(client: TestClient, settings: Settings) -> None:
@@ -1169,7 +1169,7 @@ def test_faktura_okresu_probnego_daje_zakres_probny(
     Stripe nie gwarantuje kolejności zdarzeń, więc faktura może przyjść, zanim baza
     dowie się o subskrypcji w okresie próbnym.
     """
-    assert (PROBNY, PELNY) == (300, 2_000)
+    assert (PROBNY, PELNY) == (300, 4_000)
     kolejnosc = [start_okresu_probnego(), faktura_probna()]
     for tresc in kolejnosc if subskrypcja_przed_faktura else reversed(kolejnosc):
         assert wyslij_zdarzenie(client, tresc).status_code == 200

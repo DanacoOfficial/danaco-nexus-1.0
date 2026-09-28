@@ -38,6 +38,7 @@ from nexus.platnosci.podpis import BladPodpisu, odczytaj_zdarzenie
 from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_sprzedazy
 from nexus.platnosci.uprawnienia import limity_planu, limity_uzytkownika
 from nexus.platnosci.uslugi import (
+    MIEJSC_MIN,
     faktura_do_zaplaty,
     faktury_uzytkownika,
     ma_platna_subskrypcje,
@@ -230,6 +231,15 @@ async def _cennik_json(request: Request) -> dict[str, Any]:
                 "limity": rekord.limity,
                 "cena_miesiac_gr": rekord.cena_miesiac_gr,
                 "cena_rok_gr": rekord.cena_rok_gr,
+                # Grupa: do opłaty za plan dochodzi cena za każde miejsce (co najmniej MIEJSC_MIN).
+                "oplata_za_miejsce": pozycja.oplata_za_miejsce,
+                "cena_miejsca_miesiac_gr": ustawienia.kwoty_groszy.get("miejsca:miesiac", 0)
+                if pozycja.oplata_za_miejsce
+                else 0,
+                "cena_miejsca_rok_gr": ustawienia.kwoty_groszy.get("miejsca:rok", 0)
+                if pozycja.oplata_za_miejsce
+                else 0,
+                "miejsca_min": MIEJSC_MIN if pozycja.oplata_za_miejsce else 1,
                 "do_kupienia": {
                     okres: do_kupienia(
                         pozycja,
