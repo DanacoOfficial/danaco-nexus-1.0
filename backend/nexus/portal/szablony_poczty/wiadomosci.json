@@ -791,7 +791,7 @@
       "kategoria": "Plan i płatności",
       "nazwa": "Koniec planu",
       "temat": "Plan {{ plan }} się zakończył",
-      "preheader": "Konto, rozmowy i pliki zostają. Nexus pracuje teraz w węższym zakresie.",
+      "preheader": "Konto, rozmowy i pliki zostają. Nexus pracuje teraz w zakresie konta bez planu.",
       "zmienne": {
         "data_konca": {
           "opis": "ended_at",
