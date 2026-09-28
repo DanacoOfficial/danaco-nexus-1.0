@@ -137,8 +137,10 @@ export const portalApi = {
       name: string;
       company?: string;
       akceptacja_regulaminu?: boolean;
+      /** Adres powrotu po rejestracji; serwer odsyła go w `dalej`, jeśli jest ścieżką tej witryny. */
+      next?: string;
     }) =>
-      apiRequest<ProfilKlienta>("POST", `${PORTAL}/konto/rejestracja`, dane),
+      apiRequest<ProfilKlienta & { dalej?: string }>("POST", `${PORTAL}/konto/rejestracja`, dane),
     logowanie: (dane: { email: string; password: string }) =>
       apiRequest<ProfilKlienta>("POST", `${PORTAL}/konto/logowanie`, dane),
     wylogowanie: () => apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/wylogowanie`),

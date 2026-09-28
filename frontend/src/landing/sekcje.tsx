@@ -62,6 +62,7 @@ export function nazwyNarzedzi(opis: string): string {
   return [...new Set(nazwy)].join(" · ");
 }
 import { kwota, opisPrzestrzeni, opisZakresuPracy, dopisekMiejsc, type CennikPubliczny } from "../platnosci/api";
+import { adresZakupu } from "../rejestracja";
 import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, tlo } from "./uzyj";
 import { kaskada, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
@@ -616,8 +617,9 @@ export function SekcjaCennik() {
           // Kiedy plan da się kupić, „Wkrótce” z pliku byłoby po prostu nieprawdą.
           const znacznik = zywy?.znacznik || (doKupienia ? "Dostępny" : plan.znacznik);
           const etykieta = doKupienia ? "Wybierz plan" : plan.przycisk;
+          // Gość trafia z wezwania wprost do rejestracji z powrotem do tego planu, zalogowany — do Płatności.
           const adres = doKupienia
-            ? `/zaloguj?next=${encodeURIComponent("/m/platnosci")}`
+            ? adresZakupu(plan.kod, "strona-produktu")
             : plan.dostepny
               ? "#instalacja"
               : `mailto:support@danaco-nexus.pl?subject=Powiadom%20mnie%20o%20planie%20${plan.nazwa}`;
