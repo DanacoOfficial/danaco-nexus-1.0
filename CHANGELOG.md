@@ -42,6 +42,21 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Zmieniono
 
+- **Indeks programów zamiast pełnego wykazu, instrukcje programów na żądanie (28.09.2026).**
+  Pełny wykaz programów z opisem i przykładem zajmował ok. 54 tys. z 76 tys. znaków instrukcji
+  agenta. Teraz instrukcja ma zwięzły indeks według dziedzin nowego układu `/danaco/programy`
+  (obraz, grafika, wideo, dźwięk, 3D, dokumenty, web, kod, bezpieczeństwo, serwery, Danaco,
+  system) — nazwa, kilka słów opisu i znacznik `[s]`, gdy program ma pełną instrukcję (skill);
+  aliasy jednego skilla i programy o tym samym opisie stoją w jednym wierszu, a programy
+  systemu i pakietów Pythona — z samej nazwy. Indeks mieści się w 14 tys. znaków (opisy
+  skracają się same, gdy katalog rośnie). Dziedzinę programu rozstrzyga pole rejestru, katalog
+  skilla, prawdziwa ścieżka programu (także przez dowiązanie i nakładkę w `bin/`), a na końcu
+  dział rejestru. Nowa stała sekcja „Środowisko pracy” mówi, co widzi piaskownica
+  `run_program`, jak działa sieć, liczba wątków procesora, limity, położenie modeli
+  i materiałów, ekran dla programów z oknem i brak kosza. Pełną instrukcję programu agent
+  pobiera nowym narzędziem `program_instrukcja` (skille z `/danaco/programy/katalog/skille`,
+  mapa polecenie → skill w `indeks.json` z generatora `deploy/serwer/indeks-skilli.py`);
+  bez katalogu skilli indeks nie ma znaczników, a narzędzie mówi to wprost.
 - **Agent bez gotowców — pracuje programami serwera (28.09.2026).** Decyzja właściciela: agent
   nie dostaje narzędzi, które robią pracę za model. Ma w instrukcji pełny wykaz programów
   serwera (ok. 540 pozycji z opisem i przykładem wywołania, budowany z katalogu

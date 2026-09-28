@@ -151,10 +151,10 @@ w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez pośrednik
 usług serwera). Zasady, które wcześniej siedziały w nakładkach, czyli kolejka ciężkich modeli,
 zgody, oznaczanie treści AI i licencje, opisuje [`docs/LUKA-NARZEDZI.md`](docs/LUKA-NARZEDZI.md).
 
-Rejestr `backend/nexus/tools/` ma 68 narzędzi, z czego agent widzi 54. Są to integracje i stan
+Rejestr `backend/nexus/tools/` ma 70 narzędzi, z czego agent widzi 56. Są to integracje i stan
 (poczta, kalendarz, chmura, baza wiedzy, sieć i przeglądarka, strony z wersjami, komputer
 użytkownika), „oczy” modelu (`inspect_files`, `view_pages`, `extract_text`), katalogi zasobów
-oraz `server_programs` i `run_program`. Kilka narzędzi zostało w kodzie ukrytych przed agentem
+oraz `server_programs`, `program_instrukcja` i `run_program`. Kilka narzędzi zostało w kodzie ukrytych przed agentem
 (`nexus.tools.UKRYTE_PRZED_AGENTEM`), bo wołają je wprost moduł „Obrazy”, moduł „Tłumacz”
 i pokaz dla gości.
 
@@ -173,6 +173,7 @@ w aplikacji. Nowe narzędzie bez dziedziny i polskiej nazwy zatrzymuje budowę.
 | `view_pages` | Podgląd stron PDF/DOCX/XLSX/PPTX i obrazów dla modelu | PyMuPDF, LibreOffice |
 | `extract_text` | Tekst z PDF i dokumentów biurowych | PyMuPDF, Apache Tika |
 | `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `/danaco/programy/katalog` |
+| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `/danaco/programy/katalog/skille` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` z `deploy/serwer/indeks-skilli.py` |
 | `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, pośrednik sieci, `xvfb-run` dla programów okienkowych |
 | `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool (usługa serwera) |
 | `cloud_browse`, `cloud_import`, `cloud_save` | Pliki w chmurze osobistej: przeglądanie, pobieranie, zapis wyników | Nextcloud (WebDAV) |

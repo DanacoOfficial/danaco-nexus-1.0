@@ -512,6 +512,12 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "przyklad": "Jakie programy do nut i muzyki masz na serwerze?"
       },
       {
+        "id": "program_instrukcja",
+        "nazwa": "Instrukcja programu serwera",
+        "opis": "Pełna instrukcja programu serwera: jak go wywołać na tym serwerze, gotowe przepisy krok po kroku, ustawienia jakości, pułapki i sprawdzanie wyniku.",
+        "przyklad": "Jak na serwerze złożyć nuty w LilyPond, żeby wyglądały jak z wydawnictwa?"
+      },
+      {
         "id": "run_program",
         "nazwa": "Uruchom program serwera",
         "opis": "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI (musescore, fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, enfuse), filtry obrazu (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame, środowisko /danaco/programy/srodowiska/dzwiek/bin/python), PDF (mutool, pdfcpu, gs), skład (typst, weasyprint) i dane (python, jq, sqlite3).",
@@ -559,6 +565,6 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
 ];
 
 /** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */
-export const LICZBA_NARZEDZI = 80;
+export const LICZBA_NARZEDZI = 81;
 /** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */
 export const LICZBA_PROGRAMOW = 537;
