@@ -14,12 +14,15 @@ wspólny dla całej grupy.
 
 **Miejsce.** Przestrzeń na pliki konta to 1 GB w planie Osobistym, 2 GB w Pro, 10 GB
 w Grupie. Liczą się do niej także pliki dołączone do rozmowy z chmury. Wiadomości
-z podłączonych skrzynek zostają u dostawcy i jej nie zajmują. Archiwum skanów zapełnia ją
-szybciej niż dokumenty tekstowe.
+z podłączonych skrzynek zostają u dostawcy i jej nie zajmują; skrzynka @nexus.mail.pl,
+gdy ruszy, będzie się do niej liczyć. Archiwum skanów zapełnia ją szybciej niż dokumenty
+tekstowe.
 
 **Poczta.** Własne skrzynki (IMAP i SMTP) podłączasz w każdym planie, bez limitu ich
-liczby. Adresy e-mail w domenie Nexusa są w przygotowaniu: cennik zapowiada jeden
-w planie Osobistym i do dziesięciu w Pro i w Grupie.
+liczby. Adresy e-mail @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl, są
+w przygotowaniu: cennik zapowiada jeden w planie Osobistym i do dziesięciu w Pro
+i w Grupie. Ruszą przy aktywnej subskrypcji, poza okresem próbnym. Adres kończy się
+na @nexus.mail.pl, nie na @nexus.pl — domena nexus.pl należy do kogoś innego.
 
 **Zadania naraz.** Jedno w planie Osobistym, cztery w Pro, osiem w Grupie. Ma to znaczenie
 przy pracy, która idzie w tle — transkrypcji nagrań, odczycie dużych stosów, przeliczaniu
