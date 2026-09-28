@@ -18,9 +18,9 @@ PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
 DANE="${NEXUS_DANE:-$PROJEKT/dane}"
 CEL="${1:-$DANE/kopie}"
-# PostgreSQL w układzie /danaco/programy według dziedzin (ns341156) albo w starym
+# PostgreSQL Nexusa w /danaco/uslugi (ns341156) albo w starym układzie /danaco/programy
 # (backend/nexus/sciezki_programow.py).
-POSTGRESQL=/danaco/programy/uslugi/postgresql
+POSTGRESQL=/danaco/uslugi/postgresql
 [[ -d "$POSTGRESQL" ]] || POSTGRESQL=/danaco/programy/postgresql-18
 POSTGRES="$POSTGRESQL/usr/lib/postgresql/18/bin"
 # Biblioteki klienta bazy leżą obok programów klastra — bez tego psql i pg_dump nie startują.

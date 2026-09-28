@@ -22,10 +22,17 @@ KONTO="${NEXUS_CHMURA_KONTO:-danaco-serwis}"
 NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PROJEKT/dane/nextcloud}"
 NC="$NC_KATALOG/nextcloud"
 NC_DANE="${NEXUS_CHMURA_DANE:-$NC_KATALOG/dane}"
-# Polecenia z /danaco/programy/bin: te same w obu układach katalogu programów; nakładka
-# PostgreSQL sama ustawia LD_LIBRARY_PATH swoich bibliotek.
-FRANKENPHP=/danaco/programy/bin/frankenphp
+# FrankenPHP i klient PostgreSQL usług samego Nexusa z /danaco/uslugi (ns341156) — ten sam
+# FrankenPHP, na którym działa chmura; na starym serwerze polecenia z /danaco/programy/bin
+# (nakładka PostgreSQL sama ustawia tam LD_LIBRARY_PATH swoich bibliotek).
+FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
+[ -x "$FRANKENPHP" ] || FRANKENPHP=/danaco/programy/bin/frankenphp
 PG_BIN=/danaco/programy/bin
+PG_SRODOWISKO=()
+if [ -d /danaco/uslugi/postgresql ]; then
+    PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
+    PG_SRODOWISKO=(LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu)
+fi
 GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PROJEKT/dane/run}"
 PG_GNIAZDO="$GNIAZDA"
 PG_PORT=5433
@@ -44,7 +51,7 @@ umask 077
 
 occ() { (cd "$NC" && "$FRANKENPHP" php-cli occ --no-interaction "$@"); }
 losowe_haslo() { head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40; }
-psql_nexus() { "$PG_BIN/psql" -h "$PG_GNIAZDO" -p "$PG_PORT" -d postgres -v ON_ERROR_STOP=1 -qtA "$@"; }
+psql_nexus() { env "${PG_SRODOWISKO[@]}" "$PG_BIN/psql" -h "$PG_GNIAZDO" -p "$PG_PORT" -d postgres -v ON_ERROR_STOP=1 -qtA "$@"; }
 
 echo "== Baza danych nextcloud"
 [ -s "$NC_KATALOG/db-haslo" ] || losowe_haslo > "$NC_KATALOG/db-haslo"

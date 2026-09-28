@@ -200,7 +200,7 @@ def test_jednostka_poczty_zgodna_z_instalacja() -> None:
         "KillSignal=SIGINT",
         "Restart=on-failure",
         "EnvironmentFile=-/danaco/poczta/konfiguracja/stalwart.env",
-        f"ExecStart=/danaco/programy/stalwart/{wersja[1]}/stalwart"
+        f"ExecStart=/danaco/uslugi/stalwart/{wersja[1]}/stalwart"
         " --config=/danaco/poczta/konfiguracja/config.json",
         "RequiresMountsFor=/danaco",
     ):
@@ -227,6 +227,26 @@ def test_wpis_rejestru_programow() -> None:
         assert wymagane <= set(narzedzie)
         assert 10 <= len(narzedzie["do_czego"]) <= 200
         assert "UKRYTE" in narzedzie["kiedy_NIE_uzywac"]
+        # Poza katalogiem programów: wpis w /danaco/uslugi pomija też programy_serwera.
+        assert narzedzie["sciezka"].startswith("/danaco/uslugi/stalwart/"), narzedzie["sciezka"]
+
+
+def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
+    """Usługi samego Nexusa leżą na ns341156 w /danaco/uslugi (decyzja właściciela z 28.09.2026).
+
+    Katalog programów (/danaco/programy, w nim bin/) widzi piaskownica agenta — polecenie
+    Stalwarta tam byłoby obejściem ukrycia.
+    """
+    for plik in ("danaco-poczta.service", "zastosuj.sh", "danaco-poczta-cert", "rejestr-poczta.json"):
+        tekst = (POCZTA / plik).read_text(encoding="utf-8")
+        assert "/danaco/programy/" not in tekst, plik
+    instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
+    assert "/danaco/programy/stalwart" not in instalacja and "/danaco/programy/caddy" not in instalacja
+    assert re.search(r"^STALWART=/danaco/uslugi/stalwart$", instalacja, re.M)
+    assert re.search(r"^CADDY_BIN=/danaco/uslugi/caddy/caddy$", instalacja, re.M)
+    # Jedyny zapis w $PROGRAMY/bin to usunięcie dawnego dowiązania skryptu.
+    zapisy = re.findall(r"^\s+(?:ln|install|rm)\b.*\$PROGRAMY/bin\S*", instalacja, re.M)
+    assert zapisy == ['\t\trm -f "$PROGRAMY/bin/stalwart-cli"'], zapisy
 
 
 def test_mta_sts_autoconfig_i_witryny_caddy() -> None:

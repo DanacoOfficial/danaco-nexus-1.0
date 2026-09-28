@@ -32,8 +32,8 @@ if [ "$(id -un)" != "$KONTO" ]; then
     fi
     exec "${polecenie[@]}" "$(readlink -f "${BASH_SOURCE[0]}")" "$@"
 fi
-# FrankenPHP w układzie /danaco/programy według dziedzin (ns341156) albo w starym.
-FRANKENPHP=/danaco/programy/uslugi/frankenphp/frankenphp
+# FrankenPHP Nexusa w /danaco/uslugi (ns341156) albo w starym układzie /danaco/programy.
+FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
 [ -x "$FRANKENPHP" ] || FRANKENPHP=/danaco/programy/frankenphp/frankenphp
 export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$KATALOG"
 cd "$KATALOG/nextcloud"

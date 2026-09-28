@@ -5,7 +5,7 @@ na ns341156, jako root, z katalogu repozytorium.
 
 | Plik | Rola |
 |---|---|
-| `instaluj.sh` | Stalwart i `stalwart-cli` w przypiętych wersjach, rejestr programów, katalogi `/danaco/poczta`, `config.json`, jednostki, pliki statyczne; z `--caddy` witryny Caddy |
+| `instaluj.sh` | Stalwart i `stalwart-cli` w przypiętych wersjach w `/danaco/uslugi/stalwart` (usługi Nexusa poza katalogiem programów agenta), rejestr programów, katalogi `/danaco/poczta`, `config.json`, jednostki, pliki statyczne; z `--caddy` witryny Caddy |
 | `zastosuj.sh` | plan `konfiguracja.ndjson` przez `stalwart-cli apply`; pierwszy raz `--recovery` |
 | `konfiguracja.ndjson` | plan konfiguracji (operacje `upsert`, `reconcile`, `update`) — bez sekretów |
 | `plan.py` | kontrola planu (także wobec schematu serwera), lista plików, rendering haseł |

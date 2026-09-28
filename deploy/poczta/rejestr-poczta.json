@@ -3,8 +3,8 @@
   "narzedzia": [
     {
       "polecenie": "stalwart",
-      "sciezka": "/danaco/programy/stalwart/@WERSJA@/stalwart",
-      "proba": "/danaco/programy/stalwart/@WERSJA@/stalwart --version",
+      "sciezka": "/danaco/uslugi/stalwart/@WERSJA@/stalwart",
+      "proba": "/danaco/uslugi/stalwart/@WERSJA@/stalwart --version",
       "kategoria": "devops",
       "do_czego": "Serwer poczty Stalwart @WERSJA@ Nexusa (SMTP, IMAP) jako usluga danaco-poczta; obsluga serwera, ukryty przed agentem.",
       "kiedy_uzywac": [
@@ -18,8 +18,8 @@
     },
     {
       "polecenie": "stalwart-cli",
-      "sciezka": "/danaco/programy/bin/stalwart-cli",
-      "proba": "/danaco/programy/bin/stalwart-cli --version",
+      "sciezka": "/danaco/uslugi/stalwart/stalwart-cli",
+      "proba": "/danaco/uslugi/stalwart/stalwart-cli --version",
       "kategoria": "devops",
       "do_czego": "Klient API zarzadzania Stalwarta @WERSJA_CLI@ (apply, snapshot, akcje przeladowania); obsluga serwera poczty, ukryty przed agentem.",
       "kiedy_uzywac": [

@@ -17,7 +17,7 @@ from types import ModuleType
 
 import pytest
 
-from nexus.sciezki_programow import UKLAD
+from nexus.sciezki_programow import UKLAD, katalogi_ukladow
 
 KORZEN = Path(__file__).resolve().parents[2]
 SYSTEMD = KORZEN / "deploy" / "systemd"
@@ -26,7 +26,7 @@ WARTOSCI_STARE = KORZEN / "deploy" / "serwer" / "wartosci-danaco-server.env"
 WARTOSCI_NS341156 = KORZEN / "deploy" / "serwer" / "wartosci-ns341156.env"
 PRODUKCJA = "/danaco/nexus/aplikacja/produkcja"
 PRZEDSIONEK = "/danaco/nexus/aplikacja/przedsionek"
-NOWY_UKLAD_PROGRAMOW = tuple(f"/danaco/programy/{nowa}/" for nowa, _ in UKLAD.values())
+NOWY_UKLAD_PROGRAMOW = tuple(f"{katalogi_ukladow(pozycja)[0]}/" for pozycja in UKLAD)
 
 
 def _renderer() -> ModuleType:
@@ -89,9 +89,23 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
             assert obce not in tekst, f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
         assert not re.search(r"^[A-Za-z]+=[ \t]*$", tekst, re.MULTILINE), nazwa
-        # Programy usług z układu /danaco/programy według dziedzin, nie ze starego.
-        for program in re.findall(r"/danaco/programy/[^\s]+", tekst):
+        # Programy usług z nowego układu (usługi Nexusa w /danaco/uslugi), nie ze starego.
+        for program in re.findall(r"/danaco/(?:programy|uslugi)/[^\s]+", tekst):
             assert f"{program}/".startswith(NOWY_UKLAD_PROGRAMOW), f"{nazwa}: {program}"
+
+    # Usługi samego Nexusa biorą programy z /danaco/uslugi; z /danaco/programy tylko Java.
+    for nazwa, usluga in (
+        ("danaco-nexus-postgres.service", "postgresql"),
+        ("danaco-nexus-valkey.service", "valkey"),
+        ("danaco-nexus-qdrant.service", "qdrant"),
+        ("danaco-nexus-languagetool.service", "languagetool"),
+        ("danaco-nexus-chmura.service", "frankenphp"),
+        ("danaco-nexus-chmura-cron.service", "frankenphp"),
+    ):
+        start = [w for w in uslugi[nazwa].splitlines() if w.startswith("ExecStart=")]
+        assert len(start) == 1 and f"/danaco/uslugi/{usluga}/" in start[0], f"{nazwa}: {start}"
+    programy = {p for t in uslugi.values() for p in re.findall(r"/danaco/programy/[^\s]+", t)}
+    assert programy == {"/danaco/programy/kod/java/jdk-21/bin/java"}, programy
 
     for nazwa, tekst in uslugi.items():
         wiersze = tekst.splitlines()
