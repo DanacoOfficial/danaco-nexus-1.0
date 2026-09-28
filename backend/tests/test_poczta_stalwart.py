@@ -54,6 +54,12 @@ def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
         for skrzynka in ("postmaster", "abuse", "dmarc", "tlsrpt"):
             assert f"{skrzynka}{domena}" in nazwy
     assert "noreply#dom-dnx" in nazwy
+    # Skrzynka obsługi klientów (decyzja właściciela z 28.09.2026), zwykłe konto bez roli Admin.
+    (support,) = [k for k in konta if k["name"] == "support"]
+    assert support["domainId"] == "#dom-dnx" and support["roles"] == {"@type": "User"}
+    assert support["credentials"]["0"]["secret"] == {
+        "@plik": "/danaco/poczta/konfiguracja/hasla/support@danaco-nexus.pl"
+    }
     (admin,) = [k for k in konta if k["roles"]["@type"] == "Admin"]
     assert admin["credentials"]["0"]["allowedIps"] == {"127.0.0.1/32": True, "::1/128": True}
     nazwy_domen = {d["name"] for d in _operacja("Domain")["value"].values()}
