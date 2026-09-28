@@ -1,0 +1,49 @@
+# Witryna rodziny Danaco Nexus — obsługa zbudowanej wersji w Caddy (fragment do importu).
+#
+# Z tego szablonu i src/dane/przekierowania.json wydania/zbuduj.sh składa plik caddy/witryna.caddy
+# w katalogu wersji. Użycie w bloku adresu (etap 2 — przedsionek, etap 4 — produkcja):
+#
+#   test.danaco-nexus.pl {
+#       import /danaco/nexus/witryna/przedsionek/wersja/caddy/witryna.caddy /danaco/nexus/witryna/przedsionek/wersja/strona
+#   }
+#
+# Argument to katalog strony wersji. Caddy czyta plik przy wczytaniu konfiguracji, więc wersja ze
+# zmienioną mapą przekierowań wymaga przeładowania Caddy; sama zmiana stron — nie (dowiązanie).
+# Nagłówek HSTS i reguły ścieżek aplikacji (/api/*, /zaloguj…) należą do bloku adresu, nie tutaj.
+
+root * {args[0]}
+encode zstd gzip
+
+# Stare adresy portalu aplikacji → strony witryny (301).
+#PRZEKIEROWANIA#
+
+# Adres kanoniczny: bez ukośnika na końcu i bez końcówki .html.
+redir /index.html / 301
+@ukosnik path_regexp ukosnik ^(/.+)/$
+redir @ukosnik {re.ukosnik.1} 301
+@html path_regexp html ^(/.+)\.html$
+redir @html {re.html.1} 301
+
+try_files {path} {path}.html
+file_server
+
+header {
+	X-Content-Type-Options nosniff
+	Referrer-Policy strict-origin-when-cross-origin
+	Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+	X-Frame-Options SAMEORIGIN
+	-Server
+}
+@niezmienne path /_astro/*
+header @niezmienne Cache-Control "public, max-age=31536000, immutable"
+@zasoby path /kroje/* /tla/* /zasoby/* /marka/* /ladowanie/* /og/* /favicon.svg /favicon.ico /apple-touch-icon.png
+header @zasoby Cache-Control "public, max-age=604800"
+@strony not path /_astro/* /kroje/* /tla/* /zasoby/* /marka/* /ladowanie/* /og/* /favicon.svg /favicon.ico /apple-touch-icon.png
+header @strony Cache-Control "no-cache"
+@kanal path /portal/atom.xml /portal/rss.xml
+header @kanal Content-Type "application/atom+xml; charset=utf-8"
+
+handle_errors {
+	rewrite * /404.html
+	file_server
+}
