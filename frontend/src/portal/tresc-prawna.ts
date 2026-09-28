@@ -30,8 +30,8 @@ export const ADMINISTRATOR = {
   daneRejestrowe: "",
 };
 
-const WERSJA = "1.0";
-const OBOWIAZUJE_OD = "20 września 2026";
+const WERSJA = "1.1";
+const OBOWIAZUJE_OD = "28 września 2026";
 
 const REJESTR = ADMINISTRATOR.daneRejestrowe ? `\n\n${ADMINISTRATOR.daneRejestrowe}` : "";
 
