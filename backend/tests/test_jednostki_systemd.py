@@ -146,6 +146,12 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         assert wpis in kopia, wpis
     assert _zapis(uslugi["danaco-nexus-kopia.service"]) == {f"{PRODUKCJA}/dane"}
 
+    # Klucz API Qdranta (Z05): Qdrant dostaje go z pliku środowiska (bez pliku nie wstaje), a kopia
+    # zapasowa — tak jak aplikacja — z pliku klucza.
+    qdrant = uslugi["danaco-nexus-qdrant.service"].splitlines()
+    assert f"EnvironmentFile={PRODUKCJA}/konfiguracja/qdrant.env" in qdrant
+    assert f"Environment=NEXUS_QDRANT_API_KEY_FILE={PRODUKCJA}/konfiguracja/qdrant-api-key" in kopia
+
     # Target uruchamia każdą usługę, która się do niego instaluje — od ns341156 także przedsionek.
     target = jednostki["danaco-nexus.target"]
     chciane = {j for w in target.splitlines() if w.startswith("Wants=") for j in w.split("=", 1)[1].split()}
