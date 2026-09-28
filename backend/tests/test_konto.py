@@ -962,10 +962,15 @@ def test_ustawienia_portalu_maja_bezpieczne_wartosci(
 def test_nadawca_zastepczy_zapisuje_w_dzienniku(
     settings: Settings, caplog: pytest.LogCaptureFixture
 ) -> None:
+    """Dziennik dostaje odbiorcę i temat, a nie treść: odsyłacz z tokenem przejmowałby konto."""
     portal = portal_settings(settings)
+    tresc_z_tokenem = "Odsyłacz: https://danaco-nexus.pl/portal/konto?token=tajny-token-resetu"
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
-        poczta_portalu.nadawca(settings, portal).wyslij("klient@example.com", "Temat", "Treść")
+        poczta_portalu.nadawca(settings, portal).wyslij("klient@example.com", "Temat", tresc_z_tokenem)
     assert "klient@example.com" in caplog.text
+    assert "Temat" in caplog.text
+    assert "token=" not in caplog.text
+    assert "tajny-token-resetu" not in caplog.text
 
 
 def test_wyslij_oddaje_wiadomosc_nadawcy(
@@ -985,10 +990,12 @@ def test_wyslij_zapisuje_w_dzienniku_gdy_wysylka_zawiedzie(
     monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: NadawcaAwaryjny())
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
         poczta_portalu.wyslij(
-            settings, portal_settings(settings), "klient@example.com", "Temat", "Treść"
+            settings, portal_settings(settings), "klient@example.com", "Temat", "Odsyłacz ?token=abc123"
         )
     assert "nie powiodła się" in caplog.text
+    assert "Serwer poczty nie odpowiada." in caplog.text
     assert "klient@example.com" in caplog.text
+    assert "token=" not in caplog.text and "abc123" not in caplog.text
 
 
 def test_wysylka_poczty_nie_blokuje_petli_zdarzen(
@@ -1155,6 +1162,42 @@ def test_konto_systemowe_bez_pliku_nie_wysyla_skrzynka_wlasciciela(
     assert poczta_portalu.PLIK_KONTA_SYSTEMOWEGO in caplog.text
 
 
+def test_blad_smtp_nie_zostawia_tokenow_w_dzienniku(
+    client: TestClient,
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    serwer_smtp: list[dict[str, Any]],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Przy błędzie SMTP dziennik mówi, komu i dlaczego nie wysłano — bez ``token=`` i ``potwierdzenie=``."""
+    plik = zapisz_konto_systemowe(tmp_path / "poczta-systemowa.json")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
+    testowy: Any = smtplib.SMTP_SSL
+
+    class SmtpZerwany(testowy):
+        def send_message(self, *_args: Any, **_kwargs: Any) -> None:
+            raise smtplib.SMTPServerDisconnected("Połączenie zerwane")
+
+    monkeypatch.setattr(smtplib, "SMTP_SSL", SmtpZerwany)
+
+    with caplog.at_level("INFO", logger="nexus.portal.poczta"):
+        zarejestruj(client)
+        client.post("/api/portal/konto/wylogowanie", headers=HEADERS)
+        prosba = client.post(
+            "/api/portal/konto/odzyskiwanie", json={"email": "klient@example.com"}, headers=HEADERS
+        )
+
+    assert prosba.status_code == 200
+    assert serwer_smtp == []
+    assert "nie powiodła się" in caplog.text and "Połączenie zerwane" in caplog.text
+    assert "klient@example.com" in caplog.text
+    assert "token=" not in caplog.text
+    assert "potwierdzenie=" not in caplog.text
+
+
 def test_diagnostyka_pilnuje_zgodnosci_naglowka_from_z_koperta(
     settings: Settings, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -1220,11 +1263,17 @@ def test_przeterminowany_odsylacz_potwierdzenia_jest_odrzucany(
 def test_konto_dziala_bez_skonfigurowanej_wysylki(
     client: TestClient, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """Bez nadawcy SMTP odsyłacz trafia do dziennika, a konto działa ze stanem „niepotwierdzony”."""
+    """Bez nadawcy SMTP konto działa ze stanem „niepotwierdzony”, a dziennik nie dostaje odsyłacza.
+
+    Tak jest dziś na serwerze bez własnej poczty (nadawca „dziennik”): w dzienniku zostaje
+    odbiorca i temat wiadomości, bez tokenu potwierdzenia.
+    """
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
         dane = zarejestruj(client)
     assert dane["email_confirmed"] is False
-    assert "potwierdzenie=" in caplog.text
+    assert "klient@example.com" in caplog.text
+    assert "potwierdź adres" in caplog.text.lower()
+    assert "potwierdzenie=" not in caplog.text
     assert client.get("/api/portal/konto/ja").status_code == 200
     zalogowanie = client.post(
         "/api/portal/konto/logowanie",
