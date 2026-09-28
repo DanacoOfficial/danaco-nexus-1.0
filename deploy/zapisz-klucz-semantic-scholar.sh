@@ -1,19 +1,18 @@
 #!/usr/bin/env bash
-# Zapisuje klucz API Semantic Scholar dla modułu Research (dane/app/semantic-scholar-key).
+# Zapisuje klucz API Semantic Scholar dla modułu Research (konfiguracja/semantic-scholar-key produkcji).
 #
 # Klucz jest opcjonalny: bez niego wyszukiwanie prac działa, ale Semantic Scholar ma wtedy
 # wspólny, niski limit zapytań (częste odpowiedzi „limit zapytań”). Klucz przyznaje
 # Semantic Scholar po wypełnieniu formularza: https://www.semanticscholar.org/product/api
 # Użycie:  sudo -u <konto usługi> deploy/zapisz-klucz-semantic-scholar.sh
 # Klucz jest wczytywany bez echa i zapisywany z prawami 600 (tylko konto usługi).
-# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
+# Parametry instalacji (opcjonalne; domyślnie produkcja ns341156): NEXUS_USLUGA_UZYTKOWNIK — konto
 # usługi, NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE — plik klucza, ten sam, który czyta aplikacja.
 # sudo czyści środowisko, więc podaje się je przez env:  sudo -u <konto> env NEXUS_…=… <skrypt>
 set -euo pipefail
 
-PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
-PLIK="${NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE:-$PROJEKT/dane/app/semantic-scholar-key}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+PLIK="${NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE:-/danaco/nexus/aplikacja/produkcja/konfiguracja/semantic-scholar-key}"
 WZOR='^[A-Za-z0-9]{20,64}$'
 
 if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then

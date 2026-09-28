@@ -147,7 +147,7 @@ unieważnionego tokenu do końca jego ważności. Nowe hasło musi się różni�
 
 We wdrożeniu adres klienta wyznacza **uvicorn**, zanim żądanie dojdzie do aplikacji. Usługa startuje
 z `--proxy-headers --forwarded-allow-ips 127.0.0.1`
-(`deploy/systemd/danaco-nexus-api.service`), więc `ProxyHeadersMiddleware` przyjmuje
+(`deploy/systemd/szablony/danaco-nexus-api.service.szablon`), więc `ProxyHeadersMiddleware` przyjmuje
 `X-Forwarded-For` tylko od Caddy z pętli zwrotnej, bierze z listy ostatni wpis spoza zaufanych
 adresów i **podmienia nim `request.client`**. Do licznika trafia zatem adres wyliczony przez
 uvicorn, a nie odczytany z nagłówka przez kod portalu.

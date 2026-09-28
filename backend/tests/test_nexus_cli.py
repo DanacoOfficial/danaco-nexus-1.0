@@ -43,28 +43,52 @@ def _wersja(katalog: Path, *, wlasny_python: bool = False) -> Path:
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    """Układ obecnego serwera: produkcja na wydaniu bez `.venv`, przedsionek z własnym."""
+    """Repozytorium z własnym kodem i interpreterem; etapy w katalogu aplikacji obok."""
     repo = tmp_path / "repo"
     _wykonywalny(repo / "deploy" / "nexus-cli.sh", SKRYPT.read_text(encoding="utf-8"))
-    # Drzewo robocze ma własny kod i interpreter z instalacją edytowalną.
+    # Drzewo robocze ma własny kod i interpreter z instalacją edytowalną — skrypt ich nie bierze.
     (repo / "backend" / "nexus").mkdir(parents=True)
     _wykonywalny(repo / ".venv" / "bin" / "python", ATRAPA_PYTHONA)
-    # Konfiguracja nie może podmienić źródła kodu ani katalogu domowego.
-    (repo / ".env").write_text("PYTHONPATH=/drzewo-robocze\nHOME=/zly-dom\n", encoding="utf-8")
-    for etap in ("produkcja", "przedsionek"):
-        plik = repo / "deploy" / "wydania" / f"{etap}.env"
-        plik.parent.mkdir(exist_ok=True)
-        plik.write_text(f"ZNACZNIK_ETAPU={etap}\n", encoding="utf-8")
-    wersje = repo / "wydania" / "wersje"
-    (repo / "wydania" / "produkcja").symlink_to(_wersja(wersje / PRODUKCJA))
-    (repo / "wydania" / "przedsionek").symlink_to(_wersja(wersje / PRZEDSIONEK, wlasny_python=True))
+    aplikacja = tmp_path / "aplikacja"
+    for etap, dowiazanie, znacznik in (
+        ("produkcja", "biezaca", PRODUKCJA),
+        ("przedsionek", "wersja", PRZEDSIONEK),
+    ):
+        konfiguracja = aplikacja / etap / "konfiguracja"
+        konfiguracja.mkdir(parents=True)
+        # Konfiguracja nie może podmienić źródła kodu ani katalogu domowego.
+        (konfiguracja / "nexus.env").write_text(
+            "PYTHONPATH=/drzewo-robocze\nHOME=/zly-dom\n", encoding="utf-8"
+        )
+        (konfiguracja / f"{etap}.env").write_text(f"ZNACZNIK_ETAPU={etap}\n", encoding="utf-8")
+        (aplikacja / etap / dowiazanie).symlink_to(
+            _wersja(aplikacja / "wersje" / znacznik, wlasny_python=True)
+        )
     return repo
 
 
-def _uruchom(repo: Path, *argumenty: str, **parametry: str) -> subprocess.CompletedProcess[str]:
+def _parametry(repo: Path) -> dict[str, str]:
+    """Parametry instalacji wskazujące etapy w katalogu aplikacji testu."""
+    aplikacja = repo.parent / "aplikacja"
+    parametry = {}
+    for etap, dowiazanie in (("produkcja", "biezaca"), ("przedsionek", "wersja")):
+        konfiguracja = aplikacja / etap / "konfiguracja"
+        parametry[f"NEXUS_{etap.upper()}_WERSJA"] = str(aplikacja / etap / dowiazanie)
+        parametry[f"NEXUS_{etap.upper()}_KONFIGURACJA"] = (
+            f"{konfiguracja}/nexus.env:{konfiguracja}/{etap}.env"
+        )
+        parametry[f"NEXUS_{etap.upper()}_DOM"] = str(aplikacja / etap / "dane")
+    return parametry
+
+
+def _uruchom(
+    repo: Path, *argumenty: str, etapy: bool = True, **parametry: str
+) -> subprocess.CompletedProcess[str]:
+    """``etapy=False`` — bez parametrów etapów z katalogu aplikacji testu."""
     srodowisko = {
         "PATH": os.environ["PATH"],
         "NEXUS_USLUGA_UZYTKOWNIK": pwd.getpwuid(os.getuid()).pw_name,
+        **(_parametry(repo) if etapy else {}),
         **parametry,
     }
     return subprocess.run(
@@ -81,36 +105,36 @@ def _pola(wynik: subprocess.CompletedProcess[str]) -> dict[str, str]:
     return dict(wiersz.split("=", 1) for wiersz in wynik.stdout.splitlines())
 
 
-def test_produkcja_bierze_kod_z_wydania_a_interpreter_z_repozytorium(repo: Path) -> None:
-    """Dotychczasowe wydanie nie ma `.venv`: interpreter z repozytorium, kod z wydania."""
+def test_produkcja_bierze_kod_i_interpreter_z_wersji(repo: Path) -> None:
     pola = _pola(_uruchom(repo, "doctor", "--online"))
 
-    wersja = (repo / "wydania" / "wersje" / PRODUKCJA).resolve()
+    wersja = (repo.parent / "aplikacja" / "wersje" / PRODUKCJA).resolve()
     assert pola["kod"] == str(wersja / "backend")
-    assert pola["python"] == str(repo / ".venv" / "bin" / "python")
+    assert pola["python"] == str(wersja / ".venv" / "bin" / "python")
     assert pola["argumenty"] == "-P -m nexus.cli doctor --online"
     assert pola["katalog"] == str(repo.resolve())
-    assert pola["dom"] == str(repo / "dane")
+    assert pola["dom"] == str(repo.parent / "aplikacja" / "produkcja" / "dane")
     assert pola["etap"] == "produkcja"
 
 
 def test_przedsionek_bierze_swoja_wersje_i_jej_interpreter(repo: Path) -> None:
     pola = _pola(_uruchom(repo, "--przedsionek", "materialy-portalu", "--katalog", "docs/portal"))
 
-    wersja = (repo / "wydania" / "wersje" / PRZEDSIONEK).resolve()
+    wersja = (repo.parent / "aplikacja" / "wersje" / PRZEDSIONEK).resolve()
     assert pola["kod"] == str(wersja / "backend")
     assert pola["python"] == str(wersja / ".venv" / "bin" / "python")
     assert pola["argumenty"] == "-P -m nexus.cli materialy-portalu --katalog docs/portal"
-    assert pola["dom"] == str(repo / "wydania" / "dane-przedsionek")
+    assert pola["dom"] == str(repo.parent / "aplikacja" / "przedsionek" / "dane")
     assert pola["etap"] == "przedsionek"
 
 
 @pytest.mark.parametrize("cel", ["wersje/nie-ma-takiej", "wersje/bez-kodu"])
 def test_bez_wersji_nie_uruchamia_drzewa_roboczego(repo: Path, cel: str) -> None:
-    (repo / "wydania" / "wersje" / "bez-kodu").mkdir()
-    produkcja = repo / "wydania" / "produkcja"
+    aplikacja = repo.parent / "aplikacja"
+    (aplikacja / "wersje" / "bez-kodu").mkdir()
+    produkcja = aplikacja / "produkcja" / "biezaca"
     produkcja.unlink()
-    produkcja.symlink_to(repo / "wydania" / cel)
+    produkcja.symlink_to(aplikacja / cel)
 
     wynik = _uruchom(repo, "doctor")
 
@@ -119,28 +143,42 @@ def test_bez_wersji_nie_uruchamia_drzewa_roboczego(repo: Path, cel: str) -> None
     assert "Etap produkcja nie ma wersji" in wynik.stderr
 
 
-def test_uklad_docelowy_z_parametrow_instalacji(repo: Path, tmp_path: Path) -> None:
-    """Nowy serwer: dowiązanie, konfiguracja i katalog domowy etapu z parametrów."""
-    etap = tmp_path / "aplikacja" / "produkcja"
-    wersja = _wersja(tmp_path / "aplikacja" / "wersje" / "20260201-000000-ccccccc", wlasny_python=True)
-    (etap / "konfiguracja").mkdir(parents=True)
-    (etap / "konfiguracja" / "nexus.env").write_text("ZNACZNIK_ETAPU=nowy-serwer\n", encoding="utf-8")
-    (etap / "biezaca").symlink_to(wersja)
+def test_wersja_bez_wlasnego_srodowiska_nie_bierze_interpretera_repozytorium(repo: Path) -> None:
+    aplikacja = repo.parent / "aplikacja"
+    produkcja = aplikacja / "produkcja" / "biezaca"
+    produkcja.unlink()
+    produkcja.symlink_to(_wersja(aplikacja / "wersje" / "20260301-000000-ddddddd"))
 
-    pola = _pola(
-        _uruchom(
-            repo,
-            "doctor",
-            NEXUS_PRODUKCJA_WERSJA=str(etap / "biezaca"),
-            NEXUS_PRODUKCJA_KONFIGURACJA=str(etap / "konfiguracja" / "nexus.env"),
-            NEXUS_PRODUKCJA_DOM=str(etap / "dane"),
-        )
-    )
+    wynik = _uruchom(repo, "doctor")
 
-    assert pola["kod"] == str(wersja / "backend")
-    assert pola["python"] == str(wersja / ".venv" / "bin" / "python")
-    assert pola["dom"] == str(etap / "dane")
-    assert pola["etap"] == "nowy-serwer"
+    assert wynik.returncode == 1
+    assert wynik.stdout == ""
+    assert "nie ma własnego środowiska Pythona" in wynik.stderr
+
+
+@pytest.mark.parametrize(
+    ("argument", "etap", "dowiazanie"),
+    [("doctor", "produkcja", "biezaca"), ("--przedsionek", "przedsionek", "wersja")],
+)
+def test_bez_parametrow_uklad_serwera(argument: str, etap: str, dowiazanie: str) -> None:
+    """Wartości domyślne to katalogi etapu w /danaco/nexus/aplikacja i konto danaco-nexus."""
+    tresc = SKRYPT.read_text(encoding="utf-8")
+    assert 'USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"' in tresc
+    blok = f"""set -euo pipefail
+APLIKACJA=/danaco/nexus/aplikacja
+set -- {argument}
+eval "$(sed -n '/^if \\[ "${{1:-}}" = "--przedsionek" \\]; then$/,/^fi$/p' {SKRYPT})"
+printf '%s\\n' "$WERSJA" "$KONFIGURACJA" "$DOM"
+"""
+    srodowisko = {"PATH": os.environ["PATH"]}
+    wynik = subprocess.run(["bash", "-c", blok], capture_output=True, text=True, check=True, env=srodowisko)
+
+    katalog = f"/danaco/nexus/aplikacja/{etap}"
+    assert wynik.stdout.splitlines() == [
+        f"{katalog}/{dowiazanie}",
+        f"{katalog}/konfiguracja/nexus.env:{katalog}/konfiguracja/{etap}.env",
+        f"{katalog}/dane",
+    ]
 
 
 def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path) -> None:
@@ -151,6 +189,7 @@ def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path
         repo,
         "--przedsionek",
         "doctor",
+        etapy=False,
         PATH=f"{tmp_path / 'atrapy'}:{os.environ['PATH']}",
         NEXUS_USLUGA_UZYTKOWNIK="konto-uslug-testowe",
         NEXUS_PRZEDSIONEK_WERSJA="/aplikacja/przedsionek/wersja",

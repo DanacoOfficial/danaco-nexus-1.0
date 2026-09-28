@@ -5,7 +5,7 @@
 #
 #   deploy/wydania/przedsionek-zaloz.sh --sprawdz   — co trzeba zrobić (kod 1); nic nie zmienia
 #   deploy/wydania/przedsionek-zaloz.sh             — zakłada brakujące, dopisuje brakujące zmienne
-#   deploy/wydania/przedsionek-zaloz.sh --help      — opcje; domyślne wartości to stary serwer
+#   deploy/wydania/przedsionek-zaloz.sh --help      — opcje; domyślne wartości to układ ns341156
 #
 # Do konfiguracji przedsionka trafiają wyłącznie brakujące zmienne, istniejących skrypt nie
 # zmienia, więc drugi bieg niczego nie zmienia. Każdą wartość, zastaną i dopisywaną, porównuje
@@ -14,35 +14,27 @@
 
 set -euo pipefail
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-
 SPRAWDZ=0
-KONTO=danaco-serwis
-KONFIGURACJA="$KORZEN/deploy/wydania/przedsionek.env"
-PRODUKCJA=("$KORZEN/.env" "$KORZEN/deploy/wydania/produkcja.env")
-DANE="$KORZEN/wydania/dane-przedsionek"
+APLIKACJA=/danaco/nexus/aplikacja
+KONTO=danaco-nexus
+KONFIGURACJA="$APLIKACJA/przedsionek/konfiguracja/przedsionek.env"
+PRODUKCJA=("$APLIKACJA/produkcja/konfiguracja/nexus.env" "$APLIKACJA/produkcja/konfiguracja/produkcja.env")
+DANE="$APLIKACJA/przedsionek/dane"
 DANE_APLIKACJI=""
 PROFIL=""
 BAZA=nexus_przedsionek
-PG_GNIAZDO="$KORZEN/dane/run"
+PG_GNIAZDO="$APLIKACJA/produkcja/dane/run"
 PG_PORT=5433
-# PostgreSQL i Valkey usług samego Nexusa z /danaco/uslugi (ns341156), jak w
-# deploy/chmura/konfiguracja.sh; na starym serwerze polecenia z /danaco/programy/bin — tam
-# nakładka PostgreSQL sama dopisuje swoje biblioteki do LD_LIBRARY_PATH, więc PG_LIB jest puste.
-PG_BIN=/danaco/programy/bin
-PG_LIB=""
-if [ -d /danaco/uslugi/postgresql ]; then
-  PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
-  PG_LIB=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
-fi
+# PostgreSQL i Valkey usług samego Nexusa z /danaco/uslugi, jak w deploy/chmura/konfiguracja.sh.
+PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
+PG_LIB=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu
 KOLEKCJA=nexus_przedsionek
-VALKEY_GNIAZDO="$KORZEN/dane/run/valkey.sock"
+VALKEY_GNIAZDO="$APLIKACJA/produkcja/dane/run/valkey.sock"
 # Baza 0 to produkcja, 1 — pamięć podręczna i blokady Nextcloud (deploy/chmura/konfiguracja.sh),
-# a deploy/valkey/valkey.conf ma `databases 4`.
+# a deploy/valkey/valkey.conf.szablon ma `databases 4`.
 VALKEY_BAZA=2
 VALKEY_BAZA_CHMURY=1
 VALKEY_CLI=/danaco/uslugi/valkey/bin/valkey-cli
-[ -x "$VALKEY_CLI" ] || VALKEY_CLI=/danaco/programy/bin/valkey-cli
 
 pomoc() {
   cat <<POMOC
@@ -54,7 +46,7 @@ Użycie: deploy/wydania/przedsionek-zaloz.sh [--sprawdz] [opcje]
   --produkcja PLIK           zmienne produkcji; podane kilka razy — w kolejności wczytywania
                              (późniejszy wygrywa)              [${PRODUKCJA[*]}]
   --dane KATALOG             dane przedsionka (HOME usług)     [$DANE]
-  --dane-aplikacji KATALOG   NEXUS_DATA_DIR                    [<dane>/app]
+  --dane-aplikacji KATALOG   NEXUS_DATA_DIR                    [<dane>]
   --profil KATALOG           profil Claude przedsionka         [<dane>/claude-profil]
   --baza NAZWA               baza PostgreSQL przedsionka       [$BAZA]
   --pg-gniazdo KATALOG       gniazdo klastra PostgreSQL        [$PG_GNIAZDO]
@@ -107,7 +99,7 @@ while [ $# -gt 0 ]; do
     --valkey-cli) VALKEY_CLI="$wartosc_opcji" ;;
   esac
 done
-DANE_APLIKACJI="${DANE_APLIKACJI:-$DANE/app}"
+DANE_APLIKACJI="${DANE_APLIKACJI:-$DANE}"
 PROFIL="${PROFIL:-$DANE/claude-profil}"
 
 if ! [[ "$KONTO" =~ ^[a-z_][a-z0-9_-]*$ ]] || ! id -u "$KONTO" >/dev/null 2>&1; then

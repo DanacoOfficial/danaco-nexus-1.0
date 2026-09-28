@@ -9,14 +9,13 @@
 # Token można wkleić w całości, także zawinięty w kilka linii (tak wyświetla go
 # setup-token); wklejanie kończy pusta linia (Enter). Znaki nie są wyświetlane.
 # Zapisywany jest wyłącznie poprawny token (sk-ant-oat01-…) z prawami 600.
-# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
+# Parametry instalacji (opcjonalne; domyślnie produkcja ns341156): NEXUS_USLUGA_UZYTKOWNIK — konto
 # usługi, NEXUS_CLAUDE_PROFILE_DIR — profil CLI, ten sam, który czyta aplikacja. sudo czyści
 # środowisko, więc podaje się je przez env:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-token.sh
 set -euo pipefail
 
-PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
-PROFIL="${NEXUS_CLAUDE_PROFILE_DIR:-$PROJEKT/dane/claude-profil}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+PROFIL="${NEXUS_CLAUDE_PROFILE_DIR:-/danaco/nexus/aplikacja/produkcja/dane/claude-profil}"
 WZOR='^sk-ant-oat01-[A-Za-z0-9_-]{60,}$'
 KONTO=""
 while [ $# -gt 0 ]; do

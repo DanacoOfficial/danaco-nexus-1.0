@@ -6,20 +6,20 @@
 #
 # Kod i środowisko Pythona pochodzą z wersji, na której stoi etap (bez --przedsionek:
 # produkcja), a nie z drzewa roboczego: polecenia wołają create_schema, więc kod spoza bramki
-# zmieniłby schemat bazy. Wersja bez własnego .venv (dotychczasowe wydania) dostaje
-# interpreter z .venv repozytorium, ale kod i tak bierze się z wersji (PYTHONPATH).
+# zmieniłby schemat bazy. Interpreter to .venv wersji (każda wersja z bramki ma własne).
 #
-# Parametry instalacji; nieustawione dają układ obecnego serwera (ścieżki w repozytorium):
-#   NEXUS_USLUGA_UZYTKOWNIK     konto usług
-#   NEXUS_<ETAP>_WERSJA         dowiązanie do wersji etapu (wydania/produkcja, wydania/przedsionek)
-#   NEXUS_<ETAP>_KONFIGURACJA   pliki zmiennych po dwukropku (.env:deploy/wydania/<etap>.env)
-#   NEXUS_<ETAP>_DOM            katalog domowy (dane, wydania/dane-przedsionek)
-# <ETAP> to PRODUKCJA albo PRZEDSIONEK, np. na nowym serwerze
-# NEXUS_PRODUKCJA_WERSJA=/danaco/nexus/aplikacja/produkcja/biezaca.
+# Parametry instalacji; nieustawione dają układ serwera ns341156 (/danaco/nexus/aplikacja/<etap>):
+#   NEXUS_USLUGA_UZYTKOWNIK     konto usług [danaco-nexus]
+#   NEXUS_<ETAP>_WERSJA         dowiązanie do wersji etapu [produkcja/biezaca, przedsionek/wersja]
+#   NEXUS_<ETAP>_KONFIGURACJA   pliki zmiennych po dwukropku
+#                               [<etap>/konfiguracja/nexus.env:<etap>/konfiguracja/<etap>.env]
+#   NEXUS_<ETAP>_DOM            katalog domowy [<etap>/dane]
+# <ETAP> to PRODUKCJA albo PRZEDSIONEK.
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
+APLIKACJA=/danaco/nexus/aplikacja
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 
 if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
     # sudo czyści środowisko, więc parametry przekazujemy wprost (puste = wartość domyślna).
@@ -37,14 +37,14 @@ fi
 if [ "${1:-}" = "--przedsionek" ]; then
     shift
     ETAP=przedsionek
-    WERSJA="${NEXUS_PRZEDSIONEK_WERSJA:-$PROJEKT/wydania/przedsionek}"
-    KONFIGURACJA="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$PROJEKT/.env:$PROJEKT/deploy/wydania/przedsionek.env}"
-    DOM="${NEXUS_PRZEDSIONEK_DOM:-$PROJEKT/wydania/dane-przedsionek}"
+    WERSJA="${NEXUS_PRZEDSIONEK_WERSJA:-$APLIKACJA/przedsionek/wersja}"
+    KONFIGURACJA="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$APLIKACJA/przedsionek/konfiguracja/nexus.env:$APLIKACJA/przedsionek/konfiguracja/przedsionek.env}"
+    DOM="${NEXUS_PRZEDSIONEK_DOM:-$APLIKACJA/przedsionek/dane}"
 else
     ETAP=produkcja
-    WERSJA="${NEXUS_PRODUKCJA_WERSJA:-$PROJEKT/wydania/produkcja}"
-    KONFIGURACJA="${NEXUS_PRODUKCJA_KONFIGURACJA:-$PROJEKT/.env:$PROJEKT/deploy/wydania/produkcja.env}"
-    DOM="${NEXUS_PRODUKCJA_DOM:-$PROJEKT/dane}"
+    WERSJA="${NEXUS_PRODUKCJA_WERSJA:-$APLIKACJA/produkcja/biezaca}"
+    KONFIGURACJA="${NEXUS_PRODUKCJA_KONFIGURACJA:-$APLIKACJA/produkcja/konfiguracja/nexus.env:$APLIKACJA/produkcja/konfiguracja/produkcja.env}"
+    DOM="${NEXUS_PRODUKCJA_DOM:-$APLIKACJA/produkcja/dane}"
 fi
 
 # Ścieżki względne w argumentach (materialy-portalu --katalog docs/...) liczą się od korzenia
@@ -57,7 +57,10 @@ if ! KATALOG_WERSJI="$(readlink -e "$WERSJA")" || [ ! -f "$KATALOG_WERSJI/backen
     exit 1
 fi
 PYTHON="$KATALOG_WERSJI/.venv/bin/python"
-[ -x "$PYTHON" ] || PYTHON="$PROJEKT/.venv/bin/python"
+if [ ! -x "$PYTHON" ]; then
+    echo "Wersja $KATALOG_WERSJI nie ma własnego środowiska Pythona (.venv)." >&2
+    exit 1
+fi
 
 IFS=: read -ra PLIKI_KONFIGURACJI <<<"$KONFIGURACJA"
 set -a

@@ -1,17 +1,16 @@
 # shellcheck shell=bash
 # Układ wydań: gdzie leżą wersje i dowiązania etapów. Wczytują go skrypty deploy/wydania/*.sh.
 #
-# Domyślnie — układ starego serwera, jak do tej pory:
-#   <repozytorium>/wydania/wersje/<znacznik>      niezmienne wydania (kod i interfejs; .venv wspólne)
-#   <repozytorium>/wydania/przedsionek            → wersje/<znacznik>
-#   <repozytorium>/wydania/produkcja              → wersje/<znacznik>
-#   <repozytorium>/wydania/POPRZEDNIA-PRODUKCJA   jeden znacznik do cofnięcia
-#
-# NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja — układ ns341156 (parametr instalacji):
+# NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja — układ serwera ns341156 (parametr instalacji):
 #   $NEXUS_APLIKACJA_DIR/wersje/<znacznik>          niezmienne wersje: kod, interfejs, .venv
 #   $NEXUS_APLIKACJA_DIR/przedsionek/wersja         → wersje/<znacznik>
 #   $NEXUS_APLIKACJA_DIR/produkcja/biezaca          → wersje/<znacznik>
 #   $NEXUS_APLIKACJA_DIR/produkcja/poprzednie/1…5   → pięć poprzednich wersji produkcji
+# Bez NEXUS_APLIKACJA_DIR — układ w repozytorium, do prób poza serwerem (testy skryptów wydań):
+#   <repozytorium>/wydania/wersje/<znacznik>      niezmienne wydania (kod i interfejs; .venv wspólne)
+#   <repozytorium>/wydania/przedsionek            → wersje/<znacznik>
+#   <repozytorium>/wydania/produkcja              → wersje/<znacznik>
+#   <repozytorium>/wydania/POPRZEDNIA-PRODUKCJA   jeden znacznik do cofnięcia
 # Dowiązania przestawia się atomowo (nowe obok, potem mv -T), więc usługa nie trafi
 # na chwilę, w której dowiązania nie ma.
 
