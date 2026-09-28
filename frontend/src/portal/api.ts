@@ -80,6 +80,17 @@ export interface StanPortalu {
    * serwera tego pola nie mają — wtedy zostaje `undefined` i ekrany zachowują się jak dotąd.
    */
   poczta_dziala?: boolean;
+  /** Pole akceptacji regulaminu w formularzu rejestracji. Brak pola (starszy serwer) albo
+   * `wymagana: false` — formularz bez pola, jak dotąd. */
+  zgoda_regulaminu?: ZgodaRegulaminu;
+}
+
+/** Wymóg akceptacji regulaminu i brzmienie pola — serwer zapisuje dokładnie ten tekst. */
+export interface ZgodaRegulaminu {
+  wymagana: boolean;
+  wersja: string;
+  data: string;
+  tresc: string;
 }
 
 export interface ZnacznikTresci {
@@ -120,7 +131,13 @@ export const portalApi = {
     ja: () => apiRequest<ProfilKlienta>("GET", `${PORTAL}/konto/ja`),
     /** Kto jest zalogowany (albo nikt) — pytanie o stan, więc bez 401 dla gościa. */
     sesja: () => apiRequest<{ konto: ProfilKlienta | null }>("GET", `${PORTAL}/konto/sesja`),
-    rejestracja: (dane: { email: string; password: string; name: string; company?: string }) =>
+    rejestracja: (dane: {
+      email: string;
+      password: string;
+      name: string;
+      company?: string;
+      akceptacja_regulaminu?: boolean;
+    }) =>
       apiRequest<ProfilKlienta>("POST", `${PORTAL}/konto/rejestracja`, dane),
     logowanie: (dane: { email: string; password: string }) =>
       apiRequest<ProfilKlienta>("POST", `${PORTAL}/konto/logowanie`, dane),

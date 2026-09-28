@@ -358,6 +358,7 @@ function Zawartosc({
           odswiez={odswiezKonto}
           rejestracjaOtwarta={stan?.registration_open ?? true}
           pocztaDziala={stan?.poczta_dziala ?? true}
+          zgodaRegulaminu={stan?.zgoda_regulaminu ?? null}
           token={trasa.parametr}
         />
       );

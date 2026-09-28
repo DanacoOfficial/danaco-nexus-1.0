@@ -53,8 +53,8 @@
 | Cel | Rejestracja, logowanie, prowadzenie profilu, wgląd w plan i faktury |
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO |
 | Kategorie osób | klienci i osoby rejestrujące konto |
-| Kategorie danych | adres poczty, skrót hasła (Argon2), imię lub nazwa, nazwa firmy, kod planu, daty założenia, zmiany i ostatniego logowania |
-| Miejsce w kodzie | tabela `portal_users` — `backend/nexus/models/portal.py` |
+| Kategorie danych | adres poczty, skrót hasła (Argon2), imię lub nazwa, nazwa firmy, kod planu, daty założenia, zmiany i ostatniego logowania; akceptacja regulaminu — rodzaj zgody, wersje regulaminu i polityki prywatności, brzmienie zaznaczonego pola, data (po włączeniu wymogu `NEXUS_PORTAL_ZGODA_REGULAMINU`) |
+| Miejsce w kodzie | tabela `portal_users` — `backend/nexus/models/portal.py`; rejestr zgód `portal_zgody` — `backend/nexus/models/zgody.py`, `backend/nexus/portal/zgody.py` |
 | Odbiorcy | brak |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | do usunięcia konta przez klienta (`konta.usun_konto`); razem z kontem kasowane są dane aplikacji konta (`usuwanie_konta.usun_dane_konta`: rozmowy, pliki, baza wiedzy, strony, projekty, poczta, kalendarze, chmura, sesje aplikacji); zostają dokumenty rozliczeniowe |

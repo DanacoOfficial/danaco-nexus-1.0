@@ -13,6 +13,7 @@ import {
   portalApi,
   POTWIERDZENIE_USUNIECIA,
   type ProfilKlienta,
+  type ZgodaRegulaminu,
 } from "../api";
 import { usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
@@ -48,10 +49,13 @@ function bladHasla(haslo: string): string {
 function FormularzGoscia({
   rejestracjaOtwarta,
   pocztaDziala,
+  zgodaRegulaminu,
   poZalogowaniu,
 }: {
   rejestracjaOtwarta: boolean;
   pocztaDziala: boolean;
+  /** Wymóg akceptacji regulaminu z serwera; `null` albo `wymagana: false` — bez pola. */
+  zgodaRegulaminu: ZgodaRegulaminu | null;
   poZalogowaniu: () => void;
 }) {
   const [widok, setWidok] = useState<Widok>("logowanie");
@@ -59,9 +63,12 @@ function FormularzGoscia({
   const [haslo, setHaslo] = useState("");
   const [imie, setImie] = useState("");
   const [firma, setFirma] = useState("");
+  const [akceptacja, setAkceptacja] = useState(false);
   const [blad, setBlad] = useState("");
   const [informacja, setInformacja] = useState("");
   const [trwa, setTrwa] = useState(false);
+
+  const zgodaWymagana = Boolean(zgodaRegulaminu?.wymagana);
 
   const przelacz = (nowy: Widok) => {
     setWidok(nowy);
@@ -82,6 +89,10 @@ function FormularzGoscia({
         setBlad(niezgodne);
         return;
       }
+      if (zgodaWymagana && !akceptacja) {
+        setBlad("Zaznacz akceptację regulaminu — bez niej nie założymy konta.");
+        return;
+      }
     }
     setTrwa(true);
     try {
@@ -94,6 +105,7 @@ function FormularzGoscia({
           password: haslo,
           name: imie.trim(),
           company: firma.trim(),
+          ...(zgodaWymagana ? { akceptacja_regulaminu: akceptacja } : {}),
         });
         poZalogowaniu();
       } else {
@@ -156,6 +168,33 @@ function FormularzGoscia({
             <Pole etykieta="Imię i nazwisko" wartosc={imie} naZmiane={setImie} autoUzupelnianie="name" />
             <Pole etykieta="Firma" wartosc={firma} naZmiane={setFirma} autoUzupelnianie="organization" />
           </>
+        )}
+        {widok === "rejestracja" && zgodaWymagana && zgodaRegulaminu && (
+          // Brzmienie pola przychodzi z serwera i ten sam tekst trafia do rejestru zgód.
+          // Dokumenty otwierają się w nowej karcie, żeby nie gubić wpisanych danych.
+          <div className="flex flex-col gap-2">
+            <label className="flex items-start gap-3 text-sm text-fg">
+              <input
+                type="checkbox"
+                checked={akceptacja}
+                onChange={(zdarzenie) => setAkceptacja(zdarzenie.target.checked)}
+                aria-describedby="zgoda-dokumenty"
+                className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
+              />
+              <span>{zgodaRegulaminu.tresc}</span>
+            </label>
+            <p id="zgoda-dokumenty" className="text-sm text-muted">
+              Przeczytaj{" "}
+              <a href="/portal/regulamin" target="_blank" rel="noopener" className="text-accent hover:underline">
+                regulamin
+              </a>
+              . Jak przetwarzamy dane, opisuje{" "}
+              <a href="/portal/prywatnosc" target="_blank" rel="noopener" className="text-accent hover:underline">
+                polityka prywatności
+              </a>
+              .
+            </p>
+          </div>
         )}
         {blad && <Komunikat tekst={blad} rodzaj="blad" />}
         {informacja && <Komunikat tekst={informacja} rodzaj="sukces" />}
@@ -641,6 +680,7 @@ export function Konto({
   odswiez,
   rejestracjaOtwarta,
   pocztaDziala,
+  zgodaRegulaminu = null,
   token,
 }: {
   konto: ProfilKlienta | null;
@@ -648,6 +688,8 @@ export function Konto({
   rejestracjaOtwarta: boolean;
   /** Czy wiadomości portalu naprawdę wychodzą. Fałsz zmienia treść ekranów, które je obiecują. */
   pocztaDziala: boolean;
+  /** Wymóg akceptacji regulaminu przy rejestracji (`GET /api/portal/stan`). */
+  zgodaRegulaminu?: ZgodaRegulaminu | null;
   token: string;
 }) {
   const nawiguj = useNawigacja();
@@ -680,6 +722,7 @@ export function Konto({
         <FormularzGoscia
           rejestracjaOtwarta={rejestracjaOtwarta}
           pocztaDziala={pocztaDziala}
+          zgodaRegulaminu={zgodaRegulaminu}
           poZalogowaniu={odswiez}
         />
       )}

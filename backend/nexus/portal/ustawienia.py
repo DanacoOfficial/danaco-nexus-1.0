@@ -67,6 +67,9 @@ class PortalSettings:
     firma_nazwa: str = FIRMA_DOMYSLNA
     firma_adres: str = ""
     firma_rejestr: str = ""
+    # Wymóg akceptacji regulaminu przy rejestracji (``nexus.portal.zgody``). Domyślnie wyłączony:
+    # brzmienie pola czeka na przegląd prawny (docs/zgodnosc/PROJEKT-1.4.md).
+    zgoda_regulaminu: bool = False
 
     @property
     def base_url(self) -> str:
@@ -98,4 +101,5 @@ def portal_settings(settings: Settings) -> PortalSettings:
         firma_nazwa=_text("FIRMA_NAZWA") or FIRMA_DOMYSLNA,
         firma_adres=_text("FIRMA_ADRES"),
         firma_rejestr=_text("FIRMA_REJESTR"),
+        zgoda_regulaminu=_flag("ZGODA_REGULAMINU", False),
     )
