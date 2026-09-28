@@ -188,6 +188,7 @@ je na widok i przycisk:
 | `platnosc_odrzucona` | `past_due`, `unpaid` | Przycisk „Zapłać fakturę” (gdy jest nieopłacona faktura) albo poprawa karty |
 | `subskrypcja_wygasla` | `canceled` albo zamknięty okres bez odnowienia | Powrót do stanu bez wykupionego planu i przycisk „Wybierz plan” |
 | `rezygnacja_zlozona` | `cancel_at_period_end` | Data zakończenia i możliwość wznowienia; po minięciu opłaconego okresu — informacja o zakończeniu planu i przycisk „Wybierz plan”. Rozstrzyga przed `subskrypcja_wygasla`, bo odnowienia nie miało być |
+| `czlonek_grupy` | członek grupy, której założyciel ma opłacony plan Grupa (`stan_czlonka_grupy`) | „Plan Grupa — opłaca założyciel <nazwa>”: grupa, wspólny zakres pracy i zadania naraz, własna przestrzeń, data „opłacony do”; bez działania i bez zakupu. Rozstrzyga przed każdym stanem własnej subskrypcji (rozdz. 12) |
 
 Kupon nieważny nie jest stanem konta, tylko odpowiedzią `400` na `POST /kupon`; treść
 bierze się z `KOMUNIKATY_KUPONU` i rozróżnia kod nieznany, wyłączony, przeterminowany
@@ -461,6 +462,21 @@ limit jego konta Nextcloud uzgadniają `DELETE /api/grupa…`, `POST /api/grupa/
 przebiegi założyciela i wszystkich członków. Przestrzeń (2 GB) liczy się **na każde konto
 osobno** — zgodnie z cennikiem (decyzja właściciela z 28.09.2026: 2 GB na użytkownika).
 
+**Widok i kasa członka.** Członek opłaconej grupy nie ma własnej subskrypcji, więc do 28.09.2026
+moduł Płatności pokazywał mu „Konto bez wykupionego planu” i „Wybierz plan”, choć limity szły
+już za planem Grupa. Warunek rozstrzyga `grupy.plan_grupy_czlonka` — ten sam co limity
+(`subskrypcja_grupy`), więc widok zmienia się dokładnie wtedy, gdy limity. Dla członka
+`GET /api/platnosci/subskrypcja` (i `plany`, `powrot`) podaje stan `czlonek_grupy` oraz pole
+`grupa`: nazwę grupy, nazwę i adres założyciela, plan i `okres_do`, bez stanu płatności
+założyciela; pozostałe pola opisują nadal własną subskrypcję konta (rezygnacja, portal, zaległa
+faktura). To samo pole `grupa` niesie `GET /api/platnosci/kredyty`. Kasa odmawia członkowi
+zakupu i zmiany planu (`rozpocznij_zakup`) oraz przedłużenia dostępu (`rozpocznij_doladowanie`:
+wpłata trafiłaby na konto członka, z którego w grupie nic nie schodzi) odpowiedzią `409`,
+zanim cokolwiek trafi do Stripe. Interfejs pokazuje „Plan Grupa — opłaca założyciel <nazwa>”,
+cennik tylko do wglądu, wspólny zakres pracy bez przedłużania i pasek nad rozmową bez „Zmień
+plan”. Z grupy członek wychodzi w sekcji Grupa; po wyjściu, rozwiązaniu grupy albo wygaśnięciu
+subskrypcji założyciela wraca zwykły widok własnego planu i zwykła kasa.
+
 **Zaproszenia.** Jednorazowy token, w bazie wyłącznie jako skrót, z terminem ważności
 (`WAZNOSC_ZAPROSZENIA_DNI`). Przyjąć je może tylko konto o adresie, na który je wystawiono.
 Odsyłacz wraca do interfejsu zapraszającego zamiast iść pocztą: skrzynka bywa
@@ -479,7 +495,9 @@ najwyżej do jednej grupy (warunek jednoznaczności w `grupy_czlonkowie`).
 (`api/modules/grupy.py`). Ekran: `frontend/src/platnosci/Grupa.tsx` w module Płatności.
 
 **Testy.** `backend/tests/test_grupy.py` (reguły i trasy), `frontend/src/platnosci/grupa.test.tsx`
-(co widzi założyciel, czego nie widzi członek, gdzie stoją działania nieodwracalne).
+(co widzi założyciel, czego nie widzi członek, gdzie stoją działania nieodwracalne); widok
+i kasa członka — `backend/tests/test_platnosci.py` (sekcja „Członek opłaconej grupy”)
+i `frontend/src/platnosci/czlonek-grupy.test.tsx`.
 
 ## 13. Zaproszenia do Grupy: odsyłacz, podgląd i przyjęcie
 

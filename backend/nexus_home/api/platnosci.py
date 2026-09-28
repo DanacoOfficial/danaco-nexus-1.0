@@ -23,7 +23,7 @@ from nexus.api.auth import require_session
 from nexus.chmura_konta import uzgodnij_limit_po_zmianie_planu
 from nexus.db import Database, UserSession
 from nexus.platnosci import kredyty
-from nexus.platnosci.grupy import konto_rozliczeniowe
+from nexus.platnosci.grupy import PlanGrupyCzlonka, konto_rozliczeniowe, plan_grupy_czlonka
 from nexus.platnosci.klient import BladStripe, KlientHttpStripe, KlientStripe
 from nexus.platnosci.konfiguracja import (
     OKRESY,
@@ -34,8 +34,8 @@ from nexus.platnosci.konfiguracja import (
 from nexus.platnosci.model import STATUS_PROBNA, Faktura, Plan, Subskrypcja
 from nexus.platnosci.plany import KATALOG_WG_KODU, PlanKatalogu, do_kupienia, synchronizuj_plany
 from nexus.platnosci.podpis import BladPodpisu, odczytaj_zdarzenie
-from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_sprzedazy
-from nexus.platnosci.uprawnienia import limity_planu, limity_uzytkownika
+from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_czlonka_grupy, stan_sprzedazy
+from nexus.platnosci.uprawnienia import limity_planu, limity_uzytkownika, opis_przestrzeni
 from nexus.platnosci.uslugi import (
     MIEJSC_MIN,
     faktura_do_zaplaty,
@@ -126,6 +126,25 @@ def _adresy(request: Request) -> Any:
     return adresy_powrotu(ustawienia_platnosci(), request.app.state.settings.public_url)
 
 
+def _plan_grupy_json(plan: PlanGrupyCzlonka | None) -> dict[str, Any] | None:
+    """Plan Grupa członka: grupa, założyciel i koniec opłaconego okresu (``None`` poza nim).
+
+    Stanu płatności założyciela ani jego rezygnacji członek nie dostaje — to rozliczenie
+    założyciela; członkowi wystarczy wiedzieć, kto płaci i do kiedy plan jest opłacony.
+    """
+    if plan is None:
+        return None
+    pozycja = KATALOG_WG_KODU.get(plan.subskrypcja.plan_kod)
+    return {
+        "nazwa": plan.grupa,
+        "zalozyciel": plan.zalozyciel,
+        "zalozyciel_email": plan.zalozyciel_email,
+        "plan": plan.subskrypcja.plan_kod,
+        "nazwa_planu": pozycja.nazwa if pozycja else plan.subskrypcja.plan_kod,
+        "okres_do": plan.subskrypcja.okres_do.isoformat() if plan.subskrypcja.okres_do else None,
+    }
+
+
 async def _subskrypcja_json(
     database: Database, subskrypcja: Subskrypcja, ustawienia: UstawieniaPlatnosci
 ) -> dict[str, Any]:
@@ -133,13 +152,26 @@ async def _subskrypcja_json(
 
     Limity to te, które serwer naprawdę stosuje: członek opłaconej grupy dostaje limity
     planu Grupa z subskrypcji założyciela, choć jego własny rekord to plan domyślny.
+    Dlatego członek dostaje też własny stan (``czlonek_grupy``) i opis planu grupy w polu
+    ``grupa``. Pozostałe pola opisują własną subskrypcję konta: od nich zależą rezygnacja,
+    portal rozliczeniowy i zaległa faktura, a członek może mieć też własny, opłacony plan.
     """
     limity = await limity_uzytkownika(database, subskrypcja.uzytkownik)
     pozycja = KATALOG_WG_KODU.get(subskrypcja.plan_kod)
     zalegla = await faktura_do_zaplaty(database, subskrypcja.uzytkownik)
-    stan = stan_sprzedazy(subskrypcja, ustawienia.skonfigurowane, zalegla)
+    grupowy = await plan_grupy_czlonka(database, subskrypcja.uzytkownik)
+    if grupowy is not None:
+        stan = stan_czlonka_grupy(
+            grupowy.subskrypcja,
+            grupowy.grupa,
+            grupowy.opis_zalozyciela,
+            opis_przestrzeni(limity.przestrzen_mb),
+        )
+    else:
+        stan = stan_sprzedazy(subskrypcja, ustawienia.skonfigurowane, zalegla)
     return {
         "stan": stan.mapa(),
+        "grupa": _plan_grupy_json(grupowy),
         "faktura_do_zaplaty": _faktura_json(zalegla) if zalegla is not None else None,
         "plan": subskrypcja.plan_kod,
         "nazwa_planu": pozycja.nazwa if pozycja else subskrypcja.plan_kod,
@@ -291,6 +323,9 @@ async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_s
         "stan": stan,
         "wyczerpane": wyczerpane,
         "historia": historia,
+        # Członek opłaconej grupy: pasek pokazuje wspólny zakres, a przedłuża go założyciel,
+        # więc interfejs nie proponuje członkowi ani przedłużenia, ani zmiany planu.
+        "grupa": _plan_grupy_json(await plan_grupy_czlonka(database, sesja.owner_id)),
         # Pola zgodności dla okien, które nie zdążyły się jeszcze zaktualizować.
         # Aplikacja jest instalowana jako PWA i potrafi chodzić na wersji sprzed
         # wydania; bez tych pól stary kod sięga po `saldo`, nie znajduje go i gasi
