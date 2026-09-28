@@ -25,21 +25,30 @@ import urllib.request
 API = "https://api.stripe.com/v1"
 ZNACZNIK = "danaco-nexus"
 
-#: Plany: kod, nazwa, opis, kwota miesięczna w groszach. Cena roczna to dziesięciokrotność
-#: miesięcznej — dwa miesiące w prezencie za zobowiązanie na rok.
+#: Plany: kod, nazwa, opis, kwota miesięczna w groszach — cennik z 28.09.2026 (decyzja
+#: właściciela). Grupa to opłata jak za Pro i osobno cena miejsca (``MIEJSCA``).
 PLANY: list[tuple[str, str, str, int]] = [
     ("osobisty", "Danaco Nexus — Osobisty", "Dla jednej osoby, do pracy i do życia.", 8_900),
-    ("pro", "Danaco Nexus — Pro", "Dla tych, którzy używają Nexusa codziennie i dużo.", 19_900),
-    ("zespol", "Danaco Nexus — Grupa", "Cena za każdego użytkownika w grupie.", 4_900),
+    ("pro", "Danaco Nexus — Pro", "Dla tych, którzy używają Nexusa codziennie i dużo.", 24_900),
+    ("zespol", "Danaco Nexus — Grupa", "Opłata za plan Grupa; do tego opłata za każdego użytkownika.", 24_900),
 ]
 
-#: Pakiety kredytów: kod, nazwa, liczba kredytów, kwota w groszach. Im większy pakiet,
-#: tym niższa stawka za kredyt — przy dużym schodzi do poziomu planu Pro.
-PAKIETY: list[tuple[str, str, int, int]] = [
-    ("maly", "Danaco Nexus — 5 000 kredytów", 5_000, 7_900),
-    ("sredni", "Danaco Nexus — 20 000 kredytów", 20_000, 24_900),
-    ("duzy", "Danaco Nexus — 60 000 kredytów", 60_000, 59_900),
-]
+#: Cena miejsca (użytkownika) w planie Grupa — klucz cennika ``miejsca:<okres>``, co najmniej
+#: dwa miejsca w kasie (``nexus/platnosci/uslugi.py``, ``MIEJSC_MIN``).
+MIEJSCA: tuple[str, str, str, int] = (
+    "miejsca",
+    "Danaco Nexus — Grupa, użytkownik",
+    "Opłata za każdego użytkownika w planie Grupa (co najmniej dwóch).",
+    4_900,
+)
+
+#: Okresy w sprzedaży. Cennik z 28.09.2026 podaje wyłącznie ceny miesięczne; rozliczenie roczne
+#: wraca z decyzją właściciela (przydział kredytów przy fakturze rocznej przychodzi raz w roku).
+OKRESY_SPRZEDAZY: tuple[str, ...] = ("miesiac",)
+
+#: Pakiety kredytów wycofane 28.09.2026 — dokupienie idzie kwotami z cennika (20–200 zł,
+#: ``nexus/platnosci/kredyty.py``), więc skrypt ich nie zakłada ani nie wypisuje.
+PAKIETY: list[tuple[str, str, int, int]] = []
 
 
 def klucz_stripe() -> str:
@@ -137,13 +146,13 @@ def main() -> int:
     kwoty: list[str] = []
 
     print("Plany:", file=sys.stderr)
-    for kod, nazwa, opis, miesiac in PLANY:
+    for kod, nazwa, opis, miesiac in [*PLANY, MIEJSCA]:
         produkt = zapewnij_produkt(klucz, kod, nazwa, opis, na_sucho)
-        rok = miesiac * 10
-        ceny.append(f"{kod}:miesiac={zapewnij_cene(klucz, produkt, miesiac, 'miesiac', f'{kod} mies.', na_sucho)}")
-        ceny.append(f"{kod}:rok={zapewnij_cene(klucz, produkt, rok, 'rok', f'{kod} rok', na_sucho)}")
-        kwoty.append(f"{kod}:miesiac={miesiac}")
-        kwoty.append(f"{kod}:rok={rok}")
+        for okres in OKRESY_SPRZEDAZY:
+            kwota = miesiac if okres == "miesiac" else miesiac * 10
+            opis_ceny = f"{kod} {'mies.' if okres == 'miesiac' else 'rok'}"
+            ceny.append(f"{kod}:{okres}={zapewnij_cene(klucz, produkt, kwota, okres, opis_ceny, na_sucho)}")
+            kwoty.append(f"{kod}:{okres}={kwota}")
 
     print("Pakiety kredytów:", file=sys.stderr)
     for kod, nazwa, kredyty, kwota in PAKIETY:

@@ -74,6 +74,9 @@ class PlanKatalogu:
     znacznik: str = ""
     # Plan nadawany ręcznie (właściciel instalacji): poza cennikiem, poza Stripe, nie do kupienia.
     wewnetrzny: bool = False
+    # Plan z opłatą za każdego użytkownika obok opłaty za plan (Grupa): w kasie dwie pozycje,
+    # a cena miejsca stoi w cenniku pod kluczem ``miejsca:<okres>``.
+    oplata_za_miejsce: bool = False
 
     @property
     def przestrzen_gb(self) -> float:
@@ -90,7 +93,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
             "i nagrania. Pierwsze 7 dni bez opłaty."
         ),
         limity={"zadania_rownolegle": 1, "automatyzacje": 0, "konta": 1, "skrzynki": 1},
-        kredyty_okresowo=2_000,
+        kredyty_okresowo=4_000,
         przestrzen_mb=1_024,
         skrzynki_poczty=1,
         wersjonowanie=False,
@@ -130,7 +133,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
             "Wersje plików — powrót do wczorajszej wersji dokumentu",
             "Synchronizacja z komputerem i telefonem",
             "Cztery zadania naraz zamiast jednego",
-            "Dziesięciokrotnie większy zakres pracy",
+            "Pięciokrotnie większy zakres pracy",
             "2 GB przestrzeni na pliki",
             "Do 10 adresów e-mail @nexus.mail.pl — w przygotowaniu",
         ),
@@ -138,18 +141,19 @@ KATALOG: tuple[PlanKatalogu, ...] = (
     ),
     PlanKatalogu(
         kod="zespol",
-        # Nazwa „Grupa”, bo tak działa: rodzina, wspólnicy, mały zespół — cena liczy się
-        # za każdego użytkownika, a zakres pracy jest wspólny i kupuje go założyciel grupy.
+        # Nazwa „Grupa”, bo tak działa: rodzina, wspólnicy, mały zespół. Cena (28.09.2026):
+        # opłata jak za plan Pro i 49 zł za każdego użytkownika, co najmniej dwóch; zakres pracy
+        # i przestrzeń są wspólne i kupuje je założyciel grupy.
         # „konta: 5” jest tylko wartością zastępczą, zanim powstanie subskrypcja: o liczbie
         # miejsc rozstrzyga to, za ile zapłacono w kasie (`platnosci.grupy.miejsca_grupy`).
         nazwa="Grupa",
         opis=(
             "Dla rodziny albo małego zespołu. Każdy pracuje na własnym koncie, a zakres "
-            "pracy i 10 GB przestrzeni dzieli cała grupa. Cena liczy się za użytkownika."
+            "pracy i 2 GB przestrzeni dzieli cała grupa. Opłata za plan i za każdego użytkownika."
         ),
         limity={"zadania_rownolegle": 8, "automatyzacje": 100, "konta": 5, "skrzynki": 10},
-        kredyty_okresowo=60_000,
-        przestrzen_mb=10_240,
+        kredyty_okresowo=20_000,
+        przestrzen_mb=2_048,
         skrzynki_poczty=10,
         wersjonowanie=True,
         synchronizacja=True,
@@ -158,11 +162,12 @@ KATALOG: tuple[PlanKatalogu, ...] = (
             "Własne konto i własna skrzynka dla każdej osoby w grupie",
             "Wspólny zakres pracy — przedłuża go założyciel grupy",
             "Osiem zadań naraz, więc kilka osób pracuje jednocześnie",
-            "10 GB przestrzeni na pliki",
+            "2 GB przestrzeni na pliki — wspólne dla grupy",
             "Rolę założyciela można przekazać innej osobie",
-            "Cena za każdego użytkownika w grupie",
+            "Opłata za plan i za każdego użytkownika (co najmniej 2)",
         ),
         kolejnosc=30,
+        oplata_za_miejsce=True,
     ),
 )
 #: Plan właściciela instalacji. Nie jest w ``KATALOG``, więc nie trafia do cennika ani do
@@ -232,5 +237,7 @@ def do_kupienia(pozycja: PlanKatalogu, okres: str, ustawienia: UstawieniaPlatnos
     znacznik „Dostępny” nie może się wtedy pojawić przy żadnym planie.
     """
     if pozycja.bezplatny or pozycja.wewnetrzny or not ustawienia.skonfigurowane:
+        return False
+    if pozycja.oplata_za_miejsce and not ustawienia.cena_miejsca(okres):
         return False
     return kwota_gr > 0 and bool(ustawienia.cena_stripe(pozycja.kod, okres))

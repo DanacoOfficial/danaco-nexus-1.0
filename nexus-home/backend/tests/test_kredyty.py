@@ -293,13 +293,13 @@ def test_okres_probny_jest_wezszym_zakresem_planu_nie_osobnym_planem() -> None:
 
 
 def test_przestrzen_rosnie_wraz_z_planem() -> None:
-    """Przestrzeń jest wspólna dla plików i poczty i rośnie z każdym poziomem."""
+    """Przestrzeń jest wspólna dla plików i poczty; Grupa (od 28.09.2026) ma 2 GB jak Pro."""
     from nexus.platnosci.uprawnienia import limity_planu, opis_przestrzeni
 
     osobisty = limity_planu("osobisty", "aktywna")
     pro = limity_planu("pro", "aktywna")
     zespol = limity_planu("zespol", "aktywna")
-    assert osobisty.przestrzen_mb < pro.przestrzen_mb < zespol.przestrzen_mb
+    assert osobisty.przestrzen_mb < pro.przestrzen_mb == zespol.przestrzen_mb == 2_048
     assert (osobisty.skrzynki, pro.skrzynki) == (1, 10)
     assert osobisty.wersjonowanie is False and pro.wersjonowanie is True
     assert opis_przestrzeni(100) == "100 MB"
@@ -320,24 +320,37 @@ def test_poczta_dopiero_od_planu_platnego() -> None:
 # --- Dostęp bez liczb i doładowanie kwotą ------------------------------------------
 
 
-def test_przelicznik_nagradza_wieksza_wplate() -> None:
-    """Im większa wpłata, tym korzystniejszy przelicznik — inaczej nikt by nie dopłacał."""
+def test_doladowanie_tylko_kwotami_z_cennika_po_30_kredytow_za_zlotowke() -> None:
+    """Cennik z 28.09.2026: 20, 50, 100, 150 albo 200 zł; 1 zł = 30 kredytów, bez progów."""
     from nexus.platnosci import kredyty as ksiega
 
-    za_dyche = ksiega.kredyty_za_kwote(1_000)
-    za_dwie_stowy = ksiega.kredyty_za_kwote(20_000)
-    za_piec_stowek = ksiega.kredyty_za_kwote(50_000)
-    assert za_dyche > 0
-    # Stawka za złotówkę rośnie wraz z progiem.
-    assert za_dwie_stowy / 200 > za_dyche / 10
-    assert za_piec_stowek / 500 > za_dwie_stowy / 200
+    assert ksiega.KWOTY_DOLADOWANIA_GR == (2_000, 5_000, 10_000, 15_000, 20_000)
+    assert [ksiega.kredyty_za_kwote(gr) for gr in ksiega.KWOTY_DOLADOWANIA_GR] == [
+        600,
+        1_500,
+        3_000,
+        4_500,
+        6_000,
+    ]
+    assert ksiega.KWOTY_SZYBKIE_GR == ksiega.KWOTY_DOLADOWANIA_GR
 
 
-def test_ponizej_minimum_nie_daje_dostepu() -> None:
+def test_kwota_spoza_cennika_nie_daje_dostepu() -> None:
     from nexus.platnosci import kredyty as ksiega
 
-    assert ksiega.kredyty_za_kwote(ksiega.MINIMUM_DOLADOWANIA_GR - 1) == 0
-    assert ksiega.kredyty_za_kwote(0) == 0
+    for kwota in (0, 1_000, 1_999, 2_500, 20_001, 50_000):
+        assert ksiega.kredyty_za_kwote(kwota) == 0, kwota
+
+
+@pytest.mark.asyncio
+async def test_kasa_odrzuca_kwote_spoza_cennika() -> None:
+    """Kwota spoza cennika kończy się czytelnym błędem danych (400), zanim cokolwiek pójdzie do Stripe."""
+    from nexus.platnosci.klient import BladStripe
+    from nexus.platnosci.uslugi import rozpocznij_doladowanie
+
+    with pytest.raises(BladStripe) as blad:
+        await rozpocznij_doladowanie(None, None, None, None, "konto", 2_500)  # type: ignore[arg-type]
+    assert blad.value.status == 400 and "20, 50, 100, 150, 200 zł" in str(blad.value)
 
 
 def test_udzial_zuzycia_bez_przydzialu_to_zero() -> None:
@@ -356,9 +369,12 @@ def test_api_kredytow_nie_wystawia_zadnych_liczb(
 ) -> None:
     """Saldo, przydział i koszt pojedynczej pracy zostają po stronie serwera."""
     set_password(settings)
-    assert client.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    ).status_code == 200
+    assert (
+        client.post(
+            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
+        ).status_code
+        == 200
+    )
 
     dane = client.get("/api/platnosci/kredyty").json()
     # Pola zgodności (`saldo`, `przydzielone`, `zuzyte`) zostają dla okien sprzed
@@ -366,6 +382,6 @@ def test_api_kredytow_nie_wystawia_zadnych_liczb(
     assert {"zuzycie", "stan", "wyczerpane", "historia", "doladowanie"} <= set(dane)
     assert 0.0 <= dane["zuzycie"] <= 1.0
     assert dane["stan"] in {"w_porzadku", "konczy_sie", "wyczerpany"}
-    assert dane["doladowanie"]["minimum_gr"] == 1_000
+    assert dane["doladowanie"]["minimum_gr"] == 2_000
     for wpis in dane["historia"]:
         assert set(wpis) == {"powod", "opis", "kiedy"}, "historia nie może nieść wartości"

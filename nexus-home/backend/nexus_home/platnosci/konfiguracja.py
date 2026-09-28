@@ -7,7 +7,8 @@ w środowisku uruchomieniowym.
 
 Zapis zmiennych zbiorczych: ``CENY`` to „pro:miesiac=price_…;pro:rok=price_…”, a ``KWOTY``
 to kwoty brutto w groszach, np. „pro:miesiac=4900;pro:rok=49000”. Ceny pakietów kredytów
-idą tą samą zmienną ``CENY`` pod kluczem „pakiet:<kod>”, np. „pakiet:maly=price_…”.
+idą tą samą zmienną ``CENY`` pod kluczem „pakiet:<kod>”, np. „pakiet:maly=price_…”, a cena
+miejsca planu z opłatą za użytkownika (Grupa) — pod kluczem „miejsca:<okres>”.
 Klucz tajny konta
 (``sk_…``) i sekret podpisu webhooka (``whsec_…``) podaje się wprost albo w pliku
 o uprawnieniach 600, wskazanym zmienną ``*_PLIK``; plik ma pierwszeństwo. Pusta
@@ -30,6 +31,9 @@ from nexus.platnosci.pakiety import PAKIETY_WG_KODU, PRZEDROSTEK_PAKIETU
 logger = logging.getLogger(__name__)
 
 OKRESY = ("miesiac", "rok")
+#: Pierwszy człon klucza cennika dla ceny miejsca (użytkownika) w planie Grupa. Nie jest planem,
+#: więc ``plan_dla_ceny`` go pomija, tak samo jak pakiety.
+RODZAJ_MIEJSC = "miejsca"
 API_URL = "https://api.stripe.com/v1"
 
 
@@ -130,6 +134,14 @@ class UstawieniaPlatnosci(BaseSettings):
         """Identyfikator ceny Stripe dla planu i okresu (pusty, gdy nie skonfigurowano)."""
         return self.cennik.get(f"{plan}:{okres}", "")
 
+    def cena_miejsca(self, okres: str) -> str:
+        """Identyfikator ceny Stripe za jedno miejsce (użytkownika) w planie Grupa."""
+        return self.cennik.get(f"{RODZAJ_MIEJSC}:{okres}", "")
+
+    def ceny_miejsc(self) -> set[str]:
+        """Identyfikatory cen miejsc we wszystkich okresach — rozpoznanie pozycji subskrypcji."""
+        return {cena for klucz, cena in self.cennik.items() if klucz.startswith(f"{RODZAJ_MIEJSC}:")}
+
     def plan_dla_ceny(self, cena: str) -> tuple[str, str] | None:
         """Odwrotność cennika: plan i okres dla identyfikatora ceny Stripe.
 
@@ -141,7 +153,7 @@ class UstawieniaPlatnosci(BaseSettings):
             if wartosc != cena:
                 continue
             plan, okres = klucz.split(":", 1)
-            if plan == PRZEDROSTEK_PAKIETU:
+            if plan in (PRZEDROSTEK_PAKIETU, RODZAJ_MIEJSC):
                 continue
             return plan, okres
         return None

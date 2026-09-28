@@ -331,41 +331,30 @@ async def suma_zuzycia(database: Database, owner: uuid.UUID) -> int:
 
 # --- Doładowanie dostępu kwotą, a nie pakietem ---------------------------------------
 #
-# Użytkownik nie kupuje „kredytów” i nie widzi ich liczby: wpisuje kwotę, za jaką chce
-# przedłużyć pracę z Nexusem. Kredyt zostaje jednostką wewnętrzną — tak samo jak koszt
+# Użytkownik nie kupuje „kredytów” i nie widzi ich liczby: wybiera kwotę z cennika, za jaką
+# chce przedłużyć pracę z Nexusem. Kredyt zostaje jednostką wewnętrzną — tak samo jak koszt
 # maszyny nie jest pozycją na paragonie w kawiarni. Przelicznik trzymamy po naszej
 # stronie, żeby dało się go zmienić bez tłumaczenia się użytkownikowi z liczb, których
 # nigdy nie widział.
 
-#: Najniższa kwota doładowania w groszach. Poniżej opłata Stripe zjada znaczną część
-#: wpłaty, a praca i tak nie starcza na nic sensownego.
-MINIMUM_DOLADOWANIA_GR = 1_000
+#: Kwoty doładowania w groszach — cennik z 28.09.2026 (decyzja właściciela): tylko te pięć,
+#: bez kwoty wpisywanej ręcznie.
+KWOTY_DOLADOWANIA_GR: tuple[int, ...] = (2_000, 5_000, 10_000, 15_000, 20_000)
 
-#: Największa kwota jednego doładowania — próg zdrowego rozsądku, nie ograniczenie
-#: handlowe: chroni przed pomyłką o dwa zera przy ręcznym wpisywaniu.
-MAKSIMUM_DOLADOWANIA_GR = 500_000
+#: Przelicznik doładowania: tyle kredytów za złotówkę, jednakowo dla każdej kwoty.
+KREDYTY_ZA_ZLOTOWKE = 30
 
-#: Kwoty szybkiego wyboru w groszach (użytkownik może też wpisać własną).
-KWOTY_SZYBKIE_GR: tuple[int, ...] = (2_000, 5_000, 7_000, 15_000)
-
-#: Progi przelicznika: (od ilu groszy, ile kredytów za złotówkę). Im większa wpłata,
-#: tym korzystniejszy przelicznik — najwyższy próg zrównuje się ze stawką planu Pro,
-#: więc nikt nie traci na tym, że dokupuje zamiast przechodzić wyżej.
-PROGI_PRZELICZNIKA: tuple[tuple[int, int], ...] = (
-    (50_000, 100),
-    (20_000, 80),
-    (0, 63),
-)
+#: Najniższa i najwyższa kwota z cennika oraz kwoty wyboru pokazywane w interfejsie.
+MINIMUM_DOLADOWANIA_GR = KWOTY_DOLADOWANIA_GR[0]
+MAKSIMUM_DOLADOWANIA_GR = KWOTY_DOLADOWANIA_GR[-1]
+KWOTY_SZYBKIE_GR: tuple[int, ...] = KWOTY_DOLADOWANIA_GR
 
 
 def kredyty_za_kwote(kwota_gr: int) -> int:
-    """Ile kredytów dopisujemy za wpłatę w groszach (przelicznik progowy)."""
-    if kwota_gr < MINIMUM_DOLADOWANIA_GR:
+    """Ile kredytów dopisujemy za wpłatę w groszach: tylko kwoty z cennika, 30 kredytów za złotówkę."""
+    if kwota_gr not in KWOTY_DOLADOWANIA_GR:
         return 0
-    for prog, za_zlotowke in PROGI_PRZELICZNIKA:
-        if kwota_gr >= prog:
-            return (kwota_gr * za_zlotowke) // 100
-    return 0
+    return kwota_gr * KREDYTY_ZA_ZLOTOWKE // 100
 
 
 def udzial_zuzycia(stan_konta: StanKredytow) -> float:
