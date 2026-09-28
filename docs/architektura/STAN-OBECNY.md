@@ -238,8 +238,12 @@ zmiennej `NEXUS_*` — adres bazy i ścieżki do plików z kluczami zostają po 
 Nie widzi kodu Nexusa, pozostałych projektów na dysku, katalogu producenta, kluczy ani
 wydań. Wcześniej ograniczenie było wyłącznie instrukcją w opisie trybu Kod („nie wychodź
 poza katalog projektu”), a `Read` i `Bash` przyjmują ścieżki bezwzględne — egzekwuje je
-więc dopiero jądro. Wyłącznik: `agent_piaskownica=false` (świadoma decyzja operatora;
-przy braku `bwrap` proces roboczy zapisuje ostrzeżenie w dzienniku).
+więc dopiero jądro. Wyłącznik: `agent_piaskownica=false` (świadoma decyzja operatora, do
+diagnostyki). Bez piaskownicy — wyłączonej albo przy niedziałającym `bwrap`, o którym proces
+roboczy pisze ostrzeżenie w dzienniku — agent konta klienta odmawia pracy, zanim wystartuje
+CLI (`BrakPiaskownicy`, bez naliczenia kredytów), tak jak terminal modułu Kod; właściciel
+instalacji pracuje bez niej. `test_piaskownica.py` z `NEXUS_WYMAGAJ_PIASKOWNICY=1` przy
+niedziałającym `bwrap` kończy się błędem, a nie pominięciem.
 
 Tej samej piaskownicy używa narzędzie `animate_explainer`, które renderuje scenę Manim
 pisaną przez model — tam dodatkowo bez wyjścia do sieci (`siec=False`).

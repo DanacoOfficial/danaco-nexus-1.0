@@ -7,6 +7,13 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Bezpieczeństwo
 
+- **Agent konta klienta nie pracuje bez piaskownicy (28.09.2026).** Gdy `bwrap` nie działał
+  (brak pakietu albo zablokowane przestrzenie nazw użytkownika), proces roboczy zapisywał tylko
+  ostrzeżenie i uruchamiał Claude Code CLI bez piaskownicy — agent każdego konta widział wtedy
+  dysk serwera. Teraz, tak jak terminal modułu Kod, zadanie konta klienta kończy się od razu
+  czytelną odmową, bez naliczenia kredytów; to samo przy wyłączniku `agent_piaskownica=false`,
+  który zostaje narzędziem diagnostyki właściciela instalacji. `test_piaskownica.py`
+  z `NEXUS_WYMAGAJ_PIASKOWNICY=1` nie pomija się przy niedziałającym `bwrap`, tylko kończy błędem.
 - **Agent konta klienta nie sięga już do danych innych kont (24.09.2026).** Serwer narzędzi
   wystawia te same narzędzia każdemu kontu, a kilka z nich nie było zawężonych do konta,
   dla którego pracuje agent: `cloud_browse`, `cloud_import` i `cloud_save` działały na korzeniu
