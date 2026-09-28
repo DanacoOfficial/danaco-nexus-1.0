@@ -7,6 +7,10 @@ własne (Z16) i kontrola odpowiedzi asystentów AI (Z17). Opisy i teksty są got
 
 ## Stan zadań planu (28.09.2026)
 
+Zmiany aplikacji są na produkcji od wydania `20260928-191833-3b70121` (28.09.2026, ok. 19:25 UTC;
+cofnięcie: `deploy/wydania/cofnij.sh` do `20260928-183502-755c39e`), a 24 pozycje treści z metadanymi
+wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
+
 | Zadanie | Gdzie | Stan |
 |---|---|---|
 | Z2 robots.txt: trzy źródła treści otwarte, `X-Robots-Tag` na `/api/*` | `backend/nexus/portal/kanaly.py`, `api/app.py` | w kodzie, testy |
