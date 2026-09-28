@@ -11,19 +11,22 @@
 #     sumą SHA-256 zapisaną niżej, do /danaco/uslugi/stalwart/<wersja>/ (root, 0755) oraz
 #     polecenie /danaco/uslugi/stalwart/stalwart-cli. Usługi samego Nexusa leżą poza katalogiem
 #     programów (/danaco/programy, w piaskownicy agenta i w jej PATH). Dawne polecenie
-#     /danaco/programy/bin/stalwart-cli (dowiązanie do ../stalwart/…) skrypt usuwa.
-#     Sumy plików wykonywalnych w SHA256SUMS obok.
-#  2. Wpis rejestru programów /danaco/programy/katalog/rejestr/poczta.json (deploy/poczta/
-#     rejestr-poczta.json) i przebudowa indeksu. Agent Nexusa nie powinien tych programów widzieć:
-#     polecenia stalwart i stalwart-cli trafiają do UKRYTE w programy_serwera.py (W3c pkt 7),
-#     a wpisów ze ścieżką w /danaco/uslugi programy_serwera.py nie pokazuje wcale.
-#  3. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco/poczta/{dane,konfiguracja,
+#     /danaco/programy/bin/stalwart-cli (dowiązanie do ../stalwart/…, ../uslugi/stalwart/…
+#     albo ../serwery/stalwart/…) skrypt usuwa. Sumy plików wykonywalnych w SHA256SUMS obok.
+#     Katalogu programów agenta (/danaco/programy/katalog: rejestr i indeks) skrypt nie zmienia —
+#     usługi z /danaco/uslugi do niego nie należą (decyzja właściciela z 28.09.2026); zastany
+#     wpis poczta.json tylko zgłasza. Polecenia stalwart i stalwart-cli i tak są w UKRYTE
+#     w programy_serwera.py (W3c pkt 7).
+#  2. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco/poczta/{dane,konfiguracja,
 #     konfiguracja/tls,konfiguracja/hasla,logi} (danaco-poczta, 0700) i config.json z magazynem.
-#  4. Jednostki danaco-poczta.service, danaco-poczta-cert.path/.service do /etc/systemd/system/,
-#     skrypt /usr/local/sbin/danaco-poczta-cert; danaco-poczta-cert.path włączona. Samej poczty
-#     skrypt nie uruchamia — robi to deploy/poczta/zastosuj.sh po wczytaniu konfiguracji.
-#  5. Pliki statyczne deploy/poczta/www/<katalog>/ → /var/www/<katalog>/ (czyta je Caddy).
-#  6. Z --caddy: deploy/caddy/poczta.caddy → /etc/caddy/witryny/ i przeładowanie Caddy (przy
+#  3. Jednostki danaco-poczta.service, danaco-poczta-cert.path/.service i danaco-poczta-logi.
+#     service/.timer do /etc/systemd/system/, skrypt /usr/local/sbin/danaco-poczta-cert;
+#     danaco-poczta-cert.path i danaco-poczta-logi.timer włączone (timer raz na dobę usuwa
+#     dzienniki z /danaco/poczta/logi starsze niż 30 dni — Stalwart dzieli je codziennie, ale
+#     starych nie kasuje). Samej poczty skrypt nie uruchamia — robi to deploy/poczta/zastosuj.sh
+#     po wczytaniu konfiguracji.
+#  4. Pliki statyczne deploy/poczta/www/<katalog>/ → /var/www/<katalog>/ (czyta je Caddy).
+#  5. Z --caddy: deploy/caddy/poczta.caddy → /etc/caddy/witryny/ i przeładowanie Caddy (przy
 #     błędzie przywraca poprzedni plik). Witryny mta-sts. i autoconfig. dostają certyfikat dopiero
 #     po rekordach A z W5 — do tego czasu Caddy ponawia próby.
 #
@@ -56,6 +59,9 @@ WWW=/var/www
 WITRYNY=/etc/caddy/witryny
 USLUGA_CADDY=danaco-caddy
 CADDY_BIN=/danaco/uslugi/caddy/caddy
+# Jednostki systemd poczty z tego katalogu (krok 3).
+JEDNOSTKI_POCZTY="danaco-poczta.service danaco-poczta-cert.path danaco-poczta-cert.service"
+JEDNOSTKI_POCZTY+=" danaco-poczta-logi.service danaco-poczta-logi.timer"
 PAKIET_SERWERA=
 PAKIET_CLI=
 DZIENNIK=
@@ -75,7 +81,7 @@ Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
   --caddy                 także witryny Caddy poczty i przeładowanie Caddy
   --pakiet-serwera PLIK   archiwum serwera zamiast pobierania (suma i tak sprawdzana)
   --pakiet-cli PLIK       archiwum stalwart-cli zamiast pobierania (suma i tak sprawdzana)
-  --programy KATALOG      katalog programów serwera (rejestr)  [$PROGRAMY]
+  --programy KATALOG      katalog programów agenta (dawne bin/stalwart-cli) [$PROGRAMY]
   --stalwart KATALOG      katalog Stalwarta (wersje, polecenie) [$STALWART]
   --poczta KATALOG        katalog poczty                       [$POCZTA]
   --konto NAZWA           konto usługi poczty                  [$KONTO]
@@ -86,7 +92,7 @@ Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
   --usluga-caddy NAZWA    jednostka Caddy                      [$USLUGA_CADDY]
   --dziennik PLIK         dziennik przebiegu
                           [.tmp/przeprowadzka/dzienniki/poczta-instaluj-<czas UTC>.log]
-  --atrapa                próba na atrapie: bez root, systemctl i przebudowy indeksu programów
+  --atrapa                próba na atrapie: bez root i systemctl
   --pomoc                 ten opis
 
 Kody wyjścia: 0 — gotowe (albo plan wypisany); 1 — błąd; 2 — błędne wywołanie.
@@ -163,8 +169,7 @@ echo "dziennik: $DZIENNIK"
 if ((! SPRAWDZ && ! ATRAPA)) && [[ $(id -u) -ne 0 ]]; then
 	blad "instalacja wymaga root (sudo); plan bez zmian: --sprawdz"
 fi
-for plik in danaco-poczta.service danaco-poczta-cert.path danaco-poczta-cert.service danaco-poczta-cert \
-	config.json rejestr-poczta.json; do
+for plik in $JEDNOSTKI_POCZTY danaco-poczta-cert config.json; do
 	[[ -f $TU/$plik ]] || blad "brak $TU/$plik — uruchom skrypt z repozytorium Nexusa"
 done
 # Jednostka ma ścieżki na stałe (Załącznik C); wersja w ExecStart musi być ta sama co tutaj.
@@ -220,31 +225,25 @@ if [[ $(readlink "$STALWART/stalwart-cli" 2>/dev/null) != "$WERSJA/stalwart-cli"
 	zrob "polecenie $STALWART/stalwart-cli → $WERSJA/stalwart-cli" \
 		ln -sfn "$WERSJA/stalwart-cli" "$STALWART/stalwart-cli"
 fi
-# Polecenie z czasów, gdy Stalwart leżał w katalogu programów — tylko własne dowiązanie skryptu.
-if [[ -L $PROGRAMY/bin/stalwart-cli && $(readlink "$PROGRAMY/bin/stalwart-cli") == ../stalwart/* ]]; then
-	zrob "usunięcie dawnego polecenia $PROGRAMY/bin/stalwart-cli (Stalwart leży w $STALWART)" \
-		rm -f "$PROGRAMY/bin/stalwart-cli"
+# Polecenie z czasów, gdy Stalwart leżał w katalogu programów (dawniej stalwart/, potem
+# uslugi/ i serwery/) — tylko własne dowiązanie skryptu, cudzego pliku nie rusza.
+if [[ -L $PROGRAMY/bin/stalwart-cli ]]; then
+	case $(readlink "$PROGRAMY/bin/stalwart-cli") in
+		../stalwart/* | ../uslugi/stalwart/* | ../serwery/stalwart/*)
+			zrob "usunięcie dawnego polecenia $PROGRAMY/bin/stalwart-cli (Stalwart leży w $STALWART)" \
+				rm -f "$PROGRAMY/bin/stalwart-cli"
+			;;
+	esac
+fi
+# Katalog programów agenta nie opisuje usług Nexusa; wpisu nie usuwamy sami, bo to wymaga
+# przebudowy indeksu programów, której ten skrypt nie robi.
+if [[ -f $PROGRAMY/katalog/rejestr/poczta.json ]]; then
+	info "UWAGA: w katalogu programów agenta jest $PROGRAMY/katalog/rejestr/poczta.json — usługi"
+	info "       z /danaco/uslugi do niego nie należą; usunięcie wpisu i przebudowa indeksu ręcznie"
 fi
 
-# --- 2. Rejestr programów ---------------------------------------------------------------------
-krok "2. Wpis rejestru $PROGRAMY/katalog/rejestr/poczta.json"
-sed -e "s/@WERSJA@/$WERSJA/g" -e "s/@WERSJA_CLI@/$WERSJA_CLI/g" -e "s/@DATA@/$(date -u +%F)/g" \
-	"$TU/rejestr-poczta.json" >"$TMP/poczta.json"
-REJESTR=$PROGRAMY/katalog/rejestr/poczta.json
-# Data weryfikacji zmienia się codziennie — porównanie bez niej.
-if [[ -f $REJESTR ]] && diff -q <(grep -v zweryfikowano "$REJESTR") <(grep -v zweryfikowano "$TMP/poczta.json") >/dev/null; then
-	info "wpis aktualny"
-else
-	zrob "zapis wpisu (stalwart $WERSJA, stalwart-cli $WERSJA_CLI)" install -D -m 0644 "$TMP/poczta.json" "$REJESTR"
-	if ((ATRAPA)); then
-		info "(atrapa) pomijam przebudowę indeksu programów"
-	else
-		zrob "przebudowa indeksu: zbuduj_indeks.py" python3 "$PROGRAMY/katalog/zbuduj_indeks.py"
-	fi
-fi
-
-# --- 3. Konto i katalogi poczty ---------------------------------------------------------------
-krok "3. Konto $KONTO i katalogi $POCZTA"
+# --- 2. Konto i katalogi poczty ---------------------------------------------------------------
+krok "2. Konto $KONTO i katalogi $POCZTA"
 getent passwd "$KONTO" >/dev/null || blad "brak konta $KONTO — zakłada je W1 (przygotowanie serwera)"
 for k in "$POCZTA" "$POCZTA/dane" "$POCZTA/konfiguracja" "$POCZTA/konfiguracja/tls" "$POCZTA/konfiguracja/hasla" "$POCZTA/logi"; do
 	if [[ -d $k && $(stat -c '%U:%a' "$k") == "$KONTO:700" ]]; then
@@ -264,10 +263,10 @@ else
 	zrob "config.json z magazynem RocksDB ($POCZTA/dane/)" install -m 0600 -o "$KONTO" -g "$KONTO" "$TU/config.json" "$CONFIG"
 fi
 
-# --- 4. Jednostki i skrypt certyfikatu --------------------------------------------------------
-krok "4. Jednostki systemd i skrypt kopii certyfikatu"
+# --- 3. Jednostki, skrypt certyfikatu i sprzątanie dzienników -------------------------------
+krok "3. Jednostki systemd, skrypt kopii certyfikatu i sprzątanie dzienników"
 zmiany_jednostek=0
-for plik in danaco-poczta.service danaco-poczta-cert.path danaco-poczta-cert.service; do
+for plik in $JEDNOSTKI_POCZTY; do
 	if cmp -s "$TU/$plik" "$JEDNOSTKI/$plik"; then
 		info "$plik aktualna"
 	else
@@ -283,16 +282,18 @@ fi
 if ((zmiany_jednostek)); then
 	zrob "systemctl daemon-reload" systemd daemon-reload
 fi
-if ((! ATRAPA)) && systemctl is-enabled --quiet danaco-poczta-cert.path 2>/dev/null &&
-	systemctl is-active --quiet danaco-poczta-cert.path; then
-	info "danaco-poczta-cert.path włączona i aktywna"
-else
-	zrob "włączenie danaco-poczta-cert.path" systemd enable --now danaco-poczta-cert.path
-fi
+for jednostka in danaco-poczta-cert.path danaco-poczta-logi.timer; do
+	if ((! ATRAPA)) && systemctl is-enabled --quiet "$jednostka" 2>/dev/null &&
+		systemctl is-active --quiet "$jednostka"; then
+		info "$jednostka włączona i aktywna"
+	else
+		zrob "włączenie $jednostka" systemd enable --now "$jednostka"
+	fi
+done
 zrob "kopia certyfikatu teraz (danaco-poczta-cert.service)" systemd start danaco-poczta-cert.service
 
-# --- 5. Pliki statyczne witryn poczty ---------------------------------------------------------
-krok "5. Pliki statyczne deploy/poczta/www → $WWW"
+# --- 4. Pliki statyczne witryn poczty ---------------------------------------------------------
+krok "4. Pliki statyczne deploy/poczta/www → $WWW"
 while IFS= read -r -d '' plik; do
 	wzgledna=${plik#"$TU/www/"}
 	if cmp -s "$plik" "$WWW/$wzgledna"; then
@@ -302,8 +303,8 @@ while IFS= read -r -d '' plik; do
 done < <(find "$TU/www" -type f -print0 | sort -z)
 info "pliki statyczne sprawdzone"
 
-# --- 6. Witryny Caddy -------------------------------------------------------------------------
-krok "6. Witryny Caddy poczty"
+# --- 5. Witryny Caddy -------------------------------------------------------------------------
+krok "5. Witryny Caddy poczty"
 if ((! CADDY)); then
 	info "pominięte (bez --caddy)"
 elif cmp -s "$PROJEKT/deploy/caddy/poczta.caddy" "$WITRYNY/poczta.caddy"; then

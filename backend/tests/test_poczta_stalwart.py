@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -216,19 +217,35 @@ def test_jednostka_poczty_zgodna_z_instalacja() -> None:
     )
 
 
-def test_wpis_rejestru_programow() -> None:
-    tekst = (POCZTA / "rejestr-poczta.json").read_text(encoding="utf-8")
-    wpis = json.loads(
-        tekst.replace("@WERSJA@", "0.16.24").replace("@WERSJA_CLI@", "1.0.12").replace("@DATA@", "2026-09-28")
+def test_bez_wpisu_w_katalogu_programow_agenta() -> None:
+    """Usługi z /danaco/uslugi nie należą do katalogu programów agenta (decyzja właściciela)."""
+    assert not (POCZTA / "rejestr-poczta.json").exists()
+    instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
+    polecenia = [w for w in instalacja.splitlines() if not w.lstrip().startswith("#")]
+    for zakazane in ("zbuduj_indeks", "rejestr-poczta", 'install -D -m 0644 "$TMP/poczta.json"'):
+        assert not any(zakazane in w for w in polecenia), zakazane
+    # Jedyny kontakt z katalogiem: komunikat o zastanym wpisie, bez zapisu.
+    wpisy = [w for w in polecenia if "katalog/rejestr" in w]
+    assert wpisy and all(w.lstrip().startswith(("if [[ -f", "info ")) for w in wpisy), wpisy
+
+
+def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
+    usluga = (POCZTA / "danaco-poczta-logi.service").read_text(encoding="utf-8").splitlines()
+    for wpis in (
+        "Type=oneshot",
+        "User=danaco-poczta",
+        "ReadWritePaths=/danaco/poczta/logi",
+        "ExecStart=/usr/bin/find /danaco/poczta/logi -mindepth 1 -maxdepth 1 -type f"
+        " -mtime +29 -print -delete",
+    ):
+        assert wpis in usluga, wpis
+    zegar = (POCZTA / "danaco-poczta-logi.timer").read_text(encoding="utf-8").splitlines()
+    assert {"OnCalendar=daily", "Persistent=true", "WantedBy=timers.target"} <= set(zegar)
+    instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
+    assert re.search(
+        r'^JEDNOSTKI_POCZTY\+=" danaco-poczta-logi\.service danaco-poczta-logi\.timer"$', instalacja, re.M
     )
-    assert {n["polecenie"] for n in wpis["narzedzia"]} == {"stalwart", "stalwart-cli"}
-    wymagane = {"polecenie", "sciezka", "proba", "kategoria", "do_czego", "kiedy_uzywac"}
-    for narzedzie in wpis["narzedzia"]:
-        assert wymagane <= set(narzedzie)
-        assert 10 <= len(narzedzie["do_czego"]) <= 200
-        assert "UKRYTE" in narzedzie["kiedy_NIE_uzywac"]
-        # Poza katalogiem programów: wpis w /danaco/uslugi pomija też programy_serwera.
-        assert narzedzie["sciezka"].startswith("/danaco/uslugi/stalwart/"), narzedzie["sciezka"]
+    assert "for jednostka in danaco-poczta-cert.path danaco-poczta-logi.timer; do" in instalacja
 
 
 def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
@@ -237,7 +254,7 @@ def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
     Katalog programów (/danaco/programy, w nim bin/) widzi piaskownica agenta — polecenie
     Stalwarta tam byłoby obejściem ukrycia.
     """
-    for plik in ("danaco-poczta.service", "zastosuj.sh", "danaco-poczta-cert", "rejestr-poczta.json"):
+    for plik in ("danaco-poczta.service", "zastosuj.sh", "danaco-poczta-cert", "danaco-poczta-logi.service"):
         tekst = (POCZTA / plik).read_text(encoding="utf-8")
         assert "/danaco/programy/" not in tekst, plik
     instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
@@ -246,7 +263,9 @@ def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
     assert re.search(r"^CADDY_BIN=/danaco/uslugi/caddy/caddy$", instalacja, re.M)
     # Jedyny zapis w $PROGRAMY/bin to usunięcie dawnego dowiązania skryptu.
     zapisy = re.findall(r"^\s+(?:ln|install|rm)\b.*\$PROGRAMY/bin\S*", instalacja, re.M)
-    assert zapisy == ['\t\trm -f "$PROGRAMY/bin/stalwart-cli"'], zapisy
+    assert [z.strip() for z in zapisy] == ['rm -f "$PROGRAMY/bin/stalwart-cli"'], zapisy
+    # Dawne dowiązanie mogło wskazywać każdy z wcześniejszych katalogów Stalwarta.
+    assert "../stalwart/* | ../uslugi/stalwart/* | ../serwery/stalwart/*)" in instalacja
 
 
 def test_mta_sts_autoconfig_i_witryny_caddy() -> None:
@@ -275,3 +294,36 @@ def test_mta_sts_autoconfig_i_witryny_caddy() -> None:
         assert f"\n{naglowek}\n" in caddy
     for katalog in re.findall(r"root \* /var/www/(\S+)", caddy):
         assert (POCZTA / "www" / katalog).is_dir(), katalog
+
+
+@pytest.mark.parametrize(
+    ("cel", "usuwa"),
+    [
+        ("../stalwart/0.16.24/stalwart-cli", True),
+        ("../uslugi/stalwart/stalwart-cli", True),
+        ("../serwery/stalwart/stalwart-cli", True),
+        ("../inne/stalwart-cli", False),
+    ],
+)
+def test_instalacja_sprzata_tylko_wlasne_dawne_polecenie(tmp_path: Path, cel: str, usuwa: bool) -> None:
+    """--sprawdz: dawne bin/stalwart-cli z każdego wcześniejszego katalogu Stalwarta, cudze zostaje."""
+    programy = tmp_path / "programy"
+    (programy / "bin").mkdir(parents=True)
+    (programy / "bin" / "stalwart-cli").symlink_to(cel)
+    (programy / "katalog" / "rejestr").mkdir(parents=True)
+    (programy / "katalog" / "rejestr" / "poczta.json").write_text("{}", encoding="utf-8")
+    wynik = subprocess.run(
+        ["bash", str(POCZTA / "instaluj.sh"), "--sprawdz", "--programy", str(programy)]
+        + ["--stalwart", str(tmp_path / "stalwart"), "--dziennik", str(tmp_path / "dziennik.log")],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+    wyjscie = wynik.stdout + wynik.stderr
+    assert ("ZROBIŁBYM: usunięcie dawnego polecenia" in wyjscie) is usuwa, wyjscie[-2000:]
+    assert "UWAGA: w katalogu programów agenta jest" in wyjscie, wyjscie[-2000:]
+    # --sprawdz niczego nie zmienia: ani dowiązania, ani wpisu w katalogu.
+    assert (programy / "bin" / "stalwart-cli").is_symlink()
+    assert (programy / "katalog" / "rejestr" / "poczta.json").read_text(encoding="utf-8") == "{}"
