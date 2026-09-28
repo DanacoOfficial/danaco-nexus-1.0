@@ -570,6 +570,72 @@ def test_head_odpowiada_jak_get_bez_tresci(settings: Settings) -> None:
         assert strona.status_code == 200 and strona.content == b""
 
 
+def _zbuduj_interfejs(settings: Settings) -> None:
+    """``index.html`` na miejscu — aplikacja dostaje zapas stron (trasę ``/{path:path}``)."""
+    settings.static_dir.mkdir(parents=True, exist_ok=True)
+    (settings.static_dir / "index.html").write_text("<!doctype html><title>Nexus</title>", encoding="utf-8")
+
+
+@pytest.mark.parametrize("interfejs", [True, False], ids=["z-interfejsem", "bez-interfejsu"])
+def test_nieznany_adres_api_daje_404_json_dla_kazdej_metody(settings: Settings, interfejs: bool) -> None:
+    """Nieznany adres pod ``/api/`` to 404 JSON, jaką metodą by nie pytać.
+
+    Zapas stron przyjmował tylko ``GET`` i ``HEAD``, więc ``POST``, ``PUT``, ``PATCH``
+    i ``DELETE`` na nieistniejący adres (np. usunięty ``POST /api/platnosci/pakiety/checkout``)
+    dostawały 405 i klient nie odróżniał braku punktu od złej metody. Bez interfejsu
+    odpowiedź jest ta sama, a adres z ukośnikiem na końcu nie przekierowuje.
+    """
+    if interfejs:
+        _zbuduj_interfejs(settings)
+    adresy = ("/api/nie-ma-takiego-punktu", "/api/platnosci/pakiety/checkout", "/api/health/", "/api/")
+    with TestClient(create_app(settings)) as klient:
+        for adres in adresy:
+            for metoda in ("GET", "POST", "PUT", "PATCH", "DELETE"):
+                odpowiedz = klient.request(metoda, adres, headers=HEADERS, follow_redirects=False)
+                assert odpowiedz.status_code == 404, (metoda, adres)
+                assert odpowiedz.headers["content-type"].startswith("application/json"), (metoda, adres)
+                assert odpowiedz.json() == {"detail": "Nie znaleziono."}, (metoda, adres)
+        naglowek = klient.head("/api/nie-ma-takiego-punktu")
+        assert naglowek.status_code == 404 and naglowek.content == b""
+        assert naglowek.headers["content-type"].startswith("application/json")
+        if not interfejs:
+            # Goły „/api” bez interfejsu też bez przekierowania (z interfejsem to adres zapasu stron).
+            goly = klient.get("/api", follow_redirects=False)
+            assert goly.status_code == 404 and goly.json() == {"detail": "Nie znaleziono."}
+
+
+@pytest.mark.parametrize("interfejs", [True, False], ids=["z-interfejsem", "bez-interfejsu"])
+def test_istniejacy_punkt_api_z_inna_metoda_daje_405(settings: Settings, interfejs: bool) -> None:
+    """Adres istnieje, metoda nie ta: 405 z nagłówkiem ``Allow`` — także dla ``GET``.
+
+    Przy interfejsie zapas stron odpowiadał na każdy ``GET`` pod ``/api/``, więc ``GET`` na
+    punkt przyjmujący tylko ``POST`` (logowanie) kończył się 404, choć adres istnieje.
+    """
+    if interfejs:
+        _zbuduj_interfejs(settings)
+    with TestClient(create_app(settings)) as klient:
+        for metoda, adres, dozwolone in (
+            ("DELETE", "/api/health", {"GET", "HEAD"}),
+            ("POST", "/api/health", {"GET", "HEAD"}),
+            ("GET", "/api/auth/login", {"POST"}),
+            ("POST", "/api/runs/nie-ma-takiego-przebiegu", {"GET"}),
+        ):
+            odpowiedz = klient.request(metoda, adres, headers=HEADERS, follow_redirects=False)
+            assert odpowiedz.status_code == 405, (metoda, adres)
+            assert set(odpowiedz.headers["allow"].split(", ")) == dozwolone, (metoda, adres)
+
+
+def test_zapas_stron_poza_api_bez_zmian(settings: Settings) -> None:
+    """Poza ``/api/`` zapas stron działa jak dotąd: strona aplikacji 200 HTML, zapis 405."""
+    _zbuduj_interfejs(settings)
+    with TestClient(create_app(settings)) as klient:
+        strona = klient.get("/m/pliki")
+        assert strona.status_code == 200
+        assert strona.headers["content-type"].startswith("text/html")
+        assert "<title>Nexus</title>" in strona.text
+        assert klient.post("/m/pliki", headers=HEADERS).status_code == 405
+
+
 def test_if_none_match_gwiazdka_daje_304(tmp_path: Path) -> None:  # noqa: F811
     """„*” znaczy „dowolna wersja” (RFC 9110 §13.1.2) — plik istnieje, więc 304.
 
