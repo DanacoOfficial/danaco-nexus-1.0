@@ -150,8 +150,11 @@ fi
 # się to „AAPT2 … Daemon startup failed” — proces nie ma się gdzie rozwidlić. Ograniczenie
 # kosztuje kilkanaście sekund, a zdejmuje całą klasę nieodtwarzalnych awarii.
 ROBOTNICY="${NEXUS_GRADLE_ROBOTNICY:-4}"
+# Plik klucza idzie osobnym parametrem: storeFile w keystore.properties to ścieżka bezwzględna
+# z chwili generowania i po przeniesieniu katalogu $KLUCZE przestaje się zgadzać.
 ./gradlew --no-daemon --console=plain --max-workers="$ROBOTNICY" \
-  -Pnexus.keystore="$KLUCZE/keystore.properties" "${zadania[@]}"
+  -Pnexus.keystore="$KLUCZE/keystore.properties" \
+  -Pnexus.keystoreFile="$KLUCZE/nexus-release.jks" "${zadania[@]}"
 
 krok "Weryfikacja podpisu i kopiowanie wyniku"
 apk="app/build/outputs/apk/release/app-release.apk"

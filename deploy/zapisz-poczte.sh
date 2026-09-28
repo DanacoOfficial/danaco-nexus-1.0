@@ -3,18 +3,25 @@
 # i ich podpisy zostają bez zmian. Zapisuje login, hasło, nadawcę i serwery.
 #
 # Serwer mail.danaco-group.pl: IMAP 993 (TLS), SMTP 465 (TLS) albo 587 (STARTTLS).
-# Użycie:  sudo -u danaco-serwis deploy/zapisz-poczte.sh
-# Hasło jest wczytywane bez echa i zapisywane w pliku z prawami 600 (tylko danaco-serwis).
+# Użycie:  sudo -u <konto usługi> deploy/zapisz-poczte.sh
+# Hasło jest wczytywane bez echa i zapisywane w pliku z prawami 600 (tylko konto usługi).
 # Na końcu skrypt sprawdza logowanie IMAP i SMTP (bez wysyłania wiadomości).
+# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
+# usługi, NEXUS_POCZTA_CONFIG_FILE — plik kont, ten sam, który czyta aplikacja (względny leży
+# w NEXUS_DATA_DIR), NEXUS_PYTHON — Python z pakietem nexus. sudo czyści środowisko, więc
+# podaje się je przez env:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-poczte.sh
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLIK="$PROJEKT/dane/app/poczta.json"
-PYTHON="$PROJEKT/.venv/bin/python"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
+PLIK="${NEXUS_POCZTA_CONFIG_FILE:-$PROJEKT/dane/app/poczta.json}"
+# Ścieżkę względną aplikacja czyta od katalogu danych (nexus.mail.config_path) — skrypt też.
+[[ "$PLIK" = /* ]] || PLIK="${NEXUS_DATA_DIR:-$PROJEKT/dane/app}/$PLIK"
+PYTHON="${NEXUS_PYTHON:-$PROJEKT/.venv/bin/python}"
 WZOR_ADRESU='^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
 
-if [ "$(id -un)" != "danaco-serwis" ]; then
-    echo "Uruchom jako danaco-serwis: sudo -u danaco-serwis $0" >&2
+if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
+    echo "Uruchom jako $USLUGA_UZYTKOWNIK: sudo -u $USLUGA_UZYTKOWNIK $0" >&2
     exit 1
 fi
 if [ ! -x "$PYTHON" ]; then

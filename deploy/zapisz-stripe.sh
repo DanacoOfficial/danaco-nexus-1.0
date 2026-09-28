@@ -13,12 +13,17 @@
 #   deploy/zapisz-stripe.sh
 #
 # Skrypt pyta o wartości i niczego nie wypisuje na ekran ani do historii powłoki.
+#
+# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK
+# i NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK — pliki sekretów, te same, które czyta aplikacja,
+# NEXUS_ENV_PLIK — plik środowiska usług, do którego trafiają wpisy.
 
 set -euo pipefail
 
 KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DANE="$KORZEN/dane/app"
-ENV_PLIK="$KORZEN/.env"
+KLUCZ_PLIK="${NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK:-$KORZEN/dane/app/stripe-klucz}"
+WEBHOOK_PLIK="${NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK:-$KORZEN/dane/app/stripe-webhook}"
+ENV_PLIK="${NEXUS_ENV_PLIK:-$KORZEN/.env}"
 
 czytaj_tajne() {
   local zmienna="$1" pytanie="$2" wartosc=""
@@ -53,7 +58,7 @@ echo "Przykład: osobisty:miesiac=2900;osobisty:rok=29000" >&2
 printf 'Kwoty: ' >&2
 read -r KWOTY
 
-mkdir -p "$DANE"
+mkdir -p "$(dirname "$KLUCZ_PLIK")" "$(dirname "$WEBHOOK_PLIK")"
 zapisz_sekret() {
   local plik="$1" tresc="$2"
   [ -n "$tresc" ] || return 0
@@ -61,8 +66,8 @@ zapisz_sekret() {
   chmod 600 "$plik"
   echo "  zapisano $(basename "$plik")" >&2
 }
-zapisz_sekret "$DANE/stripe-klucz" "$KLUCZ"
-zapisz_sekret "$DANE/stripe-webhook" "$WEBHOOK"
+zapisz_sekret "$KLUCZ_PLIK" "$KLUCZ"
+zapisz_sekret "$WEBHOOK_PLIK" "$WEBHOOK"
 
 # Wpisy w `.env` idą przez plik tymczasowy: przerwany zapis nie zostawia okrojonego
 # środowiska, na którym usługa nie wstanie.
@@ -77,8 +82,8 @@ ustaw_env() {
   chmod --reference="$ENV_PLIK" "$tmp"
   mv "$tmp" "$ENV_PLIK"
 }
-ustaw_env NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK "$DANE/stripe-klucz"
-[ -n "$WEBHOOK" ] && ustaw_env NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK "$DANE/stripe-webhook"
+ustaw_env NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK "$KLUCZ_PLIK"
+[ -n "$WEBHOOK" ] && ustaw_env NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK "$WEBHOOK_PLIK"
 [ -n "$CENY" ] && ustaw_env NEXUS_PLATNOSCI_CENY "$CENY"
 [ -n "$KWOTY" ] && ustaw_env NEXUS_PLATNOSCI_KWOTY "$KWOTY"
 

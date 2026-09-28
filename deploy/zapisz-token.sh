@@ -2,18 +2,22 @@
 # Zapisuje token OAuth Claude Code CLI w profilu projektu (dane/claude-profil/oauth-token).
 #
 # Token tworzy właściciel konta poleceniem:  claude setup-token
-# Następnie:  sudo -u danaco-serwis deploy/zapisz-token.sh
+# Następnie:  sudo -u <konto usługi> deploy/zapisz-token.sh
 # Token można wkleić w całości, także zawinięty w kilka linii (tak wyświetla go
 # setup-token); wklejanie kończy pusta linia (Enter). Znaki nie są wyświetlane.
 # Zapisywany jest wyłącznie poprawny token (sk-ant-oat01-…) z prawami 600.
+# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
+# usługi, NEXUS_CLAUDE_PROFILE_DIR — profil CLI, ten sam, który czyta aplikacja. sudo czyści
+# środowisko, więc podaje się je przez env:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-token.sh
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PROFIL="$PROJEKT/dane/claude-profil"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
+PROFIL="${NEXUS_CLAUDE_PROFILE_DIR:-$PROJEKT/dane/claude-profil}"
 WZOR='^sk-ant-oat01-[A-Za-z0-9_-]{60,}$'
 
-if [ "$(id -un)" != "danaco-serwis" ]; then
-    echo "Uruchom jako danaco-serwis: sudo -u danaco-serwis $0" >&2
+if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
+    echo "Uruchom jako $USLUGA_UZYTKOWNIK: sudo -u $USLUGA_UZYTKOWNIK $0" >&2
     exit 1
 fi
 

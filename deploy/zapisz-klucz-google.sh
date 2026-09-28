@@ -5,16 +5,20 @@
 # Dane logowania → Utwórz dane logowania → Klucz interfejsu API. W projekcie muszą być
 # włączone: Cloud Text-to-Speech API i Cloud Speech-to-Text API (klucz warto ograniczyć
 # do tych dwóch interfejsów).
-# Użycie:  sudo -u danaco-serwis deploy/zapisz-klucz-google.sh
-# Klucz jest wczytywany bez echa i zapisywany z prawami 600 (tylko danaco-serwis).
+# Użycie:  sudo -u <konto usługi> deploy/zapisz-klucz-google.sh
+# Klucz jest wczytywany bez echa i zapisywany z prawami 600 (tylko konto usługi).
+# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
+# usługi, NEXUS_VOICE_GOOGLE_KEY_FILE — plik klucza, ten sam, który czyta aplikacja. sudo czyści
+# środowisko, więc podaje się je przez env:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-klucz-google.sh
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLIK="$PROJEKT/dane/app/google-api-key"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
+PLIK="${NEXUS_VOICE_GOOGLE_KEY_FILE:-$PROJEKT/dane/app/google-api-key}"
 WZOR='^AIza[A-Za-z0-9_-]{35}$'
 
-if [ "$(id -un)" != "danaco-serwis" ]; then
-    echo "Uruchom jako danaco-serwis: sudo -u danaco-serwis $0" >&2
+if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
+    echo "Uruchom jako $USLUGA_UZYTKOWNIK: sudo -u $USLUGA_UZYTKOWNIK $0" >&2
     exit 1
 fi
 
