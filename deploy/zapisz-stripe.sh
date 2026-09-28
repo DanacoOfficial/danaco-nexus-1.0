@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Wpina sprzedaż: zapisuje klucze Stripe i identyfikatory cen, sprawdza je i restartuje API.
 #
-# Sprzedaż jest w produkcie gotowa — plany, kredyty, pakiety, faktury, kupony, portal
+# Sprzedaż jest w produkcie gotowa — plany, kredyty, doładowania, faktury, kupony, portal
 # rozliczeniowy i webhooki. Nie działa, dopóki serwer nie ma poświadczeń konta Stripe:
 # `sprzedaz_aktywna` jest wtedy fałszem i interfejs pokazuje „powiadom mnie” zamiast
 # przycisku zakupu. Ten skrypt zamyka tę lukę bez ręcznej edycji plików.

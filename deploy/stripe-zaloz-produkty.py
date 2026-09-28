@@ -46,9 +46,8 @@ MIEJSCA: tuple[str, str, str, int] = (
 #: wraca z decyzją właściciela (przydział kredytów przy fakturze rocznej przychodzi raz w roku).
 OKRESY_SPRZEDAZY: tuple[str, ...] = ("miesiac",)
 
-#: Pakiety kredytów wycofane 28.09.2026 — dokupienie idzie kwotami z cennika (20–200 zł,
-#: ``nexus/platnosci/kredyty.py``), więc skrypt ich nie zakłada ani nie wypisuje.
-PAKIETY: list[tuple[str, str, int, int]] = []
+# Pakietów kredytów skrypt nie zakłada: wycofano je 28.09.2026, a dostęp przedłuża się kwotami
+# z cennika (20–200 zł, ``nexus/platnosci/kredyty.py``) bez gotowej ceny w Stripe.
 
 
 def klucz_stripe() -> str:
@@ -153,12 +152,6 @@ def main() -> int:
             opis_ceny = f"{kod} {'mies.' if okres == 'miesiac' else 'rok'}"
             ceny.append(f"{kod}:{okres}={zapewnij_cene(klucz, produkt, kwota, okres, opis_ceny, na_sucho)}")
             kwoty.append(f"{kod}:{okres}={kwota}")
-
-    print("Pakiety kredytów:", file=sys.stderr)
-    for kod, nazwa, kredyty, kwota in PAKIETY:
-        produkt = zapewnij_produkt(klucz, f"pakiet-{kod}", nazwa, f"{kredyty:,} kredytów".replace(",", " "), na_sucho)
-        ceny.append(f"pakiet:{kod}={zapewnij_cene(klucz, produkt, kwota, None, f'pakiet {kod}', na_sucho)}")
-        kwoty.append(f"pakiet:{kod}={kwota}")
 
     print("\n# Wpisy do .env:", file=sys.stderr)
     print(f"NEXUS_PLATNOSCI_CENY={';'.join(ceny)}")
