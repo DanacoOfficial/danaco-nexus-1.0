@@ -160,10 +160,12 @@ Checkout) kasa wypełnia wtedy pole adresu adresem klienta i nie pozwala go zmie
 
 Klient założony wcześniej — bez adresu, z kluczem konta jako nazwą — dostaje brakujące dane
 przy następnym zakupie: przy każdej sesji kasy i przy zmianie planu w portalu rozliczeniowym
-(`uzupelnij_klienta`). Uzupełnienie niczego nie nadpisuje: adres trafia tylko do klienta bez
-adresu, więc adres wpisany w kasie albo zmieniony w portalu rozliczeniowym zostaje, a nazwa
-zastępuje wyłącznie pustą albo klucz konta. Błąd Stripe przy uzupełnianiu trafia do dziennika
-(z identyfikatorem klienta, bez adresu) i nie zatrzymuje zakupu.
+(`uzupelnij_klienta`). Przy koncie z danymi nabywcy każdy zakup odczytuje klienta w Stripe
+(GET), a zmienia go (POST) tylko wtedy, gdy czegoś brakuje. Uzupełnienie niczego nie
+nadpisuje: adres trafia tylko do klienta bez adresu, więc adres wpisany w kasie albo zmieniony
+w portalu rozliczeniowym zostaje, a nazwa zastępuje wyłącznie pustą albo klucz konta. Błąd
+Stripe przy uzupełnianiu nie zatrzymuje zakupu; ostrzeżenie modułu sprzedaży w dzienniku
+podaje identyfikator klienta, nie adres.
 
 Konto bez danych nabywcy zakłada klienta jak dotąd — bez adresu, z kluczem konta jako nazwą —
 i nie jest uzupełniane. Dotyczy to właściciela instalacji (`ADMIN_OWNER`, bez rekordu
