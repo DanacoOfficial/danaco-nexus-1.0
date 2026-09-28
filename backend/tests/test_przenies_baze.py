@@ -162,7 +162,8 @@ def test_programy_celu_z_uslug_nexusa_a_zrodla_ze_starego_ukladu(uklad: dict[str
     wynik = uruchom(uklad, "--sprawdz", programy_celu=False)
 
     assert "stan: shut down" in wynik.stdout, wynik.stdout[-2000:] + wynik.stderr[-500:]
-    assert f"PostgreSQL: źródło {PG_BIN}, cel /danaco/uslugi/postgresql/usr/lib/postgresql/18/bin" in wynik.stdout
+    cel = "/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin"
+    assert f"PostgreSQL: źródło {PG_BIN}, cel {cel}" in wynik.stdout
     if not Path("/danaco/uslugi/postgresql").exists():
         assert wynik.returncode == 1
         assert "BRAK: /danaco/uslugi/postgresql/usr/lib/postgresql/18/bin/postgres" in wynik.stdout

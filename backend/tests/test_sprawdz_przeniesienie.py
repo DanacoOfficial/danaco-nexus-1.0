@@ -93,7 +93,9 @@ def test_sprawdz_pokazuje_polecenia_dla_wszystkich_par_i_tabel(tmp_path: Path) -
     assert len(zdalne) == 2 and len(lokalne) == 2, psql
     for w in zdalne:
         assert "LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu" in w, w
-        assert " /danaco/uslugi/postgresql/usr/lib/postgresql/18/bin/" in w and "/danaco/programy/" not in w, w
+        assert " /danaco/uslugi/postgresql/usr/lib/postgresql/18/bin/" in w, w
+        assert "/danaco/programy/" not in w, w
     for w in lokalne:
-        assert " /danaco/programy/postgresql-18/usr/lib/postgresql/18/bin/" in w and "/danaco/uslugi/" not in w, w
+        assert " /danaco/programy/postgresql-18/usr/lib/postgresql/18/bin/" in w, w
+        assert "/danaco/uslugi/" not in w, w
     assert "== Plan gotowy — nic nie zostało uruchomione (kod 0)" in wynik.stdout
