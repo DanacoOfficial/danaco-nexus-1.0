@@ -16,9 +16,9 @@ function odpowiedz(dane: unknown) {
 }
 
 const DOLADOWANIE = {
-  minimum_gr: 1000,
-  maksimum_gr: 500_000,
-  kwoty_szybkie_gr: [2000, 5000, 7000, 15_000],
+  minimum_gr: 2000,
+  maksimum_gr: 20_000,
+  kwoty_szybkie_gr: [2000, 5000, 10_000, 15_000, 20_000],
   sprzedaz: true,
 };
 

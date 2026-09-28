@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { ApiError } from "../api";
 import { AlertIcon, CheckIcon } from "../components/icons";
 import {
-  PLAN_ZA_UZYTKOWNIKA,
+  dopisekMiejsc,
   opisZakresuPracy,
   cenaPlanu,
   kwota,
@@ -48,19 +48,16 @@ function Cena({ plan, okres, waluta }: { plan: PlanInfo; okres: Okres; waluta: s
   const groszy = cenaPlanu(plan, okres);
   if (groszy <= 0) return <p className="font-heading text-3xl text-muted">Cena przy starcie</p>;
   const oszczednosc = okres === "rok" ? oszczednoscRoczna(plan) : 0;
-  // Plan grupowy rozlicza się za każdego użytkownika i tak jest kupowany w kasie. Sama
-  // kwota obok „/ miesiąc” czytałaby się jak cena całej grupy — a to pięć razy mniej,
-  // niż klient naprawdę zapłaci.
-  const zaOsobe = plan.kod === PLAN_ZA_UZYTKOWNIKA;
+  // Grupa: opłata za plan i osobno za każdego użytkownika (co najmniej dwóch) — tak jak w kasie.
+  // Sama kwota planu czytałaby się jak cały rachunek grupy.
+  const miejsca = dopisekMiejsc(plan, okres, waluta);
   return (
     <div>
       <p className="font-heading text-3xl">
         {kwota(groszy, waluta)}
-        <span className="ml-1 text-base font-normal text-muted">
-          {zaOsobe ? "za osobę " : ""}
-          {okres === "rok" ? "/ rok" : "/ miesiąc"}
-        </span>
+        <span className="ml-1 text-base font-normal text-muted">{okres === "rok" ? "/ rok" : "/ miesiąc"}</span>
       </p>
+      {miejsca && <p className="mt-1 text-sm text-muted">{miejsca}</p>}
       {oszczednosc > 0 && <p className="mt-1 text-sm text-success">Rocznie taniej o {oszczednosc}%</p>}
     </div>
   );

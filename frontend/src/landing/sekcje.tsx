@@ -26,7 +26,7 @@ import {
   kwota,
   opisZakresuPracy,
   platnosciApi,
-  PLAN_ZA_UZYTKOWNIKA,
+  dopisekMiejsc,
   type CennikPubliczny,
 } from "../platnosci/api";
 import { PASMO, tlo } from "./uzyj";
@@ -451,7 +451,7 @@ export function SekcjaPrywatnosc() {
       <Naglowek
         nad="Prywatność"
         tytul="Pod dachem Danaco."
-        akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa — od 1 GB w planie Osobistym po 10 GB w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Poza tę przestrzeń wychodzi wyłącznie to, czego wymaga bieżące zadanie."
+        akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa — 1 GB w planie Osobistym, 2 GB w Pro i 2 GB wspólne w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Poza tę przestrzeń wychodzi wyłącznie to, czego wymaga bieżące zadanie."
       />
       <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div className="landing-karta p-8">
@@ -574,12 +574,11 @@ export function SekcjaCennik() {
         {PLANY.map((plan, indeks) => {
           const zywy = zywe(plan.kod);
           const doKupienia = sprzedaz && Boolean(zywy?.do_kupienia.miesiac);
-          // Plan grupowy rozlicza się za każdego użytkownika; sama kwota obok „/ mies.”
-          // czytałaby się jak rachunek całej grupy, czyli kilka razy mniej niż prawda.
-          const okres = plan.kod === PLAN_ZA_UZYTKOWNIKA ? " za osobę / mies." : " / mies.";
+          // Grupa: opłata za plan i osobno za każdego użytkownika (co najmniej dwóch).
+          const miejsca = zywy ? dopisekMiejsc(zywy, "miesiac", zServera?.waluta) : "";
           const cena =
             zywy && zywy.cena_miesiac_gr > 0
-              ? `${kwota(zywy.cena_miesiac_gr, zServera?.waluta)}${okres}`
+              ? `${kwota(zywy.cena_miesiac_gr, zServera?.waluta)} / mies.${miejsca ? ` ${miejsca}` : ""}`
               : plan.cena;
           // Znacznik z treści strony jest wartością zastępczą na czas, gdy serwer milczy.
           // Kiedy plan da się kupić, „Wkrótce” z pliku byłoby po prostu nieprawdą.

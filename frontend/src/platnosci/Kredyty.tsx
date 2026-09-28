@@ -56,7 +56,7 @@ function Pasek({ stan }: { stan: KredytyInfo }) {
   );
 }
 
-/** Wybór kwoty przedłużenia: szybkie stawki i własna, nie niższa niż minimum. */
+/** Wybór kwoty przedłużenia: wyłącznie kwoty z cennika (20, 50, 100, 150, 200 zł). */
 function Przedluzenie({
   stan,
   zajety,
@@ -66,8 +66,7 @@ function Przedluzenie({
   zajety: boolean;
   onKup: (kwotaGr: number) => void;
 }) {
-  const { minimum_gr, maksimum_gr, kwoty_szybkie_gr, sprzedaz } = stan.doladowanie;
-  const [wlasna, setWlasna] = useState("");
+  const { kwoty_szybkie_gr, sprzedaz } = stan.doladowanie;
 
   if (!sprzedaz) {
     return (
@@ -78,18 +77,12 @@ function Przedluzenie({
     );
   }
 
-  const zWlasnej = Math.round(Number(wlasna.replace(",", ".")) * 100);
-  const wlasnaPoprawna = Number.isFinite(zWlasnej) && zWlasnej >= minimum_gr && zWlasnej <= maksimum_gr;
-
   return (
     <>
       <h3 className="mt-6 text-xs font-semibold tracking-[0.08em] text-subtle uppercase">
         Przedłuż dostęp
       </h3>
-      <p className="mt-2 text-sm text-muted">
-        Jedna płatność poza abonamentem. Wybierz kwotę albo wpisz własną — od{" "}
-        {kwota(minimum_gr)}.
-      </p>
+      <p className="mt-2 text-sm text-muted">Jedna płatność poza abonamentem. Wybierz kwotę.</p>
       <ul className="mt-3 flex flex-wrap gap-2">
         {kwoty_szybkie_gr.map((gr) => (
           <li key={gr}>
@@ -104,40 +97,6 @@ function Przedluzenie({
           </li>
         ))}
       </ul>
-      <form
-        className="mt-3 flex flex-wrap items-center gap-2"
-        onSubmit={(zdarzenie) => {
-          zdarzenie.preventDefault();
-          if (wlasnaPoprawna) onKup(zWlasnej);
-        }}
-      >
-        <label className="text-sm text-muted">
-          Własna kwota
-          <span className="mt-1 flex items-center gap-2">
-            <input
-              value={wlasna}
-              onChange={(zdarzenie) => setWlasna(zdarzenie.target.value)}
-              inputMode="decimal"
-              placeholder={String(minimum_gr / 100)}
-              aria-label="Kwota przedłużenia w złotych"
-              className="h-10 w-28 rounded-lg border border-line-control bg-app px-3 text-fg outline-none focus:border-accent"
-            />
-            <span aria-hidden="true">zł</span>
-          </span>
-        </label>
-        <button
-          type="submit"
-          disabled={zajety || !wlasnaPoprawna}
-          className="ui-nacisk mt-6 h-10 rounded-lg bg-accent-fill px-4 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-60"
-        >
-          Przedłuż
-        </button>
-      </form>
-      {wlasna && !wlasnaPoprawna && (
-        <p role="alert" className="mt-2 text-sm text-danger">
-          Kwota musi mieścić się między {kwota(minimum_gr)} a {kwota(maksimum_gr)}.
-        </p>
-      )}
     </>
   );
 }

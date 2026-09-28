@@ -31,7 +31,7 @@ arkuszy.
 **Wersje i synchronizacja.** Od planu Pro chmura pamięta poprzednie postaci pliku
 i podłącza się do komputera jako dysk.
 
-**Praca zespołowa.** Plan Grupa rozlicza się za użytkownika. Każda osoba pracuje na własnym
+**Praca zespołowa.** Plan Grupa to opłata za plan i za każdego użytkownika (co najmniej dwóch). Każda osoba pracuje na własnym
 koncie, a jej rozmowy i pliki należą tylko do niej. Wspólny zakres pracy kupuje
 i przedłuża założyciel grupy, a korzystają z niego wszyscy członkowie.
 

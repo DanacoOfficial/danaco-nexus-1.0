@@ -45,6 +45,11 @@ export interface PlanInfo {
   limity: LimityPlanu;
   cena_miesiac_gr: number;
   cena_rok_gr: number;
+  /** Grupa: do opłaty za plan dochodzi cena za każde miejsce (użytkownika), co najmniej `miejsca_min`. */
+  oplata_za_miejsce?: boolean;
+  cena_miejsca_miesiac_gr?: number;
+  cena_miejsca_rok_gr?: number;
+  miejsca_min?: number;
   do_kupienia: Record<Okres, boolean>;
 }
 
@@ -168,7 +173,7 @@ export const POWODY: Record<string, string> = {
   "konto-testowe": "Dostęp konta testowego",
 };
 
-/** Plan rozliczany za każdego użytkownika — cenę pokazujemy wtedy jako cenę za osobę. */
+/** Plan z opłatą także za każdego użytkownika (Grupa) — przy cenie planu stoi dopisek za osobę. */
 export const PLAN_ZA_UZYTKOWNIKA = "zespol";
 
 /** Członek grupy widziany w panelu: adres, nazwa konta i rola. */
@@ -369,4 +374,12 @@ export function opisZakresuPracy(plan: PlanInfo): string {
 export function planBiezacy(plan: PlanInfo, subskrypcja: SubskrypcjaInfo, okres: Okres): boolean {
   if (plan.kod !== subskrypcja.plan) return false;
   return !subskrypcja.ma_platny_plan || subskrypcja.okres === okres;
+}
+
+/** Dopisek do ceny planu z opłatą za miejsca, np. „+ 49 zł za osobę (min. 2)”; pusty dla pozostałych. */
+export function dopisekMiejsc(plan: PlanInfo, okres: Okres, waluta: string = WALUTA_DOMYSLNA): string {
+  if (!plan.oplata_za_miejsce) return "";
+  const groszy = okres === "rok" ? (plan.cena_miejsca_rok_gr ?? 0) : (plan.cena_miejsca_miesiac_gr ?? 0);
+  if (groszy <= 0) return "";
+  return `+ ${kwota(groszy, waluta)} za osobę (min. ${plan.miejsca_min ?? 2})`;
 }

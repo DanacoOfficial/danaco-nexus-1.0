@@ -32,7 +32,7 @@ const PUBLICZNE: Partial<Record<Screen, MetadaneEkranu>> = {
     sciezka: "/",
     spoleczny: {
       tytul: "Danaco Nexus — powiedz, co zrobić. Odbierz gotowe.",
-      opis: "Twój osobisty agent AI do pracy i do życia. Do 10 GB własnej przestrzeni w chmurze, 7 dni bez opłaty.",
+      opis: "Twój osobisty agent AI do pracy i do życia. Do 2 GB własnej przestrzeni w chmurze, 7 dni bez opłaty.",
     },
   },
   demo: {
