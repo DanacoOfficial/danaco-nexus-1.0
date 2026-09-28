@@ -35,7 +35,8 @@ interface Props {
 }
 
 const { tytul, tytulPelny, opis, sciezka, kanoniczny, obrazOg, obrazOgOpis, typOg = "website", daneLd = [], noindex = false, ladowanie = false, sekcja = "", opublikowano, zmieniono } = Astro.props;
-const tytulDokumentu = tytulPelny ?? `${tytul} — ${witryna.nazwa}`;
+// Tytuł z metadanych treści ma już nazwę marki (seo_tytul „… — Danaco Nexus”): bez drugiego dopisku.
+const tytulDokumentu = tytulPelny ?? (tytul.includes(witryna.nazwa) ? tytul : `${tytul} — ${witryna.nazwa}`);
 const adresKanoniczny = kanoniczny || pelny(sciezka);
 const obraz = adresObrazu(obrazOg ?? witryna.obrazOg.adres);
 // Wymiary są znane tylko dla obrazu domyślnego; obrazu wpisu serwis podglądu sam je odczyta.
