@@ -98,9 +98,19 @@ na atrapie API (sesja JMAP, `*/get`, `*/set`).
    przepuszcza tylko 22, 80, 443, 25, 465, 587, 993.
 10. Klucz Ed25519 w PKCS#8 z `openssl genpkey` (tak tworzy je `w3/dkim-klucze.sh`) — dokumentacja
     podaje to samo polecenie.
+11. Logowanie Basic (`stalwart-cli --user`) na nasłuchu `management` bez TLS w zwykłym trybie.
+    Dokumentacja CLI podaje takie wywołanie (`--url http://localhost:8080 --user …`); uwaga
+    z bootstrap-mode o braku administracji po HTTP na 8080 dotyczy logowania OAuth w WebUI.
+    `SystemSettings.services.*.cleartext` tylko ogłasza usługi w DNS i autokonfiguracji, nie
+    zmienia przyjmowania połączeń. Gdyby Basic po HTTP nie działał: TLS na `management`
+    (certyfikat `mail.danaco-nexus.pl`, `--url https://mail.danaco-nexus.pl:8080` z wpisem
+    w `/etc/hosts`) albo klucz API (`--api-key`).
 
 ## Uwagi eksploatacyjne
 
+- Pliki haseł zawierają hasła jawne (0600 danaco-poczta); Stalwart zapisuje je w bazie jako skrót
+  (`Authentication.passwordHashAlgorithm`, domyślnie argon2id). Losowe hasła `zastosuj.sh` (32 znaki
+  alfanumeryczne) spełniają domyślną politykę (8–128 znaków, zxcvbn ≥ 3).
 - `upsert` zawsze wysyła aktualizację: każde `zastosuj.sh` ustawia na nowo listę `credentials`
   kont z planu (hasło z pliku). Hasła aplikacji dodane ręcznie do tych kont zniknęłyby — konta
   systemowe ich nie używają. Skrzynek użytkowników plan nie dotyka (zakłada je Nexus przez API).

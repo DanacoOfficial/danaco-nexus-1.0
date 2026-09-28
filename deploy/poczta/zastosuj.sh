@@ -279,7 +279,8 @@ for proba in "$LOGIN" "${LOGIN%@*}"; do
 		break
 	fi
 done
-[[ -n $zalogowany ]] || blad "konto administratora $LOGIN nie loguje się do $API (pierwszy raz: --recovery)"
+[[ -n $zalogowany ]] || blad "konto administratora $LOGIN nie loguje się do $API — pierwszy raz: --recovery;" \
+	"po recovery sprawdź nasłuch management (127.0.0.1:8080) i logowanie Basic po HTTP (README, Do potwierdzenia pkt 11)"
 info "administrator poczty loguje się jako: $zalogowany"
 if ((! RECOVERY)); then
 	plan_py renderuj "$PLAN" | cli_jako "$zalogowany" "$HASLO_ADMINA" apply --stdin
