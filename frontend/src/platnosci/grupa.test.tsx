@@ -5,9 +5,11 @@
 // kto kogo usuwa i czy rzeczy nieodwracalne nie stoją na wierzchu jako zwykłe przyciski.
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "../api";
 import { Grupa } from "./Grupa";
-import { grupaApi, type GrupaInfo } from "./api";
+import { PlatnosciPage } from "./index";
+import { grupaApi, platnosciApi, type CennikInfo, type GrupaInfo, type PodgladZaproszenia } from "./api";
 
 afterEach(() => {
   cleanup();
@@ -90,7 +92,7 @@ describe("panel grupy", () => {
     vi.spyOn(grupaApi, "moja").mockResolvedValue({ grupa: grupa() });
     vi.spyOn(grupaApi, "zapros").mockResolvedValue({
       grupa: grupa({ zaproszenia: [{ email: "nowy@example.com", wygasa: "2026-10-04T00:00:00Z" }] }),
-      odsylacz: "/portal/grupa?zaproszenie=abc",
+      odsylacz: "/m/platnosci?zaproszenie=abc",
     });
     render(<Grupa />);
     await screen.findByText("Kancelaria");
@@ -98,7 +100,7 @@ describe("panel grupy", () => {
       target: { value: "nowy@example.com" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Zaproś" }));
-    expect(await screen.findByText(/\/portal\/grupa\?zaproszenie=abc/)).toBeTruthy();
+    expect(await screen.findByText(/\/m\/platnosci\?zaproszenie=abc/)).toBeTruthy();
   });
 
   it("przy komplecie miejsc nie da się zaprosić kolejnej osoby", async () => {
@@ -108,6 +110,156 @@ describe("panel grupy", () => {
     render(<Grupa />);
     await screen.findByText(/komplet/);
     expect(screen.getByRole("button", { name: "Zaproś" }).hasAttribute("disabled")).toBe(true);
+  });
+});
+
+describe("zaproszenie z odsyłacza", () => {
+  // Odsyłacz prowadził do strony portalu, której nie było, a przyjęcia nikt nie wołał.
+  // Teraz sekcja Grupa czyta token z adresu, pokazuje kartę i po przyjęciu zdejmuje token.
+  const PODGLAD: PodgladZaproszenia = {
+    grupa: "Kancelaria",
+    zalozyciel: "Szef",
+    zalozyciel_email: "szef@example.com",
+    email: "pracownik@example.com",
+    wygasa: "2026-10-12T10:00:00+00:00",
+  };
+  const JAKO_CZLONEK = grupa({
+    jestem_zalozycielem: false,
+    czlonkowie: [{ ...SZEF, to_ja: false }, { ...PRACOWNIK, to_ja: true }],
+  });
+
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/m/platnosci?zaproszenie=abc&zrodlo=poczta");
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("bez tokenu w adresie nie ma karty i nikt nie pyta o zaproszenie", async () => {
+    window.history.replaceState(null, "", "/m/platnosci");
+    vi.spyOn(grupaApi, "moja").mockResolvedValue({ grupa: null, miejsca: 5 });
+    const podglad = vi.spyOn(grupaApi, "podglad");
+    render(<Grupa />);
+    await screen.findByRole("button", { name: "Załóż grupę" });
+    expect(screen.queryByText("Zaproszenie do grupy")).toBeNull();
+    expect(podglad).not.toHaveBeenCalled();
+  });
+
+  it("pokazuje kartę zamiast zakładania grupy, przyjmuje zaproszenie i zdejmuje token z adresu", async () => {
+    vi.spyOn(grupaApi, "moja").mockResolvedValue({ grupa: null, miejsca: 5 });
+    const podglad = vi.spyOn(grupaApi, "podglad").mockResolvedValue({ zaproszenie: PODGLAD });
+    const przyjmij = vi.spyOn(grupaApi, "przyjmij").mockResolvedValue({ grupa: JAKO_CZLONEK });
+    const poPrzyjeciu = vi.fn();
+    render(<Grupa onPrzyjecie={poPrzyjeciu} />);
+
+    expect(await screen.findByText(/Szef \(szef@example\.com\) zaprasza Cię do grupy „Kancelaria”/)).toBeTruthy();
+    expect(podglad).toHaveBeenCalledWith("abc");
+    expect(screen.queryByRole("button", { name: "Załóż grupę" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Przyjmij zaproszenie" }));
+
+    await waitFor(() => expect(przyjmij).toHaveBeenCalledWith("abc"));
+    expect((await screen.findByRole("status")).textContent).toBe(
+      "Zaproszenie przyjęte — jesteś w grupie „Kancelaria”.",
+    );
+    // Stan grupy z odpowiedzi serwera: widok członka, bez karty zaproszenia.
+    expect(screen.getByText(/wspólnej puli założyciela/)).toBeTruthy();
+    expect(screen.queryByText("Zaproszenie do grupy")).toBeNull();
+    expect(window.location.pathname + window.location.search).toBe("/m/platnosci?zrodlo=poczta");
+    expect(poPrzyjeciu).toHaveBeenCalledTimes(1);
+  });
+
+  it("odmowę przyjęcia pokazuje słowami serwera i zostawia token w adresie", async () => {
+    vi.spyOn(grupaApi, "moja").mockResolvedValue({ grupa: null, miejsca: 5 });
+    vi.spyOn(grupaApi, "podglad").mockResolvedValue({ zaproszenie: PODGLAD });
+    vi.spyOn(grupaApi, "przyjmij").mockRejectedValue(
+      new ApiError(400, "Wszystkie miejsca w grupie są już zajęte — poproś założyciela o zwolnienie albo dokupienie miejsca."),
+    );
+    const poPrzyjeciu = vi.fn();
+    render(<Grupa onPrzyjecie={poPrzyjeciu} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Przyjmij zaproszenie" }));
+
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Wszystkie miejsca w grupie są już zajęte — poproś założyciela o zwolnienie albo dokupienie miejsca.",
+    );
+    expect(window.location.search).toContain("zaproszenie=abc");
+    expect(poPrzyjeciu).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "Zaproszenie wystawiono na inny adres e-mail.",
+    "Zaproszenie straciło ważność — poproś o nowe.",
+    "To zaproszenie zostało już wykorzystane.",
+  ])("odmowa z podglądu: „%s” bez przycisku przyjęcia", async (powod) => {
+    vi.spyOn(grupaApi, "moja").mockResolvedValue({ grupa: null, miejsca: 5 });
+    vi.spyOn(grupaApi, "podglad").mockRejectedValue(new ApiError(400, powod));
+    const przyjmij = vi.spyOn(grupaApi, "przyjmij");
+    render(<Grupa />);
+
+    expect((await screen.findByRole("alert")).textContent).toBe(powod);
+    expect(screen.queryByRole("button", { name: "Przyjmij zaproszenie" })).toBeNull();
+    expect(przyjmij).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Kancelaria/)).toBeNull();
+
+    // Zamknięcie zdejmuje token i przywraca zwykły widok sekcji.
+    fireEvent.click(screen.getByRole("button", { name: "Zamknij" }));
+    expect(await screen.findByRole("button", { name: "Załóż grupę" })).toBeTruthy();
+    expect(window.location.search).toBe("?zrodlo=poczta");
+  });
+
+  it("po przyjęciu strona Płatności wczytuje od nowa pasek dostępu i limity planu", async () => {
+    // Członek pracuje od tej chwili na puli założyciela i z limitami jego planu — stare liczby
+    // obok „jesteś w grupie” wyglądałyby na błąd.
+    const cennik = vi.spyOn(platnosciApi, "cennik").mockResolvedValue({
+      waluta: "pln",
+      sprzedaz_aktywna: true,
+      plany: [],
+      subskrypcja: {
+        stan: { kod: "plan", tytul: "Plan Osobisty", komunikat: "", dzialanie: "brak", etykieta_dzialania: "", ton: "informacja" },
+        faktura_do_zaplaty: null,
+        ma_platny_plan: false,
+        plan: "osobisty",
+        nazwa_planu: "Osobisty",
+        status: "aktywna",
+        okres: "miesiac",
+        okres_od: null,
+        okres_do: null,
+        anuluj_na_koniec: false,
+        ma_konto_stripe: false,
+        limity: { zadania_rownolegle: 1, plik_mb: 100, automatyzacje: 0, konta: 1 },
+      },
+    } satisfies CennikInfo);
+    const kredyty = vi.spyOn(platnosciApi, "kredyty").mockResolvedValue({
+      zuzycie: 0.2,
+      stan: "w_porzadku",
+      wyczerpane: false,
+      historia: [],
+      doladowanie: { minimum_gr: 2_000, maksimum_gr: 20_000, kwoty_szybkie_gr: [], sprzedaz: false },
+    });
+    vi.spyOn(platnosciApi, "faktury").mockResolvedValue([]);
+    vi.spyOn(grupaApi, "moja").mockResolvedValue({ grupa: null, miejsca: 5 });
+    vi.spyOn(grupaApi, "podglad").mockResolvedValue({ zaproszenie: PODGLAD });
+    vi.spyOn(grupaApi, "przyjmij").mockResolvedValue({ grupa: JAKO_CZLONEK });
+    render(<PlatnosciPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Przyjmij zaproszenie" }));
+
+    await screen.findByRole("status");
+    await waitFor(() => expect(cennik).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(kredyty).toHaveBeenCalledTimes(2));
+  });
+
+  it("konto już w grupie widzi odmowę nad własną grupą", async () => {
+    vi.spyOn(grupaApi, "moja").mockResolvedValue({ grupa: grupa() });
+    vi.spyOn(grupaApi, "podglad").mockRejectedValue(
+      new ApiError(400, "To konto już należy do grupy — najpierw z niej wyjdź."),
+    );
+    render(<Grupa />);
+
+    expect((await screen.findByRole("alert")).textContent).toContain("najpierw z niej wyjdź");
+    expect(screen.getByRole("heading", { name: "Kancelaria" })).toBeTruthy();
   });
 });
 

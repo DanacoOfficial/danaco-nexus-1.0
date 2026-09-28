@@ -2,7 +2,8 @@
 //
 // Ekran domyka ścieżkę zakupu: „?zakup=udany&sesja=…” uzgadnia stan bez czekania na
 // webhook, „?zakup=anulowany” wraca do cennika, a „?powrot=rozliczenia” pokazuje stan
-// po zmianie planu albo rezygnacji w portalu Stripe.
+// po zmianie planu albo rezygnacji w portalu Stripe. „?zaproszenie=…” to odsyłacz
+// zaproszenia do Grupy — kartę przyjęcia pokazuje sekcja Grupa (`Grupa.tsx`).
 
 import { useCallback, useEffect, useState, type SVGProps } from "react";
 import { ApiError } from "../api";
@@ -83,6 +84,9 @@ export function PlatnosciPage() {
   const [powrot, setPowrot] = useState<Powrot>("");
   const [zajety, setZajety] = useState(false);
   const [blad, setBlad] = useState("");
+  // Przyjęcie zaproszenia do Grupy przenosi konto na pulę założyciela i jego limity planu:
+  // nowa wartość przeładowuje pasek dostępu, a `wczytaj` — limity w „Mojej subskrypcji”.
+  const [wersjaDostepu, setWersjaDostepu] = useState(0);
 
   const wczytaj = useCallback(async () => {
     try {
@@ -91,6 +95,11 @@ export function PlatnosciPage() {
       setBlad(awaria instanceof ApiError ? awaria.message : "Nie udało się wczytać cennika.");
     }
   }, []);
+
+  const poWejsciuDoGrupy = useCallback(() => {
+    setWersjaDostepu((wersja) => wersja + 1);
+    void wczytaj();
+  }, [wczytaj]);
 
   useEffect(() => {
     const { wynik, sesja } = odczytajPowrot(window.location.search);
@@ -209,8 +218,8 @@ export function PlatnosciPage() {
         <Plany cennik={cennik} />
       ) : (
         <>
-          <Kredyty />
-          <Grupa />
+          <Kredyty key={wersjaDostepu} />
+          <Grupa onPrzyjecie={poWejsciuDoGrupy} />
           <MojaSubskrypcja
             subskrypcja={cennik.subskrypcja}
             poZakupie={powrot === "udany"}

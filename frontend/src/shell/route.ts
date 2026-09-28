@@ -91,6 +91,19 @@ export function resolveScreen(route: Route, loggedIn: boolean): Screen {
   return "login";
 }
 
+/**
+ * Adresy wydane wcześniej, które prowadzą dziś gdzie indziej; zapytanie przechodzi bez zmian.
+ * `/portal/grupa?zaproszenie=…` — odsyłacz zaproszenia do Grupy sprzed 28.09.2026: portal
+ * takiej strony nie miał (404), a zaproszenie przyjmuje się w module Płatności.
+ */
+const PRZENIESIONE = new Map<string, string>([["/portal/grupa", "/m/platnosci"]]);
+
+/** Adres docelowy dla adresu przeniesionego albo `null`, gdy adres jest aktualny. */
+export function przeniesienie(pathname: string, search: string): string | null {
+  const cel = PRZENIESIONE.get(pathname.replace(/\/+$/, "") || "/");
+  return cel === undefined ? null : `${cel}${search}`;
+}
+
 /** Bezpieczny adres powrotu po zalogowaniu (tylko ścieżka w tej witrynie). */
 export function safeNext(value: string | null): string | null {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;

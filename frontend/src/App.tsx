@@ -9,7 +9,7 @@ import { isStandalone, jestOknemAplikacji } from "./pwa";
 import { EkranStartowy } from "./shell/EkranStartowy";
 import { applyIndexing } from "./seo";
 import { zapamietajZalogowanie } from "./sladLogowania";
-import { parseRoute, resolveScreen, safeNext, SCIEZKA, type Screen } from "./shell/route";
+import { parseRoute, przeniesienie, resolveScreen, safeNext, SCIEZKA, type Screen } from "./shell/route";
 
 /** Ile plansza otwarcia czeka na odpowiedź o sesji, zanim ustąpi ujęciu uruchomienia. */
 const CZEKANIE_NA_SESJE_MS = 2500;
@@ -48,7 +48,13 @@ interface Location {
   search: string;
 }
 
-const currentLocation = (): Location => ({ pathname: window.location.pathname, search: window.location.search });
+/** Bieżący adres. Adres przeniesiony (stary odsyłacz) podmienia się w miejscu, bez przeładowania
+ * i przed wyborem ekranu — także przy wejściu z zewnątrz, „wstecz” i `navigate`. */
+const currentLocation = (): Location => {
+  const cel = przeniesienie(window.location.pathname, window.location.search);
+  if (cel) window.history.replaceState(null, "", cel);
+  return { pathname: window.location.pathname, search: window.location.search };
+};
 
 export default function App() {
   const [location, setLocation] = useState<Location>(currentLocation);

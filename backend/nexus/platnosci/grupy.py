@@ -12,7 +12,9 @@ Zasady, których pilnują funkcje niżej:
 * liczba miejsc bierze się z planu założyciela, nie z ustawienia w grupie;
 * założyciel jest dokładnie jeden — przekazanie roli zamienia ją z członkiem, a nie dodaje
   drugiego założyciela;
-* zaproszenie jest jednorazowe, wygasa i w bazie leży wyłącznie jako skrót tokenu.
+* zaproszenie jest jednorazowe, wygasa i w bazie leży wyłącznie jako skrót tokenu;
+* przyjmuje je wyłącznie konto o adresie z zaproszenia i tylko wtedy, gdy w grupie jest
+  wolne miejsce; odsyłacz do przyjęcia powstaje w jednym miejscu (``odsylacz_zaproszenia``).
 """
 
 from __future__ import annotations
@@ -21,7 +23,8 @@ import hashlib
 import secrets
 import uuid
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
+from urllib.parse import urlencode
 
 from sqlalchemy import delete, select
 
@@ -42,6 +45,11 @@ from nexus.platnosci.plany import pozycja_katalogu
 #: Plan, który w ogóle pozwala założyć grupę.
 PLAN_GRUPY = "zespol"
 
+#: Adres w aplikacji, pod którym zaproszony przyjmuje zaproszenie: moduł Płatności, sekcja Grupa.
+ADRES_PRZYJECIA = "/m/platnosci"
+#: Parametr odsyłacza z tokenem zaproszenia; ten sam czyta interfejs (`platnosci/Grupa.tsx`).
+PARAMETR_ZAPROSZENIA = "zaproszenie"
+
 
 class BladGrupy(Exception):
     """Powód odmowy opisany dla użytkownika (trafia do interfejsu bez zmian)."""
@@ -57,8 +65,29 @@ class CzlonekOpis:
     rola: str
 
 
+@dataclass(frozen=True)
+class PodgladZaproszenia:
+    """Zaproszenie tak, jak widzi je zaproszony, zanim je przyjmie."""
+
+    grupa: str
+    zalozyciel: str
+    zalozyciel_email: str
+    email: str
+    wygasa_at: datetime
+
+
 def _skrot(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def odsylacz_zaproszenia(token: str, adres_bazowy: str = "") -> str:
+    """Odsyłacz, którym zaproszony przyjmuje zaproszenie — jedyne miejsce, w którym powstaje.
+
+    Bez ``adres_bazowy`` zwraca ścieżkę w tej witrynie (interfejs dokleja do niej swój adres),
+    z nim adres pełny, np. do wiadomości e-mail: ``odsylacz_zaproszenia(token, settings.public_url)``.
+    """
+    zapytanie = urlencode({PARAMETR_ZAPROSZENIA: token})
+    return f"{adres_bazowy.rstrip('/')}{ADRES_PRZYJECIA}?{zapytanie}"
 
 
 def miejsca_planu(plan_kod: str) -> int:
@@ -261,8 +290,15 @@ async def zaproszenia_oczekujace(database: Database, grupa_id: uuid.UUID) -> lis
     return [z for z in wszystkie if z.przyjete_at is None and z.wygasa_at > teraz]
 
 
-async def przyjmij(database: Database, token: str, uzytkownik: uuid.UUID) -> Grupa:
-    """Przyjmuje zaproszenie: konto wchodzi do grupy i od tej chwili pracuje na jej puli."""
+async def _zaproszenie_do_przyjecia(
+    database: Database, token: str, uzytkownik: uuid.UUID
+) -> tuple[ZaproszenieGrupy, Grupa]:
+    """Zaproszenie i jego grupa, o ile to konto może je teraz przyjąć; inaczej ``BladGrupy``.
+
+    Podgląd i przyjęcie sprawdzają to samo w tej samej kolejności, więc odmowa brzmi tak samo
+    przed kliknięciem i po nim. Adres konta idzie przed grupą: nazwy grupy ani założyciela nie
+    dostaje konto, na którego adres zaproszenia nie wystawiono.
+    """
     async with database.session() as session:
         zaproszenie = await session.get(ZaproszenieGrupy, _skrot(token))
     if zaproszenie is None:
@@ -271,24 +307,64 @@ async def przyjmij(database: Database, token: str, uzytkownik: uuid.UUID) -> Gru
         raise BladGrupy("To zaproszenie zostało już wykorzystane.")
     if zaproszenie.wygasa_at <= utcnow():
         raise BladGrupy("Zaproszenie straciło ważność — poproś o nowe.")
-    if await czlonkostwo(database, uzytkownik) is not None:
-        raise BladGrupy("To konto już należy do grupy — najpierw z niej wyjdź.")
 
     async with database.session() as session:
         konto = await session.get(PortalUser, uzytkownik)
-        if konto is None:
-            raise BladGrupy("Nie znaleziono konta.")
-        # Zaproszenie idzie na konkretny adres; przyjęcie z innego konta byłoby
-        # wejściem do cudzej grupy na cudzy rachunek.
-        if konto.email.strip().lower() != zaproszenie.email:
-            raise BladGrupy("Zaproszenie wystawiono na inny adres e-mail.")
         grupa = await session.get(Grupa, zaproszenie.grupa_id)
-        if grupa is None:
-            raise BladGrupy("Grupa już nie istnieje.")
+    if konto is None:
+        raise BladGrupy("Nie znaleziono konta.")
+    # Zaproszenie idzie na konkretny adres; przyjęcie z innego konta byłoby
+    # wejściem do cudzej grupy na cudzy rachunek. Adres przed przynależnością: członek innej
+    # grupy z cudzym odsyłaczem ma usłyszeć „inny adres”, a nie „najpierw wyjdź z grupy”.
+    if konto.email.strip().lower() != zaproszenie.email:
+        raise BladGrupy("Zaproszenie wystawiono na inny adres e-mail.")
+    if await czlonkostwo(database, uzytkownik) is not None:
+        raise BladGrupy("To konto już należy do grupy — najpierw z niej wyjdź.")
+    if grupa is None:
+        raise BladGrupy("Grupa już nie istnieje.")
+    # Miejsca sprawdza już zapraszanie, ale ich liczba potrafi potem spaść: założyciel
+    # zmniejsza ją w portalu Stripe albo subskrypcja wygasa i zostaje limit planu.
+    if len(await czlonkowie(database, grupa.id)) >= await miejsca_grupy(database, grupa.zalozyciel_id):
+        raise BladGrupy(
+            "Wszystkie miejsca w grupie są już zajęte — poproś założyciela o zwolnienie "
+            "albo dokupienie miejsca."
+        )
+    return zaproszenie, grupa
+
+
+async def podglad_zaproszenia(
+    database: Database, token: str, uzytkownik: uuid.UUID
+) -> PodgladZaproszenia:
+    """Grupa, założyciel i termin ważności — to, co zaproszony widzi przed przyjęciem.
+
+    Warunki są te same co przy przyjęciu, więc odmowa pada już tutaj, zanim ktoś kliknie
+    „Przyjmij”, a dane grupy dostaje wyłącznie konto, na którego adres wystawiono zaproszenie.
+    """
+    zaproszenie, grupa = await _zaproszenie_do_przyjecia(database, token, uzytkownik)
+    async with database.session() as session:
+        zalozyciel = await session.get(PortalUser, grupa.zalozyciel_id)
+    return PodgladZaproszenia(
+        grupa=grupa.nazwa,
+        zalozyciel=zalozyciel.name if zalozyciel is not None else "",
+        zalozyciel_email=zalozyciel.email if zalozyciel is not None else "",
+        email=zaproszenie.email,
+        wygasa_at=zaproszenie.wygasa_at,
+    )
+
+
+async def przyjmij(database: Database, token: str, uzytkownik: uuid.UUID) -> Grupa:
+    """Przyjmuje zaproszenie: konto wchodzi do grupy i od tej chwili pracuje na jej puli."""
+    zaproszenie, grupa = await _zaproszenie_do_przyjecia(database, token, uzytkownik)
+    async with database.session() as session:
+        # Stan zaproszenia jeszcze raz w sesji zapisu: przyjęte między sprawdzeniem a zapisem
+        # (druga karta, drugie kliknięcie) kończy się czytelną odmową.
+        wpis = await session.get(ZaproszenieGrupy, zaproszenie.token_hash)
+        if wpis is None:
+            raise BladGrupy("Zaproszenie jest nieznane albo zostało już wykorzystane.")
+        if wpis.przyjete_at is not None:
+            raise BladGrupy("To zaproszenie zostało już wykorzystane.")
         session.add(CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=uzytkownik, rola=ROLA_CZLONEK))
-        wpis = await session.get(ZaproszenieGrupy, _skrot(token))
-        if wpis is not None:
-            wpis.przyjete_at = utcnow()
+        wpis.przyjete_at = utcnow()
     return grupa
 
 

@@ -201,12 +201,26 @@ export interface OdpowiedzGrupy {
   miejsca?: number;
 }
 
+/** Parametr adresu z tokenem zaproszenia; odsyłacz buduje serwer (`grupy.odsylacz_zaproszenia`). */
+export const PARAMETR_ZAPROSZENIA = "zaproszenie";
+
+/** Zaproszenie widziane przez zaproszonego przed przyjęciem. */
+export interface PodgladZaproszenia {
+  grupa: string;
+  zalozyciel: string;
+  zalozyciel_email: string;
+  email: string;
+  wygasa: string;
+}
+
 /** Grupa: wspólna pula dostępu kupiona przez założyciela. */
 export const grupaApi = {
   moja: () => apiRequest<OdpowiedzGrupy>("GET", "/api/grupa"),
   zaloz: (nazwa: string) => apiRequest<OdpowiedzGrupy>("POST", "/api/grupa", { nazwa }),
   zapros: (email: string) =>
     apiRequest<OdpowiedzGrupy & { odsylacz: string }>("POST", "/api/grupa/zaproszenia", { email }),
+  podglad: (token: string) =>
+    apiRequest<{ zaproszenie: PodgladZaproszenia }>("POST", "/api/grupa/podglad", { token }),
   przyjmij: (token: string) => apiRequest<OdpowiedzGrupy>("POST", "/api/grupa/przyjmij", { token }),
   usun: (uzytkownikId: string) =>
     apiRequest<OdpowiedzGrupy>("DELETE", `/api/grupa/czlonkowie/${uzytkownikId}`),

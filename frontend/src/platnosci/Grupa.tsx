@@ -6,15 +6,123 @@
 // Formy dobrane do wagi działania, nie wszystkie pod jedną modłę: skład to lista z rolami,
 // zaproszenie to jedno pole i przycisk, a rzeczy nieodwracalne (usunięcie kogoś,
 // przekazanie roli, rozwiązanie grupy) stoją pod trzema kropkami i pytają o potwierdzenie.
+// Odsyłacz zaproszenia (`?zaproszenie=…`) otwiera nad tym kartę przyjęcia zaproszenia.
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../api";
 import { MoreIcon } from "../shell/icons";
-import { grupaApi, type CzlonekGrupy, type GrupaInfo } from "./api";
+import {
+  data,
+  grupaApi,
+  PARAMETR_ZAPROSZENIA,
+  type CzlonekGrupy,
+  type GrupaInfo,
+  type PodgladZaproszenia,
+} from "./api";
 
 const PRZYCISK = "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
 const GLOWNY = `${PRZYCISK} bg-accent-fill text-on-accent hover:bg-accent-fill-hover disabled:opacity-60`;
 const DRUGI = `${PRZYCISK} border border-line text-muted hover:text-fg`;
+
+/** Token zaproszenia z adresu strony; pusty, gdy adres go nie ma. */
+function tokenZaproszenia(zapytanie: string): string {
+  return (new URLSearchParams(zapytanie).get(PARAMETR_ZAPROSZENIA) ?? "").trim().slice(0, 200);
+}
+
+/** Zdejmuje token z adresu, żeby odświeżenie strony nie pokazywało karty drugi raz. */
+function usunZaproszenieZAdresu(): void {
+  const parametry = new URLSearchParams(window.location.search);
+  if (!parametry.has(PARAMETR_ZAPROSZENIA)) return;
+  parametry.delete(PARAMETR_ZAPROSZENIA);
+  const zapytanie = parametry.toString();
+  window.history.replaceState(null, "", `${window.location.pathname}${zapytanie ? `?${zapytanie}` : ""}`);
+}
+
+/** Karta zaproszenia z odsyłacza: kto zaprasza, do jakiej grupy, do kiedy — i przyjęcie.
+ *
+ * Dane grupy pochodzą z podglądu, który serwer oddaje wyłącznie kontu z adresu zaproszenia.
+ * Odmowa (inny adres, zaproszenie wygasłe albo wykorzystane, brak miejsc) przychodzi już
+ * z podglądu, więc przycisk przyjęcia pokazuje się tylko przy zaproszeniu, które da się przyjąć.
+ */
+function KartaZaproszenia({
+  token,
+  onPrzyjete,
+  onZamknij,
+}: {
+  token: string;
+  onPrzyjete: (grupa: GrupaInfo | null) => void;
+  onZamknij: () => void;
+}) {
+  const [podglad, setPodglad] = useState<PodgladZaproszenia | null>(null);
+  const [blad, setBlad] = useState("");
+  const [zajety, setZajety] = useState(false);
+
+  useEffect(() => {
+    let aktualne = true;
+    grupaApi
+      .podglad(token)
+      .then((dane) => {
+        if (aktualne) setPodglad(dane.zaproszenie);
+      })
+      .catch((awaria) => {
+        if (aktualne) setBlad(awaria instanceof ApiError ? awaria.message : "Nie udało się sprawdzić zaproszenia.");
+      });
+    return () => {
+      aktualne = false;
+    };
+  }, [token]);
+
+  const przyjmij = async () => {
+    setBlad("");
+    setZajety(true);
+    try {
+      const dane = await grupaApi.przyjmij(token);
+      onPrzyjete(dane.grupa);
+    } catch (awaria) {
+      setBlad(awaria instanceof ApiError ? awaria.message : "Nie udało się przyjąć zaproszenia.");
+      setZajety(false);
+    }
+  };
+
+  const zapraszajacy = podglad?.zalozyciel
+    ? `${podglad.zalozyciel} (${podglad.zalozyciel_email})`
+    : podglad?.zalozyciel_email || "Założyciel grupy";
+
+  return (
+    <section aria-labelledby="zaproszenie-naglowek" className="rounded-2xl border border-accent/40 p-5">
+      <h2 id="zaproszenie-naglowek" className="font-heading text-lg font-semibold text-fg">
+        Zaproszenie do grupy
+      </h2>
+      {!podglad && !blad && <p className="mt-1.5 text-sm text-muted">Sprawdzanie zaproszenia…</p>}
+      {podglad && (
+        <>
+          <p className="mt-1.5 text-sm text-fg">
+            {zapraszajacy} zaprasza Cię {podglad.grupa ? `do grupy „${podglad.grupa}”` : "do swojej grupy"}.
+          </p>
+          <p className="mt-1.5 text-sm text-muted">
+            Po przyjęciu Twoja praca schodzi z puli dostępu założyciela grupy. Zaproszenie wystawiono na
+            adres {podglad.email}; jest ważne do {data(podglad.wygasa)}.
+          </p>
+        </>
+      )}
+      {blad && (
+        <p role="alert" className="mt-3 text-sm text-danger">
+          {blad}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {podglad && (
+          <button type="button" disabled={zajety} onClick={() => void przyjmij()} className={GLOWNY}>
+            Przyjmij zaproszenie
+          </button>
+        )}
+        <button type="button" onClick={onZamknij} className={DRUGI}>
+          {podglad ? "Nie teraz" : "Zamknij"}
+        </button>
+      </div>
+    </section>
+  );
+}
 
 /** Menu działań przy członku grupy — pod trzema kropkami, bo to rzeczy nieodwracalne. */
 function MenuCzlonka({
@@ -80,7 +188,8 @@ function MenuCzlonka({
   );
 }
 
-export function Grupa() {
+/** `onPrzyjecie` — wejście do grupy zmienia pulę dostępu i limity konta, więc strona odświeża resztę. */
+export function Grupa({ onPrzyjecie }: { onPrzyjecie?: () => void }) {
   const [grupa, setGrupa] = useState<GrupaInfo | null>(null);
   const [miejsca, setMiejsca] = useState(0);
   const [wczytane, setWczytane] = useState(false);
@@ -89,6 +198,8 @@ export function Grupa() {
   const [email, setEmail] = useState("");
   const [odsylacz, setOdsylacz] = useState("");
   const [zajety, setZajety] = useState(false);
+  const [zaproszenie, setZaproszenie] = useState(() => tokenZaproszenia(window.location.search));
+  const [potwierdzenie, setPotwierdzenie] = useState("");
 
   const wczytaj = useCallback(async () => {
     try {
@@ -120,9 +231,36 @@ export function Grupa() {
     }
   };
 
+  const zamknijZaproszenie = () => {
+    usunZaproszenieZAdresu();
+    setZaproszenie("");
+  };
+
+  const karta = zaproszenie ? (
+    <KartaZaproszenia
+      token={zaproszenie}
+      onPrzyjete={(nowa) => {
+        zamknijZaproszenie();
+        setBlad("");
+        setGrupa(nowa);
+        if (nowa) setMiejsca(nowa.miejsca);
+        setPotwierdzenie(
+          nowa?.nazwa
+            ? `Zaproszenie przyjęte — jesteś w grupie „${nowa.nazwa}”.`
+            : "Zaproszenie przyjęte — jesteś w grupie.",
+        );
+        onPrzyjecie?.();
+      }}
+      onZamknij={zamknijZaproszenie}
+    />
+  ) : null;
+
   if (!wczytane) return null;
 
   if (!grupa) {
+    // Zaproszony prawie nigdy nie ma planu Grupa, więc formularz założenia grupy obok karty
+    // zaproszenia prowadziłby tylko do odmowy. Wraca po zamknięciu karty.
+    if (karta) return karta;
     return (
       <section aria-labelledby="grupa-naglowek" className="rounded-2xl border border-line p-5">
         <h2 id="grupa-naglowek" className="font-heading text-lg font-semibold text-fg">
@@ -163,7 +301,7 @@ export function Grupa() {
 
   const wolne = Math.max(0, grupa.miejsca - grupa.czlonkowie.length - grupa.zaproszenia.length);
 
-  return (
+  const widokGrupy = (
     <section aria-labelledby="grupa-naglowek" className="rounded-2xl border border-line p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="grupa-naglowek" className="font-heading text-lg font-semibold text-fg">
@@ -179,6 +317,12 @@ export function Grupa() {
           ? "Praca całej grupy schodzi z Twojej puli dostępu — to Ty ją przedłużasz."
           : "Pracujesz na wspólnej puli założyciela grupy."}
       </p>
+
+      {potwierdzenie && (
+        <p role="status" className="mt-3 text-sm text-success">
+          {potwierdzenie}
+        </p>
+      )}
 
       {blad && (
         <p role="alert" className="mt-3 text-sm text-danger">
@@ -267,5 +411,14 @@ export function Grupa() {
         </>
       )}
     </section>
+  );
+
+  // Konto w grupie zaproszenia nie przyjmie — karta z odmową serwera stoi nad jego grupą.
+  if (!karta) return widokGrupy;
+  return (
+    <>
+      {karta}
+      {widokGrupy}
+    </>
   );
 }
