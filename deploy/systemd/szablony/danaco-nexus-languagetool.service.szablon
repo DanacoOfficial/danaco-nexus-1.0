@@ -8,9 +8,9 @@ PartOf=danaco-nexus.target
 Type=simple
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
-WorkingDirectory=/danaco/programy/@PROGRAMY_LANGUAGETOOL@
+WorkingDirectory=@PROGRAMY_LANGUAGETOOL@
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-ExecStart=/danaco/programy/@PROGRAMY_JAVA@/bin/java -Xms256m -Xmx1536m -cp /danaco/programy/@PROGRAMY_LANGUAGETOOL@/languagetool-server.jar     org.languagetool.server.HTTPServer --port 8010
+ExecStart=@PROGRAMY_JAVA@/bin/java -Xms256m -Xmx1536m -cp @PROGRAMY_LANGUAGETOOL@/languagetool-server.jar     org.languagetool.server.HTTPServer --port 8010
 Restart=on-failure
 RestartSec=10
 NoNewPrivileges=true

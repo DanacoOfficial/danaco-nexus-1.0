@@ -250,7 +250,10 @@ Usługi działają jako `danaco-serwis:danaco-user` z zabezpieczeniami systemd
 samo co dotąd) przyjmuje układ docelowy: konto usług `danaco-nexus`, dane w
 `/danaco/nexus/aplikacja/produkcja/dane`, produkcja z `…/produkcja/biezaca`; każdą z tych
 wartości zmieniają `NEXUS_KONTO`, `NEXUS_DANE` i `NEXUS_WYDANIE_PRODUKCJI`, a programy
-serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. W tym trybie skrypt:
+serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Usługi, na których działa sam
+Nexus (PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool, Caddy, Stalwart), leżą tam
+w `/danaco/uslugi/<usługa>`, poza katalogiem programów agenta (`backend/nexus/sciezki_programow.py`).
+W tym trybie skrypt:
 
 - nie zakłada `.env` w repozytorium;
 - katalogi danych zakłada i sprawdza z konta usług;

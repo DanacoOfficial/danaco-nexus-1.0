@@ -18,7 +18,7 @@ Environment=XDG_DATA_HOME=@PRODUKCJA_DANE@/nextcloud/caddy
 Environment=PHP_INI_SCAN_DIR=@KONFIGURACJA_USLUG@/chmura/php
 Environment=TMPDIR=@PRODUKCJA_DANE@/tmp
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-ExecStart=/danaco/programy/@PROGRAMY_FRANKENPHP@/frankenphp run \
+ExecStart=@PROGRAMY_FRANKENPHP@/frankenphp run \
     --config @KONFIGURACJA_USLUG@/chmura/Caddyfile --adapter caddyfile
 Restart=always
 RestartSec=5

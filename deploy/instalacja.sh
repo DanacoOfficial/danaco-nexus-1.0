@@ -3,7 +3,8 @@
 #
 # Wszystko, co należy wyłącznie do projektu, trafia do katalogu projektu:
 #   .venv/               środowisko Pythona (backend)
-#   (programy Qdrant, Valkey i FrankenPHP trafiają do wspólnego /danaco/programy)
+#   (programy Qdrant, Valkey i FrankenPHP trafiają do wspólnego /danaco/programy, a na ns341156
+#   do /danaco/uslugi — usług samego Nexusa poza katalogiem programów agenta)
 #   dane/postgres/       klaster PostgreSQL 18 (port 5433, gniazdo w dane/run)
 #   dane/qdrant/         magazyn Qdrant (porty 6335/6336)
 #   dane/app/            pliki, pamięć podręczna, logi aplikacji
@@ -72,11 +73,14 @@ if [ "$UKLAD" = nowy ]; then
 fi
 PROGRAMY="${NEXUS_PROGRAMY:-/danaco/programy}"
 PAMIEC="${NEXUS_PAMIEC:-$PROJEKT/.cache}"
-# Katalog programu: w układzie /danaco/programy według dziedzin (ns341156), jeśli tam jest,
-# inaczej w starym, a bez obu — w nowym (ta sama zasada co backend/nexus/sciezki_programow.py).
+# Katalog programu: w nowym układzie (ns341156), jeśli tam jest, inaczej w starym, a bez obu —
+# w nowym (ta sama zasada co backend/nexus/sciezki_programow.py). Ścieżki względne leżą
+# w $PROGRAMY; nowa bezwzględna to usługa samego Nexusa w /danaco/uslugi.
 program_katalog() { # nowy stary
-    if [ -e "$PROGRAMY/$1" ] || [ ! -e "$PROGRAMY/$2" ]; then
-        echo "$PROGRAMY/$1"
+    local nowy="$PROGRAMY/$1"
+    case "$1" in /*) nowy="$1" ;; esac
+    if [ -e "$nowy" ] || [ ! -e "$PROGRAMY/$2" ]; then
+        echo "$nowy"
     else
         echo "$PROGRAMY/$2"
     fi
@@ -84,12 +88,12 @@ program_katalog() { # nowy stary
 PYTHON="$(program_katalog kod/python/interpretery uv-pythony)/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12"
 UV="$PROGRAMY/bin/uv"
 NODE_BIN="$(program_katalog kod/node node)/bin"
-POSTGRESQL="$(program_katalog uslugi/postgresql postgresql-18)"
+POSTGRESQL="$(program_katalog /danaco/uslugi/postgresql postgresql-18)"
 PG_BIN="$POSTGRESQL/usr/lib/postgresql/18/bin"
 PG_LIB="$POSTGRESQL/usr/lib/x86_64-linux-gnu"
-QDRANT="$(program_katalog uslugi/qdrant qdrant)"
-VALKEY="$(program_katalog uslugi/valkey valkey)"
-FRANKENPHP="$(program_katalog uslugi/frankenphp frankenphp)"
+QDRANT="$(program_katalog /danaco/uslugi/qdrant qdrant)"
+VALKEY="$(program_katalog /danaco/uslugi/valkey valkey)"
+FRANKENPHP="$(program_katalog /danaco/uslugi/frankenphp frankenphp)"
 QDRANT_WERSJA=v1.19.1
 VALKEY_WERSJA=9.1.2
 FRANKENPHP_WERSJA=v1.12.7
