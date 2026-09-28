@@ -73,8 +73,9 @@ zadanie() {
 
 loguj "sprawdz-sso-sekret: $URL, konto $KONTO"
 wynik_a="$(zadanie a)" || { loguj "BŁĄD: serwer chmury nie odpowiada pod $URL"; exit 1; }
-wynik_b="$(zadanie b -H "X-Nexus-User: $KONTO")"
-wynik_c="$(zadanie c -H "X-Nexus-User: $KONTO" -H "X-Nexus-Sekret: bledny-$RANDOM$RANDOM")"
+wynik_b="$(zadanie b -H "X-Nexus-User: $KONTO")" || { loguj "BŁĄD: żądanie b) nie powiodło się"; exit 1; }
+wynik_c="$(zadanie c -H "X-Nexus-User: $KONTO" -H "X-Nexus-Sekret: bledny-$RANDOM$RANDOM")" ||
+    { loguj "BŁĄD: żądanie c) nie powiodło się"; exit 1; }
 loguj "a) bez nagłówków:              $wynik_a"
 loguj "b) X-Nexus-User:               $wynik_b"
 loguj "c) X-Nexus-User, zły sekret:   $wynik_c"
@@ -105,7 +106,7 @@ if [ -n "$SEKRET_PLIK" ]; then
         printf 'X-Nexus-User: %s\nX-Nexus-Sekret: %s\n' "$KONTO" "$(head -n 1 "$SEKRET_PLIK")" \
             >"$ROBOCZY/naglowki"
     )
-    wynik_d="$(zadanie d -H @"$ROBOCZY/naglowki")"
+    wynik_d="$(zadanie d -H @"$ROBOCZY/naglowki")" || { loguj "BŁĄD: żądanie d) nie powiodło się"; exit 1; }
     loguj "d) X-Nexus-User, dobry sekret: $wynik_d"
     if [ "$wynik_d" = "$wynik_a" ]; then
         loguj "BŁĄD: poprawny sekret nie loguje — logowanie jednokrotne nie działa"
