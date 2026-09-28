@@ -130,6 +130,7 @@ cloud.danaco-nexus.pl {
 	route {
 		# Tożsamość dla chmury nadaje wyłącznie Nexus – nagłówek od klienta jest usuwany.
 		request_header -X-Nexus-User
+		request_header -X-Nexus-Sekret
 		# Logowanie jednokrotne: sesja Nexusa (ciasteczko domeny danaco-nexus.pl) → konto Nextcloud.
 		# Pomijane są ścieżki klientów synchronizacji i udostępnień (własne uwierzytelnianie).
 		@przegladarka not path /remote.php/* /public.php/* /ocs/* /status.php /.well-known/* /index.php/login/v2/poll* /login/v2/poll*
@@ -138,6 +139,9 @@ cloud.danaco-nexus.pl {
 			copy_headers X-Nexus-User
 		}
 		reverse_proxy 127.0.0.1:8940 {
+			# Sekret, bez którego serwer chmury odrzuca X-Nexus-User (deploy/chmura/sso-sekret.caddy).
+			# Bez pliku nagłówek jest pusty, a Caddy zapisuje błąd odczytu przy każdym żądaniu.
+			header_up X-Nexus-Sekret {file./etc/danaco/chmura-sso-sekret}
 			# Duże pliki synchronizacji: bez buforowania i z długimi limitami czasu.
 			flush_interval -1
 			request_buffers 0
