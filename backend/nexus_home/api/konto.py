@@ -8,7 +8,6 @@ Część publiczna (lista i szczegóły opublikowanych treści, wyszukiwanie, At
 
 from __future__ import annotations
 
-import asyncio
 import uuid
 from typing import Any
 
@@ -22,15 +21,16 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage, PortalUser
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus.portal import kanaly, konta, poczta_portalu, repozytorium, tresc
+from nexus.portal import formaty_poczty as formaty
+from nexus.portal import kanaly, konta, logowania, poczta_portalu, repozytorium, tresc
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
 from nexus.portal.ustawienia import PortalSettings, portal_settings
 from nexus.usuwanie_konta import usun_dane_konta
 
 MAX_TRESC = 400_000
 CACHE_PUBLICZNY = "public, max-age=300"
-# Ścieżka strony konta w portalu – odsyłacze w wiadomościach (potwierdzenie adresu,
-# odzyskiwanie hasła, powiadomienie o zmianie hasła).
+# Ścieżka strony konta w portalu – odsyłacze jednorazowe w wiadomościach (potwierdzenie
+# adresu, odzyskiwanie hasła).
 ADRES_KONTA = "/portal/konto"
 
 publiczny = APIRouter(prefix="/api/portal", tags=["portal"])
@@ -506,14 +506,36 @@ async def admin_klienci(request: Request, limit: int = Query(50, ge=1, le=200)) 
 
 
 async def _wyslij_potwierdzenie(
-    settings: Settings, portal: PortalSettings, odbiorca: str, token: str
+    settings: Settings, portal: PortalSettings, odbiorca: str, token: str, imie: str
 ) -> None:
     """Wysyła wiadomość z odsyłaczem potwierdzającym adres konta."""
     godziny = int(konta.POTWIERDZENIE_WAZNE.total_seconds() // 3600)
-    temat, wiadomosc = poczta_portalu.tresc_potwierdzenia_adresu(
-        f"{portal.base_url}{ADRES_KONTA}?potwierdzenie={token}", godziny
+    await poczta_portalu.wyslij_teraz(
+        settings,
+        portal,
+        odbiorca,
+        "potwierdzenie-adresu",
+        imie=imie,
+        link=f"{portal.base_url}{ADRES_KONTA}?potwierdzenie={token}",
+        waznosc=formaty.liczebnik(godziny, "godzinę", "godziny", "godzin"),
     )
-    await asyncio.to_thread(poczta_portalu.wyslij, settings, portal, odbiorca, temat, wiadomosc)
+
+
+async def _wyslij_zmiane_hasla(
+    settings: Settings, portal: PortalSettings, request: Request, odbiorca: str, imie: str
+) -> None:
+    """Powiadomienie o zmianie hasła w portalu — tu kończą się wszystkie sesje konta."""
+    await poczta_portalu.wyslij_teraz(
+        settings,
+        portal,
+        odbiorca,
+        "haslo-zmienione",
+        imie=imie,
+        czas=formaty.data_czas(utcnow()),
+        urzadzenie=formaty.urzadzenie(request.headers.get("user-agent", "")),
+        adres_ip=konta.adres_klienta(request),
+        zachowana_sesja=False,
+    )
 
 
 # --- konto klienta --------------------------------------------------------------------------------
@@ -543,11 +565,14 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         token, czas = await konta.zaloz_sesje(session, user, request, portal.session_days)
         potwierdzenie = await konta.token_potwierdzenia(session, user)
         adres_pocztowy = user.email
+        imie = formaty.imie(user.name)
+        konto_id = user.id
         dane = konta.profil(user)
     konta.ustaw_ciasteczko(response, token, czas, settings)
+    await logowania.po_rejestracji(_baza(request), konto_id, request)
     # Odsyłacz wychodzi zawsze. Bez skonfigurowanej wysyłki trafia do dziennika, a konto i tak
     # działa – niepotwierdzony adres jest stanem widocznym w profilu, nie blokadą.
-    await _wyslij_potwierdzenie(settings, portal, adres_pocztowy, potwierdzenie)
+    await _wyslij_potwierdzenie(settings, portal, adres_pocztowy, potwierdzenie, imie)
     return dane
 
 
@@ -569,9 +594,11 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
             )
         await konta.usun_wygasle(session)
         token, czas = await konta.zaloz_sesje(session, user, request, portal.session_days)
+        konto_id = user.id
         dane = konta.profil(user)
     licznik.success(adres_ip)
     konta.ustaw_ciasteczko(response, token, czas, settings)
+    await logowania.po_logowaniu(_baza(request), konto_id, request)
     return dane
 
 
@@ -648,12 +675,12 @@ async def zmien_haslo(
         except konta.BladKonta as error:
             raise _blad(error) from error
         adres_pocztowy = record.email
+        imie = formaty.imie(record.name)
     licznik.success(adres_ip)
     # Sesje konta są skasowane w bazie – ciasteczko przeglądarki też, żeby klient nie nosił
     # unieważnionego tokenu do końca jego ważności.
     konta.usun_ciasteczko(response, settings)
-    temat, wiadomosc = poczta_portalu.tresc_zmiany_hasla(f"{portal.base_url}{ADRES_KONTA}")
-    await asyncio.to_thread(poczta_portalu.wyslij, settings, portal, adres_pocztowy, temat, wiadomosc)
+    await _wyslij_zmiane_hasla(settings, portal, request, adres_pocztowy, imie)
     return {"ok": True}
 
 
@@ -696,6 +723,7 @@ async def usun_konto(
                 "(Zarządzaj płatnościami), potem usuń konto.",
             )
         adres_pocztowy = record.email
+        imie = formaty.imie(record.name)
         wlasciciel_konta = record.id
         await konta.usun_konto(session, record)
     # Razem z kontem znikają jego rozmowy, pliki, baza wiedzy, strony, projekty i chmura,
@@ -703,8 +731,9 @@ async def usun_konto(
     await usun_dane_konta(settings, _baza(request), wlasciciel_konta)
     licznik.success(adres_ip)
     konta.usun_ciasteczko(response, settings)
-    temat, wiadomosc = poczta_portalu.tresc_usuniecia_konta()
-    await asyncio.to_thread(poczta_portalu.wyslij, settings, portal, adres_pocztowy, temat, wiadomosc)
+    await poczta_portalu.wyslij_teraz(
+        settings, portal, adres_pocztowy, "konto-usuniete", imie=imie, czas=formaty.data_czas(utcnow())
+    )
     return {"ok": True}
 
 
@@ -737,14 +766,15 @@ async def wyslij_potwierdzenie(
     _sprawdz_limit(licznik, adres_ip)
     # Każda prośba liczy się do limitu – inaczej jednym kontem da się zasypać cudzą skrzynkę.
     licznik.failure(adres_ip)
-    token, adres_pocztowy = "", ""
+    token, adres_pocztowy, imie = "", "", ""
     async with _baza(request).session() as session:
         record = await session.get(PortalUser, user.id)
         if record is not None and record.email_confirmed_at is None:
             token = await konta.token_potwierdzenia(session, record)
             adres_pocztowy = record.email
+            imie = formaty.imie(record.name)
     if token:
-        await _wyslij_potwierdzenie(settings, portal, adres_pocztowy, token)
+        await _wyslij_potwierdzenie(settings, portal, adres_pocztowy, token, imie)
     return {"ok": True}
 
 
@@ -762,18 +792,25 @@ async def odzyskiwanie(payload: ProsbaOdzyskania, request: Request) -> dict[str,
     _sprawdz_limit(licznik, adres_ip)
     # Każda prośba liczy się do limitu – niezależnie od tego, czy konto istnieje.
     licznik.failure(adres_ip)
-    token, adres_konta = "", ""
+    token, adres_konta, imie = "", "", ""
     async with _baza(request).session() as session:
         user = await konta.znajdz_konto(session, payload.email)
         if user is not None and user.active:
             token = await konta.token_odzyskiwania(session, user, portal.reset_ttl_minutes)
             adres_konta = user.email
+            imie = formaty.imie(user.name)
     if token:
-        temat, wiadomosc = poczta_portalu.tresc_odzyskiwania(
-            f"{portal.base_url}{ADRES_KONTA}?token={token}", portal.reset_ttl_minutes
-        )
-        await asyncio.to_thread(
-            poczta_portalu.wyslij, settings, portal, adres_konta, temat, wiadomosc
+        await poczta_portalu.wyslij_teraz(
+            settings,
+            portal,
+            adres_konta,
+            "reset-hasla",
+            imie=imie,
+            link=f"{portal.base_url}{ADRES_KONTA}?token={token}",
+            waznosc=formaty.czas_trwania_minut(portal.reset_ttl_minutes),
+            czas=formaty.data_czas(utcnow()),
+            urzadzenie=formaty.urzadzenie(request.headers.get("user-agent", "")),
+            adres_ip=adres_ip,
         )
     return {"ok": True}
 
@@ -794,8 +831,8 @@ async def potwierdz_odzyskiwanie(payload: NoweHaslo, request: Request) -> dict[s
             licznik.failure(adres_ip)
             raise _blad(error) from error
         adres_pocztowy = user.email
-    temat, wiadomosc = poczta_portalu.tresc_zmiany_hasla(f"{portal.base_url}{ADRES_KONTA}")
-    await asyncio.to_thread(poczta_portalu.wyslij, settings, portal, adres_pocztowy, temat, wiadomosc)
+        imie = formaty.imie(user.name)
+    await _wyslij_zmiane_hasla(settings, portal, request, adres_pocztowy, imie)
     return {"ok": True}
 
 

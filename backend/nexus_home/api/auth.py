@@ -283,6 +283,12 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
             record = await session.get(Setting, PASSWORD_KEY)
             if record is not None:
                 record.value = hasher.hash(payload.password)
+    if owner != ADMIN_OWNER:
+        # Logowanie klienta z nieznanego urządzenia — wiadomość na adres konta (moduł portalu
+        # korzysta z tego pliku, stąd import na miejscu).
+        from nexus.portal.logowania import po_logowaniu
+
+        await po_logowaniu(database, owner, request)
     _ciasteczko_sesji(response, settings, token, lifetime)
     return {"username": nazwa}
 
