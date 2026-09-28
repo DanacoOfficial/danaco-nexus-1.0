@@ -119,7 +119,10 @@ class KlientHttpStripe:
             if metoda == "GET":
                 odpowiedz = await self._klient.get(sciezka, params=tresc, headers=naglowki)
             else:
-                odpowiedz = await self._klient.request(metoda, sciezka, data=tresc, headers=naglowki)
+                # httpx koduje formularz tylko ze słownika; lista par szła jako surowy strumień, którego
+                # AsyncClient nie wysyła (RuntimeError). Klucze z koduj_formularz są unikalne.
+                formularz = dict(tresc) if tresc else None
+                odpowiedz = await self._klient.request(metoda, sciezka, data=formularz, headers=naglowki)
         except httpx.HTTPError as blad:
             raise BladStripe(f"Brak połączenia ze Stripe: {blad}") from blad
         try:

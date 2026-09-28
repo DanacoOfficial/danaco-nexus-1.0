@@ -9,10 +9,11 @@ from __future__ import annotations
 import asyncio
 import json
 import uuid
-from collections.abc import Iterator, Mapping
+from collections.abc import Awaitable, Callable, Iterator, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl
 
 import httpx
 import pytest
@@ -396,6 +397,58 @@ def test_portal_po_zakupie(client: TestClient, settings: Settings, atrapa: Atrap
     assert odpowiedz.status_code == 200
     assert odpowiedz.json()["url"].startswith("https://billing.stripe.test/")
     assert atrapa.portale[-1][0] == KLIENT_STRIPE
+
+
+# Metoda, ścieżka i pola formularza jednego żądania wysłanego przez klienta HTTP Stripe.
+ZadanieHttp = tuple[str, str, list[tuple[str, str]]]
+
+
+def zadania_http(praca: Callable[[KlientHttpStripe], Awaitable[None]]) -> list[ZadanieHttp]:
+    """Żądania, które ``KlientHttpStripe`` wysłał w trakcie ``praca`` (atrapa transportu, bez sieci)."""
+    zadania: list[ZadanieHttp] = []
+
+    def obsluz(zadanie: httpx.Request) -> httpx.Response:
+        zadania.append((zadanie.method, zadanie.url.path, parse_qsl(zadanie.read().decode())))
+        return httpx.Response(200, json={"id": "cus_1", "object": "customer", "url": "https://stripe.test/x"})
+
+    ustawienia = UstawieniaPlatnosci(stripe_klucz=KLUCZ_TESTOWY, api_url="https://stripe.test/v1")
+
+    async def run() -> None:
+        klient = KlientHttpStripe(ustawienia, transport=httpx.MockTransport(obsluz))
+        try:
+            await praca(klient)
+        finally:
+            await klient.zamknij()
+
+    asyncio.run(run())
+    return zadania
+
+
+def test_klient_http_wysyla_post_formularzem() -> None:
+    """POST do Stripe idzie formularzem, a pola zagnieżdżone są spłaszczone jak w API Stripe.
+
+    Lista par podana jako ``data=`` szła w httpx 0.28 jako surowy strumień, a AsyncClient
+    zgłaszał RuntimeError — żaden POST (klient, Checkout, portal) nie dochodził do Stripe.
+    """
+
+    async def praca(klient: KlientHttpStripe) -> None:
+        await klient.utworz_klienta("anna@example.com", "Nowak Studio", {"uzytkownik": "konto-1"})
+        await klient.utworz_sesje_checkout(
+            {"mode": "payment", "line_items": [{"price": "price_1", "quantity": 1}]}
+        )
+
+    assert zadania_http(praca) == [
+        (
+            "POST",
+            "/v1/customers",
+            [("metadata[uzytkownik]", "konto-1"), ("email", "anna@example.com"), ("name", "Nowak Studio")],
+        ),
+        (
+            "POST",
+            "/v1/checkout/sessions",
+            [("mode", "payment"), ("line_items[0][price]", "price_1"), ("line_items[0][quantity]", "1")],
+        ),
+    ]
 
 
 def test_webhook_bez_podpisu_odrzucony(client: TestClient) -> None:

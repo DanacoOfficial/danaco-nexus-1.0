@@ -39,6 +39,11 @@ implementacją produkcyjną `KlientHttpStripe`. Dzięki temu:
 - weryfikacja podpisu webhooka jest własna (`platnosci/podpis.py`, `hmac` + `hashlib`)
   i nie wymaga żadnej zależności zewnętrznej.
 
+Żądania POST `KlientHttpStripe` wysyła formularzem (`application/x-www-form-urlencoded`),
+jak wymaga API Stripe; zagnieżdżone pola spłaszcza `koduj_formularz`
+(`line_items[0][price]`). `httpx` koduje formularz wyłącznie ze słownika — lista par
+podana jako `data=` trafia do żądania jako surowy strumień, którego `AsyncClient` nie wysyła.
+
 Punkt rozszerzenia: `app.state.platnosci_klient`. Obiekt spełniający protokół
 `KlientStripe` przypisany do tego pola ma pierwszeństwo przed implementacją HTTP.
 
