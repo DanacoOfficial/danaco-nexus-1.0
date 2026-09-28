@@ -260,7 +260,7 @@ async def _cennik_json(request: Request) -> dict[str, Any]:
 
 
 #: Próg, od którego mówimy użytkownikowi, że dostęp się kończy (udział zużycia).
-PROG_OSTRZEZENIA = 0.85
+PROG_OSTRZEZENIA = kredyty.PROG_OSTRZEZENIA
 
 
 @router.get("/kredyty")

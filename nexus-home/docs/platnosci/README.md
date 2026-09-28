@@ -206,8 +206,16 @@ bez żadnej zmiany w bazie.
 | `customer.subscription.created` | `_subskrypcja_zmieniona` | Zapis planu (rozpoznanego po identyfikatorze ceny), okresu, stanu i dat |
 | `customer.subscription.updated` | `_subskrypcja_zmieniona` | To samo: zmiana planu, wznowienie, zaległość, `cancel_at_period_end` |
 | `customer.subscription.deleted` | `_subskrypcja_usunieta` | Stan `anulowana`, powrót do planu domyślnego |
+| `customer.subscription.trial_will_end` | `_zapowiedz` | Bez zmiany stanu — wiadomość `okres-probny-konczy-sie` (3 dni przed końcem okresu próbnego) |
 | `invoice.paid` | `_faktura` | Faktura w historii ze stanem `paid`, adresem PDF i adresem podglądu; przy fakturze subskrypcji także przydział kredytów na nowy okres |
 | `invoice.payment_failed` | `_faktura` | Faktura w historii ze stanem nieopłaconym |
+| `invoice.payment_action_required` | `_faktura` | Faktura w historii; wiadomość `platnosc-wymaga-potwierdzenia` (3-D Secure) |
+| `invoice.upcoming` | `_zapowiedz` | Bez zapisu — to podgląd faktury bez identyfikatora; wiadomość `odnowienie-wkrotce` wyłącznie dla planu rocznego |
+
+Po przetworzeniu zdarzenia `nexus.platnosci.powiadomienia.po_zdarzeniu` kolejkuje wiadomość do
+konta (korespondencja stała, `docs/portal/README.md` → „Wysyłka poczty”). Zmianę planu, rezygnację
+i jej cofnięcie rozpoznaje z porównania stanu subskrypcji przed zdarzeniem i po nim; błąd kolejki
+trafia do dziennika i nie cofa zdarzenia (inaczej ponowienie Stripe zostałoby odrzucone jako duplikat).
 
 Zdarzenia spoza wykazu są zapisywane ze stanem `pominiete` i kwitowane odpowiedzią
 `200` — Stripe nie ponawia ich bez potrzeby. Błąd przetwarzania kończy się stanem
@@ -294,11 +302,21 @@ Do wykonania ręcznie, raz, przed uruchomieniem sprzedaży.
    2025-09-30.clover kod podaje tylko identyfikator kuponu, więc moduł dociąga go
    z `/v1/coupons/{id}`).
 8. **Webhook.** *Developers → Webhooks → Add endpoint*: adres
-   `https://<adres-nexusa>/api/platnosci/webhook` i sześć zdarzeń obsługiwanych przez
+   `https://<adres-nexusa>/api/platnosci/webhook` i dziewięć zdarzeń obsługiwanych przez
    `OBSLUGA` w `backend/nexus/platnosci/zdarzenia.py` (rozdz. 5):
    `checkout.session.completed`, `customer.subscription.created`,
-   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`,
-   `invoice.payment_failed`. Konto Stripe jest wspólne z danaco-lex.pl i e-kancelaria.app,
+   `customer.subscription.updated`, `customer.subscription.deleted`,
+   `customer.subscription.trial_will_end`, `invoice.paid`, `invoice.payment_failed`,
+   `invoice.payment_action_required`, `invoice.upcoming`. Zapowiedź odnowienia planu rocznego
+   wymaga w *Billing → Subscriptions → Upcoming renewal events* wartości 7 dni, a żeby klient
+   nie dostawał dwóch wiadomości o tym samym, w ustawieniach wiadomości do klientów
+   (*Settings → Customer emails*, *Settings → Billing → Subscriptions and emails*) wyłącza się
+   własne wiadomości Stripe o udanych i nieudanych płatnościach, o końcu okresu próbnego
+   i o nadchodzącym odnowieniu (strony faktur `hosted_invoice_url` zostają). Oba ustawienia
+   obejmują całe konto Stripe: przed zmianą trzeba ustalić, czy pozostałe serwisy na tym koncie
+   nie polegają na wiadomościach Stripe albo na obecnym terminie `invoice.upcoming`. Do tego
+   czasu klient Nexusa może dostać wiadomość i od Stripe, i od Nexusa.
+   Konto Stripe jest wspólne z danaco-lex.pl i e-kancelaria.app,
    więc punkt dostanie zdarzenia tych typów z całego konta, także cudze faktury i subskrypcje.
    Obsługa pomija zdarzenia bez konta Nexusa (stan `pominiete`, bez zmian w bazie — rozdz. 5).
    Wersja API punktu może zostać wersją konta (2026-06-24.dahlia): moduł czyta obiekty i w tym
@@ -490,8 +508,9 @@ Do 28.09.2026 zaproszenia nie dało się przyjąć. API wydawało odsyłacz
 **Odsyłacz.** Powstaje w jednym miejscu: `platnosci/grupy.py:odsylacz_zaproszenia(token, adres_bazowy="")`.
 Bez adresu bazowego zwraca ścieżkę `/m/platnosci?zaproszenie=<token>` (moduł Płatności, sekcja
 Grupa) — taką oddaje `POST /api/grupa/zaproszenia` w polu `odsylacz`, a interfejs zapraszającego
-dokleja do niej adres witryny. Wiadomość e-mail z zaproszeniem ma wołać tę samą funkcję
-z `settings.public_url` i dostanie adres pełny. Nazwę parametru trzymają stałe
+dokleja do niej adres witryny. Wiadomość e-mail z zaproszeniem (`zaproszenie-do-grupy`,
+`api/modules/grupy.py`) woła tę samą funkcję z adresem bazowym portalu i dostaje adres pełny;
+dla osoby bez konta mówi, żeby założyła je w portalu na adres z zaproszenia. Nazwę parametru trzymają stałe
 `PARAMETR_ZAPROSZENIA` w `platnosci/grupy.py` i w `frontend/src/platnosci/api.ts`.
 
 **Przebieg.**
