@@ -7,6 +7,11 @@ export const ADRES = witryna.adres.replace(/\/+$/, "");
 /** Pełny adres strony z ścieżki (ścieżka „/” daje adres główny bez ukośnika w środku). */
 export const pelny = (sciezka) => (sciezka === "/" ? `${ADRES}/` : `${ADRES}${sciezka}`);
 
+/** Obraz z seo.og_image wpisu: adres https albo ścieżka od „/”. */
+export const obrazWpisu = (seo) => (/^(https:\/\/|\/)/.test(seo?.og_image ?? "") ? seo.og_image : undefined);
+
+export const adresObrazu = (obraz) => (obraz.startsWith("http") ? obraz : pelny(obraz));
+
 /** Adres w aplikacji Nexus (logowanie, konto próbne, płatności). */
 export const wAplikacji = (klucz) => `${witryna.aplikacja.adres.replace(/\/+$/, "")}${witryna.aplikacja.sciezki[klucz]}`;
 
@@ -89,7 +94,7 @@ export function artykul(p) {
     inLanguage: witryna.jezyk,
     author: p.autor ? { "@type": "Person", name: p.autor } : { "@id": `${ADRES}/#organizacja` },
     publisher: { "@id": `${ADRES}/#organizacja` },
-    image: pelny(witryna.obrazOg.adres),
+    image: adresObrazu(obrazWpisu(p.seo) ?? witryna.obrazOg.adres),
     ...(p.znaczniki.length ? { keywords: p.znaczniki.join(", ") } : {}),
   };
 }

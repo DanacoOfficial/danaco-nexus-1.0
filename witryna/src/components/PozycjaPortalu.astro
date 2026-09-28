@@ -4,7 +4,7 @@ import Uklad from "../layouts/Uklad.astro";
 import KartaWpisu from "./KartaWpisu.astro";
 import NaglowekStrony from "./NaglowekStrony.astro";
 import { RODZAJE, czasCzytania, data, dataMaszynowa, pozycje } from "../lib/tresci.js";
-import { artykul, okruszki, pelny } from "../lib/seo.js";
+import { artykul, obrazWpisu, okruszki } from "../lib/seo.js";
 
 interface Props {
   pozycja: ReturnType<typeof pozycje>[number];
@@ -18,7 +18,7 @@ const nastepna = pozycja.rodzaj === "dokumentacja" ? wszystkie[indeks + 1] : und
 const powiazane = wszystkie.filter((p) => p.adres !== pozycja.adres).slice(0, 3);
 const seo = pozycja.seo ?? {};
 const kanoniczny = /^https:\/\//.test(seo.canonical ?? "") ? seo.canonical : undefined;
-const obrazOg = /^(https:\/\/|\/)/.test(seo.og_image ?? "") ? seo.og_image : undefined;
+const obrazOg = obrazWpisu(seo);
 const zSpisem = pozycja.rodzaj === "dokumentacja" || pozycja.naglowki.length >= 3;
 const okruszkiStrony = [
   { nazwa: "Strona główna", sciezka: "/" },

@@ -9,7 +9,7 @@ import Ikony from "../components/Ikony.astro";
 import Nawigacja from "../components/Nawigacja.astro";
 import Stopka from "../components/Stopka.astro";
 import witryna from "../dane/witryna.json";
-import { graf, pelny } from "../lib/seo.js";
+import { adresObrazu, graf, pelny } from "../lib/seo.js";
 
 interface Props {
   /** Tytuł strony; w <title> dostaje dopisek „— Danaco Nexus”, chyba że podano tytulPelny. */
@@ -20,6 +20,8 @@ interface Props {
   sciezka: string;
   kanoniczny?: string;
   obrazOg?: string;
+  /** Opis obrazu podglądu; bez niego obraz strony dostaje opis z tytułu (jak portal aplikacji). */
+  obrazOgOpis?: string;
   typOg?: "website" | "article";
   /** Elementy grafu JSON-LD strony (organizacja i serwis dochodzą same). */
   daneLd?: Record<string, unknown>[];
@@ -32,10 +34,12 @@ interface Props {
   zmieniono?: string;
 }
 
-const { tytul, tytulPelny, opis, sciezka, kanoniczny, obrazOg, typOg = "website", daneLd = [], noindex = false, ladowanie = false, sekcja = "", opublikowano, zmieniono } = Astro.props;
+const { tytul, tytulPelny, opis, sciezka, kanoniczny, obrazOg, obrazOgOpis, typOg = "website", daneLd = [], noindex = false, ladowanie = false, sekcja = "", opublikowano, zmieniono } = Astro.props;
 const tytulDokumentu = tytulPelny ?? `${tytul} — ${witryna.nazwa}`;
 const adresKanoniczny = kanoniczny || pelny(sciezka);
-const obraz = obrazOg ? (obrazOg.startsWith("http") ? obrazOg : pelny(obrazOg)) : pelny(witryna.obrazOg.adres);
+const obraz = adresObrazu(obrazOg ?? witryna.obrazOg.adres);
+// Wymiary są znane tylko dla obrazu domyślnego; obrazu wpisu serwis podglądu sam je odczyta.
+const obrazOpis = obrazOg ? (obrazOgOpis ?? tytul) : witryna.obrazOg.opis;
 const ld = JSON.stringify(graf(daneLd)).replace(/</g, "\\u003c");
 ---
 <!doctype html>
@@ -54,9 +58,9 @@ const ld = JSON.stringify(graf(daneLd)).replace(/</g, "\\u003c");
 <meta property="og:description" content={opis}>
 <meta property="og:url" content={adresKanoniczny}>
 <meta property="og:image" content={obraz}>
-<meta property="og:image:width" content={String(witryna.obrazOg.szerokosc)}>
-<meta property="og:image:height" content={String(witryna.obrazOg.wysokosc)}>
-<meta property="og:image:alt" content={witryna.obrazOg.opis}>
+{!obrazOg && <meta property="og:image:width" content={String(witryna.obrazOg.szerokosc)}>}
+{!obrazOg && <meta property="og:image:height" content={String(witryna.obrazOg.wysokosc)}>}
+<meta property="og:image:alt" content={obrazOpis}>
 {opublikowano && <meta property="article:published_time" content={opublikowano}>}
 {zmieniono && <meta property="article:modified_time" content={zmieniono}>}
 <meta name="twitter:card" content="summary_large_image">
