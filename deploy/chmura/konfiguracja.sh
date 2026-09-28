@@ -15,6 +15,8 @@
 #   NEXUS_CHMURA_DANE        pliki kont Nextcloud (dane/nextcloud/dane),
 #   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey (dane/run),
 #   NEXUS_CHMURA_TOKEN_FILE  hasło aplikacji dla Nexusa — to samo ustawienie czyta Nexus.
+# Kod 3: instancja przeniesiona ze starego serwera czeka na deploy/serwer/przenies-chmure.sh
+# (niczego nie zmieniono).
 set -euo pipefail
 
 PROJEKT=/danaco/projekty/danaco-nexus
@@ -52,6 +54,34 @@ umask 077
 occ() { (cd "$NC" && "$FRANKENPHP" php-cli occ --no-interaction "$@"); }
 losowe_haslo() { head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40; }
 psql_nexus() { env "${PG_SRODOWISKO[@]}" "$PG_BIN/psql" -h "$PG_GNIAZDO" -p "$PG_PORT" -d postgres -v ON_ERROR_STOP=1 -qtA "$@"; }
+
+# Instancja przeniesiona ze starego serwera (config.php z installed=true, ale z datadirectory
+# albo dbhost innym niż tutaj, i occ, który na niej nie wstaje): „occ status” niżej uznałby ją
+# za niezainstalowaną, a krok bazy założyłby nowe db-haslo. Kod 3 = nic nie zmieniono, ścieżki
+# poprawi deploy/serwer/przenies-chmure.sh (okno G3), a instalacja.sh pominie start chmury.
+# Działająca instancja (occ wstaje) idzie dalej jak dotąd, nawet z innymi ścieżkami.
+KONFIGURACJA_NC="$NC/config/config.php"
+if [ -f "$KONFIGURACJA_NC" ]; then
+    # shellcheck disable=SC2016  # $CONFIG i $c rozwija PHP, nie powłoka.
+    mapfile -t stan_nc < <(PLIK_KONFIGURACJI="$KONFIGURACJA_NC" "$FRANKENPHP" php-cli -r '
+        ini_set("display_errors", "stderr");
+        include getenv("PLIK_KONFIGURACJI");
+        $c = $CONFIG ?? [];
+        printf("%s\n%s\n%s\n", empty($c["installed"]) ? "nie" : "tak", $c["datadirectory"] ?? "", $c["dbhost"] ?? "");')
+    if [ "${#stan_nc[@]}" -ne 3 ]; then
+        echo "Nie udało się odczytać $KONFIGURACJA_NC." >&2
+        exit 1
+    fi
+    if [ "${stan_nc[0]}" = tak ] \
+        && { [ "${stan_nc[1]}" != "$NC_DANE" ] || [ "${stan_nc[2]}" != "$PG_GNIAZDO:$PG_PORT" ]; } \
+        && [[ "$(occ status --output=json 2>/dev/null || true)" != *'"installed":true'* ]]; then
+        echo "Nextcloud przeniesiony ze starego serwera: config.php ma datadirectory=${stan_nc[1]}," \
+            "dbhost=${stan_nc[2]}, a tutaj $NC_DANE i $PG_GNIAZDO:$PG_PORT." >&2
+        echo "Nie instaluję nowej instancji i niczego nie zmieniam — konfigurację dokończy" \
+            "deploy/serwer/przenies-chmure.sh (okno G3), potem ponownie instalacja.sh." >&2
+        exit 3
+    fi
+fi
 
 echo "== Baza danych nextcloud"
 [ -s "$NC_KATALOG/db-haslo" ] || losowe_haslo > "$NC_KATALOG/db-haslo"

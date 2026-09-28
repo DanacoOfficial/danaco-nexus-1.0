@@ -250,3 +250,123 @@ def test_occ_uruchamia_occ_nextcloud_w_katalogach_z_parametrow(tmp_path: Path) -
         "home": str(katalog),
         "argv": ["user:add", "--password-from-env", "jan"],
     }
+
+
+INSTALACJA = DEPLOY / "instalacja.sh"
+KONFIGURACJA_CHMURY = DEPLOY / "chmura" / "konfiguracja.sh"
+#: sudo instalacji: bez zmiany konta, a „install -d -o … -g …” bez właściciela (test nie jest rootem).
+ATRAPA_SUDO_INSTALACJI = """sudo() {
+    if [ "$1" = -u ]; then shift 2; fi
+    if [ "$1" = install ]; then install -d -m 0700 "${@: -1}"; return; fi
+    "$@"
+}
+"""
+
+
+def _zainstaluj_konfiguracje(konfiguracja: Path) -> subprocess.CompletedProcess[str]:
+    """``zainstaluj_konfiguracje_uslug`` z deploy/instalacja.sh z wartościami ns341156."""
+    skrypt = (
+        "set -euo pipefail\n"
+        f"eval \"$(sed -n '/^zainstaluj_konfiguracje_uslug() {{/,/^}}/p' {INSTALACJA})\"\n"
+        f"{ATRAPA_SUDO_INSTALACJI}"
+        f"PROJEKT={KORZEN} PYTHON={sys.executable} USLUGA_UZYTKOWNIK=konto GRUPA_USLUG=grupa"
+        f" WARTOSCI_USLUG={WARTOSCI / 'ns341156.txt'} KONFIGURACJA_USLUG={konfiguracja}\n"
+        "ZMIENIONE_USLUGI=()\n"
+        "zainstaluj_konfiguracje_uslug\n"
+        'echo "zmienione: ${ZMIENIONE_USLUGI[*]}"\n'
+    )
+    return subprocess.run(
+        ["bash", "-c", skrypt],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+        stdin=subprocess.DEVNULL,
+    )
+
+
+def test_instalacja_renderuje_konfiguracje_uslug_do_katalogu_konfiguracji(tmp_path: Path) -> None:
+    """Nowy układ: jednostki czytają pliki usług z konfiguracja/, więc instalacja je tam renderuje."""
+    konfiguracja = tmp_path / "konfiguracja"
+
+    wynik = _zainstaluj_konfiguracje(konfiguracja)
+
+    assert wynik.returncode == 0, wynik.stderr[-2000:]
+    oczekiwane = {plik: _wynik(szablon, "ns341156") for szablon, plik in SZABLONY.items()}
+    zapisane = {str(p.relative_to(konfiguracja)) for p in konfiguracja.rglob("*") if p.is_file()}
+    assert zapisane == set(oczekiwane)
+    for plik, tekst in oczekiwane.items():
+        assert (konfiguracja / plik).read_text(encoding="utf-8") == tekst, plik
+        assert (konfiguracja / plik).stat().st_mode & 0o777 == 0o640, plik
+    assert konfiguracja.stat().st_mode & 0o777 == 0o700
+    assert "zmienione: danaco-nexus-postgres.service danaco-nexus-valkey.service" in wynik.stdout
+
+    powtorka = _zainstaluj_konfiguracje(konfiguracja)
+    assert powtorka.returncode == 0, powtorka.stderr[-2000:]
+    assert "zapisano" not in powtorka.stdout
+    assert powtorka.stdout.splitlines()[-1] == "zmienione: "
+
+    (konfiguracja / "valkey" / "valkey.conf").write_text("port 6379\n", encoding="utf-8")
+    naprawa = _zainstaluj_konfiguracje(konfiguracja)
+    assert naprawa.returncode == 0, naprawa.stderr[-2000:]
+    assert naprawa.stdout.splitlines()[-1] == "zmienione: danaco-nexus-valkey.service"
+    assert (konfiguracja / "valkey" / "valkey.conf").read_text(encoding="utf-8") == oczekiwane[
+        "valkey/valkey.conf"
+    ]
+
+
+def _frankenphp_konfiguracji() -> Path | None:
+    for sciezka in (Path("/danaco/uslugi/frankenphp/frankenphp"), Path("/danaco/programy/bin/frankenphp")):
+        if os.access(sciezka, os.X_OK):
+            return sciezka
+    return None
+
+
+@pytest.mark.skipif(
+    _frankenphp_konfiguracji() is None, reason="brak FrankenPHP konfiguracja.sh na tym serwerze"
+)
+@pytest.mark.parametrize(
+    ("instalacja", "przeniesiona"),
+    [
+        ("'installed' => true, 'datadirectory' => '/stary/dane', 'dbhost' => '/stary/run:5433'", True),
+        ("'installed' => false, 'datadirectory' => '/stary/dane', 'dbhost' => '/stary/run:5433'", False),
+        ("'installed' => true, 'datadirectory' => '{dane}', 'dbhost' => '{run}:5433'", False),
+    ],
+)
+def test_konfiguracja_chmury_nie_instaluje_na_przeniesionej_instancji(
+    tmp_path: Path, instalacja: str, przeniesiona: bool
+) -> None:
+    """config.php ze starego serwera: kod 3 przed krokiem bazy (bez nowego db-haslo), bez instalacji."""
+    katalog = tmp_path / "nextcloud"
+    (katalog / "nextcloud" / "config").mkdir(parents=True)
+    dane, gniazda = tmp_path / "chmura", tmp_path / "run"
+    wpisy = instalacja.format(dane=dane, run=gniazda)
+    (katalog / "nextcloud" / "config" / "config.php").write_text(
+        f"<?php\n$CONFIG = array ({wpisy});\n", encoding="utf-8"
+    )
+    for podkatalog in ("php", "tmp", "run"):
+        (tmp_path / podkatalog).mkdir()
+    srodowisko = _srodowisko_occ(
+        NEXUS_CHMURA_KONTO=_biezace_konto(),
+        NEXUS_CHMURA_KATALOG=str(katalog),
+        NEXUS_CHMURA_DANE=str(dane),
+        NEXUS_CHMURA_GNIAZDA=str(gniazda),
+        NEXUS_CHMURA_TMP=str(tmp_path / "tmp"),
+        NEXUS_CHMURA_PHP_INI=str(tmp_path / "php"),
+        NEXUS_CHMURA_TOKEN_FILE=str(tmp_path / "chmura-token"),
+    )
+
+    wynik = subprocess.run(
+        [str(KONFIGURACJA_CHMURY)], env=srodowisko, capture_output=True, text=True, check=False, timeout=120
+    )
+
+    if przeniesiona:
+        assert wynik.returncode == 3, wynik.stdout[-1000:] + wynik.stderr[-1000:]
+        assert "deploy/serwer/przenies-chmure.sh" in wynik.stderr
+        assert "== Baza danych" not in wynik.stdout
+        assert not (katalog / "db-haslo").exists(), "krok bazy ruszył mimo przeniesionej instancji"
+    else:
+        # Dalej jak dotąd: krok bazy (tu bez klastra, więc kończy się błędem, ale nie kodem 3).
+        assert wynik.returncode not in (0, 3), wynik.stdout[-1000:] + wynik.stderr[-1000:]
+        assert "== Baza danych nextcloud" in wynik.stdout
+        assert (katalog / "db-haslo").exists()
