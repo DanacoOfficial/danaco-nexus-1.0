@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from nexus.db import ADMIN_OWNER, Database
 from nexus.platnosci.grupy import subskrypcja_grupy
 from nexus.platnosci.model import STATUS_PROBNA, STATUSY_UPRAWNIAJACE, Subskrypcja
-from nexus.platnosci.plany import PLAN_DOMYSLNY, limity_pozycji, pozycja_katalogu
+from nexus.platnosci.plany import KATALOG, PLAN_DOMYSLNY, limity_pozycji, pozycja_katalogu
 from nexus.platnosci.uslugi import subskrypcja_uzytkownika
 
 # Nazwa limitu → dopełniacz używany w komunikacie dla użytkownika.
@@ -88,6 +88,47 @@ def opis_przestrzeni(mb: int) -> str:
         return f"{mb} MB"
     gb = mb / 1024
     return f"{gb:.0f} GB" if gb == int(gb) else f"{gb:.1f} GB"
+
+
+def opis_rozmiaru(bajty: int) -> str:
+    """Rozmiar zapisany jak na pasku przestrzeni w module Pliki: „512 B”, „1,5 MB”, „20 MB”."""
+    if bajty < 1024:
+        return f"{bajty} B"
+    wartosc = bajty / 1024
+    jednostki = ("KB", "MB", "GB")
+    stopien = 0
+    while wartosc >= 1024 and stopien < len(jednostki) - 1:
+        wartosc /= 1024
+        stopien += 1
+    liczba = f"{wartosc:.1f}".removesuffix(".0") if wartosc < 10 else f"{wartosc:.0f}"
+    return f"{liczba.replace('.', ',')} {jednostki[stopien]}"
+
+
+def jest_plan_z_wieksza_przestrzenia(przestrzen_mb: int) -> bool:
+    """Czy któryś plan z cennika daje więcej miejsca niż ``przestrzen_mb``."""
+    return any(pozycja.przestrzen_mb > przestrzen_mb for pozycja in KATALOG)
+
+
+def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str:
+    """Powód odmowy przyjęcia pliku, który nie mieści się w przestrzeni konta.
+
+    Wspólny dla wysyłki (``nexus/api/files.py``) i importu z chmury
+    (``nexus/api/modules/cloud.py``). Rada o wyższym planie pada tylko wtedy, gdy któryś
+    plan daje więcej miejsca: Pro i Grupa mają po 2 GB na osobę.
+    """
+    opis = opis_przestrzeni(limity.przestrzen_mb)
+    wolne = limity.przestrzen_mb * 1024 * 1024 - zajete
+    if wolne <= 0:
+        powod = f"Przestrzeń konta ({opis}) jest pełna."
+    else:
+        plik = f"Plik {nazwa}" if nazwa else "Plik"
+        powod = (
+            f"{plik} nie mieści się w przestrzeni konta ({opis}): "
+            f"wolnego miejsca zostało {opis_rozmiaru(wolne)}."
+        )
+    if jest_plan_z_wieksza_przestrzenia(limity.przestrzen_mb):
+        return f"{powod} Usuń niepotrzebne pliki albo przejdź na wyższy plan."
+    return f"{powod} Usuń niepotrzebne pliki."
 
 
 def limity_planu(kod: str, status: str) -> Limity:
