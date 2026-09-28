@@ -288,6 +288,7 @@ def test_dzialania_w_nieistniejacej_grupie_daja_404(
 def test_punkty_grupy_wymagaja_sesji(client: TestClient) -> None:  # noqa: F811
     assert client.get("/api/grupa", headers=HEADERS).status_code == 401
     assert client.post("/api/grupa", json={"nazwa": "x"}, headers=HEADERS).status_code == 401
+    assert client.post("/api/grupa/podglad", json={"token": "t" * 20}, headers=HEADERS).status_code == 401
 
 
 @pytest.mark.asyncio
@@ -669,3 +670,148 @@ def test_przyjecie_zaproszenia_uzgadnia_chmure_przyjmujacego(
 
     assert przyjecie.status_code == 200, przyjecie.text
     assert uzgodnione == [pracownik]
+
+
+# --- odsyłacz zaproszenia, podgląd i przyjęcie ------------------------------------------------
+#
+# Odsyłacz prowadził do `/portal/grupa`, której portal nie ma (404), więc zaproszenia nie dało
+# się przyjąć. Teraz prowadzi do modułu Płatności, a karta zaproszenia pokazuje grupę
+# i założyciela tylko temu, na czyje konto zaproszenie wystawiono.
+
+from datetime import timedelta  # noqa: E402
+from urllib.parse import parse_qs, urlsplit  # noqa: E402
+
+from sqlalchemy import update  # noqa: E402
+
+from nexus.db import utcnow  # noqa: E402
+from nexus.models.grupy import ZaproszenieGrupy  # noqa: E402
+
+
+def test_odsylacz_zaproszenia_prowadzi_do_modulu_platnosci() -> None:
+    """Jedna funkcja, jedna postać — ta sama dla API i dla przyszłej wiadomości e-mail."""
+    assert grupy.odsylacz_zaproszenia("abc_-1") == "/m/platnosci?zaproszenie=abc_-1"
+    assert (
+        grupy.odsylacz_zaproszenia("abc", "https://danaco-nexus.pl/")
+        == "https://danaco-nexus.pl/m/platnosci?zaproszenie=abc"
+    )
+    assert grupy.odsylacz_zaproszenia("a&b=c") == "/m/platnosci?zaproszenie=a%26b%3Dc"
+
+
+@pytest.mark.asyncio
+async def test_podglad_zaproszenia_tylko_dla_adresu_z_zaproszenia(baza: Database) -> None:
+    szef = await konto(baza, "szef@example.com")
+    pracownik = await konto(baza, "pracownik@example.com", plan="osobisty")
+    obcy = await konto(baza, "obcy@example.com", plan="osobisty")
+    grupa = await grupy.zaloz(baza, szef, "Kancelaria")
+    token = await grupy.zapros(baza, grupa, szef, "Pracownik@Example.com")
+
+    with pytest.raises(grupy.BladGrupy, match="inny adres"):
+        await grupy.podglad_zaproszenia(baza, token, obcy)
+
+    podglad = await grupy.podglad_zaproszenia(baza, token, pracownik)
+    assert (podglad.grupa, podglad.zalozyciel, podglad.zalozyciel_email) == (
+        "Kancelaria",
+        "szef",
+        "szef@example.com",
+    )
+    assert podglad.email == "pracownik@example.com"
+
+    # Podgląd niczego nie zużywa: zaproszenie dalej czeka na przyjęcie.
+    await grupy.przyjmij(baza, token, pracownik)
+    with pytest.raises(grupy.BladGrupy, match="wykorzystane"):
+        await grupy.podglad_zaproszenia(baza, token, pracownik)
+
+
+@pytest.mark.asyncio
+async def test_czlonek_innej_grupy_z_cudzym_odsylaczem_slyszy_inny_adres(baza: Database) -> None:
+    """Odmowa podaje prawdziwy powód — zaproszenie nie jest dla niego — a nie „wyjdź z grupy”."""
+    pierwszy = await konto(baza, "pierwszy@example.com")
+    drugi = await konto(baza, "drugi@example.com")
+    grupa = await grupy.zaloz(baza, pierwszy)
+    await grupy.zaloz(baza, drugi)
+    token = await grupy.zapros(baza, grupa, pierwszy, "ktos@example.com")
+    with pytest.raises(grupy.BladGrupy, match="inny adres"):
+        await grupy.podglad_zaproszenia(baza, token, drugi)
+
+
+@pytest.mark.asyncio
+async def test_wygasle_zaproszenie_odmawia_juz_w_podgladzie(baza: Database) -> None:
+    szef = await konto(baza, "szef@example.com")
+    pracownik = await konto(baza, "pracownik@example.com", plan="osobisty")
+    grupa = await grupy.zaloz(baza, szef)
+    token = await grupy.zapros(baza, grupa, szef, "pracownik@example.com")
+    async with baza.session() as session:
+        await session.execute(update(ZaproszenieGrupy).values(wygasa_at=utcnow() - timedelta(minutes=1)))
+
+    for dzialanie in (grupy.podglad_zaproszenia, grupy.przyjmij):
+        with pytest.raises(grupy.BladGrupy, match="straciło ważność"):
+            await dzialanie(baza, token, pracownik)
+
+
+@pytest.mark.asyncio
+async def test_przyjecie_odmawia_gdy_miejsc_ubylo_po_zaproszeniu(baza: Database) -> None:
+    """Zapraszanie liczy miejsca, ale założyciel może je potem zmniejszyć w portalu Stripe."""
+    from nexus.platnosci.model import Subskrypcja
+
+    szef = await konto(baza, "szef@example.com")
+    jeden = await konto(baza, "jeden@example.com", plan="osobisty")
+    dwa = await konto(baza, "dwa@example.com", plan="osobisty")
+    grupa = await grupy.zaloz(baza, szef)
+    token_jeden = await grupy.zapros(baza, grupa, szef, "jeden@example.com")
+    token_dwa = await grupy.zapros(baza, grupa, szef, "dwa@example.com")
+    async with baza.session() as session:
+        session.add(Subskrypcja(uzytkownik=str(szef), plan_kod=grupy.PLAN_GRUPY, okres="miesiac", miejsca=2))
+
+    await grupy.przyjmij(baza, token_jeden, jeden)
+    for dzialanie in (grupy.podglad_zaproszenia, grupy.przyjmij):
+        with pytest.raises(grupy.BladGrupy, match="miejsca w grupie są już zajęte"):
+            await dzialanie(baza, token_dwa, dwa)
+    assert len(await grupy.czlonkowie(baza, grupa.id)) == 2
+
+
+def test_odsylacz_z_api_prowadzi_przez_podglad_do_przyjecia(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Założyciel dostaje odsyłacz do modułu Płatności, a z niego zaproszony przyjmuje zaproszenie."""
+    set_password(settings)
+
+    async def przygotuj(baza: Database) -> None:
+        szef = await konto(baza, "szef@example.com")
+        await konto(baza, "pracownik@example.com", plan="osobisty")
+        await konto(baza, "obcy@example.com", plan="osobisty")
+        await grupy.zaloz(baza, szef, "Kancelaria")
+
+    w_bazie(settings, przygotuj)
+    sledz_chmure(monkeypatch)
+
+    zaloguj_konto(client, "szef@example.com")
+    wydane = client.post("/api/grupa/zaproszenia", json={"email": "pracownik@example.com"}, headers=HEADERS)
+    assert wydane.status_code == 201, wydane.text
+    odsylacz = urlsplit(wydane.json()["odsylacz"])
+    assert (odsylacz.scheme, odsylacz.netloc, odsylacz.path) == ("", "", "/m/platnosci")
+    token = parse_qs(odsylacz.query)["zaproszenie"][0]
+
+    zaloguj_konto(client, "obcy@example.com")
+    odmowa = client.post("/api/grupa/podglad", json={"token": token}, headers=HEADERS)
+    assert odmowa.status_code == 400, odmowa.text
+    assert "inny adres" in odmowa.json()["detail"]
+    assert "Kancelaria" not in odmowa.text and "szef@example.com" not in odmowa.text
+
+    zaloguj_konto(client, "pracownik@example.com")
+    podglad = client.post("/api/grupa/podglad", json={"token": token}, headers=HEADERS)
+    assert podglad.status_code == 200, podglad.text
+    karta = podglad.json()["zaproszenie"]
+    assert (karta["grupa"], karta["zalozyciel_email"], karta["email"]) == (
+        "Kancelaria",
+        "szef@example.com",
+        "pracownik@example.com",
+    )
+
+    przyjecie = client.post("/api/grupa/przyjmij", json={"token": token}, headers=HEADERS)
+    assert przyjecie.status_code == 200, przyjecie.text
+    assert przyjecie.json()["grupa"]["nazwa"] == "Kancelaria"
+    powtorka = client.post("/api/grupa/przyjmij", json={"token": token}, headers=HEADERS)
+    assert powtorka.status_code == 400
+    assert "wykorzystane" in powtorka.json()["detail"]
