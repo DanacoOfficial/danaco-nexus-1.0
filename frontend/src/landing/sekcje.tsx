@@ -451,7 +451,7 @@ export function SekcjaPrywatnosc() {
       <Naglowek
         nad="Prywatność"
         tytul="Pod dachem Danaco."
-        akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa — 1 GB w planie Osobistym, 2 GB w Pro i 2 GB wspólne w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Poza tę przestrzeń wychodzi wyłącznie to, czego wymaga bieżące zadanie."
+        akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa — 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Poza tę przestrzeń wychodzi wyłącznie to, czego wymaga bieżące zadanie."
       />
       <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div className="landing-karta p-8">

@@ -146,7 +146,7 @@ Każdy odczyt i zapis jest w bloku `try`, więc blokada pamięci przeglądarki n
 | Google Cloud — Speech-to-Text | nagranie z mikrofonu (FFmpeg przekodowuje je na 16 kHz mono PCM) i kod języka; punkt końcowy `https://speech.googleapis.com/v1/speech:recognize` | przy **każdej** transkrypcji rozmowy głosowej, o ile `GoogleSpeech.available()` znajdzie klucz; model lokalny Whisper jest zapasem | `backend/nexus/voice.py:97-99`, `backend/nexus/voice_google.py:24` |
 | Google Cloud — Text-to-Speech | tekst, który agent ma przeczytać na głos; punkt końcowy `https://texttospeech.googleapis.com/v1` | gdy wybrany głos ma przedrostek `google:` (takie są wszystkie głosy chmurowe na liście) | `backend/nexus/voice.py:179-181`, `backend/nexus/voice_google.py:23` |
 | wyszukiwarka i serwisy naukowe | zapytanie i adres strony, bezpośrednio z serwera Danaco | zadanie badawcze | `backend/nexus/research/web.py` |
-| Stripe | adres poczty i nazwa klienta, plan, dane płatności podane w kasie | zakup i obsługa planu oraz jednorazowy zakup pakietu kredytów | `backend/nexus/platnosci/klient.py`, `backend/nexus/platnosci/pakiety.py` |
+| Stripe | adres poczty i nazwa klienta, plan, dane płatności podane w kasie | zakup i obsługa planu oraz jednorazowe przedłużenie dostępu kwotą z cennika | `backend/nexus/platnosci/klient.py`, `backend/nexus/platnosci/pakiety.py` |
 | dostawca powiadomień przeglądarki | punkt odbioru i zaszyfrowana treść powiadomienia | wysyłka powiadomienia | `backend/nexus/push_service.py` |
 | serwer poczty użytkownika (IMAP i SMTP) | treść czytanych i wysyłanych wiadomości wraz z załącznikami; wysyłka po zatwierdzeniu działania | praca w module Poczta | `backend/nexus/mail.py` |
 | serwer poczty portalu (SMTP) | adres odbiorcy, temat i treść wiadomości o odzyskaniu hasła, zmianie hasła i usunięciu konta | gdy `NEXUS_PORTAL_MAIL_NADAWCA=smtp` i konto poczty jest skonfigurowane; inaczej `NadawcaDoDziennika` zapisuje w dzienniku odbiorcę i temat (bez treści z odsyłaczem) i nic nie wysyła | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`, `nadawca`) |
@@ -178,10 +178,10 @@ Treść tych stron układa użytkownik i to on za nią odpowiada.
 | hasło co najmniej 12 znaków | `MIN_HASLO` | `backend/nexus/portal/konta.py` |
 | pokaz: 6 wiadomości, 4 pliki po 8 MB, 500 znaków, 30 minut | `Limity` | `backend/nexus/demo/sesje.py` |
 | plik do 2 GB | `upload_limit_mb` | `backend/nexus/config.py` |
-| przestrzeń konta według planu: 100 MB w okresie próbnym, 1 GB Osobisty, 2 GB Pro, 10 GB Grupa | `probny_przestrzen_mb`, `przestrzen_mb` | `backend/nexus/platnosci/plany.py`, sprawdzenie `backend/nexus/api/files.py` przez `limity_uzytkownika` |
+| przestrzeń konta według planu: 100 MB w okresie próbnym, 1 GB Osobisty, 2 GB Pro, 2 GB Grupa | `probny_przestrzen_mb`, `przestrzen_mb` | `backend/nexus/platnosci/plany.py`, sprawdzenie `backend/nexus/api/files.py` przez `limity_uzytkownika` |
 | token potwierdzenia adresu 24 godziny | `POTWIERDZENIE_WAZNE` | `backend/nexus/portal/konta.py` |
 | kredyty: 1 za 1000 żetonów wejścia, 5 za 1000 wyjścia, minimum 1 za przebieg | `DOMYSLNIE_1K_WEJSCIE`, `DOMYSLNIE_1K_WYJSCIE`, `DOMYSLNIE_MINIMUM` | `backend/nexus/platnosci/kredyty.py` |
-| przydział kredytów w planie: 2 000 / 20 000 / 60 000 | `kredyty_okresowo` | `backend/nexus/platnosci/plany.py` |
+| przydział kredytów w planie: 4 000 / 20 000 / 20 000 (w Grupie wspólny) | `kredyty_okresowo` | `backend/nexus/platnosci/plany.py` |
 | okres próbny 7 dni w planie Osobistym | `okres_probny_dni` | `backend/nexus/platnosci/plany.py` |
 | zadanie do 2 godzin | `run_timeout_minutes` | `backend/nexus/config.py` |
 | model domyślny i zapasowy | `claude_model`, `claude_fallback_model` | `backend/nexus/config.py` |

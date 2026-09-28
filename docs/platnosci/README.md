@@ -434,8 +434,8 @@ limit jego konta Nextcloud uzgadniają `DELETE /api/grupa…`, `POST /api/grupa/
 `POST /api/grupa/zalozyciel` i webhook subskrypcji założyciela
 (`chmura_konta.uzgodnij_limit_po_zmianie_planu`, w tle po odpowiedzi dla Stripe). Zadania naraz
 (8) liczą się **na całą opłaconą grupę** (`grupy.konta_wspolnego_limitu_zadan`): trwające
-przebiegi założyciela i wszystkich członków. Przestrzeń (10 GB) liczy się **na każde konto
-osobno** — kod nie ma wspólnego licznika przestrzeni grupy.
+przebiegi założyciela i wszystkich członków. Przestrzeń (2 GB) liczy się **na każde konto
+osobno** — zgodnie z cennikiem (decyzja właściciela z 28.09.2026: 2 GB na użytkownika).
 
 **Zaproszenia.** Jednorazowy token, w bazie wyłącznie jako skrót, z terminem ważności
 (`WAZNOSC_ZAPROSZENIA_DNI`). Przyjąć je może tylko konto o adresie, na który je wystawiono.

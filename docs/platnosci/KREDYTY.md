@@ -60,7 +60,7 @@ Dopłata liczy się za każde wywołanie narzędzia w przebiegu.
 | Doładowanie kwotą albo pakiet (sesja Checkout w trybie `payment`, potwierdzona wpłata) | kredyty z przelicznika `kredyty_za_kwote` albo z pakietu | `zakup` |
 | `nexus.cli konto-testowe` | pełny przydział planu wskazanego `--plan` (`kredyty_okresowo`) plus opcjonalne `--kredyty` | `konto-testowe` |
 
-Kredyty w katalogu planów (`kredyty_okresowo`): Osobisty 2 000, Pro 20 000, Grupa 60 000. Zakres
+Kredyty w katalogu planów (`kredyty_okresowo`): Osobisty 4 000, Pro 20 000, Grupa 20 000 (cennik z 28.09.2026). Zakres
 próbny (`probny_kredyty`) ma tylko plan z okresem próbnym: Osobisty 300 (7 dni). Praca członka
 grupy schodzi z salda założyciela (`platnosci/grupy.py:konto_rozliczeniowe`) niezależnie od
 przydziałów na jego własnym koncie.

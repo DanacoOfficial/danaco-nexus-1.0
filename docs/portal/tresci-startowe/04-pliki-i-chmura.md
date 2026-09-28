@@ -18,7 +18,7 @@ W planach Pro i Grupa dostajesz też własne konto chmury pod adresem `cloud.dan
 
 ## Ile miejsca
 
-Ile miejsca masz w module **Pliki**, rozstrzyga plan: 1 GB w planie Osobistym, 2 GB w Pro i 2 GB wspólne w Grupie. W siedmiodniowym okresie próbnym planu Osobistego, na koncie próbnym i na koncie bez opłaconego planu masz 100 MB. Do tej przestrzeni liczą się wgrane pliki, wyniki pracy Nexusa i pliki przeniesione z **Chmury** do rozmowy. Wiadomości z podłączonej skrzynki zostają u Twojego dostawcy poczty i jej nie zajmują. W planach Pro i Grupa **Chmura** ma osobny przydział tej samej wielkości co plan. Jeden plik może mieć do 2 GB, niezależnie od planu.
+Ile miejsca masz w module **Pliki**, rozstrzyga plan: 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. W siedmiodniowym okresie próbnym planu Osobistego, na koncie próbnym i na koncie bez opłaconego planu masz 100 MB. Do tej przestrzeni liczą się wgrane pliki, wyniki pracy Nexusa i pliki przeniesione z **Chmury** do rozmowy. Wiadomości z podłączonej skrzynki zostają u Twojego dostawcy poczty i jej nie zajmują. W planach Pro i Grupa **Chmura** ma osobny przydział tej samej wielkości co plan. Jeden plik może mieć do 2 GB, niezależnie od planu.
 
 Na komputerze pasek z zajętym miejscem, limitem i nazwą planu widzisz w module **Pliki**, pod listą katalogów. Na telefonie tego paska nie ma. Po zapełnieniu przestrzeni nie dodasz kolejnego pliku ani nie wyślesz pliku z **Chmury** do rozmowy, dopóki czegoś nie usuniesz albo nie przejdziesz na wyższy plan. Pełna przestrzeń niczego nie kasuje. Z plików same znikają tylko dwie rzeczy: konto próbne („Wypróbuj bez rejestracji”) po dwóch dniach, razem z rozmowami i plikami, oraz stare elementy kosza chmury.
 

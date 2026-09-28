@@ -11,6 +11,7 @@ import {
   opisZakresuPracy,
   oszczednoscRoczna,
   platnosciApi,
+  wyliczenieKwot,
   type CennikPubliczny,
   type PlanInfo,
 } from "../../platnosci/api";
@@ -153,6 +154,7 @@ export function Cennik() {
         <ul className="mt-8 grid gap-6 lg:grid-cols-3">
           {cennik.plany.map((plan) => {
             const dostepny = plan.do_kupienia.miesiac || plan.do_kupienia.rok;
+            const doladowania = wyliczenieKwot(cennik.doladowania_gr ?? [], cennik.waluta);
             return (
               <li key={plan.kod}>
                 <Karta className="flex h-full flex-col gap-4">
@@ -181,8 +183,8 @@ export function Cennik() {
                     użytkownika. Klient ma wiedzieć, ile pracy mieści się w planie i jak
                     duży plik wgra, a nie przeliczać zdania na sztuki. */}
                   <p className="text-xs text-subtle">
-                    Gdy zakres planu się wyczerpie, dostęp przedłużasz w aplikacji dowolną kwotą.
-                    Plik do {plan.limity.plik_mb} MB.
+                    Gdy zakres planu się wyczerpie, dostęp przedłużasz w aplikacji jedną płatnością
+                    {doladowania ? `: ${doladowania}` : ""}. Plik do {plan.limity.plik_mb} MB.
                   </p>
                   <div className="mt-auto space-y-2 pt-2">
                     {opisOkresuProbnego(plan) && (
@@ -209,7 +211,7 @@ export function Cennik() {
             <dd className="mt-2 text-sm text-muted">
               Gdy zaczynasz pracować w Nexusie codziennie. Pro dokłada wersje plików, czyli powrót
               do wczorajszej wersji dokumentu, synchronizację z komputerem i telefonem oraz cztery
-              zadania naraz zamiast jednego. Zakres pracy rośnie dziesięciokrotnie, a przestrzeń do
+              zadania naraz zamiast jednego. Zakres pracy rośnie pięciokrotnie, a przestrzeń do
               2 GB. Adresów e-mail @nexus.mail.pl, gdy je uruchomimy, będzie do 10 zamiast jednego.
             </dd>
           </div>
@@ -218,8 +220,8 @@ export function Cennik() {
             <dd className="mt-2 text-sm text-muted">
               Gdy z Nexusa ma korzystać więcej niż jedna osoba. Każdy pracuje na własnym koncie
               i własnej skrzynce, a wspólny zakres pracy przedłuża założyciel grupy.
-              Osiem zadań naraz pozwala pracować kilku osobom jednocześnie, 2 GB przestrzeni jest
-              wspólne dla grupy, a do opłaty za plan dochodzi opłata za każdego użytkownika.
+              Osiem zadań naraz pozwala pracować kilku osobom jednocześnie, każda osoba ma własne
+              2 GB przestrzeni, a do opłaty za plan dochodzi opłata za każdego użytkownika.
             </dd>
           </div>
         </dl>

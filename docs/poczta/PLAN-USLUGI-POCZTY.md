@@ -931,7 +931,7 @@ nie musi go projektować od nowa — tylko podłączyć się do gotowych pól.
 
 | | Okres próbny (7 dni) | Osobisty | Pro | Grupa |
 |---|---|---|---|---|
-| Przestrzeń (pliki + poczta) | 100 MB | 1 GB | 2 GB | 10 GB |
+| Przestrzeń (pliki + poczta) | 100 MB | 1 GB | 2 GB | 2 GB |
 | Skrzynki pocztowe | **brak** | 1 | 10 | 10 |
 | Wersje plików | nie | nie | tak | tak |
 | Synchronizacja | nie | tak | tak | tak |
