@@ -14,7 +14,8 @@ mechanikę, której nie było. Te punkty ją udostępniają:
 
 Wszystko pod sesją i nagłówkiem aplikacji, jak reszta punktów zmieniających stan.
 Rachunek trzyma się jednej zasady: praca członka schodzi z puli założyciela
-(`platnosci.grupy.konto_rozliczeniowe`).
+(`platnosci.grupy.konto_rozliczeniowe`). Zaproszenie, odłączenie, rozwiązanie grupy
+i przekazanie roli dają wiadomość e-mail przez kolejkę poczty (`platnosci.powiadomienia`).
 """
 
 from __future__ import annotations
@@ -31,6 +32,8 @@ from nexus.chmura_konta import uzgodnij_limit_po_zmianie_planu
 from nexus.db import Database, UserSession
 from nexus.models.grupy import ROLA_ZALOZYCIEL, Grupa
 from nexus.platnosci import grupy as uslugi
+from nexus.platnosci import powiadomienia
+from nexus.portal.ustawienia import portal_settings
 
 router = APIRouter(prefix="/api/grupa", tags=["grupa"])
 
@@ -132,11 +135,11 @@ async def zaloz_grupe(
 async def zapros_do_grupy(
     payload: ZaproszenieBody, request: Request, sesja: UserSession = Depends(require_session)
 ) -> dict[str, Any]:
-    """Tworzy zaproszenie i zwraca odsyłacz do przekazania osobie zapraszanej.
+    """Tworzy zaproszenie, kolejkuje wiadomość na zaproszony adres i zwraca odsyłacz.
 
-    Odsyłacz wraca do interfejsu, a nie wychodzi pocztą: skrzynka bywa nieskonfigurowana,
-    a wtedy zaproszenie przepadałoby bez śladu. Kto zaprasza, ten widzi odsyłacz i wysyła
-    go tak, jak mu wygodnie.
+    Odsyłacz wraca też do interfejsu: bez skonfigurowanej poczty wiadomość trafia wyłącznie
+    do dziennika, a wtedy zaproszenie przepadałoby bez śladu. Kto zaprasza, ten widzi odsyłacz
+    i może go przekazać sam.
     """
     database = _baza(request)
     grupa = await _moja_grupa(database, sesja)
@@ -144,6 +147,15 @@ async def zapros_do_grupy(
         token = await uslugi.zapros(database, grupa, sesja.owner_id, payload.email)
     except uslugi.BladGrupy as blad:
         raise _odmowa(blad) from blad
+    # Wiadomość niesie ten sam odsyłacz, który wraca do interfejsu — z adresem bazowym portalu.
+    await powiadomienia.zaproszenie_do_grupy(
+        database,
+        grupa,
+        sesja.owner_id,
+        payload.email.strip().lower(),
+        token,
+        uslugi.odsylacz_zaproszenia(token, portal_settings(request.app.state.settings).base_url),
+    )
     return {
         "odsylacz": uslugi.odsylacz_zaproszenia(token),
         "grupa": await _opis(database, grupa, sesja.owner_id),
@@ -200,6 +212,7 @@ async def usun_z_grupy(
     await _uzgodnij_chmure(request, [uzytkownik_id])
     if uzytkownik_id == sesja.owner_id:
         return {"grupa": None}
+    await powiadomienia.grupa_opuszczona(database, grupa.nazwa, grupa.id, uzytkownik_id, rozwiazana=False)
     return {"grupa": await _opis(database, grupa, sesja.owner_id)}
 
 
@@ -213,6 +226,7 @@ async def przekaz_role(
         await uslugi.przekaz_zalozyciela(database, grupa, sesja.owner_id, payload.uzytkownik_id)
     except uslugi.BladGrupy as blad:
         raise _odmowa(blad) from blad
+    await powiadomienia.grupa_nowy_zalozyciel(database, grupa, sesja.owner_id, payload.uzytkownik_id)
     # Limity wszystkich członków idą teraz za subskrypcją nowego założyciela.
     await _uzgodnij_chmure(request, [c.uzytkownik_id for c in await uslugi.czlonkowie(database, grupa.id)])
     odswiezona = await uslugi.grupa_uzytkownika(database, sesja.owner_id)
@@ -229,6 +243,9 @@ async def rozwiaz_grupe(request: Request, sesja: UserSession = Depends(require_s
     except uslugi.BladGrupy as blad:
         raise _odmowa(blad) from blad
     await _uzgodnij_chmure(request, [c for c in czlonkowie if c != sesja.owner_id])
+    for czlonek in czlonkowie:
+        if czlonek != sesja.owner_id:
+            await powiadomienia.grupa_opuszczona(database, grupa.nazwa, grupa.id, czlonek, rozwiazana=True)
     return {"grupa": None}
 
 
