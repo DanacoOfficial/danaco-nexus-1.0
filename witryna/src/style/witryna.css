@@ -55,6 +55,7 @@
 /* ══════════ POPRAWKI ELEMENTÓW PROTOTYPU ══════════ */
 /* Poświata pod kolumną tekstu hero: zorza WebGL w jasnych miejscach zbijała kontrast akapitu
    i faktów poniżej 4,5:1 (pomiar narzedzia/kontrola/kontrast.mjs). Tło gra dalej wokół tekstu. */
+.hero__fakty, .hero__dopisek { color: var(--muted); }
 .hero__tresc::before { content: ""; position: absolute; inset: -4% -6% -2%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in oklab, var(--app) 66%, transparent) 55%, transparent); }
 .zasady h3 { line-height: var(--font-line-height-snug); }
 .stopka .stopka__prawne { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }

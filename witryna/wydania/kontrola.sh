@@ -4,7 +4,8 @@
 #   wydania/kontrola.sh [znacznik]        — domyślnie najnowsza wersja
 #   KONTROLA_PORT=8962 wydania/kontrola.sh …
 #
-# Wyniki: $NEXUS_WITRYNA_DIR/kontrola/<znacznik>/ (podglady/, axe.json, pa11y/, lighthouse/, podsumowanie.txt).
+# Wyniki: $NEXUS_WITRYNA_DIR/kontrola/<znacznik>/ (podglady/, axe.json, kontrast.json, pa11y/, lighthouse/,
+# podsumowanie.txt).
 # Wersja zostaje nietknięta. Chrome i Playwright pracują bez okna (bez DISPLAY); ciężkie kroki idą
 # przez wspólną blokadę serwera i z najniższym priorytetem.
 
@@ -36,6 +37,10 @@ ciezki node "$KORZEN/narzedzia/kontrola/podglady.mjs" "$ADRES" "$WYNIKI/podglady
 echo "--- axe ---" >&2
 ciezki node "$KORZEN/narzedzia/kontrola/axe.mjs" "$ADRES" "$WYNIKI/axe.json" > "$WYNIKI/axe.txt" || true
 tail -1 "$WYNIKI/axe.txt" >&2
+
+echo "--- kontrast tekstu nad zorzą i poświatą (pomiar na pikselach) ---" >&2
+ciezki node "$KORZEN/narzedzia/kontrola/kontrast.mjs" "$ADRES" "$WYNIKI/kontrast.json" > "$WYNIKI/kontrast.txt" || true
+tail -1 "$WYNIKI/kontrast.txt" >&2
 
 echo "--- pa11y (HTML CodeSniffer + axe, WCAG2AA) ---" >&2
 STRONY_PA11Y="/ /nexus /cennik /kontakt /portal/blog /portal/blog/plany-nexusa /portal/wiedza /portal/dokumentacja/pierwsze-uruchomienie /prywatnosc /regulamin /cookies"
@@ -82,6 +87,7 @@ cat "$WYNIKI/lighthouse.txt" >&2
   echo "Kontrola wersji $ZNACZNIK — $(date --iso-8601=seconds)"
   echo
   tail -1 "$WYNIKI/axe.txt"
+  tail -1 "$WYNIKI/kontrast.txt"
   awk '{b+=$4; o+=$6} END {print "pa11y: błędy " b ", ostrzeżenia " o}' "$WYNIKI/pa11y.txt"
   echo
   cat "$WYNIKI/lighthouse.txt"

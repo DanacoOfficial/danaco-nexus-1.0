@@ -3,10 +3,11 @@
 //   node narzedzia/kontrola/kontrast.mjs <adres podglądu> <plik wynikowy.json>
 //
 // Dla każdego węzła, którego kontrastu axe nie umiał policzyć, skrypt robi dwa zrzuty obszaru
-// elementu: z tekstem i z tekstem przezroczystym (samo tło, tak jak maluje je przeglądarka). Piksele
-// glifów to te, które najbardziej różnią się między zrzutami; dla nich liczy kontrast barwy tekstu
-// do barwy tła w tym samym miejscu (5. percentyl i mediana). Metoda obejmuje tekst gradientowy
-// i półprzezroczysty. Elementy ukryte przed czytnikami (aria-hidden: ilustracje, ozdobniki) pomija —
+// elementu: z tekstem i z tekstem przezroczystym (samo tło, tak jak maluje je przeglądarka).
+// Obrys glifów to piksele, które różnią się między zrzutami. Tekst jednolity: barwa z CSS (półprzezroczysta
+// zmieszana z tłem) kontra tło spod glifów — bez pikseli krawędzi, które wygładzanie miesza z tłem.
+// Tekst gradientowy: rdzeń glifów (piksele o różnicy od 90% największej) kontra tło w tym samym miejscu.
+// Wynik: 5. percentyl i mediana stosunku kontrastu. Elementy ukryte przed czytnikami (aria-hidden: ilustracje, ozdobniki) pomija —
 // tekst będący częścią ilustracji nie podlega progom WCAG 1.4.3. Próg AA: 4,5:1, duży tekst 3:1.
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
@@ -71,7 +72,7 @@ try {
             e.scrollIntoView({ block: "center" });
             const s = getComputedStyle(e);
             const gradient = s.backgroundClip === "text" || s.webkitBackgroundClip === "text";
-            return { ozdobnik: Boolean(e.closest('[aria-hidden="true"]')), gradient, tekst: e.textContent.trim().slice(0, 60) };
+            return { ozdobnik: Boolean(e.closest('[aria-hidden="true"]')), gradient, kolor: s.color, tekst: e.textContent.trim().slice(0, 60) };
           });
           if (opis.ozdobnik) continue;
           const pudelko = await el.boundingBox();
@@ -82,7 +83,7 @@ try {
           await el.evaluate((e, gradient) => { e.dataset.bezTekstu = gradient ? "gradient" : ""; }, opis.gradient);
           const bezTekstu = await el.screenshot({ animations: "disabled" });
           await el.evaluate((e) => { delete e.dataset.bezTekstu; });
-          const ocena = await karta.evaluate(async ({ a, b }) => {
+          const ocena = await karta.evaluate(async ({ a, b, opis }) => {
             const [pa, pb] = [await window.__piksele(a), await window.__piksele(b)];
             const n = Math.min(pa.length, pb.length);
             const roznice = new Array(n);
@@ -92,12 +93,20 @@ try {
               if (roznice[i] > maks) maks = roznice[i];
             }
             if (maks < 30) return { p5: null, mediana: null, glify: 0 };
-            // Rdzeń glifów: piksele o różnicy co najmniej 60% największej (bez półcieni krawędzi).
+            const [r, g, bl, alfa] = window.__rgb(opis.kolor);
             const stosunki = [];
-            for (let i = 0; i < n; i += 1) if (roznice[i] >= 0.6 * maks) stosunki.push(window.__kontrast(pa[i], pb[i]));
+            for (let i = 0; i < n; i += 1) {
+              if (opis.gradient) {
+                if (roznice[i] >= 0.9 * maks) stosunki.push(window.__kontrast(pa[i], pb[i]));
+              } else if (roznice[i] >= 0.25 * maks) {
+                const tlo = pb[i];
+                const tekst = [r * alfa + tlo[0] * (1 - alfa), g * alfa + tlo[1] * (1 - alfa), bl * alfa + tlo[2] * (1 - alfa)];
+                stosunki.push(window.__kontrast(tekst, tlo));
+              }
+            }
             stosunki.sort((x, y) => x - y);
             return { p5: stosunki[Math.floor(stosunki.length * 0.05)], mediana: stosunki[Math.floor(stosunki.length / 2)], glify: stosunki.length };
-          }, { a: zTekstem.toString("base64"), b: bezTekstu.toString("base64") });
+          }, { a: zTekstem.toString("base64"), b: bezTekstu.toString("base64"), opis });
           if (ocena.p5 === null) continue;
           wyniki.push({ sciezka, motyw, szerokosc: szer, ...wezel, ...opis, ...ocena, spelnia: ocena.p5 >= wezel.prog });
         }
