@@ -3,6 +3,8 @@
 #   api.danaco-nexus.pl    → samo API (integracje)
 #   cloud.danaco-nexus.pl  → Nextcloud na FrankenPHP (127.0.0.1:8940)
 # Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta.
+# Surowe dzienniki dostępu (z adresami IP) najwyżej 30 dni — decyzja D7 z 28.09.2026; agregaty bez IP
+# (deploy/seo/agregaty_dziennika.py) zostają dłużej.
 
 (danaco-nexus-naglowki) {
 	header {
@@ -32,7 +34,8 @@ danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus.access.log {
 			roll_size 50MiB
-			roll_keep 10
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
 	# Obrazy i kroje wiadomości e-mail: katalog wersjonowany (v1, v2…), więc treść pod adresem
@@ -84,7 +87,8 @@ test.danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus-przedsionek.access.log {
 			roll_size 20MiB
-			roll_keep 5
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
 	reverse_proxy 127.0.0.1:8950 {
@@ -107,7 +111,8 @@ api.danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus-api.access.log {
 			roll_size 50MiB
-			roll_keep 10
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
 	# Samo API (integracje, automatyzacje); interfejs i PWA działają pod domeną główną.
@@ -146,7 +151,8 @@ cloud.danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus-chmura.access.log {
 			roll_size 50MiB
-			roll_keep 10
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
 	route {

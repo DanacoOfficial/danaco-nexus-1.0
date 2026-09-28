@@ -21,7 +21,8 @@ app.danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus-app.access.log {
 			roll_size 50MiB
-			roll_keep 10
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
 	reverse_proxy 127.0.0.1:8930 {
@@ -52,7 +53,8 @@ test-app.danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus-przedsionek.access.log {
 			roll_size 20MiB
-			roll_keep 5
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
 	reverse_proxy 127.0.0.1:8950 {
