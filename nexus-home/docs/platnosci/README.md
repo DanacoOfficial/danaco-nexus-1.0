@@ -256,7 +256,7 @@ znaleźć żadnego klucza, sekretu ani identyfikatora ceny.
 | `NEXUS_PLATNOSCI_ADRES_POWROTU` | Adres powrotu po zakupie; pusty = `NEXUS_PUBLIC_URL` |
 
 Najprościej jednym poleceniem — skrypt pyta o klucz i ceny, zapisuje je z prawami 600,
-uzupełnia `.env`, restartuje API i sprawdza, czy cennik naprawdę pokazuje przyciski zakupu:
+uzupełnia `konfiguracja/nexus.env` produkcji, restartuje API i sprawdza, czy cennik naprawdę pokazuje przyciski zakupu:
 
 ```bash
 deploy/zapisz-stripe.sh
@@ -270,8 +270,8 @@ i widać, czy ktoś naprawdę płaci. Tryb testowy Stripe służy wyłącznie do
 Ręcznie, gdyby skrypt nie pasował:
 
 ```bash
-install -m 600 -o danaco-serwis -g danaco-serwis /dev/null /danaco/projekty/danaco-nexus/dane/app/stripe-klucz
-printf '%s' 'sk_live_…' > /danaco/projekty/danaco-nexus/dane/app/stripe-klucz
+sudo install -m 600 -o danaco-nexus -g danaco-nexus /dev/null /danaco/nexus/aplikacja/produkcja/konfiguracja/stripe-klucz
+printf '%s' 'sk_live_…' | sudo -u danaco-nexus tee /danaco/nexus/aplikacja/produkcja/konfiguracja/stripe-klucz >/dev/null
 ```
 
 ## 7. Konfiguracja produktów i cen w panelu Stripe
