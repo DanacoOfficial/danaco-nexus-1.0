@@ -96,6 +96,8 @@ export interface MailAccount {
   name: string;
   label: string;
   signature: boolean;
+  /** "nexus" — skrzynka w domenie Nexusa (nie odłącza się jej, tylko usuwa); puste — konto dodane ręcznie. */
+  zrodlo?: string;
 }
 
 export interface MailState {
@@ -126,6 +128,107 @@ export interface WynikSprawdzenia {
   imap: boolean;
   smtp: boolean;
   folders: number;
+}
+
+/** Hasło aplikacji skrzynki Nexusa — bez treści (ta pada raz, przy założeniu). */
+export interface HasloAplikacji {
+  id: string;
+  etykieta: string;
+  utworzone_at: string | null;
+}
+
+export type StanSkrzynki = "zakladana" | "czynna" | "wstrzymana" | "usuwana";
+
+/** Skrzynka w domenie Nexusa (`/api/poczta/skrzynki`). */
+export interface SkrzynkaNexusa {
+  id: string;
+  adres: string;
+  stan: StanSkrzynki;
+  utworzona_at: string | null;
+  wstrzymana_at: string | null;
+  usuniecie_at: string | null;
+  uzyte_bajty: number;
+  limit_bajtow: number;
+  pomiar_at: string | null;
+  eksport_zlecony_at: string | null;
+  eksport_at: string | null;
+  eksport_plik_id: string | null;
+  hasla_aplikacji: HasloAplikacji[];
+}
+
+export interface SerwerPoczty {
+  host: string;
+  imap_port: number;
+  smtp_port: number;
+}
+
+export interface StanSkrzynek {
+  /** Serwer poczty skonfigurowany na tej instalacji. */
+  wlaczone: boolean;
+  /** Czy pokazywać sekcję skrzynek temu kontu (usługa otwarta albo konto ma już skrzynkę). */
+  dostepne: boolean;
+  mozna_zalozyc: boolean;
+  powod: string;
+  domena: string;
+  limit: number;
+  plan: string;
+  przestrzen_bajtow: number;
+  propozycja: string;
+  serwer: SerwerPoczty;
+  skrzynki: SkrzynkaNexusa[];
+}
+
+export interface SprawdzenieNazwy {
+  nazwa: string;
+  adres: string;
+  wolny: boolean;
+  powod: string;
+  propozycje: string[];
+}
+
+export interface NoweHasloAplikacji {
+  haslo: HasloAplikacji;
+  /** Treść hasła — pokazywana wyłącznie w tej odpowiedzi. */
+  tajne: string;
+  login: string;
+  serwer: SerwerPoczty;
+}
+
+/** Obca firma ma domenę nexus.pl — adres skrzynki trzeba zawsze podawać w całości. */
+export const DOMENA_OBCA = "nexus.pl";
+
+export const skrzynkiApi = {
+  stan: (odswiez = false) => call<StanSkrzynek>("GET", `/api/poczta/skrzynki${qs({ odswiez })}`),
+  sprawdz: (nazwa: string, signal?: AbortSignal) =>
+    call<SprawdzenieNazwy>("GET", `/api/poczta/skrzynki/sprawdz${qs({ nazwa })}`, undefined, signal),
+  zaloz: (nazwa: string) => call<{ skrzynka: SkrzynkaNexusa }>("POST", "/api/poczta/skrzynki", { nazwa }),
+  noweHaslo: (id: string, etykieta: string) =>
+    call<NoweHasloAplikacji>("POST", `/api/poczta/skrzynki/${encodeURIComponent(id)}/hasla`, { etykieta }),
+  odwolajHaslo: (id: string, hasloId: string) =>
+    call<{ ok: boolean }>(
+      "DELETE",
+      `/api/poczta/skrzynki/${encodeURIComponent(id)}/hasla/${encodeURIComponent(hasloId)}`,
+    ),
+  eksport: (id: string) =>
+    call<{ skrzynka: SkrzynkaNexusa }>("POST", `/api/poczta/skrzynki/${encodeURIComponent(id)}/eksport`),
+  usun: (id: string, adres: string) =>
+    call<{ ok: boolean; zakonczone: boolean }>("POST", `/api/poczta/skrzynki/${encodeURIComponent(id)}/usun`, {
+      adres,
+    }),
+};
+
+/** Nazwa przed `@` wpisana przez użytkownika, w postaci, jaką zobaczy serwer (małe litery, bez spacji). */
+export function nazwaZWpisu(wpis: string, domena: string): string {
+  const tekst = wpis.trim().toLowerCase();
+  const [nazwa, podana] = tekst.split("@", 2);
+  return podana === domena ? nazwa : tekst;
+}
+
+/** Rozmiar w postaci czytelnej dla człowieka: „0,3 GB”, „120 MB”. */
+export function rozmiar(bajty: number): string {
+  const mb = bajty / 1024 / 1024;
+  if (mb >= 1024) return `${(mb / 1024).toLocaleString("pl-PL", { maximumFractionDigits: 1 })} GB`;
+  return `${mb.toLocaleString("pl-PL", { maximumFractionDigits: mb < 10 ? 1 : 0 })} MB`;
 }
 
 export const mailApi = {

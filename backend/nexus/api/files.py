@@ -21,6 +21,7 @@ from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import file_payload
 from nexus.db import Conversation, Database, StoredFile
 from nexus.platnosci.uprawnienia import limity_uzytkownika, opis_przestrzeni
+from nexus.skrzynki.model import STAN_USUWANA, Skrzynka
 from nexus.storage import FileStorage, guess_mime, safe_filename
 from nexus.tools.common import open_image
 
@@ -56,14 +57,21 @@ async def _record(request: Request, file_id: uuid.UUID, owner: uuid.UUID) -> Sto
 
 
 async def zajete_miejsce(database: Database, owner: uuid.UUID) -> int:
-    """Suma rozmiarów plików konta w bajtach."""
+    """Zajęta przestrzeń konta w bajtach: pliki i skrzynki pocztowe w domenie Nexusa.
+
+    Zajętość skrzynek to ostatni pomiar z serwera poczty (uzgodnienie dobowe, ekran
+    skrzynki), nie wywołanie sieciowe przy każdym wysłaniu pliku (PLAN-USLUGI-POCZTY 4.5).
+    """
     async with database.session() as session:
-        return int(
-            await session.scalar(
-                select(func.coalesce(func.sum(StoredFile.size), 0)).where(StoredFile.owner_id == owner)
-            )
-            or 0
+        pliki = await session.scalar(
+            select(func.coalesce(func.sum(StoredFile.size), 0)).where(StoredFile.owner_id == owner)
         )
+        poczta = await session.scalar(
+            select(func.coalesce(func.sum(Skrzynka.uzyte_bajty), 0)).where(
+                Skrzynka.owner_id == owner, Skrzynka.stan != STAN_USUWANA
+            )
+        )
+    return int(pliki or 0) + int(poczta or 0)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
