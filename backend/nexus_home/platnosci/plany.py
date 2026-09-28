@@ -53,7 +53,7 @@ class PlanKatalogu:
     # pocztowych. Jeden licznik, bo użytkownik i tak myśli o „swoim miejscu”, a nie
     # o trzech osobnych pulach.
     przestrzen_mb: int
-    # Ile skrzynek pocztowych w domenie Nexusa wolno założyć (0 = funkcja niedostępna).
+    # Ile skrzynek pocztowych @nexus.mail.pl wolno założyć (0 = funkcja niedostępna).
     skrzynki_poczty: int
     # Wersje plików w chmurze i synchronizacja z komputerem — funkcje planów płatnych.
     wersjonowanie: bool
@@ -103,7 +103,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
             "OCR skanów z językiem polskim",
             "Wyszukiwanie w Twoich plikach i notatkach",
             "1 GB przestrzeni na pliki",
-            "Adres e-mail w domenie Nexusa — w przygotowaniu",
+            "Adres e-mail @nexus.mail.pl — w przygotowaniu",
             "Jedno zadanie naraz",
         ),
         kolejnosc=10,
@@ -132,7 +132,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
             "Cztery zadania naraz zamiast jednego",
             "Dziesięciokrotnie większy zakres pracy",
             "2 GB przestrzeni na pliki",
-            "Do 10 adresów e-mail w domenie Nexusa — w przygotowaniu",
+            "Do 10 adresów e-mail @nexus.mail.pl — w przygotowaniu",
         ),
         kolejnosc=20,
     ),
