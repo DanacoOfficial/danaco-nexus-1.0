@@ -7,10 +7,13 @@
 //
 // Z tego samego powodu nie kupuje się tu „kredytów”, tylko przedłużenie dostępu: wpisujesz
 // kwotę, za jaką chcesz dalej pracować. Ile pracy z tego wyjdzie, przelicza serwer.
+//
+// Członek opłaconej grupy widzi wspólny zakres całej grupy i nie przedłuża go sam: robi to
+// założyciel, a wpłata członka trafiłaby na jego konto, z którego w grupie nic nie schodzi.
 
 import { useEffect, useState } from "react";
 import { ApiError } from "../api";
-import { kwota, platnosciApi, POWODY, type KredytyInfo } from "./api";
+import { kwota, platnosciApi, POWODY, wGrupie, zalozycielGrupy, type KredytyInfo } from "./api";
 
 function data(iso: string): string {
   const kiedy = new Date(iso);
@@ -32,7 +35,14 @@ const OPISY: Record<KredytyInfo["stan"], string> = {
   wyczerpany: "Dostęp w tym okresie się wyczerpał. Nowe zadania ruszą po przedłużeniu.",
 };
 
+const OPISY_GRUPY: Record<KredytyInfo["stan"], string> = {
+  w_porzadku: "Wspólny dostęp grupy w tym okresie rozliczeniowym.",
+  konczy_sie: "Wspólny dostęp grupy w tym okresie dobiega końca.",
+  wyczerpany: "Wspólny dostęp grupy w tym okresie się wyczerpał. Nowe zadania ruszą po przedłużeniu.",
+};
+
 function Pasek({ stan }: { stan: KredytyInfo }) {
+  const opisy = stan.grupa ? OPISY_GRUPY : OPISY;
   const procent = Math.round(Math.min(1, Math.max(0, stan.zuzycie)) * 100);
   return (
     <div className="mt-4">
@@ -50,7 +60,7 @@ function Pasek({ stan }: { stan: KredytyInfo }) {
         />
       </div>
       <p className={`mt-2 text-sm ${BARWY[stan.stan].tekst}`} role={stan.stan === "w_porzadku" ? undefined : "status"}>
-        {OPISY[stan.stan]}
+        {opisy[stan.stan]}
       </p>
     </div>
   );
@@ -153,12 +163,21 @@ export function Kredyty() {
         Wykorzystanie
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Pasek pokazuje, ile pracy Nexusa wykorzystałeś w tym okresie. Dłuższe zadania i narzędzia,
-        które liczą dłużej, zużywają go szybciej.
+        {stan.grupa
+          ? `Zakres pracy jest wspólny dla całej grupy — pasek pokazuje, ile wykorzystali wszyscy ${wGrupie(stan.grupa)}.`
+          : "Pasek pokazuje, ile pracy Nexusa wykorzystałeś w tym okresie."}{" "}
+        Dłuższe zadania i narzędzia, które liczą dłużej, zużywają go szybciej.
       </p>
 
       <Pasek stan={stan} />
-      <Przedluzenie stan={stan} zajety={zajety} onKup={(gr) => void kup(gr)} />
+      {stan.grupa ? (
+        <p className="mt-6 text-sm text-muted">
+          Wspólny zakres pracy przedłuża założyciel {zalozycielGrupy(stan.grupa)} — dopóki jesteś
+          w grupie, nie przedłużasz go sam.
+        </p>
+      ) : (
+        <Przedluzenie stan={stan} zajety={zajety} onKup={(gr) => void kup(gr)} />
+      )}
 
       {bladZakupu && (
         <p role="alert" className="mt-3 rounded-lg border border-danger/40 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">

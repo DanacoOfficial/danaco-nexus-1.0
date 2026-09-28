@@ -405,6 +405,30 @@ async def test_grupa_bez_oplaconego_planu_nie_rozszerza_limitow_czlonka(baza: Da
 
 
 @pytest.mark.asyncio
+async def test_plan_grupy_czlonka_idzie_za_limitami(baza: Database) -> None:
+    """Widok planu członka i odmowa kasy rozstrzygają to samo co limity: opłacona grupa i członek w niej."""
+    grupa, szef, pracownik = await grupa_z_czlonkiem(baza)
+
+    plan = await grupy.plan_grupy_czlonka(baza, pracownik)
+    assert plan is not None
+    assert (plan.grupa, plan.zalozyciel, plan.zalozyciel_email) == ("Kancelaria", "szef", "szef@example.com")
+    assert plan.subskrypcja.uzytkownik == str(szef) and plan.subskrypcja.plan_kod == grupy.PLAN_GRUPY
+    # Klucz subskrypcji to napis — ten sam wynik dla identyfikatora podanego tekstem.
+    tekstem = await grupy.plan_grupy_czlonka(baza, str(pracownik))
+    assert tekstem is not None and tekstem.grupa == "Kancelaria"
+    # Założyciel ma własną subskrypcję, a login administratora instalacji jest poza grupami.
+    assert await grupy.plan_grupy_czlonka(baza, szef) is None
+    assert await grupy.plan_grupy_czlonka(baza, "admin") is None
+
+    await zmien_status(baza, szef, "anulowana")
+    assert await grupy.plan_grupy_czlonka(baza, pracownik) is None
+
+    await zmien_status(baza, szef, "aktywna")
+    await grupy.usun_czlonka(baza, grupa, pracownik, pracownik)
+    assert await grupy.plan_grupy_czlonka(baza, pracownik) is None
+
+
+@pytest.mark.asyncio
 async def test_zmiana_subskrypcji_zalozyciela_uzgadnia_chmure_czlonkow(
     baza: Database, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -1,5 +1,6 @@
 // Ekran wyboru planu: przełącznik okresu rozliczeniowego, kod rabatowy i przejście do zakupu.
 // Przy opłaconym planie serwer kieruje zmianę do rozliczeń Stripe zamiast nowej płatności.
+// Członek opłaconej grupy widzi cennik tylko do wglądu: jego plan opłaca założyciel grupy.
 
 import { useState, type FormEvent } from "react";
 import { ApiError } from "../api";
@@ -14,9 +15,12 @@ import {
   oszczednoscRoczna,
   planBiezacy,
   platnosciApi,
+  wGrupie,
+  zalozycielGrupy,
   type CennikInfo,
   type KuponInfo,
   type Okres,
+  type PlanGrupyInfo,
   type PlanInfo,
   type SubskrypcjaInfo,
 } from "./api";
@@ -70,11 +74,13 @@ function etykietaZakupu(dostepny: boolean, biezacy: boolean, zmiana: boolean): s
   return zmiana ? "Zmień na ten plan" : "Wybierz plan";
 }
 
+/** Karta planu. Z `grupa` (członek opłaconej grupy) tylko do wglądu: bez zakupu i jego warunków. */
 function Karta({
   plan,
   okres,
   waluta,
   subskrypcja,
+  grupa,
   zajety,
   onKup,
 }: {
@@ -82,11 +88,13 @@ function Karta({
   okres: Okres;
   waluta: string;
   subskrypcja: SubskrypcjaInfo;
+  grupa: PlanGrupyInfo | null;
   zajety: boolean;
   onKup: (plan: PlanInfo) => void;
 }) {
   const dostepny = plan.do_kupienia[okres];
-  const biezacy = planBiezacy(plan, subskrypcja, okres);
+  // Członek pracuje na planie grupy, nie na własnym rekordzie (ten mówi zwykle „Osobisty”).
+  const biezacy = grupa ? plan.kod === grupa.plan : planBiezacy(plan, subskrypcja, okres);
   const zmiana = subskrypcja.ma_platny_plan;
   return (
     <section className={`${KARTA} ${biezacy ? "border-accent" : ""}`}>
@@ -117,31 +125,50 @@ function Karta({
           Różnicę między planami widać po tym, ile pracy się nimi wykona. */}
       <p className="mt-5 text-sm text-muted">{opisZakresuPracy(plan)}</p>
       <p className="mt-1 text-xs text-muted">Plik do {plan.limity.plik_mb} MB</p>
-      {opisOkresuProbnego(plan) && !biezacy && (
-        <p className="mt-3 text-xs text-muted">{opisOkresuProbnego(plan)}</p>
-      )}
-      <button
-        type="button"
-        disabled={!dostepny || zajety || biezacy}
-        onClick={() => onKup(plan)}
-        className={`${PRZYCISK} mt-5 w-full ${
-          dostepny && !biezacy
-            ? "bg-accent-fill text-on-accent hover:bg-accent-fill-hover"
-            : "border border-line text-muted"
-        } disabled:cursor-default`}
-      >
-        {etykietaZakupu(dostepny, biezacy, zmiana)}
-      </button>
-      {!dostepny && !biezacy && (
-        <p className="mt-2 text-xs text-muted">
-          Ten plan nie jest jeszcze w sprzedaży. Damy znać, gdy ruszy.
-        </p>
+      {!grupa && (
+        <>
+          {opisOkresuProbnego(plan) && !biezacy && (
+            <p className="mt-3 text-xs text-muted">{opisOkresuProbnego(plan)}</p>
+          )}
+          <button
+            type="button"
+            disabled={!dostepny || zajety || biezacy}
+            onClick={() => onKup(plan)}
+            className={`${PRZYCISK} mt-5 w-full ${
+              dostepny && !biezacy
+                ? "bg-accent-fill text-on-accent hover:bg-accent-fill-hover"
+                : "border border-line text-muted"
+            } disabled:cursor-default`}
+          >
+            {etykietaZakupu(dostepny, biezacy, zmiana)}
+          </button>
+          {!dostepny && !biezacy && (
+            <p className="mt-2 text-xs text-muted">
+              Ten plan nie jest jeszcze w sprzedaży. Damy znać, gdy ruszy.
+            </p>
+          )}
+        </>
       )}
     </section>
   );
 }
 
+/** Zamiast zakupu: kto opłaca plan członka i kiedy znów wybierze plan sam. */
+function PlanOplacaZalozyciel({ grupa }: { grupa: PlanGrupyInfo }) {
+  return (
+    <section className="rounded-3xl border border-line bg-raised/40 p-5 md:p-6">
+      <h2 className="font-heading text-lg">Plan opłaca założyciel grupy</h2>
+      <p className="mt-2 text-sm text-muted">
+        Pracujesz {wGrupie(grupa)} na planie {grupa.nazwa_planu}, który opłaca założyciel{" "}
+        {zalozycielGrupy(grupa)}. Dopóki jesteś w grupie, nie kupujesz ani nie zmieniasz własnego
+        planu — cennik jest tu do wglądu, a plan wybierzesz po wyjściu z grupy.
+      </p>
+    </section>
+  );
+}
+
 export function Plany({ cennik }: { cennik: CennikInfo }) {
+  const grupa = cennik.subskrypcja?.grupa ?? null;
   const [okres, setOkres] = useState<Okres>(
     cennik.subskrypcja.okres === "rok" ? "rok" : "miesiac",
   );
@@ -197,47 +224,53 @@ export function Plany({ cennik }: { cennik: CennikInfo }) {
       <header className="space-y-2">
         {/* Drugi stopień: cennik jest sekcją strony „Płatności”, a nie osobną stroną.
           Jako `h1` dawał na tym widoku dwa nagłówki pierwszego stopnia. */}
-        <h2 className="font-heading text-2xl">Wybierz plan</h2>
+        <h2 className="font-heading text-2xl">{grupa ? "Plany i ceny" : "Wybierz plan"}</h2>
         <p className="text-sm text-muted">
           Każdy plan daje dostęp na okres rozliczeniowy — im wyższy, tym więcej pracy zdążysz
-          zlecić i tym więcej zadań naraz. Plan zmienisz
-          i zakończysz w każdej chwili. Płatność obsługuje Stripe — Nexus nie przechowuje danych karty.
+          zlecić i tym więcej zadań naraz.{grupa ? "" : " Plan zmienisz i zakończysz w każdej chwili."}{" "}
+          Płatność obsługuje Stripe — Nexus nie przechowuje danych karty.
         </p>
       </header>
 
-      {!cennik.sprzedaz_aktywna && (
-        <section className="rounded-3xl border border-line bg-raised/40 p-5 md:p-6">
-          <h2 className="font-heading text-lg">Sprzedaż nie jest jeszcze włączona</h2>
-          <p className="mt-2 text-sm text-muted">
-            Planów nie da się dziś kupić. Konto pracuje na przydzielonym zakresie — jego wykorzystanie
-            widzisz w sekcji „Moja subskrypcja”.
-          </p>
-        </section>
+      {grupa ? (
+        <PlanOplacaZalozyciel grupa={grupa} />
+      ) : (
+        !cennik.sprzedaz_aktywna && (
+          <section className="rounded-3xl border border-line bg-raised/40 p-5 md:p-6">
+            <h2 className="font-heading text-lg">Sprzedaż nie jest jeszcze włączona</h2>
+            <p className="mt-2 text-sm text-muted">
+              Planów nie da się dziś kupić. Konto pracuje na przydzielonym zakresie — jego wykorzystanie
+              widzisz w sekcji „Moja subskrypcja”.
+            </p>
+          </section>
+        )
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Przelacznik okres={okres} onZmiana={setOkres} />
-        <form className="flex items-center gap-2" onSubmit={(event) => void sprawdzKupon(event)}>
-          <label className="sr-only" htmlFor="kod-rabatowy">
-            Kod rabatowy
-          </label>
-          <input
-            id="kod-rabatowy"
-            className={`${POLE} w-44`}
-            placeholder="Np. LATO2026"
-            value={kupon}
-            maxLength={64}
-            onChange={(event) => setKupon(event.target.value)}
-          />
-          <button type="submit" className={`${PRZYCISK} border border-line hover:bg-hover`}>
-            Sprawdź
-          </button>
-          {rabat && (
-            <button type="button" className={`${PRZYCISK} text-muted hover:text-fg`} onClick={usunKupon}>
-              Usuń kod
+        {!grupa && (
+          <form className="flex items-center gap-2" onSubmit={(event) => void sprawdzKupon(event)}>
+            <label className="sr-only" htmlFor="kod-rabatowy">
+              Kod rabatowy
+            </label>
+            <input
+              id="kod-rabatowy"
+              className={`${POLE} w-44`}
+              placeholder="Np. LATO2026"
+              value={kupon}
+              maxLength={64}
+              onChange={(event) => setKupon(event.target.value)}
+            />
+            <button type="submit" className={`${PRZYCISK} border border-line hover:bg-hover`}>
+              Sprawdź
             </button>
-          )}
-        </form>
+            {rabat && (
+              <button type="button" className={`${PRZYCISK} text-muted hover:text-fg`} onClick={usunKupon}>
+                Usuń kod
+              </button>
+            )}
+          </form>
+        )}
       </div>
 
       {rabat && (
@@ -272,6 +305,7 @@ export function Plany({ cennik }: { cennik: CennikInfo }) {
             okres={okres}
             waluta={cennik.waluta}
             subskrypcja={cennik.subskrypcja}
+            grupa={grupa}
             zajety={zajety}
             onKup={(wybrany) => void kup(wybrany)}
           />

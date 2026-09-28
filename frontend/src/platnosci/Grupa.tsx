@@ -188,8 +188,10 @@ function MenuCzlonka({
   );
 }
 
-/** `onPrzyjecie` — wejście do grupy zmienia pulę dostępu i limity konta, więc strona odświeża resztę. */
-export function Grupa({ onPrzyjecie }: { onPrzyjecie?: () => void }) {
+/** `onPrzyjecie` — wejście do grupy zmienia pulę dostępu i limity konta, więc strona odświeża resztę.
+ * `onZmianaPlanu` — to samo po wyjściu z grupy i po przekazaniu roli założyciela: konto wraca
+ * do własnego planu albo zaczyna pracować na planie nowego założyciela. */
+export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void; onZmianaPlanu?: () => void }) {
   const [grupa, setGrupa] = useState<GrupaInfo | null>(null);
   const [miejsca, setMiejsca] = useState(0);
   const [wczytane, setWczytane] = useState(false);
@@ -217,13 +219,14 @@ export function Grupa({ onPrzyjecie }: { onPrzyjecie?: () => void }) {
     void wczytaj();
   }, [wczytaj]);
 
-  const dzialaj = async (praca: () => Promise<{ grupa: GrupaInfo | null }>) => {
+  const dzialaj = async (praca: () => Promise<{ grupa: GrupaInfo | null }>, zmieniaPlan = false) => {
     setBlad("");
     setZajety(true);
     try {
       const dane = await praca();
       setGrupa(dane.grupa);
       if (dane.grupa) setMiejsca(dane.grupa.miejsca);
+      if (zmieniaPlan) onZmianaPlanu?.();
     } catch (awaria) {
       setBlad(awaria instanceof ApiError ? awaria.message : "Nie udało się wykonać działania.");
     } finally {
@@ -350,8 +353,8 @@ export function Grupa({ onPrzyjecie }: { onPrzyjecie?: () => void }) {
             <MenuCzlonka
               czlonek={czlonek}
               jestemZalozycielem={grupa.jestem_zalozycielem}
-              onUsun={() => void dzialaj(() => grupaApi.usun(czlonek.uzytkownik_id))}
-              onPrzekaz={() => void dzialaj(() => grupaApi.przekaz(czlonek.uzytkownik_id))}
+              onUsun={() => void dzialaj(() => grupaApi.usun(czlonek.uzytkownik_id), czlonek.to_ja)}
+              onPrzekaz={() => void dzialaj(() => grupaApi.przekaz(czlonek.uzytkownik_id), true)}
             />
           </li>
         ))}
