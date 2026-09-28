@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import re
+import smtplib
+import socket
 from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
@@ -13,6 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 
+from nexus import mail
 from nexus.api.app import create_app
 from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings
@@ -29,6 +33,8 @@ ZMIENNE_PORTALU = (
     "NEXUS_PORTAL_PUBLIC_URL",
     "NEXUS_PORTAL_MAIL_NADAWCA",
     "NEXUS_PORTAL_MAIL_FROM",
+    "NEXUS_PORTAL_MAIL_KONTO",
+    "NEXUS_PORTAL_MAIL_KONTO_PLIK",
     "NEXUS_PORTAL_RESET_TTL_MINUTES",
     "NEXUS_PORTAL_SESSION_DAYS",
     "NEXUS_PORTAL_REJESTRACJA",
@@ -1010,6 +1016,167 @@ def test_wysylka_poczty_nie_blokuje_petli_zdarzen(
     )
     assert zmiana.status_code == 200
     assert sprawdzajacy.poza_petla is True
+
+
+# --- poczta systemowa: konto noreply@ na własnym serwerze poczty ------------------------------------
+
+KONTO_SYSTEMOWE = "noreply@danaco-nexus.pl"
+#: Adresy publiczne serwerów poczty — tylko takie przepuszcza kontrola połączeń w ``nexus.mail``.
+ADRESY_SERWEROW = {"mail.danaco-nexus.pl": "5.39.69.152", "mail.danaco-group.pl": "57.128.253.74"}
+
+
+@pytest.fixture
+def serwer_smtp(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """Atrapa SMTP (host, port, login, koperta, wiadomość) i DNS z adresami publicznymi serwerów."""
+    wyslane: list[dict[str, Any]] = []
+
+    class SmtpTestowy:
+        def __init__(self, host: str, port: int, context: Any = None, timeout: float | None = None) -> None:
+            self.polaczenie: dict[str, Any] = {"host": host, "port": port}
+
+        def __enter__(self) -> SmtpTestowy:
+            return self
+
+        def __exit__(self, *_exc: object) -> None:
+            return None
+
+        def login(self, user: str, password: str) -> None:
+            self.polaczenie["login"] = user
+
+        def send_message(
+            self, message: Any, from_addr: str | None = None, to_addrs: list[str] | None = None
+        ) -> None:
+            wyslane.append(
+                {**self.polaczenie, "koperta": from_addr, "do": list(to_addrs or []), "wiadomosc": message}
+            )
+
+    prawdziwe = socket.getaddrinfo
+
+    def getaddrinfo(host: Any, port: Any, *args: Any, **kwargs: Any) -> Any:
+        if host in ADRESY_SERWEROW:
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ADRESY_SERWEROW[host], port))]
+        return prawdziwe(host, port, *args, **kwargs)
+
+    monkeypatch.setattr(smtplib, "SMTP_SSL", SmtpTestowy)
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+    return wyslane
+
+
+def zapisz_skrzynke_wlasciciela(settings: Settings) -> Path:
+    """Lista skrzynek administratora w module Poczta: jedna skrzynka, domyślna."""
+    plik = mail.config_path(settings)
+    plik.parent.mkdir(parents=True, exist_ok=True)
+    konto = {
+        "login": "biuro@danaco-group.pl",
+        "password": "haslo-biura",
+        "imap_host": "mail.danaco-group.pl",
+        "smtp_host": "mail.danaco-group.pl",
+    }
+    plik.write_text(json.dumps({"default": konto["login"], "accounts": [konto]}), encoding="utf-8")
+    return plik
+
+
+def zapisz_konto_systemowe(plik: Path) -> Path:
+    """Plik konta systemowego — nazwa serwera z certyfikatu i port 465, nie 127.0.0.1."""
+    plik.parent.mkdir(parents=True, exist_ok=True)
+    konto = {
+        "login": KONTO_SYSTEMOWE,
+        "password": "haslo-systemowe",
+        "imap_host": "mail.danaco-nexus.pl",
+        "smtp_host": "mail.danaco-nexus.pl",
+        "smtp_port": 465,
+        "smtp_security": "ssl",
+    }
+    plik.write_text(json.dumps(konto), encoding="utf-8")
+    return plik
+
+
+def test_poczta_systemowa_wychodzi_kontem_noreply_z_osobnego_pliku(
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    serwer_smtp: list[dict[str, Any]],
+) -> None:
+    """``NEXUS_PORTAL_MAIL_KONTO`` wybiera konto systemowe z osobnego pliku (plan W3c pkt 1).
+
+    Koperta i nagłówek From niosą ten sam adres (zgodność DMARC), a skrzynki właściciela
+    w module Poczta zostają bez zmian — konto systemowe nie staje się jego skrzynką domyślną.
+    """
+    skrzynki = zapisz_skrzynke_wlasciciela(settings)
+    przed = skrzynki.read_text(encoding="utf-8")
+    plik = zapisz_konto_systemowe(tmp_path / "konfiguracja" / "poczta-systemowa.json")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_FROM", KONTO_SYSTEMOWE)
+
+    poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", "Temat", "Treść")
+
+    [wyslana] = serwer_smtp
+    assert (wyslana["host"], wyslana["port"]) == ("mail.danaco-nexus.pl", 465)
+    assert wyslana["login"] == wyslana["koperta"] == KONTO_SYSTEMOWE
+    assert str(wyslana["wiadomosc"]["From"]) == KONTO_SYSTEMOWE
+    assert wyslana["do"] == ["klient@example.com"]
+    assert skrzynki.read_text(encoding="utf-8") == przed
+    assert [konto.address for konto in mail.load_accounts(settings)] == ["biuro@danaco-group.pl"]
+
+
+def test_bez_konta_systemowego_poczta_portalu_idzie_jak_dotad(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, serwer_smtp: list[dict[str, Any]]
+) -> None:
+    """Bez nowych ustawień (stary serwer bez własnej poczty) nadawca SMTP bierze skrzynkę domyślną."""
+    zapisz_skrzynke_wlasciciela(settings)
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
+
+    poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", "Temat", "Treść")
+
+    [wyslana] = serwer_smtp
+    assert wyslana["host"] == "mail.danaco-group.pl"
+    assert wyslana["login"] == wyslana["koperta"] == "biuro@danaco-group.pl"
+
+
+def test_konto_systemowe_bez_pliku_nie_wysyla_skrzynka_wlasciciela(
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+    serwer_smtp: list[dict[str, Any]],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Brak pliku konta systemowego to brak poczty systemowej, a nie wysyłka z prywatnej skrzynki."""
+    zapisz_skrzynke_wlasciciela(settings)
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
+    portal = portal_settings(settings)
+
+    with caplog.at_level("INFO", logger="nexus.portal.poczta"):
+        assert isinstance(poczta_portalu.nadawca(settings, portal), poczta_portalu.NadawcaDoDziennika)
+        poczta_portalu.wyslij(settings, portal, "klient@example.com", "Temat", "Treść")
+
+    assert serwer_smtp == []
+    assert poczta_portalu.PLIK_KONTA_SYSTEMOWEGO in caplog.text
+
+
+def test_diagnostyka_pilnuje_zgodnosci_naglowka_from_z_koperta(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Wiadomość z From w innej domenie niż konto wychodzi, ale nie przechodzi DMARC u odbiorcy."""
+    from nexus.doctor import check_poczta_portalu
+
+    plik = zapisz_konto_systemowe(tmp_path / "poczta-systemowa.json")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
+
+    zgodna = asyncio.run(check_poczta_portalu(settings))
+    assert zgodna.ok is True
+    assert KONTO_SYSTEMOWE in zgodna.detail
+
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_FROM", "Danaco Nexus <powiadomienia@danaco-group.pl>")
+    rozjazd = asyncio.run(check_poczta_portalu(settings))
+    assert rozjazd.ok is False
+    assert "DMARC" in rozjazd.detail
+
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_FROM", f"Danaco Nexus <{KONTO_SYSTEMOWE}>")
+    assert asyncio.run(check_poczta_portalu(settings)).ok is True
 
 
 # --- potwierdzenie adresu poczty ------------------------------------------------------------------
