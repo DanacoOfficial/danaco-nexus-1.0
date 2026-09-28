@@ -14,14 +14,15 @@ Użycie:  deploy/dns/ustaw-dns.py [--sprawdz] [opcje]
   --sprawdz             tylko pokazuje stan i planowane zmiany, niczego nie zmienia
   --strefa STREFA       strefa (można powtórzyć); domyślnie danaco-nexus.pl
   --etap w3a|w3b|w5     rekordy poczty do tego etapu włącznie, bez rekordów witryny
-  --ipv4 ADRES          adres rekordów {ipv4}; domyślnie 193.70.46.37 (stary serwer)
-  --ipv6 ADRES          adres rekordów {ipv6}; pusty (--ipv6 '') usuwa AAAA tych nazw
+  --ipv4 ADRES          adres rekordów {ipv4}; domyślnie 5.39.69.152 (ns341156)
+  --ipv6 ADRES          adres rekordów {ipv6}; domyślnie pusty: AAAA tych nazw są usuwane
   --ttl N               TTL zakładanych i zmienianych rekordów, także już zgodnych
   --tylko-ttl N         zmienia wyłącznie TTL istniejących rekordów w zakresie
   --dkim [STREFA=]PLIK  klucz publiczny DKIM (v=DKIM1…, sam albo w wierszu strefy);
                         selektor = nazwa pliku bez rozszerzenia; bez STREFA= do każdej strefy
   --ptr IP NAZWA.       sam rekord PTR, dopiero gdy dig @dns111.ovh.net NAZWA zwraca IP
-Bez parametrów jak dotąd: danaco-nexus.pl, rekordy witryny, adresy starego serwera.
+Bez parametrów: danaco-nexus.pl, rekordy witryny, adres ns341156 (od G4 28.09.2026; stary
+serwer nie obsługuje już Nexusa, więc domyślny adres nie może na niego wskazywać).
 
 Kroki planu przeprowadzki (każdy najpierw z --sprawdz):
   G3        --tylko-ttl 300
@@ -51,8 +52,8 @@ from typing import Any, NamedTuple
 
 KATALOG = Path(__file__).resolve().parent
 STREFA = "danaco-nexus.pl"
-IPV4 = "193.70.46.37"
-IPV6 = "2001:41d0:303:c25::"
+IPV4 = "5.39.69.152"
+IPV6 = ""
 TTL = 3600
 ETAPY = ("w3a", "w3b", "w5")
 TYPY = ("A", "AAAA", "CNAME", "MX", "TXT", "SRV", "CAA")
@@ -501,7 +502,7 @@ def parser() -> argparse.ArgumentParser:
     polecenia.add_argument(
         "--ipv6",
         type=adres_ip(6, pusty=True),
-        help=f"domyślnie {IPV6}; pusty: bez AAAA",
+        help="domyślnie pusty: bez AAAA",
     )
     ttl = polecenia.add_mutually_exclusive_group()
     ttl.add_argument("--ttl", type=dodatnia, help="TTL zmian, także zgodnych rekordów")
