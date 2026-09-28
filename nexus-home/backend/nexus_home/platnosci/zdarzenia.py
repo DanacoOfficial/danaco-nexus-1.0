@@ -23,7 +23,6 @@ from nexus.db import ADMIN_OWNER, Database, utcnow
 from nexus.platnosci import kredyty
 from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
 from nexus.platnosci.model import STATUS_ANULOWANA, STATUS_PROBNA, Subskrypcja, ZdarzenieStripe
-from nexus.platnosci.pakiety import pakiet
 from nexus.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
 from nexus.platnosci.uslugi import (
     _identyfikator,
@@ -153,43 +152,30 @@ def _powod_pominiecia(ustawienia: UstawieniaPlatnosci, obiekt: dict[str, Any]) -
     return POMINIETE_OBCE
 
 
-async def _dopisz_pakiet(
+async def _dopisz_doladowanie(
     database: Database, uzytkownik: str, obiekt: dict[str, Any], metadane: dict[str, Any]
 ) -> None:
-    """Dopisuje kredyty z opłaconego pakietu.
+    """Dopisuje kredyty z opłaconego doładowania kwotą (przedłużenie dostępu).
 
     Warunkiem jest potwierdzona wpłata: sesja Checkout w trybie ``payment`` bywa zamknięta
-    także wtedy, gdy płatność jeszcze się nie rozliczyła.
+    także wtedy, gdy płatność jeszcze się nie rozliczyła. Liczbę kredytów wylicza serwer
+    z wpłaconej sumy. Metadane niosą już wynik przeliczenia, ale liczymy go tu ponownie z kwoty —
+    metadane sesji Checkout pochodzą z naszego żądania, jednak to wpłata jest faktem.
     """
     if str(obiekt.get("payment_status") or "") not in ("paid", "no_payment_required"):
-        logger.info("Pakiet kredytów bez potwierdzonej wpłaty – kredytów nie dopisuję.")
+        logger.info("Doładowanie bez potwierdzonej wpłaty – kredytów nie dopisuję.")
         return
     konto = await _wlasciciel_konta(database, uzytkownik)
     if konto is None:
-        logger.warning("Nie rozpoznano konta %r przy zakupie pakietu — kredyty nie dopisane.", uzytkownik)
+        logger.warning("Nie rozpoznano konta %r przy doładowaniu — kredyty nie dopisane.", uzytkownik)
         return
-    # Doładowanie kwotą: liczbę kredytów wylicza serwer z wpłaconej sumy, a nie z katalogu
-    # pakietów. Metadane niosą już wynik przeliczenia, ale liczymy go tu ponownie z kwoty —
-    # metadane sesji Checkout pochodzą z naszego żądania, jednak to wpłata jest faktem.
-    if str(metadane.get("doladowanie") or "") == "1":
-        kwota_gr = int(str(obiekt.get("amount_total") or metadane.get("kwota_gr") or "0") or 0)
-        ile = kredyty.kredyty_za_kwote(kwota_gr)
-        nazwa = "Przedłużenie dostępu"
-        if ile <= 0:
-            logger.warning("Doładowanie na %s gr nie daje kredytów — nic nie dopisuję.", kwota_gr)
-            return
-        saldo = await kredyty.przydziel(database, konto, ile, "zakup", nazwa)
-        logger.info("Doładowanie %s gr → %s kredytów na koncie %s; saldo: %s", kwota_gr, ile, konto, saldo)
-        return
-
-    pozycja = pakiet(str(metadane.get("pakiet") or ""))
-    ile = pozycja.kredyty if pozycja else int(str(metadane.get("kredyty") or "0") or 0)
+    kwota_gr = int(str(obiekt.get("amount_total") or metadane.get("kwota_gr") or "0") or 0)
+    ile = kredyty.kredyty_za_kwote(kwota_gr)
     if ile <= 0:
-        logger.warning("Pakiet %r nie ma liczby kredytów — nic nie dopisuję.", metadane.get("pakiet"))
+        logger.warning("Doładowanie na %s gr nie daje kredytów — nic nie dopisuję.", kwota_gr)
         return
-    nazwa = pozycja.nazwa if pozycja else "Pakiet kredytów"
-    saldo = await kredyty.przydziel(database, konto, ile, "zakup", nazwa)
-    logger.info("Dopisano %s kredytów (%s) koncie %s; saldo: %s", ile, nazwa, konto, saldo)
+    saldo = await kredyty.przydziel(database, konto, ile, "zakup", "Przedłużenie dostępu")
+    logger.info("Doładowanie %s gr → %s kredytów na koncie %s; saldo: %s", kwota_gr, ile, konto, saldo)
 
 
 async def _przydziel_kredyty_planu(
@@ -289,10 +275,23 @@ async def _checkout_zakonczony(
     tutaj zapisywane są wyłącznie powiązania i wybrany plan.
     """
     metadane = obiekt.get("metadata") or {}
-    # Jednorazowy zakup — pakiet albo doładowanie kwotą — nie zakłada ani nie zmienia
-    # subskrypcji: dopisuje kredyty i na tym kończy.
-    if metadane.get("pakiet") or metadane.get("doladowanie"):
-        await _dopisz_pakiet(database, uzytkownik, obiekt, metadane)
+    # Doładowanie kwotą to jednorazowy zakup: nie zakłada ani nie zmienia subskrypcji,
+    # dopisuje kredyty i na tym kończy.
+    if metadane.get("doladowanie"):
+        await _dopisz_doladowanie(database, uzytkownik, obiekt, metadane)
+        return
+    # Pakiety kredytów wycofano 28.09.2026 i żadnego nie sprzedano. Sesja z pakietem niczego
+    # nie dopisuje ani nie rusza subskrypcji; ostrzeżenie niesie to, czego trzeba do wyjaśnienia.
+    if metadane.get("pakiet"):
+        logger.warning(
+            "Sesja Stripe %s (konto %r, pakiet %r, kwota %s gr, płatność %s): pakiety kredytów "
+            "wycofane 28.09.2026 — kredytów nie dopisuję. Opłaconą sesję trzeba wyjaśnić ręcznie.",
+            obiekt.get("id"),
+            uzytkownik,
+            metadane.get("pakiet"),
+            obiekt.get("amount_total"),
+            obiekt.get("payment_status"),
+        )
         return
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
     async with database.session() as session:

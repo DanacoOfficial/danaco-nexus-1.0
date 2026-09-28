@@ -5,8 +5,8 @@
 | **Zakres** | `backend/nexus/platnosci/`, `backend/nexus/api/modules/platnosci.py`, `backend/tests/test_platnosci.py`, `backend/tests/test_kredyty.py`, `frontend/src/platnosci/`, `frontend/src/portal/strony/Cennik.tsx`, sekcja `NEXUS_PLATNOSCI_*` w `.env.example` |
 | **Treść wiążąca cennika** | `backend/nexus/platnosci/plany.py` (katalog planów) — jedyne źródło nazw, zakresów, przydziałów kredytów i limitów |
 | **Kredyty** | `docs/platnosci/KREDYTY.md` — przelicznik, przydziały i zasady naliczania |
-| **Status** | Gotowe do konfiguracji. Wszystkie trzy plany są płatne; najniższy zaczyna się 7-dniowym okresem próbnym z podaniem karty. Sprzedaż rusza po założeniu produktów, cen planów i cen pakietów kredytów w panelu Stripe oraz uzupełnieniu zmiennych środowiskowych. |
-| **Data** | 2026-09-20 |
+| **Status** | Gotowe do konfiguracji. Wszystkie trzy plany są płatne; najniższy zaczyna się 7-dniowym okresem próbnym z podaniem karty. Sprzedaż rusza po założeniu produktów i cen planów w panelu Stripe oraz uzupełnieniu zmiennych środowiskowych. Pakiety kredytów wycofano 28.09.2026: dostęp przedłuża się wyłącznie kwotami z cennika (20, 50, 100, 150 albo 200 zł), bez gotowej ceny w Stripe. |
+| **Data** | 2026-09-28 |
 
 ## Spis treści
 
@@ -87,8 +87,7 @@ cennikiem, a trasy zmieniające stan dodatkowo nagłówka aplikacji `X-Nexus-Req
 |---|---|---|---|
 | GET | `/api/platnosci/cennik` | **brak** (publiczna) | Cennik dla portalu i strony produktu: plany, kwoty, przydział kredytów, dni okresu próbnego i możliwość zakupu. Bez danych konta |
 | GET | `/api/platnosci/kredyty` | sesja | Saldo kredytów konta, sumy przydziałów i zużycia oraz 30 ostatnich zmian |
-| GET | `/api/platnosci/pakiety` | sesja | Pakiety kredytów do dokupienia poza subskrypcją |
-| POST | `/api/platnosci/pakiety/checkout` | sesja + CSRF | Jednorazowy zakup pakietu kredytów (Stripe `mode: "payment"`) |
+| POST | `/api/platnosci/doladowanie/checkout` | sesja + CSRF | Przedłużenie dostępu jedną płatnością (Stripe `mode: "payment"`); `kwota_gr` wyłącznie z cennika (`KWOTY_DOLADOWANIA_GR`: 20, 50, 100, 150 albo 200 zł), inna kwota kończy się `400` |
 | GET | `/api/platnosci/plany` | sesja | To samo co wyżej plus `subskrypcja` konta wraz ze stanem sprzedaży |
 | GET | `/api/platnosci/subskrypcja` | sesja | Stan subskrypcji, limity planu, `stan` i ewentualna `faktura_do_zaplaty` |
 | POST | `/api/platnosci/checkout` | sesja + CSRF | Zakup planu; przy opłaconym planie zwraca `tryb: "portal"` i adres zmiany planu |
@@ -103,7 +102,7 @@ Kody odpowiedzi warte uwagi: `402` — konto nie ma kredytów na kolejne zleceni
 (`BrakKredytow`, `POST /api/rozmowy/{id}/messages`) albo działanie przekracza limit planu
 (`LimitPrzekroczony`), `409` — sprzedaż niewłączona, plan spoza sprzedaży, plan już
 aktywny, brak zakupu albo rezygnacja już złożona, `400` — nieznany plan, nieznany
-okres, nieważny kupon albo zły podpis webhooka, `503` — brak klucza Stripe przy
+okres, kwota doładowania spoza cennika, nieważny kupon albo zły podpis webhooka, `503` — brak klucza Stripe przy
 wywołaniu, które mimo to dotarło do klienta HTTP.
 
 ## 4. Ścieżka zakupu i stany brzegowe
@@ -136,7 +135,7 @@ oraz zapowiedź, że zakres ponad niego zostanie podany przy starcie sprzedaży.
 | Płatność | Stripe Checkout (`tryb: "checkout"`) | `?zakup=udany&sesja=…` albo `?zakup=anulowany` |
 | Potwierdzenie | `POST /powrot` uzgadnia stan bez czekania na webhook | karta „Zakup przyjęty” z planem i datą odnowienia |
 | Faktura | `GET /faktury?odswiez=1` zaraz po powrocie | lista faktur z PDF i podglądem |
-| Dokupienie kredytów | moduł Płatności → saldo kredytów → wybór pakietu | `POST /pakiety/checkout`; kredyty dopisuje webhook po potwierdzeniu wpłaty |
+| Przedłużenie dostępu | moduł Płatności → pasek wykorzystania → „Przedłuż dostęp” i wybór kwoty z cennika (do modułu prowadzi też komunikat o braku kredytów w rozmowie) | `POST /doladowanie/checkout`; kredyty dopisuje webhook po potwierdzeniu wpłaty, a ich liczbę serwer wylicza z wpłaconej kwoty |
 | Zmiana planu | `POST /checkout` przy opłaconym planie (`tryb: "portal"`) | przepływ `subscription_update_confirm` w Billing Portal, z wybraną ceną i kuponem |
 | Rezygnacja | `POST /rezygnacja` | przepływ `subscription_cancel`, powrót na `?powrot=rozliczenia` |
 
@@ -173,7 +172,7 @@ bez żadnej zmiany w bazie.
 
 | Zdarzenie | Obsługa | Skutek |
 |---|---|---|
-| `checkout.session.completed` | `_checkout_zakonczony` | Powiązanie konta z klientem Stripe i wybranym planem (pełny stan przyniesie zdarzenie subskrypcji). Sesja z metadaną `pakiet` nie dotyka subskrypcji — dopisuje kredyty pakietu |
+| `checkout.session.completed` | `_checkout_zakonczony` | Powiązanie konta z klientem Stripe i wybranym planem (pełny stan przyniesie zdarzenie subskrypcji). Sesja doładowania (metadana `doladowanie`) nie dotyka subskrypcji — `_dopisz_doladowanie` dopisuje kredyty wyliczone z wpłaconej kwoty. Sesja z metadaną `pakiet` (pakiety wycofane 28.09.2026) niczego nie zmienia i zostawia ostrzeżenie w dzienniku aplikacji z identyfikatorem sesji, kontem i kwotą — do wyjaśnienia ręcznie |
 | `customer.subscription.created` | `_subskrypcja_zmieniona` | Zapis planu (rozpoznanego po identyfikatorze ceny), okresu, stanu i dat |
 | `customer.subscription.updated` | `_subskrypcja_zmieniona` | To samo: zmiana planu, wznowienie, zaległość, `cancel_at_period_end` |
 | `customer.subscription.deleted` | `_subskrypcja_usunieta` | Stan `anulowana`, powrót do planu domyślnego |
@@ -209,7 +208,7 @@ znaleźć żadnego klucza, sekretu ani identyfikatora ceny.
 | `NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK` | Plik z kluczem (uprawnienia 600); ma pierwszeństwo przed wartością wprost |
 | `NEXUS_PLATNOSCI_WEBHOOK_SEKRET` | Sekret podpisu webhooka (`whsec_…`) |
 | `NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK` | Plik z sekretem webhooka |
-| `NEXUS_PLATNOSCI_CENY` | `plan:okres=price_…;pakiet:kod=price_…` — identyfikatory cen z panelu Stripe. Subskrypcja planu ma okres (`miesiac`, `rok`), pakiet kredytów zamiast okresu ma swój kod (`maly`, `sredni`, `duzy`); pozycja z innym drugim członem jest pomijana z ostrzeżeniem w dzienniku |
+| `NEXUS_PLATNOSCI_CENY` | `plan:okres=price_…;miejsca:okres=price_…` — identyfikatory cen z panelu Stripe. Pierwszy człon to kod planu albo `miejsca` (opłata za każdego użytkownika w planie Grupa), drugi — okres (`miesiac`, `rok`); pozycja z innym okresem jest pomijana z ostrzeżeniem w dzienniku. Pakiety kredytów wycofano 28.09.2026: klucz `pakiet:<kod>` jest pomijany z ostrzeżeniem „pakiety kredytów wycofane 28.09.2026” |
 | `NEXUS_PLATNOSCI_KWOTY` | `plan:okres=kwota_w_groszach` — kwoty pokazywane w interfejsie |
 | `NEXUS_PLATNOSCI_WALUTA` | Waluta rozliczeń (domyślnie `pln`) |
 | `NEXUS_PLATNOSCI_API_URL` | Adres API Stripe (domyślnie `https://api.stripe.com/v1`) |
@@ -248,28 +247,23 @@ Do wykonania ręcznie, raz, przed uruchomieniem sprzedaży.
    bezpłatnym planem.
 3. **Ceny planów.** Do każdego produktu dodaj dwie ceny cykliczne w PLN: miesięczną
    i roczną. Zapisz ich identyfikatory (`price_…`).
-4. **Ceny pakietów kredytów.** Załóż produkt **Danaco Nexus — kredyty** i dodaj mu
-   trzy ceny **jednorazowe** (nie cykliczne) w PLN: dla pakietu małego, średniego
-   i dużego (`backend/nexus/platnosci/pakiety.py`). Pakiet to jedna płatność, więc cena
-   cykliczna nie zadziała.
-5. **Cennik w środowisku.** Uzupełnij `NEXUS_PLATNOSCI_CENY` cenami planów i pakietów, np.
-   `pro:miesiac=price_…;pro:rok=price_…;zespol:miesiac=price_…;zespol:rok=price_…;`
-   `pakiet:maly=price_…;pakiet:sredni=price_…;pakiet:duzy=price_…`,
+4. **Cennik w środowisku.** Uzupełnij `NEXUS_PLATNOSCI_CENY` cenami planów, np.
+   `pro:miesiac=price_…;pro:rok=price_…;zespol:miesiac=price_…;zespol:rok=price_…`,
    oraz `NEXUS_PLATNOSCI_KWOTY` tymi samymi kwotami, które ustawiono w Stripe (w groszach).
-   Bez pozycji `pakiet:<kod>` ekran kredytów pokazuje „Dokupienie kredytów będzie możliwe,
-   gdy ruszy sprzedaż”, nawet przy włączonej sprzedaży planów.
    Rozjazd kwot oznacza, że interfejs pokazuje inną cenę niż pobiera Stripe — to jedyne
-   miejsce, w którym trzeba pilnować zgodności ręcznie.
-6. **Portal rozliczeniowy.** *Settings → Billing → Customer portal*: włącz portal, zezwól
+   miejsce, w którym trzeba pilnować zgodności ręcznie. Przedłużenie dostępu nie potrzebuje
+   ceny w Stripe: kasa składa pozycję z kwoty z cennika (`price_data`). Pakietów kredytów
+   nie zakłada się od 28.09.2026 — wpisy `pakiet:<kod>` parser pomija, więc należy je usunąć.
+5. **Portal rozliczeniowy.** *Settings → Billing → Customer portal*: włącz portal, zezwól
    na zmianę metody płatności, rezygnację i pobieranie faktur, ustaw język polski.
-7. **Faktury.** *Settings → Billing → Invoices*: włącz automatyczne wystawianie faktur
+6. **Faktury.** *Settings → Billing → Invoices*: włącz automatyczne wystawianie faktur
    i generowanie PDF — bez tego pole `invoice_pdf` pozostaje puste i lista faktur nie ma
    czego pokazać.
-8. **Kupony.** *Product catalog → Coupons*: załóż kupon i **kod promocyjny** (kod
+7. **Kupony.** *Product catalog → Coupons*: załóż kupon i **kod promocyjny** (kod
    promocyjny, nie sam kupon — moduł szuka kodu przez `/v1/promotion_codes`; od API
    2025-09-30.clover kod podaje tylko identyfikator kuponu, więc moduł dociąga go
    z `/v1/coupons/{id}`).
-9. **Webhook.** *Developers → Webhooks → Add endpoint*: adres
+8. **Webhook.** *Developers → Webhooks → Add endpoint*: adres
    `https://<adres-nexusa>/api/platnosci/webhook` i sześć zdarzeń obsługiwanych przez
    `OBSLUGA` w `backend/nexus/platnosci/zdarzenia.py` (rozdz. 5):
    `checkout.session.completed`, `customer.subscription.created`,
@@ -279,7 +273,7 @@ Do wykonania ręcznie, raz, przed uruchomieniem sprzedaży.
    Obsługa pomija zdarzenia bez konta Nexusa (stan `pominiete`, bez zmian w bazie — rozdz. 5).
    Wersja API punktu może zostać wersją konta (2026-06-24.dahlia): moduł czyta obiekty i w tym
    kształcie, i w starszym. Sekret (`whsec_…`) zapisz w `NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK`.
-10. **Restart usług.** Katalog planów i kwoty wczytują się przy starcie API.
+9. **Restart usług.** Katalog planów i kwoty wczytują się przy starcie API.
 
 ## 8. Testowanie webhooków
 
@@ -319,13 +313,13 @@ jeden wiersz.
 Najważniejszy limit planu to **przydział kredytów** — to on rozstrzyga, ile pracy konto
 wykona między odnowieniami. Opisuje go
 [`docs/platnosci/KREDYTY.md`](KREDYTY.md): przelicznik pracy na kredyty, przydziały
-z planu, pakiety do dokupienia i zasady naliczania. Kod: `backend/nexus/platnosci/kredyty.py`.
+z planu, przedłużenie dostępu kwotą i zasady naliczania. Kod: `backend/nexus/platnosci/kredyty.py`.
 
 | Gdzie | Co się dzieje |
 |---|---|
 | `POST /api/rozmowy/{id}/messages` (`backend/nexus/api/conversations.py`) | `sprawdz_przed_zleceniem` zatrzymuje zlecenie przed rozpoczęciem pracy; puste konto dostaje `402` z powodem |
 | Zakończony przebieg (`backend/nexus/agent/runner.py`) | `obciaz` pomniejsza saldo o koszt policzony ze zużycia modelu i dopłat za ciężkie narzędzia |
-| `checkout.session.completed` z metadaną `pakiet`, `invoice.paid` subskrypcji | przydział kredytów pakietu albo nowego okresu (`backend/nexus/platnosci/zdarzenia.py`) |
+| `checkout.session.completed` z metadaną `doladowanie`, `invoice.paid` subskrypcji | przydział kredytów za wpłaconą kwotę (przedłużenie dostępu) albo na nowy okres (`backend/nexus/platnosci/zdarzenia.py`) |
 | `GET /api/platnosci/kredyty` | saldo, sumy i 30 ostatnich zmian dla widoku `frontend/src/platnosci/Kredyty.tsx` |
 
 Kredyty są kluczowane kontem (`owner_id`), tak samo jak subskrypcja, rozmowy i pliki.
@@ -366,8 +360,8 @@ Ekrany leżą w `frontend/src/platnosci/`:
 | Plik | Zawartość |
 |---|---|
 | `api.ts` | Klient API, typy stanu sprzedaży, formatowanie kwot w złotych i dat w zapisie polskim |
-| `Kredyty.tsx` | Saldo kredytów, historia zmian i dokupienie pakietu (`POST /pakiety/checkout`) |
-| `BrakKredytow.tsx` | Stan „konto bez kredytów” pokazywany w oknie rozmowy po odmowie `402`, z przejściem do dokupienia |
+| `Kredyty.tsx` | Pasek wykorzystania dostępu (bez liczb), historia zmian i przedłużenie dostępu kwotą z cennika (`POST /doladowanie/checkout`) |
+| `BrakKredytow.tsx` | Stan „konto bez kredytów” pokazywany w oknie rozmowy po odmowie `402`, z przejściem do przedłużenia dostępu |
 | `Plany.tsx` | Wybór planu: przełącznik miesiąc/rok, kod rabatowy, przydział kredytów, okres próbny, zakup albo zmiana planu |
 | `MojaSubskrypcja.tsx` | Stan planu, limity, faktury (z zapłatą zaległej) i rezygnacja |
 | `StanPlanu.tsx` | Widok stanu sprzedaży: tytuł, komunikat i jedno działanie wskazane przez serwer |

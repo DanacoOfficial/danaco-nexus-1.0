@@ -28,7 +28,6 @@ from nexus.platnosci.model import (
     Kupon,
     Subskrypcja,
 )
-from nexus.platnosci.pakiety import pakiet
 from nexus.platnosci.plany import PLAN_DOMYSLNY, PlanKatalogu, do_kupienia, pozycja_katalogu
 from nexus.platnosci.stany import (
     KOMUNIKATY_KUPONU,
@@ -331,52 +330,6 @@ async def rozpocznij_zakup(
     return Zakup(adres, TRYB_CHECKOUT, pozycja.kod, okres)
 
 
-async def rozpocznij_zakup_pakietu(
-    database: Database,
-    klient: KlientStripe,
-    ustawienia: UstawieniaPlatnosci,
-    adresy: AdresyPowrotu,
-    uzytkownik: str,
-    kod_pakietu: str,
-) -> Zakup:
-    """Jednorazowy zakup pakietu kredytów (Stripe ``mode: "payment"``).
-
-    Kredyty dopisuje webhook po potwierdzeniu wpłaty, nie powrót z przeglądarki — adres
-    powrotu da się otworzyć ponownie i podrobić, a kredyty są towarem.
-    """
-    pozycja = pakiet(kod_pakietu)
-    if pozycja is None:
-        raise BladStripe(f"Nie ma pakietu {kod_pakietu}.")
-    cena = ustawienia.cennik.get(pozycja.klucz_ceny, "")
-    if not cena:
-        raise BladStripe(
-            f"Pakiet „{pozycja.nazwa}” nie ma jeszcze ceny w Stripe. "
-            "Dodaj ją do NEXUS_PLATNOSCI_CENY pod kluczem "
-            f"{pozycja.klucz_ceny}."
-        )
-    rekord = await zapewnij_klienta(database, klient, uzytkownik)
-    dane: dict[str, Any] = {
-        "mode": "payment",
-        "customer": rekord.stripe_customer_id,
-        "client_reference_id": uzytkownik,
-        "locale": "pl",
-        "line_items": [{"price": cena, "quantity": 1}],
-        "success_url": adresy.sukces,
-        "cancel_url": adresy.anulowanie,
-        "invoice_creation": {"enabled": True},
-        "metadata": {
-            "uzytkownik": uzytkownik,
-            "pakiet": pozycja.kod,
-            "kredyty": str(pozycja.kredyty),
-        },
-    }
-    sesja = await klient.utworz_sesje_checkout(dane)
-    adres = str(sesja.get("url") or "")
-    if not adres:
-        raise BladStripe("Stripe nie zwrócił adresu płatności. Spróbuj ponownie za chwilę.")
-    return Zakup(adres, TRYB_CHECKOUT, pozycja.kod, "jednorazowo")
-
-
 async def rozpocznij_doladowanie(
     database: Database,
     klient: KlientStripe,
@@ -387,7 +340,7 @@ async def rozpocznij_doladowanie(
 ) -> Zakup:
     """Jednorazowe doładowanie dostępu kwotą wpisaną przez użytkownika.
 
-    W odróżnieniu od pakietu nie ma tu gotowej ceny w Stripe: kwotę podaje użytkownik,
+    Nie ma tu gotowej ceny w Stripe: kwotę wybiera użytkownik z cennika (``KWOTY_DOLADOWANIA_GR``),
     więc pozycję składamy w locie (``price_data``). Kredyty dopisuje webhook po
     potwierdzeniu wpłaty, a nie powrót z przeglądarki — adres powrotu da się otworzyć
     ponownie. Ile kredytów przypada na tę kwotę, liczy serwer; nie trafia to ani na
