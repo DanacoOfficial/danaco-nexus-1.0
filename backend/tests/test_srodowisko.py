@@ -173,6 +173,30 @@ def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path, monkeypatch: 
             assert "sprzataj.sh" in wynik.detail
 
 
+def test_kopia_zapasowa_w_ukladzie_ns341156_nie_liczy_biezacego_katalogu(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Na ns341156 katalog danych to samo dane/ (bez app/), a kopie leżą w dane/kopie.
+
+    Wcześniej kontrola liczyła wtedy jako kopie podkatalogi bieżącego katalogu (28.09.2026 na
+    produkcji: „ui-kit, sprzed 215 h, kopii na dysku: 27” — katalogi repozytorium).
+    """
+    from nexus.config import Settings
+    from nexus.doctor import check_kopia_zapasowa
+
+    dane = tmp_path / "dane"
+    dane.mkdir()
+    (tmp_path / "repozytorium" / "ui-kit").mkdir(parents=True)
+    monkeypatch.chdir(tmp_path / "repozytorium")
+
+    brak = check_kopia_zapasowa(Settings(data_dir=dane))
+    assert brak.ok is False and str(dane / "kopie") in brak.detail
+
+    (dane / "kopie" / "20260928T031500Z").mkdir(parents=True)
+    wynik = check_kopia_zapasowa(Settings(data_dir=dane))
+    assert "20260928T031500Z" in wynik.detail and "ui-kit" not in wynik.detail
+
+
 def test_diagnostyka_pilnuje_swiezosci_kopii_zapasowej(tmp_path: Path) -> None:
     """Kopia robi się z timera i milczy — zepsuta wychodzi dopiero w dniu odtwarzania.
 
