@@ -154,6 +154,51 @@ procesu roboczego przyjmuje zlecenie kodem 202 i nigdy go nie wykonuje, bez śla
 ekranie. Obie jednostki należą do `danaco-nexus.target`; stan sprawdza
 `systemctl is-active danaco-nexus-worker-przedsionek`.
 
+## Przedsionek i produkcja: co osobne, co wspólne
+
+Po biegu `deploy/wydania/przedsionek-zaloz.sh` przedsionek ma własną bazę, dane, kolekcję,
+bazę Valkey i profil Claude — w tych samych usługach co produkcja. Wspólna zostaje chmura:
+
+| Zasób | Produkcja | Przedsionek |
+|---|---|---|
+| baza PostgreSQL (ten sam klaster) | `nexus` | `nexus_przedsionek` |
+| katalog danych | `dane/app` | `wydania/dane-przedsionek/app` |
+| kolekcja Qdrant (ten sam Qdrant) | `nexus_documents` | `nexus_przedsionek` |
+| baza Valkey (to samo gniazdo; 1 to Nextcloud) | 0 | 2 |
+| profil Claude (token i sesje agenta) | `dane/claude-profil` | `wydania/dane-przedsionek/claude-profil` |
+| chmura (Nextcloud) | `cloud.danaco-nexus.pl` | ta sama — tylko konta testowe |
+
+Wzór konfiguracji przedsionka bez sekretów to `przedsionek.env.example`, a opcje skryptu dla
+nowego serwera (ścieżki, konto) podaje `--help`:
+
+```bash
+deploy/wydania/przedsionek-zaloz.sh --sprawdz   # co trzeba zrobić (kod 1); niczego nie zmienia
+deploy/wydania/przedsionek-zaloz.sh             # zakłada brakujące, dopisuje brakujące zmienne
+```
+
+Skrypt dopisuje tylko zmienne, których w konfiguracji przedsionka brak, a istniejących nie
+zmienia, więc drugi bieg niczego nie zmienia. Wartość wskazującą zasób produkcji — zastaną
+albo dopisywaną — zgłasza jako błąd, zanim cokolwiek zmieni. Profil Claude przełącza dopiero
+wtedy, gdy leży w nim token (`oauth-token`, prawa 600, kładzie go koordynator): bez tokenu
+przedsionek zostaje przy profilu produkcji, zamiast stracić agenta. Nowe wartości działają od
+restartu obu jednostek przedsionka naraz.
+
+Kolekcję Qdrant zakłada aplikacja przy pierwszym indeksowaniu. Wpisy przedsionka sprzed
+przełączenia zostają w kolekcji produkcji (oddziela je `owner_id`), a bazę wiedzy przedsionka
+odtwarza `python -m nexus.cli przeindeksuj-wiedze` w jego środowisku. Numer bazy Valkey rozdziela
+klucze (np. listę podłączonych komputerów), ale nie kanały powiadomień, które w Valkey są wspólne
+dla wszystkich baz. Ich nazwy niosą identyfikatory zadań, a każde środowisko szuka rozmowy we
+własnej bazie, więc cudze powiadomienie najwyżej budzi zbędne odpytanie.
+
+**Chmura jest jedna.** Przedsionek nie ma własnego Nextcloud, więc chmura włączona w przedsionku
+pracuje na produkcyjnym `cloud.danaco-nexus.pl`; we wzorze konfiguracji jest wyłączona
+(`NEXUS_CHMURA_URL` pusty). Funkcje chmury sprawdza się w przedsionku wyłącznie kontami
+testowymi: zakłada je koordynator na czas testu i usuwa zaraz po nim — usunięcie konta kasuje
+też jego konto `nexus-<id>` i folder w Nextcloud. Nigdy kontem właściciela: ono pracuje na
+koncie technicznym chmury, czyli na plikach produkcji. Włączenie chmury wymaga też własnego
+`NEXUS_CHMURA_TOKEN_FILE` w danych przedsionka: obok tego pliku aplikacja zapisuje hasła kont
+`nexus-<id>`, a ścieżka dziedziczona z `.env` prowadzi do haseł kont produkcji.
+
 ## Materiały portalu
 
 Wydanie wnosi kod, nie treść: blog, centrum wiedzy i dokumentacja mieszkają w bazie i
