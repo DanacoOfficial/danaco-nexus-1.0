@@ -32,7 +32,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
       "Pobierz z chmury katalog Faktury za trzeci kwartał, rozpoznaj kwoty i kontrahentów i zestaw wszystko w jednej tabeli XLSX z sumą według miesięcy.",
     wynik:
       "Arkusz XLSX z pozycjami, sumami miesięcznymi i odsyłaczem do pliku źródłowego przy każdej kwocie. Skany bez warstwy tekstowej przechodzą OCR po drodze — nie wskazujesz ich osobno.",
-    narzedzia: ["cloud_browse", "cloud_import", "ocr_documents", "extract_text", "write_document"],
+    narzedzia: ["cloud_browse", "cloud_import", "program-ocr", "extract_text", "program-dokument"],
   },
   {
     id: "spotkania",
@@ -45,7 +45,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
       "Przepisz to nagranie, wypisz ustalenia i zadania z terminami, a całość zapisz jako notatkę w DOCX.",
     wynik:
       "Transkrypcja ze znacznikami czasu, plik DOCX z ustaleniami do rozesłania oraz napisy SRT i VTT do samego nagrania.",
-    narzedzia: ["transcribe_speakers", "edit_subtitles", "write_document", "calendar_create"],
+    narzedzia: ["program-transkrypcja", "program-dokument", "calendar_create"],
   },
   {
     id: "grafika",
@@ -58,7 +58,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
       "Zaprojektuj logo warsztatu — sam znak i nazwa, kolory ciemnozielone. Na tym znaku złóż wizytówkę i ulotkę A5 z cennikiem usług.",
     wynik:
       "Projekt w trzech postaciach: PNG do sieci, SVG do dalszej edycji i PDF gotowy do druku. Poprawkę zgłaszasz zdaniem, znak zostaje ten sam.",
-    narzedzia: ["design_vector", "design_compose", "icon_find", "convert_images"],
+    narzedzia: ["program-grafika-wektorowa", "program-obraz-z-opisu", "icon_find"],
   },
   {
     id: "rodzina",
@@ -71,7 +71,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
       "Odśwież te zdjęcia: popraw kolory, usuń zagięcia i datownik, powiększ do jakości drukarskiej i złóż z najlepszych kartkę urodzinową.",
     wynik:
       "Poprawione pliki w oryginalnej rozdzielczości, wersje powiększone do druku i gotowy PDF kartki. Twarze na starych odbitkach Nexus odtwarza osobnym krokiem.",
-    narzedzia: ["enhance_photo", "restore_faces", "erase_objects", "upscale_image", "pdf_merge"],
+    narzedzia: ["program-zdjecie-korekta", "program-zdjecie-twarze", "program-zdjecie-powieksz", "program-pdf"],
   },
   {
     id: "wiedza",
@@ -129,6 +129,6 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
       "Zbadaj temat pompy ciepła w domu z lat 90.: koszty, dotacje i warunki w Polsce w 2026 roku. Zrób z tego raport, w którym każde twierdzenie ma źródło.",
     wynik:
       "Raport w DOCX z sekcjami i przypisami — każdy z adresem i datą odczytu. Przy tematach naukowych Nexus sięga także do publikacji.",
-    narzedzia: ["web_search", "web_fetch_page", "scholar_search", "scholar_paper", "write_document"],
+    narzedzia: ["web_search", "web_fetch_page", "scholar_search", "scholar_paper", "program-dokument"],
   },
 ];

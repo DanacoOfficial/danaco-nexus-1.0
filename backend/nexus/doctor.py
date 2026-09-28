@@ -30,51 +30,13 @@ from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
 TOKEN_PATTERN = re.compile(r"sk-ant-oat01-[A-Za-z0-9_-]{60,}")
 PROGRAMS = ("soffice", "ffmpeg", "ffprobe", "magick", "unpaper", "inkscape")
-#: Programy wywoływane przez narzędzia agenta przez ``_program()``. Narzędzie widnieje
+#: Programy wywoływane przez narzędzia agenta przez ``_program()`` — od 28.09.2026 żadne: nakładki
+#: na programy zniknęły, agent uruchamia programy sam przez ``run_program``. Narzędzie widnieje
 #: w rejestrze niezależnie od tego, czy jego program jest na ścieżce — brak wychodzi
 #: dopiero przy wywołaniu, komunikatem „… jest niedostępne na tym serwerze”, czyli już
 #: przy użytkowniku. Dlatego pyta o nie diagnostyka. Zgodności tej listy ze źródłami
 #: pilnuje ``backend/tests/test_tools.py``.
-PROGRAMY_NARZEDZI = (
-    "auto-editor",
-    "d2",
-    "danaco-dokument-na-tekst",
-    "danaco-druk",
-    "danaco-glebia",
-    "danaco-koloryzacja",
-    "danaco-lektor",
-    "danaco-lottie",
-    "danaco-mastering",
-    "danaco-muzyka",
-    "danaco-obraz",
-    "danaco-odszum",
-    "danaco-ozyw-zdjecie",
-    "danaco-retusz-twarzy",
-    "danaco-rozdziel-audio",
-    "danaco-transkrypcja",
-    "danaco-twarze-indeks",
-    "danaco-usun-obiekt",
-    "ffmpeg",
-    "gifski",
-    "gitleaks",
-    "jscpd",
-    "lighthouse",
-    "mmdc",
-    "osv-scanner",
-    "oxipng",
-    "pa11y",
-    "pandoc",
-    "plantuml",
-    "playwright",
-    "rsvg-convert",
-    "ruff",
-    "semgrep",
-    "shellcheck",
-    "srt",
-    "svgo",
-    "typos",
-    "typst",
-)
+PROGRAMY_NARZEDZI: tuple[str, ...] = ()
 
 
 @dataclass(slots=True)
@@ -344,7 +306,6 @@ async def check_poczta_portalu(settings: Settings) -> Check:
 #: pobierania opłat. Zależność licencyjną sprawdza się przy dokładaniu modelu, nie przy
 #: każdym uruchomieniu — dlatego wykaz jest ręczny, a nie czytany z dysku.
 NARZEDZIA_NIEKOMERCYJNE: dict[str, str] = {
-    "find_faces": "modele InsightFace — licencja wyłącznie niekomercyjna",
     "run_program": "uruchamia każdy program serwera, także modele niekomercyjne: XTTS-v2 (CPML), "
     "F5-TTS (CC-BY-NC), InsightFace, SDXL-Turbo, pyiqa (PolyForm-NC), FaceFusion i Wav2Lip",
 }
@@ -458,7 +419,7 @@ def check_licencje_narzedzi(settings: Settings) -> Check:
     from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
     from nexus.tools import registry
 
-    obecne = [nazwa for nazwa in NARZEDZIA_NIEKOMERCYJNE if nazwa in set(registry.names())]
+    obecne = [nazwa for nazwa in NARZEDZIA_NIEKOMERCYJNE if registry.dla_agenta(nazwa)]
     if not obecne:
         return Check("licencje narzędzi", True, "żadne narzędzie niekomercyjne nie jest w rejestrze")
     platnosci = UstawieniaPlatnosci()
@@ -503,24 +464,17 @@ def check_licencje_narzedzi(settings: Settings) -> Check:
 
 
 def check_programy_serwera() -> Check:
-    """Czy na serwerze przybyło programów, których nikt nie rozpatrzył pod kątem agenta.
+    """Ile programów serwera agent ma w wykazie w instrukcji (``programy_serwera``).
 
-    Program bez narzędzia nie psuje niczego, co działa, więc kontrola nie zapala czerwonego
-    światła. Ma za to być widoczny: 24 września przybyło ponad siedemdziesiąt programów,
-    a agent nie wiedział o żadnym, dopóki użytkownik nie poprosił o muzykę.
+    Wykaz powstaje z katalogu serwera przy każdym zadaniu. Pusty wykaz nie psuje rozmowy,
+    ale agent nie wiedziałby wtedy o żadnym programie — stąd ostrzeżenie w treści.
     """
-    from nexus.programy_serwera import nowe_programy, opis_nowosci, stan_przegladu
+    from nexus.programy_serwera import liczba_programow
 
-    try:
-        nowe = nowe_programy()
-    except FileNotFoundError:
-        return Check(
-            "programy serwera", True, "katalog programów serwera niedostępny — nie ma czego porównać"
-        )
-    if nowe:
-        return Check("programy serwera", True, opis_nowosci(nowe))
-    przejrzano = stan_przegladu().get("przejrzano") or "nigdy"
-    return Check("programy serwera", True, f"wszystkie rozpatrzone (przegląd z {przejrzano})")
+    liczba = liczba_programow()
+    if not liczba:
+        return Check("programy serwera", True, "katalog programów serwera niedostępny — agent nie ma wykazu")
+    return Check("programy serwera", True, f"{liczba} programów w wykazie instrukcji agenta")
 
 
 def check_programy_narzedzi() -> Check:
@@ -621,7 +575,7 @@ def check_mcp_server() -> Check:
         names = asyncio.run(asyncio.wait_for(_list_mcp_tools(), 120))
     except Exception as error:  # noqa: BLE001 - wynik diagnostyki
         return Check("serwer MCP", False, f"{error.__class__.__name__}: {error}"[:300])
-    expected = set(registry.names())
+    expected = set(registry.agent_names())
     missing = sorted(expected - set(names))
     return Check(
         "serwer MCP",

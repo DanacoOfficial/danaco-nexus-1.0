@@ -18,7 +18,7 @@ import {
   ZASADY,
 } from "../landing/tresc";
 import { Brama, SekcjaCennik, SekcjaFilmy } from "../landing/sekcje";
-import { LICZBA_NARZEDZI } from "../dane/narzedzia";
+import { LICZBA_NARZEDZI, LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { module as modulChmury } from "../modules/cloud";
 import { module as modulStron } from "../modules/strony";
 import { nazwaRodzaju } from "../modules/research";
@@ -61,9 +61,11 @@ describe("liczba narzędzi na stronie produktu", () => {
     ...LICZBY.map((pozycja) => `${pozycja.liczba} ${pozycja.podpis}`),
   ];
 
-  it("podaje liczbę z rejestru agenta", () => {
-    expect(LICZBY[0]).toEqual({ liczba: String(LICZBA_NARZEDZI), podpis: "narzędzi w rejestrze agenta" });
-    expect(teksty.filter((tekst) => tekst.includes(`${LICZBA_NARZEDZI} narzędzi`)).length).toBeGreaterThan(1);
+  it("podaje liczbę programów serwera, którymi pracuje agent", () => {
+    // Od 28.09.2026 agent pracuje programami serwera, a nie gotowcami — to ich liczba mówi,
+    // co Nexus potrafi. Liczba bierze się z katalogu serwera przy budowie (narzedzia.ts).
+    expect(LICZBY[0]).toEqual({ liczba: String(LICZBA_PROGRAMOW), podpis: "programów serwera do pracy agenta" });
+    expect(teksty.some((tekst) => tekst.includes(`${LICZBA_PROGRAMOW} programami serwera`))).toBe(true);
   });
 
   it("nie wpisuje żadnej innej liczby narzędzi", () => {

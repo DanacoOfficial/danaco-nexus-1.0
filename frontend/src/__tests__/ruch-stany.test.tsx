@@ -13,13 +13,14 @@ vi.mock("../api", () => ({
   apiRequest: vi.fn(async (_metoda: string, _adres: string, cialo?: unknown) => cialo ?? {}),
 }));
 import { NagranieKroku } from "../components/NagranieKroku";
-import { animacjaNarzedzia } from "../modules/mozliwosci/ruch";
+import { animacjaKroku, animacjaNarzedzia } from "../modules/mozliwosci/ruch";
 
 describe("animacja karty kroku", () => {
   afterEach(cleanup);
 
   it("dla generowania obrazu gra animację „ilustracja”, a nie nagranie", () => {
-    const { container } = render(<NagranieKroku narzedzie="generate_image" />);
+    // Obraz z opisu agent robi sam programem serwera — karta patrzy na uruchomiony program.
+    const { container } = render(<NagranieKroku narzedzie="run_program" program="sd-cpp" />);
     expect(container.querySelector("video")).toBeNull();
     expect(container.querySelector("[data-animacja-narzedzia]")?.getAttribute("data-animacja-narzedzia")).toBe(
       "ilustracja",
@@ -34,10 +35,13 @@ describe("animacja karty kroku", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("narzędzia z rodziny pracy agenta dostają swoje animacje", () => {
-    expect(animacjaNarzedzia("ocr_documents")).toBe("ocr");
-    expect(animacjaNarzedzia("remove_background")).toBe("tlo");
-    expect(animacjaNarzedzia("transcribe_audio")).toBe("transkrypcja");
-    expect(animacjaNarzedzia("run_program")).toBe("automatyzacja");
+  it("run_program gra animację uruchomionego programu", () => {
+    expect(animacjaKroku("run_program", "tesseract")).toBe("ocr");
+    expect(animacjaKroku("run_program", "/danaco/programy/bin/rembg")).toBe("tlo");
+    expect(animacjaKroku("run_program", "whisperx")).toBe("transkrypcja");
+    expect(animacjaKroku("run_program", "realesrgan")).toBe("powiekszanie");
+    // Program bez własnej animacji zostaje przy ogólnej animacji uruchamiania.
+    expect(animacjaKroku("run_program", "jq")).toBe("automatyzacja");
+    expect(animacjaNarzedzia("search_documents")).toBe("wiedza");
   });
 });

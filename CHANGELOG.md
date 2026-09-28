@@ -33,6 +33,28 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   ponownym zalogowaniu telefonu lista nie obiecuje już, że „Cofnij” wyloguje okno; pełne
   przepinanie klucza przy każdym logowaniu wymaga nowej wersji aplikacji na Androida.
 
+### Zmieniono
+
+- **Agent bez gotowców — pracuje programami serwera (28.09.2026).** Decyzja właściciela: agent
+  nie dostaje narzędzi, które robią pracę za model. Ma w instrukcji pełny wykaz programów
+  serwera (ok. 540 pozycji z opisem i przykładem wywołania, budowany z katalogu
+  `/danaco/programy/katalog/rejestr` przy każdym zadaniu) i sam z nich korzysta przez
+  `run_program`. Z rejestru zniknęło 40 nakładek (m.in. `generate_image`, `generate_music`,
+  `voice_over`, `master_audio`, `print_ready_pdf`, `render_diagram`, `design_vector`,
+  `design_compose`, `video_compose`, `colorize_photo`, `restore_faces`, `transcribe_speakers`,
+  `pdf_*`, `media_process`, `web_screenshot`, `web_audit`, `site_optimize_assets`,
+  `code_check`), część z nich po usunięciu z serwera gotowców `danaco-*`. `run_program`
+  dostał parametr `strona`: szkic strony w katalogu roboczym, zmiany wracają do szkicu po
+  zapisaniu wersji. Dostał też parametr `projekt`: projekt modułu Kod tylko do odczytu.
+  Naprawione przy okazji: `sed -i` i `cp -p` w piaskownicy (dziedziczone ACL) oraz `rm`
+  (w piaskownicy kasuje, a nie przenosi do kosza serwera).
+  Czternaście zostało w kodzie, ale agent ich nie widzi (`nexus.tools.UKRYTE_PRZED_AGENTEM`),
+  bo wołają je wprost moduł „Obrazy”, „Tłumacz” i pokaz dla gości. Instrukcja agenta wskazuje
+  w każdym przepisie konkretny program. Kolejka ciężkich modeli, zgody na głos i wizerunek,
+  oznaczanie treści AI i licencje przeszły do `run_program` i do instrukcji. Budowa witryn
+  z Web Kitu woła generator samego zestawu. Przegląd „programów bez decyzji” zniknął.
+  Szczegóły: `docs/LUKA-NARZEDZI.md`.
+
 ### Dodano
 
 - **Pisanie do Nexusa w trakcie pracy (27.09.2026).** Wiadomość wysłana, gdy agent pracuje,

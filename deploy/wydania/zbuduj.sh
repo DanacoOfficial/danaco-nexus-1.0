@@ -136,11 +136,17 @@ wynik = check_programy_narzedzi()
 print(wynik.detail)
 sys.exit(0 if wynik.ok else 1)
 " ) >>"$DZIENNIK" 2>&1
-  powiedz "--- programy serwera bez decyzji ---"
-  # Nie blokuje wydania: program bez narzędzia niczego nie psuje. Ma za to być widoczny przy
-  # każdej budowie — 24.09 przybyło ponad siedemdziesiąt programów, a agent nie wiedział
-  # o żadnym, dopóki użytkownik nie poprosił o muzykę (docs/LUKA-NARZEDZI.md).
-  ( cd backend && "$PYTHON" -m nexus.programy_serwera ) 2>&1 | tee -a "$DZIENNIK" >&2 || true
+  powiedz "--- programy serwera w instrukcji agenta ---"
+  # Agent pracuje na programach serwera (run_program) i ma ich pełny wykaz w instrukcji,
+  # budowany z katalogu przy każdym zadaniu. Krok pokazuje, ile programów zna i jak duża jest
+  # instrukcja: argument polecenia ma limit 128 KiB — powyżej runner przechodzi na plik.
+  ( cd backend && "$PYTHON" -c "
+from nexus.agent.prompt import system_prompt
+from nexus.programy_serwera import liczba_programow
+
+tekst = system_prompt(True, True, 4)
+print(f'{liczba_programow()} programów w wykazie, instrukcja {len(tekst.encode()) // 1024} KiB')
+" ) 2>&1 | tee -a "$DZIENNIK" >&2 || true
 fi
 
 powiedz "--- budowa interfejsu ---"

@@ -1,5 +1,6 @@
 // Katalog narzędzi agenta. Wynik frontend/scripts/narzedzia.py — nie edytować ręcznie.
-// Źródło prawdy: rejestr backend/nexus/tools (ten sam, z którego korzysta serwer MCP).
+// Źródło prawdy: rejestr backend/nexus/tools (narzędzia, które widzi agent) i możliwości,
+// które agent wykonuje sam programami serwera (MOZLIWOSCI_PROGRAMOW w skrypcie).
 
 export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };
 export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };
@@ -11,33 +12,27 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
     "opis": "Logo, plakat, ulotka, ikona, baner i post powstają od zera, w rozmowie. Dostajesz plik wektorowy do dalszej edycji i PDF gotowy do druku.",
     "narzedzia": [
       {
-        "id": "design_vector",
+        "id": "program-grafika-wektorowa",
         "nazwa": "Zaprojektuj grafikę",
-        "opis": "Projektuje grafikę wektorową od zera: logo, znak, plakat, okładka, ulotka, wizytówka, ikona, diagram, infografika, etykieta, post do mediów społecznościowych.",
+        "opis": "Logo, znak, plakat, ulotka i wizytówka powstają jako grafika wektorowa do dalszej edycji i druku.",
         "przyklad": "Zaprojektuj logo dla mojej firmy — znak i nazwa, wersja do druku."
       },
       {
-        "id": "design_compose",
-        "nazwa": "Złóż baner lub post",
-        "opis": "Składa gotowe elementy w jeden kadr: baner, miniatura, post, okładka, plansza porównawcza, kolaż.",
-        "przyklad": "Zrób baner na stronę z tym zdjęciem i hasłem u góry."
-      },
-      {
-        "id": "generate_image",
+        "id": "program-obraz-z-opisu",
         "nazwa": "Wygeneruj obraz z opisu",
-        "opis": "Tworzy obraz z opisu: zdjęcie produktu, scenę lifestyle, tło, ilustrację, grafikę koncepcyjną.",
+        "opis": "Zdjęcie produktu, scena, tło albo ilustracja powstają z opisu, w kilku wariantach do wyboru.",
         "przyklad": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle — trzy wersje."
       },
       {
-        "id": "render_diagram",
+        "id": "program-diagram",
         "nazwa": "Narysuj diagram",
-        "opis": "Rysuje diagram z opisu tekstowego: schemat procesu, architekturę systemu, przepływ decyzji, diagram sekwencji, harmonogram Gantta, mapę myśli, oś czasu, pełny UML.",
+        "opis": "Schemat procesu, struktura firmy albo architektura systemu powstaje z opisu jako plik wektorowy.",
         "przyklad": "Narysuj schemat obiegu faktury w naszej firmie."
       },
       {
-        "id": "print_ready_pdf",
+        "id": "program-druk",
         "nazwa": "Plik dla drukarni",
-        "opis": "Przygotowuje PDF dla drukarni: zamienia barwy na CMYK z profilem drukarni (FOGRA39, FOGRA51, FOGRA52), zapisuje PDF/X-4 albo PDF/X-1a, ustawia pola spadu i przycięcia (TrimBox, BleedBox) i sprawdza plik: osadzenie krojów, rozdzielczość zdjęć, profil wyjściowy.",
+        "opis": "PDF do druku dostaje profil CMYK, spady i kontrolę krojów oraz rozdzielczości.",
         "przyklad": "Przygotuj tę ulotkę dla drukarni: papier powlekany, spad 3 mm."
       },
       {
@@ -45,18 +40,6 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "nazwa": "Znajdź ikonę",
         "opis": "Znajduje gotową ikonę i wstawia ją do projektu albo do strony.",
         "przyklad": "Wstaw tu ikonę koperty w tym samym stylu co reszta."
-      },
-      {
-        "id": "render_lottie",
-        "nazwa": "Zamień animację Lottie",
-        "opis": "Zamienia gotową animację z sieci albo z pakietu graficznego w zwykły film lub obrazek.",
-        "przyklad": "Zrób z tej animacji zwykły film, żeby dało się ją wstawić na stronę."
-      },
-      {
-        "id": "lottie_library",
-        "nazwa": "Gotowe animacje Lottie",
-        "opis": "Spis gotowych animacji Lottie leżących na serwerze — animacje interfejsu, ikony w ruchu, wskaźniki ładowania, ilustracje.",
-        "przyklad": "Wstaw na stronę animowaną ikonę ładowania."
       },
       {
         "id": "asset_library",
@@ -72,94 +55,34 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
     "opis": "Zdjęcie wraca poprawione, powiększone albo bez tła. Niczego nie instalujesz i nie uczysz się programu graficznego.",
     "narzedzia": [
       {
-        "id": "enhance_photo",
+        "id": "program-zdjecie-korekta",
         "nazwa": "Popraw zdjęcie",
-        "opis": "Profesjonalna korekta zdjęć (np. ogłoszenia nieruchomości, produkty): balans bieli, poziomy, ekspozycja, cienie/światła, kontrast lokalny, nasycenie, temperatura barwowa, odszumianie, wyostrzenie, prostowanie pionów i perspektywy.",
+        "opis": "Balans bieli, ekspozycja, kontrast i ostrość — zdjęcie wraca naturalne, bez przesadnego efektu.",
         "przyklad": "Odśwież to zdjęcie z lat 90. i popraw kolory."
       },
       {
-        "id": "retouch_portrait",
-        "nazwa": "Wyretuszuj portret",
-        "opis": "Naturalny retusz portretu: wygładzenie skóry z zachowaniem tekstury, delikatne rozjaśnienie cieni, ocieplenie i wyostrzenie detali.",
-        "przyklad": "Przygotuj z tego zdjęcia portret do CV."
-      },
-      {
-        "id": "restore_faces",
-        "nazwa": "Odtwórz twarze na zdjęciu",
-        "opis": "Odtwarza twarze na zdjęciu zniszczonym, rozmytym, drobnym albo mocno skompresowanym.",
-        "przyklad": "Twarze na tym starym zdjęciu rozmyły się — odtwórz je."
-      },
-      {
-        "id": "upscale_image",
-        "nazwa": "Powiększ obraz",
-        "opis": "Powiększa zdjęcie i dorysowuje szczegóły, zamiast rozmywać piksele.",
-        "przyklad": "Powiększ ten skan czterokrotnie, ma iść do druku."
-      },
-      {
-        "id": "colorize_photo",
-        "nazwa": "Pokoloruj czarno-białe",
-        "opis": "Nadaje barwy zdjęciu czarno-białemu albo sepiowemu.",
-        "przyklad": "Pokoloruj to zdjęcie dziadków z lat 50."
-      },
-      {
-        "id": "remove_background",
+        "id": "program-zdjecie-tlo",
         "nazwa": "Wytnij z tła",
-        "opis": "Usuwa tło ze zdjęcia i zostawia sam obiekt na przezroczystym tle.",
+        "opis": "Produkt albo osoba wraca bez tła, z przezroczystością, gotowa do sklepu i ogłoszenia.",
         "przyklad": "Wytnij produkt z tła i zapisz z przezroczystością."
       },
       {
-        "id": "change_background",
-        "nazwa": "Zmień tło zdjęcia",
-        "opis": "Podmienia tło zdjęcia na jednolity kolor, gradient, inne zdjęcie albo rozmycie jak w portrecie.",
-        "przyklad": "Zamień tło na jednolite szare jak w studiu."
+        "id": "program-zdjecie-powieksz",
+        "nazwa": "Powiększ obraz",
+        "opis": "Małe albo rozmyte zdjęcie wraca kilkukrotnie większe i ostre, także do druku.",
+        "przyklad": "Powiększ ten skan czterokrotnie, ma iść do druku."
       },
       {
-        "id": "erase_objects",
-        "nazwa": "Wymaż obiekt",
-        "opis": "Wymazuje ze zdjęcia napis, znak wodny, przewód albo przypadkową osobę.",
-        "przyklad": "Usuń przechodnia z lewej strony kadru."
+        "id": "program-zdjecie-twarze",
+        "nazwa": "Odtwórz twarze na zdjęciu",
+        "opis": "Rozmyte twarze na starym zdjęciu wracają wyraźne, bez zmiany rysów.",
+        "przyklad": "Twarze na tym starym zdjęciu rozmyły się — odtwórz je."
       },
       {
-        "id": "inpaint_photo",
-        "nazwa": "Usuń duży element",
-        "opis": "Usuwa ze zdjęcia duży element i dorysowuje to, co było za nim.",
-        "przyklad": "Usuń ten samochód z lewej strony zdjęcia."
-      },
-      {
-        "id": "blur_background_by_depth",
-        "nazwa": "Rozmyj tło jak obiektyw",
-        "opis": "Rozmywa tło zdjęcia tak, jak robi to jasny obiektyw.",
-        "przyklad": "Rozmyj tło tak, żeby wyglądało jak z lustrzanki."
-      },
-      {
-        "id": "depth_map",
-        "nazwa": "Policz mapę głębi",
-        "opis": "Liczy, jak daleko od aparatu leży każdy punkt zdjęcia.",
-        "przyklad": "Policz, co jest na tym zdjęciu bliżej, a co dalej — potrzebuję maski pierwszego planu."
-      },
-      {
-        "id": "animate_photo",
-        "nazwa": "Ożyw zdjęcie filmem",
-        "opis": "Zamienia zdjęcie w krótki film, w którym kamera przesuwa się nad kadrem.",
-        "przyklad": "Zrób z tego zdjęcia krótki film na Instagram."
-      },
-      {
-        "id": "find_faces",
-        "nazwa": "Znajdź osoby na zdjęciach",
-        "opis": "Znajduje twarze na zdjęciach i — na życzenie — układa razem zdjęcia tej samej osoby.",
-        "przyklad": "Rozdziel te dwieście zdjęć z wesela według osób."
-      },
-      {
-        "id": "convert_images",
-        "nazwa": "Przekonwertuj obraz",
-        "opis": "Zamienia obrazy na inny format i na życzenie składa je w jeden PDF.",
-        "przyklad": "Zamień te zdjęcia na PNG i złóż je w jeden PDF."
-      },
-      {
-        "id": "imagemagick",
-        "nazwa": "Obróbka na życzenie",
-        "opis": "Wykonuje na obrazie obróbkę, której nie obejmuje żadne inne narzędzie: przycięcie, obramowanie, sepię, zmianę rozmiaru, korektę barw.",
-        "przyklad": "Przytnij to zdjęcie do kwadratu i dodaj białą ramkę."
+        "id": "program-zdjecie-koloryzacja",
+        "nazwa": "Pokoloruj czarno-białe",
+        "opis": "Stare zdjęcie czarno-białe wraca w naturalnych kolorach.",
+        "przyklad": "Pokoloruj to zdjęcie dziadków z lat 50."
       }
     ]
   },
@@ -169,46 +92,34 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
     "opis": "Stos skanów, umów i faktur zamienia się w tekst, w którym da się szukać. Dokumenty rozdzielisz, złożysz na nowo i wyciągniesz z nich dane.",
     "narzedzia": [
       {
-        "id": "ocr_documents",
+        "id": "program-ocr",
         "nazwa": "Rozpoznaj tekst ze skanu",
-        "opis": "Rozpoznaje tekst w skanach PDF i na zdjęciach dokumentów, także po polsku.",
+        "opis": "Skan albo zdjęcie pisma staje się przeszukiwalnym PDF-em z polskim tekstem.",
         "przyklad": "Rozpoznaj tekst z tych skanów i zrób przeszukiwalny PDF."
       },
       {
-        "id": "enhance_document_scan",
-        "nazwa": "Popraw skan",
-        "opis": "Doprowadza skan albo zdjęcie dokumentu do postaci, z której da się czytać i rozpoznawać tekst.",
-        "przyklad": "Ten skan jest krzywy i szary — wyprostuj go i wybiel tło."
-      },
-      {
-        "id": "detect_document_boundaries",
-        "nazwa": "Rozdziel stos skanów",
-        "opis": "Znajduje w jednym PDF granice między dokumentami, gdy w stosie skanów leży kilka pism naraz.",
+        "id": "program-pdf",
+        "nazwa": "Połącz i podziel PDF",
+        "opis": "Strony łączysz, dzielisz, obracasz i porządkujesz, a stos skanów rozdzielasz na osobne pisma.",
         "przyklad": "Ten PDF to kilka dokumentów — podziel go i nazwij według treści."
       },
       {
-        "id": "pdf_merge",
-        "nazwa": "Połącz w jeden PDF",
-        "opis": "Łączy pliki w jeden PDF w podanej kolejności.",
-        "przyklad": "Połącz te faktury w jeden plik w kolejności dat."
+        "id": "program-dokument",
+        "nazwa": "Napisz dokument",
+        "opis": "Pismo, raport albo oferta powstaje jako DOCX albo PDF z Twoich materiałów.",
+        "przyklad": "Napisz pismo do ubezpieczyciela w DOCX na podstawie tych dokumentów."
       },
       {
-        "id": "pdf_split",
-        "nazwa": "Podziel PDF",
-        "opis": "Dzieli PDF na osobne pliki według zakresów stron, bez utraty jakości.",
-        "przyklad": "Wytnij z umowy strony 12–18."
+        "id": "program-sklad",
+        "nazwa": "Złóż dokument do druku",
+        "opis": "Oferta, broszura albo e-book dostaje jednolity skład, krój i układ strony.",
+        "przyklad": "Złóż z tego ofertę do druku, w jednym stylu i z naszym logo."
       },
       {
-        "id": "pdf_edit_pages",
-        "nazwa": "Poukładaj strony PDF",
-        "opis": "Porządkuje strony w PDF: zmienia ich kolejność, usuwa zbędne i obraca te położone bokiem.",
-        "przyklad": "Usuń z tego PDF-u puste strony i obróć te położone bokiem."
-      },
-      {
-        "id": "convert_documents",
-        "nazwa": "Przekonwertuj dokument",
-        "opis": "Zamienia dokument na inny format: na PDF, do edytora tekstu, do arkusza albo do prezentacji.",
-        "przyklad": "Zamień ten dokument Worda na PDF."
+        "id": "program-tlumaczenie",
+        "nazwa": "Przetłumacz dokument",
+        "opis": "Dokument wraca w innym języku z zachowanym układem, tabelami i numeracją.",
+        "przyklad": "Przetłumacz tę instrukcję na angielski, zachowaj układ."
       },
       {
         "id": "extract_text",
@@ -223,46 +134,10 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "przyklad": "Pokaż mi strony 3–5 tego dokumentu."
       },
       {
-        "id": "write_document",
-        "nazwa": "Napisz dokument",
-        "opis": "Zapisuje przygotowaną treść jako gotowy plik: raport, podsumowanie, pismo, zestawienie.",
-        "przyklad": "Napisz pismo do ubezpieczyciela w DOCX na podstawie tych dokumentów."
-      },
-      {
-        "id": "translate_document",
-        "nazwa": "Przetłumacz dokument",
-        "opis": "Tłumaczy dokument na inny język i zostawia układ na miejscu.",
-        "przyklad": "Przetłumacz tę instrukcję na angielski, zachowaj układ."
-      },
-      {
         "id": "check_grammar",
         "nazwa": "Sprawdź tekst",
         "opis": "Sprawdza polską pisownię, gramatykę, interpunkcję i styl, zanim tekst pójdzie dalej.",
         "przyklad": "Sprawdź ten tekst przed wysłaniem."
-      },
-      {
-        "id": "typeset_document",
-        "nazwa": "Złóż dokument do druku",
-        "opis": "Składa dokument do druku tak, żeby wyglądał zawodowo, a nie jak wydruk z edytora tekstu.",
-        "przyklad": "Złóż z tego ofertę do druku, w jednym stylu i z naszym logo."
-      },
-      {
-        "id": "convert_text_format",
-        "nazwa": "Zmień format tekstu",
-        "opis": "Zamienia tekst w książkę do czytnika, plik dla wydawnictwa albo czysty zapis do dalszej pracy.",
-        "przyklad": "Zrób z tego tekstu e-booka do czytnika."
-      },
-      {
-        "id": "analyze_document_structure",
-        "nazwa": "Rozbierz dokument na części",
-        "opis": "Rozbiera dokument na części i odtwarza z niego tabele jako dane, a nie jako obrazek.",
-        "przyklad": "Wyciągnij z tej umowy tabelę z terminami, nie sam tekst."
-      },
-      {
-        "id": "read_document_aloud",
-        "nazwa": "Przeczytaj dokument na głos",
-        "opis": "Czyta cały dokument na głos po polsku i zapisuje to jako plik dźwiękowy.",
-        "przyklad": "Przeczytaj mi ten raport na głos, posłucham w samochodzie."
       }
     ]
   },
@@ -424,88 +299,40 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
     "opis": "Nagranie wraca jako tekst z napisami i czasem każdego słowa. Ze zdjęć i klipów powstaje gotowy film, a z opisu — piosenka, lektor albo animacja.",
     "narzedzia": [
       {
-        "id": "video_compose",
+        "id": "program-film",
         "nazwa": "Złóż film ze zdjęć i klipów",
-        "opis": "Składa gotowy film ze zdjęć i klipów: filmik promocyjny, zapowiedź, portfolio, rolkę na media społecznościowe.",
+        "opis": "Ze zdjęć i klipów powstaje film z przejściami, napisami, lektorem i muzyką — też pionowy na rolki.",
         "przyklad": "Złóż z tych dziesięciu zdjęć filmik promocyjny 9:16 z napisami i spokojnym podkładem."
       },
       {
-        "id": "audio_compose",
-        "nazwa": "Złóż spot albo intro dźwiękowe",
-        "opis": "Składa gotowy materiał dźwiękowy: spot radiowy, intro do podcastu, zapowiedź, wiadomość głosową z podkładem.",
-        "przyklad": "Zrób spot radiowy: trzy zdania lektora i muzyka w tle."
-      },
-      {
-        "id": "generate_music",
+        "id": "program-muzyka",
         "nazwa": "Skomponuj utwór",
-        "opis": "Komponuje utwór z opisu stylu: piosenkę z wokalem po polsku (albo w innym języku), podkład instrumentalny, dżingiel, tło do filmu lub podcastu (ACE-Step 1.5).",
+        "opis": "Piosenka z polskim wokalem, podkład albo dżingiel powstaje z opisu stylu i tekstu.",
         "przyklad": "Skomponuj minutową piosenkę o naszej kawiarni: pop, gitara akustyczna, damski wokal."
       },
       {
-        "id": "voice_over",
+        "id": "program-lektor",
         "nazwa": "Nagraj lektora",
-        "opis": "Nagrywa lektora po polsku z tekstu: ścieżkę do filmu, spot, zapowiedź, instrukcję, nagranie na infolinię (Chatterbox Multilingual).",
+        "opis": "Tekst wraca jako nagranie polskiego lektora gotowe pod film, spot albo podcast.",
         "przyklad": "Nagraj lektora do tego tekstu reklamy, spokojnie, pod film na YouTube."
       },
       {
-        "id": "master_audio",
-        "nazwa": "Mastering nagrania",
-        "opis": "Robi mastering nagrania pod platformę docelową: wyrównuje głośność do normy (Spotify i YouTube −14 LUFS, podcast −16, radio i telewizja −23 według EBU R128), pilnuje szczytów (true peak ≤ −1 dBTP) i podaje raport pomiarów przed i po.",
-        "przyklad": "Przygotuj ten utwór do wysłania na Spotify."
+        "id": "program-transkrypcja",
+        "nazwa": "Spisz nagranie",
+        "opis": "Nagranie wraca jako tekst z podziałem na osoby i czasem każdego słowa, także jako napisy.",
+        "przyklad": "Spisz ten wywiad i zaznacz, kto mówi."
       },
       {
-        "id": "cut_silence",
-        "nazwa": "Wytnij ciszę z nagrania",
-        "opis": "Wycina z nagrania ciszę i przestoje: pauzy w wykładzie, martwe chwile w podcaście, czekanie na nagraniu ekranu.",
-        "przyklad": "Wytnij ciszę i przestoje z nagrania wykładu."
+        "id": "program-nagranie",
+        "nazwa": "Oczyść i przytnij nagranie",
+        "opis": "Szum znika, cisza zostaje wycięta, a głośność pasuje do Spotify, YouTube albo podcastu.",
+        "przyklad": "W tym nagraniu słychać szum — wyczyść je i przygotuj pod Spotify."
       },
       {
-        "id": "transcribe_audio",
-        "nazwa": "Przepisz nagranie",
-        "opis": "Zamienia mowę z nagrania audio albo wideo w tekst ze znacznikami czasu.",
-        "przyklad": "Zamień to nagranie w notatkę ze spotkania."
-      },
-      {
-        "id": "transcribe_speakers",
-        "nazwa": "Spisz rozmowę co do słowa",
-        "opis": "Spisuje nagranie rozmowy z czasem każdego słowa.",
-        "przyklad": "Spisz ten wywiad z czasem każdego słowa, potrzebuję dokładnych napisów."
-      },
-      {
-        "id": "media_process",
-        "nazwa": "Przetwórz audio i wideo",
-        "opis": "Tnie, konwertuje i odchudza nagrania dźwiękowe oraz filmy.",
-        "przyklad": "Wytnij z nagrania fragment 00:30–02:00 i zapisz jako MP3."
-      },
-      {
-        "id": "clean_audio",
-        "nazwa": "Oczyść nagranie",
-        "opis": "Usuwa z nagrania mowy szum, wiatr, brum i pogłos.",
-        "przyklad": "W tym nagraniu słychać szum — wyczyść je przed spisaniem."
-      },
-      {
-        "id": "split_audio_tracks",
+        "id": "program-sciezki",
         "nazwa": "Rozdziel ścieżki utworu",
-        "opis": "Rozdziela nagranie muzyczne na osobne ścieżki: wokal, perkusja, bas i reszta albo sam wokal i podkład.",
+        "opis": "Z utworu wychodzi osobno wokal, perkusja, bas i reszta.",
         "przyklad": "Wyciągnij z tego utworu sam wokal."
-      },
-      {
-        "id": "edit_subtitles",
-        "nazwa": "Popraw napisy",
-        "opis": "Naprawia gotowy plik napisów SRT, gdy rozjeżdżają się z obrazem albo mają uszkodzony zapis.",
-        "przyklad": "Te napisy spóźniają się o dwie sekundy — popraw czasy."
-      },
-      {
-        "id": "video_to_gif",
-        "nazwa": "Zrób GIF z filmu",
-        "opis": "Składa GIF z fragmentu filmu w jakości, jakiej nie daje zwykła konwersja.",
-        "przyklad": "Zrób GIF-a z fragmentu 00:10–00:15 tego filmu."
-      },
-      {
-        "id": "animate_explainer",
-        "nazwa": "Zrób animację wyjaśniającą",
-        "opis": "Robi krótką animację, która tłumaczy rzecz trudną do opisania słowami.",
-        "przyklad": "Wytłumacz mi na animacji, jak działa procent składany."
       }
     ]
   },
@@ -537,12 +364,6 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "nazwa": "Materiał na stronę",
         "opis": "Wstawia materiał z biblioteki serwera do szkicu strony użytkownika: ilustrację, wzór tła, plik animowanego tła, dźwięk.",
         "przyklad": "Wstaw na stronę animowane tło zamiast płaskiego koloru."
-      },
-      {
-        "id": "site_fonts_local",
-        "nazwa": "Kroje strony z serwera",
-        "opis": "Przenosi kroje pisma Twojej strony z serwerów Google na serwer Danaco.",
-        "przyklad": "Przenieś kroje mojej strony z Google na nasz serwer."
       },
       {
         "id": "site_vendor_assets",
@@ -599,21 +420,21 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "przyklad": "Zdejmij tę stronę z sieci."
       },
       {
-        "id": "web_audit",
+        "id": "program-strona-audyt",
         "nazwa": "Zbadaj stronę WWW",
-        "opis": "Sprawdza gotową stronę pod kątem dostępności, szybkości i widoczności w wyszukiwarkach.",
+        "opis": "Szybkość, SEO i dostępność strony sprawdzone, z listą usterek do poprawy.",
         "przyklad": "Sprawdź, czy moja strona nie ma błędów dostępności."
       },
       {
-        "id": "web_screenshot",
+        "id": "program-strona-zrzut",
         "nazwa": "Zrób zrzut strony",
-        "opis": "Robi zrzut strony i pokazuje go w rozmowie, zamiast zgadywać, jak strona wygląda.",
+        "opis": "Strona pokazana tak, jak zobaczy ją odwiedzający — na telefonie, tablecie i komputerze.",
         "przyklad": "Pokaż, jak moja strona wygląda na telefonie."
       },
       {
-        "id": "site_optimize_assets",
+        "id": "program-strona-odchudzanie",
         "nazwa": "Odchudź pliki strony",
-        "opis": "Odchudza pliki graficzne strony, nie zmieniając jej wyglądu.",
+        "opis": "Zdjęcia i grafiki strony tracą zbędne kilobajty bez widocznej zmiany, więc strona ładuje się szybciej.",
         "przyklad": "Strona wolno się ładuje — odchudź zdjęcia."
       }
     ]
@@ -679,9 +500,9 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "przyklad": "Załóż mi panel zamówień z gotowego szablonu i przebierz go w moją markę."
       },
       {
-        "id": "code_check",
+        "id": "program-kod-kontrola",
         "nazwa": "Sprawdź jakość kodu",
-        "opis": "Przegląda projekt i wypisuje błędy, podatności oraz hasła zostawione wprost w kodzie.",
+        "opis": "Podatności, wpisane w kod hasła, znane luki bibliotek, powtórzenia i literówki w projekcie.",
         "przyklad": "Przejrzyj ten projekt pod kątem błędów i podatności."
       },
       {
@@ -737,4 +558,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   }
 ];
 
-export const LICZBA_NARZEDZI = 110;
+/** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */
+export const LICZBA_NARZEDZI = 80;
+/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */
+export const LICZBA_PROGRAMOW = 537;

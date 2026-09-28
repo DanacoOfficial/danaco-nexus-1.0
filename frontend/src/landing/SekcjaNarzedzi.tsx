@@ -5,7 +5,7 @@
 // nagrania z pakietu motion/stany — nic tu nie jest przepisane ręcznie ani obiecane na wyrost.
 
 import { useEffect, useRef, useState } from "react";
-import { DZIEDZINY, LICZBA_NARZEDZI } from "../dane/narzedzia";
+import { DZIEDZINY, LICZBA_NARZEDZI, LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
 import { Naglowek, Sekcja } from "./sekcje";
@@ -38,7 +38,7 @@ export function SekcjaNarzedzi() {
       <Naglowek
         nad="Zakres"
         tytul="Dziesięć dziedzin. Jedna rozmowa."
-        akapit={`Nexus ma ${LICZBA_NARZEDZI} narzędzi w dziesięciu dziedzinach. Projektuje grafikę od zera, prowadzi badanie ze źródłami, odpisuje na pocztę i pilnuje terminarza. Publikuje stronę pod adresem /s/nazwa-strony/ i sięga do plików na Twoim komputerze. Narzędzia dobiera sam — Ty piszesz jednym zdaniem, co ma powstać.`}
+        akapit={`Nexus ma ${LICZBA_NARZEDZI} narzędzi i możliwości w dziesięciu dziedzinach, a pracę na plikach wykonuje sam, ${LICZBA_PROGRAMOW} programami serwera. Projektuje grafikę od zera, prowadzi badanie ze źródłami, odpisuje na pocztę i pilnuje terminarza. Publikuje stronę pod adresem /s/nazwa-strony/ i sięga do plików na Twoim komputerze. Programy dobiera sam — Ty piszesz jednym zdaniem, co ma powstać.`}
       />
 
       <div ref={element} className="mt-12 grid gap-8 lg:grid-cols-[22rem_1fr] lg:items-start">

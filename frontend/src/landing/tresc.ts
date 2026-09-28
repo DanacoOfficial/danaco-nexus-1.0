@@ -1,13 +1,13 @@
 // Treść strony produktu. Źródło: landing/LANDING_PAGE_SPEC.md, rozdz. 7 (dokument wiążący).
 
 // Liczba narzędzi pochodzi z rejestru agenta — wpisana ręcznie rozjechałaby się z aplikacją.
-import { LICZBA_NARZEDZI } from "../dane/narzedzia";
+import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 
 export const HERO_FAKTY = [
   // Pierwsza kapsuła niesie główny przekaz strony — ma stać w pierwszym ekranie,
   // a nie dopiero w sekcji różnic w połowie strony.
   "Opisujesz wynik, dostajesz plik",
-  `${LICZBA_NARZEDZI} narzędzi w jednej rozmowie`,
+  `${LICZBA_PROGRAMOW} programów w jednej rozmowie`,
   "Wejście bez rejestracji",
   "Pliki do 2 GB",
   "Windows, Android, iPhone",
@@ -314,7 +314,7 @@ export const GWARANCJE = [
   },
   {
     tytul: "Zamknięty zestaw uprawnień",
-    opis: `Agent sięga wyłącznie po ${LICZBA_NARZEDZI} narzędzi zarejestrowanych w Nexusie i pracuje w Twojej przestrzeni. Do cudzych kont nie ma wstępu. Do sieci wychodzi wtedy, gdy poprosisz o zbadanie tematu.`,
+    opis: `Agent sięga wyłącznie po narzędzia Nexusa i programy serwera uruchamiane w odizolowanej piaskownicy, i pracuje w Twojej przestrzeni. Do cudzych kont nie ma wstępu. Do sieci wychodzi wtedy, gdy poprosisz o zbadanie tematu.`,
   },
   {
     tytul: "Bezpieczne logowanie",
@@ -323,7 +323,7 @@ export const GWARANCJE = [
 ];
 
 export const LICZBY = [
-  { liczba: String(LICZBA_NARZEDZI), podpis: "narzędzi w rejestrze agenta" },
+  { liczba: String(LICZBA_PROGRAMOW), podpis: "programów serwera do pracy agenta" },
   { liczba: "2 GB", podpis: "największy plik" },
   { liczba: "6 h", podpis: "najdłuższe zadanie badawcze" },
   // Wcześniej stała tu liczba głosów czytających. Katalog głosów pobiera się z usługi mowy
@@ -338,7 +338,7 @@ export const LICZBY = [
 export const ROZNICE = [
   {
     tytul: "Kończy gotowym plikiem",
-    opis: `Zamiast opisu „jak to zrobić” dostajesz PDF, DOCX, XLSX, archiwum ZIP albo poprawione zdjęcie. Pracę wykonuje ${LICZBA_NARZEDZI} narzędzi Nexusa.`,
+    opis: `Zamiast opisu „jak to zrobić” dostajesz PDF, DOCX, XLSX, archiwum ZIP albo poprawione zdjęcie. Pracę wykonuje agent ${LICZBA_PROGRAMOW} programami serwera.`,
   },
   {
     tytul: "Pamięta Twoje pliki",

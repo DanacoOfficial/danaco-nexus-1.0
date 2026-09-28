@@ -100,13 +100,12 @@ def test_diagnostyka_widzi_sprzecznosc_licencji_ze_sprzedaza(monkeypatch: pytest
     monkeypatch.setenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ", "sk_test_licencja")
     probna = check_licencje_narzedzi(ustawienia)
     assert probna.ok is True
-    assert "trybie próbnym" in probna.detail and "find_faces" in probna.detail
+    assert "trybie próbnym" in probna.detail and "run_program" in probna.detail
 
     # Klucz produkcyjny: czerwone światło wraca samo, bez niczyjej zmiany w kodzie.
     monkeypatch.setenv("NEXUS_PLATNOSCI_STRIPE_KLUCZ", "sk_live_licencja")
     ze_sprzedaza = check_licencje_narzedzi(ustawienia)
     assert ze_sprzedaza.ok is False
-    assert "find_faces" in ze_sprzedaza.detail
     # Uruchamianie programów serwera sięga też po modele niekomercyjne (XTTS-v2, F5-TTS…).
     assert "run_program" in ze_sprzedaza.detail
 
@@ -116,14 +115,14 @@ def test_diagnostyka_widzi_sprzecznosc_licencji_ze_sprzedaza(monkeypatch: pytest
     monkeypatch.setenv("NEXUS_LICENCJE_PRZYJETE", ",".join(NARZEDZIA_NIEKOMERCYJNE))
     przyjete = check_licencje_narzedzi(Settings())
     assert przyjete.ok is True
-    assert "decyzją właściciela" in przyjete.detail and "find_faces" in przyjete.detail
+    assert "decyzją właściciela" in przyjete.detail and "run_program" in przyjete.detail
 
     # Decyzja obejmuje nazwane narzędzie, nie całą kategorię: wpis o czymś innym
     # nie może wyciszyć sprzeczności, której właściciel nie widział.
     monkeypatch.setenv("NEXUS_LICENCJE_PRZYJETE", "inne_narzedzie")
     obce = check_licencje_narzedzi(Settings())
     assert obce.ok is False
-    assert "find_faces" in obce.detail
+    assert "run_program" in obce.detail
 
 
 def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path) -> None:

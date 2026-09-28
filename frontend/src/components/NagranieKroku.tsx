@@ -9,7 +9,7 @@
 // „Możliwości”, a narzędzie bez własnej animacji pokazuje sam wiersz kroku.
 
 import { useEffect, useRef } from "react";
-import { animacjaNarzedzia } from "../modules/mozliwosci/ruch";
+import { animacjaKroku } from "../modules/mozliwosci/ruch";
 import { ograniczonyRuch } from "../preferencje";
 import "../ruch/stany/narzedzia.js";
 import "../ruch/stany/stany.css";
@@ -17,9 +17,9 @@ import { NexusRuch } from "../ruch/stany/ruch.js";
 
 const ROZMIAR = 160;
 
-export function NagranieKroku({ narzedzie }: { narzedzie: string }) {
+export function NagranieKroku({ narzedzie, program }: { narzedzie: string; program?: string }) {
   const miejsce = useRef<HTMLDivElement>(null);
-  const animacja = animacjaNarzedzia(narzedzie);
+  const animacja = animacjaKroku(narzedzie, program);
 
   useEffect(() => {
     const element = miejsce.current;

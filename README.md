@@ -139,58 +139,40 @@ Szczegóły, w tym cofanie i hasło do przedsionka: [`deploy/wydania/README.md`]
 
 ## Narzędzia agenta
 
-Rejestr `backend/nexus/tools/` liczy **110 narzędzi**. Claude sam decyduje, których użyć
-i z jakimi parametrami; wbudowane narzędzia CLI są wyłączone.
+Agent pracuje **programami serwera**, a nie gotowcami (decyzja właściciela z 28.09.2026). Pełny
+wykaz ok. 540 programów z opisem i przykładem wywołania ma w instrukcji, budowanej przy każdym
+zadaniu z katalogu `/danaco/programy/katalog/rejestr`. Każdy program uruchamia przez `run_program`:
+w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez pośrednika (bez dostępu do
+usług serwera). Zasady, które wcześniej siedziały w nakładkach, czyli kolejka ciężkich modeli,
+zgody, oznaczanie treści AI i licencje, opisuje [`docs/LUKA-NARZEDZI.md`](docs/LUKA-NARZEDZI.md).
 
-Wykaz nie jest przepisywany ręcznie w trzech miejscach. `frontend/scripts/narzedzia.py`
-czyta ten sam rejestr i wypisuje `frontend/src/dane/narzedzia.ts` (dziesięć dziedzin, polska
-nazwa, zdanie opisu i przykładowe polecenie). Z tego pliku korzystają: sekcja „Dziewięć
-dziedzin” na stronie produktu, strona `/portal/narzedzia` i moduł „Narzędzia” w aplikacji.
-Nowe narzędzie bez przypisanej dziedziny i polskiej nazwy zatrzymuje budowę — dzięki temu
-witryna nie może obiecać czegoś, czego agent nie ma, ani przemilczeć tego, co doszło.
+Rejestr `backend/nexus/tools/` ma 70 narzędzi, z czego agent widzi 56. Są to integracje i stan
+(poczta, kalendarz, chmura, baza wiedzy, sieć i przeglądarka, strony z wersjami, komputer
+użytkownika), „oczy” modelu (`inspect_files`, `view_pages`, `extract_text`), katalogi zasobów
+oraz `server_programs` i `run_program`. Kilka narzędzi zostało w kodzie ukrytych przed agentem
+(`nexus.tools.UKRYTE_PRZED_AGENTEM`), bo wołają je wprost moduł „Obrazy”, moduł „Tłumacz”
+i pokaz dla gości.
 
-Agent ma do użycia wszystkie programy serwera (ponad 500): najważniejsze przez narzędzia dedykowane, a każdy inny przez `run_program` — w piaskownicy bez sieci, na kopiach plików z rozmowy; spis z przykładami wywołań daje `server_programs`. Które programy zasługują na narzędzie dedykowane, które mają zastrzeżenia (licencje, zgody) i czego `run_program` nie uruchamia: [`docs/LUKA-NARZEDZI.md`](docs/LUKA-NARZEDZI.md). Programy dołożone na serwer, a jeszcze nierozpatrzone, wypisuje diagnostyka (kontrola „programy serwera”) i bramka budowy; po decyzji stan przeglądu zapisuje `python -m nexus.programy_serwera --zapisz`.
+Wykaz nie jest przepisywany ręcznie w trzech miejscach. `frontend/scripts/narzedzia.py` czyta
+rejestr (narzędzia widoczne dla agenta) i dopisuje możliwości, które agent wykonuje programami,
+np. „Wytnij z tła”, „Spisz nagranie” — bez nazw programów. Wynik trafia do
+`frontend/src/dane/narzedzia.ts` (dziesięć dziedzin, polska nazwa, zdanie opisu i przykładowe
+polecenie). Korzystają z niego strona produktu, `/portal/narzedzia` i moduł „Narzędzia”
+w aplikacji. Nowe narzędzie bez dziedziny i polskiej nazwy zatrzymuje budowę.
 
-### Rdzeń: pliki, dokumenty, obraz, dźwięk
+### Rdzeń: pliki, programy, chmura, wiedza
 
 | Narzędzie | Działanie | Technologia |
 |---|---|---|
 | `inspect_files` | Rodzaj pliku, strony, warstwa tekstowa, metryki jakości obrazu, parametry audio/wideo, zawartość ZIP | PyMuPDF, OpenCV, FFprobe |
 | `view_pages` | Podgląd stron PDF/DOCX/XLSX/PPTX i obrazów dla modelu | PyMuPDF, LibreOffice |
 | `extract_text` | Tekst z PDF i dokumentów biurowych | PyMuPDF, Apache Tika |
-| `ocr_documents` | OCR wsadowy, przeszukiwalny PDF (wygląd bez zmian), TXT, DOCX | Tesseract, reportlab, pikepdf |
-| `enhance_document_scan` | Perspektywa, prostowanie, odszumianie, wyrównanie oświetlenia, krawędzie skanu, czerń-biel | OpenCV, unpaper |
-| `enhance_photo` | Balans bieli, ekspozycja, cienie/światła, kontrast, nasycenie, wyostrzenie, proste piony | OpenCV |
-| `retouch_portrait` | Naturalny retusz portretu | OpenCV |
-| `upscale_image` | Powiększanie i rekonstrukcja szczegółów (AI) | Real-ESRGAN (Vulkan na CPU) |
-| `imagemagick` | Dowolna obróbka z bezpiecznej listy operatorów | ImageMagick |
-| `convert_images` | Konwersje formatów, łączenie obrazów w PDF | Pillow |
-| `convert_documents` | DOC/DOCX/XLSX/PPTX/ODT/RTF/HTML ⇄ PDF itd., SVG → PDF/PNG | LibreOffice, Inkscape |
-| `design_vector` | Projekt grafiki od zera (logo, plakat, okładka, ikona, infografika): SVG pisany przez model, wynik jako PNG, SVG i PDF do druku | Inkscape |
-| `design_compose` | Skład kadru z warstw (baner, post, miniatura, kolaż) z pozycją, skalą, kryciem i warstwą wektorową na wierzchu | Pillow, Inkscape |
-| `colorize_photo` | Koloryzacja zdjęć czarno-białych i sepiowych; barwy nadawane od nowa na podstawie treści kadru | DDColor (CPU) |
-| `animate_photo` | Zdjęcie → krótki film z paralaksą 2.5D: mapa głębi rozdziela plany, kamera przesuwa się nad kadrem | Depth Anything V2, LaMa, FFmpeg |
-| `clean_audio` | Usunięcie szumu, wiatru, brumu i pogłosu z nagrania mowy (także ze ścieżki filmu) | DeepFilterNet 3 |
-| `split_audio_tracks` | Rozdzielenie utworu na wokal, perkusję, bas i resztę — albo na wokal i podkład | Demucs (htdemucs) |
-| `generate_image` | Obraz z opisu: zdjęcie produktu, scena, tło, ilustracja; przedmiot ze zdjęcia wzorcowego w nowej scenie; do 4 wariantów | `danaco-obraz`: Z-Image-Turbo, FLUX.2 klein 4B, Qwen-Image (CPU) |
-| `generate_music` | Piosenka z wokalem po polsku, podkład, dżingiel; do 3 wariantów | `danaco-muzyka`: ACE-Step 1.5 turbo (CPU) |
-| `voice_over` | Lektor po polsku z tekstu, liczby i daty słownie, głośność pod internet albo emisję | `danaco-lektor`: Chatterbox Multilingual V3 |
-| `master_audio` | Mastering pod platformę (−14, −16, −23 LUFS, true peak ≤ −1 dBTP), dopasowanie do utworu wzorcowego, raport | `danaco-mastering`: FFmpeg, Matchering |
-| `print_ready_pdf` | PDF/X-4 lub X-1a w CMYK drukarni (FOGRA39/51/52), spady, kontrola krojów i rozdzielczości | `danaco-druk`: Ghostscript, pikepdf (w piaskownicy) |
-| `render_diagram` | Diagram z kodu: architektura, proces, sekwencja, Gantt, mapa myśli, UML → SVG, PNG, PDF | D2, Mermaid, PlantUML, librsvg (w piaskownicy) |
-| `cut_silence` | Wycięcie ciszy i przestojów z nagrania albo filmu | auto-editor |
-| `server_programs` | Spis programów serwera: do czego służy program, kiedy go używać, przykład wywołania, droga dostępu | katalog `/danaco/programy/katalog` |
-| `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy; pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap bez sieci, `xvfb-run` dla programów okienkowych |
-| `write_document` | Raporty i pisma przygotowane przez asystenta (DOCX, PDF, MD, TXT, XLSX, CSV) | python-docx, LibreOffice |
-| `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool |
-| `pdf_split`, `pdf_merge`, `pdf_edit_pages` | Podział, łączenie, kolejność, obrót i usuwanie stron | PyMuPDF |
-| `detect_document_boundaries` | Wykrywanie granic dokumentów w wielodokumentowym PDF | PyMuPDF, Tesseract |
-| `media_process` | Konwersja, wycinanie, kompresja, normalizacja głośności, klatka podglądu | FFmpeg |
-| `transcribe_audio` | Transkrypcja mowy z audio i wideo, napisy SRT/VTT | faster-whisper (Whisper) |
+| `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `/danaco/programy/katalog` |
+| `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, pośrednik sieci, `xvfb-run` dla programów okienkowych |
+| `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool (usługa serwera) |
 | `cloud_browse`, `cloud_import`, `cloud_save` | Pliki w chmurze osobistej: przeglądanie, pobieranie, zapis wyników | Nextcloud (WebDAV) |
 | `create_archive`, `extract_archive` | Archiwa ZIP (z ochroną przed zip-slip i bombami ZIP) | zipfile |
 | `index_documents`, `search_documents` | Indeksowanie i wyszukiwanie semantyczne dokumentów | Qdrant, fastembed |
-| `remove_background`, `change_background`, `erase_objects` | Usuwanie i zmiana tła, gumka obiektów | rembg, OpenCV |
 
 ### Moduły: wiedza, poczta, kalendarz, strony, tłumaczenie, komputer
 
@@ -202,7 +184,6 @@ Agent ma do użycia wszystkie programy serwera (ponad 500): najważniejsze przez
 | `mail_list`, `mail_search`, `mail_read`, `mail_draft`, `mail_send` | Skrzynka: przegląd, wyszukiwanie, odczyt, szkic, wysyłka po zatwierdzeniu | Poczta |
 | `calendar_list`, `calendar_create`, `calendar_update`, `calendar_delete` | Terminy i spotkania | Kalendarz |
 | `site_list`, `site_read_file`, `site_write_file`, `site_import_file`, `site_delete_file`, `site_save_version`, `site_publish`, `site_unpublish` | Twórca stron: pliki, wersje, publikacja | Strony |
-| `translate_document` | Tłumaczenie dokumentu z zachowaniem układu | Tłumacz |
 | `pc_info`, `pc_find_files`, `pc_read_file`, `pc_screenshot` | Odczyt stanu komputera użytkownika przez Nexus Desktop | Pulpit |
 | `pc_powershell` | Polecenie systemowe na komputerze użytkownika — zawsze po jego zatwierdzeniu i monicie UAC | Pulpit |
 

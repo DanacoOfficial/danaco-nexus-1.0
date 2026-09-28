@@ -27,28 +27,24 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "Projektowanie grafiki",
         "Logo, plakat, ulotka, ikona, baner i post powstają od zera, w rozmowie. "
         "Dostajesz plik wektorowy do dalszej edycji i PDF gotowy do druku.",
-        ("design_vector", "design_compose", "generate_image", "render_diagram", "print_ready_pdf", "icon_find",
-         "render_lottie", "lottie_library", "asset_library"),
+        ("program-grafika-wektorowa", "program-obraz-z-opisu", "program-diagram", "program-druk",
+         "icon_find", "asset_library"),
     ),
     (
         "zdjecia",
         "Zdjęcia i obrazy",
         "Zdjęcie wraca poprawione, powiększone albo bez tła. "
         "Niczego nie instalujesz i nie uczysz się programu graficznego.",
-        ("enhance_photo", "retouch_portrait", "restore_faces", "upscale_image",
-         "colorize_photo", "remove_background", "change_background", "erase_objects",
-         "inpaint_photo", "blur_background_by_depth", "depth_map", "animate_photo", "find_faces",
-         "convert_images", "imagemagick"),
+        ("program-zdjecie-korekta", "program-zdjecie-tlo", "program-zdjecie-powieksz",
+         "program-zdjecie-twarze", "program-zdjecie-koloryzacja"),
     ),
     (
         "dokumenty",
         "Dokumenty i PDF",
         "Stos skanów, umów i faktur zamienia się w tekst, w którym da się szukać. "
         "Dokumenty rozdzielisz, złożysz na nowo i wyciągniesz z nich dane.",
-        ("ocr_documents", "enhance_document_scan", "detect_document_boundaries", "pdf_merge",
-         "pdf_split", "pdf_edit_pages", "convert_documents", "extract_text", "view_pages",
-         "write_document", "translate_document", "check_grammar", "typeset_document",
-         "convert_text_format", "analyze_document_structure", "read_document_aloud"),
+        ("program-ocr", "program-pdf", "program-dokument", "program-sklad", "program-tlumaczenie",
+         "extract_text", "view_pages", "check_grammar"),
     ),
     (
         "wiedza",
@@ -72,19 +68,18 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "Dźwięk i wideo",
         "Nagranie wraca jako tekst z napisami i czasem każdego słowa. "
         "Ze zdjęć i klipów powstaje gotowy film, a z opisu — piosenka, lektor albo animacja.",
-        ("video_compose", "audio_compose", "generate_music", "voice_over", "master_audio", "cut_silence",
-         "transcribe_audio", "transcribe_speakers", "media_process", "clean_audio",
-         "split_audio_tracks", "edit_subtitles", "video_to_gif", "animate_explainer"),
+        ("program-film", "program-muzyka", "program-lektor", "program-transkrypcja",
+         "program-nagranie", "program-sciezki"),
     ),
     (
         "strony",
         "Strony internetowe",
         "Opisujesz stronę, oglądasz szkic i sam zatwierdzasz publikację. "
         "Każdą wersję da się zapisać i cofnąć.",
-        ("site_kit_catalog", "site_from_kit", "site_from_template", "asset_to_site", "site_fonts_local", "site_vendor_assets",
+        ("site_kit_catalog", "site_from_kit", "site_from_template", "asset_to_site", "site_vendor_assets",
          "site_list", "site_read_file", "site_write_file",
          "site_import_file", "site_delete_file", "site_save_version", "site_publish", "site_unpublish",
-         "web_audit", "web_screenshot", "site_optimize_assets"),
+         "program-strona-audyt", "program-strona-zrzut", "program-strona-odchudzanie"),
     ),
     (
         "pliki",
@@ -99,7 +94,7 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "Aplikacje i kod",
         "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. "
         "Obok stoi kontrola jakości kodu i ponad 500 programów serwera do użycia na Twoich plikach.",
-        ("app_templates", "app_from_template", "code_check", "server_programs", "run_program"),
+        ("app_templates", "app_from_template", "program-kod-kontrola", "server_programs", "run_program"),
     ),
     (
         "komputer",
@@ -110,9 +105,136 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
     ),
 ]
 
+# Możliwości, które agent wykonuje sam programami serwera (``run_program``) — od 28.09.2026 nie
+# ma na nie gotowców w rejestrze. Katalog mówi, co człowiek dostaje, a nie na czym to stoi:
+# nazwy programów nie wychodzą do klienta (``backend/tests/test_tozsamosc.py``).
+# Identyfikator → (nazwa, opis).
+MOZLIWOSCI_PROGRAMOW: dict[str, tuple[str, str]] = {
+    "program-grafika-wektorowa": (
+        "Zaprojektuj grafikę",
+        "Logo, znak, plakat, ulotka i wizytówka powstają jako grafika wektorowa do dalszej edycji i druku.",
+    ),
+    "program-obraz-z-opisu": (
+        "Wygeneruj obraz z opisu",
+        "Zdjęcie produktu, scena, tło albo ilustracja powstają z opisu, w kilku wariantach do wyboru.",
+    ),
+    "program-diagram": (
+        "Narysuj diagram",
+        "Schemat procesu, struktura firmy albo architektura systemu powstaje z opisu jako plik wektorowy.",
+    ),
+    "program-druk": (
+        "Plik dla drukarni",
+        "PDF do druku dostaje profil CMYK, spady i kontrolę krojów oraz rozdzielczości.",
+    ),
+    "program-zdjecie-korekta": (
+        "Popraw zdjęcie",
+        "Balans bieli, ekspozycja, kontrast i ostrość — zdjęcie wraca naturalne, bez przesadnego efektu.",
+    ),
+    "program-zdjecie-tlo": (
+        "Wytnij z tła",
+        "Produkt albo osoba wraca bez tła, z przezroczystością, gotowa do sklepu i ogłoszenia.",
+    ),
+    "program-zdjecie-powieksz": (
+        "Powiększ obraz",
+        "Małe albo rozmyte zdjęcie wraca kilkukrotnie większe i ostre, także do druku.",
+    ),
+    "program-zdjecie-twarze": (
+        "Odtwórz twarze na zdjęciu",
+        "Rozmyte twarze na starym zdjęciu wracają wyraźne, bez zmiany rysów.",
+    ),
+    "program-zdjecie-koloryzacja": (
+        "Pokoloruj czarno-białe",
+        "Stare zdjęcie czarno-białe wraca w naturalnych kolorach.",
+    ),
+    "program-ocr": (
+        "Rozpoznaj tekst ze skanu",
+        "Skan albo zdjęcie pisma staje się przeszukiwalnym PDF-em z polskim tekstem.",
+    ),
+    "program-pdf": (
+        "Połącz i podziel PDF",
+        "Strony łączysz, dzielisz, obracasz i porządkujesz, a stos skanów rozdzielasz na osobne pisma.",
+    ),
+    "program-dokument": (
+        "Napisz dokument",
+        "Pismo, raport albo oferta powstaje jako DOCX albo PDF z Twoich materiałów.",
+    ),
+    "program-sklad": (
+        "Złóż dokument do druku",
+        "Oferta, broszura albo e-book dostaje jednolity skład, krój i układ strony.",
+    ),
+    "program-tlumaczenie": (
+        "Przetłumacz dokument",
+        "Dokument wraca w innym języku z zachowanym układem, tabelami i numeracją.",
+    ),
+    "program-film": (
+        "Złóż film ze zdjęć i klipów",
+        "Ze zdjęć i klipów powstaje film z przejściami, napisami, lektorem i muzyką — też pionowy na rolki.",
+    ),
+    "program-muzyka": (
+        "Skomponuj utwór",
+        "Piosenka z polskim wokalem, podkład albo dżingiel powstaje z opisu stylu i tekstu.",
+    ),
+    "program-lektor": (
+        "Nagraj lektora",
+        "Tekst wraca jako nagranie polskiego lektora gotowe pod film, spot albo podcast.",
+    ),
+    "program-transkrypcja": (
+        "Spisz nagranie",
+        "Nagranie wraca jako tekst z podziałem na osoby i czasem każdego słowa, także jako napisy.",
+    ),
+    "program-nagranie": (
+        "Oczyść i przytnij nagranie",
+        "Szum znika, cisza zostaje wycięta, a głośność pasuje do Spotify, YouTube albo podcastu.",
+    ),
+    "program-sciezki": (
+        "Rozdziel ścieżki utworu",
+        "Z utworu wychodzi osobno wokal, perkusja, bas i reszta.",
+    ),
+    "program-strona-audyt": (
+        "Zbadaj stronę WWW",
+        "Szybkość, SEO i dostępność strony sprawdzone, z listą usterek do poprawy.",
+    ),
+    "program-strona-zrzut": (
+        "Zrób zrzut strony",
+        "Strona pokazana tak, jak zobaczy ją odwiedzający — na telefonie, tablecie i komputerze.",
+    ),
+    "program-strona-odchudzanie": (
+        "Odchudź pliki strony",
+        "Zdjęcia i grafiki strony tracą zbędne kilobajty bez widocznej zmiany, więc strona ładuje się szybciej.",
+    ),
+    "program-kod-kontrola": (
+        "Sprawdź jakość kodu",
+        "Podatności, wpisane w kod hasła, znane luki bibliotek, powtórzenia i literówki w projekcie.",
+    ),
+}
+
 # Przykład mówi, co użytkownik ma napisać, żeby narzędzie weszło do gry. Ma go każde
 # narzędzie: w katalogu na stronie pusty przykład wygląda jak luka w ofercie.
 PRZYKLADY: dict[str, str] = {
+    "program-grafika-wektorowa": "Zaprojektuj logo dla mojej firmy — znak i nazwa, wersja do druku.",
+    "program-obraz-z-opisu": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle — trzy wersje.",
+    "program-diagram": "Narysuj schemat obiegu faktury w naszej firmie.",
+    "program-druk": "Przygotuj tę ulotkę dla drukarni: papier powlekany, spad 3 mm.",
+    "program-zdjecie-korekta": "Odśwież to zdjęcie z lat 90. i popraw kolory.",
+    "program-zdjecie-tlo": "Wytnij produkt z tła i zapisz z przezroczystością.",
+    "program-zdjecie-powieksz": "Powiększ ten skan czterokrotnie, ma iść do druku.",
+    "program-zdjecie-twarze": "Twarze na tym starym zdjęciu rozmyły się — odtwórz je.",
+    "program-zdjecie-koloryzacja": "Pokoloruj to zdjęcie dziadków z lat 50.",
+    "program-ocr": "Rozpoznaj tekst z tych skanów i zrób przeszukiwalny PDF.",
+    "program-pdf": "Ten PDF to kilka dokumentów — podziel go i nazwij według treści.",
+    "program-dokument": "Napisz pismo do ubezpieczyciela w DOCX na podstawie tych dokumentów.",
+    "program-sklad": "Złóż z tego ofertę do druku, w jednym stylu i z naszym logo.",
+    "program-tlumaczenie": "Przetłumacz tę instrukcję na angielski, zachowaj układ.",
+    "program-film": "Złóż z tych dziesięciu zdjęć filmik promocyjny 9:16 z napisami i spokojnym podkładem.",
+    "program-muzyka": "Skomponuj minutową piosenkę o naszej kawiarni: pop, gitara akustyczna, damski wokal.",
+    "program-lektor": "Nagraj lektora do tego tekstu reklamy, spokojnie, pod film na YouTube.",
+    "program-transkrypcja": "Spisz ten wywiad i zaznacz, kto mówi.",
+    "program-nagranie": "W tym nagraniu słychać szum — wyczyść je i przygotuj pod Spotify.",
+    "program-sciezki": "Wyciągnij z tego utworu sam wokal.",
+    "program-strona-audyt": "Sprawdź, czy moja strona nie ma błędów dostępności.",
+    "program-strona-zrzut": "Pokaż, jak moja strona wygląda na telefonie.",
+    "program-strona-odchudzanie": "Strona wolno się ładuje — odchudź zdjęcia.",
+    "program-kod-kontrola": "Przejrzyj ten projekt pod kątem błędów i podatności.",
     "design_vector": "Zaprojektuj logo dla mojej firmy — znak i nazwa, wersja do druku.",
     "design_compose": "Zrób baner na stronę z tym zdjęciem i hasłem u góry.",
     "enhance_photo": "Odśwież to zdjęcie z lat 90. i popraw kolory.",
@@ -369,8 +491,12 @@ def pierwsze_zdanie(opis: str) -> str:
 def main() -> int:
     from nexus.tools import registry
 
-    opisy = {nazwa: registry._tools[nazwa].description for nazwa in registry.names()}
+    # Katalog pokazuje to, co agent naprawdę ma: jego narzędzia (bez ukrytych, które zostały
+    # tylko dla modułów okna) i możliwości, które wykonuje sam programami serwera.
+    opisy = {nazwa: registry._tools[nazwa].description for nazwa in registry.agent_names()}
     przypisane = {nazwa for _, _, _, nazwy in DZIEDZINY for nazwa in nazwy}
+    programowe = {nazwa for nazwa in przypisane if nazwa in MOZLIWOSCI_PROGRAMOW}
+    przypisane -= programowe
 
     braki = sorted(set(opisy) - przypisane)
     nadmiar = sorted(przypisane - set(opisy))
@@ -394,9 +520,9 @@ def main() -> int:
             "narzedzia": [
                 {
                     "id": nazwa,
-                    "nazwa": ETYKIETY[nazwa],
+                    "nazwa": MOZLIWOSCI_PROGRAMOW[nazwa][0] if nazwa in programowe else ETYKIETY[nazwa],
                     # Pierwsze zdanie opisu z rejestru wystarcza jako zdanie do czytania.
-                    "opis": pierwsze_zdanie(opisy[nazwa]),
+                    "opis": MOZLIWOSCI_PROGRAMOW[nazwa][1] if nazwa in programowe else pierwsze_zdanie(opisy[nazwa]),
                     "przyklad": PRZYKLADY.get(nazwa, ""),
                 }
                 for nazwa in nazwy
@@ -405,18 +531,31 @@ def main() -> int:
         for klucz, tytul, opis, nazwy in DZIEDZINY
     ]
 
+    try:
+        from nexus.programy_serwera import liczba_programow
+
+        programow = liczba_programow()
+    except Exception:  # noqa: BLE001 - budowa bez katalogu serwera zostaje przy przybliżeniu
+        programow = 0
     tresc = (
         "// Katalog narzędzi agenta. Wynik frontend/scripts/narzedzia.py — nie edytować ręcznie.\n"
-        "// Źródło prawdy: rejestr backend/nexus/tools (ten sam, z którego korzysta serwer MCP).\n\n"
+        "// Źródło prawdy: rejestr backend/nexus/tools (narzędzia, które widzi agent) i możliwości,\n"
+        "// które agent wykonuje sam programami serwera (MOZLIWOSCI_PROGRAMOW w skrypcie).\n\n"
         "export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };\n"
         "export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };\n\n"
         f"export const DZIEDZINY: DziedzinaNarzedzi[] = {json.dumps(dziedziny, ensure_ascii=False, indent=2)};\n\n"
-        f"export const LICZBA_NARZEDZI = {len(opisy)};\n"
+        f"/** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */\n"
+        f"export const LICZBA_NARZEDZI = {len(opisy) + len(programowe)};\n"
+        f"/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */\n"
+        f"export const LICZBA_PROGRAMOW = {programow or 500};\n"
     )
     cel = REPO / "frontend" / "src" / "dane" / "narzedzia.ts"
     cel.parent.mkdir(parents=True, exist_ok=True)
     cel.write_text(tresc, encoding="utf-8")
-    print(f"katalog narzędzi: {len(opisy)} narzędzi w {len(dziedziny)} dziedzinach")
+    print(
+        f"katalog narzędzi: {len(opisy)} narzędzi i {len(programowe)} możliwości programów "
+        f"w {len(dziedziny)} dziedzinach"
+    )
     return 0
 
 

@@ -159,7 +159,12 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
           {running ? item.progress : item.summary}
         </div>
       )}
-      {running && <NagranieKroku narzedzie={item.name} />}
+      {running && (
+        <NagranieKroku
+          narzedzie={item.name}
+          program={typeof item.input?.polecenie === "string" ? item.input.polecenie : undefined}
+        />
+      )}
       {item.files.length > 0 && (
         <div className="mt-2.5 grid gap-2 pl-7 sm:grid-cols-2">
           {item.files.map((file) => (
