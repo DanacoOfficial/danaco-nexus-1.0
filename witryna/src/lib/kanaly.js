@@ -8,6 +8,8 @@ export const STRONY_STALE = [
   ["/", "1.0", "weekly"],
   ["/nexus", "0.9", "weekly"],
   ["/cennik", "0.9", "weekly"],
+  ["/zastosowania", "0.8", "weekly"],
+  ["/portal/narzedzia", "0.8", "weekly"],
   [RODZAJE.dokumentacja.sciezka, "0.8", "weekly"],
   [RODZAJE.wiedza.sciezka, "0.8", "weekly"],
   [RODZAJE.blog.sciezka, "0.8", "daily"],

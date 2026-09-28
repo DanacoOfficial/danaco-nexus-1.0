@@ -20,13 +20,17 @@ const LICZEBNIKI = ["Drugi", "Trzeci", "Czwarty", "Piąty"];
 const ZASADY = [
   { ikona: "file-pdf", tytul: "Wynik, nie porada", opis: "Kończysz z plikiem: PDF, arkuszem, poprawionym zdjęciem, notatką z nagrania. Nie z instrukcją, co zrobić samemu." },
   { ikona: "chat", tytul: "Po polsku, od pierwszego zdania", opis: "Piszesz albo mówisz tak, jak myślisz. Rozmowa, dokumenty, rozpoznawanie tekstu i czytanie na głos — po polsku." },
-  { ikona: "lock", tytul: "Twoje dane w Twojej przestrzeni", opis: "Każde konto ma własną przestrzeń na serwerze w Polsce. Nikt inny nie zagląda do Twoich plików ani rozmów." },
+  // Bez „serwera w Polsce” (lokalizacja niepotwierdzona — decyzja D4 planu SEO) i bez obietnicy
+  // ponad politykę prywatności (do silnika trafia to, czego wymaga zadanie).
+  { ikona: "lock", tytul: "Twoje dane w Twojej przestrzeni", opis: "Każde konto ma własną przestrzeń na serwerze Danaco. Rozmowy i pliki widzi wyłącznie właściciel konta, a do silnika trafia tylko to, czego wymaga zadanie." },
   { ikona: "list-checks", tytul: "Widzisz każdy krok", opis: "Przy pracy agenta widać nazwę narzędzia i czas kroku. Zadanie zatrzymasz w każdej chwili, a pliki zostają." },
 ];
 
-const opis = "Rodzina produktów AI od Danaco. Nexus, osobisty asystent, wykonuje zadanie do końca i oddaje gotowy plik — po polsku, z danymi na serwerze w Polsce. Kolejne produkty są w drodze.";
+// Tytuł i opis prowadzą z jedynym dostępnym produktem i kategorią „asystent AI” (plan wdrożenia
+// SEO, Z12; strategia 3.3): strona przedstawia rodzinę, ale wynik wyszukiwania mówi, co tu jest.
+const opis = "Danaco Nexus: osobisty asystent AI po polsku, który oddaje gotowy plik — skan w tekst, nagranie w notatkę, stare zdjęcie do druku. 7 dni próbnych.";
 ---
-<Uklad tytul="Danaco Nexus" tytulPelny="Danaco Nexus — rodzina produktów AI, które kończą pracę" opis={opis} sciezka="/" ladowanie>
+<Uklad tytul="Danaco Nexus" tytulPelny="Danaco Nexus — asystent AI, który oddaje gotowy plik" opis={opis} sciezka="/" ladowanie>
 
 <!-- ═══════════ HERO RODZINY ═══════════ -->
 <section class="hero hero--rodzina" id="top" aria-labelledby="hero-tytul">
@@ -49,7 +53,7 @@ const opis = "Rodzina produktów AI od Danaco. Nexus, osobisty asystent, wykonuj
     </div>
     <ul class="hero__fakty hero__wejscie" style="--i:3" aria-label="Najważniejsze fakty">
       <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>{osobisty.okresProbny.dni} dni próbnych</li>
-      <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Serwer w Polsce</li>
+      <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Wejście bez rejestracji</li>
       <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Rozmowa głosowa po polsku</li>
       <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Windows, Android, iPhone</li>
     </ul>

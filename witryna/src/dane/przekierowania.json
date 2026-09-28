@@ -4,7 +4,7 @@
     { "z": "/portal", "do": "/", "uwaga": "strona główna portalu → strona główna rodziny" },
     { "z": "/portal/oferta", "do": "/nexus" },
     { "z": "/portal/funkcje", "do": "/nexus#funkcje" },
-    { "z": "/portal/zastosowania", "do": "/nexus#zastosowania" },
+    { "z": "/portal/zastosowania", "do": "/zastosowania", "uwaga": "osiem scenariuszy na osobnej stronie (audyt SEO, raport 02, ustalenie 7)" },
     { "z": "/portal/cennik", "do": "/cennik" },
     { "z": "/portal/kontakt", "do": "/kontakt" },
     { "z": "/portal/prywatnosc", "do": "/prywatnosc" },
@@ -13,7 +13,6 @@
     { "z": "/start", "do": "/nexus", "uwaga": "w aplikacji /start pokazywał stronę produktu" }
   ],
   "otwarte": [
-    { "sciezka": "/portal/narzedzia", "uwaga": "katalog narzędzi agenta (dane z rejestru aplikacji) — do przeniesienia w etapie 2 albo do aplikacji" },
     { "sciezka": "/portal/szukaj", "uwaga": "wyszukiwarka portalu — na witrynie statycznej wymaga indeksu po stronie przeglądarki (etap 2)" },
     { "sciezka": "/portal/s/*", "uwaga": "strony portalu rodzaju „strona” — witryna je buduje, eksport ma dziś 0 pozycji" },
     { "sciezka": "/s/*", "uwaga": "strony klientów z modułu Strony — decyzja otwarta w planie rozdziału (witryna czy app.)" }

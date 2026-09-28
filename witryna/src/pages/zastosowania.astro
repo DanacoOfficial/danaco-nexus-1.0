@@ -1,0 +1,63 @@
+---
+// Zastosowania: osiem sytuacji z aplikacji (frontend/src/dane/zastosowania.ts) — problem, polecenie,
+// wynik i narzędzia. Cel reguły 301 z /portal/zastosowania zamiast kotwicy /nexus#zastosowania:
+// najbardziej konkretna treść pod zapytania o zadania nie znika w migracji (audyt SEO 28.09.2026,
+// raport 02, ustalenie 7; pkt 6 listy kontrolnej publikacji). Dane: node narzedzia/przenies-narzedzia.mjs.
+import Uklad from "../layouts/Uklad.astro";
+import NaglowekStrony from "../components/NaglowekStrony.astro";
+import dane from "../dane/zastosowania.json";
+import witryna from "../dane/witryna.json";
+import { okruszki, wAplikacji } from "../lib/seo.js";
+
+const sciezka = "/zastosowania";
+const opis =
+  "Faktury ze skanów w arkuszu, notatka z nagrania, logo z opisu, odnowione zdjęcia. Przy każdym przykładzie: co napisać i jaki plik wraca.";
+const daneLd = [
+  {
+    "@type": "CollectionPage",
+    name: "Zastosowania Danaco Nexus",
+    url: `${witryna.adres}${sciezka}`,
+    description: opis,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: dane.zastosowania.length,
+      itemListElement: dane.zastosowania.map((z, i) => ({ "@type": "ListItem", position: i + 1, name: z.tytul, url: `${witryna.adres}${sciezka}#${z.id}` })),
+    },
+  },
+  okruszki([{ nazwa: "Danaco Nexus", sciezka: "/" }, { nazwa: "Zastosowania", sciezka }]),
+];
+---
+<Uklad tytul={`Do czego użyć asystenta AI: ${dane.zastosowania.length} przykładów`} opis={opis} sciezka={sciezka} daneLd={daneLd} sekcja="nexus">
+  <NaglowekStrony
+    okruszki={[{ nazwa: "Strona główna", sciezka: "/" }, { nazwa: "Nexus", sciezka: "/nexus" }, { nazwa: "Zastosowania", sciezka }]}
+    nadtytul="Zastosowania"
+    tytul="Do czego użyć asystenta AI."
+    wstep="Sytuacje z życia i z pracy, w których wystarczy opisać zadanie zdaniem. Przy każdej widać, co dokładnie napisać, co wraca z powrotem i które narzędzia wykonują pracę."
+  />
+
+  {dane.zastosowania.map((z) => (
+    <section class="sekcja sekcja--ciasna" id={z.id} aria-labelledby={`${z.id}-tytul`}>
+      <div class="kontener">
+        <h2 class="tytul-sekcji" id={`${z.id}-tytul`}>{z.tytul}</h2>
+        <p class="wstep">Dla kogo: {z.dlaKogo}.</p>
+        <dl class="zastosowanie">
+          <div><dt>Problem</dt><dd>{z.problem}</dd></div>
+          <div><dt>Piszesz</dt><dd>„{z.polecenie}”</dd></div>
+          <div><dt>Dostajesz</dt><dd>{z.wynik}</dd></div>
+          <div><dt>Pracę wykonują</dt><dd>{z.narzedzia.join(" · ")}</dd></div>
+        </dl>
+      </div>
+    </section>
+  ))}
+
+  <section class="sekcja" aria-labelledby="zastosowania-dalej">
+    <div class="kontener">
+      <h2 class="tytul-sekcji" id="zastosowania-dalej">Twoje zadanie wygląda inaczej?</h2>
+      <p class="wstep">Pełny wykaz tego, co Nexus potrafi, jest w <a class="odsylacz" href="/portal/narzedzia">katalogu narzędzi</a>. Każde z poleceń wyżej sprawdzisz na własnym pliku w aplikacji na koncie próbnym.</p>
+      <div class="hero__przyciski">
+        <a class="przycisk przycisk--glowny przycisk--duzy" href={wAplikacji("wyprobuj")}>Wypróbuj bez rejestracji</a>
+        <a class="przycisk przycisk--drugi przycisk--duzy" href="/cennik">Cennik</a>
+      </div>
+    </div>
+  </section>
+</Uklad>

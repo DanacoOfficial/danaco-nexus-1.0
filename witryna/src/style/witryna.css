@@ -108,6 +108,16 @@
 .zastosowania-lista p { grid-column: 1 / -1; color: var(--muted); font-size: var(--font-size-md); line-height: var(--font-line-height-normal); }
 .zastosowania-lista .kropka { flex: none; transform: translateY(-2px); }
 .zastosowania-lista .kropka--praca { margin-left: 0; }
+/* Katalog narzędzi (/portal/narzedzia): te same kafle bez ikony, z przykładowym poleceniem. */
+.katalog-lista { margin-top: var(--space-8); }
+.katalog-lista li { grid-template-columns: 1fr; gap: var(--space-2); }
+.katalog-lista h3 { font: var(--text-style-title); font-size: var(--font-size-lg); line-height: var(--font-line-height-snug); }
+.katalog-przyklad { font-style: italic; }
+.katalog-spis { margin-top: var(--space-8); }
+/* Zastosowanie (/zastosowania): problem, polecenie, wynik i narzędzia jako lista opisowa. */
+.zastosowanie { margin-top: var(--space-6); display: grid; gap: var(--space-4); max-width: 72ch; }
+.zastosowanie dt { font: var(--text-style-caption); color: var(--subtle, var(--muted)); text-transform: uppercase; letter-spacing: .06em; }
+.zastosowanie dd { margin: var(--space-1) 0 0; color: var(--fg, inherit); line-height: var(--font-line-height-normal); }
 .zastosowania__tytul { margin-top: var(--space-24); font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); font-size: var(--font-size-3xl); letter-spacing: var(--font-letter-spacing-tighter); }
 
 .roznice__siatka { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }

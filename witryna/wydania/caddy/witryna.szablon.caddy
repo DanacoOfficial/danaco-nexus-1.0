@@ -43,6 +43,10 @@ header @strony Cache-Control "no-cache"
 @kanal path /portal/atom.xml /portal/rss.xml
 header @kanal Content-Type "application/atom+xml; charset=utf-8"
 
+# Strona błędu pod własnym adresem odpowiada 404, nie 200 (audyt SEO 28.09.2026, pkt 9 listy
+# kontrolnej publikacji). Obsługa błędu podaje wtedy /404.html z kodem 404.
+error /404 404
+
 handle_errors {
 	rewrite * /404.html
 	file_server
