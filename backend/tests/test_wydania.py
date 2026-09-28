@@ -1,0 +1,303 @@
+"""Skrypty wydań na atrapie magazynu: promocje, cofanie, sprzątanie i budowa bez plików `.env`.
+
+Skrypty z `deploy/wydania` kopiujemy do katalogu tymczasowego, a `systemctl`, `sudo`, `npm`
+i `uv` zastępują atrapy, które tylko zapisują wywołanie — test nie może zrestartować żadnej
+prawdziwej usługi. Wersje to prawie puste katalogi: sprawdzamy dowiązania, nie budowę.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+KORZEN = Path(__file__).resolve().parents[2]
+SKRYPTY = KORZEN / "deploy" / "wydania"
+#: Znaczniki w kolejności budowy (nazwy sortują się jak daty).
+Z = [f"2026010{nr}-120000-abc{nr:04d}" for nr in range(1, 9)]
+
+ATRAPA_SYSTEMCTL = """\
+echo "systemctl $*" >> "$DZIENNIK_ATRAP"
+# Jednostka „istnieje”, więc wypchnij.sh jej nie pomija.
+if [ "${1:-}" = list-unit-files ]; then echo "${!#} enabled enabled"; fi
+"""
+ATRAPA_UV = """\
+echo "uv $*" >> "$DZIENNIK_ATRAP"
+if [ "$1" = venv ]; then
+  mkdir -p "${!#}/bin"
+  printf '#!/bin/sh\\nexit 0\\n' > "${!#}/bin/python"
+  chmod 755 "${!#}/bin/python"
+fi
+if [ "$1 $2" = "pip freeze" ]; then echo "pakiet==1.0"; fi
+"""
+
+
+def _atrapa(katalog: Path, nazwa: str, tresc: str) -> None:
+    plik = katalog / nazwa
+    plik.write_text("#!/usr/bin/env bash\n" + tresc, encoding="utf-8")
+    plik.chmod(0o755)
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    """Katalog udający repozytorium ze skryptami wydań oraz atrapy poleceń w `tmp_path/bin`."""
+    repo = tmp_path / "repo"
+    (repo / "deploy" / "wydania").mkdir(parents=True)
+    for plik in SKRYPTY.glob("*.sh"):
+        shutil.copy2(plik, repo / "deploy" / "wydania" / plik.name)
+    atrapy = tmp_path / "bin"
+    atrapy.mkdir()
+    _atrapa(atrapy, "systemctl", ATRAPA_SYSTEMCTL)
+    _atrapa(atrapy, "sudo", 'echo "sudo $*" >> "$DZIENNIK_ATRAP"\n')
+    _atrapa(atrapy, "npm", "mkdir -p dist && echo interfejs > dist/index.html\n")
+    _atrapa(atrapy, "uv", ATRAPA_UV)
+    return repo
+
+
+def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dict[str, str]:
+    env = {klucz: wartosc for klucz, wartosc in os.environ.items() if not klucz.startswith("NEXUS_")}
+    env["PATH"] = f"{tmp_path / 'bin'}:{os.environ['PATH']}"
+    env["DZIENNIK_ATRAP"] = str(tmp_path / "atrapy.log")
+    env["UV"] = str(tmp_path / "bin" / "uv")
+    env.pop("BRAMKA_LOCK", None)
+    if aplikacja is not None:
+        env["NEXUS_APLIKACJA_DIR"] = str(aplikacja)
+    env.update(dodatkowe)
+    # Bezpiecznik: atrapy muszą wygrać z prawdziwym systemctl i sudo, zanim cokolwiek ruszy.
+    for polecenie in ("systemctl", "sudo"):
+        assert shutil.which(polecenie, path=env["PATH"]) == str(tmp_path / "bin" / polecenie)
+    return env
+
+
+def _uruchom(
+    repo: Path, env: dict[str, str], skrypt: str, *argumenty: str, kod: int = 0
+) -> subprocess.CompletedProcess[str]:
+    wynik = subprocess.run(
+        ["bash", str(repo / "deploy" / "wydania" / skrypt), *argumenty],
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=repo,
+        timeout=120,
+        check=False,
+    )
+    assert wynik.returncode == kod, (skrypt, argumenty, wynik.stdout, wynik.stderr)
+    return wynik
+
+
+def _cel(dowiazanie: Path) -> str | None:
+    return Path(os.readlink(dowiazanie)).name if dowiazanie.is_symlink() else None
+
+
+def _poprzednie(aplikacja: Path) -> dict[str, str]:
+    katalog = aplikacja / "produkcja" / "poprzednie"
+    return {
+        wpis.name: Path(os.readlink(wpis)).name for wpis in katalog.iterdir() if not wpis.name.startswith(".")
+    }
+
+
+def _aplikacja(tmp_path: Path, znaczniki: list[str]) -> Path:
+    aplikacja = tmp_path / "aplikacja"
+    (aplikacja / "wersje").mkdir(parents=True)
+    for znacznik in znaczniki:
+        (aplikacja / "wersje" / znacznik).mkdir()
+    (aplikacja / "przedsionek").mkdir()
+    (aplikacja / "produkcja").mkdir()
+    return aplikacja
+
+
+def test_uklad_aplikacji_promocje_cofniecia_i_sprzatanie(repo: Path, tmp_path: Path) -> None:
+    aplikacja = _aplikacja(tmp_path, Z)
+    env = _srodowisko(tmp_path, aplikacja)
+    biezaca = aplikacja / "produkcja" / "biezaca"
+
+    # Siedem promocji drogą codzienną: przedsionek, potem produkcja.
+    for znacznik in Z[:7]:
+        _uruchom(repo, env, "wypchnij.sh", "przedsionek", znacznik)
+        _uruchom(repo, env, "wypchnij.sh", "produkcja")
+    assert _cel(biezaca) == Z[6]
+    assert _cel(aplikacja / "przedsionek" / "wersja") == Z[6]
+    # poprzednie/1 to wersja sprzed bieżącej; pierwsza promowana (Z[0]) wypadła jako szósta.
+    assert _poprzednie(aplikacja) == {"1": Z[5], "2": Z[4], "3": Z[3], "4": Z[2], "5": Z[1]}
+    # Dowiązania bezwzględne do katalogów magazynu — nic nie jest kopiowane ani przenoszone.
+    assert os.path.isabs(os.readlink(biezaca))
+    assert biezaca.resolve() == (aplikacja / "wersje" / Z[6]).resolve()
+    assert all((aplikacja / "wersje" / znacznik).is_dir() for znacznik in Z)
+    restarty = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert restarty.count("systemctl restart danaco-nexus-api.service") == 7
+    assert restarty.count("systemctl restart danaco-nexus-worker.service") == 7
+    assert restarty.count("systemctl restart danaco-nexus-przedsionek.service") == 7
+    assert "sudo" not in restarty
+
+    # cofnij.sh 1: bieżąca = poprzednie/1, a wycofana Z[6] nie wraca na listę.
+    _uruchom(repo, env, "cofnij.sh", "1")
+    assert _cel(biezaca) == Z[5]
+    assert _poprzednie(aplikacja) == {"1": Z[4], "2": Z[3], "3": Z[2], "4": Z[1]}
+
+    # cofnij.sh 2: cel to poprzednie/2 (Z[3]); przeskoczona Z[4] i wycofana Z[5] wypadają.
+    _uruchom(repo, env, "cofnij.sh", "2")
+    assert _cel(biezaca) == Z[3]
+    assert _poprzednie(aplikacja) == {"1": Z[2], "2": Z[1]}
+    assert not {Z[4], Z[5], Z[6]} & set(_poprzednie(aplikacja).values())
+
+    # Numer spoza listy i znacznik zamiast numeru nic nie zmieniają.
+    _uruchom(repo, env, "cofnij.sh", "3", kod=1)
+    _uruchom(repo, env, "cofnij.sh", Z[0], kod=2)
+    assert _cel(biezaca) == Z[3]
+    assert _poprzednie(aplikacja) == {"1": Z[2], "2": Z[1]}
+
+    # Promocja wskazanej wersji (przedsionek stoi dalej na Z[6]).
+    _uruchom(repo, env, "wypchnij.sh", "produkcja", Z[7])
+    assert _cel(biezaca) == Z[7]
+    assert _poprzednie(aplikacja) == {"1": Z[3], "2": Z[2], "3": Z[1]}
+    stan = _uruchom(repo, env, "wersje.sh").stdout
+    assert f"produkcja:   {Z[7]}" in stan and f"poprzednie/1: {Z[3]}" in stan
+
+    # Sprzątanie: podgląd nic nie usuwa; --wykonaj zostawia każdą wersję z dowiązaniem
+    # (przedsionek Z[6], bieżąca Z[7], poprzednie Z[3], Z[2], Z[1]) i najnowszą (--ile 1).
+    podglad = _uruchom(repo, env, "sprzataj.sh", "--ile", "1").stdout
+    assert "do usunięcia" in podglad
+    assert all((aplikacja / "wersje" / znacznik).is_dir() for znacznik in Z)
+    _uruchom(repo, env, "sprzataj.sh", "--ile", "1", "--wykonaj")
+    zostaly = sorted(wpis.name for wpis in (aplikacja / "wersje").iterdir())
+    assert zostaly == [Z[1], Z[2], Z[3], Z[6], Z[7]]
+    for dowiazanie in (biezaca, aplikacja / "przedsionek" / "wersja"):
+        assert dowiazanie.resolve().is_dir()
+    for wpis in (aplikacja / "produkcja" / "poprzednie").glob("[0-9]*"):
+        assert wpis.resolve().is_dir()
+
+
+def test_uklad_domyslny_dziala_jak_dotad(repo: Path, tmp_path: Path) -> None:
+    """Bez NEXUS_APLIKACJA_DIR: wydania/ w repozytorium i jeden zapamiętany znacznik."""
+    wydania = repo / "wydania"
+    for znacznik in Z[:3]:
+        (wydania / "wersje" / znacznik).mkdir(parents=True)
+    env = _srodowisko(tmp_path, None)
+
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek")
+    assert _cel(wydania / "przedsionek") == Z[2]
+    _uruchom(repo, env, "wypchnij.sh", "produkcja", Z[0])
+    _uruchom(repo, env, "wypchnij.sh", "produkcja")
+    assert _cel(wydania / "produkcja") == Z[2]
+    assert (wydania / "POPRZEDNIA-PRODUKCJA").read_text(encoding="utf-8") == Z[0] + "\n"
+
+    # cofnij.sh bez argumentu przełącza tam i z powrotem; ze znacznikiem — na wskazane.
+    _uruchom(repo, env, "cofnij.sh")
+    assert _cel(wydania / "produkcja") == Z[0]
+    assert (wydania / "POPRZEDNIA-PRODUKCJA").read_text(encoding="utf-8") == Z[2] + "\n"
+    _uruchom(repo, env, "cofnij.sh")
+    assert _cel(wydania / "produkcja") == Z[2]
+    _uruchom(repo, env, "cofnij.sh", Z[1])
+    assert _cel(wydania / "produkcja") == Z[1]
+    assert os.path.isabs(os.readlink(wydania / "produkcja"))
+
+    # Sprzątanie chroni przedsionek (Z[2]), produkcję (Z[1]) i znacznik cofnięcia (Z[2]).
+    _uruchom(repo, env, "sprzataj.sh", "--ile", "1", "--wykonaj")
+    assert sorted(wpis.name for wpis in (wydania / "wersje").iterdir()) == [Z[1], Z[2]]
+    assert "cofnięcie:   " + Z[2] in _uruchom(repo, env, "wersje.sh").stdout
+    # Ani śladu nowego układu.
+    assert not (tmp_path / "aplikacja").exists()
+    assert {wpis.name for wpis in wydania.iterdir()} == {
+        "POPRZEDNIA-PRODUKCJA",
+        "przedsionek",
+        "produkcja",
+        "wersje",
+    }
+
+
+def _szkielet(repo: Path) -> None:
+    """Wszystko, co zbuduj.sh liczy w odcisku źródeł i pakuje do wydania — po jednym pliku."""
+    for nazwa in (
+        "backend/nexus/__init__.py",
+        "backend/tests/test_nic.py",
+        "backend/pyproject.toml",
+        "frontend/src/main.ts",
+        "frontend/scripts/zasoby.py",
+        "frontend/vite.config.ts",
+        "frontend/index.html",
+        "frontend/package.json",
+        "frontend/tsconfig.json",
+        "frontend/public/ladowanie/opcje.js",
+        "desktop/src/main.js",
+        "desktop/package.json",
+        "desktop/test/main.test.js",
+        "desktop/assets/ikona.txt",
+        "extension/src/tlo.ts",
+        "android/scripts/buduj.sh",
+        "landing/ladowanie/ladowanie.js",
+        "landing/ladowanie/ladowanie.css",
+        "README.md",
+        "CHANGELOG.md",
+        ".gitignore",
+        ".gitleaks.toml",
+    ):
+        (repo / nazwa).parent.mkdir(parents=True, exist_ok=True)
+        (repo / nazwa).write_text("atrapa\n", encoding="utf-8")
+    # Pliki etapów leżą w prawdziwym repozytorium obok skryptów, poza gitem.
+    for nazwa in ("deploy/wydania/produkcja.env", "deploy/wydania/przedsionek.env", "extension/.env"):
+        (repo / nazwa).write_text("NEXUS_ATRAPA=1\n", encoding="utf-8")
+    python = repo / ".venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    python.chmod(0o755)
+
+
+def test_zbuduj_nie_zabiera_plikow_env_w_obu_ukladach(repo: Path, tmp_path: Path) -> None:
+    _szkielet(repo)
+
+    # Układ domyślny: wydanie w wydania/wersje, bez .env, bez własnego .venv.
+    env = _srodowisko(tmp_path, None)
+    znacznik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki").stdout.strip().splitlines()[-1]
+    wydanie = repo / "wydania" / "wersje" / znacznik
+    assert (wydanie / "deploy" / "wydania" / "zbuduj.sh").is_file()
+    assert (wydanie / "frontend" / "dist" / "index.html").is_file()
+    assert (wydanie / "zrodla" / "extension" / "src" / "tlo.ts").is_file()
+    assert not list(wydanie.rglob("*.env"))
+    assert not (wydanie / ".venv").exists()
+    assert (repo / "wydania" / ".bramka.lock").exists()
+
+    # Układ ns341156: wersja w aplikacja/wersje z własnym .venv, blokada poza magazynem.
+    aplikacja = _aplikacja(tmp_path, [])
+    env = _srodowisko(tmp_path, aplikacja)
+    shutil.rmtree(repo / "wydania")
+    znacznik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki").stdout.strip().splitlines()[-1]
+    wersja = aplikacja / "wersje" / znacznik
+    assert (wersja / "deploy" / "wydania" / "zbuduj.sh").is_file()
+    assert (wersja / "backend" / "pyproject.toml").is_file()
+    assert (wersja / ".venv" / "bin" / "python").is_file()
+    assert not list(wersja.rglob("*.env"))
+    assert sorted(wpis.name for wpis in (aplikacja / "wersje").iterdir()) == [znacznik]
+    assert (repo / ".logs" / ".bramka.lock").exists()
+    assert not (repo / "wydania").exists()
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert f"uv venv --relocatable --python {repo}/.venv/bin/python {wersja}.tmp/.venv" in wywolania
+    instalacja = next(wiersz for wiersz in wywolania.splitlines() if wiersz.startswith("uv pip install"))
+    assert "--constraints" in instalacja and " -e " not in instalacja
+
+    # Z bramką układ ns341156 wymaga PATH usług — przerywa od razu, zanim ruszy pytest.
+    wynik = _uruchom(repo, env, "zbuduj.sh", kod=2)
+    assert "NEXUS_PATH_USLUGI" in wynik.stderr
+
+
+def test_diagnostyka_liczy_wersje_z_ustawienia(tmp_path: Path) -> None:
+    from nexus.config import Settings
+    from nexus.doctor import check_miejsce
+
+    aplikacja = _aplikacja(tmp_path, Z[:3])
+    dane = tmp_path / "dane"
+    dane.mkdir()
+
+    wynik = check_miejsce(Settings(data_dir=dane, aplikacja_dir=str(aplikacja)))
+    assert "wydań na dysku: 3" in wynik.detail
+
+    # Pusty parametr: katalog wydań liczony jak dotąd, od korzenia modułu.
+    domyslny = check_miejsce(Settings(data_dir=dane, aplikacja_dir=""))
+    wersje = KORZEN / "wydania" / "wersje"
+    ile = len(list(wersje.iterdir())) if wersje.is_dir() else 0
+    if ile:
+        assert f"wydań na dysku: {ile}" in domyslny.detail or f"{ile} wydań" in domyslny.detail
+    else:
+        assert "wydań" not in domyslny.detail

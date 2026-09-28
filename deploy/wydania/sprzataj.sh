@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sprząta stare wydania z wydania/wersje.
+# Sprząta stare wydania z wydania/wersje (w układzie ns341156: z aplikacja/wersje).
 #
 #   deploy/wydania/sprzataj.sh              — pokazuje, co poszłoby do usunięcia (nic nie kasuje)
 #   deploy/wydania/sprzataj.sh --ile 10     — zostawia dziesięć najnowszych zamiast pięciu
@@ -8,13 +8,14 @@
 # Każde wydanie to pełna kopia artefaktu (z nagraniami kampanii ma ponad pół gigabajta),
 # a buduje się je kilka razy dziennie — bez sprzątania katalog rośnie bez końca. Skrypt
 # nigdy nie rusza wydania wskazanego przez przedsionek, produkcję ani zapamiętanego do
-# cofnięcia (wydania/POPRZEDNIA-PRODUKCJA), nawet jeśli wypadły poza N najnowszych.
+# cofnięcia (wydania/POPRZEDNIA-PRODUKCJA; w układzie ns341156 produkcja/poprzednie/*),
+# nawet jeśli wypadły poza N najnowszych.
 
+# shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-WYDANIA="$KORZEN/wydania"
-WERSJE="$WYDANIA/wersje"
+# shellcheck source=uklad.sh
+. "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 ILE=5
 WYKONAJ=0
 
@@ -22,7 +23,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --wykonaj) WYKONAJ=1; shift ;;
     --ile) ILE="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Nieznany argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -37,22 +38,33 @@ wskazanie() { [ -L "$WYDANIA/$1" ] && basename "$(readlink -f "$WYDANIA/$1")" ||
 
 CHRONIONE=$(
   {
-    wskazanie przedsionek
-    wskazanie produkcja
-    [ -f "$WYDANIA/POPRZEDNIA-PRODUKCJA" ] && cat "$WYDANIA/POPRZEDNIA-PRODUKCJA"
-    ls -1 "$WERSJE" | sort | tail -n "$ILE"
+    if [ "$UKLAD" = aplikacja ]; then
+      # Każde dowiązanie do wersji: przedsionek, bieżąca i cała lista poprzednich.
+      znacznik_z "$PRZEDSIONEK"
+      znacznik_z "$BIEZACA"
+      for wpis in "$KATALOG_POPRZEDNICH"/*; do
+        znacznik_z "$wpis"
+      done
+    else
+      wskazanie przedsionek
+      wskazanie produkcja
+      [ -f "$WYDANIA/POPRZEDNIA-PRODUKCJA" ] && cat "$WYDANIA/POPRZEDNIA-PRODUKCJA"
+    fi
+    lista_wersji | tail -n "$ILE"
   } | sed '/^$/d' | sort -u
 )
 
-DO_USUNIECIA=$(ls -1 "$WERSJE" | sort | grep -vxF "$CHRONIONE" || true)
+DO_USUNIECIA=$(lista_wersji | grep -vxF "$CHRONIONE" || true)
 
 if [ -z "$DO_USUNIECIA" ]; then
-  echo "Nie ma czego sprzątać: $(ls -1 "$WERSJE" | wc -l) wydań, wszystkie chronione."
+  echo "Nie ma czego sprzątać: $(lista_wersji | wc -l) wydań, wszystkie chronione."
   exit 0
 fi
 
 echo "zostają (najnowsze $ILE oraz wskazania przedsionka, produkcji i cofnięcia):"
-echo "$CHRONIONE" | sed 's/^/  /'
+while IFS= read -r znacznik; do
+  printf '  %s\n' "$znacznik"
+done <<< "$CHRONIONE"
 echo
 echo "do usunięcia:"
 while IFS= read -r znacznik; do
