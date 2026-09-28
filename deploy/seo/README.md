@@ -54,6 +54,8 @@ sudo systemctl enable --now danaco-nexus-seo-agregaty.timer
 Wyniki: `/var/lib/danaco-nexus-seo/dziennik/<RRRR-MM-DD>.json`. Przegląd tygodniowy: suma
 `404_wg_sciezki` (adresy z mapy witryny nie mogą się tam powtarzać), `roboty.Googlebot.api`
 (po poprawce robots.txt renderer ma pobierać `/api/portal/tresci`), `wejscia_z_wyszukiwarek_i_ai`.
+Agregat z 28.09.2026 liczy 972 żądania „Googlebota” — w większości z kontroli renderowania,
+która do 28.09.2026 przedstawiała się jak Googlebot; od tego dnia używa własnej nazwy.
 
 Retencja surowego dziennika zależy od `roll_keep` w `/etc/caddy/Caddyfile` (decyzja D7 planu;
 rekomendacja: 14 dni surowych, agregaty bez limitu). Agregaty przeżywają obrót dziennika, bo
