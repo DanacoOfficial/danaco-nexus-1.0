@@ -15,8 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
-from nexus.api.auth import COOKIE_NAME as COOKIE_ADMINISTRATORA
-from nexus.api.auth import LoginThrottle, require_admin, token_hash
+from nexus.api.auth import LoginThrottle, require_admin, token_hash, token_sesji
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage, PortalUser
@@ -848,7 +847,7 @@ async def stan_portalu(request: Request) -> dict[str, Any]:
     """
     ustawienia, portal = _ustawienia(request)
     administrator = False
-    token = request.cookies.get(COOKIE_ADMINISTRATORA)
+    token = token_sesji(request)
     if token:
         async with _baza(request).session() as session:
             record = await session.get(UserSession, token_hash(token))

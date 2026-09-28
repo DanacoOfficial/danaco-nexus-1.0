@@ -119,6 +119,65 @@ def test_session_cookie_and_csrf(client: TestClient, settings: Settings) -> None
     assert client.get("/api/auth/me").status_code == 401
 
 
+def _atrybuty_ciasteczka(naglowek: str) -> tuple[str, dict[str, str]]:
+    """Nazwa ciasteczka i jego atrybuty (małymi literami) z nagłówka Set-Cookie."""
+    nazwa_wartosc, *atrybuty = [czesc.strip() for czesc in naglowek.split(";")]
+    pary = dict(atrybut.partition("=")[::2] for atrybut in atrybuty)
+    return nazwa_wartosc.partition("=")[0], {klucz.lower(): wartosc for klucz, wartosc in pary.items()}
+
+
+def test_nazwa_ciasteczka_sesji_z_konfiguracji(settings: Settings) -> None:
+    """Przedsionek ma własne ciasteczko sesji, tylko dla swojego hosta (Z09).
+
+    Przedsionek dzieli z produkcją bazę sesji, a ciasteczko produkcji jest wystawione na domenę
+    nadrzędną — pod tą samą nazwą przedsionek uznałby je za własne. Produkcja bez zmian.
+    """
+    set_password(settings)
+    produkcja = settings.model_copy(update={"cookie_domain": "danaco-nexus.test"})
+    with TestClient(create_app(produkcja)) as client:
+        naglowek = client.post(
+            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
+        ).headers["set-cookie"]
+    nazwa, atrybuty = _atrybuty_ciasteczka(naglowek)
+    assert nazwa == "nexus_session"
+    assert atrybuty == {
+        "domain": "danaco-nexus.test",
+        "httponly": "",
+        "max-age": str(30 * 24 * 3600),
+        "path": "/",
+        "samesite": "lax",
+    }
+
+    przedsionek = settings.model_copy(update={"cookie_name": "nexus_session_test", "cookie_domain": ""})
+    with TestClient(create_app(przedsionek)) as client:
+        odpowiedz = client.post(
+            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
+        )
+        nazwa, atrybuty = _atrybuty_ciasteczka(odpowiedz.headers["set-cookie"])
+        assert nazwa == "nexus_session_test" and "domain" not in atrybuty
+        token = client.cookies.get("nexus_session_test")
+        assert token and client.get("/api/auth/me").status_code == 200
+        # Ciasteczko pod nazwą produkcji (ta sama baza sesji) przedsionka nie otwiera.
+        client.cookies.clear()
+        client.cookies.set("nexus_session", token)
+        assert client.get("/api/auth/me").status_code == 401
+        client.cookies.clear()
+        client.cookies.set("nexus_session_test", token)
+        wylogowanie = client.post("/api/auth/logout", headers=HEADERS)
+        assert wylogowanie.headers["set-cookie"].startswith("nexus_session_test=")
+
+
+def test_nazwa_ciasteczka_sesji_sprawdzana(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pusta nazwa to nazwa domyślna; znak spoza nazwy ciasteczka zatrzymuje start usługi."""
+    from pydantic import ValidationError
+
+    monkeypatch.setenv("NEXUS_COOKIE_NAME", "")
+    assert Settings().cookie_name == "nexus_session"
+    monkeypatch.setenv("NEXUS_COOKIE_NAME", "nexus session; Domain=x")
+    with pytest.raises(ValidationError):
+        Settings()
+
+
 def test_cloud_single_sign_on(settings: Settings) -> None:
     settings.public_url = "https://nexus.example.pl"
     settings.cookie_domain = "testserver.local"
