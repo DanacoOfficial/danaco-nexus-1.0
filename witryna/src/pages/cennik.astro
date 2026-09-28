@@ -61,7 +61,7 @@ const daneLd = [
               <p class="plan-karta__proba"><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg><span>{okresProbny(p)}. Rezygnacja w tym czasie nic nie kosztuje.</span></p>
             )}
             {zaUzytkownika(p) && (
-              <div class="kalkulator" data-kalkulator data-cena={p.cena} data-za-osobe={p.cenaZaUzytkownika} data-min={p.minUzytkownikow} data-max={p.maxUzytkownikow} hidden>
+              <div class="kalkulator" data-kalkulator data-cena={p.cena} data-za-osobe={p.cenaZaUzytkownika} data-min={p.minUzytkownikow} data-max={p.maxUzytkownikow}>
                 <label for={`osoby-${p.kod}`}>Policz dla swojej grupy: od {p.minUzytkownikow} do {p.maxUzytkownikow} osób</label>
                 <div class="kalkulator__wiersz">
                   <div class="licznik-osob">

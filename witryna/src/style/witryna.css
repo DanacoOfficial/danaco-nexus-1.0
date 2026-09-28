@@ -145,6 +145,9 @@
 .licznik-osob input::-webkit-inner-spin-button, .licznik-osob input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .kalkulator output { font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); font-size: var(--font-size-2xl); letter-spacing: var(--font-letter-spacing-tight); font-variant-numeric: tabular-nums; }
 .kalkulator output small { font: var(--text-style-body); color: var(--muted); margin-left: var(--space-1); }
+/* Kalkulator i formularz kontaktowy działają tylko ze skryptem. Ukrywa je arkusz, nie atrybut hidden zdejmowany
+   skryptem: klasa js stoi na <html> przed pierwszym malowaniem, więc nic nie przesuwa układu (CLS). */
+html:not(.js) .kalkulator, html:not(.js) .formularz[data-kontakt] { display: none; }
 
 .kwoty-przedluzenia { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: var(--space-4); }
 .kwoty-przedluzenia li { padding: var(--space-6) var(--space-2); border-radius: var(--radius-xl); border: var(--border-width-thin) solid var(--line); background: var(--side); text-align: center; white-space: nowrap; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); font-size: var(--font-size-2xl); letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }

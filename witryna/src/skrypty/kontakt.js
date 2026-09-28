@@ -1,6 +1,6 @@
 // Formularz kontaktowy: wysyła JSON do API aplikacji (POST /api/portal/kontakt, 201 przy przyjęciu).
-// API wymaga nagłówka aplikacji (ochrona CSRF), więc formularz działa wyłącznie ze skryptem;
-// bez niego strona podaje adres poczty. Komunikaty jak w portalu aplikacji (Kontakt.tsx).
+// API wymaga nagłówka aplikacji (ochrona CSRF), więc formularz działa wyłącznie ze skryptem; bez niego
+// arkusz go ukrywa (html bez klasy js), a strona podaje adres poczty. Komunikaty jak w portalu aplikacji (Kontakt.tsx).
 const formularz = document.querySelector("[data-kontakt]");
 
 const ADRES_POCZTY = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/;
@@ -15,7 +15,6 @@ if (formularz) {
   const licznik = formularz.querySelector("[data-licznik]");
   const bladOgolny = `Nie udało się wysłać wiadomości. Spróbuj jeszcze raz albo napisz wprost na ${poczta}.`;
 
-  formularz.hidden = false;
   formularz.noValidate = true;
 
   const pokaz = (tekst, rodzaj) => {

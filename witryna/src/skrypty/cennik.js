@@ -24,6 +24,5 @@ document.querySelectorAll("[data-kalkulator]").forEach((kalkulator) => {
   minus.addEventListener("click", () => ustaw(Number(pole.value) - 1));
   plus.addEventListener("click", () => ustaw(Number(pole.value) + 1));
   pole.addEventListener("change", () => ustaw(pole.value));
-  kalkulator.hidden = false;
   ustaw(pole.value);
 });

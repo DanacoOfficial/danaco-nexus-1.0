@@ -24,7 +24,7 @@ const daneLd = [
         <noscript>
           <p class="komunikat komunikat--blad">Formularz wymaga włączonego JavaScriptu. Napisz wprost na <a class="odsylacz" href={`mailto:${witryna.poczta}`}>{witryna.poczta}</a>.</p>
         </noscript>
-        <form class="formularz" data-kontakt data-adres={witryna.api.kontakt} data-naglowek={witryna.api.naglowekAplikacji} data-poczta={witryna.poczta} hidden>
+        <form class="formularz" method="post" data-kontakt data-adres={witryna.api.kontakt} data-naglowek={witryna.api.naglowekAplikacji} data-poczta={witryna.poczta}>
           <div class="pole-formularza">
             <label for="kontakt-imie">Imię i nazwisko</label>
             <input id="kontakt-imie" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" aria-describedby="kontakt-komunikat">
