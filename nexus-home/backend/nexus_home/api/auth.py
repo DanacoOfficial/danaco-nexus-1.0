@@ -25,6 +25,7 @@ from sqlalchemy import delete, select
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, Setting, UserSession, utcnow
 
+#: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
 COOKIE_NAME = "nexus_session"
 CSRF_HEADER = "x-nexus-request"
 USERNAME_KEY = "admin_username"
@@ -44,6 +45,16 @@ class LoginRequest(BaseModel):
 def token_hash(token: str) -> str:
     """Skrót tokenu sesji przechowywany w bazie."""
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def nazwa_ciasteczka(request: Request) -> str:
+    """Nazwa ciasteczka sesji tego etapu (``NEXUS_COOKIE_NAME``; przedsionek ma własną)."""
+    return request.app.state.settings.cookie_name
+
+
+def token_sesji(request: Request) -> str:
+    """Token sesji z ciasteczka tego etapu (pusty, gdy go nie ma)."""
+    return request.cookies.get(nazwa_ciasteczka(request), "")
 
 
 async def set_admin_credentials(database: Database, username: str, password: str) -> None:
@@ -151,7 +162,7 @@ async def require_session(request: Request) -> UserSession:
     device = await device_session(request)
     if device is not None:
         return device
-    token = request.cookies.get(COOKIE_NAME)
+    token = token_sesji(request)
     if not token:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Wymagane logowanie.")
     database: Database = request.app.state.database
@@ -211,7 +222,7 @@ async def _konto_portalu(database: Database, login: str, haslo: str) -> tuple[uu
 def _ciasteczko_sesji(response: Response, settings, token: str, czas: timedelta) -> None:
     """Ustawia ciasteczko sesji — identycznie dla logowania i dla konta próbnego."""
     response.set_cookie(
-        COOKIE_NAME,
+        settings.cookie_name,
         token,
         max_age=int(czas.total_seconds()),
         httponly=True,
@@ -400,11 +411,12 @@ async def logout(
     request: Request, response: Response, _: UserSession = Depends(require_session)
 ) -> dict[str, bool]:
     """Wylogowanie (usunięcie sesji)."""
-    token = request.cookies.get(COOKIE_NAME, "")
+    token = token_sesji(request)
     database: Database = request.app.state.database
     async with database.session() as session:
         await session.execute(delete(UserSession).where(UserSession.token_hash == token_hash(token)))
-    response.delete_cookie(COOKIE_NAME, path="/", domain=request.app.state.settings.cookie_domain or None)
+    settings = request.app.state.settings
+    response.delete_cookie(settings.cookie_name, path="/", domain=settings.cookie_domain or None)
     return {"ok": True}
 
 
@@ -414,7 +426,7 @@ CLOUD_LOGIN_PATHS = frozenset({"/login", "/index.php/login"})
 
 async def _sesja_ciasteczka(request: Request) -> UserSession | None:
     """Nieprzeterminowana sesja z ciasteczka (dowolne konto) albo ``None``."""
-    token = request.cookies.get(COOKIE_NAME)
+    token = token_sesji(request)
     if not token:
         return None
     database: Database = request.app.state.database
