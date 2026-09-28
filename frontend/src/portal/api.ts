@@ -1,7 +1,7 @@
 // Klient API portalu: treści, wyszukiwanie, konto klienta i punkty edycyjne administratora.
 // Uwierzytelnienie i nagłówek CSRF zapewnia wspólny klient aplikacji (src/api.ts).
 
-import { apiRequest, ApiError } from "../api";
+import { apiRequest, ApiError, wyslijZrodloWejscia } from "../api";
 
 export type RodzajTresci = "blog" | "wiedza" | "dokumentacja" | "strona";
 export type StatusTresci = "szkic" | "opublikowany";
@@ -120,8 +120,12 @@ export const portalApi = {
     ja: () => apiRequest<ProfilKlienta>("GET", `${PORTAL}/konto/ja`),
     /** Kto jest zalogowany (albo nikt) — pytanie o stan, więc bez 401 dla gościa. */
     sesja: () => apiRequest<{ konto: ProfilKlienta | null }>("GET", `${PORTAL}/konto/sesja`),
-    rejestracja: (dane: { email: string; password: string; name: string; company?: string }) =>
-      apiRequest<ProfilKlienta>("POST", `${PORTAL}/konto/rejestracja`, dane),
+    rejestracja: async (dane: { email: string; password: string; name: string; company?: string }) => {
+      const profil = await apiRequest<ProfilKlienta>("POST", `${PORTAL}/konto/rejestracja`, dane);
+      // Źródło wejścia z tej samej wizyty trafia do nowego konta (plan lejka S17).
+      void wyslijZrodloWejscia();
+      return profil;
+    },
     logowanie: (dane: { email: string; password: string }) =>
       apiRequest<ProfilKlienta>("POST", `${PORTAL}/konto/logowanie`, dane),
     wylogowanie: () => apiRequest<{ ok: boolean }>("POST", `${PORTAL}/konto/wylogowanie`),
