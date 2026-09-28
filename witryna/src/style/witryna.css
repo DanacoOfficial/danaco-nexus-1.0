@@ -126,6 +126,9 @@
 .plan-karta__przydzial div { display: flex; justify-content: space-between; gap: var(--space-4); font-size: var(--font-size-base); }
 .plan-karta__przydzial dt { color: var(--muted); }
 .plan-karta__przydzial dd { color: var(--fg); font-weight: var(--font-weight-semibold); text-align: right; font-variant-numeric: tabular-nums; }
+.plan-karta__przydzial .plan-karta__zakres { flex-direction: column; gap: var(--space-1); }
+.plan-karta__zakres dd { text-align: left; }
+.plan-karta__zakres dd span { display: inline-block; }
 .plan-karta__proba { margin-top: var(--space-4); font: var(--text-style-body); color: var(--success); display: flex; gap: var(--space-2); align-items: flex-start; }
 .plan-karta__proba .ik { width: 18px; height: 18px; margin-top: 1px; }
 .plan-karta__akcja { margin-top: var(--space-6); }
@@ -143,10 +146,8 @@
 .kalkulator output { font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); font-size: var(--font-size-2xl); letter-spacing: var(--font-letter-spacing-tight); font-variant-numeric: tabular-nums; }
 .kalkulator output small { font: var(--text-style-body); color: var(--muted); margin-left: var(--space-1); }
 
-.pakiety { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-4); }
-.pakiety li { padding: var(--space-6) var(--space-5); border-radius: var(--radius-xl); border: var(--border-width-thin) solid var(--line); background: var(--side); display: grid; gap: var(--space-1); text-align: center; }
-.pakiety b { font-family: var(--font-family-heading); font-size: var(--font-size-3xl); letter-spacing: -.03em; line-height: 1.1; }
-.pakiety span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.kwoty-przedluzenia { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: var(--space-4); }
+.kwoty-przedluzenia li { padding: var(--space-6) var(--space-2); border-radius: var(--radius-xl); border: var(--border-width-thin) solid var(--line); background: var(--side); text-align: center; white-space: nowrap; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); font-size: var(--font-size-2xl); letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .dwie-kolumny { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(var(--space-10), 6vw, var(--space-24)); align-items: start; }
 .dwie-kolumny .wstep { margin-top: var(--space-4); }
 .uwagi-cennika { margin-top: var(--space-12); display: grid; gap: var(--space-2); color: var(--subtle); font: var(--text-style-body); max-width: var(--layout-prose); }
@@ -281,14 +282,12 @@
   .zasady-rodziny, .roznice__siatka { grid-template-columns: 1fr 1fr; }
   .zastosowania-lista { grid-template-columns: 1fr 1fr; }
   .lista-wpisow { grid-template-columns: 1fr 1fr; }
-  .pakiety { grid-template-columns: repeat(3, 1fr); }
   .dwie-kolumny, .kontakt__siatka { grid-template-columns: 1fr; }
   .z-bokiem { grid-template-columns: 1fr; }
   .bok { position: static; max-height: none; overflow: visible; }
 }
 @media (max-width: 767px) {
   .zasady-rodziny, .roznice__siatka, .zastosowania-lista, .lista-wpisow, .lista-wpisow--dwie { grid-template-columns: 1fr; }
-  .pakiety { grid-template-columns: 1fr 1fr; }
   .produkt__akcje .przycisk { width: 100%; }
   .produkt--wkrotce .plakietka { position: static; align-self: flex-start; margin-bottom: var(--space-4); }
   .sasiedzi { grid-template-columns: 1fr; }

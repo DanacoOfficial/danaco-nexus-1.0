@@ -1,5 +1,5 @@
 {
-  "opis": "Jedyne źródło cen witryny. Kwoty w złotych za miesiąc. Zmiana ceny, przydziału kredytów albo przestrzeni to zmiana tego pliku — strony (cennik, strona Nexusa, pytania, dane strukturalne) liczą resztę same.",
+  "opis": "Jedyne źródło cen witryny. Kwoty w złotych za miesiąc. Zmiana ceny, zakresu pracy, przestrzeni albo liczby miejsc to zmiana tego pliku — strony (cennik, strona Nexusa, pytania, dane strukturalne) liczą resztę same. Pole kredyty to wewnętrzna jednostka zakresu pracy z katalogu planów aplikacji (backend/nexus/platnosci/plany.py): strony jej nie pokazują, a zakres opisują słowami jak cennik aplikacji.",
   "decyzja": "Decyzja właściciela z 28.09.2026",
   "waluta": "PLN",
   "okres": "miesiąc",
@@ -11,10 +11,17 @@
       "dlaKogo": "Dla jednej osoby — do pracy i do domu.",
       "cena": 89,
       "kredyty": 4000,
+      "zadaniaNaraz": 1,
       "przestrzenGb": 1,
       "okresProbny": {
         "dni": 7,
-        "kredyty": 300
+        "kredyty": 300,
+        "przestrzenMb": 100,
+        "bez": [
+          "poczty",
+          "synchronizacji",
+          "wersji plików"
+        ]
       },
       "znacznik": "7 dni próbnych",
       "wyrozniony": true,
@@ -33,6 +40,7 @@
       "dlaKogo": "Dla osób, które pracują w Nexusie codziennie.",
       "cena": 249,
       "kredyty": 20000,
+      "zadaniaNaraz": 4,
       "przestrzenGb": 2,
       "znacznik": "",
       "wyrozniony": false,
@@ -51,9 +59,12 @@
       "cena": 249,
       "cenaZaUzytkownika": 49,
       "minUzytkownikow": 2,
+      "maxUzytkownikow": 20,
       "kredyty": 20000,
+      "zadaniaNaraz": 8,
       "przestrzenGb": 2,
-      "wspolneDlaGrupy": true,
+      "zakresWspolny": true,
+      "przestrzenNaUzytkownika": true,
       "znacznik": "",
       "wyrozniony": false,
       "zawartosc": [
@@ -65,8 +76,8 @@
       ]
     }
   ],
-  "doladowanie": {
-    "kredytowZaZlotowke": 30,
+  "przedluzenie": {
+    "opis": "Przedłużenie dostępu, gdy zakres planu się wyczerpie: jedna płatność w aplikacji, wyłącznie jedną z tych kwot (backend/nexus/platnosci/kredyty.py, KWOTY_DOLADOWANIA_GR).",
     "kwoty": [
       20,
       50,

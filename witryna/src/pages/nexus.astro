@@ -8,7 +8,7 @@ import {
   GWARANCJE, HERO_FAKTY, KROKI, LICZBA_PROGRAMOW, LICZBY, OPIS_STRONY, PRYWATNOSC_WSTEP, PYTANIA, ROZNICE,
   TECHNOLOGIE, ZASADY, ZASTOSOWANIA, ZDANIA_TOR_1, ZDANIA_TOR_2, instalacja,
 } from "../dane/nexus.js";
-import { PLANY, cenaOd, kredyty, okresProbny, przestrzen, zaUzytkownika, zl } from "../lib/cennik.js";
+import { PLANY, cenaOd, okresProbny, przestrzenNaPliki, wiekszyZakres, zaUzytkownika, zakresPracy, zl } from "../lib/cennik.js";
 import { aplikacjaNexus, okruszki, pytaniaLd, wAplikacji } from "../lib/seo.js";
 
 const platformy = instalacja();
@@ -487,12 +487,13 @@ const daneLd = [
           <p class="plan-karta__dla">{p.dlaKogo}</p>
           <p class="plan-karta__cena">
             <b>{zl(p.cena)}</b>/ mies.
-            {zaUzytkownika(p) && <small>+ {zl(p.cenaZaUzytkownika)} za każdego użytkownika (min. {p.minUzytkownikow}) — od {zl(cenaOd(p))}</small>}
+            {zaUzytkownika(p) && <small>+ {zl(p.cenaZaUzytkownika)} za każdego użytkownika ({p.minUzytkownikow}–{p.maxUzytkownikow} osób) — od {zl(cenaOd(p))}</small>}
           </p>
           <a class:list={["przycisk", p.wyrozniony ? "przycisk--glowny" : "przycisk--drugi"]} href={`/cennik#plan-${p.kod}`}>Szczegóły planu {p.nazwa}</a>
           <ul>
-            <li>{kredyty(p.kredyty)} miesięcznie</li>
-            <li>{przestrzen(p)} na pliki</li>
+            <li>{zakresPracy(p)}</li>
+            {wiekszyZakres(p) && <li>{wiekszyZakres(p)}</li>}
+            <li>{przestrzenNaPliki(p)}</li>
             {p.okresProbny && <li>{okresProbny(p)}</li>}
             {p.zawartosc.slice(0, 3).map((z) => <li>{z}</li>)}
           </ul>
@@ -500,7 +501,7 @@ const daneLd = [
       ))}
     </div>
     <div class="cennik__dol">
-      <a class="odsylacz-strzalka" href="/cennik">Pełny cennik, doładowania i pytania o płatności <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a class="odsylacz-strzalka" href="/cennik">Pełny cennik, przedłużenie dostępu i pytania o płatności <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
     </div>
   </div>
 </section>

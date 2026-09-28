@@ -1,6 +1,6 @@
 // Adresy i dane strukturalne (schema.org, JSON-LD) wspólne dla stron witryny.
 import witryna from "../dane/witryna.json" with { type: "json" };
-import { PLANY, WALUTA, cenaOd, zaUzytkownika } from "./cennik.js";
+import { PLANY, WALUTA, cenaOd, miejsca, zaUzytkownika } from "./cennik.js";
 
 export const ADRES = witryna.adres.replace(/\/+$/, "");
 
@@ -52,7 +52,7 @@ export const oferty = () =>
     url: pelny("/cennik"),
     category: "subscription",
     description: zaUzytkownika(p)
-      ? `${p.cena} zł miesięcznie oraz ${p.cenaZaUzytkownika} zł za każdego użytkownika, co najmniej ${p.minUzytkownikow}`
+      ? `${p.cena} zł miesięcznie oraz ${p.cenaZaUzytkownika} zł za każdego użytkownika, ${miejsca(p)}`
       : `${p.cena} zł miesięcznie`,
     priceSpecification: {
       "@type": "UnitPriceSpecification",
