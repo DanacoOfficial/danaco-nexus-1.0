@@ -156,6 +156,15 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Poprawiono
 
+- **Plik większy niż wolne miejsce nie przechodzi już przez limit przestrzeni (28.09.2026).**
+  Wysyłka sprawdzała tylko, czy konto jest już pełne: konto z 2047 MB z 2048 przyjęło plik
+  5 MB, a jeden plik mógł przekroczyć przydział planu nawet o 2 GB. Teraz zapis urywa się
+  na granicy wolnego miejsca z odpowiedzią `413`, częściowy plik znika z dysku, a rekord nie
+  powstaje; pliki wysłane naraz z rozmowy rozstrzyga zajętość tuż przed zapisem. Komunikat
+  odróżnia plik za duży od braku miejsca i radzi wyższy plan tylko wtedy, gdy któryś plan
+  daje więcej miejsca (Pro i Grupa mają po 2 GB na osobę); wysyłka i import z chmury mówią
+  tym samym zdaniem. Pasek przestrzeni w module Pliki liczy zajętość tak samo jak wysyłka —
+  razem ze skrzynkami poczty.
 - **Animacje w kartach narzędzi.** Karta kroku odtwarzała nagrania `motion/stany/wideo` — plansze
   specyfikacji z tytułem, podpisami i miniaturą okna — przycięte do paska 112 px. Teraz gra
   kod referencyjny pakietu (`frontend/src/ruch/stany`, kopia 1:1 `motion/stany/kod`), wersja

@@ -17,6 +17,7 @@ from sqlalchemy import delete, func, or_, select, update
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import file_payload
+from nexus.api.files import zajete_miejsce
 from nexus.db import Database, StoredFile, utcnow
 from nexus.models.pliki import RODZAJE, KatalogPlikow
 from nexus.platnosci.uprawnienia import limity_uzytkownika, opis_przestrzeni
@@ -257,12 +258,9 @@ async def lista_plikow(
         rekordy = (
             await session.scalars(zapytanie.order_by(StoredFile.created_at.desc()).limit(limit))
         ).all()
-        zajete = int(
-            await session.scalar(
-                select(func.coalesce(func.sum(StoredFile.size), 0)).where(StoredFile.owner_id == owner)
-            )
-            or 0
-        )
+    # Ta sama zajętość, którą sprawdza wysyłka — razem ze skrzynkami poczty. Pasek liczący
+    # same pliki pokazywał wolne miejsce, którego wysyłka już nie przyjmowała.
+    zajete = await zajete_miejsce(database, owner)
     limity = await limity_uzytkownika(database, str(owner))
     return {
         "pliki": [
