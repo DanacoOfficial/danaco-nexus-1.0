@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CennikPubliczny, PlanInfo } from "../platnosci/api";
-import { pytaniaZCenami, zdanieOCenach } from "./ceny";
+import { ODESLANIE_DO_CENNIKA, pytaniaZCenami, zdanieOCenach } from "./ceny";
 import { PYTANIA, PYTANIE_O_CENE } from "./tresc";
 
 function plan(dane: Partial<PlanInfo>): PlanInfo {
@@ -55,6 +55,8 @@ describe("odpowiedź o cenie na stronie produktu", () => {
     expect(tekst).toContain("Osobisty — 89 zł miesięcznie");
     expect(tekst).toContain("Pro — 249 zł miesięcznie");
     expect(tekst).toContain("Grupa — 249 zł miesięcznie za plan i 49 zł za każdego użytkownika (co najmniej 2)");
+    // Kwoty zastępują odesłanie do cennika zamiast stać obok niego.
+    expect(tekst).not.toContain(ODESLANIE_DO_CENNIKA);
   });
 
   it("bez cennika albo bez sprzedaży zostaje zdanie bez kwot", () => {

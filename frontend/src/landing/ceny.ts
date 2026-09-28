@@ -55,11 +55,16 @@ export function zdanieOCenach(cennik: CennikPubliczny | null): string {
   return `Ceny: ${plany.map((plan) => cenaPlanu(plan, cennik.waluta)).join("; ")}.`;
 }
 
+/** Zdanie odpowiedzi o cenie, które kwoty z cennika zastępują (gdy są). */
+export const ODESLANIE_DO_CENNIKA = "Aktualne ceny wszystkich planów są w cenniku na tej stronie.";
+
 /** Pytania strony z odpowiedzią o cenie uzupełnioną kwotami z cennika (gdy jest). */
 export function pytaniaZCenami(cennik: CennikPubliczny | null): typeof PYTANIA {
   const ceny = zdanieOCenach(cennik);
   if (!ceny) return PYTANIA;
   return PYTANIA.map((pozycja) =>
-    pozycja.pytanie === PYTANIE_O_CENE ? { ...pozycja, odpowiedz: `${pozycja.odpowiedz} ${ceny}` } : pozycja,
+    pozycja.pytanie === PYTANIE_O_CENE
+      ? { ...pozycja, odpowiedz: pozycja.odpowiedz.replace(ODESLANIE_DO_CENNIKA, ceny) }
+      : pozycja,
   );
 }
