@@ -21,15 +21,15 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | Z6 liczby z jednego źródła | `Zastosowania.tsx`, wpis bloga, `narzedzia.ts`, ostrzeżenie w `zbuduj.sh`, łatka witryny | w kodzie |
 | Z7 FAQ o cenie z kwotami z cennika | `frontend/src/landing/ceny.ts` | w kodzie, testy |
 | Z9–Z10 metadane i odnośniki 24 pozycji | `docs/portal/tresci-*`, importer `materialy.py` | w plikach; do bazy: `materialy-portalu … --opublikuj` |
-| Z11 agregaty dziennika | ten katalog | skrypt i timer; instalacja — root |
-| Z13 kanoniczny ze stałego adresu | `frontend/src/adresPubliczny.ts` | w kodzie; `NEXUS_PORTAL_PUBLIC_URL` w konfiguracji — operator przed etapem 3 |
+| Z11 agregaty dziennika | ten katalog | zainstalowane 28.09.2026: timer co godzinę, skrypt w `/usr/local/lib/danaco-nexus-seo/` (kopia z repozytorium — po zmianie skryptu skopiować ponownie), wyniki `/var/lib/danaco-nexus-seo/dziennik/` |
+| Z13 kanoniczny ze stałego adresu | `frontend/src/adresPubliczny.ts` | w kodzie; produkcja ma `NEXUS_PUBLIC_URL=https://danaco-nexus.pl`, przedsionek dostał `NEXUS_PORTAL_PUBLIC_URL=https://danaco-nexus.pl` (28.09.2026) |
 | Z14 `lastmod` tylko przy zmianie treści | `backend/nexus/portal/repozytorium.py` | w kodzie, testy |
-| Z15 `api.` 301, `http://www` jednym skokiem | `deploy/caddy/danaco-nexus.caddy` | w pliku; kopia do `/etc/caddy/witryny/` i przeładowanie — root |
+| Z15 `api.` 301, `http://www` jednym skokiem | `deploy/caddy/danaco-nexus.caddy` | na serwerze od 28.09.2026 (kopia poprzedniego pliku: `/danaco/nexus/aplikacja/kopie-caddy-20260928/`) |
 | Z21 host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |
-| Z20–Z21 bloki `app.` i `test-app.` | `deploy/caddy/rozdzial-app.caddy.projekt` | projekt, składnia sprawdzona; wymaga DNS |
+| Z20–Z21 bloki `app.` i `test-app.` | `deploy/caddy/rozdzial-app.caddy.projekt` → `/etc/caddy/witryny/danaco-nexus.rozdzial-app.caddy` | działa od 28.09.2026: rekordy A w OVH (`deploy/dns/ustaw-dns.py`), certyfikaty, `app.` z `noindex` i kanonicznym na domenę główną, `test-app.` za hasłem |
 | Z29–Z30 blok domeny po przełączeniu (etap 4) i cofnięcie | `deploy/caddy/przelaczenie-domeny.caddy.projekt` | projekt; próba na 127.0.0.1 z wersją witryny i aplikacją: 67 z 70 adresów `01-migracja-adresow.csv` → 200 albo 301→200 (po dopisaniu `/screenshots/*`); pozostałe 3 odpowiadają jak dziś w aplikacji (przykładowe `/s/…`, `/portal/s/…`, `/pobierz/nexus.apk` — 404/308 także dziś) |
 | Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `docs/portal/tresci-wiedza/11–13` | w bazach przedsionka i produkcji jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela (D6) |
-| Z12, Z18, Z19, Z22–Z28 | repozytorium witryny | łatki 0001–0007 w `witryna/` (Z26 bez `sameAs` — D5; Z27 listy robotów — D2) |
+| Z12, Z18, Z19, Z22–Z28 | repozytorium witryny | łatki 0001–0007 nałożone na gałąź `seo/wdrozenie-planu` repozytorium witryny (lokalnie; wypchnięcie wymaga klucza `github-witryna`); Z26 bez `sameAs` — D5; Z27 listy robotów — D2 |
 | Z37 opisy do katalogów | ten plik | tekst gotowy; zgłoszenia — właściciel po Z31 i D8 |
 | Z32 „Jak działa Danaco Nexus” | `docs/portal/szkice-zaufania/` | szkic; przegląd prawny, D3, D4 |
 | D4 | wpis `tresci-blog/02-prywatnosc-i-dane.md` | nadal „serwer w Polsce” — zmiana po decyzji D4 |
