@@ -1454,6 +1454,63 @@ def test_powtorne_wczytanie_nadpisuje_pozycje_zamiast_ja_powielac(
     assert body.startswith("Poprawiony akapit")
 
 
+def test_metadane_z_pliku_trafiaja_do_seo_zajawki_i_znacznikow(tmp_path: Path) -> None:
+    katalog = tmp_path / "materialy"
+    katalog.mkdir()
+    (katalog / "01-pierwsze-uruchomienie.md").write_text(
+        "---\nseo_tytul: Jak zacząć — Danaco Nexus\nseo_opis: Opis do wyników.\n"
+        "zajawka: Krótko o starcie.\nznaczniki: start, konto\nautor: Zespół Danaco Nexus\n---\n"
+        + MATERIAL,
+        encoding="utf-8",
+    )
+    (pozycja,) = wczytaj_katalog(katalog, "dokumentacja")
+    assert pozycja.tytul == "Pierwsze uruchomienie"
+    assert (pozycja.seo_tytul, pozycja.seo_opis) == ("Jak zacząć — Danaco Nexus", "Opis do wyników.")
+    assert (pozycja.zajawka, pozycja.znaczniki, pozycja.autor) == (
+        "Krótko o starcie.",
+        ("start", "konto"),
+        "Zespół Danaco Nexus",
+    )
+    assert pozycja.tresc_md.startswith("Pierwszy akapit")
+
+
+def test_nieznane_pole_metadanych_jest_bledem(tmp_path: Path) -> None:
+    katalog = tmp_path / "materialy"
+    katalog.mkdir()
+    (katalog / "01-a.md").write_text("---\ntytul_seo: literówka\n---\n" + MATERIAL, encoding="utf-8")
+    with pytest.raises(BladMaterialu, match="tytul_seo"):
+        wczytaj_katalog(katalog, "dokumentacja")
+
+
+def test_ponowne_wczytanie_bez_zmian_nie_przesuwa_daty_zmiany(settings: Settings, tmp_path: Path) -> None:
+    """``lastmod`` w mapie witryny ma mówić o zmianie treści, a nie o chwili wczytania."""
+    katalog = tmp_path / "materialy"
+    katalog.mkdir()
+    plik = katalog / "01-pierwsze-uruchomienie.md"
+    plik.write_text("---\nseo_opis: Opis.\n---\n" + MATERIAL, encoding="utf-8")
+
+    async def wczytaj_i_odczytaj() -> tuple[list[tuple[str, str]], object, dict]:
+        database = Database(settings.database_url)
+        await database.create_schema()
+        try:
+            wynik = await zapisz(database, wczytaj_katalog(katalog, "dokumentacja"), opublikuj=True)
+            async with database.session() as session:
+                rekord = await repozytorium.pobierz(session, "dokumentacja", "pierwsze-uruchomienie")
+                return wynik, rekord.updated_at, dict(rekord.seo or {})
+        finally:
+            await database.close()
+
+    _, pierwsza, seo = asyncio.run(wczytaj_i_odczytaj())
+    assert seo == {"meta_description": "Opis."}
+    wynik, druga, _ = asyncio.run(wczytaj_i_odczytaj())
+    assert wynik == [("dokumentacja/pierwsze-uruchomienie", "bez zmian")]
+    assert druga == pierwsza
+    plik.write_text("---\nseo_opis: Nowy opis.\n---\n" + MATERIAL, encoding="utf-8")
+    wynik, trzecia, seo = asyncio.run(wczytaj_i_odczytaj())
+    assert wynik == [("dokumentacja/pierwsze-uruchomienie", "zmieniona")]
+    assert trzecia != pierwsza and seo == {"meta_description": "Nowy opis."}
+
+
 def test_centrum_wiedzy_czyta_sie_w_kolejnosci_redakcji(settings: Settings, tmp_path: Path) -> None:
     """Wiedza jest opracowaniem, nie kanałem: spis idzie numerami plików, nie datą."""
     katalog = tmp_path / "wiedza"
@@ -1503,7 +1560,8 @@ def test_synchronizacja_usuwa_pozycje_spoza_katalogu(settings: Settings, tmp_pat
     wycofany.unlink()
     wynik = asyncio.run(wczytaj(synchronizuj=True))
     assert ("dokumentacja/do-wycofania", "usunięta") in wynik
-    assert ("dokumentacja/pierwsze-uruchomienie", "zmieniona") in wynik
+    # Plik się nie zmienił, więc pozycja też nie — i nie dostaje nowej daty zmiany.
+    assert ("dokumentacja/pierwsze-uruchomienie", "bez zmian") in wynik
 
     async def adresy() -> list[str]:
         database = Database(settings.database_url)
@@ -1574,7 +1632,10 @@ def test_szkice_nie_maja_zawinietych_akapitow() -> None:
     # README opisuje katalog człowiekowi i nie trafia do portalu, więc zawijanie mu wolno.
     for plik in sorted(p for p in katalog.glob("*.md") if p.name not in POMIJANE):
         poprzedni = ""
-        for numer, wiersz in enumerate(plik.read_text(encoding="utf-8").splitlines(), start=1):
+        wiersze = plik.read_text(encoding="utf-8").splitlines()
+        # Blok metadanych „---” (tytuł SEO, opis, zajawka) nie jest treścią artykułu.
+        poczatek = wiersze.index("---", 1) + 1 if wiersze and wiersze[0] == "---" else 0
+        for numer, wiersz in enumerate(wiersze[poczatek:], start=poczatek + 1):
             proza = bool(wiersz.strip()) and not wiersz.startswith(skladnia)
             if proza and poprzedni.strip() and not poprzedni.startswith(skladnia):
                 zawiniete.append(f"{plik.name}:{numer}")
