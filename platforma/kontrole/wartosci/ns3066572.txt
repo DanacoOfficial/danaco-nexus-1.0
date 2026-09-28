@@ -1,0 +1,8 @@
+# Wartości szablonów (deploy/serwer/renderuj.py) dla serwera ns3066572 — dzisiejszej produkcji.
+# Szablony dają z nimi bajt w bajt pliki, które usługi tego serwera czytają na żywo
+# z drzewa roboczego (pilnuje tego backend/tests/test_uslugi_pomocnicze.py).
+
+# Konto usług Nexusa: systemowe i rola PostgreSQL logowana przez peer.
+KONTO=danaco-serwis
+# Katalog danych usług pomocniczych: postgres/, valkey/, qdrant/, nextcloud/, run/, tmp/.
+DANE=/danaco/projekty/danaco-nexus/dane
