@@ -13,6 +13,7 @@ const { WindowHelper } = require('./powershell');
 const { PanelController } = require('./panel');
 const { ConfirmManager } = require('./confirm');
 const { OverlayHost } = require('./overlay');
+const { OPEN, downloadAction } = require('./pobrane');
 const { PcTools } = require('./agent/tools');
 const { AgentConnection } = require('./agent/connection');
 
@@ -26,8 +27,6 @@ const ICON = path.join(ASSETS, 'icon.png');
 const UI_PRELOAD = path.join(__dirname, 'preload', 'ui.js');
 const PANEL_PRELOAD = path.join(__dirname, 'preload', 'panel.js');
 const ALLOWED_PERMISSIONS = new Set(['media', 'notifications', 'clipboard-sanitized-write', 'fullscreen', 'speaker-selection']);
-// Pliki pobierane z Nexusa, których nie otwieramy automatycznie (tylko pokazujemy w folderze).
-const RISKY_EXTENSIONS = new Set(['.exe', '.msi', '.bat', '.cmd', '.ps1', '.vbs', '.js', '.jse', '.wsf', '.scr', '.lnk', '.hta', '.com', '.reg']);
 
 // Test uruchomienia działa na świeżym, pustym profilu (bez kluczy i sesji użytkownika).
 if (SMOKE) app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-desktop-test-')));
@@ -104,7 +103,10 @@ function uniquePath(directory, name) {
   return candidate;
 }
 
-/** Pobrane pliki: zapis w folderze Pobrane bez pytania, potem otwarcie w domyślnym programie. */
+/**
+ * Pobrane pliki: zapis w folderze Pobrane bez pytania; otwarcie w domyślnym programie tylko
+ * z listy dopuszczeń (src/pobrane.js), inne pliki pokazujemy w folderze z powiadomieniem.
+ */
 function handleDownloads(nexusSession) {
   nexusSession.on('will-download', (_event, item) => {
     const target = uniquePath(app.getPath('downloads'), item.getFilename());
@@ -115,8 +117,17 @@ function handleDownloads(nexusSession) {
         return;
       }
       state.log.info('Pobrano plik', { name: path.basename(target) });
-      if (RISKY_EXTENSIONS.has(path.extname(target).toLowerCase())) shell.showItemInFolder(target);
-      else shell.openPath(target).then((error) => error && shell.showItemInFolder(target));
+      if (downloadAction(target, { openOffice: state.config.get('openOfficeDownloads') === true }) === OPEN) {
+        shell.openPath(target).then((error) => error && shell.showItemInFolder(target));
+        return;
+      }
+      shell.showItemInFolder(target);
+      if (Notification.isSupported()) {
+        new Notification({
+          title: 'Nexus',
+          body: `Pobrano ${path.basename(target)}. Ze względów bezpieczeństwa nie otwieramy go automatycznie — plik jest w folderze Pobrane.`,
+        }).show();
+      }
     });
   });
 }
