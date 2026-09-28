@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import uuid
+import weakref
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -20,7 +21,7 @@ from sqlalchemy import func, select
 from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import file_payload
 from nexus.db import Conversation, Database, StoredFile
-from nexus.platnosci.uprawnienia import limity_uzytkownika, opis_przestrzeni
+from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
 from nexus.skrzynki.model import STAN_USUWANA, Skrzynka
 from nexus.storage import FileStorage, guess_mime, safe_filename
 from nexus.tools.common import open_image
@@ -74,6 +75,18 @@ async def zajete_miejsce(database: Database, owner: uuid.UUID) -> int:
     return int(pliki or 0) + int(poczta or 0)
 
 
+# Rozmowa wysyła kilka dołączonych plików naraz (``Composer.tsx``), a każda wysyłka liczyła
+# wolne miejsce z tego samego stanu. Sprawdzenie zajętości i zapis rekordu idą więc po kolei.
+_BLOKADY_PRZESTRZENI: weakref.WeakValueDictionary[uuid.UUID, asyncio.Lock] = weakref.WeakValueDictionary()
+
+
+def _blokada_przestrzeni(owner: uuid.UUID) -> asyncio.Lock:
+    blokada = _BLOKADY_PRZESTRZENI.get(owner)
+    if blokada is None:
+        blokada = _BLOKADY_PRZESTRZENI[owner] = asyncio.Lock()
+    return blokada
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def upload(
     request: Request,
@@ -96,19 +109,26 @@ async def upload(
     limit = limity.przestrzen_mb * 1024 * 1024
     zajete = await zajete_miejsce(database, owner)
     if limit > 0 and zajete >= limit:
-        raise HTTPException(
-            status.HTTP_413_CONTENT_TOO_LARGE,
-            f"Przestrzeń konta ({opis_przestrzeni(limity.przestrzen_mb)}) jest pełna. "
-            "Usuń niepotrzebne pliki albo przejdź na wyższy plan.",
-        )
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, komunikat_braku_miejsca(limity, zajete))
     name = safe_filename(file.filename or "plik")
     zadeklarowany = typ_nosnika(file.content_type or "")
+    # Zapis urywa się na granicy wolnego miejsca, a nie dopiero limitu jednego pliku: samo
+    # „czy konto jest pełne” przepuszczało plik nawet 2 GB ponad przestrzeń planu.
+    limit_pliku = settings.upload_limit_mb * 1024 * 1024
+    limit_zapisu = min(limit_pliku, limit - zajete) if limit > 0 else limit_pliku
     try:
         file_id, relative, size, digest = await asyncio.to_thread(
-            storage.save_stream, file.file, name, settings.upload_limit_mb * 1024 * 1024
+            storage.save_stream, file.file, name, limit_zapisu
         )
     except ValueError as error:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, str(error)) from error
+        if limit_zapisu < limit_pliku:
+            powod = komunikat_braku_miejsca(limity, zajete, name)
+        else:
+            powod = (
+                "Plik jest za duży: jeden plik może mieć najwyżej "
+                f"{opis_przestrzeni(settings.upload_limit_mb)}."
+            )
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, powod) from error
     finally:
         await file.close()
     record = StoredFile(
@@ -127,8 +147,20 @@ async def upload(
         storage_path=relative,
         meta={},
     )
-    async with database.session() as session:
-        session.add(record)
+    try:
+        async with _blokada_przestrzeni(owner):
+            if limit > 0:
+                zajete = await zajete_miejsce(database, owner)
+                if zajete + size > limit:
+                    raise HTTPException(
+                        status.HTTP_413_CONTENT_TOO_LARGE, komunikat_braku_miejsca(limity, zajete, name)
+                    )
+            async with database.session() as session:
+                session.add(record)
+    except BaseException:
+        # Plik bez rekordu w bazie nie może zostać na dysku: nikt go już nie zobaczy ani nie usunie.
+        storage.delete(record)
+        raise
     return file_payload(record)
 
 

@@ -38,7 +38,7 @@ from nexus.chmura_konta import BladKontaChmury, KontoChmury, konto_wedlug_planu
 from nexus.cloud_service import CloudError, CloudService, check_name, clean_path
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
-from nexus.platnosci.uprawnienia import limity_uzytkownika, opis_przestrzeni
+from nexus.platnosci.uprawnienia import Limity, komunikat_braku_miejsca, limity_uzytkownika
 from nexus.storage import FileStorage, guess_mime, safe_filename
 
 _dziennik = logging.getLogger(__name__)
@@ -491,10 +491,10 @@ async def upload_abort(upload_id: str, request: Request) -> dict[str, bool]:
 # --- plik z chmury do rozmowy ---
 
 
-async def _przestrzen_konta(database: Database, owner: uuid.UUID) -> tuple[int, str]:
-    """Przydział przestrzeni planu konta w bajtach i jego opis dla komunikatu."""
+async def _przestrzen_konta(database: Database, owner: uuid.UUID) -> tuple[int, Limity]:
+    """Przydział przestrzeni planu konta w bajtach i limity, z których wynika (komunikat)."""
     limity = await limity_uzytkownika(database, str(owner))
-    return limity.przestrzen_mb * 1024 * 1024, opis_przestrzeni(limity.przestrzen_mb)
+    return limity.przestrzen_mb * 1024 * 1024, limity
 
 
 async def _import(
@@ -505,7 +505,7 @@ async def _import(
     *,
     przydzial: int,
     zajete: int,
-    opis_przydzialu: str,
+    limity: Limity,
 ) -> StoredFile:
     settings = _settings(request)
     storage: FileStorage = request.app.state.storage
@@ -518,11 +518,7 @@ async def _import(
     # Plik z chmury zajmuje magazyn Nexusa tak samo jak wgrany z dysku, więc liczy się
     # do przydziału planu. Bez tego import omijał limit przestrzeni.
     if przydzial > 0 and zajete + (entry["size"] or 0) > przydzial:
-        raise CloudError(
-            413,
-            f"Przestrzeń konta ({opis_przydzialu}) jest pełna. "
-            "Usuń niepotrzebne pliki albo przejdź na wyższy plan.",
-        )
+        raise CloudError(413, komunikat_braku_miejsca(limity, zajete, entry["name"]))
     name = safe_filename(entry["name"])
     settings.work_dir.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="chmura_", dir=settings.work_dir))
@@ -572,7 +568,7 @@ async def to_conversation(payload: ToConversation, request: Request) -> dict[str
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono rozmowy.")
 
     async def run(cloud: CloudService) -> list[StoredFile]:
-        przydzial, opis = await _przestrzen_konta(database, wlasciciel_konta)
+        przydzial, limity = await _przestrzen_konta(database, wlasciciel_konta)
         zajete = await zajete_miejsce(database, wlasciciel_konta)
         pobrane: list[StoredFile] = []
         for path in payload.paths:
@@ -583,7 +579,7 @@ async def to_conversation(payload: ToConversation, request: Request) -> dict[str
                 payload.conversation_id,
                 przydzial=przydzial,
                 zajete=zajete,
-                opis_przydzialu=opis,
+                limity=limity,
             )
             zajete += rekord.size
             pobrane.append(rekord)
