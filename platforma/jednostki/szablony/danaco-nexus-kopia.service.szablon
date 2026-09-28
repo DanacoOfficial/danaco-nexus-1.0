@@ -1,6 +1,7 @@
 [Unit]
 Description=Danaco Nexus — kopia zapasowa: bazy, dane kont, konfiguracja i sekrety, baza wiedzy, marka, kod z historią
 Documentation=file://@NEXUS_KOD@/deploy/serwer/PROBA-ODTWORZENIA.md
+OnFailure=danaco-powiadom@%n.service
 Requires=danaco-nexus-postgres.service
 After=danaco-nexus-postgres.service danaco-nexus-qdrant.service
 
