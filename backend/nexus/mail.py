@@ -139,9 +139,15 @@ def _account(raw: Any) -> MailConfig:
     )
 
 
-def load_accounts(settings: Settings, owner: uuid.UUID | None = None) -> list[MailConfig]:
-    """Wszystkie konta z pliku (pierwsze – domyślne); brak lub błąd pliku: ``MailNotConfigured``."""
-    path = config_path(settings, owner)
+def load_accounts(
+    settings: Settings, owner: uuid.UUID | None = None, path: Path | None = None
+) -> list[MailConfig]:
+    """Wszystkie konta z pliku (pierwsze – domyślne); brak lub błąd pliku: ``MailNotConfigured``.
+
+    ``path`` wskazuje plik spoza skrzynek kont użytkowników — tak czyta się konto systemowe
+    poczty portalu (``nexus.portal.poczta_portalu``), którego moduł Poczta nie pokazuje.
+    """
+    path = path or config_path(settings, owner)
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError as error:
@@ -171,20 +177,23 @@ def find_account(accounts: list[MailConfig], account: str | None) -> MailConfig:
 
 
 def load_config(
-    settings: Settings, account: str | None = None, owner: uuid.UUID | None = None
+    settings: Settings,
+    account: str | None = None,
+    owner: uuid.UUID | None = None,
+    path: Path | None = None,
 ) -> MailConfig:
     """Konto ``account`` (identyfikator lub adres; puste – domyślne)."""
-    return find_account(load_accounts(settings, owner), account)
+    return find_account(load_accounts(settings, owner, path), account)
 
 
-def is_configured(settings: Settings, owner: uuid.UUID | None = None) -> bool:
+def is_configured(settings: Settings, owner: uuid.UUID | None = None, path: Path | None = None) -> bool:
     """Czy da się wczytać choć jedno konto.
 
     Sam plik nie wystarcza: pusty albo wyczyszczony plik (``{}``) zostaje po odłączeniu
     konta i wtedy poczta ma być zgłoszona jako niepodłączona, a nie jako zepsuta.
     """
     try:
-        return bool(load_accounts(settings, owner))
+        return bool(load_accounts(settings, owner, path))
     except MailError:
         return False
 
