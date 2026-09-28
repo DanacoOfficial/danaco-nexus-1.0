@@ -6,8 +6,9 @@ stary serwer ani jednostek i szablonów fali W2.
 
 ## Do scalenia i do innych porcji
 - **W3c pkt 7:** `stalwart` i `stalwart-cli` do `UKRYTE` w `backend/nexus/programy_serwera.py`.
-  `instaluj.sh` zapisuje wpis `/danaco/programy/katalog/rejestr/poczta.json` (dział
-  `poczta-serwera`, kategoria `devops`); bez `UKRYTE` agent zobaczy oba polecenia od razu.
+  ~~`instaluj.sh` zapisuje wpis `/danaco/programy/katalog/rejestr/poczta.json`~~ — nieaktualne
+  od W2-18: usługi z `/danaco/uslugi` nie należą do katalogu programów agenta, `instaluj.sh`
+  wpisu nie zapisuje ani indeksu nie przebudowuje; `UKRYTE` zostaje jako zabezpieczenie.
 - **W3c pkt 1:** hasło `noreply@danaco-nexus.pl` powstaje w
   `/danaco/poczta/konfiguracja/hasla/noreply@danaco-nexus.pl` (przy pierwszym `zastosuj.sh`);
   koordynator przepisuje je do konta poczty Nexusa w `aplikacja/{przedsionek,produkcja}/konfiguracja/`.
