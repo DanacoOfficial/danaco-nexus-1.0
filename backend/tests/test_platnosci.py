@@ -19,13 +19,13 @@ from urllib.parse import parse_qsl
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from nexus.api.app import create_app
 from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings, get_settings
 from nexus.db import ADMIN_OWNER, Database
-from nexus.platnosci import kredyty
+from nexus.platnosci import grupy, kredyty
 from nexus.platnosci.klient import BladStripe, KlientHttpStripe, koduj_formularz
 from nexus.platnosci.konfiguracja import (
     UstawieniaPlatnosci,
@@ -35,7 +35,7 @@ from nexus.platnosci.konfiguracja import (
 from nexus.platnosci.model import Faktura, Plan, Subskrypcja, ZdarzenieStripe
 from nexus.platnosci.plany import KATALOG, limity_pozycji
 from nexus.platnosci.podpis import podpisz_ladunek
-from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_sprzedazy
+from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_czlonka_grupy, stan_sprzedazy
 from nexus.platnosci.uprawnienia import LimitPrzekroczony, limity_planu, sprawdz_limit
 from nexus.platnosci.uslugi import subskrypcja_uzytkownika
 from nexus.platnosci.zdarzenia import POMINIETE_CENA_NEXUSA, POMINIETE_OBCE
@@ -2222,3 +2222,200 @@ def test_klient_http_podaje_kupon_kodu_promocyjnego(ksztalt: str) -> None:
     assert rabat["percent_off"] == 15
     dociagniety = ["/v1/coupons/cpn_1"] if ksztalt == "dahlia" else []
     assert sciezki == ["/v1/promotion_codes", *dociagniety]
+
+
+# --- Członek opłaconej grupy: widok planu i odmowa kasy ------------------------------------
+#
+# Świeżo przyjęty członek opłaconej Grupy widział „Konto bez wykupionego planu”, „Wybierz plan”
+# i „Plan Osobisty”, choć serwer stosował już u niego limity planu Grupa. Kasa sprzedałaby mu
+# własny plan — drugą opłatę za to, co opłaca założyciel.
+
+HASLO_GRUPY = "Haslo-Grupy-Testowej-2026!"
+OKRES_GRUPY_DO = datetime.fromtimestamp(OKRES_DO_BIEZACY, UTC)
+
+
+def oplacona_grupa(settings: Settings, wlasny_plan: bool = False) -> tuple[str, str]:
+    """Założyciel z opłaconym planem Grupa i członek po przyjęciu zaproszenia; klucze obu kont.
+
+    ``wlasny_plan`` daje członkowi także własną, opłaconą subskrypcję Pro: przyjęcie zaproszenia
+    jej nie kończy, więc konto w grupie może wciąż za nią płacić.
+    """
+
+    async def run() -> tuple[str, str]:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                szef = await utworz_konto(session, "szef@example.com", HASLO_GRUPY, name="Szef")
+                czlonek = await utworz_konto(session, "czlonek@example.com", HASLO_GRUPY, name="Członek")
+                szef.plan = grupy.PLAN_GRUPY
+                szef_id, czlonek_id = szef.id, czlonek.id
+                session.add(
+                    Subskrypcja(
+                        uzytkownik=str(szef_id),
+                        plan_kod=grupy.PLAN_GRUPY,
+                        status="aktywna",
+                        okres="miesiac",
+                        okres_do=OKRES_GRUPY_DO,
+                        miejsca=3,
+                        stripe_customer_id="cus_test_szef",
+                        stripe_subscription_id="sub_test_szef",
+                    )
+                )
+                if wlasny_plan:
+                    session.add(
+                        Subskrypcja(
+                            uzytkownik=str(czlonek_id),
+                            plan_kod="pro",
+                            status="aktywna",
+                            okres="miesiac",
+                            okres_do=OKRES_GRUPY_DO,
+                            stripe_customer_id="cus_test_czlonek",
+                            stripe_subscription_id="sub_test_czlonek",
+                        )
+                    )
+            grupa = await grupy.zaloz(database, szef_id, "Kancelaria")
+            token = await grupy.zapros(database, grupa, szef_id, "czlonek@example.com")
+            await grupy.przyjmij(database, token, czlonek_id)
+            return str(szef_id), str(czlonek_id)
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def zmien_status_subskrypcji(settings: Settings, uzytkownik: str, status: str) -> None:
+    async def run() -> None:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                await session.execute(
+                    update(Subskrypcja).where(Subskrypcja.uzytkownik == uzytkownik).values(status=status)
+                )
+        finally:
+            await database.close()
+
+    asyncio.run(run())
+
+
+def zaloguj_w_grupie(client: TestClient, settings: Settings, email: str) -> None:
+    """Loguje konto z grupy; hasło administratora musi istnieć, inaczej logowanie daje 503."""
+    zaloguj(client, settings)
+    client.cookies.clear()
+    dane = {"username": email, "password": HASLO_GRUPY}
+    odpowiedz = client.post("/api/auth/login", json=dane, headers=HEADERS)
+    assert odpowiedz.status_code == 200, odpowiedz.text
+
+
+def test_stan_czlonka_grupy_nie_proponuje_zakupu() -> None:
+    grupowa = Subskrypcja(
+        uzytkownik="x", plan_kod="zespol", status="aktywna", okres_do=datetime(2026, 10, 28, tzinfo=UTC)
+    )
+    stan = stan_czlonka_grupy(grupowa, "Kancelaria", "Szef", "2 GB")
+    assert (stan.kod, stan.dzialanie, stan.etykieta_dzialania) == ("czlonek_grupy", "brak", "")
+    assert stan.tytul == "Plan Grupa — opłaca założyciel Szef"
+    assert "w grupie „Kancelaria”" in stan.komunikat
+    assert "opłacony do 28.10.2026" in stan.komunikat
+    assert "2 GB przestrzeni masz na własnym koncie" in stan.komunikat
+    assert "wspólne dla całej grupy" in stan.komunikat
+    teksty = f"{stan.tytul} {stan.komunikat}"
+    assert "kredyt" not in teksty.lower() and "Wybierz plan" not in teksty
+    # Grupa bez nazwy, założyciel bez nazwy konta i adresu, subskrypcja bez okresu: bez pustych miejsc.
+    bez_okresu = Subskrypcja(uzytkownik="x", plan_kod="zespol", status="aktywna")
+    bez_nazw = stan_czlonka_grupy(bez_okresu, "", "", "2 GB")
+    assert bez_nazw.tytul == "Plan Grupa — opłaca założyciel grupy"
+    assert "„" not in bez_nazw.komunikat and "opłacony do" not in bez_nazw.komunikat
+
+
+def test_czlonek_oplaconej_grupy_widzi_plan_grupy_zalozyciela(client: TestClient, settings: Settings) -> None:
+    oplacona_grupa(settings)
+    zaloguj_w_grupie(client, settings, "czlonek@example.com")
+
+    dane = stan_konta(client)
+
+    stan = dane["stan"]
+    assert (stan["kod"], stan["dzialanie"], stan["etykieta_dzialania"]) == ("czlonek_grupy", "brak", "")
+    assert stan["tytul"] == "Plan Grupa — opłaca założyciel Szef"
+    assert "w grupie „Kancelaria”" in stan["komunikat"]
+    assert f"opłacony do {OKRES_GRUPY_DO:%d.%m.%Y}" in stan["komunikat"]
+    assert "2 GB przestrzeni masz na własnym koncie" in stan["komunikat"]
+    assert dane["grupa"] == {
+        "nazwa": "Kancelaria",
+        "zalozyciel": "Szef",
+        "zalozyciel_email": "szef@example.com",
+        "plan": "zespol",
+        "nazwa_planu": "Grupa",
+        "okres_do": OKRES_GRUPY_DO.isoformat(),
+    }
+    # Widok mówi to samo co limity: wspólne 8 zadań naraz i 2 GB na własnym koncie.
+    assert (dane["limity"]["zadania_rownolegle"], dane["limity"]["przestrzen_mb"]) == (8, 2_048)
+    # Własna subskrypcja członka zostaje sobą: nie ma z czego rezygnować.
+    assert dane["ma_platny_plan"] is False
+    assert client.get("/api/platnosci/plany").json()["subskrypcja"]["stan"] == stan
+    assert client.get("/api/platnosci/kredyty").json()["grupa"] == dane["grupa"]
+
+
+def test_kasa_odmawia_czlonkowi_oplaconej_grupy(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Zakup, zmiana planu i przedłużenie dostępu kończą się odmową, zanim cokolwiek trafi do Stripe."""
+    oplacona_grupa(settings)
+    zaloguj_w_grupie(client, settings, "czlonek@example.com")
+
+    for tresc in ({"plan": "pro", "okres": "miesiac"}, {"plan": "zespol", "okres": "rok"}):
+        odpowiedz = client.post("/api/platnosci/checkout", json=tresc, headers=HEADERS)
+        assert odpowiedz.status_code == 409, odpowiedz.text
+        powod = odpowiedz.json()["detail"]
+        assert "w grupie „Kancelaria”" in powod and "założyciel Szef" in powod
+        assert "Własny plan wybierzesz po wyjściu z grupy" in powod
+    doladowanie = client.post(
+        "/api/platnosci/doladowanie/checkout", json={"kwota_gr": 5_000}, headers=HEADERS
+    )
+    assert doladowanie.status_code == 409, doladowanie.text
+    assert "przedłuża go założyciel Szef" in doladowanie.json()["detail"]
+    assert atrapa.sesje_checkout == [] and atrapa.przeplywy == [] and atrapa.utworzeni_klienci == []
+
+
+def test_po_wygasnieciu_planu_zalozyciela_czlonek_wraca_do_wlasnego_planu(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Grupa bez opłaty nie daje członkowi planu: widok, limity i kasa wracają do jego konta."""
+    szef, czlonek = oplacona_grupa(settings)
+    zmien_status_subskrypcji(settings, szef, "anulowana")
+    zaloguj_w_grupie(client, settings, "czlonek@example.com")
+
+    dane = stan_konta(client)
+    assert dane["grupa"] is None
+    assert (dane["stan"]["kod"], dane["stan"]["dzialanie"]) == ("plan_bezplatny", "wybierz_plan")
+    assert dane["limity"]["przestrzen_mb"] == 100
+    assert client.get("/api/platnosci/kredyty").json()["grupa"] is None
+    zakup = client.post("/api/platnosci/checkout", json={"plan": "pro", "okres": "miesiac"}, headers=HEADERS)
+    assert zakup.status_code == 200, zakup.text
+    assert atrapa.sesje_checkout[-1]["client_reference_id"] == czlonek
+
+
+def test_zalozyciel_grupy_widzi_wlasny_plan(client: TestClient, settings: Settings) -> None:
+    oplacona_grupa(settings)
+    zaloguj_w_grupie(client, settings, "szef@example.com")
+
+    dane = stan_konta(client)
+    assert dane["grupa"] is None
+    assert dane["stan"]["kod"] == "plan_aktywny" and dane["ma_platny_plan"] is True
+    assert client.get("/api/platnosci/kredyty").json()["grupa"] is None
+
+
+def test_czlonek_z_wlasnym_planem_moze_z_niego_zrezygnowac(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Grupa nie odcina rozliczeń własnego konta: członek dalej wypowie plan, za który płaci sam."""
+    oplacona_grupa(settings, wlasny_plan=True)
+    zaloguj_w_grupie(client, settings, "czlonek@example.com")
+
+    dane = stan_konta(client)
+    assert dane["stan"]["kod"] == "czlonek_grupy" and dane["grupa"]["nazwa"] == "Kancelaria"
+    assert (dane["plan"], dane["ma_platny_plan"]) == ("pro", True)
+    rezygnacja = client.post("/api/platnosci/rezygnacja", headers=HEADERS)
+    assert rezygnacja.status_code == 200, rezygnacja.text
+    assert atrapa.przeplywy[-1]["type"] == "subscription_cancel"
+    # Zmiana własnego planu to dalej zakup, którego członek w grupie nie robi.
+    zmiana = client.post("/api/platnosci/checkout", json={"plan": "pro", "okres": "rok"}, headers=HEADERS)
+    assert zmiana.status_code == 409 and "po wyjściu z grupy" in zmiana.json()["detail"]

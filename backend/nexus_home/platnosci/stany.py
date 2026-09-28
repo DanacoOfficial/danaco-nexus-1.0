@@ -239,3 +239,55 @@ def stan_sprzedazy(
         etykieta_dzialania="Wybierz plan",
         ton="informacja",
     )
+
+
+def _w_grupie(grupa: str) -> str:
+    """Grupa w zdaniu: „w grupie „Kancelaria”” albo, bez nazwy, samo „w grupie”."""
+    return f"w grupie „{grupa}”" if grupa else "w grupie"
+
+
+def stan_czlonka_grupy(
+    subskrypcja_grupy: Subskrypcja, grupa: str, zalozyciel: str, przestrzen: str
+) -> StanSprzedazy:
+    """Stan członka opłaconej grupy: pracuje na planie Grupa, który kupił założyciel.
+
+    Bez działania i bez podpowiedzi zakupu, bo dopóki konto jest w grupie, kasa odmawia
+    zakupu i zmiany planu. ``subskrypcja_grupy`` to subskrypcja założyciela, ``przestrzen``
+    — przestrzeń konta członka zapisana słowami („2 GB”).
+    """
+    nazwa = _nazwa_planu(subskrypcja_grupy.plan_kod)
+    do_kiedy = zapis_daty(subskrypcja_grupy.okres_do)
+    oplacony = f" Plan jest opłacony do {do_kiedy}." if do_kiedy else ""
+    return StanSprzedazy(
+        kod="czlonek_grupy",
+        tytul=f"Plan {nazwa} — opłaca założyciel {zalozyciel or 'grupy'}",
+        komunikat=(
+            f"Pracujesz {_w_grupie(grupa)} na planie {nazwa}, który opłaca założyciel. Zakres "
+            f"pracy i zadania naraz są wspólne dla całej grupy, a {przestrzen} przestrzeni masz "
+            f"na własnym koncie.{oplacony} Własnego planu nie kupujesz, dopóki jesteś w grupie."
+        ),
+        dzialanie=DZIALANIE_BRAK,
+        ton="sukces",
+    )
+
+
+def odmowa_zakupu_w_grupie(subskrypcja_grupy: Subskrypcja, grupa: str, zalozyciel: str) -> str:
+    """Powód, dla którego kasa nie sprzedaje ani nie zmienia planu członkowi opłaconej grupy."""
+    return (
+        f"Pracujesz {_w_grupie(grupa)} na planie {_nazwa_planu(subskrypcja_grupy.plan_kod)}, który "
+        f"opłaca założyciel {zalozyciel or 'grupy'}. Dopóki jesteś w grupie, nie kupujesz ani nie "
+        "zmieniasz własnego planu. Własny plan wybierzesz po wyjściu z grupy."
+    )
+
+
+def odmowa_doladowania_w_grupie(grupa: str, zalozyciel: str) -> str:
+    """Powód, dla którego kasa nie przedłuża dostępu członkowi opłaconej grupy.
+
+    Praca członka schodzi z puli założyciela, a wpłata trafiłaby na konto członka, z którego
+    w grupie nic nie schodzi — byłaby zapłatą za nic.
+    """
+    return (
+        f"Zakres pracy {_w_grupie(grupa)} jest wspólny i przedłuża go założyciel "
+        f"{zalozyciel or 'grupy'}. Wpłata z Twojego konta nie trafiłaby do puli grupy — "
+        "poproś założyciela o przedłużenie."
+    )
