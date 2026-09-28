@@ -53,6 +53,9 @@
 @media (max-width: 767px) { .tylko-szeroki { display: none; } }
 
 /* ══════════ POPRAWKI ELEMENTÓW PROTOTYPU ══════════ */
+/* Poświata pod kolumną tekstu hero: zorza WebGL w jasnych miejscach zbijała kontrast akapitu
+   i faktów poniżej 4,5:1 (pomiar narzedzia/kontrola/kontrast.mjs). Tło gra dalej wokół tekstu. */
+.hero__tresc::before { content: ""; position: absolute; inset: -4% -6% -2%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, color-mix(in oklab, var(--app) 66%, transparent) 55%, transparent); }
 .zasady h3 { line-height: var(--font-line-height-snug); }
 .stopka .stopka__prawne { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
 .wpis-karta__meta > * + *::before { content: "·"; margin-right: var(--space-3); color: var(--subtle); }
@@ -294,6 +297,12 @@
   .wpis-karta, .karta-boczna, .zasady-rodziny li, .roznice__siatka li { padding: var(--space-6); }
   .tytul-strony { font-size: var(--font-size-3xl); }
   .formularz__akcje .przycisk { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
+  /* Prototyp układa kroki sekcji przypiętej na telefonie w jednej komórce (widać bieżący); bez ruchu
+     wszystkie mają pełne krycie, więc nakładały się na siebie — tu stają jeden pod drugim. */
+  .etapy { gap: var(--space-4); }
+  .etap { grid-area: auto; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wpis-karta:hover { transform: none; }
