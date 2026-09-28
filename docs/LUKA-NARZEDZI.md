@@ -25,7 +25,7 @@ dokument na tekst, Lottie, kroje, generatory witryn).
   zwięzły indeks z katalogu serwera: dziedzina, nazwa, kilka słów opisu i znacznik `[s]`, gdy
   program ma skill (pełną instrukcję daje `program_instrukcja`, szczegóły wpisu — `server_programs`).
   `nexus/agent/prompt.py` dokleja go na końcu instrukcji. Opisy skracają się same, aż indeks
-  zmieści się w `MAX_INDEKSU` (36 000 znaków; opisy nie znikają nigdy — gdy katalog przerośnie
+  zmieści się w `MAX_INDEKSU` (42 000 znaków; każdy program ma opis i opisy nie znikają nigdy — gdy katalog przerośnie
   granicę, bramka wydania się zatrzymuje); obcinanie na
   całym wierszu z dopiskiem. Program dopisany do katalogu agent widzi od następnego zadania, bez
   zmian w Nexusie. Przegląd „programów bez decyzji” zniknął razem z pytaniem, czy program
