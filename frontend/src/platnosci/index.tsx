@@ -14,7 +14,7 @@ import { Kredyty } from "./Kredyty";
 import { MojaSubskrypcja } from "./MojaSubskrypcja";
 import { Plany } from "./Plany";
 import { StanPlanu } from "./StanPlanu";
-import { data, opisOkresu, platnosciApi, type CennikInfo } from "./api";
+import { cenaPlanu, data, kwota, opisOkresu, platnosciApi, type CennikInfo, type Okres } from "./api";
 
 type Widok = "subskrypcja" | "plany";
 type Powrot = "" | "udany" | "anulowany" | "rozliczenia";
@@ -61,9 +61,30 @@ function wyczyscAdres(): void {
   window.history.replaceState(null, "", `${window.location.pathname}${zapytanie ? `?${zapytanie}` : ""}`);
 }
 
-function Potwierdzenie({ cennik }: { cennik: CennikInfo }) {
-  const { nazwa_planu, okres, okres_do } = cennik.subskrypcja;
+/** Zakup przyjęty. W okresie próbnym — do kiedy trwa, kiedy i ile pobierzemy, gdzie zrezygnować. */
+export function Potwierdzenie({ cennik }: { cennik: CennikInfo }) {
+  const { nazwa_planu, okres, okres_do, status, plan } = cennik.subskrypcja;
   const rozliczenie = opisOkresu(okres);
+  if (status === "probna" && okres_do) {
+    const pozycja = cennik.plany.find((wpis) => wpis.kod === plan);
+    const groszy = pozycja ? cenaPlanu(pozycja, (okres === "rok" ? "rok" : "miesiac") as Okres) : 0;
+    const koniec = data(okres_do);
+    return (
+      <section className="rounded-3xl border border-success/40 bg-raised/40 p-5 md:p-6">
+        <h2 className="flex items-center gap-2 font-heading text-lg text-success">
+          <CheckIcon size={18} /> Okres próbny rozpoczęty
+        </h2>
+        <p className="mt-2 text-sm text-muted">
+          Okres próbny planu {nazwa_planu} trwa do {koniec}.{" "}
+          {groszy > 0
+            ? `${koniec} pobierzemy ${kwota(groszy, cennik.waluta)}${rozliczenie ? ` (${rozliczenie})` : ""}.`
+            : `Po tym dniu plan przechodzi w płatny${rozliczenie ? ` (${rozliczenie})` : ""}.`}{" "}
+          Zrezygnujesz w każdej chwili w zakładce „Twój plan” przyciskiem „Zrezygnuj z planu” — do końca
+          okresu próbnego bez opłaty.
+        </p>
+      </section>
+    );
+  }
   return (
     <section className="rounded-3xl border border-success/40 bg-raised/40 p-5 md:p-6">
       <h2 className="flex items-center gap-2 font-heading text-lg text-success">
@@ -136,7 +157,7 @@ export function PlatnosciPage() {
   if (blad && !cennik) {
     return (
       <div className={RAMKA}>
-        <h1 className="font-heading text-2xl font-bold tracking-tight">Płatności</h1>
+        <h1 className="font-heading text-2xl font-bold tracking-tight">Twój plan</h1>
         <p
           role="alert"
           className="flex items-center gap-2 rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
@@ -153,7 +174,7 @@ export function PlatnosciPage() {
   if (!cennik) {
     return (
       <div className={RAMKA}>
-        <h1 className="font-heading text-2xl font-bold tracking-tight">Płatności</h1>
+        <h1 className="font-heading text-2xl font-bold tracking-tight">Twój plan</h1>
         <p className="flex items-center gap-2 text-sm text-muted">
           <span className="spinner" /> Wczytywanie cennika…
         </p>
@@ -166,8 +187,10 @@ export function PlatnosciPage() {
       {/* Tytuł strony stał dotąd tylko w gałęzi wczytywania i błędu — gotowa strona
         płatności nie miała nagłówka pierwszego stopnia wcale (zmierzone na wydaniu
         21.09.2026: `/m/platnosci` zero widocznych `h1`). Czytnik ekranu nie miał od
-        czego zacząć, a moduł jako jedyny wyłamywał się z układu pozostałych. */}
-      <h1 className="font-heading text-2xl font-bold tracking-tight">Płatności</h1>
+        czego zacząć, a moduł jako jedyny wyłamywał się z układu pozostałych. Jedna nazwa
+        miejsca rozliczeń — „Twój plan” — w menu, nagłówku i zakładce (była też „Płatności”
+        i „Moja subskrypcja”). */}
+      <h1 className="font-heading text-2xl font-bold tracking-tight">Twój plan</h1>
 
       {powrot === "udany" && <Potwierdzenie cennik={cennik} />}
       {powrot === "anulowany" && (
@@ -190,10 +213,10 @@ export function PlatnosciPage() {
         onPortal={() => void otworzPortal()}
       />
 
-      <nav className="inline-flex rounded-xl border border-line bg-raised/40 p-1" aria-label="Sekcje płatności">
+      <nav className="inline-flex rounded-xl border border-line bg-raised/40 p-1" aria-label="Sekcje planu">
         {(
           [
-            ["subskrypcja", "Moja subskrypcja"],
+            ["subskrypcja", "Twój plan"],
             ["plany", "Plany i ceny"],
           ] as const
         ).map(([klucz, etykieta]) => (
