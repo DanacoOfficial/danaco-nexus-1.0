@@ -131,8 +131,13 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # w okolicy `test_agent.py::test_subagents_become_nested_events` (atrapa CLI uruchamia
   # prawdziwy serwer MCP jako proces wnuka). Bez limitu budowa wisiała godzinami i trzymała
   # blokadę bramki; z limitem kończy się błędem i zostawia w dzienniku ślad, gdzie stanęła.
+  # Własny katalog tymczasowy: domyślny `pytest-of-<konto>` dzielą wszystkie przebiegi konta,
+  # a każdy kasuje w nim najstarsze katalogi `pytest-N` — także ten, na którym bramka jeszcze
+  # pracuje (28.09: `no such table: files` w test_limit_przestrzeni_konta przy kilku pytest naraz).
+  TMP_PYTEST="$(mktemp -d)"
   ( cd backend && timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q -o faulthandler_timeout=600 \
-      --deselect tests/test_research.py::test_openalex_real_network ) >>"$DZIENNIK" 2>&1
+      --basetemp "$TMP_PYTEST" --deselect tests/test_research.py::test_openalex_real_network ) >>"$DZIENNIK" 2>&1
+  rm -rf "$TMP_PYTEST"
   powiedz "--- testy interfejsu ---"
   # `npm test`, nie `npx vitest run`: hak `pretest` przegenerowuje `frontend/public`
   # i katalog narzędzi ze źródeł. Część testów czyta te pliki (ekran ładowania jest

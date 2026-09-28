@@ -27,9 +27,7 @@ NOWY_IPV4 = "5.39.69.152"
 POCZTA = "mail.danaco-nexus.pl."
 WITRYNA = ("", "www", "api", "cloud", "test")
 ADRESY = ("A", "AAAA")
-DZIS = [
-    *[(nazwa, "A", STARY_IPV4) for nazwa in WITRYNA],
-    *[(nazwa, "AAAA", STARY_IPV6) for nazwa in WITRYNA],
+POZA_WITRYNA = [
     ("", "MX", "1 mx1.mail.ovh.net."),
     ("", "MX", "5 mx2.mail.ovh.net."),
     ("", "MX", "100 mx3.mail.ovh.net."),
@@ -40,6 +38,14 @@ DZIS = [
     ("", "NS", "dns111.ovh.net."),
     ("", "NS", "ns111.ovh.net."),
 ]
+#: Strefa przed G4: witryna na starym serwerze, z AAAA.
+PRZED_G4 = [
+    *[(nazwa, "A", STARY_IPV4) for nazwa in WITRYNA],
+    *[(nazwa, "AAAA", STARY_IPV6) for nazwa in WITRYNA],
+    *POZA_WITRYNA,
+]
+#: Strefa dziś (po G4): witryna na ns341156, bez AAAA.
+DZIS = [*[(nazwa, "A", NOWY_IPV4) for nazwa in WITRYNA], *POZA_WITRYNA]
 MAIL_PL = [
     ("", "A", "213.186.33.5"),
     ("", "MX", "1 mx1.mail.ovh.net."),
@@ -175,19 +181,17 @@ def test_bez_parametrow_zgodna_strefa_zostaje_bez_zmian() -> None:
     assert kod == 0
     assert atrapa.zmiany() == []
     assert wyjscie.count("OK      ") == 10
-    assert "OK      www A → 193.70.46.37" in wyjscie
+    assert f"OK      www A → {NOWY_IPV4}" in wyjscie
+    assert "OK      www AAAA → (brak)" in wyjscie
 
 
-def test_bez_parametrow_poprawia_witryne_jak_dotad() -> None:
-    """Rozjazd A/AAAA witryny kończy się tym samym stanem co w wersji sprzed zmiany (edc5c4e).
-
-    Dawniej rekord zgodny zostawał, a pod nazwą i typem z rozjazdem wszystko znikało i powstawał
-    jeden rekord z TTL 3600. Teraz ten sam rekord zmienia PUT, a nadmiarowe znikają — wynik ten sam.
-    """
-    rozjazd = {("", "A"), ("www", "A"), ("api", "AAAA"), ("cloud", "AAAA"), ("test", "A")}
+def test_bez_parametrow_poprawia_witryne_na_adres_nowego_serwera() -> None:
+    """Rozjazd A/AAAA witryny: rekord zgodny zostaje (z własnym TTL), ten sam rekord zmienia PUT
+    z TTL 3600, nadmiarowe znikają, a AAAA bez adresu IPv6 jest usuwane."""
+    rozjazd = {("", "A"), ("www", "A"), ("test", "A")}
     strefa = [rekord for rekord in DZIS if rekord[:2] not in rozjazd]
     strefa += [
-        ("", "A", STARY_IPV4, 7200),
+        ("", "A", NOWY_IPV4, 7200),
         ("www", "A", "192.0.2.1", 600),
         ("cloud", "AAAA", "2001:db8::1"),
         ("test", "A", "192.0.2.2"),
@@ -199,12 +203,11 @@ def test_bez_parametrow_poprawia_witryne_jak_dotad() -> None:
     kod, wyjscie = _uruchom(atrapa)
 
     assert kod == 0
-    assert wyjscie.count("ZMIANA") == 4
+    assert wyjscie.count("ZMIANA") == 3
     stan = _stan(atrapa, "danaco-nexus.pl")
     assert [r for r in stan if r[1] not in ADRESY] == reszta
-    oczekiwane = [("", "A", STARY_IPV4, 7200)]
-    oczekiwane += [(nazwa, "A", STARY_IPV4, 3600) for nazwa in WITRYNA[1:]]
-    oczekiwane += [(nazwa, "AAAA", STARY_IPV6, 3600) for nazwa in WITRYNA]
+    oczekiwane = [("", "A", NOWY_IPV4, 7200)]
+    oczekiwane += [(nazwa, "A", NOWY_IPV4, 3600) for nazwa in WITRYNA[1:]]
     assert [r for r in stan if r[1] in ADRESY] == sorted(oczekiwane)
     assert atrapa.zmiany()[-1] == ("POST", "/domain/zone/danaco-nexus.pl/refresh", None)
     wyslane = len(atrapa.zmiany())
@@ -290,11 +293,10 @@ def test_ttl_zmienia_ttl_rekordu_o_zgodnej_wartosci() -> None:
     assert "ZMIANA" not in wyjscie
     assert "TTL     www A: 3600 → 300" in wyjscie
     zmiany = atrapa.zmiany()
-    assert [(metoda, tresc) for metoda, _, tresc in zmiany[:-1]] == [("PUT", {"ttl": 300})] * 10
+    assert [(metoda, tresc) for metoda, _, tresc in zmiany[:-1]] == [("PUT", {"ttl": 300})] * 5
     assert zmiany[-1] == ("POST", "/domain/zone/danaco-nexus.pl/refresh", None)
     stan = _stan(atrapa, "danaco-nexus.pl")
-    oczekiwane = [(nazwa, "A", STARY_IPV4, 300) for nazwa in WITRYNA]
-    oczekiwane += [(nazwa, "AAAA", STARY_IPV6, 300) for nazwa in WITRYNA]
+    oczekiwane = [(nazwa, "A", NOWY_IPV4, 300) for nazwa in WITRYNA]
     assert [r for r in stan if r[1] in ADRESY] == sorted(oczekiwane)
     assert {r[3] for r in stan if r[1] not in ADRESY} == {3600}
 
@@ -332,8 +334,8 @@ def test_sprawdz_nie_wysyla_zmian() -> None:
 
 
 def test_tylko_ttl_nie_zmienia_wartosci_i_nie_zaklada_brakujacych() -> None:
-    """Także rekord już przepięty na nowy adres (po G4) dostaje TTL, choć domyślny --ipv4 jest stary."""
-    strefa = [r for r in DZIS if r[:2] not in {("www", "A"), ("api", "AAAA")}] + [("www", "A", NOWY_IPV4)]
+    """Także rekordy z adresem innym niż domyślny (tu starego serwera) dostają TTL bez zmiany wartości."""
+    strefa = [r for r in PRZED_G4 if r[:2] not in {("www", "A"), ("api", "AAAA")}] + [("www", "A", NOWY_IPV4)]
     atrapa = AtrapaOvh({"danaco-nexus.pl": strefa})
     przed = [r[:3] for r in _stan(atrapa, "danaco-nexus.pl")]
 
@@ -350,7 +352,7 @@ def test_tylko_ttl_nie_zmienia_wartosci_i_nie_zaklada_brakujacych() -> None:
 
 
 def test_przelaczenie_bez_ipv6_usuwa_aaaa_starego_serwera() -> None:
-    atrapa = AtrapaOvh({"danaco-nexus.pl": DZIS})
+    atrapa = AtrapaOvh({"danaco-nexus.pl": PRZED_G4})
     reszta = [r for r in _stan(atrapa, "danaco-nexus.pl") if r[1] not in ADRESY]
 
     kod, _ = _uruchom(atrapa, "--ipv4", NOWY_IPV4, "--ipv6", "", "--ttl", "300")

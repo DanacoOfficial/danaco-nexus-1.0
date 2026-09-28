@@ -65,7 +65,7 @@ if [ -f "$KONFIGURACJA_NC" ]; then
     # shellcheck disable=SC2016  # $CONFIG i $c rozwija PHP, nie powłoka.
     mapfile -t stan_nc < <(PLIK_KONFIGURACJI="$KONFIGURACJA_NC" "$FRANKENPHP" php-cli -r '
         ini_set("display_errors", "stderr");
-        include getenv("PLIK_KONFIGURACJI");
+        require getenv("PLIK_KONFIGURACJI");
         $c = $CONFIG ?? [];
         printf("%s\n%s\n%s\n", empty($c["installed"]) ? "nie" : "tak", $c["datadirectory"] ?? "", $c["dbhost"] ?? "");')
     if [ "${#stan_nc[@]}" -ne 3 ]; then

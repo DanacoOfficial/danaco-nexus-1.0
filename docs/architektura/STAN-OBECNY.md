@@ -851,6 +851,13 @@ skrypty `deploy/zapisz-token.sh`, `deploy/zapisz-poczte.sh`,
 
 ## 16. Wdrożenie
 
+> **Stan wdrożenia (28.09.2026).** Produkcja działa na serwerze ns341156 (5.39.69.152) w układzie
+> docelowym: repozytorium `/danaco/nexus/repozytorium`, wydania i dane w `/danaco/nexus/aplikacja`
+> (`NEXUS_APLIKACJA_DIR`), konto usług `danaco-nexus`, usługi, na których działa sam Nexus,
+> w `/danaco/uslugi`. Stary serwer (danaco-server) nie obsługuje już Nexusa: jednostki są wyłączone,
+> a witryna usunięta z jego Caddy. Układ katalogu projektu opisany niżej zostaje w skrypcie
+> instalacji jako tryb domyślny (bez `NEXUS_UKLAD=nowy`), ale produkcja z niego nie korzysta.
+
 Wdrożenie jest **bez Dockera** (`deploy/instalacja.sh:1-2`); wszystko, co należy do
 projektu, trafia do katalogu projektu (`instalacja.sh:4-13`).
 

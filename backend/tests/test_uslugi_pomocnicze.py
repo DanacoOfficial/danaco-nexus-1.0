@@ -315,6 +315,9 @@ def test_instalacja_renderuje_konfiguracje_uslug_do_katalogu_konfiguracji(tmp_pa
     ]
 
 
+STARE_SCIEZKI_CHMURY = "'datadirectory' => '/stary/dane', 'dbhost' => '/stary/run:5433'"
+
+
 def _frankenphp_konfiguracji() -> Path | None:
     for sciezka in (Path("/danaco/uslugi/frankenphp/frankenphp"), Path("/danaco/programy/bin/frankenphp")):
         if os.access(sciezka, os.X_OK):
@@ -326,19 +329,25 @@ def _frankenphp_konfiguracji() -> Path | None:
     _frankenphp_konfiguracji() is None, reason="brak FrankenPHP konfiguracja.sh na tym serwerze"
 )
 @pytest.mark.parametrize(
-    ("instalacja", "przeniesiona"),
+    ("instalacja", "occ_dziala", "przeniesiona"),
     [
-        ("'installed' => true, 'datadirectory' => '/stary/dane', 'dbhost' => '/stary/run:5433'", True),
-        ("'installed' => false, 'datadirectory' => '/stary/dane', 'dbhost' => '/stary/run:5433'", False),
-        ("'installed' => true, 'datadirectory' => '{dane}', 'dbhost' => '{run}:5433'", False),
+        (f"'installed' => true, {STARE_SCIEZKI_CHMURY}", False, True),
+        (f"'installed' => false, {STARE_SCIEZKI_CHMURY}", False, False),
+        ("'installed' => true, 'datadirectory' => '{dane}', 'dbhost' => '{run}:5433'", False, False),
+        # Inne ścieżki, ale occ wstaje i zgłasza instalację: działająca instancja idzie dalej.
+        (f"'installed' => true, {STARE_SCIEZKI_CHMURY}", True, False),
     ],
 )
 def test_konfiguracja_chmury_nie_instaluje_na_przeniesionej_instancji(
-    tmp_path: Path, instalacja: str, przeniesiona: bool
+    tmp_path: Path, instalacja: str, occ_dziala: bool, przeniesiona: bool
 ) -> None:
     """config.php ze starego serwera: kod 3 przed krokiem bazy (bez nowego db-haslo), bez instalacji."""
     katalog = tmp_path / "nextcloud"
     (katalog / "nextcloud" / "config").mkdir(parents=True)
+    if occ_dziala:
+        (katalog / "nextcloud" / "occ").write_text(
+            "<?php\necho json_encode(['installed' => true]), \"\\n\";\n", encoding="utf-8"
+        )
     dane, gniazda = tmp_path / "chmura", tmp_path / "run"
     wpisy = instalacja.format(dane=dane, run=gniazda)
     (katalog / "nextcloud" / "config" / "config.php").write_text(
@@ -370,3 +379,78 @@ def test_konfiguracja_chmury_nie_instaluje_na_przeniesionej_instancji(
         assert wynik.returncode not in (0, 3), wynik.stdout[-1000:] + wynik.stderr[-1000:]
         assert "== Baza danych nextcloud" in wynik.stdout
         assert (katalog / "db-haslo").exists()
+
+
+def _parametry_nowego_ukladu(**wartosci: str) -> dict[str, dict[str, str]]:
+    """Tablice PARAMETRY_CLI i PARAMETRY_CHMURY z deploy/instalacja.sh przy podanych wartościach."""
+    skrypt = (
+        "set -euo pipefail\n"
+        + "".join(f"{nazwa}={wartosc}\n" for nazwa, wartosc in wartosci.items())
+        + f"eval \"$(sed -n '/^# Skrypty pomocnicze nowego układu/,/^fi$/p' {INSTALACJA})\"\n"
+        'printf "CLI %s\\n" "${PARAMETRY_CLI[@]}"\n'
+        'printf "CHMURA %s\\n" "${PARAMETRY_CHMURY[@]}"\n'
+    )
+    wynik = subprocess.run(
+        ["bash", "-c", skrypt],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
+        stdin=subprocess.DEVNULL,
+    )
+    tablice: dict[str, dict[str, str]] = {"CLI": {}, "CHMURA": {}}
+    for wiersz in wynik.stdout.splitlines():
+        tablica, _, para = wiersz.partition(" ")
+        nazwa, _, wartosc = para.partition("=")
+        tablice[tablica][nazwa] = wartosc
+    return tablice
+
+
+@pytest.mark.parametrize("uzytkownicy", ["/danaco/uzytkownicy", ""])
+def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkownicy: str) -> None:
+    """W2-19 kryteria 1 i 4: parametry nowego układu pod nazwami, które czytają skrypty pomocnicze.
+
+    Bez któregokolwiek z nich deploy/nexus-cli.sh albo deploy/chmura/*.sh po cichu wraca do konta
+    i ścieżek starego serwera.
+    """
+    dane = "/danaco/nexus/aplikacja/produkcja/dane"
+    tablice = _parametry_nowego_ukladu(
+        UKLAD="nowy",
+        USLUGA_UZYTKOWNIK="danaco-nexus",
+        WYDANIE_PRODUKCJI="/danaco/nexus/aplikacja/produkcja/biezaca",
+        ENV_WSPOLNE="/k/nexus.env",
+        ENV_ETAPU="/k/produkcja.env",
+        DANE=dane,
+        UZYTKOWNICY=uzytkownicy,
+        KONFIGURACJA_USLUG="/danaco/nexus/aplikacja/produkcja/konfiguracja",
+    )
+    assert tablice["CLI"] == {
+        "NEXUS_USLUGA_UZYTKOWNIK": "danaco-nexus",
+        "NEXUS_PRODUKCJA_WERSJA": "/danaco/nexus/aplikacja/produkcja/biezaca",
+        "NEXUS_PRODUKCJA_KONFIGURACJA": "/k/nexus.env:/k/produkcja.env",
+        "NEXUS_PRODUKCJA_DOM": dane,
+    }
+    assert tablice["CHMURA"] == {
+        "NEXUS_CHMURA_KONTO": "danaco-nexus",
+        "NEXUS_CHMURA_KATALOG": f"{dane}/nextcloud",
+        "NEXUS_CHMURA_DANE": f"{uzytkownicy}/chmura" if uzytkownicy else f"{dane}/nextcloud/dane",
+        "NEXUS_CHMURA_GNIAZDA": f"{dane}/run",
+        "NEXUS_CHMURA_TMP": f"{dane}/tmp",
+        "NEXUS_CHMURA_PHP_INI": "/danaco/nexus/aplikacja/produkcja/konfiguracja/chmura/php",
+    }
+    cli = (DEPLOY / "nexus-cli.sh").read_text(encoding="utf-8")
+    chmura = KONFIGURACJA_CHMURY.read_text(encoding="utf-8")
+    assert all(nazwa in cli for nazwa in tablice["CLI"]), "nexus-cli.sh nie czyta któregoś parametru"
+    assert all(nazwa in chmura for nazwa in tablice["CHMURA"]), "konfiguracja.sh nie czyta któregoś parametru"
+
+
+def test_instalacja_buduje_wydanie_z_katalogiem_aplikacji_i_path_uslug() -> None:
+    """W2-19 kryterium 5: bramka buduje wersję w aplikacja/wersje i sprawdza programy PATH usług."""
+    tekst = INSTALACJA.read_text(encoding="utf-8")
+    assert re.search(
+        r'NEXUS_APLIKACJA_DIR="\$APLIKACJA" NEXUS_PATH_USLUGI="\$PATH_USLUGI" deploy/wydania/zbuduj\.sh',
+        tekst,
+    ), "instalacja nowego układu woła zbuduj.sh bez NEXUS_APLIKACJA_DIR i NEXUS_PATH_USLUGI"
+    assert re.search(r'\[ ! -d "\$APLIKACJA/wersje/\$ZNACZNIK" \]', tekst)
+    zbuduj = (DEPLOY / "wydania" / "zbuduj.sh").read_text(encoding="utf-8")
+    assert "NEXUS_APLIKACJA_DIR" in zbuduj and "NEXUS_PATH_USLUGI" in zbuduj

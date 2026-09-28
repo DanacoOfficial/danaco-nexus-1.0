@@ -21,11 +21,12 @@ dokument na tekst, Lottie, kroje, generatory witryn).
 
 ## Jak to działa
 
-* **Wykaz w instrukcji.** `programy_serwera.wykaz_dla_instrukcji()` składa przy każdym zadaniu
-  pełny wykaz z katalogu serwera: dział, polecenie, do czego służy i przykład wywołania.
-  `nexus/agent/prompt.py` dokleja go na końcu instrukcji. Całość zajmuje ok. 64 KiB, a limit
-  jednego argumentu polecenia to 128 KiB (rozmiar pokazuje krok bramki „programy serwera
-  w instrukcji agenta”). Program dopisany do katalogu agent widzi od następnego zadania, bez
+* **Indeks w instrukcji.** `programy_serwera.indeks_dla_instrukcji()` składa przy każdym zadaniu
+  zwięzły indeks z katalogu serwera: dziedzina, nazwa, kilka słów opisu i znacznik `[s]`, gdy
+  program ma skill (pełną instrukcję daje `program_instrukcja`, szczegóły wpisu — `server_programs`).
+  `nexus/agent/prompt.py` dokleja go na końcu instrukcji. Opisy skracają się same, aż indeks
+  zmieści się w `MAX_INDEKSU` (14 000 znaków); gdy i to nie wystarcza, indeks jest obcinany na
+  całym wierszu z dopiskiem. Program dopisany do katalogu agent widzi od następnego zadania, bez
   zmian w Nexusie. Przegląd „programów bez decyzji” zniknął razem z pytaniem, czy program
   zasługuje na własne narzędzie.
 * **Uruchamianie.** `run_program` uruchamia każdy program w piaskownicy bwrap, na kopiach plików

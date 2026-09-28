@@ -195,6 +195,13 @@ w aplikacji. Nowe narzędzie bez dziedziny i polskiej nazwy zatrzymuje budowę.
 
 ## Wymagania
 
+> **Stan wdrożenia (28.09.2026).** Produkcja działa na serwerze ns341156 (5.39.69.152) w układzie
+> docelowym: repozytorium `/danaco/nexus/repozytorium`, wydania i dane w `/danaco/nexus/aplikacja`
+> (`NEXUS_APLIKACJA_DIR`), konto usług `danaco-nexus`, usługi, na których działa sam Nexus,
+> w `/danaco/uslugi`. Stary serwer (danaco-server) nie obsługuje już Nexusa: jednostki są wyłączone,
+> a witryna usunięta z jego Caddy. Układ katalogu projektu opisany niżej zostaje w skrypcie
+> instalacji jako tryb domyślny (bez `NEXUS_UKLAD=nowy`), ale produkcja z niego nie korzysta.
+
 Instalacja działa bez Dockera: magazyn obrazów Dockera na tym serwerze leży na małej
 partycji systemowej współdzielonej z innymi projektami, więc usługi Nexusa są
 instalowane natywnie (systemd). Wszystko, co należy wyłącznie do projektu,
@@ -218,6 +225,16 @@ i Claude Code CLI (`/danaco/programy/node/bin/claude`). Magazyn Dockera
 i usługi innych projektów pozostają nietknięte.
 
 ## Wdrożenie na serwerze
+
+Produkcja (ns341156):
+
+```bash
+cd /danaco/nexus/repozytorium
+git pull
+NEXUS_UKLAD=nowy NEXUS_SERWER=ns341156 bash deploy/instalacja.sh
+```
+
+Tryb domyślny (dawny układ katalogu projektu, bez `NEXUS_UKLAD`):
 
 ```bash
 cd /danaco/projekty/danaco-nexus
@@ -327,8 +344,8 @@ jednym wynikiem z wielu — diagnostyka zawsze dochodzi do końca listy.
 
 Publikacja pod domeną: rekordy DNS w strefach OVH ustawia `deploy/dns/ustaw-dns.py`
 z plików `deploy/dns/<strefa>.json` (`danaco-nexus.pl` i `nexus.mail.pl`). Bez parametrów
-wyrównuje rekordy witryny `danaco-nexus.pl` (`@`, `www`, `api`, `cloud`, `test`) do adresów
-starego serwera; `--sprawdz` tylko pokazuje różnice, `--ipv4`, `--ipv6` i `--ttl` ustawiają
+wyrównuje rekordy witryny `danaco-nexus.pl` (`@`, `www`, `api`, `cloud`, `test`) do adresu
+ns341156 (5.39.69.152, bez AAAA); `--sprawdz` tylko pokazuje różnice, `--ipv4`, `--ipv6` i `--ttl` ustawiają
 adresy i TTL, `--tylko-ttl N` zmienia sam TTL, `--etap` bierze zamiast rekordów witryny
 rekordy poczty do podanego etapu, a `--ptr` ustawia rekord odwrotny (pełna lista:
 `deploy/dns/ustaw-dns.py --help`). Witrynę Caddy hosta opisuje
@@ -337,11 +354,11 @@ rekordy poczty do podanego etapu, a `--ptr` ustawia rekord odwrotny (pełna list
 ```bash
 deploy/dns/ustaw-dns.py
 cp deploy/caddy/danaco-nexus.caddy /etc/caddy/witryny/danaco-nexus.caddy
-/danaco/programy/caddy/caddy validate --config /etc/caddy/Caddyfile
+/danaco/uslugi/caddy/caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload danaco-caddy
 ```
 
-Aktualizacja: `git pull && deploy/instalacja.sh`.
+Aktualizacja: `git pull`, potem polecenie instalacji produkcji z początku tego rozdziału.
 
 Dziennik zdarzeń: `journalctl -u danaco-nexus-worker -u danaco-nexus-api -f` oraz
 pliki w `dane/app/logs/` (`worker.log`, `api.log`, `mcp.log`; katalog zmienia
