@@ -167,7 +167,9 @@ pracuje na produkcyjnym `cloud.danaco-nexus.pl`; we wzorze konfiguracji jest wy�
 (`NEXUS_CHMURA_URL` pusty). Funkcje chmury sprawdza się w przedsionku wyłącznie kontami
 testowymi: zakłada je koordynator na czas testu i usuwa zaraz po nim — usunięcie konta kasuje
 też jego konto `nexus-<id>` i folder w Nextcloud. Nigdy kontem właściciela: ono pracuje na
-koncie technicznym chmury, czyli na plikach produkcji.
+koncie technicznym chmury, czyli na plikach produkcji. Włączenie chmury wymaga też własnego
+`NEXUS_CHMURA_TOKEN_FILE` w danych przedsionka: obok tego pliku aplikacja zapisuje hasła kont
+`nexus-<id>`, a ścieżka dziedziczona z `.env` prowadzi do haseł kont produkcji.
 
 ## Materiały portalu
 
