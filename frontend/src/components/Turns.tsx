@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import type { AssistantTurn, FileInfo, TurnItem, UserTurn } from "../api";
 import { agentInfo, agentStats, toolDetail, toolLabel, type AgentInfo } from "../runState";
+import { KartaZaznaczenia } from "./KartaZaznaczenia";
 import { NagranieKroku } from "./NagranieKroku";
 import { ograniczonyRuch, ZnakRuchu, type MomentZnaku } from "../ruch";
 import { FileCard } from "./FileCard";
@@ -159,7 +160,10 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
           {running ? item.progress : item.summary}
         </div>
       )}
-      {running && (
+      {running && item.name === "ask_user_selection" && item.zaznaczenie && (
+        <KartaZaznaczenia prosba={item.zaznaczenie} />
+      )}
+      {running && !(item.name === "ask_user_selection" && item.zaznaczenie) && (
         <NagranieKroku
           narzedzie={item.name}
           program={typeof item.input?.polecenie === "string" ? item.input.polecenie : undefined}

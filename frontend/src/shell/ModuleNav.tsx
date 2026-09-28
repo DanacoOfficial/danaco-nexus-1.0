@@ -37,7 +37,7 @@ const GRUPY: Array<{ tytul: string; moduly: string[] }> = [
   { tytul: "Rozmowa", moduly: ["chat", "glos"] },
   { tytul: "Twoje rzeczy", moduly: ["pliki", "cloud", "wiedza"] },
   { tytul: "Biuro", moduly: ["poczta", "kalendarz"] },
-  { tytul: "Tworzenie", moduly: ["obrazy", "studio", "strony", "tlumacz"] },
+  { tytul: "Tworzenie", moduly: ["obrazy", "wycinanie", "studio", "strony", "tlumacz"] },
   { tytul: "Praca", moduly: ["research", "kod", "agenci", "urzadzenia"] },
   { tytul: "Nexus", moduly: ["mozliwosci", "platnosci", "ustawienia"] },
 ];

@@ -54,8 +54,34 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   oznaczanie treści AI i licencje przeszły do `run_program` i do instrukcji. Budowa witryn
   z Web Kitu woła generator samego zestawu. Przegląd „programów bez decyzji” zniknął.
   Szczegóły: `docs/LUKA-NARZEDZI.md`.
+- **Biblioteki materiałów w instrukcji agenta, bez narzuconej drogi (28.09.2026).** Właściciel:
+  biblioteki mają iść w setki i tysiące, a model sam wybiera najlepsze. Instrukcja ma spis
+  bibliotek serwera liczony z dysku przy każdym zadaniu: 1029 szablonów otwartych i 54 biblioteki
+  bloków, Web Kit (presety, motywy, 262 sekcje), 243 zestawy Iconify (412 tys. znaków) i 26
+  kolekcji ikon 3D i animowanych, 2055 rodzin krojów do stron i 228 do projektów, 1044 biblioteki
+  npm, grafika, ruch (tła WebGL, shadery, 459 animacji Lottie), dźwięk i przejścia wideo, 3D.
+  `site_kit_catalog` szuka po całej kolekcji szablonów (`szukaj_szablonu`, `tylko_gotowe`),
+  a nie zwraca już jednej listy „kilkudziesięciu”. Instrukcja przestała kierować do Web Kitu jako
+  pierwszej drogi: agent porównuje kandydatów i wybiera szablon, sekcje, bibliotekę albo własny
+  projekt. `nexus/biblioteki_serwera.py`.
+- **Generator stron znika (28.09.2026, decyzja właściciela).** `site_from_kit` i `site_from_template`
+  zniknęły. Agent sam wybiera szablon w kolekcji, ogląda go i układa stronę przez `run_program`
+  z parametrem `strona`. Instrukcja mówi, jak złożyć stronę z gotowej witryny szablonu, ze źródeł
+  albo z rdzenia Web Kitu. Moduł Strony nadal pozwala wskazać preset albo szablon, ale jako
+  punkt wyjścia dla agenta, a nie polecenie dla narzędzia. Uwagi przed publikacją o zasobach
+  z cudzych serwerów przeszły do `nexus/tworczy/uwagi_witryny.py`.
 
 ### Dodano
+
+- **Zaznaczanie obiektu myszką i moduł „Wycinanie” (28.09.2026).** Obiekt do wycięcia wskazuje
+  człowiek: agent narzędziem `ask_user_selection` pokazuje w rozmowie zdjęcie albo pierwszą
+  klatkę filmu, użytkownik klika obiekt, obszary do pominięcia albo rysuje ramkę, a agent liczy
+  maskę programem `sam3` przez `run_program`, pokazuje nakładkę i pyta, czy pasuje. Osobny moduł
+  „Wycinanie” robi to samo bez agenta (plik → kliknięcia → maska i podgląd, film: 12 klatek
+  podglądu) i ma obok rozmowę, która dostaje plik i maskę jako załączniki.
+- **Pliki robocze agenta nie trafiają do rozmowy.** `run_program` ma pole `do_wgladu`: próby,
+  kanały i maski pośrednie agent ogląda w podglądach, a w rozmowie zostają tylko wyniki. Po
+  zaznaczeniu obiektu agent pokazuje maskę i czeka na potwierdzenie, zanim zmieni obraz.
 
 - **Pisanie do Nexusa w trakcie pracy (27.09.2026).** Wiadomość wysłana, gdy agent pracuje,
   nie dostaje już odmowy „Poprzednie zadanie jeszcze trwa”: trafia do agenta zaraz po

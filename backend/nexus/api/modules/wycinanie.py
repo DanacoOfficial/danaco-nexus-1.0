@@ -1,0 +1,118 @@
+"""Zaznaczanie obiektu myszką: odpowiedź na prośbę agenta i moduł „Wycinanie”.
+
+* ``POST /api/zaznaczenia/{id}`` — kliknięcia człowieka dla prośby agenta
+  (``ask_user_selection``) z okna rozmowy,
+* ``POST /api/wycinanie/maska`` — maska obiektu dla modułu „Wycinanie”: ``sam3`` przez
+  ``run_program`` w piaskownicy, jako zadanie w tle z podglądem.
+
+Maskę liczy program serwera, a nie gotowiec: moduł składa polecenie ``sam3`` z kliknięć
+tak samo, jak zrobiłby to agent, i uruchamia je tą samą drogą co agent.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, Field
+
+from nexus import zaznaczenia
+from nexus.api.auth import require_session
+from nexus.tools.programy import _nazwa_wejscia
+from nexus.tools.zaznaczanie import MODEL_SAM3, WATKI_SAM3
+from nexus.tworczy.zadania import job_registry, start_tool_job
+
+router = APIRouter(tags=["wycinanie"], dependencies=[Depends(require_session)])
+
+Punkt = list[float]
+
+
+class OdpowiedzZaznaczenia(BaseModel):
+    punkty: list[Punkt] = Field(default_factory=list, max_length=zaznaczenia.MAX_PUNKTOW)
+    pominiete: list[Punkt] = Field(default_factory=list, max_length=zaznaczenia.MAX_PUNKTOW)
+    ramka: list[float] | None = None
+    anuluj: bool = False
+
+
+@router.post("/api/zaznaczenia/{identyfikator}")
+async def odpowiedz_na_prosbe(
+    identyfikator: str, payload: OdpowiedzZaznaczenia, request: Request
+) -> dict[str, Any]:
+    """Zapisuje kliknięcia dla prośby agenta; agent dostaje je od razu jako wynik narzędzia."""
+    wlasciciel = (await require_session(request)).owner_id
+    try:
+        return zaznaczenia.odpowiedz(
+            request.app.state.settings.data_dir,
+            identyfikator,
+            wlasciciel,
+            payload.punkty,
+            payload.pominiete,
+            payload.ramka,
+            payload.anuluj,
+        )
+    except zaznaczenia.BladZaznaczenia as blad:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(blad)) from blad
+
+
+class ZadanieMaski(BaseModel):
+    file_id: str
+    nazwa: str = Field(max_length=200, description="Nazwa pliku z rozmowy (tak widzi go run_program).")
+    film: bool = False
+    punkty: list[Punkt] = Field(default_factory=list, max_length=zaznaczenia.MAX_PUNKTOW)
+    pominiete: list[Punkt] = Field(default_factory=list, max_length=zaznaczenia.MAX_PUNKTOW)
+    ramka: list[float] | None = None
+    klatki: int = Field(12, ge=1, le=900, description="Film: ile klatek policzyć (podgląd = 12).")
+
+
+def _liczba(wartosc: float) -> str:
+    return str(int(round(wartosc)))
+
+
+@router.post("/api/wycinanie/maska", status_code=status.HTTP_202_ACCEPTED)
+async def maska(payload: ZadanieMaski, request: Request) -> dict[str, Any]:
+    """Maska obiektu z kliknięć: zdjęcie — maska i podgląd PNG; film — podgląd MP4 i maski w ZIP."""
+    if not (payload.punkty or payload.ramka):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Kliknij obiekt albo narysuj ramkę.")
+    wskazania: list[str] = []
+    for x, y in payload.punkty:
+        wskazania += ["--point", f"{_liczba(x)},{_liczba(y)}"]
+    for x, y in payload.pominiete:
+        wskazania += ["--neg", f"{_liczba(x)},{_liczba(y)}"]
+    if payload.ramka:
+        if len(payload.ramka) != 4:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Ramka to cztery liczby.")
+        wskazania += ["--box", ",".join(_liczba(v) for v in payload.ramka)]
+    wejscie = "--video" if payload.film else "--image"
+    # Ta sama nazwa, pod którą run_program kładzie plik w katalogu roboczym.
+    nazwa = _nazwa_wejscia(payload.nazwa)
+    polecenie = [
+        "sam3", "--model", MODEL_SAM3, wejscie, nazwa, *wskazania,
+        "--out", "maska", "--threads", str(WATKI_SAM3),
+    ]  # fmt: skip
+    if payload.film:
+        polecenie += ["--overlay", "podglad.mp4", "--frames", str(payload.klatki)]
+        skrypt = '"$@" && (cd maska && python3 -m zipfile -c ../maski.zip .)'
+        zwroc = ["podglad.mp4", "maski.zip"]
+    else:
+        polecenie += ["--overlay", "podglad.png"]
+        skrypt = '"$@" && cp maska/mask.png maska.png'
+        zwroc = ["podglad.png", "maska.png"]
+    arguments = {
+        "polecenie": "bash",
+        "argumenty": ["-c", skrypt, "sam3", *polecenie],
+        "pliki": [payload.file_id],
+        "zwroc": zwroc,
+        "limit_s": 1800 if payload.film else 300,
+    }
+    job = await start_tool_job(request, "run_program", arguments, [payload.file_id])
+    return job.payload()
+
+
+@router.get("/api/wycinanie/zadania/{job_id}")
+async def stan_zadania(job_id: str, request: Request) -> dict[str, Any]:
+    return job_registry(request.app).get(job_id, (await require_session(request)).owner_id).payload()
+
+
+@router.delete("/api/wycinanie/zadania/{job_id}")
+async def anuluj_zadanie(job_id: str, request: Request) -> dict[str, Any]:
+    return job_registry(request.app).cancel(job_id, (await require_session(request)).owner_id).payload()

@@ -83,6 +83,12 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "nazwa": "Pokoloruj czarno-białe",
         "opis": "Stare zdjęcie czarno-białe wraca w naturalnych kolorach.",
         "przyklad": "Pokoloruj to zdjęcie dziadków z lat 50."
+      },
+      {
+        "id": "ask_user_selection",
+        "nazwa": "Zaznacz obiekt myszką",
+        "opis": "Prosi użytkownika, żeby sam zaznaczył obiekt myszką na zdjęciu albo pierwszej klatce filmu: kliknięcia w obiekt, obszary do pominięcia i ramka.",
+        "przyklad": "Zmień kolor tej kurtki na granatowy — pokażę ci, którą."
       }
     ]
   },
@@ -342,22 +348,16 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
     "opis": "Opisujesz stronę, oglądasz szkic i sam zatwierdzasz publikację. Każdą wersję da się zapisać i cofnąć.",
     "narzedzia": [
       {
-        "id": "site_kit_catalog",
-        "nazwa": "Przejrzyj wzory witryn",
-        "opis": "Pokazuje, z czego można zbudować witrynę, zanim powstanie pierwsza strona.",
-        "przyklad": "Pokaż, jakie masz wzory stron dla restauracji."
-      },
-      {
-        "id": "site_from_kit",
-        "nazwa": "Zbuduj witrynę z wzoru",
-        "opis": "Buduje kompletną witrynę z zestawu Danaco Web Kit i wstawia ją do szkicu strony użytkownika.",
+        "id": "program-strona-budowa",
+        "nazwa": "Zbuduj stronę",
+        "opis": "Strona powstaje z najlepiej dobranego szablonu, sekcji i motywu albo od zera — i dostaje Twoje treści i markę.",
         "przyklad": "Zrób stronę dla mojej kancelarii — poważną, z cennikiem i kontaktem."
       },
       {
-        "id": "site_from_template",
-        "nazwa": "Witryna z gotowego szablonu",
-        "opis": "Wstawia do Twojego szkicu gotową, już zbudowaną witrynę z kolekcji szablonów otwartych.",
-        "przyklad": "Weź ten gotowy szablon bloga i zrób z niego moją stronę."
+        "id": "site_kit_catalog",
+        "nazwa": "Przejrzyj wzory witryn",
+        "opis": "Katalog tego, z czego można zbudować witrynę: ponad tysiąc szablonów otwartych (z licencjami, stosem i opisem; wyszukiwanie polem szukaj_szablonu), biblioteki bloków oraz zestaw Danaco Web Kit — presety branżowe, motywy, kroje nagłówkowe, nazwane sekcje z opisami i szablony aplikacji.",
+        "przyklad": "Pokaż, jakie masz wzory stron dla restauracji."
       },
       {
         "id": "asset_to_site",

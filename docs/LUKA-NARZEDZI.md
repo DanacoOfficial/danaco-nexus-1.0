@@ -2,8 +2,8 @@
 
 Stan na 28 września 2026. Agent pracuje **programami serwera**, a nie gotowcami. Katalog
 programów (`/danaco/programy/katalog/rejestr/*.json`) ma ok. 540 uruchamialnych wpisów
-i wszystkie trafiają do instrukcji agenta. Rejestr `backend/nexus/tools/` ma 70 narzędzi,
-z czego agent widzi 56.
+i wszystkie trafiają do instrukcji agenta. Rejestr `backend/nexus/tools/` ma 68 narzędzi,
+z czego agent widzi 54.
 
 ## Decyzja właściciela
 
@@ -61,10 +61,12 @@ Zostały narzędzia, które nie robią pracy za model. Obejmują integracje i st
 (poczta, kalendarz, chmura, baza wiedzy, badania i sieć, przeglądarka, komputer użytkownika,
 strony z wersjami i publikacją) oraz „oczy” modelu (`inspect_files`, `view_pages`,
 `extract_text`). Zostały też katalogi zasobów (`asset_library`, `icon_find`, `site_kit_catalog`,
-`app_templates`). Budowę witryny z Web Kitu (`site_from_kit`, `site_from_template`) przepięto na
-generator samego zestawu (`/danaco/programy/web/kit/core/generator/*.mjs`, uruchamiany `node`).
-Pisze on wprost do przestrzeni stron, a gotowa witryna ma setki plików. Zostało też
-`site_vendor_assets`, które ściąga do strony zasoby z cudzych serwerów i podmienia odwołania.
+`app_templates`). Budowa witryn (`site_from_kit`, `site_from_template`) zniknęła 28.09.2026
+razem z generatorem stron, z decyzji właściciela. Agent sam wybiera szablon z kolekcji
+(`site_kit_catalog` szuka w ponad tysiącu pozycji), ogląda go i układa stronę przez `run_program`
+z parametrem `strona`. Zostało `site_vendor_assets`, które ściąga do strony zasoby z cudzych
+serwerów i podmienia odwołania. Uwagi o takich zasobach przy publikacji dają
+`nexus/tworczy/uwagi_witryny.py`.
 
 ## Ukryte przed agentem
 
@@ -74,3 +76,12 @@ wołają je wprost: moduł „Obrazy” (`remove_background`, `change_background
 `upscale_image`), moduł „Tłumacz” (`translate_document`) i pokaz dla gości
 (`nexus.demo.scenariusze`: skan, OCR, zdjęcie, transkrypcja, dokument). Nakładki, z których
 korzystał tylko agent, zniknęły z kodu razem z testami.
+
+## Biblioteki materiałów
+
+Obok wykazu programów instrukcja ma spis bibliotek serwera (`nexus/biblioteki_serwera.py`)
+z liczbami z dysku: szablony i bloki, Web Kit, ikony, kroje, biblioteki npm, grafika, ruch,
+dźwięk i wideo, 3D. Właściciel ustalił 28.09.2026, że biblioteki nie są modelowi narzucane.
+Instrukcja wymienia drogi (szablon, sekcje, biblioteka, własny projekt) bez kolejności, a model
+porównuje kandydatów i wybiera sam.
+

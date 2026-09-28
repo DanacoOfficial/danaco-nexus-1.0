@@ -203,6 +203,21 @@ export function applyRunEvent(turn: AssistantTurn, event: RunEvent): AssistantTu
         items: [...turn.items, { kind: "dopisek", id, text: String(data.text ?? ""), files, stan: "oczekuje" }],
       };
     }
+    case "zaznaczenie": {
+      const toolUseId =
+        data.tool_use_id !== undefined ? String(data.tool_use_id) : lastRunningTool(turn.items, "ask_user_selection");
+      if (!toolUseId) return turn;
+      const zaznaczenie = {
+        id: String(data.id),
+        plik: data.plik as FileInfo,
+        szerokosc: Number(data.szerokosc),
+        wysokosc: Number(data.wysokosc),
+        rodzaj: data.rodzaj === "film" ? ("film" as const) : ("zdjecie" as const),
+        pytanie: String(data.pytanie ?? ""),
+      };
+      const items = updateTool(turn.items, toolUseId, { zaznaczenie });
+      return items === turn.items ? turn : { ...turn, items };
+    }
     case "dopisek.odebrany": {
       const id = Number(data.id);
       return {
