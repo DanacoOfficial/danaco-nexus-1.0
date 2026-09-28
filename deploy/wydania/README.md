@@ -23,8 +23,11 @@ plików ani płatności.
 ## Polecenia
 
 ```bash
-# 1. Zbuduj wydanie ze strefy roboczej (sekrety, ruff, pytest, tsc, vitest, budowa interfejsu).
-deploy/wydania/zbuduj.sh
+# 0. Czysta kopia z origin/main (git fetch + git worktree); wypisuje polecenie budowy.
+deploy/wydania/kopia-budowy.sh
+
+# 1. Zbuduj wydanie w tej kopii (sekrety, ruff, pytest, tsc, vitest, budowa interfejsu).
+<kopia>/deploy/wydania/zbuduj.sh
 
 # 2. Wystaw je w przedsionku i obejrzyj pod https://test.danaco-nexus.pl
 deploy/wydania/wypchnij.sh przedsionek
@@ -40,7 +43,35 @@ deploy/wydania/wersje.sh
 
 # Ile miejsca zajmują stare wydania (sam podgląd; usuwa dopiero --wykonaj).
 deploy/wydania/sprzataj.sh
+
+# Kopia po budowie do usunięcia.
+deploy/wydania/kopia-budowy.sh --usun <kopia>
 ```
+
+## Źródło wydania: origin/main
+
+Od fali 0 planu naprawy (28.09.2026) wydania powstają wyłącznie z commitów na `origin/main`.
+Wcześniej produkcja dwa razy jednego dnia stanęła na commicie z gałęzi, której nie było na
+`origin/main`, a drzewo wspólne `/danaco/nexus/repozytorium` bywa na innej gałęzi i z cudzymi
+niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadnym commitem.
+
+`kopia-budowy.sh` pobiera `origin`, zakłada kopię roboczą (`git worktree`, odłączony HEAD,
+domyślnie `origin/main`; `--ref` wskazuje inny commit, `--katalog` inne miejsce niż
+`.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje: `.venv`,
+`frontend/node_modules` i pakiety marki `marka/` drzewa głównego. `--usun <kopia>` usuwa
+wyłącznie kopię z odłączonym HEAD — nigdy drzewa głównego ani kopii z gałęzią. Po budowie
+kopia waży ok. pół gigabajta (`zasoby.py` kopiuje nagrania z `marka/` do `frontend/public`),
+więc usuwa się ją zaraz po promocji, a nie zostawia w `.tmp/`.
+
+Budowa z kopii dzieli z drzewem głównym blokadę bramki i dzienniki (`korzen_wspolny`
+w `uklad.sh`): dwa przebiegi testów naraz się zakleszczają, a dziennik ma przeżyć usunięcie
+kopii. `DZIENNIKI_WYDAN` wskazuje inny katalog dzienników.
+
+Każda wersja niesie `WYDANIE-ZRODLO`: commit, stan `origin/main` z ostatniego `git fetch`,
+`na-origin-main=tak|nie|nieznane`, gałęzie zdalne z tym commitem i czy drzewo miało zmiany
+w plikach śledzonych. Budowa spoza `origin/main` albo z brudnego drzewa na razie tylko ostrzega;
+odmowę daje bramka (niezatwierdzony stan, niewypchnięty commit) i promocja (commit spoza
+`origin/main`).
 
 Po wydaniu na produkcję warto puścić test dymny izolacji kont: zakłada dwa tymczasowe
 konta klientów (adresy `@example.com`), sprawdza, że drugie nie widzi rozmów, plików,
@@ -53,7 +84,7 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 
 `zbuduj.sh` przerywa pracę, gdy bramka nie przechodzi — wydanie z czerwonym testem
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
-w `.logs/wydanie-<znacznik>.log`.
+w `.logs/wydanie-<znacznik>.log` drzewa głównego (także przy budowie z kopii).
 
 Bramka to siedem kroków: **sekrety**, `ruff`, `pytest`, testy interfejsu (`tsc --noEmit`
 i `vitest`), **programy narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
@@ -132,7 +163,7 @@ wypadają z listy, więc kolejne `cofnij.sh 1` cofa dalej, a nie do zepsutej. In
 z magazynu wystawia `wypchnij.sh produkcja <znacznik>`. Sprzątanie nie usuwa wersji
 wskazanej przez żadne dowiązanie ani pięciu najnowszych. Bramka wymaga tu parametru
 `NEXUS_PATH_USLUGI` (`PATH` usług), bo konfiguracja usług nie leży w repozytorium, a blokady
-budowy trzyma w `.logs/` repozytorium.
+budowy trzyma w `.logs/` drzewa głównego repozytorium.
 
 ## Sprzątanie
 

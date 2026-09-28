@@ -35,8 +35,9 @@ if [ "$UKLAD" = aplikacja ]; then
     echo "Podaj NEXUS_PATH_USLUGI: PATH usług, którym bramka sprawdza programy narzędzi." >&2
     exit 2
   fi
-  # Blokady nie w magazynie wersji: tam każdy wpis jest wersją.
-  KATALOG_BLOKAD="$KORZEN/.logs"
+  # Blokady nie w magazynie wersji: tam każdy wpis jest wersją. Katalog drzewa głównego,
+  # żeby budowa z kopii (kopia-budowy.sh) wykluczała się z budową w drzewie wspólnym.
+  KATALOG_BLOKAD="$KORZEN_WSPOLNY/.logs"
 else
   KATALOG_BLOKAD="$WYDANIA"
 fi
@@ -66,8 +67,8 @@ fi
 
 ZNACZNIK="$(date +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD 2>/dev/null || echo brak)"
 DOCELOWY="$WERSJE/$ZNACZNIK"
-DZIENNIK="$KORZEN/.logs/wydanie-$ZNACZNIK.log"
-mkdir -p "$KORZEN/.logs"
+DZIENNIK="$DZIENNIKI/wydanie-$ZNACZNIK.log"
+mkdir -p "$DZIENNIKI"
 
 KROK="przygotowanie"
 powiedz() { KROK="$*"; printf '%s\n' "$*" | tee -a "$DZIENNIK" >&2; }
@@ -110,7 +111,47 @@ odcisk_zrodel() {
 }
 ODCISK_START="$(odcisk_zrodel)"
 
+# Źródło wydania: z jakiego commita i czy ten commit jest na origin/main.
+#
+# 28.09.2026 produkcja stanęła na commicie z gałęzi, której nie było na origin/main, a potem
+# na drugiej takiej gałęzi — z wydania nie dało się odczytać, skąd pochodzi. Od fali 0 planu
+# naprawy wydania powstają wyłącznie z origin/main, budowane w czystej kopii
+# (deploy/wydania/kopia-budowy.sh). Tu budowa jeszcze niczego nie blokuje: ostrzega i zapisuje
+# stan w wersji (WYDANIE-ZRODLO), a odmowę dają bramka (brudne drzewo, niewypchnięty commit)
+# i promocja (commit spoza origin/main). Stan origin/main to lokalna kopia z ostatniego
+# `git fetch` — dlatego obok odpowiedzi stoi jej skrót.
+zrodlo_wydania() {
+  local commit origin_main na_main galezie drzewo
+  if [ "$(git rev-parse --show-toplevel 2>/dev/null)" != "$(pwd -P)" ]; then
+    printf 'commit=brak\norigin/main=brak\nna-origin-main=nieznane\ngalezie-zdalne=-\ndrzewo=nieznane\n'
+    return
+  fi
+  commit="$(git rev-parse HEAD)"
+  origin_main="$(git rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}' || echo brak)"
+  if [ "$origin_main" = brak ]; then
+    na_main=nieznane
+  elif git merge-base --is-ancestor "$commit" "$origin_main"; then
+    na_main=tak
+  else
+    na_main=nie
+  fi
+  # Bez dowiązań symbolicznych (origin/HEAD), bo powtarzają gałąź, na którą wskazują.
+  galezie="$(git for-each-ref --contains "$commit" refs/remotes \
+    --format='%(if)%(symref)%(then)%(else)%(refname:short)%(end)' 2>/dev/null | sed '/^$/d' | paste -sd, - || true)"
+  if [ -n "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then drzewo=zmienione; else drzewo=czyste; fi
+  printf 'commit=%s\norigin/main=%s\nna-origin-main=%s\ngalezie-zdalne=%s\ndrzewo=%s\n' \
+    "$commit" "$origin_main" "$na_main" "${galezie:--}" "$drzewo"
+}
+ZRODLO="$(zrodlo_wydania)"
+
 powiedz "=== wydanie $ZNACZNIK ==="
+printf '%s\n' "$ZRODLO" >>"$DZIENNIK"
+if ! grep -qx 'na-origin-main=tak' <<<"$ZRODLO"; then
+  powiedz "UWAGA: commit spoza origin/main ($(sed -n 's/^na-origin-main=//p' <<<"$ZRODLO")) — wydania budujemy z origin/main w czystej kopii (deploy/wydania/kopia-budowy.sh)"
+fi
+if grep -qx 'drzewo=zmienione' <<<"$ZRODLO"; then
+  powiedz "UWAGA: drzewo robocze ma niezatwierdzone zmiany w plikach śledzonych — wydanie nie odpowiada żadnemu commitowi"
+fi
 
 if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   powiedz "--- sekrety ---"
@@ -300,6 +341,7 @@ if [ "$UKLAD" = aplikacja ]; then
   rm -rf "$PAKIET" "$PAKIET.wymagania"
 fi
 git rev-parse HEAD > "$DOCELOWY.tmp/WYDANIE-COMMIT" 2>/dev/null || echo brak > "$DOCELOWY.tmp/WYDANIE-COMMIT"
+printf '%s\n' "$ZRODLO" > "$DOCELOWY.tmp/WYDANIE-ZRODLO"
 date -Is > "$DOCELOWY.tmp/WYDANIE-DATA"
 mv "$DOCELOWY.tmp" "$DOCELOWY"
 
