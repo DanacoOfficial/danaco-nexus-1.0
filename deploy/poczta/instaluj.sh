@@ -1,0 +1,323 @@
+#!/usr/bin/env bash
+# Instalacja serwera poczty Stalwart na ns341156 (plan przeprowadzki: W2c pkt 1, W3a, Załącznik C).
+# Uruchamia koordynator na nowym serwerze, jako root, z katalogu repozytorium:
+#
+#   sudo deploy/poczta/instaluj.sh --sprawdz   plan działań, niczego nie zmienia
+#   sudo deploy/poczta/instaluj.sh             instalacja (powtarzalna: zmienia tylko różnice)
+#   sudo deploy/poczta/instaluj.sh --caddy     także witryny Caddy poczty (deploy/caddy/poczta.caddy)
+#
+# Kroki:
+#  1. Stalwart (serwer) i stalwart-cli w przypiętych wersjach, pobrane z wydań GitHub i sprawdzone
+#     sumą SHA-256 zapisaną niżej, do /danaco/programy/stalwart/<wersja>/ (root, 0755) oraz
+#     polecenie /danaco/programy/bin/stalwart-cli. Sumy plików wykonywalnych w SHA256SUMS obok.
+#  2. Wpis rejestru programów /danaco/programy/katalog/rejestr/poczta.json (deploy/poczta/
+#     rejestr-poczta.json) i przebudowa indeksu. Agent Nexusa nie powinien tych programów widzieć:
+#     polecenia stalwart i stalwart-cli trafiają do UKRYTE w programy_serwera.py (W3c pkt 7).
+#  3. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco/poczta/{dane,konfiguracja,
+#     konfiguracja/tls,konfiguracja/hasla,logi} (danaco-poczta, 0700) i config.json z magazynem.
+#  4. Jednostki danaco-poczta.service, danaco-poczta-cert.path/.service do /etc/systemd/system/,
+#     skrypt /usr/local/sbin/danaco-poczta-cert; danaco-poczta-cert.path włączona. Samej poczty
+#     skrypt nie uruchamia — robi to deploy/poczta/zastosuj.sh po wczytaniu konfiguracji.
+#  5. Pliki statyczne deploy/poczta/www/<katalog>/ → /var/www/<katalog>/ (czyta je Caddy).
+#  6. Z --caddy: deploy/caddy/poczta.caddy → /etc/caddy/witryny/ i przeładowanie Caddy (przy
+#     błędzie przywraca poprzedni plik). Witryny mta-sts. i autoconfig. dostają certyfikat dopiero
+#     po rekordach A z W5 — do tego czasu Caddy ponawia próby.
+#
+# Aktualizacja Stalwarta tylko świadomą decyzją, po lekturze informacji o wydaniu: nowa wersja
+# = nowe WERSJA i SHA_SERWERA niżej, ExecStart w danaco-poczta.service i ponowne uruchomienie.
+set -euo pipefail
+
+PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TU=$PROJEKT/deploy/poczta
+ZNACZNIK="$(date -u +%Y%m%dT%H%M%SZ)"
+
+# Serwer: wydanie https://github.com/stalwartlabs/stalwart/releases/tag/v0.16.24 (27.09.2026).
+# Stalwart nie publikuje pliku .sha256 dla serwera; suma to skrót zasobu podany przez GitHub
+# (https://api.github.com/repos/stalwartlabs/stalwart/releases/tags/v0.16.24, assets[].digest),
+# obok leży podpis sigstore (…tar.gz.sigstore.json).
+WERSJA=0.16.24
+SHA_SERWERA=51392691d4ab67864e84af5215277dbd4a069ffaf9a0ceb94a07462e22487843
+# Klient: osobne repozytorium i numeracja, https://github.com/stalwartlabs/cli/releases/tag/v1.0.12;
+# suma z pliku wydania stalwart-cli-x86_64-unknown-linux-gnu.tar.xz.sha256 (i sha256.sum).
+WERSJA_CLI=1.0.12
+SHA_CLI=e2bb054509aaac311f13ff4f9e09c38c607195de2e9735cf84cfc6ee4776a5a2
+
+PROGRAMY=/danaco/programy
+POCZTA=/danaco/poczta
+KONTO=danaco-poczta
+JEDNOSTKI=/etc/systemd/system
+SBIN=/usr/local/sbin
+WWW=/var/www
+WITRYNY=/etc/caddy/witryny
+USLUGA_CADDY=danaco-caddy
+CADDY_BIN=/danaco/programy/caddy/caddy
+PAKIET_SERWERA=
+PAKIET_CLI=
+DZIENNIK=
+SPRAWDZ=0
+CADDY=0
+ATRAPA=0
+
+pomoc() {
+	cat <<EOF
+Użycie: sudo deploy/poczta/instaluj.sh [--sprawdz] [--caddy] [opcje]
+
+Instaluje Stalwart $WERSJA i stalwart-cli $WERSJA_CLI, jednostki poczty i pliki witryn poczty.
+Opis kroków: nagłówek tego pliku.
+
+Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
+  --sprawdz               plan działań bez zmian (nie pobiera, nie wymaga root)
+  --caddy                 także witryny Caddy poczty i przeładowanie Caddy
+  --pakiet-serwera PLIK   archiwum serwera zamiast pobierania (suma i tak sprawdzana)
+  --pakiet-cli PLIK       archiwum stalwart-cli zamiast pobierania (suma i tak sprawdzana)
+  --programy KATALOG      katalog programów serwera            [$PROGRAMY]
+  --poczta KATALOG        katalog poczty                       [$POCZTA]
+  --konto NAZWA           konto usługi poczty                  [$KONTO]
+  --jednostki KATALOG     katalog jednostek systemd            [$JEDNOSTKI]
+  --sbin KATALOG          katalog skryptu kopii certyfikatu    [$SBIN]
+  --www KATALOG           katalog plików statycznych Caddy     [$WWW]
+  --witryny KATALOG       katalog witryn Caddy                 [$WITRYNY]
+  --usluga-caddy NAZWA    jednostka Caddy                      [$USLUGA_CADDY]
+  --dziennik PLIK         dziennik przebiegu
+                          [.tmp/przeprowadzka/dzienniki/poczta-instaluj-<czas UTC>.log]
+  --atrapa                próba na atrapie: bez root, systemctl i przebudowy indeksu programów
+  --pomoc                 ten opis
+
+Kody wyjścia: 0 — gotowe (albo plan wypisany); 1 — błąd; 2 — błędne wywołanie.
+EOF
+}
+
+blad_uzycia() {
+	printf 'instaluj.sh: %s (opis opcji: --pomoc)\n' "$*" >&2
+	exit 2
+}
+blad() {
+	printf '\nBŁĄD: %s\n' "$*" >&2
+	exit 1
+}
+krok() { printf '\n-- %s\n' "$*"; }
+info() { printf '   %s\n' "$*"; }
+# Działanie zmieniające system: w --sprawdz tylko opis.
+zrob() {
+	local opis=$1
+	shift
+	if ((SPRAWDZ)); then
+		info "ZROBIŁBYM: $opis"
+	else
+		info "$opis"
+		"$@"
+	fi
+}
+systemd() {
+	if ((ATRAPA)); then
+		info "(atrapa) pomijam: systemctl $*"
+	else
+		systemctl "$@"
+	fi
+}
+
+while (($#)); do
+	case $1 in
+		--sprawdz) SPRAWDZ=1 ;;
+		--caddy) CADDY=1 ;;
+		--atrapa) ATRAPA=1 ;;
+		--pakiet-serwera | --pakiet-cli | --programy | --poczta | --konto | --jednostki | --sbin | --www | --witryny | --usluga-caddy | --dziennik)
+			(($# >= 2)) || blad_uzycia "$1 wymaga wartości"
+			case $1 in
+				--pakiet-serwera) PAKIET_SERWERA=$2 ;;
+				--pakiet-cli) PAKIET_CLI=$2 ;;
+				--programy) PROGRAMY=$2 ;;
+				--poczta) POCZTA=$2 ;;
+				--konto) KONTO=$2 ;;
+				--jednostki) JEDNOSTKI=$2 ;;
+				--sbin) SBIN=$2 ;;
+				--www) WWW=$2 ;;
+				--witryny) WITRYNY=$2 ;;
+				--usluga-caddy) USLUGA_CADDY=$2 ;;
+				--dziennik) DZIENNIK=$2 ;;
+			esac
+			shift
+			;;
+		--pomoc | -h | --help)
+			pomoc
+			exit 0
+			;;
+		*) blad_uzycia "nieznana opcja $1" ;;
+	esac
+	shift
+done
+
+DZIENNIK=${DZIENNIK:-$PROJEKT/.tmp/przeprowadzka/dzienniki/poczta-instaluj-$ZNACZNIK.log}
+mkdir -p "$(dirname "$DZIENNIK")"
+exec > >(tee -a "$DZIENNIK") 2>&1
+echo "instaluj.sh $ZNACZNIK — Stalwart $WERSJA, stalwart-cli $WERSJA_CLI$( ((SPRAWDZ)) && echo ' (--sprawdz)')"
+echo "dziennik: $DZIENNIK"
+
+if ((! SPRAWDZ && ! ATRAPA)) && [[ $(id -u) -ne 0 ]]; then
+	blad "instalacja wymaga root (sudo); plan bez zmian: --sprawdz"
+fi
+for plik in danaco-poczta.service danaco-poczta-cert.path danaco-poczta-cert.service danaco-poczta-cert \
+	config.json rejestr-poczta.json; do
+	[[ -f $TU/$plik ]] || blad "brak $TU/$plik — uruchom skrypt z repozytorium Nexusa"
+done
+# Jednostka ma ścieżki na stałe (Załącznik C); wersja w ExecStart musi być ta sama co tutaj.
+grep -qx "ExecStart=/danaco/programy/stalwart/$WERSJA/stalwart --config=/danaco/poczta/konfiguracja/config.json" \
+	"$TU/danaco-poczta.service" ||
+	blad "ExecStart w deploy/poczta/danaco-poczta.service nie wskazuje wersji $WERSJA"
+
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/poczta-instaluj.XXXXXX")
+trap 'rm -rf "$TMP"' EXIT
+
+# --- 1. Programy ------------------------------------------------------------------------------
+krok "1. Stalwart $WERSJA i stalwart-cli $WERSJA_CLI w $PROGRAMY/stalwart/$WERSJA"
+KAT=$PROGRAMY/stalwart/$WERSJA
+sumy_zgodne() {
+	[[ -x $KAT/stalwart && -x $KAT/stalwart-cli && -f $KAT/SHA256SUMS ]] &&
+		(cd "$KAT" && sha256sum --quiet -c SHA256SUMS >/dev/null 2>&1)
+}
+pobierz() { # url plik suma
+	local url=$1 cel=$2 suma=$3 zrodlo=$4
+	if [[ -n $zrodlo ]]; then
+		cp "$zrodlo" "$cel"
+	else
+		curl -fsSL --proto '=https' --retry 3 -o "$cel" "$url" || blad "nie udało się pobrać $url"
+	fi
+	echo "$suma  $cel" | sha256sum --quiet -c - || blad "suma SHA-256 $(basename "$url") niezgodna z przypiętą ($suma)"
+	info "suma zgodna: $(basename "$url") $suma"
+}
+if sumy_zgodne && "$KAT/stalwart" --version | grep -qx "$WERSJA" &&
+	"$KAT/stalwart-cli" --version | grep -q " $WERSJA_CLI\$"; then
+	info "zainstalowane, sumy zgodne z SHA256SUMS: $("$KAT/stalwart" --version), $("$KAT/stalwart-cli" --version)"
+elif ((SPRAWDZ)); then
+	info "ZROBIŁBYM: pobranie i sprawdzenie sum, instalacja do $KAT (0755 root)"
+else
+	URL_S=https://github.com/stalwartlabs/stalwart/releases/download/v$WERSJA/stalwart-x86_64-unknown-linux-gnu.tar.gz
+	URL_C=https://github.com/stalwartlabs/cli/releases/download/v$WERSJA_CLI/stalwart-cli-x86_64-unknown-linux-gnu.tar.xz
+	pobierz "$URL_S" "$TMP/serwer.tar.gz" "$SHA_SERWERA" "$PAKIET_SERWERA"
+	pobierz "$URL_C" "$TMP/cli.tar.xz" "$SHA_CLI" "$PAKIET_CLI"
+	mkdir "$TMP/s" "$TMP/c"
+	tar -xzf "$TMP/serwer.tar.gz" -C "$TMP/s" stalwart
+	tar -xJf "$TMP/cli.tar.xz" -C "$TMP/c" --strip-components=1 stalwart-cli-x86_64-unknown-linux-gnu/stalwart-cli
+	# Z archiwum plik wychodzi z prawami 0644 (na ns341156 skończyło się kodem 126) — stąd install -m 0755.
+	install -d -m 0755 "$PROGRAMY/stalwart" "$KAT"
+	install -m 0755 "$TMP/s/stalwart" "$KAT/stalwart"
+	install -m 0755 "$TMP/c/stalwart-cli" "$KAT/stalwart-cli"
+	(cd "$KAT" && sha256sum stalwart stalwart-cli >SHA256SUMS && chmod 0644 SHA256SUMS)
+	printf 'stalwart %s: %s\nsha256 archiwum %s\nstalwart-cli %s: %s\nsha256 archiwum %s\n' \
+		"$WERSJA" "$URL_S" "$SHA_SERWERA" "$WERSJA_CLI" "$URL_C" "$SHA_CLI" >"$KAT/ZRODLO.txt"
+	chmod 0644 "$KAT/ZRODLO.txt"
+	[[ $("$KAT/stalwart" --version) == "$WERSJA" ]] || blad "$KAT/stalwart --version nie zwraca $WERSJA"
+	info "zainstalowane: $("$KAT/stalwart" --version), $("$KAT/stalwart-cli" --version)"
+fi
+if [[ $(readlink "$PROGRAMY/bin/stalwart-cli" 2>/dev/null) != "../stalwart/$WERSJA/stalwart-cli" ]]; then
+	zrob "polecenie $PROGRAMY/bin/stalwart-cli → ../stalwart/$WERSJA/stalwart-cli" \
+		ln -sfn "../stalwart/$WERSJA/stalwart-cli" "$PROGRAMY/bin/stalwart-cli"
+fi
+
+# --- 2. Rejestr programów ---------------------------------------------------------------------
+krok "2. Wpis rejestru $PROGRAMY/katalog/rejestr/poczta.json"
+sed -e "s/@WERSJA@/$WERSJA/g" -e "s/@WERSJA_CLI@/$WERSJA_CLI/g" -e "s/@DATA@/$(date -u +%F)/g" \
+	"$TU/rejestr-poczta.json" >"$TMP/poczta.json"
+REJESTR=$PROGRAMY/katalog/rejestr/poczta.json
+# Data weryfikacji zmienia się codziennie — porównanie bez niej.
+if [[ -f $REJESTR ]] && diff -q <(grep -v zweryfikowano "$REJESTR") <(grep -v zweryfikowano "$TMP/poczta.json") >/dev/null; then
+	info "wpis aktualny"
+else
+	zrob "zapis wpisu (stalwart $WERSJA, stalwart-cli $WERSJA_CLI)" install -D -m 0644 "$TMP/poczta.json" "$REJESTR"
+	if ((ATRAPA)); then
+		info "(atrapa) pomijam przebudowę indeksu programów"
+	else
+		zrob "przebudowa indeksu: zbuduj_indeks.py" python3 "$PROGRAMY/katalog/zbuduj_indeks.py"
+	fi
+fi
+
+# --- 3. Konto i katalogi poczty ---------------------------------------------------------------
+krok "3. Konto $KONTO i katalogi $POCZTA"
+getent passwd "$KONTO" >/dev/null || blad "brak konta $KONTO — zakłada je W1 (przygotowanie serwera)"
+for k in "$POCZTA" "$POCZTA/dane" "$POCZTA/konfiguracja" "$POCZTA/konfiguracja/tls" "$POCZTA/konfiguracja/hasla" "$POCZTA/logi"; do
+	if [[ -d $k && $(stat -c '%U:%a' "$k") == "$KONTO:700" ]]; then
+		continue
+	fi
+	zrob "katalog $k ($KONTO, 0700)" install -d -m 0700 -o "$KONTO" -g "$KONTO" "$k"
+done
+CONFIG=$POCZTA/konfiguracja/config.json
+if [[ -f $CONFIG ]]; then
+	# Porównanie treści JSON, nie bajtów: ręcznie zapisany plik może różnić się odstępami.
+	if python3 -c 'import json,sys; sys.exit(json.load(open(sys.argv[1])) != json.load(open(sys.argv[2])))' "$CONFIG" "$TU/config.json"; then
+		info "config.json zgodny z repozytorium"
+	else
+		blad "$CONFIG różni się od deploy/poczta/config.json — magazynu nie zmieniam samoczynnie; sprawdź ręcznie"
+	fi
+else
+	zrob "config.json z magazynem RocksDB ($POCZTA/dane/)" install -m 0600 -o "$KONTO" -g "$KONTO" "$TU/config.json" "$CONFIG"
+fi
+
+# --- 4. Jednostki i skrypt certyfikatu --------------------------------------------------------
+krok "4. Jednostki systemd i skrypt kopii certyfikatu"
+zmiany_jednostek=0
+for plik in danaco-poczta.service danaco-poczta-cert.path danaco-poczta-cert.service; do
+	if cmp -s "$TU/$plik" "$JEDNOSTKI/$plik"; then
+		info "$plik aktualna"
+	else
+		zrob "$plik → $JEDNOSTKI/" install -D -m 0644 "$TU/$plik" "$JEDNOSTKI/$plik"
+		zmiany_jednostek=1
+	fi
+done
+if cmp -s "$TU/danaco-poczta-cert" "$SBIN/danaco-poczta-cert"; then
+	info "danaco-poczta-cert aktualny"
+else
+	zrob "danaco-poczta-cert → $SBIN/ (0755 root)" install -D -m 0755 "$TU/danaco-poczta-cert" "$SBIN/danaco-poczta-cert"
+fi
+if ((zmiany_jednostek)); then
+	zrob "systemctl daemon-reload" systemd daemon-reload
+fi
+if ((! ATRAPA)) && systemctl is-enabled --quiet danaco-poczta-cert.path 2>/dev/null &&
+	systemctl is-active --quiet danaco-poczta-cert.path; then
+	info "danaco-poczta-cert.path włączona i aktywna"
+else
+	zrob "włączenie danaco-poczta-cert.path" systemd enable --now danaco-poczta-cert.path
+fi
+zrob "kopia certyfikatu teraz (danaco-poczta-cert.service)" systemd start danaco-poczta-cert.service
+
+# --- 5. Pliki statyczne witryn poczty ---------------------------------------------------------
+krok "5. Pliki statyczne deploy/poczta/www → $WWW"
+while IFS= read -r -d '' plik; do
+	wzgledna=${plik#"$TU/www/"}
+	if cmp -s "$plik" "$WWW/$wzgledna"; then
+		continue
+	fi
+	zrob "$WWW/$wzgledna" install -D -m 0644 "$plik" "$WWW/$wzgledna"
+done < <(find "$TU/www" -type f -print0 | sort -z)
+info "pliki statyczne sprawdzone"
+
+# --- 6. Witryny Caddy -------------------------------------------------------------------------
+krok "6. Witryny Caddy poczty"
+if ((! CADDY)); then
+	info "pominięte (bez --caddy)"
+elif cmp -s "$PROJEKT/deploy/caddy/poczta.caddy" "$WITRYNY/poczta.caddy"; then
+	info "$WITRYNY/poczta.caddy aktualny"
+else
+	"$CADDY_BIN" adapt --config "$PROJEKT/deploy/caddy/poczta.caddy" --adapter caddyfile >/dev/null ||
+		blad "deploy/caddy/poczta.caddy nie przechodzi caddy adapt"
+	if ((SPRAWDZ)); then
+		info "ZROBIŁBYM: poczta.caddy → $WITRYNY/ i systemctl reload $USLUGA_CADDY"
+		[[ -f $WITRYNY/poczta.caddy ]] && diff -u "$WITRYNY/poczta.caddy" "$PROJEKT/deploy/caddy/poczta.caddy" | sed 's/^/   /' || true
+	else
+		[[ -f $WITRYNY/poczta.caddy ]] && cp -p "$WITRYNY/poczta.caddy" "$TMP/poczta.caddy.poprzedni"
+		install -D -m 0644 "$PROJEKT/deploy/caddy/poczta.caddy" "$WITRYNY/poczta.caddy"
+		if systemd reload "$USLUGA_CADDY"; then
+			info "Caddy przeładowany z nowym poczta.caddy"
+		else
+			if [[ -f $TMP/poczta.caddy.poprzedni ]]; then
+				install -m 0644 "$TMP/poczta.caddy.poprzedni" "$WITRYNY/poczta.caddy"
+			else
+				rm -f "$WITRYNY/poczta.caddy"
+			fi
+			systemd reload "$USLUGA_CADDY" || true
+			blad "przeładowanie $USLUGA_CADDY nie powiodło się — przywrócony poprzedni poczta.caddy"
+		fi
+	fi
+fi
+
+krok "Gotowe$( ((SPRAWDZ)) && echo ' (--sprawdz: bez zmian)')"
+info "dalej: deploy/poczta/zastosuj.sh --recovery (pierwsze wczytanie konfiguracji Stalwarta)"

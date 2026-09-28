@@ -83,7 +83,7 @@ if [[ -x $CLI && -r $KONFIGURACJA/zarzadzanie.env ]]; then
 		fi
 	fi
 fi
-if ((!przeladowano)); then
+if ((! przeladowano)); then
 	echo "API Stalwarta niedostępne albo bez konta administratora — restart $USLUGA"
 	systemctl restart "$USLUGA"
 fi
