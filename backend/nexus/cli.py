@@ -181,10 +181,17 @@ def main(argv: list[str] | None = None) -> int:
     set_password = commands.add_parser("set-password", help="Ustaw login i hasło administratora")
     set_password.add_argument("--username", default=DEFAULT_USERNAME)
     doctor = commands.add_parser("doctor", help="Sprawdź bazę, usługi, narzędzia i Claude Code CLI")
-    doctor.add_argument(
+    tryb_doctor = doctor.add_mutually_exclusive_group()
+    tryb_doctor.add_argument(
         "--online",
         action="store_true",
         help="Wykonaj krótkie zapytanie testowe przez Claude Code CLI",
+    )
+    tryb_doctor.add_argument(
+        "--cykliczny",
+        action="store_true",
+        help="Tylko kontrole lekkie, bez modelu i ciężkich programów (kontrola z timera); "
+        "kod wyjścia 1 przy błędzie",
     )
     konto = commands.add_parser(
         "konto-testowe", help="Załóż konto z kredytami bez przechodzenia przez płatność"
@@ -275,7 +282,7 @@ def main(argv: list[str] | None = None) -> int:
         print(asyncio.run(_przeindeksuj_wiedze()))
 
     if arguments.command == "doctor":
-        results = run_checks(get_settings(), online=arguments.online)
+        results = run_checks(get_settings(), online=arguments.online, cykliczny=arguments.cykliczny)
         width = max(len(check.name) for check in results)
         for check in results:
             etykieta = "BŁĄD" if not check.ok else "UWAGA" if check.ostrzezenie else "OK  "

@@ -1,30 +1,46 @@
 """Diagnostyka środowiska: baza, usługi pomocnicze, programy narzędziowe, Claude Code CLI.
 
 Każda kontrola zwraca wynik z opisem. Bez ``--online`` żadna nie korzysta
-z modelu; z ``--online`` CLI wykonuje jedno krótkie zapytanie testowe.
+z modelu; z ``--online`` CLI wykonuje jedno krótkie zapytanie testowe. ``--cykliczny``
+wykonuje wyłącznie kontrole lekkie (kontrola z timera, bez ciężkich programów).
+
+Kontrole wbudowane stoją w tym pliku; nowe trafiają do osobnych modułów pakietu
+``nexus.kontrole``, które diagnostyka odkrywa sama.
 """
 
 from __future__ import annotations
 
 import asyncio
+import inspect
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import uuid
-from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
 
 import httpx
+from sqlalchemy import text
 
 from nexus.agent import konta
 from nexus.config import Settings
 from nexus.db import Database
+from nexus.kontrole import CIEZKA, LEKKA, ONLINE, Check, Kontrola, odkryj
+
+# Kontrole przeniesione do modułów zostają dostępne pod dotychczasowymi nazwami.
+from nexus.kontrole.kopia import (  # noqa: F401 - dotychczasowe nazwy modułu doctor
+    KOPIA_ALARM_H,
+    KOPIA_MIN_BAJTOW,
+    SKLADNIKI_KOPII,
+    check_kopia_zapasowa,
+)
+from nexus.kontrole.licencje import (  # noqa: F401 - dotychczasowe nazwy modułu doctor
+    NARZEDZIA_NIEKOMERCYJNE,
+    check_licencje_narzedzi,
+)
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
@@ -37,16 +53,6 @@ PROGRAMS = ("soffice", "ffmpeg", "ffprobe", "magick", "unpaper", "inkscape")
 #: przy użytkowniku. Dlatego pyta o nie diagnostyka. Zgodności tej listy ze źródłami
 #: pilnuje ``backend/tests/test_tools.py``.
 PROGRAMY_NARZEDZI: tuple[str, ...] = ()
-
-
-@dataclass(slots=True)
-class Check:
-    """Wynik jednej kontroli. Ostrzeżenie to wynik poprawny, który wymaga uwagi właściciela."""
-
-    name: str
-    ok: bool
-    detail: str
-    ostrzezenie: bool = False
 
 
 def _run(
@@ -260,11 +266,19 @@ def check_qdrant(settings: Settings) -> Check:
     return Check("qdrant", response.status_code == 200, f"{url} z kluczem API → HTTP {response.status_code}")
 
 
-async def check_database(settings: Settings) -> Check:
-    """Połączenie z bazą i schemat."""
+async def check_database(settings: Settings, tylko_polaczenie: bool = False) -> Check:
+    """Połączenie z bazą i schemat.
+
+    ``tylko_polaczenie`` (kontrola cykliczna) pyta bazę o ``SELECT 1``: uzgadnianie schematu
+    to DDL pod blokadą doradczą, a nie coś, co ma się dziać na produkcji co kilkanaście minut.
+    """
     database = Database(settings.database_url)
     try:
-        await database.create_schema()
+        if tylko_polaczenie:
+            async with database.engine.connect() as connection:
+                await connection.execute(text("SELECT 1"))
+        else:
+            await database.create_schema()
         return Check("baza danych", True, settings.database_url.split("@")[-1])
     except Exception as error:  # noqa: BLE001 - wynik diagnostyki
         return Check("baza danych", False, f"{error.__class__.__name__}: {error}"[:300])
@@ -365,18 +379,6 @@ async def check_korespondencja(settings: Settings) -> Check:
     return Check("korespondencja", True, f"stopka: {portal.firma_nazwa}; kolejka poczty bez zaległości")
 
 
-#: Narzędzia agenta oparte na modelach o licencji **niekomercyjnej**.
-#:
-#: Wpis to nazwa narzędzia i to, co blokuje jego sprzedaż. Wykaz jest krótki celowo:
-#: nie prowadzimy tu spisu wszystkich zależności, tylko tych, których licencja zabrania
-#: pobierania opłat. Zależność licencyjną sprawdza się przy dokładaniu modelu, nie przy
-#: każdym uruchomieniu — dlatego wykaz jest ręczny, a nie czytany z dysku.
-NARZEDZIA_NIEKOMERCYJNE: dict[str, str] = {
-    "run_program": "uruchamia każdy program serwera, także modele niekomercyjne: XTTS-v2 (CPML), "
-    "F5-TTS (CC-BY-NC), InsightFace, SDXL-Turbo, pyiqa (PolyForm-NC), FaceFusion i Wav2Lip",
-}
-
-
 #: Poniżej tylu procent wolnego miejsca kontrola dysku zgłasza błąd.
 WOLNE_MIEJSCE_PROG = 10
 
@@ -426,116 +428,6 @@ def check_miejsce(settings: Settings) -> Check:
             "warto posprzątać (deploy/wydania/sprzataj.sh)",
         )
     return Check("miejsce na dysku", True, f"wolne {wolne_gb:.0f} GB ({wolne_proc:.0f}%){ogon}")
-
-
-#: Po ilu godzinach brak nowej kopii zapasowej jest błędem.
-#:
-#: Timer chodzi raz na dobę (`danaco-nexus-kopia.timer`), więc czterdzieści osiem godzin
-#: to dwie przepuszczone doby — czyli nie „opóźnienie”, tylko coś nie działa.
-KOPIA_ALARM_H = 48
-
-
-#: Składniki, bez których kopia nie jest kopią. Nazwy z `deploy/kopia-zapasowa.sh`.
-SKLADNIKI_KOPII = ("zrodla.tar.zst", "sekrety.tar.zst", "SUMY.sha256")
-#: Poniżej tego rozmiaru plik jest urwany, a nie mały (najmniejszy z trójki to SUMY.sha256).
-KOPIA_MIN_BAJTOW = 128
-
-
-def check_kopia_zapasowa(settings: Settings) -> Check:
-    """Czy kopia zapasowa w ogóle powstaje — i czy nie jest sprzed tygodnia.
-
-    Kopia robi się z timera i nie mówi o sobie nic, dopóki jej nie potrzeba. Zepsuty
-    timer, pełny dysk albo zmieniona ścieżka wychodzą wtedy dopiero w dniu, w którym
-    trzeba coś odtworzyć — czyli najgorszym możliwym. Dlatego pyta o to diagnostyka.
-    """
-    # Kopie leżą w dane/kopie (CEL w deploy/kopia-zapasowa.sh). Katalog danych aplikacji to
-    # w układzie repozytorium dane/app, a w układzie ns341156 samo dane/ — bez tego rozróżnienia
-    # pusta ścieżka oznaczała bieżący katalog i jego podkatalogi liczyły się jako kopie.
-    dane = settings.data_dir.parent if settings.data_dir.name == "app" else settings.data_dir
-    katalog = dane / "kopie"
-    if not katalog.is_dir():
-        return Check("kopia zapasowa", False, f"nie ma katalogu kopii ({katalog})")
-    kopie = sorted((p for p in katalog.iterdir() if p.is_dir()), key=lambda p: p.name)
-    if not kopie:
-        return Check("kopia zapasowa", False, f"katalog {katalog} jest pusty — kopia nigdy nie powstała")
-    najnowsza = kopie[-1]
-    wiek_h = (time.time() - najnowsza.stat().st_mtime) / 3600
-    opis = f"{najnowsza.name}, sprzed {wiek_h:.0f} h, kopii na dysku: {len(kopie)}"
-    if wiek_h > KOPIA_ALARM_H:
-        return Check("kopia zapasowa", False, f"{opis} — sprawdź danaco-nexus-kopia.timer")
-
-    # Sama obecność katalogu nie wystarcza. Skrypt kopii kończy każdy krok `|| true`, żeby
-    # jeden nieudany element nie przewrócił całego biegu — skutek uboczny jest taki, że
-    # brakujący składnik nie zgłasza się sam. Najdotkliwszy byłby brak kodu: od 21 września
-    # 2026 kopia obejmuje `zrodla.tar.zst`, bo drzewo robocze bywa jedynym miejscem, gdzie
-    # kod istnieje (praca poza commitami).
-    braki = [nazwa for nazwa in SKLADNIKI_KOPII if not (najnowsza / nazwa).is_file()]
-    if braki:
-        return Check("kopia zapasowa", False, f"{opis} — brakuje: {', '.join(braki)}")
-    pusty = [
-        nazwa
-        for nazwa in SKLADNIKI_KOPII
-        if (najnowsza / nazwa).stat().st_size < KOPIA_MIN_BAJTOW
-    ]
-    if pusty:
-        return Check("kopia zapasowa", False, f"{opis} — plik pusty albo urwany: {', '.join(pusty)}")
-    return Check("kopia zapasowa", True, opis)
-
-
-def check_licencje_narzedzi(settings: Settings) -> Check:
-    """Czy sprzedajemy dostęp do narzędzia, którego licencja zabrania sprzedaży.
-
-    Sprzeczność powstaje sama, bez niczyjej zmiany w kodzie: wystarczy wpisać klucz Stripe.
-    Narzędzie stoi w rejestrze od dawna i działa, a warunek „dopóki produkt nie jest
-    sprzedawany” przestaje obowiązywać w chwili, gdy ktoś włączy sprzedaż — i nikt tego
-    nie zauważa, bo nic się nie psuje. Dlatego pyta o to diagnostyka, a nie tylko dokument
-    zgodności: sprzeczność ma być widoczna przy każdym wdrożeniu.
-    """
-    from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
-    from nexus.tools import registry
-
-    obecne = [nazwa for nazwa in NARZEDZIA_NIEKOMERCYJNE if registry.dla_agenta(nazwa)]
-    if not obecne:
-        return Check("licencje narzędzi", True, "żadne narzędzie niekomercyjne nie jest w rejestrze")
-    platnosci = UstawieniaPlatnosci()
-    if not platnosci.skonfigurowane:
-        return Check(
-            "licencje narzędzi",
-            True,
-            f"sprzedaż wyłączona; niekomercyjne: {', '.join(obecne)}",
-        )
-    if platnosci.tryb_probny:
-        # Klucz testowy Stripe nie przyjmuje prawdziwych pieniędzy — zakupy robią testerzy
-        # kartami próbnymi. To nie jest jeszcze sprzedaż w rozumieniu licencji, więc
-        # kontrola mówi o stanie, zamiast zapalać czerwone światło przy każdym wdrożeniu.
-        # Czerwone światło wraca samo w chwili wpisania klucza produkcyjnego.
-        return Check(
-            "licencje narzędzi",
-            True,
-            f"sprzedaż w trybie próbnym (klucz testowy Stripe); niekomercyjne: {', '.join(obecne)} "
-            "— przed kluczem produkcyjnym trzeba to rozstrzygnąć",
-        )
-    przyjete = {
-        nazwa.strip() for nazwa in settings.licencje_przyjete.split(",") if nazwa.strip()
-    }
-    sporne = [nazwa for nazwa in obecne if nazwa not in przyjete]
-    if not sporne:
-        # Właściciel zna sprzeczność i przyjął ryzyko. Kontrola nie udaje, że jej nie ma:
-        # wypisuje, czego decyzja dotyczy, żeby przy następnym przeglądzie było widać,
-        # co zostało przyjęte i co trzeba domknąć przed szerszą sprzedażą.
-        return Check(
-            "licencje narzędzi",
-            True,
-            f"sprzedaż włączona; decyzją właściciela przyjęte: {', '.join(obecne)} "
-            "— sprawa zostaje otwarta w dokumentach zgodności",
-        )
-    powody = "; ".join(f"{nazwa} ({NARZEDZIA_NIEKOMERCYJNE[nazwa]})" for nazwa in sporne)
-    return Check(
-        "licencje narzędzi",
-        False,
-        f"sprzedaż włączona, a w rejestrze stoi {powody} — potrzebny model komercyjny, "
-        "zgoda autorów albo wyłączenie funkcji",
-    )
 
 
 def check_programy_serwera() -> Check:
@@ -741,46 +633,74 @@ def _claude_online_konto(settings: Settings, konto: konta.Konto) -> Check:
     return Check(nazwa, False, friendly_error(tekst))
 
 
-def run_checks(settings: Settings, online: bool = False) -> list[Check]:
-    """Wykonuje wszystkie kontrole."""
-    steps: list[Callable[[], Check | list[Check]]] = [
-        lambda: asyncio.run(check_database(settings)),
-        lambda: asyncio.run(check_kolejka(settings)),
-        lambda: check_data_dir(settings),
-        check_font,
-        check_programs,
-        check_programy_narzedzi,
-        check_programy_serwera,
-        lambda: check_licencje_narzedzi(settings),
-        lambda: check_miejsce(settings),
-        lambda: check_kopia_zapasowa(settings),
-        lambda: asyncio.run(check_poczta_portalu(settings)),
-        lambda: asyncio.run(check_korespondencja(settings)),
-        lambda: check_realesrgan(settings),
-        lambda: check_qdrant(settings),
-        lambda: (
-            check_http("tika", f"{settings.tika_url}/version")
-            if settings.tika_url
-            else check_tika_app(settings)
+def kontrole_wbudowane(settings: Settings, cykliczny: bool = False) -> list[Kontrola]:
+    """Kontrole zapisane w tym pliku z rodzajem i miejscem na liście (co 10).
+
+    Luki w numeracji zajmują kontrole z modułów ``nexus.kontrole``: licencje narzędzi (80)
+    i kopia zapasowa (100) stoją tam, gdzie stały, zanim trafiły do osobnych plików.
+    """
+    # Tika w trybie usługi to jedno zapytanie HTTP; bez usługi — start Javy z tika-app.
+    tika_rodzaj = LEKKA if settings.tika_url else CIEZKA
+
+    def tika(ustawienia: Settings) -> Check:
+        if ustawienia.tika_url:
+            return check_http("tika", f"{ustawienia.tika_url}/version")
+        return check_tika_app(ustawienia)
+
+    kroki = (
+        (10, LEKKA, lambda s: asyncio.run(check_database(s, tylko_polaczenie=cykliczny))),
+        (20, LEKKA, lambda s: asyncio.run(check_kolejka(s))),
+        (30, LEKKA, lambda s: check_data_dir(s)),
+        (40, LEKKA, lambda s: check_font()),
+        (50, LEKKA, lambda s: check_programs()),
+        (60, LEKKA, lambda s: check_programy_narzedzi()),
+        (70, LEKKA, lambda s: check_programy_serwera()),
+        (90, LEKKA, lambda s: check_miejsce(s)),
+        (110, LEKKA, lambda s: asyncio.run(check_poczta_portalu(s))),
+        (120, LEKKA, lambda s: asyncio.run(check_korespondencja(s))),
+        (130, CIEZKA, lambda s: check_realesrgan(s)),
+        (140, LEKKA, lambda s: check_qdrant(s)),
+        (150, tika_rodzaj, tika),
+        (160, LEKKA, lambda s: check_http("languagetool", f"{s.languagetool_url}/v2/languages")),
+        (170, LEKKA, lambda s: check_redis(s)),
+        (180, CIEZKA, lambda s: check_whisper(s)),
+        (190, CIEZKA, lambda s: check_google_speech(s)),
+        (200, LEKKA, lambda s: check_chmura(s)),
+        # ``claude --version`` uruchamia Node — nie na każdy cykl timera.
+        (210, CIEZKA, lambda s: check_claude_cli(s)),
+        (220, CIEZKA, lambda s: check_mcp_server()),
+        (2000, ONLINE, lambda s: check_claude_online(s)),
+    )
+    return [Kontrola(funkcja, rodzaj, kolejnosc, __name__) for kolejnosc, rodzaj, funkcja in kroki]
+
+
+def run_checks(settings: Settings, online: bool = False, cykliczny: bool = False) -> list[Check]:
+    """Wykonuje kontrole: wbudowane i z modułów ``nexus.kontrole``.
+
+    ``online`` dokłada zapytanie do modelu; ``cykliczny`` zostawia wyłącznie kontrole lekkie
+    (bez modelu, bez ciężkich programów — kontrola z timera) i wyklucza ``online``.
+    """
+    z_modulow, bledy_modulow = odkryj()
+    dozwolone = {LEKKA} if cykliczny else {LEKKA, CIEZKA, ONLINE} if online else {LEKKA, CIEZKA}
+    kontrole = sorted(
+        (
+            pozycja
+            for pozycja in (*kontrole_wbudowane(settings, cykliczny), *z_modulow)
+            if pozycja.rodzaj in dozwolone
         ),
-        lambda: check_http("languagetool", f"{settings.languagetool_url}/v2/languages"),
-        lambda: check_redis(settings),
-        lambda: check_whisper(settings),
-        lambda: check_google_speech(settings),
-        lambda: check_chmura(settings),
-        lambda: check_claude_cli(settings),
-        check_mcp_server,
-    ]
-    if online:
-        steps.append(lambda: check_claude_online(settings))
+        key=lambda pozycja: pozycja.kolejnosc,
+    )
     results: list[Check] = []
-    for step in steps:
+    for pozycja in kontrole:
         try:
-            outcome = step()
+            outcome = pozycja.funkcja(settings)
+            if inspect.isawaitable(outcome):
+                outcome = asyncio.run(outcome)
         except Exception as error:  # noqa: BLE001 - diagnostyka ma dojść do końca
             # Kontrola, która się wysypie, nie może zabrać ze sobą pozostałych: po to się
             # uruchamia diagnostykę, żeby zobaczyć **wszystko**, co nie działa, a nie
             # pierwszą rzecz, która nie działa. Wyjątek jest tu wynikiem, nie awarią.
             outcome = Check("kontrola przerwana", False, f"{error.__class__.__name__}: {error}"[:300])
         results.extend(outcome if isinstance(outcome, list) else [outcome])
-    return results
+    # Moduł kontroli, którego nie dało się wczytać, to błąd w każdym trybie — także cyklicznym.
+    return results + bledy_modulow
