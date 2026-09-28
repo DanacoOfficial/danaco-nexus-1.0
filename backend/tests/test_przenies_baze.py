@@ -72,7 +72,11 @@ def uklad(tmp_path: Path) -> dict[str, Path]:
     return {"zrodlo": zrodlo, "cel": tmp_path / "nowy" / "dane" / "postgres", "hba": hba, "tmp": tmp_path}
 
 
-def uruchom(uklad: dict[str, Path], *opcje: str) -> subprocess.CompletedProcess[str]:
+def uruchom(
+    uklad: dict[str, Path], *opcje: str, programy_celu: bool = True
+) -> subprocess.CompletedProcess[str]:
+    """Cel lokalny: programy PostgreSQL celu te same co źródła (na ns341156 leżą w /danaco/uslugi)."""
+    celu = ["--pg-bin-celu", str(PG_BIN), "--pg-lib-celu", str(PG_LIB)] if programy_celu else []
     return subprocess.run(
         [
             "bash",
@@ -97,6 +101,7 @@ def uruchom(uklad: dict[str, Path], *opcje: str) -> subprocess.CompletedProcess[
             "",
             "--dziennik",
             str(uklad["tmp"] / "dziennik.log"),
+            *celu,
             *opcje,
         ],
         capture_output=True,
@@ -149,6 +154,19 @@ def test_sprawdz_pokazuje_wszystkie_kroki_i_niczego_nie_zmienia(uklad: dict[str,
         "pułapka EXIT",
     ):
         assert krok in wynik.stdout, krok
+    assert not uklad["cel"].exists()
+
+
+def test_programy_celu_z_uslug_nexusa_a_zrodla_ze_starego_ukladu(uklad: dict[str, Path]) -> None:
+    """Na ns341156 nie ma /danaco/programy/postgresql-18 — strona celu bierze PostgreSQL z /danaco/uslugi."""
+    wynik = uruchom(uklad, "--sprawdz", programy_celu=False)
+
+    assert "stan: shut down" in wynik.stdout, wynik.stdout[-2000:] + wynik.stderr[-500:]
+    assert f"PostgreSQL: źródło {PG_BIN}, cel /danaco/uslugi/postgresql/usr/lib/postgresql/18/bin" in wynik.stdout
+    if not Path("/danaco/uslugi/postgresql").exists():
+        assert wynik.returncode == 1
+        assert "BRAK: /danaco/uslugi/postgresql/usr/lib/postgresql/18/bin/postgres" in wynik.stdout
+        assert f"BRAK: {PG_BIN}" not in wynik.stdout
     assert not uklad["cel"].exists()
 
 
