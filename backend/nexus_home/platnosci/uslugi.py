@@ -6,14 +6,17 @@ rozliczeniowy, a identyfikator ceny Stripe bierze się z konfiguracji środowisk
 
 from __future__ import annotations
 
+import logging
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import select
 
-from nexus.api.auth import DEFAULT_USERNAME, USERNAME_KEY
-from nexus.db import Database, Setting, utcnow
+from nexus.api.auth import DEFAULT_USERNAME, GOSC_DOMENA, USERNAME_KEY
+from nexus.db import ADMIN_OWNER, Database, Setting, utcnow
+from nexus.models.portal import PortalUser
 from nexus.platnosci.klient import BladStripe, KlientStripe
 from nexus.platnosci.konfiguracja import OKRESY, AdresyPowrotu, UstawieniaPlatnosci
 from nexus.platnosci.model import (
@@ -35,6 +38,8 @@ from nexus.platnosci.stany import (
     STATUSY_FAKTURY_DO_ZAPLATY,
     zapis_daty,
 )
+
+logger = logging.getLogger(__name__)
 
 # Tryby rozpoczęcia zakupu: nowa sesja Checkout albo zmiana planu w portalu.
 TRYB_CHECKOUT = "checkout"
@@ -100,14 +105,66 @@ async def _zapisz(database: Database, rekord: Subskrypcja) -> Subskrypcja:
     return rekord
 
 
-async def zapewnij_klienta(
-    database: Database, klient: KlientStripe, uzytkownik: str, email: str = ""
-) -> Subskrypcja:
-    """Zapewnia istnienie klienta Stripe powiązanego z użytkownikiem."""
+async def dane_nabywcy(database: Database, uzytkownik: str) -> tuple[str, str] | None:
+    """Adres e-mail i nazwa nabywcy z konta portalu; nazwą jest firma, a bez niej nazwa konta.
+
+    ``None`` znaczy, że konto nie ma danych nabywcy: właściciel instalacji (``ADMIN_OWNER``,
+    bez rekordu w portalu), klucz niebędący identyfikatorem konta i konto próbne, którego
+    adres jest techniczny i nie odbiera poczty.
+    """
+    try:
+        konto = uuid.UUID(uzytkownik)
+    except ValueError:
+        return None
+    if konto == ADMIN_OWNER:
+        return None
+    async with database.session() as session:
+        rekord = await session.get(PortalUser, konto)
+    if rekord is None or rekord.email.strip().lower().endswith(f"@{GOSC_DOMENA}"):
+        return None
+    return rekord.email.strip(), rekord.company.strip() or rekord.name.strip()
+
+
+async def uzupelnij_klienta(
+    database: Database, klient: KlientStripe, uzytkownik: str, identyfikator: str
+) -> None:
+    """Dopisuje klientowi Stripe brakujący adres i nazwę konta, niczego nie nadpisując.
+
+    Adres trafia tylko do klienta bez adresu, więc zmieniony w portalu rozliczeniowym zostaje.
+    Nazwa zastępuje pustą albo klucz konta, który wpisywała tu wcześniejsza wersja. Błąd
+    Stripe nie zatrzymuje zakupu: uzupełnienie danych nie jest warunkiem płatności.
+    """
+    if not identyfikator:
+        return
+    nabywca = await dane_nabywcy(database, uzytkownik)
+    if nabywca is None:
+        return
+    email, nazwa = nabywca
+    try:
+        obecny = await klient.pobierz_klienta(identyfikator)
+        if obecny.get("deleted"):
+            return
+        nowy_email = "" if str(obecny.get("email") or "").strip() else email
+        nowa_nazwa = nazwa if str(obecny.get("name") or "").strip() in ("", uzytkownik) else ""
+        if nowy_email or nowa_nazwa:
+            await klient.aktualizuj_klienta(identyfikator, nowy_email, nowa_nazwa)
+    except BladStripe:
+        logger.warning("Nie uzupełniono adresu i nazwy klienta Stripe %s; zakup trwa dalej.", identyfikator)
+
+
+async def zapewnij_klienta(database: Database, klient: KlientStripe, uzytkownik: str) -> Subskrypcja:
+    """Zapewnia istnienie klienta Stripe powiązanego z użytkownikiem, z adresem i nazwą konta.
+
+    Klient założony wcześniej dostaje brakujące dane przy następnym zakupie. Konto bez danych
+    nabywcy (``dane_nabywcy``) zakłada klienta jak dotąd: bez adresu, z kluczem konta jako nazwą.
+    """
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
     if rekord.stripe_customer_id:
+        await uzupelnij_klienta(database, klient, uzytkownik, rekord.stripe_customer_id)
         return rekord
-    utworzony = await klient.utworz_klienta(email, uzytkownik, {"uzytkownik": uzytkownik})
+    nabywca = await dane_nabywcy(database, uzytkownik)
+    email, nazwa = nabywca if nabywca is not None else ("", uzytkownik)
+    utworzony = await klient.utworz_klienta(email, nazwa, {"uzytkownik": uzytkownik})
     rekord.stripe_customer_id = _identyfikator(utworzony)
     if not rekord.stripe_customer_id:
         raise BladStripe("Stripe nie zwrócił identyfikatora klienta.")
@@ -291,6 +348,8 @@ async def rozpocznij_zakup(
                 "Stripe nie podał pozycji bieżącej subskrypcji, więc nie można od razu "
                 "potwierdzić zmiany planu. Spróbuj ponownie za chwilę.",
             )
+        # Zmiana planu też jest zakupem: klient sprzed dopisywania adresu dostaje go i tutaj.
+        await uzupelnij_klienta(database, klient, uzytkownik, biezaca.stripe_customer_id)
         adres = await otworz_portal(
             database,
             klient,
