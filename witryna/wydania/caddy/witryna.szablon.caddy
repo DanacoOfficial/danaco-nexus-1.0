@@ -1,11 +1,22 @@
 # Witryna rodziny Danaco Nexus — obsługa zbudowanej wersji w Caddy (fragment do importu).
 #
 # Z tego szablonu i src/dane/przekierowania.json wydania/zbuduj.sh składa plik caddy/witryna.caddy
-# w katalogu wersji. Użycie w bloku adresu (etap 2 — przedsionek, etap 4 — produkcja):
+# w katalogu wersji. Na domenie ze ścieżkami aplikacji (etap 4) fragment stoi w ostatnim handle:
 #
-#   test.danaco-nexus.pl {
-#       import /danaco/nexus/witryna/przedsionek/wersja/caddy/witryna.caddy /danaco/nexus/witryna/przedsionek/wersja/strona
+#   danaco-nexus.pl {
+#       handle @aplikacja {
+#           reverse_proxy 127.0.0.1:8930
+#       }
+#       handle {
+#           import /danaco/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco/nexus/witryna/produkcja/biezaca/strona
+#       }
 #   }
+#
+# Działa też na poziomie bloku (podgląd, kontrola wersji). Wewnątrz handle nagłówki, przekierowania
+# i strona błędu witryny dotyczą tylko jej stron. Próba etapu 4 na przedsionku (28.09.2026) pokazała,
+# że import na poziomie bloku nadpisywał nagłówki aplikacji (Permissions-Policy bez mikrofonu,
+# podwójne Cache-Control zasobów) i zapętlał przekierowania /s/… (ukośnik na końcu). Stąd brak
+# handle_errors, niedozwolonego w handle — stronę błędu podaje file_server { status 404 }.
 #
 # Argument to katalog strony wersji. Caddy czyta plik przy wczytaniu konfiguracji, więc wersja ze
 # zmienioną mapą przekierowań wymaga przeładowania Caddy; sama zmiana stron — nie (dowiązanie).
@@ -43,11 +54,21 @@ header @strony Cache-Control "no-cache"
 @kanal path /portal/atom.xml /portal/rss.xml
 header @kanal Content-Type "application/atom+xml; charset=utf-8"
 
-# Strona błędu pod własnym adresem odpowiada 404, nie 200 (audyt SEO 28.09.2026, pkt 9 listy
-# kontrolnej publikacji). Obsługa błędu podaje wtedy /404.html z kodem 404.
-error /404 404
-
-handle_errors {
+# Strona błędu z kodem 404 (audyt SEO 28.09.2026, pkt 9 listy kontrolnej publikacji): pod własnym
+# adresem i dla każdej ścieżki bez pliku. Adres /404 try_files zamienia na /404.html, zanim zadziała
+# jakakolwiek reguła błędu — dopasowanie obejmuje obie postaci. Samo „not file” w Caddy 2.11 nie
+# uznaje katalogu głównego „/” za istniejący, stąd trzy kandydaty.
+@strona_bledu path /404 /404.html
+handle @strona_bledu {
 	rewrite * /404.html
-	file_server
+	file_server {
+		status 404
+	}
+}
+@brak not file {path} {path}.html {path}/index.html
+handle @brak {
+	rewrite * /404.html
+	file_server {
+		status 404
+	}
 }

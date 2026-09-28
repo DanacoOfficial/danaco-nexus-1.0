@@ -26,6 +26,9 @@ const reguly = przekierowania.map(({ z, do: doAdresu }) => {
   return `redir ${z} ${cel} 301\nredir ${z}/ ${cel} 301`;
 });
 if (!szablon.includes("#PRZEKIEROWANIA#")) throw new Error("Szablon bez znacznika #PRZEKIEROWANIA#");
+// Na domenie ze ścieżkami aplikacji fragment stoi wewnątrz handle, a tam handle_errors jest
+// niedozwolone (próba etapu 4 na przedsionku, 28.09.2026).
+if (/^\s*handle_errors\b/m.test(szablon)) throw new Error("Szablon z handle_errors nie zadziała wewnątrz handle");
 const wynik = `# Wygenerowano poleceniem node narzedzia/caddy.mjs — nie edytować ręcznie.\n${szablon.replace("#PRZEKIEROWANIA#", reguly.join("\n"))}`;
 writeFileSync(cel, wynik);
 console.log(`Caddy: ${przekierowania.length} przekierowań → ${cel}`);

@@ -97,8 +97,11 @@ powiedz "--- konfiguracja Caddy ---"
 node "$KORZEN/narzedzia/caddy.mjs" "$TYMCZASOWY/caddy/witryna.caddy" >>"$DZIENNIK" 2>&1
 if [ -x "$CADDY" ]; then
   # Sama kontrola składni (caddy adapt): bez uruchamiania serwera i bez panelu administracyjnego.
+  # Dwa użycia fragmentu: na poziomie bloku (podgląd) i w ostatnim handle obok ścieżek aplikacji
+  # (domena po etapie 4).
   SPRAWDZ="$TYMCZASOWY/caddy/.sprawdz.Caddyfile"
-  printf '{\n\tadmin off\n\tauto_https off\n}\nhttp://127.0.0.1:1 {\n\timport %s %s\n}\n' "$TYMCZASOWY/caddy/witryna.caddy" "$TYMCZASOWY/strona" > "$SPRAWDZ"
+  printf '{\n\tadmin off\n\tauto_https off\n}\nhttp://127.0.0.1:1 {\n\timport %s %s\n}\nhttp://127.0.0.1:2 {\n\thandle /api/* {\n\t\trespond 204\n\t}\n\thandle {\n\t\timport %s %s\n\t}\n}\n' \
+    "$TYMCZASOWY/caddy/witryna.caddy" "$TYMCZASOWY/strona" "$TYMCZASOWY/caddy/witryna.caddy" "$TYMCZASOWY/strona" > "$SPRAWDZ"
   "$CADDY" adapt --config "$SPRAWDZ" --adapter caddyfile >/dev/null 2>>"$DZIENNIK"
   rm -f "$SPRAWDZ"
 fi
