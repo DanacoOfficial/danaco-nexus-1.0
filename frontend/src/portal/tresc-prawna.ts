@@ -24,7 +24,7 @@ export interface DokumentPrawny {
 export const ADMINISTRATOR = {
   nazwa: "Danaco Holding Group Sp. z o.o.",
   produkt: "Danaco Nexus",
-  poczta: "support@danaco-group.pl",
+  poczta: "support@danaco-nexus.pl",
   witryna: "https://danaco-nexus.pl",
   /** Numer KRS, NIP i adres siedziby — do uzupełnienia przez właściciela produktu. */
   daneRejestrowe: "",

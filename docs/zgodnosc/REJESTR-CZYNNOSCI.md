@@ -40,7 +40,7 @@
 |---|---|
 | Administrator | Danaco Holding Group Sp. z o.o. |
 | Dane rejestrowe | do uzupełnienia — patrz [README, rozdz. 5](README.md#5-sprawy-do-rozstrzygnięcia-przez-właściciela-produktu) |
-| Kontakt w sprawach danych | support@danaco-group.pl |
+| Kontakt w sprawach danych | support@danaco-nexus.pl |
 | Inspektor ochrony danych | nierozstrzygnięte |
 
 ## 2. Czynności przetwarzania
@@ -352,4 +352,4 @@ Dopisane 21.09.2026, razem z CZ-16, po przeglądzie uprawnień klienta Android.
 ---
 *Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
 *© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Kontakt: support@danaco-group.pl*
+*Kontakt: support@danaco-nexus.pl*

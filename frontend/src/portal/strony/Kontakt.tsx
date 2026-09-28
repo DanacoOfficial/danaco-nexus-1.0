@@ -62,7 +62,7 @@ export function Kontakt() {
       setTemat("");
       setWiadomosc("");
     } catch (error) {
-      setBlad(komunikat(error, "Nie udało się wysłać wiadomości. Spróbuj jeszcze raz albo napisz wprost na support@danaco-group.pl."));
+      setBlad(komunikat(error, "Nie udało się wysłać wiadomości. Spróbuj jeszcze raz albo napisz wprost na support@danaco-nexus.pl."));
     } finally {
       setTrwa(false);
     }

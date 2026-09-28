@@ -193,4 +193,4 @@ Treść tych stron układa użytkownik i to on za nią odpowiada.
 ---
 *Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
 *© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Kontakt: support@danaco-group.pl*
+*Kontakt: support@danaco-nexus.pl*
