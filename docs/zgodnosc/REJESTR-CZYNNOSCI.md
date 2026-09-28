@@ -8,7 +8,7 @@
 | **Twórca** | Dariusz Naharnowicz |
 | **Wersja** | etap 1B |
 | **Status** | Deweloperski |
-| **Data** | 2026-09-21 |
+| **Data** | 2026-09-28 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -42,7 +42,7 @@
 | Siedziba i adres | ul. Gen. J. Hallera 81, 43-400 Cieszyn |
 | Dane rejestrowe | KRS 0000882447, NIP 5482734802, REGON 388115432 (dane potwierdzone przez właściciela 28.09.2026); sąd rejestrowy i kapitał zakładowy — do dopisania z odpisu KRS |
 | Kontakt w sprawach danych | support@danaco-nexus.pl |
-| Inspektor ochrony danych | nierozstrzygnięte |
+| Inspektor ochrony danych | czeka na decyzję właściciela (D19): powołać inspektora albo zapisać, dlaczego art. 37 RODO go nie wymaga — [DPA.md, rozdz. 3](DPA.md#3-decyzje-właściciela-d19) |
 
 ## 2. Czynności przetwarzania
 
@@ -123,7 +123,7 @@
 | Czego nie obejmuje | pełna treść plików niepotrzebnych do zadania, baza wiedzy i indeks znaczeniowy, hasła i skróty haseł, tokeny sesji, klucze urządzeń, dane kont i rozliczeń |
 | Miejsce w kodzie | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`; praca w przeglądarce — `backend/nexus/tools/przegladarka.py`, `backend/nexus/tworczy/przegladarka.py`; model domyślny i zapasowy — `backend/nexus/config.py` |
 | Odbiorcy | Anthropic |
-| Przekazanie poza EOG | tak — instrument do potwierdzenia umową (README, rozdz. 5) |
+| Przekazanie poza EOG | tak — instrument z umowy powierzenia dostawcy; do wpisania po jej akceptacji ([DPA.md](DPA.md), czeka na decyzję właściciela D19) |
 | Termin usunięcia | po stronie Anthropic według warunków konta, na które zalogowany jest Claude Code CLI |
 
 ### CZ-7. Sprzedaż planów i rozliczenia
@@ -136,7 +136,7 @@
 | Kategorie danych | identyfikator użytkownika, kod planu, okres, stan subskrypcji, identyfikatory klienta i subskrypcji w Stripe, numer, kwota i stan faktury, adresy dokumentu, kod rabatowy, treść zdarzeń rozliczeniowych |
 | Miejsce w kodzie | tabele `platnosci_subskrypcje`, `platnosci_faktury`, `platnosci_kupony`, `platnosci_zdarzenia` — `backend/nexus/platnosci/model.py` |
 | Odbiorcy | Stripe |
-| Przekazanie poza EOG | tak — instrument do potwierdzenia umową |
+| Przekazanie poza EOG | tak — instrument z umowy powierzenia dostawcy; do wpisania po jej akceptacji ([DPA.md](DPA.md), czeka na decyzję właściciela D19) |
 | Termin usunięcia | faktury i dane rozliczeniowe przez okres wymagany przepisami podatkowymi i o rachunkowości |
 
 Numery kart płatniczych nie są przyjmowane ani przechowywane przez Nexusa; dane karty
@@ -197,7 +197,7 @@ założonego w portalu (CZ-1 … CZ-9, CZ-11, CZ-12), tyle że konto ma termin w
 | Miejsce w kodzie | `backend/nexus/api/voice.py`, `backend/nexus/voice.py` (`transcribe`, `speak`), `backend/nexus/voice_google.py` |
 | Odbiorcy | Google — Cloud Speech-to-Text (`https://speech.googleapis.com/v1/speech:recognize`) i Cloud Text-to-Speech (`https://texttospeech.googleapis.com/v1`) |
 | Warunek przekazania | obecność klucza API w pliku `voice_google_key_file` (`GoogleSpeech.available()`, `voice_google.py:61-62`). Klucz na tym serwerze istnieje — `dane/app/google-api-key`, 40 B, prawa 600; `.env.example` ustawia go domyślnie. Przy kluczu Google rozpoznaje mowę **jako pierwszy** (`voice.py:97-99`), a model lokalny Whisper jest zapasem; synteza idzie do Google dla głosów z przedrostkiem `google:` (`voice.py:179-181`) |
-| Przekazanie poza EOG | tak — instrument do potwierdzenia umową (README, rozdz. 5) |
+| Przekazanie poza EOG | tak — instrument z umowy powierzenia dostawcy; do wpisania po jej akceptacji ([DPA.md](DPA.md), czeka na decyzję właściciela D19) |
 | Termin usunięcia | nagranie w katalogu roboczym kasowane zaraz po rozpoznaniu (`NamedTemporaryFile`, `api/voice.py:59-73`); rozpoznany tekst — jak CZ-5, gdy użytkownik wyśle go jako wiadomość; po stronie Google według warunków usługi |
 
 ### CZ-12. Poczta, kalendarz i chmura osobista
@@ -266,19 +266,20 @@ po stronie dostawcy modelu nie trafiają ani do interfejsu, ani do komunikatów 
 | Adresy podawane narzędziom sieciowym i przeglądarce sprawdzane przed połączeniem: sieć wewnętrzna serwera i adresy prywatne odrzucane | `backend/nexus/research/web.py` (`check_url`); test `backend/tests/test_przegladarka_agenta.py` |
 | Idempotencja zdarzeń rozliczeniowych i weryfikacja podpisu webhooka | `backend/nexus/platnosci/**` |
 
-### CZ-14. Rozpoznawanie twarzy na zdjęciach użytkownika
+### CZ-14. Wizerunek na zdjęciach i nagraniach użytkownika
 
 | Pozycja | Treść |
 |---|---|
-| Cel | Porządkowanie zbioru zdjęć według osób na prośbę użytkownika (narzędzie `find_faces`) |
+| Cel | Zadanie zlecone agentowi na zdjęciach albo nagraniach z ludźmi: poprawa zdjęcia twarzy, podmiana twarzy, animacja portretu, dopasowanie ruchu ust do nagrania głosu. Od 28.09.2026 (be41518) agent nie ma osobnego narzędzia rozpoznawania twarzy — uruchamia programy serwera (`run_program`, wykaz z `/danaco/programy/katalog`) |
 | Podstawa prawna | **Rozstrzygnięte 21.09.2026**: wobec **użytkownika** — art. 6 ust. 1 lit. b RODO (wykonanie umowy). Wobec **osób widocznych na zdjęciach** administratorem jest **użytkownik**, a Danaco jest podmiotem przetwarzającym (art. 28 RODO) — to on kieruje narzędzie na konkretne zdjęcie i on odpowiada za podstawę, w tym za art. 9, gdy wizerunek służy jednoznacznej identyfikacji. Dla klienta biznesowego potrzebna umowa powierzenia; dla konsumenta w sprawach osobistych wchodzi wyłączenie z art. 2 ust. 2 lit. c |
-| Kategorie osób | użytkownik oraz każda osoba widoczna na wgranych przez niego zdjęciach |
-| Kategorie danych | położenie twarzy w kadrze, 512-wymiarowe wektory cech, przypisanie zdjęć do grup |
-| Miejsce w kodzie | `backend/nexus/tools/studio.py` (`find_faces`), program `danaco-twarze-indeks` (InsightFace) |
+| Podstawa z art. 9 RODO | **czeka na decyzję właściciela (D18):** czy przetwarzanie wizerunku zostaje dostępne klientom; jeśli tak — czy wystarcza rola podmiotu przetwarzającego (wiersz wyżej), czy potrzebna jest wyraźna zgoda przy pierwszym użyciu (art. 9 ust. 2 lit. a). Techniczną blokadę modeli o licencjach niekomercyjnych dla kont klientów (Z25) właściciel wykreślił z planu napraw 28.09.2026 |
+| Kategorie osób | użytkownik oraz każda osoba widoczna na przekazanych przez niego zdjęciach i nagraniach |
+| Kategorie danych | twarz na obrazie i w nagraniu; w części programów liczbowe cechy twarzy potrzebne do wskazania, której twarzy dotyczy zadanie (dane biometryczne, art. 4 pkt 14 RODO); wynik jako plik |
+| Miejsce w kodzie | `backend/nexus/programy_serwera.py` (wykaz programów w instrukcji agenta), programy `danaco-twarze`, `python-twarze`, `python-awatar-facefusion`, `python-awatar-fasterlp`, `python-awatar-latentsync`, `python-awatar-musetalk` w `/danaco/programy/bin` |
 | Odbiorcy | brak — model liczy na tym serwerze, nic nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
-| Termin usunięcia | wynik jest plikiem rozmowy i podlega CZ-4; wektory nie są przechowywane poza tym plikiem |
-| Zastrzeżenie licencyjne | modele InsightFace mają licencję **wyłącznie niekomercyjną**. Warunek „dopóki produkt nie jest sprzedawany” **przestał obowiązywać 21.09.2026**: sprzedaż jest włączona (Stripe skonfigurowany, `/api/platnosci/cennik` na produkcji zwraca `sprzedaz_aktywna: true`). Do rozstrzygnięcia przez właściciela: wymiana modelu na komercyjny, zgoda autorów albo wyłączenie `find_faces` do czasu jednego z dwóch pierwszych |
+| Termin usunięcia | wynik jest plikiem rozmowy i trwa tak jak ona (CZ-5) |
+| Zastrzeżenie licencyjne | część modeli używanych przez programy twarzy ma licencje wyłącznie niekomercyjne, a sprzedaż jest włączona od 21.09.2026. Blokada techniczna (Z25) wykreślona z planu napraw 28.09.2026 — decyzja o dostępności wizerunku dla klientów (D18) rozstrzyga także tę sprawę |
 
 ### CZ-15. Strona użytkownika opublikowana pod `/s/<adres>/`
 
@@ -307,9 +308,9 @@ w rejestrze**, choć funkcja jest w kodzie i w ustawieniach aplikacji.
 | Kategorie danych | numer nadawcy, treść wiadomości, data, kierunek (przychodząca/wychodząca); odczyt obejmuje do 300 ostatnich wiadomości, na ekran trafia 50 wątków |
 | Miejsce w kodzie | `android/.../sms/SmsReader.kt` (odczyt przez `Telephony.Sms`), `android/.../sms/SmsActivity.kt:142-143` (założenie rozmowy i przekazanie wątku do serwera), przełącznik „Szkice odpowiedzi na SMS” w `settings/SettingsActivity.kt` |
 | Uprawnienie systemowe | `android.permission.READ_SMS`, nadawane osobno i tylko po włączeniu funkcji |
-| Odbiorcy | serwer Danaco (rozmowa zakładana przez `api.createConversation`), a dalej **model Claude przez Claude Code CLI** — tak jak każda treść rozmowy (CZ-3) |
+| Odbiorcy | serwer Danaco (rozmowa zakładana przez `api.createConversation`), a dalej **model Claude przez Claude Code CLI** — tak jak każda treść rozmowy (CZ-6) |
 | Przekazanie poza EOG | tak, na tych samych zasadach co pozostałe rozmowy |
-| Termin usunięcia | treść wątku staje się zwykłą rozmową i podlega CZ-4 (usuwana razem z rozmową) |
+| Termin usunięcia | treść wątku staje się zwykłą rozmową i podlega CZ-5 (usuwana razem z rozmową) |
 | Zastrzeżenie | odczyt sam w sobie niczego nie wysyła i nic nie zapisuje na telefonie — ale **funkcja jako całość wysyła**. Komentarz w `SmsReader.kt` mówił wcześniej „nic nie jest zapisywane ani wysyłane”, co było prawdą o tym pliku i nieprawdą o funkcji; poprawiony 21.09.2026 |
 | Uwaga dystrybucyjna | `READ_SMS` jest w Google Play uprawnieniem zastrzeżonym (wymaga bycia domyślną aplikacją SMS albo zatwierdzonego wyjątku). Dziś APK jest rozprowadzany poza sklepem, więc zasada nie ma zastosowania — ale ma ją, gdyby aplikacja miała trafić do Play |
 
@@ -325,9 +326,9 @@ Dopisane 21.09.2026, razem z CZ-16, po przeglądzie uprawnień klienta Android.
 | Kategorie danych | zrzut ekranu jako obraz (`ScreenContent.dataUrl`) oraz/albo tekst odczytany z widoku przez usługę dostępności; tytuł okna |
 | Miejsce w kodzie | `android/.../overlay/EdgeTabService.kt` (`sendScreen`, `MediaProjection`), `android/.../access/NexusAccessibilityService.kt` (odczyt tekstu), `android/.../assist/ScreenContent.kt` |
 | Warunki uruchomienia | nakładka wymaga `SYSTEM_ALERT_WINDOW`; zrzut — **zgody systemowej za każdym razem**; odczyt tekstu — usługi dostępności włączanej ręcznie w ustawieniach systemu. Nic nie dzieje się w tle ani bez naciśnięcia przycisku w panelu |
-| Odbiorcy | serwer Danaco, a dalej model Claude przez Claude Code CLI — jak każda treść rozmowy (CZ-3) |
+| Odbiorcy | serwer Danaco, a dalej model Claude przez Claude Code CLI — jak każda treść rozmowy (CZ-6) |
 | Przekazanie poza EOG | tak, na tych samych zasadach co pozostałe rozmowy |
-| Termin usunięcia | zrzut i tekst stają się treścią rozmowy i podlegają CZ-4 |
+| Termin usunięcia | zrzut i tekst stają się treścią rozmowy i podlegają CZ-5 |
 | Uwaga | to jest najszersza kategoria danych w całym produkcie: na ekranie może być **wszystko**, łącznie z danymi szczególnej kategorii. Warto rozważyć ostrzeżenie w aplikacji przy pierwszym użyciu — dziś zgoda systemowa mówi tylko o „przechwytywaniu zawartości ekranu”, nie o tym, dokąd ona trafia |
 
 ## 5. Braki rejestru
@@ -335,20 +336,20 @@ Dopisane 21.09.2026, razem z CZ-16, po przeglądzie uprawnień klienta Android.
 | Brak | Skutek |
 |---|---|
 | Sąd rejestrowy administratora | część identyfikacyjna (art. 30 ust. 1 lit. a RODO) ma firmę, adres, KRS, NIP i REGON; oznaczenie sądu rejestrowego dochodzi z odpisu KRS |
-| Podstawa przetwarzania danych biometrycznych i licencja modeli twarzy | CZ-14 działa dziś na modelach niekomercyjnych i bez wyraźnej zgody. Termin „przed uruchomieniem sprzedaży” **już minął**: sprzedaż włączono 21.09.2026 (wydanie „Sprzedaż włączona: produkty w Stripe, ceny z serwera, plan Grupa”), a funkcja `find_faces` jest w rejestrze narzędzi i dostępna dla płacących klientów. Do zamknięcia niezwłocznie: zgoda przy pierwszym użyciu funkcji oraz model o licencji komercyjnej — albo wyłączenie funkcji do czasu rozstrzygnięcia |
+| Podstawa przetwarzania wizerunku i licencje modeli twarzy | CZ-14 — czeka na decyzję właściciela (D18): dostępność dla klientów, podstawa z art. 9, licencje modeli |
 | Rozdzielenie kont w chmurze i kalendarzu opiera się na nazwie, nie na osobnym koncie | `CloudService` i `CalendarClient` nadal logują się jednym kontem Nextcloud (`settings.chmura_user`, `chmura_token_file`), ale każde konto pracuje w swoim zakresie: pliki w `/Konta/<owner>` (`cloud_service.katalog_konta`), kalendarze z przedrostkiem `konto-<owner>-` (`calendar.przedrostek_konta`), a żądania poza ten zakres są odrzucane. Rozdział trzyma się więc kodu Nexusa — administrator Nextcloud widzi wszystko |
-| Umowy powierzenia z Anthropic, Google i Stripe | CZ-6, CZ-7 i CZ-11 nie mają udokumentowanej podstawy powierzenia |
+| Umowy powierzenia z Anthropic, Google, Stripe i dostawcą serwera | CZ-6, CZ-7 i CZ-11 nie mają udokumentowanej podstawy powierzenia — stan w [DPA.md](DPA.md), czeka na decyzję właściciela (D19) |
 | Kwalifikacja dostawcy serwera poczty portalu | rozdz. 3 tego rejestru i rozdz. 6 polityki opisują go jako odbiorcę technicznego. Jeżeli właściciel produktu uzna, że dostawca przechowuje wiadomości portalu na zlecenie Danaco, potrzebna będzie umowa z art. 28 RODO i zmiana obu dokumentów |
-| Wskazanie instrumentu przekazania poza EOG | CZ-6, CZ-7, CZ-8 i CZ-11 opisują przekazanie ogólnie (art. 30 ust. 1 lit. e RODO) |
+| Wskazanie instrumentu przekazania poza EOG | CZ-6, CZ-7, CZ-8 i CZ-11 opisują przekazanie ogólnie (art. 30 ust. 1 lit. e RODO); instrument dochodzi z umów powierzenia ([DPA.md](DPA.md)) |
 | Rozstrzygnięcie, czy rozmowa głosowa ma iść przez Google | dziś decyduje o tym obecność pliku z kluczem, a nie osobne ustawienie; wyłączenie wymaga usunięcia klucza albo zmiany `NEXUS_VOICE_GOOGLE_KEY_FILE`. Bez świadomej decyzji właściciela produktu nagranie głosu trafia do Google przy każdej wypowiedzi |
 | Warunki usługi Google Cloud w zakresie wykorzystania przekazanych nagrań | rejestr nie rozstrzyga, co Google robi z nagraniem po rozpoznaniu; potrzebne potwierdzenie umową, tak jak przy Anthropic |
 | Zasoby z cudzych serwerów na stronach użytkowników | CZ-15: narzędzia (`site_fonts_local`, `site_vendor_assets`) zdejmują je na życzenie, a `site_publish` wymienia to, co zostało, zanim użytkownik potwierdzi publikację. Czego nadal nie ma: twardej blokady — użytkownik może opublikować stronę mimo ostrzeżenia. To świadomy wybór (strona jest jego), ale przed sprzedażą warto rozstrzygnąć, czy wystarczy |
-| Rozstrzygnięcie, czy wyznaczono inspektora ochrony danych | rejestr pozostawia pole puste |
-| Ocena skutków dla ochrony danych | do rozważenia dla CZ-5 i CZ-6 ze względu na zakres materiałów przekazywanych agentowi |
+| Inspektor ochrony danych | czeka na decyzję właściciela (D19) |
+| Ocena skutków dla ochrony danych | czeka na decyzję właściciela (D19): do rozważenia dla CZ-5, CZ-6, CZ-14 i CZ-17 ze względu na zakres materiałów przekazywanych agentowi |
 
 ---
 
-*Koniec dokumentu. Rejestr czynności przetwarzania — etap 1B, 2026-09-21.*
+*Koniec dokumentu. Rejestr czynności przetwarzania — etap 1B, 2026-09-28.*
 
 ---
 *Danaco Nexus — Personal AI Workspace · etap 1B · status Deweloperski*
