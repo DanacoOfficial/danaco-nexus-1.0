@@ -313,7 +313,7 @@ async def test_bez_subskrypcji_miejsca_biora_sie_z_limitu_planu(baza: Database) 
 #
 # Członek grupy dostawał z grupy wyłącznie pulę dostępu założyciela, a przestrzeń, zadania
 # naraz i synchronizację brał z własnej subskrypcji — bez niej z zakresu próbnego (100 MB,
-# jedno zadanie, bez synchronizacji). Cennik obiecuje w Grupie co innego.
+# cztery zadania, bez synchronizacji). Cennik obiecuje w Grupie co innego.
 
 
 async def subskrypcja(database: Database, konto_id: uuid.UUID, plan: str, status: str) -> None:
@@ -370,7 +370,7 @@ async def test_po_wyjsciu_z_grupy_czlonek_wraca_do_wlasnych_limitow(baza: Databa
     grupa, _, pracownik = await grupa_z_czlonkiem(baza)
     await grupy.usun_czlonka(baza, grupa, pracownik, pracownik)
 
-    assert zakres(await limity_uzytkownika(baza, str(pracownik))) == (1, 100, False)
+    assert zakres(await limity_uzytkownika(baza, str(pracownik))) == (4, 100, False)
 
 
 @pytest.mark.asyncio
@@ -380,11 +380,14 @@ async def test_po_wygasnieciu_subskrypcji_grupy_czlonek_wraca_do_wlasnego_planu(
 
     _, szef, pracownik = await grupa_z_czlonkiem(baza)
     await subskrypcja(baza, pracownik, "pro", "aktywna")
-    assert zakres(await limity_uzytkownika(baza, str(pracownik))) == (8, 2_048, True)
+    w_grupie = await limity_uzytkownika(baza, str(pracownik))
+    assert zakres(w_grupie) == (8, 2_048, True) and w_grupie.nazwa_planu == "Grupa"
 
     await zmien_status(baza, szef, "anulowana")
 
-    assert zakres(await limity_uzytkownika(baza, str(pracownik))) == (4, 2_048, True)
+    # Pro i Grupa dają tyle samo zadań i miejsca, więc o powrocie rozstrzyga nazwa planu.
+    po_grupie = await limity_uzytkownika(baza, str(pracownik))
+    assert zakres(po_grupie) == (8, 2_048, True) and po_grupie.nazwa_planu == "Pro"
     # Pula dostępu dalej należy do założyciela — to osobna zasada, limity jej nie zmieniają.
     assert await grupy.konto_rozliczeniowe(baza, pracownik) == szef
 
@@ -398,7 +401,7 @@ async def test_grupa_bez_oplaconego_planu_nie_rozszerza_limitow_czlonka(baza: Da
     grupa = await grupy.zaloz(baza, szef)
     await grupy.przyjmij(baza, await grupy.zapros(baza, grupa, szef, "pracownik@example.com"), pracownik)
 
-    assert zakres(await limity_uzytkownika(baza, str(pracownik))) == (1, 100, False)
+    assert zakres(await limity_uzytkownika(baza, str(pracownik))) == (4, 100, False)
 
 
 @pytest.mark.asyncio
@@ -608,7 +611,7 @@ def test_zadania_naraz_licza_sie_dla_calej_grupy(
             f"/api/conversations/{rozmowa}/messages", json={"text": "Zadanie"}, headers=HEADERS
         )
         assert odmowa.status_code == 409, f"{email}: {odmowa.text}"
-        assert "8 zadania naraz" in odmowa.json()["detail"]
+        assert "8 zadań naraz" in odmowa.json()["detail"]
 
     async def zakoncz(baza: Database) -> None:
         async with baza.session() as session:
