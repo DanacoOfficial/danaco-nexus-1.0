@@ -1,4 +1,4 @@
-"""Ikony aplikacji Android z pakietu marki (logo/pwa).
+"""Ikony aplikacji Android z pakietu marki (marka/logo/pwa).
 
 Tworzy mipmapy ``ic_launcher.png`` i ``ic_launcher_round.png`` (ikona zwykła) we wszystkich
 gęstościach. Ikona adaptacyjna (Android 8+) jest wektorowa (``drawable/ic_launcher_*.xml``)
@@ -14,9 +14,9 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 REPO = Path(__file__).resolve().parents[2]
-SOURCE = REPO / "logo" / "pwa" / "icon-1024.png"
+SOURCE = REPO / "marka" / "logo" / "pwa" / "icon-1024.png"
 # Ikona okrągła powstaje z wariantu maskowalnego: ma zapas przy krawędzi, więc znak nie jest ścinany.
-SOURCE_ROUND = REPO / "logo" / "pwa" / "icon-maskable-1024.png"
+SOURCE_ROUND = REPO / "marka" / "logo" / "pwa" / "icon-maskable-1024.png"
 RES = REPO / "android" / "android" / "app" / "src" / "main" / "res"
 DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 

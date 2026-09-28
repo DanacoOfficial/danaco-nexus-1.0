@@ -1,24 +1,23 @@
 #!/usr/bin/env bash
-# Instalacja i aktualizacja Danaco Nexus na serwerze (bez Dockera).
+# Instalacja i aktualizacja Danaco Nexus na serwerze ns341156 (bez Dockera).
 #
-# Wszystko, co należy wyłącznie do projektu, trafia do katalogu projektu:
-#   .venv/               środowisko Pythona (backend)
-#   (programy Qdrant, Valkey i FrankenPHP trafiają do wspólnego /danaco/programy, a na ns341156
-#   do /danaco/uslugi — usług samego Nexusa poza katalogiem programów agenta)
-#   dane/postgres/       klaster PostgreSQL 18 (port 5433, gniazdo w dane/run)
-#   dane/qdrant/         magazyn Qdrant (porty 6335/6336)
-#   dane/app/            pliki, pamięć podręczna, logi aplikacji
-#   dane/claude-profil/  profil Claude Code CLI (token OAuth w pliku oauth-token)
-#   .cache/              pamięć podręczna pip/uv/npm (poza partycją systemową)
-# Współdzielone programy serwera (PostgreSQL 18, Java, LanguageTool, Tika,
-# Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node, Claude CLI) są tylko używane.
+# Układ serwera:
+#   /danaco/nexus/repozytorium           repozytorium (stąd uruchamia się instalację)
+#   /danaco/nexus/aplikacja/wersje/      niezmienne wersje z bramki (kod, interfejs, .venv)
+#   /danaco/nexus/aplikacja/produkcja/   biezaca → wersja produkcji, konfiguracja/ (zmienne
+#                                        środowiska, klucze, pliki usług pomocniczych), dane/
+#                                        (klaster PostgreSQL, Qdrant, Valkey, Nextcloud, profil
+#                                        Claude), logi/, uzytkownicy/
+#   /danaco/nexus/aplikacja/przedsionek/ wersja → wersja przedsionka, konfiguracja/, dane/
+#   /danaco/uslugi/<usługa>              PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool —
+#                                        usługi samego Nexusa poza katalogiem programów agenta
+# Programy agenta (/danaco/programy: Tika, Tesseract, LibreOffice, FFmpeg, Real-ESRGAN, Node,
+# Claude CLI…) są tylko używane.
 #
-# Użycie (jako danaco-root, z katalogu projektu):  deploy/instalacja.sh
-# Skrypt jest idempotentny: ponowne uruchomienie aktualizuje zależności i interfejs.
-#
-# Nowy serwer (jako danaco-admin):  NEXUS_UKLAD=nowy deploy/instalacja.sh
-#   - dane w układzie docelowym, konto usług danaco-nexus; .env nie powstaje (zmienne
-#     środowiska i klucze leżą w konfiguracja/ obok danych, zakłada je administrator);
+# Użycie (jako administrator z sudo, z repozytorium):  deploy/instalacja.sh
+# Skrypt jest idempotentny: ponowne uruchomienie aktualizuje zależności i konfigurację.
+#   - konto usług danaco-nexus; plików środowiska i kluczy w konfiguracja/ skrypt nie zakłada
+#     (robi to administrator według .env.example i deploy/wydania/*.env.example);
 #   - jednostki systemd renderowane z szablonów i wartości serwera (deploy/serwer/wartosci-<serwer>.env)
 #     i kopiowane do /etc/systemd/system, a nie dowiązywane do repozytorium — przełączenie
 #     gałęzi nie zmienia jednostek produkcji;
@@ -29,40 +28,25 @@
 #   NEXUS_DANE                   katalog danych usług
 #   NEXUS_WYDANIE_PRODUKCJI      dowiązanie do wydania, z którego działa produkcja
 #   NEXUS_PROGRAMY               programy serwera
-#   NEXUS_SERWER                 nowy układ: <serwer> pliku deploy/serwer/wartosci-<serwer>.env
-#                                dla jednostek systemd [ns341156]; konto, dane i wydanie produkcji
-#                                muszą się z nim zgadzać
+#   NEXUS_SERWER                 <serwer> pliku deploy/serwer/wartosci-<serwer>.env dla jednostek
+#                                systemd [ns341156]; konto, dane i wydanie produkcji muszą się
+#                                z nim zgadzać
 #   NEXUS_PAMIEC                 pamięć podręczna pip/uv/npm i pobieranych archiwów
 #   NEXUS_CZERWONE_Z_ZALOZENIA   nazwy kontroli doctor po przecinku
-#   NEXUS_APLIKACJA_DIR          nowy układ: katalog aplikacji (domyślnie wydanie produkcji
-#                                bez /produkcja/biezaca)
-#   NEXUS_PATH_USLUGI            nowy układ: PATH usług dla bramki pierwszego wydania
-#   NEXUS_CHMURA_TOKEN_FILE      nowy układ: hasło aplikacji chmury dla Nexusa
+#   NEXUS_APLIKACJA_DIR          katalog aplikacji (domyślnie wydanie produkcji bez /produkcja/biezaca)
+#   NEXUS_PATH_USLUGI            PATH usług dla bramki pierwszego wydania
+#   NEXUS_CHMURA_TOKEN_FILE      hasło aplikacji chmury dla Nexusa
 #                                (bez tych dwóch: wartości z plików środowiska usług produkcji)
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-UKLAD="${NEXUS_UKLAD:-stary}"
-case "$UKLAD" in
-    stary)
-        USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-serwis}"
-        DANE="${NEXUS_DANE:-$PROJEKT/dane}"
-        WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-$PROJEKT/wydania/produkcja}"
-        ;;
-    nowy)
-        USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-nexus}"
-        DANE="${NEXUS_DANE:-/danaco/nexus/aplikacja/produkcja/dane}"
-        WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco/nexus/aplikacja/produkcja/biezaca}"
-        SERWER="${NEXUS_SERWER:-ns341156}"
-        WARTOSCI_JEDNOSTEK="$PROJEKT/deploy/serwer/wartosci-$SERWER.env"
-        ;;
-    *)
-        echo "NEXUS_UKLAD: stary albo nowy, a jest: $UKLAD" >&2
-        exit 2
-        ;;
-esac
-# Jednostki nowego układu biorą konto i ścieżki z pliku wartości serwera, a nie z NEXUS_* —
-# rozjazd sprawdzamy od razu, zanim instalacja cokolwiek pobierze albo założy.
+USLUGA_UZYTKOWNIK="${NEXUS_KONTO:-danaco-nexus}"
+DANE="${NEXUS_DANE:-/danaco/nexus/aplikacja/produkcja/dane}"
+WYDANIE_PRODUKCJI="${NEXUS_WYDANIE_PRODUKCJI:-/danaco/nexus/aplikacja/produkcja/biezaca}"
+SERWER="${NEXUS_SERWER:-ns341156}"
+WARTOSCI_JEDNOSTEK="$PROJEKT/deploy/serwer/wartosci-$SERWER.env"
+# Jednostki biorą konto i ścieżki z pliku wartości serwera, a nie z NEXUS_* — rozjazd
+# sprawdzamy od razu, zanim instalacja cokolwiek pobierze albo założy.
 zgodne_z_plikiem() { # plik NAZWA=wartość…
     local plik="$1" para w_pliku
     shift
@@ -74,102 +58,82 @@ zgodne_z_plikiem() { # plik NAZWA=wartość…
         fi
     done
 }
-if [ "$UKLAD" = nowy ]; then
-    if [ ! -f "$WARTOSCI_JEDNOSTEK" ]; then
-        echo "NEXUS_SERWER=$SERWER: brak pliku wartości $WARTOSCI_JEDNOSTEK" >&2
-        exit 2
-    fi
-    zgodne_z_plikiem "$WARTOSCI_JEDNOSTEK" "NEXUS_UZYTKOWNIK=$USLUGA_UZYTKOWNIK" "PRODUKCJA_DANE=$DANE" \
-        "PRODUKCJA_KOD=$WYDANIE_PRODUKCJI"
-    # Pliki usług pomocniczych (pg_hba.conf, valkey.conf, Qdrant, chmura) z szablonów deploy/serwer/renderuj.py.
-    WARTOSCI_USLUG="$PROJEKT/deploy/serwer/wartosci/$SERWER.txt"
-    if [ ! -f "$WARTOSCI_USLUG" ]; then
-        echo "NEXUS_SERWER=$SERWER: brak pliku wartości usług pomocniczych $WARTOSCI_USLUG" >&2
-        exit 2
-    fi
-    zgodne_z_plikiem "$WARTOSCI_USLUG" "KONTO=$USLUGA_UZYTKOWNIK" "DANE=$DANE"
-    wartosc_serwera() { sed -n "s/^$1=//p" "$WARTOSCI_JEDNOSTEK"; }
-    GRUPA_USLUG="$(wartosc_serwera NEXUS_GRUPA)"
-    KONFIGURACJA_USLUG="$(wartosc_serwera KONFIGURACJA_USLUG)"
-    UZYTKOWNICY="$(wartosc_serwera PRODUKCJA_UZYTKOWNICY)"
-    ENV_WSPOLNE="$(wartosc_serwera PRODUKCJA_ENV_WSPOLNE)"
-    ENV_ETAPU="$(wartosc_serwera PRODUKCJA_ENV_ETAPU)"
-    for sciezka in "$KONFIGURACJA_USLUG" "$ENV_WSPOLNE" "$ENV_ETAPU"; do
-        case "$sciezka" in
-            /*) ;;
-            *) echo "${WARTOSCI_JEDNOSTEK##*/}: oczekiwano ścieżki bezwzględnej, a jest: $sciezka" >&2; exit 2 ;;
-        esac
-    done
-    # Układ wydań (deploy/wydania/uklad.sh): produkcja stoi na <aplikacja>/produkcja/biezaca.
-    APLIKACJA="${NEXUS_APLIKACJA_DIR:-${WYDANIE_PRODUKCJI%/produkcja/biezaca}}"
-    APLIKACJA="${APLIKACJA%/}"
-    if [ "$APLIKACJA/produkcja/biezaca" != "$WYDANIE_PRODUKCJI" ]; then
-        echo "Wydanie produkcji $WYDANIE_PRODUKCJI to nie <NEXUS_APLIKACJA_DIR>/produkcja/biezaca ($APLIKACJA)." >&2
-        exit 2
-    fi
+if [ ! -f "$WARTOSCI_JEDNOSTEK" ]; then
+    echo "NEXUS_SERWER=$SERWER: brak pliku wartości $WARTOSCI_JEDNOSTEK" >&2
+    exit 2
+fi
+zgodne_z_plikiem "$WARTOSCI_JEDNOSTEK" "NEXUS_UZYTKOWNIK=$USLUGA_UZYTKOWNIK" "PRODUKCJA_DANE=$DANE" \
+    "PRODUKCJA_KOD=$WYDANIE_PRODUKCJI"
+# Pliki usług pomocniczych (pg_hba.conf, valkey.conf, Qdrant, chmura) z szablonów deploy/serwer/renderuj.py.
+WARTOSCI_USLUG="$PROJEKT/deploy/serwer/wartosci/$SERWER.txt"
+if [ ! -f "$WARTOSCI_USLUG" ]; then
+    echo "NEXUS_SERWER=$SERWER: brak pliku wartości usług pomocniczych $WARTOSCI_USLUG" >&2
+    exit 2
+fi
+zgodne_z_plikiem "$WARTOSCI_USLUG" "KONTO=$USLUGA_UZYTKOWNIK" "DANE=$DANE"
+wartosc_serwera() { sed -n "s/^$1=//p" "$WARTOSCI_JEDNOSTEK"; }
+GRUPA_USLUG="$(wartosc_serwera NEXUS_GRUPA)"
+KONFIGURACJA_USLUG="$(wartosc_serwera KONFIGURACJA_USLUG)"
+UZYTKOWNICY="$(wartosc_serwera PRODUKCJA_UZYTKOWNICY)"
+ENV_WSPOLNE="$(wartosc_serwera PRODUKCJA_ENV_WSPOLNE)"
+ENV_ETAPU="$(wartosc_serwera PRODUKCJA_ENV_ETAPU)"
+for sciezka in "$KONFIGURACJA_USLUG" "$ENV_WSPOLNE" "$ENV_ETAPU"; do
+    case "$sciezka" in
+        /*) ;;
+        *) echo "${WARTOSCI_JEDNOSTEK##*/}: oczekiwano ścieżki bezwzględnej, a jest: $sciezka" >&2; exit 2 ;;
+    esac
+done
+# Układ wydań (deploy/wydania/uklad.sh): produkcja stoi na <aplikacja>/produkcja/biezaca.
+APLIKACJA="${NEXUS_APLIKACJA_DIR:-${WYDANIE_PRODUKCJI%/produkcja/biezaca}}"
+APLIKACJA="${APLIKACJA%/}"
+if [ "$APLIKACJA/produkcja/biezaca" != "$WYDANIE_PRODUKCJI" ]; then
+    echo "Wydanie produkcji $WYDANIE_PRODUKCJI to nie <NEXUS_APLIKACJA_DIR>/produkcja/biezaca ($APLIKACJA)." >&2
+    exit 2
 fi
 PROGRAMY="${NEXUS_PROGRAMY:-/danaco/programy}"
 PAMIEC="${NEXUS_PAMIEC:-$PROJEKT/.cache}"
-# Katalog programu: w nowym układzie (ns341156), jeśli tam jest, inaczej w starym, a bez obu —
-# w nowym (ta sama zasada co backend/nexus/sciezki_programow.py). Ścieżki względne leżą
-# w $PROGRAMY; nowa bezwzględna to usługa samego Nexusa w /danaco/uslugi.
-program_katalog() { # nowy stary
-    local nowy="$PROGRAMY/$1"
-    case "$1" in /*) nowy="$1" ;; esac
-    if [ -e "$nowy" ] || [ ! -e "$PROGRAMY/$2" ]; then
-        echo "$nowy"
-    else
-        echo "$PROGRAMY/$2"
-    fi
-}
-PYTHON="$(program_katalog kod/python/interpretery uv-pythony)/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12"
+# Katalogi programów jak w backend/nexus/sciezki_programow.py: programy agenta w $PROGRAMY,
+# usługi samego Nexusa w /danaco/uslugi.
+USLUGI=/danaco/uslugi
+PYTHON="$PROGRAMY/kod/python/interpretery/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12"
 UV="$PROGRAMY/bin/uv"
-NODE_BIN="$(program_katalog kod/node node)/bin"
-POSTGRESQL="$(program_katalog /danaco/uslugi/postgresql postgresql-18)"
+NODE_BIN="$PROGRAMY/kod/node/bin"
+POSTGRESQL="$USLUGI/postgresql"
 PG_BIN="$POSTGRESQL/usr/lib/postgresql/18/bin"
 PG_LIB="$POSTGRESQL/usr/lib/x86_64-linux-gnu"
-QDRANT="$(program_katalog /danaco/uslugi/qdrant qdrant)"
-VALKEY="$(program_katalog /danaco/uslugi/valkey valkey)"
-FRANKENPHP="$(program_katalog /danaco/uslugi/frankenphp frankenphp)"
+QDRANT="$USLUGI/qdrant"
+VALKEY="$USLUGI/valkey"
+FRANKENPHP="$USLUGI/frankenphp"
 QDRANT_WERSJA=v1.19.1
 VALKEY_WERSJA=9.1.2
 FRANKENPHP_WERSJA=v1.12.7
 NEXTCLOUD_WERSJA=34.0.4
 PG_PORT=5433
-# Czerwone z założenia (nowy układ): kopia zapasowa jest odłożona decyzją właściciela,
+# Czerwone z założenia: kopia zapasowa jest odłożona decyzją właściciela,
 # a licencje narzędzi zapalają się przy kluczu produkcyjnym Stripe.
 CZERWONE_Z_ZALOZENIA="${NEXUS_CZERWONE_Z_ZALOZENIA:-kopia zapasowa,licencje narzędzi}"
-# Skrypty pomocnicze nowego układu dostają parametry wprost, każdy pod nazwami, które sam czyta:
-# wartości domyślne z tego pliku nie są w środowisku, a sudo i tak je czyści. Bez nich
-# deploy/nexus-cli.sh i deploy/chmura/*.sh wracają do konta i ścieżek starego serwera.
-if [ "$UKLAD" = nowy ]; then
-    PARAMETRY_CLI=(NEXUS_USLUGA_UZYTKOWNIK="$USLUGA_UZYTKOWNIK" NEXUS_PRODUKCJA_WERSJA="$WYDANIE_PRODUKCJI"
-        NEXUS_PRODUKCJA_KONFIGURACJA="$ENV_WSPOLNE:$ENV_ETAPU" NEXUS_PRODUKCJA_DOM="$DANE")
-    # Pliki kont Nextcloud tam, gdzie zapis daje im jednostka chmury i gdzie przenosi je
-    # deploy/serwer/przenies-chmure.sh; bez PRODUKCJA_UZYTKOWNICY — w danych, jak dotąd.
-    DANE_CHMURY="$DANE/nextcloud/dane"
-    [ -z "$UZYTKOWNICY" ] || DANE_CHMURY="$UZYTKOWNICY/chmura"
-    PARAMETRY_CHMURY=(NEXUS_CHMURA_KONTO="$USLUGA_UZYTKOWNIK" NEXUS_CHMURA_KATALOG="$DANE/nextcloud"
-        NEXUS_CHMURA_DANE="$DANE_CHMURY" NEXUS_CHMURA_GNIAZDA="$DANE/run" NEXUS_CHMURA_TMP="$DANE/tmp"
-        NEXUS_CHMURA_PHP_INI="$KONFIGURACJA_USLUG/chmura/php")
-fi
+# Skrypty pomocnicze dostają parametry wprost, każdy pod nazwami, które sam czyta: wartości
+# z pliku wartości serwera i NEXUS_* nie są w ich środowisku, a sudo i tak je czyści. Ich własne
+# wartości domyślne to układ ns341156 — parametry pilnują zgodności z tą instalacją.
+PARAMETRY_CLI=(NEXUS_USLUGA_UZYTKOWNIK="$USLUGA_UZYTKOWNIK" NEXUS_PRODUKCJA_WERSJA="$WYDANIE_PRODUKCJI"
+    NEXUS_PRODUKCJA_KONFIGURACJA="$ENV_WSPOLNE:$ENV_ETAPU" NEXUS_PRODUKCJA_DOM="$DANE")
+# Pliki kont Nextcloud tam, gdzie zapis daje im jednostka chmury; bez PRODUKCJA_UZYTKOWNICY — w danych.
+DANE_CHMURY="$DANE/nextcloud/dane"
+[ -z "$UZYTKOWNICY" ] || DANE_CHMURY="$UZYTKOWNICY/chmura"
+PARAMETRY_CHMURY=(NEXUS_CHMURA_KONTO="$USLUGA_UZYTKOWNIK" NEXUS_CHMURA_KATALOG="$DANE/nextcloud"
+    NEXUS_CHMURA_DANE="$DANE_CHMURY" NEXUS_CHMURA_GNIAZDA="$DANE/run" NEXUS_CHMURA_TMP="$DANE/tmp"
+    NEXUS_CHMURA_PHP_INI="$KONFIGURACJA_USLUG/chmura/php")
 
 cd "$PROJEKT"
 export UV_CACHE_DIR="$PAMIEC/uv" PIP_CACHE_DIR="$PAMIEC/pip" npm_config_cache="$PAMIEC/npm"
 krok() { printf '\n== %s\n' "$*"; }
 
-# W nowym układzie administrator nie zagląda do katalogu danych — sprawdza konto usług.
-# Bez tego „nie ma pliku” znaczyłoby też „nie wolno czytać”.
-jest_w_danych() {
-    if [ "$UKLAD" = nowy ]; then
-        sudo -u "$USLUGA_UZYTKOWNIK" test -f "$1"
-    else
-        [ -f "$1" ]
-    fi
-}
+# Administrator nie zagląda do katalogu danych — sprawdza konto usług. Bez tego „nie ma pliku”
+# znaczyłoby też „nie wolno czytać”.
+jest_w_danych() { sudo -u "$USLUGA_UZYTKOWNIK" test -f "$1"; }
 
-# Nowy układ: jednostki to kopie wyrenderowanych szablonów, więc zmienia je dopiero ponowna
-# instalacja, a nie gałąź w strefie roboczej. Renderer (--wartosci plik serwera, --do katalog)
+# Jednostki to kopie wyrenderowanych szablonów, więc zmienia je dopiero ponowna instalacja,
+# a nie gałąź w strefie roboczej. Renderer (--wartosci plik serwera, --do katalog)
 # pisze do katalogu roboczego gotowe *.service, *.target i *.timer, a do $JEDNOSTKI_SYSTEMD
 # trafiają przez sudo install; na końcu --sprawdz porównuje je z szablonami co do bajtu.
 JEDNOSTKI_SYSTEMD=/etc/systemd/system
@@ -177,7 +141,7 @@ zainstaluj_jednostki() {
     local renderer="$PROJEKT/deploy/systemd/renderuj.py" katalog plik nazwa cel wynik
     local -a jednostki
     if [ ! -f "$renderer" ]; then
-        echo "Brak $renderer — nowy układ nie ma z czego zbudować jednostek systemd." >&2
+        echo "Brak $renderer — instalacja nie ma z czego zbudować jednostek systemd." >&2
         return 1
     fi
     mkdir -p "$PROJEKT/.tmp"
@@ -207,7 +171,7 @@ zainstaluj_jednostki() {
     fi
 }
 
-# Nowy układ: pliki usług pomocniczych z szablonów (deploy/serwer/renderuj.py, wartości
+# Pliki usług pomocniczych z szablonów (deploy/serwer/renderuj.py, wartości
 # $WARTOSCI_USLUG) w $KONFIGURACJA_USLUG, skąd czytają je jednostki. Katalog należy do konta
 # usług i tylko ono w nim pisze, więc renderer działa jako to konto (zapis atomowy, prawa 640);
 # plik zgodny z szablonem zostaje nietknięty. Nazwy jednostek, których plik się zmienił,
@@ -265,14 +229,14 @@ zainstaluj_sso_chmury() {
     fi
 }
 
-# Nowy układ: zmienna z plików środowiska usług produkcji (później wczytany wygrywa, jak
+# Zmienna z plików środowiska usług produkcji (później wczytany wygrywa, jak
 # w systemd) — z tego samego źródła, z którego biorą ją usługi. Pliki czyta tylko konto usług.
 zmienna_uslug() {
     { sudo -u "$USLUGA_UZYTKOWNIK" cat "$ENV_WSPOLNE" "$ENV_ETAPU" 2>/dev/null || true; } \
         | sed -n "s/^$1=//p" | tail -1 | tr -d "\"'"
 }
 
-# Nowy układ: diagnostyka rozstrzyga o wyniku instalacji. Kod doctor mówi tylko, że coś jest
+# Diagnostyka rozstrzyga o wyniku instalacji. Kod doctor mówi tylko, że coś jest
 # czerwone; które — widać w wierszach „BŁĄD  <kontrola>  <opis>” (nexus/cli.py). Kopia wyniku
 # idzie do pliku roboczego: tee na /dev/fd/N otwiera od nowa i ucina dziennik instalacji.
 diagnostyka_scisla() {
@@ -310,20 +274,12 @@ diagnostyka_scisla() {
     fi
 }
 
-krok "Katalogi projektu"
+krok "Katalogi danych"
 umask 002
-if [ "$UKLAD" = nowy ]; then
-    # Katalog danych należy do konta usług i tylko ono w nim pisze.
-    mkdir -p "$PAMIEC"
-    sudo -u "$USLUGA_UZYTKOWNIK" mkdir -p "$DANE/run" "$DANE/qdrant" "$DANE/valkey" "$DANE/tmp"
-    sudo -u "$USLUGA_UZYTKOWNIK" mkdir -p -m 700 "$DANE/claude-profil"
-else
-    mkdir -p "$DANE/app" "$DANE/run" "$DANE/qdrant" "$DANE/valkey" "$DANE/tmp" "$DANE/.cache" "$PAMIEC"
-    if [ ! -d "$DANE/claude-profil" ]; then
-        sudo -u "$USLUGA_UZYTKOWNIK" mkdir -m 700 "$DANE/claude-profil"
-    fi
-    [ -f .env ] || { cp .env.example .env; chmod 640 .env; echo "Utworzono .env z .env.example"; }
-fi
+# Katalog danych należy do konta usług i tylko ono w nim pisze.
+mkdir -p "$PAMIEC"
+sudo -u "$USLUGA_UZYTKOWNIK" mkdir -p "$DANE/run" "$DANE/qdrant" "$DANE/valkey" "$DANE/tmp"
+sudo -u "$USLUGA_UZYTKOWNIK" mkdir -p -m 700 "$DANE/claude-profil"
 
 krok "Środowisko Pythona (.venv)"
 [ -x .venv/bin/python ] || "$UV" venv --python "$PYTHON" .venv
@@ -369,7 +325,7 @@ fi
 krok "Nextcloud $NEXTCLOUD_WERSJA (dane/nextcloud/nextcloud) – chmura osobista"
 # Istniejącej instancji archiwum nie nadpisuje: rozpakowanie tylko bez version.php, a instalację
 # w bazie (occ maintenance:install) chmura/konfiguracja.sh robi tylko, gdy occ status mówi „nie”
-# (instancję przeniesioną ze starego serwera zostawia deploy/serwer/przenies-chmure.sh).
+# (instancji z config.php wskazującym inne katalogi nie rusza — kod 3 niżej).
 if ! jest_w_danych "$DANE/nextcloud/nextcloud/version.php"; then
     archiwum="$PAMIEC/nextcloud-$NEXTCLOUD_WERSJA.tar.bz2"
     if [ ! -f "$archiwum" ]; then
@@ -389,23 +345,12 @@ if ! sudo -u "$USLUGA_UZYTKOWNIK" test -f "$DANE/postgres/PG_VERSION"; then
         --auth-local=peer --auth-host=reject --username="$USLUGA_UZYTKOWNIK"
 fi
 
-if [ "$UKLAD" = nowy ]; then
-    krok "Konfiguracja usług pomocniczych ($KONFIGURACJA_USLUG)"
-    zainstaluj_konfiguracje_uslug
-    zainstaluj_sso_chmury
-fi
+krok "Konfiguracja usług pomocniczych ($KONFIGURACJA_USLUG)"
+zainstaluj_konfiguracje_uslug
+zainstaluj_sso_chmury
 
 krok "Usługi systemd"
-if [ "$UKLAD" = nowy ]; then
-    zainstaluj_jednostki
-else
-    for jednostka in deploy/systemd/*.service deploy/systemd/*.target deploy/systemd/*.timer; do
-        nazwa="$(basename "$jednostka")"
-        if [ ! -e "/etc/systemd/system/$nazwa" ]; then
-            sudo systemctl link "$PROJEKT/$jednostka"
-        fi
-    done
-fi
+zainstaluj_jednostki
 sudo systemctl daemon-reload
 if [ "${#ZMIENIONE_USLUGI[@]}" -gt 0 ]; then
     # Działającą usługę ze zmienionym plikiem przeładowuje, zatrzymanej nie rusza.
@@ -416,11 +361,7 @@ sudo systemctl enable --now danaco-nexus-postgres.service danaco-nexus-valkey.se
 
 krok "Baza danych nexus"
 for _ in $(seq 1 30); do
-    if [ "$UKLAD" = nowy ]; then
-        sudo -u "$USLUGA_UZYTKOWNIK" env LD_LIBRARY_PATH="$PG_LIB" "$PG_BIN/pg_isready" -q -h "$DANE/run" -p "$PG_PORT" && break
-    else
-        LD_LIBRARY_PATH="$PG_LIB" "$PG_BIN/pg_isready" -q -h "$DANE/run" -p "$PG_PORT" && break
-    fi
+    sudo -u "$USLUGA_UZYTKOWNIK" env LD_LIBRARY_PATH="$PG_LIB" "$PG_BIN/pg_isready" -q -h "$DANE/run" -p "$PG_PORT" && break
     sleep 1
 done
 if ! sudo -u "$USLUGA_UZYTKOWNIK" env LD_LIBRARY_PATH="$PG_LIB" "$PG_BIN/psql" -h "$DANE/run" -p "$PG_PORT" \
@@ -430,22 +371,18 @@ fi
 
 krok "Chmura osobista (Nextcloud)"
 KOD_CHMURY=0
-if [ "$UKLAD" = nowy ]; then
-    # Hasło aplikacji chmury tam, gdzie szuka go Nexus — inaczej powstałoby drugie, nieczytane.
-    TOKEN_CHMURY="${NEXUS_CHMURA_TOKEN_FILE:-$(zmienna_uslug NEXUS_CHMURA_TOKEN_FILE)}"
-    case "$TOKEN_CHMURY" in
-        /*) ;;
-        *)
-            echo "Brak NEXUS_CHMURA_TOKEN_FILE (ścieżki bezwzględnej) w $ENV_WSPOLNE ani $ENV_ETAPU —" \
-                "dopisz ją tam albo podaj instalacji." >&2
-            exit 1
-            ;;
-    esac
-    sudo -u "$USLUGA_UZYTKOWNIK" env "${PARAMETRY_CHMURY[@]}" NEXUS_CHMURA_TOKEN_FILE="$TOKEN_CHMURY" \
-        "$PROJEKT/deploy/chmura/konfiguracja.sh" || KOD_CHMURY=$?
-else
-    sudo -u "$USLUGA_UZYTKOWNIK" "$PROJEKT/deploy/chmura/konfiguracja.sh"
-fi
+# Hasło aplikacji chmury tam, gdzie szuka go Nexus — inaczej powstałoby drugie, nieczytane.
+TOKEN_CHMURY="${NEXUS_CHMURA_TOKEN_FILE:-$(zmienna_uslug NEXUS_CHMURA_TOKEN_FILE)}"
+case "$TOKEN_CHMURY" in
+    /*) ;;
+    *)
+        echo "Brak NEXUS_CHMURA_TOKEN_FILE (ścieżki bezwzględnej) w $ENV_WSPOLNE ani $ENV_ETAPU —" \
+            "dopisz ją tam albo podaj instalacji." >&2
+        exit 1
+        ;;
+esac
+sudo -u "$USLUGA_UZYTKOWNIK" env "${PARAMETRY_CHMURY[@]}" NEXUS_CHMURA_TOKEN_FILE="$TOKEN_CHMURY" \
+    "$PROJEKT/deploy/chmura/konfiguracja.sh" || KOD_CHMURY=$?
 case "$KOD_CHMURY" in
     0)
         sudo systemctl enable danaco-nexus-chmura.service danaco-nexus-chmura-cron.timer
@@ -453,20 +390,22 @@ case "$KOD_CHMURY" in
         sudo systemctl start danaco-nexus-chmura-cron.timer
         ;;
     3)
-        # Instancja przeniesiona ze starego serwera: config.php wskazuje jeszcze stare ścieżki.
-        echo "Chmura nie wystartowała: po deploy/serwer/przenies-chmure.sh (okno G3) uruchom instalację ponownie."
+        # config.php wskazuje inne katalogi danych albo bazy niż ta instalacja (np. instancja
+        # skopiowana z innej maszyny) — konfiguracja.sh niczego nie zmieniła.
+        echo "Chmura nie wystartowała: popraw datadirectory i dbhost w config.php Nextcloud" \
+            "i uruchom instalację ponownie."
         CZERWONE_Z_ZALOZENIA="$CZERWONE_Z_ZALOZENIA,chmura"
         ;;
     *) exit "$KOD_CHMURY" ;;
 esac
 
 krok "Pierwsze wydanie"
-# Usługi produkcji biorą kod i interfejs z `wydania/produkcja`, więc bez wydania nie mają
+# Usługi produkcji biorą kod i interfejs z produkcja/biezaca, więc bez wydania nie mają
 # z czego wstać. Na świeżej maszynie robi je bramka — ta sama, którą przechodzi każda
 # późniejsza zmiana; istniejącej instalacji ten krok nie rusza.
-if [ ! -e "$WYDANIE_PRODUKCJI" ] && [ "$UKLAD" = nowy ]; then
-    # Układ wydań ns341156 (deploy/wydania/uklad.sh); bramka sprawdza programy narzędzi PATH-em
-    # usług, a ten leży w plikach środowiska produkcji, nie w repozytorium.
+if [ ! -e "$WYDANIE_PRODUKCJI" ]; then
+    # Układ wydań deploy/wydania/uklad.sh; bramka sprawdza programy narzędzi PATH-em usług,
+    # a ten leży w plikach środowiska produkcji, nie w repozytorium.
     PATH_USLUGI="${NEXUS_PATH_USLUGI:-$(zmienna_uslug PATH)}"
     if [ -z "$PATH_USLUGI" ]; then
         echo "Brak PATH w $ENV_WSPOLNE ani $ENV_ETAPU — dopisz go tam albo podaj NEXUS_PATH_USLUGI." >&2
@@ -480,11 +419,6 @@ if [ ! -e "$WYDANIE_PRODUKCJI" ] && [ "$UKLAD" = nowy ]; then
     # Katalog produkcja/ należy do root (w środku konfiguracja/ usług), więc dowiązania wydania
     # przestawia root — jako admin wypchnij.sh kończył się „Permission denied” (28.09).
     sudo env NEXUS_APLIKACJA_DIR="$APLIKACJA" deploy/wydania/wypchnij.sh produkcja "$ZNACZNIK"
-elif [ ! -e "$WYDANIE_PRODUKCJI" ]; then
-    # Wprost wskazany znacznik: produkcja normalnie bierze to, co stoi w przedsionku,
-    # ale na świeżej maszynie przedsionka jeszcze nie ma i nie trzeba go podnosić.
-    ZNACZNIK="$(deploy/wydania/zbuduj.sh | tail -1)"
-    deploy/wydania/wypchnij.sh produkcja "$ZNACZNIK"
 fi
 
 krok "Aplikacja"
@@ -492,28 +426,16 @@ sudo systemctl enable danaco-nexus.target danaco-nexus-api.service danaco-nexus-
 sudo systemctl restart danaco-nexus-api.service danaco-nexus-worker.service
 
 krok "Kopia zapasowa"
-if [ "$UKLAD" = nowy ]; then
-    echo "Pominięta: timer włącza właściciel — sudo systemctl enable --now danaco-nexus-kopia.timer"
-else
-    sudo systemctl enable --now danaco-nexus-kopia.timer
-fi
+echo "Pominięta: timer włącza właściciel — sudo systemctl enable --now danaco-nexus-kopia.timer"
 
 krok "Diagnostyka"
-if [ "$UKLAD" = nowy ]; then
-    diagnostyka_scisla
-else
-    deploy/nexus-cli.sh doctor || true
-fi
+diagnostyka_scisla
 
-# Polecenia gotowe do skopiowania: zapisz-token.sh i nexus-cli.sh bez parametrów biorą konto
-# i ścieżki starego serwera.
-ZAPIS_TOKENU="sudo -u $USLUGA_UZYTKOWNIK deploy/zapisz-token.sh"
-HASLO="deploy/nexus-cli.sh set-password"
-if [ "$UKLAD" = nowy ]; then
-    ZAPIS_TOKENU="sudo -u $USLUGA_UZYTKOWNIK env NEXUS_USLUGA_UZYTKOWNIK=$USLUGA_UZYTKOWNIK"
-    ZAPIS_TOKENU+=" NEXUS_CLAUDE_PROFILE_DIR=$DANE/claude-profil deploy/zapisz-token.sh"
-    HASLO="${PARAMETRY_CLI[*]} $HASLO"
-fi
+# Polecenia gotowe do skopiowania, z parametrami tej instalacji (mogą różnić się od wartości
+# domyślnych skryptów, gdy podano NEXUS_KONTO albo NEXUS_DANE).
+ZAPIS_TOKENU="sudo -u $USLUGA_UZYTKOWNIK env NEXUS_USLUGA_UZYTKOWNIK=$USLUGA_UZYTKOWNIK"
+ZAPIS_TOKENU+=" NEXUS_CLAUDE_PROFILE_DIR=$DANE/claude-profil deploy/zapisz-token.sh"
+HASLO="${PARAMETRY_CLI[*]} deploy/nexus-cli.sh set-password"
 printf '
 Instalacja zakończona. Pozostałe kroki wykonuje administrator:
   1. token Claude Code CLI:   claude setup-token  →  %s

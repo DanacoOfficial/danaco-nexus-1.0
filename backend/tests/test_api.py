@@ -296,6 +296,16 @@ def test_security_headers(client: TestClient) -> None:
     assert "default-src 'self'" in headers["content-security-policy"]
 
 
+def test_api_i_host_aplikacji_poza_indeksem(client: TestClient) -> None:
+    """JSON API (część otwarta dla renderera) i cały host aplikacji mają „noindex” w nagłówku."""
+    assert client.get("/api/platnosci/cennik").headers["x-robots-tag"] == "noindex"
+    assert "x-robots-tag" not in client.get("/robots.txt").headers
+    aplikacja = client.get("/robots.txt", headers={"host": "app.danaco-nexus.pl"})
+    assert aplikacja.headers["x-robots-tag"] == "noindex"
+    assert "Sitemap:" not in aplikacja.text
+    assert "Sitemap:" in client.get("/robots.txt").text
+
+
 def test_pwa_files_served_with_cache_rules(settings: Settings) -> None:
     static = settings.static_dir
     (static / "assets").mkdir(parents=True)

@@ -34,6 +34,18 @@ class BladMaterialu(ValueError):
     """Plik nie nadaje się na pozycję treści portalu."""
 
 
+#: Pola metadanych, które plik może podać w bloku ``---`` na początku (klucz: opis).
+#: Wyszukiwarka pokazuje tytuł SEO i opis zamiast nagłówka i zajawki z treści — bez nich
+#: wynik miał tytuł pisany dla czytelnika portalu, a opis ucięty z pierwszego akapitu.
+POLA_METADANYCH = {
+    "seo_tytul": "tytuł w wynikach wyszukiwania (ok. 50–60 znaków)",
+    "seo_opis": "opis w wynikach wyszukiwania (ok. 120–155 znaków)",
+    "zajawka": "zajawka na listach portalu",
+    "znaczniki": "znaczniki po przecinku",
+    "autor": "podpis pod pozycją",
+}
+
+
 @dataclass(frozen=True)
 class Material:
     """Pozycja treści odczytana z pliku, gotowa do zapisu."""
@@ -43,14 +55,42 @@ class Material:
     tytul: str
     tresc_md: str
     pozycja: int
+    zajawka: str = ""
+    seo_tytul: str = ""
+    seo_opis: str = ""
+    znaczniki: tuple[str, ...] = ()
+    autor: str = ""
+
+
+def _metadane(plik: Path, wiersze: list[str]) -> tuple[dict[str, str], list[str]]:
+    """Blok ``---`` z wierszami ``klucz: wartość`` na początku pliku i reszta wierszy."""
+    if not wiersze or wiersze[0].strip() != "---":
+        return {}, wiersze
+    koniec = next((i for i, wiersz in enumerate(wiersze[1:], 1) if wiersz.strip() == "---"), None)
+    if koniec is None:
+        raise BladMaterialu(f"{plik.name}: blok metadanych „---” nie ma zamknięcia.")
+    pola: dict[str, str] = {}
+    for wiersz in wiersze[1:koniec]:
+        if not wiersz.strip():
+            continue
+        klucz, dwukropek, wartosc = wiersz.partition(":")
+        klucz = klucz.strip()
+        if not dwukropek or klucz not in POLA_METADANYCH:
+            znane = ", ".join(POLA_METADANYCH)
+            raise BladMaterialu(f"{plik.name}: nieznane pole metadanych „{klucz}” (dozwolone: {znane}).")
+        pola[klucz] = wartosc.strip()
+    return pola, wiersze[koniec + 1 :]
 
 
 def _rozbierz(plik: Path, rodzaj: str) -> Material:
-    """Materiał z pojedynczego pliku; tytuł bierze z nagłówka ``# ``, resztę traktuje jako treść."""
+    """Materiał z pojedynczego pliku; tytuł bierze z nagłówka ``# ``, resztę traktuje jako treść.
+
+    Plik może zaczynać się blokiem metadanych (``POLA_METADANYCH``) między wierszami ``---``.
+    """
     nazwa = NAZWA.match(plik.name)
     if nazwa is None:
         raise BladMaterialu(f"{plik.name}: nazwa musi mieć postać „NN-adres.md”.")
-    wiersze = plik.read_text(encoding="utf-8").splitlines()
+    pola, wiersze = _metadane(plik, plik.read_text(encoding="utf-8").splitlines())
     naglowek = next((i for i, wiersz in enumerate(wiersze) if wiersz.startswith("# ")), None)
     if naglowek is None:
         raise BladMaterialu(f"{plik.name}: brak nagłówka „# Tytuł” w pierwszych wierszach.")
@@ -62,12 +102,18 @@ def _rozbierz(plik: Path, rodzaj: str) -> Material:
     body = "\n".join(wiersze[naglowek + 1 :]).strip()
     if not body:
         raise BladMaterialu(f"{plik.name}: pod nagłówkiem nie ma treści.")
+    znaczniki = tuple(z.strip() for z in pola.get("znaczniki", "").split(",") if z.strip())
     return Material(
         rodzaj=tresc.sprawdz_rodzaj(rodzaj),
         slug=tresc.sprawdz_slug(nazwa.group("slug")),
         tytul=tytul[:200],
         tresc_md=body,
         pozycja=int(nazwa.group("numer")),
+        zajawka=pola.get("zajawka", ""),
+        seo_tytul=pola.get("seo_tytul", ""),
+        seo_opis=pola.get("seo_opis", ""),
+        znaczniki=znaczniki,
+        autor=pola.get("autor", ""),
     )
 
 
@@ -125,16 +171,25 @@ async def zapisz(
     wynik: list[tuple[str, str]] = []
     async with database.session() as session:
         for material in materialy:
+            seo = {
+                klucz: wartosc
+                for klucz, wartosc in (
+                    ("meta_title", material.seo_tytul),
+                    ("meta_description", material.seo_opis),
+                )
+                if wartosc
+            }
             dane = DaneTresci(
                 kind=material.rodzaj,
                 slug=material.slug,
                 title=material.tytul,
-                excerpt="",
+                excerpt=material.zajawka,
                 body=material.tresc_md,
-                author=autor,
-                tags=[],
+                # Podpis z pliku ma pierwszeństwo przed wspólnym ``--autor`` całego wczytania.
+                author=material.autor or autor,
+                tags=list(material.znaczniki),
                 status=status,
-                seo={},
+                seo=seo,
                 position=material.pozycja,
             )
             try:
@@ -145,8 +200,11 @@ async def zapisz(
                 await repozytorium.utworz(session, dane)
                 wynik.append((f"{material.rodzaj}/{material.slug}", "nowa"))
             else:
+                przed = istniejaca.updated_at
                 await repozytorium.zmien(session, istniejaca, dane)
-                wynik.append((f"{material.rodzaj}/{material.slug}", "zmieniona"))
+                # Zapis bez zmiany treści nie przesuwa daty zmiany (``repozytorium._uzupelnij``).
+                stan = "bez zmian" if istniejaca.updated_at == przed else "zmieniona"
+                wynik.append((f"{material.rodzaj}/{material.slug}", stan))
         if synchronizuj:
             wynik.extend(await _usun_spoza_katalogu(session, materialy))
     return wynik

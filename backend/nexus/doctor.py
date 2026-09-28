@@ -9,7 +9,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -23,12 +22,13 @@ from pathlib import Path
 
 import httpx
 
+from nexus.agent import konta
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
-TOKEN_PATTERN = re.compile(r"sk-ant-oat01-[A-Za-z0-9_-]{60,}")
+TOKEN_PATTERN = konta.WZOR_TOKENU
 PROGRAMS = ("soffice", "ffmpeg", "ffprobe", "magick", "unpaper", "inkscape")
 #: Programy wywoływane przez narzędzia agenta przez ``_program()`` — od 28.09.2026 żadne: nakładki
 #: na programy zniknęły, agent uruchamia programy sam przez ``run_program``. Narzędzie widnieje
@@ -615,28 +615,45 @@ async def check_kolejka(settings: Settings) -> Check:
     )
 
 
-def check_claude_cli(settings: Settings) -> list[Check]:
-    """Claude Code CLI: program, profil projektu i plik tokenu OAuth."""
-    from nexus.agent.runner import read_oauth_token
+def _plik_konta(profile: Path, konto: konta.Konto) -> Path:
+    if konto.nazwa == konta.PLIK_TOKENU:
+        return profile / konta.PLIK_TOKENU
+    return profile / konta.KATALOG_KONT / konto.nazwa
 
+
+def check_claude_cli(settings: Settings) -> list[Check]:
+    """Claude Code CLI: program, profil projektu i token OAuth każdego konta."""
     executable = shutil.which(settings.claude_bin)
     if not executable:
         return [Check("claude cli", False, f"brak programu {settings.claude_bin}")]
     version = _run([executable, "--version"], timeout=30).stdout.strip()
     profile = settings.claude_profile_dir
-    token = read_oauth_token(profile)
-    if not token:
-        token_check = Check("token claude", False, f"{profile / 'oauth-token'} – brak (claude setup-token)")
-    elif not TOKEN_PATTERN.fullmatch(token):
-        token_check = Check(
-            "token claude",
-            False,
-            f"{profile / 'oauth-token'} – nieprawidłowy format (oczekiwano sk-ant-oat01-…); "
-            "zapisz token ponownie: deploy/zapisz-token.sh",
+    wyniki = [Check("claude cli", bool(version), f"{executable} ({version or 'brak wersji'})")]
+    lista = konta.konta(profile)
+    if not lista:
+        wyniki.append(
+            Check(
+                "token claude",
+                False,
+                f"brak tokenu: ani {profile / konta.KATALOG_KONT}/<konto>, ani {profile / konta.PLIK_TOKENU}"
+                " (claude setup-token, potem deploy/zapisz-token.sh)",
+            )
         )
-    else:
-        token_check = Check("token claude", True, f"{profile / 'oauth-token'} ({len(token)} znaków)")
-    return [Check("claude cli", bool(version), f"{executable} ({version or 'brak wersji'})"), token_check]
+        return wyniki
+    for konto in lista:
+        plik = _plik_konta(profile, konto)
+        if TOKEN_PATTERN.fullmatch(konto.token):
+            wyniki.append(Check(f"token {konto.nazwa}", True, f"{plik} ({len(konto.token)} znaków)"))
+        else:
+            wyniki.append(
+                Check(
+                    f"token {konto.nazwa}",
+                    False,
+                    f"{plik} – nieprawidłowy format (oczekiwano sk-ant-oat01-…); "
+                    f"zapisz token ponownie: deploy/zapisz-token.sh --konto {konto.nazwa}",
+                )
+            )
+    return wyniki
 
 
 async def _list_mcp_tools() -> list[str]:
@@ -672,10 +689,18 @@ def check_mcp_server() -> Check:
     )
 
 
-def check_claude_online(settings: Settings) -> Check:
-    """Krótkie zapytanie testowe przez CLI (weryfikuje token i dostęp do modelu)."""
+def check_claude_online(settings: Settings) -> list[Check]:
+    """Krótkie zapytanie testowe przez CLI na każdym koncie (token i dostęp do modelu)."""
+    lista = konta.konta(settings.claude_profile_dir)
+    if not lista:
+        return [Check("claude online", False, "brak konta Claude do sprawdzenia")]
+    return [_claude_online_konto(settings, konto) for konto in lista]
+
+
+def _claude_online_konto(settings: Settings, konto: konta.Konto) -> Check:
     from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW, cli_environment, friendly_error
 
+    nazwa = f"claude online {konto.nazwa}"
     with tempfile.TemporaryDirectory() as directory:
         completed = _run(
             [
@@ -693,15 +718,27 @@ def check_claude_online(settings: Settings) -> Check:
                 "ToolSearch",
             ],
             timeout=180,
-            env=cli_environment(settings, Path(directory)),
+            env=cli_environment(settings, Path(directory), konto=konto),
         )
     try:
         payload = json.loads(completed.stdout)
     except json.JSONDecodeError:
         payload = {}
     if completed.returncode == 0 and not payload.get("is_error"):
-        return Check("claude online", True, f"model {settings.claude_model} odpowiada")
-    return Check("claude online", False, friendly_error(completed.stdout + completed.stderr))
+        return Check(nazwa, True, f"model {settings.claude_model} odpowiada")
+    tekst = completed.stdout + completed.stderr
+    # Diagnostyka jest dla operatora: rodzaj błędu konta mówi, co zrobić (czekać albo nowy token).
+    rodzaj = konta.rodzaj_bledu(tekst)
+    if rodzaj == konta.LIMIT:
+        powod = payload.get("result") if isinstance(payload.get("result"), str) else ""
+        return Check(nazwa, False, f"token działa, konto wyczerpało limit użycia {powod}".strip())
+    if rodzaj == konta.LOGOWANIE:
+        return Check(
+            nazwa,
+            False,
+            f"token odrzucony — zapisz nowy: deploy/zapisz-token.sh --konto {konto.nazwa}",
+        )
+    return Check(nazwa, False, friendly_error(tekst))
 
 
 def run_checks(settings: Settings, online: bool = False) -> list[Check]:

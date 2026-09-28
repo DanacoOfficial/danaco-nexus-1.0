@@ -9,13 +9,15 @@ wrócić, gdy coś się posypało. Ten katalog to zamyka.
 | Etap | Co to jest | Gdzie widać | Skąd bierze kod |
 |---|---|---|---|
 | **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco/nexus/repozytorium` (ns341156) |
-| **Przedsionek** | gotowe wydanie po bramce, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `wydania/przedsionek` → `wydania/wersje/<znacznik>` |
-| **Produkcja** | to, co widzą użytkownicy | `https://danaco-nexus.pl` | `wydania/produkcja` → `wydania/wersje/<znacznik>` |
+| **Przedsionek** | gotowe wydanie po bramce, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `aplikacja/przedsionek/wersja` → `aplikacja/wersje/<znacznik>` |
+| **Produkcja** | to, co widzą użytkownicy | `https://danaco-nexus.pl` | `aplikacja/produkcja/biezaca` → `aplikacja/wersje/<znacznik>` |
+
+`aplikacja` to `/danaco/nexus/aplikacja` (`NEXUS_APLIKACJA_DIR`, opis układu niżej).
 
 Oba etapy publiczne czytają kod przez dowiązanie do niezmiennego katalogu wydania.
 Zmiana pliku w repozytorium nie zmienia ani przedsionka, ani produkcji — trzeba zbudować
 nowe wydanie i je wypchnąć. Przedsionek ma **własną bazę** (`nexus_przedsionek`) i
-**własne dane** (`wydania/dane-przedsionek`), więc testowanie nie dotyka niczyich rozmów,
+**własne dane** (`aplikacja/przedsionek/dane`), więc testowanie nie dotyka niczyich rozmów,
 plików ani płatności.
 
 ## Polecenia
@@ -81,10 +83,10 @@ pliki konfiguracyjne budowy, `desktop/src`, `extension` i `android/scripts`. Do 
 artefakt miał `frontend/dist` bez map źródeł i nie dawało się z niego odtworzyć tego, z czego
 powstał; kopia zapasowa serwera obejmuje dane użytkowników, nie repozytorium. Koszt jest
 niewielki (`frontend/src` 2,4 MB, reszta poniżej 0,4 MB), a wydanie przestaje być ślepą
-kopią. Poza wydaniem zostają `landing/` (395 MB) i `motion/` (114 MB) — to materiały
-źródłowe, a ich wynik jest już w `frontend/dist`. Poza wydaniem zostają też pliki `*.env`
-(`deploy/wydania/produkcja.env`, `przedsionek.env`): jednostki czytają je z repozytorium,
-nie z wydania, a wydanie nie ma nosić konfiguracji etapów.
+kopią. Poza wydaniem zostają `marka/landing/` (395 MB) i `marka/motion/` (114 MB) — to materiały
+źródłowe, a ich wynik jest już w `frontend/dist`. Poza wydaniem zostają też pliki zmiennych
+etapów: jednostki czytają je z `aplikacja/<etap>/konfiguracja/`, nie z wydania, a wydanie nie ma
+nosić konfiguracji etapów (w repozytorium są tylko wzory `*.env.example`).
 
 Nowe wydanie zajmuje kilkanaście megabajtów, nie 652 MB: gotowy interfejs kopiuje się
 przez `rsync --link-dest` do poprzedniego wydania, więc nagrania (589 MB z 645 MB `dist`)
@@ -95,13 +97,14 @@ zwalnia miejsce dopiero wtedy, gdy zniknie ostatnie dowiązanie — i o to chodz
 
 **Co cofa, a czego nie.** `cofnij.sh` cofa wyłącznie kod produkcji: przestawia dowiązanie
 i restartuje `danaco-nexus-api` oraz `danaco-nexus-worker`; przedsionka nie rusza. Nie cofa
-konfiguracji (jednostki czytają pliki `*.env` spoza wydania), bazy ani jej schematu, danych,
-jednostek systemd ani materiałów portalu, które mieszkają w bazie. Zależności Pythona cofa
-tylko w układzie ns341156, gdzie każda wersja ma własne `.venv`; w układzie repozytorium
-wszystkie wydania dzielą `.venv` repozytorium.
+konfiguracji (jednostki czytają pliki zmiennych z `konfiguracja/` etapu), bazy ani jej schematu,
+danych, jednostek systemd ani materiałów portalu, które mieszkają w bazie. Zależności Pythona
+cofa razem z kodem, bo każda wersja ma własne `.venv` (w układzie `wydania/` repozytorium, do
+prób poza serwerem, wszystkie wydania dzielą `.venv` repozytorium).
 
-Promocja zapisuje poprzedni znacznik w `wydania/POPRZEDNIA-PRODUKCJA`. `cofnij.sh` bez
-argumentu wraca właśnie tam; z argumentem — do dowolnego wydania z `wydania/wersje`.
+Na serwerze cofanie opisuje rozdział niżej (`produkcja/poprzednie/1…5`). W układzie `wydania/`
+repozytorium promocja zapisuje poprzedni znacznik w `wydania/POPRZEDNIA-PRODUKCJA`, a `cofnij.sh`
+bez argumentu wraca właśnie tam; z argumentem — do dowolnego wydania z `wydania/wersje`.
 Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekundy i nie
 wymaga budowania. Dane i baza nie są cofane — wydanie zmienia wyłącznie kod.
 Dlatego zmiany schematu bazy są wyłącznie dodające (nowa tabela albo nowa kolumna z `DEFAULT`
@@ -110,12 +113,10 @@ kolumny z list `COLUMNS` sprawdza w bramce `backend/tests/test_schemat_dodajacy.
 
 ## Układ ns341156 (`NEXUS_APLIKACJA_DIR`)
 
-Od 28.09.2026 produkcja i przedsionek działają wyłącznie w tym układzie; katalog `wydania/`
-w repozytorium to już tylko tryb domyślny skryptów.
-
-Bez parametru skrypty działają jak wyżej (`wydania/` w repozytorium). Z parametrem
+Produkcja i przedsionek działają w tym układzie. Skrypty wydań dostają go parametrem
 `NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja` — ustawionym w środowisku konta, które wydaje,
-i w konfiguracji usług (tę samą wartość czyta `doctor`) — działają w układzie nowego serwera:
+i w konfiguracji usług (tę samą wartość czyta `doctor`). Bez parametru pracują w katalogu
+`wydania/` repozytorium — tylko do prób poza serwerem (testy skryptów wydań):
 
 | Ścieżka | Co to jest |
 |---|---|
@@ -177,14 +178,14 @@ bazę Valkey i profil Claude — w tych samych usługach co produkcja. Wspólna 
 | Zasób | Produkcja | Przedsionek |
 |---|---|---|
 | baza PostgreSQL (ten sam klaster) | `nexus` | `nexus_przedsionek` |
-| katalog danych | `dane/app` | `wydania/dane-przedsionek/app` |
+| katalog danych | `/danaco/nexus/aplikacja/produkcja/dane` | `/danaco/nexus/aplikacja/przedsionek/dane` |
 | kolekcja Qdrant (ten sam Qdrant) | `nexus_documents` | `nexus_przedsionek` |
 | baza Valkey (to samo gniazdo; 1 to Nextcloud) | 0 | 2 |
-| profil Claude (token i sesje agenta) | `dane/claude-profil` | `wydania/dane-przedsionek/claude-profil` |
+| profil Claude (token i sesje agenta) | `/danaco/nexus/aplikacja/produkcja/dane/claude-profil` | `/danaco/nexus/aplikacja/przedsionek/dane/claude-profil` |
 | chmura (Nextcloud) | `cloud.danaco-nexus.pl` | ta sama — tylko konta testowe |
 
-Wzór konfiguracji przedsionka bez sekretów to `przedsionek.env.example`, a opcje skryptu dla
-nowego serwera (ścieżki, konto) podaje `--help`:
+Wzór konfiguracji przedsionka bez sekretów to `przedsionek.env.example`, a opcje skryptu
+(ścieżki, konto; domyślnie układ ns341156) podaje `--help`:
 
 ```bash
 deploy/wydania/przedsionek-zaloz.sh --sprawdz   # co trzeba zrobić (kod 1); niczego nie zmienia
@@ -212,7 +213,7 @@ testowymi: zakłada je koordynator na czas testu i usuwa zaraz po nim — usuni�
 też jego konto `nexus-<id>` i folder w Nextcloud. Nigdy kontem właściciela: ono pracuje na
 koncie technicznym chmury, czyli na plikach produkcji. Włączenie chmury wymaga też własnego
 `NEXUS_CHMURA_TOKEN_FILE` w danych przedsionka: obok tego pliku aplikacja zapisuje hasła kont
-`nexus-<id>`, a ścieżka dziedziczona z `.env` prowadzi do haseł kont produkcji.
+`nexus-<id>`, a ścieżka dziedziczona z `nexus.env` prowadzi do haseł kont produkcji.
 
 ## Materiały portalu
 
@@ -225,8 +226,8 @@ deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe     
 deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog docs/portal/tresci-startowe   # przedsionek
 ```
 
-`nexus-cli.sh` uruchamia kod wersji, na której stoi etap (`wydania/produkcja` albo
-`wydania/przedsionek`), z konfiguracją `.env` i `deploy/wydania/<etap>.env` — nie kod drzewa
+`nexus-cli.sh` uruchamia kod wersji, na której stoi etap (`produkcja/biezaca` albo
+`przedsionek/wersja`), z konfiguracją `konfiguracja/nexus.env` i `konfiguracja/<etap>.env` etapu — nie kod drzewa
 roboczego, bo polecenia zakładają schemat bazy. Gdy etap nie ma wersji, polecenie kończy się
 błędem. Ścieżki w argumentach (`--katalog docs/...`) liczą się od korzenia repozytorium.
 

@@ -141,7 +141,7 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   powiedz "--- testy interfejsu ---"
   # `npm test`, nie `npx vitest run`: hak `pretest` przegenerowuje `frontend/public`
   # i katalog narzędzi ze źródeł. Część testów czyta te pliki (ekran ładowania jest
-  # kopią z `landing/`), a ten krok idzie **przed** budową interfejsu — bez haka testy
+  # kopią z `marka/landing/`), a ten krok idzie **przed** budową interfejsu — bez haka testy
   # sprawdzałyby to, co zostało po poprzedniej budowie, a nie bieżące źródła.
   ( cd frontend && npx tsc --noEmit && npm test ) >>"$DZIENNIK" 2>&1
   powiedz "--- programy narzędzi ---"
@@ -179,6 +179,17 @@ fi
 powiedz "--- budowa interfejsu ---"
 ( cd frontend && npm run build ) >>"$DZIENNIK" 2>&1
 
+# Hak `prebuild` odtwarza `frontend/src/dane/narzedzia.ts` z rejestru serwera (także liczbę
+# programów). Gdy wynik różni się od wersji w repozytorium, wydanie niesie liczby, których
+# nie ma w historii zmian — tak powstała sprzeczność 537 i 1050 programów z audytu SEO
+# (28.09.2026). Bramka tego nie blokuje (rejestr serwera zmienia się niezależnie od kodu),
+# ale mówi o tym wprost, żeby nowy stan trafił do repozytorium razem z wydaniem.
+if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1 \
+    && ! git diff --quiet -- frontend/src/dane/narzedzia.ts 2>/dev/null; then
+  powiedz "UWAGA: rejestr narzędzi (frontend/src/dane/narzedzia.ts) różni się od zatwierdzonego — zatwierdź go"
+  git diff --stat -- frontend/src/dane/narzedzia.ts >>"$DZIENNIK" 2>&1 || true
+fi
+
 # Zanim skopiujemy artefakt: czy to wciąż ten sam kod, który przeszedł bramkę?
 powiedz "--- odcisk źródeł ---"
 ODCISK_KONIEC="$(odcisk_zrodel)"
@@ -206,9 +217,9 @@ mkdir -p "$DOCELOWY.tmp"
 # (odzyskane wyłącznie z zapisu rozmowy, który nikomu nie służy za kopię zapasową).
 #
 # Koszt: `frontend/src` 2,4 MB, `desktop/src` 208 kB, `extension` 380 kB, reszta poniżej
-# 100 kB — przy wydaniu ważącym ok. 7 MB to niecała połowa wzrostu. `landing/` (395 MB)
-# i `motion/` (114 MB) zostają poza wydaniem: to materiały źródłowe, a ich wynik jest już
-# w `frontend/dist`. Wyjątkiem jest ekran ładowania marki: `landing/ladowanie/ladowanie.js`
+# 100 kB — przy wydaniu ważącym ok. 7 MB to niecała połowa wzrostu. `marka/landing/` (395 MB)
+# i `marka/motion/` (114 MB) zostają poza wydaniem: to materiały źródłowe, a ich wynik jest już
+# w `frontend/dist`. Wyjątkiem jest ekran ładowania marki: `marka/landing/ladowanie/ladowanie.js`
 # i `.css` to **kod**, nie materiał — to z nich `frontend/scripts/zasoby.py` robi kopię
 # w `frontend/public`. Dochodzi `frontend/public/ladowanie/opcje.js`, który jest źródłem
 # i leży tam na stałe: cały ten katalog jest w `.gitignore` z wyjątkiem tego pliku, więc
@@ -236,7 +247,7 @@ tar -cf - \
   frontend/vite.config.ts frontend/tsconfig.json \
   desktop/src desktop/package.json desktop/test desktop/assets \
   extension android/scripts \
-  landing/ladowanie/ladowanie.js landing/ladowanie/ladowanie.css \
+  marka/landing/ladowanie/ladowanie.js marka/landing/ladowanie/ladowanie.css \
   frontend/public/ladowanie/opcje.js \
   .gitignore .gitleaks.toml \
   | tar -xf - -C "$DOCELOWY.tmp/zrodla"

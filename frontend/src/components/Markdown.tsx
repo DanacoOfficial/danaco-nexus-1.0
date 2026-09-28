@@ -12,8 +12,15 @@ import { useMemo } from "react";
 // wiersza jako spację i tak właśnie ma wyglądać proza.
 marked.setOptions({ gfm: true, breaks: true });
 
+/** Odnośnik w obrębie serwisu: ścieżka od korzenia (bez „//”) albo kotwica na stronie. */
+function wewnetrzny(adres: string): boolean {
+  return (adres.startsWith("/") && !adres.startsWith("//")) || adres.startsWith("#");
+}
+
 DOMPurify.addHook("afterSanitizeAttributes", (node) => {
-  if (node.tagName === "A") {
+  // Odnośniki kontekstowe artykułów portalu (do cennika, poradników, konta próbnego) zostają
+  // w tej samej karcie; nowa karta tylko dla adresów zewnętrznych.
+  if (node.tagName === "A" && !wewnetrzny(node.getAttribute("href") ?? "")) {
     node.setAttribute("target", "_blank");
     node.setAttribute("rel", "noopener noreferrer");
   }

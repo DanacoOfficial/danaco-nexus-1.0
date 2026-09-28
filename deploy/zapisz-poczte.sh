@@ -1,23 +1,24 @@
 #!/usr/bin/env bash
-# Dodaje (albo zastępuje) konto pocztowe modułu Poczta w dane/app/poczta.json – pozostałe konta
+# Dodaje (albo zastępuje) konto pocztowe modułu Poczta w dane/poczta.json – pozostałe konta
 # i ich podpisy zostają bez zmian. Zapisuje login, hasło, nadawcę i serwery.
 #
 # Serwer mail.danaco-group.pl: IMAP 993 (TLS), SMTP 465 (TLS) albo 587 (STARTTLS).
 # Użycie:  sudo -u <konto usługi> deploy/zapisz-poczte.sh
 # Hasło jest wczytywane bez echa i zapisywane w pliku z prawami 600 (tylko konto usługi).
 # Na końcu skrypt sprawdza logowanie IMAP i SMTP (bez wysyłania wiadomości).
-# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
+# Parametry instalacji (opcjonalne; domyślnie produkcja ns341156): NEXUS_USLUGA_UZYTKOWNIK — konto
 # usługi, NEXUS_POCZTA_CONFIG_FILE — plik kont, ten sam, który czyta aplikacja (względny leży
-# w NEXUS_DATA_DIR), NEXUS_PYTHON — Python z pakietem nexus. sudo czyści środowisko, więc
+# w NEXUS_DATA_DIR), NEXUS_PYTHON — Python z pakietem nexus (środowisko wersji produkcji). sudo czyści środowisko, więc
 # podaje się je przez env:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-poczte.sh
 set -euo pipefail
 
-PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
-PLIK="${NEXUS_POCZTA_CONFIG_FILE:-$PROJEKT/dane/app/poczta.json}"
+PRODUKCJA=/danaco/nexus/aplikacja/produkcja
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+# Jak w aplikacji: bez NEXUS_POCZTA_CONFIG_FILE — poczta.json w katalogu danych.
+PLIK="${NEXUS_POCZTA_CONFIG_FILE:-poczta.json}"
 # Ścieżkę względną aplikacja czyta od katalogu danych (nexus.mail.config_path) — skrypt też.
-[[ "$PLIK" = /* ]] || PLIK="${NEXUS_DATA_DIR:-$PROJEKT/dane/app}/$PLIK"
-PYTHON="${NEXUS_PYTHON:-$PROJEKT/.venv/bin/python}"
+[[ "$PLIK" = /* ]] || PLIK="${NEXUS_DATA_DIR:-$PRODUKCJA/dane}/$PLIK"
+PYTHON="${NEXUS_PYTHON:-$PRODUKCJA/biezaca/.venv/bin/python}"
 WZOR_ADRESU='^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
 
 if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
@@ -25,7 +26,7 @@ if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
     exit 1
 fi
 if [ ! -x "$PYTHON" ]; then
-    echo "Brak środowiska $PYTHON – najpierw uruchom deploy/instalacja.sh." >&2
+    echo "Brak środowiska $PYTHON – produkcja nie stoi na wersji (deploy/instalacja.sh)." >&2
     exit 1
 fi
 
@@ -83,7 +84,6 @@ mv -f "$PLIK.nowy" "$PLIK"
 unset haslo
 echo "Zapisano konto w $PLIK. Sprawdzanie logowania wszystkich kont…"
 
-cd "$PROJEKT"
 if NEXUS_POCZTA_CONFIG_FILE="$PLIK" "$PYTHON" -m nexus.mail sprawdz; then
     echo "Poczta gotowa. Moduł Poczta i narzędzia asystenta działają bez restartu usług."
 else

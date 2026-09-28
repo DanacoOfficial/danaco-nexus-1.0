@@ -1,0 +1,130 @@
+From bced2b75cab037367a66682b62aace83a26fe19e Mon Sep 17 00:00:00 2001
+From: DanacoGroup <support@danaco-group.pl>
+Date: Mon, 28 Sep 2026 22:29:13 +0000
+Subject: [PATCH] =?UTF-8?q?Caddy:=20fragment=20witryny=20dzia=C5=82a=20wew?=
+ =?UTF-8?q?n=C4=85trz=20handle=20obok=20=C5=9Bcie=C5=BCek=20aplikacji=20(p?=
+ =?UTF-8?q?r=C3=B3ba=20etapu=204)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Próba przełączenia domeny na przedsionku (28.09.2026) wykazała, że import fragmentu na poziomie
+bloku adresu nadpisywał nagłówki aplikacji (Permissions-Policy bez mikrofonu, X-Frame-Options,
+Referrer-Policy, podwójne Cache-Control zasobów) i zapętlał przekierowania /s/… (ukośnik).
+- Szablon bez handle_errors: strona błędu przez file_server { status 404 } dla /404, /404.html
+  i ścieżek bez pliku. /404 odpowiada teraz 404 (try_files zamieniał go na /404.html przed
+  „error /404 404” i wracało 200).
+- narzedzia/caddy.mjs odrzuca szablon z handle_errors; wydania/zbuduj.sh sprawdza fragment także
+  w ostatnim handle obok ścieżki aplikacji.
+- public/36c2….txt: plik klucza IndexNow w wersji witryny (przeżyje każdą zmianę bloku Caddy).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ narzedzia/caddy.mjs                         |  3 ++
+ public/36c2901183302bd2084a3bc50df7f324.txt |  1 +
+ wydania/caddy/witryna.szablon.caddy         | 39 ++++++++++++++++-----
+ wydania/zbuduj.sh                           |  5 ++-
+ 4 files changed, 38 insertions(+), 10 deletions(-)
+ create mode 100644 public/36c2901183302bd2084a3bc50df7f324.txt
+
+diff --git a/narzedzia/caddy.mjs b/narzedzia/caddy.mjs
+index dad8e2c..43274b8 100644
+--- a/narzedzia/caddy.mjs
++++ b/narzedzia/caddy.mjs
+@@ -26,6 +26,9 @@ const reguly = przekierowania.map(({ z, do: doAdresu }) => {
+   return `redir ${z} ${cel} 301\nredir ${z}/ ${cel} 301`;
+ });
+ if (!szablon.includes("#PRZEKIEROWANIA#")) throw new Error("Szablon bez znacznika #PRZEKIEROWANIA#");
++// Na domenie ze ścieżkami aplikacji fragment stoi wewnątrz handle, a tam handle_errors jest
++// niedozwolone (próba etapu 4 na przedsionku, 28.09.2026).
++if (/^\s*handle_errors\b/m.test(szablon)) throw new Error("Szablon z handle_errors nie zadziała wewnątrz handle");
+ const wynik = `# Wygenerowano poleceniem node narzedzia/caddy.mjs — nie edytować ręcznie.\n${szablon.replace("#PRZEKIEROWANIA#", reguly.join("\n"))}`;
+ writeFileSync(cel, wynik);
+ console.log(`Caddy: ${przekierowania.length} przekierowań → ${cel}`);
+diff --git a/public/36c2901183302bd2084a3bc50df7f324.txt b/public/36c2901183302bd2084a3bc50df7f324.txt
+new file mode 100644
+index 0000000..22fc3be
+--- /dev/null
++++ b/public/36c2901183302bd2084a3bc50df7f324.txt
+@@ -0,0 +1 @@
++36c2901183302bd2084a3bc50df7f324
+\ No newline at end of file
+diff --git a/wydania/caddy/witryna.szablon.caddy b/wydania/caddy/witryna.szablon.caddy
+index 5690631..5d65095 100644
+--- a/wydania/caddy/witryna.szablon.caddy
++++ b/wydania/caddy/witryna.szablon.caddy
+@@ -1,12 +1,23 @@
+ # Witryna rodziny Danaco Nexus — obsługa zbudowanej wersji w Caddy (fragment do importu).
+ #
+ # Z tego szablonu i src/dane/przekierowania.json wydania/zbuduj.sh składa plik caddy/witryna.caddy
+-# w katalogu wersji. Użycie w bloku adresu (etap 2 — przedsionek, etap 4 — produkcja):
++# w katalogu wersji. Na domenie ze ścieżkami aplikacji (etap 4) fragment stoi w ostatnim handle:
+ #
+-#   test.danaco-nexus.pl {
+-#       import /danaco/nexus/witryna/przedsionek/wersja/caddy/witryna.caddy /danaco/nexus/witryna/przedsionek/wersja/strona
++#   danaco-nexus.pl {
++#       handle @aplikacja {
++#           reverse_proxy 127.0.0.1:8930
++#       }
++#       handle {
++#           import /danaco/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco/nexus/witryna/produkcja/biezaca/strona
++#       }
+ #   }
+ #
++# Działa też na poziomie bloku (podgląd, kontrola wersji). Wewnątrz handle nagłówki, przekierowania
++# i strona błędu witryny dotyczą tylko jej stron. Próba etapu 4 na przedsionku (28.09.2026) pokazała,
++# że import na poziomie bloku nadpisywał nagłówki aplikacji (Permissions-Policy bez mikrofonu,
++# podwójne Cache-Control zasobów) i zapętlał przekierowania /s/… (ukośnik na końcu). Stąd brak
++# handle_errors, niedozwolonego w handle — stronę błędu podaje file_server { status 404 }.
++#
+ # Argument to katalog strony wersji. Caddy czyta plik przy wczytaniu konfiguracji, więc wersja ze
+ # zmienioną mapą przekierowań wymaga przeładowania Caddy; sama zmiana stron — nie (dowiązanie).
+ # Nagłówek HSTS i reguły ścieżek aplikacji (/api/*, /zaloguj…) należą do bloku adresu, nie tutaj.
+@@ -43,11 +54,21 @@ header @strony Cache-Control "no-cache"
+ @kanal path /portal/atom.xml /portal/rss.xml
+ header @kanal Content-Type "application/atom+xml; charset=utf-8"
+ 
+-# Strona błędu pod własnym adresem odpowiada 404, nie 200 (audyt SEO 28.09.2026, pkt 9 listy
+-# kontrolnej publikacji). Obsługa błędu podaje wtedy /404.html z kodem 404.
+-error /404 404
+-
+-handle_errors {
++# Strona błędu z kodem 404 (audyt SEO 28.09.2026, pkt 9 listy kontrolnej publikacji): pod własnym
++# adresem i dla każdej ścieżki bez pliku. Adres /404 try_files zamienia na /404.html, zanim zadziała
++# jakakolwiek reguła błędu — dopasowanie obejmuje obie postaci. Samo „not file” w Caddy 2.11 nie
++# uznaje katalogu głównego „/” za istniejący, stąd trzy kandydaty.
++@strona_bledu path /404 /404.html
++handle @strona_bledu {
++	rewrite * /404.html
++	file_server {
++		status 404
++	}
++}
++@brak not file {path} {path}.html {path}/index.html
++handle @brak {
+ 	rewrite * /404.html
+-	file_server
++	file_server {
++		status 404
++	}
+ }
+diff --git a/wydania/zbuduj.sh b/wydania/zbuduj.sh
+index 7793c91..5a99e56 100755
+--- a/wydania/zbuduj.sh
++++ b/wydania/zbuduj.sh
+@@ -97,8 +97,11 @@ powiedz "--- konfiguracja Caddy ---"
+ node "$KORZEN/narzedzia/caddy.mjs" "$TYMCZASOWY/caddy/witryna.caddy" >>"$DZIENNIK" 2>&1
+ if [ -x "$CADDY" ]; then
+   # Sama kontrola składni (caddy adapt): bez uruchamiania serwera i bez panelu administracyjnego.
++  # Dwa użycia fragmentu: na poziomie bloku (podgląd) i w ostatnim handle obok ścieżek aplikacji
++  # (domena po etapie 4).
+   SPRAWDZ="$TYMCZASOWY/caddy/.sprawdz.Caddyfile"
+-  printf '{\n\tadmin off\n\tauto_https off\n}\nhttp://127.0.0.1:1 {\n\timport %s %s\n}\n' "$TYMCZASOWY/caddy/witryna.caddy" "$TYMCZASOWY/strona" > "$SPRAWDZ"
++  printf '{\n\tadmin off\n\tauto_https off\n}\nhttp://127.0.0.1:1 {\n\timport %s %s\n}\nhttp://127.0.0.1:2 {\n\thandle /api/* {\n\t\trespond 204\n\t}\n\thandle {\n\t\timport %s %s\n\t}\n}\n' \
++    "$TYMCZASOWY/caddy/witryna.caddy" "$TYMCZASOWY/strona" "$TYMCZASOWY/caddy/witryna.caddy" "$TYMCZASOWY/strona" > "$SPRAWDZ"
+   "$CADDY" adapt --config "$SPRAWDZ" --adapter caddyfile >/dev/null 2>>"$DZIENNIK"
+   rm -f "$SPRAWDZ"
+ fi
+-- 
+2.53.0
+

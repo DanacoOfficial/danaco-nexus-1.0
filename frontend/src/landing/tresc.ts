@@ -309,7 +309,7 @@ export const GWARANCJE = [
     opis: "Własna przestrzeń w chmurze Nexusa: 1 GB w planie Osobistym, 2 GB w Pro, 2 GB na osobę w Grupie. Tylko Ty widzisz swoje pliki, wyniki i historię rozmów. Usuniesz je w dowolnej chwili.",
   },
   {
-    tytul: "Serwer stoi w Polsce",
+    tytul: "Serwer stoi w Unii Europejskiej",
     opis: "Rozpoznawanie tekstu, poprawę zdjęć, transkrypcję i wyszukiwanie po znaczeniu liczy sama usługa. Do silnika prowadzącego rozmowę idzie treść polecenia i te fragmenty plików, których wymaga zadanie.",
   },
   {
@@ -363,7 +363,7 @@ export const ZASADY = [
 // Pasek faktów pod liczbami. Wcześniej stały tu nazwy silników i modeli, których czytelnik
 // nie ma jak sprawdzić i które nie mówią mu nic o jego własnej pracy.
 export const TECHNOLOGIE = [
-  "Serwer w Polsce",
+  "Serwer w UE",
   "Połączenie HTTPS",
   "Hasło chronione Argon2",
   "OCR z językiem polskim",
@@ -451,6 +451,9 @@ export const PLANY: Plan[] = [
   },
 ];
 
+/** Pytanie, do którego odpowiedzi `landing/ceny.ts` dopisuje kwoty z cennika serwera. */
+export const PYTANIE_O_CENE = "Ile kosztuje Danaco Nexus?";
+
 export const PYTANIA = [
   {
     pytanie: "Gdzie trzymacie moje pliki?",
@@ -487,7 +490,7 @@ export const PYTANIA = [
   {
     pytanie: "Co Nexus liczy u siebie?",
     odpowiedz:
-      "Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu liczy sama usługa, na serwerze w Polsce. Rozumowanie i plan zadania prowadzi silnik Nexusa: idzie do niego treść polecenia i te fragmenty plików, których zadanie wymaga. Niczego nie wybierasz — przy przeciążeniu Nexus sam przechodzi na silnik zapasowy.",
+      "Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu liczy sama usługa, na serwerze w Unii Europejskiej. Rozumowanie i plan zadania prowadzi silnik Nexusa: idzie do niego treść polecenia i te fragmenty plików, których zadanie wymaga. Niczego nie wybierasz — przy przeciążeniu Nexus sam przechodzi na silnik zapasowy.",
   },
   {
     pytanie: "Czy OCR dobrze radzi sobie z polskim tekstem?",
@@ -505,9 +508,11 @@ export const PYTANIA = [
       "To Twój dysk w Nexusie: przechowuje pliki i wyniki pracy, a asystent pobiera z niego pliki i zapisuje w nim wyniki. W planach Pro i Grupa dostajesz też własne konto pod adresem cloud.danaco-nexus.pl — z synchronizacją z komputerem i telefonem i udostępnianiem. Logujesz się raz: sesja Nexusa otwiera też chmurę.",
   },
   {
-    pytanie: "Ile kosztuje Nexus?",
+    pytanie: PYTANIE_O_CENE,
+    // Kwoty dopisuje `landing/ceny.ts` z `GET /api/platnosci/cennik` — tu tylko zdanie,
+    // które jest prawdą także wtedy, gdy cennik się nie wczyta.
     odpowiedz:
-      "Każdy z trzech planów kosztuje. Plan Osobisty zaczyna się od 7 dni próbnych. Kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Rezygnację składasz w dowolnym dniu okresu próbnego. Ceny podamy przed startem sprzedaży.",
+      "Każdy z trzech planów jest płatny miesięcznie. Plan Osobisty zaczyna się od 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Rezygnację składasz w dowolnym dniu okresu próbnego. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
   },
   {
     pytanie: "Jak Nexus chroni dostęp do moich danych?",

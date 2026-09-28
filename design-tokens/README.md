@@ -173,7 +173,7 @@ Style tekstu wychodzą jako skrót `font` i osobny tracking:
 
 ```bash
 python3 design-tokens/build.py
-# /danaco/projekty/danaco-nexus/design-tokens/dist/tokens.css (…)
+# /danaco/nexus/repozytorium/design-tokens/dist/tokens.css (…)
 ```
 
 Generator nie ma zależności poza biblioteką standardową Pythona 3. Rozwiązuje odwołania
@@ -194,7 +194,7 @@ wielowarstwowe, style tekstu, a typ `object` (sprężyna) rozkłada na osobne zm
 
 Po każdej zmianie JSON: zbuduj, uruchom kontrolę kontrastu opisaną
 w [Systemie projektowym, rozdz. 4.4](../design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów),
-przerenderuj makiety `ui-kit/podglad/*.html`.
+przerenderuj makiety `marka/ui-kit/podglad/*.html`.
 
 ---
 
@@ -314,7 +314,7 @@ poniższych ról oraz doszły nowe tokeny.
 | Efekty (`effects.json`) | `opacity.*`, `blur.*`, `border.width.*`, `border.style.drop` |
 | Ruch — skala, kaskada, gest (`animation.json`) | `scale.press` 0,97 · `scale.press-strong` 0,94 · `scale.enter` 0,98 · `scale.pop` 0,6 · `scale.dot-min` 0,85 · `stagger.step` 80 ms · `stagger.max` 4 · `gesture.drawer-distance` 0,4 · `gesture.drawer-velocity` 500 px/s |
 | Sprężyna w CSS | `--spring-default-stiffness` 380 · `--spring-default-damping` 34 · `--spring-default-mass` 1 (generator emituje typ `object`) |
-| Ikony | `icon.stroke.at-md` 1,67 px — obrys ikony 20 px przy skalowaniu wektorowym, jak w `ui-kit/ikony` |
+| Ikony | `icon.stroke.at-md` 1,67 px — obrys ikony 20 px przy skalowaniu wektorowym, jak w `marka/ui-kit/ikony` |
 | Marka | `color.brand.logotype-secondary-on-light` → `neutral.500`, `color.brand.logotype-secondary-on-dark` → `neutral.400` — człon „danaco” logotypu |
 | Ruch (`animation.json`) | `delay.*` — opóźnienia i czasy życia: dymek podpowiedzi, szkielet, dymek powiadomienia, potwierdzenie „Skopiowano”, limit wczytywania |
 | Rozszerzenia | `$extensions.pl.danaco.oklch` przy każdym stopniu skal |
@@ -350,7 +350,7 @@ potrzeba wartości
 |---|---|
 | `dist/tokens.css` odpowiada JSON | `python3 design-tokens/build.py` nie zmienia pliku w repozytorium |
 | Kontrast par semantycznych | tabela w [Systemie projektowym](../design-system/DESIGN_SYSTEM.md#44-tabela-kontrastów) bez pozycji „NIE” |
-| Brak wartości wpisanych na sztywno w makietach | `grep -E '#[0-9A-Fa-f]{6}' ui-kit/podglad/podglad.css` zwraca zero wyników |
+| Brak wartości wpisanych na sztywno w makietach | `grep -E '#[0-9A-Fa-f]{6}' marka/ui-kit/podglad/podglad.css` zwraca zero wyników |
 | Nazwy ról zgodne z `styles.css` | każda rola z `styles.css` istnieje w `color.dark` i `color.light` |
 
 ---

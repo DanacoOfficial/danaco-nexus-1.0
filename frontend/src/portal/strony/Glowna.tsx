@@ -128,7 +128,7 @@ export function Glowna() {
 
       <Sekcja
         tytul="Gdzie zostają Twoje pliki"
-        opis="Serwer stoi w Polsce. Na urządzeniu zostaje sam interfejs, więc dokumenty nie rozchodzą się po dyskach."
+        opis="Serwer stoi w Unii Europejskiej. Na urządzeniu zostaje sam interfejs, więc dokumenty nie rozchodzą się po dyskach."
       >
         <ul className="grid gap-4 sm:grid-cols-3">
           {PRZECHOWYWANIE.map((pozycja) => (

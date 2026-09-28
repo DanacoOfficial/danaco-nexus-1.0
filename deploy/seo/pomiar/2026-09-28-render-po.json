@@ -1,0 +1,83 @@
+[
+ {
+  "sciezka": "/",
+  "robots": "index, follow, max-image-preview:large",
+  "canonical": "https://danaco-nexus.pl/",
+  "tytul": "Danaco Nexus — osobisty asystent AI w chmurze",
+  "h1": "Powiedz, co zrobić. Odbierz gotowe.",
+  "slowa": 2232,
+  "kwoty": true,
+  "faq_cena": "Każdy z trzech planów jest płatny miesięcznie. Plan Osobisty zaczyna się od 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Rezygnację składasz w dowolnym dniu okresu próbnego. Aktualne ceny wszystkich planów są w cenniku na tej stronie. Ceny: Osobisty — 89 zł miesięcznie; Pro — 249 zł miesięcznie; Grupa — 249 zł miesięcznie za plan i 49 zł za każdego użytkownika (co najmniej 2).",
+  "przerwane": []
+ },
+ {
+  "sciezka": "/portal/cennik",
+  "robots": "index, follow, max-image-preview:large",
+  "canonical": "https://danaco-nexus.pl/portal/cennik",
+  "tytul": "Cennik — Danaco Nexus",
+  "h1": "Cennik",
+  "slowa": 1126,
+  "kwoty": true,
+  "faq_cena": "Plan Osobisty otwiera 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Obejmuje rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą. Plan Pro dokłada wersje plików, synchronizację i osiem zadań naraz, a plan Grupa — osobne konta dla całego zespołu.",
+  "przerwane": [
+   "/api/portal/konto/sesja",
+   "/api/portal/stan"
+  ]
+ },
+ {
+  "sciezka": "/portal/blog/plany-nexusa",
+  "robots": "index, follow, max-image-preview:large",
+  "canonical": "https://danaco-nexus.pl/portal/blog/plany-nexusa",
+  "tytul": "Plany Osobisty, Pro i Grupa: czym się różnią — Danaco Nexus",
+  "h1": "Trzy plany Nexusa i co je różni",
+  "slowa": 686,
+  "kwoty": false,
+  "faq_cena": "",
+  "przerwane": [
+   "/api/portal/konto/sesja",
+   "/api/portal/stan"
+  ]
+ },
+ {
+  "sciezka": "/portal/wiedza/skany-na-dane",
+  "robots": "index, follow, max-image-preview:large",
+  "canonical": "https://danaco-nexus.pl/portal/wiedza/skany-na-dane",
+  "tytul": "Skany faktur do arkusza: OCR po polsku — Danaco Nexus",
+  "h1": "Jak przepisać stos skanów na dane",
+  "slowa": 495,
+  "kwoty": false,
+  "faq_cena": "",
+  "przerwane": [
+   "/api/portal/konto/sesja",
+   "/api/portal/stan"
+  ]
+ },
+ {
+  "sciezka": "/portal/dokumentacja/pierwsze-uruchomienie",
+  "robots": "index, follow, max-image-preview:large",
+  "canonical": "https://danaco-nexus.pl/portal/dokumentacja/pierwsze-uruchomienie",
+  "tytul": "Pierwsze uruchomienie Nexusa: konto i instalacja — Danaco Nexus",
+  "h1": "Pierwsze uruchomienie",
+  "slowa": 514,
+  "kwoty": false,
+  "faq_cena": "",
+  "przerwane": [
+   "/api/portal/konto/sesja",
+   "/api/portal/stan"
+  ]
+ },
+ {
+  "sciezka": "/portal/blog",
+  "robots": "index, follow, max-image-preview:large",
+  "canonical": "https://danaco-nexus.pl/portal/blog",
+  "tytul": "Blog — Danaco Nexus",
+  "h1": "Blog",
+  "slowa": 201,
+  "kwoty": false,
+  "faq_cena": "",
+  "przerwane": [
+   "/api/portal/konto/sesja",
+   "/api/portal/stan"
+  ]
+ }
+]

@@ -25,7 +25,7 @@ STARY_IPV4 = "193.70.46.37"
 STARY_IPV6 = "2001:41d0:303:c25::"
 NOWY_IPV4 = "5.39.69.152"
 POCZTA = "mail.danaco-nexus.pl."
-WITRYNA = ("", "www", "api", "cloud", "test")
+WITRYNA = ("", "www", "api", "cloud", "test", "app", "test-app")
 ADRESY = ("A", "AAAA")
 POZA_WITRYNA = [
     ("", "MX", "1 mx1.mail.ovh.net."),
@@ -37,7 +37,17 @@ POZA_WITRYNA = [
     ("ftp", "CNAME", "danaco-nexus.pl."),
     ("", "NS", "dns111.ovh.net."),
     ("", "NS", "ns111.ovh.net."),
+    # Własność domeny w Google Search Console (Z1 planu SEO) — rekord zarządzany z pliku strefy,
+    # więc jak rekordy witryny dostaje TTL z --ttl / --tylko-ttl.
+    ("", "TXT", '"google-site-verification=taapWot8kUp_ED31l5prTwZO6axFihPBKgE45NlMHHI"'),
 ]
+
+
+def _zarzadzany(rekord: tuple) -> bool:
+    """Rekord, który skrypt wyrównuje w strefie danaco-nexus.pl bez etapu: A/AAAA witryny i TXT Google."""
+    return rekord[1] in ADRESY or (rekord[1] == "TXT" and rekord[2].startswith("google-site-verification="))
+
+
 #: Strefa przed G4: witryna na starym serwerze, z AAAA.
 PRZED_G4 = [
     *[(nazwa, "A", STARY_IPV4) for nazwa in WITRYNA],
@@ -180,7 +190,7 @@ def test_bez_parametrow_zgodna_strefa_zostaje_bez_zmian() -> None:
 
     assert kod == 0
     assert atrapa.zmiany() == []
-    assert wyjscie.count("OK      ") == 10
+    assert wyjscie.count("OK      ") == 2 * len(WITRYNA) + 1  # A i AAAA każdej nazwy + TXT Google
     assert f"OK      www A → {NOWY_IPV4}" in wyjscie
     assert "OK      www AAAA → (brak)" in wyjscie
 
@@ -293,12 +303,14 @@ def test_ttl_zmienia_ttl_rekordu_o_zgodnej_wartosci() -> None:
     assert "ZMIANA" not in wyjscie
     assert "TTL     www A: 3600 → 300" in wyjscie
     zmiany = atrapa.zmiany()
-    assert [(metoda, tresc) for metoda, _, tresc in zmiany[:-1]] == [("PUT", {"ttl": 300})] * 5
+    # A każdej nazwy witryny i TXT Google (AAAA brak — bez adresu IPv6 nie istnieją).
+    zmiany_ttl = [(metoda, tresc) for metoda, _, tresc in zmiany[:-1]]
+    assert zmiany_ttl == [("PUT", {"ttl": 300})] * (len(WITRYNA) + 1)
     assert zmiany[-1] == ("POST", "/domain/zone/danaco-nexus.pl/refresh", None)
     stan = _stan(atrapa, "danaco-nexus.pl")
     oczekiwane = [(nazwa, "A", NOWY_IPV4, 300) for nazwa in WITRYNA]
     assert [r for r in stan if r[1] in ADRESY] == sorted(oczekiwane)
-    assert {r[3] for r in stan if r[1] not in ADRESY} == {3600}
+    assert {r[3] for r in stan if not _zarzadzany(r)} == {3600}
 
 
 def test_sprawdz_nie_wysyla_zmian() -> None:
@@ -347,20 +359,20 @@ def test_tylko_ttl_nie_zmienia_wartosci_i_nie_zaklada_brakujacych() -> None:
     assert all(metoda == "PUT" and tresc == {"ttl": 300} for metoda, _, tresc in atrapa.zmiany()[:-1])
     stan = _stan(atrapa, "danaco-nexus.pl")
     assert [r[:3] for r in stan] == przed
-    assert {r[3] for r in stan if r[1] in ADRESY} == {300}
-    assert {r[3] for r in stan if r[1] not in ADRESY} == {3600}
+    assert {r[3] for r in stan if _zarzadzany(r)} == {300}
+    assert {r[3] for r in stan if not _zarzadzany(r)} == {3600}
 
 
 def test_przelaczenie_bez_ipv6_usuwa_aaaa_starego_serwera() -> None:
     atrapa = AtrapaOvh({"danaco-nexus.pl": PRZED_G4})
-    reszta = [r for r in _stan(atrapa, "danaco-nexus.pl") if r[1] not in ADRESY]
+    reszta = [r for r in _stan(atrapa, "danaco-nexus.pl") if not _zarzadzany(r)]
 
     kod, _ = _uruchom(atrapa, "--ipv4", NOWY_IPV4, "--ipv6", "", "--ttl", "300")
 
     assert kod == 0
     stan = _stan(atrapa, "danaco-nexus.pl")
     assert [r for r in stan if r[1] in ADRESY] == sorted((nazwa, "A", NOWY_IPV4, 300) for nazwa in WITRYNA)
-    assert [r for r in stan if r[1] not in ADRESY] == reszta
+    assert [r for r in stan if not _zarzadzany(r)] == reszta
     zapisy = [(metoda, sciezka) for metoda, sciezka, _ in atrapa.zmiany() if metoda == "POST"]
     assert zapisy == [("POST", "/domain/zone/danaco-nexus.pl/refresh")]
 
@@ -548,9 +560,10 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
             ("autoconfig", "A", NOWY_IPV4),
         }
 
+    google = ("", "TXT", "google-site-verification=taapWot8kUp_ED31l5prTwZO6axFihPBKgE45NlMHHI")
     oczekiwane = {
         "danaco-nexus.pl": {
-            None: witryna,
+            None: witryna | {google},
             "w3a": {("mail", "A", NOWY_IPV4)},
             "w3b": {("mail", "TXT", "v=spf1 a -all"), spf, dkim, bez_raportow},
             "w5": z_mx("danaco-nexus.pl") | {dmarc("danaco-nexus.pl")},

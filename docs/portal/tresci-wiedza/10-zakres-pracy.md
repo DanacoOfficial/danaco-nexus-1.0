@@ -1,4 +1,11 @@
-# Co Nexus robi sam, co po zatwierdzeniu, a co zostaje Tobie
+---
+seo_tytul: Co Nexus robi sam, a co po Twojej zgodzie — Danaco Nexus
+seo_opis: Które działania Nexus wykonuje bez pytania, które czekają na Twój przycisk, co wymaga osobnej zgody i czego Nexus nie zrobi. Granice agenta wprost.
+zajawka: Trzy zakresy pracy agenta: bez pytania, na Twoje zatwierdzenie i poza zakresem — oraz to, gdzie dane wychodzą poza serwer.
+znaczniki: zgody, bezpieczeństwo, agent
+autor: Dariusz Naharnowicz
+---
+# Co Nexus robi sam, co po zatwierdzeniu, a co zostaje Tobie
 
 Nexus sam czyta, szuka, przelicza i przygotowuje pliki. Na Twój przycisk czekają cztery
 działania: wysłanie wiadomości, usunięcie wydarzenia z kalendarza, publikacja strony
@@ -55,17 +62,18 @@ do tego podstawę.
 
 ## Gdzie dane wychodzą poza serwer
 
-Serwer stoi w Polsce, a na Twoim urządzeniu zostaje sam interfejs. Do wykonania zadania
+Serwer stoi w Unii Europejskiej, a na Twoim urządzeniu zostaje sam interfejs. Do wykonania zadania
 model językowy dostaje treść polecenia, historię bieżącej rozmowy, wyniki narzędzi oraz te
 fragmenty plików i wiadomości, które agent musi przeczytać. Nie chodzi tylko o pliki dołączone:
 bywają to też fragmenty z bazy wiedzy (także z innych rozmów), pliki z chmury albo wiadomości
 z poczty. Pełna treść plików, których zadanie nie wymaga, zostaje w przestrzeni Twojego konta.
 Model językowy nie jest jedynym odbiorcą: rozmowa głosowa korzysta z usługi mowy Google Cloud,
 a wiadomość, której wysyłkę zatwierdzisz, wychodzi przez serwer poczty. Pełny wykaz odbiorców
-podaje polityka prywatności w rozdziale 6, a to, co trafia do modelu, streszcza materiał
-„Przetwarzanie danych w Danaco Nexus”.
+podaje [polityka prywatności](/portal/prywatnosc) w rozdziale 6, a to, co trafia do modelu, streszcza
+wpis [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/prywatnosc-i-dane).
 
 ## Od czego zacząć
 
-Wejdź na /wyprobuj i zleć zadanie, które kończy się plikiem, a nie wysyłką. Zobaczysz, gdzie
+[Wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć zadanie, które kończy się plikiem,
+a nie wysyłką. Zobaczysz, gdzie
 Nexus pracuje sam i w którym momencie zatrzymuje się po Twoją zgodę.

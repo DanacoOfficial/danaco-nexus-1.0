@@ -6,42 +6,37 @@
 #   rolę i bazę PostgreSQL „nextcloud” (hasło losowe w dane/nextcloud/db-haslo, prawa 600),
 #   instalację Nextcloud z kontem „admin” (hasło początkowe losowe w
 #   dane/nextcloud/admin-haslo-poczatkowe – do zmiany przez właściciela),
-#   hasło aplikacji dla Nexusa (dane/app/chmura-token) do WebDAV.
+#   hasło aplikacji dla Nexusa (konfiguracja/chmura-token) do WebDAV.
 # Za każdym razem ustawia konfigurację systemową (domeny, proxy, pamięć podręczna, język).
 #
-# Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ serwera ns3066572
-# (ścieżki wyżej względem katalogu projektu). Oprócz parametrów
+# Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ produkcji ns341156
+# (ścieżki wyżej względem /danaco/nexus/aplikacja/produkcja). Oprócz parametrów
 # deploy/chmura/occ.sh (NEXUS_CHMURA_KONTO, _KATALOG, _PHP_INI, _TMP):
-#   NEXUS_CHMURA_DANE        pliki kont Nextcloud (dane/nextcloud/dane),
-#   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey (dane/run),
-#   NEXUS_CHMURA_TOKEN_FILE  hasło aplikacji dla Nexusa — to samo ustawienie czyta Nexus.
-# Kod 3: instancja przeniesiona ze starego serwera czeka na deploy/serwer/przenies-chmure.sh
-# (niczego nie zmieniono).
+#   NEXUS_CHMURA_DANE        pliki kont Nextcloud [uzytkownicy/chmura],
+#   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey [dane/run],
+#   NEXUS_CHMURA_TOKEN_FILE  hasło aplikacji dla Nexusa — to samo ustawienie czyta Nexus
+#                            [konfiguracja/chmura-token].
+# Kod 3: config.php wskazuje inne katalogi danych albo bazy niż te parametry (niczego nie
+# zmieniono).
 set -euo pipefail
 
-PROJEKT=/danaco/projekty/danaco-nexus
-KONTO="${NEXUS_CHMURA_KONTO:-danaco-serwis}"
-NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PROJEKT/dane/nextcloud}"
+PRODUKCJA=/danaco/nexus/aplikacja/produkcja
+KONTO="${NEXUS_CHMURA_KONTO:-danaco-nexus}"
+NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/dane/nextcloud}"
 NC="$NC_KATALOG/nextcloud"
-NC_DANE="${NEXUS_CHMURA_DANE:-$NC_KATALOG/dane}"
-# FrankenPHP i klient PostgreSQL usług samego Nexusa z /danaco/uslugi (ns341156) — ten sam
-# FrankenPHP, na którym działa chmura; na starym serwerze polecenia z /danaco/programy/bin
-# (nakładka PostgreSQL sama ustawia tam LD_LIBRARY_PATH swoich bibliotek).
+NC_DANE="${NEXUS_CHMURA_DANE:-$PRODUKCJA/uzytkownicy/chmura}"
+# FrankenPHP i klient PostgreSQL usług samego Nexusa z /danaco/uslugi — ten sam FrankenPHP,
+# na którym działa chmura.
 FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
-[ -x "$FRANKENPHP" ] || FRANKENPHP=/danaco/programy/bin/frankenphp
-PG_BIN=/danaco/programy/bin
-PG_SRODOWISKO=()
-if [ -d /danaco/uslugi/postgresql ]; then
-    PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
-    PG_SRODOWISKO=(LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu)
-fi
-GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PROJEKT/dane/run}"
+PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
+PG_SRODOWISKO=(LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu)
+GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PRODUKCJA/dane/run}"
 PG_GNIAZDO="$GNIAZDA"
 PG_PORT=5433
 DOMENA_CHMURY="${NEXUS_CHMURA_DOMENA:-cloud.danaco-nexus.pl}"
 ADMIN="admin"
-TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PROJEKT/dane/tmp}"
-PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PROJEKT/deploy/chmura/php}"
+TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PRODUKCJA/dane/tmp}"
+PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PRODUKCJA/konfiguracja/chmura/php}"
 
 export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$NC_KATALOG"
 
@@ -55,10 +50,10 @@ occ() { (cd "$NC" && "$FRANKENPHP" php-cli occ --no-interaction "$@"); }
 losowe_haslo() { head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40; }
 psql_nexus() { env "${PG_SRODOWISKO[@]}" "$PG_BIN/psql" -h "$PG_GNIAZDO" -p "$PG_PORT" -d postgres -v ON_ERROR_STOP=1 -qtA "$@"; }
 
-# Instancja przeniesiona ze starego serwera (config.php z installed=true, ale z datadirectory
+# Instancja z innej maszyny albo innego układu (config.php z installed=true, ale z datadirectory
 # albo dbhost innym niż tutaj, i occ, który na niej nie wstaje): „occ status” niżej uznałby ją
 # za niezainstalowaną, a krok bazy założyłby nowe db-haslo. Kod 3 = nic nie zmieniono, ścieżki
-# poprawi deploy/serwer/przenies-chmure.sh (okno G3), a instalacja.sh pominie start chmury.
+# w config.php poprawia administrator, a instalacja.sh pominie start chmury.
 # Działająca instancja (occ wstaje) idzie dalej jak dotąd, nawet z innymi ścieżkami.
 KONFIGURACJA_NC="$NC/config/config.php"
 if [ -f "$KONFIGURACJA_NC" ]; then
@@ -75,18 +70,18 @@ if [ -f "$KONFIGURACJA_NC" ]; then
     if [ "${stan_nc[0]}" = tak ] \
         && { [ "${stan_nc[1]}" != "$NC_DANE" ] || [ "${stan_nc[2]}" != "$PG_GNIAZDO:$PG_PORT" ]; } \
         && [[ "$(occ status --output=json 2>/dev/null || true)" != *'"installed":true'* ]]; then
-        echo "Nextcloud przeniesiony ze starego serwera: config.php ma datadirectory=${stan_nc[1]}," \
+        echo "Nextcloud z innymi katalogami: config.php ma datadirectory=${stan_nc[1]}," \
             "dbhost=${stan_nc[2]}, a tutaj $NC_DANE i $PG_GNIAZDO:$PG_PORT." >&2
-        echo "Nie instaluję nowej instancji i niczego nie zmieniam — konfigurację dokończy" \
-            "deploy/serwer/przenies-chmure.sh (okno G3), potem ponownie instalacja.sh." >&2
+        echo "Nie instaluję nowej instancji i niczego nie zmieniam — popraw datadirectory i dbhost" \
+            "w $KONFIGURACJA_NC, potem ponownie instalacja.sh." >&2
         exit 3
     fi
 fi
 
 echo "== Baza danych nextcloud"
 if [ ! -s "$NC_KATALOG/db-haslo" ] && [ "${stan_nc[0]:-nie}" = tak ]; then
-    # Zainstalowana instancja bez db-haslo (np. po przeprowadzce, gdzie plik jest sekretem poza
-    # kopią): hasło roli jest już w config.php. Nowe losowe hasło zmieniłoby rolę, a Nextcloud
+    # Zainstalowana instancja bez db-haslo (np. odtworzona z kopii, w której plik jest sekretem
+    # poza nią): hasło roli jest już w config.php. Nowe losowe hasło zmieniłoby rolę, a Nextcloud
     # łączyłby się starym — chmura przestałaby działać (28.09, ns341156).
     # shellcheck disable=SC2016  # $CONFIG rozwija PHP, nie powłoka.
     (umask 077; PLIK_KONFIGURACJI="$KONFIGURACJA_NC" "$FRANKENPHP" php-cli -r '
@@ -166,7 +161,7 @@ occ saml:config:set --general-uid_mapping=HTTP_X_NEXUS_USER 1
 occ saml:config:set --general-idp0_display_name="Danaco Nexus" 1
 
 echo "== Hasło aplikacji dla Nexusa (WebDAV)"
-TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$PROJEKT/dane/app/chmura-token}"
+TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$PRODUKCJA/konfiguracja/chmura-token}"
 if [ ! -s "$TOKEN" ]; then
     # Bez hasła logowania (tryb nieinteraktywny) – hasło aplikacji wyłącznie dla WebDAV Nexusa.
     wynik="$(occ user:auth-tokens:add --name="Danaco Nexus" "$ADMIN" 2>&1 || true)"

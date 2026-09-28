@@ -30,7 +30,9 @@ czytający indeks — skopiowany osobno na serwer nie zadziała.
 
 Domyślnie ``--skille /danaco/programy/katalog/skille``, ``--lista KATALOG/lista.tsv``
 i ``--stan 'KATALOG/stan-*.tsv'``;
-``--rejestr`` (katalog ``rejestr/*.json``) dodaje ostrzeżenia o poleceniach spoza rejestru.
+``--rejestr`` (katalog ``rejestr/*.json``, domyślnie ``/danaco/programy/katalog/rejestr``) podaje
+nazwy wielowyrazowe (``polecenia_wiersza``); podany wprost dodaje też ostrzeżenia o poleceniach
+spoza rejestru.
 """
 
 from __future__ import annotations
@@ -50,6 +52,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 from nexus.programy_serwera import DZIEDZINY, NAZWA_SKILLA, klucz_polecenia  # noqa: E402
 
 SKILLE = Path("/danaco/programy/katalog/skille")
+#: Rejestr programów — źródło nazw wielowyrazowych („mix credo”), gdy nie podano ``--rejestr``.
+REJESTR = Path("/danaco/programy/katalog/rejestr")
+#: Najwięcej słów jednej nazwy polecenia sklejanej według rejestru.
+MAX_SLOW_NAZWY = 4
 WERSJA = 1
 #: Lista skilli powstała przed rozdziałem usług (W2-15): kopie usług do pracy agenta, które lista
 #: zapisuje jako ``uslugi/…``, leżą w nowym układzie w ``serwery/``, a ``/danaco/uslugi`` to już
@@ -105,6 +111,39 @@ def polecenia_rejestru(rejestr: Path) -> set[str]:
     return klucze
 
 
+def polecenia_wiersza(tekst: str, znane: set[str] | frozenset[str] = frozenset()) -> list[str]:
+    """Polecenia z kolumny ``polecenia`` listy — nazwy z odstępem zostają w całości.
+
+    Kolumna rozdziela polecenia spacją, ale rejestr ma też nazwy z odstępem: z dopiskiem
+    w nawiasie („platnosci-pl (npm)”, „comfyui (wezly P2)”) i wielowyrazowe („mix credo”).
+    Dopisek w nawiasie dokleja się do poprzedniego słowa zawsze; kolejne słowa skleja się,
+    gdy razem dają polecenie z rejestru (``znane``, w postaci ``klucz_polecenia``) — najdłuższe
+    dopasowanie wygrywa.
+    """
+    slowa: list[str] = []
+    otwarte = 0
+    for slowo in tekst.split():
+        if slowa and (otwarte or slowo.startswith("(")):
+            slowa[-1] += f" {slowo}"
+        else:
+            slowa.append(slowo)
+        otwarte = max(0, otwarte + slowo.count("(") - slowo.count(")"))
+    wynik: list[str] = []
+    i = 0
+    while i < len(slowa):
+        dlugosc = next(
+            (
+                n
+                for n in range(min(MAX_SLOW_NAZWY, len(slowa) - i), 1, -1)
+                if klucz_polecenia(" ".join(slowa[i : i + n])) in znane
+            ),
+            1,
+        )
+        wynik.append(" ".join(slowa[i : i + dlugosc]))
+        i += dlugosc
+    return wynik
+
+
 def wczytaj_uwagi(pliki: list[Path]) -> dict[str, str]:
     """Uwagi autorów skilli z ``stan-*.tsv``: id → uwagi (piąta kolumna)."""
     uwagi: dict[str, str] = {}
@@ -144,16 +183,19 @@ def wspomniany(polecenie: str, id_: str, tresc: str, w_wierszu: int) -> bool:
     """
     if w_wierszu > 3:
         return True
-    nazwa = re.sub(r"-?\(.*\)$", "", polecenie).lower()
+    nazwa = re.sub(r"\s*-?\(.*\)$", "", polecenie).lower()
     bez_przedrostka = nazwa.removeprefix("python-")
     kandydaci = {nazwa, bez_przedrostka, bez_przedrostka.rsplit("-", 1)[-1]}
     return any(klucz_polecenia(k) == klucz_polecenia(id_) or k in tresc.lower() for k in kandydaci if k)
 
 
 def zbuduj(
-    skille: Path, lista: list[dict[str, str]], uwagi: dict[str, str] | None = None
+    skille: Path,
+    lista: list[dict[str, str]],
+    uwagi: dict[str, str] | None = None,
+    znane: set[str] | frozenset[str] = frozenset(),
 ) -> tuple[dict[str, object], list[str]]:
-    """Indeks i lista ostrzeżeń (pozycje bez skilla)."""
+    """Indeks i lista ostrzeżeń (pozycje bez skilla); ``znane`` — polecenia rejestru."""
     uwagi = uwagi or {}
     ostrzezenia: list[str] = []
     tresci = {
@@ -181,10 +223,9 @@ def zbuduj(
             opisy[id_]["polecenia"].append(polecenie)  # type: ignore[union-attr]
 
     for id_ in katalogi:
-        for polecenie in (wiersze.get(id_, {}).get("polecenia") or id_).split():
-            if not wspomniany(
-                polecenie, id_, tresci[id_], len(wiersze.get(id_, {}).get("polecenia", "").split())
-            ):
+        w_wierszu = polecenia_wiersza(wiersze.get(id_, {}).get("polecenia") or id_, znane)
+        for polecenie in w_wierszu:
+            if not wspomniany(polecenie, id_, tresci[id_], len(w_wierszu)):
                 ostrzezenia.append(
                     f"{id_}: polecenie {polecenie} z listy, ale skill o nim nie mówi — pominięte"
                 )
@@ -198,7 +239,7 @@ def zbuduj(
         if id_ in katalogi:
             continue
         cel = scalony_z(uwagi.get(id_, ""))
-        for polecenie in (wiersz.get("polecenia") or id_).split():
+        for polecenie in polecenia_wiersza(wiersz.get("polecenia") or id_, znane):
             if klucz_polecenia(polecenie) in polecenia:
                 continue
             if cel in katalogi:
@@ -246,9 +287,10 @@ def main(argv: list[str] | None = None) -> int:
         pliki_uwag = sorted(Path(sciezka) for sciezka in glob.glob(args.stan))
     else:
         pliki_uwag = sorted(args.skille.glob("stan-*.tsv"))
-    indeks, ostrzezenia = zbuduj(args.skille, lista, wczytaj_uwagi(pliki_uwag))
+    rejestr = args.rejestr or REJESTR
+    znane = polecenia_rejestru(rejestr) if rejestr.is_dir() else set()
+    indeks, ostrzezenia = zbuduj(args.skille, lista, wczytaj_uwagi(pliki_uwag), znane)
     if args.rejestr:
-        znane = polecenia_rejestru(args.rejestr)
         mapa: dict[str, str] = indeks["polecenia"]  # type: ignore[assignment]
         ostrzezenia += [
             f"{id_}: polecenia {klucz} nie ma w rejestrze"

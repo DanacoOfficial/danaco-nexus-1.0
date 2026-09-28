@@ -14,16 +14,16 @@
 #
 # Skrypt pyta o wartości i niczego nie wypisuje na ekran ani do historii powłoki.
 #
-# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK
+# Parametry instalacji (opcjonalne; domyślnie produkcja ns341156): NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK
 # i NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK — pliki sekretów, te same, które czyta aplikacja,
 # NEXUS_ENV_PLIK — plik środowiska usług, do którego trafiają wpisy.
 
 set -euo pipefail
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-KLUCZ_PLIK="${NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK:-$KORZEN/dane/app/stripe-klucz}"
-WEBHOOK_PLIK="${NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK:-$KORZEN/dane/app/stripe-webhook}"
-ENV_PLIK="${NEXUS_ENV_PLIK:-$KORZEN/.env}"
+KONFIGURACJA=/danaco/nexus/aplikacja/produkcja/konfiguracja
+KLUCZ_PLIK="${NEXUS_PLATNOSCI_STRIPE_KLUCZ_PLIK:-$KONFIGURACJA/stripe-klucz}"
+WEBHOOK_PLIK="${NEXUS_PLATNOSCI_WEBHOOK_SEKRET_PLIK:-$KONFIGURACJA/stripe-webhook}"
+ENV_PLIK="${NEXUS_ENV_PLIK:-$KONFIGURACJA/nexus.env}"
 
 czytaj_tajne() {
   local zmienna="$1" pytanie="$2" wartosc=""
@@ -69,7 +69,7 @@ zapisz_sekret() {
 zapisz_sekret "$KLUCZ_PLIK" "$KLUCZ"
 zapisz_sekret "$WEBHOOK_PLIK" "$WEBHOOK"
 
-# Wpisy w `.env` idą przez plik tymczasowy: przerwany zapis nie zostawia okrojonego
+# Wpisy w pliku środowiska idą przez plik tymczasowy: przerwany zapis nie zostawia okrojonego
 # środowiska, na którym usługa nie wstanie.
 ustaw_env() {
   local nazwa="$1" wartosc="$2" tmp

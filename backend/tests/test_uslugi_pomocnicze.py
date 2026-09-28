@@ -1,14 +1,12 @@
-"""Szablony usług pomocniczych dla ns341156 obok plików czytanych na żywo przez ns3066572.
+"""Szablony usług pomocniczych (pg_hba.conf, valkey.conf, config.yaml Qdranta, Caddyfile chmury,
+ustawienia PHP chmury) i skrypty chmury.
 
-Usługi serwera ns3066572 czytają pg_hba.conf, valkey.conf, config.yaml Qdranta, Caddyfile
-i ustawienia PHP chmury wprost z drzewa roboczego, a PostgreSQL, Valkey i Qdrant nie rozwijają
-zmiennych. Te pliki zostają więc gotowe, a szablony (``*.szablon``) leżą obok. Szablon
-z wartościami ns3066572 ma dawać bajt w bajt dzisiejszy plik — zmiana jednego bez drugiego
-rozjechałaby serwery — a z wartościami ns341156 układ nowego serwera: konto danaco-nexus
-i dane w /danaco/nexus/aplikacja/produkcja/dane.
+PostgreSQL, Valkey i Qdrant nie rozwijają zmiennych, więc instalacja renderuje szablony
+(``*.szablon``) z wartościami serwera ns341156 do ``konfiguracja/`` produkcji: konto danaco-nexus
+i dane w /danaco/nexus/aplikacja/produkcja/dane. Repozytorium nie trzyma gotowych plików.
 
-``deploy/chmura/occ.sh`` woła Nexus przy zakładaniu kont chmury. Bez parametrów ma działać jak
-dziś na ns3066572, z parametrami — na koncie i w katalogach nowego serwera.
+``deploy/chmura/occ.sh`` woła Nexus przy zakładaniu kont chmury. Bez parametrów działa na koncie
+i w katalogach produkcji ns341156, z parametrami — w podanych.
 """
 
 from __future__ import annotations
@@ -34,7 +32,7 @@ RENDERER = DEPLOY / "serwer" / "renderuj.py"
 WARTOSCI = DEPLOY / "serwer" / "wartosci"
 OCC = DEPLOY / "chmura" / "occ.sh"
 FRANKENPHP = sciezka_programu("frankenphp", "frankenphp")
-#: Szablon → plik, który usługa serwera ns3066572 czyta na żywo (ścieżki względem deploy/).
+#: Szablon → plik w ``konfiguracja/`` produkcji, który czyta usługa (względem deploy/ i konfiguracja/).
 SZABLONY = {
     "postgres/pg_hba.conf.szablon": "postgres/pg_hba.conf",
     "valkey/valkey.conf.szablon": "valkey/valkey.conf",
@@ -67,8 +65,11 @@ def _renderuj(*argumenty: str | Path) -> subprocess.CompletedProcess[str]:
 
 
 @pytest.mark.parametrize(("szablon", "plik"), sorted(SZABLONY.items()))
-def test_wartosci_ns3066572_daja_plik_czytany_dzis_przez_usluge(szablon: str, plik: str) -> None:
-    assert _wynik(szablon, "ns3066572").encode("utf-8") == (DEPLOY / plik).read_bytes()
+def test_repozytorium_trzyma_tylko_szablony(szablon: str, plik: str) -> None:
+    """Gotowe pliki powstają w konfiguracja/ serwera, nie w repozytorium."""
+    assert (DEPLOY / szablon).is_file()
+    assert not (DEPLOY / plik).exists(), plik
+    assert sorted(p.name for p in WARTOSCI.iterdir()) == ["ns341156.txt"]
 
 
 @pytest.mark.parametrize("szablon", sorted(SZABLONY))
@@ -96,11 +97,11 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
     ]
 
 
-def test_kazde_ustawienie_php_chmury_ma_szablon() -> None:
-    """PHP wczytuje każdy plik *.ini z katalogu — plik bez szablonu nie trafiłby na ns341156."""
-    ini = {sciezka.name for sciezka in (DEPLOY / "chmura" / "php").iterdir()}
+def test_kazdy_szablon_php_chmury_trafia_do_instalacji() -> None:
+    """PHP wczytuje każdy plik *.ini z katalogu — instalacja renderuje każdy szablon z php.szablon/."""
+    szablony = {f"chmura/php.szablon/{p.name}" for p in (DEPLOY / "chmura" / "php.szablon").iterdir()}
 
-    assert {f"chmura/php.szablon/{nazwa}.szablon" for nazwa in ini} <= set(SZABLONY)
+    assert szablony and szablony <= set(SZABLONY)
 
 
 def test_symbol_bez_wartosci_zatrzymuje_renderowanie() -> None:
@@ -167,9 +168,9 @@ def _srodowisko_occ(programy: Path | None = None, **parametry: str) -> dict[str,
     return srodowisko
 
 
-@pytest.mark.skipif(_biezace_konto() == "danaco-serwis", reason="konto usługi uruchomiłoby prawdziwy occ")
-def test_occ_bez_parametrow_przechodzi_na_konto_danaco_serwis(tmp_path: Path) -> None:
-    """Jak dziś na ns3066572: z innego konta sudo na danaco-serwis, bez dodatkowego env."""
+@pytest.mark.skipif(_biezace_konto() == "danaco-nexus", reason="konto usługi uruchomiłoby prawdziwy occ")
+def test_occ_bez_parametrow_przechodzi_na_konto_danaco_nexus(tmp_path: Path) -> None:
+    """Bez parametrów: z innego konta sudo na konto usług danaco-nexus, bez dodatkowego env."""
     programy, zapis = _atrapa_sudo(tmp_path)
     srodowisko = _srodowisko_occ(programy)
     assert shutil.which("sudo", path=srodowisko["PATH"]) == str(programy / "sudo")
@@ -177,11 +178,11 @@ def test_occ_bez_parametrow_przechodzi_na_konto_danaco_serwis(tmp_path: Path) ->
     wynik = subprocess.run([str(OCC), "status"], env=srodowisko, capture_output=True, text=True, check=False)
 
     assert wynik.returncode == 0, wynik.stderr
-    assert zapis.read_text(encoding="utf-8").splitlines() == ["-u", "danaco-serwis", str(OCC), "status"]
+    assert zapis.read_text(encoding="utf-8").splitlines() == ["-u", "danaco-nexus", str(OCC), "status"]
 
 
 def test_occ_przekazuje_przez_sudo_ustawione_parametry(tmp_path: Path) -> None:
-    """sudo czyści środowisko — bez przekazania wprost parametry nowego serwera by przepadły."""
+    """sudo czyści środowisko — bez przekazania wprost podane parametry by przepadły."""
     programy, zapis = _atrapa_sudo(tmp_path)
     parametry = {
         "NEXUS_CHMURA_KONTO": "konto-testowe-occ",
@@ -286,7 +287,7 @@ def _zainstaluj_konfiguracje(konfiguracja: Path) -> subprocess.CompletedProcess[
 
 
 def test_instalacja_renderuje_konfiguracje_uslug_do_katalogu_konfiguracji(tmp_path: Path) -> None:
-    """Nowy układ: jednostki czytają pliki usług z konfiguracja/, więc instalacja je tam renderuje."""
+    """Jednostki czytają pliki usług z konfiguracja/, więc instalacja je tam renderuje."""
     konfiguracja = tmp_path / "konfiguracja"
 
     wynik = _zainstaluj_konfiguracje(konfiguracja)
@@ -341,7 +342,7 @@ def _frankenphp_konfiguracji() -> Path | None:
 def test_konfiguracja_chmury_nie_instaluje_na_przeniesionej_instancji(
     tmp_path: Path, instalacja: str, occ_dziala: bool, przeniesiona: bool
 ) -> None:
-    """config.php ze starego serwera: kod 3 przed krokiem bazy (bez nowego db-haslo), bez instalacji."""
+    """config.php z innymi katalogami: kod 3 przed krokiem bazy (bez nowego db-haslo), bez instalacji."""
     katalog = tmp_path / "nextcloud"
     (katalog / "nextcloud" / "config").mkdir(parents=True)
     if occ_dziala:
@@ -371,7 +372,7 @@ def test_konfiguracja_chmury_nie_instaluje_na_przeniesionej_instancji(
 
     if przeniesiona:
         assert wynik.returncode == 3, wynik.stdout[-1000:] + wynik.stderr[-1000:]
-        assert "deploy/serwer/przenies-chmure.sh" in wynik.stderr
+        assert "popraw datadirectory i dbhost" in wynik.stderr
         assert "== Baza danych" not in wynik.stdout
         assert not (katalog / "db-haslo").exists(), "krok bazy ruszył mimo przeniesionej instancji"
     else:
@@ -381,12 +382,12 @@ def test_konfiguracja_chmury_nie_instaluje_na_przeniesionej_instancji(
         assert (katalog / "db-haslo").exists()
 
 
-def _parametry_nowego_ukladu(**wartosci: str) -> dict[str, dict[str, str]]:
+def _parametry_instalacji(**wartosci: str) -> dict[str, dict[str, str]]:
     """Tablice PARAMETRY_CLI i PARAMETRY_CHMURY z deploy/instalacja.sh przy podanych wartościach."""
     skrypt = (
         "set -euo pipefail\n"
         + "".join(f"{nazwa}={wartosc}\n" for nazwa, wartosc in wartosci.items())
-        + f"eval \"$(sed -n '/^# Skrypty pomocnicze nowego układu/,/^fi$/p' {INSTALACJA})\"\n"
+        + f"eval \"$(sed -n '/^# Skrypty pomocnicze dostają/,/NEXUS_CHMURA_PHP_INI=/p' {INSTALACJA})\"\n"
         'printf "CLI %s\\n" "${PARAMETRY_CLI[@]}"\n'
         'printf "CHMURA %s\\n" "${PARAMETRY_CHMURY[@]}"\n'
     )
@@ -408,14 +409,13 @@ def _parametry_nowego_ukladu(**wartosci: str) -> dict[str, dict[str, str]]:
 
 @pytest.mark.parametrize("uzytkownicy", ["/danaco/uzytkownicy", ""])
 def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkownicy: str) -> None:
-    """W2-19 kryteria 1 i 4: parametry nowego układu pod nazwami, które czytają skrypty pomocnicze.
+    """Parametry instalacji pod nazwami, które czytają skrypty pomocnicze.
 
-    Bez któregokolwiek z nich deploy/nexus-cli.sh albo deploy/chmura/*.sh po cichu wraca do konta
-    i ścieżek starego serwera.
+    Bez któregokolwiek z nich deploy/nexus-cli.sh albo deploy/chmura/*.sh po cichu wraca do
+    swoich wartości domyślnych, a te nie muszą zgadzać się z NEXUS_KONTO czy NEXUS_DANE instalacji.
     """
     dane = "/danaco/nexus/aplikacja/produkcja/dane"
-    tablice = _parametry_nowego_ukladu(
-        UKLAD="nowy",
+    tablice = _parametry_instalacji(
         USLUGA_UZYTKOWNIK="danaco-nexus",
         WYDANIE_PRODUKCJI="/danaco/nexus/aplikacja/produkcja/biezaca",
         ENV_WSPOLNE="/k/nexus.env",
@@ -445,12 +445,50 @@ def test_instalacja_przekazuje_skryptom_chmury_i_cli_komplet_parametrow(uzytkown
 
 
 def test_instalacja_buduje_wydanie_z_katalogiem_aplikacji_i_path_uslug() -> None:
-    """W2-19 kryterium 5: bramka buduje wersję w aplikacja/wersje i sprawdza programy PATH usług."""
+    """Bramka pierwszego wydania buduje wersję w aplikacja/wersje i sprawdza programy PATH usług."""
     tekst = INSTALACJA.read_text(encoding="utf-8")
     assert re.search(
         r'NEXUS_APLIKACJA_DIR="\$APLIKACJA" NEXUS_PATH_USLUGI="\$PATH_USLUGI" deploy/wydania/zbuduj\.sh',
         tekst,
-    ), "instalacja nowego układu woła zbuduj.sh bez NEXUS_APLIKACJA_DIR i NEXUS_PATH_USLUGI"
+    ), "instalacja woła zbuduj.sh bez NEXUS_APLIKACJA_DIR i NEXUS_PATH_USLUGI"
     assert re.search(r'\[ ! -d "\$APLIKACJA/wersje/\$ZNACZNIK" \]', tekst)
     zbuduj = (DEPLOY / "wydania" / "zbuduj.sh").read_text(encoding="utf-8")
     assert "NEXUS_APLIKACJA_DIR" in zbuduj and "NEXUS_PATH_USLUGI" in zbuduj
+
+
+def _wartosci_domyslne(skrypt: Path, od: str, do: str, nazwy: list[str]) -> dict[str, str]:
+    """Wartości zmiennych z bloku ``od``…``do`` skryptu wyliczone bez parametrów NEXUS_CHMURA_*."""
+    wypisz = "".join(f'printf "%s=%s\\n" {nazwa} "${nazwa}"\n' for nazwa in nazwy)
+    polecenie = f"set -euo pipefail\neval \"$(sed -n '/^{od}/,/^{do}/p' {skrypt})\"\n{wypisz}"
+    wynik = subprocess.run(
+        ["bash", "-c", polecenie], env=_srodowisko_occ(), capture_output=True, text=True, check=True
+    )
+    return dict(wiersz.split("=", 1) for wiersz in wynik.stdout.splitlines())
+
+
+def test_skrypty_chmury_bez_parametrow_biora_uklad_produkcji() -> None:
+    """Wartości domyślne occ.sh i konfiguracja.sh to katalogi produkcji ns341156, jak na serwerze."""
+    produkcja = "/danaco/nexus/aplikacja/produkcja"
+
+    assert _wartosci_domyslne(
+        OCC, "PRODUKCJA=", "TYMCZASOWE=", ["KONTO", "KATALOG", "PHP_INI", "TYMCZASOWE"]
+    ) == {
+        "KONTO": "danaco-nexus",
+        "KATALOG": f"{produkcja}/dane/nextcloud",
+        "PHP_INI": f"{produkcja}/konfiguracja/chmura/php",
+        "TYMCZASOWE": f"{produkcja}/dane/tmp",
+    }
+    assert _wartosci_domyslne(
+        KONFIGURACJA_CHMURY,
+        "PRODUKCJA=",
+        "PHP_INI=",
+        ["KONTO", "NC_KATALOG", "NC_DANE", "GNIAZDA", "PHP_INI"],
+    ) == {
+        "KONTO": "danaco-nexus",
+        "NC_KATALOG": f"{produkcja}/dane/nextcloud",
+        "NC_DANE": f"{produkcja}/uzytkownicy/chmura",
+        "GNIAZDA": f"{produkcja}/dane/run",
+        "PHP_INI": f"{produkcja}/konfiguracja/chmura/php",
+    }
+    tekst = KONFIGURACJA_CHMURY.read_text(encoding="utf-8")
+    assert 'TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$PRODUKCJA/konfiguracja/chmura-token}"' in tekst

@@ -4,20 +4,21 @@
 #   deploy/chmura/occ.sh user:resetpassword admin      # nowe hasło logowania do chmury
 #   deploy/chmura/occ.sh files:scan --all              # po ręcznym dodaniu plików na dysku
 #
-# Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ serwera ns3066572:
-#   NEXUS_CHMURA_KONTO    konto usługi,
-#   NEXUS_CHMURA_KATALOG  katalog Nextcloud z kodem w nextcloud/ (dane/nextcloud projektu),
-#   NEXUS_CHMURA_PHP_INI  katalog ustawień PHP (deploy/chmura/php),
-#   NEXUS_CHMURA_TMP      pliki tymczasowe (dane/tmp).
-# Nexus woła skrypt ze swoim środowiskiem (chmura_konta.occ_uslugi), więc na innym serwerze
-# parametry muszą być w środowisku usług API i procesu roboczego.
+# Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ produkcji ns341156
+# (/danaco/nexus/aplikacja/produkcja):
+#   NEXUS_CHMURA_KONTO    konto usługi [danaco-nexus],
+#   NEXUS_CHMURA_KATALOG  katalog Nextcloud z kodem w nextcloud/ [dane/nextcloud],
+#   NEXUS_CHMURA_PHP_INI  katalog ustawień PHP [konfiguracja/chmura/php],
+#   NEXUS_CHMURA_TMP      pliki tymczasowe [dane/tmp].
+# Nexus woła skrypt ze swoim środowiskiem (chmura_konta.occ_uslugi), więc inne wartości muszą
+# być w środowisku usług API i procesu roboczego (produkcja.env).
 set -euo pipefail
 
-PROJEKT=/danaco/projekty/danaco-nexus
-KONTO="${NEXUS_CHMURA_KONTO:-danaco-serwis}"
-KATALOG="${NEXUS_CHMURA_KATALOG:-$PROJEKT/dane/nextcloud}"
-PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PROJEKT/deploy/chmura/php}"
-TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PROJEKT/dane/tmp}"
+PRODUKCJA=/danaco/nexus/aplikacja/produkcja
+KONTO="${NEXUS_CHMURA_KONTO:-danaco-nexus}"
+KATALOG="${NEXUS_CHMURA_KATALOG:-$PRODUKCJA/dane/nextcloud}"
+PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PRODUKCJA/konfiguracja/chmura/php}"
+TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PRODUKCJA/dane/tmp}"
 if [ "$(id -un)" != "$KONTO" ]; then
     # sudo czyści środowisko, więc ustawione parametry przekazujemy wprost.
     polecenie=(sudo -u "$KONTO")
@@ -32,9 +33,8 @@ if [ "$(id -un)" != "$KONTO" ]; then
     fi
     exec "${polecenie[@]}" "$(readlink -f "${BASH_SOURCE[0]}")" "$@"
 fi
-# FrankenPHP Nexusa w /danaco/uslugi (ns341156) albo w starym układzie /danaco/programy.
+# FrankenPHP usług Nexusa (ten sam, na którym działa chmura).
 FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
-[ -x "$FRANKENPHP" ] || FRANKENPHP=/danaco/programy/frankenphp/frankenphp
 export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$KATALOG"
 cd "$KATALOG/nextcloud"
 exec "$FRANKENPHP" php-cli occ "$@"

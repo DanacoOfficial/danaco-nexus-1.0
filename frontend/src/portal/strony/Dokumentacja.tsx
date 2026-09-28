@@ -1,7 +1,7 @@
 // Dokumentacja: spis stron po lewej, treść wybranej strony po prawej.
 
 import { Markdown } from "../../components/Markdown";
-import { portalApi, type SkrotTresci } from "../api";
+import { dataPolska, portalApi, type SkrotTresci } from "../api";
 import { useZasob } from "../dane";
 import { artykul, okruszki, usePozycjonowanie } from "../seo";
 import { SCIEZKA } from "../../shell/route";
@@ -46,7 +46,8 @@ function TrescStrony({ slug }: { slug: string }) {
     tytul: pozycja?.seo?.meta_title || pozycja?.title || "Dokumentacja",
     opis: pozycja?.seo?.meta_description || pozycja?.excerpt || OPIS,
     sciezka: pozycja?.seo?.canonical || sciezka("dokumentacja", slug),
-    noindex: Boolean(pozycja?.seo?.noindex) || !pozycja,
+    // „noindex” tylko po 404 z serwera albo z decyzji redakcji (jak w `Wpis.tsx`).
+    noindex: Boolean(pozycja?.seo?.noindex) || zasob.brak,
     dane: pozycja
       ? [
           artykul({
@@ -84,6 +85,11 @@ function TrescStrony({ slug }: { slug: string }) {
         {pozycja.title}
       </h1>
       {pozycja.excerpt && <p className="mt-3 text-muted">{pozycja.excerpt}</p>}
+      {/* Data zmiany treści (import bez zmian jej nie przesuwa): czytelnik widzi, czy opis
+          odpowiada obecnej wersji — audyt SEO, raport 02, ustalenie 14. */}
+      <p className="mt-2 text-xs text-subtle">
+        <time dateTime={pozycja.updated_at}>Zaktualizowano {dataPolska(pozycja.updated_at)}</time>
+      </p>
       <div className="mt-6 max-w-prose">
         {pozycja.body ? <Markdown text={pozycja.body} proza /> : <Komunikat tekst="Ta strona powstaje. Zanim się ukaże, odpowiemy na pytanie pocztą: support@danaco-nexus.pl." />}
       </div>

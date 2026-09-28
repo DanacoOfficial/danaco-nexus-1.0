@@ -1,0 +1,98 @@
+# WDROŻONY 28.09.2026 23:12 UTC (Z31; kopia sprzed zmiany: /danaco/nexus/aplikacja/kopie-caddy-20260928-z31/). Etap 4 planu rozdziału:
+# domena główna podaje witrynę statyczną, a ścieżki aplikacji nadal trafiają do aplikacji.
+# Zadania Z29 (pełna lista ścieżek aplikacji) i Z30 (plan cofnięcia) planu wdrożenia SEO.
+#
+# Ten blok ZASTĘPUJE blok „danaco-nexus.pl { … }” w danaco-nexus.caddy; pozostałe bloki tamtego
+# pliku (fragmenty nagłówków, test., api., www, cloud.) zostają bez zmian.
+#
+# Ścieżki aplikacji idą przez reverse_proxy, nie przez przekierowanie: klienci Windows, Android
+# i rozszerzenie mają zapisany adres danaco-nexus.pl, a nagłówek Authorization ginie przy
+# przekierowaniu (plan rozdziału, ryzyka). Przejście klientów na app. to etap 5.
+#
+# Witryna stoi w ostatnim handle, nie na poziomie bloku. Próba na przedsionku 28.09.2026
+# (/danaco/nexus/skille-robocze/proba-domeny/RAPORT.md) pokazała, że import na poziomie bloku
+# nadpisywał nagłówki aplikacji (Permissions-Policy bez mikrofonu — dyktowanie, X-Frame-Options,
+# Referrer-Policy, podwójne Cache-Control zasobów) i zapętlał przekierowania /s/… (aplikacja
+# dopisuje ukośnik, reguła witryny go zdejmuje). Fragment witryny od wersji bced2b7 nie ma
+# handle_errors i działa wewnątrz handle.
+#
+# Przełączenie (Z31):
+#   1. kopia dzisiejszego pliku poza /etc/caddy:
+#      sudo cp -p /etc/caddy/witryny/danaco-nexus.caddy /danaco/nexus/aplikacja/kopie-caddy-<data>/danaco-nexus.caddy
+#   2. w /etc/caddy/witryny/danaco-nexus.caddy blok danaco-nexus.pl zamieniony na blok z tego pliku
+#   3. sudo -u caddy /danaco/uslugi/caddy/caddy validate --config /etc/caddy/Caddyfile,
+#      potem sudo systemctl reload danaco-caddy
+#   4. kontrola: 70 adresów z dowody/01-migracja-adresow.csv → 200 albo jedno 301 na 200 (Z29),
+#      /api/auth/me → 401 JSON z aplikacji, /zaloguj i /wyprobuj → interfejs aplikacji,
+#      /portal/blog/plany-nexusa → strona witryny, /robots.txt i /sitemap.xml → pliki witryny,
+#      nagłówki aplikacji bez zmian (Permissions-Policy z microphone=(self), jedno Cache-Control
+#      zasobów /assets/*), /s/<adres> bez pętli, /404 → 404, plik klucza IndexNow → 200.
+#      Skrypt: /danaco/nexus/skille-robocze/proba-domeny/etap4-test-proba.sh (adres bloku w zmiennej B).
+# Cofnięcie (Z30): przywrócenie kopii z punktu 1, walidacja i reload — aplikacja nadal podaje
+# wszystkie dawne strony portalu, więc powrót nie gubi adresów. W pierwszych tygodniach
+# przekierowania 301 witryny idą z „no-cache”, więc cofnięcie działa od razu.
+# Próba przełączenia i cofnięcia najpierw na test. (przedsionek witryny + przedsionek aplikacji).
+
+danaco-nexus.pl {
+	import danaco-nexus-naglowki
+	encode zstd gzip
+	request_body {
+		max_size 2GB
+	}
+	log {
+		output file /var/log/caddy/danaco-nexus.access.log {
+			roll_size 50MiB
+			roll_keep 60
+			roll_keep_for 720h
+		}
+	}
+
+	# Ścieżki aplikacji (Z29): konto, logowanie, API, interfejs aplikacji i jego zasoby, PWA,
+	# pobieranie, strony klientów (/s/* — decyzja otwarta planu rozdziału; do niej zostają
+	# w aplikacji). Poza indeksem jak dziś. /start należy do witryny (301 na /nexus z jej mapy).
+	@aplikacja path /api/* /zaloguj* /wyprobuj* /czat* /c/* /m/* /pobierz/* /share-target /portal/konto* /portal/panel* /portal/admin* /portal/szukaj* /portal/s /portal/s/* /s/* /assets/* /screenshots/* /sw.js /workbox-* /manifest.webmanifest /og.png /icons/* /marka/e-mail/*
+	@panel {
+		path /
+		query widok=panel
+	}
+	@zamkniete path /api/* /zaloguj* /c/* /m/* /pobierz/* /share-target /portal/konto* /portal/panel* /portal/admin* /portal/szukaj* /s/*
+	header @zamkniete X-Robots-Tag "noindex, nofollow"
+
+	# Obrazy i kroje wiadomości e-mail — jak dziś (wersjonowane, CORS dla klientów poczty).
+	@marka_email path /marka/e-mail/*
+	header @marka_email {
+		Cache-Control "public, max-age=31536000, immutable"
+		Access-Control-Allow-Origin "*"
+		defer
+	}
+
+	redir /cloud https://cloud.danaco-nexus.pl/ 302
+	redir /chmura https://cloud.danaco-nexus.pl/ 302
+
+	# Klucz IndexNow (SEO Z1). Ten sam plik jest w wersji witryny (public/); handle przed witryną
+	# zostaje, żeby klucz przeżył każdą zmianę wersji witryny.
+	handle /36c2901183302bd2084a3bc50df7f324.txt {
+		respond "36c2901183302bd2084a3bc50df7f324" 200
+	}
+	handle @aplikacja {
+		reverse_proxy 127.0.0.1:8930 {
+			flush_interval -1
+			transport http {
+				read_timeout 30m
+				write_timeout 30m
+			}
+		}
+	}
+	handle @panel {
+		reverse_proxy 127.0.0.1:8930
+	}
+
+	# Witryna: wersja produkcyjna przez dowiązanie (wydania witryny przestawiają je bez przeładowania
+	# Caddy; nowa mapa przekierowań wymaga przeładowania — patrz witryna.szablon.caddy). Ostatni
+	# handle bez dopasowania: nagłówki, przekierowania i strona błędu witryny dotyczą tylko jej stron.
+	# Z30: przekierowania 301 witryny mają „Cache-Control: no-cache” (@strony w szablonie), więc
+	# cofnięcie działa od razu, bez czekania na pamięć przeglądarek.
+	handle {
+		import /danaco/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco/nexus/witryna/produkcja/biezaca/strona
+	}
+}

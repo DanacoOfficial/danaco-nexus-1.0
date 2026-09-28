@@ -164,8 +164,8 @@ Blok `# --- moduł agenci ---` w `backend/nexus/config.py` i `.env.example`:
 
 Tryb `code` daje agentowi Bash. Ograniczenia:
 
-1. usługa działa jako `danaco-serwis` z `ProtectSystem=strict`, `ProtectHome`,
-   `NoNewPrivileges` – zapis tylko w `dane/`,
+1. usługa działa jako `danaco-nexus` z `ProtectSystem=strict`, `ProtectHome`,
+   `NoNewPrivileges` – zapis tylko w danych, logach i danych kont etapu,
 2. katalog roboczy i `--add-dir` to katalog projektu; `acceptEdits` akceptuje edycje
    w katalogach roboczych, a działania wymagające zgody (według zasad Claude Code m.in.
    zapis poza katalogami roboczymi) są odrzucane, bo zgody są wyłączone

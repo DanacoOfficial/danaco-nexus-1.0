@@ -10,16 +10,14 @@ set -euo pipefail
 TEST="$(cd "$1" && pwd)"
 PORT="${2:-18913}"
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-# Node i przeglądarki Playwright w układzie /danaco/programy według dziedzin (ns341156) albo
-# w starym (pary zgodne z backend/nexus/sciezki_programow.py; pilnuje test_sciezki_programow).
+# Node i przeglądarki Playwright z /danaco/programy (katalogi zgodne z
+# backend/nexus/sciezki_programow.py; pilnuje test_sciezki_programow).
 NODE_BIN=/danaco/programy/kod/node/bin
-[[ -d "$NODE_BIN" ]] || NODE_BIN=/danaco/programy/node/bin
 PRZEGLADARKI=/danaco/programy/web/playwright
-[[ -d "$PRZEGLADARKI" ]] || PRZEGLADARKI=/danaco/programy/playwright
 export PATH="$NODE_BIN:$PATH"
 export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$PRZEGLADARKI}"
 export NEXUS_E2E_TMP="$TEST"
-export npm_config_cache="${npm_config_cache:-/danaco/projekty/danaco-nexus/.cache/npm}"
+export npm_config_cache="${npm_config_cache:-/danaco/cache/npm}"
 
 "$REPO/extension/buduj.sh" "$TEST/out"
 

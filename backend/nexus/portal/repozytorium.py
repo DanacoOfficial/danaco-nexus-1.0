@@ -172,17 +172,32 @@ async def wolny_slug(
 
 
 def _uzupelnij(record: PortalContent, dane: DaneTresci, teraz: datetime) -> PortalContent:
+    zajawka = tresc.zajawka(dane.excerpt, dane.body)
+    # Data zmiany mówi czytelnikowi i wyszukiwarce (``lastmod`` w mapie witryny, ``dateModified``),
+    # kiedy zmieniła się **treść**. Ponowne wczytanie tych samych plików albo zapis bez zmian
+    # przesuwał ją dotąd na chwilę operacji, więc wszystkie pozycje miały tę samą, świeżą datę.
+    zmiana_tresci = (
+        record.title != dane.title
+        or record.excerpt != zajawka
+        or record.body != dane.body
+        or (record.author or "") != dane.author
+        or list(record.tags or []) != list(dane.tags)
+        or dict(record.seo or {}) != dict(dane.seo)
+        or record.slug != dane.slug
+        or record.kind != dane.kind
+    )
     record.kind = dane.kind
     record.slug = dane.slug
     record.title = dane.title
-    record.excerpt = tresc.zajawka(dane.excerpt, dane.body)
+    record.excerpt = zajawka
     record.body = dane.body
     record.author = dane.author
     record.tags = dane.tags
     record.seo = dane.seo
     record.position = dane.position
     record.search_text = tresc.tekst_wyszukiwania(dane.title, record.excerpt, dane.body, dane.tags)
-    record.updated_at = teraz
+    if zmiana_tresci:
+        record.updated_at = teraz
     if dane.status != record.status:
         record.status = dane.status
         record.published_at = teraz if dane.status == "opublikowany" else None

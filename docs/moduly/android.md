@@ -35,7 +35,7 @@ szkice odpowiedzi na SMS i lokalne powiadomienia.
 ```
 android/
 ├── package.json, capacitor.config.json, www/       projekt Capacitor (server.url = https://danaco-nexus.pl)
-├── scripts/ikony.py                                ikony mipmap z logo/pwa
+├── scripts/ikony.py                                ikony mipmap z marka/logo/pwa
 ├── scripts/test-mostek.mjs                         testy skryptów wstrzykiwanych do WebView (Node)
 └── android/app/src/main/
     ├── assets/nexus/most.js                        mostek okna głównego (klucz, zadania, window.nexusAndroid)
@@ -125,11 +125,11 @@ wyłączone (klucz urządzenia nie opuszcza telefonu).
 
 ## Budowa APK
 
-Odtwarzalna budowa na serwerze (instaluje JDK 21 i Android SDK w katalogu projektu przy pierwszym
+Odtwarzalna budowa na serwerze (instaluje JDK 21 i Android SDK w `/danaco/programy/kod` przy pierwszym
 uruchomieniu, potem: `npm ci`, `cap sync`, testy, lint, `assembleRelease`, weryfikacja podpisu):
 
 ```bash
-cd /danaco/projekty/danaco-nexus
+cd /danaco/nexus/repozytorium
 deploy/android/buduj-apk.sh            # wynik: .tmp/android/out/nexus-android.apk
 deploy/android/buduj-apk.sh --bez-testow
 ```

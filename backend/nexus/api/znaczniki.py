@@ -38,17 +38,23 @@ class Znaczniki:
 #: dwa źródła, bo robot dostaje HTML z serwera, a przeglądarka podmienia znaczniki sama.
 #: Zgodność pilnuje test ``test_znaczniki``.
 STALE: dict[str, Znaczniki] = {
+    # „/start” to ta sama strona produktu co korzeń witryny: kanoniczny i og:url wskazują „/”,
+    # żeby sygnały nie rozchodziły się między dwa adresy (tak samo robi ``frontend/src/seo.ts``).
     "/start": Znaczniki(
         "Danaco Nexus — osobisty asystent AI do pracy i domu",
         "Powiedz, co ma powstać. Nexus dobiera narzędzia, wykonuje pracę i oddaje gotowy plik: "
         "dokumenty, zdjęcia, nagrania, strony i poczta w jednym miejscu.",
-        "/start",
+        "/",
     ),
+    # Otwarcie „/wyprobuj” zakłada konto próbne, a robot bez skryptów widzi tam tylko komunikat —
+    # adres jest poza mapą witryny i poza indeksem. Stroną docelową dla wyszukiwań „bez
+    # rejestracji” jest wpis ``/portal/blog/konto-probne``.
     "/wyprobuj": Znaczniki(
         "Wypróbuj Danaco Nexus bez rejestracji",
         "Otwiera się pełna aplikacja na koncie próbnym — bez karty, bez zakładania konta. "
         "Rozmowy i pliki znikają razem z kontem próbnym.",
         "/wyprobuj",
+        indeksuj=False,
     ),
     "/portal": Znaczniki(
         "Danaco Nexus — asystent AI dla firm i osób prywatnych",
@@ -171,6 +177,31 @@ def sciezka_tresci(sciezka: str) -> tuple[str, str] | None:
     return rodzaj, czesci[2]
 
 
+MARKA = "Danaco Nexus"
+
+
+def z_marka(tytul: str) -> str:
+    """Tytuł strony z marką po półpauzie — chyba że redakcja wpisała ją już w tytule SEO.
+
+    Ta sama reguła działa w przeglądarce (``frontend/src/portal/seo.ts``), więc robot bez
+    skryptów i przeglądarka widzą ten sam tytuł, bez podwójnego „— Danaco Nexus”.
+    """
+    tytul = tytul.strip()
+    return tytul if MARKA in tytul else f"{tytul} — {MARKA}"
+
+
+def skroc_opis(tekst: str, limit: int = 300) -> str:
+    """Opis przycięty na granicy słowa z wielokropkiem (zamiast w połowie wyrazu)."""
+    tekst = " ".join(tekst.split())
+    if len(tekst) <= limit:
+        return tekst
+    ucinek = tekst[: limit - 1]
+    spacja = ucinek.rfind(" ")
+    if spacja > limit // 2:
+        ucinek = ucinek[:spacja]
+    return ucinek.rstrip(" ,;:—–-") + "…"
+
+
 def _meta(dokument: str, rodzaj: str, nazwa: str, wartosc: str) -> str:
     """Podmienia zawartość znacznika meta albo dokłada go przed ``</head>``."""
     wzorzec = re.compile(
@@ -209,4 +240,4 @@ def zastosuj(dokument: str, znaczniki: Znaczniki, adres_bazowy: str) -> str:
     return wynik.replace("</head>", f"  {nowy_kanoniczny}\n</head>", 1)
 
 
-__all__ = ["SEKCJE_TRESCI", "STALE", "Znaczniki", "sciezka_tresci", "zastosuj"]
+__all__ = ["SEKCJE_TRESCI", "STALE", "Znaczniki", "sciezka_tresci", "skroc_opis", "z_marka", "zastosuj"]

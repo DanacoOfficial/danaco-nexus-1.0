@@ -3,6 +3,8 @@
 #   api.danaco-nexus.pl    → samo API (integracje)
 #   cloud.danaco-nexus.pl  → Nextcloud na FrankenPHP (127.0.0.1:8940)
 # Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta.
+# Surowe dzienniki dostępu (z adresami IP) najwyżej 30 dni — decyzja D7 z 28.09.2026; agregaty bez IP
+# (deploy/seo/agregaty_dziennika.py) zostają dłużej.
 
 (danaco-nexus-naglowki) {
 	header {
@@ -22,9 +24,6 @@
 
 danaco-nexus.pl {
 	import danaco-nexus-naglowki
-	# Ekrany za logowaniem, pobieranie i API poza indeksem; strona produktu („/”) indeksowana.
-	@zamkniete path /api/* /zaloguj* /c/* /m/* /pobierz/* /share-target
-	header @zamkniete X-Robots-Tag "noindex, nofollow"
 	encode zstd gzip
 	request_body {
 		max_size 2GB
@@ -32,28 +31,58 @@ danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus.access.log {
 			roll_size 50MiB
-			roll_keep 10
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
-	# Obrazy i kroje wiadomości e-mail: katalog wersjonowany (v1, v2…), więc treść pod adresem
-	# się nie zmienia; kroje czytają też klienci poczty w przeglądarce, stąd CORS. „defer”, bo
-	# aplikacja podaje dla materiałów krótszy Cache-Control, który inaczej by wygrał.
+
+	# Ścieżki aplikacji (Z29): konto, logowanie, API, interfejs aplikacji i jego zasoby, PWA,
+	# pobieranie, strony klientów (/s/* — decyzja otwarta planu rozdziału; do niej zostają
+	# w aplikacji). Poza indeksem jak dziś. /start należy do witryny (301 na /nexus z jej mapy).
+	@aplikacja path /api/* /zaloguj* /wyprobuj* /czat* /c/* /m/* /pobierz/* /share-target /portal/konto* /portal/panel* /portal/admin* /portal/szukaj* /portal/s /portal/s/* /s/* /assets/* /screenshots/* /sw.js /workbox-* /manifest.webmanifest /og.png /icons/* /marka/e-mail/*
+	@panel {
+		path /
+		query widok=panel
+	}
+	@zamkniete path /api/* /zaloguj* /c/* /m/* /pobierz/* /share-target /portal/konto* /portal/panel* /portal/admin* /portal/szukaj* /s/*
+	header @zamkniete X-Robots-Tag "noindex, nofollow"
+
+	# Obrazy i kroje wiadomości e-mail — jak dziś (wersjonowane, CORS dla klientów poczty).
 	@marka_email path /marka/e-mail/*
 	header @marka_email {
 		Cache-Control "public, max-age=31536000, immutable"
 		Access-Control-Allow-Origin "*"
 		defer
 	}
-	# Krótkie przejście z domeny głównej do chmury (sesja przechodzi dzięki SSO).
+
 	redir /cloud https://cloud.danaco-nexus.pl/ 302
 	redir /chmura https://cloud.danaco-nexus.pl/ 302
-	reverse_proxy 127.0.0.1:8930 {
-		# Strumień zdarzeń zadań (SSE) wymaga natychmiastowego przekazywania danych.
-		flush_interval -1
-		transport http {
-			read_timeout 30m
-			write_timeout 30m
+
+	# Klucz IndexNow (SEO Z1). Ten sam plik jest w wersji witryny (public/); handle przed witryną
+	# zostaje, żeby klucz przeżył każdą zmianę wersji witryny.
+	handle /36c2901183302bd2084a3bc50df7f324.txt {
+		respond "36c2901183302bd2084a3bc50df7f324" 200
+	}
+	handle @aplikacja {
+		reverse_proxy 127.0.0.1:8930 {
+			flush_interval -1
+			transport http {
+				read_timeout 30m
+				write_timeout 30m
+			}
 		}
+	}
+	handle @panel {
+		reverse_proxy 127.0.0.1:8930
+	}
+
+	# Witryna: wersja produkcyjna przez dowiązanie (wydania witryny przestawiają je bez przeładowania
+	# Caddy; nowa mapa przekierowań wymaga przeładowania — patrz witryna.szablon.caddy). Ostatni
+	# handle bez dopasowania: nagłówki, przekierowania i strona błędu witryny dotyczą tylko jej stron.
+	# Z30: przekierowania 301 witryny mają „Cache-Control: no-cache” (@strony w szablonie), więc
+	# cofnięcie działa od razu, bez czekania na pamięć przeglądarek.
+	handle {
+		import /danaco/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco/nexus/witryna/produkcja/biezaca/strona
 	}
 }
 
@@ -63,7 +92,11 @@ test.danaco-nexus.pl {
 	import danaco-nexus-naglowki
 	header X-Robots-Tag "noindex, nofollow, noarchive"
 	respond /robots.txt 200 {
-		body "User-agent: *\nDisallow: /\n"
+		body <<ROBOTS
+			User-agent: *
+			Disallow: /
+
+			ROBOTS
 	}
 	# Hasło obowiązuje wszystkich poza samym serwerem: sprawdzanie wydania przeglądarką
 	# uruchomioną lokalnie nie ma jak wypełnić okienka Basic Auth, a ruch z 127.0.0.1
@@ -79,7 +112,8 @@ test.danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus-przedsionek.access.log {
 			roll_size 20MiB
-			roll_keep 5
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
 	reverse_proxy 127.0.0.1:8950 {
@@ -102,7 +136,8 @@ api.danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus-api.access.log {
 			roll_size 50MiB
-			roll_keep 10
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
 	# Samo API (integracje, automatyzacje); interfejs i PWA działają pod domeną główną.
@@ -116,12 +151,20 @@ api.danaco-nexus.pl {
 			}
 		}
 	}
+	# Stałe (301), nie tymczasowe: wyszukiwarka ma przenieść adres na domenę główną, a nie
+	# trzymać api.… w indeksie jako osobnej kopii (audyt SEO 28.09.2026, raport 01, ustalenie 10).
 	handle {
-		redir https://danaco-nexus.pl{uri} 302
+		redir https://danaco-nexus.pl{uri} permanent
 	}
 }
 
 www.danaco-nexus.pl {
+	redir https://danaco-nexus.pl{uri} permanent
+}
+
+# http://www wprost na https://danaco-nexus.pl — bez tego bloku Caddy najpierw podnosił
+# http://www do https://www (308), a dopiero potem przekierowywał na domenę główną: dwa skoki.
+http://www.danaco-nexus.pl {
 	redir https://danaco-nexus.pl{uri} permanent
 }
 
@@ -133,7 +176,8 @@ cloud.danaco-nexus.pl {
 	log {
 		output file /var/log/caddy/danaco-nexus-chmura.access.log {
 			roll_size 50MiB
-			roll_keep 10
+			roll_keep 60
+			roll_keep_for 720h
 		}
 	}
 	route {

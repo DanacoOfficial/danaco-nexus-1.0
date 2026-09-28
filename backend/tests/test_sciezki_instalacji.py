@@ -1,8 +1,8 @@
-"""Ścieżki instalacji w ustawieniach: domyślnie jak na starym serwerze, nadpisywane zmiennymi.
+"""Ścieżki instalacji w ustawieniach: domyślnie układ serwera ns341156, nadpisywane zmiennymi.
 
-Stary serwer korzysta z wartości domyślnych wszędzie tam, gdzie jego konfiguracja nie podaje
-ścieżki wprost, więc zmiana którejś z nich przestawiłaby go po cichu przy najbliższym restarcie
-usług. Nowy serwer ma inny układ katalogów i podaje te ścieżki w konfiguracji etapu.
+Konfiguracja etapu nie musi podawać każdej ścieżki: skrypt occ bierze się z wersji stojącej na
+produkcji, a pliki kluczy z ``konfiguracja/`` etapu, obok jego katalogu danych — produkcja
+i przedsionek dostają każdy swoje bez osobnych wpisów.
 """
 
 from __future__ import annotations
@@ -36,15 +36,27 @@ def srodowisko(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
     return monkeypatch
 
 
-def test_bez_zmiennych_sciezki_sa_takie_jak_dotad(srodowisko: pytest.MonkeyPatch) -> None:
+def test_bez_zmiennych_sciezki_ukladu_serwera(srodowisko: pytest.MonkeyPatch) -> None:
     ustawienia = Settings()
 
     assert ustawienia.logi_dir == Path("dane/app/logs") == ustawienia.data_dir / "logs"
-    assert ustawienia.chmura_occ == Path("/danaco/projekty/danaco-nexus/deploy/chmura/occ.sh")
-    assert ustawienia.voice_google_key_file == Path("/danaco/projekty/danaco-nexus/dane/app/google-api-key")
-    assert ustawienia.research_semantic_scholar_key_file == Path(
-        "/danaco/projekty/danaco-nexus/dane/app/semantic-scholar-key"
-    )
+    assert ustawienia.chmura_occ == Path("/danaco/nexus/aplikacja/produkcja/biezaca/deploy/chmura/occ.sh")
+    assert ustawienia.voice_google_key_file == Path("dane/konfiguracja/google-api-key")
+    assert ustawienia.research_semantic_scholar_key_file == Path("dane/konfiguracja/semantic-scholar-key")
+
+
+@pytest.mark.parametrize("etap", ["produkcja", "przedsionek"])
+def test_klucze_etapu_w_jego_konfiguracji(srodowisko: pytest.MonkeyPatch, etap: str) -> None:
+    """Jak na serwerze: NEXUS_DATA_DIR=<etap>/dane, klucze w <etap>/konfiguracja."""
+    katalog = Path("/danaco/nexus/aplikacja") / etap
+    srodowisko.setenv("NEXUS_DATA_DIR", str(katalog / "dane"))
+
+    ustawienia = Settings()
+
+    assert ustawienia.voice_google_key_file == katalog / "konfiguracja" / "google-api-key"
+    assert ustawienia.research_semantic_scholar_key_file == katalog / "konfiguracja" / "semantic-scholar-key"
+    # Chmura jest jedna — occ zawsze z wersji produkcji.
+    assert ustawienia.chmura_occ == Path("/danaco/nexus/aplikacja/produkcja/biezaca/deploy/chmura/occ.sh")
 
 
 def test_dzienniki_ida_za_katalogiem_danych(srodowisko: pytest.MonkeyPatch, tmp_path: Path) -> None:

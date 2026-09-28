@@ -24,7 +24,8 @@ import {
 } from "./sekcje";
 import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { sciezka } from "../portal/trasy";
-import { HERO_FAKTY, PYTANIA } from "./tresc";
+import { HERO_FAKTY } from "./tresc";
+import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
 
@@ -154,10 +155,13 @@ function LukHero() {
 
 /** Dane strukturalne pytań i odpowiedzi (schema.org FAQPage) — LANDING_PAGE_SPEC, rozdz. 13. */
 function DanePytan() {
+  // Odpowiedź o cenie z kwotami z cennika serwera (`landing/ceny.ts`) — te dane czytają
+  // wyszukiwarki i asystenci AI, więc nie mogą mówić o cenach inaczej niż kasa.
+  const pytania = pytaniaZCenami(useCennikPubliczny());
   const dane = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: PYTANIA.map(({ pytanie, odpowiedz }) => ({
+    mainEntity: pytania.map(({ pytanie, odpowiedz }) => ({
       "@type": "Question",
       name: pytanie,
       acceptedAnswer: { "@type": "Answer", text: odpowiedz },

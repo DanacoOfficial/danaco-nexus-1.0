@@ -44,6 +44,32 @@ def test_dokłada_brakujące_znaczniki_przed_zamknieciem_head() -> None:
     assert wynik.count("</head>") == 1
 
 
+def test_start_wskazuje_korzen_jako_kanoniczny() -> None:
+    wynik = znaczniki.zastosuj(DOKUMENT, znaczniki.STALE["/start"], "https://danaco-nexus.pl")
+    assert 'rel="canonical" href="https://danaco-nexus.pl/"' in wynik
+    assert 'property="og:url" content="https://danaco-nexus.pl/"' in wynik
+
+
+def test_wyprobuj_poza_indeksem() -> None:
+    """Otwarcie „/wyprobuj” zakłada konto próbne — adres nie ma trafiać do wyników."""
+    wynik = znaczniki.zastosuj(DOKUMENT, znaczniki.STALE["/wyprobuj"], "https://danaco-nexus.pl")
+    assert "noindex" in wynik
+
+
+def test_marka_w_tytule_raz() -> None:
+    assert znaczniki.z_marka("Pierwsze uruchomienie") == "Pierwsze uruchomienie — Danaco Nexus"
+    tytul = "Skany faktur do arkusza: OCR po polsku — Danaco Nexus"
+    assert znaczniki.z_marka(tytul) == tytul
+
+
+def test_opis_ucinany_na_granicy_slowa() -> None:
+    krotki = "Krótki opis."
+    assert znaczniki.skroc_opis(krotki) == krotki
+    dlugi = "słowo " * 80
+    wynik = znaczniki.skroc_opis(dlugi, 100)
+    assert len(wynik) <= 100 and wynik.endswith("słowo…")
+
+
 def test_pozycja_z_noindex_nie_jest_indeksowana() -> None:
     pozycja = znaczniki.Znaczniki("Szkic", "Opis", "/portal/blog/szkic", indeksuj=False)
     wynik = znaczniki.zastosuj(DOKUMENT, pozycja, "https://danaco-nexus.pl")
@@ -86,10 +112,14 @@ def test_kazda_strona_portalu_z_klienta_jest_znana_serwerowi() -> None:
     assert not znaczniki.strona_portalu("/portal/takiej-strony-nie-ma")
 
 
+#: Adresy, których kanoniczny wskazuje inną stronę: ta sama treść pod dwoma adresami.
+KANONICZNE_INNE = {"/start": "/"}
+
+
 def test_wykaz_stalych_adresow_ma_komplet_pol() -> None:
     for adres, pozycja in znaczniki.STALE.items():
         assert adres.startswith("/"), adres
-        assert pozycja.sciezka == adres, adres
+        assert pozycja.sciezka == KANONICZNE_INNE.get(adres, adres), adres
         assert len(pozycja.tytul) > 10, adres
         assert len(pozycja.opis) > 40, adres
 

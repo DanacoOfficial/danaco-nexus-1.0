@@ -58,7 +58,10 @@ ignore = ["B008", "UP042"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-markers = ["tools: test wymaga programów narzędziowych (LibreOffice, FFmpeg, unpaper, ImageMagick)"]
+markers = [
+    "tools: test wymaga programów narzędziowych (LibreOffice, FFmpeg, unpaper, ImageMagick)",
+    "serwer: test czyta żywy katalog programów serwera (/danaco/programy); bez niego się pomija",
+]
 
 # --- moduł agenci ---
 # Instrukcje trybów rozmów (nexus/agent/tryby/<tryb>.md) w instalacji nieedytowalnej.

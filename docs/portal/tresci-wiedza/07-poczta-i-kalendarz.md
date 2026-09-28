@@ -1,8 +1,16 @@
-# Jak podłączyć pocztę i kalendarz
+---
+seo_tytul: Jak podłączyć pocztę IMAP i kalendarz do Nexusa — Danaco Nexus
+seo_opis: Hasło aplikacji zamiast hasła do konta, adresy serwerów IMAP i SMTP, miejsce na pocztę, odpowiedzi do zatwierdzenia i kalendarz w telefonie.
+zajawka: Co przygotować przed podłączeniem skrzynki: hasło aplikacji i dane serwerów. Ile miejsca zajmie poczta i jak działa kalendarz w telefonie.
+znaczniki: poczta, kalendarz, IMAP
+autor: Dariusz Naharnowicz
+---
+# Jak podłączyć pocztę i kalendarz
 
 Nexus czyta Twoją dotychczasową skrzynkę, a nie zakłada nowej. Przed podłączeniem warto
 przygotować dwie rzeczy: dane serwerów od swojego dostawcy i osobne hasło do aplikacji.
-Poniżej to, co rozstrzyga o powodzeniu, i to, po co warto sięgnąć zaraz potem.
+Poniżej to, co rozstrzyga o powodzeniu, i to, po co warto sięgnąć zaraz potem. Przyciski i ekrany
+modułów opisuje dokumentacja [modułów Poczta i Kalendarz](/portal/dokumentacja/poczta-i-kalendarz).
 
 ## Hasło do aplikacji zamiast hasła do konta
 
@@ -26,8 +34,8 @@ w wiadomościach, które nie wychodzą.
 
 Podłączona skrzynka zostaje u Twojego dostawcy. Nexus czyta wiadomości z jego serwera
 i nie robi ich kopii, więc sama poczta nie zajmuje przestrzeni konta, bez względu na liczbę
-i wielkość skrzynek. Miejsce zajmują dopiero załączniki, o których pobranie do rozmowy
-poprosisz Nexusa: zapisują się wtedy jako pliki konta.
+i wielkość skrzynek. Miejsce zajmują dopiero załączniki, które na Twoją prośbę Nexus
+pobierze do rozmowy: zapisują się wtedy jako pliki konta.
 
 ## Odpowiedzi, które wysyłasz Ty
 
@@ -37,7 +45,7 @@ naciskasz sam. Tej granicy nie da się wyłączyć ustawieniem.
 Korzystaj z niej inaczej niż przy zwykłym czacie: poproś o odpowiedź razem z uzasadnieniem
 stanowiska, przeczytaj jedno i drugie, a potem wyślij albo popraw.
 
-## Kalendarz i chmura osobista
+## Kalendarz i chmura osobista
 
 Kalendarz stoi na chmurze osobistej, a terminy widzisz i dodajesz w module Kalendarz.
 W planach Pro i Grupa pokaże je także systemowa aplikacja kalendarza
@@ -60,5 +68,5 @@ z Nexusem”, najpierw przejrzy Twoje terminy, żeby nie nakładać nowych spot
 ## Od czego zacząć
 
 Przygotuj hasło do aplikacji i dane serwerów, a potem przejdź przez ekran podłączenia
-w module Poczta. Zaraz po podłączeniu skrzynki poproś o streszczenie nieprzeczytanych
+w module Poczta — także na koncie próbnym: [wypróbuj Nexusa bez rejestracji](/wyprobuj). Zaraz po podłączeniu skrzynki poproś o streszczenie nieprzeczytanych
 wiadomości — zobaczysz przygotowaną odpowiedź, zanim cokolwiek wyślesz.

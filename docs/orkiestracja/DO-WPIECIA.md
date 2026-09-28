@@ -121,8 +121,10 @@ Stan na 24 września 2026 (sprawdzony w kodzie, nie w notatkach):
    konta (`platnosci/uprawnienia.py`, `limity_uzytkownika`).
 2. ~~Odnowienie okresowe kredytów przy `invoice.paid`~~ — zrobione
    (`platnosci/zdarzenia.py`, obsługa `invoice.paid`).
-3. **Rotacja profili Claude Code CLI** (4 konta właściciela) z przełączeniem po limicie —
-   nadal otwarte; runner ma jeden profil `dane/claude-profil`.
+3. ~~Rotacja kont Claude Code CLI z przełączeniem po limicie~~ — zrobione (28.09.2026):
+   tokeny kont w `claude-profil/oauth-tokeny/`, wybór i przerwy w `agent/konta.py`, przebieg
+   po limicie albo odrzuceniu tokenu przechodzi na kolejne konto i wznawia sesję CLI;
+   `doctor --online` sprawdza każde konto.
 4. **Chmura osobista per konto** — konto z planem obejmującym synchronizację (Pro, Grupa)
    dostaje własne konto Nextcloud `nexus-<owner>` z limitem przestrzeni planu
    (`backend/nexus/chmura_konta.py`); pozostałe konta pracują w `/Konta/<owner>` konta

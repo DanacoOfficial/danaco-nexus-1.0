@@ -147,7 +147,7 @@ unieważnionego tokenu do końca jego ważności. Nowe hasło musi się różni�
 
 We wdrożeniu adres klienta wyznacza **uvicorn**, zanim żądanie dojdzie do aplikacji. Usługa startuje
 z `--proxy-headers --forwarded-allow-ips 127.0.0.1`
-(`deploy/systemd/danaco-nexus-api.service`), więc `ProxyHeadersMiddleware` przyjmuje
+(`deploy/systemd/szablony/danaco-nexus-api.service.szablon`), więc `ProxyHeadersMiddleware` przyjmuje
 `X-Forwarded-For` tylko od Caddy z pętli zwrotnej, bierze z listy ostatni wpis spoza zaufanych
 adresów i **podmienia nim `request.client`**. Do licznika trafia zatem adres wyliczony przez
 uvicorn, a nie odczytany z nagłówka przez kod portalu.
@@ -334,6 +334,19 @@ ekran przez `React.lazy`. Każda strona portalu jest osobnym pakietem ładowanym
 - Strony ładują się przez `React.lazy`. Listy i artykuły mają zastępniki o wysokości docelowej
   treści, więc pobranie danych nie przesuwa układu.
 - Kanały i mapa witryny są serwowane z nagłówkiem `Cache-Control: public, max-age=300`.
+- `robots.txt` zamyka `/api/`, ale otwiera trzy źródła treści stron (`kanaly.OTWARTE_API`:
+  `/api/portal/tresci`, `/api/portal/znaczniki`, `/api/platnosci/cennik`) — renderer wyszukiwarki
+  przestrzega `robots.txt` także przy pobieraniu danych skryptem, więc bez nich artykuły renderowały
+  się jako „nie znaleziono” z „noindex”, a cennik bez kwot (audyt SEO, 28.09.2026). Odpowiedzi
+  `/api/*` mają `X-Robots-Tag: noindex`. Strony artykułów deklarują „noindex” wyłącznie po 404
+  z serwera (`useZasob().brak`), nie w trakcie ładowania ani po błędzie sieci.
+- `/wyprobuj` jest poza mapą witryny i ma „noindex” (otwarcie adresu zakłada konto próbne), ale nie
+  jest zamknięty w `robots.txt` — robot ma odczytać regułę.
+- Host samej aplikacji (`app.…`, `test-app.…` po rozdziale witryny) dostaje `X-Robots-Tag: noindex`
+  na każdej odpowiedzi i `robots.txt` bez `Sitemap`; adresy kanoniczne na każdym hoście domeny
+  wskazują `https://danaco-nexus.pl` (`frontend/src/adresPubliczny.ts`). Przed etapem 3 rozdziału
+  ustaw w konfiguracji `NEXUS_PORTAL_PUBLIC_URL=https://danaco-nexus.pl`, bo bez niej mapa witryny
+  i odsyłacze w wiadomościach wezmą adres z `NEXUS_PUBLIC_URL` (host aplikacji).
 
 ## Dostępność (WCAG 2.2 AA)
 
@@ -484,7 +497,28 @@ deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe
 
 Domyślnie powstają szkice; publikacja zostaje osobną decyzją (`--opublikuj` albo panel
 administratora). Powtórne wczytanie nadpisuje pozycję o tym samym adresie, więc poprawiony
-plik wystarczy podać ponownie.
+plik wystarczy podać ponownie. Pozycja, której treść się nie zmieniła, zostaje „bez zmian”
+i zachowuje datę zmiany — `lastmod` w mapie witryny mówi o zmianie treści, nie o imporcie.
+
+Plik może zaczynać się blokiem metadanych (`backend/nexus/portal/materialy.py`,
+`POLA_METADANYCH`); nieznane pole przerywa wczytanie z nazwą pliku:
+
+```
+---
+seo_tytul: Skany faktur do arkusza: OCR po polsku — Danaco Nexus
+seo_opis: Jak zamienić stos skanów lub zdjęć faktur w arkusz z datami i kwotami … (120–155 znaków)
+zajawka: Krótki opis na listach portalu.
+znaczniki: OCR, skany, faktury
+autor: Imię Nazwisko
+---
+# Tytuł pozycji
+```
+
+Tytuł SEO z marką „— Danaco Nexus” nie dostaje jej drugi raz: serwer (`znaczniki.z_marka`)
+i przeglądarka (`portal/seo.ts`) dopisują markę tylko do tytułu, który jej nie ma. Odnośniki
+wewnętrzne w treści (`[wypróbuj Nexusa bez rejestracji](/wyprobuj)`) otwierają się w tej samej
+karcie, zewnętrzne — w nowej (`components/Markdown.tsx`). Wytyczne redakcyjne: plan wdrożenia
+SEO, `/danaco/nexus/audyt/03-seo/02-tresc-i-on-page.md`, rozdz. 4.7.
 
 Z `--synchronizuj` katalog jest jedynym źródłem prawdy dla swojego rodzaju: pozycje,
 których nie ma wśród plików, znikają z portalu. Bez tej opcji wycofany materiał zostaje

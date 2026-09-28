@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Renderuje jednostki systemd Danaco Nexus z szablonów i pliku wartości serwera.
 
-Szablony leżą w deploy/systemd/szablony/<jednostka>.szablon. Pliki deploy/systemd/<jednostka>
-zostają bez zmian: stary serwer czyta je z drzewa roboczego (target przez dowiązanie), a z jego
-wartościami (deploy/serwer/wartosci-danaco-server.env) szablony dają je co do bajtu.
+Szablony leżą w deploy/systemd/szablony/<jednostka>.szablon, wartości serwera
+w deploy/serwer/wartosci-<serwer>.env. Gotowe jednostki kopiuje do /etc/systemd/system
+deploy/instalacja.sh — repozytorium nie trzyma wyrenderowanych jednostek.
 
 Składnia szablonu:
   @NAZWA@    wartość z pliku; pusta to błąd, bo systemd czyta `User=` czy `ReadWritePaths=`
@@ -15,7 +15,7 @@ Użycie:
   deploy/systemd/renderuj.py --wartosci deploy/serwer/wartosci-ns341156.env --do <katalog>
   deploy/systemd/renderuj.py --wartosci <plik> --do <katalog> --sprawdz
   --sprawdz       niczego nie zapisuje, porównuje z plikami w katalogu (kod 1 przy różnicy),
-  --bez-naglowka  bez komentarza o pochodzeniu pliku (porównanie z oryginałami w deploy/systemd).
+  --bez-naglowka  bez komentarza o pochodzeniu pliku.
 """
 
 from __future__ import annotations
@@ -178,9 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if not args.sprawdz and args.cel.resolve() == KATALOG:
-            raise BladSzablonu(
-                f"{KATALOG} to oryginały czytane przez stary serwer — renderuj do innego katalogu"
-            )
+            raise BladSzablonu(f"{KATALOG} to katalog szablonów i renderera — renderuj do innego katalogu")
         wartosci = wczytaj_wartosci(args.wartosci)
         jednostki = renderuj_katalog(
             args.szablony, wartosci, None if args.bez_naglowka else args.wartosci.name

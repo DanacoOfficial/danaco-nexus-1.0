@@ -57,11 +57,11 @@ Serwer `mail.danaco-group.pl` (Stalwart): IMAP 993 (TLS, `UTF8=ACCEPT`), SMTP 46
 (STARTTLS), certyfikat zweryfikowany. Kod: `nexus/mail.py` (imaplib/smtplib w wątku; foldery ze
 specjalnym przeznaczeniem – Szkice, Wysłane, Kosz; zmodyfikowane UTF-7 dla serwerów bez UTF8=ACCEPT).
 
-Konto zapisuje administrator (hasło czytane bez echa, plik 600 tylko dla `danaco-serwis`):
+Konto zapisuje administrator (hasło czytane bez echa, plik 600 tylko dla `danaco-nexus`):
 
 ```bash
-sudo -u danaco-serwis deploy/zapisz-poczte.sh     # zapis dane/app/poczta.json + test logowania IMAP i SMTP
-.venv/bin/python -m nexus.mail sprawdz             # ponowny test (z katalogu projektu, jako danaco-serwis)
+sudo -u danaco-nexus deploy/zapisz-poczte.sh      # zapis produkcja/dane/poczta.json + test logowania IMAP i SMTP
+sudo -u danaco-nexus /danaco/nexus/aplikacja/produkcja/biezaca/.venv/bin/python -m nexus.mail sprawdz   # ponowny test
 ```
 
 Format pliku (`NEXUS_POCZTA_CONFIG_FILE`, domyślnie `poczta.json` w katalogu danych):
@@ -117,8 +117,8 @@ Nowe zależności Pythona: `icalendar`, `segno`. Nowa tabela: `biuro_oczekujace`
 ```bash
 cd backend
 python -m pytest tests/test_biuro_cloud.py tests/test_biuro_poczta.py tests/test_biuro_kalendarz.py
-# z prawdziwym Nextcloud (na serwerze, jako danaco-serwis):
-NEXUS_TEST_CHMURA_TOKEN_FILE=/danaco/projekty/danaco-nexus/dane/app/chmura-token python -m pytest tests/test_biuro_*.py
+# z prawdziwym Nextcloud (na serwerze, jako danaco-nexus):
+NEXUS_TEST_CHMURA_TOKEN_FILE=/danaco/nexus/aplikacja/produkcja/konfiguracja/chmura-token python -m pytest tests/test_biuro_*.py
 cd ../frontend && npx vitest run src/__tests__/biuro.test.tsx
 ```
 

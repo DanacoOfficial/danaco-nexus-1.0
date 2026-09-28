@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zapisuje klucz API Google Cloud dla rozmowy głosowej (dane/app/google-api-key).
+# Zapisuje klucz API Google Cloud dla rozmowy głosowej (konfiguracja/google-api-key produkcji).
 #
 # Klucz tworzy właściciel projektu w konsoli Google Cloud: Interfejsy API i usługi →
 # Dane logowania → Utwórz dane logowania → Klucz interfejsu API. W projekcie muszą być
@@ -7,14 +7,13 @@
 # do tych dwóch interfejsów).
 # Użycie:  sudo -u <konto usługi> deploy/zapisz-klucz-google.sh
 # Klucz jest wczytywany bez echa i zapisywany z prawami 600 (tylko konto usługi).
-# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
+# Parametry instalacji (opcjonalne; domyślnie produkcja ns341156): NEXUS_USLUGA_UZYTKOWNIK — konto
 # usługi, NEXUS_VOICE_GOOGLE_KEY_FILE — plik klucza, ten sam, który czyta aplikacja. sudo czyści
 # środowisko, więc podaje się je przez env:  sudo -u <konto> env NEXUS_…=… deploy/zapisz-klucz-google.sh
 set -euo pipefail
 
-PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
-PLIK="${NEXUS_VOICE_GOOGLE_KEY_FILE:-$PROJEKT/dane/app/google-api-key}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+PLIK="${NEXUS_VOICE_GOOGLE_KEY_FILE:-/danaco/nexus/aplikacja/produkcja/konfiguracja/google-api-key}"
 WZOR='^AIza[A-Za-z0-9_-]{35}$'
 
 if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then

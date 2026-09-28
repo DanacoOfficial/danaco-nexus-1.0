@@ -73,12 +73,12 @@ def _domyslna(pole: str) -> str:
 
 @pytest.fixture
 def stanowisko(tmp_path: Path) -> Stanowisko:
-    """Układ starego serwera: baza przedsionka jest, a jego konfiguracja ma już bazę i dane."""
+    """Baza przedsionka jest, a jego konfiguracja ma już bazę i dane (układ ns341156 w tmp_path)."""
     konto = pwd.getpwuid(os.getuid()).pw_name
     run = tmp_path / "dane" / "run"
     run.mkdir(parents=True)
-    dane = tmp_path / "wydania" / "dane-przedsionek"
-    (dane / "app").mkdir(parents=True)
+    dane = tmp_path / "przedsionek" / "dane"
+    dane.mkdir(parents=True)
     atrapy = tmp_path / "atrapy"
     atrapy.mkdir()
     dziennik = tmp_path / "wywolania.log"
@@ -87,10 +87,10 @@ def stanowisko(tmp_path: Path) -> Stanowisko:
     _atrapa(atrapy / "psql", f'echo psql >> "{dziennik}"\n[ -e "{baza_jest}" ] && echo 1\nexit 0\n')
     _atrapa(atrapy / "createdb", f'echo "createdb $*" >> "{dziennik}"\ntouch "{baza_jest}"\n')
     _atrapa(atrapy / "valkey-cli", f'echo "valkey-cli $*" >> "{dziennik}"\necho PONG\n')
-    produkcja = tmp_path / ".env"
+    produkcja = tmp_path / "nexus.env"
     produkcja.write_text(
         f'NEXUS_DATABASE_URL="postgresql+asyncpg://{konto}@/nexus?host={run}&port=5433"\n'
-        f"NEXUS_DATA_DIR={tmp_path}/dane/app\n"
+        f"NEXUS_DATA_DIR={tmp_path}/dane\n"
         f"NEXUS_CLAUDE_PROFILE_DIR={tmp_path}/dane/claude-profil\n"
         f'NEXUS_REDIS_URL="unix://{run}/valkey.sock?db=0"\n',
         encoding="utf-8",
@@ -98,7 +98,7 @@ def stanowisko(tmp_path: Path) -> Stanowisko:
     przedsionek = tmp_path / "przedsionek.env"
     przedsionek.write_text(
         f'NEXUS_DATABASE_URL="postgresql+asyncpg://{konto}@/nexus_przedsionek?host={run}&port=5433"\n'
-        f"NEXUS_DATA_DIR={dane}/app\n"
+        f"NEXUS_DATA_DIR={dane}\n"
         "NEXUS_WORKER_CONCURRENCY=1\n",
         encoding="utf-8",
     )
@@ -268,9 +268,30 @@ def test_baza_valkey_przedsionka_wolna_i_w_zakresie() -> None:
     przedsionek = _liczba(r"^VALKEY_BAZA=(\d+)$", SKRYPT)
     chmura = _liczba(r"redis dbindex[^\n]*?(\d+)[^\d\n]*$", KORZEN / "deploy/chmura/konfiguracja.sh")
     produkcja = _liczba(r"^NEXUS_REDIS_URL=.*db=(\d+)", KORZEN / ".env.example")
-    bazy = _liczba(r"^databases (\d+)$", KORZEN / "deploy/valkey/valkey.conf")
+    bazy = _liczba(r"^databases (\d+)$", KORZEN / "deploy/valkey/valkey.conf.szablon")
 
     assert _liczba(r"^VALKEY_BAZA_CHMURY=(\d+)$", SKRYPT) == chmura
     assert _liczba(r"^NEXUS_REDIS_URL=.*db=(\d+)", WZOR) == przedsionek
     assert przedsionek not in {chmura, produkcja}
     assert przedsionek < bazy
+
+
+def test_wartosci_domyslne_to_uklad_serwera() -> None:
+    """Bez opcji skrypt celuje w przedsionek i produkcję w /danaco/nexus/aplikacja, konto danaco-nexus."""
+    wynik = subprocess.run(["bash", str(SKRYPT), "--help"], capture_output=True, text=True, check=True)
+    aplikacja = "/danaco/nexus/aplikacja"
+    oczekiwane = {
+        "--konto": "[danaco-nexus]",
+        "--konfiguracja": f"[{aplikacja}/przedsionek/konfiguracja/przedsionek.env]",
+        "--produkcja": f"[{aplikacja}/produkcja/konfiguracja/nexus.env "
+        f"{aplikacja}/produkcja/konfiguracja/produkcja.env]",
+        "--dane KATALOG": f"[{aplikacja}/przedsionek/dane]",
+        "--pg-gniazdo": f"[{aplikacja}/produkcja/dane/run]",
+        "--pg-bin": "[/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin]",
+        "--valkey-cli": "[/danaco/uslugi/valkey/bin/valkey-cli]",
+    }
+    # Wartość domyślna stoi na końcu opisu opcji (przy --produkcja — w wierszu kontynuacji).
+    opisy = re.split(r"\n(?=  --)", wynik.stdout)
+    for opcja, wartosc in oczekiwane.items():
+        (opis,) = [o for o in opisy if o.strip().startswith(opcja)]
+        assert opis.rstrip().endswith(wartosc), opis

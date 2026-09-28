@@ -176,7 +176,7 @@ Test end-to-end na serwerze (Chromium z Playwright, rozpakowane rozszerzenie, se
 Nexusa na SQLite pod `127.0.0.1:18913`):
 
 ```bash
-extension/e2e/uruchom.sh /danaco/projekty/danaco-nexus/.tmp/rozszerzenie 18913
+extension/e2e/uruchom.sh /danaco/nexus/repozytorium/.tmp/rozszerzenie 18913
 ```
 
 Strony `admin.booking.com` i `danaco-nexus.pl` są podstawiane przez `context.route` (bez sieci):
@@ -185,7 +185,7 @@ Test sprawdza wstrzyknięcie panelu, `nexus:auth`, kontekst strony i opinii, pol
 (textarea, contenteditable, zastąpienie treści), zrzut karty, akcję z menu kontekstowego, izolację
 od skryptów strony, skróty, nagłówki `frame-ancestors` oraz ekran opcji z prawdziwym serwerem.
 
-Wersja rozszerzenia pochodzi z `extension/manifest.json`; ikony z pakietu marki (`logo/pwa`).
+Wersja rozszerzenia pochodzi z `extension/manifest.json`; ikony z pakietu marki (`marka/logo/pwa`).
 
 ## Pliki
 
