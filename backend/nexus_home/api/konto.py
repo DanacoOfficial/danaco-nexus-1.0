@@ -22,7 +22,7 @@ from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage, PortalUser
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus.portal import formaty_poczty as formaty
-from nexus.portal import kanaly, konta, logowania, poczta_portalu, repozytorium, tresc
+from nexus.portal import kanaly, konta, logowania, poczta_portalu, repozytorium, tresc, zgody
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
 from nexus.portal.ustawienia import PortalSettings, portal_settings
 from nexus.usuwanie_konta import usun_dane_konta
@@ -92,6 +92,8 @@ class Rejestracja(BaseModel):
     password: str = Field(max_length=konta.MAX_HASLO)
     name: str = Field("", max_length=120)
     company: str = Field("", max_length=200)
+    # Zaznaczone pole „Akceptuję regulamin” — wymagane, gdy włączono NEXUS_PORTAL_ZGODA_REGULAMINU.
+    akceptacja_regulaminu: bool = False
 
 
 class Logowanie(BaseModel):
@@ -551,6 +553,11 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
             status.HTTP_403_FORBIDDEN,
             "Rejestracja jest wyłączona. Napisz do nas przez formularz kontaktowy, aby dostać dostęp.",
         )
+    # Brak akceptacji regulaminu to niewypełnione pole, nie nieudana próba — nie liczy się do limitu.
+    try:
+        zgody.sprawdz(portal, payload.akceptacja_regulaminu)
+    except zgody.BrakAkceptacji as error:
+        raise _blad(error) from error
     licznik = _limit(request, "rejestracja", portal.login_attempts)
     adres_ip = konta.adres_klienta(request)
     _sprawdz_limit(licznik, adres_ip)
@@ -562,6 +569,8 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         except konta.BladKonta as error:
             licznik.failure(adres_ip)
             raise _blad(error) from error
+        if payload.akceptacja_regulaminu:
+            await zgody.zapisz(session, user.id, "rejestracja")
         token, czas = await konta.zaloz_sesje(session, user, request, portal.session_days)
         potwierdzenie = await konta.token_potwierdzenia(session, user)
         adres_pocztowy = user.email
@@ -869,6 +878,8 @@ async def stan_portalu(request: Request) -> dict[str, Any]:
         "registration_open": portal.registration_open,
         "admin": administrator,
         "poczta_dziala": poczta_dziala,
+        # Czy formularz rejestracji ma pole akceptacji regulaminu i jakie jest jego brzmienie.
+        "zgoda_regulaminu": zgody.opis(portal),
     }
 
 
