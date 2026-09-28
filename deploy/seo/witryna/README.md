@@ -2,6 +2,8 @@
 
 Zmiany planu wdrożenia SEO po stronie witryny Astro, przygotowane i zbudowane na kopii
 repozytorium witryny (37 stron, `astro build` bez błędów). Łatka jest w formacie `git am`.
+Pełna budowa z łatkami 0001–0004 (`wydania/zbuduj.sh --migawka`, 28.09.2026) przechodzi bramkę
+cen, migracji (39 adresów) i odnośników (37 stron, 2275 odnośników) bez błędów.
 
 | Łatka | Zadania planu | Co robi |
 |---|---|---|
