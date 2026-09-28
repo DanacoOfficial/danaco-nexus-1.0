@@ -1,0 +1,151 @@
+---
+// Strona główna rodziny produktów Danaco Nexus. Produkty rodziny: src/dane/produkty.json
+// (kolejne produkty bez nazw i znaków do czasu akceptacji właściciela).
+import Uklad from "../layouts/Uklad.astro";
+import Brama from "../components/Brama.astro";
+import KartaWpisu from "../components/KartaWpisu.astro";
+import LukHero from "../components/LukHero.astro";
+import produkty from "../dane/produkty.json";
+import { LICZBA_PROGRAMOW } from "../dane/nexus.js";
+import { cenaOd, plan, zl } from "../lib/cennik.js";
+import { najnowsze } from "../lib/tresci.js";
+import { wAplikacji } from "../lib/seo.js";
+
+const osobisty = plan("osobisty");
+const wpisy = najnowsze("blog", 3);
+const kolejne = produkty.produkty.filter((p) => p.stan !== "dostepny");
+const dostepne = produkty.produkty.filter((p) => p.stan === "dostepny");
+const LICZEBNIKI = ["Drugi", "Trzeci", "Czwarty", "Piąty"];
+
+const ZASADY = [
+  { ikona: "file-pdf", tytul: "Wynik, nie porada", opis: "Kończysz z plikiem: PDF, arkuszem, poprawionym zdjęciem, notatką z nagrania. Nie z instrukcją, co zrobić samemu." },
+  { ikona: "chat", tytul: "Po polsku, od pierwszego zdania", opis: "Piszesz albo mówisz tak, jak myślisz. Rozmowa, dokumenty, rozpoznawanie tekstu i czytanie na głos — po polsku." },
+  { ikona: "lock", tytul: "Twoje dane w Twojej przestrzeni", opis: "Każde konto ma własną przestrzeń na serwerze w Polsce. Nikt inny nie zagląda do Twoich plików ani rozmów." },
+  { ikona: "list-checks", tytul: "Widzisz każdy krok", opis: "Przy pracy agenta widać nazwę narzędzia i czas kroku. Zadanie zatrzymasz w każdej chwili, a pliki zostają." },
+];
+
+const opis = "Rodzina produktów AI od Danaco. Nexus, osobisty asystent, wykonuje zadanie do końca i oddaje gotowy plik — po polsku, z danymi na serwerze w Polsce. Kolejne produkty są w drodze.";
+---
+<Uklad tytul="Danaco Nexus" tytulPelny="Danaco Nexus — rodzina produktów AI, które kończą pracę" opis={opis} sciezka="/" ladowanie>
+
+<!-- ═══════════ HERO RODZINY ═══════════ -->
+<section class="hero hero--rodzina" id="top" aria-labelledby="hero-tytul">
+  <div class="hero__tlo" data-tlo="hero" aria-hidden="true"></div>
+  <LukHero />
+  <div class="hero__tresc kontener">
+    <a class="znacznik-nowosc hero__wejscie" style="--i:0" href="/nexus">
+      <span class="znacznik-nowosc__etykieta">Dostępny</span>
+      <span>Nexus — osobisty asystent AI</span>
+      <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+    </a>
+    <h1 class="hero__tytul" id="hero-tytul">
+      <span class="linia"><span class="slowo" style="--i:0">Narzędzia</span> <span class="slowo" style="--i:1">AI,</span></span>
+      <span class="linia aurora-tekst"><span class="slowo" style="--i:2;--pozycja:0%;--szerokosc-gradientu:300%">które</span> <span class="slowo" style="--i:3;--pozycja:50%;--szerokosc-gradientu:300%">kończą</span> <span class="slowo" style="--i:4;--pozycja:100%;--szerokosc-gradientu:300%">pracę.</span></span>
+    </h1>
+    <p class="hero__opis hero__wejscie" style="--i:1">Danaco Nexus to rodzina produktów, w których sztuczna inteligencja nie kończy na radzie. Mówisz po polsku, co ma powstać — i dostajesz gotowy wynik. Pierwszy z rodziny, asystent Nexus, pracuje już dla klientów; kolejne są w drodze.</p>
+    <div class="hero__przyciski hero__wejscie" style="--i:2">
+      <a class="przycisk przycisk--glowny przycisk--duzy" href="/nexus"><span>Poznaj Nexusa</span><svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a class="przycisk przycisk--drugi przycisk--duzy" href={wAplikacji("wyprobuj")}>Wypróbuj bez rejestracji</a>
+    </div>
+    <ul class="hero__fakty hero__wejscie" style="--i:3" aria-label="Najważniejsze fakty">
+      <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>{osobisty.okresProbny.dni} dni próbnych</li>
+      <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Serwer w Polsce</li>
+      <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Rozmowa głosowa po polsku</li>
+      <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Windows, Android, iPhone</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════ PRODUKTY RODZINY ═══════════ -->
+<section class="sekcja sekcja--bez-gory" id="produkty" aria-labelledby="produkty-tytul">
+  <div class="kontener">
+    <header class="naglowek-sekcji">
+      <p class="nadtytul odslon" style="--i:0">Produkty</p>
+      <h2 class="tytul-sekcji odslon" style="--i:1" id="produkty-tytul">Zaczynamy od asystenta.<br>Reszta rodziny jest w drodze.</h2>
+      <p class="wstep odslon" style="--i:2">Nexus jest pierwszym produktem rodziny. Kolejne powstają według tych samych zasad: rozmowa po polsku, gotowy wynik zamiast porady i dane, które zostają w Twojej przestrzeni.</p>
+    </header>
+    <div class="produkty">
+      {dostepne.map((p) => (
+        <article class="produkt produkt--dostepny odslon" style="--i:0" aria-labelledby={`produkt-${p.kod}`}>
+          <div class="produkt__glowa">
+            <img class="produkt__znak" src={p.znak} alt="" width="64" height="64">
+            <div>
+              <p class="plakietka plakietka--dostepny">{p.etykietaStanu}</p>
+              <h3 class="produkt__nazwa" id={`produkt-${p.kod}`}>{p.nazwa}</h3>
+            </div>
+          </div>
+          <p class="produkt__haslo">{p.haslo}</p>
+          <p class="produkt__opis">{p.opis}</p>
+          <ul class="fakty-chipy" aria-label="Najważniejsze fakty">
+            <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>{LICZBA_PROGRAMOW} programów w jednej rozmowie</li>
+            {p.fakty.map((f) => <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>{f}</li>)}
+          </ul>
+          {p.przyklady && (
+            <ul class="produkt__przyklady" aria-label="Przykładowe zadania">
+              {p.przyklady.map(([ikona, tekst]) => <li><svg class="ik" aria-hidden="true"><use href={`#i-${ikona}`}/></svg>{tekst}</li>)}
+            </ul>
+          )}
+          <p class="produkt__cena">od <b>{zl(cenaOd(osobisty))}</b> miesięcznie · {osobisty.okresProbny.dni} dni próbnych</p>
+          <div class="produkt__akcje">
+            <a class="przycisk przycisk--glowny" href={p.strona}><span>Poznaj Nexusa</span><svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            <a class="przycisk przycisk--drugi" href="/cennik">Cennik</a>
+            <a class="przycisk przycisk--drugi" href={wAplikacji("wyprobuj")}>Wypróbuj</a>
+          </div>
+        </article>
+      ))}
+      {kolejne.map((p, i) => (
+        <article class="produkt produkt--wkrotce odslon" style={`--i:${i + 1}`} aria-labelledby={`produkt-${p.kod}`}>
+          <p class="plakietka plakietka--wkrotce">{p.etykietaStanu}</p>
+          <span class="produkt__numer" aria-hidden="true">{String(i + 2).padStart(2, "0")}</span>
+          <h3 id={`produkt-${p.kod}`}>{LICZEBNIKI[i] ?? "Kolejny"} produkt rodziny</h3>
+          <p>Nazwę i zakres pokażemy w dniu premiery. Chcesz wiedzieć pierwszy? Napisz — damy znać.</p>
+          <a class="odsylacz-strzalka" href="/kontakt">Napisz do nas <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ZASADY RODZINY ═══════════ -->
+<section class="sekcja" id="zasady" aria-labelledby="zasady-tytul">
+  <div class="tlo-sekcji tlo-sekcji--gora" data-tlo="konstelacja" aria-hidden="true"></div>
+  <div class="kontener">
+    <header class="naglowek-sekcji">
+      <p class="nadtytul odslon" style="--i:0">Jak pracujemy</p>
+      <h2 class="tytul-sekcji odslon" style="--i:1" id="zasady-tytul">Te same zasady<br>w każdym produkcie.</h2>
+      <p class="wstep odslon" style="--i:2">Tak działa dziś Nexus — i tak projektujemy kolejne produkty rodziny.</p>
+    </header>
+    <ul class="zasady-rodziny">
+      {ZASADY.map((z, i) => (
+        <li class="odslon" style={`--i:${i}`}><span class="kafel-ikony"><svg class="ik" aria-hidden="true"><use href={`#i-${z.ikona}`}/></svg></span><h3>{z.tytul}</h3><p>{z.opis}</p></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════ Z PORTALU ═══════════ -->
+<section class="sekcja sekcja--bez-gory" id="portal" aria-labelledby="portal-tytul">
+  <div class="kontener">
+    <div class="z-portalu__glowa">
+      <header>
+        <p class="nadtytul odslon" style="--i:0">Portal</p>
+        <h2 class="tytul-sekcji odslon" style="--i:1" id="portal-tytul">Czytaj, zanim zaczniesz.</h2>
+        <p class="wstep odslon" style="--i:2">Poradniki, dokumentacja i nowości — pisane przez zespół, który buduje Nexusa.</p>
+      </header>
+      <nav class="z-portalu__odsylacze" aria-label="Portal">
+        <a class="odsylacz-strzalka" href="/portal/wiedza">Centrum wiedzy <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <a class="odsylacz-strzalka" href="/portal/dokumentacja">Dokumentacja <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <a class="odsylacz-strzalka" href="/portal/blog">Blog <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </nav>
+    </div>
+    <div class="lista-wpisow">
+      {wpisy.map((w) => <KartaWpisu pozycja={w} poziom={3} />)}
+    </div>
+  </div>
+</section>
+
+<Brama tytul="Zacznij od<br>jednego zadania." wstep="Pod /wyprobuj otwiera się pełna aplikacja Nexus na koncie próbnym — bez rejestracji i bez karty. Plik odbierzesz w tej samej rozmowie.">
+  <a class="przycisk przycisk--glowny przycisk--duzy" href={wAplikacji("wyprobuj")}><span>Wypróbuj bez rejestracji</span><svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+  <a class="przycisk przycisk--drugi przycisk--duzy" href="/nexus">Poznaj Nexusa</a>
+</Brama>
+</Uklad>

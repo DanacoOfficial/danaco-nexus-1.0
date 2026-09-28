@@ -1,0 +1,118 @@
+---
+// Cennik Nexusa. Wszystkie kwoty, kredyty i przestrzeń pochodzą z src/dane/cennik.json.
+import Uklad from "../layouts/Uklad.astro";
+import NaglowekStrony from "../components/NaglowekStrony.astro";
+import {
+  DOLADOWANIE, PLANY, cenaOd, cenaMiesieczna, kredyty, liczba, okresProbny, pakiety, przestrzen, przestrzenPlanow, zaUzytkownika, zl,
+} from "../lib/cennik.js";
+import { oferty, okruszki, pytaniaLd, wAplikacji } from "../lib/seo.js";
+
+const osobisty = PLANY.find((p) => p.okresProbny);
+const grupa = PLANY.find(zaUzytkownika);
+const najmniejsze = Math.min(...DOLADOWANIE.kwoty);
+
+const PYTANIA = [
+  { pytanie: "Jak działa okres próbny?", odpowiedz: `Plan ${osobisty.nazwa} zaczyna się od ${osobisty.okresProbny.dni} dni próbnych z przydziałem ${kredyty(osobisty.okresProbny.kredyty)}. Kartę podajesz przy zakupie, ale przez te dni nie pobieramy opłaty. Po ich upływie subskrypcja przechodzi w płatną bez dodatkowego kroku, a rezygnacja przed końcem okresu próbnego nic nie kosztuje.` },
+  { pytanie: "Czym są kredyty?", odpowiedz: `Kredyty to jednostka pracy agenta. Plan dopisuje je na każdy miesiąc — ${PLANY.map((p) => `${kredyty(p.kredyty)} ${p.wPlanie}`).join(", ")} — a każde zadanie zużywa ich tyle, ile pracy wymagało. Ile kredytów zeszło i na które zadanie, pokazuje aplikacja.` },
+  { pytanie: "Co się stanie, gdy kredyty się skończą?", odpowiedz: `Aplikacja nie przyjmie kolejnego zadania i powie o tym wprost. Kredyty doładujesz w aplikacji jednorazową płatnością od ${zl(najmniejsze)} — ${DOLADOWANIE.kredytowZaZlotowke} kredytów za każdą złotówkę — albo poczekasz na przydział z kolejnego miesiąca.` },
+  { pytanie: `Jak liczy się cena planu ${grupa.nazwa}?`, odpowiedz: `Plan ${grupa.nazwa} to opłata za plan (${zl(grupa.cena)} miesięcznie) i ${zl(grupa.cenaZaUzytkownika)} miesięcznie za każdego użytkownika, co najmniej ${grupa.minUzytkownikow}. Dla ${grupa.minUzytkownikow} osób to ${zl(cenaMiesieczna(grupa, grupa.minUzytkownikow))}, dla 5 osób ${zl(cenaMiesieczna(grupa, 5))} miesięcznie. Kredyty (${kredyty(grupa.kredyty)}) i przestrzeń (${przestrzen(grupa)}) są wspólne dla całej grupy, a każda osoba pracuje na własnym koncie.` },
+  { pytanie: "Ile miejsca na pliki daje plan?", odpowiedz: `Przestrzeń jest wspólna dla plików, poczty i chmury osobistej: ${przestrzenPlanow()}. Jeden plik może mieć do 2 GB niezależnie od planu.` },
+  { pytanie: "Jak zrezygnować?", odpowiedz: "Rezygnację zgłaszasz w panelu rozliczeniowym aplikacji. Subskrypcja kończy się z upływem opłaconego okresu, a do tego czasu Nexus działa bez zmian. Pliki i wyniki możesz wcześniej pobrać, pojedynczo albo jako archiwum ZIP." },
+  { pytanie: "Czy mogę sprawdzić Nexusa bez płacenia?", odpowiedz: "Tak. Pod adresem /wyprobuj otwiera się pełna aplikacja na koncie próbnym — bez rejestracji, bez karty i bez podawania adresu poczty. Konto próbne ma mniejszy przydział i po dwóch dniach znika razem z rozmowami i plikami." },
+];
+
+const opis = `Cennik Nexusa: ${PLANY.map((p) => `${p.nazwa} ${p.cena} zł`).join(", ")} miesięcznie, ${grupa.nazwa} dodatkowo ${grupa.cenaZaUzytkownika} zł za użytkownika. ${osobisty.okresProbny.dni} dni próbnych, doładowania kredytów od ${najmniejsze} zł.`;
+const daneLd = [
+  pytaniaLd(PYTANIA),
+  { "@type": "OfferCatalog", name: "Plany Nexusa", itemListElement: oferty() },
+  okruszki([{ nazwa: "Danaco Nexus", sciezka: "/" }, { nazwa: "Cennik", sciezka: "/cennik" }]),
+];
+---
+<Uklad tytul="Cennik Nexusa" opis={opis} sciezka="/cennik" daneLd={daneLd} sekcja="cennik">
+  <NaglowekStrony
+    okruszki={[{ nazwa: "Strona główna", sciezka: "/" }, { nazwa: "Cennik", sciezka: "/cennik" }]}
+    nadtytul="Cennik"
+    tytul="Trzy plany. Zaczynasz od 7 dni próbnych."
+    wstep="Każdy plan dopisuje co miesiąc kredyty na pracę agenta i daje przestrzeń na pliki. Gdy kredyty się skończą, doładujesz je w aplikacji — bez zmiany planu."
+    bezKreski
+  />
+
+  <section class="sekcja sekcja--bez-gory" aria-labelledby="plany-tytul">
+    <div class="kontener">
+      <h2 class="sr" id="plany-tytul">Plany</h2>
+      <div class="plany plany--pelne">
+        {PLANY.map((p, i) => (
+          <article class:list={["plan-karta", "odslon", { "plan-karta--wyroznione": p.wyrozniony }]} style={`--i:${i}`} id={`plan-${p.kod}`} aria-labelledby={`plan-${p.kod}-nazwa`}>
+            <p class:list={["plakietka", { "plakietka--dostepny": p.znacznik }]}>{p.znacznik || "Dostępny"}</p>
+            <h3 id={`plan-${p.kod}-nazwa`}>{p.nazwa}</h3>
+            <p class="plan-karta__dla">{p.dlaKogo}</p>
+            <p class="plan-karta__cena">
+              <b>{zl(p.cena)}</b><span class="plan-karta__okres">/ mies.</span>
+              {zaUzytkownika(p) && <small>+ {zl(p.cenaZaUzytkownika)} / mies. za każdego użytkownika, co najmniej {p.minUzytkownikow} — razem od {zl(cenaOd(p))}</small>}
+            </p>
+            <dl class="plan-karta__przydzial">
+              <div><dt>Kredyty na miesiąc</dt><dd>{liczba(p.kredyty)}{p.wspolneDlaGrupy ? " na grupę" : ""}</dd></div>
+              <div><dt>Przestrzeń na pliki</dt><dd>{liczba(p.przestrzenGb)} GB{p.wspolneDlaGrupy ? " na grupę" : ""}</dd></div>
+            </dl>
+            {p.okresProbny && (
+              <p class="plan-karta__proba"><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg><span>{okresProbny(p)}; rezygnacja w tym czasie nic nie kosztuje</span></p>
+            )}
+            {zaUzytkownika(p) && (
+              <div class="kalkulator" data-kalkulator data-cena={p.cena} data-za-osobe={p.cenaZaUzytkownika} data-min={p.minUzytkownikow} data-max="50" hidden>
+                <label for={`osoby-${p.kod}`}>Policz dla swojej grupy</label>
+                <div class="kalkulator__wiersz">
+                  <div class="licznik-osob">
+                    <button type="button" data-minus aria-label="Jedna osoba mniej">−</button>
+                    <input id={`osoby-${p.kod}`} type="number" inputmode="numeric" min={p.minUzytkownikow} max="50" value={p.minUzytkownikow} aria-describedby={`wynik-${p.kod}`}>
+                    <button type="button" data-plus aria-label="Jedna osoba więcej">+</button>
+                  </div>
+                  <p id={`wynik-${p.kod}`}><output data-wynik for={`osoby-${p.kod}`} aria-live="polite">{zl(cenaOd(p))}</output> <span class="drobny">miesięcznie</span></p>
+                </div>
+              </div>
+            )}
+            <a class:list={["przycisk", "plan-karta__akcja", p.wyrozniony ? "przycisk--glowny" : "przycisk--drugi"]} href={wAplikacji("platnosci")}>Wybierz plan {p.nazwa}</a>
+            <ul>
+              {p.zawartosc.map((z) => <li>{z}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+      <div class="uwagi-cennika">
+        <p>Kwoty w złotych, płatne z góry co miesiąc; subskrypcja odnawia się sama do czasu rezygnacji. Wiążąca jest kwota pokazana w kasie płatności.</p>
+        <p>Plan wybierasz i opłacasz w aplikacji po zalogowaniu. Zanim zapłacisz, możesz otworzyć Nexusa pod <a class="odsylacz" href={wAplikacji("wyprobuj")}>/wyprobuj</a> — bez konta i bez karty.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sekcja" id="doladowania" aria-labelledby="doladowania-tytul">
+    <div class="kontener dwie-kolumny">
+      <header>
+        <p class="nadtytul">Doładowania</p>
+        <h2 class="tytul-srodkowy" id="doladowania-tytul">Kredyty na dokładkę, bez zmiany planu.</h2>
+        <p class="wstep">Jednorazowa płatność w aplikacji. Za każdą złotówkę dostajesz {DOLADOWANIE.kredytowZaZlotowke} kredytów, a dopisują się po potwierdzeniu wpłaty.</p>
+      </header>
+      <ul class="pakiety">
+        {pakiety().map((p) => (
+          <li><b>{zl(p.kwota)}</b><span>{kredyty(p.kredyty)}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="sekcja pytania" id="pytania" aria-labelledby="pyt-tytul">
+    <div class="kontener pytania__siatka">
+      <header class="pytania__naglowek">
+        <p class="nadtytul">Pytania o płatności</p>
+        <h2 class="tytul-sekcji" id="pyt-tytul">Zanim wybierzesz plan.</h2>
+        <p class="wstep">Zasady płatności opisuje <a href="/regulamin#plany">regulamin, rozdział 5</a>. Inne pytanie? <a href="/kontakt">Napisz do nas</a>.</p>
+      </header>
+      <div class="akordeon">
+        {PYTANIA.map((p, i) => (
+          <details name="pytania-cennik" open={i === 0}><summary>{p.pytanie}</summary><div class="akordeon__tresc"><p>{p.odpowiedz}</p></div></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script src="../skrypty/cennik.js"></script>
+</Uklad>
