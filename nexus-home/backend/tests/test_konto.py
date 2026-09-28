@@ -1175,6 +1175,27 @@ def test_konto_systemowe_bez_pliku_nie_wysyla_skrzynka_wlasciciela(
     assert poczta_portalu.PLIK_KONTA_SYSTEMOWEGO in caplog.text
 
 
+def test_stan_portalu_widzi_konto_systemowe_bez_skrzynki_wlasciciela(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Produkcja 28.09.2026: poczta wychodzi kontem systemowym, skrzynki właściciela nie ma.
+
+    Stan pytał o skrzynkę właściciela, więc ekran „Odzyskaj hasło” mówił klientowi, że odsyłacz
+    nie dojdzie, choć wiadomość wychodziła. Stan idzie za tą samą regułą co nadawca.
+    """
+    plik = tmp_path / "konfiguracja" / "poczta-systemowa.json"
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
+    assert client.get("/api/portal/stan").json()["poczta_dziala"] is False
+
+    zapisz_konto_systemowe(plik)
+    assert client.get("/api/portal/stan").json()["poczta_dziala"] is True
+
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "dziennik")
+    assert client.get("/api/portal/stan").json()["poczta_dziala"] is False
+
+
 def test_blad_smtp_nie_zostawia_tokenow_w_dzienniku(
     client: TestClient,
     settings: Settings,
