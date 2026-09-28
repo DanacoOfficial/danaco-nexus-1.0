@@ -29,7 +29,7 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | Z20–Z21 bloki `app.` i `test-app.` | `deploy/caddy/rozdzial-app.caddy.projekt` | projekt, składnia sprawdzona; wymaga DNS |
 | Z29–Z30 blok domeny po przełączeniu (etap 4) i cofnięcie | `deploy/caddy/przelaczenie-domeny.caddy.projekt` | projekt; próba na 127.0.0.1 z wersją witryny i aplikacją: 67 z 70 adresów `01-migracja-adresow.csv` → 200 albo 301→200 (po dopisaniu `/screenshots/*`); pozostałe 3 odpowiadają jak dziś w aplikacji (przykładowe `/s/…`, `/portal/s/…`, `/pobierz/nexus.apk` — 404/308 także dziś) |
 | Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `docs/portal/tresci-wiedza/11–13` | w bazach przedsionka i produkcji jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela (D6) |
-| Z12, Z18, Z19, Z22–Z28 | repozytorium witryny | łatki 0001–0006 w `witryna/` (Z26 bez `sameAs` — D5; Z27 listy robotów — D2) |
+| Z12, Z18, Z19, Z22–Z28 | repozytorium witryny | łatki 0001–0007 w `witryna/` (Z26 bez `sameAs` — D5; Z27 listy robotów — D2) |
 | Z37 opisy do katalogów | ten plik | tekst gotowy; zgłoszenia — właściciel po Z31 i D8 |
 | Z32 „Jak działa Danaco Nexus” | `docs/portal/szkice-zaufania/` | szkic; przegląd prawny, D3, D4 |
 | D4 | wpis `tresci-blog/02-prywatnosc-i-dane.md` | nadal „serwer w Polsce” — zmiana po decyzji D4 |

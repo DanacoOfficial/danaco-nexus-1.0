@@ -2,8 +2,9 @@
 
 Zmiany planu wdrożenia SEO po stronie witryny Astro, przygotowane i zbudowane na kopii
 repozytorium witryny (37 stron, `astro build` bez błędów). Łatka jest w formacie `git am`.
-Pełna budowa z łatkami 0001–0006 (`wydania/zbuduj.sh --migawka`, 28.09.2026) przechodzi bramkę
-cen, migracji (39 adresów) i odnośników (37 stron, 2275 odnośników) bez błędów.
+Pełna budowa z łatkami 0001–0007 (`wydania/zbuduj.sh --migawka`, 28.09.2026) przechodzi bramkę
+cen, migracji (39 adresów) i odnośników (37 stron, 2275 odnośników) bez błędów; `wydania/kontrola.sh`:
+vnu 0 błędów, axe 0 naruszeń, kontrast 0 poniżej AA, pa11y 0 błędów, przewijanie w poziomie 0 (po 0007).
 
 | Łatka | Zadania planu | Co robi |
 |---|---|---|
@@ -13,11 +14,12 @@ cen, migracji (39 adresów) i odnośników (37 stron, 2275 odnośników) bez bł
 | `0004-Bramka-cen-…patch` | Z25 | `narzedzia/kontrola/cennik.mjs` w `wydania/zbuduj.sh`: cena, cena za użytkownika, zakres pracy, zadania naraz, przestrzeń, okres próbny i kwoty przedłużenia zgodne z `GET /api/platnosci/cennik`. Pierwszy przebieg wykrył, że witryna podawała 1 i 4 zadania naraz (Osobisty, Pro), a aplikacja ma 4 i 8 — `cennik.json` poprawiony. Budowa bez sieci: `CENNIK_PLIK=zapisany.json` |
 | `0005-Dane-strukturalne-…patch` | Z26 | jeden węzeł `Organization` o `@id` z serwisu grupy (`https://www.danaco-group.pl/#organization`), `legalName`, logo 180 px, marka z `@id` `https://danaco-nexus.pl/#marka`; 37 skryptów JSON-LD poprawnych, jeden `Organization` na stronę. `sameAs` po decyzji D5; serwis grupy musi mieć węzeł o tym samym `@id` (Z16) |
 | `0006-robots.txt-…patch` | Z27 | `witryna.json` → `roboty`: `zablokowane` (np. roboty uczące modele) dostają `Disallow: /`, `osobneGrupy` — pełny zestaw zamkniętych ścieżek. Puste listy = dzisiejszy plik; decyzja D2 to wpisanie list i przebudowa |
+| `0007-Katalog-narzedzi-…patch` | poprawka do 0001 | kafle `/portal/narzedzia` nie poszerzają strony na telefonie (320–390 px); kontrola przewijania: 148 przebiegów, 0 z przewijaniem |
 
 Nałożenie i sprawdzenie:
 
 ```bash
-git -C /danaco/nexus/witryna/repozytorium am /danaco/nexus/repozytorium/deploy/seo/witryna/0001-SEO-przed-publikacj-katalog-narz-dzi-zastosowania-pa.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0002-Bramka-migracji-adres-w-w-budowie-wersji.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0003-Bramka-odno-nik-w-wezwania-do-dzia-ania-pod-adresem-.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0004-Bramka-cen-w-budowie-wersji-liczba-zada-naraz-jak-w-.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0005-Dane-strukturalne-jedna-encja-sp-ki-wsp-lna-z-serwis.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0006-robots.txt-z-decyzji-D2-roboty-blokowane-i-grupy-imi.patch
+git -C /danaco/nexus/witryna/repozytorium am /danaco/nexus/repozytorium/deploy/seo/witryna/0001-SEO-przed-publikacj-katalog-narz-dzi-zastosowania-pa.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0002-Bramka-migracji-adres-w-w-budowie-wersji.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0003-Bramka-odno-nik-w-wezwania-do-dzia-ania-pod-adresem-.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0004-Bramka-cen-w-budowie-wersji-liczba-zada-naraz-jak-w-.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0005-Dane-strukturalne-jedna-encja-sp-ki-wsp-lna-z-serwis.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0006-robots.txt-z-decyzji-D2-roboty-blokowane-i-grupy-imi.patch /danaco/nexus/repozytorium/deploy/seo/witryna/0007-Katalog-narz-dzi-bez-przewijania-w-poziomie-na-telef.patch
 ```
 
 ```bash
