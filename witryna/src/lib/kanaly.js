@@ -2,6 +2,7 @@
 // (backend/nexus/portal/kanaly.py), z adresami stron witryny.
 import { ADRES, pelny } from "./seo.js";
 import { RODZAJE, bezIndeksu, najnowsze, wszystkie } from "./tresci.js";
+import witryna from "../dane/witryna.json" with { type: "json" };
 
 /** Strony stałe witryny w mapie: ścieżka, priorytet, częstotliwość zmian. */
 export const STRONY_STALE = [
@@ -73,14 +74,27 @@ export function atom() {
   return wiersze.join("\n") + "\n";
 }
 
+/**
+ * robots.txt według decyzji D2 planu SEO (witryna.json → roboty).
+ *
+ * Robot z grupą imienną ignoruje grupę „*”, więc każda grupa imienna dostaje pełny zestaw
+ * „Disallow” (Z27) — inaczej nazwanie robota otwierałoby mu ścieżki aplikacji. Roboty
+ * z listy „zablokowane” dostają „Disallow: /”.
+ */
 export function robots() {
-  return [
-    "User-agent: *",
+  const { zablokowane = [], osobneGrupy = [] } = witryna.roboty ?? {};
+  const zamkniete = [
     "Allow: /",
     ...ZAMKNIETE.map((s) => `Disallow: ${s}`),
     ...ZAMKNIETE_WZORCE.map((s) => `Disallow: ${s}`),
     ...ZAMKNIETE_DOKLADNE.map((s) => `Disallow: ${s}$`),
+  ];
+  return [
+    "User-agent: *",
+    ...zamkniete,
     "",
+    ...osobneGrupy.flatMap((robot) => [`User-agent: ${robot}`, ...zamkniete, ""]),
+    ...zablokowane.flatMap((robot) => [`User-agent: ${robot}`, "Disallow: /", ""]),
     `Sitemap: ${ADRES}/sitemap.xml`,
     "",
   ].join("\n");

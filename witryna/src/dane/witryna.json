@@ -36,5 +36,10 @@
     "opis": "Formularz kontaktowy wysyła JSON do API aplikacji. Ścieżka względna działa na tej samej domenie: po etapie 4 Caddy przekazuje /api/* do aplikacji; przedsionek potrzebuje tej samej reguły (etap 2).",
     "kontakt": "/api/portal/kontakt",
     "naglowekAplikacji": "X-Nexus-Request"
+  },
+  "roboty": {
+    "opis": "robots.txt według decyzji D2 planu SEO. zablokowane: roboty z „Disallow: /” (np. roboty uczące modele: GPTBot, Google-Extended, CCBot); osobneGrupy: roboty z własną grupą — dostają pełny zestaw zamkniętych ścieżek. Puste listy = jedna grupa „*” dla wszystkich (stan do decyzji D2).",
+    "zablokowane": [],
+    "osobneGrupy": []
   }
 }
