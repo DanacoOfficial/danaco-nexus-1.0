@@ -10,8 +10,8 @@ Nagranie z dyktafonu, ścieżka z komunikatora, plik wideo z kamery. Nexus pr
 najczęstsze formaty dźwięku i obrazu, więc niczego nie konwertujesz przed wysłaniem.
 
 Dłuższe nagranie spisuje się dłużej, a postęp widzisz na karcie pracy. Do końca spisywania
-w tej rozmowie nie wyślesz kolejnej wiadomości. W innej rozmowie możesz pracować równolegle,
-jeśli plan na to pozwala: Pro prowadzi cztery zadania naraz, Grupa osiem, a plan Osobisty jedno.
+w tej rozmowie nie wyślesz kolejnej wiadomości. W innej rozmowie możesz pracować równolegle:
+plan Osobisty prowadzi cztery zadania naraz, a Pro i Grupa osiem.
 
 ## Polecenie, które oszczędza poprawki
 

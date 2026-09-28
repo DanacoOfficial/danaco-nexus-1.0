@@ -92,7 +92,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
             "Dla jednej osoby, do pracy i do domu: rozmowa, dokumenty, zdjęcia "
             "i nagrania. Pierwsze 7 dni bez opłaty."
         ),
-        limity={"zadania_rownolegle": 1, "automatyzacje": 0, "konta": 1, "skrzynki": 1},
+        limity={"zadania_rownolegle": 4, "automatyzacje": 0, "konta": 1, "skrzynki": 1},
         kredyty_okresowo=4_000,
         przestrzen_mb=1_024,
         skrzynki_poczty=1,
@@ -107,7 +107,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
             "Wyszukiwanie w Twoich plikach i notatkach",
             "1 GB przestrzeni na pliki",
             "Adres e-mail @nexus.mail.pl — w przygotowaniu",
-            "Jedno zadanie naraz",
+            "Cztery zadania naraz",
         ),
         kolejnosc=10,
         okres_probny_dni=7,
@@ -119,10 +119,10 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         kod="pro",
         nazwa="Pro",
         opis=(
-            "Dla codziennej pracy. Wersje plików, synchronizacja z komputerem i cztery "
-            "zadania naraz — to są powody przejścia z planu Osobistego."
+            "Dla codziennej pracy. Wersje plików, synchronizacja z komputerem i osiem "
+            "zadań naraz — to są powody przejścia z planu Osobistego."
         ),
-        limity={"zadania_rownolegle": 4, "automatyzacje": 20, "konta": 1, "skrzynki": 10},
+        limity={"zadania_rownolegle": 8, "automatyzacje": 20, "konta": 1, "skrzynki": 10},
         kredyty_okresowo=20_000,
         przestrzen_mb=2_048,
         skrzynki_poczty=10,
@@ -132,7 +132,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
             "Wszystko z planu Osobistego",
             "Wersje plików — powrót do wczorajszej wersji dokumentu",
             "Synchronizacja z komputerem i telefonem",
-            "Cztery zadania naraz zamiast jednego",
+            "Osiem zadań naraz zamiast czterech",
             "Pięciokrotnie większy zakres pracy",
             "2 GB przestrzeni na pliki",
             "Do 10 adresów e-mail @nexus.mail.pl — w przygotowaniu",

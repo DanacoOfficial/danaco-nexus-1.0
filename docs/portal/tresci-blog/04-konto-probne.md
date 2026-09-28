@@ -12,7 +12,7 @@ Twoim skanie z zagiętym rogiem.
 
 Dlatego konto próbne otwiera tę samą aplikację co konto płatne: te same moduły i ten sam
 sposób zlecania pracy. Różni się przydziałem: zakres pracy i miejsce są mniejsze
-niż w planie Osobistym. Jak w nim, zadania idą po jednym naraz, a wersji plików
+niż w planie Osobistym. Jak w nim, cztery zadania mogą iść naraz, a wersji plików
 i synchronizacji z komputerem nie ma — te są dopiero od planu Pro.
 
 ## Trwałość danych na koncie próbnym

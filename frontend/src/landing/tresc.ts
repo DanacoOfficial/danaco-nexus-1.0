@@ -419,7 +419,7 @@ export const PLANY: Plan[] = [
     przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Osobistego",
-      "Cztery zadania naraz zamiast jednego",
+      "Osiem zadań naraz zamiast czterech",
       "2 GB na pliki, pocztę i chmurę",
       // Zamiast „automatyzacji według harmonogramu”: katalog planów takiej pozycji nie zna
       // (`platnosci/uprawnienia.py` — „automatyzacje nie mają jeszcze modułu”), a karta

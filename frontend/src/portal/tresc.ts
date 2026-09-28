@@ -249,7 +249,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Ile kosztuje Nexus na start?",
     odpowiedz:
-      "Plan Osobisty otwiera 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Obejmuje rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą. Plan Pro dokłada wersje plików, synchronizację i cztery zadania naraz, a plan Grupa — osobne konta dla całego zespołu.",
+      "Plan Osobisty otwiera 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Obejmuje rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą. Plan Pro dokłada wersje plików, synchronizację i osiem zadań naraz, a plan Grupa — osobne konta dla całego zespołu.",
   },
   {
     pytanie: "Co się dzieje po siedmiu dniach próbnych?",

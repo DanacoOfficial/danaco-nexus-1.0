@@ -24,7 +24,7 @@ w przygotowaniu: cennik zapowiada jeden w planie Osobistym i do dziesięciu w
 i w Grupie. Ruszą przy aktywnej subskrypcji, poza okresem próbnym. Adres kończy się
 na @nexus.mail.pl, nie na @nexus.pl — domena nexus.pl należy do kogoś innego.
 
-**Zadania naraz.** Jedno w planie Osobistym, cztery w Pro, osiem w Grupie. Ma to znaczenie
+**Zadania naraz.** Cztery w planie Osobistym, osiem w Pro i w Grupie. Ma to znaczenie
 przy pracy, która idzie w tle — transkrypcji nagrań, odczycie dużych stosów, przeliczaniu
 arkuszy.
 
@@ -58,4 +58,4 @@ danych.
 ## Od czego zacząć
 
 Zanim wybierzesz plan, wejdź na /wyprobuj i zleć jedno własne zadanie. Po nim będziesz
-wiedzieć, czy wystarczy Ci jedno zadanie naraz, czy potrzebujesz od razu czterech.
+wiedzieć, czy wystarczą Ci cztery zadania naraz, czy potrzebujesz od razu ośmiu.

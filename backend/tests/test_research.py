@@ -987,8 +987,11 @@ def test_api_chat_with_documents(api_client: tuple[TestClient, FakeKnowledge, Se
     assert stored["mode"] == "chat"
     assert stored["knowledge"]["source_ids"] == [source["id"]]
 
-    # Plan wejściowy pozwala na jedno zadanie naraz, a pierwsza rozmowa zostawiła zadanie
-    # w kolejce: druga musi poczekać, aż poprzednia się skończy albo zostanie anulowana.
+    # Plan wejściowy pozwala na cztery zadania naraz, a każda rozmowa zostawia zadanie
+    # w kolejce: piąta musi poczekać, aż któreś się skończy albo zostanie anulowane.
+    for _ in range(3):
+        kolejna = client.post("/api/research/rozmowa", json={"collection_id": cid}, headers=HEADERS)
+        assert kolejna.status_code == 201, kolejna.text
     zajete = client.post("/api/research/rozmowa", json={"collection_id": cid}, headers=HEADERS)
     assert zajete.status_code == 409, zajete.text
     anulowane = client.post(f"/api/runs/{data['run_id']}/cancel", headers=HEADERS)
