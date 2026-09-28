@@ -11,7 +11,8 @@ wszystkie skrzynki i dla każdej:
 - ustawia limit miejsca planu i zapisuje zajętość zmierzoną na serwerze;
 - po 30 dniach wstrzymania eksportuje korespondencję do plików konta i kasuje skrzynkę
   (nieudany eksport ponawia do ``zapas_eksportu_dni``, potem kasuje bez niego);
-- prowadzi listę ``nowe-skrzynki`` (niższy próg wysyłki przez pierwsze 72 h).
+- prowadzi listę ``nowe-skrzynki`` (niższy próg wysyłki przez pierwsze 72 h) i przeładowuje
+  listy Stalwarta (``Action/ReloadLookupStores``) raz na bieg, gdy lista ma wpisy.
 
 Co kilka minut, niezależnie od doby, wykonuje eksporty zlecone przez użytkowników.
 Każdy krok jest idempotentny: błąd jednej skrzynki trafia do jej pola ``blad`` i nie
@@ -71,12 +72,13 @@ async def eksportuj_skrzynke(settings: Settings, database: Database, skrzynka: S
 
 async def _dokoncz_zakladanie(
     settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
     database: Database,
     klient: KlientSerweraPoczty,
     skrzynka: Skrzynka,
     teraz: datetime,
     wynik: Counter[str],
-) -> None:
+) -> bool:
     """Skrzynka po zgubionej odpowiedzi serwera: dokończ, gdy jest i konto, i hasło; inaczej cofnij.
 
     Konto na serwerze bez wpisu w Poczcie ma hasło, którego nikt nie zna — nie da się do
@@ -84,7 +86,7 @@ async def _dokoncz_zakladanie(
     niewydany użytkownikowi) wraca do puli.
     """
     if teraz - skrzynka.utworzona_at < ZAKLADANIE_TRWA:
-        return
+        return False
     nazwa, _, domena = skrzynka.adres.partition("@")
     konto = await klient.znajdz_konto(nazwa, domena)
     wpis = await asyncio.to_thread(uslugi.konto_poczty, settings, skrzynka.owner_id, skrzynka.adres)
@@ -92,8 +94,9 @@ async def _dokoncz_zakladanie(
         await _zapisz(
             database, skrzynka.id, stan=STAN_CZYNNA, stalwart_id=konto.id, aktywna_od=teraz, blad=""
         )
+        skrzynka.stan, skrzynka.stalwart_id, skrzynka.aktywna_od = STAN_CZYNNA, konto.id, teraz
         wynik["dokonczone"] += 1
-        return
+        return await uslugi.wyrownaj_liste_nowych(ustawienia, database, klient, skrzynka, teraz)
     if konto is not None:
         await klient.usun_konto(konto.id)
     if wpis is not None:
@@ -102,6 +105,7 @@ async def _dokoncz_zakladanie(
         await session.execute(delete(Skrzynka).where(Skrzynka.id == skrzynka.id))
     logger.warning("Cofnięto niedokończone założenie skrzynki %s.", skrzynka.adres)
     wynik["cofniete"] += 1
+    return False
 
 
 async def _uzgodnij_skrzynke(
@@ -150,13 +154,15 @@ async def _uzgodnij_skrzynke(
         blad="",
     )
     skrzynka.stan, skrzynka.wstrzymana_at = stan, wstrzymana_at
+    lista = await uslugi.wyrownaj_liste_nowych(ustawienia, database, klient, skrzynka, teraz)
     if stan == STAN_WSTRZYMANA and wstrzymana_at is not None:
         karencja = wstrzymana_at + timedelta(days=ustawienia.karencja_dni)
         if teraz >= karencja:
-            return await _po_karencji(
+            skasowana = await _po_karencji(
                 settings, ustawienia, database, klient, skrzynka, karencja, teraz, wynik
             )
-    return False
+            return lista or skasowana
+    return lista
 
 
 async def _po_karencji(
@@ -218,7 +224,9 @@ async def uzgodnij(
                 wynik["usuniete"] += 1
                 continue
             if skrzynka.stan == STAN_ZAKLADANA:
-                await _dokoncz_zakladanie(settings, database, klient, skrzynka, teraz, wynik)
+                przeladuj |= await _dokoncz_zakladanie(
+                    settings, ustawienia, database, klient, skrzynka, teraz, wynik
+                )
                 continue
             owner = skrzynka.owner_id
             if owner not in limity_kont:
@@ -233,7 +241,9 @@ async def uzgodnij(
             logger.warning("Uzgodnienie skrzynki %s: %s", skrzynka.adres, blad)
             await _zapisz(database, skrzynka.id, blad=str(blad)[:500])
             wynik["bledy"] += 1
-    if przeladuj:
+    # Przeładowanie także przy niezmienionej liście, gdy ma wpisy: przeładowanie po zmianie
+    # w trakcie zakładania mogło się nie udać, a lista Stalwarta żyje w pamięci.
+    if przeladuj or any(skrzynka.na_liscie_nowych for skrzynka in skrzynki):
         try:
             await klient.przeladuj_listy()
         except BladSerweraPoczty as blad:

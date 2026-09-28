@@ -18,7 +18,7 @@ import logging
 import secrets
 import string
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy import delete, select
@@ -205,6 +205,42 @@ async def stan_konta(ustawienia: UstawieniaSkrzynek, database: Database, owner: 
     wynik["powod"] = powod_odmowy(limity, len(zajmujace_limit(skrzynki)))
     wynik["mozna_zalozyc"] = not wynik["powod"]
     return wynik
+
+
+# --- lista nowych skrzynek ---
+
+
+async def wyrownaj_liste_nowych(
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientSerweraPoczty,
+    skrzynka: Skrzynka,
+    teraz: datetime,
+) -> bool:
+    """Wpis na liście ``nowe-skrzynki`` przez pierwsze ``nowe_godzin`` od założenia.
+
+    Stalwart stosuje do adresów z tej listy niższy próg wysyłki (30 wiadomości na dobę,
+    Załącznik C planu przeprowadzki): przejęte albo założone pod spam konto najwięcej szkody
+    robi w pierwszych godzinach. Zwraca ``True``, gdy lista się zmieniła — wtedy trzeba
+    wywołać ``przeladuj_listy`` (raz po wszystkich zmianach).
+    """
+    nowa = (
+        skrzynka.stan == STAN_CZYNNA
+        and skrzynka.aktywna_od is not None
+        and teraz < skrzynka.aktywna_od + timedelta(hours=ustawienia.nowe_godzin)
+    )
+    if nowa == skrzynka.na_liscie_nowych:
+        return False
+    if nowa:
+        await klient.dodaj_do_listy(ustawienia.lista_nowych, skrzynka.adres)
+    else:
+        await klient.usun_z_listy(ustawienia.lista_nowych, skrzynka.adres)
+    async with database.session() as session:
+        rekord = await session.get(Skrzynka, skrzynka.id)
+        if rekord is not None:
+            rekord.na_liscie_nowych = nowa
+    skrzynka.na_liscie_nowych = nowa
+    return True
 
 
 # --- limit miejsca ---
@@ -446,6 +482,12 @@ async def zaloz(
             rekord.aktywna_od = teraz
             rekord.blad = ""
             rekord.updated_at = teraz
+    try:
+        if await wyrownaj_liste_nowych(ustawienia, database, klient, rekord, teraz):
+            await klient.przeladuj_listy()
+    except BladSerweraPoczty as blad:
+        # Skrzynka działa; wpis na liście nowych dopisze uzgodnienie.
+        logger.warning("Skrzynka %s bez wpisu na liście nowych skrzynek: %s", adres, blad)
     logger.info("Założono skrzynkę %s dla konta %s.", adres, owner)
     return rekord
 

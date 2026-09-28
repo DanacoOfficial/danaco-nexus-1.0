@@ -366,3 +366,75 @@ async def test_praca_okresowa_uzgadnia_raz_na_dobe(
     await praca.krok()
 
     assert zapytania > 0 and len(atrapa.zadania) == zapytania
+
+
+# --- lista nowych skrzynek (próg 72 h) ---
+
+
+async def test_nowa_skrzynka_na_liscie_przez_72_godziny(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+) -> None:
+    owner = await konto_portalu(database)
+    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "nowa")
+
+    assert atrapa.klucze_listy("nowe-skrzynki") == ["nowa@nexus.mail.pl"]
+    assert atrapa.akcje == ["ReloadLookupStores"], "po każdej zmianie listy przeładowanie"
+    assert (await _jedyna(database, owner)).na_liscie_nowych
+
+    await uzgodnij(settings, ustawienia, database, klient, skrzynka.aktywna_od + timedelta(hours=71))
+    assert atrapa.klucze_listy("nowe-skrzynki") == ["nowa@nexus.mail.pl"]
+
+    await uzgodnij(settings, ustawienia, database, klient, skrzynka.aktywna_od + timedelta(hours=73))
+
+    assert atrapa.klucze_listy("nowe-skrzynki") == []
+    assert not (await _jedyna(database, owner)).na_liscie_nowych
+    assert atrapa.akcje.count("ReloadLookupStores") == 3
+    # Poza listą — przeładowanie tylko wtedy, gdy coś się zmienia.
+    await uzgodnij(settings, ustawienia, database, klient, skrzynka.aktywna_od + timedelta(hours=100))
+    assert atrapa.akcje.count("ReloadLookupStores") == 3
+
+
+async def test_nieudany_wpis_na_liste_dopisuje_uzgodnienie(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+) -> None:
+    owner = await konto_portalu(database)
+    atrapa.odrzuc_metode["x:MemoryLookupKey/query"] = "serverFail"
+
+    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ala")
+
+    assert skrzynka.stan == STAN_CZYNNA, "skrzynka działa mimo braku wpisu na liście"
+    assert atrapa.klucze_listy("nowe-skrzynki") == []
+    atrapa.odrzuc_metode.clear()
+
+    await uzgodnij(settings, ustawienia, database, klient)
+
+    assert atrapa.klucze_listy("nowe-skrzynki") == ["ala@nexus.mail.pl"]
+    assert "ReloadLookupStores" in atrapa.akcje
+
+
+async def test_usuniecie_i_wstrzymanie_zdejmuja_z_listy(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+) -> None:
+    owner = await konto_portalu(database)
+    obcy = await konto_portalu(database)
+    usuwana = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "raz")
+    await uslugi.zaloz(settings, ustawienia, database, klient, obcy, "dwa")
+    assert atrapa.klucze_listy("nowe-skrzynki") == ["dwa@nexus.mail.pl", "raz@nexus.mail.pl"]
+
+    await uslugi.usun(settings, ustawienia, database, klient, owner, usuwana.id, "raz@nexus.mail.pl")
+    await zmien_subskrypcje(database, obcy, "pro", "anulowana")
+    await uzgodnij(settings, ustawienia, database, klient)
+
+    assert atrapa.klucze_listy("nowe-skrzynki") == []
