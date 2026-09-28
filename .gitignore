@@ -32,8 +32,9 @@ programy/
 .tmp/
 *.egg-info/
 
-# Robocze drzewa agentów Claude Code
+# Robocze drzewa agentów Claude Code i stan wtyczki pracy ciągłej (danaco-praca)
 .claude/
+/.danaco/
 
 # Pakiety marki przeniesione do aplikacji przez frontend/scripts/zasoby.py
 frontend/public/kroje/
@@ -53,8 +54,6 @@ frontend/public/favicon.svg
 frontend/public/apple-touch-icon.png
 frontend/src/tokens.css
 
-# Kopie z telefonu omyłkowo wypakowane do katalogu projektu (SMS, połączenia, ustawienia aplikacji)
-design-system/Apps/
 
 # Plik konfiguracji NSS zostawiany przez przeglądarkę uruchamianą w testach
 backend/pkcs11.txt
@@ -73,15 +72,9 @@ deploy/wydania/*.env
 # W repozytorium leży gotowy `frontend/public`, który buduje interfejs; pakiety źródłowe
 # zostają na serwerze i wchodzą do kopii zapasowej (deploy/kopia-zapasowa.sh).
 # Odświeżenie `frontend/public` z pakietów: frontend/scripts/zasoby.py.
-/branding/
-/design-system/
-/landing/
-/logo/
-/motion/
-/prezentacja/
-/product/
-/promocja/
-/ui-kit/
+# Od 28.09.2026 wszystkie pakiety leżą w jednym katalogu `marka/` (branding, design-system,
+# landing, logo, motion, prezentacja, product, promocja, ui-kit).
+/marka/
 # To samo dotyczy ciężkich katalogów w `frontend/public`: film, kampania i pakiet ruchu
 # to pół gigabajta wideo. Budowa bierze je z dysku, kopia zapasowa je zabezpiecza.
 /frontend/public/film/

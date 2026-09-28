@@ -141,7 +141,7 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   powiedz "--- testy interfejsu ---"
   # `npm test`, nie `npx vitest run`: hak `pretest` przegenerowuje `frontend/public`
   # i katalog narzędzi ze źródeł. Część testów czyta te pliki (ekran ładowania jest
-  # kopią z `landing/`), a ten krok idzie **przed** budową interfejsu — bez haka testy
+  # kopią z `marka/landing/`), a ten krok idzie **przed** budową interfejsu — bez haka testy
   # sprawdzałyby to, co zostało po poprzedniej budowie, a nie bieżące źródła.
   ( cd frontend && npx tsc --noEmit && npm test ) >>"$DZIENNIK" 2>&1
   powiedz "--- programy narzędzi ---"
@@ -217,9 +217,9 @@ mkdir -p "$DOCELOWY.tmp"
 # (odzyskane wyłącznie z zapisu rozmowy, który nikomu nie służy za kopię zapasową).
 #
 # Koszt: `frontend/src` 2,4 MB, `desktop/src` 208 kB, `extension` 380 kB, reszta poniżej
-# 100 kB — przy wydaniu ważącym ok. 7 MB to niecała połowa wzrostu. `landing/` (395 MB)
-# i `motion/` (114 MB) zostają poza wydaniem: to materiały źródłowe, a ich wynik jest już
-# w `frontend/dist`. Wyjątkiem jest ekran ładowania marki: `landing/ladowanie/ladowanie.js`
+# 100 kB — przy wydaniu ważącym ok. 7 MB to niecała połowa wzrostu. `marka/landing/` (395 MB)
+# i `marka/motion/` (114 MB) zostają poza wydaniem: to materiały źródłowe, a ich wynik jest już
+# w `frontend/dist`. Wyjątkiem jest ekran ładowania marki: `marka/landing/ladowanie/ladowanie.js`
 # i `.css` to **kod**, nie materiał — to z nich `frontend/scripts/zasoby.py` robi kopię
 # w `frontend/public`. Dochodzi `frontend/public/ladowanie/opcje.js`, który jest źródłem
 # i leży tam na stałe: cały ten katalog jest w `.gitignore` z wyjątkiem tego pliku, więc
@@ -247,7 +247,7 @@ tar -cf - \
   frontend/vite.config.ts frontend/tsconfig.json \
   desktop/src desktop/package.json desktop/test desktop/assets \
   extension android/scripts \
-  landing/ladowanie/ladowanie.js landing/ladowanie/ladowanie.css \
+  marka/landing/ladowanie/ladowanie.js marka/landing/ladowanie/ladowanie.css \
   frontend/public/ladowanie/opcje.js \
   .gitignore .gitleaks.toml \
   | tar -xf - -C "$DOCELOWY.tmp/zrodla"

@@ -17,11 +17,11 @@ KORZEN = Path(__file__).resolve().parents[2]
 
 @pytest.mark.parametrize("nazwa", ["ruch.js", "narzedzia.js", "stany.css"])
 def test_kopia_zawiera_niezmieniony_oryginal(nazwa: str) -> None:
-    zrodlo = KORZEN / "motion" / "stany" / "kod" / nazwa
+    zrodlo = KORZEN / "marka" / "motion" / "stany" / "kod" / nazwa
     if not zrodlo.is_file():
-        # Pakiet ruchu leży obok repozytorium (``/motion/`` w .gitignore) — w czystej kopii go nie ma.
-        pytest.skip("brak pakietu ruchu motion/ obok repozytorium")
+        # Pakiet ruchu leży w ``marka/`` poza gitem (``/marka/`` w .gitignore) — w czystej kopii go nie ma.
+        pytest.skip("brak pakietu ruchu marka/motion/ w katalogu repozytorium")
     oryginal = zrodlo.read_text(encoding="utf-8")
     kopia = (KORZEN / "frontend" / "src" / "ruch" / "stany" / nazwa).read_text(encoding="utf-8")
     assert len(oryginal) > 1000
-    assert oryginal in kopia, f"frontend/src/ruch/stany/{nazwa} różni się od motion/stany/kod/{nazwa}"
+    assert oryginal in kopia, f"frontend/src/ruch/stany/{nazwa} różni się od marka/motion/stany/kod/{nazwa}"

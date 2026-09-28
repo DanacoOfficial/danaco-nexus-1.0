@@ -163,7 +163,7 @@ opisuje je jako magazyn własny. Kierunkiem zewnętrznym stają się dopiero wte
 `NEXUS_CHMURA_URL` wskaże obcy serwer — wtedy trzeba je dopisać tutaj i do rejestru czynności.
 
 Klient nie wczytuje żadnego skryptu ani kroju z serwera zewnętrznego — kroje i tła są
-serwowane z katalogu aplikacji, co opisuje `design-system/WDROZENIE.md`, rozdz. 5. Nie dotyczy
+serwowane z katalogu aplikacji, co opisuje `marka/design-system/WDROZENIE.md`, rozdz. 5. Nie dotyczy
 to stron publikowanych modułem Twórca stron pod `/s/<adres>`: `SITE_CSP`
 (`backend/nexus/api/modules/strony.py:35-44`) dopuszcza w nich skrypty z unpkg.com,
 cdn.jsdelivr.net, cdnjs.cloudflare.com, esm.sh i cdn.tailwindcss.com oraz `connect-src https:`.

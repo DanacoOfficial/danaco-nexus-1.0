@@ -5,17 +5,16 @@
 #
 # Wynik (domyślnie): .tmp/rozszerzenie/out/nexus-rozszerzenie/ (do „Załaduj rozpakowane”)
 # oraz .tmp/rozszerzenie/out/nexus-rozszerzenie.zip. Wersja z extension/manifest.json.
-# NEXUS_PROJEKT (opcjonalnie; domyślnie obecny serwer) — katalog projektu, w którego .cache
+# NEXUS_PROJEKT (opcjonalnie; domyślnie repozytorium, w którym leży skrypt) — katalog projektu, w którego .cache
 # leży pamięć podręczna npm; ustawione npm_config_cache ma pierwszeństwo.
 set -euo pipefail
 
 KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJEKT="${NEXUS_PROJEKT:-/danaco/projekty/danaco-nexus}"
+PROJEKT="${NEXUS_PROJEKT:-$(dirname "$KATALOG")}"
 cd "$KATALOG"
 
-# Node w układzie /danaco/programy według dziedzin (ns341156) albo w starym.
+# Node z /danaco/programy (backend/nexus/sciezki_programow.py).
 NODE_BIN=/danaco/programy/kod/node/bin
-[[ -d "$NODE_BIN" ]] || NODE_BIN=/danaco/programy/node/bin
 if [[ -d "$NODE_BIN" ]]; then
   export PATH="$NODE_BIN:$PATH"
 fi

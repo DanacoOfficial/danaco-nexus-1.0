@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Przenosi gotowe pakiety marki do katalogu publicznego aplikacji.
 
-Źródłem prawdy są katalogi pakietów (design-tokens, logo, landing, motion, promocja).
+Źródłem prawdy są pakiety marki w `marka/` (logo, landing, motion, promocja…) i design-tokens.
 Pliki w `frontend/public` i `frontend/src/tokens.css` są wynikiem tego skryptu i nie
 podlegają ręcznej edycji. Uruchamiane automatycznie przed `dev`, `build` i `test`.
 """
@@ -19,8 +19,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 PUBLIC = REPO / "frontend" / "public"
+#: Pakiety źródłowe marki (poza gitem, zob. .gitignore); ścieżki źródeł niżej są względem tego katalogu.
+MARKA = REPO / "marka"
 
-# (źródło względem katalogu repozytorium, cel względem frontend/public)
+# (źródło względem katalogu marka/, cel względem frontend/public)
 PLIKI: list[tuple[str, str]] = [
     ("landing/strona/kroje/figtree.woff2", "kroje/figtree.woff2"),
     ("landing/strona/kroje/inter.woff2", "kroje/inter.woff2"),
@@ -277,7 +279,7 @@ PLAKATY_NAGRAN: list[tuple[str, str, str]] = [
 
 
 def program_serwera(pozycja: str, *czesci: str) -> Path:
-    """Ścieżka programu w nowym albo starym układzie /danaco/programy (backend/nexus/sciezki_programow.py)."""
+    """Ścieżka programu serwera (backend/nexus/sciezki_programow.py)."""
     spec = importlib.util.spec_from_file_location(
         "sciezki_programow", REPO / "backend" / "nexus" / "sciezki_programow.py"
     )
@@ -329,7 +331,7 @@ def plakaty_katalogu() -> int:
     """Przenosi plakaty nagrań do katalogu publicznego w WebP. Zwraca liczbę braków."""
     braki = 0
     for zrodlo_kat, cel_kat in PLAKATY_KATALOGU:
-        katalog = REPO / zrodlo_kat
+        katalog = MARKA / zrodlo_kat
         if not katalog.is_dir():
             # Bez pakietu źródłowego liczy się to, co leży w `public`.
             if (PUBLIC / cel_kat).is_dir():
@@ -353,7 +355,7 @@ def zajawka_lekka() -> int:
     braki = 0
     for zrodlo_filmu, nazwa in ZAJAWKI:
         for rozszerzenie in ("webm", "mp4"):
-            zrodlo = REPO / f"{zrodlo_filmu}.{rozszerzenie}"
+            zrodlo = MARKA / f"{zrodlo_filmu}.{rozszerzenie}"
             cel = PUBLIC / f"film/{nazwa}.{rozszerzenie}"
             if not zrodlo.is_file():
                 if not cel.is_file():
@@ -421,7 +423,7 @@ def katalog_ruchu() -> int:
     """Przenosi katalog nagrań i wypisuje spis do `frontend/src/media`. Zwraca liczbę braków."""
     braki = 0
     for zrodlo_kat, cel_kat, rozszerzenia in KATALOGI:
-        katalog = REPO / zrodlo_kat
+        katalog = MARKA / zrodlo_kat
         if not katalog.is_dir():
             # Jak wyżej: bez pakietu źródłowego liczy się to, co już leży w `public`.
             if (PUBLIC / cel_kat).is_dir():
@@ -439,7 +441,7 @@ def katalog_ruchu() -> int:
 
     # Napisy filmów są w SRT; przeglądarka czyta WebVTT.
     for katalog_napisow in NAPISY_FILMU_Z_SRT:
-        zrodlo_napisow = REPO / katalog_napisow
+        zrodlo_napisow = MARKA / katalog_napisow
         if not zrodlo_napisow.is_dir():
             continue
         for plik in sorted(zrodlo_napisow.glob("*.srt")):
@@ -567,11 +569,11 @@ def katalog_ruchu() -> int:
 def main() -> int:
     braki = 0
     for zrodlo, cel in PLIKI:
-        if not kopiuj(REPO / zrodlo, PUBLIC / cel):
+        if not kopiuj(MARKA / zrodlo, PUBLIC / cel):
             braki += 1
 
     for zrodlo, cel in NAPISY:
-        plik = REPO / zrodlo
+        plik = MARKA / zrodlo
         if not plik.is_file():
             print(f"brak źródła: {zrodlo}", file=sys.stderr)
             braki += 1
@@ -592,7 +594,7 @@ def main() -> int:
             braki += len(brakujace)
     else:
         for zrodlo, cel, rozmiar in ZRZUTY:
-            plik = REPO / zrodlo
+            plik = MARKA / zrodlo
             if not plik.is_file():
                 print(f"brak źródła: {zrodlo}", file=sys.stderr)
                 braki += 1
@@ -604,9 +606,9 @@ def main() -> int:
 
     # Plakaty obu filmów także w WebP: to one idą na stronę produktu. PNG zostaje jako
     # zapas na wypadek maszyny bez przelicznika (brak Pillow i ffmpeg).
-    na_webp(REPO / "promocja/film/okladki/okladka-1280x720.png", PUBLIC / "film/okladka.webp")
+    na_webp(MARKA / "promocja/film/okladki/okladka-1280x720.png", PUBLIC / "film/okladka.webp")
     na_webp(
-        REPO / "promocja/film-praca/okladki/okladka-praca-1280x720.png",
+        MARKA / "promocja/film-praca/okladki/okladka-praca-1280x720.png",
         PUBLIC / "film/okladka-praca.webp",
     )
 

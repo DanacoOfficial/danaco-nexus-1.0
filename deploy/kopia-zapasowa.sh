@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Kopia zapasowa Danaco Nexus: bazy klastra projektu, pliki użytkownika, wektory bazy wiedzy
-# i sekrety. Uruchamiana z timera systemd (deploy/systemd/danaco-nexus-kopia.timer) albo ręcznie:
+# i sekrety. Uruchamiana z timera systemd (danaco-nexus-kopia.timer) albo ręcznie:
 #
 #   deploy/kopia-zapasowa.sh [katalog-docelowy]
 #
@@ -9,19 +9,17 @@
 # Domyślny katalog: dane/kopie. Kopia jest spójna w obrębie bazy (pg_dump w jednej transakcji),
 # pliki i wektory kopiowane są po zrzucie bazy — odtworzenie opisuje rozdz. „Odtworzenie” niżej.
 #
-# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
-# usługi, NEXUS_DANE — katalog danych usług, ścieżka bezwzględna (run/, qdrant/, app/,
-# claude-profil/, kopie/; domyślnie dane/ w katalogu projektu).
+# Parametry instalacji (opcjonalne; domyślnie produkcja ns341156): NEXUS_USLUGA_UZYTKOWNIK — konto
+# usługi [danaco-nexus], NEXUS_DANE — katalog danych usług, ścieżka bezwzględna (run/, qdrant/,
+# app/, claude-profil/, kopie/) [/danaco/nexus/aplikacja/produkcja/dane].
 set -Eeuo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
-DANE="${NEXUS_DANE:-$PROJEKT/dane}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+DANE="${NEXUS_DANE:-/danaco/nexus/aplikacja/produkcja/dane}"
 CEL="${1:-$DANE/kopie}"
-# PostgreSQL Nexusa w /danaco/uslugi (ns341156) albo w starym układzie /danaco/programy
-# (backend/nexus/sciezki_programow.py).
+# PostgreSQL usług Nexusa (backend/nexus/sciezki_programow.py).
 POSTGRESQL=/danaco/uslugi/postgresql
-[[ -d "$POSTGRESQL" ]] || POSTGRESQL=/danaco/programy/postgresql-18
 POSTGRES="$POSTGRESQL/usr/lib/postgresql/18/bin"
 # Biblioteki klienta bazy leżą obok programów klastra — bez tego psql i pg_dump nie startują.
 export LD_LIBRARY_PATH="$POSTGRESQL/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
@@ -39,7 +37,7 @@ if [[ ! -S "$GNIAZDO/.s.PGSQL.5433" ]]; then
   echo "BŁĄD: klaster PostgreSQL nie działa (brak gniazda w $GNIAZDO)." >&2
   exit 1
 fi
-# Klaster wpuszcza wyłącznie konto usługi (peer, deploy/postgres/pg_hba.conf), więc
+# Klaster wpuszcza wyłącznie konto usługi (peer, deploy/postgres/pg_hba.conf.szablon), więc
 # z innego konta skrypt podnosi się sam — tak samo jak deploy/nexus-cli.sh.
 if [[ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]]; then
   # sudo czyści środowisko, więc ustawienie liczby dni i podane parametry przekazujemy wprost.
@@ -85,7 +83,7 @@ echo "-- pakiety marki i materiałów"
 # ciężkie na historię git. Skoro git ich nie chroni, musi je chronić kopia zapasowa:
 # bez nich nie da się odtworzyć ani `frontend/public`, ani materiałów promocyjnych.
 # Kopia jest przyrostowa przez zstd i robiona raz — kolejne biegi zastępują plik.
-MATERIALY=(branding design-system landing logo motion prezentacja product promocja ui-kit frontend/public)
+MATERIALY=(marka frontend/public)
 ISTNIEJACE=()
 for katalog in "${MATERIALY[@]}"; do
   [[ -d "$PROJEKT/$katalog" ]] && ISTNIEJACE+=("$katalog")
@@ -113,8 +111,8 @@ tar --create --zstd --file "$KATALOG/zrodla.tar.zst" \
   backend frontend/src frontend/scripts frontend/package.json frontend/index.html \
   frontend/vite.config.ts frontend/tsconfig.json \
   desktop/src desktop/package.json extension android/scripts android/android \
-  deploy docs motion/MOTION_GUIDELINES.md README.md CHANGELOG.md .env.example \
-  .gitignore .gitleaks.toml landing/ladowanie frontend/public/ladowanie/opcje.js \
+  deploy docs marka/motion/MOTION_GUIDELINES.md README.md CHANGELOG.md .env.example \
+  .gitignore .gitleaks.toml marka/landing/ladowanie frontend/public/ladowanie/opcje.js \
   2>/dev/null || true
 echo "   kod: $(du -h "$KATALOG/zrodla.tar.zst" | cut -f1)"
 

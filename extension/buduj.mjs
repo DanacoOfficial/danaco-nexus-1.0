@@ -46,7 +46,7 @@ copyFileSync(join(KATALOG, "src/opcje/opcje.html"), join(CEL, "opcje.html"));
 copyFileSync(join(KATALOG, "src/styl.css"), join(CEL, "styl.css"));
 // Ikony prosto z pakietu marki: katalog publiczny aplikacji jest wynikiem skryptu zasoby.py
 // i w świeżym klonie repozytorium jeszcze nie istnieje.
-const IKONY = join(REPO, "logo/pwa");
+const IKONY = join(REPO, "marka/logo/pwa");
 copyFileSync(join(IKONY, "favicon-32.png"), join(CEL, "ikony/nexus-32.png"));
 copyFileSync(join(IKONY, "icon-192.png"), join(CEL, "ikony/nexus-192.png"));
 
