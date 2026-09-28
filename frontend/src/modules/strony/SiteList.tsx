@@ -192,7 +192,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
       onOpen(
         site.address,
         `Zbuduj witrynę „${site.address}” na bazie presetu „${preset.preset}” zestawu Danaco Web Kit ` +
-          `(/danaco/programy/web/kit/presets/${preset.preset}). Motyw i sekcje dobierz sam do branży — ` +
+          `(${preset.sciezka}). Motyw i sekcje dobierz sam do branży — ` +
           `sprawdź site_kit_catalog i powiedz, co wybrałeś i dlaczego. ` +
           `Po zbudowaniu pokaż mi spis podstron i powiedz, co dopisać, żeby treści były moje, ` +
           `a nie przykładowe.`,
@@ -211,7 +211,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
       onOpen(
         site.address,
         `Zbuduj stronę „${site.address}” na bazie szablonu „${szablon.id}” z kolekcji ` +
-          `(/danaco/programy/web/kolekcja/szablony/${szablon.id}), a potem podmień treści na moje: ` +
+          `(${szablon.sciezka}), a potem podmień treści na moje: ` +
           `nazwę, opisy, kontakt i teksty po polsku. Powiedz, czego potrzebujesz ode mnie.`,
       );
     } catch (failure) {

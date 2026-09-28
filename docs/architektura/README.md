@@ -210,4 +210,4 @@ Kontrola spójności przed wydaniem wersji pakietu:
 ---
 *Danaco Nexus — Personal AI Workspace · status Deweloperski*
 *© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-nexus.pl*

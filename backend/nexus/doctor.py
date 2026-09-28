@@ -238,6 +238,27 @@ def check_http(name: str, url: str) -> Check:
         return Check(name, False, f"{url}: {error.__class__.__name__}")
 
 
+def check_qdrant(settings: Settings) -> Check:
+    """Dostępność Qdranta, a przy kluczu API także to, że Qdrant ten klucz przyjmuje.
+
+    ``/readyz`` Qdrant udostępnia bez klucza, więc z kluczem kontrola pyta o ``/collections`` —
+    inaczej zły albo brakujący klucz przeszedłby diagnostykę na zielono.
+    """
+    if settings.qdrant_api_key_file is None:
+        return check_http("qdrant", f"{settings.qdrant_url}/readyz")
+    klucz = settings.qdrant_api_key
+    if not klucz:
+        return Check(
+            "qdrant", False, f"brak klucza API: plik {settings.qdrant_api_key_file} nieczytelny albo pusty"
+        )
+    url = f"{settings.qdrant_url}/collections"
+    try:
+        response = httpx.get(url, headers={"api-key": klucz}, timeout=10)
+    except httpx.HTTPError as error:
+        return Check("qdrant", False, f"{url}: {error.__class__.__name__}")
+    return Check("qdrant", response.status_code == 200, f"{url} z kluczem API → HTTP {response.status_code}")
+
+
 async def check_database(settings: Settings) -> Check:
     """Połączenie z bazą i schemat."""
     database = Database(settings.database_url)
@@ -265,22 +286,30 @@ async def check_poczta_portalu(settings: Settings) -> Check:
     dopiero wtedy, gdy klient czeka na wiadomość, która nigdy nie przyjdzie.
 
     Zamknięcie rejestracji nie zdejmuje sprawy: odzyskanie hasła dotyczy kont, które już
-    są. Dlatego kontrola pyta też bazę, ile ich jest.
+    są. Dlatego kontrola pyta też bazę, ile ich jest. Przy wysyłce SMTP sprawdza jeszcze, czy
+    nagłówek From jest w domenie konta — inaczej wiadomość wychodzi, ale nie przechodzi DMARC.
     """
     from sqlalchemy import func, select
 
-    from nexus import mail
     from nexus.models.portal import PortalUser
+    from nexus.portal.poczta_portalu import konto_wysylki, plik_konta, rozjazd_dmarc
     from nexus.portal.ustawienia import NADAWCA_SMTP, portal_settings
 
     portal = portal_settings(settings)
-    if portal.mail_sender == NADAWCA_SMTP and mail.is_configured(settings):
-        return Check("poczta portalu", True, "wysyłka kontem aplikacji (SMTP)")
-    powod = (
-        "nadawca „dziennik”"
-        if portal.mail_sender != NADAWCA_SMTP
-        else "wybrano SMTP, ale konto pocztowe nie jest podłączone"
-    )
+    adres_konta = konto_wysylki(settings, portal) if portal.mail_sender == NADAWCA_SMTP else ""
+    if adres_konta:
+        rozjazd = rozjazd_dmarc(portal, adres_konta)
+        if rozjazd:
+            return Check("poczta portalu", False, rozjazd)
+        konto = f"kontem systemowym {adres_konta}" if portal.mail_konto else "kontem aplikacji"
+        return Check("poczta portalu", True, f"wysyłka {konto} (SMTP)")
+    if portal.mail_sender != NADAWCA_SMTP:
+        powod = "nadawca „dziennik”"
+    elif portal.mail_konto:
+        plik = plik_konta(settings, portal)
+        powod = f"wybrano SMTP, ale konta systemowego {portal.mail_konto} nie ma w {plik}"
+    else:
+        powod = "wybrano SMTP, ale konto pocztowe nie jest podłączone"
     database = Database(settings.database_url)
     try:
         async with database.session() as session:
@@ -336,7 +365,12 @@ def check_miejsce(settings: Settings) -> Check:
     # Katalog wydań leży w korzeniu repozytorium, a nie obok danych: przedsionek trzyma
     # swoje dane **wewnątrz** `wydania/`, więc wyprowadzanie ścieżki z `data_dir` dawało
     # dla niego `wydania/wydania/wersje`. Korzeń liczymy od położenia tego modułu.
-    wersje = Path(__file__).resolve().parents[2] / "wydania" / "wersje"
+    # W układzie ns341156 kod działa z wersji w magazynie, więc korzeń modułu to wnętrze
+    # wersji — magazyn podaje wtedy ustawienie (NEXUS_APLIKACJA_DIR, jak skryptom wydań).
+    if settings.aplikacja_dir:
+        wersje = Path(settings.aplikacja_dir) / "wersje"
+    else:
+        wersje = Path(__file__).resolve().parents[2] / "wydania" / "wersje"
     ile_wydan = len(list(wersje.iterdir())) if wersje.is_dir() else 0
     ogon = f"; wydań na dysku: {ile_wydan}" if ile_wydan else ""
 
@@ -586,7 +620,7 @@ def check_mcp_server() -> Check:
 
 def check_claude_online(settings: Settings) -> Check:
     """Krótkie zapytanie testowe przez CLI (weryfikuje token i dostęp do modelu)."""
-    from nexus.agent.runner import cli_environment, friendly_error
+    from nexus.agent.runner import BEZ_USTAWIEN_Z_PLIKOW, cli_environment, friendly_error
 
     with tempfile.TemporaryDirectory() as directory:
         completed = _run(
@@ -600,6 +634,7 @@ def check_claude_online(settings: Settings) -> Check:
                 "json",
                 "--no-session-persistence",
                 "--strict-mcp-config",
+                *BEZ_USTAWIEN_Z_PLIKOW,
                 "--allowed-tools",
                 "ToolSearch",
             ],
@@ -630,7 +665,7 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
         lambda: check_kopia_zapasowa(settings),
         lambda: asyncio.run(check_poczta_portalu(settings)),
         lambda: check_realesrgan(settings),
-        lambda: check_http("qdrant", f"{settings.qdrant_url}/readyz"),
+        lambda: check_qdrant(settings),
         lambda: (
             check_http("tika", f"{settings.tika_url}/version")
             if settings.tika_url

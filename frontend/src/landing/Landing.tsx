@@ -47,14 +47,14 @@ const STOPKA = [
       { etykieta: "Centrum wiedzy", adres: "/portal/wiedza" },
       { etykieta: "Blog", adres: "/portal/blog" },
       { etykieta: "Pytania", adres: "#pytania" },
-      { etykieta: "Pomoc", adres: "mailto:support@danaco-group.pl" },
+      { etykieta: "Pomoc", adres: "mailto:support@danaco-nexus.pl" },
     ],
   },
   {
     tytul: "Firma",
     pozycje: [
       { etykieta: "Danaco Group", adres: "https://danaco-group.pl" },
-      { etykieta: "Kontakt", adres: "mailto:support@danaco-group.pl" },
+      { etykieta: "Kontakt", adres: "mailto:support@danaco-nexus.pl" },
     ],
   },
 ];
@@ -427,7 +427,7 @@ function Stopka() {
               </a>
             ))}
           </nav>
-          <span>Kontakt: support@danaco-group.pl</span>
+          <span>Kontakt: support@danaco-nexus.pl</span>
         </div>
       </div>
     </footer>

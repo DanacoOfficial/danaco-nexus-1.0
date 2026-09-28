@@ -4,16 +4,20 @@
 # Klucz jest opcjonalny: bez niego wyszukiwanie prac działa, ale Semantic Scholar ma wtedy
 # wspólny, niski limit zapytań (częste odpowiedzi „limit zapytań”). Klucz przyznaje
 # Semantic Scholar po wypełnieniu formularza: https://www.semanticscholar.org/product/api
-# Użycie:  sudo -u danaco-serwis deploy/zapisz-klucz-semantic-scholar.sh
-# Klucz jest wczytywany bez echa i zapisywany z prawami 600 (tylko danaco-serwis).
+# Użycie:  sudo -u <konto usługi> deploy/zapisz-klucz-semantic-scholar.sh
+# Klucz jest wczytywany bez echa i zapisywany z prawami 600 (tylko konto usługi).
+# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
+# usługi, NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE — plik klucza, ten sam, który czyta aplikacja.
+# sudo czyści środowisko, więc podaje się je przez env:  sudo -u <konto> env NEXUS_…=… <skrypt>
 set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLIK="$PROJEKT/dane/app/semantic-scholar-key"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
+PLIK="${NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE:-$PROJEKT/dane/app/semantic-scholar-key}"
 WZOR='^[A-Za-z0-9]{20,64}$'
 
-if [ "$(id -un)" != "danaco-serwis" ]; then
-    echo "Uruchom jako danaco-serwis: sudo -u danaco-serwis $0" >&2
+if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
+    echo "Uruchom jako $USLUGA_UZYTKOWNIK: sudo -u $USLUGA_UZYTKOWNIK $0" >&2
     exit 1
 fi
 

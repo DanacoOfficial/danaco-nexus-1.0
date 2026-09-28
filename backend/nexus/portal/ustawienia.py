@@ -45,6 +45,10 @@ class PortalSettings:
     public_url: str
     mail_sender: str
     mail_from: str
+    # Konto systemowe (np. noreply@danaco-nexus.pl) i jego plik; puste konto = domyślna skrzynka
+    # administratora, jak przed własnym serwerem poczty (``nexus.portal.poczta_portalu``).
+    mail_konto: str
+    mail_konto_plik: str
     reset_ttl_minutes: int
     session_days: int
     registration_open: bool
@@ -65,6 +69,8 @@ def portal_settings(settings: Settings) -> PortalSettings:
         public_url=_text("PUBLIC_URL") or settings.public_url or "https://danaco-nexus.pl",
         mail_sender=sender if sender in {NADAWCA_DZIENNIK, NADAWCA_SMTP} else NADAWCA_DZIENNIK,
         mail_from=_text("MAIL_FROM"),
+        mail_konto=_text("MAIL_KONTO").lower(),
+        mail_konto_plik=_text("MAIL_KONTO_PLIK"),
         reset_ttl_minutes=_number("RESET_TTL_MINUTES", 30, 5, 240),
         session_days=_number("SESSION_DAYS", 14, 1, 90),
         registration_open=_flag("REJESTRACJA", True),

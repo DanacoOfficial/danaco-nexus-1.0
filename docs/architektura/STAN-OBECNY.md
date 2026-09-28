@@ -238,8 +238,12 @@ zmiennej `NEXUS_*` — adres bazy i ścieżki do plików z kluczami zostają po 
 Nie widzi kodu Nexusa, pozostałych projektów na dysku, katalogu producenta, kluczy ani
 wydań. Wcześniej ograniczenie było wyłącznie instrukcją w opisie trybu Kod („nie wychodź
 poza katalog projektu”), a `Read` i `Bash` przyjmują ścieżki bezwzględne — egzekwuje je
-więc dopiero jądro. Wyłącznik: `agent_piaskownica=false` (świadoma decyzja operatora;
-przy braku `bwrap` proces roboczy zapisuje ostrzeżenie w dzienniku).
+więc dopiero jądro. Wyłącznik: `agent_piaskownica=false` (świadoma decyzja operatora, do
+diagnostyki). Bez piaskownicy — wyłączonej albo przy niedziałającym `bwrap`, o którym proces
+roboczy pisze ostrzeżenie w dzienniku — agent konta klienta odmawia pracy, zanim wystartuje
+CLI (`BrakPiaskownicy`, bez naliczenia kredytów), tak jak terminal modułu Kod; właściciel
+instalacji pracuje bez niej. `test_piaskownica.py` z `NEXUS_WYMAGAJ_PIASKOWNICY=1` przy
+niedziałającym `bwrap` kończy się błędem, a nie pominięciem.
 
 Tej samej piaskownicy używa narzędzie `animate_explainer`, które renderuje scenę Manim
 pisaną przez model — tam dodatkowo bez wyjścia do sieci (`siec=False`).
@@ -535,6 +539,12 @@ ograniczenia zakresu (klucz daje pełny dostęp do API tak samo jak sesja przegl
 `X-Nexus-User` z nazwą konta Nextcloud; Caddy najpierw usuwa ten nagłówek przychodzący od
 klienta (`danaco-nexus.caddy:84`). Ciasteczko obejmuje domenę nadrzędną
 (`config.py:65`, `auth.py:202-203`).
+
+Serwer chmury na 127.0.0.1:8940 na starym serwerze przyjmuje `X-Nexus-User` od każdego, kto
+do niego dojdzie. Na ns341156 Caddy hosta dokłada do żądań chmury nagłówek `X-Nexus-Sekret`
+z pliku `/etc/danaco/chmura-sso-sekret`, a serwer chmury (`deploy/chmura/sso-sekret.caddy`)
+usuwa `X-Nexus-User`, gdy sekretu brak albo się nie zgadza, i sam sekret przed PHP
+(`deploy/serwer/uwagi-w2b-4.md`).
 
 Stan od 24.09.2026: nagłówek dostaje sesja właściciela instalacji (konto techniczne) oraz konto
 klienta, które ma własne konto Nextcloud `nexus-<owner>` — zakładane przy pierwszym wejściu do
@@ -881,6 +891,33 @@ Aktualizacja to `git pull && deploy/instalacja.sh` — skrypt jest idempotentny
 potoku), obrazów kontenerów, skryptu kopii zapasowych bazy i plików, procedury
 odtworzenia, wdrożenia bez przerwy w działaniu.
 
+### Parametry instalacji dla nowego serwera
+
+Stan zmian przeprowadzki W2 (28.09.2026, od rewizji `edc5c4e`). Konto, ścieżki i układ
+wydań są parametrami; nieustawione dają dokładnie układ starego serwera opisany wyżej.
+Pliki czytane przez usługi na żywo z drzewa roboczego (`pg_hba.conf`, `valkey.conf`,
+`qdrant/config.yaml`, `chmura/Caddyfile`, `chmura/php/`, `kopia-zapasowa.sh`,
+`deploy/wydania/*.env`, `danaco-nexus.target`) zostają pod swoimi ścieżkami; wersje dla
+nowego serwera powstają z szablonów.
+
+| Miejsce | Parametry |
+|---|---|
+| `backend/nexus/config.py` | `NEXUS_LOGI_DIR`, `NEXUS_UZYTKOWNICY_DIR`, `NEXUS_PRACA_DIR`, `NEXUS_CACHE_DIR`, `NEXUS_POBIERANIE_DIR`, `NEXUS_APLIKACJA_DIR`; bezwzględne wartości domyślne starego serwera (`chmura_occ`, dwa pliki kluczy) liczone od jednej stałej `KATALOG_STAREGO_SERWERA` |
+| `deploy/instalacja.sh` | `NEXUS_UKLAD=stary\|nowy`, `NEXUS_KONTO`, `NEXUS_DANE`, `NEXUS_WYDANIE_PRODUKCJI`, `NEXUS_PROGRAMY`, `NEXUS_PAMIEC`, `NEXUS_CZERWONE_Z_ZALOZENIA` |
+| `deploy/wydania/*.sh` | `NEXUS_APLIKACJA_DIR` (magazyn `wersje/`, `przedsionek/wersja`, `produkcja/biezaca`, `produkcja/poprzednie/1…5`), `NEXUS_PATH_USLUGI` (w tym układzie obowiązkowy) |
+| `deploy/systemd/renderuj.py` | `--wartosci deploy/serwer/wartosci-{danaco-server,ns341156}.env --do <katalog>`, `--sprawdz`; szablony w `deploy/systemd/szablony/` |
+| `deploy/serwer/renderuj.py` | `-w deploy/serwer/wartosci/{ns3066572,ns341156}.txt <szablon> -o <wynik>`, `--sprawdz`; szablony `*.szablon` usług pomocniczych |
+| `deploy/chmura/occ.sh`, `konfiguracja.sh` | `NEXUS_CHMURA_KONTO`, `NEXUS_CHMURA_KATALOG`, `NEXUS_CHMURA_PHP_INI`, `NEXUS_CHMURA_TMP`; w `konfiguracja.sh` także `NEXUS_CHMURA_DANE`, `NEXUS_CHMURA_GNIAZDA`, `NEXUS_CHMURA_TOKEN_FILE` |
+| `deploy/nexus-cli.sh` | `NEXUS_USLUGA_UZYTKOWNIK`, `NEXUS_{PRODUKCJA,PRZEDSIONEK}_{WERSJA,KONFIGURACJA,DOM}`; argument `--przedsionek` |
+| `deploy/kopia-zapasowa.sh`, `deploy/zapisz-*.sh` | `NEXUS_USLUGA_UZYTKOWNIK`; `NEXUS_DANE` (kopia); pliki docelowe pod nazwami ustawień aplikacji, np. `NEXUS_VOICE_GOOGLE_KEY_FILE`, `NEXUS_POCZTA_CONFIG_FILE` |
+| `deploy/wydania/przedsionek-zaloz.sh` | opcje `--konto`, `--konfiguracja`, `--produkcja` i inne (`--help`), `--sprawdz` |
+| `deploy/dns/ustaw-dns.py` | `--strefa`, `--etap`, `--ipv4`, `--ipv6`, `--ttl`, `--tylko-ttl`, `--dkim`, `--ptr`, `--sprawdz` |
+| `deploy/android/buduj-apk.sh`, `extension/buduj.sh` | `NEXUS_PROJEKT` |
+
+Parametry podaje się każdemu skryptowi z osobna (zmienne środowiska albo opcje); nazwa
+parametru konta usług nie jest jednolita (`NEXUS_KONTO`, `NEXUS_USLUGA_UZYTKOWNIK`,
+`NEXUS_CHMURA_KONTO`, `--konto`).
+
 ---
 
 ## 17. Bezpieczeństwo — stan faktyczny
@@ -1023,4 +1060,4 @@ istnieją.
 ---
 *Danaco Nexus — Personal AI Workspace · status Deweloperski*
 *© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-group.pl*
+*Warunki korzystania: [DO DECYZJI OPERATORA] — repozytorium nie zawiera pliku licencji. Kontakt: support@danaco-nexus.pl*

@@ -24,14 +24,14 @@ export interface DokumentPrawny {
 export const ADMINISTRATOR = {
   nazwa: "Danaco Holding Group Sp. z o.o.",
   produkt: "Danaco Nexus",
-  poczta: "support@danaco-group.pl",
+  poczta: "support@danaco-nexus.pl",
   witryna: "https://danaco-nexus.pl",
   /** Numer KRS, NIP i adres siedziby — do uzupełnienia przez właściciela produktu. */
   daneRejestrowe: "",
 };
 
-const WERSJA = "1.0";
-const OBOWIAZUJE_OD = "20 września 2026";
+const WERSJA = "1.1";
+const OBOWIAZUJE_OD = "28 września 2026";
 
 const REJESTR = ADMINISTRATOR.daneRejestrowe ? `\n\n${ADMINISTRATOR.daneRejestrowe}` : "";
 
@@ -195,6 +195,7 @@ Kopię lub opis zastosowanego zabezpieczenia otrzymasz po napisaniu na ${ADMINIS
 | Nagranie rozmowy głosowej | kasowane z serwera zaraz po rozpoznaniu mowy; rozpoznany tekst zostaje tylko wtedy, gdy wyślesz go jako wiadomość — wtedy trwa tak jak rozmowy. Okres po stronie Google wynika z warunków tej usługi |
 | Wiadomości poczty, wydarzenia kalendarza, pliki chmury osobistej | Nexus nie prowadzi ich kopii: zostają odpowiednio na serwerze Twojego dostawcy poczty i w chmurze osobistej, do czasu, aż je usuniesz. Wyjątek: załącznik albo plik, który pobierzesz do rozmowy (sam albo przez asystenta), staje się plikiem rozmowy i trwa tak jak ona |
 | Dane konta poczty w pliku konfiguracji na serwerze | do usunięcia tego konta w module Poczta |
+| Skrzynka @nexus.mail.pl i jej treść (usługa w przygotowaniu) | przez czas subskrypcji; po jej końcu 30 dni na odczyt i eksport, potem usunięcie — szczegóły w rozdziale 12 |
 | Działanie przygotowane do zatwierdzenia (wysyłka wiadomości, zmiana w kalendarzu) | do zatwierdzenia albo odrzucenia, a potem jeszcze 30 dni jako historia w module Poczta i Kalendarz |
 | Wiadomość z formularza kontaktu | do załatwienia sprawy, a następnie przez okres przedawnienia roszczeń |
 | Faktury i dane rozliczeniowe | przez okres wymagany przepisami podatkowymi i o rachunkowości |
@@ -243,9 +244,33 @@ Masz też prawo wnieść skargę do Prezesa Urzędu Ochrony Danych Osobowych, ul
 
 Agent przygotowuje wyniki pracy, ale działania zmieniające stan poza Nexusem — wysłanie wiadomości, usunięcie wydarzenia w kalendarzu, polecenie na Twoim komputerze — wykonuje dopiero po Twoim zatwierdzeniu w interfejsie.`,
     },
+    // Skrzynki @nexus.mail.pl ruszają dopiero po bramce G5 planu przeprowadzki (docs/poczta/
+    // PLAN-USLUGI-POCZTY.md, rozdz. 4.6, 6.5 i 10). Rozdział opisuje więc usługę w przygotowaniu,
+    // bez dat; przy wdrożeniu modułu skrzynek (backend/nexus/skrzynki/) trzeba go sprawdzić z kodem.
+    {
+      id: "skrzynki",
+      tytul: "12. Skrzynki pocztowe @nexus.mail.pl",
+      tresc: `Skrzynki pocztowe w domenie **nexus.mail.pl** (na przykład jan.nowak@nexus.mail.pl) są w przygotowaniu. Ten rozdział opisuje, jak będziemy przetwarzać ich dane; stosujemy go od chwili uruchomienia skrzynek, a do tego czasu Nexus ich nie zakłada. Adres skrzynki kończy się na **@nexus.mail.pl** — domena nexus.pl należy do kogoś innego i nie ma związku z Nexusem.
+
+**Kto jest administratorem danych.** Administratorem danych osobowych w Twojej korespondencji — w treści wiadomości, załącznikach i adresach korespondentów — jesteś Ty. ${ADMINISTRATOR.nazwa} przetwarza je w Twoim imieniu jako podmiot przetwarzający, wyłącznie po to, aby przyjąć, przechować, udostępnić Ci i wysłać Twoją pocztę; zasady tego powierzenia podaje regulamin. Administratorem jesteśmy natomiast dla danych samej skrzynki (adres, stan, zajęte miejsce, dane logowania) oraz dla dziennika serwera poczty, w którym zapisujemy dane o przesyłaniu wiadomości: nadawcę, odbiorców, czas i wynik doręczenia, bez treści. Dziennik prowadzimy w prawnie uzasadnionym interesie ochrony usługi przed nadużyciami (art. 6 ust. 1 lit. f RODO).
+
+**Czego serwer poczty nie robi.** Nie kopiuje treści wiadomości do bazy Nexusa, nie indeksuje jej do wyszukiwania i nie analizuje jej do celów własnych. Agent czyta wiadomość tylko w ramach zadania, które mu zlecisz. Filtr antyspamowy ocenia pocztę przychodzącą w chwili doręczenia.
+
+**Jak długo przechowujemy dane.**
+
+| Dane | Okres |
+|---|---|
+| Skrzynka i jej treść | przez czas aktywnej subskrypcji planu, który obejmuje skrzynkę |
+| Skrzynka po końcu subskrypcji | skrzynka zostaje wstrzymana: nie wysyła i nie przyjmuje nowych wiadomości, ale przez **30 dni** możesz ją przeczytać i pobrać jej eksport; po tym czasie usuwamy skrzynkę razem z treścią |
+| Skrzynka po usunięciu konta klienta | usuwana od razu, razem z kontem |
+| Dziennik serwera poczty | 30 dni |
+| Adres usuniętej skrzynki | zostaje na liście adresów wycofanych, bez treści i bez danych skrzynki — nie wydajemy go nikomu innemu, bo trafiałaby do niego cudza korespondencja |
+
+Eksport pobierasz w aplikacji jako archiwum zapisane w plikach Twojego konta; to także sposób na przeniesienie korespondencji do innego dostawcy. Skrzynka zajmuje miejsce we wspólnej przestrzeni konta, którą wyznacza plan (rozdział 2).`,
+    },
     {
       id: "zmiany",
-      tytul: "12. Zmiany polityki",
+      tytul: "13. Zmiany polityki",
       tresc: `Politykę zmieniamy, gdy zmienia się sposób działania produktu albo przepisy. Nową wersję publikujemy na tej stronie wraz z datą, od której obowiązuje.
 
 O zmianie istotnie wpływającej na Twoje prawa informujemy na adres poczty przypisany do konta, z wyprzedzeniem co najmniej 14 dni.`,
@@ -359,9 +384,22 @@ Użytkownik odpowiada za zgodność z prawem materiałów, które przekazuje Age
 3. Wyniki pracy pobierzesz w formatach otwartych — PDF, DOCX, TXT, XLSX oraz archiwum ZIP. Usługodawca nie zamyka wyników we własnym formacie.
 4. Treści usuwasz samodzielnie. Usunięcie Konta nie zastępuje usunięcia danych aplikacji, jeżeli korzystasz z niej niezależnie od Konta klienta.`,
     },
+    // Zasady skrzynek z docs/poczta/PLAN-USLUGI-POCZTY.md (rozdz. 4.4, 4.6, 6.2 i 6.5). Usługa ruszy
+    // po bramce G5 planu przeprowadzki — rozdział bez dat; przy wdrożeniu sprawdzić go z modułem skrzynek.
+    {
+      id: "skrzynki",
+      tytul: "9. Skrzynki pocztowe @nexus.mail.pl",
+      tresc: `1. Skrzynki pocztowe w domenie **nexus.mail.pl** (na przykład jan.nowak@nexus.mail.pl) są w przygotowaniu. Postanowienia tego rozdziału stosuje się od chwili ich uruchomienia; do tego czasu Usługodawca skrzynek nie zakłada. Adres skrzynki kończy się na **@nexus.mail.pl** — domena nexus.pl nie należy do Usługodawcy.
+2. Skrzynka przysługuje przy aktywnej subskrypcji planu, który ją obejmuje, w liczbie podanej na stronie **Cennik**. Zajmuje miejsce we wspólnej przestrzeni Konta wyznaczonej przez plan.
+3. Skrzynka służy do zwykłej korespondencji Użytkownika. Zakazane jest wysyłanie niezamówionych informacji handlowych i masowej korespondencji, podszywanie się pod inne osoby oraz rozsyłanie złośliwego oprogramowania. Usługodawca stosuje limity wysyłki i filtr antyspamowy, który ocenia pocztę przychodzącą w chwili doręczenia.
+4. Przy podejrzeniu przejęcia skrzynki albo naruszenia punktu 3 Usługodawca może niezwłocznie wstrzymać wysyłkę ze skrzynki i informuje o tym Użytkownika na adres poczty przypisany do Konta oraz w Aplikacji.
+5. Po zakończeniu subskrypcji skrzynka zostaje wstrzymana: nie wysyła wiadomości, a poczta do niej przychodząca jest odrzucana, tak aby nadawca wiedział, że wiadomość nie doszła. Przez **30 dni** Użytkownik może przeczytać zawartość skrzynki i pobrać jej eksport do plików Konta. Po upływie tego terminu skrzynka jest usuwana razem z treścią. Wznowienie subskrypcji przed upływem terminu przywraca skrzynkę.
+6. Adres usuniętej skrzynki nie jest przydzielany nikomu innemu.
+7. W zakresie danych osobowych zawartych w korespondencji — w treści wiadomości, załącznikach i adresach korespondentów — Użytkownik powierza Usługodawcy ich przetwarzanie (art. 28 RODO). Usługodawca przetwarza je wyłącznie w celu przyjęcia, przechowania, udostępnienia i wysłania poczty Użytkownika, zapewnia ich poufność i zabezpieczenie, pomaga Użytkownikowi w realizacji praw osób, których dane dotyczą, zawiadamia go bez zbędnej zwłoki o naruszeniu ochrony tych danych i po zakończeniu usługi usuwa je w terminie z punktu 5. Dalsze szczegóły podaje polityka prywatności.`,
+    },
     {
       id: "agent",
-      tytul: "9. Praca agenta i granice odpowiedzialności za wynik",
+      tytul: "10. Praca agenta i granice odpowiedzialności za wynik",
       tresc: `1. Agent korzysta z modelu językowego dostawcy wskazanego w polityce prywatności. Zakres danych przekazywanych do modelu opisuje ta sama polityka.
 2. Wynik pracy modelu może zawierać błędy, pominięcia i treści nieaktualne. **Wynik wymaga sprawdzenia przez Użytkownika** przed użyciem, zwłaszcza w sprawach urzędowych, rozliczeniowych, prawnych i medycznych.
 3. Usługa nie jest poradą prawną, podatkową ani medyczną.
@@ -371,7 +409,7 @@ Użytkownik odpowiada za zgodność z prawem materiałów, które przekazuje Age
     },
     {
       id: "dostepnosc",
-      tytul: "10. Dostępność usługi i etap rozwoju",
+      tytul: "11. Dostępność usługi i etap rozwoju",
       tresc: `Usługa jest udostępniana na etapie rozwojowym. Zakres funkcji, wygląd i limity mogą się zmieniać, a przerwy techniczne są możliwe.
 
 Usługodawca dokłada starań, aby Usługa działała bez zakłóceń, ale nie gwarantuje nieprzerwanej dostępności. O planowanej przerwie dłuższej niż dwie godziny informuje w portalu z wyprzedzeniem.
@@ -382,7 +420,7 @@ W stosunku do Użytkownika niebędącego konsumentem odpowiedzialność Usługod
     },
     {
       id: "reklamacje",
-      tytul: "11. Reklamacje",
+      tytul: "12. Reklamacje",
       tresc: `Reklamację składa się na adres ${ADMINISTRATOR.poczta}. W zgłoszeniu podaj adres poczty przypisany do Konta, opis problemu i oczekiwany sposób załatwienia sprawy.
 
 Reklamację rozpatrujemy w terminie 14 dni od otrzymania i odpowiadamy na adres, z którego ją wysłano.
@@ -391,14 +429,14 @@ Konsument może skorzystać z pozasądowych sposobów rozpatrywania reklamacji i
     },
     {
       id: "dane",
-      tytul: "12. Dane osobowe",
+      tytul: "13. Dane osobowe",
       tresc: `Zasady przetwarzania danych osobowych opisuje polityka prywatności, a zasady zapisu informacji na urządzeniu — informacja o plikach cookie. Odsyłacze do obu dokumentów są pod tekstem regulaminu.
 
 Jeżeli Użytkownik przekazuje Agentowi materiały zawierające dane osobowe osób trzecich, pozostaje administratorem tych danych, a Usługodawca przetwarza je na jego polecenie.`,
     },
     {
       id: "zmiany",
-      tytul: "13. Zmiany regulaminu",
+      tytul: "14. Zmiany regulaminu",
       tresc: `Usługodawca może zmienić regulamin z ważnych przyczyn: zmiany przepisów, zmiany zakresu Usługi albo zmiany sposobu rozliczeń.
 
 O zmianie informujemy w portalu i na adres poczty przypisany do Konta, z wyprzedzeniem co najmniej 14 dni. Użytkownik, który nie akceptuje zmiany, może przed jej wejściem w życie usunąć Konto albo zrezygnować z subskrypcji bez dodatkowych kosztów.
@@ -407,7 +445,7 @@ Do umów zawartych przed zmianą stosuje się regulamin w brzmieniu z dnia zawar
     },
     {
       id: "koncowe",
-      tytul: "14. Postanowienia końcowe",
+      tytul: "15. Postanowienia końcowe",
       tresc: `W sprawach nieuregulowanych regulaminem stosuje się prawo polskie, w szczególności Kodeks cywilny, ustawę o świadczeniu usług drogą elektroniczną i ustawę o prawach konsumenta.
 
 Wybór prawa polskiego nie pozbawia konsumenta ochrony wynikającej z bezwzględnie obowiązujących przepisów państwa jego zwykłego pobytu.

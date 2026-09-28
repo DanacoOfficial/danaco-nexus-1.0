@@ -68,6 +68,7 @@ const PRZYPISANIE: Record<string, IdStanu> = {
   site_unpublish: "ostrzezenie",
   calendar_delete: "ostrzezenie",
   server_programs: "widoki",
+  program_instrukcja: "czytanie",
   run_program: "automatyzacja",
   // Możliwości, które agent wykonuje sam programami serwera (frontend/scripts/narzedzia.py,
   // MOZLIWOSCI_PROGRAMOW) — w katalogu stoją obok narzędzi i mają te same ujęcia.

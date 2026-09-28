@@ -7,10 +7,14 @@ jest to powłoka: bez potoków, bez przekierowań i wyłącznie z wykazu program
 
 from __future__ import annotations
 
+import shutil
+import socket
+
 import pytest
 from fastapi.testclient import TestClient
 from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
 
+from nexus.agent import piaskownica
 from nexus.config import Settings
 
 PROJEKT = "probny"
@@ -136,4 +140,33 @@ def test_polecenia_maja_ograniczenie_tempa(
     ]
     assert odpowiedzi[-1] == 429
     assert odpowiedzi.count(429) == 1, "limit ma odciąć dopiero po przekroczeniu progu"
+    _uruchomienia.clear()
+
+
+@pytest.mark.skipif(not piaskownica.dostepna(), reason="bwrap niedostępny")
+@pytest.mark.skipif(not shutil.which("git"), reason="brak gita")
+def test_terminal_nie_siega_uslug_na_petli_zwrotnej_serwera(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """KR-2: terminal nie ma sieci hosta — API, Qdrant i chmura na 127.0.0.1 są poza zasięgiem.
+
+    ``git ls-remote`` to jedyna droga do sieci bez znaków powłoki; na sieci hosta dostałby
+    odpowiedź HTTP serwera testowego, w piaskownicy nie nawiąże nawet połączenia.
+    """
+    from nexus.api.modules.kod import _uruchomienia
+
+    _uruchomienia.clear()
+    z_projektem(client, settings)
+    with socket.create_server(("127.0.0.1", 0)) as serwer:
+        port = serwer.getsockname()[1]
+        wynik = client.post(
+            f"/api/kod/projekty/{PROJEKT}/polecenie",
+            json={"polecenie": f"git ls-remote http://127.0.0.1:{port}/"},
+            headers=HEADERS,
+        )
+    assert wynik.status_code == 200, wynik.text
+    dane = wynik.json()
+    assert dane["kod"] != 0
+    assert "Failed to connect" in dane["wyjscie"] or "Could not connect" in dane["wyjscie"], dane["wyjscie"]
     _uruchomienia.clear()

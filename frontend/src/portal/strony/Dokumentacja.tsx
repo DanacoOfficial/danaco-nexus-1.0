@@ -85,7 +85,7 @@ function TrescStrony({ slug }: { slug: string }) {
       </h1>
       {pozycja.excerpt && <p className="mt-3 text-muted">{pozycja.excerpt}</p>}
       <div className="mt-6 max-w-prose">
-        {pozycja.body ? <Markdown text={pozycja.body} proza /> : <Komunikat tekst="Ta strona powstaje. Zanim się ukaże, odpowiemy na pytanie pocztą: support@danaco-group.pl." />}
+        {pozycja.body ? <Markdown text={pozycja.body} proza /> : <Komunikat tekst="Ta strona powstaje. Zanim się ukaże, odpowiemy na pytanie pocztą: support@danaco-nexus.pl." />}
       </div>
     </article>
   );

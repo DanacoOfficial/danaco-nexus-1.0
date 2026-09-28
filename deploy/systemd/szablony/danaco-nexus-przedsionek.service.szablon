@@ -1,0 +1,34 @@
+[Unit]
+Description=Danaco Nexus — przedsionek (test.danaco-nexus.pl, 127.0.0.1:8950)
+Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
+After=network.target danaco-nexus-postgres.service
+Requires=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=simple
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0007
+# Kod bierze się z wydania, nie ze strefy roboczej — edycja pliku w repozytorium
+# niczego tu nie zmienia, dopóki nie powstanie i nie zostanie wypchnięte nowe wydanie.
+WorkingDirectory=@PRZEDSIONEK_KOD@/backend
+EnvironmentFile=@PRZEDSIONEK_ENV_WSPOLNE@
+EnvironmentFile=@PRZEDSIONEK_ENV_ETAPU@
+Environment=HOME=@PRZEDSIONEK_DANE@
+Environment=PYTHONUNBUFFERED=1
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=@PRZEDSIONEK_VENV@/bin/python -m uvicorn nexus.api.app:app --host 127.0.0.1 --port 8950 --proxy-headers --forwarded-allow-ips 127.0.0.1 --timeout-keep-alive 75 --no-server-header
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRZEDSIONEK_DANE@
+@?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
+ReadWritePaths=@PRODUKCJA_DANE@/run
+
+[Install]
+WantedBy=danaco-nexus.target

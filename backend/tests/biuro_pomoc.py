@@ -279,18 +279,30 @@ class FakeSMTP:
         self.server.sent.append((list(to_addrs or []), message.as_bytes()))
 
 
+#: Adres publiczny atrapy serwera poczty — ``nexus.mail`` łączy się wyłącznie z takimi.
+ADRES_ATRAPY = "5.39.69.152"
+
+
 @pytest.fixture
 def mail_server(monkeypatch: pytest.MonkeyPatch, biuro_settings: Settings) -> MailServer:
-    """Atrapa serwera poczty i plik konfiguracji konta."""
+    """Atrapa serwera poczty, plik konfiguracji konta i DNS, w którym ``mail.test`` ma adres publiczny."""
     import json
+    import smtplib
+    import socket
 
     server = MailServer()
     imap_class = type("FakeIMAPBound", (FakeIMAP,), {"server": server})
     smtp_class = type("FakeSMTPBound", (FakeSMTP,), {"server": server})
     monkeypatch.setattr(imaplib, "IMAP4_SSL", imap_class)
-    import smtplib
-
     monkeypatch.setattr(smtplib, "SMTP_SSL", smtp_class)
+    prawdziwe = socket.getaddrinfo
+
+    def getaddrinfo(host: Any, port: Any, *args: Any, **kwargs: Any) -> Any:
+        if host == "mail.test":
+            return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ADRES_ATRAPY, port))]
+        return prawdziwe(host, port, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
     Path(biuro_settings.poczta_config_file).write_text(
         json.dumps(
             {

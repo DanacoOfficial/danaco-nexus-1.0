@@ -247,7 +247,7 @@ describe("Poczta – odpowiedzi i adresy", () => {
     // Konto podaje się w module, a nie poleceniem na serwerze — inaczej każdy zalogowany
     // czyta tę samą skrzynkę.
     expect(screen.getByRole("button", { name: "Podłącz skrzynkę" })).toBeTruthy();
-    expect(screen.queryByText(/sudo -u danaco-serwis/)).toBeNull();
+    expect(screen.queryByText(/sudo -u /)).toBeNull();
   });
 
   it("na telefonie z podłączoną pocztą da się dojść do skrzynek i ustawień", async () => {

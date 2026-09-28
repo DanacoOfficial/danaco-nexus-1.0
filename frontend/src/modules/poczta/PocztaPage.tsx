@@ -21,6 +21,7 @@ import {
   type PendingMail,
 } from "./api";
 import { ComposeDialog } from "./ComposeDialog";
+import { AdresSkrzynki } from "./SkrzynkaNexusa";
 import { UstawieniaKonta } from "./UstawieniaKonta";
 import { MessageView } from "./MessageView";
 
@@ -243,6 +244,7 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
 
   const current = folders.find((item) => item.name === folder);
   const accounts = state.accounts ?? [];
+  const biezaceKonto = accounts.find((item) => item.id === account);
   const newDraft = (): DraftPayload => ({ ...EMPTY_DRAFT, account });
   const openHeader = open ? messages?.find((item) => item.uid === open.uid) : undefined;
 
@@ -278,6 +280,12 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
             <p className="truncate px-2 text-xs text-muted" title={state.address}>
               {state.address}
             </p>
+          )}
+          {/* Adres skrzynki Nexusa zawsze w całości i do skopiowania — łatwo go pomylić z nexus.pl. */}
+          {biezaceKonto?.zrodlo === "nexus" && (
+            <div className="mt-1 px-2 text-xs">
+              <AdresSkrzynki adres={biezaceKonto.address} />
+            </div>
           )}
           <button type="button" className={`${buttonClass.primary} mt-3 w-full`} onClick={() => setCompose({ initial: newDraft() })}>
             <PlusIcon size={18} /> Nowa wiadomość

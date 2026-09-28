@@ -186,6 +186,8 @@ async def kit_catalog(_: None = Depends(require_session)) -> dict[str, Any]:
     Moduł Strony pokazywał wyłącznie pusty formularz „tytuł i opis”, choć na serwerze stoi
     zestaw z presetami branżowymi i motywami. Lista jest tylko do odczytu: samą witrynę
     z presetu albo szablonu buduje agent w rozmowie strony (run_program z plikami strony).
+    Pozycje podają ``sciezka`` — katalog na tym serwerze (układ programów rozstrzyga
+    ``sciezki_programow``), który aplikacja wpisuje agentowi do polecenia.
     """
     from nexus.tools import kit_www
 
@@ -196,6 +198,7 @@ async def kit_catalog(_: None = Depends(require_session)) -> dict[str, Any]:
             "preset": pozycja["preset"],
             "nazwa": NAZWY_PRESETOW.get(pozycja["preset"], pozycja["preset"].replace("-", " ")),
             "opis": pozycja["opis"],
+            "sciezka": str(kit_www.KIT / "presets" / pozycja["preset"]),
         }
         for pozycja in await asyncio.to_thread(kit_www._presety)
     ]
@@ -210,6 +213,7 @@ async def kit_catalog(_: None = Depends(require_session)) -> dict[str, Any]:
             "charakter": pozycja.get("charakter") or [],
             "podstrony": pozycja.get("liczba_stron") or 0,
             "licencja": pozycja.get("licencja") or "",
+            "sciezka": str(kit_www.KOLEKCJA / "szablony" / pozycja["id"]),
         }
         for pozycja in kolekcja["szablony"]
         if pozycja.get("gotowa_witryna") and pozycja.get("id")

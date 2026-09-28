@@ -1,0 +1,25 @@
+[Unit]
+Description=Danaco Nexus — kopia zapasowa baz, plików, wektorów i sekretów
+Documentation=file://@NEXUS_KOD@/README.md
+Requires=danaco-nexus-postgres.service
+After=danaco-nexus-postgres.service
+
+[Service]
+Type=oneshot
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0007
+WorkingDirectory=@NEXUS_KOD@
+Environment=TMPDIR=@PRODUKCJA_DANE@/tmp
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+# Ile dni trzymać kopie; starsze katalogi kasuje sam skrypt.
+Environment=NEXUS_KOPIE_DNI=14
+ExecStart=@NEXUS_KOD@/deploy/kopia-zapasowa.sh
+TimeoutStartSec=2h
+Nice=15
+IOSchedulingClass=idle
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRODUKCJA_DANE@

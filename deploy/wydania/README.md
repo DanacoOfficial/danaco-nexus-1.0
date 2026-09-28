@@ -55,8 +55,9 @@ w `.logs/wydanie-<znacznik>.log`.
 
 Bramka to siedem kroków: **sekrety**, `ruff`, `pytest`, testy interfejsu (`tsc --noEmit`
 i `vitest`), **programy narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
-ścieżką usługi z `.env`, czy każdy program wywoływany przez narzędzia agenta jest dostępny —
-testy tego nie łapią, bo przy braku programu pomijają przypadek zamiast zgłosić błąd.
+ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`), czy każdy program wywoływany
+przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy braku programu pomijają
+przypadek zamiast zgłosić błąd.
 
 Bramka sprawdza też, czy przez cały bieg pracowała na **tym samym kodzie**. Na starcie liczy
 sumę kontrolną treści plików źródłowych, a przed skopiowaniem artefaktu powtarza pomiar;
@@ -81,7 +82,9 @@ artefakt miał `frontend/dist` bez map źródeł i nie dawało się z niego odtw
 powstał; kopia zapasowa serwera obejmuje dane użytkowników, nie repozytorium. Koszt jest
 niewielki (`frontend/src` 2,4 MB, reszta poniżej 0,4 MB), a wydanie przestaje być ślepą
 kopią. Poza wydaniem zostają `landing/` (395 MB) i `motion/` (114 MB) — to materiały
-źródłowe, a ich wynik jest już w `frontend/dist`.
+źródłowe, a ich wynik jest już w `frontend/dist`. Poza wydaniem zostają też pliki `*.env`
+(`deploy/wydania/produkcja.env`, `przedsionek.env`): jednostki czytają je z repozytorium,
+nie z wydania, a wydanie nie ma nosić konfiguracji etapów.
 
 Nowe wydanie zajmuje kilkanaście megabajtów, nie 652 MB: gotowy interfejs kopiuje się
 przez `rsync --link-dest` do poprzedniego wydania, więc nagrania (589 MB z 645 MB `dist`)
@@ -90,10 +93,42 @@ zwalnia miejsce dopiero wtedy, gdy zniknie ostatnie dowiązanie — i o to chodz
 
 ## Cofnięcie
 
+**Co cofa, a czego nie.** `cofnij.sh` cofa wyłącznie kod produkcji: przestawia dowiązanie
+i restartuje `danaco-nexus-api` oraz `danaco-nexus-worker`; przedsionka nie rusza. Nie cofa
+konfiguracji (jednostki czytają pliki `*.env` spoza wydania), bazy ani jej schematu, danych,
+jednostek systemd ani materiałów portalu, które mieszkają w bazie. Zależności Pythona cofa
+tylko w układzie ns341156, gdzie każda wersja ma własne `.venv`; w układzie repozytorium
+wszystkie wydania dzielą `.venv` repozytorium.
+
 Promocja zapisuje poprzedni znacznik w `wydania/POPRZEDNIA-PRODUKCJA`. `cofnij.sh` bez
 argumentu wraca właśnie tam; z argumentem — do dowolnego wydania z `wydania/wersje`.
 Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekundy i nie
 wymaga budowania. Dane i baza nie są cofane — wydanie zmienia wyłącznie kod.
+Dlatego zmiany schematu bazy są wyłącznie dodające (nowa tabela albo nowa kolumna z `DEFAULT`
+lub bez `NOT NULL`), żeby wydanie, do którego wraca `cofnij.sh`, działało na nowszym schemacie —
+kolumny z list `COLUMNS` sprawdza w bramce `backend/tests/test_schemat_dodajacy.py`.
+
+## Układ ns341156 (`NEXUS_APLIKACJA_DIR`)
+
+Bez parametru skrypty działają jak wyżej (`wydania/` w repozytorium). Z parametrem
+`NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja` — ustawionym w środowisku konta, które wydaje,
+i w konfiguracji usług (tę samą wartość czyta `doctor`) — działają w układzie nowego serwera:
+
+| Ścieżka | Co to jest |
+|---|---|
+| `wersje/<znacznik>/` | niezmienna wersja: kod, zbudowany interfejs i własne `.venv` (`uv venv --relocatable`, pakiet `nexus` bez `-e`, zależności w wersjach, na których przeszła bramka) |
+| `przedsionek/wersja` | dowiązanie do wersji w przedsionku |
+| `produkcja/biezaca` | dowiązanie do wersji na produkcji |
+| `produkcja/poprzednie/1…5` | dowiązania do pięciu poprzednich wersji produkcji, 1 = najnowsza |
+
+Dowiązania przestawia się atomowo (nowe obok i `mv -T`). Promocja przesuwa dotychczasową
+`biezaca` do `poprzednie/1`, starsze o jedno miejsce dalej, a szósta wypada. `cofnij.sh N`
+(domyślnie 1) ustawia `biezaca` na `poprzednie/N`; wycofana wersja i wersje nowsze od celu
+wypadają z listy, więc kolejne `cofnij.sh 1` cofa dalej, a nie do zepsutej. Inną wersję
+z magazynu wystawia `wypchnij.sh produkcja <znacznik>`. Sprzątanie nie usuwa wersji
+wskazanej przez żadne dowiązanie ani pięciu najnowszych. Bramka wymaga tu parametru
+`NEXUS_PATH_USLUGI` (`PATH` usług), bo konfiguracja usług nie leży w repozytorium, a blokady
+budowy trzyma w `.logs/` repozytorium.
 
 ## Sprzątanie
 
@@ -109,8 +144,13 @@ którego nie ma, dziennik jest już tylko śladem.
 ## Hasło do przedsionka
 
 Caddy czyta je z `/etc/danaco/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
-hasz robi `caddy hash-password`). Bez tego pliku host `test.danaco-nexus.pl` się nie
-podniesie — to celowe: przedsionek nigdy nie ma stać otworem.
+hasz robi `caddy hash-password`), wstawiając plik dyrektywą `import` w witrynie
+`test.danaco-nexus.pl` (`deploy/caddy/danaco-nexus.caddy`). Brak tego pliku nie wyłącza
+samego przedsionka, tylko **całą konfigurację Caddy**: `import` nieistniejącego pliku to
+błąd wczytania konfiguracji, więc `caddy validate` i `reload` kończą się błędem, a przy starcie usługa nie
+podnosi żadnej witryny, także `danaco-nexus.pl`. Plik musi więc istnieć, zanim witryna
+trafi do konfiguracji Caddy. Hasło jest obowiązkowe celowo: przedsionek nigdy nie ma stać
+otworem.
 
 ## Usługi przedsionka
 
@@ -126,15 +166,66 @@ procesu roboczego przyjmuje zlecenie kodem 202 i nigdy go nie wykonuje, bez śla
 ekranie. Obie jednostki należą do `danaco-nexus.target`; stan sprawdza
 `systemctl is-active danaco-nexus-worker-przedsionek`.
 
+## Przedsionek i produkcja: co osobne, co wspólne
+
+Po biegu `deploy/wydania/przedsionek-zaloz.sh` przedsionek ma własną bazę, dane, kolekcję,
+bazę Valkey i profil Claude — w tych samych usługach co produkcja. Wspólna zostaje chmura:
+
+| Zasób | Produkcja | Przedsionek |
+|---|---|---|
+| baza PostgreSQL (ten sam klaster) | `nexus` | `nexus_przedsionek` |
+| katalog danych | `dane/app` | `wydania/dane-przedsionek/app` |
+| kolekcja Qdrant (ten sam Qdrant) | `nexus_documents` | `nexus_przedsionek` |
+| baza Valkey (to samo gniazdo; 1 to Nextcloud) | 0 | 2 |
+| profil Claude (token i sesje agenta) | `dane/claude-profil` | `wydania/dane-przedsionek/claude-profil` |
+| chmura (Nextcloud) | `cloud.danaco-nexus.pl` | ta sama — tylko konta testowe |
+
+Wzór konfiguracji przedsionka bez sekretów to `przedsionek.env.example`, a opcje skryptu dla
+nowego serwera (ścieżki, konto) podaje `--help`:
+
+```bash
+deploy/wydania/przedsionek-zaloz.sh --sprawdz   # co trzeba zrobić (kod 1); niczego nie zmienia
+deploy/wydania/przedsionek-zaloz.sh             # zakłada brakujące, dopisuje brakujące zmienne
+```
+
+Skrypt dopisuje tylko zmienne, których w konfiguracji przedsionka brak, a istniejących nie
+zmienia, więc drugi bieg niczego nie zmienia. Wartość wskazującą zasób produkcji — zastaną
+albo dopisywaną — zgłasza jako błąd, zanim cokolwiek zmieni. Profil Claude przełącza dopiero
+wtedy, gdy leży w nim token (`oauth-token`, prawa 600, kładzie go koordynator): bez tokenu
+przedsionek zostaje przy profilu produkcji, zamiast stracić agenta. Nowe wartości działają od
+restartu obu jednostek przedsionka naraz.
+
+Kolekcję Qdrant zakłada aplikacja przy pierwszym indeksowaniu. Wpisy przedsionka sprzed
+przełączenia zostają w kolekcji produkcji (oddziela je `owner_id`), a bazę wiedzy przedsionka
+odtwarza `python -m nexus.cli przeindeksuj-wiedze` w jego środowisku. Numer bazy Valkey rozdziela
+klucze (np. listę podłączonych komputerów), ale nie kanały powiadomień, które w Valkey są wspólne
+dla wszystkich baz. Ich nazwy niosą identyfikatory zadań, a każde środowisko szuka rozmowy we
+własnej bazie, więc cudze powiadomienie najwyżej budzi zbędne odpytanie.
+
+**Chmura jest jedna.** Przedsionek nie ma własnego Nextcloud, więc chmura włączona w przedsionku
+pracuje na produkcyjnym `cloud.danaco-nexus.pl`; we wzorze konfiguracji jest wyłączona
+(`NEXUS_CHMURA_URL` pusty). Funkcje chmury sprawdza się w przedsionku wyłącznie kontami
+testowymi: zakłada je koordynator na czas testu i usuwa zaraz po nim — usunięcie konta kasuje
+też jego konto `nexus-<id>` i folder w Nextcloud. Nigdy kontem właściciela: ono pracuje na
+koncie technicznym chmury, czyli na plikach produkcji. Włączenie chmury wymaga też własnego
+`NEXUS_CHMURA_TOKEN_FILE` w danych przedsionka: obok tego pliku aplikacja zapisuje hasła kont
+`nexus-<id>`, a ścieżka dziedziczona z `.env` prowadzi do haseł kont produkcji.
+
 ## Materiały portalu
 
 Wydanie wnosi kod, nie treść: blog, centrum wiedzy i dokumentacja mieszkają w bazie i
 przeżywają wymianę wydania. Materiały przygotowane w repozytorium wczytuje osobne
-polecenie — uruchamiane w środowisku, którego dotyczy (`przedsionek.env` albo `.env`):
+polecenie — uruchamiane w środowisku, którego dotyczy:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe
+deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe                 # produkcja
+deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog docs/portal/tresci-startowe   # przedsionek
 ```
+
+`nexus-cli.sh` uruchamia kod wersji, na której stoi etap (`wydania/produkcja` albo
+`wydania/przedsionek`), z konfiguracją `.env` i `deploy/wydania/<etap>.env` — nie kod drzewa
+roboczego, bo polecenia zakładają schemat bazy. Gdy etap nie ma wersji, polecenie kończy się
+błędem. Ścieżki w argumentach (`--katalog docs/...`) liczą się od korzenia repozytorium.
 
 Domyślnie powstają szkice, `--opublikuj` publikuje od razu, a powtórne wczytanie nadpisuje
 pozycję o tym samym adresie. Szczegóły: `docs/portal/tresci-startowe/README.md`.

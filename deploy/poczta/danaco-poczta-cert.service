@@ -1,0 +1,10 @@
+# Kopiuje certyfikat mail.danaco-nexus.pl z magazynu Caddy do /danaco/poczta/konfiguracja/tls/
+# i każe Stalwartowi go przeładować (Action/ReloadTlsCertificates; w razie błędu API — restart).
+# Wyzwala danaco-poczta-cert.path; ręcznie: systemctl start danaco-poczta-cert.service.
+[Unit]
+Description=Certyfikat mail.danaco-nexus.pl dla Stalwarta (kopia z magazynu Caddy)
+After=danaco-poczta.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/danaco-poczta-cert

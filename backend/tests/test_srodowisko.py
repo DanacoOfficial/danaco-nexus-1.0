@@ -18,8 +18,13 @@ import pytest
 
 KORZEN = Path(__file__).resolve().parents[2]
 WZOR = KORZEN / ".env.example"
-#: Pliki etapów wdrożenia czyta systemd, ale sięga po nie także `deploy/wydania/*.sh`.
-ETAPY = (KORZEN / "deploy/wydania/przedsionek.env", KORZEN / "deploy/wydania/produkcja.env")
+#: Wzory plików etapów wdrożenia. Prawdziwe pliki czyta systemd i sięgają po nie skrypty, ale
+#: do repozytorium nie należą (na nowym serwerze leżą w `konfiguracja/` etapu) — świeży klon
+#: ich nie ma, więc test sprawdza wzory, a nie pliki z serwera.
+ETAPY = (
+    KORZEN / "deploy/wydania/przedsionek.env.example",
+    KORZEN / "deploy/wydania/produkcja.env.example",
+)
 #: Znaki, które powłoka czyta jako składnię albo rozdzielacz, a nie jako treść wartości.
 #: Spacja jest tu równie groźna co średnik: `NAZWA=Danaco Nexus` to przypisanie i próba
 #: uruchomienia polecenia „Nexus”.
@@ -29,10 +34,11 @@ WPIS = re.compile(r'^([A-Za-z_][A-Za-z0-9_]*)=(?!")(.*)$')
 
 def test_wartosci_ze_skladnia_powloki_sa_w_cudzyslowach() -> None:
     niecytowane = []
-    for numer, wiersz in enumerate(WZOR.read_text(encoding="utf-8").splitlines(), start=1):
-        dopasowanie = WPIS.match(wiersz)
-        if dopasowanie and any(znak in dopasowanie.group(2) for znak in SKLADNIA_POWLOKI):
-            niecytowane.append(f"{numer}: {dopasowanie.group(1)}")
+    for wzor in (WZOR, *ETAPY):
+        for numer, wiersz in enumerate(wzor.read_text(encoding="utf-8").splitlines(), start=1):
+            dopasowanie = WPIS.match(wiersz)
+            if dopasowanie and any(znak in dopasowanie.group(2) for znak in SKLADNIA_POWLOKI):
+                niecytowane.append(f"{wzor.name}:{numer}: {dopasowanie.group(1)}")
 
     assert niecytowane == [], f"ujmij wartość w cudzysłów, inaczej `source` ją rozetnie: {niecytowane}"
 
@@ -61,8 +67,9 @@ def test_python_czyta_ten_sam_plik_tak_samo() -> None:
 
 
 def test_pliki_etapow_tez_daja_sie_wczytac() -> None:
-    """Przedsionek i produkcja dokładają własne wpisy — one też muszą przejść przez `source`."""
+    """Przedsionek i produkcja dokładają własne wpisy — ich wzory też muszą przejść przez `source`."""
     for plik in ETAPY:
+        assert plik.is_file(), f"brak wzoru etapu: {plik}"
         wynik = subprocess.run(
             ["bash", "-c", f'set -euo pipefail; set -a; . "{plik}"; set +a'],
             capture_output=True,

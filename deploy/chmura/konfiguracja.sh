@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instalacja i konfiguracja Nextcloud (chmura osobista Danaco Nexus).
-# Uruchamiana przez deploy/instalacja.sh jako danaco-serwis; idempotentna.
+# Uruchamiana przez deploy/instalacja.sh jako konto usługi; idempotentna.
 #
 # Tworzy (tylko raz):
 #   rolę i bazę PostgreSQL „nextcloud” (hasło losowe w dane/nextcloud/db-haslo, prawa 600),
@@ -8,32 +8,91 @@
 #   dane/nextcloud/admin-haslo-poczatkowe – do zmiany przez właściciela),
 #   hasło aplikacji dla Nexusa (dane/app/chmura-token) do WebDAV.
 # Za każdym razem ustawia konfigurację systemową (domeny, proxy, pamięć podręczna, język).
+#
+# Konto i ścieżki to parametry instalacji; bez nich obowiązuje układ serwera ns3066572
+# (ścieżki wyżej względem katalogu projektu). Oprócz parametrów
+# deploy/chmura/occ.sh (NEXUS_CHMURA_KONTO, _KATALOG, _PHP_INI, _TMP):
+#   NEXUS_CHMURA_DANE        pliki kont Nextcloud (dane/nextcloud/dane),
+#   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey (dane/run),
+#   NEXUS_CHMURA_TOKEN_FILE  hasło aplikacji dla Nexusa — to samo ustawienie czyta Nexus.
+# Kod 3: instancja przeniesiona ze starego serwera czeka na deploy/serwer/przenies-chmure.sh
+# (niczego nie zmieniono).
 set -euo pipefail
 
 PROJEKT=/danaco/projekty/danaco-nexus
-NC_KATALOG="$PROJEKT/dane/nextcloud"
+KONTO="${NEXUS_CHMURA_KONTO:-danaco-serwis}"
+NC_KATALOG="${NEXUS_CHMURA_KATALOG:-$PROJEKT/dane/nextcloud}"
 NC="$NC_KATALOG/nextcloud"
-FRANKENPHP="/danaco/programy/frankenphp/frankenphp"
-PG_BIN=/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin
-PG_GNIAZDO="$PROJEKT/dane/run"
+NC_DANE="${NEXUS_CHMURA_DANE:-$NC_KATALOG/dane}"
+# FrankenPHP i klient PostgreSQL usług samego Nexusa z /danaco/uslugi (ns341156) — ten sam
+# FrankenPHP, na którym działa chmura; na starym serwerze polecenia z /danaco/programy/bin
+# (nakładka PostgreSQL sama ustawia tam LD_LIBRARY_PATH swoich bibliotek).
+FRANKENPHP=/danaco/uslugi/frankenphp/frankenphp
+[ -x "$FRANKENPHP" ] || FRANKENPHP=/danaco/programy/bin/frankenphp
+PG_BIN=/danaco/programy/bin
+PG_SRODOWISKO=()
+if [ -d /danaco/uslugi/postgresql ]; then
+    PG_BIN=/danaco/uslugi/postgresql/usr/lib/postgresql/18/bin
+    PG_SRODOWISKO=(LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu)
+fi
+GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PROJEKT/dane/run}"
+PG_GNIAZDO="$GNIAZDA"
 PG_PORT=5433
 DOMENA_CHMURY="${NEXUS_CHMURA_DOMENA:-cloud.danaco-nexus.pl}"
-ADMIN=admin
+ADMIN="admin"
+TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PROJEKT/dane/tmp}"
+PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PROJEKT/deploy/chmura/php}"
 
-export LD_LIBRARY_PATH=/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu
-export PHP_INI_SCAN_DIR="$PROJEKT/deploy/chmura/php" TMPDIR="$PROJEKT/dane/tmp" HOME="$NC_KATALOG"
+export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$NC_KATALOG"
 
-if [ "$(id -un)" != "danaco-serwis" ]; then
-    echo "Uruchom jako danaco-serwis: sudo -u danaco-serwis $0" >&2
+if [ "$(id -un)" != "$KONTO" ]; then
+    echo "Uruchom jako $KONTO: sudo -u $KONTO $0" >&2
     exit 1
 fi
 umask 077
 
 occ() { (cd "$NC" && "$FRANKENPHP" php-cli occ --no-interaction "$@"); }
 losowe_haslo() { head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40; }
-psql_nexus() { "$PG_BIN/psql" -h "$PG_GNIAZDO" -p "$PG_PORT" -d postgres -v ON_ERROR_STOP=1 -qtA "$@"; }
+psql_nexus() { env "${PG_SRODOWISKO[@]}" "$PG_BIN/psql" -h "$PG_GNIAZDO" -p "$PG_PORT" -d postgres -v ON_ERROR_STOP=1 -qtA "$@"; }
+
+# Instancja przeniesiona ze starego serwera (config.php z installed=true, ale z datadirectory
+# albo dbhost innym niż tutaj, i occ, który na niej nie wstaje): „occ status” niżej uznałby ją
+# za niezainstalowaną, a krok bazy założyłby nowe db-haslo. Kod 3 = nic nie zmieniono, ścieżki
+# poprawi deploy/serwer/przenies-chmure.sh (okno G3), a instalacja.sh pominie start chmury.
+# Działająca instancja (occ wstaje) idzie dalej jak dotąd, nawet z innymi ścieżkami.
+KONFIGURACJA_NC="$NC/config/config.php"
+if [ -f "$KONFIGURACJA_NC" ]; then
+    # shellcheck disable=SC2016  # $CONFIG i $c rozwija PHP, nie powłoka.
+    mapfile -t stan_nc < <(PLIK_KONFIGURACJI="$KONFIGURACJA_NC" "$FRANKENPHP" php-cli -r '
+        ini_set("display_errors", "stderr");
+        include getenv("PLIK_KONFIGURACJI");
+        $c = $CONFIG ?? [];
+        printf("%s\n%s\n%s\n", empty($c["installed"]) ? "nie" : "tak", $c["datadirectory"] ?? "", $c["dbhost"] ?? "");')
+    if [ "${#stan_nc[@]}" -ne 3 ]; then
+        echo "Nie udało się odczytać $KONFIGURACJA_NC." >&2
+        exit 1
+    fi
+    if [ "${stan_nc[0]}" = tak ] \
+        && { [ "${stan_nc[1]}" != "$NC_DANE" ] || [ "${stan_nc[2]}" != "$PG_GNIAZDO:$PG_PORT" ]; } \
+        && [[ "$(occ status --output=json 2>/dev/null || true)" != *'"installed":true'* ]]; then
+        echo "Nextcloud przeniesiony ze starego serwera: config.php ma datadirectory=${stan_nc[1]}," \
+            "dbhost=${stan_nc[2]}, a tutaj $NC_DANE i $PG_GNIAZDO:$PG_PORT." >&2
+        echo "Nie instaluję nowej instancji i niczego nie zmieniam — konfigurację dokończy" \
+            "deploy/serwer/przenies-chmure.sh (okno G3), potem ponownie instalacja.sh." >&2
+        exit 3
+    fi
+fi
 
 echo "== Baza danych nextcloud"
+if [ ! -s "$NC_KATALOG/db-haslo" ] && [ "${stan_nc[0]:-nie}" = tak ]; then
+    # Zainstalowana instancja bez db-haslo (np. po przeprowadzce, gdzie plik jest sekretem poza
+    # kopią): hasło roli jest już w config.php. Nowe losowe hasło zmieniłoby rolę, a Nextcloud
+    # łączyłby się starym — chmura przestałaby działać (28.09, ns341156).
+    # shellcheck disable=SC2016  # $CONFIG rozwija PHP, nie powłoka.
+    (umask 077; PLIK_KONFIGURACJI="$KONFIGURACJA_NC" "$FRANKENPHP" php-cli -r '
+        include getenv("PLIK_KONFIGURACJI");
+        echo $CONFIG["dbpassword"] ?? "";' > "$NC_KATALOG/db-haslo")
+fi
 [ -s "$NC_KATALOG/db-haslo" ] || losowe_haslo > "$NC_KATALOG/db-haslo"
 psql_nexus -v haslo="$(cat "$NC_KATALOG/db-haslo")" <<'SQL'
 SELECT 'CREATE ROLE nextcloud LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nextcloud') \gexec
@@ -43,14 +102,14 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'nextcloud') \gexec
 SQL
 
 echo "== Instalacja Nextcloud"
-mkdir -p "$NC_KATALOG/dane"
+mkdir -p "$NC_DANE"
 if ! occ status --output=json 2>/dev/null | grep -q '"installed":true'; then
     [ -s "$NC_KATALOG/admin-haslo-poczatkowe" ] || losowe_haslo > "$NC_KATALOG/admin-haslo-poczatkowe"
     occ maintenance:install \
         --database pgsql --database-name nextcloud --database-user nextcloud \
         --database-host "$PG_GNIAZDO:$PG_PORT" --database-pass "$(cat "$NC_KATALOG/db-haslo")" \
         --admin-user "$ADMIN" --admin-pass "$(cat "$NC_KATALOG/admin-haslo-poczatkowe")" \
-        --data-dir "$NC_KATALOG/dane"
+        --data-dir "$NC_DANE"
 fi
 
 echo "== Konfiguracja systemowa"
@@ -67,8 +126,8 @@ occ config:system:set overwriteprotocol --value=https
 occ config:system:set overwritecondaddr --value='^127\.0\.0\.1$'
 occ config:system:set memcache.local --value='\OC\Memcache\APCu'
 # Valkey (Redis) projektu: pamięć rozproszona i blokady plików (baza 1; baza 0 należy do Nexusa).
-if [ -S "$PROJEKT/dane/run/valkey.sock" ]; then
-    occ config:system:set redis host --value="$PROJEKT/dane/run/valkey.sock"
+if [ -S "$GNIAZDA/valkey.sock" ]; then
+    occ config:system:set redis host --value="$GNIAZDA/valkey.sock"
     occ config:system:set redis port --type=integer --value=0
     occ config:system:set redis dbindex --type=integer --value=1
     occ config:system:set redis timeout --type=float --value=1.5
@@ -83,7 +142,7 @@ occ config:system:set maintenance_window_start --type=integer --value=1
 occ config:system:set log_type --value=file
 occ config:system:set logfile --value="$NC_KATALOG/nextcloud.log"
 occ config:system:set loglevel --type=integer --value=2
-occ config:system:set tempdirectory --value="$PROJEKT/dane/tmp"
+occ config:system:set tempdirectory --value="$TYMCZASOWE"
 occ config:system:set htaccess.RewriteBase --value=/
 occ config:system:set updatechecker --type=boolean --value=true
 occ background:cron
@@ -107,7 +166,7 @@ occ saml:config:set --general-uid_mapping=HTTP_X_NEXUS_USER 1
 occ saml:config:set --general-idp0_display_name="Danaco Nexus" 1
 
 echo "== Hasło aplikacji dla Nexusa (WebDAV)"
-TOKEN="$PROJEKT/dane/app/chmura-token"
+TOKEN="${NEXUS_CHMURA_TOKEN_FILE:-$PROJEKT/dane/app/chmura-token}"
 if [ ! -s "$TOKEN" ]; then
     # Bez hasła logowania (tryb nieinteraktywny) – hasło aplikacji wyłącznie dla WebDAV Nexusa.
     wynik="$(occ user:auth-tokens:add --name="Danaco Nexus" "$ADMIN" 2>&1 || true)"

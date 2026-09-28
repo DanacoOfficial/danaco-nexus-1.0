@@ -981,4 +981,4 @@ Obraz atmosferyczny przyjmuje się do użycia, gdy spełnia wszystkie warunki:
 ---
 *Danaco Nexus — Personal AI Workspace · etap 1 · status Deweloperski*
 *© 2026 Danaco Holding Group Sp. z o.o. Wszelkie prawa zastrzeżone — Dariusz Naharnowicz.*
-*Kontakt: support@danaco-group.pl*
+*Kontakt: support@danaco-nexus.pl*

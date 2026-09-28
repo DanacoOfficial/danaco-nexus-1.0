@@ -127,6 +127,7 @@ async def usun_dane_konta(
     await _krok("indeks wektorowy", _usun_z_indeksu(settings, owner))
     await _krok("strony", asyncio.to_thread(_usun_strony, settings, owner))
     await _krok("projekty", asyncio.to_thread(_usun_projekty, settings, owner))
+    await _krok("skrzynki", _usun_skrzynki(settings, database, owner))
     await _krok("poczta", asyncio.to_thread(_usun_poczte, settings, owner))
     await _krok("kalendarz", asyncio.to_thread(_usun_kalendarze, settings, owner))
     await _krok("chmura", _usun_chmure(settings, owner, transport))
@@ -167,6 +168,16 @@ def _usun_projekty(settings: Settings, owner: uuid.UUID) -> None:
     for katalog in projekty_konta(settings, owner):
         shutil.rmtree(katalog, ignore_errors=True)
         zapomnij_projekt(settings, katalog.name)
+
+
+async def _usun_skrzynki(settings: Settings, database: Database, owner: uuid.UUID) -> None:
+    """Skrzynki w domenie Nexusa znikają od razu, bez 30 dni karencji — to wola użytkownika."""
+    from nexus.skrzynki.klient import KlientStalwart
+    from nexus.skrzynki.konfiguracja import ustawienia_skrzynek
+    from nexus.skrzynki.uslugi import usun_skrzynki_konta
+
+    ustawienia = ustawienia_skrzynek()
+    await usun_skrzynki_konta(settings, ustawienia, database, KlientStalwart(ustawienia), owner)
 
 
 def _usun_poczte(settings: Settings, owner: uuid.UUID) -> None:

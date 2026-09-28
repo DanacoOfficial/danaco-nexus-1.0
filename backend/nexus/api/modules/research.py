@@ -14,7 +14,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select
+from sqlalchemy import Select, delete, func, select
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import ACTIVE_STATUSES, SendMessage, send_message
@@ -116,6 +116,39 @@ async def _collection(
     record = await _get(database, KnowledgeCollection, collection_id, "Nie znaleziono kolekcji.")
     if owner is not None and record.owner_id != owner:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono kolekcji.")
+    return record
+
+
+def _owned[W: (KnowledgeSource, KnowledgeNote)](model: type[W], owner: uuid.UUID) -> Select[Any]:
+    """Źródła albo notatki wyłącznie z kolekcji konta — do konta należą przez kolekcję."""
+    return (
+        select(model)
+        .join(KnowledgeCollection, KnowledgeCollection.id == model.collection_id)
+        .where(KnowledgeCollection.owner_id == owner)
+    )
+
+
+async def _entry[W: (KnowledgeSource, KnowledgeNote)](
+    database: Database, model: type[W], entry_id: uuid.UUID, owner: uuid.UUID, missing: str
+) -> W:
+    """Źródło albo notatka konta; cudze dają 404 jak nieistniejące."""
+    async with database.session() as session:
+        record = await session.scalar(_owned(model, owner).where(model.id == entry_id))
+    if record is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, missing)
+    return record
+
+
+async def _report(database: Database, report_id: uuid.UUID, owner: uuid.UUID) -> ResearchReport:
+    """Badanie z rozmowy konta; cudze daje 404 jak nieistniejące."""
+    async with database.session() as session:
+        record = await session.scalar(
+            select(ResearchReport)
+            .join(Conversation, Conversation.id == ResearchReport.conversation_id)
+            .where(ResearchReport.id == report_id, Conversation.owner_id == owner)
+        )
+    if record is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono badania.")
     return record
 
 
@@ -255,6 +288,8 @@ async def add_source(
     meta: dict[str, Any] = {"saved_by": "user"}
     if payload.file_id is not None:
         record = await _get(database, StoredFile, payload.file_id, "Nie znaleziono pliku.")
+        if record.owner_id != owner:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
         storage: FileStorage = request.app.state.storage
         path = storage.path_of(record)
         if not path.is_file():
@@ -324,9 +359,11 @@ async def add_source(
 
 
 @router.get("/zrodla/{source_id}")
-async def get_source(source_id: uuid.UUID, request: Request) -> dict[str, Any]:
+async def get_source(
+    source_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
     """Źródło z pełną treścią."""
-    record = await _get(_database(request), KnowledgeSource, source_id, "Nie znaleziono źródła.")
+    record = await _entry(_database(request), KnowledgeSource, source_id, owner, "Nie znaleziono źródła.")
     return store.source_payload(record, full=True)
 
 
@@ -343,7 +380,7 @@ async def update_source(
     if payload.collection_id is not None:
         await _collection(database, payload.collection_id, owner)
     async with database.session() as session:
-        record = await session.get(KnowledgeSource, source_id)
+        record = await session.scalar(_owned(KnowledgeSource, owner).where(KnowledgeSource.id == source_id))
         if record is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono źródła.")
         if payload.title is not None:
@@ -357,18 +394,22 @@ async def update_source(
 
 
 @router.post("/zrodla/{source_id}/indeksuj", status_code=status.HTTP_202_ACCEPTED)
-async def reindex_source(source_id: uuid.UUID, request: Request, tasks: BackgroundTasks) -> dict[str, bool]:
+async def reindex_source(
+    source_id: uuid.UUID, request: Request, tasks: BackgroundTasks, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, bool]:
     """Ponawia indeksowanie źródła (np. po niedostępności bazy wektorowej)."""
-    await _get(_database(request), KnowledgeSource, source_id, "Nie znaleziono źródła.")
+    await _entry(_database(request), KnowledgeSource, source_id, owner, "Nie znaleziono źródła.")
     _schedule_index(request, tasks, KnowledgeSource, source_id)
     return {"ok": True}
 
 
 @router.delete("/zrodla/{source_id}")
-async def delete_source(source_id: uuid.UUID, request: Request) -> dict[str, bool]:
+async def delete_source(
+    source_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, bool]:
     """Usuwa źródło (i jego indeks); plik źródła usuwa, gdy nie należy do żadnej rozmowy."""
     database = _database(request)
-    record = await _get(database, KnowledgeSource, source_id, "Nie znaleziono źródła.")
+    record = await _entry(database, KnowledgeSource, source_id, owner, "Nie znaleziono źródła.")
     storage: FileStorage = request.app.state.storage
     async with database.session() as session:
         await session.execute(delete(KnowledgeSource).where(KnowledgeSource.id == source_id))
@@ -419,7 +460,7 @@ async def add_note(
     database = _database(request)
     collection = await _collection(database, collection_id, owner)
     if payload.source_id is not None:
-        await _get(database, KnowledgeSource, payload.source_id, "Nie znaleziono źródła.")
+        await _entry(database, KnowledgeSource, payload.source_id, owner, "Nie znaleziono źródła.")
     note = await store.save_note(
         database, collection, title=payload.title, content=payload.content, source_id=payload.source_id
     )
@@ -429,11 +470,15 @@ async def add_note(
 
 @router.patch("/notatki/{note_id}")
 async def update_note(
-    note_id: uuid.UUID, payload: NotePatch, request: Request, tasks: BackgroundTasks
+    note_id: uuid.UUID,
+    payload: NotePatch,
+    request: Request,
+    tasks: BackgroundTasks,
+    owner: uuid.UUID = Depends(wlasciciel),
 ) -> dict[str, Any]:
     """Zmienia tytuł lub treść notatki."""
     async with _database(request).session() as session:
-        record = await session.get(KnowledgeNote, note_id)
+        record = await session.scalar(_owned(KnowledgeNote, owner).where(KnowledgeNote.id == note_id))
         if record is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono notatki.")
         if payload.title is not None:
@@ -447,10 +492,12 @@ async def update_note(
 
 
 @router.delete("/notatki/{note_id}")
-async def delete_note(note_id: uuid.UUID, request: Request) -> dict[str, bool]:
+async def delete_note(
+    note_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, bool]:
     """Usuwa notatkę."""
     database = _database(request)
-    await _get(database, KnowledgeNote, note_id, "Nie znaleziono notatki.")
+    await _entry(database, KnowledgeNote, note_id, owner, "Nie znaleziono notatki.")
     async with database.session() as session:
         await session.execute(delete(KnowledgeNote).where(KnowledgeNote.id == note_id))
     await store.forget_entries(request.app.state.knowledge, [note_id])
@@ -655,14 +702,15 @@ async def start_research(
 
 
 @router.get("/badania")
-async def list_research(request: Request) -> list[dict[str, Any]]:
-    """Badania od najnowszego ze stanem ostatniego zadania."""
+async def list_research(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> list[dict[str, Any]]:
+    """Badania konta od najnowszego ze stanem ostatniego zadania."""
     database = _database(request)
     async with database.session() as session:
         rows = (
             await session.execute(
                 select(ResearchReport, Conversation.title)
                 .join(Conversation, Conversation.id == ResearchReport.conversation_id)
+                .where(Conversation.owner_id == owner)
                 .order_by(ResearchReport.created_at.desc())
                 .limit(300)
             )
@@ -684,10 +732,12 @@ def report_text(messages: list[Message], run_id: uuid.UUID | None) -> str:
 
 
 @router.get("/badania/{report_id}")
-async def get_research(report_id: uuid.UUID, request: Request) -> dict[str, Any]:
+async def get_research(
+    report_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
     """Badanie z treścią raportu (ostatnia odpowiedź agenta zawierająca tekst)."""
     database = _database(request)
-    report = await _get(database, ResearchReport, report_id, "Nie znaleziono badania.")
+    report = await _report(database, report_id, owner)
     async with database.session() as session:
         conversation = await session.get(Conversation, report.conversation_id)
         messages = (
@@ -713,10 +763,12 @@ async def get_research(report_id: uuid.UUID, request: Request) -> dict[str, Any]
 
 
 @router.delete("/badania/{report_id}")
-async def delete_research(report_id: uuid.UUID, request: Request) -> dict[str, bool]:
+async def delete_research(
+    report_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, bool]:
     """Usuwa badanie z listy (rozmowa z raportem pozostaje w historii czatu)."""
     database = _database(request)
-    await _get(database, ResearchReport, report_id, "Nie znaleziono badania.")
+    await _report(database, report_id, owner)
     async with database.session() as session:
         await session.execute(delete(ResearchReport).where(ResearchReport.id == report_id))
     return {"ok": True}
@@ -748,15 +800,20 @@ def chat_prompt(question: str, sources: list[KnowledgeSource], notes: list[Knowl
 
 
 @router.post("/rozmowa", status_code=status.HTTP_201_CREATED)
-async def chat_with_documents(payload: ChatInput, request: Request) -> dict[str, Any]:
+async def chat_with_documents(
+    payload: ChatInput, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
     """Tworzy rozmowę z kontekstem wybranych źródeł i notatek (albo całej kolekcji)."""
     database = _database(request)
+    collection = None
+    if payload.collection_id is not None:
+        collection = await _collection(database, payload.collection_id, owner)
     async with database.session() as session:
         if payload.source_ids or payload.note_ids:
             sources = (
                 (
                     await session.scalars(
-                        select(KnowledgeSource).where(KnowledgeSource.id.in_(payload.source_ids))
+                        _owned(KnowledgeSource, owner).where(KnowledgeSource.id.in_(payload.source_ids))
                     )
                 ).all()
                 if payload.source_ids
@@ -764,7 +821,9 @@ async def chat_with_documents(payload: ChatInput, request: Request) -> dict[str,
             )
             notes = (
                 (
-                    await session.scalars(select(KnowledgeNote).where(KnowledgeNote.id.in_(payload.note_ids)))
+                    await session.scalars(
+                        _owned(KnowledgeNote, owner).where(KnowledgeNote.id.in_(payload.note_ids))
+                    )
                 ).all()
                 if payload.note_ids
                 else []
@@ -788,9 +847,6 @@ async def chat_with_documents(payload: ChatInput, request: Request) -> dict[str,
             ).all()
         else:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Wybierz dokumenty albo kolekcję.")
-        collection = (
-            await session.get(KnowledgeCollection, payload.collection_id) if payload.collection_id else None
-        )
     explicit = bool(payload.source_ids or payload.note_ids)
     if explicit and (
         len(sources) != len(set(payload.source_ids)) or len(notes) != len(set(payload.note_ids))
@@ -804,9 +860,8 @@ async def chat_with_documents(payload: ChatInput, request: Request) -> dict[str,
         collection.name if collection is not None else (first if count == 1 else f"{first} i inne ({count})")
     )
     title = f"Dokumenty: {name}"
-    wlasciciel_konta = (await require_session(request)).owner_id
     conversation = Conversation(
-        owner_id=wlasciciel_konta,
+        owner_id=owner,
         title=title if len(title) <= 120 else title[:117].rstrip() + "…",
         meta={
             "mode": "chat",
@@ -823,6 +878,6 @@ async def chat_with_documents(payload: ChatInput, request: Request) -> dict[str,
         conversation.id,
         SendMessage(text=chat_prompt(payload.question, list(sources), list(notes))),
         request,
-        wlasciciel_konta,
+        owner,
     )
     return {"conversation_id": str(conversation.id), "run_id": sent["run_id"], "title": conversation.title}

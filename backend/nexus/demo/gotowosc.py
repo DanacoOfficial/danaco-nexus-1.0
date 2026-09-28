@@ -47,8 +47,11 @@ def qdrant_dostepny(settings: Settings) -> bool:
     teraz = time.monotonic()
     if teraz - _qdrant_cache[0] < QDRANT_TTL_S:
         return _qdrant_cache[1]
+    # Qdrant z kluczem API odpowiada 401 na zapytanie bez nagłówka — pokaz uznałby bazę za niedostępną.
+    klucz = settings.qdrant_api_key
+    naglowki = {"api-key": klucz} if klucz else {}
     try:
-        odpowiedz = httpx.get(f"{settings.qdrant_url.rstrip('/')}/collections", timeout=2.0)
+        odpowiedz = httpx.get(f"{settings.qdrant_url.rstrip('/')}/collections", headers=naglowki, timeout=2.0)
         dostepny = odpowiedz.status_code == 200
     except httpx.HTTPError:
         dostepny = False

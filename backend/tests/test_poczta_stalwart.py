@@ -1,0 +1,341 @@
+"""Serwer poczty Stalwart w repozytorium (deploy/poczta, deploy/caddy/poczta.caddy).
+
+Plan konfiguracji stosuje ``stalwart-cli apply`` na ns341156, a błąd w planie wychodzi dopiero
+tam — w połowie stosowania. Testy pilnują tego, co da się sprawdzić bez serwera: budowy planu,
+braku sekretów w repozytorium, ustaleń Załącznika C (nasłuchy, limity, nazwa hosta) i zgodności
+jednostki z wersją instalowaną przez ``instaluj.sh``.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+import subprocess
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+
+KORZEN = Path(__file__).resolve().parents[2]
+POCZTA = KORZEN / "deploy/poczta"
+PLAN = POCZTA / "konfiguracja.ndjson"
+
+
+def _modul_planu():
+    spec = importlib.util.spec_from_file_location("plan_poczty", POCZTA / "plan.py")
+    assert spec and spec.loader
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul
+
+
+plan_py = _modul_planu()
+
+
+def _operacja(obiekt: str) -> dict:
+    (op,) = [op for op in plan_py.wczytaj(PLAN) if op["object"] == obiekt]
+    return op
+
+
+def test_plan_z_repozytorium_jest_poprawny_i_bez_jawnych_sekretow() -> None:
+    operacje = plan_py.wczytaj(PLAN)
+    assert plan_py.sprawdz(operacje) == []
+    tekst = PLAN.read_text(encoding="utf-8")
+    assert "BEGIN" not in tekst and '"secret":"' not in tekst
+    hasla = [p for rodzaj, p in plan_py.pliki(operacje) if rodzaj == "haslo"]
+    assert all(p.startswith("/danaco/poczta/konfiguracja/hasla/") for p in hasla)
+
+
+def test_skrzynki_systemowe_w_obu_domenach_i_administrator() -> None:
+    konta = _operacja("Account")["value"].values()
+    nazwy = {f"{k['name']}{k['domainId']}" for k in konta}
+    for domena in ("#dom-dnx", "#dom-nmp"):
+        for skrzynka in ("postmaster", "abuse", "dmarc", "tlsrpt"):
+            assert f"{skrzynka}{domena}" in nazwy
+    assert "noreply#dom-dnx" in nazwy
+    # Skrzynka obsługi klientów (decyzja właściciela z 28.09.2026), zwykłe konto bez roli Admin.
+    (support,) = [k for k in konta if k["name"] == "support"]
+    assert support["domainId"] == "#dom-dnx" and support["roles"] == {"@type": "User"}
+    assert support["credentials"]["0"]["secret"] == {
+        "@plik": "/danaco/poczta/konfiguracja/hasla/support@danaco-nexus.pl"
+    }
+    (admin,) = [k for k in konta if k["roles"]["@type"] == "Admin"]
+    assert admin["credentials"]["0"]["allowedIps"] == {"127.0.0.1/32": True, "::1/128": True}
+    nazwy_domen = {d["name"] for d in _operacja("Domain")["value"].values()}
+    assert nazwy_domen == {"danaco-nexus.pl", "nexus.mail.pl"}
+    for domena in _operacja("Domain")["value"].values():
+        assert domena["dkimManagement"] == {"@type": "Manual"}
+
+
+def test_nasluchy_wedlug_zalacznika_c() -> None:
+    op = _operacja("NetworkListener")
+    assert op["@type"] == "reconcile"  # domyślne 443, 143, 110, 995, 4190 znikają
+    nasluchy = {n["name"]: n for n in op["value"].values()}
+    porty = {adres for n in nasluchy.values() for adres in n["bind"]}
+    assert porty == {"[::]:25", "[::]:587", "[::]:465", "[::]:993", "127.0.0.1:8080"}
+    assert nasluchy["submissions"]["tlsImplicit"] and nasluchy["imaptls"]["tlsImplicit"]
+    assert nasluchy["management"] == {
+        "name": "management",
+        "protocol": "http",
+        "bind": {"127.0.0.1:8080": True},
+        "useTls": False,
+        "tlsImplicit": False,
+    }
+
+
+def test_limity_trasa_i_nazwa_hosta() -> None:
+    limity = {t["description"]: t for t in _operacja("MtaInboundThrottle")["value"].values()}
+    wg_okresu = {(t["rate"]["count"], t["rate"]["period"]) for t in limity.values()}
+    assert wg_okresu == {(100, 3_600_000), (400, 86_400_000), (30, 86_400_000)}
+    for limit in limity.values():
+        # Bez warunku anonimowe sesje SMTP dzieliłyby jeden wspólny kubełek limitu.
+        assert limit["key"] == {"authenticatedAs": True}
+        assert "!is_empty(authenticated_as)" in limit["match"]["else"]
+        # Bez zmiennej adresata Stalwart liczy limit przy MAIL FROM (transakcje), nie przy RCPT.
+        assert "!is_empty(rcpt)" in limit["match"]["else"]
+    (dziennik,) = _operacja("Tracer")["value"].values()
+    assert _operacja("Tracer")["@type"] == "reconcile"
+    # Domyślne /var/log/stalwart jest tylko do odczytu przy ProtectSystem=strict.
+    assert dziennik["path"] == "/danaco/poczta/logi"
+    assert all(not t["enable"] for t in _operacja("MtaOutboundThrottle")["value"].values())
+    assert _operacja("MtaStageRcpt")["value"] == {"maxRecipients": {"else": "100"}}
+    assert _operacja("MtaStageData")["value"] == {"maxMessageSize": {"else": str(50 * 1024 * 1024)}}
+    (mx,) = [r for r in _operacja("MtaRoute")["value"].values() if r["@type"] == "Mx"]
+    assert mx["ipLookupStrategy"] == "v4Only"
+    ustawienia = _operacja("SystemSettings")["value"]
+    assert ustawienia["defaultHostname"] == "mail.danaco-nexus.pl"
+    assert ustawienia["defaultCertificateId"] == "#cert-mail"
+
+
+def test_renderuj_wstawia_hasla_z_plikow(tmp_path: Path) -> None:
+    haslo = tmp_path / "haslo"
+    haslo.write_text("tajne-haslo\n", encoding="utf-8")
+    plan = tmp_path / "plan.ndjson"
+    plan.write_text(
+        PLAN.read_text(encoding="utf-8").replace(
+            "/danaco/poczta/konfiguracja/hasla/noreply@danaco-nexus.pl", str(haslo)
+        ),
+        encoding="utf-8",
+    )
+    operacje = plan_py.wczytaj(plan)
+    with pytest.raises(plan_py.BladPlanu, match="postmaster@danaco-nexus.pl"):
+        plan_py.renderuj(operacje)
+    atrapy = plan_py.renderuj(operacje, atrapy=True)
+    assert "@plik" not in atrapy and "tajne-haslo" not in atrapy
+    for wiersz in atrapy.splitlines():
+        json.loads(wiersz)
+    # Tylko jedno konto z pliku z próby — reszta planu bez zmian.
+    jeden = tmp_path / "jeden.ndjson"
+    wiersz_kont = [w for w in plan.read_text(encoding="utf-8").splitlines() if '"object":"Account"' in w][0]
+    op = json.loads(wiersz_kont)
+    op["value"] = {"acc-noreply-dnx": op["value"]["acc-noreply-dnx"]}
+    jeden.write_text(
+        '{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"dom-dnx":{"name":"danaco-nexus.pl"}}}\n'
+        + json.dumps(op, ensure_ascii=False)
+        + "\n",
+        encoding="utf-8",
+    )
+    wynik = plan_py.renderuj(plan_py.wczytaj(jeden))
+    konto = json.loads(wynik.splitlines()[1])["value"]["acc-noreply-dnx"]
+    assert konto["credentials"]["0"]["secret"] == "tajne-haslo"
+
+
+@pytest.mark.parametrize(
+    ("wiersz", "komunikat"),
+    [
+        (
+            '{"@type":"upsert","object":"Account","matchOn":["name"],"value":{"a":{"name":"x","credentials":{"0":{"@type":"Password","secret":"jawne"}}}}}',
+            "jawny sekret",
+        ),
+        (
+            '{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"d":{"name":"x","opis":{"@plik":"/a"}}}}',
+            "tylko w polu secret",
+        ),
+        (
+            '{"@type":"update","object":"SystemSettings","value":{"defaultDomainId":"#brak"}}',
+            "bez wcześniejszej operacji",
+        ),
+        (
+            '{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"d":{"opis":"x"}}}',
+            "brak pola dopasowania name",
+        ),
+        ('{"@type":"destroy","object":"Domain"}', "destroy"),
+    ],
+)
+def test_sprawdz_odrzuca_bledne_plany(tmp_path: Path, wiersz: str, komunikat: str) -> None:
+    plan = tmp_path / "plan.ndjson"
+    plan.write_text(wiersz + "\n", encoding="utf-8")
+    bledy = plan_py.sprawdz(plan_py.wczytaj(plan))
+    assert any(komunikat in b for b in bledy), bledy
+
+
+def test_zgodnosc_ze_schematem_wykrywa_pola_i_kodowanie(tmp_path: Path) -> None:
+    schemat = {
+        "objects": {"x:Domain": {"type": "object"}, "x:SystemSettings": {"type": "singleton"}},
+        "schemas": {},
+        "enums": {"Strategia": [{"name": "v4Only"}]},
+        "fields": {
+            "x:Domain": {
+                "properties": {
+                    "name": {"type": {"type": "string"}},
+                    "aliases": {"type": {"type": "set", "class": {"type": "string"}}},
+                    "strategia": {"type": {"type": "enum", "enumName": "Strategia"}},
+                    "createdAt": {"type": {"type": "utcDateTime"}, "update": "serverSet"},
+                }
+            },
+            "x:SystemSettings": {"properties": {"defaultHostname": {"type": {"type": "string"}}}},
+        },
+    }
+    plan = tmp_path / "plan.ndjson"
+    plan.write_text(
+        '{"@type":"upsert","object":"Domain","matchOn":["name"],"value":{"d":{"name":"a.pl","aliases":["b.pl"],"strategia":"v4only","createdAt":"x","nieznane":1}}}\n'
+        '{"@type":"update","object":"SystemSettings","value":{"defaultHostname":"mail.a.pl"}}\n',
+        encoding="utf-8",
+    )
+    bledy = "\n".join(plan_py.zgodnosc_ze_schematem(plan_py.wczytaj(plan), schemat))
+    assert "zbiór zapisany jako obiekt" in bledy
+    assert "'v4only' spoza Strategia" in bledy
+    assert "'createdAt' ustawia serwer" in bledy
+    assert "'nieznane' nie istnieje" in bledy
+    assert "SystemSettings" not in bledy
+
+
+def test_jednostka_poczty_zgodna_z_instalacja() -> None:
+    jednostka = (POCZTA / "danaco-poczta.service").read_text(encoding="utf-8")
+    wersja = re.search(r"^WERSJA=(\S+)$", (POCZTA / "instaluj.sh").read_text(encoding="utf-8"), re.M)
+    assert wersja
+    for wpis in (
+        "User=danaco-poczta",
+        "AmbientCapabilities=CAP_NET_BIND_SERVICE",
+        "LimitNOFILE=65536",
+        "KillMode=process",
+        "KillSignal=SIGINT",
+        "Restart=on-failure",
+        "EnvironmentFile=-/danaco/poczta/konfiguracja/stalwart.env",
+        f"ExecStart=/danaco/uslugi/stalwart/{wersja[1]}/stalwart"
+        " --config=/danaco/poczta/konfiguracja/config.json",
+        "RequiresMountsFor=/danaco",
+    ):
+        assert wpis in jednostka.splitlines(), wpis
+    assert json.loads((POCZTA / "config.json").read_text(encoding="utf-8")) == {
+        "@type": "RocksDb",
+        "path": "/danaco/poczta/dane/",
+    }
+    sciezka = (POCZTA / "danaco-poczta-cert.path").read_text(encoding="utf-8")
+    assert (
+        "PathModified=/var/lib/caddy/certificates/acme-v02.api.letsencrypt.org-directory/mail.danaco-nexus.pl/mail.danaco-nexus.pl.crt"
+        in sciezka
+    )
+
+
+def test_bez_wpisu_w_katalogu_programow_agenta() -> None:
+    """Usługi z /danaco/uslugi nie należą do katalogu programów agenta (decyzja właściciela)."""
+    assert not (POCZTA / "rejestr-poczta.json").exists()
+    instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
+    polecenia = [w for w in instalacja.splitlines() if not w.lstrip().startswith("#")]
+    for zakazane in ("zbuduj_indeks", "rejestr-poczta", 'install -D -m 0644 "$TMP/poczta.json"'):
+        assert not any(zakazane in w for w in polecenia), zakazane
+    # Jedyny kontakt z katalogiem: komunikat o zastanym wpisie, bez zapisu.
+    wpisy = [w for w in polecenia if "katalog/rejestr" in w]
+    assert wpisy and all(w.lstrip().startswith(("if [[ -f", "info ")) for w in wpisy), wpisy
+
+
+def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
+    usluga = (POCZTA / "danaco-poczta-logi.service").read_text(encoding="utf-8").splitlines()
+    for wpis in (
+        "Type=oneshot",
+        "User=danaco-poczta",
+        "ReadWritePaths=/danaco/poczta/logi",
+        "ExecStart=/usr/bin/find /danaco/poczta/logi -mindepth 1 -maxdepth 1 -type f"
+        " -mtime +29 -print -delete",
+    ):
+        assert wpis in usluga, wpis
+    zegar = (POCZTA / "danaco-poczta-logi.timer").read_text(encoding="utf-8").splitlines()
+    assert {"OnCalendar=daily", "Persistent=true", "WantedBy=timers.target"} <= set(zegar)
+    instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
+    assert re.search(
+        r'^JEDNOSTKI_POCZTY\+=" danaco-poczta-logi\.service danaco-poczta-logi\.timer"$', instalacja, re.M
+    )
+    assert "for jednostka in danaco-poczta-cert.path danaco-poczta-logi.timer; do" in instalacja
+
+
+def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:
+    """Usługi samego Nexusa leżą na ns341156 w /danaco/uslugi (decyzja właściciela z 28.09.2026).
+
+    Katalog programów (/danaco/programy, w nim bin/) widzi piaskownica agenta — polecenie
+    Stalwarta tam byłoby obejściem ukrycia.
+    """
+    for plik in ("danaco-poczta.service", "zastosuj.sh", "danaco-poczta-cert", "danaco-poczta-logi.service"):
+        tekst = (POCZTA / plik).read_text(encoding="utf-8")
+        assert "/danaco/programy/" not in tekst, plik
+    instalacja = (POCZTA / "instaluj.sh").read_text(encoding="utf-8")
+    assert "/danaco/programy/stalwart" not in instalacja and "/danaco/programy/caddy" not in instalacja
+    assert re.search(r"^STALWART=/danaco/uslugi/stalwart$", instalacja, re.M)
+    assert re.search(r"^CADDY_BIN=/danaco/uslugi/caddy/caddy$", instalacja, re.M)
+    # Jedyny zapis w $PROGRAMY/bin to usunięcie dawnego dowiązania skryptu.
+    zapisy = re.findall(r"^\s+(?:ln|install|rm)\b.*\$PROGRAMY/bin\S*", instalacja, re.M)
+    assert [z.strip() for z in zapisy] == ['rm -f "$PROGRAMY/bin/stalwart-cli"'], zapisy
+    # Dawne dowiązanie mogło wskazywać każdy z wcześniejszych katalogów Stalwarta.
+    assert "../stalwart/* | ../uslugi/stalwart/* | ../serwery/stalwart/*)" in instalacja
+
+
+def test_mta_sts_autoconfig_i_witryny_caddy() -> None:
+    polityka = dict(
+        wiersz.split(": ", 1)
+        for wiersz in (POCZTA / "www/mta-sts/.well-known/mta-sts.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
+    assert polityka == {
+        "version": "STSv1",
+        "mode": "testing",
+        "mx": "mail.danaco-nexus.pl",
+        "max_age": "604800",
+    }
+    xml = ET.parse(POCZTA / "www/autoconfig/mail/config-v1.1.xml").getroot()
+    assert {d.text for d in xml.iter("domain")} == {"danaco-nexus.pl", "nexus.mail.pl"}
+    assert {s.findtext("port") for s in xml.iter("incomingServer")} == {"993"}
+    caddy = (KORZEN / "deploy/caddy/poczta.caddy").read_text(encoding="utf-8")
+    for naglowek in (
+        "mail.danaco-nexus.pl {",
+        "mta-sts.danaco-nexus.pl, mta-sts.nexus.mail.pl {",
+        "autoconfig.danaco-nexus.pl, autoconfig.nexus.mail.pl {",
+        "nexus.mail.pl, www.nexus.mail.pl {",
+    ):
+        assert f"\n{naglowek}\n" in caddy
+    for katalog in re.findall(r"root \* /var/www/(\S+)", caddy):
+        assert (POCZTA / "www" / katalog).is_dir(), katalog
+
+
+@pytest.mark.parametrize(
+    ("cel", "usuwa"),
+    [
+        ("../stalwart/0.16.24/stalwart-cli", True),
+        ("../uslugi/stalwart/stalwart-cli", True),
+        ("../serwery/stalwart/stalwart-cli", True),
+        ("../inne/stalwart-cli", False),
+    ],
+)
+def test_instalacja_sprzata_tylko_wlasne_dawne_polecenie(tmp_path: Path, cel: str, usuwa: bool) -> None:
+    """--sprawdz: dawne bin/stalwart-cli z każdego wcześniejszego katalogu Stalwarta, cudze zostaje."""
+    programy = tmp_path / "programy"
+    (programy / "bin").mkdir(parents=True)
+    (programy / "bin" / "stalwart-cli").symlink_to(cel)
+    (programy / "katalog" / "rejestr").mkdir(parents=True)
+    (programy / "katalog" / "rejestr" / "poczta.json").write_text("{}", encoding="utf-8")
+    wynik = subprocess.run(
+        ["bash", str(POCZTA / "instaluj.sh"), "--sprawdz", "--programy", str(programy)]
+        + ["--stalwart", str(tmp_path / "stalwart"), "--dziennik", str(tmp_path / "dziennik.log")],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+
+    wyjscie = wynik.stdout + wynik.stderr
+    assert ("ZROBIŁBYM: usunięcie dawnego polecenia" in wyjscie) is usuwa, wyjscie[-2000:]
+    assert "UWAGA: w katalogu programów agenta jest" in wyjscie, wyjscie[-2000:]
+    # --sprawdz niczego nie zmienia: ani dowiązania, ani wpisu w katalogu.
+    assert (programy / "bin" / "stalwart-cli").is_symlink()
+    assert (programy / "katalog" / "rejestr" / "poczta.json").read_text(encoding="utf-8") == "{}"

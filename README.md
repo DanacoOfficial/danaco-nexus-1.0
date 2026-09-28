@@ -135,6 +135,11 @@ kilkanaście minut i czyta drzewo robocze w kilku momentach, więc bez tego wyda
 powstać z kodu, którego testy nie widziały. Każde wydanie niesie też katalog `zrodla/` —
 źródła klientów, z których powstało.
 
+Z parametrem `NEXUS_APLIKACJA_DIR` (np. `/danaco/nexus/aplikacja`) skrypty wydań pracują
+w układzie nowego serwera: niezmienne wersje z własnym `.venv` w `wersje/<znacznik>`,
+dowiązania `przedsionek/wersja`, `produkcja/biezaca` i `produkcja/poprzednie/1…5`, a
+`cofnij.sh N` wraca do `poprzednie/N`. Bez parametru działają jak wyżej.
+
 Szczegóły, w tym cofanie i hasło do przedsionka: [`deploy/wydania/README.md`](deploy/wydania/README.md).
 
 ## Narzędzia agenta
@@ -146,10 +151,10 @@ w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez pośrednik
 usług serwera). Zasady, które wcześniej siedziały w nakładkach, czyli kolejka ciężkich modeli,
 zgody, oznaczanie treści AI i licencje, opisuje [`docs/LUKA-NARZEDZI.md`](docs/LUKA-NARZEDZI.md).
 
-Rejestr `backend/nexus/tools/` ma 68 narzędzi, z czego agent widzi 54. Są to integracje i stan
+Rejestr `backend/nexus/tools/` ma 70 narzędzi, z czego agent widzi 56. Są to integracje i stan
 (poczta, kalendarz, chmura, baza wiedzy, sieć i przeglądarka, strony z wersjami, komputer
 użytkownika), „oczy” modelu (`inspect_files`, `view_pages`, `extract_text`), katalogi zasobów
-oraz `server_programs` i `run_program`. Kilka narzędzi zostało w kodzie ukrytych przed agentem
+oraz `server_programs`, `program_instrukcja` i `run_program`. Kilka narzędzi zostało w kodzie ukrytych przed agentem
 (`nexus.tools.UKRYTE_PRZED_AGENTEM`), bo wołają je wprost moduł „Obrazy”, moduł „Tłumacz”
 i pokaz dla gości.
 
@@ -168,6 +173,7 @@ w aplikacji. Nowe narzędzie bez dziedziny i polskiej nazwy zatrzymuje budowę.
 | `view_pages` | Podgląd stron PDF/DOCX/XLSX/PPTX i obrazów dla modelu | PyMuPDF, LibreOffice |
 | `extract_text` | Tekst z PDF i dokumentów biurowych | PyMuPDF, Apache Tika |
 | `server_programs` | Szczegóły programu serwera: do czego służy, kiedy go używać, przykład wywołania | katalog `/danaco/programy/katalog` |
+| `program_instrukcja` | Pełna instrukcja programu (skill: `SKILL.md`, na żądanie plik z `references/`), dociągana dopiero przed użyciem programu; tylko pliki .md z katalogu skilla, do 40 tys. znaków na odpowiedź | `/danaco/programy/katalog/skille` (`NEXUS_SKILLE_PROGRAMOW`), mapa `indeks.json` z `deploy/serwer/indeks-skilli.py` |
 | `run_program` | Uruchomienie dowolnego programu serwera na kopiach plików z rozmowy, na szkicu strony (`strona`, zmiany wracają po zapisaniu wersji) albo na projekcie modułu Kod (`projekt`, tylko do odczytu); pliki źródłowe pisze model, nowe pliki wracają jako wyniki | bwrap, pośrednik sieci, `xvfb-run` dla programów okienkowych |
 | `check_grammar` | Pisownia, gramatyka, interpunkcja, styl | LanguageTool (usługa serwera) |
 | `cloud_browse`, `cloud_import`, `cloud_save` | Pliki w chmurze osobistej: przeglądanie, pobieranie, zapis wyników | Nextcloud (WebDAV) |
@@ -241,6 +247,32 @@ zakłada klaster PostgreSQL i bazę `nexus`, podłącza jednostki systemd z
 Usługi działają jako `danaco-serwis:danaco-user` z zabezpieczeniami systemd
 (`ProtectSystem=strict`, `ProtectHome`, `NoNewPrivileges`, zapis tylko do `dane/`).
 
+**Nowy serwer.** `NEXUS_UKLAD=nowy deploy/instalacja.sh` (bez tej zmiennej skrypt robi to
+samo co dotąd) przyjmuje układ docelowy: konto usług `danaco-nexus`, dane w
+`/danaco/nexus/aplikacja/produkcja/dane`, produkcja z `…/produkcja/biezaca`; każdą z tych
+wartości zmieniają `NEXUS_KONTO`, `NEXUS_DANE` i `NEXUS_WYDANIE_PRODUKCJI`, a programy
+serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Usługi, na których działa sam
+Nexus (PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool, Caddy, Stalwart), leżą tam
+w `/danaco/uslugi/<usługa>`, poza katalogiem programów agenta (`backend/nexus/sciezki_programow.py`).
+W tym trybie skrypt:
+
+- nie zakłada `.env` w repozytorium;
+- katalogi danych zakłada i sprawdza z konta usług;
+- jednostki systemd bierze z `deploy/systemd/renderuj.py` i kopiuje do `/etc/systemd/system`
+  (`install -m 0644`) zamiast `systemctl link` — przełączenie gałęzi w repozytorium nie
+  zmienia jednostek produkcji;
+- nie włącza timera kopii zapasowej, tylko wypisuje polecenie dla właściciela;
+- kończy się kodem 1, gdy `doctor` zgłosi czerwoną kontrolę spoza
+  `NEXUS_CZERWONE_Z_ZALOZENIA` (domyślnie „kopia zapasowa,licencje narzędzi”) albo nie dojdzie
+  do końca listy.
+
+Jednostki mają szablony w `deploy/systemd/szablony/` (wartości serwerów:
+`deploy/serwer/wartosci-*.env`), a pliki usług pomocniczych — `pg_hba.conf`, `valkey.conf`,
+`qdrant/config.yaml`, `chmura/Caddyfile`, `chmura/php` — szablony `*.szablon` obok siebie
+(dla `chmura/php` katalog `chmura/php.szablon/`), renderowane przez
+`deploy/serwer/renderuj.py` z wartościami z `deploy/serwer/wartosci/`. Pliki pod
+dotychczasowymi ścieżkami zostają bez zmian, bo stary serwer czyta je na żywo.
+
 Kroki administratora po instalacji:
 
 ```bash
@@ -256,7 +288,12 @@ deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-blog     --ro
 Trzy ostatnie polecenia zapisują materiały jako szkice; `--opublikuj` wystawia je od razu,
 a `--synchronizuj` dokłada usuwanie pozycji, których nie ma już w katalogu.
 
-Timer kopii zapasowej włącza sam `deploy/instalacja.sh`.
+Timer kopii zapasowej włącza sam `deploy/instalacja.sh` — poza trybem `NEXUS_UKLAD=nowy`,
+w którym włącza go właściciel (`sudo systemctl enable --now danaco-nexus-kopia.timer`).
+
+`deploy/nexus-cli.sh` uruchamia kod wersji stojącej na produkcji (`wydania/produkcja`),
+a z pierwszym argumentem `--przedsionek` — wersji przedsionka, z jego konfiguracją; nie kod
+drzewa roboczego.
 
 ### Kopia zapasowa i odtworzenie
 
@@ -288,8 +325,13 @@ Qdrant, Tikę, LanguageTool, Claude Code CLI z tokenem oraz serwer MCP (lista na
 Z `--online` wykonuje jedno krótkie zapytanie przez CLI. Kontrola, która zawiedzie, jest
 jednym wynikiem z wielu — diagnostyka zawsze dochodzi do końca listy.
 
-Publikacja pod domeną: rekordy DNS w strefie OVH ustawia `deploy/dns/ustaw-dns.py`
-(`danaco-nexus.pl`, `www`, `cloud` → serwer), a witrynę Caddy hosta opisuje
+Publikacja pod domeną: rekordy DNS w strefach OVH ustawia `deploy/dns/ustaw-dns.py`
+z plików `deploy/dns/<strefa>.json` (`danaco-nexus.pl` i `nexus.mail.pl`). Bez parametrów
+wyrównuje rekordy witryny `danaco-nexus.pl` (`@`, `www`, `api`, `cloud`, `test`) do adresów
+starego serwera; `--sprawdz` tylko pokazuje różnice, `--ipv4`, `--ipv6` i `--ttl` ustawiają
+adresy i TTL, `--tylko-ttl N` zmienia sam TTL, `--etap` bierze zamiast rekordów witryny
+rekordy poczty do podanego etapu, a `--ptr` ustawia rekord odwrotny (pełna lista:
+`deploy/dns/ustaw-dns.py --help`). Witrynę Caddy hosta opisuje
 `deploy/caddy/danaco-nexus.caddy`:
 
 ```bash
@@ -302,7 +344,8 @@ sudo systemctl reload danaco-caddy
 Aktualizacja: `git pull && deploy/instalacja.sh`.
 
 Dziennik zdarzeń: `journalctl -u danaco-nexus-worker -u danaco-nexus-api -f` oraz
-pliki w `dane/app/logs/` (`worker.log`, `api.log`, `mcp.log`).
+pliki w `dane/app/logs/` (`worker.log`, `api.log`, `mcp.log`; katalog zmienia
+`NEXUS_LOGI_DIR`).
 
 ## Aplikacja (PWA)
 
@@ -419,6 +462,19 @@ Ustawienia z pliku `.env` (pełna lista z opisami w `.env.example`):
 | `NEXUS_TOOL_THREADS` | Wątki narzędzi (OCR) na zadanie | `8` |
 | `NEXUS_TIKA_URL` | Serwer Tika; puste = tika-app w trybie wsadowym | puste |
 | `NEXUS_UPLOAD_LIMIT_MB` | Limit rozmiaru przesyłanego pliku | `2048` |
+
+Ścieżki, które nowy serwer wynosi poza katalog danych; nieustawione (albo puste) dają
+dotychczasowy układ:
+
+| Zmienna | Znaczenie | Domyślnie |
+|---|---|---|
+| `NEXUS_LOGI_DIR` | Dzienniki API, procesu roboczego i serwera MCP | `<NEXUS_DATA_DIR>/logs` |
+| `NEXUS_UZYTKOWNICY_DIR` | Dane kont: `pliki/`, `kod/`, `strony/`, `poczta-konta/`, `chmura-konta/` | pliki, kod i strony w `NEXUS_DATA_DIR` (`files/`, `kod/`, `strony/`), skrzynki klientów w `poczta/` obok pliku poczty właściciela, hasła kont chmury obok tokenu chmury |
+| `NEXUS_PRACA_DIR` | Katalogi robocze `work/` i `agent/` | `NEXUS_DATA_DIR` |
+| `NEXUS_CACHE_DIR` | Pamięć podręczna | `<NEXUS_DATA_DIR>/cache` |
+| `NEXUS_POBIERANIE_DIR` | Instalatory udostępniane pod `/pobierz/<plik>` | `<NEXUS_DATA_DIR>/pobieranie` |
+| `NEXUS_APLIKACJA_DIR` | Katalog wydań w układzie nowego serwera (skrypty wydań; `doctor` liczy w nim wersje) | puste: `wydania/` w repozytorium |
+| `NEXUS_CHMURA_OCC` | Skrypt `occ` do zakładania kont chmury klientów | `deploy/chmura/occ.sh` starego serwera |
 
 Moduły dołożone później mają własne rodziny zmiennych — opisy i wartości domyślne
 są w `.env.example` oraz w dokumentacji modułu: `NEXUS_PORTAL_*`

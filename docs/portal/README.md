@@ -219,12 +219,16 @@ się zasypać skrzynki. Adres już potwierdzony daje `{"ok": true}` bez nowej wi
 
 `nexus.portal.poczta_portalu` definiuje interfejs `NadawcaPoczty` i dwie implementacje:
 
-- `NadawcaDoDziennika` (domyślna) — zapisuje treść wiadomości w dzienniku aplikacji
-  (`nexus.portal.poczta` na poziomie INFO). Token odzyskiwania trafia do dziennika, nie do skrzynki.
-- `NadawcaSmtp` — wysyła przez konto SMTP aplikacji (`nexus.mail`, plik `NEXUS_POCZTA_CONFIG_FILE`).
+- `NadawcaDoDziennika` (domyślna) — zapisuje w dzienniku aplikacji odbiorcę i temat wiadomości
+  (`nexus.portal.poczta` na poziomie INFO), bez treści. Treść niesie jednorazowy odsyłacz (token
+  odzyskania hasła albo potwierdzenia adresu), a kto czyta dziennik, przejąłby nim konto.
+- `NadawcaSmtp` — wysyła przez konto SMTP (`nexus.mail`): konto systemowe `NEXUS_PORTAL_MAIL_KONTO`
+  z osobnego pliku (`NEXUS_PORTAL_MAIL_KONTO_PLIK`), a bez tego ustawienia — domyślną skrzynkę
+  administratora z pliku `NEXUS_POCZTA_CONFIG_FILE`, jak przed własnym serwerem poczty.
 
 Funkcja `poczta_portalu.wyslij` jest jedynym wejściem używanym przez API: przy błędzie wysyłki
-zapisuje treść w dzienniku, więc żadna wiadomość nie ginie po cichu. Wysyłka jest synchroniczna
+zapisuje w dzienniku ostrzeżenie z przyczyną oraz odbiorcę i temat — także bez treści — więc żadna
+wiadomość nie ginie po cichu, a klient prosi o nowy odsyłacz. Wysyłka jest synchroniczna
 (`smtplib`, limit `NEXUS_POCZTA_TIMEOUT_S`), dlatego punkty API wołają ją przez `asyncio.to_thread` —
 niedostępny serwer poczty spowalnia jedno żądanie, nie zatrzymuje pętli zdarzeń całego procesu. Portal wysyła cztery wiadomości:
 odsyłacz potwierdzający adres po rejestracji (`tresc_potwierdzenia_adresu`), odsyłacz do ustawienia
@@ -233,10 +237,36 @@ odzyskaniu, żeby klient zauważył zmianę, której nie zlecił) oraz potwierdz
 (`tresc_usuniecia_konta`).
 
 **Do podłączenia przed uruchomieniem produkcyjnym:** ustaw `NEXUS_PORTAL_MAIL_NADAWCA=smtp`,
-skonfiguruj konto pocztowe skryptem `deploy/zapisz-poczte.sh` i podaj adres nadawcy w
-`NEXUS_PORTAL_MAIL_FROM` (pusty = adres konta domyślnego). Bez tego rejestracja, potwierdzenie
-adresu i odzyskiwanie hasła działają, ale użytkownik nie otrzyma odsyłacza — jeżeli konto SMTP jest
-niedostępne, wysyłka wraca do dziennika, a w dzienniku pojawia się ostrzeżenie.
+skonfiguruj konto pocztowe i podaj adres nadawcy w `NEXUS_PORTAL_MAIL_FROM` (pusty = adres konta,
+którym idzie wysyłka). Bez tego rejestracja, potwierdzenie adresu i odzyskiwanie hasła działają, ale
+użytkownik nie otrzyma odsyłacza — jeżeli konto SMTP jest niedostępne, wysyłka wraca do dziennika,
+a w dzienniku pojawia się ostrzeżenie.
+
+### Konto systemowe na własnym serwerze poczty
+
+Na serwerze z własną pocztą (Stalwart, `mail.danaco-nexus.pl`) wiadomości portalu wychodzą z konta
+`noreply@danaco-nexus.pl`, a nie ze skrzynki właściciela:
+
+```
+NEXUS_PORTAL_MAIL_NADAWCA=smtp
+NEXUS_PORTAL_MAIL_KONTO=noreply@danaco-nexus.pl
+NEXUS_PORTAL_MAIL_FROM=noreply@danaco-nexus.pl
+NEXUS_PORTAL_MAIL_KONTO_PLIK=<katalog konfiguracji>/poczta-systemowa.json
+```
+
+- Plik konta (prawa 600, konto usługi) ma format pliku `NEXUS_POCZTA_CONFIG_FILE` — jedno konto albo
+  lista `{"default": …, "accounts": […]}`:
+  `{"login": "noreply@danaco-nexus.pl", "password": "…", "imap_host": "mail.danaco-nexus.pl",
+  "smtp_host": "mail.danaco-nexus.pl", "smtp_port": 465, "smtp_security": "ssl"}`.
+  Pusty `NEXUS_PORTAL_MAIL_KONTO_PLIK` oznacza `poczta-systemowa.json` obok pliku skrzynek administratora.
+- Serwer podaje się nazwą `mail.danaco-nexus.pl`, nie `127.0.0.1`: `nexus.mail` sprawdza nazwę
+  w certyfikacie i łączy się wyłącznie z adresami publicznymi (`sprawdz_serwer`).
+- Konto systemowe jest osobno od skrzynek modułu Poczta — właściciel go tam nie widzi, a jego
+  skrzynka domyślna się nie zmienia. Bez pliku konta poczta systemowa trafia do dziennika (z ostrzeżeniem),
+  a nie do skrzynki właściciela.
+- Kopertę wyznacza adres konta, nagłówek From — `NEXUS_PORTAL_MAIL_FROM`. Oba w tej samej domenie,
+  inaczej DMARC odbiorcy nie przepuści wiadomości; `nexus-cli.sh doctor` zgłasza taki rozjazd.
+- Bez `NEXUS_PORTAL_MAIL_KONTO` zachowanie jest takie jak dotąd (stary serwer bez własnej poczty).
 
 ## Strony interfejsu
 
@@ -296,7 +326,9 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 |---|---|---|
 | `NEXUS_PORTAL_PUBLIC_URL` | `NEXUS_PUBLIC_URL` albo `https://danaco-nexus.pl` | Adres bazowy w mapie witryny, kanale Atom i wiadomościach |
 | `NEXUS_PORTAL_MAIL_NADAWCA` | `dziennik` | `dziennik` albo `smtp` |
-| `NEXUS_PORTAL_MAIL_FROM` | pusty | Adres nadawcy; pusty = adres konta domyślnego |
+| `NEXUS_PORTAL_MAIL_FROM` | pusty | Adres nadawcy; pusty = adres konta, którym idzie wysyłka |
+| `NEXUS_PORTAL_MAIL_KONTO` | pusty | Konto systemowe (np. `noreply@danaco-nexus.pl`); pusty = domyślna skrzynka administratora |
+| `NEXUS_PORTAL_MAIL_KONTO_PLIK` | `poczta-systemowa.json` obok `NEXUS_POCZTA_CONFIG_FILE` | Plik konta systemowego (600) |
 | `NEXUS_PORTAL_RESET_TTL_MINUTES` | `30` | Czas życia tokenu odzyskiwania (5–240) |
 | `NEXUS_PORTAL_SESSION_DAYS` | `14` | Czas życia sesji klienta (1–90) |
 | `NEXUS_PORTAL_REJESTRACJA` | `wlaczona` | `wlaczona` albo `wylaczona` |

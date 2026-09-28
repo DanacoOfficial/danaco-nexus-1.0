@@ -279,7 +279,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Co z pocztą — czy dostaję własny adres?",
     odpowiedz:
-      "Dziś podłączasz własne konta IMAP i SMTP — także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy w domenie Nexusa (jeden w planie Osobistym, do dziesięciu w Pro i Grupie) są w przygotowaniu — ruszą przy aktywnej subskrypcji, poza okresem próbnym.",
+      "Dziś podłączasz własne konta IMAP i SMTP — także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl (jeden w planie Osobistym, do dziesięciu w Pro i Grupie), są w przygotowaniu — ruszą przy aktywnej subskrypcji, poza okresem próbnym, a skrzynka zajmie miejsce we wspólnej przestrzeni konta. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl — domena nexus.pl należy do kogoś innego.",
   },
   {
     pytanie: "Pod jakim adresem staje opublikowana strona?",
@@ -299,6 +299,6 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
 ];
 
 export const KONTAKT = {
-  adresPoczty: "support@danaco-group.pl",
+  adresPoczty: "support@danaco-nexus.pl",
   opis: "Odpowiadamy w dni robocze na podany adres. Napisz, co masz do zrobienia i na jakich plikach pracujesz — wskażemy plan i pierwsze zadanie.",
 };

@@ -1,0 +1,83 @@
+# shellcheck shell=bash
+# Układ wydań: gdzie leżą wersje i dowiązania etapów. Wczytują go skrypty deploy/wydania/*.sh.
+#
+# Domyślnie — układ starego serwera, jak do tej pory:
+#   <repozytorium>/wydania/wersje/<znacznik>      niezmienne wydania (kod i interfejs; .venv wspólne)
+#   <repozytorium>/wydania/przedsionek            → wersje/<znacznik>
+#   <repozytorium>/wydania/produkcja              → wersje/<znacznik>
+#   <repozytorium>/wydania/POPRZEDNIA-PRODUKCJA   jeden znacznik do cofnięcia
+#
+# NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja — układ ns341156 (parametr instalacji):
+#   $NEXUS_APLIKACJA_DIR/wersje/<znacznik>          niezmienne wersje: kod, interfejs, .venv
+#   $NEXUS_APLIKACJA_DIR/przedsionek/wersja         → wersje/<znacznik>
+#   $NEXUS_APLIKACJA_DIR/produkcja/biezaca          → wersje/<znacznik>
+#   $NEXUS_APLIKACJA_DIR/produkcja/poprzednie/1…5   → pięć poprzednich wersji produkcji
+# Dowiązania przestawia się atomowo (nowe obok, potem mv -T), więc usługa nie trafi
+# na chwilę, w której dowiązania nie ma.
+
+KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+APLIKACJA="${NEXUS_APLIKACJA_DIR:-}"
+APLIKACJA="${APLIKACJA%/}"
+
+# Zmienne układu czytają skrypty, które wczytują ten plik.
+# shellcheck disable=SC2034
+if [ -z "$APLIKACJA" ]; then
+  UKLAD=repozytorium
+  WYDANIA="$KORZEN/wydania"
+  WERSJE="$WYDANIA/wersje"
+else
+  case "$APLIKACJA" in
+    /*) ;;
+    *) echo "NEXUS_APLIKACJA_DIR musi być ścieżką bezwzględną: $APLIKACJA" >&2; exit 2 ;;
+  esac
+  [ -d "$APLIKACJA" ] || { echo "Nie ma katalogu aplikacji $APLIKACJA (NEXUS_APLIKACJA_DIR)." >&2; exit 1; }
+  UKLAD=aplikacja
+  WERSJE="$APLIKACJA/wersje"
+  PRZEDSIONEK="$APLIKACJA/przedsionek/wersja"
+  BIEZACA="$APLIKACJA/produkcja/biezaca"
+  KATALOG_POPRZEDNICH="$APLIKACJA/produkcja/poprzednie"
+  ILE_POPRZEDNICH=5
+fi
+
+# Wydania w magazynie od najstarszego: znacznik zaczyna się datą budowy. Pliki ukryte
+# pomija, jak dotychczasowe `ls -1`.
+lista_wersji() { find "$WERSJE" -mindepth 1 -maxdepth 1 ! -name '.*' -printf '%f\n' 2>/dev/null | sort; }
+
+# Znacznik wersji wskazanej przez dowiązanie; pusto, gdy dowiązania nie ma.
+znacznik_z() { if [ -L "$1" ]; then basename "$(readlink -f "$1")"; fi; }
+
+# Przestawia dowiązanie $1 na $2 jednym rename(2): dowiązanie tymczasowe obok i mv -T.
+przestaw() {
+  local tymczasowe
+  tymczasowe="$(dirname "$1")/.$(basename "$1").nowe"
+  ln -sfn "$2" "$tymczasowe"
+  mv -T "$tymczasowe" "$1"
+}
+
+# Znaczniki z produkcja/poprzednie/<od>…5 w kolejności numerów, po jednym w wierszu.
+poprzednie() {
+  local nr
+  for ((nr = ${1:-1}; nr <= ILE_POPRZEDNICH; nr++)); do
+    znacznik_z "$KATALOG_POPRZEDNICH/$nr"
+  done
+}
+
+# Zapisuje produkcja/poprzednie/1, 2, … w kolejności argumentów (najwyżej pięć); wyższe
+# numery usuwa. Pustych wpisów i powtórzeń nie ma prawa dostać — odsiewa je wywołujący.
+zapisz_poprzednie() {
+  local nr=0 znacznik wpis
+  mkdir -p "$KATALOG_POPRZEDNICH"
+  for znacznik in "$@"; do
+    [ "$nr" -lt "$ILE_POPRZEDNICH" ] || break
+    nr=$((nr + 1))
+    przestaw "$KATALOG_POPRZEDNICH/$nr" "$WERSJE/$znacznik"
+  done
+  for wpis in "$KATALOG_POPRZEDNICH"/*; do
+    [ -L "$wpis" ] || continue
+    case "${wpis##*/}" in ''|*[!0-9]*) continue ;; esac
+    [ "${wpis##*/}" -le "$nr" ] || rm -f "$wpis"
+  done
+}
+
+# Odsiewa puste wiersze i powtórzenia, zachowując kolejność pierwszych wystąpień.
+bez_powtorzen() { awk 'NF && !widziane[$0]++'; }

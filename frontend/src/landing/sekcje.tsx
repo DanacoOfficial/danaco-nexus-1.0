@@ -589,7 +589,7 @@ export function SekcjaCennik() {
             ? `/zaloguj?next=${encodeURIComponent("/m/platnosci")}`
             : plan.dostepny
               ? "#instalacja"
-              : `mailto:support@danaco-group.pl?subject=Powiadom%20mnie%20o%20planie%20${plan.nazwa}`;
+              : `mailto:support@danaco-nexus.pl?subject=Powiadom%20mnie%20o%20planie%20${plan.nazwa}`;
           return (
           <article
             key={plan.nazwa}
