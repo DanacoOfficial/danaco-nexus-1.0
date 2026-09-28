@@ -55,6 +55,7 @@ const PRZYPISANIE: Record<string, IdStanu> = {
   // więc trzydzieści dwie pozycje wyglądały na niedokończone. Nagrania są te same,
   // co dla sąsiednich narzędzi z tej samej rodziny — nie przybyło ani jednego pliku.
   icon_find: "ilustracja",
+  ask_user_selection: "podglad-pliku",
   asset_library: "szuflada",
   asset_to_site: "szuflada",
   browser_open: "wycieczka",

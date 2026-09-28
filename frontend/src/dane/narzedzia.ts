@@ -83,6 +83,12 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "nazwa": "Pokoloruj czarno-białe",
         "opis": "Stare zdjęcie czarno-białe wraca w naturalnych kolorach.",
         "przyklad": "Pokoloruj to zdjęcie dziadków z lat 50."
+      },
+      {
+        "id": "ask_user_selection",
+        "nazwa": "Zaznacz obiekt myszką",
+        "opis": "Prosi użytkownika, żeby sam zaznaczył obiekt myszką na zdjęciu albo pierwszej klatce filmu: kliknięcia w obiekt, obszary do pominięcia i ramka.",
+        "przyklad": "Zmień kolor tej kurtki na granatowy — pokażę ci, którą."
       }
     ]
   },
@@ -553,6 +559,6 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
 ];
 
 /** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */
-export const LICZBA_NARZEDZI = 79;
+export const LICZBA_NARZEDZI = 80;
 /** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */
 export const LICZBA_PROGRAMOW = 537;

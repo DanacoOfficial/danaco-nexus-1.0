@@ -1,0 +1,52 @@
+// Karta w rozmowie: agent prosi „kliknij, co wyciąć” (narzędzie ask_user_selection).
+//
+// Kliknięcia idą do POST /api/zaznaczenia/{id}; narzędzie agenta czeka na nie i oddaje je
+// jako swój wynik, więc praca biegnie dalej bez nowej wiadomości w rozmowie.
+
+import { useState } from "react";
+import { apiRequest, downloadUrl, type ProsbaZaznaczenia } from "../api";
+import { ZaznaczanieObrazu, type Zaznaczenie } from "./ZaznaczanieObrazu";
+
+export function KartaZaznaczenia({ prosba }: { prosba: ProsbaZaznaczenia }) {
+  const [stan, setStan] = useState<"czeka" | "wysylam" | "wyslane" | "anulowane">("czeka");
+  const [blad, setBlad] = useState("");
+
+  const wyslij = async (tresc: Partial<Zaznaczenie> & { anuluj?: boolean }) => {
+    setStan("wysylam");
+    setBlad("");
+    try {
+      await apiRequest("POST", `/api/zaznaczenia/${prosba.id}`, tresc);
+      setStan(tresc.anuluj ? "anulowane" : "wyslane");
+    } catch (failure) {
+      setStan("czeka");
+      setBlad(failure instanceof Error ? failure.message : String(failure));
+    }
+  };
+
+  if (stan === "wyslane") {
+    return <p className="mt-2.5 ml-7 text-sm text-muted">Zaznaczenie wysłane — Nexus liczy maskę.</p>;
+  }
+  if (stan === "anulowane") {
+    return <p className="mt-2.5 ml-7 text-sm text-muted">Zaznaczanie pominięte.</p>;
+  }
+  return (
+    <div className="mt-2.5 ml-7 space-y-2 rounded-xl border border-accent/50 bg-app p-3">
+      <p className="text-sm">{prosba.pytanie}</p>
+      <ZaznaczanieObrazu
+        src={downloadUrl(prosba.plik, true)}
+        rodzaj={prosba.rodzaj}
+        szerokosc={prosba.szerokosc}
+        wysokosc={prosba.wysokosc}
+        zatwierdz="Gotowe"
+        zajete={stan === "wysylam"}
+        onZatwierdz={(zaznaczenie) => void wyslij(zaznaczenie)}
+        onAnuluj={() => void wyslij({ anuluj: true })}
+      />
+      {blad && (
+        <p className="text-xs text-danger" role="alert">
+          {blad}
+        </p>
+      )}
+    </div>
+  );
+}

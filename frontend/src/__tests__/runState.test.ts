@@ -39,6 +39,26 @@ describe("applyRunEvent", () => {
     expect(EVENT_TYPES).toEqual(expect.arrayContaining(["dopisek", "dopisek.odebrany"]));
   });
 
+  it("dopina prośbę o zaznaczenie do karty ask_user_selection", () => {
+    let turn = emptyAssistantTurn("r1");
+    turn = applyRunEvent(turn, event("tool.started", { tool_use_id: "t1", name: "ask_user_selection", input: {} }));
+    const plik = { id: "f1", name: "kurtka.png", mime: "image/png", size: 10 };
+    turn = applyRunEvent(
+      turn,
+      event("zaznaczenie", { name: "ask_user_selection", id: "p1", plik, szerokosc: 320, wysokosc: 240, rodzaj: "zdjecie", pytanie: "Kliknij kurtkę" }),
+    );
+    const karta = turn.items[0];
+    expect(karta.kind === "tool" && karta.zaznaczenie).toEqual({
+      id: "p1",
+      plik,
+      szerokosc: 320,
+      wysokosc: 240,
+      rodzaj: "zdjecie",
+      pytanie: "Kliknij kurtkę",
+    });
+    expect(EVENT_TYPES).toContain("zaznaczenie");
+  });
+
   it("śledzi cykl życia narzędzia i pliki wynikowe", () => {
     let turn = emptyAssistantTurn("r1");
     turn = applyRunEvent(turn, event("tool.started", { tool_use_id: "t1", name: "ocr_documents", input: {} }));

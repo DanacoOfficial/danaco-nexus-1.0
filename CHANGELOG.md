@@ -73,6 +73,13 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Dodano
 
+- **Zaznaczanie obiektu myszką i moduł „Wycinanie” (28.09.2026).** Obiekt do wycięcia wskazuje
+  człowiek: agent narzędziem `ask_user_selection` pokazuje w rozmowie zdjęcie albo pierwszą
+  klatkę filmu, użytkownik klika obiekt, obszary do pominięcia albo rysuje ramkę, a agent liczy
+  maskę programem `sam3` przez `run_program`, pokazuje nakładkę i pyta, czy pasuje. Osobny moduł
+  „Wycinanie” robi to samo bez agenta (plik → kliknięcia → maska i podgląd, film: 12 klatek
+  podglądu) i ma obok rozmowę, która dostaje plik i maskę jako załączniki.
+
 - **Pisanie do Nexusa w trakcie pracy (27.09.2026).** Wiadomość wysłana, gdy agent pracuje,
   nie dostaje już odmowy „Poprzednie zadanie jeszcze trwa”: trafia do agenta zaraz po
   bieżącym kroku (CLI w trybie `--input-format stream-json`), stoi w jego turze z oznaczeniem

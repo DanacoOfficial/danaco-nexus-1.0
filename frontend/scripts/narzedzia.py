@@ -36,7 +36,7 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "Zdjęcie wraca poprawione, powiększone albo bez tła. "
         "Niczego nie instalujesz i nie uczysz się programu graficznego.",
         ("program-zdjecie-korekta", "program-zdjecie-tlo", "program-zdjecie-powieksz",
-         "program-zdjecie-twarze", "program-zdjecie-koloryzacja"),
+         "program-zdjecie-twarze", "program-zdjecie-koloryzacja", "ask_user_selection"),
     ),
     (
         "dokumenty",
@@ -272,6 +272,7 @@ PRZYKLADY: dict[str, str] = {
     "inpaint_photo": "Usuń ten samochód z lewej strony zdjęcia.",
     "blur_background_by_depth": "Rozmyj tło tak, żeby wyglądało jak z lustrzanki.",
     "icon_find": "Wstaw tu ikonę koperty w tym samym stylu co reszta.",
+    "ask_user_selection": "Zmień kolor tej kurtki na granatowy — pokażę ci, którą.",
     "video_to_gif": "Zrób GIF-a z fragmentu 00:10–00:15 tego filmu.",
     "web_audit": "Sprawdź, czy moja strona nie ma błędów dostępności.",
     "find_faces": "Rozdziel te dwieście zdjęć z wesela według osób.",
@@ -385,6 +386,7 @@ ETYKIETY: dict[str, str] = {
     "find_faces": "Znajdź osoby na zdjęciach",
     "edit_subtitles": "Popraw napisy",
     "icon_find": "Znajdź ikonę",
+    "ask_user_selection": "Zaznacz obiekt myszką",
     "inpaint_photo": "Usuń duży element",
     "read_document_aloud": "Przeczytaj dokument na głos",
     "render_lottie": "Zamień animację Lottie",

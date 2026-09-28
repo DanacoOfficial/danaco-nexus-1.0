@@ -33,10 +33,22 @@ export type TurnItem =
       files: FileInfo[];
       progress?: string;
       input?: Record<string, unknown>;
+      /** Prośba agenta o zaznaczenie obiektu myszką (narzędzie ask_user_selection). */
+      zaznaczenie?: ProsbaZaznaczenia;
     }
   | { kind: "notice"; text: string }
   /** Wiadomość dopisana w trakcie pracy: czeka na przerwę między krokami albo już odebrana. */
   | { kind: "dopisek"; id: number; text: string; files: FileInfo[]; stan: "oczekuje" | "przekazana" | "odebrana" };
+
+/** Prośba o zaznaczenie obiektu: obraz albo film i jego wymiary w pikselach oryginału. */
+export interface ProsbaZaznaczenia {
+  id: string;
+  plik: FileInfo;
+  szerokosc: number;
+  wysokosc: number;
+  rodzaj: "zdjecie" | "film";
+  pytanie: string;
+}
 
 export interface UserTurn {
   type: "user";
@@ -252,6 +264,8 @@ export const EVENT_TYPES = [
   // Wiadomość dopisana w trakcie pracy i chwila, w której agent ją odebrał (nexus.dopiski).
   "dopisek",
   "dopisek.odebrany",
+  // Prośba agenta o zaznaczenie obiektu myszką (ask_user_selection).
+  "zaznaczenie",
   "run.completed",
   "run.failed",
   "run.cancelled",
