@@ -4,7 +4,9 @@ Zmiany planu wdrożenia SEO po stronie witryny Astro, przygotowane i zbudowane n
 repozytorium witryny (37 stron, `astro build` bez błędów). Łatka jest w formacie `git am`.
 Pełna budowa z łatkami 0001–0007 (`wydania/zbuduj.sh --migawka`, 28.09.2026) przechodzi bramkę
 cen, migracji (39 adresów) i odnośników (37 stron, 2275 odnośników) bez błędów; `wydania/kontrola.sh`:
-vnu 0 błędów, axe 0 naruszeń, kontrast 0 poniżej AA, pa11y 0 błędów, przewijanie w poziomie 0 (po 0007).
+vnu 0 błędów, axe 0 naruszeń, kontrast 0 poniżej AA, pa11y 0 błędów, przewijanie w poziomie 0 (po 0007), Lighthouse 99–100 we wszystkich
+kategoriach na 8 stronach (telefon i komputer), CLS 0. Łatki 0001–0007 nakładają się czysto na
+`ec6deeb` (dzisiejszy HEAD repozytorium witryny).
 
 | Łatka | Zadania planu | Co robi |
 |---|---|---|
