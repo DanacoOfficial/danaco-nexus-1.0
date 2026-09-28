@@ -148,7 +148,7 @@
 
 .kwoty-przedluzenia { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: var(--space-4); }
 .kwoty-przedluzenia li { padding: var(--space-6) var(--space-2); border-radius: var(--radius-xl); border: var(--border-width-thin) solid var(--line); background: var(--side); text-align: center; white-space: nowrap; font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); font-size: var(--font-size-2xl); letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.dwie-kolumny { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(var(--space-10), 6vw, var(--space-24)); align-items: start; }
+.dwie-kolumny { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(var(--space-10), 6vw, var(--space-24)); align-items: start; }
 .dwie-kolumny .wstep { margin-top: var(--space-4); }
 .uwagi-cennika { margin-top: var(--space-12); display: grid; gap: var(--space-2); color: var(--subtle); font: var(--text-style-body); max-width: var(--layout-prose); }
 
@@ -204,7 +204,9 @@
 .rodzaje-portalu a[aria-current="page"] { color: var(--fg); background: var(--hover); border-color: var(--line-strong); }
 
 /* ══════════ ARTYKUŁ, DOKUMENTACJA, DOKUMENTY PRAWNE ══════════ */
-.z-bokiem { display: grid; grid-template-columns: minmax(220px, 3fr) 9fr; gap: clamp(var(--space-10), 5vw, var(--space-20)); align-items: start; }
+/* Kolumny od zera: tabela w prozie (min. 560 px) przewija się w swoim pudełku, a nie poszerza strony. */
+.z-bokiem { display: grid; grid-template-columns: minmax(220px, 3fr) minmax(0, 9fr); gap: clamp(var(--space-10), 5vw, var(--space-20)); align-items: start; }
+.z-bokiem > * { min-width: 0; }
 .bok { position: sticky; top: calc(var(--wysokosc-nawigacji) + var(--space-8)); max-height: calc(100vh - var(--wysokosc-nawigacji) - var(--space-16)); overflow: auto; overscroll-behavior: contain; padding-right: var(--space-2); }
 .bok h2 { font: var(--text-style-overline); letter-spacing: var(--text-style-overline-tracking); text-transform: uppercase; color: var(--subtle); font-size: var(--font-size-xs); margin-bottom: var(--space-3); }
 .bok ol, .bok ul { display: grid; gap: var(--space-1); border-left: var(--border-width-thin) solid var(--line); }
@@ -282,8 +284,8 @@
   .zasady-rodziny, .roznice__siatka { grid-template-columns: 1fr 1fr; }
   .zastosowania-lista { grid-template-columns: 1fr 1fr; }
   .lista-wpisow { grid-template-columns: 1fr 1fr; }
-  .dwie-kolumny, .kontakt__siatka { grid-template-columns: 1fr; }
-  .z-bokiem { grid-template-columns: 1fr; }
+  .dwie-kolumny, .kontakt__siatka { grid-template-columns: minmax(0, 1fr); }
+  .z-bokiem { grid-template-columns: minmax(0, 1fr); }
   .bok { position: static; max-height: none; overflow: visible; }
 }
 @media (max-width: 767px) {
@@ -297,6 +299,10 @@
   .wpis-karta, .karta-boczna, .zasady-rodziny li, .roznice__siatka li { padding: var(--space-6); }
   .tytul-strony { font-size: var(--font-size-3xl); }
   .formularz__akcje .przycisk { width: 100%; }
+}
+@media (max-width: 379px) {
+  /* Przełącznik motywu w stopce (strona.css) ma 318 px; na ekranie 320 px mieści się bez ikon. */
+  .motyw .ik { display: none; }
 }
 @media (prefers-reduced-motion: reduce) and (max-width: 767px) {
   /* Prototyp układa kroki sekcji przypiętej na telefonie w jednej komórce (widać bieżący); bez ruchu
