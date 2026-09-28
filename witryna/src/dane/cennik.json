@@ -1,0 +1,78 @@
+{
+  "opis": "Jedyne źródło cen witryny. Kwoty w złotych za miesiąc. Zmiana ceny, przydziału kredytów albo przestrzeni to zmiana tego pliku — strony (cennik, strona Nexusa, pytania, dane strukturalne) liczą resztę same.",
+  "decyzja": "Decyzja właściciela z 28.09.2026",
+  "waluta": "PLN",
+  "okres": "miesiąc",
+  "plany": [
+    {
+      "kod": "osobisty",
+      "nazwa": "Osobisty",
+      "wPlanie": "w planie Osobistym",
+      "dlaKogo": "Dla jednej osoby — do pracy i do domu.",
+      "cena": 89,
+      "kredyty": 4000,
+      "przestrzenGb": 1,
+      "okresProbny": {
+        "dni": 7,
+        "kredyty": 300
+      },
+      "znacznik": "7 dni próbnych",
+      "wyrozniony": true,
+      "zawartosc": [
+        "Rozmowa z Nexusem, także głosowa",
+        "Dokumenty, zdjęcia i nagrania — wynikiem jest plik",
+        "OCR skanów z językiem polskim",
+        "Wyszukiwanie w Twoich plikach i notatkach",
+        "Jedno zadanie naraz"
+      ]
+    },
+    {
+      "kod": "pro",
+      "nazwa": "Pro",
+      "wPlanie": "w planie Pro",
+      "dlaKogo": "Dla osób, które pracują w Nexusie codziennie.",
+      "cena": 249,
+      "kredyty": 20000,
+      "przestrzenGb": 2,
+      "znacznik": "",
+      "wyrozniony": false,
+      "zawartosc": [
+        "Wszystko z planu Osobistego",
+        "Wersje plików — powrót do wczorajszej wersji dokumentu",
+        "Synchronizacja z komputerem i telefonem",
+        "Cztery zadania naraz zamiast jednego"
+      ]
+    },
+    {
+      "kod": "grupa",
+      "nazwa": "Grupa",
+      "wPlanie": "w planie Grupa",
+      "dlaKogo": "Dla rodziny albo małego zespołu na wspólnym zakresie pracy.",
+      "cena": 249,
+      "cenaZaUzytkownika": 49,
+      "minUzytkownikow": 2,
+      "kredyty": 20000,
+      "przestrzenGb": 2,
+      "wspolneDlaGrupy": true,
+      "znacznik": "",
+      "wyrozniony": false,
+      "zawartosc": [
+        "Wszystko z planu Pro",
+        "Własne konto dla każdej osoby w grupie",
+        "Wspólny zakres pracy — przedłuża go założyciel grupy",
+        "Osiem zadań naraz, więc kilka osób pracuje jednocześnie",
+        "Rolę założyciela można przekazać innej osobie"
+      ]
+    }
+  ],
+  "doladowanie": {
+    "kredytowZaZlotowke": 30,
+    "kwoty": [
+      20,
+      50,
+      100,
+      150,
+      200
+    ]
+  }
+}
