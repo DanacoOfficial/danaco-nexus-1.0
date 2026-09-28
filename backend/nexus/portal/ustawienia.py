@@ -67,6 +67,10 @@ class PortalSettings:
     firma_nazwa: str = FIRMA_DOMYSLNA
     firma_adres: str = ""
     firma_rejestr: str = ""
+    # Formularz kontaktowy: adres zespołu dla powiadomień (pusty = adres pomocy) i deklarowany
+    # czas odpowiedzi w potwierdzeniu dla nadawcy (pusty = bez obietnicy terminu).
+    kontakt_zespol_adres: str = ""
+    kontakt_czas_odpowiedzi: str = ""
 
     @property
     def base_url(self) -> str:
@@ -77,6 +81,11 @@ class PortalSettings:
     def email_pomocy(self) -> str:
         """Adres pomocy podawany w treści wiadomości — ten sam, co w Reply-To."""
         return parseaddr(self.mail_reply_to)[1] or POMOC_DOMYSLNA
+
+    @property
+    def kontakt_zespol(self) -> str:
+        """Adres, na który idzie powiadomienie o zgłoszeniu z formularza kontaktowego."""
+        return parseaddr(self.kontakt_zespol_adres)[1] or self.email_pomocy
 
 
 def portal_settings(settings: Settings) -> PortalSettings:
@@ -98,4 +107,6 @@ def portal_settings(settings: Settings) -> PortalSettings:
         firma_nazwa=_text("FIRMA_NAZWA") or FIRMA_DOMYSLNA,
         firma_adres=_text("FIRMA_ADRES"),
         firma_rejestr=_text("FIRMA_REJESTR"),
+        kontakt_zespol_adres=_text("KONTAKT_ZESPOL"),
+        kontakt_czas_odpowiedzi=_text("KONTAKT_CZAS_ODPOWIEDZI"),
     )

@@ -40,14 +40,14 @@ class BladWysylki(RuntimeError):
 class NadawcaPoczty(Protocol):
     """Interfejs nadawcy wiadomości portalu."""
 
-    def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc) -> None:
-        """Wysyła wiadomość do jednego odbiorcy."""
+    def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc, odpowiedz_do: str = "") -> None:
+        """Wysyła wiadomość do jednego odbiorcy; ``odpowiedz_do`` zastępuje Reply-To z konfiguracji."""
 
 
 class NadawcaDoDziennika:
     """Nadawca zastępczy: zapisuje w dzienniku odbiorcę, kod i temat zamiast wysyłać — bez treści."""
 
-    def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc) -> None:
+    def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc, odpowiedz_do: str = "") -> None:
         logger.info(
             "Poczta portalu (tylko dziennik, bez treści) do %s: %s [%s]",
             odbiorca,
@@ -147,16 +147,15 @@ class NadawcaSmtp:
         self._plik = plik
         self._reply_to = reply_to
 
-    def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc) -> None:
+    def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc, odpowiedz_do: str = "") -> None:
         from nexus import mail
 
         try:
             konto = mail.load_config(self._settings, self._konto, path=self._plik)
         except mail.MailError as error:
             raise BladWysylki(f"Poczta portalu nie jest skonfigurowana: {error}") from error
-        gotowa = zloz_wiadomosc(
-            wiadomosc, odbiorca, naglowek_nadawcy(self._adres or konto.address), self._reply_to
-        )
+        od = naglowek_nadawcy(self._adres or konto.address)
+        gotowa = zloz_wiadomosc(wiadomosc, odbiorca, od, odpowiedz_do or self._reply_to)
         try:
             mail.send_message(konto, gotowa, timeout=self._settings.poczta_timeout_s)
         except mail.MailError as error:

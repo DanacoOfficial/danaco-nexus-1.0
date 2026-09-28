@@ -172,6 +172,43 @@ async def _schemat_indeksy(podglad: bool) -> tuple[str, bool]:
     return "\n".join([naglowek, *wiersze]), wynik.udane
 
 
+async def _poczta_testowa(adres: str) -> str:
+    """Wiadomość testowa nadawcą poczty systemowej — do sprawdzenia SPF, DKIM i DMARC u odbiorcy.
+
+    Wychodzi tą samą drogą co korespondencja stała (konto systemowe, nagłówek From, Reply-To),
+    ale bez szablonu i bez danych klientów. Wynik ocenia się w nagłówku Authentication-Results
+    wiadomości odebranej w skrzynce zewnętrznej.
+    """
+    from html import escape
+
+    from nexus.portal import formaty_poczty, poczta_portalu
+    from nexus.portal.korespondencja import Wiadomosc
+    from nexus.portal.ustawienia import portal_settings
+
+    settings = get_settings()
+    portal = portal_settings(settings)
+    nadawca = poczta_portalu.nadawca(settings, portal)
+    if isinstance(nadawca, poczta_portalu.NadawcaDoDziennika):
+        raise ValueError(
+            "Poczta systemowa nie wysyła (NEXUS_PORTAL_MAIL_NADAWCA albo konto SMTP) — wiadomość "
+            "trafiłaby wyłącznie do dziennika."
+        )
+    from nexus.db import utcnow
+
+    kiedy = formaty_poczty.data_czas(utcnow())
+    tekst = (
+        f"Wiadomość testowa poczty systemowej Danaco Nexus ({kiedy}).\n\n"
+        "Sprawdź w nagłówku Authentication-Results: spf=pass, dkim=pass, dmarc=pass.\n"
+        "Na tę wiadomość nie trzeba odpowiadać.\n"
+    )
+    html = "".join(f"<p>{escape(akapit)}</p>" for akapit in tekst.strip().split("\n\n"))
+    temat = f"Danaco Nexus — wiadomość testowa ({kiedy})"
+    wiadomosc = Wiadomosc(kod="test-dostarczalnosci", temat=temat, tekst=tekst, html=html)
+    await asyncio.to_thread(nadawca.wyslij, adres, wiadomosc)
+    konto = poczta_portalu.konto_wysylki(settings, portal)
+    return f"Wysłano wiadomość testową na {adres} z konta {konto}. Sprawdź nagłówek Authentication-Results."
+
+
 async def _zmiana_dokumentow(zapowiedz: Any, wyslij: bool) -> str:
     """Zapowiedź zmiany dokumentów: bez ``wyslij`` tylko liczba odbiorców i temat wiadomości."""
     from nexus.db import utcnow
@@ -273,6 +310,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Załóż brakujące indeksy (PostgreSQL: CONCURRENTLY, bez blokady zapisu)",
     )
     schemat.add_argument("--podglad", action="store_true", help="Tylko wypisz brakujące i nieważne indeksy")
+    poczta_testowa = commands.add_parser(
+        "poczta-testowa",
+        help="Wyślij wiadomość testową pocztą systemową (sprawdzenie SPF, DKIM i DMARC u odbiorcy)",
+    )
+    poczta_testowa.add_argument("--do", required=True, help="Adres odbiorcy (np. skrzynka zewnętrzna)")
     dokumenty = commands.add_parser(
         "zmiana-dokumentow",
         help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
@@ -329,6 +371,13 @@ def main(argv: list[str] | None = None) -> int:
         raport, udane = asyncio.run(_schemat_indeksy(arguments.podglad))
         print(raport)
         return 0 if udane else 1
+
+    if arguments.command == "poczta-testowa":
+        try:
+            print(asyncio.run(_poczta_testowa(arguments.do.strip())))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
 
     if arguments.command == "doctor":
         results = run_checks(get_settings(), online=arguments.online, cykliczny=arguments.cykliczny)
