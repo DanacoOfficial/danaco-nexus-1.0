@@ -506,6 +506,13 @@ def check_sciezki_etapu(settings: Settings) -> Check:
     return przedsionek.sprawdz(settings)
 
 
+def check_pliki_konfiguracji(settings: Settings) -> Check:
+    """W katalogu konfiguracji etapu tylko pliki z wykazu (``nexus.kontrole.konfiguracja``)."""
+    from nexus.kontrole import konfiguracja
+
+    return konfiguracja.sprawdz(settings)
+
+
 def check_limit_czasu(settings: Settings) -> Check:
     """Limit czasu zadania zgodny z decyzją zapisaną w repozytorium (``nexus.kontrole.limit_czasu``)."""
     from nexus.kontrole import limit_czasu
@@ -780,6 +787,7 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
         lambda: check_data_dir(settings),
         lambda: check_sciezki_etapu(settings),
         lambda: check_limit_czasu(settings),
+        lambda: check_pliki_konfiguracji(settings),
         check_font,
         check_programs,
         check_programy_narzedzi,
