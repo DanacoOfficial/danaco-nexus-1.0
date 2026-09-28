@@ -1,0 +1,1192 @@
+From 68bf6ae0cd675408600ad9849f311d0cb2c18a9e Mon Sep 17 00:00:00 2001
+From: DanacoGroup <support@danaco-group.pl>
+Date: Mon, 28 Sep 2026 19:17:18 +0000
+Subject: [PATCH] =?UTF-8?q?SEO=20przed=20publikacj=C4=85:=20katalog=20narz?=
+ =?UTF-8?q?=C4=99dzi,=20zastosowania,=20parametry=20w=20przekierowaniach,?=
+ =?UTF-8?q?=20404?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Plan wdrożenia SEO (audyt 03-seo, 28.09.2026), lista kontrolna publikacji pkt 5, 6, 8, 9, 10 i Z12:
+
+- /portal/narzedzia jako strona witryny pod tym samym adresem co w aplikacji; dane i liczba
+  programów z rejestru aplikacji (narzedzia/przenies-narzedzia.mjs → src/dane/narzedzia.json)
+- /zastosowania z ośmioma scenariuszami aplikacji; /portal/zastosowania → /zastosowania (301)
+- przekierowania zachowują zapytanie ({?query}) przed kotwicą — parametry utm_* nie giną
+- /404 odpowiada 404; strona z noindex bez adresu kanonicznego
+- tytuł i opis strony głównej z kategorią „asystent AI”; FAQ „Ile kosztuje Danaco Nexus?”
+- bez hasła „serwer w Polsce” do potwierdzenia lokalizacji (decyzja D4) i bez obietnicy
+  „nikt nie zagląda do plików” ponad politykę prywatności
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ narzedzia/caddy.mjs                 |   7 +-
+ narzedzia/przenies-narzedzia.mjs    |  84 ++++
+ src/dane/narzedzia.json             | 570 ++++++++++++++++++++++++++++
+ src/dane/nexus.js                   |  19 +-
+ src/dane/przekierowania.json        |   3 +-
+ src/dane/zastosowania.json          | 124 ++++++
+ src/layouts/Uklad.astro             |   3 +-
+ src/lib/kanaly.js                   |   2 +
+ src/pages/index.astro               |  12 +-
+ src/pages/nexus.astro               |   2 +-
+ src/pages/portal/narzedzia.astro    |  74 ++++
+ src/pages/zastosowania.astro        |  63 +++
+ src/style/witryna.css               |  10 +
+ wydania/caddy/witryna.szablon.caddy |   4 +
+ 14 files changed, 962 insertions(+), 15 deletions(-)
+ create mode 100644 narzedzia/przenies-narzedzia.mjs
+ create mode 100644 src/dane/narzedzia.json
+ create mode 100644 src/dane/zastosowania.json
+ create mode 100644 src/pages/portal/narzedzia.astro
+ create mode 100644 src/pages/zastosowania.astro
+
+diff --git a/narzedzia/caddy.mjs b/narzedzia/caddy.mjs
+index 76af15a..dad8e2c 100644
+--- a/narzedzia/caddy.mjs
++++ b/narzedzia/caddy.mjs
+@@ -18,7 +18,12 @@ const CEL = /^\/[a-z0-9/_-]*(#[a-z0-9-]+)?$/;
+ const reguly = przekierowania.map(({ z, do: doAdresu }) => {
+   if (!SCIEZKA.test(z) || !CEL.test(doAdresu)) throw new Error(`Niepoprawne przekierowanie: ${z} → ${doAdresu}`);
+   // Dopasowanie dokładne ścieżki (bez podrzędnych), razem z wariantem z ukośnikiem na końcu.
+-  return `redir ${z} ${doAdresu} 301\nredir ${z}/ ${doAdresu} 301`;
++  // Zapytanie jedzie dalej ({?query} — ze znakiem „?” tylko wtedy, gdy jest) i stoi przed kotwicą.
++  // Bez tego przekierowanie gubiło parametry kampanii utm_* (audyt SEO 28.09.2026, pkt 8 listy
++  // kontrolnej publikacji; audyt kompleksowy, raport 04, ustalenie 13).
++  const [sciezkaCelu, kotwica] = doAdresu.split("#");
++  const cel = `${sciezkaCelu}{?query}${kotwica ? `#${kotwica}` : ""}`;
++  return `redir ${z} ${cel} 301\nredir ${z}/ ${cel} 301`;
+ });
+ if (!szablon.includes("#PRZEKIEROWANIA#")) throw new Error("Szablon bez znacznika #PRZEKIEROWANIA#");
+ const wynik = `# Wygenerowano poleceniem node narzedzia/caddy.mjs — nie edytować ręcznie.\n${szablon.replace("#PRZEKIEROWANIA#", reguly.join("\n"))}`;
+diff --git a/narzedzia/przenies-narzedzia.mjs b/narzedzia/przenies-narzedzia.mjs
+new file mode 100644
+index 0000000..c20af94
+--- /dev/null
++++ b/narzedzia/przenies-narzedzia.mjs
+@@ -0,0 +1,84 @@
++// Przenosi katalog narzędzi agenta (dziedziny, nazwy, opisy, przykłady) i liczby z rejestru aplikacji
++// do src/dane/narzedzia.json — źródło strony /portal/narzedzia i liczby programów na stronach witryny.
++//
++//   node narzedzia/przenies-narzedzia.mjs [--repozytorium /danaco/nexus/repozytorium] [--ref main]
++//
++// Źródłem jest plik frontend/src/dane/narzedzia.ts z zatwierdzonej wersji (domyślnie gałąź main),
++// a nie z drzewa roboczego — tak jak treści prawne (narzedzia/przenies-tresc-prawna.mjs). Adres
++// /portal/narzedzia zostaje ten sam co w aplikacji, więc przełączenie domeny nie gubi strony
++// z mapy witryny (audyt SEO 28.09.2026, pkt 5 listy kontrolnej publikacji).
++import { execFileSync } from "node:child_process";
++import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { dirname, join, resolve } from "node:path";
++import { fileURLToPath, pathToFileURL } from "node:url";
++
++const KORZEN = resolve(dirname(fileURLToPath(import.meta.url)), "..");
++const SCIEZKA = "frontend/src/dane/narzedzia.ts";
++
++function argument(nazwa, domyslna) {
++  const indeks = process.argv.indexOf(nazwa);
++  return indeks > -1 && process.argv[indeks + 1] ? process.argv[indeks + 1] : domyslna;
++}
++
++const repozytorium = argument("--repozytorium", "/danaco/nexus/repozytorium");
++const ref = argument("--ref", "main");
++const git = (...args) => execFileSync("git", ["-C", repozytorium, ...args], { encoding: "utf8" }).trim();
++
++const commit = git("rev-parse", "--short", `${ref}`);
++const dataZmiany = git("log", "-1", "--format=%cs", ref, "--", SCIEZKA);
++const tresc = git("show", `${ref}:${SCIEZKA}`);
++
++const katalog = mkdtempSync(join(tmpdir(), "narzedzia-"));
++try {
++  const plik = join(katalog, "narzedzia.ts");
++  writeFileSync(plik, tresc);
++  // Node 24+ uruchamia TypeScript bez kompilacji (usuwanie typów); plik ma same stałe i typy.
++  const modul = await import(pathToFileURL(plik).href);
++  const dziedziny = modul.DZIEDZINY.map(({ id, tytul, opis, narzedzia }) => ({
++    id,
++    tytul,
++    opis,
++    narzedzia: narzedzia.map(({ id: idNarzedzia, nazwa, opis: opisNarzedzia, przyklad }) => ({
++      id: idNarzedzia,
++      nazwa,
++      opis: opisNarzedzia,
++      przyklad,
++    })),
++  }));
++  const wynik = {
++    opis: "Wygenerowano poleceniem node narzedzia/przenies-narzedzia.mjs. Nie edytować ręcznie — katalog zmienia się w aplikacji.",
++    zrodlo: { repozytorium: "DanacoGroup/danaco-nexus", plik: SCIEZKA, ref, commit, dataZmiany },
++    liczbaNarzedzi: modul.LICZBA_NARZEDZI,
++    liczbaProgramow: modul.LICZBA_PROGRAMOW,
++    dziedziny,
++  };
++  writeFileSync(resolve(KORZEN, "src/dane/narzedzia.json"), JSON.stringify(wynik, null, 2) + "\n");
++  console.log(
++    `Narzędzia z ${ref} @ ${commit}: ${wynik.liczbaNarzedzi} pozycji w ${dziedziny.length} dziedzinach, ${wynik.liczbaProgramow} programów`,
++  );
++
++  // Zastosowania (strona /zastosowania): osiem sytuacji z poleceniem i wynikiem, narzędzia po polsku.
++  const SCIEZKA_ZASTOSOWAN = "frontend/src/dane/zastosowania.ts";
++  const plikZastosowan = join(katalog, "zastosowania.ts");
++  writeFileSync(plikZastosowan, git("show", `${ref}:${SCIEZKA_ZASTOSOWAN}`));
++  const { ZASTOSOWANIA } = await import(pathToFileURL(plikZastosowan).href);
++  const nazwy = new Map(dziedziny.flatMap((d) => d.narzedzia.map((n) => [n.id, n.nazwa])));
++  const zastosowania = {
++    opis: "Wygenerowano poleceniem node narzedzia/przenies-narzedzia.mjs. Nie edytować ręcznie — zastosowania zmieniają się w aplikacji.",
++    zrodlo: { repozytorium: "DanacoGroup/danaco-nexus", plik: SCIEZKA_ZASTOSOWAN, ref, commit },
++    zastosowania: ZASTOSOWANIA.map(({ id, tytul, dlaKogo, problem, polecenie, wynik: rezultat, narzedzia }) => ({
++      id,
++      tytul,
++      dlaKogo,
++      problem,
++      polecenie,
++      wynik: rezultat,
++      narzedzia: narzedzia.map((n) => nazwy.get(n) ?? n),
++    })),
++  };
++  writeFileSync(resolve(KORZEN, "src/dane/zastosowania.json"), JSON.stringify(zastosowania, null, 2) + "\n");
++  console.log(`Zastosowania: ${zastosowania.zastosowania.length}`);
++} finally {
++  rmSync(katalog, { recursive: true, force: true });
++}
+diff --git a/src/dane/narzedzia.json b/src/dane/narzedzia.json
+new file mode 100644
+index 0000000..4b8620f
+--- /dev/null
++++ b/src/dane/narzedzia.json
+@@ -0,0 +1,570 @@
++{
++  "opis": "Wygenerowano poleceniem node narzedzia/przenies-narzedzia.mjs. Nie edytować ręcznie — katalog zmienia się w aplikacji.",
++  "zrodlo": {
++    "repozytorium": "DanacoGroup/danaco-nexus",
++    "plik": "frontend/src/dane/narzedzia.ts",
++    "ref": "seo/wdrozenie-planu",
++    "commit": "406ca9a",
++    "dataZmiany": "2026-09-28"
++  },
++  "liczbaNarzedzi": 81,
++  "liczbaProgramow": 1050,
++  "dziedziny": [
++    {
++      "id": "projekt",
++      "tytul": "Projektowanie grafiki",
++      "opis": "Logo, plakat, ulotka, ikona, baner i post powstają od zera, w rozmowie. Dostajesz plik wektorowy do dalszej edycji i PDF gotowy do druku.",
++      "narzedzia": [
++        {
++          "id": "program-grafika-wektorowa",
++          "nazwa": "Zaprojektuj grafikę",
++          "opis": "Logo, znak, plakat, ulotka i wizytówka powstają jako grafika wektorowa do dalszej edycji i druku.",
++          "przyklad": "Zaprojektuj logo dla mojej firmy — znak i nazwa, wersja do druku."
++        },
++        {
++          "id": "program-obraz-z-opisu",
++          "nazwa": "Wygeneruj obraz z opisu",
++          "opis": "Zdjęcie produktu, scena, tło albo ilustracja powstają z opisu, w kilku wariantach do wyboru.",
++          "przyklad": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle — trzy wersje."
++        },
++        {
++          "id": "program-diagram",
++          "nazwa": "Narysuj diagram",
++          "opis": "Schemat procesu, struktura firmy albo architektura systemu powstaje z opisu jako plik wektorowy.",
++          "przyklad": "Narysuj schemat obiegu faktury w naszej firmie."
++        },
++        {
++          "id": "program-druk",
++          "nazwa": "Plik dla drukarni",
++          "opis": "PDF do druku dostaje profil CMYK, spady i kontrolę krojów oraz rozdzielczości.",
++          "przyklad": "Przygotuj tę ulotkę dla drukarni: papier powlekany, spad 3 mm."
++        },
++        {
++          "id": "icon_find",
++          "nazwa": "Znajdź ikonę",
++          "opis": "Znajduje gotową ikonę i wstawia ją do projektu albo do strony.",
++          "przyklad": "Wstaw tu ikonę koperty w tym samym stylu co reszta."
++        },
++        {
++          "id": "asset_library",
++          "nazwa": "Biblioteka materiałów",
++          "opis": "Pokazuje, jakie gotowe materiały leżą na serwerze, zanim zaczniesz szukać ich w sieci.",
++          "przyklad": "Pokaż, jakie masz ilustracje i tła do strony."
++        }
++      ]
++    },
++    {
++      "id": "zdjecia",
++      "tytul": "Zdjęcia i obrazy",
++      "opis": "Zdjęcie wraca poprawione, powiększone albo bez tła. Niczego nie instalujesz i nie uczysz się programu graficznego.",
++      "narzedzia": [
++        {
++          "id": "program-zdjecie-korekta",
++          "nazwa": "Popraw zdjęcie",
++          "opis": "Balans bieli, ekspozycja, kontrast i ostrość — zdjęcie wraca naturalne, bez przesadnego efektu.",
++          "przyklad": "Odśwież to zdjęcie z lat 90. i popraw kolory."
++        },
++        {
++          "id": "program-zdjecie-tlo",
++          "nazwa": "Wytnij z tła",
++          "opis": "Produkt albo osoba wraca bez tła, z przezroczystością, gotowa do sklepu i ogłoszenia.",
++          "przyklad": "Wytnij produkt z tła i zapisz z przezroczystością."
++        },
++        {
++          "id": "program-zdjecie-powieksz",
++          "nazwa": "Powiększ obraz",
++          "opis": "Małe albo rozmyte zdjęcie wraca kilkukrotnie większe i ostre, także do druku.",
++          "przyklad": "Powiększ ten skan czterokrotnie, ma iść do druku."
++        },
++        {
++          "id": "program-zdjecie-twarze",
++          "nazwa": "Odtwórz twarze na zdjęciu",
++          "opis": "Rozmyte twarze na starym zdjęciu wracają wyraźne, bez zmiany rysów.",
++          "przyklad": "Twarze na tym starym zdjęciu rozmyły się — odtwórz je."
++        },
++        {
++          "id": "program-zdjecie-koloryzacja",
++          "nazwa": "Pokoloruj czarno-białe",
++          "opis": "Stare zdjęcie czarno-białe wraca w naturalnych kolorach.",
++          "przyklad": "Pokoloruj to zdjęcie dziadków z lat 50."
++        },
++        {
++          "id": "ask_user_selection",
++          "nazwa": "Zaznacz obiekt myszką",
++          "opis": "Prosi użytkownika, żeby sam zaznaczył obiekt myszką na zdjęciu albo pierwszej klatce filmu: kliknięcia w obiekt, obszary do pominięcia i ramka.",
++          "przyklad": "Zmień kolor tej kurtki na granatowy — pokażę ci, którą."
++        }
++      ]
++    },
++    {
++      "id": "dokumenty",
++      "tytul": "Dokumenty i PDF",
++      "opis": "Stos skanów, umów i faktur zamienia się w tekst, w którym da się szukać. Dokumenty rozdzielisz, złożysz na nowo i wyciągniesz z nich dane.",
++      "narzedzia": [
++        {
++          "id": "program-ocr",
++          "nazwa": "Rozpoznaj tekst ze skanu",
++          "opis": "Skan albo zdjęcie pisma staje się przeszukiwalnym PDF-em z polskim tekstem.",
++          "przyklad": "Rozpoznaj tekst z tych skanów i zrób przeszukiwalny PDF."
++        },
++        {
++          "id": "program-pdf",
++          "nazwa": "Połącz i podziel PDF",
++          "opis": "Strony łączysz, dzielisz, obracasz i porządkujesz, a stos skanów rozdzielasz na osobne pisma.",
++          "przyklad": "Ten PDF to kilka dokumentów — podziel go i nazwij według treści."
++        },
++        {
++          "id": "program-dokument",
++          "nazwa": "Napisz dokument",
++          "opis": "Pismo, raport albo oferta powstaje jako DOCX albo PDF z Twoich materiałów.",
++          "przyklad": "Napisz pismo do ubezpieczyciela w DOCX na podstawie tych dokumentów."
++        },
++        {
++          "id": "program-sklad",
++          "nazwa": "Złóż dokument do druku",
++          "opis": "Oferta, broszura albo e-book dostaje jednolity skład, krój i układ strony.",
++          "przyklad": "Złóż z tego ofertę do druku, w jednym stylu i z naszym logo."
++        },
++        {
++          "id": "program-tlumaczenie",
++          "nazwa": "Przetłumacz dokument",
++          "opis": "Dokument wraca w innym języku z zachowanym układem, tabelami i numeracją.",
++          "przyklad": "Przetłumacz tę instrukcję na angielski, zachowaj układ."
++        },
++        {
++          "id": "extract_text",
++          "nazwa": "Wyciągnij tekst",
++          "opis": "Wyciąga z pliku sam tekst, bez układu i grafiki.",
++          "przyklad": "Wyciągnij z tego PDF-u sam tekst."
++        },
++        {
++          "id": "view_pages",
++          "nazwa": "Pokaż strony",
++          "opis": "Pokazuje wybrane strony dokumentu albo obraz, żeby dało się ocenić treść, układ i jakość.",
++          "przyklad": "Pokaż mi strony 3–5 tego dokumentu."
++        },
++        {
++          "id": "check_grammar",
++          "nazwa": "Sprawdź tekst",
++          "opis": "Sprawdza polską pisownię, gramatykę, interpunkcję i styl, zanim tekst pójdzie dalej.",
++          "przyklad": "Sprawdź ten tekst przed wysłaniem."
++        }
++      ]
++    },
++    {
++      "id": "wiedza",
++      "tytul": "Wiedza i wyszukiwanie",
++      "opis": "Pytasz własnymi słowami, a odpowiedź przychodzi z Twoich dokumentów, ze stron i z publikacji naukowych — razem z adresem źródła.",
++      "narzedzia": [
++        {
++          "id": "index_documents",
++          "nazwa": "Dodaj do bazy wiedzy",
++          "opis": "Dodaje dokumenty do prywatnej bazy wiedzy, żeby dało się w nich szukać własnymi słowami.",
++          "przyklad": "Dodaj te dokumenty do bazy wiedzy."
++        },
++        {
++          "id": "search_documents",
++          "nazwa": "Szukaj w swoich dokumentach",
++          "opis": "Znajduje w Twoich dokumentach odpowiedź na pytanie zadane własnymi słowami.",
++          "przyklad": "Gdzie w moich dokumentach jest mowa o karencji?"
++        },
++        {
++          "id": "knowledge_save",
++          "nazwa": "Zapisz źródło",
++          "opis": "Odkłada stronę, pracę naukową albo własny tekst do bazy wiedzy, w wybranej kolekcji.",
++          "przyklad": "Zapisz tę stronę w kolekcji Dotacje."
++        },
++        {
++          "id": "knowledge_read",
++          "nazwa": "Czytaj bazę wiedzy",
++          "opis": "Otwiera to, co leży w bazie wiedzy: zapisane źródło, notatkę, spis kolekcji albo jej zawartość.",
++          "przyklad": "Pokaż, co mam zebrane w kolekcji Dotacje."
++        },
++        {
++          "id": "knowledge_notes",
++          "nazwa": "Notatki w bazie wiedzy",
++          "opis": "Dopisuje własne wnioski do kolekcji w bazie wiedzy i oddaje je na żądanie.",
++          "przyklad": "Dopisz do tej kolekcji notatkę z wnioskami z dzisiejszego czytania."
++        },
++        {
++          "id": "web_search",
++          "nazwa": "Szukaj w sieci",
++          "opis": "Szuka w sieci i zwraca tytuły, adresy oraz fragmenty wyników.",
++          "przyklad": "Znajdź aktualne stawki i podaj źródła."
++        },
++        {
++          "id": "web_fetch_page",
++          "nazwa": "Pobierz stronę",
++          "opis": "Pobiera stronę i oddaje jej czysty tekst razem z tytułem, autorem i datą publikacji.",
++          "przyklad": "Przeczytaj tę stronę i powiedz, co z niej wynika."
++        },
++        {
++          "id": "browser_open",
++          "nazwa": "Otwórz stronę w przeglądarce",
++          "opis": "Otwiera stronę w przeglądarce i zostawia ją otwartą, żeby dało się na niej klikać i pisać.",
++          "przyklad": "Wejdź na tę stronę i sprawdź, czy mają jeszcze wolne terminy."
++        },
++        {
++          "id": "browser_click",
++          "nazwa": "Kliknij na stronie",
++          "opis": "Klika element na otwartej stronie (przycisk, odsyłacz, zakładkę) i zwraca nowy stan strony.",
++          "przyklad": "Kliknij przycisk Dalej i pokaż, co się pojawiło."
++        },
++        {
++          "id": "browser_type",
++          "nazwa": "Wypełnij pole na stronie",
++          "opis": "Wpisuje tekst w pole na otwartej stronie i (domyślnie) zatwierdza Enterem.",
++          "przyklad": "Poszukaj tego na ich stronie i powiedz, co znalazłeś."
++        },
++        {
++          "id": "browser_scroll",
++          "nazwa": "Przewiń stronę",
++          "opis": "Przewija otwartą stronę i zwraca treść, która po przewinięciu weszła w pole widzenia.",
++          "przyklad": "Przewiń niżej i sprawdź, czy jest tam cennik."
++        },
++        {
++          "id": "browser_back",
++          "nazwa": "Wróć na poprzednią stronę",
++          "opis": "Wraca na poprzednią stronę w otwartej karcie.",
++          "przyklad": "Wróć na poprzednią stronę."
++        },
++        {
++          "id": "scholar_search",
++          "nazwa": "Szukaj publikacji naukowych",
++          "opis": "Przeszukuje cztery bazy publikacji naukowych naraz i scala powtórzone pozycje.",
++          "przyklad": "Poszukaj publikacji o pompach ciepła w budynkach z lat 90."
++        },
++        {
++          "id": "scholar_paper",
++          "nazwa": "Szczegóły publikacji",
++          "opis": "Pokazuje wszystko, co wiadomo o jednej pracy naukowej, razem z gotowym przypisem.",
++          "przyklad": "Pokaż szczegóły tej pracy i gotowy przypis."
++        }
++      ]
++    },
++    {
++      "id": "poczta",
++      "tytul": "Poczta i kalendarz",
++      "opis": "Skrzynka i terminarz stoją w tym samym oknie co reszta pracy. Odpowiedź przygotowuje Nexus, wysyłasz ją Ty.",
++      "narzedzia": [
++        {
++          "id": "mail_list",
++          "nazwa": "Przejrzyj pocztę",
++          "opis": "Pokazuje najnowsze wiadomości z wybranego folderu, a także foldery i konta pocztowe.",
++          "przyklad": "Co przyszło dziś na skrzynkę?"
++        },
++        {
++          "id": "mail_read",
++          "nazwa": "Przeczytaj wiadomość",
++          "opis": "Otwiera wiadomość i pokazuje nadawcę, temat, treść oraz listę załączników.",
++          "przyklad": "Otwórz ostatnią wiadomość od biura i powiedz, czego dotyczy."
++        },
++        {
++          "id": "mail_search",
++          "nazwa": "Znajdź wiadomość",
++          "opis": "Wyszukuje wiadomości e-mail po tekście (temat, treść, adresy), nadawcy, zakresie dat i stanie przeczytania.",
++          "przyklad": "Znajdź ostatnią wiadomość od księgowej."
++        },
++        {
++          "id": "mail_draft",
++          "nazwa": "Przygotuj szkic",
++          "opis": "Zapisuje szkic odpowiedzi w folderze Szkice Twojej skrzynki.",
++          "przyklad": "Przygotuj odpowiedź z terminem, który mi pasuje."
++        },
++        {
++          "id": "mail_send",
++          "nazwa": "Wyślij wiadomość",
++          "opis": "Przygotowuje wiadomość, którą wysyłasz sam jednym przyciskiem.",
++          "przyklad": "Wyślij tę odpowiedź do klienta."
++        },
++        {
++          "id": "calendar_list",
++          "nazwa": "Przejrzyj kalendarz",
++          "opis": "Pokazuje wydarzenia z wybranego zakresu dat razem z listą Twoich kalendarzy.",
++          "przyklad": "Co mam w kalendarzu w przyszłym tygodniu?"
++        },
++        {
++          "id": "calendar_create",
++          "nazwa": "Wpisz wydarzenie",
++          "opis": "Dodaje do kalendarza spotkanie, termin albo przypomnienie.",
++          "przyklad": "Wpisz spotkanie z klientem we wtorek o 10."
++        },
++        {
++          "id": "calendar_update",
++          "nazwa": "Zmień wydarzenie",
++          "opis": "Zmienia wydarzenie w kalendarzu (tytuł, czas, miejsce, opis, przypomnienie, powtarzanie).",
++          "przyklad": "Przesuń spotkanie z czwartku na piątek na 14."
++        },
++        {
++          "id": "calendar_delete",
++          "nazwa": "Usuń wydarzenie",
++          "opis": "Usuwa wydarzenie z kalendarza po Twoim zatwierdzeniu.",
++          "przyklad": "Usuń z kalendarza odwołane szkolenie."
++        }
++      ]
++    },
++    {
++      "id": "dzwiek",
++      "tytul": "Dźwięk i wideo",
++      "opis": "Nagranie wraca jako tekst z napisami i czasem każdego słowa. Ze zdjęć i klipów powstaje gotowy film, a z opisu — piosenka, lektor albo animacja.",
++      "narzedzia": [
++        {
++          "id": "program-film",
++          "nazwa": "Złóż film ze zdjęć i klipów",
++          "opis": "Ze zdjęć i klipów powstaje film z przejściami, napisami, lektorem i muzyką — też pionowy na rolki.",
++          "przyklad": "Złóż z tych dziesięciu zdjęć filmik promocyjny 9:16 z napisami i spokojnym podkładem."
++        },
++        {
++          "id": "program-muzyka",
++          "nazwa": "Skomponuj utwór",
++          "opis": "Piosenka z polskim wokalem, podkład albo dżingiel powstaje z opisu stylu i tekstu.",
++          "przyklad": "Skomponuj minutową piosenkę o naszej kawiarni: pop, gitara akustyczna, damski wokal."
++        },
++        {
++          "id": "program-lektor",
++          "nazwa": "Nagraj lektora",
++          "opis": "Tekst wraca jako nagranie polskiego lektora gotowe pod film, spot albo podcast.",
++          "przyklad": "Nagraj lektora do tego tekstu reklamy, spokojnie, pod film na YouTube."
++        },
++        {
++          "id": "program-transkrypcja",
++          "nazwa": "Spisz nagranie",
++          "opis": "Nagranie wraca jako tekst z podziałem na osoby i czasem każdego słowa, także jako napisy.",
++          "przyklad": "Spisz ten wywiad i zaznacz, kto mówi."
++        },
++        {
++          "id": "program-nagranie",
++          "nazwa": "Oczyść i przytnij nagranie",
++          "opis": "Szum znika, cisza zostaje wycięta, a głośność pasuje do Spotify, YouTube albo podcastu.",
++          "przyklad": "W tym nagraniu słychać szum — wyczyść je i przygotuj pod Spotify."
++        },
++        {
++          "id": "program-sciezki",
++          "nazwa": "Rozdziel ścieżki utworu",
++          "opis": "Z utworu wychodzi osobno wokal, perkusja, bas i reszta.",
++          "przyklad": "Wyciągnij z tego utworu sam wokal."
++        }
++      ]
++    },
++    {
++      "id": "strony",
++      "tytul": "Strony internetowe",
++      "opis": "Opisujesz stronę, oglądasz szkic i sam zatwierdzasz publikację. Każdą wersję da się zapisać i cofnąć.",
++      "narzedzia": [
++        {
++          "id": "program-strona-budowa",
++          "nazwa": "Zbuduj stronę",
++          "opis": "Strona powstaje z najlepiej dobranego szablonu, sekcji i motywu albo od zera — i dostaje Twoje treści i markę.",
++          "przyklad": "Zrób stronę dla mojej kancelarii — poważną, z cennikiem i kontaktem."
++        },
++        {
++          "id": "site_kit_catalog",
++          "nazwa": "Przejrzyj wzory witryn",
++          "opis": "Katalog tego, z czego można zbudować witrynę: ponad tysiąc szablonów otwartych (z licencjami, stosem i opisem; wyszukiwanie polem szukaj_szablonu), biblioteki bloków oraz zestaw Danaco Web Kit — presety branżowe, motywy, kroje nagłówkowe, nazwane sekcje z opisami i szablony aplikacji.",
++          "przyklad": "Pokaż, jakie masz wzory stron dla restauracji."
++        },
++        {
++          "id": "asset_to_site",
++          "nazwa": "Materiał na stronę",
++          "opis": "Wstawia materiał z biblioteki serwera do szkicu strony użytkownika: ilustrację, wzór tła, plik animowanego tła, dźwięk.",
++          "przyklad": "Wstaw na stronę animowane tło zamiast płaskiego koloru."
++        },
++        {
++          "id": "site_vendor_assets",
++          "nazwa": "Zasoby strony z naszego serwera",
++          "opis": "Ściąga na nasz serwer wszystko, co Twoja strona bierze z cudzych serwerów.",
++          "przyklad": "Ściągnij na nasz serwer wszystko, co strona bierze z obcych serwerów."
++        },
++        {
++          "id": "site_list",
++          "nazwa": "Twoje strony",
++          "opis": "Pokazuje Twoje strony, a dla wskazanego adresu — pliki jej szkicu.",
++          "przyklad": "Pokaż moje strony i stan ich publikacji."
++        },
++        {
++          "id": "site_read_file",
++          "nazwa": "Odczytaj plik strony",
++          "opis": "Odczytuje plik tekstowy szkicu strony (HTML, CSS, JS, JSON, SVG…) przed jego zmianą.",
++          "przyklad": "Pokaż, co jest teraz na stronie kontaktowej."
++        },
++        {
++          "id": "site_write_file",
++          "nazwa": "Zapisz plik strony",
++          "opis": "Zapisuje plik szkicu strony — tworzy nowy albo zastępuje istniejący w całości.",
++          "przyklad": "Zmień tekst na stronie głównej na ten nowy."
++        },
++        {
++          "id": "site_import_file",
++          "nazwa": "Dodaj plik do strony",
++          "opis": "Wkłada do strony plik z rozmowy: zdjęcie, logo, krój pisma, film albo PDF.",
++          "przyklad": "Wstaw moje logo na stronę."
++        },
++        {
++          "id": "site_delete_file",
++          "nazwa": "Usuń plik strony",
++          "opis": "Usuwa plik ze szkicu strony.",
++          "przyklad": "Usuń ze strony niepotrzebną podstronę z cennikiem."
++        },
++        {
++          "id": "site_save_version",
++          "nazwa": "Zapisz wersję strony",
++          "opis": "Zapisuje bieżący szkic strony jako wersję (użytkownik może do niej wrócić w module Strony).",
++          "przyklad": "Zapisz obecną wersję strony, zanim zacznę zmieniać układ."
++        },
++        {
++          "id": "site_publish",
++          "nazwa": "Opublikuj stronę",
++          "opis": "Wystawia stronę pod publicznym adresem /s/<adres>/ po Twoim zatwierdzeniu.",
++          "przyklad": "Opublikuj tę stronę pod moim adresem."
++        },
++        {
++          "id": "site_unpublish",
++          "nazwa": "Wycofaj publikację",
++          "opis": "Wycofuje publikację strony – adres publiczny przestaje działać (szkic i wersje zostają).",
++          "przyklad": "Zdejmij tę stronę z sieci."
++        },
++        {
++          "id": "program-strona-audyt",
++          "nazwa": "Zbadaj stronę WWW",
++          "opis": "Szybkość, SEO i dostępność strony sprawdzone, z listą usterek do poprawy.",
++          "przyklad": "Sprawdź, czy moja strona nie ma błędów dostępności."
++        },
++        {
++          "id": "program-strona-zrzut",
++          "nazwa": "Zrób zrzut strony",
++          "opis": "Strona pokazana tak, jak zobaczy ją odwiedzający — na telefonie, tablecie i komputerze.",
++          "przyklad": "Pokaż, jak moja strona wygląda na telefonie."
++        },
++        {
++          "id": "program-strona-odchudzanie",
++          "nazwa": "Odchudź pliki strony",
++          "opis": "Zdjęcia i grafiki strony tracą zbędne kilobajty bez widocznej zmiany, więc strona ładuje się szybciej.",
++          "przyklad": "Strona wolno się ładuje — odchudź zdjęcia."
++        }
++      ]
++    },
++    {
++      "id": "pliki",
++      "tytul": "Pliki i chmura",
++      "opis": "Pliki zadania idą do archiwum albo do Twojej chmury osobistej, nie na cudzy dysk. Widzisz je potem także na telefonie.",
++      "narzedzia": [
++        {
++          "id": "inspect_files",
++          "nazwa": "Sprawdź pliki",
++          "opis": "Mówi, co jest w pliku i w jakim jest stanie, zanim zacznie się obróbka.",
++          "przyklad": "Sprawdź, czy w tym PDF-ie jest tekst, czy sam skan."
++        },
++        {
++          "id": "create_archive",
++          "nazwa": "Spakuj pliki",
++          "opis": "Pakuje wskazane pliki do archiwum ZIP (np. wszystkie wyniki zadania do pobrania naraz).",
++          "przyklad": "Spakuj te pliki do jednego archiwum."
++        },
++        {
++          "id": "extract_archive",
++          "nazwa": "Rozpakuj archiwum",
++          "opis": "Rozpakowuje archiwum ZIP i wkłada każdy plik osobno do rozmowy.",
++          "przyklad": "Rozpakuj to archiwum i rozpoznaj tekst we wszystkich skanach."
++        },
++        {
++          "id": "cloud_browse",
++          "nazwa": "Przejrzyj chmurę",
++          "opis": "Pokazuje, co leży w katalogu Twojej chmury osobistej: podkatalogi i pliki z rozmiarem i datą.",
++          "przyklad": "Co mam w chmurze w katalogu Umowy?"
++        },
++        {
++          "id": "cloud_import",
++          "nazwa": "Pobierz z chmury",
++          "opis": "Wciąga pliki z chmury osobistej do rozmowy, żeby dało się je od razu obrobić.",
++          "przyklad": "Weź z mojej chmury faktury z marca."
++        },
++        {
++          "id": "cloud_save",
++          "nazwa": "Zapisz w chmurze",
++          "opis": "Odkłada pliki z rozmowy w Twojej chmurze osobistej, we wskazanym katalogu.",
++          "przyklad": "Zapisz wynik w mojej chmurze, w katalogu Faktury."
++        }
++      ]
++    },
++    {
++      "id": "aplikacje",
++      "tytul": "Aplikacje i kod",
++      "opis": "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu i ponad 500 programów serwera do użycia na Twoich plikach.",
++      "narzedzia": [
++        {
++          "id": "app_templates",
++          "nazwa": "Gotowe aplikacje serwera",
++          "opis": "Pokazuje 35 gotowych aplikacji webowych leżących na serwerze.",
++          "przyklad": "Jakie gotowe aplikacje masz na serwerze?"
++        },
++        {
++          "id": "app_from_template",
++          "nazwa": "Załóż aplikację z szablonu",
++          "opis": "Zakłada nowy projekt z gotowego szablonu aplikacji i otwiera go w module Kod.",
++          "przyklad": "Załóż mi panel zamówień z gotowego szablonu i przebierz go w moją markę."
++        },
++        {
++          "id": "program-kod-kontrola",
++          "nazwa": "Sprawdź jakość kodu",
++          "opis": "Podatności, wpisane w kod hasła, znane luki bibliotek, powtórzenia i literówki w projekcie.",
++          "przyklad": "Przejrzyj ten projekt pod kątem błędów i podatności."
++        },
++        {
++          "id": "server_programs",
++          "nazwa": "Programy serwera",
++          "opis": "Spis programów serwera — ponad 500 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.",
++          "przyklad": "Jakie programy do nut i muzyki masz na serwerze?"
++        },
++        {
++          "id": "program_instrukcja",
++          "nazwa": "Instrukcja programu serwera",
++          "opis": "Pełna instrukcja programu serwera: jak go wywołać na tym serwerze, gotowe przepisy krok po kroku, ustawienia jakości, pułapki i sprawdzanie wyniku.",
++          "przyklad": "Jak na serwerze złożyć nuty w LilyPond, żeby wyglądały jak z wydawnictwa?"
++        },
++        {
++          "id": "run_program",
++          "nazwa": "Uruchom program serwera",
++          "opis": "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI (musescore, fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, enfuse), filtry obrazu (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame, środowisko /danaco/programy/srodowiska/dzwiek/bin/python), PDF (mutool, pdfcpu, gs), skład (typst, weasyprint) i dane (python, jq, sqlite3).",
++          "przyklad": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI."
++        }
++      ]
++    },
++    {
++      "id": "komputer",
++      "tytul": "Twój komputer",
++      "opis": "Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna i wykona polecenie. Połączenie z komputerem jest domyślnie wyłączone — włączasz je sam.",
++      "narzedzia": [
++        {
++          "id": "pc_info",
++          "nazwa": "Stan komputera",
++          "opis": "Mówi, w jakim stanie jest Twój komputer: pamięć, dyski, czas pracy i najcięższe programy.",
++          "przyklad": "Komputer zwalnia — sprawdź, co go obciąża."
++        },
++        {
++          "id": "pc_find_files",
++          "nazwa": "Znajdź plik na komputerze",
++          "opis": "Znajduje na Twoim komputerze plik po nazwie albo po treści.",
++          "przyklad": "Znajdź na moim komputerze umowę najmu z zeszłego roku."
++        },
++        {
++          "id": "pc_read_file",
++          "nazwa": "Podejrzyj plik na komputerze",
++          "opis": "Pokazuje plik albo katalog z Twojego komputera, bez przenoszenia go na serwer.",
++          "przyklad": "Pokaż, co jest w tym pliku na moim pulpicie."
++        },
++        {
++          "id": "pc_screenshot",
++          "nazwa": "Zrzut ekranu komputera",
++          "opis": "Zrzut ekranu komputera użytkownika (Nexus Desktop): cały ekran albo okno aktywne przed otwarciem Nexusa.",
++          "przyklad": "Zrób zrzut mojego ekranu i powiedz, co jest nie tak."
++        },
++        {
++          "id": "pc_powershell",
++          "nazwa": "Wykonaj polecenie",
++          "opis": "Wykonuje na Twoim komputerze polecenie, które diagnozuje albo naprawia usterkę.",
++          "przyklad": "Zrób miejsce na dysku C — wyczyść pliki tymczasowe."
++        }
++      ]
++    }
++  ]
++}
+diff --git a/src/dane/nexus.js b/src/dane/nexus.js
+index 214aa95..15cec5f 100644
+--- a/src/dane/nexus.js
++++ b/src/dane/nexus.js
+@@ -6,12 +6,19 @@
+ // wskazuje wyłącznie polityka prywatności).
+ import { cenyPlanow, krotnoscZakresu, okresProbny, plan, planZProba, przedluzenie, przestrzenPlanow, przestrzenZProba } from "../lib/cennik.js";
+ import { hostAplikacji } from "../lib/seo.js";
++import katalog from "./narzedzia.json";
+ 
+-/** Liczba programów serwera z rejestru agenta (frontend/src/dane/narzedzia.ts, 28.09.2026). */
+-export const LICZBA_PROGRAMOW = 1050;
++/**
++ * Liczba programów serwera z rejestru agenta — z tego samego pliku co katalog narzędzi
++ * (src/dane/narzedzia.json, node narzedzia/przenies-narzedzia.mjs), nie wpisana ręcznie:
++ * audyt SEO z 28.09.2026 znalazł na stronach 537 i 1050 naraz.
++ */
++export const LICZBA_PROGRAMOW = katalog.liczbaProgramow;
+ 
++// Bez hasła „serwer w Polsce”, dopóki lokalizacja centrum danych nie jest potwierdzona
++// (audyt kompleksowy, raport 04, ustalenie 23; plan wdrożenia SEO, decyzja D4).
+ export const OPIS_STRONY =
+-  "Osobisty asystent AI, który oddaje gotowy plik: zdjęcia, dokumenty, nagrania, poczta i plany. Mówisz albo piszesz po polsku, co ma powstać — Nexus robi resztę. Serwer w Polsce, 7 dni próbnych.";
++  "Osobisty asystent AI, który oddaje gotowy plik: zdjęcia, dokumenty, nagrania, poczta i plany. Mówisz albo piszesz po polsku, co ma powstać — Nexus robi resztę. 7 dni próbnych.";
+ 
+ export const HERO_FAKTY = [
+   "Opisujesz wynik, dostajesz plik",
+@@ -97,7 +104,7 @@ export const ZASADY = [
+ ];
+ 
+ export const TECHNOLOGIE = [
+-  "Serwer w Polsce", "Połączenie HTTPS", "Hasło chronione Argon2", "OCR z językiem polskim",
++  "Własna przestrzeń konta", "Połączenie HTTPS", "Hasło chronione Argon2", "OCR z językiem polskim",
+   "Chmura osobista", "Wyszukiwanie po znaczeniu", "Napisy SRT i VTT", "Eksport PDF, DOCX, XLSX",
+ ];
+ 
+@@ -119,12 +126,12 @@ const grupa = plan("grupa");
+ export const PYTANIA = [
+   { pytanie: "Gdzie trzymacie moje pliki?", odpowiedz: `W Twojej przestrzeni w chmurze Nexusa. Ile miejsca, rozstrzyga plan: ${przestrzenZProba()}. Trafiają tam przesłane pliki, wyniki pracy, historia rozmów i indeks wiedzy. Przestrzeń jest przypisana do Twojego konta: nikt inny, kto korzysta z Nexusa, nie zobaczy jej zawartości.` },
+   { pytanie: "Czy muszę coś instalować?", odpowiedz: "Nie. Jest jedna instalacja i trwa kilka sekund: dodajesz Nexusa z przeglądarki, a on otwiera się we własnym oknie z ikoną na pulpicie i ekranie głównym. Nie ma drugiej wersji do pobrania ani sklepu z aplikacjami — możesz też pracować w zwykłej karcie przeglądarki." },
+-  { pytanie: "Ile kosztuje Nexus?", odpowiedz: `Ceny planów: ${cenyPlanow()}. Plan ${osobisty.nazwa} zaczyna się od okresu próbnego. ${okresProbny(osobisty)}. Kartę podajesz przy zakupie, a rezygnację składasz w dowolnym dniu okresu próbnego. ${przedluzenie()}.` },
++  { pytanie: "Ile kosztuje Danaco Nexus?", odpowiedz: `Ceny planów: ${cenyPlanow()}. Plan ${osobisty.nazwa} zaczyna się od okresu próbnego. ${okresProbny(osobisty)}. Kartę podajesz przy zakupie, a rezygnację składasz w dowolnym dniu okresu próbnego. ${przedluzenie()}.` },
+   { pytanie: "Od czego zacząć?", odpowiedz: "Od jednego własnego zadania. Wejdź na /wyprobuj, wgraj skan albo nagranie i napisz jednym zdaniem, co ma z niego powstać. Plik odbierzesz w tej samej rozmowie. Gdy wynik Cię przekona, załóż konto — wtedy rozmowy i pliki zostaną przy Tobie." },
+   { pytanie: "Czy moje dane wychodzą poza Nexusa?", odpowiedz: "Tylko w zakresie potrzebnym do zadania: treść Twojej wiadomości oraz fragmenty i podglądy plików, które agent musi przeczytać. Pliki w całości, historia rozmów i indeks wiedzy zostają w Twojej przestrzeni. Pełny wykaz dostawców, którym powierzamy przetwarzanie, znajdziesz w polityce prywatności." },
+   { pytanie: "Czy to działa jak zwykła aplikacja?", odpowiedz: "Tak. Nexus otwiera się we własnym oknie, bez paska adresu, ma ikonę na pulpicie lub ekranie głównym i widać go w przełączniku aplikacji. Nowe wersje instalują się same — po aktualizacji zobaczysz krótki komunikat. Na Androidzie możesz też udostępniać do Nexusa pliki z innych aplikacji." },
+   { pytanie: "Na jakich urządzeniach działa Nexus?", odpowiedz: "Na telefonach z Androidem (Chrome, Edge, Samsung Internet), na iPhonie i iPadzie (Safari) oraz na komputerach z Windows (Edge, Chrome). Na innych komputerach działa w każdej nowoczesnej przeglądarce." },
+-  { pytanie: "Co Nexus liczy u siebie?", odpowiedz: "Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu liczy sama usługa, na serwerze w Polsce. Rozumowanie i plan zadania prowadzi silnik Nexusa: idzie do niego treść polecenia i te fragmenty plików, których zadanie wymaga. Niczego nie wybierasz — przy przeciążeniu Nexus sam przechodzi na silnik zapasowy." },
++  { pytanie: "Co Nexus liczy u siebie?", odpowiedz: "Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu liczy sama usługa, na serwerze Danaco. Rozumowanie i plan zadania prowadzi silnik Nexusa: idzie do niego treść polecenia i te fragmenty plików, których zadanie wymaga. Niczego nie wybierasz — przy przeciążeniu Nexus sam przechodzi na silnik zapasowy." },
+   { pytanie: "Czy OCR dobrze radzi sobie z polskim tekstem?", odpowiedz: "Tak, OCR pracuje ze słownikiem języka polskiego. Przed rozpoznaniem Nexus prostuje strony, usuwa szum i rozjaśnia obraz. Wynik wygląda jak oryginał, ale da się w nim szukać: PDF albo tekst w DOCX i TXT. Druk rozpoznaje się wyraźnie lepiej niż pismo odręczne." },
+   { pytanie: "Jakie są limity plików i zadań?", odpowiedz: `Jeden plik może mieć do 2 GB — niezależnie od planu. Przestrzeń całego konta zależy już od planu: ${przestrzenPlanow()}. Zwykłe zadanie trwa najwyżej 2 godziny, a raport badawczy — do 6 godzin.` },
+   { pytanie: "Czym jest zakres pracy?", odpowiedz: `To ilość pracy Nexusa, którą plan obejmuje w każdym miesiącu. Każde zadanie zmniejsza pozostały zakres według tego, ile pracy wymagało, a wykorzystanie pokazuje aplikacja — paskiem, bez liczb do przeliczania. Plan ${pro.nazwa} ma ${krotnoscZakresu(pro)} większy zakres niż plan ${osobisty.nazwa}, a w planie ${grupa.nazwa} zakres jest wspólny dla całej grupy. ${przedluzenie()}.` },
+diff --git a/src/dane/przekierowania.json b/src/dane/przekierowania.json
+index f949731..850dbaa 100644
+--- a/src/dane/przekierowania.json
++++ b/src/dane/przekierowania.json
+@@ -4,7 +4,7 @@
+     { "z": "/portal", "do": "/", "uwaga": "strona główna portalu → strona główna rodziny" },
+     { "z": "/portal/oferta", "do": "/nexus" },
+     { "z": "/portal/funkcje", "do": "/nexus#funkcje" },
+-    { "z": "/portal/zastosowania", "do": "/nexus#zastosowania" },
++    { "z": "/portal/zastosowania", "do": "/zastosowania", "uwaga": "osiem scenariuszy na osobnej stronie (audyt SEO, raport 02, ustalenie 7)" },
+     { "z": "/portal/cennik", "do": "/cennik" },
+     { "z": "/portal/kontakt", "do": "/kontakt" },
+     { "z": "/portal/prywatnosc", "do": "/prywatnosc" },
+@@ -13,7 +13,6 @@
+     { "z": "/start", "do": "/nexus", "uwaga": "w aplikacji /start pokazywał stronę produktu" }
+   ],
+   "otwarte": [
+-    { "sciezka": "/portal/narzedzia", "uwaga": "katalog narzędzi agenta (dane z rejestru aplikacji) — do przeniesienia w etapie 2 albo do aplikacji" },
+     { "sciezka": "/portal/szukaj", "uwaga": "wyszukiwarka portalu — na witrynie statycznej wymaga indeksu po stronie przeglądarki (etap 2)" },
+     { "sciezka": "/portal/s/*", "uwaga": "strony portalu rodzaju „strona” — witryna je buduje, eksport ma dziś 0 pozycji" },
+     { "sciezka": "/s/*", "uwaga": "strony klientów z modułu Strony — decyzja otwarta w planie rozdziału (witryna czy app.)" }
+diff --git a/src/dane/zastosowania.json b/src/dane/zastosowania.json
+new file mode 100644
+index 0000000..4c310ee
+--- /dev/null
++++ b/src/dane/zastosowania.json
+@@ -0,0 +1,124 @@
++{
++  "opis": "Wygenerowano poleceniem node narzedzia/przenies-narzedzia.mjs. Nie edytować ręcznie — zastosowania zmieniają się w aplikacji.",
++  "zrodlo": {
++    "repozytorium": "DanacoGroup/danaco-nexus",
++    "plik": "frontend/src/dane/zastosowania.ts",
++    "ref": "seo/wdrozenie-planu",
++    "commit": "406ca9a"
++  },
++  "zastosowania": [
++    {
++      "id": "faktury",
++      "tytul": "Trzysta skanów faktur w jednej tabeli",
++      "dlaKogo": "jednoosobowa działalność, biuro rachunkowe, wspólnota mieszkaniowa",
++      "problem": "Trzysta faktur w jednym katalogu. Część to zdjęcia z telefonu, część wydruki bez warstwy tekstowej. Zestawienie powstaje ręcznie, przez trzy wieczory.",
++      "polecenie": "Pobierz z chmury katalog Faktury za trzeci kwartał, rozpoznaj kwoty i kontrahentów i zestaw wszystko w jednej tabeli XLSX z sumą według miesięcy.",
++      "wynik": "Arkusz XLSX z pozycjami, sumami miesięcznymi i odsyłaczem do pliku źródłowego przy każdej kwocie. Skany bez warstwy tekstowej przechodzą OCR po drodze — nie wskazujesz ich osobno.",
++      "narzedzia": [
++        "Przejrzyj chmurę",
++        "Pobierz z chmury",
++        "Rozpoznaj tekst ze skanu",
++        "Wyciągnij tekst",
++        "Napisz dokument"
++      ]
++    },
++    {
++      "id": "spotkania",
++      "tytul": "Godzina nagrania to jedna strona ustaleń",
++      "dlaKogo": "kierownik projektu, prawnik, dziennikarz, student",
++      "problem": "Nagranie ze spotkania leży na dysku. Przesłuchanie zajmuje tyle, ile trwało spotkanie, a notatkę i tak trzeba napisać od zera.",
++      "polecenie": "Przepisz to nagranie, wypisz ustalenia i zadania z terminami, a całość zapisz jako notatkę w DOCX.",
++      "wynik": "Transkrypcja ze znacznikami czasu, plik DOCX z ustaleniami do rozesłania oraz napisy SRT i VTT do samego nagrania.",
++      "narzedzia": [
++        "Spisz nagranie",
++        "Napisz dokument",
++        "Wpisz wydarzenie"
++      ]
++    },
++    {
++      "id": "grafika",
++      "tytul": "Logo, wizytówka i ulotka z jednego opisu",
++      "dlaKogo": "mała firma, warsztat, gabinet, stowarzyszenie bez własnego grafika",
++      "problem": "Firma potrzebuje znaku, wizytówki i ulotki na targi. Gotowce z sieci powtarzają się u konkurencji, a program graficzny wymaga tygodnia nauki.",
++      "polecenie": "Zaprojektuj logo warsztatu — sam znak i nazwa, kolory ciemnozielone. Na tym znaku złóż wizytówkę i ulotkę A5 z cennikiem usług.",
++      "wynik": "Projekt w trzech postaciach: PNG do sieci, SVG do dalszej edycji i PDF gotowy do druku. Poprawkę zgłaszasz zdaniem, znak zostaje ten sam.",
++      "narzedzia": [
++        "Zaprojektuj grafikę",
++        "Wygeneruj obraz z opisu",
++        "Znajdź ikonę"
++      ]
++    },
++    {
++      "id": "rodzina",
++      "tytul": "Zdjęcia z lat 90. wyglądają jak dzisiejsze",
++      "dlaKogo": "każdy, kto ma pudełko odbitek albo folder zeskanowanych zdjęć",
++      "problem": "Odbitki są wyblakłe, przekrzywione, z zagięciami i datownikiem w rogu. Program graficzny wymaga nauki, a zdjęć jest sto.",
++      "polecenie": "Odśwież te zdjęcia: popraw kolory, usuń zagięcia i datownik, powiększ do jakości drukarskiej i złóż z najlepszych kartkę urodzinową.",
++      "wynik": "Poprawione pliki w oryginalnej rozdzielczości, wersje powiększone do druku i gotowy PDF kartki. Twarze na starych odbitkach Nexus odtwarza osobnym krokiem.",
++      "narzedzia": [
++        "Popraw zdjęcie",
++        "Odtwórz twarze na zdjęciu",
++        "Powiększ obraz",
++        "Połącz i podziel PDF"
++      ]
++    },
++    {
++      "id": "wiedza",
++      "tytul": "Własne dokumenty odpowiadają na pytania",
++      "dlaKogo": "biuro rachunkowe, kancelaria, zespół techniczny",
++      "problem": "Umowy, regulaminy, instrukcje i korespondencja leżą w kilkunastu katalogach. Wyszukiwanie po nazwie pliku działa tylko wtedy, gdy nazwę się pamięta.",
++      "polecenie": "Dodaj te dokumenty do bazy wiedzy, a potem odpowiedz: jakie mamy terminy wypowiedzenia w umowach z dostawcami i gdzie to znaleźć.",
++      "wynik": "Odpowiedź zdaniami, każde z przypisem do dokumentu i strony. Baza zostaje — przy kolejnym pytaniu nie wskazujesz plików drugi raz.",
++      "narzedzia": [
++        "Dodaj do bazy wiedzy",
++        "Szukaj w swoich dokumentach",
++        "Zapisz źródło",
++        "Czytaj bazę wiedzy"
++      ]
++    },
++    {
++      "id": "poczta",
++      "tytul": "Odpowiedź na pismo gotowa do wysłania",
++      "dlaKogo": "każdy, kto prowadzi korespondencję zawodową",
++      "problem": "Wiadomość z załącznikiem i pytaniem o termin. Zanim cokolwiek napiszesz, trzeba zajrzeć w kalendarz, w umowę i w poprzednią korespondencję.",
++      "polecenie": "Znajdź w poczcie ostatnią wiadomość od księgowej, sprawdź załącznik, zaproponuj termin, który mam wolny, i przygotuj odpowiedź.",
++      "wynik": "Szkic w folderze Szkice — z treścią, terminem wziętym z kalendarza i odwołaniem do załącznika. Wysyłkę zatwierdzasz sam.",
++      "narzedzia": [
++        "Znajdź wiadomość",
++        "Przeczytaj wiadomość",
++        "Przejrzyj kalendarz",
++        "Przygotuj szkic"
++      ]
++    },
++    {
++      "id": "strona",
++      "tytul": "Stronę firmową opisujesz zdaniami",
++      "dlaKogo": "mała firma, warsztat, gabinet, stowarzyszenie",
++      "problem": "Wizytówka w sieci czeka na swoją kolej od dwóch lat. Kreator wymaga abonamentu i wieczoru nauki, a agencja — budżetu.",
++      "polecenie": "Zrób stronę warsztatu: usługi, cennik, godziny otwarcia, mapa dojazdu i formularz kontaktowy. Zdjęcia weź z tego katalogu.",
++      "wynik": "Strona pod adresem Nexusa, w postaci /s/nazwa-strony/, z zapisanymi wersjami. Publikację zatwierdzasz sam i wycofujesz ją jednym zdaniem.",
++      "narzedzia": [
++        "Zbuduj stronę",
++        "Zapisz plik strony",
++        "Dodaj plik do strony",
++        "Zapisz wersję strony",
++        "Opublikuj stronę"
++      ]
++    },
++    {
++      "id": "research",
++      "tytul": "Rozeznanie przed decyzją, z przypisami do źródeł",
++      "dlaKogo": "każdy przed większym wydatkiem: remont, sprzęt, inwestycja, leczenie",
++      "problem": "Wyniki wyszukiwarki to reklamy i artykuły sprzed pięciu lat. Trudno odróżnić rzetelne źródło od treści sponsorowanej.",
++      "polecenie": "Zbadaj temat pompy ciepła w domu z lat 90.: koszty, dotacje i warunki w Polsce w 2026 roku. Zrób z tego raport, w którym każde twierdzenie ma źródło.",
++      "wynik": "Raport w DOCX z sekcjami i przypisami — każdy z adresem i datą odczytu. Przy tematach naukowych Nexus sięga także do publikacji.",
++      "narzedzia": [
++        "Szukaj w sieci",
++        "Pobierz stronę",
++        "Szukaj publikacji naukowych",
++        "Szczegóły publikacji",
++        "Napisz dokument"
++      ]
++    }
++  ]
++}
+diff --git a/src/layouts/Uklad.astro b/src/layouts/Uklad.astro
+index 59ae2d2..0069e77 100644
+--- a/src/layouts/Uklad.astro
++++ b/src/layouts/Uklad.astro
+@@ -49,7 +49,8 @@ const ld = JSON.stringify(graf(daneLd)).replace(/</g, "\\u003c");
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <title>{tytulDokumentu}</title>
+ <meta name="description" content={opis}>
+-<link rel="canonical" href={adresKanoniczny}>
++{/* Strona z „noindex” (np. strona błędu) nie deklaruje adresu kanonicznego — to byłby sprzeczny sygnał. */}
++{!noindex && <link rel="canonical" href={adresKanoniczny}>}
+ {noindex && <meta name="robots" content="noindex, follow">}
+ <meta property="og:type" content={typOg}>
+ <meta property="og:locale" content="pl_PL">
+diff --git a/src/lib/kanaly.js b/src/lib/kanaly.js
+index 87335ab..a93b399 100644
+--- a/src/lib/kanaly.js
++++ b/src/lib/kanaly.js
+@@ -8,6 +8,8 @@ export const STRONY_STALE = [
+   ["/", "1.0", "weekly"],
+   ["/nexus", "0.9", "weekly"],
+   ["/cennik", "0.9", "weekly"],
++  ["/zastosowania", "0.8", "weekly"],
++  ["/portal/narzedzia", "0.8", "weekly"],
+   [RODZAJE.dokumentacja.sciezka, "0.8", "weekly"],
+   [RODZAJE.wiedza.sciezka, "0.8", "weekly"],
+   [RODZAJE.blog.sciezka, "0.8", "daily"],
+diff --git a/src/pages/index.astro b/src/pages/index.astro
+index 5724185..3e83208 100644
+--- a/src/pages/index.astro
++++ b/src/pages/index.astro
+@@ -20,13 +20,17 @@ const LICZEBNIKI = ["Drugi", "Trzeci", "Czwarty", "Piąty"];
+ const ZASADY = [
+   { ikona: "file-pdf", tytul: "Wynik, nie porada", opis: "Kończysz z plikiem: PDF, arkuszem, poprawionym zdjęciem, notatką z nagrania. Nie z instrukcją, co zrobić samemu." },
+   { ikona: "chat", tytul: "Po polsku, od pierwszego zdania", opis: "Piszesz albo mówisz tak, jak myślisz. Rozmowa, dokumenty, rozpoznawanie tekstu i czytanie na głos — po polsku." },
+-  { ikona: "lock", tytul: "Twoje dane w Twojej przestrzeni", opis: "Każde konto ma własną przestrzeń na serwerze w Polsce. Nikt inny nie zagląda do Twoich plików ani rozmów." },
++  // Bez „serwera w Polsce” (lokalizacja niepotwierdzona — decyzja D4 planu SEO) i bez obietnicy
++  // ponad politykę prywatności (do silnika trafia to, czego wymaga zadanie).
++  { ikona: "lock", tytul: "Twoje dane w Twojej przestrzeni", opis: "Każde konto ma własną przestrzeń na serwerze Danaco. Rozmowy i pliki widzi wyłącznie właściciel konta, a do silnika trafia tylko to, czego wymaga zadanie." },
+   { ikona: "list-checks", tytul: "Widzisz każdy krok", opis: "Przy pracy agenta widać nazwę narzędzia i czas kroku. Zadanie zatrzymasz w każdej chwili, a pliki zostają." },
+ ];
+ 
+-const opis = "Rodzina produktów AI od Danaco. Nexus, osobisty asystent, wykonuje zadanie do końca i oddaje gotowy plik — po polsku, z danymi na serwerze w Polsce. Kolejne produkty są w drodze.";
++// Tytuł i opis prowadzą z jedynym dostępnym produktem i kategorią „asystent AI” (plan wdrożenia
++// SEO, Z12; strategia 3.3): strona przedstawia rodzinę, ale wynik wyszukiwania mówi, co tu jest.
++const opis = "Danaco Nexus: osobisty asystent AI po polsku, który oddaje gotowy plik — skan w tekst, nagranie w notatkę, stare zdjęcie do druku. 7 dni próbnych.";
+ ---
+-<Uklad tytul="Danaco Nexus" tytulPelny="Danaco Nexus — rodzina produktów AI, które kończą pracę" opis={opis} sciezka="/" ladowanie>
++<Uklad tytul="Danaco Nexus" tytulPelny="Danaco Nexus — asystent AI, który oddaje gotowy plik" opis={opis} sciezka="/" ladowanie>
+ 
+ <!-- ═══════════ HERO RODZINY ═══════════ -->
+ <section class="hero hero--rodzina" id="top" aria-labelledby="hero-tytul">
+@@ -49,7 +53,7 @@ const opis = "Rodzina produktów AI od Danaco. Nexus, osobisty asystent, wykonuj
+     </div>
+     <ul class="hero__fakty hero__wejscie" style="--i:3" aria-label="Najważniejsze fakty">
+       <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>{osobisty.okresProbny.dni} dni próbnych</li>
+-      <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Serwer w Polsce</li>
++      <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Wejście bez rejestracji</li>
+       <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Rozmowa głosowa po polsku</li>
+       <li><svg class="ik" aria-hidden="true"><use href="#i-check"/></svg>Windows, Android, iPhone</li>
+     </ul>
+diff --git a/src/pages/nexus.astro b/src/pages/nexus.astro
+index 0e9a1aa..f67adb8 100644
+--- a/src/pages/nexus.astro
++++ b/src/pages/nexus.astro
+@@ -379,7 +379,7 @@ const daneLd = [
+           <path d="M8 300V200A192 192 0 0 1 392 200V300" fill="none" stroke="url(#g-luk)" stroke-width="2.5" pathLength="1"/>
+         </svg>
+         <div class="schemat__wnetrze">
+-          <p class="schemat__nazwa"><img src="/marka/logo/favicon-32.svg" alt="" width="22" height="22">Serwer w Polsce</p>
++          <p class="schemat__nazwa"><img src="/marka/logo/favicon-32.svg" alt="" width="22" height="22">Serwer Danaco</p>
+           <ul>
+             <li><svg class="ik"><use href="#i-folder"/></svg>Pliki i wyniki</li>
+             <li><svg class="ik"><use href="#i-history"/></svg>Historia rozmów</li>
+diff --git a/src/pages/portal/narzedzia.astro b/src/pages/portal/narzedzia.astro
+new file mode 100644
+index 0000000..4121cd9
+--- /dev/null
++++ b/src/pages/portal/narzedzia.astro
+@@ -0,0 +1,74 @@
++---
++// Katalog narzędzi agenta pod tym samym adresem co w aplikacji (/portal/narzedzia) — bez
++// przekierowania, więc przełączenie domeny nie gubi strony z mapy witryny ani jej sygnałów
++// (audyt SEO 28.09.2026, pkt 5 listy kontrolnej publikacji). Dane: src/dane/narzedzia.json,
++// przenoszone z rejestru aplikacji poleceniem node narzedzia/przenies-narzedzia.mjs.
++import Uklad from "../../layouts/Uklad.astro";
++import NaglowekStrony from "../../components/NaglowekStrony.astro";
++import katalog from "../../dane/narzedzia.json";
++import witryna from "../../dane/witryna.json";
++import { okruszki, wAplikacji } from "../../lib/seo.js";
++
++const opis =
++  "Wszystkie zadania, które Nexus wykonuje za Ciebie: OCR skanów, usuwanie tła, transkrypcja nagrań, tłumaczenie dokumentów, strony WWW i inne.";
++const sciezka = "/portal/narzedzia";
++const daneLd = [
++  {
++    "@type": "CollectionPage",
++    name: "Katalog narzędzi Danaco Nexus",
++    url: `${witryna.adres}${sciezka}`,
++    description: opis,
++    mainEntity: {
++      "@type": "ItemList",
++      numberOfItems: katalog.dziedziny.reduce((suma, d) => suma + d.narzedzia.length, 0),
++      itemListElement: katalog.dziedziny.map((d, i) => ({ "@type": "ListItem", position: i + 1, name: d.tytul, url: `${witryna.adres}${sciezka}#${d.id}` })),
++    },
++  },
++  okruszki([{ nazwa: "Danaco Nexus", sciezka: "/" }, { nazwa: "Katalog narzędzi", sciezka }]),
++];
++---
++<Uklad tytul="Co zrobi Nexus: katalog narzędzi AI" opis={opis} sciezka={sciezka} daneLd={daneLd} sekcja="nexus">
++  <NaglowekStrony
++    okruszki={[{ nazwa: "Strona główna", sciezka: "/" }, { nazwa: "Nexus", sciezka: "/nexus" }, { nazwa: "Katalog narzędzi", sciezka }]}
++    nadtytul="Katalog narzędzi"
++    tytul="Co Nexus zrobi za Ciebie."
++    wstep="Wykaz tego, po co Nexus sięga w Twoim imieniu, z przykładowym poleceniem przy każdej pozycji. Nie musisz go znać, żeby pracować: opisujesz wynik, a dobór narzędzi należy do Nexusa."
++  >
++    <nav class="katalog-spis" aria-label="Dziedziny katalogu">
++      <ul class="znaczniki">
++        {katalog.dziedziny.map((d) => (
++          <li><a href={`#${d.id}`}>{d.tytul}</a></li>
++        ))}
++      </ul>
++    </nav>
++  </NaglowekStrony>
++
++  {katalog.dziedziny.map((d) => (
++    <section class="sekcja sekcja--ciasna" id={d.id} aria-labelledby={`${d.id}-tytul`}>
++      <div class="kontener">
++        <h2 class="tytul-sekcji" id={`${d.id}-tytul`}>{d.tytul}</h2>
++        <p class="wstep">{d.opis}</p>
++        <ul class="zastosowania-lista katalog-lista">
++          {d.narzedzia.map((n) => (
++            <li>
++              <h3 class="zastosowania-lista__tytul">{n.nazwa}</h3>
++              <p>{n.opis}</p>
++              {n.przyklad && <p class="katalog-przyklad"><span class="sr">Przykładowe polecenie: </span>„{n.przyklad}”</p>}
++            </li>
++          ))}
++        </ul>
++      </div>
++    </section>
++  ))}
++
++  <section class="sekcja" aria-labelledby="katalog-dalej">
++    <div class="kontener">
++      <h2 class="tytul-sekcji" id="katalog-dalej">Sprawdź na własnym pliku.</h2>
++      <p class="wstep">Wpisz jedno z poleceń z katalogu w pełnej aplikacji na koncie próbnym — bez rejestracji i bez karty. Ceny planów podaje <a class="odsylacz" href="/cennik">cennik</a>.</p>
++      <div class="hero__przyciski">
++        <a class="przycisk przycisk--glowny przycisk--duzy" href={wAplikacji("wyprobuj")}>Wypróbuj bez rejestracji</a>
++        <a class="przycisk przycisk--drugi przycisk--duzy" href="/nexus">Jak działa Nexus</a>
++      </div>
++    </div>
++  </section>
++</Uklad>
+diff --git a/src/pages/zastosowania.astro b/src/pages/zastosowania.astro
+new file mode 100644
+index 0000000..7c0ca84
+--- /dev/null
++++ b/src/pages/zastosowania.astro
+@@ -0,0 +1,63 @@
++---
++// Zastosowania: osiem sytuacji z aplikacji (frontend/src/dane/zastosowania.ts) — problem, polecenie,
++// wynik i narzędzia. Cel reguły 301 z /portal/zastosowania zamiast kotwicy /nexus#zastosowania:
++// najbardziej konkretna treść pod zapytania o zadania nie znika w migracji (audyt SEO 28.09.2026,
++// raport 02, ustalenie 7; pkt 6 listy kontrolnej publikacji). Dane: node narzedzia/przenies-narzedzia.mjs.
++import Uklad from "../layouts/Uklad.astro";
++import NaglowekStrony from "../components/NaglowekStrony.astro";
++import dane from "../dane/zastosowania.json";
++import witryna from "../dane/witryna.json";
++import { okruszki, wAplikacji } from "../lib/seo.js";
++
++const sciezka = "/zastosowania";
++const opis =
++  "Faktury ze skanów w arkuszu, notatka z nagrania, logo z opisu, odnowione zdjęcia. Przy każdym przykładzie: co napisać i jaki plik wraca.";
++const daneLd = [
++  {
++    "@type": "CollectionPage",
++    name: "Zastosowania Danaco Nexus",
++    url: `${witryna.adres}${sciezka}`,
++    description: opis,
++    mainEntity: {
++      "@type": "ItemList",
++      numberOfItems: dane.zastosowania.length,
++      itemListElement: dane.zastosowania.map((z, i) => ({ "@type": "ListItem", position: i + 1, name: z.tytul, url: `${witryna.adres}${sciezka}#${z.id}` })),
++    },
++  },
++  okruszki([{ nazwa: "Danaco Nexus", sciezka: "/" }, { nazwa: "Zastosowania", sciezka }]),
++];
++---
++<Uklad tytul={`Do czego użyć asystenta AI: ${dane.zastosowania.length} przykładów`} opis={opis} sciezka={sciezka} daneLd={daneLd} sekcja="nexus">
++  <NaglowekStrony
++    okruszki={[{ nazwa: "Strona główna", sciezka: "/" }, { nazwa: "Nexus", sciezka: "/nexus" }, { nazwa: "Zastosowania", sciezka }]}
++    nadtytul="Zastosowania"
++    tytul="Do czego użyć asystenta AI."
++    wstep="Sytuacje z życia i z pracy, w których wystarczy opisać zadanie zdaniem. Przy każdej widać, co dokładnie napisać, co wraca z powrotem i które narzędzia wykonują pracę."
++  />
++
++  {dane.zastosowania.map((z) => (
++    <section class="sekcja sekcja--ciasna" id={z.id} aria-labelledby={`${z.id}-tytul`}>
++      <div class="kontener">
++        <h2 class="tytul-sekcji" id={`${z.id}-tytul`}>{z.tytul}</h2>
++        <p class="wstep">Dla kogo: {z.dlaKogo}.</p>
++        <dl class="zastosowanie">
++          <div><dt>Problem</dt><dd>{z.problem}</dd></div>
++          <div><dt>Piszesz</dt><dd>„{z.polecenie}”</dd></div>
++          <div><dt>Dostajesz</dt><dd>{z.wynik}</dd></div>
++          <div><dt>Pracę wykonują</dt><dd>{z.narzedzia.join(" · ")}</dd></div>
++        </dl>
++      </div>
++    </section>
++  ))}
++
++  <section class="sekcja" aria-labelledby="zastosowania-dalej">
++    <div class="kontener">
++      <h2 class="tytul-sekcji" id="zastosowania-dalej">Twoje zadanie wygląda inaczej?</h2>
++      <p class="wstep">Pełny wykaz tego, co Nexus potrafi, jest w <a class="odsylacz" href="/portal/narzedzia">katalogu narzędzi</a>. Każde z poleceń wyżej sprawdzisz na własnym pliku w aplikacji na koncie próbnym.</p>
++      <div class="hero__przyciski">
++        <a class="przycisk przycisk--glowny przycisk--duzy" href={wAplikacji("wyprobuj")}>Wypróbuj bez rejestracji</a>
++        <a class="przycisk przycisk--drugi przycisk--duzy" href="/cennik">Cennik</a>
++      </div>
++    </div>
++  </section>
++</Uklad>
+diff --git a/src/style/witryna.css b/src/style/witryna.css
+index 53d43ce..124cefb 100644
+--- a/src/style/witryna.css
++++ b/src/style/witryna.css
+@@ -108,6 +108,16 @@
+ .zastosowania-lista p { grid-column: 1 / -1; color: var(--muted); font-size: var(--font-size-md); line-height: var(--font-line-height-normal); }
+ .zastosowania-lista .kropka { flex: none; transform: translateY(-2px); }
+ .zastosowania-lista .kropka--praca { margin-left: 0; }
++/* Katalog narzędzi (/portal/narzedzia): te same kafle bez ikony, z przykładowym poleceniem. */
++.katalog-lista { margin-top: var(--space-8); }
++.katalog-lista li { grid-template-columns: 1fr; gap: var(--space-2); }
++.katalog-lista h3 { font: var(--text-style-title); font-size: var(--font-size-lg); line-height: var(--font-line-height-snug); }
++.katalog-przyklad { font-style: italic; }
++.katalog-spis { margin-top: var(--space-8); }
++/* Zastosowanie (/zastosowania): problem, polecenie, wynik i narzędzia jako lista opisowa. */
++.zastosowanie { margin-top: var(--space-6); display: grid; gap: var(--space-4); max-width: 72ch; }
++.zastosowanie dt { font: var(--text-style-caption); color: var(--subtle, var(--muted)); text-transform: uppercase; letter-spacing: .06em; }
++.zastosowanie dd { margin: var(--space-1) 0 0; color: var(--fg, inherit); line-height: var(--font-line-height-normal); }
+ .zastosowania__tytul { margin-top: var(--space-24); font-family: var(--font-family-heading); font-weight: var(--font-weight-bold); font-size: var(--font-size-3xl); letter-spacing: var(--font-letter-spacing-tighter); }
+ 
+ .roznice__siatka { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
+diff --git a/wydania/caddy/witryna.szablon.caddy b/wydania/caddy/witryna.szablon.caddy
+index 992bfaa..5690631 100644
+--- a/wydania/caddy/witryna.szablon.caddy
++++ b/wydania/caddy/witryna.szablon.caddy
+@@ -43,6 +43,10 @@ header @strony Cache-Control "no-cache"
+ @kanal path /portal/atom.xml /portal/rss.xml
+ header @kanal Content-Type "application/atom+xml; charset=utf-8"
+ 
++# Strona błędu pod własnym adresem odpowiada 404, nie 200 (audyt SEO 28.09.2026, pkt 9 listy
++# kontrolnej publikacji). Obsługa błędu podaje wtedy /404.html z kodem 404.
++error /404 404
++
+ handle_errors {
+ 	rewrite * /404.html
+ 	file_server
+-- 
+2.53.0
+
