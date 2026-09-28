@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import imaplib
 import uuid
 from collections.abc import AsyncIterator
 from datetime import timedelta
@@ -9,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from biuro_pomoc import FakeIMAP, MailServer
 from stalwart_atrapa import KLUCZ_API, AtrapaStalwarta
 
 from nexus.api.auth import token_hash
@@ -134,3 +136,20 @@ async def sesja(database: Database, owner: uuid.UUID) -> str:
             UserSession(token_hash=token_hash(token), owner_id=owner, expires_at=utcnow() + timedelta(days=1))
         )
     return token
+
+
+@pytest.fixture
+def serwer_imap(monkeypatch: pytest.MonkeyPatch, atrapa: AtrapaStalwarta) -> MailServer:
+    """IMAP skrzynek w pamięci; logowanie sprawdza atrapa Stalwarta (hasło skrzynki albo aplikacji)."""
+    serwer = MailServer()
+
+    class ImapSkrzynki(FakeIMAP):
+        def login(self, user: str, password: str) -> tuple[str, list[bytes]]:
+            if not atrapa.sprawdz_logowanie(user, password):
+                raise imaplib.IMAP4.error("AUTHENTICATIONFAILED")
+            serwer.logins.append(f"imap:{user}")
+            return "OK", [b"zalogowano"]
+
+    ImapSkrzynki.server = serwer
+    monkeypatch.setattr(imaplib, "IMAP4_SSL", ImapSkrzynki)
+    return serwer

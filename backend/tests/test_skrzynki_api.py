@@ -173,3 +173,13 @@ def test_usuniecie_skrzynki_tylko_przez_wlasciciela(srodowisko: Srodowisko) -> N
     assert srodowisko.atrapa.konto_adresu("anna@nexus.mail.pl") is None
     assert anna.get("/api/poczta/skrzynki").json()["skrzynki"] == []
     assert anna.post("/api/poczta/skrzynki", json={"nazwa": "anna"}).status_code == 409
+
+
+def test_zlecenie_eksportu_tylko_przez_wlasciciela(srodowisko: Srodowisko) -> None:
+    skrzynka = _zaloz(srodowisko, srodowisko.anna, "anna")
+
+    obce = srodowisko.jako(srodowisko.bartek).post(f"/api/poczta/skrzynki/{skrzynka['id']}/eksport")
+    wlasne = srodowisko.jako(srodowisko.anna).post(f"/api/poczta/skrzynki/{skrzynka['id']}/eksport")
+
+    assert obce.status_code == 404
+    assert wlasne.status_code == 202 and wlasne.json()["skrzynka"]["eksport_zlecony_at"]

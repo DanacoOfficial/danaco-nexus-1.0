@@ -174,3 +174,16 @@ async def usun(
     except uslugi.BladSkrzynki as blad:
         raise _odmowa(blad) from blad
     return {"ok": True, "zakonczone": zakonczone}
+
+
+@router.post("/{identyfikator}/eksport", status_code=status.HTTP_202_ACCEPTED)
+async def eksport(
+    identyfikator: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Zleca eksport korespondencji do plików konta (archiwum ZIP z wiadomościami)."""
+    ustawienia = _ustawienia(request)
+    try:
+        skrzynka = await uslugi.zlec_eksport(ustawienia, _baza(request), owner, identyfikator)
+    except uslugi.BladSkrzynki as blad:
+        raise _odmowa(blad) from blad
+    return {"skrzynka": uslugi.opis(skrzynka, ustawienia)}

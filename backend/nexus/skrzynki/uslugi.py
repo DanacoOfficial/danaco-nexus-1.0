@@ -159,6 +159,9 @@ def opis(
         "uzyte_bajty": int(skrzynka.uzyte_bajty or 0),
         "limit_bajtow": int(skrzynka.limit_bajtow or 0),
         "pomiar_at": _czas(skrzynka.pomiar_at),
+        "eksport_zlecony_at": _czas(skrzynka.eksport_zlecony_at),
+        "eksport_at": _czas(skrzynka.eksport_at),
+        "eksport_plik_id": str(skrzynka.eksport_plik_id) if skrzynka.eksport_plik_id else None,
         "hasla_aplikacji": [opis_hasla(haslo) for haslo in hasla or [] if haslo.skrzynka_id == skrzynka.id],
     }
 
@@ -634,3 +637,27 @@ async def usun_skrzynki_konta(
     for skrzynka in skrzynki:
         await usun_teraz(settings, ustawienia, database, klient, skrzynka)
     return len(skrzynki)
+
+
+# --- eksport ---
+
+
+async def zlec_eksport(
+    ustawienia: UstawieniaSkrzynek, database: Database, owner: uuid.UUID, identyfikator: uuid.UUID
+) -> Skrzynka:
+    """Zleca eksport korespondencji do plików konta; wykona go proces roboczy w kilka minut.
+
+    Skrzynka do 2 GB nie zmieści się w czasie jednego żądania HTTP, dlatego trasa tylko
+    zapisuje zlecenie (``nexus.skrzynki.uzgodnienie.wykonaj_zlecone_eksporty``).
+    """
+    if not ustawienia.wlaczone:
+        raise BladSkrzynki(KOMUNIKAT_NIEDOSTEPNE, 503)
+    skrzynka = await skrzynka_konta(database, identyfikator, owner)
+    if skrzynka.stan not in (STAN_CZYNNA, STAN_WSTRZYMANA):
+        raise BladSkrzynki("Tej skrzynki nie da się już wyeksportować.", 409)
+    async with database.session() as session:
+        rekord = await session.get(Skrzynka, skrzynka.id)
+        assert rekord is not None
+        rekord.eksport_zlecony_at = rekord.eksport_zlecony_at or utcnow()
+        rekord.updated_at = utcnow()
+    return rekord
