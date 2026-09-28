@@ -5,6 +5,25 @@ której nie da się zamknąć w kodzie aplikacji: pomiar z dziennika dostępu (Z
 kontach właściciela — Search Console i Bing (Z1), nieaktualny wynik z GitHuba (Z8), serwisy
 własne (Z16) i kontrola odpowiedzi asystentów AI (Z17). Opisy i teksty są gotowe do wklejenia.
 
+## Stan zadań planu (28.09.2026)
+
+| Zadanie | Gdzie | Stan |
+|---|---|---|
+| Z2 robots.txt: trzy źródła treści otwarte, `X-Robots-Tag` na `/api/*` | `backend/nexus/portal/kanaly.py`, `api/app.py` | w kodzie, testy |
+| Z3 `/wyprobuj` poza mapą i z „noindex” | `kanaly.py`, `api/znaczniki.py` | w kodzie, testy |
+| Z4 kanoniczny `/start` → `/` | `api/znaczniki.py` | w kodzie, testy |
+| Z5 „noindex” tylko po 404 | `frontend/src/portal/dane.ts`, `Wpis.tsx`, `Dokumentacja.tsx` | w kodzie |
+| Z6 liczby z jednego źródła | `Zastosowania.tsx`, wpis bloga, `narzedzia.ts`, ostrzeżenie w `zbuduj.sh`, łatka witryny | w kodzie |
+| Z7 FAQ o cenie z kwotami z cennika | `frontend/src/landing/ceny.ts` | w kodzie, testy |
+| Z9–Z10 metadane i odnośniki 24 pozycji | `docs/portal/tresci-*`, importer `materialy.py` | w plikach; do bazy: `materialy-portalu … --opublikuj` |
+| Z11 agregaty dziennika | ten katalog | skrypt i timer; instalacja — root |
+| Z13 kanoniczny ze stałego adresu | `frontend/src/adresPubliczny.ts` | w kodzie; `NEXUS_PORTAL_PUBLIC_URL` w konfiguracji — operator przed etapem 3 |
+| Z14 `lastmod` tylko przy zmianie treści | `backend/nexus/portal/repozytorium.py` | w kodzie, testy |
+| Z15 `api.` 301, `http://www` jednym skokiem | `deploy/caddy/danaco-nexus.caddy` | w pliku; kopia do `/etc/caddy/witryny/` i przeładowanie — root |
+| Z21 host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |
+| Z12, Z18, Z19, Z22, Z23, Z28 | repozytorium witryny | łatki w `witryna/` |
+| Z1, Z8, Z16, Z17 | konta właściciela | instrukcje niżej |
+
 ## Z11 — agregaty dziennika dostępu
 
 `agregaty_dziennika.py` czyta dziennik Caddy w formacie JSON i zapisuje po jednym pliku na dzień
