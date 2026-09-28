@@ -13,6 +13,22 @@ Stalwarta może je przeglądać i odwoływać, ale nie zakładać, więc zakład
 
 Protokół ``KlientSerweraPoczty`` pozwala podstawić atrapę; testy używają atrapy na poziomie
 HTTP (``tests/stalwart_atrapa.py``), więc sprawdzają również kształt żądań tego klienta.
+
+Niepotwierdzone bez działającego serwera (sprawdzić na ns341156 po W3a, przed G5):
+
+- ``apiUrl`` w ``/jmap/session`` i wywołania ``x:…`` bez ``accountId`` pod kluczem API;
+- ``x:Account``: ``name`` to część przed ``@``, a adres składa się z ``domainId``;
+  ``credentials``, ``roles``, ``permissions``, ``encryptionAtRest``, ``quotas.maxDiskQuota``
+  i ``usedDiskQuota`` w tym kształcie; filtr ``name`` w ``x:Account/query`` działa jak „zawiera”;
+- logowanie IMAP/SMTP pełnym adresem (``jan.nowak@nexus.mail.pl``), nie samą nazwą;
+- nazwy uprawnień z ``UPRAWNIENIA_WSTRZYMANEJ`` i to, że wyłączenie ``emailReceive`` daje
+  odrzucenie 5xx przy ``RCPT TO``, a pozostawione ``authenticate`` pozwala czytać przez IMAP;
+- ``x:MemoryLookupKey`` z polami ``namespace`` (identyfikator listy ``nowe-skrzynki``) i ``key``
+  oraz to, że ``authenticated_as`` w wyrażeniu limitu ma postać pełnego adresu;
+- ``x:Action`` z ``@type: ReloadLookupStores`` wczytuje listy od nowa;
+- ``x:AppPassword``: zakłada je wyłącznie samo konto (Basic), a ``secret`` wraca w ``created``;
+  ``allowedIps`` i ``permissions`` w tym kształcie;
+- błąd zajętej nazwy jako ``primaryKeyViolation`` (albo ``alreadyExists``).
 """
 
 from __future__ import annotations
