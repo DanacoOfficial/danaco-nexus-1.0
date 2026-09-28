@@ -1,5 +1,6 @@
 """Polecenia administracyjne: ``python -m nexus.cli set-password``, ``doctor``,
-``konto-testowe``, ``materialy-portalu``, ``eksport-tresci-portalu`` oraz ``zmiana-dokumentow``."""
+``konto-testowe``, ``materialy-portalu``, ``eksport-tresci-portalu``, ``zmiana-dokumentow``
+oraz ``schemat --indeksy``."""
 
 from __future__ import annotations
 
@@ -138,6 +139,39 @@ async def _przeindeksuj_wiedze() -> str:
     return ", ".join(f"{nazwa}: {liczba}" for nazwa, liczba in wynik.items())
 
 
+async def _schemat_indeksy(podglad: bool) -> tuple[str, bool]:
+    """Brakujące indeksy schematu: podgląd albo założenie (poza startem usług).
+
+    Najpierw zwykłe uzgodnienie schematu (tabele i kolumny), bo indeks może dotyczyć kolumny,
+    którą dopisuje dopiero ``create_schema``. Zwraca raport i to, czy wszystko się udało.
+    """
+    from nexus import indeksy
+
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        if podglad:
+            braki = await indeksy.brakujace(database)
+            niewazne = await indeksy.niewazne(database)
+            wiersze = [f"  {indeks.name} ({indeks.table.name})" for indeks in braki]
+            wiersze += [f"  nieważny: {nazwa}" for nazwa in niewazne]
+            naglowek = f"Brakujące indeksy: {len(braki)}; nieważne: {len(niewazne)}."
+            return "\n".join([naglowek, *wiersze]), not braki and not niewazne
+        wynik = await indeksy.uzgodnij(database)
+    finally:
+        await database.close()
+    if wynik.zajete:
+        return "Indeksy uzgadnia już inny proces — spróbuj po jego zakończeniu.", False
+    wiersze = [
+        f"  {pozycja.nazwa} ({pozycja.tabela}): "
+        + (f"założony w {pozycja.sekundy:.1f} s" if pozycja.stan == "zalozony" else f"BŁĄD — {pozycja.opis}")
+        for pozycja in wynik.wyniki
+    ]
+    wiersze += [f"  nieważny w bazie: {nazwa}" for nazwa in wynik.niewazne]
+    naglowek = f"Uzgodnione indeksy: {len(wynik.wyniki)}" if wynik.wyniki else "Brakujących indeksów nie ma."
+    return "\n".join([naglowek, *wiersze]), wynik.udane
+
+
 async def _zmiana_dokumentow(zapowiedz: Any, wyslij: bool) -> str:
     """Zapowiedź zmiany dokumentów: bez ``wyslij`` tylko liczba odbiorców i temat wiadomości."""
     from nexus.db import utcnow
@@ -229,6 +263,16 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser(
         "przeindeksuj-wiedze", help="Zaindeksuj od nowa bazę wiedzy (źródła i notatki z właścicielem)"
     )
+    schemat = commands.add_parser(
+        "schemat", help="Uzgodnij schemat bazy poza startem usług (indeksy zadeklarowane w modelach)"
+    )
+    schemat.add_argument(
+        "--indeksy",
+        action="store_true",
+        required=True,
+        help="Załóż brakujące indeksy (PostgreSQL: CONCURRENTLY, bez blokady zapisu)",
+    )
+    schemat.add_argument("--podglad", action="store_true", help="Tylko wypisz brakujące i nieważne indeksy")
     dokumenty = commands.add_parser(
         "zmiana-dokumentow",
         help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
@@ -280,6 +324,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if arguments.command == "przeindeksuj-wiedze":
         print(asyncio.run(_przeindeksuj_wiedze()))
+
+    if arguments.command == "schemat":
+        raport, udane = asyncio.run(_schemat_indeksy(arguments.podglad))
+        print(raport)
+        return 0 if udane else 1
 
     if arguments.command == "doctor":
         results = run_checks(get_settings(), online=arguments.online, cykliczny=arguments.cykliczny)
