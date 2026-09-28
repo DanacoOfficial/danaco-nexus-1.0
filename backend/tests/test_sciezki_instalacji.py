@@ -1,0 +1,109 @@
+"""Ścieżki instalacji w ustawieniach: domyślnie jak na starym serwerze, nadpisywane zmiennymi.
+
+Stary serwer korzysta z wartości domyślnych wszędzie tam, gdzie jego konfiguracja nie podaje
+ścieżki wprost, więc zmiana którejś z nich przestawiłaby go po cichu przy najbliższym restarcie
+usług. Nowy serwer ma inny układ katalogów i podaje te ścieżki w konfiguracji etapu.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+
+import pytest
+
+# Import przy zbieraniu testów, a nie w teście: `nexus.api.app` przy imporcie zapamiętuje
+# ustawienia (`get_settings`), a środowisko testu nie ma atrapy occ z conftest.
+from nexus import mcp_server, worker
+from nexus.api import app as modul_api
+from nexus.config import Settings
+
+#: Zmienne, które przestawiają sprawdzane tu ścieżki (conftest ustawia occ na atrapę).
+ZMIENNE = (
+    "NEXUS_DATA_DIR",
+    "NEXUS_LOGI_DIR",
+    "NEXUS_CHMURA_OCC",
+    "NEXUS_VOICE_GOOGLE_KEY_FILE",
+    "NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE",
+)
+
+
+@pytest.fixture
+def srodowisko(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
+    """Środowisko bez zmiennych ścieżek, więc ustawienia biorą wartości domyślne."""
+    for nazwa in ZMIENNE:
+        monkeypatch.delenv(nazwa, raising=False)
+    return monkeypatch
+
+
+def test_bez_zmiennych_sciezki_sa_takie_jak_dotad(srodowisko: pytest.MonkeyPatch) -> None:
+    ustawienia = Settings()
+
+    assert ustawienia.logi_dir == Path("dane/app/logs") == ustawienia.data_dir / "logs"
+    assert ustawienia.chmura_occ == Path("/danaco/projekty/danaco-nexus/deploy/chmura/occ.sh")
+    assert ustawienia.voice_google_key_file == Path("/danaco/projekty/danaco-nexus/dane/app/google-api-key")
+    assert ustawienia.research_semantic_scholar_key_file == Path(
+        "/danaco/projekty/danaco-nexus/dane/app/semantic-scholar-key"
+    )
+
+
+def test_dzienniki_ida_za_katalogiem_danych(srodowisko: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Przedsionek ma własny NEXUS_DATA_DIR, więc jego dzienniki zostają przy jego danych."""
+    assert Settings(data_dir=tmp_path / "dane").logi_dir == tmp_path / "dane" / "logs"
+
+    srodowisko.setenv("NEXUS_DATA_DIR", str(tmp_path / "przedsionek"))
+    assert Settings().logi_dir == tmp_path / "przedsionek" / "logs"
+
+
+def test_zmienne_srodowiska_nadpisuja_sciezki(srodowisko: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    konfiguracja = tmp_path / "konfiguracja"
+    srodowisko.setenv("NEXUS_DATA_DIR", str(tmp_path / "dane"))
+    srodowisko.setenv("NEXUS_LOGI_DIR", str(tmp_path / "logi"))
+    srodowisko.setenv("NEXUS_CHMURA_OCC", str(konfiguracja / "occ.sh"))
+    srodowisko.setenv("NEXUS_VOICE_GOOGLE_KEY_FILE", str(konfiguracja / "google-api-key"))
+    srodowisko.setenv("NEXUS_RESEARCH_SEMANTIC_SCHOLAR_KEY_FILE", str(konfiguracja / "semantic-scholar-key"))
+
+    ustawienia = Settings()
+
+    # Podany katalog dzienników nie zależy od katalogu danych.
+    assert ustawienia.data_dir == tmp_path / "dane"
+    assert ustawienia.logi_dir == tmp_path / "logi"
+    assert ustawienia.chmura_occ == konfiguracja / "occ.sh"
+    assert ustawienia.voice_google_key_file == konfiguracja / "google-api-key"
+    assert ustawienia.research_semantic_scholar_key_file == konfiguracja / "semantic-scholar-key"
+
+
+class _Zatrzymaj(Exception):
+    """Przerywa start procesu zaraz po ustawieniu dziennika."""
+
+
+def test_api_proces_roboczy_i_serwer_mcp_pisza_do_katalogu_dziennikow(
+    srodowisko: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Każdy z trzech procesów bierze katalog z ustawienia ``logi_dir``, a nie z ``data_dir``."""
+    logi = tmp_path / "logi"
+    ustawienia = Settings(data_dir=tmp_path / "dane", static_dir=tmp_path / "static", logi_dir=logi)
+    katalogi: dict[str, Path] = {}
+
+    def zapamietaj(katalog: Path, nazwa: str, *_: object, **__: object) -> None:
+        katalogi[nazwa] = katalog
+        raise _Zatrzymaj
+
+    for modul in (modul_api, worker, mcp_server):
+        srodowisko.setattr(modul, "configure_logging", zapamietaj)
+    srodowisko.setattr(worker, "get_settings", lambda: ustawienia)
+    srodowisko.setattr(mcp_server, "get_settings", lambda: ustawienia)
+    aplikacja = modul_api.create_app(ustawienia)
+
+    async def start_api() -> None:
+        async with aplikacja.router.lifespan_context(aplikacja):
+            pass
+
+    with pytest.raises(_Zatrzymaj):
+        asyncio.run(start_api())
+    with pytest.raises(_Zatrzymaj):
+        asyncio.run(worker.main())
+    with pytest.raises(_Zatrzymaj):
+        mcp_server.main()
+
+    assert katalogi == {"api": logi, "worker": logi, "mcp": logi}
