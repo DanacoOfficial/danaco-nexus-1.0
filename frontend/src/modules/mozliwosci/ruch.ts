@@ -63,8 +63,6 @@ const PRZYPISANIE: Record<string, IdStanu> = {
   browser_scroll: "wycieczka",
   browser_back: "wycieczka",
   site_kit_catalog: "widoki",
-  site_from_kit: "przesylanie",
-  site_from_template: "przesylanie",
   site_delete_file: "szuflada",
   site_unpublish: "ostrzezenie",
   calendar_delete: "ostrzezenie",
@@ -96,6 +94,7 @@ const PRZYPISANIE: Record<string, IdStanu> = {
   "program-strona-zrzut": "podglad-pliku",
   "program-strona-odchudzanie": "przesylanie",
   "program-kod-kontrola": "automatyzacja",
+  "program-strona-budowa": "przesylanie",
 };
 
 const PO_ID = new Map<IdStanu, (typeof STANY)[number]>(STANY.map((nagranie) => [nagranie.id, nagranie]));

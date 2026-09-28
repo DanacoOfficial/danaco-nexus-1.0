@@ -185,7 +185,7 @@ async def kit_catalog(_: None = Depends(require_session)) -> dict[str, Any]:
 
     Moduł Strony pokazywał wyłącznie pusty formularz „tytuł i opis”, choć na serwerze stoi
     zestaw z presetami branżowymi i motywami. Lista jest tylko do odczytu: samą witrynę
-    z presetu buduje agent narzędziem ``site_from_kit`` w rozmowie strony.
+    z presetu albo szablonu buduje agent w rozmowie strony (run_program z plikami strony).
     """
     from nexus.tools import kit_www
 
@@ -201,7 +201,7 @@ async def kit_catalog(_: None = Depends(require_session)) -> dict[str, Any]:
     ]
     motywy = await asyncio.to_thread(kit_www._lista_katalogow, kit_www.KIT / "themes")
     # Kolekcja szablonów otwartych: pokazujemy wyłącznie te z gotową, zbudowaną witryną —
-    # tylko takie agent wstawia do szkicu od ręki (``site_from_template``).
+    # z nich agent układa stronę od ręki (pliki ``witryna/`` przez run_program).
     kolekcja = await asyncio.to_thread(kit_www._kolekcja)
     szablony = [
         {

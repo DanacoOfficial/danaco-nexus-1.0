@@ -125,23 +125,35 @@ def test_diagnostyka_widzi_sprzecznosc_licencji_ze_sprzedaza(monkeypatch: pytest
     assert "run_program" in obce.detail
 
 
-def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path) -> None:
+def test_diagnostyka_liczy_wydania_i_wolne_miejsce(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Stare wydania zjadają dysk po cichu — kontrola ma je policzyć i podpowiedzieć sprzątanie.
 
     Każde wydanie to ok. 0,65 GB, a powstaje ich po kilkanaście dziennie; nic ich nie kasuje
     samoczynnie. Brak miejsca odbija się naraz na bazie, kopii zapasowej i pracy agenta,
     a widać go dopiero po awarii.
     """
+    import shutil
+    from collections import namedtuple
+
     from nexus.config import Settings
     from nexus.doctor import WYDAN_PROG, check_miejsce
 
     dane = tmp_path / "dane" / "app"
     dane.mkdir(parents=True)
+    # Stan dysku podstawiony: test nie może zależeć od tego, ile akurat zostało miejsca na
+    # serwerze budowy (28.09.2026 dysk był zajęty w 91% i bramka stanęła na tym teście).
+    Uzycie = namedtuple("Uzycie", "total used free")
+    gb = 1024**3
+    monkeypatch.setattr(shutil, "disk_usage", lambda _sciezka: Uzycie(1000 * gb, 600 * gb, 400 * gb))
     wynik = check_miejsce(Settings(data_dir=dane))
-
-    # Na dysku, na którym to leci, miejsce jest; kontrola ma o nim powiedzieć wprost.
     assert wynik.ok is True
     assert "wolne" in wynik.detail and "GB" in wynik.detail
+
+    # Poniżej progu kontrola zgłasza błąd — ta sama, która w produkcji ostrzega o pełnym dysku.
+    monkeypatch.setattr(shutil, "disk_usage", lambda _sciezka: Uzycie(1000 * gb, 950 * gb, 50 * gb))
+    assert check_miejsce(Settings(data_dir=dane)).ok is False
+    monkeypatch.setattr(shutil, "disk_usage", lambda _sciezka: Uzycie(1000 * gb, 600 * gb, 400 * gb))
+    wynik = check_miejsce(Settings(data_dir=dane))
 
     # Katalog wydań liczony jest od korzenia repozytorium, nie od `data_dir`: przedsionek
     # trzyma swoje dane **wewnątrz** `wydania/`, więc wyprowadzanie ścieżki z `data_dir`

@@ -146,7 +146,7 @@ w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez pośrednik
 usług serwera). Zasady, które wcześniej siedziały w nakładkach, czyli kolejka ciężkich modeli,
 zgody, oznaczanie treści AI i licencje, opisuje [`docs/LUKA-NARZEDZI.md`](docs/LUKA-NARZEDZI.md).
 
-Rejestr `backend/nexus/tools/` ma 70 narzędzi, z czego agent widzi 56. Są to integracje i stan
+Rejestr `backend/nexus/tools/` ma 68 narzędzi, z czego agent widzi 54. Są to integracje i stan
 (poczta, kalendarz, chmura, baza wiedzy, sieć i przeglądarka, strony z wersjami, komputer
 użytkownika), „oczy” modelu (`inspect_files`, `view_pages`, `extract_text`), katalogi zasobów
 oraz `server_programs` i `run_program`. Kilka narzędzi zostało w kodzie ukrytych przed agentem

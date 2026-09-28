@@ -103,7 +103,7 @@ def test_wykaz_laczy_zestaw_danaco_z_aplikacjami_kolekcji(
 
 
 def test_wykaz_pomija_witryny_z_kolekcji(harness: ToolHarness, szablony: Path) -> None:
-    """Blog z kolekcji to witryna — wstawia go site_from_template, nie app_from_template."""
+    """Blog z kolekcji to witryna — stronę z niego układa agent (run_program), nie app_from_template."""
     wynik = wywolaj(harness, "app_templates")
 
     assert "astro-blog" not in [s["id"] for s in wynik.data["szablony"]]
@@ -209,7 +209,7 @@ def test_projekt_z_aplikacji_kolekcji_bierze_zrodlo_a_nie_witryne(
 
 
 def test_witryna_z_kolekcji_odsyla_do_wlasciwego_narzedzia(harness: ToolHarness, szablony: Path) -> None:
-    with pytest.raises(ToolError, match="site_from_template"):
+    with pytest.raises(ToolError, match="parametrem strona"):
         wywolaj(harness, "app_from_template", szablon="astro-blog", projekt="blog")
 
 

@@ -76,7 +76,7 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "Strony internetowe",
         "Opisujesz stronę, oglądasz szkic i sam zatwierdzasz publikację. "
         "Każdą wersję da się zapisać i cofnąć.",
-        ("site_kit_catalog", "site_from_kit", "site_from_template", "asset_to_site", "site_vendor_assets",
+        ("program-strona-budowa", "site_kit_catalog", "asset_to_site", "site_vendor_assets",
          "site_list", "site_read_file", "site_write_file",
          "site_import_file", "site_delete_file", "site_save_version", "site_publish", "site_unpublish",
          "program-strona-audyt", "program-strona-zrzut", "program-strona-odchudzanie"),
@@ -202,6 +202,10 @@ MOZLIWOSCI_PROGRAMOW: dict[str, tuple[str, str]] = {
         "Odchudź pliki strony",
         "Zdjęcia i grafiki strony tracą zbędne kilobajty bez widocznej zmiany, więc strona ładuje się szybciej.",
     ),
+    "program-strona-budowa": (
+        "Zbuduj stronę",
+        "Strona powstaje z najlepiej dobranego szablonu, sekcji i motywu albo od zera — i dostaje Twoje treści i markę.",
+    ),
     "program-kod-kontrola": (
         "Sprawdź jakość kodu",
         "Podatności, wpisane w kod hasła, znane luki bibliotek, powtórzenia i literówki w projekcie.",
@@ -235,6 +239,7 @@ PRZYKLADY: dict[str, str] = {
     "program-strona-zrzut": "Pokaż, jak moja strona wygląda na telefonie.",
     "program-strona-odchudzanie": "Strona wolno się ładuje — odchudź zdjęcia.",
     "program-kod-kontrola": "Przejrzyj ten projekt pod kątem błędów i podatności.",
+    "program-strona-budowa": "Zrób stronę dla mojej kancelarii — poważną, z cennikiem i kontaktem.",
     "design_vector": "Zaprojektuj logo dla mojej firmy — znak i nazwa, wersja do druku.",
     "design_compose": "Zrób baner na stronę z tym zdjęciem i hasłem u góry.",
     "enhance_photo": "Odśwież to zdjęcie z lat 90. i popraw kolory.",

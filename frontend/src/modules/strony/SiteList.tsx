@@ -191,9 +191,9 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
       const site = await sitesApi.create(preset.nazwa, `Witryna: ${preset.nazwa}.`);
       onOpen(
         site.address,
-        `Zbuduj witrynę z presetu „${preset.preset}” zestawu Danaco Web Kit ` +
-          `(narzędzie site_from_kit, strona „${site.address}”). Motyw dobierz sam do branży — ` +
-          `sprawdź listę w site_kit_catalog i powiedz, który wybrałeś i dlaczego. ` +
+        `Zbuduj witrynę „${site.address}” na bazie presetu „${preset.preset}” zestawu Danaco Web Kit ` +
+          `(/danaco/programy/web/kit/presets/${preset.preset}). Motyw i sekcje dobierz sam do branży — ` +
+          `sprawdź site_kit_catalog i powiedz, co wybrałeś i dlaczego. ` +
           `Po zbudowaniu pokaż mi spis podstron i powiedz, co dopisać, żeby treści były moje, ` +
           `a nie przykładowe.`,
       );
@@ -210,9 +210,9 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
       const site = await sitesApi.create(szablon.nazwa, `Witryna z szablonu ${szablon.nazwa}.`);
       onOpen(
         site.address,
-        `Wstaw do strony „${site.address}” gotowy szablon „${szablon.id}” z kolekcji ` +
-          `(narzędzie site_from_template), a potem podmień treści na moje: nazwę, opisy, ` +
-          `kontakt i teksty po polsku. Powiedz, czego potrzebujesz ode mnie.`,
+        `Zbuduj stronę „${site.address}” na bazie szablonu „${szablon.id}” z kolekcji ` +
+          `(/danaco/programy/web/kolekcja/szablony/${szablon.id}), a potem podmień treści na moje: ` +
+          `nazwę, opisy, kontakt i teksty po polsku. Powiedz, czego potrzebujesz ode mnie.`,
       );
     } catch (failure) {
       setError(errorText(failure));

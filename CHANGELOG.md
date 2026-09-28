@@ -64,6 +64,12 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   a nie zwraca już jednej listy „kilkudziesięciu”. Instrukcja przestała kierować do Web Kitu jako
   pierwszej drogi: agent porównuje kandydatów i wybiera szablon, sekcje, bibliotekę albo własny
   projekt. `nexus/biblioteki_serwera.py`.
+- **Generator stron znika (28.09.2026, decyzja właściciela).** `site_from_kit` i `site_from_template`
+  zniknęły. Agent sam wybiera szablon w kolekcji, ogląda go i układa stronę przez `run_program`
+  z parametrem `strona`. Instrukcja mówi, jak złożyć stronę z gotowej witryny szablonu, ze źródeł
+  albo z rdzenia Web Kitu. Moduł Strony nadal pozwala wskazać preset albo szablon, ale jako
+  punkt wyjścia dla agenta, a nie polecenie dla narzędzia. Uwagi przed publikacją o zasobach
+  z cudzych serwerów przeszły do `nexus/tworczy/uwagi_witryny.py`.
 
 ### Dodano
 

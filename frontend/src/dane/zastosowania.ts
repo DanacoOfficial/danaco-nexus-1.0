@@ -111,7 +111,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     wynik:
       "Strona pod adresem Nexusa, w postaci /s/nazwa-strony/, z zapisanymi wersjami. Publikację zatwierdzasz sam i wycofujesz ją jednym zdaniem.",
     narzedzia: [
-      "site_from_kit",
+      "program-strona-budowa",
       "site_write_file",
       "site_import_file",
       "site_save_version",
