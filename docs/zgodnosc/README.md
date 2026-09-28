@@ -82,7 +82,7 @@ zestawienie podaje [mapa danych w kodzie](DANE-W-KODZIE.md). Najważniejsze zale
 | Poczta, kalendarz i chmura osobista jako kategorie danych | `backend/nexus/mail.py`, `backend/nexus/calendar.py`, `backend/nexus/cloud_service.py`, `backend/nexus/config.py:49-52` |
 | Strony użytkownika pod `/s/<adres>` mogą wczytywać skrypty zewnętrzne | `backend/nexus/api/modules/strony.py:35-44` (`SITE_CSP`) |
 | Plany Osobisty, Pro, Grupa — wszystkie płatne; Osobisty z 7-dniowym okresem próbnym | `backend/nexus/platnosci/plany.py` (`KATALOG`, `okres_probny_dni`), `backend/nexus/platnosci/uslugi.py` |
-| Pakiety kredytów do dokupienia poza subskrypcją | `backend/nexus/platnosci/pakiety.py`, `POST /api/platnosci/pakiety/checkout` |
+| Przedłużenie dostępu jedną płatnością, wyłącznie kwotami z cennika (pakiety kredytów wycofane 28.09.2026) | `backend/nexus/platnosci/kredyty.py` (`KWOTY_DOLADOWANIA_GR`, `kredyty_za_kwote`), `POST /api/platnosci/doladowanie/checkout` |
 | Płatności i faktury przez Stripe, bez przyjmowania danych kart | `backend/nexus/platnosci/klient.py`, `docs/platnosci/README.md` |
 | Działania poza Nexusem dopiero po zatwierdzeniu | `backend/nexus/models/biuro.py` (`PendingAction`), `desktop/src/agent/powershellPolicy.js` |
 
@@ -105,7 +105,7 @@ Zmiana w kodzie wymaga zmiany dokumentu w następujących przypadkach:
 | Nowa tabela w `backend/nexus/models/**` albo nowa kolumna z danymi osobowymi | rozdz. 3 polityki, rejestr czynności, mapa danych |
 | Nowe ciasteczko albo zmiana czasu życia sesji | rozdz. 2 informacji o cookie, rozdz. 8 polityki |
 | Nowy klucz w `localStorage`, `sessionStorage` albo nowy zasobnik `Cache Storage` | rozdz. 3 informacji o cookie |
-| Zmiana cennika kredytów, przydziału w planie albo katalogu pakietów | rozdz. 3, 4 i 8 polityki, rozdz. 5 regulaminu, CZ-13 rejestru, rozdz. 6 mapy danych |
+| Zmiana cennika kredytów, przydziału w planie albo kwot przedłużenia dostępu | rozdz. 3, 4 i 8 polityki, rozdz. 5 regulaminu, CZ-13 rejestru, rozdz. 6 mapy danych |
 | Nowa tabela z `owner_id` albo zmiana zakresu rozdzielenia kont | rozdz. 2 polityki, CZ-5 i rozdz. 5 rejestru |
 | Nowy dostawca zewnętrzny (analityka, wysyłka, magazyn) | rozdz. 6 i 7 polityki, rejestr czynności; analityka wymaga też okna zgody |
 | Zmiana zakresu danych przekazywanych do Claude | rozdz. 5 polityki |

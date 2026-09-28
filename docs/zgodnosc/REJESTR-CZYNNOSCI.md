@@ -216,12 +216,12 @@ założonego w portalu (CZ-1 … CZ-9, CZ-11, CZ-12), tyle że konto ma termin w
 
 | Pozycja | Treść |
 |---|---|
-| Cel | Rozliczenie pracy agenta w jednostkach kupionych przez klienta: przydział z planu i z dokupionego pakietu, naliczenie za wykonany przebieg, zatrzymanie zleceń przy saldzie wyczerpanym oraz odpowiedź na pytanie „za co zeszły mi kredyty” |
+| Cel | Rozliczenie pracy agenta w jednostkach kupionych przez klienta: przydział z planu i z przedłużenia dostępu kwotą, naliczenie za wykonany przebieg, zatrzymanie zleceń przy saldzie wyczerpanym oraz odpowiedź na pytanie „za co zeszły mi kredyty” |
 | Podstawa prawna | art. 6 ust. 1 lit. b RODO — rozliczenie usługi zamówionej przez klienta |
 | Kategorie osób | klienci korzystający z agenta |
 | Kategorie danych | identyfikator konta, saldo, suma przydzielonych i zużytych kredytów; w księdze — zmiana salda, saldo po operacji, powód, opis, identyfikator przebiegu i data |
-| Miejsce w kodzie | tabele `platnosci_kredyty` i `platnosci_kredyty_ruchy` — `backend/nexus/platnosci/kredyty.py`; katalog pakietów `platnosci/pakiety.py`; punkt końcowy `GET /api/platnosci/kredyty` |
-| Odbiorcy | Stripe — wyłącznie w zakresie zapłaty za pakiet albo plan (CZ-7); sama księga kredytów nie wychodzi na zewnątrz |
+| Miejsce w kodzie | tabele `platnosci_kredyty` i `platnosci_kredyty_ruchy` — `backend/nexus/platnosci/kredyty.py` (także kwoty przedłużenia dostępu, `KWOTY_DOLADOWANIA_GR`); punkt końcowy `GET /api/platnosci/kredyty` |
+| Odbiorcy | Stripe — wyłącznie w zakresie zapłaty za plan albo przedłużenie dostępu (CZ-7); sama księga kredytów nie wychodzi na zewnątrz |
 | Przekazanie poza EOG | nie |
 | Termin usunięcia | przez czas prowadzenia konta, a następnie przez okres rozliczenia subskrypcji i przedawnienia roszczeń — księga jest dowodem naliczenia |
 

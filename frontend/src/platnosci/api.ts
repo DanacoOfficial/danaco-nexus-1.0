@@ -151,20 +151,6 @@ export interface KredytyInfo {
   doladowanie: WarunkiDoladowania;
 }
 
-/** Pakiet kredytów do dokupienia poza subskrypcją (jedna płatność). */
-export interface PakietInfo {
-  kod: string;
-  nazwa: string;
-  opis: string;
-  kredyty: number;
-  do_kupienia: boolean;
-}
-
-export interface PakietyInfo {
-  sprzedaz: boolean;
-  pakiety: PakietInfo[];
-}
-
 /** Opis powodu zmiany salda w języku użytkownika. */
 export const POWODY: Record<string, string> = {
   start: "Dostęp na start",

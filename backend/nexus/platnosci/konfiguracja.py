@@ -6,9 +6,9 @@ webhooka ani identyfikatora ceny – cennik wiąże kod planu z ceną Stripe dop
 w środowisku uruchomieniowym.
 
 Zapis zmiennych zbiorczych: ``CENY`` to „pro:miesiac=price_…;pro:rok=price_…”, a ``KWOTY``
-to kwoty brutto w groszach, np. „pro:miesiac=4900;pro:rok=49000”. Ceny pakietów kredytów
-idą tą samą zmienną ``CENY`` pod kluczem „pakiet:<kod>”, np. „pakiet:maly=price_…”, a cena
-miejsca planu z opłatą za użytkownika (Grupa) — pod kluczem „miejsca:<okres>”.
+to kwoty brutto w groszach, np. „pro:miesiac=4900;pro:rok=49000”. Cena miejsca planu z opłatą
+za użytkownika (Grupa) idzie w ``CENY`` pod kluczem „miejsca:<okres>”. Klucz „pakiet:<kod>”
+jest pomijany z ostrzeżeniem w dzienniku — pakiety kredytów wycofano 28.09.2026.
 Klucz tajny konta
 (``sk_…``) i sekret podpisu webhooka (``whsec_…``) podaje się wprost albo w pliku
 o uprawnieniach 600, wskazanym zmienną ``*_PLIK``; plik ma pierwszeństwo. Pusta
@@ -26,14 +26,15 @@ from pathlib import Path
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from nexus.platnosci.pakiety import PAKIETY_WG_KODU, PRZEDROSTEK_PAKIETU
-
 logger = logging.getLogger(__name__)
 
 OKRESY = ("miesiac", "rok")
 #: Pierwszy człon klucza cennika dla ceny miejsca (użytkownika) w planie Grupa. Nie jest planem,
-#: więc ``plan_dla_ceny`` go pomija, tak samo jak pakiety.
+#: więc ``plan_dla_ceny`` go pomija.
 RODZAJ_MIEJSC = "miejsca"
+#: Pierwszy człon klucza pakietów kredytów, wycofanych 28.09.2026. Parser cennika pomija takie
+#: pozycje z ostrzeżeniem, więc stary wpis w środowisku nie wystawi już żadnej ceny.
+RODZAJ_WYCOFANYCH_PAKIETOW = "pakiet"
 API_URL = "https://api.stripe.com/v1"
 
 
@@ -49,11 +50,11 @@ def _wczytaj_sekret(wartosc: str, plik: Path | None) -> str:
 
 
 def _mapa(zapis: str) -> dict[str, str]:
-    """Rozbiera zapis ``plan:okres=wartosc;pakiet:kod=wartosc`` na słownik.
+    """Rozbiera zapis ``plan:okres=wartosc;miejsca:okres=wartosc`` na słownik.
 
-    Cennik prowadzi dwa rodzaje pozycji: subskrypcję planu (``plan:okres``) i pakiet
-    kredytów kupowany jednorazowo (``pakiet:kod``). Rozróżnia je pierwszy człon klucza,
-    bo pakiet nie ma okresu rozliczeniowego.
+    Pierwszy człon klucza to kod planu albo ``miejsca`` (cena miejsca w planie Grupa), drugi —
+    okres rozliczeniowy z ``OKRESY``. Pozycja z innym okresem i klucz wycofanych pakietów
+    kredytów (``pakiet:<kod>``) są pomijane z ostrzeżeniem w dzienniku.
     """
     wynik: dict[str, str] = {}
     for pozycja in zapis.replace("\n", ";").split(";"):
@@ -65,11 +66,14 @@ def _mapa(zapis: str) -> dict[str, str]:
         if ":" not in klucz or not wartosc:
             continue
         rodzaj, druga_czesc = klucz.split(":", 1)
-        if rodzaj == PRZEDROSTEK_PAKIETU:
-            if druga_czesc not in PAKIETY_WG_KODU:
-                logger.warning("Pominięto pozycję cennika %r: nieznany kod pakietu kredytów.", klucz)
-                continue
-        elif druga_czesc not in OKRESY:
+        if rodzaj == RODZAJ_WYCOFANYCH_PAKIETOW:
+            logger.warning(
+                "Pominięto pozycję cennika %r: pakiety kredytów wycofane 28.09.2026, dostęp przedłuża "
+                "się kwotami z cennika. Usuń ją z NEXUS_PLATNOSCI_CENY i NEXUS_PLATNOSCI_KWOTY.",
+                klucz,
+            )
+            continue
+        if druga_czesc not in OKRESY:
             logger.warning("Pominięto pozycję cennika %r: nieznany okres rozliczeniowy.", klucz)
             continue
         wynik[f"{rodzaj}:{druga_czesc}"] = wartosc
@@ -116,7 +120,7 @@ class UstawieniaPlatnosci(BaseSettings):
 
     @property
     def cennik(self) -> dict[str, str]:
-        """Mapa ``plan:okres`` i ``pakiet:kod`` → identyfikator ceny Stripe."""
+        """Mapa ``plan:okres`` (i ``miejsca:okres``) → identyfikator ceny Stripe."""
         return _mapa(self.ceny)
 
     @property
@@ -145,15 +149,14 @@ class UstawieniaPlatnosci(BaseSettings):
     def plan_dla_ceny(self, cena: str) -> tuple[str, str] | None:
         """Odwrotność cennika: plan i okres dla identyfikatora ceny Stripe.
 
-        Pozycje pakietów są pomijane: pakiet nie jest subskrypcją, więc jego cena nigdy
-        nie oznacza planu — inaczej jednorazowa wpłata przestawiłaby konto na plan
-        o nazwie „pakiet”.
+        Pozycje miejsc są pomijane: cena miejsca w planie Grupa nie jest ceną planu, więc nie
+        może przestawić konta na plan o nazwie „miejsca”.
         """
         for klucz, wartosc in self.cennik.items():
             if wartosc != cena:
                 continue
             plan, okres = klucz.split(":", 1)
-            if plan in (PRZEDROSTEK_PAKIETU, RODZAJ_MIEJSC):
+            if plan == RODZAJ_MIEJSC:
                 continue
             return plan, okres
         return None
