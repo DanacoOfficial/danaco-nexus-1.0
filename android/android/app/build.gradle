@@ -7,6 +7,12 @@ def keystoreFile = project.findProperty('nexus.keystore')
 def keystoreProps = new Properties()
 if (keystoreFile != null && file(keystoreFile).isFile()) {
     file(keystoreFile).withInputStream { keystoreProps.load(it) }
+    // -Pnexus.keystoreFile=… wskazuje sam plik klucza i wygrywa ze storeFile z pliku właściwości:
+    // tam stoi ścieżka bezwzględna z chwili generowania, nieaktualna po przeniesieniu katalogu kluczy.
+    def storeFileOverride = project.findProperty('nexus.keystoreFile')
+    if (storeFileOverride) {
+        keystoreProps['storeFile'] = storeFileOverride
+    }
 }
 
 android {

@@ -4,18 +4,24 @@
 #
 #   deploy/kopia-zapasowa.sh [katalog-docelowy]
 #
-# Z innego konta niż danaco-serwis skrypt podnosi się sam przez sudo.
+# Z innego konta niż konto usługi skrypt podnosi się sam przez sudo.
 #
 # Domyślny katalog: dane/kopie. Kopia jest spójna w obrębie bazy (pg_dump w jednej transakcji),
 # pliki i wektory kopiowane są po zrzucie bazy — odtworzenie opisuje rozdz. „Odtworzenie” niżej.
+#
+# Parametry instalacji (opcjonalne; domyślnie obecny serwer): NEXUS_USLUGA_UZYTKOWNIK — konto
+# usługi, NEXUS_DANE — katalog danych usług, ścieżka bezwzględna (run/, qdrant/, app/,
+# claude-profil/, kopie/; domyślnie dane/ w katalogu projektu).
 set -Eeuo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CEL="${1:-$PROJEKT/dane/kopie}"
+USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-serwis}"
+DANE="${NEXUS_DANE:-$PROJEKT/dane}"
+CEL="${1:-$DANE/kopie}"
 POSTGRES="/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin"
 # Biblioteki klienta bazy leżą obok programów klastra — bez tego psql i pg_dump nie startują.
 export LD_LIBRARY_PATH="/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-GNIAZDO="$PROJEKT/dane/run"
+GNIAZDO="$DANE/run"
 ZNACZNIK="$(date -u +%Y%m%dT%H%M%SZ)"
 KATALOG="$CEL/$ZNACZNIK"
 DZIENNIK="$CEL/kopia.log"
@@ -29,11 +35,14 @@ if [[ ! -S "$GNIAZDO/.s.PGSQL.5433" ]]; then
   echo "BŁĄD: klaster PostgreSQL nie działa (brak gniazda w $GNIAZDO)." >&2
   exit 1
 fi
-# Klaster wpuszcza wyłącznie danaco-serwis (peer, deploy/postgres/pg_hba.conf), więc
+# Klaster wpuszcza wyłącznie konto usługi (peer, deploy/postgres/pg_hba.conf), więc
 # z innego konta skrypt podnosi się sam — tak samo jak deploy/nexus-cli.sh.
-if [[ "$(id -un)" != "danaco-serwis" ]]; then
-  # sudo czyści środowisko, więc ustawienie liczby dni przekazujemy wprost.
-  exec sudo -u danaco-serwis env "NEXUS_KOPIE_DNI=${NEXUS_KOPIE_DNI:-14}" "${BASH_SOURCE[0]}" "$@"
+if [[ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]]; then
+  # sudo czyści środowisko, więc ustawienie liczby dni i podane parametry przekazujemy wprost.
+  exec sudo -u "$USLUGA_UZYTKOWNIK" env "NEXUS_KOPIE_DNI=${NEXUS_KOPIE_DNI:-14}" \
+    ${NEXUS_USLUGA_UZYTKOWNIK:+"NEXUS_USLUGA_UZYTKOWNIK=$NEXUS_USLUGA_UZYTKOWNIK"} \
+    ${NEXUS_DANE:+"NEXUS_DANE=$NEXUS_DANE"} \
+    "${BASH_SOURCE[0]}" "$@"
 fi
 
 echo "-- bazy danych"
@@ -56,14 +65,14 @@ done
 "$POSTGRES/pg_dumpall" -h "$GNIAZDO" -p 5433 --globals-only > "$KATALOG/role-i-uprawnienia.sql"
 
 echo "-- pliki użytkownika"
-if [[ -d "$PROJEKT/dane/app/files" ]]; then
-  tar --create --zstd --file "$KATALOG/pliki.tar.zst" -C "$PROJEKT/dane/app" files
+if [[ -d "$DANE/app/files" ]]; then
+  tar --create --zstd --file "$KATALOG/pliki.tar.zst" -C "$DANE/app" files
   echo "   pliki: $(du -h "$KATALOG/pliki.tar.zst" | cut -f1)"
 fi
 
 echo "-- wektory bazy wiedzy"
-if [[ -d "$PROJEKT/dane/qdrant/storage" ]]; then
-  tar --create --zstd --file "$KATALOG/qdrant.tar.zst" -C "$PROJEKT/dane/qdrant" storage
+if [[ -d "$DANE/qdrant/storage" ]]; then
+  tar --create --zstd --file "$KATALOG/qdrant.tar.zst" -C "$DANE/qdrant" storage
   echo "   qdrant: $(du -h "$KATALOG/qdrant.tar.zst" | cut -f1)"
 fi
 
@@ -110,15 +119,18 @@ echo "-- sekrety i konfiguracja"
 # Wykaz jest wyliczony, nie zgadywany: każdy plik z sekretem w dane/app ma prawa 600.
 # Klucz podpisu Androida jest tu najważniejszy: bez niego nowej wersji aplikacji nie da się
 # zainstalować jako aktualizacji na telefonach, które mają już poprzednią.
+# Pliki z katalogu danych trafiają do archiwum pod jego nazwą (dane/app/…), gdziekolwiek leży.
+NAZWA_DANYCH="$(basename "$DANE")"
 tar --create --zstd --preserve-permissions --file "$KATALOG/sekrety.tar.zst" \
   -C "$PROJEKT" --ignore-failed-read \
   .env \
-  dane/app/google-api-key \
-  dane/app/chmura-token \
-  dane/app/poczta.json \
-  dane/app/vapid \
-  dane/app/android-keystore \
-  dane/claude-profil 2>/dev/null || true
+  -C "$(dirname "$DANE")" \
+  "$NAZWA_DANYCH/app/google-api-key" \
+  "$NAZWA_DANYCH/app/chmura-token" \
+  "$NAZWA_DANYCH/app/poczta.json" \
+  "$NAZWA_DANYCH/app/vapid" \
+  "$NAZWA_DANYCH/app/android-keystore" \
+  "$NAZWA_DANYCH/claude-profil" 2>/dev/null || true
 chmod 600 "$KATALOG/sekrety.tar.zst" 2>/dev/null || true
 
 echo "-- suma kontrolna"
