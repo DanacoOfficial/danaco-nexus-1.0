@@ -42,7 +42,7 @@ przeglądarka (Windows, Android, iPhone, tablet)
 
 Agent nie korzysta z API Anthropic. Każde zadanie uruchamia Claude Code CLI
 (`claude -p --output-format stream-json`) na subskrypcji konta Claude (token OAuth
-w profilu projektu). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
+w profilu projektu, 4 konta przypisane dla dnaharnowicz@danaco-group.pl, dnaharnowicz@danacogroup.com.pl, support@danaco-group.pl, support@danaco-core.pl). Proces CLI startuje w osobnej przestrzeni montowań (`bwrap`):
 widzi przestrzeń użytkownika i łańcuch narzędzi serwera, nie widzi kodu Nexusa ani
 pozostałych projektów na dysku. Narzędzia Nexusa dostarcza serwer MCP — uruchamiany
 **poza** piaskownicą, bo potrzebuje kodu i bazy, i dostępny dla CLI przez gniazdo
@@ -55,7 +55,7 @@ wyłączone poza trybem Kod. Kontekst rozmowy utrzymuje sesja CLI – pierwsze z
 | `frontend/` | Aplikacja PWA (React, TypeScript, Vite, Tailwind CSS): rozmowa z asystentem, załączniki (przycisk, przeciąganie, wklejanie), podgląd i pobieranie wyników, strumieniowanie odpowiedzi; instalowana na Androidzie, iPhonie i Windows. |
 | `backend/nexus/api` | API: logowanie administratora, rozmowy, pliki, zadania i strumień zdarzeń SSE. |
 | `backend/nexus/worker.py` | Proces roboczy: pobiera zadania z kolejki (`FOR UPDATE SKIP LOCKED`) i uruchamia dla nich agenta. |
-| `backend/nexus/agent` | Przebieg agenta przez Claude Code CLI: `claude-opus-5` (zapasowy `claude-sonnet-5`), strumień `stream-json` tłumaczony na zdarzenia interfejsu, historię i rejestr wywołań narzędzi; anulowanie kończy całą grupę procesów. |
+| `backend/nexus/agent` | Przebieg agenta przez Claude Code CLI: `claude-opus-5.5` (zapasowy `claude-sonnet-5`), strumień `stream-json` tłumaczony na zdarzenia interfejsu, historię i rejestr wywołań narzędzi; anulowanie kończy całą grupę procesów. |
 | `backend/nexus/events.py` | Powiadomienia o zdarzeniach zadań przez Redis (Valkey) – strumień SSE bez odpytywania bazy. |
 | `backend/nexus/mcp_server.py` | Serwer MCP (stdio) z narzędziami Nexusa; pliki wynikowe zapisuje w magazynie, postęp w zdarzeniach zadania. |
 | `backend/nexus/tools` | Narzędzia wywoływane przez Claude (tabela niżej). |
@@ -261,7 +261,7 @@ zakłada klaster PostgreSQL i bazę `nexus`, podłącza jednostki systemd z
 | `danaco-nexus-valkey` | Redis (Valkey): zdarzenia zadań Nexusa, pamięć podręczna i blokady chmury |
 | `danaco-nexus.target` | wszystkie powyższe razem |
 
-Usługi działają jako `danaco-serwis:danaco-user` z zabezpieczeniami systemd
+Usługi działają jako `danaco-nexus` z zabezpieczeniami systemd
 (`ProtectSystem=strict`, `ProtectHome`, `NoNewPrivileges`, zapis tylko do `dane/`).
 
 **Nowy serwer.** `NEXUS_UKLAD=nowy deploy/instalacja.sh` (bez tej zmiennej skrypt robi to
@@ -571,6 +571,6 @@ Dokumentacja techniczna poza warstwą projektową:
 - agent działa przez Claude Code CLI z białą listą narzędzi (tylko serwer MCP Nexusa
   i ToolSearch); wbudowane narzędzia CLI (powłoka, pliki, sieć) są zakazane, a klucz
   API nie jest przekazywany do procesu CLI,
-- token OAuth leży w profilu projektu z prawami `600` (właściciel `danaco-serwis`),
+- token OAuth leży w profilu projektu z prawami `600` (właściciel `danaco-nexus`),
 - API i usługi pomocnicze nasłuchują wyłącznie na pętli zwrotnej hosta; PostgreSQL
   tylko na gnieździe uniksowym z uwierzytelnianiem peer.
