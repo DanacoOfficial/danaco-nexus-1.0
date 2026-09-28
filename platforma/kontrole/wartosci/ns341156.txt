@@ -1,0 +1,7 @@
+# Wartości szablonów (deploy/serwer/renderuj.py) dla serwera ns341156 (danaco-nexus):
+# aplikacja w /danaco/nexus/aplikacja/{produkcja,przedsionek}, usługi pomocnicze wspólne.
+
+# Konto usług Nexusa: systemowe i rola PostgreSQL logowana przez peer.
+KONTO=danaco-nexus
+# Katalog danych usług pomocniczych produkcji, z których korzysta też przedsionek.
+DANE=/danaco/nexus/aplikacja/produkcja/dane
