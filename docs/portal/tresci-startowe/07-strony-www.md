@@ -3,6 +3,7 @@ seo_tytul: Moduł Strony: strona WWW pod adresem Nexusa — Danaco Nexus
 seo_opis: Opis modułu Strony: nowa strona z opisu, poprawki w rozmowie, podgląd na telefonie, wersje, pliki strony i publikacja pod adresem Nexusa.
 zajawka: Ekrany modułu Strony: formularz nowej strony, rozmowa i podgląd, wersje i pliki strony, publikacja i jej wycofanie.
 znaczniki: strony www, publikacja
+autor: Dariusz Naharnowicz
 ---
 # Moduł Strony: strona WWW pod adresem Nexusa
 

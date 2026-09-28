@@ -3,6 +3,7 @@ seo_tytul: Aplikacje, urządzenia i zgody w Nexusie — Danaco Nexus
 seo_opis: Moduł Sprzęt: łączenie telefonu, Nexus Desktop i dodatku do przeglądarki, klucze urządzeń, powiadomienia oraz to, co Nexus może zrobić bez pytania.
 zajawka: Łączenie urządzeń kluczem, aplikacje do pobrania, cofanie kluczy, powiadomienia i zgody: co Nexus robi sam, a co czeka na Twój przycisk.
 znaczniki: urządzenia, zgody, bezpieczeństwo
+autor: Dariusz Naharnowicz
 ---
 # Urządzenia i zgody
 

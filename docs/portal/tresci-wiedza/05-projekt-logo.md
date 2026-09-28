@@ -3,6 +3,7 @@ seo_tytul: Logo z opisu: jak zlecić projekt znaku — Danaco Nexus
 seo_opis: Jak zlecić projekt logo w rozmowie: co podać, jak pracować na wariantach, o które wersje poprosić i co daje plik SVG. Znak w PNG, SVG i PDF.
 zajawka: Logo zaprojektowane od zera z opisu firmy: informacje do zlecenia, warianty, wersje znaku, plik wektorowy i prawa do projektu.
 znaczniki: logo, grafika, projekt
+autor: Dariusz Naharnowicz
 ---
 # Jak zlecić projekt logo
 

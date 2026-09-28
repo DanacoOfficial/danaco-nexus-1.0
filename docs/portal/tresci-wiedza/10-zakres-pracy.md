@@ -3,6 +3,7 @@ seo_tytul: Co Nexus robi sam, a co po Twojej zgodzie — Danaco Nexus
 seo_opis: Które działania Nexus wykonuje bez pytania, które czekają na Twój przycisk, co wymaga osobnej zgody i czego Nexus nie zrobi. Granice agenta wprost.
 zajawka: Trzy zakresy pracy agenta: bez pytania, na Twoje zatwierdzenie i poza zakresem — oraz to, gdzie dane wychodzą poza serwer.
 znaczniki: zgody, bezpieczeństwo, agent
+autor: Dariusz Naharnowicz
 ---
 # Co Nexus robi sam, co po zatwierdzeniu, a co zostaje Tobie
 

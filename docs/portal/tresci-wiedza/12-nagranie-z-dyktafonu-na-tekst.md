@@ -3,6 +3,7 @@ seo_tytul: Transkrypcja nagrania z dyktafonu na tekst — Danaco Nexus
 seo_opis: Jak zamienić nagranie z dyktafonu albo telefonu w tekst po polsku: jakie pliki, jak nagrywać i co dostajesz — tekst, notatkę albo napisy.
 zajawka: Nagranie z dyktafonu albo telefonu zamienisz w tekst po polsku jednym poleceniem. Co przygotować, jak nagrywać i jaką postać może mieć wynik.
 znaczniki: transkrypcja, nagrania
+autor: Dariusz Naharnowicz
 ---
 # Jak przepisać nagranie z dyktafonu na tekst
 

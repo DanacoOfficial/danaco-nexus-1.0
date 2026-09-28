@@ -3,6 +3,7 @@ seo_tytul: Asystent AI bez rejestracji: konto próbne — Danaco Nexus
 seo_opis: Pełna aplikacja na koncie próbnym: bez rejestracji, karty i instalacji. Zleć jedno własne zadanie i odbierz plik, zanim wybierzesz plan.
 zajawka: Pełna aplikacja Danaco Nexus na koncie próbnym — bez rejestracji, bez karty i bez instalacji. Co warto sprawdzić i jak długo trwa konto próbne.
 znaczniki: konto próbne, bez rejestracji
+autor: Dariusz Naharnowicz
 ---
 # Konto próbne: pełna aplikacja bez rejestracji
 

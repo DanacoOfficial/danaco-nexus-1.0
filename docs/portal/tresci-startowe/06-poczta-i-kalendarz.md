@@ -3,6 +3,7 @@ seo_tytul: Moduły Poczta i Kalendarz: opis ekranów — Danaco Nexus
 seo_opis: Opis modułów Poczta i Kalendarz: skrzynki, foldery, odpowiedzi przygotowane przez Nexusa, wydarzenia, planowanie i synchronizacja z telefonem.
 zajawka: Ekrany modułów Poczta i Kalendarz: podłączenie skrzynki, praca w skrzynce, odpowiedzi z Nexusem, wydarzenia i synchronizacja z telefonem.
 znaczniki: poczta, kalendarz
+autor: Dariusz Naharnowicz
 ---
 # Moduły Poczta i Kalendarz: opis ekranów
 

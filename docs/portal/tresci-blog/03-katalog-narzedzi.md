@@ -3,6 +3,7 @@ seo_tytul: Katalog narzędzi AI: co Nexus zrobi za Ciebie — Danaco Nexus
 seo_opis: Wykaz zadań, które Nexus wykonuje za Ciebie: OCR skanów, transkrypcja nagrań, tłumaczenie dokumentów, grafika i strony WWW — z przykładem przy każdym.
 zajawka: Pełny wykaz narzędzi, po które Nexus sięga w Twoim imieniu, podzielony na dziedziny, z opisem i przykładem użycia przy każdej pozycji.
 znaczniki: narzędzia, katalog
+autor: Dariusz Naharnowicz
 ---
 # Katalog narzędzi agenta otwarty w portalu
 

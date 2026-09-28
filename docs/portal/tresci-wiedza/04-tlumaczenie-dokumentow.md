@@ -3,6 +3,7 @@ seo_tytul: Tłumaczenie PDF i DOCX z zachowaniem układu — Danaco Nexus
 seo_opis: Przetłumacz umowę lub instrukcję w DOCX, PPTX albo PDF tak, by tabele, numeracja i podpisy zostały na miejscu. Kiedy potrzebny jest tłumacz przysięgły.
 zajawka: Tłumaczenie dokumentu z zachowaniem układu: polecenie, terminologia, zakres przekładu, sprawdzenie przed podpisem i granice — bez tłumaczeń uwierzytelnionych.
 znaczniki: tłumaczenie, dokumenty, PDF
+autor: Dariusz Naharnowicz
 ---
 # Jak przetłumaczyć umowę z zachowaniem układu
 

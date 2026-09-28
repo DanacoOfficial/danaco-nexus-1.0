@@ -3,6 +3,7 @@ seo_tytul: Jak przetłumaczyć PDF z angielskiego na polski — Danaco Nexus
 seo_opis: PDF z angielskiego na polski z zachowanym układem tabel, numeracji i podpisów. Co z PDF-em ze skanu i kiedy potrzebny jest tłumacz przysięgły.
 zajawka: Przekład PDF, DOCX i PPTX z angielskiego na polski bez rozbierania dokumentu na kawałki. Tekst cyfrowy i skan, terminologia, sprawdzenie i granice.
 znaczniki: tłumaczenie, PDF, dokumenty
+autor: Dariusz Naharnowicz
 ---
 # Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu
 

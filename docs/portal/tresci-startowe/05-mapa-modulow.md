@@ -3,6 +3,7 @@ seo_tytul: Gdzie co jest w Nexusie: mapa modułów — Danaco Nexus
 seo_opis: Czat, Pliki, Chmura, Wiedza, Poczta, Kalendarz, Obrazy, Studio, Strony, Tłumacz i pozostałe moduły Danaco Nexus — do czego służy każdy z nich.
 zajawka: Przewodnik po modułach Nexusa: rozmowa, Twoje rzeczy, biuro, tworzenie, praca i ustawienia — co znajdziesz pod każdą pozycją paska.
 znaczniki: moduły, nawigacja
+autor: Dariusz Naharnowicz
 ---
 # Co gdzie znajdziesz
 

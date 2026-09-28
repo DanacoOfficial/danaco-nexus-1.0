@@ -3,6 +3,7 @@ seo_tytul: Jak zlecać zadania w oknie czatu Nexusa — Danaco Nexus
 seo_opis: Gdzie wpisać zlecenie, jak dołączyć pliki, co Nexus robi sam, jak przerwać pracę, dyktować i korzystać z palety poleceń. Opis okna czatu.
 zajawka: Pole wiadomości, dołączanie plików, zadania równoległe, przerwanie pracy, dyktowanie i paleta poleceń — opis okna, w którym zlecasz pracę.
 znaczniki: czat, zadania, polecenia
+autor: Dariusz Naharnowicz
 ---
 # Jak zlecać zadania
 

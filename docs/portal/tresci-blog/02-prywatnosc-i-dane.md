@@ -3,6 +3,7 @@ seo_tytul: Prywatność w Nexusie: gdzie leżą Twoje pliki — Danaco Nexus
 seo_opis: Gdzie są konto, rozmowy i pliki, co wychodzi poza serwer przy zadaniu, jak długo trzymamy dane i jak je usunąć. Streszczenie zasad Danaco Nexus.
 zajawka: Co zostaje na serwerze, co trafia do modelu przy wykonaniu zadania, które funkcje dotykają danych osób trzecich i jak usunąć konto.
 znaczniki: prywatność, bezpieczeństwo, dane
+autor: Dariusz Naharnowicz
 ---
 # Prywatność w Nexusie: gdzie leżą Twoje pliki
 

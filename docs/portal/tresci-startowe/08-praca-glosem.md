@@ -3,6 +3,7 @@ seo_tytul: Dyktowanie i rozmowa głosowa w Nexusie — Danaco Nexus
 seo_opis: Jak podyktować wiadomość i prowadzić z Nexusem rozmowę na głos na komputerze i w telefonie, jak wybrać głos i co zrobić, gdy mikrofon nie działa.
 zajawka: Dyktowanie wiadomości, rozmowa głosowa, wybór głosu i najczęstsze przyczyny, dla których mikrofon nie rusza.
 znaczniki: głos, dyktowanie
+autor: Dariusz Naharnowicz
 ---
 # Praca głosem
 

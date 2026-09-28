@@ -3,6 +3,7 @@ seo_tytul: Agent AI: co to jest i czym różni się od czatu — Danaco Nexus
 seo_opis: Agent AI nie tylko odpowiada, ale wykonuje zadanie narzędziami i oddaje plik. Czym różni się od czatu z AI, kiedy się przydaje i gdzie ma granice.
 zajawka: Czat z AI odpowiada tekstem, agent AI wykonuje zadanie do końca: dobiera narzędzia, pracuje na plikach i oddaje wynik. Różnice, zastosowania i granice.
 znaczniki: agent AI, pojęcia
+autor: Dariusz Naharnowicz
 ---
 # Agent AI — co to jest i czym różni się od czatu
 

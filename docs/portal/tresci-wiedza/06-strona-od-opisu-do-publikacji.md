@@ -3,6 +3,7 @@ seo_tytul: Strona firmowa z opisu: budowa i publikacja — Danaco Nexus
 seo_opis: Jak zbudować stronę firmową z opisu w rozmowie: od czego zacząć, jakie treści dołączyć, jak poprawiać szkic i co sprawdzić przed publikacją.
 zajawka: Strona internetowa z opisu: cel strony, treść i zdjęcia, poprawki na szkicu, wersje, publikacja i kontrola przed pokazaniem jej innym.
 znaczniki: strony www, strona firmowa
+autor: Dariusz Naharnowicz
 ---
 # Jak zbudować i opublikować stronę
 

@@ -3,6 +3,7 @@ seo_tytul: Transkrypcja spotkania: z nagrania notatka — Danaco Nexus
 seo_opis: Z nagrania audio lub wideo powstaje zapis ze znacznikami czasu, notatka z ustaleniami, lista zadań i napisy SRT. Zobacz przykładowe polecenie.
 zajawka: Transkrypcja nagrania ze spotkania po polsku: jakie pliki przyjmuje Nexus, jak napisać polecenie i co dostajesz — zapis, notatkę, zadania i napisy.
 znaczniki: transkrypcja, nagrania, notatki
+autor: Dariusz Naharnowicz
 ---
 # Jak spisać nagranie ze spotkania
 

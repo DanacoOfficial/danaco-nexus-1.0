@@ -3,6 +3,7 @@ seo_tytul: Plany Osobisty, Pro i Grupa: czym się różnią — Danaco Nexus
 seo_opis: Zakres pracy, miejsce na pliki, zadania naraz, wersje i synchronizacja — sześć różnic między planami Danaco Nexus i to, jak liczy się rozliczenie.
 zajawka: Nexus ma trzy plany: Osobisty, Pro i Grupa. Czym się różnią, na czym opiera się rozliczenie i jak zmienić plan.
 znaczniki: plany, cennik
+autor: Dariusz Naharnowicz
 ---
 # Trzy plany Nexusa i co je różni
 
