@@ -90,6 +90,13 @@ zwalnia miejsce dopiero wtedy, gdy zniknie ostatnie dowiązanie — i o to chodz
 
 ## Cofnięcie
 
+**Co cofa, a czego nie.** `cofnij.sh` cofa wyłącznie kod produkcji: przestawia dowiązanie
+i restartuje `danaco-nexus-api` oraz `danaco-nexus-worker`; przedsionka nie rusza. Nie cofa
+konfiguracji (jednostki czytają pliki `*.env` spoza wydania), bazy ani jej schematu, danych,
+jednostek systemd ani materiałów portalu, które mieszkają w bazie. Zależności Pythona cofa
+tylko w układzie ns341156, gdzie każda wersja ma własne `.venv`; w układzie repozytorium
+wszystkie wydania dzielą `.venv` repozytorium.
+
 Promocja zapisuje poprzedni znacznik w `wydania/POPRZEDNIA-PRODUKCJA`. `cofnij.sh` bez
 argumentu wraca właśnie tam; z argumentem — do dowolnego wydania z `wydania/wersje`.
 Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekundy i nie
@@ -109,8 +116,13 @@ którego nie ma, dziennik jest już tylko śladem.
 ## Hasło do przedsionka
 
 Caddy czyta je z `/etc/danaco/przedsionek-haslo` (wiersz `<login> <hasz bcrypt>`;
-hasz robi `caddy hash-password`). Bez tego pliku host `test.danaco-nexus.pl` się nie
-podniesie — to celowe: przedsionek nigdy nie ma stać otworem.
+hasz robi `caddy hash-password`), wstawiając plik dyrektywą `import` w witrynie
+`test.danaco-nexus.pl` (`deploy/caddy/danaco-nexus.caddy`). Brak tego pliku nie wyłącza
+samego przedsionka, tylko **całą konfigurację Caddy**: `import` nieistniejącego pliku to
+błąd wczytania konfiguracji, więc `caddy validate` i `reload` kończą się błędem, a przy starcie usługa nie
+podnosi żadnej witryny, także `danaco-nexus.pl`. Plik musi więc istnieć, zanim witryna
+trafi do konfiguracji Caddy. Hasło jest obowiązkowe celowo: przedsionek nigdy nie ma stać
+otworem.
 
 ## Usługi przedsionka
 
@@ -130,11 +142,17 @@ ekranie. Obie jednostki należą do `danaco-nexus.target`; stan sprawdza
 
 Wydanie wnosi kod, nie treść: blog, centrum wiedzy i dokumentacja mieszkają w bazie i
 przeżywają wymianę wydania. Materiały przygotowane w repozytorium wczytuje osobne
-polecenie — uruchamiane w środowisku, którego dotyczy (`przedsionek.env` albo `.env`):
+polecenie — uruchamiane w środowisku, którego dotyczy:
 
 ```
-deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe
+deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe                 # produkcja
+deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog docs/portal/tresci-startowe   # przedsionek
 ```
+
+`nexus-cli.sh` uruchamia kod wersji, na której stoi etap (`wydania/produkcja` albo
+`wydania/przedsionek`), z konfiguracją `.env` i `deploy/wydania/<etap>.env` — nie kod drzewa
+roboczego, bo polecenia zakładają schemat bazy. Gdy etap nie ma wersji, polecenie kończy się
+błędem. Ścieżki w argumentach (`--katalog docs/...`) liczą się od korzenia repozytorium.
 
 Domyślnie powstają szkice, `--opublikuj` publikuje od razu, a powtórne wczytanie nadpisuje
 pozycję o tym samym adresie. Szczegóły: `docs/portal/tresci-startowe/README.md`.
