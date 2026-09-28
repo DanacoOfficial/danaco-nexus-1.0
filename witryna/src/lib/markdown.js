@@ -5,6 +5,28 @@
 // kotwice z polskich liter, a tabele opakowanie przewijane w poziomie na wąskim ekranie.
 import { Marked } from "marked";
 import sanitizeHtml from "sanitize-html";
+import mapaPrzekierowan from "../dane/przekierowania.json" with { type: "json" };
+import witryna from "../dane/witryna.json" with { type: "json" };
+
+// Treści portalu pisane są pod aplikację: odnośniki /portal/cennik, /wyprobuj… działają tam, ale nie
+// w witrynie. Adres przeniesiony (src/dane/przekierowania.json) dostaje od razu stronę docelową —
+// odnośnik wewnętrzny bez przekierowania — a ścieżka aplikacji pełny adres aplikacji z witryna.json.
+const PRZENIESIONE = new Map(mapaPrzekierowan.przekierowania.map(({ z, do: cel }) => [z, cel]));
+const SCIEZKI_APLIKACJI = ["/wyprobuj", "/zaloguj", "/czat", "/m/", "/c/", "/portal/konto", "/portal/panel", "/portal/admin", "/portal/szukaj", "/pobierz/"];
+const ADRES_APLIKACJI = witryna.aplikacja.adres.replace(/\/+$/, "");
+
+/** Odnośnik z treści aplikacji w postaci właściwej dla witryny. */
+export function odnosnikWitryny(href) {
+  if (!href?.startsWith("/") || href.startsWith("//")) return href;
+  const [, sciezka, reszta] = href.match(/^([^?#]*)(.*)$/);
+  const bez = sciezka.length > 1 ? sciezka.replace(/\/+$/, "") : sciezka;
+  if (PRZENIESIONE.has(bez)) {
+    const cel = PRZENIESIONE.get(bez);
+    return cel.includes("#") ? cel : cel + reszta;
+  }
+  const aplikacji = SCIEZKI_APLIKACJI.some((s) => (s.endsWith("/") ? bez.startsWith(s) : bez === s || bez.startsWith(`${s}/`)));
+  return aplikacji ? `${ADRES_APLIKACJI}${href}` : href;
+}
 
 const ZNAKI = { ą: "a", ć: "c", ę: "e", ł: "l", ń: "n", ó: "o", ś: "s", ź: "z", ż: "z" };
 
@@ -65,7 +87,8 @@ const OPCJE_CZYSZCZENIA = {
   allowProtocolRelative: false,
   transformTags: {
     img: (tagName, attribs) => ({ tagName, attribs: { ...attribs, loading: "lazy", decoding: "async" } }),
-    a: (tagName, attribs) => {
+    a: (tagName, { ...attribs }) => {
+      attribs.href = odnosnikWitryny(attribs.href);
       const zewnetrzny = /^https?:\/\//.test(attribs.href ?? "") && !/^https:\/\/(www\.)?danaco-nexus\.pl(\/|$)/.test(attribs.href);
       return { tagName, attribs: zewnetrzny ? { ...attribs, rel: "noopener" } : attribs };
     },
