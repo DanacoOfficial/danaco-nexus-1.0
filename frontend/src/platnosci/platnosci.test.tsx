@@ -13,6 +13,7 @@ import {
   oszczednoscRoczna,
   planBiezacy,
   platnosciApi,
+  wyliczenieKwot,
   type CennikInfo,
   type FakturaInfo,
   type KredytyInfo,
@@ -152,6 +153,13 @@ describe("pomocnicze funkcje sprzedaży", () => {
     const zwykle = (wartosc: number) => kwota(wartosc).replace(/ /g, " ");
     expect(zwykle(4900)).toBe("49 zł");
     expect(zwykle(4999)).toBe("49,99 zł");
+  });
+
+  it("wylicza kwoty doładowania jednym zdaniem", () => {
+    const zwykle = (wartosc: string) => wartosc.replace(/[\u00a0\u202f]/g, " ");
+    expect(zwykle(wyliczenieKwot([2000, 5000, 10_000, 15_000, 20_000]))).toBe("20, 50, 100, 150 albo 200 zł");
+    expect(zwykle(wyliczenieKwot([2000]))).toBe("20 zł");
+    expect(wyliczenieKwot([])).toBe("");
   });
 
   it("liczy korzyść z płatności rocznej", () => {

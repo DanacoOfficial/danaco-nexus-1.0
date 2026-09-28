@@ -9,11 +9,11 @@ są w każdym te same.
 ## Sześć różnic między planami
 
 **Zakres pracy.** Plan Osobisty wystarcza na pracę od czasu do czasu. Pro daje
-dziesięciokrotnie większy zakres, na codzienną pracę z Nexusem. W Grupie zakres jest
+pięciokrotnie większy zakres, na codzienną pracę z Nexusem. W Grupie zakres jest
 wspólny dla całej grupy.
 
-**Miejsce.** Przestrzeń na pliki konta to 1 GB w planie Osobistym, 2 GB w Pro, 10 GB
-w Grupie. Liczą się do niej także pliki dołączone do rozmowy z chmury. Wiadomości
+**Miejsce.** Przestrzeń na pliki konta to 1 GB w planie Osobistym, 2 GB w Pro i 2 GB
+wspólne dla całej Grupy. Liczą się do niej także pliki dołączone do rozmowy z chmury. Wiadomości
 z podłączonych skrzynek zostają u dostawcy i jej nie zajmują; skrzynka @nexus.mail.pl,
 gdy ruszy, będzie się do niej liczyć. Archiwum skanów zapełnia ją szybciej niż dokumenty
 tekstowe.

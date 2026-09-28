@@ -86,6 +86,8 @@ export interface CennikPubliczny {
   waluta: string;
   sprzedaz_aktywna: boolean;
   plany: PlanInfo[];
+  /** Kwoty przedłużenia dostępu w groszach — tylko te przyjmuje kasa. */
+  doladowania_gr?: number[];
 }
 
 export interface CennikInfo extends CennikPubliczny {
@@ -382,4 +384,13 @@ export function dopisekMiejsc(plan: PlanInfo, okres: Okres, waluta: string = WAL
   const groszy = okres === "rok" ? (plan.cena_miejsca_rok_gr ?? 0) : (plan.cena_miejsca_miesiac_gr ?? 0);
   if (groszy <= 0) return "";
   return `+ ${kwota(groszy, waluta)} za osobę (min. ${plan.miejsca_min ?? 2})`;
+}
+
+/** Kwoty w jednym zdaniu, np. „20, 50, 100, 150 albo 200 zł”; pusta lista daje pusty napis. */
+export function wyliczenieKwot(groszy: readonly number[], waluta: string = WALUTA_DOMYSLNA): string {
+  if (groszy.length === 0) return "";
+  const ostatnia = kwota(groszy[groszy.length - 1], waluta);
+  if (groszy.length === 1) return ostatnia;
+  const liczby = groszy.slice(0, -1).map((gr) => (gr / 100).toLocaleString("pl-PL"));
+  return `${liczby.join(", ")} albo ${ostatnia}`;
 }

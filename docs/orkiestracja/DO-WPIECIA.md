@@ -136,11 +136,11 @@ już bezpłatny.
 
 | | Okres próbny (7 dni) | Osobisty | Pro | Grupa |
 |---|---|---|---|---|
-| Przestrzeń (pliki + poczta) | 100 MB | 1 GB | 2 GB | 10 GB |
+| Przestrzeń (pliki + poczta) | 100 MB | 1 GB | 2 GB | 2 GB |
 | Skrzynki pocztowe | brak | 1 | 10 | 10 |
 | Wersje plików | nie | nie | tak | tak |
 | Synchronizacja z komputerem | nie | tak | tak | tak |
-| Kredyty na okres | 300 | 2 000 | 20 000 | 60 000 |
+| Kredyty na okres | 300 | 4 000 | 20 000 | 20 000 |
 | Zadania naraz | 1 | 1 | 4 | 8 |
 | Automatyzacje | 0 | 0 | 20 | 100 |
 | Konta w zespole | 1 | 1 | 1 | 5 |
