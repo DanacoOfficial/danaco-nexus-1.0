@@ -10,6 +10,7 @@ import uuid
 import zipfile
 from datetime import timedelta
 
+import pytest
 from biuro_pomoc import MailServer, raw_message
 from skrzynki_pomoc import (  # noqa: F401
     DOMENA,
@@ -438,3 +439,35 @@ async def test_usuniecie_i_wstrzymanie_zdejmuja_z_listy(
     await uzgodnij(settings, ustawienia, database, klient)
 
     assert atrapa.klucze_listy("nowe-skrzynki") == []
+
+
+async def test_nieudane_cofniecie_zalozenia_zostawia_wiersz_do_uzgodnienia(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner = await konto_portalu(database)
+
+    def zapis_i_awaria_serwera(*_argumenty: object) -> None:
+        # Plik kont Poczty się nie zapisał, a zaraz potem serwer poczty przestał odpowiadać.
+        atrapa.awaria = "polaczenie"
+        raise OSError("Brak miejsca na dysku")
+
+    monkeypatch.setattr(uslugi, "podepnij_w_poczcie", zapis_i_awaria_serwera)
+    with pytest.raises(uslugi.BladSkrzynki) as odmowa:
+        await uslugi.zaloz(settings, ustawienia, database, klient, owner, "zenon")
+
+    assert odmowa.value.status == 500
+    wiersz = await _jedyna(database, owner)
+    assert wiersz.stan == STAN_ZAKLADANA and wiersz.blad.startswith("cofnięcie")
+    assert atrapa.konto_adresu("zenon@nexus.mail.pl") is not None, "konto bez znanego hasła zostało"
+
+    atrapa.awaria = ""
+    wynik = await uzgodnij(settings, ustawienia, database, klient, utcnow() + timedelta(minutes=20))
+
+    assert wynik["cofniete"] == 1
+    assert atrapa.konto_adresu("zenon@nexus.mail.pl") is None
+    assert await uslugi.skrzynki_konta(database, owner) == []

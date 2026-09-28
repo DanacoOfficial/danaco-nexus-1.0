@@ -267,22 +267,6 @@ async def zapisz_pomiar(database: Database, identyfikator: uuid.UUID, konto: Kon
             rekord.pomiar_at = utcnow()
 
 
-async def wyrownaj_limit(
-    database: Database, klient: KlientSerweraPoczty, skrzynka: Skrzynka, limit: int
-) -> bool:
-    """Ustawia na serwerze limit skrzynki wynikający z planu; ``True``, gdy się zmienił."""
-    if skrzynka.limit_bajtow == limit:
-        return False
-    await klient.ustaw_limit(skrzynka.stalwart_id, limit)
-    async with database.session() as session:
-        rekord = await session.get(Skrzynka, skrzynka.id)
-        if rekord is not None:
-            rekord.limit_bajtow = limit
-            rekord.updated_at = utcnow()
-    skrzynka.limit_bajtow = limit
-    return True
-
-
 async def odswiez_uzycie(database: Database, klient: KlientSerweraPoczty, owner: uuid.UUID) -> None:
     """Pobiera zajętość skrzynek konta z serwera poczty (przy otwarciu ekranu skrzynek).
 
@@ -472,8 +456,16 @@ async def zaloz(
             try:
                 await klient.usun_konto(stalwart_id)
             except BladSerweraPoczty as blad_serwera:
+                # Konto zostało na serwerze i przyjmuje pocztę, a hasła nikt nie zna. Wiersz
+                # „zakladana” zostaje, żeby uzgodnienie (``_dokoncz_zakladanie``) je skasowało.
                 logger.error("Nie udało się cofnąć konta %s na serwerze poczty: %s", adres, blad_serwera)
-            await _usun_wiersz(database, skrzynka.id)
+                async with database.session() as session:
+                    zostaje = await session.get(Skrzynka, skrzynka.id)
+                    if zostaje is not None:
+                        zostaje.blad = f"cofnięcie: {blad_serwera}"[:500]
+                        zostaje.updated_at = utcnow()
+            else:
+                await _usun_wiersz(database, skrzynka.id)
             raise BladSkrzynki("Nie udało się zapisać skrzynki w module Poczta.", 500) from blad
         async with database.session() as session:
             rekord = await session.get(Skrzynka, skrzynka.id)

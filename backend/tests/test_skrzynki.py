@@ -20,6 +20,7 @@ from skrzynki_pomoc import (  # noqa: F401
     settings,
     ustawienia,
     ustawienia_skrzynek,
+    zmien_subskrypcje,
 )
 from sqlalchemy import select
 from stalwart_atrapa import AtrapaStalwarta
@@ -35,6 +36,7 @@ from nexus.skrzynki.klient import KlientStalwart
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, STAN_ZAKLADANA, NagrobekAdresu, Skrzynka
 from nexus.skrzynki.powitanie import dostarcz_powitanie, tresc_powitania
+from nexus.skrzynki.uzgodnienie import uzgodnij
 
 MB = 1024 * 1024
 
@@ -260,14 +262,13 @@ async def test_limit_skrzynki_to_przestrzen_planu(
     skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ola")
     assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 1024 * MB}
 
-    # Zmiana planu: uzgodnienie ustawia limit nowego planu, a ponowne wywołanie nic nie zmienia.
-    assert await uslugi.wyrownaj_limit(
-        database, klient, skrzynka, uslugi.limit_planu(limity_planu("pro", "aktywna"))
-    )
+    assert uslugi.limit_planu(limity_planu("pro", "aktywna")) == 2048 * MB
+
+    # Wyższy plan: uzgodnienie ustawia limit nowego planu, drugi bieg niczego nie zmienia.
+    await zmien_subskrypcje(database, owner, "pro", "aktywna")
+    assert (await uzgodnij(settings, ustawienia, database, klient))["limity"] == 1
     assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 2048 * MB}
-    zapytania = len(atrapa.zadania)
-    assert not await uslugi.wyrownaj_limit(database, klient, skrzynka, 2048 * MB)
-    assert len(atrapa.zadania) == zapytania
+    assert "limity" not in await uzgodnij(settings, ustawienia, database, klient)
 
 
 async def test_zajetosc_skrzynki_liczy_sie_do_przestrzeni_konta(
