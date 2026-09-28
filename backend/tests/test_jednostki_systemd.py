@@ -59,7 +59,12 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 11
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 13
+    # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
+    # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
+    powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
+    assert not [w for w in powiadom if w.startswith(("User=", "OnFailure="))]
+    assert "ExecStart=/usr/local/sbin/danaco-powiadom %i" in powiadom
     # W repozytorium nie ma już wyrenderowanych jednostek — tylko szablony i renderer.
     assert not [p for p in SYSTEMD.iterdir() if p.suffix in {".service", ".timer", ".target"}]
 
@@ -101,6 +106,8 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         wiersze = tekst.splitlines()
         assert "User=danaco-nexus" in wiersze and "Group=danaco-nexus" in wiersze, nazwa
         assert "Environment=LANG=C.UTF-8" in wiersze, nazwa
+        # Każda usługa Nexusa zgłasza upadek e-mailem (Z18) — także przy samoczynnym restarcie.
+        assert "OnFailure=danaco-powiadom@%n.service" in wiersze, nazwa
         montowania = [w for w in wiersze if w.startswith("RequiresMountsFor=")]
         assert montowania in ([], ["RequiresMountsFor=/danaco"]), nazwa
 
@@ -151,6 +158,13 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     qdrant = uslugi["danaco-nexus-qdrant.service"].splitlines()
     assert f"EnvironmentFile={PRODUKCJA}/konfiguracja/qdrant.env" in qdrant
     assert f"Environment=NEXUS_QDRANT_API_KEY_FILE={PRODUKCJA}/konfiguracja/qdrant-api-key" in kopia
+
+    # Kontrola cykliczna: lekka diagnostyka co 5 minut z kodu wydania, bez zapytań online.
+    kontrola = uslugi["danaco-nexus-kontrola.service"].splitlines()
+    assert f"ExecStart={PRODUKCJA}/biezaca/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
+    assert not [w for w in kontrola if "--online" in w]
+    zegar = jednostki["danaco-nexus-kontrola.timer"].splitlines()
+    assert "OnUnitActiveSec=5min" in zegar and "WantedBy=timers.target" in zegar
 
     # Target uruchamia każdą usługę, która się do niego instaluje — od ns341156 także przedsionek.
     target = jednostki["danaco-nexus.target"]

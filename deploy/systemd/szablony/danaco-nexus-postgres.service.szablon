@@ -1,6 +1,7 @@
 [Unit]
 Description=Danaco Nexus — PostgreSQL 18 (klaster projektu, gniazdo dane/run, port 5433)
 Documentation=file://@NEXUS_KOD@/README.md
+OnFailure=danaco-powiadom@%n.service
 After=network.target
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
