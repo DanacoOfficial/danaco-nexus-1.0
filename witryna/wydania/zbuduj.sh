@@ -82,6 +82,12 @@ rm -rf "$KORZEN/dist"
 TRESCI_PORTALU="$EKSPORT" node_modules/.bin/astro build >>"$DZIENNIK" 2>&1
 cp -a "$KORZEN/dist" "$TYMCZASOWY/strona"
 
+# Bramka SEO: wersja, w której adres z mapy witryny aplikacji nie ma celu (np. brak katalogu
+# narzędzi), albo mapa ze stroną „noindex” czy cudzym kanonicznym nie powstaje (audyt SEO
+# 28.09.2026, pkt 14 listy kontrolnej publikacji).
+powiedz "--- bramka migracji adresów ---"
+node "$KORZEN/narzedzia/kontrola/migracja.mjs" "$TYMCZASOWY/strona" 2>&1 | tee -a "$DZIENNIK" >&2
+
 powiedz "--- konfiguracja Caddy ---"
 node "$KORZEN/narzedzia/caddy.mjs" "$TYMCZASOWY/caddy/witryna.caddy" >>"$DZIENNIK" 2>&1
 if [ -x "$CADDY" ]; then
