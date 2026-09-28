@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Renderowanie strony jak robot przestrzegający robots.txt (próba 11.1/4 audytu SEO z 28.09.2026).
 
 Żądania do ścieżek zamkniętych w ``robots.txt`` są przerywane, a wszystko poza GET/HEAD blokowane
@@ -29,7 +30,9 @@ SCIEZKI = (
     "/portal/dokumentacja/pierwsze-uruchomienie",
     "/portal/blog",
 )
-AGENT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+# Własna nazwa, nie Googlebot: agregaty dziennika (agregaty_dziennika.py) liczyłyby kontrolę jako
+# wizyty robota Google — tak zafałszował je pierwszy pomiar 28.09.2026.
+AGENT = "Mozilla/5.0 (compatible; DanacoNexusKontrolaSEO/1.0; +https://danaco-nexus.pl)"
 ODCZYT = """() => {
   const tekst = (document.querySelector('main') || document.body).innerText;
   const faq = [...document.querySelectorAll('script[type="application/ld+json"]')]
@@ -102,7 +105,7 @@ def zbadaj(przegladarka: Browser, baza: str, sciezka: str, zasady: list[tuple[bo
 def main() -> int:
     baza = sys.argv[1].rstrip("/")
     sciezki = sys.argv[2:] or list(SCIEZKI)
-    with urllib.request.urlopen(f"{baza}/robots.txt", timeout=30) as odpowiedz:  # noqa: S310
+    with urllib.request.urlopen(f"{baza}/robots.txt", timeout=30) as odpowiedz:
         zasady = reguly(odpowiedz.read().decode("utf-8"))
     with sync_playwright() as p:
         przegladarka = p.chromium.launch(args=["--no-sandbox"])
