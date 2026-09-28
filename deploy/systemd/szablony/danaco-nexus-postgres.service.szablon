@@ -1,0 +1,34 @@
+[Unit]
+Description=Danaco Nexus — PostgreSQL 18 (klaster projektu, gniazdo dane/run, port 5433)
+Documentation=file://@NEXUS_KOD@/README.md
+After=network.target
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+PartOf=danaco-nexus.target
+
+[Service]
+Type=notify
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+Environment=PGDATA=@PRODUKCJA_DANE@/postgres
+Environment=LD_LIBRARY_PATH=/danaco/programy/postgresql-18/usr/lib/x86_64-linux-gnu
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+ExecStart=/danaco/programy/postgresql-18/usr/lib/postgresql/18/bin/postgres -D ${PGDATA} \
+    -c port=5433 -c listen_addresses= -c unix_socket_directories=@PRODUKCJA_DANE@/run \
+    -c hba_file=@KONFIGURACJA_USLUG@/postgres/pg_hba.conf \
+    -c shared_buffers=512MB -c max_connections=80
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGINT
+TimeoutStartSec=300
+TimeoutStopSec=300
+Restart=on-failure
+RestartSec=5
+OOMPolicy=continue
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRODUKCJA_DANE@/postgres @PRODUKCJA_DANE@/run
+
+[Install]
+WantedBy=danaco-nexus.target
