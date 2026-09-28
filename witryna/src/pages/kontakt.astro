@@ -1,0 +1,74 @@
+---
+// Kontakt: formularz wysyła wiadomość do API aplikacji (src/skrypty/kontakt.js); adres poczty jako zapas.
+import Uklad from "../layouts/Uklad.astro";
+import NaglowekStrony from "../components/NaglowekStrony.astro";
+import witryna from "../dane/witryna.json";
+import { okruszki, wAplikacji } from "../lib/seo.js";
+
+const opis = "Napisz, co chcesz załatwiać w Nexusie. Odpowiadamy na wskazany adres w dni robocze; wiadomość z weekendu odbieramy w poniedziałek.";
+const daneLd = [
+  { "@type": "ContactPage", name: "Kontakt — Danaco Nexus", url: `${witryna.adres}/kontakt`, about: { "@id": `${witryna.adres}/#organizacja` } },
+  okruszki([{ nazwa: "Danaco Nexus", sciezka: "/" }, { nazwa: "Kontakt", sciezka: "/kontakt" }]),
+];
+---
+<Uklad tytul="Kontakt" opis={opis} sciezka="/kontakt" daneLd={daneLd} sekcja="kontakt">
+  <NaglowekStrony
+    okruszki={[{ nazwa: "Strona główna", sciezka: "/" }, { nazwa: "Kontakt", sciezka: "/kontakt" }]}
+    nadtytul="Kontakt"
+    tytul="Napisz, co masz do zrobienia."
+    wstep={opis}
+  />
+  <section class="sekcja sekcja--ciasna" aria-label="Formularz kontaktowy">
+    <div class="kontener kontakt__siatka">
+      <div>
+        <noscript>
+          <p class="komunikat komunikat--blad">Formularz wymaga włączonego JavaScriptu. Napisz wprost na <a class="odsylacz" href={`mailto:${witryna.poczta}`}>{witryna.poczta}</a>.</p>
+        </noscript>
+        <form class="formularz" data-kontakt data-adres={witryna.api.kontakt} data-naglowek={witryna.api.naglowekAplikacji} data-poczta={witryna.poczta} hidden>
+          <div class="pole-formularza">
+            <label for="kontakt-imie">Imię i nazwisko</label>
+            <input id="kontakt-imie" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" aria-describedby="kontakt-komunikat">
+          </div>
+          <div class="pole-formularza">
+            <label for="kontakt-poczta">Adres e-mail</label>
+            <input id="kontakt-poczta" name="email" type="email" autocomplete="email" required maxlength="320" aria-describedby="kontakt-poczta-podpowiedz kontakt-komunikat">
+            <p class="pole-formularza__podpowiedz" id="kontakt-poczta-podpowiedz">Na ten adres wyślemy odpowiedź. Nie trafi on do żadnej wysyłki reklamowej.</p>
+          </div>
+          <div class="pole-formularza">
+            <label for="kontakt-temat">Temat <span class="opcjonalne">(opcjonalnie)</span></label>
+            <input id="kontakt-temat" name="subject" type="text" maxlength="200">
+          </div>
+          <div class="pole-formularza">
+            <label for="kontakt-tresc">Treść wiadomości</label>
+            <textarea id="kontakt-tresc" name="message" required minlength="10" maxlength="5000" rows="7" aria-describedby="kontakt-tresc-podpowiedz kontakt-komunikat"></textarea>
+            <p class="pole-formularza__podpowiedz" id="kontakt-tresc-podpowiedz">Trzy rzeczy skracają drogę do odpowiedzi: co ma powstać, na jakich plikach pracujesz i ile osób będzie korzystać.</p>
+            <p class="pole-formularza__licznik" data-licznik aria-hidden="true"></p>
+          </div>
+          <div class="komunikat" id="kontakt-komunikat" data-komunikat role="status" aria-live="polite"></div>
+          <div class="formularz__akcje">
+            <button class="przycisk przycisk--glowny przycisk--duzy" type="submit"><svg class="ik" aria-hidden="true"><use href="#i-send"/></svg><span>Wyślij wiadomość</span></button>
+          </div>
+          <p class="formularz__zgoda">Wiadomość trafia do zespołu Danaco Nexus. Imię, adres i treść przetwarzamy wyłącznie po to, żeby odpowiedzieć — szczegóły w <a class="odsylacz" href="/prywatnosc#podstawy">polityce prywatności</a>.</p>
+        </form>
+      </div>
+      <aside>
+        <div class="karta-boczna">
+          <h2>Napisz wprost</h2>
+          <p>Wolisz zwykłą pocztę? Odpisujemy z tego samego adresu, w dni robocze.</p>
+          <a class="adres-poczty" href={`mailto:${witryna.poczta}`}>{witryna.poczta}</a>
+        </div>
+        <div class="karta-boczna">
+          <h2>Masz już konto?</h2>
+          <p>Sprawy konta, planu i płatności załatwisz najszybciej w aplikacji — tam widać Twój plan, faktury i zużycie kredytów.</p>
+          <a class="odsylacz-strzalka" href={wAplikacji("zaloguj")}>Zaloguj się <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
+        <div class="karta-boczna">
+          <h2>Najpierw sprawdź sam</h2>
+          <p>Pod /wyprobuj otwiera się pełna aplikacja na koncie próbnym — bez rejestracji i bez karty.</p>
+          <a class="odsylacz-strzalka" href={wAplikacji("wyprobuj")}>Wypróbuj bez rejestracji <svg class="ik" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <script src="../skrypty/kontakt.js"></script>
+</Uklad>
