@@ -34,7 +34,8 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | Z32 „Jak działa Danaco Nexus” | `docs/portal/szkice-zaufania/` | szkic; przegląd prawny, D3, D4 |
 | D4 | wpis `tresci-blog/02-prywatnosc-i-dane.md` | nadal „serwer w Polsce” — zmiana po decyzji D4 |
 | Z1 Google Search Console | `deploy/seo/gsc_konto_uslugi.py`, rekord TXT w `deploy/dns/danaco-nexus.pl.json` | 28.09.2026: domena `sc-domain:danaco-nexus.pl` zweryfikowana kontem usługi `danaco-nexus@danaco-nexus.iam.gserviceaccount.com`, właściciele: to konto i dnaharnowicz@danaco-group.pl, `sitemap.xml` zgłoszona; Bing bez konta: IndexNow (`deploy/seo/indexnow.py`, klucz pod `/36c2901183302bd2084a3bc50df7f324.txt`), 41 adresów zgłoszonych 28.09.2026; import do Bing Webmaster Tools wymaga logowania właściciela |
-| Z8, Z16, Z17 | konta właściciela | instrukcje niżej |
+| Z8 wynik z GitHuba | konta właściciela | 28.09.2026: adres profilu DanacoGroup na GitHubie = https://danaco-nexus.pl; Google „Refresh Outdated Content” dla github.com/DanacoGroup/danaco-nexus — oczekuje (29.09.2026); Bing Content Removal — do zrobienia; kontrola wyniku „danaco nexus” co tydzień |
+| Z16, Z17 | konta właściciela | instrukcje niżej |
 
 ## Z11 — agregaty dziennika dostępu
 
