@@ -58,6 +58,16 @@ class KlientStripe(Protocol):
         """Tworzy klienta (``customer``) i zwraca jego reprezentację."""
         ...
 
+    async def pobierz_klienta(self, identyfikator: str) -> dict[str, Any]:
+        """Pobiera klienta; klient usunięty w Stripe ma pole ``deleted``."""
+        ...
+
+    async def aktualizuj_klienta(
+        self, identyfikator: str, email: str = "", nazwa: str = ""
+    ) -> dict[str, Any]:
+        """Ustawia klientowi adres e-mail i nazwę; pusta wartość zostawia pole bez zmian."""
+        ...
+
     async def utworz_sesje_checkout(self, dane: Mapping[str, Any]) -> dict[str, Any]:
         """Tworzy sesję Checkout na podstawie danych przygotowanych przez serwer."""
         ...
@@ -143,6 +153,15 @@ class KlientHttpStripe:
         if nazwa:
             dane["name"] = nazwa
         return await self._zadanie("POST", "/customers", dane)
+
+    async def pobierz_klienta(self, identyfikator: str) -> dict[str, Any]:
+        return await self._zadanie("GET", f"/customers/{quote(identyfikator, safe='')}")
+
+    async def aktualizuj_klienta(
+        self, identyfikator: str, email: str = "", nazwa: str = ""
+    ) -> dict[str, Any]:
+        dane = {pole: wartosc for pole, wartosc in (("email", email), ("name", nazwa)) if wartosc}
+        return await self._zadanie("POST", f"/customers/{quote(identyfikator, safe='')}", dane)
 
     async def utworz_sesje_checkout(self, dane: Mapping[str, Any]) -> dict[str, Any]:
         return await self._zadanie("POST", "/checkout/sessions", dane)

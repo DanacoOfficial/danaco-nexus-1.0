@@ -151,6 +151,28 @@ przekazuje tam pozycję bieżącej subskrypcji, identyfikator ceny wybranego pla
 promocyjny, jeżeli został podany — portal otwiera się na potwierdzeniu zmiany, a nie na
 liście planów z panelu Stripe, więc wybór z cennika Nexusa nie jest powtarzany.
 
+**Klient Stripe: adres i nazwa konta.** Klienta Stripe zakłada kasa przed pierwszą sesją
+zakupu (`zapewnij_klienta` w `uslugi.py`) i od razu przekazuje mu adres e-mail konta portalu
+oraz nazwę nabywcy: firmę (`PortalUser.company`), a gdy jej brak — nazwę konta
+(`PortalUser.name`). Stripe umieszcza te dane na fakturze i w potwierdzeniu wpłaty oraz
+pokazuje je w portalu rozliczeniowym. Według dokumentacji Stripe (parametr `customer` sesji
+Checkout) kasa wypełnia wtedy pole adresu adresem klienta i nie pozwala go zmienić.
+
+Klient założony wcześniej — bez adresu, z kluczem konta jako nazwą — dostaje brakujące dane
+przy następnym zakupie: przy każdej sesji kasy i przy zmianie planu w portalu rozliczeniowym
+(`uzupelnij_klienta`). Uzupełnienie niczego nie nadpisuje: adres trafia tylko do klienta bez
+adresu, więc adres wpisany w kasie albo zmieniony w portalu rozliczeniowym zostaje, a nazwa
+zastępuje wyłącznie pustą albo klucz konta. Błąd Stripe przy uzupełnianiu trafia do dziennika
+(z identyfikatorem klienta, bez adresu) i nie zatrzymuje zakupu.
+
+Konto bez danych nabywcy zakłada klienta jak dotąd — bez adresu, z kluczem konta jako nazwą —
+i nie jest uzupełniane. Dotyczy to właściciela instalacji (`ADMIN_OWNER`, bez rekordu
+w `portal_users`), klucza subskrypcji niebędącego identyfikatorem konta (subskrypcje sprzed
+kluczowania kontem) i konta próbnego, którego adres w domenie `goscie.danaco-nexus.local`
+nie odbiera poczty. Adres podaje wtedy kupujący w kasie, a Stripe zapisuje go przy kliencie.
+Poza zakresem: późniejsza zmiana adresu albo nazwy w profilu konta nie przechodzi do Stripe,
+a samo otwarcie portalu rozliczeniowego, bez zakupu, klienta nie uzupełnia.
+
 Stany brzegowe rozstrzyga `backend/nexus/platnosci/stany.py` (funkcja `stan_sprzedazy`)
 i to serwer podaje tytuł, komunikat oraz działanie; interfejs (`StanPlanu.tsx`) zamienia
 je na widok i przycisk:
