@@ -7,8 +7,9 @@ własne (Z16) i kontrola odpowiedzi asystentów AI (Z17). Opisy i teksty są got
 
 ## Stan zadań planu (28.09.2026)
 
-Zmiany aplikacji są na produkcji od wydania `20260928-191833-3b70121` (28.09.2026, ok. 19:25 UTC;
-cofnięcie: `deploy/wydania/cofnij.sh` do `20260928-183502-755c39e`), a 24 pozycje treści z metadanymi
+Zmiany aplikacji są na produkcji od wydania `20260928-193136-8d6f2c6` (28.09.2026, ok. 19:50 UTC;
+cofnięcie: `deploy/wydania/cofnij.sh` do `20260928-191833-3b70121`); kontrola renderowania po
+wdrożeniu: 6 z 6 stron `index, follow`, kanoniczne na siebie, FAQ strony głównej z kwotami, a 24 pozycje treści z metadanymi
 wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 
 | Zadanie | Gdzie | Stan |
@@ -27,7 +28,8 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | Z21 host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |
 | Z20–Z21 bloki `app.` i `test-app.` | `deploy/caddy/rozdzial-app.caddy.projekt` | projekt, składnia sprawdzona; wymaga DNS |
 | Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `docs/portal/tresci-wiedza/11–13` | szkice w repozytorium, jeszcze nie w bazie |
-| Z12, Z18, Z19, Z22, Z23, Z28 | repozytorium witryny | łatki w `witryna/` |
+| Z12, Z18, Z19, Z22, Z23, Z24, Z25, Z28 | repozytorium witryny | łatki 0001–0004 w `witryna/` |
+| Z37 opisy do katalogów | ten plik | tekst gotowy; zgłoszenia — właściciel po Z31 i D8 |
 | Z1, Z8, Z16, Z17 | konta właściciela | instrukcje niżej |
 
 ## Z11 — agregaty dziennika dostępu
