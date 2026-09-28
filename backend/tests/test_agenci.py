@@ -71,6 +71,23 @@ def test_cli_nie_czyta_ustawien_z_plikow(tmp_path: Path) -> None:
         assert _option(polecenie, "--setting-sources") == "", polecenie
 
 
+def test_katalog_sesji_nazwany_jak_w_claude_code() -> None:
+    """Wartości odniesienia z funkcji Claude Code 2.1.270 uruchomionej w node (W2-16)."""
+    from nexus.agent.runner import katalog_sesji
+
+    profil = Path("/profil")
+    assert (
+        katalog_sesji(profil, Path("/dane/kod/ab/zażółć 1")) == profil / "projects" / "-dane-kod-ab-za-----1"
+    )
+    dluga = Path(
+        "/danaco/nexus/kod/0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0/" + "projekt-klienta-" * 12 + "zażółć"
+    )
+    oczekiwany = (
+        "-danaco-nexus-kod-0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0-" + "projekt-klienta-" * 9 + "p-84l6e9"
+    )
+    assert katalog_sesji(profil, dluga).name == oczekiwany
+
+
 def test_chat_command_enables_subagents_and_web(tmp_path: Path) -> None:
     command = build_command(Settings(), tmp_path / "mcp.json", "abc", resume=False)
     assert _option(command, "--tools") == "ToolSearch,Agent,WebSearch,WebFetch"
