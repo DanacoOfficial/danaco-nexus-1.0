@@ -238,6 +238,27 @@ def check_http(name: str, url: str) -> Check:
         return Check(name, False, f"{url}: {error.__class__.__name__}")
 
 
+def check_qdrant(settings: Settings) -> Check:
+    """Dostępność Qdranta, a przy kluczu API także to, że Qdrant ten klucz przyjmuje.
+
+    ``/readyz`` Qdrant udostępnia bez klucza, więc z kluczem kontrola pyta o ``/collections`` —
+    inaczej zły albo brakujący klucz przeszedłby diagnostykę na zielono.
+    """
+    if settings.qdrant_api_key_file is None:
+        return check_http("qdrant", f"{settings.qdrant_url}/readyz")
+    klucz = settings.qdrant_api_key
+    if not klucz:
+        return Check(
+            "qdrant", False, f"brak klucza API: plik {settings.qdrant_api_key_file} nieczytelny albo pusty"
+        )
+    url = f"{settings.qdrant_url}/collections"
+    try:
+        response = httpx.get(url, headers={"api-key": klucz}, timeout=10)
+    except httpx.HTTPError as error:
+        return Check("qdrant", False, f"{url}: {error.__class__.__name__}")
+    return Check("qdrant", response.status_code == 200, f"{url} z kluczem API → HTTP {response.status_code}")
+
+
 async def check_database(settings: Settings) -> Check:
     """Połączenie z bazą i schemat."""
     database = Database(settings.database_url)
@@ -630,7 +651,7 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
         lambda: check_kopia_zapasowa(settings),
         lambda: asyncio.run(check_poczta_portalu(settings)),
         lambda: check_realesrgan(settings),
-        lambda: check_http("qdrant", f"{settings.qdrant_url}/readyz"),
+        lambda: check_qdrant(settings),
         lambda: (
             check_http("tika", f"{settings.tika_url}/version")
             if settings.tika_url
