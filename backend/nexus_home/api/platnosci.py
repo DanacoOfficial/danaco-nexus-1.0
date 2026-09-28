@@ -32,7 +32,6 @@ from nexus.platnosci.konfiguracja import (
     ustawienia_platnosci,
 )
 from nexus.platnosci.model import STATUS_PROBNA, Faktura, Plan, Subskrypcja
-from nexus.platnosci.pakiety import KATALOG_PAKIETOW
 from nexus.platnosci.plany import KATALOG_WG_KODU, PlanKatalogu, do_kupienia, synchronizuj_plany
 from nexus.platnosci.podpis import BladPodpisu, odczytaj_zdarzenie
 from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_sprzedazy
@@ -47,7 +46,6 @@ from nexus.platnosci.uslugi import (
     rozpocznij_doladowanie,
     rozpocznij_rezygnacje,
     rozpocznij_zakup,
-    rozpocznij_zakup_pakietu,
     sprawdz_kupon,
     subskrypcja_uzytkownika,
     zsynchronizuj_po_powrocie,
@@ -361,53 +359,6 @@ async def subskrypcja(request: Request, sesja: UserSession = Depends(require_ses
     uzytkownik = klucz_konta(sesja)
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
     return await _subskrypcja_json(database, rekord, ustawienia_platnosci())
-
-
-class PakietBody(BaseModel):
-    """Żądanie zakupu pakietu kredytów."""
-
-    pakiet: str = Field(min_length=1, max_length=30)
-
-
-@router.get("/pakiety")
-async def pakiety(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
-    """Pakiety kredytów do dokupienia poza subskrypcją."""
-    ustawienia = ustawienia_platnosci()
-    return {
-        "sprzedaz": ustawienia.skonfigurowane,
-        "pakiety": [
-            {
-                "kod": pozycja.kod,
-                "nazwa": pozycja.nazwa,
-                "opis": pozycja.opis,
-                "kredyty": pozycja.kredyty,
-                "do_kupienia": bool(ustawienia.cennik.get(pozycja.klucz_ceny)),
-            }
-            for pozycja in KATALOG_PAKIETOW
-        ],
-    }
-
-
-@router.post("/pakiety/checkout")
-async def checkout_pakietu(
-    payload: PakietBody, request: Request, sesja: UserSession = Depends(require_session)
-) -> dict[str, str]:
-    """Rozpoczyna jednorazowy zakup pakietu kredytów."""
-    _wymagaj_sprzedazy(ustawienia_platnosci())
-    database: Database = request.app.state.database
-    uzytkownik = klucz_konta(sesja)
-    wynik = await _wywolaj(
-        request,
-        lambda klient: rozpocznij_zakup_pakietu(
-            database,
-            klient,
-            ustawienia_platnosci(),
-            _adresy(request),
-            uzytkownik,
-            payload.pakiet.strip().lower(),
-        ),
-    )
-    return {"url": wynik.adres, "tryb": wynik.tryb, "pakiet": wynik.plan}
 
 
 @router.post("/checkout")
