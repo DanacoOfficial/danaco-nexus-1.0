@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Renderuje szablon konfiguracji serwera: symbole {{NAZWA}} zastępuje wartościami serwera.
 
-Pliki, które usługi serwera ns3066572 czytają na żywo z drzewa roboczego (np.
-``deploy/postgres/pg_hba.conf``), zostają gotowe pod swoimi ścieżkami. Szablon leży obok,
-z przyrostkiem ``.szablon``; szablon katalogu ma go w nazwie katalogu i plików
-(``deploy/chmura/php.szablon/nextcloud.ini.szablon`` → ``php/nextcloud.ini``), bo PHP wczytuje
-z katalogu ustawień każdy plik ``*.ini``.
+Szablon ma przyrostek ``.szablon`` (np. ``deploy/postgres/pg_hba.conf.szablon``); szablon katalogu
+ma go w nazwie katalogu i plików (``deploy/chmura/php.szablon/nextcloud.ini.szablon`` →
+``chmura/php/nextcloud.ini``), bo PHP wczytuje z katalogu ustawień każdy plik ``*.ini``. Gotowe
+pliki zapisuje deploy/instalacja.sh w ``konfiguracja/`` produkcji — repozytorium ich nie trzyma.
 
 Symbol to ``{{NAZWA}}`` z wielkich liter, cyfr i podkreślnika. Wartości serwera leżą
 w ``deploy/serwer/wartosci/<serwer>.txt``, w wierszach ``NAZWA=wartość`` (wartość do końca
