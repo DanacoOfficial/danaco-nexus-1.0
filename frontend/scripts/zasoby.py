@@ -8,6 +8,7 @@ podlegają ręcznej edycji. Uruchamiane automatycznie przed `dev`, `build` i `te
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -275,10 +276,22 @@ PLAKATY_NAGRAN: list[tuple[str, str, str]] = [
 ]
 
 
+def program_serwera(pozycja: str, *czesci: str) -> Path:
+    """Ścieżka programu w nowym albo starym układzie /danaco/programy (backend/nexus/sciezki_programow.py)."""
+    spec = importlib.util.spec_from_file_location(
+        "sciezki_programow", REPO / "backend" / "nexus" / "sciezki_programow.py"
+    )
+    assert spec is not None and spec.loader is not None
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul.sciezka_programu(pozycja, *czesci)
+
+
 def sciezka_ffmpeg() -> Path | None:
     """Ścieżka do ffmpeg albo None, gdy programu nie ma na maszynie."""
-    znalezione = Path(shutil.which("ffmpeg") or "/danaco/programy/ffmpeg/ffmpeg")
-    return znalezione if znalezione.exists() else None
+    znalezione = shutil.which("ffmpeg")
+    sciezka = Path(znalezione) if znalezione else program_serwera("ffmpeg", "ffmpeg")
+    return sciezka if sciezka.exists() else None
 
 
 def na_webp(zrodlo: Path, cel: Path) -> bool:
