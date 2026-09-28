@@ -34,6 +34,8 @@ dependencies = [
     "pywebpush>=2.0,<3",
     "icalendar>=6.3,<8",
     "segno>=1.6,<2",
+    # Szablony korespondencji stałej (nexus/portal/korespondencja.py): autoescape i StrictUndefined.
+    "jinja2>=3.1,<4",
 ]
 
 [project.optional-dependencies]
@@ -64,4 +66,6 @@ markers = ["tools: test wymaga programów narzędziowych (LibreOffice, FFmpeg, u
 # Stan przeglądu programów serwera (nexus/programy_serwera.py).
 "nexus" = ["programy_przejrzane.json"]
 "nexus.agent" = ["tryby/*.md"]
+# Szablony wiadomości e-mail — wynik generatora tools/poczta/build.py.
+"nexus.portal" = ["szablony_poczty/*"]
 "nexus.demo" = ["przyklady/*", "przyklady/nagrania/*.json", "przyklady/nagrania/pliki/**/*"]

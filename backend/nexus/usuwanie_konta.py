@@ -38,6 +38,13 @@ from nexus.db import (
 from nexus.models.agenci import AgentUzytkownika
 from nexus.models.biuro import PendingAction
 from nexus.models.grupy import CzlonekGrupy, Grupa, ZaproszenieGrupy
+from nexus.models.korespondencja import (
+    PRZECHOWYWANIE_KOLEJKI,
+    STANY_KONCOWE,
+    ZNANE_URZADZENIE,
+    UrzadzenieLogowania,
+    WiadomoscWKolejce,
+)
 from nexus.models.pliki import KatalogPlikow
 from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
@@ -115,6 +122,8 @@ async def usun_dane_konta(
         await session.execute(delete(DeviceToken).where(DeviceToken.owner_id == owner))
         await session.execute(delete(PushSubscription).where(PushSubscription.owner_id == owner))
         await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
+        await session.execute(delete(WiadomoscWKolejce).where(WiadomoscWKolejce.konto == owner))
+        await session.execute(delete(UrzadzenieLogowania).where(UrzadzenieLogowania.owner_id == owner))
         wynik.update(rozmowy=len(rozmowy), pliki=len(pliki_na_dysku), kolekcje=len(kolekcje))
 
     magazyn = FileStorage(settings.files_dir)
@@ -235,11 +244,12 @@ HISTORIA_DZIALAN_DNI = 30
 
 
 async def sprzataj_przeterminowane(database: Database) -> dict[str, int]:
-    """Kasuje wygasłe sesje aplikacji i starą historię działań oczekujących.
+    """Kasuje wygasłe sesje aplikacji, starą historię działań oczekujących i poczty.
 
     Polityka prywatności podaje dla sesji „do wygaśnięcia”, a dla działań do zatwierdzenia
     — czas do decyzji i 30 dni historii. Bez tego wpisy (w tym treść szkiców maili) zostawały
-    w bazie na zawsze.
+    w bazie na zawsze. Obsłużone wiadomości kolejki poczty (bez treści) znikają po ponad roku,
+    znane urządzenia logowania — po 90 dniach nieużywania.
     """
     teraz = utcnow()
     async with database.session() as session:
@@ -250,7 +260,21 @@ async def sprzataj_przeterminowane(database: Database) -> dict[str, int]:
                 PendingAction.updated_at < teraz - timedelta(days=HISTORIA_DZIALAN_DNI),
             )
         )
-    return {"sesje": sesje.rowcount or 0, "dzialania": dzialania.rowcount or 0}
+        poczta = await session.execute(
+            delete(WiadomoscWKolejce).where(
+                WiadomoscWKolejce.stan.in_(STANY_KONCOWE),
+                WiadomoscWKolejce.utworzona_at < teraz - PRZECHOWYWANIE_KOLEJKI,
+            )
+        )
+        urzadzenia = await session.execute(
+            delete(UrzadzenieLogowania).where(UrzadzenieLogowania.ostatnie_at < teraz - ZNANE_URZADZENIE)
+        )
+    return {
+        "sesje": sesje.rowcount or 0,
+        "dzialania": dzialania.rowcount or 0,
+        "poczta": poczta.rowcount or 0,
+        "urzadzenia": urzadzenia.rowcount or 0,
+    }
 
 
 async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> int:

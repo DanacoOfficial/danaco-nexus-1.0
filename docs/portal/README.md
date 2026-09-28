@@ -217,24 +217,53 @@ się zasypać skrzynki. Adres już potwierdzony daje `{"ok": true}` bez nowej wi
 
 ## Wysyłka poczty
 
+Wiadomości, które Nexus wysyła sam (korespondencja stała), mają jeden system. Każda wiadomość to
+szablon HTML i tekstowy w `backend/nexus/portal/szablony_poczty/` z tematem w `wiadomosci.json`;
+katalog jest wynikiem generatora `tools/poczta/build.py` (oprawa `system.py`, treści `tresci.py`),
+więc zmienia się źródła generatora, a test pilnuje, że pakiet się z nimi nie rozjechał.
+`nexus.portal.korespondencja` składa wiadomość rendererem Jinja2 (`autoescape` w HTML,
+`StrictUndefined` — brak zmiennej albo zmienna spoza zestawu to błąd, a nie pusty tekst),
+`nexus.portal.formaty_poczty` formatuje wartości (daty w czasie polskim, kwoty, urządzenie
+z User-Agent). Obrazy i kroje wiadomości leżą pod `/marka/e-mail/v1/` (`frontend/public`).
+
+| Droga | Wiadomości |
+|---|---|
+| od razu, w wątku żądania (`poczta_portalu.wyslij_teraz`) | `potwierdzenie-adresu`, `reset-hasla`, `haslo-zmienione` (portal, odzyskanie i aplikacja), `konto-usuniete` |
+| kolejka `poczta_kolejka` → proces roboczy (`nexus.portal.kolejka_poczty`) | `nowe-logowanie`; zdarzenia Stripe (`nexus.platnosci.powiadomienia`): `okres-probny-start`, `okres-probny-konczy-sie`, `plan-aktywny`, `platnosc-przyjeta`, `odnowienie-wkrotce`, `plan-zmieniony`, `rezygnacja-przyjeta`, `plan-wznowiony`, `plan-zakonczony`, `platnosc-nieudana`, `platnosc-wymaga-potwierdzenia`, `dostep-przedluzony`; zużycie dostępu: `dostep-konczy-sie`, `dostep-wyczerpany`; grupa: `zaproszenie-do-grupy`, `grupa-opuszczona`, `grupa-nowy-zalozyciel`; `zmiana-dokumentow` (polecenie `nexus-cli.sh zmiana-dokumentow`) |
+
+Kolejka ma klucz jednoznaczności (dwa zdarzenia o tym samym fakcie dają jedną wiadomość),
+ponowienia co 1, 5, 15, 60, 180, 360 i 720 minut (osiem prób, potem stan `blad`) i paczki po 20
+wiadomości co 10 sekund. Zmienne wiadomości — w tym odsyłacz zaproszenia z tokenem — znikają
+z wiersza po wysyłce. Bez skonfigurowanej poczty wiadomość trafia do dziennika i dostaje stan
+`dziennik`: nie czeka, bo włączenie wysyłki po miesiącach wypuściłoby naraz stare przypomnienia.
+Obsłużone wiersze (bez treści) kasuje sprzątanie procesu roboczego po 400 dniach. Zaległości
+i nieudane wysyłki pokazuje `nexus-cli.sh doctor` (kontrola „korespondencja”, ostrzeżenie).
+
+Nowe logowanie to brak wpisu z tą samą rodziną przeglądarki, systemem i siecią /24 w ostatnich
+90 dniach (`nexus.portal.logowania`, tabela `logowania_urzadzenia` ze skrótami, bez adresu IP).
+Sesje się do tego nie nadają — znikają przy wylogowaniu i po tygodniu bezczynności. Pierwsze
+logowanie konta bez znanych urządzeń wiadomości nie wywołuje, a rejestracja zapisuje urządzenie.
+
 `nexus.portal.poczta_portalu` definiuje interfejs `NadawcaPoczty` i dwie implementacje:
 
-- `NadawcaDoDziennika` (domyślna) — zapisuje w dzienniku aplikacji odbiorcę i temat wiadomości
+- `NadawcaDoDziennika` (domyślna) — zapisuje w dzienniku aplikacji odbiorcę, kod i temat wiadomości
   (`nexus.portal.poczta` na poziomie INFO), bez treści. Treść niesie jednorazowy odsyłacz (token
   odzyskania hasła albo potwierdzenia adresu), a kto czyta dziennik, przejąłby nim konto.
 - `NadawcaSmtp` — wysyła przez konto SMTP (`nexus.mail`): konto systemowe `NEXUS_PORTAL_MAIL_KONTO`
   z osobnego pliku (`NEXUS_PORTAL_MAIL_KONTO_PLIK`), a bez tego ustawienia — domyślną skrzynkę
-  administratora z pliku `NEXUS_POCZTA_CONFIG_FILE`, jak przed własnym serwerem poczty.
+  administratora z pliku `NEXUS_POCZTA_CONFIG_FILE`, jak przed własnym serwerem poczty. Wiadomość
+  to `multipart/alternative` (tekst i HTML) z nagłówkami: From z nazwą „Danaco Nexus” (gdy
+  `NEXUS_PORTAL_MAIL_FROM` podaje sam adres), Reply-To z `NEXUS_PORTAL_MAIL_REPLY_TO`, Message-ID
+  z domeny nadawcy, `Content-Language: pl`, `Auto-Submitted: auto-generated`
+  i `X-Auto-Response-Suppress: All`. Bez `List-Unsubscribe` — to wiadomości o koncie, nie handlowe.
 
-Funkcja `poczta_portalu.wyslij` jest jedynym wejściem używanym przez API: przy błędzie wysyłki
+Funkcja `poczta_portalu.wyslij` jest jedynym wejściem nadawcy: przy błędzie wysyłki
 zapisuje w dzienniku ostrzeżenie z przyczyną oraz odbiorcę i temat — także bez treści — więc żadna
 wiadomość nie ginie po cichu, a klient prosi o nowy odsyłacz. Wysyłka jest synchroniczna
 (`smtplib`, limit `NEXUS_POCZTA_TIMEOUT_S`), dlatego punkty API wołają ją przez `asyncio.to_thread` —
-niedostępny serwer poczty spowalnia jedno żądanie, nie zatrzymuje pętli zdarzeń całego procesu. Portal wysyła cztery wiadomości:
-odsyłacz potwierdzający adres po rejestracji (`tresc_potwierdzenia_adresu`), odsyłacz do ustawienia
-nowego hasła (`tresc_odzyskiwania`), powiadomienie o zmianie hasła (`tresc_zmiany_hasla` — także po
-odzyskaniu, żeby klient zauważył zmianę, której nie zlecił) oraz potwierdzenie usunięcia konta
-(`tresc_usuniecia_konta`).
+niedostępny serwer poczty spowalnia jedno żądanie, nie zatrzymuje pętli zdarzeń całego procesu.
+Powiadomienie o zmianie hasła idzie także po odzyskaniu hasła i po zmianie w aplikacji (Ustawienia →
+Konto), żeby klient zauważył zmianę, której nie zlecił.
 
 **Do podłączenia przed uruchomieniem produkcyjnym:** ustaw `NEXUS_PORTAL_MAIL_NADAWCA=smtp`,
 skonfiguruj konto pocztowe i podaj adres nadawcy w `NEXUS_PORTAL_MAIL_FROM` (pusty = adres konta,
@@ -329,6 +358,10 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 | `NEXUS_PORTAL_MAIL_FROM` | pusty | Adres nadawcy; pusty = adres konta, którym idzie wysyłka |
 | `NEXUS_PORTAL_MAIL_KONTO` | pusty | Konto systemowe (np. `noreply@danaco-nexus.pl`); pusty = domyślna skrzynka administratora |
 | `NEXUS_PORTAL_MAIL_KONTO_PLIK` | `poczta-systemowa.json` obok `NEXUS_POCZTA_CONFIG_FILE` | Plik konta systemowego (600) |
+| `NEXUS_PORTAL_MAIL_REPLY_TO` | `Pomoc Danaco Nexus <support@danaco-nexus.pl>` | Reply-To wiadomości i adres pomocy w ich treści; pusty = bez nagłówka |
+| `NEXUS_PORTAL_FIRMA_NAZWA` | `Danaco Holding Group Sp. z o.o.` | Firma w stopce i w zdaniu o umowie |
+| `NEXUS_PORTAL_FIRMA_ADRES` | pusty | Siedziba i adres spółki w stopce; pusty = bez adresu (`doctor` ostrzega) |
+| `NEXUS_PORTAL_FIRMA_REJESTR` | pusty | Sąd rejestrowy, KRS, NIP, kapitał zakładowy; pusty = wiersz pominięty (`doctor` ostrzega) |
 | `NEXUS_PORTAL_RESET_TTL_MINUTES` | `30` | Czas życia tokenu odzyskiwania (5–240) |
 | `NEXUS_PORTAL_SESSION_DAYS` | `14` | Czas życia sesji klienta (1–90) |
 | `NEXUS_PORTAL_REJESTRACJA` | `wlaczona` | `wlaczona` albo `wylaczona` |

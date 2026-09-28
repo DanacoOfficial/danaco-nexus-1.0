@@ -1,5 +1,5 @@
 """Polecenia administracyjne: ``python -m nexus.cli set-password``, ``doctor``,
-``konto-testowe``, ``materialy-portalu`` oraz ``eksport-tresci-portalu``."""
+``konto-testowe``, ``materialy-portalu``, ``eksport-tresci-portalu`` oraz ``zmiana-dokumentow``."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import asyncio
 import getpass
 import json
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -137,6 +138,42 @@ async def _przeindeksuj_wiedze() -> str:
     return ", ".join(f"{nazwa}: {liczba}" for nazwa, liczba in wynik.items())
 
 
+async def _zmiana_dokumentow(zapowiedz: Any, wyslij: bool) -> str:
+    """Zapowiedź zmiany dokumentów: bez ``wyslij`` tylko liczba odbiorców i temat wiadomości."""
+    from nexus.db import utcnow
+    from nexus.portal import formaty_poczty, korespondencja, zmiana_dokumentow
+    from nexus.portal.poczta_portalu import NadawcaDoDziennika, nadawca
+    from nexus.portal.ustawienia import portal_settings
+
+    zmiana_dokumentow.sprawdz(zapowiedz, utcnow().astimezone(formaty_poczty.STREFA).date())
+    settings = get_settings()
+    portal = portal_settings(settings)
+    # Bez wysyłki SMTP kolejka odda wiadomości do dziennika — klienci niczego nie dostaną.
+    uwaga = (
+        "UWAGA: poczta nie wychodzi (NEXUS_PORTAL_MAIL_NADAWCA albo konto SMTP) — wiadomości trafią "
+        "do dziennika, nie do klientów.\n"
+        if isinstance(nadawca(settings, portal), NadawcaDoDziennika)
+        else ""
+    )
+    zmienne = zmiana_dokumentow.zmienne(zapowiedz, portal.base_url)
+    zmienne.update(email="klient@example.com", imie="")
+    temat = korespondencja.zbuduj("zmiana-dokumentow", portal, **zmienne).temat
+    database = Database(settings.database_url)
+    try:
+        await database.create_schema()
+        if not wyslij:
+            liczba = len(await zmiana_dokumentow.odbiorcy(database))
+            konta = formaty_poczty.liczebnik(liczba, "konto", "konta", "kont")
+            return f"{uwaga}Podgląd: wiadomość „{temat}” dla {konta}. Dodaj --wyslij, żeby ją zakolejkować."
+        liczba, dodane = await zmiana_dokumentow.zakolejkuj(database, zapowiedz, portal.base_url)
+    finally:
+        await database.close()
+    return (
+        f"{uwaga}Wiadomość „{temat}” w kolejce: dodano {dodane}, odbiorców {liczba}, wcześniej "
+        f"zakolejkowane {liczba - dodane}. Wysyła proces roboczy, paczkami."
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     """Punkt wejścia poleceń administracyjnych."""
     parser = argparse.ArgumentParser(prog="nexus.cli", description="Administracja Danaco Nexus")
@@ -185,7 +222,44 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser(
         "przeindeksuj-wiedze", help="Zaindeksuj od nowa bazę wiedzy (źródła i notatki z właścicielem)"
     )
+    dokumenty = commands.add_parser(
+        "zmiana-dokumentow",
+        help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
+    )
+    dokumenty.add_argument("--od", required=True, help="Data wejścia w życie, RRRR-MM-DD")
+    dokumenty.add_argument(
+        "--dokument",
+        action="append",
+        required=True,
+        help="regulamin=WERSJA albo prywatnosc=WERSJA (można powtórzyć)",
+    )
+    dokumenty.add_argument(
+        "--zmiana", action="append", required=True, help="Zdanie o zmianie (od 1 do 5 razy)"
+    )
+    dokumenty.add_argument(
+        "--odsylacz", default="", help="Adres dokumentu (domyślnie strona pierwszego z nich)"
+    )
+    dokumenty.add_argument(
+        "--wyslij",
+        action="store_true",
+        help="Dodaj wiadomości do kolejki (bez tego: podgląd liczby odbiorców)",
+    )
     arguments = parser.parse_args(argv)
+
+    if arguments.command == "zmiana-dokumentow":
+        from nexus.portal.zmiana_dokumentow import BladZapowiedzi, Zapowiedz
+
+        try:
+            zapowiedz = Zapowiedz(
+                data_wejscia=date.fromisoformat(arguments.od),
+                dokumenty=dict(pozycja.partition("=")[::2] for pozycja in arguments.dokument),
+                zmiany=list(arguments.zmiana),
+                odsylacz=arguments.odsylacz,
+            )
+            print(asyncio.run(_zmiana_dokumentow(zapowiedz, arguments.wyslij)))
+        except (BladZapowiedzi, ValueError) as error:
+            print(str(error), file=sys.stderr)
+            return 1
 
     if arguments.command == "eksport-tresci-portalu":
         dane = asyncio.run(_eksport_tresci_portalu())
@@ -204,9 +278,12 @@ def main(argv: list[str] | None = None) -> int:
         results = run_checks(get_settings(), online=arguments.online)
         width = max(len(check.name) for check in results)
         for check in results:
-            print(f"{'OK  ' if check.ok else 'BŁĄD'}  {check.name.ljust(width)}  {check.detail}")
+            etykieta = "BŁĄD" if not check.ok else "UWAGA" if check.ostrzezenie else "OK  "
+            print(f"{etykieta}  {check.name.ljust(width)}  {check.detail}")
         failed = sum(not check.ok for check in results)
-        print(f"\nKontrole: {len(results) - failed} poprawnych, {failed} z błędem.")
+        uwagi = sum(check.ok and check.ostrzezenie for check in results)
+        dopisek = f", {uwagi} z ostrzeżeniem" if uwagi else ""
+        print(f"\nKontrole: {len(results) - failed} poprawnych{dopisek}, {failed} z błędem.")
         return 1 if failed else 0
 
     if arguments.command == "set-password":

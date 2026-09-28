@@ -10,12 +10,18 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from email.utils import parseaddr
 
 from nexus.config import Settings
 
 PREFIX = "NEXUS_PORTAL_"
 NADAWCA_DZIENNIK = "dziennik"
 NADAWCA_SMTP = "smtp"
+#: Odpowiedź na wiadomość automatyczną trafia do ludzi, a nie do skrzynki noreply@.
+REPLY_TO_DOMYSLNY = "Pomoc Danaco Nexus <support@danaco-nexus.pl>"
+POMOC_DOMYSLNA = "support@danaco-nexus.pl"
+#: Firma usługodawcy — ta sama, którą podają dokumenty prawne (``frontend/src/portal/tresc-prawna.ts``).
+FIRMA_DOMYSLNA = "Danaco Holding Group Sp. z o.o."
 
 
 def _text(name: str, default: str = "") -> str:
@@ -55,11 +61,22 @@ class PortalSettings:
     login_attempts: int
     reset_attempts: int
     contact_attempts: int
+    # Nagłówek Reply-To wiadomości portalu; pusty = bez nagłówka.
+    mail_reply_to: str = REPLY_TO_DOMYSLNY
+    # Dane spółki do stopki wiadomości (art. 206 KSH). Pusty adres albo rejestr = wiersz pominięty.
+    firma_nazwa: str = FIRMA_DOMYSLNA
+    firma_adres: str = ""
+    firma_rejestr: str = ""
 
     @property
     def base_url(self) -> str:
         """Adres bazowy bez ukośnika na końcu (mapa witryny, kanał Atom, odsyłacze w poczcie)."""
         return self.public_url.rstrip("/")
+
+    @property
+    def email_pomocy(self) -> str:
+        """Adres pomocy podawany w treści wiadomości — ten sam, co w Reply-To."""
+        return parseaddr(self.mail_reply_to)[1] or POMOC_DOMYSLNA
 
 
 def portal_settings(settings: Settings) -> PortalSettings:
@@ -77,4 +94,8 @@ def portal_settings(settings: Settings) -> PortalSettings:
         login_attempts=_number("LOGIN_PROBY_15MIN", 8, 1, 100),
         reset_attempts=_number("RESET_PROBY_15MIN", 5, 1, 100),
         contact_attempts=_number("KONTAKT_PROBY_15MIN", 5, 1, 100),
+        mail_reply_to=_text("MAIL_REPLY_TO", REPLY_TO_DOMYSLNY),
+        firma_nazwa=_text("FIRMA_NAZWA") or FIRMA_DOMYSLNA,
+        firma_adres=_text("FIRMA_ADRES"),
+        firma_rejestr=_text("FIRMA_REJESTR"),
     )

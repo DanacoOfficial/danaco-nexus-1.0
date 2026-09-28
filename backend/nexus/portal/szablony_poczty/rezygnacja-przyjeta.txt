@@ -1,0 +1,26 @@
+Rezygnacja przyjęta
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Plan {{ plan }} działa do {{ data_konca }} i nie odnowi się. Karta nie zostanie już obciążona.
+
+  • Do {{ data_konca }} wszystko działa bez zmian.
+  • Potem konto zostaje, a rozmowy i pliki — na miejscu. Nexus przejdzie na węższy zakres: {{ zakres_bez_planu }}.
+
+{% if grupa %}Członkowie grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %} stracą tego dnia wspólny zakres pracy.
+{% endif %}
+
+Wznów plan:
+{{ link_planu }}
+
+Plan wznowisz do {{ data_konca }} jednym kliknięciem, bez nowej płatności teraz.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo złożono rezygnację z planu {{ plan }} na koncie w Danaco Nexus przypisanym do tego adresu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

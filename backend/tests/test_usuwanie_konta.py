@@ -188,7 +188,12 @@ def test_sprzatanie_kasuje_wygasle_sesje_i_stara_historie_dzialan(ustawienia: Se
                     PendingAction(kind="mail", status="pending", owner_id=klient, updated_at=dawno),
                 ]
             )
-        assert await sprzataj_przeterminowane(database) == {"sesje": 1, "dzialania": 1}
+        assert await sprzataj_przeterminowane(database) == {
+            "sesje": 1,
+            "dzialania": 1,
+            "poczta": 0,
+            "urzadzenia": 0,
+        }
         assert await _liczba(database, UserSession) == 1
         assert await _liczba(database, PendingAction) == 2
         await database.close()

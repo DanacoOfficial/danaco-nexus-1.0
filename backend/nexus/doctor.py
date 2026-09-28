@@ -41,11 +41,12 @@ PROGRAMY_NARZEDZI: tuple[str, ...] = ()
 
 @dataclass(slots=True)
 class Check:
-    """Wynik jednej kontroli."""
+    """Wynik jednej kontroli. Ostrzeżenie to wynik poprawny, który wymaga uwagi właściciela."""
 
     name: str
     ok: bool
     detail: str
+    ostrzezenie: bool = False
 
 
 def _run(
@@ -326,6 +327,42 @@ async def check_poczta_portalu(settings: Settings) -> Check:
         else f"odzyskanie hasła nie dotrze do {konta} założonych kont"
     )
     return Check("poczta portalu", False, f"{powod} — {kto_czeka}")
+
+
+async def check_korespondencja(settings: Settings) -> Check:
+    """Stopka wiadomości i kolejka poczty — ostrzeżenie, nie błąd.
+
+    Spółka podaje w korespondencji siedzibę, sąd rejestrowy, KRS, NIP i kapitał (art. 206 KSH).
+    Pusty ``NEXUS_PORTAL_FIRMA_ADRES`` albo ``NEXUS_PORTAL_FIRMA_REJESTR`` nie psuje wiadomości —
+    wiersz znika — ale stopka jest wtedy niepełna. Kolejka mówi, czy proces roboczy wysyła pocztę.
+    """
+    from nexus.portal import kolejka_poczty
+    from nexus.portal.ustawienia import portal_settings
+
+    portal = portal_settings(settings)
+    uwagi = []
+    dane_spolki = (
+        ("NEXUS_PORTAL_FIRMA_ADRES", portal.firma_adres),
+        ("NEXUS_PORTAL_FIRMA_REJESTR", portal.firma_rejestr),
+    )
+    brak = [nazwa for nazwa, wartosc in dane_spolki if not wartosc]
+    if brak:
+        uwagi.append(f"stopka wiadomości bez danych spółki (art. 206 KSH) — uzupełnij {', '.join(brak)}")
+    database = Database(settings.database_url)
+    try:
+        stan = await kolejka_poczty.stan(database)
+    except Exception as error:  # noqa: BLE001 - brak bazy rozstrzyga inna kontrola
+        stan = {}
+        uwagi.append(f"kolejka poczty nieczytelna ({error.__class__.__name__})")
+    finally:
+        await database.close()
+    if stan.get("zalegle"):
+        uwagi.append(f"{stan['zalegle']} wiadomości czeka w kolejce ponad 30 min — sprawdź proces roboczy")
+    if stan.get("nieudane"):
+        uwagi.append(f"{stan['nieudane']} wiadomości nie wyszło w ostatnim tygodniu (stan „blad”)")
+    if uwagi:
+        return Check("korespondencja", True, "; ".join(uwagi), ostrzezenie=True)
+    return Check("korespondencja", True, f"stopka: {portal.firma_nazwa}; kolejka poczty bez zaległości")
 
 
 #: Narzędzia agenta oparte na modelach o licencji **niekomercyjnej**.
@@ -681,6 +718,7 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
         lambda: check_miejsce(settings),
         lambda: check_kopia_zapasowa(settings),
         lambda: asyncio.run(check_poczta_portalu(settings)),
+        lambda: asyncio.run(check_korespondencja(settings)),
         lambda: check_realesrgan(settings),
         lambda: check_qdrant(settings),
         lambda: (

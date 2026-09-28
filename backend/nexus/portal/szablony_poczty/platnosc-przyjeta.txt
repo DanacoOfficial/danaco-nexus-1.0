@@ -1,0 +1,34 @@
+Płatność przyjęta
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+{% if po_okresie_probnym %}Okres próbny zakończył się {{ data_platnosci }}. Plan {{ plan }} działa teraz w pełnym zakresie, a pierwsza opłata jest rozliczona.
+{% else %}Plan {{ plan }} odnowiony na kolejny okres i działa bez przerwy. Zakres pracy na nowy okres jest już dostępny.
+{% endif %}
+
+Rachunek
+{% for p in pozycje %}  {{ p.opis }}{% if p.szczegol %} ({{ p.szczegol }}){% endif %}: {{ p.kwota }}
+{% endfor %}{% if rabat %}  Rabat{% if rabat_opis %} — {{ rabat_opis }}{% endif %}: −{{ rabat }}
+{% endif %}  Razem: {{ kwota }}{% if podatek %} (w tym VAT {{ podatek_stawka }}: {{ podatek }}){% else %} brutto{% endif %}
+  Zapłacono: {{ data_platnosci }}{% if metoda_platnosci %}, karta {{ metoda_platnosci }}{% endif %}
+{% if numer_faktury %}  Faktura: {{ numer_faktury }}
+{% endif %}{% if link_faktury %}  Faktura online: {{ link_faktury }}
+{% endif %}{% if link_pdf %}  PDF: {{ link_pdf }}
+{% endif %}
+
+  Opłacony okres:      {{ okres_od }} – {{ okres_do }}
+  Kolejne odnowienie:  {{ data_odnowienia }}, {{ kwota_odnowienia }} brutto
+
+Zarządzaj planem: {{ link_planu }}
+
+Rezygnacja działa od końca opłaconego okresu — do tego dnia plan pracuje bez zmian.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo opłacono plan {{ plan }} na koncie w Danaco Nexus przypisanym do tego adresu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

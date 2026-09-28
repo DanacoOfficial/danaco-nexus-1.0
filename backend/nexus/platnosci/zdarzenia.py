@@ -20,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from nexus.db import ADMIN_OWNER, Database, utcnow
-from nexus.platnosci import kredyty
+from nexus.platnosci import kredyty, powiadomienia
 from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
 from nexus.platnosci.model import STATUS_ANULOWANA, STATUS_PROBNA, Subskrypcja, ZdarzenieStripe
 from nexus.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
@@ -39,8 +39,11 @@ OBSLUGIWANE = (
     "customer.subscription.created",
     "customer.subscription.updated",
     "customer.subscription.deleted",
+    "customer.subscription.trial_will_end",
     "invoice.paid",
     "invoice.payment_failed",
+    "invoice.payment_action_required",
+    "invoice.upcoming",
 )
 
 
@@ -350,13 +353,26 @@ async def _faktura(
     await _przydziel_kredyty_planu(database, uzytkownik, plan_kod, "odnowienie")
 
 
+async def _zapowiedz(
+    database: Database, ustawienia: UstawieniaPlatnosci, uzytkownik: str, obiekt: dict[str, Any]
+) -> None:
+    """Zapowiedź (koniec okresu próbnego, nadchodzące odnowienie) — bez zmiany stanu.
+
+    Faktura z ``invoice.upcoming`` nie ma identyfikatora: to podgląd, nie faktura, więc nie
+    trafia do ``platnosci_faktury``. Wiadomość przygotowuje ``powiadomienia.po_zdarzeniu``.
+    """
+
+
 OBSLUGA = {
     "checkout.session.completed": _checkout_zakonczony,
     "customer.subscription.created": _subskrypcja_zmieniona,
     "customer.subscription.updated": _subskrypcja_zmieniona,
     "customer.subscription.deleted": _subskrypcja_usunieta,
+    "customer.subscription.trial_will_end": _zapowiedz,
     "invoice.paid": _faktura,
     "invoice.payment_failed": _faktura,
+    "invoice.payment_action_required": _faktura,
+    "invoice.upcoming": _zapowiedz,
 }
 
 
@@ -423,10 +439,13 @@ async def przyjmij_zdarzenie(
             logger.log(poziom, "Zdarzenie Stripe %s (%s) pominięte: %s", identyfikator, typ, powod)
             await _oznacz(database, identyfikator, "pominiete", powod, bez_ladunku=powod == POMINIETE_OBCE)
             return {"otrzymano": True, "obsluzone": False, "typ": typ}
+        # Stan subskrypcji sprzed zmiany rozstrzyga o wiadomości (zmiana planu, rezygnacja).
+        przed = await powiadomienia.migawka(database, uzytkownik)
         await obsluga(database, ustawienia, uzytkownik, obiekt)
     except Exception as blad:
         logger.exception("Nie udało się przetworzyć zdarzenia Stripe %s (%s)", identyfikator, typ)
         await _oznacz(database, identyfikator, "blad", str(blad))
         raise
     await _oznacz(database, identyfikator, "przetworzone")
+    await powiadomienia.po_zdarzeniu(database, ustawienia, zdarzenie, uzytkownik, przed)
     return {"otrzymano": True, "obsluzone": True, "typ": typ}

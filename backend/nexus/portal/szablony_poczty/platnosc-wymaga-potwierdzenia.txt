@@ -1,0 +1,28 @@
+Bank prosi o potwierdzenie płatności
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Płatność {{ kwota }} za plan {{ plan }} czeka na potwierdzenie — w aplikacji banku albo kodem SMS. Tak działa bezpieczne uwierzytelnianie płatności kartą (3-D Secure).
+
+Potwierdź płatność:
+{{ link_faktury }}
+
+Przycisk prowadzi na stronę płatności Stripe pod adresem invoice.stripe.com. Dane karty podajesz tylko tam.
+
+  Kwota:    {{ kwota }} brutto
+{% if numer_faktury %}  Faktura:  {{ numer_faktury }}
+{% endif %}{% if metoda_platnosci %}  Karta:    {{ metoda_platnosci }}
+{% endif %}
+
+Bez potwierdzenia płatność nie zostanie pobrana
+Plan działa dalej, ale bez potwierdzenia Stripe nie pobierze opłaty, a po kolejnych nieudanych próbach plan się zakończy.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo płatność za plan {{ plan }} na koncie w Danaco Nexus przypisanym do tego adresu czeka na potwierdzenie. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}
