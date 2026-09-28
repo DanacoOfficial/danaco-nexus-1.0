@@ -210,7 +210,8 @@ kroki sekcji „Jak to działa” nakładały się (błąd prototypu); w tym sam
 (błąd prototypu); na tabletach 768–1099 px prototyp nie miał menu; godzina `7:40` bez atrybutu `datetime`.
 
 **Porównanie z obecną stroną aplikacji.** Strona Nexusa ma treść obecnej strony (hero, fakty, różnice,
-17 zastosowań, jeden dzień, prywatność, instalacja, liczby, cennik, 19 pytań, brama) w układzie i ruchu
+17 zastosowań, jeden dzień, prywatność, instalacja, liczby, cennik, brama) oraz 19 pytań: z pytań obecnej
+strony pominięte są trzy (rozmowa po polsku, budowa strony, praca na komputerze), dodane — „Czym są kredyty?” w układzie i ruchu
 prototypu, z tymi samymi tłami i ekranem ładowania. Etap 1 nie przenosi: dwóch filmów promocyjnych, sekcji
 nagrań interfejsu („W ruchu”), sekcji katalogu programów ani stron `/portal/narzedzia` i `/portal/szukaj`;
 przycisk instalacji okna aplikacji celowo zastąpiły kroki instalacji z przeglądarki (instalacja należy do aplikacji).
