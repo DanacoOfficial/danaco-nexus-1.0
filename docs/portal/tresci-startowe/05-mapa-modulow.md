@@ -23,6 +23,7 @@ Na komputerze pięć pozycji stoi pod kreską **Więcej**: Agenci, Narzędzia, S
 ## Tworzenie
 
 - **Obrazy** — usuwanie i zmiana tła, gumka obiektów, powiększanie z rekonstrukcją, porównanie przed i po.
+- **Wycinanie** — zaznaczasz obiekt myszką na zdjęciu albo filmie, oglądasz maskę i mówisz Nexusowi, co z nią zrobić: rozmyć tło, przebarwić, wstawić na nowe tło.
 - **Studio** — audio i wideo: transkrypcja, napisy, wycinanie fragmentów, konwersja, streszczenia, montaż filmu ze zdjęć i klipów.
 - **Strony** — twórca stron WWW: opis zamieniony w stronę na żywo, wersje i publikacja pod adresem Nexusa.
 - **Tłumacz** — tekst na bieżąco oraz dokumenty DOCX, PPTX i PDF z zachowaniem układu.
