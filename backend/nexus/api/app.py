@@ -167,7 +167,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        configure_logging(settings.data_dir / "logs", "api")
+        configure_logging(settings.logi_dir, "api")
         database = Database(settings.database_url)
         await database.create_schema()
         app.state.settings = settings
