@@ -61,6 +61,10 @@ FOLDER_NAMES_PL = {
 LIST_LINE = re.compile(rb'^\((?P<flags>[^)]*)\)\s+(?P<delim>"(?:[^"\\]|\\.)*"|NIL)\s+(?P<name>.+)$')
 
 
+#: ``MailConfig.zrodlo`` skrzynki w domenie Nexusa — nie odłącza się jej jak konta dodanego ręcznie.
+ZRODLO_NEXUS = "nexus"
+
+
 class MailError(Exception):
     """Błąd poczty opisany dla użytkownika."""
 
@@ -89,6 +93,9 @@ class MailConfig:
     id: str = ""
     label: str = ""
     signature_html: str = field(default="", repr=False)
+    # Skąd pochodzi konto: puste — dodane ręcznie w module Poczta, ``ZRODLO_NEXUS`` — skrzynka
+    # w domenie Nexusa z poświadczeniami wygenerowanymi przez serwer (``nexus.skrzynki``).
+    zrodlo: str = ""
 
     @property
     def sender(self) -> str:
@@ -136,6 +143,7 @@ def _account(raw: Any) -> MailConfig:
         id=str(raw.get("id") or address).lower(),
         label=str(raw.get("label") or address),
         signature_html=str(raw.get("signature_html") or ""),
+        zrodlo=str(raw.get("zrodlo") or ""),
     )
 
 
@@ -191,7 +199,7 @@ def is_configured(settings: Settings, owner: uuid.UUID | None = None) -> bool:
 
 def _zapis_konta(config: MailConfig) -> dict[str, Any]:
     """Konto w postaci zapisywanej do pliku (z hasłem)."""
-    return {
+    dane = {
         "id": config.id,
         "login": config.login,
         "password": config.password,
@@ -205,6 +213,9 @@ def _zapis_konta(config: MailConfig) -> dict[str, Any]:
         "smtp_security": config.smtp_security,
         "signature_html": config.signature_html,
     }
+    if config.zrodlo:
+        dane["zrodlo"] = config.zrodlo
+    return dane
 
 
 def save_accounts(

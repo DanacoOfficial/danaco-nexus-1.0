@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from skrzynki_pomoc import (  # noqa: F401
     DOMENA,
@@ -23,7 +25,7 @@ from stalwart_atrapa import AtrapaStalwarta
 from nexus.api.files import zajete_miejsce
 from nexus.config import Settings
 from nexus.db import Database
-from nexus.mail import MailConfig, MailError, load_accounts
+from nexus.mail import ZRODLO_NEXUS, MailConfig, MailError, config_path, load_accounts, save_accounts
 from nexus.platnosci.uprawnienia import limity_planu
 from nexus.skrzynki import uslugi
 from nexus.skrzynki.adresy import BladNazwy, nazwa_skrzynki, propozycja
@@ -459,3 +461,27 @@ async def test_usuniecie_konta_bez_modulu_skrzynek_niczego_nie_wola(
     assert skrzynka.stan == STAN_USUWANA
     assert await uslugi.adres_zajety(database, "ola@nexus.mail.pl")
     assert atrapa.zadania == []
+
+
+# --- podpięcie w module Poczta ---
+
+
+async def test_skrzynka_to_konto_poczty_ze_zrodlem_nexus(
+    settings: Settings, ustawienia: UstawieniaSkrzynek, database: Database, klient: KlientStalwart
+) -> None:
+    owner = await konto_portalu(database)
+    reczne = MailConfig(login="jan@firma.pl", password="haslo", address="jan@firma.pl", id="jan@firma.pl")
+    save_accounts(settings, [reczne], "jan@firma.pl", owner)
+
+    await uslugi.zaloz(settings, ustawienia, database, klient, owner, "jan.firma")
+
+    konta = load_accounts(settings, owner)
+    # Domyślne konto się nie zmienia; skrzynka Nexusa dochodzi jako kolejne.
+    assert [(konto.address, konto.zrodlo) for konto in konta] == [
+        ("jan@firma.pl", ""),
+        ("jan.firma@nexus.mail.pl", ZRODLO_NEXUS),
+    ]
+    zapis = json.loads(config_path(settings, owner).read_text(encoding="utf-8"))
+    assert "zrodlo" not in zapis["accounts"][0], "konto dodane ręcznie zapisuje się jak dotąd"
+    assert zapis["accounts"][1]["zrodlo"] == "nexus"
+    assert zapis["accounts"][1]["imap_port"] == ustawienia.imap_port

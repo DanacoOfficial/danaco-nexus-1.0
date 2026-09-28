@@ -26,7 +26,7 @@ from sqlalchemy.exc import IntegrityError
 
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, utcnow
-from nexus.mail import MailConfig, MailError, load_accounts, save_accounts
+from nexus.mail import ZRODLO_NEXUS, MailConfig, MailError, load_accounts, save_accounts
 from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
 from nexus.skrzynki.adresy import BladNazwy, alternatywy, nazwa_skrzynki, propozycja
 from nexus.skrzynki.klient import ISTNIEJE, BladSerweraPoczty, KlientSerweraPoczty, KontoSerwera
@@ -370,6 +370,7 @@ def podepnij_w_poczcie(
             smtp_security="ssl",
             id=adres,
             label=adres,
+            zrodlo=ZRODLO_NEXUS,
         )
     )
     save_accounts(settings, konta, konta[0].id, owner)

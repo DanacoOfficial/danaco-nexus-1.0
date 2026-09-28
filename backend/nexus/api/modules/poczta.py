@@ -29,6 +29,7 @@ from nexus.api.files import _content_disposition
 from nexus.config import Settings
 from nexus.db import Database, StoredFile
 from nexus.mail import (
+    ZRODLO_NEXUS,
     Attachment,
     MailClient,
     MailConfig,
@@ -53,6 +54,10 @@ router = APIRouter(prefix="/api/poczta", tags=["poczta"], dependencies=[Depends(
 IMAGE_LIMIT = 5 * 1024 * 1024
 IMAGE_REDIRECTS = 3
 SAFE_INLINE = ("image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf", "text/plain")
+SKRZYNKA_NEXUSA = (
+    "To skrzynka w domenie Nexusa — nie da się jej odłączyć ani zastąpić. "
+    "Usuwa się ją razem z treścią w ustawieniach skrzynki (Usuń skrzynkę)."
+)
 
 
 def _settings(request: Request) -> Settings:
@@ -179,6 +184,7 @@ async def mail_state(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -
                 "name": config.name,
                 "label": config.label,
                 "signature": bool(config.signature_html),
+                "zrodlo": config.zrodlo,
             }
             for config in accounts
         ],
@@ -257,11 +263,14 @@ async def save_mail_account(
     """
     settings = _settings(request)
     config = _konto(payload)
+    biezace = _biezace(settings, owner)
+    if any(istniejace.id == config.id and istniejace.zrodlo == ZRODLO_NEXUS for istniejace in biezace):
+        raise HTTPException(status.HTTP_409_CONFLICT, SKRZYNKA_NEXUSA)
     try:
         await asyncio.to_thread(check_account, config)
     except MailError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
-    konta = [istniejace for istniejace in _biezace(settings, owner) if istniejace.id != config.id]
+    konta = [istniejace for istniejace in biezace if istniejace.id != config.id]
     konta.append(config)
     await asyncio.to_thread(save_accounts, settings, konta, konta[0].id, owner)
     return {"ok": True, "id": config.id, "konta": len(konta)}
@@ -278,6 +287,9 @@ async def delete_mail_account(
     zostaja = [konto for konto in konta if konto.id != szukane and konto.address.lower() != szukane]
     if len(zostaja) == len(konta):
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Nie ma konta {identyfikator}.")
+    if any(konto.zrodlo == ZRODLO_NEXUS for konto in konta if szukane in (konto.id, konto.address.lower())):
+        # Odłączona skrzynka Nexusa przyjmowałaby pocztę, której nikt już nie widzi.
+        raise HTTPException(status.HTTP_409_CONFLICT, SKRZYNKA_NEXUSA)
     await asyncio.to_thread(save_accounts, settings, zostaja, "", owner)
     return {"ok": True, "konta": len(zostaja)}
 

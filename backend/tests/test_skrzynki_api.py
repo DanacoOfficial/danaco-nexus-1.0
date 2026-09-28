@@ -183,3 +183,21 @@ def test_zlecenie_eksportu_tylko_przez_wlasciciela(srodowisko: Srodowisko) -> No
 
     assert obce.status_code == 404
     assert wlasne.status_code == 202 and wlasne.json()["skrzynka"]["eksport_zlecony_at"]
+
+
+def test_skrzynki_nexusa_nie_da_sie_odlaczyc_ani_nadpisac(srodowisko: Srodowisko) -> None:
+    _zaloz(srodowisko, srodowisko.anna, "anna")
+    anna = srodowisko.jako(srodowisko.anna)
+
+    (konto,) = anna.get("/api/poczta/stan").json()["accounts"]
+    assert konto["address"] == "anna@nexus.mail.pl" and konto["zrodlo"] == "nexus"
+
+    odlaczenie = anna.delete("/api/poczta/konta/anna@nexus.mail.pl")
+    nadpisanie = anna.post(
+        "/api/poczta/konta",
+        json={"login": "anna@nexus.mail.pl", "haslo": "cudze", "imap_host": "imap.example.com"},
+    )
+
+    assert odlaczenie.status_code == nadpisanie.status_code == 409
+    assert "Usuń skrzynkę" in odlaczenie.json()["detail"]
+    assert [k["zrodlo"] for k in anna.get("/api/poczta/stan").json()["accounts"]] == ["nexus"]
