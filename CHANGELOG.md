@@ -54,6 +54,16 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
   oznaczanie treści AI i licencje przeszły do `run_program` i do instrukcji. Budowa witryn
   z Web Kitu woła generator samego zestawu. Przegląd „programów bez decyzji” zniknął.
   Szczegóły: `docs/LUKA-NARZEDZI.md`.
+- **Biblioteki materiałów w instrukcji agenta, bez narzuconej drogi (28.09.2026).** Właściciel:
+  biblioteki mają iść w setki i tysiące, a model sam wybiera najlepsze. Instrukcja ma spis
+  bibliotek serwera liczony z dysku przy każdym zadaniu: 1029 szablonów otwartych i 54 biblioteki
+  bloków, Web Kit (presety, motywy, 262 sekcje), 243 zestawy Iconify (412 tys. znaków) i 26
+  kolekcji ikon 3D i animowanych, 2055 rodzin krojów do stron i 228 do projektów, 1044 biblioteki
+  npm, grafika, ruch (tła WebGL, shadery, 459 animacji Lottie), dźwięk i przejścia wideo, 3D.
+  `site_kit_catalog` szuka po całej kolekcji szablonów (`szukaj_szablonu`, `tylko_gotowe`),
+  a nie zwraca już jednej listy „kilkudziesięciu”. Instrukcja przestała kierować do Web Kitu jako
+  pierwszej drogi: agent porównuje kandydatów i wybiera szablon, sekcje, bibliotekę albo własny
+  projekt. `nexus/biblioteki_serwera.py`.
 
 ### Dodano
 

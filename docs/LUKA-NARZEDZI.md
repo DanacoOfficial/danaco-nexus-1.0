@@ -74,3 +74,12 @@ wołają je wprost: moduł „Obrazy” (`remove_background`, `change_background
 `upscale_image`), moduł „Tłumacz” (`translate_document`) i pokaz dla gości
 (`nexus.demo.scenariusze`: skan, OCR, zdjęcie, transkrypcja, dokument). Nakładki, z których
 korzystał tylko agent, zniknęły z kodu razem z testami.
+
+## Biblioteki materiałów
+
+Obok wykazu programów instrukcja ma spis bibliotek serwera (`nexus/biblioteki_serwera.py`)
+z liczbami z dysku: szablony i bloki, Web Kit, ikony, kroje, biblioteki npm, grafika, ruch,
+dźwięk i wideo, 3D. Właściciel ustalił 28.09.2026, że biblioteki nie są modelowi narzucane.
+Instrukcja wymienia drogi (szablon, sekcje, biblioteka, własny projekt) bez kolejności, a model
+porównuje kandydatów i wybiera sam.
+

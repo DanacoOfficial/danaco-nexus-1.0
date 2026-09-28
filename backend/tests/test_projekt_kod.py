@@ -561,3 +561,49 @@ def test_canonical_nie_liczy_sie_jako_zasob_z_sieci(tmp_path: Path) -> None:
     assert "2 odwołań do zasobów z sieci" in uwagi[0]
     assert "cdn.example (2)" in uwagi[0]
     assert "autor.dev" in uwagi[1]
+
+
+def test_wyszukiwanie_szablonow_przeszukuje_cala_kolekcje() -> None:
+    """Ponad tysiąc szablonów nie mieści się w jednym wyniku — model szuka po słowach i wybiera sam."""
+    from nexus.tools import kit_www
+
+    szablony = [
+        {
+            "id": "astro-restaurant",
+            "nazwa": "Astro Restaurant",
+            "opis": "Menu i rezerwacje",
+            "gotowa_witryna": False,
+        },
+        {"id": "bistro", "nazwa": "Bistro", "opis": "Restaurant landing with menu", "gotowa_witryna": True},
+        {
+            "id": "saas-kit",
+            "nazwa": "SaaS Kit",
+            "opis": "Landing for startups",
+            "stos": ["astro"],
+            "gotowa_witryna": True,
+        },
+    ]
+    trafienia = kit_www._szukaj_szablonow(szablony, "restaurant", False, 10)
+    # Trafienie w nazwie waży więcej niż w opisie; bez słowa w żadnym polu szablon odpada.
+    assert [pozycja["id"] for pozycja in trafienia] == ["astro-restaurant", "bistro"]
+    assert [p["id"] for p in kit_www._szukaj_szablonow(szablony, "restaurant", True, 10)] == ["bistro"]
+    assert [p["id"] for p in kit_www._szukaj_szablonow(szablony, "astro landing", False, 10)] == ["saas-kit"]
+    assert len(kit_www._szukaj_szablonow(szablony, "", False, 2)) == 2
+
+
+def test_spis_bibliotek_liczy_z_dysku_i_nie_wybiera_za_model(tmp_path: Path) -> None:
+    from nexus.biblioteki_serwera import wykaz_bibliotek
+
+    assert wykaz_bibliotek(tmp_path) == ""
+    for nazwa in ("a", "b"):
+        (tmp_path / "web" / "kolekcja" / "szablony" / nazwa).mkdir(parents=True)
+        (tmp_path / "web" / "kolekcja" / "szablony" / nazwa / "meta.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "web" / "kolekcja" / "szablony" / "a" / "witryna").mkdir()
+    (tmp_path / "grafika").mkdir()
+    (tmp_path / "grafika" / "manifest.json").write_text(
+        json.dumps({"liczba_pozycji": 3, "suma_plikow": 12345}), encoding="utf-8"
+    )
+    tekst = wykaz_bibliotek(tmp_path)
+    assert "projekty otwarte: 2 (z gotową, zbudowaną witryną: 1" in tekst
+    assert "kolekcje: 3, pliki: 12 345" in tekst
+    assert "danaco-zasoby szukaj" in tekst
