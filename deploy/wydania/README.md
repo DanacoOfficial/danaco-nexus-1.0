@@ -8,7 +8,7 @@ wrócić, gdy coś się posypało. Ten katalog to zamyka.
 
 | Etap | Co to jest | Gdzie widać | Skąd bierze kod |
 |---|---|---|---|
-| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco/projekty/danaco-nexus` |
+| **Strefa robocza** | to repozytorium, tu się pracuje | nigdzie publicznie | `/danaco/nexus/repozytorium` (ns341156) |
 | **Przedsionek** | gotowe wydanie po bramce, do obejrzenia i sprawdzenia | `https://test.danaco-nexus.pl` (hasło) | `wydania/przedsionek` → `wydania/wersje/<znacznik>` |
 | **Produkcja** | to, co widzą użytkownicy | `https://danaco-nexus.pl` | `wydania/produkcja` → `wydania/wersje/<znacznik>` |
 
@@ -109,6 +109,9 @@ lub bez `NOT NULL`), żeby wydanie, do którego wraca `cofnij.sh`, działało na
 kolumny z list `COLUMNS` sprawdza w bramce `backend/tests/test_schemat_dodajacy.py`.
 
 ## Układ ns341156 (`NEXUS_APLIKACJA_DIR`)
+
+Od 28.09.2026 produkcja i przedsionek działają wyłącznie w tym układzie; katalog `wydania/`
+w repozytorium to już tylko tryb domyślny skryptów.
 
 Bez parametru skrypty działają jak wyżej (`wydania/` w repozytorium). Z parametrem
 `NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja` — ustawionym w środowisku konta, które wydaje,
