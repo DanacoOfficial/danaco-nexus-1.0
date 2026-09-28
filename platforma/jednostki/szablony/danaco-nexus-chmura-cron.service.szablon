@@ -13,7 +13,7 @@ Environment=HOME=@PRODUKCJA_DANE@/nextcloud
 Environment=PHP_INI_SCAN_DIR=@KONFIGURACJA_USLUG@/chmura/php
 Environment=TMPDIR=@PRODUKCJA_DANE@/tmp
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
-ExecStart=/danaco/programy/frankenphp/frankenphp php-cli \
+ExecStart=/danaco/programy/@PROGRAMY_FRANKENPHP@/frankenphp php-cli \
     @PRODUKCJA_DANE@/nextcloud/nextcloud/cron.php
 TimeoutStartSec=30min
 Nice=10
