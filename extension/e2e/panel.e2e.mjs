@@ -14,7 +14,11 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? "/danaco/programy/node/lib/node_modules/playwright");
+// Playwright z modułów globalnych bieżącego Node'a (<node>/lib/node_modules), w każdym układzie
+// /danaco/programy — tak jak backend/nexus/tworczy/przegladarka.mjs.
+const { chromium } = require(
+  process.env.PLAYWRIGHT_MODULE ?? join(dirname(process.execPath), "..", "lib", "node_modules", "playwright"),
+);
 
 const KATALOG = dirname(fileURLToPath(import.meta.url));
 const ROZSZERZENIE = resolve(process.argv[2] ?? join(KATALOG, "..", "..", ".tmp", "rozszerzenie", "out", "nexus-rozszerzenie"));

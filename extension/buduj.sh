@@ -13,8 +13,11 @@ KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJEKT="${NEXUS_PROJEKT:-/danaco/projekty/danaco-nexus}"
 cd "$KATALOG"
 
-if [[ -d /danaco/programy/node/bin ]]; then
-  export PATH="/danaco/programy/node/bin:$PATH"
+# Node w układzie /danaco/programy według dziedzin (ns341156) albo w starym.
+NODE_BIN=/danaco/programy/kod/node/bin
+[[ -d "$NODE_BIN" ]] || NODE_BIN=/danaco/programy/node/bin
+if [[ -d "$NODE_BIN" ]]; then
+  export PATH="$NODE_BIN:$PATH"
 fi
 if [[ -d "$PROJEKT/.cache" ]]; then
   export npm_config_cache="${npm_config_cache:-$PROJEKT/.cache/npm}"

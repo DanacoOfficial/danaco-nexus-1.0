@@ -11,6 +11,8 @@ import pytest
 from biuro_pomoc import MailServer
 from skrzynki_pomoc import (  # noqa: F401
     DOMENA,
+    PORT_ATRAPY,
+    SERWER_ATRAPY,
     atrapa,
     database,
     klient,
@@ -25,6 +27,7 @@ from skrzynki_pomoc import (  # noqa: F401
 from sqlalchemy import select
 from stalwart_atrapa import AtrapaStalwarta
 
+from nexus import mail
 from nexus.api.files import zajete_miejsce
 from nexus.config import Settings
 from nexus.db import Database
@@ -542,3 +545,12 @@ async def test_powitanie_trafia_do_odebranych_nowej_skrzynki(
     (wiadomosc,) = serwer_imap.boxes["INBOX"]
     assert b"olek@nexus.mail.pl" in wiadomosc.raw
     assert serwer_imap.logins == ["imap:olek@nexus.mail.pl"], "powitanie wkłada sama skrzynka, jej hasłem"
+
+
+def test_atrapa_serwera_nie_otwiera_kontroli_dla_innych_adresow(serwer_imap: MailServer) -> None:
+    """Atrapa przepuszcza wyłącznie własny adres i port; sieć lokalna i zły port nadal odpadają."""
+    mail.sprawdz_serwer(SERWER_ATRAPY, PORT_ATRAPY)
+    for host, port in ((SERWER_ATRAPY, 993), ("10.0.0.1", PORT_ATRAPY), ("localhost", 465)):
+        with pytest.raises(MailError):
+            mail.sprawdz_serwer(host, port)
+    assert serwer_imap.logins == []

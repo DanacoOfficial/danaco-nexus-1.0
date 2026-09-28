@@ -41,6 +41,8 @@ export interface Preset {
   preset: string;
   nazwa: string;
   opis: string;
+  /** Katalog presetu na serwerze (układ programów rozstrzyga serwer) — do polecenia dla agenta. */
+  sciezka: string;
 }
 
 export interface SzablonKolekcji {
@@ -49,6 +51,8 @@ export interface SzablonKolekcji {
   charakter: string[];
   podstrony: number;
   licencja: string;
+  /** Katalog szablonu na serwerze — do polecenia dla agenta. */
+  sciezka: string;
 }
 
 export interface KatalogKitu {

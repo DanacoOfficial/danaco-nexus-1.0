@@ -148,6 +148,26 @@ def test_katalog_kitu_podaje_presety_z_polskimi_nazwami(client: TestClient) -> N
         assert pozycja["id"] and pozycja["nazwa"]
 
 
+def test_katalog_kitu_podaje_sciezki_w_ukladzie_serwera(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ścieżki presetów i szablonów dla agenta idą z serwera (nowy układ: zasoby/web/…)."""
+    from nexus.tools import kit_www
+
+    web = tmp_path / "programy" / "zasoby" / "web"
+    (web / "kit" / "presets" / "law-firm").mkdir(parents=True)
+    szablon = web / "kolekcja" / "szablony" / "astro-kancelaria"
+    (szablon / "witryna").mkdir(parents=True)
+    (szablon / "meta.json").write_text('{"id": "astro-kancelaria", "nazwa": "Kancelaria"}', encoding="utf-8")
+    monkeypatch.setattr(kit_www, "KIT", web / "kit")
+    monkeypatch.setattr(kit_www, "KOLEKCJA", web / "kolekcja")
+
+    dane = client.get("/api/strony/kit").json()
+
+    assert [p["sciezka"] for p in dane["presety"]] == [str(web / "kit" / "presets" / "law-firm")]
+    assert [s["sciezka"] for s in dane["szablony"]] == [str(szablon)]
+
+
 def test_katalog_kitu_wymaga_zalogowania(settings: Settings) -> None:
     with TestClient(create_app(settings)) as anonim:
         assert anonim.get("/api/strony/kit").status_code == 401

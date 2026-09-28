@@ -13,6 +13,7 @@ import pytest
 from biuro_pomoc import FakeIMAP, MailServer
 from stalwart_atrapa import KLUCZ_API, AtrapaStalwarta
 
+from nexus import mail
 from nexus.api.auth import token_hash
 from nexus.config import Settings
 from nexus.db import Database, UserSession, utcnow
@@ -22,6 +23,10 @@ from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 
 DOMENA = "nexus.mail.pl"
 HEADERS = {"X-Nexus-Request": "1"}
+#: Serwer poczty skrzynek w testach: adres, który od razu odmawia połączenia. ``nexus.mail`` łączy
+#: się wyłącznie z adresami publicznymi na portach poczty, więc przepuszcza go tylko ``serwer_imap``.
+SERWER_ATRAPY = "127.0.0.1"
+PORT_ATRAPY = 1
 
 
 def ustawienia_skrzynek(**zmiany: Any) -> UstawieniaSkrzynek:
@@ -30,9 +35,9 @@ def ustawienia_skrzynek(**zmiany: Any) -> UstawieniaSkrzynek:
         "stalwart_url": "http://127.0.0.1:8080",
         "stalwart_klucz": KLUCZ_API,
         "konta": "*",
-        "serwer_poczty": "127.0.0.1",
-        "imap_port": 1,
-        "smtp_port": 1,
+        "serwer_poczty": SERWER_ATRAPY,
+        "imap_port": PORT_ATRAPY,
+        "smtp_port": PORT_ATRAPY,
     }
     wartosci.update(zmiany)
     return UstawieniaSkrzynek(**wartosci)
@@ -140,8 +145,17 @@ async def sesja(database: Database, owner: uuid.UUID) -> str:
 
 @pytest.fixture
 def serwer_imap(monkeypatch: pytest.MonkeyPatch, atrapa: AtrapaStalwarta) -> MailServer:
-    """IMAP skrzynek w pamięci; logowanie sprawdza atrapa Stalwarta (hasło skrzynki albo aplikacji)."""
+    """IMAP skrzynek w pamięci; logowanie sprawdza atrapa Stalwarta (hasło skrzynki albo aplikacji).
+
+    Kontrola serwera w ``nexus.mail`` przepuszcza wyłącznie parę adres–port atrapy; każdy inny
+    serwer (sieć lokalna, zły port) nadal odrzuca prawdziwe ``sprawdz_serwer``.
+    """
     serwer = MailServer()
+    prawdziwa_kontrola = mail.sprawdz_serwer
+
+    def sprawdz_serwer(host: str, port: int) -> None:
+        if (host, port) != (SERWER_ATRAPY, PORT_ATRAPY):
+            prawdziwa_kontrola(host, port)
 
     class ImapSkrzynki(FakeIMAP):
         def login(self, user: str, password: str) -> tuple[str, list[bytes]]:
@@ -152,4 +166,5 @@ def serwer_imap(monkeypatch: pytest.MonkeyPatch, atrapa: AtrapaStalwarta) -> Mai
 
     ImapSkrzynki.server = serwer
     monkeypatch.setattr(imaplib, "IMAP4_SSL", ImapSkrzynki)
+    monkeypatch.setattr(mail, "sprawdz_serwer", sprawdz_serwer)
     return serwer
