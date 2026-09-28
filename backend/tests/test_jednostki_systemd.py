@@ -185,11 +185,16 @@ def test_renderer_odrzuca_to_co_daloby_zla_jednostke() -> None:
 def test_plik_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> None:
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
-    # Każdy symbol szablonów ma wartość, a plik nie ma wartości bez szablonu.
+    # Każdy symbol szablonów ma wartość, a plik nie ma wartości bez czytelnika: poza szablonami
+    # wolno tylko wartościom, które czyta wskazany kod (decyzje serwera sprawdzane w doctor).
+    kontrole = KORZEN / "backend" / "nexus" / "kontrole"
+    poza_szablonami = {"LIMIT_CZASU_ZADANIA_MIN": kontrole / "limit_czasu.py"}
     symbole = {
         s for p in _szablony() for s in re.findall(r"@\??([A-Z][A-Z0-9_]*)@", p.read_text(encoding="utf-8"))
     }
-    assert symbole == set(wartosci), symbole ^ set(wartosci)
+    assert symbole | set(poza_szablonami) == set(wartosci), (symbole | set(poza_szablonami)) ^ set(wartosci)
+    for nazwa, czytelnik in poza_szablonami.items():
+        assert nazwa in czytelnik.read_text(encoding="utf-8"), czytelnik
 
     wypisz = f'for n in {" ".join(wartosci)}; do printf "%s=%s\\n" "$n" "${{!n}}"; done'
     skrypt = f'set -euo pipefail; set -a; . "{WARTOSCI_NS341156}"; {wypisz}'

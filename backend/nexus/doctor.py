@@ -506,6 +506,13 @@ def check_sciezki_etapu(settings: Settings) -> Check:
     return przedsionek.sprawdz(settings)
 
 
+def check_limit_czasu(settings: Settings) -> Check:
+    """Limit czasu zadania zgodny z decyzją zapisaną w repozytorium (``nexus.kontrole.limit_czasu``)."""
+    from nexus.kontrole import limit_czasu
+
+    return limit_czasu.sprawdz(settings)
+
+
 def check_licencje_narzedzi(settings: Settings) -> Check:
     """Czy sprzedajemy dostęp do narzędzia, którego licencja zabrania sprzedaży.
 
@@ -772,6 +779,7 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
         lambda: asyncio.run(check_kolejka(settings)),
         lambda: check_data_dir(settings),
         lambda: check_sciezki_etapu(settings),
+        lambda: check_limit_czasu(settings),
         check_font,
         check_programs,
         check_programy_narzedzi,
