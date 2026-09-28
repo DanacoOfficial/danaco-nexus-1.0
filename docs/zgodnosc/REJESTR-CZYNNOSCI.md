@@ -39,7 +39,8 @@
 | Pozycja | Wartość |
 |---|---|
 | Administrator | Danaco Holding Group Sp. z o.o. |
-| Dane rejestrowe | do uzupełnienia — patrz [README, rozdz. 5](README.md#5-sprawy-do-rozstrzygnięcia-przez-właściciela-produktu) |
+| Siedziba i adres | ul. Gen. J. Hallera 81, 43-400 Cieszyn |
+| Dane rejestrowe | KRS 0000882447, NIP 5482734802, REGON 388115432 (dane potwierdzone przez właściciela 28.09.2026); sąd rejestrowy i kapitał zakładowy — do dopisania z odpisu KRS |
 | Kontakt w sprawach danych | support@danaco-nexus.pl |
 | Inspektor ochrony danych | nierozstrzygnięte |
 
@@ -333,7 +334,7 @@ Dopisane 21.09.2026, razem z CZ-16, po przeglądzie uprawnień klienta Android.
 
 | Brak | Skutek |
 |---|---|
-| Dane rejestrowe administratora | rejestr niekompletny w części identyfikacyjnej (art. 30 ust. 1 lit. a RODO) |
+| Sąd rejestrowy administratora | część identyfikacyjna (art. 30 ust. 1 lit. a RODO) ma firmę, adres, KRS, NIP i REGON; oznaczenie sądu rejestrowego dochodzi z odpisu KRS |
 | Podstawa przetwarzania danych biometrycznych i licencja modeli twarzy | CZ-14 działa dziś na modelach niekomercyjnych i bez wyraźnej zgody. Termin „przed uruchomieniem sprzedaży” **już minął**: sprzedaż włączono 21.09.2026 (wydanie „Sprzedaż włączona: produkty w Stripe, ceny z serwera, plan Grupa”), a funkcja `find_faces` jest w rejestrze narzędzi i dostępna dla płacących klientów. Do zamknięcia niezwłocznie: zgoda przy pierwszym użyciu funkcji oraz model o licencji komercyjnej — albo wyłączenie funkcji do czasu rozstrzygnięcia |
 | Rozdzielenie kont w chmurze i kalendarzu opiera się na nazwie, nie na osobnym koncie | `CloudService` i `CalendarClient` nadal logują się jednym kontem Nextcloud (`settings.chmura_user`, `chmura_token_file`), ale każde konto pracuje w swoim zakresie: pliki w `/Konta/<owner>` (`cloud_service.katalog_konta`), kalendarze z przedrostkiem `konto-<owner>-` (`calendar.przedrostek_konta`), a żądania poza ten zakres są odrzucane. Rozdział trzyma się więc kodu Nexusa — administrator Nextcloud widzi wszystko |
 | Umowy powierzenia z Anthropic, Google i Stripe | CZ-6, CZ-7 i CZ-11 nie mają udokumentowanej podstawy powierzenia |

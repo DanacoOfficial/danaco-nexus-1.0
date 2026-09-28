@@ -124,7 +124,7 @@ czytelnik miałby odróżnić obecną.
 
 | Sprawa | Dlaczego |
 |---|---|
-| Dane rejestrowe spółki: KRS, NIP, adres siedziby | pole `ADMINISTRATOR.daneRejestrowe` jest puste; ustawa o świadczeniu usług drogą elektroniczną wymaga podania danych usługodawcy |
+| ~~Dane rejestrowe spółki: KRS, NIP, adres siedziby~~ **— przekazane 28.09.2026** | adres, KRS, NIP i REGON są w `ADMINISTRATOR.daneRejestrowe` i w `frontend/src/portal/sprzedawca.ts` (stopki, kontakt); zostaje oznaczenie sądu rejestrowego i kapitał zakładowy z odpisu KRS (art. 206 KSH w stopce poczty) |
 | Inspektor ochrony danych — czy wyznaczony | polityka nie twierdzi ani że jest, ani że go nie ma |
 | Rodzaj konta Anthropic, na które zalogowany jest Claude Code CLI | od tego zależy, czy przekazane treści mogą posłużyć do rozwoju modeli; polityka odsyła dziś do warunków konta, zamiast rozstrzygać |
 | Umowa powierzenia przetwarzania z Anthropic, Google i ze Stripe | art. 28 RODO; bez niej rejestr czynności ma lukę |
