@@ -1,0 +1,210 @@
+"""Instrukcje programów serwera (skille): narzędzie ``program_instrukcja`` i generator indeksu.
+
+Agent ma w instrukcji systemowej tylko zwięzły indeks programów; pełną instrukcję programu
+(``katalog/skille/<id>/SKILL.md``, a na żądanie plik z ``references/``) dociąga narzędziem dopiero
+wtedy, gdy chce programu użyć. Narzędzie czyta pliki z dysku serwera na polecenie modelu, więc
+testy pilnują przede wszystkim granicy: tylko pliki .md z katalogu skilla, bez wyjścia wyżej
+ani przez ``..``, ani przez dowiązanie, i bez instrukcji programów ukrytych przed agentem.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+from nexus import programy_serwera
+from nexus.tools.base import ToolError, ToolResult, registry
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def _instrukcja(**argumenty: object) -> ToolResult:
+    narzedzie = registry.get("program_instrukcja")
+    return narzedzie.handler(None, narzedzie.parse(argumenty))  # type: ignore[arg-type]
+
+
+def _skill(katalog: Path, id_: str, tresc: str = "", opis: str = "") -> Path:
+    sciezka = katalog / id_
+    sciezka.mkdir(parents=True)
+    naglowek = f"---\nname: {id_}\ndescription: {opis or f'Program {id_}.'}\n---\n"
+    (sciezka / "SKILL.md").write_text(naglowek + (tresc or f"# {id_}\n"), encoding="utf-8")
+    return sciezka
+
+
+@pytest.fixture
+def skille(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    katalog = tmp_path / "skille"
+    darktable = _skill(katalog, "darktable", "# darktable\nWywołanie: darktable-cli wejscie.raw wynik.jpg\n")
+    (darktable / "references").mkdir()
+    (darktable / "references" / "style.md").write_text("# Style\n", encoding="utf-8")
+    (darktable / "references" / "przyklad.html").write_text("<p>x</p>", encoding="utf-8")
+    (darktable / "scripts").mkdir()
+    (darktable / "scripts" / "wsadowo.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+    (darktable / "proby").mkdir()
+    (darktable / "proby" / "notatka.md").write_text("próba\n", encoding="utf-8")
+    _skill(katalog, "magick")
+    _skill(katalog, "claude", "# silnik\n")
+    (katalog / "indeks.json").write_text(
+        json.dumps(
+            {"skille": {"darktable": {"dziedzina": "grafika"}}, "polecenia": {"darktable-cli": "darktable"}}
+        ),
+        encoding="utf-8",
+    )
+    # Plik poza katalogiem skilli, do którego prowadzą próby wyjścia.
+    (tmp_path / "sekret.md").write_text("tajne\n", encoding="utf-8")
+    monkeypatch.setattr(programy_serwera, "SKILLE", katalog)
+    return katalog
+
+
+def test_narzedzie_jest_w_rejestrze_agenta() -> None:
+    assert "program_instrukcja" in registry.agent_names()
+
+
+def test_znany_skill_po_nazwie_programu_i_po_id(skille: Path) -> None:
+    wynik = _instrukcja(nazwa="darktable-cli")
+    assert wynik.data["instrukcja"] == "darktable"
+    assert wynik.data["plik"] == "SKILL.md"
+    assert "darktable-cli wejscie.raw" in wynik.data["tresc"]
+    # Tylko pliki .md, bez próbek autora; skrypty pełną ścieżką do run_program.
+    assert wynik.data["dodatkowe"] == ["references/style.md"]
+    assert wynik.data["skrypty"] == [f"{skille / 'darktable'}/scripts/wsadowo.sh"]
+    assert _instrukcja(nazwa="darktable").data["instrukcja"] == "darktable"
+    # Katalog skilla bez wpisu w indeksie odpowiada programowi o tej samej nazwie.
+    assert _instrukcja(nazwa="magick").data["instrukcja"] == "magick"
+
+
+def test_plik_z_references(skille: Path) -> None:
+    for plik in ("references/style.md", "style.md"):
+        wynik = _instrukcja(nazwa="darktable-cli", plik=plik)
+        assert wynik.data["plik"] == "references/style.md" and wynik.data["tresc"] == "# Style\n"
+
+
+def test_nieznany_skill_podpowiada_podobne(skille: Path) -> None:
+    with pytest.raises(ToolError, match="Nie ma instrukcji programu „magik”.*Podobne: magick"):
+        _instrukcja(nazwa="magik")
+
+
+@pytest.mark.parametrize(
+    "argumenty",
+    [
+        {"nazwa": "../sekret"},
+        {"nazwa": "../../etc/passwd"},
+        {"nazwa": "darktable", "plik": "../../sekret.md"},
+        {"nazwa": "darktable", "plik": "references/../../magick/SKILL.md"},
+        {"nazwa": "darktable", "plik": "/etc/passwd.md"},
+        {"nazwa": "darktable", "plik": "references\\..\\SKILL.md"},
+        {"nazwa": "darktable", "plik": "references/przyklad.html"},
+        {"nazwa": "darktable", "plik": "scripts/wsadowo.sh"},
+        {"nazwa": "darktable", "plik": "references/brak.md"},
+    ],
+)
+def test_proba_wyjscia_poza_katalog_skilla_albo_nie_md(skille: Path, argumenty: dict[str, str]) -> None:
+    with pytest.raises(ToolError):
+        _instrukcja(**argumenty)
+
+
+def test_dowiazanie_poza_katalog_skilla_nie_przechodzi(skille: Path, tmp_path: Path) -> None:
+    (skille / "darktable" / "references" / "zewnetrzny.md").symlink_to(tmp_path / "sekret.md")
+    with pytest.raises(ToolError):
+        _instrukcja(nazwa="darktable", plik="references/zewnetrzny.md")
+    assert "references/zewnetrzny.md" not in _instrukcja(nazwa="darktable").data["dodatkowe"]
+
+
+def test_instrukcja_programu_ukrytego_przed_agentem_nie_wychodzi(skille: Path) -> None:
+    with pytest.raises(ToolError, match="Nie ma instrukcji"):
+        _instrukcja(nazwa="claude")
+    with pytest.raises(ToolError) as blad:
+        _instrukcja(nazwa="claud")
+    assert "claude" not in str(blad.value)
+
+
+def test_dluga_instrukcja_w_czesciach(skille: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from nexus.tools import programy
+
+    monkeypatch.setattr(programy, "MAX_INSTRUKCJI", 50)
+    pierwsza = _instrukcja(nazwa="darktable")
+    assert len(pierwsza.data["tresc"]) == 50 and "od = 50" in pierwsza.data["ucieto"]
+    druga = _instrukcja(nazwa="darktable", od=50)
+    assert druga.data["tresc"] == (skille / "darktable" / "SKILL.md").read_text(encoding="utf-8")[50:100]
+
+
+def test_bez_katalogu_skilli_czytelny_komunikat(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "nie-ma")
+    with pytest.raises(ToolError, match="Instrukcji programów nie ma jeszcze na tym serwerze"):
+        _instrukcja(nazwa="magick")
+
+
+# --- generator indeksu (deploy/serwer/indeks-skilli.py) --------------------------------------------
+
+
+def _generator() -> ModuleType:
+    sciezka = REPO / "deploy" / "serwer" / "indeks-skilli.py"
+    spec = importlib.util.spec_from_file_location("indeks_skilli", sciezka)
+    assert spec and spec.loader
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    return modul
+
+
+def test_generator_buduje_indeks_z_listy_i_uwag_autorow(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    katalog = tmp_path / "skille"
+    _skill(katalog, "node", "npm install, npx vite\n", "Node.js 24: JavaScript poza przeglądarką.")
+    _skill(katalog, "ffmpeg-9", "ffmpeg -i wejscie.mp4, parametry: ffprobe wejscie.mp4\n")
+    _skill(katalog, "postgresql", "psql i pg_dump\n")
+    _skill(katalog, "python-3.12-3.13")
+    (katalog / "comfyui").mkdir()  # skill w przygotowaniu: katalog bez SKILL.md
+    (katalog / "lista.tsv").write_text(
+        "id\tdzial\tkatalog\tpolecenia\n"
+        "node\tjezyk-javascript\tkod/node\tnode\n"
+        "npm\tjezyk-javascript\t\tnpm\n"
+        "ffmpeg-9\tmedia-wideo\twideo/ffmpeg-9\trvm ffmpeg ffprobe\n"
+        "postgresql\tdane\tuslugi/postgresql\tpsql pg_dump pg_ctl initdb pg_waldump\n"
+        "comfyui\tmedia-wideo\tobraz/comfyui\tcomfyui\n"
+        "python-3.12-/-3.13\tuzupelnienie\t\tpython-3.12-/-3.13\n",
+        encoding="utf-8",
+    )
+    (katalog / "stan-01.tsv").write_text(
+        "node\t100\t100\t12\tobejmuje tez npx (ten sam pakiet)\n"
+        "npm\t0\t0\t0\tscalony z node, patrz node/SKILL.md\n",
+        encoding="utf-8",
+    )
+    generator = _generator()
+    assert generator.main(["--skille", str(katalog)]) == 0
+    bledy = capsys.readouterr().err
+    indeks = json.loads((katalog / "indeks.json").read_text(encoding="utf-8"))
+
+    assert indeks["polecenia"]["npm"] == indeks["polecenia"]["npx"] == "node"
+    assert indeks["skille"]["node"]["dziedzina"] == "kod"
+    assert indeks["skille"]["node"]["opis"] == "Node.js 24: JavaScript poza przeglądarką."
+    # Katalog uslugi/ nowego układu to dziedzina „serwery”; pakiet poleceń bez kontroli treści.
+    assert indeks["skille"]["postgresql"]["dziedzina"] == "serwery"
+    assert indeks["polecenia"]["pg_waldump"] == "postgresql"
+    # Pomyłka listy (rvm w wierszu ffmpeg-9, a skill o nim nie mówi) nie trafia do indeksu.
+    assert "rvm" not in indeks["polecenia"] and indeks["polecenia"]["ffprobe"] == "ffmpeg-9"
+    assert "rvm z listy, ale skill o nim nie mówi" in bledy
+    assert "comfyui: skill w przygotowaniu" in bledy
+    # Zapis z listy „python-3.12-/-3.13” spotyka się z katalogiem „python-3.12-3.13”.
+    assert indeks["polecenia"]["python-3.12-3.13"] == "python-3.12-3.13"
+
+    # Kontrola aktualności: zgodny — 0, po zmianie listy — 1 i bez zapisu.
+    assert generator.main(["--skille", str(katalog), "--sprawdz"]) == 0
+    with (katalog / "lista.tsv").open("a", encoding="utf-8") as lista:
+        lista.write("magick\tmedia-grafika\tgrafika/magick\tmagick\n")
+    _skill(katalog, "magick")
+    przed = (katalog / "indeks.json").read_text(encoding="utf-8")
+    assert generator.main(["--skille", str(katalog), "--sprawdz"]) == 1
+    assert (katalog / "indeks.json").read_text(encoding="utf-8") == przed
+
+    # Nexus czyta indeks: polecenie rejestru → skill, także w zapisie rejestru.
+    monkeypatch.setattr(programy_serwera, "SKILLE", katalog)
+    instrukcje = programy_serwera.skille()
+    assert instrukcje is not None
+    assert instrukcje.id_programu("python 3.12 / 3.13") == "python-3.12-3.13"
+    assert instrukcje.id_programu("npx") == "node" and instrukcje.dziedziny["postgresql"] == "serwery"
+    assert _instrukcja(nazwa="npm").data["instrukcja"] == "node"

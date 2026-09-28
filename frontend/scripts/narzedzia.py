@@ -94,7 +94,8 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "Aplikacje i kod",
         "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. "
         "Obok stoi kontrola jakości kodu i ponad 500 programów serwera do użycia na Twoich plikach.",
-        ("app_templates", "app_from_template", "program-kod-kontrola", "server_programs", "run_program"),
+        ("app_templates", "app_from_template", "program-kod-kontrola", "server_programs", "program_instrukcja",
+         "run_program"),
     ),
     (
         "komputer",
@@ -295,6 +296,7 @@ PRZYKLADY: dict[str, str] = {
     "render_diagram": "Narysuj schemat obiegu faktury w naszej firmie.",
     "cut_silence": "Wytnij ciszę i przestoje z nagrania wykładu.",
     "server_programs": "Jakie programy do nut i muzyki masz na serwerze?",
+    "program_instrukcja": "Jak na serwerze złożyć nuty w LilyPond, żeby wyglądały jak z wydawnictwa?",
     "run_program": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI.",
     "site_publish": "Opublikuj tę stronę pod moim adresem.",
     "site_from_kit": "Zrób stronę dla mojej kancelarii — poważną, z cennikiem i kontaktem.",
@@ -437,6 +439,7 @@ ETYKIETY: dict[str, str] = {
     "render_diagram": "Narysuj diagram",
     "cut_silence": "Wytnij ciszę z nagrania",
     "server_programs": "Programy serwera",
+    "program_instrukcja": "Instrukcja programu serwera",
     "run_program": "Uruchom program serwera",
     "ocr_documents": "Rozpoznaj tekst ze skanu",
     "pc_find_files": "Znajdź plik na komputerze",
