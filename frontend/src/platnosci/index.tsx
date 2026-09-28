@@ -84,8 +84,9 @@ export function PlatnosciPage() {
   const [powrot, setPowrot] = useState<Powrot>("");
   const [zajety, setZajety] = useState(false);
   const [blad, setBlad] = useState("");
-  // Przyjęcie zaproszenia do Grupy przenosi konto na pulę założyciela i jego limity planu:
-  // nowa wartość przeładowuje pasek dostępu, a `wczytaj` — limity w „Mojej subskrypcji”.
+  // Przyjęcie zaproszenia do Grupy przenosi konto na pulę założyciela i jego limity planu,
+  // a wyjście z grupy i przekazanie roli założyciela — z powrotem albo na plan nowego
+  // założyciela: nowa wartość przeładowuje pasek dostępu, a `wczytaj` — stan i limity planu.
   const [wersjaDostepu, setWersjaDostepu] = useState(0);
 
   const wczytaj = useCallback(async () => {
@@ -96,7 +97,7 @@ export function PlatnosciPage() {
     }
   }, []);
 
-  const poWejsciuDoGrupy = useCallback(() => {
+  const poZmianieGrupy = useCallback(() => {
     setWersjaDostepu((wersja) => wersja + 1);
     void wczytaj();
   }, [wczytaj]);
@@ -219,7 +220,7 @@ export function PlatnosciPage() {
       ) : (
         <>
           <Kredyty key={wersjaDostepu} />
-          <Grupa onPrzyjecie={poWejsciuDoGrupy} />
+          <Grupa onPrzyjecie={poZmianieGrupy} onZmianaPlanu={poZmianieGrupy} />
           <MojaSubskrypcja
             subskrypcja={cennik.subskrypcja}
             poZakupie={powrot === "udany"}

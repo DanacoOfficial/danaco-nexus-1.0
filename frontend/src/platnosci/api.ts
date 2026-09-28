@@ -10,6 +10,8 @@ export interface LimityPlanu {
   plik_mb: number;
   automatyzacje: number;
   konta: number;
+  /** Przestrzeń konta w MB — podaje ją stan subskrypcji (limity stosowane), a nie cennik. */
+  przestrzen_mb?: number;
 }
 
 /** Co obejmuje okres próbny: te same liczby, które serwer egzekwuje przez te dni. */
@@ -66,8 +68,21 @@ export interface StanSprzedazy {
   ton: TonStanu;
 }
 
+/** Plan Grupa, na którym pracuje członek opłaconej grupy — opłaca go założyciel. */
+export interface PlanGrupyInfo {
+  /** Nazwa grupy (bywa pusta). */
+  nazwa: string;
+  zalozyciel: string;
+  zalozyciel_email: string;
+  plan: string;
+  nazwa_planu: string;
+  okres_do: string | null;
+}
+
 export interface SubskrypcjaInfo {
   stan: StanSprzedazy;
+  /** Członek opłaconej grupy: plan, na którym pracuje; pozostałe pola opisują jego własną subskrypcję. */
+  grupa?: PlanGrupyInfo | null;
   faktura_do_zaplaty: FakturaInfo | null;
   ma_platny_plan: boolean;
   plan: string;
@@ -149,6 +164,8 @@ export interface KredytyInfo {
   wyczerpane: boolean;
   historia: ZdarzenieDostepu[];
   doladowanie: WarunkiDoladowania;
+  /** Członek opłaconej grupy: pasek pokazuje wspólny zakres pracy, który przedłuża założyciel. */
+  grupa?: PlanGrupyInfo | null;
 }
 
 /** Opis powodu zmiany salda w języku użytkownika. */
@@ -163,6 +180,16 @@ export const POWODY: Record<string, string> = {
 
 /** Plan z opłatą także za każdego użytkownika (Grupa) — przy cenie planu stoi dopisek za osobę. */
 export const PLAN_ZA_UZYTKOWNIKA = "zespol";
+
+/** Kto opłaca plan członka, w postaci do zdania: nazwa konta założyciela, jego adres albo „grupy”. */
+export function zalozycielGrupy(grupa: PlanGrupyInfo): string {
+  return grupa.zalozyciel || grupa.zalozyciel_email || "grupy";
+}
+
+/** Grupa w zdaniu: „w grupie „Kancelaria”” albo, bez nazwy, samo „w grupie”. */
+export function wGrupie(grupa: PlanGrupyInfo): string {
+  return grupa.nazwa ? `w grupie „${grupa.nazwa}”` : "w grupie";
+}
 
 /** Członek grupy widziany w panelu: adres, nazwa konta i rola. */
 export interface CzlonekGrupy {
