@@ -93,7 +93,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         for program in re.findall(r"/danaco/(?:programy|uslugi)/[^\s]+", tekst):
             assert f"{program}/".startswith(NOWY_UKLAD_PROGRAMOW), f"{nazwa}: {program}"
 
-    # Usługi samego Nexusa biorą programy z /danaco/uslugi; z /danaco/programy tylko Java.
+    # Usługi samego Nexusa biorą programy z /danaco/uslugi — także Javę; z /danaco/programy nic.
     for nazwa, usluga in (
         ("danaco-nexus-postgres.service", "postgresql"),
         ("danaco-nexus-valkey.service", "valkey"),
@@ -105,7 +105,10 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         start = [w for w in uslugi[nazwa].splitlines() if w.startswith("ExecStart=")]
         assert len(start) == 1 and f"/danaco/uslugi/{usluga}/" in start[0], f"{nazwa}: {start}"
     programy = {p for t in uslugi.values() for p in re.findall(r"/danaco/programy/[^\s]+", t)}
-    assert programy == {"/danaco/programy/kod/java/jdk-21/bin/java"}, programy
+    assert programy == set(), programy
+    languagetool = uslugi["danaco-nexus-languagetool.service"].splitlines()
+    (start,) = [w for w in languagetool if w.startswith("ExecStart=")]
+    assert start.startswith("ExecStart=/danaco/uslugi/java/jdk-21/bin/java "), start
 
     for nazwa, tekst in uslugi.items():
         wiersze = tekst.splitlines()

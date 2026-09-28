@@ -70,6 +70,7 @@ def test_katalogi_ukladow_bez_dysku() -> None:
     assert katalogi_ukladow("postgresql") == (USLUGI / "postgresql", PROGRAMY / "postgresql-18")
     assert katalogi_ukladow("tika") == (PROGRAMY / "serwery/tika", PROGRAMY / "tika")
     assert katalogi_ukladow("java") == (PROGRAMY / "kod/java/jdk-21", PROGRAMY / "java")
+    assert katalogi_ukladow("java-uslugi") == (USLUGI / "java/jdk-21", PROGRAMY / "java")
 
 
 def test_sam_stary_uklad_daje_stara_sciezke(tmp_path: Path) -> None:
@@ -136,7 +137,12 @@ def test_mapa_ma_sciezki_wzgledne_albo_uslugi_i_rozne_uklady() -> None:
 
 def test_uslugi_samego_nexusa_leza_w_uslugach() -> None:
     uslugi = {p for p, (nowa, _) in UKLAD.items() if nowa.startswith("/")}
-    assert uslugi == {"postgresql", "valkey", "qdrant", "frankenphp", "languagetool"}
+    assert uslugi == {"postgresql", "valkey", "qdrant", "frankenphp", "languagetool", "java-uslugi"}
+
+
+#: Wartości, których pozycja w ``UKLAD`` nie wynika z nazwy: Java jednostek to JDK usług Nexusa
+#: (``java-uslugi``), nie JDK agenta (``java``).
+POZYCJE_WARTOSCI = {"PROGRAMY_JAVA": "java-uslugi"}
 
 
 @pytest.mark.parametrize(("plik", "uklad"), [("wartosci-ns341156.env", 0), ("wartosci-danaco-server.env", 1)])
@@ -147,7 +153,8 @@ def test_programy_jednostek_systemd_z_mapy(plik: str, uklad: int) -> None:
 
     assert katalogi
     for nazwa, katalog in katalogi.items():
-        assert katalog == str(katalogi_ukladow(nazwa.removeprefix("PROGRAMY_").lower())[uklad]), nazwa
+        pozycja = POZYCJE_WARTOSCI.get(nazwa, nazwa.removeprefix("PROGRAMY_").lower())
+        assert katalog == str(katalogi_ukladow(pozycja)[uklad]), nazwa
 
 
 # Skrypty powłoki z parami „nowy układ, stary układ”: wywołania ``program_katalog NOWY STARY``
