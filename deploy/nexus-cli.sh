@@ -69,7 +69,9 @@ for plik in "${PLIKI_KONFIGURACJI[@]}"; do
     . "$plik"
 done
 set +a
-# Po konfiguracji, żeby jej wpisy nie podmieniły katalogu domowego ani źródła kodu.
-export HOME="$DOM" PYTHONPATH="$KATALOG_WERSJI/backend"
+# Po konfiguracji, żeby jej wpisy nie podmieniły katalogu domowego ani źródła kodu. Katalog
+# plików tymczasowych Claude Code bierze się z pam_env konta usług (<dom konta>/tmp, czyli dane
+# produkcji) — w przedsionku CLI pisałby tam; stąd katalog tymczasowy etapu.
+export HOME="$DOM" CLAUDE_CODE_TMPDIR="$DOM/tmp" PYTHONPATH="$KATALOG_WERSJI/backend"
 # -P: bieżący katalog nie trafia na sys.path, więc pakiet nexus pochodzi wyłącznie z wersji.
 exec "$PYTHON" -P -m nexus.cli "$@"

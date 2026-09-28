@@ -499,6 +499,13 @@ def check_kopia_zapasowa(settings: Settings) -> Check:
     return Check("kopia zapasowa", True, opis)
 
 
+def check_sciezki_etapu(settings: Settings) -> Check:
+    """Etap nie wskazuje plików innego etapu poza gniazdami bazy i Valkey (``nexus.kontrole.przedsionek``)."""
+    from nexus.kontrole import przedsionek
+
+    return przedsionek.sprawdz(settings)
+
+
 def check_licencje_narzedzi(settings: Settings) -> Check:
     """Czy sprzedajemy dostęp do narzędzia, którego licencja zabrania sprzedaży.
 
@@ -764,6 +771,7 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
         lambda: asyncio.run(check_database(settings)),
         lambda: asyncio.run(check_kolejka(settings)),
         lambda: check_data_dir(settings),
+        lambda: check_sciezki_etapu(settings),
         check_font,
         check_programs,
         check_programy_narzedzi,
