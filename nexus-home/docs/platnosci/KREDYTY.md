@@ -57,7 +57,7 @@ Dopłata liczy się za każde wywołanie narzędzia w przebiegu.
 | Konto próbne bez rejestracji (`POST /api/auth/gosc`) | zakres próbny planu domyślnego (`probny_kredyty` Osobistego) | `start` |
 | Opłacona faktura na 0 zł otwierająca okres próbny (`billing_reason` = `subscription_create`, plan z okresem próbnym) | zakres próbny planu (`probny_kredyty`) przez `pierwszy_przydzial` — tylko gdy konto nie dostało jeszcze przydziału, więc konto, które już dostało `start`, nie dostaje zakresu drugi raz | `okres-probny` |
 | Pierwsza opłacona faktura okresu płatnego i każde odnowienie (`invoice.paid`) | pełny przydział planu (`kredyty_okresowo`); plan bez okresu próbnego dostaje go od pierwszej faktury. Plan bierze się z faktury (cena pozycji, potem `subscription_details.metadata.plan`), rekord subskrypcji w bazie jest rezerwą | `odnowienie` |
-| Doładowanie kwotą albo pakiet (sesja Checkout w trybie `payment`, potwierdzona wpłata) | kredyty z przelicznika `kredyty_za_kwote` albo z pakietu | `zakup` |
+| Doładowanie kwotą z cennika (sesja Checkout w trybie `payment` z metadaną `doladowanie`, potwierdzona wpłata) | kredyty z przelicznika `kredyty_za_kwote` liczone z wpłaconej kwoty. Sesja z metadaną `pakiet` (pakiety wycofane 28.09.2026) kredytów nie daje — zostawia ostrzeżenie w dzienniku | `zakup` |
 | `nexus.cli konto-testowe` | pełny przydział planu wskazanego `--plan` (`kredyty_okresowo`) plus opcjonalne `--kredyty` | `konto-testowe` |
 
 Kredyty w katalogu planów (`kredyty_okresowo`): Osobisty 4 000, Pro 20 000, Grupa 20 000 (cennik z 28.09.2026). Zakres
