@@ -18,7 +18,7 @@ konto w usłudze zewnętrznej. Ten dokument zbiera wynik przeglądu wszystkich t
 | Chmura — synchronizacja i SSO | konto Nextcloud | klient dostawał login `admin` | `57a3cd9`, `42ebd05` (własne konto `nexus-<owner>` dla planów z synchronizacją) |
 | Kalendarz — wydarzenia | przedrostek `konto-<owner>-` | poprawny | — |
 | Kalendarz — CalDAV | konto techniczne albo konto Nextcloud klienta | klient dostawał login `admin` | `42ebd05`, `28ae146` (plany Pro i Grupa: kalendarze w koncie `nexus-<owner>`, własny login) |
-| Baza wiedzy — API modułu | `owner_id` kolekcji | poprawny | — |
+| Baza wiedzy i badania — API modułu | `owner_id` kolekcji (źródła, notatki), `owner_id` rozmowy (badania) | kolekcje poprawne; źródła, notatki, badania i rozmowa z dokumentami dostępne po numerze z innego konta, wykaz badań wszystkich kont | warunek konta na każdej trasie `api/modules/research.py`, cudze = 404 (28.09.2026) |
 | Baza wiedzy — narzędzia agenta | brak | lista i odczyt kolekcji, źródeł i notatek wszystkich kont | `5e79f9e` |
 | Baza wiedzy — indeks wektorowy | `owner_id` w ładunku | wpisy bez właściciela (nieznajdowalne) | `5e79f9e` + `nexus-cli.sh przeindeksuj-wiedze` |
 | Poczta — skrzynki | plik konfiguracji konta | poprawny | — |
