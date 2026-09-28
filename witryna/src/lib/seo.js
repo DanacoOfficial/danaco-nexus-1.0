@@ -18,13 +18,24 @@ export const wAplikacji = (klucz) => `${witryna.aplikacja.adres.replace(/\/+$/, 
 /** Nazwa hosta aplikacji do tekstu instrukcji („Otwórz danaco-nexus.pl w Chrome”). */
 export const hostAplikacji = () => new URL(witryna.aplikacja.adres).host;
 
+/** Węzeł spółki: ten sam @id co w danych serwisu grupy, więc wyszukiwarka widzi jedną encję. */
+export const ORGANIZACJA = witryna.producent.id;
+export const MARKA = `${ADRES}/#marka`;
+
 export const organizacja = () => ({
   "@type": "Organization",
-  "@id": `${ADRES}/#organizacja`,
-  name: witryna.producent.nazwa,
+  "@id": ORGANIZACJA,
+  name: witryna.producent.skrot,
+  legalName: witryna.producent.nazwa,
   url: witryna.producent.adres,
   email: witryna.poczta,
-  brand: { "@type": "Brand", name: witryna.nazwa },
+  logo: {
+    "@type": "ImageObject",
+    url: adresObrazu(witryna.producent.logo.adres),
+    width: witryna.producent.logo.szerokosc,
+    height: witryna.producent.logo.wysokosc,
+  },
+  brand: { "@type": "Brand", "@id": MARKA, name: witryna.nazwa, url: `${ADRES}/` },
 });
 
 export const serwis = () => ({
@@ -33,7 +44,7 @@ export const serwis = () => ({
   name: witryna.nazwa,
   url: `${ADRES}/`,
   inLanguage: witryna.jezyk,
-  publisher: { "@id": `${ADRES}/#organizacja` },
+  publisher: { "@id": ORGANIZACJA },
 });
 
 /** Okruszki: [{ nazwa, sciezka }] od strony głównej. */
@@ -76,7 +87,7 @@ export const aplikacjaNexus = (opis) => ({
   applicationCategory: "LifestyleApplication",
   operatingSystem: "Android, iOS, Windows",
   inLanguage: witryna.jezyk,
-  publisher: { "@id": `${ADRES}/#organizacja` },
+  publisher: { "@id": ORGANIZACJA },
   offers: oferty(),
 });
 
@@ -92,8 +103,8 @@ export function artykul(p) {
     datePublished: p.opublikowano,
     dateModified: p.zmieniono,
     inLanguage: witryna.jezyk,
-    author: p.autor ? { "@type": "Person", name: p.autor } : { "@id": `${ADRES}/#organizacja` },
-    publisher: { "@id": `${ADRES}/#organizacja` },
+    author: p.autor ? { "@type": "Person", name: p.autor } : { "@id": ORGANIZACJA },
+    publisher: { "@id": ORGANIZACJA },
     image: adresObrazu(obrazWpisu(p.seo) ?? witryna.obrazOg.adres),
     ...(p.znaczniki.length ? { keywords: p.znaczniki.join(", ") } : {}),
   };

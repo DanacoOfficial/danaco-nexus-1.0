@@ -7,7 +7,7 @@ import { okruszki, wAplikacji } from "../lib/seo.js";
 
 const opis = "Napisz, co chcesz załatwiać w Nexusie. Odpowiadamy na wskazany adres w dni robocze; wiadomość z weekendu odbieramy w poniedziałek.";
 const daneLd = [
-  { "@type": "ContactPage", name: "Kontakt — Danaco Nexus", url: `${witryna.adres}/kontakt`, about: { "@id": `${witryna.adres}/#organizacja` } },
+  { "@type": "ContactPage", name: "Kontakt — Danaco Nexus", url: `${witryna.adres}/kontakt`, about: { "@id": witryna.producent.id } },
   okruszki([{ nazwa: "Danaco Nexus", sciezka: "/" }, { nazwa: "Kontakt", sciezka: "/kontakt" }]),
 ];
 ---

@@ -6,7 +6,14 @@
   "producent": {
     "nazwa": "Danaco Holding Group Sp. z o.o.",
     "adres": "https://danaco-group.pl",
-    "skrot": "Danaco Group"
+    "skrot": "Danaco Group",
+    "id": "https://www.danaco-group.pl/#organization",
+    "opisId": "Identyfikator węzła Organization w danych strukturalnych serwisu grupy (danaco-group.pl): jedna encja spółki dla obu serwisów (Z26 planu SEO).",
+    "logo": {
+      "adres": "/apple-touch-icon.png",
+      "szerokosc": 180,
+      "wysokosc": 180
+    }
   },
   "poczta": "support@danaco-nexus.pl",
   "obrazOg": {
