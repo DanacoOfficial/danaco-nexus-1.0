@@ -377,7 +377,7 @@ async def robots(request: Request) -> Response:
     """Reguły dla robotów wyszukiwarek."""
     _, portal = _ustawienia(request)
     return Response(
-        kanaly.robots(portal.base_url),
+        kanaly.robots(portal.base_url, mapa=not kanaly.host_aplikacji(request.headers.get("host", ""))),
         media_type="text/plain; charset=utf-8",
         headers={"Cache-Control": CACHE_PUBLICZNY},
     )
@@ -857,10 +857,14 @@ async def stan_portalu(request: Request) -> dict[str, Any]:
         administrator = (
             record is not None and record.expires_at >= utcnow() and record.owner_id == ADMIN_OWNER
         )
-    from nexus import mail
     from nexus.portal.ustawienia import NADAWCA_SMTP
 
-    poczta_dziala = portal.mail_sender == NADAWCA_SMTP and mail.is_configured(ustawienia)
+    # Ta sama reguła co poczta_portalu.nadawca: konto systemowe z własnego pliku albo skrzynka
+    # właściciela. Sama skrzynka właściciela (dawny warunek) dawała „nie działa” przy działającej
+    # poczcie systemowej, a ekran „Odzyskaj hasło” odsyłał wtedy klienta do pomocy.
+    poczta_dziala = portal.mail_sender == NADAWCA_SMTP and bool(
+        poczta_portalu.konto_wysylki(ustawienia, portal)
+    )
     return {
         "registration_open": portal.registration_open,
         "admin": administrator,
