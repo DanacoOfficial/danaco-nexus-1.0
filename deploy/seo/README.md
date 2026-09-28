@@ -27,7 +27,7 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | Z15 `api.` 301, `http://www` jednym skokiem | `deploy/caddy/danaco-nexus.caddy` | w pliku; kopia do `/etc/caddy/witryny/` i przeładowanie — root |
 | Z21 host `app.` bez indeksu (część aplikacji) | `api/app.py`, `kanaly.py` | w kodzie, testy; DNS i blok Caddy — operator |
 | Z20–Z21 bloki `app.` i `test-app.` | `deploy/caddy/rozdzial-app.caddy.projekt` | projekt, składnia sprawdzona; wymaga DNS |
-| Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `docs/portal/tresci-wiedza/11–13` | szkice w repozytorium, jeszcze nie w bazie |
+| Fala 4: artykuły informacyjne (strategia 5/10, 5/14, 5/17) | `docs/portal/tresci-wiedza/11–13` | w bazach przedsionka i produkcji jako szkice (niepublikowane, poza mapą); publikacja po przeglądzie właściciela (D6) |
 | Z12, Z18, Z19, Z22, Z23, Z24, Z25, Z28 | repozytorium witryny | łatki 0001–0004 w `witryna/` |
 | Z37 opisy do katalogów | ten plik | tekst gotowy; zgłoszenia — właściciel po Z31 i D8 |
 | Z1, Z8, Z16, Z17 | konta właściciela | instrukcje niżej |
