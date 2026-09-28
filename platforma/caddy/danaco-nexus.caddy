@@ -44,6 +44,11 @@ danaco-nexus.pl {
 		Access-Control-Allow-Origin "*"
 		defer
 	}
+	# Klucz IndexNow (Bing, Yandex, Seznam): zgłaszanie zmienionych adresów bez konta w Bing Webmaster
+	# Tools (deploy/seo/README.md, Z1). Klucz jest jawny z założenia — potwierdza tylko własność domeny.
+	respond /36c2901183302bd2084a3bc50df7f324.txt 200 {
+		body "36c2901183302bd2084a3bc50df7f324"
+	}
 	# Krótkie przejście z domeny głównej do chmury (sesja przechodzi dzięki SSO).
 	redir /cloud https://cloud.danaco-nexus.pl/ 302
 	redir /chmura https://cloud.danaco-nexus.pl/ 302
