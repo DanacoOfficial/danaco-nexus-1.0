@@ -251,7 +251,14 @@ async def _cennik_json(request: Request) -> dict[str, Any]:
                 },
             }
         )
-    return {"waluta": ustawienia.waluta, "sprzedaz_aktywna": ustawienia.skonfigurowane, "plany": lista}
+    return {
+        "waluta": ustawienia.waluta,
+        "sprzedaz_aktywna": ustawienia.skonfigurowane,
+        "plany": lista,
+        # Przedłużenie dostępu idzie wyłącznie kwotami z cennika — witryna podaje je stąd,
+        # zamiast wpisywać własne.
+        "doladowania_gr": list(kredyty.KWOTY_DOLADOWANIA_GR),
+    }
 
 
 #: Próg, od którego mówimy użytkownikowi, że dostęp się kończy (udział zużycia).
