@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import logging
 import secrets
 import time
 import uuid
 from collections import defaultdict, deque
 from datetime import timedelta
+from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 from argon2 import PasswordHasher
@@ -35,6 +38,7 @@ SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
 hasher = PasswordHasher()
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+logger = logging.getLogger(__name__)
 
 
 class LoginRequest(BaseModel):
@@ -304,26 +308,105 @@ async def login(payload: LoginRequest, request: Request, response: Response) -> 
     return {"username": nazwa}
 
 
-class LimitKontGoscia:
-    """Ile kont próbnych wolno założyć z jednego adresu IP w oknie czasu."""
+def grupa_adresu(ip: str) -> str:
+    """Adres, od którego liczy się limit kont próbnych: IPv4 cały, IPv6 — sieć /64.
 
-    def __init__(self, ile: int, okno_sekund: int = 86_400) -> None:
+    Operator daje zwykle jednemu łączu całą sieć /64, więc licznik po pełnym adresie IPv6
+    obchodziłoby się zmianą ostatnich bitów adresu. Adres IPv4 zapisany w IPv6 liczy się jak IPv4.
+    """
+    try:
+        adres = ipaddress.ip_address(ip)
+    except ValueError:
+        return ip
+    if isinstance(adres, ipaddress.IPv6Address) and adres.ipv4_mapped is not None:
+        return str(adres.ipv4_mapped)
+    if isinstance(adres, ipaddress.IPv6Address):
+        return str(ipaddress.IPv6Network(f"{adres}/64", strict=False))
+    return str(adres)
+
+
+def etap_licznika(settings: Any) -> str:
+    """Znacznik etapu w kluczach Valkey: produkcja i przedsionek dzielą serwer Valkey.
+
+    Pochodzi z katalogu danych etapu, więc nie wymaga osobnego ustawienia.
+    """
+    return hashlib.sha256(str(Path(settings.data_dir).resolve()).encode()).hexdigest()[:8]
+
+
+class LicznikKontGoscia:
+    """Ile kont próbnych wolno założyć z jednego adresu (IPv6: z sieci /64) na dobę.
+
+    Licznik w pamięci procesu zerował się przy każdym wydaniu i był osobny dla każdego
+    procesu API. Teraz żyje w Valkey (``INCR`` z czasem życia doby, klucz ze skrótem adresu
+    z solą, osobny dla etapu), a bez Valkey — albo przy jego awarii — liczy konta próbne
+    z adresu z ostatniej doby w bazie (sesje zapisują adres). Obie drogi przetrwają restart.
+    """
+
+    def __init__(
+        self,
+        ile: int,
+        redis_url: str = "",
+        etap: str = "",
+        sol: str = "",
+        okno_sekund: int = 86_400,
+        klient: Any = None,
+    ) -> None:
         self._ile = ile
+        self._url = redis_url
+        self._etap = etap
+        self._sol = sol
         self._okno = okno_sekund
-        self._wpisy: dict[str, deque[float]] = defaultdict(deque)
+        self._klient: Any = klient
 
-    def _swieze(self, ip: str) -> deque[float]:
-        wpisy = self._wpisy[ip]
-        prog = time.monotonic() - self._okno
-        while wpisy and wpisy[0] < prog:
-            wpisy.popleft()
-        return wpisy
+    def _klucz(self, ip: str) -> str:
+        skrot = hashlib.sha256(f"{self._sol}|{grupa_adresu(ip)}".encode()).hexdigest()[:32]
+        return f"nexus:goscie:{self._etap}:{skrot}"
 
-    def przekroczony(self, ip: str) -> bool:
-        return len(self._swieze(ip)) >= self._ile
+    async def _z_valkey(self, ip: str) -> bool | None:
+        """Rezerwacja w Valkey; ``None``, gdy Valkey nie jest ustawiony albo nie odpowiada."""
+        if self._klient is None and not self._url:
+            return None
+        try:
+            if self._klient is None:
+                import redis.asyncio as redis
 
-    def dopisz(self, ip: str) -> None:
-        self._swieze(ip).append(time.monotonic())
+                self._klient = redis.from_url(self._url, socket_timeout=2, socket_connect_timeout=2)
+            klucz = self._klucz(ip)
+            # Najpierw klucz z czasem życia, potem zwiększenie: przerwa między nimi nie zostawia
+            # licznika bez wygaśnięcia (zablokowanego adresu na zawsze).
+            await self._klient.set(klucz, 0, ex=self._okno, nx=True)
+            return int(await self._klient.incr(klucz)) <= self._ile
+        except Exception as blad:  # noqa: BLE001 - awaria Valkey: liczy baza
+            logger.warning(
+                "Licznik kont próbnych: Valkey niedostępny (%s) — liczy baza.", blad.__class__.__name__
+            )
+            return None
+
+    async def _z_bazy(self, database: Database, ip: str) -> bool:
+        """Konta próbne założone z tego adresu (grupy adresów) w oknie — z sesji zapisanych w bazie."""
+        from nexus.models.portal import PortalUser
+
+        od = utcnow() - timedelta(seconds=self._okno)
+        async with database.session() as session:
+            adresy = (
+                await session.execute(
+                    select(UserSession.owner_id, UserSession.ip_address)
+                    .join(PortalUser, PortalUser.id == UserSession.owner_id)
+                    .where(
+                        PortalUser.plan == GOSC_PLAN,
+                        PortalUser.email.endswith(f"@{GOSC_DOMENA}"),
+                        PortalUser.created_at >= od,
+                    )
+                )
+            ).all()
+        grupa = grupa_adresu(ip)
+        konta = {wiersz.owner_id for wiersz in adresy if grupa_adresu(wiersz.ip_address or "") == grupa}
+        return len(konta) < self._ile
+
+    async def zarezerwuj(self, database: Database, ip: str) -> bool:
+        """Czy z tego adresu wolno założyć kolejne konto próbne (Valkey od razu je liczy)."""
+        wynik = await self._z_valkey(ip)
+        return wynik if wynik is not None else await self._z_bazy(database, ip)
 
 
 # Konto próbne: pełna aplikacja bez rejestracji. Adres jest techniczny (nikt go nie
@@ -333,7 +416,6 @@ GOSC_DOMENA = "goscie.danaco-nexus.local"
 GOSC_PLAN = "probny"
 GOSC_NAZWA = "Konto próbne"
 GOSC_DNI = 2
-GOSC_NA_ADRES = 5
 
 
 async def _konto_goscia(database: Database) -> tuple[uuid.UUID, str]:
@@ -367,15 +449,14 @@ async def gosc(request: Request, response: Response) -> dict[str, str]:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Brak nagłówka żądania aplikacji.")
     settings = request.app.state.settings
     database: Database = request.app.state.database
-    limit: LimitKontGoscia = request.app.state.goscie
+    limit: LicznikKontGoscia = request.app.state.goscie
     ip = client_ip(request)
-    if limit.przekroczony(ip):
+    if not await limit.zarezerwuj(database, ip):
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
             "Z tego łącza założono już kilka kont próbnych. Załóż zwykłe konto albo spróbuj jutro.",
         )
     owner, nazwa = await _konto_goscia(database)
-    limit.dopisz(ip)
 
     from nexus.platnosci import kredyty as ksiega
 
