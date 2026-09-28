@@ -20,9 +20,11 @@ from skrzynki_pomoc import (  # noqa: F401
 from sqlalchemy import select
 from stalwart_atrapa import AtrapaStalwarta
 
+from nexus.api.files import zajete_miejsce
 from nexus.config import Settings
 from nexus.db import Database
 from nexus.mail import load_accounts
+from nexus.platnosci.uprawnienia import limity_planu
 from nexus.skrzynki import uslugi
 from nexus.skrzynki.adresy import BladNazwy, nazwa_skrzynki, propozycja
 from nexus.skrzynki.klient import KlientStalwart
@@ -230,3 +232,55 @@ async def test_modul_bez_ustawien_niczego_nie_zaklada(
     assert not stan["wlaczone"] and not stan["dostepne"] and not stan["mozna_zalozyc"]
     assert odmowa.value.status == 503
     assert atrapa.zadania == [], "bez ustawień moduł nie łączy się z serwerem poczty"
+
+
+# --- limit miejsca ---
+
+
+async def test_limit_skrzynki_to_przestrzen_planu(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+) -> None:
+    owner = await konto_portalu(database, plan="osobisty", status="aktywna")
+    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ola")
+    assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 1024 * MB}
+
+    # Zmiana planu: uzgodnienie ustawia limit nowego planu, a ponowne wywołanie nic nie zmienia.
+    assert await uslugi.wyrownaj_limit(
+        database, klient, skrzynka, uslugi.limit_planu(limity_planu("pro", "aktywna"))
+    )
+    assert atrapa.konta[skrzynka.stalwart_id].limity == {"maxDiskQuota": 2048 * MB}
+    zapytania = len(atrapa.zadania)
+    assert not await uslugi.wyrownaj_limit(database, klient, skrzynka, 2048 * MB)
+    assert len(atrapa.zadania) == zapytania
+
+
+async def test_zajetosc_skrzynki_liczy_sie_do_przestrzeni_konta(
+    settings: Settings,
+    ustawienia: UstawieniaSkrzynek,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+) -> None:
+    owner = await konto_portalu(database)
+    obcy = await konto_portalu(database)
+    skrzynka = await uslugi.zaloz(settings, ustawienia, database, klient, owner, "ola")
+    cudza = await uslugi.zaloz(settings, ustawienia, database, klient, obcy, "obcy")
+    atrapa.konta[skrzynka.stalwart_id].uzyte_bajty = 5 * MB
+    atrapa.konta[cudza.stalwart_id].uzyte_bajty = 7 * MB
+
+    await uslugi.odswiez_uzycie(database, klient, owner)
+
+    assert await zajete_miejsce(database, owner) == 5 * MB
+    # Pomiar dotyczy wyłącznie skrzynek konta, które pytało.
+    assert await zajete_miejsce(database, obcy) == 0
+    (opisana,) = (await uslugi.stan_konta(ustawienia, database, owner))["skrzynki"]
+    assert opisana["uzyte_bajty"] == 5 * MB and opisana["pomiar_at"]
+
+    # Serwer nie odpowiada: zostaje poprzedni pomiar, ekran działa.
+    atrapa.awaria = "polaczenie"
+    await uslugi.odswiez_uzycie(database, klient, owner)
+    assert await zajete_miejsce(database, owner) == 5 * MB

@@ -50,9 +50,14 @@ class NowaSkrzynka(BaseModel):
 
 
 @router.get("")
-async def stan(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> dict[str, Any]:
-    """Skrzynki konta i to, czy może założyć kolejną (z powodem odmowy)."""
-    return await uslugi.stan_konta(_ustawienia(request), _baza(request), owner)
+async def stan(
+    request: Request, odswiez: bool = False, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Skrzynki konta i to, czy może założyć kolejną; ``odswiez`` mierzy zajętość na serwerze."""
+    ustawienia = _ustawienia(request)
+    if odswiez and ustawienia.wlaczone:
+        await uslugi.odswiez_uzycie(_baza(request), _klient(request, ustawienia), owner)
+    return await uslugi.stan_konta(ustawienia, _baza(request), owner)
 
 
 @router.get("/sprawdz")

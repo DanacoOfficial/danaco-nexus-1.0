@@ -28,7 +28,7 @@ from nexus.db import ADMIN_OWNER, Database, utcnow
 from nexus.mail import MailConfig, MailError, load_accounts, save_accounts
 from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
 from nexus.skrzynki.adresy import BladNazwy, alternatywy, nazwa_skrzynki, propozycja
-from nexus.skrzynki.klient import ISTNIEJE, BladSerweraPoczty, KlientSerweraPoczty
+from nexus.skrzynki.klient import ISTNIEJE, BladSerweraPoczty, KlientSerweraPoczty, KontoSerwera
 from nexus.skrzynki.konfiguracja import UstawieniaSkrzynek
 from nexus.skrzynki.model import STAN_CZYNNA, STAN_USUWANA, STAN_WSTRZYMANA, STAN_ZAKLADANA, Skrzynka
 
@@ -153,6 +153,7 @@ async def stan_konta(ustawienia: UstawieniaSkrzynek, database: Database, owner: 
         "domena": ustawienia.domena,
         "limit": 0,
         "plan": "",
+        "przestrzen_bajtow": 0,
         "propozycja": propozycja(nazwa_konta, email, ustawienia.domena),
         "serwer": {
             "host": ustawienia.serwer_poczty,
@@ -168,10 +169,66 @@ async def stan_konta(ustawienia: UstawieniaSkrzynek, database: Database, owner: 
         wynik["powod"] = KOMUNIKAT_ZAMKNIETE
         return wynik
     limity = await limity_uzytkownika(database, str(owner))
-    wynik.update(limit=limity.skrzynki, plan=limity.nazwa_planu)
+    wynik.update(limit=limity.skrzynki, plan=limity.nazwa_planu, przestrzen_bajtow=limit_planu(limity))
     wynik["powod"] = powod_odmowy(limity, len(zajmujace_limit(skrzynki)))
     wynik["mozna_zalozyc"] = not wynik["powod"]
     return wynik
+
+
+# --- limit miejsca ---
+
+
+def limit_planu(limity: Limity) -> int:
+    """Limit miejsca skrzynki w bajtach: cała przestrzeń planu, nie „przestrzeń minus pliki”.
+
+    Obie strony nie mogą być twarde naraz. Blokowane są wysyłki plików (``zajete_miejsce``
+    dolicza skrzynki), a poczta przychodząca dochodzi do pełnej przestrzeni planu — odrzucona
+    wiadomość jest niewidoczna dla użytkownika i wygląda jak awaria (PLAN-USLUGI-POCZTY 4.5).
+    """
+    return max(0, limity.przestrzen_mb) * MB
+
+
+async def zapisz_pomiar(database: Database, identyfikator: uuid.UUID, konto: KontoSerwera) -> None:
+    """Zapisuje zajętość i limit skrzynki zmierzone na serwerze poczty."""
+    async with database.session() as session:
+        rekord = await session.get(Skrzynka, identyfikator)
+        if rekord is not None:
+            rekord.uzyte_bajty = konto.uzyte_bajty
+            rekord.limit_bajtow = konto.limit_bajtow
+            rekord.pomiar_at = utcnow()
+
+
+async def wyrownaj_limit(
+    database: Database, klient: KlientSerweraPoczty, skrzynka: Skrzynka, limit: int
+) -> bool:
+    """Ustawia na serwerze limit skrzynki wynikający z planu; ``True``, gdy się zmienił."""
+    if skrzynka.limit_bajtow == limit:
+        return False
+    await klient.ustaw_limit(skrzynka.stalwart_id, limit)
+    async with database.session() as session:
+        rekord = await session.get(Skrzynka, skrzynka.id)
+        if rekord is not None:
+            rekord.limit_bajtow = limit
+            rekord.updated_at = utcnow()
+    skrzynka.limit_bajtow = limit
+    return True
+
+
+async def odswiez_uzycie(database: Database, klient: KlientSerweraPoczty, owner: uuid.UUID) -> None:
+    """Pobiera zajętość skrzynek konta z serwera poczty (przy otwarciu ekranu skrzynek).
+
+    Brak odpowiedzi serwera nie jest błędem ekranu — zostaje poprzedni pomiar.
+    """
+    for skrzynka in await skrzynki_konta(database, owner):
+        if skrzynka.stan not in (STAN_CZYNNA, STAN_WSTRZYMANA) or not skrzynka.stalwart_id:
+            continue
+        try:
+            konto = await klient.konto(skrzynka.stalwart_id)
+        except BladSerweraPoczty as blad:
+            logger.warning("Nie zmierzono skrzynki %s: %s", skrzynka.adres, blad)
+            return
+        if konto is not None:
+            await zapisz_pomiar(database, skrzynka.id, konto)
 
 
 async def adres_zajety(database: Database, adres: str) -> bool:
@@ -312,7 +369,7 @@ async def zaloz(
         if powod:
             raise BladSkrzynki(powod, 402)
         skrzynka = Skrzynka(
-            owner_id=owner, adres=adres, stan=STAN_ZAKLADANA, limit_bajtow=limity.przestrzen_mb * MB
+            owner_id=owner, adres=adres, stan=STAN_ZAKLADANA, limit_bajtow=limit_planu(limity)
         )
         try:
             async with database.session() as session:
