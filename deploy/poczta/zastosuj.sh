@@ -326,4 +326,8 @@ else
 		[[ " $stalwart_porty " != *" $port "* ]] || uwaga "Stalwart nadal słucha na $port (nowe nasłuchy: --restart)"
 	done
 fi
+krok "8. Stan obiektów domyślnych (snapshot bez sekretów; README: Do potwierdzenia, pkt 1)"
+cli_jako "$zalogowany" "$HASLO_ADMINA" snapshot --quiet MtaDeliverySchedule MtaTlsStrategy \
+	MtaConnectionStrategy MtaVirtualQueue MtaRoute NetworkListener 2>&1 | sed 's/^/   /' ||
+	uwaga "snapshot nie powiódł się — sprawdź ręcznie stalwart-cli snapshot"
 krok "Gotowe"
