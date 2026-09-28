@@ -13,6 +13,8 @@ import pytest
 
 from nexus.sciezki_programow import UKLAD, katalog_programu, sciezka_programu
 
+WARTOSCI_SERWEROW = Path(__file__).resolve().parents[2] / "deploy" / "serwer"
+
 
 def _zaloz(korzen: Path, *katalogi: str) -> None:
     for katalog in katalogi:
@@ -83,3 +85,14 @@ def test_mapa_ma_sciezki_wzgledne_i_rozne_uklady() -> None:
     for pozycja, (nowa, stara) in UKLAD.items():
         assert not nowa.startswith("/") and not stara.startswith("/"), pozycja
         assert nowa != stara, pozycja
+
+
+@pytest.mark.parametrize(("plik", "uklad"), [("wartosci-ns341156.env", 0), ("wartosci-danaco-server.env", 1)])
+def test_programy_jednostek_systemd_z_mapy(plik: str, uklad: int) -> None:
+    """Jednostki systemd biorą katalogi usług z pliku wartości serwera — zgodnie z mapą tutaj."""
+    wiersze = (WARTOSCI_SERWEROW / plik).read_text(encoding="utf-8").splitlines()
+    katalogi = dict(wiersz.split("=", 1) for wiersz in wiersze if wiersz.startswith("PROGRAMY_"))
+
+    assert katalogi
+    for nazwa, katalog in katalogi.items():
+        assert katalog == UKLAD[nazwa.removeprefix("PROGRAMY_").lower()][uklad], nazwa

@@ -17,6 +17,8 @@ from types import ModuleType
 
 import pytest
 
+from nexus.sciezki_programow import UKLAD
+
 KORZEN = Path(__file__).resolve().parents[2]
 SYSTEMD = KORZEN / "deploy" / "systemd"
 RENDERER = SYSTEMD / "renderuj.py"
@@ -24,6 +26,7 @@ WARTOSCI_STARE = KORZEN / "deploy" / "serwer" / "wartosci-danaco-server.env"
 WARTOSCI_NS341156 = KORZEN / "deploy" / "serwer" / "wartosci-ns341156.env"
 PRODUKCJA = "/danaco/nexus/aplikacja/produkcja"
 PRZEDSIONEK = "/danaco/nexus/aplikacja/przedsionek"
+NOWY_UKLAD_PROGRAMOW = tuple(f"/danaco/programy/{nowa}/" for nowa, _ in UKLAD.values())
 
 
 def _renderer() -> ModuleType:
@@ -86,6 +89,9 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
             assert obce not in tekst, f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
         assert not re.search(r"^[A-Za-z]+=[ \t]*$", tekst, re.MULTILINE), nazwa
+        # Programy usług z układu /danaco/programy według dziedzin, nie ze starego.
+        for program in re.findall(r"/danaco/programy/[^\s]+", tekst):
+            assert f"{program}/".startswith(NOWY_UKLAD_PROGRAMOW), f"{nazwa}: {program}"
 
     for nazwa, tekst in uslugi.items():
         wiersze = tekst.splitlines()
