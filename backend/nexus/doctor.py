@@ -435,9 +435,19 @@ def check_miejsce(settings: Settings) -> Check:
 KOPIA_ALARM_H = 48
 
 
-#: Składniki, bez których kopia nie jest kopią. Nazwy z `deploy/kopia-zapasowa.sh`.
-SKLADNIKI_KOPII = ("zrodla.tar.zst", "sekrety.tar.zst", "SUMY.sha256")
-#: Poniżej tego rozmiaru plik jest urwany, a nie mały (najmniejszy z trójki to SUMY.sha256).
+#: Składniki, bez których kopia nie jest kopią. Nazwy z `deploy/kopia-zapasowa.sh`: baza, dane
+#: kont, konfiguracja i sekrety obu etapów, baza wiedzy, pakiety marki, kod i historia git.
+SKLADNIKI_KOPII = (
+    "nexus.dump",
+    "uzytkownicy.tar.zst",
+    "sekrety.tar.zst",
+    "qdrant.snapshot",
+    "materialy.tar.zst",
+    "zrodla.tar.zst",
+    "repozytorium.bundle",
+    "SUMY.sha256",
+)
+#: Poniżej tego rozmiaru plik jest urwany, a nie mały (najmniejszy ze składników to SUMY.sha256).
 KOPIA_MIN_BAJTOW = 128
 
 
@@ -455,7 +465,10 @@ def check_kopia_zapasowa(settings: Settings) -> Check:
     katalog = dane / "kopie"
     if not katalog.is_dir():
         return Check("kopia zapasowa", False, f"nie ma katalogu kopii ({katalog})")
-    kopie = sorted((p for p in katalog.iterdir() if p.is_dir()), key=lambda p: p.name)
+    # Katalogi ukryte (.w-toku-<znacznik>) to przebiegi w toku albo przerwane — nie są kopiami.
+    kopie = sorted(
+        (p for p in katalog.iterdir() if p.is_dir() and not p.name.startswith(".")), key=lambda p: p.name
+    )
     if not kopie:
         return Check("kopia zapasowa", False, f"katalog {katalog} jest pusty — kopia nigdy nie powstała")
     najnowsza = kopie[-1]
@@ -464,11 +477,9 @@ def check_kopia_zapasowa(settings: Settings) -> Check:
     if wiek_h > KOPIA_ALARM_H:
         return Check("kopia zapasowa", False, f"{opis} — sprawdź danaco-nexus-kopia.timer")
 
-    # Sama obecność katalogu nie wystarcza. Skrypt kopii kończy każdy krok `|| true`, żeby
-    # jeden nieudany element nie przewrócił całego biegu — skutek uboczny jest taki, że
-    # brakujący składnik nie zgłasza się sam. Najdotkliwszy byłby brak kodu: od 21 września
-    # 2026 kopia obejmuje `zrodla.tar.zst`, bo drzewo robocze bywa jedynym miejscem, gdzie
-    # kod istnieje (praca poza commitami).
+    # Sama obecność katalogu nie wystarcza: skrypt przerywa kopię przy brakującym składniku,
+    # ale katalog mógł powstać starszą wersją skryptu albo zostać okrojony ręcznie. Dlatego
+    # składniki są sprawdzane z nazwy i rozmiaru.
     braki = [nazwa for nazwa in SKLADNIKI_KOPII if not (najnowsza / nazwa).is_file()]
     if braki:
         return Check("kopia zapasowa", False, f"{opis} — brakuje: {', '.join(braki)}")

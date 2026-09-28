@@ -66,8 +66,14 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     for nazwa, tekst in jednostki.items():
         assert tekst.startswith("# Wygenerowano z szablonu deploy/systemd/szablony/"), nazwa
         # Jednostki nie mogą zależeć od drzewa roboczego — przełączenie gałęzi zmieniałoby produkcję.
+        # Jedyny wyjątek to źródło danych kopii zapasowej: kopia czyta drzewo robocze (pakiety marki
+        # poza gitem, praca poza commitami), a jej kod i tak bierze się z wydania.
+        wiersze = [
+            w for w in tekst.splitlines()
+            if not (nazwa == "danaco-nexus-kopia.service" and w.startswith("Environment=NEXUS_REPOZYTORIUM="))
+        ]
         for obce in ("/danaco/projekty", "/danaco/nexus/repozytorium", "danaco-serwis", "danaco-projekty"):
-            assert obce not in tekst, f"{nazwa}: {obce}"
+            assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
         assert not re.search(r"^[A-Za-z]+=[ \t]*$", tekst, re.MULTILINE), nazwa
         # Programy usług z katalogów sciezki_programow (usługi Nexusa w /danaco/uslugi).
@@ -124,6 +130,21 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert f"--config {konfiguracja}/chmura/Caddyfile" in uslugi["danaco-nexus-chmura.service"]
     for nazwa in ("danaco-nexus-chmura.service", "danaco-nexus-chmura-cron.service"):
         assert f"{PRODUKCJA}/uzytkownicy/chmura" in _zapis(uslugi[nazwa]), nazwa
+
+    # Kopia zapasowa: skrypt z wydania, źródła z wartości serwera, zapis wyłącznie do danych produkcji,
+    # pliki tylko dla konta usług (w kopii są sekrety i dane kont).
+    kopia = uslugi["danaco-nexus-kopia.service"].splitlines()
+    assert f"ExecStart={PRODUKCJA}/biezaca/deploy/kopia-zapasowa.sh" in kopia
+    for wpis in (
+        f"Environment=NEXUS_DANE={PRODUKCJA}/dane",
+        f"Environment=NEXUS_KONFIGURACJA={PRODUKCJA}/konfiguracja",
+        f"Environment=NEXUS_UZYTKOWNICY={PRODUKCJA}/uzytkownicy",
+        f"Environment=NEXUS_PRZEDSIONEK_KONFIGURACJA={PRZEDSIONEK}/konfiguracja",
+        "Environment=NEXUS_REPOZYTORIUM=/danaco/nexus/repozytorium",
+        "UMask=0077",
+    ):
+        assert wpis in kopia, wpis
+    assert _zapis(uslugi["danaco-nexus-kopia.service"]) == {f"{PRODUKCJA}/dane"}
 
     # Target uruchamia każdą usługę, która się do niego instaluje — od ns341156 także przedsionek.
     target = jednostki["danaco-nexus.target"]
