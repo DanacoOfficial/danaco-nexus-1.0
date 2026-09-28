@@ -101,14 +101,15 @@ def config_path(settings: Settings, owner: uuid.UUID | None = None) -> Path:
 
     Skrzynka należy do konta, nie do serwera: gdyby plik był jeden, każdy zalogowany
     czytałby cudzą pocztę. Konto administratora zostaje przy pliku sprzed podziału,
-    żeby nie stracić ustawień; pozostałe mają ``poczta/<konto>.json`` obok niego.
+    żeby nie stracić ustawień; pozostałe mają ``<konto>.json`` w katalogu kont pocztowych
+    (``Settings.poczta_konta_dir``, domyślnie ``poczta/`` obok pliku administratora).
     """
     path = Path(settings.poczta_config_file)
     if not path.is_absolute():
         path = settings.data_dir / path
     if owner is None or owner == ADMIN_OWNER:
         return path
-    return path.parent / "poczta" / f"{owner}.json"
+    return settings.poczta_konta_dir / f"{owner}.json"
 
 
 SETUP_HINT = "Poczta nie jest jeszcze podłączona. Dodaj konto w module Poczta → Ustawienia."

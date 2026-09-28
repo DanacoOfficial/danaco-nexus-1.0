@@ -7,7 +7,8 @@ techniczne widzi przestrzenie wszystkich. Dlatego konto z planem, który sprzeda
 synchronizację, dostaje w Nextcloud własne konto ``nexus-<owner>`` z limitem przestrzeni
 planu. Pliki z folderu ``/Konta/<owner>`` przechodzą tam przy założeniu konta.
 
-Hasło konta Nextcloud zna wyłącznie Nexus (plik obok hasła aplikacji konta technicznego).
+Hasło konta Nextcloud zna wyłącznie Nexus (plik w ``Settings.chmura_konta_dir``, domyślnie
+obok hasła aplikacji konta technicznego).
 Człowiek loguje się do chmury przez Nexusa: logowanie jednokrotne podaje Nextcloud nazwę
 konta, a aplikacje Nextcloud przechodzą przez to samo logowanie w przeglądarce.
 """
@@ -61,7 +62,7 @@ def uid_konta(owner: uuid.UUID) -> str:
 
 
 def _katalog_hasel(settings: Settings) -> Path:
-    return settings.chmura_token_file.parent / "chmura-konta"
+    return settings.chmura_konta_dir
 
 
 def _znacznik_przeniesienia(settings: Settings, uid: str) -> Path:
