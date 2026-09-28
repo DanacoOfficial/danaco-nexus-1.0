@@ -24,6 +24,10 @@ Użycie:
                                                     zapis KATALOG/indeks.json (albo PLIK)
   indeks-skilli.py ... --sprawdz     kod 0 = zapisany indeks aktualny, 1 = różnica (bez zapisu)
 
+Skrypt uruchamia się z drzewa repozytorium (``python3 deploy/serwer/indeks-skilli.py``): postać
+nazwy polecenia i dziedziny bierze z ``backend/nexus/programy_serwera.py``, tak samo jak Nexus
+czytający indeks — skopiowany osobno na serwer nie zadziała.
+
 Domyślnie ``--skille /danaco/programy/katalog/skille``, ``--lista KATALOG/lista.tsv``
 i ``--stan 'KATALOG/stan-*.tsv'``;
 ``--rejestr`` (katalog ``rejestr/*.json``) dodaje ostrzeżenia o poleceniach spoza rejestru.

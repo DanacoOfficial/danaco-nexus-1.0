@@ -132,6 +132,23 @@ def test_dluga_instrukcja_w_czesciach(skille: Path, monkeypatch: pytest.MonkeyPa
     assert druga.data["tresc"] == (skille / "darktable" / "SKILL.md").read_text(encoding="utf-8")[50:100]
 
 
+def test_server_programs_wskazuje_instrukcje(
+    skille: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rejestr = tmp_path / "rejestr"
+    rejestr.mkdir()
+    program = tmp_path / "darktable-cli"
+    program.write_text("#!/bin/sh\n", encoding="utf-8")
+    wpisy = [
+        {"polecenie": "darktable-cli", "sciezka": str(program), "kategoria": "grafika", "do_czego": "RAW."}
+    ]
+    (rejestr / "grafika.json").write_text(json.dumps({"narzedzia": wpisy}), encoding="utf-8")
+    monkeypatch.setattr(programy_serwera, "REJESTR", rejestr)
+    narzedzie = registry.get("server_programs")
+    wynik = narzedzie.handler(None, narzedzie.parse({"szukaj": "darktable-cli"}))  # type: ignore[arg-type]
+    assert wynik.data["programy"][0]["instrukcja"] == "program_instrukcja(nazwa='darktable')"
+
+
 def test_bez_katalogu_skilli_czytelny_komunikat(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(programy_serwera, "SKILLE", tmp_path / "nie-ma")
     with pytest.raises(ToolError, match="Instrukcji programów nie ma jeszcze na tym serwerze"):

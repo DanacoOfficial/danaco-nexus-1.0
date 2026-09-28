@@ -94,8 +94,8 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "Aplikacje i kod",
         "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. "
         "Obok stoi kontrola jakości kodu i ponad 500 programów serwera do użycia na Twoich plikach.",
-        ("app_templates", "app_from_template", "program-kod-kontrola", "server_programs", "program_instrukcja",
-         "run_program"),
+        ("app_templates", "app_from_template", "program-kod-kontrola", "server_programs",
+         "program_instrukcja", "run_program"),
     ),
     (
         "komputer",
