@@ -35,6 +35,15 @@ danaco-nexus.pl {
 			roll_keep 10
 		}
 	}
+	# Obrazy i kroje wiadomości e-mail: katalog wersjonowany (v1, v2…), więc treść pod adresem
+	# się nie zmienia; kroje czytają też klienci poczty w przeglądarce, stąd CORS. „defer”, bo
+	# aplikacja podaje dla materiałów krótszy Cache-Control, który inaczej by wygrał.
+	@marka_email path /marka/e-mail/*
+	header @marka_email {
+		Cache-Control "public, max-age=31536000, immutable"
+		Access-Control-Allow-Origin "*"
+		defer
+	}
 	# Krótkie przejście z domeny głównej do chmury (sesja przechodzi dzięki SSO).
 	redir /cloud https://cloud.danaco-nexus.pl/ 302
 	redir /chmura https://cloud.danaco-nexus.pl/ 302

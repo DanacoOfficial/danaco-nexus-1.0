@@ -1,0 +1,25 @@
+Plan {{ plan }} się zakończył
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+{% if powod_konca == 'platnosc' %}Plan zakończył się {{ data_konca }}, bo płatność za kolejny okres nie przeszła mimo ponownych prób.
+{% else %}Plan zakończył się {{ data_konca }}, zgodnie ze złożoną rezygnacją.
+{% endif %}
+
+Konto zostaje, a rozmowy i pliki — na miejscu. Nexus pracuje teraz w węższym zakresie: {{ zakres_bez_planu }}. Pliki ponad ten limit zostają; nowe dodasz po zwolnieniu miejsca albo po wyborze planu.
+
+{% if grupa %}Członkowie grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %} pracują od teraz według własnych planów.
+{% endif %}
+
+Wybierz plan:
+{{ link_planu }}
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo zakończył się plan {{ plan }} na koncie w Danaco Nexus przypisanym do tego adresu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

@@ -1,0 +1,1333 @@
+{
+  "wspolne": {
+    "zasoby": {
+      "opis": "adres katalogu obrazów i krojów wiadomości",
+      "przyklad": "https://danaco-nexus.pl/marka/e-mail/v1"
+    },
+    "adres_portalu": {
+      "opis": "adres strony produktu",
+      "przyklad": "https://danaco-nexus.pl"
+    },
+    "link_aplikacji": {
+      "opis": "adres aplikacji (okno Nexusa)",
+      "przyklad": "https://danaco-nexus.pl/"
+    },
+    "link_konta": {
+      "opis": "strona konta w portalu (logowanie, „Odzyskaj hasło”)",
+      "przyklad": "https://danaco-nexus.pl/portal/konto"
+    },
+    "link_planu": {
+      "opis": "moduł „Twój plan” w aplikacji",
+      "przyklad": "https://danaco-nexus.pl/m/platnosci"
+    },
+    "link_ustawien": {
+      "opis": "moduł „Ustawienia” w aplikacji (hasło, sesje)",
+      "przyklad": "https://danaco-nexus.pl/m/ustawienia"
+    },
+    "link_regulaminu": {
+      "opis": "regulamin",
+      "przyklad": "https://danaco-nexus.pl/portal/regulamin"
+    },
+    "link_prywatnosci": {
+      "opis": "polityka prywatności",
+      "przyklad": "https://danaco-nexus.pl/portal/prywatnosc"
+    },
+    "email_pomocy": {
+      "opis": "adres pomocy — adres z NEXUS_PORTAL_MAIL_REPLY_TO",
+      "przyklad": "support@danaco-nexus.pl"
+    },
+    "firma_nazwa": {
+      "opis": "firma usługodawcy (NEXUS_PORTAL_FIRMA_NAZWA)",
+      "przyklad": "Danaco Holding Group Sp. z o.o."
+    },
+    "firma_adres": {
+      "opis": "siedziba i adres (art. 206 KSH, NEXUS_PORTAL_FIRMA_ADRES); pusty = bez adresu",
+      "przyklad": ""
+    },
+    "firma_rejestr": {
+      "opis": "sąd rejestrowy, KRS, NIP, kapitał zakładowy (art. 206 KSH, NEXUS_PORTAL_FIRMA_REJESTR); pusty = bez wiersza",
+      "przyklad": ""
+    },
+    "regulamin_wersja": {
+      "opis": "wersja regulaminu z tresc-prawna.ts",
+      "przyklad": "1.3"
+    },
+    "regulamin_data": {
+      "opis": "data obowiązywania regulaminu",
+      "przyklad": "28 września 2026"
+    }
+  },
+  "wiadomosci": [
+    {
+      "kod": "potwierdzenie-adresu",
+      "kategoria": "Konto i bezpieczeństwo",
+      "nazwa": "Potwierdzenie adresu po założeniu konta",
+      "temat": "Potwierdź adres e-mail w Danaco Nexus",
+      "preheader": "Konto już działa. Odsyłacz potwierdzający jest ważny {{ waznosc }}.",
+      "zmienne": {
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu (mianownik, ≤ 40 znaków; puste = bez imienia)",
+          "przyklad": "Anna"
+        },
+        "link": {
+          "opis": "adres potwierdzenia: {adres_portalu}/portal/konto?potwierdzenie={token}",
+          "przyklad": "https://danaco-nexus.pl/portal/konto?potwierdzenie=Pr2yk4ad"
+        },
+        "waznosc": {
+          "opis": "czas ważności słownie",
+          "przyklad": "24 godziny"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "reset-hasla",
+      "kategoria": "Konto i bezpieczeństwo",
+      "nazwa": "Ustawienie nowego hasła (odzyskiwanie)",
+      "temat": "Ustaw nowe hasło do Danaco Nexus",
+      "preheader": "Odsyłacz jest ważny {{ waznosc }} i działa jeden raz. Nie prosisz o zmianę? Zignoruj tę wiadomość.",
+      "zmienne": {
+        "adres_ip": {
+          "opis": "adres IP prośby (konta.adres_klienta)",
+          "przyklad": "203.0.113.42"
+        },
+        "czas": {
+          "opis": "data i godzina prośby (czas polski)",
+          "przyklad": "28 września 2026, 14:05"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "link": {
+          "opis": "{adres_portalu}/portal/konto?token={token}",
+          "przyklad": "https://danaco-nexus.pl/portal/konto?token=Pr2yk4ad"
+        },
+        "urzadzenie": {
+          "opis": "przeglądarka i system z nagłówka User-Agent",
+          "przyklad": "Chrome na Windows"
+        },
+        "waznosc": {
+          "opis": "ważność odsyłacza słownie (z NEXUS_PORTAL_RESET_TTL_MINUTES)",
+          "przyklad": "30 minut"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "haslo-zmienione",
+      "kategoria": "Konto i bezpieczeństwo",
+      "nazwa": "Powiadomienie o zmianie hasła",
+      "temat": "Hasło do Twojego konta zostało zmienione",
+      "preheader": "Zmiana: {{ czas }}. Jeśli to nie Ty, zabezpiecz konto od razu.",
+      "zmienne": {
+        "adres_ip": {
+          "opis": "adres IP",
+          "przyklad": "203.0.113.42"
+        },
+        "czas": {
+          "opis": "data i godzina zmiany",
+          "przyklad": "28 września 2026, 14:05"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "urzadzenie": {
+          "opis": "przeglądarka i system",
+          "przyklad": "Safari na iPhonie"
+        },
+        "zachowana_sesja": {
+          "opis": "prawda przy zmianie w aplikacji (api/modules/konto.py: zostaje sesja okna, w którym zmieniono hasło); fałsz w portalu i po odzyskaniu hasła (kończą się wszystkie sesje)",
+          "przyklad": false
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_konta",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "nowe-logowanie",
+      "kategoria": "Konto i bezpieczeństwo",
+      "nazwa": "Logowanie z nowego urządzenia",
+      "temat": "Nowe logowanie do Twojego konta",
+      "preheader": "{{ urzadzenie }}, {{ czas }}. Jeśli to Ty, nic nie musisz robić.",
+      "zmienne": {
+        "adres_ip": {
+          "opis": "adres IP",
+          "przyklad": "198.51.100.23"
+        },
+        "czas": {
+          "opis": "data i godzina logowania",
+          "przyklad": "28 września 2026, 22:47"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "urzadzenie": {
+          "opis": "przeglądarka i system z User-Agent",
+          "przyklad": "Firefox na Linuksie"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_konta",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "link_ustawien",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "konto-usuniete",
+      "kategoria": "Konto i bezpieczeństwo",
+      "nazwa": "Potwierdzenie usunięcia konta",
+      "temat": "Konto w Danaco Nexus zostało usunięte",
+      "preheader": "Rozmowy, pliki i dane konta zostały usunięte. Tej operacji nie da się cofnąć.",
+      "zmienne": {
+        "czas": {
+          "opis": "data i godzina usunięcia",
+          "przyklad": "28 września 2026, 14:05"
+        },
+        "email": {
+          "opis": "adres usuniętego konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu (zapamiętane przed usunięciem)",
+          "przyklad": "Anna"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "okres-probny-start",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Start planu z okresem próbnym (Osobisty)",
+      "temat": "Plan {{ plan }}: okres próbny do {{ data_konca_krotka }}",
+      "preheader": "Pierwsza opłata {{ data_konca }}: {{ kwota }}. Rezygnacja przed tym dniem nic nie kosztuje.",
+      "zmienne": {
+        "data_konca": {
+          "opis": "koniec okresu próbnego = data pierwszej opłaty (trial_end)",
+          "przyklad": "5 października 2026"
+        },
+        "data_konca_krotka": {
+          "opis": "to samo bez roku",
+          "przyklad": "5 października"
+        },
+        "dni_probne": {
+          "opis": "okres_probny_dni",
+          "przyklad": 7
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota": {
+          "opis": "kwota planu brutto (NEXUS_PLATNOSCI_KWOTY)",
+          "przyklad": "89,00 zł"
+        },
+        "metoda_platnosci": {
+          "opis": "karta (pusta = bez karty)",
+          "przyklad": "Visa •••• 4242"
+        },
+        "okres_opis": {
+          "opis": "„co miesiąc” albo „co rok”",
+          "przyklad": "co miesiąc"
+        },
+        "plan": {
+          "opis": "nazwa planu z katalogu (plany.py)",
+          "przyklad": "Osobisty"
+        },
+        "zakres_probny": {
+          "opis": "opis zakresu próbnego z limity_planu(status=probna)",
+          "przyklad": "100 MB przestrzeni zamiast 1 GB i mniejszy zakres pracy"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_aplikacji",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "regulamin_data",
+        "regulamin_wersja",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "okres-probny-konczy-sie",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Przypomnienie o końcu okresu próbnego",
+      "temat": "Okres próbny kończy się {{ data_konca_krotka }}",
+      "preheader": "Tego dnia karta{% if metoda_platnosci %} {{ metoda_platnosci }}{% endif %} zostanie obciążona kwotą {{ kwota }}. Możesz zrezygnować wcześniej.",
+      "zmienne": {
+        "data_konca": {
+          "opis": "trial_end",
+          "przyklad": "5 października 2026"
+        },
+        "data_konca_krotka": {
+          "opis": "trial_end bez roku",
+          "przyklad": "5 października"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota": {
+          "opis": "kwota planu brutto",
+          "przyklad": "89,00 zł"
+        },
+        "metoda_platnosci": {
+          "opis": "karta (pusta = bez karty)",
+          "przyklad": "Visa •••• 4242"
+        },
+        "okres_opis": {
+          "opis": "„co miesiąc” / „co rok”",
+          "przyklad": "co miesiąc"
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Osobisty"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "plan-aktywny",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Zakup planu — plan aktywny (z rachunkiem)",
+      "temat": "Plan {{ plan }} jest aktywny",
+      "preheader": "Płatność {{ kwota }} przyjęta. Kolejne odnowienie: {{ data_odnowienia }}.",
+      "zmienne": {
+        "data_odnowienia": {
+          "opis": "current_period_end",
+          "przyklad": "28 października 2026"
+        },
+        "data_platnosci": {
+          "opis": "data i godzina płatności",
+          "przyklad": "28 września 2026, 14:05"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota": {
+          "opis": "suma brutto faktury",
+          "przyklad": "249,00 zł"
+        },
+        "kwota_odnowienia": {
+          "opis": "kwota kolejnej opłaty brutto",
+          "przyklad": "249,00 zł"
+        },
+        "link_faktury": {
+          "opis": "hosted_invoice_url faktury Stripe",
+          "przyklad": "https://invoice.stripe.com/i/acct_1Nexus/live_YWNjdF8xTmV4dXM"
+        },
+        "link_pdf": {
+          "opis": "invoice_pdf faktury Stripe",
+          "przyklad": "https://pay.stripe.com/invoice/acct_1Nexus/live_YWNjdF8xTmV4dXM/pdf"
+        },
+        "metoda_platnosci": {
+          "opis": "karta: marka i 4 ostatnie cyfry (pusta = bez karty)",
+          "przyklad": "Visa •••• 4242"
+        },
+        "miejsca_opis": {
+          "opis": "tylko plan Grupa: liczba miejsc z quantity (np. „5 miejsc”)",
+          "przyklad": ""
+        },
+        "numer_faktury": {
+          "opis": "numer faktury Stripe",
+          "przyklad": "7F3A9C21-0003"
+        },
+        "okres_nazwa": {
+          "opis": "„miesięczny” / „roczny”",
+          "przyklad": "miesięczny"
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Pro"
+        },
+        "podatek": {
+          "opis": "kwota VAT z faktury Stripe (pusta = wiersz „Kwota brutto”)",
+          "przyklad": ""
+        },
+        "podatek_stawka": {
+          "opis": "stawka VAT",
+          "przyklad": ""
+        },
+        "pozycje": {
+          "opis": "lista pozycji: opis, szczegol (opcjonalnie), kwota — z linii faktury Stripe",
+          "przyklad": [
+            {
+              "opis": "Danaco Nexus — plan Pro",
+              "szczegol": "rozliczenie miesięczne, 28 września – 28 października 2026",
+              "kwota": "249,00 zł"
+            }
+          ]
+        },
+        "rabat": {
+          "opis": "kwota rabatu (pusta = brak wiersza)",
+          "przyklad": ""
+        },
+        "rabat_opis": {
+          "opis": "nazwa kodu rabatowego",
+          "przyklad": ""
+        },
+        "zakres_planu": {
+          "opis": "3 punkty z PlanKatalogu.zawartosc bez pozycji „Wszystko z planu …” i „— w przygotowaniu”",
+          "przyklad": [
+            "Wersje plików — powrót do wczorajszej wersji dokumentu",
+            "Synchronizacja z komputerem i telefonem",
+            "Osiem zadań naraz zamiast czterech"
+          ]
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_aplikacji",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "regulamin_data",
+        "regulamin_wersja",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "platnosc-przyjeta",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Płatność przyjęta — odnowienie planu",
+      "temat": "{% if po_okresie_probnym %}Plan {{ plan }} opłacony — okres próbny zakończony{% else %}Płatność przyjęta — plan {{ plan }} odnowiony{% endif %}",
+      "preheader": "Plan {{ plan }} działa bez przerwy do {{ data_odnowienia }}. Faktura {{ numer_faktury }} — w środku wiadomości.",
+      "zmienne": {
+        "data_odnowienia": {
+          "opis": "kolejne odnowienie",
+          "przyklad": "28 października 2026"
+        },
+        "data_platnosci": {
+          "opis": "data i godzina płatności",
+          "przyklad": "28 września 2026, 14:05"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota": {
+          "opis": "suma brutto faktury",
+          "przyklad": "249,00 zł"
+        },
+        "kwota_odnowienia": {
+          "opis": "kwota kolejnej opłaty",
+          "przyklad": "249,00 zł"
+        },
+        "link_faktury": {
+          "opis": "hosted_invoice_url faktury Stripe",
+          "przyklad": "https://invoice.stripe.com/i/acct_1Nexus/live_YWNjdF8xTmV4dXM"
+        },
+        "link_pdf": {
+          "opis": "invoice_pdf faktury Stripe",
+          "przyklad": "https://pay.stripe.com/invoice/acct_1Nexus/live_YWNjdF8xTmV4dXM/pdf"
+        },
+        "metoda_platnosci": {
+          "opis": "karta: marka i 4 ostatnie cyfry (pusta = bez karty)",
+          "przyklad": "Visa •••• 4242"
+        },
+        "numer_faktury": {
+          "opis": "numer faktury Stripe",
+          "przyklad": "7F3A9C21-0003"
+        },
+        "okres_do": {
+          "opis": "koniec opłaconego okresu",
+          "przyklad": "28 października 2026"
+        },
+        "okres_od": {
+          "opis": "początek opłaconego okresu",
+          "przyklad": "28 września 2026"
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Pro"
+        },
+        "po_okresie_probnym": {
+          "opis": "prawda dla pierwszej opłaty po okresie próbnym",
+          "przyklad": false
+        },
+        "podatek": {
+          "opis": "kwota VAT z faktury Stripe (pusta = wiersz „Kwota brutto”)",
+          "przyklad": ""
+        },
+        "podatek_stawka": {
+          "opis": "stawka VAT",
+          "przyklad": ""
+        },
+        "pozycje": {
+          "opis": "lista pozycji: opis, szczegol (opcjonalnie), kwota — z linii faktury Stripe",
+          "przyklad": [
+            {
+              "opis": "Danaco Nexus — plan Pro",
+              "szczegol": "rozliczenie miesięczne, 28 września – 28 października 2026",
+              "kwota": "249,00 zł"
+            }
+          ]
+        },
+        "rabat": {
+          "opis": "kwota rabatu (pusta = brak wiersza)",
+          "przyklad": ""
+        },
+        "rabat_opis": {
+          "opis": "nazwa kodu rabatowego",
+          "przyklad": ""
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "odnowienie-wkrotce",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Zapowiedź odnowienia planu rocznego",
+      "temat": "Plan {{ plan }} odnowi się {{ data_krotka }}",
+      "preheader": "Roczne odnowienie: {{ kwota }}{% if metoda_platnosci %} z karty {{ metoda_platnosci }}{% endif %}. Zmiany wprowadzisz do tego dnia.",
+      "zmienne": {
+        "data_krotka": {
+          "opis": "data odnowienia bez roku",
+          "przyklad": "5 października"
+        },
+        "data_odnowienia": {
+          "opis": "data odnowienia",
+          "przyklad": "5 października 2026"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota": {
+          "opis": "kwota roczna brutto",
+          "przyklad": "2 490,00 zł"
+        },
+        "metoda_platnosci": {
+          "opis": "karta (pusta = bez karty)",
+          "przyklad": "Visa •••• 4242"
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Pro"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "plan-zmieniony",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Zmiana planu albo liczby miejsc",
+      "temat": "Plan zmieniony na {{ plan }}",
+      "preheader": "Nowy zakres działa od razu. Kolejne odnowienie: {{ data_odnowienia }}, {{ kwota_odnowienia }}.",
+      "zmienne": {
+        "czas": {
+          "opis": "chwila zmiany",
+          "przyklad": "28 września 2026, 14:05"
+        },
+        "data_odnowienia": {
+          "opis": "kolejne odnowienie",
+          "przyklad": "28 października 2026"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota_odnowienia": {
+          "opis": "kwota kolejnej opłaty",
+          "przyklad": "249,00 zł"
+        },
+        "link_faktury": {
+          "opis": "hosted_invoice_url faktury zmiany (pusty = bez odsyłacza)",
+          "przyklad": "https://invoice.stripe.com/i/acct_1Nexus/live_c3ViX3VwZGF0ZQ"
+        },
+        "obecny_opis": {
+          "opis": "plan, cena, okres",
+          "przyklad": "Pro, 249,00 zł miesięcznie"
+        },
+        "plan": {
+          "opis": "nazwa nowego planu",
+          "przyklad": "Pro"
+        },
+        "poprzedni_opis": {
+          "opis": "plan, cena, okres",
+          "przyklad": "Osobisty, 89,00 zł miesięcznie"
+        },
+        "poprzedni_plan": {
+          "opis": "nazwa poprzedniego planu (pusta przy zmianie liczby miejsc)",
+          "przyklad": "Osobisty"
+        },
+        "rozliczenie_zmiany": {
+          "opis": "dopłata albo zwrot z faktury zmiany (pusta = brak wiersza)",
+          "przyklad": "dopłata 160,00 zł za okres do 28 października"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "rezygnacja-przyjeta",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Rezygnacja z planu przyjęta",
+      "temat": "Rezygnacja z planu {{ plan }} przyjęta",
+      "preheader": "Plan działa do {{ data_konca }} i nie odnowi się. Do tego dnia możesz go wznowić.",
+      "zmienne": {
+        "data_konca": {
+          "opis": "okres_do / cancel_at",
+          "przyklad": "28 października 2026"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "grupa": {
+          "opis": "prawda, gdy plan opłaca grupę (konto jest założycielem)",
+          "przyklad": false
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "nazwa_grupy": {
+          "opis": "nazwa grupy (pusta = grupa bez nazwy)",
+          "przyklad": ""
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Pro"
+        },
+        "zakres_bez_planu": {
+          "opis": "opis z limity_planu bez uprawnień",
+          "przyklad": "100 MB przestrzeni, cztery zadania naraz, bez synchronizacji i wersji plików"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "plan-wznowiony",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Plan wznowiony po rezygnacji",
+      "temat": "Plan {{ plan }} wznowiony",
+      "preheader": "Rezygnacja cofnięta. Plan odnowi się {{ data_odnowienia }}: {{ kwota_odnowienia }}.",
+      "zmienne": {
+        "data_odnowienia": {
+          "opis": "kolejne odnowienie",
+          "przyklad": "28 października 2026"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota_odnowienia": {
+          "opis": "kwota kolejnej opłaty",
+          "przyklad": "249,00 zł"
+        },
+        "metoda_platnosci": {
+          "opis": "karta (pusta = bez karty)",
+          "przyklad": "Visa •••• 4242"
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Pro"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "plan-zakonczony",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Koniec planu",
+      "temat": "Plan {{ plan }} się zakończył",
+      "preheader": "Konto, rozmowy i pliki zostają. Nexus pracuje teraz w węższym zakresie.",
+      "zmienne": {
+        "data_konca": {
+          "opis": "ended_at",
+          "przyklad": "28 października 2026"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "grupa": {
+          "opis": "prawda, gdy plan opłaca grupę (konto jest założycielem)",
+          "przyklad": false
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "nazwa_grupy": {
+          "opis": "nazwa grupy (pusta = grupa bez nazwy)",
+          "przyklad": ""
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Pro"
+        },
+        "powod_konca": {
+          "opis": "„rezygnacja” albo „platnosc”",
+          "przyklad": "rezygnacja"
+        },
+        "zakres_bez_planu": {
+          "opis": "opis z limity_planu bez uprawnień",
+          "przyklad": "100 MB przestrzeni, cztery zadania naraz, bez synchronizacji i wersji plików"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "platnosc-nieudana",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Nieudana płatność",
+      "temat": "Płatność za plan {{ plan }} nie przeszła",
+      "preheader": "Plan działa dalej. Zapłać fakturę albo zmień kartę, żeby go nie stracić.",
+      "zmienne": {
+        "czas": {
+          "opis": "chwila nieudanej próby",
+          "przyklad": "28 października 2026, 06:12"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota": {
+          "opis": "kwota faktury brutto",
+          "przyklad": "249,00 zł"
+        },
+        "link_faktury": {
+          "opis": "hosted_invoice_url",
+          "przyklad": "https://invoice.stripe.com/i/acct_1Nexus/live_ZmFpbGVk"
+        },
+        "metoda_platnosci": {
+          "opis": "karta (pusta = bez karty)",
+          "przyklad": "Visa •••• 4242"
+        },
+        "nastepna_proba": {
+          "opis": "next_payment_attempt (pusty = bez wiersza)",
+          "przyklad": "31 października 2026"
+        },
+        "numer_faktury": {
+          "opis": "numer faktury",
+          "przyklad": "7F3A9C21-0004"
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Pro"
+        },
+        "powod_odmowy": {
+          "opis": "opis decline_code po polsku (pusty = bez wiersza)",
+          "przyklad": "brak środków na karcie"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "platnosc-wymaga-potwierdzenia",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Płatność czeka na potwierdzenie w banku (3-D Secure)",
+      "temat": "Potwierdź płatność za plan {{ plan }}",
+      "preheader": "Bank prosi o dodatkowe potwierdzenie płatności {{ kwota }}. To zajmie chwilę.",
+      "zmienne": {
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota": {
+          "opis": "kwota faktury",
+          "przyklad": "249,00 zł"
+        },
+        "link_faktury": {
+          "opis": "hosted_invoice_url (strona z 3-D Secure)",
+          "przyklad": "https://invoice.stripe.com/i/acct_1Nexus/live_M2RzX3JlcQ"
+        },
+        "metoda_platnosci": {
+          "opis": "karta (pusta = bez karty)",
+          "przyklad": "Mastercard •••• 5454"
+        },
+        "numer_faktury": {
+          "opis": "numer faktury",
+          "przyklad": "7F3A9C21-0004"
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Pro"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "dostep-przedluzony",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Przedłużenie dostępu (zakup jednorazowy)",
+      "temat": "Dostęp przedłużony — {{ kwota }}",
+      "preheader": "Płatność przyjęta. Zadania mogą ruszać od razu.",
+      "zmienne": {
+        "data_platnosci": {
+          "opis": "data i godzina płatności",
+          "przyklad": "28 września 2026, 14:05"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "grupa": {
+          "opis": "prawda, gdy płaci założyciel grupy",
+          "przyklad": false
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "kwota": {
+          "opis": "suma brutto faktury",
+          "przyklad": "50,00 zł"
+        },
+        "link_faktury": {
+          "opis": "hosted_invoice_url faktury Stripe",
+          "przyklad": "https://invoice.stripe.com/i/acct_1Nexus/live_ZG9sYWRvd2FuaWU"
+        },
+        "link_pdf": {
+          "opis": "invoice_pdf faktury Stripe",
+          "przyklad": "https://pay.stripe.com/invoice/acct_1Nexus/live_ZG9sYWRvd2FuaWU/pdf"
+        },
+        "metoda_platnosci": {
+          "opis": "karta: marka i 4 ostatnie cyfry (pusta = bez karty)",
+          "przyklad": "Visa •••• 4242"
+        },
+        "nazwa_grupy": {
+          "opis": "nazwa grupy (pusta = grupa bez nazwy)",
+          "przyklad": ""
+        },
+        "numer_faktury": {
+          "opis": "numer faktury Stripe",
+          "przyklad": "7F3A9C21-0005"
+        },
+        "podatek": {
+          "opis": "kwota VAT z faktury Stripe (pusta = wiersz „Kwota brutto”)",
+          "przyklad": ""
+        },
+        "podatek_stawka": {
+          "opis": "stawka VAT",
+          "przyklad": ""
+        },
+        "pozycje": {
+          "opis": "lista pozycji: opis, szczegol (opcjonalnie), kwota — z linii faktury Stripe",
+          "przyklad": [
+            {
+              "opis": "Danaco Nexus — przedłużenie dostępu",
+              "szczegol": "płatność jednorazowa",
+              "kwota": "50,00 zł"
+            }
+          ]
+        },
+        "rabat": {
+          "opis": "kwota rabatu (pusta = brak wiersza)",
+          "przyklad": ""
+        },
+        "rabat_opis": {
+          "opis": "nazwa kodu rabatowego",
+          "przyklad": ""
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_aplikacji",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "regulamin_data",
+        "regulamin_wersja",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "dostep-konczy-sie",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Dostęp w okresie dobiega końca (85 %)",
+      "temat": "Dostęp w tym okresie dobiega końca",
+      "preheader": "Wykorzystano {{ procent }} % zakresu pracy. Odnowienie planu: {{ data_odnowienia }}.",
+      "zmienne": {
+        "data_odnowienia": {
+          "opis": "okres_do subskrypcji",
+          "przyklad": "5 października 2026"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "grupa": {
+          "opis": "prawda, gdy konto jest założycielem grupy",
+          "przyklad": false
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "minimum": {
+          "opis": "MINIMUM_DOLADOWANIA_GR sformatowane",
+          "przyklad": "20,00 zł"
+        },
+        "nazwa_grupy": {
+          "opis": "nazwa grupy (pusta = grupa bez nazwy)",
+          "przyklad": ""
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Osobisty"
+        },
+        "procent": {
+          "opis": "udział zużycia × 100, zaokrąglony",
+          "przyklad": 87
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "dostep-wyczerpany",
+      "kategoria": "Plan i płatności",
+      "nazwa": "Dostęp w okresie wyczerpany",
+      "temat": "Dostęp w tym okresie się wyczerpał",
+      "preheader": "Nowe zadania ruszą po przedłużeniu dostępu albo z odnowieniem planu {{ data_odnowienia }}.",
+      "zmienne": {
+        "data_odnowienia": {
+          "opis": "okres_do subskrypcji",
+          "przyklad": "5 października 2026"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "minimum": {
+          "opis": "minimalna kwota przedłużenia",
+          "przyklad": "20,00 zł"
+        },
+        "plan": {
+          "opis": "nazwa planu",
+          "przyklad": "Osobisty"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "zaproszenie-do-grupy",
+      "kategoria": "Grupa",
+      "nazwa": "Zaproszenie do grupy",
+      "temat": "Zaproszenie do grupy w Danaco Nexus",
+      "preheader": "{{ zapraszajacy }} zaprasza Cię do {% if nazwa_grupy %}grupy „{{ nazwa_grupy }}”{% else %}swojej grupy{% endif %}. Zaproszenie jest ważne {{ waznosc }}.",
+      "zmienne": {
+        "data_waznosci": {
+          "opis": "data wygaśnięcia",
+          "przyklad": "12 października 2026"
+        },
+        "email": {
+          "opis": "zaproszony adres (odbiorca)",
+          "przyklad": "ola.nowak@example.com"
+        },
+        "link": {
+          "opis": "odsyłacz zaproszenia z usługi zaproszeń: adres bazowy + ścieżka",
+          "przyklad": "https://danaco-nexus.pl/m/platnosci?zaproszenie=Pr2yk4ad"
+        },
+        "nazwa_grupy": {
+          "opis": "nazwa grupy (pusta = grupa bez nazwy)",
+          "przyklad": "Rodzina Kowalskich"
+        },
+        "przestrzen": {
+          "opis": "przestrzeń na pliki każdej osoby w planie Grupa (katalog planów)",
+          "przyklad": "2 GB"
+        },
+        "waznosc": {
+          "opis": "ważność słownie",
+          "przyklad": "14 dni"
+        },
+        "zapraszajacy": {
+          "opis": "nazwa z profilu założyciela (albo adres, gdy brak nazwy)",
+          "przyklad": "Marek Kowalski"
+        },
+        "zapraszajacy_email": {
+          "opis": "adres założyciela",
+          "przyklad": "marek.kowalski@example.com"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_konta",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "grupa-opuszczona",
+      "kategoria": "Grupa",
+      "nazwa": "Odłączenie od grupy albo rozwiązanie grupy",
+      "temat": "Nie należysz już do grupy w Danaco Nexus",
+      "preheader": "Konto, rozmowy i pliki zostają u Ciebie. Zmienia się zakres pracy.",
+      "zmienne": {
+        "czas": {
+          "opis": "chwila zmiany",
+          "przyklad": "28 września 2026, 14:05"
+        },
+        "email": {
+          "opis": "adres członka",
+          "przyklad": "ola.nowak@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Ola"
+        },
+        "nazwa_grupy": {
+          "opis": "nazwa grupy (pusta = grupa bez nazwy)",
+          "przyklad": "Rodzina Kowalskich"
+        },
+        "rozwiazana": {
+          "opis": "prawda przy rozwiązaniu grupy",
+          "przyklad": false
+        },
+        "zakres_bez_planu": {
+          "opis": "opis zakresu bez planu",
+          "przyklad": "100 MB przestrzeni, cztery zadania naraz, bez synchronizacji i wersji plików"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "grupa-nowy-zalozyciel",
+      "kategoria": "Grupa",
+      "nazwa": "Przejęcie roli założyciela grupy",
+      "temat": "Jesteś teraz założycielem grupy",
+      "preheader": "Praca całej grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %} schodzi teraz z Twojej puli i Twojego planu Grupa.",
+      "zmienne": {
+        "czas": {
+          "opis": "chwila przekazania",
+          "przyklad": "28 września 2026, 14:05"
+        },
+        "czlonkowie_opis": {
+          "opis": "liczba członków z odmianą",
+          "przyklad": "4 osoby"
+        },
+        "data_odnowienia": {
+          "opis": "odnowienie planu Grupa",
+          "przyklad": "28 października 2026"
+        },
+        "email": {
+          "opis": "adres nowego założyciela",
+          "przyklad": "ola.nowak@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Ola"
+        },
+        "miejsca_opis": {
+          "opis": "miejsca w planie z odmianą",
+          "przyklad": "5 miejsc"
+        },
+        "nazwa_grupy": {
+          "opis": "nazwa grupy (pusta = grupa bez nazwy)",
+          "przyklad": "Rodzina Kowalskich"
+        },
+        "poprzedni_zalozyciel": {
+          "opis": "nazwa i adres poprzedniego założyciela",
+          "przyklad": "Marek Kowalski (marek.kowalski@example.com)"
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_planu",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
+      "kod": "zmiana-dokumentow",
+      "kategoria": "Dokumenty",
+      "nazwa": "Zapowiedź zmiany regulaminu lub polityki prywatności",
+      "temat": "Zmiany w dokumentach Nexusa od {{ data_krotka }}",
+      "preheader": "Nowe wersje obowiązują od {{ data_wejscia }}. Najważniejsze zmiany — w środku wiadomości.",
+      "zmienne": {
+        "data_krotka": {
+          "opis": "data wejścia bez roku",
+          "przyklad": "12 października"
+        },
+        "data_wejscia": {
+          "opis": "data wejścia w życie",
+          "przyklad": "12 października 2026"
+        },
+        "dokumenty_lista": {
+          "opis": "wykaz z numerem wersji (spacja nierozdzielająca przed numerem)",
+          "przyklad": "regulamin 1.4 i polityka prywatności 1.4"
+        },
+        "dokumenty_miejscownik": {
+          "opis": "„regulaminie”, „polityce prywatności” albo „regulaminie i polityce prywatności”",
+          "przyklad": "regulaminie i polityce prywatności"
+        },
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "link_dokumentu": {
+          "opis": "adres dokumentu",
+          "przyklad": "https://danaco-nexus.pl/portal/regulamin"
+        },
+        "zmiany": {
+          "opis": "3–5 zdań o zmianach",
+          "przyklad": [
+            "Skrzynki pocztowe @nexus.mail.pl ruszają — regulamin opisuje limity wysyłki i zasady po końcu planu.",
+            "Nowy dostawca poczty wychodzącej na liście podmiotów przetwarzających.",
+            "Doprecyzowanie przelicznika przy przedłużeniu dostępu kwotą."
+          ]
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    }
+  ]
+}

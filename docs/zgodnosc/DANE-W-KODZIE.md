@@ -80,6 +80,8 @@ tabele kredytów. Czego ta kolumna nie obejmuje, mówi rozdz. 5 rejestru czynno�
 | `platnosci_zdarzenia` | `backend/nexus/platnosci/model.py` | tak — ładunek zdarzenia Stripe | CZ-7 |
 | `platnosci_kredyty` | `backend/nexus/platnosci/kredyty.py` | tak — saldo przypisane do konta | CZ-13 |
 | `platnosci_kredyty_ruchy` | `backend/nexus/platnosci/kredyty.py` | tak — księga naliczeń konta | CZ-13 |
+| `poczta_kolejka` | `backend/nexus/models/korespondencja.py` | **tak — adres odbiorcy i zmienne wiadomości** (m.in. adres IP i urządzenie przy nowym logowaniu, odsyłacz zaproszenia do grupy) do chwili wysyłki; potem sam kod, odbiorca i stan, kasowane po 400 dniach | do uzupełnienia przy przeglądzie |
+| `logowania_urzadzenia` | `backend/nexus/models/korespondencja.py` | tak — skrót (SHA-256) rodziny przeglądarki, systemu i sieci /24 konta, bez adresu IP; kasowany po 90 dniach nieużywania | do uzupełnienia przy przeglądzie |
 
 ## 2. Ciasteczka
 
@@ -149,7 +151,7 @@ Każdy odczyt i zapis jest w bloku `try`, więc blokada pamięci przeglądarki n
 | Stripe | adres poczty i nazwa klienta, plan, dane płatności podane w kasie | zakup i obsługa planu oraz jednorazowe przedłużenie dostępu kwotą z cennika | `backend/nexus/platnosci/klient.py`, `backend/nexus/platnosci/uslugi.py` (`rozpocznij_zakup`, `rozpocznij_doladowanie`) |
 | dostawca powiadomień przeglądarki | punkt odbioru i zaszyfrowana treść powiadomienia | wysyłka powiadomienia | `backend/nexus/push_service.py` |
 | serwer poczty użytkownika (IMAP i SMTP) | treść czytanych i wysyłanych wiadomości wraz z załącznikami; wysyłka po zatwierdzeniu działania | praca w module Poczta | `backend/nexus/mail.py` |
-| serwer poczty portalu (SMTP) | adres odbiorcy, temat i treść wiadomości o odzyskaniu hasła, zmianie hasła i usunięciu konta | gdy `NEXUS_PORTAL_MAIL_NADAWCA=smtp` i konto poczty jest skonfigurowane; inaczej `NadawcaDoDziennika` zapisuje w dzienniku odbiorcę i temat (bez treści z odsyłaczem) i nic nie wysyła | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`, `nadawca`) |
+| serwer poczty portalu (SMTP) | adres odbiorcy, imię z profilu, temat i treść korespondencji stałej: konto (potwierdzenie adresu, odzyskanie i zmiana hasła, nowe logowanie z urządzeniem i adresem IP, usunięcie konta), plan i płatności (plan, kwoty, numer i odsyłacz faktury Stripe), grupa (nazwa grupy, nazwa i adres zapraszającego), zmiana dokumentów | gdy `NEXUS_PORTAL_MAIL_NADAWCA=smtp` i konto poczty jest skonfigurowane; inaczej `NadawcaDoDziennika` zapisuje w dzienniku odbiorcę, kod i temat (bez treści z odsyłaczem) i nic nie wysyła | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`, `nadawca`), `backend/nexus/portal/kolejka_poczty.py` |
 
 Stan klucza mowy na tym serwerze: plik `dane/app/google-api-key` istnieje (40 B, prawa 600),
 a `.env.example` ustawia go domyślnie — czyli kierunek „Google Cloud” jest aktywny, nie hipotetyczny.

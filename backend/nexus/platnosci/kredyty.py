@@ -54,6 +54,8 @@ DOMYSLNIE_1K_WYJSCIE = 5
 DOMYSLNIE_MINIMUM = 1
 # Poniżej tej wartości nie przyjmujemy nowego zlecenia.
 PROG_ZLECENIA = 1
+#: Udział zużycia, od którego dostęp „dobiega końca” (pasek w aplikacji, wiadomość e-mail).
+PROG_OSTRZEZENIA = 0.85
 
 # Narzędzia, których koszt to czas maszyny, a nie żetony. Powiększanie zdjęcia siecią
 # Real-ESRGAN na procesorze potrafi liczyć minuty, a w rozmowie zostawia dwa zdania —
@@ -224,9 +226,18 @@ async def obciaz(
     """Pomniejsza saldo o koszt zakończonego przebiegu."""
     if ile <= 0:
         return (await stan(database, owner)).saldo
-    return await _zapisz(
+    saldo = await _zapisz(
         database, owner, -ile, "przebieg", "Praca agenta", run_id, {"uzycie": uzycie or {}}
     )
+    await _powiadom_o_dostepie(database, owner)
+    return saldo
+
+
+async def _powiadom_o_dostepie(database: Database, owner: uuid.UUID) -> None:
+    """Wiadomość o kończącym się albo wyczerpanym dostępie (najwyżej raz na okres rozliczeniowy)."""
+    from nexus.platnosci.powiadomienia import po_obciazeniu
+
+    await po_obciazeniu(database, owner)
 
 
 async def przydziel_z_planu(
@@ -288,6 +299,7 @@ async def sprawdz_przed_zleceniem(database: Database, owner: uuid.UUID) -> None:
     # dostaje pełny plan: nie ma okresu próbnego ani faktury, która by go potem uzupełniła.
     saldo = await pierwszy_przydzial(database, owner, probny=owner != ADMIN_OWNER)
     if saldo < PROG_ZLECENIA:
+        await _powiadom_o_dostepie(database, owner)
         raise BrakKredytow(saldo)
 
 

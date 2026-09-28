@@ -1,0 +1,24 @@
+Dostęp się wyczerpał
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Zakres pracy planu {{ plan }} na ten okres został wykorzystany, więc Nexus nie przyjmuje teraz nowych zadań. Rozmowy i pliki są na miejscu.
+
+[{{ 100 }} %] Wykorzystano 100 % · nowy zakres od {{ data_odnowienia }}
+
+Masz dwa wyjścia
+  Przedłuż dostęp:  od {{ minimum }} — zadania ruszą zaraz po płatności
+  Poczekaj:         nowy zakres przyjdzie z odnowieniem planu {{ data_odnowienia }}
+
+Przedłuż dostęp:
+{{ link_planu }}
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo na koncie w Danaco Nexus przypisanym do tego adresu wyczerpał się zakres pracy w bieżącym okresie. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

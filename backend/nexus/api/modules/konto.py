@@ -25,13 +25,16 @@ from nexus.api.auth import (
     DEFAULT_USERNAME,
     GOSC_PLAN,
     USERNAME_KEY,
+    client_ip,
     require_session,
     token_hash,
 )
 from nexus.db import Conversation, Database, Setting, UserSession, utcnow
 from nexus.models.portal import PortalUser
 from nexus.models.ustawienia import UstawieniaKonta
-from nexus.portal import konta
+from nexus.portal import formaty_poczty as formaty
+from nexus.portal import konta, poczta_portalu
+from nexus.portal.ustawienia import portal_settings
 
 router = APIRouter(prefix="/api/konto", tags=["konto"], dependencies=[Depends(require_session)])
 
@@ -148,7 +151,11 @@ async def zmien_profil(
 async def zmien_haslo(
     payload: ZmianaHasla, request: Request, sesja: UserSession = Depends(require_session)
 ) -> dict[str, bool]:
-    """Zmienia hasło konta klienta (wymaga obecnego); nie dotyczy konta próbnego."""
+    """Zmienia hasło konta klienta (wymaga obecnego); nie dotyczy konta próbnego.
+
+    Powiadomienie idzie na adres konta tak samo jak po zmianie w portalu — zmiany, której
+    właściciel nie zlecił, nie da się inaczej zauważyć.
+    """
     async with _baza(request).session() as session:
         konto = await _konto(session, sesja.owner_id)
         if konto is None:
@@ -172,6 +179,19 @@ async def zmien_haslo(
             )
         except konta.BladKonta as error:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
+        adres, imie = konto.email, formaty.imie(konto.name)
+    settings = request.app.state.settings
+    await poczta_portalu.wyslij_teraz(
+        settings,
+        portal_settings(settings),
+        adres,
+        "haslo-zmienione",
+        imie=imie,
+        czas=formaty.data_czas(utcnow()),
+        urzadzenie=formaty.urzadzenie(request.headers.get("user-agent", "")),
+        adres_ip=client_ip(request),
+        zachowana_sesja=True,
+    )
     return {"ok": True}
 
 

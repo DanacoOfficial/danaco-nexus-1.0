@@ -1,0 +1,35 @@
+Plan {{ plan }} działa — {{ dni_probne }} dni bez opłaty
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Okres próbny trwa do {{ data_konca }}. Do tego dnia karta{% if metoda_platnosci %} {{ metoda_platnosci }}{% endif %} nie zostanie obciążona.
+
+Twój plan
+  Plan:             {{ plan }}, okres próbny
+  Okres próbny:     do {{ data_konca }}
+  Pierwsza opłata:  {{ kwota }} brutto, {{ data_konca }}
+  Dalej:            {{ kwota }} {{ okres_opis }}, odnawiane automatycznie
+{% if metoda_platnosci %}  Karta:            {{ metoda_platnosci }}
+{% endif %}
+
+W okresie próbnym Nexus pracuje w węższym zakresie: {{ zakres_probny }}. Pełny zakres planu włącza się z pierwszą opłatą.
+
+Otwórz Nexusa:
+{{ link_aplikacji }}
+
+Zrezygnujesz w każdej chwili
+Zrobisz to w module Twój plan → Zarządzaj planem. Rezygnacja przed {{ data_konca }} nic nie kosztuje.
+Zarządzaj planem: {{ link_planu }}
+
+Informacje o umowie
+Ta wiadomość potwierdza zawarcie z {{ firma_nazwa }} umowy o świadczenie usługi Danaco Nexus w planie {{ plan }} na warunkach regulaminu ({{ link_regulaminu }}) w wersji {{ regulamin_wersja }} z {{ regulamin_data }}. W ciągu 14 dni od zawarcia umowy możesz od niej odstąpić bez podania przyczyny — oświadczenie wyślij na {{ email_pomocy }} (regulamin, rozdz. 6).
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo uruchomiono plan {{ plan }} na koncie w Danaco Nexus przypisanym do tego adresu. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}

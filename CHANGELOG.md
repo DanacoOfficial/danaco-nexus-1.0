@@ -95,6 +95,19 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ### Dodano
 
+- **Korespondencja stała: 23 wiadomości e-mail w jednej oprawie (28.09.2026).** Wiadomości,
+  które Nexus wysyła sam, mają szablony HTML i tekstowe (Jinja2, `multipart/alternative`,
+  tryb jasny i ciemny, sygnet w nagłówku, dane spółki w stopce z `NEXUS_PORTAL_FIRMA_*`)
+  z generatora `tools/poczta/`. Poza czterema wiadomościami konta (teraz w nowej oprawie; zmiana
+  hasła w aplikacji też powiadamia) dochodzą: nowe logowanie z nieznanego urządzenia, okres
+  próbny i jego koniec, zakup planu z rachunkiem, odnowienie, zapowiedź odnowienia planu rocznego,
+  zmiana planu, rezygnacja i wznowienie, koniec planu, nieudana płatność i potwierdzenie 3-D
+  Secure, przedłużenie dostępu, dostęp na 85 % i wyczerpany (raz na okres), zaproszenie do grupy,
+  odłączenie od grupy, przejęcie roli założyciela i zapowiedź zmiany dokumentów (polecenie
+  `nexus-cli.sh zmiana-dokumentow`). Wiadomości ze zdarzeń idą przez kolejkę w bazie
+  (`poczta_kolejka`) z kluczem jednoznaczności i ponowieniami procesu roboczego; nagłówki
+  Reply-To (`NEXUS_PORTAL_MAIL_REPLY_TO`), Auto-Submitted i Content-Language. Webhook przyjmuje
+  `customer.subscription.trial_will_end`, `invoice.payment_action_required` i `invoice.upcoming`.
 - **Zaznaczanie obiektu myszką i moduł „Wycinanie” (28.09.2026).** Obiekt do wycięcia wskazuje
   człowiek: agent narzędziem `ask_user_selection` pokazuje w rozmowie zdjęcie albo pierwszą
   klatkę filmu, użytkownik klika obiekt, obszary do pominięcia albo rysuje ramkę, a agent liczy
