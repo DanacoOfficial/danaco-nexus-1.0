@@ -8,11 +8,15 @@
 #
 # Kroki:
 #  1. Stalwart (serwer) i stalwart-cli w przypiętych wersjach, pobrane z wydań GitHub i sprawdzone
-#     sumą SHA-256 zapisaną niżej, do /danaco/programy/stalwart/<wersja>/ (root, 0755) oraz
-#     polecenie /danaco/programy/bin/stalwart-cli. Sumy plików wykonywalnych w SHA256SUMS obok.
+#     sumą SHA-256 zapisaną niżej, do /danaco/uslugi/stalwart/<wersja>/ (root, 0755) oraz
+#     polecenie /danaco/uslugi/stalwart/stalwart-cli. Usługi samego Nexusa leżą poza katalogiem
+#     programów (/danaco/programy, w piaskownicy agenta i w jej PATH). Dawne polecenie
+#     /danaco/programy/bin/stalwart-cli (dowiązanie do ../stalwart/…) skrypt usuwa.
+#     Sumy plików wykonywalnych w SHA256SUMS obok.
 #  2. Wpis rejestru programów /danaco/programy/katalog/rejestr/poczta.json (deploy/poczta/
 #     rejestr-poczta.json) i przebudowa indeksu. Agent Nexusa nie powinien tych programów widzieć:
-#     polecenia stalwart i stalwart-cli trafiają do UKRYTE w programy_serwera.py (W3c pkt 7).
+#     polecenia stalwart i stalwart-cli trafiają do UKRYTE w programy_serwera.py (W3c pkt 7),
+#     a wpisów ze ścieżką w /danaco/uslugi programy_serwera.py nie pokazuje wcale.
 #  3. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco/poczta/{dane,konfiguracja,
 #     konfiguracja/tls,konfiguracja/hasla,logi} (danaco-poczta, 0700) i config.json z magazynem.
 #  4. Jednostki danaco-poczta.service, danaco-poczta-cert.path/.service do /etc/systemd/system/,
@@ -43,6 +47,7 @@ WERSJA_CLI=1.0.12
 SHA_CLI=e2bb054509aaac311f13ff4f9e09c38c607195de2e9735cf84cfc6ee4776a5a2
 
 PROGRAMY=/danaco/programy
+STALWART=/danaco/uslugi/stalwart
 POCZTA=/danaco/poczta
 KONTO=danaco-poczta
 JEDNOSTKI=/etc/systemd/system
@@ -50,7 +55,7 @@ SBIN=/usr/local/sbin
 WWW=/var/www
 WITRYNY=/etc/caddy/witryny
 USLUGA_CADDY=danaco-caddy
-CADDY_BIN=/danaco/programy/caddy/caddy
+CADDY_BIN=/danaco/uslugi/caddy/caddy
 PAKIET_SERWERA=
 PAKIET_CLI=
 DZIENNIK=
@@ -70,7 +75,8 @@ Opcje (w nawiasach wartości domyślne z planu przeprowadzki):
   --caddy                 także witryny Caddy poczty i przeładowanie Caddy
   --pakiet-serwera PLIK   archiwum serwera zamiast pobierania (suma i tak sprawdzana)
   --pakiet-cli PLIK       archiwum stalwart-cli zamiast pobierania (suma i tak sprawdzana)
-  --programy KATALOG      katalog programów serwera            [$PROGRAMY]
+  --programy KATALOG      katalog programów serwera (rejestr)  [$PROGRAMY]
+  --stalwart KATALOG      katalog Stalwarta (wersje, polecenie) [$STALWART]
   --poczta KATALOG        katalog poczty                       [$POCZTA]
   --konto NAZWA           konto usługi poczty                  [$KONTO]
   --jednostki KATALOG     katalog jednostek systemd            [$JEDNOSTKI]
@@ -121,12 +127,13 @@ while (($#)); do
 		--sprawdz) SPRAWDZ=1 ;;
 		--caddy) CADDY=1 ;;
 		--atrapa) ATRAPA=1 ;;
-		--pakiet-serwera | --pakiet-cli | --programy | --poczta | --konto | --jednostki | --sbin | --www | --witryny | --usluga-caddy | --dziennik)
+		--pakiet-serwera | --pakiet-cli | --programy | --stalwart | --poczta | --konto | --jednostki | --sbin | --www | --witryny | --usluga-caddy | --dziennik)
 			(($# >= 2)) || blad_uzycia "$1 wymaga wartości"
 			case $1 in
 				--pakiet-serwera) PAKIET_SERWERA=$2 ;;
 				--pakiet-cli) PAKIET_CLI=$2 ;;
 				--programy) PROGRAMY=$2 ;;
+				--stalwart) STALWART=$2 ;;
 				--poczta) POCZTA=$2 ;;
 				--konto) KONTO=$2 ;;
 				--jednostki) JEDNOSTKI=$2 ;;
@@ -161,7 +168,7 @@ for plik in danaco-poczta.service danaco-poczta-cert.path danaco-poczta-cert.ser
 	[[ -f $TU/$plik ]] || blad "brak $TU/$plik — uruchom skrypt z repozytorium Nexusa"
 done
 # Jednostka ma ścieżki na stałe (Załącznik C); wersja w ExecStart musi być ta sama co tutaj.
-grep -qx "ExecStart=/danaco/programy/stalwart/$WERSJA/stalwart --config=/danaco/poczta/konfiguracja/config.json" \
+grep -qx "ExecStart=/danaco/uslugi/stalwart/$WERSJA/stalwart --config=/danaco/poczta/konfiguracja/config.json" \
 	"$TU/danaco-poczta.service" ||
 	blad "ExecStart w deploy/poczta/danaco-poczta.service nie wskazuje wersji $WERSJA"
 
@@ -169,8 +176,8 @@ TMP=$(mktemp -d "${TMPDIR:-/tmp}/poczta-instaluj.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 
 # --- 1. Programy ------------------------------------------------------------------------------
-krok "1. Stalwart $WERSJA i stalwart-cli $WERSJA_CLI w $PROGRAMY/stalwart/$WERSJA"
-KAT=$PROGRAMY/stalwart/$WERSJA
+krok "1. Stalwart $WERSJA i stalwart-cli $WERSJA_CLI w $STALWART/$WERSJA"
+KAT=$STALWART/$WERSJA
 sumy_zgodne() {
 	[[ -x $KAT/stalwart && -x $KAT/stalwart-cli && -f $KAT/SHA256SUMS ]] &&
 		(cd "$KAT" && sha256sum --quiet -c SHA256SUMS >/dev/null 2>&1)
@@ -199,7 +206,7 @@ else
 	tar -xzf "$TMP/serwer.tar.gz" -C "$TMP/s" stalwart
 	tar -xJf "$TMP/cli.tar.xz" -C "$TMP/c" --strip-components=1 stalwart-cli-x86_64-unknown-linux-gnu/stalwart-cli
 	# Z archiwum plik wychodzi z prawami 0644 (na ns341156 skończyło się kodem 126) — stąd install -m 0755.
-	install -d -m 0755 "$PROGRAMY/stalwart" "$KAT"
+	install -d -m 0755 "$STALWART" "$KAT"
 	install -m 0755 "$TMP/s/stalwart" "$KAT/stalwart"
 	install -m 0755 "$TMP/c/stalwart-cli" "$KAT/stalwart-cli"
 	(cd "$KAT" && sha256sum stalwart stalwart-cli >SHA256SUMS && chmod 0644 SHA256SUMS)
@@ -209,9 +216,14 @@ else
 	[[ $("$KAT/stalwart" --version) == "$WERSJA" ]] || blad "$KAT/stalwart --version nie zwraca $WERSJA"
 	info "zainstalowane: $("$KAT/stalwart" --version), $("$KAT/stalwart-cli" --version)"
 fi
-if [[ $(readlink "$PROGRAMY/bin/stalwart-cli" 2>/dev/null) != "../stalwart/$WERSJA/stalwart-cli" ]]; then
-	zrob "polecenie $PROGRAMY/bin/stalwart-cli → ../stalwart/$WERSJA/stalwart-cli" \
-		ln -sfn "../stalwart/$WERSJA/stalwart-cli" "$PROGRAMY/bin/stalwart-cli"
+if [[ $(readlink "$STALWART/stalwart-cli" 2>/dev/null) != "$WERSJA/stalwart-cli" ]]; then
+	zrob "polecenie $STALWART/stalwart-cli → $WERSJA/stalwart-cli" \
+		ln -sfn "$WERSJA/stalwart-cli" "$STALWART/stalwart-cli"
+fi
+# Polecenie z czasów, gdy Stalwart leżał w katalogu programów — tylko własne dowiązanie skryptu.
+if [[ -L $PROGRAMY/bin/stalwart-cli && $(readlink "$PROGRAMY/bin/stalwart-cli") == ../stalwart/* ]]; then
+	zrob "usunięcie dawnego polecenia $PROGRAMY/bin/stalwart-cli (Stalwart leży w $STALWART)" \
+		rm -f "$PROGRAMY/bin/stalwart-cli"
 fi
 
 # --- 2. Rejestr programów ---------------------------------------------------------------------

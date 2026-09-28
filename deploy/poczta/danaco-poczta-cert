@@ -18,7 +18,7 @@ KONFIGURACJA=${POCZTA_KONFIGURACJA:-/danaco/poczta/konfiguracja}
 CEL=$KONFIGURACJA/tls
 KONTO=${POCZTA_KONTO:-danaco-poczta}
 USLUGA=${POCZTA_USLUGA:-danaco-poczta.service}
-CLI=${POCZTA_CLI:-/danaco/programy/bin/stalwart-cli}
+CLI=${POCZTA_CLI:-/danaco/uslugi/stalwart/stalwart-cli}
 ADRES_API=${POCZTA_API:-http://127.0.0.1:8080}
 SPRAWDZ=0
 
