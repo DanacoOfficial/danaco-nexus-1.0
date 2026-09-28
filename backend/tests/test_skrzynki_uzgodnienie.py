@@ -22,6 +22,7 @@ from skrzynki_pomoc import (  # noqa: F401
     serwer_imap,
     settings,
     ustawienia,
+    ustawienia_skrzynek,
     zmien_subskrypcje,
 )
 from sqlalchemy import select
@@ -385,6 +386,9 @@ async def test_nowa_skrzynka_na_liscie_przez_72_godziny(
     assert atrapa.klucze_listy("nowe-skrzynki") == ["nowa@nexus.mail.pl"]
     assert atrapa.akcje == ["ReloadLookupStores"], "po każdej zmianie listy przeładowanie"
     assert (await _jedyna(database, owner)).na_liscie_nowych
+    # Próg działa: kluczem jest pełny adres, lista wczytana — 31. adresat w dobie dostaje 452.
+    kody = atrapa.wyslij("nowa@nexus.mail.pl", 31)
+    assert kody[:30] == [250] * 30 and kody[30] == 452
 
     await uzgodnij(settings, ustawienia, database, klient, skrzynka.aktywna_od + timedelta(hours=71))
     assert atrapa.klucze_listy("nowe-skrzynki") == ["nowa@nexus.mail.pl"]
@@ -394,9 +398,36 @@ async def test_nowa_skrzynka_na_liscie_przez_72_godziny(
     assert atrapa.klucze_listy("nowe-skrzynki") == []
     assert not (await _jedyna(database, owner)).na_liscie_nowych
     assert atrapa.akcje.count("ReloadLookupStores") == 3
+    atrapa.wyslane.clear()
+    assert atrapa.wyslij("nowa@nexus.mail.pl", 31) == [250] * 31, "po 72 h zwykły próg konta"
     # Poza listą — przeładowanie tylko wtedy, gdy coś się zmienia.
     await uzgodnij(settings, ustawienia, database, klient, skrzynka.aktywna_od + timedelta(hours=100))
     assert atrapa.akcje.count("ReloadLookupStores") == 3
+
+
+async def test_blad_po_zdjeciu_z_listy_i_tak_przeladowuje_listy(
+    settings: Settings,
+    database: Database,
+    klient: KlientStalwart,
+    atrapa: AtrapaStalwarta,
+) -> None:
+    """Wstrzymanie zdejmuje adres z listy, a nieudany eksport po karencji przerywa skrzynkę.
+
+    Bez przeładowania Stalwart dalej stosowałby do adresu próg nowych skrzynek.
+    """
+    bez_karencji = ustawienia_skrzynek(karencja_dni=0)
+    owner = await konto_portalu(database)
+    await uslugi.zaloz(settings, bez_karencji, database, klient, owner, "ewa")
+    await zmien_subskrypcje(database, owner, "pro", "anulowana")
+    assert ("nowe-skrzynki", "ewa@nexus.mail.pl") in atrapa.klucze_wczytane
+
+    # Eksport łączy się z serwerem poczty atrapy, który od razu odmawia — skrzynka kończy błędem.
+    wynik = await uzgodnij(settings, bez_karencji, database, klient)
+
+    assert wynik["wstrzymane"] == 1 and wynik["bledy"] == 1
+    assert atrapa.klucze_listy("nowe-skrzynki") == []
+    assert atrapa.akcje.count("ReloadLookupStores") == 2
+    assert ("nowe-skrzynki", "ewa@nexus.mail.pl") not in atrapa.klucze_wczytane
 
 
 async def test_nieudany_wpis_na_liste_dopisuje_uzgodnienie(

@@ -124,6 +124,29 @@ async def test_lista_wyszukiwania_bez_powtorzen(atrapa: AtrapaStalwarta, klient:
     assert atrapa.akcje == ["ReloadLookupStores"]
 
 
+async def test_lista_dziala_po_przeladowaniu_a_limit_konczy_sie_kodem_452(
+    atrapa: AtrapaStalwarta, klient: KlientStalwart
+) -> None:
+    """Stalwart 0.16.24: zapis listy działa dopiero po ReloadLookupStores; przekroczenie → 452."""
+    await klient.dodaj_do_listy("nowe-skrzynki", "jan@nexus.mail.pl")
+    assert atrapa.wyslij("jan@nexus.mail.pl", 31) == [250] * 31, "przed przeładowaniem bez progu"
+
+    await klient.przeladuj_listy()
+    atrapa.wyslane.clear()
+    kody = atrapa.wyslij("jan@nexus.mail.pl", 31)
+    assert kody[:30] == [250] * 30 and kody[30] == 452
+
+
+@pytest.mark.parametrize("klucz", ["jan", "jan@", "@nexus.mail.pl", "jan@nexus", " jan@nexus.mail.pl"])
+async def test_klucz_listy_to_pelny_adres(
+    atrapa: AtrapaStalwarta, klient: KlientStalwart, klucz: str
+) -> None:
+    """Sama nazwa konta nie trafi w ``authenticated_as`` — limit nowych skrzynek by nie działał."""
+    with pytest.raises(ValueError, match="pełnym adresem"):
+        await klient.dodaj_do_listy("nowe-skrzynki", klucz)
+    assert atrapa.klucze_listy("nowe-skrzynki") == []
+
+
 async def test_haslo_aplikacji_zaklada_samo_konto(atrapa: AtrapaStalwarta, klient: KlientStalwart) -> None:
     await klient.zaloz_konto("piotr", DOMENA, "Haslo1234567890abcdef", 0, "")
     adres = "piotr@nexus.mail.pl"

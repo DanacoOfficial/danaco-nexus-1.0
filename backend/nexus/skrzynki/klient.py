@@ -23,12 +23,15 @@ Niepotwierdzone bez działającego serwera (sprawdzić na ns341156 po W3a, przed
 - logowanie IMAP/SMTP pełnym adresem (``jan.nowak@nexus.mail.pl``), nie samą nazwą;
 - nazwy uprawnień z ``UPRAWNIENIA_WSTRZYMANEJ`` i to, że wyłączenie ``emailReceive`` daje
   odrzucenie 5xx przy ``RCPT TO``, a pozostawione ``authenticate`` pozwala czytać przez IMAP;
-- ``x:MemoryLookupKey`` z polami ``namespace`` (identyfikator listy ``nowe-skrzynki``) i ``key``
-  oraz to, że ``authenticated_as`` w wyrażeniu limitu ma postać pełnego adresu;
-- ``x:Action`` z ``@type: ReloadLookupStores`` wczytuje listy od nowa;
+- ``x:MemoryLookupKey`` z polami ``namespace`` (identyfikator listy ``nowe-skrzynki``) i ``key``;
 - ``x:AppPassword``: zakłada je wyłącznie samo konto (Basic), a ``secret`` wraca w ``created``;
   ``allowedIps`` i ``permissions`` w tym kształcie;
 - błąd zajętej nazwy jako ``primaryKeyViolation`` (albo ``alreadyExists``).
+
+Potwierdzone na Stalwarcie 0.16.24 (ns341156): kluczem na liście ``nowe-skrzynki`` musi być
+PEŁNY adres e-mail (tak wygląda ``authenticated_as`` w wyrażeniu limitu), zmiana listy działa
+dopiero po ``x:Action`` ``ReloadLookupStores`` (Nexus wywołuje je po każdej zmianie), a
+przekroczenie limitu kończy się kodem 452 (``4.4.5``).
 """
 
 from __future__ import annotations
@@ -146,11 +149,14 @@ class KlientSerweraPoczty(Protocol):
         ...
 
     async def dodaj_do_listy(self, lista: str, klucz: str) -> None:
-        """Dopisuje klucz do listy wyszukiwania (bez powtórzeń)."""
+        """Dopisuje klucz — pełny adres e-mail — do listy wyszukiwania (bez powtórzeń).
+
+        Zmiana działa dopiero po ``przeladuj_listy``.
+        """
         ...
 
     async def usun_z_listy(self, lista: str, klucz: str) -> None:
-        """Usuwa klucz z listy wyszukiwania; brak klucza nie jest błędem."""
+        """Usuwa klucz z listy wyszukiwania; brak klucza nie jest błędem. Działa po ``przeladuj_listy``."""
         ...
 
     async def przeladuj_listy(self) -> None:
@@ -413,6 +419,10 @@ class KlientStalwart:
         ]
 
     async def dodaj_do_listy(self, lista: str, klucz: str) -> None:
+        nazwa, malpa, domena = klucz.partition("@")
+        if not (nazwa and malpa and "." in domena) or "@" in domena or klucz != klucz.strip():
+            # Sama nazwa konta nie trafi w ``authenticated_as`` — limit po cichu by nie działał.
+            raise ValueError(f"Klucz listy {lista} musi być pełnym adresem e-mail: {klucz!r}")
         if await self._klucze(lista, klucz):
             return
         try:
