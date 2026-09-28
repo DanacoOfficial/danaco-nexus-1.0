@@ -336,7 +336,12 @@ def check_miejsce(settings: Settings) -> Check:
     # Katalog wydań leży w korzeniu repozytorium, a nie obok danych: przedsionek trzyma
     # swoje dane **wewnątrz** `wydania/`, więc wyprowadzanie ścieżki z `data_dir` dawało
     # dla niego `wydania/wydania/wersje`. Korzeń liczymy od położenia tego modułu.
-    wersje = Path(__file__).resolve().parents[2] / "wydania" / "wersje"
+    # W układzie ns341156 kod działa z wersji w magazynie, więc korzeń modułu to wnętrze
+    # wersji — magazyn podaje wtedy ustawienie (NEXUS_APLIKACJA_DIR, jak skryptom wydań).
+    if settings.aplikacja_dir:
+        wersje = Path(settings.aplikacja_dir) / "wersje"
+    else:
+        wersje = Path(__file__).resolve().parents[2] / "wydania" / "wersje"
     ile_wydan = len(list(wersje.iterdir())) if wersje.is_dir() else 0
     ogon = f"; wydań na dysku: {ile_wydan}" if ile_wydan else ""
 

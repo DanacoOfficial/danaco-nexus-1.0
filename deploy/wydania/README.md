@@ -55,8 +55,9 @@ w `.logs/wydanie-<znacznik>.log`.
 
 Bramka to siedem kroków: **sekrety**, `ruff`, `pytest`, testy interfejsu (`tsc --noEmit`
 i `vitest`), **programy narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
-ścieżką usługi z `.env`, czy każdy program wywoływany przez narzędzia agenta jest dostępny —
-testy tego nie łapią, bo przy braku programu pomijają przypadek zamiast zgłosić błąd.
+ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`), czy każdy program wywoływany
+przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy braku programu pomijają
+przypadek zamiast zgłosić błąd.
 
 Bramka sprawdza też, czy przez cały bieg pracowała na **tym samym kodzie**. Na starcie liczy
 sumę kontrolną treści plików źródłowych, a przed skopiowaniem artefaktu powtarza pomiar;
@@ -81,7 +82,9 @@ artefakt miał `frontend/dist` bez map źródeł i nie dawało się z niego odtw
 powstał; kopia zapasowa serwera obejmuje dane użytkowników, nie repozytorium. Koszt jest
 niewielki (`frontend/src` 2,4 MB, reszta poniżej 0,4 MB), a wydanie przestaje być ślepą
 kopią. Poza wydaniem zostają `landing/` (395 MB) i `motion/` (114 MB) — to materiały
-źródłowe, a ich wynik jest już w `frontend/dist`.
+źródłowe, a ich wynik jest już w `frontend/dist`. Poza wydaniem zostają też pliki `*.env`
+(`deploy/wydania/produkcja.env`, `przedsionek.env`): jednostki czytają je z repozytorium,
+nie z wydania, a wydanie nie ma nosić konfiguracji etapów.
 
 Nowe wydanie zajmuje kilkanaście megabajtów, nie 652 MB: gotowy interfejs kopiuje się
 przez `rsync --link-dest` do poprzedniego wydania, więc nagrania (589 MB z 645 MB `dist`)
@@ -94,6 +97,28 @@ Promocja zapisuje poprzedni znacznik w `wydania/POPRZEDNIA-PRODUKCJA`. `cofnij.s
 argumentu wraca właśnie tam; z argumentem — do dowolnego wydania z `wydania/wersje`.
 Cofnięcie jest przestawieniem dowiązania i restartem usługi, więc trwa sekundy i nie
 wymaga budowania. Dane i baza nie są cofane — wydanie zmienia wyłącznie kod.
+
+## Układ ns341156 (`NEXUS_APLIKACJA_DIR`)
+
+Bez parametru skrypty działają jak wyżej (`wydania/` w repozytorium). Z parametrem
+`NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja` — ustawionym w środowisku konta, które wydaje,
+i w konfiguracji usług (tę samą wartość czyta `doctor`) — działają w układzie nowego serwera:
+
+| Ścieżka | Co to jest |
+|---|---|
+| `wersje/<znacznik>/` | niezmienna wersja: kod, zbudowany interfejs i własne `.venv` (`uv venv --relocatable`, pakiet `nexus` bez `-e`, zależności w wersjach, na których przeszła bramka) |
+| `przedsionek/wersja` | dowiązanie do wersji w przedsionku |
+| `produkcja/biezaca` | dowiązanie do wersji na produkcji |
+| `produkcja/poprzednie/1…5` | dowiązania do pięciu poprzednich wersji produkcji, 1 = najnowsza |
+
+Dowiązania przestawia się atomowo (nowe obok i `mv -T`). Promocja przesuwa dotychczasową
+`biezaca` do `poprzednie/1`, starsze o jedno miejsce dalej, a szósta wypada. `cofnij.sh N`
+(domyślnie 1) ustawia `biezaca` na `poprzednie/N`; wycofana wersja i wersje nowsze od celu
+wypadają z listy, więc kolejne `cofnij.sh 1` cofa dalej, a nie do zepsutej. Inną wersję
+z magazynu wystawia `wypchnij.sh produkcja <znacznik>`. Sprzątanie nie usuwa wersji
+wskazanej przez żadne dowiązanie ani pięciu najnowszych. Bramka wymaga tu parametru
+`NEXUS_PATH_USLUGI` (`PATH` usług), bo konfiguracja usług nie leży w repozytorium, a blokady
+budowy trzyma w `.logs/` repozytorium.
 
 ## Sprzątanie
 

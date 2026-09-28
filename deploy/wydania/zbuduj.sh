@@ -9,19 +9,40 @@
 #   deploy/wydania/zbuduj.sh [--bez-bramki]
 #
 # Wypisuje znacznik wydania na standardowe wyjście (ostatni wiersz).
+#
+# W układzie ns341156 (NEXUS_APLIKACJA_DIR, zob. uklad.sh) wersja powstaje w aplikacja/wersje
+# i ma własne środowisko Pythona (.venv), a krok „programy narzędzi” sprawdza PATH usług
+# podany w NEXUS_PATH_USLUGI.
 
+# shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 
-KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-WYDANIA="$KORZEN/wydania"
-WERSJE="$WYDANIA/wersje"
+# shellcheck source=uklad.sh
+. "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 PYTHON="$KORZEN/.venv/bin/python"
+UV="${UV:-/danaco/programy/bin/uv}"
 BEZ_BRAMKI="${1:-}"
 # Pełny przebieg testów mieści się w kilku minutach; powyżej tego to zakleszczenie.
 LIMIT_PYTEST_S="${LIMIT_PYTEST_S:-900}"
 
+if [ "$UKLAD" = aplikacja ]; then
+  # Wersję czytają usługi, a pisze wyłącznie danaco-admin: bez prawa zapisu dla innych.
+  umask 022
+  # Konfiguracja usług nie leży na ns341156 w repozytorium (konfiguracja/, prawa 600 dla
+  # danaco-nexus), więc PATH usług trzeba podać wprost — inaczej krok „programy narzędzi”
+  # sprawdziłby po cichu PATH powłoki, w której stoi bramka.
+  if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ -z "${NEXUS_PATH_USLUGI:-}" ]; then
+    echo "Podaj NEXUS_PATH_USLUGI: PATH usług, którym bramka sprawdza programy narzędzi." >&2
+    exit 2
+  fi
+  # Blokady nie w magazynie wersji: tam każdy wpis jest wersją.
+  KATALOG_BLOKAD="$KORZEN/.logs"
+else
+  KATALOG_BLOKAD="$WYDANIA"
+fi
+
 cd "$KORZEN"
-mkdir -p "$WERSJE"
+mkdir -p "$WERSJE" "$KATALOG_BLOKAD"
 
 # Bramka nie może pracować równolegle z innym przebiegiem testów: scenariusz `agents`
 # uruchamia atrapę CLI i serwer MCP jako procesy potomne, a dwa przebiegi naraz
@@ -29,12 +50,12 @@ mkdir -p "$WERSJE"
 # Blokadę wolno wskazać osobno (``BRAMKA_LOCK``). Potrzebne, gdy poprzednia budowa
 # zakleszczyła się na testach i trzyma blokadę mimo że nic już nie liczy: wtedy uruchamia
 # się poprawioną budowę obok, zamiast czekać na proces, który nigdy nie skończy.
-# Nazwa bez ukośnika to plik w `wydania/`, nie w katalogu, z którego uruchomiono skrypt —
-# inaczej `BRAMKA_LOCK=gate7` zostawia śmieć w korzeniu repozytorium.
+# Nazwa bez ukośnika to plik w `wydania/` (w układzie ns341156 w `.logs/`), nie w katalogu,
+# z którego uruchomiono skrypt — inaczej `BRAMKA_LOCK=gate7` zostawia śmieć w korzeniu repozytorium.
 BLOKADA="${BRAMKA_LOCK:-.bramka.lock}"
 case "$BLOKADA" in
   */*) ;;
-  *) BLOKADA="$WYDANIA/$BLOKADA" ;;
+  *) BLOKADA="$KATALOG_BLOKAD/$BLOKADA" ;;
 esac
 exec 9>"$BLOKADA"
 if ! flock -n 9; then
@@ -121,11 +142,12 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   powiedz "--- programy narzędzi ---"
   # Testy tego nie złapią: przy braku programu pomijają przypadek zamiast zgłosić błąd.
   # Tak zniknął cały skład dokumentów — `typst` leżał poza PATH usług, a `typeset_document`
-  # odmawiał pracy dopiero przy użytkowniku. Sprawdzamy **ścieżką usługi** z `.env`, bo to
-  # ona obowiązuje po wdrożeniu, a nie ścieżka powłoki, w której stoi bramka.
-  # Bez `.env` (świeże repozytorium przed instalacją) sprawdzamy ścieżką powłoki.
-  SCIEZKA_USLUGI=""
-  if [ -f "$KORZEN/.env" ]; then
+  # odmawiał pracy dopiero przy użytkowniku. Sprawdzamy **ścieżką usługi**, bo to ona
+  # obowiązuje po wdrożeniu, a nie ścieżka powłoki, w której stoi bramka: z parametru
+  # NEXUS_PATH_USLUGI (na ns341156 obowiązkowy), a bez niego z `.env` repozytorium.
+  # Bez obu (świeże repozytorium przed instalacją) sprawdzamy ścieżką powłoki.
+  SCIEZKA_USLUGI="${NEXUS_PATH_USLUGI:-}"
+  if [ -z "$SCIEZKA_USLUGI" ] && [ -f "$KORZEN/.env" ]; then
     SCIEZKA_USLUGI="$(sed -n 's/^PATH=//p' "$KORZEN/.env" | tail -1 | tr -d '"')"
   fi
   ( cd backend && PATH="${SCIEZKA_USLUGI:-$PATH}" "$PYTHON" -c "
@@ -187,13 +209,24 @@ mkdir -p "$DOCELOWY.tmp"
 # i leży tam na stałe: cały ten katalog jest w `.gitignore` z wyjątkiem tego pliku, więc
 # bez niego ekranu ładowania nie da się odtworzyć. `.gitignore` i `.gitleaks.toml` też
 # wchodzą — bez nich odtworzone repozytorium zachowuje się inaczej niż oryginał.
+#
+# Pliki `*.env` nie wchodzą: `deploy/wydania/produkcja.env` i `przedsionek.env` leżą obok
+# skryptów poza gitem i niosą konfigurację etapów, a `tar` całego `deploy/` zabierał je do
+# każdego wydania. Jednostki czytają je z repozytorium (stary serwer) albo z konfiguracja/
+# (ns341156), nigdy z wydania.
+KOD=(backend/nexus deploy README.md CHANGELOG.md)
+# W układzie ns341156 z kopii kodu w wersji powstaje też jej środowisko Pythona (niżej).
+if [ "$UKLAD" = aplikacja ]; then
+  KOD+=(backend/pyproject.toml)
+fi
 tar -cf - \
   --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' \
-  --exclude='node_modules' --exclude='dist' \
-  backend/nexus deploy README.md CHANGELOG.md | tar -xf - -C "$DOCELOWY.tmp"
+  --exclude='node_modules' --exclude='dist' --exclude='*.env' \
+  "${KOD[@]}" | tar -xf - -C "$DOCELOWY.tmp"
 mkdir -p "$DOCELOWY.tmp/zrodla"
 tar -cf - \
   --exclude='node_modules' --exclude='dist' --exclude='__pycache__' --exclude='*.pyc' \
+  --exclude='*.env' \
   frontend/src frontend/scripts frontend/package.json frontend/index.html \
   frontend/vite.config.ts frontend/tsconfig.json \
   desktop/src desktop/package.json desktop/test desktop/assets \
@@ -210,6 +243,7 @@ mkdir -p "$DOCELOWY.tmp/frontend"
 # Jest to bezpieczne: wydania są tylko do odczytu (serwuje je uvicorn), `sprzataj.sh`
 # usuwa całe katalogi — czyli odpina dowiązania — a kopia zapasowa obejmuje `frontend/public`
 # (źródło nagrań), nie `wydania`. Bez rsynca albo bez poprzedniego wydania kopiujemy po staremu.
+# Poprzednie wydanie szukamy w tym samym magazynie, do którego budujemy ($WERSJE).
 POPRZEDNI_DIST=""
 for katalog in "$WERSJE"/*/frontend/dist; do
   [ -d "$katalog" ] && POPRZEDNI_DIST="$katalog"
@@ -227,6 +261,27 @@ if [ -n "$POPRZEDNI_DIST" ] && command -v rsync >/dev/null 2>&1; then
     frontend/dist/ "$DOCELOWY.tmp/frontend/dist/"
 else
   cp -a frontend/dist "$DOCELOWY.tmp/frontend/dist"
+fi
+if [ "$UKLAD" = aplikacja ]; then
+  powiedz "--- środowisko Pythona wersji ---"
+  # Każda wersja ma własne .venv, więc cofnięcie wraca także do zależności, a usługa nie
+  # sięga do repozytorium. `--relocatable`, bo katalog powstaje jako <znacznik>.tmp i dopiero
+  # potem dostaje nazwę docelową. Pakiet `nexus` instaluje się zwykle, nie `-e`: tryb
+  # edytowalny zostawiłby w .venv odsyłacz do drzewa roboczego. Wersje zależności są te,
+  # na których przeszła bramka (`uv pip freeze` .venv repozytorium jako ograniczenia).
+  # Pakiet buduje się z kopii kodu wersji w katalogu tymczasowym, bo setuptools zostawia
+  # w źródle `build/` i `*.egg-info`.
+  PAKIET="$(mktemp -d)"
+  cp -a "$DOCELOWY.tmp/backend/." "$PAKIET/"
+  {
+    "$UV" pip freeze --python "$PYTHON" --exclude-editable > "$PAKIET.wymagania"
+    "$UV" venv --relocatable --python "$PYTHON" "$DOCELOWY.tmp/.venv"
+    "$UV" pip install --python "$DOCELOWY.tmp/.venv/bin/python" --compile-bytecode \
+      --constraints "$PAKIET.wymagania" "$PAKIET"
+    # Usługa nie może pisać w wersji, więc kodu bajtowego nie odłoży sama przy starcie.
+    "$DOCELOWY.tmp/.venv/bin/python" -m compileall -q "$DOCELOWY.tmp/backend/nexus"
+  } >>"$DZIENNIK" 2>&1
+  rm -rf "$PAKIET" "$PAKIET.wymagania"
 fi
 git rev-parse HEAD > "$DOCELOWY.tmp/WYDANIE-COMMIT" 2>/dev/null || echo brak > "$DOCELOWY.tmp/WYDANIE-COMMIT"
 date -Is > "$DOCELOWY.tmp/WYDANIE-DATA"
