@@ -28,6 +28,9 @@ Stalwartem (przeładowania list, skrzynki „zakladana”).
   poczty (rozdz. 4.2) przewidywał `danaco-nexus-skrzynki.timer` — zastąpiony pętlą procesu roboczego.
 - Uzgodnienie zakłada **jeden** proces roboczy produkcji. Przy kilku procesach ten sam eksport
   mógłby pójść dwa razy — wtedy dopisać blokadę doradczą PostgreSQL w `PracaSkrzynek.krok`.
+- Blokada zakładania skrzynek jednego konta (`uslugi._blokady`) działa w obrębie jednego procesu
+  API. Przy kilku procesach `uvicorn` dwa równoległe żądania mogłyby przekroczyć liczbę skrzynek
+  planu o jedną (adres i tak jest unikalny w bazie) — wtedy nadmiar wstrzyma uzgodnienie.
 - `danaco-nexus-worker.service` i `danaco-nexus-api.service` muszą mieć dostęp do
   `127.0.0.1:8080` (HTTP, API Stalwarta) i do `mail.danaco-nexus.pl:993` (IMAP: eksport,
   wiadomość powitalna). Jeśli szablony W2 dostaną `IPAddressDeny=`/`RestrictAddressFamilies=`,
