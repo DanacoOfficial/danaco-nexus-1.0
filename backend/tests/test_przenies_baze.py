@@ -4,6 +4,9 @@ Próby idą na klastrze zakładanym w katalogu tymczasowym (initdb `--username=d
 `deploy/instalacja.sh`), z celem lokalnym (`--host ''`) i bez systemd. Konto usług to konto,
 które uruchamia testy — peer wpuszcza tylko je, więc nowa rola nosi jego nazwę (na ns341156:
 danaco-nexus). Tymczasowa instancja słucha wyłącznie na gnieździe w swoim katalogu tymczasowym.
+Instancje uruchamiane przez sam test mają gniazdo w krótkim katalogu w /tmp (fikstura
+`gniazdo`): ścieżka gniazda uniksowego ma najwyżej 107 bajtów, a `tmp_path` pod TMPDIR
+w worktree bywa dłuższy — PostgreSQL wtedy nie startuje („socket path is too long”).
 """
 
 from __future__ import annotations
@@ -12,6 +15,8 @@ import getpass
 import os
 import shutil
 import subprocess
+import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -29,6 +34,16 @@ pytestmark = pytest.mark.skipif(
 
 def srodowisko() -> dict[str, str]:
     return {**os.environ, "LD_LIBRARY_PATH": str(PG_LIB), "LC_ALL": "C"}
+
+
+@pytest.fixture
+def gniazdo() -> Iterator[Path]:
+    """Krótki katalog gniazda dla instancji uruchamianych przez test (limit 107 bajtów ścieżki)."""
+    katalog = Path(tempfile.mkdtemp(prefix="nexus-pg-", dir="/tmp"))
+    try:
+        yield katalog
+    finally:
+        shutil.rmtree(katalog, ignore_errors=True)
 
 
 @pytest.fixture
@@ -95,14 +110,14 @@ def katalogi_tymczasowe() -> set[str]:
     return {p.name for p in Path("/tmp").glob("przenosiny-bazy.*")}
 
 
-def role_klastra(klaster: Path, tmp_path: Path) -> list[str]:
+def role_klastra(klaster: Path, tmp_path: Path, gniazdo: Path) -> list[str]:
     """Role klastra odczytane na chwilę uruchomioną instancją (docelowy pg_hba z konta testów)."""
-    gniazdo = tmp_path / "kontrola"
-    gniazdo.mkdir()
-    hba = gniazdo / "pg_hba.conf"
+    kontrola = tmp_path / "kontrola"
+    kontrola.mkdir()
+    hba = kontrola / "pg_hba.conf"
     hba.write_text(f"local all {KONTO} peer\n", encoding="utf-8")
     opcje = f"-c listen_addresses= -c unix_socket_directories={gniazdo} -c hba_file={hba}"
-    ctl = [str(PG_BIN / "pg_ctl"), "-D", str(klaster), "-w", "-l", str(gniazdo / "log")]
+    ctl = [str(PG_BIN / "pg_ctl"), "-D", str(klaster), "-w", "-l", str(kontrola / "log")]
     subprocess.run([*ctl, "-o", opcje, "start"], env=srodowisko(), capture_output=True, check=True)
     try:
         wynik = subprocess.run(
@@ -137,7 +152,9 @@ def test_sprawdz_pokazuje_wszystkie_kroki_i_niczego_nie_zmienia(uklad: dict[str,
     assert not uklad["cel"].exists()
 
 
-def test_przenosi_klaster_i_zmienia_nazwe_roli_bez_wpisow_tymczasowych(uklad: dict[str, Path]) -> None:
+def test_przenosi_klaster_i_zmienia_nazwe_roli_bez_wpisow_tymczasowych(
+    uklad: dict[str, Path], gniazdo: Path
+) -> None:
     hba_przed = uklad["hba"].read_text(encoding="utf-8")
     przed = katalogi_tymczasowe()
 
@@ -152,7 +169,7 @@ def test_przenosi_klaster_i_zmienia_nazwe_roli_bez_wpisow_tymczasowych(uklad: di
     assert "przenosiny" not in (cel / "pg_ident.conf").read_text(encoding="utf-8")
     assert katalogi_tymczasowe() == przed
     assert "etap=gotowe" in Path(f"{cel}.przenosiny").read_text(encoding="utf-8")
-    assert role_klastra(cel, uklad["tmp"]) == [f"{KONTO}:true"]
+    assert role_klastra(cel, uklad["tmp"], gniazdo) == [f"{KONTO}:true"]
 
     powtorka = uruchom(uklad)
     assert powtorka.returncode == 0, powtorka.stdout[-3000:]
@@ -160,7 +177,9 @@ def test_przenosi_klaster_i_zmienia_nazwe_roli_bez_wpisow_tymczasowych(uklad: di
     assert "Zmiana nazwy roli pominięta" in powtorka.stdout
 
 
-def test_blad_w_trakcie_zmiany_roli_sprzata_instancje_i_katalog_tymczasowy(uklad: dict[str, Path]) -> None:
+def test_blad_w_trakcie_zmiany_roli_sprzata_instancje_i_katalog_tymczasowy(
+    uklad: dict[str, Path], gniazdo: Path
+) -> None:
     """Obie role naraz (stara i nowa) zatrzymują zmianę już na uruchomionej instancji."""
     konflikt = uklad["tmp"] / "konflikt"
     konflikt.mkdir()
@@ -170,11 +189,11 @@ def test_blad_w_trakcie_zmiany_roli_sprzata_instancje_i_katalog_tymczasowy(uklad
     ident.write_text(f"m {KONTO} danaco-serwis\n", encoding="utf-8")
     ctl = [str(PG_BIN / "pg_ctl"), "-D", str(uklad["zrodlo"]), "-w", "-l", str(konflikt / "log")]
     opcje = (
-        f"-c listen_addresses= -c unix_socket_directories={konflikt} -c hba_file={hba} -c ident_file={ident}"
+        f"-c listen_addresses= -c unix_socket_directories={gniazdo} -c hba_file={hba} -c ident_file={ident}"
     )
     subprocess.run([*ctl, "-o", opcje, "start"], env=srodowisko(), capture_output=True, check=True)
     subprocess.run(
-        [str(PG_BIN / "psql"), "-X", "-h", str(konflikt), "-d", "postgres", "-U", "danaco-serwis"]
+        [str(PG_BIN / "psql"), "-X", "-h", str(gniazdo), "-d", "postgres", "-U", "danaco-serwis"]
         + ["-c", f'CREATE ROLE "{KONTO}" LOGIN'],
         env=srodowisko(),
         capture_output=True,
@@ -193,7 +212,7 @@ def test_blad_w_trakcie_zmiany_roli_sprzata_instancje_i_katalog_tymczasowy(uklad
     assert katalogi_tymczasowe() == przed
     assert uklad["hba"].read_text(encoding="utf-8") == hba_przed
     assert "przenosiny" not in (cel / "pg_ident.conf").read_text(encoding="utf-8")
-    assert "przenosiny:true" not in role_klastra(cel, uklad["tmp"])
+    assert "przenosiny:true" not in role_klastra(cel, uklad["tmp"], gniazdo)
 
 
 def test_klaster_zrodla_w_trakcie_pracy_zatrzymuje_przed_kopia(uklad: dict[str, Path]) -> None:
