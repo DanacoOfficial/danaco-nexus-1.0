@@ -8,7 +8,7 @@ zwięzły indeks programów ze znacznikiem skilla, a treść skilla agent docią
 skill. Wie to ``lista.tsv`` autorów skilli (``id``, ``dzial``, ``katalog`` w nowym układzie,
 ``polecenia`` oddzielone spacją); ten skrypt zamienia ją w ``indeks.json``:
 
-* ``skille``: id → dziedzina (pierwszy człon katalogu, ``uslugi`` → ``serwery``), katalog,
+* ``skille``: id → dziedzina (pierwszy człon katalogu; ``uslugi`` z listy → ``serwery``), katalog,
   opis z ``description`` skilla i polecenia;
 * ``polecenia``: polecenie (``programy_serwera.klucz_polecenia``) → id.
 
@@ -47,10 +47,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 
-from nexus.programy_serwera import DZIEDZINY, KATALOG_DZIEDZINY, NAZWA_SKILLA, klucz_polecenia  # noqa: E402
+from nexus.programy_serwera import DZIEDZINY, NAZWA_SKILLA, klucz_polecenia  # noqa: E402
 
 SKILLE = Path("/danaco/programy/katalog/skille")
 WERSJA = 1
+#: Lista skilli powstała przed rozdziałem usług (W2-15): kopie usług do pracy agenta, które lista
+#: zapisuje jako ``uslugi/…``, leżą w nowym układzie w ``serwery/``, a ``/danaco/uslugi`` to już
+#: infrastruktura samego Nexusa, poza programami agenta.
+STARE_KATALOGI = {"uslugi": "serwery"}
 MAX_OPISU = 300
 
 
@@ -75,7 +79,7 @@ def frontmatter(tekst: str) -> dict[str, str]:
 
 def dziedzina_katalogu(katalog: str) -> str:
     pierwszy = katalog.strip("/").split("/", 1)[0]
-    pierwszy = KATALOG_DZIEDZINY.get(pierwszy, pierwszy)
+    pierwszy = STARE_KATALOGI.get(pierwszy, pierwszy)
     return pierwszy if pierwszy in DZIEDZINY and pierwszy != "system" else ""
 
 

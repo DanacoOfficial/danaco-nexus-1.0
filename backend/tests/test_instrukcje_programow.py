@@ -114,12 +114,40 @@ def test_dowiazanie_poza_katalog_skilla_nie_przechodzi(skille: Path, tmp_path: P
     assert "references/zewnetrzny.md" not in _instrukcja(nazwa="darktable").data["dodatkowe"]
 
 
+def test_katalog_skilla_dowiazaniem_poza_korzen_nie_przechodzi(skille: Path, tmp_path: Path) -> None:
+    obcy = _skill(tmp_path / "obce", "wyciek", "# spoza katalogu skilli\n")
+    (skille / "wyciek").symlink_to(obcy)
+    indeks = json.loads((skille / "indeks.json").read_text(encoding="utf-8"))
+    indeks["polecenia"]["wyciek-cli"] = "wyciek"
+    (skille / "indeks.json").write_text(json.dumps(indeks), encoding="utf-8")
+    # Ani po id (nazwa katalogu), ani po poleceniu z indeks.json; indeks instrukcji go nie zna.
+    for nazwa in ("wyciek", "wyciek-cli"):
+        with pytest.raises(ToolError, match="Nie ma instrukcji"):
+            _instrukcja(nazwa=nazwa)
+    instrukcje = programy_serwera.skille()
+    assert instrukcje is not None and instrukcje.id_programu("wyciek-cli") == ""
+
+
+def test_znak_nul_to_blad_narzedzia(skille: Path) -> None:
+    with pytest.raises(ToolError, match="NUL"):
+        _instrukcja(nazwa="darktable", plik="references/style.md\x00.md")
+    with pytest.raises(ToolError, match="NUL"):
+        _instrukcja(nazwa="dark\x00table")
+
+
 def test_instrukcja_programu_ukrytego_przed_agentem_nie_wychodzi(skille: Path) -> None:
     with pytest.raises(ToolError, match="Nie ma instrukcji"):
         _instrukcja(nazwa="claude")
-    with pytest.raises(ToolError) as blad:
-        _instrukcja(nazwa="claud")
-    assert "claude" not in str(blad.value)
+    # Podpowiedzi nie zdradzają ani ukrytego skilla, ani poleceń, które na niego wskazują.
+    indeks = json.loads((skille / "indeks.json").read_text(encoding="utf-8"))
+    indeks["polecenia"]["claude-kod"] = "claude"
+    (skille / "indeks.json").write_text(json.dumps(indeks), encoding="utf-8")
+    for nazwa in ("claud", "claude-ko"):
+        with pytest.raises(ToolError) as blad:
+            _instrukcja(nazwa=nazwa)
+        assert "claude" not in str(blad.value).split("„")[1].split("”", 1)[1]
+    with pytest.raises(ToolError, match="Nie ma instrukcji"):
+        _instrukcja(nazwa="claude-kod")
 
 
 def test_dluga_instrukcja_w_czesciach(skille: Path, monkeypatch: pytest.MonkeyPatch) -> None:
