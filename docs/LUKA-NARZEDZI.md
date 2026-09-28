@@ -43,13 +43,13 @@ dokument na tekst, Lottie, kroje, generatory witryn).
 * **Przepisy w instrukcji.** Sekcje „Jak pracujesz”, „Dobór obróbki”, „Gotowe materiały” i
   „Tworzenie od zera” wskazują konkretne programy (skan: `magick`/`unpaper` → `tesseract … pdf` →
   `pdfunite`; logo: koncepty `sd-cpp` → `potrace`/vtracer → `inkscape`; lektor:
-  `python-lektor-chatterbox`; mówcy: `whisperx --diarize`; druk: `gs`, `transicc`, `pdfcpu`).
+  środowisko `srodowiska/lektor-chatterbox`; mówcy: `whisperx --diarize`; druk: `gs`, `transicc`, `pdfcpu`).
 
 ## Czego pilnuje Nexus zamiast nakładek
 
 | Zasada | Gdzie |
 |---|---|
-| Ciężkie modele po jednym (pamięć serwera) | lista `CIEZKIE` w `backend/nexus/tools/programy.py` (sd-cpp, comfyui, ACE-Step, lektory, moss-tts, whisperx, demucs, awatary, wav2lip, rvm, rife, sam3, docling i inne) |
+| Ciężkie modele po jednym (pamięć serwera) | lista `CIEZKIE` w `backend/nexus/tools/programy.py` i `SRODOWISKA_CIEZKIE` — rozpoznawane w poleceniu, argumentach i skryptach (sd-cpp, ComfyUI, ACE-Step, środowiska lektorów i awatarów, MOSS-TTS, whisperx, demucs, Wav2Lip, RVM, RIFE, sam3, docling i inne) |
 | Zgoda na głos albo wizerunek konkretnej osoby | instrukcja agenta, sekcja „Programy serwera — tak pracujesz” |
 | Oznaczenie treści AI | instrukcja agenta: mówi o tym użytkownikowi; manifest zapisze `c2patool` |
 | Licencje niekomercyjne (XTTS-v2, F5-TTS, InsightFace, SDXL-Turbo, pyiqa, FaceFusion, Wav2Lip) | instrukcja agenta; `run_program` w `doctor.NARZEDZIA_NIEKOMERCYJNE` (kontrola „licencje narzędzi”) |

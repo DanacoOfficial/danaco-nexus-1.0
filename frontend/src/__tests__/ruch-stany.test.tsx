@@ -40,6 +40,8 @@ describe("animacja karty kroku", () => {
     expect(animacjaKroku("run_program", "/danaco/programy/bin/rembg")).toBe("tlo");
     expect(animacjaKroku("run_program", "whisperx")).toBe("transkrypcja");
     expect(animacjaKroku("run_program", "realesrgan")).toBe("powiekszanie");
+    expect(animacjaKroku("run_program", "/danaco/programy/srodowiska/lektor-chatterbox/bin/python")).toBe("transkrypcja");
+    expect(animacjaKroku("run_program", "/danaco/programy/srodowiska/twarze/bin/python")).toBe("odnawianie");
     // Program bez własnej animacji zostaje przy ogólnej animacji uruchamiania.
     expect(animacjaKroku("run_program", "jq")).toBe("automatyzacja");
     expect(animacjaNarzedzia("search_documents")).toBe("wiedza");

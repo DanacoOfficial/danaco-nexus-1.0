@@ -82,6 +82,11 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 - **Pliki robocze agenta nie trafiają do rozmowy.** `run_program` ma pole `do_wgladu`: próby,
   kanały i maski pośrednie agent ogląda w podglądach, a w rozmowie zostają tylko wyniki. Po
   zaznaczeniu obiektu agent pokazuje maskę i czeka na potwierdzenie, zanim zmieni obraz.
+- **Programy bez uruchamiaczy `python-*` (28.09.2026).** Serwer zdejmuje uruchamiacze
+  `python-*`, `moss-tts`, `comfyui`, `rife`, `rvm` i `wav2lip`. `run_program` przyjmuje teraz
+  program podany pełną ścieżką z /danaco/programy (np. `srodowiska/dzwiek/bin/python`), kolejka
+  ciężkich modeli rozpoznaje je po ścieżce, także w skryptach bash, a piaskownica nie dostaje
+  wspólnego ekranu serwera (`DISPLAY`) i ma własne katalogi numba i matplotlib.
 
 - **Pisanie do Nexusa w trakcie pracy (27.09.2026).** Wiadomość wysłana, gdy agent pracuje,
   nie dostaje już odmowy „Poprzednie zadanie jeszcze trwa”: trafia do agenta zaraz po
