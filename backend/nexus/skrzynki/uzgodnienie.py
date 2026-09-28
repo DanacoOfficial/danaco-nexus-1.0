@@ -49,7 +49,9 @@ ZAKLADANIE_TRWA = timedelta(minutes=15)
 #: Co ile proces roboczy zagląda do skrzynek (zlecone eksporty; uzgodnienie raz na dobę).
 PRACA_CO_SEKUND = 300.0
 
-_BLEDY = (BladSerweraPoczty, uslugi.BladSkrzynki, MailError, OSError)
+# ValueError: adres, który nie nadaje się na klucz listy nowych skrzynek (KlientStalwart) — błąd
+# jednej skrzynki, nie całego biegu.
+_BLEDY = (BladSerweraPoczty, uslugi.BladSkrzynki, MailError, OSError, ValueError)
 
 
 async def _zapisz(database: Database, identyfikator: uuid.UUID, **pola: object) -> None:
