@@ -16,6 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import update
 from test_api import HEADERS, PASSWORD, client, set_password, settings  # noqa: F401
+from test_research import FakeKnowledge
 
 from nexus.api.app import create_app
 from nexus.config import Settings
@@ -211,6 +212,112 @@ def test_baza_wiedzy_nie_przecieka_miedzy_kontami(
     )
     assert zmiana.status_code == 404
     assert client.delete(f"/api/research/kolekcje/{kolekcja}", headers=HEADERS).status_code == 404
+
+
+def test_research_nie_przecieka_miedzy_kontami(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """Źródła, notatki, badania i rozmowa z dokumentami — każda trasa Research sprawdza konto.
+
+    Cudzy wpis daje 404 jak nieistniejący: sam kod odpowiedzi nie może potwierdzać, że pod
+    identyfikatorem coś jest. Źródło i notatka należą do konta przez kolekcję, badanie przez rozmowę.
+    """
+    set_password(settings)
+    zaloz_konto(settings, "badacz@example.com")
+    zaloz_konto(settings, "podgladacz@example.com")
+    client.app.state.knowledge = FakeKnowledge()  # type: ignore[attr-defined]
+
+    zaloguj(client, "badacz@example.com", KLIENT_HASLO)
+    kolekcja = client.post("/api/research/kolekcje", json={"name": "Najem"}, headers=HEADERS).json()["id"]
+    dodane = client.post(
+        f"/api/research/kolekcje/{kolekcja}/zrodla",
+        json={"title": "Umowa najmu", "content": "Czynsz 4 200 zł miesięcznie."},
+        headers=HEADERS,
+    )
+    assert dodane.status_code == 201, dodane.text
+    zrodlo = dodane.json()["id"]
+    dopisana = client.post(
+        f"/api/research/kolekcje/{kolekcja}/notatki", json={"content": "Negocjować czynsz."}, headers=HEADERS
+    )
+    assert dopisana.status_code == 201, dopisana.text
+    notatka = dopisana.json()["id"]
+    wyslany = client.post(
+        "/api/files",
+        files={"file": ("aneks.txt", io.BytesIO(b"Aneks do umowy najmu"), "text/plain")},
+        headers=HEADERS,
+    )
+    assert wyslany.status_code == 201, wyslany.text
+    plik = wyslany.json()["id"]
+    # Badanie na końcu: zostawia zadanie w kolejce, a plan wejściowy pozwala na jedno naraz.
+    rozpoczete = client.post(
+        "/api/research/badania",
+        json={"question": "Jak negocjować czynsz najmu?", "depth": "quick", "save_sources": False},
+        headers=HEADERS,
+    )
+    assert rozpoczete.status_code == 201, rozpoczete.text
+    badanie = rozpoczete.json()["id"]
+
+    client.post("/api/auth/logout", headers=HEADERS)
+    zaloguj(client, "podgladacz@example.com", KLIENT_HASLO)
+    wlasna = client.post("/api/research/kolekcje", json={"name": "Moje"}, headers=HEADERS).json()["id"]
+    wlasne_zrodlo = client.post(
+        f"/api/research/kolekcje/{wlasna}/zrodla",
+        json={"title": "Ustalenia", "content": "Własne ustalenia."},
+        headers=HEADERS,
+    ).json()["id"]
+
+    assert client.get(f"/api/research/zrodla/{zrodlo}").status_code == 404
+    # Samo sprawdzenie kolekcji docelowej pozwalało przenieść cudze źródło do własnej kolekcji.
+    for zmiana in ({"title": "Przejęte"}, {"collection_id": wlasna}):
+        odpowiedz = client.patch(f"/api/research/zrodla/{zrodlo}", json=zmiana, headers=HEADERS)
+        assert odpowiedz.status_code == 404, zmiana
+    assert client.post(f"/api/research/zrodla/{zrodlo}/indeksuj", headers=HEADERS).status_code == 404
+    assert client.delete(f"/api/research/zrodla/{zrodlo}", headers=HEADERS).status_code == 404
+    edycja = client.patch(f"/api/research/notatki/{notatka}", json={"content": "Przejęte"}, headers=HEADERS)
+    assert edycja.status_code == 404
+    assert client.delete(f"/api/research/notatki/{notatka}", headers=HEADERS).status_code == 404
+    # Cudzy plik ani cudze źródło nie wchodzą do własnej kolekcji po samym identyfikatorze.
+    z_pliku = client.post(f"/api/research/kolekcje/{wlasna}/zrodla", json={"file_id": plik}, headers=HEADERS)
+    assert z_pliku.status_code == 404
+    dopisek = client.post(
+        f"/api/research/kolekcje/{wlasna}/notatki",
+        json={"content": "Dopisek", "source_id": zrodlo},
+        headers=HEADERS,
+    )
+    assert dopisek.status_code == 404
+    zawartosc = client.get(f"/api/research/kolekcje/{wlasna}/zrodla").json()
+    assert [pozycja["id"] for pozycja in zawartosc] == [wlasne_zrodlo]
+
+    assert client.get(f"/api/research/badania/{badanie}").status_code == 404
+    assert client.delete(f"/api/research/badania/{badanie}", headers=HEADERS).status_code == 404
+    for wybor in (
+        {"source_ids": [zrodlo]},
+        {"note_ids": [notatka]},
+        {"collection_id": kolekcja},
+        # Nazwa cudzej kolekcji trafiała do tytułu rozmowy.
+        {"source_ids": [wlasne_zrodlo], "collection_id": kolekcja},
+    ):
+        rozmowa = client.post("/api/research/rozmowa", json=wybor, headers=HEADERS)
+        assert rozmowa.status_code == 404, (wybor, rozmowa.text)
+    wlasne_badanie = client.post(
+        "/api/research/badania",
+        json={"question": "Ile kosztuje wynajem biura?", "depth": "quick", "save_sources": False},
+        headers=HEADERS,
+    )
+    assert wlasne_badanie.status_code == 201, wlasne_badanie.text
+    wykaz = [pozycja["id"] for pozycja in client.get("/api/research/badania").json()]
+    assert wykaz == [wlasne_badanie.json()["id"]], "wykaz badań nie może pokazywać cudzych raportów"
+
+    client.post("/api/auth/logout", headers=HEADERS)
+    zaloguj(client, "badacz@example.com", KLIENT_HASLO)
+    zachowane = client.get(f"/api/research/zrodla/{zrodlo}")
+    assert zachowane.status_code == 200, "właściciel dalej ma dostęp"
+    assert zachowane.json()["title"] == "Umowa najmu" and zachowane.json()["collection_id"] == kolekcja
+    notatki = client.get(f"/api/research/kolekcje/{kolekcja}/notatki").json()
+    assert [pozycja["content"] for pozycja in notatki] == ["Negocjować czynsz."]
+    assert [pozycja["id"] for pozycja in client.get("/api/research/badania").json()] == [badanie]
+    assert client.get(f"/api/research/badania/{badanie}").status_code == 200
 
 
 def test_wyszukiwanie_wektorowe_ma_warunek_na_konto() -> None:
