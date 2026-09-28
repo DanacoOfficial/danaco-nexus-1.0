@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import uuid
 from collections.abc import Iterator, Mapping
 from datetime import UTC, datetime
@@ -48,8 +49,6 @@ KLUCZ_TESTOWY = "sk_test_atrapa"
 SEKRET_TESTOWY = "whsec_atrapa_testowa"
 CENA_MIESIAC = "price_test_pro_miesiac"
 CENA_ROK = "price_test_pro_rok"
-# Pakiet kredytów nie ma okresu rozliczeniowego — jego cena stoi w cenniku pod „pakiet:<kod>”.
-CENA_PAKIETU_MALY = "price_test_pakiet_maly"
 KLIENT_STRIPE = "cus_test_1"
 SUBSKRYPCJA_STRIPE = "sub_test_1"
 # Koniec opłaconego okresu daleko w przyszłości – stan „aktywna” nie zależy od dnia uruchomienia testu.
@@ -58,7 +57,7 @@ OKRES_DO_BIEZACY = 4_102_444_800
 ZMIENNE = {
     "NEXUS_PLATNOSCI_STRIPE_KLUCZ": KLUCZ_TESTOWY,
     "NEXUS_PLATNOSCI_WEBHOOK_SEKRET": SEKRET_TESTOWY,
-    "NEXUS_PLATNOSCI_CENY": f"pro:miesiac={CENA_MIESIAC};pro:rok={CENA_ROK};pakiet:maly={CENA_PAKIETU_MALY}",
+    "NEXUS_PLATNOSCI_CENY": f"pro:miesiac={CENA_MIESIAC};pro:rok={CENA_ROK}",
     "NEXUS_PLATNOSCI_KWOTY": "pro:miesiac=4900;pro:rok=49000",
     "NEXUS_PLATNOSCI_ADRES_POWROTU": "https://danaco-nexus.test",
 }
@@ -115,6 +114,26 @@ def zdarzenie(typ: str, obiekt: dict[str, Any], identyfikator: str = "evt_test_1
         "type": typ,
         "created": 1_771_200_200,
         "data": {"object": obiekt},
+    }
+
+
+def sesja_doladowania(
+    konto: str, kwota_gr: int = 5_000, identyfikator: str = "cs_test_doladowanie_1"
+) -> dict[str, Any]:
+    """Opłacona sesja Checkout przedłużenia dostępu z metadanymi takimi, jakie zapisuje kasa Nexusa."""
+    return {
+        "id": identyfikator,
+        "object": "checkout.session",
+        "mode": "payment",
+        "payment_status": "paid",
+        "customer": KLIENT_STRIPE,
+        "amount_total": kwota_gr,
+        "metadata": {
+            "uzytkownik": konto,
+            "doladowanie": "1",
+            "kwota_gr": str(kwota_gr),
+            "kredyty": str(kredyty.kredyty_za_kwote(kwota_gr)),
+        },
     }
 
 
@@ -971,69 +990,50 @@ def test_rezygnacja_po_oplaconym_okresie_nie_udaje_braku_odnowienia() -> None:
     assert stan_sprzedazy(bez_rezygnacji, True, None, teraz).kod == "subskrypcja_wygasla"
 
 
-def test_cennik_przyjmuje_cene_pakietu_kredytow() -> None:
-    """Parser cennika rozpoznaje pozycję pakietu obok pozycji planu.
+def test_cennik_pomija_klucz_wycofanego_pakietu_z_ostrzezeniem(caplog: pytest.LogCaptureFixture) -> None:
+    """Pakiety kredytów wycofano 28.09.2026: klucz ``pakiet:<kod>`` nie daje żadnej ceny ani kwoty.
 
-    Pakiet kupuje się jednorazowo, więc drugim członem klucza jest kod pakietu, a nie
-    okres rozliczeniowy. Wcześniej parser odrzucał taką pozycję i dokupienie kredytów
-    nie mogło zadziałać w żadnej konfiguracji.
+    Stary wpis w środowisku nie może niczego wystawić do sprzedaży ani przestawić planu,
+    a dziennik ma powiedzieć, dlaczego pozycja zniknęła i co z nią zrobić.
     """
-    ustawienia = UstawieniaPlatnosci(
-        ceny=f"pro:miesiac={CENA_MIESIAC};pakiet:maly={CENA_PAKIETU_MALY};pakiet:nieznany=price_x"
-    )
-    assert ustawienia.cennik["pakiet:maly"] == CENA_PAKIETU_MALY
-    assert ustawienia.cennik["pro:miesiac"] == CENA_MIESIAC
-    # Kod spoza katalogu pakietów jest pomijany — nikt by go potem nie odnalazł.
-    assert "pakiet:nieznany" not in ustawienia.cennik
-    # Cena pakietu nie jest ceną subskrypcji: jednorazowa wpłata nie może przestawić planu.
-    assert ustawienia.plan_dla_ceny(CENA_PAKIETU_MALY) is None
+    with caplog.at_level(logging.WARNING, logger="nexus.platnosci.konfiguracja"):
+        ustawienia = UstawieniaPlatnosci(
+            ceny=f"pro:miesiac={CENA_MIESIAC};pakiet:maly=price_test_pakiet_maly",
+            kwoty="pro:miesiac=4900;pakiet:maly=7900",
+        )
+        cennik = ustawienia.cennik
+        kwoty = ustawienia.kwoty_groszy
+    assert cennik == {"pro:miesiac": CENA_MIESIAC}
+    assert kwoty == {"pro:miesiac": 4900}
+    assert ustawienia.plan_dla_ceny("price_test_pakiet_maly") is None
     assert ustawienia.plan_dla_ceny(CENA_MIESIAC) == ("pro", "miesiac")
+    assert "'pakiet:maly'" in caplog.text
+    assert "pakiety kredytów wycofane 28.09.2026" in caplog.text
 
 
-def test_pakiet_z_cena_jest_do_kupienia(client: TestClient, settings: Settings) -> None:
-    """Pakiet z ceną w środowisku jest do kupienia, pakiet bez ceny pozostaje „Wkrótce”."""
-    zaloguj(client, settings)
-    dane = client.get("/api/platnosci/pakiety").json()
-    pakiety = {pozycja["kod"]: pozycja for pozycja in dane["pakiety"]}
-    assert dane["sprzedaz"] is True
-    assert pakiety["maly"]["do_kupienia"] is True
-    assert pakiety["maly"]["kredyty"] == 5_000
-    assert pakiety["duzy"]["do_kupienia"] is False
-
-
-def test_zakup_pakietu_tworzy_jednorazowa_platnosc(
+def test_punkty_sprzedazy_pakietow_nie_istnieja(
     client: TestClient, settings: Settings, atrapa: AtrapaStripe
 ) -> None:
-    """Dokupienie kredytów idzie jako jednorazowa płatność z kodem pakietu w metadanych.
+    """Oba punkty API pakietów kredytów zniknęły razem z pakietami (28.09.2026).
 
-    Kredyty dopisuje dopiero webhook, więc w metadanych sesji musi być komu i ile.
+    Konto jest zalogowane, a zapis niesie nagłówek aplikacji, więc 404 rozstrzyga trasowanie,
+    a nie brak sesji ani ochrona CSRF. Do Stripe nic nie wychodzi.
     """
     zaloguj(client, settings)
-    odpowiedz = client.post(
-        "/api/platnosci/pakiety/checkout", json={"pakiet": "maly"}, headers=HEADERS
-    )
-    assert odpowiedz.status_code == 200, odpowiedz.text
-    assert odpowiedz.json()["url"].startswith("https://checkout.stripe.test/")
-    sesja = atrapa.sesje_checkout[-1]
-    assert sesja["mode"] == "payment"
-    assert sesja["line_items"] == [{"price": CENA_PAKIETU_MALY, "quantity": 1}]
-    assert sesja["metadata"]["pakiet"] == "maly"
-    assert sesja["metadata"]["kredyty"] == "5000"
-    assert sesja["metadata"]["uzytkownik"] == KONTO_ADMINA
+    assert client.get("/api/platnosci/pakiety").status_code == 404
+    odpowiedz = client.post("/api/platnosci/pakiety/checkout", json={"pakiet": "maly"}, headers=HEADERS)
+    assert odpowiedz.status_code == 404
+    assert atrapa.sesje_checkout == []
 
 
-def test_zakup_pakietu_bez_ceny_konczy_sie_zrozumialym_bledem(
-    client: TestClient, settings: Settings
-) -> None:
-    """Pakiet bez ceny w Stripe nie startuje, a komunikat mówi, czego brakuje."""
-    zaloguj(client, settings)
-    odpowiedz = client.post(
-        "/api/platnosci/pakiety/checkout", json={"pakiet": "duzy"}, headers=HEADERS
-    )
-    assert odpowiedz.status_code == 502
-    assert "nie ma jeszcze ceny" in odpowiedz.json()["detail"]
-    # Komunikat wskazuje klucz do uzupełnienia, więc brak ceny da się naprawić bez czytania kodu.
-    assert "pakiet:duzy" in odpowiedz.json()["detail"]
+def test_punkt_pakietow_przy_interfejsie_nie_oddaje_strony_aplikacji(settings: Settings) -> None:
+    """Z interfejsem na miejscu (zapas stron aplikacji) adres pod ``/api/`` dalej kończy się 404 JSON."""
+    settings.static_dir.mkdir(parents=True, exist_ok=True)
+    (settings.static_dir / "index.html").write_text("<!doctype html><title>Nexus</title>", encoding="utf-8")
+    with TestClient(create_app(settings)) as klient:
+        odpowiedz = klient.get("/api/platnosci/pakiety")
+    assert odpowiedz.status_code == 404
+    assert odpowiedz.headers["content-type"].startswith("application/json")
 
 
 def test_pusta_zmienna_pliku_wylacza_sprzedaz(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -1194,22 +1194,46 @@ def test_zlecenie_przed_faktura_probna_nie_dubluje_przydzialu(client: TestClient
 def test_zakup_przed_okresem_probnym_nie_odbiera_zakresu_probnego(
     client: TestClient, settings: Settings
 ) -> None:
-    """Klient najpierw dokupił pakiet, potem zaczął okres próbny — zakres próbny mu przysługuje."""
-    zakup = {
-        "id": "cs_test_pakiet_1",
-        "object": "checkout.session",
-        "mode": "payment",
-        "payment_status": "paid",
-        "customer": KLIENT_STRIPE,
-        "metadata": {"uzytkownik": KONTO_KLIENTA, "pakiet": "maly", "kredyty": "5000"},
-    }
-    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", zakup, "evt_pakiet_1"))
-    assert ksiega_klienta(settings) == (5_000, ["zakup"])
+    """Klient najpierw przedłużył dostęp kwotą, potem zaczął okres próbny — zakres próbny mu przysługuje."""
+    zakup = sesja_doladowania(KONTO_KLIENTA, 5_000)
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", zakup, "evt_doladowanie_1"))
+    assert ksiega_klienta(settings) == (1_500, ["zakup"])
 
     wyslij_zdarzenie(client, start_okresu_probnego())
     wyslij_zdarzenie(client, faktura_probna())
 
-    assert ksiega_klienta(settings) == (5_000 + PROBNY, ["zakup", "okres-probny"])
+    assert ksiega_klienta(settings) == (1_500 + PROBNY, ["zakup", "okres-probny"])
+
+
+def test_sesja_wycofanego_pakietu_nie_dopisuje_kredytow(
+    client: TestClient, settings: Settings, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Opłacona sesja z ``metadata.pakiet`` po 28.09.2026: bez kredytów i bez zmian w subskrypcji.
+
+    Pakietów nikt nie kupił, ale gdyby taka sesja przyszła, ostrzeżenie w dzienniku ma
+    wystarczyć do wyjaśnienia jej ręcznie: identyfikator sesji, konto i kwota.
+    """
+    sesja = {
+        "id": "cs_test_pakiet_wycofany",
+        "object": "checkout.session",
+        "mode": "payment",
+        "payment_status": "paid",
+        "customer": KLIENT_STRIPE,
+        "amount_total": 7_900,
+        "metadata": {"uzytkownik": KONTO_KLIENTA, "pakiet": "maly", "kredyty": "5000"},
+    }
+    przed = migawka_bazy(settings)
+
+    with caplog.at_level(logging.WARNING, logger="nexus.platnosci.zdarzenia"):
+        odpowiedz = wyslij_zdarzenie(
+            client, zdarzenie("checkout.session.completed", sesja, "evt_pakiet_wycofany")
+        )
+
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    assert migawka_bazy(settings) == przed
+    assert "pakiety kredytów wycofane 28.09.2026" in caplog.text
+    for szczegol in ("cs_test_pakiet_wycofany", KONTO_KLIENTA, "'maly'", "7900"):
+        assert szczegol in caplog.text, szczegol
 
 
 @pytest.mark.parametrize("kwota_gr", [1_900, 0], ids=["platna", "rabat-100-procent"])
@@ -1505,17 +1529,8 @@ def test_obce_zdarzenie_jest_pomijane_i_niczego_nie_zmienia(
     """
     wyslij_zdarzenie(client, zdarzenie("customer.subscription.created", subskrypcja_biezaca(), "evt_nexus_1"))
     wyslij_zdarzenie(client, zdarzenie("invoice.paid", faktura_stripe(), "evt_nexus_2"))
-    wyslij_zdarzenie(
-        client,
-        zdarzenie("checkout.session.completed", {
-            "id": "cs_nexus_1",
-            "object": "checkout.session",
-            "mode": "payment",
-            "payment_status": "paid",
-            "customer": KLIENT_STRIPE,
-            "metadata": {"uzytkownik": KONTO_ADMINA, "pakiet": "maly", "kredyty": "5000"},
-        }, "evt_nexus_3"),
-    )
+    doladowanie = sesja_doladowania(KONTO_ADMINA, identyfikator="cs_nexus_1")
+    wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", doladowanie, "evt_nexus_3"))
     przed = migawka_bazy(settings)
     assert przed["faktury"] == ["in_test_1"] and przed["ruchy"] == 1
 
@@ -1763,15 +1778,22 @@ def test_dahlia_zakup_subskrypcji_wiaze_konto_z_klientem(client: TestClient, set
     assert ksiega_klienta(settings) == (PRO.kredyty_okresowo, ["odnowienie"])
 
 
-def test_dahlia_zakup_pakietu_i_jego_faktura(client: TestClient, settings: Settings) -> None:
-    """checkout.session.completed (pakiet) i faktura pakietu bez ``parent`` ani metadanych.
+def test_dahlia_doladowanie_i_jego_faktura(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Przedłużenie dostępu z kasy Nexusa: sesja zakupu i jej faktura bez ``parent`` ani metadanych.
 
-    Klienta Stripe zakłada kasa Nexusa przed sesją zakupu, więc fakturę pakietu — bez żadnego
-    oznaczenia konta — rozpoznaje klient. Faktura jednorazowa nie daje przydziału planu.
+    Kasa przyjmuje 50 zł i zapisuje w metadanych sesji, komu i za ile; webhook dostaje dokładnie
+    te metadane. Klienta Stripe zakłada kasa przed sesją, więc fakturę — bez żadnego oznaczenia
+    konta — rozpoznaje klient. Faktura jednorazowa nie daje przydziału planu.
     """
     zaloguj(client, settings)
-    odpowiedz = client.post("/api/platnosci/pakiety/checkout", json={"pakiet": "maly"}, headers=HEADERS)
+    odpowiedz = client.post("/api/platnosci/doladowanie/checkout", json={"kwota_gr": 5_000}, headers=HEADERS)
     assert odpowiedz.status_code == 200, odpowiedz.text
+    kasa = atrapa.sesje_checkout[-1]
+    assert kasa["mode"] == "payment"
+    assert kasa["line_items"][0]["price_data"]["unit_amount"] == 5_000
+    assert kasa["metadata"]["uzytkownik"] == KONTO_ADMINA
     przed = migawka_bazy(settings)
 
     sesja = sesja_dahlia(
@@ -1779,25 +1801,25 @@ def test_dahlia_zakup_pakietu_i_jego_faktura(client: TestClient, settings: Setti
         payment_status="paid",
         subscription=None,
         client_reference_id=KONTO_ADMINA,
-        amount_total=4_900,
-        invoice="in_pakiet_1",
-        metadata={"uzytkownik": KONTO_ADMINA, "pakiet": "maly", "kredyty": "5000"},
+        amount_total=5_000,
+        invoice="in_doladowanie_1",
+        metadata=kasa["metadata"],
     )
     assert wyslij_zdarzenie(client, zdarzenie("checkout.session.completed", sesja, "evt_dahlia_8")).json()[
         "obsluzone"
     ]
     faktura = {
-        **faktura_dahlia("in_pakiet_1", 4_900, "manual", konto=""),
+        **faktura_dahlia("in_doladowanie_1", 5_000, "manual", konto=""),
         "parent": None,
-        "lines": {"object": "list", "data": [{"id": "il_pakiet_1", "amount": 4_900}]},
+        "lines": {"object": "list", "data": [{"id": "il_doladowanie_1", "amount": 5_000}]},
     }
     assert wyslij_zdarzenie(client, zdarzenie("invoice.paid", faktura, "evt_dahlia_9")).json()["obsluzone"]
 
     po = migawka_bazy(settings)
     assert po["ruchy"] == przed["ruchy"] + 1
     saldo = dict(po["salda"])[ADMIN_OWNER] - dict(przed["salda"]).get(ADMIN_OWNER, 0)
-    assert saldo == 5_000
-    zapisana = faktura_z_bazy(settings, "in_pakiet_1")
+    assert saldo == 1_500
+    zapisana = faktura_z_bazy(settings, "in_doladowanie_1")
     assert zapisana is not None and zapisana.uzytkownik == KONTO_ADMINA
 
 
