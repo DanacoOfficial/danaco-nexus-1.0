@@ -121,7 +121,7 @@ export function SekcjaPolecen() {
           {/* Tematy: na telefonie poziomy pasek, na komputerze siatka dwóch kolumn. */}
           <ul
             ref={pasekTematow}
-            className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0"
+            className="relative -mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0"
             aria-label="Tematy przykładów"
           >
             {TEMATY_POLECEN.map((t, indeks) => {
@@ -238,9 +238,9 @@ export function SekcjaPolecen() {
                           <span className="block truncate font-medium">{polecenie.wynik.plik}</span>
                           <span className="block text-xs text-muted">{polecenie.wynik.opis}</span>
                         </span>
-                        <span className="polecenia-wynik-pobierz inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold">
+                        <span className="polecenia-wynik-pobierz inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-semibold sm:px-3">
                           <DownloadIcon size={13} />
-                          Pobierz
+                          <span className="hidden sm:inline">Pobierz</span>
                         </span>
                       </div>
                     )}
