@@ -253,7 +253,12 @@ function Naglowek({
           >
             {zalogowany ? "Konto" : "Załóż konto"}
           </Odsylacz>
-          <OdsylaczPrzycisk adres={SCIEZKA.aplikacja}>{nazwa(SCIEZKA.aplikacja)}</OdsylaczPrzycisk>
+          {/* Główne wezwanie to najmniejszy krok: konto próbne bez rejestracji. „Aplikacja” (logowanie
+              obecnych klientów) jest drugim przyciskiem; na telefonie zostaje w menu. */}
+          <OdsylaczPrzycisk adres={SCIEZKA.piaskownica}>Wypróbuj</OdsylaczPrzycisk>
+          <OdsylaczPrzycisk adres={SCIEZKA.aplikacja} wariant="drugorzedny" className="max-sm:hidden">
+            {nazwa(SCIEZKA.aplikacja)}
+          </OdsylaczPrzycisk>
           <Przycisk
             wariant="drugorzedny"
             aria-expanded={otwarte}

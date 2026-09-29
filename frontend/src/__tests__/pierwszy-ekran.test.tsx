@@ -1,7 +1,7 @@
 // Pierwszy ekran strony produktu i portalu: nazwa kategorii, oba profile odbiorców (decyzja 2.9)
 // i akapit pod hasłem w limicie słów (karty 6.1 i 6.6).
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Brama } from "../landing/sekcje";
@@ -83,5 +83,32 @@ describe("Brama na końcu strony produktu", () => {
     render(<Brama instaluj={null} />);
     const naglowek = screen.getByRole("heading", { level: 2 }).textContent ?? "";
     expect(naglowek).not.toMatch(/[.!?]$/);
+  });
+});
+
+describe("nagłówek portalu (karta 6.8)", () => {
+  it("główny przycisk to „Wypróbuj”, a „Aplikacja” jest drugim przyciskiem", async () => {
+    vi.stubGlobal("fetch", async (adres: string) => {
+      const dane = adres.includes("/konto/ja")
+        ? { detail: "Wymagane logowanie." }
+        : adres.includes("/stan")
+          ? { registration_open: true, admin: false }
+          : { items: [], total: 0, page: 1, pages: 1, per_page: 10 };
+      return new Response(JSON.stringify(dane), {
+        status: adres.includes("/konto/ja") ? 401 : 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    const { Portal } = await import("../portal/Portal");
+    render(<Portal />);
+    const naglowek = document.querySelector("body header") as HTMLElement;
+    const wyprobuj = within(naglowek).getByRole("link", { name: "Wypróbuj" });
+    const aplikacja = within(naglowek).getByRole("link", { name: "Aplikacja" });
+    expect(wyprobuj.getAttribute("href")).toBe("/wyprobuj");
+    expect(aplikacja.getAttribute("href")).toBe("/zaloguj");
+    expect(wyprobuj.className).toContain("bg-accent-fill");
+    expect(aplikacja.className).not.toContain("bg-accent-fill");
+    // Kolejność w pasku: główny przycisk przed drugim.
+    expect(wyprobuj.compareDocumentPosition(aplikacja) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
