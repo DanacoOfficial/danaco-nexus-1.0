@@ -119,9 +119,11 @@ def test_szablony_w_pakiecie_zgodne_z_generatorem() -> None:
     assert budowa.roznice(budowa.zbuduj()) == []
 
 
-def test_wdrozone_sa_23_wiadomosci_bez_funkcji_czekajacych() -> None:
+def test_wdrozone_sa_26_wiadomosci_bez_funkcji_czekajacych() -> None:
     kody = set(korespondencja.kody())
-    assert len(kody) == 23
+    assert len(kody) == 26
+    # Wiadomości, które kod kolejkował, zanim miały szablony (kolejka je pomijała).
+    assert {"kontakt-zespol", "kontakt-potwierdzenie", "strony-wycofanie"} <= kody
     assert not kody & {"kod-jednorazowy", "zmiana-adresu-potwierdz", "zmiana-adresu-powiadomienie"}
 
 
@@ -224,6 +226,33 @@ def test_karta_i_nazwa_grupy_moga_byc_puste() -> None:
 def test_zaproszenie_mowi_o_przestrzeni_na_osobe() -> None:
     wiadomosc = korespondencja.zbuduj("zaproszenie-do-grupy", portal(), **przyklady("zaproszenie-do-grupy"))
     assert "Masz własne konto i własne 2 GB przestrzeni na pliki" in wiadomosc.tekst
+
+
+@pytest.mark.parametrize("limit", [1, 2, 4, 5, 12, 22, 25])
+def test_wycofanie_stron_odmienia_limit_jak_odmowa_publikacji(limit: int) -> None:
+    """Limit stron w wiadomości brzmi jak w odmowie publikacji (``PublikacjaPonadLimit``)."""
+    from nexus.platnosci.publikacja import _liczba_stron
+
+    zmienne = {**przyklady("strony-wycofanie"), "limit": limit}
+    wiadomosc = korespondencja.zbuduj("strony-wycofanie", portal(), **zmienne)
+    assert f"Plan Osobisty pozwala opublikować naraz {_liczba_stron(limit)}, a na koncie" in wiadomosc.tekst
+    assert f"naraz {_liczba_stron(limit).replace(' ', NBSP)}," in html.unescape(wiadomosc.html)
+    assert "Zmień plan:\nhttps://danaco-nexus.pl/m/platnosci\n" in wiadomosc.tekst
+    assert "wycofasz publikację innej strony" in wiadomosc.tekst
+    assert "Wybierz plan" not in wiadomosc.tekst
+
+
+def test_wycofanie_stron_przy_limicie_zero_bez_nazwy_planu() -> None:
+    """Konto bez opłaconego planu ma limity planu domyślnego, więc nazwa „Osobisty” byłaby nieprawdą."""
+    zmienne = {**przyklady("strony-wycofanie"), "limit": 0, "plan": "Osobisty"}
+    wiadomosc = korespondencja.zbuduj("strony-wycofanie", portal(), **zmienne)
+    for tresc in (wiadomosc.temat, wiadomosc.tekst, wiadomosc.html):
+        assert "Osobisty" not in tresc
+    assert "Obecny zakres konta nie obejmuje publikacji stron" in wiadomosc.tekst
+    assert "Wybierz plan:\nhttps://danaco-nexus.pl/m/platnosci\n" in wiadomosc.tekst
+    assert "Zmień plan" not in wiadomosc.tekst and "innej strony" not in wiadomosc.tekst
+    assert "Strony do wycofania: /s/oferta-lato/, /s/zapisy-na-kurs/" in plasko(wiadomosc.tekst)
+    assert "Otwórz moduł Strony: https://danaco-nexus.pl/m/strony" in wiadomosc.tekst
 
 
 def test_regulamin_w_stopce_zgodny_z_dokumentami_prawnymi() -> None:

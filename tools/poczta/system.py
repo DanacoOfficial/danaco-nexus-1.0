@@ -527,6 +527,26 @@ def lista_petla(zmienna: str, odstep_px: int = 14) -> Blok:
     return Blok(html, f"{{% for pozycja in {zmienna} %}}  • {{{{ pozycja }}}}\n{{% endfor %}}")
 
 
+def pole_tekstu(zmienna: str, tytul_pola: str, odstep_px: int = 24) -> Blok:
+    """Tekst wieloliniowy ze zmiennej (np. treść zgłoszenia z formularza) w polu, wiersz po wierszu.
+
+    Wartość idzie wyłącznie przez wstawienie Jinja — w HTML z ucieczką, bez mini-znaczników tekstu
+    stałego (pogrubień, odsyłaczy). Podział na wiersze daje ``<br>`` (``white-space`` nie działa
+    w Outlooku), a wersja tekstowa dostaje wartość z wcięciem, jak wiersze pola szczegółów.
+    """
+    naglowek = (
+        f'<p class="nx-h" style="margin:{odstep_px}px 0 8px;{s_tekst(13, 20, J["mocny"], 600)}">'
+        f"{_nbsp_html(_esc_statyczny(typografia(tytul_pola)))}</p>"
+    )
+    html = (
+        f'{naglowek}<table role="presentation" class="nx-pole" style="width:100%;border-collapse:separate;'
+        f'background-color:{J["pole"]};border:1px solid {J["pole_ramka"]};border-radius:14px;"><tr>'
+        f'<td class="nx-h" style="padding:14px 20px;{s_tekst(14, 22, J["mocny"])}word-break:break-word;">'
+        f"{{% for pozycja in {zmienna}.splitlines() %}}{{{{ pozycja }}}}<br>{{% endfor %}}</td></tr></table>"
+    )
+    return Blok(html, f"{tytul_pola}\n{{{{ {zmienna} | indent(2, first=true) }}}}\n")
+
+
 def pasek(procent: str, opis: str, rodzaj: str = "uwaga") -> Blok:
     """Pasek wykorzystania dostępu (bez liczb jednostek — tylko udział)."""
     klasa, klucz = ("nx-wyp", "wypelnienie") if rodzaj == "uwaga" else ("nx-wyp-blad", "wypelnienie_blad")

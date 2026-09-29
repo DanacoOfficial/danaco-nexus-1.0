@@ -1,11 +1,11 @@
-# Korespondencja stała — lista kontrolna 23 wiadomości
+# Korespondencja stała — lista kontrolna 26 wiadomości
 
 | | |
 |---|---|
-| **Dotyczy** | 23 wiadomości z `backend/nexus/portal/szablony_poczty` (źródło: `tools/poczta/tresci.py`, `system.py`) |
+| **Dotyczy** | 26 wiadomości z `backend/nexus/portal/szablony_poczty` (źródło: `tools/poczta/tresci.py`, `system.py`) |
 | **Narzędzie** | `tools/poczta/wysylka_probna.py` — kontrola treści i wysyłka próbna z przykładowymi zmiennymi |
 | **Kiedy powtarzać** | po każdej zmianie w `tools/poczta/`, po zmianie `NEXUS_PORTAL_FIRMA_*` albo nadawcy poczty, przed każdą kampanią |
-| **Ostatnia próba** | 2026-09-28: kontrola treści 23/23, render w lokalnym mailpit 23/23; doręczenie i zdarzenia Stripe — do wykonania |
+| **Ostatnia próba** | 2026-09-28: kontrola treści 23/23, render w lokalnym mailpit 23/23; 2026-09-29: kontrola treści 26/26 (nowe `strony-wycofanie`, `kontakt-zespol`, `kontakt-potwierdzenie`), render nowych trzech w mailpit — do wykonania; doręczenie i zdarzenia Stripe — do wykonania |
 
 Polecenia uruchamia się interpreterem środowiska backendu (`$PY` — to samo, w którym działają testy,
 na przykład `backend/.venv/bin/python` po `uv sync`), bo narzędzie składa wiadomości kodem aplikacji.
@@ -30,7 +30,7 @@ Wiadomości nie wychodzą poza serwer. Wolne porty dobrać przed startem (`ss -l
 ```
 /danaco/programy/bin/mailpit --smtp 127.0.0.1:18025 --listen 127.0.0.1:18026 --database "$TMPDIR/mailpit-proba.db" &
 $PY tools/poczta/wysylka_probna.py --do proba@danaco-nexus.test --port 18025
-curl -s http://127.0.0.1:18026/api/v1/messages | jq '.total'                 # oczekiwane: 23
+curl -s http://127.0.0.1:18026/api/v1/messages | jq '.total'                 # oczekiwane: 26
 curl -s http://127.0.0.1:18026/api/v1/message/<ID>/html-check | jq '.Total'  # zgodność z klientami poczty
 ```
 
@@ -71,10 +71,11 @@ Kluczem testowym Stripe na przedsionku: kasa z okresem próbnym, `customer.subsc
 wiadomość w `poczta_kolejka` w stanie `wyslana`, a Stripe nie wysyła tej samej informacji drugi raz
 (tabela nadawców z przeglądu panelu Stripe, S04 lejka; decyzja D7 lejka: które wiadomości wysyła Stripe).
 
-## 6. Lista 23 wiadomości
+## 6. Lista 26 wiadomości
 
-Kolumny: kontrola treści i render — wynik próby z 2026-09-28 (w nawiasie odsetek właściwości HTML obsługiwanych
-przez klientów poczty według kontroli mailpit); doręczenie i Stripe — do wykonania według rozdz. 4 i 5.
+Kolumny: kontrola treści i render — wynik próby z 2026-09-28, dla wiadomości 24–26 z 2026-09-29 (w nawiasie odsetek
+właściwości HTML obsługiwanych przez klientów poczty według kontroli mailpit); doręczenie i Stripe — do wykonania
+według rozdz. 4 i 5.
 
 | Nr | Kod | Wiadomość | Zdarzenie wyzwalające | Nadawca | Treść | Render | Doręczenie | Zdarzenie Stripe |
 |---|---|---|---|---|---|---|---|---|
@@ -101,3 +102,6 @@ przez klientów poczty według kontroli mailpit); doręczenie i Stripe — do wy
 | 21 | `grupa-opuszczona` | Odłączenie od grupy albo rozwiązanie grupy | Założyciel usuwa członka albo rozwiązuje grupę. | Nexus | OK | OK (87,5%) | do wykonania | nie dotyczy |
 | 22 | `grupa-nowy-zalozyciel` | Przejęcie roli założyciela grupy | Przekazanie roli założyciela innemu członkowi. | Nexus | OK | OK (91,0%) | do wykonania | nie dotyczy |
 | 23 | `zmiana-dokumentow` | Zapowiedź zmiany regulaminu lub polityki prywatności | `nexus-cli zmiana-dokumentow --wyslij` — do aktywnych kont co najmniej 14 dni przed wejściem w życie. | Nexus | OK | OK (89,0%) | do wykonania | nie dotyczy |
+| 24 | `strony-wycofanie` | Zapowiedź wycofania publikacji stron ponad limit planu | Pętla produkcyjna (`NEXUS_PETLE_PRODUKCYJNE=1`, bramka `NEXUS_STRONY_LIMITY`): strony ponad limit planu dostają termin wycofania po karencji `NEXUS_STRONY_KARENCJA_DNI` — raz na termin. | Nexus | OK | do wykonania | do wykonania | nie dotyczy |
+| 25 | `kontakt-zespol` | Zgłoszenie z formularza kontaktowego — powiadomienie zespołu | Zgłoszenie z formularza kontaktowego (`POST /api/portal/kontakt`); odbiorca `NEXUS_PORTAL_KONTAKT_ZESPOL` (pusty = adres pomocy), Reply-To nadawcy. | Nexus | OK | do wykonania | do wykonania | nie dotyczy |
+| 26 | `kontakt-potwierdzenie` | Potwierdzenie przyjęcia wiadomości z formularza kontaktowego | To samo zgłoszenie; odbiorca — adres z formularza. Termin odpowiedzi tylko z `NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI`. | Nexus | OK | do wykonania | do wykonania | nie dotyczy |

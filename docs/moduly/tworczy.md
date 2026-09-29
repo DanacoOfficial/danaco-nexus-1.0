@@ -65,8 +65,9 @@ o tym agentowi od razu (prośba o publikację nie powstaje). Okres próbny i kon
 publikują (klucz `probny`, domyślnie 0). Aktualizacja strony już opublikowanej nie zajmuje miejsca.
 Po wygaśnięciu albo zmianie planu na niższy pętla produkcyjna procesu roboczego
 (`NEXUS_PETLE_PRODUKCYJNE=1`) zostawia najstarsze strony, pozostałym zapisuje w `.meta` termin
-`wycofanie_po` (moduł Strony go pokazuje) i po `NEXUS_STRONY_KARENCJA_DNI` wycofuje publikację
-(szkic i wersje zostają). Bez `NEXUS_STRONY_LIMITY` wszystko działa jak dotąd.
+`wycofanie_po` (moduł Strony go pokazuje, a właściciel dostaje wiadomość `strony-wycofanie` — raz na
+termin) i po `NEXUS_STRONY_KARENCJA_DNI` wycofuje publikację (szkic i wersje zostają). Bez
+`NEXUS_STRONY_LIMITY` wszystko działa jak dotąd.
 
 **Serwowanie i bezpieczeństwo:**
 

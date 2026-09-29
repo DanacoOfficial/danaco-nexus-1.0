@@ -1,0 +1,30 @@
+Publikacja części stron zostanie wycofana
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+{% if limit %}Plan {{ plan }} pozwala opublikować naraz {% if limit == 1 %}1 stronę{% elif limit % 10 in [2, 3, 4] and limit % 100 not in [12, 13, 14] %}{{ limit }} strony{% else %}{{ limit }} stron{% endif %}, a na koncie jest więcej opublikowanych stron. Pierwszeństwo mają strony założone najwcześniej — publikacja pozostałych zostanie wycofana {{ kiedy }}.{% else %}Obecny zakres konta nie obejmuje publikacji stron, dlatego publikacja stron wymienionych niżej zostanie wycofana {{ kiedy }}.{% endif %}
+
+  Strony do wycofania:  {{ strony }}
+  Termin wycofania:     {{ kiedy }}
+
+Do tego dnia strony działają bez zmian. Potem przestaną być dostępne pod swoimi adresami, a szkice i wersje zostaną w module Strony — opublikujesz je ponownie, gdy plan na to pozwoli.
+
+Publikację zachowasz, jeśli przed {{ kiedy }} {% if limit %}przejdziesz na wyższy plan albo wycofasz publikację innej strony — miejsce w limicie zajmie wtedy najstarsza ze stron czekających na wycofanie.{% else %}wybierzesz plan, który ją obejmuje.{% endif %}
+
+{% if limit %}Zmień plan:
+{{ link_planu }}
+{% else %}Wybierz plan:
+{{ link_planu }}
+{% endif %}
+
+Otwórz moduł Strony: {{ link_stron }}
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo publikacja stron na koncie w Danaco Nexus przypisanym do tego adresu wykracza poza obecny zakres konta. To wiadomość o Twoim koncie, nie reklama — przychodzi niezależnie od zgód marketingowych.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}
