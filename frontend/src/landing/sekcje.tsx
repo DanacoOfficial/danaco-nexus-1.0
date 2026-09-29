@@ -189,7 +189,7 @@ export function SekcjaKroki() {
       <p className="mt-10 text-center text-sm text-muted">
         Te same cztery kroki ruszą przy Twoim zdjęciu.{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          Wypróbuj bez rejestracji
+          Wejdź na /wyprobuj
         </a>{" "}
         i wgraj jedno — plik dostaniesz w tej samej rozmowie.
       </p>
@@ -227,7 +227,7 @@ export function SekcjaRoznice() {
       <p className="mt-10 text-center text-sm text-muted">
         Sprawdzisz to na własnym dokumencie.{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          Wypróbuj bez rejestracji
+          Otwórz aplikację bez rejestracji
         </a>{" "}
         i zleć pierwsze zadanie.
       </p>
@@ -616,8 +616,7 @@ export function SekcjaCennik() {
           // Znacznik z treści strony jest wartością zastępczą na czas, gdy serwer milczy.
           // Kiedy plan da się kupić, „Wkrótce” z pliku byłoby po prostu nieprawdą.
           const znacznik = zywy?.znacznik || (doKupienia ? "Dostępny" : plan.znacznik);
-          // Brzmienie ze słownika wezwań (docs/tresci/wezwania.md): „Wybierz plan” z nazwą planu.
-          const etykieta = doKupienia ? `Wybierz plan ${plan.nazwa}` : plan.przycisk;
+          const etykieta = doKupienia ? "Wybierz plan" : plan.przycisk;
           // Gość trafia z wezwania wprost do rejestracji z powrotem do tego planu, zalogowany — do Płatności.
           const adres = doKupienia
             ? adresZakupu(plan.kod, "strona-produktu")
@@ -765,7 +764,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
       </div>
       <p className="mt-5 text-sm text-muted">
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          Wypróbuj bez rejestracji
+          Wejdź na /wyprobuj
         </a>{" "}
         i przepisz jeden skan — plik dostaniesz w tej samej rozmowie.
       </p>

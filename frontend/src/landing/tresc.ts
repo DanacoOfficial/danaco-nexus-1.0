@@ -416,7 +416,7 @@ export const PLANY: Plan[] = [
     dostepny: true,
     dlaKogo: "Dla osób, które pracują w Nexusie codziennie.",
     cena: "Cena z serwera",
-    przycisk: "Wybierz plan Pro",
+    przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Osobistego",
       "Osiem zadań naraz zamiast czterech",
@@ -439,7 +439,7 @@ export const PLANY: Plan[] = [
     dostepny: true,
     dlaKogo: "Dla rodziny albo małego zespołu na wspólnych plikach.",
     cena: "Cena z serwera",
-    przycisk: "Wybierz plan Grupa",
+    przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Pro",
       "2 GB na pliki, pocztę i chmurę dla każdej osoby",

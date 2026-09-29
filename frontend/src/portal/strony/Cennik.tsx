@@ -96,13 +96,12 @@ export function limitPliku(plan: PlanInfo): string {
 /** Wezwanie do działania zależne od tego, czy plan da się już kupić.
  *
  * Nowa osoba trafia z niego wprost do formularza rejestracji z powrotem do wybranego planu,
- * a zalogowana — do modułu Płatności (rozstrzyga okno aplikacji, `adresZakupu`). Brzmienie
- * ze słownika wezwań (docs/tresci/wezwania.md): „Wybierz plan …” z nazwą planu. */
-function Przejscie({ dostepny, plan, nazwa }: { dostepny: boolean; plan: string; nazwa: string }) {
+ * a zalogowana — do modułu Płatności (rozstrzyga okno aplikacji, `adresZakupu`). */
+function Przejscie({ dostepny, plan }: { dostepny: boolean; plan: string }) {
   if (dostepny) {
     return (
       <OdsylaczPrzycisk adres={adresZakupu(plan, "cennik-portalu")} wariant="glowny" className="w-full">
-        Wybierz plan {nazwa}
+        Kup w aplikacji
       </OdsylaczPrzycisk>
     );
   }
@@ -220,7 +219,7 @@ export function Cennik() {
                     {opisOkresuProbnego(plan) && (
                       <p className="text-xs text-muted">{opisOkresuProbnego(plan)}</p>
                     )}
-                    <Przejscie dostepny={dostepny} plan={plan.kod} nazwa={plan.nazwa} />
+                    <Przejscie dostepny={dostepny} plan={plan.kod} />
                   </div>
                 </Karta>
               </li>

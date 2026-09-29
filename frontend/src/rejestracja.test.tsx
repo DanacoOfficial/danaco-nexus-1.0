@@ -241,7 +241,7 @@ describe("wezwania zakupu i pasek konta próbnego", () => {
     );
     const { Portal } = await import("./portal/Portal");
     render(<Portal />);
-    expect(await screen.findByRole("heading", { name: "Zaloguj się" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Zaloguj się do portalu" })).toBeTruthy();
     const telefon = screen
       .getAllByRole("link", { name: "Załóż konto" })
       .find((odsylacz) => odsylacz.className.includes("sm:hidden"));
@@ -250,7 +250,7 @@ describe("wezwania zakupu i pasek konta próbnego", () => {
     expect(window.location.search).toBe("?widok=rejestracja");
   });
 
-  it("„Wybierz plan …” w cenniku portalu prowadzi przez rejestrację do wybranego planu", async () => {
+  it("„Kup w aplikacji” w cenniku portalu prowadzi przez rejestrację do wybranego planu", async () => {
     podstawLokalizacje("/portal/cennik");
     const cennik = {
       waluta: "pln",
@@ -285,7 +285,7 @@ describe("wezwania zakupu i pasek konta próbnego", () => {
         <Cennik />
       </DostawcaNawigacji>,
     );
-    const kup = await screen.findByRole("link", { name: "Wybierz plan Osobisty" });
+    const kup = await screen.findByRole("link", { name: "Kup w aplikacji" });
     expect(kup.getAttribute("href")).toBe(adresZakupu("osobisty", "cennik-portalu"));
   });
 });

@@ -110,7 +110,7 @@ export function SekcjaNarzedzi() {
             <p className="mt-4 text-sm text-muted">
               Narzędzia z tej listy uruchomisz od razu:{" "}
               <a href="/wyprobuj" className="odsylacz-w-tekscie">
-                wypróbuj bez rejestracji
+                wejdź na /wyprobuj
               </a>{" "}
               i opisz zadanie własnymi słowami.
             </p>

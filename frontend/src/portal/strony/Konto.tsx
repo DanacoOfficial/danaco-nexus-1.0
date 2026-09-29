@@ -24,7 +24,7 @@ import { Karta, Komunikat, NaglowekStrony, OdsylaczPrzycisk, Pole, Przycisk, use
 type Widok = "logowanie" | "rejestracja" | "odzyskiwanie";
 
 const TYTULY: Record<Widok, string> = {
-  logowanie: "Zaloguj się",
+  logowanie: "Zaloguj się do portalu",
   rejestracja: "Załóż konto",
   odzyskiwanie: "Odzyskaj hasło",
 };

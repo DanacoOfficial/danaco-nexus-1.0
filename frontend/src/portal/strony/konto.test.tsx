@@ -272,7 +272,7 @@ describe("potwierdzenie adresu e-mail", () => {
       "textContent",
       "Odsyłacz wygasł albo został już użyty.",
     );
-    expect(screen.queryByRole("button", { name: "Zaloguj się" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Zaloguj się do portalu" })).toBeNull();
   });
 
   it("pokazuje niepotwierdzony adres i wysyła odsyłacz ponownie", async () => {
