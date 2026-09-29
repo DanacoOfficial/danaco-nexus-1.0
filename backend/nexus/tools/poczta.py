@@ -330,7 +330,7 @@ def mail_draft(ctx: ToolContext, args: MailComposeInput) -> ToolResult:
 
 @registry.register(
     "mail_send",
-    """Przygotowuje wiadomość, którą wysyłasz sam jednym przyciskiem.
+    """Przygotowuje wiadomość, którą wysyłasz samodzielnie jednym przyciskiem.
 Wiadomość NIE jest wysyłana od razu: trafia do „Oczekujących” w module Poczta, gdzie użytkownik
 ją sprawdza, może poprawić i sam wysyła. Poinformuj o tym użytkownika.""",
     MailComposeInput,

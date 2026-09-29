@@ -79,7 +79,7 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
     (
         "strony",
         "Strony internetowe",
-        "Opisujesz stronę, oglądasz szkic i sam zatwierdzasz publikację. "
+        "Opisujesz stronę, oglądasz szkic i samodzielnie zatwierdzasz publikację. "
         "Każdą wersję da się zapisać i cofnąć.",
         ("program-strona-budowa", "site_kit_catalog", "asset_to_site", "site_vendor_assets",
          "site_list", "site_read_file", "site_write_file",

@@ -87,7 +87,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "ask_user_selection",
         "nazwa": "Zaznacz obiekt myszką",
-        "opis": "Prosi o samodzielne zaznaczenie obiekt myszką na zdjęciu albo pierwszej klatce filmu: kliknięcia w obiekt, obszary do pominięcia i ramka.",
+        "opis": "Prosi użytkownika o zaznaczenie obiektu myszką na zdjęciu albo pierwszej klatce filmu: kliknięcia w obiekt, obszary do pominięcia i ramka.",
         "przyklad": "Zmień kolor tej kurtki na granatowy — pokażę ci, którą."
       }
     ]
