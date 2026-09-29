@@ -1,0 +1,33 @@
+{
+  "name": "@nexus/tokens",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Nexus Design System tokens (W3C Design Tokens) and their CSS, TypeScript, Tailwind and Chromium builds",
+  "exports": {
+    ".": {
+      "types": "./dist/ts/tokens.d.ts",
+      "default": "./dist/ts/tokens.js"
+    },
+    "./css": "./dist/css/tokens.css",
+    "./tailwind.css": "./dist/tailwind/theme.css",
+    "./chromium/*": "./dist/chromium/*",
+    "./contrast": {
+      "nexus-source": "./src/contrast.ts",
+      "types": "./dist/lib/contrast.d.ts",
+      "default": "./dist/lib/contrast.js"
+    }
+  },
+  "files": [
+    "dist",
+    "tokens"
+  ],
+  "scripts": {
+    "palette": "node scripts/generate-palette.mjs",
+    "build": "node scripts/build.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "culori": "4.0.2",
+    "style-dictionary": "5.5.5"
+  }
+}
