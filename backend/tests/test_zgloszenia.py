@@ -277,3 +277,84 @@ def test_diagnostyka_formularza_kontaktowego(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_model_zgloszenia_ma_znacznik_odpowiedzi() -> None:
     assert {"odpowiedziano_at", "kategoria"} <= set(PortalMessage.__table__.columns.keys())
+
+
+def _zgloszenia(settings: Settings) -> list[PortalMessage]:
+    async def run() -> list[PortalMessage]:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                return list((await session.scalars(select(PortalMessage))).all())
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def test_pole_pulapka_pomija_zgloszenie_po_cichu(
+    client: TestClient, settings: Settings, szablony: None
+) -> None:
+    """Wypełnione pole-pułapka: 201 jak dla człowieka, ale bez wiersza i bez poczty."""
+    odpowiedz = client.post(
+        "/api/portal/kontakt", json={**ZGLOSZENIE, "strona": "https://reklama.example"}, headers=HEADERS
+    )
+
+    assert odpowiedz.status_code == 201 and odpowiedz.json() == {"ok": True}
+    assert _zgloszenia(settings) == []
+    assert _kolejka(settings) == []
+    # Puste pole (formularz wypełniony przez człowieka) — zgłoszenie jak zawsze.
+    pusta = client.post("/api/portal/kontakt", json={**ZGLOSZENIE, "strona": ""}, headers=HEADERS)
+    assert pusta.status_code == 201
+    assert len(_zgloszenia(settings)) == 1
+
+
+def test_usuwanie_obsluzonych_po_okresie(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Obsłużone zgłoszenie znika po okresie przechowywania; nieobsłużone i świeże zostają."""
+    from datetime import timedelta
+
+    from nexus.db import utcnow
+
+    teraz = utcnow()
+
+    async def przygotuj() -> None:
+        database = Database(settings.database_url)
+        await database.create_schema()
+        def wpis(nazwa: str, dni: int, odpowiedz: int | None) -> PortalMessage:
+            return PortalMessage(
+                name=nazwa,
+                email="a@example.com",
+                body="x" * 20,
+                handled=odpowiedz is not None,
+                created_at=teraz - timedelta(days=dni),
+                odpowiedziano_at=None if odpowiedz is None else teraz - timedelta(days=odpowiedz),
+            )
+
+        async with database.session() as session:
+            session.add_all([wpis("Stare", 90, 60), wpis("Świeże", 90, 5), wpis("Bez odpowiedzi", 400, None)])
+        await database.close()
+
+    async def usun() -> int:
+        database = Database(settings.database_url)
+        try:
+            return await zgloszenia.usun_obsluzone(settings, database, teraz)
+        finally:
+            await database.close()
+
+    asyncio.run(przygotuj())
+    # Bez okresu przechowywania (decyzja D41) nic nie znika.
+    monkeypatch.delenv("NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI", raising=False)
+    assert asyncio.run(usun()) == 0
+    monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI", "30")
+    assert asyncio.run(usun()) == 1
+    assert sorted(wpis.name for wpis in _zgloszenia(settings)) == ["Bez odpowiedzi", "Świeże"]
+
+
+def test_usuwanie_zgloszen_tylko_na_produkcji(monkeypatch: pytest.MonkeyPatch) -> None:
+    from nexus import worker
+
+    monkeypatch.delenv("NEXUS_PETLE_PRODUKCYJNE", raising=False)
+    assert worker.petle_produkcyjne(Settings()) == ()
+    monkeypatch.setenv("NEXUS_PETLE_PRODUKCYJNE", "1")
+    petle = {petla.nazwa: petla for petla in worker.petle_produkcyjne(Settings())}
+    assert petle["usuwanie obsłużonych zgłoszeń"].krok is zgloszenia.usun_obsluzone
+
