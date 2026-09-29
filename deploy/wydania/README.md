@@ -47,6 +47,9 @@ deploy/wydania/sprzataj.sh
 
 # Kopia po budowie do usunięcia.
 deploy/wydania/kopia-budowy.sh --usun <kopia>
+
+# Podgląd lokalny z niezatwierdzonego albo niewypchniętego stanu (wersja bez promocji).
+deploy/wydania/zbuduj.sh --podglad
 ```
 
 ## Źródło wydania: origin/main
@@ -70,10 +73,28 @@ w `uklad.sh`): dwa przebiegi testów naraz się zakleszczają, a dziennik ma prz
 kopii. `DZIENNIKI_WYDAN` wskazuje inny katalog dzienników.
 
 Każda wersja niesie `WYDANIE-ZRODLO`: commit, stan `origin/main` z ostatniego `git fetch`,
-`na-origin-main=tak|nie|nieznane`, gałęzie zdalne z tym commitem i czy drzewo miało zmiany
-w plikach śledzonych. Budowa spoza `origin/main` albo z brudnego drzewa na razie tylko ostrzega;
-odmowę daje bramka (niezatwierdzony stan, niewypchnięty commit) i promocja (commit spoza
-`origin/main`).
+`na-origin-main=tak|nie|nieznane`, gałęzie zdalne z tym commitem, czy drzewo miało zmiany
+(także pliki nieśledzone) i `podglad=tak|nie`, a obok `WYDANIE-ZMIANY` — `git status --porcelain`
+z chwili kopiowania artefaktu (pusty plik, gdy drzewo czyste).
+
+**Wydanie tylko ze stanu zatwierdzonego i wypchniętego** (Z45). `zbuduj.sh` odmawia, zanim
+ruszy bramka, gdy katalog nie jest korzeniem repozytorium git, gdy drzewo ma niezatwierdzone
+zmiany albo pliki nieśledzone (nieśledzony moduł w `backend/nexus` trafiłby do wydania i sam
+zarejestrował się w API) i gdy commitu nie ma na żadnej gałęzi zdalnej — wtedy trzeba go wypchnąć,
+a jeśli już jest wypchnięty z innego miejsca, zrobić `git fetch origin`. Po budowie interfejsu
+odmawia też, gdy bramka zmieniła plik śledzony: wydanie nie odpowiadałoby commitowi. Budowa
+spoza `origin/main` (inna gałąź zdalna) przechodzi z ostrzeżeniem — o tym, czy taka wersja może
+trafić na produkcję (tryb pilny), decyduje promocja (`wypchnij.sh`, D26).
+
+`--podglad` buduje mimo to wersję do obejrzenia lokalnie: bez odmów, z ostrzeżeniem
+i z `podglad=tak` w `WYDANIE-ZRODLO`; takiej wersji promocja nie przyjmuje.
+
+Katalog narzędzi `frontend/src/dane/narzedzia.ts` odtwarza hak `prebuild` z rejestru narzędzi
+w kodzie, więc zmiana opisu narzędzia bez `npm run narzedzia` i commita zatrzymuje budowę (a
+wcześniej test `test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow`). Liczba
+programów serwera zmienia się niezależnie od kodu, więc generator zostawia zapisaną i tylko
+ostrzega, że katalog serwera ma inną; nową zapisuje `npm run narzedzia -- --odswiez-programy`
+(potem commit).
 
 Po wydaniu na produkcję warto puścić test dymny izolacji kont: zakłada dwa tymczasowe
 konta klientów (adresy `@example.com`), sprawdza, że drugie nie widzi rozmów, plików,

@@ -6,9 +6,14 @@
 # frontendu), a dopiero potem staje się wydaniem. Wydanie jest kopiowane w całości, żeby
 # dalsza praca w repozytorium nie zmieniała tego, co już gdzieś działa.
 #
-#   deploy/wydania/zbuduj.sh [--bez-bramki]
+#   deploy/wydania/zbuduj.sh [--bez-bramki] [--podglad]
 #
 # Wypisuje znacznik wydania na standardowe wyjście (ostatni wiersz).
+#
+# Wydanie powstaje wyłącznie ze stanu zatwierdzonego i wypchniętego: drzewo bez zmian i bez
+# plików nieśledzonych, commit na gałęzi zdalnej, a bramka nie może zmienić pliku śledzonego.
+# --podglad buduje mimo to wersję do obejrzenia lokalnie (WYDANIE-ZRODLO: podglad=tak);
+# takiej wersji wypchnij.sh nie promuje. --bez-bramki pomija testy (tylko awaryjnie).
 #
 # W układzie ns341156 (NEXUS_APLIKACJA_DIR, zob. uklad.sh) wersja powstaje w aplikacja/wersje
 # i ma własne środowisko Pythona (.venv), a krok „programy narzędzi” sprawdza PATH usług
@@ -21,7 +26,16 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
 PYTHON="$KORZEN/.venv/bin/python"
 UV="${UV:-/danaco/programy/bin/uv}"
-BEZ_BRAMKI="${1:-}"
+BEZ_BRAMKI=""
+PODGLAD=0
+for argument in "$@"; do
+  case "$argument" in
+    --bez-bramki) BEZ_BRAMKI=--bez-bramki ;;
+    --podglad) PODGLAD=1 ;;
+    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Nieznany argument: $argument (znane: --bez-bramki, --podglad)" >&2; exit 2 ;;
+  esac
+done
 # Pełny przebieg testów mieści się w kilku minutach; powyżej tego to zakleszczenie.
 LIMIT_PYTEST_S="${LIMIT_PYTEST_S:-900}"
 
@@ -125,14 +139,17 @@ ODCISK_START="$(odcisk_zrodel)"
 # 28.09.2026 produkcja stanęła na commicie z gałęzi, której nie było na origin/main, a potem
 # na drugiej takiej gałęzi — z wydania nie dało się odczytać, skąd pochodzi. Od fali 0 planu
 # naprawy wydania powstają wyłącznie z origin/main, budowane w czystej kopii
-# (deploy/wydania/kopia-budowy.sh). Tu budowa jeszcze niczego nie blokuje: ostrzega i zapisuje
-# stan w wersji (WYDANIE-ZRODLO), a odmowę dają bramka (brudne drzewo, niewypchnięty commit)
-# i promocja (commit spoza origin/main). Stan origin/main to lokalna kopia z ostatniego
-# `git fetch` — dlatego obok odpowiedzi stoi jej skrót.
+# (deploy/wydania/kopia-budowy.sh). Budowa odmawia przy brudnym drzewie i przy commicie spoza
+# gałęzi zdalnych (niżej), a commit spoza origin/main zostawia promocji (wypchnij.sh); tu tylko
+# ostrzega i zapisuje stan w wersji (WYDANIE-ZRODLO). Stan origin/main to lokalna kopia
+# z ostatniego `git fetch` — dlatego obok odpowiedzi stoi jej skrót. Drzewo liczy się razem
+# z plikami nieśledzonymi: nieśledzony moduł w backend/nexus trafiłby do wydania i sam
+# zarejestrował się w API.
 zrodlo_wydania() {
   local commit origin_main na_main galezie drzewo
   if [ "$(git rev-parse --show-toplevel 2>/dev/null)" != "$(pwd -P)" ]; then
-    printf 'commit=brak\norigin/main=brak\nna-origin-main=nieznane\ngalezie-zdalne=-\ndrzewo=nieznane\n'
+    printf 'commit=brak\norigin/main=brak\nna-origin-main=nieznane\ngalezie-zdalne=-\ndrzewo=nieznane\npodglad=%s\n' \
+      "$([ "$PODGLAD" -eq 1 ] && echo tak || echo nie)"
     return
   fi
   commit="$(git rev-parse HEAD)"
@@ -147,9 +164,10 @@ zrodlo_wydania() {
   # Bez dowiązań symbolicznych (origin/HEAD), bo powtarzają gałąź, na którą wskazują.
   galezie="$(git for-each-ref --contains "$commit" refs/remotes \
     --format='%(if)%(symref)%(then)%(else)%(refname:short)%(end)' 2>/dev/null | sed '/^$/d' | paste -sd, - || true)"
-  if [ -n "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then drzewo=zmienione; else drzewo=czyste; fi
-  printf 'commit=%s\norigin/main=%s\nna-origin-main=%s\ngalezie-zdalne=%s\ndrzewo=%s\n' \
-    "$commit" "$origin_main" "$na_main" "${galezie:--}" "$drzewo"
+  if [ -n "$(git status --porcelain 2>/dev/null)" ]; then drzewo=zmienione; else drzewo=czyste; fi
+  printf 'commit=%s\norigin/main=%s\nna-origin-main=%s\ngalezie-zdalne=%s\ndrzewo=%s\npodglad=%s\n' \
+    "$commit" "$origin_main" "$na_main" "${galezie:--}" "$drzewo" \
+    "$([ "$PODGLAD" -eq 1 ] && echo tak || echo nie)"
 }
 ZRODLO="$(zrodlo_wydania)"
 
@@ -158,8 +176,29 @@ printf '%s\n' "$ZRODLO" >>"$DZIENNIK"
 if ! grep -qx 'na-origin-main=tak' <<<"$ZRODLO"; then
   powiedz "UWAGA: commit spoza origin/main ($(sed -n 's/^na-origin-main=//p' <<<"$ZRODLO")) — wydania budujemy z origin/main w czystej kopii (deploy/wydania/kopia-budowy.sh)"
 fi
-if grep -qx 'drzewo=zmienione' <<<"$ZRODLO"; then
-  powiedz "UWAGA: drzewo robocze ma niezatwierdzone zmiany w plikach śledzonych — wydanie nie odpowiada żadnemu commitowi"
+
+# Wydanie do przedsionka i produkcji tylko ze stanu zatwierdzonego i wypchniętego (Z45).
+# Budowa z brudnego drzewa dawała wersję niezgodną z żadnym commitem, a z commita spoza
+# gałęzi zdalnych — wersję, której kodu nie było nigdzie poza tym dyskiem (produkcja 28.09).
+# Podgląd lokalny: --podglad (wersja z podglad=tak, bez promocji).
+if [ "$PODGLAD" -eq 1 ]; then
+  if ! grep -qx 'drzewo=czyste' <<<"$ZRODLO" || grep -qx 'galezie-zdalne=-' <<<"$ZRODLO"; then
+    powiedz "UWAGA: podgląd z niezatwierdzonego albo niewypchniętego stanu — tej wersji nie promuje się (podglad=tak)"
+  fi
+else
+  if grep -qx 'commit=brak' <<<"$ZRODLO"; then
+    powiedz "ODMOWA: $KORZEN nie jest korzeniem repozytorium git — wydanie musi mieć commit (podgląd lokalny: --podglad)"
+    exit 1
+  fi
+  if ! grep -qx 'drzewo=czyste' <<<"$ZRODLO"; then
+    powiedz "ODMOWA: drzewo robocze ma niezatwierdzone zmiany albo pliki nieśledzone — wydanie tylko ze stanu zatwierdzonego; buduj w kopii z deploy/wydania/kopia-budowy.sh (podgląd lokalny: --podglad)"
+    { git status --porcelain | head -n 20 | tee -a "$DZIENNIK" >&2; } || true
+    exit 1
+  fi
+  if grep -qx 'galezie-zdalne=-' <<<"$ZRODLO"; then
+    powiedz "ODMOWA: commit $(git rev-parse --short HEAD) nie jest na żadnej gałęzi zdalnej — wypchnij go (a jeśli już jest: git fetch origin) i buduj w kopii z deploy/wydania/kopia-budowy.sh (podgląd lokalny: --podglad)"
+    exit 1
+  fi
 fi
 
 powiedz "--- dryf zależności interfejsu ---"
@@ -273,15 +312,26 @@ fi
 powiedz "--- budowa interfejsu ---"
 ( cd frontend && npm run build ) >>"$DZIENNIK" 2>&1
 
-# Hak `prebuild` odtwarza `frontend/src/dane/narzedzia.ts` z rejestru serwera (także liczbę
-# programów). Gdy wynik różni się od wersji w repozytorium, wydanie niesie liczby, których
-# nie ma w historii zmian — tak powstała sprzeczność 537 i 1050 programów z audytu SEO
-# (28.09.2026). Bramka tego nie blokuje (rejestr serwera zmienia się niezależnie od kodu),
-# ale mówi o tym wprost, żeby nowy stan trafił do repozytorium razem z wydaniem.
-if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1 \
-    && ! git diff --quiet -- frontend/src/dane/narzedzia.ts 2>/dev/null; then
-  powiedz "UWAGA: rejestr narzędzi (frontend/src/dane/narzedzia.ts) różni się od zatwierdzonego — zatwierdź go"
-  git diff --stat -- frontend/src/dane/narzedzia.ts >>"$DZIENNIK" 2>&1 || true
+# Bramka nie może zmienić pliku śledzonego (Z45): wydanie ma odpowiadać commitowi, z którego
+# powstało. Hak `prebuild` odtwarza `frontend/src/dane/narzedzia.ts` z rejestru narzędzi w kodzie —
+# różnica znaczy, że rejestr zmienił się bez odtworzenia katalogu, a wydanie niosłoby treść spoza
+# historii zmian (sprzeczność 537 i 1050 programów z audytu SEO, 28.09.2026). Liczbę programów
+# generator zostawia zapisaną; nową zapisuje `npm run narzedzia -- --odswiez-programy`.
+if ! grep -qx 'commit=brak' <<<"$ZRODLO"; then
+  ZMIENIONE="$(git status --porcelain --untracked-files=no 2>/dev/null || true)"
+  if [ -n "$ZMIENIONE" ]; then
+    if [ "$PODGLAD" -eq 1 ]; then
+      powiedz "UWAGA: po bramce pliki śledzone różnią się od commita (podgląd — bez odmowy)"
+    else
+      powiedz "ODMOWA: bramka zmieniła pliki śledzone — wydanie nie odpowiadałoby commitowi"
+    fi
+    { printf '%s\n' "$ZMIENIONE" | head -n 20 | tee -a "$DZIENNIK" >&2; } || true
+    if grep -q 'frontend/src/dane/narzedzia.ts' <<<"$ZMIENIONE"; then
+      powiedz "katalog narzędzi z rejestru różni się od zatwierdzonego: cd frontend && npm run narzedzia, zatwierdź frontend/src/dane/narzedzia.ts i zbuduj ponownie"
+    fi
+    git diff --stat >>"$DZIENNIK" 2>&1 || true
+    if [ "$PODGLAD" -eq 0 ]; then exit 1; fi
+  fi
 fi
 
 # Zanim skopiujemy artefakt: czy to wciąż ten sam kod, który przeszedł bramkę?
@@ -298,6 +348,12 @@ if [ "$ODCISK_START" != "$ODCISK_KONIEC" ]; then
 fi
 
 powiedz "--- kopiowanie artefaktu ---"
+# Znacznik ma rozdzielczość sekundy: wersja tego samego commita zbudowana w tej samej sekundzie
+# już stoi, a `mv` do istniejącego katalogu zagnieździłby w niej nową.
+if [ -e "$DOCELOWY" ]; then
+  powiedz "PRZERWANE: wersja $ZNACZNIK już istnieje — zbuduj ponownie za chwilę"
+  exit 1
+fi
 rm -rf "$DOCELOWY.tmp"
 mkdir -p "$DOCELOWY.tmp"
 # Do wydania idzie to, co serwer uruchamia: kod, gotowy interfejs i pliki wdrożeniowe —
@@ -407,6 +463,12 @@ if [ "$UKLAD" = aplikacja ]; then
 fi
 git rev-parse HEAD > "$DOCELOWY.tmp/WYDANIE-COMMIT" 2>/dev/null || echo brak > "$DOCELOWY.tmp/WYDANIE-COMMIT"
 printf '%s\n' "$ZRODLO" > "$DOCELOWY.tmp/WYDANIE-ZRODLO"
+# Zawsze, także pusty: pusty plik mówi „drzewo czyste”, a brak pliku nie mówiłby nic.
+if grep -qx 'commit=brak' <<<"$ZRODLO"; then
+  : > "$DOCELOWY.tmp/WYDANIE-ZMIANY"
+else
+  git status --porcelain > "$DOCELOWY.tmp/WYDANIE-ZMIANY" 2>/dev/null || : > "$DOCELOWY.tmp/WYDANIE-ZMIANY"
+fi
 date -Is > "$DOCELOWY.tmp/WYDANIE-DATA"
 mv "$DOCELOWY.tmp" "$DOCELOWY"
 
