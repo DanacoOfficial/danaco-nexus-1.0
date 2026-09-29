@@ -16,6 +16,7 @@ Environment=LD_LIBRARY_PATH=@PROGRAMY_POSTGRESQL@/usr/lib/x86_64-linux-gnu
 ExecStart=@PROGRAMY_POSTGRESQL@/usr/lib/postgresql/18/bin/postgres -D ${PGDATA} \
     -c port=5433 -c listen_addresses= -c unix_socket_directories=@PRODUKCJA_DANE@/run \
     -c hba_file=@KONFIGURACJA_USLUG@/postgres/pg_hba.conf \
+    -c ident_file=@KONFIGURACJA_USLUG@/postgres/pg_ident.conf \
     -c shared_buffers=512MB -c max_connections=80
 ExecReload=/bin/kill -HUP $MAINPID
 KillMode=mixed
