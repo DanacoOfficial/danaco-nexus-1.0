@@ -26,6 +26,7 @@ from sqlalchemy.exc import IntegrityError
 
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, utcnow
+from nexus.logging_setup import bez_adresow, maskuj_adres
 from nexus.mail import ZRODLO_NEXUS, MailConfig, MailError, load_accounts, save_accounts
 from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
 from nexus.skrzynki.adresy import BladNazwy, alternatywy, nazwa_skrzynki, propozycja
@@ -52,6 +53,15 @@ KOMUNIKAT_ZAMKNIETE = "Zakładanie skrzynek w domenie Nexusa jest jeszcze zamkni
 
 # Jedno zakładanie naraz dla konta: dwa równoległe żądania mogłyby przekroczyć limit planu.
 _blokady: dict[uuid.UUID, asyncio.Lock] = {}
+
+
+def do_dziennika(skrzynka: Skrzynka) -> str:
+    """Skrzynka we wpisie dziennika: identyfikator rekordu i adres zamaskowany (``j***@domena``).
+
+    Pełny adres to dane osobowe właściciela skrzynki; do odnalezienia rekordu wystarcza
+    identyfikator (``poczta_skrzynki.id``).
+    """
+    return f"{skrzynka.id} ({maskuj_adres(skrzynka.adres)})"
 
 
 class BladSkrzynki(Exception):
@@ -279,7 +289,7 @@ async def odswiez_uzycie(database: Database, klient: KlientSerweraPoczty, owner:
         try:
             konto = await klient.konto(skrzynka.stalwart_id)
         except BladSerweraPoczty as blad:
-            logger.warning("Nie zmierzono skrzynki %s: %s", skrzynka.adres, blad)
+            logger.warning("Nie zmierzono skrzynki %s: %s", do_dziennika(skrzynka), bez_adresow(blad))
             return
         if konto is not None:
             await zapisz_pomiar(database, skrzynka.id, konto)
@@ -402,7 +412,9 @@ async def _po_nieudanym_zalozeniu(
     await _usun_wiersz(database, skrzynka.id)
     if blad.rodzaj in ISTNIEJE:
         return BladSkrzynki(f"Adres {skrzynka.adres} jest już zajęty. Wybierz inną nazwę.", 409)
-    logger.warning("Serwer poczty nie założył skrzynki %s: %s", skrzynka.adres, blad)
+    logger.warning(
+        "Serwer poczty nie założył skrzynki %s: %s", do_dziennika(skrzynka), bez_adresow(blad)
+    )
     return BladSkrzynki("Serwer poczty nie założył skrzynki. Spróbuj ponownie później.", 502)
 
 
@@ -453,13 +465,21 @@ async def zaloz(
                 podepnij_w_poczcie, settings, ustawienia, owner, adres, haslo, nazwa_konta
             )
         except (OSError, MailError) as blad:
-            logger.error("Skrzynka %s bez wpisu w module Poczta — cofam założenie: %s", adres, blad)
+            logger.error(
+                "Skrzynka %s bez wpisu w module Poczta — cofam założenie: %s",
+                do_dziennika(skrzynka),
+                bez_adresow(blad),
+            )
             try:
                 await klient.usun_konto(stalwart_id)
             except BladSerweraPoczty as blad_serwera:
                 # Konto zostało na serwerze i przyjmuje pocztę, a hasła nikt nie zna. Wiersz
                 # „zakladana” zostaje, żeby uzgodnienie (``_dokoncz_zakladanie``) je skasowało.
-                logger.error("Nie udało się cofnąć konta %s na serwerze poczty: %s", adres, blad_serwera)
+                logger.error(
+                    "Nie udało się cofnąć konta %s na serwerze poczty: %s",
+                    do_dziennika(skrzynka),
+                    bez_adresow(blad_serwera),
+                )
                 async with database.session() as session:
                     zostaje = await session.get(Skrzynka, skrzynka.id)
                     if zostaje is not None:
@@ -481,14 +501,16 @@ async def zaloz(
         await asyncio.to_thread(dostarcz_powitanie, settings, konto, ustawienia.karencja_dni)
     except (OSError, MailError) as blad:
         # Skrzynka działa; ten sam tekst o końcówce adresu pokazuje interfejs po założeniu.
-        logger.warning("Skrzynka %s bez wiadomości powitalnej: %s", adres, blad)
+        logger.warning("Skrzynka %s bez wiadomości powitalnej: %s", do_dziennika(rekord), bez_adresow(blad))
     try:
         if await wyrownaj_liste_nowych(ustawienia, database, klient, rekord, teraz):
             await klient.przeladuj_listy()
     except BladSerweraPoczty as blad:
         # Skrzynka działa; wpis na liście nowych dopisze uzgodnienie.
-        logger.warning("Skrzynka %s bez wpisu na liście nowych skrzynek: %s", adres, blad)
-    logger.info("Założono skrzynkę %s dla konta %s.", adres, owner)
+        logger.warning(
+            "Skrzynka %s bez wpisu na liście nowych skrzynek: %s", do_dziennika(rekord), bez_adresow(blad)
+        )
+    logger.info("Założono skrzynkę %s dla konta %s.", do_dziennika(rekord), owner)
     return rekord
 
 
@@ -536,7 +558,9 @@ async def utworz_haslo_aplikacji(
     try:
         nowe = await klient.utworz_haslo_aplikacji(skrzynka.adres, haslo_skrzynki, etykieta)
     except BladSerweraPoczty as blad:
-        logger.warning("Serwer poczty nie założył hasła aplikacji dla %s: %s", skrzynka.adres, blad)
+        logger.warning(
+            "Serwer poczty nie założył hasła aplikacji dla %s: %s", do_dziennika(skrzynka), bez_adresow(blad)
+        )
         raise BladSkrzynki(
             "Serwer poczty nie założył hasła aplikacji. Spróbuj ponownie później.", 502
         ) from blad
@@ -564,7 +588,9 @@ async def odwolaj_haslo_aplikacji(
     try:
         await klient.odwolaj_haslo_aplikacji(skrzynka.adres, haslo_skrzynki, rekord.stalwart_id)
     except BladSerweraPoczty as blad:
-        logger.warning("Serwer poczty nie odwołał hasła aplikacji %s: %s", skrzynka.adres, blad)
+        logger.warning(
+            "Serwer poczty nie odwołał hasła aplikacji %s: %s", do_dziennika(skrzynka), bez_adresow(blad)
+        )
         raise BladSkrzynki("Serwer poczty nie odwołał hasła. Spróbuj ponownie później.", 502) from blad
     async with database.session() as session:
         await session.execute(delete(HasloAplikacji).where(HasloAplikacji.id == rekord.id))
@@ -617,7 +643,7 @@ async def dokoncz_usuwanie(
     async with database.session() as session:
         await session.execute(delete(HasloAplikacji).where(HasloAplikacji.skrzynka_id == skrzynka.id))
         await session.execute(delete(Skrzynka).where(Skrzynka.id == skrzynka.id))
-    logger.info("Usunięto skrzynkę %s konta %s.", skrzynka.adres, skrzynka.owner_id)
+    logger.info("Usunięto skrzynkę %s konta %s.", do_dziennika(skrzynka), skrzynka.owner_id)
     return lista
 
 
@@ -638,7 +664,9 @@ async def usun_teraz(
         if await dokoncz_usuwanie(settings, ustawienia, database, klient, rekord):
             await klient.przeladuj_listy()
     except (BladSerweraPoczty, OSError, MailError) as blad:
-        logger.warning("Usuwanie skrzynki %s dokończy uzgodnienie: %s", rekord.adres, blad)
+        logger.warning(
+            "Usuwanie skrzynki %s dokończy uzgodnienie: %s", do_dziennika(rekord), bez_adresow(blad)
+        )
         async with database.session() as session:
             zapisany = await session.get(Skrzynka, rekord.id)
             if zapisany is not None:

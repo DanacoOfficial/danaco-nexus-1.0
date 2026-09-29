@@ -12,6 +12,8 @@ export interface LimityPlanu {
   konta: number;
   /** Przestrzeń konta w MB — podaje ją stan subskrypcji (limity stosowane), a nie cennik. */
   przestrzen_mb?: number;
+  /** Ile stron konto może mieć opublikowanych naraz; -1 — bez limitu (bramka publikacji wyłączona). */
+  strony?: number;
 }
 
 /** Co obejmuje okres próbny: te same liczby, które serwer egzekwuje przez te dni. */
@@ -42,6 +44,8 @@ export interface PlanInfo {
   przestrzen_mb: number;
   /** Ile skrzynek pocztowych obejmuje plan (0 = poczta poza planem). */
   skrzynki_poczty: number;
+  /** Ile stron wolno mieć opublikowanych naraz; -1 albo brak — bez limitu (bramka wyłączona). */
+  strony?: number;
   wersjonowanie: boolean;
   synchronizacja: boolean;
   limity: LimityPlanu;
@@ -162,6 +166,8 @@ export interface KredytyInfo {
   zuzycie: number;
   stan: "w_porzadku" | "konczy_sie" | "wyczerpany";
   wyczerpane: boolean;
+  /** Konto bez żadnego przydziału: dostęp startowy przyjdzie z pierwszym zadaniem. */
+  start_dostepny?: boolean;
   historia: ZdarzenieDostepu[];
   doladowanie: WarunkiDoladowania;
   /** Członek opłaconej grupy: pasek pokazuje wspólny zakres pracy, który przedłuża założyciel. */
@@ -394,6 +400,13 @@ export function opisZakresuPracy(plan: PlanInfo): string {
         ? "Codzienna praca z Nexusem"
         : "Praca od czasu do czasu";
   return `${ile} · ${zadania}`;
+}
+
+/** Publikacja stron w planie („do 5 stron naraz”); pusty tekst, gdy limitu nie ma (bramka wyłączona). */
+export function opisPublikacjiStron(strony: number | undefined): string {
+  if (typeof strony !== "number" || strony < 0) return "";
+  if (strony === 0) return "Strony WWW bez publikacji — szkic z podglądem";
+  return `Publikacja do ${strony} ${strony === 1 ? "strony" : "stron"} naraz`;
 }
 
 /** „jedno zadanie naraz”, „4 zadania naraz”, „8 zadań naraz” — liczebnik w polskiej odmianie. */

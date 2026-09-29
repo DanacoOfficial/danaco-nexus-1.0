@@ -317,7 +317,8 @@ def test_nadawca_dziennika_nie_zapisuje_tresci(caplog: pytest.LogCaptureFixture)
     wiadomosc = korespondencja.zbuduj("reset-hasla", portal(), **przyklady("reset-hasla"))
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
         poczta_portalu.NadawcaDoDziennika().wyslij("anna.kowalska@example.com", wiadomosc)
-    assert "anna.kowalska@example.com" in caplog.text and "reset-hasla" in caplog.text
+    assert "a***@example.com" in caplog.text and "reset-hasla" in caplog.text
+    assert "anna.kowalska@example.com" not in caplog.text
     assert "token=" not in caplog.text and "Pr2yk4ad" not in caplog.text
 
 
@@ -413,7 +414,8 @@ async def test_kolejka_bez_poczty_trafia_do_dziennika_bez_tresci(
         assert await kolejka_poczty.wyslij_oczekujace(settings_portalu, baza) == {STAN_DZIENNIK: 1}
     [wiersz] = await wiersze(baza)
     assert (wiersz.stan, wiersz.zmienne) == (STAN_DZIENNIK, {})
-    assert "ola@example.com" in caplog.text and "zaproszenie=" not in caplog.text
+    assert "o***@example.com" in caplog.text and "zaproszenie=" not in caplog.text
+    assert "ola@example.com" not in caplog.text
 
 
 async def test_zle_zmienne_koncza_sie_bledem_bez_ponowien(

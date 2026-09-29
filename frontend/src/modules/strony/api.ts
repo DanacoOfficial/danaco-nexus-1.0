@@ -19,6 +19,8 @@ export interface Site {
   published_at: string | null;
   published_version: string | null;
   publish_request: { requested_at: string; note: string } | null;
+  /** Termin wycofania publikacji ponad limit planu (plan wygasł albo zmienił się na niższy). */
+  wycofanie_po?: string | null;
   conversation_id: string | null;
   versions: SiteVersion[];
   public_url: string;
@@ -36,6 +38,24 @@ export interface SiteDetail extends Site {
 }
 
 const base = (address: string) => `/api/strony/${encodeURIComponent(address)}`;
+
+/** Ile stron plan konta pozwala mieć opublikowanych naraz (`limit` = null — bez limitu). */
+export interface StanPublikacji {
+  limit: number | null;
+  opublikowane: number;
+  probny: boolean;
+}
+
+/** Zdanie o limicie publikacji dla listy stron; pusty tekst, gdy limitu nie ma. */
+export function opisLimituPublikacji(stan: StanPublikacji | null): string {
+  if (!stan || typeof stan.limit !== "number") return "";
+  if (stan.limit <= 0) {
+    return stan.probny
+      ? "Publikacja stron jest dostępna w opłaconym planie — w okresie próbnym strona zostaje szkicem z podglądem."
+      : "Twój plan nie obejmuje publikacji stron — strona zostaje szkicem z podglądem.";
+  }
+  return `Opublikowane strony: ${stan.opublikowane} z ${stan.limit} w Twoim planie.`;
+}
 
 export interface Preset {
   preset: string;
@@ -67,6 +87,7 @@ export const sitesApi = {
   list: () => requestJson<Site[]>("GET", "/api/strony"),
   /** Presety branżowe zestawu Danaco Web Kit — gotowe układy na start. */
   kit: () => requestJson<KatalogKitu>("GET", "/api/strony/kit"),
+  publikacja: () => requestJson<StanPublikacji>("GET", "/api/strony/_publikacja"),
   create: (title: string, description: string, address?: string) =>
     requestJson<Site>("POST", "/api/strony", { title, description, address: address || null }),
   get: (address: string) => requestJson<SiteDetail>("GET", base(address)),

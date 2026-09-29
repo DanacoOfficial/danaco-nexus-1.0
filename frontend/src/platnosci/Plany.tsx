@@ -12,6 +12,7 @@ import {
   kwota,
   opisOkresu,
   opisOkresuProbnego,
+  opisPublikacjiStron,
   oszczednoscRoczna,
   planBiezacy,
   platnosciApi,
@@ -125,6 +126,9 @@ function Karta({
           Różnicę między planami widać po tym, ile pracy się nimi wykona. */}
       <p className="mt-5 text-sm text-muted">{opisZakresuPracy(plan)}</p>
       <p className="mt-1 text-xs text-muted">Plik do {plan.limity.plik_mb} MB</p>
+      {opisPublikacjiStron(plan.strony) && (
+        <p className="mt-1 text-xs text-muted">{opisPublikacjiStron(plan.strony)}</p>
+      )}
       {!grupa && (
         <>
           {opisOkresuProbnego(plan) && !biezacy && (

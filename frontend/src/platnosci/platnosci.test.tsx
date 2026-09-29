@@ -10,6 +10,7 @@ import {
   kwota,
   opisOkresu,
   opisOkresuProbnego,
+  opisPublikacjiStron,
   oszczednoscRoczna,
   planBiezacy,
   platnosciApi,
@@ -149,6 +150,14 @@ const FAKTURA_OTWARTA: FakturaInfo = {
 };
 
 describe("pomocnicze funkcje sprzedaży", () => {
+  it("opisuje publikację stron w planie tylko przy włączonym limicie", () => {
+    expect(opisPublikacjiStron(undefined)).toBe("");
+    expect(opisPublikacjiStron(-1)).toBe("");
+    expect(opisPublikacjiStron(0)).toBe("Strony WWW bez publikacji — szkic z podglądem");
+    expect(opisPublikacjiStron(1)).toBe("Publikacja do 1 strony naraz");
+    expect(opisPublikacjiStron(5)).toBe("Publikacja do 5 stron naraz");
+  });
+
   it("zapisuje kwoty w złotych bez zbędnej końcówki", () => {
     // Intl rozdziela liczbę i walutę spacją nierozdzielającą – porównujemy po jej zamianie.
     const zwykle = (wartosc: number) => kwota(wartosc).replace(/ /g, " ");
@@ -435,6 +444,31 @@ describe("wykorzystanie dostępu", () => {
     for (const zl of ["20", "50", "100", "150", "200"]) {
       expect(screen.getByRole("button", { name: new RegExp(`^${zl}(,00)?\\s*zł$`) })).toBeTruthy();
     }
+  });
+
+  it("świeże konto widzi zaproszenie do pierwszego zadania, nie wyczerpanie", async () => {
+    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue({
+      ...DOSTEP,
+      stan: "w_porzadku",
+      zuzycie: 0,
+      start_dostepny: true,
+    });
+    const { container } = render(<Kredyty />);
+    expect(await screen.findByText(/Zacznij od pierwszego zadania/)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/wyczerpał/);
+  });
+
+  it("po zużyciu przydziału mówi o wyczerpaniu", async () => {
+    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue({
+      ...DOSTEP,
+      stan: "wyczerpany",
+      wyczerpane: true,
+      zuzycie: 1,
+      start_dostepny: false,
+    });
+    render(<Kredyty />);
+    expect(await screen.findByText(/Dostęp w tym okresie się wyczerpał/)).toBeTruthy();
+    expect(screen.queryByText(/Zacznij od pierwszego zadania/)).toBeNull();
   });
 
   it("bez uruchomionej sprzedaży mówi wprost, że przedłużenie będzie możliwe później", async () => {

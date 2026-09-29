@@ -34,6 +34,7 @@ from sqlalchemy import delete, select
 
 from nexus.config import Settings
 from nexus.db import Database, utcnow
+from nexus.logging_setup import bez_adresow
 from nexus.mail import MailError
 from nexus.platnosci.uprawnienia import Limity, limity_uzytkownika
 from nexus.skrzynki import uslugi
@@ -70,7 +71,7 @@ async def eksportuj_skrzynke(settings: Settings, database: Database, skrzynka: S
     if konto is None:
         raise uslugi.BladSkrzynki(f"Skrzynka {skrzynka.adres} nie ma wpisu w module Poczta.", 409)
     plik = await eksportuj(settings, database, skrzynka, konto)
-    logger.info("Wyeksportowano skrzynkę %s do pliku %s.", skrzynka.adres, plik)
+    logger.info("Wyeksportowano skrzynkę %s do pliku %s.", uslugi.do_dziennika(skrzynka), plik)
     return plik
 
 
@@ -107,7 +108,7 @@ async def _dokoncz_zakladanie(
         await asyncio.to_thread(uslugi.odepnij_z_poczty, settings, skrzynka.owner_id, skrzynka.adres)
     async with database.session() as session:
         await session.execute(delete(Skrzynka).where(Skrzynka.id == skrzynka.id))
-    logger.warning("Cofnięto niedokończone założenie skrzynki %s.", skrzynka.adres)
+    logger.warning("Cofnięto niedokończone założenie skrzynki %s.", uslugi.do_dziennika(skrzynka))
     wynik["cofniete"] += 1
     return False
 
@@ -144,7 +145,9 @@ async def _uzgodnij_skrzynke(
             await klient.wstrzymaj(skrzynka.stalwart_id)
             if stan == STAN_CZYNNA:
                 wynik["wstrzymane"] += 1
-                logger.info("Wstrzymano skrzynkę %s — plan konta jej nie obejmuje.", skrzynka.adres)
+                logger.info(
+                    "Wstrzymano skrzynkę %s — plan konta jej nie obejmuje.", uslugi.do_dziennika(skrzynka)
+                )
             stan, wstrzymana_at = STAN_WSTRZYMANA, wstrzymana_at or teraz
         limit = konto.limit_bajtow
     await _zapisz(
@@ -189,7 +192,11 @@ async def _po_karencji(
         except _BLEDY as blad:
             if teraz < karencja + timedelta(days=ustawienia.zapas_eksportu_dni):
                 raise
-            logger.error("Skrzynka %s: eksport się nie udał, kasuję po terminie: %s", skrzynka.adres, blad)
+            logger.error(
+                "Skrzynka %s: eksport się nie udał, kasuję po terminie: %s",
+                uslugi.do_dziennika(skrzynka),
+                bez_adresow(blad),
+            )
     rekord = await uslugi.oznacz_do_usuniecia(database, skrzynka.id)
     if rekord is None:
         return False
@@ -243,7 +250,7 @@ async def uzgodnij(
                 settings, ustawienia, database, klient, skrzynka, limity_kont[owner], uprawniona, teraz, wynik
             )
         except _BLEDY as blad:
-            logger.warning("Uzgodnienie skrzynki %s: %s", skrzynka.adres, blad)
+            logger.warning("Uzgodnienie skrzynki %s: %s", uslugi.do_dziennika(skrzynka), bez_adresow(blad))
             await _zapisz(database, skrzynka.id, blad=str(blad)[:500])
             wynik["bledy"] += 1
             # Błąd po zdjęciu adresu z listy (np. eksport po karencji) gubi wynik „lista się
@@ -255,7 +262,7 @@ async def uzgodnij(
         try:
             await klient.przeladuj_listy()
         except BladSerweraPoczty as blad:
-            logger.warning("Nie przeładowano list wyszukiwania serwera poczty: %s", blad)
+            logger.warning("Nie przeładowano list wyszukiwania serwera poczty: %s", bez_adresow(blad))
             wynik["bledy"] += 1
     return dict(wynik)
 
@@ -281,7 +288,11 @@ async def wykonaj_zlecone_eksporty(settings: Settings, database: Database) -> in
             await eksportuj_skrzynke(settings, database, skrzynka)
             udane += 1
         except _BLEDY as blad:
-            logger.warning("Zlecony eksport skrzynki %s nie powiódł się: %s", skrzynka.adres, blad)
+            logger.warning(
+                "Zlecony eksport skrzynki %s nie powiódł się: %s",
+                uslugi.do_dziennika(skrzynka),
+                bez_adresow(blad),
+            )
             await _zapisz(database, skrzynka.id, eksport_zlecony_at=None, blad=f"eksport: {blad}"[:500])
     return udane
 
