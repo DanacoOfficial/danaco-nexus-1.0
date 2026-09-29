@@ -8,7 +8,7 @@ w środowisku uruchomieniowym.
 Zapis zmiennych zbiorczych: ``CENY`` to „pro:miesiac=price_…;pro:rok=price_…”, a ``KWOTY``
 to kwoty brutto w groszach, np. „pro:miesiac=4900;pro:rok=49000”. Cena miejsca planu z opłatą
 za użytkownika (Grupa) idzie w ``CENY`` pod kluczem „miejsca:<okres>”. Klucz „pakiet:<kod>”
-jest pomijany z ostrzeżeniem w dzienniku — pakiety kredytów wycofano 28.09.2026.
+jest pomijany z ostrzeżeniem w dzienniku — pakietów kredytów nie ma w sprzedaży.
 Klucz tajny konta
 (``sk_…``) i sekret podpisu webhooka (``whsec_…``) podaje się wprost albo w pliku
 o uprawnieniach 600, wskazanym zmienną ``*_PLIK``; plik ma pierwszeństwo. Pusta
@@ -32,7 +32,7 @@ OKRESY = ("miesiac", "rok")
 #: Pierwszy człon klucza cennika dla ceny miejsca (użytkownika) w planie Grupa. Nie jest planem,
 #: więc ``plan_dla_ceny`` go pomija.
 RODZAJ_MIEJSC = "miejsca"
-#: Pierwszy człon klucza pakietów kredytów, wycofanych 28.09.2026. Parser cennika pomija takie
+#: Pierwszy człon klucza wycofanych pakietów kredytów. Parser cennika pomija takie
 #: pozycje z ostrzeżeniem, więc stary wpis w środowisku nie wystawi już żadnej ceny.
 RODZAJ_WYCOFANYCH_PAKIETOW = "pakiet"
 API_URL = "https://api.stripe.com/v1"
