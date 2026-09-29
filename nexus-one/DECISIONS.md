@@ -4,3 +4,19 @@ Pełne ADR w formacie MADR: `docs/adr/`.
 
 | ADR | Tytuł | Streszczenie | Status |
 |---|---|---|---|
+| [0001](docs/adr/0001-chromium-overlay-model.md) | Model forka Chromium: nakładka (łatki + nadpisania) na przypiętą wersję | Przeglądarka jako nakładka (łatki, nadpisania, `//nexus`) na przypiętą wersję Chromium zamiast kopii drzewa. | zaakceptowana |
+| [0002](docs/adr/0002-browser-ui-views-and-webui-lit.md) | Interfejs przeglądarki: rama natywna w Views, strony wewnętrzne jako WebUI (Lit + Mojo) | Rama natywna w Views (C++), strony wewnętrzne jako WebUI Lit + Mojo, kolory z tokenów przez mikser. | zaakceptowana |
+| [0003](docs/adr/0003-no-electron.md) | Electron nie jest używany | Electron nie jest używany — każda funkcja ma odpowiednik w Chromium. | zaakceptowana |
+| [0004](docs/adr/0004-web-portals-react-tailwind.md) | Portale webowe: React + Tailwind CSS na wspólnych tokenach | Portale jako statyczne SPA React + Tailwind na zmiennych CSS z tokenów. | zaakceptowana |
+| [0005](docs/adr/0005-sync-protocol-server.md) | Synchronizacja: serwer protokołu Chromium Sync z szyfrowaniem E2E danych wrażliwych | Serwer protokołu Chromium Sync; hasła i dane wrażliwe szyfrowane E2E kluczem Nigori klienta. | zaakceptowana |
+| [0006](docs/adr/0006-backend-nestjs-postgres-redis.md) | Backend: NestJS, PostgreSQL, Redis (Valkey), bezstanowe kontenery, gotowość multi-region | NestJS/Fastify, Drizzle, PostgreSQL 18, Valkey 9, zod, pino, OpenTelemetry; region jako parametr. | zaakceptowana |
+| [0007](docs/adr/0007-updater.md) | Nexus Updater: Omaha 4 (`//chrome/updater`) na Windows i macOS, repozytoria APT/RPM na Linux | `//chrome/updater` (Omaha 4, CUP) na Windows i macOS, APT/RPM z GPG na Linux. | zaakceptowana |
+| [0008](docs/adr/0008-extensions-mv3-cws.md) | Rozszerzenia: pełna zgodność z Manifest V3 i instalacja z Chrome Web Store | Pełna zgodność MV3 i instalacja z Chrome Web Store (jedyny zachowany kontakt z Google obok CRLSet). | zaakceptowana |
+| [0009](docs/adr/0009-assistant-naming.md) | Nazwa „Nexus Copilot” — identyfikatory techniczne `assistant` | Identyfikatory techniczne `assistant`; nazwa „Nexus Copilot” tylko w zasobach tekstowych. | zaakceptowana |
+| [0010](docs/adr/0010-no-google-services.md) | Brak kluczy Google API i usług Google | Brak kluczy Google API; Sync, metryki, tłumaczenie, Safe Browsing, wyszukiwarka domyślna zastąpione lub wyłączone. | zaakceptowana |
+| [0011](docs/adr/0011-nexus-url-scheme.md) | Schemat `nexus://` dla stron wewnętrznych | `nexus://` jako alias wyświetlania `chrome://` (wzorzec Edge/Brave). | zaakceptowana |
+| [0012](docs/adr/0012-sync-module-placement.md) | Serwer Sync jako moduł `nexus-account`, wdrażany jako osobny proces | Serwer Sync jako moduł `nexus-account` z osobnym punktem wejścia i Deploymentem. | zaakceptowana |
+| [0013](docs/adr/0013-custom-sync-types.md) | Własne typy synchronizacji: kolekcje i workspace'y | Kolekcje i workspace'y jako własne typy Sync w polach `EntitySpecifics` z zakresu fork. | zaakceptowana |
+| [0014](docs/adr/0014-proprietary-codecs-widevine.md) | Widevine i kodeki własnościowe: domyślnie wyłączone, włączane flagami GN | Kodeki własnościowe i Widevine wyłączone domyślnie; flagi GN i procedura włączenia. | zaakceptowana |
+| [0015](docs/adr/0015-auth-tokens.md) | Tokeny: JWT EdDSA z JWKS, refresh token z rotacją i wykrywaniem ponownego użycia | JWT EdDSA z JWKS i rotacją kluczy; refresh token z rotacją i wykrywaniem ponownego użycia. | zaakceptowana |
+| [0016](docs/adr/0016-local-stack-without-containers.md) | Testy integracyjne: Testcontainers z natywnym zapleczem zastępczym | Testcontainers z natywnym zapleczem zastępczym (PostgreSQL, Valkey, S3) przy braku Dockera. | zaakceptowana |
