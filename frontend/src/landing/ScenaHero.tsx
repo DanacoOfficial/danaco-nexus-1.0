@@ -20,9 +20,28 @@ import { ograniczonyRuch, useOdtwarzajWWidoku } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { HeroMock } from "./HeroMock";
 
-const NAGRANIE = "/ruch/start/uruchomienie-komputer-ciemny";
+// Dwa nagrania tej samej sceny: ciemne (domyślne – motyw gościa jest zawsze ciemny, decyzja 2.7)
+// i jasne dla wracającego użytkownika, który w aplikacji wybrał motyw jasny albo systemowy.
+const NAGRANIE_CIEMNE = "/ruch/start/uruchomienie-komputer-ciemny";
+const NAGRANIE_JASNE = "/ruch/start/uruchomienie-komputer-jasny";
+
+const motywJasny = () => !document.documentElement.classList.contains("dark");
+
+/** Motyw strony z klasy `dark` na korzeniu dokumentu. Pierwszy render (także serwerowy)
+ zawsze ciemny, żeby hydratacja zgadzała się z prerenderem; jasny dochodzi w efekcie. */
+function useMotywJasny(): boolean {
+  const [jasny, setJasny] = useState(false);
+  useEffect(() => {
+    setJasny(motywJasny());
+    const obserwator = new MutationObserver(() => setJasny(motywJasny()));
+    obserwator.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => obserwator.disconnect();
+  }, []);
+  return jasny;
+}
 
 export function ScenaHero() {
+  const nagranie = useMotywJasny() ? NAGRANIE_JASNE : NAGRANIE_CIEMNE;
   const [bezRuchu, setBezRuchu] = useState(true);
   const [awaria, setAwaria] = useState(false);
   const [powiekszona, setPowiekszona] = useState(false);
@@ -33,12 +52,13 @@ export function ScenaHero() {
 
   // Scena chodzi w pętli, bo pokazuje produkt — ale tylko wtedy, gdy ktoś na nią patrzy
   // i nie poprosił o ciszę przyciskiem.
-  useOdtwarzajWWidoku(wideo, [bezRuchu, awaria, powiekszona, wstrzymane], wstrzymane);
+  useOdtwarzajWWidoku(wideo, [bezRuchu, awaria, powiekszona, wstrzymane, nagranie], wstrzymane);
 
   if (bezRuchu || awaria) return <HeroMock />;
 
   const film = (klasa: string) => (
     <video
+      key={nagranie}
       ref={wideo}
       className={klasa}
       muted
@@ -46,13 +66,13 @@ export function ScenaHero() {
       playsInline
       autoPlay={!wstrzymane}
       preload="metadata"
-      poster={`${NAGRANIE}.png`}
+      poster={`${nagranie}.png`}
       aria-hidden="true"
       onError={() => setAwaria(true)}
       onLoadedData={(zdarzenie) => odtworz(zdarzenie.currentTarget)}
     >
-      <source src={`${NAGRANIE}.webm`} type="video/webm" />
-      <source src={`${NAGRANIE}.mp4`} type="video/mp4" />
+      <source src={`${nagranie}.webm`} type="video/webm" />
+      <source src={`${nagranie}.mp4`} type="video/mp4" />
     </video>
   );
 
