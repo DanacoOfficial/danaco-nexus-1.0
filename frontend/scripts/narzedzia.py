@@ -7,6 +7,11 @@ tego, które istnieje. Opis narzędzia bierzemy wprost z rejestru; przypisanie d
 i przykład użycia są tu, bo rejestr ich nie zna.
 
 Uruchamiane razem z `zasoby.py` przed `dev`, `build` i `test`.
+
+Liczba programów serwera (`LICZBA_PROGRAMOW`) zależy od katalogu serwera, a nie od kodu, i zmienia
+się niezależnie od commitów. Wydanie ma nieść liczbę z historii zmian — bramka wydań odmawia, gdy
+budowa zmieniła plik śledzony — więc skrypt zostawia liczbę zapisaną w pliku i tylko ostrzega,
+że katalog serwera ma inną. Odświeżenie: `npm run narzedzia -- --odswiez-programy`, potem commit.
 """
 
 from __future__ import annotations
@@ -498,6 +503,16 @@ def pierwsze_zdanie(opis: str) -> str:
     return tekst
 
 
+def zapisana_liczba_programow(cel: Path) -> int | None:
+    """`LICZBA_PROGRAMOW` z istniejącego pliku katalogu albo None, gdy pliku lub wpisu nie ma."""
+    try:
+        tekst = cel.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    dopasowanie = re.search(r"^export const LICZBA_PROGRAMOW = (\d+);$", tekst, re.MULTILINE)
+    return int(dopasowanie.group(1)) if dopasowanie else None
+
+
 def main() -> int:
     from nexus.tools import registry
 
@@ -541,12 +556,24 @@ def main() -> int:
         for klucz, tytul, opis, nazwy in DZIEDZINY
     ]
 
+    cel = REPO / "frontend" / "src" / "dane" / "narzedzia.ts"
     try:
         from nexus.programy_serwera import liczba_programow
 
-        programow = liczba_programow()
+        na_serwerze = liczba_programow()
     except Exception:  # noqa: BLE001 - budowa bez katalogu serwera zostaje przy przybliżeniu
-        programow = 0
+        na_serwerze = 0
+    zapisana = zapisana_liczba_programow(cel)
+    if "--odswiez-programy" in sys.argv[1:] or zapisana is None:
+        programow = na_serwerze or 500
+    else:
+        programow = zapisana
+        if na_serwerze and na_serwerze != zapisana:
+            print(
+                f"katalog narzędzi: katalog serwera ma {na_serwerze} programów, zapisane jest {zapisana} — "
+                "odśwież: npm run narzedzia -- --odswiez-programy i zatwierdź",
+                file=sys.stderr,
+            )
     tresc = (
         "// Katalog narzędzi agenta. Wynik frontend/scripts/narzedzia.py — nie edytować ręcznie.\n"
         "// Źródło prawdy: rejestr backend/nexus/tools (narzędzia, które widzi agent) i możliwości,\n"
@@ -557,9 +584,8 @@ def main() -> int:
         f"/** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */\n"
         f"export const LICZBA_NARZEDZI = {len(opisy) + len(programowe)};\n"
         f"/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */\n"
-        f"export const LICZBA_PROGRAMOW = {programow or 500};\n"
+        f"export const LICZBA_PROGRAMOW = {programow};\n"
     )
-    cel = REPO / "frontend" / "src" / "dane" / "narzedzia.ts"
     cel.parent.mkdir(parents=True, exist_ok=True)
     cel.write_text(tresc, encoding="utf-8")
     print(

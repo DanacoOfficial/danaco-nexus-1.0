@@ -10,17 +10,24 @@ którymi operator zakłada je na produkcji (``nexus-cli lejek widoki``): na SQLi
 from __future__ import annotations
 
 import asyncio
+import importlib.util
+import json
 import os
 import re
+import sys
 import uuid
 from collections.abc import AsyncIterator
 from datetime import timedelta
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select, text
+from sqlalchemy import make_url, select, text
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import create_async_engine
 from test_api import HEADERS, client, set_password, settings  # noqa: F401
 from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto
 from test_portal import zarejestruj
@@ -39,6 +46,18 @@ from nexus.platnosci.kredyty import RuchKredytow
 from nexus.platnosci.model import Faktura, Subskrypcja
 from nexus.storage import FileStorage
 from nexus.tools.base import OutputFile
+
+
+def _pulpit() -> ModuleType:
+    """Skrypt pulpitu Metabase (tools/lejek/metabase_pulpit.py) jako moduł."""
+    skrypt = Path(__file__).resolve().parents[2] / "tools" / "lejek" / "metabase_pulpit.py"
+    spec = importlib.util.spec_from_file_location("lejek_metabase_pulpit", skrypt)
+    assert spec is not None and spec.loader is not None
+    modul = sys.modules.get(spec.name) or importlib.util.module_from_spec(spec)
+    if spec.name not in sys.modules:
+        sys.modules[spec.name] = modul
+        spec.loader.exec_module(modul)
+    return modul
 
 
 def _klucz(konto: uuid.UUID) -> str:
@@ -227,7 +246,93 @@ async def test_kazde_zdarzenie_trafia_do_widoku_klientow(baza: Database) -> None
 def test_polecenia_postgresql_zastepuja_widoki_bez_usuwania() -> None:
     polecenia = widoki.polecenia_sql(postgres=True)
     assert all(polecenie.startswith("CREATE OR REPLACE VIEW ") for polecenie in polecenia)
-    assert [polecenie.split()[4] for polecenie in polecenia] == list(widoki.NAZWY_WIDOKOW)
+    nazwy = [polecenie.split()[4] for polecenie in polecenia]
+    assert nazwy == [*widoki.NAZWY_WIDOKOW, *(nazwa for nazwa, _ in widoki.WIDOKI_POSTGRES)]
+
+
+# --- pulpit: widoki zestawień i rola tylko do odczytu (plan lejka S27) --------------------------
+
+
+def test_plik_widokow_zgodny_z_kodem() -> None:
+    """deploy/lejek/widoki.sql powstaje z kodu — ręczna zmiana pliku albo kodu bez drugiego jest błędem."""
+    plik = Path(__file__).resolve().parents[2] / "deploy" / "lejek" / "widoki.sql"
+    assert plik.read_text(encoding="utf-8") == widoki.plik_sql(), (
+        "odśwież plik: cd backend && python -m nexus.lejek.widoki > ../deploy/lejek/widoki.sql"
+    )
+    # Rola dostaje wyłącznie widoki klientów — nigdy tabel ani widoków z kontami testowymi.
+    nadanie = next(polecenie for polecenie in widoki.polecenia_roli() if polecenie.startswith("GRANT SELECT"))
+    assert "lejek_konta," not in nadanie and "lejek_zdarzenia_wszystkie" not in nadanie
+    with pytest.raises(ValueError):
+        widoki.polecenia_roli("rola; DROP TABLE portal_users")
+
+
+@pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_TEST_POSTGRES_URL")
+async def test_rola_pulpitu_czyta_tylko_widoki_klientow(baza: Database) -> None:
+    konta = await _scenariusz(baza)
+    await widoki.utworz_widoki(baza)
+    rola, haslo = f"lejek_proba_{uuid.uuid4().hex[:8]}", uuid.uuid4().hex
+    async with baza.engine.begin() as polaczenie:
+        for polecenie in widoki.polecenia_roli(rola):
+            await polaczenie.execute(text(polecenie))
+        await polaczenie.execute(text(f"ALTER ROLE {rola} PASSWORD '{haslo}'"))
+        reczny = (
+            await polaczenie.execute(
+                text("SELECT zdarzenie, count(DISTINCT konto) FROM lejek_zdarzenia_klientow GROUP BY 1")
+            )
+        ).all()
+    analityka = create_async_engine(make_url(POSTGRES_URL).set(username=rola, password=haslo))
+    try:
+        async with analityka.connect() as polaczenie:
+            for nazwa in widoki.WIDOKI_ANALITYKI:
+                await polaczenie.execute(text(f"SELECT count(*) FROM {nazwa}"))
+            # Te same liczby, co ręczny SELECT właściciela — pulpit nie widzi mniej ani więcej.
+            przez_role = (
+                await polaczenie.execute(
+                    text("SELECT zdarzenie, count(DISTINCT konto) FROM lejek_zdarzenia_klientow GROUP BY 1")
+                )
+            ).all()
+            assert sorted(przez_role) == sorted(reczny)
+            kohorta = (
+                await polaczenie.execute(
+                    text(
+                        "SELECT konta, pierwsze_zadanie, platnosc_udana FROM lejek_kohorty_tygodniowe "
+                        "WHERE rodzaj = 'zarejestrowane'"
+                    )
+                )
+            ).all()
+            assert [tuple(wiersz) for wiersz in kohorta] == [(1, 1, 1)]
+            przychod = (
+                await polaczenie.execute(text("SELECT sum(kwota_gr) FROM lejek_przychod_dzienny"))
+            ).scalar_one()
+            assert przychod == 4900
+            aktywacja = (
+                await polaczenie.execute(
+                    text("SELECT pierwsze_zadanie_at IS NOT NULL FROM lejek_aktywacja WHERE konto = :konto"),
+                    {"konto": _klucz(konta["gosc"])},
+                )
+            ).scalar_one()
+            assert aktywacja is True
+        for zakazane in (
+            "portal_users",
+            "lejek_konta",
+            "lejek_zdarzenia_wszystkie",
+            "platnosci_kredyty_ruchy",
+        ):
+            async with analityka.connect() as polaczenie:
+                with pytest.raises(DBAPIError, match="permission denied"):
+                    await polaczenie.execute(text(f"SELECT 1 FROM {zakazane} LIMIT 1"))
+        async with analityka.connect() as polaczenie:
+            with pytest.raises(DBAPIError, match="read-only"):
+                await polaczenie.execute(text("CREATE TEMPORARY TABLE proba (a int)"))
+        # Każde pytanie pulpitu Metabase działa na uprawnieniach roli pulpitu.
+        async with analityka.connect() as polaczenie:
+            for pytanie in _pulpit().PYTANIA:
+                await polaczenie.exec_driver_sql(pytanie.sql)
+    finally:
+        await analityka.dispose()
+        async with baza.engine.begin() as polaczenie:
+            await polaczenie.execute(text(f"DROP OWNED BY {rola}"))
+            await polaczenie.execute(text(f"DROP ROLE {rola}"))
 
 
 # --- konta testowe ----------------------------------------------------------------------------
@@ -413,6 +518,103 @@ async def _record_origin(ustawienia: Settings, plik: str) -> str:
     await database.close()
     assert rekord is not None
     return rekord.origin
+
+
+# --- pulpit Metabase --------------------------------------------------------------------------
+
+
+class AtrapaMetabase:
+    """Metabase w pamięci: sesja, połączenia z bazami, kolekcje, pytania i pulpity."""
+
+    def __init__(self) -> None:
+        self.bazy: list[dict[str, Any]] = [{"id": 1, "name": "Sample Database"}]
+        self.kolekcje: list[dict[str, Any]] = [{"id": "root", "name": "Our analytics"}]
+        self.karty: dict[int, dict[str, Any]] = {}
+        self.pulpity: dict[int, dict[str, Any]] = {}
+        self.nowe_bazy: list[dict[str, Any]] = []
+        self._numer = 100
+
+    def _id(self) -> int:
+        self._numer += 1
+        return self._numer
+
+    def __call__(self, zadanie: httpx.Request) -> httpx.Response:
+        sciezka, metoda = zadanie.url.path, zadanie.method
+        tresc = json.loads(zadanie.content) if zadanie.content else {}
+        if sciezka == "/api/session":
+            assert tresc == {"username": "admin@firma.pl", "password": "haslo-metabase"}
+            return httpx.Response(200, json={"id": "sesja-1"})
+        assert zadanie.headers.get("X-Metabase-Session") == "sesja-1"
+        if sciezka == "/api/database":
+            if metoda == "POST":
+                self.nowe_bazy.append(tresc)
+                self.bazy.append({"id": self._id(), "name": tresc["name"]})
+                return httpx.Response(200, json=self.bazy[-1])
+            return httpx.Response(200, json={"data": self.bazy, "total": len(self.bazy)})
+        if sciezka == "/api/collection":
+            if metoda == "POST":
+                self.kolekcje.append({"id": self._id(), "name": tresc["name"]})
+                return httpx.Response(200, json=self.kolekcje[-1])
+            return httpx.Response(200, json=self.kolekcje)
+        if sciezka.startswith("/api/collection/") and sciezka.endswith("/items"):
+            kolekcja = int(sciezka.split("/")[3])
+            rodzaj = zadanie.url.params["models"]
+            zbior = self.karty if rodzaj == "card" else self.pulpity
+            pozycje = [
+                {"id": numer, "name": dane["name"], "model": rodzaj}
+                for numer, dane in zbior.items()
+                if dane["collection_id"] == kolekcja
+            ]
+            return httpx.Response(200, json={"data": pozycje, "total": len(pozycje)})
+        if sciezka == "/api/card" and metoda == "POST":
+            numer = self._id()
+            self.karty[numer] = tresc
+            return httpx.Response(200, json={"id": numer, **tresc})
+        if sciezka.startswith("/api/card/") and metoda == "PUT":
+            self.karty[int(sciezka.rsplit("/", 1)[1])] = tresc
+            return httpx.Response(200, json=tresc)
+        if sciezka == "/api/dashboard" and metoda == "POST":
+            numer = self._id()
+            self.pulpity[numer] = {**tresc, "dashcards": []}
+            return httpx.Response(200, json={"id": numer})
+        if sciezka.startswith("/api/dashboard/") and metoda == "PUT":
+            self.pulpity[int(sciezka.rsplit("/", 1)[1])]["dashcards"] = tresc["dashcards"]
+            return httpx.Response(200, json={})
+        return httpx.Response(404, json={"message": "brak"})
+
+
+def test_pulpit_metabase_zakladany_i_aktualizowany_bez_duplikatow() -> None:
+    pulpit = _pulpit()
+    atrapa = AtrapaMetabase()
+    szczegoly = {
+        "host": "127.0.0.1",
+        "port": 5433,
+        "dbname": "nexus",
+        "user": "lejek_analityka",
+        "password": "x",
+    }
+    with httpx.Client(transport=httpx.MockTransport(atrapa), base_url="http://metabase") as klient:
+        pierwszy = pulpit.zbuduj(klient, "admin@firma.pl", "haslo-metabase", szczegoly, pulpit.BAZA)
+    with httpx.Client(transport=httpx.MockTransport(atrapa), base_url="http://metabase") as klient:
+        drugi = pulpit.zbuduj(klient, "admin@firma.pl", "haslo-metabase", None, pulpit.BAZA)
+    assert pierwszy == drugi and len(atrapa.pulpity) == 1
+    assert len(atrapa.nowe_bazy) == 1 and atrapa.nowe_bazy[0]["details"]["user"] == "lejek_analityka"
+    assert len(atrapa.karty) == len(pulpit.PYTANIA), "powtórzenie aktualizuje pytania, nie mnoży ich"
+    baza = next(pozycja["id"] for pozycja in atrapa.bazy if pozycja["name"] == pulpit.BAZA)
+    for karta in atrapa.karty.values():
+        assert karta["dataset_query"]["database"] == baza
+        assert karta["dataset_query"]["type"] == "native"
+        sql = karta["dataset_query"]["native"]["query"]
+        # Pytania czytają wyłącznie widoki dostępne roli pulpitu — nigdy tabel.
+        zrodla = set(re.findall(r"^FROM\s+([a-z_]+)", sql, re.MULTILINE))
+        assert zrodla and zrodla <= set(widoki.WIDOKI_ANALITYKI), (karta["name"], zrodla)
+    dashcards = atrapa.pulpity[pierwszy]["dashcards"]
+    assert sorted(karta["card_id"] for karta in dashcards) == sorted(atrapa.karty)
+    # Bez połączenia i bez danych do niego — jasny błąd zamiast pustego pulpitu.
+    with httpx.Client(transport=httpx.MockTransport(AtrapaMetabase()), base_url="http://metabase") as klient:
+        with pytest.raises(pulpit.BladPulpitu, match="Nie ma połączenia"):
+            pulpit.zbuduj(klient, "admin@firma.pl", "haslo-metabase", None, pulpit.BAZA)
+    assert "lejek_zdarzenia_klientow" in pulpit.sql_do_sprawdzenia()
 
 
 # --- polecenia operatora ----------------------------------------------------------------------

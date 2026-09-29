@@ -5,14 +5,20 @@
 # Python
 __pycache__/
 *.py[cod]
-.venv/
+# `.venv`, `node_modules` i `/marka` bez ukośnika na końcu: wzorzec z ukośnikiem pasuje tylko
+# do katalogu, a kopia do budowy (deploy/wydania/kopia-budowy.sh) ma w tych miejscach dowiązania.
+# Widoczne jako nieśledzone, zatrzymałyby budowę, która wymaga czystego drzewa (Z45).
+.venv
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 
 # Node / frontend
-node_modules/
+node_modules
 frontend/dist/
+# Jeden menedżer pakietów interfejsu: npm (package-lock.json, pole packageManager). Blokada
+# pnpm obok niej rozjeżdżała się z tym, co naprawdę instalowała budowa (audyt 28.09, 02/4).
+frontend/pnpm-lock.yaml
 
 # Dane uruchomieniowe i programy instalowane w katalogu projektu
 dane/
@@ -74,7 +80,7 @@ deploy/wydania/*.env
 # Odświeżenie `frontend/public` z pakietów: frontend/scripts/zasoby.py.
 # Od 28.09.2026 wszystkie pakiety leżą w jednym katalogu `marka/` (branding, design-system,
 # landing, logo, motion, prezentacja, product, promocja, ui-kit).
-/marka/
+/marka
 # To samo dotyczy ciężkich katalogów w `frontend/public`: film, kampania i pakiet ruchu
 # to pół gigabajta wideo. Budowa bierze je z dysku, kopia zapasowa je zabezpiecza.
 /frontend/public/film/

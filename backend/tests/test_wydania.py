@@ -7,10 +7,15 @@ prawdziwej usługi. Wersje to prawie puste katalogi: sprawdzamy dowiązania, nie
 
 from __future__ import annotations
 
+import json
 import os
+import re
 import shutil
 import subprocess
+import sys
+import time
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -23,6 +28,24 @@ ATRAPA_SYSTEMCTL = """\
 echo "systemctl $*" >> "$DZIENNIK_ATRAP"
 # Jednostka „istnieje”, więc wypchnij.sh jej nie pomija.
 if [ "${1:-}" = list-unit-files ]; then echo "${!#} enabled enabled"; fi
+"""
+# `npm ci` zakłada node_modules z ukrytą blokadą jak prawdziwy npm; `npm test` w katalogu
+# z plikiem `.atrapa-testow` wypisuje go jako wynik testów (kod z `.atrapa-kod`); reszta udaje
+# budowę interfejsu.
+ATRAPA_NPM = """\
+echo "npm $*" >> "$DZIENNIK_ATRAP"
+if [ "${1:-}" = ci ]; then
+  mkdir -p node_modules && cp package-lock.json node_modules/.package-lock.json && exit 0
+fi
+if [ "${1:-}" = test ] && [ -f .atrapa-testow ]; then
+  cat .atrapa-testow
+  exit "$(cat .atrapa-kod 2>/dev/null || echo 0)"
+fi
+# Budowa, która po drodze zmienia plik śledzony (jak hak `prebuild` z katalogiem narzędzi).
+if [ "${1:-} ${2:-}" = "run build" ] && [ -n "${ATRAPA_ZMIEN_PLIK:-}" ]; then
+  echo "// zmienione przez budowę" >> "$ATRAPA_ZMIEN_PLIK"
+fi
+mkdir -p dist && echo interfejs > dist/index.html
 """
 ATRAPA_UV = """\
 echo "uv $*" >> "$DZIENNIK_ATRAP"
@@ -46,13 +69,17 @@ def repo(tmp_path: Path) -> Path:
     """Katalog udający repozytorium ze skryptami wydań oraz atrapy poleceń w `tmp_path/bin`."""
     repo = tmp_path / "repo"
     (repo / "deploy" / "wydania").mkdir(parents=True)
-    for plik in SKRYPTY.glob("*.sh"):
+    for plik in [*SKRYPTY.glob("*.sh"), *SKRYPTY.glob("*.py")]:
         shutil.copy2(plik, repo / "deploy" / "wydania" / plik.name)
+    # Kontrole wołane przez bramkę (dryf node_modules).
+    (repo / "tools" / "kontrola").mkdir(parents=True)
+    for plik in (KORZEN / "tools" / "kontrola").glob("*.mjs"):
+        shutil.copy2(plik, repo / "tools" / "kontrola" / plik.name)
     atrapy = tmp_path / "bin"
     atrapy.mkdir()
     _atrapa(atrapy, "systemctl", ATRAPA_SYSTEMCTL)
     _atrapa(atrapy, "sudo", 'echo "sudo $*" >> "$DZIENNIK_ATRAP"\n')
-    _atrapa(atrapy, "npm", "mkdir -p dist && echo interfejs > dist/index.html\n")
+    _atrapa(atrapy, "npm", ATRAPA_NPM)
     _atrapa(atrapy, "uv", ATRAPA_UV)
     return repo
 
@@ -214,11 +241,14 @@ def _szkielet(repo: Path) -> None:
         "backend/nexus/__init__.py",
         "backend/tests/test_nic.py",
         "backend/pyproject.toml",
+        "backend/uv.lock",
         "frontend/src/main.ts",
+        "frontend/src/dane/narzedzia.ts",
         "frontend/scripts/zasoby.py",
         "frontend/vite.config.ts",
         "frontend/index.html",
         "frontend/package.json",
+        "frontend/package-lock.json",
         "frontend/tsconfig.json",
         "frontend/public/ladowanie/opcje.js",
         "desktop/src/main.js",
@@ -239,6 +269,11 @@ def _szkielet(repo: Path) -> None:
     # Pliki etapów leżą w prawdziwym repozytorium obok skryptów, poza gitem.
     for nazwa in ("deploy/wydania/produkcja.env", "deploy/wydania/przedsionek.env", "extension/.env"):
         (repo / nazwa).write_text("NEXUS_ATRAPA=1\n", encoding="utf-8")
+    # Blokada interfejsu i zainstalowane node_modules zgodne ze sobą (kontrola dryfu, Z43).
+    blokada = '{"lockfileVersion": 3, "packages": {"": {"name": "atrapa"}}}\n'
+    (repo / "frontend" / "package-lock.json").write_text(blokada, encoding="utf-8")
+    (repo / "frontend" / "node_modules").mkdir(parents=True, exist_ok=True)
+    (repo / "frontend" / "node_modules" / ".package-lock.json").write_text(blokada, encoding="utf-8")
     python = repo / ".venv" / "bin" / "python"
     python.parent.mkdir(parents=True)
     python.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
@@ -248,9 +283,12 @@ def _szkielet(repo: Path) -> None:
 def test_zbuduj_nie_zabiera_plikow_env_w_obu_ukladach(repo: Path, tmp_path: Path) -> None:
     _szkielet(repo)
 
-    # Układ domyślny: wydanie w wydania/wersje, bez .env, bez własnego .venv.
+    # Układ domyślny: wydanie w wydania/wersje, bez .env, bez własnego .venv. Atrapa nie jest
+    # repozytorium git, więc wydanie powstaje tylko jako podgląd (Z45).
     env = _srodowisko(tmp_path, None)
-    znacznik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki").stdout.strip().splitlines()[-1]
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", kod=1)
+    assert "ODMOWA" in wynik.stderr and "nie jest korzeniem repozytorium git" in wynik.stderr
+    znacznik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--podglad").stdout.strip().splitlines()[-1]
     wydanie = repo / "wydania" / "wersje" / znacznik
     assert (wydanie / "deploy" / "wydania" / "zbuduj.sh").is_file()
     assert (wydanie / "frontend" / "dist" / "index.html").is_file()
@@ -259,13 +297,15 @@ def test_zbuduj_nie_zabiera_plikow_env_w_obu_ukladach(repo: Path, tmp_path: Path
     assert not (wydanie / ".venv").exists()
     assert (repo / "wydania" / ".bramka.lock").exists()
     # Poza gitem źródło wydania jest nieznane — i wydanie mówi to wprost.
-    assert "na-origin-main=nieznane" in (wydanie / "WYDANIE-ZRODLO").read_text(encoding="utf-8")
+    zrodlo = (wydanie / "WYDANIE-ZRODLO").read_text(encoding="utf-8")
+    assert "na-origin-main=nieznane" in zrodlo and "podglad=tak" in zrodlo
+    assert (wydanie / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
 
     # Układ ns341156: wersja w aplikacja/wersje z własnym .venv, blokada poza magazynem.
     aplikacja = _aplikacja(tmp_path, [])
     env = _srodowisko(tmp_path, aplikacja)
     shutil.rmtree(repo / "wydania")
-    znacznik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki").stdout.strip().splitlines()[-1]
+    znacznik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--podglad").stdout.strip().splitlines()[-1]
     wersja = aplikacja / "wersje" / znacznik
     assert (wersja / "deploy" / "wydania" / "zbuduj.sh").is_file()
     assert (wersja / "backend" / "pyproject.toml").is_file()
@@ -276,12 +316,36 @@ def test_zbuduj_nie_zabiera_plikow_env_w_obu_ukladach(repo: Path, tmp_path: Path
     assert not (repo / "wydania").exists()
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"uv venv --relocatable --python {repo}/.venv/bin/python {wersja}.tmp/.venv" in wywolania
-    instalacja = next(wiersz for wiersz in wywolania.splitlines() if wiersz.startswith("uv pip install"))
-    assert "--constraints" in instalacja and " -e " not in instalacja
+    # Z42: zależności z zatwierdzonej blokady z sumami skrótu, projekt osobno i bez zależności.
+    instalacje = [wiersz for wiersz in wywolania.splitlines() if wiersz.startswith("uv pip install")]
+    assert len(instalacje) == 2 and all(" -e " not in wiersz for wiersz in instalacje)
+    assert "--require-hashes -r" in instalacje[0]
+    assert "--no-deps" in instalacje[1] and "--require-hashes" not in instalacje[1]
+    assert "uv lock --check" in wywolania
+    assert "uv export --frozen --no-dev --no-emit-project --format requirements-txt" in wywolania
+    assert "uv pip freeze --python" in wywolania and "--constraints" not in wywolania
+    assert (wersja / "backend" / "uv.lock").is_file()
 
     # Z bramką układ ns341156 wymaga PATH usług — przerywa od razu, zanim ruszy pytest.
     wynik = _uruchom(repo, env, "zbuduj.sh", kod=2)
     assert "NEXUS_PATH_USLUGI" in wynik.stderr
+
+
+def test_zbuduj_przerywa_przy_dryfie_node_modules(repo: Path, tmp_path: Path) -> None:
+    """Z43: node_modules rozjechane z package-lock.json zatrzymują budowę, zanim powstanie wersja."""
+    _szkielet(repo)
+    ukryta = repo / "frontend" / "node_modules" / ".package-lock.json"
+    stan = json.loads(ukryta.read_text(encoding="utf-8"))
+    stan["packages"]["node_modules/lodash"] = {"version": "4.17.21"}
+    ukryta.write_text(json.dumps(stan), encoding="utf-8")
+
+    wynik = _uruchom(repo, _srodowisko(tmp_path, None), "zbuduj.sh", "--bez-bramki", "--podglad", kod=1)
+    assert "spoza blokady: node_modules/lodash@4.17.21" in wynik.stderr
+    assert "npm ci" in wynik.stderr
+    wersje = repo / "wydania" / "wersje"
+    assert not wersje.exists() or not any(wersje.iterdir())
+    atrapy = tmp_path / "atrapy.log"
+    assert not atrapy.exists() or "npm run build" not in atrapy.read_text(encoding="utf-8")
 
 
 def _git(katalog: Path, env: dict[str, str], *argumenty: str) -> str:
@@ -314,10 +378,12 @@ def _repozytorium_z_origin(repo: Path, tmp_path: Path, env: dict[str, str]) -> s
     którego origin nie ma — tak jak drzewo wspólne na serwerze.
     """
     _szkielet(repo)
+    # Jak w prawdziwym .gitignore: `.venv`, `node_modules` i `/marka` bez ukośnika, bo w kopii
+    # do budowy to dowiązania, a wzorzec z ukośnikiem pasuje tylko do katalogu (Z45).
     (repo / ".gitignore").write_text(
-        ".venv/\nnode_modules/\n/marka/\n.logs/\n.tmp/\n/wydania/\n*.env\ndist/\n", encoding="utf-8"
+        ".venv\nnode_modules\n/marka\n.logs/\n.tmp/\n/wydania/\n*.env\ndist/\n", encoding="utf-8"
     )
-    (repo / "frontend" / "node_modules").mkdir()
+    (repo / "frontend" / "node_modules").mkdir(exist_ok=True)
     _git(repo, env, "init", "-q", "-b", "main")
     _git(repo, env, "add", "-A")
     _git(repo, env, "commit", "-q", "-m", "stan wyjściowy")
@@ -342,30 +408,46 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     env = _srodowisko_git(tmp_path, aplikacja)
     origin_main = _repozytorium_z_origin(repo, tmp_path, env)
 
-    # Budowa w drzewie głównym na gałęzi spoza origin/main: przechodzi, ale ostrzega i zapisuje stan.
-    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki")
+    # Budowa w drzewie głównym z commita, którego nie ma na żadnej gałęzi zdalnej: odmowa (Z45).
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", kod=1)
+    assert "ODMOWA: commit" in wynik.stderr and "nie jest na żadnej gałęzi zdalnej" in wynik.stderr
+    assert not list((aplikacja / "wersje").iterdir())
+    # Podgląd lokalny przechodzi, ale ostrzega i zapisuje stan.
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--podglad")
     znacznik = wynik.stdout.strip().splitlines()[-1]
     zrodlo = _zrodlo(aplikacja / "wersje" / znacznik)
     assert zrodlo["na-origin-main"] == "nie"
     assert zrodlo["commit"] == _git(repo, env, "rev-parse", "HEAD")
     assert zrodlo["origin/main"] == origin_main
     assert zrodlo["galezie-zdalne"] == "-"
-    assert "UWAGA: commit spoza origin/main" in wynik.stderr
+    assert zrodlo["podglad"] == "tak"
+    assert "UWAGA: commit spoza origin/main" in wynik.stderr and "UWAGA: podgląd" in wynik.stderr
 
     # Kopia z origin/main: odłączony HEAD, podpięte .venv, node_modules i pakiety marki.
     kopia = Path(_uruchom(repo, env, "kopia-budowy.sh").stdout.strip().splitlines()[-1])
     assert kopia.parent == (repo / ".tmp").resolve()
     assert _git(kopia, env, "rev-parse", "HEAD") == origin_main
-    for sciezka in (".venv", "frontend/node_modules", "marka"):
+    for sciezka in (".venv", "marka"):
         assert (kopia / sciezka).is_symlink()
         assert (kopia / sciezka).resolve() == (repo / sciezka).resolve()
+    # Z43, etap B: zależności interfejsu kopii z `npm ci`, nie z drzewa głównego.
+    assert not (kopia / "frontend" / "node_modules").is_symlink()
+    assert (kopia / "frontend" / "node_modules" / ".package-lock.json").is_file()
+    assert "npm ci --prefer-offline --no-audit --no-fund" in (tmp_path / "atrapy.log").read_text(
+        encoding="utf-8"
+    )
     # Druga kopia tego samego commita w tym samym miejscu — odmowa zamiast nadpisania.
     _uruchom(repo, env, "kopia-budowy.sh", "--bez-pobrania", kod=1)
 
     # Budowa z kopii: wydanie z origin/main, dziennik i blokada w drzewie głównym.
     wynik = subprocess.run(
         ["bash", str(kopia / "deploy" / "wydania" / "zbuduj.sh"), "--bez-bramki"],
-        capture_output=True, text=True, env=env, cwd=kopia, timeout=120, check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=kopia,
+        timeout=120,
+        check=False,
     )
     assert wynik.returncode == 0, wynik.stderr
     znacznik = wynik.stdout.strip().splitlines()[-1]
@@ -376,7 +458,9 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
         "na-origin-main": "tak",
         "galezie-zdalne": "origin/main",
         "drzewo": "czyste",
+        "podglad": "nie",
     }
+    assert (aplikacja / "wersje" / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     assert "UWAGA" not in wynik.stderr
     assert (repo / ".logs" / f"wydanie-{znacznik}.log").is_file()
     assert (repo / ".logs" / ".bramka.lock").exists()
@@ -393,6 +477,369 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     assert (repo / "marka" / "landing" / "ladowanie" / "ladowanie.js").is_file()
     assert (repo / ".venv" / "bin" / "python").is_file()
     assert str(kopia) not in _git(repo, env, "worktree", "list")
+
+
+def test_budowa_tylko_ze_stanu_zatwierdzonego_i_wypchnietego(repo: Path, tmp_path: Path) -> None:
+    """Z45: zmieniony plik śledzony, plik nieśledzony i zmiana w trakcie bramki zatrzymują budowę."""
+    aplikacja = _aplikacja(tmp_path, [])
+    env = _srodowisko_git(tmp_path, aplikacja)
+    _repozytorium_z_origin(repo, tmp_path, env)
+    kopia = Path(_uruchom(repo, env, "kopia-budowy.sh").stdout.strip().splitlines()[-1])
+    wersje = aplikacja / "wersje"
+
+    def buduj(*argumenty: str, kod: int = 0, **dodatkowe: str) -> subprocess.CompletedProcess[str]:
+        wynik = subprocess.run(
+            ["bash", str(kopia / "deploy" / "wydania" / "zbuduj.sh"), "--bez-bramki", *argumenty],
+            capture_output=True,
+            text=True,
+            env={**env, **dodatkowe},
+            cwd=kopia,
+            timeout=120,
+            check=False,
+        )
+        assert wynik.returncode == kod, (argumenty, wynik.stdout, wynik.stderr)
+        return wynik
+
+    # Zmieniony plik śledzony.
+    modul = kopia / "backend" / "nexus" / "__init__.py"
+    pierwotny = modul.read_text(encoding="utf-8")
+    modul.write_text("zmiana poza commitem\n", encoding="utf-8")
+    wynik = buduj(kod=1)
+    assert "ODMOWA: drzewo robocze ma niezatwierdzone zmiany" in wynik.stderr
+    assert "M backend/nexus/__init__.py" in wynik.stderr
+    assert not list(wersje.iterdir())
+    # Podgląd z tego samego stanu przechodzi i mówi w wersji, co było zmienione.
+    znacznik = buduj("--podglad").stdout.strip().splitlines()[-1]
+    zrodlo = _zrodlo(wersje / znacznik)
+    assert zrodlo["podglad"] == "tak" and zrodlo["drzewo"] == "zmienione"
+    zmiany = (wersje / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8")
+    assert " M backend/nexus/__init__.py" in zmiany
+    modul.write_text(pierwotny, encoding="utf-8")
+
+    # Plik nieśledzony w kodzie (moduł API rejestruje się sam) — też odmowa.
+    obcy = kopia / "backend" / "nexus" / "obcy.py"
+    obcy.write_text("print('spoza repozytorium')\n", encoding="utf-8")
+    wynik = buduj(kod=1)
+    assert "?? backend/nexus/obcy.py" in wynik.stderr
+    obcy.unlink()
+
+    # Bramka zmieniła plik śledzony (katalog narzędzi odtworzony inaczej niż zatwierdzony).
+    katalog = kopia / "frontend" / "src" / "dane" / "narzedzia.ts"
+    wynik = buduj(kod=1, ATRAPA_ZMIEN_PLIK=str(katalog))
+    assert "ODMOWA: bramka zmieniła pliki śledzone" in wynik.stderr
+    assert "npm run narzedzia" in wynik.stderr
+    assert len(list(wersje.iterdir())) == 1
+    _git(kopia, env, "checkout", "--", "frontend/src/dane/narzedzia.ts")
+
+    # Stan zatwierdzony i wypchnięty: wydanie z pustym WYDANIE-ZMIANY. Znacznik ma rozdzielczość
+    # sekundy, a podgląd z tego samego commita powstał przed chwilą — inaczej budowa odmówi.
+    time.sleep(1.1)
+    znacznik = buduj().stdout.strip().splitlines()[-1]
+    assert _zrodlo(wersje / znacznik)["podglad"] == "nie"
+    assert (wersje / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
+    _uruchom(repo, env, "kopia-budowy.sh", "--usun", str(kopia))
+
+
+def test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow(tmp_path: Path) -> None:
+    """Z45: hak `prebuild` nie może zmieniać pliku śledzonego — katalog narzędzi wynika z kodu.
+
+    Liczba programów zależy od katalogu serwera, więc generator zostawia zapisaną, dopóki nie
+    dostanie `--odswiez-programy`; reszta pliku musi być taka jak zatwierdzona w repozytorium.
+    """
+    projekt = tmp_path / "projekt"
+    skrypt = projekt / "frontend" / "scripts" / "narzedzia.py"
+    skrypt.parent.mkdir(parents=True)
+    shutil.copy2(KORZEN / "frontend" / "scripts" / "narzedzia.py", skrypt)
+    (projekt / "backend").symlink_to(KORZEN / "backend")
+    cel = projekt / "frontend" / "src" / "dane" / "narzedzia.ts"
+    cel.parent.mkdir(parents=True)
+    cel.write_text("export const LICZBA_PROGRAMOW = 777;\n", encoding="utf-8")
+
+    def generuj(*argumenty: str) -> str:
+        polecenie = [sys.executable, str(skrypt), *argumenty]
+        wynik = subprocess.run(polecenie, capture_output=True, text=True, timeout=300, check=False)
+        assert wynik.returncode == 0, wynik.stderr
+        return cel.read_text(encoding="utf-8")
+
+    def bez_liczby(tekst: str) -> str:
+        return re.sub(r"LICZBA_PROGRAMOW = \d+;", "LICZBA_PROGRAMOW = N;", tekst)
+
+    wygenerowany = generuj()
+    assert "export const LICZBA_PROGRAMOW = 777;" in wygenerowany
+    zatwierdzony = (KORZEN / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8")
+    assert bez_liczby(wygenerowany) == bez_liczby(zatwierdzony), (
+        "katalog narzędzi w repozytorium nie odpowiada rejestrowi w kodzie — "
+        "cd frontend && npm run narzedzia, potem zatwierdź frontend/src/dane/narzedzia.ts"
+    )
+    assert "LICZBA_PROGRAMOW = 777;" not in generuj("--odswiez-programy")
+
+
+NODE = shutil.which("node") or "/danaco/programy/kod/node/bin/node"
+DRYF = KORZEN / "tools" / "kontrola" / "dryf-node-modules.mjs"
+
+
+@pytest.mark.skipif(not Path(NODE).exists(), reason="brak node")
+def test_kontrola_dryfu_node_modules(tmp_path: Path) -> None:
+    """Z43: node_modules różne od package-lock.json zatrzymują bramkę; pakiety innych platform nie."""
+    projekt = tmp_path / "projekt"
+    (projekt / "node_modules").mkdir(parents=True)
+    blokada = {
+        "lockfileVersion": 3,
+        "packages": {
+            "": {"name": "projekt"},
+            "node_modules/react": {"version": "19.3.0", "integrity": "sha512-a"},
+            "node_modules/@esbuild/win32-x64": {"version": "0.28.2", "optional": True, "os": ["win32"]},
+        },
+    }
+    zainstalowane = {"packages": {"node_modules/react": {"version": "19.3.0", "integrity": "sha512-a"}}}
+    (projekt / "package-lock.json").write_text(json.dumps(blokada), encoding="utf-8")
+    ukryta = projekt / "node_modules" / ".package-lock.json"
+
+    def sprawdz(stan: dict[str, Any]) -> subprocess.CompletedProcess[str]:
+        ukryta.write_text(json.dumps(stan), encoding="utf-8")
+        return subprocess.run([NODE, str(DRYF), str(projekt)], capture_output=True, text=True, check=False)
+
+    assert sprawdz(zainstalowane).returncode == 0
+    inna = {"packages": {"node_modules/react": {"version": "19.2.0", "integrity": "sha512-b"}}}
+    wynik = sprawdz(inna)
+    assert (
+        wynik.returncode == 1
+        and "blokada 19.3.0, zainstalowana 19.2.0" in wynik.stdout
+        and "npm ci" in wynik.stdout
+    )
+    obca = {"packages": {**zainstalowane["packages"], "node_modules/lodash": {"version": "4.17.21"}}}
+    assert "spoza blokady: node_modules/lodash@4.17.21" in sprawdz(obca).stdout
+    # Wywołanie przez dowiązanie i ze ścieżki z polskimi znakami nadal sprawdza (a nie kończy
+    # się po cichu kodem 0, jak przy porównaniu import.meta.url z argv).
+    polska = tmp_path / "kontrola-zależności"
+    polska.mkdir()
+    shutil.copy2(DRYF, polska / "dryf.mjs")
+    (tmp_path / "dowiazanie.mjs").symlink_to(DRYF)
+    for skrypt in (polska / "dryf.mjs", tmp_path / "dowiazanie.mjs"):
+        wynik = subprocess.run([NODE, str(skrypt), str(projekt)], capture_output=True, text=True, check=False)
+        assert wynik.returncode == 1 and "spoza blokady" in wynik.stdout, (skrypt, wynik.stdout)
+    ukryta.unlink()
+    assert subprocess.run([NODE, str(DRYF), str(projekt)], capture_output=True, check=False).returncode == 1
+
+    # Na kopii prawdziwej blokady interfejsu: zmieniona wersja jednej paczki w node_modules.
+    prawdziwa = json.loads((KORZEN / "frontend" / "package-lock.json").read_text(encoding="utf-8"))
+    (projekt / "package-lock.json").write_text(json.dumps(prawdziwa), encoding="utf-8")
+    kopia = {
+        "packages": {
+            sciezka: dict(dane)
+            for sciezka, dane in prawdziwa["packages"].items()
+            if sciezka and not dane.get("optional")
+        }
+    }
+    assert sprawdz(kopia).returncode == 0
+    kopia["packages"]["node_modules/react"]["version"] = "0.0.1"
+    assert sprawdz(kopia).returncode == 1
+
+
+def _wynik_node(przypadki: int, zaliczone: int, pominiete: int, niezaliczone: int) -> str:
+    """Podsumowanie `node --test` (reporter spec) — tak kończy się wyjście testów pulpitu."""
+    return (
+        f"✔ coś działa (0.5ms)\nℹ tests {przypadki}\nℹ suites 0\nℹ pass {zaliczone}\n"
+        f"ℹ fail {niezaliczone}\nℹ cancelled 0\nℹ skipped {pominiete}\nℹ todo 0\nℹ duration_ms 54.2\n"
+    )
+
+
+def _klienci(repo: Path) -> None:
+    """Pulpit i rozszerzenie z blokadą npm, bez node_modules — bramka zrobi `npm ci`."""
+    for klient in ("desktop", "extension"):
+        (repo / klient).mkdir(exist_ok=True)
+        pakiet = {"name": klient, "scripts": {"test": "atrapa"}}
+        (repo / klient / "package.json").write_text(json.dumps(pakiet), encoding="utf-8")
+        blokada = {"lockfileVersion": 3, "packages": {"": {"name": klient}}}
+        (repo / klient / "package-lock.json").write_text(json.dumps(blokada), encoding="utf-8")
+
+
+def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
+    """Z44: testy pulpitu i rozszerzenia w bramce.
+
+    Sekcje i liczby przypadków w dzienniku; czerwony test albo zero przypadków zatrzymuje wydanie.
+    """
+    _szkielet(repo)
+    _klienci(repo)
+    atrapy = tmp_path / "bin"
+    for polecenie in ("gitleaks", "osv-scanner", "npx"):
+        _atrapa(atrapy, polecenie, f'echo "{polecenie} $*" >> "$DZIENNIK_ATRAP"\n')
+    _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
+    env = _srodowisko(tmp_path, None)
+    env.pop("DZIENNIKI_WYDAN", None)
+    for polecenie in ("gitleaks", "osv-scanner", "npx"):
+        assert shutil.which(polecenie, path=env["PATH"]) == str(atrapy / polecenie)
+    pulpit, rozszerzenie = repo / "desktop", repo / "extension"
+    (pulpit / ".atrapa-testow").write_text(_wynik_node(115, 113, 2, 0), encoding="utf-8")
+    vitest = "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n   Duration  725ms\n"
+    (rozszerzenie / ".atrapa-testow").write_text(vitest, encoding="utf-8")
+
+    # Atrapa nie jest repozytorium git — budowa z bramką jako podgląd (Z45).
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad")
+    dzienniki = sorted((repo / ".logs").glob("wydanie-*.log"))
+    dziennik = dzienniki[-1].read_text(encoding="utf-8")
+    pulpit_ok = "desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0"
+    rozszerzenie_ok = "extension: przypadków 73, zaliczonych 73, pominiętych 0, niezaliczonych 0"
+    for tekst in (pulpit_ok, rozszerzenie_ok):
+        assert tekst in dziennik and tekst in wynik.stderr
+    kolejnosc = [
+        dziennik.index(znacznik)
+        for znacznik in (
+            "--- testy interfejsu ---",
+            "--- testy desktopu ---",
+            pulpit_ok,
+            "--- testy rozszerzenia ---",
+            rozszerzenie_ok,
+            "--- budowa interfejsu ---",
+        )
+    ]
+    assert kolejnosc == sorted(kolejnosc)
+    # Pełne wyjście testów w dzienniku, nie na ekranie.
+    assert "Test Files  6 passed (6)" in dziennik and "Test Files" not in wynik.stderr
+    # Bez node_modules — npm ci w obu katalogach; kontrola typów z package.json (--if-present).
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert wywolania.count("npm ci --prefer-offline --no-audit --no-fund") == 2
+    assert wywolania.count("npm run --if-present typecheck") == 2
+    assert (pulpit / "node_modules" / ".package-lock.json").is_file()
+    wersje = repo / "wydania" / "wersje"
+    assert len(list(wersje.iterdir())) == 1
+
+    # Czerwony test pulpitu (node_modules już są — tym razem przez kontrolę dryfu, bez npm ci).
+    (pulpit / ".atrapa-testow").write_text(_wynik_node(116, 113, 2, 1), encoding="utf-8")
+    (pulpit / ".atrapa-kod").write_text("1", encoding="utf-8")
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", kod=1)
+    assert "przerwano na kroku: --- testy desktopu ---" in wynik.stderr
+    assert "desktop: przypadków 116, zaliczonych 113, pominiętych 2, niezaliczonych 1" in wynik.stderr
+    assert "desktop: node_modules zgodne z package-lock.json" in wynik.stderr
+    assert len(list(wersje.iterdir())) == 1
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert wywolania.count("npm run build") == 1 and wywolania.count("npm ci ") == 2
+
+    # Zero przypadków (node --test bez pasującego pliku kończy się kodem 0) też zatrzymuje.
+    (pulpit / ".atrapa-testow").write_text(_wynik_node(0, 0, 0, 0), encoding="utf-8")
+    (pulpit / ".atrapa-kod").write_text("0", encoding="utf-8")
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", kod=1)
+    assert "desktop: testy nie wykonały ani jednego przypadku" in wynik.stderr
+
+    # Czerwony test rozszerzenia: liczby z podsumowania vitest.
+    (pulpit / ".atrapa-testow").write_text(_wynik_node(115, 113, 2, 0), encoding="utf-8")
+    vitest = "\n Test Files  1 failed | 5 passed (6)\n      Tests  1 failed | 72 passed (73)\n"
+    (rozszerzenie / ".atrapa-testow").write_text(vitest, encoding="utf-8")
+    (rozszerzenie / ".atrapa-kod").write_text("1", encoding="utf-8")
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", kod=1)
+    assert "przerwano na kroku: --- testy rozszerzenia ---" in wynik.stderr
+    assert "extension: przypadków 73, zaliczonych 72, pominiętych 0, niezaliczonych 1" in wynik.stderr
+    assert len(list(wersje.iterdir())) == 1
+
+
+@pytest.mark.skipif(not Path(NODE).exists(), reason="brak node")
+def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Path) -> None:
+    """Z44: prawdziwe testy pulpitu przez krok bramki.
+
+    Błąd wstrzyknięty w powershellPolicy.test.js zatrzymuje krok (kryterium akceptacji Z44).
+    """
+    pulpit = repo / "desktop"
+    for czesc in ("src", "test"):
+        shutil.copytree(KORZEN / "desktop" / czesc, pulpit / czesc)
+    shutil.copy2(KORZEN / "desktop" / "package.json", pulpit / "package.json")
+    # Testy pulpitu to czysty Node: node_modules wystarczy pusta ukryta blokada zgodna z blokadą
+    # (bez npm ci i bez sieci). Prawdziwe npm i node, bez atrap.
+    blokada = {"lockfileVersion": 3, "packages": {"": {"name": "nexus-desktop"}}}
+    (pulpit / "package-lock.json").write_text(json.dumps(blokada), encoding="utf-8")
+    (pulpit / "node_modules").mkdir()
+    ukryta = pulpit / "node_modules" / ".package-lock.json"
+    ukryta.write_text(json.dumps(blokada), encoding="utf-8")
+    env = {
+        klucz: wartosc for klucz, wartosc in os.environ.items() if not klucz.startswith(("NEXUS_", "npm_"))
+    }
+    env["PATH"] = f"{Path(NODE).parent}{os.pathsep}{os.environ['PATH']}"
+    env["npm_config_cache"] = str(tmp_path / "npm-cache")
+    env["npm_config_update_notifier"] = "false"
+
+    def krok() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["bash", str(repo / "deploy" / "wydania" / "testy-klientow.sh"), "desktop"],
+            cwd=repo,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=300,
+            check=False,
+        )
+
+    wynik = krok()
+    assert wynik.returncode == 0, (wynik.stdout[-3000:], wynik.stderr)
+    liczby = re.search(
+        r"desktop: przypadków (\d+), zaliczonych (\d+), pominiętych (\d+), niezaliczonych 0", wynik.stderr
+    )
+    assert liczby, wynik.stderr
+    przypadki, zaliczone, pominiete = map(int, liczby.groups())
+    # Kryterium Z44: co najmniej 12 przypadków, a pominięte to wyłącznie testy tylko dla Windows.
+    assert przypadki >= 12 and przypadki == zaliczone + pominiete
+    tylko_windows = re.findall(
+        r"^﹣ .* # narzędzia plikowe działają na ścieżkach Windows$", wynik.stdout, re.M
+    )
+    assert pominiete == (0 if sys.platform == "win32" else len(tylko_windows))
+
+    # Wstrzyknięty błąd: `Get-Process` jest tylko do odczytu, test twierdzi inaczej.
+    polityka = pulpit / "test" / "powershellPolicy.test.js"
+    polityka.write_text(
+        polityka.read_text(encoding="utf-8")
+        + "\ntest('wstrzyknięty błąd (Z44)', () => {\n"
+        + "  assert.equal(classifyPowerShell('Get-Process').readOnly, false);\n});\n",
+        encoding="utf-8",
+    )
+    wynik = krok()
+    assert wynik.returncode == 1
+    czerwony = (
+        f"przypadków {przypadki + 1}, zaliczonych {zaliczone}, pominiętych {pominiete}, niezaliczonych 1"
+    )
+    assert f"desktop: {czerwony}" in wynik.stderr
+    assert "wstrzyknięty błąd (Z44)" in wynik.stdout and "desktop: testy nie przeszły" in wynik.stderr
+
+    # Dryf node_modules: krok odmawia, zanim uruchomi testy.
+    ukryta.write_text(json.dumps({"packages": {"node_modules/ws": {"version": "8.0.0"}}}), encoding="utf-8")
+    wynik = krok()
+    assert wynik.returncode == 1
+    assert "spoza blokady: node_modules/ws@8.0.0" in wynik.stderr and "przypadków" not in wynik.stderr
+
+
+def test_zgodnosc_srodowiska_z_blokada(tmp_path: Path) -> None:
+    """Z42: środowisko wersji = eksport blokady po ocenie znaczników platformy."""
+    eksport = tmp_path / "blokada"
+    eksport.write_text(
+        "# wygenerowane przez uv\n"
+        "anyio==4.10.0\n"
+        "Pydantic_Core==2.41.4\n"
+        "colorama==0.4.6 ; sys_platform == 'win32'\n"
+        "uvloop==0.21.0 ; sys_platform != 'win32' and platform_python_implementation != 'PyPy'\n",
+        encoding="utf-8",
+    )
+    zamrozenie = tmp_path / "zamrozenie"
+    zamrozenie.write_text(
+        "anyio==4.10.0\npydantic-core==2.41.4\nuvloop==0.21.0\ndanaco-nexus @ file:///tmp/pakiet\n",
+        encoding="utf-8",
+    )
+    skrypt = SKRYPTY / "zgodnosc-blokady.py"
+
+    def uruchom() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(skrypt), str(eksport), str(zamrozenie)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    wynik = uruchom()
+    assert wynik.returncode == 0, wynik.stdout + wynik.stderr
+    assert "zgodne z blokadą: 3 pakietów" in wynik.stdout
+    # Inna wersja, pakiet spoza blokady i brakujący pakiet — każdy z nazwy.
+    zamrozenie.write_text("anyio==4.11.0\nuvloop==0.21.0\nrequests==2.32.0\n", encoding="utf-8")
+    wynik = uruchom()
+    assert wynik.returncode == 1
+    assert "anyio: blokada 4.10.0, środowisko 4.11.0" in wynik.stdout
+    assert "pydantic-core: blokada 2.41.4, środowisko —" in wynik.stdout
+    assert "requests: blokada —, środowisko 2.32.0" in wynik.stdout
 
 
 def test_diagnostyka_liczy_wersje_z_ustawienia(tmp_path: Path) -> None:

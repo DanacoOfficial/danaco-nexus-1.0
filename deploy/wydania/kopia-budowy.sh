@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # Zakłada czystą kopię roboczą do budowy wydania z origin/main — i usuwa ją po budowie.
 #
-#   deploy/wydania/kopia-budowy.sh [--ref REF] [--katalog KATALOG] [--bez-pobrania]
+#   deploy/wydania/kopia-budowy.sh [--ref REF] [--katalog KATALOG] [--bez-pobrania] [--dowiaz-node-modules]
 #   deploy/wydania/kopia-budowy.sh --usun KATALOG
 #
 # Od fali 0 planu naprawy wydania powstają wyłącznie z origin/main, a nie z drzewa wspólnego
 # /danaco/nexus/repozytorium: pracuje w nim kilka sesji naraz, bywa na innej gałęzi i ma
 # niezatwierdzone zmiany. Skrypt pobiera origin, zakłada kopię (git worktree z odłączonym
 # HEAD na wskazanym commicie, domyślnie origin/main) i podpina w niej to, czego git nie
-# przechowuje, a bez czego bramka nie ruszy: `.venv` i `frontend/node_modules` drzewa
-# głównego oraz pakiety marki (`marka/`, źródło `frontend/scripts/zasoby.py`). Blokadę bramki
-# i dzienniki budowa z kopii dzieli z drzewem głównym (uklad.sh, `korzen_wspolny`).
+# przechowuje, a bez czego bramka nie ruszy: `.venv` drzewa głównego i pakiety marki
+# (`marka/`, źródło `frontend/scripts/zasoby.py`). Zależności interfejsu instaluje w kopii
+# `npm ci` z package-lock.json (`--dowiaz-node-modules` zamiast tego podpina node_modules
+# drzewa głównego). Blokadę bramki i dzienniki budowa z kopii dzieli z drzewem głównym
+# (uklad.sh, `korzen_wspolny`).
 #
 # Ostatni wiersz wyjścia to katalog kopii. Polecenie budowy i usunięcia skrypt wypisuje wyżej.
 
@@ -24,16 +26,20 @@ REF=origin/main
 KATALOG=""
 POBIERZ=1
 USUN=""
+NPM_CI=1
 # Czego gita nie ma w kopii, a czego potrzebuje bramka — dowiązania do drzewa głównego.
-PODPIETE=(.venv frontend/node_modules marka)
+PODPIETE=(.venv marka)
+# Wszystkie dowiązania, jakie kopia mogła dostać — przy usuwaniu odpinane przed kopią.
+DOWIAZANIA=(.venv marka frontend/node_modules)
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --ref) REF="${2:?--ref wymaga nazwy albo commita}"; shift 2 ;;
     --katalog) KATALOG="${2:?--katalog wymaga ścieżki}"; shift 2 ;;
     --bez-pobrania) POBIERZ=0; shift ;;
+    --dowiaz-node-modules) NPM_CI=0; PODPIETE+=(frontend/node_modules); shift ;;
     --usun) USUN="${2:?--usun wymaga katalogu kopii}"; shift 2 ;;
-    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Nieznany argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -61,7 +67,7 @@ if [ -n "$USUN" ]; then
     exit 1
   fi
   # Najpierw same dowiązania (bez podążania za nimi), potem kopia z plikami budowy.
-  for sciezka in "${PODPIETE[@]}"; do
+  for sciezka in "${DOWIAZANIA[@]}"; do
     if [ -L "$USUN/$sciezka" ]; then unlink "$USUN/$sciezka"; fi
   done
   git -C "$KORZEN_WSPOLNY" worktree remove --force "$USUN"
@@ -91,6 +97,11 @@ for sciezka in "${PODPIETE[@]}"; do
     echo "UWAGA: w drzewie głównym nie ma $sciezka — bramka w kopii go nie znajdzie." >&2
   fi
 done
+
+if [ "$NPM_CI" -eq 1 ]; then
+  # Własne node_modules kopii, dokładnie z blokady — budowa nie zależy od stanu drzewa wspólnego.
+  ( cd "$KATALOG/frontend" && npm ci --prefer-offline --no-audit --no-fund ) >&2
+fi
 
 ZRODLO_REF="$REF"
 if [ "$(git -C "$KORZEN_WSPOLNY" rev-parse --verify --quiet 'refs/remotes/origin/main^{commit}' || true)" = "$COMMIT" ]; then

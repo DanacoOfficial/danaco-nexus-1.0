@@ -13,14 +13,22 @@ w obu bazach i niezależnie od tego, czy tabela trzyma go jako UUID, czy jako te
 Widoki zakłada polecenie ``nexus-cli lejek widoki`` (idempotentne), a nie start usługi:
 widok zależny od tabel blokowałby ``drop_all`` w testach na PostgreSQL. Zmiana definicji
 w PostgreSQL może tylko dopisywać kolumny na końcu (``CREATE OR REPLACE VIEW``).
+
+W PostgreSQL dochodzą zestawienia pulpitu (``WIDOKI_POSTGRES``: dni, kohorty, aktywacja,
+przychód, subskrypcje) i rola ``lejek_analityka`` z odczytem wyłącznie widoków klientów
+(plan lejka S27). ``python -m nexus.lejek.widoki`` wypisuje deploy/lejek/widoki.sql.
 """
 
 from __future__ import annotations
+
+import re
+import sys
 
 from sqlalchemy import text
 
 from nexus.api.auth import GOSC_DOMENA
 from nexus.db import Database
+from nexus.lejek.zdarzenia import ZDARZENIA
 from nexus.platnosci.kredyty import PROG_ZLECENIA
 from nexus.platnosci.model import STATUS_ANULOWANA
 
@@ -107,15 +115,107 @@ WIDOKI: tuple[tuple[str, str], ...] = (
 )
 NAZWY_WIDOKOW: tuple[str, ...] = tuple(nazwa for nazwa, _ in WIDOKI)
 
+# Zestawienia pulpitu (plan lejka S27) — tylko PostgreSQL: daty w polskiej strefie czasowej
+# i agregaty z FILTER. Każde stoi na widokach bez kont testowych.
+STREFA = "Europe/Warsaw"
+WIDOKI_POSTGRES: tuple[tuple[str, str], ...] = (
+    (
+        "lejek_etapy_dzienne",
+        f"SELECT CAST(z.chwila AT TIME ZONE '{STREFA}' AS DATE) AS dzien, z.zdarzenie, z.rodzaj, "
+        "count(DISTINCT z.konto) AS konta, count(*) AS zdarzenia "
+        "FROM lejek_zdarzenia_klientow z GROUP BY 1, 2, 3",
+    ),
+    (
+        "lejek_kohorty_tygodniowe",
+        f"SELECT CAST(date_trunc('week', k.zalozone_at AT TIME ZONE '{STREFA}') AS DATE) AS tydzien, "
+        "k.rodzaj, count(DISTINCT k.konto) AS konta, "
+        + ", ".join(
+            f"count(DISTINCT z.konto) FILTER (WHERE z.zdarzenie = '{nazwa}') AS {nazwa}"
+            for nazwa in ZDARZENIA
+        )
+        + " FROM konta_bez_testowych k LEFT JOIN lejek_zdarzenia_klientow z ON z.konto = k.konto "
+        "GROUP BY 1, 2",
+    ),
+    (
+        "lejek_aktywacja",
+        "SELECT k.konto, k.rodzaj, k.zalozone_at, "
+        "min(z.chwila) FILTER (WHERE z.zdarzenie = 'pierwsze_zadanie') AS pierwsze_zadanie_at, "
+        "min(z.chwila) FILTER (WHERE z.zdarzenie = 'plik_wynikowy_pobrany') AS pierwszy_plik_at, "
+        "min(z.chwila) FILTER (WHERE z.zdarzenie = 'platnosc_udana') AS pierwsza_platnosc_at "
+        "FROM konta_bez_testowych k LEFT JOIN lejek_zdarzenia_klientow z ON z.konto = k.konto "
+        "GROUP BY k.konto, k.rodzaj, k.zalozone_at",
+    ),
+    (
+        "lejek_przychod_dzienny",
+        f"SELECT CAST(f.oplacona_at AT TIME ZONE '{STREFA}' AS DATE) AS dzien, count(*) AS faktury, "
+        "sum(f.kwota_gr) AS kwota_gr FROM platnosci_faktury f "
+        f"JOIN konta_bez_testowych k ON k.konto = {klucz('f.uzytkownik')} "
+        "WHERE f.status = 'paid' AND f.kwota_gr > 0 AND f.oplacona_at IS NOT NULL GROUP BY 1",
+    ),
+    (
+        "lejek_subskrypcje",
+        "SELECT s.plan_kod AS plan, s.status, s.okres, count(*) AS subskrypcje, "
+        "count(*) FILTER (WHERE s.anuluj_na_koniec) AS z_rezygnacja FROM platnosci_subskrypcje s "
+        f"JOIN konta_bez_testowych k ON k.konto = {klucz('s.uzytkownik')} GROUP BY 1, 2, 3",
+    ),
+)
+#: Rola pulpitu (Metabase): czyta wyłącznie widoki kont klientów. ``lejek_konta`` i
+#: ``lejek_zdarzenia_wszystkie`` niosą też konta testowe, więc zostają poza nią.
+ROLA_ANALITYCZNA = "lejek_analityka"
+WIDOKI_ANALITYKI: tuple[str, ...] = (
+    "konta_bez_testowych",
+    "lejek_zdarzenia_klientow",
+    "lejek_zrodla_klientow",
+    *(nazwa for nazwa, _ in WIDOKI_POSTGRES),
+)
+
 
 def polecenia_sql(postgres: bool) -> list[str]:
     """Polecenia zakładające widoki: w PostgreSQL ``CREATE OR REPLACE`` (zachowuje uprawnienia
-    roli analitycznej), w SQLite — usunięcie i utworzenie od nowa."""
+    roli analitycznej) razem z zestawieniami pulpitu, w SQLite — usunięcie i utworzenie od nowa."""
     if postgres:
-        return [f"CREATE OR REPLACE VIEW {nazwa} AS {zapytanie}" for nazwa, zapytanie in WIDOKI]
+        return [
+            f"CREATE OR REPLACE VIEW {nazwa} AS {zapytanie}" for nazwa, zapytanie in WIDOKI + WIDOKI_POSTGRES
+        ]
     return [f"DROP VIEW IF EXISTS {nazwa}" for nazwa in reversed(NAZWY_WIDOKOW)] + [
         f"CREATE VIEW {nazwa} AS {zapytanie}" for nazwa, zapytanie in WIDOKI
     ]
+
+
+def polecenia_roli(rola: str = ROLA_ANALITYCZNA) -> list[str]:
+    """Rola tylko do odczytu z dostępem wyłącznie do widoków klientów (wykonuje superużytkownik).
+
+    Widok w PostgreSQL czyta tabele uprawnieniami właściciela widoku, więc rola nie dostaje
+    żadnej tabeli: ``SELECT`` na ``portal_users`` kończy się odmową. Hasło ustawia operator
+    osobno (``\\password``), nigdy w pliku.
+    """
+    if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", rola):
+        raise ValueError(f"Niepoprawna nazwa roli: {rola}")
+    return [
+        f"DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '{rola}') THEN "
+        f"CREATE ROLE {rola} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT CONNECTION LIMIT 5; "
+        "END IF; END $$",
+        f"ALTER ROLE {rola} SET default_transaction_read_only = on",
+        f"ALTER ROLE {rola} SET statement_timeout = '60s'",
+        f"DO $$ BEGIN EXECUTE format('GRANT CONNECT ON DATABASE %I TO {rola}', current_database()); END $$",
+        f"REVOKE ALL ON ALL TABLES IN SCHEMA public FROM {rola}",
+        f"GRANT USAGE ON SCHEMA public TO {rola}",
+        f"GRANT SELECT ON {', '.join(WIDOKI_ANALITYKI)} TO {rola}",
+    ]
+
+
+def plik_sql(rola: str = ROLA_ANALITYCZNA) -> str:
+    """Treść deploy/lejek/widoki.sql: widoki i rola pulpitu w jednej transakcji."""
+    naglowek = (
+        "-- Widoki zestawień lejka i rola pulpitu tylko do odczytu (plany lejka S17 i S27).\n"
+        "-- Plik generowany: python -m nexus.lejek.widoki > deploy/lejek/widoki.sql — nie edytować\n"
+        "-- ręcznie, zgodność z kodem sprawdza backend/tests/test_lejek.py.\n"
+        "-- Wykonuje superużytkownik w bazie etapu, np.:\n"
+        "--   psql -d nexus -v ON_ERROR_STOP=1 -f deploy/lejek/widoki.sql\n"
+        "-- Hasło roli osobno: \\password " + rola + "; dostęp w pg_hba — tor serwera.\n"
+    )
+    polecenia = ["BEGIN", *polecenia_sql(postgres=True), *polecenia_roli(rola), "COMMIT"]
+    return naglowek + "".join(f"{polecenie};\n" for polecenie in polecenia)
 
 
 async def utworz_widoki(database: Database) -> tuple[str, ...]:
@@ -124,11 +224,15 @@ async def utworz_widoki(database: Database) -> tuple[str, ...]:
         postgres = polaczenie.dialect.name == "postgresql"
         for polecenie in polecenia_sql(postgres):
             await polaczenie.execute(text(polecenie))
-    return NAZWY_WIDOKOW
+    return NAZWY_WIDOKOW + (tuple(nazwa for nazwa, _ in WIDOKI_POSTGRES) if postgres else ())
 
 
 async def usun_widoki(database: Database) -> None:
     """Usuwa widoki lejka (np. przed ``drop_all`` na PostgreSQL albo przy wycofaniu)."""
     async with database.engine.begin() as polaczenie:
-        for nazwa in reversed(NAZWY_WIDOKOW):
+        for nazwa in reversed(NAZWY_WIDOKOW + tuple(nazwa for nazwa, _ in WIDOKI_POSTGRES)):
             await polaczenie.execute(text(f"DROP VIEW IF EXISTS {nazwa}"))
+
+
+if __name__ == "__main__":
+    sys.stdout.write(plik_sql())

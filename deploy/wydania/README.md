@@ -23,10 +23,11 @@ plików ani płatności.
 ## Polecenia
 
 ```bash
-# 0. Czysta kopia z origin/main (git fetch + git worktree); wypisuje polecenie budowy.
+# 0. Czysta kopia z origin/main (git fetch + git worktree + npm ci); wypisuje polecenie budowy.
 deploy/wydania/kopia-budowy.sh
 
-# 1. Zbuduj wydanie w tej kopii (sekrety, ruff, pytest, tsc, vitest, budowa interfejsu).
+# 1. Zbuduj wydanie w tej kopii (sekrety, ruff, pytest, tsc, vitest, testy pulpitu
+#    i rozszerzenia, budowa interfejsu).
 <kopia>/deploy/wydania/zbuduj.sh
 
 # 2. Wystaw je w przedsionku i obejrzyj pod https://test.danaco-nexus.pl
@@ -46,6 +47,9 @@ deploy/wydania/sprzataj.sh
 
 # Kopia po budowie do usunięcia.
 deploy/wydania/kopia-budowy.sh --usun <kopia>
+
+# Podgląd lokalny z niezatwierdzonego albo niewypchniętego stanu (wersja bez promocji).
+deploy/wydania/zbuduj.sh --podglad
 ```
 
 ## Źródło wydania: origin/main
@@ -57,9 +61,10 @@ niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadny
 
 `kopia-budowy.sh` pobiera `origin`, zakłada kopię roboczą (`git worktree`, odłączony HEAD,
 domyślnie `origin/main`; `--ref` wskazuje inny commit, `--katalog` inne miejsce niż
-`.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje: `.venv`,
-`frontend/node_modules` i pakiety marki `marka/` drzewa głównego. `--usun <kopia>` usuwa
-wyłącznie kopię z odłączonym HEAD — nigdy drzewa głównego ani kopii z gałęzią. Po budowie
+`.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje: `.venv` i pakiety marki
+`marka/` drzewa głównego. Zależności interfejsu kopia dostaje własne, z `npm ci` (niżej,
+„Zależności interfejsu”). `--usun <kopia>` usuwa wyłącznie kopię z odłączonym HEAD — nigdy
+drzewa głównego ani kopii z gałęzią. Po budowie
 kopia waży ok. pół gigabajta (`zasoby.py` kopiuje nagrania z `marka/` do `frontend/public`),
 więc usuwa się ją zaraz po promocji, a nie zostawia w `.tmp/`.
 
@@ -68,10 +73,28 @@ w `uklad.sh`): dwa przebiegi testów naraz się zakleszczają, a dziennik ma prz
 kopii. `DZIENNIKI_WYDAN` wskazuje inny katalog dzienników.
 
 Każda wersja niesie `WYDANIE-ZRODLO`: commit, stan `origin/main` z ostatniego `git fetch`,
-`na-origin-main=tak|nie|nieznane`, gałęzie zdalne z tym commitem i czy drzewo miało zmiany
-w plikach śledzonych. Budowa spoza `origin/main` albo z brudnego drzewa na razie tylko ostrzega;
-odmowę daje bramka (niezatwierdzony stan, niewypchnięty commit) i promocja (commit spoza
-`origin/main`).
+`na-origin-main=tak|nie|nieznane`, gałęzie zdalne z tym commitem, czy drzewo miało zmiany
+(także pliki nieśledzone) i `podglad=tak|nie`, a obok `WYDANIE-ZMIANY` — `git status --porcelain`
+z chwili kopiowania artefaktu (pusty plik, gdy drzewo czyste).
+
+**Wydanie tylko ze stanu zatwierdzonego i wypchniętego** (Z45). `zbuduj.sh` odmawia, zanim
+ruszy bramka, gdy katalog nie jest korzeniem repozytorium git, gdy drzewo ma niezatwierdzone
+zmiany albo pliki nieśledzone (nieśledzony moduł w `backend/nexus` trafiłby do wydania i sam
+zarejestrował się w API) i gdy commitu nie ma na żadnej gałęzi zdalnej — wtedy trzeba go wypchnąć,
+a jeśli już jest wypchnięty z innego miejsca, zrobić `git fetch origin`. Po budowie interfejsu
+odmawia też, gdy bramka zmieniła plik śledzony: wydanie nie odpowiadałoby commitowi. Budowa
+spoza `origin/main` (inna gałąź zdalna) przechodzi z ostrzeżeniem — o tym, czy taka wersja może
+trafić na produkcję (tryb pilny), decyduje promocja (`wypchnij.sh`, D26).
+
+`--podglad` buduje mimo to wersję do obejrzenia lokalnie: bez odmów, z ostrzeżeniem
+i z `podglad=tak` w `WYDANIE-ZRODLO`; takiej wersji promocja nie przyjmuje.
+
+Katalog narzędzi `frontend/src/dane/narzedzia.ts` odtwarza hak `prebuild` z rejestru narzędzi
+w kodzie, więc zmiana opisu narzędzia bez `npm run narzedzia` i commita zatrzymuje budowę (a
+wcześniej test `test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow`). Liczba
+programów serwera zmienia się niezależnie od kodu, więc generator zostawia zapisaną i tylko
+ostrzega, że katalog serwera ma inną; nową zapisuje `npm run narzedzia -- --odswiez-programy`
+(potem commit).
 
 Po wydaniu na produkcję warto puścić test dymny izolacji kont: zakłada dwa tymczasowe
 konta klientów (adresy `@example.com`), sprawdza, że drugie nie widzi rozmów, plików,
@@ -86,8 +109,9 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
 w `.logs/wydanie-<znacznik>.log` drzewa głównego (także przy budowie z kopii).
 
-Bramka to siedem kroków: **sekrety**, `ruff`, `pytest`, testy interfejsu (`tsc --noEmit`
-i `vitest`), **programy narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
+Bramka to dziesięć kroków: **sekrety**, **blokada zależności Pythona**, `ruff`, `pytest`, testy
+interfejsu (`tsc --noEmit` i `vitest`), **testy pulpitu**, **testy rozszerzenia**, **programy
+narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
 ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`), czy każdy program wywoływany
 przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy braku programu pomijają
 przypadek zamiast zgłosić błąd.
@@ -123,6 +147,86 @@ Nowe wydanie zajmuje kilkanaście megabajtów, nie 652 MB: gotowy interfejs kopi
 przez `rsync --link-dest` do poprzedniego wydania, więc nagrania (589 MB z 645 MB `dist`)
 są współdzielone twardymi dowiązaniami zamiast kopiowane. Usunięcie starego wydania
 zwalnia miejsce dopiero wtedy, gdy zniknie ostatnie dowiązanie — i o to chodzi.
+
+## Zależności Pythona: blokada `backend/uv.lock`
+
+Środowisko Pythona wersji (`.venv` w `wersje/<znacznik>`) powstaje z zatwierdzonej blokady:
+`uv export --frozen` z sumami skrótu i `uv pip install --require-hashes`, a pakiet `nexus`
+osobno z `--no-deps`. Do 29.09.2026 wersje brały się z `uv pip freeze` `.venv` repozytorium —
+stanu spoza historii zmian, który każda sesja mogła zmienić. Po instalacji budowa porównuje
+`uv pip freeze` wersji z eksportem blokady (`zgodnosc-blokady.py`, znaczniki platformy ocenione):
+różnica przerywa budowę. Blokada jedzie w wersji (`backend/uv.lock`).
+
+Bramka sprawdza, czy blokada jest aktualna wobec `pyproject.toml` (`uv lock --check`) i czy
+zablokowane wersje nie mają znanych podatności (`osv-scanner scan source -L backend/uv.lock`);
+ostrzega też, gdy `.venv` repozytorium, w którym biegną testy, rozeszło się z blokadą.
+
+Zmiana zależności: `cd backend && uv lock --upgrade-package <pakiet>` (albo zmiana w
+`pyproject.toml` i `uv lock`) w osobnym commicie, potem wyrównanie `.venv` repozytorium, żeby
+testy biegły na tych samych wersjach: `cd backend && UV_PROJECT_ENVIRONMENT=../.venv uv sync
+--frozen --extra test --inexact` (`--inexact` nie usuwa narzędzi doinstalowanych obok). Testy
+uruchamiane przez `uv run` nie mogą kasować `backend/uv.lock` — to plik śledzony.
+
+## Zależności interfejsu: npm i `frontend/package-lock.json`
+
+Interfejs ma jeden menedżer pakietów — npm (`"packageManager": "npm@11.19.1"` w
+`frontend/package.json`) — i jedną blokadę, `package-lock.json`. Do 29.09.2026 obok leżał
+`pnpm-lock.yaml`, którego budowa nie czytała, a `node_modules` drzewa wspólnego rozjeżdżały się
+z `package-lock.json` (audyt 28.09, 02/4): interfejs budował się z tego, co akurat było
+zainstalowane. `pnpm-lock.yaml` jest usunięty i wpisany do `.gitignore`.
+
+Przed bramką (także z `--bez-bramki`) krok „dryf zależności interfejsu” uruchamia
+`tools/kontrola/dryf-node-modules.mjs frontend`. Skrypt porównuje `package-lock.json` z ukrytą
+blokadą npm (`node_modules/.package-lock.json` — zapis tego, co naprawdę leży w `node_modules`).
+Brakująca paczka, inna wersja albo suma integralności i paczka spoza blokady przerywają budowę
+z listą różnic i poleceniem naprawy. Paczki opcjonalne innych platform (np.
+`@esbuild/win32-x64`) nie są dryfem. W drzewie wspólnym bramka nie robi `npm ci` sama — usunęłoby
+to `node_modules` sesjom pracującym obok.
+
+`kopia-budowy.sh` instaluje w kopii do budowy własne `node_modules` przez
+`npm ci --prefer-offline` (paczki z pamięci podręcznej npm, sieć tylko po brakujące), więc
+wydanie z `origin/main` nie zależy od stanu drzewa wspólnego. `--dowiaz-node-modules` wraca do
+dowiązania `node_modules` drzewa głównego — szybciej, ale wtedy kontrola dryfu sprawdza
+`node_modules` drzewa głównego.
+
+Naprawa dryfu w drzewie wspólnym: `cd frontend && npm ci --no-audit --no-fund` przy wolnej
+maszynie, nie w trakcie cudzej budowy, testów ani `/verify`. Zmiana zależności:
+`npm install <paczka>@<wersja>` (zmienia `package.json` i `package-lock.json`) w osobnym
+commicie. `extension/buduj.sh` robi `npm ci`, gdy brak `esbuild` albo kontrola dryfu zgłasza
+rozjazd w `extension/`.
+
+## Testy klientów: pulpit i rozszerzenie
+
+Po testach interfejsu bramka uruchamia `deploy/wydania/testy-klientow.sh` dla `desktop`
+(krok „testy desktopu”: `npm test`, czyli `node --test` — m.in. klasyfikator PowerShell agenta
+komputera i obsługa pobranych plików) i dla `extension` (krok „testy rozszerzenia”:
+`npm run typecheck`, czyli `tsc --noEmit`, oraz `npm test`, czyli `vitest run`). Do 29.09.2026
+bramka ich nie uruchamiała (audyt 28.09, 02/15): czerwony test klienta nie zatrzymywał wydania.
+
+Po każdym przebiegu w dzienniku i na ekranie stoi podsumowanie, np.
+`desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0`; pełne wyjście
+testów trafia tylko do dziennika. Dwa pominięte to testy narzędzi plikowych oznaczone jako
+wyłącznie dla Windows (`TYLKO_WINDOWS` w `desktop/test/tools.test.js`) — na Linuksie pomijane
+z założenia. Krok zatrzymuje bramkę, gdy testy nie przejdą albo nie wykonają ani jednego
+przypadku (`node --test` bez pasującego pliku kończy się kodem 0 i „tests 0”).
+
+Zależności — wybór z planu naprawy (Z44): katalog bez `node_modules` (kopia do budowy
+z `kopia-budowy.sh`, świeże drzewo) dostaje `npm ci --prefer-offline` z
+`ELECTRON_SKIP_BINARY_DOWNLOAD=1` — testy pulpitu to czysty Node, binarka Electrona jest im
+niepotrzebna. Istniejących `node_modules` krok nie przeinstalowuje, bo w drzewie wspólnym
+`npm ci` usunąłby je komuś, kto akurat buduje rozszerzenie albo pulpit; sprawdza tylko dryf jak
+dla interfejsu i przy rozjeździe odmawia z poleceniem naprawy. npm 11.19 ostrzega przy `npm ci`,
+że skrypty instalacyjne `electron-winstaller` i `esbuild` nie są objęte `allowScripts`; testy ich
+nie potrzebują. Gdyby kolejna wersja npm zamieniła ostrzeżenie w błąd, trzeba je zatwierdzić
+(`npm install-scripts approve <pakiet>`) w osobnym commicie.
+
+Poza bramką zostają testy e2e rozszerzenia (`extension/e2e/uruchom.sh`, prawdziwa przeglądarka)
+i testy aplikacji na Androida. Te drugie uruchamia `deploy/android/buduj-apk.sh`
+(`scripts/test-mostek.mjs` i `testReleaseUnitTest`) — krok budowy klientów natywnych w bramce
+(Z53) ma go wołać **bez** `--bez-testow`.
+
+Ręcznie, poza bramką: `deploy/wydania/testy-klientow.sh desktop extension` (pełne wyjście na
+standardowe wyjście, podsumowanie na standardowe wyjście błędów).
 
 ## Cofnięcie
 
