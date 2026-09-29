@@ -24,6 +24,7 @@ from nexus.api.auth import require_session
 from nexus.chmura_konta import uzgodnij_limit_po_zmianie_planu
 from nexus.config import get_settings
 from nexus.db import Database, UserSession
+from nexus.models.portal import PortalUser
 from nexus.platnosci import grupy, kredyty, powiadomienia
 from nexus.platnosci.grupy import PlanGrupyCzlonka, konto_rozliczeniowe, plan_grupy_czlonka
 from nexus.platnosci.klient import BladStripe, KlientHttpStripe, KlientStripe
@@ -40,6 +41,7 @@ from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_czlonka_gru
 from nexus.platnosci.uprawnienia import limit_stron, limity_planu, limity_uzytkownika, opis_przestrzeni
 from nexus.platnosci.uslugi import (
     MIEJSC_MIN,
+    ZgodyKasy,
     faktura_do_zaplaty,
     faktury_uzytkownika,
     ma_platna_subskrypcje,
@@ -56,6 +58,8 @@ from nexus.platnosci.uslugi import (
     zsynchronizuj_po_powrocie,
 )
 from nexus.platnosci.zdarzenia import przyjmij_zdarzenie, wlasciciel_zdarzenia
+from nexus.portal import zgody
+from nexus.portal.ustawienia import portal_settings
 
 
 @asynccontextmanager
@@ -72,11 +76,15 @@ MAX_WEBHOOK_BAJTOW = 1024 * 1024
 
 
 class ZakupBody(BaseModel):
-    """Żądanie zakupu: wyłącznie kod planu, okres rozliczeniowy i opcjonalny kupon."""
+    """Żądanie zakupu: kod planu, okres rozliczeniowy, opcjonalny kupon i pola przed kasą."""
 
     plan: str = Field(min_length=1, max_length=30)
     okres: str = Field(max_length=10)
     kupon: str = Field("", max_length=64)
+    # Pola przed kasą (S29), wymagane przy włączonym NEXUS_PORTAL_ZGODA_REGULAMINU: akceptacja
+    # regulaminu i żądanie rozpoczęcia usługi przed upływem terminu odstąpienia.
+    akceptacja_regulaminu: bool = False
+    natychmiastowe_wykonanie: bool = False
 
 
 class KuponBody(BaseModel):
@@ -439,6 +447,8 @@ async def plany(request: Request, sesja: UserSession = Depends(require_session))
     dane["subskrypcja"] = await _subskrypcja_json(database, subskrypcja, ustawienia_platnosci())
     # Przejście na Grupę i z Grupy w aplikacji, z podglądem kosztu (NEXUS_PLATNOSCI_ZMIANA_GRUPY).
     dane["zmiana_grupy"] = ustawienia_platnosci().zmiana_grupy
+    # Pola przed kasą: wymóg (przełącznik Z37), wersja regulaminu i brzmienie obu pól (S29).
+    dane["zgody_kasy"] = zgody.opis_kasy(portal_settings(request.app.state.settings))
     return dane
 
 
@@ -455,8 +465,19 @@ async def subskrypcja(request: Request, sesja: UserSession = Depends(require_ses
 async def checkout(
     payload: ZakupBody, request: Request, sesja: UserSession = Depends(require_session)
 ) -> dict[str, str]:
-    """Rozpoczyna zakup planu albo — gdy plan już jest opłacony — jego zmianę w portalu."""
+    """Rozpoczyna zakup planu albo — gdy plan już jest opłacony — jego zmianę w portalu.
+
+    Przy włączonym wymogu akceptacji regulaminu (przełącznik Z37) zakup bez obu pól przed kasą
+    kończy się odmową 400, a zakup z nimi zostawia dwa wpisy w rejestrze zgód i prowadzi do kasy
+    Stripe, która zbiera akceptację regulaminu, NIP i adres nabywcy (S29).
+    """
     _wymagaj_sprzedazy(ustawienia_platnosci())
+    portal = portal_settings(request.app.state.settings)
+    try:
+        zgody.sprawdz_kase(portal, payload.akceptacja_regulaminu, payload.natychmiastowe_wykonanie)
+    except zgody.BrakAkceptacji as blad:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(blad)) from blad
+    kasa = ZgodyKasy(zgody.tresc_kasy_stripe(portal)) if portal.zgoda_regulaminu else None
     database: Database = request.app.state.database
     uzytkownik = klucz_konta(sesja)
     wynik = await _wywolaj(
@@ -470,9 +491,25 @@ async def checkout(
             payload.plan.strip().lower(),
             payload.okres.strip().lower(),
             payload.kupon,
+            zgody_kasy=kasa,
         ),
     )
+    if kasa is not None:
+        await _zapisz_zgody_kasy(database, sesja.owner_id)
     return {"url": wynik.adres, "tryb": wynik.tryb, "plan": wynik.plan, "okres": wynik.okres}
+
+
+async def _zapisz_zgody_kasy(database: Database, konto: uuid.UUID) -> None:
+    """Oba pola sprzed kasy w rejestrze zgód: wersje dokumentów i dokładne brzmienie, które klient widział.
+
+    Wpis powstaje dopiero wtedy, gdy Stripe przyjął sesję zakupu (albo zmiany planu), więc każdy
+    odpowiada rozpoczętemu zakupowi. Konto właściciela instalacji nie jest kontem portalu — pomijane.
+    """
+    async with database.session() as session:
+        if await session.get(PortalUser, konto) is None:
+            return
+        await zgody.zapisz(session, konto, "kasa")
+        await zgody.zapisz(session, konto, "natychmiastowe-wykonanie", zgody.TRESC_WYKONANIA)
 
 
 @router.post("/zmiana/podglad")
