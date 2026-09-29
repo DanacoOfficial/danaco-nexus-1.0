@@ -3,8 +3,8 @@
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronIcon, PlusIcon, SparkIcon, ToolIcon } from "../components/icons";
-import { ArrowRightIcon, DocumentIcon, LockIcon, PhoneIcon, ShieldIcon, WindowsIcon } from "../shell/icons";
+import { CheckIcon, ChevronIcon, PauseIcon, PlayIcon, PlusIcon, SparkIcon, ToolIcon } from "../components/icons";
+import { ArrowRightIcon, DocumentIcon, LockIcon, ShieldIcon } from "../shell/icons";
 import {
   FILMY,
   GWARANCJE,
@@ -66,6 +66,8 @@ import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, tlo } from "./uzyj";
 import { kaskada, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
+import { DrogaDanych } from "./DrogaDanych";
+import { Licznik } from "./Licznik";
 
 export function Sekcja({
   id,
@@ -343,47 +345,53 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
   const zajawka = useRef<HTMLVideoElement>(null);
   useOdtwarzajWWidoku(zajawka);
   return (
-    <article className="overflow-hidden rounded-2xl border border-line bg-app shadow-[var(--shadow-floating)]">
-      <button
-        type="button"
-        onClick={onOtworz}
-        className="group relative block aspect-video w-full cursor-pointer"
-        /* Nazwa dostępna musi zawierać widoczny podpis przycisku co do znaku (WCAG 2.5.3
-          „Label in Name”) — inaczej czytnik ekranu czyta jedno, a sterowanie głosem szuka
-          drugiego. Samo ukrycie podpisu `aria-hidden` nie wystarcza: reguła patrzy na to,
-          co widać, a nie na to, co dociera do technologii wspomagających. */
-        aria-label={`Odtwórz film „${film.tytul}” — ${METRYKA_FILMU}`}
-      >
-        <video
-          ref={zajawka}
-          className="size-full object-cover"
-          src={film.zajawka}
-          poster={film.plakat}
-          autoPlay
-          muted
-          loop
-          playsInline
-          aria-hidden="true"
-        />
-        <span className="absolute inset-0 grid place-items-center bg-scrim">
-          <span className="aurora-tlo grid size-20 place-items-center rounded-full text-white shadow-[var(--shadow-glow-ai)] transition-transform group-hover:scale-105">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M8 5.5v13l11-6.5z" />
-            </svg>
-          </span>
-        </span>
-        {/* Podpis zostaje widoczny, a `aria-hidden` chroni przed przeczytaniem go dwa razy:
-          ten sam tekst jest już w nazwie dostępnej przycisku. */}
-        <span
-          aria-hidden="true"
-          className="absolute right-4 bottom-4 rounded-full bg-app/80 px-3 py-1 text-xs text-fg backdrop-blur"
+    // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
+    // przycinanie stoi piętro niżej, bo `overflow-hidden` na karcie uciąłby jej cień.
+    <article className="landing-karta group/kafel">
+      <div className="overflow-hidden rounded-[inherit] bg-app">
+        <button
+          type="button"
+          onClick={onOtworz}
+          className="group relative block aspect-video w-full cursor-pointer"
+          /* Nazwa dostępna musi zawierać widoczny podpis przycisku co do znaku (WCAG 2.5.3
+            „Label in Name”) — inaczej czytnik ekranu czyta jedno, a sterowanie głosem szuka
+            drugiego. Samo ukrycie podpisu `aria-hidden` nie wystarcza: reguła patrzy na to,
+            co widać, a nie na to, co dociera do technologii wspomagających. */
+          aria-label={`Odtwórz film „${film.tytul}” — ${METRYKA_FILMU}`}
         >
-          {METRYKA_FILMU}
-        </span>
-      </button>
-      <div className="p-6">
-        <h3 className="font-heading text-xl font-bold tracking-tight text-balance">{film.tytul}</h3>
-        <p className="mt-2.5 leading-relaxed text-muted text-pretty">{film.opis}</p>
+          <video
+            ref={zajawka}
+            className="size-full object-cover transition-transform duration-(--duration-slow) ease-(--easing-standard) group-hover:scale-[1.04]"
+            src={film.zajawka}
+            poster={film.plakat}
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
+          />
+          <span className="absolute inset-0 grid place-items-center bg-scrim transition-colors duration-(--duration-base) group-hover:bg-scrim/60">
+            <span className="aurora-tlo grid size-20 place-items-center rounded-full text-white shadow-[var(--shadow-glow-ai)] transition-transform duration-(--duration-base) group-hover:scale-110 group-focus-visible:scale-110">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.5v13l11-6.5z" />
+              </svg>
+            </span>
+          </span>
+          {/* Podpis zostaje widoczny, a `aria-hidden` chroni przed przeczytaniem go dwa razy:
+            ten sam tekst jest już w nazwie dostępnej przycisku. */}
+          <span
+            aria-hidden="true"
+            className="absolute right-4 bottom-4 rounded-full bg-app/80 px-3 py-1 text-xs text-fg backdrop-blur"
+          >
+            {METRYKA_FILMU}
+          </span>
+        </button>
+        <div className="p-6">
+          <h3 className="font-heading text-xl font-bold tracking-tight text-balance transition-colors duration-(--duration-base) group-hover/kafel:text-accent">
+            {film.tytul}
+          </h3>
+          <p className="mt-2.5 leading-relaxed text-muted text-pretty">{film.opis}</p>
+        </div>
       </div>
     </article>
   );
@@ -446,6 +454,7 @@ function PowiekszenieFilmu({ film, onZamknij }: { film: FilmPromocyjny; onZamkni
 /** Dwa filmy promocyjne: zwykły dzień i dzień pracy. */
 export function SekcjaFilmy() {
   const [otwarty, setOtwarty] = useState<FilmPromocyjny | null>(null);
+  const [kafle, widoczne] = useWidocznosc<HTMLDivElement>();
   return (
     <Sekcja id="filmy" className="landing-tlo" style={tlo("aurora-mgla", 0.85)}>
       {/* Ziarno filmowe nad sekcją ze statyczną grafiką — tła na żywo mają je w złożeniu.
@@ -458,9 +467,11 @@ export function SekcjaFilmy() {
         akapit="Dwie minuty: pierwszy film o zwykłym dniu w domu, drugi o dniu pracy. Oba pokazują wyłącznie to, co Nexus potrafi dziś."
         srodek
       />
-      <div className="mt-14 grid gap-8 md:grid-cols-2">
-        {FILMY.map((film) => (
-          <KafelFilmu key={film.id} film={film} onOtworz={() => setOtwarty(film)} />
+      <div ref={kafle} className="mt-14 grid gap-8 md:grid-cols-2">
+        {FILMY.map((film, indeks) => (
+          <div key={film.id} className="ui-ujawnij" data-widoczny={widoczne ? "true" : "false"} style={kaskada(indeks)}>
+            <KafelFilmu film={film} onOtworz={() => setOtwarty(film)} />
+          </div>
         ))}
       </div>
       {otwarty && <PowiekszenieFilmu film={otwarty} onZamknij={() => setOtwarty(null)} />}
@@ -476,50 +487,37 @@ const IKONY_GWARANCJI = [
   <LockIcon key="logowanie" size={20} />,
 ];
 
-/** Prywatność — „Pod dachem Danaco.” Schemat drogi danych i cztery gwarancje. */
+/** Prywatność — „Pod dachem Danaco.” Schemat drogi danych i cztery gwarancje.
+ *
+ * Układ: nagłówek z opisem po lewej, schemat po prawej, pod spodem rząd czterech kart
+ * gwarancji na całą szerokość pasma. Wcześniej opis stał nad schematem, a gwarancje luzem
+ * obok niego — tekst był przyklejony do schematu z dwóch stron i nie było wiadomo, co
+ * czytać najpierw.
+ */
 export function SekcjaPrywatnosc() {
+  const [gwarancje, widoczne] = useWidocznosc<HTMLDivElement>();
   return (
     <Sekcja id="prywatnosc" className="landing-tlo" style={tlo("noc-horyzont", 0.9)}>
-      <Naglowek
-        nad="Prywatność"
-        tytul="Pod dachem Danaco."
-        akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa — 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Poza tę przestrzeń wychodzi wyłącznie to, czego wymaga bieżące zadanie."
-      />
-      <div className="mt-14 grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-        <div className="landing-karta p-8">
-          <div className="flex justify-center gap-6 text-sm text-muted">
-            <span className="inline-flex flex-col items-center gap-2">
-              <PhoneIcon size={22} /> Telefon
-            </span>
-            <span className="inline-flex flex-col items-center gap-2">
-              <WindowsIcon size={22} /> Komputer
-            </span>
-          </div>
-          <p className="mt-3 text-center font-mono text-xs text-subtle">HTTPS</p>
-          <div className="mt-3 rounded-lg border border-accent/40 bg-accent-soft/40 p-5">
-            <p className="text-center font-heading text-lg font-bold">Serwer Danaco</p>
-            <ul className="mt-4 grid grid-cols-2 gap-2 text-sm text-muted">
-              {["Pliki i wyniki", "Historia rozmów", "Baza wiedzy", "Narzędzia", "Chmura osobista", "Sesje i hasła"].map((pozycja) => (
-                <li key={pozycja} className="rounded-sm bg-app/60 px-2.5 py-1.5">
-                  {pozycja}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <p className="mt-3 text-center font-mono text-xs text-subtle">tylko treść bieżącego zadania</p>
-          <p className="mt-3 rounded-lg border border-dashed border-line-strong px-4 py-3 text-center text-sm">
-            Silnik Nexusa · rozumowanie i plan
-          </p>
-        </div>
-        <div className="grid gap-6 sm:grid-cols-2">
-          {GWARANCJE.map(({ tytul, opis }, indeks) => (
-            <div key={tytul}>
-              {IKONY_GWARANCJI[indeks]}
-              <h3 className="mt-3 font-semibold">{tytul}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{opis}</p>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+        <Naglowek
+          nad="Prywatność"
+          tytul="Pod dachem Danaco."
+          akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa — 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Poza tę przestrzeń wychodzi wyłącznie to, czego wymaga bieżące zadanie."
+        />
+        <DrogaDanych />
+      </div>
+      <div ref={gwarancje} className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 xl:grid-cols-4">
+        {GWARANCJE.map(({ tytul, opis }, indeks) => (
+          <div key={tytul} className="ui-ujawnij" data-widoczny={widoczne ? "true" : "false"} style={kaskada(indeks)}>
+            <div className="landing-karta group h-full p-6">
+              <span className="grid size-10 place-items-center rounded-lg bg-accent-soft text-accent transition-transform duration-(--duration-base) group-hover:scale-110">
+                {IKONY_GWARANCJI[indeks]}
+              </span>
+              <h3 className="mt-4 font-semibold">{tytul}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{opis}</p>
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </Sekcja>
   );
@@ -536,32 +534,55 @@ export function SekcjaZaufanie() {
         akapit="Każda liczba niżej pochodzi z działającej usługi. Sprawdzisz ją sam pod /wyprobuj, bez zakładania konta."
         srodek
       />
+      {/* Liczby odliczają się od zera przy wejściu w widok (`Licznik`). */}
       <dl ref={liczby} className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {LICZBY.map(({ liczba, podpis }, indeks) => (
+          // Kafel stoi od razu, a odsłania się jego treść: `<dl>` dopuszcza wokół pary dt/dd tylko
+          // jeden `<div>`, a klasa odsłaniania na tym samym elemencie co `landing-karta` przejmuje
+          // przejście i uniesienie pod kursorem szło z opóźnieniem kaskady.
+          // Poświata w Aurorze na górnej krawędzi pod kursorem — jako `::before`, bo w `<dl>`
+          // wewnątrz `<div>` mogą stać wyłącznie dt i dd.
           <div
             key={podpis}
-            className="landing-karta ui-ujawnij p-7 text-center"
-            data-widoczny={widoczne ? "true" : "false"}
-            style={kaskada(indeks)}
+            className="landing-karta group overflow-hidden p-7 text-center before:pointer-events-none before:absolute before:inset-x-6 before:top-0 before:h-px before:bg-(--color-brand-aurora) before:opacity-0 before:transition-opacity before:duration-(--duration-base) before:content-[''] hover:before:opacity-100"
           >
-            <dt className="font-heading text-4xl font-bold tracking-tighter tabular-nums">{liczba}</dt>
-            <dd className="mt-2 text-sm text-muted">{podpis}</dd>
+            <dt
+              className="ui-ujawnij font-heading text-4xl font-bold tracking-tighter tabular-nums md:text-5xl"
+              data-widoczny={widoczne ? "true" : "false"}
+              style={kaskada(indeks)}
+            >
+              <span className="transition-colors duration-(--duration-base) group-hover:text-accent">
+                <Licznik tekst={liczba} start={widoczne} />
+              </span>
+            </dt>
+            <dd
+              className="ui-ujawnij mt-2 text-sm text-muted"
+              data-widoczny={widoczne ? "true" : "false"}
+              style={kaskada(indeks)}
+            >
+              {podpis}
+            </dd>
           </div>
         ))}
       </dl>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
         {ZASADY.map(({ tytul, opis }) => (
-          <div key={tytul} className="rounded-lg border border-line px-5 py-4">
+          <div key={tytul} className="landing-karta px-6 py-5">
             <h3 className="font-semibold">{tytul}</h3>
             <p className="mt-1 text-sm text-muted">{opis}</p>
           </div>
         ))}
       </div>
-      <p className="mt-8 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-subtle">
+      <ul className="mt-8 flex flex-wrap justify-center gap-2 text-sm text-muted">
         {TECHNOLOGIE.map((nazwa) => (
-          <span key={nazwa}>{nazwa}</span>
+          <li
+            key={nazwa}
+            className="rounded-full border border-line px-3.5 py-1.5 transition-colors duration-(--duration-base) hover:border-accent/50 hover:text-fg"
+          >
+            {nazwa}
+          </li>
         ))}
-      </p>
+      </ul>
     </Sekcja>
   );
 }
