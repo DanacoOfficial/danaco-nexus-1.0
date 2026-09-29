@@ -136,6 +136,12 @@ def main() -> None:
     write("signet.svg", document(84, 84, signet(glyph), GRADIENT + HIGHLIGHT, "Nexus Mail"))
     write("signet-flat.svg", document(84, 84, signet(glyph, highlight=False), GRADIENT, "Nexus Mail"))
     write("signet-mono.svg", document(84, 84, f'<path fill="#000000" fill-rule="evenodd" d="{SQUIRCLE}{glyph}"/>', "", "Nexus Mail"))
+    # BIMI requires SVG Tiny Portable/Secure: square, solid background, no scripts or external refs.
+    write("bimi.svg", (
+        '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 84 84">'
+        f'<title>Nexus Mail</title><defs>{GRADIENT}</defs><rect width="84" height="84" fill="#FFFFFF"/>'
+        f'<g transform="translate(8.4 8.4) scale(0.8)">{signet(glyph, highlight=False)}</g></svg>\n'
+    ))
     write("glyph.svg", document(84, 84, f'<path fill="#FFFFFF" d="{glyph}"/>', "", "Nexus Mail"))
     write("logo-horizontal-light.svg", horizontal(glyph, "light"))
     write("logo-horizontal-dark.svg", horizontal(glyph, "dark"))
