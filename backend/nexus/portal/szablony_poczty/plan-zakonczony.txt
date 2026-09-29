@@ -6,7 +6,7 @@ Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
 {% else %}Plan zakończył się {{ data_konca }}, zgodnie ze złożoną rezygnacją.
 {% endif %}
 
-Konto zostaje, a rozmowy i pliki — na miejscu. Nexus pracuje teraz w węższym zakresie: {{ zakres_bez_planu }}. Pliki ponad ten limit zostają; nowe dodasz po zwolnieniu miejsca albo po wyborze planu.
+Konto zostaje, a rozmowy i pliki — na miejscu. Nexus pracuje teraz w zakresie konta bez planu: {{ zakres_bez_planu }}. Pliki ponad ten limit zostają; nowe dodasz po zwolnieniu miejsca albo po wyborze planu.
 
 {% if grupa %}Członkowie grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %} pracują od teraz według własnych planów.
 {% endif %}
