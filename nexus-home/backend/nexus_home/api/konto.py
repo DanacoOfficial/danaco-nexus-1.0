@@ -155,6 +155,8 @@ class Kontakt(BaseModel):
     email: str = Field(max_length=320)
     subject: str = Field("", max_length=200)
     message: str = Field(min_length=10, max_length=5000)
+    # Pole-pułapka: ukryte w formularzu, więc wypełnia je tylko automat (zgłoszenie jest pomijane).
+    strona: str = Field("", max_length=200)
 
 
 class ObslugaZgloszenia(BaseModel):
@@ -336,6 +338,12 @@ async def wyslij_kontakt(payload: Kontakt, request: Request) -> dict[str, bool]:
     licznik = _limit(request, "kontakt", portal.contact_attempts)
     adres_ip = konta.adres_klienta(request)
     _sprawdz_limit(licznik, adres_ip)
+    if payload.strona.strip():
+        # Automat dostaje tę samą odpowiedź co człowiek — bez zapisu i bez poczty, żeby nie
+        # dowiedział się, po czym go rozpoznano. Próba liczy się do limitu adresu.
+        licznik.failure(adres_ip)
+        logger.info("Formularz kontaktowy: wypełnione pole-pułapka — zgłoszenie pominięte.")
+        return {"ok": True}
     try:
         adres = tresc.sprawdz_adres_poczty(payload.email)
     except tresc.BladTresci as error:
