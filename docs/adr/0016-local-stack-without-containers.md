@@ -1,12 +1,19 @@
 ---
-status: accepted
+status: superseded
 date: 2026-09-29
 decision-makers: Nexus One Engineering
 ---
 
-# ADR-0016. Testy integracyjne: Testcontainers z natywnym zapleczem zastępczym
+# ADR-0016. Testy integracyjne: Testcontainers (zaplecze natywne wycofane)
 
-## Kontekst i problem
+## Aktualizacja 2026-09-29 12:30
+
+Na hoście zainstalowano Docker (BLOCKERS B-01 rozwiązane). Natywne zaplecze zastępcze nie jest
+implementowane: testy integracyjne używają wyłącznie Testcontainers — lokalnie i w CI identycznie,
+z obrazami przypiętymi wersją (`postgres:18-alpine`, `valkey/valkey:9-alpine`, MinIO). Jedna ścieżka
+uruchamiania infrastruktury eliminuje ryzyko rozjazdu opisane niżej.
+
+## Kontekst i problem (pierwotny)
 
 Zlecenie wymaga testów integracyjnych na Testcontainers (PostgreSQL, Redis, MinIO). Host wykonawczy nie ma
 silnika kontenerów (BLOCKERS B-01), a jego instalacja wymaga decyzji właściciela serwera. Testy muszą działać
