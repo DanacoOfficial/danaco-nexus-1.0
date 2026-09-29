@@ -77,6 +77,10 @@
           "opis": "adres potwierdzenia: {adres_portalu}/portal/konto?potwierdzenie={token}",
           "przyklad": "https://danaco-nexus.pl/portal/konto?potwierdzenie=Pr2yk4ad"
         },
+        "link_przykladu": {
+          "opis": "aplikacja z wpisanym przykładowym poleceniem (cykl_zycia.odsylacz_przykladu); pusty = bez bloku — NEXUS_PORTAL_POCZTA_AKTYWACYJNA wyłączony; tylko przy rejestracji",
+          "przyklad": ""
+        },
         "waznosc": {
           "opis": "czas ważności słownie",
           "przyklad": "24 godziny"
@@ -257,6 +261,41 @@
       ]
     },
     {
+      "kod": "pierwsze-zadanie",
+      "kategoria": "Pierwsze kroki",
+      "nazwa": "Przypomnienie o pierwszym zadaniu (24 h i 72 h po rejestracji)",
+      "temat": "Twoje pierwsze zadanie w Danaco Nexus",
+      "preheader": "Polecenie czeka już w aplikacji. Wystarczy je wysłać.",
+      "zmienne": {
+        "email": {
+          "opis": "adres konta",
+          "przyklad": "anna.kowalska@example.com"
+        },
+        "imie": {
+          "opis": "imię z profilu",
+          "przyklad": "Anna"
+        },
+        "link_przykladu": {
+          "opis": "aplikacja z wpisanym przykładowym poleceniem (cykl_zycia.odsylacz_przykladu)",
+          "przyklad": "https://danaco-nexus.pl/czat?tekst=Napisz+pismo+do+wsp%C3%B3lnoty+mieszkaniowej+z+pro%C5%9Bb%C4%85+o+napraw%C4%99+domofonu.+Przygotuj+je+w+Wordzie%2C+z+miejscem+na+moje+dane+i+podpis."
+        },
+        "ostatnie": {
+          "opis": "prawda w przypomnieniu po 72 h — ostatnim",
+          "przyklad": false
+        }
+      },
+      "zmienne_wspolne": [
+        "adres_portalu",
+        "email_pomocy",
+        "firma_adres",
+        "firma_nazwa",
+        "firma_rejestr",
+        "link_prywatnosci",
+        "link_regulaminu",
+        "zasoby"
+      ]
+    },
+    {
       "kod": "okres-probny-start",
       "kategoria": "Plan i płatności",
       "nazwa": "Start planu z okresem próbnym (Osobisty)",
@@ -346,6 +385,10 @@
           "opis": "kwota planu brutto",
           "przyklad": "89,00 zł"
         },
+        "link_przykladu": {
+          "opis": "aplikacja z wpisanym przykładowym poleceniem (cykl_zycia.odsylacz_przykladu); pusty = bez bloku — NEXUS_PORTAL_POCZTA_AKTYWACYJNA wyłączony albo w próbie były zadania",
+          "przyklad": ""
+        },
         "metoda_platnosci": {
           "opis": "karta (pusta = bez karty)",
           "przyklad": "Visa •••• 4242"
@@ -357,6 +400,10 @@
         "plan": {
           "opis": "nazwa planu",
           "przyklad": "Osobisty"
+        },
+        "zadania_opis": {
+          "opis": "zakończone zadania w okresie próbnym z odmianą (cykl_zycia.bilans_proby); pusty = bez zdania — przełącznik wyłączony albo 0 zadań",
+          "przyklad": "3 zadania"
         }
       },
       "zmienne_wspolne": [
@@ -1143,7 +1190,7 @@
         },
         "link": {
           "opis": "odsyłacz zaproszenia z usługi zaproszeń: adres bazowy + ścieżka",
-          "przyklad": "https://danaco-nexus.pl/m/platnosci?zaproszenie=Pr2yk4ad"
+          "przyklad": "https://danaco-nexus.pl/m/platnosci#zaproszenie=Pr2yk4ad"
         },
         "nazwa_grupy": {
           "opis": "nazwa grupy (pusta = grupa bez nazwy)",

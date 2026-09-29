@@ -77,6 +77,10 @@ class PortalSettings:
     # Wymóg akceptacji regulaminu przy rejestracji (``nexus.portal.zgody``). Domyślnie wyłączony:
     # brzmienie pola czeka na przegląd prawny (docs/zgodnosc/PROJEKT-1.4.md).
     zgoda_regulaminu: bool = False
+    # Wiadomości aktywacyjne (``nexus.portal.cykl_zycia``): pierwszy krok w powitaniu, przypomnienia
+    # po 24 i 72 godzinach bez zadania, bilans pracy przed końcem okresu próbnego. Domyślnie
+    # wyłączone: treści czekają na akceptację właściciela.
+    poczta_aktywacyjna: bool = False
 
     @property
     def base_url(self) -> str:
@@ -117,4 +121,5 @@ def portal_settings(settings: Settings) -> PortalSettings:
         kontakt_czas_odpowiedzi=_text("KONTAKT_CZAS_ODPOWIEDZI"),
         kontakt_przechowanie_dni=_number("KONTAKT_PRZECHOWANIE_DNI", 0, 0, 3650),
         zgoda_regulaminu=_flag("ZGODA_REGULAMINU", False),
+        poczta_aktywacyjna=_flag("POCZTA_AKTYWACYJNA", False),
     )

@@ -229,7 +229,19 @@ z User-Agent). Obrazy i kroje wiadomości leżą pod `/marka/e-mail/v1/` (`front
 | Droga | Wiadomości |
 |---|---|
 | od razu, w wątku żądania (`poczta_portalu.wyslij_teraz`) | `potwierdzenie-adresu`, `reset-hasla`, `haslo-zmienione` (portal, odzyskanie i aplikacja), `konto-usuniete` |
-| kolejka `poczta_kolejka` → proces roboczy (`nexus.portal.kolejka_poczty`) | `nowe-logowanie`; zdarzenia Stripe (`nexus.platnosci.powiadomienia`): `okres-probny-start`, `okres-probny-konczy-sie`, `plan-aktywny`, `platnosc-przyjeta`, `odnowienie-wkrotce`, `plan-zmieniony`, `rezygnacja-przyjeta`, `plan-wznowiony`, `plan-zakonczony`, `platnosc-nieudana`, `platnosc-wymaga-potwierdzenia`, `dostep-przedluzony`; zużycie dostępu: `dostep-konczy-sie`, `dostep-wyczerpany`; grupa: `zaproszenie-do-grupy`, `grupa-opuszczona`, `grupa-nowy-zalozyciel`; `zmiana-dokumentow` (polecenie `nexus-cli.sh zmiana-dokumentow`) |
+| kolejka `poczta_kolejka` → proces roboczy (`nexus.portal.kolejka_poczty`) | `nowe-logowanie`; zdarzenia Stripe (`nexus.platnosci.powiadomienia`): `okres-probny-start`, `okres-probny-konczy-sie`, `plan-aktywny`, `platnosc-przyjeta`, `odnowienie-wkrotce`, `plan-zmieniony`, `rezygnacja-przyjeta`, `plan-wznowiony`, `plan-zakonczony`, `platnosc-nieudana`, `platnosc-wymaga-potwierdzenia`, `dostep-przedluzony`; zużycie dostępu: `dostep-konczy-sie`, `dostep-wyczerpany`; grupa: `zaproszenie-do-grupy`, `grupa-opuszczona`, `grupa-nowy-zalozyciel`; `zmiana-dokumentow` (polecenie `nexus-cli.sh zmiana-dokumentow`); pierwsze kroki: `pierwsze-zadanie` (pętla procesu roboczego, za przełącznikiem — niżej) |
+
+**Wiadomości aktywacyjne** (`nexus.portal.cykl_zycia`, przełącznik `NEXUS_PORTAL_POCZTA_AKTYWACYJNA`,
+domyślnie wyłączony). Po włączeniu: powitanie po rejestracji (`potwierdzenie-adresu`) dostaje blok
+„Pierwsze zadanie na próbę” z odsyłaczem do aplikacji z wpisanym przykładowym poleceniem
+(`/czat?tekst=…` — nowa rozmowa z poleceniem w polu wiadomości; ponowne wysłanie odsyłacza tego bloku nie
+ma); pętla procesu roboczego co godzinę kolejkuje `pierwsze-zadanie` 24 i 72 godziny po rejestracji dla
+kont z potwierdzonym adresem, które nie mają żadnego zadania (przebiegu w swojej rozmowie ani wpisu
+„przebieg” w księdze), z kluczem `pierwsze-zadanie:<konto>:24h|72h` i oknem 24 godzin (włączenie
+przełącznika nie wypuści przypomnień do starych kont); `okres-probny-konczy-sie` mówi, ile zadań Nexus
+wykonał w okresie próbnym, a przy zerze daje odsyłacz do przykładu. Pętla jest „tylko dla produkcji”
+(`NEXUS_PETLE_PRODUKCYJNE=1`), bo przedsionek dzieli bazę z produkcją. Przy wyłączonym przełączniku
+obie istniejące wiadomości są znak w znak takie jak dotąd (bloki `jesli(…, scisle=True)` w `tools/poczta`).
 
 Kolejka ma klucz jednoznaczności (dwa zdarzenia o tym samym fakcie dają jedną wiadomość),
 ponowienia co 1, 5, 15, 60, 180, 360 i 720 minut (osiem prób, potem stan `blad`) i paczki po 20
@@ -382,6 +394,7 @@ prawnych (`ADMINISTRATOR` w `frontend/src/portal/tresc-prawna.ts`).
 | `NEXUS_PORTAL_RESET_TTL_MINUTES` | `30` | Czas życia tokenu odzyskiwania (5–240) |
 | `NEXUS_PORTAL_SESSION_DAYS` | `14` | Czas życia sesji klienta (1–90) |
 | `NEXUS_PORTAL_REJESTRACJA` | `wlaczona` | `wlaczona` albo `wylaczona` |
+| `NEXUS_PORTAL_POCZTA_AKTYWACYJNA` | pusty (wyłączony) | `1` — wiadomości aktywacyjne: pierwszy krok w powitaniu, przypomnienia `pierwsze-zadanie` po 24 i 72 h (pętla procesu roboczego, tylko przy `NEXUS_PETLE_PRODUKCYJNE=1`), bilans zadań w `okres-probny-konczy-sie` (sekcja „Wysyłka poczty”). Włączać po akceptacji treści przez właściciela i opinii radcy o charakterze przypomnień |
 | `NEXUS_PORTAL_ZGODA_REGULAMINU` | pusty (wyłączony) | `1` — rejestracja wymaga zaznaczenia akceptacji regulaminu i zapisuje ją w rejestrze zgód (`portal_zgody`). Włączać dopiero po akceptacji brzmienia (`docs/zgodnosc/PROJEKT-1.4.md`) i **po wydaniu interfejsu z polem** — okno aplikacji z pamięci podręcznej ze starym formularzem dostałoby odmowę 422 |
 | `NEXUS_PORTAL_LOGIN_PROBY_15MIN` | `8` | Limit nieudanych logowań i rejestracji z jednego IP |
 | `NEXUS_PORTAL_RESET_PROBY_15MIN` | `5` | Limit prób odzyskiwania hasła i potwierdzania adresu z jednego IP |

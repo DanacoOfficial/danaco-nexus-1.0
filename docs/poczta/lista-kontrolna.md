@@ -1,11 +1,11 @@
-# Korespondencja stała — lista kontrolna 23 wiadomości
+# Korespondencja stała — lista kontrolna 24 wiadomości
 
 | | |
 |---|---|
-| **Dotyczy** | 23 wiadomości z `backend/nexus/portal/szablony_poczty` (źródło: `tools/poczta/tresci.py`, `system.py`) |
+| **Dotyczy** | 24 wiadomości z `backend/nexus/portal/szablony_poczty` (źródło: `tools/poczta/tresci.py`, `system.py`) |
 | **Narzędzie** | `tools/poczta/wysylka_probna.py` — kontrola treści i wysyłka próbna z przykładowymi zmiennymi |
 | **Kiedy powtarzać** | po każdej zmianie w `tools/poczta/`, po zmianie `NEXUS_PORTAL_FIRMA_*` albo nadawcy poczty, przed każdą kampanią |
-| **Ostatnia próba** | 2026-09-28: kontrola treści 23/23, render w lokalnym mailpit 23/23; doręczenie i zdarzenia Stripe — do wykonania |
+| **Ostatnia próba** | 2026-09-28: kontrola treści 23/23, render w lokalnym mailpit 23/23; 2026-09-29 (wiadomości aktywacyjne, S41): kontrola treści 24/24, render w lokalnym mailpit `potwierdzenie-adresu` z pierwszym krokiem, `pierwsze-zadanie` (24 h i 72 h) i `okres-probny-konczy-sie` z bilansem — drogą kolejki i procesu roboczego; doręczenie i zdarzenia Stripe — do wykonania |
 
 Polecenia uruchamia się interpreterem środowiska backendu (`$PY` — to samo, w którym działają testy,
 na przykład `backend/.venv/bin/python` po `uv sync`), bo narzędzie składa wiadomości kodem aplikacji.
@@ -30,7 +30,7 @@ Wiadomości nie wychodzą poza serwer. Wolne porty dobrać przed startem (`ss -l
 ```
 /danaco/programy/bin/mailpit --smtp 127.0.0.1:18025 --listen 127.0.0.1:18026 --database "$TMPDIR/mailpit-proba.db" &
 $PY tools/poczta/wysylka_probna.py --do proba@danaco-nexus.test --port 18025
-curl -s http://127.0.0.1:18026/api/v1/messages | jq '.total'                 # oczekiwane: 23
+curl -s http://127.0.0.1:18026/api/v1/messages | jq '.total'                 # oczekiwane: 24
 curl -s http://127.0.0.1:18026/api/v1/message/<ID>/html-check | jq '.Total'  # zgodność z klientami poczty
 ```
 
@@ -71,10 +71,13 @@ Kluczem testowym Stripe na przedsionku: kasa z okresem próbnym, `customer.subsc
 wiadomość w `poczta_kolejka` w stanie `wyslana`, a Stripe nie wysyła tej samej informacji drugi raz
 (tabela nadawców z przeglądu panelu Stripe, S04 lejka; decyzja D7 lejka: które wiadomości wysyła Stripe).
 
-## 6. Lista 23 wiadomości
+## 6. Lista 24 wiadomości
 
 Kolumny: kontrola treści i render — wynik próby z 2026-09-28 (w nawiasie odsetek właściwości HTML obsługiwanych
 przez klientów poczty według kontroli mailpit); doręczenie i Stripe — do wykonania według rozdz. 4 i 5.
+Wiadomości aktywacyjne (wiersz 24 i bloki w wierszach 1 i 7) działają wyłącznie przy
+`NEXUS_PORTAL_POCZTA_AKTYWACYJNA=1` (`docs/portal/README.md`, „Wysyłka poczty”); przy wyłączonym przełączniku
+wiersze 1 i 7 są znak w znak takie jak w próbie z 2026-09-28.
 
 | Nr | Kod | Wiadomość | Zdarzenie wyzwalające | Nadawca | Treść | Render | Doręczenie | Zdarzenie Stripe |
 |---|---|---|---|---|---|---|---|---|
@@ -101,3 +104,4 @@ przez klientów poczty według kontroli mailpit); doręczenie i Stripe — do wy
 | 21 | `grupa-opuszczona` | Odłączenie od grupy albo rozwiązanie grupy | Założyciel usuwa członka albo rozwiązuje grupę. | Nexus | OK | OK (87,5%) | do wykonania | nie dotyczy |
 | 22 | `grupa-nowy-zalozyciel` | Przejęcie roli założyciela grupy | Przekazanie roli założyciela innemu członkowi. | Nexus | OK | OK (91,0%) | do wykonania | nie dotyczy |
 | 23 | `zmiana-dokumentow` | Zapowiedź zmiany regulaminu lub polityki prywatności | `nexus-cli zmiana-dokumentow --wyslij` — do aktywnych kont co najmniej 14 dni przed wejściem w życie. | Nexus | OK | OK (89,0%) | do wykonania | nie dotyczy |
+| 24 | `pierwsze-zadanie` | Przypomnienie o pierwszym zadaniu (24 h i 72 h po rejestracji) | Pętla procesu roboczego co godzinę: konto z potwierdzonym adresem, 24–48 h albo 72–96 h po rejestracji, bez zadania; za przełącznikiem `NEXUS_PORTAL_POCZTA_AKTYWACYJNA`. | Nexus | OK (2026-09-29) | OK (87,8%, 2026-09-29) | do wykonania po włączeniu | nie dotyczy |
