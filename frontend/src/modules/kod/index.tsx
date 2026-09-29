@@ -4,14 +4,16 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type SVGProps } from "react";
 import { ChevronIcon, DownloadIcon, FileIcon, PlusIcon, RefreshIcon, TrashIcon } from "../../components/icons";
 import { MoreIcon } from "../../shell/icons";
-import { Button, Menu, Sheet } from "../../ui";
+import { Button, Input, Menu, Sheet } from "../../ui";
 import { formatSize } from "../../runState";
 import type { ModulePageProps, NexusModule } from "../registry";
 import {
+  bladNazwyProjektu,
   changeLabel,
   diffLineClass,
   downloadFileUrl,
   kodApi,
+  PODPOWIEDZ_NAZWY,
   zipUrl,
   type Commit,
   type FilePreview,
@@ -343,10 +345,13 @@ function NewProjectForm({ onCreated }: { onCreated: (project: Project) => void }
   const [repo, setRepo] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const bladNazwy = bladNazwyProjektu(name.trim());
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy || (!name.trim() && !repo.trim())) return;
+    // Ta sama reguła co na serwerze: błąd stoi pod polem, zanim cokolwiek pójdzie do sieci.
+    if (bladNazwy) return;
     setBusy(true);
     setError("");
     try {
@@ -362,12 +367,16 @@ function NewProjectForm({ onCreated }: { onCreated: (project: Project) => void }
 
   return (
     <form onSubmit={submit} className="space-y-2 rounded-xl border border-line p-3">
-      <input
+      <Input
+        label="Nazwa projektu"
+        hideLabel
+        size="sm"
         value={name}
-        onChange={(event) => setName(event.target.value)}
+        onChange={setName}
         placeholder="Nazwa projektu"
-        className="w-full rounded-lg border border-line bg-app px-2 py-1.5 text-sm outline-none focus:border-accent"
-        aria-label="Nazwa projektu"
+        description={PODPOWIEDZ_NAZWY}
+        error={bladNazwy || undefined}
+        autoComplete="off"
       />
       <input
         value={repo}
@@ -379,7 +388,7 @@ function NewProjectForm({ onCreated }: { onCreated: (project: Project) => void }
       />
       <button
         type="submit"
-        disabled={busy || (!name.trim() && !repo.trim())}
+        disabled={busy || Boolean(bladNazwy) || (!name.trim() && !repo.trim())}
         className="w-full rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50"
       >
         {busy ? (repo.trim() ? "Klonuję…" : "Tworzę…") : repo.trim() ? "Klonuj" : "Utwórz"}
@@ -483,11 +492,10 @@ export function KodPage({ openConversation }: ModulePageProps) {
   return (
     <div ref={korzen} className="flex h-full min-h-0 w-full flex-col lg:flex-row">
       <aside className="shrink-0 border-b border-line p-3 lg:w-60 lg:overflow-y-auto lg:border-r lg:border-b-0">
-        {/* „Projekty”, nie „Kod”: nazwa modułu stoi już w pasku obok, a ta kolumna
-          zawiera wyłącznie listę projektów. Dwa razy to samo słowo na sąsiadujących
-          elementach nie mówi nic nowego i każe szukać różnicy, której nie ma. */}
+        {/* Nagłówek nosi nazwę modułu, taką samą jak jego etykieta w pasku i w Ustawieniach;
+          lista pod nim ma własny podpis „Projekty”. */}
         <div className="mb-2 flex items-center gap-2">
-          <h1 className="flex-1 text-lg font-semibold">Projekty</h1>
+          <h1 className="flex-1 text-lg font-semibold">Kod</h1>
           <button
             type="button"
             onClick={() => setAdding(!adding)}
@@ -507,7 +515,8 @@ export function KodPage({ openConversation }: ModulePageProps) {
             }}
           />
         )}
-        <ul className="mt-2 flex gap-1 overflow-x-auto lg:block lg:space-y-0.5" aria-label="Projekty">
+        <h2 className="mt-2 text-xs font-medium text-muted">Projekty</h2>
+        <ul className="mt-1 flex gap-1 overflow-x-auto lg:block lg:space-y-0.5" aria-label="Projekty">
           {projects.map((project) => (
             <li key={project.name} className="shrink-0">
               <button
@@ -545,7 +554,11 @@ export function KodPage({ openConversation }: ModulePageProps) {
                   </span>
                 )}
               </div>
-              <div className="flex gap-1" role="tablist">
+              <div
+                className="order-last flex max-w-full basis-full gap-1 overflow-x-auto @2xl/glowna:order-none @2xl/glowna:basis-auto"
+                role="tablist"
+                aria-label="Widoki projektu"
+              >
                 {tabs.map((item) => (
                   <button
                     key={item.id}
@@ -553,7 +566,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
                     role="tab"
                     aria-selected={activeTab === item.id}
                     onClick={() => setTab(item.id)}
-                    className={`rounded-lg px-2.5 py-1 text-sm ${
+                    className={`shrink-0 rounded-lg px-2.5 py-1 text-sm whitespace-nowrap ${
                       activeTab === item.id ? "bg-hover font-medium" : "text-muted hover:text-fg"
                     }`}
                   >

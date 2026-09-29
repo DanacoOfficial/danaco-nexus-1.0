@@ -94,3 +94,18 @@ export function diffLineClass(line: string): string {
   if (line.startsWith("diff ") || line.startsWith("index ") || line.startsWith("commit ")) return "text-muted";
   return "";
 }
+
+/** Reguła serwera (agent/przestrzenie.py, PROJECT_NAME): pierwszy znak litera lub cyfra, dalej litery, cyfry i `._-`, do 64 znaków, bez „..”. */
+export const NAZWA_PROJEKTU = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+export const PODPOWIEDZ_NAZWY = "Litery bez polskich znaków, cyfry, kropka, podkreślnik i myślnik – do 64 znaków, bez spacji.";
+
+/** Komunikat o niepoprawnej nazwie projektu albo pusty tekst; pusta nazwa jest poprawna (bywa wyprowadzana z adresu). */
+export function bladNazwyProjektu(nazwa: string): string {
+  if (!nazwa) return "";
+  if (/\s/.test(nazwa)) return "Nazwa nie może zawierać spacji – użyj myślnika albo podkreślnika.";
+  if (nazwa.length > 64) return "Nazwa może mieć najwyżej 64 znaki.";
+  if (!/^[A-Za-z0-9]/.test(nazwa)) return "Nazwa zaczyna się od litery lub cyfry.";
+  if (nazwa.includes("..")) return "Nazwa nie może zawierać dwóch kropek pod rząd.";
+  if (!NAZWA_PROJEKTU.test(nazwa)) return "Dozwolone są litery bez polskich znaków, cyfry, kropka, podkreślnik i myślnik.";
+  return "";
+}

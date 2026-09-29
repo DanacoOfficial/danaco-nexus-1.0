@@ -1,5 +1,5 @@
 // Okna potwierdzenia i wpisania nazwy w module Kod – złożone z komponentów biblioteki ui
-// (zamiast natywnych window.confirm i window.prompt).
+// (zamiast natywnych okien przeglądarki).
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Dialog, Input } from "../../ui";
