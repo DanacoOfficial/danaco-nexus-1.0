@@ -28,7 +28,7 @@ a czasy kompilacji w raportach nie są porównywane między sesjami.
 | clang (systemowy) | 21.1.8 | Chromium używa własnego clang z `third_party/llvm-build` |
 | ninja | 1.13.2 | Chromium używa siso/ninja z `third_party` |
 | gn | brak w PATH | dostarczany przez `buildtools/linux64/gn` po `gclient runhooks` |
-| depot_tools | klon HEAD, `tools/depot_tools` | `DEPOT_TOOLS_UPDATE=0`, cache w `/danaco/cache/konta/admin/xdg/nexus-one` |
+| depot_tools | klon HEAD, `./tools/depot_tools` | `DEPOT_TOOLS_UPDATE=0`, cache w `/danaco/cache/konta/admin/xdg/nexus-one` |
 | actionlint | 1.7.12 | bramka F12 |
 | trivy | 0.74.0 | skan kontenerów i systemu plików |
 | gitleaks | 8.30.1 | |
