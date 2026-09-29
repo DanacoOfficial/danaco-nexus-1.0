@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, apiRequest, speakText, type VoiceConfig } from "../../api";
 import { oznaczNowosciPrzeczytane } from "../../nowosci";
-import { disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
+import { deviceLabel, disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { SettingsIcon } from "../../shell/icons";
 import { applyTheme, saveTheme, type ThemeChoice } from "../../theme";
 import { MODULES } from "../registry";
@@ -205,7 +205,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
               {zmieniaHaslo ? "Anuluj zmianę hasła" : "Zmień hasło"}
             </Button>
           )}
-          {stan && <span className="text-sm text-muted">{stan}</span>}
+          <span role="status" className="text-sm text-muted">{stan}</span>
         </div>
       )}
       {zmieniaHaslo && (
@@ -233,7 +233,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
           />
           <div className="sm:col-span-3 flex flex-wrap items-center gap-3">
             <Button onClick={() => void zmienHaslo()}>Zmień hasło</Button>
-            {stanHasla && <span className="text-sm text-muted">{stanHasla}</span>}
+            <span role="status" className="text-sm text-muted">{stanHasla}</span>
           </div>
         </div>
       )}
@@ -474,7 +474,7 @@ function Bezpieczenstwo() {
         {sesje?.map((sesja) => (
           <li key={`${sesja.utworzona}-${sesja.adres_ip}`} className="flex flex-wrap items-center gap-2 py-3">
             <span className="min-w-0 flex-1 text-sm text-fg">
-              {sesja.przegladarka || "Nieznana przeglądarka"}
+              {sesja.przegladarka ? deviceLabel(sesja.przegladarka) : "Nieznana przeglądarka"}
               {sesja.biezaca && <span className="ml-2 rounded-md bg-accent-soft px-1.5 py-0.5 text-xs text-accent">ta przeglądarka</span>}
             </span>
             <span className="text-xs text-muted">
@@ -490,7 +490,7 @@ function Bezpieczenstwo() {
         <Button variant="secondary" onClick={() => void pobierz()}>
           Pobierz moje dane (JSON)
         </Button>
-        {stan && <span className="text-sm text-muted">{stan}</span>}
+        <span role="status" className="text-sm text-muted">{stan}</span>
       </div>
     </Sekcja>
   );
