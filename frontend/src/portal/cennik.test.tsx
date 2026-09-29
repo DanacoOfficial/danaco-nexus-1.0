@@ -92,7 +92,7 @@ describe("pytanie o cenę w cenniku portalu", () => {
         <Cennik />
       </DostawcaNawigacji>,
     );
-    await waitFor(() => expect(screen.getAllByText("Ceny brutto (z VAT)").length).toBe(3));
+    await waitFor(() => expect(screen.getAllByText("Ceny końcowe").length).toBe(3));
     const odpowiedz = zwykle(screen.getByText(PYTANIE_O_CENE_PORTALU).nextElementSibling?.textContent);
     expect(odpowiedz).toContain("89 zł");
     expect(odpowiedz).toContain("249 zł");

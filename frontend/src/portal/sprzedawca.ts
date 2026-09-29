@@ -23,7 +23,8 @@ export interface DaneSprzedawcy {
   poczta: string;
 }
 
-/** Dane potwierdzone przez właściciela 28.09.2026. Sąd rejestrowy i kapitał czekają na odpis KRS. */
+/** Dane potwierdzone przez właściciela 28.09.2026; sąd rejestrowy i kapitał z odpisu aktualnego KRS
+ * (API KRS 29.09.2026, stan na 27.08.2026). */
 export const SPRZEDAWCA: DaneSprzedawcy = {
   nazwa: "Danaco Holding Group Sp. z o.o.",
   ulica: "ul. Gen. J. Hallera 81",
@@ -33,8 +34,8 @@ export const SPRZEDAWCA: DaneSprzedawcy = {
   krs: "0000882447",
   nip: "5482734802",
   regon: "388115432",
-  sadRejestrowy: "",
-  kapitalZakladowy: "",
+  sadRejestrowy: "Sąd Rejonowy w Bielsku-Białej, VIII Wydział Gospodarczy KRS",
+  kapitalZakladowy: "555 000,00 zł",
   poczta: "support@danaco-nexus.pl",
 };
 

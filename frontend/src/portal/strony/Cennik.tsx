@@ -73,7 +73,9 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
         <span className="text-sm text-subtle">miesięcznie</span>
       </p>
       {miejsca && <p className="mt-1 text-sm text-muted">{miejsca}, miesięcznie</p>}
-      <p className="mt-1 text-xs text-subtle">Ceny brutto (z VAT)</p>
+      {/* Bez „brutto (z VAT)”: spółka nie jest dziś czynnym podatnikiem VAT (biała lista MF,
+          29.09.2026 — wykreślona 02.12.2025). Kwota z cennika to kwota, którą klient płaci. */}
+      <p className="mt-1 text-xs text-subtle">Ceny końcowe</p>
       {rok > 0 && (
         <p className="mt-1 text-sm text-muted">
           Rocznie {kwota(rok, waluta)}

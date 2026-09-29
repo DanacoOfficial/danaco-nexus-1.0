@@ -47,20 +47,21 @@ describe("dane sprzedawcy", () => {
 
   it("składają adres i oznaczenia z twardą spacją między oznaczeniem a numerem", () => {
     expect(adresSiedziby()).toBe("ul. Gen. J. Hallera 81, 43-400 Cieszyn");
-    expect(oznaczeniaRejestrowe()).toEqual(["KRS 0000882447", "NIP 5482734802", "REGON 388115432"]);
+    const rejestr =
+      "KRS 0000882447 · NIP 5482734802 · REGON 388115432 · " +
+      "Sąd Rejonowy w Bielsku-Białej, VIII Wydział Gospodarczy KRS · kapitał zakładowy 555 000,00 zł";
+    expect(zwykle(oznaczeniaRejestrowe().join(" · "))).toBe(rejestr);
     expect(zwykle(wierszSprzedawcy())).toBe(
-      "Danaco Holding Group Sp. z o.o., ul. Gen. J. Hallera 81, 43-400 Cieszyn · KRS 0000882447 · NIP 5482734802 · REGON 388115432",
+      `Danaco Holding Group Sp. z o.o., ul. Gen. J. Hallera 81, 43-400 Cieszyn · ${rejestr}`,
     );
-    expect(zwykle(wierszRejestrowy())).toBe(
-      "Siedziba: ul. Gen. J. Hallera 81, 43-400 Cieszyn · KRS 0000882447 · NIP 5482734802 · REGON 388115432",
-    );
+    expect(zwykle(wierszRejestrowy())).toBe(`Siedziba: ul. Gen. J. Hallera 81, 43-400 Cieszyn · ${rejestr}`);
   });
 
-  it("dopisują sąd rejestrowy i kapitał dopiero wtedy, gdy są znane", () => {
-    const pelne = { ...SPRZEDAWCA, sadRejestrowy: "Sąd Rejonowy (przykład)", kapitalZakladowy: "5000 zł" };
-    expect(oznaczeniaRejestrowe(pelne).slice(3)).toEqual(["Sąd Rejonowy (przykład)", "kapitał zakładowy 5000 zł"]);
-    expect(wierszRejestrowy()).not.toContain("Sąd");
-    expect(wierszRejestrowy()).not.toContain("kapitał");
+  it("pomijają sąd rejestrowy i kapitał, gdy ich nie ma", () => {
+    const bez = { ...SPRZEDAWCA, sadRejestrowy: "", kapitalZakladowy: "" };
+    expect(oznaczeniaRejestrowe(bez)).toHaveLength(3);
+    expect(wierszRejestrowy(bez)).not.toContain("Sąd");
+    expect(wierszRejestrowy(bez)).not.toContain("kapitał");
   });
 });
 
