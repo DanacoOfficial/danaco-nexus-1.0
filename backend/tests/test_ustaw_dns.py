@@ -428,6 +428,39 @@ def test_etap_w5_przepina_mx_i_wlacza_raporty_dmarc() -> None:
     assert ("mail", "A", NOWY_IPV4, 3600) in stan
 
 
+def test_etapy_z58_caa_i_egzekwowanie_dmarc() -> None:
+    """Z58 po W5: z58a dokłada CAA bez ruszania DMARC, z58b — kwarantanna i nowe id MTA-STS,
+    z58c — odrzucanie."""
+    po_g4 = [r for r in DZIS if r[1] not in ADRESY] + [(nazwa, "A", NOWY_IPV4, 300) for nazwa in WITRYNA]
+    atrapa = AtrapaOvh({"danaco-nexus.pl": po_g4})
+    assert _uruchom(atrapa, "--etap", "w5")[0] == 0
+    id_w5 = [r[2] for r in _stan(atrapa, "danaco-nexus.pl") if r[0] == "_mta-sts"]
+
+    assert _uruchom(atrapa, "--etap", "z58a")[0] == 0
+    stan = _stan(atrapa, "danaco-nexus.pl")
+    assert sorted(r[2] for r in stan if r[:2] == ("", "CAA")) == sorted(
+        ['0 issue "letsencrypt.org"', '0 issue "sectigo.com"', '0 issuewild ";"',
+         '0 iodef "mailto:support@danaco-nexus.pl"']
+    )
+    assert [r[2] for r in stan if r[0] == "_dmarc"] == [
+        "v=DMARC1; p=none; rua=mailto:dmarc@danaco-nexus.pl; adkim=s; aspf=s"
+    ]
+
+    assert _uruchom(atrapa, "--etap", "z58b")[0] == 0
+    stan = _stan(atrapa, "danaco-nexus.pl")
+    assert [r[2] for r in stan if r[0] == "_dmarc"] == [
+        "v=DMARC1; p=quarantine; rua=mailto:dmarc@danaco-nexus.pl; adkim=s; aspf=s"
+    ]
+    assert [r[2] for r in stan if r[0] == "_mta-sts"] != id_w5
+
+    assert _uruchom(atrapa, "--etap", "z58c")[0] == 0
+    stan = _stan(atrapa, "danaco-nexus.pl")
+    assert [r[2] for r in stan if r[0] == "_dmarc"] == [
+        "v=DMARC1; p=reject; rua=mailto:dmarc@danaco-nexus.pl; adkim=s; aspf=s"
+    ]
+    assert len([r for r in stan if r[:2] == ("", "CAA")]) == 4
+
+
 def test_dkim_z_pliku_wskazanego_parametrem() -> None:
     ed25519 = "v=DKIM1; k=ed25519; p=11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo="
     with tempfile.TemporaryDirectory() as katalog:
@@ -548,6 +581,9 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
     def dmarc(d: str) -> tuple:
         return ("_dmarc", "TXT", f"v=DMARC1; p=none; rua=mailto:dmarc@{d}; adkim=s; aspf=s")
 
+    def polityka(p: str) -> str:
+        return f"v=DMARC1; p={p}; rua=mailto:dmarc@danaco-nexus.pl; adkim=s; aspf=s"
+
     def z_mx(d: str) -> set[tuple]:
         return {
             ("", "MX", f"10 {POCZTA}"),
@@ -567,6 +603,18 @@ def test_pliki_stref_zgodne_z_zalacznikiem_b() -> None:
             "w3a": {("mail", "A", NOWY_IPV4)},
             "w3b": {("mail", "TXT", "v=spf1 a -all"), spf, dkim, bez_raportow},
             "w5": z_mx("danaco-nexus.pl") | {dmarc("danaco-nexus.pl")},
+            # Z58: CAA, potem egzekwowanie DMARC i MTA-STS (deploy/dns/EGZEKWOWANIE-POCZTY.md).
+            "z58a": {
+                ("", "CAA", '0 issue "letsencrypt.org"'),
+                ("", "CAA", '0 issue "sectigo.com"'),
+                ("", "CAA", '0 issuewild ";"'),
+                ("", "CAA", '0 iodef "mailto:support@danaco-nexus.pl"'),
+            },
+            "z58b": {
+                ("_dmarc", "TXT", polityka("quarantine")),
+                ("_mta-sts", "TXT", "v=STSv1; id=<RRRRMMDDggmmss>"),
+            },
+            "z58c": {("_dmarc", "TXT", polityka("reject"))},
         },
         "nexus.mail.pl": {
             "w3b": z_mx("nexus.mail.pl") | {("", "A", NOWY_IPV4), spf, dkim, dmarc("nexus.mail.pl")},
