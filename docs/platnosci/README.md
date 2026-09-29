@@ -5,8 +5,8 @@
 | **Zakres** | `backend/nexus/platnosci/`, `backend/nexus/api/modules/platnosci.py`, `backend/tests/test_platnosci.py`, `backend/tests/test_kredyty.py`, `frontend/src/platnosci/`, `frontend/src/portal/strony/Cennik.tsx`, sekcja `NEXUS_PLATNOSCI_*` w `.env.example` |
 | **Treść wiążąca cennika** | `backend/nexus/platnosci/plany.py` (katalog planów) — jedyne źródło nazw, zakresów, przydziałów kredytów i limitów |
 | **Kredyty** | `docs/platnosci/KREDYTY.md` — przelicznik, przydziały i zasady naliczania |
-| **Status** | Gotowe do konfiguracji. Wszystkie trzy plany są płatne; najniższy zaczyna się 7-dniowym okresem próbnym z podaniem karty. Sprzedaż rusza po założeniu produktów i cen planów w panelu Stripe oraz uzupełnieniu zmiennych środowiskowych. Pakiety kredytów wycofano 28.09.2026: dostęp przedłuża się wyłącznie kwotami z cennika (20, 50, 100, 150 albo 200 zł), bez gotowej ceny w Stripe. |
-| **Data** | 2026-09-28 |
+| **Status** | Sprzedaż włączona na produkcji. Publiczny cennik produkcji (`GET /api/platnosci/cennik`, wydanie 20260929-012813-3dc4001, odczyt 29.09.2026) podaje `sprzedaz_aktywna: true` i wszystkie trzy plany do kupienia w rozliczeniu miesięcznym; rozliczenia rocznego nie ma (brak cen `:rok` w środowisku). Kwoty z `NEXUS_PLATNOSCI_KWOTY` produkcji: Osobisty 89 zł (7 dni próbnych, karta podawana od razu), Pro 249 zł, Grupa 249 zł i 49 zł za każdego użytkownika (co najmniej 2). Pakiety kredytów wycofano 28.09.2026: dostęp przedłuża się wyłącznie kwotami z cennika (20, 50, 100, 150 albo 200 zł), bez gotowej ceny w Stripe. Otwarte: pierwszy zakup kontrolny na produkcji (S16, wykonuje właściciel), ponawianie zdarzeń Stripe z błędem (Z08/Z22 — działa dopiero z `NEXUS_PETLE_PRODUKCYJNE=1` w konfiguracji produkcji, krok operatora), unieważnienie starego sekretu webhooka w panelu Stripe (D45) i status VAT sprzedawcy (od 29.09.2026 cennik mówi „Ceny końcowe”, bez „z VAT”). |
+| **Data** | 2026-09-29 |
 
 ## Spis treści
 
@@ -429,7 +429,7 @@ export { module } from "../../platnosci";
 Adresy powrotu ze Stripe wskazują na `/m/platnosci`, czyli na ten właśnie moduł, więc
 ścieżka zakupu jest domknięta po stronie interfejsu. Stripe jest już skonfigurowany:
 `GET /api/platnosci/cennik` na produkcji odpowiada `"sprzedaz_aktywna": true`
-(stan na 21.09.2026).
+(pierwszy odczyt 21.09.2026, ostatni 29.09.2026 po wydaniu 20260929-012813-3dc4001).
 
 ## 11. Zasady bezpieczeństwa przyjęte w module
 
@@ -524,9 +524,13 @@ Do 28.09.2026 zaproszenia nie dało się przyjąć. API wydawało odsyłacz
 (`POST /api/grupa/przyjmij`) nie wołał żaden ekran.
 
 **Odsyłacz.** Powstaje w jednym miejscu: `platnosci/grupy.py:odsylacz_zaproszenia(token, adres_bazowy="")`.
-Bez adresu bazowego zwraca ścieżkę `/m/platnosci?zaproszenie=<token>` (moduł Płatności, sekcja
+Bez adresu bazowego zwraca ścieżkę `/m/platnosci#zaproszenie=<token>` (moduł Płatności, sekcja
 Grupa) — taką oddaje `POST /api/grupa/zaproszenia` w polu `odsylacz`, a interfejs zapraszającego
-dokleja do niej adres witryny. Wiadomość e-mail z zaproszeniem (`zaproszenie-do-grupy`,
+dokleja do niej adres witryny. Token stoi we fragmencie adresu (Z72): przeglądarka nie wysyła
+fragmentu serwerowi, więc token nie trafia do dziennika dostępu bramy ani do nagłówka Referer.
+Interfejs (`Grupa.tsx:tokenZaproszenia`) czyta go z fragmentu, a z odsyłaczy wydanych wcześniej —
+z zapytania (`?zaproszenie=`), i po przyjęciu albo zamknięciu karty zdejmuje go z adresu.
+Wiadomość e-mail z zaproszeniem (`zaproszenie-do-grupy`,
 `api/modules/grupy.py`) woła tę samą funkcję z adresem bazowym portalu i dostaje adres pełny;
 dla osoby bez konta mówi, żeby założyła je w portalu na adres z zaproszenia. Nazwę parametru trzymają stałe
 `PARAMETR_ZAPROSZENIA` w `platnosci/grupy.py` i w `frontend/src/platnosci/api.ts`.
@@ -536,7 +540,7 @@ dla osoby bez konta mówi, żeby założyła je w portalu na adres z zaproszenia
 | Krok | Miejsce | Co się dzieje |
 |---|---|---|
 | 1 | `Grupa.tsx`, założyciel | `POST /api/grupa/zaproszenia` zwraca odsyłacz do przekazania osobie zapraszanej |
-| 2 | przeglądarka zaproszonego | Otwiera `/m/platnosci?zaproszenie=…`; bez sesji widzi ekran logowania pod tym samym adresem |
+| 2 | przeglądarka zaproszonego | Otwiera `/m/platnosci#zaproszenie=…`; bez sesji widzi ekran logowania pod tym samym adresem |
 | 3 | `Grupa.tsx`, karta zaproszenia | `POST /api/grupa/podglad` zwraca grupę, założyciela i termin ważności albo powód odmowy |
 | 4 | przycisk „Przyjmij zaproszenie” | `POST /api/grupa/przyjmij`: konto wchodzi do grupy, token znika z adresu, sekcja pokazuje grupę i potwierdzenie, a strona przeładowuje pasek dostępu i limity planu |
 
@@ -565,10 +569,11 @@ z adresu, a zaproszenie zostaje ważne — ten sam odsyłacz działa ponownie.
 
 **Zgodność.** Odsyłacze wydane wcześniej (`/portal/grupa?zaproszenie=…`, ważne do
 `WAZNOSC_ZAPROSZENIA_DNI` dni) przekierowuje interfejs: `shell/route.ts:przeniesienie` podmienia
-adres na `/m/platnosci?zaproszenie=…` w `App.tsx:currentLocation`, przed wyborem ekranu i bez
+adres na `/m/platnosci#zaproszenie=…` w `App.tsx:currentLocation`, przed wyborem ekranu i bez
 przeładowania. Działa to także wtedy, gdy powłokę podaje service worker z pamięci podręcznej.
 Serwer odpowiada na stary adres powłoką aplikacji z kodem 404 (adresu nie ma w mapie portalu),
-a przekierowanie wykonuje skrypt strony.
+a przekierowanie wykonuje skrypt strony. Odsyłacze w postaci `/m/platnosci?zaproszenie=…`
+(sprzed Z72) działają bez przekierowania — sekcja Grupa czyta token także z zapytania.
 
 **Poza zakresem.** Zaproszony bez konta: ekran logowania aplikacji nie prowadzi do rejestracji,
 a rejestracja w portalu (`/portal/konto`) nie wraca pod odsyłacz. Konto zakłada się w portalu
