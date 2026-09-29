@@ -132,6 +132,8 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
 
     konfiguracja = f"{PRODUKCJA}/konfiguracja"
     assert f"hba_file={konfiguracja}/postgres/pg_hba.conf" in uslugi["danaco-nexus-postgres.service"]
+    # Mapa pg_ident dla roli aplikacji bez superużytkownika (Z29).
+    assert f"ident_file={konfiguracja}/postgres/pg_ident.conf" in uslugi["danaco-nexus-postgres.service"]
     assert f"valkey-server {konfiguracja}/valkey/valkey.conf" in uslugi["danaco-nexus-valkey.service"]
     assert f"--config-path {konfiguracja}/qdrant/config.yaml" in uslugi["danaco-nexus-qdrant.service"]
     assert f"--config {konfiguracja}/chmura/Caddyfile" in uslugi["danaco-nexus-chmura.service"]

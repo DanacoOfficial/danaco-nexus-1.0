@@ -4,6 +4,9 @@
 # TYPE  DATABASE     USER           METHOD
 # Nextcloud (chmura osobista) łączy się własną rolą z hasłem zapisanym w jego config.php.
 local   nextcloud    nextcloud      scram-sha-256
-# Aplikacja Nexus i administracja: użytkownik systemowy usług (peer).
+# Aplikacja produkcji: rola bez superużytkownika, tylko baza nexus; konto usług loguje się nią
+# przez mapę „nexus” z pg_ident.conf (ident_file w usłudze danaco-nexus-postgres).
+local   nexus        nexus_app      peer map=nexus
+# Administracja, kopia zapasowa i przedsionek: użytkownik systemowy usług (peer).
 local   all          {{KONTO}}  peer
 local   replication  {{KONTO}}  peer

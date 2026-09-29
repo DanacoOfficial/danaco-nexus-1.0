@@ -1,0 +1,40 @@
+"""Kontrola „rola bazy”: ostrzeżenie, gdy aplikacja łączy się z PostgreSQL superużytkownikiem."""
+
+from __future__ import annotations
+
+import pytest
+
+from nexus.config import Settings
+from nexus.kontrole import rola_bazy
+
+URL_PG = "postgresql+asyncpg://nexus_app@/nexus?host=/tmp/brak&port=5433"
+
+
+def _rola(monkeypatch: pytest.MonkeyPatch, nazwa: str, superuzytkownik: bool) -> None:
+    async def atrapa(url: str) -> tuple[str, bool]:
+        assert url == URL_PG
+        return nazwa, superuzytkownik
+
+    monkeypatch.setattr(rola_bazy, "rola", atrapa)
+
+
+def test_superuzytkownik_daje_ostrzezenie(monkeypatch: pytest.MonkeyPatch) -> None:
+    _rola(monkeypatch, "danaco-nexus", True)
+    wynik = rola_bazy.sprawdz(Settings(database_url=URL_PG))
+    assert wynik.ok and wynik.ostrzezenie and "superużytkownika „danaco-nexus”" in wynik.detail
+
+
+def test_rola_aplikacji_bez_uwag(monkeypatch: pytest.MonkeyPatch) -> None:
+    _rola(monkeypatch, "nexus_app", False)
+    wynik = rola_bazy.sprawdz(Settings(database_url=URL_PG))
+    assert wynik.ok and not wynik.ostrzezenie and "nexus_app" in wynik.detail
+
+
+def test_blad_polaczenia_to_blad_kontroli() -> None:
+    wynik = rola_bazy.sprawdz(Settings(database_url=URL_PG))
+    assert not wynik.ok
+
+
+def test_sqlite_nie_dotyczy() -> None:
+    wynik = rola_bazy.sprawdz(Settings(database_url="sqlite+aiosqlite:///:memory:"))
+    assert wynik.ok and "nie dotyczy" in wynik.detail

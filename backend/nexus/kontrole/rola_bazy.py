@@ -1,0 +1,58 @@
+"""Kontrola „rola bazy”: aplikacja nie łączy się z PostgreSQL rolą superużytkownika.
+
+Superużytkownik czyta każdą bazę klastra (także chmury i przedsionka), omija uprawnienia i RLS,
+a ``COPY … TO PROGRAM`` uruchamia polecenia powłoki z konta usług bazy. Aplikacja produkcji łączy
+się rolą ``nexus_app`` — właścicielem bazy nexus bez uprawnień superużytkownika
+(``deploy/postgres/rola-nexus-app.sql``); rola superużytkownika jest dla administracji i kopii.
+Do oddzielenia przedsionka (Z30) przedsionek zgłasza tu ostrzeżenie — to znany stan.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from typing import TYPE_CHECKING
+
+from sqlalchemy import text
+
+if TYPE_CHECKING:
+    from nexus.config import Settings
+    from nexus.doctor import Check
+
+NAZWA = "rola bazy"
+
+
+async def rola(url: str) -> tuple[str, bool]:
+    """Bieżąca rola połączenia i to, czy jest superużytkownikiem."""
+    from nexus.db import Database
+
+    baza = Database(url)
+    try:
+        async with baza.engine.connect() as polaczenie:
+            wiersz = (
+                await polaczenie.execute(
+                    text("SELECT current_user, rolsuper FROM pg_roles WHERE rolname = current_user")
+                )
+            ).one()
+        return str(wiersz[0]), bool(wiersz[1])
+    finally:
+        await baza.close()
+
+
+def sprawdz(settings: Settings) -> Check:
+    from nexus.doctor import Check
+
+    if not settings.database_url.startswith("postgresql"):
+        return Check(NAZWA, True, "baza inna niż PostgreSQL — nie dotyczy")
+    try:
+        nazwa, superuzytkownik = asyncio.run(rola(settings.database_url))
+    except Exception as blad:  # noqa: BLE001 - wynik diagnostyki
+        return Check(NAZWA, False, f"{blad.__class__.__name__}: {blad}"[:300])
+    if superuzytkownik:
+        return Check(
+            NAZWA,
+            True,
+            f"aplikacja łączy się rolą superużytkownika „{nazwa}” — docelowo rola bez SUPERUSER "
+            "(deploy/postgres/rola-nexus-app.sql)",
+            ostrzezenie=True,
+        )
+    return Check(NAZWA, True, f"rola „{nazwa}” bez uprawnień superużytkownika")

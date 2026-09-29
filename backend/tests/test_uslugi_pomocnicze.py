@@ -35,6 +35,7 @@ FRANKENPHP = sciezka_programu("frankenphp", "frankenphp")
 #: Szablon → plik w ``konfiguracja/`` produkcji, który czyta usługa (względem deploy/ i konfiguracja/).
 SZABLONY = {
     "postgres/pg_hba.conf.szablon": "postgres/pg_hba.conf",
+    "postgres/pg_ident.conf.szablon": "postgres/pg_ident.conf",
     "valkey/valkey.conf.szablon": "valkey/valkey.conf",
     "qdrant/config.yaml.szablon": "qdrant/config.yaml",
     "chmura/Caddyfile.szablon": "chmura/Caddyfile",
@@ -92,9 +93,21 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
 
     assert wpisy == [
         ["local", "nextcloud", "nextcloud", "scram-sha-256"],
+        # Rola aplikacji produkcji bez superużytkownika — tylko baza nexus, przez mapę pg_ident (Z29).
+        ["local", "nexus", "nexus_app", "peer", "map=nexus"],
         ["local", "all", "danaco-nexus", "peer"],
         ["local", "replication", "danaco-nexus", "peer"],
     ]
+
+
+def test_pg_ident_ns341156_mapuje_konto_uslug_na_role_aplikacji() -> None:
+    wpisy = [
+        wiersz.split()
+        for wiersz in _wynik("postgres/pg_ident.conf.szablon", "ns341156").splitlines()
+        if wiersz.strip() and not wiersz.startswith("#")
+    ]
+
+    assert wpisy == [["nexus", "danaco-nexus", "nexus_app"]]
 
 
 def test_kazdy_szablon_php_chmury_trafia_do_instalacji() -> None:

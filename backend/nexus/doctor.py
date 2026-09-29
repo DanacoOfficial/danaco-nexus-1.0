@@ -506,6 +506,13 @@ def check_sciezki_etapu(settings: Settings) -> Check:
     return przedsionek.sprawdz(settings)
 
 
+def check_rola_bazy(settings: Settings) -> Check:
+    """Aplikacja łączy się z PostgreSQL rolą bez superużytkownika (``nexus.kontrole.rola_bazy``)."""
+    from nexus.kontrole import rola_bazy
+
+    return rola_bazy.sprawdz(settings)
+
+
 def check_pliki_konfiguracji(settings: Settings) -> Check:
     """W katalogu konfiguracji etapu tylko pliki z wykazu (``nexus.kontrole.konfiguracja``)."""
     from nexus.kontrole import konfiguracja
@@ -783,6 +790,7 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
     """Wykonuje wszystkie kontrole."""
     steps: list[Callable[[], Check | list[Check]]] = [
         lambda: asyncio.run(check_database(settings)),
+        lambda: check_rola_bazy(settings),
         lambda: asyncio.run(check_kolejka(settings)),
         lambda: check_data_dir(settings),
         lambda: check_sciezki_etapu(settings),
