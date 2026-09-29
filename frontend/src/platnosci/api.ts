@@ -89,6 +89,8 @@ export interface SubskrypcjaInfo {
   grupa?: PlanGrupyInfo | null;
   faktura_do_zaplaty: FakturaInfo | null;
   ma_platny_plan: boolean;
+  /** Konto miało już subskrypcję — okres próbny się nie powtórzy (przy włączonej zasadzie jednej próby). */
+  probny_wykorzystany?: boolean;
   plan: string;
   nazwa_planu: string;
   status: string;

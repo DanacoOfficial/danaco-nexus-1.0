@@ -15,6 +15,7 @@ from typing import Any
 from sqlalchemy import select
 
 from nexus.api.auth import DEFAULT_USERNAME, GOSC_DOMENA, USERNAME_KEY
+from nexus.config import get_settings
 from nexus.db import ADMIN_OWNER, Database, Setting, utcnow
 from nexus.models.portal import PortalUser
 from nexus.platnosci.grupy import plan_grupy_czlonka
@@ -299,6 +300,44 @@ def _pozycje_zakupu(pozycja: PlanKatalogu, cena: str, cena_miejsca: str = "") ->
     ]
 
 
+def _faktura_subskrypcji(faktura: dict[str, Any]) -> bool:
+    """Czy faktura Stripe pochodzi z subskrypcji (pole starego i nowego API)."""
+    szczegoly = (faktura.get("parent") or {}).get("subscription_details") or {}
+    return bool(faktura.get("subscription") or szczegoly.get("subscription"))
+
+
+async def probny_wykorzystany(
+    database: Database, rekord: Subskrypcja, klient: KlientStripe | None = None
+) -> bool:
+    """Czy konto albo jego klient Stripe miał już subskrypcję — okres próbny tylko raz (S26).
+
+    Lokalnie: identyfikator subskrypcji Stripe, początek okresu, faktury konta albo zakres
+    okresu próbnego w księdze. W Stripe (gdy podano ``klient``): faktury subskrypcji klienta —
+    ten sam klient Stripe mógł kupować wcześniej, zanim rekord konta cokolwiek zapisał.
+    """
+    if rekord.stripe_subscription_id or rekord.okres_od is not None:
+        return True
+    async with database.session() as session:
+        faktura = await session.scalar(
+            select(Faktura.id).where(Faktura.uzytkownik == rekord.uzytkownik).limit(1)
+        )
+    if faktura is not None:
+        return True
+    try:
+        konto: uuid.UUID | None = uuid.UUID(rekord.uzytkownik)
+    except ValueError:
+        konto = None
+    if konto is not None:
+        from nexus.platnosci import kredyty
+
+        if await kredyty.mial_przydzial(database, konto, "okres-probny"):
+            return True
+    if klient is not None and rekord.stripe_customer_id:
+        faktury = await klient.lista_faktur(rekord.stripe_customer_id, 10)
+        return any(_faktura_subskrypcji(faktura_stripe) for faktura_stripe in faktury)
+    return False
+
+
 async def rozpocznij_zakup(
     database: Database,
     klient: KlientStripe,
@@ -383,7 +422,12 @@ async def rozpocznij_zakup(
         "metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres},
         "subscription_data": {"metadata": {"uzytkownik": uzytkownik, "plan": pozycja.kod, "okres": okres}},
     }
-    if pozycja.okres_probny_dni > 0:
+    # Okres próbny tylko raz na konto i klienta Stripe (NEXUS_PROBNY_JEDEN_RAZ): konto, które
+    # miało już subskrypcję, kupuje od razu okres płatny.
+    probny = pozycja.okres_probny_dni > 0 and not (
+        get_settings().probny_jeden_raz and await probny_wykorzystany(database, rekord, klient)
+    )
+    if probny:
         # Karta jest podawana od razu, a po okresie próbnym subskrypcja przechodzi w płatną
         # bez dodatkowego kroku. Bez pobrania karty Stripe pozwoliłby skończyć okres próbny
         # bez płatności, a wtedy nie da się sprawdzić, czy rozliczenie działa.

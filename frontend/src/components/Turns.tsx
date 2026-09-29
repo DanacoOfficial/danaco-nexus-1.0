@@ -2,7 +2,7 @@
 // i podagentów (zwijane bloki z własnym tekstem i narzędziami).
 
 import { useEffect, useState } from "react";
-import type { AssistantTurn, FileInfo, TurnItem, UserTurn } from "../api";
+import { api, type AssistantTurn, type FileInfo, type TurnItem, type UserTurn } from "../api";
 import { agentInfo, agentStats, toolDetail, toolLabel, type AgentInfo } from "../runState";
 import { KartaZaznaczenia } from "./KartaZaznaczenia";
 import { NagranieKroku } from "./NagranieKroku";
@@ -45,6 +45,51 @@ function useDlugaKolejka(wKolejce: boolean): boolean {
     return () => window.clearTimeout(czasomierz);
   }, [wKolejce]);
   return dlugo;
+}
+
+/**
+ * Miejsce zadania w kolejce, gdy wszystkie miejsca procesu roboczego są zajęte.
+ *
+ * Plan obiecuje kilka zadań naraz, ale miejsca serwera są wspólne dla wszystkich kont. Zadanie,
+ * które nie ruszyło od razu, mówi, ile przed nim czeka — zamiast migać kropkami bez końca.
+ * Pierwsze pytanie idzie po kilku sekundach: zwykle zadanie rusza wcześniej i nic się nie pokazuje.
+ */
+const OPOZNIENIE_POZYCJI_MS = 5_000;
+const ODSWIEZANIE_POZYCJI_MS = 10_000;
+
+function usePozycjaWKolejce(runId: string | null, wKolejce: boolean): number | null {
+  const [pozycja, setPozycja] = useState<number | null>(null);
+  useEffect(() => {
+    if (!wKolejce || !runId) {
+      setPozycja(null);
+      return;
+    }
+    let aktualne = true;
+    let odswiezanie: number | undefined;
+    const pobierz = () =>
+      api
+        .run(runId)
+        .then((stan) => {
+          if (aktualne) setPozycja(typeof stan.pozycja === "number" ? stan.pozycja : null);
+        })
+        .catch(() => undefined);
+    const start = window.setTimeout(() => {
+      void pobierz();
+      odswiezanie = window.setInterval(() => void pobierz(), ODSWIEZANIE_POZYCJI_MS);
+    }, OPOZNIENIE_POZYCJI_MS);
+    return () => {
+      aktualne = false;
+      window.clearTimeout(start);
+      if (odswiezanie !== undefined) window.clearInterval(odswiezanie);
+    };
+  }, [runId, wKolejce]);
+  return pozycja;
+}
+
+function opisPozycji(pozycja: number): string {
+  return pozycja <= 1
+    ? "Twoje zadanie jest następne w kolejce — ruszy, gdy zwolni się miejsce na serwerze."
+    : `Twoje zadanie jest ${pozycja}. w kolejce — ruszy samo, gdy zwolnią się miejsca na serwerze.`;
 }
 
 type Preview = (file: FileInfo) => void;
@@ -299,6 +344,7 @@ export function AssistantMessage({
   const live = turn.status === "running" || turn.status === "queued";
   const czekanie = live && turn.items.length === 0;
   const dlugaKolejka = useDlugaKolejka(turn.status === "queued");
+  const pozycja = usePozycjaWKolejce(turn.run_id, turn.status === "queued");
   useOgloszenieOczekiwania(czekanie);
   return (
     <div className="flex animate-rise gap-3">
@@ -331,6 +377,11 @@ export function AssistantMessage({
               ))}
             </span>
           </div>
+        )}
+        {pozycja !== null && (
+          <p className="text-sm text-muted" role="status">
+            {opisPozycji(pozycja)}
+          </p>
         )}
         {dlugaKolejka && (
           <p className="text-sm text-muted">
