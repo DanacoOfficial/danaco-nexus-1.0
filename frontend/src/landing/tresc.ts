@@ -463,7 +463,7 @@ export const PYTANIA = [
   {
     pytanie: "Czy muszę coś instalować?",
     odpowiedz:
-      "Nie. Jest jedna instalacja i trwa kilka sekund: dodajesz Nexusa z przeglądarki, a on otwiera się we własnym oknie z ikoną na pulpicie i ekranie głównym. Nie ma drugiej wersji do pobrania ani sklepu z aplikacjami — możesz też pracować w zwykłej karcie przeglądarki.",
+      "Nie musisz. Nexus działa w zwykłej karcie przeglądarki. Jeśli wolisz własne okno z ikoną na pulpicie i ekranie głównym, dodajesz je z przeglądarki w kilka sekund — sklep z aplikacjami nie jest potrzebny.",
   },
   {
     pytanie: "Czy to działa jak zwykła aplikacja?",
@@ -485,7 +485,7 @@ export const PYTANIA = [
     // miejscem, w którym czytelnik jeszcze waha się przed wejściem do aplikacji.
     pytanie: "Od czego zacząć?",
     odpowiedz:
-      "Od jednego własnego zadania. Wejdź na danaco-nexus.pl/wyprobuj, wgraj skan albo nagranie i napisz jednym zdaniem, co ma z niego powstać. Plik odbierzesz w tej samej rozmowie. Gdy wynik Cię przekona, załóż konto — wtedy rozmowy i pliki zostaną przy Tobie.",
+      "Od jednego własnego zadania. Wejdź na danaco-nexus.pl/wyprobuj, wgraj skan albo nagranie i napisz jednym zdaniem, co ma z niego powstać. Plik odbierzesz w tej samej rozmowie. Gdy wynik Cię przekona, załóż zwykłe konto. Konto próbne znika po 2 dniach, a jego rozmów i plików nie przenosimy — to, co chcesz zachować, pobierz przed rejestracją.",
   },
   {
     pytanie: "Co Nexus liczy u siebie?",
@@ -532,12 +532,12 @@ export const PYTANIA = [
   {
     pytanie: "Czy Nexus działa bez internetu?",
     odpowiedz:
-      "Okno otwiera się bez połączenia i pokazuje interfejs, ale wykonanie zadania wymaga połączenia z Nexusem.",
+      "Okno otworzy się bez połączenia, ale zadania wykonuje serwer, więc do pracy potrzebny jest internet.",
   },
   {
     pytanie: "Czy mogę zobaczyć Nexusa bez zakładania konta?",
     odpowiedz:
-      "Tak. Pod adresem danaco-nexus.pl/wyprobuj otwiera się ta sama aplikacja, z której korzystają klienci: rozmowa, pliki i narzędzia. Konto próbne zakłada się w tle. Bez rejestracji, bez podawania adresu poczty i bez karty. Konto próbne ma mniejszy przydział i po dwóch dniach znika razem z rozmowami i plikami. Zwykłe konto zakładasz od nowa, więc to, co chcesz zachować, pobierz wcześniej.",
+      "Tak. Pod adresem danaco-nexus.pl/wyprobuj otwiera się ta sama aplikacja, z której korzystają klienci: rozmowa, pliki i narzędzia. Konto próbne zakłada się w tle. Bez rejestracji, bez podawania adresu poczty i bez karty. Konto próbne ma własny, ograniczony zakres pracy i po dwóch dniach znika razem z rozmowami i plikami. Zwykłe konto zakładasz od nowa, więc to, co chcesz zachować, pobierz wcześniej.",
   },
   {
     pytanie: "Czy Nexus obsłuży moją pocztę i kalendarz?",
@@ -552,7 +552,7 @@ export const PYTANIA = [
   {
     pytanie: "Co Nexus może zrobić na moim komputerze?",
     odpowiedz:
-      "Tyle, na ile mu pozwolisz — i dopiero wtedy, gdy sam włączysz połączenie z komputerem. Agent znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które zmienia system, wstrzymuje się i czeka na Twoją zgodę. Dopóki połączenia nie włączysz, Twój komputer pozostaje poza zasięgiem.",
+      "Tyle, ile mu pozwolisz — i dopiero wtedy, gdy sam włączysz połączenie z komputerem. Agent znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które zmienia system, wstrzymuje się i czeka na Twoją zgodę. Dopóki połączenia nie włączysz, Twój komputer pozostaje poza zasięgiem.",
   },
   {
     pytanie: "Czy Nexus zbuduje stronę internetową?",

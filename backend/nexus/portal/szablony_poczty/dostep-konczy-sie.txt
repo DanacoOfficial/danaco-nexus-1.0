@@ -6,7 +6,7 @@ W tym okresie rozliczeniowym wykorzystano większość zakresu pracy planu {{ pl
 
 [{{ procent }} %] Wykorzystano {{ procent }} % · nowy zakres od {{ data_odnowienia }}
 
-Nowy zakres przyjdzie z odnowieniem planu {{ data_odnowienia }}. Jeśli zadania nie mogą czekać, przedłuż dostęp — kwotę wybierasz Ty, od {{ minimum }}.
+Nowy zakres przyjdzie z odnowieniem planu {{ data_odnowienia }}. Jeśli zadania nie mogą czekać, przedłuż dostęp jedną z kwot w module Twój plan, od {{ minimum }}.
 
 Przedłuż dostęp:
 {{ link_planu }}

@@ -6,7 +6,7 @@ Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
 {% else %}Twoje konto odłączono od grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %} {{ czas }}.
 {% endif %}
 
-Konto, rozmowy i pliki zostają — to Twoja prywatna przestrzeń. Kończy się wspólny zakres pracy grupy: konto działa teraz według własnego planu, a bez planu — w węższym zakresie ({{ zakres_bez_planu }}).
+Konto, rozmowy i pliki zostają — to Twoja prywatna przestrzeń. Kończy się wspólny zakres pracy grupy: konto działa teraz według własnego planu, a jeśli planu nie ma — w zakresie konta bez planu: {{ zakres_bez_planu }}.
 
 Wybierz plan:
 {{ link_planu }}

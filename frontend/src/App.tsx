@@ -10,6 +10,7 @@ import { EkranStartowy } from "./shell/EkranStartowy";
 import { applyIndexing } from "./seo";
 import { zapamietajZalogowanie } from "./sladLogowania";
 import { parseRoute, przeniesienie, resolveScreen, safeNext, SCIEZKA, type Screen } from "./shell/route";
+import { wejscieLogowania } from "./rejestracja";
 
 /** Ile plansza otwarcia czeka na odpowiedź o sesji, zanim ustąpi ujęciu uruchomienia. */
 const CZEKANIE_NA_SESJE_MS = 2500;
@@ -212,12 +213,15 @@ function MainApp({
     }
   }, [user, cloudUrl, location.search]);
 
-  // Po zalogowaniu na /zaloguj – powrót pod adres z ?next= albo do czatu.
+  // Po zalogowaniu na /zaloguj – powrót pod adres z ?next= albo do czatu. Wezwanie zakupu
+  // (?widok=rejestracja) prowadzi gościa i konto próbne do formularza rejestracji z tym samym
+  // powrotem; zalogowany klient trafia wprost pod ?next=, bez ekranu logowania.
   useEffect(() => {
-    if (user && route.view === "login") {
-      navigate(safeNext(new URLSearchParams(location.search).get("next")) ?? SCIEZKA.czat, true);
-    }
-  }, [user, route.view]);
+    if (route.view !== "login" || user === undefined) return;
+    const wejscie = wejscieLogowania(Boolean(user), gosc, location.search);
+    if (wejscie && "rejestracja" in wejscie) window.location.replace(wejscie.rejestracja);
+    else if (wejscie) navigate(wejscie.powrot, true);
+  }, [user, gosc, route.view]);
 
   // Dopóki nie wiadomo, kto patrzy, okno gra ujęciem uruchomienia zamiast stać puste.
   // W zwykłym otwarciu nie widać go wcale: plansza marki czeka na tę samą odpowiedź

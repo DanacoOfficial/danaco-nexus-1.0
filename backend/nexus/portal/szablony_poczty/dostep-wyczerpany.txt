@@ -7,7 +7,7 @@ Zakres pracy planu {{ plan }} na ten okres został wykorzystany, więc Nexus nie
 [{{ 100 }} %] Wykorzystano 100 % · nowy zakres od {{ data_odnowienia }}
 
 Masz dwa wyjścia
-  Przedłuż dostęp:  od {{ minimum }} — zadania ruszą zaraz po płatności
+  Przedłuż dostęp:  jedna z kwot w module Twój plan, od {{ minimum }} — zadania ruszą zaraz po płatności
   Poczekaj:         nowy zakres przyjdzie z odnowieniem planu {{ data_odnowienia }}
 
 Przedłuż dostęp:

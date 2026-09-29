@@ -12,7 +12,7 @@ Twój plan
 {% if metoda_platnosci %}  Karta:            {{ metoda_platnosci }}
 {% endif %}
 
-W okresie próbnym Nexus pracuje w węższym zakresie: {{ zakres_probny }}. Pełny zakres planu włącza się z pierwszą opłatą.
+W okresie próbnym obowiązuje zakres okresu próbnego: {{ zakres_probny }}. Pełny zakres planu włącza się z pierwszą opłatą.
 
 Otwórz Nexusa:
 {{ link_aplikacji }}
