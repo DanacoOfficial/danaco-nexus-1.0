@@ -1,0 +1,526 @@
+import type { MethodResponse, StalwartAuth, StalwartTransportOptions } from './transport.js';
+import { StalwartError, StalwartTransport } from './transport.js';
+
+export type StalwartObject = Record<string, unknown> & { id?: string };
+
+/** Permissions withdrawn from a suspended mailbox: no sending, no receiving, no content changes. */
+export const SUSPENDED_PERMISSIONS = [
+  'emailSend',
+  'emailReceive',
+  'calendarAlarmsSend',
+  'calendarSchedulingSend',
+  'imapAppend',
+  'imapCopy',
+  'imapMove',
+  'imapCreate',
+  'imapDelete',
+  'imapExpunge',
+  'imapRename',
+  'jmapEmailCreate',
+  'jmapEmailDestroy',
+  'jmapEmailImport',
+  'jmapEmailCopy',
+  'jmapEmailSubmissionCreate',
+  'jmapMailboxCreate',
+  'jmapMailboxUpdate',
+  'jmapMailboxDestroy',
+  'pop3Dele',
+] as const;
+
+export interface MailboxAccount {
+  id: string;
+  name: string;
+  domainId: string;
+  emailAddress: string;
+  usedBytes: number;
+  quotaBytes: number;
+  suspended: boolean;
+  aliases: { name: string; domainId: string; enabled: boolean }[];
+}
+
+export interface CreateUserInput {
+  name: string;
+  domain: string;
+  /** Omitted for accounts that authenticate only through the OIDC directory or app passwords. */
+  password?: string;
+  quotaBytes?: number;
+  description?: string;
+  locale?: string;
+  timeZone?: string;
+  admin?: boolean;
+}
+
+export interface CreateGroupInput {
+  name: string;
+  domain: string;
+  description?: string;
+  quotaBytes?: number;
+}
+
+export interface DkimKeyInput {
+  domain: string;
+  selector: string;
+  algorithm: 'rsa-sha256' | 'ed25519-sha256';
+  privateKeyPem: string;
+  stage: 'active' | 'pending' | 'retiring' | 'retired';
+}
+
+export interface QueuedMessageSummary {
+  id: string;
+  returnPath: string;
+  size: number;
+  createdAt: string;
+  nextRetry: string | null;
+  recipients: Record<string, unknown>;
+}
+
+const ACCOUNT_PROPERTIES = [
+  'name',
+  'domainId',
+  'emailAddress',
+  'usedDiskQuota',
+  'quotas',
+  'permissions',
+  'aliases',
+];
+
+function set(values: readonly string[]): Record<string, true> {
+  return Object.fromEntries(values.map((value) => [value, true]));
+}
+
+function objectList<T>(values: readonly T[]): Record<string, T> {
+  return Object.fromEntries(values.map((value, index) => [String(index), value]));
+}
+
+/** Reads a scalar field of a server object as text; objects and missing values become an empty string. */
+function text(value: unknown): string {
+  return typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+}
+
+function writeError(error: unknown, prefix: string): StalwartError {
+  const details = asRecord(error);
+  const type = typeof details['type'] === 'string' ? details['type'] : 'serverFail';
+  const properties = Array.isArray(details['properties']) ? details['properties'].map(String) : [];
+  const description = typeof details['description'] === 'string' ? details['description'] : type;
+  const status =
+    type === 'primaryKeyViolation' || type === 'alreadyExists' ? 409 : type === 'notFound' ? 404 : 422;
+  const suffix = properties.length > 0 ? ` (fields: ${properties.join(', ')})` : '';
+  return new StalwartError(`${prefix}: ${description}${suffix}`, type, status, false, properties);
+}
+
+export function toMailboxAccount(record: StalwartObject): MailboxAccount {
+  const permissions = asRecord(record['permissions']);
+  const disabled = asRecord(permissions['disabledPermissions']);
+  const quotas = asRecord(record['quotas']);
+  const aliases = Object.values(asRecord(record['aliases'])).map((alias) => {
+    const entry = asRecord(alias);
+    return {
+      name: text(entry['name']),
+      domainId: text(entry['domainId']),
+      enabled: entry['enabled'] !== false,
+    };
+  });
+  return {
+    id: text(record.id),
+    name: text(record['name']),
+    domainId: text(record['domainId']),
+    emailAddress: text(record['emailAddress']),
+    usedBytes: Number(record['usedDiskQuota'] ?? 0),
+    quotaBytes: Number(quotas['maxDiskQuota'] ?? 0),
+    suspended: disabled['emailSend'] === true,
+    aliases,
+  };
+}
+
+/** Typed operations on the Stalwart management API used by the control plane and the integration tests. */
+export class StalwartAdminClient {
+  readonly transport: StalwartTransport;
+  private readonly domainIds = new Map<string, string>();
+
+  constructor(options: StalwartTransportOptions | StalwartTransport) {
+    this.transport = options instanceof StalwartTransport ? options : new StalwartTransport(options);
+  }
+
+  private static response(responses: MethodResponse[], method: string): Record<string, unknown> {
+    const found = responses.find(([name]) => name === method);
+    if (!found) throw new StalwartError(`Mail server did not answer ${method}`, 'protocol');
+    return found[1];
+  }
+
+  async invoke(
+    method: string,
+    args: Record<string, unknown>,
+    auth?: StalwartAuth,
+  ): Promise<Record<string, unknown>> {
+    return StalwartAdminClient.response(await this.transport.call([[method, args]], auth), method);
+  }
+
+  async create(type: string, object: Record<string, unknown>, auth?: StalwartAuth): Promise<StalwartObject> {
+    const result = await this.invoke(`${type}/set`, { create: { new: object } }, auth);
+    const failure = asRecord(result['notCreated'])['new'];
+    if (failure !== undefined) throw writeError(failure, `Could not create ${type}`);
+    const created = asRecord(asRecord(result['created'])['new']);
+    if (typeof created['id'] !== 'string')
+      throw new StalwartError(`Mail server returned no id for ${type}`, 'protocol');
+    return created;
+  }
+
+  async update(type: string, id: string, patch: Record<string, unknown>): Promise<void> {
+    const result = await this.invoke(`${type}/set`, { update: { [id]: patch } });
+    const failure = asRecord(result['notUpdated'])[id];
+    if (failure !== undefined) throw writeError(failure, `Could not update ${type} ${id}`);
+  }
+
+  /** Destroys objects; objects that no longer exist are not an error, so the call is idempotent. */
+  async destroy(type: string, ids: readonly string[], auth?: StalwartAuth): Promise<void> {
+    if (ids.length === 0) return;
+    const result = await this.invoke(`${type}/set`, { destroy: ids }, auth);
+    for (const [id, failure] of Object.entries(asRecord(result['notDestroyed']))) {
+      if (asRecord(failure)['type'] === 'notFound') continue;
+      throw writeError(failure, `Could not delete ${type} ${id}`);
+    }
+  }
+
+  async get(
+    type: string,
+    ids: readonly string[] | null,
+    properties?: readonly string[],
+  ): Promise<StalwartObject[]> {
+    const args: Record<string, unknown> = { ids };
+    if (properties) args['properties'] = properties;
+    const result = await this.invoke(`${type}/get`, args);
+    return (Array.isArray(result['list']) ? result['list'] : []).map(
+      (entry) => asRecord(entry) as StalwartObject,
+    );
+  }
+
+  async query(
+    type: string,
+    filter: Record<string, unknown>,
+    properties?: readonly string[],
+  ): Promise<StalwartObject[]> {
+    const ids = (await this.invoke(`${type}/query`, { filter }))['ids'];
+    if (!Array.isArray(ids) || ids.length === 0) return [];
+    return this.get(type, ids.map(String), properties);
+  }
+
+  async singleton(type: string): Promise<StalwartObject> {
+    const [record] = await this.get(type, ['singleton']);
+    if (!record) throw new StalwartError(`Mail server has no ${type} settings`, 'notFound', 404);
+    return record;
+  }
+
+  // Domains
+
+  async domainId(domain: string): Promise<string> {
+    const name = domain.trim().toLowerCase();
+    const cached = this.domainIds.get(name);
+    if (cached) return cached;
+    const match = (await this.query('x:Domain', { name }, ['name'])).find(
+      (record) => record['name'] === name,
+    );
+    if (!match?.id) throw new StalwartError(`Mail server does not serve the domain ${name}`, 'notFound', 404);
+    this.domainIds.set(name, match.id);
+    return match.id;
+  }
+
+  async listDomains(): Promise<{ id: string; name: string; enabled: boolean }[]> {
+    const records = await this.get('x:Domain', null, ['name', 'isEnabled']);
+    return records.map((record) => ({
+      id: String(record.id),
+      name: String(record['name']),
+      enabled: record['isEnabled'] !== false,
+    }));
+  }
+
+  /** Creates a customer or system domain whose DNS, DKIM and certificates the control plane manages. */
+  async createDomain(
+    name: string,
+    options: { directoryId?: string | null; reportAddress?: string | null } = {},
+  ): Promise<string> {
+    const created = await this.create('x:Domain', {
+      name,
+      isEnabled: true,
+      allowRelaying: false,
+      catchAllAddress: null,
+      reportAddressUri: options.reportAddress ? `mailto:${options.reportAddress}` : null,
+      subAddressing: { '@type': 'Enabled' },
+      dnsManagement: { '@type': 'Manual' },
+      dkimManagement: { '@type': 'Manual' },
+      certificateManagement: { '@type': 'Manual' },
+      directoryId: options.directoryId ?? null,
+    });
+    const id = String(created.id);
+    this.domainIds.set(name, id);
+    return id;
+  }
+
+  async deleteDomain(name: string): Promise<void> {
+    const id = await this.domainId(name);
+    await this.destroy('x:Domain', [id]);
+    this.domainIds.delete(name);
+  }
+
+  // Accounts
+
+  async createUser(input: CreateUserInput): Promise<string> {
+    const object: Record<string, unknown> = {
+      '@type': 'User',
+      name: input.name,
+      domainId: await this.domainId(input.domain),
+      credentials: input.password ? objectList([{ '@type': 'Password', secret: input.password }]) : {},
+      memberGroupIds: {},
+      roles: { '@type': input.admin ? 'Admin' : 'User' },
+      permissions: { '@type': 'Inherit' },
+      quotas: input.quotaBytes && input.quotaBytes > 0 ? { maxDiskQuota: input.quotaBytes } : {},
+      aliases: {},
+      encryptionAtRest: { '@type': 'Disabled' },
+      locale: input.locale ?? 'pl-PL',
+      timeZone: input.timeZone ?? 'Europe/Warsaw',
+    };
+    if (input.description) object['description'] = input.description.slice(0, 200);
+    return String((await this.create('x:Account', object)).id);
+  }
+
+  /** Group accounts back shared mailboxes: members get access through ACLs, not through a password. */
+  async createGroup(input: CreateGroupInput): Promise<string> {
+    const object: Record<string, unknown> = {
+      '@type': 'Group',
+      name: input.name,
+      domainId: await this.domainId(input.domain),
+      roles: { '@type': 'Default' },
+      permissions: { '@type': 'Inherit' },
+      quotas: input.quotaBytes && input.quotaBytes > 0 ? { maxDiskQuota: input.quotaBytes } : {},
+      aliases: {},
+      locale: 'pl-PL',
+    };
+    if (input.description) object['description'] = input.description.slice(0, 200);
+    return String((await this.create('x:Account', object)).id);
+  }
+
+  async setGroupMembers(userId: string, groupIds: readonly string[]): Promise<void> {
+    await this.update('x:Account', userId, { memberGroupIds: set(groupIds) });
+  }
+
+  async account(id: string): Promise<MailboxAccount | null> {
+    const [record] = await this.get('x:Account', [id], ACCOUNT_PROPERTIES);
+    return record ? toMailboxAccount(record) : null;
+  }
+
+  async findAccount(name: string, domain: string): Promise<MailboxAccount | null> {
+    const domainId = await this.domainId(domain);
+    const match = (await this.query('x:Account', { name, domainId }, ACCOUNT_PROPERTIES)).find(
+      (record) =>
+        String(record['name']).toLowerCase() === name.toLowerCase() &&
+        String(record['domainId']) === domainId,
+    );
+    return match ? toMailboxAccount(match) : null;
+  }
+
+  async setQuota(id: string, quotaBytes: number): Promise<void> {
+    await this.update('x:Account', id, { quotas: quotaBytes > 0 ? { maxDiskQuota: quotaBytes } : {} });
+  }
+
+  async setPassword(id: string, password: string): Promise<void> {
+    await this.update('x:Account', id, {
+      credentials: objectList([{ '@type': 'Password', secret: password }]),
+    });
+  }
+
+  async setAliases(
+    id: string,
+    aliases: readonly { name: string; domain: string; description?: string }[],
+  ): Promise<void> {
+    const entries = [];
+    for (const alias of aliases) {
+      entries.push({
+        name: alias.name,
+        domainId: await this.domainId(alias.domain),
+        enabled: true,
+        description: alias.description ?? null,
+      });
+    }
+    await this.update('x:Account', id, { aliases: objectList(entries) });
+  }
+
+  async suspend(id: string): Promise<void> {
+    await this.update('x:Account', id, {
+      permissions: {
+        '@type': 'Merge',
+        enabledPermissions: {},
+        disabledPermissions: set(SUSPENDED_PERMISSIONS),
+      },
+    });
+  }
+
+  async resume(id: string): Promise<void> {
+    await this.update('x:Account', id, { permissions: { '@type': 'Inherit' } });
+  }
+
+  async deleteAccount(id: string): Promise<void> {
+    await this.destroy('x:Account', [id]);
+  }
+
+  // Distribution lists
+
+  async createMailingList(
+    name: string,
+    domain: string,
+    recipients: readonly string[],
+    description?: string,
+  ): Promise<string> {
+    const created = await this.create('x:MailingList', {
+      name,
+      domainId: await this.domainId(domain),
+      recipients: set(recipients),
+      aliases: {},
+      description: description ?? null,
+    });
+    return String(created.id);
+  }
+
+  async setMailingListRecipients(id: string, recipients: readonly string[]): Promise<void> {
+    await this.update('x:MailingList', id, { recipients: set(recipients) });
+  }
+
+  async deleteMailingList(id: string): Promise<void> {
+    await this.destroy('x:MailingList', [id]);
+  }
+
+  // App passwords are created by the account itself; the administrator can list and revoke them.
+
+  async createAppPassword(
+    login: { username: string; password: string } | { token: string },
+    description: string,
+  ): Promise<{ id: string; secret: string }> {
+    const auth: StalwartAuth =
+      'token' in login ? { type: 'bearer', token: login.token } : { type: 'basic', ...login };
+    const created = await this.create(
+      'x:AppPassword',
+      { description: description.slice(0, 100), permissions: { '@type': 'Inherit' }, allowedIps: {} },
+      auth,
+    );
+    if (typeof created['secret'] !== 'string' || created['secret'].length === 0) {
+      throw new StalwartError('Mail server did not return the app password', 'protocol');
+    }
+    return { id: String(created.id), secret: created['secret'] };
+  }
+
+  async revokeAppPassword(
+    login: { username: string; password: string } | { token: string },
+    id: string,
+  ): Promise<void> {
+    const auth: StalwartAuth =
+      'token' in login ? { type: 'bearer', token: login.token } : { type: 'basic', ...login };
+    await this.destroy('x:AppPassword', [id], auth);
+  }
+
+  // Lookup lists (new-account throttling, blocklists)
+
+  async lookupKeys(namespace: string): Promise<{ id: string; key: string }[]> {
+    const records = await this.query('x:MemoryLookupKey', { namespace }, ['namespace', 'key']);
+    return records
+      .filter((record) => record['namespace'] === namespace)
+      .map((record) => ({ id: String(record.id), key: String(record['key']) }));
+  }
+
+  async addLookupKey(namespace: string, key: string): Promise<void> {
+    if ((await this.lookupKeys(namespace)).some((entry) => entry.key === key)) return;
+    try {
+      await this.create('x:MemoryLookupKey', { namespace, key, isGlobPattern: false });
+    } catch (error) {
+      if (!(error instanceof StalwartError && error.isAlreadyExists)) throw error;
+    }
+  }
+
+  async removeLookupKey(namespace: string, key: string): Promise<void> {
+    const ids = (await this.lookupKeys(namespace))
+      .filter((entry) => entry.key === key)
+      .map((entry) => entry.id);
+    await this.destroy('x:MemoryLookupKey', ids);
+  }
+
+  /** Lookup list changes take effect only after the stores are reloaded. */
+  async reloadLookupStores(): Promise<void> {
+    await this.create('x:Action', { '@type': 'ReloadLookupStores' });
+  }
+
+  async reloadSettings(): Promise<void> {
+    await this.create('x:Action', { '@type': 'ReloadSettings' });
+  }
+
+  async reloadCertificates(): Promise<void> {
+    await this.create('x:Action', { '@type': 'ReloadTlsCertificates' });
+  }
+
+  // DKIM
+
+  async listDkimKeys(
+    domain: string,
+  ): Promise<{ id: string; selector: string; stage: string; algorithm: string; dnsPublicKey: string }[]> {
+    const domainId = await this.domainId(domain);
+    const records = await this.query('x:DkimSignature', { domainId }, [
+      '@type',
+      'selector',
+      'stage',
+      'domainId',
+      'publicKey',
+    ]);
+    return records
+      .filter((record) => String(record['domainId']) === domainId)
+      .map((record) => ({
+        id: String(record.id),
+        selector: String(record['selector']),
+        stage: String(record['stage']),
+        algorithm: record['@type'] === 'Dkim1RsaSha256' ? 'rsa-sha256' : 'ed25519-sha256',
+        dnsPublicKey: text(record['publicKey']),
+      }));
+  }
+
+  async createDkimKey(input: DkimKeyInput): Promise<string> {
+    const created = await this.create('x:DkimSignature', {
+      '@type': input.algorithm === 'rsa-sha256' ? 'Dkim1RsaSha256' : 'Dkim1Ed25519Sha256',
+      selector: input.selector,
+      domainId: await this.domainId(input.domain),
+      stage: input.stage,
+      privateKey: { '@type': 'Text', secret: input.privateKeyPem },
+    });
+    return String(created.id);
+  }
+
+  async setDkimStage(id: string, stage: DkimKeyInput['stage']): Promise<void> {
+    await this.update('x:DkimSignature', id, { stage });
+  }
+
+  async deleteDkimKey(id: string): Promise<void> {
+    await this.destroy('x:DkimSignature', [id]);
+  }
+
+  // Queue
+
+  async queuedMessages(): Promise<QueuedMessageSummary[]> {
+    const records = await this.query('x:QueuedMessage', {}, [
+      'returnPath',
+      'size',
+      'createdAt',
+      'nextRetry',
+      'recipients',
+    ]);
+    return records.map((record) => ({
+      id: String(record.id),
+      returnPath: text(record['returnPath']),
+      size: Number(record['size'] ?? 0),
+      createdAt: text(record['createdAt']),
+      nextRetry: typeof record['nextRetry'] === 'string' ? record['nextRetry'] : null,
+      recipients: asRecord(record['recipients']),
+    }));
+  }
+
+  async cancelQueuedMessage(id: string): Promise<void> {
+    await this.destroy('x:QueuedMessage', [id]);
+  }
+}

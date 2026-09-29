@@ -232,13 +232,13 @@ describe('wire conversion', () => {
 
   it('fills defaults for optional answer fields', () => {
     expect(
-      fromAnswer({ type: 'MX', name: 'x', data: { exchange: 'mx.x' } } as dnsPacket.Answer),
+      fromAnswer({ type: 'MX', name: 'x', data: { exchange: 'mx.x' } }),
     ).toMatchObject({ priority: 0, ttl: 0 });
     expect(
-      fromAnswer({ type: 'SRV', name: 'x', data: { port: 1, target: 't' } } as dnsPacket.Answer),
+      fromAnswer({ type: 'SRV', name: 'x', data: { port: 1, target: 't' } }),
     ).toMatchObject({ priority: 0, weight: 0 });
     expect(
-      fromAnswer({ type: 'CAA', name: 'x', data: { tag: 'issue', value: 'ca' } } as dnsPacket.Answer),
+      fromAnswer({ type: 'CAA', name: 'x', data: { tag: 'issue', value: 'ca' } }),
     ).toMatchObject({ flags: 0 });
     expect(
       fromAnswer({
@@ -250,7 +250,7 @@ describe('wire conversion', () => {
         flags: 0,
         flag_do: false,
         options: [],
-      } as dnsPacket.Answer),
+      }),
     ).toBeNull();
     expect(fromAnswer({ type: 'CNAME', name: '', data: '' })).toMatchObject({ name: '.', target: '.' });
   });
@@ -322,6 +322,44 @@ describe('DevDnsServer and verification', () => {
     server.setRecords(big);
     const answers = await queryDns(address, 'big.test', 'TXT');
     expect(answers).toHaveLength(12);
+  });
+
+  it('honours the EDNS(0) payload size of the client instead of truncating at 512 octets', () => {
+    const big: DnsRecord[] = Array.from({ length: 3 }, (_, index) => ({
+      type: 'TXT',
+      name: 'edns.test.',
+      ttl: 60,
+      text: `${index}-${'y'.repeat(200)}`,
+    }));
+    server.setRecords(big);
+    const query = (additionals: dnsPacket.Answer[]) =>
+      Buffer.from(
+        dnsPacket.encode({
+          type: 'query',
+          id: 1,
+          questions: [{ type: 'TXT', name: 'edns.test' }],
+          additionals,
+        }),
+      );
+    const plain = server.respond(query([]));
+    expect(plain.udpLimit).toBe(512);
+    const edns = server.respond(
+      query([
+        {
+          type: 'OPT',
+          name: '.',
+          udpPayloadSize: 1232,
+          extendedRcode: 0,
+          ednsVersion: 0,
+          flags: 0,
+          flag_do: false,
+          options: [],
+        },
+      ]),
+    );
+    expect(edns.udpLimit).toBe(1232);
+    expect(edns.response.length).toBeGreaterThan(512);
+    expect(dnsPacket.decode(edns.response).additionals?.[0]?.type).toBe('OPT');
   });
 
   it('marks a published zone as ready', async () => {
