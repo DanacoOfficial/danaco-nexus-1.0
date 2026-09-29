@@ -1,0 +1,12 @@
+# Independent repositories (each has its own git history)
+/nexus-one-browser/
+/nexus-account/
+/nexus-cloud/
+/nexus-copilot/
+/nexus-design-system/
+/nexus-infra/
+# Chromium checkout and tooling (fetched by nexus-one-browser/scripts/sync.sh)
+/chromium/
+/tools/depot_tools/
+/logs/*
+!/logs/.gitkeep
