@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Podpis Authenticode plików Windows (PE) z Linuksa, osslsigncode (Z48).
+#
+#   desktop/podpisz.sh <plik.exe>...
+#
+# Certyfikat: NEXUS_PODPIS_PFX — plik PKCS#12 z kluczem i łańcuchem; hasło w pliku
+# NEXUS_PODPIS_HASLO_PLIK (prawa 600, poza repozytorium — runbook sekretów Z15). Hasło nie trafia
+# do argumentów procesów (osslsigncode -readpass). Którego certyfikatu (OV czy EV) i skąd — D23.
+# Znacznik czasu RFC 3161: NEXUS_PODPIS_TSA (domyślnie http://timestamp.digicert.com; wystawca
+# certyfikatu podaje własny) — bez niego podpis wygasa razem z certyfikatem. Pusty = bez znacznika
+# (tylko próby na certyfikacie testowym).
+#
+# Po podpisie każdy plik przechodzi `osslsigncode verify` (łańcuch z NEXUS_PODPIS_CA, domyślnie
+# systemowy magazyn CA) i kontrolę, że katalog zabezpieczeń nagłówka PE nie jest pusty.
+# Kod ≠ 0 przy braku certyfikatu, złych prawach pliku hasła albo nieudanym podpisie czy weryfikacji.
+set -euo pipefail
+
+PFX="${NEXUS_PODPIS_PFX:-}"
+HASLO="${NEXUS_PODPIS_HASLO_PLIK:-}"
+TSA="${NEXUS_PODPIS_TSA-http://timestamp.digicert.com}"
+CA="${NEXUS_PODPIS_CA:-/etc/ssl/certs/ca-certificates.crt}"
+NAZWA="${NEXUS_PODPIS_NAZWA:-Nexus Desktop}"
+ADRES="${NEXUS_PODPIS_ADRES:-https://danaco-nexus.pl}"
+
+[ $# -gt 0 ] || { echo "Podaj pliki do podpisu." >&2; exit 2; }
+if [ -z "$PFX" ] || [ ! -f "$PFX" ]; then
+  echo "Brak certyfikatu podpisu (NEXUS_PODPIS_PFX) — czeka na decyzję D23 i zakup certyfikatu." >&2
+  exit 1
+fi
+if [ -z "$HASLO" ] || [ ! -f "$HASLO" ]; then
+  echo "Brak pliku z hasłem certyfikatu (NEXUS_PODPIS_HASLO_PLIK)." >&2
+  exit 1
+fi
+if [ "$(stat -c '%a' "$HASLO")" != 600 ]; then
+  echo "Plik hasła $HASLO ma prawa $(stat -c '%a' "$HASLO"), a musi mieć 600 — nie używam go." >&2
+  exit 1
+fi
+
+# Rozmiar katalogu zabezpieczeń (IMAGE_DIRECTORY_ENTRY_SECURITY) z nagłówka PE: 0 = bez podpisu.
+katalog_zabezpieczen() {
+  python3 - "$1" <<'PY'
+import struct
+import sys
+
+with open(sys.argv[1], "rb") as plik:
+    dane = plik.read(4096)
+pe = struct.unpack_from("<I", dane, 0x3C)[0]
+if dane[pe : pe + 4] != b"PE\0\0":
+    sys.exit("to nie jest plik PE")
+opcjonalny = pe + 24
+magia = struct.unpack_from("<H", dane, opcjonalny)[0]
+katalogi = opcjonalny + (96 if magia == 0x10B else 112)
+print(struct.unpack_from("<II", dane, katalogi + 4 * 8)[1])
+PY
+}
+
+for plik in "$@"; do
+  [ -f "$plik" ] || { echo "Nie ma pliku $plik." >&2; exit 1; }
+  ZNACZNIK=()
+  if [ -n "$TSA" ]; then ZNACZNIK=(-ts "$TSA"); fi
+  osslsigncode sign -pkcs12 "$PFX" -readpass "$HASLO" -h sha256 -n "$NAZWA" -i "$ADRES" \
+    "${ZNACZNIK[@]}" -in "$plik" -out "$plik.podpisany" >/dev/null
+  mv -f "$plik.podpisany" "$plik"
+  WERYFIKACJA=(-CAfile "$CA")
+  if [ -n "$TSA" ]; then WERYFIKACJA+=(-TSA-CAfile "$CA"); fi
+  if ! osslsigncode verify "${WERYFIKACJA[@]}" -in "$plik" >"$plik.weryfikacja" 2>&1; then
+    tail -n 5 "$plik.weryfikacja" >&2
+    rm -f "$plik.weryfikacja"
+    echo "Weryfikacja podpisu $plik nie przeszła." >&2
+    exit 1
+  fi
+  rm -f "$plik.weryfikacja"
+  ROZMIAR="$(katalog_zabezpieczen "$plik")"
+  if [ "${ROZMIAR:-0}" -le 0 ]; then
+    echo "Po podpisie $plik nadal ma pusty katalog zabezpieczeń PE." >&2
+    exit 1
+  fi
+  echo "podpisany: $plik (katalog zabezpieczeń PE: $ROZMIAR B${TSA:+, znacznik czasu $TSA})"
+done
