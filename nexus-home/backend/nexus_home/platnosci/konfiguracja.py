@@ -96,6 +96,10 @@ class UstawieniaPlatnosci(BaseSettings):
     wersja_api: str = ""
     timeout_s: int = 20
     adres_powrotu: str = ""
+    # Zmiana planu na Grupę i z Grupy w aplikacji, z proporcjonalnym rozliczeniem (S52). Domyślnie
+    # wyłączona — sposób rozliczenia zmiany czeka na decyzję właściciela, a do tego czasu kasa
+    # odpowiada na takie przejście jak dotąd (409 z prośbą o kontakt).
+    zmiana_grupy: bool = False
 
     @field_validator("stripe_klucz_plik", "webhook_sekret_plik", mode="before")
     @classmethod

@@ -280,6 +280,29 @@ PLAN_ZA_UZYTKOWNIKA = "zespol"
 MIEJSC_MIN = 2
 MIEJSC_MAX = 20
 
+#: Odpowiedź kasy na przejście z Grupą, dopóki zmiana w aplikacji (S52) jest wyłączona.
+KOMUNIKAT_ZMIANA_GRUPY_WYLACZONA = (
+    "Przejście na plan Grupa i z planu Grupa przygotujemy bez podwójnej opłaty — "
+    "napisz do nas na support@danaco-nexus.pl."
+)
+#: To samo przejście przy włączonej zmianie w aplikacji: prowadzi przez podgląd kosztu.
+KOMUNIKAT_ZMIANA_GRUPY_W_APLIKACJI = (
+    "Zmianę na plan Grupa i z planu Grupa potwierdzasz w module Twój plan, po sprawdzeniu kosztu zmiany."
+)
+#: Rozliczenie zmiany planu w Stripe: proporcjonalne pozycje trafiają na najbliższą fakturę
+#: (odnowienie). Faktura od razu (``always_invoice``) dałaby pełny przydział zakresu za samą
+#: dopłatę, bo ``zdarzenia._faktura`` przydziela plan za każdą opłaconą fakturę subskrypcji.
+ROZLICZENIE_ZMIANY = "create_prorations"
+#: Jak długo podgląd kosztu zmiany jest ważny. Potem kwoty mogłyby się rozejść z fakturą,
+#: bo rozliczenie liczy się od chwili podglądu (``proration_date``).
+WAZNOSC_PODGLADU_S = 3600
+
+
+def przejscie_grupy(biezacy_kod: str, docelowy: PlanKatalogu) -> bool:
+    """Czy zmiana planu dotyczy planu Grupa: subskrypcja ma wtedy dwie pozycje (plan i miejsca)."""
+    biezacy = pozycja_katalogu(biezacy_kod)
+    return docelowy.oplata_za_miejsce or (biezacy is not None and biezacy.oplata_za_miejsce)
+
 
 def _pozycje_zakupu(pozycja: PlanKatalogu, cena: str, cena_miejsca: str = "") -> list[dict[str, Any]]:
     """Pozycje kasy Stripe. Grupa to opłata za plan i osobno za każde miejsce (użytkownika).
@@ -376,17 +399,13 @@ async def rozpocznij_zakup(
     zmiana_planu = ma_platna_subskrypcje(biezaca)
     if zmiana_planu and biezaca.plan_kod == pozycja.kod and biezaca.okres == okres:
         raise BladStripe(f"Plan {pozycja.nazwa} jest już aktywny na tym koncie.", 409)
-    biezacy_katalog = pozycja_katalogu(biezaca.plan_kod)
-    if zmiana_planu and (
-        pozycja.oplata_za_miejsce or (biezacy_katalog is not None and biezacy_katalog.oplata_za_miejsce)
-    ):
+    if zmiana_planu and przejscie_grupy(biezaca.plan_kod, pozycja):
         # Portal Stripe zmienia jedną pozycję subskrypcji, a Grupa ma dwie (plan i miejsca):
-        # zmiana w portalu zostawiłaby opłatę za miejsca albo Grupę bez miejsc.
-        raise BladStripe(
-            "Przejście na plan Grupa i z planu Grupa przygotujemy bez podwójnej opłaty — "
-            "napisz do nas na support@danaco-nexus.pl.",
-            409,
-        )
+        # zmiana w portalu zostawiłaby opłatę za miejsca albo Grupę bez miejsc. Przy włączonej
+        # zmianie w aplikacji (S52) idzie ona osobną drogą: podgląd kosztu i potwierdzenie.
+        if ustawienia.zmiana_grupy:
+            raise BladStripe(KOMUNIKAT_ZMIANA_GRUPY_W_APLIKACJI, 409)
+        raise BladStripe(KOMUNIKAT_ZMIANA_GRUPY_WYLACZONA, 409)
     cena = ustawienia.cena_stripe(pozycja.kod, okres)
     promocja = ""
     if kupon.strip():
@@ -445,6 +464,222 @@ async def rozpocznij_zakup(
     if not adres:
         raise BladStripe("Stripe nie zwrócił adresu płatności. Spróbuj ponownie za chwilę.")
     return Zakup(adres, TRYB_CHECKOUT, pozycja.kod, okres)
+
+
+# --- Zmiana planu z Grupą w aplikacji (S52) -------------------------------------------------
+#
+# Grupa ma w subskrypcji dwie pozycje (opłata za plan i miejsca), a portal Stripe zmienia tylko
+# jedną — dlatego przejście Pro ↔ Grupa idzie przez API subskrypcji: najpierw podgląd kosztu
+# (faktura, jaką wystawi Stripe), potem zmiana z tym samym ``proration_date``, więc faktura
+# zgadza się z podglądem co do grosza. Stan subskrypcji i wiadomość „plan zmieniony” przynosi
+# webhook, tak jak po zmianie w portalu rozliczeniowym.
+
+
+@dataclass(frozen=True)
+class ZmianaPlanu:
+    """Zmiana subskrypcji z Grupą: plan docelowy i pozycje subskrypcji do wysłania do Stripe."""
+
+    subskrypcja: str
+    klient: str
+    pozycja: PlanKatalogu
+    okres: str
+    miejsca: int
+    pozycje: list[dict[str, Any]]
+    #: Koniec bieżącego okresu — wtedy Stripe wystawi fakturę z rozliczeniem zmiany.
+    okres_do: datetime | None
+    #: Przejście z planu Grupa: grupa założyciela zostanie rozwiązana.
+    z_grupy: bool
+
+
+@dataclass(frozen=True)
+class PodgladZmiany:
+    """Koszt zmiany planu według podglądu faktury Stripe (kwoty w groszach)."""
+
+    zmiana: ZmianaPlanu
+    #: Chwila rozliczenia (``proration_date``) — ta sama wraca przy potwierdzeniu.
+    znacznik: int
+    #: Rozliczenie pozostałych dni okresu: dodatnie — dopłata, ujemne — zwrot na poczet faktury.
+    kwota_zmiany_gr: int
+    #: Opłata za kolejny okres w nowym planie.
+    kwota_odnowienia_gr: int
+    #: Cała najbliższa faktura (rozliczenie zmiany i kolejny okres).
+    kwota_faktury_gr: int
+    waluta: str
+
+
+def pozycje_zmiany(
+    dane_subskrypcji: dict[str, Any],
+    ustawienia: UstawieniaPlatnosci,
+    docelowy: PlanKatalogu,
+    okres: str,
+    miejsca: int,
+) -> list[dict[str, Any]]:
+    """Pozycje subskrypcji po zmianie: pozycja planu dostaje nową cenę, pozycja miejsc — nową
+    liczbę osób, a przy wyjściu z Grupy znika. Nowa pozycja miejsc nie ma identyfikatora."""
+    ceny_miejsc = ustawienia.ceny_miejsc()
+    obecne = [pozycja or {} for pozycja in ((dane_subskrypcji.get("items") or {}).get("data")) or []]
+    planu = next((p for p in obecne if _identyfikator(p.get("price")) not in ceny_miejsc), None)
+    miejsc = next((p for p in obecne if _identyfikator(p.get("price")) in ceny_miejsc), None)
+    if planu is None or not _identyfikator(planu):
+        raise BladStripe(
+            "Stripe nie podał pozycji planu w subskrypcji, więc nie można przygotować zmiany. "
+            "Spróbuj ponownie za chwilę."
+        )
+    wynik: list[dict[str, Any]] = [
+        {"id": _identyfikator(planu), "price": ustawienia.cena_stripe(docelowy.kod, okres), "quantity": 1}
+    ]
+    if docelowy.oplata_za_miejsce:
+        pozycja_miejsc: dict[str, Any] = {"price": ustawienia.cena_miejsca(okres), "quantity": miejsca}
+        if miejsc is not None:
+            pozycja_miejsc = {"id": _identyfikator(miejsc), **pozycja_miejsc}
+        wynik.append(pozycja_miejsc)
+    elif miejsc is not None:
+        wynik.append({"id": _identyfikator(miejsc), "deleted": True})
+    return wynik
+
+
+async def przygotuj_zmiane_grupy(
+    database: Database,
+    klient: KlientStripe,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    plan: str,
+    okres: str,
+    miejsca: int,
+) -> ZmianaPlanu:
+    """Sprawdza, czy konto może przejść na plan Grupa albo z niego, i układa pozycje zmiany."""
+    if not ustawienia.zmiana_grupy:
+        raise BladStripe(KOMUNIKAT_ZMIANA_GRUPY_WYLACZONA, 409)
+    grupowy = await plan_grupy_czlonka(database, uzytkownik)
+    if grupowy is not None:
+        raise BladStripe(
+            odmowa_zakupu_w_grupie(grupowy.subskrypcja, grupowy.grupa, grupowy.opis_zalozyciela), 409
+        )
+    if okres not in OKRESY:
+        raise BladStripe("Nieznany okres rozliczeniowy. Wybierz rozliczenie miesięczne albo roczne.", 400)
+    docelowy = pozycja_katalogu(plan)
+    if docelowy is None:
+        raise BladStripe("Nie znamy takiego planu. Wybierz plan z cennika.", 400)
+    kwota = ustawienia.kwoty_groszy.get(f"{docelowy.kod}:{okres}", 0)
+    if not do_kupienia(docelowy, okres, ustawienia, kwota):
+        raise BladStripe(f"Plan {docelowy.nazwa} nie jest jeszcze w sprzedaży.", 409)
+    biezaca = await subskrypcja_uzytkownika(database, uzytkownik)
+    if not ma_platna_subskrypcje(biezaca):
+        raise BladStripe("Na tym koncie nie ma opłaconego planu do zmiany. Wybierz plan w cenniku.", 409)
+    if not przejscie_grupy(biezaca.plan_kod, docelowy):
+        raise BladStripe("Tę zmianę planu potwierdzisz w rozliczeniach Stripe — wybierz plan w cenniku.", 409)
+    if biezaca.plan_kod == docelowy.kod and biezaca.okres == okres:
+        raise BladStripe(f"Plan {docelowy.nazwa} jest już aktywny na tym koncie.", 409)
+    liczba = miejsca if docelowy.oplata_za_miejsce else 1
+    if docelowy.oplata_za_miejsce and not MIEJSC_MIN <= liczba <= MIEJSC_MAX:
+        raise BladStripe(f"Plan {docelowy.nazwa} obejmuje od {MIEJSC_MIN} do {MIEJSC_MAX} osób.", 400)
+    dane = await klient.pobierz_subskrypcje(biezaca.stripe_subscription_id)
+    biezacy = pozycja_katalogu(biezaca.plan_kod)
+    return ZmianaPlanu(
+        subskrypcja=biezaca.stripe_subscription_id,
+        klient=biezaca.stripe_customer_id or _identyfikator(dane.get("customer")),
+        pozycja=docelowy,
+        okres=okres,
+        miejsca=liczba,
+        pozycje=pozycje_zmiany(dane, ustawienia, docelowy, okres, liczba),
+        okres_do=_okres_subskrypcji(dane)[1] or biezaca.okres_do,
+        z_grupy=biezacy is not None and biezacy.oplata_za_miejsce,
+    )
+
+
+def _linia_rozliczenia(linia: dict[str, Any]) -> bool:
+    """Czy pozycja faktury to rozliczenie zmiany (proration) — pole starego i nowego API."""
+    if linia.get("proration"):
+        return True
+    rodzic = linia.get("parent") or {}
+    return any(
+        bool((rodzic.get(klucz) or {}).get("proration"))
+        for klucz in ("subscription_item_details", "invoice_item_details")
+    )
+
+
+def _kwota(wartosc: Any) -> int:
+    return int(wartosc) if isinstance(wartosc, int | float) and not isinstance(wartosc, bool) else 0
+
+
+async def podglad_zmiany_planu(
+    database: Database,
+    klient: KlientStripe,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    plan: str,
+    okres: str,
+    miejsca: int,
+    teraz: datetime | None = None,
+) -> PodgladZmiany:
+    """Koszt zmiany planu z Grupą według podglądu najbliższej faktury Stripe."""
+    zmiana = await przygotuj_zmiane_grupy(database, klient, ustawienia, uzytkownik, plan, okres, miejsca)
+    znacznik = int((teraz or utcnow()).timestamp())
+    faktura = await klient.podglad_faktury(
+        {
+            "customer": zmiana.klient,
+            "subscription": zmiana.subskrypcja,
+            "subscription_details": {
+                "items": zmiana.pozycje,
+                "proration_behavior": ROZLICZENIE_ZMIANY,
+                "proration_date": znacznik,
+            },
+        }
+    )
+    rozliczenie = odnowienie = 0
+    for wpis in ((faktura.get("lines") or {}).get("data")) or []:
+        linia = wpis or {}
+        if _linia_rozliczenia(linia):
+            rozliczenie += _kwota(linia.get("amount"))
+        else:
+            odnowienie += _kwota(linia.get("amount"))
+    return PodgladZmiany(
+        zmiana=zmiana,
+        znacznik=znacznik,
+        kwota_zmiany_gr=rozliczenie,
+        kwota_odnowienia_gr=odnowienie,
+        kwota_faktury_gr=_kwota(faktura.get("total")),
+        waluta=str(faktura.get("currency") or ustawienia.waluta),
+    )
+
+
+async def zmien_plan_z_grupa(
+    database: Database,
+    klient: KlientStripe,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    plan: str,
+    okres: str,
+    miejsca: int,
+    znacznik: int,
+    teraz: datetime | None = None,
+) -> ZmianaPlanu:
+    """Zmienia subskrypcję po podglądzie: te same pozycje i ta sama chwila rozliczenia.
+
+    Nowy stan subskrypcji zapisze webhook (``customer.subscription.updated``) — on też wysyła
+    wiadomość o zmianie planu, porównując stan sprzed zdarzenia z nowym.
+    """
+    zmiana = await przygotuj_zmiane_grupy(database, klient, ustawienia, uzytkownik, plan, okres, miejsca)
+    chwila = int((teraz or utcnow()).timestamp())
+    koniec = int(zmiana.okres_do.timestamp()) if zmiana.okres_do is not None else None
+    swiezy = chwila - WAZNOSC_PODGLADU_S <= znacznik <= chwila + 60
+    if not swiezy or (koniec is not None and znacznik >= koniec):
+        raise BladStripe("Podgląd kosztu zmiany jest już nieaktualny. Sprawdź koszt jeszcze raz.", 409)
+    klucz = (
+        f"nexus-zmiana-planu-{zmiana.subskrypcja}-{zmiana.pozycja.kod}-{zmiana.okres}-"
+        f"{zmiana.miejsca}-{znacznik}"
+    )
+    await klient.zmien_subskrypcje(
+        zmiana.subskrypcja,
+        {
+            "items": zmiana.pozycje,
+            "proration_behavior": ROZLICZENIE_ZMIANY,
+            "proration_date": znacznik,
+            "metadata": {"uzytkownik": uzytkownik, "plan": zmiana.pozycja.kod, "okres": zmiana.okres},
+        },
+        klucz,
+    )
+    return zmiana
 
 
 async def rozpocznij_doladowanie(

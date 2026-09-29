@@ -154,6 +154,15 @@ class AtrapaStripe:
         self.blad_aktualizacji: BladStripe | None = None
         self.faktury: list[dict[str, Any]] = [faktura_stripe()]
         self.subskrypcja = subskrypcja_stripe()
+        # Zmiana subskrypcji i podgląd faktury (S52): żądania i odpowiedź podglądu.
+        self.zmiany: list[tuple[str, dict[str, Any], str]] = []
+        self.podglady: list[dict[str, Any]] = []
+        self.podglad: dict[str, Any] = {
+            "object": "invoice",
+            "total": 0,
+            "currency": "pln",
+            "lines": {"data": []},
+        }
         self.kupony = {
             "LATO2026": {
                 "id": "promo_test_1",
@@ -228,6 +237,16 @@ class AtrapaStripe:
 
     async def pobierz_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
         return self.subskrypcja
+
+    async def zmien_subskrypcje(
+        self, identyfikator: str, dane: Mapping[str, Any], klucz_idempotencji: str = ""
+    ) -> dict[str, Any]:
+        self.zmiany.append((identyfikator, dict(dane), klucz_idempotencji))
+        return {**self.subskrypcja, "id": identyfikator}
+
+    async def podglad_faktury(self, dane: Mapping[str, Any]) -> dict[str, Any]:
+        self.podglady.append(dict(dane))
+        return self.podglad
 
     async def lista_faktur(self, klient: str, limit: int = 24) -> list[dict[str, Any]]:
         return self.faktury
@@ -2910,3 +2929,362 @@ def test_alarm_doladowanie_bez_przydzialu_i_pominiete_przypadki(
     assert [(brak.obiekt, brak.rodzaj) for brak in braki] == [("cs_alarm_1", "doładowanie")]
     wynik = asyncio.run(check_przydzialy_platnosci(Settings(database_url=settings.database_url)))
     assert wynik.ok is False and "cs_alarm_1" in wynik.detail and "klient-kasy" not in wynik.detail
+
+
+# --- Zmiana planu z Grupą w aplikacji (S52) -------------------------------------------------
+#
+# Portal Stripe zmienia jedną pozycję subskrypcji, a Grupa ma dwie (plan i miejsca), więc
+# przejście Pro ↔ Grupa kończyło się odmową 409 z prośbą o kontakt. Za przełącznikiem
+# NEXUS_PLATNOSCI_ZMIANA_GRUPY idzie przez API subskrypcji: podgląd kosztu, potem zmiana z tą
+# samą chwilą rozliczenia. Stan planu i wiadomość „plan zmieniony” przynosi webhook.
+
+CENA_GRUPY = "price_test_zespol_miesiac"
+CENA_MIEJSCA = "price_test_miejsca_miesiac"
+ZMIENNE_GRUPY = {
+    "NEXUS_PLATNOSCI_CENY": (
+        f"pro:miesiac={CENA_MIESIAC};pro:rok={CENA_ROK};zespol:miesiac={CENA_GRUPY};miejsca:miesiac={CENA_MIEJSCA}"
+    ),
+    "NEXUS_PLATNOSCI_KWOTY": "pro:miesiac=4900;pro:rok=49000;zespol:miesiac=4900;miejsca:miesiac=1900",
+}
+
+
+def ustaw_ceny_grupy(monkeypatch: pytest.MonkeyPatch, wlaczona: bool) -> None:
+    """Cennik z planem Grupa i przełącznik zmiany z Grupą (przed utworzeniem aplikacji)."""
+    for nazwa, wartosc in ZMIENNE_GRUPY.items():
+        monkeypatch.setenv(nazwa, wartosc)
+    monkeypatch.setenv("NEXUS_PLATNOSCI_ZMIANA_GRUPY", "1" if wlaczona else "0")
+    ustawienia_platnosci.cache_clear()
+
+
+@pytest.fixture
+def zmiana_grupy(monkeypatch: pytest.MonkeyPatch) -> None:
+    ustaw_ceny_grupy(monkeypatch, True)
+
+
+def pozycja_stripe(identyfikator: str, cena: str, ilosc: int = 1) -> dict[str, Any]:
+    return {
+        "id": identyfikator,
+        "object": "subscription_item",
+        "quantity": ilosc,
+        "price": {"id": cena, "object": "price"},
+        "current_period_start": 1_771_200_000,
+        "current_period_end": OKRES_DO_BIEZACY,
+    }
+
+
+def subskrypcja_z_pozycjami(
+    konto: str,
+    plan: str,
+    pozycje: list[dict[str, Any]],
+    identyfikator: str = SUBSKRYPCJA_STRIPE,
+    klient: str = KLIENT_STRIPE,
+) -> dict[str, Any]:
+    """Subskrypcja w kształcie API 2026-06-24.dahlia: okres na pozycjach, konto w metadanych."""
+    return {
+        "id": identyfikator,
+        "object": "subscription",
+        "customer": klient,
+        "status": "active",
+        "cancel_at": None,
+        "cancel_at_period_end": False,
+        "metadata": {"uzytkownik": konto, "plan": plan, "okres": "miesiac"},
+        "items": {"object": "list", "data": pozycje},
+    }
+
+
+def linia_podgladu(kwota_gr: int, cena: str, rozliczenie: bool) -> dict[str, Any]:
+    """Pozycja faktury z podglądu: rozliczenie zmiany (proration) albo kolejny okres."""
+    return {
+        "object": "line_item",
+        "amount": kwota_gr,
+        "currency": "pln",
+        "pricing": {"type": "price_details", "price_details": {"price": cena}},
+        "parent": {
+            "type": "subscription_item_details",
+            "subscription_item_details": {"subscription": SUBSKRYPCJA_STRIPE, "proration": rozliczenie},
+        },
+    }
+
+
+def konto_z_planem_pro(settings: Settings) -> str:
+    """Konto portalu z opłaconym planem Pro (subskrypcja Stripe z jedną pozycją)."""
+    konto = konto_kupujacego(settings, nazwa="Jan Kowalski")
+
+    async def run() -> None:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                session.add(
+                    Subskrypcja(
+                        uzytkownik=konto,
+                        plan_kod="pro",
+                        status="aktywna",
+                        okres="miesiac",
+                        okres_do=datetime.fromtimestamp(OKRES_DO_BIEZACY, UTC),
+                        stripe_customer_id=KLIENT_STRIPE,
+                        stripe_subscription_id=SUBSKRYPCJA_STRIPE,
+                    )
+                )
+        finally:
+            await database.close()
+
+    asyncio.run(run())
+    return konto
+
+
+def test_zmiana_z_grupa_bez_przelacznika_odpowiada_jak_dotad(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Przełącznik wyłączony (domyślnie): kasa i nowe punkty odpowiadają 409 z prośbą o kontakt."""
+    ustaw_ceny_grupy(monkeypatch, False)
+    konto = konto_z_planem_pro(settings)
+    atrapa.subskrypcja = subskrypcja_z_pozycjami(konto, "pro", [pozycja_stripe("si_test_1", CENA_MIESIAC)])
+    zaloguj_kupujacego(client, settings)
+
+    assert client.get("/api/platnosci/plany").json()["zmiana_grupy"] is False
+    grupa = {"plan": "zespol", "okres": "miesiac"}
+    kasa = client.post("/api/platnosci/checkout", json=grupa, headers=HEADERS)
+    assert kasa.status_code == 409 and "support@danaco-nexus.pl" in kasa.json()["detail"]
+    for adres, tresc in (
+        ("/api/platnosci/zmiana/podglad", {"plan": "zespol", "miejsca": 2}),
+        ("/api/platnosci/zmiana", {"plan": "zespol", "miejsca": 2, "znacznik": 1}),
+    ):
+        odpowiedz = client.post(adres, json=tresc, headers=HEADERS)
+        assert odpowiedz.status_code == 409, odpowiedz.text
+        assert "support@danaco-nexus.pl" in odpowiedz.json()["detail"]
+    assert atrapa.podglady == [] and atrapa.zmiany == [] and atrapa.przeplywy == []
+
+
+def test_pro_na_grupe_podglad_i_zmiana_z_rozliczeniem_z_podgladu(
+    zmiana_grupy: None, client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Pro → Grupa (2 osoby): podgląd i zmiana z tymi samymi pozycjami i chwilą rozliczenia,
+    bez odmowy 409; stan i jedna wiadomość „plan zmieniony” przychodzą z webhooka."""
+    konto = konto_z_planem_pro(settings)
+    atrapa.subskrypcja = subskrypcja_z_pozycjami(konto, "pro", [pozycja_stripe("si_test_1", CENA_MIESIAC)])
+    atrapa.podglad = {
+        "object": "invoice",
+        "currency": "pln",
+        "total": 10_600,
+        "lines": {
+            "object": "list",
+            "data": [
+                linia_podgladu(-2_450, CENA_MIESIAC, True),
+                linia_podgladu(2_450, CENA_GRUPY, True),
+                linia_podgladu(1_900, CENA_MIEJSCA, True),
+                linia_podgladu(4_900, CENA_GRUPY, False),
+                linia_podgladu(3_800, CENA_MIEJSCA, False),
+            ],
+        },
+    }
+    zaloguj_kupujacego(client, settings)
+    assert client.get("/api/platnosci/plany").json()["zmiana_grupy"] is True
+
+    dwie_osoby = {"plan": "zespol", "okres": "miesiac", "miejsca": 2}
+    podglad = client.post("/api/platnosci/zmiana/podglad", json=dwie_osoby, headers=HEADERS)
+    assert podglad.status_code == 200, podglad.text
+    wynik = podglad.json()
+    assert (wynik["plan"], wynik["nazwa_planu"], wynik["miejsca"]) == ("zespol", "Grupa", 2)
+    kwoty = (wynik["kwota_zmiany_gr"], wynik["kwota_odnowienia_gr"], wynik["kwota_faktury_gr"])
+    assert kwoty == (1_900, 8_700, 10_600)
+    assert wynik["odlaczeni_czlonkowie"] == 0
+    assert wynik["data_rozliczenia"] == datetime.fromtimestamp(OKRES_DO_BIEZACY, UTC).isoformat()
+    pozycje = [
+        {"id": "si_test_1", "price": CENA_GRUPY, "quantity": 1},
+        {"price": CENA_MIEJSCA, "quantity": 2},
+    ]
+    zapytanie = atrapa.podglady[-1]
+    assert zapytanie["subscription"] == SUBSKRYPCJA_STRIPE and zapytanie["customer"] == KLIENT_STRIPE
+    assert zapytanie["subscription_details"] == {
+        "items": pozycje,
+        "proration_behavior": "create_prorations",
+        "proration_date": wynik["znacznik"],
+    }
+
+    potwierdzenie = client.post(
+        "/api/platnosci/zmiana",
+        json={"plan": "zespol", "okres": "miesiac", "miejsca": 2, "znacznik": wynik["znacznik"]},
+        headers=HEADERS,
+    )
+    assert potwierdzenie.status_code == 200, potwierdzenie.text
+    assert potwierdzenie.json() == {
+        "plan": "zespol",
+        "nazwa_planu": "Grupa",
+        "okres": "miesiac",
+        "miejsca": 2,
+        "odlaczeni_czlonkowie": 0,
+    }
+    subskrypcja_id, dane, klucz = atrapa.zmiany[-1]
+    assert subskrypcja_id == SUBSKRYPCJA_STRIPE
+    assert dane == {
+        "items": pozycje,
+        "proration_behavior": "create_prorations",
+        "proration_date": wynik["znacznik"],
+        "metadata": {"uzytkownik": konto, "plan": "zespol", "okres": "miesiac"},
+    }
+    assert klucz.endswith(f"-zespol-miesiac-2-{wynik['znacznik']}")
+    # Zmiana nie idzie przez portal ani drugą sesją kasy.
+    assert atrapa.przeplywy == [] and atrapa.sesje_checkout == []
+
+    po_zmianie = subskrypcja_z_pozycjami(
+        konto,
+        "zespol",
+        [pozycja_stripe("si_test_1", CENA_GRUPY), pozycja_stripe("si_test_2", CENA_MIEJSCA, 2)],
+    )
+    zmieniona = zdarzenie("customer.subscription.updated", po_zmianie, "evt_zmiana_grupy_1")
+    assert wyslij_zdarzenie(client, zmieniona).json()["obsluzone"] is True
+    assert wyslij_zdarzenie(client, zmieniona).json()["duplikat"] is True
+    rekord = rekord_subskrypcji(settings, konto)
+    assert (rekord.plan_kod, rekord.miejsca, rekord.status) == ("zespol", 2, "aktywna")
+    assert _kody_poczty(settings).count("plan-zmieniony") == 1
+
+
+def test_grupa_na_pro_rozwiazuje_grupe_i_powiadamia_czlonkow(
+    zmiana_grupy: None, client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Grupa → Pro: pozycja miejsc znika, grupa przestaje istnieć, członek dostaje wiadomość
+    „grupa-opuszczona”, a założyciel — jedną wiadomość o zmianie planu z webhooka."""
+    szef, czlonek = oplacona_grupa(settings)
+    atrapa.subskrypcja = subskrypcja_z_pozycjami(
+        szef,
+        "zespol",
+        [pozycja_stripe("si_plan", CENA_GRUPY), pozycja_stripe("si_miejsca", CENA_MIEJSCA, 3)],
+        identyfikator="sub_test_szef",
+        klient="cus_test_szef",
+    )
+    atrapa.podglad = {
+        "object": "invoice",
+        "currency": "pln",
+        "total": 2_050,
+        "lines": {
+            "object": "list",
+            "data": [
+                linia_podgladu(-2_450, CENA_GRUPY, True),
+                linia_podgladu(-2_850, CENA_MIEJSCA, True),
+                linia_podgladu(2_450, CENA_MIESIAC, True),
+                linia_podgladu(4_900, CENA_MIESIAC, False),
+            ],
+        },
+    }
+    zaloguj_w_grupie(client, settings, "szef@example.com")
+
+    podglad = client.post("/api/platnosci/zmiana/podglad", json={"plan": "pro"}, headers=HEADERS)
+    assert podglad.status_code == 200, podglad.text
+    wynik = podglad.json()
+    kwoty = (wynik["kwota_zmiany_gr"], wynik["kwota_odnowienia_gr"], wynik["odlaczeni_czlonkowie"])
+    assert kwoty == (-2_850, 4_900, 1)
+    pozycje = [{"id": "si_plan", "price": CENA_MIESIAC, "quantity": 1}, {"id": "si_miejsca", "deleted": True}]
+    assert atrapa.podglady[-1]["subscription_details"]["items"] == pozycje
+
+    potwierdzenie = client.post(
+        "/api/platnosci/zmiana", json={"plan": "pro", "znacznik": wynik["znacznik"]}, headers=HEADERS
+    )
+    assert potwierdzenie.status_code == 200, potwierdzenie.text
+    assert potwierdzenie.json()["odlaczeni_czlonkowie"] == 1
+    assert atrapa.zmiany[-1][0] == "sub_test_szef" and atrapa.zmiany[-1][1]["items"] == pozycje
+
+    async def grupy_kont() -> tuple[Any, Any]:
+        database = Database(settings.database_url)
+        try:
+            return (
+                await grupy.grupa_uzytkownika(database, uuid.UUID(szef)),
+                await grupy.grupa_uzytkownika(database, uuid.UUID(czlonek)),
+            )
+        finally:
+            await database.close()
+
+    assert asyncio.run(grupy_kont()) == (None, None)
+    assert _kody_poczty(settings) == ["grupa-opuszczona"]
+
+    po_zmianie = subskrypcja_z_pozycjami(
+        szef,
+        "pro",
+        [pozycja_stripe("si_plan", CENA_MIESIAC)],
+        identyfikator="sub_test_szef",
+        klient="cus_test_szef",
+    )
+    zmieniona = zdarzenie("customer.subscription.updated", po_zmianie, "evt_z_grupy_1")
+    assert wyslij_zdarzenie(client, zmieniona).json()["obsluzone"] is True
+    rekord = rekord_subskrypcji(settings, szef)
+    assert (rekord.plan_kod, rekord.miejsca) == ("pro", 1)
+    assert _kody_poczty(settings) == ["grupa-opuszczona", "plan-zmieniony"]
+
+
+def test_zmiana_z_grupa_odrzuca_nieaktualny_podglad_i_zla_liczbe_osob(
+    zmiana_grupy: None, client: TestClient, settings: Settings, atrapa: AtrapaStripe
+) -> None:
+    """Rozliczenie liczy się od chwili podglądu: stary podgląd wymaga nowego, a liczba osób — granic planu."""
+    konto = konto_z_planem_pro(settings)
+    atrapa.subskrypcja = subskrypcja_z_pozycjami(konto, "pro", [pozycja_stripe("si_test_1", CENA_MIESIAC)])
+    zaloguj_kupujacego(client, settings)
+
+    stary = int(datetime.now(UTC).timestamp()) - 2 * 3600
+    odpowiedz = client.post(
+        "/api/platnosci/zmiana", json={"plan": "zespol", "miejsca": 2, "znacznik": stary}, headers=HEADERS
+    )
+    assert odpowiedz.status_code == 409 and "nieaktualny" in odpowiedz.json()["detail"]
+    for miejsca in (1, 21):
+        odpowiedz = client.post(
+            "/api/platnosci/zmiana/podglad", json={"plan": "zespol", "miejsca": miejsca}, headers=HEADERS
+        )
+        assert odpowiedz.status_code == 400 and "od 2 do 20 osób" in odpowiedz.json()["detail"]
+    # Zmiana w obrębie planów jednoosobowych dalej idzie portalem Stripe, nie tą drogą.
+    pro_rocznie = {"plan": "pro", "okres": "rok"}
+    odpowiedz = client.post("/api/platnosci/zmiana/podglad", json=pro_rocznie, headers=HEADERS)
+    assert odpowiedz.status_code == 409
+    assert atrapa.zmiany == [] and atrapa.podglady == []
+
+
+def test_klient_http_zmienia_subskrypcje_i_pobiera_podglad() -> None:
+    """Zmiana subskrypcji idzie z kluczem idempotencji, a usunięcie pozycji jako ``deleted=true``."""
+    zadania: list[tuple[str, str, list[tuple[str, str]], str]] = []
+
+    def obsluz(zadanie: httpx.Request) -> httpx.Response:
+        tresc = parse_qsl(zadanie.read().decode())
+        zadania.append((zadanie.method, zadanie.url.path, tresc, zadanie.headers.get("Idempotency-Key", "")))
+        return httpx.Response(200, json={"id": "x", "object": "invoice"})
+
+    ustawienia = UstawieniaPlatnosci(stripe_klucz=KLUCZ_TESTOWY, api_url="https://stripe.test/v1")
+    pozycje = [{"id": "si_plan", "price": "price_pro", "quantity": 1}, {"id": "si_miejsca", "deleted": True}]
+
+    async def run() -> None:
+        klient = KlientHttpStripe(ustawienia, transport=httpx.MockTransport(obsluz))
+        try:
+            await klient.podglad_faktury(
+                {
+                    "subscription": "sub_1",
+                    "subscription_details": {
+                        "items": pozycje,
+                        "proration_behavior": "create_prorations",
+                        "proration_date": 1_771_300_000,
+                    },
+                }
+            )
+            zmiana = {
+                "items": pozycje,
+                "proration_behavior": "create_prorations",
+                "proration_date": 1_771_300_000,
+            }
+            await klient.zmien_subskrypcje("sub_1", zmiana, "klucz-zmiany-1")
+        finally:
+            await klient.zamknij()
+
+    asyncio.run(run())
+    assert zadania[0] == (
+        "POST",
+        "/v1/invoices/create_preview",
+        [
+            ("subscription", "sub_1"),
+            ("subscription_details[items][0][id]", "si_plan"),
+            ("subscription_details[items][0][price]", "price_pro"),
+            ("subscription_details[items][0][quantity]", "1"),
+            ("subscription_details[items][1][id]", "si_miejsca"),
+            ("subscription_details[items][1][deleted]", "true"),
+            ("subscription_details[proration_behavior]", "create_prorations"),
+            ("subscription_details[proration_date]", "1771300000"),
+        ],
+        "",
+    )
+    assert zadania[1][:2] == ("POST", "/v1/subscriptions/sub_1")
+    assert ("items[1][deleted]", "true") in zadania[1][2]
+    assert zadania[1][3] == "klucz-zmiany-1"

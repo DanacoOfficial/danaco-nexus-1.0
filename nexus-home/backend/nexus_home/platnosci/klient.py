@@ -91,6 +91,16 @@ class KlientStripe(Protocol):
         """Pobiera subskrypcję po identyfikatorze."""
         ...
 
+    async def zmien_subskrypcje(
+        self, identyfikator: str, dane: Mapping[str, Any], klucz_idempotencji: str = ""
+    ) -> dict[str, Any]:
+        """Zmienia subskrypcję (pozycje, rozliczenie proporcjonalne, metadane)."""
+        ...
+
+    async def podglad_faktury(self, dane: Mapping[str, Any]) -> dict[str, Any]:
+        """Podgląd faktury po zmianie subskrypcji, zanim zmiana nastąpi (``create_preview``)."""
+        ...
+
     async def lista_faktur(self, klient: str, limit: int = 24) -> list[dict[str, Any]]:
         """Zwraca faktury klienta, od najnowszej."""
         ...
@@ -192,6 +202,21 @@ class KlientHttpStripe:
 
     async def pobierz_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
         return await self._zadanie("GET", f"/subscriptions/{identyfikator}", z_czasem=True)
+
+    async def zmien_subskrypcje(
+        self, identyfikator: str, dane: Mapping[str, Any], klucz_idempotencji: str = ""
+    ) -> dict[str, Any]:
+        return await self._zadanie(
+            "POST",
+            f"/subscriptions/{quote(identyfikator, safe='')}",
+            dane,
+            klucz_idempotencji=klucz_idempotencji,
+        )
+
+    async def podglad_faktury(self, dane: Mapping[str, Any]) -> dict[str, Any]:
+        # Od wersji API 2025-03-31 („basil”) podgląd nadchodzącej faktury to wyłącznie
+        # POST /invoices/create_preview (dawne GET /invoices/upcoming zniknęło).
+        return await self._zadanie("POST", "/invoices/create_preview", dane)
 
     async def lista_faktur(self, klient: str, limit: int = 24) -> list[dict[str, Any]]:
         wynik = await self._zadanie("GET", "/invoices", {"customer": klient, "limit": limit})

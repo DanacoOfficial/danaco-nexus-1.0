@@ -24,7 +24,7 @@ from nexus.api.auth import require_session
 from nexus.chmura_konta import uzgodnij_limit_po_zmianie_planu
 from nexus.config import get_settings
 from nexus.db import Database, UserSession
-from nexus.platnosci import kredyty
+from nexus.platnosci import grupy, kredyty, powiadomienia
 from nexus.platnosci.grupy import PlanGrupyCzlonka, konto_rozliczeniowe, plan_grupy_czlonka
 from nexus.platnosci.klient import BladStripe, KlientHttpStripe, KlientStripe
 from nexus.platnosci.konfiguracja import (
@@ -45,12 +45,14 @@ from nexus.platnosci.uslugi import (
     ma_platna_subskrypcje,
     odswiez_faktury,
     otworz_portal,
+    podglad_zmiany_planu,
     probny_wykorzystany,
     rozpocznij_doladowanie,
     rozpocznij_rezygnacje,
     rozpocznij_zakup,
     sprawdz_kupon,
     subskrypcja_uzytkownika,
+    zmien_plan_z_grupa,
     zsynchronizuj_po_powrocie,
 )
 from nexus.platnosci.zdarzenia import przyjmij_zdarzenie, wlasciciel_zdarzenia
@@ -83,6 +85,20 @@ class KuponBody(BaseModel):
 
 class PowrotBody(BaseModel):
     sesja: str = Field(min_length=1, max_length=200)
+
+
+class ZmianaPlanuBody(BaseModel):
+    """Zmiana planu z Grupą: plan docelowy, okres i liczba osób (liczy się tylko dla Grupy)."""
+
+    plan: str = Field(min_length=1, max_length=30)
+    okres: str = Field("miesiac", max_length=10)
+    miejsca: int = Field(MIEJSC_MIN, ge=1, le=100)
+
+
+class PotwierdzenieZmianyBody(ZmianaPlanuBody):
+    """Potwierdzenie zmiany z chwilą rozliczenia z podglądu — faktura zgodzi się z podglądem."""
+
+    znacznik: int = Field(ge=0)
 
 
 def _klient(request: Request) -> KlientStripe:
@@ -421,6 +437,8 @@ async def plany(request: Request, sesja: UserSession = Depends(require_session))
     uzytkownik = klucz_konta(sesja)
     subskrypcja = await subskrypcja_uzytkownika(database, uzytkownik)
     dane["subskrypcja"] = await _subskrypcja_json(database, subskrypcja, ustawienia_platnosci())
+    # Przejście na Grupę i z Grupy w aplikacji, z podglądem kosztu (NEXUS_PLATNOSCI_ZMIANA_GRUPY).
+    dane["zmiana_grupy"] = ustawienia_platnosci().zmiana_grupy
     return dane
 
 
@@ -455,6 +473,100 @@ async def checkout(
         ),
     )
     return {"url": wynik.adres, "tryb": wynik.tryb, "plan": wynik.plan, "okres": wynik.okres}
+
+
+@router.post("/zmiana/podglad")
+async def podglad_zmiany(
+    payload: ZmianaPlanuBody, request: Request, sesja: UserSession = Depends(require_session)
+) -> dict[str, Any]:
+    """Koszt przejścia na plan Grupa albo z niego — z podglądu najbliższej faktury Stripe."""
+    ustawienia = ustawienia_platnosci()
+    _wymagaj_sprzedazy(ustawienia)
+    database: Database = request.app.state.database
+    podglad = await _wywolaj(
+        request,
+        lambda klient: podglad_zmiany_planu(
+            database,
+            klient,
+            ustawienia,
+            klucz_konta(sesja),
+            payload.plan.strip().lower(),
+            payload.okres.strip().lower(),
+            payload.miejsca,
+        ),
+    )
+    zmiana = podglad.zmiana
+    odlaczani = await grupy.czlonkowie_do_odlaczenia(database, sesja.owner_id) if zmiana.z_grupy else []
+    return {
+        "plan": zmiana.pozycja.kod,
+        "nazwa_planu": zmiana.pozycja.nazwa,
+        "okres": zmiana.okres,
+        "miejsca": zmiana.miejsca,
+        "znacznik": podglad.znacznik,
+        "kwota_zmiany_gr": podglad.kwota_zmiany_gr,
+        "kwota_odnowienia_gr": podglad.kwota_odnowienia_gr,
+        "kwota_faktury_gr": podglad.kwota_faktury_gr,
+        "waluta": podglad.waluta,
+        "data_rozliczenia": zmiana.okres_do.isoformat() if zmiana.okres_do else None,
+        # Przejście z Grupy rozwiązuje grupę: tylu członków wróci do własnych planów.
+        "odlaczeni_czlonkowie": len(odlaczani),
+    }
+
+
+@router.post("/zmiana")
+async def zmiana_planu(
+    payload: PotwierdzenieZmianyBody, request: Request, sesja: UserSession = Depends(require_session)
+) -> dict[str, Any]:
+    """Zmienia plan na Grupę albo z Grupy z rozliczeniem z podglądu; przy wyjściu z Grupy
+    rozwiązuje grupę i powiadamia jej członków. Nowy stan planu przynosi webhook Stripe."""
+    ustawienia = ustawienia_platnosci()
+    _wymagaj_sprzedazy(ustawienia)
+    database: Database = request.app.state.database
+    zmiana = await _wywolaj(
+        request,
+        lambda klient: zmien_plan_z_grupa(
+            database,
+            klient,
+            ustawienia,
+            klucz_konta(sesja),
+            payload.plan.strip().lower(),
+            payload.okres.strip().lower(),
+            payload.miejsca,
+            payload.znacznik,
+        ),
+    )
+    odlaczeni = 0
+    if zmiana.z_grupy and not zmiana.pozycja.oplata_za_miejsce:
+        odlaczeni = await _rozwiaz_grupe_po_zmianie(request, database, sesja.owner_id)
+    return {
+        "plan": zmiana.pozycja.kod,
+        "nazwa_planu": zmiana.pozycja.nazwa,
+        "okres": zmiana.okres,
+        "miejsca": zmiana.miejsca,
+        "odlaczeni_czlonkowie": odlaczeni,
+    }
+
+
+async def _rozwiaz_grupe_po_zmianie(request: Request, database: Database, zalozyciel: uuid.UUID) -> int:
+    """Grupa założyciela, który zszedł z planu Grupa: rozwiązanie, wiadomości i limity chmury.
+
+    Zmiana w Stripe już zaszła, więc błąd wiadomości albo chmury nie może cofnąć odpowiedzi —
+    trafia do dziennika, a limit chmury dogoni plan przy najbliższym wejściu do chmury.
+    """
+    rozwiazana = await grupy.rozwiaz_po_zmianie_planu(database, zalozyciel)
+    if rozwiazana is None:
+        return 0
+    for czlonek in rozwiazana.czlonkowie:
+        await powiadomienia.grupa_opuszczona(
+            database, rozwiazana.nazwa, rozwiazana.grupa_id, czlonek, rozwiazana=True
+        )
+        try:
+            await uzgodnij_limit_po_zmianie_planu(request.app.state.settings, database, czlonek)
+        except Exception:  # noqa: BLE001
+            logging.getLogger(__name__).warning(
+                "Nie udało się uzgodnić limitu chmury konta %s po rozwiązaniu grupy", czlonek, exc_info=True
+            )
+    return len(rozwiazana.czlonkowie)
 
 
 @router.post("/portal")
