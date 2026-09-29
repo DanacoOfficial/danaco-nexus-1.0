@@ -64,7 +64,17 @@ export interface ZrodloInspekcji {
   wlaczWskazywanie(): void;
   wylaczWskazywanie(): void;
   pobierzWezel(selektor: string): Promise<WezelDom | null>;
-  zrzut(): Promise<Blob>;
+  /** Zrzut całego podglądu albo (z selektorem) wycinek z jednym elementem. */
+  zrzut(selektor?: string): Promise<Blob>;
   /** Opcjonalnie: audyt dostępności (podgląd stron własnych – axe-core w ramce). */
   dostepnosc?(): Promise<NaruszenieDostepnosci[]>;
+}
+
+/** Co trafia do pola wiadomości rozmowy z narzędzi inspekcji (podpięcie robi powłoka paneli). */
+export interface DolaczenieDoRozmowy {
+  /** Krótki opis po polsku, np. „Popraw ten element”. */
+  opis: string;
+  selektor?: string;
+  html?: string;
+  zrzut?: Blob;
 }

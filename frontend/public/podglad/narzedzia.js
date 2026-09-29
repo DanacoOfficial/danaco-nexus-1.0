@@ -501,6 +501,7 @@
       } catch (e) {
         /* niepoprawny selektor */
       }
+      if (el) pokazObrys(el);
       return wyslij({ typ: "wezel", id: d.id, wezel: el ? szczegoly(el, 2) : null });
     }
     if (d.typ === "dostepnosc") {
@@ -526,7 +527,4 @@
   });
 
   wyslij({ typ: "gotowe", adres: location.href, tytul: document.title });
-  window.addEventListener("load", function () {
-    wyslij({ typ: "gotowe", adres: location.href, tytul: document.title });
-  });
 })();
