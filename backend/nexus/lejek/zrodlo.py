@@ -101,9 +101,6 @@ async def zapisz_zrodlo(
             session.add(ZrodloWejscia(konto_id=konto, **pola))
     except IntegrityError:
         # Równoległe wywołanie tego samego konta (ponowiony sygnał z przeglądarki) zapisało źródło
-        # pierwsze — pierwszy zapis jest ostateczny, więc to nie błąd. Inne naruszenie musi wyjść.
-        async with database.session() as session:
-            if await session.get(ZrodloWejscia, konto) is not None:
-                return False
-        raise
+        # pierwsze — pierwszy zapis jest ostateczny. Jedynym ograniczeniem tabeli jest klucz konta.
+        return False
     return True

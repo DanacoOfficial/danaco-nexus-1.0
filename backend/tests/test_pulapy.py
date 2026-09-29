@@ -13,7 +13,7 @@ from sqlalchemy import update
 from test_agent import prepare
 
 from nexus.agent.runner import AgentRunner, run_timeout_minutes
-from nexus.api.auth import GOSC_DOMENA, GOSC_PLAN, LicznikKontGoscia, grupa_adresu
+from nexus.api.auth import GOSC_DOMENA, GOSC_PLAN, ZWOLNIENIE_LUA, LicznikKontGoscia, grupa_adresu
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run, UserSession, utcnow
 from nexus.models.portal import PortalUser
@@ -21,12 +21,17 @@ from nexus.platnosci import kredyty, pulapy
 
 
 class AtrapaValkey:
-    """Wspólny magazyn kluczy jak serwer Valkey: ``SET … EX … NX`` i ``INCR`` z czasem życia."""
+    """Wspólny magazyn kluczy jak serwer Valkey: ``SET … EX … NX``, ``INCR`` z czasem życia
+    i skrypt zwolnienia rezerwacji (``EVAL`` — jak ``auth.ZWOLNIENIE_LUA``: DECR tylko przy wartości > 0)."""
 
     def __init__(self) -> None:
         self.wartosci: dict[str, int] = {}
         self.wygasa: dict[str, float] = {}
         self.awaria = False
+
+    def _dostepny(self) -> None:
+        if self.awaria:
+            raise ConnectionError("Valkey nie odpowiada")
 
     def _zywy(self, klucz: str) -> bool:
         if klucz in self.wygasa and self.wygasa[klucz] <= time.monotonic():
@@ -35,8 +40,7 @@ class AtrapaValkey:
         return klucz in self.wartosci
 
     async def set(self, klucz: str, wartosc: int, ex: int | None = None, nx: bool = False) -> bool:
-        if self.awaria:
-            raise ConnectionError("Valkey nie odpowiada")
+        self._dostepny()
         if nx and self._zywy(klucz):
             return False
         self.wartosci[klucz] = int(wartosc)
@@ -45,24 +49,58 @@ class AtrapaValkey:
         return True
 
     async def incr(self, klucz: str) -> int:
-        if self.awaria:
-            raise ConnectionError("Valkey nie odpowiada")
+        self._dostepny()
         self._zywy(klucz)
         self.wartosci[klucz] = self.wartosci.get(klucz, 0) + 1
         return self.wartosci[klucz]
 
-    async def decr(self, klucz: str) -> int:
-        if self.awaria:
-            raise ConnectionError("Valkey nie odpowiada")
-        self._zywy(klucz)
-        self.wartosci[klucz] = self.wartosci.get(klucz, 0) - 1
+    async def expire(self, klucz: str, sekundy: int, nx: bool = False) -> bool:
+        self._dostepny()
+        if not self._zywy(klucz) or (nx and klucz in self.wygasa):
+            return False
+        self.wygasa[klucz] = time.monotonic() + sekundy
+        return True
+
+    def pipeline(self, transaction: bool = True) -> PotokAtrapy:
+        return PotokAtrapy(self)
+
+    async def eval(self, skrypt: str, liczba_kluczy: int, *klucze: str) -> int:
+        self._dostepny()
+        assert skrypt == ZWOLNIENIE_LUA and liczba_kluczy == 1, "atrapa zna tylko skrypt zwolnienia"
+        [klucz] = klucze
+        if not self._zywy(klucz) or self.wartosci[klucz] <= 0:
+            return 0
+        self.wartosci[klucz] -= 1  # DECR zachowuje czas życia klucza
         return self.wartosci[klucz]
 
-    async def delete(self, klucz: str) -> int:
-        if self.awaria:
-            raise ConnectionError("Valkey nie odpowiada")
-        self.wygasa.pop(klucz, None)
-        return int(self.wartosci.pop(klucz, None) is not None)
+
+class PotokAtrapy:
+    """Transakcja (MULTI/EXEC) atrapy Valkey: polecenia zbierane, wykonywane razem przy ``execute``."""
+
+    def __init__(self, valkey: AtrapaValkey) -> None:
+        self._valkey = valkey
+        self._polecenia: list[tuple[str, tuple[object, ...], dict[str, object]]] = []
+
+    async def __aenter__(self) -> PotokAtrapy:
+        return self
+
+    async def __aexit__(self, *_: object) -> None:
+        self._polecenia.clear()
+
+    def incr(self, klucz: str) -> PotokAtrapy:
+        self._polecenia.append(("incr", (klucz,), {}))
+        return self
+
+    def expire(self, klucz: str, sekundy: int, nx: bool = False) -> PotokAtrapy:
+        self._polecenia.append(("expire", (klucz, sekundy), {"nx": nx}))
+        return self
+
+    async def execute(self) -> list[object]:
+        self._valkey._dostepny()
+        wyniki: list[object] = []
+        for nazwa, argumenty, opcje in self._polecenia:
+            wyniki.append(await getattr(self._valkey, nazwa)(*argumenty, **opcje))
+        return wyniki
 
 
 # --- pułap kredytów jednego zadania -------------------------------------------------------
@@ -201,21 +239,69 @@ def test_nieudane_konto_goscia_oddaje_rezerwacje() -> None:
     każda nieudana próba zjadałaby dobowy limit kont z łącza.
     """
     valkey = AtrapaValkey()
+    adres = "203.0.113.7"
 
     async def run() -> None:
         licznik = LicznikKontGoscia(2, etap="produkcja", sol="s", klient=valkey)
-        assert await licznik.zarezerwuj(None, "203.0.113.7") is True  # type: ignore[arg-type]
-        assert await licznik.zarezerwuj(None, "203.0.113.7") is True  # type: ignore[arg-type]
-        await licznik.zwolnij("203.0.113.7")  # drugie konto nie powstało
-        assert await licznik.zarezerwuj(None, "203.0.113.7") is True  # type: ignore[arg-type]
-        assert await licznik.zarezerwuj(None, "203.0.113.7") is False  # type: ignore[arg-type]
-        # Zwolnienie nie schodzi poniżej zera, a awaria Valkey nie przesłania błędu zakładania konta.
-        await licznik.zwolnij("198.51.100.1")
-        assert not any(wartosc < 0 for wartosc in valkey.wartosci.values())
+        assert (await licznik.rezerwuj(None, adres)).dozwolona  # type: ignore[arg-type]
+        druga = await licznik.rezerwuj(None, adres)  # type: ignore[arg-type]
+        assert druga.dozwolona and druga.w_valkey
+        await licznik.zwolnij(adres, druga)  # drugie konto nie powstało
+        assert await licznik.zarezerwuj(None, adres) is True  # type: ignore[arg-type]
+        assert await licznik.zarezerwuj(None, adres) is False  # type: ignore[arg-type]
+        # Zwolnienie zachowuje czas życia licznika i nie zakłada klucza, którego nie ma
+        # (DECR na braku klucza dałby -1 bez wygaśnięcia — adres zablokowany na zawsze).
+        assert all(klucz in valkey.wygasa for klucz in valkey.wartosci)
+        klucze_przed = set(valkey.wartosci)
+        await licznik.zwolnij("198.51.100.1", druga)
+        assert set(valkey.wartosci) == klucze_przed and min(valkey.wartosci.values()) >= 0
+        # Awaria Valkey przy zwalnianiu nie przesłania błędu zakładania konta.
         valkey.awaria = True
-        await licznik.zwolnij("203.0.113.7")
-        # Bez Valkey nie ma czego oddawać (baza liczy tylko konta z sesją).
-        await LicznikKontGoscia(2).zwolnij("203.0.113.7")
+        await licznik.zwolnij(adres, druga)
+
+    asyncio.run(run())
+
+
+def test_licznik_bez_czasu_zycia_dostaje_go_przy_rezerwacji() -> None:
+    """Klucz bez wygaśnięcia (np. po dawnym zwalnianiu DECR na brakującym kluczu) dostaje czas życia
+    przy następnej rezerwacji — adres nie zostaje zablokowany na zawsze."""
+    valkey = AtrapaValkey()
+    adres = "203.0.113.5"
+
+    async def run() -> None:
+        licznik = LicznikKontGoscia(3, etap="produkcja", sol="s", klient=valkey)
+        klucz = licznik._klucz(adres)
+        valkey.wartosci[klucz] = -1  # stan bez czasu życia
+        assert await licznik.zarezerwuj(None, adres) is True  # type: ignore[arg-type]
+        assert klucz in valkey.wygasa
+        czas_zycia = valkey.wygasa[klucz]
+        assert await licznik.zarezerwuj(None, adres) is True  # type: ignore[arg-type]
+        assert valkey.wygasa[klucz] == czas_zycia, "EXPIRE NX nie przedłuża istniejącego czasu życia"
+
+    asyncio.run(run())
+
+
+def test_rezerwacja_policzona_w_bazie_nie_zwalnia_licznika_valkey(tmp_path: Path) -> None:
+    """Gdy Valkey nie odpowiadał przy rezerwacji (liczyła baza), zwolnienie nie zdejmuje cudzej
+    rezerwacji z licznika w Valkey — inaczej łącze dostałoby konto ponad limit."""
+    valkey = AtrapaValkey()
+    adres = "203.0.113.9"
+
+    async def run() -> None:
+        database = Database(f"sqlite+aiosqlite:///{(tmp_path / 'g.db').as_posix()}")
+        await database.create_schema()
+        try:
+            licznik = LicznikKontGoscia(3, etap="produkcja", sol="s", klient=valkey)
+            assert (await licznik.rezerwuj(database, adres)).w_valkey
+            valkey.awaria = True
+            z_bazy = await licznik.rezerwuj(database, adres)
+            assert z_bazy.dozwolona and not z_bazy.w_valkey
+            valkey.awaria = False
+            przed = dict(valkey.wartosci)
+            await licznik.zwolnij(adres, z_bazy)
+            assert valkey.wartosci == przed
+        finally:
+            await database.close()
 
     asyncio.run(run())
 

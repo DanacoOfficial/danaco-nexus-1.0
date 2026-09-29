@@ -15,6 +15,30 @@ from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto  # noqa: F401
 from nexus.config import Settings
 
 
+def test_blad_zakladania_konta_goscia_oddaje_rezerwacje(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Błąd po rezerwacji w ``POST /api/auth/gosc`` (tu: przy zakładaniu konta) oddaje miejsce
+    w dobowym limicie łącza — nieudane próby nie mogą go zjadać (przegląd P3)."""
+    from test_pulapy import AtrapaValkey
+
+    from nexus.api import auth
+
+    valkey = AtrapaValkey()
+    client.app.state.goscie = auth.LicznikKontGoscia(3, etap="proba", sol="s", klient=valkey)  # type: ignore[attr-defined]
+
+    async def awaria(*_: object, **__: object) -> None:
+        raise RuntimeError("baza chwilowo niedostępna")
+
+    monkeypatch.setattr(auth, "_konto_goscia", awaria)
+    with pytest.raises(RuntimeError):
+        client.post("/api/auth/gosc", headers=HEADERS)
+    assert valkey.wartosci and set(valkey.wartosci.values()) == {0}, "rezerwacja wróciła do puli"
+    assert all(klucz in valkey.wygasa for klucz in valkey.wartosci), "licznik zachował czas życia"
+
+
 def test_gosc_dostaje_wlasne_konto_i_kredyty(client: TestClient, settings: Settings) -> None:  # noqa: F811
     set_password(settings)
     odpowiedz = client.post("/api/auth/gosc", headers=HEADERS)

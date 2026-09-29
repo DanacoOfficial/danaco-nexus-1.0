@@ -31,8 +31,8 @@ from sqlalchemy import select
 from starlette.background import BackgroundTask
 
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
+from nexus.agent.piaskownica import przygotuj_sekrety, znajdz_bwrap
 from nexus.agent.piaskownica import srodowisko as srodowisko_piaskownicy
-from nexus.agent.piaskownica import znajdz_bwrap
 from nexus.agent.posrednik_sieci import Lacze
 from nexus.agent.przestrzenie import (
     WorkspaceError,
@@ -699,6 +699,7 @@ async def _klonuj(settings: Settings, path: Path, url: str) -> None:
         )
         return
     path.mkdir()
+    await przygotuj_sekrety()
     argumenty, srodowisko, lacze = _w_piaskownicy(
         settings, path, ["git", *OPCJE_KLONU, "--", url, "."], dodatkowe=ZMIENNE_GITA
     )
@@ -794,6 +795,8 @@ async def uruchom_polecenie(
     czesci = _rozbierz(payload.polecenie.strip(), katalog)
     lacze: Lacze | None = None
     if piaskownica_wlaczona(settings):
+        # Pierwsze przeszukanie łańcucha po starcie API w wątku, nie w pętli zdarzeń (P1).
+        await przygotuj_sekrety()
         argumenty, srodowisko, lacze = _w_piaskownicy(settings, katalog, czesci)
     elif owner == ADMIN_OWNER:
         argumenty, srodowisko = czesci, dict(os.environ)

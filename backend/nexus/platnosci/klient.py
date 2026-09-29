@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping, Sequence
+from email.utils import parsedate_to_datetime
 from typing import Any, Protocol
 from urllib.parse import quote
 
@@ -19,6 +20,10 @@ from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
 from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA
 
 logger = logging.getLogger(__name__)
+
+#: Klucz dopisywany do odpowiedzi ``pobierz_subskrypcje``: chwila odpowiedzi według zegara Stripe
+#: (nagłówek ``Date``, sekundy od epoki) — ten sam zegar co ``created`` zdarzeń webhooka.
+CZAS_ODPOWIEDZI = "_czas_odpowiedzi_stripe"
 
 
 class BladStripe(Exception):
@@ -122,7 +127,9 @@ class KlientHttpStripe:
         dane: Mapping[str, Any] | None = None,
         *,
         klucz_idempotencji: str = "",
+        z_czasem: bool = False,
     ) -> dict[str, Any]:
+        """Odpowiedź Stripe jako słownik; ``z_czasem`` dopisuje ``CZAS_ODPOWIEDZI`` (zegar Stripe)."""
         naglowki = {"Idempotency-Key": klucz_idempotencji} if klucz_idempotencji else None
         tresc = koduj_formularz(dane) if dane else None
         try:
@@ -144,7 +151,13 @@ class KlientHttpStripe:
             # Komunikat Stripe trafia do dziennika; użytkownik widzi tekst bez danych konta.
             logger.warning("Stripe %s %s → %s: %s", metoda, sciezka, odpowiedz.status_code, opis)
             raise BladStripe(opis, 502 if odpowiedz.status_code >= 500 else 400)
-        return dict(wynik)
+        wynik = dict(wynik)
+        if z_czasem:
+            try:
+                wynik[CZAS_ODPOWIEDZI] = int(parsedate_to_datetime(odpowiedz.headers["date"]).timestamp())
+            except (KeyError, TypeError, ValueError):
+                pass
+        return wynik
 
     async def utworz_klienta(self, email: str, nazwa: str, metadane: Mapping[str, str]) -> dict[str, Any]:
         dane: dict[str, Any] = {"metadata": dict(metadane)}
@@ -178,7 +191,7 @@ class KlientHttpStripe:
         return await self._zadanie("POST", "/billing_portal/sessions", dane)
 
     async def pobierz_subskrypcje(self, identyfikator: str) -> dict[str, Any]:
-        return await self._zadanie("GET", f"/subscriptions/{identyfikator}")
+        return await self._zadanie("GET", f"/subscriptions/{identyfikator}", z_czasem=True)
 
     async def lista_faktur(self, klient: str, limit: int = 24) -> list[dict[str, Any]]:
         wynik = await self._zadanie("GET", "/invoices", {"customer": klient, "limit": limit})
