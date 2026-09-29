@@ -1,5 +1,5 @@
 ---
-seo_tytul: Jak pisać polecenia dla asystenta AI: przykłady — Danaco Nexus
+seo_tytul: Jak pisać polecenia dla asystenta AI – Danaco Nexus
 seo_opis: Jak opisać zadanie asystentowi AI, żeby wynik był od razu dobry: wynik, przeznaczenie, granice i język, poprawki i gotowe przykłady poleceń.
 zajawka: Cztery rzeczy, które warto nazwać w poleceniu, jak poprawiać wynik, jak zlecać duże zadania i gotowe przykłady poleceń.
 znaczniki: polecenia, przykłady

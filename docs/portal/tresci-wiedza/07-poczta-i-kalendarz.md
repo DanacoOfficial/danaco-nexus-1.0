@@ -1,5 +1,5 @@
 ---
-seo_tytul: Jak podłączyć pocztę IMAP i kalendarz do Nexusa — Danaco Nexus
+seo_tytul: Podłącz pocztę IMAP i kalendarz do Nexusa – Danaco Nexus
 seo_opis: Hasło aplikacji zamiast hasła do konta, adresy serwerów IMAP i SMTP, miejsce na pocztę, odpowiedzi do zatwierdzenia i kalendarz w telefonie.
 zajawka: Co przygotować przed podłączeniem skrzynki: hasło aplikacji i dane serwerów. Ile miejsca zajmie poczta i jak działa kalendarz w telefonie.
 znaczniki: poczta, kalendarz, IMAP

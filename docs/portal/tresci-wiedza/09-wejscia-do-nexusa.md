@@ -1,5 +1,5 @@
 ---
-seo_tytul: Nexus w przeglądarce, na telefonie i komputerze — Danaco Nexus
+seo_tytul: Nexus: przeglądarka, telefon i komputer – Danaco Nexus
 seo_opis: Kiedy wystarczy przeglądarka, a kiedy opłaca się własne okno, aplikacja na Androida, Nexus Desktop albo dodatek do przeglądarki. Porządek w kluczach.
 zajawka: Przeglądarka, własne okno, telefon, Nexus Desktop i dodatek do przeglądarki — które wejście wybrać i kiedy każde się opłaca.
 znaczniki: urządzenia, aplikacje

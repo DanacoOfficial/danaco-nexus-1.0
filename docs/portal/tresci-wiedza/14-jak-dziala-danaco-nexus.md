@@ -1,5 +1,5 @@
 ---
-seo_tytul: Jak działa Danaco Nexus: serwer, agent i Twoje pliki — Danaco Nexus
+seo_tytul: Jak działa Danaco Nexus: serwer, agent i pliki
 seo_opis: Co dzieje się między poleceniem a gotowym plikiem: gdzie pracuje agent, co trafia do modelu językowego, a co zostaje w przestrzeni Twojego konta.
 zajawka: Podział pracy między serwer, agenta i model językowy — bez skrótów i bez obietnic, których nie da się sprawdzić.
 znaczniki: jak to działa, prywatność, bezpieczeństwo

@@ -1,5 +1,5 @@
 ---
-seo_tytul: Ustawienia Nexusa: wygląd, powiadomienia i głos — Danaco Nexus
+seo_tytul: Ustawienia: wygląd, powiadomienia i głos – Danaco Nexus
 seo_opis: Motyw jasny i ciemny, ograniczony ruch, wysyłanie Enterem, moduł na start, głos, powiadomienia i dane konta — co ustawisz w module Ustawienia.
 zajawka: Motyw, ograniczony ruch, wysyłanie wiadomości, moduł na start, głos, powiadomienia i dane konta w module Ustawienia.
 znaczniki: ustawienia, wygląd
