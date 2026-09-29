@@ -239,7 +239,11 @@ export function PlatnosciPage() {
       )}
 
       {widok === "plany" ? (
-        <Plany cennik={cennik} />
+        <Plany
+          cennik={cennik}
+          // Zmiana planu z Grupą: nowy stan subskrypcji zapisuje webhook Stripe, zwykle w ciągu sekund.
+          onZmieniono={() => window.setTimeout(() => void wczytaj(), 4000)}
+        />
       ) : (
         <>
           <Kredyty key={wersjaDostepu} />

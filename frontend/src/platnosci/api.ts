@@ -113,6 +113,36 @@ export interface CennikPubliczny {
 
 export interface CennikInfo extends CennikPubliczny {
   subskrypcja: SubskrypcjaInfo;
+  /** Przejście na plan Grupa i z niego w aplikacji, z podglądem kosztu (przełącznik serwera). */
+  zmiana_grupy?: boolean;
+}
+
+/** Koszt zmiany planu z Grupą według podglądu faktury Stripe (kwoty w groszach). */
+export interface PodgladZmiany {
+  plan: string;
+  nazwa_planu: string;
+  okres: Okres;
+  miejsca: number;
+  /** Chwila rozliczenia z podglądu — wraca przy potwierdzeniu, więc faktura zgadza się z podglądem. */
+  znacznik: number;
+  /** Rozliczenie pozostałych dni okresu: dodatnie — dopłata, ujemne — zwrot na poczet faktury. */
+  kwota_zmiany_gr: number;
+  /** Opłata za kolejny okres w nowym planie. */
+  kwota_odnowienia_gr: number;
+  kwota_faktury_gr: number;
+  waluta: string;
+  /** Kiedy Stripe wystawi fakturę z rozliczeniem zmiany (koniec bieżącego okresu). */
+  data_rozliczenia: string | null;
+  /** Przejście z Grupy rozwiązuje grupę: tylu członków wróci do własnych planów. */
+  odlaczeni_czlonkowie: number;
+}
+
+export interface WynikZmiany {
+  plan: string;
+  nazwa_planu: string;
+  okres: Okres;
+  miejsca: number;
+  odlaczeni_czlonkowie: number;
 }
 
 /** Tryb rozpoczęcia zakupu: nowa płatność albo zmiana planu w portalu rozliczeniowym. */
@@ -265,6 +295,12 @@ export const platnosciApi = {
   kupon: (kod: string) => apiRequest<KuponInfo>("POST", "/api/platnosci/kupon", { kod }),
   zakup: (plan: string, okres: Okres, kupon = "") =>
     apiRequest<ZakupInfo>("POST", "/api/platnosci/checkout", { plan, okres, kupon }),
+  /** Koszt przejścia na plan Grupa albo z niego — przed zmianą, bez żadnej zmiany w Stripe. */
+  podgladZmiany: (plan: string, okres: Okres, miejsca: number) =>
+    apiRequest<PodgladZmiany>("POST", "/api/platnosci/zmiana/podglad", { plan, okres, miejsca }),
+  /** Zmiana planu z Grupą z rozliczeniem z podglądu (`znacznik`). */
+  zmianaPlanu: (plan: string, okres: Okres, miejsca: number, znacznik: number) =>
+    apiRequest<WynikZmiany>("POST", "/api/platnosci/zmiana", { plan, okres, miejsca, znacznik }),
   portal: () => apiRequest<{ url: string }>("POST", "/api/platnosci/portal"),
   rezygnacja: () => apiRequest<{ url: string }>("POST", "/api/platnosci/rezygnacja"),
   powrot: (sesja: string) => apiRequest<SubskrypcjaInfo>("POST", "/api/platnosci/powrot", { sesja }),

@@ -95,9 +95,11 @@ cennikiem, a trasy zmieniające stan dodatkowo nagłówka aplikacji `X-Nexus-Req
 | GET | `/api/platnosci/cennik` | **brak** (publiczna) | Cennik dla portalu i strony produktu: plany, kwoty, przydział kredytów, dni okresu próbnego i możliwość zakupu. Bez danych konta |
 | GET | `/api/platnosci/kredyty` | sesja | Saldo kredytów konta, sumy przydziałów i zużycia oraz 30 ostatnich zmian |
 | POST | `/api/platnosci/doladowanie/checkout` | sesja + CSRF | Przedłużenie dostępu jedną płatnością (Stripe `mode: "payment"`); `kwota_gr` wyłącznie z cennika (`KWOTY_DOLADOWANIA_GR`: 20, 50, 100, 150 albo 200 zł), inna kwota kończy się `400` |
-| GET | `/api/platnosci/plany` | sesja | To samo co wyżej plus `subskrypcja` konta wraz ze stanem sprzedaży |
+| GET | `/api/platnosci/plany` | sesja | To samo co wyżej plus `subskrypcja` konta wraz ze stanem sprzedaży i `zmiana_grupy` (przełącznik zmiany planu z Grupą) |
 | GET | `/api/platnosci/subskrypcja` | sesja | Stan subskrypcji, limity planu, `stan` i ewentualna `faktura_do_zaplaty` |
 | POST | `/api/platnosci/checkout` | sesja + CSRF | Zakup planu; przy opłaconym planie zwraca `tryb: "portal"` i adres zmiany planu |
+| POST | `/api/platnosci/zmiana/podglad` | sesja + CSRF | Przejście na Grupę albo z Grupy (przy `NEXUS_PLATNOSCI_ZMIANA_GRUPY`): koszt z podglądu faktury Stripe — rozliczenie pozostałych dni, opłata od odnowienia, data faktury, liczba członków do odłączenia i `znacznik` chwili rozliczenia; bez przełącznika `409` |
+| POST | `/api/platnosci/zmiana` | sesja + CSRF | Zmiana subskrypcji z pozycjami i `znacznikiem` z podglądu (nieaktualny podgląd — `409`); przy wyjściu z Grupy rozwiązanie grupy i wiadomości dla członków |
 | POST | `/api/platnosci/portal` | sesja + CSRF | Sesja Billing Portal (karta, rezygnacja, historia) |
 | POST | `/api/platnosci/rezygnacja` | sesja + CSRF | Portal rozliczeniowy otwarty od razu na rezygnacji z bieżącego planu |
 | POST | `/api/platnosci/kupon` | sesja + CSRF | Sprawdzenie kodu rabatowego w Stripe |
@@ -144,6 +146,7 @@ wiążących faktów (rozdz. 14).
 | Faktura | `GET /faktury?odswiez=1` zaraz po powrocie | lista faktur z PDF i podglądem |
 | Przedłużenie dostępu | moduł Płatności → pasek wykorzystania → „Przedłuż dostęp” i wybór kwoty z cennika (do modułu prowadzi też komunikat o braku kredytów w rozmowie) | `POST /doladowanie/checkout`; kredyty dopisuje webhook po potwierdzeniu wpłaty, a ich liczbę serwer wylicza z wpłaconej kwoty |
 | Zmiana planu | `POST /checkout` przy opłaconym planie (`tryb: "portal"`) | przepływ `subscription_update_confirm` w Billing Portal, z wybraną ceną i kuponem |
+| Zmiana planu z Grupą (przełącznik `NEXUS_PLATNOSCI_ZMIANA_GRUPY`) | moduł Płatności → „Zmień na ten plan” przy Grupie albo z Grupy: `POST /zmiana/podglad` (plan, okres, liczba osób) | podgląd faktury Stripe (`POST /invoices/create_preview`, `proration_behavior=create_prorations`), potem `POST /zmiana` ze znacznikiem z podglądu → zmiana subskrypcji z tym samym `proration_date` i kluczem idempotencji; przy wyjściu z Grupy grupa jest rozwiązywana (wiadomość „grupa-opuszczona” dla członków); stan planu i wiadomość „plan-zmieniony” przynosi webhook `customer.subscription.updated` |
 | Rezygnacja | `POST /rezygnacja` | przepływ `subscription_cancel`, powrót na `?powrot=rozliczenia` |
 
 Druga sesja Checkout założyłaby drugą subskrypcję temu samemu klientowi, dlatego
@@ -151,6 +154,15 @@ zmiana planu przy opłaconym planie **zawsze** idzie przez portal rozliczeniowy.
 przekazuje tam pozycję bieżącej subskrypcji, identyfikator ceny wybranego planu oraz kod
 promocyjny, jeżeli został podany — portal otwiera się na potwierdzeniu zmiany, a nie na
 liście planów z panelu Stripe, więc wybór z cennika Nexusa nie jest powtarzany.
+
+Wyjątkiem jest przejście na plan Grupa i z niego: Grupa ma w subskrypcji dwie pozycje (plan
+i miejsca), a portal zmienia tylko jedną. Przy włączonym `NEXUS_PLATNOSCI_ZMIANA_GRUPY` takie
+przejście idzie przez API subskrypcji (`uslugi.podglad_zmiany_planu`, `uslugi.zmien_plan_z_grupa`):
+pozycja planu dostaje nową cenę, pozycja miejsc — liczbę osób, a przy wyjściu z Grupy znika.
+Rozliczenie pozostałych dni trafia na najbliższą fakturę (`create_prorations`) — faktura
+wystawiona od razu dałaby pełny przydział zakresu za samą dopłatę, bo przydział idzie za każdą
+opłaconą fakturą subskrypcji. Bez przełącznika kasa odpowiada na takie przejście 409 z prośbą
+o kontakt.
 
 **Klient Stripe: adres i nazwa konta.** Klienta Stripe zakłada kasa przed pierwszą sesją
 zakupu (`zapewnij_klienta` w `uslugi.py`) i od razu przekazuje mu adres e-mail konta portalu
@@ -255,6 +267,7 @@ znaleźć żadnego klucza, sekretu ani identyfikatora ceny.
 | `NEXUS_PLATNOSCI_WERSJA_API` | Nagłówek `Stripe-Version`; pusty = wersja konta |
 | `NEXUS_PLATNOSCI_TIMEOUT_S` | Limit czasu jednego wywołania API (domyślnie 20 s) |
 | `NEXUS_PLATNOSCI_ADRES_POWROTU` | Adres powrotu po zakupie; pusty = `NEXUS_PUBLIC_URL` |
+| `NEXUS_PLATNOSCI_ZMIANA_GRUPY` | `1` — zmiana planu na Grupę i z Grupy w aplikacji (podgląd kosztu, rozliczenie proporcjonalne na najbliższej fakturze); domyślnie wyłączona — kasa odpowiada 409 z prośbą o kontakt |
 
 Najprościej jednym poleceniem — skrypt pyta o klucz i ceny, zapisuje je z prawami 600,
 uzupełnia `konfiguracja/nexus.env` produkcji, restartuje API i sprawdza, czy cennik naprawdę pokazuje przyciski zakupu:
@@ -413,6 +426,7 @@ Ekrany leżą w `frontend/src/platnosci/`:
 | `Kredyty.tsx` | Pasek wykorzystania dostępu (bez liczb), historia zmian i przedłużenie dostępu kwotą z cennika (`POST /doladowanie/checkout`) |
 | `BrakKredytow.tsx` | Stan „konto bez kredytów” pokazywany w oknie rozmowy po odmowie `402`, z przejściem do przedłużenia dostępu |
 | `Plany.tsx` | Wybór planu: przełącznik miesiąc/rok, kod rabatowy, przydział kredytów, okres próbny, zakup albo zmiana planu |
+| `ZmianaPlanuGrupy.tsx` | Zmiana planu na Grupę i z Grupy (S52, przy `zmiana_grupy` z `GET /plany`): liczba osób, podgląd kosztu (dopłata albo zwrot za pozostałe dni, opłata od odnowienia, rozwiązanie grupy) i potwierdzenie |
 | `MojaSubskrypcja.tsx` | Stan planu, limity, faktury (z zapłatą zaległej) i rezygnacja |
 | `StanPlanu.tsx` | Widok stanu sprzedaży: tytuł, komunikat i jedno działanie wskazane przez serwer |
 | `index.tsx` | Strona modułu i powroty ze Stripe (`?zakup=udany&sesja=…`, `?zakup=anulowany`, `?powrot=rozliczenia`) |

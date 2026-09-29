@@ -5,9 +5,10 @@
 // prowadził tylko do „Cena przy starcie” i „Wkrótce”. Pole kodu rabatowego jest zwinięte: widoczne
 // bez kampanii skłaniało do opuszczenia zakupu w poszukiwaniu rabatu.
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { ApiError } from "../api";
 import { AlertIcon, CheckIcon } from "../components/icons";
+import { ZmianaPlanuGrupy } from "./ZmianaPlanuGrupy";
 import {
   dopisekMiejsc,
   opisZakresuPracy,
@@ -83,7 +84,8 @@ function etykietaZakupu(dostepny: boolean, biezacy: boolean, zmiana: boolean, ok
   return zmiana ? "Zmień na ten plan" : "Wybierz plan";
 }
 
-/** Karta planu. Z `grupa` (członek opłaconej grupy) tylko do wglądu: bez zakupu i jego warunków. */
+/** Karta planu. Z `grupa` (członek opłaconej grupy) tylko do wglądu: bez zakupu i jego warunków.
+ * `panel` (zmiana planu z Grupą) zajmuje miejsce przycisku zakupu na tej karcie. */
 function Karta({
   plan,
   okres,
@@ -92,6 +94,7 @@ function Karta({
   grupa,
   zajety,
   onKup,
+  panel = null,
 }: {
   plan: PlanInfo;
   okres: Okres;
@@ -100,6 +103,7 @@ function Karta({
   grupa: PlanGrupyInfo | null;
   zajety: boolean;
   onKup: (plan: PlanInfo) => void;
+  panel?: ReactNode;
 }) {
   const dostepny = plan.do_kupienia[okres];
   // Członek pracuje na planie grupy, nie na własnym rekordzie (ten mówi zwykle „Osobisty”).
@@ -137,7 +141,8 @@ function Karta({
       {opisPublikacjiStron(plan.strony) && (
         <p className="mt-1 text-xs text-muted">{opisPublikacjiStron(plan.strony)}</p>
       )}
-      {!grupa && (
+      {!grupa && panel}
+      {!grupa && !panel && (
         <>
           {opisOkresuProbnego(plan) && !biezacy && (
             <p className="mt-3 text-xs text-muted">
@@ -188,7 +193,11 @@ export function kodZAdresu(zapytanie: string): string {
   return (new URLSearchParams(zapytanie).get("kod") ?? "").trim().slice(0, 64);
 }
 
-export function Plany({ cennik }: { cennik: CennikInfo }) {
+/**
+ * `onZmieniono` — plan zmieniony w aplikacji (Pro ↔ Grupa): stan subskrypcji przyniesie webhook,
+ * więc strona odświeża cennik chwilę później.
+ */
+export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono?: () => void }) {
   const grupa = cennik.subskrypcja?.grupa ?? null;
   const ofertaRoczna = cennik.plany.some((plan) => plan.do_kupienia.rok);
   const [okres, setOkres] = useState<Okres>(
@@ -200,6 +209,10 @@ export function Plany({ cennik }: { cennik: CennikInfo }) {
   const [zajety, setZajety] = useState(false);
   const [przekierowanie, setPrzekierowanie] = useState("");
   const [blad, setBlad] = useState("");
+  // Przejście na Grupę albo z Grupy przy opłaconym planie: podgląd kosztu i potwierdzenie w aplikacji
+  // (przełącznik serwera). Bez przełącznika kasa odpowiada jak dotąd prośbą o kontakt.
+  const [zmiana, setZmiana] = useState<PlanInfo | null>(null);
+  const biezacyKatalog = cennik.plany.find((pozycja) => pozycja.kod === cennik.subskrypcja?.plan);
 
   const sprawdzKupon = async (event: FormEvent) => {
     event.preventDefault();
@@ -223,6 +236,12 @@ export function Plany({ cennik }: { cennik: CennikInfo }) {
   };
 
   const kup = async (plan: PlanInfo) => {
+    const zGrupa = Boolean(plan.oplata_za_miejsce || biezacyKatalog?.oplata_za_miejsce);
+    if (cennik.zmiana_grupy && cennik.subskrypcja?.ma_platny_plan && zGrupa) {
+      setBlad("");
+      setZmiana(plan);
+      return;
+    }
     setZajety(true);
     setBlad("");
     try {
@@ -339,6 +358,18 @@ export function Plany({ cennik }: { cennik: CennikInfo }) {
             grupa={grupa}
             zajety={zajety}
             onKup={(wybrany) => void kup(wybrany)}
+            panel={
+              zmiana?.kod === plan.kod ? (
+                <ZmianaPlanuGrupy
+                  key={`${zmiana.kod}-${okres}`}
+                  plan={zmiana}
+                  okres={okres}
+                  waluta={cennik.waluta}
+                  onAnuluj={() => setZmiana(null)}
+                  onZmieniono={() => onZmieniono?.()}
+                />
+              ) : null
+            }
           />
         ))}
       </div>

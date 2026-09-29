@@ -49,6 +49,38 @@ async def test_grupe_zaklada_tylko_konto_na_planie_grupowym(baza: Database) -> N
 
 
 @pytest.mark.asyncio
+async def test_grupe_zaklada_konto_z_oplaconym_planem_grupa_z_kasy(baza: Database) -> None:
+    """Plan Grupa kupiony w kasie albo zmieniony w aplikacji (S52) zapisuje tylko subskrypcja —
+    webhook nie ustawia ``PortalUser.plan``, więc sama subskrypcja wystarcza do założenia grupy."""
+    kupujacy = await konto(baza, "kupujacy@example.com", plan="start")
+    with pytest.raises(grupy.BladGrupy, match="planie Grupa"):
+        await grupy.zaloz(baza, kupujacy)
+    await subskrypcja(baza, kupujacy, grupy.PLAN_GRUPY, "anulowana")
+    with pytest.raises(grupy.BladGrupy, match="planie Grupa"):
+        await grupy.zaloz(baza, kupujacy)
+    await zmien_status(baza, kupujacy, "aktywna")
+    grupa = await grupy.zaloz(baza, kupujacy, "Pracownia")
+    assert grupa.zalozyciel_id == kupujacy
+
+
+@pytest.mark.asyncio
+async def test_rozwiazanie_po_zmianie_planu_zwraca_czlonkow_do_powiadomienia(baza: Database) -> None:
+    """Zejście założyciela z planu Grupa (S52): grupa znika, a członkowie wracają do własnych planów."""
+    grupa, szef, pracownik = await grupa_z_czlonkiem(baza)
+    assert await grupy.czlonkowie_do_odlaczenia(baza, szef) == [pracownik]
+    assert await grupy.czlonkowie_do_odlaczenia(baza, pracownik) == []
+    assert await grupy.rozwiaz_po_zmianie_planu(baza, pracownik) is None
+
+    rozwiazana = await grupy.rozwiaz_po_zmianie_planu(baza, szef)
+    assert rozwiazana is not None
+    wynik = (rozwiazana.grupa_id, rozwiazana.nazwa, rozwiazana.czlonkowie)
+    assert wynik == (grupa.id, "Kancelaria", [pracownik])
+    assert await grupy.grupa_uzytkownika(baza, szef) is None
+    assert await grupy.konto_rozliczeniowe(baza, pracownik) == pracownik
+    assert await grupy.rozwiaz_po_zmianie_planu(baza, szef) is None
+
+
+@pytest.mark.asyncio
 async def test_zalozyciel_rozlicza_sie_sam_ze_soba(baza: Database) -> None:
     szef = await konto(baza, "szef@example.com")
     await grupy.zaloz(baza, szef, "Kancelaria")
