@@ -36,6 +36,8 @@ dependencies = [
     "segno>=1.6,<2",
     # Szablony korespondencji stałej (nexus/portal/korespondencja.py): autoescape i StrictUndefined.
     "jinja2>=3.1,<4",
+    # Rozbiór XML z sieci (WebDAV, CalDAV, arXiv) bez encji i odwołań zewnętrznych.
+    "defusedxml>=0.7,<1",
 ]
 
 [project.optional-dependencies]
@@ -49,10 +51,15 @@ line-length = 110
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP"]
+# S314: rozbiór XML biblioteką standardową — w kodzie tylko przez defusedxml.
+select = ["E", "F", "W", "I", "B", "UP", "S314"]
 # B008: Depends/File/Form w wartościach domyślnych to idiom FastAPI.
 # UP042: enum dziedziczący po str zachowuje zgodność serializacji JSON.
 ignore = ["B008", "UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# Testy czytają pliki XML z repozytorium, nie odpowiedzi z sieci.
+"tests/**" = ["S314"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

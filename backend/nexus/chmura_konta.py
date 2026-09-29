@@ -20,7 +20,6 @@ import logging
 import os
 import secrets
 import uuid
-import xml.etree.ElementTree as ET
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,6 +28,10 @@ from urllib.parse import quote, unquote, urlsplit
 from xml.sax.saxutils import escape
 
 import httpx
+
+# Odpowiedzi serwerów (WebDAV, CalDAV, arXiv) rozbiera defusedxml: odrzuca deklaracje encji
+# i odwołania zewnętrzne (XXE, „billion laughs”), których ``xml.etree`` nie odrzuca.
+from defusedxml import ElementTree as ET
 
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER

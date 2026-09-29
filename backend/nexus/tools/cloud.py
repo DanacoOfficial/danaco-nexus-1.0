@@ -8,13 +8,16 @@ wobec katalogu głównego użytkownika i nie mogą wychodzić poza niego.
 from __future__ import annotations
 
 import uuid
-import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import quote, unquote, urlsplit
 
 import httpx
+
+# Odpowiedzi serwerów (WebDAV, CalDAV, arXiv) rozbiera defusedxml: odrzuca deklaracje encji
+# i odwołania zewnętrzne (XXE, „billion laughs”), których ``xml.etree`` nie odrzuca.
+from defusedxml import ElementTree as ET
 from pydantic import Field
 
 from nexus.config import Settings

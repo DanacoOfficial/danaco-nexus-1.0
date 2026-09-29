@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import logging
 import uuid
-import xml.etree.ElementTree as ET
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Any
@@ -18,6 +17,10 @@ from urllib.parse import quote, unquote, urlsplit
 from zoneinfo import ZoneInfo
 
 import httpx
+
+# Odpowiedzi serwerów (WebDAV, CalDAV, arXiv) rozbiera defusedxml: odrzuca deklaracje encji
+# i odwołania zewnętrzne (XXE, „billion laughs”), których ``xml.etree`` nie odrzuca.
+from defusedxml import ElementTree as ET
 from icalendar import Alarm, Calendar, Event, vRecur
 from pydantic import BeforeValidator
 

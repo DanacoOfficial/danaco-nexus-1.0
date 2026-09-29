@@ -437,19 +437,6 @@ async def historia(database: Database, owner: uuid.UUID, limit: int = 50) -> lis
     ]
 
 
-async def suma_zuzycia(database: Database, owner: uuid.UUID) -> int:
-    """Łączne zużycie konta (kontrola spójności księgi z saldem)."""
-    async with database.session() as session:
-        return int(
-            await session.scalar(
-                select(func.coalesce(func.sum(RuchKredytow.zmiana), 0)).where(
-                    RuchKredytow.owner_id == owner, RuchKredytow.zmiana < 0
-                )
-            )
-            or 0
-        )
-
-
 # --- Doładowanie dostępu kwotą, a nie pakietem ---------------------------------------
 #
 # Użytkownik nie kupuje „kredytów” i nie widzi ich liczby: wybiera kwotę z cennika, za jaką
