@@ -6,6 +6,7 @@
 // dokładnie na tę chwilę.
 
 import { useEffect, useState } from "react";
+import { nasluchujSieci } from "../bledy";
 import { NagranieStartu, ograniczonyRuch } from "../ruch";
 
 /** Czy przeglądarka widzi sieć (bez pewności, że serwer odpowiada). */
@@ -13,20 +14,29 @@ function polaczone(): boolean {
   return typeof navigator === "undefined" || navigator.onLine !== false;
 }
 
+/** Pasek nad czatem i modułami. Zapala go zarówno przeglądarka („offline”), jak i zapytanie do
+ * serwera, które nie doszło mimo pozornie działającej sieci; gasi powrót sieci albo pierwsze
+ * udane zapytanie. */
 export function BezPolaczenia() {
   const [jest, setJest] = useState(polaczone);
+  const [serwerNiedostepny, setSerwerNiedostepny] = useState(false);
 
   useEffect(() => {
-    const odswiez = () => setJest(polaczone());
+    const odswiez = () => {
+      setJest(polaczone());
+      if (polaczone()) setSerwerNiedostepny(false);
+    };
     window.addEventListener("online", odswiez);
     window.addEventListener("offline", odswiez);
+    const odpinaj = nasluchujSieci((dziala) => setSerwerNiedostepny(!dziala));
     return () => {
       window.removeEventListener("online", odswiez);
       window.removeEventListener("offline", odswiez);
+      odpinaj();
     };
   }, []);
 
-  if (jest) return null;
+  if (jest && !serwerNiedostepny) return null;
   return (
     <div
       role="status"

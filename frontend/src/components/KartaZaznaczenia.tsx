@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import { apiRequest, downloadUrl, type ProsbaZaznaczenia } from "../api";
+import { komunikatDlaKlienta } from "../bledy";
 import { ZaznaczanieObrazu, type Zaznaczenie } from "./ZaznaczanieObrazu";
 
 export function KartaZaznaczenia({ prosba }: { prosba: ProsbaZaznaczenia }) {
@@ -19,7 +20,7 @@ export function KartaZaznaczenia({ prosba }: { prosba: ProsbaZaznaczenia }) {
       setStan(tresc.anuluj ? "anulowane" : "wyslane");
     } catch (failure) {
       setStan("czeka");
-      setBlad(failure instanceof Error ? failure.message : String(failure));
+      setBlad(komunikatDlaKlienta(failure));
     }
   };
 

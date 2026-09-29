@@ -1,6 +1,7 @@
 // Klient API modułów Research i Baza wiedzy (/api/research).
 
 import { ApiError } from "../../api";
+import { komunikatDlaKlienta } from "../../bledy";
 
 export type ResearchKind = "deep" | "scholar";
 export type ResearchDepth = "quick" | "standard" | "deep";
@@ -159,7 +160,7 @@ export const ACTIVE = new Set(["queued", "running"]);
 
 /** Komunikat błędu do wyświetlenia. */
 export function errorText(failure: unknown): string {
-  return failure instanceof Error ? failure.message : String(failure);
+  return komunikatDlaKlienta(failure);
 }
 
 /** Data i godzina po polsku (krótko). */

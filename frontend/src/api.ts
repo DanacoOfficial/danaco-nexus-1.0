@@ -1,6 +1,7 @@
 // Klient API Danaco Nexus: zapytania JSON, przesyłanie plików z postępem, strumień zdarzeń.
 
 import { daneWejscia } from "./lejek/wejscie";
+import { BRAK_POLACZENIA, czyBladSieci, komunikatHttp, zglosSiec } from "./bledy";
 import { fetchEventStream } from "./shell/sse";
 
 export interface FileInfo {
@@ -110,6 +111,32 @@ export class ApiError extends Error {
   }
 }
 
+/** Zamienia wyjątek z `fetch` na `ApiError` z polskim komunikatem o braku sieci (kod 0).
+ *
+ * Inne wyjątki (np. przerwanie przez `AbortSignal`) przechodzą bez zmian. Wspólne dla
+ * wszystkich klientów HTTP aplikacji, żeby brak sieci wyglądał wszędzie tak samo.
+ */
+export function bladPolaczenia(blad: unknown): unknown {
+  if (!czyBladSieci(blad)) return blad;
+  zglosSiec(false);
+  return new ApiError(0, BRAK_POLACZENIA);
+}
+
+/** Treść błędu z odpowiedzi HTTP: `detail` podany jako tekst albo brak.
+ *
+ * Komunikaty walidacji (`detail` jako lista, np. „Field required”) są po angielsku i opisują
+ * pola formularza, więc nie idą do klienta: `komunikatHttp` daje wtedy zdanie po polsku.
+ */
+export async function szczegolBledu(response: Response): Promise<string | null> {
+  try {
+    const data = await response.json();
+    if (typeof data.detail === "string") return data.detail;
+  } catch {
+    /* odpowiedź bez treści JSON */
+  }
+  return null;
+}
+
 const APP_HEADER = { "X-Nexus-Request": "1" };
 
 // Tryb klucza urządzenia (panel osadzony w rozszerzeniu, Nexus Desktop, Android): zamiast
@@ -141,20 +168,19 @@ export async function apiRequest<T>(method: string, url: string, body?: unknown)
 }
 
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const response = await apiFetch(url, {
-    method,
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let response: Response;
+  try {
+    response = await apiFetch(url, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (blad) {
+    throw bladPolaczenia(blad);
+  }
+  zglosSiec(true);
   if (!response.ok) {
-    let message = `Błąd serwera (${response.status})`;
-    try {
-      const data = await response.json();
-      if (typeof data.detail === "string") message = data.detail;
-    } catch {
-      /* odpowiedź bez treści JSON */
-    }
-    throw new ApiError(response.status, message);
+    throw new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
   }
   return (await response.json()) as T;
 }

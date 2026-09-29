@@ -604,6 +604,8 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         <p className="min-w-0 flex-1 truncate text-[15px] font-medium">{module?.label ?? "Moduł"}</p>
         <TasksButton tasks={tasks} onClick={() => setTasksOpen(true)} />
       </header>
+      {/* Ten sam pasek co nad czatem: brak sieci widać w każdym module, nie tylko w rozmowie. */}
+      <BezPolaczenia />
       <div className="min-h-0 flex-1">
         {module ? (
           <module.Page openConversation={openConversation} openModule={(id) => navigate(`/m/${id}`)} openChat={openChat} />
