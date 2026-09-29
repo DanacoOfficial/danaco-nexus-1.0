@@ -131,12 +131,15 @@ deploy/wydania/wersje.sh              # co gdzie stoi
 deploy/wydania/sprzataj.sh            # podgląd starych wydań; usuwa dopiero --wykonaj
 ```
 
-Bramka to siedem kroków: skan sekretów (`gitleaks`), `ruff`, `pytest`, testy interfejsu
-(`tsc --noEmit` i `vitest`), kontrola programów narzędzi, budowa interfejsu i odcisk źródeł.
-Ostatni krok porównuje sumę kontrolną plików źródłowych ze stanem sprzed biegu: bramka liczy
-kilkanaście minut i czyta drzewo robocze w kilku momentach, więc bez tego wydanie potrafiło
-powstać z kodu, którego testy nie widziały. Każde wydanie niesie też katalog `zrodla/` —
-źródła klientów, z których powstało.
+Bramka sprawdza zależności (dryf `node_modules`, blokada Pythona i jej podatności), sekrety
+(`gitleaks`), `ruff`, martwy kod (`vulture`), `pytest`, testy interfejsu, pulpitu i rozszerzenia,
+komentarze z historią i programy narzędzi, potem buduje interfejs i porównuje odcisk źródeł.
+Pełna lista kroków w kolejności `zbuduj.sh`, z tym, co każdy robi przy błędzie i przy
+`--bez-bramki`, jest w tabeli „Kroki budowy” w [`deploy/wydania/README.md`](deploy/wydania/README.md)
+(zgodność tabeli ze skryptem sprawdza `backend/tests/test_wydania.py`). Odcisk źródeł porównuje
+sumę kontrolną plików źródłowych ze stanem sprzed biegu: bramka liczy kilkanaście minut i czyta
+drzewo robocze w kilku momentach, więc bez tego wydanie potrafiło powstać z kodu, którego testy
+nie widziały. Każde wydanie niesie też katalog `zrodla/` — źródła klientów, z których powstało.
 
 Na serwerze skrypty wydań dostają `NEXUS_APLIKACJA_DIR=/danaco/nexus/aplikacja`: niezmienne
 wersje z własnym `.venv` w `wersje/<znacznik>`, dowiązania `przedsionek/wersja`,

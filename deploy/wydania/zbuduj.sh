@@ -2,9 +2,9 @@
 # Buduje wydanie ze strefy roboczej: gotowy, niezmienny artefakt w wydania/wersje/<znacznik>.
 #
 # Strefa robocza (to repozytorium) nie jest tym, co widzi użytkownik. Każda zmiana musi
-# najpierw przejść bramkę (ruff, pytest, testy interfejsu, pulpitu i rozszerzenia, budowa
-# frontendu), a dopiero potem staje się wydaniem. Wydanie jest kopiowane w całości, żeby
-# dalsza praca w repozytorium nie zmieniała tego, co już gdzieś działa.
+# najpierw przejść bramkę (kroki `--- … ---` niżej, opisane w tabeli „Kroki budowy”
+# w deploy/wydania/README.md), a dopiero potem staje się wydaniem. Wydanie jest kopiowane
+# w całości, żeby dalsza praca w repozytorium nie zmieniała tego, co już gdzieś działa.
 #
 #   deploy/wydania/zbuduj.sh [--bez-bramki] [--podglad]
 #
@@ -247,6 +247,18 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   rm -rf "$POROWNANIE"
   powiedz "--- ruff ---"
   "$KORZEN/.venv/bin/ruff" check backend >>"$DZIENNIK" 2>&1
+  powiedz "--- martwy kod (vulture) ---"
+  # Martwego kodu nie może przybywać (Z85). Nazwy, które woła tylko framework (trasy FastAPI,
+  # narzędzia agenta, kolumny modeli, wywołania zwrotne HTMLParser), stoją w
+  # backend/vulture_wyjatki.py; próg 80 zgłasza nieużywane importy, zmienne i kod nieosiągalny.
+  # vulture nie jest zależnością projektu, tylko programem serwera — bez niego krok mówi
+  # o pominięciu, jak skan sekretów. Kod 3 (znaleziony martwy kod) przerywa bramkę.
+  VULTURE="$(command -v vulture || echo /danaco/programy/bin/vulture)"
+  if [ -x "$VULTURE" ]; then
+    ( cd backend && "$VULTURE" nexus vulture_wyjatki.py --min-confidence 80 ) >>"$DZIENNIK" 2>&1
+  else
+    powiedz "--- martwy kod: pominięte (brak vulture) ---"
+  fi
   powiedz "--- pytest ---"
   # Limit czasu i zrzut stosów: przy dwóch przebiegach naraz zdarza się zakleszczenie
   # w okolicy `test_agent.py::test_subagents_become_nested_events` (atrapa CLI uruchamia

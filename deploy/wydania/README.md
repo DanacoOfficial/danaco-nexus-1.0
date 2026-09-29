@@ -26,8 +26,7 @@ plików ani płatności.
 # 0. Czysta kopia z origin/main (git fetch + git worktree + npm ci); wypisuje polecenie budowy.
 deploy/wydania/kopia-budowy.sh
 
-# 1. Zbuduj wydanie w tej kopii (sekrety, ruff, pytest, tsc, vitest, testy pulpitu
-#    i rozszerzenia, budowa interfejsu).
+# 1. Zbuduj wydanie w tej kopii (bramka i artefakt; kroki — „Kroki budowy” niżej).
 <kopia>/deploy/wydania/zbuduj.sh
 
 # 2. Wystaw je w przedsionku i obejrzyj pod https://test.danaco-nexus.pl
@@ -110,12 +109,39 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
 w `.logs/wydanie-<znacznik>.log` drzewa głównego (także przy budowie z kopii).
 
-Bramka to dziesięć kroków: **sekrety**, **blokada zależności Pythona**, `ruff`, `pytest`, testy
-interfejsu (`tsc --noEmit` i `vitest`), **testy pulpitu**, **testy rozszerzenia**, **programy
-narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
-ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`), czy każdy program wywoływany
-przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy braku programu pomijają
-przypadek zamiast zgłosić błąd.
+### Kroki budowy (kolejność jak w `zbuduj.sh`)
+
+Każdy krok zapisuje w dzienniku wydania nagłówek `--- <krok> ---`, a przerwanie mówi, na którym
+stanęło (`przerwano na kroku: …`). Tabelę porównuje z `zbuduj.sh` test
+`test_readme_opisuje_kroki_budowy` (`backend/tests/test_wydania.py`): krok dopisany do skryptu
+bez wiersza tutaj — albo wiersz bez kroku — zatrzymuje testy. Kolumna „`--bez-bramki`” mówi,
+czy krok biegnie przy budowie awaryjnej bez testów.
+
+| Krok | Co sprawdza albo robi | Przy błędzie | `--bez-bramki` |
+|---|---|---|---|
+| `dryf zależności interfejsu` | `frontend/node_modules` zgodne z `package-lock.json` („Zależności interfejsu” niżej) | przerywa | biegnie |
+| `sekrety` | `gitleaks detect` na całej historii | przerywa; bez `gitleaks` — pominięty z komunikatem | pominięty |
+| `blokada zależności Pythona` | `uv lock --check`, `osv-scanner` na `backend/uv.lock`; różnica `.venv` bramki i blokady — tylko ostrzeżenie | przerywa | pominięty |
+| `ruff` | `ruff check backend` | przerywa | pominięty |
+| `martwy kod (vulture)` | `vulture nexus vulture_wyjatki.py --min-confidence 80` w `backend/` (lista wyjątków frameworka: Z85) | przerywa; bez `vulture` — pominięty z komunikatem | pominięty |
+| `pytest` | testy backendu, limit `LIMIT_PYTEST_S` | przerywa | pominięty |
+| `testy interfejsu` | `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) | przerywa | pominięty |
+| `testy desktopu` | `testy-klientow.sh desktop` („Testy klientów” niżej) | przerywa | pominięty |
+| `testy rozszerzenia` | `testy-klientow.sh extension` | przerywa | pominięty |
+| `komentarze z historią` | zapadka Z87: `tools/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
+| `programy narzędzi` | programy wołane przez narzędzia agenta są na ścieżce usługi | przerywa | pominięty |
+| `programy serwera w instrukcji agenta` | liczba programów w wykazie agenta i rozmiar instrukcji | tylko informuje | pominięty |
+| `budowa interfejsu` | `npm run build`, potem kontrola, czy bramka nie zmieniła pliku śledzonego (Z45) | przerywa | biegnie |
+| `odcisk źródeł` | suma treści źródeł na starcie i przed kopiowaniem jest ta sama | przerywa | biegnie |
+| `kopiowanie artefaktu` | kod, `frontend/dist` (`rsync --link-dest`), źródła klientów, `WYDANIE-*` | przerywa | biegnie |
+| `środowisko Pythona wersji (z blokady backend/uv.lock)` | `.venv` wersji z blokady z sumami skrótu (tylko układ ns341156) | przerywa | biegnie |
+| `zgodność środowiska wersji z blokadą` | `uv pip freeze` wersji równe eksportowi blokady (tylko układ ns341156) | przerywa | biegnie |
+| `manifest sum SHA-256` | `MANIFEST.sha256` każdego pliku wersji (Z52) | przerywa | biegnie |
+| `utwardzenie wersji: właściciel root, bez prawa zapisu` | `chown -R root:root` i `chmod -R a-w` przez `sudo -n` (tylko układ ns341156, Z52) | przerywa | biegnie |
+
+Krok „programy narzędzi” sprawdza ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`),
+czy każdy program wywoływany przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy
+braku programu pomijają przypadek zamiast zgłosić błąd.
 
 Bramka sprawdza też, czy przez cały bieg pracowała na **tym samym kodzie**. Na starcie liczy
 sumę kontrolną treści plików źródłowych, a przed skopiowaniem artefaktu powtarza pomiar;
@@ -243,7 +269,8 @@ Czego CI nie sprawdza — zostaje bramce wydań na serwerze: testów, które pot
 serwera, piaskownicy bwrap albo `/danaco/programy` (pomijają się same: `requires_program`,
 znacznik `serwer`, `WYMAGAJA_PIASKOWNICY` w `backend/tests/conftest.py`), dwóch plików vitest
 czytających pakiety marki (`otwarcie.test.tsx`, `nagranie-startu.test.tsx`), kroku „programy
-narzędzi”, osv-scanner i budowy interfejsu z zasobami marki. Przebieg backendu z ukrytym
+narzędzi”, osv-scanner, martwego kodu (vulture — program serwera, nie zależność projektu) i budowy
+interfejsu z zasobami marki. Przebieg backendu z ukrytym
 `/danaco/programy` (bwrap, 29.09) dał 1376 zaliczonych i 3 niezaliczone — dwa z nich to testy
 z `WYMAGAJA_PIASKOWNICY`, trzeci wymagał npm obok node; oba przypadki pomijają się już same.
 Runner nie ma też programów systemowych serwera (tesseract, LibreOffice, ffmpeg) — testy z

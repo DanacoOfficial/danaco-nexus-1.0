@@ -821,10 +821,16 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     atrapy = tmp_path / "bin"
     for polecenie in ("gitleaks", "osv-scanner", "npx"):
         _atrapa(atrapy, polecenie, f'echo "{polecenie} $*" >> "$DZIENNIK_ATRAP"\n')
+    # vulture zapisuje katalog, w którym go wołano; kod 3 (martwy kod) z ATRAPA_VULTURE_KOD.
+    _atrapa(
+        atrapy,
+        "vulture",
+        'echo "vulture $* (w $(basename "$PWD"))" >> "$DZIENNIK_ATRAP"\nexit "${ATRAPA_VULTURE_KOD:-0}"\n',
+    )
     _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
     env = _srodowisko(tmp_path, None)
     env.pop("DZIENNIKI_WYDAN", None)
-    for polecenie in ("gitleaks", "osv-scanner", "npx"):
+    for polecenie in ("gitleaks", "osv-scanner", "npx", "vulture"):
         assert shutil.which(polecenie, path=env["PATH"]) == str(atrapy / polecenie)
     pulpit, rozszerzenie = repo / "desktop", repo / "extension"
     (pulpit / ".atrapa-testow").write_text(_wynik_node(115, 113, 2, 0), encoding="utf-8")
@@ -842,6 +848,9 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     kolejnosc = [
         dziennik.index(znacznik)
         for znacznik in (
+            "--- ruff ---",
+            "--- martwy kod (vulture) ---",
+            "--- pytest ---",
             "--- testy interfejsu ---",
             "--- testy desktopu ---",
             pulpit_ok,
@@ -855,6 +864,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert "Test Files  6 passed (6)" in dziennik and "Test Files" not in wynik.stderr
     # Bez node_modules — npm ci w obu katalogach; kontrola typów z package.json (--if-present).
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert "vulture nexus vulture_wyjatki.py --min-confidence 80 (w backend)" in wywolania
     assert wywolania.count("npm ci --prefer-offline --no-audit --no-fund") == 2
     assert wywolania.count("npm run --if-present typecheck") == 2
     assert (pulpit / "node_modules" / ".package-lock.json").is_file()
@@ -901,6 +911,28 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert "przerwano na kroku: --- komentarze z historią ---" in wynik.stderr
     assert "komentarze z narracją historii albo datą: 1 (próg: 0)" in wynik.stderr
     assert len(list(wersje.iterdir())) == 1
+
+    # Martwy kod (vulture kończy się kodem 3) zatrzymuje bramkę przed testami; bramka kończy się
+    # kodem polecenia, które ją przerwało.
+    wynik = _uruchom(repo, {**env, "ATRAPA_VULTURE_KOD": "3"}, "zbuduj.sh", "--podglad", kod=3)
+    assert "przerwano na kroku: --- martwy kod (vulture) ---" in wynik.stderr
+    assert len(list(wersje.iterdir())) == 1
+
+
+def test_readme_opisuje_kroki_budowy() -> None:
+    """Tabela „Kroki budowy” w deploy/wydania/README.md = kroki `--- … ---` z zbuduj.sh, w tej kolejności.
+
+    Opis bramki rozjeżdżał się ze skryptem (README mówiło o siedmiu, potem o dziesięciu krokach,
+    gdy skrypt miał ich więcej). Komunikaty o pominięciu kroku („…: pominięte (brak …)”) krokami nie są.
+    """
+    skrypt = (SKRYPTY / "zbuduj.sh").read_text(encoding="utf-8")
+    kroki = [nazwa for nazwa in re.findall(r'powiedz "--- (.+?) ---"', skrypt) if ": pominięte" not in nazwa]
+    readme = (SKRYPTY / "README.md").read_text(encoding="utf-8")
+    sekcja = readme.split("### Kroki budowy", 1)[1]
+    sekcja = re.split(r"\n#{1,3} ", sekcja, maxsplit=1)[0]
+    tabela = re.findall(r"^\| `([^`]+)` \|", sekcja, re.M)
+    assert len(kroki) >= 15
+    assert tabela == kroki
 
 
 @pytest.mark.skipif(not (Path(NODE).exists() and Path(NPM).exists()), reason="brak node albo npm")
