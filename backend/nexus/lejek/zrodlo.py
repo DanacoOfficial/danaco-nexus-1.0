@@ -18,6 +18,8 @@ from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlsplit
 
+from sqlalchemy.exc import IntegrityError
+
 from nexus.db import Database
 from nexus.lejek.ustawienia import UstawieniaLejka
 from nexus.models.lejek import ZrodloWejscia
@@ -92,8 +94,16 @@ async def zapisz_zrodlo(
     # pola nie ma czego zapisać.
     if not pola:
         return False
-    async with database.session() as session:
-        if await session.get(ZrodloWejscia, konto) is not None:
-            return False
-        session.add(ZrodloWejscia(konto_id=konto, **pola))
+    try:
+        async with database.session() as session:
+            if await session.get(ZrodloWejscia, konto) is not None:
+                return False
+            session.add(ZrodloWejscia(konto_id=konto, **pola))
+    except IntegrityError:
+        # Równoległe wywołanie tego samego konta (ponowiony sygnał z przeglądarki) zapisało źródło
+        # pierwsze — pierwszy zapis jest ostateczny, więc to nie błąd. Inne naruszenie musi wyjść.
+        async with database.session() as session:
+            if await session.get(ZrodloWejscia, konto) is not None:
+                return False
+        raise
     return True

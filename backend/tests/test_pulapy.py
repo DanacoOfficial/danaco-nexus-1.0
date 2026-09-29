@@ -51,6 +51,19 @@ class AtrapaValkey:
         self.wartosci[klucz] = self.wartosci.get(klucz, 0) + 1
         return self.wartosci[klucz]
 
+    async def decr(self, klucz: str) -> int:
+        if self.awaria:
+            raise ConnectionError("Valkey nie odpowiada")
+        self._zywy(klucz)
+        self.wartosci[klucz] = self.wartosci.get(klucz, 0) - 1
+        return self.wartosci[klucz]
+
+    async def delete(self, klucz: str) -> int:
+        if self.awaria:
+            raise ConnectionError("Valkey nie odpowiada")
+        self.wygasa.pop(klucz, None)
+        return int(self.wartosci.pop(klucz, None) is not None)
+
 
 # --- pułap kredytów jednego zadania -------------------------------------------------------
 
@@ -177,6 +190,32 @@ def test_limit_kont_goscia_przetrwa_restart() -> None:
         # Adres nie leży w Valkey jawnie, a licznik ma czas życia doby.
         assert not any("203.0.113" in klucz for klucz in valkey.wartosci)
         assert all(klucz in valkey.wygasa for klucz in valkey.wartosci)
+
+    asyncio.run(run())
+
+
+def test_nieudane_konto_goscia_oddaje_rezerwacje() -> None:
+    """Rezerwacja, po której konto próbne nie powstało, wraca do puli adresu (przegląd P3).
+
+    Licznik rezerwuje miejsce przed założeniem konta (wyścig dwóch żądań), więc bez zwolnienia
+    każda nieudana próba zjadałaby dobowy limit kont z łącza.
+    """
+    valkey = AtrapaValkey()
+
+    async def run() -> None:
+        licznik = LicznikKontGoscia(2, etap="produkcja", sol="s", klient=valkey)
+        assert await licznik.zarezerwuj(None, "203.0.113.7") is True  # type: ignore[arg-type]
+        assert await licznik.zarezerwuj(None, "203.0.113.7") is True  # type: ignore[arg-type]
+        await licznik.zwolnij("203.0.113.7")  # drugie konto nie powstało
+        assert await licznik.zarezerwuj(None, "203.0.113.7") is True  # type: ignore[arg-type]
+        assert await licznik.zarezerwuj(None, "203.0.113.7") is False  # type: ignore[arg-type]
+        # Zwolnienie nie schodzi poniżej zera, a awaria Valkey nie przesłania błędu zakładania konta.
+        await licznik.zwolnij("198.51.100.1")
+        assert not any(wartosc < 0 for wartosc in valkey.wartosci.values())
+        valkey.awaria = True
+        await licznik.zwolnij("203.0.113.7")
+        # Bez Valkey nie ma czego oddawać (baza liczy tylko konta z sesją).
+        await LicznikKontGoscia(2).zwolnij("203.0.113.7")
 
     asyncio.run(run())
 

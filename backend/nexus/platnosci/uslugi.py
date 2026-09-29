@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import select
@@ -47,6 +47,10 @@ logger = logging.getLogger(__name__)
 # Tryby rozpoczęcia zakupu: nowa sesja Checkout albo zmiana planu w portalu.
 TRYB_CHECKOUT = "checkout"
 TRYB_PORTAL = "portal"
+
+#: O tyle wstecz datuje się stan subskrypcji pobrany po powrocie z Checkoutu
+#: (zob. ``zsynchronizuj_po_powrocie``).
+ZAPAS_SYNCHRONIZACJI = timedelta(minutes=1)
 
 # Stany subskrypcji Stripe przełożone na stany Nexusa.
 STATUSY_STRIPE = {
@@ -712,4 +716,10 @@ async def zsynchronizuj_po_powrocie(
     if not subskrypcja:
         return await subskrypcja_uzytkownika(database, uzytkownik)
     dane = await klient.pobierz_subskrypcje(subskrypcja)
-    return await zapisz_subskrypcje(database, ustawienia, uzytkownik, dane)
+    # Stan pobrany wprost ze Stripe jest aktualny na teraz, więc zdarzenie sprzed synchronizacji
+    # ponowione później (``zdarzenia.ponow_zdarzenia``, nawet po godzinach) nie może go nadpisać.
+    # Zapas minuty: zdarzenia ze Stripe mają czas z dokładnością do sekundy i mogą opisywać zmianę
+    # tuż po pobraniu — te muszą przejść.
+    return await zapisz_subskrypcje(
+        database, ustawienia, uzytkownik, dane, zdarzenie_at=utcnow() - ZAPAS_SYNCHRONIZACJI
+    )
