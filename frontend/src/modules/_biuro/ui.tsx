@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon } from "../../components/icons";
+import { Button, Input } from "../../ui";
 import { useOknoModalne } from "../../ui/useOknoModalne";
 
 export function Modal({
@@ -168,17 +169,16 @@ export function useConfirm(): [
       onClose={() => finish(false)}
       footer={
         <>
-          <button type="button" className={buttonClass.secondary} onClick={() => finish(false)}>
+          <Button variant="secondary" onClick={() => finish(false)}>
             Anuluj
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant={request.danger ? "destructive" : "primary"}
             data-autofocus
-            className={request.danger ? buttonClass.danger : buttonClass.primary}
             onClick={() => finish(true)}
           >
             {request.confirmLabel}
-          </button>
+          </Button>
         </>
       }
     >
@@ -186,6 +186,101 @@ export function useConfirm(): [
     </Modal>
   ) : null;
   return [ask, dialog];
+}
+
+interface PytanieOpcje {
+  /** Tytuł okna, np. „Nowy katalog”. */
+  tytul: string;
+  /** Etykieta pola tekstowego, np. „Nazwa katalogu”. */
+  etykieta: string;
+  /** Wartość początkowa pola (np. dotychczasowa nazwa przy zmianie nazwy). */
+  wartosc?: string;
+  /** Zdanie pod polem. */
+  opis?: string;
+  /** Napis na przycisku zatwierdzającym; domyślnie „Zapisz”. */
+  potwierdz?: string;
+  /** Puste pole jest dozwolone (np. opcjonalny opis wersji); domyślnie nie. */
+  dozwolonePuste?: boolean;
+  /** Maksymalna długość wpisu; domyślnie 200 znaków. */
+  maxDlugosc?: number;
+  /** Walidacja wpisu (po obcięciu spacji): tekst błędu albo `null`, gdy wpis jest poprawny. */
+  waliduj?: (wartosc: string) => string | null;
+}
+
+interface PytanieZadanie extends PytanieOpcje {
+  resolve: (value: string | null) => void;
+}
+
+function PytanieOkno({ pytanie, koniec }: { pytanie: PytanieZadanie; koniec: (wartosc: string | null) => void }) {
+  const [wartosc, setWartosc] = useState(pytanie.wartosc ?? "");
+  const [blad, setBlad] = useState("");
+  const zatwierdz = () => {
+    const wpis = wartosc.trim();
+    if (!wpis && !pytanie.dozwolonePuste) {
+      setBlad("Wpisz wartość.");
+      return;
+    }
+    const uwaga = wpis || !pytanie.dozwolonePuste ? pytanie.waliduj?.(wpis) : null;
+    if (uwaga) {
+      setBlad(uwaga);
+      return;
+    }
+    koniec(wpis);
+  };
+  return (
+    <Modal
+      title={pytanie.tytul}
+      onClose={() => koniec(null)}
+      footer={
+        <>
+          <Button variant="secondary" onClick={() => koniec(null)}>
+            Anuluj
+          </Button>
+          <Button variant="primary" onClick={zatwierdz}>
+            {pytanie.potwierdz ?? "Zapisz"}
+          </Button>
+        </>
+      }
+    >
+      <form
+        onSubmit={(zdarzenie) => {
+          zdarzenie.preventDefault();
+          zatwierdz();
+        }}
+      >
+        <Input
+          label={pytanie.etykieta}
+          value={wartosc}
+          description={pytanie.opis}
+          error={blad || undefined}
+          maxLength={pytanie.maxDlugosc ?? 200}
+          onChange={(nowa) => {
+            setWartosc(nowa);
+            setBlad("");
+          }}
+        />
+      </form>
+    </Modal>
+  );
+}
+
+/** Okno z polem tekstowym i walidacją jako obietnica: zamiast `window.prompt`.
+ *
+ * `const nazwa = await zapytaj({ tytul: "Nowy katalog", etykieta: "Nazwa katalogu" }); if (nazwa === null) return;`
+ * Anulowanie (przycisk, Esc, zasłona) daje `null`; zatwierdzony wpis jest obcięty ze spacji.
+ * Okno pokazuje komunikat walidacji pod polem i nie zamyka się, dopóki wpis jest niepoprawny.
+ */
+export function useZapytaj(): [(opcje: PytanieOpcje) => Promise<string | null>, ReactNode] {
+  const [pytanie, setPytanie] = useState<PytanieZadanie | null>(null);
+  const zapytaj = useCallback(
+    (opcje: PytanieOpcje) => new Promise<string | null>((resolve) => setPytanie({ ...opcje, resolve })),
+    [],
+  );
+  const koniec = (wartosc: string | null) => {
+    pytanie?.resolve(wartosc);
+    setPytanie(null);
+  };
+  return [zapytaj, pytanie ? <PytanieOkno key={pytanie.tytul} pytanie={pytanie} koniec={koniec} /> : null];
 }
 
 /** Krótki komunikat u dołu ekranu (znika po kilku sekundach). */
