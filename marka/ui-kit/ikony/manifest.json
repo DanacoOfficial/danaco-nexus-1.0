@@ -1,0 +1,667 @@
+[
+ {
+  "name": "chat",
+  "category": "rozmowa",
+  "purpose": "Czat, lista rozmów",
+  "file": "svg/chat.svg",
+  "symbol": "icon-chat"
+ },
+ {
+  "name": "chat-new",
+  "category": "rozmowa",
+  "purpose": "Nowa rozmowa",
+  "file": "svg/chat-new.svg",
+  "symbol": "icon-chat-new"
+ },
+ {
+  "name": "send",
+  "category": "rozmowa",
+  "purpose": "Wysłanie wiadomości",
+  "file": "svg/send.svg",
+  "symbol": "icon-send"
+ },
+ {
+  "name": "attachment",
+  "category": "rozmowa",
+  "purpose": "Dołączenie pliku do wiadomości",
+  "file": "svg/attachment.svg",
+  "symbol": "icon-attachment"
+ },
+ {
+  "name": "microphone",
+  "category": "rozmowa",
+  "purpose": "Dyktowanie, nagranie głosu",
+  "file": "svg/microphone.svg",
+  "symbol": "icon-microphone"
+ },
+ {
+  "name": "stop",
+  "category": "rozmowa",
+  "purpose": "Zatrzymanie generowania odpowiedzi",
+  "file": "svg/stop.svg",
+  "symbol": "icon-stop"
+ },
+ {
+  "name": "retry",
+  "category": "rozmowa",
+  "purpose": "Ponowienie odpowiedzi lub operacji",
+  "file": "svg/retry.svg",
+  "symbol": "icon-retry"
+ },
+ {
+  "name": "history",
+  "category": "rozmowa",
+  "purpose": "Historia rozmów i działań",
+  "file": "svg/history.svg",
+  "symbol": "icon-history"
+ },
+ {
+  "name": "agent",
+  "category": "ai",
+  "purpose": "Agent AI, odpowiedź asystenta (łuk z punktem ze znaku)",
+  "file": "svg/agent.svg",
+  "symbol": "icon-agent"
+ },
+ {
+  "name": "ai-sparkle",
+  "category": "ai",
+  "purpose": "Działanie AI: generowanie, podsumowanie, propozycja",
+  "file": "svg/ai-sparkle.svg",
+  "symbol": "icon-ai-sparkle"
+ },
+ {
+  "name": "automation",
+  "category": "ai",
+  "purpose": "Automatyzacje",
+  "file": "svg/automation.svg",
+  "symbol": "icon-automation"
+ },
+ {
+  "name": "workflow",
+  "category": "ai",
+  "purpose": "Przepływ automatyzacji, kroki",
+  "file": "svg/workflow.svg",
+  "symbol": "icon-workflow"
+ },
+ {
+  "name": "schedule",
+  "category": "ai",
+  "purpose": "Harmonogram, zadanie uruchamiane o czasie",
+  "file": "svg/schedule.svg",
+  "symbol": "icon-schedule"
+ },
+ {
+  "name": "calendar",
+  "category": "widok",
+  "purpose": "Kalendarz, data",
+  "file": "svg/calendar.svg",
+  "symbol": "icon-calendar"
+ },
+ {
+  "name": "tool",
+  "category": "ai",
+  "purpose": "Narzędzie agenta, wywołanie narzędzia",
+  "file": "svg/tool.svg",
+  "symbol": "icon-tool"
+ },
+ {
+  "name": "knowledge",
+  "category": "wiedza",
+  "purpose": "Baza wiedzy",
+  "file": "svg/knowledge.svg",
+  "symbol": "icon-knowledge"
+ },
+ {
+  "name": "index",
+  "category": "wiedza",
+  "purpose": "Indeks dokumentów, indeksowanie",
+  "file": "svg/index.svg",
+  "symbol": "icon-index"
+ },
+ {
+  "name": "search",
+  "category": "wiedza",
+  "purpose": "Wyszukiwanie",
+  "file": "svg/search.svg",
+  "symbol": "icon-search"
+ },
+ {
+  "name": "file",
+  "category": "pliki",
+  "purpose": "Plik dowolnego rodzaju",
+  "file": "svg/file.svg",
+  "symbol": "icon-file"
+ },
+ {
+  "name": "document",
+  "category": "pliki",
+  "purpose": "Dokument tekstowy",
+  "file": "svg/document.svg",
+  "symbol": "icon-document"
+ },
+ {
+  "name": "file-pdf",
+  "category": "pliki",
+  "purpose": "Plik PDF (plik z etykietą formatu)",
+  "file": "svg/file-pdf.svg",
+  "symbol": "icon-file-pdf"
+ },
+ {
+  "name": "folder",
+  "category": "pliki",
+  "purpose": "Folder",
+  "file": "svg/folder.svg",
+  "symbol": "icon-folder"
+ },
+ {
+  "name": "upload",
+  "category": "pliki",
+  "purpose": "Wgranie pliku",
+  "file": "svg/upload.svg",
+  "symbol": "icon-upload"
+ },
+ {
+  "name": "download",
+  "category": "pliki",
+  "purpose": "Pobranie pliku",
+  "file": "svg/download.svg",
+  "symbol": "icon-download"
+ },
+ {
+  "name": "cloud",
+  "category": "pliki",
+  "purpose": "Chmura plików",
+  "file": "svg/cloud.svg",
+  "symbol": "icon-cloud"
+ },
+ {
+  "name": "sync",
+  "category": "pliki",
+  "purpose": "Synchronizacja",
+  "file": "svg/sync.svg",
+  "symbol": "icon-sync"
+ },
+ {
+  "name": "image",
+  "category": "obrazy",
+  "purpose": "Obraz, grafika",
+  "file": "svg/image.svg",
+  "symbol": "icon-image"
+ },
+ {
+  "name": "photo",
+  "category": "obrazy",
+  "purpose": "Zdjęcie, aparat",
+  "file": "svg/photo.svg",
+  "symbol": "icon-photo"
+ },
+ {
+  "name": "scan",
+  "category": "obrazy",
+  "purpose": "Skan dokumentu",
+  "file": "svg/scan.svg",
+  "symbol": "icon-scan"
+ },
+ {
+  "name": "text-recognition",
+  "category": "obrazy",
+  "purpose": "OCR — rozpoznawanie tekstu",
+  "file": "svg/text-recognition.svg",
+  "symbol": "icon-text-recognition"
+ },
+ {
+  "name": "image-upscale",
+  "category": "obrazy",
+  "purpose": "Poprawa jakości i ostrości, powiększenie (Real-ESRGAN)",
+  "file": "svg/image-upscale.svg",
+  "symbol": "icon-image-upscale"
+ },
+ {
+  "name": "background-remove",
+  "category": "obrazy",
+  "purpose": "Usunięcie tła",
+  "file": "svg/background-remove.svg",
+  "symbol": "icon-background-remove"
+ },
+ {
+  "name": "face-retouch",
+  "category": "obrazy",
+  "purpose": "Retusz twarzy (GFPGAN, CodeFormer)",
+  "file": "svg/face-retouch.svg",
+  "symbol": "icon-face-retouch"
+ },
+ {
+  "name": "user",
+  "category": "konto",
+  "purpose": "Użytkownik, profil",
+  "file": "svg/user.svg",
+  "symbol": "icon-user"
+ },
+ {
+  "name": "logout",
+  "category": "konto",
+  "purpose": "Wylogowanie",
+  "file": "svg/logout.svg",
+  "symbol": "icon-logout"
+ },
+ {
+  "name": "settings",
+  "category": "konto",
+  "purpose": "Ustawienia",
+  "file": "svg/settings.svg",
+  "symbol": "icon-settings"
+ },
+ {
+  "name": "lock",
+  "category": "konto",
+  "purpose": "Prywatność, zablokowane",
+  "file": "svg/lock.svg",
+  "symbol": "icon-lock"
+ },
+ {
+  "name": "theme-light",
+  "category": "widok",
+  "purpose": "Motyw jasny",
+  "file": "svg/theme-light.svg",
+  "symbol": "icon-theme-light"
+ },
+ {
+  "name": "theme-dark",
+  "category": "widok",
+  "purpose": "Motyw ciemny",
+  "file": "svg/theme-dark.svg",
+  "symbol": "icon-theme-dark"
+ },
+ {
+  "name": "theme-system",
+  "category": "widok",
+  "purpose": "Motyw zgodny z systemem",
+  "file": "svg/theme-system.svg",
+  "symbol": "icon-theme-system"
+ },
+ {
+  "name": "sidebar",
+  "category": "widok",
+  "purpose": "Pasek boczny: pokaż lub ukryj",
+  "file": "svg/sidebar.svg",
+  "symbol": "icon-sidebar"
+ },
+ {
+  "name": "menu",
+  "category": "widok",
+  "purpose": "Menu",
+  "file": "svg/menu.svg",
+  "symbol": "icon-menu"
+ },
+ {
+  "name": "more-horizontal",
+  "category": "widok",
+  "purpose": "Więcej działań (poziomo)",
+  "file": "svg/more-horizontal.svg",
+  "symbol": "icon-more-horizontal"
+ },
+ {
+  "name": "more-vertical",
+  "category": "widok",
+  "purpose": "Więcej działań (pionowo)",
+  "file": "svg/more-vertical.svg",
+  "symbol": "icon-more-vertical"
+ },
+ {
+  "name": "command",
+  "category": "widok",
+  "purpose": "Paleta poleceń, skrót klawiszowy",
+  "file": "svg/command.svg",
+  "symbol": "icon-command"
+ },
+ {
+  "name": "keyboard",
+  "category": "widok",
+  "purpose": "Klawiatura, skróty",
+  "file": "svg/keyboard.svg",
+  "symbol": "icon-keyboard"
+ },
+ {
+  "name": "pin",
+  "category": "widok",
+  "purpose": "Przypięcie",
+  "file": "svg/pin.svg",
+  "symbol": "icon-pin"
+ },
+ {
+  "name": "external-link",
+  "category": "widok",
+  "purpose": "Otwarcie w nowym oknie lub usłudze",
+  "file": "svg/external-link.svg",
+  "symbol": "icon-external-link"
+ },
+ {
+  "name": "plus",
+  "category": "edycja",
+  "purpose": "Dodanie",
+  "file": "svg/plus.svg",
+  "symbol": "icon-plus"
+ },
+ {
+  "name": "copy",
+  "category": "edycja",
+  "purpose": "Kopiowanie",
+  "file": "svg/copy.svg",
+  "symbol": "icon-copy"
+ },
+ {
+  "name": "edit",
+  "category": "edycja",
+  "purpose": "Edycja",
+  "file": "svg/edit.svg",
+  "symbol": "icon-edit"
+ },
+ {
+  "name": "delete",
+  "category": "edycja",
+  "purpose": "Usunięcie",
+  "file": "svg/delete.svg",
+  "symbol": "icon-delete"
+ },
+ {
+  "name": "share",
+  "category": "edycja",
+  "purpose": "Udostępnienie",
+  "file": "svg/share.svg",
+  "symbol": "icon-share"
+ },
+ {
+  "name": "close",
+  "category": "edycja",
+  "purpose": "Zamknięcie",
+  "file": "svg/close.svg",
+  "symbol": "icon-close"
+ },
+ {
+  "name": "check",
+  "category": "edycja",
+  "purpose": "Zatwierdzenie, zaznaczenie",
+  "file": "svg/check.svg",
+  "symbol": "icon-check"
+ },
+ {
+  "name": "status-success",
+  "category": "stany",
+  "purpose": "Powodzenie",
+  "file": "svg/status-success.svg",
+  "symbol": "icon-status-success"
+ },
+ {
+  "name": "status-warning",
+  "category": "stany",
+  "purpose": "Ostrzeżenie",
+  "file": "svg/status-warning.svg",
+  "symbol": "icon-status-warning"
+ },
+ {
+  "name": "status-error",
+  "category": "stany",
+  "purpose": "Błąd",
+  "file": "svg/status-error.svg",
+  "symbol": "icon-status-error"
+ },
+ {
+  "name": "status-info",
+  "category": "stany",
+  "purpose": "Informacja",
+  "file": "svg/status-info.svg",
+  "symbol": "icon-status-info"
+ },
+ {
+  "name": "arrow-left",
+  "category": "kierunki",
+  "purpose": "Wstecz, w lewo",
+  "file": "svg/arrow-left.svg",
+  "symbol": "icon-arrow-left"
+ },
+ {
+  "name": "arrow-right",
+  "category": "kierunki",
+  "purpose": "Dalej, w prawo",
+  "file": "svg/arrow-right.svg",
+  "symbol": "icon-arrow-right"
+ },
+ {
+  "name": "arrow-up",
+  "category": "kierunki",
+  "purpose": "W górę",
+  "file": "svg/arrow-up.svg",
+  "symbol": "icon-arrow-up"
+ },
+ {
+  "name": "arrow-down",
+  "category": "kierunki",
+  "purpose": "W dół",
+  "file": "svg/arrow-down.svg",
+  "symbol": "icon-arrow-down"
+ },
+ {
+  "name": "chevron-down",
+  "category": "kierunki",
+  "purpose": "Rozwinięcie",
+  "file": "svg/chevron-down.svg",
+  "symbol": "icon-chevron-down"
+ },
+ {
+  "name": "chevron-up",
+  "category": "kierunki",
+  "purpose": "Zwinięcie",
+  "file": "svg/chevron-up.svg",
+  "symbol": "icon-chevron-up"
+ },
+ {
+  "name": "chevron-left",
+  "category": "kierunki",
+  "purpose": "Poprzedni",
+  "file": "svg/chevron-left.svg",
+  "symbol": "icon-chevron-left"
+ },
+ {
+  "name": "chevron-right",
+  "category": "kierunki",
+  "purpose": "Następny, przejście w głąb",
+  "file": "svg/chevron-right.svg",
+  "symbol": "icon-chevron-right"
+ },
+ {
+  "name": "minus",
+  "category": "edycja",
+  "purpose": "Odjęcie; pole wyboru w stanie mieszanym",
+  "file": "svg/minus.svg",
+  "symbol": "icon-minus"
+ },
+ {
+  "name": "sort",
+  "category": "widok",
+  "purpose": "Kolumna sortowalna, zmiana kolejności",
+  "file": "svg/sort.svg",
+  "symbol": "icon-sort"
+ },
+ {
+  "name": "circle-dashed",
+  "category": "stany",
+  "purpose": "Krok oczekujący w kolejce",
+  "file": "svg/circle-dashed.svg",
+  "symbol": "icon-circle-dashed"
+ },
+ {
+  "name": "compare",
+  "category": "obrazy",
+  "purpose": "Uchwyt porównania przed/po",
+  "file": "svg/compare.svg",
+  "symbol": "icon-compare"
+ },
+ {
+  "name": "file-spreadsheet",
+  "category": "pliki",
+  "purpose": "Arkusz kalkulacyjny",
+  "file": "svg/file-spreadsheet.svg",
+  "symbol": "icon-file-spreadsheet"
+ },
+ {
+  "name": "file-archive",
+  "category": "pliki",
+  "purpose": "Archiwum (ZIP, 7z, TAR)",
+  "file": "svg/file-archive.svg",
+  "symbol": "icon-file-archive"
+ },
+ {
+  "name": "file-video",
+  "category": "pliki",
+  "purpose": "Plik wideo",
+  "file": "svg/file-video.svg",
+  "symbol": "icon-file-video"
+ },
+ {
+  "name": "file-audio",
+  "category": "pliki",
+  "purpose": "Plik dźwiękowy",
+  "file": "svg/file-audio.svg",
+  "symbol": "icon-file-audio"
+ },
+ {
+  "name": "photo-restore",
+  "category": "osobiste",
+  "purpose": "Odnowienie starego zdjęcia",
+  "file": "svg/photo-restore.svg",
+  "symbol": "icon-photo-restore"
+ },
+ {
+  "name": "image-generate",
+  "category": "osobiste",
+  "purpose": "Ilustracja z opisu (generowanie obrazu)",
+  "file": "svg/image-generate.svg",
+  "symbol": "icon-image-generate"
+ },
+ {
+  "name": "read-aloud",
+  "category": "osobiste",
+  "purpose": "Czytanie tekstu na głos",
+  "file": "svg/read-aloud.svg",
+  "symbol": "icon-read-aloud"
+ },
+ {
+  "name": "voice-note",
+  "category": "osobiste",
+  "purpose": "Notatka głosowa",
+  "file": "svg/voice-note.svg",
+  "symbol": "icon-voice-note"
+ },
+ {
+  "name": "trip",
+  "category": "osobiste",
+  "purpose": "Podróż, plan wyjazdu",
+  "file": "svg/trip.svg",
+  "symbol": "icon-trip"
+ },
+ {
+  "name": "bell",
+  "category": "widok",
+  "purpose": "Powiadomienia",
+  "file": "svg/bell.svg",
+  "symbol": "icon-bell"
+ },
+ {
+  "name": "eye",
+  "category": "widok",
+  "purpose": "Podgląd, pokaż",
+  "file": "svg/eye.svg",
+  "symbol": "icon-eye"
+ },
+ {
+  "name": "cpu",
+  "category": "ai",
+  "purpose": "Model AI, procesor, zasoby obliczeniowe",
+  "file": "svg/cpu.svg",
+  "symbol": "icon-cpu"
+ },
+ {
+  "name": "globe",
+  "category": "widok",
+  "purpose": "Język, sieć, dostęp publiczny",
+  "file": "svg/globe.svg",
+  "symbol": "icon-globe"
+ },
+ {
+  "name": "link",
+  "category": "edycja",
+  "purpose": "Odnośnik, powiązanie",
+  "file": "svg/link.svg",
+  "symbol": "icon-link"
+ },
+ {
+  "name": "filter",
+  "category": "widok",
+  "purpose": "Filtrowanie",
+  "file": "svg/filter.svg",
+  "symbol": "icon-filter"
+ },
+ {
+  "name": "home",
+  "category": "widok",
+  "purpose": "Strona główna, start",
+  "file": "svg/home.svg",
+  "symbol": "icon-home"
+ },
+ {
+  "name": "grid",
+  "category": "widok",
+  "purpose": "Widok siatki",
+  "file": "svg/grid.svg",
+  "symbol": "icon-grid"
+ },
+ {
+  "name": "list",
+  "category": "widok",
+  "purpose": "Widok listy",
+  "file": "svg/list.svg",
+  "symbol": "icon-list"
+ },
+ {
+  "name": "enter",
+  "category": "widok",
+  "purpose": "Klawisz Enter, zatwierdzenie",
+  "file": "svg/enter.svg",
+  "symbol": "icon-enter"
+ },
+ {
+  "name": "pause",
+  "category": "rozmowa",
+  "purpose": "Wstrzymanie (nagrania, automatyzacji)",
+  "file": "svg/pause.svg",
+  "symbol": "icon-pause"
+ },
+ {
+  "name": "shield",
+  "category": "konto",
+  "purpose": "Autonomia agenta, bezpieczeństwo",
+  "file": "svg/shield.svg",
+  "symbol": "icon-shield"
+ },
+ {
+  "name": "list-checks",
+  "category": "ai",
+  "purpose": "Kroki planu agenta",
+  "file": "svg/list-checks.svg",
+  "symbol": "icon-list-checks"
+ },
+ {
+  "name": "device-phone",
+  "category": "widok",
+  "purpose": "Telefon, urządzenie mobilne",
+  "file": "svg/device-phone.svg",
+  "symbol": "icon-device-phone"
+ },
+ {
+  "name": "device-desktop",
+  "category": "widok",
+  "purpose": "Komputer, urządzenie stacjonarne",
+  "file": "svg/device-desktop.svg",
+  "symbol": "icon-device-desktop"
+ }
+]

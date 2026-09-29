@@ -5,9 +5,9 @@
 # Python
 __pycache__/
 *.py[cod]
-# `.venv`, `node_modules` i `/marka` bez ukośnika na końcu: wzorzec z ukośnikiem pasuje tylko
-# do katalogu, a kopia do budowy (deploy/wydania/kopia-budowy.sh) ma w tych miejscach dowiązania.
-# Widoczne jako nieśledzone, zatrzymałyby budowę, która wymaga czystego drzewa (Z45).
+# `.venv` i `node_modules` bez ukośnika na końcu: wzorzec z ukośnikiem pasuje tylko do katalogu,
+# a kopia do budowy (deploy/wydania/kopia-budowy.sh) ma w tych miejscach dowiązania. Widoczne jako
+# nieśledzone, zatrzymałyby budowę, która wymaga czystego drzewa (Z45).
 .venv
 .pytest_cache/
 .ruff_cache/
@@ -77,13 +77,53 @@ wydania/
 !deploy/wydania/
 deploy/wydania/*.env
 
-# Pakiety źródłowe marki i materiałów (ok. 1,9 GB renderów, nagrań i plików roboczych).
-# W repozytorium leży gotowy `frontend/public`, który buduje interfejs; pakiety źródłowe
-# zostają na serwerze i wchodzą do kopii zapasowej (deploy/kopia-zapasowa.sh).
-# Odświeżenie `frontend/public` z pakietów: frontend/scripts/zasoby.py.
-# Od 28.09.2026 wszystkie pakiety leżą w jednym katalogu `marka/` (branding, design-system,
-# landing, logo, motion, prezentacja, product, promocja, ui-kit).
-/marka
+# Pakiety marki (`marka/`: branding, design-system, landing, logo, motion, prezentacja, product,
+# promocja, ui-kit). W gicie są tylko lekkie źródła (Z61): kod ekranu ładowania i teł na żywo,
+# kroje, znak w SVG, ikony PWA, kod ruchu i dokumenty systemu projektowego — z nich
+# frontend/scripts/zasoby.py składa `frontend/public`, a świeży klon buduje interfejs. Rendery,
+# nagrania, plansze i pliki robocze (kilka GB) zostają poza gitem: leżą w `marka/` drzewa
+# głównego na serwerze (kopia do budowy bierze je stamtąd) i wchodzą do kopii zapasowej
+# (deploy/kopia-zapasowa.sh, „materiały”). Nowy plik z pakietu do gita — przez wyjątek niżej;
+# plik powyżej 1 MB zatrzymuje backend/tests/test_marka_w_repozytorium.py.
+/marka/*
+!/marka/design-system/
+/marka/design-system/*
+!/marka/design-system/DESIGN_SYSTEM.md
+!/marka/design-system/WDROZENIE.md
+!/marka/ui-kit/
+/marka/ui-kit/*
+!/marka/ui-kit/COMPONENT_LIBRARY.md
+!/marka/ui-kit/ikony/
+/marka/ui-kit/ikony/*
+!/marka/ui-kit/ikony/manifest.json
+!/marka/motion/
+/marka/motion/*
+!/marka/motion/MOTION_GUIDELINES.md
+!/marka/motion/stany/
+/marka/motion/stany/*
+!/marka/motion/stany/kod/
+/marka/motion/stany/kod/*
+!/marka/motion/stany/kod/*.js
+!/marka/motion/stany/kod/*.css
+!/marka/logo/
+/marka/logo/*
+!/marka/logo/svg/
+!/marka/logo/pwa/
+!/marka/landing/
+/marka/landing/*
+!/marka/landing/ladowanie/
+/marka/landing/ladowanie/*
+!/marka/landing/ladowanie/*.js
+!/marka/landing/ladowanie/*.css
+!/marka/landing/tla/
+/marka/landing/tla/*
+!/marka/landing/tla/*/
+/marka/landing/tla/*/*
+!/marka/landing/tla/*/*.js
+!/marka/landing/tla/*/*.css
+!/marka/landing/strona/
+/marka/landing/strona/*
+!/marka/landing/strona/kroje/
 # To samo dotyczy ciężkich katalogów w `frontend/public`: film, kampania i pakiet ruchu
 # to pół gigabajta wideo. Budowa bierze je z dysku, kopia zapasowa je zabezpiecza.
 /frontend/public/film/

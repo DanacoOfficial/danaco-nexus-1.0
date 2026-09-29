@@ -412,15 +412,14 @@ fi
 # Tego samego dnia jedno nieostrożne `git checkout --` skasowało z niego ~180 wierszy pracy
 # (odzyskane wyłącznie z zapisu rozmowy, który nikomu nie służy za kopię zapasową).
 #
-# Koszt: `frontend/src` 2,4 MB, `desktop/src` 208 kB, `extension` 380 kB, reszta poniżej
-# 100 kB — przy wydaniu ważącym ok. 7 MB to niecała połowa wzrostu. `marka/landing/` (395 MB)
-# i `marka/motion/` (114 MB) zostają poza wydaniem: to materiały źródłowe, a ich wynik jest już
-# w `frontend/dist`. Wyjątkiem jest ekran ładowania marki: `marka/landing/ladowanie/ladowanie.js`
-# i `.css` to **kod**, nie materiał — to z nich `frontend/scripts/zasoby.py` robi kopię
-# w `frontend/public`. Dochodzi `frontend/public/ladowanie/opcje.js`, który jest źródłem
-# i leży tam na stałe: cały ten katalog jest w `.gitignore` z wyjątkiem tego pliku, więc
-# bez niego ekranu ładowania nie da się odtworzyć. `.gitignore` i `.gitleaks.toml` też
-# wchodzą — bez nich odtworzone repozytorium zachowuje się inaczej niż oryginał.
+# Koszt: `frontend/src` 2,4 MB, `desktop/src` 208 kB, `extension` 380 kB, lekkie źródła marki
+# z gita ok. 1,6 MB, reszta poniżej 100 kB. Źródła marki to pliki `marka/` śledzone przez gita
+# (Z61: kod ekranu ładowania i teł, kroje, znak, ikony PWA, kod ruchu, dokumenty) — z nich
+# `frontend/scripts/zasoby.py` składa `frontend/public`. Rendery i nagrania pakietów marki
+# zostają poza wydaniem: ich wynik jest już w `frontend/dist`. Dochodzi
+# `frontend/public/ladowanie/opcje.js`, który jest źródłem i leży tam na stałe (cały ten katalog
+# jest w `.gitignore` z wyjątkiem tego pliku). `.gitignore` i `.gitleaks.toml` też wchodzą — bez
+# nich odtworzone repozytorium zachowuje się inaczej niż oryginał.
 #
 # Pliki `*.env` nie wchodzą: `deploy/wydania/produkcja.env` i `przedsionek.env` leżą obok
 # skryptów poza gitem i niosą konfigurację etapów, a `tar` całego `deploy/` zabierał je do
@@ -437,6 +436,11 @@ tar -cf - \
   --exclude='node_modules' --exclude='dist' --exclude='*.env' \
   "${KOD[@]}" | tar -xf - -C "$DOCELOWY.tmp"
 mkdir -p "$DOCELOWY.tmp/zrodla"
+# Tylko pliki marki z gita — w drzewie głównym obok nich leżą rendery i nagrania (.gitignore).
+ZRODLA_MARKI=()
+if ! grep -qx 'commit=brak' <<<"$ZRODLO"; then
+  mapfile -d '' ZRODLA_MARKI < <(git ls-files -z -- marka)
+fi
 tar -cf - \
   --exclude='node_modules' --exclude='dist' --exclude='__pycache__' --exclude='*.pyc' \
   --exclude='*.env' \
@@ -444,7 +448,7 @@ tar -cf - \
   frontend/vite.config.ts frontend/tsconfig.json \
   desktop/src desktop/package.json desktop/test desktop/assets \
   extension android/scripts \
-  marka/landing/ladowanie/ladowanie.js marka/landing/ladowanie/ladowanie.css \
+  "${ZRODLA_MARKI[@]}" \
   frontend/public/ladowanie/opcje.js \
   .gitignore .gitleaks.toml \
   | tar -xf - -C "$DOCELOWY.tmp/zrodla"

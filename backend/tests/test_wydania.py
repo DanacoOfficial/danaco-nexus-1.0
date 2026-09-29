@@ -456,11 +456,16 @@ def _repozytorium_z_origin(repo: Path, tmp_path: Path, env: dict[str, str]) -> s
     którego origin nie ma — tak jak drzewo wspólne na serwerze.
     """
     _szkielet(repo)
-    # Jak w prawdziwym .gitignore: `.venv`, `node_modules` i `/marka` bez ukośnika, bo w kopii
-    # do budowy to dowiązania, a wzorzec z ukośnikiem pasuje tylko do katalogu (Z45).
+    # Jak w prawdziwym .gitignore: `.venv` i `node_modules` bez ukośnika, bo w kopii do budowy to
+    # dowiązania (Z45); z pakietu marki w gicie jest kod ekranu ładowania, reszta poza nim (Z61).
     (repo / ".gitignore").write_text(
-        ".venv\nnode_modules\n/marka\n.logs/\n.tmp/\n/wydania/\n*.env\ndist/\n", encoding="utf-8"
+        ".venv\nnode_modules\n/marka/*\n!/marka/landing/\n/marka/landing/*\n!/marka/landing/ladowanie/\n"
+        "/marka/landing/ladowanie/*\n!/marka/landing/ladowanie/*.js\n!/marka/landing/ladowanie/*.css\n"
+        ".logs/\n.tmp/\n/wydania/\n*.env\ndist/\n",
+        encoding="utf-8",
     )
+    # Nagranie ekranu ładowania — materiał pakietu marki, poza gitem.
+    (repo / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").write_bytes(b"nagranie")
     (repo / "frontend" / "node_modules").mkdir(exist_ok=True)
     _git(repo, env, "init", "-q", "-b", "main")
     _git(repo, env, "add", "-A")
@@ -501,13 +506,15 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     assert zrodlo["podglad"] == "tak"
     assert "UWAGA: commit spoza origin/main" in wynik.stderr and "UWAGA: podgląd" in wynik.stderr
 
-    # Kopia z origin/main: odłączony HEAD, podpięte .venv, node_modules i pakiety marki.
+    # Kopia z origin/main: odłączony HEAD, podpięte .venv i node_modules; kod ekranu ładowania
+    # z gita (Z61), bez dowiązania do pakietów marki i bez ich materiałów.
     kopia = Path(_uruchom(repo, env, "kopia-budowy.sh").stdout.strip().splitlines()[-1])
     assert kopia.parent == (repo / ".tmp").resolve()
     assert _git(kopia, env, "rev-parse", "HEAD") == origin_main
-    for sciezka in (".venv", "marka"):
-        assert (kopia / sciezka).is_symlink()
-        assert (kopia / sciezka).resolve() == (repo / sciezka).resolve()
+    assert (kopia / ".venv").is_symlink() and (kopia / ".venv").resolve() == (repo / ".venv").resolve()
+    assert not (kopia / "marka").is_symlink()
+    assert (kopia / "marka" / "landing" / "ladowanie" / "ladowanie.js").is_file()
+    assert not (kopia / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").exists()
     # Z43, etap B: zależności interfejsu kopii z `npm ci`, nie z drzewa głównego.
     assert not (kopia / "frontend" / "node_modules").is_symlink()
     assert (kopia / "frontend" / "node_modules" / ".package-lock.json").is_file()
@@ -540,6 +547,9 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     }
     assert (aplikacja / "wersje" / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     assert "UWAGA" not in wynik.stderr
+    # Źródła wydania niosą kod ekranu ładowania z gita (Z61, Z87), bez materiałów pakietu marki.
+    zrodla_marki = aplikacja / "wersje" / znacznik / "zrodla" / "marka" / "landing" / "ladowanie"
+    assert sorted(plik.name for plik in zrodla_marki.iterdir()) == ["ladowanie.css", "ladowanie.js"]
     assert (repo / ".logs" / f"wydanie-{znacznik}.log").is_file()
     assert (repo / ".logs" / ".bramka.lock").exists()
     assert not (kopia / ".logs").exists()

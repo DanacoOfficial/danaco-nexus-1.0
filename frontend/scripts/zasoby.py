@@ -4,6 +4,17 @@
 Źródłem prawdy są pakiety marki w `marka/` (logo, landing, motion, promocja…) i design-tokens.
 Pliki w `frontend/public` i `frontend/src/tokens.css` są wynikiem tego skryptu i nie
 podlegają ręcznej edycji. Uruchamiane automatycznie przed `dev`, `build` i `test`.
+
+Źródła są dwojakie (Z61):
+
+* **wymagane** — lekkie pliki marki w gicie (`marka/` repozytorium): kroje, znak, ikony PWA,
+  kod ekranu ładowania i teł na żywo; do tego tokeny z `design-tokens`. Brak któregokolwiek
+  przerywa budowę (kod 1): interfejs bez nich wygląda inaczej.
+* **media** — nagrania, plakaty, grafiki teł, zrzuty i napisy z pakietów marki poza gitem.
+  Leżą w `marka/` drzewa głównego repozytorium (kopia do budowy — git worktree — bierze je
+  stamtąd) albo w katalogu z `NEXUS_MARKA_MEDIA`. Brak mediów to też kod 1, chyba że
+  `--media-opcjonalne` (albo `NEXUS_MEDIA_OPCJONALNE=1`): wtedy skrypt tylko je liczy —
+  tak buduje się świeży klon bez pakietów marki.
 """
 
 from __future__ import annotations
@@ -19,8 +30,56 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 PUBLIC = REPO / "frontend" / "public"
-#: Pakiety źródłowe marki (poza gitem, zob. .gitignore); ścieżki źródeł niżej są względem tego katalogu.
+#: Lekkie źródła marki w gicie (źródła wymagane); ścieżki źródeł niżej są względem `marka/`.
 MARKA = REPO / "marka"
+
+
+def katalog_mediow() -> Path:
+    """Katalog pakietów marki z mediami (poza gitem): NEXUS_MARKA_MEDIA albo `marka/` drzewa głównego.
+
+    Drzewo główne wskazuje wspólny katalog `.git`: w kopii do budowy (git worktree) to drzewo,
+    z którego kopię założono — tam leżą nagrania i rendery. W drzewie głównym i w zwykłym klonie
+    to samo repozytorium, więc media szuka się we własnym `marka/`.
+    """
+    wskazany = os.environ.get("NEXUS_MARKA_MEDIA", "").strip()
+    if wskazany:
+        return Path(wskazany)
+    wynik = subprocess.run(
+        ["git", "-C", str(REPO), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    wspolny = Path(wynik.stdout.strip()) if wynik.returncode == 0 else None
+    if wspolny is not None and wspolny.name == ".git" and (wspolny.parent / "marka").is_dir():
+        return wspolny.parent / "marka"
+    return MARKA
+
+
+#: Pakiety marki z mediami (nagrania, plakaty, grafiki teł, zrzuty).
+MEDIA = katalog_mediow()
+#: Przedrostki źródeł wymaganych (w gicie, `marka/`); do tego kod teł: `landing/tla/*/*.js|css`.
+WYMAGANE = ("landing/strona/kroje/", "logo/pwa/", "logo/svg/", "landing/ladowanie/")
+
+
+def wymagane(sciezka: str) -> bool:
+    """Czy źródło (względem `marka/`) jest wymagane, a nie medium."""
+    return sciezka.startswith(WYMAGANE) or (
+        sciezka.startswith("landing/tla/") and sciezka.endswith((".js", ".css"))
+    )
+
+
+def zrodlo(sciezka: str) -> Path:
+    """Plik źródłowy: wymagany z `marka/` repozytorium, medium z katalogu mediów."""
+    return (MARKA if wymagane(sciezka) else MEDIA) / sciezka
+
+
+def opis(sciezka: Path) -> str:
+    """Ścieżka do komunikatu: względem repozytorium albo katalogu mediów, gdy leży poza nim."""
+    for baza in (REPO, MEDIA.parent):
+        if sciezka.is_relative_to(baza):
+            return str(sciezka.relative_to(baza))
+    return str(sciezka)
 
 # (źródło względem katalogu marka/, cel względem frontend/public)
 PLIKI: list[tuple[str, str]] = [
@@ -230,13 +289,13 @@ def na_vtt(srt: str) -> str:
 def zwiaz(zrodlo: Path, cel: Path) -> bool:
     """Wstawia plik dowiązaniem twardym; kopiuje, gdy się nie da.
 
-    Pakiety marki nie leżą w repozytorium (w git jest gotowy `public`), więc brak źródła
-    jest usterką tylko wtedy, gdy nie ma też pliku docelowego.
+    Media pakietów marki leżą poza gitem (`frontend/public` też — to wynik tego skryptu), więc
+    brak źródła jest usterką tylko wtedy, gdy nie ma też pliku docelowego z wcześniejszej budowy.
     """
     if not zrodlo.is_file():
         if cel.is_file():
             return True
-        print(f"brak źródła: {zrodlo.relative_to(REPO)}", file=sys.stderr)
+        print(f"brak źródła: {opis(zrodlo)}", file=sys.stderr)
         return False
     cel.parent.mkdir(parents=True, exist_ok=True)
     if cel.exists():
@@ -261,7 +320,7 @@ def rozbierz(nazwa: str) -> tuple[str, str]:
 
 def kopiuj(zrodlo: Path, cel: Path) -> bool:
     if not zrodlo.is_file():
-        print(f"brak źródła: {zrodlo.relative_to(REPO)}", file=sys.stderr)
+        print(f"brak źródła: {opis(zrodlo)}", file=sys.stderr)
         return False
     cel.parent.mkdir(parents=True, exist_ok=True)
     if cel.is_file() and cel.stat().st_mtime >= zrodlo.stat().st_mtime and cel.stat().st_size == zrodlo.stat().st_size:
@@ -334,7 +393,7 @@ def plakaty_katalogu() -> int:
     """Przenosi plakaty nagrań do katalogu publicznego w WebP. Zwraca liczbę braków."""
     braki = 0
     for zrodlo_kat, cel_kat in PLAKATY_KATALOGU:
-        katalog = MARKA / zrodlo_kat
+        katalog = MEDIA / zrodlo_kat
         if not katalog.is_dir():
             # Bez pakietu źródłowego liczy się to, co leży w `public`.
             if (PUBLIC / cel_kat).is_dir():
@@ -358,7 +417,7 @@ def zajawka_lekka() -> int:
     braki = 0
     for zrodlo_filmu, nazwa in ZAJAWKI:
         for rozszerzenie in ("webm", "mp4"):
-            zrodlo = MARKA / f"{zrodlo_filmu}.{rozszerzenie}"
+            zrodlo = MEDIA / f"{zrodlo_filmu}.{rozszerzenie}"
             cel = PUBLIC / f"film/{nazwa}.{rozszerzenie}"
             if not zrodlo.is_file():
                 if not cel.is_file():
@@ -426,7 +485,7 @@ def katalog_ruchu() -> int:
     """Przenosi katalog nagrań i wypisuje spis do `frontend/src/media`. Zwraca liczbę braków."""
     braki = 0
     for zrodlo_kat, cel_kat, rozszerzenia in KATALOGI:
-        katalog = MARKA / zrodlo_kat
+        katalog = MEDIA / zrodlo_kat
         if not katalog.is_dir():
             # Jak wyżej: bez pakietu źródłowego liczy się to, co już leży w `public`.
             if (PUBLIC / cel_kat).is_dir():
@@ -444,7 +503,7 @@ def katalog_ruchu() -> int:
 
     # Napisy filmów są w SRT; przeglądarka czyta WebVTT.
     for katalog_napisow in NAPISY_FILMU_Z_SRT:
-        zrodlo_napisow = MARKA / katalog_napisow
+        zrodlo_napisow = MEDIA / katalog_napisow
         if not zrodlo_napisow.is_dir():
             continue
         for plik in sorted(zrodlo_napisow.glob("*.srt")):
@@ -569,16 +628,22 @@ def katalog_ruchu() -> int:
     return braki
 
 
-def main() -> int:
-    braki = 0
-    for zrodlo, cel in PLIKI:
-        if not kopiuj(MARKA / zrodlo, PUBLIC / cel):
-            braki += 1
+def main(argumenty: list[str] | None = None) -> int:
+    argumenty = sys.argv[1:] if argumenty is None else argumenty
+    media_opcjonalne = "--media-opcjonalne" in argumenty or os.environ.get("NEXUS_MEDIA_OPCJONALNE") == "1"
+    braki_wymagane = 0
+    braki = 0  # media
+    for sciezka, cel in PLIKI:
+        if not kopiuj(zrodlo(sciezka), PUBLIC / cel):
+            if wymagane(sciezka):
+                braki_wymagane += 1
+            else:
+                braki += 1
 
-    for zrodlo, cel in NAPISY:
-        plik = MARKA / zrodlo
+    for zrodlo_napisow, cel in NAPISY:
+        plik = MEDIA / zrodlo_napisow
         if not plik.is_file():
-            print(f"brak źródła: {zrodlo}", file=sys.stderr)
+            print(f"brak źródła: {zrodlo_napisow}", file=sys.stderr)
             braki += 1
             continue
         docelowy = PUBLIC / cel
@@ -596,10 +661,10 @@ def main() -> int:
             print(f"brak Pillow — nie da się odtworzyć zrzutów: {', '.join(brakujace)}", file=sys.stderr)
             braki += len(brakujace)
     else:
-        for zrodlo, cel, rozmiar in ZRZUTY:
-            plik = MARKA / zrodlo
+        for zrodlo_zrzutu, cel, rozmiar in ZRZUTY:
+            plik = MEDIA / zrodlo_zrzutu
             if not plik.is_file():
-                print(f"brak źródła: {zrodlo}", file=sys.stderr)
+                print(f"brak źródła: {zrodlo_zrzutu}", file=sys.stderr)
                 braki += 1
                 continue
             docelowy = PUBLIC / cel
@@ -609,9 +674,9 @@ def main() -> int:
 
     # Plakaty obu filmów także w WebP: to one idą na stronę produktu. PNG zostaje jako
     # zapas na wypadek maszyny bez przelicznika (brak Pillow i ffmpeg).
-    na_webp(MARKA / "promocja/film/okladki/okladka-1280x720.png", PUBLIC / "film/okladka.webp")
+    na_webp(MEDIA / "promocja/film/okladki/okladka-1280x720.png", PUBLIC / "film/okladka.webp")
     na_webp(
-        MARKA / "promocja/film-praca/okladki/okladka-praca-1280x720.png",
+        MEDIA / "promocja/film-praca/okladki/okladka-praca-1280x720.png",
         PUBLIC / "film/okladka-praca.webp",
     )
 
@@ -626,10 +691,20 @@ def main() -> int:
         zapisz_gdy_inny(REPO / "frontend" / "src" / "tokens.css", naglowek + tokeny.read_text(encoding="utf-8"))
     else:
         print("brak design-tokens/dist/tokens.css", file=sys.stderr)
-        braki += 1
+        braki_wymagane += 1
 
-    print(f"zasoby: {len(PLIKI) + len(NAPISY) + 1 - braki} gotowych, {braki} braków")
-    return 1 if braki else 0
+    gotowe = len(PLIKI) + len(NAPISY) + 1 - braki_wymagane - braki
+    print(
+        f"zasoby: {gotowe} gotowych, braków wymaganych: {braki_wymagane}, brakujących mediów: {braki}"
+        + (" (media opcjonalne)" if media_opcjonalne and braki else "")
+    )
+    if braki_wymagane:
+        print(
+            "brak wymaganych źródeł marki (marka/ w repozytorium) — interfejs wyglądałby inaczej",
+            file=sys.stderr,
+        )
+        return 1
+    return 1 if braki and not media_opcjonalne else 0
 
 
 if __name__ == "__main__":

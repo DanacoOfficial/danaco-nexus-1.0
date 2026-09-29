@@ -61,12 +61,17 @@ niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadny
 
 `kopia-budowy.sh` pobiera `origin`, zakłada kopię roboczą (`git worktree`, odłączony HEAD,
 domyślnie `origin/main`; `--ref` wskazuje inny commit, `--katalog` inne miejsce niż
-`.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje: `.venv` i pakiety marki
-`marka/` drzewa głównego. Zależności interfejsu kopia dostaje własne, z `npm ci` (niżej,
-„Zależności interfejsu”). `--usun <kopia>` usuwa wyłącznie kopię z odłączonym HEAD — nigdy
-drzewa głównego ani kopii z gałęzią. Po budowie
-kopia waży ok. pół gigabajta (`zasoby.py` kopiuje nagrania z `marka/` do `frontend/public`),
-więc usuwa się ją zaraz po promocji, a nie zostawia w `.tmp/`.
+`.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje: `.venv` drzewa głównego.
+Lekkie źródła marki (`marka/`: kod ekranu ładowania i teł, kroje, znak, ikony PWA, kod ruchu,
+dokumenty systemu projektowego) kopia ma z gita (Z61); media pakietów marki (nagrania, plakaty,
+grafiki teł) `frontend/scripts/zasoby.py` bierze z `marka/` drzewa głównego — wskazuje je wspólny
+katalog `.git` (albo `NEXUS_MARKA_MEDIA`). Brak źródła wymaganego przerywa budowę zawsze, brak
+mediów — poza trybem `--media-opcjonalne` (`NEXUS_MEDIA_OPCJONALNE=1`, świeży klon bez pakietów
+marki). Zależności interfejsu kopia dostaje własne, z `npm ci` (niżej, „Zależności interfejsu”).
+`--usun <kopia>` usuwa wyłącznie kopię z odłączonym HEAD — nigdy drzewa głównego ani kopii
+z gałęzią. Po budowie kopia waży ok. pół gigabajta (`zasoby.py` wstawia nagrania do
+`frontend/public` dowiązaniami twardymi, a budowa kopiuje je do `dist`), więc usuwa się ją zaraz
+po promocji, a nie zostawia w `.tmp/`.
 
 Budowa z kopii dzieli z drzewem głównym blokadę bramki i dzienniki (`korzen_wspolny`
 w `uklad.sh`): dwa przebiegi testów naraz się zakleszczają, a dziennik ma przeżyć usunięcie
@@ -165,9 +170,10 @@ Wydanie zabiera ze sobą **źródła klientów** (`zrodla/`): `frontend/src`, `f
 pliki konfiguracyjne budowy, `desktop/src`, `extension` i `android/scripts`. Do 21 września
 artefakt miał `frontend/dist` bez map źródeł i nie dawało się z niego odtworzyć tego, z czego
 powstał; kopia zapasowa serwera obejmuje dane użytkowników, nie repozytorium. Koszt jest
-niewielki (`frontend/src` 2,4 MB, reszta poniżej 0,4 MB), a wydanie przestaje być ślepą
-kopią. Poza wydaniem zostają `marka/landing/` (395 MB) i `marka/motion/` (114 MB) — to materiały
-źródłowe, a ich wynik jest już w `frontend/dist`. Poza wydaniem zostają też pliki zmiennych
+niewielki (`frontend/src` 2,4 MB, lekkie źródła marki z gita ok. 1,6 MB, reszta poniżej 0,4 MB),
+a wydanie przestaje być ślepą kopią. Ze źródeł marki wydanie bierze tylko pliki śledzone przez gita
+(`git ls-files marka`, Z61) — rendery i nagrania pakietów marki to materiały, a ich wynik jest już
+w `frontend/dist`. Poza wydaniem zostają też pliki zmiennych
 etapów: jednostki czytają je z `aplikacja/<etap>/konfiguracja/`, nie z wydania, a wydanie nie ma
 nosić konfiguracji etapów (w repozytorium są tylko wzory `*.env.example`).
 
