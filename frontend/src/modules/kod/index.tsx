@@ -248,8 +248,8 @@ function Changes({ project, version }: { project: string; version: number }) {
   }, [project, selected, version]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-      <div className="max-h-48 shrink-0 overflow-y-auto border-b border-line p-2 md:max-h-none md:w-64 md:border-r md:border-b-0">
+    <div className="flex min-h-0 flex-1 flex-col @[38rem]/glowna:flex-row">
+      <div className="max-h-48 shrink-0 overflow-y-auto border-b border-line p-2 @[38rem]/glowna:max-h-none @[38rem]/glowna:w-64 @[38rem]/glowna:border-r @[38rem]/glowna:border-b-0">
         <p className="px-2 pb-2 text-xs text-muted">
           Gałąź: <span className="font-mono">{branch || "–"}</span> · zmian: {changes.length}
         </p>
@@ -311,8 +311,8 @@ function History({ project, version }: { project: string; version: number }) {
   }, [project, selected]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-      <ol className="max-h-56 shrink-0 overflow-y-auto border-b border-line p-2 md:max-h-none md:w-80 md:border-r md:border-b-0">
+    <div className="flex min-h-0 flex-1 flex-col @[38rem]/glowna:flex-row">
+      <ol className="max-h-56 shrink-0 overflow-y-auto border-b border-line p-2 @[38rem]/glowna:max-h-none @[38rem]/glowna:w-80 @[38rem]/glowna:border-r @[38rem]/glowna:border-b-0">
         {commits.length === 0 && <li className="px-2 text-sm text-muted">Brak commitów.</li>}
         {commits.map((commit) => (
           <li key={commit.hash}>
@@ -490,8 +490,9 @@ export function KodPage({ openConversation }: ModulePageProps) {
   const activeTab: Tab = wide && tab === "sesja" ? "pliki" : tab;
 
   return (
-    <div ref={korzen} className="flex h-full min-h-0 w-full flex-col lg:flex-row">
-      <aside className="shrink-0 border-b border-line p-3 lg:w-60 lg:overflow-y-auto lg:border-r lg:border-b-0">
+    <div ref={korzen} className="@container/kod h-full min-h-0 w-full">
+    <div className="flex h-full min-h-0 w-full flex-col @4xl/kod:flex-row">
+      <aside className="shrink-0 border-b border-line p-3 @4xl/kod:w-60 @4xl/kod:overflow-y-auto @4xl/kod:border-r @4xl/kod:border-b-0">
         {/* Nagłówek nosi nazwę modułu, taką samą jak jego etykieta w pasku i w Ustawieniach;
           lista pod nim ma własny podpis „Projekty”. */}
         <div className="mb-2 flex items-center gap-2">
@@ -516,7 +517,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
           />
         )}
         <h2 className="mt-2 text-xs font-medium text-muted">Projekty</h2>
-        <ul className="mt-1 flex gap-1 overflow-x-auto lg:block lg:space-y-0.5" aria-label="Projekty">
+        <ul className="mt-1 flex gap-1 overflow-x-auto @4xl/kod:block @4xl/kod:space-y-0.5" aria-label="Projekty">
           {projects.map((project) => (
             <li key={project.name} className="shrink-0">
               <button
@@ -555,7 +556,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
                 )}
               </div>
               <div
-                className="order-last flex max-w-full basis-full gap-1 overflow-x-auto @2xl/glowna:order-none @2xl/glowna:basis-auto"
+                className="order-last flex max-w-full basis-full gap-1 overflow-x-auto @[38rem]/glowna:order-none @[38rem]/glowna:basis-auto"
                 role="tablist"
                 aria-label="Widoki projektu"
               >
@@ -634,13 +635,13 @@ export function KodPage({ openConversation }: ModulePageProps) {
               </p>
             )}
             {activeTab === "pliki" && (
-              <div className="flex min-h-0 flex-1 flex-col @2xl/glowna:flex-row">
+              <div className="flex min-h-0 flex-1 flex-col @[38rem]/glowna:flex-row">
                 {/* Drzewo stoi obok podglądu tylko wtedy, gdy kolumna jest dość szeroka;
                     w węższej zwija się do szuflady otwieranej przyciskiem. */}
-                <div className="hidden shrink-0 overflow-hidden border-r border-line @2xl/glowna:flex @2xl/glowna:w-64 @2xl/glowna:flex-col">
+                <div className="hidden shrink-0 overflow-hidden border-r border-line @[38rem]/glowna:flex @[38rem]/glowna:w-64 @[38rem]/glowna:flex-col">
                   <Tree key={current} project={current} version={version} selected={file?.path ?? ""} onSelect={(path) => void openFile(path)} />
                 </div>
-                <div className="flex items-center border-b border-line px-3 py-1.5 @2xl/glowna:hidden">
+                <div className="flex items-center border-b border-line px-3 py-1.5 @[38rem]/glowna:hidden">
                   <Button size="sm" variant="secondary" onClick={() => setSzuflada(true)} aria-haspopup="dialog">
                     Drzewo plików
                   </Button>
@@ -759,6 +760,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
           </div>
         </section>
       )}
+    </div>
     </div>
   );
 }
