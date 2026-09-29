@@ -532,7 +532,7 @@ export const PYTANIA = [
   {
     pytanie: "Co Nexus może zrobić na moim komputerze?",
     odpowiedz:
-      "Tyle, ile mu pozwolisz — i dopiero wtedy, gdy sam włączysz połączenie z komputerem. Agent znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które zmienia system, wstrzymuje się i czeka na Twoją zgodę. Dopóki połączenia nie włączysz, Twój komputer pozostaje poza zasięgiem.",
+      "Tyle, ile mu pozwolisz — i dopiero wtedy, gdy włączysz połączenie z komputerem. Agent znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które zmienia system, wstrzymuje się i czeka na Twoją zgodę. Dopóki połączenia nie włączysz, Twój komputer pozostaje poza zasięgiem.",
   },
   {
     pytanie: "Czy Nexus zbuduje stronę internetową?",

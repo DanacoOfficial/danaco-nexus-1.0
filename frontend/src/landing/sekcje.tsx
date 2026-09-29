@@ -486,7 +486,7 @@ export function SekcjaZaufanie() {
       <Naglowek
         nad="Zaufanie"
         tytul="Liczby, które sprawdzisz w aplikacji."
-        akapit="Każda liczba niżej pochodzi z działającej usługi. Sprawdzisz ją sam pod /wyprobuj, bez zakładania konta."
+        akapit="Każda liczba niżej pochodzi z działającej usługi. Sprawdzisz ją pod /wyprobuj, bez zakładania konta."
         srodek
       />
       {/* Liczby odliczają się od zera przy wejściu w widok (`Licznik`). */}
@@ -676,7 +676,7 @@ export function SekcjaPytania() {
           <Naglowek
             nad="Pytania"
             tytul="Najczęstsze pytania."
-            akapit="Krótkie odpowiedzi o plikach, prywatności, cenach i instalacji — opisują to, co Nexus robi dziś, a nie plany na przyszłość. Jeśli czegoś tu brakuje, sprawdź to sam pod /wyprobuj albo napisz do nas."
+            akapit="Krótkie odpowiedzi o plikach, prywatności, cenach i instalacji — opisują to, co Nexus robi dziś, a nie plany na przyszłość. Jeśli czegoś tu brakuje, sprawdź to pod /wyprobuj albo napisz do nas."
           />
           {przycisk("mt-8 hidden lg:inline-flex")}
           <p className="mt-6 text-sm text-muted">
