@@ -118,8 +118,9 @@
     .hero-fakt:hover {
       transform: translateY(-3px);
     }
+    /* Ikony kapsuł są różne (plik, klucz, chmura) — obrót o 90° przewracałby je; zostaje powiększenie. */
     .hero-fakt:hover .hero-fakt-ikona {
-      transform: rotate(90deg) scale(1.15);
+      transform: scale(1.2);
     }
     .krok-karta:hover .krok-numer {
       transform: scale(1.1);
