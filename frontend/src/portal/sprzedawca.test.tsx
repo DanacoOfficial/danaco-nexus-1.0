@@ -11,7 +11,10 @@ import {
   SPRZEDAWCA,
   wierszRejestrowy,
   wierszSprzedawcy,
+  zdanieRejestrowe,
 } from "./sprzedawca";
+import { ADMINISTRATOR, POLITYKA_PRYWATNOSCI, REGULAMIN } from "./tresc-prawna";
+import zrodloTresciPrawnej from "./tresc-prawna.ts?raw";
 import { Stopka as StopkaStronyProduktu } from "../landing/Landing";
 import { Kontakt } from "./strony/Kontakt";
 import { DostawcaNawigacji } from "./ui";
@@ -58,6 +61,33 @@ describe("dane sprzedawcy", () => {
     expect(oznaczeniaRejestrowe(pelne).slice(3)).toEqual(["Sąd Rejonowy (przykład)", "kapitał zakładowy 5000 zł"]);
     expect(wierszRejestrowy()).not.toContain("Sąd");
     expect(wierszRejestrowy()).not.toContain("kapitał");
+  });
+});
+
+describe("dane sprzedawcy w dokumentach prawnych", () => {
+  it("są tym samym zdaniem co w sprzedawca.ts", () => {
+    expect(ADMINISTRATOR.nazwa).toBe(SPRZEDAWCA.nazwa);
+    expect(ADMINISTRATOR.poczta).toBe(SPRZEDAWCA.poczta);
+    expect(ADMINISTRATOR.daneRejestrowe).toBe(zdanieRejestrowe());
+  });
+
+  it("stoją w regulaminie i w polityce prywatności zaraz po nazwie spółki", () => {
+    for (const tresc of [REGULAMIN.sekcje[0].tresc, POLITYKA_PRYWATNOSCI.sekcje[0].tresc]) {
+      sprawdzDane(zwykle(tresc));
+    }
+  });
+
+  it("plik treści prawnych nie ma importów — witryna wczytuje go w izolacji", () => {
+    // narzedzia/przenies-tresc-prawna.mjs w repozytorium witryny wyciąga z gita sam ten plik.
+    expect(zrodloTresciPrawnej).not.toMatch(/^\s*import\s/m);
+  });
+
+  it("dopisuje sąd rejestrowy i kapitał w zdaniu rejestrowym, gdy są znane", () => {
+    const zdanie = zwykle(
+      zdanieRejestrowe({ ...SPRZEDAWCA, sadRejestrowy: "Sąd Rejonowy (przykład)", kapitalZakladowy: "5000 zł" }),
+    );
+    expect(zdanie).toContain("Krajowego Rejestru Sądowego prowadzonego przez Sąd Rejonowy (przykład), pod numerem");
+    expect(zdanie).toMatch(/kapitał zakładowy 5000 zł\.$/);
   });
 });
 
