@@ -25,7 +25,9 @@
 danaco-nexus.pl {
 	import danaco-nexus-naglowki
 	# Ekrany za logowaniem, pobieranie i API poza indeksem; strona produktu („/”) indeksowana.
-	@zamkniete path /api/* /zaloguj* /c/* /m/* /pobierz/* /share-target
+	# Portal: wyszukiwarka, konto i panele (klienta i administratora) też — aplikacja podaje ten sam
+	# nagłówek, a tu jest drugą warstwą (audyt SEO 29.09.2026, 5.10).
+	@zamkniete path /api/* /zaloguj* /czat* /c/* /m/* /pobierz/* /share-target /portal/szukaj* /portal/konto* /portal/panel* /portal/admin*
 	header @zamkniete X-Robots-Tag "noindex, nofollow"
 	encode zstd gzip
 	request_body {
@@ -144,6 +146,13 @@ api.danaco-nexus.pl {
 	handle {
 		redir https://danaco-nexus.pl{uri} permanent
 	}
+}
+
+# http://api wprost na domenę główną — bez tego bloku Caddy najpierw podnosił http://api do https://api (308),
+# potem przekierowywał na domenę główną (301): dwa skoki zamiast jednego (audyt SEO 29.09.2026, 5.10).
+http://api.danaco-nexus.pl {
+	header -Server
+	redir https://danaco-nexus.pl{uri} permanent
 }
 
 www.danaco-nexus.pl {
