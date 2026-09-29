@@ -8,7 +8,7 @@ Valkey produkcji (baza 2) i klucza Qdranta produkcji. Po oddzieleniu:
 |---|---|---|
 | konto systemowe usług przedsionka | `danaco-nexus` | `danaco-nexus-test` (bez grupy `danaco-nexus` — katalogi produkcji 770 dawałyby pełny dostęp) |
 | baza | `nexus_przedsionek` rolą `danaco-nexus` (SUPERUSER) przez gniazdo w `produkcja/dane/run` | rola `nexus_test_app` (właściciel bazy, bez SUPERUSER, `pg_hba` tylko `nexus_przedsionek`, mapa pg_ident `przedsionek`) przez `/run/danaco-nexus-gniazda` (0750, grupa `danaco-nexus-gniazda`) |
-| Valkey | Valkey produkcji, baza 2 | osobna instancja `danaco-nexus-valkey-przedsionek` na koncie przedsionka, gniazdo `przedsionek/dane/run/valkey.sock` (700), jedna baza, bez zapisu na dysk |
+| Valkey | Valkey produkcji, baza 2 | osobna instancja `danaco-nexus-valkey-przedsionek` na koncie przedsionka, gniazdo `przedsionek/dane/run/valkey.sock` (700), jedna baza, bez zapisu na dysk. Wariant planu — użytkownik ACL z `db=2` we wspólnym Valkey — działa w Valkey 9.1.2 (inna baza i `FLUSHALL` → `NOPERM`), ale wymaga hasła dla domyślnego użytkownika produkcji (dziś dostęp do gniazda = pełny dostęp) i sekretu w `NEXUS_REDIS_URL` produkcji |
 | Qdrant | klucz administratora produkcji | token JWT z `rw` wyłącznie do `nexus_przedsionek` i `nexus_przedsionek_demo` (kolekcja produkcji → 403); `jwt_rbac: true` |
 | konto silnika (Claude) | kopia tokenu produkcji | według decyzji D16: osobne konto albo świadomie wspólne (zapis decyzji) |
 | kopia zapasowa | czyta konfigurację przedsionka jako właściciel | `setfacl -R -m u:danaco-nexus:rX` przed każdym przebiegiem (`KOPIA_ACL_PRZEDSIONKA=tak`) |
