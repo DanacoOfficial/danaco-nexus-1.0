@@ -44,6 +44,34 @@ def _szablony() -> list[Path]:
     return sorted((SYSTEMD / "szablony").glob("*.szablon"))
 
 
+def _zaleznosci(jednostka: str) -> dict[str, set[str]]:
+    """Jednostki z wierszy After=, Wants= i Requires= (wszystkie wystąpienia)."""
+    wynik: dict[str, set[str]] = {"After": set(), "Wants": set(), "Requires": set()}
+    for wiersz in jednostka.splitlines():
+        klucz, _, wartosc = wiersz.partition("=")
+        if klucz in wynik:
+            wynik[klucz].update(wartosc.split())
+    return wynik
+
+
+def test_aplikacja_startuje_po_valkey(tmp_path: Path) -> None:
+    """Z55: API, worker i przedsionek potrzebują Valkey (kolejka, zdarzenia) — przy zimnym starcie
+    nie mogą wstać przed nim ani bez niego. Przed przełączeniem Z30 przedsionek korzysta z Valkey
+    produkcji."""
+    wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
+    assert wynik.returncode == 0, wynik.stderr
+    for nazwa in (
+        "danaco-nexus-api.service",
+        "danaco-nexus-worker.service",
+        "danaco-nexus-przedsionek.service",
+        "danaco-nexus-worker-przedsionek.service",
+    ):
+        zaleznosci = _zaleznosci((tmp_path / nazwa).read_text(encoding="utf-8"))
+        assert "danaco-nexus-valkey.service" in zaleznosci["Wants"] & zaleznosci["After"], nazwa
+        # Wants, nie Requires: restart Valkey nie może zabierać ze sobą API ani zadań w toku.
+        assert "danaco-nexus-valkey.service" not in zaleznosci["Requires"], nazwa
+
+
 def test_bez_ukladu_starego_serwera() -> None:
     """Z79: gotowe jednostki starego serwera (danaco-server, konto danaco-serwis) nie wracają do repozytorium.
 
@@ -379,6 +407,7 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
         ("PRZEDSIONEK_GNIAZDA", "/run/danaco-nexus-gniazda"),
         ("GNIAZDA_WSPOLNE", "/run/danaco-nexus-gniazda"),
         ("KOPIA_ACL_PRZEDSIONKA", "tak"),
+        ("PRZEDSIONEK_VALKEY", "danaco-nexus-valkey-przedsionek.service"),
     ):
         tekst = re.sub(rf"^{nazwa}=.*$", f"{nazwa}={wartosc}", tekst, flags=re.MULTILINE)
     wartosci = tmp_path / "wartosci.env"
@@ -396,6 +425,10 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
         assert "User=danaco-nexus-test" in wiersze and "Group=danaco-nexus-test" in wiersze, nazwa
         # Poza wpisem dokumentacji żaden wiersz nie wskazuje katalogów produkcji.
         assert not [w for w in wiersze if PRODUKCJA in w and not w.startswith("Documentation=")], nazwa
+    for nazwa in ("danaco-nexus-przedsionek.service", "danaco-nexus-worker-przedsionek.service"):
+        zaleznosci = _zaleznosci(jednostki[nazwa])
+        assert "danaco-nexus-valkey-przedsionek.service" in zaleznosci["Wants"] & zaleznosci["After"], nazwa
+        assert "danaco-nexus-valkey.service" not in zaleznosci["Wants"] | zaleznosci["After"], nazwa
     assert _zapis(jednostki["danaco-nexus-przedsionek.service"]) == {
         f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi", "/run/danaco-nexus-gniazda"
     }

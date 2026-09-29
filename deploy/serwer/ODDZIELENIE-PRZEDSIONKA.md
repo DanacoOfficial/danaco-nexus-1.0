@@ -35,7 +35,8 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
 2. **Wartości serwera** (commit w repozytorium): `deploy/serwer/wartosci-ns341156.env` —
    `PRZEDSIONEK_UZYTKOWNIK=danaco-nexus-test`, `PRZEDSIONEK_GRUPA=danaco-nexus-test`,
    `PRZEDSIONEK_GNIAZDA=/run/danaco-nexus-gniazda`, `GNIAZDA_WSPOLNE=/run/danaco-nexus-gniazda`,
-   `KOPIA_ACL_PRZEDSIONKA=tak`; `deploy/serwer/wartosci/ns341156.txt` — `QDRANT_JWT_RBAC=true`.
+   `KOPIA_ACL_PRZEDSIONKA=tak`, `PRZEDSIONEK_VALKEY=danaco-nexus-valkey-przedsionek.service`;
+   `deploy/serwer/wartosci/ns341156.txt` — `QDRANT_JWT_RBAC=true`.
 3. **PostgreSQL:** render `pg_hba.conf` i `pg_ident.conf` (jak w Z29), jednostka `danaco-nexus-postgres`
    (drugi katalog gniazd), `daemon-reload`, `systemctl restart danaco-nexus-postgres`
    (sprawdzenie: `ls -l /run/danaco-nexus-gniazda/.s.PGSQL.5433`), potem jako `danaco-nexus`:
