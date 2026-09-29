@@ -150,7 +150,9 @@ export function PokazInstalacji() {
             className="pokaz__sterowanie"
           >
             {wstrzymany ? <PlayIcon size={14} /> : <PauseIcon size={14} />}
-            {wstrzymany ? "Wznów pokaz" : "Wstrzymaj pokaz"}
+            <span className="pokaz__sterowanie-napis">
+              {wstrzymany ? "Wznów pokaz" : "Wstrzymaj pokaz"}
+            </span>
           </button>
         )}
       </div>

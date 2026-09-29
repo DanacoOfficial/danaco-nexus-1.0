@@ -543,11 +543,12 @@ export function SekcjaZaufanie() {
           // Kafel stoi od razu, a odsłania się jego treść: `<dl>` dopuszcza wokół pary dt/dd tylko
           // jeden `<div>`, a klasa odsłaniania na tym samym elemencie co `landing-karta` przejmuje
           // przejście i uniesienie pod kursorem szło z opóźnieniem kaskady.
-          <div key={podpis} className="landing-karta group overflow-hidden p-7 text-center">
-            <span
-              aria-hidden="true"
-              className="aurora-tlo pointer-events-none absolute inset-x-6 top-0 h-px opacity-0 transition-opacity duration-(--duration-base) group-hover:opacity-100"
-            />
+          // Poświata w Aurorze na górnej krawędzi pod kursorem — jako `::before`, bo w `<dl>`
+          // wewnątrz `<div>` mogą stać wyłącznie dt i dd.
+          <div
+            key={podpis}
+            className="landing-karta group overflow-hidden p-7 text-center before:pointer-events-none before:absolute before:inset-x-6 before:top-0 before:h-px before:bg-(--color-brand-aurora) before:opacity-0 before:transition-opacity before:duration-(--duration-base) before:content-[''] hover:before:opacity-100"
+          >
             <dt
               className="ui-ujawnij font-heading text-4xl font-bold tracking-tighter tabular-nums md:text-5xl"
               data-widoczny={widoczne ? "true" : "false"}

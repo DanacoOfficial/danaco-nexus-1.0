@@ -451,11 +451,12 @@
   animation-timing-function: var(--easing-linear);
   animation-delay: calc(var(--pokaz-czas) * (var(--etap) - 4) / 4);
 }
-/* Wstrzymanie w rogu sceny, jak w pokazie aplikacji w hero. */
+/* Wstrzymanie w lewym dolnym rogu sceny — tam kadr jest pusty (dok stoi pośrodku).
+   Na telefonie zostaje sama ikona: pełny napis wchodził na dok. Nazwę dostępną daje `aria-label`. */
 .pokaz__sterowanie {
   position: absolute;
-  right: 0.75rem;
-  top: 0.75rem;
+  left: 0.75rem;
+  bottom: 0.75rem;
   z-index: 1;
   background: color-mix(in srgb, var(--app) 85%, transparent);
   backdrop-filter: blur(var(--blur-sm));
@@ -471,6 +472,16 @@
   transition:
     color var(--duration-fast) var(--easing-standard),
     border-color var(--duration-fast) var(--easing-standard);
+}
+@media (max-width: 39.99rem) {
+  .pokaz__sterowanie {
+    width: 2rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .pokaz__sterowanie-napis {
+    display: none;
+  }
 }
 .pokaz__sterowanie:hover,
 .pokaz__sterowanie:focus-visible {
