@@ -16,7 +16,7 @@ function KrokNarzedzia({ label, detail }: { label: string; detail: string }) {
 
 export function HeroMock() {
   return (
-    <div className="relative mx-auto w-full max-w-[1040px]" aria-hidden="true">
+    <div className="scena-hero relative w-full" aria-hidden="true">
       {/* Okno aplikacji (PWA): pasek tytułu bez paska adresu. */}
       <div className="overflow-hidden rounded-xl border border-line-strong bg-app shadow-[var(--shadow-floating)] md:rounded-2xl">
         <div className="titlebar-drag flex h-[38px] items-center gap-2 border-b border-line bg-side px-4">

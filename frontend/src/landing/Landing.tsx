@@ -3,7 +3,7 @@
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Logo, Logotype } from "../components/icons";
+import { Logo, Logotype, SparkIcon } from "../components/icons";
 import { ArrowRightIcon } from "../shell/icons";
 import { ScenaHero } from "./ScenaHero";
 import { InstallSection, PrzyciskInstalacji } from "./InstallSection";
@@ -30,6 +30,7 @@ import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
 import { useTypografia } from "../typografia";
+import "./wstep.css";
 
 const STOPKA = [
   {
@@ -318,7 +319,7 @@ function Hero() {
       id="top"
       ref={sekcja}
       data-widoczny={widoczna ? "true" : "false"}
-      className="landing-tlo hero-tlo hero-wejscie relative pt-36 pb-24 md:pt-48 md:pb-32"
+      className="landing-tlo hero-tlo hero-wejscie relative pt-36 pb-16 md:pt-52 md:pb-20"
     >
       {/* Zorza gra pełnym światłem; kontrast tekstu trzyma własna poświata kolumny treści
           (`.hero-tresc`), a nie przygaszanie całego tła. Wcześniej cały pierwszy ekran był
@@ -334,11 +335,11 @@ function Hero() {
           Rozmowa głosowa po polsku
           <ArrowRightIcon size={14} />
         </a>
-        <h1 className="mt-8 font-heading text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.02] font-bold tracking-tighter text-balance">
+        <h1 className="mt-10 font-heading text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.02] font-bold tracking-tighter text-balance">
           <Kaskada tekst="Powiedz, co zrobić." krok={1} /> <Kaskada tekst="Odbierz gotowe." krok={4} className="aurora-tekst" />
         </h1>
         <p
-          className="wejscie mx-auto mt-7 max-w-(--container-prose) text-lg leading-relaxed text-muted text-pretty"
+          className="wejscie mx-auto mt-9 w-full text-lg leading-relaxed text-muted text-pretty"
           style={{ "--opoznienie": opoznienieKroku(6) } as React.CSSProperties}
         >
           {/* Na telefonie pełne wyliczenie zajmowało dziewięć wierszy i spychało przyciski
@@ -352,7 +353,7 @@ function Hero() {
           przestrzeni w chmurze.
         </p>
         <div
-          className="wejscie mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
+          className="wejscie mt-11 flex flex-col items-center justify-center gap-3 sm:flex-row"
           style={{ "--opoznienie": opoznienieKroku(7) } as React.CSSProperties}
         >
           <PrzyciskInstalacji />
@@ -375,18 +376,21 @@ function Hero() {
           </a>{" "}
           <span className="text-subtle">— otwiera się pełna aplikacja na koncie próbnym</span>
         </p>
+        {/* Pięć kapsuł stoi w jednym wierszu na całą szerokość pasma (od logo do przycisku
+          instalacji). Węższe okno (poniżej 1280 px) i telefon zawijają je do kolejnych wierszy. */}
         <ul
-          className="wejscie mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-subtle"
+          className="wejscie mt-12 flex w-full flex-wrap items-stretch justify-center gap-2 text-sm text-muted xl:flex-nowrap"
           style={{ "--opoznienie": opoznienieKroku(8) } as React.CSSProperties}
         >
           {HERO_FAKTY.map((fakt) => (
-            <li key={fakt} className="rounded-full border border-line-strong bg-raised/50 px-3 py-1 backdrop-blur">
+            <li key={fakt} className="hero-fakt whitespace-nowrap xl:flex-auto">
+              <SparkIcon size={14} className="hero-fakt-ikona shrink-0 text-accent" />
               {fakt}
             </li>
           ))}
         </ul>
       </div>
-      <div className="wejscie mt-16 md:mt-20" style={{ "--opoznienie": opoznienieKroku(9) } as React.CSSProperties}>
+      <div className={`${PASMO} wejscie mt-16 md:mt-24`} style={{ "--opoznienie": opoznienieKroku(9) } as React.CSSProperties}>
         <ScenaHero />
       </div>
     </section>

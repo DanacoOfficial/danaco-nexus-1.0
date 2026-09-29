@@ -3,7 +3,7 @@
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronIcon, PauseIcon, PlayIcon, PlusIcon, SparkIcon, ToolIcon } from "../components/icons";
+import { CheckIcon, ChevronIcon, PlusIcon, SparkIcon, ToolIcon } from "../components/icons";
 import { ArrowRightIcon, DocumentIcon, LockIcon, PhoneIcon, ShieldIcon, WindowsIcon } from "../shell/icons";
 import {
   FILMY,
@@ -98,62 +98,65 @@ export function Naglowek({
   srodek?: boolean;
 }) {
   return (
-    <div className={srodek ? "mx-auto max-w-(--container-prose) text-center" : "max-w-(--container-prose)"}>
-      <p className="text-xs font-semibold tracking-[0.08em] text-accent uppercase">{nad}</p>
-      <h2 className="mt-4 font-heading text-3xl leading-tight font-bold tracking-tighter text-balance md:text-5xl">{tytul}</h2>
-      {akapit && <p className="mt-5 text-lg leading-relaxed text-muted text-pretty">{akapit}</p>}
+    // Nagłówek zajmuje całe pasmo — od lewej krawędzi logo do prawej krawędzi przycisku
+    // instalacji. Dawniej trzymała go kolumna `--container-prose`, więc opis sekcji łamał się
+    // w pięć, sześć wierszy pośrodku pustej szerokości. Teraz ten sam opis mieści się w dwóch,
+    // trzech wierszach. Wejście nagłówka to czysty CSS (`.naglowek-sekcji`), który bez JS
+    // kończy na stanie widocznym — nagłówek i opis czyta wyszukiwarka.
+    <div className={`naglowek-sekcji w-full ${srodek ? "text-center" : ""}`}>
+      <p
+        className={`inline-flex items-center gap-3 text-xs font-semibold tracking-[0.08em] text-accent uppercase ${srodek ? "justify-center" : ""}`}
+      >
+        <span aria-hidden="true" className="naglowek-kreska h-px w-8 bg-current" />
+        {nad}
+        {srodek && <span aria-hidden="true" className="naglowek-kreska h-px w-8 bg-current" />}
+      </p>
+      <h2 className="mt-4 font-heading text-3xl leading-tight font-bold tracking-tighter text-balance md:text-5xl lg:text-6xl">{tytul}</h2>
+      {akapit && <p className="mt-6 text-lg leading-relaxed text-muted text-pretty md:text-xl">{akapit}</p>}
     </div>
   );
 }
 
-/** Pasek „Powiedz to własnymi słowami” — dwa tory kapsuł w przeciwnych kierunkach. */
+/** Pasek „Powiedz to własnymi słowami” — przykładowe polecenia w pasmie strony.
+ *
+ * Dawniej dwa tory kapsuł przesuwały się w pętli na całą szerokość okna: treść uciekała
+ * spod oka, zdania ucinała krawędź ekranu, a ruch ciągły wymagał przycisku wstrzymania.
+ * Teraz te same osiemnaście zdań stoi w siatce o szerokości paska nawigacji, wchodzi
+ * kaskadą przy pierwszym pokazaniu i odpowiada na kursor. Ruchu ciągłego nie ma, więc
+ * nie ma też czego wstrzymywać (WCAG 2.2.2 nie dotyczy).
+ */
 export function PasekZdan() {
-  // Czas przesuwu liczony z tokenu ruchu ciągłego; drugi tor jest wolniejszy, żeby tory nie szły równo.
-  const tory = [
-    { klucz: "wprzod", zdania: ZDANIA_TOR_1, czas: "calc(var(--duration-ambient) * 30)", wstecz: false },
-    { klucz: "wstecz", zdania: ZDANIA_TOR_2, czas: "calc(var(--duration-ambient) * 34)", wstecz: true },
-  ];
-  // Pętla przesuwu stoi poza polem widzenia — ruch ciągły nie może biec w tle (WCAG 2.2.2).
-  const [sekcja, widoczna] = useWidocznosc<HTMLElement>({ margines: "100px", ciagla: true });
-  // …a na żądanie stoi zawsze. Zatrzymanie pod kursorem obsługuje mysz; kapsuły są zwykłymi
-  // `<span>`, więc fokus do toru nie wchodzi i klawiatura nie miała czym wstrzymać ruchu.
-  const [wstrzymany, setWstrzymany] = useState(false);
+  const zdania = [...ZDANIA_TOR_1, ...ZDANIA_TOR_2];
+  const [siatka, widoczne] = useWidocznosc<HTMLUListElement>();
   return (
-    <section
-      ref={sekcja}
-      data-widoczny={widoczna ? "true" : "false"}
-      data-pasek-wstrzymany={wstrzymany ? "true" : "false"}
-      aria-label="Przykładowe polecenia"
-      className="relative overflow-hidden border-y border-line py-10"
-    >
-      <div className="flex flex-col gap-3 [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
-        {tory.map(({ klucz, zdania, czas, wstecz }) => (
-          <div key={klucz} className="pasek-tor flex w-max gap-3" style={{ "--czas": czas, "--kierunek": wstecz ? "reverse" : "normal" } as React.CSSProperties}>
-            {[0, 1].map((kopia) => (
-              <div key={kopia} className="flex shrink-0 gap-3" aria-hidden={kopia === 1}>
-                {zdania.map((zdanie) => (
-                  <span
-                    key={zdanie}
-                    className="inline-flex items-center gap-2 rounded-full border border-line bg-raised/70 px-4 py-2 font-heading text-base font-semibold whitespace-nowrap"
-                  >
-                    <SparkIcon size={16} className="text-accent" />
-                    {zdanie}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        ))}
+    <section aria-labelledby="przyklady-polecen" className="pasek-zdan relative pt-6 pb-10 md:pt-8 md:pb-14">
+      <div className={PASMO}>
+        <div className="flex flex-col gap-3 border-t border-line pt-8 md:flex-row md:items-end md:justify-between">
+          <h2 id="przyklady-polecen" className="font-heading text-2xl font-bold tracking-tighter md:text-3xl">
+            Powiedz to własnymi słowami.
+          </h2>
+          <p className="text-muted">Tak brzmią zwykłe polecenia — bez menu, bez składni, bez szukania programu.</p>
+        </div>
+        <ul
+          ref={siatka}
+          className="-mx-5 mt-8 grid snap-x snap-mandatory scroll-px-5 auto-cols-[82%] grid-flow-col grid-rows-[repeat(3,auto)] gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:grid-rows-none sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+        >
+          {zdania.map((zdanie, indeks) => (
+            <li
+              key={zdanie}
+              className="zdanie-karta group snap-start"
+              data-widoczny={widoczne ? "true" : "false"}
+              style={kaskada(indeks)}
+            >
+              <span className="zdanie-ikona grid size-8 shrink-0 place-items-center rounded-full">
+                <SparkIcon size={15} />
+              </span>
+              <span className="min-w-0 flex-1 font-heading text-[0.9375rem] leading-snug font-semibold">{zdanie}</span>
+              <ArrowRightIcon size={16} className="zdanie-strzalka shrink-0 text-accent" aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
       </div>
-      <button
-        type="button"
-        onClick={() => setWstrzymany((stan) => !stan)}
-        aria-label={wstrzymany ? "Wznów przesuwanie przykładów" : "Wstrzymaj przesuwanie przykładów"}
-        className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full border border-line bg-app/85 px-3 py-1.5 text-xs text-muted backdrop-blur transition-colors hover:text-fg"
-      >
-        {wstrzymany ? <PlayIcon size={13} /> : <PauseIcon size={13} />}
-        {wstrzymany ? "Wznów" : "Wstrzymaj"}
-      </button>
     </section>
   );
 }
@@ -169,20 +172,27 @@ export function SekcjaKroki() {
         akapit="„Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Resztę Nexus rozpisuje sam — a Ty widzisz każdy krok."
         srodek
       />
-      <ol ref={element} className="mt-16 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      {/* Kreska postępu biegnie przez numery kroków i rysuje się, gdy siatka wejdzie w kadr. */}
+      <ol
+        ref={element}
+        data-widoczny={widoczne ? "true" : "false"}
+        className="kroki-siatka relative mt-16 grid gap-4 md:grid-cols-2 xl:grid-cols-4"
+      >
         {KROKI.map((krok, indeks) => (
           <li
             key={krok.numer}
-            className="landing-karta ui-ujawnij p-6"
+            className="landing-karta krok-karta ui-ujawnij group flex flex-col p-6 xl:p-7"
             data-widoczny={widoczne ? "true" : "false"}
             style={kaskada(indeks)}
           >
-            <span className="grid size-9 place-items-center rounded-full bg-accent-soft font-heading text-base font-bold text-accent tabular-nums">
+            <span className="krok-numer relative grid size-11 place-items-center rounded-full font-heading text-lg font-bold tabular-nums">
               {krok.numer}
             </span>
-            <h3 className="mt-5 font-heading text-xl font-bold tracking-tight">{krok.tytul}</h3>
+            <h3 className="mt-6 font-heading text-xl font-bold tracking-tight">{krok.tytul}</h3>
             <p className="mt-2 leading-relaxed text-muted">{krok.opis}</p>
-            <p className="mt-5 rounded-md bg-code px-2.5 py-1.5 font-mono text-xs text-subtle">{krok.znacznik}</p>
+            <div className="mt-auto pt-5">
+              <p className="krok-znacznik rounded-md bg-code px-2.5 py-1.5 font-mono text-xs">{krok.znacznik}</p>
+            </div>
           </li>
         ))}
       </ol>
