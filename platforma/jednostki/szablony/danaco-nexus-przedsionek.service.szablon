@@ -2,15 +2,15 @@
 Description=Danaco Nexus — przedsionek (test.danaco-nexus.pl, 127.0.0.1:8950)
 Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
 OnFailure=danaco-powiadom@%n.service
-After=network.target danaco-nexus-postgres.service
+After=network.target danaco-nexus-postgres.service danaco-nexus-valkey-przedsionek.service
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
 
 [Service]
 Type=simple
-User=@NEXUS_UZYTKOWNIK@
-Group=@NEXUS_GRUPA@
+User=@PRZEDSIONEK_UZYTKOWNIK@
+Group=@PRZEDSIONEK_GRUPA@
 UMask=0007
 # Kod bierze się z wydania, nie ze strefy roboczej — edycja pliku w repozytorium
 # niczego tu nie zmienia, dopóki nie powstanie i nie zostanie wypchnięte nowe wydanie.
@@ -29,7 +29,9 @@ ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=@PRZEDSIONEK_DANE@
 @?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
-ReadWritePaths=@PRODUKCJA_DANE@/run
+# Katalog gniazd bazy: run/ produkcji albo, od oddzielenia przedsionka (Z30), wspólny katalog gniazd
+# dostępny tylko dla grupy gniazd. Samo połączenie z gniazdem działa i bez zapisu (proces roboczy).
+ReadWritePaths=@PRZEDSIONEK_GNIAZDA@
 
 [Install]
 WantedBy=danaco-nexus.target

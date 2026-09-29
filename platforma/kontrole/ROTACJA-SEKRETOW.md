@@ -44,7 +44,7 @@ konto `danaco-nexus`).
 |---|---|---|---|
 | `google-api-key` | osobny klucz Google przedsionka | `sudo -u danaco-nexus env NEXUS_VOICE_GOOGLE_KEY_FILE=<ten plik> deploy/zapisz-klucz-google.sh`, usunięcie starego w konsoli | przedsionek, worker-przedsionek |
 | `haslo-administratora` | hasło administratora aplikacji w przedsionku | `deploy/nexus-cli.sh --przedsionek set-password` i zapis nowej wartości do pliku (600) | — |
-| `qdrant-api-key` | kopia klucza Qdranta produkcji — do Z30 (osobny token przedsionka) | razem z produkcją: `deploy/zapisz-klucz-qdrant.sh --nowy` | jak w produkcji |
+| `qdrant-api-key` | do Z30 kopia klucza Qdranta produkcji; po Z30 token JWT z dostępem tylko do kolekcji przedsionka (`deploy/serwer/ODDZIELENIE-PRZEDSIONKA.md`) | do Z30 razem z produkcją (`deploy/zapisz-klucz-qdrant.sh --nowy`); po Z30 — po każdej wymianie klucza produkcji `sudo deploy/zapisz-token-qdrant-przedsionka.sh` (skrypt klucza nie nadpisuje tokenu i o tym przypomina) | przedsionek, worker-przedsionek |
 | `nexus.env`, `przedsionek.env` | zmienne środowiska; poza gniazdami bazy i Valkey bez ścieżek produkcji (kontrola „ścieżki etapu”) | edycja pliku (kopia: kopia zapasowa) | przedsionek, worker-przedsionek |
 | `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `przedsionek.env.przed-d3`, `przedsionek.env.przed-z13` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje | **usunąć** (decyzja D45) | — |
 
