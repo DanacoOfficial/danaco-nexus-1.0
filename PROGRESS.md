@@ -7,7 +7,7 @@ Ostatnia aktualizacja: 2026-09-29.
 | F0 Środowisko | ukończona | `docs/research/environment.md` | Chromium 154.0.8037.57 przypięty |
 | F1 Research Chromium | ukończona | `python3 tools/check-chromium-paths.py` — 119/119 ścieżek istnieje w drzewie 154.0.8037.57 | 10 dokumentów w `docs/research/` |
 | F2 Architektura | ukończona | `python3 tools/check-mermaid.py docs/architecture/*.md` (18/18) | PRD, C4, sekwencje, model danych, kontrakty, ADR 0001–0018 |
-| F3 Design System | ukończona (nexus-design-system `ac85ee8`) | `pnpm test` 113/113, pokrycie 99,1%/96,9%; `pnpm test:visual` 160/160 (parytet Lit=React, axe) | 4 motywy, ruch, 18 komponentów, logo + 119 assetów |
+| F3 Design System | ukończona (nexus-design-system `5df6929`) | `pnpm test` 122/122, pokrycie 99,0%/96,9%; `pnpm test:visual` 160/160 (parytet Lit=React, axe) | 4 motywy, ruch, 18 komponentów; logotyp przeprojektowany w rodzinie Danaco Nexus (ADR-0020, kierunek „Brama”, geometria w `packages/brand/src/draw.ts`) + 119 assetów; nakładka `nexus-one-browser` `47c64df` |
 | F4 Account | do zrobienia | | |
 | F5 Sync | do zrobienia | | |
 | F6 Cloud | do zrobienia | | |
@@ -21,11 +21,12 @@ Ostatnia aktualizacja: 2026-09-29.
 | F14 Walidacja | do zrobienia | | |
 
 ## Procesy w tle
-- `logs/build-linux-x64-testing.log` — `scripts/build.sh linux-x64-testing chrome` (start 13:00 UTC; host współdzielony z inną budową, load ~100).
+- brak. `logs/build-linux-x64-testing.log` — budowa `linux-x64-testing chrome` zakończona sukcesem (przed zmianą ikon; nowe ikony wejdą przy przyrostowej budowie F8).
 
 ## Uwagi środowiskowe
 - Zawsze `. tools/dev-env.sh` przed pnpm/Playwright (własny magazyn pnpm, przeglądarki Playwright).
 - Chromium: `. nexus-one-browser/scripts/env.sh` (cache depot_tools, BOTO_CONFIG, bez GOROOT).
 
 ## Następny krok
+Polecenie właściciela „nowy logotyp spójny z Danaco Nexus” — wykonane (ADR-0020); nie powtarzać.
 F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty research z weryfikacją ścieżek `rg` w drzewie.
