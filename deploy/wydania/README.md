@@ -86,8 +86,8 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
 w `.logs/wydanie-<znacznik>.log` drzewa głównego (także przy budowie z kopii).
 
-Bramka to siedem kroków: **sekrety**, `ruff`, `pytest`, testy interfejsu (`tsc --noEmit`
-i `vitest`), **programy narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
+Bramka to osiem kroków: **sekrety**, **blokada zależności Pythona**, `ruff`, `pytest`, testy
+interfejsu (`tsc --noEmit` i `vitest`), **programy narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
 ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`), czy każdy program wywoływany
 przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy braku programu pomijają
 przypadek zamiast zgłosić błąd.
@@ -123,6 +123,25 @@ Nowe wydanie zajmuje kilkanaście megabajtów, nie 652 MB: gotowy interfejs kopi
 przez `rsync --link-dest` do poprzedniego wydania, więc nagrania (589 MB z 645 MB `dist`)
 są współdzielone twardymi dowiązaniami zamiast kopiowane. Usunięcie starego wydania
 zwalnia miejsce dopiero wtedy, gdy zniknie ostatnie dowiązanie — i o to chodzi.
+
+## Zależności Pythona: blokada `backend/uv.lock`
+
+Środowisko Pythona wersji (`.venv` w `wersje/<znacznik>`) powstaje z zatwierdzonej blokady:
+`uv export --frozen` z sumami skrótu i `uv pip install --require-hashes`, a pakiet `nexus`
+osobno z `--no-deps`. Do 29.09.2026 wersje brały się z `uv pip freeze` `.venv` repozytorium —
+stanu spoza historii zmian, który każda sesja mogła zmienić. Po instalacji budowa porównuje
+`uv pip freeze` wersji z eksportem blokady (`zgodnosc-blokady.py`, znaczniki platformy ocenione):
+różnica przerywa budowę. Blokada jedzie w wersji (`backend/uv.lock`).
+
+Bramka sprawdza, czy blokada jest aktualna wobec `pyproject.toml` (`uv lock --check`) i czy
+zablokowane wersje nie mają znanych podatności (`osv-scanner scan source -L backend/uv.lock`);
+ostrzega też, gdy `.venv` repozytorium, w którym biegną testy, rozeszło się z blokadą.
+
+Zmiana zależności: `cd backend && uv lock --upgrade-package <pakiet>` (albo zmiana w
+`pyproject.toml` i `uv lock`) w osobnym commicie, potem wyrównanie `.venv` repozytorium, żeby
+testy biegły na tych samych wersjach: `cd backend && UV_PROJECT_ENVIRONMENT=../.venv uv sync
+--frozen --extra test --inexact` (`--inexact` nie usuwa narzędzi doinstalowanych obok). Testy
+uruchamiane przez `uv run` nie mogą kasować `backend/uv.lock` — to plik śledzony.
 
 ## Cofnięcie
 

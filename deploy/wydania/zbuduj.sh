@@ -101,9 +101,14 @@ trap na_bledzie ERR
 # `pretest`/`prebuild` przy każdym uruchomieniu, więc ich czas modyfikacji zmienia się
 # zawsze — treść zwykle nie, ale nie ma powodu na tym polegać.
 odcisk_zrodel() {
+  # Blokada zależności też: z niej powstaje środowisko Pythona wersji.
+  local zaleznosci=()
+  for plik in backend/pyproject.toml backend/uv.lock; do
+    if [ -f "$plik" ]; then zaleznosci+=("$plik"); fi
+  done
   find backend/nexus backend/tests frontend/src frontend/scripts deploy desktop/src extension/src \
     frontend/vite.config.ts frontend/index.html frontend/package.json frontend/tsconfig.json \
-    -type f \
+    "${zaleznosci[@]}" -type f \
     ! -path 'frontend/src/tokens.css' \
     ! -path 'frontend/src/dane/narzedzia.ts' \
     ! -name '*.pyc' \
@@ -165,6 +170,30 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   else
     powiedz "--- sekrety: pominięte (brak gitleaks) ---"
   fi
+  powiedz "--- blokada zależności Pythona ---"
+  # Wydanie instaluje zależności z backend/uv.lock (niżej). Blokada nieaktualna względem
+  # pyproject.toml zatrzymuje bramkę, a znane podatności w zablokowanych wersjach — też:
+  # przypięta wersja nie aktualizuje się sama, więc bez tego kroku dziura zostałaby na stałe.
+  # Aktualizacja zależności: `uv lock --upgrade-package <pakiet>` w osobnym commicie.
+  ( cd backend && "$UV" lock --check ) >>"$DZIENNIK" 2>&1
+  OSV="$(command -v osv-scanner || echo /danaco/programy/bezpieczenstwo/osv-scanner)"
+  if [ -x "$OSV" ]; then
+    "$OSV" scan source -L backend/uv.lock >>"$DZIENNIK" 2>&1
+  else
+    powiedz "--- podatności zależności: pominięte (brak osv-scanner) ---"
+  fi
+  # Testy biegną w .venv repozytorium, a wydanie dostaje wersje z blokady. Gdy te zbiory
+  # się rozeszły, przeszły testy innych wersji niż te, które trafią do wydania — mówimy o tym
+  # wprost (bez przerywania: .venv repozytorium ma też narzędzia testów spoza zależności).
+  POROWNANIE="$(mktemp -d)"
+  ( cd backend && "$UV" export --frozen --all-extras --no-dev --no-emit-project --no-hashes ) \
+    > "$POROWNANIE/blokada" 2>>"$DZIENNIK"
+  "$UV" pip freeze --python "$PYTHON" --exclude-editable > "$POROWNANIE/zamrozenie" 2>>"$DZIENNIK"
+  if ! "$PYTHON" "$KORZEN/deploy/wydania/zgodnosc-blokady.py" "$POROWNANIE/blokada" \
+      "$POROWNANIE/zamrozenie" >>"$DZIENNIK" 2>&1; then
+    powiedz "UWAGA: .venv bramki różni się od backend/uv.lock — testy biegną na innych wersjach niż wydanie (lista w dzienniku)"
+  fi
+  rm -rf "$POROWNANIE"
   powiedz "--- ruff ---"
   "$KORZEN/.venv/bin/ruff" check backend >>"$DZIENNIK" 2>&1
   powiedz "--- pytest ---"
@@ -272,9 +301,10 @@ mkdir -p "$DOCELOWY.tmp"
 # każdego wydania. Jednostki czytają je z repozytorium (stary serwer) albo z konfiguracja/
 # (ns341156), nigdy z wydania.
 KOD=(backend/nexus deploy README.md CHANGELOG.md)
-# W układzie ns341156 z kopii kodu w wersji powstaje też jej środowisko Pythona (niżej).
+# W układzie ns341156 z kopii kodu w wersji powstaje też jej środowisko Pythona (niżej),
+# a blokada zostaje w wersji: po niej widać, z jakich zależności wersja powstała.
 if [ "$UKLAD" = aplikacja ]; then
-  KOD+=(backend/pyproject.toml)
+  KOD+=(backend/pyproject.toml backend/uv.lock)
 fi
 tar -cf - \
   --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' \
@@ -320,25 +350,36 @@ else
   cp -a frontend/dist "$DOCELOWY.tmp/frontend/dist"
 fi
 if [ "$UKLAD" = aplikacja ]; then
-  powiedz "--- środowisko Pythona wersji ---"
+  powiedz "--- środowisko Pythona wersji (z blokady backend/uv.lock) ---"
   # Każda wersja ma własne .venv, więc cofnięcie wraca także do zależności, a usługa nie
   # sięga do repozytorium. `--relocatable`, bo katalog powstaje jako <znacznik>.tmp i dopiero
   # potem dostaje nazwę docelową. Pakiet `nexus` instaluje się zwykle, nie `-e`: tryb
-  # edytowalny zostawiłby w .venv odsyłacz do drzewa roboczego. Wersje zależności są te,
-  # na których przeszła bramka (`uv pip freeze` .venv repozytorium jako ograniczenia).
+  # edytowalny zostawiłby w .venv odsyłacz do drzewa roboczego.
+  #
+  # Wersje zależności pochodzą z zatwierdzonej blokady, z sumami skrótu (`--require-hashes`):
+  # do 29.09.2026 brało się je z `uv pip freeze` .venv repozytorium, czyli ze stanu, który
+  # nie leżał w historii zmian i który każda sesja mogła po cichu zmienić. `--require-hashes`
+  # odrzuca lokalny pakiet bez skrótu, więc projekt instaluje się osobno i bez zależności.
   # Pakiet buduje się z kopii kodu wersji w katalogu tymczasowym, bo setuptools zostawia
   # w źródle `build/` i `*.egg-info`.
   PAKIET="$(mktemp -d)"
   cp -a "$DOCELOWY.tmp/backend/." "$PAKIET/"
   {
-    "$UV" pip freeze --python "$PYTHON" --exclude-editable > "$PAKIET.wymagania"
+    ( cd backend && "$UV" lock --check >&2 \
+      && "$UV" export --frozen --no-dev --no-emit-project --format requirements-txt ) > "$PAKIET.wymagania"
     "$UV" venv --relocatable --python "$PYTHON" "$DOCELOWY.tmp/.venv"
     "$UV" pip install --python "$DOCELOWY.tmp/.venv/bin/python" --compile-bytecode \
-      --constraints "$PAKIET.wymagania" "$PAKIET"
+      --require-hashes -r "$PAKIET.wymagania"
+    "$UV" pip install --python "$DOCELOWY.tmp/.venv/bin/python" --compile-bytecode --no-deps "$PAKIET"
     # Usługa nie może pisać w wersji, więc kodu bajtowego nie odłoży sama przy starcie.
     "$DOCELOWY.tmp/.venv/bin/python" -m compileall -q "$DOCELOWY.tmp/backend/nexus"
   } >>"$DZIENNIK" 2>&1
-  rm -rf "$PAKIET" "$PAKIET.wymagania"
+  powiedz "--- zgodność środowiska wersji z blokadą ---"
+  ( cd backend && "$UV" export --frozen --no-dev --no-emit-project --no-hashes ) > "$PAKIET.blokada" 2>>"$DZIENNIK"
+  "$UV" pip freeze --python "$DOCELOWY.tmp/.venv/bin/python" --exclude-editable > "$PAKIET.zamrozenie" 2>>"$DZIENNIK"
+  "$DOCELOWY.tmp/.venv/bin/python" "$KORZEN/deploy/wydania/zgodnosc-blokady.py" \
+    "$PAKIET.blokada" "$PAKIET.zamrozenie" 2>&1 | tee -a "$DZIENNIK" >&2
+  rm -rf "$PAKIET" "$PAKIET.wymagania" "$PAKIET.blokada" "$PAKIET.zamrozenie"
 fi
 git rev-parse HEAD > "$DOCELOWY.tmp/WYDANIE-COMMIT" 2>/dev/null || echo brak > "$DOCELOWY.tmp/WYDANIE-COMMIT"
 printf '%s\n' "$ZRODLO" > "$DOCELOWY.tmp/WYDANIE-ZRODLO"

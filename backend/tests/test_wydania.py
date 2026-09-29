@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -214,6 +215,7 @@ def _szkielet(repo: Path) -> None:
         "backend/nexus/__init__.py",
         "backend/tests/test_nic.py",
         "backend/pyproject.toml",
+        "backend/uv.lock",
         "frontend/src/main.ts",
         "frontend/scripts/zasoby.py",
         "frontend/vite.config.ts",
@@ -276,8 +278,15 @@ def test_zbuduj_nie_zabiera_plikow_env_w_obu_ukladach(repo: Path, tmp_path: Path
     assert not (repo / "wydania").exists()
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
     assert f"uv venv --relocatable --python {repo}/.venv/bin/python {wersja}.tmp/.venv" in wywolania
-    instalacja = next(wiersz for wiersz in wywolania.splitlines() if wiersz.startswith("uv pip install"))
-    assert "--constraints" in instalacja and " -e " not in instalacja
+    # Z42: zależności z zatwierdzonej blokady z sumami skrótu, projekt osobno i bez zależności.
+    instalacje = [wiersz for wiersz in wywolania.splitlines() if wiersz.startswith("uv pip install")]
+    assert len(instalacje) == 2 and all(" -e " not in wiersz for wiersz in instalacje)
+    assert "--require-hashes -r" in instalacje[0]
+    assert "--no-deps" in instalacje[1] and "--require-hashes" not in instalacje[1]
+    assert "uv lock --check" in wywolania
+    assert "uv export --frozen --no-dev --no-emit-project --format requirements-txt" in wywolania
+    assert "uv pip freeze --python" in wywolania and "--constraints" not in wywolania
+    assert (wersja / "backend" / "uv.lock").is_file()
 
     # Z bramką układ ns341156 wymaga PATH usług — przerywa od razu, zanim ruszy pytest.
     wynik = _uruchom(repo, env, "zbuduj.sh", kod=2)
@@ -365,7 +374,12 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     # Budowa z kopii: wydanie z origin/main, dziennik i blokada w drzewie głównym.
     wynik = subprocess.run(
         ["bash", str(kopia / "deploy" / "wydania" / "zbuduj.sh"), "--bez-bramki"],
-        capture_output=True, text=True, env=env, cwd=kopia, timeout=120, check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=kopia,
+        timeout=120,
+        check=False,
     )
     assert wynik.returncode == 0, wynik.stderr
     znacznik = wynik.stdout.strip().splitlines()[-1]
@@ -393,6 +407,44 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     assert (repo / "marka" / "landing" / "ladowanie" / "ladowanie.js").is_file()
     assert (repo / ".venv" / "bin" / "python").is_file()
     assert str(kopia) not in _git(repo, env, "worktree", "list")
+
+
+def test_zgodnosc_srodowiska_z_blokada(tmp_path: Path) -> None:
+    """Z42: środowisko wersji = eksport blokady po ocenie znaczników platformy."""
+    eksport = tmp_path / "blokada"
+    eksport.write_text(
+        "# wygenerowane przez uv\n"
+        "anyio==4.10.0\n"
+        "Pydantic_Core==2.41.4\n"
+        "colorama==0.4.6 ; sys_platform == 'win32'\n"
+        "uvloop==0.21.0 ; sys_platform != 'win32' and platform_python_implementation != 'PyPy'\n",
+        encoding="utf-8",
+    )
+    zamrozenie = tmp_path / "zamrozenie"
+    zamrozenie.write_text(
+        "anyio==4.10.0\npydantic-core==2.41.4\nuvloop==0.21.0\ndanaco-nexus @ file:///tmp/pakiet\n",
+        encoding="utf-8",
+    )
+    skrypt = SKRYPTY / "zgodnosc-blokady.py"
+
+    def uruchom() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(skrypt), str(eksport), str(zamrozenie)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    wynik = uruchom()
+    assert wynik.returncode == 0, wynik.stdout + wynik.stderr
+    assert "zgodne z blokadą: 3 pakietów" in wynik.stdout
+    # Inna wersja, pakiet spoza blokady i brakujący pakiet — każdy z nazwy.
+    zamrozenie.write_text("anyio==4.11.0\nuvloop==0.21.0\nrequests==2.32.0\n", encoding="utf-8")
+    wynik = uruchom()
+    assert wynik.returncode == 1
+    assert "anyio: blokada 4.10.0, środowisko 4.11.0" in wynik.stdout
+    assert "pydantic-core: blokada 2.41.4, środowisko —" in wynik.stdout
+    assert "requests: blokada —, środowisko 2.32.0" in wynik.stdout
 
 
 def test_diagnostyka_liczy_wersje_z_ustawienia(tmp_path: Path) -> None:
