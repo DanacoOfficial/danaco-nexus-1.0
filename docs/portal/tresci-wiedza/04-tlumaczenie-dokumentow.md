@@ -62,3 +62,4 @@ w module Tłumacz, w zakładce „Dokumenty”.
 ## Zobacz też
 
 - [Jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – przekład pliku PDF, także ze skanu
+- [Tłumaczenie PDF z zachowaniem układu](/portal/s/tlumaczenie-pdf-z-zachowaniem-ukladu) – przekład pliku zamiast wklejonego tekstu

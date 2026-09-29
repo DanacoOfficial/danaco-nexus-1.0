@@ -56,3 +56,4 @@ polski z zachowaniem układu”. Przetłumaczony plik odbierzesz w tej samej r
 
 - [Jak przetłumaczyć umowę z zachowaniem układu](/portal/wiedza/tlumaczenie-dokumentow) – umowy, instrukcje i pliki DOCX
 - [Skany faktur do arkusza](/portal/wiedza/skany-na-dane) – gdy PDF jest skanem, najpierw odczyt tekstu
+- [Tłumaczenie PDF z zachowaniem układu](/portal/s/tlumaczenie-pdf-z-zachowaniem-ukladu) – co zostaje na swoim miejscu

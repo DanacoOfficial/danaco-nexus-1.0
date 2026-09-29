@@ -13,9 +13,9 @@ internetową. Opisujesz, co ma powstać, a resztę bierze na siebie.
 
 ## Do czego służy
 
-- **Dokumenty** – skany na arkusz, tłumaczenie z zachowaniem układu, odpowiedzi na pisma.
-- **Nagrania** – zapis, notatka z listą zadań i napisy.
-- **Zdjęcia** – odnawianie starych odbitek, korekta, powiększanie do druku.
+- **Dokumenty** – [skany na tekst i arkusz](/portal/s/ocr-skan-na-tekst-i-arkusz), [tłumaczenie z zachowaniem układu](/portal/s/tlumaczenie-pdf-z-zachowaniem-ukladu), odpowiedzi na pisma.
+- **Nagrania** – [zapis, notatka z listą zadań i napisy](/portal/s/transkrypcja-nagran).
+- **Zdjęcia** – [odnawianie starych odbitek](/portal/s/odnawianie-zdjec), korekta, powiększanie do druku.
 - **Poczta i kalendarz** – własne skrzynki podłączasz w każdym planie, a wysyłka wiadomości
   czeka na Twoje zatwierdzenie.
 - **Strony i projekty** – od opisu do publikacji, także logo i wizytówka.

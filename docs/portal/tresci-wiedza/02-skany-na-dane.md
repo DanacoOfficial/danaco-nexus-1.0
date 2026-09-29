@@ -63,3 +63,4 @@ dostaniesz w tej samej rozmowie i znajdziesz go później w module Pliki.
 ## Zobacz też
 
 - [Jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – gdy skan jest po angielsku
+- [OCR po polsku: skan na tekst i arkusz](/portal/s/ocr-skan-na-tekst-i-arkusz) – skan na tekst i arkusz w skrócie

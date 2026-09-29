@@ -57,3 +57,4 @@ o zapis w DOCX. Plik odbierzesz w tej samej rozmowie.
 
 - [Jak zrobić notatkę ze spotkania z nagrania](/portal/wiedza/nagranie-na-notatke) – notatka z ustaleniami i lista zadań
 - [Formaty plików i limity](/portal/wiedza/formaty-i-limity) – jakie nagrania przyjmuje Nexus
+- [Transkrypcja nagrań po polsku](/portal/s/transkrypcja-nagran) – trzy wyniki z jednego nagrania

@@ -59,3 +59,4 @@ Gotowe pliki znajdziesz w rozmowie i w module Pliki.
 ## Zobacz też
 
 - [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – zapis nagrania, bez notatki ze spotkania
+- [Transkrypcja nagrań po polsku](/portal/s/transkrypcja-nagran) – tekst, notatka i napisy z jednego nagrania
