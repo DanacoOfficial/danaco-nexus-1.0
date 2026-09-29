@@ -61,7 +61,8 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
-import { kwota, opisZakresuPracy, dopisekMiejsc, type CennikPubliczny } from "../platnosci/api";
+import { kwota, opisPrzestrzeni, opisZakresuPracy, dopisekMiejsc, type CennikPubliczny } from "../platnosci/api";
+import { adresZakupu } from "../rejestracja";
 import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, tlo } from "./uzyj";
 import { kaskada, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
@@ -187,7 +188,7 @@ export function SekcjaKroki() {
       </ol>
       <p className="mt-10 text-center text-sm text-muted">
         Te same cztery kroki ruszą przy Twoim zdjęciu.{" "}
-        <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+        <a href="/wyprobuj" className="odsylacz-w-tekscie">
           Wejdź na /wyprobuj
         </a>{" "}
         i wgraj jedno — plik dostaniesz w tej samej rozmowie.
@@ -225,7 +226,7 @@ export function SekcjaRoznice() {
       </ul>
       <p className="mt-10 text-center text-sm text-muted">
         Sprawdzisz to na własnym dokumencie.{" "}
-        <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+        <a href="/wyprobuj" className="odsylacz-w-tekscie">
           Otwórz aplikację bez rejestracji
         </a>{" "}
         i zleć pierwsze zadanie.
@@ -599,7 +600,7 @@ export function SekcjaCennik() {
       <Naglowek
         nad="Cennik"
         tytul="Trzy plany. Zaczynasz od 7 dni próbnych."
-        akapit="Każdy z trzech planów kosztuje. Kartę podajesz na początku, a rezygnację składasz w dowolnym dniu okresu próbnego. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
+        akapit="Wszystkie trzy plany są płatne. Kartę podajesz na początku, a rezygnację składasz w dowolnym dniu okresu próbnego. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
         srodek
       />
       <div ref={plany} className="mt-14 grid gap-4 lg:grid-cols-3">
@@ -616,8 +617,9 @@ export function SekcjaCennik() {
           // Kiedy plan da się kupić, „Wkrótce” z pliku byłoby po prostu nieprawdą.
           const znacznik = zywy?.znacznik || (doKupienia ? "Dostępny" : plan.znacznik);
           const etykieta = doKupienia ? "Wybierz plan" : plan.przycisk;
+          // Gość trafia z wezwania wprost do rejestracji z powrotem do tego planu, zalogowany — do Płatności.
           const adres = doKupienia
-            ? `/zaloguj?next=${encodeURIComponent("/m/platnosci")}`
+            ? adresZakupu(plan.kod, "strona-produktu")
             : plan.dostepny
               ? "#instalacja"
               : `mailto:support@danaco-nexus.pl?subject=Powiadom%20mnie%20o%20planie%20${plan.nazwa}`;
@@ -666,7 +668,7 @@ export function SekcjaCennik() {
                   ))}
                 </ul>
                 <p className="mt-3 text-xs text-subtle">
-                  {opisZakresuPracy(zywy)} · plik do {zywy.limity.plik_mb} MB
+                  {opisZakresuPracy(zywy)} · plik do {opisPrzestrzeni(zywy.limity.plik_mb)}
                 </p>
               </details>
             )}
@@ -761,7 +763,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
         </a>
       </div>
       <p className="mt-5 text-sm text-muted">
-        <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+        <a href="/wyprobuj" className="odsylacz-w-tekscie">
           Wejdź na /wyprobuj
         </a>{" "}
         i przepisz jeden skan — plik dostaniesz w tej samej rozmowie.

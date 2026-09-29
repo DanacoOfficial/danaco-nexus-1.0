@@ -123,11 +123,11 @@ export function ListaWpisow({
               <Komunikat tekst="Ta sekcja czeka na pierwsze materiały." />
               <p className="mt-4 text-sm text-muted">
                 Zanim się zapełni:{" "}
-                <Odsylacz adres={SCIEZKA.piaskownica} className="text-accent hover:underline">
+                <Odsylacz adres={SCIEZKA.piaskownica} className="odsylacz-w-tekscie">
                   wypróbuj Nexusa bez rejestracji
                 </Odsylacz>{" "}
                 albo{" "}
-                <Odsylacz adres={sciezka("kontakt")} className="text-accent hover:underline">
+                <Odsylacz adres={sciezka("kontakt")} className="odsylacz-w-tekscie">
                   napisz, czego potrzebujesz
                 </Odsylacz>
                 .

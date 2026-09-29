@@ -116,11 +116,11 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
       {pusty ? (
         <p className="mt-4 max-w-prose text-muted">
           Spis dokumentacji jeszcze powstaje. Zanim się zapełni:{" "}
-          <Odsylacz adres={SCIEZKA.piaskownica} className="text-accent hover:underline">
+          <Odsylacz adres={SCIEZKA.piaskownica} className="odsylacz-w-tekscie">
             wypróbuj Nexusa bez rejestracji
           </Odsylacz>{" "}
           albo{" "}
-          <Odsylacz adres={sciezka("kontakt")} className="text-accent hover:underline">
+          <Odsylacz adres={sciezka("kontakt")} className="odsylacz-w-tekscie">
             napisz, czego potrzebujesz
           </Odsylacz>{" "}
           — podeślemy opis zagadnienia.
@@ -143,21 +143,21 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
             Zacznij od trzech materiałów. „
             <Odsylacz
               adres={sciezka("dokumentacja", "pierwsze-uruchomienie")}
-              className="font-medium text-accent hover:underline"
+              className="font-medium odsylacz-w-tekscie"
             >
               Pierwsze uruchomienie
             </Odsylacz>
             ” prowadzi od wejścia na stronę do pierwszego gotowego pliku. „
             <Odsylacz
               adres={sciezka("dokumentacja", "jak-zlecac-zadania")}
-              className="font-medium text-accent hover:underline"
+              className="font-medium odsylacz-w-tekscie"
             >
               Jak zlecać zadania
             </Odsylacz>
             ” mówi, co napisać, żeby dostać właściwy plik. Pasek modułów opisuje „
             <Odsylacz
               adres={sciezka("dokumentacja", "mapa-modulow")}
-              className="font-medium text-accent hover:underline"
+              className="font-medium odsylacz-w-tekscie"
             >
               Co gdzie znajdziesz
             </Odsylacz>
@@ -169,11 +169,11 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
           </p>
           <p>
             Poradniki i odpowiedzi na częste pytania stoją w{" "}
-            <Odsylacz adres={sciezka("wiedza")} className="text-accent hover:underline">
+            <Odsylacz adres={sciezka("wiedza")} className="odsylacz-w-tekscie">
               centrum wiedzy
             </Odsylacz>
             , a o pracy z Nexusem piszemy na{" "}
-            <Odsylacz adres={sciezka("blog")} className="text-accent hover:underline">
+            <Odsylacz adres={sciezka("blog")} className="odsylacz-w-tekscie">
               blogu
             </Odsylacz>
             .

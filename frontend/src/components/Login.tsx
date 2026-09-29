@@ -2,11 +2,25 @@
 
 import { useState, type FormEvent } from "react";
 import { api } from "../api";
+import { adresRejestracji } from "../rejestracja";
 import { EkranPrzejscia, ograniczonyRuch, useOtwarcie, ZnakRuchu } from "../ruch";
+import { safeNext, SCIEZKA } from "../shell/route";
 import { Logo } from "./icons";
 
 const input =
   "mt-1.5 h-11 w-full rounded-md border border-line-control bg-app px-3.5 outline-none transition-colors focus:border-accent";
+
+/**
+ * Dokąd wraca nowe konto: adres z ?next= albo ekran, na którym pojawiło się logowanie (np. /m/platnosci
+ * otwarte bez sesji). Sam ekran /zaloguj powrotu nie wyznacza — po rejestracji jest karta „Co dalej”.
+ */
+function powrotPoRejestracji(): string | null {
+  if (typeof window === "undefined") return null;
+  const zadany = safeNext(new URLSearchParams(window.location.search).get("next"));
+  if (zadany) return zadany;
+  const tutaj = window.location.pathname;
+  return tutaj === SCIEZKA.aplikacja || tutaj === "/" ? null : `${tutaj}${window.location.search}`;
+}
 
 export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }) {
   const [username, setUsername] = useState("");
@@ -76,6 +90,7 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             autoComplete="username"
+            autoFocus
             required
           />
         </label>
@@ -87,7 +102,6 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="current-password"
-            autoFocus
             required
           />
         </label>
@@ -103,6 +117,22 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
         >
           {busy ? "Logowanie…" : "Zaloguj się"}
         </button>
+        {/* Ekran logowania jest też pierwszym ekranem nowej osoby, która kliknęła „Kup” albo otworzyła
+          aplikację zainstalowaną z przeglądarki — bez tych odsyłaczy nie miała dokąd pójść. */}
+        <nav aria-label="Konto" className="mt-6 flex flex-col items-center gap-2 text-sm">
+          <p className="text-muted">
+            Nie masz konta?{" "}
+            <a href={adresRejestracji(powrotPoRejestracji(), "logowanie")} className="font-medium odsylacz-w-tekscie">
+              Załóż konto
+            </a>
+          </p>
+          <a href="/portal/konto?widok=odzyskiwanie" className="text-muted transition-colors hover:text-fg">
+            Nie pamiętam hasła
+          </a>
+          <a href={SCIEZKA.piaskownica} className="text-muted transition-colors hover:text-fg">
+            Wypróbuj bez rejestracji
+          </a>
+        </nav>
       </form>
     </div>
   );

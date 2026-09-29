@@ -2,7 +2,7 @@
 // Treść, układ i ruch: landing/LANDING_PAGE_SPEC.md. Wartości wizualne: design-tokens.
 
 import { wejscieDoAplikacji } from "../sladLogowania";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Logo, Logotype } from "../components/icons";
 import { ArrowRightIcon } from "../shell/icons";
 import { ScenaHero } from "./ScenaHero";
@@ -24,10 +24,12 @@ import {
 } from "./sekcje";
 import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { sciezka } from "../portal/trasy";
+import { SPRZEDAWCA, wierszRejestrowy } from "../portal/sprzedawca";
 import { HERO_FAKTY } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
+import { useTypografia } from "../typografia";
 
 const STOPKA = [
   {
@@ -363,12 +365,12 @@ function Hero() {
         </div>
         <p className="mt-5 text-sm text-muted">
           Bez sklepu z aplikacjami · działa też w przeglądarce ·{" "}
-          <a href="#jak-dziala" className="text-accent underline-offset-4 hover:underline">
+          <a href="#jak-dziala" className="odsylacz-w-tekscie">
             Zobacz, jak działa
           </a>
         </p>
         <p className="mt-3 text-sm">
-          <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+          <a href="/wyprobuj" className="odsylacz-w-tekscie">
             Wejdź bez rejestracji
           </a>{" "}
           <span className="text-subtle">— otwiera się pełna aplikacja na koncie próbnym</span>
@@ -391,7 +393,7 @@ function Hero() {
   );
 }
 
-function Stopka() {
+export function Stopka() {
   return (
     <footer className="safe-bottom border-t border-line pt-16 pb-10">
       <div className={`${PASMO} grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]`}>
@@ -423,7 +425,7 @@ function Stopka() {
       <div className={PASMO}>
         <div className="mt-12 flex flex-col items-center gap-3 border-t border-line pt-6 text-sm text-subtle sm:flex-row">
           <Logo size={20} />
-          <span>© {new Date().getFullYear()} Danaco Holding Group Sp. z o.o.</span>
+          <span>© {new Date().getFullYear()} {SPRZEDAWCA.nazwa}</span>
           <nav aria-label="Dokumenty" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:ml-auto">
             {ODSYLACZE_PRAWNE.map(({ etykieta, adres }) => (
               <a key={adres} href={adres} className="transition-colors hover:text-fg">
@@ -431,8 +433,10 @@ function Stopka() {
               </a>
             ))}
           </nav>
-          <span>Kontakt: support@danaco-nexus.pl</span>
+          <span>Kontakt: {SPRZEDAWCA.poczta}</span>
         </div>
+        {/* Dane sprzedawcy przed zakupem: siedziba, KRS, NIP i REGON (portal/sprzedawca.ts). */}
+        <p className="mt-4 text-center text-xs leading-relaxed text-subtle sm:text-left">{wierszRejestrowy()}</p>
       </div>
     </footer>
   );
@@ -442,8 +446,15 @@ export function Landing() {
   // Wejście strony czeka na planszę otwarcia (ekran ładowania marki). Stan ustalamy przy
   // pierwszym rysowaniu, bo później byłoby za późno — kaskada nagłówka ruszyłaby pod zasłoną.
   const otwarcieTrwa = useOtwarcie();
+  // Twarde spacje po jednoliterowych wyrazach w całej stronie (`typografia.ts`).
+  const strona = useRef<HTMLDivElement>(null);
+  useTypografia(strona);
   return (
-    <div className="landing min-h-full overflow-x-hidden bg-app text-fg" data-otwarcie={otwarcieTrwa ? "gra" : "po"}>
+    <div
+      ref={strona}
+      className="landing min-h-full overflow-x-hidden bg-app text-fg"
+      data-otwarcie={otwarcieTrwa ? "gra" : "po"}
+    >
       <a
         href="#tresc"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-(--z-toast) focus:rounded-md focus:bg-accent-fill focus:px-4 focus:py-2 focus:text-on-accent"

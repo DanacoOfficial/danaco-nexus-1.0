@@ -46,6 +46,8 @@
 | Mapa danych w kodzie | [DANE-W-KODZIE.md](DANE-W-KODZIE.md) | — |
 | Umowy powierzenia i instrumenty przekazania poza EOG | [DPA.md](DPA.md) | — |
 | Projekt dokumentów w wersji 1.4 (do akceptacji) | [PROJEKT-1.4.md](PROJEKT-1.4.md), `frontend/src/portal/tresc-prawna-projekt.ts` | — |
+| Lokalizacja serwera (dowód) | [LOKALIZACJA-SERWERA.md](LOKALIZACJA-SERWERA.md) | — |
+| Dostępność usługi dla osób z niepełnosprawnościami (projekt do akceptacji) | [DOSTEPNOSC.md](DOSTEPNOSC.md) | — |
 
 Treść jest oddzielona od układu tak samo jak w `frontend/src/portal/tresc.ts`: strona
 renderuje dane, redakcja zmienia wyłącznie `tresc-prawna.ts`. Każdy rozdział jest osobną

@@ -151,8 +151,14 @@ export const portalApi = {
       name: string;
       company?: string;
       akceptacja_regulaminu?: boolean;
+      /** Adres powrotu po rejestracji; serwer odsyła go w `dalej`, jeśli jest ścieżką tej witryny. */
+      next?: string;
     }) => {
-      const profil = await apiRequest<ProfilKlienta>("POST", `${PORTAL}/konto/rejestracja`, dane);
+      const profil = await apiRequest<ProfilKlienta & { dalej?: string }>(
+        "POST",
+        `${PORTAL}/konto/rejestracja`,
+        dane,
+      );
       // Źródło wejścia z tej samej wizyty trafia do nowego konta (plan lejka S17).
       void wyslijZrodloWejscia();
       return profil;

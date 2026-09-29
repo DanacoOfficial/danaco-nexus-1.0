@@ -42,11 +42,11 @@
     },
     "firma_adres": {
       "opis": "siedziba i adres (art. 206 KSH, NEXUS_PORTAL_FIRMA_ADRES); pusty = bez adresu",
-      "przyklad": ""
+      "przyklad": "ul. Gen. J. Hallera 81, 43-400 Cieszyn"
     },
     "firma_rejestr": {
       "opis": "sąd rejestrowy, KRS, NIP, kapitał zakładowy (art. 206 KSH, NEXUS_PORTAL_FIRMA_REJESTR); pusty = bez wiersza",
-      "przyklad": ""
+      "przyklad": "KRS 0000882447, NIP 5482734802, REGON 388115432"
     },
     "regulamin_wersja": {
       "opis": "wersja regulaminu z tresc-prawna.ts",
@@ -791,7 +791,7 @@
       "kategoria": "Plan i płatności",
       "nazwa": "Koniec planu",
       "temat": "Plan {{ plan }} się zakończył",
-      "preheader": "Konto, rozmowy i pliki zostają. Nexus pracuje teraz w węższym zakresie.",
+      "preheader": "Konto, rozmowy i pliki zostają. Nexus pracuje teraz w zakresie konta bez planu.",
       "zmienne": {
         "data_konca": {
           "opis": "ended_at",
