@@ -1,0 +1,132 @@
+import dgram from 'node:dgram';
+import net from 'node:net';
+import dnsPacket from 'dns-packet';
+import type { DnsRecord } from './records.js';
+import { toAnswer } from './wire.js';
+
+const RCODE_NXDOMAIN = 3;
+
+function normalize(name: string): string {
+  return (name.endsWith('.') ? name.slice(0, -1) : name).toLowerCase();
+}
+
+/**
+ * Authoritative DNS server for development and integration tests. It answers only from the records it
+ * holds (no recursion), which lets the local mail stack resolve MX, SPF, DKIM and DMARC of test domains
+ * without touching the public DNS.
+ */
+export class DevDnsServer {
+  private records: DnsRecord[] = [];
+  private udp: dgram.Socket | null = null;
+  private tcp: net.Server | null = null;
+
+  constructor(records: readonly DnsRecord[] = []) {
+    this.setRecords(records);
+  }
+
+  setRecords(records: readonly DnsRecord[]): void {
+    this.records = [...records];
+  }
+
+  answer(query: Buffer): Buffer {
+    const request = dnsPacket.decode(query);
+    const question = request.questions?.[0];
+    const answers: dnsPacket.Answer[] = [];
+    let known = false;
+    if (question) {
+      const name = normalize(question.name);
+      for (const record of this.records) {
+        if (normalize(record.name) !== name) continue;
+        known = true;
+        if (record.type === question.type || (record.type === 'CNAME' && question.type !== 'CNAME')) {
+          answers.push(toAnswer(record));
+        }
+      }
+    }
+    // RCODE travels in the low four bits of the flags word; dns-packet ignores the `rcode` field on encode.
+    const nameError = question !== undefined && !known ? RCODE_NXDOMAIN : 0;
+    const flags =
+      dnsPacket.AUTHORITATIVE_ANSWER | ((request.flags ?? 0) & dnsPacket.RECURSION_DESIRED) | nameError;
+    return dnsPacket.encode({
+      type: 'response',
+      id: request.id ?? 0,
+      flags,
+      questions: request.questions ?? [],
+      answers,
+    });
+  }
+
+  async listen(host: string, port: number): Promise<void> {
+    const udp = dgram.createSocket(host.includes(':') ? 'udp6' : 'udp4');
+    udp.on('message', (message, remote) => {
+      try {
+        let response = this.answer(message);
+        if (response.length > 512) {
+          const decoded = dnsPacket.decode(response);
+          response = dnsPacket.encode({
+            ...decoded,
+            answers: [],
+            flags: (decoded.flags ?? 0) | dnsPacket.TRUNCATED_RESPONSE,
+          });
+        }
+        udp.send(response, remote.port, remote.address);
+      } catch {
+        // Malformed datagrams are dropped, as an authoritative server would.
+      }
+    });
+    await new Promise<void>((resolve, reject) => {
+      udp.once('error', reject);
+      udp.bind(port, host, () => {
+        resolve();
+      });
+    });
+    this.udp = udp;
+
+    const tcp = net.createServer((socket) => {
+      let buffered = Buffer.alloc(0);
+      socket.on('data', (chunk: Buffer) => {
+        buffered = Buffer.concat([buffered, chunk]);
+        while (buffered.length >= 2 && buffered.length >= 2 + buffered.readUInt16BE(0)) {
+          const length = buffered.readUInt16BE(0);
+          const message = buffered.subarray(2, 2 + length);
+          buffered = buffered.subarray(2 + length);
+          try {
+            socket.write(dnsPacket.streamEncode(dnsPacket.decode(this.answer(message))));
+          } catch {
+            socket.destroy();
+            return;
+          }
+        }
+      });
+      socket.on('error', () => socket.destroy());
+    });
+    await new Promise<void>((resolve, reject) => {
+      tcp.once('error', reject);
+      tcp.listen(port, host, () => {
+        resolve();
+      });
+    });
+    this.tcp = tcp;
+  }
+
+  async close(): Promise<void> {
+    await Promise.all([
+      new Promise<void>((resolve) => {
+        if (this.udp)
+          this.udp.close(() => {
+            resolve();
+          });
+        else resolve();
+      }),
+      new Promise<void>((resolve) => {
+        if (this.tcp)
+          this.tcp.close(() => {
+            resolve();
+          });
+        else resolve();
+      }),
+    ]);
+    this.udp = null;
+    this.tcp = null;
+  }
+}
