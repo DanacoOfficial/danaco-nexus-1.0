@@ -76,7 +76,7 @@ export function PokazInstalacji() {
                 <i className="pokaz__linia pokaz__linia--tytul" />
                 <i className="pokaz__linia" style={{ width: "62%" }} />
                 <i className="pokaz__linia" style={{ width: "48%" }} />
-                <span className="pokaz__przycisk">Zainstaluj aplikację</span>
+                <span className="pokaz__przycisk">Pobieram</span>
               </div>
             </div>
 
