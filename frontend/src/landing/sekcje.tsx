@@ -61,7 +61,7 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
-import { kwota, opisPrzestrzeni, opisZakresuPracy, dopisekMiejsc, type CennikPubliczny } from "../platnosci/api";
+import { kwota, opisZakresuPracy, dopisekMiejsc, type CennikPubliczny } from "../platnosci/api";
 import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, tlo } from "./uzyj";
 import { kaskada, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
@@ -599,7 +599,7 @@ export function SekcjaCennik() {
       <Naglowek
         nad="Cennik"
         tytul="Trzy plany. Zaczynasz od 7 dni próbnych."
-        akapit="Wszystkie trzy plany są płatne. Kartę podajesz na początku, a rezygnację składasz w dowolnym dniu okresu próbnego. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
+        akapit="Każdy z trzech planów kosztuje. Kartę podajesz na początku, a rezygnację składasz w dowolnym dniu okresu próbnego. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
         srodek
       />
       <div ref={plany} className="mt-14 grid gap-4 lg:grid-cols-3">
@@ -666,7 +666,7 @@ export function SekcjaCennik() {
                   ))}
                 </ul>
                 <p className="mt-3 text-xs text-subtle">
-                  {opisZakresuPracy(zywy)} · plik do {opisPrzestrzeni(zywy.limity.plik_mb)}
+                  {opisZakresuPracy(zywy)} · plik do {zywy.limity.plik_mb} MB
                 </p>
               </details>
             )}

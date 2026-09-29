@@ -15,7 +15,7 @@ import { NaglowekStrony, OdsylaczPrzycisk, Okruszki } from "../ui";
 
 const OPIS =
   "Osiem sytuacji z życia i z pracy, w których wystarczy opisać zadanie zdaniem. Przy każdej " +
-  "widać, co dokładnie napisać, co dostajesz w wyniku i które narzędzia wykonują pracę.";
+  "widać, co dokładnie napisać, co wraca z powrotem i które narzędzia wykonują pracę.";
 
 /** Nazwy narzędzi po polsku — po identyfikatorze z rejestru. */
 const NAZWY = new Map(

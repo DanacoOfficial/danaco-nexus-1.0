@@ -11,7 +11,7 @@ const OPIS =
 /** Ograniczenia wypisane wprost — czytelnik ma je poznać przed założeniem konta, nie po nim. */
 const GRANICE = [
   "Własnej domeny Nexus nie podpina. Opublikowana strona stoi pod adresem Nexusa, w postaci /s/nazwa-strony/.",
-  "Nexus pracuje przez internet: okno otworzy się bez połączenia, ale zadania wykonuje serwer.",
+  "Nexus pracuje przez internet. Bez połączenia aplikacja się nie otworzy.",
   "Treść polecenia i dołączone pliki trafiają do modelu, który prowadzi rozmowę.",
   "Wysłanie wiadomości, usunięcie wydarzenia i publikację strony zatwierdzasz sam.",
 ];

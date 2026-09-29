@@ -28,7 +28,7 @@ describe("pasek konta próbnego na telefonie", () => {
       s.textContent?.includes("Pracujesz w pełnej aplikacji"),
     );
     const krotkie = [...container.querySelectorAll("span")].find(
-      (s) => s.textContent === "dane znikną po 2 dniach",
+      (s) => s.textContent === "dane znikną po wyjściu",
     );
     expect(schowanyNaTelefonie(pelne ?? null)).toBe(true);
     expect(krotkie).toBeTruthy();

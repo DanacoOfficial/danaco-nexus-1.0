@@ -166,8 +166,7 @@ async def zmien_haslo(
         if konto.plan == GOSC_PLAN:
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
-                "Konto próbne nie ma hasła. Żeby pracować dłużej niż 2 dni, załóż zwykłe konto — "
-                "pliki z konta próbnego pobierz wcześniej.",
+                "Konto próbne nie ma hasła. Załóż własne konto, żeby zachować pracę.",
             )
         if not konta.haslo_zgodne(konto, payload.current_password):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Obecne hasło jest nieprawidłowe.")

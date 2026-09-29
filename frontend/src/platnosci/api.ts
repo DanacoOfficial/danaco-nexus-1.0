@@ -362,7 +362,7 @@ export function opisOkresuProbnego(plan: PlanInfo): string {
     `Pierwsze ${plan.okres_probny_dni} dni bez opłaty obejmują ${opisZakresuProbnego(zakres)} ` +
     `i ${opisPrzestrzeni(zakres.przestrzen_mb)} miejsca`;
   const zastrzezenie = braki.length > 0 ? `, bez ${wyliczenie(braki)}` : "";
-  return `${obejmuje}${zastrzezenie}. Kartę podajesz od razu — po tym czasie plan przechodzi w płatny i dostajesz pełny zakres planu.`;
+  return `${obejmuje}${zastrzezenie}. Kartę podajesz od razu — po tym czasie plan przechodzi w płatny i dostajesz pełny zakres opisany wyżej.`;
 }
 
 /** Ile pracy mieści się w okresie próbnym — słowami, nie w jednostkach rozliczeniowych. */

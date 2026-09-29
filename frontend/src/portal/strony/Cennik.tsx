@@ -8,7 +8,6 @@ import {
   cenaPlanu,
   kwota,
   opisOkresuProbnego,
-  opisPrzestrzeni,
   opisZakresuPracy,
   oszczednoscRoczna,
   platnosciApi,
@@ -16,9 +15,8 @@ import {
   type CennikPubliczny,
   type PlanInfo,
 } from "../../platnosci/api";
-import { ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
 import { okruszki, usePozycjonowanie } from "../seo";
-import { PYTANIA, PYTANIE_O_CENE_PORTALU } from "../tresc";
+import { PYTANIA } from "../tresc";
 import { sciezka } from "../trasy";
 import { Karta, Komunikat, Ladowanie, NaglowekStrony, OdsylaczPrzycisk, Znacznik } from "../ui";
 
@@ -26,23 +24,11 @@ const OPIS =
   "Trzy plany Danaco Nexusa. Przy każdym widać, co obejmuje i co dokłada względem niższego.";
 const BLAD = "Cennik nie wczytał się z serwera. Odśwież stronę za chwilę albo napisz do nas.";
 
-/** Pytania cennika z odpowiedzią o cenie uzupełnioną kwotami z serwera — ta sama funkcja co na
- * stronie produktu, więc kwota w pytaniach nie rozjedzie się z kwotą na kartach planów. */
-export function pytaniaZCenami(cennik: CennikPubliczny | null): typeof PYTANIA {
-  const ceny = zdanieOCenach(cennik);
-  if (!ceny) return PYTANIA;
-  return PYTANIA.map((pozycja) =>
-    pozycja.pytanie === PYTANIE_O_CENE_PORTALU
-      ? { ...pozycja, odpowiedz: pozycja.odpowiedz.replace(ODESLANIE_DO_CENNIKA, ceny) }
-      : pozycja,
-  );
-}
-
-function pytaniaSchema(pytania: typeof PYTANIA): Record<string, unknown> {
+function pytaniaSchema(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: pytania.map((pozycja) => ({
+    mainEntity: PYTANIA.map((pozycja) => ({
       "@type": "Question",
       name: pozycja.pytanie,
       acceptedAnswer: { "@type": "Answer", text: pozycja.odpowiedz },
@@ -72,7 +58,6 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
         <span className="text-sm text-subtle">miesięcznie</span>
       </p>
       {miejsca && <p className="mt-1 text-sm text-muted">{miejsca}, miesięcznie</p>}
-      <p className="mt-1 text-xs text-subtle">Ceny brutto (z VAT)</p>
       {rok > 0 && (
         <p className="mt-1 text-sm text-muted">
           Rocznie {kwota(rok, waluta)}
@@ -81,13 +66,6 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
       )}
     </div>
   );
-}
-
-/** „Plik do 2 GB, w granicach przestrzeni planu (w okresie próbnym 100 MB).” — jak mówi człowiek, nie „2048 MB”. */
-export function limitPliku(plan: PlanInfo): string {
-  const probny =
-    plan.okres_probny_dni > 0 ? ` (w okresie próbnym ${opisPrzestrzeni(plan.probny.przestrzen_mb)})` : "";
-  return `Plik do ${opisPrzestrzeni(plan.limity.plik_mb)}, w granicach przestrzeni planu${probny}.`;
 }
 
 /** Wezwanie do działania zależne od tego, czy plan da się już kupić. */
@@ -109,14 +87,13 @@ function Przejscie({ dostepny }: { dostepny: boolean }) {
 export function Cennik() {
   const [cennik, setCennik] = useState<CennikPubliczny | null>(null);
   const [blad, setBlad] = useState("");
-  const pytania = pytaniaZCenami(cennik);
 
   usePozycjonowanie({
     tytul: "Cennik",
     opis: OPIS,
     sciezka: sciezka("cennik"),
     dane: [
-      pytaniaSchema(pytania),
+      pytaniaSchema(),
       okruszki([
         { nazwa: "Portal", sciezka: sciezka("glowna") },
         { nazwa: "Cennik", sciezka: sciezka("cennik") },
@@ -207,7 +184,7 @@ export function Cennik() {
                     duży plik wgra, a nie przeliczać zdania na sztuki. */}
                   <p className="text-xs text-subtle">
                     Gdy zakres planu się wyczerpie, dostęp przedłużasz w aplikacji jedną płatnością
-                    {doladowania ? `: ${doladowania}` : ""}. {limitPliku(plan)}
+                    {doladowania ? `: ${doladowania}` : ""}. Plik do {plan.limity.plik_mb} MB.
                   </p>
                   <div className="mt-auto space-y-2 pt-2">
                     {opisOkresuProbnego(plan) && (
@@ -255,7 +232,7 @@ export function Cennik() {
           Najczęstsze pytania
         </h2>
         <dl className="mt-6 flex flex-col gap-5">
-          {pytania.map((pozycja) => (
+          {PYTANIA.map((pozycja) => (
             <div key={pozycja.pytanie} className="rounded-xl border border-line bg-raised p-5">
               <dt className="font-heading text-base font-semibold text-fg">{pozycja.pytanie}</dt>
               <dd className="mt-2 text-sm text-muted">{pozycja.odpowiedz}</dd>
