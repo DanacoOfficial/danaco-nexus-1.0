@@ -20,13 +20,9 @@ from nexus.portal import formaty_poczty as formaty
 from nexus.portal.ustawienia import PortalSettings
 
 KATALOG = Path(__file__).with_name("szablony_poczty")
-#: Wersje i daty dokumentów prawnych z ``WERSJE`` w ``frontend/src/portal/tresc-prawna.ts`` —
-#: plik tworzy ``node tools/dokumenty/wersje.mjs``, więc strona, poczta i rejestr zgód mają jedno źródło.
-DOKUMENTY_PRAWNE: dict[str, Any] = json.loads(
-    Path(__file__).with_name("dokumenty_prawne.json").read_text(encoding="utf-8")
-)
-REGULAMIN_WERSJA: str = DOKUMENTY_PRAWNE["regulamin"]["wersja"]
-REGULAMIN_DATA: str = DOKUMENTY_PRAWNE["regulamin"]["obowiazujeOd"]
+#: Wersja i data regulaminu — te same co ``WERSJA`` i ``OBOWIAZUJE_OD`` w ``tresc-prawna.ts``.
+REGULAMIN_WERSJA = "1.3"
+REGULAMIN_DATA = "28 września 2026"
 #: Obrazy i kroje wiadomości: katalog wersjonowany, żeby zmiana znaku nie zmieniała wiadomości już wysłanych.
 ZASOBY = "/marka/e-mail/v1"
 

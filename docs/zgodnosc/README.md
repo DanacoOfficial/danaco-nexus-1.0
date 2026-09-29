@@ -48,8 +48,6 @@
 | Projekt dokumentów w wersji 1.4 (do akceptacji) | [PROJEKT-1.4.md](PROJEKT-1.4.md), `frontend/src/portal/tresc-prawna-projekt.ts` | — |
 | Lokalizacja serwera (dowód) | [LOKALIZACJA-SERWERA.md](LOKALIZACJA-SERWERA.md) | — |
 | Dostępność usługi dla osób z niepełnosprawnościami (projekt do akceptacji) | [DOSTEPNOSC.md](DOSTEPNOSC.md) | — |
-| Tryb zmian dokumentów i historia wersji | [TRYB-ZMIAN.md](TRYB-ZMIAN.md) | — |
-| Archiwum wersji dokumentów | `frontend/src/portal/archiwum-prawne.json`, `frontend/public/prawne/` | `/portal/regulamin?wersja=1.2` itd. |
 
 Treść jest oddzielona od układu tak samo jak w `frontend/src/portal/tresc.ts`: strona
 renderuje dane, redakcja zmienia wyłącznie `tresc-prawna.ts`. Każdy rozdział jest osobną
@@ -121,9 +119,10 @@ Zmiana w kodzie wymaga zmiany dokumentu w następujących przypadkach:
 | Rozdzielenie kolekcji w bazie wektorowej albo chmury osobistej między konta | rozdz. 2 i 3 polityki, rozdz. 5 rejestru — dziś opisują stan nierozdzielony |
 | Zmiana limitów pokazu bez konta | rozdz. 2 regulaminu |
 
-Każda zmiana treści dokumentu podnosi jego numer i datę w `WERSJE` (`tresc-prawna.ts`) — osobno
-dla regulaminu, polityki i informacji o cookies — a poprzednie brzmienie trafia do archiwum.
-Kroki, blokada zmiany bez nowego numeru i historia wersji: [TRYB-ZMIAN.md](TRYB-ZMIAN.md).
+Każda zmiana dokumentu podnosi `WERSJA` i `OBOWIAZUJE_OD` w `tresc-prawna.ts`. Reguła
+działa od pierwszej publikacji: dopóki strony nie są osiągalne (rozdz. 3), redakcja pracuje
+na wersji 1.0 z datą pierwszego wydania, bo nie ma wersji wcześniejszej, od której
+czytelnik miałby odróżnić obecną.
 
 ## 5. Sprawy do rozstrzygnięcia przez właściciela produktu
 

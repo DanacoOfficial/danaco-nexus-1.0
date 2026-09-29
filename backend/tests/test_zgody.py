@@ -163,8 +163,6 @@ def test_przelacznik_czyta_zwykle_wartosci(monkeypatch: pytest.MonkeyPatch, sett
 
 def test_wersja_i_data_zgody_sa_takie_jak_w_dokumentach() -> None:
     zrodlo = TRESC_PRAWNA.read_text(encoding="utf-8")
-    regulamin = re.search(r'regulamin: \{ wersja: "([^"]+)", obowiazujeOd: "([^"]+)" \}', zrodlo)
-    polityka = re.search(r'prywatnosc: \{ wersja: "([^"]+)", obowiazujeOd: "([^"]+)" \}', zrodlo)
-    assert regulamin and polityka, "tresc-prawna.ts nie ma wersji dokumentów w WERSJE"
-    assert regulamin.groups() == (REGULAMIN_WERSJA, REGULAMIN_DATA)
-    assert zgody.POLITYKA_WERSJA == polityka.group(1)
+    assert re.search(r'const WERSJA = "([^"]+)"', zrodlo).group(1) == REGULAMIN_WERSJA
+    assert re.search(r'const OBOWIAZUJE_OD = "([^"]+)"', zrodlo).group(1) == REGULAMIN_DATA
+    assert zgody.POLITYKA_WERSJA == REGULAMIN_WERSJA

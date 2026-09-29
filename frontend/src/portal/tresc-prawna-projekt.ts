@@ -7,11 +7,10 @@
 // każda z nich, zbiera docs/zgodnosc/PROJEKT-1.4.md. Zmiana, której „stare” nie występuje w tekście
 // dokładnie raz, zatrzymuje budowę projektu — tak wychodzi rozjazd z wersją obowiązującą.
 //
-// Publikacja po akceptacji według docs/zgodnosc/TRYB-ZMIAN.md: zapowiedź `nexus-cli zmiana-dokumentow`
-// co najmniej 14 dni wcześniej (regulamin § 14), w dniu wejścia w życie archiwum wersji 1.3, nowe
-// brzmienie rozdziałów w `tresc-prawna.ts` (plik bez importów — witryna wczytuje go w izolacji),
-// `WERSJE` zmienionych dokumentów = "1.4" z datą wejścia w życie, `node tools/dokumenty/wersje.mjs`
-// dla serwera, eksport do witryny.
+// Publikacja po akceptacji: nowe brzmienie rozdziałów przenosi się do `tresc-prawna.ts` (plik bez
+// importów — witryna wczytuje go w izolacji), WERSJA = "1.4" i OBOWIAZUJE_OD = data co najmniej
+// 14 dni od zapowiedzi (regulamin § 14), te same wartości w REGULAMIN_WERSJA i REGULAMIN_DATA
+// (backend/nexus/portal/korespondencja.py), potem `nexus-cli zmiana-dokumentow` i eksport do witryny.
 
 import { ADMINISTRATOR, COOKIES, POLITYKA_PRYWATNOSCI, REGULAMIN, type DokumentPrawny } from "./tresc-prawna";
 
