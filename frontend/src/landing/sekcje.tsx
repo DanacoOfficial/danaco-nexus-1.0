@@ -659,8 +659,8 @@ export function SekcjaPytania() {
     );
   return (
     <Sekcja id="pytania">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
           <Naglowek
             nad="Pytania"
             tytul="Najczęstsze pytania."
@@ -674,7 +674,7 @@ export function SekcjaPytania() {
             </a>
           </p>
         </div>
-        <div ref={lista}>
+        <div ref={lista} className="min-w-0">
           <div id="lista-pytan" className="space-y-3">
             {pokazane.map(({ pytanie, odpowiedz }, indeks) => (
               <details
