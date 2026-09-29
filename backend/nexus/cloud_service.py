@@ -19,6 +19,10 @@ from urllib.parse import quote, unquote, urlsplit
 
 import httpx
 
+# Odpowiedzi serwerów (WebDAV, CalDAV, arXiv) rozbiera defusedxml: odrzuca deklaracje encji
+# i odwołania zewnętrzne (XXE, „billion laughs”), których ``xml.etree`` nie odrzuca.
+from defusedxml import ElementTree as BezpieczneXML
+
 from nexus.chmura_konta import KontoChmury
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER
@@ -209,7 +213,7 @@ class CloudService:
             content=body,
         )
         self._check(response, "odczyt")
-        return ET.fromstring(response.content)
+        return BezpieczneXML.fromstring(response.content)
 
     def _relative(self, href: str) -> str | None:
         path = unquote(urlsplit(href).path)
@@ -306,7 +310,7 @@ class CloudService:
             "SEARCH", f"{self.dav}/", headers={"Content-Type": "text/xml; charset=utf-8"}, content=body
         )
         self._check(response, "wyszukiwanie")
-        root = ET.fromstring(response.content)
+        root = BezpieczneXML.fromstring(response.content)
         return [
             entry
             for item in root.findall(f"{DAV}response")
@@ -322,7 +326,7 @@ class CloudService:
             content=REPORT_FAVORITES,
         )
         self._check(response, "ulubione")
-        root = ET.fromstring(response.content)
+        root = BezpieczneXML.fromstring(response.content)
         return self._sort([entry for item in root.findall(f"{DAV}response") if (entry := self._entry(item))])
 
     async def set_favorite(self, path: str, favorite: bool) -> None:
