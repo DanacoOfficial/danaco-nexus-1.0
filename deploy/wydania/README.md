@@ -26,7 +26,8 @@ plików ani płatności.
 # 0. Czysta kopia z origin/main (git fetch + git worktree + npm ci); wypisuje polecenie budowy.
 deploy/wydania/kopia-budowy.sh
 
-# 1. Zbuduj wydanie w tej kopii (sekrety, ruff, pytest, tsc, vitest, budowa interfejsu).
+# 1. Zbuduj wydanie w tej kopii (sekrety, ruff, pytest, tsc, vitest, testy pulpitu
+#    i rozszerzenia, budowa interfejsu).
 <kopia>/deploy/wydania/zbuduj.sh
 
 # 2. Wystaw je w przedsionku i obejrzyj pod https://test.danaco-nexus.pl
@@ -87,8 +88,9 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
 w `.logs/wydanie-<znacznik>.log` drzewa głównego (także przy budowie z kopii).
 
-Bramka to osiem kroków: **sekrety**, **blokada zależności Pythona**, `ruff`, `pytest`, testy
-interfejsu (`tsc --noEmit` i `vitest`), **programy narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
+Bramka to dziesięć kroków: **sekrety**, **blokada zależności Pythona**, `ruff`, `pytest`, testy
+interfejsu (`tsc --noEmit` i `vitest`), **testy pulpitu**, **testy rozszerzenia**, **programy
+narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
 ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`), czy każdy program wywoływany
 przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy braku programu pomijają
 przypadek zamiast zgłosić błąd.
@@ -171,6 +173,39 @@ maszynie, nie w trakcie cudzej budowy, testów ani `/verify`. Zmiana zależnośc
 `npm install <paczka>@<wersja>` (zmienia `package.json` i `package-lock.json`) w osobnym
 commicie. `extension/buduj.sh` robi `npm ci`, gdy brak `esbuild` albo kontrola dryfu zgłasza
 rozjazd w `extension/`.
+
+## Testy klientów: pulpit i rozszerzenie
+
+Po testach interfejsu bramka uruchamia `deploy/wydania/testy-klientow.sh` dla `desktop`
+(krok „testy desktopu”: `npm test`, czyli `node --test` — m.in. klasyfikator PowerShell agenta
+komputera i obsługa pobranych plików) i dla `extension` (krok „testy rozszerzenia”:
+`npm run typecheck`, czyli `tsc --noEmit`, oraz `npm test`, czyli `vitest run`). Do 29.09.2026
+bramka ich nie uruchamiała (audyt 28.09, 02/15): czerwony test klienta nie zatrzymywał wydania.
+
+Po każdym przebiegu w dzienniku i na ekranie stoi podsumowanie, np.
+`desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0`; pełne wyjście
+testów trafia tylko do dziennika. Dwa pominięte to testy narzędzi plikowych oznaczone jako
+wyłącznie dla Windows (`TYLKO_WINDOWS` w `desktop/test/tools.test.js`) — na Linuksie pomijane
+z założenia. Krok zatrzymuje bramkę, gdy testy nie przejdą albo nie wykonają ani jednego
+przypadku (`node --test` bez pasującego pliku kończy się kodem 0 i „tests 0”).
+
+Zależności — wybór z planu naprawy (Z44): katalog bez `node_modules` (kopia do budowy
+z `kopia-budowy.sh`, świeże drzewo) dostaje `npm ci --prefer-offline` z
+`ELECTRON_SKIP_BINARY_DOWNLOAD=1` — testy pulpitu to czysty Node, binarka Electrona jest im
+niepotrzebna. Istniejących `node_modules` krok nie przeinstalowuje, bo w drzewie wspólnym
+`npm ci` usunąłby je komuś, kto akurat buduje rozszerzenie albo pulpit; sprawdza tylko dryf jak
+dla interfejsu i przy rozjeździe odmawia z poleceniem naprawy. npm 11.19 ostrzega przy `npm ci`,
+że skrypty instalacyjne `electron-winstaller` i `esbuild` nie są objęte `allowScripts`; testy ich
+nie potrzebują. Gdyby kolejna wersja npm zamieniła ostrzeżenie w błąd, trzeba je zatwierdzić
+(`npm install-scripts approve <pakiet>`) w osobnym commicie.
+
+Poza bramką zostają testy e2e rozszerzenia (`extension/e2e/uruchom.sh`, prawdziwa przeglądarka)
+i testy aplikacji na Androida. Te drugie uruchamia `deploy/android/buduj-apk.sh`
+(`scripts/test-mostek.mjs` i `testReleaseUnitTest`) — krok budowy klientów natywnych w bramce
+(Z53) ma go wołać **bez** `--bez-testow`.
+
+Ręcznie, poza bramką: `deploy/wydania/testy-klientow.sh desktop extension` (pełne wyjście na
+standardowe wyjście, podsumowanie na standardowe wyjście błędów).
 
 ## Cofnięcie
 

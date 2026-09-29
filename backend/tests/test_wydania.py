@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -27,11 +28,17 @@ echo "systemctl $*" >> "$DZIENNIK_ATRAP"
 # Jednostka „istnieje”, więc wypchnij.sh jej nie pomija.
 if [ "${1:-}" = list-unit-files ]; then echo "${!#} enabled enabled"; fi
 """
-# `npm ci` zakłada node_modules z ukrytą blokadą jak prawdziwy npm; reszta udaje budowę interfejsu.
+# `npm ci` zakłada node_modules z ukrytą blokadą jak prawdziwy npm; `npm test` w katalogu
+# z plikiem `.atrapa-testow` wypisuje go jako wynik testów (kod z `.atrapa-kod`); reszta udaje
+# budowę interfejsu.
 ATRAPA_NPM = """\
 echo "npm $*" >> "$DZIENNIK_ATRAP"
 if [ "${1:-}" = ci ]; then
   mkdir -p node_modules && cp package-lock.json node_modules/.package-lock.json && exit 0
+fi
+if [ "${1:-}" = test ] && [ -f .atrapa-testow ]; then
+  cat .atrapa-testow
+  exit "$(cat .atrapa-kod 2>/dev/null || echo 0)"
 fi
 mkdir -p dist && echo interfejs > dist/index.html
 """
@@ -512,6 +519,173 @@ def test_kontrola_dryfu_node_modules(tmp_path: Path) -> None:
     assert sprawdz(kopia).returncode == 0
     kopia["packages"]["node_modules/react"]["version"] = "0.0.1"
     assert sprawdz(kopia).returncode == 1
+
+
+def _wynik_node(przypadki: int, zaliczone: int, pominiete: int, niezaliczone: int) -> str:
+    """Podsumowanie `node --test` (reporter spec) — tak kończy się wyjście testów pulpitu."""
+    return (
+        f"✔ coś działa (0.5ms)\nℹ tests {przypadki}\nℹ suites 0\nℹ pass {zaliczone}\n"
+        f"ℹ fail {niezaliczone}\nℹ cancelled 0\nℹ skipped {pominiete}\nℹ todo 0\nℹ duration_ms 54.2\n"
+    )
+
+
+def _klienci(repo: Path) -> None:
+    """Pulpit i rozszerzenie z blokadą npm, bez node_modules — bramka zrobi `npm ci`."""
+    for klient in ("desktop", "extension"):
+        (repo / klient).mkdir(exist_ok=True)
+        pakiet = {"name": klient, "scripts": {"test": "atrapa"}}
+        (repo / klient / "package.json").write_text(json.dumps(pakiet), encoding="utf-8")
+        blokada = {"lockfileVersion": 3, "packages": {"": {"name": klient}}}
+        (repo / klient / "package-lock.json").write_text(json.dumps(blokada), encoding="utf-8")
+
+
+def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
+    """Z44: testy pulpitu i rozszerzenia w bramce.
+
+    Sekcje i liczby przypadków w dzienniku; czerwony test albo zero przypadków zatrzymuje wydanie.
+    """
+    _szkielet(repo)
+    _klienci(repo)
+    atrapy = tmp_path / "bin"
+    for polecenie in ("gitleaks", "osv-scanner", "npx"):
+        _atrapa(atrapy, polecenie, f'echo "{polecenie} $*" >> "$DZIENNIK_ATRAP"\n')
+    _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
+    env = _srodowisko(tmp_path, None)
+    env.pop("DZIENNIKI_WYDAN", None)
+    for polecenie in ("gitleaks", "osv-scanner", "npx"):
+        assert shutil.which(polecenie, path=env["PATH"]) == str(atrapy / polecenie)
+    pulpit, rozszerzenie = repo / "desktop", repo / "extension"
+    (pulpit / ".atrapa-testow").write_text(_wynik_node(115, 113, 2, 0), encoding="utf-8")
+    vitest = "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n   Duration  725ms\n"
+    (rozszerzenie / ".atrapa-testow").write_text(vitest, encoding="utf-8")
+
+    wynik = _uruchom(repo, env, "zbuduj.sh")
+    dzienniki = sorted((repo / ".logs").glob("wydanie-*.log"))
+    dziennik = dzienniki[-1].read_text(encoding="utf-8")
+    pulpit_ok = "desktop: przypadków 115, zaliczonych 113, pominiętych 2, niezaliczonych 0"
+    rozszerzenie_ok = "extension: przypadków 73, zaliczonych 73, pominiętych 0, niezaliczonych 0"
+    for tekst in (pulpit_ok, rozszerzenie_ok):
+        assert tekst in dziennik and tekst in wynik.stderr
+    kolejnosc = [
+        dziennik.index(znacznik)
+        for znacznik in (
+            "--- testy interfejsu ---",
+            "--- testy desktopu ---",
+            pulpit_ok,
+            "--- testy rozszerzenia ---",
+            rozszerzenie_ok,
+            "--- budowa interfejsu ---",
+        )
+    ]
+    assert kolejnosc == sorted(kolejnosc)
+    # Pełne wyjście testów w dzienniku, nie na ekranie.
+    assert "Test Files  6 passed (6)" in dziennik and "Test Files" not in wynik.stderr
+    # Bez node_modules — npm ci w obu katalogach; kontrola typów z package.json (--if-present).
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert wywolania.count("npm ci --prefer-offline --no-audit --no-fund") == 2
+    assert wywolania.count("npm run --if-present typecheck") == 2
+    assert (pulpit / "node_modules" / ".package-lock.json").is_file()
+    wersje = repo / "wydania" / "wersje"
+    assert len(list(wersje.iterdir())) == 1
+
+    # Czerwony test pulpitu (node_modules już są — tym razem przez kontrolę dryfu, bez npm ci).
+    (pulpit / ".atrapa-testow").write_text(_wynik_node(116, 113, 2, 1), encoding="utf-8")
+    (pulpit / ".atrapa-kod").write_text("1", encoding="utf-8")
+    wynik = _uruchom(repo, env, "zbuduj.sh", kod=1)
+    assert "przerwano na kroku: --- testy desktopu ---" in wynik.stderr
+    assert "desktop: przypadków 116, zaliczonych 113, pominiętych 2, niezaliczonych 1" in wynik.stderr
+    assert "desktop: node_modules zgodne z package-lock.json" in wynik.stderr
+    assert len(list(wersje.iterdir())) == 1
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert wywolania.count("npm run build") == 1 and wywolania.count("npm ci ") == 2
+
+    # Zero przypadków (node --test bez pasującego pliku kończy się kodem 0) też zatrzymuje.
+    (pulpit / ".atrapa-testow").write_text(_wynik_node(0, 0, 0, 0), encoding="utf-8")
+    (pulpit / ".atrapa-kod").write_text("0", encoding="utf-8")
+    wynik = _uruchom(repo, env, "zbuduj.sh", kod=1)
+    assert "desktop: testy nie wykonały ani jednego przypadku" in wynik.stderr
+
+    # Czerwony test rozszerzenia: liczby z podsumowania vitest.
+    (pulpit / ".atrapa-testow").write_text(_wynik_node(115, 113, 2, 0), encoding="utf-8")
+    vitest = "\n Test Files  1 failed | 5 passed (6)\n      Tests  1 failed | 72 passed (73)\n"
+    (rozszerzenie / ".atrapa-testow").write_text(vitest, encoding="utf-8")
+    (rozszerzenie / ".atrapa-kod").write_text("1", encoding="utf-8")
+    wynik = _uruchom(repo, env, "zbuduj.sh", kod=1)
+    assert "przerwano na kroku: --- testy rozszerzenia ---" in wynik.stderr
+    assert "extension: przypadków 73, zaliczonych 72, pominiętych 0, niezaliczonych 1" in wynik.stderr
+    assert len(list(wersje.iterdir())) == 1
+
+
+@pytest.mark.skipif(not Path(NODE).exists(), reason="brak node")
+def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Path) -> None:
+    """Z44: prawdziwe testy pulpitu przez krok bramki.
+
+    Błąd wstrzyknięty w powershellPolicy.test.js zatrzymuje krok (kryterium akceptacji Z44).
+    """
+    pulpit = repo / "desktop"
+    for czesc in ("src", "test"):
+        shutil.copytree(KORZEN / "desktop" / czesc, pulpit / czesc)
+    shutil.copy2(KORZEN / "desktop" / "package.json", pulpit / "package.json")
+    # Testy pulpitu to czysty Node: node_modules wystarczy pusta ukryta blokada zgodna z blokadą
+    # (bez npm ci i bez sieci). Prawdziwe npm i node, bez atrap.
+    blokada = {"lockfileVersion": 3, "packages": {"": {"name": "nexus-desktop"}}}
+    (pulpit / "package-lock.json").write_text(json.dumps(blokada), encoding="utf-8")
+    (pulpit / "node_modules").mkdir()
+    ukryta = pulpit / "node_modules" / ".package-lock.json"
+    ukryta.write_text(json.dumps(blokada), encoding="utf-8")
+    env = {
+        klucz: wartosc for klucz, wartosc in os.environ.items() if not klucz.startswith(("NEXUS_", "npm_"))
+    }
+    env["PATH"] = f"{Path(NODE).parent}{os.pathsep}{os.environ['PATH']}"
+    env["npm_config_cache"] = str(tmp_path / "npm-cache")
+    env["npm_config_update_notifier"] = "false"
+
+    def krok() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["bash", str(repo / "deploy" / "wydania" / "testy-klientow.sh"), "desktop"],
+            cwd=repo,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=300,
+            check=False,
+        )
+
+    wynik = krok()
+    assert wynik.returncode == 0, (wynik.stdout[-3000:], wynik.stderr)
+    liczby = re.search(
+        r"desktop: przypadków (\d+), zaliczonych (\d+), pominiętych (\d+), niezaliczonych 0", wynik.stderr
+    )
+    assert liczby, wynik.stderr
+    przypadki, zaliczone, pominiete = map(int, liczby.groups())
+    # Kryterium Z44: co najmniej 12 przypadków, a pominięte to wyłącznie testy tylko dla Windows.
+    assert przypadki >= 12 and przypadki == zaliczone + pominiete
+    tylko_windows = re.findall(
+        r"^﹣ .* # narzędzia plikowe działają na ścieżkach Windows$", wynik.stdout, re.M
+    )
+    assert pominiete == (0 if sys.platform == "win32" else len(tylko_windows))
+
+    # Wstrzyknięty błąd: `Get-Process` jest tylko do odczytu, test twierdzi inaczej.
+    polityka = pulpit / "test" / "powershellPolicy.test.js"
+    polityka.write_text(
+        polityka.read_text(encoding="utf-8")
+        + "\ntest('wstrzyknięty błąd (Z44)', () => {\n"
+        + "  assert.equal(classifyPowerShell('Get-Process').readOnly, false);\n});\n",
+        encoding="utf-8",
+    )
+    wynik = krok()
+    assert wynik.returncode == 1
+    czerwony = (
+        f"przypadków {przypadki + 1}, zaliczonych {zaliczone}, pominiętych {pominiete}, niezaliczonych 1"
+    )
+    assert f"desktop: {czerwony}" in wynik.stderr
+    assert "wstrzyknięty błąd (Z44)" in wynik.stdout and "desktop: testy nie przeszły" in wynik.stderr
+
+    # Dryf node_modules: krok odmawia, zanim uruchomi testy.
+    ukryta.write_text(json.dumps({"packages": {"node_modules/ws": {"version": "8.0.0"}}}), encoding="utf-8")
+    wynik = krok()
+    assert wynik.returncode == 1
+    assert "spoza blokady: node_modules/ws@8.0.0" in wynik.stderr and "przypadków" not in wynik.stderr
 
 
 def test_zgodnosc_srodowiska_z_blokada(tmp_path: Path) -> None:

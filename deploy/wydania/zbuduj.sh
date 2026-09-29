@@ -2,9 +2,9 @@
 # Buduje wydanie ze strefy roboczej: gotowy, niezmienny artefakt w wydania/wersje/<znacznik>.
 #
 # Strefa robocza (to repozytorium) nie jest tym, co widzi użytkownik. Każda zmiana musi
-# najpierw przejść bramkę (ruff, pytest, testy i budowa frontendu), a dopiero potem staje
-# się wydaniem. Wydanie jest kopiowane w całości, żeby dalsza praca w repozytorium nie
-# zmieniała tego, co już gdzieś działa.
+# najpierw przejść bramkę (ruff, pytest, testy interfejsu, pulpitu i rozszerzenia, budowa
+# frontendu), a dopiero potem staje się wydaniem. Wydanie jest kopiowane w całości, żeby
+# dalsza praca w repozytorium nie zmieniała tego, co już gdzieś działa.
 #
 #   deploy/wydania/zbuduj.sh [--bez-bramki]
 #
@@ -101,10 +101,14 @@ trap na_bledzie ERR
 # `pretest`/`prebuild` przy każdym uruchomieniu, więc ich czas modyfikacji zmienia się
 # zawsze — treść zwykle nie, ale nie ma powodu na tym polegać.
 odcisk_zrodel() {
-  # Blokada zależności też: z niej powstaje środowisko Pythona wersji.
+  # Blokada zależności też: z niej powstaje środowisko Pythona wersji. Testy i blokady klientów
+  # też: bramka je uruchamia (testy-klientow.sh). Tylko istniejące — brakująca ścieżka
+  # w `find` kończy potok błędem.
   local zaleznosci=()
-  for plik in backend/pyproject.toml backend/uv.lock; do
-    if [ -f "$plik" ]; then zaleznosci+=("$plik"); fi
+  for plik in backend/pyproject.toml backend/uv.lock \
+      desktop/test desktop/package.json desktop/package-lock.json \
+      extension/testy extension/package.json extension/package-lock.json extension/tsconfig.json; do
+    if [ -e "$plik" ]; then zaleznosci+=("$plik"); fi
   done
   find backend/nexus backend/tests frontend/src frontend/scripts deploy desktop/src extension/src \
     frontend/vite.config.ts frontend/index.html frontend/package.json frontend/tsconfig.json \
@@ -222,6 +226,18 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # kopią z `marka/landing/`), a ten krok idzie **przed** budową interfejsu — bez haka testy
   # sprawdzałyby to, co zostało po poprzedniej budowie, a nie bieżące źródła.
   ( cd frontend && npx tsc --noEmit && npm test ) >>"$DZIENNIK" 2>&1
+  # Klienci aplikacji: klasyfikator PowerShell agenta komputera, pobrane pliki i narzędzia
+  # plikowe pulpitu, ekstraktor i panel rozszerzenia. Bez tych kroków czerwony test klienta
+  # nie zatrzymywał wydania (audyt 28.09, 02/15). Zależności z blokady, podsumowanie liczby
+  # przypadków i odmowa przy zerze przypadków — w testy-klientow.sh; pełne wyjście do dziennika,
+  # podsumowanie także na ekran. Testy e2e rozszerzenia (extension/e2e, przeglądarka) zostają
+  # poza bramką. Oba strumienie tylko dopisują do dziennika (>> i tee -a), nic go nie czyta.
+  powiedz "--- testy desktopu ---"
+  # shellcheck disable=SC2094
+  bash "$KORZEN/deploy/wydania/testy-klientow.sh" desktop 2>&1 >>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
+  powiedz "--- testy rozszerzenia ---"
+  # shellcheck disable=SC2094
+  bash "$KORZEN/deploy/wydania/testy-klientow.sh" extension 2>&1 >>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
   powiedz "--- programy narzędzi ---"
   # Testy tego nie złapią: przy braku programu pomijają przypadek zamiast zgłosić błąd.
   # Tak zniknął cały skład dokumentów — `typst` leżał poza PATH usług, a `typeset_document`
