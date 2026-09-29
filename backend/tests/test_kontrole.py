@@ -230,3 +230,15 @@ def test_petle_produkcyjne_domyslnie_wylaczone(monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setenv("NEXUS_PETLE_PRODUKCYJNE", "1")
     assert worker.petle_produkcyjne(Settings()) == (petla,)
+
+
+def test_chmura_wylaczona_to_ostrzezenie_a_nie_blad(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Puste NEXUS_CHMURA_URL (przedsionek: chmura jest jedna, produkcyjna) — ostrzeżenie z nazwą ustawienia.
+
+    Dotąd kontrola pytała o ``/status.php`` pod adres bez schematu i zgłaszała błąd
+    „: UnsupportedProtocol”, z którego nie dało się wyczytać przyczyny.
+    """
+    monkeypatch.setenv("NEXUS_CHMURA_URL", "")
+    wynik = doctor.check_chmura(Settings())
+    assert wynik.ok and wynik.ostrzezenie
+    assert "NEXUS_CHMURA_URL" in wynik.detail

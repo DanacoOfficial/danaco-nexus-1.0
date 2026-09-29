@@ -150,10 +150,22 @@ def check_tika_app(settings: Settings) -> Check:
 
 
 def check_chmura(settings: Settings) -> Check:
-    """Chmura osobista: Nextcloud zainstalowany i dostęp WebDAV hasłem aplikacji Nexusa."""
+    """Chmura osobista: Nextcloud zainstalowany i dostęp WebDAV hasłem aplikacji Nexusa.
+
+    Puste ``NEXUS_CHMURA_URL`` to chmura wyłączona z wyboru (tak domyślnie w przedsionku, bo chmura
+    jest jedna, produkcyjna) — ostrzeżenie z nazwą ustawienia, a nie błąd ``UnsupportedProtocol``
+    z zapytania pod adres bez schematu.
+    """
     from nexus.tools.base import ToolError
     from nexus.tools.cloud import CloudClient
 
+    if not settings.chmura_url.strip():
+        return Check(
+            "chmura",
+            True,
+            "wyłączona (puste NEXUS_CHMURA_URL) — moduł Chmura nie działa w tym etapie",
+            ostrzezenie=True,
+        )
     try:
         status = httpx.get(f"{settings.chmura_url}/status.php", timeout=10).json()
     except (httpx.HTTPError, ValueError) as error:
