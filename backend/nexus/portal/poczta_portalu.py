@@ -6,7 +6,8 @@ hasła albo potwierdzenia adresu) nie trafia do dziennika, bo kto go czyta, prze
 ``NEXUS_PORTAL_MAIL_NADAWCA=smtp`` wiadomości idą przez konto SMTP (``nexus.mail``): konto systemowe
 ``NEXUS_PORTAL_MAIL_KONTO`` z osobnego pliku albo – bez tego ustawienia – domyślną skrzynkę
 administratora. Wiadomość to ``multipart/alternative`` (tekst i HTML) z Reply-To do pomocy
-i nagłówkami poczty automatycznej. Szczegóły: ``docs/portal/README.md``.
+i nagłówkami poczty automatycznej. Wiadomość przyjęta przez serwer SMTP zostawia w dzienniku wpis
+z kodem, zamaskowanym odbiorcą i Message-ID (bez treści). Szczegóły: ``docs/portal/README.md``.
 """
 
 from __future__ import annotations
@@ -162,6 +163,16 @@ class NadawcaSmtp:
             mail.send_message(konto, gotowa, timeout=self._settings.poczta_timeout_s)
         except mail.MailError as error:
             raise BladWysylki(str(error)) from error
+        # Ślad wiadomości przyjętej przez serwer poczty. Bez niego dziennik aplikacji milczał o
+        # poczcie, która wyszła, i pytanie „czy potwierdzenie rejestracji w ogóle poszło” wymagało
+        # dziennika serwera poczty. Message-ID łączy wpis z nagłówkami wiadomości u odbiorcy.
+        logger.info(
+            "Poczta portalu przekazana serwerowi SMTP kontem %s — do %s [%s], %s",
+            maskuj_adres(konto.address),
+            maskuj_adres(odbiorca),
+            wiadomosc.kod,
+            gotowa["Message-ID"],
+        )
 
 
 def nadawca(settings: Settings, portal: PortalSettings) -> NadawcaPoczty:
