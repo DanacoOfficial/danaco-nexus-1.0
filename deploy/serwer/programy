@@ -20,6 +20,7 @@ import os
 import sys
 import unicodedata
 
+PROGRAMY = os.environ.get("DANACO_PROGRAMY", "/danaco/programy")
 REJESTR = os.environ.get("DANACO_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr")
 SKILLE = os.environ.get("DANACO_SKILLE_PROGRAMOW", "/danaco/programy/katalog/skille")
 DZIALY = {
@@ -30,20 +31,22 @@ DZIALY = {
 }
 
 
+#: Zasoby (nie programy) względem /danaco/programy — układ po przeniesieniu zasobów do zasoby/ (28.09.2026).
 ZASOBY = [
-    ("modele", "modele AI: mowa (whisper), lektor (piper, kokoro), rembg, esrgan, clip, embedder, reranker, "
-               "twarze, lama"),
-    ("kroje", "kroje pisma do projektów (manifest.json); na strony: pyftsubset i fonttools (woff2)"),
-    ("web", "ikony (Iconify i 3D, emoji, logo), kroje web, lottie, kit, szablony stron i biblioteki bloków"),
-    ("web-biblioteki", "biblioteki npm do stron i aplikacji w magazynie pnpm (manifest.json, README.md)"),
-    ("zasoby-3d", "modele, tekstury i materiały PBR: Kenney, glTF Sample Assets, Poly Haven, ambientCG"),
-    ("grafika", "ilustracje i awatary, gradienty, mockupy, tekstury, wzory (manifest.json)"),
-    ("media-zasoby", "dźwięki, muzyka, przejścia, zasoby Blendera (manifest.json)"),
-    ("motion-zasoby", "krzywe i efekty, lottie, shadery, tła WebGL (manifest.json)"),
-    ("zasoby", "zasoby wspólne (manifest.json w podkatalogach)"),
-    ("semgrep-reguly", "reguły Semgrep dla wszystkich języków"),
-    ("wzorce", "wzorcowe konfiguracje: lefthook.yml, .dependency-cruiser.cjs"),
-    ("srodowiska", "środowiska Pythona per dziedzina: polecenia python-<nazwa>"),
+    ("modele", "modele AI według dziedzin (mowa, lektor, obraz, wideo, muzyka, tekst, 3D): whisper, piper, "
+               "rembg, esrgan, sdxl-turbo, insightface, lama, docling"),
+    ("zasoby/kroje", "kroje pisma do projektów (manifest.json); na strony: pyftsubset i fonttools (woff2)"),
+    ("zasoby/web", "ikony (Iconify i 3D), kroje web, lottie, kit sekcji stron, kolekcja szablonów i bloków"),
+    ("zasoby/web-biblioteki", "biblioteki npm do stron i aplikacji (manifest.json); magazyn pnpm: zasoby/pnpm"),
+    ("zasoby/3d", "modele, tekstury i materiały PBR (manifest.json)"),
+    ("zasoby/grafika", "ilustracje i awatary, gradienty, mockupy, tekstury, wzory (manifest.json)"),
+    ("zasoby/media", "dźwięki, muzyka, przejścia, zasoby Blendera (manifest.json)"),
+    ("zasoby/motion", "krzywe i efekty, lottie, shadery, tła WebGL (manifest.json)"),
+    ("zasoby/sceny-mockupow", "sceny mockupów BlenderProc: grafika klienta na obiekcie, render do PNG"),
+    ("zasoby/stock-api", "wolne materiały z sieci: Openverse, NASA, Jamendo, Internet Archive"),
+    ("zasoby/wzorce", "wzorcowe konfiguracje (lefthook.yml)"),
+    ("bezpieczenstwo/semgrep/reguly", "reguły Semgrep dla wszystkich języków"),
+    ("kod/python/srodowiska", "środowiska Pythona per dziedzina: polecenia python-<nazwa>"),
 ]
 
 
@@ -151,10 +154,14 @@ def main(argv):
         print(__doc__.strip())
         return 0
     if argv[0] == "-z":
-        for katalog, opis in ZASOBY:
-            sciezka = os.path.join("/danaco/programy", katalog)
-            if os.path.isdir(sciezka):
-                print(f"{sciezka:<34} {opis}")
+        zasoby = [
+            (os.path.join(PROGRAMY, katalog), opis)
+            for katalog, opis in ZASOBY
+            if os.path.isdir(os.path.join(PROGRAMY, katalog))
+        ]
+        szerokosc = max((len(sciezka) for sciezka, _ in zasoby), default=0)
+        for sciezka, opis in zasoby:
+            print(f"{sciezka:<{szerokosc}}  {opis}")
         return 0
     if argv[0] in ("-d", "-p"):
         if len(argv) < 2:
