@@ -4,7 +4,8 @@ import { parseRoute, routePath } from "../shell/route";
 import { czyPortal, parsujTrase, rodzajTresci, sciezka } from "./trasy";
 import { okruszki, tytulZMarka, usePozycjonowanie, witryna } from "./seo";
 import { liczbaSlow, TYTUL_SEO_BLOGA, TYTUL_SEO_DOKUMENTACJI, TYTUL_SEO_WIEDZY, WSTEP_BLOGA, WSTEP_DOKUMENTACJI, WSTEP_WIEDZY } from "./strony/wstepy";
-import { STRONY_AUTOROW } from "./strony/Wpis";
+import { STRONY_AUTOROW, Wpis } from "./strony/Wpis";
+import { portalApi } from "./api";
 import { dataPolska, komunikat, brakSesji } from "./api";
 import { ApiError } from "../api";
 import { adresStronyProduktu } from "./Portal";
@@ -346,5 +347,46 @@ describe("tytuły i wstępy portalu (karta 6.9)", () => {
 
   it("autor z podpisu wpisu ma stronę pod adresem z kontraktu", () => {
     expect(STRONY_AUTOROW["Dariusz Naharnowicz"]).toBe("/portal/s/autor");
+  });
+});
+
+describe("Wpis", () => {
+  const pozycja = (autor: string) => ({
+    id: "1",
+    kind: "blog",
+    slug: "wpis",
+    title: "Tytuł wpisu",
+    excerpt: "",
+    author: autor,
+    tags: [],
+    published_at: "2026-09-29T10:00:00Z",
+    updated_at: "2026-09-29T10:00:00Z",
+    body: "Treść.",
+    seo: {},
+    related: [],
+  });
+
+  it("podpis autora prowadzi na stronę autora, a na stronie statycznej okruszki nie dublują „Portal”", async () => {
+    vi.spyOn(portalApi, "szczegoly").mockResolvedValue(pozycja("Dariusz Naharnowicz") as never);
+    const { container, unmount } = render(
+      <DostawcaNawigacji nawiguj={() => {}}>
+        <Wpis strona="strona" rodzaj="strona" slug="wpis" nazwaSekcji="Portal" />
+      </DostawcaNawigacji>,
+    );
+    const autor = await screen.findByRole("link", { name: "Dariusz Naharnowicz" });
+    expect(autor.getAttribute("href")).toBe("/portal/s/autor");
+    expect(within(container.querySelector("nav") as HTMLElement).getAllByRole("link")).toHaveLength(1);
+    unmount();
+  });
+
+  it("autor bez własnej strony zostaje zwykłym tekstem", async () => {
+    vi.spyOn(portalApi, "szczegoly").mockResolvedValue(pozycja("Ktoś Inny") as never);
+    render(
+      <DostawcaNawigacji nawiguj={() => {}}>
+        <Wpis strona="blog" rodzaj="blog" slug="wpis" nazwaSekcji="Blog" />
+      </DostawcaNawigacji>,
+    );
+    await screen.findByText(/Ktoś Inny/);
+    expect(screen.queryByRole("link", { name: "Ktoś Inny" })).toBeNull();
   });
 });

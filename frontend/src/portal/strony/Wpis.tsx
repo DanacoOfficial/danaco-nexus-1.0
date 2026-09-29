@@ -48,6 +48,12 @@ export function Wpis({
   const adresSekcji = strona === "strona" ? sciezka("glowna") : sciezka(strona);
   const zasob = useZasob(() => portalApi.szczegoly(rodzaj, slug), `${rodzaj}:${slug}`);
   const pozycja = zasob.dane;
+  // Strony statyczne (/portal/s/…) nie mają sekcji: okruszki to „Portal” i tytuł, bez drugiego „Portal”.
+  const sciezkaOkruszkow = (tytul: string) => [
+    { nazwa: "Portal", sciezka: sciezka("glowna") },
+    ...(strona === "strona" ? [] : [{ nazwa: nazwaSekcji, sciezka: adresSekcji }]),
+    { nazwa: tytul, sciezka: adres },
+  ];
 
   usePozycjonowanie({
     tytul: pozycja?.seo?.meta_title || pozycja?.title || nazwaSekcji,
@@ -70,11 +76,7 @@ export function Wpis({
             zmieniono: pozycja.updated_at,
             typ: TYPY_SCHEMA[rodzaj],
           }),
-          okruszki([
-            { nazwa: "Portal", sciezka: sciezka("glowna") },
-            { nazwa: nazwaSekcji, sciezka: adresSekcji },
-            { nazwa: pozycja.title, sciezka: adres },
-          ]),
+          okruszki(sciezkaOkruszkow(pozycja.title)),
         ]
       : undefined,
   });
@@ -106,13 +108,7 @@ export function Wpis({
 
   return (
     <article className="pt-8">
-      <Okruszki
-        pozycje={[
-          { nazwa: "Portal", sciezka: sciezka("glowna") },
-          { nazwa: nazwaSekcji, sciezka: adresSekcji },
-          { nazwa: pozycja.title, sciezka: adres },
-        ]}
-      />
+      <Okruszki pozycje={sciezkaOkruszkow(pozycja.title)} />
       <header className="mt-4">
         <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none sm:text-4xl">
           {pozycja.title}
