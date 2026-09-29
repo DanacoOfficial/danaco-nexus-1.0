@@ -28,6 +28,22 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
+# Utwardzenie i zasoby jak w danaco-nexus-api (Z51; opis wyłączeń tam).
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+RemoveIPC=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+MemoryHigh=3G
+MemoryMax=4G
 ReadWritePaths=@PRZEDSIONEK_DANE@
 @?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
 # Katalog gniazd bazy: run/ produkcji albo, od oddzielenia przedsionka (Z30), wspólny katalog gniazd

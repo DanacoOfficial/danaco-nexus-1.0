@@ -72,6 +72,50 @@ def test_aplikacja_startuje_po_valkey(tmp_path: Path) -> None:
         assert "danaco-nexus-valkey.service" not in zaleznosci["Requires"], nazwa
 
 
+APLIKACJA = (
+    "danaco-nexus-api.service",
+    "danaco-nexus-worker.service",
+    "danaco-nexus-przedsionek.service",
+    "danaco-nexus-worker-przedsionek.service",
+)
+#: Przełączniki, które psują piaskownicę bwrap (agent, terminal modułu Kod): zakrywają części /proc albo
+#: blokują przestrzenie nazw — bwrap nie zamontuje własnego /proc (próba Z51).
+PSUJA_BWRAP = ("ProtectKernelTunables=", "ProtectKernelLogs=", "ProtectHostname=", "RestrictNamespaces=")
+
+
+def test_utwardzenie_i_limity_aplikacji(tmp_path: Path) -> None:
+    """Z51: utwardzenie zgodne z bwrap, limity pamięci, pierwszeństwo baz przy rywalizacji o procesor."""
+    wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
+    assert wynik.returncode == 0, wynik.stderr
+    jednostki = {p.name: p.read_text(encoding="utf-8").splitlines() for p in tmp_path.iterdir()}
+    for nazwa in APLIKACJA:
+        wiersze = jednostki[nazwa]
+        for wpis in ("CapabilityBoundingSet=", "PrivateDevices=true", "ProtectProc=invisible",
+                     "SystemCallArchitectures=native", "RestrictSUIDSGID=true", "LockPersonality=true"):
+            assert wpis in wiersze, f"{nazwa}: {wpis}"
+        assert not [w for w in wiersze if w.startswith(PSUJA_BWRAP)], nazwa
+        assert [w for w in wiersze if w.startswith("MemoryMax=")], nazwa
+    for nazwa in ("danaco-nexus-worker.service", "danaco-nexus-worker-przedsionek.service"):
+        assert {"OOMPolicy=continue", "MemorySwapMax=0"} <= set(jednostki[nazwa]), nazwa
+    for nazwa in ("postgres", "valkey", "qdrant"):
+        assert "CPUWeight=200" in jednostki[f"danaco-nexus-{nazwa}.service"], nazwa
+    assert "RequiresMountsFor=/danaco" in jednostki["danaco-nexus-languagetool.service"]
+
+
+@pytest.mark.skipif(not Path("/usr/bin/systemd-analyze").exists(), reason="brak systemd-analyze")
+def test_ocena_bezpieczenstwa_aplikacji(tmp_path: Path) -> None:
+    """Kryterium Z51: systemd-analyze security — API ≤ 5,0, proces roboczy ≤ 6,5 (przed Z51: 8,3)."""
+    wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
+    assert wynik.returncode == 0, wynik.stderr
+    for nazwa, prog in zip(APLIKACJA, (5.0, 6.5, 5.0, 6.5), strict=True):
+        ocena = subprocess.run(
+            ["/usr/bin/systemd-analyze", "security", "--offline=true", str(tmp_path / nazwa)],
+            capture_output=True, text=True, check=False, timeout=60,
+        ).stdout
+        poziom = re.search(r"Overall exposure level for \S+: ([0-9.]+)", ocena)
+        assert poziom and float(poziom[1]) <= prog, f"{nazwa}: {poziom[1] if poziom else ocena[-300:]}"
+
+
 def test_bez_ukladu_starego_serwera() -> None:
     """Z79: gotowe jednostki starego serwera (danaco-server, konto danaco-serwis) nie wracają do repozytorium.
 
@@ -127,7 +171,9 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         for obce in ("/danaco/projekty", "/danaco/nexus/repozytorium", "danaco-serwis", "danaco-projekty"):
             assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
-        assert not re.search(r"^[A-Za-z]+=[ \t]*$", tekst, re.MULTILINE), nazwa
+        # Wyjątek zamierzony: pusty CapabilityBoundingSet= to pusty zbiór uprawnień (Z51).
+        puste = re.findall(r"^([A-Za-z]+)=[ \t]*$", tekst, re.MULTILINE)
+        assert not [klucz for klucz in puste if klucz != "CapabilityBoundingSet"], nazwa
         # Programy usług z katalogów sciezki_programow (usługi Nexusa w /danaco/uslugi).
         for program in re.findall(r"/danaco/(?:programy|uslugi)/[^\s]+", tekst):
             assert f"{program}/".startswith(KATALOGI_PROGRAMOW), f"{nazwa}: {program}"
