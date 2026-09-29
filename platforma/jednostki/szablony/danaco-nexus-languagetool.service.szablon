@@ -1,6 +1,7 @@
 [Unit]
 Description=Danaco Nexus — LanguageTool (sprawdzanie tekstu, 127.0.0.1:8010)
 Documentation=file://@NEXUS_KOD@/README.md
+OnFailure=danaco-powiadom@%n.service
 After=network.target
 PartOf=danaco-nexus.target
 
