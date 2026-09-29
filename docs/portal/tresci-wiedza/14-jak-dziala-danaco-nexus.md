@@ -43,3 +43,8 @@ jeśli je włączysz. Pełny wykaz odbiorców i podstawy prawne zawiera
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) na pliku, który nie jest wrażliwy, i zobacz, jaki
 wynik dostajesz. Aktualne plany są w [cenniku](/portal/cennik).
+
+## Zobacz też
+
+- [Agent AI – co to jest i czym różni się od czatu](/portal/wiedza/agent-ai-co-to) – różnica między agentem a czatem
+- [Jak formułować polecenia](/portal/wiedza/jak-formulowac-polecenia) – jak opisać zadanie, by wynik był dobry

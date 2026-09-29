@@ -80,3 +80,7 @@ z opłacanym planem nie usuniesz, dopóki nie zrezygnujesz z planu w module T
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) i sprawdź to na własnym pliku, zanim wgrasz cokolwiek wrażliwego. Połączone
 urządzenia i ich klucze przejrzysz później w module Sprzęt, a dane konta w Ustawieniach.
+
+## Zobacz też
+
+- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – pełny podział pracy między serwer, agenta i model

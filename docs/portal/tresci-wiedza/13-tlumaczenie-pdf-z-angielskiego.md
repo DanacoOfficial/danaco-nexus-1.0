@@ -50,3 +50,8 @@ przekład z Nexusa wystarcza. Więcej o umowach i wersjach językowych mówi 
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz jeden PDF i napisz: „Przetłumacz na
 polski z zachowaniem układu”. Przetłumaczony plik odbierzesz w tej samej rozmowie.
+
+## Zobacz też
+
+- [Jak przetłumaczyć umowę z zachowaniem układu](/portal/wiedza/tlumaczenie-dokumentow) – umowy, instrukcje i pliki DOCX
+- [Skany faktur do arkusza](/portal/wiedza/skany-na-dane) – gdy PDF jest skanem, najpierw odczyt tekstu

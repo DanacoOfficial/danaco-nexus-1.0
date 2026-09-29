@@ -56,3 +56,7 @@ uwierzytelnionego, podpisu kwalifikowanego czy porady prawnej, za którą ktoś 
 Najprościej na własnym pliku. [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz jeden
 dokument i opisz jednym zdaniem, co ma z niego powstać. Jak ująć polecenie, żeby wynik był od
 razu dobry, podpowiada poradnik [jak formułować polecenia](/portal/wiedza/jak-formulowac-polecenia).
+
+## Zobacz też
+
+- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – co dzieje się między poleceniem a plikiem

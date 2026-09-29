@@ -54,3 +54,7 @@ sam dostarczysz.
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz nagranie z ostatniego spotkania i poproś
 o notatkę z listą zadań.
 Gotowe pliki znajdziesz w rozmowie i w module Pliki.
+
+## Zobacz też
+
+- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – zapis nagrania, bez notatki ze spotkania

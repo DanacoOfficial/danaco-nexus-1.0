@@ -77,3 +77,7 @@ wpis [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/pryw
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć zadanie, które kończy się plikiem,
 a nie wysyłką. Zobaczysz, gdzie
 Nexus pracuje sam i w którym momencie zatrzymuje się po Twoją zgodę.
+
+## Zobacz też
+
+- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – serwer, agent i miejsce Twoich plików

@@ -59,3 +59,7 @@ z którego pochodzi.
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz dziesięć skanów i poproś o arkusz z datami
 i kwotami. Plik
 dostaniesz w tej samej rozmowie i znajdziesz go później w module Pliki.
+
+## Zobacz też
+
+- [Jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – gdy skan jest po angielsku

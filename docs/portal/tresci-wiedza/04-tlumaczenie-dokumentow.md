@@ -57,3 +57,7 @@ zastąpi. Do negocjacji, korespondencji i pracy wewnętrznej przekład z Nexus
 docelowy. Przetłumaczony plik
 odbierzesz w tej samej rozmowie, a jego kopia trafi do modułu Pliki. Możesz też wgrać umowę
 w module Tłumacz, w zakładce „Dokumenty”.
+
+## Zobacz też
+
+- [Jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – przekład pliku PDF, także ze skanu

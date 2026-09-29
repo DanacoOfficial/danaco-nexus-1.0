@@ -52,3 +52,8 @@ masz Ty. Dyktowanie wiadomości na bieżąco to osobna funkcja: opisuje ją doku
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz jedno nagranie z dyktafonu i poproś
 o zapis w DOCX. Plik odbierzesz w tej samej rozmowie.
+
+## Zobacz też
+
+- [Jak spisać nagranie ze spotkania](/portal/wiedza/nagranie-na-notatke) – notatka z ustaleniami i lista zadań
+- [Formaty plików i limity](/portal/wiedza/formaty-i-limity) – jakie nagrania przyjmuje Nexus
