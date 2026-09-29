@@ -210,7 +210,10 @@ export function KartaPlanu({
               )}
             </>
           ) : (
-            <p className="font-heading text-2xl font-bold tracking-tight">{plan.cena}</p>
+            // Serwer nie podał cennika — zamiast kwoty wpisanej na sztywno odsyłacz do pełnego cennika.
+            <a href="/portal/cennik" className="odsylacz-w-tekscie font-heading text-xl font-bold tracking-tight">
+              {plan.cena}
+            </a>
           )}
         </div>
 

@@ -369,7 +369,7 @@ export const PLANY: Plan[] = [
     znacznik: "7 dni próbnych",
     dostepny: true,
     dlaKogo: "Twój asystent do pism, skanów, zdjęć i nagrań. Mówisz, co ma powstać, a odbierasz gotowy plik.",
-    cena: "Cena przy starcie",
+    cena: "Cena w pełnym cenniku",
     przycisk: "Pobieram",
     zawartosc: [
       "Rozmowa pisana i głosowa z Nexusem",
@@ -391,7 +391,7 @@ export const PLANY: Plan[] = [
     znacznik: "Dostępny",
     dostepny: true,
     dlaKogo: "Dla osób, które pracują z Nexusem codziennie: więcej zadań naraz, wersje plików i synchronizacja z urządzeniami.",
-    cena: "Cena z serwera",
+    cena: "Cena w pełnym cenniku",
     przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Osobistego",
@@ -416,7 +416,7 @@ export const PLANY: Plan[] = [
     znacznik: "Dostępny",
     dostepny: true,
     dlaKogo: "Dla rodziny, wspólników albo małego zespołu. Każdy ma własne konto, a zakres pracy jest wspólny.",
-    cena: "Cena z serwera",
+    cena: "Cena w pełnym cenniku",
     przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Pro",
