@@ -13,6 +13,7 @@ import {
   granicaProporcji,
   minSzerokoscPanelu,
   nazwaZawartosci,
+  ograniczProporcje,
   type AkcjaUkladu,
   type IndeksPanelu,
   type UkladPaneli,
@@ -43,7 +44,22 @@ function useSzerokoscOkna(nadpisana?: number): number {
   return nadpisana ?? szer;
 }
 
-function MenuPanelu({ indeks, dispatch, dwa }: { indeks: IndeksPanelu; dispatch: Props["dispatch"]; dwa: boolean }) {
+interface Granice {
+  min: number;
+  max: number;
+}
+
+function MenuPanelu({
+  indeks,
+  dispatch,
+  dwa,
+  granice,
+}: {
+  indeks: IndeksPanelu;
+  dispatch: Props["dispatch"];
+  dwa: boolean;
+  granice: Granice;
+}) {
   const [otwarte, setOtwarte] = useState(false);
   const zamknij = () => setOtwarte(false);
   const wykonaj = (akcja: AkcjaUkladu) => {
@@ -51,7 +67,13 @@ function MenuPanelu({ indeks, dispatch, dwa }: { indeks: IndeksPanelu; dispatch:
     zamknij();
   };
   // Proporcja to udział lewego panelu; „70/30” daje 70 % temu panelowi, w którym otwarto menu.
-  const proporcja = (udzial: number): AkcjaUkladu => ({ typ: "ustaw-proporcje", wartosc: indeks === 0 ? udzial : 1 - udzial });
+  // Te same granice co rozdzielacz: przycisk nie zwęzi panelu poniżej minimalnej szerokości.
+  const proporcja = (udzial: number): AkcjaUkladu => ({
+    typ: "ustaw-proporcje",
+    wartosc: indeks === 0 ? udzial : 1 - udzial,
+    min: granice.min,
+    max: granice.max,
+  });
   const przycisk =
     "block w-full rounded-sm px-3 py-2 text-left text-sm text-fg hover:bg-hover focus-visible:bg-hover min-h-8";
   return (
@@ -74,7 +96,7 @@ function MenuPanelu({ indeks, dispatch, dwa }: { indeks: IndeksPanelu; dispatch:
         >
           {dwa && (
             <>
-              <button type="button" className={przycisk} onClick={() => wykonaj({ typ: "ustaw-proporcje", wartosc: 0.5 })}>
+              <button type="button" className={przycisk} onClick={() => wykonaj(proporcja(0.5))}>
                 50/50
               </button>
               <button type="button" className={przycisk} onClick={() => wykonaj(proporcja(0.7))}>
@@ -117,6 +139,8 @@ export function UkladPaneli({ uklad, dispatch, rendery, szerokoscOkna, naZwiniec
   }, [zwin, naZwinieciePaneluRozmow]);
 
   const granice = granicaProporcji(szerokoscKontenera, minPanel);
+  // Zapisana proporcja mogła powstać w szerszym oknie – rysowana jest w bieżących granicach.
+  const proporcjaWidoczna = ograniczProporcje(uklad.proporcja, granice.min, granice.max);
   const ustawProporcje = (wartosc: number) => dispatch({ typ: "ustaw-proporcje", wartosc, min: granice.min, max: granice.max });
 
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -158,7 +182,7 @@ export function UkladPaneli({ uklad, dispatch, rendery, szerokoscOkna, naZwiniec
         {dwa && !karty && (
           <div className="flex h-9 flex-none items-center justify-between border-b border-line px-3">
             <span className="truncate text-xs font-medium text-muted">{nazwaZawartosci(zawartosc)}</span>
-            <MenuPanelu indeks={i} dispatch={dispatch} dwa={dwa} />
+            <MenuPanelu indeks={i} dispatch={dispatch} dwa={dwa} granice={granice} />
           </div>
         )}
         <div className="min-h-0 flex-1 overflow-auto">
@@ -205,8 +229,8 @@ export function UkladPaneli({ uklad, dispatch, rendery, szerokoscOkna, naZwiniec
 
   return (
     <div ref={kontener} className="flex h-full min-h-0 min-w-0 flex-1" data-uklad="dwa">
-      {panel(0, { flex: `0 0 ${uklad.proporcja * 100}%` })}
-      <Rozdzielacz proporcja={uklad.proporcja} min={granice.min} max={granice.max} kontener={kontener} naZmiane={ustawProporcje} />
+      {panel(0, { flex: `0 0 ${proporcjaWidoczna * 100}%` })}
+      <Rozdzielacz proporcja={proporcjaWidoczna} min={granice.min} max={granice.max} kontener={kontener} naZmiane={ustawProporcje} />
       {panel(1)}
     </div>
   );

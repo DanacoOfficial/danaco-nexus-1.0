@@ -152,6 +152,17 @@ describe("UkladPaneli – dwa panele (≥ 1280 px)", () => {
     expect(screen.queryByRole("group", { name: "Układ paneli" })).toBeNull();
   });
 
+  it("przycisk „70/30” i zapisana proporcja respektują minimalną szerokość panelu", () => {
+    // 1100 px: minimum 360 px, granice ok. 0,33–0,67.
+    render(<Stan poczatkowy={{ ...DWA, proporcja: 0.85 }} szerokosc={1100} />);
+    const separator = screen.getByRole("separator");
+    expect(separator.getAttribute("aria-valuenow")).toBe("67");
+    expect(screen.getByRole("region", { name: /Panel lewy/ }).style.flex).toMatch(/^0 0 67\.27/);
+    fireEvent.click(screen.getByRole("button", { name: "Menu panelu prawego" }));
+    fireEvent.click(screen.getByRole("button", { name: "70/30" }));
+    expect(stan().proporcja).toBeCloseTo(360 / 1100);
+  });
+
   it("strzałki na rozdzielaczu zmieniają proporcję w stanie", () => {
     render(<Stan poczatkowy={DWA} szerokosc={1440} />);
     fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
