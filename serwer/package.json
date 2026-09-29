@@ -17,7 +17,10 @@
     "test:cov": "vitest run --project unit --coverage",
     "test:integration": "vitest run --project integration",
     "openapi:export": "pnpm --filter @nexus-mail/control-plane run openapi:export",
-    "openapi:check": "pnpm --filter @nexus-mail/control-plane run openapi:check"
+    "openapi:check": "pnpm --filter @nexus-mail/control-plane run openapi:check",
+    "stack:up": "scripts/dev-stack.sh up",
+    "stack:down": "scripts/dev-stack.sh down",
+    "stack:status": "scripts/dev-stack.sh status"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
@@ -31,6 +34,13 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.0",
     "unplugin-swc": "2.0.0",
-    "vitest": "5.0.2"
+    "vitest": "5.0.2",
+    "@nexus-mail/dns-zone": "workspace:*",
+    "@nexus-mail/stalwart-plan": "workspace:*",
+    "@nexus-mail/stalwart-client": "workspace:*",
+    "imapflow": "2.1.2",
+    "nodemailer": "10.0.12",
+    "mailauth": "7.1.0",
+    "@types/nodemailer": "^7.0.0"
   }
 }

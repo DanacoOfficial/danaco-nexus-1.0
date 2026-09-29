@@ -112,7 +112,11 @@ export const PlanEnvironmentSchema = z.object({
     greylistMinutes: z.number().int().min(0),
     scoreSpam: z.number(),
     scoreReject: z.number(),
-    updateRules: z.boolean(),
+    /**
+     * Rules feed of the Stalwart spam filter, pinned to a release so updates are deliberate; `null`
+     * disables the feed (no rules are loaded into an empty server).
+     */
+    rulesUrl: z.url().nullable(),
   }),
   systemAccounts: z.array(systemAccountSchema),
   logDirectory: absolutePath,

@@ -67,7 +67,7 @@ function baseEnvironment(): PlanEnvironmentInput {
       futureReleaseMaxDays: 30,
       outbound: { perHour: 100, perDay: 400, newAccountPerDay: 30, newAccountList: 'new-accounts' },
     },
-    spam: { greylistMinutes: 0, scoreSpam: 5, scoreReject: 15, updateRules: false },
+    spam: { greylistMinutes: 0, scoreSpam: 5, scoreReject: 15, rulesUrl: null },
     systemAccounts: [
       { name: 'administrator', domain: 'nexus-mail.test', role: 'admin', passwordVariable: 'ADMIN_PASSWORD' },
       {
@@ -265,6 +265,16 @@ describe('buildPlan', () => {
       if: 'is_tls',
       then: '[plain, login, oauthbearer, xoauth2]',
     });
+    expect(find('SenderAuth')).toMatchObject({
+      value: {
+        spfFromVerify: { else: 'disable', match: { '0': { if: "listener == 'smtp'", then: 'relaxed' } } },
+        dmarcVerify: { else: 'disable', match: { '0': { if: "listener == 'smtp'", then: 'strict' } } },
+        arcVerify: { match: { '0': { then: 'relaxed' } } },
+      },
+    });
+    expect(find('MtaStageEhlo')).toMatchObject({
+      value: { rejectNonFqdn: { match: { '0': { if: "listener == 'smtp'" } } } },
+    });
     expect(find('MtaExtensions')).toMatchObject({
       value: { futureRelease: { match: { '0': { then: '30d' } } } },
     });
@@ -303,7 +313,12 @@ describe('buildPlan', () => {
   it('configures greylisting and the rules feed only when enabled', () => {
     expect(find('SpamSettings')).toMatchObject({ value: { greylistFor: null, spamFilterRulesUrl: null } });
     const input = baseEnvironment();
-    input.spam = { greylistMinutes: 5, scoreSpam: 5, scoreReject: 15, updateRules: true };
+    input.spam = {
+      greylistMinutes: 5,
+      scoreSpam: 5,
+      scoreReject: 15,
+      rulesUrl: 'https://rules.example/rules.json.gz',
+    };
     const spam = find('SpamSettings', parsePlanEnvironment(input)) as { value: Record<string, unknown> };
     expect(spam.value['greylistFor']).toBe(300_000);
     expect(spam.value['spamFilterRulesUrl']).toMatch(/^https:/);

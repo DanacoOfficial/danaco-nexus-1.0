@@ -265,6 +265,27 @@ function stagesOperations(env: PlanEnvironment): PlanOperation[] {
     },
     {
       '@type': 'update',
+      object: 'MtaStageEhlo',
+      value: { require: expression('true'), rejectNonFqdn: expression('false', [inbound, 'true']) },
+    },
+    {
+      // Stalwart's defaults key sender authentication on port 25; keying it on the listener keeps SPF,
+      // DMARC, ARC and reverse-DNS checks working when the MX listener runs on another port.
+      '@type': 'update',
+      object: 'SenderAuth',
+      value: {
+        spfEhloVerify: expression('disable', [inbound, 'relaxed']),
+        spfFromVerify: expression('disable', [inbound, 'relaxed']),
+        reverseIpVerify: expression('disable', [inbound, 'relaxed']),
+        // Strict DMARC enforces the sender's p=reject during DATA; p=quarantine is scored by the spam filter.
+        dmarcVerify: expression('disable', [inbound, 'strict']),
+        arcVerify: expression('disable', [inbound, 'relaxed']),
+        dkimVerify: expression('relaxed'),
+        dkimStrict: true,
+      },
+    },
+    {
+      '@type': 'update',
       object: 'MtaStageRcpt',
       value: {
         maxRecipients: expression(String(env.limits.maxRecipients)),
@@ -394,9 +415,7 @@ function spamOperation(env: PlanEnvironment): PlanOperation {
       scoreDiscard: 0,
       trustContacts: true,
       trustReplies: true,
-      spamFilterRulesUrl: env.spam.updateRules
-        ? 'https://github.com/stalwartlabs/spam-filter/releases/latest/download/spam-filter-rules.json.gz'
-        : null,
+      spamFilterRulesUrl: env.spam.rulesUrl,
     },
   };
 }

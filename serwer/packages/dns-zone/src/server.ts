@@ -29,6 +29,14 @@ export class DevDnsServer {
   }
 
   answer(query: Buffer): Buffer {
+    return this.respond(query).response;
+  }
+
+  /**
+   * Builds the response and the largest size the client accepts over UDP: 512 octets, or the payload size
+   * of its EDNS(0) OPT record (RFC 6891), in which case the response carries an OPT record too.
+   */
+  respond(query: Buffer): { response: Buffer; udpLimit: number } {
     const request = dnsPacket.decode(query);
     const question = request.questions?.[0];
     const answers: dnsPacket.Answer[] = [];
@@ -43,25 +51,43 @@ export class DevDnsServer {
         }
       }
     }
+    const opt = (request.additionals ?? []).find((record) => record.type === 'OPT');
+    const udpLimit = opt ? Math.max(512, Math.min(opt.udpPayloadSize, 4096)) : 512;
     // RCODE travels in the low four bits of the flags word; dns-packet ignores the `rcode` field on encode.
     const nameError = question !== undefined && !known ? RCODE_NXDOMAIN : 0;
     const flags =
       dnsPacket.AUTHORITATIVE_ANSWER | ((request.flags ?? 0) & dnsPacket.RECURSION_DESIRED) | nameError;
-    return dnsPacket.encode({
+    const response = dnsPacket.encode({
       type: 'response',
       id: request.id ?? 0,
       flags,
       questions: request.questions ?? [],
       answers,
+      additionals: opt
+        ? [
+            {
+              type: 'OPT',
+              name: '.',
+              udpPayloadSize: udpLimit,
+              extendedRcode: 0,
+              ednsVersion: 0,
+              flags: 0,
+              flag_do: false,
+              options: [],
+            },
+          ]
+        : [],
     });
+    return { response, udpLimit };
   }
 
   async listen(host: string, port: number): Promise<void> {
     const udp = dgram.createSocket(host.includes(':') ? 'udp6' : 'udp4');
     udp.on('message', (message, remote) => {
       try {
-        let response = this.answer(message);
-        if (response.length > 512) {
+        const answered = this.respond(message);
+        let response = answered.response;
+        if (response.length > answered.udpLimit) {
           const decoded = dnsPacket.decode(response);
           response = dnsPacket.encode({
             ...decoded,
