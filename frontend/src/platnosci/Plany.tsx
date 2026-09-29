@@ -140,7 +140,11 @@ function Karta({
       {!grupa && (
         <>
           {opisOkresuProbnego(plan) && !biezacy && (
-            <p className="mt-3 text-xs text-muted">{opisOkresuProbnego(plan)}</p>
+            <p className="mt-3 text-xs text-muted">
+              {subskrypcja.probny_wykorzystany
+                ? "Okres próbny został już wykorzystany — plan zaczyna się od okresu płatnego."
+                : opisOkresuProbnego(plan)}
+            </p>
           )}
           <button
             type="button"

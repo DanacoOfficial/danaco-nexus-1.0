@@ -468,6 +468,14 @@ describe("ekran planów: kredyty i okres próbny", () => {
     expect(screen.getByText(/Pierwsze 7 dni bez opłaty/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Wybierz plan" })).toBeTruthy();
   });
+
+  it("po wykorzystanym okresie próbnym nie obiecuje dni bez opłaty", () => {
+    const probny: PlanInfo = { ...PLAN_OSOBISTY, do_kupienia: { miesiac: true, rok: true }, cena_miesiac_gr: 2900 };
+    const konto = subskrypcja({ plan: "pro", probny_wykorzystany: true });
+    render(<Plany cennik={cennik({ plany: [probny], subskrypcja: konto })} />);
+    expect(screen.getByText(/Okres próbny został już wykorzystany/)).toBeTruthy();
+    expect(screen.queryByText(/Pierwsze 7 dni bez opłaty/)).toBeNull();
+  });
 });
 
 describe("wykorzystanie dostępu", () => {
