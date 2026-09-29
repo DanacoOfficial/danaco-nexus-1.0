@@ -429,7 +429,12 @@ if [ -n "$POPRZEDNI_DIST" ] && command -v rsync >/dev/null 2>&1; then
   # Skutek uboczny jest na plus: dowiązany plik zachowuje czas z poprzedniego wydania,
   # więc ETag nagrania przestaje się zmieniać przy każdym wdrożeniu i przeglądarka
   # użytkownika nie ściąga go od nowa.
-  rsync -a --checksum --no-times --link-dest="$POPRZEDNI_DIST" \
+  # Poprzednia wersja należy do root (utwardzenie, Z52): przy fs.protected_hardlinks=1 konto
+  # budujące nie założy dowiązania do cudzego pliku, a rsync wtedy po cichu kopiuje (sprawdzone:
+  # kod 0, pełna kopia) — setki MB zamiast kilkunastu. Dowiązania zakłada więc root.
+  RSYNC=(rsync)
+  if [ "$(stat -c %u "$POPRZEDNI_DIST")" != "$(id -u)" ]; then RSYNC=(sudo -n rsync); fi
+  "${RSYNC[@]}" -a --checksum --no-times --link-dest="$POPRZEDNI_DIST" \
     frontend/dist/ "$DOCELOWY.tmp/frontend/dist/"
 else
   cp -a frontend/dist "$DOCELOWY.tmp/frontend/dist"
@@ -475,6 +480,27 @@ else
   git status --porcelain > "$DOCELOWY.tmp/WYDANIE-ZMIANY" 2>/dev/null || : > "$DOCELOWY.tmp/WYDANIE-ZMIANY"
 fi
 date -Is > "$DOCELOWY.tmp/WYDANIE-DATA"
+
+# Manifest sum (Z52): każdy plik wersji z sumą SHA-256, także WYDANIE-*. Sprawdza go
+# `sha256sum -c MANIFEST.sha256` w katalogu wersji i kontrola cykliczna integralności
+# (backend/nexus/kontrole/integralnosc_wydania.py); sumę samego manifestu zapisuje dziennik
+# budowy i dziennik promocji — poza wersją.
+powiedz "--- manifest sum SHA-256 ---"
+( cd "$DOCELOWY.tmp" && find . -type f ! -name MANIFEST.sha256 -print0 | LC_ALL=C sort -z \
+    | xargs -0 -r sha256sum ) > "$DOCELOWY.tmp/MANIFEST.sha256"
+powiedz "manifest: $(wc -l < "$DOCELOWY.tmp/MANIFEST.sha256") plików, sha256 manifestu $(sha256sum "$DOCELOWY.tmp/MANIFEST.sha256" | cut -d' ' -f1)"
+
+# Utwardzenie (Z52): w układzie ns341156 wersja należy do root i nikt nie ma prawa zapisu —
+# usługa i konto budujące mogą ją tylko czytać. Przed przemianowaniem: wersja pojawia się od razu
+# utwardzona (przemianowanie w tym samym katalogu nie wymaga prawa zapisu do samej wersji).
+# NEXUS_WYDANIE_UTWARDZ=0 pomija (np. próba poza serwerem).
+if [ "$UKLAD" = aplikacja ] && [ "${NEXUS_WYDANIE_UTWARDZ:-1}" = 1 ]; then
+  powiedz "--- utwardzenie wersji: właściciel root, bez prawa zapisu ---"
+  if ! sudo -n chown -R root:root "$DOCELOWY.tmp" || ! sudo -n chmod -R a-w "$DOCELOWY.tmp"; then
+    powiedz "PRZERWANE: utwardzenie wersji nie wyszło (sudo) — $DOCELOWY.tmp zostaje; usuwa go: sudo /danaco/programy/bin/rm -r $DOCELOWY.tmp"
+    exit 1
+  fi
+fi
 mv "$DOCELOWY.tmp" "$DOCELOWY"
 
 powiedz "gotowe: $DOCELOWY"

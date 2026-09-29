@@ -174,6 +174,21 @@ if [ "$UKLAD" = aplikacja ]; then
     fi
   }
 
+  # Wersja nie zmieniła się od budowy (Z52): sumy z MANIFEST.sha256 i suma samego manifestu
+  # w dzienniku promocji — poza wersją. Wersja sprzed Z52 (bez manifestu) — ostrzeżenie.
+  sprawdz_manifest() {
+    local wersja="$WERSJE/$1"
+    if [ ! -f "$wersja/MANIFEST.sha256" ]; then
+      mow "UWAGA: $1 nie ma MANIFEST.sha256 (wersja sprzed Z52) — integralności nie sprawdzono"
+      return 0
+    fi
+    if ! ( cd "$wersja" && sha256sum --quiet --strict -c MANIFEST.sha256 ) >>"$DZIENNIK_PROMOCJI" 2>&1; then
+      mow "ODMOWA: pliki wersji $1 różnią się od MANIFEST.sha256 — wersja zmieniła się po budowie (dziennik: $DZIENNIK_PROMOCJI)"
+      exit 1
+    fi
+    mow "manifest $1: zgodny, sha256 manifestu $(sha256sum "$wersja/MANIFEST.sha256" | cut -d' ' -f1)"
+  }
+
   # Indeksy schematu kodem nowej wersji, zanim ta wersja obsłuży ruch (Z21).
   uzgodnij_indeksy() {
     local wersja="$WERSJE/$1"
@@ -242,6 +257,7 @@ if [ "$UKLAD" = aplikacja ]; then
       [ -n "$ZNACZNIK" ] && [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; }
       [ -d "${PRZEDSIONEK%/*}" ] || { echo "Nie ma katalogu ${PRZEDSIONEK%/*} (zakłada go instalacja)." >&2; exit 1; }
       odmow_podgladu "$ZNACZNIK"
+      sprawdz_manifest "$ZNACZNIK"
       przestaw "$PRZEDSIONEK" "$WERSJE/$ZNACZNIK"
       przeladuj danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service
       # Przedsionek nie cofa się sam: zepsutą wersję trzeba móc obejrzeć (dzienniki jednostek).
@@ -259,6 +275,7 @@ if [ "$UKLAD" = aplikacja ]; then
       [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; }
       [ -d "${BIEZACA%/*}" ] || { echo "Nie ma katalogu ${BIEZACA%/*} (zakłada go instalacja)." >&2; exit 1; }
       odmow_podgladu "$ZNACZNIK"
+      sprawdz_manifest "$ZNACZNIK"
       sprawdz_origin_main "$ZNACZNIK"
       sprawdz_obserwacje "$ZNACZNIK"
       porownaj_brame "$ZNACZNIK"

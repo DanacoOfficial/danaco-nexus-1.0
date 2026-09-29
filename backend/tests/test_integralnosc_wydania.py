@@ -1,0 +1,92 @@
+"""Integralność wersji (Z52): manifest SHA-256 budowy i kontrola cykliczna produkcji i przedsionka."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+from pathlib import Path
+
+from nexus.config import Settings
+from nexus.kontrole import integralnosc_wydania as modul
+
+
+def _wersja(katalog: Path, pliki: dict[str, bytes]) -> Path:
+    """Wersja z plikami i MANIFEST.sha256 w formacie `sha256sum` (jak w zbuduj.sh)."""
+    wiersze = []
+    for nazwa, tresc in sorted(pliki.items()):
+        plik = katalog / nazwa
+        plik.parent.mkdir(parents=True, exist_ok=True)
+        plik.write_bytes(tresc)
+        wiersze.append(f"{hashlib.sha256(tresc).hexdigest()}  ./{nazwa}\n")
+    (katalog / "MANIFEST.sha256").write_text("".join(wiersze), encoding="utf-8")
+    return katalog
+
+
+def _aplikacja(tmp_path: Path) -> Path:
+    aplikacja = tmp_path / "aplikacja"
+    pliki = {
+        "backend/nexus/a.py": b"print(1)\n",
+        "frontend/dist/index.html": b"<html></html>",
+        "WYDANIE-COMMIT": b"abc\n",
+    }
+    wersja = _wersja(aplikacja / "wersje" / "20260929-010000-abc", pliki)
+    (aplikacja / "produkcja").mkdir(parents=True)
+    (aplikacja / "produkcja" / "biezaca").symlink_to(wersja)
+    stara = aplikacja / "wersje" / "20260101-000000-old"
+    stara.mkdir(parents=True)
+    (aplikacja / "przedsionek").mkdir()
+    (aplikacja / "przedsionek" / "wersja").symlink_to(stara)
+    return aplikacja
+
+
+def test_manifest_zgodny_z_sha256sum_i_kontrola_zielona(tmp_path: Path) -> None:
+    aplikacja = _aplikacja(tmp_path)
+    wersja = aplikacja / "wersje" / "20260929-010000-abc"
+    # Ten sam format co `sha256sum -c` — kontrola ręczna operatora daje ten sam wynik.
+    wynik = subprocess.run(
+        ["sha256sum", "--strict", "-c", "MANIFEST.sha256"],
+        cwd=wersja,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert wynik.returncode == 0, wynik.stdout + wynik.stderr
+    wyniki = modul.sprawdz_etapy(Settings(data_dir=tmp_path / "dane"), aplikacja)
+    produkcja = next(w for w in wyniki if w.name.endswith("produkcja"))
+    assert produkcja.ok and "3 plików zgodnych" in produkcja.detail
+    # Wersja sprzed Z52 (bez manifestu) — ostrzeżenie, nie błąd.
+    przedsionek = next(w for w in wyniki if w.name.endswith("przedsionek"))
+    assert przedsionek.ok and przedsionek.ostrzezenie and "sprzed Z52" in przedsionek.detail
+
+
+def test_zmiana_jednego_bajtu_daje_blad_od_razu_mimo_stanu(tmp_path: Path) -> None:
+    """Zmiana jednego bajtu → czerwony wynik; nowy manifest (inna wersja) przelicza się od razu."""
+    aplikacja = _aplikacja(tmp_path)
+    wersja = aplikacja / "wersje" / "20260929-010000-abc"
+    ustawienia = Settings(data_dir=tmp_path / "dane")
+    assert all(w.ok for w in modul.sprawdz_etapy(ustawienia, aplikacja))
+
+    plik = wersja / "backend" / "nexus" / "a.py"
+    plik.write_bytes(b"print(2)\n")
+    # Wynik z ostatniej godziny czeka w pliku stanu — do przeliczenia usuwamy go (jak po godzinie).
+    stan = modul._stan(ustawienia)
+    assert json.loads(stan.read_text(encoding="utf-8"))
+    stan.unlink()
+    wyniki = modul.sprawdz_etapy(ustawienia, aplikacja)
+    produkcja = next(w for w in wyniki if w.name.endswith("produkcja"))
+    assert not produkcja.ok and "inna suma: ./backend/nexus/a.py" in produkcja.detail
+
+    (wersja / "WYDANIE-COMMIT").unlink()
+    # Manifest z nowym czasem modyfikacji (inna wersja pod tą samą ścieżką) — bez czekania na godzinę.
+    manifest = wersja / "MANIFEST.sha256"
+    os.utime(manifest, ns=(manifest.stat().st_atime_ns, manifest.stat().st_mtime_ns + 1_000_000_000))
+    produkcja = next(w for w in modul.sprawdz_etapy(ustawienia, aplikacja) if w.name.endswith("produkcja"))
+    assert "brak: ./WYDANIE-COMMIT" in produkcja.detail
+
+
+def test_poza_ukladem_wersji_nie_dotyczy(tmp_path: Path) -> None:
+    assert modul.katalog_aplikacji() is None  # moduł leży w repozytorium, nie w wersje/<znacznik>
+    wyniki = modul.integralnosc_wydan(Settings(data_dir=tmp_path / "dane"))
+    assert len(wyniki) == 1 and wyniki[0].ok and "nie dotyczy" in wyniki[0].detail

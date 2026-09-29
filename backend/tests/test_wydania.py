@@ -239,6 +239,23 @@ def test_uklad_aplikacji_promocje_cofniecia_i_sprzatanie(repo: Path, tmp_path: P
         assert wpis.resolve().is_dir()
 
 
+def test_sprzataj_wersje_utwardzone_przez_kosz(repo: Path, tmp_path: Path) -> None:
+    """Z52: wersji root bez prawa zapisu konto budujące nie usunie — idzie przez sudo do kosza."""
+    aplikacja = _aplikacja(tmp_path, Z[:3])
+    env = _srodowisko(tmp_path, aplikacja, NEXUS_KOSZ_RM="/danaco/programy/bin/rm")
+    utwardzona = aplikacja / "wersje" / Z[0]
+    utwardzona.chmod(0o555)
+    try:
+        _uruchom(repo, env, "sprzataj.sh", "--ile", "1", "--wykonaj")
+    finally:
+        utwardzona.chmod(0o755)
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert f"sudo -n /danaco/programy/bin/rm -rf {utwardzona}" in wywolania
+    # Zwykła (zapisywalna) wersja usuwa się jak dotąd, bez sudo.
+    assert not (aplikacja / "wersje" / Z[1]).exists()
+    assert f"{aplikacja / 'wersje' / Z[1]}" not in wywolania
+
+
 def test_uklad_domyslny_dziala_jak_dotad(repo: Path, tmp_path: Path) -> None:
     """Bez NEXUS_APLIKACJA_DIR: wydania/ w repozytorium i jeden zapamiętany znacznik."""
     wydania = repo / "wydania"
@@ -367,6 +384,19 @@ def test_zbuduj_nie_zabiera_plikow_env_w_obu_ukladach(repo: Path, tmp_path: Path
     assert "uv export --frozen --no-dev --no-emit-project --format requirements-txt" in wywolania
     assert "uv pip freeze --python" in wywolania and "--constraints" not in wywolania
     assert (wersja / "backend" / "uv.lock").is_file()
+    # Z52: manifest sum zgodny z plikami (także WYDANIE-*), utwardzenie przez sudo przed przemianowaniem.
+    manifest = (wersja / "MANIFEST.sha256").read_text(encoding="utf-8")
+    assert "./WYDANIE-ZRODLO" in manifest and "./backend/pyproject.toml" in manifest
+    sprawdzenie = subprocess.run(
+        ["sha256sum", "--strict", "-c", "MANIFEST.sha256"],
+        cwd=wersja,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert sprawdzenie.returncode == 0, sprawdzenie.stdout + sprawdzenie.stderr
+    assert f"sudo -n chown -R root:root {wersja}.tmp" in wywolania
+    assert f"sudo -n chmod -R a-w {wersja}.tmp" in wywolania
 
     # Z bramką układ ns341156 wymaga PATH usług — przerywa od razu, zanim ruszy pytest.
     wynik = _uruchom(repo, env, "zbuduj.sh", kod=2)
