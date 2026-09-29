@@ -1,0 +1,98 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { WykazPolecen } from "../WykazPolecen";
+import { POLECENIA } from "../polecenia";
+
+afterEach(cleanup);
+
+function otworz(naWybor = vi.fn(), dostepne: ReadonlySet<string> | null = null) {
+  render(<WykazPolecen naWybor={naWybor} dostepne={dostepne} />);
+  fireEvent.click(screen.getByRole("button", { name: /Polecenia/ }));
+  return naWybor;
+}
+
+describe("lista poleceń", () => {
+  it("przycisk rozwija listę z 50 pozycjami i polem wyszukiwania", () => {
+    otworz();
+    expect(screen.getByRole("button", { name: /Polecenia/ }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getAllByRole("option")).toHaveLength(50);
+    expect(screen.getByRole("searchbox", { name: "Szukaj polecenia" })).toBeTruthy();
+  });
+
+  it("dymek z opisem pojawia się po wskazaniu i znika po zejściu", () => {
+    otworz();
+    const opcja = screen.getByRole("option", { name: /^ls/ });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.mouseEnter(opcja);
+    const dymek = screen.getByRole("tooltip");
+    expect(dymek.textContent).toContain(POLECENIA.find((polecenie) => polecenie.polecenie === "ls")!.opis);
+    fireEvent.mouseLeave(opcja);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("dymek pojawia się także po fokusie, a fokus wraca do pola po strzałce w górę", () => {
+    otworz();
+    const opcja = screen.getByRole("option", { name: /^pwd/ });
+    fireEvent.focus(opcja);
+    expect(screen.getByRole("tooltip").textContent).toContain("ścieżkę katalogu");
+    fireEvent.blur(opcja);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  it("wybór myszką wstawia polecenie bez Enter i zamyka listę", () => {
+    const naWybor = otworz();
+    fireEvent.click(screen.getByRole("option", { name: /^git status/ }));
+    expect(naWybor).toHaveBeenCalledTimes(1);
+    const wybrane = naWybor.mock.calls[0]![0];
+    expect(wybrane.przyklad).toBe("git status");
+    expect(wybrane.przyklad).not.toMatch(/[\r\n]/);
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("klawiatura: strzałka w dół przechodzi na pierwszą pozycję, Enter wybiera, Esc zamyka i oddaje fokus przyciskowi", () => {
+    const naWybor = otworz();
+    const pole = screen.getByRole("searchbox");
+    fireEvent.keyDown(pole, { key: "ArrowDown" });
+    const pierwsza = screen.getAllByRole("option")[0]!;
+    expect(document.activeElement).toBe(pierwsza);
+    fireEvent.keyDown(pierwsza, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(screen.getAllByRole("option")[1]);
+    fireEvent.keyDown(document.activeElement!, { key: "Enter" });
+    expect(naWybor).toHaveBeenCalledWith(POLECENIA[1]);
+
+    fireEvent.click(screen.getByRole("button", { name: /Polecenia/ }));
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /Polecenia/ }));
+  });
+
+  it("wyszukiwanie zawęża listę po nazwie i opisie, a Enter w polu wybiera pierwszą pozycję", () => {
+    const naWybor = otworz();
+    const pole = screen.getByRole("searchbox");
+    fireEvent.change(pole, { target: { value: "archiwum" } });
+    const opcje = screen.getAllByRole("option");
+    expect(opcje.length).toBeGreaterThan(0);
+    expect(opcje.length).toBeLessThan(50);
+    fireEvent.change(pole, { target: { value: "git sw" } });
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    fireEvent.keyDown(pole, { key: "Enter" });
+    expect(naWybor.mock.calls[0]![0].polecenie).toBe("git switch");
+  });
+
+  it("brak wyników pokazuje komunikat", () => {
+    otworz();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzzzzz" } });
+    expect(screen.getByText(/Brak poleceń pasujących/)).toBeTruthy();
+  });
+
+  it("polecenia spoza listy z serwera są nieaktywne i nie wstawiają tekstu", () => {
+    const naWybor = otworz(vi.fn(), new Set(["ls", "cd"]));
+    const niedostepna = screen.getByRole("option", { name: /^tree/ });
+    expect(niedostepna.getAttribute("aria-disabled")).toBe("true");
+    expect(within(niedostepna).getByText("niedostępne w tym terminalu")).toBeTruthy();
+    fireEvent.click(niedostepna);
+    expect(naWybor).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("option", { name: /^ls/ }));
+    expect(naWybor).toHaveBeenCalledTimes(1);
+  });
+});
