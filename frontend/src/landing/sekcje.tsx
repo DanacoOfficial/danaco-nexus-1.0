@@ -3,7 +3,7 @@
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronIcon, PlusIcon } from "../components/icons";
+import { CheckIcon, ChevronIcon, FileIcon, PlusIcon, StopIcon } from "../components/icons";
 import { ArrowRightIcon, DocumentIcon, GlobeIcon, LockIcon, ShieldIcon } from "../shell/icons";
 import {
   FILMY,
@@ -521,10 +521,15 @@ export function SekcjaZaufanie() {
         ))}
       </dl>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        {ZASADY.map(({ tytul, opis }) => (
-          <div key={tytul} className="landing-karta px-6 py-5">
-            <h3 className="font-semibold">{tytul}</h3>
-            <p className="mt-1 text-sm text-muted">{opis}</p>
+        {ZASADY.map(({ tytul, opis }, indeks) => (
+          <div key={tytul} className="landing-karta group flex items-start gap-4 px-6 py-5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent transition-transform duration-(--duration-base) group-hover:scale-110">
+              {indeks === 0 ? <StopIcon size={18} /> : <FileIcon size={18} />}
+            </span>
+            <span>
+              <h3 className="font-semibold">{tytul}</h3>
+              <p className="mt-1 text-sm text-muted">{opis}</p>
+            </span>
           </div>
         ))}
       </div>
