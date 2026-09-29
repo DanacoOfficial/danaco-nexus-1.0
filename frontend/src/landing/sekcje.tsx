@@ -61,7 +61,7 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
-import { kwota, opisPrzestrzeni, opisZakresuPracy, dopisekMiejsc, type CennikPubliczny } from "../platnosci/api";
+import type { CennikPubliczny } from "../platnosci/api";
 import { adresZakupu } from "../rejestracja";
 import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, tlo } from "./uzyj";
@@ -569,6 +569,8 @@ export function SekcjaZaufanie() {
   );
 }
 
+import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca } from "./PlanyCennika";
+
 /** Cennik — ceny i dostępność bierzemy z serwera, nie z treści strony.
  *
  * Wcześniej karty planów miały wpisane „Cena przy starcie” i przycisk „Powiadom mnie”,
@@ -576,6 +578,10 @@ export function SekcjaZaufanie() {
  * i zakup działał. Teraz kwoty i przyciski pochodzą z `GET /api/platnosci/cennik`;
  * treść strony zostaje przy tym, czego serwer nie zna — dla kogo jest plan i co obejmuje.
  * Gdy sprzedaż jest wyłączona albo serwer nie odpowiada, wracamy do treści statycznej.
+ *
+ * Trzy równe bloki obok siebie niczego nie podpowiadały: plan polecany jest teraz większy
+ * i podświetlony, a plan Grupa ma pod kartami kalkulator kosztu dla wybranej liczby osób
+ * (`landing/PlanyCennika.tsx`).
  */
 export function SekcjaCennik() {
   const [plany, widoczne] = useWidocznosc<HTMLDivElement>();
@@ -594,6 +600,15 @@ export function SekcjaCennik() {
 
   const zywe = (kod: string) => zServera?.plany.find((pozycja) => pozycja.kod === kod);
   const sprzedaz = Boolean(zServera?.sprzedaz_aktywna);
+  const adresPlanu = (plan: { kod: string; nazwa: string; dostepny: boolean }) =>
+    // Gość trafia z wezwania wprost do rejestracji z powrotem do tego planu, zalogowany — do Płatności.
+    sprzedaz && zywe(plan.kod)?.do_kupienia.miesiac
+      ? adresZakupu(plan.kod, "strona-produktu")
+      : plan.dostepny
+        ? "#instalacja"
+        : `mailto:support@danaco-nexus.pl?subject=Powiadom%20mnie%20o%20planie%20${plan.nazwa}`;
+  const grupa = zywe("zespol");
+  const planGrupy = PLANY.find((plan) => plan.kod === "zespol");
 
   return (
     <Sekcja id="cennik">
@@ -603,94 +618,35 @@ export function SekcjaCennik() {
         akapit="Wszystkie trzy plany są płatne. Kartę podajesz na początku, a rezygnację składasz w dowolnym dniu okresu próbnego. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
         srodek
       />
-      <div ref={plany} className="mt-14 grid gap-4 lg:grid-cols-3">
-        {PLANY.map((plan, indeks) => {
-          const zywy = zywe(plan.kod);
-          const doKupienia = sprzedaz && Boolean(zywy?.do_kupienia.miesiac);
-          // Grupa: opłata za plan i osobno za każdego użytkownika (co najmniej dwóch).
-          const miejsca = zywy ? dopisekMiejsc(zywy, "miesiac", zServera?.waluta) : "";
-          const cena =
-            zywy && zywy.cena_miesiac_gr > 0
-              ? `${kwota(zywy.cena_miesiac_gr, zServera?.waluta)} / mies.${miejsca ? ` ${miejsca}` : ""}`
-              : plan.cena;
-          // Znacznik z treści strony jest wartością zastępczą na czas, gdy serwer milczy.
-          // Kiedy plan da się kupić, „Wkrótce” z pliku byłoby po prostu nieprawdą.
-          const znacznik = zywy?.znacznik || (doKupienia ? "Dostępny" : plan.znacznik);
-          const etykieta = doKupienia ? "Wybierz plan" : plan.przycisk;
-          // Gość trafia z wezwania wprost do rejestracji z powrotem do tego planu, zalogowany — do Płatności.
-          const adres = doKupienia
-            ? adresZakupu(plan.kod, "strona-produktu")
-            : plan.dostepny
-              ? "#instalacja"
-              : `mailto:support@danaco-nexus.pl?subject=Powiadom%20mnie%20o%20planie%20${plan.nazwa}`;
-          return (
-          <article
-            key={plan.nazwa}
-            className={`landing-karta ui-ujawnij flex flex-col p-8 ${doKupienia || plan.dostepny ? "border-accent/50 shadow-[var(--shadow-glow-ai)]" : ""}`}
-            data-widoczny={widoczne ? "true" : "false"}
-            style={kaskada(indeks)}
-          >
-            <div className="flex items-center gap-3">
-              <h3 className="font-heading text-2xl font-bold tracking-tight">{plan.nazwa}</h3>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                  doKupienia || plan.dostepny ? "bg-success-soft text-success" : "bg-hover text-muted"
-                }`}
-              >
-                {znacznik}
-              </span>
-            </div>
-            <p className="mt-3 text-sm text-muted">{plan.dlaKogo}</p>
-            <p className="mt-6 font-heading text-3xl font-bold tracking-tighter">{cena}</p>
-            <ul className="mt-6 space-y-2.5 text-sm">
-              {plan.zawartosc.map((pozycja) => (
-                <li key={pozycja} className="flex gap-2.5">
-                  <CheckIcon size={16} className="mt-0.5 shrink-0 text-accent" />
-                  <span>{pozycja}</span>
-                </li>
-              ))}
-            </ul>
-            {/* Szczegóły, których karta nie mieści: pełny zakres planu i limity prosto
-              z serwera. Wcześniej karta kończyła się na sześciu hasłach, a żeby dowiedzieć
-              się czegokolwiek więcej, trzeba było wejść do cennika w portalu. */}
-            {zywy && (
-              <details className="group mt-5 flex-1 border-t border-line pt-4">
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
-                  Co dokładnie obejmuje
-                  <ChevronIcon size={15} className="transition-transform group-open:rotate-180" />
-                </summary>
-                <ul className="mt-3 space-y-2 text-sm text-muted">
-                  {zywy.zawartosc.map((pozycja) => (
-                    <li key={pozycja} className="flex gap-2.5">
-                      <CheckIcon size={15} className="mt-0.5 shrink-0 text-accent/70" />
-                      <span>{pozycja}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 text-xs text-subtle">
-                  {opisZakresuPracy(zywy)} · plik do {opisPrzestrzeni(zywy.limity.plik_mb)}
-                </p>
-              </details>
-            )}
-            <a
-              href={adres}
-              className={`ui-nacisk mt-8 inline-flex h-11 items-center justify-center rounded-full px-5 font-medium transition-colors ${
-                doKupienia || plan.dostepny
-                  ? "bg-accent-fill text-on-accent hover:bg-accent-fill-hover"
-                  : "border border-line-strong hover:bg-hover"
-              }`}
-            >
-              {etykieta}
-            </a>
-          </article>
-          );
-        })}
+      <div ref={plany}>
+        <div className="mt-16 grid gap-6 lg:grid-cols-3 lg:items-stretch lg:gap-5">
+          {PLANY.map((plan, indeks) => (
+            <KartaPlanu
+              key={plan.kod}
+              plan={plan}
+              zywy={zywe(plan.kod)}
+              waluta={zServera?.waluta}
+              sprzedaz={sprzedaz}
+              adres={adresPlanu(plan)}
+              indeks={indeks}
+              widoczne={widoczne}
+            />
+          ))}
+        </div>
+        {maCeneMiejsca(grupa) && planGrupy && (
+          <KalkulatorGrupy
+            plan={grupa}
+            waluta={zServera?.waluta}
+            adres={adresPlanu(planGrupy)}
+            doKupienia={sprzedaz && Boolean(grupa.do_kupienia.miesiac)}
+            widoczne={widoczne}
+          />
+        )}
       </div>
     </Sekcja>
   );
 }
 
-/** Pytania — otwarte jest jedno naraz (`name` na elemencie `details`). */
 /** Ile pytań widać od razu; reszta czeka za przyciskiem.
  *
  * Dwadzieścia pozycji jedna pod drugą to sekcja dłuższa niż cała reszta strony razem —
@@ -699,42 +655,72 @@ export function SekcjaCennik() {
  */
 const PYTAN_OD_RAZU = 6;
 
+/** Pytania — otwarte jest jedno naraz (`name` na elemencie `details`).
+ *
+ * Przycisk „pokaż wszystkie” stał wcześniej pod listą i wyglądał jak jeszcze jedna pozycja
+ * akordeonu. Teraz na szerokim ekranie stoi w lewej kolumnie pod wprowadzeniem, jako
+ * wyraźny przycisk; na telefonie — pod listą, bo tam kolumny idą jedna pod drugą.
+ */
 export function SekcjaPytania() {
   const [wszystkie, setWszystkie] = useState(false);
+  const [lista, widoczne] = useWidocznosc<HTMLDivElement>();
   const pytania = pytaniaZCenami(useCennikPubliczny());
-  const widoczne = wszystkie ? pytania : pytania.slice(0, PYTAN_OD_RAZU);
-  const zostalo = pytania.length - PYTAN_OD_RAZU;
+  const pokazane = wszystkie ? pytania : pytania.slice(0, PYTAN_OD_RAZU);
+  const ukryte = pytania.length > PYTAN_OD_RAZU;
+  const przycisk = (klasa: string) =>
+    ukryte && (
+      <button
+        type="button"
+        onClick={() => setWszystkie((stan) => !stan)}
+        aria-expanded={wszystkie}
+        aria-controls="lista-pytan"
+        className={`ui-nacisk group/przycisk h-12 items-center justify-center gap-2 rounded-full border border-accent/50 bg-accent/10 px-6 font-medium text-fg transition-colors hover:border-transparent hover:bg-accent-fill hover:text-on-accent ${klasa}`}
+      >
+        {wszystkie ? "Pokaż tylko najczęstsze" : `Pokaż wszystkie pytania (${pytania.length})`}
+        <ChevronIcon size={16} className={`transition-transform ${wszystkie ? "rotate-180" : ""}`} />
+      </button>
+    );
   return (
     <Sekcja id="pytania">
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Naglowek
             nad="Pytania"
             tytul="Najczęstsze pytania."
-            akapit="Odpowiedzi opisują to, co Nexus robi dziś. Resztę sprawdzisz sam pod /wyprobuj."
+            akapit="Krótkie odpowiedzi o plikach, prywatności, cenach i instalacji — opisują to, co Nexus robi dziś, a nie plany na przyszłość. Jeśli czegoś tu brakuje, sprawdź to sam pod /wyprobuj albo napisz do nas."
           />
+          {przycisk("mt-8 hidden lg:inline-flex")}
+          <p className="mt-6 text-sm text-muted">
+            Pomoc:{" "}
+            <a href="mailto:support@danaco-nexus.pl" className="odsylacz-w-tekscie">
+              support@danaco-nexus.pl
+            </a>
+          </p>
         </div>
-        <div>
-          <div className="divide-y divide-line border-y border-line">
-            {widoczne.map(({ pytanie, odpowiedz }) => (
-              <details key={pytanie} name="pytania" className="group py-5">
-                <summary className="flex cursor-pointer list-none items-start gap-4 font-medium [&::-webkit-details-marker]:hidden">
+        <div ref={lista}>
+          <div id="lista-pytan" className="space-y-3">
+            {pokazane.map(({ pytanie, odpowiedz }, indeks) => (
+              <details
+                key={pytanie}
+                name="pytania"
+                className="pytanie ui-ujawnij group rounded-2xl"
+                data-widoczny={widoczne ? "true" : "false"}
+                style={kaskada(indeks)}
+              >
+                <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 font-medium md:px-6 md:py-5 [&::-webkit-details-marker]:hidden">
+                  <span className="w-7 shrink-0 font-heading text-sm font-semibold text-accent tabular-nums">
+                    {String(indeks + 1).padStart(2, "0")}
+                  </span>
                   <span className="flex-1">{pytanie}</span>
-                  <PlusIcon size={18} className="mt-0.5 shrink-0 text-muted transition-transform group-open:rotate-45" />
+                  <span className="pytanie-znak grid size-8 shrink-0 place-items-center rounded-full">
+                    <PlusIcon size={16} />
+                  </span>
                 </summary>
-                <p className="mt-3 pr-8 leading-relaxed text-muted">{odpowiedz}</p>
+                <p className="px-5 pb-5 pl-16 leading-relaxed text-muted md:px-6 md:pr-16 md:pl-[4.25rem]">{odpowiedz}</p>
               </details>
             ))}
           </div>
-          {!wszystkie && zostalo > 0 && (
-            <button
-              type="button"
-              onClick={() => setWszystkie(true)}
-              className="ui-nacisk mt-5 inline-flex h-11 items-center rounded-full border border-line px-5 text-sm font-medium text-fg transition-colors hover:bg-raised"
-            >
-              Pokaż pozostałe pytania ({zostalo})
-            </button>
-          )}
+          {przycisk("mt-6 flex w-full lg:hidden")}
         </div>
       </div>
     </Sekcja>
@@ -743,32 +729,34 @@ export function SekcjaPytania() {
 
 export function Brama({ instaluj }: { instaluj: ReactNode }) {
   return (
-    <Sekcja className="landing-tlo text-center">
+    <Sekcja className="landing-tlo">
       {/* Brama do własnej przestrzeni: łuk na żywo zamiast klatki, z klatką pod spodem. */}
       <TloNaZywo nazwa="luk" opcje={{ intensywnosc: 0.8 }} />
-      <div className="py-12 md:py-20" />
-      <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">
-        Opisz pierwsze zadanie.
-      </h2>
-      <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">
-        Plan Osobisty zaczyna się od 7 dni próbnych. Instalacja trwa kilka sekund i nie wymaga sklepu z aplikacjami.
-      </p>
-      <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        {instaluj}
-        <a
-          href={wejscieDoAplikacji().adres}
-          className="ui-nacisk inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong px-6 font-medium transition-colors hover:bg-hover sm:w-auto"
-        >
-          {wejscieDoAplikacji().etykieta} <ArrowRightIcon size={18} />
-        </a>
+      {/* Panel na całą szerokość paska — krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
+      <div className="brama-panel relative isolate my-6 overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:my-12 md:px-12 md:py-28">
+        <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">
+          Opisz pierwsze zadanie.
+        </h2>
+        <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">
+          Plan Osobisty zaczyna się od 7 dni próbnych. Instalacja trwa kilka sekund i nie wymaga sklepu z aplikacjami.
+        </p>
+        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          {instaluj}
+          <a
+            href={wejscieDoAplikacji().adres}
+            className="ui-nacisk group/przycisk inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong px-6 font-medium transition-colors hover:border-accent hover:bg-hover sm:w-auto"
+          >
+            {wejscieDoAplikacji().etykieta}{" "}
+            <ArrowRightIcon size={18} className="transition-transform group-hover/przycisk:translate-x-1" />
+          </a>
+        </div>
+        <p className="mt-5 text-sm text-muted">
+          <a href="/wyprobuj" className="odsylacz-w-tekscie">
+            Wejdź na /wyprobuj
+          </a>{" "}
+          i przepisz jeden skan — plik dostaniesz w tej samej rozmowie.
+        </p>
       </div>
-      <p className="mt-5 text-sm text-muted">
-        <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          Wejdź na /wyprobuj
-        </a>{" "}
-        i przepisz jeden skan — plik dostaniesz w tej samej rozmowie.
-      </p>
-      <div className="py-12 md:py-20" />
     </Sekcja>
   );
 }

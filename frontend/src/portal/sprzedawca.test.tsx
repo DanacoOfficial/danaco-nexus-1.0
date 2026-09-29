@@ -93,9 +93,16 @@ describe("dane sprzedawcy w dokumentach prawnych", () => {
 });
 
 describe("powierzchnie przed zakupem", () => {
-  it("stopka strony produktu pokazuje firmę, siedzibę, KRS i NIP", () => {
+  // Adres siedziby zdjęty ze stopki strony produktu decyzją właściciela (29.09.2026); zostaje
+  // w stopce portalu, na stronie kontaktu i w dokumentach prawnych — sprawdzają to testy niżej.
+  it("stopka strony produktu pokazuje firmę, KRS, NIP i REGON bez adresu siedziby", () => {
     render(<StopkaStronyProduktu />);
-    sprawdzDane(zwykle(screen.getByRole("contentinfo").textContent));
+    const tekst = zwykle(screen.getByRole("contentinfo").textContent);
+    expect(tekst).toContain(SPRZEDAWCA.nazwa);
+    expect(tekst).toContain("KRS 0000882447");
+    expect(tekst).toContain("NIP 5482734802");
+    expect(tekst).toContain("REGON 388115432");
+    expect(tekst).not.toContain(SPRZEDAWCA.ulica);
   });
 
   it("stopka portalu pokazuje firmę, siedzibę, KRS i NIP", async () => {

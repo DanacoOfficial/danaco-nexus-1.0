@@ -24,40 +24,57 @@ import {
 } from "./sekcje";
 import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { sciezka } from "../portal/trasy";
-import { SPRZEDAWCA, wierszRejestrowy } from "../portal/sprzedawca";
+import { oznaczeniaRejestrowe, SPRZEDAWCA } from "../portal/sprzedawca";
 import { HERO_FAKTY } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
 import { useTypografia } from "../typografia";
 
+/**
+ * Kolumny stopki. Każdy odsyłacz prowadzi do istniejącej strony: kotwice tej strony albo
+ * trasy portalu z trasownika (`portal/trasy.ts`), żeby zmiana ścieżki nie zostawiła w stopce
+ * martwego odsyłacza. Stopka portalu (`portal/Portal.tsx`) jest osobnym komponentem.
+ */
 const STOPKA = [
   {
     tytul: "Produkt",
     pozycje: [
-      { etykieta: "Funkcje", adres: "#funkcje" },
       { etykieta: "Jak działa", adres: "#jak-dziala" },
+      { etykieta: "Funkcje", adres: "#funkcje" },
+      { etykieta: "Narzędzia", adres: sciezka("narzedzia") },
+      { etykieta: "Zastosowania", adres: sciezka("zastosowania") },
       { etykieta: "Instalacja", adres: "#instalacja" },
+      { etykieta: "Pytania", adres: "#pytania" },
+    ],
+  },
+  {
+    tytul: "Plany i konto",
+    pozycje: [
       { etykieta: "Cennik", adres: "#cennik" },
-      { etykieta: "Wejdź bez rejestracji", adres: "/wyprobuj" },
-      { etykieta: "Oferta", adres: "/portal/oferta" },
+      { etykieta: "Pełny cennik", adres: sciezka("cennik") },
+      { etykieta: "Oferta", adres: sciezka("oferta") },
+      { etykieta: "Konto klienta", adres: sciezka("konto") },
+      { etykieta: "Portal", adres: sciezka("glowna") },
     ],
   },
   {
     tytul: "Zasoby",
     pozycje: [
-      { etykieta: "Dokumentacja", adres: "/portal/dokumentacja" },
-      { etykieta: "Centrum wiedzy", adres: "/portal/wiedza" },
-      { etykieta: "Blog", adres: "/portal/blog" },
-      { etykieta: "Pytania", adres: "#pytania" },
-      { etykieta: "Pomoc", adres: "mailto:support@danaco-nexus.pl" },
+      { etykieta: "Dokumentacja", adres: sciezka("dokumentacja") },
+      { etykieta: "Centrum wiedzy", adres: sciezka("wiedza") },
+      { etykieta: "Blog", adres: sciezka("blog") },
+      { etykieta: "Szukaj w portalu", adres: sciezka("szukaj") },
+      { etykieta: "Kanał Atom", adres: "/portal/atom.xml" },
     ],
   },
   {
     tytul: "Firma",
     pozycje: [
       { etykieta: "Danaco Group", adres: "https://danaco-group.pl" },
-      { etykieta: "Kontakt", adres: "mailto:support@danaco-nexus.pl" },
+      { etykieta: "Kontakt", adres: sciezka("kontakt") },
+      { etykieta: "Pomoc", adres: "mailto:support@danaco-nexus.pl" },
+      { etykieta: "Mapa witryny", adres: "/sitemap.xml" },
     ],
   },
 ];
@@ -395,21 +412,34 @@ function Hero() {
 
 export function Stopka() {
   return (
-    <footer className="safe-bottom border-t border-line pt-16 pb-10">
-      <div className={`${PASMO} grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]`}>
-        <div>
-          <Logotype height={24} />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-            Osobisty asystent AI w chmurze. Mówisz, co ma powstać — odbierasz gotowy plik.
+    <footer className="safe-bottom border-t border-line pt-16 pb-10 md:pt-20">
+      <div className={`${PASMO} grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 lg:grid-cols-[1.7fr_repeat(4,1fr)] lg:gap-x-8`}>
+        <div className="col-span-2 md:col-span-4 lg:col-span-1">
+          <Logotype height={26} />
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
+            Danaco Nexus to osobisty asystent AI w chmurze — do pism, skanów, zdjęć, nagrań i poczty.
+            Mówisz, co ma powstać, a odbierasz gotowy plik. Rozmowy i pliki zostają w Twojej przestrzeni.
           </p>
+          <a
+            href="/wyprobuj"
+            className="ui-nacisk group/przycisk mt-6 inline-flex h-10 items-center gap-2 rounded-full border border-accent/45 px-4 text-sm font-medium transition-colors hover:border-transparent hover:bg-accent-fill hover:text-on-accent"
+          >
+            Wejdź bez rejestracji
+            <ArrowRightIcon size={15} className="transition-transform group-hover/przycisk:translate-x-1" />
+          </a>
         </div>
         {STOPKA.map(({ tytul, pozycje }) => (
           <nav key={tytul} aria-label={tytul}>
-            <h2 className="font-heading text-sm font-semibold">{tytul}</h2>
-            <ul className="mt-4 space-y-2.5 text-sm text-muted">
+            {/* Nagłówek kolumny musi odróżniać się od odsyłaczy pod nim: wersaliki, akcent
+              i kreska — wcześniej był tym samym szarym tekstem co pozycje, tylko grubszym. */}
+            <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-fg uppercase">
+              <span aria-hidden="true" className="h-3.5 w-1 rounded-full bg-accent" />
+              {tytul}
+            </h2>
+            <ul className="mt-5 space-y-3 text-sm text-muted">
               {pozycje.map(({ etykieta, adres }) => (
                 <li key={etykieta}>
-                  <a href={adres} className="transition-colors hover:text-fg">
+                  <a href={adres} className="stopka-odsylacz pb-0.5">
                     {etykieta}
                   </a>
                 </li>
@@ -423,20 +453,24 @@ export function Stopka() {
         wychodziło o te odstępy poza tekst z obu stron — linia była szersza niż to,
         co rozdziela, i nie trzymała się kolumn wyżej. */}
       <div className={PASMO}>
-        <div className="mt-12 flex flex-col items-center gap-3 border-t border-line pt-6 text-sm text-subtle sm:flex-row">
+        <div className="mt-14 flex flex-col items-center gap-3 border-t border-line pt-6 text-sm text-subtle sm:flex-row">
           <Logo size={20} />
           <span>© {new Date().getFullYear()} {SPRZEDAWCA.nazwa}</span>
           <nav aria-label="Dokumenty" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:ml-auto">
             {ODSYLACZE_PRAWNE.map(({ etykieta, adres }) => (
-              <a key={adres} href={adres} className="transition-colors hover:text-fg">
+              <a key={adres} href={adres} className="stopka-odsylacz">
                 {etykieta}
               </a>
             ))}
           </nav>
           <span>Kontakt: {SPRZEDAWCA.poczta}</span>
         </div>
-        {/* Dane sprzedawcy przed zakupem: siedziba, KRS, NIP i REGON (portal/sprzedawca.ts). */}
-        <p className="mt-4 text-center text-xs leading-relaxed text-subtle sm:text-left">{wierszRejestrowy()}</p>
+        {/* Oznaczenia rejestrowe spółki bez adresu siedziby — adres usunięty z tej stopki
+          decyzją właściciela (29.09.2026). Pełne dane z adresem zostają na stronie kontaktu,
+          w stopce portalu i w dokumentach prawnych (portal/sprzedawca.ts). */}
+        <p className="mt-4 text-center text-xs leading-relaxed text-subtle sm:text-left">
+          {oznaczeniaRejestrowe().join(" · ")}
+        </p>
       </div>
     </footer>
   );
