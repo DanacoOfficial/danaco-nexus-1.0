@@ -475,6 +475,10 @@ Adresy powrotu ze Stripe wskazują na `/m/platnosci`, czyli na ten właśnie mod
 - Pozostałe punkty zmieniające stan działają pod istniejącą ochroną sesji i CSRF.
 - Zdarzenie jest zapisywane przed zmianą stanu, a jego identyfikator jest kluczem
   głównym — to jedyny mechanizm idempotencji i nie wymaga dodatkowej blokady.
+- Wiersz subskrypcji zmienia się w jednej transakcji z blokadą wiersza
+  (`uslugi.zmien_rekord_subskrypcji`, `SELECT … FOR UPDATE`), a UPDATE obejmuje tylko pola
+  zmienione przez daną obsługę: webhook i powrót z kasy (albo dwa webhooki naraz) nie nadpisują
+  sobie pól, a kolejność zdarzeń rozstrzyga porównanie z `zdarzenie_at` pod tą samą blokadą.
 - Testy nie łączą się z siecią: Stripe zastępuje atrapa protokołu `KlientStripe`.
 
 ---

@@ -2774,16 +2774,17 @@ def test_webhook_ponowienie_jedna_wiadomosc_w_kolejce_poczty(
 
     aktywna = zdarzenie("customer.subscription.created", subskrypcja_klienta("active"), "evt_poczta_2")
     assert wyslij_zdarzenie(client, aktywna).json()["obsluzone"] is True
-    oryginal = zdarzenia.subskrypcja_uzytkownika
+    oryginal = zdarzenia.zastosuj_subskrypcje
     wywolania = {"n": 0}
 
-    async def druga_awaria(*argumenty: Any) -> Subskrypcja:
+    async def awaria_po_zapisie(*argumenty: Any, **nazwane: Any) -> tuple[Subskrypcja, bool]:
+        wynik = await oryginal(*argumenty, **nazwane)
         wywolania["n"] += 1
-        if wywolania["n"] == 2:
+        if wywolania["n"] == 1:
             raise RuntimeError("awaria po zmianie stanu")
-        return await oryginal(*argumenty)
+        return wynik
 
-    monkeypatch.setattr(zdarzenia, "subskrypcja_uzytkownika", druga_awaria)
+    monkeypatch.setattr(zdarzenia, "zastosuj_subskrypcje", awaria_po_zapisie)
     koniec = zdarzenie("customer.subscription.deleted", subskrypcja_klienta("canceled"), "evt_poczta_3")
     assert wyslij_zdarzenie(client, koniec).status_code == 500
     assert "plan-zakonczony" not in _kody_poczty(settings)

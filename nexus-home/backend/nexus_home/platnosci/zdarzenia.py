@@ -31,14 +31,16 @@ from sqlalchemy.exc import IntegrityError
 from nexus.db import ADMIN_OWNER, Database, utcnow
 from nexus.platnosci import kredyty, powiadomienia
 from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
-from nexus.platnosci.model import STATUS_ANULOWANA, STATUS_PROBNA, Subskrypcja, ZdarzenieStripe
+from nexus.platnosci.model import STATUS_PROBNA, Subskrypcja, ZdarzenieStripe
 from nexus.platnosci.plany import PLAN_DOMYSLNY, pozycja_katalogu
 from nexus.platnosci.uslugi import (
     _identyfikator,
+    _starsze_niz_zastosowane,
     nazwa_uzytkownika,
     subskrypcja_uzytkownika,
     zapisz_fakture,
-    zapisz_subskrypcje,
+    zastosuj_subskrypcje,
+    zmien_rekord_subskrypcji,
 )
 
 logger = logging.getLogger(__name__)
@@ -343,15 +345,6 @@ def _czas_zdarzenia(zdarzenie: dict[str, Any]) -> datetime | None:
     return datetime.fromtimestamp(int(wartosc), UTC)
 
 
-def _starsze_niz_zastosowane(rekord: Subskrypcja, kiedy: datetime | None) -> bool:
-    """Czy zdarzenie jest starsze od ostatnio zastosowanego zdarzenia subskrypcji.
-
-    Stripe nie gwarantuje kolejności doręczeń, a ponowienie po błędzie przychodzi nawet
-    godziny później — starszy obraz subskrypcji nie może wtedy nadpisać nowszego.
-    """
-    return kiedy is not None and rekord.zdarzenie_at is not None and kiedy < rekord.zdarzenie_at
-
-
 async def _checkout_zakonczony(
     database: Database,
     ustawienia: UstawieniaPlatnosci,
@@ -363,7 +356,9 @@ async def _checkout_zakonczony(
 
     Pełny stan subskrypcji przynosi zdarzenie ``customer.subscription.created``;
     tutaj zapisywane są wyłącznie powiązania i wybrany plan — plan tylko wtedy, gdy
-    sesja nie jest starsza od ostatniej zmiany subskrypcji.
+    sesja nie jest starsza od ostatniej zmiany subskrypcji. Porównanie i zapis idą pod
+    blokadą wiersza, a UPDATE obejmuje tylko te pola: równoległy zapis pełnego stanu
+    (webhook subskrypcji, powrót z kasy) zachowuje status i okres.
     """
     metadane = obiekt.get("metadata") or {}
     # Doładowanie kwotą to jednorazowy zakup: nie zakłada ani nie zmienia subskrypcji,
@@ -384,18 +379,21 @@ async def _checkout_zakonczony(
             obiekt.get("payment_status"),
         )
         return
-    rekord = await subskrypcja_uzytkownika(database, uzytkownik)
-    starsza = _starsze_niz_zastosowane(rekord, _czas_zdarzenia(zdarzenie))
-    async with database.session() as session:
-        rekord.stripe_customer_id = _identyfikator(obiekt.get("customer")) or rekord.stripe_customer_id
-        rekord.stripe_subscription_id = (
-            _identyfikator(obiekt.get("subscription")) or rekord.stripe_subscription_id
-        )
-        if not starsza:
+    kiedy = _czas_zdarzenia(zdarzenie)
+    klient_id = _identyfikator(obiekt.get("customer"))
+    subskrypcja_id = _identyfikator(obiekt.get("subscription"))
+
+    def powiaz(rekord: Subskrypcja) -> bool:
+        if klient_id:
+            rekord.stripe_customer_id = klient_id
+        if subskrypcja_id:
+            rekord.stripe_subscription_id = subskrypcja_id
+        if not _starsze_niz_zastosowane(rekord, kiedy):
             rekord.plan_kod = str(metadane.get("plan") or rekord.plan_kod or PLAN_DOMYSLNY)
             rekord.okres = str(metadane.get("okres") or rekord.okres)
-        rekord.updated_at = utcnow()
-        await session.merge(rekord)
+        return True
+
+    await zmien_rekord_subskrypcji(database, uzytkownik, powiaz)
 
 
 async def _subskrypcja_zmieniona(
@@ -407,18 +405,19 @@ async def _subskrypcja_zmieniona(
 ) -> bool:
     """Zapis nowego stanu subskrypcji (utworzenie, zmiana planu, rezygnacja).
 
-    ``False``, gdy zdarzenie jest starsze od ostatnio zastosowanego — stan zostaje.
+    ``False``, gdy zdarzenie jest starsze od ostatnio zastosowanego — stan zostaje. O tym
+    rozstrzyga odczyt pod blokadą wiersza, w tej samej transakcji co zapis.
     """
-    kiedy = _czas_zdarzenia(zdarzenie)
-    if _starsze_niz_zastosowane(await subskrypcja_uzytkownika(database, uzytkownik), kiedy):
+    _, zastosowano = await zastosuj_subskrypcje(
+        database, ustawienia, uzytkownik, obiekt, _czas_zdarzenia(zdarzenie), tylko_nowsze=True
+    )
+    if not zastosowano:
         logger.info(
             "Zdarzenie Stripe %s (%s) starsze od ostatnio zastosowanego — stan subskrypcji bez zmian.",
             zdarzenie.get("id"),
             zdarzenie.get("type"),
         )
-        return False
-    await zapisz_subskrypcje(database, ustawienia, uzytkownik, obiekt, zdarzenie_at=kiedy)
-    return True
+    return zastosowano
 
 
 async def _subskrypcja_usunieta(
@@ -428,19 +427,14 @@ async def _subskrypcja_usunieta(
     obiekt: dict[str, Any],
     zdarzenie: dict[str, Any],
 ) -> None:
-    """Zakończenie subskrypcji – konto wraca do planu bezpłatnego."""
-    if not await _subskrypcja_zmieniona(
+    """Zakończenie subskrypcji – konto wraca do planu bezpłatnego.
+
+    Stan „anulowana”, plan bezpłatny i pusty okres zapisuje ``zastosuj_subskrypcje`` w tej samej
+    transakcji pod blokadą wiersza, w której sprawdza kolejność zdarzeń — nic go potem nie cofa.
+    """
+    await _subskrypcja_zmieniona(
         database, ustawienia, uzytkownik, {**obiekt, "status": "canceled"}, zdarzenie
-    ):
-        return
-    rekord = await subskrypcja_uzytkownika(database, uzytkownik)
-    if rekord.status != STATUS_ANULOWANA:
-        async with database.session() as session:
-            rekord.status = STATUS_ANULOWANA
-            rekord.plan_kod = PLAN_DOMYSLNY
-            rekord.okres = ""
-            rekord.updated_at = utcnow()
-            await session.merge(rekord)
+    )
 
 
 async def _faktura(
