@@ -2692,6 +2692,38 @@ def test_webhook_stare_zdarzenie_subskrypcji_nie_cofa_stanu(client: TestClient, 
     assert stan().status == "aktywna"
 
 
+def test_powrot_z_checkoutu_chroni_stan_przed_starym_zdarzeniem(
+    client: TestClient, settings: Settings
+) -> None:
+    """Stan pobrany wprost ze Stripe po powrocie z Checkoutu dostaje znacznik czasu: zdarzenie sprzed
+    synchronizacji ponowione później go nie cofa, a zdarzenie nowsze — tak (przegląd P5)."""
+
+    def w_chwili(stan: str, identyfikator: str, kiedy: int) -> dict[str, Any]:
+        tresc = zdarzenie("customer.subscription.updated", subskrypcja_stripe(stan), identyfikator)
+        return {**tresc, "created": kiedy}
+
+    def status() -> str:
+        async def run() -> str:
+            database = Database(settings.database_url)
+            try:
+                return (await subskrypcja_uzytkownika(database, KONTO_ADMINA)).status
+            finally:
+                await database.close()
+
+        return asyncio.run(run())
+
+    zaloguj(client, settings)
+    odpowiedz = client.post("/api/platnosci/powrot", json={"sesja": "cs_test_1"}, headers=HEADERS)
+    assert odpowiedz.json()["status"] == "aktywna", odpowiedz.text
+    teraz = int(datetime.now(UTC).timestamp())
+    assert wyslij_zdarzenie(client, w_chwili("past_due", "evt_sprzed_godziny", teraz - 3600)).json()[
+        "obsluzone"
+    ] is True
+    assert status() == "aktywna", "zdarzenie sprzed synchronizacji nie cofa stanu"
+    wyslij_zdarzenie(client, w_chwili("past_due", "evt_po_powrocie", teraz + 5))
+    assert status() == "zalegla", "zdarzenie po synchronizacji przechodzi"
+
+
 def test_webhook_ponowienie_jedna_wiadomosc_w_kolejce_poczty(
     client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
