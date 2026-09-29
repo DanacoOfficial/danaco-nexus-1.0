@@ -423,8 +423,26 @@ _ZNACZNIK_HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
 _ZNACZNIK_HTML = re.compile(r"<html(?:\s[^>]*)?>", re.IGNORECASE)
 
 
+_SKRYPT_WLASNY = re.compile(
+    r"<script\b(?P<atrybuty>[^>]*?\bsrc\s*=\s*[\"'](?![a-z][a-z0-9+.-]*:|//)[^\"']*[\"'][^>]*)>",
+    re.IGNORECASE,
+)
+
+
+def _skrypt_z_cors(trafienie: re.Match[str]) -> str:
+    if re.search(r"\bcrossorigin\b", trafienie["atrybuty"], re.IGNORECASE):
+        return trafienie[0]
+    return f'<script{trafienie["atrybuty"]} crossorigin="anonymous">'
+
+
 def _z_narzedziami(kod: str) -> str:
-    """Wstawia skrypt narzędzi inspekcji na początek `<head>`, by złapał błędy dalszych skryptów."""
+    """Wstawia skrypt narzędzi inspekcji na początek `<head>`, by złapał błędy dalszych skryptów.
+
+    Dokument w piaskownicy ma pochodzenie „null”, więc skrypty z tego samego serwera są dla
+    przeglądarki obce i ich błędy tracą plik i wiersz („Script error.”). Własnym skryptom
+    (adres względny) dopisujemy `crossorigin="anonymous"` – pliki strony niosą CORS.
+    """
+    kod = _SKRYPT_WLASNY.sub(_skrypt_z_cors, kod)
     znacznik = f'<script src="{NARZEDZIA_PODGLADU}"></script>'
     for wzorzec in (_ZNACZNIK_HEAD, _ZNACZNIK_HTML):
         trafienie = wzorzec.search(kod)

@@ -79,3 +79,17 @@ def test_opublikowana_strona_ignoruje_parametr(client: TestClient, settings: Set
 def test_wstrzykiwanie_po_znaczniku_head_z_atrybutami() -> None:
     assert strony_api._z_narzedziami('<HEAD lang="pl"><meta>') == f'<HEAD lang="pl">{SKRYPT}<meta>'
     assert strony_api._z_narzedziami("<html><body>") == f"<html>{SKRYPT}<body>"
+
+
+def test_wlasne_skrypty_dostaja_crossorigin_by_zachowac_numery_wierszy() -> None:
+    wynik = strony_api._z_narzedziami(
+        '<head><script src="app.js"></script><script src="/js/a.js" defer></script>'
+        '<script src="https://cdn.example/x.js"></script><script src="//cdn.example/y.js"></script>'
+        '<script src="z.js" crossorigin="use-credentials"></script><script>var a = 1;</script>'
+    )
+    assert '<script src="app.js" crossorigin="anonymous">' in wynik
+    assert '<script src="/js/a.js" defer crossorigin="anonymous">' in wynik
+    assert '<script src="https://cdn.example/x.js"></script>' in wynik
+    assert '<script src="//cdn.example/y.js"></script>' in wynik
+    assert '<script src="z.js" crossorigin="use-credentials"></script>' in wynik
+    assert "<script>var a = 1;</script>" in wynik
