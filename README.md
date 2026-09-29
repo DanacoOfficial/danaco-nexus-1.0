@@ -253,11 +253,12 @@ wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus.target` | usługi Nexusa razem (lista kontrolna po starcie: `deploy/serwer/ZIMNY-START.md`) |
 
 Usługi działają jako `danaco-nexus` z zabezpieczeniami systemd (`ProtectSystem=strict`,
-`ProtectHome`, `NoNewPrivileges`, zapis tylko do danych, logów i danych kont etapu). API,
-proces roboczy i przedsionek mają ponadto utwardzenie zgodne z piaskownicą bwrap (pusty zbiór
+`ProtectHome`, `NoNewPrivileges`, zapis tylko do danych, logów i danych kont etapu). Szablony API,
+procesu roboczego i przedsionka mają ponadto utwardzenie zgodne z piaskownicą bwrap (pusty zbiór
 uprawnień, `PrivateDevices`, `ProtectProc=invisible`, filtr wywołań systemowych i inne; ocena
-`systemd-analyze security` 3,0) i limity pamięci — program zadania ponad limit ginie sam, baza
-i API zostają (`OOMPolicy=continue`); bazy mają pierwszeństwo przy procesorze (`CPUWeight=200`).
+`systemd-analyze security --offline` szablonów 3,0 — na serwerze po instalacji jednostek, Z51) i limity
+pamięci — program ponad limit ginie sam, usługa zostaje (`OOMPolicy=continue`); bazy mają
+pierwszeństwo przy procesorze (`CPUWeight=200`).
 
 Konto, dane i wydanie produkcji zmieniają `NEXUS_KONTO`, `NEXUS_DANE`
 i `NEXUS_WYDANIE_PRODUKCJI` (muszą się zgadzać z plikiem wartości serwera), a programy
@@ -567,5 +568,7 @@ Dokumentacja techniczna poza warstwą projektową:
 - procesy konta usług nie czytają nawzajem swojej pamięci: `kernel.yama.ptrace_scope = 1`
   (`deploy/serwer/sysctl-danaco-nexus.conf`, kontrola doctor „ptrace”),
 - API i usługi pomocnicze nasłuchują wyłącznie na pętli zwrotnej hosta; PostgreSQL
-  tylko na gnieździe uniksowym z uwierzytelnianiem peer (aplikacja rolą bez uprawnień
-  superużytkownika — `deploy/postgres/rola-nexus-app.sql`, kontrola „rola bazy”), Qdrant z kluczem API.
+  tylko na gnieździe uniksowym z uwierzytelnianiem peer. Przygotowane i czekające na zastosowanie
+  na serwerze (29.09.2026): aplikacja rolą bez uprawnień superużytkownika
+  (`deploy/postgres/rola-nexus-app.sql`, kontrola „rola bazy” ostrzega do tego czasu) i Qdrant z kluczem API
+  (`deploy/zapisz-klucz-qdrant.sh`).
