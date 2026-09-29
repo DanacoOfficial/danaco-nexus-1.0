@@ -8,6 +8,8 @@ PartOf=danaco-nexus.target
 
 [Service]
 Type=notify
+# Przy rywalizacji o procesor bazy przed zadaniami agenta (worker: 50) — Z51.
+CPUWeight=200
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
 Environment=PGDATA=@PRODUKCJA_DANE@/postgres

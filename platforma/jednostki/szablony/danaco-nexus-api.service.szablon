@@ -28,6 +28,26 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
+# Utwardzenie (Z51). Bez ProtectKernelTunables=, ProtectKernelLogs=, ProtectHostname= i RestrictNamespaces=:
+# terminal modułu Kod uruchamia polecenia w piaskownicy bwrap, która montuje własny /proc w nowych
+# przestrzeniach nazw, a trzy pierwsze zakrywają części /proc (próba Z51: „Can't mount proc … Operation
+# not permitted”). Zestaw poniżej sprawdzony z bwrap, Pythonem, ffmpeg, Chrome, strace i Node.
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectClock=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectProc=invisible
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+RemoveIPC=true
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# Zasoby (Z51): API nie liczy — przekroczenie to wyciek; szczyt w działaniu ok. 1,8 GB.
+MemoryHigh=3G
+MemoryMax=4G
 ReadWritePaths=@PRODUKCJA_DANE@
 @?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
 @?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@
