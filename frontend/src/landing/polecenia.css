@@ -69,7 +69,8 @@
     background: color-mix(in srgb, var(--barwa) 10%, var(--raised));
   }
   .polecenia-przyklad-numer {
-    color: var(--barwa);
+    /* Numer w --muted (kontrast tekstu), barwa tematu zostaje na obrysie i strzałce. */
+    color: var(--muted);
   }
   .polecenia-przyklad-strzalka {
     color: var(--barwa);

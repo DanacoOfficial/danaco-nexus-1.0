@@ -91,7 +91,8 @@
   }
   .krok-numer {
     background: var(--accent-soft);
-    color: var(--accent);
+    /* --accent-hover jest jaśniejszy w motywie ciemnym i ciemniejszy w jasnym: numer ≥ 4,5:1 na --accent-soft. */
+    color: var(--accent-hover);
     transition:
       transform var(--duration-slow) var(--easing-emphasized),
       box-shadow var(--duration-base) var(--easing-standard),
