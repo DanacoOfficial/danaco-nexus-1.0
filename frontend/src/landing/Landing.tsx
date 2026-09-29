@@ -288,17 +288,17 @@ function Nawigacja() {
         szklo ? "border-b border-line bg-glass backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
-      <div className={`${PASMO} flex h-16 items-center gap-6`}>
+      <div className={`${PASMO} flex h-16 items-center gap-4 xl:gap-6`}>
         <a href="#top" className="flex items-center" aria-label="Danaco Nexus — początek strony">
           <Logotype height={24} />
         </a>
-        <nav className="hidden items-center gap-6 text-sm text-muted lg:flex" aria-label="Sekcje strony">
+        <nav className="hidden items-center gap-4 text-sm text-muted lg:flex xl:gap-6" aria-label="Sekcje strony">
           {SEKCJE_NAWIGACJI.map(({ id, etykieta }) => (
             <a
               key={id}
               href={`#${id}`}
               aria-current={aktywna === id ? "true" : undefined}
-              className="transition-colors hover:text-fg aria-[current]:text-fg"
+              className="whitespace-nowrap transition-colors hover:text-fg aria-[current]:text-fg"
             >
               {etykieta}
             </a>
