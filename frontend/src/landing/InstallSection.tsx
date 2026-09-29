@@ -112,9 +112,8 @@ export function InstallSection() {
   return (
     <Sekcja id="instalacja">
       {/* Dwie kolumny na pełną szerokość pasma: po lewej nagłówek, system i kroki, po prawej
-        pokaz instalacji. Wcześniej wszystko stało w wąskim słupku pośrodku (768 px), a nagranie
-        miało 440 px. Na telefonie pokaz wchodzi zaraz pod nagłówek — widać, o czym mowa,
-        zanim przyjdą kroki. */}
+        pokaz instalacji — sekcja trzyma szerokość paska jak reszta strony. Na telefonie pokaz
+        wchodzi zaraz pod nagłówek — widać, o czym mowa, zanim przyjdą kroki. */}
       <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-10">
         <Naglowek
           nad="Instalacja"

@@ -1,9 +1,9 @@
 // Pokaz instalacji w sekcji „Instalacja”: scena w HTML i CSS, grana w pętli.
 //
-// Wcześniej stało tu ujęcie „moment-instalacja” z pakietu ruchu — nagranie 1,5 s z samym
-// lotem ikony do doku. Było za krótkie, żeby cokolwiek opowiedzieć: zanim ktoś spojrzał,
-// zostawała ostatnia klatka. Nagranie powstaje ze sceny HTML (`marka/motion/start/kod/
-// instalacja.html`), więc pokaz jest tą samą sceną, tylko rozpisaną na cztery etapy
+// Nagranie „moment-instalacja” z pakietu ruchu (1,5 s, sam lot ikony do doku) jest za krótkie,
+// żeby cokolwiek opowiedzieć: zanim ktoś spojrzy, zostaje ostatnia klatka. Nagranie powstaje
+// ze sceny HTML (`marka/motion/start/kod/instalacja.html`), więc pokaz jest tą samą sceną,
+// tylko rozpisaną na cztery etapy
 // i odgrywaną na żywo: kliknięcie „Zainstaluj aplikację”, okno potwierdzenia przeglądarki,
 // ikona w doku, otwarte okno aplikacji. Jeden obieg trwa 6,4 s (`--pokaz-czas`).
 //

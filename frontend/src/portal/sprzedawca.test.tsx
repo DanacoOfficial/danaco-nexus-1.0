@@ -93,8 +93,8 @@ describe("dane sprzedawcy w dokumentach prawnych", () => {
 });
 
 describe("powierzchnie przed zakupem", () => {
-  // Adres siedziby zdjęty ze stopki strony produktu decyzją właściciela (29.09.2026); zostaje
-  // w stopce portalu, na stronie kontaktu i w dokumentach prawnych — sprawdzają to testy niżej.
+  // Stopka strony produktu nie podaje adresu siedziby (to strona produktu, nie spółki); adres
+  // jest w stopce portalu, na stronie kontaktu i w dokumentach prawnych — sprawdzają to testy niżej.
   it("stopka strony produktu pokazuje firmę, KRS, NIP i REGON bez adresu siedziby", () => {
     render(<StopkaStronyProduktu />);
     const tekst = zwykle(screen.getByRole("contentinfo").textContent);

@@ -1,6 +1,6 @@
 // „Do pracy i do życia. W jednej rozmowie.” — funkcje w grupach tematycznych.
 //
-// Dawniej jedna siatka siedemnastu kart. Teraz każda grupa to rząd: z jednej strony dwa–cztery
+// Siedemnaście kart w jednej siatce to kilka ekranów tego samego kształtu. Każda grupa to rząd: z jednej strony dwa–cztery
 // banery, z drugiej nagłówek grupy, zdanie streszczenia i animowana karta pracy (polecenie →
 // kroki narzędzi → wynik). Strony panelu zmieniają się co rząd, żeby przewijanie nie było
 // oglądaniem tego samego kształtu. Nazwy kroków pochodzą z kart grupy (`nazwyNarzedzi`), więc

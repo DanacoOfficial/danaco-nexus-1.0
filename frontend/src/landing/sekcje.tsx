@@ -100,9 +100,9 @@ export function Naglowek({
 }) {
   return (
     // Nagłówek zajmuje całe pasmo — od lewej krawędzi logo do prawej krawędzi przycisku
-    // instalacji. Dawniej trzymała go kolumna `--container-prose`, więc opis sekcji łamał się
-    // w pięć, sześć wierszy pośrodku pustej szerokości. Teraz ten sam opis mieści się w dwóch,
-    // trzech wierszach. Wejście nagłówka to czysty CSS (`.naglowek-sekcji`), który bez JS
+    // instalacji. Wąska kolumna tekstu łamałaby opis sekcji w pięć, sześć wierszy pośrodku
+    // pustej szerokości; w całym paśmie mieści się w dwóch, trzech. Wejście nagłówka to czysty
+    // CSS (`.naglowek-sekcji`), który bez JS
     // kończy na stanie widocznym — nagłówek i opis czyta wyszukiwarka.
     <div className={`naglowek-sekcji w-full ${srodek ? "text-center" : ""}`}>
       <p
@@ -120,9 +120,9 @@ export function Naglowek({
 
 /** Pasek „Powiedz to własnymi słowami” — przykładowe polecenia w pasmie strony.
  *
- * Dawniej dwa tory kapsuł przesuwały się w pętli na całą szerokość okna: treść uciekała
- * spod oka, zdania ucinała krawędź ekranu, a ruch ciągły wymagał przycisku wstrzymania.
- * Teraz te same osiemnaście zdań stoi w siatce o szerokości paska nawigacji, wchodzi
+ * Zdania stoją w siatce o szerokości paska nawigacji, a nie w przesuwanych torach: tor ucieka
+ * spod oka, krawędź ekranu ucina zdania, a ruch ciągły wymaga przycisku wstrzymania.
+ * Osiemnaście zdań wchodzi
  * kaskadą przy pierwszym pokazaniu i odpowiada na kursor. Ruchu ciągłego nie ma, więc
  * nie ma też czego wstrzymywać (WCAG 2.2.2 nie dotyczy).
  */
@@ -490,9 +490,8 @@ const IKONY_GWARANCJI = [
 /** Prywatność — „Pod dachem Danaco.” Schemat drogi danych i cztery gwarancje.
  *
  * Układ: nagłówek z opisem po lewej, schemat po prawej, pod spodem rząd czterech kart
- * gwarancji na całą szerokość pasma. Wcześniej opis stał nad schematem, a gwarancje luzem
- * obok niego — tekst był przyklejony do schematu z dwóch stron i nie było wiadomo, co
- * czytać najpierw.
+ * gwarancji na całą szerokość pasma — tekst z jednej strony schematu, żeby było wiadomo,
+ * co czytać najpierw.
  */
 export function SekcjaPrywatnosc() {
   const [gwarancje, widoczne] = useWidocznosc<HTMLDivElement>();
@@ -675,8 +674,8 @@ const PYTAN_OD_RAZU = 6;
 
 /** Pytania — otwarte jest jedno naraz (`name` na elemencie `details`).
  *
- * Przycisk „pokaż wszystkie” stał wcześniej pod listą i wyglądał jak jeszcze jedna pozycja
- * akordeonu. Teraz na szerokim ekranie stoi w lewej kolumnie pod wprowadzeniem, jako
+ * Przycisk „pokaż wszystkie” pod listą wyglądałby jak jeszcze jedna pozycja akordeonu,
+ * więc na szerokim ekranie stoi w lewej kolumnie pod wprowadzeniem, jako
  * wyraźny przycisk; na telefonie — pod listą, bo tam kolumny idą jedna pod drugą.
  */
 export function SekcjaPytania() {
