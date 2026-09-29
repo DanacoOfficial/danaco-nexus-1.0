@@ -89,7 +89,7 @@ export function Oferta() {
         Przepisz jeden skan na koncie próbnym, a plik dostaniesz w tej samej rozmowie.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <OdsylaczPrzycisk adres="/wyprobuj">Wejdź bez rejestracji</OdsylaczPrzycisk>
+        <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
           Zobacz plany i ceny
         </OdsylaczPrzycisk>

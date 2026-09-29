@@ -39,7 +39,7 @@ const STOPKA = [
       { etykieta: "Jak działa", adres: "#jak-dziala" },
       { etykieta: "Instalacja", adres: "#instalacja" },
       { etykieta: "Cennik", adres: "#cennik" },
-      { etykieta: "Wejdź bez rejestracji", adres: "/wyprobuj" },
+      { etykieta: "Wypróbuj bez rejestracji", adres: "/wyprobuj" },
       { etykieta: "Oferta", adres: "/portal/oferta" },
     ],
   },
@@ -371,7 +371,7 @@ function Hero() {
         </p>
         <p className="mt-3 text-sm">
           <a href="/wyprobuj" className="odsylacz-w-tekscie">
-            Wejdź bez rejestracji
+            Wypróbuj bez rejestracji
           </a>{" "}
           <span className="text-subtle">— otwiera się pełna aplikacja na koncie próbnym</span>
         </p>
