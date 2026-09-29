@@ -60,11 +60,6 @@ export function wierszSprzedawcy(dane: DaneSprzedawcy = SPRZEDAWCA): string {
   return [`${dane.nazwa}, ${adresSiedziby(dane)}`, ...oznaczeniaRejestrowe(dane)].join(" · ");
 }
 
-/** Wiersz stopki pod nazwą firmy: siedziba i oznaczenia rejestrowe, bez powtarzania nazwy. */
-export function wierszRejestrowy(dane: DaneSprzedawcy = SPRZEDAWCA): string {
-  return [`Siedziba: ${adresSiedziby(dane)}`, ...oznaczeniaRejestrowe(dane)].join(" · ");
-}
-
 /** Akapit do regulaminu i polityki prywatności: siedziba, rejestr, NIP i REGON; sąd i kapitał, gdy są znane. */
 export function zdanieRejestrowe(dane: DaneSprzedawcy = SPRZEDAWCA): string {
   const sad = dane.sadRejestrowy ? ` prowadzonego przez ${dane.sadRejestrowy},` : "";

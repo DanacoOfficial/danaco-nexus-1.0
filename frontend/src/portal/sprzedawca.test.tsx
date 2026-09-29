@@ -9,7 +9,6 @@ import {
   oznaczeniaRejestrowe,
   regonPoprawny,
   SPRZEDAWCA,
-  wierszRejestrowy,
   wierszSprzedawcy,
   zdanieRejestrowe,
 } from "./sprzedawca";
@@ -54,14 +53,13 @@ describe("dane sprzedawcy", () => {
     expect(zwykle(wierszSprzedawcy())).toBe(
       `Danaco Holding Group Sp. z o.o., ul. Gen. J. Hallera 81, 43-400 Cieszyn · ${rejestr}`,
     );
-    expect(zwykle(wierszRejestrowy())).toBe(`Siedziba: ul. Gen. J. Hallera 81, 43-400 Cieszyn · ${rejestr}`);
   });
 
   it("pomijają sąd rejestrowy i kapitał, gdy ich nie ma", () => {
     const bez = { ...SPRZEDAWCA, sadRejestrowy: "", kapitalZakladowy: "" };
     expect(oznaczeniaRejestrowe(bez)).toHaveLength(3);
-    expect(wierszRejestrowy(bez)).not.toContain("Sąd");
-    expect(wierszRejestrowy(bez)).not.toContain("kapitał");
+    expect(wierszSprzedawcy(bez)).not.toContain("Sąd");
+    expect(wierszSprzedawcy(bez)).not.toContain("kapitał");
   });
 });
 
