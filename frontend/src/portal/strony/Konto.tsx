@@ -709,8 +709,8 @@ function Profil({
         <Karta>
           <h2 className="font-heading text-lg font-semibold text-fg">Dostęp</h2>
           <p className="mt-2 text-sm text-muted">
-            Plan {konto.plan}. Wylogowanie kończy tę sesję; pozostałe urządzenia zostają zalogowane
-            do czasu zmiany hasła.
+            {konto.plan ? `Plan ${konto.plan_nazwa || konto.plan}.` : "Bez opłaconego planu."} Wylogowanie
+            kończy tę sesję; pozostałe urządzenia zostają zalogowane do czasu zmiany hasła.
           </p>
           {blad && <div className="mt-4"><Komunikat tekst={blad} rodzaj="blad" /></div>}
           <div className="mt-5 flex flex-wrap gap-3">

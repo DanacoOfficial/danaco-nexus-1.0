@@ -32,6 +32,7 @@ from nexus.api.auth import (
 from nexus.db import Conversation, Database, Setting, UserSession, utcnow
 from nexus.models.portal import PortalUser
 from nexus.models.ustawienia import UstawieniaKonta
+from nexus.platnosci.uprawnienia import plan_konta
 from nexus.portal import formaty_poczty as formaty
 from nexus.portal import konta, poczta_portalu
 from nexus.portal.ustawienia import portal_settings
@@ -104,7 +105,12 @@ class ZmianaHasla(BaseModel):
 
 @router.get("")
 async def profil(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
-    """Kto jest zalogowany: nazwa, adres, plan i stan potwierdzenia adresu."""
+    """Kto jest zalogowany: nazwa, adres, plan i stan potwierdzenia adresu.
+
+    Plan pochodzi z subskrypcji (``plan_konta``), nie z pola ``PortalUser.plan``, które
+    ustawia rejestracja („start”) i którego nie zmienia żaden zakup. Konto próbne gościa
+    zostaje przy swoim oznaczeniu (``probny``) — ono nie kupuje planu.
+    """
     async with _baza(request).session() as session:
         konto = await _konto(session, sesja.owner_id)
         if konto is None:
@@ -114,19 +120,23 @@ async def profil(request: Request, sesja: UserSession = Depends(require_session)
                 "email": "",
                 "firma": "",
                 "plan": "administrator",
+                "plan_nazwa": "",
                 "gosc": False,
                 "adres_potwierdzony": True,
                 "wlasne_konto": False,
             }
-        return {
-            "nazwa": konto.name or konto.email,
-            "email": konto.email,
-            "firma": konto.company,
-            "plan": konto.plan,
-            "gosc": konto.plan == GOSC_PLAN,
-            "adres_potwierdzony": konto.email_confirmed_at is not None,
-            "wlasne_konto": True,
-        }
+    gosc = konto.plan == GOSC_PLAN
+    plan = await plan_konta(_baza(request), konto.id)
+    return {
+        "nazwa": konto.name or konto.email,
+        "email": konto.email,
+        "firma": konto.company,
+        "plan": GOSC_PLAN if gosc else plan["plan"],
+        "plan_nazwa": "" if gosc else plan["plan_nazwa"],
+        "gosc": gosc,
+        "adres_potwierdzony": konto.email_confirmed_at is not None,
+        "wlasne_konto": True,
+    }
 
 
 @router.patch("")
