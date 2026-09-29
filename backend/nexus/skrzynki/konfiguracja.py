@@ -1,8 +1,8 @@
 """Ustawienia modułu skrzynek (zmienne ``NEXUS_SKRZYNKI_*``).
 
 Moduł działa dopiero wtedy, gdy zna adres API zarządzania Stalwarta i klucz API. Bez nich
-(stary serwer, rozwój, testy) trasy mówią, że skrzynek nie ma, a dobowe uzgodnienie nic nie
-robi — zachowanie aplikacji jest takie jak przed modułem.
+(instalacja bez serwera poczty, rozwój, testy) trasy mówią, że skrzynek nie ma, a dobowe
+uzgodnienie nic nie robi — aplikacja działa wtedy tak, jakby modułu nie było.
 
 Zakładanie skrzynek otwiera osobno ``NEXUS_SKRZYNKI_KONTA``: pusta wartość zamyka je dla
 wszystkich, wykaz adresów kont albo ich identyfikatorów otwiera je tylko tym kontom (konta

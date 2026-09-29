@@ -445,8 +445,7 @@ async def historia(database: Database, owner: uuid.UUID, limit: int = 50) -> lis
 # stronie, żeby dało się go zmienić bez tłumaczenia się użytkownikowi z liczb, których
 # nigdy nie widział.
 
-#: Kwoty doładowania w groszach — cennik z 28.09.2026 (decyzja właściciela): tylko te pięć,
-#: bez kwoty wpisywanej ręcznie.
+#: Kwoty doładowania w groszach według cennika: tylko te pięć, bez kwoty wpisywanej ręcznie.
 KWOTY_DOLADOWANIA_GR: tuple[int, ...] = (2_000, 5_000, 10_000, 15_000, 20_000)
 
 #: Przelicznik doładowania: tyle kredytów za złotówkę, jednakowo dla każdej kwoty.

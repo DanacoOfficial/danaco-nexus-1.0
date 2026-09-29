@@ -114,8 +114,8 @@ async def _materialy_portalu(
 async def _przeindeksuj_wiedze() -> str:
     """Indeksuje od nowa wszystkie źródła i notatki bazy wiedzy — z właścicielem kolekcji.
 
-    Do 24.09.2026 wpisy trafiały do Qdranta bez konta, a wyszukiwanie filtruje po koncie,
-    więc zapisanych wcześniej źródeł nie znajdowało nic. Polecenie wystarczy puścić raz.
+    Wyszukiwanie filtruje po koncie, a starsze wpisy w Qdrancie nie mają konta, więc bez
+    ponownego indeksowania nie znajduje ich nic. Polecenie wystarczy puścić raz.
     """
     from sqlalchemy import select
 

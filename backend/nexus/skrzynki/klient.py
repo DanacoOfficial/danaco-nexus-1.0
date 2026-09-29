@@ -14,7 +14,7 @@ Stalwarta może je przeglądać i odwoływać, ale nie zakładać, więc zakład
 Protokół ``KlientSerweraPoczty`` pozwala podstawić atrapę; testy używają atrapy na poziomie
 HTTP (``tests/stalwart_atrapa.py``), więc sprawdzają również kształt żądań tego klienta.
 
-Niepotwierdzone bez działającego serwera (sprawdzić na ns341156 po W3a, przed G5):
+Niepotwierdzone bez działającego serwera (sprawdzić na serwerze produkcyjnym po W3a, przed G5):
 
 - ``apiUrl`` w ``/jmap/session`` i wywołania ``x:…`` bez ``accountId`` pod kluczem API;
 - ``x:Account``: ``name`` to część przed ``@``, a adres składa się z ``domainId``;
@@ -28,7 +28,7 @@ Niepotwierdzone bez działającego serwera (sprawdzić na ns341156 po W3a, przed
   ``allowedIps`` i ``permissions`` w tym kształcie;
 - błąd zajętej nazwy jako ``primaryKeyViolation`` (albo ``alreadyExists``).
 
-Potwierdzone na Stalwarcie 0.16.24 (ns341156): kluczem na liście ``nowe-skrzynki`` musi być
+Potwierdzone na Stalwarcie 0.16.24 (serwer produkcyjny): kluczem na liście ``nowe-skrzynki`` musi być
 PEŁNY adres e-mail (tak wygląda ``authenticated_as`` w wyrażeniu limitu), zmiana listy działa
 dopiero po ``x:Action`` ``ReloadLookupStores`` (Nexus wywołuje je po każdej zmianie), a
 przekroczenie limitu kończy się kodem 452 (``4.4.5``).

@@ -46,8 +46,8 @@ from nexus.ocr.pdf_processor import PdfProcessingError, find_text_layer_font
 REQUIRED_TESSERACT_LANGUAGES = ("pol", "eng", "osd")
 TOKEN_PATTERN = konta.WZOR_TOKENU
 PROGRAMS = ("soffice", "ffmpeg", "ffprobe", "magick", "unpaper", "inkscape")
-#: Programy wywoływane przez narzędzia agenta przez ``_program()`` — od 28.09.2026 żadne: nakładki
-#: na programy zniknęły, agent uruchamia programy sam przez ``run_program``. Narzędzie widnieje
+#: Programy wywoływane przez narzędzia agenta przez ``_program()``. Lista jest pusta: nakładek na
+#: programy nie ma, agent uruchamia programy sam przez ``run_program``. Narzędzie widnieje
 #: w rejestrze niezależnie od tego, czy jego program jest na ścieżce — brak wychodzi
 #: dopiero przy wywołaniu, komunikatem „… jest niedostępne na tym serwerze”, czyli już
 #: przy użytkowniku. Dlatego pyta o nie diagnostyka. Zgodności tej listy ze źródłami
@@ -410,7 +410,7 @@ def check_miejsce(settings: Settings) -> Check:
     # Katalog wydań leży w korzeniu repozytorium, a nie obok danych: przedsionek trzyma
     # swoje dane **wewnątrz** `wydania/`, więc wyprowadzanie ścieżki z `data_dir` dawało
     # dla niego `wydania/wydania/wersje`. Korzeń liczymy od położenia tego modułu.
-    # W układzie ns341156 kod działa z wersji w magazynie, więc korzeń modułu to wnętrze
+    # W układzie produkcyjnym kod działa z wersji w magazynie, więc korzeń modułu to wnętrze
     # wersji — magazyn podaje wtedy ustawienie (NEXUS_APLIKACJA_DIR, jak skryptom wydań).
     if settings.aplikacja_dir:
         wersje = Path(settings.aplikacja_dir) / "wersje"
