@@ -735,10 +735,11 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
       {/* Panel na całą szerokość paska — krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
       <div className="brama-panel relative isolate my-6 overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:my-12 md:px-12 md:py-28">
         <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">
-          Opisz pierwsze zadanie.
+          Jedno zdanie dzieli Cię od gotowego pliku
         </h2>
         <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">
-          Plan Osobisty zaczyna się od 7 dni próbnych. Instalacja trwa kilka sekund i nie wymaga sklepu z aplikacjami.
+          Skan, nagranie albo zdjęcie – wybierz jeden plik i zobacz, co z niego wyjdzie. Plan Osobisty zaczyna się od 7 dni próbnych,
+          a instalacja trwa kilka sekund i nie wymaga sklepu z aplikacjami.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           {instaluj}
@@ -754,7 +755,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
           <a href="/wyprobuj" className="odsylacz-w-tekscie">
             Wejdź na /wyprobuj
           </a>{" "}
-          i przepisz jeden skan — plik dostaniesz w tej samej rozmowie.
+          i przepisz jeden skan – plik dostaniesz w tej samej rozmowie. Konto próbne działa 2 dni i nie wymaga karty.
         </p>
       </div>
     </Sekcja>

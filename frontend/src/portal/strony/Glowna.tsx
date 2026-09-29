@@ -13,19 +13,25 @@ import { KartaWpisu } from "./ListaWpisow";
 const OPIS =
   "Danaco Nexus przyjmuje zadanie opisane jednym zdaniem i oddaje gotowy plik. Dokumenty, poczta, kalendarz i wyszukiwanie w Twoich plikach stoją w jednym oknie.";
 
-/** Sytuacje, w których czytelnik ma się rozpoznać — po jednej na rodzaj roboty, bez nazw technicznych. */
+/** Zdanie widoczne pod nagłówkiem: nazwa kategorii i oba profile odbiorców (decyzja 2.9).
+ * Opis do wyszukiwarki zostaje w `OPIS` – tytuł i opis SEO prowadzi `dane/strony-seo.json`. */
+const LEAD =
+  "Osobisty agent AI dla domu, jednoosobowej firmy i małego biura. Opisujesz zadanie jednym zdaniem, a dokumenty, poczta, kalendarz i pliki czekają gotowe w jednym oknie.";
+
+/** Sytuacje, w których czytelnik ma się rozpoznać – po jednej na rodzaj roboty, bez nazw technicznych.
+ * Kolejność jak odbiorcy: najpierw dom i jednoosobowa firma, potem małe biuro (decyzja 2.9). */
 const ODBIORCY = [
   {
-    nazwa: "Stos skanów do przepisania",
-    opis: "Trzysta faktur w skanach wraca jako tabela z kwotami i przeszukiwalny plik PDF. Niczego nie przepisujesz ręcznie.",
+    nazwa: "Robota, do której brakuje specjalisty",
+    opis: "Logo, ulotka i strona firmowa powstają w rozmowie. Nie otwierasz programu graficznego i nie zamawiasz projektu na zewnątrz.",
   },
   {
     nazwa: "Materiał do opracowania",
     opis: "Nagranie spotkania wraca jako tekst ze znacznikami czasu. Dokument w obcym języku wraca z nienaruszonym układem.",
   },
   {
-    nazwa: "Robota, do której brakuje specjalisty",
-    opis: "Logo, ulotka i strona firmowa powstają w rozmowie. Nie otwierasz programu graficznego i nie zamawiasz projektu na zewnątrz.",
+    nazwa: "Stos skanów do przepisania",
+    opis: "Trzysta faktur w skanach wraca jako tabela z kwotami i przeszukiwalny plik PDF. Niczego nie przepisujesz ręcznie.",
   },
 ];
 
@@ -68,7 +74,7 @@ export function Glowna() {
 
   return (
     <>
-      <NaglowekStrony tytul="Powiedz, co ma powstać. Odbierz gotowy plik." opis={OPIS}>
+      <NaglowekStrony tytul="Powiedz, co ma powstać. Odbierz gotowy plik." opis={LEAD}>
         <div className="flex flex-wrap gap-3">
           <OdsylaczPrzycisk adres="/wyprobuj">Wejdź bez rejestracji</OdsylaczPrzycisk>
           <OdsylaczPrzycisk adres={sciezka("oferta")} wariant="drugorzedny">
@@ -82,7 +88,7 @@ export function Glowna() {
 
       <Sekcja
         tytul="Dla kogo jest Nexus"
-        opis="Nexus trafia do osób, które mają na biurku konkretną robotę i nie mają do niej ani programu, ani czasu."
+        opis="Nexus trafia do osób, które prowadzą sprawy domowe i jednoosobową firmę, oraz do małych biur – wszędzie tam, gdzie jest konkretna robota, a brakuje do niej programu albo czasu."
       >
         <ul className="grid gap-4 sm:grid-cols-3">
           {ODBIORCY.map((pozycja) => (

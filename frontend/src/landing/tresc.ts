@@ -4,6 +4,13 @@
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
 
+/**
+ * Akapit pod hasłem: nazwa kategorii (osobisty agent AI), odbiorcy (odbiorca główny – sprawy domowe
+ * i jednoosobowa firma, drugorzędny – małe biuro; decyzja 2.9) i obietnica. Najwyżej 25 słów.
+ */
+export const HERO_AKAPIT =
+  "Osobisty agent AI po polsku – dla domu, jednoosobowej firmy i małego biura. Zamień jedno zdanie w gotowy plik: pismo, arkusz, plakat.";
+
 export const HERO_FAKTY = [
   // Pierwsza kapsuła niesie główny przekaz strony — ma stać w pierwszym ekranie,
   // a nie dopiero w sekcji różnic w połowie strony.
@@ -59,7 +66,9 @@ export interface Karta {
   szeroka?: boolean;
 }
 
-/** Funkcje — siatka bento. Siedem kart „Życie”, siedem „Praca”. */
+/** Funkcje – siatka bento. Kolejność kart idzie za odbiorcami: najpierw przykłady dla osoby prowadzącej
+ * dom i jednoosobową firmę (decyzja 2.9), potem dla małego biura; na końcu to, co wymaga
+ * dodatkowego programu albo znajomości repozytorium, bo dla obu grup jest dodatkiem, nie wejściem. */
 export const KARTY: Karta[] = [
   {
     rodzaj: "zycie",
@@ -67,12 +76,6 @@ export const KARTY: Karta[] = [
     opis: "Mów, zamiast pisać. Nexus słucha po polsku i czyta odpowiedź na głos — także bajkę o smoku, który bał się ciemności.",
     narzedzia: "Tryb rozmowy głosowej · czytanie odpowiedzi na głos",
     szeroka: true,
-  },
-  {
-    rodzaj: "praca",
-    naglowek: "Krzywe zdjęcie faktury. Czysty PDF.",
-    opis: "Nexus prostuje skan, rozpoznaje tekst po polsku i wypisuje kwotę z terminem. Z 300 zdjęć składa jedną tabelę.",
-    narzedzia: "enhance_document_scan · ocr_documents",
   },
   {
     rodzaj: "praca",
@@ -88,21 +91,21 @@ export const KARTY: Karta[] = [
   },
   {
     rodzaj: "praca",
-    naglowek: "Godzina nagrania. Jedna strona notatek.",
-    opis: "Transkrypcja, streszczenie i lista zadań z każdego spotkania.",
-    narzedzia: "transcribe_audio · write_document",
-  },
-  {
-    rodzaj: "praca",
-    naglowek: "Pytasz własnymi słowami.",
-    opis: "Wyszukiwanie po znaczeniu we wszystkich zaindeksowanych dokumentach. Dostajesz fragment i źródło.",
-    narzedzia: "index_documents · search_documents",
+    naglowek: "Krzywe zdjęcie faktury. Czysty PDF.",
+    opis: "Nexus prostuje skan, rozpoznaje tekst po polsku i wypisuje kwotę z terminem. Z 300 zdjęć składa jedną tabelę.",
+    narzedzia: "enhance_document_scan · ocr_documents",
   },
   {
     rodzaj: "zycie",
     naglowek: "312 zdjęć z wakacji. Jedno polecenie.",
     opis: "Korekta, zmniejszenie do wysyłki rodzinie, archiwum ZIP i zapis w chmurze.",
     narzedzia: "enhance_photo · convert_images · create_archive · cloud_save",
+  },
+  {
+    rodzaj: "praca",
+    naglowek: "Pismo do ubezpieczyciela.",
+    opis: "Dołączasz dokumenty sprawy i mówisz, o co chodzi. Wracasz z gotowym pismem w DOCX i PDF.",
+    narzedzia: "ocr_documents · write_document",
   },
   {
     rodzaj: "zycie",
@@ -117,34 +120,10 @@ export const KARTY: Karta[] = [
     narzedzia: "video_compose · video_to_gif",
   },
   {
-    rodzaj: "praca",
-    naglowek: "Pismo do ubezpieczyciela.",
-    opis: "Dołączasz dokumenty sprawy i mówisz, o co chodzi. Wracasz z gotowym pismem w DOCX i PDF.",
-    narzedzia: "ocr_documents · write_document",
-  },
-  {
-    rodzaj: "praca",
-    naglowek: "Pliki pod tym samym dachem.",
-    opis: "Chmura osobista pod adresem Nexusa, jedno logowanie, pliki i wyniki w jednym miejscu. Synchronizacja z komputerem i telefonem — od planu Pro.",
-    narzedzia: "cloud_browse · cloud_import · cloud_save",
-  },
-  {
-    rodzaj: "praca",
-    naglowek: "Skrzynka odpisana. Termin w kalendarzu.",
-    opis: "Nexus czyta pocztę, szuka w niej konkretnej sprawy i pisze odpowiedź. Wysyła dopiero wtedy, gdy ją przeczytasz i klikniesz „Wyślij”.",
-    narzedzia: "mail_search · mail_read · mail_draft · calendar_create",
-  },
-  {
-    rodzaj: "praca",
-    naglowek: "Temat zbadany. Każde zdanie ze źródłem.",
-    opis: "Nexus przegląda strony i prace naukowe, zapisuje materiał w bazie wiedzy i oddaje raport z przypisami — bez wklejania odsyłaczy po kolei.",
-    narzedzia: "web_search · web_fetch_page · scholar_search · knowledge_save",
-  },
-  {
-    rodzaj: "praca",
-    naglowek: "Sięga do Twojego komputera.",
-    opis: "Po połączeniu komputera przez Nexus Desktop znajdzie plik na dysku, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które coś zmienia, czeka na Twoją zgodę.",
-    narzedzia: "pc_find_files · pc_info · pc_screenshot · pc_powershell",
+    rodzaj: "zycie",
+    naglowek: "Strona dla klubu. Adres jeszcze tego dnia.",
+    opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz samodzielnie, a strona staje pod adresem /s/nazwa-strony/.",
+    narzedzia: "site_write_file · site_save_version · site_publish",
   },
   {
     rodzaj: "zycie",
@@ -159,10 +138,40 @@ export const KARTY: Karta[] = [
     narzedzia: "translate_document",
   },
   {
-    rodzaj: "zycie",
-    naglowek: "Strona dla klubu. Adres jeszcze tego dnia.",
-    opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz samodzielnie, a strona staje pod adresem /s/nazwa-strony/.",
-    narzedzia: "site_write_file · site_save_version · site_publish",
+    rodzaj: "praca",
+    naglowek: "Godzina nagrania. Jedna strona notatek.",
+    opis: "Transkrypcja, streszczenie i lista zadań z każdego spotkania.",
+    narzedzia: "transcribe_audio · write_document",
+  },
+  {
+    rodzaj: "praca",
+    naglowek: "Skrzynka odpisana. Termin w kalendarzu.",
+    opis: "Nexus czyta pocztę, szuka w niej konkretnej sprawy i pisze odpowiedź. Wysyła dopiero wtedy, gdy ją przeczytasz i klikniesz „Wyślij”.",
+    narzedzia: "mail_search · mail_read · mail_draft · calendar_create",
+  },
+  {
+    rodzaj: "praca",
+    naglowek: "Pytasz własnymi słowami.",
+    opis: "Wyszukiwanie po znaczeniu we wszystkich zaindeksowanych dokumentach. Dostajesz fragment i źródło.",
+    narzedzia: "index_documents · search_documents",
+  },
+  {
+    rodzaj: "praca",
+    naglowek: "Pliki pod tym samym dachem.",
+    opis: "Chmura osobista pod adresem Nexusa, jedno logowanie, pliki i wyniki w jednym miejscu. Synchronizacja z komputerem i telefonem — od planu Pro.",
+    narzedzia: "cloud_browse · cloud_import · cloud_save",
+  },
+  {
+    rodzaj: "praca",
+    naglowek: "Temat zbadany. Każde zdanie ze źródłem.",
+    opis: "Nexus przegląda strony i prace naukowe, zapisuje materiał w bazie wiedzy i oddaje raport z przypisami — bez wklejania odsyłaczy po kolei.",
+    narzedzia: "web_search · web_fetch_page · scholar_search · knowledge_save",
+  },
+  {
+    rodzaj: "praca",
+    naglowek: "Sięga do Twojego komputera.",
+    opis: "Po połączeniu komputera przez Nexus Desktop znajdzie plik na dysku, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które coś zmienia, czeka na Twoją zgodę.",
+    narzedzia: "pc_find_files · pc_info · pc_screenshot · pc_powershell",
   },
 ];
 

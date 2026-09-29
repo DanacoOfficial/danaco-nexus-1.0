@@ -19,6 +19,8 @@ export interface Funkcjonalnosc {
 }
 
 
+// Kolejność jak odbiorcy (decyzja 2.9): najpierw pozycje dla osoby prowadzącej sprawy domowe
+// i jednoosobową firmę, potem dla małego biura.
 export const OFERTA: PozycjaOferty[] = [
   {
     nazwa: "Koniec z przekładaniem",
@@ -32,34 +34,23 @@ export const OFERTA: PozycjaOferty[] = [
     ],
   },
   {
-    nazwa: "Stos skanów",
-    opis: "Stos skanów przestaje być dniem przepisywania. Wrzucasz trzysta zdjęć faktur i dostajesz arkusz z datami i kwotami oraz PDF, w którym da się szukać — a pozycje niepewne Nexus oznacza, zamiast je zgadywać.",
-    dla: "Biuro rachunkowe",
-    zakres: [
-      "Odczyt tekstu po polsku",
-      "Stos dzielony na dokumenty",
-      "Wynik w PDF, DOCX i arkuszu",
-      "Szukanie w całym archiwum",
-    ],
-  },
-  {
-    nazwa: "Materiał do decyzji",
-    opis: "Sprawdzasz jedno zdanie, zamiast wierzyć całemu streszczeniu. Każde twierdzenie w raporcie ma przypis do źródła, więc spór o wniosek kończy się otwarciem strony, a nie powtórnym czytaniem trzydziestu kart.",
-    dla: "Analityk przed decyzją",
-    zakres: [
-      "Kolekcje źródeł i notatek",
-      "Przypis przy każdym twierdzeniu",
-      "Pytanie własnymi słowami",
-    ],
-  },
-  {
     nazwa: "Znak i materiały",
     opis: "Nie wybierasz już między szablonem, który nie pasuje, a fakturą ze studia. Opisujesz, czym firma się zajmuje, i dostajesz znak w trzech postaciach — w tym plik wektorowy, który grafik przejmie, gdy zechcesz go zatrudnić.",
-    dla: "Firma bez grafika",
+    dla: "Jednoosobowa firma bez grafika",
     zakres: [
       "Logo, plakat, ulotka, ikona",
       "PNG do sieci, SVG do edycji",
       "PDF gotowy do druku",
+    ],
+  },
+  {
+    nazwa: "Witryna firmy",
+    opis: "Strona staje w dniu, w którym się na nią zdecydujesz. Opisujesz ją zdaniami, oglądasz szkic obok rozmowy i publikujesz własnym przyciskiem — poprawka po dwóch tygodniach też jest zdaniem, nie zleceniem.",
+    dla: "Firma stawiająca stronę",
+    zakres: [
+      "Szkic strony na żywo",
+      "Publikacja pod adresem Nexusa",
+      "Wersje i powrót do poprzedniej",
     ],
   },
   {
@@ -83,16 +74,6 @@ export const OFERTA: PozycjaOferty[] = [
     ],
   },
   {
-    nazwa: "Witryna firmy",
-    opis: "Strona staje w dniu, w którym się na nią zdecydujesz. Opisujesz ją zdaniami, oglądasz szkic obok rozmowy i publikujesz własnym przyciskiem — poprawka po dwóch tygodniach też jest zdaniem, nie zleceniem.",
-    dla: "Firma stawiająca stronę",
-    zakres: [
-      "Szkic strony na żywo",
-      "Publikacja pod adresem Nexusa",
-      "Wersje i powrót do poprzedniej",
-    ],
-  },
-  {
     nazwa: "Twój komputer",
     opis: "Przestajesz szukać pliku po katalogach. Po włączeniu połączenia Nexus znajdzie go na dysku i sprawdzi stan sprzętu; każdą zmianę na komputerze pokazuje w całości i czeka na Twój przycisk.",
     dla: "Praca bez informatyka",
@@ -100,6 +81,27 @@ export const OFERTA: PozycjaOferty[] = [
       "Szukanie plików na dysku",
       "Stan sprzętu i zrzut okna",
       "Połączenie włączasz samodzielnie",
+    ],
+  },
+  {
+    nazwa: "Stos skanów",
+    opis: "Stos skanów przestaje być dniem przepisywania. Wrzucasz trzysta zdjęć faktur i dostajesz arkusz z datami i kwotami oraz PDF, w którym da się szukać — a pozycje niepewne Nexus oznacza, zamiast je zgadywać.",
+    dla: "Małe biuro rachunkowe",
+    zakres: [
+      "Odczyt tekstu po polsku",
+      "Stos dzielony na dokumenty",
+      "Wynik w PDF, DOCX i arkuszu",
+      "Szukanie w całym archiwum",
+    ],
+  },
+  {
+    nazwa: "Materiał do decyzji",
+    opis: "Sprawdzasz jedno zdanie, zamiast wierzyć całemu streszczeniu. Każde twierdzenie w raporcie ma przypis do źródła, więc spór o wniosek kończy się otwarciem strony, a nie powtórnym czytaniem trzydziestu kart.",
+    dla: "Małe biuro przed decyzją",
+    zakres: [
+      "Kolekcje źródeł i notatek",
+      "Przypis przy każdym twierdzeniu",
+      "Pytanie własnymi słowami",
     ],
   },
 ];
