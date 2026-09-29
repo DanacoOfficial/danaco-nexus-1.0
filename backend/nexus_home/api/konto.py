@@ -17,7 +17,6 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from nexus.api.auth import LoginThrottle, require_admin, token_hash, token_sesji
-from nexus.api.auth import _ciasteczko_sesji as ciasteczko_aplikacji
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage, PortalUser
@@ -97,8 +96,6 @@ class Rejestracja(BaseModel):
     company: str = Field("", max_length=200)
     # Zaznaczone pole „Akceptuję regulamin” — wymagane, gdy włączono NEXUS_PORTAL_ZGODA_REGULAMINU.
     akceptacja_regulaminu: bool = False
-    # Adres, do którego wraca klient po rejestracji (np. /m/platnosci?plan=pro) — tylko ścieżka witryny.
-    next: str = Field("", max_length=500)
 
 
 class Logowanie(BaseModel):
@@ -621,19 +618,12 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         if payload.akceptacja_regulaminu:
             await zgody.zapisz(session, user.id, "rejestracja")
         token, czas = await konta.zaloz_sesje(session, user, request, portal.session_days)
-        token_aplikacji, czas_aplikacji = await konta.zaloz_sesje_aplikacji(
-            session, user, request, settings.session_days
-        )
         potwierdzenie = await konta.token_potwierdzenia(session, user)
         adres_pocztowy = user.email
         imie = formaty.imie(user.name)
         konto_id = user.id
         dane = konta.profil(user)
     konta.ustaw_ciasteczko(response, token, czas, settings)
-    # Ciasteczko aplikacji tym samym kodem co logowanie (nazwa, domena, flagi) — zastępuje też
-    # ciasteczko konta próbnego, jeśli gość zakłada konto z tej samej przeglądarki.
-    ciasteczko_aplikacji(response, settings, token_aplikacji, czas_aplikacji)
-    dane["dalej"] = konta.bezpieczny_adres(payload.next)
     await logowania.po_rejestracji(_baza(request), konto_id, request)
     # Odsyłacz wychodzi zawsze. Bez skonfigurowanej wysyłki trafia do dziennika, a konto i tak
     # działa – niepotwierdzony adres jest stanem widocznym w profilu, nie blokadą.
