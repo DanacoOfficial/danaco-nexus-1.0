@@ -12,9 +12,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from nexus.kontrole import LEKKA, Check, kontrola
+
 if TYPE_CHECKING:
     from nexus.config import Settings
-    from nexus.doctor import Check
 
 NAZWA = "pliki konfiguracji"
 WYKAZ: dict[str, frozenset[str]] = {
@@ -52,8 +53,8 @@ WYKAZ: dict[str, frozenset[str]] = {
 }
 
 
+@kontrola(LEKKA, kolejnosc=36)
 def sprawdz(settings: Settings, katalog: Path | None = None) -> Check:
-    from nexus.doctor import Check
 
     dane = settings.data_dir
     etap = dane.parent.name

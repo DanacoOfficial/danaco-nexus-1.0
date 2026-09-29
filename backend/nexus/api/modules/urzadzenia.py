@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 
-from nexus.api.auth import COOKIE_NAME, DEVICE_TOKEN_PREFIX, require_session, token_hash, wlasciciel
+from nexus.api.auth import DEVICE_TOKEN_PREFIX, require_session, token_hash, token_sesji, wlasciciel
 from nexus.db import Database, DeviceToken, UserSession, utcnow
 
 router = APIRouter(prefix="/api/urzadzenia", tags=["urzadzenia"], dependencies=[Depends(require_session)])
@@ -35,7 +35,7 @@ class NewDevice(BaseModel):
 
 def _require_browser_login(request: Request) -> None:
     # Nowe klucze wydaje wyłącznie zalogowana przeglądarka – nie inne urządzenie.
-    if not request.cookies.get(COOKIE_NAME) or getattr(request.state, "device", None):
+    if not token_sesji(request) or getattr(request.state, "device", None):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "Klucze urządzeń zarządza się z zalogowanej przeglądarki."
         )
@@ -95,7 +95,7 @@ async def create_device(
     """
     _require_browser_login(request)
     token = DEVICE_TOKEN_PREFIX + secrets.token_urlsafe(32)
-    sesja = None if payload.dla_innego_urzadzenia else token_hash(request.cookies[COOKIE_NAME])
+    sesja = None if payload.dla_innego_urzadzenia else token_hash(token_sesji(request))
     record = DeviceToken(
         token_hash=token_hash(token),
         owner_id=owner,

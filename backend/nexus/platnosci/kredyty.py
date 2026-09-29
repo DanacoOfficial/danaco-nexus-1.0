@@ -19,7 +19,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, Integer, String, Uuid, func, select
+from sqlalchemy import BigInteger, Index, Integer, String, Uuid, func, select, text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, mapped_column
 
 from nexus.db import ADMIN_OWNER, Base, Database, JsonType, UtcDateTime, utcnow
@@ -99,6 +100,18 @@ class RuchKredytow(Base):
     """Wpis księgi kredytów: przydział, zużycie albo korekta."""
 
     __tablename__ = "platnosci_kredyty_ruchy"
+    # Jeden przydział na obiekt Stripe (fakturę, sesję zakupu): ponowione zdarzenie webhooka
+    # i drugie zdarzenie o tej samej fakturze nie dopisują kredytów drugi raz. Częściowy,
+    # bo praca agenta i przydziały spoza Stripe klucza nie mają.
+    __table_args__ = (
+        Index(
+            "ix_platnosci_kredyty_ruchy_klucz_stripe",
+            "klucz_stripe",
+            unique=True,
+            postgresql_where=text("klucz_stripe IS NOT NULL"),
+            sqlite_where=text("klucz_stripe IS NOT NULL"),
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     owner_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
@@ -110,6 +123,8 @@ class RuchKredytow(Base):
     run_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, nullable=True, index=True)
     szczegoly: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
+    #: Obiekt Stripe, z którego pochodzi przydział (``in_…`` faktura, ``cs_…`` sesja zakupu).
+    klucz_stripe: Mapped[str | None] = mapped_column(String(80), nullable=True)
 
 
 class BrakKredytow(Exception):
@@ -172,6 +187,13 @@ async def stan(database: Database, owner: uuid.UUID) -> StanKredytow:
         return StanKredytow(int(rekord.saldo), int(rekord.przydzielone), int(rekord.zuzyte))
 
 
+async def _juz_zaksiegowane(database: Database, klucz_stripe: str) -> bool:
+    async with database.session() as session:
+        return (
+            await session.scalar(select(RuchKredytow.id).where(RuchKredytow.klucz_stripe == klucz_stripe))
+        ) is not None
+
+
 async def _zapisz(
     database: Database,
     owner: uuid.UUID,
@@ -180,10 +202,42 @@ async def _zapisz(
     opis: str = "",
     run_id: uuid.UUID | None = None,
     szczegoly: dict[str, Any] | None = None,
+    klucz_stripe: str | None = None,
 ) -> int:
-    """Zmienia saldo i dopisuje wpis do księgi; zwraca saldo po operacji."""
+    """Zmienia saldo i dopisuje wpis do księgi; zwraca saldo po operacji.
+
+    ``klucz_stripe`` czyni zapis idempotentnym: przydział z tego samego obiektu Stripe
+    (ponowione zdarzenie, dwa zdarzenia o jednej fakturze) jest już zaksięgowany, więc
+    saldo zostaje bez zmian. Wyścig dwóch zapisów rozstrzyga indeks unikalny.
+    """
+    if not klucz_stripe:
+        return await _zapisz_ruch(database, owner, zmiana, powod, opis, run_id, szczegoly, None)
+    try:
+        return await _zapisz_ruch(database, owner, zmiana, powod, opis, run_id, szczegoly, klucz_stripe)
+    except IntegrityError:
+        # Drugi zapis tego samego obiektu przegrał wyścig — albo naruszenie dotyczyło czegoś
+        # innego (np. równoległe założenie salda konta), i wtedy błąd musi wyjść.
+        if await _juz_zaksiegowane(database, klucz_stripe):
+            return (await stan(database, owner)).saldo
+        raise
+
+
+async def _zapisz_ruch(
+    database: Database,
+    owner: uuid.UUID,
+    zmiana: int,
+    powod: str,
+    opis: str,
+    run_id: uuid.UUID | None,
+    szczegoly: dict[str, Any] | None,
+    klucz_stripe: str | None,
+) -> int:
     async with database.session() as session:
         rekord = await session.get(SaldoKredytow, owner, with_for_update=True)
+        if klucz_stripe is not None and (
+            await session.scalar(select(RuchKredytow.id).where(RuchKredytow.klucz_stripe == klucz_stripe))
+        ) is not None:
+            return int(rekord.saldo) if rekord is not None else 0
         if rekord is None:
             rekord = SaldoKredytow(owner_id=owner, saldo=0, przydzielone=0, zuzyte=0)
             session.add(rekord)
@@ -206,18 +260,28 @@ async def _zapisz(
                 opis=opis[:200],
                 run_id=run_id,
                 szczegoly=szczegoly or {},
+                klucz_stripe=klucz_stripe,
             )
         )
         return int(rekord.saldo)
 
 
 async def przydziel(
-    database: Database, owner: uuid.UUID, ile: int, powod: str, opis: str = ""
+    database: Database,
+    owner: uuid.UUID,
+    ile: int,
+    powod: str,
+    opis: str = "",
+    klucz_stripe: str | None = None,
 ) -> int:
-    """Dopisuje kredyty do konta (zakup, odnowienie planu, konto testowe, korekta)."""
+    """Dopisuje kredyty do konta (zakup, odnowienie planu, konto testowe, korekta).
+
+    ``klucz_stripe`` — obiekt Stripe przydziału (faktura, sesja zakupu): drugi przydział
+    z tego samego obiektu nic nie zmienia.
+    """
     if ile <= 0:
         return (await stan(database, owner)).saldo
-    return await _zapisz(database, owner, ile, powod, opis)
+    return await _zapisz(database, owner, ile, powod, opis, klucz_stripe=klucz_stripe)
 
 
 async def obciaz(
@@ -241,7 +305,12 @@ async def _powiadom_o_dostepie(database: Database, owner: uuid.UUID) -> None:
 
 
 async def przydziel_z_planu(
-    database: Database, owner: uuid.UUID, plan_kod: str, powod: str = "plan", probny: bool = False
+    database: Database,
+    owner: uuid.UUID,
+    plan_kod: str,
+    powod: str = "plan",
+    probny: bool = False,
+    klucz_stripe: str | None = None,
 ) -> int:
     """Dopisuje kredyty wynikające z planu (uruchomienie subskrypcji, odnowienie okresu).
 
@@ -255,12 +324,18 @@ async def przydziel_z_planu(
         return (await stan(database, owner)).saldo
     if probny and pozycja.okres_probny_dni > 0 and pozycja.probny_kredyty > 0:
         opis = f"Plan {pozycja.nazwa}, okres próbny"
-        return await przydziel(database, owner, pozycja.probny_kredyty, powod, opis)
-    return await przydziel(database, owner, pozycja.kredyty_okresowo, powod, f"Plan {pozycja.nazwa}")
+        return await przydziel(database, owner, pozycja.probny_kredyty, powod, opis, klucz_stripe)
+    opis = f"Plan {pozycja.nazwa}"
+    return await przydziel(database, owner, pozycja.kredyty_okresowo, powod, opis, klucz_stripe)
 
 
 async def pierwszy_przydzial(
-    database: Database, owner: uuid.UUID, plan_kod: str = "", powod: str = "start", probny: bool = True
+    database: Database,
+    owner: uuid.UUID,
+    plan_kod: str = "",
+    powod: str = "start",
+    probny: bool = True,
+    klucz_stripe: str | None = None,
 ) -> int:
     """Przydział startowy dla konta, które nigdy żadnego nie dostało.
 
@@ -287,7 +362,9 @@ async def pierwszy_przydzial(
         )
     if byly_przydzialy:
         return (await stan(database, owner)).saldo
-    return await przydziel_z_planu(database, owner, plan_kod or PLAN_DOMYSLNY, powod, probny=probny)
+    return await przydziel_z_planu(
+        database, owner, plan_kod or PLAN_DOMYSLNY, powod, probny=probny, klucz_stripe=klucz_stripe
+    )
 
 
 async def sprawdz_przed_zleceniem(database: Database, owner: uuid.UUID) -> None:

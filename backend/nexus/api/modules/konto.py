@@ -21,13 +21,13 @@ from sqlalchemy import delete, select
 
 from nexus.api.auth import (
     ADMIN_OWNER,
-    COOKIE_NAME,
     DEFAULT_USERNAME,
     GOSC_PLAN,
     USERNAME_KEY,
     client_ip,
     require_session,
     token_hash,
+    token_sesji,
 )
 from nexus.db import Conversation, Database, Setting, UserSession, utcnow
 from nexus.models.portal import PortalUser
@@ -166,14 +166,15 @@ async def zmien_haslo(
         if konto.plan == GOSC_PLAN:
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST,
-                "Konto próbne nie ma hasła. Załóż własne konto, żeby zachować pracę.",
+                "Konto próbne nie ma hasła. Żeby pracować dłużej niż 2 dni, załóż zwykłe konto — "
+                "pliki z konta próbnego pobierz wcześniej.",
             )
         if not konta.haslo_zgodne(konto, payload.current_password):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Obecne hasło jest nieprawidłowe.")
         try:
             konta.sprawdz_nowe_haslo(konto, payload.new_password)
             # Bieżące okno zostaje zalogowane; pozostałe sesje konta kończy ``ustaw_haslo``.
-            biezacy = request.cookies.get(COOKIE_NAME)
+            biezacy = token_sesji(request)
             await konta.ustaw_haslo(
                 session, konto, payload.new_password, token_hash(biezacy) if biezacy else ""
             )
@@ -224,7 +225,7 @@ async def zapisz_preferencje(
 @router.get("/sesje")
 async def sesje(request: Request, sesja: UserSession = Depends(require_session)) -> list[dict[str, Any]]:
     """Zalogowane przeglądarki tego konta — od ostatnio widzianej."""
-    biezacy = request.cookies.get(COOKIE_NAME)
+    biezacy = token_sesji(request)
     skrot = token_hash(biezacy) if biezacy else ""
     async with _baza(request).session() as session:
         wpisy = (
@@ -253,7 +254,7 @@ async def zakoncz_pozostale(
     request: Request, sesja: UserSession = Depends(require_session)
 ) -> dict[str, int]:
     """Wylogowuje wszystkie pozostałe przeglądarki tego konta; bieżąca zostaje."""
-    biezacy = request.cookies.get(COOKIE_NAME)
+    biezacy = token_sesji(request)
     skrot = token_hash(biezacy) if biezacy else ""
     async with _baza(request).session() as session:
         wynik = await session.execute(

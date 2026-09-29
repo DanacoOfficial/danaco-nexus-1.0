@@ -51,6 +51,7 @@ tabele kredytów. Czego ta kolumna nie obejmuje, mówi rozdz. 5 rejestru czynno�
 | `portal_password_resets` | `backend/nexus/models/portal.py` | tak (powiązanie z kontem) | CZ-3 |
 | `portal_email_confirmations` | `backend/nexus/models/portal.py` | tak (powiązanie z kontem) | CZ-3 |
 | `portal_messages` | `backend/nexus/models/portal.py` | tak | CZ-4 |
+| `portal_zgody` | `backend/nexus/models/zgody.py` | tak (powiązanie z kontem: rodzaj zgody, wersje regulaminu i polityki, brzmienie pola, data); wpisy powstają dopiero po włączeniu `NEXUS_PORTAL_ZGODA_REGULAMINU` | CZ-1 |
 | `portal_content` | `backend/nexus/models/portal.py` | nie — treść redakcyjna portalu | — |
 | `grupy` | `backend/nexus/models/grupy.py` | tak (powiązanie z kontem założyciela) | do uzupełnienia przy przeglądzie |
 | `grupy_czlonkowie` | `backend/nexus/models/grupy.py` | tak (powiązanie kont z grupą i rola) | do uzupełnienia przy przeglądzie |

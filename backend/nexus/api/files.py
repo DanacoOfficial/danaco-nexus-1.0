@@ -20,7 +20,8 @@ from sqlalchemy import func, select
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import file_payload
-from nexus.db import Conversation, Database, StoredFile
+from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
+from nexus.lejek.zdarzenia import zapisz_zdarzenie
 from nexus.platnosci.uprawnienia import komunikat_braku_miejsca, limity_uzytkownika, opis_przestrzeni
 from nexus.skrzynki.model import STAN_USUWANA, Skrzynka
 from nexus.storage import FileStorage, guess_mime, safe_filename
@@ -181,6 +182,10 @@ async def download(
     # z pełną wartością przepuszczało dokument SVG do wyświetlenia w domenie aplikacji.
     typ = typ_nosnika(record.mime)
     show_inline = inline and typ.startswith(INLINE_MIME_PREFIXES) and typ not in INLINE_ZABRONIONE
+    if not inline and record.origin == "result" and owner != ADMIN_OWNER:
+        # Pobrany wynik pracy to krok aktywacji w lejku (plan lejka S17). Zapis jest jednorazowy
+        # na konto i nie może zatrzymać pobrania — błąd trafia tylko do dziennika.
+        await zapisz_zdarzenie(request.app.state.database, owner, "plik_wynikowy_pobrany")
     return FileResponse(
         path,
         media_type=typ if show_inline else "application/octet-stream",

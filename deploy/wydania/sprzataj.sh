@@ -80,6 +80,6 @@ fi
 while IFS= read -r znacznik; do
   rm -rf "${WERSJE:?}/${znacznik:?}"
   # Dziennik budowy jest już tylko śladem po katalogu, którego nie ma — idzie razem z nim.
-  rm -f "$KORZEN/.logs/wydanie-${znacznik:?}.log"
+  rm -f "$DZIENNIKI/wydanie-${znacznik:?}.log"
   echo "usunięte: $znacznik"
 done <<< "$DO_USUNIECIA"
