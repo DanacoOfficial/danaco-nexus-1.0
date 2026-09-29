@@ -12,6 +12,7 @@ import { SPRZEDAWCA, wierszRejestrowy } from "./sprzedawca";
 import { usePozycjonowanie } from "./seo";
 import { czyAktywna, czyPortal, parsujTrase, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
 import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
+import { useTypografia } from "../typografia";
 
 const Glowna = lazy(() => import("./strony/Glowna").then((m) => ({ default: m.Glowna })));
 const Oferta = lazy(() => import("./strony/Oferta").then((m) => ({ default: m.Oferta })));
@@ -459,9 +460,14 @@ export function Portal() {
     setMenu(false);
   }, [trasa.strona, trasa.slug, trasa.parametr]);
 
+  // Twarde spacje po jednoliterowych wyrazach we wszystkich stronach portalu, także
+  // w materiałach z serwera (`typografia.ts`).
+  const strona = useRef<HTMLDivElement>(null);
+  useTypografia(strona);
+
   return (
     <DostawcaNawigacji nawiguj={nawiguj}>
-      <div className="portal flex min-h-dvh flex-col bg-app text-fg">
+      <div ref={strona} className="portal flex min-h-dvh flex-col bg-app text-fg">
         <a
           href="#tresc-portalu"
           className="sr-only rounded-md bg-accent-fill px-4 py-2 text-on-accent focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-30"

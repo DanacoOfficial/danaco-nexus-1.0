@@ -2,7 +2,7 @@
 // Treść, układ i ruch: landing/LANDING_PAGE_SPEC.md. Wartości wizualne: design-tokens.
 
 import { wejscieDoAplikacji } from "../sladLogowania";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { Logo, Logotype } from "../components/icons";
 import { ArrowRightIcon } from "../shell/icons";
 import { ScenaHero } from "./ScenaHero";
@@ -29,6 +29,7 @@ import { HERO_FAKTY } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
+import { useTypografia } from "../typografia";
 
 const STOPKA = [
   {
@@ -445,8 +446,15 @@ export function Landing() {
   // Wejście strony czeka na planszę otwarcia (ekran ładowania marki). Stan ustalamy przy
   // pierwszym rysowaniu, bo później byłoby za późno — kaskada nagłówka ruszyłaby pod zasłoną.
   const otwarcieTrwa = useOtwarcie();
+  // Twarde spacje po jednoliterowych wyrazach w całej stronie (`typografia.ts`).
+  const strona = useRef<HTMLDivElement>(null);
+  useTypografia(strona);
   return (
-    <div className="landing min-h-full overflow-x-hidden bg-app text-fg" data-otwarcie={otwarcieTrwa ? "gra" : "po"}>
+    <div
+      ref={strona}
+      className="landing min-h-full overflow-x-hidden bg-app text-fg"
+      data-otwarcie={otwarcieTrwa ? "gra" : "po"}
+    >
       <a
         href="#tresc"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-(--z-toast) focus:rounded-md focus:bg-accent-fill focus:px-4 focus:py-2 focus:text-on-accent"
