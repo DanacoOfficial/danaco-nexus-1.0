@@ -61,7 +61,7 @@ function Pudelko({ w }: { w: NonNullable<WezelDom["pudelko"]> }) {
     </tr>
   );
   return (
-    <table className="text-xs" aria-label="Model pudełkowy">
+    <table className="w-max text-xs" aria-label="Model pudełkowy">
       <tbody>
         <tr>
           <th scope="row" className="pr-3 text-left font-normal text-muted">
@@ -198,32 +198,32 @@ export function NarzedziaInspekcji({ zrodlo, naDolaczDoRozmowy, className = "" }
   const licznikKonsoli = konsola.filter((w) => w.poziom === "error" || w.poziom === "warn").length;
 
   return (
-    <div className={`flex min-h-0 flex-col ${className}`} data-testid="narzedzia-inspekcji">
-      <div className="flex flex-wrap items-center gap-2 px-3 pt-1">
-        <Tabs
-          label="Narzędzia inspekcji"
-          value={zakladka}
-          onChange={setZakladka}
-          items={[
-            { value: "elementy", label: "Elementy" },
-            { value: "konsola", label: "Konsola", count: licznikKonsoli },
-            { value: "siec", label: "Sieć" },
-            { value: "dostepnosc", label: "Dostępność", count: naruszenia?.length },
-          ]}
-        />
-        <span className="flex-1" />
-        {naDolaczDoRozmowy && (
+    <div className={`flex min-h-0 flex-col overflow-auto ${className}`} data-testid="narzedzia-inspekcji">
+      {naDolaczDoRozmowy && (
+        <div className="flex justify-end px-3 pt-2">
           <button type="button" className={przyciskDrugorzedny} onClick={zrzutDoRozmowy} disabled={zajety}>
             Zrzut ekranu do rozmowy
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {blad && (
         <p role="alert" className="mx-3 mt-2 rounded-lg border border-danger/40 bg-danger-soft px-3 py-2 text-sm text-danger">
           {blad}
         </p>
       )}
-      <div className="min-h-0 flex-1 overflow-auto p-3 text-sm">
+      <Tabs
+        className="min-h-0 px-3 pt-1"
+        label="Narzędzia inspekcji"
+        value={zakladka}
+        onChange={setZakladka}
+        items={[
+          { value: "elementy", label: "Elementy" },
+          { value: "konsola", label: "Konsola", count: licznikKonsoli },
+          { value: "siec", label: "Sieć" },
+          { value: "dostepnosc", label: "Dostępność", count: naruszenia?.length },
+        ]}
+      >
+      <div className="pb-3 text-sm">
         {zakladka === "elementy" && (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-2">
@@ -241,12 +241,12 @@ export function NarzedziaInspekcji({ zrodlo, naDolaczDoRozmowy, className = "" }
                 <p className="m-0 break-all font-mono text-xs text-muted" data-testid="selektor-elementu">
                   {wezel.selektor}
                 </p>
-                <div aria-label="Drzewo elementów" role="tree">
+                <div role="group" aria-label="Drzewo elementów">
                   <Drzewo w={wezel} poziom={0} naWybor={wybierz} />
                 </div>
                 {wezel.pudelko && <Pudelko w={wezel.pudelko} />}
                 {wezel.style && (
-                  <table className="text-xs" aria-label="Style obliczone">
+                  <table className="w-max text-xs" aria-label="Style obliczone">
                     <tbody>
                       {Object.entries(wezel.style).map(([nazwa, wartosc]) => (
                         <tr key={nazwa}>
@@ -371,6 +371,7 @@ export function NarzedziaInspekcji({ zrodlo, naDolaczDoRozmowy, className = "" }
           </div>
         )}
       </div>
+      </Tabs>
     </div>
   );
 }

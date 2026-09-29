@@ -63,6 +63,13 @@ describe("narzedzia.js w ramce", () => {
     expect(m?.wpis.tekst).toContain("x is not defined");
   });
 
+  it("nie dubluje przedrostka „Uncaught” z komunikatu przeglądarki", async () => {
+    window.dispatchEvent(new ErrorEvent("error", { message: "Uncaught ReferenceError: x is not defined", lineno: 1 }));
+    await wczekaj();
+    const m = odebrane.find((x) => x.typ === "konsola" && x.wpis.wiersz === 1);
+    expect(m?.wpis.tekst).toBe("Uncaught ReferenceError: x is not defined");
+  });
+
   it("zapisuje odrzucone obietnice", async () => {
     const zdarzenie = new Event("unhandledrejection") as any;
     zdarzenie.reason = new Error("odrzucone");

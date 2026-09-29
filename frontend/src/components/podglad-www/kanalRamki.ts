@@ -14,6 +14,7 @@ import type {
 export const PRZESTRZEN = "nexus-inspekcja";
 export const WERSJA_PROTOKOLU = 1;
 const CZAS_ODPOWIEDZI_MS = 15000;
+const LIMIT_BUFORA = 500;
 
 export interface ZrodloRamki extends ZrodloInspekcji {
   dostepnosc(): Promise<NaruszenieDostepnosci[]>;
@@ -41,7 +42,14 @@ export function utworzKanalRamki(pobierzRamke: () => HTMLIFrameElement | null): 
   const oczekujace = new Map<number, Oczekujace>();
   let licznik = 0;
 
-  const rozglos = (z: ZdarzenieInspekcji) => sluchacze.forEach((cb) => cb(z));
+  // Bufor bieżącego dokumentu: ramka zaczyna nadawać, zanim panel narzędzi zdąży się podpiąć,
+  // więc nowy subskrybent dostaje najpierw zapis wpisów od początku ładowania strony.
+  let bufor: ZdarzenieInspekcji[] = [];
+  const rozglos = (z: ZdarzenieInspekcji) => {
+    if (z.rodzaj === "nawigacja") bufor = [z];
+    else if (z.rodzaj === "konsola" || z.rodzaj === "siec") bufor = [...bufor, z].slice(-2 * LIMIT_BUFORA);
+    sluchacze.forEach((cb) => cb(z));
+  };
 
   const naKomunikat = (zdarzenie: MessageEvent) => {
     const ramka = pobierzRamke();
@@ -96,6 +104,7 @@ export function utworzKanalRamki(pobierzRamke: () => HTMLIFrameElement | null): 
 
   return {
     subskrybuj(cb) {
+      bufor.forEach((z) => cb(z));
       sluchacze.add(cb);
       return () => sluchacze.delete(cb);
     },
@@ -118,6 +127,7 @@ export function utworzKanalRamki(pobierzRamke: () => HTMLIFrameElement | null): 
       oczekujace.forEach((c) => clearTimeout(c.zegar));
       oczekujace.clear();
       sluchacze.clear();
+      bufor = [];
     },
   };
 }

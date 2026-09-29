@@ -91,7 +91,9 @@
     var tresc = zdarzenie.message || (zdarzenie.error && zdarzenie.error.message) || "Błąd skryptu";
     wpisKonsoli(
       "error",
-      "Uncaught " + (zdarzenie.error && zdarzenie.error.name ? zdarzenie.error.name + ": " : "") + tresc,
+      /^Uncaught\b/.test(tresc)
+        ? tresc
+        : "Uncaught " + (zdarzenie.error && zdarzenie.error.name ? zdarzenie.error.name + ": " : "") + tresc,
       zdarzenie.filename ? plikZAdresu(zdarzenie.filename) : undefined,
       zdarzenie.lineno,
       zdarzenie.colno,
