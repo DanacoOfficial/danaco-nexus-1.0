@@ -20,6 +20,7 @@ from starlette.routing import Match, Route
 from starlette.types import Receive, Scope, Send
 
 from nexus import __version__
+from nexus.agent import piaskownica
 from nexus.api import auth, conversations, files, modules, runs, voice, znaczniki
 from nexus.config import Settings, get_settings
 from nexus.db import Database
@@ -232,6 +233,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.voice = VoiceEngine(settings)
         if settings.voice_warm_up:
             asyncio.get_running_loop().run_in_executor(None, app.state.voice.warm_up)
+        # Sprawdzenie bwrap i lista sekretów łańcucha w tle: pierwsze polecenie terminala modułu Kod
+        # nie wykonuje ich już w pętli zdarzeń.
+        asyncio.get_running_loop().run_in_executor(None, piaskownica.przygotuj)
         app.state.knowledge = KnowledgeBase(
             settings.qdrant_url,
             settings.qdrant_collection,

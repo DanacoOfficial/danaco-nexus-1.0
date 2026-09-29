@@ -26,7 +26,7 @@ from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings, get_settings
 from nexus.db import ADMIN_OWNER, Database
 from nexus.platnosci import grupy, kredyty
-from nexus.platnosci.klient import BladStripe, KlientHttpStripe, koduj_formularz
+from nexus.platnosci.klient import CZAS_ODPOWIEDZI, BladStripe, KlientHttpStripe, koduj_formularz
 from nexus.platnosci.konfiguracja import (
     UstawieniaPlatnosci,
     adresy_powrotu,
@@ -680,6 +680,26 @@ def zadania_http(praca: Callable[[KlientHttpStripe], Awaitable[None]]) -> list[Z
 
     asyncio.run(run())
     return zadania
+
+
+def test_klient_http_podaje_czas_odpowiedzi_stripe() -> None:
+    """Pobrana subskrypcja niesie chwilę odpowiedzi według zegara Stripe (nagłówek ``Date``) —
+    tym samym zegarem liczone jest ``created`` zdarzeń, z którymi porównuje ją ochrona kolejności."""
+
+    def obsluz(_zadanie: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"id": "sub_1"}, headers={"Date": "Tue, 29 Sep 2026 02:30:05 GMT"})
+
+    ustawienia = UstawieniaPlatnosci(stripe_klucz=KLUCZ_TESTOWY, api_url="https://stripe.test/v1")
+
+    async def run() -> dict[str, Any]:
+        klient = KlientHttpStripe(ustawienia, transport=httpx.MockTransport(obsluz))
+        try:
+            return await klient.pobierz_subskrypcje("sub_1")
+        finally:
+            await klient.zamknij()
+
+    wynik = asyncio.run(run())
+    assert wynik[CZAS_ODPOWIEDZI] == int(datetime(2026, 9, 29, 2, 30, 5, tzinfo=UTC).timestamp())
 
 
 def test_klient_http_wysyla_post_formularzem() -> None:
@@ -2663,65 +2683,54 @@ async def test_webhook_rownolegle_doreczenia_jedno_wykonanie(
         await database.close()
 
 
+def _zdarzenie_subskrypcji(stan: str, identyfikator: str, kiedy: int) -> dict[str, Any]:
+    """Zdarzenie ``customer.subscription.updated`` z danym stanem i czasem ``created`` Stripe."""
+    tresc = zdarzenie("customer.subscription.updated", subskrypcja_stripe(stan), identyfikator)
+    return {**tresc, "created": kiedy}
+
+
+def _subskrypcja_admina(settings: Settings) -> Subskrypcja:
+    async def run() -> Subskrypcja:
+        database = Database(settings.database_url)
+        try:
+            return await subskrypcja_uzytkownika(database, KONTO_ADMINA)
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
 def test_webhook_stare_zdarzenie_subskrypcji_nie_cofa_stanu(client: TestClient, settings: Settings) -> None:
     """Zdarzenie subskrypcji starsze od ostatnio zastosowanego (ponowienie po godzinach, doręczenie
     nie po kolei) nie nadpisuje nowszego stanu; nowsze — tak."""
-
-    def w_chwili(stan: str, identyfikator: str, kiedy: int) -> dict[str, Any]:
-        tresc = zdarzenie("customer.subscription.updated", subskrypcja_stripe(stan), identyfikator)
-        return {**tresc, "created": kiedy}
-
-    def stan() -> Subskrypcja:
-        async def run() -> Subskrypcja:
-            database = Database(settings.database_url)
-            try:
-                return await subskrypcja_uzytkownika(database, KONTO_ADMINA)
-            finally:
-                await database.close()
-
-        return asyncio.run(run())
-
-    assert wyslij_zdarzenie(client, w_chwili("past_due", "evt_t2", 200)).json()["obsluzone"] is True
-    assert wyslij_zdarzenie(client, w_chwili("active", "evt_t1", 100)).json()["obsluzone"] is True
-    rekord = stan()
+    assert wyslij_zdarzenie(client, _zdarzenie_subskrypcji("past_due", "evt_t2", 200)).json()["obsluzone"]
+    assert wyslij_zdarzenie(client, _zdarzenie_subskrypcji("active", "evt_t1", 100)).json()["obsluzone"]
+    rekord = _subskrypcja_admina(settings)
     assert rekord.status == "zalegla"
     assert rekord.zdarzenie_at == datetime.fromtimestamp(200, UTC)
     assert _wpis_dziennika(settings, "evt_t1").status == "przetworzone"
 
-    wyslij_zdarzenie(client, w_chwili("active", "evt_t3", 300))
-    assert stan().status == "aktywna"
+    wyslij_zdarzenie(client, _zdarzenie_subskrypcji("active", "evt_t3", 300))
+    assert _subskrypcja_admina(settings).status == "aktywna"
 
 
 def test_powrot_z_checkoutu_chroni_stan_przed_starym_zdarzeniem(
     client: TestClient, settings: Settings
 ) -> None:
-    """Stan pobrany wprost ze Stripe po powrocie z Checkoutu dostaje znacznik czasu: zdarzenie sprzed
-    synchronizacji ponowione później go nie cofa, a zdarzenie nowsze — tak (przegląd P5)."""
-
-    def w_chwili(stan: str, identyfikator: str, kiedy: int) -> dict[str, Any]:
-        tresc = zdarzenie("customer.subscription.updated", subskrypcja_stripe(stan), identyfikator)
-        return {**tresc, "created": kiedy}
-
-    def status() -> str:
-        async def run() -> str:
-            database = Database(settings.database_url)
-            try:
-                return (await subskrypcja_uzytkownika(database, KONTO_ADMINA)).status
-            finally:
-                await database.close()
-
-        return asyncio.run(run())
-
+    """Stan pobrany wprost ze Stripe po powrocie z Checkoutu dostaje znacznik chwili odpowiedzi
+    (z dokładnością do sekundy): zdarzenie z wcześniejszej sekundy — także z serii samego zakupu,
+    doręczone albo ponowione później — go nie cofa, a zdarzenie z tej samej albo późniejszej — tak."""
     zaloguj(client, settings)
     odpowiedz = client.post("/api/platnosci/powrot", json={"sesja": "cs_test_1"}, headers=HEADERS)
     assert odpowiedz.json()["status"] == "aktywna", odpowiedz.text
-    teraz = int(datetime.now(UTC).timestamp())
-    assert wyslij_zdarzenie(client, w_chwili("past_due", "evt_sprzed_godziny", teraz - 3600)).json()[
-        "obsluzone"
-    ] is True
-    assert status() == "aktywna", "zdarzenie sprzed synchronizacji nie cofa stanu"
-    wyslij_zdarzenie(client, w_chwili("past_due", "evt_po_powrocie", teraz + 5))
-    assert status() == "zalegla", "zdarzenie po synchronizacji przechodzi"
+    znacznik = _subskrypcja_admina(settings).zdarzenie_at
+    assert znacznik is not None and znacznik.microsecond == 0
+    sekunda = int(znacznik.timestamp())
+
+    wyslij_zdarzenie(client, _zdarzenie_subskrypcji("past_due", "evt_sekunde_wczesniej", sekunda - 1))
+    assert _subskrypcja_admina(settings).status == "aktywna", "zdarzenie sprzed synchronizacji nie cofa stanu"
+    wyslij_zdarzenie(client, _zdarzenie_subskrypcji("past_due", "evt_ta_sama_sekunda", sekunda))
+    assert _subskrypcja_admina(settings).status == "zalegla", "zdarzenie z chwili synchronizacji przechodzi"
 
 
 def test_webhook_ponowienie_jedna_wiadomosc_w_kolejce_poczty(
