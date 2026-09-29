@@ -28,7 +28,7 @@ są w `.gitignore`.
    Stos deweloperski słucha wyłącznie na `127.0.0.1`, na portach z tabeli niżej.
 2. Przed każdą budową: `. /etc/profile.d/51-danaco-cache.sh` (dom jest zamknięty do zapisu).
 3. Długie operacje: `nohup <polecenie> > logs/<nazwa>.log 2>&1 &` w katalogu obszaru roboczego.
-4. Docker: `sg docker -c '…'` albo `sudo docker …` (bieżąca sesja nie ma jeszcze grupy `docker`).
+4. Docker: `/usr/bin/sg docker -c '…'` albo `sudo docker …` (bieżąca sesja nie ma jeszcze grupy `docker`).
    Dane Dockera na `/danaco/cache/docker` i `/danaco/cache/containerd`; porty publikowane domyślnie na 127.0.0.1.
 5. Commity: Conventional Commits, autor `Danaco <support@danaco-core.pl>`, stopka
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
