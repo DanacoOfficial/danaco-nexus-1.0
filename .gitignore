@@ -37,7 +37,10 @@ programy/
 /.danaco/
 
 # Pakiety marki przeniesione do aplikacji przez frontend/scripts/zasoby.py
-frontend/public/kroje/
+# Kroje pomijamy plikami, nie całym katalogiem: licencja OFL z notami autorów krojów nie ma
+# źródła w pakiecie marki, więc leży w repozytorium obok krojów (warunek 2 licencji).
+frontend/public/kroje/*
+!frontend/public/kroje/OFL.txt
 frontend/public/icons/
 # Odznaka powiadomień jest potrzebna service workerowi także bez uruchomienia zasoby.py
 !frontend/public/icons/badge-96.png
