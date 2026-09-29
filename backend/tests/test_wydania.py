@@ -56,6 +56,34 @@ if [ "$1" = venv ]; then
 fi
 if [ "$1 $2" = "pip freeze" ]; then echo "pakiet==1.0"; fi
 """
+# Test dymny (dym.sh) pyta curl o /api/health i stronę główną. Atrapa odpowiada kodem
+# ATRAPA_HTTP_KOD (domyślnie 200) i treścią jak prawdziwe API — nic nie wychodzi do sieci.
+ATRAPA_CURL = """\
+echo "curl $*" >> "$DZIENNIK_ATRAP"
+wyjscie=""
+format=""
+adres=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) wyjscie="$2"; shift 2 ;;
+    -w) format="$2"; shift 2 ;;
+    -D) : > "$2"; shift 2 ;;
+    -H|-X|--data-binary|--max-time) shift 2 ;;
+    -*) shift ;;
+    *) adres="$1"; shift ;;
+  esac
+done
+case "$adres" in
+  */api/health) tresc='{"status":"ok","version":"1.0.0"}' ;;
+  *) tresc='<!doctype html><html><body>Nexus</body></html>' ;;
+esac
+if [ -n "$wyjscie" ]; then printf '%s' "$tresc" > "$wyjscie"; fi
+if [ -n "$format" ]; then printf '%s' "${ATRAPA_HTTP_KOD:-200}"; fi
+"""
+ATRAPA_SENDMAIL = """\
+echo "sendmail $*" >> "$DZIENNIK_ATRAP"
+cat >> "$DZIENNIK_ATRAP"
+"""
 
 
 def _atrapa(katalog: Path, nazwa: str, tresc: str) -> None:
@@ -81,6 +109,8 @@ def repo(tmp_path: Path) -> Path:
     _atrapa(atrapy, "sudo", 'echo "sudo $*" >> "$DZIENNIK_ATRAP"\n')
     _atrapa(atrapy, "npm", ATRAPA_NPM)
     _atrapa(atrapy, "uv", ATRAPA_UV)
+    _atrapa(atrapy, "curl", ATRAPA_CURL)
+    _atrapa(atrapy, "sendmail", ATRAPA_SENDMAIL)
     return repo
 
 
@@ -90,11 +120,20 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     env["DZIENNIK_ATRAP"] = str(tmp_path / "atrapy.log")
     env["UV"] = str(tmp_path / "bin" / "uv")
     env.pop("BRAMKA_LOCK", None)
+    for zmienna in ("SUDO_USER", "DANACO_POWIADOM_DO"):
+        env.pop(zmienna, None)
+    # Test dymny: krótki limit, adres, pod którym nic nie słucha (odpowiada atrapa curl), konto
+    # testowe i brama spoza serwera — skrypty wydań nie sięgną do prawdziwych etapów ani /etc/caddy.
+    env["DYM_LIMIT_S"] = "2"
+    env["NEXUS_DYM_ADRES"] = "http://127.0.0.1:1"
+    env["NEXUS_DYM_KONTO"] = str(tmp_path / "brak-konta-testowego.env")
+    env["NEXUS_CADDY_WITRYNY"] = str(tmp_path / "brama-atrapa")
     if aplikacja is not None:
         env["NEXUS_APLIKACJA_DIR"] = str(aplikacja)
     env.update(dodatkowe)
-    # Bezpiecznik: atrapy muszą wygrać z prawdziwym systemctl i sudo, zanim cokolwiek ruszy.
-    for polecenie in ("systemctl", "sudo"):
+    # Bezpiecznik: atrapy muszą wygrać z prawdziwymi poleceniami, zanim cokolwiek ruszy —
+    # systemctl i sudo (usługi), curl (etapy na serwerze), sendmail (poczta do właściciela).
+    for polecenie in ("systemctl", "sudo", "curl", "sendmail"):
         assert shutil.which(polecenie, path=env["PATH"]) == str(tmp_path / "bin" / polecenie)
     return env
 
@@ -141,10 +180,12 @@ def test_uklad_aplikacji_promocje_cofniecia_i_sprzatanie(repo: Path, tmp_path: P
     env = _srodowisko(tmp_path, aplikacja)
     biezaca = aplikacja / "produkcja" / "biezaca"
 
-    # Siedem promocji drogą codzienną: przedsionek, potem produkcja.
+    # Siedem promocji drogą codzienną: przedsionek, potem produkcja. Atrapy wersji nie mają
+    # commita, a atrapa repozytorium nie jest gitem — pochodzenie z origin/main sprawdza osobny
+    # test (Z47), tu promocje idą trybem pilnym.
     for znacznik in Z[:7]:
         _uruchom(repo, env, "wypchnij.sh", "przedsionek", znacznik)
-        _uruchom(repo, env, "wypchnij.sh", "produkcja")
+        _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
     assert _cel(biezaca) == Z[6]
     assert _cel(aplikacja / "przedsionek" / "wersja") == Z[6]
     # poprzednie/1 to wersja sprzed bieżącej; pierwsza promowana (Z[0]) wypadła jako szósta.
@@ -177,7 +218,7 @@ def test_uklad_aplikacji_promocje_cofniecia_i_sprzatanie(repo: Path, tmp_path: P
     assert _poprzednie(aplikacja) == {"1": Z[2], "2": Z[1]}
 
     # Promocja wskazanej wersji (przedsionek stoi dalej na Z[6]).
-    _uruchom(repo, env, "wypchnij.sh", "produkcja", Z[7])
+    _uruchom(repo, env, "wypchnij.sh", "produkcja", Z[7], "--pilne")
     assert _cel(biezaca) == Z[7]
     assert _poprzednie(aplikacja) == {"1": Z[3], "2": Z[2], "3": Z[1]}
     stan = _uruchom(repo, env, "wersje.sh").stdout
@@ -538,6 +579,85 @@ def test_budowa_tylko_ze_stanu_zatwierdzonego_i_wypchnietego(repo: Path, tmp_pat
     assert _zrodlo(wersje / znacznik)["podglad"] == "nie"
     assert (wersje / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     _uruchom(repo, env, "kopia-budowy.sh", "--usun", str(kopia))
+
+
+def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Path, tmp_path: Path) -> None:
+    """Z47: promocja tylko z origin/main, podgląd nigdzie, obserwacja, test dymny z cofnięciem, tag."""
+    aplikacja = _aplikacja(tmp_path, [])
+    env = _srodowisko_git(tmp_path, aplikacja)
+    origin_main = _repozytorium_z_origin(repo, tmp_path, env)
+    praca = _git(repo, env, "rev-parse", "HEAD")
+    wersje = aplikacja / "wersje"
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    przedsionek = aplikacja / "przedsionek" / "wersja"
+    atrapy = tmp_path / "atrapy.log"
+
+    def wersja(znacznik: str, commit: str, podglad: str = "nie") -> Path:
+        katalog = wersje / znacznik
+        katalog.mkdir()
+        (katalog / "WYDANIE-COMMIT").write_text(commit + "\n", encoding="utf-8")
+        (katalog / "WYDANIE-ZRODLO").write_text(f"commit={commit}\npodglad={podglad}\n", encoding="utf-8")
+        return katalog
+
+    z_main, spoza, podglad, obserwowana, zepsuta = Z[:5]
+    wersja(z_main, origin_main)
+    wersja(spoza, praca)
+    wersja(podglad, origin_main, podglad="tak")
+    nowa = wersja(obserwowana, origin_main)
+    wersja(zepsuta, origin_main)
+
+    # Podgląd lokalny nie trafia nawet do przedsionka.
+    wynik = _uruchom(repo, env, "wypchnij.sh", "przedsionek", podglad, kod=1)
+    assert "podgląd lokalny" in wynik.stderr and not przedsionek.exists()
+
+    # Commit z origin/main: przedsionek i produkcja z testem dymnym, tag wypchnięty do origin.
+    wynik = _uruchom(repo, env, "wypchnij.sh", "przedsionek", z_main)
+    assert "dym: przedsionek działa" in wynik.stderr
+    wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja")
+    assert _cel(biezaca) == z_main and "dym: produkcja działa" in wynik.stderr
+    assert f"wydanie-{z_main}" in _git(repo, env, "tag", "-l", "wydanie-*")
+    assert f"wydanie-{z_main}" in _git(tmp_path / "origin.git", env, "tag", "-l")
+
+    # Commit spoza origin/main: odmowa; w trybie pilnym przechodzi i zostaje w dzienniku.
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", spoza)
+    wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja", kod=1)
+    assert "nie jest na origin/main" in wynik.stderr and _cel(biezaca) == z_main
+    _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
+    assert _cel(biezaca) == spoza
+    dziennik = (repo / ".logs" / "promocje.log").read_text(encoding="utf-8")
+    assert "PILNE:" in dziennik and spoza in dziennik
+
+    # Minimalna obserwacja: świeżo wystawiona wersja — odmowa; po 31 minutach — promocja.
+    # Po drodze: brama różni się od wydania (ostrzeżenie) i indeksy kodem nowej wersji.
+    (nowa / "deploy" / "caddy").mkdir(parents=True)
+    (nowa / "deploy" / "caddy" / "danaco-nexus.caddy").write_text("nowa brama\n", encoding="utf-8")
+    brama = tmp_path / "brama"
+    brama.mkdir()
+    (brama / "danaco-nexus.caddy").write_text("stara brama\n", encoding="utf-8")
+    (nowa / "backend" / "nexus").mkdir(parents=True)
+    (nowa / "backend" / "nexus" / "cli.py").write_text("# schemat --indeksy\n", encoding="utf-8")
+    cli = 'echo "nexus-cli $* wersja=$NEXUS_PRODUKCJA_WERSJA" >> "$DZIENNIK_ATRAP"\n'
+    _atrapa(nowa / "deploy", "nexus-cli.sh", cli)
+    obserwacja = {**env, "NEXUS_MIN_OBSERWACJA_MIN": "30", "NEXUS_CADDY_WITRYNY": str(brama)}
+    _uruchom(repo, obserwacja, "wypchnij.sh", "przedsionek", obserwowana)
+    wynik = _uruchom(repo, obserwacja, "wypchnij.sh", "produkcja", kod=1)
+    assert "minimum to 30 min" in wynik.stderr and _cel(biezaca) == spoza
+    dawno = time.time() - 31 * 60
+    os.utime(przedsionek, (dawno, dawno), follow_symlinks=False)
+    wynik = _uruchom(repo, obserwacja, "wypchnij.sh", "produkcja")
+    assert _cel(biezaca) == obserwowana
+    assert "konfiguracja bramy w wydaniu różni się" in wynik.stderr and "danaco-nexus.caddy" in wynik.stderr
+    assert f"nexus-cli schemat --indeksy wersja={nowa}" in atrapy.read_text(encoding="utf-8")
+
+    # Zepsute API po przełączeniu: test dymny nie przechodzi — cofnięcie, kod 1, powiadomienie, bez tagu.
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", zepsuta)
+    wynik = _uruchom(repo, {**env, "ATRAPA_HTTP_KOD": "500"}, "wypchnij.sh", "produkcja", kod=1)
+    assert "automatyczne cofnięcie" in wynik.stderr and "dym: produkcja NIE DZIAŁA" in wynik.stderr
+    assert _cel(biezaca) == obserwowana
+    wywolania = atrapy.read_text(encoding="utf-8")
+    assert "sendmail -t" in wywolania and f"wydanie {zepsuta} cofnięte do {obserwowana}" in wywolania
+    assert f"wydanie-{zepsuta}" not in _git(repo, env, "tag", "-l", "wydanie-*")
+    assert "sudo" not in wywolania
 
 
 def test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow(tmp_path: Path) -> None:

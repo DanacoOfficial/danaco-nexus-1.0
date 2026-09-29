@@ -33,7 +33,8 @@ deploy/wydania/kopia-budowy.sh
 # 2. Wystaw je w przedsionku i obejrzyj pod https://test.danaco-nexus.pl
 deploy/wydania/wypchnij.sh przedsionek
 
-# 3. Gdy jest dobre — promuj na produkcję (bierze to, co stoi w przedsionku).
+# 3. Gdy jest dobre — promuj na produkcję (bierze to, co stoi w przedsionku; tylko commit
+#    z origin/main, test dymny, przy porażce samo się cofa — „Promocja” niżej).
 deploy/wydania/wypchnij.sh produkcja
 
 # W razie awarii: powrót do poprzedniego sprawnego wydania.
@@ -280,6 +281,41 @@ JSON
 Witryna (`DanacoGroup/danaco-nexus-witryna`) dostaje własny przepływ łatką
 `deploy/wydania/witryna/0002-…` (budowa Astro z migawki treści, bramka odnośników, Nu Html Checker);
 wymagana kontrola to „Budowa, bramka odnośników, HTML”.
+
+## Promocja: warunki, test dymny, cofnięcie, tagi
+
+`wypchnij.sh` w układzie ns341156 (Z47) po kolei:
+
+1. **Podgląd nigdzie.** Wersja z `podglad=tak` (`zbuduj.sh --podglad`) nie trafia ani do przedsionka,
+   ani na produkcję — bez wyjątków.
+2. **Na produkcję tylko `origin/main`.** Commit wersji (`WYDANIE-COMMIT`) musi być przodkiem
+   `origin/main` (po `git fetch origin`; przez sudo git biegnie jako `SUDO_USER`, właściciel
+   repozytorium). Wyjątek: `--pilne`, zapisane w dzienniku promocji z nazwą zlecającego. Czy tryb
+   pilny w ogóle ma istnieć — decyzja D26.
+3. **Minimalna obserwacja w przedsionku.** `NEXUS_MIN_OBSERWACJA_MIN` (minuty; domyślnie 0 = wyłączone
+   do decyzji D26, plan: 15–30). Liczy się od przestawienia dowiązania przedsionka na tę wersję;
+   promocja wersji, której nie ma w przedsionku, albo przed czasem — odmowa. `--pilne` omija.
+4. **Brama.** Pliki `deploy/caddy/*.caddy` wydania porównywane z `/etc/caddy/witryny`
+   (`NEXUS_CADDY_WITRYNY`); różnica to ostrzeżenie — bramę wdraża osobno jej operator (Z04), a wydanie
+   z nowymi regułami bramy działałoby na starych.
+5. **Indeksy schematu** kodem nowej wersji, zanim przyjmie ruch: `deploy/nexus-cli.sh schemat
+   --indeksy` z `NEXUS_PRODUKCJA_WERSJA` wskazującym wersję (Z21). Błąd — odmowa, produkcja zostaje.
+   Wersja bez tego polecenia — krok pominięty; `NEXUS_WYDANIE_INDEKSY=0` pomija go świadomie.
+6. **Przełączenie i przeładowanie** jak dotąd (lista poprzednich, dowiązanie, restart obu jednostek).
+7. **Test dymny** `deploy/wydania/dym.sh <etap>`: do 60 s (`DYM_LIMIT_S`) na obie aktywne jednostki
+   i `GET /api/health` 200 ze statusem `ok`, strona główna 200 z HTML, a przy pliku konta testowego —
+   logowanie i `GET /api/auth/me` 200 (bez zadań agenta, bez kredytów). Konto: plik
+   `<etap>/konfiguracja/dym-konto.env` (albo `NEXUS_DYM_KONTO`) z wierszami `NEXUS_DYM_LOGIN=`
+   i `NEXUS_DYM_HASLO=`, prawa 600 — inne prawa to błąd testu; bez pliku logowanie jest pomijane
+   z ostrzeżeniem. Hasło i ciasteczko sesji nie trafiają do argumentów procesów ani do dzienników.
+8. **Porażka testu dymnego na produkcji:** automatyczne `cofnij.sh 1`, ponowny test dymny,
+   powiadomienie e-mail (sendmail → alias `root`, jak awarie usług z Z18), kod 1. W przedsionku
+   porażka kończy się kodem 1 bez cofania — zepsutą wersję trzeba móc obejrzeć.
+9. **Tag** `wydanie-<znacznik>` na commicie wersji, wypchnięty do `origin`, po udanej promocji
+   na produkcję (bez commita w wersji — bez tagu).
+
+Dziennik promocji: `$DZIENNIKI/promocje.log` (`.logs/promocje.log` drzewa głównego) — każda odmowa,
+tryb pilny, wynik testu dymnego, cofnięcie i tag, z czasem i etapem.
 
 ## Cofnięcie
 
