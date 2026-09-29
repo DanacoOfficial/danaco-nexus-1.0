@@ -21,6 +21,9 @@ keywords = ["key", "api", "token", "secret", "client", "passwd", "password", "au
   # Hasła kont testowych — jawne z założenia, bo test ma je wpisać w formularz.
   paths = [
     '''backend/tests/.*\.py''',
+    # To samo w testach frontendu (np. rejestracja w `lejek/wejscie.test.ts`): tylko pliki
+    # `*.test.ts(x)`, nie cały katalog źródeł.
+    '''frontend/src/.*\.test\.tsx?''',
     # Stała ze ścieżkami katalogów napisów (`NAPISY_FILMU_Z_SRT`): reguła ogólna łapie
     # każdy przypisany łańcuch przy słowie kluczowym, a tu „secret”-podobnym słowem jest
     # sam kształt zapisu, nie treść.
