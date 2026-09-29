@@ -1,9 +1,6 @@
 // Ekran wyboru planu: przełącznik okresu rozliczeniowego, kod rabatowy i przejście do zakupu.
 // Przy opłaconym planie serwer kieruje zmianę do rozliczeń Stripe zamiast nowej płatności.
 // Członek opłaconej grupy widzi cennik tylko do wglądu: jego plan opłaca założyciel grupy.
-// Przełącznik „Rocznie” pojawia się dopiero, gdy któryś plan da się kupić rocznie — bez tego
-// prowadził tylko do „Cena przy starcie” i „Wkrótce”. Pole kodu rabatowego jest zwinięte: widoczne
-// bez kampanii skłaniało do opuszczenia zakupu w poszukiwaniu rabatu.
 
 import { useState, type FormEvent } from "react";
 import { ApiError } from "../api";
@@ -15,7 +12,6 @@ import {
   kwota,
   opisOkresu,
   opisOkresuProbnego,
-  opisPrzestrzeni,
   oszczednoscRoczna,
   planBiezacy,
   platnosciApi,
@@ -54,10 +50,6 @@ function Przelacznik({ okres, onZmiana }: { okres: Okres; onZmiana: (wartosc: Ok
 
 function Cena({ plan, okres, waluta }: { plan: PlanInfo; okres: Okres; waluta: string }) {
   const groszy = cenaPlanu(plan, okres);
-  // Plan bez oferty rocznej w widoku rocznym: zdanie o rozliczeniu, a nie obietnica ceny.
-  if (okres === "rok" && !plan.do_kupienia.rok) {
-    return <p className="text-sm text-muted">Ten plan rozliczamy tylko miesięcznie.</p>;
-  }
   if (groszy <= 0) return <p className="font-heading text-3xl text-muted">Cena przy starcie</p>;
   const oszczednosc = okres === "rok" ? oszczednoscRoczna(plan) : 0;
   // Grupa: opłata za plan i osobno za każdego użytkownika (co najmniej dwóch) — tak jak w kasie.
@@ -76,9 +68,9 @@ function Cena({ plan, okres, waluta }: { plan: PlanInfo; okres: Okres; waluta: s
 }
 
 /** Napis na przycisku planu: zakup, zmiana planu albo powód, dla którego nie da się kupić. */
-function etykietaZakupu(dostepny: boolean, biezacy: boolean, zmiana: boolean, okres: Okres): string {
+function etykietaZakupu(dostepny: boolean, biezacy: boolean, zmiana: boolean): string {
   if (biezacy) return "Plan aktywny";
-  if (!dostepny) return okres === "rok" ? "Tylko miesięcznie" : "Wkrótce";
+  if (!dostepny) return "Wkrótce";
   return zmiana ? "Zmień na ten plan" : "Wybierz plan";
 }
 
@@ -132,7 +124,7 @@ function Karta({
           a dostawcą modelu, nie miara, którą kupujący ma porównywać między planami.
           Różnicę między planami widać po tym, ile pracy się nimi wykona. */}
       <p className="mt-5 text-sm text-muted">{opisZakresuPracy(plan)}</p>
-      <p className="mt-1 text-xs text-muted">Plik do {opisPrzestrzeni(plan.limity.plik_mb)}</p>
+      <p className="mt-1 text-xs text-muted">Plik do {plan.limity.plik_mb} MB</p>
       {!grupa && (
         <>
           {opisOkresuProbnego(plan) && !biezacy && (
@@ -148,9 +140,9 @@ function Karta({
                 : "border border-line text-muted"
             } disabled:cursor-default`}
           >
-            {etykietaZakupu(dostepny, biezacy, zmiana, okres)}
+            {etykietaZakupu(dostepny, biezacy, zmiana)}
           </button>
-          {!dostepny && !biezacy && okres === "miesiac" && (
+          {!dostepny && !biezacy && (
             <p className="mt-2 text-xs text-muted">
               Ten plan nie jest jeszcze w sprzedaży. Damy znać, gdy ruszy.
             </p>
@@ -175,19 +167,12 @@ function PlanOplacaZalozyciel({ grupa }: { grupa: PlanGrupyInfo }) {
   );
 }
 
-/** Kod rabatowy z adresu kampanii (``?kod=…``) — wypełnia pole i od razu je pokazuje. */
-export function kodZAdresu(zapytanie: string): string {
-  return (new URLSearchParams(zapytanie).get("kod") ?? "").trim().slice(0, 64);
-}
-
 export function Plany({ cennik }: { cennik: CennikInfo }) {
   const grupa = cennik.subskrypcja?.grupa ?? null;
-  const ofertaRoczna = cennik.plany.some((plan) => plan.do_kupienia.rok);
   const [okres, setOkres] = useState<Okres>(
-    ofertaRoczna && cennik.subskrypcja.okres === "rok" ? "rok" : "miesiac",
+    cennik.subskrypcja.okres === "rok" ? "rok" : "miesiac",
   );
-  const [kupon, setKupon] = useState(() => kodZAdresu(window.location.search));
-  const [pokazKod, setPokazKod] = useState(() => kodZAdresu(window.location.search) !== "");
+  const [kupon, setKupon] = useState("");
   const [rabat, setRabat] = useState<KuponInfo | null>(null);
   const [zajety, setZajety] = useState(false);
   const [przekierowanie, setPrzekierowanie] = useState("");
@@ -255,45 +240,37 @@ export function Plany({ cennik }: { cennik: CennikInfo }) {
             <h2 className="font-heading text-lg">Sprzedaż nie jest jeszcze włączona</h2>
             <p className="mt-2 text-sm text-muted">
               Planów nie da się dziś kupić. Konto pracuje na przydzielonym zakresie — jego wykorzystanie
-              widzisz w zakładce „Twój plan”.
+              widzisz w sekcji „Moja subskrypcja”.
             </p>
           </section>
         )
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {ofertaRoczna ? <Przelacznik okres={okres} onZmiana={setOkres} /> : <span />}
-        {!grupa &&
-          (pokazKod ? (
-            <form className="flex items-center gap-2" onSubmit={(event) => void sprawdzKupon(event)}>
-              <label className="text-sm text-muted" htmlFor="kod-rabatowy">
-                Kod rabatowy
-              </label>
-              <input
-                id="kod-rabatowy"
-                className={`${POLE} w-44`}
-                value={kupon}
-                maxLength={64}
-                onChange={(event) => setKupon(event.target.value)}
-              />
-              <button type="submit" className={`${PRZYCISK} border border-line hover:bg-hover`}>
-                Sprawdź
-              </button>
-              {rabat && (
-                <button type="button" className={`${PRZYCISK} text-muted hover:text-fg`} onClick={usunKupon}>
-                  Usuń kod
-                </button>
-              )}
-            </form>
-          ) : (
-            <button
-              type="button"
-              className={`${PRZYCISK} text-muted underline-offset-4 hover:text-fg hover:underline`}
-              onClick={() => setPokazKod(true)}
-            >
-              Mam kod rabatowy
+        <Przelacznik okres={okres} onZmiana={setOkres} />
+        {!grupa && (
+          <form className="flex items-center gap-2" onSubmit={(event) => void sprawdzKupon(event)}>
+            <label className="sr-only" htmlFor="kod-rabatowy">
+              Kod rabatowy
+            </label>
+            <input
+              id="kod-rabatowy"
+              className={`${POLE} w-44`}
+              placeholder="Np. LATO2026"
+              value={kupon}
+              maxLength={64}
+              onChange={(event) => setKupon(event.target.value)}
+            />
+            <button type="submit" className={`${PRZYCISK} border border-line hover:bg-hover`}>
+              Sprawdź
             </button>
-          ))}
+            {rabat && (
+              <button type="button" className={`${PRZYCISK} text-muted hover:text-fg`} onClick={usunKupon}>
+                Usuń kod
+              </button>
+            )}
+          </form>
+        )}
       </div>
 
       {rabat && (
