@@ -604,7 +604,8 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         <p className="min-w-0 flex-1 truncate text-[15px] font-medium">{module?.label ?? "Moduł"}</p>
         <TasksButton tasks={tasks} onClick={() => setTasksOpen(true)} />
       </header>
-      <div className="min-h-0 flex-1">
+      {/* `overflow-y-auto`: zabezpieczenie domyślne – moduł bez własnego przewijania nie ucina treści. */}
+      <div className="min-h-0 flex-1 overflow-y-auto">
         {module ? (
           <module.Page openConversation={openConversation} openModule={(id) => navigate(`/m/${id}`)} openChat={openChat} />
         ) : (

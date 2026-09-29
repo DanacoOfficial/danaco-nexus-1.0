@@ -594,6 +594,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
   }, []);
 
   return (
+    <div className="h-full overflow-y-auto">
     <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-6">
       <h1 className="font-heading text-2xl font-bold tracking-tight">Ustawienia</h1>
       <p className="mt-1 text-muted">Konto, wygląd, praca, głos, powiadomienia i Twoje dane.</p>
@@ -607,6 +608,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
         <CoNowego />
         <Skroty openModule={openModule} />
       </div>
+    </div>
     </div>
   );
 }
