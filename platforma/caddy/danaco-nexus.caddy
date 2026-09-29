@@ -54,6 +54,15 @@ danaco-nexus.pl {
 	}
 	# Krótkie przejście z domeny głównej do chmury (sesja przechodzi dzięki SSO).
 	redir /cloud https://cloud.danaco-nexus.pl/ 302
+	# Adresy witryny z przełączenia Z31 (28.09 23:12 – 29.09 00:17, cofnięte): przez godzinę były w mapie
+	# i IndexNow; bez przekierowań aplikacja podaje pod nimi stronę główną (miękkie duplikaty).
+	redir /nexus /{?query} 301
+	redir /cennik /portal/cennik{?query} 301
+	redir /zastosowania /portal/zastosowania{?query} 301
+	redir /kontakt /portal/kontakt{?query} 301
+	redir /prywatnosc /portal/prywatnosc{?query} 301
+	redir /regulamin /portal/regulamin{?query} 301
+	redir /cookies /portal/cookies{?query} 301
 	redir /chmura https://cloud.danaco-nexus.pl/ 302
 	reverse_proxy 127.0.0.1:8930 {
 		# Strumień zdarzeń zadań (SSE) wymaga natychmiastowego przekazywania danych.
