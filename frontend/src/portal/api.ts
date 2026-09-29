@@ -69,7 +69,21 @@ export interface WiadomoscKontaktowa {
   body: string;
   handled: boolean;
   created_at: string;
+  /** Kiedy zespół odpowiedział (ustawia serwer przy znaczniku „Odpowiedziano”). */
+  odpowiedziano_at?: string | null;
+  kategoria?: string;
 }
+
+/** Stan obsługi zgłoszenia po zmianie w panelu. */
+export interface ObslugaZgloszenia {
+  id: string;
+  handled: boolean;
+  odpowiedziano_at: string | null;
+  kategoria: string;
+}
+
+/** Kategorie zgłoszeń — te same co ``KATEGORIE`` w ``backend/nexus/portal/zgloszenia.py``. */
+export const KATEGORIE_ZGLOSZEN = ["pytanie", "zakres pracy", "firma", "płatności", "błąd", "inne"] as const;
 
 export interface StanPortalu {
   registration_open: boolean;
@@ -179,6 +193,8 @@ export const portalApi = {
       apiRequest<PelnaTresc>("POST", `${PORTAL}/admin/tresci/${id}/publikacja`, { status }),
     usun: (id: string) => apiRequest<{ ok: boolean }>("DELETE", `${PORTAL}/admin/tresci/${id}`),
     wiadomosci: () => apiRequest<WiadomoscKontaktowa[]>("GET", `${PORTAL}/admin/wiadomosci`),
+    obsluzWiadomosc: (id: string, dane: { odpowiedziano?: boolean; kategoria?: string }) =>
+      apiRequest<ObslugaZgloszenia>("PATCH", `${PORTAL}/admin/wiadomosci/${id}`, dane),
     klienci: () => apiRequest<ProfilKlienta[]>("GET", `${PORTAL}/admin/klienci`),
   },
 };

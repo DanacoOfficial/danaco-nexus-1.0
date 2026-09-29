@@ -15,9 +15,10 @@ import re
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
+from nexus.kontrole import LEKKA, Check, kontrola
+
 if TYPE_CHECKING:
     from nexus.config import Settings
-    from nexus.doctor import Check
 
 NAZWA = "ścieżki etapu"
 ETAPY = ("produkcja", "przedsionek")
@@ -43,8 +44,8 @@ def naruszenia(etap: str, aplikacja: str, srodowisko: Mapping[str, str]) -> list
     return sorted(set(wynik))
 
 
+@kontrola(LEKKA, kolejnosc=32)
 def sprawdz(settings: Settings, srodowisko: Mapping[str, str] | None = None) -> Check:
-    from nexus.doctor import Check
 
     dane = settings.data_dir
     etap = dane.parent.name

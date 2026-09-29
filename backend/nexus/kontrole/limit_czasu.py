@@ -13,9 +13,10 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from nexus.kontrole import LEKKA, Check, kontrola
+
 if TYPE_CHECKING:
     from nexus.config import Settings
-    from nexus.doctor import Check
 
 NAZWA = "limit czasu zadania"
 KLUCZ = "LIMIT_CZASU_ZADANIA_MIN"
@@ -33,9 +34,9 @@ def decyzja(katalog: Path = KATALOG_WARTOSCI) -> int | None:
     return None
 
 
+@kontrola(LEKKA, kolejnosc=34)
 def sprawdz(settings: Settings, katalog: Path = KATALOG_WARTOSCI) -> Check:
     from nexus.config import Settings as Ustawienia
-    from nexus.doctor import Check
 
     minuty = settings.run_timeout_minutes
     domyslny = Ustawienia.model_fields["run_timeout_minutes"].default

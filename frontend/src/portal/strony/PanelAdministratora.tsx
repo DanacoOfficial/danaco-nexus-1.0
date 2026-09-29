@@ -4,12 +4,14 @@
 import { useState } from "react";
 import {
   dataPolska,
+  KATEGORIE_ZGLOSZEN,
   komunikat,
   portalApi,
   type PelnaTresc,
   type RodzajTresci,
   type SkrotTresci,
   type StatusTresci,
+  type WiadomoscKontaktowa,
 } from "../api";
 import { useZasob } from "../dane";
 import { usePozycjonowanie } from "../seo";
@@ -87,6 +89,60 @@ function doFormularza(pozycja: PelnaTresc): Formularz {
   };
 }
 
+// Znacznik „Odpowiedziano” (datę ustawia serwer) i kategoria zgłoszenia: z nich liczy się czas
+// pierwszej odpowiedzi i zapytania o zakres pracy albo od firm.
+function ObslugaWiadomosci({ wiadomosc }: { wiadomosc: WiadomoscKontaktowa }) {
+  const [odpowiedziano, setOdpowiedziano] = useState(wiadomosc.odpowiedziano_at ?? null);
+  const [kategoria, setKategoria] = useState(wiadomosc.kategoria ?? "");
+  const [zapis, setZapis] = useState(false);
+  const [blad, setBlad] = useState("");
+
+  async function zmien(dane: { odpowiedziano?: boolean; kategoria?: string }) {
+    setZapis(true);
+    setBlad("");
+    try {
+      const wynik = await portalApi.admin.obsluzWiadomosc(wiadomosc.id, dane);
+      setOdpowiedziano(wynik.odpowiedziano_at);
+      setKategoria(wynik.kategoria);
+    } catch (error) {
+      setBlad(komunikat(error, "Nie udało się zapisać zmiany."));
+    } finally {
+      setZapis(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={odpowiedziano !== null}
+          disabled={zapis}
+          onChange={(zdarzenie) => void zmien({ odpowiedziano: zdarzenie.target.checked })}
+        />
+        {odpowiedziano ? `Odpowiedziano ${dataPolska(odpowiedziano)}` : "Odpowiedziano"}
+      </label>
+      <label className="flex items-center gap-2">
+        Kategoria
+        <select
+          value={kategoria}
+          disabled={zapis}
+          onChange={(zdarzenie) => void zmien({ kategoria: zdarzenie.target.value })}
+          className="rounded-lg border border-line bg-raised px-2 py-1 text-fg"
+        >
+          <option value="">bez kategorii</option>
+          {KATEGORIE_ZGLOSZEN.map((pozycja) => (
+            <option key={pozycja} value={pozycja}>
+              {pozycja}
+            </option>
+          ))}
+        </select>
+      </label>
+      {blad && <Komunikat tekst={blad} rodzaj="blad" />}
+    </div>
+  );
+}
+
 function Wiadomosci() {
   const skrzynka = useZasob(() => portalApi.admin.wiadomosci(), "wiadomosci");
   if (skrzynka.ladowanie) return <Ladowanie wierszy={2} etykieta="Wczytywanie wiadomości" />;
@@ -104,6 +160,7 @@ function Wiadomosci() {
             {wiadomosc.subject || "bez tematu"} · {dataPolska(wiadomosc.created_at)}
           </p>
           <p className="mt-2 text-sm text-muted">{wiadomosc.body}</p>
+          <ObslugaWiadomosci wiadomosc={wiadomosc} />
         </li>
       ))}
     </ul>

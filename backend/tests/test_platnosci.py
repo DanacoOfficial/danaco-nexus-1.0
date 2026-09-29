@@ -783,6 +783,11 @@ def test_webhook_zdarzenie_zapisane_przed_zmiana_stanu(client: TestClient, setti
     assert wpis.status == "przetworzone" and wpis.ladunek["type"] == "customer.subscription.updated"
     assert wpis.przetworzone_at is not None
     assert stan.status == "zalegla"
+    # Zdarzenie podjęte raz, ze stanem subskrypcji sprzed zmiany (do ponowienia) i czasem
+    # zdarzenia zapisanym przy subskrypcji (starsze zdarzenie nie cofnie stanu).
+    assert wpis.proby == 1 and wpis.podjete_at is not None
+    assert wpis.stan_przed is not None and wpis.stan_przed["status"] == "brak"
+    assert stan.zdarzenie_at == datetime.fromtimestamp(1_771_200_200, UTC)
 
 
 def test_webhook_uzgadnia_chmure_dopiero_po_odpowiedzi(
@@ -2419,3 +2424,447 @@ def test_czlonek_z_wlasnym_planem_moze_z_niego_zrezygnowac(
     # Zmiana własnego planu to dalej zakup, którego członek w grupie nie robi.
     zmiana = client.post("/api/platnosci/checkout", json={"plan": "pro", "okres": "rok"}, headers=HEADERS)
     assert zmiana.status_code == 409 and "po wyjściu z grupy" in zmiana.json()["detail"]
+
+
+# --- Ponawianie nieukończonych zdarzeń webhooka (Z22) ------------------------------------
+#
+# Zdarzenie, którego przetworzenie się nie udało albo przerwało, przejmuje ponowne doręczenie
+# Stripe albo pętla procesu roboczego produkcji. Skutki są idempotentne: przydział raz na
+# obiekt Stripe, stan subskrypcji tylko ze zdarzenia nie starszego niż ostatnio zastosowane.
+
+
+def faktura_odnowienia(identyfikator: str = "in_odnowienie_1") -> dict[str, Any]:
+    """Opłacona faktura cyklu subskrypcji klienta — daje przydział „odnowienie”."""
+    return faktura_subskrypcji(identyfikator, 8_900, "subscription_cycle")
+
+
+def _wpis_dziennika(settings: Settings, identyfikator: str) -> ZdarzenieStripe:
+    async def run() -> ZdarzenieStripe:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                wpis = await session.get(ZdarzenieStripe, identyfikator)
+        finally:
+            await database.close()
+        assert wpis is not None
+        return wpis
+
+    return asyncio.run(run())
+
+
+def _zmien_wpis(settings: Settings, identyfikator: str, **wartosci: Any) -> None:
+    async def run() -> None:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                await session.execute(
+                    update(ZdarzenieStripe).where(ZdarzenieStripe.id == identyfikator).values(**wartosci)
+                )
+        finally:
+            await database.close()
+
+    asyncio.run(run())
+
+
+def _ponow(settings: Settings) -> dict[str, int]:
+    """Krok pętli procesu roboczego (na produkcji co 5 minut)."""
+    from nexus.platnosci.zdarzenia import ponow_zdarzenia
+
+    async def run() -> dict[str, int]:
+        database = Database(settings.database_url)
+        try:
+            return await ponow_zdarzenia(settings, database)
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def _kody_poczty(settings: Settings) -> list[str]:
+    from nexus.models.korespondencja import WiadomoscWKolejce
+
+    async def run() -> list[str]:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                return sorted((await session.scalars(select(WiadomoscWKolejce.kod))).all())
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def _awaria_pierwszego_przydzialu(monkeypatch: pytest.MonkeyPatch) -> dict[str, int]:
+    """Pierwszy przydział kredytów kończy się wyjątkiem (chwilowa awaria bazy), kolejne działają."""
+    oryginal = kredyty.przydziel
+    wywolania = {"n": 0}
+
+    async def przydziel(*argumenty: Any, **nazwane: Any) -> int:
+        wywolania["n"] += 1
+        if wywolania["n"] == 1:
+            raise RuntimeError("chwilowa awaria bazy")
+        return await oryginal(*argumenty, **nazwane)
+
+    monkeypatch.setattr(kredyty, "przydziel", przydziel)
+    return wywolania
+
+
+def test_webhook_ponowienie_po_bledzie_wykonuje_skutki(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Stripe ponawia doręczenie po odpowiedzi 500 — ponowienie wykonuje skutki, a nie „duplikat”.
+
+    Wcześniej zdarzenie z błędem zostawało w dzienniku, a każde ponowne doręczenie kończyło się
+    odpowiedzią „duplikat” bez przydziału: opłacona faktura nie dawała dostępu.
+    """
+    _awaria_pierwszego_przydzialu(monkeypatch)
+    tresc = zdarzenie("invoice.paid", faktura_odnowienia(), "evt_ponowienie_1")
+
+    pierwsze = wyslij_zdarzenie(client, tresc)
+    assert pierwsze.status_code == 500
+    wpis = _wpis_dziennika(settings, "evt_ponowienie_1")
+    assert (wpis.status, wpis.proby) == ("blad", 1) and "awaria" in wpis.blad
+    assert ksiega_klienta(settings) == (0, [])
+
+    ponowione = wyslij_zdarzenie(client, tresc)
+    assert ponowione.status_code == 200 and ponowione.json()["obsluzone"] is True
+    assert ksiega_klienta(settings) == (PELNY, ["odnowienie"])
+    wpis = _wpis_dziennika(settings, "evt_ponowienie_1")
+    assert (wpis.status, wpis.proby) == ("przetworzone", 2)
+    # Trzecie doręczenie (Stripe nie dostał jeszcze odpowiedzi) to już duplikat.
+    assert wyslij_zdarzenie(client, tresc).json()["duplikat"] is True
+    assert ksiega_klienta(settings) == (PELNY, ["odnowienie"])
+
+
+def test_webhook_ponowienie_nie_podwaja_kredytow(client: TestClient, settings: Settings) -> None:
+    """Zdarzenie przetworzone do końca, ale niezamknięte w dzienniku (restart procesu), wraca do
+    przetworzenia — przydział z tej samej faktury nie dopisuje się drugi raz."""
+    tresc = zdarzenie("invoice.paid", faktura_odnowienia(), "evt_ponowienie_2")
+    assert wyslij_zdarzenie(client, tresc).json()["obsluzone"] is True
+    assert ksiega_klienta(settings) == (PELNY, ["odnowienie"])
+
+    # Proces padł po przydziale, a przed zamknięciem wpisu: zdarzenie wisi jako „w toku”.
+    _zmien_wpis(settings, "evt_ponowienie_2", status="w_toku", podjete_at=datetime(2026, 9, 1, tzinfo=UTC))
+    assert _ponow(settings) == {"przetworzone": 1, "bledy": 0}
+    assert _wpis_dziennika(settings, "evt_ponowienie_2").status == "przetworzone"
+    assert ksiega_klienta(settings) == (PELNY, ["odnowienie"])
+
+    # Drugie zdarzenie o tej samej fakturze (inny identyfikator zdarzenia) też nic nie dopisuje.
+    inne = zdarzenie("invoice.paid", faktura_odnowienia(), "evt_ponowienie_3")
+    assert wyslij_zdarzenie(client, inne).json()["obsluzone"] is True
+    assert ksiega_klienta(settings) == (PELNY, ["odnowienie"])
+
+    async def dwa_razy() -> int:
+        database = Database(settings.database_url)
+        try:
+            konto = uuid.UUID(KONTO_KLIENTA)
+            await kredyty.przydziel(database, konto, 100, "zakup", "Korekta", "cs_korekta_1")
+            return await kredyty.przydziel(database, konto, 100, "zakup", "Korekta", "cs_korekta_1")
+        finally:
+            await database.close()
+
+    assert asyncio.run(dwa_razy()) == PELNY + 100
+
+
+def test_webhook_osierocone_przyjete_przetwarza_worker(client: TestClient, settings: Settings) -> None:
+    """Zdarzenie zapisane w dzienniku, ale nieprzetworzone (proces przerwany zaraz po zapisie),
+    przetwarza pętla procesu roboczego — z ładunku zapisanego w dzienniku, bez Stripe."""
+    tresc = zdarzenie("checkout.session.completed", sesja_doladowania(KONTO_KLIENTA), "evt_sierota_1")
+    swieze = zdarzenie(
+        "checkout.session.completed",
+        sesja_doladowania(KONTO_KLIENTA, identyfikator="cs_w_locie"),
+        "evt_w_locie",
+    )
+
+    async def zapisz() -> None:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                # Wiersz sprzed zmiany: bez liczby prób i czasu podjęcia.
+                session.add(
+                    ZdarzenieStripe(
+                        id="evt_sierota_1",
+                        typ=tresc["type"],
+                        ladunek=tresc,
+                        otrzymane_at=datetime(2026, 9, 1, tzinfo=UTC),
+                    )
+                )
+                # Zdarzenie przyjęte przed chwilą jest jeszcze przetwarzane — pętla go nie rusza.
+                session.add(ZdarzenieStripe(id="evt_w_locie", typ=swieze["type"], ladunek=swieze))
+        finally:
+            await database.close()
+
+    asyncio.run(zapisz())
+
+    assert _ponow(settings) == {"przetworzone": 1, "bledy": 0}
+    assert ksiega_klienta(settings) == (1_500, ["zakup"])
+    assert _wpis_dziennika(settings, "evt_sierota_1").status == "przetworzone"
+    assert _wpis_dziennika(settings, "evt_w_locie").status == "przyjete"
+
+
+@pytest.mark.parametrize("baza", ["sqlite", "postgres"])
+async def test_webhook_rownolegle_doreczenia_jedno_wykonanie(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, baza: str
+) -> None:
+    """Dwa doręczenia naraz (Stripe ponawia, zanim pierwsze się skończyło): zdarzenie przetwarza
+    dokładnie jedno, drugie dostaje „duplikat”. To samo przy przejmowaniu zdarzenia z błędem.
+
+    Na PostgreSQL (``NEXUS_TEST_POSTGRES_URL``) dwa połączenia naprawdę biegną równolegle."""
+    import os
+
+    from nexus.db import Base
+    from nexus.models import extra_columns
+    from nexus.models.portal import PortalUser
+    from nexus.platnosci import zdarzenia
+
+    adres = settings.database_url
+    if baza == "postgres":
+        adres = os.environ.get("NEXUS_TEST_POSTGRES_URL", "")
+        if not adres:
+            pytest.skip("Brak NEXUS_TEST_POSTGRES_URL")
+    database = Database(adres)
+    if baza == "postgres":
+        extra_columns()
+        async with database.engine.begin() as polaczenie:
+            await polaczenie.run_sync(Base.metadata.drop_all)
+    await database.create_schema()
+    async with database.session() as session:
+        session.add(
+            PortalUser(id=uuid.UUID(KONTO_KLIENTA), email="klient-kasy@example.com", password_hash="-")
+        )
+    wykonania: list[str] = []
+    oryginal = zdarzenia.OBSLUGA["invoice.paid"]
+
+    async def wolna(*argumenty: Any) -> None:
+        wykonania.append("invoice.paid")
+        await asyncio.sleep(0.2)
+        await oryginal(*argumenty)
+
+    monkeypatch.setitem(zdarzenia.OBSLUGA, "invoice.paid", wolna)
+    tresc = zdarzenie("invoice.paid", faktura_odnowienia(), "evt_rownolegle_1")
+    try:
+        wyniki = await asyncio.gather(
+            zdarzenia.przyjmij_zdarzenie(database, ustawienia_platnosci(), tresc),
+            zdarzenia.przyjmij_zdarzenie(database, ustawienia_platnosci(), tresc),
+        )
+        assert sorted(bool(wynik.get("duplikat")) for wynik in wyniki) == [False, True]
+        assert wykonania == ["invoice.paid"]
+        assert (await kredyty.stan(database, uuid.UUID(KONTO_KLIENTA))).saldo == PELNY
+
+        async with database.session() as session:
+            await session.execute(
+                update(ZdarzenieStripe).where(ZdarzenieStripe.id == tresc["id"]).values(status="blad")
+            )
+        przejecia = await asyncio.gather(
+            zdarzenia._przejmij(database, tresc["id"]), zdarzenia._przejmij(database, tresc["id"])
+        )
+        assert sorted(przejecia) == [False, True]
+    finally:
+        await database.close()
+
+
+def test_webhook_stare_zdarzenie_subskrypcji_nie_cofa_stanu(client: TestClient, settings: Settings) -> None:
+    """Zdarzenie subskrypcji starsze od ostatnio zastosowanego (ponowienie po godzinach, doręczenie
+    nie po kolei) nie nadpisuje nowszego stanu; nowsze — tak."""
+
+    def w_chwili(stan: str, identyfikator: str, kiedy: int) -> dict[str, Any]:
+        tresc = zdarzenie("customer.subscription.updated", subskrypcja_stripe(stan), identyfikator)
+        return {**tresc, "created": kiedy}
+
+    def stan() -> Subskrypcja:
+        async def run() -> Subskrypcja:
+            database = Database(settings.database_url)
+            try:
+                return await subskrypcja_uzytkownika(database, KONTO_ADMINA)
+            finally:
+                await database.close()
+
+        return asyncio.run(run())
+
+    assert wyslij_zdarzenie(client, w_chwili("past_due", "evt_t2", 200)).json()["obsluzone"] is True
+    assert wyslij_zdarzenie(client, w_chwili("active", "evt_t1", 100)).json()["obsluzone"] is True
+    rekord = stan()
+    assert rekord.status == "zalegla"
+    assert rekord.zdarzenie_at == datetime.fromtimestamp(200, UTC)
+    assert _wpis_dziennika(settings, "evt_t1").status == "przetworzone"
+
+    wyslij_zdarzenie(client, w_chwili("active", "evt_t3", 300))
+    assert stan().status == "aktywna"
+
+
+def test_webhook_ponowienie_jedna_wiadomosc_w_kolejce_poczty(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Wiadomość po zdarzeniu wychodzi raz: nie po nieudanej próbie, raz po udanej, nie po duplikacie.
+
+    Zakończenie subskrypcji, które zmieniło stan i przerwało się dalej, przy ponowieniu porównuje
+    stan zapisany przed pierwszą próbą — inaczej „przed” byłoby już stanem „po” i wiadomość
+    o końcu planu nie wyszłaby wcale.
+    """
+    from nexus.platnosci import zdarzenia
+
+    _awaria_pierwszego_przydzialu(monkeypatch)
+    zakup = zdarzenie("checkout.session.completed", sesja_doladowania(KONTO_KLIENTA), "evt_poczta_1")
+    assert wyslij_zdarzenie(client, zakup).status_code == 500
+    assert _kody_poczty(settings) == []
+    assert wyslij_zdarzenie(client, zakup).json()["obsluzone"] is True
+    assert wyslij_zdarzenie(client, zakup).json()["duplikat"] is True
+    assert _ponow(settings) == {"przetworzone": 0, "bledy": 0}
+    assert _kody_poczty(settings) == ["dostep-przedluzony"]
+
+    aktywna = zdarzenie("customer.subscription.created", subskrypcja_klienta("active"), "evt_poczta_2")
+    assert wyslij_zdarzenie(client, aktywna).json()["obsluzone"] is True
+    oryginal = zdarzenia.subskrypcja_uzytkownika
+    wywolania = {"n": 0}
+
+    async def druga_awaria(*argumenty: Any) -> Subskrypcja:
+        wywolania["n"] += 1
+        if wywolania["n"] == 2:
+            raise RuntimeError("awaria po zmianie stanu")
+        return await oryginal(*argumenty)
+
+    monkeypatch.setattr(zdarzenia, "subskrypcja_uzytkownika", druga_awaria)
+    koniec = zdarzenie("customer.subscription.deleted", subskrypcja_klienta("canceled"), "evt_poczta_3")
+    assert wyslij_zdarzenie(client, koniec).status_code == 500
+    assert "plan-zakonczony" not in _kody_poczty(settings)
+    assert _wpis_dziennika(settings, "evt_poczta_3").stan_przed["status"] == "aktywna"
+
+    assert wyslij_zdarzenie(client, koniec).json()["obsluzone"] is True
+    assert wyslij_zdarzenie(client, koniec).json()["duplikat"] is True
+    assert _kody_poczty(settings) == ["dostep-przedluzony", "plan-zakonczony"]
+
+
+def test_petla_ponawiania_wylaczona_poza_produkcja(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pętla ponawiania rusza tylko przy NEXUS_PETLE_PRODUKCYJNE=1 — przedsionek dzieli bazę
+    z produkcją i ponawiałby te same zdarzenia drugi raz, na innej wersji kodu."""
+    from nexus import worker
+    from nexus.platnosci.zdarzenia import ponow_zdarzenia
+
+    monkeypatch.delenv("NEXUS_PETLE_PRODUKCYJNE", raising=False)
+    assert worker.petle_produkcyjne(Settings()) == ()
+    monkeypatch.setenv("NEXUS_PETLE_PRODUKCYJNE", "1")
+    (petla,) = worker.petle_produkcyjne(Settings())
+    assert petla.nazwa == "ponawianie zdarzeń Stripe" and petla.krok is ponow_zdarzenia
+    assert petla.co_sekund == 300
+
+
+def test_porzucone_po_ostatniej_probie_i_diagnostyka(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Po ostatniej dozwolonej próbie zdarzenie jest porzucone — diagnostyka zgłasza to jako błąd,
+    a zdarzenie z błędem albo osierocone jako ostrzeżenie."""
+    from nexus.kontrole.platnosci import check_zdarzenia_stripe
+    from nexus.platnosci import zdarzenia
+
+    ustawienia = Settings(database_url=settings.database_url)
+    assert asyncio.run(check_zdarzenia_stripe(ustawienia)).detail == "wszystkie przetworzone"
+
+    async def zawsze(*_argumenty: Any, **_nazwane: Any) -> int:
+        raise RuntimeError("stała awaria")
+
+    monkeypatch.setattr(kredyty, "przydziel", zawsze)
+    tresc = zdarzenie("invoice.paid", faktura_odnowienia(), "evt_porzucone_1")
+    assert wyslij_zdarzenie(client, tresc).status_code == 500
+    ostrzezenie = asyncio.run(check_zdarzenia_stripe(ustawienia))
+    assert ostrzezenie.ok and ostrzezenie.ostrzezenie and "1 z błędem" in ostrzezenie.detail
+
+    _zmien_wpis(settings, "evt_porzucone_1", proby=zdarzenia.PROBY_MAX - 1)
+    assert wyslij_zdarzenie(client, tresc).status_code == 500
+    wpis = _wpis_dziennika(settings, "evt_porzucone_1")
+    assert (wpis.status, wpis.proby) == ("porzucone", zdarzenia.PROBY_MAX)
+    # Porzuconego nie przejmuje już ani Stripe, ani pętla.
+    assert wyslij_zdarzenie(client, tresc).json()["duplikat"] is True
+    assert _ponow(settings) == {"przetworzone": 0, "bledy": 0}
+    blad = asyncio.run(check_zdarzenia_stripe(ustawienia))
+    assert not blad.ok and "1 porzuconych" in blad.detail
+
+
+# --- Alarm: płatność bez przydziału w księdze (S13) ---------------------------------------
+
+
+def _alarm(settings: Settings, za_minut: int = 0) -> list[Any]:
+    """Płatności bez przydziału w chwili „teraz + za_minut”."""
+    from datetime import timedelta
+
+    from nexus.db import utcnow
+    from nexus.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
+
+    async def run() -> list[Any]:
+        database = Database(settings.database_url)
+        try:
+            return await platnosci_bez_przydzialu(database, utcnow() + timedelta(minutes=za_minut))
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def test_alarm_oplacona_faktura_bez_przydzialu_i_wygaszenie(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Faktura opłacona ponad godzinę temu bez przydziału to alarm; dopisany przydział go gasi."""
+    import time
+
+    from nexus.kontrole.platnosci import check_przydzialy_platnosci
+
+    faktura = {
+        **faktura_odnowienia("in_alarm_1"),
+        "status_transitions": {"paid_at": int(time.time()) - 600},
+    }
+    tresc = zdarzenie("invoice.paid", faktura, "evt_alarm_1")
+
+    async def awaria(*_argumenty: Any, **_nazwane: Any) -> int:
+        raise RuntimeError("przydział nie przeszedł")
+
+    with monkeypatch.context() as zmiany:
+        zmiany.setattr(kredyty, "przydziel", awaria)
+        assert wyslij_zdarzenie(client, tresc).status_code == 500
+
+    # Dziesięć minut po zapłacie to jeszcze nie alarm (ponawianie ma czas), po godzinie — tak.
+    assert _alarm(settings) == []
+    (brak,) = _alarm(settings, za_minut=55)
+    assert (brak.obiekt, brak.rodzaj, brak.zdarzenie) == ("in_alarm_1", "faktura subskrypcji", "evt_alarm_1")
+    assert brak.minut >= 60
+
+    # Kontrola cykliczna: błąd z identyfikatorami Stripe, bez danych osobowych.
+    wynik = asyncio.run(check_przydzialy_platnosci(Settings(database_url=settings.database_url)))
+    assert wynik.ok is True, "płatność sprzed 10 min jeszcze nie alarmuje"
+
+    # Ponowienie (Stripe albo pętla) dopisuje przydział — alarm gaśnie.
+    assert wyslij_zdarzenie(client, tresc).json()["obsluzone"] is True
+    assert _alarm(settings, za_minut=55) == []
+
+
+def test_alarm_doladowanie_bez_przydzialu_i_pominiete_przypadki(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Doładowanie bez wpisu „zakup” też alarmuje; faktura próbna na 0 zł i obce zdarzenia — nie."""
+    import time
+
+    from nexus.kontrole.platnosci import check_przydzialy_platnosci
+
+    sesja = sesja_doladowania(KONTO_KLIENTA, identyfikator="cs_alarm_1")
+    zakup = {**sesja, "created": int(time.time()) - 7200}
+
+    async def awaria(*_argumenty: Any, **_nazwane: Any) -> int:
+        raise RuntimeError("przydział nie przeszedł")
+
+    with monkeypatch.context() as zmiany:
+        zmiany.setattr(kredyty, "przydziel", awaria)
+        doladowanie = zdarzenie("checkout.session.completed", zakup, "evt_alarm_2")
+        assert wyslij_zdarzenie(client, doladowanie).status_code == 500
+    wyslij_zdarzenie(client, start_okresu_probnego())
+    wyslij_zdarzenie(client, faktura_probna())
+    obca = {
+        "id": "in_obca",
+        "object": "invoice",
+        "customer": "cus_obcy",
+        "status": "paid",
+        "amount_paid": 5000,
+    }
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", obca, "evt_obce_1"))
+
+    braki = _alarm(settings)
+    assert [(brak.obiekt, brak.rodzaj) for brak in braki] == [("cs_alarm_1", "doładowanie")]
+    wynik = asyncio.run(check_przydzialy_platnosci(Settings(database_url=settings.database_url)))
+    assert wynik.ok is False and "cs_alarm_1" in wynik.detail and "klient-kasy" not in wynik.detail
