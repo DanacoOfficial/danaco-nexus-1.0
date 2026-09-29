@@ -9,6 +9,7 @@ import { KAMPANIA } from "../../media/katalog";
 import { DZIEDZINY, LICZBA_NARZEDZI } from "../../dane/narzedzia";
 import { ZASTOSOWANIA, type Zastosowanie } from "../../dane/zastosowania";
 import { odtworz } from "../../modules/mozliwosci/odtwarzanie";
+import { ograniczonyRuch } from "../../preferencje";
 import { okruszki, usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Okruszki } from "../ui";
@@ -33,7 +34,8 @@ function Film({ temat, tytul }: { temat: string; tytul: string }) {
 
   useEffect(() => {
     const wideo = element.current;
-    if (!wideo) return;
+    // Nagranie gra w pętli, więc przy ograniczonym ruchu stoi na pierwszej klatce.
+    if (!wideo || ograniczonyRuch()) return;
     if (typeof IntersectionObserver !== "function") {
       odtworz(wideo);
       return;

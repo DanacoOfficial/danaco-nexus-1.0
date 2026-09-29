@@ -4,7 +4,7 @@
 // żeby cokolwiek opowiedzieć: zanim ktoś spojrzy, zostaje ostatnia klatka. Nagranie powstaje
 // ze sceny HTML (`marka/motion/start/kod/instalacja.html`), więc pokaz jest tą samą sceną,
 // tylko rozpisaną na cztery etapy
-// i odgrywaną na żywo: kliknięcie „Zainstaluj aplikację”, okno potwierdzenia przeglądarki,
+// i odgrywaną na żywo: kliknięcie „Pobieram”, okno potwierdzenia przeglądarki,
 // ikona w doku, otwarte okno aplikacji. Jeden obieg trwa 6,4 s (`--pokaz-czas`).
 //
 // Ruch trwa dłużej niż pięć sekund, więc WCAG 2.2.2 wymaga sposobu wstrzymania — stąd
@@ -17,12 +17,7 @@ import { ograniczonyRuch, useWidocznosc } from "../ruch";
 import "./PokazInstalacji.css";
 
 /** Etapy pokazu — podpisy pod sceną, podświetlane razem z ruchem. */
-const ETAPY = [
-  "Kliknięcie „Zainstaluj”",
-  "Potwierdzenie",
-  "Ikona w doku",
-  "Własne okno",
-];
+const ETAPY = ["Klik „Pobieram”", "Potwierdzenie", "Ikona na pasku", "Własne okno"];
 
 /** Znak aplikacji w skali sceny — rozmiar nadaje CSS w jednostkach kadru, nie w pikselach. */
 function Znak() {

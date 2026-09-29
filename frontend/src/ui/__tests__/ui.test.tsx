@@ -384,10 +384,12 @@ describe("AgentStatus", () => {
 
   it("pokazuje krok bieżący, zegar i zatrzymanie", () => {
     const stop = vi.fn();
-    render(<AgentStatus run={praca} onStop={stop} />);
+    // Start liczony tuż przed wyrenderowaniem, a zegar sprawdzany z zapasem kilku sekund:
+    // `praca` powstaje przy wczytaniu pliku, a pod obciążeniem bramki do tego testu mija sekunda.
+    render(<AgentStatus run={{ ...praca, startedAt: new Date().toISOString() }} onStop={stop} />);
     const karta = screen.getByRole("status");
     expect(karta.textContent).toContain("krok 2 z 3");
-    expect(karta.textContent).toContain("00:00");
+    expect(karta.textContent).toMatch(/00:0\d/);
     fireEvent.click(screen.getByRole("button", { name: /Zatrzymaj/ }));
     expect(stop).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("62");

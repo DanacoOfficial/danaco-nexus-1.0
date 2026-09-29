@@ -90,3 +90,17 @@ export function usePwa(): PwaState {
     update: () => void applyUpdate?.(),
   };
 }
+
+/** Strony publiczne (produkt, portal) przyjmują nową wersję same.
+
+ Service worker działa w trybie „prompt”: nowa wersja czeka, aż ktoś ją przyjmie. Aplikacja
+ pokazuje na to pasek „Jest nowa wersja”, ale strona produktu i portal nie mają takiego
+ miejsca — gość oglądał poprzednie wydanie, dopóki nie zamknął wszystkich kart. Tu nic nie
+ trzyma stanu pracy, więc przeładowanie na nową wersję jest bezpieczne. `wlaczona` = false
+ na stronach z formularzami (konto, panel), gdzie przeładowanie zgubiłoby wpisane dane. */
+export function useSamaAktualizacja(wlaczona = true): void {
+  const { updateReady, update } = usePwa();
+  useEffect(() => {
+    if (wlaczona && updateReady) update();
+  }, [wlaczona, updateReady, update]);
+}

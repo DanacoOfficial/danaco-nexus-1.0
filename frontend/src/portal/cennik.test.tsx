@@ -96,10 +96,13 @@ describe("pytanie o cenę w cenniku portalu", () => {
     const odpowiedz = zwykle(screen.getByText(PYTANIE_O_CENE_PORTALU).nextElementSibling?.textContent);
     expect(odpowiedz).toContain("89 zł");
     expect(odpowiedz).toContain("249 zł");
-    const dane = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
-      .map((skrypt) => zwykle(skrypt.textContent))
-      .join("\n");
-    expect(dane).toContain("Osobisty — 89 zł miesięcznie");
+    // Dane strukturalne dopisuje efekt po rysowaniu — pod obciążeniem bramki przychodzą chwilę po kwotach.
+    await waitFor(() => {
+      const dane = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
+        .map((skrypt) => zwykle(skrypt.textContent))
+        .join("\n");
+      expect(dane).toContain("Osobisty — 89 zł miesięcznie");
+    });
     expect(zwykle(document.body.textContent)).not.toContain("2048 MB");
     expect(zwykle(document.body.textContent)).toContain("Plik do 2 GB, w granicach przestrzeni planu");
   });

@@ -1,10 +1,10 @@
-// Sekcje strony produktu: pasek zdań, kroki, funkcje, filmy, prywatność, zaufanie, cennik, pytania, brama.
+// Sekcje strony produktu: kroki, różnice, ruch, filmy, prywatność, zaufanie, cennik, pytania, brama.
 // Treść i zachowanie: landing/LANDING_PAGE_SPEC.md, rozdz. 7.
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronIcon, PlusIcon, ToolIcon } from "../components/icons";
-import { ArrowRightIcon, DocumentIcon, LockIcon, ShieldIcon } from "../shell/icons";
+import { CheckIcon, ChevronIcon, FileIcon, PlusIcon, StopIcon } from "../components/icons";
+import { ArrowRightIcon, DocumentIcon, GlobeIcon, LockIcon, ShieldIcon } from "../shell/icons";
 import {
   FILMY,
   GWARANCJE,
@@ -54,7 +54,9 @@ const DAWNE_NARZEDZIA: Record<string, string> = {
 export function nazwyNarzedzi(opis: string): string {
   const nazwy = opis.split(" · ").map((czesc) => {
     const id = DAWNE_NARZEDZIA[czesc.trim()] ?? czesc.trim();
-    return NAZWY_NARZEDZI.get(id) ?? id;
+    const nazwa = NAZWY_NARZEDZI.get(id) ?? id;
+    // Opis spoza rejestru bywa zapisany małą literą („czytanie odpowiedzi na głos”) — na karcie stoi jak nazwa.
+    return nazwa.charAt(0).toLocaleUpperCase("pl") + nazwa.slice(1);
   });
   return [...new Set(nazwy)].join(" · ");
 }
@@ -62,7 +64,7 @@ import type { CennikPubliczny } from "../platnosci/api";
 import { adresZakupu } from "../rejestracja";
 import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, tlo } from "./uzyj";
-import { kaskada, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
+import { kaskada, ograniczonyRuch, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { DrogaDanych } from "./DrogaDanych";
 import { Licznik } from "./Licznik";
@@ -224,12 +226,15 @@ export function SekcjaRoznice() {
 /** Nagranie z pakietu ruchu: gra tylko w polu widzenia, bez dźwięku, z opisem dla czytnika. */
 function Nagranie({ zrodlo, opis }: { zrodlo: string; opis: string }) {
   const [element, widoczne] = useWidocznosc<HTMLVideoElement>({ ciagla: true });
+  // Przy ograniczonym ruchu nagranie nie rusza samo: stoi pierwsza klatka, a sterowanie
+  // pozwala je puścić świadomie. Treść `main` rysuje się od nowa po zmianie przełącznika.
+  const bezRuchu = ograniczonyRuch();
   useEffect(() => {
     const film = element.current;
-    if (!film) return;
+    if (!film || bezRuchu) return;
     if (widoczne) void film.play().catch(() => undefined);
     else film.pause();
-  }, [widoczne, element]);
+  }, [widoczne, element, bezRuchu]);
   return (
     <video
       ref={element}
@@ -238,7 +243,8 @@ function Nagranie({ zrodlo, opis }: { zrodlo: string; opis: string }) {
       muted
       loop
       playsInline
-      preload="none"
+      controls={bezRuchu}
+      preload={bezRuchu ? "metadata" : "none"}
       aria-label={opis}
     />
   );
@@ -297,7 +303,9 @@ const METRYKA_FILMU = "60 s · lektor PL · napisy PL i EN";
 
 function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => void }) {
   const zajawka = useRef<HTMLVideoElement>(null);
-  useOdtwarzajWWidoku(zajawka);
+  // Zajawka w pętli to ruch dłuższy niż pięć sekund — przy ograniczonym ruchu stoi na plakacie.
+  const bezRuchu = ograniczonyRuch();
+  useOdtwarzajWWidoku(zajawka, [bezRuchu], bezRuchu);
   return (
     // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
     // przycinanie stoi piętro niżej, bo `overflow-hidden` na karcie uciąłby jej cień.
@@ -318,7 +326,7 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
             className="size-full object-cover transition-transform duration-(--duration-slow) ease-(--easing-standard) group-hover:scale-[1.04]"
             src={film.zajawka}
             poster={film.plakat}
-            autoPlay
+            autoPlay={!bezRuchu}
             muted
             loop
             playsInline
@@ -436,7 +444,7 @@ export function SekcjaFilmy() {
 /** Ikony czterech gwarancji prywatności — kolejność jak w `GWARANCJE`. */
 const IKONY_GWARANCJI = [
   <DocumentIcon key="pliki" size={20} />,
-  <ToolIcon key="narzedzia" size={20} />,
+  <GlobeIcon key="serwer-ue" size={20} />,
   <ShieldIcon key="uprawnienia" size={20} />,
   <LockIcon key="logowanie" size={20} />,
 ];
@@ -484,7 +492,7 @@ export function SekcjaZaufanie() {
       <Naglowek
         nad="Zaufanie"
         tytul="Liczby, które sprawdzisz w aplikacji."
-        akapit="Każda liczba niżej pochodzi z działającej usługi. Sprawdzisz ją sam pod /wyprobuj, bez zakładania konta."
+        akapit="Każda liczba niżej pochodzi z działającej usługi. Sprawdzisz ją pod /wyprobuj, bez zakładania konta."
         srodek
       />
       {/* Liczby odliczają się od zera przy wejściu w widok (`Licznik`). */}
@@ -519,10 +527,15 @@ export function SekcjaZaufanie() {
         ))}
       </dl>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        {ZASADY.map(({ tytul, opis }) => (
-          <div key={tytul} className="landing-karta px-6 py-5">
-            <h3 className="font-semibold">{tytul}</h3>
-            <p className="mt-1 text-sm text-muted">{opis}</p>
+        {ZASADY.map(({ tytul, opis }, indeks) => (
+          <div key={tytul} className="landing-karta group flex items-start gap-4 px-6 py-5">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent transition-transform duration-(--duration-base) group-hover:scale-110">
+              {indeks === 0 ? <StopIcon size={18} /> : <FileIcon size={18} />}
+            </span>
+            <span>
+              <h3 className="font-semibold">{tytul}</h3>
+              <p className="mt-1 text-sm text-muted">{opis}</p>
+            </span>
           </div>
         ))}
       </div>
@@ -544,15 +557,13 @@ import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca } from "./PlanyCennika";
 
 /** Cennik — ceny i dostępność bierzemy z serwera, nie z treści strony.
  *
- * Wcześniej karty planów miały wpisane „Cena przy starcie” i przycisk „Powiadom mnie”,
- * więc strona mówiła o niedostępnej sprzedaży także wtedy, gdy ceny już były w Stripe
- * i zakup działał. Teraz kwoty i przyciski pochodzą z `GET /api/platnosci/cennik`;
- * treść strony zostaje przy tym, czego serwer nie zna — dla kogo jest plan i co obejmuje.
- * Gdy sprzedaż jest wyłączona albo serwer nie odpowiada, wracamy do treści statycznej.
+ * Kwoty i przyciski pochodzą z `GET /api/platnosci/cennik`, żeby strona nie mówiła
+ * o niedostępnej sprzedaży, gdy zakup działa; treść strony zostaje przy tym, czego serwer
+ * nie zna — dla kogo jest plan i co obejmuje. Gdy sprzedaż jest wyłączona albo serwer nie
+ * odpowiada, wracamy do treści statycznej.
  *
- * Trzy równe bloki obok siebie niczego nie podpowiadały: plan polecany jest teraz większy
- * i podświetlony, a plan Grupa ma pod kartami kalkulator kosztu dla wybranej liczby osób
- * (`landing/PlanyCennika.tsx`).
+ * Plan polecany jest większy i podświetlony, a plan Grupa ma pod kartami kalkulator kosztu
+ * dla wybranej liczby osób (`landing/PlanyCennika.tsx`) — trzy równe bloki niczego nie podpowiadają.
  */
 export function SekcjaCennik() {
   const [plany, widoczne] = useWidocznosc<HTMLDivElement>();
@@ -585,8 +596,8 @@ export function SekcjaCennik() {
     <Sekcja id="cennik">
       <Naglowek
         nad="Cennik"
-        tytul="Trzy plany. Zaczynasz od 7 dni próbnych."
-        akapit="Wszystkie trzy plany są płatne. Kartę podajesz na początku, a rezygnację składasz w dowolnym dniu okresu próbnego. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
+        tytul="Trzy plany do wyboru."
+        akapit="Plan Osobisty zaczynasz od 7 dni próbnych — kartę podajesz na początku, a zrezygnować możesz w każdym dniu próby. Pro i Grupa rozliczają się co miesiąc od pierwszego dnia. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
         srodek
       />
       <div ref={plany}>
@@ -616,6 +627,19 @@ export function SekcjaCennik() {
       </div>
     </Sekcja>
   );
+}
+
+/** Początek odpowiedzi — zajawka pod tytułem zamkniętego pytania. Bardzo krótkie pierwsze zdanie
+ * („Tak.”, „Nie musisz.”) dostaje następne, żeby zajawka coś mówiła. */
+export function zajawka(odpowiedz: string): string {
+  // Koniec zdania to znak [.!?] przed spacją albo końcem tekstu — kropka w adresie
+  // („danaco-nexus.pl/wyprobuj”) zdania nie kończy.
+  const koniec = /[.!?](?=\s|$)/g;
+  for (const dopasowanie of odpowiedz.matchAll(koniec)) {
+    const kawalek = odpowiedz.slice(0, (dopasowanie.index ?? 0) + 1);
+    if (kawalek.length >= 40) return kawalek;
+  }
+  return odpowiedz;
 }
 
 /** Ile pytań widać od razu; reszta czeka za przyciskiem.
@@ -653,12 +677,12 @@ export function SekcjaPytania() {
     );
   return (
     <Sekcja id="pytania">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
           <Naglowek
             nad="Pytania"
             tytul="Najczęstsze pytania."
-            akapit="Krótkie odpowiedzi o plikach, prywatności, cenach i instalacji — opisują to, co Nexus robi dziś, a nie plany na przyszłość. Jeśli czegoś tu brakuje, sprawdź to sam pod /wyprobuj albo napisz do nas."
+            akapit="Krótkie odpowiedzi o plikach, prywatności, cenach i instalacji — opisują to, co Nexus robi dziś, a nie plany na przyszłość. Jeśli czegoś tu brakuje, sprawdź to pod /wyprobuj albo napisz do nas."
           />
           {przycisk("mt-8 hidden lg:inline-flex")}
           <p className="mt-6 text-sm text-muted">
@@ -668,7 +692,7 @@ export function SekcjaPytania() {
             </a>
           </p>
         </div>
-        <div ref={lista}>
+        <div ref={lista} className="min-w-0">
           <div id="lista-pytan" className="space-y-3">
             {pokazane.map(({ pytanie, odpowiedz }, indeks) => (
               <details
@@ -682,7 +706,12 @@ export function SekcjaPytania() {
                   <span className="w-7 shrink-0 font-heading text-sm font-semibold text-accent tabular-nums">
                     {String(indeks + 1).padStart(2, "0")}
                   </span>
-                  <span className="flex-1">{pytanie}</span>
+                  {/* Pod tytułem pierwsze zdanie odpowiedzi — krótki tytuł nie zostawia pustego pasa do znaku „+”,
+                      a czytający widzi, czego dotyczy odpowiedź, zanim ją otworzy. */}
+                  <span className="min-w-0 flex-1">
+                    <span className="block">{pytanie}</span>
+                    <span className="mt-1 block truncate text-sm font-normal text-muted group-open:hidden">{zajawka(odpowiedz)}</span>
+                  </span>
                   <span className="pytanie-znak grid size-8 shrink-0 place-items-center rounded-full">
                     <PlusIcon size={16} />
                   </span>
@@ -734,6 +763,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
 
 /** Odsyłacze i ikony sekcji używane w nawigacji strony. */
 export const SEKCJE_NAWIGACJI = [
+  { id: "przyklady", etykieta: "Przykłady" },
   { id: "jak-dziala", etykieta: "Jak działa" },
   { id: "funkcje", etykieta: "Funkcje" },
   { id: "prywatnosc", etykieta: "Prywatność" },

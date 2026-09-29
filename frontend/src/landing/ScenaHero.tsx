@@ -1,8 +1,7 @@
 // Scena produktu w hero: nagranie uruchomienia aplikacji z pakietu ruchu.
 //
-// Wcześniej stała tu makieta złożona ręcznie z elementów interfejsu. Pakiet motion ma
-// gotowe nagranie tego samego ekranu — lepiej dopracowane i w ruchu, więc pokazuje
-// produkt, zamiast go opisywać. Makieta zostaje jako zapas: przy ograniczonym ruchu
+// Nagranie z pakietu motion pokazuje prawdziwy ekran w ruchu — produkt, a nie jego opis.
+// Makieta złożona z elementów interfejsu zostaje jako zapas: przy ograniczonym ruchu
 // w systemie i gdy nagranie się nie wczyta.
 //
 // Kliknięcie powiększa scenę na pełny ekran — na stronie produktu makieta bez
@@ -17,18 +16,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon, PauseIcon, PlayIcon } from "../components/icons";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
-import { useOdtwarzajWWidoku } from "../ruch";
+import { ograniczonyRuch, useOdtwarzajWWidoku } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { HeroMock } from "./HeroMock";
 
 const NAGRANIE = "/ruch/start/uruchomienie-komputer-ciemny";
-
-/** Czy system prosi o ograniczenie ruchu. */
-function ograniczonyRuch(): boolean {
-  return typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : false;
-}
 
 export function ScenaHero() {
   const [bezRuchu, setBezRuchu] = useState(true);

@@ -1,9 +1,8 @@
 // Ceny planów na stronie produktu: jedno pobranie publicznego cennika dla sekcji cennika,
 // odpowiedzi „Ile kosztuje…” i jej danych strukturalnych (FAQPage).
 //
-// Odpowiedź o cenie była wpisana w treść strony i długo po starcie sprzedaży mówiła „Ceny
-// podamy przed startem sprzedaży” — także w danych, które czytają wyszukiwarki i asystenci AI.
-// Kwoty biorą się teraz z `GET /api/platnosci/cennik`, jak w sekcji cennika.
+// Kwoty biorą się z `GET /api/platnosci/cennik`, jak w sekcji cennika — odpowiedź wpisana w treść
+// strony rozjeżdżałaby się z kasą, także w danych, które czytają wyszukiwarki i asystenci AI.
 
 import { useEffect, useState } from "react";
 

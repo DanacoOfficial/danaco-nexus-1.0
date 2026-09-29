@@ -2,10 +2,10 @@
 // Treść: landing/LANDING_PAGE_SPEC.md, rozdz. 7.9.
 
 import { useEffect, useState, type ComponentType } from "react";
-import { InstallIcon, ShareIcon } from "../components/icons";
+import { CloudIcon, InstallIcon, ShareIcon } from "../components/icons";
 import { isIos, isStandalone, usePwa } from "../pwa";
 import { kaskada, PrzejscieWidoku, useWidocznosc, ZnakRuchu } from "../ruch";
-import { PhoneIcon, WindowsIcon, type IconProps } from "../shell/icons";
+import { DevicesIcon, GlobeIcon, PhoneIcon, WindowsIcon, type IconProps } from "../shell/icons";
 import { SCIEZKA } from "../shell/route";
 import { PokazInstalacji } from "./PokazInstalacji";
 import { Naglowek, Sekcja } from "./sekcje";
@@ -38,6 +38,25 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
   },
 };
 
+/** Trzy rzeczy, które warto wiedzieć po krokach instalacji. */
+const ZALETY_INSTALACJI: { tytul: string; opis: string; ikona: ComponentType<IconProps> }[] = [
+  {
+    tytul: "Jedna wersja",
+    opis: "Cała praca dzieje się po stronie usługi — okno na urządzeniu jest tylko wejściem.",
+    ikona: CloudIcon,
+  },
+  {
+    tytul: "Ta sama przestrzeń wszędzie",
+    opis: "Telefon, tablet i komputer otwierają te same rozmowy i pliki.",
+    ikona: DevicesIcon,
+  },
+  {
+    tytul: "Działa też w przeglądarce",
+    opis: "Bez instalacji aplikacja otwiera się w zwykłej karcie przeglądarki.",
+    ikona: GlobeIcon,
+  },
+];
+
 /** Platforma gościa — wybiera zakładkę startową. */
 function platformaGoscia(): Platforma {
   if (isIos()) return "ios";
@@ -68,18 +87,10 @@ function MomentInstalacji() {
  */
 export function PrzyciskInstalacji({ rozmiar = "duzy" }: { rozmiar?: "duzy" | "maly" }) {
   const pwa = usePwa();
-  // W pasku (`maly`) pełna nazwa łamała się na dwa wiersze przy szerokości telefonu
-  // i rozpychała nagłówek. Na wąskim ekranie zostaje samo „Zainstaluj”; pełne wezwanie
-  // i tak stoi w hero kilka centymetrów niżej.
+  // W pasku (`maly`) przycisk jest niższy i nie łamie się — jedno słowo mieści się także na telefonie.
   const maly = rozmiar === "maly";
   const wymiar = maly ? "h-9 shrink-0 whitespace-nowrap px-4 text-sm" : "h-12 w-full px-6 sm:w-auto";
-  const nazwa = maly ? (
-    <>
-      Pobieram
-    </>
-  ) : (
-    "Pobieram"
-  );
+  const nazwa = "Pobieram";
 
   if (isStandalone()) {
     return (
@@ -105,27 +116,27 @@ export function PrzyciskInstalacji({ rozmiar = "duzy" }: { rozmiar?: "duzy" | "m
 export function InstallSection() {
   const [platforma, setPlatforma] = useState<Platforma>("windows");
   const [kroki, widoczne] = useWidocznosc<HTMLOListElement>();
+  const [zalety, zaletyWidoczne] = useWidocznosc<HTMLUListElement>();
 
   useEffect(() => setPlatforma(platformaGoscia()), []);
 
   const wybrana = KROKI[platforma];
   return (
     <Sekcja id="instalacja">
-      {/* Dwie kolumny na pełną szerokość pasma: po lewej nagłówek, system i kroki, po prawej
-        pokaz instalacji — sekcja trzyma szerokość paska jak reszta strony. Na telefonie pokaz
-        wchodzi zaraz pod nagłówek — widać, o czym mowa, zanim przyjdą kroki. */}
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-10">
-        <Naglowek
-          nad="Instalacja"
-          tytul="Instalacja w kilka sekund, z przeglądarki."
-          akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje samo okno — z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze."
-        />
-
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+      {/* Nagłówek na całą szerokość pasma, pod nim dwie kolumny: system i kroki po lewej, pokaz
+        instalacji po prawej, wyśrodkowane względem siebie. Na telefonie pokaz wchodzi zaraz pod
+        nagłówek — widać, o czym mowa, zanim przyjdą kroki. */}
+      <Naglowek
+        nad="Instalacja"
+        tytul="Instalacja w kilka sekund, z przeglądarki."
+        akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje samo okno — z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze."
+      />
+      <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
+        <div className="min-w-0 lg:order-2">
           <PokazInstalacji />
         </div>
 
-        <div className="lg:col-start-1 lg:row-start-2">
+        <div className="min-w-0 lg:order-1">
           {/* Na telefonie trzy zakładki nie mieszczą się w jednym wierszu: „iPhone i iPad”
             łamało się na dwie linijki i odrywało od swojej ikony. Etykiety zostają więc
             w całości, a sam wiersz zawija się na kolejną linijkę — przewijanie w bok ucinało
@@ -183,18 +194,32 @@ export function InstallSection() {
         </div>
       </div>
 
-      {/* Jedna instalacja. Wcześniej strona proponowała jeszcze APK, instalator Windows
-          i rozszerzenie — trzy pobrania, z których każde wyglądało na osobny produkt,
-          a praca i tak odbywa się po stronie usługi. Pakiety dla urządzeń wracają wtedy,
-          gdy będą miały własne utrzymanie i aktualizacje. */}
-      <p className="mt-14 rounded-xl border border-line bg-raised/40 px-6 py-5 text-sm leading-relaxed text-muted md:px-8">
-        To wszystko. Nexus ma jedną wersję: cała praca dzieje się po stronie usługi, a okno na Twoim
-        urządzeniu otwiera tę samą przestrzeń na telefonie, tablecie i komputerze. Instalacja jest
-        wygodą, nie warunkiem —{" "}
+      {/* Jedna instalacja, jedna przestrzeń: pakiety dla urządzeń (APK, instalator, rozszerzenie)
+          wyglądałyby na osobne produkty, a praca i tak odbywa się po stronie usługi. */}
+      <ul ref={zalety} className="mt-14 grid gap-4 md:grid-cols-3">
+        {ZALETY_INSTALACJI.map(({ tytul, opis, ikona: Ikona }, indeks) => (
+          <li
+            key={tytul}
+            className="landing-karta karta-akcji ui-ujawnij flex gap-4 p-5"
+            data-widoczny={zaletyWidoczne ? "true" : "false"}
+            style={kaskada(indeks)}
+          >
+            <span className="karta-akcji-kropka karta-akcji-znak grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+              <Ikona size={19} />
+            </span>
+            <span>
+              <span className="karta-akcji-tytul block font-heading font-semibold">{tytul}</span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted">{opis}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-center text-sm text-muted">
+        Instalacja jest wygodą, nie warunkiem —{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          pod /wyprobuj
+          wejdź na /wyprobuj
         </a>{" "}
-        ta sama aplikacja otwiera się w karcie przeglądarki, bez konta.
+        i pracuj w karcie przeglądarki, bez konta.
       </p>
     </Sekcja>
   );

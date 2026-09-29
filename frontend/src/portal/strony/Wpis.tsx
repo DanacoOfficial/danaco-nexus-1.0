@@ -84,7 +84,7 @@ export function Wpis({
   if (zasob.blad || !pozycja) {
     return (
       <div className="min-h-[32rem] pt-8">
-        <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg">
+        <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
           Nie znaleziono treści
         </h1>
         <p className="mt-4 text-muted">{zasob.blad || "Tej pozycji nie ma pod tym adresem — mogła zmienić nazwę albo zostać wycofana."}</p>
@@ -107,7 +107,7 @@ export function Wpis({
         ]}
       />
       <header className="mt-4">
-        <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg sm:text-4xl">
+        <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none sm:text-4xl">
           {pozycja.title}
         </h1>
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-subtle">

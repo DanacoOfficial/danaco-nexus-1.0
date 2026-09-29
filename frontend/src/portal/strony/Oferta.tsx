@@ -13,7 +13,7 @@ const GRANICE = [
   "Własnej domeny Nexus nie podpina. Opublikowana strona stoi pod adresem Nexusa, w postaci /s/nazwa-strony/.",
   "Nexus pracuje przez internet: okno otworzy się bez połączenia, ale zadania wykonuje serwer.",
   "Treść polecenia i dołączone pliki trafiają do modelu, który prowadzi rozmowę.",
-  "Wysłanie wiadomości, usunięcie wydarzenia i publikację strony zatwierdzasz sam.",
+  "Wysłanie wiadomości, usunięcie wydarzenia i publikację strony zatwierdzasz samodzielnie.",
 ];
 
 export function Oferta() {

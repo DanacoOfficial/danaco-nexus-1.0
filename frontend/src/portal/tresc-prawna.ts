@@ -234,7 +234,7 @@ Masz też prawo wnieść skargę do Prezesa Urzędu Ochrony Danych Osobowych, ul
       id: "bezpieczenstwo",
       tytul: "10. Jak chronimy dane",
       tresc: `- Hasło Twojego konta zapisujemy wyłącznie jako skrót algorytmem Argon2. Nie trzymamy go w postaci jawnej i nie jesteśmy w stanie go odczytać — przy logowaniu porównujemy same skróty.
-- Inaczej jest z hasłem do skrzynki pocztowej, którą podłączasz sam. Musi zostać w postaci czytelnej, bo serwer loguje się nim w Twoim imieniu przy każdym sprawdzeniu i wysłaniu wiadomości. Leży w pliku na serwerze dostępnym wyłącznie dla konta usługi, osobnym dla każdego konta użytkownika. Usuniesz je, kasując konto poczty w module Poczta. Tak samo przechowywane jest hasło aplikacji do chmury osobistej.
+- Inaczej jest z hasłem do skrzynki pocztowej, którą podłączasz samodzielnie. Musi zostać w postaci czytelnej, bo serwer loguje się nim w Twoim imieniu przy każdym sprawdzeniu i wysłaniu wiadomości. Leży w pliku na serwerze dostępnym wyłącznie dla konta usługi, osobnym dla każdego konta użytkownika. Usuniesz je, kasując konto poczty w module Poczta. Tak samo przechowywane jest hasło aplikacji do chmury osobistej.
 - Ciasteczko sesji ma flagi \`HttpOnly\` i \`SameSite=Lax\`. Flagę \`Secure\` włącza ustawienie serwera \`NEXUS_COOKIE_SECURE\`, domyślnie włączone; nie zależy ona od tego, czy dane połączenie jest szyfrowane. W bazie leży wyłącznie skrót tokenu, nie sam token.
 - Połączenie z serwerem idzie przez HTTPS.
 - Liczba prób logowania, odzyskiwania hasła, wysyłki formularza kontaktu i usunięcia konta jest ograniczona w czasie.

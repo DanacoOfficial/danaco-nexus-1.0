@@ -13,31 +13,6 @@ export const HERO_FAKTY = [
   "Windows, Android, iPhone",
 ];
 
-/** Pasek „Powiedz to własnymi słowami” — dwa tory przesuwające się w przeciwne strony. */
-export const ZDANIA_TOR_1 = [
-  "Odśwież zdjęcie babci",
-  "Przeczytaj Zosi bajkę o smoku",
-  "Streść umowę najmu",
-  "Zaplanuj sobotę w Kazimierzu",
-  "Przepisz 300 faktur ze skanów",
-  "Ułóż obiad z tego, co w lodówce",
-  "Zrób notatkę z zebrania",
-  "Odpowiedz na wiadomość od księgowej",
-  "Przetłumacz instrukcję z niemieckiego",
-];
-
-export const ZDANIA_TOR_2 = [
-  "Znajdź gwarancję na pralkę",
-  "Powiększ zdjęcie z gór do 50 × 70 cm",
-  "Napisz pismo do wspólnoty",
-  "Zmniejsz 312 zdjęć z wakacji",
-  "Wypisz terminy z pisma z urzędu",
-  "Zaprojektuj logo i wizytówkę",
-  "Zrób kartkę na 80. urodziny",
-  "Wytnij tło z tego zdjęcia",
-  "Wpisz wizytę u dentysty do kalendarza",
-];
-
 export interface Krok {
   numer: string;
   tytul: string;
@@ -167,7 +142,7 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "praca",
     naglowek: "Sięga do Twojego komputera.",
-    opis: "Znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna. Połączenie z komputerem włączasz sam, a polecenie, które coś zmienia, czeka na Twoją zgodę.",
+    opis: "Znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna. Połączenie z komputerem włączasz samodzielnie, a polecenie, które coś zmienia, czeka na Twoją zgodę.",
     narzedzia: "pc_find_files · pc_info · pc_screenshot · pc_powershell",
   },
   {
@@ -185,7 +160,7 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "zycie",
     naglowek: "Strona dla klubu. Adres jeszcze tego dnia.",
-    opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz sam, a strona staje pod adresem /s/nazwa-strony/.",
+    opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz samodzielnie, a strona staje pod adresem /s/nazwa-strony/.",
     narzedzia: "site_write_file · site_save_version · site_publish",
   },
 ];
@@ -326,8 +301,8 @@ export const LICZBY = [
   { liczba: String(LICZBA_PROGRAMOW), podpis: "programów serwera do pracy agenta" },
   { liczba: "2 GB", podpis: "największy plik" },
   { liczba: "6 h", podpis: "najdłuższe zadanie badawcze" },
-  // Wcześniej stała tu liczba głosów czytających. Katalog głosów pobiera się z usługi mowy
-  // i zmienia bez naszego udziału, więc liczba na stronie rozjeżdżała się z aplikacją.
+  // Bez liczby głosów czytających: katalog głosów pobiera się z usługi mowy i zmienia bez
+  // naszego udziału, więc liczba na stronie rozjeżdżałaby się z aplikacją.
   { liczba: "15", podpis: "modułów w aplikacji" },
 ];
 
@@ -360,8 +335,8 @@ export const ZASADY = [
   { tytul: "Wyniki w otwartych formatach", opis: "PDF, DOCX, TXT, XLSX i archiwum ZIP — otwierasz je, czym chcesz." },
 ];
 
-// Pasek faktów pod liczbami. Wcześniej stały tu nazwy silników i modeli, których czytelnik
-// nie ma jak sprawdzić i które nie mówią mu nic o jego własnej pracy.
+// Pasek faktów pod liczbami: to, co czytelnik może sprawdzić i co dotyczy jego pracy —
+// bez nazw silników i modeli, które nic mu nie mówią.
 export const TECHNOLOGIE = [
   "Serwer w UE",
   "Połączenie HTTPS",
@@ -394,7 +369,7 @@ export const PLANY: Plan[] = [
     znacznik: "7 dni próbnych",
     dostepny: true,
     dlaKogo: "Twój asystent do pism, skanów, zdjęć i nagrań. Mówisz, co ma powstać, a odbierasz gotowy plik.",
-    cena: "Cena przy starcie",
+    cena: "Cena w pełnym cenniku",
     przycisk: "Pobieram",
     zawartosc: [
       "Rozmowa pisana i głosowa z Nexusem",
@@ -404,8 +379,9 @@ export const PLANY: Plan[] = [
       "Cztery zadania naraz",
       // Przestrzeń konta jest jedna i wspólna (`plany.py`: „wspólna dla plików rozmów,
       // chmury osobistej i skrzynek”). „Chmura — 1 GB” czytało się tak, jakby pliki
-      // rozmów miały osobny zapas.
-      "1 GB wspólnej przestrzeni na pliki, pocztę i chmurę",
+      // rozmów miały osobny zapas. Poczta podłączona przez IMAP zostaje u dostawcy i tej
+      // przestrzeni nie zajmuje — tak samo mówi portal (`portal/tresc.ts`).
+      "1 GB wspólnej przestrzeni na pliki i chmurę; poczta zostaje u Twojego dostawcy",
       "Adres e-mail @nexus.mail.pl — w przygotowaniu",
       "Aplikacja na komputer i telefon",
     ],
@@ -416,7 +392,7 @@ export const PLANY: Plan[] = [
     znacznik: "Dostępny",
     dostepny: true,
     dlaKogo: "Dla osób, które pracują z Nexusem codziennie: więcej zadań naraz, wersje plików i synchronizacja z urządzeniami.",
-    cena: "Cena z serwera",
+    cena: "Cena w pełnym cenniku",
     przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Osobistego",
@@ -424,7 +400,7 @@ export const PLANY: Plan[] = [
       "Pięciokrotnie większy zakres pracy",
       "Wersje plików — wracasz do wczorajszej wersji dokumentu",
       "Synchronizacja z komputerem i telefonem",
-      "2 GB wspólnej przestrzeni na pliki, pocztę i chmurę",
+      "2 GB wspólnej przestrzeni na pliki i chmurę; poczta zostaje u Twojego dostawcy",
       // Zamiast „automatyzacji według harmonogramu”: katalog planów takiej pozycji nie zna
       // (`platnosci/uprawnienia.py` — „automatyzacje nie mają jeszcze modułu”), a karta
       // planu na stronie sprzedażowej nie może obiecywać czegoś, czego produkt nie robi.
@@ -441,7 +417,7 @@ export const PLANY: Plan[] = [
     znacznik: "Dostępny",
     dostepny: true,
     dlaKogo: "Dla rodziny, wspólników albo małego zespołu. Każdy ma własne konto, a zakres pracy jest wspólny.",
-    cena: "Cena z serwera",
+    cena: "Cena w pełnym cenniku",
     przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Pro",
@@ -557,12 +533,12 @@ export const PYTANIA = [
   {
     pytanie: "Co Nexus może zrobić na moim komputerze?",
     odpowiedz:
-      "Tyle, ile mu pozwolisz — i dopiero wtedy, gdy sam włączysz połączenie z komputerem. Agent znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które zmienia system, wstrzymuje się i czeka na Twoją zgodę. Dopóki połączenia nie włączysz, Twój komputer pozostaje poza zasięgiem.",
+      "Tyle, ile mu pozwolisz — i dopiero wtedy, gdy włączysz połączenie z komputerem. Agent znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które zmienia system, wstrzymuje się i czeka na Twoją zgodę. Dopóki połączenia nie włączysz, Twój komputer pozostaje poza zasięgiem.",
   },
   {
     pytanie: "Czy Nexus zbuduje stronę internetową?",
     odpowiedz:
-      "Tak. Opisujesz, co ma być na stronie, i oglądasz szkic na żywo w module Strony. Każda wersja zostaje zapisana, więc wrócisz do poprzedniej. Publikację zatwierdzasz sam — agent może o nią tylko poprosić. Strona staje pod adresem /s/nazwa-strony/; własnej domeny Nexus nie podpina.",
+      "Tak. Opisujesz, co ma być na stronie, i oglądasz szkic na żywo w module Strony. Każda wersja zostaje zapisana, więc wrócisz do poprzedniej. Publikację zatwierdzasz samodzielnie — agent może o nią tylko poprosić. Strona staje pod adresem /s/nazwa-strony/; własnej domeny Nexus nie podpina.",
   },
   {
     pytanie: "Czy mogę mówić do Nexusa po polsku?",

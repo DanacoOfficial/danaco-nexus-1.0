@@ -6,8 +6,9 @@
 // oglądaniem tego samego kształtu. Nazwy kroków pochodzą z kart grupy (`nazwyNarzedzi`), więc
 // animacja pokazuje wyłącznie narzędzia, o których karta już mówi.
 
-import { useEffect, useState } from "react";
-import { CheckIcon, DownloadIcon } from "../components/icons";
+import { useEffect, useState, type ReactNode } from "react";
+import { CheckIcon, DownloadIcon, FileIcon, Logo, MicIcon } from "../components/icons";
+import { DocumentIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon } from "../shell/icons";
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { kaskada, ograniczonyRuch, useWidocznosc } from "../ruch";
 import { GRUPY_FUNKCJI, kartyBezGrupy, kartyGrupy, type GrupaFunkcji } from "./grupyFunkcji";
@@ -21,6 +22,17 @@ const BARWA_ZYCIE = "var(--color-brand-apricot)";
 const BARWA_PRACA = "var(--color-brand-sky)";
 
 const barwa = (rodzaj: Karta["rodzaj"]) => (rodzaj === "zycie" ? BARWA_ZYCIE : BARWA_PRACA);
+
+/** Ikona tematu grupy — ta sama na kartach grupy i w panelu obok nich. */
+const IKONY_GRUP: Record<string, (rozmiar: number) => ReactNode> = {
+  papiery: (r) => <DocumentIcon size={r} />,
+  zdjecia: (r) => <ImageIcon size={r} />,
+  grafika: (r) => <LayoutIcon size={r} />,
+  glos: (r) => <MicIcon size={r} />,
+  wiedza: (r) => <SearchIcon size={r} />,
+  poczta: (r) => <MailIcon size={r} />,
+};
+const ikonaGrupy = (id: string, rozmiar: number) => (IKONY_GRUP[id] ?? IKONY_GRUP.papiery)(rozmiar);
 
 /** Najwyżej cztery kroki w karcie pracy — dłuższa lista nie mieści się w jednym spojrzeniu. */
 const NAJWIECEJ_KROKOW = 4;
@@ -78,7 +90,11 @@ function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: stri
       >
         {grupa.zlecenie}
       </p>
-      <ul className="mt-5 space-y-2.5">
+      <p className="mt-5 flex items-center gap-2.5 text-sm font-semibold">
+        <Logo size={22} />
+        {gotowe ? "Gotowe." : "Nexus pracuje…"}
+      </p>
+      <ul className="mt-3 space-y-2.5 pl-8">
         {kroki.map((krok, indeks) => {
           const stan = faza > indeks + 1 ? "gotowy" : faza === indeks + 1 ? "trwa" : "czeka";
           return (
@@ -101,38 +117,70 @@ function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: stri
           );
         })}
       </ul>
-      <p
-        className="funkcje-wynik mt-5 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs text-fg"
-        style={{ borderColor: akcent, background: `color-mix(in srgb, ${akcent} 14%, transparent)` }}
+      <div
+        className="funkcje-wynik mt-4 ml-8 flex items-center gap-3 rounded-xl border px-3.5 py-2.5"
+        style={{ borderColor: `color-mix(in srgb, ${akcent} 55%, transparent)`, background: `color-mix(in srgb, ${akcent} 10%, transparent)` }}
         data-gotowe={gotowe ? "true" : "false"}
       >
-        <DownloadIcon size={14} />
-        {grupa.wynik}
-      </p>
+        <span
+          className="grid size-8 shrink-0 place-items-center rounded-lg"
+          style={{ color: akcent, background: `color-mix(in srgb, ${akcent} 18%, transparent)` }}
+        >
+          <FileIcon size={16} />
+        </span>
+        <span className="min-w-0 flex-1 text-sm font-medium text-fg">{grupa.wynik}</span>
+        <DownloadIcon size={15} style={{ color: akcent }} />
+      </div>
     </div>
   );
 }
 
-function KartaFunkcji({ karta, szeroka, indeks, widoczne }: { karta: Karta; szeroka: boolean; indeks: number; widoczne: boolean }) {
+function KartaFunkcji({
+  karta,
+  grupa,
+  szeroka,
+  indeks,
+  widoczne,
+}: {
+  karta: Karta;
+  grupa: GrupaFunkcji;
+  szeroka: boolean;
+  indeks: number;
+  widoczne: boolean;
+}) {
+  const akcent = barwa(karta.rodzaj);
+  const narzedzia = nazwyNarzedzi(karta.narzedzia).split(" · ");
   return (
     <article
       className={`landing-karta karta-akcji ui-ujawnij flex flex-col p-6 ${szeroka ? "sm:col-span-2" : ""}`}
       data-widoczny={widoczne ? "true" : "false"}
-      style={{ ...kaskada(indeks + 1), "--akcent": barwa(karta.rodzaj) } as React.CSSProperties}
+      style={{ ...kaskada(indeks + 1), "--akcent": akcent } as React.CSSProperties}
     >
-      {/* Kropka niesie całą informację o rodzaju karty, więc musi mieć nazwę dla
-          czytnika ekranu. Samo `aria-label` na `span` bez roli jest jednak zakazane
-          (ARIA in HTML) i narzędzia zgłaszają to jako błąd — rolę `img` atrybut ma
-          dozwoloną i dokładnie o to tu chodzi: znak graficzny z podpisem. */}
-      <span
-        role="img"
-        className="karta-akcji-kropka size-2.5 rounded-full"
-        style={{ background: barwa(karta.rodzaj) }}
-        aria-label={karta.rodzaj === "zycie" ? "Życie" : "Praca"}
-      />
-      <h4 className="karta-akcji-tytul mt-4 font-heading text-xl font-bold tracking-tight text-balance">{karta.naglowek}</h4>
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className="karta-akcji-kropka karta-akcji-znak grid size-10 place-items-center rounded-xl"
+          style={{ color: akcent, background: `color-mix(in srgb, ${akcent} 14%, transparent)` }}
+          aria-hidden="true"
+        >
+          {ikonaGrupy(grupa.id, 20)}
+        </span>
+        {/* Rodzaj karty podany słowem, nie samą barwą kropki — barwa nie może być jedynym nośnikiem informacji. */}
+        <span
+          className="rounded-full px-2.5 py-1 text-xs font-semibold"
+          style={{ color: akcent, background: `color-mix(in srgb, ${akcent} 12%, transparent)` }}
+        >
+          {karta.rodzaj === "zycie" ? "Życie" : "Praca"}
+        </span>
+      </div>
+      <h4 className="karta-akcji-tytul mt-5 font-heading text-xl font-bold tracking-tight text-balance">{karta.naglowek}</h4>
       <p className="mt-2.5 leading-relaxed text-muted">{karta.opis}</p>
-      <p className="mt-auto pt-5 font-mono text-xs text-subtle">{nazwyNarzedzi(karta.narzedzia)}</p>
+      <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Narzędzia">
+        {narzedzia.map((narzedzie) => (
+          <li key={narzedzie} className="funkcje-narzedzie rounded-full border border-line px-2.5 py-1 text-xs text-muted">
+            {narzedzie}
+          </li>
+        ))}
+      </ul>
     </article>
   );
 }
@@ -157,6 +205,13 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
         data-strona={prawa ? "prawa" : "lewa"}
       >
         <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.08em] uppercase" style={{ color: akcent }}>
+          <span
+            className="grid size-8 place-items-center rounded-lg"
+            style={{ background: `color-mix(in srgb, ${akcent} 14%, transparent)` }}
+            aria-hidden="true"
+          >
+            {ikonaGrupy(grupa.id, 16)}
+          </span>
           <span className="font-mono">{String(indeks + 1).padStart(2, "0")}</span>
           <span className="h-px w-8" style={{ background: akcent }} />
           {grupa.nad}
@@ -167,11 +222,12 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
         <p className="mt-3 leading-relaxed text-muted text-pretty">{grupa.komunikat}</p>
         <KartaPracy grupa={grupa} kroki={kroki} akcent={akcent} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+      <div className="grid items-start gap-4 sm:grid-cols-2 lg:col-span-7">
         {karty.map((karta, pozycja) => (
           <KartaFunkcji
             key={karta.naglowek}
             karta={karta}
+            grupa={grupa}
             // Nieparzysta liczba kart: pierwsza bierze cały rząd, reszta idzie parami.
             szeroka={karty.length % 2 === 1 && pozycja === 0}
             indeks={pozycja}

@@ -8,6 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DZIEDZINY, LICZBA_NARZEDZI, type Narzedzie } from "../../dane/narzedzia";
 import { odtworz } from "../../modules/mozliwosci/odtwarzanie";
+import { ograniczonyRuch } from "../../preferencje";
 import { nagranieNarzedzia } from "../../modules/mozliwosci/ruch";
 import { okruszki, usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
@@ -26,7 +27,8 @@ function Nagranie({ id }: { id: string }) {
   // Osiem sekcji odtwarzanych naraz kosztowałoby pasmo i baterię bez żadnego pożytku.
   useEffect(() => {
     const wideo = element.current;
-    if (!wideo) return;
+    // Nagranie gra w pętli, więc przy ograniczonym ruchu stoi na pierwszej klatce.
+    if (!wideo || ograniczonyRuch()) return;
     if (typeof IntersectionObserver !== "function") {
       odtworz(wideo);
       return;

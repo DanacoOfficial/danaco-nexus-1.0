@@ -16,7 +16,9 @@ import {
   type CennikPubliczny,
   type PlanInfo,
 } from "../../platnosci/api";
+import { CheckIcon, SparkIcon } from "../../components/icons";
 import { ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
+import { PLAN_POLECANY } from "../../landing/PlanyCennika";
 import { adresZakupu } from "../../rejestracja";
 import { okruszki, usePozycjonowanie } from "../seo";
 import { PYTANIA, PYTANIE_O_CENE_PORTALU } from "../tresc";
@@ -184,11 +186,28 @@ export function Cennik() {
           {cennik.plany.map((plan) => {
             const dostepny = plan.do_kupienia.miesiac || plan.do_kupienia.rok;
             const doladowania = wyliczenieKwot(cennik.doladowania_gr ?? [], cennik.waluta);
+            // Plan polecany wyróżniony jak na stronie produktu — trzy równe bloki niczego nie podpowiadają.
+            const polecany = plan.kod === PLAN_POLECANY;
             return (
               <li key={plan.kod}>
-                <Karta className="flex h-full flex-col gap-4">
+                <Karta
+                  className={`flex h-full flex-col gap-4 ${
+                    polecany ? "border-accent/60 shadow-(--shadow-glow-ai) ring-1 ring-accent/30" : ""
+                  }`}
+                >
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-heading text-xl font-semibold text-fg">{plan.nazwa}</h2>
+                    <h2 className="flex items-center gap-2 font-heading text-xl font-semibold text-fg">
+                      {plan.nazwa}
+                      {polecany && (
+                        // Ten sam znacznik co na stronie produktu: odblask i iskra (`landing/sekcje-dolne.css`).
+                        <span className="plan-znacznik-polecany relative inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white">
+                          <span className="plan-znacznik-iskra inline-flex" aria-hidden="true">
+                            <SparkIcon size={12} />
+                          </span>
+                          Polecany
+                        </span>
+                      )}
+                    </h2>
                     <Znacznik
                       tekst={dostepny ? "Dostępny" : "Wkrótce"}
                       ton={dostepny ? "dostepny" : "cichy"}
@@ -199,9 +218,7 @@ export function Cennik() {
                   <ul className="flex flex-col gap-1.5 text-sm text-muted">
                     {plan.zawartosc.map((element) => (
                       <li key={element} className="flex gap-2">
-                        <span aria-hidden="true" className="text-accent">
-                          •
-                        </span>
+                        <CheckIcon size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
                         {element}
                       </li>
                     ))}

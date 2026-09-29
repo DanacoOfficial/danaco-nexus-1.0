@@ -595,27 +595,18 @@
   .landing-karta:focus-within::after {
     opacity: 1;
   }
-  /* Pasek zdań: dwa tory w przeciwnych kierunkach.
-     Zatrzymują się pod kursorem, przy fokusie i na żądanie; zatrzymanie poza kadrem
-     (`[data-widoczny="false"]`) stoi w `ruch/wejscia.css` razem z resztą reguł widoczności.
 
-     Przycisk jest tu warunkiem dostępności: ruch leci w kółko, więc trwa dłużej niż pięć
-     sekund i WCAG 2.2.2 wymaga sposobu wstrzymania go. Samo `:hover`/`:focus-within` nie
-     wystarcza — kapsuły są zwykłymi `<span>`, więc fokus nigdy do toru nie wchodzi
-     i klawiatura nie miała czym zatrzymać. */
-  .pasek-tor {
-    animation: przesuw var(--czas, calc(var(--duration-ambient) * 30)) var(--easing-linear) infinite;
-    animation-direction: var(--kierunek, normal);
+  /* Stopki strony produktu i portalu: odsyłacz z kreską, która rośnie od lewej przy najechaniu. */
+  .stopka-odsylacz {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+    transition:
+      color var(--duration-fast) var(--easing-standard),
+      background-size var(--duration-base) var(--easing-standard);
   }
-  .pasek-tor:hover,
-  .pasek-tor:focus-within,
-  [data-pasek-wstrzymany="true"] .pasek-tor {
-    animation-play-state: paused;
-  }
-  @keyframes przesuw {
-    to {
-      transform: translateX(-50%);
-    }
+  .stopka-odsylacz:hover,
+  .stopka-odsylacz:focus-visible {
+    color: var(--fg);
+    background-size: 100% 1px;
   }
 
   /* Pasek nieokreślonego postępu (zakładanie konta próbnego). */

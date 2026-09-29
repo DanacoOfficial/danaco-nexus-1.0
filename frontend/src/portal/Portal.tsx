@@ -8,11 +8,13 @@ import { PASMO } from "../ui/pasmo";
 import { Logotype, Mark } from "../components/icons";
 import { SCIEZKA } from "../shell/route";
 import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
-import { SPRZEDAWCA, wierszRejestrowy } from "./sprzedawca";
+import { SPRZEDAWCA } from "./sprzedawca";
 import { usePozycjonowanie } from "./seo";
+import { useSamaAktualizacja } from "../pwa";
 import { czyAktywna, czyPortal, parsujTrase, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
 import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
 import { useTypografia } from "../typografia";
+import { useReducedMotion } from "../ui/useReducedMotion";
 
 const Glowna = lazy(() => import("./strony/Glowna").then((m) => ({ default: m.Glowna })));
 const Oferta = lazy(() => import("./strony/Oferta").then((m) => ({ default: m.Oferta })));
@@ -121,7 +123,7 @@ function Nieznana({ adres }: { adres: string }) {
   });
   return (
     <div className="py-16">
-      <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg">
+      <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
         Nie znaleziono strony
       </h1>
       <p className="mt-4 max-w-2xl text-muted">
@@ -165,11 +167,16 @@ function MapaPortalu({
       <div className="mt-6 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {MAPA_PORTALU.map((grupa) => (
           <div key={grupa.tytul}>
-            <h3 className="text-sm font-semibold text-fg">{grupa.tytul}</h3>
-            <ul className="mt-3 flex flex-col gap-2">
+            {/* Nagłówek kolumny odróżnia się od odsyłaczy tak samo jak w stopce strony produktu:
+                wersaliki, akcent i kreska. */}
+            <h3 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-fg uppercase">
+              <span aria-hidden="true" className="h-3.5 w-1 rounded-full bg-accent" />
+              {grupa.tytul}
+            </h3>
+            <ul className="mt-4 flex flex-col gap-2.5">
               {grupa.pozycje.map((pozycja) => (
                 <li key={pozycja.adres}>
-                  <Odsylacz adres={pozycja.adres} className="text-sm text-muted hover:text-fg">
+                  <Odsylacz adres={pozycja.adres} className="stopka-odsylacz pb-0.5 text-sm text-muted hover:text-fg">
                     {pozycja.nazwa}
                   </Odsylacz>
                 </li>
@@ -288,13 +295,11 @@ function Stopka() {
         boczne, więc obramowanie na nim samym wychodziło poza tekst z obu stron. */}
       <div className={PASMO}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-sm text-subtle">
-          {/* Dane sprzedawcy na każdej stronie portalu, także pod cennikiem (portal/sprzedawca.ts). */}
-          <div>
-            <p>
-              © {new Date().getFullYear()} {SPRZEDAWCA.nazwa}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed">{wierszRejestrowy()}</p>
-          </div>
+          {/* Stopka jak na stronie produktu: nazwa spółki bez oznaczeń rejestrowych — to strona
+              produktu. Pełne dane sprzedawcy są na stronie kontaktu i w dokumentach prawnych. */}
+          <p>
+            © {new Date().getFullYear()} {SPRZEDAWCA.nazwa}
+          </p>
           <p className="flex gap-4">
             <a href="/portal/atom.xml" className="hover:text-fg">
               Kanał Atom
@@ -401,6 +406,10 @@ export function Portal() {
   const [stan, setStan] = useState<StanPortalu | null>(null);
   const [menu, setMenu] = useState(false);
   const trasa = useMemo(() => parsujTrase(adres.pathname, adres.search), [adres.pathname, adres.search]);
+  useSamaAktualizacja(!["konto", "panel", "admin"].includes(trasa.strona));
+  // Portal wychodzi z `App` przed efektem, który stawia znacznik ruchu na korzeniu dokumentu —
+  // bez tego przełącznik „Wycisz animacje” nie wyciszał tu animacji CSS.
+  useReducedMotion();
 
   // Escape zamyka rozwiniętą mapę portalu — tak samo jak menu na stronie produktu
   // (`landing/Landing.tsx`). Od kiedy „Menu” jest widoczne także na dużym ekranie,

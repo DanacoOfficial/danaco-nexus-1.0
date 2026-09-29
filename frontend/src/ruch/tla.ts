@@ -2,6 +2,7 @@
 // API i opcje: landing/tla/README.md, rozdz. 3.
 
 import type { CSSProperties } from "react";
+import { ograniczonyRuch } from "../preferencje";
 
 export type NazwaTla = "aurora" | "luk" | "konstelacja" | "noc" | "swit" | "ziarno";
 
@@ -55,7 +56,8 @@ export function pelneTlo(nazwa: NazwaTla): boolean {
   return (
     pasuje(`(min-width: ${prog})`) &&
     pasuje("(pointer: fine)") &&
-    !pasuje("(prefers-reduced-motion: reduce)")
+    // Ustawienie systemu albo własny przełącznik (konto, stopka strony produktu).
+    !ograniczonyRuch()
   );
 }
 

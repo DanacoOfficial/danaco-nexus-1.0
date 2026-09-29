@@ -1,4 +1,4 @@
-/* Początek strony produktu: kapsuły hero, scena, pasek przykładowych poleceń, kroki
+/* Początek strony produktu: kapsuły hero, scena, kroki
    i wejście nagłówków sekcji. Osobny plik, żeby zmiany tej części nie mieszały się
    z resztą `styles.css`.
 
@@ -54,61 +54,6 @@
   }
   .scena-hero:hover::before {
     opacity: 0.9;
-  }
-
-  /* ── Pasek przykładowych poleceń ──────────────────────────────── */
-  .zdanie-karta {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.85rem 1rem;
-    border: var(--border-width-thin) solid var(--line);
-    border-radius: var(--radius-xl);
-    background: color-mix(in srgb, var(--raised) 60%, transparent);
-    backdrop-filter: blur(var(--blur-sm));
-    transition:
-      opacity var(--duration-slow) var(--easing-enter),
-      transform var(--duration-base) var(--easing-standard),
-      border-color var(--duration-base) var(--easing-standard),
-      background-color var(--duration-base) var(--easing-standard),
-      box-shadow var(--duration-base) var(--easing-standard);
-    transition-delay: var(--ui-opoznienie, 0ms), 0ms, 0ms, 0ms, 0ms;
-  }
-  /* Kaskada wejścia własna, nie `.ui-ujawnij`: tamta klasa (warstwa bez `@layer`) nadpisałaby
-     przejścia obramowania i cienia, a opóźnienie kaskady spóźniałoby reakcję na kursor. */
-  .zdanie-karta[data-widoczny="false"] {
-    opacity: 0;
-  }
-  .zdanie-karta:hover {
-    border-color: color-mix(in srgb, var(--color-brand-iris) 55%, transparent);
-    background: color-mix(in srgb, var(--raised) 85%, transparent);
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--color-brand-iris) 10%, transparent),
-      0 16px 36px -18px color-mix(in srgb, var(--color-brand-iris) 75%, transparent);
-  }
-  /* Barwy ikony, numeru i znacznika stoją tutaj, nie w klasach Tailwinda: warstwa
-     `utilities` wygrywa z `components`, więc stan hover nie mógłby ich podmienić. */
-  .zdanie-ikona {
-    background: var(--accent-soft);
-    color: var(--accent);
-    transition:
-      transform var(--duration-slow) var(--easing-emphasized),
-      background-color var(--duration-base) var(--easing-standard),
-      color var(--duration-base) var(--easing-standard);
-  }
-  .zdanie-karta:hover .zdanie-ikona {
-    background: var(--accent-fill);
-    color: var(--on-accent);
-  }
-  .zdanie-strzalka {
-    opacity: 0;
-    transition:
-      opacity var(--duration-base) var(--easing-standard),
-      transform var(--duration-base) var(--easing-standard);
-  }
-  .zdanie-karta:hover .zdanie-strzalka {
-    opacity: 1;
   }
 
   /* ── Kroki ─────────────────────────────────────────────────────── */
@@ -173,23 +118,9 @@
     .hero-fakt:hover {
       transform: translateY(-3px);
     }
+    /* Ikony kapsuł są różne (plik, klucz, chmura) — obrót o 90° przewracałby je; zostaje powiększenie. */
     .hero-fakt:hover .hero-fakt-ikona {
-      transform: rotate(90deg) scale(1.15);
-    }
-    .zdanie-karta[data-widoczny="false"] {
-      transform: translateY(var(--distance-medium));
-    }
-    .zdanie-karta:hover {
-      transform: translateY(-3px);
-    }
-    .zdanie-karta:hover .zdanie-ikona {
-      transform: rotate(90deg) scale(1.08);
-    }
-    .zdanie-strzalka {
-      transform: translateX(-6px);
-    }
-    .zdanie-karta:hover .zdanie-strzalka {
-      transform: none;
+      transform: scale(1.2);
     }
     .krok-karta:hover .krok-numer {
       transform: scale(1.1);

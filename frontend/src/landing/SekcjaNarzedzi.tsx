@@ -1,7 +1,7 @@
 // „Dziesięć dziedzin, wszystkie narzędzia” — sekcja strony produktu z pełnym zakresem agenta.
 //
-// Do tej pory strona mówiła o narzędziach ogólnikiem, przez co Nexus wyglądał na program
-// do faktur i kartek. Spis pochodzi z rejestru backend/nexus/tools (frontend/scripts/narzedzia.py),
+// Pełny zakres pokazany wprost, żeby Nexus nie wyglądał na program do faktur i kartek.
+// Spis pochodzi z rejestru backend/nexus/tools (frontend/scripts/narzedzia.py),
 // nagrania z pakietu motion/stany — nic tu nie jest przepisane ręcznie ani obiecane na wyrost.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -10,7 +10,8 @@ import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
 import { Naglowek, Sekcja } from "./sekcje";
 import { ograniczonyRuch, PrzejscieWidoku, useWidocznosc } from "../ruch";
-import { ChevronIcon, PauseIcon, PlayIcon } from "../components/icons";
+import { ChevronIcon, CloudIcon, MicIcon, MonitorIcon, PauseIcon, PlayIcon } from "../components/icons";
+import { CodeIcon, DocumentIcon, GlobeIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon, type IconProps } from "../shell/icons";
 import "./akcja.css";
 import { tlo } from "./uzyj";
 
@@ -41,6 +42,20 @@ function WidokDziedziny({ klucz, automatycznie, children }: { klucz: string; aut
   );
 }
 
+/** Ikona dziedziny w zakładce — każda dziedzina rozpoznawalna na pierwszy rzut oka. */
+const IKONY_DZIEDZIN: Record<string, (p: IconProps) => React.ReactElement> = {
+  projekt: LayoutIcon,
+  zdjecia: ImageIcon,
+  dokumenty: DocumentIcon,
+  wiedza: SearchIcon,
+  poczta: MailIcon,
+  dzwiek: MicIcon,
+  strony: GlobeIcon,
+  pliki: CloudIcon,
+  aplikacje: CodeIcon,
+  komputer: MonitorIcon,
+};
+
 /** Czas jednej dziedziny w automatycznym przełączaniu — ten sam dla zegara i paska postępu. */
 const CZAS_DZIEDZINY_MS = 9000;
 
@@ -68,10 +83,11 @@ export function SekcjaNarzedzi() {
   const zrodla = nagranieDziedziny(wybrana);
   const liczba = DZIEDZINY.length;
 
+  // Nagranie dziedziny gra w pętli, więc przy ograniczonym ruchu stoi na pierwszej klatce.
   useEffect(() => {
     const film = wideo.current;
     if (!film) return;
-    if (widoczne) odtworz(film);
+    if (widoczne && !ograniczonyRuch()) odtworz(film);
     else film.pause();
   }, [widoczne, wybrana]);
 
@@ -147,7 +163,7 @@ export function SekcjaNarzedzi() {
             <button
               type="button"
               onClick={() => setSamo(false)}
-              aria-label="Wstrzymaj automatyczne przełączanie dziedzin"
+              aria-label="Wstrzymaj przełączanie dziedzin"
               className={KLASA_PRZYCISKU}
             >
               <PauseIcon size={13} /> Wstrzymaj
@@ -156,7 +172,7 @@ export function SekcjaNarzedzi() {
             <button
               type="button"
               onClick={() => setSamo(true)}
-              aria-label="Włącz automatyczne przełączanie dziedzin"
+              aria-label="Przełączaj samo dziedziny"
               className={KLASA_PRZYCISKU}
             >
               <PlayIcon size={13} /> Przełączaj samo
@@ -194,10 +210,15 @@ export function SekcjaNarzedzi() {
                   }`}
                 >
                   <span
-                    className={`font-mono text-xs ${aktywna ? "text-accent" : "text-subtle group-hover:text-accent"}`}
+                    className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors ${
+                      aktywna ? "bg-accent-soft text-accent" : "bg-hover/60 text-subtle group-hover:text-accent"
+                    }`}
                     aria-hidden="true"
                   >
-                    {String(indeks + 1).padStart(2, "0")}
+                    {(() => {
+                      const Ikona = IKONY_DZIEDZIN[pozycja.id] ?? LayoutIcon;
+                      return <Ikona size={16} />;
+                    })()}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block">{pozycja.tytul}</span>

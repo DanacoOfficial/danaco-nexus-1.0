@@ -310,7 +310,8 @@ describe("ekran planów", () => {
     await waitFor(() => expect(screen.getByText(/Kod LATO2026 działa/)).toBeTruthy());
     screen.getByRole("button", { name: "Zmień na ten plan" }).click();
     await waitFor(() => expect(zakup).toHaveBeenCalledWith("zespol", "miesiac", "LATO2026"));
-    expect(screen.getByText(/Zmianę na plan Zespół \(rozliczenie miesięczne\)/)).toBeTruthy();
+    // Potwierdzenie rysuje się po odpowiedzi zakupu — pod obciążeniem chwilę po samym wywołaniu.
+    expect(await screen.findByText(/Zmianę na plan Zespół \(rozliczenie miesięczne\)/)).toBeTruthy();
     expect(przejscie).toHaveBeenCalledWith("https://billing.stripe.test/bps_1");
   });
 });

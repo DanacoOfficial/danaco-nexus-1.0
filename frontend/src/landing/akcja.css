@@ -86,10 +86,10 @@
 .funkcje-kula {
   position: absolute;
   z-index: -1;
-  inline-size: 60%;
+  inline-size: 45%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--akcent) 40%, transparent), transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--akcent) 32%, transparent), transparent 70%);
   filter: blur(24px);
   pointer-events: none;
   animation: funkcje-unoszenie calc(var(--duration-ambient, 4s) * 3) var(--easing-standard) infinite alternate;
@@ -107,16 +107,15 @@
   }
 }
 
-/* Dymek z poleceniem: pisze się od lewej przy każdym nowym przebiegu. */
+/* Dymek z poleceniem: wjeżdża w całości przy każdym nowym przebiegu — obcinany tekst
+   wyglądał przez chwilę jak ucięte zdanie. */
 .funkcje-dymek {
-  animation: funkcje-pisanie var(--duration-slow) var(--easing-standard) both;
+  animation: funkcje-dymek var(--duration-base) var(--easing-enter) both;
 }
-@keyframes funkcje-pisanie {
+@keyframes funkcje-dymek {
   from {
-    clip-path: inset(0 100% 0 0 round var(--radius-lg));
-  }
-  to {
-    clip-path: inset(0 0 0 0 round var(--radius-lg));
+    opacity: 0;
+    transform: translateY(var(--distance-small, 4px)) scale(0.97);
   }
 }
 
@@ -126,7 +125,7 @@
     transform var(--duration-base) var(--easing-standard);
 }
 .funkcje-krok[data-stan="czeka"] {
-  opacity: 0.35;
+  opacity: 0.6;
 }
 .funkcje-krok[data-stan="trwa"] {
   transform: translateX(var(--distance-small, 4px));
@@ -226,4 +225,16 @@
   50% {
     opacity: 0.35;
   }
+}
+
+/* ── Funkcje: chipy narzędzi na kartach ───────────────────────────── */
+
+.funkcje-narzedzie {
+  transition:
+    border-color var(--duration-base) var(--easing-standard),
+    color var(--duration-base) var(--easing-standard);
+}
+.karta-akcji:hover .funkcje-narzedzie {
+  border-color: color-mix(in srgb, var(--akcent) 45%, transparent);
+  color: var(--fg);
 }
