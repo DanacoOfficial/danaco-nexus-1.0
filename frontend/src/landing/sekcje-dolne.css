@@ -52,9 +52,60 @@
     border-color: color-mix(in srgb, var(--color-brand-iris) 60%, transparent);
     background: color-mix(in srgb, var(--raised) 88%, var(--color-brand-iris) 12%);
   }
+  /* Znacznik „Polecany”: odblask przesuwa się przez pigułkę, poświata pulsuje, iskra migocze.
+     Trzy ruchy mają wspólny okres, więc odblask i błysk iskry przychodzą razem. */
   .plan-znacznik-polecany {
+    --okres-znacznika: 3.6s;
+    overflow: hidden;
+    isolation: isolate;
     background: var(--color-brand-aurora-cool-fill);
     box-shadow: var(--shadow-glow-ai);
+    animation: znacznik-poswiata var(--okres-znacznika) var(--easing-standard) infinite;
+  }
+  .plan-znacznik-polecany::after {
+    content: "";
+    position: absolute;
+    inset: -2px auto -2px -60%;
+    z-index: -1;
+    inline-size: 50%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    animation: znacznik-odblask var(--okres-znacznika) var(--easing-standard) infinite;
+  }
+  .plan-znacznik-iskra {
+    animation: znacznik-iskra var(--okres-znacznika) var(--easing-emphasized) infinite;
+  }
+  @keyframes znacznik-odblask {
+    0%,
+    55% {
+      inset-inline-start: -60%;
+    }
+    85%,
+    100% {
+      inset-inline-start: 120%;
+    }
+  }
+  @keyframes znacznik-poswiata {
+    0%,
+    100% {
+      box-shadow: var(--shadow-glow-ai);
+    }
+    70% {
+      box-shadow:
+        var(--shadow-glow-ai),
+        0 0 22px 2px color-mix(in srgb, var(--color-brand-iris) 70%, transparent);
+    }
+  }
+  @keyframes znacznik-iskra {
+    0%,
+    55%,
+    100% {
+      transform: none;
+    }
+    70% {
+      transform: rotate(90deg) scale(1.35);
+    }
   }
   /* Poświata za kartą polecaną: rozmyta zorza, która oddycha kryciem. */
   .plan-poswiata {
@@ -207,7 +258,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .plan-poswiata,
-  .cena-skok {
+  .cena-skok,
+  .plan-znacznik-polecany,
+  .plan-znacznik-polecany::after,
+  .plan-znacznik-iskra {
     animation: none;
   }
   .karta-planu:hover .plan-ikona,

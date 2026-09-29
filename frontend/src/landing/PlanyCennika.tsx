@@ -153,7 +153,10 @@ export function KartaPlanu({
       >
         {polecany && (
           <p className="plan-znacznik-polecany absolute -top-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold whitespace-nowrap text-white">
-            <SparkIcon size={13} /> Polecany
+            <span className="plan-znacznik-iskra inline-flex" aria-hidden="true">
+              <SparkIcon size={13} />
+            </span>
+            Polecany
           </p>
         )}
         <div className="flex items-start justify-between gap-4">
