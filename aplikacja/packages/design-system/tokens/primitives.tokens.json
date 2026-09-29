@@ -1,0 +1,126 @@
+{
+  "$description": "Primitive palette and scales. Brand stops come from the Danaco Nexus master gradient (ADR-0013).",
+  "color": {
+    "$type": "color",
+    "brand": {
+      "coral": { "$value": "#FF8A5B" },
+      "pink": { "$value": "#F2528F" },
+      "violet": { "$value": "#7B5CFF" },
+      "blue": { "$value": "#3BA7FF" }
+    },
+    "violet": {
+      "50": { "$value": "#F3F0FF" },
+      "100": { "$value": "#E6E0FF" },
+      "200": { "$value": "#CDBFFF" },
+      "300": { "$value": "#AE99FF" },
+      "400": { "$value": "#9377FF" },
+      "500": { "$value": "#7B5CFF" },
+      "600": { "$value": "#6A45F5" },
+      "700": { "$value": "#5733D6" },
+      "800": { "$value": "#4527AD" },
+      "900": { "$value": "#33207F" }
+    },
+    "neutral": {
+      "0": { "$value": "#FFFFFF" },
+      "25": { "$value": "#F9FAFE" },
+      "50": { "$value": "#F2F3F8" },
+      "100": { "$value": "#E7E9F0" },
+      "200": { "$value": "#D3D6E0" },
+      "300": { "$value": "#B4B8C5" },
+      "400": { "$value": "#9A9EA9" },
+      "500": { "$value": "#787B87" },
+      "550": { "$value": "#666975" },
+      "600": { "$value": "#5C5F6B" },
+      "700": { "$value": "#3F424D" },
+      "800": { "$value": "#2A2C36" },
+      "850": { "$value": "#1F212B" },
+      "900": { "$value": "#191B25" },
+      "950": { "$value": "#0D0F17" },
+      "1000": { "$value": "#000000" }
+    },
+    "midnight": {
+      "950": { "$value": "#0B1230" },
+      "900": { "$value": "#111A40" },
+      "850": { "$value": "#18235A" },
+      "800": { "$value": "#22307A" },
+      "300": { "$value": "#9FAAD9" },
+      "200": { "$value": "#C3CBEE" },
+      "50": { "$value": "#E8ECFF" }
+    },
+    "red": {
+      "700": { "$value": "#B3261E" },
+      "300": { "$value": "#FF8A92" }
+    },
+    "green": {
+      "700": { "$value": "#1B6E3E" },
+      "300": { "$value": "#5CD08E" }
+    },
+    "amber": {
+      "700": { "$value": "#8A4F00" },
+      "300": { "$value": "#F5BF55" }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": ["Figtree", "Inter", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"]
+      },
+      "mono": { "$value": ["Cascadia Code", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"] }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": { "$value": 400 },
+      "medium": { "$value": 500 },
+      "semibold": { "$value": 600 },
+      "bold": { "$value": 700 }
+    },
+    "size": {
+      "$type": "dimension",
+      "xs": { "$value": { "value": 12, "unit": "px" } },
+      "sm": { "$value": { "value": 13, "unit": "px" } },
+      "md": { "$value": { "value": 14, "unit": "px" } },
+      "lg": { "$value": { "value": 16, "unit": "px" } },
+      "xl": { "$value": { "value": 20, "unit": "px" } },
+      "2xl": { "$value": { "value": 24, "unit": "px" } },
+      "3xl": { "$value": { "value": 32, "unit": "px" } }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "0": { "$value": { "value": 0, "unit": "px" } },
+    "1": { "$value": { "value": 4, "unit": "px" } },
+    "2": { "$value": { "value": 8, "unit": "px" } },
+    "3": { "$value": { "value": 12, "unit": "px" } },
+    "4": { "$value": { "value": 16, "unit": "px" } },
+    "5": { "$value": { "value": 20, "unit": "px" } },
+    "6": { "$value": { "value": 24, "unit": "px" } },
+    "8": { "$value": { "value": 32, "unit": "px" } },
+    "10": { "$value": { "value": 40, "unit": "px" } },
+    "12": { "$value": { "value": 48, "unit": "px" } }
+  },
+  "radius": {
+    "$type": "dimension",
+    "sm": { "$value": { "value": 4, "unit": "px" } },
+    "md": { "$value": { "value": 8, "unit": "px" } },
+    "lg": { "$value": { "value": 12, "unit": "px" } },
+    "xl": { "$value": { "value": 20, "unit": "px" } },
+    "full": { "$value": { "value": 9999, "unit": "px" } }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "instant": { "$value": { "value": 80, "unit": "ms" } },
+      "fast": { "$value": { "value": 150, "unit": "ms" } },
+      "normal": { "$value": { "value": 240, "unit": "ms" } },
+      "slow": { "$value": { "value": 360, "unit": "ms" } }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": { "$value": [0.2, 0, 0, 1] },
+      "enter": { "$value": [0, 0, 0, 1] },
+      "exit": { "$value": [0.3, 0, 1, 1] },
+      "emphasized": { "$value": [0.05, 0.7, 0.1, 1] }
+    }
+  }
+}
