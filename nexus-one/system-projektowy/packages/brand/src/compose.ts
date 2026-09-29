@@ -1,4 +1,5 @@
 /** SVG composition helpers: every derived asset is built from the logo sources, never drawn by hand. */
+import { BRAND, superellipse } from './draw.ts';
 
 export interface SvgSource {
   svg: string;
@@ -68,10 +69,10 @@ export function fileIcon(icon: SvgSource, label: string): string {
   return document(512, 512, `${page}${label ? text : ''}${place(icon, 'badge', 216, 248, 240)}`);
 }
 
-/** Private-browsing variant: the glyph on the midnight tile. */
+/** Private-browsing variant: the white glyph on the Danaco Nexus ink tile (same superellipse). */
 export function privateIcon(symbol: SvgSource): string {
-  const tile = '<rect width="512" height="512" rx="116" fill="#131b29"/>';
-  return document(512, 512, `${tile}<g color="#b1c2df">${embed(symbol, 'private')}</g>`);
+  const tile = `<path fill="${BRAND.ink}" d="${superellipse(256, 256, 256)}"/>`;
+  return document(512, 512, `${tile}<g color="${BRAND.white}">${embed(symbol, 'private')}</g>`);
 }
 
 /** Centred lockup on a canvas (splash screens, banners, store posters). */
@@ -132,7 +133,7 @@ export function mockup(name: string, light: SvgSource, dark: SvgSource, mono: Sv
     row(light, 'l', 56),
     row(dark, 'd', 356),
     place(mono, 'm', 520, 110, 96),
-    `<g transform="translate(640 110)"><rect width="96" height="96" fill="#1a1a1e" rx="12"/><g color="#ffffff">${place(mono, 'mi', 0, 0, 96).replace(/#000000/g, 'currentColor')}</g></g>`,
+    `<g transform="translate(640 110)"><rect width="96" height="96" fill="#1a1a1e" rx="12"/>${place(mono, 'mi', 0, 0, 96).replaceAll(BRAND.ink, BRAND.white)}</g>`,
     tab(230, '#ffffff', '#1a1a1e', light, 'tl'),
     tab(530, '#2e2f33', '#f5f6fb', dark, 'td'),
   ].join('');
