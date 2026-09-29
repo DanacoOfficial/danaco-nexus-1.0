@@ -14,16 +14,33 @@
 #     na blok „programy serwera danaco” (reszta pliku, właściciel i prawa zostają; podgląd wyniku:
 #     uzytkownik/admin/.profile w tym katalogu).
 # Stara wersja każdego podmienianego pliku idzie do kosza (/danaco/programy/bin/rm), więc jest do odzyskania.
+# Podmieniany jest tylko plik niezmieniony od przygotowania pakietu (suma w bazy.sha256, 29.09 ok. 06:00);
+# plik zmieniony później albo założony po przygotowaniu zostaje, a skrypt go wypisuje do porównania.
 set -euo pipefail
 Z=$(cd "$(dirname "$0")" && pwd)
 RM=/danaco/programy/bin/rm
 REPO=/danaco/nexus/repozytorium
+BAZY="$Z/bazy.sha256"
+POMINIETE=0
 [ "$(id -u)" -eq 0 ] || { echo "Uruchom jako root: sudo bash $0" >&2; exit 1; }
+[ -f "$BAZY" ] || { echo "brak w pakiecie: bazy.sha256" >&2; exit 1; }
 
 podmien() {  # podmien <plik w pakiecie> <cel> <prawa> <właściciel:grupa>
-  local zrodlo="$Z/$1" cel="$2"
+  local zrodlo="$Z/$1" cel="$2" baza
   [ -f "$zrodlo" ] || { echo "brak w pakiecie: $1" >&2; exit 1; }
-  if [ -e "$cel" ]; then "$RM" -f "$cel"; fi
+  baza="$(awk -v cel="$cel" '$2 == cel { print $1 }' "$BAZY")"
+  if [ -e "$cel" ]; then
+    if [ -z "$baza" ] || [ "$(sha256sum < "$cel" | cut -d' ' -f1)" != "$baza" ]; then
+      echo "POMINIĘTE (zmieniony albo założony po przygotowaniu pakietu — porównaj z $zrodlo): $cel"
+      POMINIETE=$((POMINIETE + 1))
+      return 0
+    fi
+    "$RM" -f "$cel"
+  elif [ -n "$baza" ]; then
+    echo "POMINIĘTE (usunięty po przygotowaniu pakietu): $cel"
+    POMINIETE=$((POMINIETE + 1))
+    return 0
+  fi
   install -D -m "$3" -o "${4%%:*}" -g "${4##*:}" "$zrodlo" "$cel"
   echo "podmienione: $cel"
 }
@@ -63,8 +80,13 @@ python3 "$GENERATOR_SKILLI"
 echo "== blok programów w ~/.profile i sciezki.sh"
 python3 /danaco/programy/katalog/zbuduj_indeks.py
 echo "== kontrola"
+# Kontrola wypisuje wynik każdego kroku — błąd jednego nie przerywa pozostałych.
+set +e
 /danaco/programy/bin/programy -p programy
 /danaco/programy/bin/danaco-zasoby statystyki | tail -n 3
 grep -rl 'INDEKS\.md' /danaco/programy/katalog/skille && echo "UWAGA: zostały odwołania do INDEKS.md" || echo "skille bez odwołań do INDEKS.md"
 grep -q 'programy serwera danaco' /danaco/uzytkownik/admin/.profile && echo "profil admin: blok programów jest" \
   || echo "UWAGA: profil admin (.profile) bez bloku programów"
+if [ "$POMINIETE" -gt 0 ]; then
+  echo "UWAGA: pominiętych plików: $POMINIETE (wiersze POMINIĘTE wyżej) — zmienione po przygotowaniu pakietu, bez podmiany"
+fi

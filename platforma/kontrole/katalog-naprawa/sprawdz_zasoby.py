@@ -5,8 +5,12 @@ Uruchomienie interpreterem nakładki danaco-zasoby: .../srodowiska/narzedzia/bin
 """
 
 import importlib.util
+import sys
 from collections import Counter
 from pathlib import Path
+
+# Bez __pycache__ w pakiecie: pliki idą 1:1 do /danaco/programy.
+sys.dont_write_bytecode = True
 
 plik = Path(__file__).resolve().parent / "programy" / "danaco" / "narzedzia" / "danaco_zasoby.py"
 spec = importlib.util.spec_from_file_location("danaco_zasoby_pakiet", plik)

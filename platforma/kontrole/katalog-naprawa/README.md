@@ -7,7 +7,9 @@ Pakiet plików do `/danaco/programy` i skrypt, który je wgrywa. Katalog `progra
 sudo bash deploy/serwer/katalog-naprawa/wgraj.sh
 ```
 
-Stara wersja każdego podmienianego pliku idzie do kosza (`/danaco/programy/bin/rm`).
+Stara wersja każdego podmienianego pliku idzie do kosza (`/danaco/programy/bin/rm`). Podmieniany jest tylko
+plik niezmieniony od przygotowania pakietu (sumy w `bazy.sha256`, 29.09 ok. 06:00): plik zmieniony, usunięty
+albo założony później zostaje bez zmian, a skrypt wypisuje go jako „POMINIĘTE” do porównania.
 
 ## Co naprawia
 
