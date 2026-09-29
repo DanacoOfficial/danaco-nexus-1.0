@@ -56,7 +56,17 @@ limit strony `NEXUS_TWORCZY_SITE_MAX_MB`.
 **API** (`/api/strony`, sesja wymagana): lista, tworzenie, szczegóły z plikami i adresem
 podglądu, zmiana tytułu/opisu, usunięcie, `POST /{adres}/rozmowa`, `GET /{adres}/pliki/{ścieżka}`,
 `POST /{adres}/wersje`, `POST /{adres}/wersje/{id}/przywroc`, `POST /{adres}/publikuj`,
-`POST /{adres}/wycofaj`, `POST /{adres}/odrzuc-publikacje`.
+`POST /{adres}/wycofaj`, `POST /{adres}/odrzuc-publikacje`, `GET /_publikacja` (limit publikacji
+planu konta i liczba opublikowanych stron; `limit` = null — bez limitu).
+
+**Limit publikacji według planu** (`nexus/platnosci/publikacja.py`, decyzja D13): przy ustawionym
+`NEXUS_STRONY_LIMITY` publikacja ponad limit planu dostaje 402, a narzędzie `site_publish` mówi
+o tym agentowi od razu (prośba o publikację nie powstaje). Okres próbny i konto próbne nie
+publikują (klucz `probny`, domyślnie 0). Aktualizacja strony już opublikowanej nie zajmuje miejsca.
+Po wygaśnięciu albo zmianie planu na niższy pętla produkcyjna procesu roboczego
+(`NEXUS_PETLE_PRODUKCYJNE=1`) zostawia najstarsze strony, pozostałym zapisuje w `.meta` termin
+`wycofanie_po` (moduł Strony go pokazuje) i po `NEXUS_STRONY_KARENCJA_DNI` wycofuje publikację
+(szkic i wersje zostają). Bez `NEXUS_STRONY_LIMITY` wszystko działa jak dotąd.
 
 **Serwowanie i bezpieczeństwo:**
 
@@ -185,6 +195,8 @@ Blok `# --- moduł tworczy ---` w `Settings` i `.env.example`:
 | Zmienna | Domyślnie |
 |---|---|
 | `NEXUS_TWORCZY_SITE_MAX_MB` | `200` |
+| `NEXUS_STRONY_LIMITY` | puste (bez limitu publikacji; np. `osobisty=1,pro=5,zespol=10,probny=0`) |
+| `NEXUS_STRONY_KARENCJA_DNI` | `14` |
 | `NEXUS_TWORCZY_REMBG_BIN` | `/danaco/programy/bin/rembg` |
 | `NEXUS_TWORCZY_REMBG_MODEL` | puste (model domyślny rembg: bria-rmbg) |
 | `NEXUS_TWORCZY_REMBG_FAST_MODEL` | `isnet-general-use` |

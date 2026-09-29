@@ -27,8 +27,12 @@ KLUCZ_PROBNY = "probny"
 KLUCZ_DOMYSLNY = "*"
 
 
-def odczytaj_pulapy(tekst: str) -> dict[str, int]:
-    """Pary „klucz=kredyty” rozdzielone przecinkiem albo średnikiem; błędne wpisy są pomijane."""
+def odczytaj_pulapy(tekst: str, zmienna: str = "NEXUS_PULAP_PRZEBIEGU") -> dict[str, int]:
+    """Pary „klucz=liczba” rozdzielone przecinkiem albo średnikiem; błędne wpisy są pomijane.
+
+    ``zmienna`` to nazwa ustawienia w ostrzeżeniu o błędnym wpisie (ten sam zapis ma
+    ``NEXUS_STRONY_LIMITY``).
+    """
     pulapy: dict[str, int] = {}
     for wpis in tekst.replace(";", ",").split(","):
         klucz, _, wartosc = wpis.partition("=")
@@ -37,7 +41,7 @@ def odczytaj_pulapy(tekst: str) -> dict[str, int]:
             liczba = int(wartosc.strip())
         except ValueError:
             if wpis.strip():
-                logger.warning("NEXUS_PULAP_PRZEBIEGU: pominięty wpis %r (oczekiwano klucz=liczba)", wpis)
+                logger.warning("%s: pominięty wpis %r (oczekiwano klucz=liczba)", zmienna, wpis)
             continue
         if klucz and liczba >= 0:
             pulapy[klucz] = liczba

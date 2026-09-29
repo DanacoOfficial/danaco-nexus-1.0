@@ -7,7 +7,15 @@ import { GlobeIcon } from "../_tworczy/icons";
 import { isValidAddress, slugify } from "../_tworczy/logic";
 import { buttonPrimary, buttonSecondary, ErrorBanner, inputClass, labelClass, ModuleHeader, Spinner } from "../_tworczy/ui";
 import { Stagger } from "../../ui";
-import { formatDate, sitesApi, type Preset, type Site, type SzablonKolekcji } from "./api";
+import {
+  formatDate,
+  opisLimituPublikacji,
+  sitesApi,
+  type Preset,
+  type Site,
+  type StanPublikacji,
+  type SzablonKolekcji,
+} from "./api";
 
 const IDEAS = [
   "Strona pensjonatu nad morzem: galeria pokoi, cennik sezonowy, dojazd z mapą, formularz zapytania.",
@@ -143,6 +151,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
   const [presety, setPresety] = useState<Preset[] | null>(null);
   const [wszystkiePresety, setWszystkiePresety] = useState(false);
   const [szablony, setSzablony] = useState<SzablonKolekcji[]>([]);
+  const [publikacja, setPublikacja] = useState<StanPublikacji | null>(null);
   const [wszystkieSzablony, setWszystkieSzablony] = useState(false);
 
   const load = () =>
@@ -153,6 +162,11 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
 
   useEffect(() => {
     load();
+    // Limit publikacji planu (przy wyłączonej bramce serwer podaje limit null — nic nie widać).
+    sitesApi
+      .publikacja()
+      .then(setPublikacja)
+      .catch(() => setPublikacja(null));
     // Presety branżowe Danaco Web Kit: witryna z gotową strukturą i treściami powstaje
     // w minuty. Do tej pory moduł o nich nie wspominał — zestaw stał na serwerze, a
     // użytkownik dostawał puste pole „opisz stronę”.
@@ -241,6 +255,9 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
         <div className="mx-auto max-w-5xl space-y-5">
           <ErrorBanner text={error} onClose={() => setError("")} />
+          {opisLimituPublikacji(publikacja) && (
+            <p className="text-sm text-muted">{opisLimituPublikacji(publikacja)}</p>
+          )}
           {creating && (
             <form onSubmit={create} className="animate-rise space-y-4 rounded-2xl border border-line bg-raised/40 p-4 md:p-5">
               <div className="grid gap-4 md:grid-cols-2">
@@ -354,6 +371,12 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
                   </div>
                   {site.description && <p className="mt-2 line-clamp-2 text-sm text-muted">{site.description}</p>}
                   {site.publish_request && <p className="mt-2 text-xs text-accent">Asystent prosi o publikację</p>}
+                  {site.published_at && site.wycofanie_po && (
+                    <p className="mt-2 text-xs text-warning" role="status">
+                      Publikacja zostanie wycofana {formatDate(site.wycofanie_po)} — plan obejmuje mniej stron.
+                      Wycofaj inną stronę albo przejdź na wyższy plan.
+                    </p>
+                  )}
                   <div className="mt-auto flex items-center gap-2 pt-4">
                     <span className="flex-1 text-xs text-muted">Zmieniona {formatDate(site.updated_at)}</span>
                     <button type="button" className="icon-btn size-8" aria-label={`Usuń ${site.title}`} onClick={() => remove(site)}>

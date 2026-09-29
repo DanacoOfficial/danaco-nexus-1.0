@@ -47,4 +47,44 @@ describe("SiteList", () => {
     expect(zSzablonu).toContain(`(${SZABLON})`);
     expect(zPresetu + zSzablonu).not.toContain("/danaco/programy/web/");
   });
+
+  it("pokazuje limit publikacji planu i zapowiedź wycofania strony ponad limit", async () => {
+    const strona = {
+      address: "druga",
+      title: "Druga",
+      description: "",
+      created_at: "2026-09-01T10:00:00+00:00",
+      updated_at: "2026-09-01T10:00:00+00:00",
+      published_at: "2026-09-02T10:00:00+00:00",
+      published_version: "v1",
+      publish_request: null,
+      wycofanie_po: "2026-10-13T12:00:00+00:00",
+      conversation_id: null,
+      versions: [],
+      public_url: "/s/druga/",
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === "/api/strony/_publikacja") {
+          return new Response(JSON.stringify({ limit: 1, opublikowane: 2, probny: false }), { status: 200 });
+        }
+        if (url === "/api/strony/kit") return new Response(JSON.stringify(KATALOG), { status: 200 });
+        return new Response(JSON.stringify([strona]), { status: 200 });
+      }),
+    );
+    render(<SiteList onOpen={vi.fn()} />);
+
+    expect(await screen.findByText("Opublikowane strony: 2 z 1 w Twoim planie.")).toBeTruthy();
+    const zapowiedz = await screen.findByRole("status");
+    expect(zapowiedz.textContent).toContain("Publikacja zostanie wycofana");
+  });
+
+  it("bez limitu planu nie dodaje żadnego zdania", async () => {
+    vi.stubGlobal("fetch", serwer());
+    render(<SiteList onOpen={vi.fn()} />);
+    await screen.findByText("Kancelaria prawna");
+    expect(screen.queryByText(/Opublikowane strony/)).toBeNull();
+    expect(screen.queryByText(/opłaconym planie/)).toBeNull();
+  });
 });

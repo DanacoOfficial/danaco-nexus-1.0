@@ -10,6 +10,7 @@ import {
   kwota,
   opisOkresu,
   opisOkresuProbnego,
+  opisPublikacjiStron,
   oszczednoscRoczna,
   planBiezacy,
   platnosciApi,
@@ -149,6 +150,14 @@ const FAKTURA_OTWARTA: FakturaInfo = {
 };
 
 describe("pomocnicze funkcje sprzedaży", () => {
+  it("opisuje publikację stron w planie tylko przy włączonym limicie", () => {
+    expect(opisPublikacjiStron(undefined)).toBe("");
+    expect(opisPublikacjiStron(-1)).toBe("");
+    expect(opisPublikacjiStron(0)).toBe("Strony WWW bez publikacji — szkic z podglądem");
+    expect(opisPublikacjiStron(1)).toBe("Publikacja do 1 strony naraz");
+    expect(opisPublikacjiStron(5)).toBe("Publikacja do 5 stron naraz");
+  });
+
   it("zapisuje kwoty w złotych bez zbędnej końcówki", () => {
     // Intl rozdziela liczbę i walutę spacją nierozdzielającą – porównujemy po jej zamianie.
     const zwykle = (wartosc: number) => kwota(wartosc).replace(/ /g, " ");

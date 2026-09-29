@@ -28,6 +28,8 @@ from pydantic import BaseModel, Field
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.db import Conversation, Database
+from nexus.platnosci import publikacja
+from nexus.platnosci.uprawnienia import LimitPrzekroczony
 from nexus.storage import guess_mime
 from nexus.tworczy.strony import SiteError, SiteStore, check_address, site_store
 
@@ -142,6 +144,8 @@ def _site_payload(store: SiteStore, meta: dict[str, Any]) -> dict[str, Any]:
         "published_at": meta.get("published_at"),
         "published_version": meta.get("published_version"),
         "publish_request": meta.get("publish_request"),
+        # Termin wycofania publikacji ponad limit planu (``platnosci.publikacja``), zwykle brak.
+        "wycofanie_po": meta.get("wycofanie_po"),
         "conversation_id": meta.get("conversation_id"),
         "versions": list(reversed(meta.get("versions", []))),
         "public_url": f"/s/{address}/",
@@ -219,6 +223,16 @@ async def kit_catalog(_: None = Depends(require_session)) -> dict[str, Any]:
         if pozycja.get("gotowa_witryna") and pozycja.get("id")
     ]
     return {"dostepny": True, "presety": presety, "motywy": motywy, "szablony": szablony}
+
+
+@api.get("/_publikacja")
+async def publication_state(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> dict[str, Any]:
+    """Ile stron konto może mieć opublikowanych naraz i ile ma (``limit`` = null — bez limitu).
+
+    Podkreślnik w ścieżce: adres strony go nie dopuszcza, więc trasa nie zasłania strony
+    o adresie „publikacja” (``GET /api/strony/{adres}``).
+    """
+    return await publikacja.stan_publikacji(request.app.state.settings, request.app.state.database, owner)
 
 
 @api.get("")
@@ -357,12 +371,21 @@ async def restore_version(
 async def publish_site(
     address: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
-    """Publikuje bieżący szkic pod ``/s/<adres>/`` (akcja użytkownika potwierdzona w interfejsie)."""
+    """Publikuje bieżący szkic pod ``/s/<adres>/`` (akcja użytkownika potwierdzona w interfejsie).
+
+    Przy włączonej bramce planu (``NEXUS_STRONY_LIMITY``) publikacja ponad limit dostaje 402.
+    """
     store = _store(request, owner)
     try:
+        store.meta(address)
+        await publikacja.sprawdz_publikacje(
+            request.app.state.settings, request.app.state.database, owner, address
+        )
         meta = await asyncio.to_thread(store.publish, address)
     except SiteError as error:
         raise _error(error) from error
+    except LimitPrzekroczony as error:
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, str(error)) from error
     return _site_payload(store, meta)
 
 
