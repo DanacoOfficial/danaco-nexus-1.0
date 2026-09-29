@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
 # Odtwarzalna budowa podpisanej aplikacji Android Nexusa (APK wydania).
 #
-# Użycie:  deploy/android/buduj-apk.sh [--tylko-narzedzia] [--bez-testow]
+# Użycie:  deploy/android/buduj-apk.sh [--tylko-narzedzia] [--bez-testow] [--nowy-klucz]
+#          deploy/android/buduj-apk.sh --tylko-klucz            — czy klucz podpisu jest na miejscu
+#          deploy/android/buduj-apk.sh --sprawdz-apk <plik.apk> — czy APK podpisano opublikowanym kluczem
 #
 # Skrypt jest idempotentny. Przy pierwszym uruchomieniu instaluje we wspólnym katalogu programów
 # serwera /danaco/programy:
 #   programy/kod/java/jdk-21   – Temurin 21 (wymagany przez Capacitor 8 i AGP 8.13),
 #   programy/kod/android/sdk   – Android SDK: cmdline-tools, platform-tools, platforma i build-tools,
 # a w repozytorium .cache/gradle, .cache/npm – pamięć podręczną Gradle i npm.
-# Klucz podpisu wydania (keystore + keystore.properties z hasłem) powstaje raz w katalogu
-# $KLUCZE (domyślnie konfiguracja/android-keystore produkcji) z prawami 600 – hasło nie jest
-# nigdzie wypisywane.
-# Utrata klucza oznacza, że kolejnych wersji nie da się zainstalować jako aktualizacji.
+# Klucz podpisu wydania (keystore + keystore.properties z hasłem, prawa 600) leży w katalogu
+# $KLUCZE (domyślnie konfiguracja/android-keystore produkcji; docelowe miejsce — decyzja D24).
+# Brak klucza kończy budowę błędem: nowy klucz powstaje wyłącznie z jawnym --nowy-klucz (Z49),
+# bo APK podpisane innym kluczem nie zainstaluje się jako aktualizacja — użytkownicy musieliby
+# odinstalować aplikację. Każde zbudowane APK przechodzi porównanie odcisku SHA-256 certyfikatu
+# z deploy/android/odcisk-certyfikatu.txt (odcisk opublikowanej aplikacji, wartość publiczna).
+# Hasło nie jest nigdzie wypisywane.
 #
-# Zmienne (opcjonalne): NEXUS_PROJEKT, JDK21_HOME, ANDROID_HOME, WYJSCIE, KLUCZE, NODE_BIN.
+# Zmienne (opcjonalne): NEXUS_PROJEKT, JDK21_HOME, ANDROID_HOME, WYJSCIE, KLUCZE, NODE_BIN,
+# NEXUS_ODCISK_PLIK.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -35,15 +41,74 @@ PLATFORMA="platforms;android-36"
 BUILD_TOOLS="build-tools;36.0.0"
 ALIAS="nexus"
 
+ODCISK_PLIK="${NEXUS_ODCISK_PLIK:-$REPO/deploy/android/odcisk-certyfikatu.txt}"
+
 TYLKO_NARZEDZIA=0
 TESTY=1
-for arg in "$@"; do
-    case "$arg" in
+NOWY_KLUCZ=0
+TYLKO_KLUCZ=0
+SPRAWDZ_APK=""
+while [ $# -gt 0 ]; do
+    case "$1" in
         --tylko-narzedzia) TYLKO_NARZEDZIA=1 ;;
         --bez-testow) TESTY=0 ;;
-        *) echo "Nieznana opcja: $arg" >&2; exit 2 ;;
+        --nowy-klucz) NOWY_KLUCZ=1 ;;
+        --tylko-klucz) TYLKO_KLUCZ=1 ;;
+        --sprawdz-apk) SPRAWDZ_APK="${2:?--sprawdz-apk wymaga pliku APK}"; shift ;;
+        *) echo "Nieznana opcja: $1" >&2; exit 2 ;;
     esac
+    shift
 done
+
+# Odcisk SHA-256 certyfikatu opublikowanej aplikacji (plik: komentarze # i jedna wartość hex).
+odcisk_oczekiwany() { grep -v '^#' "$ODCISK_PLIK" | tr -d ' :\n' | tr 'A-F' 'a-f'; }
+
+# Czy APK podpisano kluczem opublikowanej aplikacji; kod 1, gdy nie.
+sprawdz_odcisk_apk() {
+    local apk="$1" apksigner odcisk oczekiwany
+    apksigner="$(find "$SDK/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f 2>/dev/null | sort -V | tail -n 1)"
+    [ -x "$apksigner" ] || { echo "Nie ma apksigner w $SDK/build-tools." >&2; return 1; }
+    odcisk="$("$apksigner" verify --print-certs "$apk" \
+        | sed -n 's/^Signer #1 certificate SHA-256 digest: *//p' | head -n 1 | tr 'A-F' 'a-f')"
+    oczekiwany="$(odcisk_oczekiwany)"
+    if [ -z "$odcisk" ]; then
+        echo "apksigner nie potwierdził podpisu $apk." >&2
+        return 1
+    fi
+    if [ "$odcisk" != "$oczekiwany" ]; then
+        echo "APK podpisane INNYM kluczem niż opublikowana aplikacja:" >&2
+        echo "  odcisk APK:          $odcisk" >&2
+        echo "  odcisk opublikowany: $oczekiwany ($ODCISK_PLIK)" >&2
+        return 1
+    fi
+    echo "odcisk certyfikatu zgodny z opublikowaną aplikacją: $odcisk"
+}
+
+if [ -n "$SPRAWDZ_APK" ]; then
+    sprawdz_odcisk_apk "$SPRAWDZ_APK"
+    exit $?
+fi
+
+# Klucz sprawdzany na samym początku — zanim skrypt cokolwiek zainstaluje albo zbuduje.
+# Sama instalacja narzędzi (--tylko-narzedzia) klucza nie potrzebuje.
+if [ "$TYLKO_NARZEDZIA" = 1 ]; then
+    :
+elif [ ! -f "$KLUCZE/keystore.properties" ] || [ ! -f "$KLUCZE/nexus-release.jks" ]; then
+    if [ "$NOWY_KLUCZ" != 1 ]; then
+        echo "Brak klucza podpisu w $KLUCZE (nexus-release.jks i keystore.properties)." >&2
+        echo "Wskaż katalog z kluczem opublikowanej aplikacji: KLUCZE=… $0 (miejsce klucza — decyzja D24)." >&2
+        echo "Nowy klucz tylko jawnie (--nowy-klucz): zainstalowane aplikacje nie przyjmą z nim aktualizacji." >&2
+        exit 1
+    fi
+elif [ "$NOWY_KLUCZ" = 1 ]; then
+    echo "W $KLUCZE jest już klucz — --nowy-klucz go nie nadpisze. Usuń go świadomie albo wskaż inny KLUCZE." >&2
+    exit 1
+fi
+if [ "$TYLKO_KLUCZ" = 1 ]; then
+    echo "Klucz podpisu na miejscu: $KLUCZE (odcisk opublikowanej aplikacji: $(odcisk_oczekiwany))."
+    echo "Porównanie klucza z opublikowaną aplikacją (właściciel klucza): deploy/android/porownaj-odcisk.sh $KLUCZE"
+    exit 0
+fi
 
 export GRADLE_USER_HOME="${GRADLE_USER_HOME:-$PROJEKT/.cache/gradle}"
 export npm_config_cache="${npm_config_cache:-$PROJEKT/.cache/npm}"
@@ -103,7 +168,9 @@ klucz_podpisu() {
     if [ -f "$plik" ] && [ -f "$KLUCZE/nexus-release.jks" ]; then
         return
     fi
-    krok "Generowanie klucza podpisu wydania w $KLUCZE"
+    # Tu dochodzi się wyłącznie z --nowy-klucz (sprawdzenie na początku skryptu).
+    krok "Generowanie NOWEGO klucza podpisu wydania w $KLUCZE (--nowy-klucz)"
+    echo "UWAGA: aplikacje zainstalowane z opublikowanego APK nie przyjmą aktualizacji podpisanej tym kluczem." >&2
     (
         umask 077
         mkdir -p "$KLUCZE"
@@ -162,6 +229,14 @@ ROBOTNICY="${NEXUS_GRADLE_ROBOTNICY:-4}"
 krok "Weryfikacja podpisu i kopiowanie wyniku"
 apk="app/build/outputs/apk/release/app-release.apk"
 "$SDK/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | grep -E 'Signer #1 certificate (DN|SHA-256)'
+if ! sprawdz_odcisk_apk "$apk"; then
+    if [ "$NOWY_KLUCZ" != 1 ]; then
+        echo "Budowa przerwana: APK nie trafia do $WYJSCIE (sprawdź KLUCZE i deploy/android/porownaj-odcisk.sh)." >&2
+        exit 1
+    fi
+    echo "Nowy klucz (--nowy-klucz): po decyzji o wydaniu wpisz jego odcisk do $ODCISK_PLIK" >&2
+    echo "i poinformuj użytkowników, że muszą odinstalować aplikację i zainstalować ją ponownie." >&2
+fi
 mkdir -p "$WYJSCIE"
 cp -f "$apk" "$WYJSCIE/nexus-android.apk"
 cp -f app/build/reports/lint-results-release.html "$WYJSCIE/lint-results.html" 2>/dev/null || true

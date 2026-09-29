@@ -7,9 +7,9 @@
 // Odczyt treści plików (Get-Content, Select-String, Get-FileHash, Get-Item -Stream) bez zgody
 // tylko wtedy, gdy każda ścieżka jest dosłowna: bez napisu budowanego w poleceniu, zmiennej
 // pośredniej, potoku, symboli wieloznacznych, ścieżki sieciowej i dostawcy — i nie wskazuje
-// danych poufnych (isSensitivePath). Sama lista podłańcuchów poufnych przepuszczała
+// danych poufnych (isSensitivePath). Sama lista podłańcuchów poufnych przepuszcza
 // `Get-Content ($env:USERPROFILE + '\.s' + 'sh\id_' + 'rsa')` i profile przeglądarek pod
-// $env:APPDATA (audyt 28.09.2026, ustalenie 02/1).
+// $env:APPDATA (audyt, ustalenie 02/1).
 
 const { isSensitivePath } = require('./paths');
 

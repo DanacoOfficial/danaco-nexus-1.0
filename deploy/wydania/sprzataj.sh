@@ -77,8 +77,19 @@ if [ "$WYKONAJ" -eq 0 ]; then
   exit 0
 fi
 
+# Wersja utwardzona (Z52) należy do root i nie ma prawa zapisu — takiej konto budujące samo
+# nie usunie, a zwykłe polecenia usuwania są dla niego w sudoers wykluczone. Idzie więc przez
+# sudo do kosza serwera (NEXUS_KOSZ_RM, domyślnie /danaco/programy/bin/rm).
+usun_wersje() {
+  if [ -O "$1" ] && [ -w "$1" ]; then
+    rm -rf "$1"
+  else
+    sudo -n "${NEXUS_KOSZ_RM:-/danaco/programy/bin/rm}" -rf "$1"
+  fi
+}
+
 while IFS= read -r znacznik; do
-  rm -rf "${WERSJE:?}/${znacznik:?}"
+  usun_wersje "${WERSJE:?}/${znacznik:?}"
   # Dziennik budowy jest już tylko śladem po katalogu, którego nie ma — idzie razem z nim.
   rm -f "$DZIENNIKI/wydanie-${znacznik:?}.log"
   echo "usunięte: $znacznik"

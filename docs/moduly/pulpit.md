@@ -149,11 +149,33 @@ Dwie rzeczy, o które łatwo się potknąć:
   brak `powershell.exe` i ścieżek `C:\…`. Miarą powodzenia jest sekcja `windows` — wszystkie
   pięć okien ma mieć `"state": "zaladowano"`.
 
-Instalator jest **niepodpisany**. Przy pierwszym uruchomieniu Windows SmartScreen pokaże „System Windows
-ochronił ten komputer” – trzeba kliknąć „Więcej informacji” → „Uruchom mimo to”. Ostrzeżenie zniknie po
-podpisaniu certyfikatem Authenticode (najlepiej EV) – `electron-builder` podpisze automatycznie po ustawieniu
-`CSC_LINK`/`CSC_KEY_PASSWORD` (albo `win.signtoolOptions`). Instalacja jest per-użytkownik (bez uprawnień
-administratora), z wyborem katalogu i skrótami.
+### Budowa z podpisem Authenticode na serwerze (Linux)
+
+`desktop/buduj.sh` (Z48) składa instalator na serwerze budującym i podpisuje go osslsigncode:
+
+1. `npm ci`, `electron-builder --win --dir` → `dist/win-unpacked`;
+2. podpis aplikacji `Nexus Desktop.exe` (`desktop/podpisz.sh`) — **zanim** trafi do instalatora;
+3. `electron-builder --win nsis --prepackaged dist/win-unpacked` → instalator z podpisaną aplikacją;
+4. podpis instalatora i suma `<instalator>.sha256`.
+
+Certyfikat: `NEXUS_PODPIS_PFX` (PKCS#12) i `NEXUS_PODPIS_HASLO_PLIK` (hasło, prawa 600, poza
+repozytorium — runbook sekretów Z15); znacznik czasu RFC 3161 `NEXUS_PODPIS_TSA` (domyślnie
+DigiCert, wystawca certyfikatu podaje własny). Po każdym podpisie `osslsigncode verify` i kontrola,
+że katalog zabezpieczeń nagłówka PE nie jest pusty. Bez certyfikatu skrypt odmawia; instalator
+bez podpisu tylko jawnie: `desktop/buduj.sh --bez-podpisu`.
+
+Sprawdzone 29.09.2026 pełną budową z certyfikatem **próbnym** (samopodpisanym, bez znacznika
+czasu): 25 s, instalator ~112 MB z poprawnym podpisem, a aplikacja wypakowana z instalatora
+(`$PLUGINSDIR/app-64.7z`) — też podpisana. Deinstalator (`Uninstall Nexus Desktop.exe`, powstaje
+w NSIS przy budowie instalatora) i `resources/elevate.exe` zostają bez podpisu — do podpisu
+wymagają haka podpisu electron-builder (`win.signtoolOptions.sign`), do zrobienia razem
+z certyfikatem.
+
+Do zakupu certyfikatu (D23: OV czy EV, wystawca) instalator jest **niepodpisany**. Przy pierwszym
+uruchomieniu Windows SmartScreen pokaże „System Windows ochronił ten komputer” – trzeba kliknąć
+„Więcej informacji” → „Uruchom mimo to”. Certyfikat OV nie usuwa ostrzeżenia od razu (reputacja
+wydawcy rośnie z liczbą instalacji); EV usuwa je od pierwszego wydania. Instalacja jest
+per-użytkownik (bez uprawnień administratora), z wyborem katalogu i skrótami.
 
 ## Konfiguracja serwera
 
