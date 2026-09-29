@@ -116,9 +116,8 @@ export function ListaWpisow({
           tag ? (
             <Komunikat tekst={`Nic nie pasuje do znacznika „${tag}”. Wybierz „Wszystkie”, aby zobaczyć całą listę.`} />
           ) : (
-            // Wcześniej pusta sekcja odsyłała do dokumentacji, która sama bywa pusta — rada
-            // prowadziła donikąd. Te dwa wyjścia działają niezależnie od tego, czy redakcja
-            // zdążyła cokolwiek opublikować.
+            // Pusta sekcja nie odsyła do dokumentacji, bo ta też bywa pusta. Te dwa wyjścia
+            // działają niezależnie od tego, czy redakcja zdążyła cokolwiek opublikować.
             <div className="max-w-prose">
               <Komunikat tekst="Ta sekcja czeka na pierwsze materiały." />
               <p className="mt-4 text-sm text-muted">
