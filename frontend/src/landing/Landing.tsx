@@ -3,8 +3,8 @@
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Logo, Logotype, SparkIcon } from "../components/icons";
-import { ArrowRightIcon } from "../shell/icons";
+import { CloudIcon, FileIcon, Logo, Logotype, ToolIcon } from "../components/icons";
+import { ArrowRightIcon, DevicesIcon, KeyIcon } from "../shell/icons";
 import { ScenaHero } from "./ScenaHero";
 import { InstallSection, PrzyciskInstalacji } from "./InstallSection";
 import {
@@ -41,6 +41,7 @@ const STOPKA = [
   {
     tytul: "Produkt",
     pozycje: [
+      { etykieta: "Przykłady", adres: "#przyklady" },
       { etykieta: "Jak działa", adres: "#jak-dziala" },
       { etykieta: "Funkcje", adres: "#funkcje" },
       { etykieta: "Narzędzia", adres: sciezka("narzedzia") },
@@ -192,9 +193,8 @@ function DanePytan() {
 
 /** Menu na telefon: cała nawigacja paska w rozwijanym panelu.
  *
- * Pasek chował wszystkie odsyłacze poniżej `lg`, a „Zaloguj się” poniżej `sm` — na telefonie
- * zostawał sam przycisk instalacji. Do cennika, pytań czy logowania trzeba było przewinąć
- * dwadzieścia parę tysięcy pikseli do stopki. Tu te same pozycje są jedno stuknięcie dalej.
+ * Pasek chowa odsyłacze poniżej `lg`, a „Zaloguj się” poniżej `sm`; bez menu do cennika, pytań
+ * czy logowania trzeba by przewinąć kilkanaście ekranów do stopki. Tu są jedno stuknięcie dalej.
  */
 export function MenuMobilne({ aktywna }: { aktywna: string }) {
   const [otwarte, setOtwarte] = useState(false);
@@ -325,6 +325,9 @@ function Nawigacja() {
   );
 }
 
+/** Ikony kapsuł hero, po kolei: wynik w pliku, programy, wejście bez konta, pliki, urządzenia. */
+const IKONY_FAKTOW = [FileIcon, ToolIcon, KeyIcon, CloudIcon, DevicesIcon];
+
 function Hero() {
   // Ruch ozdobny hero (oddech punktu, płótno Aurory) stoi, gdy sekcja zejdzie z ekranu.
   const [sekcja, widoczna] = useWidocznosc<HTMLElement>({
@@ -339,8 +342,7 @@ function Hero() {
       className="landing-tlo hero-tlo hero-wejscie relative pt-36 pb-16 md:pt-52 md:pb-20"
     >
       {/* Zorza gra pełnym światłem; kontrast tekstu trzyma własna poświata kolumny treści
-          (`.hero-tresc`), a nie przygaszanie całego tła. Wcześniej cały pierwszy ekran był
-          ściemniony po to, żeby akapit spełnił próg WCAG — kosztem pierwszego wrażenia. */}
+          (`.hero-tresc`), a nie przygaszanie całego tła — ściemniony ekran psułby pierwsze wrażenie. */}
       <TloNaZywo nazwa="aurora" hero opcje={{ maska: "obie", intensywnosc: 0.9, wstega: 0.75 }} />
       <LukHero />
       <div className={`${PASMO} hero-tresc text-center`}>
@@ -399,12 +401,15 @@ function Hero() {
           className="wejscie mt-12 flex w-full flex-wrap items-stretch justify-center gap-2 text-sm text-muted xl:flex-nowrap"
           style={{ "--opoznienie": opoznienieKroku(8) } as React.CSSProperties}
         >
-          {HERO_FAKTY.map((fakt) => (
-            <li key={fakt} className="hero-fakt whitespace-nowrap xl:flex-auto">
-              <SparkIcon size={14} className="hero-fakt-ikona shrink-0 text-accent" />
-              {fakt}
-            </li>
-          ))}
+          {HERO_FAKTY.map((fakt, indeks) => {
+            const Ikona = IKONY_FAKTOW[indeks % IKONY_FAKTOW.length];
+            return (
+              <li key={fakt} className="hero-fakt whitespace-nowrap xl:flex-auto">
+                <Ikona size={15} className="hero-fakt-ikona shrink-0 text-accent" aria-hidden="true" />
+                {fakt}
+              </li>
+            );
+          })}
         </ul>
       </div>
       <div className={`${PASMO} wejscie mt-16 md:mt-24`} style={{ "--opoznienie": opoznienieKroku(9) } as React.CSSProperties}>

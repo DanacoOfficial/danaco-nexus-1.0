@@ -54,7 +54,9 @@ const DAWNE_NARZEDZIA: Record<string, string> = {
 export function nazwyNarzedzi(opis: string): string {
   const nazwy = opis.split(" · ").map((czesc) => {
     const id = DAWNE_NARZEDZIA[czesc.trim()] ?? czesc.trim();
-    return NAZWY_NARZEDZI.get(id) ?? id;
+    const nazwa = NAZWY_NARZEDZI.get(id) ?? id;
+    // Opis spoza rejestru bywa zapisany małą literą („czytanie odpowiedzi na głos”) — na karcie stoi jak nazwa.
+    return nazwa.charAt(0).toLocaleUpperCase("pl") + nazwa.slice(1);
   });
   return [...new Set(nazwy)].join(" · ");
 }
@@ -616,6 +618,12 @@ export function SekcjaCennik() {
   );
 }
 
+/** Pierwsze zdanie odpowiedzi — zajawka pod tytułem zamkniętego pytania. */
+function zajawka(odpowiedz: string): string {
+  const koniec = odpowiedz.search(/[.!?](\s|$)/);
+  return koniec > 0 ? odpowiedz.slice(0, koniec + 1) : odpowiedz;
+}
+
 /** Ile pytań widać od razu; reszta czeka za przyciskiem.
  *
  * Dwadzieścia pozycji jedna pod drugą to sekcja dłuższa niż cała reszta strony razem —
@@ -680,7 +688,12 @@ export function SekcjaPytania() {
                   <span className="w-7 shrink-0 font-heading text-sm font-semibold text-accent tabular-nums">
                     {String(indeks + 1).padStart(2, "0")}
                   </span>
-                  <span className="flex-1">{pytanie}</span>
+                  {/* Pod tytułem pierwsze zdanie odpowiedzi — krótki tytuł nie zostawia pustego pasa do znaku „+”,
+                      a czytający widzi, czego dotyczy odpowiedź, zanim ją otworzy. */}
+                  <span className="min-w-0 flex-1">
+                    <span className="block">{pytanie}</span>
+                    <span className="mt-1 block truncate text-sm font-normal text-muted group-open:hidden">{zajawka(odpowiedz)}</span>
+                  </span>
                   <span className="pytanie-znak grid size-8 shrink-0 place-items-center rounded-full">
                     <PlusIcon size={16} />
                   </span>

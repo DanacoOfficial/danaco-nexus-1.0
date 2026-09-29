@@ -10,9 +10,9 @@ describe("narzędzia w kartach strony produktu", () => {
     }
   });
 
-  it("zostawia opis spoza rejestru", () => {
+  it("zostawia opis spoza rejestru, zaczynając go wielką literą", () => {
     expect(nazwyNarzedzi("Tryb rozmowy głosowej · czytanie odpowiedzi na głos")).toBe(
-      "Tryb rozmowy głosowej · czytanie odpowiedzi na głos",
+      "Tryb rozmowy głosowej · Czytanie odpowiedzi na głos",
     );
   });
 });

@@ -174,7 +174,7 @@ function KartaFunkcji({
       </div>
       <h4 className="karta-akcji-tytul mt-5 font-heading text-xl font-bold tracking-tight text-balance">{karta.naglowek}</h4>
       <p className="mt-2.5 leading-relaxed text-muted">{karta.opis}</p>
-      <ul className="mt-auto flex flex-wrap gap-1.5 pt-5" aria-label="Narzędzia">
+      <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Narzędzia">
         {narzedzia.map((narzedzie) => (
           <li key={narzedzie} className="funkcje-narzedzie rounded-full border border-line px-2.5 py-1 text-xs text-muted">
             {narzedzie}
@@ -222,7 +222,7 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
         <p className="mt-3 leading-relaxed text-muted text-pretty">{grupa.komunikat}</p>
         <KartaPracy grupa={grupa} kroki={kroki} akcent={akcent} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+      <div className="grid items-start gap-4 sm:grid-cols-2 lg:col-span-7">
         {karty.map((karta, pozycja) => (
           <KartaFunkcji
             key={karta.naglowek}
