@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { komunikat, portalApi } from "../api";
 import { okruszki, usePozycjonowanie } from "../seo";
-import { adresSiedziby, oznaczeniaRejestrowe, SPRZEDAWCA } from "../sprzedawca";
 import { KONTAKT } from "../tresc";
 import { sciezka } from "../trasy";
 import { Komunikat, NaglowekStrony, Okruszki, Pole, Przycisk } from "../ui";
@@ -131,18 +130,6 @@ export function Kontakt() {
               {KONTAKT.adresPoczty}
             </a>
           </p>
-          <h2 className="mt-6 font-heading text-base font-semibold text-fg">Dane firmy</h2>
-          <address className="mt-2 text-sm not-italic leading-relaxed text-muted">
-            {SPRZEDAWCA.nazwa}
-            <br />
-            {adresSiedziby()}
-            {oznaczeniaRejestrowe().map((oznaczenie) => (
-              <span key={oznaczenie}>
-                <br />
-                {oznaczenie}
-              </span>
-            ))}
-          </address>
         </aside>
       </div>
     </>
