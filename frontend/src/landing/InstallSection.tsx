@@ -116,6 +116,7 @@ export function PrzyciskInstalacji({ rozmiar = "duzy" }: { rozmiar?: "duzy" | "m
 export function InstallSection() {
   const [platforma, setPlatforma] = useState<Platforma>("windows");
   const [kroki, widoczne] = useWidocznosc<HTMLOListElement>();
+  const [zalety, zaletyWidoczne] = useWidocznosc<HTMLUListElement>();
 
   useEffect(() => setPlatforma(platformaGoscia()), []);
 
@@ -195,9 +196,14 @@ export function InstallSection() {
 
       {/* Jedna instalacja, jedna przestrzeń: pakiety dla urządzeń (APK, instalator, rozszerzenie)
           wyglądałyby na osobne produkty, a praca i tak odbywa się po stronie usługi. */}
-      <ul className="mt-14 grid gap-4 md:grid-cols-3">
+      <ul ref={zalety} className="mt-14 grid gap-4 md:grid-cols-3">
         {ZALETY_INSTALACJI.map(({ tytul, opis, ikona: Ikona }, indeks) => (
-          <li key={tytul} className="landing-karta karta-akcji flex gap-4 p-5" style={kaskada(indeks)}>
+          <li
+            key={tytul}
+            className="landing-karta karta-akcji ui-ujawnij flex gap-4 p-5"
+            data-widoczny={zaletyWidoczne ? "true" : "false"}
+            style={kaskada(indeks)}
+          >
             <span className="karta-akcji-kropka karta-akcji-znak grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
               <Ikona size={19} />
             </span>
