@@ -104,7 +104,7 @@ describe("konto i sesje logowania", () => {
       },
     ]);
     const Strona = modulUstawien.Page;
-    const { container } = render(<Strona openModule={() => undefined} />);
+    const { container } = render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
     expect(await screen.findByText("Windows – Edge")).toBeTruthy();
     expect(container.textContent).not.toContain("Mozilla/5.0");
     expect(container.textContent).not.toContain("AppleWebKit");
@@ -113,7 +113,7 @@ describe("konto i sesje logowania", () => {
   it("komunikat „Zapisane.” trafia do obszaru role=status", async () => {
     odpowiedzi([]);
     const Strona = modulUstawien.Page;
-    render(<Strona openModule={() => undefined} />);
+    render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
     fireEvent.click(await screen.findByRole("button", { name: "Zapisz profil" }));
     await waitFor(() =>
       expect(screen.getAllByRole("status").some((el) => el.textContent === "Zapisane.")).toBe(true),
