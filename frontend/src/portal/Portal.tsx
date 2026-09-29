@@ -10,6 +10,7 @@ import { SCIEZKA } from "../shell/route";
 import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
 import { SPRZEDAWCA } from "./sprzedawca";
 import { usePozycjonowanie } from "./seo";
+import { useSamaAktualizacja } from "../pwa";
 import { czyAktywna, czyPortal, parsujTrase, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
 import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
 import { useTypografia } from "../typografia";
@@ -404,6 +405,7 @@ export function Portal() {
   const [stan, setStan] = useState<StanPortalu | null>(null);
   const [menu, setMenu] = useState(false);
   const trasa = useMemo(() => parsujTrase(adres.pathname, adres.search), [adres.pathname, adres.search]);
+  useSamaAktualizacja(!["konto", "panel", "admin"].includes(trasa.strona));
 
   // Escape zamyka rozwiniętą mapę portalu — tak samo jak menu na stronie produktu
   // (`landing/Landing.tsx`). Od kiedy „Menu” jest widoczne także na dużym ekranie,

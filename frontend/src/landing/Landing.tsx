@@ -6,6 +6,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { CloudIcon, FileIcon, Logo, Logotype, PauseIcon, PlayIcon, ToolIcon } from "../components/icons";
 import { ruchWyciszonySystemowo, ustawOgraniczonyRuch } from "../preferencje";
 import { useReducedMotion } from "../ui/useReducedMotion";
+import { useSamaAktualizacja } from "../pwa";
 import { ArrowRightIcon, DevicesIcon, KeyIcon } from "../shell/icons";
 import { ScenaHero } from "./ScenaHero";
 import { InstallSection, PrzyciskInstalacji } from "./InstallSection";
@@ -510,6 +511,7 @@ export function Landing() {
   // pierwszym rysowaniu, bo później byłoby za późno — kaskada nagłówka ruszyłaby pod zasłoną.
   const otwarcieTrwa = useOtwarcie();
   const ograniczony = useReducedMotion();
+  useSamaAktualizacja();
   // Twarde spacje po jednoliterowych wyrazach w całej stronie (`typografia.ts`).
   const strona = useRef<HTMLDivElement>(null);
   useTypografia(strona);
