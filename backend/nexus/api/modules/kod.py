@@ -574,10 +574,37 @@ DOZWOLONE_PROGRAMY = frozenset(
     }
 )
 
-#: Znaki, które w powłoce zmieniają znaczenie polecenia. Nie uruchamiamy powłoki, więc
-#: trafiłyby do programu dosłownie — ale ich obecność znaczy, że ktoś spodziewa się
-#: powłoki, a nie jej dostanie. Lepiej powiedzieć to wprost niż wykonać co innego.
-ZNAKI_POWLOKI = re.compile(r"[;&|`$><(){}\n]")
+#: Operatory powłoki łączące polecenia albo przekierowujące wyjście: potok, przekierowania,
+#: średnik i `&` (także `&&`). Sprawdzane wyłącznie poza cudzysłowami.
+OPERATORY_POWLOKI = frozenset("|<>;&")
+#: Pozostałe znaki o znaczeniu w powłoce: podstawienia, grupowanie i podział wiersza.
+#: Także sprawdzane wyłącznie poza cudzysłowami, bo w cudzysłowie trafiają do programu
+#: dosłownie (`python3 -c "print(2+2)"`, `node -e "console.log(1)"`).
+ZNAKI_PODSTAWIEN = frozenset("`$(){}\n")
+
+
+def _znak_powloki_poza_cudzyslowem(tresc: str) -> str | None:
+    """Pierwszy znak powłoki spoza cudzysłowów i spoza znaku ucieczki; ``None`` gdy go nie ma.
+
+    Nie uruchamiamy powłoki, więc nawias czy `$` w cudzysłowie to zwykły argument programu.
+    Znaczenie ma tylko tekst, który powłoka by zinterpretowała — czyli poza cudzysłowami.
+    """
+    cudzyslow = ""
+    ucieczka = False
+    for znak in tresc:
+        if ucieczka:
+            ucieczka = False
+        elif znak == "\\" and cudzyslow != "'":
+            ucieczka = True
+        elif cudzyslow:
+            if znak == cudzyslow:
+                cudzyslow = ""
+        elif znak in "'\"":
+            cudzyslow = znak
+        elif znak in OPERATORY_POWLOKI or znak in ZNAKI_PODSTAWIEN:
+            return znak
+    return None
+
 
 #: Ile wyjścia oddajemy. Dłuższe i tak nie zmieści się w oknie, a wciągnięte do rozmowy
 #: zjadłoby kontekst agenta.
@@ -624,11 +651,18 @@ def _poza_projektem(katalog: Path, argument: str) -> bool:
 
 def _rozbierz(tresc: str, katalog: Path) -> list[str]:
     """Dzieli polecenie na argumenty i sprawdza, czy wolno je wykonać."""
-    if ZNAKI_POWLOKI.search(tresc):
+    znak = _znak_powloki_poza_cudzyslowem(tresc)
+    if znak in OPERATORY_POWLOKI:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
-            "To nie jest powłoka: potoki, przekierowania i łączenie poleceń nie zadziałają. "
+            "Potoki, przekierowania i łączenie poleceń nie są obsługiwane. "
             "Uruchom jedno polecenie naraz.",
+        )
+    if znak is not None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Podstawienia, nawiasy i nawiasy klamrowe poza cudzysłowem nie są obsługiwane. "
+            "Ujmij argument w cudzysłów albo uruchom jedno proste polecenie.",
         )
     try:
         czesci = shlex.split(tresc)
