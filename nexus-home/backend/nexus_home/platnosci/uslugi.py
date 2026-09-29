@@ -19,7 +19,7 @@ from nexus.config import get_settings
 from nexus.db import ADMIN_OWNER, Database, Setting, utcnow
 from nexus.models.portal import PortalUser
 from nexus.platnosci.grupy import plan_grupy_czlonka
-from nexus.platnosci.klient import BladStripe, KlientStripe
+from nexus.platnosci.klient import CZAS_ODPOWIEDZI, BladStripe, KlientStripe
 from nexus.platnosci.konfiguracja import OKRESY, AdresyPowrotu, UstawieniaPlatnosci
 from nexus.platnosci.model import (
     STATUS_AKTYWNA,
@@ -47,10 +47,6 @@ logger = logging.getLogger(__name__)
 # Tryby rozpoczęcia zakupu: nowa sesja Checkout albo zmiana planu w portalu.
 TRYB_CHECKOUT = "checkout"
 TRYB_PORTAL = "portal"
-
-#: O tyle wstecz datuje się stan subskrypcji pobrany po powrocie z Checkoutu
-#: (zob. ``zsynchronizuj_po_powrocie``).
-ZAPAS_SYNCHRONIZACJI = timedelta(minutes=1)
 
 # Stany subskrypcji Stripe przełożone na stany Nexusa.
 STATUSY_STRIPE = {
@@ -715,11 +711,13 @@ async def zsynchronizuj_po_powrocie(
     subskrypcja = _identyfikator(sesja.get("subscription"))
     if not subskrypcja:
         return await subskrypcja_uzytkownika(database, uzytkownik)
+    # Stan pobrany wprost ze Stripe jest aktualny na chwilę pobrania, więc zdarzenie z wcześniejszej
+    # sekundy ponowione później (``zdarzenia.ponow_zdarzenia``, nawet po godzinach) nie może go nadpisać;
+    # zdarzenie z tej samej sekundy przechodzi (ścisłe ``<`` w ``_starsze_niz_zastosowane``).
+    # Chwila według zegara Stripe — nagłówek ``Date`` odpowiedzi, jak ``created`` zdarzeń, minus sekunda,
+    # bo nagłówek powstaje po odczycie; bez nagłówka — zegar serwera sprzed żądania, do pełnej sekundy.
+    teraz = utcnow().replace(microsecond=0)
     dane = await klient.pobierz_subskrypcje(subskrypcja)
-    # Stan pobrany wprost ze Stripe jest aktualny na teraz, więc zdarzenie sprzed synchronizacji
-    # ponowione później (``zdarzenia.ponow_zdarzenia``, nawet po godzinach) nie może go nadpisać.
-    # Zapas minuty: zdarzenia ze Stripe mają czas z dokładnością do sekundy i mogą opisywać zmianę
-    # tuż po pobraniu — te muszą przejść.
-    return await zapisz_subskrypcje(
-        database, ustawienia, uzytkownik, dane, zdarzenie_at=utcnow() - ZAPAS_SYNCHRONIZACJI
-    )
+    czas_stripe = czas(dane.pop(CZAS_ODPOWIEDZI, None))
+    kiedy = czas_stripe - timedelta(seconds=1) if czas_stripe else teraz
+    return await zapisz_subskrypcje(database, ustawienia, uzytkownik, dane, zdarzenie_at=kiedy)
