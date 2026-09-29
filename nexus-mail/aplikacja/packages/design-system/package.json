@@ -1,0 +1,24 @@
+{
+  "name": "@nexus-mail/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./dist/css/tokens.css",
+    "./tokens": {
+      "types": "./dist/ts/tokens.d.ts",
+      "default": "./dist/ts/tokens.js"
+    },
+    "./native": {
+      "types": "./dist/native/tokens.d.ts",
+      "default": "./dist/native/tokens.js"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build-tokens.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.0.0"
+  }
+}
