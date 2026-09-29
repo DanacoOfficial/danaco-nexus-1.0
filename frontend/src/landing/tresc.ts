@@ -393,18 +393,19 @@ export const PLANY: Plan[] = [
     // płatny od początku, a 7 dni próbnych to tryb tego samego planu, nie osobna oferta.
     znacznik: "7 dni próbnych",
     dostepny: true,
-    dlaKogo: "Dla jednej osoby — do pracy i do życia.",
+    dlaKogo: "Twój asystent do pism, skanów, zdjęć i nagrań. Mówisz, co ma powstać, a odbierasz gotowy plik.",
     cena: "Cena przy starcie",
     przycisk: "Zainstaluj aplikację",
     zawartosc: [
-      "Rozmowa z Nexusem, także głosowa",
-      "Zdjęcia, dokumenty i nagrania",
-      "OCR z językiem polskim",
-      "Wyszukiwanie w Twoich plikach",
+      "Rozmowa pisana i głosowa z Nexusem",
+      "Dokumenty, zdjęcia i nagrania — wynikiem jest plik",
+      "OCR skanów z językiem polskim",
+      "Wyszukiwanie w Twoich plikach i notatkach",
+      "Cztery zadania naraz",
       // Przestrzeń konta jest jedna i wspólna (`plany.py`: „wspólna dla plików rozmów,
       // chmury osobistej i skrzynek”). „Chmura — 1 GB” czytało się tak, jakby pliki
       // rozmów miały osobny zapas.
-      "1 GB na pliki, pocztę i chmurę",
+      "1 GB wspólnej przestrzeni na pliki, pocztę i chmurę",
       "Adres e-mail @nexus.mail.pl — w przygotowaniu",
       "Aplikacja na komputer i telefon",
     ],
@@ -414,13 +415,16 @@ export const PLANY: Plan[] = [
     nazwa: "Pro",
     znacznik: "Dostępny",
     dostepny: true,
-    dlaKogo: "Dla osób, które pracują w Nexusie codziennie.",
+    dlaKogo: "Dla osób, które pracują z Nexusem codziennie: więcej zadań naraz, wersje plików i synchronizacja z urządzeniami.",
     cena: "Cena z serwera",
     przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Osobistego",
       "Osiem zadań naraz zamiast czterech",
-      "2 GB na pliki, pocztę i chmurę",
+      "Pięciokrotnie większy zakres pracy",
+      "Wersje plików — wracasz do wczorajszej wersji dokumentu",
+      "Synchronizacja z komputerem i telefonem",
+      "2 GB wspólnej przestrzeni na pliki, pocztę i chmurę",
       // Zamiast „automatyzacji według harmonogramu”: katalog planów takiej pozycji nie zna
       // (`platnosci/uprawnienia.py` — „automatyzacje nie mają jeszcze modułu”), a karta
       // planu na stronie sprzedażowej nie może obiecywać czegoś, czego produkt nie robi.
@@ -429,7 +433,6 @@ export const PLANY: Plan[] = [
       // skrzynki IMAP podłącza się bez limitu planu. Domena zawsze w pełnej postaci — nexus.pl
       // to cudza domena z czynną pocztą.
       "Do 10 adresów e-mail @nexus.mail.pl — w przygotowaniu",
-      "Wersje plików i synchronizacja z urządzeniami",
     ],
   },
   {
@@ -437,16 +440,18 @@ export const PLANY: Plan[] = [
     nazwa: "Grupa",
     znacznik: "Dostępny",
     dostepny: true,
-    dlaKogo: "Dla rodziny albo małego zespołu na wspólnych plikach.",
+    dlaKogo: "Dla rodziny, wspólników albo małego zespołu. Każdy ma własne konto, a zakres pracy jest wspólny.",
     cena: "Cena z serwera",
     przycisk: "Wybierz plan",
     zawartosc: [
       "Wszystko z planu Pro",
-      "2 GB na pliki, pocztę i chmurę dla każdej osoby",
-      "Opłata za plan i za każdego użytkownika (min. 2)",
-      "Wspólny zakres pracy — przedłuża go założyciel",
-      "Zaproszenia adresem e-mail",
-      "Rolę założyciela można przekazać",
+      "Własne konto i 2 GB przestrzeni dla każdej osoby",
+      "Wspólny zakres pracy — przedłuża go założyciel grupy",
+      "Osiem zadań naraz — kilka osób pracuje jednocześnie",
+      "Zapraszasz kolejne osoby adresem e‑mail",
+      "Rolę założyciela przekażesz innej osobie",
+      // Cena za plan i za każdą osobę stoi w bloku ceny karty i w kalkulatorze grupy
+      // (`landing/PlanyCennika.tsx`), więc lista korzyści jej nie powtarza.
     ],
   },
 ];
