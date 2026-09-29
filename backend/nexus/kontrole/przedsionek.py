@@ -24,6 +24,10 @@ NAZWA = "ścieżki etapu"
 ETAPY = ("produkcja", "przedsionek")
 #: Jedyne zmienne, którym wolno wskazywać inny etap — i to tylko jego gniazda w ``dane/run``.
 GNIAZDA = frozenset({"NEXUS_DATABASE_URL", "NEXUS_REDIS_URL"})
+#: Ślady wywołania, nie konfiguracja etapu. ``nexus-cli.sh --przedsionek doctor`` uruchomiony z wersji
+#: produkcji robi ``cd`` do swojego drzewa (PWD) i zostawia polecenie w SUDO_COMMAND — obie wskazują
+#: produkcję, choć przedsionek niczego z niej nie czyta. W usłudze PWD to katalog roboczy jednostki.
+SLADY_WYWOLANIA = frozenset({"PWD", "OLDPWD", "SUDO_COMMAND", "_"})
 
 
 def naruszenia(etap: str, aplikacja: str, srodowisko: Mapping[str, str]) -> list[str]:
@@ -35,6 +39,8 @@ def naruszenia(etap: str, aplikacja: str, srodowisko: Mapping[str, str]) -> list
         # Gniazdo w adresie bazy kończy się parametrem (…/dane/run&port=5433), w Valkey — plikiem.
         gniazda = re.compile(korzen + r"/dane/run(?=[/&?#]|$)")
         for nazwa, wartosc in srodowisko.items():
+            if nazwa in SLADY_WYWOLANIA:
+                continue
             trafienia = [m.start() for m in wzor.finditer(wartosc)]
             if not trafienia:
                 continue

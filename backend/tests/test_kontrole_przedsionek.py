@@ -60,6 +60,22 @@ def test_produkcja_nie_wskazuje_przedsionka() -> None:
     assert not wynik.ok and "NEXUS_CACHE_DIR" in wynik.detail
 
 
+def test_slady_wywolania_z_wersji_produkcji_to_nie_naruszenie() -> None:
+    """``nexus-cli.sh --przedsionek doctor`` z wersji produkcji: PWD i SUDO_COMMAND wskazują produkcję."""
+    srodowisko = {
+        **POPRAWNE,
+        "PWD": f"{PRODUKCJA}/biezaca",
+        "OLDPWD": f"{PRODUKCJA}/biezaca/deploy",
+        "SUDO_COMMAND": f"/usr/bin/env {PRODUKCJA}/biezaca/deploy/nexus-cli.sh --przedsionek doctor",
+        "_": f"{PRODUKCJA}/biezaca/.venv/bin/python",
+    }
+    wynik = przedsionek.sprawdz(_ustawienia("przedsionek"), srodowisko)
+    assert wynik.ok, wynik.detail
+    zle = {**srodowisko, "TMPDIR": f"{PRODUKCJA}/dane/tmp"}
+    wynik = przedsionek.sprawdz(_ustawienia("przedsionek"), zle)
+    assert not wynik.ok and wynik.detail.endswith("— TMPDIR"), "ślady wywołania nie trafiają do wyniku"
+
+
 def test_podobna_nazwa_katalogu_to_nie_inny_etap() -> None:
     """``produkcja-archiwum`` to nie ``produkcja``: dopasowanie kończy się na granicy katalogu."""
     srodowisko = {**POPRAWNE, "NEXUS_ARCHIWUM": f"{APLIKACJA}/produkcja-archiwum/x"}
