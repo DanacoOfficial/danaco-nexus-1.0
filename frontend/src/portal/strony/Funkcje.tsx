@@ -38,9 +38,13 @@ export function Funkcje() {
           <h2 id={`grupa-${indeks}`} className="font-heading text-xl font-semibold text-fg">
             {grupa}
           </h2>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {/* Nieparzysta liczba kart: ostatnia bierze cały rząd, zamiast stać sama obok pustego pola. */}
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
             {FUNKCJONALNOSCI.filter((funkcja) => funkcja.grupa === grupa).map((funkcja) => (
-              <li key={funkcja.nazwa} className="rounded-xl border border-line bg-raised p-4">
+              <li
+                key={funkcja.nazwa}
+                className="rounded-xl border border-line bg-raised p-4 transition-[border-color,transform] duration-(--duration-base) hover:-translate-y-0.5 hover:border-accent/50"
+              >
                 <h3 className="font-heading text-base font-semibold text-fg">{funkcja.nazwa}</h3>
                 <p className="mt-1.5 text-sm text-muted">{funkcja.opis}</p>
               </li>
