@@ -3,7 +3,7 @@
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronIcon, PlusIcon, SparkIcon, ToolIcon } from "../components/icons";
+import { CheckIcon, ChevronIcon, PlusIcon, ToolIcon } from "../components/icons";
 import { ArrowRightIcon, DocumentIcon, LockIcon, ShieldIcon } from "../shell/icons";
 import {
   FILMY,
@@ -15,8 +15,6 @@ import {
   ROZNICE,
   TECHNOLOGIE,
   ZASADY,
-  ZDANIA_TOR_1,
-  ZDANIA_TOR_2,
   type FilmPromocyjny,
 } from "./tresc";
 import { DZIEDZINY } from "../dane/narzedzia";
@@ -115,50 +113,6 @@ export function Naglowek({
       <h2 className="mt-4 font-heading text-3xl leading-tight font-bold tracking-tighter text-balance md:text-5xl lg:text-6xl">{tytul}</h2>
       {akapit && <p className="mt-6 text-lg leading-relaxed text-muted text-pretty md:text-xl">{akapit}</p>}
     </div>
-  );
-}
-
-/** Pasek „Powiedz to własnymi słowami” — przykładowe polecenia w pasmie strony.
- *
- * Zdania stoją w siatce o szerokości paska nawigacji, a nie w przesuwanych torach: tor ucieka
- * spod oka, krawędź ekranu ucina zdania, a ruch ciągły wymaga przycisku wstrzymania.
- * Osiemnaście zdań wchodzi
- * kaskadą przy pierwszym pokazaniu i odpowiada na kursor. Ruchu ciągłego nie ma, więc
- * nie ma też czego wstrzymywać (WCAG 2.2.2 nie dotyczy).
- */
-export function PasekZdan() {
-  const zdania = [...ZDANIA_TOR_1, ...ZDANIA_TOR_2];
-  const [siatka, widoczne] = useWidocznosc<HTMLUListElement>();
-  return (
-    <section aria-labelledby="przyklady-polecen" className="pasek-zdan relative pt-6 pb-10 md:pt-8 md:pb-14">
-      <div className={PASMO}>
-        <div className="flex flex-col gap-3 border-t border-line pt-8 md:flex-row md:items-end md:justify-between">
-          <h2 id="przyklady-polecen" className="font-heading text-2xl font-bold tracking-tighter md:text-3xl">
-            Powiedz to własnymi słowami.
-          </h2>
-          <p className="text-muted">Tak brzmią zwykłe polecenia — bez menu, bez składni, bez szukania programu.</p>
-        </div>
-        <ul
-          ref={siatka}
-          className="-mx-5 mt-8 grid snap-x snap-mandatory scroll-px-5 auto-cols-[82%] grid-flow-col grid-rows-[repeat(3,auto)] gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:grid-rows-none sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
-        >
-          {zdania.map((zdanie, indeks) => (
-            <li
-              key={zdanie}
-              className="zdanie-karta group snap-start"
-              data-widoczny={widoczne ? "true" : "false"}
-              style={kaskada(indeks)}
-            >
-              <span className="zdanie-ikona grid size-8 shrink-0 place-items-center rounded-full">
-                <SparkIcon size={15} />
-              </span>
-              <span className="min-w-0 flex-1 font-heading text-[0.9375rem] leading-snug font-semibold">{zdanie}</span>
-              <ArrowRightIcon size={16} className="zdanie-strzalka shrink-0 text-accent" aria-hidden="true" />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
   );
 }
 
