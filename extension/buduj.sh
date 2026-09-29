@@ -22,7 +22,11 @@ if [[ -d "$PROJEKT/.cache" ]]; then
   export npm_config_cache="${npm_config_cache:-$PROJEKT/.cache/npm}"
 fi
 
-if [[ ! -d node_modules/esbuild ]]; then
+# Zależności z blokady: nie tylko „gdy brak esbuild”, ale też gdy node_modules rozjechały się
+# z package-lock.json (inna wersja, paczka spoza blokady) — wtedy dotąd budowało się z tego,
+# co akurat leżało w katalogu. Bez skryptu kontroli (np. kopia źródeł z wydania) — jak dawniej.
+DRYF="$PROJEKT/tools/kontrola/dryf-node-modules.mjs"
+if [[ ! -d node_modules/esbuild ]] || { [[ -f "$DRYF" ]] && ! node "$DRYF" "$KATALOG" >/dev/null; }; then
   npm ci --no-audit --no-fund
 fi
 

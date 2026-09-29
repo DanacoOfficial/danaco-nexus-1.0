@@ -23,7 +23,7 @@ plików ani płatności.
 ## Polecenia
 
 ```bash
-# 0. Czysta kopia z origin/main (git fetch + git worktree); wypisuje polecenie budowy.
+# 0. Czysta kopia z origin/main (git fetch + git worktree + npm ci); wypisuje polecenie budowy.
 deploy/wydania/kopia-budowy.sh
 
 # 1. Zbuduj wydanie w tej kopii (sekrety, ruff, pytest, tsc, vitest, budowa interfejsu).
@@ -57,9 +57,10 @@ niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadny
 
 `kopia-budowy.sh` pobiera `origin`, zakłada kopię roboczą (`git worktree`, odłączony HEAD,
 domyślnie `origin/main`; `--ref` wskazuje inny commit, `--katalog` inne miejsce niż
-`.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje: `.venv`,
-`frontend/node_modules` i pakiety marki `marka/` drzewa głównego. `--usun <kopia>` usuwa
-wyłącznie kopię z odłączonym HEAD — nigdy drzewa głównego ani kopii z gałęzią. Po budowie
+`.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje: `.venv` i pakiety marki
+`marka/` drzewa głównego. Zależności interfejsu kopia dostaje własne, z `npm ci` (niżej,
+„Zależności interfejsu”). `--usun <kopia>` usuwa wyłącznie kopię z odłączonym HEAD — nigdy
+drzewa głównego ani kopii z gałęzią. Po budowie
 kopia waży ok. pół gigabajta (`zasoby.py` kopiuje nagrania z `marka/` do `frontend/public`),
 więc usuwa się ją zaraz po promocji, a nie zostawia w `.tmp/`.
 
@@ -142,6 +143,34 @@ Zmiana zależności: `cd backend && uv lock --upgrade-package <pakiet>` (albo zm
 testy biegły na tych samych wersjach: `cd backend && UV_PROJECT_ENVIRONMENT=../.venv uv sync
 --frozen --extra test --inexact` (`--inexact` nie usuwa narzędzi doinstalowanych obok). Testy
 uruchamiane przez `uv run` nie mogą kasować `backend/uv.lock` — to plik śledzony.
+
+## Zależności interfejsu: npm i `frontend/package-lock.json`
+
+Interfejs ma jeden menedżer pakietów — npm (`"packageManager": "npm@11.19.1"` w
+`frontend/package.json`) — i jedną blokadę, `package-lock.json`. Do 29.09.2026 obok leżał
+`pnpm-lock.yaml`, którego budowa nie czytała, a `node_modules` drzewa wspólnego rozjeżdżały się
+z `package-lock.json` (audyt 28.09, 02/4): interfejs budował się z tego, co akurat było
+zainstalowane. `pnpm-lock.yaml` jest usunięty i wpisany do `.gitignore`.
+
+Przed bramką (także z `--bez-bramki`) krok „dryf zależności interfejsu” uruchamia
+`tools/kontrola/dryf-node-modules.mjs frontend`. Skrypt porównuje `package-lock.json` z ukrytą
+blokadą npm (`node_modules/.package-lock.json` — zapis tego, co naprawdę leży w `node_modules`).
+Brakująca paczka, inna wersja albo suma integralności i paczka spoza blokady przerywają budowę
+z listą różnic i poleceniem naprawy. Paczki opcjonalne innych platform (np.
+`@esbuild/win32-x64`) nie są dryfem. W drzewie wspólnym bramka nie robi `npm ci` sama — usunęłoby
+to `node_modules` sesjom pracującym obok.
+
+`kopia-budowy.sh` instaluje w kopii do budowy własne `node_modules` przez
+`npm ci --prefer-offline` (paczki z pamięci podręcznej npm, sieć tylko po brakujące), więc
+wydanie z `origin/main` nie zależy od stanu drzewa wspólnego. `--dowiaz-node-modules` wraca do
+dowiązania `node_modules` drzewa głównego — szybciej, ale wtedy kontrola dryfu sprawdza
+`node_modules` drzewa głównego.
+
+Naprawa dryfu w drzewie wspólnym: `cd frontend && npm ci --no-audit --no-fund` przy wolnej
+maszynie, nie w trakcie cudzej budowy, testów ani `/verify`. Zmiana zależności:
+`npm install <paczka>@<wersja>` (zmienia `package.json` i `package-lock.json`) w osobnym
+commicie. `extension/buduj.sh` robi `npm ci`, gdy brak `esbuild` albo kontrola dryfu zgłasza
+rozjazd w `extension/`.
 
 ## Cofnięcie
 

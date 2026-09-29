@@ -158,6 +158,14 @@ if grep -qx 'drzewo=zmienione' <<<"$ZRODLO"; then
   powiedz "UWAGA: drzewo robocze ma niezatwierdzone zmiany w plikach śledzonych — wydanie nie odpowiada żadnemu commitowi"
 fi
 
+powiedz "--- dryf zależności interfejsu ---"
+# Testy i budowa interfejsu biorą frontend/node_modules — mają to być wersje z package-lock.json.
+# Bez tego kroku interfejs budował się z tego, co akurat leżało w drzewie (audyt 28.09, 02/4).
+# W drzewie wspólnym bramka nie robi `npm ci` sama: usunęłoby node_modules pracującym obok
+# sesjom i kopiom /verify. Rozjazd przerywa budowę z poleceniem naprawy; kopia do budowy
+# (kopia-budowy.sh) ma własne node_modules z `npm ci`.
+node "$KORZEN/tools/kontrola/dryf-node-modules.mjs" frontend 2>&1 | tee -a "$DZIENNIK" >&2
+
 if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   powiedz "--- sekrety ---"
   # Klucz wpisany „na chwilę” do repozytorium zostaje w historii na zawsze, a zauważa się
