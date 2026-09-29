@@ -228,8 +228,9 @@ def test_zaproszenie_mowi_o_przestrzeni_na_osobe() -> None:
 
 def test_regulamin_w_stopce_zgodny_z_dokumentami_prawnymi() -> None:
     zrodlo = (KORZEN / "frontend" / "src" / "portal" / "tresc-prawna.ts").read_text(encoding="utf-8")
-    assert re.search(r'const WERSJA = "([^"]+)"', zrodlo).group(1) == korespondencja.REGULAMIN_WERSJA
-    assert re.search(r'const OBOWIAZUJE_OD = "([^"]+)"', zrodlo).group(1) == korespondencja.REGULAMIN_DATA
+    regulamin = re.search(r'regulamin: \{ wersja: "([^"]+)", obowiazujeOd: "([^"]+)" \}', zrodlo)
+    assert regulamin, "tresc-prawna.ts nie ma wersji regulaminu w WERSJE"
+    assert regulamin.groups() == (korespondencja.REGULAMIN_WERSJA, korespondencja.REGULAMIN_DATA)
 
 
 def test_formaty_wartosci() -> None:
