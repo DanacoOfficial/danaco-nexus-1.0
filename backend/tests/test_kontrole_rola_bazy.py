@@ -38,3 +38,13 @@ def test_blad_polaczenia_to_blad_kontroli() -> None:
 def test_sqlite_nie_dotyczy() -> None:
     wynik = rola_bazy.sprawdz(Settings(database_url="sqlite+aiosqlite:///:memory:"))
     assert wynik.ok and "nie dotyczy" in wynik.detail
+
+
+def test_w_rejestrze_kontroli_tuz_po_bazie() -> None:
+    """Rejestr (Z08) odkrywa kontrolę sam; lekka, więc chodzi też w ``doctor --cykliczny``."""
+    from nexus.kontrole import LEKKA, odkryj
+
+    kontrole, bledy = odkryj()
+    assert not bledy
+    [pozycja] = [k for k in kontrole if k.zrodlo == "nexus.kontrole.rola_bazy"]
+    assert pozycja.rodzaj == LEKKA and pozycja.kolejnosc == 12

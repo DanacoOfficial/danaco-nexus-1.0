@@ -14,9 +14,10 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import text
 
+from nexus.kontrole import LEKKA, Check, kontrola
+
 if TYPE_CHECKING:
     from nexus.config import Settings
-    from nexus.doctor import Check
 
 NAZWA = "rola bazy"
 
@@ -38,9 +39,9 @@ async def rola(url: str) -> tuple[str, bool]:
         await baza.close()
 
 
+# Tuż po „baza danych” (10): jedno zapytanie tym samym połączeniem, więc lekka — także w cyklu timera.
+@kontrola(LEKKA, kolejnosc=12)
 def sprawdz(settings: Settings) -> Check:
-    from nexus.doctor import Check
-
     if not settings.database_url.startswith("postgresql"):
         return Check(NAZWA, True, "baza inna niż PostgreSQL — nie dotyczy")
     try:
