@@ -107,6 +107,9 @@ export const organizations = account.table(
     id: uuid('id').primaryKey(),
     name: text('name').notNull(),
     domain: citext('domain').notNull(),
+    /** Value the organization publishes as DNS TXT "nexus-verification=<token>" to prove domain ownership. */
+    domainVerificationToken: text('domain_verification_token').notNull(),
+    domainVerifiedAt: timestamp('domain_verified_at', { withTimezone: true }),
     ssoProtocol: ssoProtocol('sso_protocol'),
     ssoConfig: bytea('sso_config'),
     ...timestamps,

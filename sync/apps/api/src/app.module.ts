@@ -14,10 +14,20 @@ import { Clock } from './common/clock.js';
 import { RateLimitGuard } from './common/rate-limit.guard.js';
 import { ACCOUNT_CONFIG, type AccountConfig } from './config.js';
 import { createDatabase, DATABASE, SQL_CLIENT } from './database/db.js';
+import { ExternalIdentityService } from './identity/external-identity.service.js';
+import { IdentityController } from './identity/identity.controller.js';
+import {
+  DNS_RESOLVER,
+  OrganizationsService,
+  systemTxtResolver,
+  type TxtResolver,
+} from './identity/organizations.service.js';
 import { JwksController } from './keys/jwks.controller.js';
 import { KEYRING, SigningKeysService } from './keys/signing-keys.service.js';
 import { MailService } from './mail/mail.service.js';
 import { MeController } from './me/me.controller.js';
+import { OAuthController } from './oauth/oauth.controller.js';
+import { OAuthService } from './oauth/oauth.service.js';
 import { SessionsService } from './me/sessions.service.js';
 import { TotpService } from './mfa/totp.service.js';
 import { PasskeysService } from './passkeys/passkeys.service.js';
@@ -71,7 +81,12 @@ export function coreProviders(config: AccountConfig, logger: Logger, clock: Cloc
 
 @Module({})
 export class AppModule {
-  static register(config: AccountConfig, logger: Logger, clock?: Clock): DynamicModule {
+  static register(
+    config: AccountConfig,
+    logger: Logger,
+    clock?: Clock,
+    txtResolver: TxtResolver = systemTxtResolver,
+  ): DynamicModule {
     const core = coreProviders(config, logger, clock);
     return {
       module: AppModule,
@@ -85,7 +100,13 @@ export class AppModule {
           },
         }),
       ],
-      controllers: [AuthController, MeController, JwksController],
+      controllers: [
+        AuthController,
+        MeController,
+        JwksController,
+        OAuthController,
+        IdentityController,
+      ],
       providers: [
         ...core.providers,
         MailService,
@@ -96,6 +117,10 @@ export class AppModule {
         TotpService,
         PasskeysService,
         SessionsService,
+        OAuthService,
+        ExternalIdentityService,
+        OrganizationsService,
+        { provide: DNS_RESOLVER, useValue: txtResolver },
       ],
     };
   }

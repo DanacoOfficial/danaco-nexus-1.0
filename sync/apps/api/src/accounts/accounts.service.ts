@@ -90,16 +90,14 @@ export class AccountsService {
     const id = uuidv7();
     const passwordHash = await hashPassword(input.password);
     await this.db.transaction(async (tx) => {
-      await tx
-        .insert(accounts)
-        .values({
-          id,
-          email: input.email,
-          passwordHash,
-          displayName: input.displayName,
-          locale: input.locale,
-          homeRegion: this.config.NEXUS_REGION,
-        });
+      await tx.insert(accounts).values({
+        id,
+        email: input.email,
+        passwordHash,
+        displayName: input.displayName,
+        locale: input.locale,
+        homeRegion: this.config.NEXUS_REGION,
+      });
       await tx.insert(subscriptions).values({ accountId: id });
     });
     await this.audit.record('account_registered', id, meta, { method: 'password' });
@@ -115,16 +113,14 @@ export class AccountsService {
     const id = uuidv7();
     const now = this.clock.now();
     await this.db.transaction(async (tx) => {
-      await tx
-        .insert(accounts)
-        .values({
-          id,
-          email: input.email,
-          displayName: input.displayName,
-          locale: input.locale,
-          homeRegion: this.config.NEXUS_REGION,
-          emailVerifiedAt: input.emailVerified ? now : null,
-        });
+      await tx.insert(accounts).values({
+        id,
+        email: input.email,
+        displayName: input.displayName,
+        locale: input.locale,
+        homeRegion: this.config.NEXUS_REGION,
+        emailVerifiedAt: input.emailVerified ? now : null,
+      });
       await tx.insert(subscriptions).values({ accountId: id });
     });
     await this.audit.record('account_registered', id, meta, { method });
@@ -151,15 +147,13 @@ export class AccountsService {
   ): Promise<string> {
     const token = randomToken();
     const now = this.clock.now().getTime();
-    await this.db
-      .insert(emailTokens)
-      .values({
-        id: uuidv7(now),
-        accountId,
-        tokenHash: sha256(token),
-        purpose,
-        expiresAt: new Date(now + ttlMs),
-      });
+    await this.db.insert(emailTokens).values({
+      id: uuidv7(now),
+      accountId,
+      tokenHash: sha256(token),
+      purpose,
+      expiresAt: new Date(now + ttlMs),
+    });
     return token;
   }
 

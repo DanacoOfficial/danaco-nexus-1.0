@@ -40,15 +40,13 @@ export class AuditService {
     meta?: RequestMeta,
     details: Record<string, unknown> = {},
   ): Promise<void> {
-    await this.db
-      .insert(auditEvents)
-      .values({
-        type,
-        accountId,
-        ip: meta?.ip ?? null,
-        userAgent: meta?.userAgent ?? null,
-        details,
-      });
+    await this.db.insert(auditEvents).values({
+      type,
+      accountId,
+      ip: meta?.ip ?? null,
+      userAgent: meta?.userAgent ?? null,
+      details,
+    });
   }
 
   async list(accountId: string, limit: number, before?: number) {

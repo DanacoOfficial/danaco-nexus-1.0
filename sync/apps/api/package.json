@@ -6,7 +6,7 @@
   "description": "Nexus Account API and Nexus Sync server",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json --noEmit",
     "start": "node dist/main.js",
     "start:sync": "node dist/sync-main.js",
     "migrate": "node dist/database/migrate.js",
@@ -48,6 +48,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/smtp-server": "^3.5.13",
     "drizzle-kit": "0.31.11",
-    "smtp-server": "^3.19.15"
+    "smtp-server": "^3.19.15",
+    "xml-crypto": "^6.3.2"
   }
 }

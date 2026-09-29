@@ -97,14 +97,12 @@ export class SigningKeysService implements OnModuleInit, OnModuleDestroy {
           .set({ retiresAt: new Date(activatesAt.getTime() + KEY_GRACE_MS) })
           .where(sql`${signingKeys.kid} = ${newest.kid}`);
       }
-      await tx
-        .insert(signingKeys)
-        .values({
-          kid,
-          privateKey: this.keyring.encrypt(pem, `signing_keys:${kid}`),
-          publicJwk: jwk,
-          activatesAt,
-        });
+      await tx.insert(signingKeys).values({
+        kid,
+        privateKey: this.keyring.encrypt(pem, `signing_keys:${kid}`),
+        publicJwk: jwk,
+        activatesAt,
+      });
     });
     this.loadedAt = 0;
   }

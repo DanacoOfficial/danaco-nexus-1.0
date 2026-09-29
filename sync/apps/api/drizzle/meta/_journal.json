@@ -15,6 +15,13 @@
       "when": 1790688409707,
       "tag": "0001_initial",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790689338570,
+      "tag": "0002_organization_domain_verification",
+      "breakpoints": true
     }
   ]
 }

@@ -26,6 +26,8 @@ export interface TestApp {
   mailbox: Mailbox;
   clock: TestClock;
   config: AccountConfig;
+  /** DNS TXT records served to domain verification (test DNS zone). */
+  txtRecords: Map<string, string[][]>;
   close(): Promise<void>;
 }
 
@@ -66,7 +68,11 @@ export async function startApp(overrides: Record<string, string> = {}): Promise<
         'fatal',
         new Writable({ write: (_c, _e, done) => done() }),
       );
-  const app = await createAccountApp(config, logger, clock);
+  const txtRecords = new Map<string, string[][]>();
+  const app = await createAccountApp(config, logger, {
+    clock,
+    txtResolver: async (domain) => txtRecords.get(domain) ?? [],
+  });
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   return {
@@ -74,6 +80,7 @@ export async function startApp(overrides: Record<string, string> = {}): Promise<
     mailbox,
     clock,
     config,
+    txtRecords,
     async close() {
       await app.close();
       await mailbox.stop();
