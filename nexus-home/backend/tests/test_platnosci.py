@@ -3288,3 +3288,114 @@ def test_klient_http_zmienia_subskrypcje_i_pobiera_podglad() -> None:
     assert zadania[1][:2] == ("POST", "/v1/subscriptions/sub_1")
     assert ("items[1][deleted]", "true") in zadania[1][2]
     assert zadania[1][3] == "klucz-zmiany-1"
+
+
+# --- Kasa: zgody przed kasą, NIP i adres nabywcy (S29) --------------------------------------
+#
+# Za przełącznikiem Z37 (NEXUS_PORTAL_ZGODA_REGULAMINU): przed kasą dwa pola — akceptacja
+# regulaminu w wersji i żądanie rozpoczęcia usługi przed upływem terminu odstąpienia — z zapisem
+# w rejestrze zgód, a w sesji kasy Stripe akceptacja regulaminu, NIP i adres nabywcy.
+
+PRZELACZNIK_ZGODY = "NEXUS_PORTAL_ZGODA_REGULAMINU"
+PARAMETRY_KASY = (
+    "consent_collection",
+    "custom_text",
+    "tax_id_collection",
+    "billing_address_collection",
+    "customer_update",
+)
+ZAKUP_PRO = {"plan": "pro", "okres": "miesiac"}
+OBA_POLA = {"akceptacja_regulaminu": True, "natychmiastowe_wykonanie": True}
+
+
+def zgody_konta(settings: Settings, konto: str) -> list[tuple[str, str, str]]:
+    """Wpisy rejestru zgód konta: rodzaj, wersja regulaminu i brzmienie (według rodzaju)."""
+    from nexus.models.zgody import PortalZgoda
+
+    async def run() -> list[tuple[str, str, str]]:
+        database = Database(settings.database_url)
+        try:
+            async with database.session() as session:
+                wpisy = await session.scalars(
+                    select(PortalZgoda)
+                    .where(PortalZgoda.user_id == uuid.UUID(konto))
+                    .order_by(PortalZgoda.rodzaj)
+                )
+                return [(wpis.rodzaj, wpis.regulamin_wersja, wpis.tresc) for wpis in wpisy.all()]
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def test_kasa_bez_przelacznika_zgody_jak_dotad(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Przełącznik Z37 wyłączony (domyślnie): kasa bez pól, bez NIP i bez wpisów w rejestrze zgód."""
+    monkeypatch.delenv(PRZELACZNIK_ZGODY, raising=False)
+    konto = konto_kupujacego(settings)
+    zaloguj_kupujacego(client, settings)
+
+    assert client.get("/api/platnosci/plany").json()["zgody_kasy"]["wymagana"] is False
+    odpowiedz = client.post("/api/platnosci/checkout", json=ZAKUP_PRO, headers=HEADERS)
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    assert not set(PARAMETRY_KASY) & set(atrapa.sesje_checkout[-1])
+    assert zgody_konta(settings, konto) == []
+
+
+def test_kasa_z_przelacznikiem_wymaga_obu_pol_i_zapisuje_zgody(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Bez obu pól — 400 i nic nie trafia do Stripe; z nimi — dwa wpisy z wersją regulaminu
+    i sesja kasy z akceptacją regulaminu, NIP, adresem nabywcy i zapisem ich u klienta Stripe."""
+    from nexus.portal import zgody
+    from nexus.portal.korespondencja import REGULAMIN_WERSJA
+
+    monkeypatch.setenv(PRZELACZNIK_ZGODY, "1")
+    konto = konto_kupujacego(settings)
+    zaloguj_kupujacego(client, settings)
+
+    opis = client.get("/api/platnosci/plany").json()["zgody_kasy"]
+    assert opis["wymagana"] is True and opis["wersja"] == REGULAMIN_WERSJA
+    assert (opis["regulamin"], opis["wykonanie"]) == (zgody.tresc_akceptacji(), zgody.TRESC_WYKONANIA)
+    for pola in ({}, {"akceptacja_regulaminu": True}, {"natychmiastowe_wykonanie": True}):
+        odpowiedz = client.post("/api/platnosci/checkout", json={**ZAKUP_PRO, **pola}, headers=HEADERS)
+        assert odpowiedz.status_code == 400, odpowiedz.text
+        assert "Zaznacz oba pola" in odpowiedz.json()["detail"]
+    assert atrapa.sesje_checkout == [] and zgody_konta(settings, konto) == []
+
+    odpowiedz = client.post("/api/platnosci/checkout", json={**ZAKUP_PRO, **OBA_POLA}, headers=HEADERS)
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    sesja = atrapa.sesje_checkout[-1]
+    assert sesja["consent_collection"] == {"terms_of_service": "required"}
+    komunikat = sesja["custom_text"]["terms_of_service_acceptance"]["message"]
+    assert komunikat.startswith("Akceptuję [regulamin Danaco Nexus](https://")
+    assert komunikat.endswith("/portal/regulamin).")
+    assert sesja["tax_id_collection"] == {"enabled": True}
+    assert sesja["billing_address_collection"] == "required"
+    assert sesja["customer_update"] == {"name": "auto", "address": "auto"}
+    assert zgody_konta(settings, konto) == [
+        ("kasa", REGULAMIN_WERSJA, zgody.tresc_akceptacji()),
+        ("natychmiastowe-wykonanie", REGULAMIN_WERSJA, zgody.TRESC_WYKONANIA),
+    ]
+
+
+def test_zmiana_planu_w_portalu_tez_wymaga_zgod_bez_pol_kasy(
+    client: TestClient, settings: Settings, atrapa: AtrapaStripe, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Zmiana opłaconego planu idzie portalem: pola przed kasą i wpisy w rejestrze — tak; parametry
+    sesji kasy — nie, bo sesji kasy nie ma. Błąd Stripe nie zostawia wpisów."""
+    monkeypatch.setenv(PRZELACZNIK_ZGODY, "1")
+    konto = konto_z_planem_pro(settings)
+    zaloguj_kupujacego(client, settings)
+
+    rocznie = {"plan": "pro", "okres": "rok", **OBA_POLA}
+    atrapa.subskrypcja = {**subskrypcja_stripe(), "items": {"object": "list", "data": []}}
+    odpowiedz = client.post("/api/platnosci/checkout", json=rocznie, headers=HEADERS)
+    assert odpowiedz.status_code == 502 and zgody_konta(settings, konto) == []
+
+    atrapa.subskrypcja = subskrypcja_stripe()
+    odpowiedz = client.post("/api/platnosci/checkout", json=rocznie, headers=HEADERS)
+    assert odpowiedz.status_code == 200 and odpowiedz.json()["tryb"] == "portal"
+    assert atrapa.sesje_checkout == []
+    assert [rodzaj for rodzaj, _, _ in zgody_konta(settings, konto)] == ["kasa", "natychmiastowe-wykonanie"]
