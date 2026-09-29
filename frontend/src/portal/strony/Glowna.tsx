@@ -40,7 +40,7 @@ const PRZECHOWYWANIE = [
   },
   {
     nazwa: "Zgoda przed krokiem na zewnątrz",
-    opis: "Wysłanie wiadomości, usunięcie wydarzenia i publikację strony zatwierdzasz sam. Funkcje sięgające cudzych danych są domyślnie wyłączone.",
+    opis: "Wysłanie wiadomości, usunięcie wydarzenia i publikację strony zatwierdzasz samodzielnie. Funkcje sięgające cudzych danych są domyślnie wyłączone.",
   },
 ];
 

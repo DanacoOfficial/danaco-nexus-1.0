@@ -96,7 +96,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     polecenie:
       "Znajdź w poczcie ostatnią wiadomość od księgowej, sprawdź załącznik, zaproponuj termin, który mam wolny, i przygotuj odpowiedź.",
     wynik:
-      "Szkic w folderze Szkice — z treścią, terminem wziętym z kalendarza i odwołaniem do załącznika. Wysyłkę zatwierdzasz sam.",
+      "Szkic w folderze Szkice — z treścią, terminem wziętym z kalendarza i odwołaniem do załącznika. Wysyłkę zatwierdzasz samodzielnie.",
     narzedzia: ["mail_search", "mail_read", "calendar_list", "mail_draft"],
   },
   {
@@ -109,7 +109,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     polecenie:
       "Zrób stronę warsztatu: usługi, cennik, godziny otwarcia, mapa dojazdu i formularz kontaktowy. Zdjęcia weź z tego katalogu.",
     wynik:
-      "Strona pod adresem Nexusa, w postaci /s/nazwa-strony/, z zapisanymi wersjami. Publikację zatwierdzasz sam i wycofujesz ją jednym zdaniem.",
+      "Strona pod adresem Nexusa, w postaci /s/nazwa-strony/, z zapisanymi wersjami. Publikację zatwierdzasz samodzielnie i wycofujesz ją jednym zdaniem.",
     narzedzia: [
       "program-strona-budowa",
       "site_write_file",

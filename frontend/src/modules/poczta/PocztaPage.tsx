@@ -515,7 +515,7 @@ function PendingList({
         </button>
         <div>
           <h2 className="font-semibold">Oczekujące na wysłanie</h2>
-          <p className="text-xs text-muted">Wiadomości przygotowane przez Nexusa albo odłożone na później. Wysyłasz je sam.</p>
+          <p className="text-xs text-muted">Wiadomości przygotowane przez Nexusa albo odłożone na później. Wysyłasz je samodzielnie.</p>
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-4">

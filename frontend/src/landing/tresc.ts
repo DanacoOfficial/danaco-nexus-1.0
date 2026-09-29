@@ -142,7 +142,7 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "praca",
     naglowek: "Sięga do Twojego komputera.",
-    opis: "Znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna. Połączenie z komputerem włączasz sam, a polecenie, które coś zmienia, czeka na Twoją zgodę.",
+    opis: "Znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna. Połączenie z komputerem włączasz samodzielnie, a polecenie, które coś zmienia, czeka na Twoją zgodę.",
     narzedzia: "pc_find_files · pc_info · pc_screenshot · pc_powershell",
   },
   {
@@ -160,7 +160,7 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "zycie",
     naglowek: "Strona dla klubu. Adres jeszcze tego dnia.",
-    opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz sam, a strona staje pod adresem /s/nazwa-strony/.",
+    opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz samodzielnie, a strona staje pod adresem /s/nazwa-strony/.",
     narzedzia: "site_write_file · site_save_version · site_publish",
   },
 ];
@@ -379,8 +379,9 @@ export const PLANY: Plan[] = [
       "Cztery zadania naraz",
       // Przestrzeń konta jest jedna i wspólna (`plany.py`: „wspólna dla plików rozmów,
       // chmury osobistej i skrzynek”). „Chmura — 1 GB” czytało się tak, jakby pliki
-      // rozmów miały osobny zapas.
-      "1 GB wspólnej przestrzeni na pliki, pocztę i chmurę",
+      // rozmów miały osobny zapas. Poczta podłączona przez IMAP zostaje u dostawcy i tej
+      // przestrzeni nie zajmuje — tak samo mówi portal (`portal/tresc.ts`).
+      "1 GB wspólnej przestrzeni na pliki i chmurę; poczta zostaje u Twojego dostawcy",
       "Adres e-mail @nexus.mail.pl — w przygotowaniu",
       "Aplikacja na komputer i telefon",
     ],
@@ -399,7 +400,7 @@ export const PLANY: Plan[] = [
       "Pięciokrotnie większy zakres pracy",
       "Wersje plików — wracasz do wczorajszej wersji dokumentu",
       "Synchronizacja z komputerem i telefonem",
-      "2 GB wspólnej przestrzeni na pliki, pocztę i chmurę",
+      "2 GB wspólnej przestrzeni na pliki i chmurę; poczta zostaje u Twojego dostawcy",
       // Zamiast „automatyzacji według harmonogramu”: katalog planów takiej pozycji nie zna
       // (`platnosci/uprawnienia.py` — „automatyzacje nie mają jeszcze modułu”), a karta
       // planu na stronie sprzedażowej nie może obiecywać czegoś, czego produkt nie robi.
@@ -537,7 +538,7 @@ export const PYTANIA = [
   {
     pytanie: "Czy Nexus zbuduje stronę internetową?",
     odpowiedz:
-      "Tak. Opisujesz, co ma być na stronie, i oglądasz szkic na żywo w module Strony. Każda wersja zostaje zapisana, więc wrócisz do poprzedniej. Publikację zatwierdzasz sam — agent może o nią tylko poprosić. Strona staje pod adresem /s/nazwa-strony/; własnej domeny Nexus nie podpina.",
+      "Tak. Opisujesz, co ma być na stronie, i oglądasz szkic na żywo w module Strony. Każda wersja zostaje zapisana, więc wrócisz do poprzedniej. Publikację zatwierdzasz samodzielnie — agent może o nią tylko poprosić. Strona staje pod adresem /s/nazwa-strony/; własnej domeny Nexus nie podpina.",
   },
   {
     pytanie: "Czy mogę mówić do Nexusa po polsku?",

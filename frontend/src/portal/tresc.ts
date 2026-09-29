@@ -97,7 +97,7 @@ export const OFERTA: PozycjaOferty[] = [
     zakres: [
       "Szukanie plików na dysku",
       "Stan sprzętu i zrzut okna",
-      "Połączenie włączasz sam",
+      "Połączenie włączasz samodzielnie",
     ],
   },
 ];
@@ -211,7 +211,7 @@ export const FUNKCJONALNOSCI: Funkcjonalnosc[] = [
   {
     grupa: "Wytwarzanie",
     nazwa: "Twórca stron",
-    opis: "Opisujesz stronę, oglądasz szkic na żywo, a publikację pod adresem Nexusa (/s/nazwa-strony/) zatwierdzasz sam. Własnej domeny Nexus nie podpina.",
+    opis: "Opisujesz stronę, oglądasz szkic na żywo, a publikację pod adresem Nexusa (/s/nazwa-strony/) zatwierdzasz samodzielnie. Własnej domeny Nexus nie podpina.",
   },
   {
     grupa: "Wytwarzanie",
@@ -279,7 +279,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Co się dzieje z danymi po usunięciu konta?",
     odpowiedz:
-      "Konto usuwasz sam w panelu klienta. Operacja wymaga hasła i słowa potwierdzenia, kasuje konto razem z rozmowami, plikami, bazą wiedzy, stronami, projektami i chmurą, i nie da się jej cofnąć. Zanim ją potwierdzisz, pobierz to, co chcesz zachować. Zostają wyłącznie dokumenty rozliczeniowe, które przechowujemy z mocy prawa.",
+      "Konto usuwasz samodzielnie w panelu klienta. Operacja wymaga hasła i słowa potwierdzenia, kasuje konto razem z rozmowami, plikami, bazą wiedzy, stronami, projektami i chmurą, i nie da się jej cofnąć. Zanim ją potwierdzisz, pobierz to, co chcesz zachować. Zostają wyłącznie dokumenty rozliczeniowe, które przechowujemy z mocy prawa.",
   },
   {
     pytanie: "Co z pocztą — czy dostaję własny adres?",
@@ -289,7 +289,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Pod jakim adresem staje opublikowana strona?",
     odpowiedz:
-      "Pod adresem Nexusa, w postaci /s/nazwa-strony/. Publikację zatwierdzasz sam, agent może o nią tylko poprosić. Własnej domeny Nexus na razie nie podpina.",
+      "Pod adresem Nexusa, w postaci /s/nazwa-strony/. Publikację zatwierdzasz samodzielnie, agent może o nią tylko poprosić. Własnej domeny Nexus na razie nie podpina.",
   },
   {
     pytanie: "Co Nexus robi sam, a co dopiero po zatwierdzeniu?",

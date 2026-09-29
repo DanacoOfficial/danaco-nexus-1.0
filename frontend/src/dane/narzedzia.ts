@@ -87,7 +87,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "ask_user_selection",
         "nazwa": "Zaznacz obiekt myszką",
-        "opis": "Prosi użytkownika, żeby sam zaznaczył obiekt myszką na zdjęciu albo pierwszej klatce filmu: kliknięcia w obiekt, obszary do pominięcia i ramka.",
+        "opis": "Prosi o samodzielne zaznaczenie obiekt myszką na zdjęciu albo pierwszej klatce filmu: kliknięcia w obiekt, obszary do pominięcia i ramka.",
         "przyklad": "Zmień kolor tej kurtki na granatowy — pokażę ci, którą."
       }
     ]
@@ -270,7 +270,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "mail_send",
         "nazwa": "Wyślij wiadomość",
-        "opis": "Przygotowuje wiadomość, którą wysyłasz sam jednym przyciskiem.",
+        "opis": "Przygotowuje wiadomość, którą wysyłasz samodzielnie jednym przyciskiem.",
         "przyklad": "Wyślij tę odpowiedź do klienta."
       },
       {
@@ -345,7 +345,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "strony",
     "tytul": "Strony internetowe",
-    "opis": "Opisujesz stronę, oglądasz szkic i sam zatwierdzasz publikację. Każdą wersję da się zapisać i cofnąć.",
+    "opis": "Opisujesz stronę, oglądasz szkic i samodzielnie zatwierdzasz publikację. Każdą wersję da się zapisać i cofnąć.",
     "narzedzia": [
       {
         "id": "program-strona-budowa",
