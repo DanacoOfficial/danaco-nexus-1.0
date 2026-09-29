@@ -55,8 +55,12 @@
     <link rel="preload" href="/kroje/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/kroje/figtree.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/ladowanie/ladowanie.css" />
-    <!-- Trzy węzły niżej to byty całej witryny (wydawca, witryna, aplikacja), nie opis bieżącej
+    <!-- Trzy węzły niżej to byty całej witryny (organizacja, witryna, aplikacja), nie opis bieżącej
          strony: ich „@id” i „url” wskazują korzeń z definicji i są poprawne pod każdym adresem.
+         To jedyna definicja „Organization” — dane strony odwołują się do niej przez „@id”.
+         Ofert i kwot tu nie ma celowo: aplikacja dostaje je z cennika serwera po wczytaniu
+         (src/portal/seo.ts, aplikacjaZCennika), żeby nie rozjeżdżały się z ceną.
+         Bez „aggregateRating”, dopóki nie ma prawdziwych opinii (decyzja właściciela 2.13).
          Dane strukturalne konkretnej strony dopisują moduły seo.ts pod atrybutami data-seo-*. -->
     <script type="application/ld+json">
       {
@@ -64,7 +68,7 @@
         "@graph": [
           {
             "@type": "Organization",
-            "@id": "https://danaco-nexus.pl/#wydawca",
+            "@id": "https://danaco-nexus.pl/#organizacja",
             "name": "Danaco Holding Group Sp. z o.o.",
             "url": "https://danaco-nexus.pl/",
             "logo": "https://danaco-nexus.pl/icons/icon-512.png",
@@ -76,7 +80,7 @@
             "name": "Danaco Nexus",
             "url": "https://danaco-nexus.pl/",
             "inLanguage": "pl-PL",
-            "publisher": { "@id": "https://danaco-nexus.pl/#wydawca" }
+            "publisher": { "@id": "https://danaco-nexus.pl/#organizacja" }
           },
           {
             "@type": "WebApplication",
@@ -88,7 +92,7 @@
             "browserRequirements": "Przeglądarka z obsługą JavaScript",
             "inLanguage": "pl-PL",
             "screenshot": "https://danaco-nexus.pl/screenshots/wide.png",
-            "publisher": { "@id": "https://danaco-nexus.pl/#wydawca" },
+            "publisher": { "@id": "https://danaco-nexus.pl/#organizacja" },
             "isPartOf": { "@id": "https://danaco-nexus.pl/#witryna" }
           }
         ]

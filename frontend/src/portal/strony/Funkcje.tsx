@@ -1,6 +1,6 @@
 // Funkcje: pełny wykaz możliwości pogrupowany według obszaru pracy.
 
-import { okruszki, usePozycjonowanie } from "../seo";
+import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { FUNKCJONALNOSCI } from "../tresc";
 import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Okruszki } from "../ui";
@@ -10,8 +10,7 @@ const OPIS =
 
 export function Funkcje() {
   usePozycjonowanie({
-    tytul: "Funkcje",
-    opis: OPIS,
+    ...seoStrony("/portal/funkcje"),
     sciezka: sciezka("funkcje"),
     dane: okruszki([
       { nazwa: "Portal", sciezka: sciezka("glowna") },

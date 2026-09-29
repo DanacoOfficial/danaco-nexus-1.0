@@ -10,7 +10,7 @@ import { DZIEDZINY, LICZBA_NARZEDZI } from "../../dane/narzedzia";
 import { ZASTOSOWANIA, type Zastosowanie } from "../../dane/zastosowania";
 import { odtworz } from "../../modules/mozliwosci/odtwarzanie";
 import { ograniczonyRuch } from "../../preferencje";
-import { okruszki, usePozycjonowanie } from "../seo";
+import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Okruszki } from "../ui";
 
@@ -117,8 +117,7 @@ function Sytuacja({ pozycja, indeks }: { pozycja: Zastosowanie; indeks: number }
 
 export function Zastosowania() {
   usePozycjonowanie({
-    tytul: "Zastosowania",
-    opis: OPIS,
+    ...seoStrony("/portal/zastosowania"),
     sciezka: sciezka("zastosowania"),
     dane: okruszki([
       { nazwa: "Portal", sciezka: sciezka("glowna") },

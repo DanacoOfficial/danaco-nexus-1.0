@@ -6,6 +6,8 @@
 // oraz własny opis i podgląd — inaczej odsyłacz do logowania pokazywałby treść poprzedniego ekranu.
 
 import { adresBezwzgledny } from "./adresPubliczny";
+import { STRONY_SEO, type WpisSeo } from "./dane/strony-seo";
+import { aplikacjaZCennika } from "./portal/seo";
 import { SCIEZKA, type Screen } from "./shell/route";
 
 const WITRYNA = "Danaco Nexus";
@@ -20,46 +22,35 @@ interface MetadaneEkranu {
   /** Adres kanoniczny ekranu; strona produktu spod „/start” wskazuje korzeń witryny. */
   sciezka: string;
   spoleczny: { tytul: string; opis: string };
+  /** Ekran poza indeksem: „noindex” i brak adresu kanonicznego, tak jak w HTML z serwera. */
+  noindex?: boolean;
   dane?: Record<string, unknown>[];
 }
 
-/** Ekrany dostępne bez logowania. Pozostałe nie trafiają do wyszukiwarek. */
-const PUBLICZNE: Partial<Record<Screen, MetadaneEkranu>> = {
-  landing: {
-    tytul: "Danaco Nexus — osobisty asystent AI w chmurze",
-    opis:
-      "Osobisty asystent AI: stare zdjęcia jak nowe, plany, notatki z nagrań, rozmowa głosowa" +
-      " po polsku i porządek w dokumentach. Piszesz, co ma powstać — odbierasz gotowy plik.",
-    sciezka: "/",
-    spoleczny: {
-      tytul: "Danaco Nexus — powiedz, co zrobić. Odbierz gotowe.",
-      opis: "Twój osobisty agent AI do pracy i do życia. Do 2 GB własnej przestrzeni w chmurze, 7 dni bez opłaty.",
-    },
-  },
-  demo: {
-    tytul: "Wypróbuj Danaco Nexus bez konta — pełna aplikacja",
-    opis:
-      "Otwiera się ta sama aplikacja, z której korzystają klienci: rozmowa, pliki i narzędzia" +
-      " na własnym koncie próbnym. Bez rejestracji, bez karty, bez instalacji.",
-    sciezka: SCIEZKA.piaskownica,
-    spoleczny: {
-      tytul: "Wypróbuj Danaco Nexus bez konta",
-      opis: "Pełna aplikacja na koncie próbnym: rozmowa, pliki i narzędzia. Bez rejestracji.",
-    },
-    dane: [
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: "Wypróbuj Danaco Nexus bez konta",
-        description: "Wejście do aplikacji Danaco Nexus na koncie próbnym, bez rejestracji.",
-        inLanguage: "pl-PL",
-        isPartOf: { "@type": "WebSite", name: WITRYNA },
-      },
-    ],
-  },
-};
+function zWpisu(wpis: WpisSeo, sciezka: string): MetadaneEkranu {
+  return {
+    tytul: wpis.tytul,
+    opis: wpis.opis,
+    sciezka: wpis.kanoniczny ?? sciezka,
+    spoleczny: { tytul: wpis.spoleczny_tytul ?? wpis.tytul, opis: wpis.spoleczny_opis ?? wpis.opis },
+    noindex: wpis.indeksuj === false,
+  };
+}
 
-/** Opis zastępczy dla ekranów bez wpisu w PUBLICZNE: powłoka aplikacji, logowanie, panel. */
+/**
+ * Ekrany dostępne bez logowania, z pliku wspólnego z serwerem. Strona produktu pod „/start” ma
+ * własny wpis (serwer podaje go w surowym HTML), pod „/” — wpis korzenia; piaskownica jest poza indeksem.
+ */
+function publiczne(screen: Screen): MetadaneEkranu | undefined {
+  if (screen === "landing") {
+    const start = window.location.pathname.replace(/\/+$/, "") === SCIEZKA.stronaProduktu;
+    return zWpisu(STRONY_SEO[start ? SCIEZKA.stronaProduktu : "/"], "/");
+  }
+  if (screen === "demo") return zWpisu(STRONY_SEO[SCIEZKA.piaskownica], SCIEZKA.piaskownica);
+  return undefined;
+}
+
+/** Opis zastępczy dla ekranów spoza wykazu stron publicznych: powłoka aplikacji, logowanie, panel. */
 const APLIKACJA: Omit<MetadaneEkranu, "sciezka"> = {
   tytul: TYTUL_APLIKACJI,
   opis: "Osobista przestrzeń pracy z agentem Danaco Nexus: rozmowa, pliki i sprawy w jednym oknie.",
@@ -107,15 +98,41 @@ function ustawDaneStrukturalne(dane: Record<string, unknown>[] | undefined): voi
   }
 }
 
+/** Numer ostatniego wywołania: odpowiedź cennika po zmianie ekranu nie dopisuje ofert do cudzej strony. */
+let wywolanie = 0;
+
+/**
+ * Dopisuje do strony produktu ofertę aplikacji z cennika serwera (`GET /api/platnosci/cennik`).
+ * Kwoty nie stoją w `index.html`, bo rozjeżdżałyby się z ceną. Bez odpowiedzi strona zostaje
+ * bez ofert — to dane dodatkowe, nie treść.
+ */
+function dopiszOferte(numer: number): void {
+  void import("./platnosci/api")
+    .then(({ platnosciApi }) => platnosciApi.cennikPubliczny())
+    .then((cennik) => {
+      if (numer !== wywolanie) return;
+      const dane = aplikacjaZCennika(cennik);
+      if (!dane) return;
+      const skrypt = document.createElement("script");
+      skrypt.type = "application/ld+json";
+      skrypt.textContent = JSON.stringify(dane);
+      skrypt.setAttribute(ZNACZNIK, "1");
+      document.head.append(skrypt);
+    })
+    .catch(() => undefined);
+}
+
 export function applyIndexing(screen: Screen): void {
-  const metadane = PUBLICZNE[screen];
+  const numer = ++wywolanie;
+  const metadane = publiczne(screen);
   const tresc = metadane ?? APLIKACJA;
   const adres = adresBezwzgledny(metadane ? metadane.sciezka : window.location.pathname);
   const obraz = adresBezwzgledny(OBRAZ);
   document.title = tresc.tytul;
   ustawDaneStrukturalne(metadane?.dane);
-  ustawMeta("name", "robots", metadane ? "index, follow, max-image-preview:large" : "noindex, nofollow");
-  ustawKanoniczny(metadane ? adres : null);
+  const indeksuj = metadane !== undefined && !metadane.noindex;
+  ustawMeta("name", "robots", indeksuj ? "index, follow, max-image-preview:large" : "noindex, nofollow");
+  ustawKanoniczny(indeksuj ? adres : null);
   ustawMeta("name", "description", tresc.opis);
   ustawMeta("property", "og:type", "website");
   ustawMeta("property", "og:site_name", WITRYNA);
@@ -130,4 +147,5 @@ export function applyIndexing(screen: Screen): void {
   ustawMeta("name", "twitter:description", tresc.spoleczny.opis);
   ustawMeta("name", "twitter:image", obraz);
   ustawMeta("name", "twitter:image:alt", OBRAZ_OPIS);
+  if (screen === "landing") dopiszOferte(numer);
 }

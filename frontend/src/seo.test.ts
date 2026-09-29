@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { STRONY_SEO } from "./dane/strony-seo";
 import { applyIndexing } from "./seo";
 
 // Wpięcia modułu nie ma: applyIndexing wywołuje się z App.tsx, a ten plik należy do pary P9.
@@ -34,14 +35,31 @@ describe("applyIndexing", () => {
     expect(meta('meta[name="description"]')).toContain("Osobisty asystent AI");
   });
 
-  it("piaskownica ma własne metadane, kanoniczny /wyprobuj i dane strukturalne", () => {
+  it("strona produktu bierze tytuł i opis z pliku wspólnego z serwerem", () => {
+    applyIndexing("landing");
+    expect(document.title).toBe(STRONY_SEO["/"].tytul);
+    expect(meta('meta[name="description"]')).toBe(STRONY_SEO["/"].opis);
+    expect(meta('meta[property="og:title"]')).toBe(STRONY_SEO["/"].spoleczny_tytul);
+    expect(meta('meta[property="og:description"]')).toBe(STRONY_SEO["/"].spoleczny_opis);
+    expect(meta('meta[property="og:url"]')).toBe("http://localhost:3000/");
+  });
+
+  it("pod „/start” strona produktu ma wpis „/start”, a kanoniczny nadal wskazuje korzeń", () => {
+    window.history.replaceState(null, "", "/start");
+    applyIndexing("landing");
+    expect(document.title).toBe(STRONY_SEO["/start"].tytul);
+    expect(meta('meta[name="description"]')).toBe(STRONY_SEO["/start"].opis);
+    expect(kanoniczny()).toBe("http://localhost:3000/");
+  });
+
+  it("piaskownica: tytuł i opis z pliku, „noindex” i brak adresu kanonicznego także po skryptach", () => {
     applyIndexing("demo");
-    expect(document.title).toBe("Wypróbuj Danaco Nexus bez konta — pełna aplikacja");
-    expect(kanoniczny()).toBe("http://localhost:3000/wyprobuj");
+    expect(document.title).toBe(STRONY_SEO["/wyprobuj"].tytul);
+    expect(meta('meta[name="description"]')).toBe(STRONY_SEO["/wyprobuj"].opis);
+    expect(meta('meta[name="robots"]')).toBe("noindex, nofollow");
+    expect(kanoniczny()).toBeNull();
     expect(meta('meta[property="og:url"]')).toBe("http://localhost:3000/wyprobuj");
-    const dane = document.head.querySelectorAll('script[type="application/ld+json"][data-seo-ekran]');
-    expect(dane).toHaveLength(1);
-    expect(JSON.parse(dane[0].textContent ?? "{}")["@type"]).toBe("WebPage");
+    expect(document.head.querySelectorAll("[data-seo-ekran]")).toHaveLength(0);
   });
 
   it("ekran za logowaniem: noindex, brak kanonicznego i brak danych strukturalnych", () => {

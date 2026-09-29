@@ -3,7 +3,7 @@
 import { portalApi } from "../api";
 import { LICZBA_NARZEDZI } from "../../dane/narzedzia";
 import { useZasob } from "../dane";
-import { usePozycjonowanie, witryna } from "../seo";
+import { seoStrony, usePozycjonowanie, witryna } from "../seo";
 import { FUNKCJONALNOSCI, OFERTA } from "../tresc";
 import { sciezka, type PortalStrona } from "../trasy";
 import { Karta, Ladowanie, NaglowekStrony, Odsylacz, OdsylaczPrzycisk, Sekcja } from "../ui";
@@ -63,7 +63,7 @@ const PODSTRONY: { strona: PortalStrona; nazwa: string; opis: string }[] = [
 
 export function Glowna() {
   const wpisy = useZasob(() => portalApi.lista({ typ: "blog", na_stronie: 3 }), "glowna-blog");
-  usePozycjonowanie({ tytul: "Portal produktowy", opis: OPIS, sciezka: sciezka("glowna"), dane: witryna() });
+  usePozycjonowanie({ ...seoStrony("/portal"), sciezka: sciezka("glowna"), dane: witryna() });
 
   return (
     <>

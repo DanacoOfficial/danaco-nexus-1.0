@@ -20,7 +20,7 @@ import { CheckIcon, SparkIcon } from "../../components/icons";
 import { ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
 import { PLAN_POLECANY } from "../../landing/PlanyCennika";
 import { adresZakupu } from "../../rejestracja";
-import { okruszki, usePozycjonowanie } from "../seo";
+import { aplikacjaZCennika, okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { PYTANIA, PYTANIE_O_CENE_PORTALU } from "../tresc";
 import { sciezka } from "../trasy";
 import { Karta, Komunikat, Ladowanie, NaglowekStrony, OdsylaczPrzycisk, Znacznik } from "../ui";
@@ -118,13 +118,14 @@ export function Cennik() {
   const [cennik, setCennik] = useState<CennikPubliczny | null>(null);
   const [blad, setBlad] = useState("");
   const pytania = pytaniaZCenami(cennik);
+  const ofertaAplikacji = cennik ? aplikacjaZCennika(cennik) : null;
 
   usePozycjonowanie({
-    tytul: "Cennik",
-    opis: OPIS,
+    ...seoStrony("/portal/cennik"),
     sciezka: sciezka("cennik"),
     dane: [
       pytaniaSchema(pytania),
+      ...(ofertaAplikacji ? [ofertaAplikacji] : []),
       okruszki([
         { nazwa: "Portal", sciezka: sciezka("glowna") },
         { nazwa: "Cennik", sciezka: sciezka("cennik") },

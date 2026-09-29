@@ -1,6 +1,6 @@
 // Oferta: zestawienie zastosowań produktu wraz z zakresem prac i adresatem.
 
-import { okruszki, usePozycjonowanie } from "../seo";
+import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { OFERTA } from "../tresc";
 import { sciezka } from "../trasy";
 import { Karta, NaglowekStrony, OdsylaczPrzycisk, Okruszki, Sekcja } from "../ui";
@@ -18,8 +18,7 @@ const GRANICE = [
 
 export function Oferta() {
   usePozycjonowanie({
-    tytul: "Oferta",
-    opis: OPIS,
+    ...seoStrony("/portal/oferta"),
     sciezka: sciezka("oferta"),
     dane: okruszki([
       { nazwa: "Portal", sciezka: sciezka("glowna") },
