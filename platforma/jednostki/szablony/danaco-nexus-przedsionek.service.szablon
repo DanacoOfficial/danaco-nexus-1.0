@@ -38,12 +38,12 @@ ProtectProc=invisible
 RestrictSUIDSGID=true
 RestrictRealtime=true
 LockPersonality=true
-RemoveIPC=true
 SystemCallArchitectures=native
 SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 MemoryHigh=3G
 MemoryMax=4G
+OOMPolicy=continue
 ReadWritePaths=@PRZEDSIONEK_DANE@
 @?PRZEDSIONEK_LOGI@ReadWritePaths=@PRZEDSIONEK_LOGI@
 # Katalog gniazd bazy: run/ produkcji albo, od oddzielenia przedsionka (Z30), wspólny katalog gniazd

@@ -59,6 +59,13 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
    i `danaco-nexus-valkey-przedsionek`, `daemon-reload`, `systemctl enable danaco-nexus-valkey-przedsionek`,
    `systemctl start danaco-nexus-przedsionek danaco-nexus-worker-przedsionek`.
 
+Dostęp nowego konta do zasobów wspólnych (sprawdzone 29.09.2026, odczyt): wydania `aplikacja/wersje/*` — 755,
+pliki czytelne dla innych (kod i `.venv` przedsionka działają); `/danaco/cache/*` — katalogi `admin` 755/775, więc
+oba konta usług (`danaco-nexus` nie jest w grupie `admin`) mają tylko odczyt — przedsionek dostaje to samo co
+produkcja, a własne pamięci podręczne trzyma w `przedsionek/dane/cache` (Z13). Bez grupy `programy-zapis`
+przedsionek nie zapisze do `/danaco/programy` (np. modeli pobieranych na żądanie) — świadomie; zadania próbne
+na modelach już pobranych.
+
 ## Sprawdzenie (kryteria Z30)
 
 - `systemctl show danaco-nexus-przedsionek -p User` → `User=danaco-nexus-test`.
