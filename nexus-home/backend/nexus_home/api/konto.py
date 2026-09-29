@@ -22,8 +22,18 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage, PortalUser
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
+from nexus.portal import (
+    cykl_zycia,
+    kanaly,
+    konta,
+    logowania,
+    poczta_portalu,
+    repozytorium,
+    tresc,
+    zgloszenia,
+    zgody,
+)
 from nexus.portal import formaty_poczty as formaty
-from nexus.portal import kanaly, konta, logowania, poczta_portalu, repozytorium, tresc, zgloszenia, zgody
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
 from nexus.portal.ustawienia import PortalSettings, portal_settings
 from nexus.usuwanie_konta import usun_dane_konta
@@ -557,9 +567,13 @@ async def admin_klienci(request: Request, limit: int = Query(50, ge=1, le=200)) 
 
 
 async def _wyslij_potwierdzenie(
-    settings: Settings, portal: PortalSettings, odbiorca: str, token: str, imie: str
+    settings: Settings, portal: PortalSettings, odbiorca: str, token: str, imie: str, powitanie: bool = False
 ) -> None:
-    """Wysyła wiadomość z odsyłaczem potwierdzającym adres konta."""
+    """Wysyła wiadomość z odsyłaczem potwierdzającym adres konta.
+
+    ``powitanie`` — wiadomość po rejestracji: przy włączonych wiadomościach aktywacyjnych niesie
+    też pierwszy krok (``cykl_zycia.pierwszy_krok``); ponowne wysłanie odsyłacza — sam odsyłacz.
+    """
     godziny = int(konta.POTWIERDZENIE_WAZNE.total_seconds() // 3600)
     await poczta_portalu.wyslij_teraz(
         settings,
@@ -569,6 +583,7 @@ async def _wyslij_potwierdzenie(
         imie=imie,
         link=f"{portal.base_url}{ADRES_KONTA}?potwierdzenie={token}",
         waznosc=formaty.liczebnik(godziny, "godzinę", "godziny", "godzin"),
+        link_przykladu=cykl_zycia.pierwszy_krok(portal) if powitanie else "",
     )
 
 
@@ -637,7 +652,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
     await logowania.po_rejestracji(_baza(request), konto_id, request)
     # Odsyłacz wychodzi zawsze. Bez skonfigurowanej wysyłki trafia do dziennika, a konto i tak
     # działa – niepotwierdzony adres jest stanem widocznym w profilu, nie blokadą.
-    await _wyslij_potwierdzenie(settings, portal, adres_pocztowy, potwierdzenie, imie)
+    await _wyslij_potwierdzenie(settings, portal, adres_pocztowy, potwierdzenie, imie, powitanie=True)
     return dane
 
 
