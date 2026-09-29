@@ -329,7 +329,7 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
             className="size-full object-cover transition-transform duration-(--duration-slow) ease-(--easing-standard) group-hover:scale-[1.04]"
             src={blisko ? film.zajawka : undefined}
             preload="none"
-            poster={film.plakat}
+            poster={blisko ? film.plakat : undefined}
             autoPlay={!bezRuchu}
             muted
             loop
