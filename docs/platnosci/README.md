@@ -23,6 +23,7 @@
 11. [Zasady bezpieczeństwa przyjęte w module](#11-zasady-bezpieczeństwa-przyjęte-w-module)
 12. [Plan Grupa: miejsca, wspólny zakres pracy, przekazanie roli](#12-plan-grupa-miejsca-wspólny-zakres-pracy-przekazanie-roli)
 13. [Zaproszenia do Grupy: odsyłacz, podgląd i przyjęcie](#13-zaproszenia-do-grupy-odsyłacz-podgląd-i-przyjęcie)
+14. [Wiążące fakty o planach i spójność oferty](#14-wiążące-fakty-o-planach-i-spójność-oferty)
 
 ## 1. Decyzja: bez biblioteki `stripe`
 
@@ -128,10 +129,10 @@ tym samym, po którym rozdzielone są rozmowy, pliki i kredyty — nie loginem i
 
 Zakres planu opisuje wyłącznie to, co jest w kodzie. Katalog nie zapowiada funkcji spoza
 rejestru narzędzi (`backend/nexus/tools/`) ani nie sprzedaje limitów, których nikt nie
-egzekwuje — liczby zadań równoległych ani automatyzacji (rozdz. 9). Jedyna liczba planu
-naprawdę egzekwowana to przydział kredytów (`kredyty_okresowo`) i tylko ona jest
-pokazywana w cenniku; plany Pro i Grupa mają poza tym zdanie o zawartości planu niższego
-oraz zapowiedź, że zakres ponad niego zostanie podany przy starcie sprzedaży.
+egzekwuje — automatyzacji (rozdz. 9). Egzekwowane są przydział kredytów, liczba zadań naraz
+i przestrzeń konta; cennik podaje zadania naraz i przestrzeń, a zakres pracy opisuje słowami
+(`opisZakresuPracy`), bez liczby kredytów. Zgodność liczb między powierzchniami pilnuje lista
+wiążących faktów (rozdz. 14).
 
 Ścieżka od kliknięcia do zakupu i po zakupie:
 
@@ -584,3 +585,56 @@ wygasłe zaproszenie, miejsca przy przyjęciu, droga przez API od odsyłacza do 
 `frontend/src/platnosci/grupa.test.tsx` (karta, przyjęcie, zdjęcie tokenu z adresu, komunikaty
 odmowy), `frontend/src/__tests__/zaproszenie-grupy.test.tsx` (przekierowanie z portalu, logowanie
 w miejscu i przez `?next=`), `frontend/src/__tests__/route.test.ts` (`przeniesienie`).
+
+## 14. Wiążące fakty o planach i spójność oferty
+
+Liczby planów trafiają na wiele powierzchni: cennik (z serwera), stronę produktu, portal
+z regulaminem i artykułami, aplikację i wiadomości. Część z nich jest wpisana w tekst na stałe,
+więc zmiana w katalogu nie przenosi się sama — każda zmiana cennika z 28.09.2026 zostawiała
+którąś powierzchnię w tyle. Lista wiążących faktów (`backend/nexus/platnosci/fakty.py`) nie
+wpisuje liczb drugi raz, tylko wylicza je z miejsc, które je egzekwują:
+
+| Fakt | Źródło |
+|---|---|
+| nazwy planów, zadania naraz, przestrzeń, zakres pracy (krotność względem planu Osobisty), okres próbny i jego przestrzeń, adresy @nexus.mail.pl, wersje plików, synchronizacja | katalog `plany.py` |
+| najmniejsza liczba użytkowników Grupy | `uslugi.MIEJSC_MIN` (test pilnuje, żeby `powiadomienia.MIEJSC_MIN` była taka sama) |
+| kwoty przedłużenia dostępu | `kredyty.KWOTY_DOLADOWANIA_GR` |
+| konto bez opłaconego planu | `uprawnienia.limity_planu` |
+| czas życia konta próbnego | `api/auth.GOSC_DNI` |
+| limit pliku, czas zadania | konfiguracja (`NEXUS_UPLOAD_LIMIT_MB`, `NEXUS_RUN_TIMEOUT_MINUTES`, `NEXUS_RUN_TIMEOUT_RESEARCH_MINUTES`) |
+| ceny | środowisko (`NEXUS_PLATNOSCI_KWOTY`) przez `GET /api/platnosci/cennik` |
+
+Wersja do czytania: [`FAKTY.md`](FAKTY.md), generowana poleceniem
+`python -m nexus.platnosci.fakty --zapisz` (katalog `backend/`); test sprawdza, czy jest aktualna.
+
+**Kontrola tekstów.** `backend/tests/test_spojnosc_oferty.py` (bramka wydań) sprawdza **fakty,
+nie brzmienie**. W zdaniach powierzchni szuka liczb z ich znaczeniem — przestrzeni i limitu
+pliku, zadań naraz, dni próbnych i planu, który je ma, czasu życia konta próbnego, krotności
+zakresu, kwot przedłużenia, najmniejszej liczby użytkowników Grupy, adresów e-mail, czasu
+zadania, liczby i nazw planów — i porównuje je z listą. Zdanie przepisane innymi słowami
+przechodzi, zdanie z inną liczbą — nie. Sztuczna zmiana katalogu w teście (przestrzeń, zadania
+naraz, przydział kredytów, dni próbne, kwoty) kończy się błędem, a `GET /api/platnosci/cennik`
+musi podawać te same fakty co lista. Powierzchnie: `frontend/src/landing`, `seo.ts`,
+`frontend/src/portal` (z regulaminem), `docs/portal/tresci-{blog,wiedza,startowe}`, ekrany
+aplikacji (`platnosci`, `shell`, `demo`, `components`, `modules`, `ui`, `stany.py`), szablony
+poczty (`.txt`, tematy, zajawki i przykłady z `wiadomosci.json`) oraz zdania katalogu, które idą
+przez cennik. Pomijane: testy, pliki generowane, projekt dokumentów 1.4, panel administratora.
+
+**Znane rozbieżności.** Rozbieżność czekająca na decyzję stoi w `fakty.ZNANE` z powodem —
+raport ją pokazuje, ale nie zatrzymuje wydania; test wymaga usunięcia wpisu, gdy rozbieżność
+zniknie. Stan na 29.09.2026: limit czasu zadania na stronie produktu (decyzja D07) i „kwota
+wskazana przez Użytkownika” w regulaminie 1.3 (projekt 1.4 czeka na radcę).
+
+**Z cenami instalacji.** Ceny i przydziały działającej instalacji porównuje wiersz poleceń:
+
+```bash
+curl -s https://danaco-nexus.pl/api/platnosci/cennik > cennik.json
+cd backend && python -m nexus.platnosci.fakty --sprawdz --cennik ../cennik.json
+```
+
+„KATALOG ≠ CENNIK” oznacza rozjazd repozytorium z instalacją, „BŁĄD” — tekst niezgodny z faktami
+(z cenami: także „89 zł miesięcznie” czy „49 zł za osobę” wobec cennika).
+
+**Granice.** Witryna (osobne repozytorium) — bramka SEO Z25. Zdania katalogu z liczebnikami
+(„Cztery zadania naraz”, „Pięciokrotnie większy zakres pracy”) zostają w `plany.py` (decyzja
+właściciela: bez zmian w tym pliku); kontrola sprawdza je wobec liczb katalogu.
