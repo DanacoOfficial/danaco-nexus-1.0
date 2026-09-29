@@ -11,13 +11,14 @@ planów i kwoty, czyli treść przeznaczona do publikacji w portalu.
 from __future__ import annotations
 
 import logging
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from nexus.api.auth import require_session
 from nexus.chmura_konta import uzgodnij_limit_po_zmianie_planu
@@ -35,7 +36,7 @@ from nexus.platnosci.model import STATUS_PROBNA, Faktura, Plan, Subskrypcja
 from nexus.platnosci.plany import KATALOG_WG_KODU, PlanKatalogu, do_kupienia, synchronizuj_plany
 from nexus.platnosci.podpis import BladPodpisu, odczytaj_zdarzenie
 from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_czlonka_grupy, stan_sprzedazy
-from nexus.platnosci.uprawnienia import limity_planu, limity_uzytkownika, opis_przestrzeni
+from nexus.platnosci.uprawnienia import limit_stron, limity_planu, limity_uzytkownika, opis_przestrzeni
 from nexus.platnosci.uslugi import (
     MIEJSC_MIN,
     faktura_do_zaplaty,
@@ -257,6 +258,8 @@ async def _cennik_json(request: Request) -> dict[str, Any]:
                 "skrzynki_poczty": pozycja.skrzynki_poczty,
                 "wersjonowanie": pozycja.wersjonowanie,
                 "synchronizacja": pozycja.synchronizacja,
+                # Ile stron wolno mieć opublikowanych naraz (NEXUS_STRONY_LIMITY); -1 — bez limitu.
+                "strony": limit_stron(pozycja.kod, False),
                 "probny": _probny_json(pozycja),
                 "limity": rekord.limity,
                 "cena_miesiac_gr": rekord.cena_miesiac_gr,
@@ -295,6 +298,26 @@ async def _cennik_json(request: Request) -> dict[str, Any]:
 PROG_OSTRZEZENIA = kredyty.PROG_OSTRZEZENIA
 
 
+async def _start_dostepny(database: Database, konto: uuid.UUID) -> bool:
+    """Czy konto nie dostało jeszcze żadnego przydziału — start przyjdzie z pierwszym zadaniem.
+
+    Przydział startowy dopisuje ``kredyty.sprawdz_przed_zleceniem`` dopiero przy pierwszym
+    zleceniu, więc świeże konto ma saldo 0. Bez tego rozróżnienia nowy użytkownik widział
+    „Dostęp w tym okresie się wyczerpał”, zanim zlecił cokolwiek.
+    """
+    async with database.session() as session:
+        przydzialy = await session.scalar(
+            select(func.count())
+            .select_from(kredyty.RuchKredytow)
+            .where(
+                kredyty.RuchKredytow.owner_id == konto,
+                kredyty.RuchKredytow.powod.in_(kredyty.POWODY_PRZYDZIALU),
+                kredyty.RuchKredytow.zmiana > 0,
+            )
+        )
+    return not przydzialy
+
+
 @router.get("/kredyty")
 async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
     """Stan wykorzystania dostępu — paskiem, bez liczb.
@@ -313,6 +336,10 @@ async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_s
     biezace = await kredyty.stan(database, konto)
     udzial = kredyty.udzial_zuzycia(biezace)
     wyczerpane = biezace.saldo < kredyty.PROG_ZLECENIA
+    # Konto bez żadnego przydziału dostanie start przy pierwszym zadaniu — nie jest „wyczerpane”.
+    start_dostepny = wyczerpane and await _start_dostepny(database, konto)
+    if start_dostepny:
+        udzial, wyczerpane = 0.0, False
     stan = "wyczerpany" if wyczerpane else "konczy_sie" if udzial >= PROG_OSTRZEZENIA else "w_porzadku"
     historia = [
         {"powod": wpis["powod"], "opis": wpis["opis"], "kiedy": wpis["kiedy"]}
@@ -322,6 +349,9 @@ async def kredyty_konta(request: Request, sesja: UserSession = Depends(require_s
         "zuzycie": round(udzial, 4),
         "stan": stan,
         "wyczerpane": wyczerpane,
+        # Świeże konto: dostęp startowy przyjdzie z pierwszym zadaniem (interfejs: „Zacznij od
+        # pierwszego zadania” zamiast paska).
+        "start_dostepny": start_dostepny,
         "historia": historia,
         # Członek opłaconej grupy: pasek pokazuje wspólny zakres, a przedłuża go założyciel,
         # więc interfejs nie proponuje członkowi ani przedłużenia, ani zmiany planu.

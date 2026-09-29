@@ -3,7 +3,9 @@
 Limity rozstrzyga aktywna subskrypcja użytkownika, nigdy dane przysłane przez klienta.
 Członek opłaconej grupy bierze je z subskrypcji założyciela (``limity_uzytkownika``).
 Egzekwowane są dziś: przydział kredytów (``nexus/platnosci/kredyty.py``), liczba zadań
-naraz (``nexus/api/conversations.py``) i przestrzeń konta (``nexus/api/files.py``).
+naraz (``nexus/api/conversations.py``), przestrzeń konta (``nexus/api/files.py``) i — przy
+włączonej bramce ``NEXUS_STRONY_LIMITY`` — liczba opublikowanych stron
+(``nexus/platnosci/publikacja.py``).
 Rozmiar jednego pliku pozostaje ustawieniem serwera (``NEXUS_UPLOAD_LIMIT_MB``) wspólnym
 dla wszystkich planów, a ``automatyzacje`` nie mają jeszcze modułu, w którym dałoby się
 je sprawdzić — i dlatego katalog ich nie sprzedaje. Miejsca wpięcia i stan egzekwowania:
@@ -15,10 +17,12 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
+from nexus.config import get_settings
 from nexus.db import ADMIN_OWNER, Database
 from nexus.platnosci.grupy import subskrypcja_grupy
 from nexus.platnosci.model import STATUS_PROBNA, STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus.platnosci.plany import KATALOG, PLAN_DOMYSLNY, limity_pozycji, pozycja_katalogu
+from nexus.platnosci.pulapy import KLUCZ_DOMYSLNY, KLUCZ_PROBNY, odczytaj_pulapy
 from nexus.platnosci.uslugi import subskrypcja_uzytkownika
 
 # Nazwa limitu → dopełniacz używany w komunikacie dla użytkownika.
@@ -27,7 +31,11 @@ OPISY = {
     "plik_mb": "rozmiar jednego pliku w MB",
     "automatyzacje": "liczba automatyzacji",
     "konta": "liczba kont w zespole",
+    "strony": "liczba opublikowanych stron",
 }
+
+#: ``Limity.strony`` przy wyłączonej bramce publikacji (``NEXUS_STRONY_LIMITY`` puste): bez limitu.
+STRONY_BEZ_LIMITU = -1
 
 
 class LimitPrzekroczony(Exception):
@@ -63,6 +71,8 @@ class Limity:
     synchronizacja: bool = False
     # Czy konto jest w okresie próbnym: zakres jest wtedy węższy niż w opłaconym planie.
     probny: bool = False
+    # Ile stron konto może mieć opublikowanych naraz; ``STRONY_BEZ_LIMITU`` — bramka wyłączona.
+    strony: int = STRONY_BEZ_LIMITU
 
     def limit(self, rodzaj: str) -> int:
         """Wartość limitu o podanej nazwie (0 = możliwość niedostępna)."""
@@ -79,6 +89,7 @@ class Limity:
             "skrzynki": self.skrzynki,
             "wersjonowanie": int(self.wersjonowanie),
             "synchronizacja": int(self.synchronizacja),
+            "strony": self.strony,
         }
 
 
@@ -131,6 +142,20 @@ def komunikat_braku_miejsca(limity: Limity, zajete: int, nazwa: str = "") -> str
     return f"{powod} Usuń niepotrzebne pliki."
 
 
+def limit_stron(kod: str, probny: bool) -> int:
+    """Ile stron plan pozwala mieć opublikowanych naraz (``NEXUS_STRONY_LIMITY``, decyzja D13).
+
+    Pusty wpis to bramka wyłączona (``STRONY_BEZ_LIMITU``). Okres próbny, konto próbne i konto
+    bez opłaconego planu biorą klucz „probny” (bez niego 0); plan — swój kod, potem „*” (bez nich 0).
+    """
+    limity = odczytaj_pulapy(get_settings().strony_limity, "NEXUS_STRONY_LIMITY")
+    if not limity:
+        return STRONY_BEZ_LIMITU
+    if probny:
+        return limity.get(KLUCZ_PROBNY, 0)
+    return limity.get(kod, limity.get(KLUCZ_DOMYSLNY, 0))
+
+
 def limity_planu(kod: str, status: str) -> Limity:
     """Limity dla kodu planu; nieznany plan i brak opłaty dają plan domyślny.
 
@@ -162,6 +187,7 @@ def limity_planu(kod: str, status: str) -> Limity:
         wersjonowanie=pozycja.wersjonowanie and not probny,
         synchronizacja=pozycja.synchronizacja and not probny,
         probny=probny,
+        strony=limit_stron(pozycja.kod, probny),
     )
 
 
