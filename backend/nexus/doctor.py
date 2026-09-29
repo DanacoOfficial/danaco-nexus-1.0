@@ -240,24 +240,30 @@ def check_http(name: str, url: str) -> Check:
 
 
 def check_qdrant(settings: Settings) -> Check:
-    """Dostępność Qdranta, a przy kluczu API także to, że Qdrant ten klucz przyjmuje.
+    """Czy aplikacja ma dostęp do Qdranta — z kluczem API, jeśli jest ustawiony, albo bez.
 
-    ``/readyz`` Qdrant udostępnia bez klucza, więc z kluczem kontrola pyta o ``/collections`` —
-    inaczej zły albo brakujący klucz przeszedłby diagnostykę na zielono.
+    ``/readyz`` Qdrant udostępnia bez klucza, więc kontrola zawsze pyta o ``/collections`` —
+    inaczej zły albo brakujący klucz przeszedłby diagnostykę na zielono. Dotyczy to też
+    Qdranta z kluczem przy aplikacji bez ustawienia (zła kolejność wdrożenia klucza): baza
+    wiedzy dostaje wtedy 401 i diagnostyka ma to pokazać.
     """
-    if settings.qdrant_api_key_file is None:
-        return check_http("qdrant", f"{settings.qdrant_url}/readyz")
-    klucz = settings.qdrant_api_key
-    if not klucz:
-        return Check(
-            "qdrant", False, f"brak klucza API: plik {settings.qdrant_api_key_file} nieczytelny albo pusty"
-        )
+    naglowki: dict[str, str] = {}
+    if settings.qdrant_api_key_file is not None:
+        klucz = settings.qdrant_api_key
+        if not klucz:
+            plik = settings.qdrant_api_key_file
+            return Check("qdrant", False, f"brak klucza API: plik {plik} nieczytelny albo pusty")
+        naglowki = {"api-key": klucz}
     url = f"{settings.qdrant_url}/collections"
     try:
-        response = httpx.get(url, headers={"api-key": klucz}, timeout=10)
+        response = httpx.get(url, headers=naglowki, timeout=10)
     except httpx.HTTPError as error:
         return Check("qdrant", False, f"{url}: {error.__class__.__name__}")
-    return Check("qdrant", response.status_code == 200, f"{url} z kluczem API → HTTP {response.status_code}")
+    if response.status_code == 401 and not naglowki:
+        powod = "Qdrant wymaga klucza API, a NEXUS_QDRANT_API_KEY_FILE jest pusty"
+        return Check("qdrant", False, f"{url} → HTTP 401: {powod}")
+    sposob = "z kluczem API" if naglowki else "bez klucza API"
+    return Check("qdrant", response.status_code == 200, f"{url} {sposob} → HTTP {response.status_code}")
 
 
 async def check_database(settings: Settings) -> Check:
@@ -435,9 +441,19 @@ def check_miejsce(settings: Settings) -> Check:
 KOPIA_ALARM_H = 48
 
 
-#: Składniki, bez których kopia nie jest kopią. Nazwy z `deploy/kopia-zapasowa.sh`.
-SKLADNIKI_KOPII = ("zrodla.tar.zst", "sekrety.tar.zst", "SUMY.sha256")
-#: Poniżej tego rozmiaru plik jest urwany, a nie mały (najmniejszy z trójki to SUMY.sha256).
+#: Składniki, bez których kopia nie jest kopią. Nazwy z `deploy/kopia-zapasowa.sh`: baza, dane
+#: kont, konfiguracja i sekrety obu etapów, baza wiedzy, pakiety marki, kod i historia git.
+SKLADNIKI_KOPII = (
+    "nexus.dump",
+    "uzytkownicy.tar.zst",
+    "sekrety.tar.zst",
+    "qdrant.snapshot",
+    "materialy.tar.zst",
+    "zrodla.tar.zst",
+    "repozytorium.bundle",
+    "SUMY.sha256",
+)
+#: Poniżej tego rozmiaru plik jest urwany, a nie mały (najmniejszy ze składników to SUMY.sha256).
 KOPIA_MIN_BAJTOW = 128
 
 
@@ -455,7 +471,10 @@ def check_kopia_zapasowa(settings: Settings) -> Check:
     katalog = dane / "kopie"
     if not katalog.is_dir():
         return Check("kopia zapasowa", False, f"nie ma katalogu kopii ({katalog})")
-    kopie = sorted((p for p in katalog.iterdir() if p.is_dir()), key=lambda p: p.name)
+    # Katalogi ukryte (.w-toku-<znacznik>) to przebiegi w toku albo przerwane — nie są kopiami.
+    kopie = sorted(
+        (p for p in katalog.iterdir() if p.is_dir() and not p.name.startswith(".")), key=lambda p: p.name
+    )
     if not kopie:
         return Check("kopia zapasowa", False, f"katalog {katalog} jest pusty — kopia nigdy nie powstała")
     najnowsza = kopie[-1]
@@ -464,11 +483,9 @@ def check_kopia_zapasowa(settings: Settings) -> Check:
     if wiek_h > KOPIA_ALARM_H:
         return Check("kopia zapasowa", False, f"{opis} — sprawdź danaco-nexus-kopia.timer")
 
-    # Sama obecność katalogu nie wystarcza. Skrypt kopii kończy każdy krok `|| true`, żeby
-    # jeden nieudany element nie przewrócił całego biegu — skutek uboczny jest taki, że
-    # brakujący składnik nie zgłasza się sam. Najdotkliwszy byłby brak kodu: od 21 września
-    # 2026 kopia obejmuje `zrodla.tar.zst`, bo drzewo robocze bywa jedynym miejscem, gdzie
-    # kod istnieje (praca poza commitami).
+    # Sama obecność katalogu nie wystarcza: skrypt przerywa kopię przy brakującym składniku,
+    # ale katalog mógł powstać starszą wersją skryptu albo zostać okrojony ręcznie. Dlatego
+    # składniki są sprawdzane z nazwy i rozmiaru.
     braki = [nazwa for nazwa in SKLADNIKI_KOPII if not (najnowsza / nazwa).is_file()]
     if braki:
         return Check("kopia zapasowa", False, f"{opis} — brakuje: {', '.join(braki)}")
@@ -480,6 +497,27 @@ def check_kopia_zapasowa(settings: Settings) -> Check:
     if pusty:
         return Check("kopia zapasowa", False, f"{opis} — plik pusty albo urwany: {', '.join(pusty)}")
     return Check("kopia zapasowa", True, opis)
+
+
+def check_sciezki_etapu(settings: Settings) -> Check:
+    """Etap nie wskazuje plików innego etapu poza gniazdami bazy i Valkey (``nexus.kontrole.przedsionek``)."""
+    from nexus.kontrole import przedsionek
+
+    return przedsionek.sprawdz(settings)
+
+
+def check_pliki_konfiguracji(settings: Settings) -> Check:
+    """W katalogu konfiguracji etapu tylko pliki z wykazu (``nexus.kontrole.konfiguracja``)."""
+    from nexus.kontrole import konfiguracja
+
+    return konfiguracja.sprawdz(settings)
+
+
+def check_limit_czasu(settings: Settings) -> Check:
+    """Limit czasu zadania zgodny z decyzją zapisaną w repozytorium (``nexus.kontrole.limit_czasu``)."""
+    from nexus.kontrole import limit_czasu
+
+    return limit_czasu.sprawdz(settings)
 
 
 def check_licencje_narzedzi(settings: Settings) -> Check:
@@ -747,6 +785,9 @@ def run_checks(settings: Settings, online: bool = False) -> list[Check]:
         lambda: asyncio.run(check_database(settings)),
         lambda: asyncio.run(check_kolejka(settings)),
         lambda: check_data_dir(settings),
+        lambda: check_sciezki_etapu(settings),
+        lambda: check_limit_czasu(settings),
+        lambda: check_pliki_konfiguracji(settings),
         check_font,
         check_programs,
         check_programy_narzedzi,

@@ -221,13 +221,19 @@ def test_diagnostyka_pilnuje_swiezosci_kopii_zapasowej(tmp_path: Path) -> None:
     pusty = check_kopia_zapasowa(ustawienia)
     assert pusty.ok is False and "nigdy nie powstała" in pusty.detail
 
+    # Przebieg w toku (albo przerwany) nie jest kopią, nawet jeśli ma nowszy znacznik.
+    (kopie / ".w-toku-20260921T040000Z").mkdir()
+    tylko_w_toku = check_kopia_zapasowa(ustawienia)
+    assert tylko_w_toku.ok is False and "nigdy nie powstała" in tylko_w_toku.detail
+
     swieza = kopie / "20260921T033558Z"
     swieza.mkdir()
-    # Sam katalog to za mało: skrypt kopii kończy każdy krok `|| true`, więc brakujący
-    # składnik nie zgłasza się sam. Najdotkliwszy byłby brak kodu — drzewo robocze bywa
-    # jedynym miejscem, gdzie kod istnieje.
+    # Sam katalog to za mało: kopia starszą wersją skryptu albo okrojona ręcznie nie ma
+    # wszystkich składników. Najdotkliwsze braki: kod (drzewo robocze bywa jedynym miejscem,
+    # gdzie istnieje) i dane kont.
     bez_skladnikow = check_kopia_zapasowa(ustawienia)
-    assert bez_skladnikow.ok is False and "zrodla.tar.zst" in bez_skladnikow.detail
+    assert bez_skladnikow.ok is False
+    assert "zrodla.tar.zst" in bez_skladnikow.detail and "uzytkownicy.tar.zst" in bez_skladnikow.detail
 
     from nexus.doctor import KOPIA_MIN_BAJTOW, SKLADNIKI_KOPII
 

@@ -1,0 +1,56 @@
+"""Kontrola „ścieżki etapu”: etap nie wskazuje w zmiennych środowiska plików innego etapu.
+
+Przedsionek i produkcja stoją obok siebie w ``/danaco/nexus/aplikacja/<etap>``. Do pełnego
+oddzielenia przedsionek dzieli z produkcją wyłącznie gniazda bazy i Valkey w
+``produkcja/dane/run``. Każde inne wskazanie produkcji w zmiennych przedsionka — katalog danych,
+``TMPDIR``, pamięć podręczna, plik klucza Stripe, token chmury — znaczy, że test na przedsionku
+czyta albo zapisuje dane i sekrety klientów produkcji. Kontrola patrzy na wszystkie zmienne
+procesu, a nie na wybrane nazwy: nadpisanie w ``przedsionek.env`` łatwo pominąć przy nowej zmiennej.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+from collections.abc import Mapping
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from nexus.config import Settings
+    from nexus.doctor import Check
+
+NAZWA = "ścieżki etapu"
+ETAPY = ("produkcja", "przedsionek")
+#: Jedyne zmienne, którym wolno wskazywać inny etap — i to tylko jego gniazda w ``dane/run``.
+GNIAZDA = frozenset({"NEXUS_DATABASE_URL", "NEXUS_REDIS_URL"})
+
+
+def naruszenia(etap: str, aplikacja: str, srodowisko: Mapping[str, str]) -> list[str]:
+    """Nazwy zmiennych etapu ``etap``, które wskazują katalog innego etapu (poza dozwolonymi gniazdami)."""
+    wynik = []
+    for inny in (e for e in ETAPY if e != etap):
+        korzen = re.escape(f"{aplikacja.rstrip('/')}/{inny}")
+        wzor = re.compile(korzen + r"(?=/|$)")
+        # Gniazdo w adresie bazy kończy się parametrem (…/dane/run&port=5433), w Valkey — plikiem.
+        gniazda = re.compile(korzen + r"/dane/run(?=[/&?#]|$)")
+        for nazwa, wartosc in srodowisko.items():
+            trafienia = [m.start() for m in wzor.finditer(wartosc)]
+            if not trafienia:
+                continue
+            if nazwa in GNIAZDA and all(gniazda.match(wartosc, poczatek) for poczatek in trafienia):
+                continue
+            wynik.append(nazwa)
+    return sorted(set(wynik))
+
+
+def sprawdz(settings: Settings, srodowisko: Mapping[str, str] | None = None) -> Check:
+    from nexus.doctor import Check
+
+    dane = settings.data_dir
+    etap = dane.parent.name
+    if dane.name != "dane" or etap not in ETAPY:
+        return Check(NAZWA, True, "układ bez etapów produkcja/przedsionek — nie dotyczy")
+    zle = naruszenia(etap, str(dane.parent.parent), os.environ if srodowisko is None else srodowisko)
+    if zle:
+        return Check(NAZWA, False, f"{etap}: zmienne wskazują pliki innego etapu — {', '.join(zle)}")
+    return Check(NAZWA, True, f"{etap}: inne etapy tylko przez gniazda bazy i Valkey")

@@ -1,21 +1,37 @@
 [Unit]
-Description=Danaco Nexus — kopia zapasowa baz, plików, wektorów i sekretów
-Documentation=file://@NEXUS_KOD@/README.md
+Description=Danaco Nexus — kopia zapasowa: bazy, dane kont, konfiguracja i sekrety, baza wiedzy, marka, kod z historią
+Documentation=file://@NEXUS_KOD@/deploy/serwer/PROBA-ODTWORZENIA.md
+OnFailure=danaco-powiadom@%n.service
 Requires=danaco-nexus-postgres.service
-After=danaco-nexus-postgres.service
+After=danaco-nexus-postgres.service danaco-nexus-qdrant.service
 
 [Service]
 Type=oneshot
 User=@NEXUS_UZYTKOWNIK@
 Group=@NEXUS_GRUPA@
-UMask=0007
+UMask=0077
 WorkingDirectory=@NEXUS_KOD@
 Environment=TMPDIR=@PRODUKCJA_DANE@/tmp
 @?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+# Źródła kopii (deploy/kopia-zapasowa.sh). Drzewo robocze repozytorium i repozytorium witryny są
+# tu danymi, nie kodem: pakiety marki leżą poza gitem, a praca poza commitami i gałęzie spoza
+# GitHuba istnieją tylko tam. Kod kopii bierze się z wydania (NEXUS_KOD).
+Environment=NEXUS_USLUGA_UZYTKOWNIK=@NEXUS_UZYTKOWNIK@
+Environment=NEXUS_DANE=@PRODUKCJA_DANE@
+Environment=NEXUS_KONFIGURACJA=@PRODUKCJA_KONFIGURACJA@
+Environment=NEXUS_UZYTKOWNICY=@PRODUKCJA_UZYTKOWNICY@
+Environment=NEXUS_PRZEDSIONEK_KONFIGURACJA=@PRZEDSIONEK_KONFIGURACJA@
+Environment=NEXUS_REPOZYTORIUM=@KOPIA_REPOZYTORIUM@
+Environment=NEXUS_WITRYNA=@KOPIA_WITRYNA@
+@?KOPIA_ARCHIWUM@Environment=NEXUS_ARCHIWUM=@KOPIA_ARCHIWUM@
+@?QDRANT_KLUCZ_API@Environment=NEXUS_QDRANT_API_KEY_FILE=@QDRANT_KLUCZ_API@
+@?KOPIA_KLUCZ_ANDROID@# Klucz podpisu Androida czyta menedżer usług (root) i podaje go jednostce jako poświadczenie —
+@?KOPIA_KLUCZ_ANDROID@# plik zostaje tam, gdzie leży (decyzja D24); kopia zapisuje go w sekrety.tar.zst.
+@?KOPIA_KLUCZ_ANDROID@LoadCredential=android:@KOPIA_KLUCZ_ANDROID@
 # Ile dni trzymać kopie; starsze katalogi kasuje sam skrypt.
 Environment=NEXUS_KOPIE_DNI=14
 ExecStart=@NEXUS_KOD@/deploy/kopia-zapasowa.sh
-TimeoutStartSec=2h
+TimeoutStartSec=3h
 Nice=15
 IOSchedulingClass=idle
 NoNewPrivileges=true
