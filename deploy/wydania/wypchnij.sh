@@ -76,13 +76,23 @@ if [ "$UKLAD" = aplikacja ]; then
   }
 
   # git drzewa głównego jako jego właściciel: promocja biegnie przez sudo (root), a git odmawia
-  # pracy w cudzym repozytorium i nie ma kluczy konta do wypchnięcia tagu.
+  # pracy w cudzym repozytorium i nie ma kluczy konta do wypchnięcia tagu. Tożsamość tagu jak
+  # commitów repozytorium (konfiguracja gita na serwerze jej nie ma — commity dostają ją ze
+  # zmiennych); root bez SUDO_USER dostaje safe.directory, żeby odczyt nie kończył się odmową.
   git_repo() {
+    local tozsamosc=(
+      "GIT_AUTHOR_NAME=${GIT_AUTHOR_NAME:-DanacoGroup}"
+      "GIT_AUTHOR_EMAIL=${GIT_AUTHOR_EMAIL:-support@danaco-group.pl}"
+      "GIT_COMMITTER_NAME=${GIT_COMMITTER_NAME:-DanacoGroup}"
+      "GIT_COMMITTER_EMAIL=${GIT_COMMITTER_EMAIL:-support@danaco-group.pl}"
+    )
     if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
-      runuser -u "$SUDO_USER" -- env HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)" \
+      runuser -u "$SUDO_USER" -- env HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)" "${tozsamosc[@]}" \
         git -C "$KORZEN_WSPOLNY" "$@"
+    elif [ "$(id -u)" -eq 0 ]; then
+      env "${tozsamosc[@]}" git -c safe.directory="$KORZEN_WSPOLNY" -C "$KORZEN_WSPOLNY" "$@"
     else
-      git -C "$KORZEN_WSPOLNY" "$@"
+      env "${tozsamosc[@]}" git -C "$KORZEN_WSPOLNY" "$@"
     fi
   }
 
@@ -164,6 +174,21 @@ if [ "$UKLAD" = aplikacja ]; then
     fi
   }
 
+  # Wersja nie zmieniła się od budowy (Z52): sumy z MANIFEST.sha256 i suma samego manifestu
+  # w dzienniku promocji — poza wersją. Wersja sprzed Z52 (bez manifestu) — ostrzeżenie.
+  sprawdz_manifest() {
+    local wersja="$WERSJE/$1"
+    if [ ! -f "$wersja/MANIFEST.sha256" ]; then
+      mow "UWAGA: $1 nie ma MANIFEST.sha256 (wersja sprzed Z52) — integralności nie sprawdzono"
+      return 0
+    fi
+    if ! ( cd "$wersja" && sha256sum --quiet --strict -c MANIFEST.sha256 ) >>"$DZIENNIK_PROMOCJI" 2>&1; then
+      mow "ODMOWA: pliki wersji $1 różnią się od MANIFEST.sha256 — wersja zmieniła się po budowie (dziennik: $DZIENNIK_PROMOCJI)"
+      exit 1
+    fi
+    mow "manifest $1: zgodny, sha256 manifestu $(sha256sum "$wersja/MANIFEST.sha256" | cut -d' ' -f1)"
+  }
+
   # Indeksy schematu kodem nowej wersji, zanim ta wersja obsłuży ruch (Z21).
   uzgodnij_indeksy() {
     local wersja="$WERSJE/$1"
@@ -232,6 +257,7 @@ if [ "$UKLAD" = aplikacja ]; then
       [ -n "$ZNACZNIK" ] && [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; }
       [ -d "${PRZEDSIONEK%/*}" ] || { echo "Nie ma katalogu ${PRZEDSIONEK%/*} (zakłada go instalacja)." >&2; exit 1; }
       odmow_podgladu "$ZNACZNIK"
+      sprawdz_manifest "$ZNACZNIK"
       przestaw "$PRZEDSIONEK" "$WERSJE/$ZNACZNIK"
       przeladuj danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service
       # Przedsionek nie cofa się sam: zepsutą wersję trzeba móc obejrzeć (dzienniki jednostek).
@@ -249,6 +275,7 @@ if [ "$UKLAD" = aplikacja ]; then
       [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; }
       [ -d "${BIEZACA%/*}" ] || { echo "Nie ma katalogu ${BIEZACA%/*} (zakłada go instalacja)." >&2; exit 1; }
       odmow_podgladu "$ZNACZNIK"
+      sprawdz_manifest "$ZNACZNIK"
       sprawdz_origin_main "$ZNACZNIK"
       sprawdz_obserwacje "$ZNACZNIK"
       porownaj_brame "$ZNACZNIK"

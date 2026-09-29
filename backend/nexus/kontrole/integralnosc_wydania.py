@@ -1,0 +1,120 @@
+"""Integralność wersji produkcji i przedsionka: pliki zgodne z MANIFEST.sha256 wersji (Z52).
+
+Wersja powstaje w bramce wydań (deploy/wydania/zbuduj.sh) z manifestem sum SHA-256 każdego pliku,
+należy do root i nie ma prawa zapisu. Kontrola sprawdza, czy pliki wersji, na których stoją
+produkcja i przedsionek, nadal mają sumy z manifestu — zmiana choćby jednego bajtu (ręczna
+poprawka na serwerze, uszkodzenie dysku) daje czerwony wynik, a timer kontroli (Z18) wysyła
+powiadomienie. Pełne przeliczenie najwyżej raz na godzinę na wersję: wynik czeka w pliku stanu
+w katalogu danych, a nowy manifest (inna wersja) liczy się od razu.
+
+Układ wersji wynika z położenia tego modułu (…/aplikacja/wersje/<znacznik>/backend/nexus/kontrole) —
+nie ze zmiennej środowiska: bramka wydań uruchamia testy z NEXUS_APLIKACJA_DIR i kontrola
+w testach sięgałaby do prawdziwych wersji. Poza układem wersji (repozytorium, testy) nie dotyczy.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from nexus.kontrole import LEKKA, Check, kontrola
+
+if TYPE_CHECKING:
+    from nexus.config import Settings
+
+ODSTEP_S = 3600
+ETAPY = (("produkcja", Path("produkcja/biezaca")), ("przedsionek", Path("przedsionek/wersja")))
+
+
+def katalog_aplikacji() -> Path | None:
+    wersja = Path(__file__).resolve().parents[3]
+    return wersja.parent.parent if wersja.parent.name == "wersje" else None
+
+
+def sprawdz_wersje(katalog: Path) -> tuple[int, list[str]]:
+    """Liczba plików w manifeście i rozbieżności (brak pliku, inna suma, wiersz nie do odczytu)."""
+    liczba = 0
+    rozbieznosci: list[str] = []
+    for wiersz in (katalog / "MANIFEST.sha256").read_text(encoding="utf-8").splitlines():
+        if not wiersz.strip():
+            continue
+        suma, _, sciezka = wiersz.partition("  ")
+        liczba += 1
+        if len(suma) != 64 or not sciezka:
+            rozbieznosci.append(f"wiersz nie do odczytu: {wiersz[:80]}")
+            continue
+        plik = katalog / sciezka.removeprefix("./")
+        try:
+            with plik.open("rb") as strumien:
+                if hashlib.file_digest(strumien, "sha256").hexdigest() != suma:
+                    rozbieznosci.append(f"inna suma: {sciezka}")
+        except OSError:
+            rozbieznosci.append(f"brak: {sciezka}")
+    return liczba, rozbieznosci
+
+
+def _stan(settings: Settings) -> Path:
+    return Path(settings.data_dir) / "kontrole" / "integralnosc-wydan.json"
+
+
+def _wynik(settings: Settings, wersja: Path) -> tuple[int, list[str]]:
+    """Wynik z pliku stanu, jeśli świeży i dla tego samego manifestu; inaczej przeliczenie."""
+    manifest = wersja / "MANIFEST.sha256"
+    klucz = f"{wersja}:{manifest.stat().st_mtime_ns}"
+    plik_stanu = _stan(settings)
+    try:
+        stan = json.loads(plik_stanu.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        stan = {}
+    zapis = stan.get(klucz)
+    if zapis and time.time() - zapis.get("czas", 0) < ODSTEP_S:
+        return zapis["liczba"], zapis["rozbieznosci"]
+    liczba, rozbieznosci = sprawdz_wersje(wersja)
+    stan = {k: v for k, v in stan.items() if time.time() - v.get("czas", 0) < 24 * ODSTEP_S}
+    stan[klucz] = {"czas": time.time(), "liczba": liczba, "rozbieznosci": rozbieznosci}
+    try:
+        plik_stanu.parent.mkdir(parents=True, exist_ok=True)
+        plik_stanu.write_text(json.dumps(stan, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass  # bez zapisu stanu kontrola liczy przy każdym przebiegu — wynik ten sam
+    return liczba, rozbieznosci
+
+
+@kontrola(LEKKA)
+def integralnosc_wydan(settings: Settings) -> list[Check]:
+    return sprawdz_etapy(settings, katalog_aplikacji())
+
+
+def sprawdz_etapy(settings: Settings, aplikacja: Path | None) -> list[Check]:
+    if aplikacja is None:
+        return [Check("integralność wersji", True, "poza układem wersji (repozytorium) — nie dotyczy")]
+    wyniki: list[Check] = []
+    for etap, dowiazanie in ETAPY:
+        sciezka = aplikacja / dowiazanie
+        if not sciezka.exists():
+            continue
+        wersja = sciezka.resolve()
+        nazwa = f"integralność wersji: {etap}"
+        if not (wersja / "MANIFEST.sha256").is_file():
+            wyniki.append(
+                Check(
+                    nazwa, True, f"{wersja.name}: bez MANIFEST.sha256 (wersja sprzed Z52)", ostrzezenie=True
+                )
+            )
+            continue
+        liczba, rozbieznosci = _wynik(settings, wersja)
+        if rozbieznosci:
+            wyniki.append(
+                Check(
+                    nazwa,
+                    False,
+                    f"{wersja.name}: {len(rozbieznosci)} z {liczba} plików niezgodnych z MANIFEST.sha256: "
+                    + ", ".join(rozbieznosci[:5]),
+                )
+            )
+        else:
+            wyniki.append(Check(nazwa, True, f"{wersja.name}: {liczba} plików zgodnych z MANIFEST.sha256"))
+    return wyniki or [Check("integralność wersji", True, "żaden etap nie wskazuje wersji")]
