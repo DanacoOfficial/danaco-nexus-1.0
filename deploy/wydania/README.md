@@ -346,6 +346,14 @@ wynik i powiadomienie. Pierwsza budowa i promocja z utwardzeniem — na przedsio
 maszynie (plan: wpływ na `--link-dest` sprawdzić doświadczalnie, zajętość `du -sh` nowej wersji
 ma zostać rzędu kilkunastu MB).
 
+**Cofnięcie utwardzenia.** Jednej wersji (np. do ręcznej naprawy):
+`sudo chown -R <konto budujące>:<konto budujące> <wersje>/<znacznik> && sudo chmod -R u+w <wersje>/<znacznik>`
+— manifest przestaje wtedy odpowiadać zawartości, więc taka wersja nie przejdzie `wypchnij.sh` ani kontroli
+integralności, dopóki nie powstanie od nowa. Nowych budów: `NEXUS_WYDANIE_UTWARDZ=0` w środowisku `zbuduj.sh`.
+Przy pierwszej budowie po Z52 `rsync --link-dest` dowiązuje pliki poprzedniej wersji, więc `chown`/`chmod`
+nowej zmieniają te same i-węzły: pliki poprzedniej (także produkcyjnej) wersji też stają się root 444 —
+nieszkodliwe (katalogi zostają konta budującego, `sprzataj.sh` usuwa je jak zwykle).
+
 ## Cofnięcie
 
 **Co cofa, a czego nie.** `cofnij.sh` cofa wyłącznie kod produkcji: przestawia dowiązanie

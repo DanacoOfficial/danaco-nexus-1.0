@@ -898,7 +898,9 @@ spięte `danaco-nexus.target`.
 Hartowanie jednostek: `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`, `ProtectHome`, zapis
 tylko do danych etapu; API, proces roboczy i przedsionek dodatkowo z pustym zbiorem uprawnień,
 `PrivateDevices`, `ProtectProc=invisible`, filtrem wywołań i limitami pamięci (Z51 — zestaw zgodny
-z piaskownicą bwrap, `systemd-analyze security` 3,0). Kopia zapasowa i odtworzenie:
+z piaskownicą bwrap, `systemd-analyze security` 3,0). To opis szablonów w repozytorium: na serwerze
+obowiązuje dopiero po instalacji jednostek przez operatora (Z51 wyłącznie razem z poprawką 21e2d53 —
+bez `RemoveIPC=true`), a do tego czasu działają jednostki zainstalowane wcześniej. Kopia zapasowa i odtworzenie:
 `deploy/serwer/PROBA-ODTWORZENIA.md`; zimny start: `deploy/serwer/ZIMNY-START.md`.
 
 Brzeg: Caddy hosta (`deploy/caddy/danaco-nexus.caddy`) z HSTS i `X-Robots-Tag`

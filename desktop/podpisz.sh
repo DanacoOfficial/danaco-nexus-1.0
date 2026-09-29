@@ -60,20 +60,22 @@ for plik in "$@"; do
   if [ -n "$TSA" ]; then ZNACZNIK=(-ts "$TSA"); fi
   osslsigncode sign -pkcs12 "$PFX" -readpass "$HASLO" -h sha256 -n "$NAZWA" -i "$ADRES" \
     "${ZNACZNIK[@]}" -in "$plik" -out "$plik.podpisany" >/dev/null
-  mv -f "$plik.podpisany" "$plik"
+  # Oryginał zostaje nietknięty, dopóki podpisana kopia nie przejdzie weryfikacji.
   WERYFIKACJA=(-CAfile "$CA")
   if [ -n "$TSA" ]; then WERYFIKACJA+=(-TSA-CAfile "$CA"); fi
-  if ! osslsigncode verify "${WERYFIKACJA[@]}" -in "$plik" >"$plik.weryfikacja" 2>&1; then
+  if ! osslsigncode verify "${WERYFIKACJA[@]}" -in "$plik.podpisany" >"$plik.weryfikacja" 2>&1; then
     tail -n 5 "$plik.weryfikacja" >&2
-    rm -f "$plik.weryfikacja"
+    rm -f "$plik.weryfikacja" "$plik.podpisany"
     echo "Weryfikacja podpisu $plik nie przeszła." >&2
     exit 1
   fi
   rm -f "$plik.weryfikacja"
-  ROZMIAR="$(katalog_zabezpieczen "$plik")"
+  ROZMIAR="$(katalog_zabezpieczen "$plik.podpisany")"
   if [ "${ROZMIAR:-0}" -le 0 ]; then
+    rm -f "$plik.podpisany"
     echo "Po podpisie $plik nadal ma pusty katalog zabezpieczeń PE." >&2
     exit 1
   fi
+  mv -f "$plik.podpisany" "$plik"
   echo "podpisany: $plik (katalog zabezpieczeń PE: $ROZMIAR B${TSA:+, znacznik czasu $TSA})"
 done

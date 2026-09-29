@@ -78,7 +78,9 @@ if [ "$UKLAD" = aplikacja ]; then
   # git drzewa głównego jako jego właściciel: promocja biegnie przez sudo (root), a git odmawia
   # pracy w cudzym repozytorium i nie ma kluczy konta do wypchnięcia tagu. Tożsamość tagu jak
   # commitów repozytorium (konfiguracja gita na serwerze jej nie ma — commity dostają ją ze
-  # zmiennych); root bez SUDO_USER dostaje safe.directory, żeby odczyt nie kończył się odmową.
+  # zmiennych). Root bez SUDO_USER też pracuje jako właściciel repozytorium: tag i refy zapisane
+  # przez roota byłyby potem nie do zmiany dla konta właściciela. safe.directory zostaje tylko
+  # dla repozytorium należącego do roota.
   git_repo() {
     local tozsamosc=(
       "GIT_AUTHOR_NAME=${GIT_AUTHOR_NAME:-DanacoGroup}"
@@ -86,8 +88,17 @@ if [ "$UKLAD" = aplikacja ]; then
       "GIT_COMMITTER_NAME=${GIT_COMMITTER_NAME:-DanacoGroup}"
       "GIT_COMMITTER_EMAIL=${GIT_COMMITTER_EMAIL:-support@danaco-group.pl}"
     )
-    if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
-      runuser -u "$SUDO_USER" -- env HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)" "${tozsamosc[@]}" \
+    local konto=""
+    if [ "$(id -u)" -eq 0 ]; then
+      if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+        konto=$SUDO_USER
+      else
+        konto=$(stat -c %U "$KORZEN_WSPOLNY" 2>/dev/null || true)
+        case "$konto" in root | UNKNOWN) konto="" ;; esac
+      fi
+    fi
+    if [ -n "$konto" ]; then
+      runuser -u "$konto" -- env HOME="$(getent passwd "$konto" | cut -d: -f6)" "${tozsamosc[@]}" \
         git -C "$KORZEN_WSPOLNY" "$@"
     elif [ "$(id -u)" -eq 0 ]; then
       env "${tozsamosc[@]}" git -c safe.directory="$KORZEN_WSPOLNY" -C "$KORZEN_WSPOLNY" "$@"
