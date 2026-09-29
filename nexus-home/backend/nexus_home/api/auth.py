@@ -7,6 +7,7 @@ wyłącznie jego skrót SHA-256. Żądania zmieniające stan wymagają nagłówk
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import ipaddress
 import logging
@@ -14,6 +15,7 @@ import secrets
 import time
 import uuid
 from collections import defaultdict, deque
+from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -372,10 +374,14 @@ class LicznikKontGoscia:
 
                 self._klient = redis.from_url(self._url, socket_timeout=2, socket_connect_timeout=2)
             klucz = self._klucz(ip)
-            # Najpierw klucz z czasem życia, potem zwiększenie: przerwa między nimi nie zostawia
-            # licznika bez wygaśnięcia (zablokowanego adresu na zawsze).
-            await self._klient.set(klucz, 0, ex=self._okno, nx=True)
-            return int(await self._klient.incr(klucz)) <= self._ile
+            # Zwiększenie i czas życia w jednej transakcji; EXPIRE NX nadaje go tylko kluczowi bez
+            # wygaśnięcia, więc licznik zawsze wygasa (inaczej adres byłby zablokowany na zawsze),
+            # także taki, który stracił czas życia wcześniej.
+            async with self._klient.pipeline(transaction=True) as potok:
+                potok.incr(klucz)
+                potok.expire(klucz, self._okno, nx=True)
+                licznik, _ = await potok.execute()
+            return int(licznik) <= self._ile
         except Exception as blad:  # noqa: BLE001 - awaria Valkey: liczy baza
             logger.warning(
                 "Licznik kont próbnych: Valkey niedostępny (%s) — liczy baza.", blad.__class__.__name__
@@ -403,27 +409,51 @@ class LicznikKontGoscia:
         konta = {wiersz.owner_id for wiersz in adresy if grupa_adresu(wiersz.ip_address or "") == grupa}
         return len(konta) < self._ile
 
+    async def rezerwuj(self, database: Database, ip: str) -> Rezerwacja:
+        """Rezerwacja miejsca na konto próbne z tego adresu: czy wolno i czy policzył ją Valkey."""
+        wynik = await self._z_valkey(ip)
+        if wynik is not None:
+            return Rezerwacja(dozwolona=wynik, w_valkey=True)
+        return Rezerwacja(dozwolona=await self._z_bazy(database, ip), w_valkey=False)
+
     async def zarezerwuj(self, database: Database, ip: str) -> bool:
         """Czy z tego adresu wolno założyć kolejne konto próbne (Valkey od razu je liczy)."""
-        wynik = await self._z_valkey(ip)
-        return wynik if wynik is not None else await self._z_bazy(database, ip)
+        return (await self.rezerwuj(database, ip)).dozwolona
 
-    async def zwolnij(self, ip: str) -> None:
-        """Oddaje rezerwację z ``zarezerwuj``, gdy konto próbne nie powstało do końca.
+    async def zwolnij(self, ip: str, rezerwacja: Rezerwacja) -> None:
+        """Oddaje rezerwację, gdy konto próbne nie powstało do końca.
 
-        Dotyczy tylko Valkey — baza liczy wyłącznie konta, które mają już sesję. Zwolnienie jest
-        najlepszym wysiłkiem: błąd Valkey zostawia rezerwację, a licznik i tak wygasa po dobie.
+        Tylko rezerwację policzoną w Valkey — baza liczy wyłącznie konta, które mają już sesję.
+        Zmniejszenie idzie jednym skryptem: tylko istniejący licznik większy od zera, bez zakładania
+        klucza (bez czasu życia) i bez osobnego kasowania. Błąd Valkey zostawia rezerwację do końca doby.
         """
-        if self._klient is None:
+        if not (rezerwacja.dozwolona and rezerwacja.w_valkey) or self._klient is None:
             return
         try:
-            klucz = self._klucz(ip)
-            if int(await self._klient.decr(klucz)) < 0:
-                await self._klient.delete(klucz)
+            await self._klient.eval(ZWOLNIENIE_LUA, 1, self._klucz(ip))
         except Exception as blad:  # noqa: BLE001 - zwolnienie nie może przesłonić błędu zakładania
             logger.warning(
                 "Licznik kont próbnych: nie udało się oddać rezerwacji (%s).", blad.__class__.__name__
             )
+
+
+@dataclass(frozen=True)
+class Rezerwacja:
+    """Wynik ``LicznikKontGoscia.rezerwuj``: czy wolno założyć konto i czy liczył je Valkey."""
+
+    dozwolona: bool
+    w_valkey: bool
+
+
+#: Zmniejszenie licznika kont próbnych tylko wtedy, gdy klucz istnieje i jest większy od zera —
+#: DECR na brakującym kluczu założyłby go z wartością -1 i bez czasu życia.
+ZWOLNIENIE_LUA = """
+local wartosc = tonumber(redis.call('GET', KEYS[1]) or '0')
+if wartosc > 0 then
+  return redis.call('DECR', KEYS[1])
+end
+return 0
+"""
 
 
 # Konto próbne: pełna aplikacja bez rejestracji. Adres jest techniczny (nikt go nie
@@ -468,11 +498,13 @@ async def gosc(request: Request, response: Response) -> dict[str, str]:
     database: Database = request.app.state.database
     limit: LicznikKontGoscia = request.app.state.goscie
     ip = client_ip(request)
-    if not await limit.zarezerwuj(database, ip):
+    rezerwacja = await limit.rezerwuj(database, ip)
+    if not rezerwacja.dozwolona:
         raise HTTPException(
             status.HTTP_429_TOO_MANY_REQUESTS,
             "Z tego łącza założono już kilka kont próbnych. Załóż zwykłe konto albo spróbuj jutro.",
         )
+    utworzone = False
     try:
         owner, nazwa = await _konto_goscia(database)
 
@@ -493,11 +525,12 @@ async def gosc(request: Request, response: Response) -> dict[str, str]:
                     user_agent=request.headers.get("user-agent", "")[:300],
                 )
             )
-    except Exception:
-        # Konto nie powstało do końca — rezerwacja wraca do puli adresu, inaczej nieudane próby
-        # zjadałyby dobowy limit kont próbnych z tego łącza.
-        await limit.zwolnij(ip)
-        raise
+        utworzone = True
+    finally:
+        if not utworzone:
+            # Konto nie powstało do końca (błąd albo przerwane żądanie) — rezerwacja wraca do puli
+            # adresu, inaczej nieudane próby zjadałyby dobowy limit kont próbnych z tego łącza.
+            await asyncio.shield(limit.zwolnij(ip, rezerwacja))
     _ciasteczko_sesji(response, settings, token, czas)
     return {"username": nazwa, "gosc": "1"}
 
