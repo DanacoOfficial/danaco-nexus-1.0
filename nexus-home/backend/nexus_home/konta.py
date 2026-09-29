@@ -215,6 +215,36 @@ async def zaloz_sesje(
     return token, czas
 
 
+async def zaloz_sesje_aplikacji(
+    session: AsyncSession, user: PortalUser, request: Request, dni: int
+) -> tuple[str, timedelta]:
+    """Sesja okna aplikacji dla konta klienta — ta sama, którą wydaje logowanie do aplikacji.
+
+    Po rejestracji klient ma od razu obie sesje: portalu i aplikacji, więc wezwanie „Wybierz plan”
+    prowadzi z formularza rejestracji wprost do modułu Płatności, bez drugiego logowania.
+    """
+    token = secrets.token_urlsafe(32)
+    czas = timedelta(days=dni)
+    session.add(
+        UserSession(
+            token_hash=auth.token_hash(token),
+            owner_id=user.id,
+            expires_at=utcnow() + czas,
+            ip_address=adres_klienta(request)[:64],
+            user_agent=request.headers.get("user-agent", "")[:300],
+        )
+    )
+    return token, czas
+
+
+def bezpieczny_adres(wartosc: str) -> str:
+    """Adres powrotu po rejestracji: tylko ścieżka w tej witrynie (jak ``safeNext`` w interfejsie)."""
+    adres = (wartosc or "").strip()
+    if not adres.startswith("/") or adres.startswith("//") or "\\" in adres or len(adres) > 500:
+        return ""
+    return adres
+
+
 def ustaw_ciasteczko(response: Response, token: str, czas: timedelta, settings: Settings) -> None:
     """Zapisuje ciasteczko sesji portalu (``HttpOnly``, ``SameSite=Lax``)."""
     response.set_cookie(
