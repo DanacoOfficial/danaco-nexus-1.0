@@ -17,7 +17,6 @@ import {
   type PlanInfo,
 } from "../../platnosci/api";
 import { ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
-import { adresZakupu } from "../../rejestracja";
 import { okruszki, usePozycjonowanie } from "../seo";
 import { PYTANIA, PYTANIE_O_CENE_PORTALU } from "../tresc";
 import { sciezka } from "../trasy";
@@ -91,14 +90,11 @@ export function limitPliku(plan: PlanInfo): string {
   return `Plik do ${opisPrzestrzeni(plan.limity.plik_mb)}, w granicach przestrzeni planu${probny}.`;
 }
 
-/** Wezwanie do działania zależne od tego, czy plan da się już kupić.
- *
- * Nowa osoba trafia z niego wprost do formularza rejestracji z powrotem do wybranego planu,
- * a zalogowana — do modułu Płatności (rozstrzyga okno aplikacji, `adresZakupu`). */
-function Przejscie({ dostepny, plan }: { dostepny: boolean; plan: string }) {
+/** Wezwanie do działania zależne od tego, czy plan da się już kupić. */
+function Przejscie({ dostepny }: { dostepny: boolean }) {
   if (dostepny) {
     return (
-      <OdsylaczPrzycisk adres={adresZakupu(plan, "cennik-portalu")} wariant="glowny" className="w-full">
+      <OdsylaczPrzycisk adres="/m/platnosci" wariant="glowny" className="w-full">
         Kup w aplikacji
       </OdsylaczPrzycisk>
     );
@@ -217,7 +213,7 @@ export function Cennik() {
                     {opisOkresuProbnego(plan) && (
                       <p className="text-xs text-muted">{opisOkresuProbnego(plan)}</p>
                     )}
-                    <Przejscie dostepny={dostepny} plan={plan.kod} />
+                    <Przejscie dostepny={dostepny} />
                   </div>
                 </Karta>
               </li>

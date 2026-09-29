@@ -15,8 +15,6 @@ import {
   type ProfilKlienta,
   type ZgodaRegulaminu,
 } from "../api";
-import { parametryKonta } from "../../rejestracja";
-import { SCIEZKA } from "../../shell/route";
 import { usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
 import { Karta, Komunikat, NaglowekStrony, OdsylaczPrzycisk, Pole, Przycisk, useNawigacja } from "../ui";
@@ -30,27 +28,6 @@ const TYTULY: Record<Widok, string> = {
 };
 
 const PODPOWIEDZ_HASLA = `Co najmniej ${MIN_HASLO} znaków.`;
-
-/** Znacznik wezwania z paska konta próbnego — rejestracja uprzedza wtedy, że praca gościa nie przejdzie. */
-const ZRODLO_KONTA_PROBNEGO = "pasek-konta-probnego";
-
-/** Po rejestracji bez adresu powrotu: dwa następne kroki zamiast samego profilu. */
-function CoDalej() {
-  return (
-    <Karta className="mx-auto mt-8 max-w-lg">
-      <h2 className="font-heading text-xl font-semibold text-fg">Konto gotowe</h2>
-      <p className="mt-2 text-sm text-muted">
-        Pierwsze zadanie zlecisz od razu, a plan wybierzesz, gdy będzie Ci potrzebny.
-      </p>
-      <div className="mt-5 flex flex-wrap gap-3">
-        <OdsylaczPrzycisk adres={SCIEZKA.czat}>Zacznij pierwsze zadanie</OdsylaczPrzycisk>
-        <OdsylaczPrzycisk adres="/m/platnosci" wariant="drugorzedny">
-          Wybierz plan
-        </OdsylaczPrzycisk>
-      </div>
-    </Karta>
-  );
-}
 
 /** Token potwierdzenia adresu z odsyłacza w wiadomości; pusty, gdy adres go nie zawiera.
  *
@@ -73,32 +50,15 @@ function FormularzGoscia({
   rejestracjaOtwarta,
   pocztaDziala,
   zgodaRegulaminu,
-  widokStartowy,
-  dalej,
-  zrodlo,
   poZalogowaniu,
-  poRejestracji,
 }: {
   rejestracjaOtwarta: boolean;
   pocztaDziala: boolean;
   /** Wymóg akceptacji regulaminu z serwera; `null` albo `wymagana: false` — bez pola. */
   zgodaRegulaminu: ZgodaRegulaminu | null;
-  /** Widok z adresu (`?widok=`): wezwanie zakupu otwiera od razu rejestrację. */
-  widokStartowy: "rejestracja" | "odzyskiwanie" | "";
-  /** Bezpieczny adres powrotu po rejestracji (`?next=`); pusty — karta „Co dalej”. */
-  dalej: string;
-  /** Znacznik wezwania, z którego przyszedł klient (`?z=`). */
-  zrodlo: string;
   poZalogowaniu: () => void;
-  poRejestracji: () => void;
 }) {
-  const [widok, setWidok] = useState<Widok>(
-    widokStartowy === "rejestracja" && rejestracjaOtwarta
-      ? "rejestracja"
-      : widokStartowy === "odzyskiwanie"
-        ? "odzyskiwanie"
-        : "logowanie",
-  );
+  const [widok, setWidok] = useState<Widok>("logowanie");
   const [adres, setAdres] = useState("");
   const [haslo, setHaslo] = useState("");
   const [imie, setImie] = useState("");
@@ -140,21 +100,14 @@ function FormularzGoscia({
         await portalApi.konto.logowanie({ email: adres.trim(), password: haslo });
         poZalogowaniu();
       } else if (widok === "rejestracja") {
-        const konto = await portalApi.konto.rejestracja({
+        await portalApi.konto.rejestracja({
           email: adres.trim(),
           password: haslo,
           name: imie.trim(),
           company: firma.trim(),
           ...(zgodaWymagana ? { akceptacja_regulaminu: akceptacja } : {}),
-          ...(dalej ? { next: dalej } : {}),
         });
-        // Rejestracja wydaje też sesję aplikacji, więc powrót do kasy nie pyta o hasło drugi raz.
-        const cel = konto.dalej || dalej;
-        if (cel) {
-          window.location.assign(cel);
-          return;
-        }
-        poRejestracji();
+        poZalogowaniu();
       } else {
         await portalApi.konto.odzyskiwanie(adres.trim());
         // Bez podłączonej skrzynki wiadomość nie wychodzi — trafia do dziennika aplikacji.
@@ -208,12 +161,6 @@ function FormularzGoscia({
             wymagane
             autoUzupelnianie={widok === "logowanie" ? "current-password" : "new-password"}
             podpowiedz={widok === "rejestracja" ? PODPOWIEDZ_HASLA : undefined}
-          />
-        )}
-        {widok === "rejestracja" && zrodlo === ZRODLO_KONTA_PROBNEGO && (
-          <Komunikat
-            tekst="Nowe konto zaczyna od czystej przestrzeni — rozmów i plików z konta próbnego nie przenosimy. Pliki, które chcesz zachować, pobierz przed założeniem konta."
-            rodzaj="info"
           />
         )}
         {widok === "rejestracja" && (
@@ -747,14 +694,6 @@ export function Konto({
 }) {
   const nawiguj = useNawigacja();
   const potwierdzenie = tokenPotwierdzenia();
-  // Wezwanie zakupu i ekran logowania otwierają tę stronę z ?widok=rejestracja i adresem powrotu.
-  const [wejscie] = useState(() => parametryKonta(typeof window === "undefined" ? "" : window.location.search));
-  const [poRejestracji, setPoRejestracji] = useState(false);
-  // Zalogowany klient z adresem powrotu (np. kliknął „Kup” w innej karcie) nie widzi formularza —
-  // idzie od razu tam, dokąd prowadziło wezwanie.
-  useEffect(() => {
-    if (konto && wejscie.dalej && !potwierdzenie && !token) window.location.assign(wejscie.dalej);
-  }, [konto, wejscie.dalej, potwierdzenie, token]);
   // Po zmianie hasła, po usunięciu konta i po potwierdzeniu adresu token z adresu jest już zużyty.
   // Przejście na adres konta bez parametru zdejmuje go – inaczej odświeżenie profilu otwierałoby
   // formularz „Ustaw nowe hasło” albo ponawiało potwierdzenie tokenem, którego serwer już skasował.
@@ -784,17 +723,9 @@ export function Konto({
           rejestracjaOtwarta={rejestracjaOtwarta}
           pocztaDziala={pocztaDziala}
           zgodaRegulaminu={zgodaRegulaminu}
-          widokStartowy={wejscie.widok}
-          dalej={wejscie.dalej}
-          zrodlo={wejscie.zrodlo}
           poZalogowaniu={odswiez}
-          poRejestracji={() => {
-            setPoRejestracji(true);
-            odswiez();
-          }}
         />
       )}
-      {!potwierdzenie && konto && poRejestracji && <CoDalej />}
       {!potwierdzenie && konto && (
         <Profil
           konto={konto}
