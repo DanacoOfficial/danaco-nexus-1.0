@@ -100,9 +100,14 @@ def odsylacz_zaproszenia(token: str, adres_bazowy: str = "") -> str:
 
     Bez ``adres_bazowy`` zwraca ścieżkę w tej witrynie (interfejs dokleja do niej swój adres),
     z nim adres pełny, np. do wiadomości e-mail: ``odsylacz_zaproszenia(token, settings.public_url)``.
+
+    Token stoi we fragmencie (``#zaproszenie=…``), nie w zapytaniu: przeglądarka nie wysyła
+    fragmentu do serwera, więc token nie trafia do dziennika dostępu bramy ani do nagłówka
+    Referer. Interfejs czyta go z fragmentu i przyjmuje zaproszenie żądaniem POST; stare
+    odsyłacze z ``?zaproszenie=`` obsługuje nadal przez okres ważności zaproszeń.
     """
-    zapytanie = urlencode({PARAMETR_ZAPROSZENIA: token})
-    return f"{adres_bazowy.rstrip('/')}{ADRES_PRZYJECIA}?{zapytanie}"
+    fragment = urlencode({PARAMETR_ZAPROSZENIA: token})
+    return f"{adres_bazowy.rstrip('/')}{ADRES_PRZYJECIA}#{fragment}"
 
 
 def miejsca_planu(plan_kod: str) -> int:
