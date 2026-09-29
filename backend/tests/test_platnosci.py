@@ -2777,3 +2777,94 @@ def test_porzucone_po_ostatniej_probie_i_diagnostyka(
     assert _ponow(settings) == {"przetworzone": 0, "bledy": 0}
     blad = asyncio.run(check_zdarzenia_stripe(ustawienia))
     assert not blad.ok and "1 porzuconych" in blad.detail
+
+
+# --- Alarm: płatność bez przydziału w księdze (S13) ---------------------------------------
+
+
+def _alarm(settings: Settings, za_minut: int = 0) -> list[Any]:
+    """Płatności bez przydziału w chwili „teraz + za_minut”."""
+    from datetime import timedelta
+
+    from nexus.db import utcnow
+    from nexus.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
+
+    async def run() -> list[Any]:
+        database = Database(settings.database_url)
+        try:
+            return await platnosci_bez_przydzialu(database, utcnow() + timedelta(minutes=za_minut))
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def test_alarm_oplacona_faktura_bez_przydzialu_i_wygaszenie(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Faktura opłacona ponad godzinę temu bez przydziału to alarm; dopisany przydział go gasi."""
+    import time
+
+    from nexus.kontrole.platnosci import check_przydzialy_platnosci
+
+    faktura = {
+        **faktura_odnowienia("in_alarm_1"),
+        "status_transitions": {"paid_at": int(time.time()) - 600},
+    }
+    tresc = zdarzenie("invoice.paid", faktura, "evt_alarm_1")
+
+    async def awaria(*_argumenty: Any, **_nazwane: Any) -> int:
+        raise RuntimeError("przydział nie przeszedł")
+
+    with monkeypatch.context() as zmiany:
+        zmiany.setattr(kredyty, "przydziel", awaria)
+        assert wyslij_zdarzenie(client, tresc).status_code == 500
+
+    # Dziesięć minut po zapłacie to jeszcze nie alarm (ponawianie ma czas), po godzinie — tak.
+    assert _alarm(settings) == []
+    (brak,) = _alarm(settings, za_minut=55)
+    assert (brak.obiekt, brak.rodzaj, brak.zdarzenie) == ("in_alarm_1", "faktura subskrypcji", "evt_alarm_1")
+    assert brak.minut >= 60
+
+    # Kontrola cykliczna: błąd z identyfikatorami Stripe, bez danych osobowych.
+    wynik = asyncio.run(check_przydzialy_platnosci(Settings(database_url=settings.database_url)))
+    assert wynik.ok is True, "płatność sprzed 10 min jeszcze nie alarmuje"
+
+    # Ponowienie (Stripe albo pętla) dopisuje przydział — alarm gaśnie.
+    assert wyslij_zdarzenie(client, tresc).json()["obsluzone"] is True
+    assert _alarm(settings, za_minut=55) == []
+
+
+def test_alarm_doladowanie_bez_przydzialu_i_pominiete_przypadki(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Doładowanie bez wpisu „zakup” też alarmuje; faktura próbna na 0 zł i obce zdarzenia — nie."""
+    import time
+
+    from nexus.kontrole.platnosci import check_przydzialy_platnosci
+
+    sesja = sesja_doladowania(KONTO_KLIENTA, identyfikator="cs_alarm_1")
+    zakup = {**sesja, "created": int(time.time()) - 7200}
+
+    async def awaria(*_argumenty: Any, **_nazwane: Any) -> int:
+        raise RuntimeError("przydział nie przeszedł")
+
+    with monkeypatch.context() as zmiany:
+        zmiany.setattr(kredyty, "przydziel", awaria)
+        doladowanie = zdarzenie("checkout.session.completed", zakup, "evt_alarm_2")
+        assert wyslij_zdarzenie(client, doladowanie).status_code == 500
+    wyslij_zdarzenie(client, start_okresu_probnego())
+    wyslij_zdarzenie(client, faktura_probna())
+    obca = {
+        "id": "in_obca",
+        "object": "invoice",
+        "customer": "cus_obcy",
+        "status": "paid",
+        "amount_paid": 5000,
+    }
+    wyslij_zdarzenie(client, zdarzenie("invoice.paid", obca, "evt_obce_1"))
+
+    braki = _alarm(settings)
+    assert [(brak.obiekt, brak.rodzaj) for brak in braki] == [("cs_alarm_1", "doładowanie")]
+    wynik = asyncio.run(check_przydzialy_platnosci(Settings(database_url=settings.database_url)))
+    assert wynik.ok is False and "cs_alarm_1" in wynik.detail and "klient-kasy" not in wynik.detail

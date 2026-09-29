@@ -45,3 +45,38 @@ async def check_zdarzenia_stripe(settings: Settings) -> Check:
             ostrzezenie=True,
         )
     return Check("zdarzenia Stripe", True, "wszystkie przetworzone")
+
+
+#: Tyle przypadków wypisuje alarm przydziału; resztę podaje liczbą.
+POKAZ_PRZYPADKOW = 5
+
+
+@kontrola(LEKKA, kolejnosc=126)
+async def check_przydzialy_platnosci(settings: Settings) -> Check:
+    """Opłacona faktura albo doładowanie bez przydziału w księdze dłużej niż godzinę — błąd.
+
+    Klient zapłacił i nie ma dostępu. W kontroli cyklicznej błąd wywołuje powiadomienie zespołu
+    (ten sam kanał co awarie serwera); alarm gaśnie sam po dopisaniu przydziału.
+    """
+    from nexus.platnosci.alarm_przydzialu import platnosci_bez_przydzialu
+
+    database = Database(settings.database_url)
+    try:
+        braki = await platnosci_bez_przydzialu(database)
+    except Exception as blad:  # noqa: BLE001 - brak bazy rozstrzyga kontrola „baza danych”
+        opis = f"nie sprawdzono ({blad.__class__.__name__})"
+        return Check("przydziały płatności", True, opis, ostrzezenie=True)
+    finally:
+        await database.close()
+    if not braki:
+        return Check("przydziały płatności", True, "0 płatności bez przydziału")
+    przypadki = ", ".join(
+        f"{brak.rodzaj} {brak.obiekt} (zdarzenie {brak.zdarzenie}, {brak.minut} min)"
+        for brak in braki[:POKAZ_PRZYPADKOW]
+    )
+    reszta = f" i {len(braki) - POKAZ_PRZYPADKOW} innych" if len(braki) > POKAZ_PRZYPADKOW else ""
+    return Check(
+        "przydziały płatności",
+        False,
+        f"{len(braki)} płatności bez przydziału w księdze: {przypadki}{reszta} — sprawdź platnosci_zdarzenia",
+    )
