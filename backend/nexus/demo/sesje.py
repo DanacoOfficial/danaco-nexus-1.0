@@ -158,9 +158,6 @@ class Tempo:
             raise BladPiaskownicy("Zbyt wiele zapytań z tego adresu. Odczekaj chwilę.", 429)
         wpisy.append(time.monotonic())
 
-    def zapomnij(self, adres: str) -> None:
-        self._wpisy.pop(adres, None)
-
 
 class Piaskownica:
     """Rejestr sesji gościa wraz z ich katalogami roboczymi."""
