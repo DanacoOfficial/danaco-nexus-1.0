@@ -222,3 +222,19 @@
     border-color: var(--line-strong);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .polecenia-poswiata,
+  .polecenia-kursor,
+  .polecenia-krecenie,
+  .polecenia-dymek,
+  .polecenia-odpowiedz,
+  .polecenia-wynik,
+  .polecenia-temat-postep > span[data-stan="trwa"] {
+    animation: none;
+  }
+  .polecenia-temat:hover,
+  .polecenia-przyklad:hover {
+    transform: none;
+  }
+}

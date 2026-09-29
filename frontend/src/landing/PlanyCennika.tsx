@@ -308,21 +308,23 @@ export function KalkulatorGrupy({
             Ile zapłaci Twoja grupa?
           </h3>
           <p className="mt-4 leading-relaxed text-muted text-pretty">
-            Płacisz raz za plan i osobno za każdą osobę w grupie — licząc także siebie. Liczbę osób
-            ustalasz przy zakupie, a później zmienisz ją w portalu rozliczeniowym.
+            Koszt składa się z dwóch części. Przesuń suwak i sprawdź, ile zapłacicie razem.
           </p>
           <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-xl border border-line bg-app/40 p-4">
               <dt className="text-muted">Opłata za plan</dt>
               <dd className="mt-1 font-heading text-xl font-bold tabular-nums">{kwota(plan.cena_miesiac_gr, waluta)}</dd>
+              <dd className="mt-1 text-xs text-subtle">raz na całą grupę</dd>
             </div>
             <div className="rounded-xl border border-line bg-app/40 p-4">
               <dt className="text-muted">Za każdą osobę</dt>
               <dd className="mt-1 font-heading text-xl font-bold tabular-nums">
                 {kwota(plan.cena_miejsca_miesiac_gr ?? 0, waluta)}
               </dd>
+              <dd className="mt-1 text-xs text-subtle">także za Ciebie</dd>
             </div>
           </dl>
+          <p className="mt-4 text-sm text-muted">Liczbę osób wybierasz przy zakupie i możesz ją później zmienić.</p>
         </div>
 
         <div className="rounded-2xl border border-line bg-app/50 p-6 md:p-8">

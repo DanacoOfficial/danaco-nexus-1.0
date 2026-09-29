@@ -7,7 +7,7 @@
 // animacja pokazuje wyłącznie narzędzia, o których karta już mówi.
 
 import { useEffect, useState, type ReactNode } from "react";
-import { CheckIcon, DownloadIcon, FileIcon, MicIcon } from "../components/icons";
+import { CheckIcon, DownloadIcon, FileIcon, Logo, MicIcon } from "../components/icons";
 import { DocumentIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon } from "../shell/icons";
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { kaskada, ograniczonyRuch, useWidocznosc } from "../ruch";
@@ -90,7 +90,11 @@ function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: stri
       >
         {grupa.zlecenie}
       </p>
-      <ul className="mt-5 space-y-2.5">
+      <p className="mt-5 flex items-center gap-2.5 text-sm font-semibold">
+        <Logo size={22} />
+        {gotowe ? "Gotowe." : "Nexus pracuje…"}
+      </p>
+      <ul className="mt-3 space-y-2.5 pl-8">
         {kroki.map((krok, indeks) => {
           const stan = faza > indeks + 1 ? "gotowy" : faza === indeks + 1 ? "trwa" : "czeka";
           return (
@@ -114,7 +118,7 @@ function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: stri
         })}
       </ul>
       <div
-        className="funkcje-wynik mt-5 flex items-center gap-3 rounded-xl border px-3.5 py-2.5"
+        className="funkcje-wynik mt-4 ml-8 flex items-center gap-3 rounded-xl border px-3.5 py-2.5"
         style={{ borderColor: `color-mix(in srgb, ${akcent} 55%, transparent)`, background: `color-mix(in srgb, ${akcent} 10%, transparent)` }}
         data-gotowe={gotowe ? "true" : "false"}
       >

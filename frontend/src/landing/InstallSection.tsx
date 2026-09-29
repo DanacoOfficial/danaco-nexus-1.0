@@ -2,10 +2,10 @@
 // Treść: landing/LANDING_PAGE_SPEC.md, rozdz. 7.9.
 
 import { useEffect, useState, type ComponentType } from "react";
-import { InstallIcon, ShareIcon } from "../components/icons";
+import { CloudIcon, InstallIcon, ShareIcon } from "../components/icons";
 import { isIos, isStandalone, usePwa } from "../pwa";
 import { kaskada, PrzejscieWidoku, useWidocznosc, ZnakRuchu } from "../ruch";
-import { PhoneIcon, WindowsIcon, type IconProps } from "../shell/icons";
+import { DevicesIcon, GlobeIcon, PhoneIcon, WindowsIcon, type IconProps } from "../shell/icons";
 import { SCIEZKA } from "../shell/route";
 import { PokazInstalacji } from "./PokazInstalacji";
 import { Naglowek, Sekcja } from "./sekcje";
@@ -38,6 +38,25 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
   },
 };
 
+/** Trzy rzeczy, które warto wiedzieć po krokach instalacji. */
+const ZALETY_INSTALACJI: { tytul: string; opis: string; ikona: ComponentType<IconProps> }[] = [
+  {
+    tytul: "Jedna wersja",
+    opis: "Cała praca dzieje się po stronie usługi — okno na urządzeniu jest tylko wejściem.",
+    ikona: CloudIcon,
+  },
+  {
+    tytul: "Ta sama przestrzeń wszędzie",
+    opis: "Telefon, tablet i komputer otwierają te same rozmowy i pliki.",
+    ikona: DevicesIcon,
+  },
+  {
+    tytul: "Działa też w przeglądarce",
+    opis: "Bez instalacji aplikacja otwiera się w zwykłej karcie przeglądarki.",
+    ikona: GlobeIcon,
+  },
+];
+
 /** Platforma gościa — wybiera zakładkę startową. */
 function platformaGoscia(): Platforma {
   if (isIos()) return "ios";
@@ -68,18 +87,10 @@ function MomentInstalacji() {
  */
 export function PrzyciskInstalacji({ rozmiar = "duzy" }: { rozmiar?: "duzy" | "maly" }) {
   const pwa = usePwa();
-  // W pasku (`maly`) pełna nazwa łamała się na dwa wiersze przy szerokości telefonu
-  // i rozpychała nagłówek. Na wąskim ekranie zostaje samo „Zainstaluj”; pełne wezwanie
-  // i tak stoi w hero kilka centymetrów niżej.
+  // W pasku (`maly`) przycisk jest niższy i nie łamie się — jedno słowo mieści się także na telefonie.
   const maly = rozmiar === "maly";
   const wymiar = maly ? "h-9 shrink-0 whitespace-nowrap px-4 text-sm" : "h-12 w-full px-6 sm:w-auto";
-  const nazwa = maly ? (
-    <>
-      Pobieram
-    </>
-  ) : (
-    "Pobieram"
-  );
+  const nazwa = "Pobieram";
 
   if (isStandalone()) {
     return (
@@ -183,18 +194,27 @@ export function InstallSection() {
         </div>
       </div>
 
-      {/* Jedna instalacja. Wcześniej strona proponowała jeszcze APK, instalator Windows
-          i rozszerzenie — trzy pobrania, z których każde wyglądało na osobny produkt,
-          a praca i tak odbywa się po stronie usługi. Pakiety dla urządzeń wracają wtedy,
-          gdy będą miały własne utrzymanie i aktualizacje. */}
-      <p className="mt-14 rounded-xl border border-line bg-raised/40 px-6 py-5 text-sm leading-relaxed text-muted md:px-8">
-        To wszystko. Nexus ma jedną wersję: cała praca dzieje się po stronie usługi, a okno na Twoim
-        urządzeniu otwiera tę samą przestrzeń na telefonie, tablecie i komputerze. Instalacja jest
-        wygodą, nie warunkiem —{" "}
+      {/* Jedna instalacja, jedna przestrzeń: pakiety dla urządzeń (APK, instalator, rozszerzenie)
+          wyglądałyby na osobne produkty, a praca i tak odbywa się po stronie usługi. */}
+      <ul className="mt-14 grid gap-4 md:grid-cols-3">
+        {ZALETY_INSTALACJI.map(({ tytul, opis, ikona: Ikona }, indeks) => (
+          <li key={tytul} className="landing-karta karta-akcji flex gap-4 p-5" style={kaskada(indeks)}>
+            <span className="karta-akcji-kropka karta-akcji-znak grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+              <Ikona size={19} />
+            </span>
+            <span>
+              <span className="karta-akcji-tytul block font-heading font-semibold">{tytul}</span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted">{opis}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-6 text-center text-sm text-muted">
+        Instalacja jest wygodą, nie warunkiem —{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          pod /wyprobuj
+          wejdź na /wyprobuj
         </a>{" "}
-        ta sama aplikacja otwiera się w karcie przeglądarki, bez konta.
+        i pracuj w karcie przeglądarki, bez konta.
       </p>
     </Sekcja>
   );

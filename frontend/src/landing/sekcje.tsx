@@ -1,4 +1,4 @@
-// Sekcje strony produktu: pasek zdań, kroki, funkcje, filmy, prywatność, zaufanie, cennik, pytania, brama.
+// Sekcje strony produktu: kroki, różnice, ruch, filmy, prywatność, zaufanie, cennik, pytania, brama.
 // Treść i zachowanie: landing/LANDING_PAGE_SPEC.md, rozdz. 7.
 
 import { wejscieDoAplikacji } from "../sladLogowania";
@@ -544,15 +544,13 @@ import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca } from "./PlanyCennika";
 
 /** Cennik — ceny i dostępność bierzemy z serwera, nie z treści strony.
  *
- * Wcześniej karty planów miały wpisane „Cena przy starcie” i przycisk „Powiadom mnie”,
- * więc strona mówiła o niedostępnej sprzedaży także wtedy, gdy ceny już były w Stripe
- * i zakup działał. Teraz kwoty i przyciski pochodzą z `GET /api/platnosci/cennik`;
- * treść strony zostaje przy tym, czego serwer nie zna — dla kogo jest plan i co obejmuje.
- * Gdy sprzedaż jest wyłączona albo serwer nie odpowiada, wracamy do treści statycznej.
+ * Kwoty i przyciski pochodzą z `GET /api/platnosci/cennik`, żeby strona nie mówiła
+ * o niedostępnej sprzedaży, gdy zakup działa; treść strony zostaje przy tym, czego serwer
+ * nie zna — dla kogo jest plan i co obejmuje. Gdy sprzedaż jest wyłączona albo serwer nie
+ * odpowiada, wracamy do treści statycznej.
  *
- * Trzy równe bloki obok siebie niczego nie podpowiadały: plan polecany jest teraz większy
- * i podświetlony, a plan Grupa ma pod kartami kalkulator kosztu dla wybranej liczby osób
- * (`landing/PlanyCennika.tsx`).
+ * Plan polecany jest większy i podświetlony, a plan Grupa ma pod kartami kalkulator kosztu
+ * dla wybranej liczby osób (`landing/PlanyCennika.tsx`) — trzy równe bloki niczego nie podpowiadają.
  */
 export function SekcjaCennik() {
   const [plany, widoczne] = useWidocznosc<HTMLDivElement>();
@@ -585,8 +583,8 @@ export function SekcjaCennik() {
     <Sekcja id="cennik">
       <Naglowek
         nad="Cennik"
-        tytul="Trzy plany. Zaczynasz od 7 dni próbnych."
-        akapit="Wszystkie trzy plany są płatne. Kartę podajesz na początku, a rezygnację składasz w dowolnym dniu okresu próbnego. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
+        tytul="Trzy plany do wyboru."
+        akapit="Plan Osobisty zaczynasz od 7 dni próbnych — kartę podajesz na początku, a zrezygnować możesz w każdym dniu próby. Pro i Grupa rozliczają się co miesiąc od pierwszego dnia. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
         srodek
       />
       <div ref={plany}>
