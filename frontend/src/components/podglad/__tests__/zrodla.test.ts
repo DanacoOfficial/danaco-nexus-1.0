@@ -1,0 +1,218 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  adapterZrodla,
+  dekodujTekst,
+  KonfliktWersji,
+  komunikatBledu,
+  kodujTekst,
+  mimeDlaNazwy,
+  rozpoznajTyp,
+  sha256Hex,
+  ZajetyProjekt,
+} from "../zrodla";
+import { ApiError } from "../../../api";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("rozpoznajTyp", () => {
+  it.each([
+    ["strona.html", "text/html", "html"],
+    ["zdjecie.PNG", "image/png", "obraz"],
+    ["zdjecie.jpeg", "image/jpeg", "obraz"],
+    ["README.md", "text/markdown", "markdown"],
+    ["notatki.txt", "text/plain", "tekst"],
+    ["dane.json", "application/json", "json"],
+    ["app.py", "text/x-python", "tekst"],
+    ["umowa.pdf", "application/pdf", "pdf"],
+  ])("rozpoznaje %s po rozszerzeniu", (nazwa, mime, rodzaj) => {
+    expect(rozpoznajTyp(nazwa, mime).rodzaj).toBe(rodzaj);
+    expect(rozpoznajTyp(nazwa, "").rodzaj).toBe(rodzaj);
+  });
+
+  it.each([
+    ["bez-rozszerzenia", "text/html; charset=utf-8", "html"],
+    ["plik", "image/webp", "obraz"],
+    ["plik", "application/json", "json"],
+    ["plik", "text/markdown", "markdown"],
+    ["plik", "application/pdf", "pdf"],
+    ["plik", "text/plain", "tekst"],
+    ["plik", "audio/mpeg", "audio"],
+    ["plik", "video/mp4", "wideo"],
+    ["plik", "application/zip", "inny"],
+    ["plik", "", "inny"],
+  ])("rozpoznaje %s (%s) po MIME jako %s", (nazwa, mime, rodzaj) => {
+    expect(rozpoznajTyp(nazwa, mime).rodzaj).toBe(rodzaj);
+  });
+
+  it("rozszerzenie ma pierwszeństwo przed błędnym MIME", () => {
+    expect(rozpoznajTyp("a.json", "application/octet-stream").rodzaj).toBe("json");
+  });
+
+  it("nazwa zaczynająca się od kropki nie ma rozszerzenia", () => {
+    expect(rozpoznajTyp(".env", "").rodzaj).toBe("inny");
+  });
+
+  it("podaje język podświetlania", () => {
+    expect(rozpoznajTyp("a.py").jezyk).toBe("python");
+    expect(rozpoznajTyp("a.ts").jezyk).toBe("typescript");
+    expect(rozpoznajTyp("a.yml").jezyk).toBe("yaml");
+    expect(rozpoznajTyp("a.sql").jezyk).toBe("sql");
+    expect(rozpoznajTyp("a.txt").jezyk).toBe("tekst");
+  });
+
+  it("mimeDlaNazwy zastępuje ogólny typ binarny typem z rozszerzenia", () => {
+    expect(mimeDlaNazwy("a.png", "application/octet-stream")).toBe("image/png");
+    expect(mimeDlaNazwy("a.png", "image/jpeg")).toBe("image/jpeg");
+  });
+});
+
+function atrapaFetch(odpowiedz: () => Response) {
+  const wywolania: { url: string; init: RequestInit }[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      wywolania.push({ url, init });
+      return odpowiedz();
+    }),
+  );
+  return wywolania;
+}
+
+describe("adapterZrodla – adresy", () => {
+  it("pliki rozmów", () => {
+    const a = adapterZrodla({ rodzaj: "plikiRozmow", kontekst: "abc-1" });
+    expect(a.adresSurowy("x.png")).toBe("/api/files/abc-1/download?inline=1");
+    expect(a.adresPobrania("x.png")).toBe("/api/files/abc-1/download");
+    expect(a.adresHtml).toBeUndefined();
+  });
+
+  it("Chmura", () => {
+    const a = adapterZrodla({ rodzaj: "chmura", kontekst: "" });
+    expect(a.adresSurowy("/Dokumenty/a b.png")).toBe("/api/cloud/pobierz?path=%2FDokumenty%2Fa+b.png&inline=1");
+    expect(a.adresPobrania("/a.txt")).toBe("/api/cloud/pobierz?path=%2Fa.txt");
+    expect(a.adresHtml).toBeUndefined();
+  });
+
+  it("projekt Kodu: odczyt bajtów z /pobierz, HTML z /podglad/", () => {
+    const a = adapterZrodla({ rodzaj: "projektKodu", kontekst: "sklep demo" });
+    expect(a.adresSurowy("logo.png")).toBe("/api/kod/projekty/sklep%20demo/pobierz?sciezka=logo.png");
+    expect(a.adresHtml?.("strony/index strony.html")).toBe(
+      "/api/kod/projekty/sklep%20demo/podglad/strony/index%20strony.html",
+    );
+  });
+
+  it("szkic strony", () => {
+    const a = adapterZrodla({ rodzaj: "szkicStrony", kontekst: "moja-strona" });
+    expect(a.adresSurowy("css/a.css")).toBe("/api/strony/moja-strona/pliki/css/a.css");
+    expect(a.zapisz).toBeUndefined();
+  });
+});
+
+describe("adapterZrodla – odczyt", () => {
+  it("pobiera bajty z nagłówkiem aplikacji", async () => {
+    const wywolania = atrapaFetch(() => new Response(new Uint8Array([1, 2, 3])));
+    const dane = await adapterZrodla({ rodzaj: "plikiRozmow", kontekst: "1" }).pobierz("a");
+    expect(new Uint8Array(dane)).toEqual(new Uint8Array([1, 2, 3]));
+    expect(new Headers(wywolania[0].init.headers).get("X-Nexus-Request")).toBe("1");
+  });
+
+  it("ucina fragment do limitu i oznacza go jako ucięty", async () => {
+    atrapaFetch(() => new Response(new Uint8Array(100).fill(65)));
+    const wynik = await adapterZrodla({ rodzaj: "plikiRozmow", kontekst: "1" }).pobierzFragment("a", 10);
+    expect(wynik.obciety).toBe(true);
+    expect(wynik.dane.byteLength).toBe(10);
+  });
+
+  it("krótki plik nie jest ucięty", async () => {
+    atrapaFetch(() => new Response(new Uint8Array(5)));
+    const wynik = await adapterZrodla({ rodzaj: "plikiRozmow", kontekst: "1" }).pobierzFragment("a", 10);
+    expect(wynik.obciety).toBe(false);
+    expect(wynik.dane.byteLength).toBe(5);
+  });
+
+  it("błąd sieci to ApiError ze statusem 0 i polskim komunikatem", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    const blad = await adapterZrodla({ rodzaj: "plikiRozmow", kontekst: "1" })
+      .pobierz("a")
+      .catch((e) => e);
+    expect(blad).toBeInstanceOf(ApiError);
+    expect(blad.status).toBe(0);
+    expect(komunikatBledu(blad)).toMatch(/Brak połączenia/);
+  });
+
+  it("404 daje komunikat o braku pliku", async () => {
+    atrapaFetch(() => new Response(JSON.stringify({ detail: "x" }), { status: 404 }));
+    const blad = await adapterZrodla({ rodzaj: "projektKodu", kontekst: "p" })
+      .pobierz("a")
+      .catch((e) => e);
+    expect(komunikatBledu(blad)).toMatch(/Nie znaleziono pliku/);
+  });
+
+  it("szkic strony zamienia JSON na bajty tekstu", async () => {
+    atrapaFetch(() => new Response(JSON.stringify({ path: "a.html", content: "zażółć" })));
+    const dane = await adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" }).pobierz("a.html");
+    expect(dekodujTekst(dane)).toBe("zażółć");
+  });
+});
+
+describe("adapterZrodla – zapis", () => {
+  it("Kod: PUT z JSON {tresc} i nagłówkiem If-Match", async () => {
+    const w = atrapaFetch(() => new Response(JSON.stringify({ sha256: "nowy", rozmiar: 3 })));
+    const wynik = await adapterZrodla({ rodzaj: "projektKodu", kontekst: "p" }).zapisz!("src/a.py", "abc", "stary");
+    expect(wynik.sha256).toBe("nowy");
+    expect(w[0].url).toBe("/api/kod/projekty/p/plik?sciezka=src%2Fa.py");
+    expect(w[0].init.method).toBe("PUT");
+    const naglowki = new Headers(w[0].init.headers);
+    expect(naglowki.get("If-Match")).toBe("stary");
+    expect(naglowki.get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(String(w[0].init.body))).toEqual({ tresc: "abc" });
+  });
+
+  it("Pliki: PUT /api/files/{id}/tresc", async () => {
+    const w = atrapaFetch(() => new Response("{}"));
+    const wynik = await adapterZrodla({ rodzaj: "plikiRozmow", kontekst: "f1" }).zapisz!("a.txt", "abc", "s");
+    expect(w[0].url).toBe("/api/files/f1/tresc");
+    // brak skrótu w odpowiedzi – liczony z wysłanych bajtów
+    expect(wynik.sha256).toBe(await sha256Hex(kodujTekst("abc")));
+  });
+
+  it("Chmura: PUT /api/cloud/plik?path= z If-Match i surowymi bajtami", async () => {
+    const w = atrapaFetch(() => new Response("{}"));
+    await adapterZrodla({ rodzaj: "chmura", kontekst: "" }).zapisz!("/Dok/a.md", "zażółć", "s");
+    expect(w[0].url).toBe("/api/cloud/plik?path=%2FDok%2Fa.md");
+    expect(new Headers(w[0].init.headers).get("If-Match")).toBe("s");
+    expect(new TextDecoder().decode(w[0].init.body as Uint8Array)).toBe("zażółć");
+  });
+
+  it("412 rzuca KonfliktWersji z wersją serwera", async () => {
+    atrapaFetch(() => new Response(JSON.stringify({ wersja_serwera: "inna treść", sha256: "abc" }), { status: 412 }));
+    const blad = await adapterZrodla({ rodzaj: "projektKodu", kontekst: "p" })
+      .zapisz!("a", "x", "s")
+      .catch((e) => e);
+    expect(blad).toBeInstanceOf(KonfliktWersji);
+    expect(blad.wersjaSerwera).toBe("inna treść");
+    expect(blad.sha256).toBe("abc");
+  });
+
+  it("409 rzuca ZajetyProjekt", async () => {
+    atrapaFetch(() => new Response("{}", { status: 409 }));
+    const blad = await adapterZrodla({ rodzaj: "projektKodu", kontekst: "p" })
+      .zapisz!("a", "x", "s")
+      .catch((e) => e);
+    expect(blad).toBeInstanceOf(ZajetyProjekt);
+    expect(komunikatBledu(blad)).toBe("W projekcie trwa praca agenta – zapis po jej zakończeniu.");
+  });
+});
+
+describe("sha256Hex i kodowanie", () => {
+  it("liczy skrót SHA-256 bajtów", async () => {
+    expect(await sha256Hex(kodujTekst("abc"))).toBe(
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    );
+  });
+
+  it("zachowuje BOM i odrzuca niepoprawny UTF-8", () => {
+    expect(dekodujTekst(new Uint8Array([0xef, 0xbb, 0xbf, 0x61]))).toBe("﻿a");
+    expect(dekodujTekst(new Uint8Array([0xff, 0xfe, 0x00]))).toBeNull();
+  });
+});
