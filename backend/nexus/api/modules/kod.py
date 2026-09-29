@@ -24,7 +24,7 @@ import zipfile
 from collections import defaultdict, deque
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile, status
@@ -33,6 +33,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from starlette.background import BackgroundTask
 
+from nexus.agent import sesje_kodu
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
 from nexus.agent.piaskownica import przygotuj_sekrety, znajdz_bwrap
 from nexus.agent.piaskownica import srodowisko as srodowisko_piaskownicy
@@ -65,7 +66,7 @@ MAX_DIFF_BYTES = 2 * 1024 * 1024
 LOG_LIMIT = 200
 COMMIT_PATTERN = re.compile(r"[0-9a-fA-F]{4,64}")
 ACTIVE_STATUSES = ("queued", "running")
-SKIPPED_DIRS = frozenset({".git"})
+SKIPPED_DIRS = frozenset({".git", sesje_kodu.KATALOG_SESJI})
 #: Największy plik zapisywany z okna (decyzja 2.3: nadpisanie, bez nowej wersji).
 MAX_ZAPIS_BAJTOW = 5 * 1024 * 1024
 #: Katalogi, w których operacje na plikach są zabronione: repozytorium i drzewa robocze sesji.
@@ -79,6 +80,10 @@ class NewProject(BaseModel):
 
 class NewConversation(BaseModel):
     title: str | None = Field(None, max_length=200)
+    tryb: Literal["wspolne", "drzewo"] = Field(
+        "wspolne",
+        description="wspolne – wspólne drzewo projektu (z blokadą zapisu); drzewo – osobne drzewo robocze i gałąź.",
+    )
 
 
 class NowyWpis(BaseModel):
@@ -416,36 +421,15 @@ def _dozwolona_sciezka(root: Path, relative: str) -> Path:
     return path
 
 
-async def _sesje_z_przebiegiem(database: Database, name: str, owner: uuid.UUID) -> list[Conversation]:
-    """Rozmowy projektu, w których trwa (albo czeka w kolejce) przebieg agenta."""
-    rozmowy = {row.id: row for row in await _workspace_conversations(database, name, owner)}
-    if not rozmowy:
-        return []
-    async with database.session() as session:
-        zajete = set(
-            (
-                await session.scalars(
-                    select(Run.conversation_id).where(
-                        Run.conversation_id.in_(rozmowy), Run.status.in_(ACTIVE_STATUSES)
-                    )
-                )
-            ).all()
-        )
-    return [rozmowy[identyfikator] for identyfikator in zajete]
-
-
 async def _sesja_piszaca_we_wspolnym_drzewie(
     database: Database, name: str, owner: uuid.UUID
 ) -> Conversation | None:
     """Sesja z trwającym przebiegiem, która pracuje w drzewie projektu (nie w osobnym drzewie)."""
-    for rozmowa in await _sesje_z_przebiegiem(database, name, owner):
-        if not (rozmowa.meta or {}).get("drzewo"):
-            return rozmowa
-    return None
+    return await sesje_kodu.blokujaca_sesja(database, owner, name)
 
 
 def _komunikat_pracy_sesji(rozmowa: Conversation) -> str:
-    return f"W projekcie pracuje sesja „{rozmowa.title}”. Poczekaj na koniec jej przebiegu."
+    return sesje_kodu.komunikat_blokady(rozmowa)
 
 
 _zamek_zapisu = threading.Lock()
@@ -549,8 +533,11 @@ def _write_zip(root: Path, target: Path, include_git: bool) -> None:
     base = root.resolve()
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for current, directories, files in os.walk(base):
-            if not include_git:
-                directories[:] = [item for item in directories if item not in SKIPPED_DIRS]
+            directories[:] = [
+                item
+                for item in directories
+                if item != sesje_kodu.KATALOG_SESJI and (include_git or item not in SKIPPED_DIRS)
+            ]
             for file_name in files:
                 path = Path(current) / file_name
                 if path.is_symlink():
@@ -681,6 +668,18 @@ async def git_show(name: str, commit: str, request: Request) -> dict[str, Any]:
 # --- rozmowy ----------------------------------------------------------------------------------
 
 
+def _opis_rozmowy(row: Conversation) -> dict[str, Any]:
+    meta = row.meta or {}
+    return {
+        "id": str(row.id),
+        "title": row.title,
+        "updated_at": row.updated_at.isoformat(),
+        "tryb": "drzewo" if meta.get("drzewo") else "wspolne",
+        "galaz": str(meta.get("galaz") or ""),
+        "drzewo": str(meta.get("drzewo") or ""),
+    }
+
+
 @api.get("/projekty/{name}/rozmowy")
 async def list_conversations(
     name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
@@ -688,26 +687,77 @@ async def list_conversations(
     """Rozmowy programistyczne projektu (wyłącznie rozmowy tego konta)."""
     await _project(request, name)
     rows = await _workspace_conversations(_database(request), name, owner)
-    return [{"id": str(row.id), "title": row.title, "updated_at": row.updated_at.isoformat()} for row in rows]
+    return [_opis_rozmowy(row) for row in rows]
 
 
 @api.post("/projekty/{name}/rozmowy", status_code=status.HTTP_201_CREATED)
-async def create_conversation(name: str, payload: NewConversation, request: Request) -> dict[str, Any]:
-    """Nowa rozmowa z Claude Code w trybie ``code`` dla projektu."""
-    await _project(request, name)
+async def create_conversation(
+    name: str, payload: NewConversation, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Nowa rozmowa z Claude Code w trybie ``code`` dla projektu.
+
+    ``tryb="drzewo"`` zakłada osobne drzewo robocze (``git worktree``) i gałąź sesji;
+    ``tryb="wspolne"`` – sesja pracuje w katalogu projektu, a zapis jest blokowany na czas
+    przebiegu innej sesji.
+    """
+    root = await _project(request, name)
+    settings = _settings(request)
+    identyfikator = uuid.uuid4()
+    meta: dict[str, Any] = {"mode": "code", "workspace": name, "tryb": payload.tryb}
+    try:
+        if payload.tryb == "drzewo":
+            meta.update(await sesje_kodu.utworz_drzewo(settings, root, identyfikator))
+        else:
+            meta["galaz"] = _branch(root)
+    except sesje_kodu.SesjaError as blad:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(blad)) from blad
     conversation = Conversation(
-        id=uuid.uuid4(),
-        owner_id=(await require_session(request)).owner_id,
+        id=identyfikator,
+        owner_id=owner,
         title=(payload.title or "").strip() or f"Kod: {name}",
-        meta={"mode": "code", "workspace": name},
+        meta=meta,
     )
-    async with _database(request).session() as session:
-        session.add(conversation)
-    return {
-        "id": str(conversation.id),
-        "title": conversation.title,
-        "updated_at": conversation.updated_at.isoformat(),
-    }
+    try:
+        async with _database(request).session() as session:
+            session.add(conversation)
+    except BaseException:
+        await sesje_kodu.usun_drzewo(settings, root, meta)
+        raise
+    return _opis_rozmowy(conversation)
+
+
+@api.post("/projekty/{name}/rozmowy/{conversation_id}/scal")
+async def merge_conversation(
+    name: str, conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Scala gałąź sesji z osobnym drzewem do gałęzi projektu (``merge --no-ff``).
+
+    Odpowiedź: ``{scalono, konflikty}``. Przy konflikcie scalenie jest przerwane, projekt
+    zostaje bez zmian, a ``konflikty`` wymienia pliki do rozstrzygnięcia w sesji.
+    """
+    root = await _project(request, name)
+    database = _database(request)
+    rozmowy = {row.id: row for row in await _workspace_conversations(database, name, owner)}
+    rozmowa = rozmowy.get(conversation_id)
+    if rozmowa is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono sesji.")
+    if not (rozmowa.meta or {}).get("drzewo"):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Ta sesja pracuje we wspólnym drzewie – nie ma czego scalać."
+        )
+    async with database.session() as session:
+        trwa = (
+            await session.scalars(
+                select(Run.id).where(Run.conversation_id == conversation_id, Run.status.in_(ACTIVE_STATUSES))
+            )
+        ).first()
+    if trwa:
+        raise HTTPException(status.HTTP_409_CONFLICT, "W tej sesji trwa przebieg – poczekaj na jego koniec.")
+    await _wolne_drzewo(request, name, owner)
+    try:
+        return await sesje_kodu.scal(_settings(request), root, rozmowa.meta or {}, rozmowa.title)
+    except sesje_kodu.SesjaError as blad:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(blad)) from blad
 
 
 # --- Terminal pomocniczy projektu ----------------------------------------------------
