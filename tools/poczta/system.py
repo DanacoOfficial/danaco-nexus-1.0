@@ -238,6 +238,26 @@ def s_tekst(rozmiar: int = 15, wiersz: int = 25, kolor: str = J["tekst"], waga: 
     )
 
 
+# Treść ciągła (akapity, notki, ramki, blok prawny) wyrównana obustronnie. Dzielenie wyrazów
+# według lang="pl" dokumentu ogranicza przerwy między słowami w wąskiej kolumnie telefonu; klient
+# bez dzielenia justuje bez niego. Do lewej zostają nagłówki, przyciski, tabele, punkty list (krótkie
+# wiersze rozciągałyby się na całą szerokość) i stopka (niełamliwy adres e-mail w pierwszym wierszu).
+JUSTOWANIE = "text-align:justify;text-justify:inter-word;-webkit-hyphens:auto;hyphens:auto;"
+
+# Pola szczegółów i rachunku w trzech poziomach: nagłówek sekcji (krój nagłówków), etykieta
+# (drobne wersaliki jak nadtytuł) i wartość (ciemna, półgruba) — etykieta i wartość nie mogą mieć
+# tego samego stopnia co nagłówek, bo pole traci podział.
+S_ETYKIETA = s_tekst(11, 16, J["cichy"], 600) + "letter-spacing:0.07em;text-transform:uppercase;"
+S_WARTOSC = s_tekst(15, 22, J["mocny"], 600)
+
+
+def naglowek_pola(tekst: str, odstep_px: int) -> str:
+    return (
+        f'<p class="nx-h" style="margin:{odstep_px + 4}px 0 10px;{s_tekst(16, 24, J["mocny"], 700, F_NAGLOWEK)}">'
+        f"{_nbsp_html(_esc_statyczny(typografia(tekst)))}</p>"
+    )
+
+
 # --- komponenty --------------------------------------------------------------------------------
 
 
@@ -283,12 +303,12 @@ def powitanie() -> Blok:
 
 
 def akapit(tekst: str, odstep: int = 16) -> Blok:
-    html = f'<p class="nx-t" style="margin:{odstep}px 0 0;{s_tekst()}">{znaczniki_html(tekst)}</p>'
+    html = f'<p class="nx-t" style="margin:{odstep}px 0 0;{s_tekst()}{JUSTOWANIE}">{znaczniki_html(tekst)}</p>'
     return Blok(html, znaczniki_tekst(tekst) + "\n")
 
 
 def notka(tekst: str, odstep: int = 16) -> Blok:
-    html = f'<p class="nx-m" style="margin:{odstep}px 0 0;{s_tekst(13, 20, J["cichy"])}">{znaczniki_html(tekst)}</p>'
+    html = f'<p class="nx-m" style="margin:{odstep}px 0 0;{s_tekst(13, 20, J["cichy"])}{JUSTOWANIE}">{znaczniki_html(tekst)}</p>'
     return Blok(html, znaczniki_tekst(tekst) + "\n")
 
 
@@ -371,7 +391,7 @@ def ramka(rodzaj: str, tytul_ramki: str, tresc: str, etykieta: str = "", odstep_
         )
     if tytul_ramki:
         naglowek += f'<p class="nx-h" style="margin:0;{s_tekst(14, 22, J["mocny"], 600)}">{znaczniki_html(tytul_ramki)}</p>'
-    tresc_html = f'<p class="nx-t" style="margin:{4 if tytul_ramki else 0}px 0 0;{s_tekst(14, 22)}">{znaczniki_html(tresc)}</p>'
+    tresc_html = f'<p class="nx-t" style="margin:{4 if tytul_ramki else 0}px 0 0;{s_tekst(14, 22)}{JUSTOWANIE}">{znaczniki_html(tresc)}</p>'
     dz_html, dz_txt = "", ""
     if dzialanie:
         et, adr = dzialanie
@@ -405,9 +425,9 @@ def szczegoly(tytul_pola: str, wiersze: list[tuple[str, str]], odstep_px: int = 
         dol = "" if ostatni else f"border-bottom:1px solid {J['pole_ramka']};"
         kl = "" if ostatni else " nx-wiersz"
         w_html = (
-            f'<tr><td class="nx-m nx-kv-e{kl}" style="padding:11px 16px 11px 0;width:38%;vertical-align:top;{dol}'
-            f'{s_tekst(13, 20, J["cichy"])}">{_nbsp_html(_esc_statyczny(typografia(etykieta)))}</td>'
-            f'<td class="nx-h nx-kv-w{kl}" style="padding:11px 0;vertical-align:top;{dol}{s_tekst(14, 20, J["mocny"], 500)}">'
+            f'<tr><td class="nx-m nx-kv-e{kl}" style="padding:16px 16px 12px 0;width:38%;vertical-align:top;{dol}'
+            f'{S_ETYKIETA}">{_nbsp_html(_esc_statyczny(typografia(etykieta)))}</td>'
+            f'<td class="nx-h nx-kv-w{kl}" style="padding:12px 0;vertical-align:top;{dol}{S_WARTOSC}">'
             f"{znaczniki_html(wartosc)}</td></tr>"
         )
         w_txt = f"  {etykieta + ':':<{szer_et + 2}} {znaczniki_tekst(wartosc)}"
@@ -420,7 +440,7 @@ def szczegoly(tytul_pola: str, wiersze: list[tuple[str, str]], odstep_px: int = 
         wiersze_txt.append(w_txt)
     naglowek = ""
     if tytul_pola:
-        naglowek = f'<p class="nx-h" style="margin:{odstep_px}px 0 8px;{s_tekst(13, 20, J["mocny"], 600)}">{_nbsp_html(_esc_statyczny(typografia(tytul_pola)))}</p>'
+        naglowek = naglowek_pola(tytul_pola, odstep_px)
     html = (
         f'{naglowek}<table role="presentation" class="nx-pole" style="width:100%;margin:{0 if tytul_pola else odstep_px}px 0 0;'
         f'border-collapse:separate;background-color:{J["pole"]};border:1px solid {J["pole_ramka"]};border-radius:14px;">'
@@ -438,7 +458,7 @@ def rachunek(tytul_pola: str = "Rachunek") -> Blok:
     kwota = "text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;"
     dol = f"border-bottom:1px solid {J['pole_ramka']};"
     html = (
-        f'<p class="nx-h" style="margin:28px 0 8px;{s_tekst(13, 20, J["mocny"], 600)}">{_esc_statyczny(tytul_pola)}</p>'
+        f"{naglowek_pola(tytul_pola, 28)}"
         f'<table role="presentation" class="nx-pole" style="width:100%;border-collapse:separate;background-color:{J["pole"]};'
         f'border:1px solid {J["pole_ramka"]};border-radius:14px;"><tr><td style="padding:6px 20px 8px;">'
         f'<table role="presentation" style="width:100%;border-collapse:collapse;">'
@@ -464,11 +484,11 @@ def rachunek(tytul_pola: str = "Rachunek") -> Blok:
         f'<tr><td colspan="2" class="nx-linia" style="border-top:1px solid {J["pole_ramka"]};font-size:0;line-height:0;height:1px;">&nbsp;</td></tr>'
         "</table>"
         f'<table role="presentation" class="nx-kv" style="width:100%;border-collapse:collapse;">'
-        f'<tr><td class="nx-m nx-kv-e" style="padding:12px 16px 4px 0;width:38%;vertical-align:top;{cichy}">Zapłacono</td>'
-        f'<td class="nx-h nx-kv-w" style="padding:12px 0 4px;vertical-align:top;{s_tekst(13, 20, J["mocny"])}">{{{{ data_platnosci }}}}{{% if metoda_platnosci %}}, karta <span style="white-space:nowrap;">{{{{ metoda_platnosci }}}}</span>{{% endif %}}</td></tr>'
+        f'<tr><td class="nx-m nx-kv-e" style="padding:15px 16px 4px 0;width:38%;vertical-align:top;{S_ETYKIETA}">Zapłacono</td>'
+        f'<td class="nx-h nx-kv-w" style="padding:12px 0 4px;vertical-align:top;{s_tekst(14, 21, J["mocny"], 600)}">{{{{ data_platnosci }}}}{{% if metoda_platnosci %}}, karta <span style="white-space:nowrap;">{{{{ metoda_platnosci }}}}</span>{{% endif %}}</td></tr>'
         "{% if numer_faktury %}"
-        f'<tr><td class="nx-m nx-kv-e" style="padding:6px 16px 6px 0;width:38%;vertical-align:top;{cichy}">Faktura</td>'
-        f'<td class="nx-h nx-kv-w" style="padding:6px 0 6px;vertical-align:top;{s_tekst(13, 20, J["mocny"])}white-space:nowrap;">{{{{ numer_faktury }}}}</td></tr>'
+        f'<tr><td class="nx-m nx-kv-e" style="padding:9px 16px 6px 0;width:38%;vertical-align:top;{S_ETYKIETA}">Faktura</td>'
+        f'<td class="nx-h nx-kv-w" style="padding:6px 0 6px;vertical-align:top;{s_tekst(14, 21, J["mocny"], 600)}white-space:nowrap;">{{{{ numer_faktury }}}}</td></tr>'
         "{% endif %}"
         "</table></td></tr></table>"
         "{% if link_faktury %}"
@@ -534,10 +554,7 @@ def pole_tekstu(zmienna: str, tytul_pola: str, odstep_px: int = 24) -> Blok:
     stałego (pogrubień, odsyłaczy). Podział na wiersze daje ``<br>`` (``white-space`` nie działa
     w Outlooku), a wersja tekstowa dostaje wartość z wcięciem, jak wiersze pola szczegółów.
     """
-    naglowek = (
-        f'<p class="nx-h" style="margin:{odstep_px}px 0 8px;{s_tekst(13, 20, J["mocny"], 600)}">'
-        f"{_nbsp_html(_esc_statyczny(typografia(tytul_pola)))}</p>"
-    )
+    naglowek = naglowek_pola(tytul_pola, odstep_px)
     html = (
         f'{naglowek}<table role="presentation" class="nx-pole" style="width:100%;border-collapse:separate;'
         f'background-color:{J["pole"]};border:1px solid {J["pole_ramka"]};border-radius:14px;"><tr>'
@@ -563,8 +580,8 @@ def pasek(procent: str, opis: str, rodzaj: str = "uwaga") -> Blok:
 
 def prawne(tytul_bloku: str, tresc: str) -> Blok:
     html = (
-        f'<p class="nx-h" style="margin:28px 0 0;{s_tekst(12, 18, J["mocny"], 600)}">{_nbsp_html(_esc_statyczny(typografia(tytul_bloku)))}</p>'
-        f'<p class="nx-m" style="margin:4px 0 0;{s_tekst(12, 19, J["cichy"])}">{znaczniki_html(tresc)}</p>'
+        f'<p class="nx-m" style="margin:28px 0 0;{S_ETYKIETA}">{_nbsp_html(_esc_statyczny(typografia(tytul_bloku)))}</p>'
+        f'<p class="nx-m" style="margin:6px 0 0;{s_tekst(12, 19, J["cichy"])}{JUSTOWANIE}">{znaczniki_html(tresc)}</p>'
     )
     return Blok(html, f"{tytul_bloku}\n{znaczniki_tekst(tresc)}\n")
 
@@ -685,19 +702,32 @@ def stopka(powod: str, dopisek: str = "") -> Blok:
     dopisek = dopisek or DOPISEK
     m = s_tekst(12, 19, J["cichy"])
     odl = f'color:{J["odsylacz"]};text-decoration:underline;'
+    # Części stopki rozdziela linia jak w rachunku (klasa nx-linia przełącza kolor w trybie ciemnym).
+    linia = (
+        f'<table role="presentation" style="width:100%;margin:16px 0 14px;border-collapse:collapse;"><tr>'
+        f'<td class="nx-linia" style="border-top:1px solid {J["pole_ramka"]};font-size:0;line-height:0;height:1px;">&nbsp;</td></tr></table>'
+    )
+    # Adres odbiorcy łamie się w dowolnym miejscu — inaczej justowanie rozciąga pierwszy wiersz.
+    powod_html = znaczniki_html("Ta wiadomość trafiła na adres {{ email }}, bo " + powod + ". " + dopisek).replace(
+        "{{ email }}", '<span style="word-break:break-all;">{{ email }}</span>', 1
+    )
     html = (
         f'<table role="presentation" style="border-collapse:collapse;"><tr>'
         f'<td style="vertical-align:middle;padding:0 10px 0 0;width:19px;"><img src="{{{{ zasoby }}}}/monogram.png" width="19" height="20" alt="" '
         f'style="display:block;width:19px;height:20px;border:0;"></td>'
         f'<td style="vertical-align:middle;"><p class="nx-m" style="margin:0;{m}"><strong class="nx-h" style="font-weight:600;color:{J["mocny"]};">Danaco Nexus</strong>'
         f"&nbsp;·&nbsp;Twoja AI. Pod Twoim dachem.</p></td></tr></table>"
-        f'<p class="nx-m" style="margin:14px 0 0;{m}">{znaczniki_html("Ta wiadomość trafiła na adres {{ email }}, bo " + powod + ". " + dopisek)}</p>'
+        f"{linia}"
+        f'<p class="nx-m" style="margin:0 0 6px;{S_ETYKIETA}">Dlaczego ta wiadomość</p>'
+        f'<p class="nx-m" style="margin:0;{m}{JUSTOWANIE}">{powod_html}</p>'
         f'<p class="nx-m" style="margin:10px 0 0;{m}">'
         f'<a href="mailto:{{{{ email_pomocy }}}}" class="nx-a" style="{odl}">{{{{ email_pomocy }}}}</a>&nbsp;·&nbsp;'
         f'<a href="{{{{ link_regulaminu }}}}" class="nx-a" style="{odl}">Regulamin</a>&nbsp;·&nbsp;'
         f'<a href="{{{{ link_prywatnosci }}}}" class="nx-a" style="{odl}">Polityka prywatności</a>&nbsp;·&nbsp;'
         f'<a href="{{{{ adres_portalu }}}}" class="nx-a" style="{odl}">danaco-nexus.pl</a></p>'
-        f'<p class="nx-m" style="margin:10px 0 0;{m}">{FIRMA}{{% if firma_rejestr %}}<br>{{{{ firma_rejestr }}}}{{% endif %}}</p>'
+        f"{linia}"
+        f'<p class="nx-m" style="margin:0 0 6px;{S_ETYKIETA}">Usługodawca</p>'
+        f'<p class="nx-m" style="margin:0;{m}">{FIRMA}{{% if firma_rejestr %}}<br>{{{{ firma_rejestr }}}}{{% endif %}}</p>'
     )
     tekst = (
         "-- \n"
