@@ -24,6 +24,7 @@ from sqlalchemy.exc import IntegrityError
 
 from nexus.config import Settings
 from nexus.db import Database, utcnow
+from nexus.logging_setup import bez_adresow, maskuj_adres, slad_bez_adresow
 from nexus.models.korespondencja import (
     STAN_BLAD,
     STAN_CZEKA,
@@ -77,6 +78,12 @@ async def dodaj(
     return True
 
 
+def _do_dziennika(rekord: WiadomoscWKolejce) -> str:
+    """Odbiorca we wpisie dziennika: konto (jeśli wiadomość go dotyczy) i adres zamaskowany."""
+    adres = maskuj_adres(rekord.odbiorca)
+    return f"konto {rekord.konto} ({adres})" if rekord.konto else adres
+
+
 async def zakolejkuj(
     database: Database,
     kod: str,
@@ -92,8 +99,9 @@ async def zakolejkuj(
     """
     try:
         return await dodaj(database, kod, odbiorca, zmienne, klucz, konto)
-    except Exception:  # noqa: BLE001 - wiadomość jest dodatkiem do zdarzenia, nie jego warunkiem
-        logger.exception("Wiadomość %s (%s) nie trafiła do kolejki.", kod, klucz)
+    except Exception as blad:  # noqa: BLE001 - wiadomość jest dodatkiem do zdarzenia, nie jego warunkiem
+        # Błąd bazy danych powtarza parametry zapytania, a wśród nich adres odbiorcy.
+        logger.error("Wiadomość %s (%s) nie trafiła do kolejki.\n%s", kod, klucz, slad_bez_adresow(blad))
         return False
 
 
@@ -206,7 +214,9 @@ async def wyslij_oczekujace(
         try:
             wiadomosc = korespondencja.zbuduj(rekord.kod, portal, **_zmienne_szablonu(zmienne))
         except Exception as blad:  # noqa: BLE001 - zły szablon albo zmienne nie naprawią się same
-            logger.error("Wiadomość %s (%s) nie daje się złożyć: %s", rekord.kod, rekord.klucz, blad)
+            logger.error(
+                "Wiadomość %s (%s) nie daje się złożyć: %s", rekord.kod, rekord.klucz, bez_adresow(blad)
+            )
             await _zamknij(database, identyfikator, STAN_BLAD, str(blad))
             wynik[STAN_BLAD] += 1
             continue
@@ -228,9 +238,9 @@ async def wyslij_oczekujace(
                 logger.error(
                     "Wiadomość %s do %s nie wyszła po %d próbach: %s",
                     rekord.kod,
-                    rekord.odbiorca,
+                    _do_dziennika(rekord),
                     rekord.proby,
-                    opis,
+                    bez_adresow(opis),
                 )
                 await _zamknij(database, identyfikator, STAN_BLAD, opis)
                 wynik[STAN_BLAD] += 1
@@ -238,9 +248,9 @@ async def wyslij_oczekujace(
                 logger.warning(
                     "Wiadomość %s do %s nie wyszła (próba %d): %s",
                     rekord.kod,
-                    rekord.odbiorca,
+                    _do_dziennika(rekord),
                     rekord.proby,
-                    opis,
+                    bez_adresow(opis),
                 )
                 await _odloz(database, identyfikator, rekord.proby, opis)
                 wynik["ponowienie"] += 1

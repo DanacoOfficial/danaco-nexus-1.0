@@ -1,8 +1,8 @@
 """Wysyłka korespondencji stałej: wiadomości konta, płatności i grupy (``nexus.portal.korespondencja``).
 
-Domyślnie działa nadawca zapisujący w dzienniku aplikacji odbiorcę, kod i temat – instalacja bez
-skonfigurowanej poczty niczego nie wysyła, a treść z odsyłaczem (token odzyskania hasła albo
-potwierdzenia adresu) nie trafia do dziennika, bo kto go czyta, przejąłby nim konto. Po ustawieniu
+Domyślnie działa nadawca zapisujący w dzienniku aplikacji odbiorcę (adres zamaskowany), kod i temat
+– instalacja bez skonfigurowanej poczty niczego nie wysyła, a treść z odsyłaczem (token odzyskania
+hasła albo potwierdzenia adresu) nie trafia do dziennika, bo kto go czyta, przejąłby nim konto. Po ustawieniu
 ``NEXUS_PORTAL_MAIL_NADAWCA=smtp`` wiadomości idą przez konto SMTP (``nexus.mail``): konto systemowe
 ``NEXUS_PORTAL_MAIL_KONTO`` z osobnego pliku albo – bez tego ustawienia – domyślną skrzynkę
 administratora. Wiadomość to ``multipart/alternative`` (tekst i HTML) z Reply-To do pomocy
@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from nexus.config import Settings
+from nexus.logging_setup import bez_adresow, maskuj_adres, slad_bez_adresow
 from nexus.portal import korespondencja
 from nexus.portal.korespondencja import Wiadomosc
 from nexus.portal.ustawienia import NADAWCA_SMTP, PortalSettings
@@ -45,12 +46,13 @@ class NadawcaPoczty(Protocol):
 
 
 class NadawcaDoDziennika:
-    """Nadawca zastępczy: zapisuje w dzienniku odbiorcę, kod i temat zamiast wysyłać — bez treści."""
+    """Nadawca zastępczy: zapisuje w dzienniku kod, temat i zamaskowanego odbiorcę — bez treści."""
 
     def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc, odpowiedz_do: str = "") -> None:
+        do_kogo = maskuj_adres(odbiorca)
         logger.info(
             "Poczta portalu (tylko dziennik, bez treści) do %s: %s [%s]",
-            odbiorca,
+            do_kogo,
             wiadomosc.temat,
             wiadomosc.kod,
         )
@@ -179,15 +181,16 @@ def nadawca(settings: Settings, portal: PortalSettings) -> NadawcaPoczty:
 
 
 def wyslij(settings: Settings, portal: PortalSettings, odbiorca: str, wiadomosc: Wiadomosc) -> None:
-    """Wysyła wiadomość portalu; przy błędzie wysyłki dziennik dostaje odbiorcę, temat i przyczynę.
+    """Wysyła wiadomość portalu; przy błędzie wysyłki dziennik dostaje temat, przyczynę i odbiorcę.
 
     Treści nie zapisujemy także tu — niesie jednorazowy odsyłacz. Klient, do którego wiadomość
-    nie doszła, prosi o nowy odsyłacz; ostrzeżenie mówi, komu i dlaczego go nie wysłano.
+    nie doszła, prosi o nowy odsyłacz; ostrzeżenie mówi, komu i dlaczego go nie wysłano. Adres
+    odbiorcy (także powtórzony w komunikacie serwera SMTP) jest w dzienniku zamaskowany.
     """
     try:
         nadawca(settings, portal).wyslij(odbiorca, wiadomosc)
     except BladWysylki as error:
-        logger.warning("Wysyłka poczty portalu nie powiodła się (%s).", error)
+        logger.warning("Wysyłka poczty portalu nie powiodła się (%s).", bez_adresow(error))
         NadawcaDoDziennika().wyslij(odbiorca, wiadomosc)
 
 
@@ -197,7 +200,10 @@ async def wyslij_teraz(
     """Wiadomość wywołana żądaniem użytkownika — od razu, w wątku (nadawca SMTP jest synchroniczny)."""
     try:
         wiadomosc = korespondencja.zbuduj(kod, portal, email=odbiorca, **zmienne)
-    except Exception:  # noqa: BLE001 - operacja na koncie już się udała; brak wiadomości trafia do dziennika
-        logger.exception("Wiadomość %s do %s nie daje się złożyć.", kod, odbiorca)
+    except Exception as blad:  # noqa: BLE001 - operacja na koncie już się udała; brak wiadomości trafia do dziennika
+        # Ślad wyjątku z zamaskowanymi adresami zamiast ``logger.exception``: komunikat błędu
+        # może powtarzać zmienne szablonu, a wśród nich adres odbiorcy.
+        do_kogo = maskuj_adres(odbiorca)
+        logger.error("Wiadomość %s do %s nie daje się złożyć.\n%s", kod, do_kogo, slad_bez_adresow(blad))
         return
     await asyncio.to_thread(wyslij, settings, portal, odbiorca, wiadomosc)
