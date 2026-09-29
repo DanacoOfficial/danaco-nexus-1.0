@@ -275,7 +275,10 @@ async def zaloz(database: Database, zalozyciel: uuid.UUID, nazwa: str = "") -> G
             "Grupę zakłada się z konta klienta założonego w portalu, na planie Grupa. "
             "To konto nie jest kontem klienta."
         )
-    if (konto.plan or "").strip().lower() != PLAN_GRUPY:
+    # Plan Grupa rozstrzyga opłacona subskrypcja (zakup w kasie albo zmiana planu w aplikacji);
+    # ``PortalUser.plan`` zostaje dla kont, którym plan nadano ręcznie — webhook go nie ustawia.
+    na_planie_grupy = (konto.plan or "").strip().lower() == PLAN_GRUPY
+    if not na_planie_grupy and await oplacony_plan_grupy(database, zalozyciel) is None:
         raise BladGrupy("Grupę zakłada się na planie Grupa — najpierw zmień plan.")
     if await czlonkostwo(database, zalozyciel) is not None:
         raise BladGrupy("To konto już należy do grupy.")
@@ -472,6 +475,38 @@ async def przekaz_zalozyciela(database: Database, grupa: Grupa, kto: uuid.UUID, 
         if rekord is not None:
             rekord.zalozyciel_id = komu
             rekord.updated_at = utcnow()
+
+
+@dataclass(frozen=True)
+class RozwiazanaGrupa:
+    """Grupa rozwiązana przy zmianie planu: nazwa i konta członków do powiadomienia."""
+
+    grupa_id: uuid.UUID
+    nazwa: str
+    czlonkowie: list[uuid.UUID]
+
+
+async def czlonkowie_do_odlaczenia(database: Database, zalozyciel: uuid.UUID) -> list[uuid.UUID]:
+    """Członkowie grupy założyciela (bez niego), którzy stracą wspólny plan przy wyjściu z Grupy."""
+    grupa = await grupa_uzytkownika(database, zalozyciel)
+    if grupa is None or grupa.zalozyciel_id != zalozyciel:
+        return []
+    return [c.uzytkownik_id for c in await czlonkowie(database, grupa.id) if c.uzytkownik_id != zalozyciel]
+
+
+async def rozwiaz_po_zmianie_planu(database: Database, zalozyciel: uuid.UUID) -> RozwiazanaGrupa | None:
+    """Założyciel przeszedł z planu Grupa na plan jednoosobowy: grupa przestaje istnieć.
+
+    Plan bez opłaty za miejsca nie utrzymuje grupy (``zaloz`` wymaga planu Grupa), więc członkowie
+    wracają do własnych planów od razu, a nie dopiero wtedy, gdy ktoś zauważy pustą grupę.
+    ``None`` — konto nie jest założycielem żadnej grupy.
+    """
+    grupa = await grupa_uzytkownika(database, zalozyciel)
+    if grupa is None or grupa.zalozyciel_id != zalozyciel:
+        return None
+    odlaczani = await czlonkowie_do_odlaczenia(database, zalozyciel)
+    await rozwiaz(database, grupa, zalozyciel)
+    return RozwiazanaGrupa(grupa.id, (grupa.nazwa or "").strip(), odlaczani)
 
 
 async def rozwiaz(database: Database, grupa: Grupa, kto: uuid.UUID) -> None:
