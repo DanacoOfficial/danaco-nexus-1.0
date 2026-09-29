@@ -2,7 +2,8 @@
 Description=Danaco Nexus — API i interfejs WWW (127.0.0.1:8930)
 Documentation=file://@NEXUS_KOD@/README.md
 OnFailure=danaco-powiadom@%n.service
-After=network.target danaco-nexus-postgres.service
+After=network.target danaco-nexus-postgres.service danaco-nexus-valkey.service
+Wants=danaco-nexus-valkey.service
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target
