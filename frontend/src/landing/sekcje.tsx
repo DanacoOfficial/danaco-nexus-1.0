@@ -449,7 +449,7 @@ const IKONY_GWARANCJI = [
   <LockIcon key="logowanie" size={20} />,
 ];
 
-/** Prywatność — „Pod dachem Danaco.” Schemat drogi danych i cztery gwarancje.
+/** Prywatność — „Do zadania idzie tylko to, co potrzebne”. Schemat drogi danych i cztery gwarancje.
  *
  * Układ: nagłówek z opisem po lewej, schemat po prawej, pod spodem rząd czterech kart
  * gwarancji na całą szerokość pasma — tekst z jednej strony schematu, żeby było wiadomo,
@@ -462,8 +462,8 @@ export function SekcjaPrywatnosc() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
         <Naglowek
           nad="Prywatność"
-          tytul="Pod dachem Danaco."
-          akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa — 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Poza tę przestrzeń wychodzi wyłącznie to, czego wymaga bieżące zadanie."
+          tytul="Do zadania idzie tylko to, co potrzebne"
+          akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa – 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Co dokładnie wychodzi poza serwer, opisuje karta o serwerze w Unii Europejskiej poniżej."
         />
         <DrogaDanych />
       </div>

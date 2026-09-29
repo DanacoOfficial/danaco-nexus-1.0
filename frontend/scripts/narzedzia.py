@@ -98,15 +98,15 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "aplikacje",
         "Aplikacje i kod",
         "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. "
-        "Obok stoi kontrola jakości kodu i ponad 500 programów serwera do użycia na Twoich plikach.",
+        "Obok stoi kontrola jakości kodu i {programow} programów serwera do użycia na Twoich plikach.",
         ("app_templates", "app_from_template", "program-kod-kontrola", "server_programs",
          "program_instrukcja", "run_program"),
     ),
     (
         "komputer",
         "Twój komputer",
-        "Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna i wykona polecenie. "
-        "Połączenie z komputerem jest domyślnie wyłączone — włączasz je sam.",
+        "Po połączeniu komputera przez Nexus Desktop Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, "
+        "zrobi zrzut okna i wykona polecenie. Połączenie jest domyślnie wyłączone – włączasz je osobiście.",
         ("pc_info", "pc_find_files", "pc_read_file", "pc_screenshot", "pc_powershell"),
     ),
 ]
@@ -503,6 +503,22 @@ def pierwsze_zdanie(opis: str) -> str:
     return tekst
 
 
+#: Przybliżenie, które rejestr narzędzi (docstringi w `backend/nexus/tools/programy.py`) i opis
+#: dziedziny wpisują ręcznie. Katalog nie może go powtórzyć: strona produktu i portal podają tę samą,
+#: jedną liczbę (`LICZBA_PROGRAMOW`), a „ponad 500” obok „1050” to dwa różne fakty (audyt 6.4, karta 6.2).
+PRZYBLIZENIE_W_OPISIE = "ponad 500"
+
+
+def z_liczba_programow(opis: str, programow: int) -> str:
+    """Opis katalogu z liczbą programów z jednego źródła.
+
+    Zamienia `{programow}` (opisy dziedzin z tego skryptu) oraz przybliżenie „ponad 500” z rejestru
+    na liczbę zapisaną w `LICZBA_PROGRAMOW`. Sama liczba, bez „ponad”: to dokładnie tyle, ile jest
+    na serwerze, więc „ponad” byłoby zaniżeniem albo przesadą, zależnie od dnia.
+    """
+    return opis.replace("{programow}", str(programow)).replace(PRZYBLIZENIE_W_OPISIE, str(programow))
+
+
 def zapisana_liczba_programow(cel: Path) -> int | None:
     """`LICZBA_PROGRAMOW` z istniejącego pliku katalogu albo None, gdy pliku lub wpisu nie ma."""
     try:
@@ -537,25 +553,6 @@ def main() -> int:
         print(f"katalog narzędzi: narzędzia bez dziedziny: {braki}", file=sys.stderr)
         return 1
 
-    dziedziny = [
-        {
-            "id": klucz,
-            "tytul": tytul,
-            "opis": opis,
-            "narzedzia": [
-                {
-                    "id": nazwa,
-                    "nazwa": MOZLIWOSCI_PROGRAMOW[nazwa][0] if nazwa in programowe else ETYKIETY[nazwa],
-                    # Pierwsze zdanie opisu z rejestru wystarcza jako zdanie do czytania.
-                    "opis": MOZLIWOSCI_PROGRAMOW[nazwa][1] if nazwa in programowe else pierwsze_zdanie(opisy[nazwa]),
-                    "przyklad": PRZYKLADY.get(nazwa, ""),
-                }
-                for nazwa in nazwy
-            ],
-        }
-        for klucz, tytul, opis, nazwy in DZIEDZINY
-    ]
-
     cel = REPO / "frontend" / "src" / "dane" / "narzedzia.ts"
     try:
         from nexus.programy_serwera import liczba_programow
@@ -574,6 +571,28 @@ def main() -> int:
                 "odśwież: npm run narzedzia -- --odswiez-programy i zatwierdź",
                 file=sys.stderr,
             )
+    dziedziny = [
+        {
+            "id": klucz,
+            "tytul": tytul,
+            "opis": z_liczba_programow(opis, programow),
+            "narzedzia": [
+                {
+                    "id": nazwa,
+                    "nazwa": MOZLIWOSCI_PROGRAMOW[nazwa][0] if nazwa in programowe else ETYKIETY[nazwa],
+                    # Pierwsze zdanie opisu z rejestru wystarcza jako zdanie do czytania.
+                    "opis": z_liczba_programow(
+                        MOZLIWOSCI_PROGRAMOW[nazwa][1] if nazwa in programowe else pierwsze_zdanie(opisy[nazwa]),
+                        programow,
+                    ),
+                    "przyklad": PRZYKLADY.get(nazwa, ""),
+                }
+                for nazwa in nazwy
+            ],
+        }
+        for klucz, tytul, opis, nazwy in DZIEDZINY
+    ]
+
     tresc = (
         "// Katalog narzędzi agenta. Wynik frontend/scripts/narzedzia.py — nie edytować ręcznie.\n"
         "// Źródło prawdy: rejestr backend/nexus/tools (narzędzia, które widzi agent) i możliwości,\n"

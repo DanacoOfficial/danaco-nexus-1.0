@@ -3,6 +3,8 @@
 // dostępność i zakres planu zmieniają się w katalogu płatności, a nie w tekście strony.
 // Materiał redakcyjny trzymany osobno od układu – zmiana tekstu nie wymaga zmian w komponentach.
 
+import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
+
 export interface PozycjaOferty {
   nazwa: string;
   opis: string;
@@ -274,7 +276,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Kto widzi moje pliki?",
     odpowiedz:
-      "Pliki, rozmowy, pocztę i kalendarz widzi wyłącznie właściciel konta. Poza tę przestrzeń wychodzi tylko to, czego wymaga bieżące zadanie. Do modelu, który prowadzi rozmowę, trafia polecenie, historia bieżącej rozmowy, wyniki narzędzi i fragmenty, które agent musi przeczytać — z dołączonych plików, z wyników wyszukiwania w bazie wiedzy, z chmury i z poczty. Odczyt stron przez dodatek do przeglądarki, SMS-y i ekran telefonu wymagają Twojej zgody.",
+      `Pliki, rozmowy, pocztę i kalendarz widzi wyłącznie właściciel konta. ${OPIS_DANYCH_POZA_SERWEREM} Odczyt stron przez dodatek do przeglądarki, SMS-y i ekran telefonu wymagają Twojej zgody.`,
   },
   {
     pytanie: "Co się dzieje z danymi po usunięciu konta?",

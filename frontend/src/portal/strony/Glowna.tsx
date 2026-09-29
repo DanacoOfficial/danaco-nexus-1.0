@@ -2,6 +2,7 @@
 
 import { portalApi } from "../api";
 import { LICZBA_NARZEDZI } from "../../dane/narzedzia";
+import { OPIS_DANYCH_POZA_SERWEREM } from "../../dane/opis-danych";
 import { useZasob } from "../dane";
 import { usePozycjonowanie, witryna } from "../seo";
 import { FUNKCJONALNOSCI, OFERTA } from "../tresc";
@@ -36,7 +37,7 @@ const PRZECHOWYWANIE = [
   },
   {
     nazwa: "Co wychodzi poza serwer",
-    opis: "Treść polecenia i dołączone pliki trafiają do modelu, który prowadzi rozmowę. Poza tym nic nie opuszcza Twojej przestrzeni.",
+    opis: OPIS_DANYCH_POZA_SERWEREM,
   },
   {
     nazwa: "Zgoda przed krokiem na zewnątrz",

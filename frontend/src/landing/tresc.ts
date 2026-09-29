@@ -2,6 +2,7 @@
 
 // Liczba narzędzi pochodzi z rejestru agenta — wpisana ręcznie rozjechałaby się z aplikacją.
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
+import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
 
 export const HERO_FAKTY = [
   // Pierwsza kapsuła niesie główny przekaz strony — ma stać w pierwszym ekranie,
@@ -142,7 +143,7 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "praca",
     naglowek: "Sięga do Twojego komputera.",
-    opis: "Znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna. Połączenie z komputerem włączasz samodzielnie, a polecenie, które coś zmienia, czeka na Twoją zgodę.",
+    opis: "Po połączeniu komputera przez Nexus Desktop znajdzie plik na dysku, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które coś zmienia, czeka na Twoją zgodę.",
     narzedzia: "pc_find_files · pc_info · pc_screenshot · pc_powershell",
   },
   {
@@ -285,7 +286,7 @@ export const GWARANCJE = [
   },
   {
     tytul: "Serwer stoi w Unii Europejskiej",
-    opis: "Rozpoznawanie tekstu, poprawę zdjęć, transkrypcję i wyszukiwanie po znaczeniu liczy sama usługa. Do silnika prowadzącego rozmowę idzie treść polecenia i te fragmenty plików, których wymaga zadanie.",
+    opis: `Rozpoznawanie tekstu, poprawę zdjęć, transkrypcję i wyszukiwanie po znaczeniu wykonuje serwer Nexusa. ${OPIS_DANYCH_POZA_SERWEREM}`,
   },
   {
     tytul: "Zamknięty zestaw uprawnień",
@@ -381,7 +382,7 @@ export const PLANY: Plan[] = [
       // chmury osobistej i skrzynek”). „Chmura — 1 GB” czytało się tak, jakby pliki
       // rozmów miały osobny zapas. Poczta podłączona przez IMAP zostaje u dostawcy i tej
       // przestrzeni nie zajmuje — tak samo mówi portal (`portal/tresc.ts`).
-      "1 GB wspólnej przestrzeni na pliki i chmurę; poczta zostaje u Twojego dostawcy",
+      "1 GB na pliki i chmurę – poczta nie zajmuje miejsca",
       "Adres e-mail @nexus.mail.pl — w przygotowaniu",
       "Aplikacja na komputer i telefon",
     ],
@@ -400,7 +401,7 @@ export const PLANY: Plan[] = [
       "Pięciokrotnie większy zakres pracy",
       "Wersje plików — wracasz do wczorajszej wersji dokumentu",
       "Synchronizacja z komputerem i telefonem",
-      "2 GB wspólnej przestrzeni na pliki i chmurę; poczta zostaje u Twojego dostawcy",
+      "2 GB na pliki i chmurę – poczta nie zajmuje miejsca",
       // Zamiast „automatyzacji według harmonogramu”: katalog planów takiej pozycji nie zna
       // (`platnosci/uprawnienia.py` — „automatyzacje nie mają jeszcze modułu”), a karta
       // planu na stronie sprzedażowej nie może obiecywać czegoś, czego produkt nie robi.
@@ -459,7 +460,7 @@ export const PYTANIA = [
   {
     pytanie: "Czy moje dane wychodzą poza Nexusa?",
     odpowiedz:
-      "Tylko w zakresie potrzebnym do zadania: treść Twojej wiadomości oraz fragmenty i podglądy plików, które agent musi przeczytać. Pliki w całości, historia rozmów i indeks wiedzy zostają w Twojej przestrzeni. Pełny wykaz dostawców, którym powierzamy przetwarzanie, znajdziesz w polityce prywatności.",
+      OPIS_DANYCH_POZA_SERWEREM,
   },
   {
     // Pytanie o pierwszy krok stoi w szóstce widocznej od razu: sekcja pytań jest ostatnim
@@ -471,7 +472,7 @@ export const PYTANIA = [
   {
     pytanie: "Co Nexus liczy u siebie?",
     odpowiedz:
-      "Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu liczy sama usługa, na serwerze w Unii Europejskiej. Rozumowanie i plan zadania prowadzi silnik Nexusa: idzie do niego treść polecenia i te fragmenty plików, których zadanie wymaga. Niczego nie wybierasz — przy przeciążeniu Nexus sam przechodzi na silnik zapasowy.",
+      `Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu wykonuje serwer Nexusa w Unii Europejskiej. Rozumowanie i plan zadania prowadzi silnik Nexusa. ${OPIS_DANYCH_POZA_SERWEREM} Niczego nie wybierasz – przy przeciążeniu Nexus przechodzi na silnik zapasowy.`,
   },
   {
     pytanie: "Czy OCR dobrze radzi sobie z polskim tekstem?",

@@ -1,5 +1,6 @@
 // Oferta: zestawienie zastosowań produktu wraz z zakresem prac i adresatem.
 
+import { OPIS_DANYCH_POZA_SERWEREM } from "../../dane/opis-danych";
 import { okruszki, usePozycjonowanie } from "../seo";
 import { OFERTA } from "../tresc";
 import { sciezka } from "../trasy";
@@ -12,7 +13,7 @@ const OPIS =
 const GRANICE = [
   "Własnej domeny Nexus nie podpina. Opublikowana strona stoi pod adresem Nexusa, w postaci /s/nazwa-strony/.",
   "Nexus pracuje przez internet: okno otworzy się bez połączenia, ale zadania wykonuje serwer.",
-  "Treść polecenia i dołączone pliki trafiają do modelu, który prowadzi rozmowę.",
+  OPIS_DANYCH_POZA_SERWEREM,
   "Wysłanie wiadomości, usunięcie wydarzenia i publikację strony zatwierdzasz samodzielnie.",
 ];
 
