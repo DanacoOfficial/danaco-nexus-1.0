@@ -1,4 +1,5 @@
-// Menu rozwijane (ui-kit, rozdz. 7.2): role menu/menuitem, strzałki, litera, Esc.
+// Menu rozwijane (ui-kit, rozdz. 7.2): role menu/menuitem, fokus na pozycjach (strzałki, Home, End,
+// litera), Esc wraca na wyzwalacz, Tab zamyka menu.
 // Wyzwalaczem jest dowolny element przycisku przekazany w `trigger`.
 
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from "react";
@@ -39,6 +40,7 @@ export function Menu({ trigger, items, align = "start", side = "bottom", label =
   const [aktywna, setAktywna] = useState(0);
   const korzen = useRef<HTMLDivElement>(null);
   const wyzwalacz = useRef<HTMLElement>(null);
+  const pozycjeDom = useRef<Array<HTMLButtonElement | null>>([]);
 
   const lista = pozycje(items).filter((pozycja) => !pozycja.disabled);
 
@@ -50,6 +52,11 @@ export function Menu({ trigger, items, align = "start", side = "bottom", label =
     document.addEventListener("mousedown", poza);
     return () => document.removeEventListener("mousedown", poza);
   }, [otwarte]);
+
+  // Fokus idzie na aktywną pozycję (WCAG 2.1.1, 4.1.2): czytnik ekranu ogłasza ją, a nie wyzwalacz.
+  useEffect(() => {
+    if (otwarte) pozycjeDom.current[aktywna]?.focus();
+  }, [otwarte, aktywna]);
 
   const uruchom = (pozycja: MenuItem) => {
     if (pozycja.disabled) return;
@@ -66,6 +73,15 @@ export function Menu({ trigger, items, align = "start", side = "bottom", label =
     } else if (zdarzenie.key === "ArrowUp") {
       zdarzenie.preventDefault();
       setAktywna((index) => (index - 1 + lista.length) % lista.length);
+    } else if (zdarzenie.key === "Home") {
+      zdarzenie.preventDefault();
+      setAktywna(0);
+    } else if (zdarzenie.key === "End") {
+      zdarzenie.preventDefault();
+      setAktywna(Math.max(0, lista.length - 1));
+    } else if (zdarzenie.key === "Tab") {
+      // Tab wychodzi z menu (bez pułapki), więc menu zamyka się i nie zostaje otwarte za fokusem.
+      setOtwarte(false);
     } else if (zdarzenie.key === "Enter" || zdarzenie.key === " ") {
       zdarzenie.preventDefault();
       const pozycja = lista[aktywna];
@@ -98,9 +114,12 @@ export function Menu({ trigger, items, align = "start", side = "bottom", label =
   const wiersz = (pozycja: MenuItem) => {
     const index = lista.indexOf(pozycja);
     return (
-      <li key={pozycja.id}>
+      <li key={pozycja.id} role="none">
         <button
           type="button"
+          ref={(element) => {
+            if (index >= 0) pozycjeDom.current[index] = element;
+          }}
           role={typeof pozycja.checked === "boolean" ? "menuitemradio" : "menuitem"}
           aria-checked={typeof pozycja.checked === "boolean" ? pozycja.checked : undefined}
           aria-disabled={pozycja.disabled || undefined}

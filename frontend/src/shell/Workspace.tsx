@@ -14,7 +14,7 @@ import { takeSharedContent } from "../share";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
 import { przySmianiePreferencji } from "../preferencje";
 import { applyTheme, nextTheme, storedTheme, ustawMotyw, type ThemeChoice } from "../theme";
-import { useEscZatrzymaj } from "./useEscZatrzymaj";
+import { POLE_WIADOMOSCI, useEscZatrzymaj } from "./useEscZatrzymaj";
 import { unlockAudio } from "../voice/player";
 import { VoiceMode } from "../voice/VoiceMode";
 import { ArrowRightIcon, PanelIcon } from "./icons";
@@ -646,6 +646,19 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
       >
         Przejdź do treści
       </a>
+      {/* W widoku rozmowy treść to długa lista wypowiedzi – drugi odsyłacz prowadzi od razu do pola wiadomości. */}
+      {activeId === "chat" && (
+        <a
+          href="#pole-wiadomosci"
+          onClick={(zdarzenie) => {
+            zdarzenie.preventDefault();
+            document.querySelector<HTMLElement>(POLE_WIADOMOSCI)?.focus();
+          }}
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-(--z-toast) focus:rounded-md focus:bg-accent-fill focus:px-4 focus:py-2 focus:text-on-accent"
+        >
+          Przejdź do pola wiadomości
+        </a>
+      )}
       <NavRail
         entries={entries}
         activeId={activeId}

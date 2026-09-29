@@ -78,16 +78,24 @@ export function CommandPalette({
   const okno = useRef<HTMLDialogElement>(null);
   const wejscie = useRef<HTMLInputElement>(null);
   const [aktywna, setAktywna] = useState(0);
+  // Element, z którego otwarto paletę: po zamknięciu wraca do niego fokus (WCAG 2.4.3).
+  const poprzedni = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const element = okno.current;
     if (!element) return;
     if (open && !element.open) {
+      poprzedni.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (typeof element.showModal === "function") element.showModal();
       else element.setAttribute("open", "");
       wejscie.current?.focus();
     }
-    if (!open && element.open) element.close();
+    if (!open && element.open) {
+      element.close();
+      const cel = poprzedni.current;
+      poprzedni.current = null;
+      if (cel?.isConnected) cel.focus();
+    }
   }, [open]);
 
   useEffect(() => setAktywna(0), [query, mode, items.length]);
