@@ -16,7 +16,7 @@ import {
   type CennikPubliczny,
   type PlanInfo,
 } from "../../platnosci/api";
-import { CheckIcon } from "../../components/icons";
+import { CheckIcon, SparkIcon } from "../../components/icons";
 import { ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
 import { PLAN_POLECANY } from "../../landing/PlanyCennika";
 import { adresZakupu } from "../../rejestracja";
@@ -199,7 +199,13 @@ export function Cennik() {
                     <h2 className="flex items-center gap-2 font-heading text-xl font-semibold text-fg">
                       {plan.nazwa}
                       {polecany && (
-                        <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">Polecany</span>
+                        // Ten sam znacznik co na stronie produktu: odblask i iskra (`landing/sekcje-dolne.css`).
+                        <span className="plan-znacznik-polecany relative inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold text-white">
+                          <span className="plan-znacznik-iskra inline-flex" aria-hidden="true">
+                            <SparkIcon size={12} />
+                          </span>
+                          Polecany
+                        </span>
                       )}
                     </h2>
                     <Znacznik
