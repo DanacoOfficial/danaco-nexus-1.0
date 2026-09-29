@@ -19,11 +19,12 @@
 #     w programy_serwera.py (W3c pkt 7).
 #  2. Konto danaco-poczta musi istnieć (zakłada W1). Katalogi /danaco/poczta/{dane,konfiguracja,
 #     konfiguracja/tls,konfiguracja/hasla,logi} (danaco-poczta, 0700) i config.json z magazynem.
-#  3. Jednostki danaco-poczta.service, danaco-poczta-cert.path/.service i danaco-poczta-logi.
+#  3. Jednostki danaco-poczta.service, danaco-poczta-cert.path/.service/.timer i danaco-poczta-logi.
 #     service/.timer do /etc/systemd/system/, skrypt /usr/local/sbin/danaco-poczta-cert;
-#     danaco-poczta-cert.path i danaco-poczta-logi.timer włączone (timer raz na dobę usuwa
-#     dzienniki z /danaco/poczta/logi starsze niż 30 dni — Stalwart dzieli je codziennie, ale
-#     starych nie kasuje). Samej poczty skrypt nie uruchamia — robi to deploy/poczta/zastosuj.sh
+#     danaco-poczta-cert.path, danaco-poczta-cert.timer (raz na dobę kopia i kontrola certyfikatu
+#     — zapas dla .path) i danaco-poczta-logi.timer włączone (ten raz na dobę usuwa dzienniki
+#     z /danaco/poczta/logi starsze niż 30 dni — Stalwart dzieli je codziennie, ale starych nie
+#     kasuje). Samej poczty skrypt nie uruchamia — robi to deploy/poczta/zastosuj.sh
 #     po wczytaniu konfiguracji.
 #  4. Pliki statyczne deploy/poczta/www/<katalog>/ → /var/www/<katalog>/ (czyta je Caddy).
 #  5. Z --caddy: deploy/caddy/poczta.caddy → /etc/caddy/witryny/ i przeładowanie Caddy (przy
@@ -61,6 +62,7 @@ USLUGA_CADDY=danaco-caddy
 CADDY_BIN=/danaco/uslugi/caddy/caddy
 # Jednostki systemd poczty z tego katalogu (krok 3).
 JEDNOSTKI_POCZTY="danaco-poczta.service danaco-poczta-cert.path danaco-poczta-cert.service"
+JEDNOSTKI_POCZTY+=" danaco-poczta-cert.timer"
 JEDNOSTKI_POCZTY+=" danaco-poczta-logi.service danaco-poczta-logi.timer"
 PAKIET_SERWERA=
 PAKIET_CLI=
@@ -282,7 +284,7 @@ fi
 if ((zmiany_jednostek)); then
 	zrob "systemctl daemon-reload" systemd daemon-reload
 fi
-for jednostka in danaco-poczta-cert.path danaco-poczta-logi.timer; do
+for jednostka in danaco-poczta-cert.path danaco-poczta-cert.timer danaco-poczta-logi.timer; do
 	if ((! ATRAPA)) && systemctl is-enabled --quiet "$jednostka" 2>/dev/null &&
 		systemctl is-active --quiet "$jednostka"; then
 		info "$jednostka włączona i aktywna"
