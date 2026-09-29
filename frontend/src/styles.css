@@ -596,6 +596,19 @@
     opacity: 1;
   }
 
+  /* Stopki strony produktu i portalu: odsyłacz z kreską, która rośnie od lewej przy najechaniu. */
+  .stopka-odsylacz {
+    background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+    transition:
+      color var(--duration-fast) var(--easing-standard),
+      background-size var(--duration-base) var(--easing-standard);
+  }
+  .stopka-odsylacz:hover,
+  .stopka-odsylacz:focus-visible {
+    color: var(--fg);
+    background-size: 100% 1px;
+  }
+
   /* Pasek nieokreślonego postępu (zakładanie konta próbnego). */
   .pasek-czekania {
     animation: czekanie 1.1s var(--easing-standard, ease-in-out) infinite;

@@ -1,5 +1,5 @@
-// Dane sprzedawcy na powierzchniach przed zakupem: stopka strony produktu, stopka portalu (także
-// pod cennikiem) i strona kontaktu. Jedno źródło — portal/sprzedawca.ts.
+// Dane sprzedawcy na powierzchniach przed zakupem: pełne na stronie kontaktu, a stopki strony
+// produktu i portalu podają samą nazwę spółki. Jedno źródło — portal/sprzedawca.ts.
 
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -94,8 +94,8 @@ describe("dane sprzedawcy w dokumentach prawnych", () => {
 
 describe("powierzchnie przed zakupem", () => {
   // Stopka strony produktu podaje tylko nazwę spółki — bez oznaczeń rejestrowych i bez adresu
-  // (to strona produktu, nie strona spółki). Pełne dane są w stopce portalu, na stronie kontaktu
-  // i w dokumentach prawnych — sprawdzają to testy niżej.
+  // (to strona produktu, nie strona spółki). Pełne dane są na stronie kontaktu i w dokumentach
+  // prawnych — sprawdzają to testy niżej.
   it("stopka strony produktu pokazuje nazwę firmy bez oznaczeń rejestrowych ani adresu", () => {
     render(<StopkaStronyProduktu />);
     const tekst = zwykle(screen.getByRole("contentinfo").textContent);
@@ -106,7 +106,7 @@ describe("powierzchnie przed zakupem", () => {
     expect(tekst).not.toContain(SPRZEDAWCA.ulica);
   });
 
-  it("stopka portalu pokazuje firmę, siedzibę, KRS i NIP", async () => {
+  it("stopka portalu pokazuje nazwę firmy bez oznaczeń rejestrowych ani adresu", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
       const dane = adres.includes("/stan")
         ? { registration_open: true, admin: false }
@@ -118,7 +118,10 @@ describe("powierzchnie przed zakupem", () => {
     const { Portal } = await import("./Portal");
     render(<Portal />);
     await waitFor(() => expect(screen.getByRole("contentinfo")).toBeTruthy());
-    sprawdzDane(zwykle(screen.getByRole("contentinfo").textContent));
+    const tekst = zwykle(screen.getByRole("contentinfo").textContent);
+    expect(tekst).toContain(SPRZEDAWCA.nazwa);
+    expect(tekst).not.toContain("KRS 0000882447");
+    expect(tekst).not.toContain(SPRZEDAWCA.ulica);
   });
 
   it("strona kontaktu podaje dane firmy obok adresu poczty", () => {

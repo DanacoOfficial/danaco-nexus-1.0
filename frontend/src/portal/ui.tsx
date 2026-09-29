@@ -246,7 +246,9 @@ export function NaglowekStrony({ tytul, opis, children }: { tytul: string; opis?
       <h1
         tabIndex={-1}
         id="portal-tytul"
-        className="ui-wejscie font-heading text-3xl font-semibold text-fg sm:text-4xl"
+        // Fokus ustawia skrypt po zmianie strony (czytnik ogłasza tytuł); nagłówek nie jest
+        // polem do obsługi, więc bez obrysu fokusu, który wyglądał jak zaznaczenie ramką.
+        className="ui-wejscie font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none sm:text-4xl"
       >
         {tytul}
       </h1>
