@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import logging
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from nexus.api.auth import DEFAULT_USERNAME, GOSC_DOMENA, USERNAME_KEY
 from nexus.config import get_settings
@@ -100,12 +102,56 @@ async def subskrypcja_uzytkownika(database: Database, uzytkownik: str) -> Subskr
     return rekord
 
 
-async def _zapisz(database: Database, rekord: Subskrypcja) -> Subskrypcja:
-    """Zapisuje zmieniony rekord subskrypcji (obiekt odłączony od sesji)."""
+def _starsze_niz_zastosowane(rekord: Subskrypcja, kiedy: datetime | None) -> bool:
+    """Czy zdarzenie jest starsze od ostatnio zastosowanego zdarzenia subskrypcji.
+
+    Stripe nie gwarantuje kolejności doręczeń, a ponowienie po błędzie przychodzi nawet
+    godziny później — starszy obraz subskrypcji nie może wtedy nadpisać nowszego.
+    """
+    return kiedy is not None and rekord.zdarzenie_at is not None and kiedy < rekord.zdarzenie_at
+
+
+async def _zmien_w_transakcji(
+    database: Database, uzytkownik: str, zmiana: Callable[[Subskrypcja], bool]
+) -> tuple[Subskrypcja, bool]:
     async with database.session() as session:
-        rekord.updated_at = utcnow()
-        await session.merge(rekord)
-    return rekord
+        rekord = await session.scalar(
+            select(Subskrypcja).where(Subskrypcja.uzytkownik == uzytkownik).with_for_update()
+        )
+        if rekord is None:
+            rekord = Subskrypcja(uzytkownik=uzytkownik, plan_kod=PLAN_DOMYSLNY, status=STATUS_BRAK)
+            session.add(rekord)
+            # Wartości domyślne kolumn (np. pusty okres) obiekt dostaje przy zapisie wiersza,
+            # a ``zmiana`` może z nich korzystać.
+            await session.flush()
+        zastosowano = zmiana(rekord)
+        if zastosowano:
+            rekord.updated_at = utcnow()
+    return rekord, zastosowano
+
+
+async def zmien_rekord_subskrypcji(
+    database: Database, uzytkownik: str, zmiana: Callable[[Subskrypcja], bool]
+) -> tuple[Subskrypcja, bool]:
+    """Zmienia subskrypcję konta w jednej transakcji: odczyt z blokadą wiersza, zapis zmienionych pól.
+
+    ``SELECT … FOR UPDATE`` trzyma wiersz od odczytu do zatwierdzenia, więc równoległe zapisy tej
+    samej subskrypcji (webhook i powrót z kasy, dwa webhooki) idą po kolei i każdy widzi stan
+    zostawiony przez poprzedni. Odczyt w jednej sesji i zapis odłączonej kopii przez ``merge``
+    w drugiej przywracałby pola, które między nimi zmienił inny zapis.
+
+    ``zmiana`` dostaje obiekt związany z sesją, więc UPDATE obejmuje tylko pola, które zmieniła,
+    i zwraca, czy coś zastosowała — wtedy przesuwa się też ``updated_at``. To zwykła funkcja:
+    pod blokadą nie ma wywołań Stripe. Na SQLite ``FOR UPDATE`` nie ma skutku (zapisy idą tam
+    kolejno), zapis tylko zmienionych pól — tak.
+
+    Brakujący wiersz zakłada. Gdy w tej samej chwili założył go równoległy zapis, pierwsza próba
+    kończy się naruszeniem unikalności, a druga blokuje wiersz już istniejący.
+    """
+    try:
+        return await _zmien_w_transakcji(database, uzytkownik, zmiana)
+    except IntegrityError:
+        return await _zmien_w_transakcji(database, uzytkownik, zmiana)
 
 
 async def dane_nabywcy(database: Database, uzytkownik: str) -> tuple[str, str] | None:
@@ -168,10 +214,20 @@ async def zapewnij_klienta(database: Database, klient: KlientStripe, uzytkownik:
     nabywca = await dane_nabywcy(database, uzytkownik)
     email, nazwa = nabywca if nabywca is not None else ("", uzytkownik)
     utworzony = await klient.utworz_klienta(email, nazwa, {"uzytkownik": uzytkownik})
-    rekord.stripe_customer_id = _identyfikator(utworzony)
-    if not rekord.stripe_customer_id:
+    identyfikator = _identyfikator(utworzony)
+    if not identyfikator:
         raise BladStripe("Stripe nie zwrócił identyfikatora klienta.")
-    return await _zapisz(database, rekord)
+
+    def powiaz(biezacy: Subskrypcja) -> bool:
+        # Klient zapisany w tej samej chwili przez równoległy zakup zostaje: obie kasy
+        # prowadzą wtedy do tego samego klienta Stripe, a nowo założony nie jest używany.
+        if biezacy.stripe_customer_id:
+            return False
+        biezacy.stripe_customer_id = identyfikator
+        return True
+
+    rekord, _ = await zmien_rekord_subskrypcji(database, uzytkownik, powiaz)
+    return rekord
 
 
 def _rabat_kodu(kod_promocyjny: dict[str, Any]) -> dict[str, Any]:
@@ -863,6 +919,61 @@ def _miejsca_subskrypcji(dane: dict[str, Any], ceny_miejsc: set[str] | None = No
     return _ilosc(pozycje[0])
 
 
+async def zastosuj_subskrypcje(
+    database: Database,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    dane: dict[str, Any],
+    zdarzenie_at: datetime | None = None,
+    *,
+    tylko_nowsze: bool = False,
+) -> tuple[Subskrypcja, bool]:
+    """Przepisuje stan subskrypcji Stripe do bazy (plan rozpoznany po cenie); drugi element wyniku
+    mówi, czy stan zastosowano.
+
+    ``zdarzenie_at`` — czas zdarzenia webhooka, z którego pochodzi stan; znacznik wiersza
+    przesuwa się tylko do przodu. ``tylko_nowsze`` pomija stan starszy od ostatnio zastosowanego
+    (``_starsze_niz_zastosowane``) — rekord zostaje bez zmian, wynik ``False``. Porównanie i zapis
+    idą w jednej transakcji pod blokadą wiersza (``zmien_rekord_subskrypcji``), więc równoległe
+    zdarzenie nie zapisze niczego między nimi.
+    """
+    klient_id = _identyfikator(dane.get("customer"))
+    status = STATUSY_STRIPE.get(str(dane.get("status") or ""), STATUS_NIEPELNA)
+    rozpoznany = next(
+        (plan for cena in _ceny_subskrypcji(dane) if (plan := ustawienia.plan_dla_ceny(cena))), None
+    )
+    metadane = dane.get("metadata") or {}
+    okres_od, okres_do = _okres_subskrypcji(dane)
+    # W trybie rozliczeń „flexible” (od 2025-09-30.clover domyślnym) Stripe odradza
+    # cancel_at_period_end na rzecz cancel_at z datą, więc rezygnację znaczy każde z nich.
+    anuluj_na_koniec = bool(dane.get("cancel_at_period_end")) or bool(czas(dane.get("cancel_at")))
+    miejsca = _miejsca_subskrypcji(dane, ustawienia.ceny_miejsc())
+
+    def przepisz(rekord: Subskrypcja) -> bool:
+        if tylko_nowsze and _starsze_niz_zastosowane(rekord, zdarzenie_at):
+            return False
+        if zdarzenie_at is not None and (rekord.zdarzenie_at is None or zdarzenie_at > rekord.zdarzenie_at):
+            rekord.zdarzenie_at = zdarzenie_at
+        rekord.stripe_subscription_id = _identyfikator(dane)
+        if klient_id:
+            rekord.stripe_customer_id = klient_id
+        rekord.status = status
+        if rozpoznany:
+            rekord.plan_kod, rekord.okres = rozpoznany
+        else:
+            rekord.plan_kod = str(metadane.get("plan") or rekord.plan_kod or PLAN_DOMYSLNY)
+            rekord.okres = str(metadane.get("okres") or rekord.okres)
+        rekord.okres_od, rekord.okres_do = okres_od, okres_do
+        rekord.anuluj_na_koniec = anuluj_na_koniec
+        rekord.miejsca = miejsca
+        if status == STATUS_ANULOWANA:
+            rekord.plan_kod = PLAN_DOMYSLNY
+            rekord.okres = ""
+        return True
+
+    return await zmien_rekord_subskrypcji(database, uzytkownik, przepisz)
+
+
 async def zapisz_subskrypcje(
     database: Database,
     ustawienia: UstawieniaPlatnosci,
@@ -870,37 +981,14 @@ async def zapisz_subskrypcje(
     dane: dict[str, Any],
     zdarzenie_at: datetime | None = None,
 ) -> Subskrypcja:
-    """Przepisuje stan subskrypcji Stripe do bazy (plan rozpoznany po cenie).
+    """Przepisuje stan subskrypcji Stripe do bazy (plan rozpoznany po cenie) i zwraca rekord.
 
-    ``zdarzenie_at`` — czas zdarzenia webhooka, z którego pochodzi stan; starsze zdarzenie
-    nie nadpisze potem tego stanu (``zdarzenia._starsze_niz_zastosowane``).
+    ``zdarzenie_at`` — czas, na który stan jest aktualny; starsze zdarzenie nie nadpisze potem
+    tego stanu (webhook: ``zastosuj_subskrypcje`` z ``tylko_nowsze``). Sam zapis stanu nie zależy
+    od znacznika wiersza — to stan pobrany wprost ze Stripe.
     """
-    rekord = await subskrypcja_uzytkownika(database, uzytkownik)
-    if zdarzenie_at is not None and (rekord.zdarzenie_at is None or zdarzenie_at > rekord.zdarzenie_at):
-        rekord.zdarzenie_at = zdarzenie_at
-    rekord.stripe_subscription_id = _identyfikator(dane)
-    klient_id = _identyfikator(dane.get("customer"))
-    if klient_id:
-        rekord.stripe_customer_id = klient_id
-    rekord.status = STATUSY_STRIPE.get(str(dane.get("status") or ""), STATUS_NIEPELNA)
-    rozpoznany = next(
-        (plan for cena in _ceny_subskrypcji(dane) if (plan := ustawienia.plan_dla_ceny(cena))), None
-    )
-    metadane = dane.get("metadata") or {}
-    if rozpoznany:
-        rekord.plan_kod, rekord.okres = rozpoznany
-    else:
-        rekord.plan_kod = str(metadane.get("plan") or rekord.plan_kod or PLAN_DOMYSLNY)
-        rekord.okres = str(metadane.get("okres") or rekord.okres)
-    rekord.okres_od, rekord.okres_do = _okres_subskrypcji(dane)
-    # W trybie rozliczeń „flexible” (od 2025-09-30.clover domyślnym) Stripe odradza
-    # cancel_at_period_end na rzecz cancel_at z datą, więc rezygnację znaczy każde z nich.
-    rekord.anuluj_na_koniec = bool(dane.get("cancel_at_period_end")) or bool(czas(dane.get("cancel_at")))
-    rekord.miejsca = _miejsca_subskrypcji(dane, ustawienia.ceny_miejsc())
-    if rekord.status == STATUS_ANULOWANA:
-        rekord.plan_kod = PLAN_DOMYSLNY
-        rekord.okres = ""
-    return await _zapisz(database, rekord)
+    rekord, _ = await zastosuj_subskrypcje(database, ustawienia, uzytkownik, dane, zdarzenie_at)
+    return rekord
 
 
 async def zapisz_fakture(database: Database, uzytkownik: str, dane: dict[str, Any]) -> Faktura:
