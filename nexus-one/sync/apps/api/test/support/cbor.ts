@@ -1,5 +1,6 @@
 /** Minimal CBOR encoder (RFC 8949) for building WebAuthn attestation objects in tests. */
-type Value = number | string | Uint8Array | Map<Value, Value> | Value[] | boolean;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Value = number | string | Uint8Array | Map<any, any> | Value[] | boolean;
 
 function head(major: number, length: number): number[] {
   if (length < 24) return [(major << 5) | length];

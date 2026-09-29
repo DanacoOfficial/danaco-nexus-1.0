@@ -76,14 +76,12 @@ export class TokensService {
         idleExpiresAt: new Date(now + SESSION_IDLE_MS),
         absoluteExpiresAt: new Date(now + SESSION_ABSOLUTE_MS),
       });
-      await tx
-        .insert(refreshTokens)
-        .values({
-          id: uuidv7(now),
-          sessionId,
-          familyId: uuidv7(now),
-          tokenHash: sha256(refreshToken),
-        });
+      await tx.insert(refreshTokens).values({
+        id: uuidv7(now),
+        sessionId,
+        familyId: uuidv7(now),
+        tokenHash: sha256(refreshToken),
+      });
     });
     return { sessionId, refreshToken };
   }
@@ -169,14 +167,12 @@ export class TokensService {
         if (consumed.length === 0)
           throw new UnauthorizedError('invalid_grant', 'Refresh token was already used');
         next = randomToken();
-        await tx
-          .insert(refreshTokens)
-          .values({
-            id: uuidv7(now.getTime()),
-            sessionId: session.id,
-            familyId: token.familyId,
-            tokenHash: sha256(next),
-          });
+        await tx.insert(refreshTokens).values({
+          id: uuidv7(now.getTime()),
+          sessionId: session.id,
+          familyId: token.familyId,
+          tokenHash: sha256(next),
+        });
       }
     });
     return {

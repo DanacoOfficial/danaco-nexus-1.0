@@ -33,7 +33,7 @@ export class VirtualAuthenticator {
   ): Buffer {
     // Flags: UP (0x01), UV (0x04), BE (0x08), BS (0x10), AT (0x40) when attested credential data follows.
     let flags = 0x01 | 0x08 | 0x10 | (this.userVerified ? 0x04 : 0);
-    const parts = [sha256(this.rpId)];
+    const parts: Buffer[] = [sha256(this.rpId)];
     if (credentialId && publicKey) flags |= 0x40;
     const counterBytes = Buffer.alloc(4);
     counterBytes.writeUInt32BE(counter);
@@ -68,9 +68,9 @@ export class VirtualAuthenticator {
       }),
     );
     const attestationObject = encode(
-      new Map<string, string | Uint8Array | Map<never, never>>([
+      new Map<string, string | Uint8Array | Map<number, number>>([
         ['fmt', 'none'],
-        ['attStmt', new Map()],
+        ['attStmt', new Map<number, number>()],
         ['authData', this.authData(credentialId, cose, 0)],
       ]),
     );
