@@ -122,21 +122,20 @@ export function InstallSection() {
   const wybrana = KROKI[platforma];
   return (
     <Sekcja id="instalacja">
-      {/* Dwie kolumny na pełną szerokość pasma: po lewej nagłówek, system i kroki, po prawej
-        pokaz instalacji — sekcja trzyma szerokość paska jak reszta strony. Na telefonie pokaz
-        wchodzi zaraz pod nagłówek — widać, o czym mowa, zanim przyjdą kroki. */}
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-10">
-        <Naglowek
-          nad="Instalacja"
-          tytul="Instalacja w kilka sekund, z przeglądarki."
-          akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje samo okno — z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze."
-        />
-
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+      {/* Nagłówek na całą szerokość pasma, pod nim dwie kolumny: system i kroki po lewej, pokaz
+        instalacji po prawej, wyśrodkowane względem siebie. Na telefonie pokaz wchodzi zaraz pod
+        nagłówek — widać, o czym mowa, zanim przyjdą kroki. */}
+      <Naglowek
+        nad="Instalacja"
+        tytul="Instalacja w kilka sekund, z przeglądarki."
+        akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje samo okno — z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze."
+      />
+      <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
+        <div className="min-w-0 lg:order-2">
           <PokazInstalacji />
         </div>
 
-        <div className="lg:col-start-1 lg:row-start-2">
+        <div className="min-w-0 lg:order-1">
           {/* Na telefonie trzy zakładki nie mieszczą się w jednym wierszu: „iPhone i iPad”
             łamało się na dwie linijki i odrywało od swojej ikony. Etykiety zostają więc
             w całości, a sam wiersz zawija się na kolejną linijkę — przewijanie w bok ucinało
