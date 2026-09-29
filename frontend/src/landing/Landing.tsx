@@ -307,13 +307,13 @@ function Nawigacja() {
         <div className="ml-auto flex items-center gap-2">
           <a
             href="/wyprobuj"
-            className="hidden h-9 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-fg lg:inline-flex"
+            className="hidden h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-fg lg:inline-flex xl:px-4"
           >
             Wypróbuj
           </a>
           <a
             href={wejscieDoAplikacji().adres}
-            className="hidden h-9 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-fg sm:inline-flex"
+            className="hidden h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-fg sm:inline-flex xl:px-4"
           >
             {wejscieDoAplikacji().etykieta}
           </a>
