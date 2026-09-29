@@ -4,15 +4,21 @@ from __future__ import annotations
 
 import hashlib
 import io
+import re
 import uuid
 
+import httpx
+import pytest
+from biuro_pomoc import api, biuro_settings  # noqa: F401
 from fastapi.testclient import TestClient
 from PIL import Image
 from test_api import HEADERS, client, settings  # noqa: F401
+from test_biuro_cloud import FakeNextcloud, konto
 from test_izolacja_kont import KLIENT_HASLO, zaloguj, zaloz_konto, zapelnij_przestrzen  # noqa: F401
 from test_pliki import przygotuj, wyslij
 
 from nexus.config import Settings
+from nexus.storage import guess_mime
 
 
 def sha(tresc: bytes) -> str:
@@ -170,3 +176,106 @@ def test_zapis_nie_zostawia_plikow_tymczasowych(client: TestClient, settings: Se
     assert zapisz(client, plik, b"b", sha(stara)).status_code == 200
     assert zapisz(client, plik, b"c", sha(stara)).status_code == 412
     assert {p for p in settings.files_dir.rglob("*") if p.is_file()} == przed
+
+
+# --- Chmura: If-Match przekazany do WebDAV -------------------------------------------------
+
+
+class NextcloudZEtagami(FakeNextcloud):
+    """Atrapa Nextcloud z ETag liczonym z treści i obsługą If-Match przy PUT."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.if_match: list[str | None] = []
+
+    def etag(self, path: str) -> str:
+        return hashlib.md5(self.files.get(path, b""), usedforsecurity=False).hexdigest()[:12]
+
+    def _entry(self, path: str) -> str:
+        wpis = super()._entry(path)
+        if path in self.files:
+            wpis = wpis.replace("text/plain", guess_mime(path))
+            wpis = re.sub(r"<d:getetag>[^<]*</d:getetag>", f'<d:getetag>"{self.etag(path)}"</d:getetag>', wpis)
+        return wpis
+
+    def handle(self, request: httpx.Request) -> httpx.Response:
+        odpowiedz = None
+        sciezka = self._path(request.url.raw_path.decode("ascii").split("?")[0])
+        if request.method == "PUT" and sciezka in self.files and "/remote.php/dav/files/" in str(request.url):
+            self.if_match.append(request.headers.get("if-match"))
+            warunek = request.headers.get("if-match")
+            if warunek and warunek.strip('"') != self.etag(sciezka):
+                return httpx.Response(412)
+        odpowiedz = super().handle(request)
+        if request.method == "GET" and odpowiedz.status_code == 200 and sciezka in self.files:
+            odpowiedz.headers["etag"] = f'"{self.etag(sciezka)}"'
+        return odpowiedz
+
+
+@pytest.fixture
+def chmura(api: TestClient) -> NextcloudZEtagami:  # noqa: F811
+    atrapa = NextcloudZEtagami()
+    api.app.state.cloud_transport = atrapa.transport()
+    return atrapa
+
+
+def test_chmura_pobranie_przekazuje_etag(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
+    chmura.folders.add(konto("/Dok"))
+    chmura.files[konto("/Dok/a.txt")] = "Zażółć".encode()
+    odpowiedz = api.get("/api/cloud/pobierz", params={"path": "/Dok/a.txt"})
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.headers["etag"] == f'"{chmura.etag(konto("/Dok/a.txt"))}"'
+
+
+def test_chmura_zapis_przekazuje_if_match_i_zwraca_nowy_etag(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
+    chmura.folders.add(konto("/Dok"))
+    plik = konto("/Dok/a.txt")
+    chmura.files[plik] = b"stara"
+    etag = api.get("/api/cloud/pobierz", params={"path": "/Dok/a.txt"}).headers["etag"]
+    zapis = api.put(
+        "/api/cloud/plik", params={"path": "/Dok/a.txt"}, content=b"nowa", headers={**HEADERS, "If-Match": etag}
+    )
+    assert zapis.status_code == 200, zapis.text
+    assert chmura.if_match[-1] == etag, "If-Match musi dojść do WebDAV bez zmian"
+    assert chmura.files[plik] == b"nowa"
+    assert zapis.headers["etag"] == f'"{chmura.etag(plik)}"' != etag
+
+
+def test_chmura_412_z_webdav_jest_tlumaczone_na_json(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
+    chmura.folders.add(konto("/Dok"))
+    plik = konto("/Dok/a.txt")
+    chmura.files[plik] = b"wersja 1"
+    stary = api.get("/api/cloud/pobierz", params={"path": "/Dok/a.txt"}).headers["etag"]
+    chmura.files[plik] = "wersja 2 – zmiana w tle".encode()
+    konflikt = api.put(
+        "/api/cloud/plik", params={"path": "/Dok/a.txt"}, content=b"moja", headers={**HEADERS, "If-Match": stary}
+    )
+    assert konflikt.status_code == 412
+    assert konflikt.json() == {
+        "wersja_serwera": "wersja 2 – zmiana w tle",
+        "sha256": None,
+        "etag": f'"{chmura.etag(plik)}"',
+    }
+    assert chmura.files[plik] == "wersja 2 – zmiana w tle".encode(), "konflikt nie nadpisuje pliku"
+
+
+def test_chmura_konflikt_pliku_binarnego_bez_tresci(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
+    chmura.folders.add(konto("/Dok"))
+    plik = konto("/Dok/zdjecie.png")
+    chmura.files[plik] = b"\x89PNG"
+    konflikt = api.put(
+        "/api/cloud/plik",
+        params={"path": "/Dok/zdjecie.png"},
+        content=b"x",
+        headers={**HEADERS, "If-Match": '"nieaktualny"'},
+    )
+    assert konflikt.status_code == 412
+    assert konflikt.json()["wersja_serwera"] is None, "obraz nie wraca jako tekst"
+    assert konflikt.json()["sha256"] is None and konflikt.json()["etag"]
+
+
+def test_chmura_zapis_bez_if_match_dziala_jak_dotad(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
+    chmura.folders.add(konto("/Dok"))
+    zapis = api.put("/api/cloud/plik", params={"path": "/Dok/nowy.txt"}, content=b"abc", headers=HEADERS)
+    assert zapis.status_code == 200
+    assert chmura.files[konto("/Dok/nowy.txt")] == b"abc"

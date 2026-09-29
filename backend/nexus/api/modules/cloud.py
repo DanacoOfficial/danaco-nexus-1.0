@@ -20,7 +20,7 @@ from typing import Any
 import httpx
 import segno
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
@@ -30,7 +30,9 @@ from nexus.api.conversations import file_payload
 from nexus.api.files import (
     INLINE_MIME_PREFIXES,
     INLINE_ZABRONIONE,
+    LIMIT_TEKSTU_B,
     _content_disposition,
+    plik_tekstowy,
     typ_nosnika,
     zajete_miejsce,
 )
@@ -266,6 +268,9 @@ async def _stream(request: Request, path: str, inline: bool, version: str | None
         headers["Content-Security-Policy"] = "frame-ancestors 'self'"
     if response.headers.get("content-length"):
         headers["Content-Length"] = response.headers["content-length"]
+    if response.headers.get("etag"):
+        # Znacznik z WebDAV – klient odsyła go w ``If-Match`` przy zapisie (``PUT /plik``).
+        headers["ETag"] = response.headers["etag"]
     return StreamingResponse(
         response.aiter_bytes(),
         media_type=mime if show_inline else "application/octet-stream",
@@ -439,16 +444,73 @@ def _body(request: Request) -> AsyncIterator[bytes]:
     return request.stream()
 
 
-@router.put("/plik")
-async def upload_file(request: Request, path: str) -> dict[str, Any]:
-    """Zapisuje mały plik jednym żądaniem (treść żądania = zawartość pliku)."""
+def _znacznik(etag: str) -> str:
+    """ETag w postaci nagłówka: WebDAV zwraca go w cudzysłowie, opis pliku – bez."""
+    etag = etag.strip()
+    return etag if not etag or etag.startswith(('"', "W/")) else f'"{etag}"'
+
+
+async def _wersja_chmury(cloud: CloudService, path: str, wpis: dict[str, Any]) -> str | None:
+    """Treść pliku tekstowego z chmury (≤ 5 MB) do widoku różnic; inaczej ``None``."""
+    rozmiar = wpis.get("size")
+    if not plik_tekstowy(wpis.get("mime") or "", wpis.get("name") or "") or (
+        rozmiar is not None and rozmiar > LIMIT_TEKSTU_B
+    ):
+        return None
+    odpowiedz = await cloud.open_download(path)
+    try:
+        czesci: list[bytes] = []
+        wczytane = 0
+        async for kawalek in odpowiedz.aiter_bytes():
+            wczytane += len(kawalek)
+            if wczytane > LIMIT_TEKSTU_B:
+                return None
+            czesci.append(kawalek)
+    finally:
+        await odpowiedz.aclose()
+    return b"".join(czesci).decode("utf-8", errors="replace")
+
+
+@router.put("/plik", response_model=None)
+async def upload_file(request: Request, path: str) -> Response:
+    """Zapisuje mały plik jednym żądaniem (treść żądania = zawartość pliku).
+
+    Z nagłówkiem ``If-Match`` zapis jest warunkowy: gdy plik zmienił się w chmurze,
+    odpowiedź to 412 z aktualną wersją (``wersja_serwera`` i ``etag``). Nextcloud sam
+    zachowuje poprzednie wersje pliku.
+    """
     length = _length(request)
     if length is not None and length > MAX_CHUNK_BYTES:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Duże pliki przesyłaj kawałkami.")
+    warunek = (request.headers.get("if-match") or "").strip()
 
-    async def run(cloud: CloudService) -> dict[str, Any]:
-        await cloud.put(path, _body(request), length)
-        return await cloud.stat(path)
+    async def run(cloud: CloudService) -> Response:
+        if not warunek:
+            await cloud.put(path, _body(request), length)
+        else:
+            sciezka = clean_path(path)
+            check_name(PurePosixPath(sciezka).name)
+            naglowki = {"If-Match": warunek}
+            if length is not None:
+                naglowki["Content-Length"] = str(length)
+            odpowiedz = await cloud.http.put(cloud.url(sciezka), content=_body(request), headers=naglowki)
+            if odpowiedz.status_code == 412:
+                wpis = await cloud.stat(sciezka)
+                return JSONResponse(
+                    {
+                        "wersja_serwera": await _wersja_chmury(cloud, sciezka, wpis),
+                        "sha256": None,
+                        "etag": _znacznik(wpis.get("etag") or ""),
+                    },
+                    status_code=status.HTTP_412_PRECONDITION_FAILED,
+                    headers={"ETag": _znacznik(wpis.get("etag") or ""), "Cache-Control": "no-store"},
+                )
+            cloud._check(odpowiedz, "zapis", sciezka)
+        wpis = await cloud.stat(path)
+        naglowki_odp = {"Cache-Control": "no-store"}
+        if wpis.get("etag"):
+            naglowki_odp["ETag"] = _znacznik(wpis["etag"])
+        return JSONResponse(wpis, headers=naglowki_odp)
 
     return await _call(request, run)
 

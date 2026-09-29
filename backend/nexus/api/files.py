@@ -228,7 +228,8 @@ _SYGNATURY_OBRAZOW = (
 )
 
 
-def _tekstowy(mime: str, name: str) -> bool:
+def plik_tekstowy(mime: str, name: str) -> bool:
+    """Czy plik jest tekstowy (edytowalny w oknie jako tekst): po typie nośnika albo rozszerzeniu."""
     typ = typ_nosnika(mime)
     return (
         typ.startswith("text/")
@@ -253,7 +254,7 @@ def znacznik_if_match(wartosc: str | None) -> str | None:
 
 def _wersja_serwera(path: Path, mime: str, name: str) -> str | None:
     """Treść pliku tekstowego (≤ 5 MB) do widoku różnic przy konflikcie; inaczej ``None``."""
-    if not _tekstowy(mime, name):
+    if not plik_tekstowy(mime, name):
         return None
     try:
         if path.stat().st_size > LIMIT_TEKSTU_B:
@@ -311,7 +312,7 @@ async def zapisz_tresc(
     storage: FileStorage = request.app.state.storage
     database: Database = request.app.state.database
     record = await _record(request, file_id, owner)
-    tekstowy = _tekstowy(record.mime, record.name)
+    tekstowy = plik_tekstowy(record.mime, record.name)
     if not tekstowy and not _obraz_edytowalny(record.mime):
         raise HTTPException(
             status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Tego rodzaju pliku nie można edytować w oknie."
