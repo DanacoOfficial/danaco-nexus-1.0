@@ -8,7 +8,7 @@ Stan faz według zlecenia (rozdz. 6). Legenda: ukończone · w toku · zablokowa
 | F1 Analiza konkurencji i protokołów | w toku | — | `docs/research/competitors.md`, `docs/research/standards.md` |
 | F2 Architektura | w toku (ADR 0001–0012, 0015–0019 zapisane) | — | PRD, C4, przepływy, modele danych, diagramy sekwencji |
 | F3 Branding i design system | nierozpoczęte | — | |
-| F4 Serwer pocztowy | nierozpoczęte | — | instancja Stalwarta projektu, plan NDJSON, ClamAV milter |
+| F4 Serwer pocztowy | w toku — bramka integracyjna zaliczona (9/9: doręczenie, DKIM RSA+Ed25519, SPF/DKIM/DMARC w Authentication-Results, DMARC p=reject egzekwowany, EICAR odrzucany, GTUBE → Junk, IMAP=JMAP=POP3, brak open relay) | `nexus-mail-server` 88c6c19 | płaszczyzna sterowania NestJS (provisioning, rotacja DKIM, raporty DMARC, kwarantanna, ACL, webhooki) |
 | F5 Nexus Accounts | nierozpoczęte | — | |
 | F6 Account Center | nierozpoczęte | — | |
 | F7 Webmail | nierozpoczęte | — | |
@@ -27,6 +27,18 @@ Stan faz według zlecenia (rozdz. 6). Legenda: ukończone · w toku · zablokowa
 F1/F2 (dokumenty wiążące kod) → F4 i F5 równolegle (fundament testów) → pakiety współdzielone
 (`jmap-client`, `domain`, `sync`) i F3 → F6, F7, F8 → F9, F10 → F12, F13 → F11 (buildy w tle od F7) →
 F14, F15 → F16.
+
+## Ustalenia techniczne (wiążące dla dalszych faz)
+
+- Stalwart 0.16: domyślne wyrażenia `SenderAuth`, `MtaStageData`, `MtaStageAuth`, `MtaStageEhlo` zależą od
+  `local_port == 25`; plan przepina je na `listener == 'smtp'` (stos testowy działa na portach zastępczych).
+- Zmiany ustawień sesji SMTP działają dopiero po akcji `ReloadSettings` (skrypt stosu wywołuje ją po planie).
+- Reguły filtra antyspamowego pochodzą z adresu `spamFilterRulesUrl` (przypięte wydanie v3.0.2); GTUBE
+  rozpoznawany jest w temacie wiadomości.
+- Domeny testowe muszą mieć sufiks z listy Public Suffix — stos używa `example.com`, `example.net`,
+  `example.org` (RFC 2606); TLD `.test` dostaje punkty spamu (`FROM_INVALID`, `ENV_FROM_INVALID`).
+- Serwer DNS stosu musi respektować EDNS(0) — resolver Stalwarta na UDP nie przechodzi na TCP.
+- Nakładka `pnpm` wskazuje magazyn roota — `env.sh` ustawia `PNPM_CONFIG_STORE_DIR` konta.
 
 ## Dziennik środowiska
 
