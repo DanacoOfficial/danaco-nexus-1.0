@@ -518,6 +518,31 @@ describe("wykorzystanie dostępu", () => {
     }
   });
 
+  it("świeże konto widzi zaproszenie do pierwszego zadania, nie wyczerpanie", async () => {
+    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue({
+      ...DOSTEP,
+      stan: "w_porzadku",
+      zuzycie: 0,
+      start_dostepny: true,
+    });
+    const { container } = render(<Kredyty />);
+    expect(await screen.findByText(/Zacznij od pierwszego zadania/)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/wyczerpał/);
+  });
+
+  it("po zużyciu przydziału mówi o wyczerpaniu", async () => {
+    vi.spyOn(platnosciApi, "kredyty").mockResolvedValue({
+      ...DOSTEP,
+      stan: "wyczerpany",
+      wyczerpane: true,
+      zuzycie: 1,
+      start_dostepny: false,
+    });
+    render(<Kredyty />);
+    expect(await screen.findByText(/Dostęp w tym okresie się wyczerpał/)).toBeTruthy();
+    expect(screen.queryByText(/Zacznij od pierwszego zadania/)).toBeNull();
+  });
+
   it("bez uruchomionej sprzedaży mówi wprost, że przedłużenie będzie możliwe później", async () => {
     vi.spyOn(platnosciApi, "kredyty").mockResolvedValue({
       ...DOSTEP,
