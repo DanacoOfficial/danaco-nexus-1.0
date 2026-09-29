@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import io
+import os
 import shutil
 import subprocess
 import tempfile
@@ -15,7 +17,7 @@ from urllib.parse import quote
 
 import pymupdf
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from sqlalchemy import func, select
 
 from nexus.api.auth import require_session, wlasciciel
@@ -190,6 +192,7 @@ async def download(
         "Content-Disposition": _content_disposition(record.name, show_inline),
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, max-age=3600",
+        "ETag": f'"{record.sha256}"',
     }
     if show_inline:
         # Podgląd PDF i TXT w ramce okna podglądu (ta sama domena) – jak w cloud.py; bez
@@ -200,6 +203,183 @@ async def download(
         path,
         media_type=typ if show_inline else "application/octet-stream",
         headers=headers,
+    )
+
+
+# --- treść pliku: odczyt i zapis (nadpisanie) -------------------------------------------
+
+#: Największy plik tekstowy, który można zapisać przez ``PUT /tresc`` – i największy, którego
+#: treść wraca w odpowiedzi 412 jako ``wersja_serwera``.
+LIMIT_TEKSTU_B = 5 * 1024 * 1024
+_TYPY_TEKSTOWE = frozenset(
+    {
+        "application/json", "application/xml", "application/javascript", "application/x-yaml",
+        "application/yaml", "application/toml", "application/x-sh", "image/svg+xml",
+    }
+)
+_ROZSZERZENIA_TEKSTOWE = frozenset(
+    {".txt", ".md", ".json", ".html", ".htm", ".css", ".js", ".ts", ".py", ".yaml", ".yml",
+     ".xml", ".csv", ".toml", ".ini", ".sh", ".svg", ".tsx", ".jsx", ".sql"}
+)
+# Sygnatury obrazów przyjmowanych do edycji bajtowej (EdytorObrazu).
+_SYGNATURY_OBRAZOW = (
+    (b"\x89PNG\r\n\x1a\n", "image/png"),
+    (b"\xff\xd8\xff", "image/jpeg"),
+)
+
+
+def _tekstowy(mime: str, name: str) -> bool:
+    typ = typ_nosnika(mime)
+    return (
+        typ.startswith("text/")
+        or typ in _TYPY_TEKSTOWE
+        or Path(name).suffix.lower() in _ROZSZERZENIA_TEKSTOWE
+    )
+
+
+def _obraz_edytowalny(mime: str) -> bool:
+    return typ_nosnika(mime) in ("image/png", "image/jpeg")
+
+
+def znacznik_if_match(wartosc: str | None) -> str | None:
+    """Sam sha256 z nagłówka ``If-Match: "<sha256>"`` (także ``W/"..."``); brak → ``None``."""
+    if wartosc is None or not wartosc.strip():
+        return None
+    tekst = wartosc.strip()
+    if tekst.startswith(("W/", "w/")):
+        tekst = tekst[2:]
+    return tekst.strip('"').lower()
+
+
+def _wersja_serwera(path: Path, mime: str, name: str) -> str | None:
+    """Treść pliku tekstowego (≤ 5 MB) do widoku różnic przy konflikcie; inaczej ``None``."""
+    if not _tekstowy(mime, name):
+        return None
+    try:
+        if path.stat().st_size > LIMIT_TEKSTU_B:
+            return None
+        return path.read_bytes().decode("utf-8", errors="replace")
+    except OSError:
+        return None
+
+
+def _konflikt(record: StoredFile, path: Path) -> JSONResponse:
+    return JSONResponse(
+        {"wersja_serwera": _wersja_serwera(path, record.mime, record.name), "sha256": record.sha256},
+        status_code=status.HTTP_412_PRECONDITION_FAILED,
+        headers={"ETag": f'"{record.sha256}"', "Cache-Control": "no-store"},
+    )
+
+
+@router.get("/{file_id}/tresc")
+async def tresc(
+    file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> FileResponse:
+    """Surowe bajty pliku do edycji, z ``ETag: "<sha256>"`` (znacznik dla ``If-Match``)."""
+    record = await _record(request, file_id, owner)
+    path = request.app.state.storage.path_of(record)
+    if not path.is_file():
+        raise HTTPException(status.HTTP_410_GONE, "Plik nie jest już dostępny.")
+    return FileResponse(
+        path,
+        media_type="application/octet-stream",
+        headers={
+            "Content-Disposition": _content_disposition(record.name, False),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+            "ETag": f'"{record.sha256}"',
+        },
+    )
+
+
+@router.put("/{file_id}/tresc")
+async def zapisz_tresc(
+    file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> Response:
+    """Nadpisuje treść pliku (decyzja 2.3: bez nowej wersji), pod kontrolą ``If-Match``.
+
+    Zapis jest atomowy (plik tymczasowy i ``os.replace``) i przebiega pod blokadą przestrzeni
+    konta – tą samą, co wysyłka pliku – więc dwa zapisy nie zmieszczą się razem ponad limit.
+    """
+    oczekiwany = znacznik_if_match(request.headers.get("if-match"))
+    if oczekiwany is None:
+        raise HTTPException(
+            status.HTTP_428_PRECONDITION_REQUIRED,
+            "Zapis wymaga nagłówka If-Match z aktualnym znacznikiem pliku.",
+        )
+    settings = request.app.state.settings
+    storage: FileStorage = request.app.state.storage
+    database: Database = request.app.state.database
+    record = await _record(request, file_id, owner)
+    tekstowy = _tekstowy(record.mime, record.name)
+    if not tekstowy and not _obraz_edytowalny(record.mime):
+        raise HTTPException(
+            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Tego rodzaju pliku nie można edytować w oknie."
+        )
+    sciezka = storage.path_of(record)
+    if not sciezka.is_file():
+        raise HTTPException(status.HTTP_410_GONE, "Plik nie jest już dostępny.")
+    if record.sha256.lower() != oczekiwany:
+        return _konflikt(record, sciezka)
+
+    limit_pliku = LIMIT_TEKSTU_B if tekstowy else settings.upload_limit_mb * 1024 * 1024
+    tresc_limit_txt = "5 MB" if tekstowy else opis_przestrzeni(settings.upload_limit_mb)
+    za_duzy = HTTPException(
+        status.HTTP_413_CONTENT_TOO_LARGE,
+        f"Plik jest za duży: zapisać można najwyżej {tresc_limit_txt}.",
+    )
+    deklarowana = request.headers.get("content-length")
+    if deklarowana and deklarowana.isdigit() and int(deklarowana) > limit_pliku:
+        raise za_duzy
+    tymczasowa = sciezka.with_name(f".{sciezka.name}.{uuid.uuid4().hex}.tmp")
+    skrot = hashlib.sha256()
+    rozmiar = 0
+    poczatek = b""
+    try:
+        with tymczasowa.open("wb") as wyjscie:
+            async for kawalek in request.stream():
+                rozmiar += len(kawalek)
+                if rozmiar > limit_pliku:
+                    raise za_duzy
+                if len(poczatek) < 16:
+                    poczatek += kawalek[: 16 - len(poczatek)]
+                skrot.update(kawalek)
+                wyjscie.write(kawalek)
+        nowy_mime = record.mime
+        if not tekstowy:
+            nowy_mime = next((typ for sygnatura, typ in _SYGNATURY_OBRAZOW if poczatek.startswith(sygnatura)), "")
+            if not nowy_mime:
+                raise HTTPException(
+                    status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Treść nie jest obrazem PNG ani JPEG."
+                )
+        limity = await limity_uzytkownika(database, str(owner))
+        limit = limity.przestrzen_mb * 1024 * 1024
+        async with _blokada_przestrzeni(owner):
+            async with database.session() as sesja:
+                aktualny = await sesja.get(StoredFile, file_id)
+                if aktualny is None or aktualny.owner_id != owner:
+                    raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
+                if aktualny.sha256.lower() != oczekiwany:
+                    tymczasowa.unlink(missing_ok=True)
+                    return _konflikt(aktualny, sciezka)
+                if limit > 0:
+                    zajete = await zajete_miejsce(database, owner) - aktualny.size
+                    if zajete + rozmiar > limit:
+                        raise HTTPException(
+                            status.HTTP_413_CONTENT_TOO_LARGE,
+                            komunikat_braku_miejsca(limity, zajete, aktualny.name),
+                        )
+                os.replace(tymczasowa, sciezka)
+                aktualny.size = rozmiar
+                aktualny.sha256 = skrot.hexdigest()
+                aktualny.mime = nowy_mime
+                nowy_sha = aktualny.sha256
+    finally:
+        tymczasowa.unlink(missing_ok=True)
+    (settings.cache_dir / "thumbnails" / f"{file_id.hex}.jpg").unlink(missing_ok=True)
+    return JSONResponse(
+        {"sha256": nowy_sha, "rozmiar": rozmiar},
+        headers={"ETag": f'"{nowy_sha}"', "Cache-Control": "no-store"},
     )
 
 
