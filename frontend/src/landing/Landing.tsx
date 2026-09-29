@@ -435,7 +435,7 @@ export function Stopka() {
         {STOPKA.map(({ tytul, pozycje }) => (
           <nav key={tytul} aria-label={tytul}>
             {/* Nagłówek kolumny musi odróżniać się od odsyłaczy pod nim: wersaliki, akcent
-              i kreska — wcześniej był tym samym szarym tekstem co pozycje, tylko grubszym. */}
+              i kreska — sama grubość tego samego szarego tekstu nie wystarcza. */}
             <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-fg uppercase">
               <span aria-hidden="true" className="h-3.5 w-1 rounded-full bg-accent" />
               {tytul}
@@ -469,9 +469,9 @@ export function Stopka() {
           </nav>
           <span>Kontakt: {SPRZEDAWCA.poczta}</span>
         </div>
-        {/* Oznaczenia rejestrowe spółki bez adresu siedziby — adres usunięty z tej stopki
-          decyzją właściciela (29.09.2026). Pełne dane z adresem zostają na stronie kontaktu,
-          w stopce portalu i w dokumentach prawnych (portal/sprzedawca.ts). */}
+        {/* Oznaczenia rejestrowe spółki bez adresu siedziby — to strona produktu, nie strona
+          spółki. Pełne dane z adresem są na stronie kontaktu, w stopce portalu i w dokumentach
+          prawnych (portal/sprzedawca.ts). */}
         <p className="mt-4 text-center text-xs leading-relaxed text-subtle sm:text-left">
           {oznaczeniaRejestrowe().join(" · ")}
         </p>

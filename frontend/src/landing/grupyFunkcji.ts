@@ -99,7 +99,7 @@ export const GRUPY_FUNKCJI: GrupaFunkcji[] = [
 
 const WEDLUG_NAGLOWKA = new Map(KARTY.map((karta) => [karta.naglowek, karta]));
 
-/** Karty grupy z `KARTY`; nagłówek bez karty pomija (test zgłasza go wcześniej). */
+/** Karty grupy z `KARTY`; nagłówek bez karty pomija, a zgłasza go test `grupyFunkcji.test.ts`. */
 export function kartyGrupy(grupa: GrupaFunkcji): Karta[] {
   return grupa.karty.flatMap((naglowek) => WEDLUG_NAGLOWKA.get(naglowek) ?? []);
 }
