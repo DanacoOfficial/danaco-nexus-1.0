@@ -1141,6 +1141,39 @@ def test_poczta_systemowa_wychodzi_kontem_noreply_z_osobnego_pliku(
     assert [konto.address for konto in mail.load_accounts(settings)] == ["biuro@danaco-group.pl"]
 
 
+def test_wiadomosc_przyjeta_przez_serwer_zostawia_slad_w_dzienniku(
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    serwer_smtp: list[dict[str, Any]],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Wiadomość przyjęta przez serwer SMTP zostawia wpis: konto, odbiorca, kod i Message-ID.
+
+    Dziennik aplikacji milczał o poczcie, która wyszła — 29.09.2026 odpowiedź na pytanie „czy
+    poczta w ogóle wychodzi” dał dopiero dziennik serwera poczty. Adresy są zamaskowane (Z35),
+    a treść z odsyłaczem do dziennika nie trafia.
+    """
+    plik = zapisz_konto_systemowe(tmp_path / "poczta-systemowa.json")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_NADAWCA", "smtp")
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO", KONTO_SYSTEMOWE)
+    monkeypatch.setenv("NEXUS_PORTAL_MAIL_KONTO_PLIK", str(plik))
+    tresc_z_odsylaczem = "https://danaco-nexus.pl/portal/konto?token=Sekret-123"
+
+    with caplog.at_level("INFO", logger="nexus.portal.poczta"):
+        poczta_portalu.wyslij(
+            settings, portal_settings(settings), "klient@example.com", wiadomosc(tekst=tresc_z_odsylaczem)
+        )
+
+    [wyslana] = serwer_smtp
+    assert "przekazana serwerowi SMTP kontem n***@danaco-nexus.pl" in caplog.text
+    assert "do k***@example.com" in caplog.text
+    assert "[reset-hasla]" in caplog.text
+    assert str(wyslana["wiadomosc"]["Message-ID"]) in caplog.text
+    assert "klient@example.com" not in caplog.text and KONTO_SYSTEMOWE not in caplog.text
+    assert "token=" not in caplog.text and "Sekret-123" not in caplog.text
+
+
 def test_bez_konta_systemowego_poczta_portalu_idzie_jak_dotad(
     settings: Settings, monkeypatch: pytest.MonkeyPatch, serwer_smtp: list[dict[str, Any]]
 ) -> None:
@@ -1227,6 +1260,8 @@ def test_blad_smtp_nie_zostawia_tokenow_w_dzienniku(
     assert prosba.status_code == 200
     assert serwer_smtp == []
     assert "nie powiodła się" in caplog.text and "Połączenie zerwane" in caplog.text
+    # Nieudana wysyłka nie zostawia wpisu o wiadomości przekazanej serwerowi.
+    assert "przekazana serwerowi" not in caplog.text
     assert "k***@example.com" in caplog.text and "klient@example.com" not in caplog.text
     assert "token=" not in caplog.text
     assert "potwierdzenie=" not in caplog.text
