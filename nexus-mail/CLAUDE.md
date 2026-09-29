@@ -67,5 +67,6 @@ jest źródłem; tu skrót).
 
 | Repozytorium | Instalacja | Testy | Budowa |
 |---|---|---|---|
-| wszystkie Node | `pnpm install` | `pnpm test` (z pokryciem: `pnpm test:cov`) | `pnpm build` |
+| wszystkie Node (najpierw `. env.sh`) | `pnpm install` | `pnpm test` (z pokryciem: `pnpm test:cov`) | `pnpm build` |
+| `nexus-mail-server` | `pnpm install` | `pnpm test:cov`; stos: `scripts/dev-stack.sh up`, potem `pnpm test:integration` | `pnpm build` |
 | `nexus-mail-infra` | — | `make check` | `docker compose up -d` |
