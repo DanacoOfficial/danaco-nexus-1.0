@@ -1,0 +1,22 @@
+# Blokady zewnętrzne
+
+Elementy gotowe do chwili, w której brakuje wyłącznie zasobu spoza środowiska wykonawczego.
+Kolumna „Jedyny brakujący krok” to czynność właściciela lub dostawcy.
+
+| Element | Co jest gotowe | Jedyny brakujący krok |
+|---|---|---|
+| Rekordy DNS `danaco-nexus.pl` dla nowej instancji | (w toku — F4/F15: generator strefy i weryfikator) | wprowadzenie rekordów w strefie OVH |
+| Domena `nexus-mail.com` | (w toku — obsługa w konfiguracji domen systemowych) | potwierdzenie własności domeny (rekord TXT) |
+| Doręczalność (PTR, port 25 wychodzący, reputacja IP) | (w toku — F16 Deployment Guide, procedura rozgrzewania) | ustawienie PTR u dostawcy IP |
+| Certyfikaty TLS publiczne | (w toku — ACME w Stalwarcie i Caddy) | domena wskazująca na serwer docelowy |
+| Konta Gmail | (w toku — F9) | rejestracja aplikacji OAuth Google i weryfikacja CASA |
+| Konta Microsoft 365 / Outlook.com | (w toku — F9) | rejestracja aplikacji w Microsoft Entra ID |
+| Klucze dostawców AI | (w toku — F12) | klucze OpenAI, Anthropic, Google, OpenRouter |
+| Podpis aplikacji desktop | (w toku — F11/F15) | certyfikat Authenticode, Apple Developer ID |
+| Aplikacja iOS i macOS | (w toku — F11/F15) | runner macOS z Xcode, konto Apple Developer |
+| Budowa Windows | (w toku — F15) | runner Windows w CI |
+| Publikacja w sklepach | (w toku — F15) | konta Google Play i App Store Connect |
+| Captcha rejestracji | (w toku — F5/F6) | klucze Cloudflare Turnstile albo hCaptcha |
+| Podpięcie Account Center pod `danaco-nexus.pl` | (w toku — F6) | wdrożenie fragmentu Caddy na produkcji (decyzja właściciela) |
+| Uruchomienie CI na GitHub | (w toku — F15) | zdalne repozytoria GitHub i sekrety |
+| Nazwa „Copilot” (znak towarowy Microsoft) | identyfikator `assistant` w kodzie, nazwa w jednym kluczu i18n (ADR-0012) | badanie zdolności rejestrowej / decyzja o nazwie marketingowej |

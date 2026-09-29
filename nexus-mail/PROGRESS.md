@@ -1,0 +1,34 @@
+# Postęp Nexus Mail
+
+Stan faz według zlecenia (rozdz. 6). Legenda: ukończone · w toku · zablokowane · nierozpoczęte.
+
+| Faza | Stan | Ostatni zweryfikowany commit | Następny krok |
+|---|---|---|---|
+| F0 Środowisko | ukończone | (ten commit, repo koordynacji) | — |
+| F1 Analiza konkurencji i protokołów | w toku | — | `docs/research/competitors.md`, `docs/research/standards.md` |
+| F2 Architektura | w toku (ADR 0001–0012, 0015–0019 zapisane) | — | PRD, C4, przepływy, modele danych, diagramy sekwencji |
+| F3 Branding i design system | nierozpoczęte | — | |
+| F4 Serwer pocztowy | nierozpoczęte | — | instancja Stalwarta projektu, plan NDJSON, ClamAV milter |
+| F5 Nexus Accounts | nierozpoczęte | — | |
+| F6 Account Center | nierozpoczęte | — | |
+| F7 Webmail | nierozpoczęte | — | |
+| F8 Kalendarz, Zadania, Kontakty, Notatki | nierozpoczęte | — | |
+| F9 Wielokontowość | nierozpoczęte | — | |
+| F10 Synchronizacja realtime | nierozpoczęte | — | |
+| F11 Desktop i mobile | nierozpoczęte | — | |
+| F12 Asystent (Copilot) | nierozpoczęte | — | |
+| F13 Panel administratora | nierozpoczęte | — | |
+| F14 Bezpieczeństwo | nierozpoczęte | — | |
+| F15 Infrastruktura, CI/CD, wydajność | nierozpoczęte | — | |
+| F16 Dokumentacja i walidacja końcowa | nierozpoczęte | — | |
+
+## Kolejność pracy
+
+F1/F2 (dokumenty wiążące kod) → F4 i F5 równolegle (fundament testów) → pakiety współdzielone
+(`jmap-client`, `domain`, `sync`) i F3 → F6, F7, F8 → F9, F10 → F12, F13 → F11 (buildy w tle od F7) →
+F14, F15 → F16.
+
+## Dziennik środowiska
+
+- 2026-09-29: zainstalowane `docker.io` 29.1.3 (dane `/danaco/cache/docker`, `/danaco/cache/containerd`,
+  `ip: 127.0.0.1`), `podman` 5.7, `clamav-daemon` 1.5.4; `admin` w grupach `docker`, `kvm`.
