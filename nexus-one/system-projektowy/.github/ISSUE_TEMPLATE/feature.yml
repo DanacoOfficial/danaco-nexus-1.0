@@ -1,0 +1,15 @@
+name: Component or token request
+description: Propose a new component, variant or token
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Product need
+      description: Which screen needs it and why existing components do not fit
+    validations:
+      required: true
+  - type: textarea
+    id: accessibility
+    attributes:
+      label: Accessibility considerations
