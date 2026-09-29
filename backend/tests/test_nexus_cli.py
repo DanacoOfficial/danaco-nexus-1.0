@@ -185,7 +185,10 @@ printf '%s\\n' "$WERSJA" "$KONFIGURACJA" "$DOM"
 
 
 def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path) -> None:
-    """sudo czyści środowisko: parametry idą wprost, a `--przedsionek` zostaje w argumentach."""
+    """sudo czyści środowisko: parametry idą wprost, a `--przedsionek` zostaje w argumentach.
+
+    Przedsionek podnosi się na swoje konto (Z30), produkcja — na konto usług.
+    """
     _wykonywalny(tmp_path / "atrapy" / "sudo", '#!/bin/sh\nfor a in "$@"; do echo "$a"; done\n')
 
     wynik = _uruchom(
@@ -195,15 +198,17 @@ def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path
         etapy=False,
         PATH=f"{tmp_path / 'atrapy'}:{os.environ['PATH']}",
         NEXUS_USLUGA_UZYTKOWNIK="konto-uslug-testowe",
+        NEXUS_PRZEDSIONEK_KONTO="konto-przedsionka-testowe",
         NEXUS_PRZEDSIONEK_WERSJA="/aplikacja/przedsionek/wersja",
     )
 
     assert wynik.returncode == 0, wynik.stderr
     assert wynik.stdout.splitlines() == [
         "-u",
-        "konto-uslug-testowe",
+        "konto-przedsionka-testowe",
         "env",
         "NEXUS_USLUGA_UZYTKOWNIK=konto-uslug-testowe",
+        "NEXUS_PRZEDSIONEK_KONTO=konto-przedsionka-testowe",
         "NEXUS_PRODUKCJA_WERSJA=",
         "NEXUS_PRODUKCJA_KONFIGURACJA=",
         "NEXUS_PRODUKCJA_DOM=",
@@ -214,3 +219,21 @@ def test_sudo_dostaje_parametry_i_wszystkie_argumenty(repo: Path, tmp_path: Path
         "--przedsionek",
         "doctor",
     ]
+
+
+def test_konto_przedsionka_to_wlasciciel_jego_konfiguracji(repo: Path, tmp_path: Path) -> None:
+    """Bez NEXUS_PRZEDSIONEK_KONTO konto etapu bierze się z właściciela katalogu plików zmiennych.
+
+    Tu właścicielem jest konto testu, więc skrypt nie podnosi się przez sudo (atrapa sudo nie jest
+    wołana), a produkcja idzie przez sudo na konto usług.
+    """
+    _wykonywalny(tmp_path / "atrapy" / "sudo", '#!/bin/sh\necho "sudo $2"\nexit 0\n')
+    sciezka = f"{tmp_path / 'atrapy'}:{os.environ['PATH']}"
+
+    przedsionek = _uruchom(
+        repo, "--przedsionek", "doctor", PATH=sciezka, NEXUS_USLUGA_UZYTKOWNIK="inne-konto"
+    )
+    assert _pola(przedsionek)["etap"] == "przedsionek"
+
+    produkcja = _uruchom(repo, "doctor", PATH=sciezka, NEXUS_USLUGA_UZYTKOWNIK="inne-konto")
+    assert produkcja.stdout.strip() == "sudo inne-konto"

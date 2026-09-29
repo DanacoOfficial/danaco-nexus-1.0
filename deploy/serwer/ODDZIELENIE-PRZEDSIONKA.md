@@ -1,0 +1,96 @@
+# Oddzielenie przedsionka od produkcji (Z30)
+
+Przedsionek (`test.`/`test-app.danaco-nexus.pl`, port 8950) działa dziś na koncie usług produkcji
+`danaco-nexus`: czyta konfigurację i dane produkcji, łączy się z klastrem rolą superużytkownika, używa
+Valkey produkcji (baza 2) i klucza Qdranta produkcji. Po oddzieleniu:
+
+| Zasób | Przed | Po |
+|---|---|---|
+| konto systemowe usług przedsionka | `danaco-nexus` | `danaco-nexus-test` (bez grupy `danaco-nexus` — katalogi produkcji 770 dawałyby pełny dostęp) |
+| baza | `nexus_przedsionek` rolą `danaco-nexus` (SUPERUSER) przez gniazdo w `produkcja/dane/run` | rola `nexus_test_app` (właściciel bazy, bez SUPERUSER, `pg_hba` tylko `nexus_przedsionek`, mapa pg_ident `przedsionek`) przez `/run/danaco-nexus-gniazda` (0750, grupa `danaco-nexus-gniazda`) |
+| Valkey | Valkey produkcji, baza 2 | osobna instancja `danaco-nexus-valkey-przedsionek` na koncie przedsionka, gniazdo `przedsionek/dane/run/valkey.sock` (700), jedna baza, bez zapisu na dysk |
+| Qdrant | klucz administratora produkcji | token JWT z `rw` wyłącznie do `nexus_przedsionek` i `nexus_przedsionek_demo` (kolekcja produkcji → 403); `jwt_rbac: true` |
+| konto silnika (Claude) | kopia tokenu produkcji | według decyzji D16: osobne konto albo świadomie wspólne (zapis decyzji) |
+| kopia zapasowa | czyta konfigurację przedsionka jako właściciel | `setfacl -R -m u:danaco-nexus:rX` przed każdym przebiegiem (`KOPIA_ACL_PRZEDSIONKA=tak`) |
+
+Szablony są gotowe; do przełączenia wartości serwera dają jednostki takie jak dotąd. Przełącza je ta
+procedura. Wymaga: klucza API Qdranta (Z05), roli `nexus_app` i `ident_file` w PostgreSQL (Z29 — restart
+klastra można połączyć z krokiem 3), decyzji D16.
+
+## Procedura (Operator, okno serwisowe przedsionka, pod blokadą promocji)
+
+Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w oknie Z29) i 4 (Qdrant).
+
+1. **Konto i grupy.**
+   ```
+   sudo groupadd --system danaco-nexus-gniazda
+   sudo useradd --system --user-group --home-dir /danaco/nexus/aplikacja/przedsionek/dane --shell /usr/sbin/nologin danaco-nexus-test
+   sudo usermod -aG danaco-nexus-gniazda,ekran danaco-nexus-test      # ekran: Xvfb :99 jak w produkcji
+   id danaco-nexus-test                                               # bez danaco-nexus i programy-zapis
+   sudo install -d -o danaco-nexus-test -g danaco-nexus-test -m 700 /danaco/cache/konta/danaco-nexus-test \
+     /danaco/cache/konta/danaco-nexus-test/tmp /danaco/cache/konta/danaco-nexus-test/xdg
+   printf 'd /run/danaco-nexus-gniazda 0750 danaco-nexus danaco-nexus-gniazda -\n' | sudo tee /etc/tmpfiles.d/danaco-nexus-gniazda.conf
+   sudo systemd-tmpfiles --create /etc/tmpfiles.d/danaco-nexus-gniazda.conf
+   ```
+2. **Wartości serwera** (commit w repozytorium): `deploy/serwer/wartosci-ns341156.env` —
+   `PRZEDSIONEK_UZYTKOWNIK=danaco-nexus-test`, `PRZEDSIONEK_GRUPA=danaco-nexus-test`,
+   `PRZEDSIONEK_GNIAZDA=/run/danaco-nexus-gniazda`, `GNIAZDA_WSPOLNE=/run/danaco-nexus-gniazda`,
+   `KOPIA_ACL_PRZEDSIONKA=tak`; `deploy/serwer/wartosci/ns341156.txt` — `QDRANT_JWT_RBAC=true`.
+3. **PostgreSQL:** render `pg_hba.conf` i `pg_ident.conf` (jak w Z29), jednostka `danaco-nexus-postgres`
+   (drugi katalog gniazd), `daemon-reload`, `systemctl restart danaco-nexus-postgres`
+   (sprawdzenie: `ls -l /run/danaco-nexus-gniazda/.s.PGSQL.5433`), potem jako `danaco-nexus`:
+   `psql -h …/produkcja/dane/run -p 5433 -d nexus_przedsionek -v ON_ERROR_STOP=1 -f deploy/postgres/rola-nexus-test-app.sql`.
+4. **Qdrant:** render `qdrant/config.yaml` (`jwt_rbac: true`), `systemctl restart danaco-nexus-qdrant`
+   (klucz administratora działa jak dotąd — produkcja bez zmian).
+5. **Pliki przedsionka:**
+   ```
+   sudo systemctl stop danaco-nexus-przedsionek danaco-nexus-worker-przedsionek
+   sudo chown -R danaco-nexus-test:danaco-nexus-test /danaco/nexus/aplikacja/przedsionek/dane \
+     /danaco/nexus/aplikacja/przedsionek/konfiguracja /danaco/nexus/aplikacja/przedsionek/logi
+   sudo -u danaco-nexus-test install -d -m 700 /danaco/nexus/aplikacja/przedsionek/dane/run /danaco/nexus/aplikacja/przedsionek/dane/valkey
+   sudo deploy/zapisz-token-qdrant-przedsionka.sh        # zakłada kolekcje przedsionka, zapisuje JWT (600)
+   ```
+6. **Zmienne przedsionka** (`nexus.env` i `przedsionek.env` przedsionka, jako `danaco-nexus-test`):
+   `NEXUS_DATABASE_URL=postgresql+asyncpg://nexus_test_app@/nexus_przedsionek?host=/run/danaco-nexus-gniazda&port=5433`,
+   `NEXUS_REDIS_URL=unix:///danaco/nexus/aplikacja/przedsionek/dane/run/valkey.sock?db=0`,
+   `NEXUS_QDRANT_API_KEY_FILE=/danaco/nexus/aplikacja/przedsionek/konfiguracja/qdrant-api-key`.
+7. **Konto silnika (D16):** osobne konto — `sudo -u danaco-nexus-test env NEXUS_USLUGA_UZYTKOWNIK=danaco-nexus-test NEXUS_CLAUDE_PROFILE_DIR=/danaco/nexus/aplikacja/przedsionek/dane/claude-profil deploy/zapisz-token.sh`;
+   wspólne — zostaje kopia tokenu w profilu przedsionka, decyzja zapisana w repozytorium (`docs/zgodnosc`).
+8. **Jednostki:** render z nowymi wartościami, `install` przedsionka, workera przedsionka, `danaco-nexus-valkey-przedsionek`
+   i `danaco-nexus-kopia`, `daemon-reload`, `systemctl enable danaco-nexus-valkey-przedsionek`,
+   `systemctl start danaco-nexus-przedsionek danaco-nexus-worker-przedsionek`.
+
+## Sprawdzenie (kryteria Z30)
+
+- `systemctl show danaco-nexus-przedsionek -p User` → `User=danaco-nexus-test`.
+- `sudo -u danaco-nexus-test cat /danaco/nexus/aplikacja/produkcja/konfiguracja/stripe-klucz` → Permission denied.
+- `sudo -u danaco-nexus-test env LD_LIBRARY_PATH=/danaco/uslugi/postgresql/usr/lib/x86_64-linux-gnu /danaco/uslugi/postgresql/usr/lib/postgresql/18/bin/psql -h /run/danaco-nexus-gniazda -p 5433 -U nexus_test_app -d nexus -c 'SELECT 1'`
+  → odmowa (`no pg_hba.conf entry`); ten sam z `-d nexus_przedsionek` → `1`.
+- Token przedsionka na kolekcji produkcji → 403:
+  `sudo -u danaco-nexus-test sh -c 'printf "api-key: %s\n" "$(cat /danaco/nexus/aplikacja/przedsionek/konfiguracja/qdrant-api-key)" > "$TMPDIR/h"; curl -s -o /dev/null -w "%{http_code}\n" -H @"$TMPDIR/h" http://127.0.0.1:6335/collections/nexus_documents; rm -f "$TMPDIR/h"'`.
+- `cmp` tokenów Claude produkcji i przedsionka → różne albo zapis decyzji D16.
+- `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8950/api/health` → 200; lista kontrolna ręczna
+  przedsionka (logowanie, zadanie próbne z załącznikiem, baza wiedzy).
+- `deploy/nexus-cli.sh --przedsionek doctor` (konto etapu wykrywa się samo): „ścieżki etapu”, „rola bazy” (bez
+  ostrzeżenia), „qdrant … z kluczem API → HTTP 200”, „pliki konfiguracji”.
+- `sudo systemctl start danaco-nexus-kopia` → kod 0 (konfiguracja przedsionka w `sekrety.tar.zst`).
+
+## Cofnięcie
+
+Zatrzymać usługi przedsionka; przywrócić wartości serwera (revert commitu z kroku 2), render i `install`
+jednostek, `daemon-reload`, `systemctl disable danaco-nexus-valkey-przedsionek`; `chown -R danaco-nexus:danaco-nexus`
+katalogów przedsionka; zmienne przedsionka z kopii zapasowej (`sekrety.tar.zst`); start usług. Rola
+`nexus_test_app`, grupa i konto mogą zostać (nieużywane); `jwt_rbac` może zostać włączony.
+
+## Próba przed produkcją (28–29.09.2026)
+
+Klaster tymczasowy odtworzony z kopii (w `/tmp`, usunięty), dwa katalogi gniazd: rola `nexus_test_app`
+(migracja idempotentna, 0 obiektów poza rolą), bez SUPERUSER; przez drugi katalog gniazd odmowa do `nexus`
+i `nextcloud`, a `nexus_app` nie wchodzi do `nexus_przedsionek`; `create_schema` z kodu wydania rolą
+przedsionka działa. Mapa pg_ident w próbie wskazywała konto, którym działała próba (konta
+`danaco-nexus-test` jeszcze nie było) — ten sam mechanizm co sprawdzone w Z29 `danaco-nexus → nexus_app`.
+Qdrant z `jwt_rbac` na kopii katalogu `storage` (127.0.0.1:16335): token przedsionka — kolekcja produkcji
+403 (odczyt, wyszukiwanie, usunięcie), kolekcje przedsionka 200 (zapis, wyszukiwanie, usuwanie punktów,
+indeks pola); **założenie kolekcji tokenem „rw” → 403** — stąd zakładanie kolekcji kluczem administratora
+w `zapisz-token-qdrant-przedsionka.sh`. Valkey z argumentami jednostki: `PING` → `PONG`, jedna baza, gniazdo
+700, bez portu TCP.

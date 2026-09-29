@@ -8,7 +8,10 @@ gotowość pokazu i diagnostyka muszą ten nagłówek wysyłać.
 
 from __future__ import annotations
 
+import base64
 import getpass
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -268,3 +271,120 @@ def test_zapis_klucza_tylko_z_konta_uslug(tmp_path: Path) -> None:
     wynik = _zapisz_klucz(tmp_path, tmp_path, konto="konto-ktorego-nie-ma")
     assert wynik.returncode == 1 and "Uruchom jako konto-ktorego-nie-ma" in wynik.stderr
     assert list(tmp_path.iterdir()) == []
+
+
+SKRYPT_TOKENU = Path(__file__).resolve().parents[2] / "deploy" / "zapisz-token-qdrant-przedsionka.sh"
+
+
+class _ObslugaKolekcji(BaseHTTPRequestHandler):
+    """Qdrant do zakładania kolekcji: istnienie, założenie, indeks pola — tylko z kluczem administratora."""
+
+    server: _AtrapaKolekcji
+
+    def _zapisz(self) -> bool:
+        if self.headers.get("api-key") != KLUCZ:
+            self.send_response(401)
+            self.end_headers()
+            return False
+        dlugosc = int(self.headers.get("Content-Length") or 0)
+        cialo = json.loads(self.rfile.read(dlugosc) or b"null")
+        self.server.zadania.append((self.command, self.path, cialo))
+        return True
+
+    def do_GET(self) -> None:  # noqa: N802 - nazwa z http.server
+        if not self._zapisz():
+            return
+        kolekcja = self.path.split("/")[2]
+        self._odpowiedz({"result": {"exists": kolekcja in self.server.istniejace}})
+
+    def do_PUT(self) -> None:  # noqa: N802
+        if self._zapisz():
+            self._odpowiedz({"result": True, "status": "ok"})
+
+    def _odpowiedz(self, tresc: dict[str, Any]) -> None:
+        dane = json.dumps(tresc).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(dane)))
+        self.end_headers()
+        self.wfile.write(dane)
+
+    def log_message(self, *args: Any) -> None:
+        """Bez wpisu na stderr przy każdym zapytaniu."""
+
+
+class _AtrapaKolekcji(ThreadingHTTPServer):
+    def __init__(self, istniejace: set[str]) -> None:
+        super().__init__(("127.0.0.1", 0), _ObslugaKolekcji)
+        self.istniejace = istniejace
+        self.zadania: list[tuple[str, str, Any]] = []
+
+
+def _b64(czesc: str) -> bytes:
+    return base64.urlsafe_b64decode(czesc + "=" * (-len(czesc) % 4))
+
+
+def test_token_przedsionka_to_jwt_z_dostepem_tylko_do_jego_kolekcji(tmp_path: Path) -> None:
+    produkcja, przedsionek = tmp_path / "produkcja", tmp_path / "przedsionek"
+    produkcja.mkdir()
+    przedsionek.mkdir()
+    (produkcja / "qdrant-api-key").write_text(f"{KLUCZ}\n", encoding="utf-8")
+    serwer = _AtrapaKolekcji(istniejace={"nexus_przedsionek"})
+    threading.Thread(target=serwer.serve_forever, daemon=True).start()
+    try:
+        wynik = subprocess.run(
+            ["bash", str(SKRYPT_TOKENU)],
+            env={
+                "PATH": os.environ["PATH"],
+                "NEXUS_KONFIGURACJA": str(produkcja),
+                "NEXUS_PRZEDSIONEK_KONFIGURACJA": str(przedsionek),
+                "NEXUS_QDRANT_URL": f"http://127.0.0.1:{serwer.server_address[1]}",
+            },
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    finally:
+        serwer.shutdown()
+        serwer.server_close()
+
+    assert wynik.returncode == 0, wynik.stdout + wynik.stderr
+    assert KLUCZ not in wynik.stdout + wynik.stderr
+    # Brakującą kolekcję (demo) zakłada klucz administratora — jak aplikacja: 384, cosinus, indeks file_id.
+    zalozenia = [(metoda, sciezka, cialo) for metoda, sciezka, cialo in serwer.zadania if metoda == "PUT"]
+    assert zalozenia == [
+        ("PUT", "/collections/nexus_przedsionek_demo", {"vectors": {"size": 384, "distance": "Cosine"}}),
+        (
+            "PUT",
+            "/collections/nexus_przedsionek_demo/index",
+            {"field_name": "file_id", "field_schema": "keyword"},
+        ),
+    ]
+    plik = przedsionek / "qdrant-api-key"
+    assert stat.S_IMODE(plik.stat().st_mode) == 0o600
+    naglowek, tresc, podpis = plik.read_text(encoding="utf-8").strip().split(".")
+    assert json.loads(_b64(naglowek)) == {"alg": "HS256", "typ": "JWT"}
+    assert json.loads(_b64(tresc)) == {
+        "access": [
+            {"collection": "nexus_przedsionek", "access": "rw"},
+            {"collection": "nexus_przedsionek_demo", "access": "rw"},
+        ]
+    }
+    oczekiwany = hmac.new(KLUCZ.encode(), f"{naglowek}.{tresc}".encode(), hashlib.sha256).digest()
+    assert _b64(podpis) == oczekiwany
+
+
+def test_wymiana_klucza_nie_nadpisuje_tokenu_przedsionka(tmp_path: Path) -> None:
+    """Po Z30 przedsionek ma JWT — skrypt klucza go nie rusza i każe wystawić token na nowo."""
+    produkcja, przedsionek = tmp_path / "produkcja", tmp_path / "przedsionek"
+    produkcja.mkdir()
+    przedsionek.mkdir()
+    token = "eyJhbGciOiJIUzI1NiJ9.eyJhY2Nlc3MiOltdfQ.podpis-testowy"
+    (przedsionek / "qdrant-api-key").write_text(token + "\n", encoding="utf-8")
+
+    wynik = _zapisz_klucz(produkcja, przedsionek, "--nowy")
+
+    assert wynik.returncode == 0, wynik.stderr
+    assert (przedsionek / "qdrant-api-key").read_text(encoding="utf-8").strip() == token
+    assert (produkcja / "qdrant-api-key").is_file() and (produkcja / "qdrant.env").is_file()
+    assert "zapisz-token-qdrant-przedsionka.sh" in wynik.stdout

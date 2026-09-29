@@ -59,7 +59,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 13
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 14
     # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
     # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
     powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
@@ -102,9 +102,17 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     (start,) = [w for w in languagetool if w.startswith("ExecStart=")]
     assert start.startswith("ExecStart=/danaco/uslugi/java/jdk-21/bin/java "), start
 
+    wartosci = _renderer().wczytaj_wartosci(WARTOSCI_NS341156)
+    konta_przedsionka = {
+        "danaco-nexus-przedsionek.service",
+        "danaco-nexus-worker-przedsionek.service",
+        "danaco-nexus-valkey-przedsionek.service",
+    }
     for nazwa, tekst in uslugi.items():
         wiersze = tekst.splitlines()
-        assert "User=danaco-nexus" in wiersze and "Group=danaco-nexus" in wiersze, nazwa
+        konto = wartosci["PRZEDSIONEK_UZYTKOWNIK"] if nazwa in konta_przedsionka else "danaco-nexus"
+        grupa = wartosci["PRZEDSIONEK_GRUPA"] if nazwa in konta_przedsionka else "danaco-nexus"
+        assert f"User={konto}" in wiersze and f"Group={grupa}" in wiersze, nazwa
         assert "Environment=LANG=C.UTF-8" in wiersze, nazwa
         # Każda usługa Nexusa zgłasza upadek e-mailem (Z18) — także przy samoczynnym restarcie.
         assert "OnFailure=danaco-powiadom@%n.service" in wiersze, nazwa
@@ -128,7 +136,8 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         # Przedsionek pisze tylko u siebie; z produkcji dostaje wyłącznie gniazda bazy i Valkey.
         zapis = _zapis(uslugi[nazwa])
         assert {f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi"} <= zapis, nazwa
-        assert zapis - {f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi"} <= {f"{PRODUKCJA}/dane/run"}, nazwa
+        wlasne = {f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi"}
+        assert zapis - wlasne <= {wartosci["PRZEDSIONEK_GNIAZDA"]}, nazwa
 
     konfiguracja = f"{PRODUKCJA}/konfiguracja"
     assert f"hba_file={konfiguracja}/postgres/pg_hba.conf" in uslugi["danaco-nexus-postgres.service"]
@@ -340,3 +349,57 @@ def test_instalacja_odrzuca_rozjazd_z_plikiem_wartosci(srodowisko: dict[str, str
     assert wynik.returncode == 2, wynik.stdout[-1000:] + wynik.stderr[-1000:]
     assert komunikat in wynik.stderr
     assert "==" not in wynik.stdout, "instalacja zaczęła kroki mimo rozjazdu"
+
+
+def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) -> None:
+    """Wartości po przełączeniu Z30: konto przedsionka, gniazda przez katalog wspólny, własny Valkey."""
+    tekst = WARTOSCI_NS341156.read_text(encoding="utf-8")
+    for nazwa, wartosc in (
+        ("PRZEDSIONEK_UZYTKOWNIK", "danaco-nexus-test"),
+        ("PRZEDSIONEK_GRUPA", "danaco-nexus-test"),
+        ("PRZEDSIONEK_GNIAZDA", "/run/danaco-nexus-gniazda"),
+        ("GNIAZDA_WSPOLNE", "/run/danaco-nexus-gniazda"),
+        ("KOPIA_ACL_PRZEDSIONKA", "tak"),
+    ):
+        tekst = re.sub(rf"^{nazwa}=.*$", f"{nazwa}={wartosc}", tekst, flags=re.MULTILINE)
+    wartosci = tmp_path / "wartosci.env"
+    wartosci.write_text(tekst, encoding="utf-8")
+    wynik = _uruchom("--wartosci", str(wartosci), "--do", str(tmp_path / "jednostki"))
+    assert wynik.returncode == 0, wynik.stderr
+    jednostki = {p.name: p.read_text(encoding="utf-8") for p in (tmp_path / "jednostki").iterdir()}
+
+    for nazwa in (
+        "danaco-nexus-przedsionek.service",
+        "danaco-nexus-worker-przedsionek.service",
+        "danaco-nexus-valkey-przedsionek.service",
+    ):
+        wiersze = jednostki[nazwa].splitlines()
+        assert "User=danaco-nexus-test" in wiersze and "Group=danaco-nexus-test" in wiersze, nazwa
+        # Poza wpisem dokumentacji żaden wiersz nie wskazuje katalogów produkcji.
+        assert not [w for w in wiersze if PRODUKCJA in w and not w.startswith("Documentation=")], nazwa
+    assert _zapis(jednostki["danaco-nexus-przedsionek.service"]) == {
+        f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi", "/run/danaco-nexus-gniazda"
+    }
+    postgres = jednostki["danaco-nexus-postgres.service"]
+    assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in postgres
+    assert "/run/danaco-nexus-gniazda" in _zapis(postgres)
+    valkey = jednostki["danaco-nexus-valkey-przedsionek.service"]
+    assert f"--unixsocket {PRZEDSIONEK}/dane/run/valkey.sock" in valkey
+    assert "WantedBy=danaco-nexus-przedsionek.service" in valkey.splitlines()
+    # Kopia czyta konfigurację przedsionka dzięki ACL nadawanemu przed każdym przebiegiem (jako root).
+    assert (
+        f"ExecStartPre=+/usr/bin/setfacl -R -m u:danaco-nexus:rX {PRZEDSIONEK}/konfiguracja"
+        in jednostki["danaco-nexus-kopia.service"].splitlines()
+    )
+
+
+def test_przed_przelaczeniem_postgres_ma_jeden_katalog_gniazd() -> None:
+    """Pusty GNIAZDA_WSPOLNE: jednostka PostgreSQL bez drugiego katalogu gniazd — jak dotąd."""
+    renderuj = _renderer()
+    wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
+    assert wartosci["GNIAZDA_WSPOLNE"] == ""
+    szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")
+    jednostka = renderuj.renderuj(szablon, wartosci)
+    assert "danaco-nexus-gniazda" not in jednostka and jednostka.count("unix_socket_directories=") == 1
+    szablon = (SYSTEMD / "szablony" / "danaco-nexus-kopia.service.szablon").read_text(encoding="utf-8")
+    assert "ExecStartPre" not in renderuj.renderuj(szablon, wartosci)

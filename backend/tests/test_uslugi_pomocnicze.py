@@ -95,6 +95,8 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
         ["local", "nextcloud", "nextcloud", "scram-sha-256"],
         # Rola aplikacji produkcji bez superużytkownika — tylko baza nexus, przez mapę pg_ident (Z29).
         ["local", "nexus", "nexus_app", "peer", "map=nexus"],
+        # Przedsionek na własnym koncie — tylko jego baza, przez mapę pg_ident (Z30).
+        ["local", "nexus_przedsionek", "nexus_test_app", "peer", "map=przedsionek"],
         ["local", "all", "danaco-nexus", "peer"],
         ["local", "replication", "danaco-nexus", "peer"],
     ]
@@ -107,7 +109,15 @@ def test_pg_ident_ns341156_mapuje_konto_uslug_na_role_aplikacji() -> None:
         if wiersz.strip() and not wiersz.startswith("#")
     ]
 
-    assert wpisy == [["nexus", "danaco-nexus", "nexus_app"]]
+    assert wpisy == [
+        ["nexus", "danaco-nexus", "nexus_app"],
+        ["przedsionek", "danaco-nexus-test", "nexus_test_app"],
+    ]
+
+
+def test_qdrant_z_tokenami_jwt_dopiero_po_oddzieleniu_przedsionka() -> None:
+    """jwt_rbac wymaga klucza API (Z05); do przełączenia Z30 wyłączony."""
+    assert "  jwt_rbac: false\n" in _wynik("qdrant/config.yaml.szablon", "ns341156")
 
 
 def test_kazdy_szablon_php_chmury_trafia_do_instalacji() -> None:
