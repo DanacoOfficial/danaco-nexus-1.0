@@ -23,11 +23,11 @@ import uuid
 import zipfile
 from collections import defaultdict, deque
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile, status
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -77,6 +77,20 @@ class NewProject(BaseModel):
 
 class NewConversation(BaseModel):
     title: str | None = Field(None, max_length=200)
+
+
+class NowyWpis(BaseModel):
+    """Nowy plik albo katalog w projekcie."""
+
+    sciezka: str = Field(min_length=1, max_length=1024)
+    katalog: bool = False
+
+
+class PrzeniesienieWpisu(BaseModel):
+    """Zmiana nazwy albo przeniesienie pliku lub katalogu w obrębie projektu."""
+
+    z: str = Field(min_length=1, max_length=1024)
+    na: str = Field(min_length=1, max_length=1024)
 
 
 class ZapisPliku(BaseModel):
@@ -1050,6 +1064,206 @@ async def uruchom_polecenie(
         "obciete": obciete,
         "polecenie": " ".join(czesci),
     }
+
+
+# --- operacje na plikach projektu (przeglądarka plików, 8.4) --------------------------------------
+
+#: Ile wyników wyszukiwania oddajemy i ile czasu ma na nie git.
+SZUKAJ_LIMIT_WYNIKOW = 200
+SZUKAJ_LIMIT_CZASU_S = 10
+SZUKAJ_MAX_TEKST = 300
+#: Ile plików naraz przyjmuje wgrywanie.
+WGRAJ_MAX_PLIKOW = 50
+
+
+def _wpis(root: Path, relative: str) -> Path:
+    """Ścieżka wpisu do zmiany nazwy lub usunięcia: końcowe dowiązanie zostaje dowiązaniem.
+
+    ``safe_path`` rozwiązuje dowiązania, więc usunięcie „dowiązania” skasowałoby to, na co
+    wskazuje. Katalog nadrzędny rozwiązujemy i sprawdzamy, a ostatni człon zostawiamy dosłownie.
+    """
+    pure = PurePosixPath(relative.replace("\\", "/").rstrip("/"))
+    if not pure.name or pure.name in {".", ".."}:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Wskaż plik lub katalog wewnątrz projektu.")
+    rodzic = _inside(root, pure.parent.as_posix())
+    wpis = rodzic / pure.name
+    if _zastrzezona(root, wpis):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać.")
+    return wpis
+
+
+async def _wolne_drzewo(request: Request, name: str, owner: uuid.UUID) -> None:
+    """409, gdy w projekcie trwa przebieg agenta piszący do wspólnego drzewa."""
+    blokujaca = await _sesja_piszaca_we_wspolnym_drzewie(_database(request), name, owner)
+    if blokujaca is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, _komunikat_pracy_sesji(blokujaca))
+
+
+def _bezpieczna_nazwa(nazwa: str | None) -> str:
+    """Sama nazwa pliku z wgrywania (bez katalogów, znaków sterujących i ukrytych nazw ``.git``)."""
+    czysta = re.sub(r"[\x00-\x1f\x7f]", "", (nazwa or "").replace("\\", "/").rsplit("/", 1)[-1]).strip()
+    if not czysta or czysta in {".", ".."} or len(czysta) > 255:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Niepoprawna nazwa pliku.")
+    return czysta
+
+
+@api.post("/projekty/{name}/pliki", status_code=status.HTTP_201_CREATED)
+async def create_entry(
+    name: str, payload: NowyWpis, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Tworzy pusty plik albo katalog (nie nadpisuje istniejącego)."""
+    root = await _project(request, name)
+    path = _dozwolona_sciezka(root, payload.sciezka)
+    await _wolne_drzewo(request, name, owner)
+    if path.exists() or path.is_symlink():
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taki plik lub katalog już istnieje.")
+
+    def utworz() -> None:
+        if payload.katalog:
+            path.mkdir(parents=True)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb"):
+                pass
+
+    try:
+        await asyncio.to_thread(utworz)
+    except FileExistsError:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taki plik lub katalog już istnieje.") from None
+    except (NotADirectoryError, OSError):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nie można utworzyć wpisu w tym miejscu.") from None
+    return {"sciezka": _relative(root, path), "katalog": payload.katalog}
+
+
+@api.post("/projekty/{name}/pliki/wgraj", status_code=status.HTTP_201_CREATED)
+async def upload_files(
+    name: str,
+    request: Request,
+    katalog: str = "",
+    pliki: list[UploadFile] = File(...),  # noqa: B008
+    owner: uuid.UUID = Depends(wlasciciel),
+) -> list[dict[str, Any]]:
+    """Wgrywa pliki do katalogu projektu (bez nadpisywania istniejących)."""
+    root = await _project(request, name)
+    cel = root.resolve() if not katalog.strip("/") else _dozwolona_sciezka(root, katalog)
+    if _zastrzezona(root, cel):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać.")
+    if not cel.is_dir():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono katalogu.")
+    if not pliki or len(pliki) > WGRAJ_MAX_PLIKOW:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Wgraj od 1 do {WGRAJ_MAX_PLIKOW} plików naraz.")
+    await _wolne_drzewo(request, name, owner)
+    przyjete: list[tuple[str, bytes]] = []
+    for plik in pliki:
+        nazwa = _bezpieczna_nazwa(plik.filename)
+        dane = await plik.read(MAX_ZAPIS_BAJTOW + 1)
+        if len(dane) > MAX_ZAPIS_BAJTOW:
+            raise HTTPException(
+                status.HTTP_413_CONTENT_TOO_LARGE, f"Plik „{nazwa}” jest większy niż 5 MB."
+            )
+        if any(nazwa == wczesniej for wczesniej, _ in przyjete) or (cel / nazwa).exists() or (cel / nazwa).is_symlink():
+            raise HTTPException(status.HTTP_409_CONFLICT, f"Plik „{nazwa}” już istnieje w tym katalogu.")
+        przyjete.append((nazwa, dane))
+
+    def zapisz_wszystkie() -> None:
+        for nazwa, dane in przyjete:
+            with (cel / nazwa).open("xb") as uchwyt:
+                uchwyt.write(dane)
+
+    try:
+        await asyncio.to_thread(zapisz_wszystkie)
+    except FileExistsError:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Plik o tej nazwie już istnieje.") from None
+    return [
+        {"sciezka": _relative(root, cel / nazwa), "rozmiar": len(dane)} for nazwa, dane in przyjete
+    ]
+
+
+@api.patch("/projekty/{name}/pliki")
+async def move_entry(
+    name: str, payload: PrzeniesienieWpisu, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, str]:
+    """Zmienia nazwę albo przenosi plik lub katalog w obrębie projektu."""
+    root = await _project(request, name)
+    zrodlo = _wpis(root, payload.z)
+    cel = _wpis(root, payload.na)
+    await _wolne_drzewo(request, name, owner)
+    if not (zrodlo.exists() or zrodlo.is_symlink()):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku ani katalogu.")
+    if cel.exists() or cel.is_symlink():
+        raise HTTPException(status.HTTP_409_CONFLICT, "Miejsce docelowe jest już zajęte.")
+    if zrodlo.is_dir() and not zrodlo.is_symlink() and cel.is_relative_to(zrodlo):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nie można przenieść katalogu do jego wnętrza.")
+
+    def przenies() -> None:
+        cel.parent.mkdir(parents=True, exist_ok=True)
+        os.rename(zrodlo, cel)
+
+    try:
+        await asyncio.to_thread(przenies)
+    except OSError:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nie można przenieść tego wpisu.") from None
+    baza = root.resolve()
+    return {"z": zrodlo.relative_to(baza).as_posix(), "na": cel.relative_to(baza).as_posix()}
+
+
+@api.delete("/projekty/{name}/pliki")
+async def delete_entry(
+    name: str,
+    request: Request,
+    sciezka: str = Query(..., min_length=1),
+    owner: uuid.UUID = Depends(wlasciciel),
+) -> dict[str, bool]:
+    """Usuwa plik albo katalog projektu (bezpowrotnie; dowiązanie – samo dowiązanie)."""
+    root = await _project(request, name)
+    wpis = _wpis(root, sciezka)
+    await _wolne_drzewo(request, name, owner)
+    if not (wpis.exists() or wpis.is_symlink()):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku ani katalogu.")
+    if wpis.is_dir() and not wpis.is_symlink():
+        await asyncio.to_thread(remove_tree, wpis)
+    else:
+        wpis.unlink()
+    return {"ok": True}
+
+
+@api.get("/projekty/{name}/szukaj")
+async def search_files(
+    name: str, request: Request, q: str = Query(..., min_length=1, max_length=200)
+) -> list[dict[str, Any]]:
+    """Szuka tekstu w plikach projektu (``git grep`` bez wyrażeń regularnych, z limitem wyników)."""
+    root = await _project(request, name)
+    if not (root / ".git").is_dir():
+        return []
+    kod, wyjscie, _ = await run_git(
+        _settings(request),
+        root,
+        "grep",
+        "-n",
+        "-I",
+        "-z",
+        "--fixed-strings",
+        "--untracked",
+        "--max-count=50",
+        "-e",
+        q,
+        "--",
+        ".",
+        ":(exclude).nexus-sesje",
+        timeout=SZUKAJ_LIMIT_CZASU_S,
+        check=False,
+    )
+    if kod not in (0, 1):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Nie udało się przeszukać projektu.")
+    wyniki: list[dict[str, Any]] = []
+    for wiersz in wyjscie.decode("utf-8", "replace").split("\n"):
+        czesci = wiersz.split("\x00", 2)
+        if len(czesci) != 3 or not czesci[1].isdigit():
+            continue
+        wyniki.append({"sciezka": czesci[0], "wiersz": int(czesci[1]), "tekst": czesci[2][:SZUKAJ_MAX_TEKST]})
+        if len(wyniki) >= SZUKAJ_LIMIT_WYNIKOW:
+            break
+    return wyniki
 
 
 # --- podgląd plików projektu (strona w ramce) -----------------------------------------------------

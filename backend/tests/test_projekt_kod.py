@@ -292,3 +292,163 @@ def test_podglad_z_podpisanym_adresem_bez_ciasteczka(client: TestClient, setting
     # podpis dotyczy jednego projektu
     inny = adres.replace(f"/{PROJEKT}/", "/inny/")
     assert bez_sesji.get(inny + "index.html").status_code == 403
+
+
+# --- Kod: operacje na plikach i wyszukiwanie (8.4) ------------------------------------------------
+
+import subprocess  # noqa: E402
+
+
+def _git(katalog, *argumenty: str) -> None:  # noqa: ANN001
+    subprocess.run(["git", "-C", str(katalog), *argumenty], check=True, capture_output=True)
+
+
+def test_tworzenie_pliku_i_katalogu(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    plik = client.post(baza, json={"sciezka": "src/nowy.py"}, headers=HEADERS)
+    assert plik.status_code == 201, plik.text
+    assert plik.json() == {"sciezka": "src/nowy.py", "katalog": False}
+    assert (katalog / "src/nowy.py").read_bytes() == b""
+    dir_ = client.post(baza, json={"sciezka": "a/b/c", "katalog": True}, headers=HEADERS)
+    assert dir_.status_code == 201 and (katalog / "a/b/c").is_dir()
+    assert client.post(baza, json={"sciezka": "src/nowy.py"}, headers=HEADERS).status_code == 409
+    assert client.post(baza, json={"sciezka": "a/b/c", "katalog": True}, headers=HEADERS).status_code == 409
+
+
+def test_operacje_na_plikach_omijaja_git_i_katalog_poza_projektem(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    katalog = z_projektem(client, settings)
+    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    for sciezka in (".git/hooks/x", ".git", "s/.git/config", ".nexus-sesje/a"):
+        assert client.post(baza, json={"sciezka": sciezka}, headers=HEADERS).status_code == 403, sciezka
+        assert client.delete(baza, params={"sciezka": sciezka}, headers=HEADERS).status_code == 403, sciezka
+        assert client.patch(baza, json={"z": "README.md", "na": sciezka}, headers=HEADERS).status_code == 403
+        assert client.patch(baza, json={"z": sciezka, "na": "x"}, headers=HEADERS).status_code == 403
+    for sciezka in ("../x", "/etc/x", "a/../../x"):
+        assert client.post(baza, json={"sciezka": sciezka}, headers=HEADERS).status_code == 400, sciezka
+        assert client.delete(baza, params={"sciezka": sciezka}, headers=HEADERS).status_code == 400, sciezka
+        assert client.patch(baza, json={"z": "README.md", "na": sciezka}, headers=HEADERS).status_code == 400
+    assert client.delete(baza, params={"sciezka": "."}, headers=HEADERS).status_code == 400
+    assert (katalog / ".git").is_dir() and (katalog / "README.md").is_file()
+    assert not (katalog.parent / "x").exists()
+
+
+def test_zmiana_nazwy_i_przeniesienie(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    (katalog / "a.txt").write_text("a", encoding="utf-8")
+    (katalog / "b.txt").write_text("b", encoding="utf-8")
+    (katalog / "dir").mkdir()
+    (katalog / "dir/x.txt").write_text("x", encoding="utf-8")
+    ok = client.patch(baza, json={"z": "a.txt", "na": "dir/a2.txt"}, headers=HEADERS)
+    assert ok.status_code == 200, ok.text
+    assert ok.json() == {"z": "a.txt", "na": "dir/a2.txt"}
+    assert (katalog / "dir/a2.txt").read_text(encoding="utf-8") == "a" and not (katalog / "a.txt").exists()
+    assert client.patch(baza, json={"z": "b.txt", "na": "README.md"}, headers=HEADERS).status_code == 409
+    assert client.patch(baza, json={"z": "brak", "na": "cos"}, headers=HEADERS).status_code == 404
+    assert client.patch(baza, json={"z": "dir", "na": "dir/wewnatrz"}, headers=HEADERS).status_code == 400
+    przeniesiony = client.patch(baza, json={"z": "dir", "na": "nowy-dir"}, headers=HEADERS)
+    assert przeniesiony.status_code == 200 and (katalog / "nowy-dir/x.txt").is_file()
+
+
+def test_usuwanie_pliku_katalogu_i_dowiazania(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    (katalog / "d/e").mkdir(parents=True)
+    (katalog / "d/e/f.txt").write_text("f", encoding="utf-8")
+    (katalog / "a.txt").write_text("a", encoding="utf-8")
+    assert client.delete(baza, params={"sciezka": "a.txt"}, headers=HEADERS).status_code == 200
+    assert not (katalog / "a.txt").exists()
+    assert client.delete(baza, params={"sciezka": "d"}, headers=HEADERS).status_code == 200
+    assert not (katalog / "d").exists()
+    assert client.delete(baza, params={"sciezka": "d"}, headers=HEADERS).status_code == 404
+    # dowiązanie na plik poza projektem: znika samo dowiązanie, cel zostaje
+    cel = katalog.parent / "poza.txt"
+    cel.write_text("zostaje", encoding="utf-8")
+    (katalog / "link").symlink_to(cel)
+    assert client.delete(baza, params={"sciezka": "link"}, headers=HEADERS).status_code == 200
+    assert not (katalog / "link").is_symlink() and cel.read_text(encoding="utf-8") == "zostaje"
+
+
+def test_wgrywanie_plikow(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    (katalog / "media").mkdir()
+    adres = f"/api/kod/projekty/{PROJEKT}/pliki/wgraj"
+    odp = client.post(
+        adres,
+        params={"katalog": "media"},
+        files=[("pliki", ("../../ucieczka.png", b"PNG1", "image/png")), ("pliki", ("b.txt", b"bb", "text/plain"))],
+        headers=HEADERS,
+    )
+    assert odp.status_code == 201, odp.text
+    assert {w["sciezka"] for w in odp.json()} == {"media/ucieczka.png", "media/b.txt"}
+    assert (katalog / "media/ucieczka.png").read_bytes() == b"PNG1"
+    assert not (katalog.parent / "ucieczka.png").exists()
+    # drugi raz ta sama nazwa – 409, nic nie jest nadpisane
+    powtorka = client.post(adres, params={"katalog": "media"}, files=[("pliki", ("b.txt", b"nowy", "text/plain"))], headers=HEADERS)
+    assert powtorka.status_code == 409
+    assert (katalog / "media/b.txt").read_bytes() == b"bb"
+    za_duzy = client.post(adres, files=[("pliki", ("duzy.bin", b"x" * (5 * 1024 * 1024 + 1), "application/octet-stream"))], headers=HEADERS)
+    assert za_duzy.status_code == 413 and not (katalog / "duzy.bin").exists()
+    for zly in (".git", "../poza", "nie-ma"):
+        odp = client.post(adres, params={"katalog": zly}, files=[("pliki", ("c.txt", b"c", "text/plain"))], headers=HEADERS)
+        assert odp.status_code in (400, 403, 404), zly
+    assert not (katalog / ".git/c.txt").exists()
+    assert client.post(adres, files=[("pliki", ("", b"c", "text/plain"))], headers=HEADERS).status_code in (400, 422)
+
+
+def test_wyszukiwanie_w_plikach(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    (katalog / "a.py").write_text("x = 1\nszukane (1+1) [a]\n", encoding="utf-8")
+    (katalog / "obraz.bin").write_bytes(b"\x00szukane\x00")
+    _git(katalog, "add", "a.py")
+    (katalog / "nieśledzony.txt").write_text("tu też szukane\n", encoding="utf-8")
+    odp = client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "szukane (1+1)"})
+    assert odp.status_code == 200, odp.text
+    assert odp.json() == [{"sciezka": "a.py", "wiersz": 2, "tekst": "szukane (1+1) [a]"}]
+    wszystkie = client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "szukane"}).json()
+    assert {w["sciezka"] for w in wszystkie} == {"a.py", "nieśledzony.txt"}, "binarny plik nie jest przeszukiwany"
+    assert client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "-e nic"}).json() == []
+    assert client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": ""}).status_code == 422
+
+
+def test_wyszukiwanie_ma_limit_wynikow(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    from nexus.api.modules.kod import SZUKAJ_LIMIT_WYNIKOW
+
+    katalog = z_projektem(client, settings)
+    (katalog / "duzo.txt").write_text("trafienie\n" * (SZUKAJ_LIMIT_WYNIKOW + 30), encoding="utf-8")
+    # limit na plik (50) i łączny – oddajemy nie więcej niż limit
+    (katalog / "duzo2.txt").write_text("trafienie\n" * 200, encoding="utf-8")
+    (katalog / "duzo3.txt").write_text("trafienie\n" * 200, encoding="utf-8")
+    (katalog / "duzo4.txt").write_text("trafienie\n" * 200, encoding="utf-8")
+    (katalog / "duzo5.txt").write_text("trafienie\n" * 200, encoding="utf-8")
+    wynik = client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "trafienie"}).json()
+    assert len(wynik) == SZUKAJ_LIMIT_WYNIKOW
+
+
+def test_operacje_na_plikach_wylacznie_dla_wlasciciela(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    (katalog / "a.txt").write_text("a", encoding="utf-8")
+    obcy = TestClient(client.app)
+    assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    baza = f"/api/kod/projekty/{PROJEKT}"
+    assert obcy.post(f"{baza}/pliki", json={"sciezka": "x"}, headers=HEADERS).status_code == 404
+    assert obcy.patch(f"{baza}/pliki", json={"z": "a.txt", "na": "b.txt"}, headers=HEADERS).status_code == 404
+    assert obcy.delete(f"{baza}/pliki", params={"sciezka": "a.txt"}, headers=HEADERS).status_code == 404
+    assert obcy.get(f"{baza}/szukaj", params={"q": "a"}).status_code == 404
+    assert obcy.post(f"{baza}/pliki/wgraj", files=[("pliki", ("c.txt", b"c", "text/plain"))], headers=HEADERS).status_code == 404
+    assert (katalog / "a.txt").is_file() and not (katalog / "x").exists()
+
+
+def test_operacje_na_plikach_czekaja_na_przebieg_agenta(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    (katalog / "a.txt").write_text("a", encoding="utf-8")
+    dodaj_przebieg(settings, PROJEKT, "Sesja robocza")
+    baza = f"/api/kod/projekty/{PROJEKT}/pliki"
+    assert client.post(baza, json={"sciezka": "x"}, headers=HEADERS).status_code == 409
+    assert client.patch(baza, json={"z": "a.txt", "na": "b.txt"}, headers=HEADERS).status_code == 409
+    assert client.delete(baza, params={"sciezka": "a.txt"}, headers=HEADERS).status_code == 409
+    assert (katalog / "a.txt").is_file()
