@@ -553,7 +553,8 @@ export function SekcjaZaufanie() {
   );
 }
 
-import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca } from "./PlanyCennika";
+import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca, PrzelicznikZakresu } from "./PlanyCennika";
+import { zdanieOPlanieWiekszym } from "./przelicznik";
 
 /** Cennik — ceny i dostępność bierzemy z serwera, nie z treści strony.
  *
@@ -596,8 +597,16 @@ export function SekcjaCennik() {
     <Sekcja id="cennik">
       <Naglowek
         nad="Cennik"
-        tytul="Trzy plany do wyboru."
-        akapit="Plan Osobisty zaczynasz od 7 dni próbnych — kartę podajesz na początku, a zrezygnować możesz w każdym dniu próby. Pro i Grupa rozliczają się co miesiąc od pierwszego dnia. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
+        tytul="Płacisz za pracę, którą Nexus wykona za Ciebie"
+        akapit={[
+          "Plan Osobisty zaczynasz od 7 dni próbnych – kartę podajesz na początku, a zrezygnować możesz w każdym dniu próby.",
+          "Pro i Grupa rozliczają się co miesiąc od pierwszego dnia.",
+          // Krotność zakresu i ceny z cennika serwera; bez cennika zdania nie ma.
+          zdanieOPlanieWiekszym(zServera),
+          "Zanim zapłacisz, aplikację otworzysz pod /wyprobuj – bez konta i bez karty.",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         srodek
       />
       <div ref={plany}>
@@ -615,6 +624,7 @@ export function SekcjaCennik() {
             />
           ))}
         </div>
+        <PrzelicznikZakresu cennik={zServera} className="mt-16" />
         {maCeneMiejsca(grupa) && planGrupy && (
           <KalkulatorGrupy
             plan={grupa}

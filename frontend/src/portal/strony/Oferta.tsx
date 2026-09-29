@@ -1,6 +1,9 @@
 // Oferta: zestawienie zastosowań produktu wraz z zakresem prac i adresatem.
 
 import { OPIS_DANYCH_POZA_SERWEREM } from "../../dane/opis-danych";
+import { useCennikPubliczny } from "../../landing/ceny";
+import { najnizszaCenaMiesieczna, zdanieOCenachPlanow, zdanieOPlanieWiekszym } from "../../landing/przelicznik";
+import { kwota } from "../../platnosci/api";
 import { okruszki, usePozycjonowanie } from "../seo";
 import { OFERTA } from "../tresc";
 import { sciezka } from "../trasy";
@@ -18,6 +21,11 @@ const GRANICE = [
 ];
 
 export function Oferta() {
+  // Kwoty z `GET /api/platnosci/cennik`, nie z tekstu strony: bez odpowiedzi serwera (i w pierwszym
+  // rysunku, także przy prerenderze) zostaje zdanie bez kwot, prawdziwe niezależnie od cennika.
+  const cennik = useCennikPubliczny();
+  const najnizsza = najnizszaCenaMiesieczna(cennik);
+  const ceny = zdanieOCenachPlanow(cennik) || "Aktualne kwoty wszystkich planów są w cenniku.";
   usePozycjonowanie({
     tytul: "Oferta",
     opis: OPIS,
@@ -37,7 +45,7 @@ export function Oferta() {
         ]}
       />
       <div className="mt-4">
-        <NaglowekStrony tytul="Osiem rodzajów pracy, które Nexus przejmuje w całości" opis={OPIS} />
+        <NaglowekStrony tytul="Osiem prac, które Nexus zdejmuje Ci z głowy" opis={OPIS} />
       </div>
       <ul className="mt-8 grid gap-6 lg:grid-cols-2">
         {OFERTA.map((pozycja) => (
@@ -65,11 +73,14 @@ export function Oferta() {
           </li>
         ))}
       </ul>
-      <Sekcja tytul="Od czego zależy cena" opis="Cena zależy od planu.">
+      <Sekcja
+        tytul={najnizsza ? `Od ${kwota(najnizsza, cennik?.waluta)} miesięcznie` : "Stała opłata miesięczna za pracę Nexusa"}
+        opis={ceny}
+      >
         <p className="max-w-2xl text-muted">
-          Osobisty, Pro i Grupa różnią się miejscem w chmurze i liczbą zadań
-          prowadzonych naraz. Plan Osobisty zaczyna się od 7&nbsp;dni próbnych ze 100&nbsp;MB miejsca. Plan Grupa
-          to opłata za plan i za każdego użytkownika i daje wspólny zakres pracy.
+          Osobisty, Pro i Grupa różnią się miejscem w chmurze i liczbą zadań prowadzonych naraz. Plan Osobisty zaczyna się od
+          7&nbsp;dni próbnych ze 100&nbsp;MB miejsca. Plan Grupa to opłata za plan i za każdego użytkownika, a zakres pracy
+          jest wspólny. {zdanieOPlanieWiekszym(cennik)}
         </p>
       </Sekcja>
 

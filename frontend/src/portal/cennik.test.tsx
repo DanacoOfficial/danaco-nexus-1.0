@@ -113,6 +113,50 @@ describe("pytanie o cenę w cenniku portalu", () => {
   });
 });
 
+describe("wezwania i znaczniki w cenniku portalu (karta 6.8)", () => {
+  async function wyrenderuj(dane: CennikPubliczny) {
+    vi.stubGlobal("fetch", async () =>
+      new Response(JSON.stringify(dane), { status: 200, headers: { "Content-Type": "application/json" } }),
+    );
+    render(
+      <DostawcaNawigacji nawiguj={() => {}}>
+        <Cennik />
+      </DostawcaNawigacji>,
+    );
+    await waitFor(() => expect(screen.getAllByText("Ceny końcowe").length).toBe(3));
+  }
+
+  it("każdy plan ma wezwanie opisujące skutek zamiast „Kup w aplikacji”", async () => {
+    await wyrenderuj(CENNIK);
+    expect(screen.getByRole("link", { name: "Zacznij 7 dni próbnych" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Wybierz plan Pro" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Wybierz plan Grupa" })).toBeTruthy();
+    expect(screen.queryByText("Kup w aplikacji")).toBeNull();
+  });
+
+  it("nie oznacza „Dostępny” każdego planu, a plan bez sprzedaży dostaje „Wkrótce”", async () => {
+    await wyrenderuj(CENNIK);
+    expect(screen.queryByText("Dostępny")).toBeNull();
+    cleanup();
+    const bezPro = {
+      ...CENNIK,
+      plany: CENNIK.plany.map((p) => (p.kod === "pro" ? { ...p, do_kupienia: { miesiac: false, rok: false } } : p)),
+    } as CennikPubliczny;
+    await wyrenderuj(bezPro);
+    expect(screen.getAllByText("Wkrótce").length).toBe(1);
+    expect(screen.getByRole("link", { name: "Powiadom mnie" })).toBeTruthy();
+  });
+
+  it("pokazuje przelicznik zakresu z liczbami z cennika serwera", async () => {
+    const plany = CENNIK.plany.map((p) => (p.kod === "osobisty" ? p : { ...p, kredyty_okresowo: 20000 }));
+    await wyrenderuj({ ...CENNIK, plany, doladowania_gr: [2000, 20000] } as CennikPubliczny);
+    const tekst = zwykle(document.body.textContent);
+    expect(tekst).toContain("Ile pracy dostajesz za ile złotych");
+    expect(tekst).toContain("5 takich zakresów w miesiącu");
+    expect(tekst).toContain("od 15% do 150% miesięcznego zakresu");
+  });
+});
+
 describe("teksty sprzedażowe aplikacji", () => {
   // Zdania z przeglądu powierzchni (raport lejka 03, tabela 4.5): każde przeczyło innemu
   // miejscu albo stanowi produktu. Wracają najczęściej przy kopiowaniu starszych akapitów.

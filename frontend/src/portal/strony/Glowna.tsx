@@ -102,7 +102,7 @@ export function Glowna() {
 
       <Sekcja
         tytul="Do czego to służy"
-        opis="Osiem rodzajów pracy, które Nexus przejmuje w całości — od skanu faktury po raport z przypisami do źródeł."
+        opis="Osiem prac, które Nexus zdejmuje Ci z głowy – od skanu faktury po raport z przypisami do źródeł."
       >
         <ul className="grid gap-5 sm:grid-cols-2">
           {OFERTA.map((pozycja) => (
