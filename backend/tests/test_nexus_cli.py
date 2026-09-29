@@ -20,6 +20,7 @@ echo "python=$0"
 echo "kod=$PYTHONPATH"
 echo "katalog=$(pwd -P)"
 echo "dom=$HOME"
+echo "tmp_claude=${CLAUDE_CODE_TMPDIR:-}"
 echo "etap=${ZNACZNIK_ETAPU:-}"
 echo "argumenty=$*"
 """
@@ -125,6 +126,8 @@ def test_przedsionek_bierze_swoja_wersje_i_jej_interpreter(repo: Path) -> None:
     assert pola["python"] == str(wersja / ".venv" / "bin" / "python")
     assert pola["argumenty"] == "-P -m nexus.cli materialy-portalu --katalog docs/portal"
     assert pola["dom"] == str(repo.parent / "aplikacja" / "przedsionek" / "dane")
+    # pam_env konta usług wskazuje <dom konta>/tmp, czyli dane produkcji — przedsionek ma własny.
+    assert pola["tmp_claude"] == str(repo.parent / "aplikacja" / "przedsionek" / "dane" / "tmp")
     assert pola["etap"] == "przedsionek"
 
 

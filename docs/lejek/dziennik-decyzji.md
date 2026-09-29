@@ -1,0 +1,46 @@
+# Dziennik decyzji lejka
+
+Zasady prowadzenia: [zasada-oceny.md](zasada-oceny.md). Wiersz dopisujemy **przed** wdrożeniem
+zmiany — z hipotezą, wskaźnikiem i progiem. Wynik i decyzję uzupełniamy po upływie czasu
+trwania. Wierszy nie usuwamy; zmiana planu to nowy wiersz z odwołaniem do poprzedniego.
+
+Dni planu liczymy od 28.09.2026 (data planu naprawczego lejka). Tygodnie podajemy w zapisie
+ISO (2026-W43 to tydzień 19–25 października 2026). Tydzień wdrożenia w kalendarzu jest
+**planowany**; rzeczywistą datę wpisujemy w kolumnie „Data” w dniu wdrożenia na produkcję.
+
+## Szablon wiersza
+
+| Nr | Data | Zmiana (zadanie) | Etap lejka | Hipoteza | Wskaźnik | Próg decyzji | Czas trwania | Wynik | Decyzja |
+|---|---|---|---|---|---|---|---|---|---|
+| D-nn | RRRR-MM-DD (wdrożenie) | co zmieniamy, zadanie planu | jeden z etapów tabeli lejka | co ma się stać i dlaczego | liczba z definicją i źródłem | wartość i liczebność, przy której utrzymujemy albo cofamy | kohorta przed / po | liczba (n = …) | utrzymać / cofnąć / przeprojektować, kto i kiedy |
+
+## Wpisy
+
+| Nr | Data | Zmiana (zadanie) | Etap lejka | Hipoteza | Wskaźnik | Próg decyzji | Czas trwania | Wynik | Decyzja |
+|---|---|---|---|---|---|---|---|---|---|
+| D-01 | planowane 2026-W43/W44 (fala 3, dni 18–30), po co najmniej 7 dniach zapisu zdarzeń S17 | S24: rejestracja z każdego wezwania zakupu i z ekranu logowania, jedno logowanie i powrót do kasy | konto stałe (rejestracja) | Nowe osoby porzucają zakup, bo ekran logowania nie prowadzi do rejestracji, a dwa logowania i trzykrotne podawanie adresu zwiększają porzucenia (strategia, hipotezy 1 i 3 — jedna zmiana etapu rejestracji) | odsetek wejść na adres rejestracji z parametrem planu (agregaty S23), po których w 30 min powstaje konto (zdarzenie rejestracji, S17); mediana czasu rejestracja → pierwsze zadanie; odsetek rejestracji z otwartą kasą w 7 dni | utrzymać przy ≥ 30% (n ≥ 50 wejść), medianie < 10 min i odsetku otwartych kas ≥ 1,3 × bazowej (n ≥ 30 rejestracji); poniżej 20% — przeprojektować krok rejestracji (formularz w oknie kasy) i 5 wywiadów | kohorta bazowa: zdarzenia z co najmniej 7 dni przed wdrożeniem; kohorta po: 4 tygodnie | — | — (zmiana obowiązkowa, warunek bramki 5: wdrażana bez czekania na liczebność kohorty bazowej) |
+| D-02 | planowane 2026-W48 (fala 6, dni 52–70), nie w tym samym tygodniu co D-01 i bez kampanii w czasie trwania | S42: pierwszy ekran strony produktu — „Wypróbuj bez rejestracji” jako główne wezwanie, zdanie o adresacie, filmy na telefonie na żądanie | wejście | Główny przycisk instalacji i 5 MB przed pierwszą interakcją odciągają od najkrótszej drogi do wyniku; bez adresata gość nie rozpoznaje, że produkt jest dla niego (strategia, hipoteza 5) | odsetek unikalnych odwiedzających strony produktu (bez botów i ruchu wewnętrznego), którzy w tej samej wizycie wchodzą na /wyprobuj (agregaty S23) i wykonują pierwsze działanie (S18) | utrzymać przy wzroście ≥ 1,3 × przy n ≥ 500 odwiedzających w kohorcie (przy mniejszym ruchu przedłużyć); gdy rejestracje spadną o > 20% — instalacja wraca jako drugie wezwanie; do tego 5 wywiadów (test pięciu sekund) | kohorty 2–4 tygodnie przed i po | — | — |
+
+## Kalendarz eksperymentów planu lejka
+
+Kolejność startu wynika z zasady „jedna zmiana na etap lejka na tydzień”. Hipotezy, wskaźniki
+i progi są w rozdz. 7 planu naprawczego lejka; przed wdrożeniem każdej pozycji przepisujemy je
+do tabeli „Wpisy” jako nowy wiersz. Tygodnie są wstępne i przesuwają się razem z falami.
+
+| Zadanie | Fala (dni) | Etap lejka | Warunek startu pomiaru | Wstępny tydzień wdrożenia | Uwagi |
+|---|---|---|---|---|---|
+| S12 | 1 (3–12) | zakup | S17 (zdarzenia plany_obejrzane, kasa_otwarta) | 2026-W41 | zmiana tania, wdrażana niezależnie od wyniku; ocena orientacyjna |
+| S20 | 2 (10–20) | okres próbny → pierwsza płatność | pierwsza próba z kartą | 2026-W42 | 3 miesiące od pierwszej próby z kartą |
+| S24 | 3 (18–30) | konto stałe | 7 dni zdarzeń S17 | 2026-W43/W44 | wpis D-01 |
+| S26 | 3 (18–30) | zakup (okres próbny) → pierwsza płatność | S16, S17 | 2026-W44 | inny etap niż S24 — może iść w tym samym tygodniu |
+| S32 | 5 (38–55) | konto stałe | S17, S18 | 2026-W46 | ten sam etap co S24 — nie wcześniej niż po 4 tygodniach kohorty po S24 |
+| S34 | 5 (38–55) | aktywacja | S17, S18 | 2026-W46 | |
+| S38 | 5 (38–55) | zakup i rozszerzenie | włączenie metod płatności | 2026-W47 | 8 tygodni od włączenia |
+| S40 | 6 (52–70) | zakup i retencja | S17 | 2026-W47 | ocena zgłoszeń po 8 tygodniach |
+| S41 | 6 (52–70) | aktywacja | S17 | 2026-W48 | ten sam etap co S34 — tydzień później |
+| S42 | 6 (52–70) | wejście | S17, S18, S23 | 2026-W48 | wpis D-02; bez kampanii w czasie trwania |
+| S45 | 6 (52–70) | wejście (segment firm) | wywiady 2 tygodnie | 2026-W49 | ten sam etap co S42 — tydzień później |
+| S48 | 7 (65–80) | zakup i rozszerzenie | ponowne włączenie Grupy | 2026-W50 | |
+| S53 | 8 (78–90) | rozszerzenie | S17 | 2026-W51 | |
+| S54 | 8 (78–90) | zakup i retencja | S48 | 2026-W52 | |
+| S56–S58 | 9 (88–120) | firmy, polecenia, model wejścia | decyzje D20 planu lejka | 2027 | poza horyzontem 90 dni |

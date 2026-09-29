@@ -74,7 +74,7 @@ liczbie pozycji warto przejść na `tsvector` z indeksem GIN; interfejs repozyto
 | GET | `/api/portal/tresci/{rodzaj}/{slug}` | Pozycja treści z metadanymi SEO i pozycjami powiązanymi |
 | GET | `/api/portal/znaczniki?typ=` | Znaczniki z liczbą pozycji |
 | GET | `/api/portal/szukaj?q=&typ=&limit=` | Wyszukiwanie pełnotekstowe |
-| GET | `/api/portal/stan` | Czy rejestracja jest otwarta i czy trwa sesja administratora |
+| GET | `/api/portal/stan` | Czy rejestracja jest otwarta, czy trwa sesja administratora, czy poczta portalu wychodzi (`poczta_dziala`) i czy formularz rejestracji wymaga akceptacji regulaminu (`zgoda_regulaminu`: `wymagana`, `wersja`, `data`, `tresc` — brzmienie pola, które trafia do rejestru zgód) |
 | POST | `/api/portal/kontakt` | Formularz kontaktowy (nagłówek `X-Nexus-Request`, limit tempa) |
 | GET | `/portal/atom.xml`, `/portal/rss.xml` | Kanał Atom 1.0 z wpisami bloga |
 | GET | `/sitemap.xml` | Mapa witryny |
@@ -84,7 +84,7 @@ liczbie pozycji warto przejść na `tsvector` z indeksem GIN; interfejs repozyto
 
 | Metoda | Adres | Opis |
 |---|---|---|
-| POST | `/rejestracja` | Zakłada konto i loguje je od razu (limit tempa, można wyłączyć) |
+| POST | `/rejestracja` | Zakłada konto i loguje je od razu — wydaje sesję portalu i sesję aplikacji (jej ciasteczko zastępuje w przeglądarce sesję konta próbnego), limit tempa, można wyłączyć. Pola dodatkowe: `akceptacja_regulaminu` (wymagane przy `NEXUS_PORTAL_ZGODA_REGULAMINU=1`, inaczej 422; zaznaczone zostawia wpis w `portal_zgody`) i `next` (adres powrotu); odpowiedź ma `dalej` — `next`, gdy jest ścieżką tej witryny, inaczej pusty |
 | POST | `/logowanie` | Logowanie klienta (limit tempa nieudanych prób) |
 | POST | `/wylogowanie` | Kończy bieżącą sesję i kasuje ciasteczko |
 | GET | `/ja` | Profil zalogowanego klienta |
@@ -378,6 +378,7 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 | `NEXUS_PORTAL_RESET_TTL_MINUTES` | `30` | Czas życia tokenu odzyskiwania (5–240) |
 | `NEXUS_PORTAL_SESSION_DAYS` | `14` | Czas życia sesji klienta (1–90) |
 | `NEXUS_PORTAL_REJESTRACJA` | `wlaczona` | `wlaczona` albo `wylaczona` |
+| `NEXUS_PORTAL_ZGODA_REGULAMINU` | pusty (wyłączony) | `1` — rejestracja wymaga zaznaczenia akceptacji regulaminu i zapisuje ją w rejestrze zgód (`portal_zgody`). Włączać dopiero po akceptacji brzmienia (`docs/zgodnosc/PROJEKT-1.4.md`) i **po wydaniu interfejsu z polem** — okno aplikacji z pamięci podręcznej ze starym formularzem dostałoby odmowę 422 |
 | `NEXUS_PORTAL_LOGIN_PROBY_15MIN` | `8` | Limit nieudanych logowań i rejestracji z jednego IP |
 | `NEXUS_PORTAL_RESET_PROBY_15MIN` | `5` | Limit prób odzyskiwania hasła i potwierdzania adresu z jednego IP |
 | `NEXUS_PORTAL_KONTAKT_PROBY_15MIN` | `5` | Limit zgłoszeń z formularza kontaktowego z jednego IP |
@@ -416,6 +417,15 @@ Kroki wdrożeniowe:
 odzyskiwanie hasła w jednej karcie), ustawienie hasła z tokenu (`/portal/konto?token=…`),
 potwierdzenie adresu z tokenu (`/portal/konto?potwierdzenie=…`) i konto zalogowane (dane konta,
 zmiana hasła, wylogowanie, usunięcie konta).
+
+Widok gościa otwiera się od razu z `?widok=rejestracja` albo `?widok=odzyskiwanie`. Wezwania zakupu
+(cennik portalu, karty planów strony produktu) prowadzą przez `/zaloguj?widok=rejestracja` z `next`
+(adres powrotu, `/m/platnosci?plan=…`) i `z` (znacznik wezwania): gościa i konto próbne aplikacja
+przenosi na tę stronę z tymi samymi parametrami, zalogowanego klienta — od razu pod `next`.
+Odsyłacz „Załóż konto” na ekranie logowania podaje jako `next` adres, z którego klient przyszedł.
+Drogi buduje `frontend/src/rejestracja.ts`. Po rejestracji z `next` klient wraca pod ten adres bez
+drugiego logowania, bez `next` widzi kartę „Konto gotowe” z pierwszym zadaniem i wyborem planu.
+Zalogowany klient, który trafi tu z `next`, przechodzi od razu dalej.
 
 Potwierdzenie adresu ma pierwszeństwo przed pozostałymi stanami i nie wymaga niczego od klienta:
 token idzie na serwer od razu po otwarciu odsyłacza, a klient widzi wynik i przycisk „Przejdź do

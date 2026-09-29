@@ -22,4 +22,12 @@ from nexus.platnosci.model import (  # noqa: F401
 # Domyślne 1 jest poprawne wstecz: przed planem „Grupa” każda subskrypcja była jednoosobowa.
 COLUMNS: list[tuple[str, str, str, str]] = [
     ("platnosci_subskrypcje", "miejsca", "INTEGER NOT NULL DEFAULT 1", "INTEGER NOT NULL DEFAULT 1"),
+    # Ponawianie zdarzeń webhooka z idempotencją skutków: czas ostatniego zastosowanego zdarzenia
+    # subskrypcji, liczba prób i stan sprzed pierwszej próby, obiekt Stripe przydziału w księdze
+    # (indeks unikalny zakłada ``nexus-cli schemat --indeksy``). Puste w wierszach sprzed zmiany.
+    ("platnosci_subskrypcje", "zdarzenie_at", "TIMESTAMP WITH TIME ZONE", "DATETIME"),
+    ("platnosci_zdarzenia", "proby", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
+    ("platnosci_zdarzenia", "podjete_at", "TIMESTAMP WITH TIME ZONE", "DATETIME"),
+    ("platnosci_zdarzenia", "stan_przed", "JSONB", "JSON"),
+    ("platnosci_kredyty_ruchy", "klucz_stripe", "VARCHAR(80)", "VARCHAR(80)"),
 ]

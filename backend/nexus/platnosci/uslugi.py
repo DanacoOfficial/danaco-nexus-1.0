@@ -555,10 +555,20 @@ def _miejsca_subskrypcji(dane: dict[str, Any], ceny_miejsc: set[str] | None = No
 
 
 async def zapisz_subskrypcje(
-    database: Database, ustawienia: UstawieniaPlatnosci, uzytkownik: str, dane: dict[str, Any]
+    database: Database,
+    ustawienia: UstawieniaPlatnosci,
+    uzytkownik: str,
+    dane: dict[str, Any],
+    zdarzenie_at: datetime | None = None,
 ) -> Subskrypcja:
-    """Przepisuje stan subskrypcji Stripe do bazy (plan rozpoznany po cenie)."""
+    """Przepisuje stan subskrypcji Stripe do bazy (plan rozpoznany po cenie).
+
+    ``zdarzenie_at`` — czas zdarzenia webhooka, z którego pochodzi stan; starsze zdarzenie
+    nie nadpisze potem tego stanu (``zdarzenia._starsze_niz_zastosowane``).
+    """
     rekord = await subskrypcja_uzytkownika(database, uzytkownik)
+    if zdarzenie_at is not None and (rekord.zdarzenie_at is None or zdarzenie_at > rekord.zdarzenie_at):
+        rekord.zdarzenie_at = zdarzenie_at
     rekord.stripe_subscription_id = _identyfikator(dane)
     klient_id = _identyfikator(dane.get("customer"))
     if klient_id:

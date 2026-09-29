@@ -258,6 +258,8 @@ def test_zbuduj_nie_zabiera_plikow_env_w_obu_ukladach(repo: Path, tmp_path: Path
     assert not list(wydanie.rglob("*.env"))
     assert not (wydanie / ".venv").exists()
     assert (repo / "wydania" / ".bramka.lock").exists()
+    # Poza gitem źródło wydania jest nieznane — i wydanie mówi to wprost.
+    assert "na-origin-main=nieznane" in (wydanie / "WYDANIE-ZRODLO").read_text(encoding="utf-8")
 
     # Układ ns341156: wersja w aplikacja/wersje z własnym .venv, blokada poza magazynem.
     aplikacja = _aplikacja(tmp_path, [])
@@ -280,6 +282,117 @@ def test_zbuduj_nie_zabiera_plikow_env_w_obu_ukladach(repo: Path, tmp_path: Path
     # Z bramką układ ns341156 wymaga PATH usług — przerywa od razu, zanim ruszy pytest.
     wynik = _uruchom(repo, env, "zbuduj.sh", kod=2)
     assert "NEXUS_PATH_USLUGI" in wynik.stderr
+
+
+def _git(katalog: Path, env: dict[str, str], *argumenty: str) -> str:
+    wynik = subprocess.run(
+        ["git", "-C", str(katalog), *argumenty], capture_output=True, text=True, env=env, check=False
+    )
+    assert wynik.returncode == 0, (argumenty, wynik.stdout, wynik.stderr)
+    return wynik.stdout.strip()
+
+
+def _srodowisko_git(tmp_path: Path, aplikacja: Path | None) -> dict[str, str]:
+    """Środowisko z atrapami i gitem odciętym od konfiguracji konta (tożsamość, haki, podpisy)."""
+    env = _srodowisko(tmp_path, aplikacja)
+    env.pop("DZIENNIKI_WYDAN", None)
+    env.update(
+        GIT_CONFIG_NOSYSTEM="1",
+        GIT_CONFIG_GLOBAL=os.devnull,
+        GIT_AUTHOR_NAME="Test",
+        GIT_AUTHOR_EMAIL="test@example.com",
+        GIT_COMMITTER_NAME="Test",
+        GIT_COMMITTER_EMAIL="test@example.com",
+    )
+    return env
+
+
+def _repozytorium_z_origin(repo: Path, tmp_path: Path, env: dict[str, str]) -> str:
+    """Zamienia atrapę w repozytorium git z „origin/main” (lokalny klon bez sieci).
+
+    Zwraca skrót origin/main. Drzewo główne stoi potem na gałęzi `praca` z commitem,
+    którego origin nie ma — tak jak drzewo wspólne na serwerze.
+    """
+    _szkielet(repo)
+    (repo / ".gitignore").write_text(
+        ".venv/\nnode_modules/\n/marka/\n.logs/\n.tmp/\n/wydania/\n*.env\ndist/\n", encoding="utf-8"
+    )
+    (repo / "frontend" / "node_modules").mkdir()
+    _git(repo, env, "init", "-q", "-b", "main")
+    _git(repo, env, "add", "-A")
+    _git(repo, env, "commit", "-q", "-m", "stan wyjściowy")
+    origin = tmp_path / "origin.git"
+    subprocess.run(["git", "clone", "-q", "--bare", str(repo), str(origin)], env=env, check=True)
+    _git(repo, env, "remote", "add", "origin", str(origin))
+    _git(repo, env, "fetch", "-q", "origin")
+    _git(repo, env, "switch", "-q", "-c", "praca")
+    (repo / "backend" / "nexus" / "__init__.py").write_text("zmiana spoza main\n", encoding="utf-8")
+    _git(repo, env, "commit", "-q", "-am", "praca spoza main")
+    return _git(repo, env, "rev-parse", "origin/main")
+
+
+def _zrodlo(wersja: Path) -> dict[str, str]:
+    tekst = (wersja / "WYDANIE-ZRODLO").read_text(encoding="utf-8")
+    return dict(wiersz.split("=", 1) for wiersz in tekst.splitlines())
+
+
+def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path) -> None:
+    """Z10: wydanie z origin/main w czystej kopii; źródło każdej wersji zapisane w niej samej."""
+    aplikacja = _aplikacja(tmp_path, [])
+    env = _srodowisko_git(tmp_path, aplikacja)
+    origin_main = _repozytorium_z_origin(repo, tmp_path, env)
+
+    # Budowa w drzewie głównym na gałęzi spoza origin/main: przechodzi, ale ostrzega i zapisuje stan.
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki")
+    znacznik = wynik.stdout.strip().splitlines()[-1]
+    zrodlo = _zrodlo(aplikacja / "wersje" / znacznik)
+    assert zrodlo["na-origin-main"] == "nie"
+    assert zrodlo["commit"] == _git(repo, env, "rev-parse", "HEAD")
+    assert zrodlo["origin/main"] == origin_main
+    assert zrodlo["galezie-zdalne"] == "-"
+    assert "UWAGA: commit spoza origin/main" in wynik.stderr
+
+    # Kopia z origin/main: odłączony HEAD, podpięte .venv, node_modules i pakiety marki.
+    kopia = Path(_uruchom(repo, env, "kopia-budowy.sh").stdout.strip().splitlines()[-1])
+    assert kopia.parent == (repo / ".tmp").resolve()
+    assert _git(kopia, env, "rev-parse", "HEAD") == origin_main
+    for sciezka in (".venv", "frontend/node_modules", "marka"):
+        assert (kopia / sciezka).is_symlink()
+        assert (kopia / sciezka).resolve() == (repo / sciezka).resolve()
+    # Druga kopia tego samego commita w tym samym miejscu — odmowa zamiast nadpisania.
+    _uruchom(repo, env, "kopia-budowy.sh", "--bez-pobrania", kod=1)
+
+    # Budowa z kopii: wydanie z origin/main, dziennik i blokada w drzewie głównym.
+    wynik = subprocess.run(
+        ["bash", str(kopia / "deploy" / "wydania" / "zbuduj.sh"), "--bez-bramki"],
+        capture_output=True, text=True, env=env, cwd=kopia, timeout=120, check=False,
+    )
+    assert wynik.returncode == 0, wynik.stderr
+    znacznik = wynik.stdout.strip().splitlines()[-1]
+    zrodlo = _zrodlo(aplikacja / "wersje" / znacznik)
+    assert zrodlo == {
+        "commit": origin_main,
+        "origin/main": origin_main,
+        "na-origin-main": "tak",
+        "galezie-zdalne": "origin/main",
+        "drzewo": "czyste",
+    }
+    assert "UWAGA" not in wynik.stderr
+    assert (repo / ".logs" / f"wydanie-{znacznik}.log").is_file()
+    assert (repo / ".logs" / ".bramka.lock").exists()
+    assert not (kopia / ".logs").exists()
+
+    # Usuwanie: nie drzewo główne i nie kopia z gałęzią; kopia do budowy znika, cele dowiązań zostają.
+    _uruchom(repo, env, "kopia-budowy.sh", "--usun", str(repo), kod=1)
+    z_galezia = tmp_path / "z-galezia"
+    _git(repo, env, "worktree", "add", "-q", "-b", "cudza", str(z_galezia), "origin/main")
+    _uruchom(repo, env, "kopia-budowy.sh", "--usun", str(z_galezia), kod=1)
+    assert z_galezia.is_dir()
+    _uruchom(repo, env, "kopia-budowy.sh", "--usun", str(kopia))
+    assert not kopia.exists()
+    assert (repo / "marka" / "landing" / "ladowanie" / "ladowanie.js").is_file()
+    assert (repo / ".venv" / "bin" / "python").is_file()
+    assert str(kopia) not in _git(repo, env, "worktree", "list")
 
 
 def test_diagnostyka_liczy_wersje_z_ustawienia(tmp_path: Path) -> None:

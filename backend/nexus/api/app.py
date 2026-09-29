@@ -222,7 +222,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.database = database
         app.state.storage = FileStorage(settings.files_dir)
         app.state.login_throttle = auth.LoginThrottle(settings.login_attempts_per_15_min)
-        app.state.goscie = auth.LimitKontGoscia(settings.goscie_na_adres)
+        app.state.goscie = auth.LicznikKontGoscia(
+            settings.goscie_na_adres,
+            settings.redis_url,
+            etap=auth.etap_licznika(settings),
+            sol=settings.sol_gosci,
+        )
         app.state.events = EventBus(settings.redis_url)
         app.state.voice = VoiceEngine(settings)
         if settings.voice_warm_up:

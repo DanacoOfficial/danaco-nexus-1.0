@@ -1,4 +1,5 @@
-# WDROŻONY 28.09.2026 23:12 UTC (Z31; kopia sprzed zmiany: /danaco/nexus/aplikacja/kopie-caddy-20260928-z31/). Etap 4 planu rozdziału:
+# COFNIĘTY 29.09.2026 00:17 UTC na polecenie właściciela (nowa witryna miała ok. 1/3 treści dawnej strony — przed ponownym
+# wdrożeniem wymagana zgodność treści z portalem aplikacji). Wdrożony był 28.09.2026 23:12 UTC. Etap 4 planu rozdziału:
 # domena główna podaje witrynę statyczną, a ścieżki aplikacji nadal trafiają do aplikacji.
 # Zadania Z29 (pełna lista ścieżek aplikacji) i Z30 (plan cofnięcia) planu wdrożenia SEO.
 #

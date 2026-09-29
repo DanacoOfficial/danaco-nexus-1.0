@@ -1,0 +1,56 @@
+"""Kontrola „limit czasu zadania”: wartość w konfiguracji etapu zgodna z decyzją zapisaną w repozytorium.
+
+Limit przebiegu agenta (``NEXUS_RUN_TIMEOUT_MINUTES``) ma w kodzie wartość domyślną — dobę — a na
+serwerze bywa ustawiony w ``nexus.env`` inaczej. Sama różnica nie jest błędem, ale bez zapisu decyzji
+nie wiadomo, czy to wybór, czy pozostałość; a od limitu zależą obietnice planów (zadania trwające
+dobę) i krótsze limity kont próbnych. Decyzję zapisuje się w pliku wartości serwera
+(``deploy/serwer/wartosci-<serwer>.env``, ``LIMIT_CZASU_ZADANIA_MIN``).
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from nexus.kontrole import LEKKA, Check, kontrola
+
+if TYPE_CHECKING:
+    from nexus.config import Settings
+
+NAZWA = "limit czasu zadania"
+KLUCZ = "LIMIT_CZASU_ZADANIA_MIN"
+#: Pliki wartości serwera w kodzie wersji: <korzeń>/deploy/serwer (moduł: <korzeń>/backend/nexus/kontrole).
+KATALOG_WARTOSCI = Path(__file__).resolve().parents[3] / "deploy" / "serwer"
+_WPIS = re.compile(rf"^{KLUCZ}=(\d*)\s*$", re.MULTILINE)
+
+
+def decyzja(katalog: Path = KATALOG_WARTOSCI) -> int | None:
+    """Limit w minutach zapisany w pliku wartości serwera; ``None``, gdy zapisu nie ma albo jest pusty."""
+    for plik in sorted(katalog.glob("wartosci-*.env")):
+        wpis = _WPIS.search(plik.read_text(encoding="utf-8"))
+        if wpis and wpis.group(1):
+            return int(wpis.group(1))
+    return None
+
+
+@kontrola(LEKKA, kolejnosc=34)
+def sprawdz(settings: Settings, katalog: Path = KATALOG_WARTOSCI) -> Check:
+    from nexus.config import Settings as Ustawienia
+
+    minuty = settings.run_timeout_minutes
+    domyslny = Ustawienia.model_fields["run_timeout_minutes"].default
+    opis = f"{minuty} min (tryb badawczy {max(minuty, settings.run_timeout_research_minutes)} min)"
+    zapisany = decyzja(katalog)
+    if zapisany is None:
+        if minuty == domyslny:
+            return Check(NAZWA, True, f"{opis} — wartość domyślna")
+        return Check(
+            NAZWA,
+            True,
+            f"{opis} — inny niż domyślny ({domyslny} min), a decyzji nie zapisano ({KLUCZ} w deploy/serwer)",
+            ostrzezenie=True,
+        )
+    if zapisany == minuty:
+        return Check(NAZWA, True, f"{opis} — zgodny z decyzją")
+    return Check(NAZWA, True, f"{opis} — decyzja w deploy/serwer: {zapisany} min", ostrzezenie=True)

@@ -37,6 +37,7 @@ from nexus.models.portal import (
     PortalSession,
     PortalUser,
 )
+from nexus.models.zgody import PortalZgoda
 from nexus.portal.tresc import BladTresci, sprawdz_adres_poczty
 
 COOKIE_NAME = "nexus_portal"
@@ -365,12 +366,13 @@ async def potwierdz_adres(session: AsyncSession, token: str) -> PortalUser:
 
 
 async def usun_konto(session: AsyncSession, user: PortalUser) -> None:
-    """Usuwa konto klienta wraz z sesjami i tokenami (operacja nieodwracalna)."""
+    """Usuwa konto klienta wraz z sesjami, tokenami i zgodami (operacja nieodwracalna)."""
     await session.execute(delete(PortalSession).where(PortalSession.user_id == user.id))
     await session.execute(delete(PortalPasswordReset).where(PortalPasswordReset.user_id == user.id))
     await session.execute(
         delete(PortalEmailConfirmation).where(PortalEmailConfirmation.user_id == user.id)
     )
+    await session.execute(delete(PortalZgoda).where(PortalZgoda.user_id == user.id))
     await session.delete(user)
 
 

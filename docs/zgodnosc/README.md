@@ -8,7 +8,7 @@
 | **Twórca** | Dariusz Naharnowicz |
 | **Wersja** | etap 1B |
 | **Status** | Deweloperski |
-| **Data** | 2026-09-21 |
+| **Data** | 2026-09-28 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -44,6 +44,8 @@
 | Treść wszystkich trzech dokumentów | `frontend/src/portal/tresc-prawna.ts` | — |
 | Rejestr czynności przetwarzania | [REJESTR-CZYNNOSCI.md](REJESTR-CZYNNOSCI.md) | — |
 | Mapa danych w kodzie | [DANE-W-KODZIE.md](DANE-W-KODZIE.md) | — |
+| Umowy powierzenia i instrumenty przekazania poza EOG | [DPA.md](DPA.md) | — |
+| Projekt dokumentów w wersji 1.4 (do akceptacji) | [PROJEKT-1.4.md](PROJEKT-1.4.md), `frontend/src/portal/tresc-prawna-projekt.ts` | — |
 
 Treść jest oddzielona od układu tak samo jak w `frontend/src/portal/tresc.ts`: strona
 renderuje dane, redakcja zmienia wyłącznie `tresc-prawna.ts`. Każdy rozdział jest osobną
@@ -124,17 +126,17 @@ czytelnik miałby odróżnić obecną.
 
 | Sprawa | Dlaczego |
 |---|---|
-| Dane rejestrowe spółki: KRS, NIP, adres siedziby | pole `ADMINISTRATOR.daneRejestrowe` jest puste; ustawa o świadczeniu usług drogą elektroniczną wymaga podania danych usługodawcy |
-| Inspektor ochrony danych — czy wyznaczony | polityka nie twierdzi ani że jest, ani że go nie ma |
+| ~~Dane rejestrowe spółki: KRS, NIP, adres siedziby~~ **— przekazane 28.09.2026** | adres, KRS, NIP i REGON są w `ADMINISTRATOR.daneRejestrowe` i w `frontend/src/portal/sprzedawca.ts` (stopki, kontakt); zostaje oznaczenie sądu rejestrowego i kapitał zakładowy z odpisu KRS (art. 206 KSH w stopce poczty) |
+| Inspektor ochrony danych — czy wyznaczony | polityka nie twierdzi ani że jest, ani że go nie ma; decyzja D19 — [DPA.md, rozdz. 3](DPA.md#3-decyzje-właściciela-d19) |
 | Rodzaj konta Anthropic, na które zalogowany jest Claude Code CLI | od tego zależy, czy przekazane treści mogą posłużyć do rozwoju modeli; polityka odsyła dziś do warunków konta, zamiast rozstrzygać |
-| Umowa powierzenia przetwarzania z Anthropic, Google i ze Stripe | art. 28 RODO; bez niej rejestr czynności ma lukę |
+| Umowa powierzenia przetwarzania z Anthropic, Google, ze Stripe i z dostawcą serwera | art. 28 RODO; bez niej rejestr czynności ma lukę — stan i co zaakceptować: [DPA.md](DPA.md) |
 | Kwalifikacja dostawcy serwera poczty portalu | **stan na 21.09.2026: poczta portalu nie jest wysyłana** — `NEXUS_PORTAL_MAIL_NADAWCA` nie jest ustawione, więc wiadomości trafiają do dziennika aplikacji, a nie do żadnego dostawcy. Sprawa staje się aktualna dopiero po włączeniu wysyłki SMTP. Polityka (rozdz. 6) i rejestr (rozdz. 3) opisują dostawcę zgodnie jako odbiorcę technicznego. Jeżeli dostawca przechowuje wiadomości portalu na zlecenie Danaco, potrzebna jest umowa z art. 28 RODO i zmiana obu dokumentów |
 | Czy rozmowa głosowa ma iść przez Google Cloud | dziś rozstrzyga o tym obecność pliku `dane/app/google-api-key`, a nie osobne ustawienie produktu; przy kluczu nagranie głosu trafia do Google przy każdej wypowiedzi (CZ-11) |
 | Instrument przekazania poza EOG | rozdz. 7 polityki wskazuje rozdział V RODO ogólnie, bo konkretny instrument wynika z umowy |
 | **Polityka opisuje pokaz bez konta, do którego nie ma wejścia** | polityka i rejestr wymieniają „Pokaz bez konta” (sesja gościa, adres IP, pliki wgrane na pokaz) jako czynność przetwarzania, a interfejs pokazu nie istnieje: `/wyprobuj` zakłada konto próbne i wpuszcza do pełnej aplikacji, zaplecze `/api/demo/*` nie jest z niczego wywoływane. Do rozstrzygnięcia razem z losem tego zaplecza: albo wraca interfejs, albo znika opis |
-| **Polityka prywatności milczy o rozpoznawaniu twarzy** | `frontend/src/portal/tresc-prawna.ts` wymienia kategorie danych (konto, sesje, rozmowy, pliki, kredyty, pokaz…), ale **ani razu nie pada w niej słowo „twarz” ani „biometr”**, choć narzędzie `find_faces` liczy 512-wymiarowe wektory cech twarzy z wgranych zdjęć (CZ-14). Zasada nadrzędna tego pakietu mówi, że każda kategoria danych ma mieć odpowiednik w polityce — tu jest odwrotnie: kategoria istnieje w kodzie, a nie ma jej w dokumencie. Do rozstrzygnięcia razem z podstawą przetwarzania (art. 9 RODO). Ta sama luka dotyczy **zaproszeń do grupy**: tabela `grupy_zaproszenia` trzyma adres e-mail osoby zapraszanej, także takiej, która nie ma konta — polityka opisuje plan Grupa (regulamin, pkt 3), ale nie mówi, że przetwarzamy dane osoby trzeciej |
+| **Polityka prywatności milczy o przetwarzaniu wizerunku** | `frontend/src/portal/tresc-prawna.ts` wymienia kategorie danych (konto, sesje, rozmowy, pliki, kredyty, pokaz…), ale **ani razu nie pada w niej słowo „twarz” ani „biometr”**, choć agent uruchamia na serwerze programy przetwarzające twarze na zdjęciach i nagraniach (CZ-14; do 28.09.2026 było to osobne narzędzie agenta liczące wektory cech twarzy). Zasada nadrzędna tego pakietu mówi, że każda kategoria danych ma mieć odpowiednik w polityce — tu jest odwrotnie: kategoria istnieje w kodzie, a nie ma jej w dokumencie. Do rozstrzygnięcia razem z podstawą przetwarzania (art. 9 RODO). Ta sama luka dotyczy **zaproszeń do grupy**: tabela `grupy_zaproszenia` trzyma adres e-mail osoby zapraszanej, także takiej, która nie ma konta — polityka opisuje plan Grupa (regulamin, pkt 3), ale nie mówi, że przetwarzamy dane osoby trzeciej |
 | **Polityka milczy o tym, że dodatek czyta strony** | rozszerzenie ma `host_permissions: ["<all_urls>"]` i na polecenie użytkownika odczytuje tytuł, adres i treść odwiedzanej strony (do 24 000 znaków), po czym wysyła je do rozmowy i do modelu (`extension/src/tresc/index.ts:35-37`, `ekstraktor.ts`). W polityce rozszerzenie pada raz, przy kluczach urządzeń — o czytaniu stron nie ma ani słowa. Gotowy tekst: rozdz. 6.3 |
-| **Licencja modeli rozpoznawania twarzy** | modele InsightFace (`find_faces`, CZ-14) mają licencję wyłącznie niekomercyjną. Warunek „dopóki produkt nie jest sprzedawany” przestał obowiązywać 21.09.2026 — sprzedaż jest włączona. **Rozstrzygnięcie właściciela z 21.09.2026:** sprzedaż działa na czas testów (testerzy robią zakupy testowe), funkcja zostaje w rejestrze, ryzyko przyjęte świadomie; zapis `NEXUS_LICENCJE_PRZYJETE=find_faces` gasi czerwone światło w diagnostyce, która nadal wypisuje, czego decyzja dotyczy. **Sprawa zostaje otwarta**: przed sprzedażą poza gronem testerów potrzebny jest model komercyjny, zgoda autorów albo wyłączenie funkcji |
+| **Licencje modeli twarzy** | część modeli programów twarzy (CZ-14) ma licencje wyłącznie niekomercyjne, a sprzedaż jest włączona od 21.09.2026. **Rozstrzygnięcie właściciela z 21.09.2026:** sprzedaż działa na czas testów, ryzyko przyjęte świadomie. 28.09.2026 osobne narzędzie rozpoznawania twarzy zniknęło z rejestru narzędzi agenta (be41518), a techniczną blokadę modeli niekomercyjnych dla kont klientów (Z25) właściciel wykreślił z planu napraw — zapis tej sprawy w `NEXUS_LICENCJE_PRZYJETE` dotyczy narzędzia, którego już nie ma. **Sprawa zostaje otwarta** razem z decyzją D18 (czy wizerunek zostaje dostępny klientom) |
 | **Polityka i rejestr milczały o SMS-ach z telefonu** | aplikacja Android ma funkcję „Szkice odpowiedzi na SMS”: po włączeniu i nadaniu `READ_SMS` odczytuje ostatnie wiadomości i **wysyła wybrany wątek na serwer** jako nową rozmowę (`sms/SmsActivity.kt:142-143`). Treść SMS-a to dane osobowe nadawcy, który z Danaco umowy nie zawierał. Dopisane 21.09.2026: **CZ-16** w rejestrze, gotowy tekst w rozdz. 6.3a |
 | **Polityka i rejestr milczały o zawartości ekranu telefonu** | języczek przy krawędzi otwiera panel Nexusa nad dowolną aplikacją; przycisk „ekran” wysyła zrzut (`MediaProjection`) i/lub tekst odczytany przez usługę dostępności (`overlay/EdgeTabService.kt`). To najszersza kategoria danych w produkcie — na ekranie może być wszystko. Dopisane 21.09.2026: **CZ-17**, gotowy tekst w rozdz. 6.3b |
 | ~~Rola administratora wobec danych osób trzecich~~ **— rozstrzygnięte 21.09.2026** | administratorem jest **użytkownik**, Danaco jest podmiotem przetwarzającym. Zostaje do zrobienia: wzór umowy powierzenia dla klientów biznesowych, akapity polityki (teksty gotowe w rozdz. 6.1–6.3b) i decyzja produktowa, czy przy włączaniu każdej z czterech funkcji ma stanąć jedno zdanie o tym, że to użytkownik odpowiada za podstawę wobec osoby trzeciej. Szczegóły i skutki: rozdz. 6.3c |
@@ -152,25 +154,26 @@ Cztery z nich stawiają przy tym **jedno wspólne pytanie** o rolę administrato
 danych osób trzecich — opisane osobno w §6.3c. Warto zacząć od niego, bo rozstrzyga
 brzmienie pozostałych.
 **Do polityki nie został wpisany** — dokument prawny zmienia się z podpisem właściciela,
-nie decyzją wykonawcy.
+nie decyzją wykonawcy. **Stan 28.09.2026:** teksty z 6.2–6.3c (z opisem wizerunku zamiast
+usuniętego narzędzia rozpoznawania twarzy) są w projekcie wersji 1.4 — [PROJEKT-1.4.md](PROJEKT-1.4.md),
+do akceptacji prawnika i właściciela.
 
 ### 6.1 Dwa wiersze do tabeli „3. Jakie dane zbieramy”
 
+Wiersz o twarzach opisywał narzędzie rozpoznawania twarzy, które 28.09.2026 zniknęło z rejestru
+narzędzi agenta (be41518). Brzmienie według stanu obecnego — wizerunek przetwarzany programami
+serwera — jest w projekcie 1.4 ([PROJEKT-1.4.md](PROJEKT-1.4.md), zmiany 11 i 12). Zostaje wiersz
+o zaproszeniach:
+
 ```
-| Rozpoznawanie twarzy | położenie twarzy na zdjęciu oraz liczbowa reprezentacja jej cech (wektor 512 wymiarów), a przy grupowaniu — przypisanie twarzy z różnych zdjęć do tej samej osoby; wynik zapisujemy jako plik w Twojej przestrzeni | zlecenie zadania „znajdź twarze” albo „pogrupuj zdjęcia po osobach” na Twoich zdjęciach |
 | Zaproszenia do grupy | adres poczty osoby zapraszanej, skrót tokenu zaproszenia, kto zaprosił, data wygaśnięcia i przyjęcia | zaproszenie wysłane przez założyciela grupy — także do osoby, która nie ma jeszcze konta |
 ```
 
 ### 6.2 Akapit pod tabelą
 
-```
-Wektory cech twarzy są danymi biometrycznymi w rozumieniu art. 4 pkt 14 RODO, a ich
-przetwarzanie w celu identyfikacji osoby podlega art. 9. Nexus liczy je wyłącznie na
-zdjęciach, które sam wgrasz, i wyłącznie na Twoje zlecenie; wynik trafia do Twojej
-przestrzeni jako plik i nie jest porównywany z żadną bazą poza Twoimi zdjęciami. Jeżeli
-na zdjęciach są inne osoby, to Ty decydujesz o tym przetwarzaniu i Ciebie dotyczy obowiązek
-posiadania podstawy prawnej wobec nich. Plik z wynikiem usuwasz tak jak każdy inny plik.
+Akapit o twarzach — w projekcie 1.4 w brzmieniu dla programów serwera (akapit „Wizerunek”).
 
+```
 Adres poczty osoby, którą zapraszasz do grupy, przetwarzamy po to, żeby doręczyć jej
 zaproszenie i powiązać przyjęcie z właściwą grupą. Zaproszenie wygasa, a niewykorzystane
 usuwamy razem z grupą.
@@ -235,7 +238,7 @@ musiałby dołożyć wyłącznik per adres.
 
 Do rozstrzygnięcia razem z tym wpisem: czy strony, na których użytkownik pracuje dodatkiem,
 mogą zawierać dane osób trzecich (zwykle tak) i co z tego wynika dla podstawy przetwarzania —
-tak samo jak przy zdjęciach w `find_faces`.
+tak samo jak przy zdjęciach przetwarzanych programami twarzy.
 
 ### 6.3a Czwarta luka, znaleziona 21.09.2026: treść SMS-ów z aplikacji Android
 
@@ -264,7 +267,7 @@ Gotowy akapit pod tabelą:
 > w wątku są też słowa drugiej strony — wysyłasz wtedy również cudzą wiadomość.
 
 Do rozstrzygnięcia razem z tym wpisem — i jest to **ta sama sprawa co przy zdjęciach
-z `find_faces` i przy stronach z dodatku**: nadawca SMS-a nie zawarł z Danaco żadnej umowy
+przetwarzanych programami twarzy i przy stronach z dodatku**: nadawca SMS-a nie zawarł z Danaco żadnej umowy
 i o niczym nie wie, a jego wiadomość bywa danymi szczególnej kategorii (art. 9 RODO) —
 wystarczy SMS z przychodni albo z banku. Trzy funkcje, jedno pytanie: kto jest
 administratorem danych osób trzecich, które użytkownik sam wnosi do Nexusa.
@@ -303,7 +306,7 @@ sprowadzały się do jednej:
 
 | Funkcja | Czyje dane użytkownik wnosi |
 |---|---|
-| `find_faces` (CZ-14) | twarze osób widocznych na jego zdjęciach |
+| programy twarzy (CZ-14) | twarze osób widocznych na jego zdjęciach i nagraniach |
 | dodatek do przeglądarki (6.3) | treść stron, które ogląda — w tym cudze profile i wiadomości |
 | szkice odpowiedzi na SMS (CZ-16, 6.3a) | wiadomości od nadawców, którzy o Nexusie nie wiedzą |
 | zawartość ekranu telefonu (CZ-17, 6.3b) | cokolwiek akurat widać, łącznie z cudzą korespondencją |
@@ -346,14 +349,12 @@ funkcję — jednym zdaniem, raz, a nie w regulaminie.
 
 - **Podstawa prawna z art. 9** dla biometrii: zgoda (art. 9 ust. 2 lit. a) czy uznanie,
   że administratorem tego przetwarzania jest wyłącznie użytkownik, a Nexus jest tu
-  podmiotem przetwarzającym. Od tego zależy, czy przed pierwszym użyciem `find_faces`
+  podmiotem przetwarzającym. Od tego zależy, czy przed pierwszym użyciem programów twarzy
   ma stanąć pytanie o zgodę.
-- **Licencja modeli InsightFace** (rozdz. 5) — bez jej rozstrzygnięcia opis w polityce
+- **Licencje modeli twarzy** (rozdz. 5) — bez jej rozstrzygnięcia opis w polityce
   i tak dotyczyłby funkcji, której nie wolno sprzedawać.
-Rejestru czynności to **nie** dotyczy: CZ-14 opisuje już i kategorie danych
-(„położenie twarzy w kadrze, 512-wymiarowe wektory cech, przypisanie zdjęć do grup”),
-i nierozstrzygniętą podstawę z art. 9. Luka jest wyłącznie po stronie dokumentu, który
-czyta klient.
+Rejestr czynności opisuje stan z 28.09.2026 w CZ-14 (wizerunek przetwarzany programami serwera),
+a podstawa z art. 9 czeka tam na decyzję właściciela (D18).
 
 ---
 

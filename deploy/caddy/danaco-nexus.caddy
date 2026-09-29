@@ -24,6 +24,9 @@
 
 danaco-nexus.pl {
 	import danaco-nexus-naglowki
+	# Ekrany za logowaniem, pobieranie i API poza indeksem; strona produktu („/”) indeksowana.
+	@zamkniete path /api/* /zaloguj* /c/* /m/* /pobierz/* /share-target
+	header @zamkniete X-Robots-Tag "noindex, nofollow"
 	encode zstd gzip
 	request_body {
 		max_size 2GB
@@ -35,54 +38,39 @@ danaco-nexus.pl {
 			roll_keep_for 720h
 		}
 	}
-
-	# Ścieżki aplikacji (Z29): konto, logowanie, API, interfejs aplikacji i jego zasoby, PWA,
-	# pobieranie, strony klientów (/s/* — decyzja otwarta planu rozdziału; do niej zostają
-	# w aplikacji). Poza indeksem jak dziś. /start należy do witryny (301 na /nexus z jej mapy).
-	@aplikacja path /api/* /zaloguj* /wyprobuj* /czat* /c/* /m/* /pobierz/* /share-target /portal/konto* /portal/panel* /portal/admin* /portal/szukaj* /portal/s /portal/s/* /s/* /assets/* /screenshots/* /sw.js /workbox-* /manifest.webmanifest /og.png /icons/* /marka/e-mail/*
-	@panel {
-		path /
-		query widok=panel
-	}
-	@zamkniete path /api/* /zaloguj* /c/* /m/* /pobierz/* /share-target /portal/konto* /portal/panel* /portal/admin* /portal/szukaj* /s/*
-	header @zamkniete X-Robots-Tag "noindex, nofollow"
-
-	# Obrazy i kroje wiadomości e-mail — jak dziś (wersjonowane, CORS dla klientów poczty).
+	# Obrazy i kroje wiadomości e-mail: katalog wersjonowany (v1, v2…), więc treść pod adresem
+	# się nie zmienia; kroje czytają też klienci poczty w przeglądarce, stąd CORS. „defer”, bo
+	# aplikacja podaje dla materiałów krótszy Cache-Control, który inaczej by wygrał.
 	@marka_email path /marka/e-mail/*
 	header @marka_email {
 		Cache-Control "public, max-age=31536000, immutable"
 		Access-Control-Allow-Origin "*"
 		defer
 	}
-
+	# Klucz IndexNow (Bing, Yandex, Seznam): zgłaszanie zmienionych adresów bez konta w Bing Webmaster
+	# Tools (deploy/seo/README.md, Z1). Klucz jest jawny z założenia — potwierdza tylko własność domeny.
+	respond /36c2901183302bd2084a3bc50df7f324.txt 200 {
+		body "36c2901183302bd2084a3bc50df7f324"
+	}
+	# Krótkie przejście z domeny głównej do chmury (sesja przechodzi dzięki SSO).
 	redir /cloud https://cloud.danaco-nexus.pl/ 302
+	# Adresy witryny z przełączenia Z31 (28.09 23:12 – 29.09 00:17, cofnięte): przez godzinę były w mapie
+	# i IndexNow; bez przekierowań aplikacja podaje pod nimi stronę główną (miękkie duplikaty).
+	redir /nexus /{?query} 301
+	redir /cennik /portal/cennik{?query} 301
+	redir /zastosowania /portal/zastosowania{?query} 301
+	redir /kontakt /portal/kontakt{?query} 301
+	redir /prywatnosc /portal/prywatnosc{?query} 301
+	redir /regulamin /portal/regulamin{?query} 301
+	redir /cookies /portal/cookies{?query} 301
 	redir /chmura https://cloud.danaco-nexus.pl/ 302
-
-	# Klucz IndexNow (SEO Z1). Ten sam plik jest w wersji witryny (public/); handle przed witryną
-	# zostaje, żeby klucz przeżył każdą zmianę wersji witryny.
-	handle /36c2901183302bd2084a3bc50df7f324.txt {
-		respond "36c2901183302bd2084a3bc50df7f324" 200
-	}
-	handle @aplikacja {
-		reverse_proxy 127.0.0.1:8930 {
-			flush_interval -1
-			transport http {
-				read_timeout 30m
-				write_timeout 30m
-			}
+	reverse_proxy 127.0.0.1:8930 {
+		# Strumień zdarzeń zadań (SSE) wymaga natychmiastowego przekazywania danych.
+		flush_interval -1
+		transport http {
+			read_timeout 30m
+			write_timeout 30m
 		}
-	}
-	handle @panel {
-		reverse_proxy 127.0.0.1:8930
-	}
-
-	# Witryna: wersja produkcyjna przez dowiązanie (wydania witryny przestawiają je bez przeładowania
-	# Caddy; nowa mapa przekierowań wymaga przeładowania — patrz witryna.szablon.caddy). Ostatni
-	# handle bez dopasowania: nagłówki, przekierowania i strona błędu witryny dotyczą tylko jej stron.
-	# Z30: przekierowania 301 witryny mają „Cache-Control: no-cache” (@strony w szablonie), więc
-	# cofnięcie działa od razu, bez czekania na pamięć przeglądarek.
-	handle {
-		import /danaco/nexus/witryna/produkcja/biezaca/caddy/witryna.caddy /danaco/nexus/witryna/produkcja/biezaca/strona
 	}
 }
 
@@ -159,12 +147,14 @@ api.danaco-nexus.pl {
 }
 
 www.danaco-nexus.pl {
+	header -Server
 	redir https://danaco-nexus.pl{uri} permanent
 }
 
 # http://www wprost na https://danaco-nexus.pl — bez tego bloku Caddy najpierw podnosił
 # http://www do https://www (308), a dopiero potem przekierowywał na domenę główną: dwa skoki.
 http://www.danaco-nexus.pl {
+	header -Server
 	redir https://danaco-nexus.pl{uri} permanent
 }
 
@@ -195,6 +185,12 @@ cloud.danaco-nexus.pl {
 			# Sekret, bez którego serwer chmury odrzuca X-Nexus-User (deploy/chmura/sso-sekret.caddy).
 			# Bez pliku nagłówek jest pusty, a Caddy zapisuje błąd odczytu przy każdym żądaniu.
 			header_up X-Nexus-Sekret {file./etc/danaco/chmura-sso-sekret}
+			# Sesja Nexusa (ciasteczko domeny danaco-nexus.pl) nie trafia do PHP chmury (Z19):
+			# forward_auth wyżej czyta ją z pierwotnego żądania, a samo nexus_session wycinamy.
+			# Pozostałe ciasteczka (oc_*, nexus_session_test) zostają; dwie ostatnie reguły sprzątają separatory.
+			header_up Cookie "(^|;)\s*nexus_session=[^;]*" "$1"
+			header_up Cookie ";\s*;" ";"
+			header_up Cookie "^[;\s]+|[;\s]+$" ""
 			# Duże pliki synchronizacji: bez buforowania i z długimi limitami czasu.
 			flush_interval -1
 			request_buffers 0

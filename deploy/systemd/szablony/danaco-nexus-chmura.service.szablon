@@ -1,6 +1,7 @@
 [Unit]
 Description=Danaco Nexus — chmura osobista Nextcloud (FrankenPHP, 127.0.0.1:8940)
 Documentation=file://@NEXUS_KOD@/README.md
+OnFailure=danaco-powiadom@%n.service
 After=network.target danaco-nexus-postgres.service
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@

@@ -3,6 +3,15 @@
 // Zasada: domyślnie zgoda. Bez niej przechodzi wyłącznie polecenie, w którym każde wywołanie
 // jest na białej liście, a składnia nie pozwala uruchomić niczego innego (wywołania metod,
 // operator &, przekierowania, podwyrażenia w napisach, zaciemnianie znakiem `).
+//
+// Odczyt treści plików (Get-Content, Select-String, Get-FileHash, Get-Item -Stream) bez zgody
+// tylko wtedy, gdy każda ścieżka jest dosłowna: bez napisu budowanego w poleceniu, zmiennej
+// pośredniej, potoku, symboli wieloznacznych, ścieżki sieciowej i dostawcy — i nie wskazuje
+// danych poufnych (isSensitivePath). Sama lista podłańcuchów poufnych przepuszczała
+// `Get-Content ($env:USERPROFILE + '\.s' + 'sh\id_' + 'rsa')` i profile przeglądarek pod
+// $env:APPDATA (audyt 28.09.2026, ustalenie 02/1).
+
+const { isSensitivePath } = require('./paths');
 
 const READ_ONLY_CMDLETS = new Set(
   [
@@ -140,7 +149,13 @@ function tokenize(source) {
   let i = 0;
   let start = 0;
   const push = (t, v, extra = {}) => tokens.push({ t, v, pos: start, ...extra });
+  // Koniec tokenu (`end`) to miejsce, w którym zaczyna się następny krok pętli: tokeny bez
+  // odstępu między sobą (`$env:USERPROFILE\.ssh`) są jednym argumentem polecenia.
+  const domknij = () => {
+    for (let k = tokens.length - 1; k >= 0 && tokens[k].end === undefined; k -= 1) tokens[k].end = i;
+  };
   while (i < src.length) {
+    domknij();
     start = i;
     const c = src[i];
     const next = src[i + 1];
@@ -156,6 +171,7 @@ function tokenize(source) {
       while (i < src.length && src[i] !== '\n') i += 1;
     } else if (c === '@' && (QUOTES_SINGLE.has(next) || QUOTES_DOUBLE.has(next))) {
       flags.add('herestring');
+      domknij();
       return { tokens, flags };
     } else if (QUOTES_SINGLE.has(c)) {
       let value = '';
@@ -173,7 +189,7 @@ function tokenize(source) {
         i += 1;
       }
       i += 1;
-      push('str', value, { callNext: src[i] === '.' });
+      push('str', value, { callNext: src[i] === '.', quote: 'single' });
     } else if (QUOTES_DOUBLE.has(c)) {
       let value = '';
       i += 1;
@@ -188,7 +204,7 @@ function tokenize(source) {
         i += 1;
       }
       i += 1;
-      push('str', value);
+      push('str', value, { quote: 'double' });
     } else if (c === '`') {
       flags.add('backtick');
       i += 2;
@@ -281,6 +297,7 @@ function tokenize(source) {
       push('word', word, { callNext: src[i] === '(' });
     }
   }
+  domknij();
   return { tokens, flags };
 }
 
@@ -295,6 +312,275 @@ function commandName(word) {
   const lower = word.toLowerCase();
   if (ALIASES[lower]) return ALIASES[lower];
   return lower.replace(/\.exe$/, '');
+}
+
+// --- Ścieżki w argumentach: odczyt treści plików i wyliczanie katalogów ---
+
+const PATH_PARAMS = ['path', 'literalpath', 'pspath', 'lp'];
+const COMMON_VALUE_PARAMS = [
+  'erroraction', 'ea', 'warningaction', 'wa', 'informationaction', 'infa', 'errorvariable', 'ev',
+  'warningvariable', 'wv', 'informationvariable', 'iv', 'outvariable', 'ov', 'outbuffer', 'ob',
+  'pipelinevariable', 'pv', 'progressaction', 'proga',
+];
+const COMMON_SWITCH_PARAMS = ['verbose', 'vb', 'debug', 'db'];
+
+// Polecenia czytające treść pliku: parametry pozycyjne w kolejności i parametry z wartością.
+// Parametr spoza tabeli oznacza zgodę — nie wiadomo, co wtedy trafi do ścieżki.
+const READERS = {
+  'get-content': {
+    positional: ['path'],
+    values: ['readcount', 'totalcount', 'first', 'head', 'tail', 'last', 'delimiter', 'filter', 'include',
+      'exclude', 'credential', 'encoding', 'stream'],
+    switches: ['force', 'raw', 'wait', 'asbytestream', 'usetransaction', 'usetx'],
+  },
+  'select-string': {
+    positional: ['pattern', 'path'],
+    values: ['pattern', 'inputobject', 'include', 'exclude', 'encoding', 'context', 'culture'],
+    switches: ['simplematch', 'casesensitive', 'quiet', 'list', 'allmatches', 'notmatch', 'raw', 'noemphasis'],
+  },
+  'get-filehash': { positional: ['path'], values: ['algorithm', 'inputstream'], switches: [] },
+};
+// Polecenia wyliczające pliki: ścieżka niesie nazwy, a w potoku — obiekty plików dla czytnika.
+const ENUMERATORS = {
+  'get-childitem': {
+    positional: ['path', 'filter'],
+    values: ['filter', 'include', 'exclude', 'depth', 'attributes', 'credential', 'stream'],
+    switches: ['recurse', 'force', 'name', 'directory', 'file', 'hidden', 'readonly', 'system', 'followsymlink',
+      'ad', 'af', 'ah', 'as', 'usetransaction', 'usetx'],
+  },
+  'get-item': {
+    positional: ['path'],
+    values: ['filter', 'include', 'exclude', 'credential', 'stream'],
+    switches: ['force', 'usetransaction', 'usetx'],
+  },
+  'resolve-path': { positional: ['path'], values: ['relativebasepath', 'credential'], switches: ['relative', 'force'] },
+  'get-itemproperty': {
+    positional: ['path', 'name'],
+    values: ['name', 'filter', 'include', 'exclude', 'credential'],
+    switches: ['usetransaction', 'usetx'],
+  },
+};
+// Czytnik za tymi poleceniami w potoku dostaje obiekty plików (Path, PSPath) — czyta pliki.
+const PATH_EMITTERS = new Set([...Object.keys(ENUMERATORS), 'select-string', 'get-filehash', 'get-acl']);
+
+// Znane zmienne rozwijane kanonicznie. Katalog domowy nie musi być prawdziwy: isSensitivePath
+// porównuje wzorce ścieżek (\.ssh\, \appdata\roaming\mozilla\…), a nie istnienie plików.
+const HOME = 'C:\\Users\\uzytkownik';
+const KNOWN_VARIABLES = new Map([
+  ['$env:userprofile', HOME],
+  ['${env:userprofile}', HOME],
+  ['$home', HOME],
+  ['$env:appdata', `${HOME}\\AppData\\Roaming`],
+  ['${env:appdata}', `${HOME}\\AppData\\Roaming`],
+  ['$env:localappdata', `${HOME}\\AppData\\Local`],
+  ['${env:localappdata}', `${HOME}\\AppData\\Local`],
+]);
+const KNOWN_IN_STRING = /^\$(\{env:(userprofile|appdata|localappdata)\}|env:(userprofile|appdata|localappdata)\b|home\b)/i;
+// Katalogi z danymi logowania i kluczami: symbol wieloznaczny, który może do nich trafić,
+// wymaga zgody także przy samym wyliczaniu nazw.
+const SENSITIVE_DIRS = [
+  '.ssh', '.gnupg', '.aws', '.azure', '.kube', '.docker', 'user data', 'mozilla', 'firefox', 'protect',
+  'vault', 'credentials', 'bitwarden', '1password', 'keepass', 'opera software', 'bravesoftware',
+];
+const OPENERS = new Set(['(', '{', '$(', '@(', '@{']);
+
+function resolveParameter(spec, raw) {
+  const kinds = [
+    [PATH_PARAMS, 'path'],
+    [[...spec.values, ...COMMON_VALUE_PARAMS], 'value'],
+    [[...spec.switches, ...COMMON_SWITCH_PARAMS], 'switch'],
+  ];
+  const exact = [];
+  const prefixed = [];
+  for (const [names, kind] of kinds) {
+    for (const name of names) {
+      if (name === raw) exact.push({ name, kind });
+      else if (raw && name.startsWith(raw)) prefixed.push({ name, kind });
+    }
+  }
+  if (exact.length) return exact[0];
+  // Skrót parametru działa w PowerShell tylko wtedy, gdy jest jednoznaczny.
+  return prefixed.length === 1 ? prefixed[0] : null;
+}
+
+// Argumenty polecenia do końca instrukcji. Tokeny bez odstępu między sobą to jeden argument;
+// nawias z zawartością to jeden argument; przecinek to kolejny element tej samej wartości.
+function argumentGroups(tokens, from) {
+  const groups = [];
+  let group = null;
+  let depth = 0;
+  for (let j = from; j < tokens.length; j += 1) {
+    const token = tokens[j];
+    const isOp = token.t === 'op';
+    if (depth === 0 && isOp && STATEMENT_END.has(token.v)) break;
+    if (depth === 0 && isOp && token.v === ',') {
+      groups.push({ comma: true, tokens: [] });
+      group = null;
+      continue;
+    }
+    const previous = tokens[j - 1];
+    const attached = depth > 0 || (group !== null && previous && previous.end === token.pos);
+    if (!attached) {
+      group = { tokens: [] };
+      groups.push(group);
+    }
+    group.tokens.push(token);
+    if (isOp && OPENERS.has(token.v)) depth += 1;
+    else if (isOp && (token.v === ')' || token.v === '}')) depth -= 1;
+  }
+  return groups;
+}
+
+// Wartości parametrów ścieżki (nazwanych i pozycyjnych) oraz nieznane parametry.
+function bindPaths(spec, groups) {
+  const paths = [];
+  const unknown = [];
+  let usesStream = false;
+  let positional = 0;
+  let pending = null;
+  let lastTarget = null;
+  let listContinues = false;
+  for (const group of groups) {
+    if (group.comma) {
+      listContinues = true;
+      continue;
+    }
+    const first = group.tokens[0];
+    if (!listContinues && first.t === 'word' && /^-[A-Za-z]/.test(first.v)) {
+      let raw = first.v.slice(1);
+      let inline = null;
+      const colon = raw.indexOf(':');
+      if (colon >= 0) {
+        inline = { tokens: [{ ...first, v: raw.slice(colon + 1) }, ...group.tokens.slice(1)] };
+        raw = raw.slice(0, colon);
+      }
+      const parameter = resolveParameter(spec, raw.toLowerCase());
+      pending = null;
+      lastTarget = null;
+      if (!parameter) {
+        unknown.push(first.v);
+        continue;
+      }
+      if (parameter.name === 'stream') usesStream = true;
+      if (parameter.kind === 'switch') continue;
+      if (inline) {
+        if (parameter.kind === 'path') paths.push(inline);
+        lastTarget = parameter;
+      } else {
+        pending = parameter;
+      }
+      continue;
+    }
+    let target;
+    if (listContinues && lastTarget) target = lastTarget;
+    else if (pending) target = pending;
+    else {
+      const name = spec.positional[positional];
+      positional += 1;
+      // Nadmiarowy argument pozycyjny: nie wiadomo, gdzie trafi — oceniany jak ścieżka.
+      target = name ? resolveParameter(spec, name) : { name: 'pozycyjny', kind: 'path' };
+    }
+    if (target.kind === 'path') paths.push(group);
+    lastTarget = target;
+    pending = null;
+    listContinues = false;
+  }
+  return { paths, unknown, usesStream };
+}
+
+// Ścieżka dosłowna po kanonicznym rozwinięciu znanych zmiennych albo powód, dla którego nie jest.
+function literalPath(group) {
+  let text = '';
+  for (let k = 0; k < group.tokens.length; k += 1) {
+    const token = group.tokens[k];
+    if (token.t === 'op' || token.t === 'type') return { ok: false, kind: 'built' };
+    if (token.t === 'var') {
+      const expanded = KNOWN_VARIABLES.get(token.v.toLowerCase());
+      if (k > 0 || expanded === undefined) return { ok: false, kind: 'variable' };
+      text += expanded;
+    } else if (token.t === 'str') {
+      let value = token.v;
+      if (token.quote === 'double') {
+        const known = KNOWN_IN_STRING.exec(value);
+        if (known && k === 0) value = KNOWN_VARIABLES.get(known[0].toLowerCase()) + value.slice(known[0].length);
+        if (value.includes('$')) return { ok: false, kind: 'variable' };
+      }
+      text += value;
+    } else {
+      if (/[$`{}@"']/.test(token.v)) return { ok: false, kind: 'built' };
+      text += token.v;
+    }
+  }
+  text = text.replace(/\//g, '\\');
+  if (text === '~' || text.startsWith('~\\')) text = HOME + text.slice(1);
+  if (/^\\\\/.test(text)) return { ok: false, kind: 'unc', path: text };
+  if (/[*?[\]]/.test(text)) return { ok: false, kind: 'wildcard', path: text };
+  // Dysk to jedna litera; inne „nazwa:” to dostawcy PowerShell (FileSystem::, Env:, HKLM:, Cert:),
+  // a dwukropek dalej w ścieżce to strumień alternatywny pliku (plik.txt:ukryte).
+  const withoutDrive = /^[A-Za-z]:\\/.test(text) ? text.slice(2) : text;
+  if (withoutDrive.includes(':')) return { ok: false, kind: 'provider', path: text };
+  return { ok: true, path: text };
+}
+
+function wildcardMayHitSensitive(pathText) {
+  if (!/^[A-Za-z]:\\|^[^:]*$/.test(pathText)) return false;
+  return pathText
+    .toLowerCase()
+    .split('\\')
+    .filter((part) => /[*?[\]]/.test(part))
+    .some((part) => {
+      const source = part.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+      let pattern;
+      try {
+        pattern = new RegExp(`^${source}$`);
+      } catch {
+        return true;
+      }
+      return SENSITIVE_DIRS.some((name) => pattern.test(name));
+    });
+}
+
+const READER_REASONS = {
+  built: 'Ścieżka czytanego pliku jest budowana w poleceniu (nawias, łączenie napisów, wywołanie).',
+  variable: 'Ścieżka czytanego pliku pochodzi ze zmiennej, a nie jest podana wprost.',
+  wildcard: 'Ścieżka czytanego pliku zawiera symbole wieloznaczne (* ? [ ]).',
+  provider: 'Ścieżka czytanego pliku wskazuje dostawcę PowerShell albo strumień alternatywny zamiast pliku.',
+  unc: 'Ścieżka sieciowa (UNC) — dostęp do innego komputera.',
+};
+const SENSITIVE_REASON = 'Ścieżka wskazuje dane poufne (klucze, hasła, profile przeglądarek).';
+
+// Czytnik: każda ścieżka dosłowna i niepoufna; bez ścieżek z potoku i bez wyliczania w potoku.
+function checkReader(name, spec, tokens, index, pipeline, reasons) {
+  const { paths, unknown } = bindPaths(spec, argumentGroups(tokens, index + 1));
+  for (const parameter of unknown) {
+    reasons.push(`Nieznany parametr „${parameter}” polecenia czytającego plik — nie da się ocenić ścieżki.`);
+  }
+  for (const group of paths) {
+    const result = literalPath(group);
+    if (!result.ok) reasons.push(READER_REASONS[result.kind]);
+    else if (isSensitivePath(result.path)) reasons.push(SENSITIVE_REASON);
+  }
+  if (pipeline.head === null) return;
+  if (pipeline.head !== 'command' || pipeline.upstream.some((command) => PATH_EMITTERS.has(command))) {
+    reasons.push('Czytanie plików wskazanych w potoku (wyliczenie albo wartość na wejściu czytnika).');
+  } else if (!paths.length && name !== 'select-string') {
+    reasons.push('Ścieżka czytanego pliku z potoku, a nie podana wprost.');
+  }
+}
+
+// Wyliczanie: katalog z danymi poufnymi, ścieżka budowana albo sieciowa wymaga zgody.
+function checkEnumerator(spec, tokens, index, reasons) {
+  const { paths } = bindPaths(spec, argumentGroups(tokens, index + 1));
+  for (const group of paths) {
+    const result = literalPath(group);
+    if (result.kind === 'built') {
+      reasons.push('Ścieżka wyliczanego katalogu jest budowana w poleceniu.');
+    } else if (result.kind === 'unc') {
+      reasons.push(READER_REASONS.unc);
+    } else if (result.path && (isSensitivePath(result.path) || wildcardMayHitSensitive(result.path))) {
+      reasons.push('Wyliczanie katalogu z danymi poufnymi (.ssh, profile przeglądarek, magazyn kluczy).');
+    }
+  }
 }
 
 /**
@@ -321,13 +607,34 @@ function classifyPowerShell(command) {
   if (flags.has('subexpression')) reasons.push('Podwyrażenie $( ) wewnątrz napisu.');
   if (flags.has('backtick')) reasons.push('Znak ` (możliwe zaciemnienie polecenia).');
   if (flags.has('redirect')) reasons.push('Przekierowanie wyjścia do pliku (> lub <).');
+  // Samo sięgnięcie do \\komputer\udział wysyła temu komputerowi dane logowania Windows (NTLM).
+  if (tokens.some((token) => (token.t === 'word' || token.t === 'str') && /^(\\\\|\/\/)[\w.-]+([\\/]|$)/.test(token.v))) {
+    reasons.push(READER_REASONS.unc);
+  }
+
+  // Stan potoku na każdym poziomie zagnieżdżenia: czym się zaczął (polecenie albo wartość)
+  // i jakie polecenia stoją przed bieżącym — czytnik za wyliczeniem czyta wyliczone pliki.
+  const pipelines = [{ head: null, upstream: [] }];
+  const pipeline = () => pipelines[pipelines.length - 1];
+  const resetPipeline = () => Object.assign(pipeline(), { head: null, upstream: [] });
 
   let expectCommand = true;
   for (let index = 0; index < tokens.length; index += 1) {
     const token = tokens[index];
     const nextToken = tokens[index + 1];
     const previous = tokens[index - 1];
+    if (token.t !== 'op' && token.t !== 'word' && expectCommand && pipeline().head === null) {
+      pipeline().head = 'value';
+    }
     if (token.t === 'op') {
+      if (OPENERS.has(token.v)) {
+        if (expectCommand && pipeline().head === null) pipeline().head = 'value';
+        pipelines.push({ head: null, upstream: [] });
+      } else if ((token.v === ')' || token.v === '}') && pipelines.length > 1) {
+        pipelines.pop();
+      } else if (token.v !== '|' && STATEMENT_START.has(token.v)) {
+        resetPipeline();
+      }
       if (token.v === '&') reasons.push('Operator wywołania & uruchamia dowolny program lub blok.');
       if (token.v === '=') {
         const target = previous;
@@ -396,7 +703,10 @@ function classifyPowerShell(command) {
         continue;
       }
       if (KEYWORDS.has(lowerWord) && !(lowerWord === 'foreach' && previous && previous.v === '|')) {
-        if (lowerWord === 'in' || lowerWord === 'return' || lowerWord === 'exit') expectCommand = true;
+        if (lowerWord === 'in' || lowerWord === 'return' || lowerWord === 'exit') {
+          expectCommand = true;
+          resetPipeline();
+        }
         continue;
       }
       const name = commandName(word);
@@ -405,10 +715,24 @@ function classifyPowerShell(command) {
         if (name === 'foreach-object' && invokesMember(tokens, index + 1)) {
           reasons.push('ForEach-Object z nazwą metody może wywołać dowolną metodę obiektów.');
         }
+        const stan = pipeline();
+        const wPotoku = { head: stan.head, upstream: [...stan.upstream] };
+        if (READERS[name]) {
+          checkReader(name, READERS[name], tokens, index, wPotoku, reasons);
+        } else if (ENUMERATORS[name]) {
+          const wiazanie = bindPaths(ENUMERATORS[name], argumentGroups(tokens, index + 1));
+          // Get-Item/Get-ChildItem z -Stream czyta strumienie pliku — jak czytnik.
+          if (wiazanie.usesStream) checkReader(name, ENUMERATORS[name], tokens, index, wPotoku, reasons);
+          else checkEnumerator(ENUMERATORS[name], tokens, index, reasons);
+        }
+        if (stan.head === null) stan.head = 'command';
+        stan.upstream.push(name);
         continue;
       }
       if (Object.prototype.hasOwnProperty.call(READ_ONLY_PROGRAMS, name)) {
         commands.push(name);
+        if (pipeline().head === null) pipeline().head = 'command';
+        pipeline().upstream.push(name);
         const allowedArgs = READ_ONLY_PROGRAMS[name];
         if (allowedArgs !== null) {
           for (let j = index + 1; j < tokens.length; j += 1) {

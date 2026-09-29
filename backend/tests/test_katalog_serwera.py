@@ -56,6 +56,7 @@ CELOWO_NIEISTNIEJACE = {
     "/danaco/programy/modele/obraz/flux2-klein-4b-diffusers": "python-obrazy: opis usuniętego katalogu",
     "/danaco/programy/modele/audio/deepfilternet/": "deepfilternet: pułapka pustego katalogu wag",
     "/danaco/programy/kod/rust/cargo/advisory-db..lock": "cargo-audit: nazwa blokady z komunikatu",
+    "/danaco/programy/bin/piper": "piper: ostrzeżenie, że nakładki w bin nie ma (program jest w PATH)",
 }
 #: Opisy przeprowadzki katalogów (zakończonej 28.09.2026) — skill opisuje obecny serwer.
 PRZEPROWADZKA = re.compile(
