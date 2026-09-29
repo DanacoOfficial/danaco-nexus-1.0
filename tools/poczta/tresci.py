@@ -985,7 +985,7 @@ W.append(Wiadomosc(
         zapraszajacy_email=("adres założyciela", "marek.kowalski@example.com"),
         nazwa_grupy=("nazwa grupy (pusta = grupa bez nazwy)", "Rodzina Kowalskich"),
         przestrzen=("przestrzeń na pliki każdej osoby w planie Grupa (katalog planów)", "2" + NBSP + "GB"),
-        link=("odsyłacz zaproszenia z usługi zaproszeń: adres bazowy + ścieżka", f"https://danaco-nexus.pl/m/platnosci?zaproszenie={TOKEN}"),
+        link=("odsyłacz zaproszenia z usługi zaproszeń: adres bazowy + ścieżka", f"https://danaco-nexus.pl/m/platnosci#zaproszenie={TOKEN}"),
         waznosc=("ważność słownie", "14 dni"),
         data_waznosci=("data wygaśnięcia", "12 października 2026"),
     ),

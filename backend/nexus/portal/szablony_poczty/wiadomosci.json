@@ -1143,7 +1143,7 @@
         },
         "link": {
           "opis": "odsyłacz zaproszenia z usługi zaproszeń: adres bazowy + ścieżka",
-          "przyklad": "https://danaco-nexus.pl/m/platnosci?zaproszenie=Pr2yk4ad"
+          "przyklad": "https://danaco-nexus.pl/m/platnosci#zaproszenie=Pr2yk4ad"
         },
         "nazwa_grupy": {
           "opis": "nazwa grupy (pusta = grupa bez nazwy)",
