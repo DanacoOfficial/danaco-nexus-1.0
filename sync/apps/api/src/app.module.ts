@@ -1,0 +1,102 @@
+import { type DynamicModule, Module } from '@nestjs/common';
+import { APP_GUARD, Reflector } from '@nestjs/core';
+import { HealthModule, JwtAuthGuard, JwtVerifier, Keyring, RateLimiter } from '@nexus/service-kit';
+import { Redis } from 'ioredis';
+import { createLocalJWKSet, type JWTHeaderParameters } from 'jose';
+import type { Logger } from 'pino';
+import { AccountsService } from './accounts/accounts.service.js';
+import { AuditService } from './audit/audit.service.js';
+import { AuthController } from './auth/auth.controller.js';
+import { AuthService } from './auth/auth.service.js';
+import { MfaChallengeStore } from './auth/mfa-challenge.store.js';
+import { SessionCookies } from './auth/session-cookies.js';
+import { Clock } from './common/clock.js';
+import { RateLimitGuard } from './common/rate-limit.guard.js';
+import { ACCOUNT_CONFIG, type AccountConfig } from './config.js';
+import { createDatabase, DATABASE, SQL_CLIENT } from './database/db.js';
+import { JwksController } from './keys/jwks.controller.js';
+import { KEYRING, SigningKeysService } from './keys/signing-keys.service.js';
+import { MailService } from './mail/mail.service.js';
+import { MeController } from './me/me.controller.js';
+import { SessionsService } from './me/sessions.service.js';
+import { TotpService } from './mfa/totp.service.js';
+import { PasskeysService } from './passkeys/passkeys.service.js';
+import { TokensService, VALKEY } from './tokens/tokens.service.js';
+
+export const LOGGER = Symbol('LOGGER');
+
+/** Providers shared by the Account API and the Sync entry point. */
+export function coreProviders(config: AccountConfig, logger: Logger, clock: Clock = new Clock()) {
+  const { db, client } = createDatabase(config.DATABASE_URL);
+  const valkey = new Redis(config.VALKEY_URL, { lazyConnect: false, maxRetriesPerRequest: 3 });
+  const keyring = Keyring.fromSpecs(config.NEXUS_KEK, config.NEXUS_KEK_PREVIOUS);
+  return {
+    db,
+    client,
+    valkey,
+    providers: [
+      { provide: ACCOUNT_CONFIG, useValue: config },
+      { provide: LOGGER, useValue: logger },
+      { provide: DATABASE, useValue: db },
+      { provide: SQL_CLIENT, useValue: client },
+      { provide: VALKEY, useValue: valkey },
+      { provide: KEYRING, useValue: keyring },
+      { provide: Clock, useValue: clock },
+      { provide: RateLimiter, useValue: new RateLimiter(valkey) },
+      AuditService,
+      SigningKeysService,
+      TokensService,
+      {
+        provide: JwtVerifier,
+        inject: [SigningKeysService],
+        useFactory: (keys: SigningKeysService) =>
+          new JwtVerifier({
+            issuer: config.PUBLIC_ORIGIN,
+            audience: 'account',
+            jwks: async (header: JWTHeaderParameters) =>
+              createLocalJWKSet({ keys: await keys.verificationKeys() })(header),
+            revocations: valkey,
+          }),
+      },
+      {
+        provide: APP_GUARD,
+        inject: [JwtVerifier, Reflector],
+        useFactory: (verifier: JwtVerifier, reflector: Reflector) =>
+          new JwtAuthGuard(verifier, reflector),
+      },
+      { provide: APP_GUARD, useClass: RateLimitGuard },
+    ],
+  };
+}
+
+@Module({})
+export class AppModule {
+  static register(config: AccountConfig, logger: Logger, clock?: Clock): DynamicModule {
+    const core = coreProviders(config, logger, clock);
+    return {
+      module: AppModule,
+      imports: [
+        HealthModule.register({
+          database: async () => {
+            await core.client`select 1`;
+          },
+          valkey: async () => {
+            await core.valkey.ping();
+          },
+        }),
+      ],
+      controllers: [AuthController, MeController, JwksController],
+      providers: [
+        ...core.providers,
+        MailService,
+        AccountsService,
+        AuthService,
+        MfaChallengeStore,
+        SessionCookies,
+        TotpService,
+        PasskeysService,
+        SessionsService,
+      ],
+    };
+  }
+}
