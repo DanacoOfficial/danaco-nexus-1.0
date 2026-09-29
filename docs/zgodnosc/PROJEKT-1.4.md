@@ -99,3 +99,6 @@ tak jak zmiany w pliku projektu.
    osobny wzór umowy powierzenia (plan: S56 lejka)?
 7. Brzmienie rozdz. 7 polityki (przekazanie poza EOG) do czasu zawarcia i opisania umów
    powierzenia z dostawcami (Z39).
+8. Dostępność usługi dla osób z niepełnosprawnościami (ustawa z 26 kwietnia 2024 r., Z70): zakres
+   obowiązku (cała usługa czy zawieranie umowy na odległość), wyłączenie dla mikroprzedsiębiorców
+   przy spółce holdingowej (D38) i projekt rozdziału regulaminu — [DOSTEPNOSC.md](DOSTEPNOSC.md).
