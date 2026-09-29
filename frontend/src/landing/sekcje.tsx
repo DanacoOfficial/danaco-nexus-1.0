@@ -3,7 +3,7 @@
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronIcon, PauseIcon, PlayIcon, PlusIcon, SparkIcon, ToolIcon } from "../components/icons";
+import { CheckIcon, ChevronIcon, PlusIcon, SparkIcon, ToolIcon } from "../components/icons";
 import { ArrowRightIcon, DocumentIcon, LockIcon, ShieldIcon } from "../shell/icons";
 import {
   FILMY,
