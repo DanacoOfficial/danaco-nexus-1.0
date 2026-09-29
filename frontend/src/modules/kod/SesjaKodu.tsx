@@ -33,6 +33,7 @@ export function SesjaKodu({
   startOd = "ostatnia",
   wykluczone = [],
   onZmianaSesji,
+  etykieta = "Sesja kodu",
 }: {
   project: string;
   onRunFinished: () => void;
@@ -43,6 +44,8 @@ export function SesjaKodu({
   wykluczone?: string[];
   /** Powiadomienie o zmianie otwartej sesji (null – jeszcze nie założona). */
   onZmianaSesji?: (id: string | null) => void;
+  /** Nazwa obszaru dla czytników ekranu; w podziale okna każda połówka ma własną. */
+  etykieta?: string;
 }) {
   const [conversations, setConversations] = useState<CodeConversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -202,7 +205,7 @@ export function SesjaKodu({
   const dostepne = conversations.filter((item) => item.id === conversationId || !wykluczone.includes(item.id));
 
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Sesja kodu">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={etykieta}>
       {/* Lista sesji szła dotąd natywnym `select`-em: szary prostokąt z systemową strzałką,
         jedyny taki element w całym produkcie. Tu jest lista wyboru z biblioteki — te same
         kroje, barwy i obsługa klawiaturą co wszędzie indziej. */}

@@ -47,8 +47,8 @@ describe("podział okna w module Kod", () => {
     render(<KodPage openConversation={() => undefined} openModule={() => undefined} openChat={() => undefined} />);
     fireEvent.click(await screen.findByRole("button", { name: "Podziel okno" }));
 
-    const polowki = await screen.findAllByRole("region", { name: "Sesja kodu" });
-    const [pierwsza, druga] = polowki.filter((el) => el.tagName === "SECTION");
+    const pierwsza = await screen.findByRole("region", { name: "Sesja kodu – pierwsza" });
+    const druga = await screen.findByRole("region", { name: "Sesja kodu – druga" });
     await waitFor(() => expect(within(pierwsza).getByText("Pierwsza sesja")).toBeTruthy());
     expect(within(druga).getByText("Nowa sesja")).toBeTruthy();
     // Wczytano wyłącznie sesję pierwszej połówki.

@@ -111,7 +111,7 @@ function CodeView({ preview, project }: { preview: FilePreview; project: string 
       {preview.binary ? (
         <p className="p-4 text-sm text-muted">Plik binarny – podgląd niedostępny, można go pobrać.</p>
       ) : (
-        <div className="kod-code flex min-h-0 min-w-0 flex-1 overflow-auto">
+        <div className="kod-code flex min-h-0 min-w-0 flex-1 overflow-auto" tabIndex={0} role="region" aria-label={`Treść pliku ${preview.path}`}>
           <pre className="sticky left-0 shrink-0 border-r border-line bg-app px-2 py-3 text-right text-muted select-none">
             {Array.from({ length: lines }, (_, index) => index + 1).join("\n")}
           </pre>
@@ -128,7 +128,7 @@ function CodeView({ preview, project }: { preview: FilePreview; project: string 
 export function DiffView({ diff, empty }: { diff: string; empty: string }) {
   if (!diff.trim()) return <p className="p-4 text-sm text-muted">{empty}</p>;
   return (
-    <pre className="kod-code min-h-0 flex-1 overflow-auto py-2">
+    <pre className="kod-code min-h-0 flex-1 overflow-auto py-2" tabIndex={0} role="region" aria-label="Różnice w plikach">
       {diff.split("\n").map((line, index) => (
         <div key={index} className={`px-3 whitespace-pre ${diffLineClass(line)}`}>
           {line || " "}
@@ -714,6 +714,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
                     openConversation={openConversation}
                     wykluczone={sesjaB ? [sesjaB] : []}
                     onZmianaSesji={setSesjaA}
+                    etykieta={podzial ? "Sesja kodu – pierwsza" : undefined}
                   />
                 </div>
                 {podzial && (
@@ -726,6 +727,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
                       startOd="nowa"
                       wykluczone={sesjaA ? [sesjaA] : []}
                       onZmianaSesji={setSesjaB}
+                      etykieta="Sesja kodu – druga"
                     />
                   </div>
                 )}
