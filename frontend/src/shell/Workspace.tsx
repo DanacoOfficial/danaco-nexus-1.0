@@ -12,7 +12,8 @@ import { findModule, MODULES } from "../modules/registry";
 import { BrakKredytow } from "../platnosci/BrakKredytow";
 import { takeSharedContent } from "../share";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
-import { applyTheme, nextTheme, saveTheme, storedTheme, type ThemeChoice } from "../theme";
+import { przySmianiePreferencji } from "../preferencje";
+import { applyTheme, nextTheme, storedTheme, ustawMotyw, type ThemeChoice } from "../theme";
 import { useEscZatrzymaj } from "./useEscZatrzymaj";
 import { unlockAudio } from "../voice/player";
 import { VoiceMode } from "../voice/VoiceMode";
@@ -127,6 +128,13 @@ interface Props {
 
 export function Workspace({ username, cloudUrl, gosc = false, route, navigate, onLoggedOut }: Props) {
   const [theme, setTheme] = useState<ThemeChoice>(storedTheme());
+  // Jedna droga zmiany motywu (menu konta, paleta, Ustawienia): zapis na koncie i zastosowanie.
+  const zmienMotyw = useCallback((wybor: ThemeChoice) => {
+    setTheme(wybor);
+    void ustawMotyw(wybor);
+  }, []);
+  // Motyw zapisany gdzie indziej (Ustawienia, wczytanie preferencji konta) dochodzi tu zdarzeniem.
+  useEffect(() => przySmianiePreferencji((dane) => setTheme(dane.motyw)), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // Wyjście z aplikacji ma swoje ujęcie w pakiecie ruchu; bez niego kliknięcie „Wyloguj”
   // gasiło okno w tej samej klatce i wyglądało jak awaria, a nie jak zamknięcie sesji.
@@ -357,7 +365,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         cloudUrl={cloudUrl}
         open={sidebarOpen}
         theme={theme}
-        onTheme={setTheme}
+        onTheme={zmienMotyw}
         onSelect={openConversation}
         onNew={() => {
           setSidebarOpen(false);
@@ -679,11 +687,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
           navigate(SCIEZKA.czat);
           chat.open(null);
         }}
-        onToggleTheme={() => {
-          const wybor = nextTheme(theme);
-          setTheme(wybor);
-          saveTheme(wybor);
-        }}
+        onToggleTheme={() => zmienMotyw(nextTheme(theme))}
         onAsk={(pytanie) => {
           if (activeId !== "chat") navigate(chat.currentId ? `/c/${chat.currentId}` : SCIEZKA.czat);
           setPrefill(pytanie);

@@ -4,9 +4,26 @@
 // ustawienia, wygląd i rozliczenia leżały rozsypane po modułach, a stanu dostępu nie dało
 // się sprawdzić bez wyjścia z rozmowy.
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Sidebar } from "../components/Sidebar";
+import { storedTheme, ustawMotyw, type ThemeChoice } from "../theme";
+import { preferencje } from "../preferencje";
+
+const zapisy: Array<{ metoda: string; adres: string; cialo: unknown }> = [];
+vi.mock("../api", () => ({
+  apiRequest: vi.fn(async (metoda: string, adres: string, cialo?: unknown) => {
+    zapisy.push({ metoda, adres, cialo });
+    return cialo ?? {};
+  }),
+}));
+
+beforeEach(() => {
+  zapisy.length = 0;
+  localStorage.clear();
+  document.documentElement.classList.add("dark");
+});
 
 afterEach(() => {
   cleanup();
@@ -56,10 +73,62 @@ describe("menu konta", () => {
     expect(ustawienia).toBe(0);
   });
 
-  it("pokazuje nazwę ustawionego motywu, a nie samą ikonę", () => {
+  it("pokazuje trzy opcje motywu z zaznaczeniem ustawionej, a nie przełącznik w cyklu", () => {
     panel({ theme: "light" });
     fireEvent.click(screen.getByRole("button", { name: /Anna Kowalska/ }));
-    expect(screen.getByRole("menuitem", { name: /Motyw jasny/ })).toBeTruthy();
+    const opcje = screen.getAllByRole("menuitemradio");
+    expect(opcje.map((opcja) => opcja.textContent?.trim())).toEqual(["Ciemny", "Jasny", "Jak w systemie"]);
+    expect(screen.getByRole("menuitemradio", { name: "Jasny" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("menuitemradio", { name: "Ciemny" }).getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("Esc zamyka menu konta", () => {
+    panel();
+    const przycisk = screen.getByRole("button", { name: /Anna Kowalska/ });
+    fireEvent.click(przycisk);
+    expect(fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" })).toBe(false);
+    expect(przycisk.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("motyw wybrany w menu przetrwa ponowny montaż: ten sam motyw i to samo zaznaczenie", async () => {
+    function Powloka() {
+      const [motyw, setMotyw] = useState<ThemeChoice>(storedTheme());
+      return (
+        <Sidebar
+          conversations={[]}
+          currentId={null}
+          username="Anna Kowalska"
+          cloudUrl=""
+          open
+          theme={motyw}
+          onTheme={(wybor) => {
+            setMotyw(wybor);
+            void ustawMotyw(wybor);
+          }}
+          onSelect={() => undefined}
+          onNew={() => undefined}
+          onRename={() => undefined}
+          onDelete={() => undefined}
+          onLogout={() => undefined}
+          onZwin={() => undefined}
+          zwiniety={false}
+          onClose={() => undefined}
+        />
+      );
+    }
+    const pierwszy = render(<Powloka />);
+    fireEvent.click(screen.getByRole("button", { name: /Anna Kowalska/ }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Jasny" }));
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    // Zapis na koncie: ta sama zmiana idzie do preferencji, a nie tylko do localStorage.
+    expect(zapisy).toContainEqual({ metoda: "PUT", adres: "/api/konto/preferencje", cialo: { motyw: "light" } });
+    expect(preferencje().motyw).toBe("light");
+    pierwszy.unmount();
+
+    render(<Powloka />);
+    fireEvent.click(screen.getByRole("button", { name: /Anna Kowalska/ }));
+    expect(screen.getByRole("menuitemradio", { name: "Jasny" }).getAttribute("aria-checked")).toBe("true");
+    expect(storedTheme()).toBe("light");
   });
 
   it("nie pokazuje pozycji, których powłoka nie obsługuje", () => {

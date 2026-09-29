@@ -5,8 +5,9 @@ import type { ConversationSummary } from "../api";
 import { usePwa } from "../pwa";
 import { CardIcon, MoreIcon, PanelIcon, SearchIcon, SettingsIcon } from "../shell/icons";
 import { PasekDostepu } from "../platnosci/PasekDostepu";
-import { nextTheme, saveTheme, type ThemeChoice } from "../theme";
+import type { ThemeChoice } from "../theme";
 import {
+  CheckIcon,
   ChevronIcon,
   CloseIcon,
   EditIcon,
@@ -29,6 +30,7 @@ interface Props {
   cloudUrl: string;
   open: boolean;
   theme: ThemeChoice;
+  /** Wybór motywu z menu konta; powłoka zapisuje go jedną funkcją zmiany motywu (`ustawMotyw`). */
   onTheme: (theme: ThemeChoice) => void;
   onSelect: (id: string) => void;
   onNew: () => void;
@@ -46,7 +48,11 @@ interface Props {
   onClose: () => void;
 }
 
-const THEME_LABELS: Record<ThemeChoice, string> = { dark: "Motyw ciemny", light: "Motyw jasny", system: "Motyw systemu" };
+const OPCJE_MOTYWU: Array<{ wartosc: ThemeChoice; nazwa: string; Ikona: typeof MoonIcon }> = [
+  { wartosc: "dark", nazwa: "Ciemny", Ikona: MoonIcon },
+  { wartosc: "light", nazwa: "Jasny", Ikona: SunIcon },
+  { wartosc: "system", nazwa: "Jak w systemie", Ikona: MonitorIcon },
+];
 
 function groupLabel(date: Date): string {
   const today = new Date();
@@ -89,13 +95,6 @@ export function Sidebar(props: Props) {
   const commit = (id: string) => {
     if (draft.trim()) props.onRename(id, draft.trim());
     setEditing(null);
-  };
-
-  const ThemeIcon = props.theme === "dark" ? MoonIcon : props.theme === "light" ? SunIcon : MonitorIcon;
-  const changeTheme = () => {
-    const next = nextTheme(props.theme);
-    saveTheme(next);
-    props.onTheme(next);
   };
 
   return (
@@ -399,11 +398,24 @@ export function Sidebar(props: Props) {
                     </button>
                   </>
                 )}
-                {/* Motyw zostaje przełącznikiem: jedno kliknięcie zmienia wygląd i mówi,
-                  co jest ustawione teraz — bez schodzenia do osobnego ekranu. */}
-                <button type="button" role="menuitem" onClick={changeTheme} className={pozycjaMenu}>
-                  <ThemeIcon size={16} /> {THEME_LABELS[props.theme]}
-                </button>
+                {/* Motyw: trzy nazwane opcje z zaznaczeniem zamiast przełącznika w cyklu –
+                  widać, co jest ustawione, i można wybrać wprost. */}
+                <div role="group" aria-label="Motyw" className="border-t border-line/60">
+                  <div className="px-3 pt-2 pb-0.5 text-xs font-medium text-muted">Motyw</div>
+                  {OPCJE_MOTYWU.map(({ wartosc, nazwa, Ikona }) => (
+                    <button
+                      key={wartosc}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={props.theme === wartosc}
+                      onClick={() => props.onTheme(wartosc)}
+                      className={pozycjaMenu}
+                    >
+                      <Ikona size={16} /> {nazwa}
+                      {props.theme === wartosc && <CheckIcon size={14} className="ml-auto text-accent" />}
+                    </button>
+                  ))}
+                </div>
                 <button
                   type="button"
                   role="menuitem"
