@@ -22,6 +22,7 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage, PortalUser
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
+from nexus.platnosci.uprawnienia import plan_konta
 from nexus.portal import formaty_poczty as formaty
 from nexus.portal import kanaly, konta, logowania, poczta_portalu, repozytorium, tresc, zgloszenia, zgody
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
@@ -155,6 +156,8 @@ class Kontakt(BaseModel):
     email: str = Field(max_length=320)
     subject: str = Field("", max_length=200)
     message: str = Field(min_length=10, max_length=5000)
+    # Pole-pułapka: ukryte w formularzu, więc wypełnia je tylko automat (zgłoszenie jest pomijane).
+    strona: str = Field("", max_length=200)
 
 
 class ObslugaZgloszenia(BaseModel):
@@ -336,6 +339,12 @@ async def wyslij_kontakt(payload: Kontakt, request: Request) -> dict[str, bool]:
     licznik = _limit(request, "kontakt", portal.contact_attempts)
     adres_ip = konta.adres_klienta(request)
     _sprawdz_limit(licznik, adres_ip)
+    if payload.strona.strip():
+        # Automat dostaje tę samą odpowiedź co człowiek — bez zapisu i bez poczty, żeby nie
+        # dowiedział się, po czym go rozpoznano. Próba liczy się do limitu adresu.
+        licznik.failure(adres_ip)
+        logger.info("Formularz kontaktowy: wypełnione pole-pułapka — zgłoszenie pominięte.")
+        return {"ok": True}
     try:
         adres = tresc.sprawdz_adres_poczty(payload.email)
     except tresc.BladTresci as error:
@@ -634,6 +643,7 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
     # ciasteczko konta próbnego, jeśli gość zakłada konto z tej samej przeglądarki.
     ciasteczko_aplikacji(response, settings, token_aplikacji, czas_aplikacji)
     dane["dalej"] = konta.bezpieczny_adres(payload.next)
+    dane.update(await plan_konta(_baza(request), konto_id))
     await logowania.po_rejestracji(_baza(request), konto_id, request)
     # Odsyłacz wychodzi zawsze. Bez skonfigurowanej wysyłki trafia do dziennika, a konto i tak
     # działa – niepotwierdzony adres jest stanem widocznym w profilu, nie blokadą.
@@ -664,6 +674,7 @@ async def logowanie(payload: Logowanie, request: Request, response: Response) ->
     licznik.success(adres_ip)
     konta.ustaw_ciasteczko(response, token, czas, settings)
     await logowania.po_logowaniu(_baza(request), konto_id, request)
+    dane.update(await plan_konta(_baza(request), konto_id))
     return dane
 
 
@@ -680,10 +691,15 @@ async def wylogowanie(request: Request, response: Response) -> dict[str, bool]:
     return {"ok": True}
 
 
+async def _profil(database: Database, user: PortalUser) -> dict[str, Any]:
+    """Profil klienta z planem z subskrypcji zamiast pola ``plan`` konta portalu (S43)."""
+    return {**konta.profil(user), **await plan_konta(database, user.id)}
+
+
 @konto.get("/ja")
-async def moje_konto(user: PortalUser = Depends(konta.wymagaj_konta)) -> dict[str, Any]:
+async def moje_konto(request: Request, user: PortalUser = Depends(konta.wymagaj_konta)) -> dict[str, Any]:
     """Profil zalogowanego klienta."""
-    return konta.profil(user)
+    return await _profil(_baza(request), user)
 
 
 @konto.get("/sesja")
@@ -696,7 +712,7 @@ async def stan_sesji(request: Request) -> dict[str, Any]:
     działo. Tutaj brak sesji to zwykła odpowiedź: ``{"konto": null}``.
     """
     user = await konta.konto_sesji(request)
-    return {"konto": konta.profil(user) if user is not None else None}
+    return {"konto": await _profil(_baza(request), user) if user is not None else None}
 
 
 @konto.patch("/profil")
@@ -711,7 +727,7 @@ async def zmien_profil(
         record.name = payload.name.strip()[:120]
         record.company = payload.company.strip()[:200]
         record.updated_at = utcnow()
-        return konta.profil(record)
+    return await _profil(_baza(request), record)
 
 
 @konto.post("/haslo")
