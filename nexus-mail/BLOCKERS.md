@@ -20,3 +20,4 @@ Kolumna „Jedyny brakujący krok” to czynność właściciela lub dostawcy.
 | Podpięcie Account Center pod `danaco-nexus.pl` | (w toku — F6) | wdrożenie fragmentu Caddy na produkcji (decyzja właściciela) |
 | Uruchomienie CI na GitHub | (w toku — F15) | zdalne repozytoria GitHub i sekrety |
 | Nazwa „Copilot” (znak towarowy Microsoft) | identyfikator `assistant` w kodzie, nazwa w jednym kluczu i18n (ADR-0012) | badanie zdolności rejestrowej / decyzja o nazwie marketingowej |
+| Logo BIMI w klientach poczty | `nexus-mail/packages/brand/svg/bimi.svg` (SVG Tiny PS), DMARC `p=reject` w planie serwera | certyfikat VMC lub CMC dla znaku i rekord `default._bimi` w strefie DNS |
