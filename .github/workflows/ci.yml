@@ -50,8 +50,10 @@ jobs:
       - name: Blokada zależności Pythona zgodna z pyproject.toml
         working-directory: backend
         run: uv lock --check
-      - name: shellcheck skryptów wydań
-        run: shellcheck -x deploy/wydania/*.sh extension/buduj.sh
+      - name: shellcheck skryptów wydań i budowy klientów
+        run: shellcheck -x deploy/wydania/*.sh deploy/android/*.sh desktop/*.sh extension/buduj.sh
+      - name: Komentarze z historią w kodzie klientów (zapadka)
+        run: python3 tools/kontrola/komentarze-historia.py
 
   backend:
     name: Backend — ruff i pytest (SQLite i PostgreSQL)

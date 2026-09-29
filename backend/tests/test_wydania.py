@@ -99,10 +99,11 @@ def repo(tmp_path: Path) -> Path:
     (repo / "deploy" / "wydania").mkdir(parents=True)
     for plik in [*SKRYPTY.glob("*.sh"), *SKRYPTY.glob("*.py")]:
         shutil.copy2(plik, repo / "deploy" / "wydania" / plik.name)
-    # Kontrole wołane przez bramkę (dryf node_modules).
+    # Kontrole wołane przez bramkę (dryf node_modules, komentarze z historią i ich próg).
     (repo / "tools" / "kontrola").mkdir(parents=True)
-    for plik in (KORZEN / "tools" / "kontrola").glob("*.mjs"):
-        shutil.copy2(plik, repo / "tools" / "kontrola" / plik.name)
+    for wzorzec in ("*.mjs", "*.py", "*.prog"):
+        for plik in (KORZEN / "tools" / "kontrola").glob(wzorzec):
+            shutil.copy2(plik, repo / "tools" / "kontrola" / plik.name)
     atrapy = tmp_path / "bin"
     atrapy.mkdir()
     _atrapa(atrapy, "systemctl", ATRAPA_SYSTEMCTL)
@@ -611,12 +612,17 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
     assert "podgląd lokalny" in wynik.stderr and not przedsionek.exists()
 
     # Commit z origin/main: przedsionek i produkcja z testem dymnym, tag wypchnięty do origin.
+    # Bez tożsamości gita w środowisku i konfiguracji (jak na serwerze) tag dostaje tożsamość
+    # commitów repozytorium.
+    bez_tozsamosci = {k: v for k, v in env.items() if not k.startswith(("GIT_AUTHOR_", "GIT_COMMITTER_"))}
     wynik = _uruchom(repo, env, "wypchnij.sh", "przedsionek", z_main)
     assert "dym: przedsionek działa" in wynik.stderr
-    wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja")
+    wynik = _uruchom(repo, bez_tozsamosci, "wypchnij.sh", "produkcja")
     assert _cel(biezaca) == z_main and "dym: produkcja działa" in wynik.stderr
     assert f"wydanie-{z_main}" in _git(repo, env, "tag", "-l", "wydanie-*")
     assert f"wydanie-{z_main}" in _git(tmp_path / "origin.git", env, "tag", "-l")
+    tagujacy = _git(repo, env, "for-each-ref", f"refs/tags/wydanie-{z_main}", "--format=%(taggername)")
+    assert tagujacy == "DanacoGroup"
 
     # Commit spoza origin/main: odmowa; w trybie pilnym przechodzi i zostaje w dzienniku.
     _uruchom(repo, env, "wypchnij.sh", "przedsionek", spoza)
@@ -850,6 +856,20 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", kod=1)
     assert "przerwano na kroku: --- testy rozszerzenia ---" in wynik.stderr
     assert "extension: przypadków 73, zaliczonych 72, pominiętych 0, niezaliczonych 1" in wynik.stderr
+    assert len(list(wersje.iterdir())) == 1
+
+    # Z87: komentarz z narracją i datą ponad próg zatrzymuje bramkę.
+    (rozszerzenie / ".atrapa-testow").write_text(
+        "\n Test Files  6 passed (6)\n      Tests  73 passed (73)\n", encoding="utf-8"
+    )
+    (rozszerzenie / ".atrapa-kod").write_text("0", encoding="utf-8")
+    (repo / "tools" / "kontrola" / "komentarze-historia.prog").write_text("0\n", encoding="utf-8")
+    (repo / "frontend" / "src" / "nowy.ts").write_text(
+        "// Wcześniej stał tu przycisk (28.09.2026).\nexport const x = 1;\n", encoding="utf-8"
+    )
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", kod=1)
+    assert "przerwano na kroku: --- komentarze z historią ---" in wynik.stderr
+    assert "komentarze z narracją historii albo datą: 1 (próg: 0)" in wynik.stderr
     assert len(list(wersje.iterdir())) == 1
 
 

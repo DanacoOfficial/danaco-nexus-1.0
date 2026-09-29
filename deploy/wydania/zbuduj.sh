@@ -277,6 +277,11 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   powiedz "--- testy rozszerzenia ---"
   # shellcheck disable=SC2094
   bash "$KORZEN/deploy/wydania/testy-klientow.sh" extension 2>&1 >>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
+  powiedz "--- komentarze z historią ---"
+  # Zapadka (Z87): komentarzy z datą albo narracją „wcześniej…” w kodzie klientów nie może
+  # przybywać — próg w tools/kontrola/komentarze-historia.prog, docelowo 0. Sam Python
+  # z biblioteki standardowej, więc interpreter z PATH wystarcza.
+  python3 "$KORZEN/tools/kontrola/komentarze-historia.py" 2>&1 | tee -a "$DZIENNIK" | tail -n 3 >&2
   powiedz "--- programy narzędzi ---"
   # Testy tego nie złapią: przy braku programu pomijają przypadek zamiast zgłosić błąd.
   # Tak zniknął cały skład dokumentów — `typst` leżał poza PATH usług, a `typeset_document`
