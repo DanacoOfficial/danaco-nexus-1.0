@@ -575,6 +575,7 @@ def test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow(tmp_pa
 
 
 NODE = shutil.which("node") or "/danaco/programy/kod/node/bin/node"
+NPM = shutil.which("npm") or "/danaco/programy/kod/node/bin/npm"
 DRYF = KORZEN / "tools" / "kontrola" / "dryf-node-modules.mjs"
 
 
@@ -732,7 +733,7 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert len(list(wersje.iterdir())) == 1
 
 
-@pytest.mark.skipif(not Path(NODE).exists(), reason="brak node")
+@pytest.mark.skipif(not (Path(NODE).exists() and Path(NPM).exists()), reason="brak node albo npm")
 def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Path) -> None:
     """Z44: prawdziwe testy pulpitu przez krok bramki.
 
@@ -752,7 +753,7 @@ def test_testy_klientow_na_prawdziwych_testach_pulpitu(repo: Path, tmp_path: Pat
     env = {
         klucz: wartosc for klucz, wartosc in os.environ.items() if not klucz.startswith(("NEXUS_", "npm_"))
     }
-    env["PATH"] = f"{Path(NODE).parent}{os.pathsep}{os.environ['PATH']}"
+    env["PATH"] = os.pathsep.join([str(Path(NODE).parent), str(Path(NPM).parent), os.environ["PATH"]])
     env["npm_config_cache"] = str(tmp_path / "npm-cache")
     env["npm_config_update_notifier"] = "false"
 

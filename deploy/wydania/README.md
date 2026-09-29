@@ -228,6 +228,59 @@ i testy aplikacji na Androida. Te drugie uruchamia `deploy/android/buduj-apk.sh`
 Ręcznie, poza bramką: `deploy/wydania/testy-klientow.sh desktop extension` (pełne wyjście na
 standardowe wyjście, podsumowanie na standardowe wyjście błędów).
 
+## Przegląd i CI
+
+**Ciągła integracja** (`.github/workflows/ci.yml`, Z46) biegnie na runnerach GitHub przy każdym
+PR i wypchnięciu na `main` — bez sekretów i bez dostępu do serwera: gitleaks na całej historii
+(binarka wydania ze sprawdzoną sumą SHA-256), `uv lock --check`, shellcheck skryptów wydań; ruff
+i pytest backendu (także tryb PostgreSQL: PostgreSQL 18 w kontenerze usługi,
+`NEXUS_TEST_POSTGRES_URL`); `tsc --noEmit` i vitest interfejsu; testy pulpitu i rozszerzenia tym
+samym krokiem co bramka (`testy-klientow.sh`). Akcje przypięte skrótem commita, obraz PostgreSQL
+skrótem manifestu; `actionlint` i `zizmor --persona pedantic` bez zgłoszeń.
+
+Czego CI nie sprawdza — zostaje bramce wydań na serwerze: testów, które potrzebują programów
+serwera, piaskownicy bwrap albo `/danaco/programy` (pomijają się same: `requires_program`,
+znacznik `serwer`, `WYMAGAJA_PIASKOWNICY` w `backend/tests/conftest.py`), dwóch plików vitest
+czytających pakiety marki (`otwarcie.test.tsx`, `nagranie-startu.test.tsx`), kroku „programy
+narzędzi”, osv-scanner i budowy interfejsu z zasobami marki. Przebieg backendu z ukrytym
+`/danaco/programy` (bwrap, 29.09) dał 1376 zaliczonych i 3 niezaliczone — dwa z nich to testy
+z `WYMAGAJA_PIASKOWNICY`, trzeci wymagał npm obok node; oba przypadki pomijają się już same.
+Runner nie ma też programów systemowych serwera (tesseract, LibreOffice, ffmpeg) — testy z
+`requires_program` się pominą, a ewentualne inne rozjazdy pokaże pierwszy przebieg.
+
+**Ochrona `main` (D25).** Prywatne repozytorium na planie bezpłatnym nie ma ochrony gałęzi (API:
+403 „Upgrade to GitHub Pro”). Do decyzji D25 obowiązuje zamiast niej:
+
+1. **Konwencja.** Każda zmiana trafia na `main` przez PR. Scala się dopiero przy zielonym CI
+   (`gh pr checks <nr>` — wszystkie kontrole zaliczone) i po przeglądzie: właściciel albo przegląd
+   agentowy opisany w PR (kto przeglądał, co sprawdził, wynik).
+2. **Sygnał.** `.github/workflows/main-z-pr.yml`: commit na `main` bez scalonego PR kończy przebieg
+   na czerwono — widać to przy commicie i w zakładce Actions.
+3. **Zabezpieczenia po stronie serwera.** Wydania powstają wyłącznie w kopii z `origin/main`
+   (`kopia-budowy.sh`), budowa odmawia przy brudnym drzewie i niewypchniętym commicie (Z45),
+   a promocja przyjmuje na produkcję tylko commity z `origin/main` (Z47).
+
+Po zmianie planu (D25) ochronę włącza właściciel konta — wymagane kontrole to nazwy zadań z
+`ci.yml`, a przegląd wymaga drugiej osoby albo konta recenzenta (autor PR nie zatwierdza sam
+siebie):
+
+```bash
+gh api -X PUT repos/DanacoGroup/danaco-nexus/branches/main/protection --input - <<'JSON'
+{"required_status_checks": {"strict": true, "contexts": [
+   "Sekrety, blokada Pythona, skrypty wydań",
+   "Backend — ruff i pytest (SQLite i PostgreSQL)",
+   "Interfejs — tsc i vitest",
+   "Pulpit i rozszerzenie"]},
+ "enforce_admins": true,
+ "required_pull_request_reviews": {"required_approving_review_count": 1},
+ "restrictions": null}
+JSON
+```
+
+Witryna (`DanacoGroup/danaco-nexus-witryna`) dostaje własny przepływ łatką
+`deploy/wydania/witryna/0002-…` (budowa Astro z migawki treści, bramka odnośników, Nu Html Checker);
+wymagana kontrola to „Budowa, bramka odnośników, HTML”.
+
 ## Cofnięcie
 
 **Co cofa, a czego nie.** `cofnij.sh` cofa wyłącznie kod produkcji: przestawia dowiązanie
