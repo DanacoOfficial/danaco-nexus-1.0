@@ -4,6 +4,9 @@
   oznacz-testowe --email A    oznacza konto jako testowe (wykluczone z zestawień)
   odznacz-testowe --email A   zdejmuje znacznik (przydział „konto-testowe” w księdze zostaje)
   testowe-wstecz              oznacza znane konta testowe: z księgi i z adresów wewnętrznych
+  marza [--tygodnie N]        raport marży planów (S36) z widoku pulpitu, tylko PostgreSQL
+  marza --ustaw NAZWA=WARTOŚĆ parametry raportu (kurs, VAT, prowizja Stripe, koszt silnika); --usun NAZWA
+  marza --wyslij              raport e-mailem do NEXUS_LEJEK_RAPORT_MARZY_DO (pocztą aplikacji)
 
 Polecenia zmieniają bazę etapu, więc uruchamia je operator (``deploy/nexus-cli.sh``).
 """
@@ -12,13 +15,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import select
 
 from nexus.config import get_settings
 from nexus.db import Database
-from nexus.lejek import konta_testowe, widoki
+from nexus.lejek import konta_testowe, marza, widoki
 
 
 def dodaj_parser(polecenia: Any) -> None:
@@ -35,6 +39,13 @@ def dodaj_parser(polecenia: Any) -> None:
     dzialania.add_parser(
         "testowe-wstecz", help="Oznacz konta z przydziałem „konto-testowe” i adresów wewnętrznych"
     )
+    raport = dzialania.add_parser("marza", help="Raport marży planów: zestawienie, parametry, wysyłka")
+    raport.add_argument("--tygodnie", type=int, default=marza.TYGODNIE, help="Ile tygodni (z bieżącym)")
+    raport.add_argument(
+        "--ustaw", action="append", default=[], metavar="NAZWA=WARTOŚĆ", help="Ustaw parametr raportu"
+    )
+    raport.add_argument("--usun", action="append", default=[], metavar="NAZWA", help="Usuń parametr")
+    raport.add_argument("--wyslij", action="store_true", help="Wyślij raport do właściciela")
 
 
 async def _konto_po_adresie(database: Database, email: str) -> Any:
@@ -54,6 +65,8 @@ async def _wykonaj(argumenty: argparse.Namespace) -> str:
         if argumenty.dzialanie == "widoki":
             nazwy = await widoki.utworz_widoki(database)
             return f"Widoki lejka gotowe: {', '.join(nazwy)}."
+        if argumenty.dzialanie == "marza":
+            return await _marza(database, argumenty)
         if argumenty.dzialanie == "testowe-wstecz":
             wynik = await konta_testowe.oznacz_wstecz(database)
             return (
@@ -70,6 +83,53 @@ async def _wykonaj(argumenty: argparse.Namespace) -> str:
         )
     finally:
         await database.close()
+
+
+async def _marza(database: Database, argumenty: argparse.Namespace) -> str:
+    """Parametry albo raport marży planów; ``--wyslij`` — pocztą aplikacji do właściciela."""
+    zmiany: dict[str, Decimal | None] = {}
+    for wpis in argumenty.ustaw:
+        nazwa, znak, wartosc = wpis.partition("=")
+        if not znak:
+            raise ValueError(f"--ustaw {wpis}: podaj NAZWA=WARTOŚĆ.")
+        zmiany[nazwa.strip()] = marza.wartosc_parametru(nazwa.strip(), wartosc)
+    for nazwa in argumenty.usun:
+        if nazwa not in marza.PARAMETRY:
+            raise ValueError(f"Nie ma parametru {nazwa}. Parametry: {', '.join(marza.PARAMETRY)}.")
+        zmiany[nazwa] = None
+    if zmiany:
+        await marza.ustaw_parametry(database, zmiany)
+    wartosci = await marza.parametry(database)
+    if zmiany:
+        return "Parametry raportu marży:\n" + "\n".join(
+            f"  {nazwa} = {'brak' if wartosc is None else wartosc} — {marza.PARAMETRY[nazwa].opis}"
+            for nazwa, wartosc in wartosci.items()
+        )
+    wiersze = await marza.zestawienie(database, argumenty.tygodnie)
+    wiadomosc = marza.raport(wiersze, wartosci, argumenty.tygodnie)
+    if not argumenty.wyslij:
+        return wiadomosc.tekst
+
+    from nexus.lejek.ustawienia import UstawieniaLejka
+    from nexus.logging_setup import maskuj_adres
+    from nexus.portal import poczta_portalu
+    from nexus.portal.ustawienia import portal_settings
+
+    odbiorca = UstawieniaLejka().raport_marzy_do.strip()
+    if not odbiorca:
+        raise ValueError("Raport niewysłany: ustaw NEXUS_LEJEK_RAPORT_MARZY_DO (adres właściciela).")
+    settings = get_settings()
+    nadawca = poczta_portalu.nadawca(settings, portal_settings(settings))
+    if isinstance(nadawca, poczta_portalu.NadawcaDoDziennika):
+        raise ValueError(
+            "Raport niewysłany: poczta aplikacji nie jest skonfigurowana "
+            "(NEXUS_PORTAL_MAIL_NADAWCA=smtp i konto wysyłki)."
+        )
+    try:
+        await asyncio.to_thread(nadawca.wyslij, odbiorca, wiadomosc)
+    except poczta_portalu.BladWysylki as blad:
+        raise ValueError(f"Raport niewysłany: {blad}") from blad
+    return f"Raport marży wysłany do {maskuj_adres(odbiorca)}.\n\n{wiadomosc.tekst}"
 
 
 def wykonaj(argumenty: argparse.Namespace) -> tuple[int, str]:

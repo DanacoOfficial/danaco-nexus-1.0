@@ -17,7 +17,8 @@ import re
 import sys
 import uuid
 from collections.abc import AsyncIterator
-from datetime import timedelta
+from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -37,13 +38,14 @@ from nexus.api.auth import GOSC_DOMENA
 from nexus.config import Settings, get_settings
 from nexus.db import Base, Database, StoredFile, utcnow
 from nexus.file_service import FileService
-from nexus.lejek import konta_testowe, widoki, zdarzenia, zrodlo
+from nexus.lejek import konta_testowe, marza, widoki, zdarzenia, zrodlo
 from nexus.lejek.ustawienia import UstawieniaLejka
 from nexus.models.grupy import Grupa, ZaproszenieGrupy
 from nexus.models.lejek import KontoTestowe, ZdarzenieLejka, ZrodloWejscia
 from nexus.models.portal import PortalUser
 from nexus.platnosci.kredyty import RuchKredytow
 from nexus.platnosci.model import Faktura, Subskrypcja
+from nexus.portal import poczta_portalu
 from nexus.storage import FileStorage
 from nexus.tools.base import OutputFile
 
@@ -653,3 +655,202 @@ def test_polecenia_lejka_w_nexus_cli(
     finally:
         get_settings.cache_clear()
         _run(baza.close())
+
+
+# --- marża planów (plan lejka S36) ------------------------------------------------------------
+
+
+def test_parametry_marzy_walidacja() -> None:
+    assert marza.wartosc_parametru("kurs_usd_pln", " 3,65 ") == Decimal("3.65")
+    for nazwa, surowa, komunikat in (
+        ("kurs", "3.6", "Nie ma parametru kurs"),
+        ("kurs_usd_pln", "dużo", "nie jest liczbą"),
+        ("kurs_usd_pln", "-1", "nieujemna"),
+        ("stawka_vat_proc", "123", "od 0 do 100"),
+        ("koszt_api_udzial_proc", "NaN", "od 0 do 100"),
+    ):
+        with pytest.raises(ValueError, match=komunikat):
+            marza.wartosc_parametru(nazwa, surowa)
+    # Widok nie ma własnych liczb: każdy parametr to zapytanie do tabeli, a domyślne tylko tam,
+    # gdzie wartość jest faktem (VAT: spółka poza rejestrem) albo zerem z definicji.
+    sql = marza.widok_sql()
+    for nazwa in marza.PARAMETRY:
+        assert f"p.nazwa = '{nazwa}'" in sql
+    assert [n for n, p in marza.PARAMETRY.items() if p.domyslna is not None] == [
+        "stawka_vat_proc",
+        "koszt_api_udzial_proc",
+    ]
+
+
+def test_raport_marzy_tekst_braki_i_puste_kwoty() -> None:
+    wartosci = {nazwa: parametr.domyslna for nazwa, parametr in marza.PARAMETRY.items()}
+    wiersz = {
+        "tydzien": date(2026, 9, 28),
+        "plan": "pro",
+        "faktury": 1,
+        "przychod_netto_gr": None,
+        "koszt_silnika_gr": None,
+        "marza_gr": None,
+        "marza_proc": None,
+        "wykorzystanie_4_tyg_proc": Decimal("12.5"),
+    }
+    wiadomosc = marza.raport([wiersz], wartosci, 8)
+    assert wiadomosc.temat == "Marża planów — ostatnie 8 tygodni" and wiadomosc.kod == "raport-marzy"
+    assert "Brak parametrów: kurs_usd_pln, prowizja_stripe_proc, prowizja_stripe_gr" in wiadomosc.tekst
+    assert "2026-09-28  pro" in wiadomosc.tekst and "12,5%" in wiadomosc.tekst
+    assert "<table>" in wiadomosc.html and "<td>pro</td>" in wiadomosc.html
+    pelne = {**wartosci, "kurs_usd_pln": Decimal("4"), "prowizja_stripe_proc": Decimal(0)}
+    pelne |= {"prowizja_stripe_gr": Decimal(0), "koszt_kont_silnika_zl_miesiecznie": Decimal(0)}
+    wiersz |= {"przychod_netto_gr": 472_600, "koszt_silnika_gr": 4_666_700, "marza_gr": -4_194_100}
+    tekst = marza.raport([wiersz], pelne, 8).tekst
+    assert "Brak parametrów" not in tekst
+    assert "4 726,00 zł" in tekst and "−41 941,00 zł" in tekst
+    assert "W tym okresie nie ma faktur" in marza.raport([], pelne, 8).tekst
+
+
+def test_polecenie_marzy_parametry_raport_i_wysylka(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    adres = f"sqlite+aiosqlite:///{(tmp_path / 'marza.db').as_posix()}"
+    monkeypatch.setenv("NEXUS_DATABASE_URL", adres)
+    monkeypatch.delenv("NEXUS_LEJEK_RAPORT_MARZY_DO", raising=False)
+    monkeypatch.delenv("NEXUS_PORTAL_MAIL_NADAWCA", raising=False)
+    get_settings.cache_clear()
+    try:
+        assert (
+            cli.main(["lejek", "marza", "--ustaw", "kurs_usd_pln=3,98", "--ustaw", "stawka_vat_proc=23"]) == 0
+        )
+        wynik = capsys.readouterr().out
+        assert "kurs_usd_pln = 3.98" in wynik and "stawka_vat_proc = 23" in wynik
+        assert "prowizja_stripe_gr = brak" in wynik
+        assert cli.main(["lejek", "marza", "--usun", "stawka_vat_proc"]) == 0
+        assert "stawka_vat_proc = 0 " in capsys.readouterr().out
+        assert cli.main(["lejek", "marza", "--ustaw", "kurs_usd_pln"]) == 1
+        assert "NAZWA=WARTOŚĆ" in capsys.readouterr().err
+        # Widok marży jest zestawieniem pulpitu — w SQLite go nie ma, polecenie mówi to wprost.
+        assert cli.main(["lejek", "marza"]) == 1
+        assert "tylko w PostgreSQL" in capsys.readouterr().err
+
+        # Wysyłka: bez adresu właściciela i bez poczty aplikacji — odmowa z kodem 1 (timer powiadamia).
+        wiersze = [{"tydzien": date(2026, 9, 28), "plan": "pro", "faktury": 2}]
+
+        async def zestawienie(_baza: Database, _tygodnie: int) -> list[dict[str, Any]]:
+            return wiersze
+
+        monkeypatch.setattr(marza, "zestawienie", zestawienie)
+        assert cli.main(["lejek", "marza", "--wyslij"]) == 1
+        assert "NEXUS_LEJEK_RAPORT_MARZY_DO" in capsys.readouterr().err
+        monkeypatch.setenv("NEXUS_LEJEK_RAPORT_MARZY_DO", "wlasciciel@danaco-group.pl")
+        assert cli.main(["lejek", "marza", "--wyslij"]) == 1
+        assert "poczta aplikacji nie jest skonfigurowana" in capsys.readouterr().err
+
+        wyslane: list[tuple[str, Any]] = []
+
+        class Nadawca:
+            def wyslij(self, odbiorca: str, wiadomosc: Any, odpowiedz_do: str = "") -> None:
+                wyslane.append((odbiorca, wiadomosc))
+
+        monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: Nadawca())
+        assert cli.main(["lejek", "marza", "--wyslij", "--tygodnie", "4"]) == 0
+        assert "Raport marży wysłany" in capsys.readouterr().out
+        ((odbiorca, wiadomosc),) = wyslane
+        assert odbiorca == "wlasciciel@danaco-group.pl"
+        assert wiadomosc.temat == "Marża planów — ostatnie 4 tygodni" and "2026-09-28  pro" in wiadomosc.tekst
+    finally:
+        get_settings.cache_clear()
+
+
+@pytest.mark.skipif(not POSTGRES_URL, reason="Brak NEXUS_TEST_POSTGRES_URL")
+async def test_widok_marzy_tydzien_i_plan_z_faktur_i_ksiegi(baza: Database) -> None:
+    """S36: wiersz na plan i tydzień; brak parametru — pusta kwota, nie zero; konto testowe pominięte."""
+    teraz = utcnow()
+    pro, osobisty, tester = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    async with baza.session() as session:
+        for konto, email, plan in (
+            (pro, "pro@firma.pl", ""),
+            (osobisty, "osobisty@firma.pl", "osobisty"),
+            (tester, "tester@firma.pl", "pro"),
+        ):
+            session.add(PortalUser(id=konto, email=email, password_hash="x", plan=plan, created_at=teraz))
+        session.add(Subskrypcja(uzytkownik=str(pro), plan_kod="pro", status="aktywna"))
+        for numer, (konto, kwota) in enumerate(((pro, 4900), (osobisty, 1900), (tester, 9900))):
+            session.add(
+                Faktura(
+                    stripe_invoice_id=f"in_marza_{numer}",
+                    uzytkownik=str(konto),
+                    kwota_gr=kwota,
+                    status="paid",
+                    oplacona_at=teraz,
+                )
+            )
+        for konto, zmiana, powod, koszt in (
+            (pro, 20_000, "odnowienie", None),
+            (pro, -1_000, "przebieg", 1.5),
+            (pro, -500, "przebieg", 0.5),
+            (osobisty, -300, "przebieg", 1.0),
+            (tester, -9_000, "przebieg", 50.0),
+        ):
+            szczegoly = {"uzycie": {"total_cost_usd": koszt}} if koszt is not None else {}
+            session.add(
+                RuchKredytow(
+                    owner_id=konto,
+                    zmiana=zmiana,
+                    saldo_po=0,
+                    powod=powod,
+                    szczegoly=szczegoly,
+                    created_at=teraz,
+                )
+            )
+    await konta_testowe.oznacz(baza, tester, konta_testowe.POWOD_RECZNIE)
+    await widoki.utworz_widoki(baza)
+
+    async def wiersze() -> dict[str, dict[str, Any]]:
+        return {wiersz["plan"]: wiersz for wiersz in await marza.zestawienie(baza, 1)}
+
+    # Bez parametrów: przychód brutto i praca są, a kwoty zależne od kursu, prowizji i kont — puste.
+    bez = await wiersze()
+    assert set(bez) == {"pro", "osobisty"}
+    assert bez["pro"]["przychod_brutto_gr"] == 4900 and bez["pro"]["faktury"] == 1
+    assert bez["pro"]["kredyty_przydzielone"] == 20_000 and bez["pro"]["kredyty_zuzyte"] == 1_500
+    assert bez["pro"]["konta_z_praca"] == 1 and bez["pro"]["koszt_cennikowy_usd"] == Decimal("2.0000")
+    assert bez["pro"]["wykorzystanie_4_tyg_proc"] == Decimal("7.5") and bez["pro"]["vat_gr"] == 0
+    for kolumna in (
+        "prowizja_stripe_gr",
+        "przychod_netto_gr",
+        "koszt_cennikowy_gr",
+        "koszt_silnika_gr",
+        "marza_gr",
+    ):
+        assert bez["pro"][kolumna] is None, kolumna
+
+    # Z parametrami: prowizja 1,5% + 1 zł od faktury, kurs 4, konta silnika 3043,75 zł miesięcznie
+    # (700 zł tygodniowo) rozdzielone według kosztu cennikowego 2 : 1.
+    await marza.ustaw_parametry(
+        baza,
+        {
+            "kurs_usd_pln": Decimal(4),
+            "prowizja_stripe_proc": Decimal("1.5"),
+            "prowizja_stripe_gr": Decimal(100),
+            "koszt_kont_silnika_zl_miesiecznie": Decimal("3043.75"),
+        },
+    )
+    z = await wiersze()
+    assert z["pro"]["prowizja_stripe_gr"] == 174 and z["pro"]["przychod_netto_gr"] == 4726
+    assert z["pro"]["koszt_cennikowy_gr"] == 800 and z["pro"]["koszt_kont_gr"] == 46_667
+    assert z["pro"]["koszt_silnika_gr"] == 46_667 and z["pro"]["marza_gr"] == 4726 - 46_667
+    assert z["osobisty"]["przychod_netto_gr"] == 1900 - 129 and z["osobisty"]["koszt_kont_gr"] == 23_333
+    # Klucz API: płacony koszt cennikowy (100%) zamiast kont; VAT 23% zawarty w kwocie faktury.
+    await marza.ustaw_parametry(
+        baza,
+        {
+            "koszt_api_udzial_proc": Decimal(100),
+            "koszt_kont_silnika_zl_miesiecznie": Decimal(0),
+            "stawka_vat_proc": Decimal(23),
+        },
+    )
+    api = (await wiersze())["pro"]
+    assert api["vat_gr"] == 916 and api["przychod_netto_gr"] == 4900 - 916 - 174
+    assert api["koszt_silnika_gr"] == 800 and api["marza_gr"] == 4900 - 916 - 174 - 800
+    assert api["marza_proc"] == Decimal("79.0")  # 3010 / 3810
+    wiadomosc = marza.raport(list((await wiersze()).values()), await marza.parametry(baza), 1)
+    assert "Brak parametrów" not in wiadomosc.tekst and "pro" in wiadomosc.tekst

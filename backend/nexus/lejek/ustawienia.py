@@ -19,6 +19,9 @@ class UstawieniaLejka(BaseSettings):
     zrodlo_wejscia: bool = False
     #: Końcówki adresów (po przecinku) kont oznaczanych jako wewnętrzne; „@domena” albo pełny adres.
     adresy_wewnetrzne: str = DOMYSLNE_ADRESY_WEWNETRZNE
+    #: Adres właściciela dla tygodniowego raportu marży planów (plan lejka S36, ``nexus-cli lejek
+    #: marza --wyslij``). Pusty = raport tylko na ekranie i na pulpicie, bez wysyłki.
+    raport_marzy_do: str = ""
 
     def lista_adresow_wewnetrznych(self) -> tuple[str, ...]:
         return tuple(
