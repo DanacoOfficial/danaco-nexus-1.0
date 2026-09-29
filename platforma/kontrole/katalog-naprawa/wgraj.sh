@@ -4,8 +4,8 @@
 #     (programy <temat>, programy -p <nazwa>, programy -d <dział>, programy -z), zamiast INDEKS.md,
 #   - rejestr: wpis `programy`, bez wpisu źródła kosza (kosz-fuse/main.go usunięty z dysku),
 #   - zbuduj_indeks.py bez INDEKS.md (blok w ~/.profile i sciezki.sh), README katalogu,
-#   - 17 skilli i 2 pliki references (uvx, pakowanie-aplikacji) bez odwołań do usuniętego
-#     /danaco/programy/INDEKS.md (odsyłają do `programy`), nowy skill `programy` (wiersz w lista.tsv),
+#   - 17 skilli i 2 pliki references (uvx, pakowanie-aplikacji) bez odwołań do usuniętego spisu
+#     INDEKS.md (odsyłają do `programy`), nowy skill `programy` (wiersz w lista.tsv),
 #   - skille kosz-fuse i danaco-kosz-fuse bez ścieżki usuniętego źródła (/danaco/programy/danaco/kosz-fuse),
 #   - danaco_zasoby.py z kosza — polecenie `danaco-zasoby` (używa go agent Nexusa) znów działa;
 #     README katalogów danaco/ i danaco/narzedzia/ zgodne z dyskiem (bez kosz-fuse/, z danaco-zasoby),
