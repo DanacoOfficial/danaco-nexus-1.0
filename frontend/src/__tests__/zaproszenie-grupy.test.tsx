@@ -1,8 +1,8 @@
 // Odsyłacz zaproszenia do Grupy od wejścia do okna modułu: przekierowanie i logowanie.
 //
-// Odsyłacz prowadził do `/portal/grupa`, której portal nie miał (404), więc zaproszenia
-// nie dało się przyjąć. Teraz prowadzi do `/m/platnosci#zaproszenie=…` (token we fragmencie —
-// przeglądarka nie wysyła go serwerowi), a wydane wcześniej odsyłacze przechodzą tam same.
+// Odsyłacz prowadzi do `/m/platnosci#zaproszenie=…` (token we fragmencie — przeglądarka nie
+// wysyła go serwerowi); odsyłacze w starszych postaciach (`/portal/grupa`, `?zaproszenie=`)
+// przechodzą tam same.
 // Niezalogowany loguje się w miejscu albo przez `/zaloguj?next=` i w obu przypadkach wraca pod
 // ten sam adres z tokenem, który czyta sekcja Grupa.
 

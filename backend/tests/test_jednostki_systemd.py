@@ -95,6 +95,10 @@ def test_utwardzenie_i_limity_aplikacji(tmp_path: Path) -> None:
             assert wpis in wiersze, f"{nazwa}: {wpis}"
         assert not [w for w in wiersze if w.startswith(PSUJA_BWRAP)], nazwa
         assert [w for w in wiersze if w.startswith("MemoryMax=")], nazwa
+        # Program ponad limit (także polecenie terminala modułu Kod w API) ginie sam, usługa zostaje.
+        assert "OOMPolicy=continue" in wiersze, nazwa
+        # To samo konto co PostgreSQL: RemoveIPC= skasowałby jego pamięć dzieloną przy zatrzymaniu usług.
+        assert not [w for w in wiersze if w.startswith("RemoveIPC=")], nazwa
     for nazwa in ("danaco-nexus-worker.service", "danaco-nexus-worker-przedsionek.service"):
         assert {"OOMPolicy=continue", "MemorySwapMax=0"} <= set(jednostki[nazwa]), nazwa
     for nazwa in ("postgres", "valkey", "qdrant"):

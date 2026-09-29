@@ -23,8 +23,8 @@ export interface DaneSprzedawcy {
   poczta: string;
 }
 
-/** Dane potwierdzone przez właściciela 28.09.2026; sąd rejestrowy i kapitał z odpisu aktualnego KRS
- * (API KRS 29.09.2026, stan na 27.08.2026). */
+/** Dane potwierdzone przez właściciela; sąd rejestrowy i kapitał zakładowy z odpisu aktualnego KRS
+ * (wymóg art. 206 KSH w danych spółki na stronie). */
 export const SPRZEDAWCA: DaneSprzedawcy = {
   nazwa: "Danaco Holding Group Sp. z o.o.",
   ulica: "ul. Gen. J. Hallera 81",

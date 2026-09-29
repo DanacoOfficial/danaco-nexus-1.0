@@ -52,7 +52,7 @@ function useDlugaKolejka(wKolejce: boolean): boolean {
  *
  * Plan obiecuje kilka zadań naraz, ale miejsca serwera są wspólne dla wszystkich kont. Zadanie,
  * które nie ruszyło od razu, mówi, ile przed nim czeka — zamiast migać kropkami bez końca.
- * Pierwsze pytanie idzie po kilku sekundach: zwykle zadanie rusza wcześniej i nic się nie pokazuje.
+ * Pierwsze pytanie idzie po kilku sekundach: zwykle zadanie rusza szybciej i nic się nie pokazuje.
  */
 const OPOZNIENIE_POZYCJI_MS = 5_000;
 const ODSWIEZANIE_POZYCJI_MS = 10_000;

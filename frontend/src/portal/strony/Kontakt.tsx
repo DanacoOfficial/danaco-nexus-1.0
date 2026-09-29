@@ -30,6 +30,8 @@ export function Kontakt() {
   const [blad, setBlad] = useState("");
   const [wyslano, setWyslano] = useState(false);
   const [trwa, setTrwa] = useState(false);
+  // Pole-pułapka: niewidoczne i poza kolejnością klawisza Tab — wypełnia je tylko automat.
+  const [pulapka, setPulapka] = useState("");
 
   usePozycjonowanie({
     tytul: "Kontakt",
@@ -56,6 +58,7 @@ export function Kontakt() {
         email: adres.trim(),
         subject: temat.trim(),
         message: wiadomosc.trim(),
+        strona: pulapka,
       });
       setWyslano(true);
       setImie("");
@@ -92,6 +95,19 @@ export function Kontakt() {
           className="flex flex-col gap-5"
         >
           <Pole etykieta="Imię i nazwisko" wartosc={imie} naZmiane={setImie} wymagane autoUzupelnianie="name" />
+          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+            <label>
+              Strona internetowa
+              <input
+                type="text"
+                name="strona"
+                tabIndex={-1}
+                autoComplete="off"
+                value={pulapka}
+                onChange={(zdarzenie) => setPulapka(zdarzenie.target.value)}
+              />
+            </label>
+          </div>
           <Pole
             etykieta="Adres e-mail"
             typ="email"

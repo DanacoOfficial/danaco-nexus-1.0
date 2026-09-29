@@ -5,6 +5,35 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Serwer, dane i brama (naprawy po audycie, tor R1, etap 2)
+
+- **Certyfikat poczty:** kopia z dowolnego katalogu wystawcy (zapasowy ZeroSSL), timer dobowy i kontrola
+  portów 25/465/587/993 po każdej kopii (Z77, `deploy/poczta/PROBA-PRZEKAZNIKA.md`).
+- **Jądro:** `kernel.yama.ptrace_scope = 1` z wdrożenia i kontrola doctor „ptrace” (Z76).
+- **Jednostki:** aplikacja startuje po Valkey; sprawdzenie po zimnym starcie `deploy/serwer/po-starcie.sh` (Z55);
+  utwardzenie zgodne z piaskownicą bwrap i limity pamięci — ocena `systemd-analyze security` 8,3 → 3,0 (Z51).
+- **Baza:** rola aplikacji bez superużytkownika (Z29); kopię zapasową, archiwum WAL i kopię bazową usunął właściciel.
+- **Przedsionek:** oddzielenie od produkcji — konto, rola bazy, własny Valkey, token Qdranta; za przełącznikami (Z30).
+- **DNS:** gotowe rekordy CAA i harmonogram egzekwowania DMARC/MTA-STS (Z58); warianty dla nexus.mail.pl (Z59).
+- **Programy agenta:** sumy SHA-256 w rejestrze i kontrola „sumy programów” (Z80, część w repozytorium).
+- **Porządki:** test pilnujący braku układu starego serwera (Z79); dokumentacja na układ ns341156 (Z78).
+
+## [2026-09-29] — wydanie 20260929-010654-ab8663d (naprawy po audycie, runda 1)
+
+Znacznik git wydań — po Z47. Wpisy torów innych niż R1 dopisują ich wykonawcy.
+
+### Serwer, dane i brama (tor R1)
+
+- **Kopia zapasowa** w układzie ns341156: pełny zakres (bazy, dane kont, konfiguracja obu etapów, Qdrant, historia
+  git), przerwanie przy braku składnika, protokół odtworzenia `deploy/serwer/PROBA-ODTWORZENIA.md` (Z17).
+- **Qdrant z kluczem API** i kontrola doctor pytająca zawsze o `/collections` (Z05).
+- **Powiadomienia** o upadku usług (`danaco-powiadom@`, `OnFailure=`) i kontrola cykliczna (Z18).
+- **Przedsionek** bez wskazań na pliki produkcji i kontrola „ścieżki etapu” (Z13); kontrole „limit czasu zadania”
+  (Z14) i „pliki konfiguracji” z runbookiem rotacji sekretów (Z15); przegląd sekretów w katalogu programów (Z16);
+  archiwa poza repozytorium (Z07).
+
+## [2026-09-28] — wydanie 20260928-225754-d8c2131 i wcześniejsze wydania na ns341156
+
 ### Bezpieczeństwo
 
 - **Agent konta klienta nie pracuje bez piaskownicy (28.09.2026).** Gdy `bwrap` nie działał

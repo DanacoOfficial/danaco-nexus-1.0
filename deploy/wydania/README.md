@@ -317,6 +317,35 @@ wymagana kontrola to „Budowa, bramka odnośników, HTML”.
 Dziennik promocji: `$DZIENNIKI/promocje.log` (`.logs/promocje.log` drzewa głównego) — każda odmowa,
 tryb pilny, wynik testu dymnego, cofnięcie i tag, z czasem i etapem.
 
+## Integralność wersji: root, bez zapisu, manifest SHA-256
+
+Od Z52 każda wersja ma `MANIFEST.sha256` — sumę SHA-256 każdego pliku (także `WYDANIE-*`) w formacie
+`sha256sum`, więc operator sprawdza wersję jednym poleceniem: `cd <wersja> && sha256sum -c
+MANIFEST.sha256`. Sumę samego manifestu zapisuje dziennik budowy, a przy promocji dziennik
+promocji — poza wersją. W układzie ns341156 `zbuduj.sh` przed przemianowaniem `<znacznik>.tmp`
+utwardza wersję przez sudo: właściciel root, `chmod -R a-w` (katalogi 555, pliki 444/555) — usługa
+i konto budujące mogą ją tylko czytać (`NEXUS_WYDANIE_UTWARDZ=0` pomija, np. próba poza serwerem).
+Kod bajtowy Pythona powstaje wcześniej (`compileall`), bo usługa nie zapisze go w wersji sama.
+
+Skutki uboczne utwardzenia, obsłużone w skryptach:
+
+* `rsync --link-dest` do wersji root: przy `fs.protected_hardlinks=1` konto admin nie założy
+  dowiązania do cudzego pliku, a rsync wtedy **po cichu kopiuje** (sprawdzone 29.09: kod 0, pełna
+  kopia) — nagrania zajęłyby setki MB w każdej wersji. Gdy poprzednia wersja nie należy do konta
+  budującego, rsync biegnie przez `sudo -n`.
+* `sprzataj.sh --wykonaj`: wersji bez prawa zapisu nie usunie zwykłe `rm` (a polecenia usuwania są
+  dla konta admin w sudoers wykluczone) — idzie przez `sudo -n /danaco/programy/bin/rm -rf` do kosza
+  serwera (`NEXUS_KOSZ_RM`).
+* `wypchnij.sh`: przed przestawieniem przedsionka i produkcji `sha256sum -c` manifestu — wersja
+  zmieniona po budowie to odmowa; wersja sprzed Z52 (bez manifestu) — ostrzeżenie.
+
+Kontrola cykliczna `integralność wersji` (`backend/nexus/kontrole/integralnosc_wydania.py`, lekka,
+w `doctor --cykliczny` z timera Z18) przelicza pliki wersji produkcji i przedsionka wobec manifestu
+najwyżej raz na godzinę (stan w `<dane>/kontrole/integralnosc-wydan.json`); rozbieżność to czerwony
+wynik i powiadomienie. Pierwsza budowa i promocja z utwardzeniem — na przedsionku, przy wolnej
+maszynie (plan: wpływ na `--link-dest` sprawdzić doświadczalnie, zajętość `du -sh` nowej wersji
+ma zostać rzędu kilkunastu MB).
+
 ## Cofnięcie
 
 **Co cofa, a czego nie.** `cofnij.sh` cofa wyłącznie kod produkcji: przestawia dowiązanie

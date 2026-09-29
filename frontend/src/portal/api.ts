@@ -138,7 +138,7 @@ export const portalApi = {
   szukaj: (q: string, typ?: RodzajTresci) =>
     apiRequest<WynikSzukania>("GET", `${PORTAL}/szukaj${zapytanie({ q, typ })}`),
 
-  kontakt: (dane: { name: string; email: string; subject: string; message: string }) =>
+  kontakt: (dane: { name: string; email: string; subject: string; message: string; strona?: string }) =>
     apiRequest<{ ok: boolean }>("POST", `${PORTAL}/kontakt`, dane),
 
   konto: {

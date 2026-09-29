@@ -7,9 +7,9 @@
 | **Opis** | Osobisty agent AI działający na serwerze Danaco: rozmowa z modelem Claude przez Claude Code CLI, narzędzia na plikach, OCR, obrazy, poczta, kalendarz, chmura osobista, baza wiedzy, moduł Kod, klienci PWA / Android / Windows / rozszerzenie przeglądarki. |
 | **Producent** | Danaco Holding Group Sp. z o.o. |
 | **Twórca** | Dariusz Naharnowicz |
-| **Wersja** | 1.1 |
-| **Status** | Deweloperski |
-| **Data** | 2026-09-21 |
+| **Wersja** | 1.2 |
+| **Status** | Produkcja na ns341156 — rozdział 16 według stanu z 29.09.2026, pozostałe jak w wersji 1.1 (21.09.2026) z mapą ścieżek niżej |
+| **Data** | 2026-09-29 |
 
 **Informacje szczegółowe dokumentu:**
 
@@ -32,6 +32,21 @@
 > wydań, więc numery bywają przesunięte — np. `app.py:106-108` nie wskazuje już
 > `/api/health`. Nazwy plików, funkcji i opis zachowania są nadal aktualne; przy numerze
 > wiersza warto sprawdzić kod, zanim się go zacytuje.
+
+> **Układ ns341156 (29.09.2026).** Od przeprowadzki 28.09.2026 kod leży w `/danaco/nexus/repozytorium`,
+> a działa z niezmiennych wydań; ścieżki danych z rozdziałów 1–15 i 17–21 (układ katalogu projektu
+> `/danaco/projekty/danaco-nexus`, katalog danych `dane/app`) odpowiadają dziś tym miejscom:
+>
+> | Dawniej (21.09.2026) | Dziś (ns341156) |
+> |---|---|
+> | repozytorium `/danaco/projekty/danaco-nexus` | `/danaco/nexus/repozytorium`; kod usług z `/danaco/nexus/aplikacja/produkcja/biezaca` (wydanie) |
+> | `dane/app/files`, `dane/app/kod`, `dane/app/strony` | `/danaco/nexus/aplikacja/produkcja/uzytkownicy/{pliki,kod,strony}` (`NEXUS_UZYTKOWNICY_DIR`) |
+> | `dane/app/poczta.json`, `dane/app/vapid`, `dane/app/chmura-token`, klucze | `produkcja/dane/poczta.json`, `produkcja/konfiguracja/{vapid,chmura-token,…}` |
+> | `dane/app/logs` | `produkcja/dane/logs` (`NEXUS_LOGI_DIR`) |
+> | `dane/app/work`, `dane/app/cache` | `produkcja/dane/{work,agent,cache,tmp}` |
+> | `dane/postgres`, `dane/qdrant`, `dane/valkey`, `dane/nextcloud` | `produkcja/dane/…` (te same nazwy) |
+> | programy usług w katalogu projektu | `/danaco/uslugi/<usługa>` |
+> | jedno konto administratora | konta klientów z portalu i konto administratora, każde z własną przestrzenią |
 
 ## Spis treści
 
@@ -851,37 +866,39 @@ skrypty `deploy/zapisz-token.sh`, `deploy/zapisz-poczte.sh`,
 
 ## 16. Wdrożenie
 
-> **Stan wdrożenia (28.09.2026).** Produkcja działa na serwerze ns341156 (5.39.69.152) w układzie
-> docelowym: repozytorium `/danaco/nexus/repozytorium`, wydania i dane w `/danaco/nexus/aplikacja`
-> (`NEXUS_APLIKACJA_DIR`), konto usług `danaco-nexus`, usługi, na których działa sam Nexus,
-> w `/danaco/uslugi`. Stary serwer (danaco-server) nie obsługuje już Nexusa: jednostki są wyłączone,
-> a witryna usunięta z jego Caddy. Układ katalogu projektu opisany niżej zostaje w skrypcie
-> instalacji jako tryb domyślny (bez `NEXUS_UKLAD=nowy`), ale produkcja z niego nie korzysta.
+> **Stan wdrożenia (29.09.2026).** Produkcja działa na serwerze ns341156 (5.39.69.152): repozytorium
+> `/danaco/nexus/repozytorium`, wydania i dane w `/danaco/nexus/aplikacja` (`NEXUS_APLIKACJA_DIR`),
+> konto usług `danaco-nexus`, usługi, na których działa sam Nexus, w `/danaco/uslugi`. Stary serwer
+> (danaco-server) nie obsługuje już Nexusa; jego jednostki i tryb instalatora zniknęły z repozytorium
+> (Z79, test `test_bez_ukladu_starego_serwera`).
 
-Wdrożenie jest **bez Dockera** (`deploy/instalacja.sh:1-2`); wszystko, co należy do
-projektu, trafia do katalogu projektu (`instalacja.sh:4-13`).
+Wdrożenie jest **bez Dockera** (`deploy/instalacja.sh`), z niezmiennych wydań budowanych bramką
+(`deploy/wydania/zbuduj.sh`):
 
 ```
-/danaco/projekty/danaco-nexus
-├── .venv/                   środowisko Pythona (uv)
-├── programy/qdrant/         pobrany Qdrant v1.19.1
-├── dane/postgres/           klaster PostgreSQL 18 (port 5433, gniazdo w dane/run)
-├── dane/qdrant/             magazyn wektorowy
-├── dane/valkey/             Valkey (bez zapisu na dysk)
-├── dane/nextcloud/          chmura osobista (FrankenPHP)
-├── dane/claude-profil/      profil CLI, token OAuth (prawa 700)
-└── dane/app/                pliki, logi, pamięć podręczna, instalatory
+/danaco/nexus/aplikacja
+├── wersje/<znacznik>/            wydanie: kod, interfejs, własne .venv (niezmienne)
+├── produkcja/biezaca → wersje/…  wersja produkcji; poprzednie/1…5 do cofania
+├── produkcja/konfiguracja/       nexus.env, produkcja.env, klucze (600), pliki usług pomocniczych
+├── produkcja/dane/               postgres/ (gniazdo run/, port 5433), qdrant/, valkey/, nextcloud/,
+│                                 claude-profil/, logs/, tmp/, cache/
+├── produkcja/uzytkownicy/        dane kont (pliki, kod, strony, poczta, chmura)
+└── przedsionek/                  wersja → wersje/…, własne konfiguracja/ i dane/
+/danaco/uslugi/<usługa>           PostgreSQL, Valkey, Qdrant, FrankenPHP, LanguageTool, Caddy, Stalwart
 ```
 
-Jednostki systemd (`deploy/systemd/`): `danaco-nexus-api`, `danaco-nexus-worker`,
-`danaco-nexus-postgres`, `danaco-nexus-qdrant`, `danaco-nexus-valkey`,
-`danaco-nexus-languagetool`, `danaco-nexus-chmura`, `danaco-nexus-chmura-cron.timer`
-i spinający `danaco-nexus.target`.
+Jednostki systemd renderuje `deploy/systemd/renderuj.py` z szablonów `deploy/systemd/szablony/`
+i wartości serwera `deploy/serwer/wartosci-ns341156.env`: `danaco-nexus-api`, `danaco-nexus-worker`,
+`danaco-nexus-przedsionek`, `danaco-nexus-worker-przedsionek`, `danaco-nexus-postgres`,
+`danaco-nexus-qdrant`, `danaco-nexus-valkey`, `danaco-nexus-languagetool`, `danaco-nexus-chmura`
+(z `-cron.timer`), `danaco-nexus-kontrola` (z timerem), `danaco-powiadom@`, za przełącznikiem
+`danaco-nexus-valkey-przedsionek`, spięte `danaco-nexus.target`.
 
-Hartowanie jednostek: `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`,
-`ProtectHome`, zapis wyłącznie do `dane/`
-(`deploy/systemd/danaco-nexus-api.service:21-25`,
-`deploy/systemd/danaco-nexus-worker.service:29-33`).
+Hartowanie jednostek: `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`, `ProtectHome`, zapis
+tylko do danych etapu; API, proces roboczy i przedsionek dodatkowo z pustym zbiorem uprawnień,
+`PrivateDevices`, `ProtectProc=invisible`, filtrem wywołań i limitami pamięci (Z51 — zestaw zgodny
+z piaskownicą bwrap, `systemd-analyze security` 3,0). Kopii zapasowej aplikacji nie ma (mechanizm
+usunął właściciel); zimny start: `deploy/serwer/ZIMNY-START.md`.
 
 Brzeg: Caddy hosta (`deploy/caddy/danaco-nexus.caddy`) z HSTS i `X-Robots-Tag`
 (`danaco-nexus.caddy:7-13`), trzema witrynami (`:15`, `:40`, `:71`) i długimi limitami
@@ -891,28 +908,23 @@ Sieć: API, Qdrant, LanguageTool i Nextcloud nasłuchują wyłącznie na pętli 
 PostgreSQL i Valkey — tylko przez gniazda UNIX (`deploy/postgres/pg_hba.conf`,
 `deploy/valkey/valkey.conf`).
 
-Aktualizacja to `git pull && deploy/instalacja.sh` — skrypt jest idempotentny
-(`instalacja.sh:16`) i przebudowuje interfejs (`instalacja.sh:48-49`).
+Aktualizacja usług i jednostek: `deploy/instalacja.sh` (idempotentny); kod — wydanie przez bramkę
+i `deploy/wydania/wypchnij.sh`.
 
-**Brak w kodzie**: CI/CD (nie ma `.github/`, `.gitlab-ci.yml` ani innej definicji
-potoku), obrazów kontenerów, skryptu kopii zapasowych bazy i plików, procedury
-odtworzenia, wdrożenia bez przerwy w działaniu.
+**Brak w kodzie**: CI/CD (nie ma `.github/`, `.gitlab-ci.yml` ani innej definicji potoku), obrazów
+kontenerów, kopii zapasowych bazy i plików, procedury odtworzenia, wdrożenia bez przerwy w działaniu.
 
-### Parametry instalacji dla nowego serwera
+### Parametry instalacji
 
-Stan zmian przeprowadzki W2 (28.09.2026, od rewizji `edc5c4e`). Konto, ścieżki i układ
-wydań są parametrami; nieustawione dają dokładnie układ starego serwera opisany wyżej.
-Pliki czytane przez usługi na żywo z drzewa roboczego (`pg_hba.conf`, `valkey.conf`,
-`qdrant/config.yaml`, `chmura/Caddyfile`, `chmura/php/`,
-`deploy/wydania/*.env`, `danaco-nexus.target`) zostają pod swoimi ścieżkami; wersje dla
-nowego serwera powstają z szablonów.
+Konto, ścieżki i układ wydań są parametrami (wartości domyślne — układ ns341156); pliki usług
+pomocniczych powstają z szablonów.
 
 | Miejsce | Parametry |
 |---|---|
 | `backend/nexus/config.py` | `NEXUS_LOGI_DIR`, `NEXUS_UZYTKOWNICY_DIR`, `NEXUS_PRACA_DIR`, `NEXUS_CACHE_DIR`, `NEXUS_POBIERANIE_DIR`, `NEXUS_APLIKACJA_DIR`; bezwzględne wartości domyślne starego serwera (`chmura_occ`, dwa pliki kluczy) liczone od jednej stałej `KATALOG_STAREGO_SERWERA` |
-| `deploy/instalacja.sh` | `NEXUS_UKLAD=stary\|nowy`, `NEXUS_KONTO`, `NEXUS_DANE`, `NEXUS_WYDANIE_PRODUKCJI`, `NEXUS_PROGRAMY`, `NEXUS_PAMIEC`, `NEXUS_CZERWONE_Z_ZALOZENIA` |
+| `deploy/instalacja.sh` | `NEXUS_KONTO`, `NEXUS_DANE`, `NEXUS_WYDANIE_PRODUKCJI`, `NEXUS_SERWER`, `NEXUS_PROGRAMY`, `NEXUS_PAMIEC`, `NEXUS_CZERWONE_Z_ZALOZENIA` |
 | `deploy/wydania/*.sh` | `NEXUS_APLIKACJA_DIR` (magazyn `wersje/`, `przedsionek/wersja`, `produkcja/biezaca`, `produkcja/poprzednie/1…5`), `NEXUS_PATH_USLUGI` (w tym układzie obowiązkowy) |
-| `deploy/systemd/renderuj.py` | `--wartosci deploy/serwer/wartosci-{danaco-server,ns341156}.env --do <katalog>`, `--sprawdz`; szablony w `deploy/systemd/szablony/` |
+| `deploy/systemd/renderuj.py` | `--wartosci deploy/serwer/wartosci-ns341156.env --do <katalog>`, `--sprawdz`; szablony w `deploy/systemd/szablony/` |
 | `deploy/serwer/renderuj.py` | `-w deploy/serwer/wartosci-ns341156.env <szablon> -o <wynik>` (ten sam plik wartości co jednostki), `--sprawdz`; szablony `*.szablon` usług pomocniczych |
 | `deploy/chmura/occ.sh`, `konfiguracja.sh` | `NEXUS_CHMURA_KONTO`, `NEXUS_CHMURA_KATALOG`, `NEXUS_CHMURA_PHP_INI`, `NEXUS_CHMURA_TMP`; w `konfiguracja.sh` także `NEXUS_CHMURA_DANE`, `NEXUS_CHMURA_GNIAZDA`, `NEXUS_CHMURA_TOKEN_FILE` |
 | `deploy/nexus-cli.sh` | `NEXUS_USLUGA_UZYTKOWNIK`, `NEXUS_{PRODUKCJA,PRZEDSIONEK}_{WERSJA,KONFIGURACJA,DOM}`; argument `--przedsionek` |

@@ -71,6 +71,9 @@ class PortalSettings:
     # czas odpowiedzi w potwierdzeniu dla nadawcy (pusty = bez obietnicy terminu).
     kontakt_zespol_adres: str = ""
     kontakt_czas_odpowiedzi: str = ""
+    # Po ilu dniach od odpowiedzi obsłużone zgłoszenie znika z bazy (okres CZ-4, decyzja D41);
+    # 0 = zgłoszenia zostają (bez decyzji niczego nie kasujemy).
+    kontakt_przechowanie_dni: int = 0
     # Wymóg akceptacji regulaminu przy rejestracji (``nexus.portal.zgody``). Domyślnie wyłączony:
     # brzmienie pola czeka na przegląd prawny (docs/zgodnosc/PROJEKT-1.4.md).
     zgoda_regulaminu: bool = False
@@ -112,5 +115,6 @@ def portal_settings(settings: Settings) -> PortalSettings:
         firma_rejestr=_text("FIRMA_REJESTR"),
         kontakt_zespol_adres=_text("KONTAKT_ZESPOL"),
         kontakt_czas_odpowiedzi=_text("KONTAKT_CZAS_ODPOWIEDZI"),
+        kontakt_przechowanie_dni=_number("KONTAKT_PRZECHOWANIE_DNI", 0, 0, 3650),
         zgoda_regulaminu=_flag("ZGODA_REGULAMINU", False),
     )

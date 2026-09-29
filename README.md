@@ -80,8 +80,8 @@ wymaga. Nazw i wersji modeli nie podają nawet tam — dobór modelu jest decyzj
 i nie zmienia zakresu przetwarzanych danych.
 
 Ta dokumentacja jest wewnętrzna i nazywa rzeczy po imieniu; zakaz dotyczy tego, co widzi
-użytkownik. Pilnuje go `backend/tests/test_tozsamosc.py` (10 testów: instrukcja agenta,
-pliki interfejsu, `index.html`, manifest PWA).
+użytkownik. Pilnuje go `backend/tests/test_tozsamosc.py` (instrukcja agenta, pliki interfejsu,
+`index.html`, manifest PWA).
 
 ## Konta i przestrzenie
 
@@ -131,9 +131,10 @@ deploy/wydania/wersje.sh              # co gdzie stoi
 deploy/wydania/sprzataj.sh            # podgląd starych wydań; usuwa dopiero --wykonaj
 ```
 
-Bramka to siedem kroków: skan sekretów (`gitleaks`), `ruff`, `pytest`, testy interfejsu
-(`tsc --noEmit` i `vitest`), kontrola programów narzędzi, budowa interfejsu i odcisk źródeł.
-Ostatni krok porównuje sumę kontrolną plików źródłowych ze stanem sprzed biegu: bramka liczy
+Bramka: skan sekretów (`gitleaks`), `ruff`, `pytest`, testy interfejsu (`tsc --noEmit`
+i `vitest`), kontrola programów narzędzi, programy serwera w instrukcji agenta, budowa
+interfejsu i odcisk źródeł — aktualną listę kroków i wynik każdego z nich zapisuje dziennik
+bramki (`deploy/wydania/zbuduj.sh`, wiersze „--- krok ---”). Odcisk źródeł porównuje sumę kontrolną plików źródłowych ze stanem sprzed biegu: bramka liczy
 kilkanaście minut i czyta drzewo robocze w kilku momentach, więc bez tego wydanie potrafiło
 powstać z kodu, którego testy nie widziały. Każde wydanie niesie też katalog `zrodla/` —
 źródła klientów, z których powstało.
@@ -148,7 +149,8 @@ Szczegóły, w tym cofanie i hasło do przedsionka: [`deploy/wydania/README.md`]
 ## Narzędzia agenta
 
 Agent pracuje **programami serwera**, a nie gotowcami (decyzja właściciela z 28.09.2026). Pełny
-wykaz ok. 540 programów z opisem i przykładem wywołania ma w instrukcji, budowanej przy każdym
+wykaz programów (ponad tysiąc; liczbę podaje kontrola „programy serwera” w
+`deploy/nexus-cli.sh doctor`) z opisem i przykładem wywołania ma w instrukcji, budowanej przy każdym
 zadaniu z katalogu `/danaco/programy/katalog/rejestr`. Każdy program uruchamia przez `run_program`:
 w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez pośrednika (bez dostępu do
 usług serwera). Zasady, które wcześniej siedziały w nakładkach, czyli kolejka ciężkich modeli,
@@ -242,12 +244,19 @@ wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-worker-przedsionek` | proces roboczy przedsionka (własna baza, własne dane) |
 | `danaco-nexus-chmura` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-chmura-cron.timer` | zadania w tle Nextcloud co 5 minut |
+| `danaco-nexus-kontrola.timer` | `doctor --cykliczny` co 5 minut (włącza właściciel po Z08) |
+| `danaco-powiadom@` | e-mail o upadku każdej usługi Nexusa (`OnFailure=`, `deploy/serwer/POWIADOMIENIA.md`) |
 | `danaco-nexus-valkey` | Redis (Valkey): zdarzenia zadań Nexusa, pamięć podręczna i blokady chmury |
-| `danaco-nexus.target` | wszystkie powyższe razem |
+| `danaco-nexus-valkey-przedsionek` | osobny Valkey przedsionka — po oddzieleniu przedsionka (`deploy/serwer/ODDZIELENIE-PRZEDSIONKA.md`) |
+| `danaco-nexus.target` | usługi Nexusa razem (lista kontrolna po starcie: `deploy/serwer/ZIMNY-START.md`) |
 
-Usługi działają jako `danaco-nexus` z zabezpieczeniami systemd
-(`ProtectSystem=strict`, `ProtectHome`, `NoNewPrivileges`, zapis tylko do danych, logów
-i danych kont etapu).
+Usługi działają jako `danaco-nexus` z zabezpieczeniami systemd (`ProtectSystem=strict`,
+`ProtectHome`, `NoNewPrivileges`, zapis tylko do danych, logów i danych kont etapu). Szablony API,
+procesu roboczego i przedsionka mają ponadto utwardzenie zgodne z piaskownicą bwrap (pusty zbiór
+uprawnień, `PrivateDevices`, `ProtectProc=invisible`, filtr wywołań systemowych i inne; ocena
+`systemd-analyze security --offline` szablonów 3,0 — na serwerze po instalacji jednostek, Z51) i limity
+pamięci — program ponad limit ginie sam, usługa zostaje (`OOMPolicy=continue`); bazy mają
+pierwszeństwo przy procesorze (`CPUWeight=200`).
 
 Konto, dane i wydanie produkcji zmieniają `NEXUS_KONTO`, `NEXUS_DANE`
 i `NEXUS_WYDANIE_PRODUKCJI` (muszą się zgadzać z plikiem wartości serwera), a programy
@@ -293,12 +302,19 @@ Mechanizm kopii zapasowej aplikacji (skrypt, jednostki, kopia bazowa z archiwum 
 właściciel. Serwer nie ma kopii bazy ani danych kont; diagnostyka zgłasza to ostrzeżeniem
 „kopia zapasowa”.
 
-Polecenie `doctor` sprawdza bazę, kolejkę zadań (czy ktokolwiek ją odbiera), katalog
-danych, czcionkę warstwy tekstowej, programy narzędziowe (Tesseract z językami,
-LibreOffice, FFmpeg, ImageMagick, unpaper, Inkscape), Real-ESRGAN (test na małym obrazie),
-Qdrant, Tikę, LanguageTool, Claude Code CLI z tokenem oraz serwer MCP (lista narzędzi).
-Z `--online` wykonuje jedno krótkie zapytanie przez CLI. Kontrola, która zawiedzie, jest
-jednym wynikiem z wielu — diagnostyka zawsze dochodzi do końca listy.
+Sprawdzenie po restarcie serwera: [`deploy/serwer/ZIMNY-START.md`](deploy/serwer/ZIMNY-START.md)
+(`sudo deploy/serwer/po-starcie.sh`). Wymiana sekretów: [`deploy/serwer/ROTACJA-SEKRETOW.md`](deploy/serwer/ROTACJA-SEKRETOW.md).
+
+Polecenie `doctor` sprawdza bazę i rolę, którą aplikacja się łączy, kolejkę zadań (czy ktokolwiek
+ją odbiera), katalog danych i ścieżki etapu (przedsionek nie wskazuje plików produkcji), pliki
+konfiguracji, limit czasu zadania, czcionkę warstwy tekstowej, programy narzędziowe i programy
+serwera (także ich sumy SHA-256 z rejestru), licencje narzędzi, miejsce na dysku, kopię zapasową
+(ostrzeżenie, gdy jej brak), pocztę portalu, Real-ESRGAN, Qdrant (z kluczem API), Tikę, LanguageTool,
+Valkey, chmurę, `kernel.yama.ptrace_scope`, Claude Code CLI z tokenem oraz serwer MCP. Kontrole leżą w
+`backend/nexus/doctor.py` i w modułach `backend/nexus/kontrole/` (rejestr). `--cykliczny`
+wykonuje tylko lekkie kontrole (timer `danaco-nexus-kontrola`), `--online` — dodatkowo jedno
+krótkie zapytanie przez CLI. Kontrola, która zawiedzie, jest jednym wynikiem z wielu —
+diagnostyka zawsze dochodzi do końca listy.
 
 Publikacja pod domeną: rekordy DNS w strefach OVH ustawia `deploy/dns/ustaw-dns.py`
 z plików `deploy/dns/<strefa>.json` (`danaco-nexus.pl` i `nexus.mail.pl`). Bez parametrów
@@ -319,8 +335,9 @@ sudo systemctl reload danaco-caddy
 Aktualizacja: `git pull`, potem polecenie instalacji produkcji z początku tego rozdziału.
 
 Dziennik zdarzeń: `journalctl -u danaco-nexus-worker -u danaco-nexus-api -f` oraz
-pliki w `dane/logs/` produkcji (`worker.log`, `api.log`, `mcp.log`; katalog zmienia
-`NEXUS_LOGI_DIR`).
+pliki w `produkcja/dane/logs/` (`worker.log`, `api.log`, `mcp.log`; katalog zmienia
+`NEXUS_LOGI_DIR` — jednostki dają zapis także do pustego dziś `produkcja/logi/`, przygotowanego
+na to przełączenie).
 
 ## Aplikacja (PWA)
 
@@ -426,7 +443,7 @@ Ustawienia z plików zmiennych etapu w `konfiguracja/` (wzór z opisami: `.env.e
 | Zmienna | Znaczenie | Domyślnie |
 |---|---|---|
 | `NEXUS_DATABASE_URL` | Baza PostgreSQL (gniazdo projektu) | `…@/nexus?host=…/dane/run&port=5433` |
-| `NEXUS_CLAUDE_BIN` | Program Claude Code CLI | `/danaco/programy/node/bin/claude` |
+| `NEXUS_CLAUDE_BIN` | Program Claude Code CLI | `claude` z `PATH` (na serwerze `/danaco/programy/bin/claude`) |
 | `NEXUS_CLAUDE_PROFILE_DIR` | Profil CLI projektu (tokeny kont w `oauth-tokeny/`, zapasowo `oauth-token`) | `dane/claude-profil` |
 | `NEXUS_CLAUDE_MODEL` | Model agenta | `claude-opus-5` |
 | `NEXUS_CLAUDE_FALLBACK_MODEL` | Model zapasowy przy przeciążeniu | `claude-sonnet-5` |
@@ -519,7 +536,8 @@ Dokumentacja techniczna poza warstwą projektową:
 
 ## Bezpieczeństwo
 
-- jeden użytkownik (administrator); hasło Argon2, sesje w bazie (w ciasteczku
+- serwis wielokontowy: konta klientów z portalu i konto administratora serwera, każde z własną
+  przestrzenią (rozdział „Konta i przestrzenie”); hasło Argon2, sesje w bazie (w ciasteczku
   `HttpOnly`, `Secure`, `SameSite=Lax` tylko losowy token), ograniczenie prób logowania,
 - żądania zmieniające stan wymagają nagłówka `X-Nexus-Request` (ochrona CSRF),
 - nagłówki bezpieczeństwa (CSP, `X-Frame-Options`, `nosniff`); pliki pobierane jako
@@ -531,5 +549,10 @@ Dokumentacja techniczna poza warstwą projektową:
   i ToolSearch); wbudowane narzędzia CLI (powłoka, pliki, sieć) są zakazane, a klucz
   API nie jest przekazywany do procesu CLI,
 - token OAuth leży w profilu projektu z prawami `600` (właściciel `danaco-nexus`),
+- procesy konta usług nie czytają nawzajem swojej pamięci: `kernel.yama.ptrace_scope = 1`
+  (`deploy/serwer/sysctl-danaco-nexus.conf`, kontrola doctor „ptrace”),
 - API i usługi pomocnicze nasłuchują wyłącznie na pętli zwrotnej hosta; PostgreSQL
-  tylko na gnieździe uniksowym z uwierzytelnianiem peer.
+  tylko na gnieździe uniksowym z uwierzytelnianiem peer. Przygotowane i czekające na zastosowanie
+  na serwerze (29.09.2026): aplikacja rolą bez uprawnień superużytkownika
+  (`deploy/postgres/rola-nexus-app.sql`, kontrola „rola bazy” ostrzega do tego czasu) i Qdrant z kluczem API
+  (`deploy/zapisz-klucz-qdrant.sh`).

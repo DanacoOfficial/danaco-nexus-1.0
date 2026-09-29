@@ -2,12 +2,12 @@
 // Plik pobrany z Nexusa: otworzyć od razu w domyślnym programie czy tylko pokazać w folderze.
 //
 // Otwiera się wyłącznie to, co jest na liście dopuszczeń — dokumenty, obrazy, dźwięk i wideo
-// bez kodu wykonywalnego. Lista zakazów (dawne RISKY_EXTENSIONS w main.js) przepuszczała
-// wszystko, czego nie przewidziała: makra Office (.docm, .xlsm), aplety panelu sterowania
-// (.cpl), konsole (.msc), skróty (.url, .scf), obrazy dysków (.iso, .img), archiwa Javy,
-// pomoc CHM, a także .html i .svg, które przeglądarka wykonuje jak stronę (audyt 28.09.2026,
-// ustalenie 02/7). Wszystko spoza listy, plik bez rozszerzenia i nazwa z kropką albo spacją
-// na końcu (Windows je obcina: „x.exe.” to „x.exe”) tylko pokazujemy w folderze.
+// bez kodu wykonywalnego. Lista zakazów przepuszczałaby wszystko, czego nie przewidziała:
+// makra Office (.docm, .xlsm), aplety panelu sterowania (.cpl), konsole (.msc), skróty (.url,
+// .scf), obrazy dysków (.iso, .img), archiwa Javy, pomoc CHM, a także .html i .svg, które
+// przeglądarka wykonuje jak stronę (audyt, ustalenie 02/7). Wszystko spoza listy, plik bez
+// rozszerzenia i nazwa z kropką albo spacją na końcu (Windows je obcina: „x.exe.” to „x.exe”)
+// tylko pokazujemy w folderze.
 
 const path = require('node:path');
 
