@@ -311,12 +311,15 @@ function Stopka() {
 function Zawartosc({
   trasa,
   adres,
+  zapytanie,
   konto,
   odswiezKonto,
   stan,
 }: {
   trasa: PortalTrasa;
   adres: string;
+  /** Zapytanie adresu (`?widok=rejestracja`) — strona konta czyta je raz, przy montowaniu. */
+  zapytanie: string;
   konto: ProfilKlienta | null;
   odswiezKonto: () => void;
   stan: StanPortalu | null;
@@ -363,8 +366,11 @@ function Zawartosc({
     case "szukaj":
       return <Szukaj zapytanie={trasa.parametr} />;
     case "konto":
+      // Klucz z zapytania: „Załóż konto” w nagłówku, kliknięte na stronie logowania, zmienia tylko
+      // zapytanie — bez nowego montowania strona zostałaby przy widoku logowania.
       return (
         <Konto
+          key={zapytanie}
           konto={konto}
           odswiez={odswiezKonto}
           rejestracjaOtwarta={stan?.registration_open ?? true}
@@ -470,7 +476,14 @@ export function Portal() {
         />
         <main id="tresc-portalu" className={`${PASMO} grow pb-16`}>
           <Suspense fallback={<div className="pt-12"><Ladowanie wierszy={4} etykieta="Wczytywanie strony" /></div>}>
-            <Zawartosc trasa={trasa} adres={adres.pathname} konto={konto} odswiezKonto={wczytajKonto} stan={stan} />
+            <Zawartosc
+              trasa={trasa}
+              adres={adres.pathname}
+              zapytanie={adres.search}
+              konto={konto}
+              odswiezKonto={wczytajKonto}
+              stan={stan}
+            />
           </Suspense>
         </main>
         <Stopka />
