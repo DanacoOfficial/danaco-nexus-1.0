@@ -14,44 +14,6 @@ const SKROTY = [
   { nazwa: "Kontakt", adres: sciezka("kontakt"), opis: "Pytanie o plan, dostęp albo sprawę, której Nexus nie ogarnia." },
 ];
 
-/** Moduł Płatności w aplikacji: tam klient wybiera, zmienia i kończy plan (jedna sesja z portalem). */
-const ADRES_PLATNOSCI = "/m/platnosci";
-
-/**
- * Zdanie o stanie planu z subskrypcji — okres próbny, odnowienie, rezygnacja, zaległość.
- *
- * Źródłem jest profil z serwera (`plan_status`, `plan_okres_do`, `plan_rezygnacja`), a nie
- * pole konta z rejestracji: to ono pokazywało „Plan start” klientom, którzy kupili co innego.
- */
-export function stanPlanu(konto: ProfilKlienta): string {
-  if (!konto.plan) return "Plan wybierzesz i opłacisz w module Płatności.";
-  const koniec = dataPolska(konto.plan_okres_do ?? null);
-  if (konto.plan_grupy) {
-    return "Plan grupy opłaca jej założyciel — zmienia go i kończy on, nie członkowie.";
-  }
-  if (konto.plan_rezygnacja) {
-    return koniec
-      ? `Rezygnacja na koniec okresu: plan działa do ${koniec} i się nie odnowi.`
-      : "Rezygnacja na koniec okresu: plan się nie odnowi.";
-  }
-  if (konto.plan_status === "probna") {
-    return koniec
-      ? `Okres próbny do ${koniec}. W tych dniach zakres jest węższy niż w opłaconym planie.`
-      : "Okres próbny. W tych dniach zakres jest węższy niż w opłaconym planie.";
-  }
-  if (konto.plan_status === "zalegla") {
-    return "Płatność za plan jest zaległa. Uzupełnisz ją w module Płatności.";
-  }
-  return koniec ? `Kolejne odnowienie ${koniec}.` : "";
-}
-
-/** Napis przycisku prowadzącego do modułu Płatności — zależy od tego, co klient może tam zrobić. */
-function napisPlatnosci(konto: ProfilKlienta): string {
-  if (!konto.plan) return "Wybierz plan";
-  if (konto.plan_grupy) return "Szczegóły planu";
-  return "Zmień plan";
-}
-
 export function PanelKlienta({ konto, odswiez }: { konto: ProfilKlienta | null; odswiez: () => void }) {
   usePozycjonowanie({
     tytul: "Panel klienta",
@@ -82,18 +44,18 @@ function PanelZalogowanego({ konto, odswiez }: { konto: ProfilKlienta; odswiez: 
   // Zakres planu bierze się z katalogu płatności, nie z tekstu strony: nazwa, opis
   // i zawartość planu zmieniają się w `backend/nexus/platnosci/plany.py`, a kopia
   // w pliku portalu obiecywała klientowi rzeczy, których katalog już nie zna.
-  // Kod planu pochodzi z subskrypcji (profil z serwera), nie z pola konta z rejestracji.
   const [plan, setPlan] = useState<PlanInfo | null>(null);
-  const stan = stanPlanu(konto);
 
   useEffect(() => {
-    // Bez opłaconego planu karta nie pokazuje zakresu, więc cennik nie jest potrzebny.
-    if (!konto.plan) return;
     let aktualne = true;
     const wczytaj = async () => {
       try {
         const cennik = await platnosciApi.cennikPubliczny();
-        const znaleziony = cennik.plany.find((pozycja) => pozycja.kod === konto.plan) ?? null;
+        const szukany = konto.plan.toLowerCase();
+        const znaleziony =
+          cennik.plany.find((pozycja) => pozycja.kod.toLowerCase() === szukany) ??
+          cennik.plany.find((pozycja) => pozycja.nazwa.toLowerCase() === szukany) ??
+          null;
         if (aktualne) setPlan(znaleziony);
       } catch {
         // Milczenie serwera nie jest powodem, żeby zmyślić zakres planu — karta powie
@@ -114,17 +76,10 @@ function PanelZalogowanego({ konto, odswiez }: { konto: ProfilKlienta; odswiez: 
         <Karta>
           <h2 className="font-heading text-lg font-semibold text-fg">Subskrypcja</h2>
           <p className="mt-3 text-sm text-muted">
-            {konto.plan ? (
-              <>
-                Plan <span className="text-fg">{plan?.nazwa ?? konto.plan_nazwa ?? konto.plan}</span>
-                {plan?.opis ? ` — ${plan.opis}` : ""}
-              </>
-            ) : (
-              <span className="text-fg">Bez opłaconego planu</span>
-            )}
+            Plan <span className="text-fg">{plan?.nazwa ?? konto.plan}</span>
+            {plan?.opis ? ` — ${plan.opis}` : ""}
           </p>
-          {stan && <p className="mt-2 text-sm text-muted">{stan}</p>}
-          {!konto.plan ? null : plan ? (
+          {plan ? (
             <ul className="mt-4 flex flex-col gap-1.5 text-sm text-muted">
               {plan.zawartosc.map((element) => (
                 <li key={element} className="flex gap-2">
@@ -144,8 +99,8 @@ function PanelZalogowanego({ konto, odswiez }: { konto: ProfilKlienta; odswiez: 
             <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
               Porównaj plany
             </OdsylaczPrzycisk>
-            <OdsylaczPrzycisk adres={ADRES_PLATNOSCI} wariant={konto.plan ? "drugorzedny" : "glowny"}>
-              {napisPlatnosci(konto)}
+            <OdsylaczPrzycisk adres={sciezka("kontakt")} wariant="drugorzedny">
+              Zmień plan
             </OdsylaczPrzycisk>
           </div>
         </Karta>

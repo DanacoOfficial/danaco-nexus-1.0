@@ -25,10 +25,7 @@ interface Profil {
   nazwa: string;
   email: string;
   firma: string;
-  /** Kod planu z subskrypcji (pusty bez opłaconego planu); „probny” — konto gościa. */
   plan: string;
-  /** Nazwa planu z katalogu płatności. */
-  plan_nazwa?: string;
   gosc: boolean;
   adres_potwierdzony: boolean;
   wlasne_konto: boolean;
@@ -186,9 +183,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
         </div>
         <div className="flex min-w-0 items-center gap-2">
           <dt className="shrink-0 whitespace-nowrap text-muted">Plan:</dt>
-          <dd className="min-w-0 truncate text-fg">
-            {NAZWY_PLANOW[profil.plan] ?? (profil.plan_nazwa || "Bez opłaconego planu")}
-          </dd>
+          <dd className="min-w-0 truncate text-fg">{NAZWY_PLANOW[profil.plan] ?? profil.plan}</dd>
         </div>
       </dl>
       {profil.email && !profil.adres_potwierdzony && !profil.gosc && (
