@@ -3,6 +3,10 @@
 // Dokumenty opisują stan faktyczny produktu. Każda wymieniona kategoria danych, nazwa ciasteczka,
 // okres przechowywania i limit ma odpowiednik w kodzie serwera (backend/nexus/**) albo w kliencie.
 // Zmiana zachowania kodu wymaga zmiany tych tekstów — inaczej dokument przestaje być prawdziwy.
+//
+// Plik nie ma importów: witryna (narzedzia/przenies-tresc-prawna.mjs) wyciąga z gita sam ten plik
+// i wczytuje go w izolacji. Dane sprzedawcy są więc tu wpisane, a `sprzedawca.test.tsx` pilnuje,
+// że są takie same jak w `sprzedawca.ts`.
 
 export interface SekcjaPrawna {
   /** Kotwica w adresie strony i identyfikator nagłówka drugiego stopnia. */
@@ -26,8 +30,11 @@ export const ADMINISTRATOR = {
   produkt: "Danaco Nexus",
   poczta: "support@danaco-nexus.pl",
   witryna: "https://danaco-nexus.pl",
-  /** Numer KRS, NIP i adres siedziby — do uzupełnienia przez właściciela produktu. */
-  daneRejestrowe: "",
+  /** Siedziba, KRS, NIP i REGON — to samo zdanie co `zdanieRejestrowe()` w `sprzedawca.ts`.
+   * Sąd rejestrowy i kapitał zakładowy dopisać po otrzymaniu odpisu KRS. */
+  daneRejestrowe:
+    "Siedziba: ul. Gen. J. Hallera 81, 43-400\u00a0Cieszyn. Spółka wpisana do rejestru przedsiębiorców " +
+    "Krajowego Rejestru Sądowego pod numerem KRS\u00a00000882447; NIP\u00a05482734802, REGON\u00a0388115432.",
 };
 
 const WERSJA = "1.3";

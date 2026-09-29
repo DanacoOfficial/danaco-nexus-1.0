@@ -246,24 +246,30 @@ def check_http(name: str, url: str) -> Check:
 
 
 def check_qdrant(settings: Settings) -> Check:
-    """Dostępność Qdranta, a przy kluczu API także to, że Qdrant ten klucz przyjmuje.
+    """Czy aplikacja ma dostęp do Qdranta — z kluczem API, jeśli jest ustawiony, albo bez.
 
-    ``/readyz`` Qdrant udostępnia bez klucza, więc z kluczem kontrola pyta o ``/collections`` —
-    inaczej zły albo brakujący klucz przeszedłby diagnostykę na zielono.
+    ``/readyz`` Qdrant udostępnia bez klucza, więc kontrola zawsze pyta o ``/collections`` —
+    inaczej zły albo brakujący klucz przeszedłby diagnostykę na zielono. Dotyczy to też
+    Qdranta z kluczem przy aplikacji bez ustawienia (zła kolejność wdrożenia klucza): baza
+    wiedzy dostaje wtedy 401 i diagnostyka ma to pokazać.
     """
-    if settings.qdrant_api_key_file is None:
-        return check_http("qdrant", f"{settings.qdrant_url}/readyz")
-    klucz = settings.qdrant_api_key
-    if not klucz:
-        return Check(
-            "qdrant", False, f"brak klucza API: plik {settings.qdrant_api_key_file} nieczytelny albo pusty"
-        )
+    naglowki: dict[str, str] = {}
+    if settings.qdrant_api_key_file is not None:
+        klucz = settings.qdrant_api_key
+        if not klucz:
+            plik = settings.qdrant_api_key_file
+            return Check("qdrant", False, f"brak klucza API: plik {plik} nieczytelny albo pusty")
+        naglowki = {"api-key": klucz}
     url = f"{settings.qdrant_url}/collections"
     try:
-        response = httpx.get(url, headers={"api-key": klucz}, timeout=10)
+        response = httpx.get(url, headers=naglowki, timeout=10)
     except httpx.HTTPError as error:
         return Check("qdrant", False, f"{url}: {error.__class__.__name__}")
-    return Check("qdrant", response.status_code == 200, f"{url} z kluczem API → HTTP {response.status_code}")
+    if response.status_code == 401 and not naglowki:
+        powod = "Qdrant wymaga klucza API, a NEXUS_QDRANT_API_KEY_FILE jest pusty"
+        return Check("qdrant", False, f"{url} → HTTP 401: {powod}")
+    sposob = "z kluczem API" if naglowki else "bez klucza API"
+    return Check("qdrant", response.status_code == 200, f"{url} {sposob} → HTTP {response.status_code}")
 
 
 async def check_database(settings: Settings, tylko_polaczenie: bool = False) -> Check:
@@ -636,8 +642,9 @@ def _claude_online_konto(settings: Settings, konto: konta.Konto) -> Check:
 def kontrole_wbudowane(settings: Settings, cykliczny: bool = False) -> list[Kontrola]:
     """Kontrole zapisane w tym pliku z rodzajem i miejscem na liście (co 10).
 
-    Luki w numeracji zajmują kontrole z modułów ``nexus.kontrole``: licencje narzędzi (80)
-    i kopia zapasowa (100) stoją tam, gdzie stały, zanim trafiły do osobnych plików.
+    Luki w numeracji zajmują kontrole z modułów ``nexus.kontrole``: ścieżki etapu (32), limit
+    czasu zadania (34), pliki konfiguracji (36), licencje narzędzi (80), kopia zapasowa (100)
+    i kolejne — każda w swoim pliku, z miejscem na liście podanym w dekoratorze.
     """
     # Tika w trybie usługi to jedno zapytanie HTTP; bez usługi — start Javy z tika-app.
     tika_rodzaj = LEKKA if settings.tika_url else CIEZKA

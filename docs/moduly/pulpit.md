@@ -65,6 +65,21 @@ Nexus Desktop (Windows) ─ PcTools: pc_info, pc_find_files, pc_read_file, pc_po
   przekierowania `>`, podwyrażenia `$( )` w napisach, znak `` ` ``, here-stringi, `ForEach-Object -MemberName`,
   statyczne wywołania .NET spoza listy, przypisania do właściwości, definicje funkcji, nazwy poleceń
   zmieniających stan nawet w argumentach i odwołania do danych poufnych (`.ssh`, `Login Data`, `.kdbx`…).
+* **Odczyt treści plików** (`Get-Content`, `Select-String`, `Get-FileHash`, `Get-Item -Stream`) bez zgody tylko
+  przy ścieżce dosłownej: napis budowany w poleceniu, zmienna pośrednia, potok, symbole `* ? [ ]`, ścieżka
+  sieciowa `\\komputer\…`, dostawca (`FileSystem::`, `Env:`) i strumień alternatywny (`plik.txt:ukryte`)
+  wymagają zgody. `$env:USERPROFILE`, `$env:APPDATA`, `$env:LOCALAPPDATA`, `$HOME` i `~` są rozwijane i ścieżka
+  przechodzi przez tę samą blokadę plików poufnych co `pc_read_file`. Czytnik za `Get-ChildItem` w potoku
+  i wyliczanie katalogów z danymi logowania (także przez `*`) — zgoda. Ścieżka sieciowa w dowolnym poleceniu
+  wymaga zgody, bo samo sięgnięcie do udziału wysyła dane logowania Windows.
+* **Pobrane pliki** (`desktop/src/pobrane.js`): otwierają się od razu tylko formaty z listy dopuszczeń
+  (`.pdf`, obrazy, `.txt`, `.md`, `.csv`, dźwięk i wideo). Wszystko inne — w tym makra Office, `.html`, `.svg`,
+  `.iso`, `.url`, pliki bez rozszerzenia i nazwy z kropką na końcu — aplikacja pokazuje w folderze Pobrane
+  z powiadomieniem. `.docx/.xlsx/.pptx/.odt/.ods/.odp` otwierają się dopiero po włączeniu
+  `openOfficeDownloads` w `ustawienia.json` (decyzja D32, domyślnie wyłączone). Test Mark-of-the-Web
+  na Windows (czy pobrany plik dostaje `Zone.Identifier` i jak zachowuje się `shell.openPath`) — do wykonania
+  na komputerze z Windows: pobrać `.docx` i `.pdf` z rozmowy, `Get-Content <plik> -Stream Zone.Identifier`
+  (oczekiwane `ZoneId=3`), otworzyć `.docx` z włączonym przełącznikiem i sprawdzić Widok chroniony.
 * **Okno zgody** pokazuje pełne polecenie, opis od asystenta, powody i ostrzeżenia (usuwanie rekurencyjne,
   dyski, rejestr, zabezpieczenia, pobieranie z internetu). Domyślny przycisk to „Odrzuć”, „Wykonaj” jest
   aktywny po 1,2 s, brak decyzji w 240 s = odmowa. Treść jest wstawiana wyłącznie przez `textContent`.
@@ -157,8 +172,9 @@ pingiem co 25 s.
   żądanie/odpowiedź z obrazem, błąd komputera, przesłanie pliku, anulowanie, limit czasu, odrzucenie złych
   kluczy (4401), cofnięcie klucza przy pingu, zastąpienie połączenia (4409), rejestr komputerów. Każdy test
   działa na pośredniku w pamięci i – z `NEXUS_TEST_REDIS_URL` – na prawdziwym Valkey.
-* `desktop/test/*.test.js` – klasyfikacja poleceń PowerShell (tylko odczyt / zgoda, ostrzeżenia), ścieżki
-  poufne i katalogi, wyszukiwanie, podgląd i przesyłanie plików, dekodowanie tekstu, brak wykonania bez zgody.
+* `desktop/test/*.test.js` – klasyfikacja poleceń PowerShell (tylko odczyt / zgoda, ostrzeżenia, obejścia
+  odczytu treści plików z audytu 28.09.2026), ścieżki poufne i katalogi, wyszukiwanie, podgląd i przesyłanie
+  plików, dekodowanie tekstu, brak wykonania bez zgody, decyzja o pobranym pliku (`pobrane.test.js`).
 * `npm run smoke` (`electron . --smoke-test`) – tworzy okno główne, języczek, panel, ustawienia i okno zgody,
   sprawdza proces pomocniczy, `pc_info`, zrzut ekranu, wyszukiwanie, odczyt pliku, PowerShell tylko-odczyt,
   rejestrację skrótów i stan agenta; kończy się kodem 0/1.

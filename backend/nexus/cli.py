@@ -1,6 +1,7 @@
 """Polecenia administracyjne: ``python -m nexus.cli set-password``, ``doctor``,
 ``konto-testowe``, ``materialy-portalu``, ``eksport-tresci-portalu``, ``zmiana-dokumentow``
-oraz ``schemat --indeksy``."""
+``schemat --indeksy``, ``poczta-testowa`` oraz ``lejek`` (widoki zestawień i konta testowe,
+``nexus.lejek.polecenia``)."""
 
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from nexus.api.auth import DEFAULT_USERNAME, set_admin_credentials
 from nexus.config import get_settings
 from nexus.db import Database
 from nexus.doctor import run_checks
+from nexus.lejek import polecenia as lejek_polecenia
 
 
 async def _set_password(username: str, password: str) -> None:
@@ -35,6 +37,7 @@ async def _konto_testowe(email: str, haslo: str, plan: str, kredyty_dodatkowe: i
     bez przechodzenia przez Stripe. Konto jest zwykłym kontem portalu — testerzy pracują
     dokładnie tak, jak będą pracować klienci.
     """
+    from nexus.lejek import konta_testowe
     from nexus.platnosci import kredyty
     from nexus.portal.konta import BladKonta, utworz_konto, znajdz_konto
 
@@ -54,6 +57,8 @@ async def _konto_testowe(email: str, haslo: str, plan: str, kredyty_dodatkowe: i
                     raise ValueError(str(error)) from error
                 utworzone = True
         await kredyty.przydziel_z_planu(database, user.id, plan, "konto-testowe")
+        # Konto testowe nie wchodzi do zestawień lejka (plan lejka S17).
+        await konta_testowe.oznacz(database, user.id, konta_testowe.POWOD_POLECENIE)
         if kredyty_dodatkowe > 0:
             await kredyty.przydziel(database, user.id, kredyty_dodatkowe, "konto-testowe", "Przydział ręczny")
         saldo = (await kredyty.stan(database, user.id)).saldo
@@ -272,6 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     konto.add_argument(
         "--kredyty", type=int, default=0, help="Kredyty ponad przydział planu (domyślnie 0)"
     )
+    lejek_polecenia.dodaj_parser(commands)
     materialy = commands.add_parser(
         "materialy-portalu", help="Wczytaj materiały portalu z plików Markdown do bazy treści"
     )
@@ -417,6 +423,11 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as error:
             print(str(error), file=sys.stderr)
             return 1
+
+    if arguments.command == "lejek":
+        kod, komunikat = lejek_polecenia.wykonaj(arguments)
+        print(komunikat, file=sys.stderr if kod else sys.stdout)
+        return kod
 
     if arguments.command == "materialy-portalu":
         try:

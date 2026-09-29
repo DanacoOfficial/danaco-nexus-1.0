@@ -5,7 +5,7 @@ Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
 Plan {{ plan }} działa do {{ data_konca }} i nie odnowi się. Karta nie zostanie już obciążona.
 
   • Do {{ data_konca }} wszystko działa bez zmian.
-  • Potem konto zostaje, a rozmowy i pliki — na miejscu. Nexus przejdzie na węższy zakres: {{ zakres_bez_planu }}.
+  • Potem konto zostaje, a rozmowy i pliki — na miejscu. Nexus przejdzie na zakres konta bez planu: {{ zakres_bez_planu }}.
 
 {% if grupa %}Członkowie grupy{% if nazwa_grupy %} „{{ nazwa_grupy }}”{% endif %} stracą tego dnia wspólny zakres pracy.
 {% endif %}

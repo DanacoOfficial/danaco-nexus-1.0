@@ -8,7 +8,12 @@ gotowość pokazu i diagnostyka muszą ten nagłówek wysyłać.
 
 from __future__ import annotations
 
+import getpass
 import json
+import os
+import re
+import stat
+import subprocess
 import threading
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,7 +39,7 @@ class _Obsluga(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         klucz = self.headers.get("api-key")
         self.server.naglowki.append(klucz)
-        if self.path != "/readyz" and klucz != KLUCZ:
+        if self.server.wymaga_klucza and self.path != "/readyz" and klucz != KLUCZ:
             self._odpowiedz(401, {"status": {"error": "Must provide an API key"}})
         elif self.path.endswith("/exists"):
             self._odpowiedz(200, {"result": {"exists": False}, "status": "ok", "time": 0.0})
@@ -56,9 +61,10 @@ class _Obsluga(BaseHTTPRequestHandler):
 class _AtrapaQdranta(ThreadingHTTPServer):
     """Qdrant z kluczem API na losowym porcie pętli zwrotnej; zapamiętuje nagłówki ``api-key``."""
 
-    def __init__(self) -> None:
+    def __init__(self, wymaga_klucza: bool = True) -> None:
         super().__init__(("127.0.0.1", 0), _Obsluga)
         self.naglowki: list[str | None] = []
+        self.wymaga_klucza = wymaga_klucza
 
     @property
     def adres(self) -> str:
@@ -165,12 +171,16 @@ def test_gotowosc_pokazu_wysyla_naglowek_klucza(
     assert qdrant.naglowki == [None, KLUCZ]
 
 
-def test_diagnostyka_sprawdza_klucz_a_bez_niego_pyta_jak_dotad(
+def test_diagnostyka_sprawdza_dostep_z_kluczem_i_bez(
     tmp_path: Path, plik_klucza: Path, qdrant: _AtrapaQdranta
 ) -> None:
-    """``/readyz`` odpowiada bez klucza, więc z kluczem diagnostyka pyta o kolekcje."""
-    dotad = doctor.check_qdrant(Settings(qdrant_url=qdrant.adres))
-    assert dotad.ok and dotad.detail.endswith("/readyz → HTTP 200"), dotad.detail
+    """``/readyz`` odpowiada bez klucza, więc diagnostyka zawsze pyta o kolekcje.
+
+    Qdrant z kluczem przy aplikacji bez ustawienia (zła kolejność wdrożenia klucza) to 401 w bazie
+    wiedzy — diagnostyka nie może wtedy świecić na zielono, jak przy pytaniu o ``/readyz``.
+    """
+    bez_ustawienia = doctor.check_qdrant(Settings(qdrant_url=qdrant.adres))
+    assert not bez_ustawienia.ok and "wymaga klucza API" in bez_ustawienia.detail, bez_ustawienia.detail
 
     z_kluczem = doctor.check_qdrant(Settings(qdrant_url=qdrant.adres, qdrant_api_key_file=plik_klucza))
     assert z_kluczem.ok, z_kluczem.detail
@@ -186,6 +196,18 @@ def test_diagnostyka_sprawdza_klucz_a_bez_niego_pyta_jak_dotad(
     assert qdrant.naglowki == [None, KLUCZ, "inny-klucz"]
 
 
+def test_diagnostyka_qdranta_bez_klucza_przy_qdrancie_bez_klucza() -> None:
+    """Instalacja bez klucza po obu stronach przechodzi jak dotąd — tyle że pytaniem o kolekcje."""
+    serwer = _AtrapaQdranta(wymaga_klucza=False)
+    threading.Thread(target=serwer.serve_forever, daemon=True).start()
+    try:
+        wynik = doctor.check_qdrant(Settings(qdrant_url=serwer.adres))
+    finally:
+        serwer.shutdown()
+        serwer.server_close()
+    assert wynik.ok and wynik.detail.endswith("/collections bez klucza API → HTTP 200"), wynik.detail
+
+
 def test_pusta_zmienna_znaczy_bez_klucza(monkeypatch: pytest.MonkeyPatch) -> None:
     """``NEXUS_QDRANT_API_KEY_FILE=`` wyłącza klucz, a nie wskazuje katalogu bieżącego (``Path("")``)."""
     monkeypatch.setenv("NEXUS_QDRANT_API_KEY_FILE", "")
@@ -194,3 +216,55 @@ def test_pusta_zmienna_znaczy_bez_klucza(monkeypatch: pytest.MonkeyPatch) -> Non
 
     assert ustawienia.qdrant_api_key_file is None
     assert ustawienia.qdrant_api_key == ""
+
+
+SKRYPT_KLUCZA = Path(__file__).resolve().parents[2] / "deploy" / "zapisz-klucz-qdrant.sh"
+
+
+def _zapisz_klucz(
+    produkcja: Path, przedsionek: Path, *argumenty: str, konto: str | None = None
+) -> subprocess.CompletedProcess[str]:
+    srodowisko = {
+        "PATH": os.environ["PATH"],
+        "NEXUS_USLUGA_UZYTKOWNIK": konto or getpass.getuser(),
+        "NEXUS_KONFIGURACJA": str(produkcja),
+        "NEXUS_PRZEDSIONEK_KONFIGURACJA": str(przedsionek),
+    }
+    return subprocess.run(
+        ["bash", str(SKRYPT_KLUCZA), *argumenty], env=srodowisko, capture_output=True, text=True, check=False
+    )
+
+
+def test_zapis_klucza_zaklada_pliki_aplikacji_uslugi_i_przedsionka(tmp_path: Path) -> None:
+    """Jeden losowy klucz w trzech plikach 600; drugi przebieg nic nie zmienia, --nowy wymienia wszędzie."""
+    produkcja, przedsionek = tmp_path / "produkcja", tmp_path / "przedsionek"
+    produkcja.mkdir()
+    przedsionek.mkdir()
+    pliki = (produkcja / "qdrant-api-key", produkcja / "qdrant.env", przedsionek / "qdrant-api-key")
+
+    wynik = _zapisz_klucz(produkcja, przedsionek)
+    assert wynik.returncode == 0, wynik.stderr
+    klucz = pliki[0].read_text(encoding="utf-8").strip()
+    assert re.fullmatch(r"[0-9a-f]{64}", klucz)
+    assert pliki[1].read_text(encoding="utf-8") == f"QDRANT__SERVICE__API_KEY={klucz}\n"
+    assert pliki[2].read_text(encoding="utf-8").strip() == klucz
+    assert all(stat.S_IMODE(p.stat().st_mode) == 0o600 for p in pliki)
+    assert klucz not in wynik.stdout + wynik.stderr
+    assert not list(tmp_path.rglob("*.nowy"))
+
+    ponownie = _zapisz_klucz(produkcja, przedsionek)
+    assert ponownie.returncode == 0 and "bez zmian" in ponownie.stdout
+    assert pliki[0].read_text(encoding="utf-8").strip() == klucz
+
+    wymiana = _zapisz_klucz(produkcja, przedsionek, "--nowy")
+    assert wymiana.returncode == 0, wymiana.stderr
+    nowy = pliki[0].read_text(encoding="utf-8").strip()
+    assert nowy != klucz
+    assert pliki[1].read_text(encoding="utf-8") == f"QDRANT__SERVICE__API_KEY={nowy}\n"
+    assert pliki[2].read_text(encoding="utf-8").strip() == nowy
+
+
+def test_zapis_klucza_tylko_z_konta_uslug(tmp_path: Path) -> None:
+    wynik = _zapisz_klucz(tmp_path, tmp_path, konto="konto-ktorego-nie-ma")
+    assert wynik.returncode == 1 and "Uruchom jako konto-ktorego-nie-ma" in wynik.stderr
+    assert list(tmp_path.iterdir()) == []

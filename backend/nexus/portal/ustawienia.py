@@ -71,6 +71,9 @@ class PortalSettings:
     # czas odpowiedzi w potwierdzeniu dla nadawcy (pusty = bez obietnicy terminu).
     kontakt_zespol_adres: str = ""
     kontakt_czas_odpowiedzi: str = ""
+    # Wymóg akceptacji regulaminu przy rejestracji (``nexus.portal.zgody``). Domyślnie wyłączony:
+    # brzmienie pola czeka na przegląd prawny (docs/zgodnosc/PROJEKT-1.4.md).
+    zgoda_regulaminu: bool = False
 
     @property
     def base_url(self) -> str:
@@ -109,4 +112,5 @@ def portal_settings(settings: Settings) -> PortalSettings:
         firma_rejestr=_text("FIRMA_REJESTR"),
         kontakt_zespol_adres=_text("KONTAKT_ZESPOL"),
         kontakt_czas_odpowiedzi=_text("KONTAKT_CZAS_ODPOWIEDZI"),
+        zgoda_regulaminu=_flag("ZGODA_REGULAMINU", False),
     )
