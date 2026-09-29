@@ -128,7 +128,7 @@ export function SekcjaPolecen() {
                 <li key={t.id} className="shrink-0 snap-start">
                   <button
                     type="button"
-                    className="polecenia-temat flex w-full items-center gap-3 rounded-2xl border border-line px-3.5 py-3 text-left"
+                    className="polecenia-temat flex h-full w-full items-center gap-3 rounded-2xl border border-line px-3.5 py-3 text-left"
                     aria-pressed={aktywny}
                     onClick={() => wybierz(indeks, 0)}
                     style={{ "--barwa": t.barwa } as React.CSSProperties}
@@ -137,7 +137,7 @@ export function SekcjaPolecen() {
                       {IKONY[t.ikona](20)}
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-heading text-[0.9375rem] font-semibold whitespace-nowrap">{t.nazwa}</span>
+                      <span className="block font-heading text-[0.9375rem] leading-tight font-semibold whitespace-nowrap sm:whitespace-normal">{t.nazwa}</span>
                       <span className="polecenia-temat-postep mt-1.5 flex gap-1" aria-hidden="true">
                         {t.polecenia.map((p, pi) => (
                           <span
