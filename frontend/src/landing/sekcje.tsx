@@ -3,8 +3,8 @@
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronIcon, PlusIcon, ToolIcon } from "../components/icons";
-import { ArrowRightIcon, DocumentIcon, LockIcon, ShieldIcon } from "../shell/icons";
+import { CheckIcon, ChevronIcon, PlusIcon } from "../components/icons";
+import { ArrowRightIcon, DocumentIcon, GlobeIcon, LockIcon, ShieldIcon } from "../shell/icons";
 import {
   FILMY,
   GWARANCJE,
@@ -438,7 +438,7 @@ export function SekcjaFilmy() {
 /** Ikony czterech gwarancji prywatności — kolejność jak w `GWARANCJE`. */
 const IKONY_GWARANCJI = [
   <DocumentIcon key="pliki" size={20} />,
-  <ToolIcon key="narzedzia" size={20} />,
+  <GlobeIcon key="serwer-ue" size={20} />,
   <ShieldIcon key="uprawnienia" size={20} />,
   <LockIcon key="logowanie" size={20} />,
 ];
