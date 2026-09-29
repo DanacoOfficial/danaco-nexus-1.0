@@ -395,7 +395,7 @@ export const PLANY: Plan[] = [
     dostepny: true,
     dlaKogo: "Twój asystent do pism, skanów, zdjęć i nagrań. Mówisz, co ma powstać, a odbierasz gotowy plik.",
     cena: "Cena przy starcie",
-    przycisk: "Zainstaluj aplikację",
+    przycisk: "Pobieram",
     zawartosc: [
       "Rozmowa pisana i głosowa z Nexusem",
       "Dokumenty, zdjęcia i nagrania — wynikiem jest plik",

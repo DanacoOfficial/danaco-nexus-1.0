@@ -18,7 +18,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
     ikona: WindowsIcon,
     kroki: [
       "Otwórz danaco-nexus.pl w Edge lub Chrome.",
-      "Kliknij „Zainstaluj aplikację”.",
+      "Kliknij „Pobieram”.",
       "Nexus otworzy się we własnym oknie i trafi do menu Start.",
     ],
   },
@@ -27,7 +27,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
     ikona: PhoneIcon,
     kroki: [
       "Otwórz danaco-nexus.pl w Chrome.",
-      "Stuknij „Zainstaluj aplikację”.",
+      "Stuknij „Pobieram”.",
       "Potwierdź — ikona pojawi się na ekranie głównym.",
     ],
   },
@@ -75,10 +75,10 @@ export function PrzyciskInstalacji({ rozmiar = "duzy" }: { rozmiar?: "duzy" | "m
   const wymiar = maly ? "h-9 shrink-0 whitespace-nowrap px-4 text-sm" : "h-12 w-full px-6 sm:w-auto";
   const nazwa = maly ? (
     <>
-      Zainstaluj<span className="hidden sm:inline"> aplikację</span>
+      Pobieram
     </>
   ) : (
-    "Zainstaluj aplikację"
+    "Pobieram"
   );
 
   if (isStandalone()) {
