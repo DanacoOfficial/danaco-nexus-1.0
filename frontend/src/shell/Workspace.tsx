@@ -26,6 +26,7 @@ import { Paleta } from "./Paleta";
 import { PasekAktualizacji } from "./PasekAktualizacji";
 import { PasekPlanu } from "../platnosci/PasekPlanu";
 import { PasekKontaProbnego } from "./PasekKontaProbnego";
+import { adresRejestracji } from "../rejestracja";
 import { SCIEZKA, type Route } from "./route";
 import { TasksButton, TasksPanel, useActiveTasks } from "./TasksPanel";
 import { Toasts, type Toast } from "./Toasts";
@@ -422,7 +423,9 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         </header>
         <BezPolaczenia />
         <PasekAktualizacji />
-        {gosc && <PasekKontaProbnego onZaloz={() => window.location.assign("/portal/konto")} />}
+        {gosc && (
+          <PasekKontaProbnego onZaloz={() => window.location.assign(adresRejestracji(null, "pasek-konta-probnego"))} />
+        )}
         {!gosc && <PasekPlanu onZmienPlan={() => navigate("/m/platnosci")} />}
         <div
           className="min-h-0 flex-1 overflow-y-auto"

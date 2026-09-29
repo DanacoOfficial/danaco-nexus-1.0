@@ -26,6 +26,9 @@ STATUSY = ("szkic", "opublikowany")
 # nie zmienia istniejących tabel, więc dopisuje ją ``Database.create_schema``.
 COLUMNS: list[tuple[str, str, str, str]] = [
     ("portal_users", "email_confirmed_at", "TIMESTAMPTZ", "TIMESTAMP"),
+    # Zgłoszenia z formularza: kiedy zespół odpowiedział i czego zgłoszenie dotyczyło.
+    ("portal_messages", "odpowiedziano_at", "TIMESTAMPTZ", "TIMESTAMP"),
+    ("portal_messages", "kategoria", "VARCHAR(40) NOT NULL DEFAULT ''", "VARCHAR(40) NOT NULL DEFAULT ''"),
 ]
 
 
@@ -138,3 +141,7 @@ class PortalMessage(Base):
     body: Mapped[str] = mapped_column(Text)
     handled: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow, index=True)
+    # Znacznik „odpowiedziano” (z datą) i kategoria zgłoszenia nadawane w panelu administratora
+    # (``nexus.portal.zgloszenia.KATEGORIE``) — czas pierwszej odpowiedzi i zapytania firm.
+    odpowiedziano_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    kategoria: Mapped[str] = mapped_column(String(40), default="")

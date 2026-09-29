@@ -59,15 +59,26 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 11
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 13
+    # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
+    # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
+    powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
+    assert not [w for w in powiadom if w.startswith(("User=", "OnFailure="))]
+    assert "ExecStart=/usr/local/sbin/danaco-powiadom %i" in powiadom
     # W repozytorium nie ma już wyrenderowanych jednostek — tylko szablony i renderer.
     assert not [p for p in SYSTEMD.iterdir() if p.suffix in {".service", ".timer", ".target"}]
 
     for nazwa, tekst in jednostki.items():
         assert tekst.startswith("# Wygenerowano z szablonu deploy/systemd/szablony/"), nazwa
         # Jednostki nie mogą zależeć od drzewa roboczego — przełączenie gałęzi zmieniałoby produkcję.
+        # Jedyny wyjątek to źródło danych kopii zapasowej: kopia czyta drzewo robocze (pakiety marki
+        # poza gitem, praca poza commitami), a jej kod i tak bierze się z wydania.
+        wiersze = [
+            w for w in tekst.splitlines()
+            if not (nazwa == "danaco-nexus-kopia.service" and w.startswith("Environment=NEXUS_REPOZYTORIUM="))
+        ]
         for obce in ("/danaco/projekty", "/danaco/nexus/repozytorium", "danaco-serwis", "danaco-projekty"):
-            assert obce not in tekst, f"{nazwa}: {obce}"
+            assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
         assert not re.search(r"^[A-Za-z]+=[ \t]*$", tekst, re.MULTILINE), nazwa
         # Programy usług z katalogów sciezki_programow (usługi Nexusa w /danaco/uslugi).
@@ -95,6 +106,8 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
         wiersze = tekst.splitlines()
         assert "User=danaco-nexus" in wiersze and "Group=danaco-nexus" in wiersze, nazwa
         assert "Environment=LANG=C.UTF-8" in wiersze, nazwa
+        # Każda usługa Nexusa zgłasza upadek e-mailem (Z18) — także przy samoczynnym restarcie.
+        assert "OnFailure=danaco-powiadom@%n.service" in wiersze, nazwa
         montowania = [w for w in wiersze if w.startswith("RequiresMountsFor=")]
         assert montowania in ([], ["RequiresMountsFor=/danaco"]), nazwa
 
@@ -124,6 +137,34 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert f"--config {konfiguracja}/chmura/Caddyfile" in uslugi["danaco-nexus-chmura.service"]
     for nazwa in ("danaco-nexus-chmura.service", "danaco-nexus-chmura-cron.service"):
         assert f"{PRODUKCJA}/uzytkownicy/chmura" in _zapis(uslugi[nazwa]), nazwa
+
+    # Kopia zapasowa: skrypt z wydania, źródła z wartości serwera, zapis wyłącznie do danych produkcji,
+    # pliki tylko dla konta usług (w kopii są sekrety i dane kont).
+    kopia = uslugi["danaco-nexus-kopia.service"].splitlines()
+    assert f"ExecStart={PRODUKCJA}/biezaca/deploy/kopia-zapasowa.sh" in kopia
+    for wpis in (
+        f"Environment=NEXUS_DANE={PRODUKCJA}/dane",
+        f"Environment=NEXUS_KONFIGURACJA={PRODUKCJA}/konfiguracja",
+        f"Environment=NEXUS_UZYTKOWNICY={PRODUKCJA}/uzytkownicy",
+        f"Environment=NEXUS_PRZEDSIONEK_KONFIGURACJA={PRZEDSIONEK}/konfiguracja",
+        "Environment=NEXUS_REPOZYTORIUM=/danaco/nexus/repozytorium",
+        "UMask=0077",
+    ):
+        assert wpis in kopia, wpis
+    assert _zapis(uslugi["danaco-nexus-kopia.service"]) == {f"{PRODUKCJA}/dane"}
+
+    # Klucz API Qdranta (Z05): Qdrant dostaje go z pliku środowiska (bez pliku nie wstaje), a kopia
+    # zapasowa — tak jak aplikacja — z pliku klucza.
+    qdrant = uslugi["danaco-nexus-qdrant.service"].splitlines()
+    assert f"EnvironmentFile={PRODUKCJA}/konfiguracja/qdrant.env" in qdrant
+    assert f"Environment=NEXUS_QDRANT_API_KEY_FILE={PRODUKCJA}/konfiguracja/qdrant-api-key" in kopia
+
+    # Kontrola cykliczna: lekka diagnostyka co 5 minut z kodu wydania, bez zapytań online.
+    kontrola = uslugi["danaco-nexus-kontrola.service"].splitlines()
+    assert f"ExecStart={PRODUKCJA}/biezaca/deploy/nexus-cli.sh doctor --cykliczny" in kontrola
+    assert not [w for w in kontrola if "--online" in w]
+    zegar = jednostki["danaco-nexus-kontrola.timer"].splitlines()
+    assert "OnUnitActiveSec=5min" in zegar and "WantedBy=timers.target" in zegar
 
     # Target uruchamia każdą usługę, która się do niego instaluje — od ns341156 także przedsionek.
     target = jednostki["danaco-nexus.target"]
@@ -158,11 +199,16 @@ def test_renderer_odrzuca_to_co_daloby_zla_jednostke() -> None:
 def test_plik_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> None:
     renderuj = _renderer()
     wartosci = renderuj.wczytaj_wartosci(WARTOSCI_NS341156)
-    # Każdy symbol szablonów ma wartość, a plik nie ma wartości bez szablonu.
+    # Każdy symbol szablonów ma wartość, a plik nie ma wartości bez czytelnika: poza szablonami
+    # wolno tylko wartościom, które czyta wskazany kod (decyzje serwera sprawdzane w doctor).
+    kontrole = KORZEN / "backend" / "nexus" / "kontrole"
+    poza_szablonami = {"LIMIT_CZASU_ZADANIA_MIN": kontrole / "limit_czasu.py"}
     symbole = {
         s for p in _szablony() for s in re.findall(r"@\??([A-Z][A-Z0-9_]*)@", p.read_text(encoding="utf-8"))
     }
-    assert symbole == set(wartosci), symbole ^ set(wartosci)
+    assert symbole | set(poza_szablonami) == set(wartosci), (symbole | set(poza_szablonami)) ^ set(wartosci)
+    for nazwa, czytelnik in poza_szablonami.items():
+        assert nazwa in czytelnik.read_text(encoding="utf-8"), czytelnik
 
     wypisz = f'for n in {" ".join(wartosci)}; do printf "%s=%s\\n" "$n" "${{!n}}"; done'
     skrypt = f'set -euo pipefail; set -a; . "{WARTOSCI_NS341156}"; {wypisz}'

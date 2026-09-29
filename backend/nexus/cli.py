@@ -1,6 +1,7 @@
 """Polecenia administracyjne: ``python -m nexus.cli set-password``, ``doctor``,
 ``konto-testowe``, ``materialy-portalu``, ``eksport-tresci-portalu``, ``zmiana-dokumentow``
-oraz ``lejek`` (widoki zestawień i konta testowe, ``nexus.lejek.polecenia``)."""
+``schemat --indeksy``, ``poczta-testowa`` oraz ``lejek`` (widoki zestawień i konta testowe,
+``nexus.lejek.polecenia``)."""
 
 from __future__ import annotations
 
@@ -143,6 +144,76 @@ async def _przeindeksuj_wiedze() -> str:
     return ", ".join(f"{nazwa}: {liczba}" for nazwa, liczba in wynik.items())
 
 
+async def _schemat_indeksy(podglad: bool) -> tuple[str, bool]:
+    """Brakujące indeksy schematu: podgląd albo założenie (poza startem usług).
+
+    Najpierw zwykłe uzgodnienie schematu (tabele i kolumny), bo indeks może dotyczyć kolumny,
+    którą dopisuje dopiero ``create_schema``. Zwraca raport i to, czy wszystko się udało.
+    """
+    from nexus import indeksy
+
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        if podglad:
+            braki = await indeksy.brakujace(database)
+            niewazne = await indeksy.niewazne(database)
+            wiersze = [f"  {indeks.name} ({indeks.table.name})" for indeks in braki]
+            wiersze += [f"  nieważny: {nazwa}" for nazwa in niewazne]
+            naglowek = f"Brakujące indeksy: {len(braki)}; nieważne: {len(niewazne)}."
+            return "\n".join([naglowek, *wiersze]), not braki and not niewazne
+        wynik = await indeksy.uzgodnij(database)
+    finally:
+        await database.close()
+    if wynik.zajete:
+        return "Indeksy uzgadnia już inny proces — spróbuj po jego zakończeniu.", False
+    wiersze = [
+        f"  {pozycja.nazwa} ({pozycja.tabela}): "
+        + (f"założony w {pozycja.sekundy:.1f} s" if pozycja.stan == "zalozony" else f"BŁĄD — {pozycja.opis}")
+        for pozycja in wynik.wyniki
+    ]
+    wiersze += [f"  nieważny w bazie: {nazwa}" for nazwa in wynik.niewazne]
+    naglowek = f"Uzgodnione indeksy: {len(wynik.wyniki)}" if wynik.wyniki else "Brakujących indeksów nie ma."
+    return "\n".join([naglowek, *wiersze]), wynik.udane
+
+
+async def _poczta_testowa(adres: str) -> str:
+    """Wiadomość testowa nadawcą poczty systemowej — do sprawdzenia SPF, DKIM i DMARC u odbiorcy.
+
+    Wychodzi tą samą drogą co korespondencja stała (konto systemowe, nagłówek From, Reply-To),
+    ale bez szablonu i bez danych klientów. Wynik ocenia się w nagłówku Authentication-Results
+    wiadomości odebranej w skrzynce zewnętrznej.
+    """
+    from html import escape
+
+    from nexus.portal import formaty_poczty, poczta_portalu
+    from nexus.portal.korespondencja import Wiadomosc
+    from nexus.portal.ustawienia import portal_settings
+
+    settings = get_settings()
+    portal = portal_settings(settings)
+    nadawca = poczta_portalu.nadawca(settings, portal)
+    if isinstance(nadawca, poczta_portalu.NadawcaDoDziennika):
+        raise ValueError(
+            "Poczta systemowa nie wysyła (NEXUS_PORTAL_MAIL_NADAWCA albo konto SMTP) — wiadomość "
+            "trafiłaby wyłącznie do dziennika."
+        )
+    from nexus.db import utcnow
+
+    kiedy = formaty_poczty.data_czas(utcnow())
+    tekst = (
+        f"Wiadomość testowa poczty systemowej Danaco Nexus ({kiedy}).\n\n"
+        "Sprawdź w nagłówku Authentication-Results: spf=pass, dkim=pass, dmarc=pass.\n"
+        "Na tę wiadomość nie trzeba odpowiadać.\n"
+    )
+    html = "".join(f"<p>{escape(akapit)}</p>" for akapit in tekst.strip().split("\n\n"))
+    temat = f"Danaco Nexus — wiadomość testowa ({kiedy})"
+    wiadomosc = Wiadomosc(kod="test-dostarczalnosci", temat=temat, tekst=tekst, html=html)
+    await asyncio.to_thread(nadawca.wyslij, adres, wiadomosc)
+    konto = poczta_portalu.konto_wysylki(settings, portal)
+    return f"Wysłano wiadomość testową na {adres} z konta {konto}. Sprawdź nagłówek Authentication-Results."
+
+
 async def _zmiana_dokumentow(zapowiedz: Any, wyslij: bool) -> str:
     """Zapowiedź zmiany dokumentów: bez ``wyslij`` tylko liczba odbiorców i temat wiadomości."""
     from nexus.db import utcnow
@@ -186,10 +257,17 @@ def main(argv: list[str] | None = None) -> int:
     set_password = commands.add_parser("set-password", help="Ustaw login i hasło administratora")
     set_password.add_argument("--username", default=DEFAULT_USERNAME)
     doctor = commands.add_parser("doctor", help="Sprawdź bazę, usługi, narzędzia i Claude Code CLI")
-    doctor.add_argument(
+    tryb_doctor = doctor.add_mutually_exclusive_group()
+    tryb_doctor.add_argument(
         "--online",
         action="store_true",
         help="Wykonaj krótkie zapytanie testowe przez Claude Code CLI",
+    )
+    tryb_doctor.add_argument(
+        "--cykliczny",
+        action="store_true",
+        help="Tylko kontrole lekkie, bez modelu i ciężkich programów (kontrola z timera); "
+        "kod wyjścia 1 przy błędzie",
     )
     konto = commands.add_parser(
         "konto-testowe", help="Załóż konto z kredytami bez przechodzenia przez płatność"
@@ -228,6 +306,21 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser(
         "przeindeksuj-wiedze", help="Zaindeksuj od nowa bazę wiedzy (źródła i notatki z właścicielem)"
     )
+    schemat = commands.add_parser(
+        "schemat", help="Uzgodnij schemat bazy poza startem usług (indeksy zadeklarowane w modelach)"
+    )
+    schemat.add_argument(
+        "--indeksy",
+        action="store_true",
+        required=True,
+        help="Załóż brakujące indeksy (PostgreSQL: CONCURRENTLY, bez blokady zapisu)",
+    )
+    schemat.add_argument("--podglad", action="store_true", help="Tylko wypisz brakujące i nieważne indeksy")
+    poczta_testowa = commands.add_parser(
+        "poczta-testowa",
+        help="Wyślij wiadomość testową pocztą systemową (sprawdzenie SPF, DKIM i DMARC u odbiorcy)",
+    )
+    poczta_testowa.add_argument("--do", required=True, help="Adres odbiorcy (np. skrzynka zewnętrzna)")
     dokumenty = commands.add_parser(
         "zmiana-dokumentow",
         help="Zapowiedz wszystkim kontom zmianę regulaminu albo polityki prywatności (min. 14 dni wcześniej)",
@@ -280,8 +373,20 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.command == "przeindeksuj-wiedze":
         print(asyncio.run(_przeindeksuj_wiedze()))
 
+    if arguments.command == "schemat":
+        raport, udane = asyncio.run(_schemat_indeksy(arguments.podglad))
+        print(raport)
+        return 0 if udane else 1
+
+    if arguments.command == "poczta-testowa":
+        try:
+            print(asyncio.run(_poczta_testowa(arguments.do.strip())))
+        except Exception as error:  # noqa: BLE001 - komunikat dla operatora zamiast śladu stosu
+            print(str(error) or error.__class__.__name__, file=sys.stderr)
+            return 1
+
     if arguments.command == "doctor":
-        results = run_checks(get_settings(), online=arguments.online)
+        results = run_checks(get_settings(), online=arguments.online, cykliczny=arguments.cykliczny)
         width = max(len(check.name) for check in results)
         for check in results:
             etykieta = "BŁĄD" if not check.ok else "UWAGA" if check.ostrzezenie else "OK  "

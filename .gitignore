@@ -87,5 +87,13 @@ deploy/wydania/*.env
 /frontend/public/kampania/
 /frontend/public/ruch/
 
+# Archiwa przeprowadzki, mockupów i korespondencja testowa właściciela leżą w /danaco/nexus/archiwum
+# (prawa 700), poza repozytorium. Dotąd chroniło je tylko .git/info/exclude, którego drzewa robocze
+# `git worktree` nie dziedziczą — wzorce tutaj trzymają je poza commitami, gdyby wróciły.
+/przeprowadzka-archiwum/
+/mockupy-archiwum/
+/testy-wlasciciela/
+/archiwum/
+
 # Ślad sesji telemetrii onnxruntime przy testach (bazy SQLite „:memory:”).
 :memory:.ses

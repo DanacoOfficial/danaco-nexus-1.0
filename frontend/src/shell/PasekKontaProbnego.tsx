@@ -32,11 +32,11 @@ export function PasekKontaProbnego({ onZaloz }: { onZaloz: () => void }) {
       {/* Na telefonie pasek ma być jednym wierszem nad rozmową, a nie akapitem: pełne
         zdanie zajmowało tam trzy linijki i spychało pole wiadomości poza ekran. */}
       <span className="hidden text-muted sm:inline">
-        Pracujesz w pełnej aplikacji. Rozmowy i pliki znikną razem z kontem próbnym.
+        Pracujesz w pełnej aplikacji. Rozmowy i pliki znikną razem z kontem próbnym po 2 dniach.
       </span>
       {/* Krótsze zdanie na telefonie: poprzednie („dane znikną razem z kontem”) nie mieściło
         się w wierszu obok przycisku i kończyło wielokropkiem w połowie wyrazu. */}
-      <span className="min-w-0 truncate text-muted sm:hidden">dane znikną po wyjściu</span>
+      <span className="min-w-0 truncate text-muted sm:hidden">dane znikną po 2 dniach</span>
       {dostep && OPISY[dostep.stan] && (
         <span className={dostep.stan === "wyczerpany" ? "text-danger" : "text-warning"}>
           {OPISY[dostep.stan]}

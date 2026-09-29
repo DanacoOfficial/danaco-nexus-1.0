@@ -8,6 +8,7 @@ import { PASMO } from "../ui/pasmo";
 import { Logotype, Mark } from "../components/icons";
 import { SCIEZKA } from "../shell/route";
 import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
+import { SPRZEDAWCA, wierszRejestrowy } from "./sprzedawca";
 import { usePozycjonowanie } from "./seo";
 import { czyAktywna, czyPortal, parsujTrase, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
 import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
@@ -195,10 +196,13 @@ function Naglowek({
     <header className="safe-top sticky top-0 z-20 border-b border-line bg-glass backdrop-blur-xl">
       <div className={`${PASMO} flex min-h-16 flex-wrap items-center gap-4 py-2`}>
         <Odsylacz adres={sciezka("glowna")} className="flex items-center" aria-label={nazwa(sciezka("glowna"))}>
-          {/* Na wąskim telefonie (360 px) logotyp z napisem zajmuje 151 px i spycha „Aplikację”
-              oraz „Menu” do drugiego wiersza; sam znak ma 23 px i pasek zostaje jednowierszowy. */}
-          <Mark size={24} className="max-[389px]:block hidden" />
-          <Logotype height={24} className="max-[389px]:hidden" />
+          {/* Na telefonie (poniżej 640 px) sam znak: logotyp z napisem zajmuje 151 px, a obok
+              „Aplikacji” i „Menu” stoi tam jeszcze odsyłacz do konta — z napisem pasek spadłby
+              do drugiego wiersza. Znak ma 23 px i pasek zostaje jednowierszowy także przy 360 px. */}
+          {/* Warianty z zapytaniem o szerokość, bo logotyp ma na stałe `inline-flex`, które
+              wygrywa ze zwykłym `hidden`. */}
+          <Mark size={24} className="hidden max-sm:block" />
+          <Logotype height={24} className="max-sm:hidden" />
         </Odsylacz>
         <nav aria-label="Nawigacja portalu" className="hidden grow xl:block">
           <ul className="flex flex-wrap items-center gap-1">
@@ -232,6 +236,14 @@ function Naglowek({
             className="hidden h-9 items-center rounded-full px-3 text-sm text-muted transition-colors hover:text-fg sm:inline-flex"
           >
             {nazwa(zalogowany ? sciezka("panel") : sciezka("konto"))}
+          </Odsylacz>
+          {/* Telefon: pełna nazwa konta jest schowana, a nowa osoba potrzebuje drogi do rejestracji
+              bez otwierania menu. */}
+          <Odsylacz
+            adres={zalogowany ? sciezka("panel") : `${sciezka("konto")}?widok=rejestracja`}
+            className="inline-flex h-9 items-center rounded-full px-3 text-sm text-muted transition-colors hover:text-fg sm:hidden"
+          >
+            {zalogowany ? "Konto" : "Załóż konto"}
           </Odsylacz>
           <OdsylaczPrzycisk adres={SCIEZKA.aplikacja}>{nazwa(SCIEZKA.aplikacja)}</OdsylaczPrzycisk>
           <Przycisk
@@ -275,7 +287,13 @@ function Stopka() {
         boczne, więc obramowanie na nim samym wychodziło poza tekst z obu stron. */}
       <div className={PASMO}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-sm text-subtle">
-          <p>Danaco Group</p>
+          {/* Dane sprzedawcy na każdej stronie portalu, także pod cennikiem (portal/sprzedawca.ts). */}
+          <div>
+            <p>
+              © {new Date().getFullYear()} {SPRZEDAWCA.nazwa}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed">{wierszRejestrowy()}</p>
+          </div>
           <p className="flex gap-4">
             <a href="/portal/atom.xml" className="hover:text-fg">
               Kanał Atom
@@ -293,12 +311,15 @@ function Stopka() {
 function Zawartosc({
   trasa,
   adres,
+  zapytanie,
   konto,
   odswiezKonto,
   stan,
 }: {
   trasa: PortalTrasa;
   adres: string;
+  /** Zapytanie adresu (`?widok=rejestracja`) — strona konta czyta je raz, przy montowaniu. */
+  zapytanie: string;
   konto: ProfilKlienta | null;
   odswiezKonto: () => void;
   stan: StanPortalu | null;
@@ -345,12 +366,16 @@ function Zawartosc({
     case "szukaj":
       return <Szukaj zapytanie={trasa.parametr} />;
     case "konto":
+      // Klucz z zapytania: „Załóż konto” w nagłówku, kliknięte na stronie logowania, zmienia tylko
+      // zapytanie — bez nowego montowania strona zostałaby przy widoku logowania.
       return (
         <Konto
+          key={zapytanie}
           konto={konto}
           odswiez={odswiezKonto}
           rejestracjaOtwarta={stan?.registration_open ?? true}
           pocztaDziala={stan?.poczta_dziala ?? true}
+          zgodaRegulaminu={stan?.zgoda_regulaminu ?? null}
           token={trasa.parametr}
         />
       );
@@ -451,7 +476,14 @@ export function Portal() {
         />
         <main id="tresc-portalu" className={`${PASMO} grow pb-16`}>
           <Suspense fallback={<div className="pt-12"><Ladowanie wierszy={4} etykieta="Wczytywanie strony" /></div>}>
-            <Zawartosc trasa={trasa} adres={adres.pathname} konto={konto} odswiezKonto={wczytajKonto} stan={stan} />
+            <Zawartosc
+              trasa={trasa}
+              adres={adres.pathname}
+              zapytanie={adres.search}
+              konto={konto}
+              odswiezKonto={wczytajKonto}
+              stan={stan}
+            />
           </Suspense>
         </main>
         <Stopka />

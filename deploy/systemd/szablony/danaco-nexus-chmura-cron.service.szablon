@@ -1,5 +1,6 @@
 [Unit]
 Description=Danaco Nexus — zadania w tle chmury Nextcloud (cron.php)
+OnFailure=danaco-powiadom@%n.service
 After=danaco-nexus-chmura.service
 Requires=danaco-nexus-postgres.service
 
