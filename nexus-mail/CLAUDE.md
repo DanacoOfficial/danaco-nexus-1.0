@@ -1,5 +1,7 @@
 # Nexus Mail — zasady obszaru roboczego
 
+Pełne zlecenie właściciela: `docs/zlecenie.md` (źródło wymagań i Definicji Ukończenia).
+
 Obszar roboczy: `/danaco/nexus/projekty/nexus-mail` (repozytorium git koordynacji) z sześcioma
 niezależnymi repozytoriami git w podkatalogach. Po wznowieniu pracy najpierw czytaj ten plik
 i `PROGRESS.md`.
