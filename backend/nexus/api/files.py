@@ -44,7 +44,7 @@ ZIP_MAX_BAJTOW = 1024 * 1024 * 1024
 
 
 def nazwa_w_archiwum(nazwa: str, uzyte: set[str]) -> str:
-    """Nazwa pozycji w ZIP bez kolizji: ``a.txt``, ``a (2).txt``, ``a (3).txt`` (wielkość liter bez znaczenia)."""
+    """Nazwa pozycji w ZIP bez kolizji: ``a.txt``, ``a (2).txt`` (wielkość liter bez znaczenia)."""
     stem, rozszerzenie = os.path.splitext(nazwa)
     kandydat, numer = nazwa, 1
     while kandydat.lower() in uzyte:
