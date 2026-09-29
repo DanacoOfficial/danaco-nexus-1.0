@@ -121,14 +121,22 @@ odcisk_zrodel() {
   local zaleznosci=()
   for plik in backend/pyproject.toml backend/uv.lock \
       desktop/test desktop/package.json desktop/package-lock.json \
-      extension/testy extension/package.json extension/package-lock.json extension/tsconfig.json; do
+      extension/testy extension/package.json extension/package-lock.json extension/tsconfig.json \
+      extension/manifest.json extension/buduj.mjs android/android/app/build.gradle android/android/app/src; do
     if [ -e "$plik" ]; then zaleznosci+=("$plik"); fi
   done
+  # W android/android/app/src budowa APK (`npx cap sync android` w buduj-apk.sh) sama zapisuje
+  # kopię interfejsu i konfigurację Capacitora — pliki spoza gita (android/android/.gitignore),
+  # które odcisk liczyłby jako zmianę źródeł w trakcie bramki.
   find backend/nexus backend/tests frontend/src frontend/scripts deploy desktop/src extension/src \
     frontend/vite.config.ts frontend/index.html frontend/package.json frontend/tsconfig.json \
     "${zaleznosci[@]}" -type f \
     ! -path 'frontend/src/tokens.css' \
     ! -path 'frontend/src/dane/narzedzia.ts' \
+    ! -path 'android/android/app/src/main/assets/public/*' \
+    ! -path 'android/android/app/src/main/assets/capacitor.config.json' \
+    ! -path 'android/android/app/src/main/assets/capacitor.plugins.json' \
+    ! -path 'android/android/app/src/main/res/xml/config.xml' \
     ! -name '*.pyc' \
     -print0 2>/dev/null | sort -z | xargs -0 cat 2>/dev/null | cksum
 }
@@ -329,6 +337,21 @@ fi
 powiedz "--- budowa interfejsu ---"
 ( cd frontend && npm run build ) >>"$DZIENNIK" 2>&1
 
+# Klienci natywni (Z53): rozszerzenie zawsze, pulpit i Android tylko z certyfikatem i kluczem
+# podpisu (deploy/wydania/klienci.sh) — bez nich krok je pomija z powodem na ekranie, a bramka
+# idzie dalej. Przed kontrolą plików śledzonych i odciskiem źródeł: obie obejmują też budowę
+# klientów. Wynik w .tmp kopii (poza gitem), po bramce w <wersja>/pobieranie. Szczegóły budowy
+# do dziennika, podsumowanie (pliki, pominięci klienci) także na ekran. Z --bez-bramki
+# (awaryjnie) i z NEXUS_WYDANIE_KLIENCI=0 pomijane — wersja nie ma wtedy katalogu pobieranie.
+KLIENCI=""
+if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ "${NEXUS_WYDANIE_KLIENCI:-1}" = 1 ]; then
+  powiedz "--- klienci natywni ---"
+  KLIENCI="$KORZEN/.tmp/klienci-$ZNACZNIK"
+  rm -rf "$KLIENCI"
+  # shellcheck disable=SC2094
+  bash "$KORZEN/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
+fi
+
 # Bramka nie może zmienić pliku śledzonego (Z45): wydanie ma odpowiadać commitowi, z którego
 # powstało. Hak `prebuild` odtwarza `frontend/src/dane/narzedzia.ts` z rejestru narzędzi w kodzie —
 # różnica znaczy, że rejestr zmienił się bez odtworzenia katalogu, a wydanie niosłoby treść spoza
@@ -373,6 +396,12 @@ if [ -e "$DOCELOWY" ]; then
 fi
 rm -rf "$DOCELOWY.tmp"
 mkdir -p "$DOCELOWY.tmp"
+# Paczki klientów z MANIFEST.json (commit, wersja, sumy) — źródło /pobierz przy
+# NEXUS_POBIERANIE_Z_WYDANIA=1 (Z53, backend/nexus/api/modules/pobieranie.py).
+if [ -n "$KLIENCI" ]; then
+  mv "$KLIENCI" "$DOCELOWY.tmp/pobieranie"
+  chmod 755 "$DOCELOWY.tmp/pobieranie"
+fi
 # Do wydania idzie to, co serwer uruchamia: kod, gotowy interfejs i pliki wdrożeniowe —
 # **oraz źródła klientów**, z których ten interfejs powstał.
 #

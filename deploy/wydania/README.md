@@ -131,7 +131,8 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `komentarze z historią` | zapadka Z87: `tools/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
 | `programy narzędzi` | programy wołane przez narzędzia agenta są na ścieżce usługi | przerywa | pominięty |
 | `programy serwera w instrukcji agenta` | liczba programów w wykazie agenta i rozmiar instrukcji | tylko informuje | pominięty |
-| `budowa interfejsu` | `npm run build`, potem kontrola, czy bramka nie zmieniła pliku śledzonego (Z45) | przerywa | biegnie |
+| `budowa interfejsu` | `npm run build` | przerywa | biegnie |
+| `klienci natywni` | `klienci.sh`: rozszerzenie zawsze, pulpit i Android tylko z podpisem („Klienci natywni w wydaniu” niżej); potem kontrola, czy bramka nie zmieniła pliku śledzonego (Z45) | przerywa; brak certyfikatu albo klucza — klient pominięty z powodem na ekranie | pominięty |
 | `odcisk źródeł` | suma treści źródeł na starcie i przed kopiowaniem jest ta sama | przerywa | biegnie |
 | `kopiowanie artefaktu` | kod, `frontend/dist` (`rsync --link-dest`), źródła klientów, `WYDANIE-*` | przerywa | biegnie |
 | `środowisko Pythona wersji (z blokady backend/uv.lock)` | `.venv` wersji z blokady z sumami skrótu (tylko układ ns341156) | przerywa | biegnie |
@@ -247,13 +248,60 @@ dla interfejsu i przy rozjeździe odmawia z poleceniem naprawy. npm 11.19 ostrze
 nie potrzebują. Gdyby kolejna wersja npm zamieniła ostrzeżenie w błąd, trzeba je zatwierdzić
 (`npm install-scripts approve <pakiet>`) w osobnym commicie.
 
-Poza bramką zostają testy e2e rozszerzenia (`extension/e2e/uruchom.sh`, prawdziwa przeglądarka)
+Poza tym krokiem zostają testy e2e rozszerzenia (`extension/e2e/uruchom.sh`, prawdziwa przeglądarka)
 i testy aplikacji na Androida. Te drugie uruchamia `deploy/android/buduj-apk.sh`
-(`scripts/test-mostek.mjs` i `testReleaseUnitTest`) — krok budowy klientów natywnych w bramce
-(Z53) ma go wołać **bez** `--bez-testow`.
+(`scripts/test-mostek.mjs` i `testReleaseUnitTest`), a woła go — **bez** `--bez-testow` — krok
+„klienci natywni” (niżej), gdy jest klucz podpisu.
 
 Ręcznie, poza bramką: `deploy/wydania/testy-klientow.sh desktop extension` (pełne wyjście na
 standardowe wyjście, podsumowanie na standardowe wyjście błędów).
+
+## Klienci natywni w wydaniu (Z53)
+
+Krok „klienci natywni” (`deploy/wydania/klienci.sh`) buduje po interfejsie klientów aplikacji —
+z tego samego commita i z jedną wersją dla wszystkich — do `<wersja>/pobieranie`:
+
+| Klient | Skrypt | Warunek | Plik w wersji |
+|---|---|---|---|
+| rozszerzenie przeglądarki | `extension/buduj.sh` | zawsze | `pobieranie/nexus-rozszerzenie.zip` |
+| Nexus Desktop (Windows) | `desktop/buduj.sh`, podpis `desktop/podpisz.sh` (Z48) | certyfikat Authenticode `NEXUS_PODPIS_PFX` i `NEXUS_PODPIS_HASLO_PLIK` — decyzja D23 | `pobieranie/nexus-desktop-setup.exe` |
+| Android | `deploy/android/buduj-apk.sh` z testami; odcisk certyfikatu porównany z opublikowanym (Z49) | klucz podpisu `KLUCZE` (domyślnie `aplikacja/produkcja/konfiguracja/android-keystore`) — decyzja D24 | `pobieranie/nexus-android.apk` |
+
+Bez certyfikatu albo klucza klient jest **pomijany**: na ekranie i w dzienniku stoi np.
+`pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX, decyzja D23) — …`, a bramka
+idzie dalej. Niepodpisany instalator ani APK podpisane innym kluczem do wydania nie trafia.
+`NEXUS_PODPIS_PFX` albo `KLUCZE` wskazane wprost, ale nieczytelne, to błąd bramki: konfiguracja
+podpisu jest wtedy zepsuta, a nie nieobecna.
+
+**Wersja** klientów to `1.0.<liczba commitów HEAD>` (`git rev-list --count`; versionCode Androida to
+ta liczba, więc rośnie z każdym commitem na main), a opis `1.0.N+<skrót commita>` (`version_name`
+rozszerzenia). Wpisuje się wyłącznie do kopii wyjściowych — manifest rozszerzenia w katalogu budowy
+(`extension/buduj.mjs`), `-c.extraMetadata.version` electron-buildera, właściwości Gradle
+`nexusVersionName` i `nexusVersionCode` — więc budowa nie zmienia plików śledzonych (kontrola Z45 po
+kroku). `buduj.mjs` przerywa budowę, gdy manifest daje dostęp do wszystkich stron w
+`host_permissions` albo ma `content_scripts` (dostęp do stron tylko na żądanie,
+`optional_host_permissions`).
+
+`pobieranie/MANIFEST.json`: `commit`, `wersja`, `opis`, `pliki` (nazwa, rozmiar, sha256) i
+`pominiete` (klient, powód). Katalog obejmuje `MANIFEST.sha256` wersji (Z52), więc paczkę zmienioną
+po budowie wykrywa promocja i kontrola integralności.
+
+**Publikacja w `/pobierz`** idzie razem z wersją. Przy `NEXUS_POBIERANIE_Z_WYDANIA=1` (konfiguracja
+etapu) API serwuje plik z `pobieranie/` wersji, na której stoi etap, przed plikiem z
+`<dane>/pobieranie`, a `GET /pobierz` podaje przy nim `version`, `version_name`, `commit` i
+`sha256` z manifestu. Promocja i cofnięcie zmieniają paczki jednym przełączeniem dowiązania — bez
+kopiowania i bez chwili, w której plik jest podmieniony do połowy. Plik wersji o sumie innej niż w
+manifeście nie jest serwowany wcale. Plików, których wersja nie ma (np. instalatora do D23), API
+dalej szuka w `<dane>/pobieranie` — bez wersji i commita w odpowiedzi. Przełącznik jest domyślnie
+wyłączony: nowa paczka rozszerzenia (1.0.N, dostęp do stron na żądanie) zastąpi tę, którą klienci
+pobierają dziś (0.1.0) — decyzje D04 i D22. Włącza się go najpierw w przedsionku.
+
+Stały identyfikator rozszerzenia (pole `key` albo identyfikator sklepu) czeka na decyzję D22 (kanał
+dystrybucji: ZIP z `/pobierz` czy Chrome Web Store).
+
+Pamięć podręczną npm i Gradle `klienci.sh` trzyma w drzewie głównym (`NEXUS_PROJEKT`), nie w kopii
+do budowy, która znika po wydaniu. `NEXUS_WYDANIE_KLIENCI=0` pomija krok; `--bez-bramki` też — wersja
+nie ma wtedy katalogu `pobieranie`, a `/pobierz` bierze pliki z `<dane>/pobieranie`.
 
 ## Przegląd i CI
 

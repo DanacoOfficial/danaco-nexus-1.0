@@ -22,8 +22,10 @@ android {
         applicationId "pl.danaco.nexus"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.0.0"
+        // Wersja z wydania (deploy/wydania/klienci.sh: -PnexusVersionCode, -PnexusVersionName);
+        // bez nich wartości domyślne do budowy ręcznej. versionCode musi rosnąć z każdym wydaniem.
+        versionCode((project.findProperty("nexusVersionCode") ?: "2") as Integer)
+        versionName(project.findProperty("nexusVersionName") ?: "1.0.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "String", "NEXUS_URL", '"https://danaco-nexus.pl"'
         aaptOptions {

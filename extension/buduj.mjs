@@ -3,7 +3,8 @@
 //   node buduj.mjs [katalog-wyjściowy]
 //
 // Domyślnie: <repozytorium>/.tmp/rozszerzenie/out/ (nexus-rozszerzenie/ i nexus-rozszerzenie.zip).
-// Wersja pochodzi z manifest.json, ikony z pakietu marki (logo/pwa).
+// Wersja pochodzi z manifest.json, a w bramce wydań z NEXUS_WERSJA i NEXUS_WERSJA_OPIS
+// (deploy/wydania/klienci.sh); ikony z pakietu marki (logo/pwa).
 
 import { build } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -18,7 +19,20 @@ const NAZWA = "nexus-rozszerzenie";
 const CEL = join(WYJSCIE, NAZWA);
 
 const manifest = JSON.parse(readFileSync(join(KATALOG, "manifest.json"), "utf8"));
-if (!/^\d+(\.\d+){0,3}$/.test(manifest.version)) throw new Error(`Nieprawidłowa wersja w manifest.json: ${manifest.version}`);
+// Wersja z wydania (deploy/wydania/klienci.sh) trafia wyłącznie do kopii w katalogu wyjściowym —
+// źródłowy manifest.json zostaje bez zmian, więc budowa nie brudzi drzewa roboczego.
+if (process.env.NEXUS_WERSJA) manifest.version = process.env.NEXUS_WERSJA;
+if (process.env.NEXUS_WERSJA_OPIS) manifest.version_name = process.env.NEXUS_WERSJA_OPIS;
+if (!/^\d+(\.\d+){0,3}$/.test(manifest.version)) throw new Error(`Nieprawidłowa wersja rozszerzenia: ${manifest.version}`);
+// Zakres uprawnień: dostęp do stron tylko na żądanie (optional_host_permissions) i bez skryptów
+// wstrzykiwanych na stałe — wszystkie strony od instalacji to ostrzeżenie sklepu i ryzyko.
+const stale = manifest.host_permissions ?? [];
+if (stale.some((wzorzec) => ["<all_urls>", "*://*/*", "http://*/*", "https://*/*"].includes(wzorzec))) {
+  throw new Error(`host_permissions obejmuje wszystkie strony: ${stale.join(", ")} — tylko optional_host_permissions`);
+}
+if (manifest.content_scripts?.length) {
+  throw new Error("manifest ma content_scripts — skrypty stron wstrzykuje się na żądanie (scripting)");
+}
 
 rmSync(CEL, { recursive: true, force: true });
 mkdirSync(join(CEL, "ikony"), { recursive: true });
@@ -40,7 +54,7 @@ await build({
   logLevel: "warning",
 });
 
-copyFileSync(join(KATALOG, "manifest.json"), join(CEL, "manifest.json"));
+writeFileSync(join(CEL, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 copyFileSync(join(KATALOG, "src/panel/panel.html"), join(CEL, "panel.html"));
 copyFileSync(join(KATALOG, "src/opcje/opcje.html"), join(CEL, "opcje.html"));
 copyFileSync(join(KATALOG, "src/styl.css"), join(CEL, "styl.css"));
