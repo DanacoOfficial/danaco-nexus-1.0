@@ -1,6 +1,6 @@
 // Schemat drogi danych w sekcji „Prywatność”: urządzenia → serwer Danaco → silnik Nexusa.
 //
-// Przeniesiony z `sekcje.tsx` bez zmiany treści. Łączniki mają płynące punkty — widać, że
+// Łączniki mają płynące punkty — widać, że
 // dane idą szyfrowanym połączeniem do serwera, a dalej wychodzi tylko treść bieżącego
 // zadania. Punkty są ozdobą (`aria-hidden`); przy ograniczonym ruchu stoją.
 

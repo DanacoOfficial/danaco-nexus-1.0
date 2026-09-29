@@ -13,31 +13,6 @@ export const HERO_FAKTY = [
   "Windows, Android, iPhone",
 ];
 
-/** Pasek „Powiedz to własnymi słowami” — dwa tory przesuwające się w przeciwne strony. */
-export const ZDANIA_TOR_1 = [
-  "Odśwież zdjęcie babci",
-  "Przeczytaj Zosi bajkę o smoku",
-  "Streść umowę najmu",
-  "Zaplanuj sobotę w Kazimierzu",
-  "Przepisz 300 faktur ze skanów",
-  "Ułóż obiad z tego, co w lodówce",
-  "Zrób notatkę z zebrania",
-  "Odpowiedz na wiadomość od księgowej",
-  "Przetłumacz instrukcję z niemieckiego",
-];
-
-export const ZDANIA_TOR_2 = [
-  "Znajdź gwarancję na pralkę",
-  "Powiększ zdjęcie z gór do 50 × 70 cm",
-  "Napisz pismo do wspólnoty",
-  "Zmniejsz 312 zdjęć z wakacji",
-  "Wypisz terminy z pisma z urzędu",
-  "Zaprojektuj logo i wizytówkę",
-  "Zrób kartkę na 80. urodziny",
-  "Wytnij tło z tego zdjęcia",
-  "Wpisz wizytę u dentysty do kalendarza",
-];
-
 export interface Krok {
   numer: string;
   tytul: string;
@@ -326,8 +301,8 @@ export const LICZBY = [
   { liczba: String(LICZBA_PROGRAMOW), podpis: "programów serwera do pracy agenta" },
   { liczba: "2 GB", podpis: "największy plik" },
   { liczba: "6 h", podpis: "najdłuższe zadanie badawcze" },
-  // Wcześniej stała tu liczba głosów czytających. Katalog głosów pobiera się z usługi mowy
-  // i zmienia bez naszego udziału, więc liczba na stronie rozjeżdżała się z aplikacją.
+  // Bez liczby głosów czytających: katalog głosów pobiera się z usługi mowy i zmienia bez
+  // naszego udziału, więc liczba na stronie rozjeżdżałaby się z aplikacją.
   { liczba: "15", podpis: "modułów w aplikacji" },
 ];
 
@@ -360,8 +335,8 @@ export const ZASADY = [
   { tytul: "Wyniki w otwartych formatach", opis: "PDF, DOCX, TXT, XLSX i archiwum ZIP — otwierasz je, czym chcesz." },
 ];
 
-// Pasek faktów pod liczbami. Wcześniej stały tu nazwy silników i modeli, których czytelnik
-// nie ma jak sprawdzić i które nie mówią mu nic o jego własnej pracy.
+// Pasek faktów pod liczbami: to, co czytelnik może sprawdzić i co dotyczy jego pracy —
+// bez nazw silników i modeli, które nic mu nie mówią.
 export const TECHNOLOGIE = [
   "Serwer w UE",
   "Połączenie HTTPS",

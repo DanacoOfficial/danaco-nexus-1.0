@@ -39,9 +39,7 @@
 
 /* ── Mikrointerakcje ─────────────────────────────────────────────── */
 
-/* Pasek zdań i inne pętle ozdobne stoją poza polem widzenia (WCAG 2.2.2). */
-[data-widoczny="false"].pasek-tor,
-[data-widoczny="false"] .pasek-tor,
+/* Pętle ozdobne stoją poza polem widzenia (WCAG 2.2.2). */
 [data-widoczny="false"] .punkt-opada {
   animation-play-state: paused;
 }

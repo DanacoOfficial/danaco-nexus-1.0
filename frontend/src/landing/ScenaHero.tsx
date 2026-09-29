@@ -1,8 +1,7 @@
 // Scena produktu w hero: nagranie uruchomienia aplikacji z pakietu ruchu.
 //
-// Wcześniej stała tu makieta złożona ręcznie z elementów interfejsu. Pakiet motion ma
-// gotowe nagranie tego samego ekranu — lepiej dopracowane i w ruchu, więc pokazuje
-// produkt, zamiast go opisywać. Makieta zostaje jako zapas: przy ograniczonym ruchu
+// Nagranie z pakietu motion pokazuje prawdziwy ekran w ruchu — produkt, a nie jego opis.
+// Makieta złożona z elementów interfejsu zostaje jako zapas: przy ograniczonym ruchu
 // w systemie i gdy nagranie się nie wczyta.
 //
 // Kliknięcie powiększa scenę na pełny ekran — na stronie produktu makieta bez

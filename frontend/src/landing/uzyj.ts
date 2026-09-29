@@ -13,9 +13,8 @@ export function tlo(nazwa: string, krycie = 0.55): CSSProperties {
 
 /** Pasmo strony produktu: jedna szerokość i jeden margines boczny dla całej strony.
  *
- * Topbar, hero, każda sekcja i stopka mają zaczynać się w tej samej pionowej linii.
- * Wcześniej hero miał własną szerokość (`max-w-4xl`) i przy oknie 1280 px był o 304 px
- * węższy od reszty — rozjazd widoczny od pierwszego spojrzenia. Margines rośnie ze
+ * Topbar, hero, każda sekcja i stopka mają zaczynać się w tej samej pionowej linii — własna
+ * szerokość jednej sekcji to rozjazd widoczny od pierwszego spojrzenia. Margines rośnie ze
  * szerokością okna, żeby na laptopie treść nie kleiła się do krawędzi.
  */
 export { PASMO } from "../ui/pasmo";
