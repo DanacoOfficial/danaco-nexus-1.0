@@ -897,8 +897,10 @@ i wartości serwera `deploy/serwer/wartosci-ns341156.env`: `danaco-nexus-api`, `
 Hartowanie jednostek: `NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=strict`, `ProtectHome`, zapis
 tylko do danych etapu; API, proces roboczy i przedsionek dodatkowo z pustym zbiorem uprawnień,
 `PrivateDevices`, `ProtectProc=invisible`, filtrem wywołań i limitami pamięci (Z51 — zestaw zgodny
-z piaskownicą bwrap, `systemd-analyze security` 3,0). Kopii zapasowej aplikacji nie ma (mechanizm
-usunął właściciel); zimny start: `deploy/serwer/ZIMNY-START.md`.
+z piaskownicą bwrap, `systemd-analyze security` 3,0). To opis szablonów w repozytorium: na serwerze
+obowiązuje dopiero po instalacji jednostek przez operatora (Z51 wyłącznie razem z poprawką 21e2d53 —
+bez `RemoveIPC=true`), a do tego czasu działają jednostki zainstalowane wcześniej. Kopii zapasowej
+aplikacji nie ma (mechanizm usunął właściciel); zimny start: `deploy/serwer/ZIMNY-START.md`.
 
 Brzeg: Caddy hosta (`deploy/caddy/danaco-nexus.caddy`) z HSTS i `X-Robots-Tag`
 (`danaco-nexus.caddy:7-13`), trzema witrynami (`:15`, `:40`, `:71`) i długimi limitami
