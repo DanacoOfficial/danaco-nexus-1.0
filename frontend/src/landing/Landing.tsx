@@ -472,7 +472,12 @@ export function Stopka() {
               </a>
             ))}
           </nav>
-          <span>Kontakt: {SPRZEDAWCA.poczta}</span>
+          <span>
+            Kontakt:{" "}
+            <a href={`mailto:${SPRZEDAWCA.poczta}`} className="stopka-odsylacz">
+              {SPRZEDAWCA.poczta}
+            </a>
+          </span>
         </div>
       </div>
     </footer>
