@@ -16,7 +16,7 @@
 		}
 	}
 	log {
-		output file {{DANE}}/nextcloud/serwer.log {
+		output file {{PRODUKCJA_DANE}}/nextcloud/serwer.log {
 			roll_size 20MiB
 			roll_keep 5
 			roll_keep_for 720h
@@ -30,10 +30,10 @@
 # tylko na pętli zwrotnej (bind).
 http://:8940 {
 	bind 127.0.0.1
-	root * {{DANE}}/nextcloud/nextcloud
+	root * {{PRODUKCJA_DANE}}/nextcloud/nextcloud
 	# Logowanie jednokrotne (W2b pkt 4): gdy w katalogu konfiguracji chmury leży sso-sekret.caddy,
 	# X-Nexus-User dociera do PHP tylko z sekretem Caddy hosta. Wzorzec bez dopasowania = bez zmian.
-	import {{DANE}}/../konfiguracja/chmura/sso-sekret*.caddy {{DANE}}/../konfiguracja/chmura-sso-sekret
+	import {{PRODUKCJA_DANE}}/../konfiguracja/chmura/sso-sekret*.caddy {{PRODUKCJA_DANE}}/../konfiguracja/chmura-sso-sekret
 	encode zstd gzip
 
 	request_body {

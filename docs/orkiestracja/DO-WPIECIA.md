@@ -67,8 +67,8 @@ miejsca drugi raz. Nagrania są wyłączone z `precache` service workera
 | Pusta rozmowa zaczyna się od góry: powitanie „W czym mogę pomóc?” nie jest już ucięte na ekranie 720 px | `frontend/src/shell/Workspace.tsx` — przewijanie do dołu dopiero przy wypowiedziach | działa |
 | Etykiety modułów mieszczące się w pasku 72 px: „Baza wiedzy” → „Wiedza”, „Urządzenia” → „Sprzęt”; test pilnuje długości do 9 znaków | `frontend/src/modules/wiedza/index.tsx`, `frontend/src/modules/urzadzenia/index.tsx`, `src/__tests__/navRail.test.tsx` | działa |
 | Pasek modułów: cieniowanie przy krawędziach (widać, że lista sięga dalej niż ekran) i przewinięcie do wybranego modułu | `frontend/src/shell/ModuleNav.tsx` | działa, 4 testy |
-| Kopia zapasowa: timer systemd zainstalowany i sprawdzony uruchomieniem | `danaco-nexus-kopia.timer`, kopia w `dane/kopie/` | działa |
-| Klucz podpisu Androida przeniesiony z `.tmp` do `dane/app/android-keystore` i objęty kopią zapasową | `deploy/android/buduj-apk.sh`, `deploy/kopia-zapasowa.sh` | działa |
+| Kopia zapasowa: timer systemd zainstalowany i sprawdzony uruchomieniem | — | usunięte przez właściciela (mechanizm kopii i kopia) |
+| Klucz podpisu Androida przeniesiony z `.tmp` do `dane/app/android-keystore` | `deploy/android/buduj-apk.sh` | działa; bez kopii zapasowej |
 | Budowa APK: ograniczenie liczby procesów Gradle (`NEXUS_GRADLE_ROBOTNICY`, domyślnie 4) — bez tego AAPT2 nie startuje na zajętej maszynie | `deploy/android/buduj-apk.sh` | APK 12,5 MB, podpis sprawdzony |
 
 ## Nadal nieużyte materiały

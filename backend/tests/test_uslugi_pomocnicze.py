@@ -29,7 +29,8 @@ from nexus.sciezki_programow import sciezka_programu
 KORZEN = Path(__file__).resolve().parents[2]
 DEPLOY = KORZEN / "deploy"
 RENDERER = DEPLOY / "serwer" / "renderuj.py"
-WARTOSCI = DEPLOY / "serwer" / "wartosci"
+#: Katalog plików wartości serwera (``wartosci-<serwer>.env``, wspólnych z jednostkami systemd).
+WARTOSCI = DEPLOY / "serwer"
 OCC = DEPLOY / "chmura" / "occ.sh"
 FRANKENPHP = sciezka_programu("frankenphp", "frankenphp")
 #: Szablon → plik w ``konfiguracja/`` produkcji, który czyta usługa (względem deploy/ i konfiguracja/).
@@ -56,7 +57,7 @@ renderer = _zaladuj_renderer()
 
 
 def _wynik(szablon: str, serwer: str) -> str:
-    wartosci = renderer.wczytaj_wartosci(WARTOSCI / f"{serwer}.txt")
+    wartosci = renderer.wczytaj_wartosci(WARTOSCI / f"wartosci-{serwer}.env")
     return renderer.renderuj(renderer.czytaj(DEPLOY / szablon), wartosci)
 
 
@@ -70,7 +71,7 @@ def test_repozytorium_trzyma_tylko_szablony(szablon: str, plik: str) -> None:
     """Gotowe pliki powstają w konfiguracja/ serwera, nie w repozytorium."""
     assert (DEPLOY / szablon).is_file()
     assert not (DEPLOY / plik).exists(), plik
-    assert sorted(p.name for p in WARTOSCI.iterdir()) == ["ns341156.txt"]
+    assert sorted(p.name for p in WARTOSCI.glob("wartosci*")) == ["wartosci-ns341156.env"]
 
 
 @pytest.mark.parametrize("szablon", sorted(SZABLONY))
@@ -140,7 +141,8 @@ def test_niepoprawny_symbol_zatrzymuje_renderowanie(tekst: str) -> None:
 
 def test_zapis_i_sprawdzenie_wyniku(tmp_path: Path) -> None:
     wynik = tmp_path / "valkey.conf"
-    polecenie = ("-w", WARTOSCI / "ns341156.txt", DEPLOY / "valkey" / "valkey.conf.szablon", "-o", wynik)
+    wartosci = WARTOSCI / "wartosci-ns341156.env"
+    polecenie = ("-w", wartosci, DEPLOY / "valkey" / "valkey.conf.szablon", "-o", wynik)
 
     assert _renderuj(*polecenie).returncode == 0
     assert wynik.read_text(encoding="utf-8") == _wynik("valkey/valkey.conf.szablon", "ns341156")
@@ -158,7 +160,7 @@ def test_blad_szablonu_nie_zostawia_pliku(tmp_path: Path) -> None:
     szablon = tmp_path / "usluga.conf.szablon"
     szablon.write_text("dir {{BRAK}}/usluga\n", encoding="utf-8")
 
-    blad = _renderuj("-w", WARTOSCI / "ns341156.txt", szablon, "-o", tmp_path / "usluga.conf")
+    blad = _renderuj("-w", WARTOSCI / "wartosci-ns341156.env", szablon, "-o", tmp_path / "usluga.conf")
 
     assert blad.returncode == 2
     assert "BRAK" in blad.stderr
@@ -294,7 +296,7 @@ def _zainstaluj_konfiguracje(konfiguracja: Path) -> subprocess.CompletedProcess[
         f"eval \"$(sed -n '/^zainstaluj_konfiguracje_uslug() {{/,/^}}/p' {INSTALACJA})\"\n"
         f"{ATRAPA_SUDO_INSTALACJI}"
         f"PROJEKT={KORZEN} PYTHON={sys.executable} USLUGA_UZYTKOWNIK=konto GRUPA_USLUG=grupa"
-        f" WARTOSCI_USLUG={WARTOSCI / 'ns341156.txt'} KONFIGURACJA_USLUG={konfiguracja}\n"
+        f" WARTOSCI_USLUG={WARTOSCI / 'wartosci-ns341156.env'} KONFIGURACJA_USLUG={konfiguracja}\n"
         "ZMIENIONE_USLUGI=()\n"
         "zainstaluj_konfiguracje_uslug\n"
         'echo "zmienione: ${ZMIENIONE_USLUGI[*]}"\n'

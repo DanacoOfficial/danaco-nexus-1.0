@@ -903,7 +903,7 @@ odtworzenia, wdrożenia bez przerwy w działaniu.
 Stan zmian przeprowadzki W2 (28.09.2026, od rewizji `edc5c4e`). Konto, ścieżki i układ
 wydań są parametrami; nieustawione dają dokładnie układ starego serwera opisany wyżej.
 Pliki czytane przez usługi na żywo z drzewa roboczego (`pg_hba.conf`, `valkey.conf`,
-`qdrant/config.yaml`, `chmura/Caddyfile`, `chmura/php/`, `kopia-zapasowa.sh`,
+`qdrant/config.yaml`, `chmura/Caddyfile`, `chmura/php/`,
 `deploy/wydania/*.env`, `danaco-nexus.target`) zostają pod swoimi ścieżkami; wersje dla
 nowego serwera powstają z szablonów.
 
@@ -913,10 +913,10 @@ nowego serwera powstają z szablonów.
 | `deploy/instalacja.sh` | `NEXUS_UKLAD=stary\|nowy`, `NEXUS_KONTO`, `NEXUS_DANE`, `NEXUS_WYDANIE_PRODUKCJI`, `NEXUS_PROGRAMY`, `NEXUS_PAMIEC`, `NEXUS_CZERWONE_Z_ZALOZENIA` |
 | `deploy/wydania/*.sh` | `NEXUS_APLIKACJA_DIR` (magazyn `wersje/`, `przedsionek/wersja`, `produkcja/biezaca`, `produkcja/poprzednie/1…5`), `NEXUS_PATH_USLUGI` (w tym układzie obowiązkowy) |
 | `deploy/systemd/renderuj.py` | `--wartosci deploy/serwer/wartosci-{danaco-server,ns341156}.env --do <katalog>`, `--sprawdz`; szablony w `deploy/systemd/szablony/` |
-| `deploy/serwer/renderuj.py` | `-w deploy/serwer/wartosci/{ns3066572,ns341156}.txt <szablon> -o <wynik>`, `--sprawdz`; szablony `*.szablon` usług pomocniczych |
+| `deploy/serwer/renderuj.py` | `-w deploy/serwer/wartosci-ns341156.env <szablon> -o <wynik>` (ten sam plik wartości co jednostki), `--sprawdz`; szablony `*.szablon` usług pomocniczych |
 | `deploy/chmura/occ.sh`, `konfiguracja.sh` | `NEXUS_CHMURA_KONTO`, `NEXUS_CHMURA_KATALOG`, `NEXUS_CHMURA_PHP_INI`, `NEXUS_CHMURA_TMP`; w `konfiguracja.sh` także `NEXUS_CHMURA_DANE`, `NEXUS_CHMURA_GNIAZDA`, `NEXUS_CHMURA_TOKEN_FILE` |
 | `deploy/nexus-cli.sh` | `NEXUS_USLUGA_UZYTKOWNIK`, `NEXUS_{PRODUKCJA,PRZEDSIONEK}_{WERSJA,KONFIGURACJA,DOM}`; argument `--przedsionek` |
-| `deploy/kopia-zapasowa.sh`, `deploy/zapisz-*.sh` | `NEXUS_USLUGA_UZYTKOWNIK`; `NEXUS_DANE` (kopia); pliki docelowe pod nazwami ustawień aplikacji, np. `NEXUS_VOICE_GOOGLE_KEY_FILE`, `NEXUS_POCZTA_CONFIG_FILE` |
+| `deploy/zapisz-*.sh` | `NEXUS_USLUGA_UZYTKOWNIK`; pliki docelowe pod nazwami ustawień aplikacji, np. `NEXUS_VOICE_GOOGLE_KEY_FILE`, `NEXUS_POCZTA_CONFIG_FILE` |
 | `deploy/wydania/przedsionek-zaloz.sh` | opcje `--konto`, `--konfiguracja`, `--produkcja` i inne (`--help`), `--sprawdz` |
 | `deploy/dns/ustaw-dns.py` | `--strefa`, `--etap`, `--ipv4`, `--ipv6`, `--ttl`, `--tylko-ttl`, `--dkim`, `--ptr`, `--sprawdz` |
 | `deploy/android/buduj-apk.sh`, `extension/buduj.sh` | `NEXUS_PROJEKT` |

@@ -3,6 +3,6 @@
 #
 # MAPA   UŻYTKOWNIK SYSTEMU   ROLA
 # Konto usług loguje się rolą aplikacji produkcji bez superużytkownika (deploy/postgres/rola-nexus-app.sql).
-nexus    {{KONTO}}         nexus_app
+nexus    {{NEXUS_UZYTKOWNIK}}         nexus_app
 # Konto przedsionka loguje się rolą przedsionka bez superużytkownika (deploy/postgres/rola-nexus-test-app.sql).
-przedsionek  {{KONTO_PRZEDSIONKA}}  nexus_test_app
+przedsionek  {{PRZEDSIONEK_KONTO_ODDZIELONE}}  nexus_test_app

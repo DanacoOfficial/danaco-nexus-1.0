@@ -21,7 +21,6 @@
 #   - jednostki systemd renderowane z szablonów i wartości serwera (deploy/serwer/wartosci-<serwer>.env)
 #     i kopiowane do /etc/systemd/system, a nie dowiązywane do repozytorium — przełączenie
 #     gałęzi nie zmienia jednostek produkcji;
-#   - bez kroku „Kopia zapasowa”: timer danaco-nexus-kopia włącza właściciel osobnym poleceniem;
 #   - diagnostyka rozstrzyga o wyniku; czerwone wolno tylko kontrolom z NEXUS_CZERWONE_Z_ZALOZENIA.
 # Parametry (zmienne środowiska) zastępują wartości poniżej:
 #   NEXUS_KONTO                  konto usług
@@ -64,13 +63,9 @@ if [ ! -f "$WARTOSCI_JEDNOSTEK" ]; then
 fi
 zgodne_z_plikiem "$WARTOSCI_JEDNOSTEK" "NEXUS_UZYTKOWNIK=$USLUGA_UZYTKOWNIK" "PRODUKCJA_DANE=$DANE" \
     "PRODUKCJA_KOD=$WYDANIE_PRODUKCJI"
-# Pliki usług pomocniczych (pg_hba.conf, valkey.conf, Qdrant, chmura) z szablonów deploy/serwer/renderuj.py.
-WARTOSCI_USLUG="$PROJEKT/deploy/serwer/wartosci/$SERWER.txt"
-if [ ! -f "$WARTOSCI_USLUG" ]; then
-    echo "NEXUS_SERWER=$SERWER: brak pliku wartości usług pomocniczych $WARTOSCI_USLUG" >&2
-    exit 2
-fi
-zgodne_z_plikiem "$WARTOSCI_USLUG" "KONTO=$USLUGA_UZYTKOWNIK" "DANE=$DANE"
+# Pliki usług pomocniczych (pg_hba.conf, valkey.conf, Qdrant, chmura) renderuje deploy/serwer/renderuj.py
+# z tego samego pliku wartości serwera.
+WARTOSCI_USLUG="$WARTOSCI_JEDNOSTEK"
 wartosc_serwera() { sed -n "s/^$1=//p" "$WARTOSCI_JEDNOSTEK"; }
 GRUPA_USLUG="$(wartosc_serwera NEXUS_GRUPA)"
 KONFIGURACJA_USLUG="$(wartosc_serwera KONFIGURACJA_USLUG)"
@@ -435,9 +430,6 @@ fi
 krok "Aplikacja"
 sudo systemctl enable danaco-nexus.target danaco-nexus-api.service danaco-nexus-worker.service
 sudo systemctl restart danaco-nexus-api.service danaco-nexus-worker.service
-
-krok "Kopia zapasowa"
-echo "Pominięta: timer włącza właściciel — sudo systemctl enable --now danaco-nexus-kopia.timer"
 
 krok "Diagnostyka"
 diagnostyka_scisla

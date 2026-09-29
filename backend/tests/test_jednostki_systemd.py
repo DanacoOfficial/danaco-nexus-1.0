@@ -150,7 +150,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 15
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 13
     # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
     # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
     powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
@@ -162,12 +162,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     for nazwa, tekst in jednostki.items():
         assert tekst.startswith("# Wygenerowano z szablonu deploy/systemd/szablony/"), nazwa
         # Jednostki nie mogą zależeć od drzewa roboczego — przełączenie gałęzi zmieniałoby produkcję.
-        # Jedyny wyjątek to źródło danych kopii zapasowej: kopia czyta drzewo robocze (pakiety marki
-        # poza gitem, praca poza commitami), a jej kod i tak bierze się z wydania.
-        wiersze = [
-            w for w in tekst.splitlines()
-            if not (nazwa == "danaco-nexus-kopia.service" and w.startswith("Environment=NEXUS_REPOZYTORIUM="))
-        ]
+        wiersze = tekst.splitlines()
         for obce in ("/danaco/projekty", "/danaco/nexus/repozytorium", "danaco-serwis", "danaco-projekty"):
             assert not [w for w in wiersze if obce in w], f"{nazwa}: {obce}"
         # Wpis bez wartości zeruje ustawienie, np. pusty ReadWritePaths= kasuje wcześniejsze.
@@ -242,26 +237,9 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     for nazwa in ("danaco-nexus-chmura.service", "danaco-nexus-chmura-cron.service"):
         assert f"{PRODUKCJA}/uzytkownicy/chmura" in _zapis(uslugi[nazwa]), nazwa
 
-    # Kopia zapasowa: skrypt z wydania, źródła z wartości serwera, zapis wyłącznie do danych produkcji,
-    # pliki tylko dla konta usług (w kopii są sekrety i dane kont).
-    kopia = uslugi["danaco-nexus-kopia.service"].splitlines()
-    assert f"ExecStart={PRODUKCJA}/biezaca/deploy/kopia-zapasowa.sh" in kopia
-    for wpis in (
-        f"Environment=NEXUS_DANE={PRODUKCJA}/dane",
-        f"Environment=NEXUS_KONFIGURACJA={PRODUKCJA}/konfiguracja",
-        f"Environment=NEXUS_UZYTKOWNICY={PRODUKCJA}/uzytkownicy",
-        f"Environment=NEXUS_PRZEDSIONEK_KONFIGURACJA={PRZEDSIONEK}/konfiguracja",
-        "Environment=NEXUS_REPOZYTORIUM=/danaco/nexus/repozytorium",
-        "UMask=0077",
-    ):
-        assert wpis in kopia, wpis
-    assert _zapis(uslugi["danaco-nexus-kopia.service"]) == {f"{PRODUKCJA}/dane"}
-
-    # Klucz API Qdranta (Z05): Qdrant dostaje go z pliku środowiska (bez pliku nie wstaje), a kopia
-    # zapasowa — tak jak aplikacja — z pliku klucza.
+    # Klucz API Qdranta (Z05): Qdrant dostaje go z pliku środowiska (bez pliku nie wstaje).
     qdrant = uslugi["danaco-nexus-qdrant.service"].splitlines()
     assert f"EnvironmentFile={PRODUKCJA}/konfiguracja/qdrant.env" in qdrant
-    assert f"Environment=NEXUS_QDRANT_API_KEY_FILE={PRODUKCJA}/konfiguracja/qdrant-api-key" in kopia
 
     # Kontrola cykliczna: lekka diagnostyka co 5 minut z kodu wydania, bez zapytań online.
     kontrola = uslugi["danaco-nexus-kontrola.service"].splitlines()
@@ -310,6 +288,12 @@ def test_plik_wartosci_czytaja_tak_samo_renderer_i_powloka(tmp_path: Path) -> No
     symbole = {
         s for p in _szablony() for s in re.findall(r"@\??([A-Z][A-Z0-9_]*)@", p.read_text(encoding="utf-8"))
     }
+    # Ten sam plik czyta renderer plików usług (deploy/serwer/renderuj.py, symbole {{NAZWA}}).
+    szablony_uslug = [
+        p for p in (KORZEN / "deploy").rglob("*.szablon") if p.is_file() and SYSTEMD not in p.parents
+    ]
+    for szablon in szablony_uslug:
+        symbole |= set(re.findall(r"\{\{([A-Z][A-Z0-9_]*)\}\}", szablon.read_text(encoding="utf-8")))
     assert symbole | set(poza_szablonami) == set(wartosci), (symbole | set(poza_szablonami)) ^ set(wartosci)
     for nazwa, czytelnik in poza_szablonami.items():
         assert nazwa in czytelnik.read_text(encoding="utf-8"), czytelnik
@@ -452,7 +436,6 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
         ("PRZEDSIONEK_GRUPA", "danaco-nexus-test"),
         ("PRZEDSIONEK_GNIAZDA", "/run/danaco-nexus-gniazda"),
         ("GNIAZDA_WSPOLNE", "/run/danaco-nexus-gniazda"),
-        ("KOPIA_ACL_PRZEDSIONKA", "tak"),
         ("PRZEDSIONEK_VALKEY", "danaco-nexus-valkey-przedsionek.service"),
     ):
         tekst = re.sub(rf"^{nazwa}=.*$", f"{nazwa}={wartosc}", tekst, flags=re.MULTILINE)
@@ -485,11 +468,6 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     valkey = jednostki["danaco-nexus-valkey-przedsionek.service"]
     assert f"--unixsocket {PRZEDSIONEK}/dane/run/valkey.sock" in valkey
     assert "WantedBy=danaco-nexus-przedsionek.service" in valkey.splitlines()
-    # Kopia czyta konfigurację przedsionka dzięki ACL nadawanemu przed każdym przebiegiem (jako root).
-    assert (
-        f"ExecStartPre=+/usr/bin/setfacl -R -m u:danaco-nexus:rX {PRZEDSIONEK}/konfiguracja"
-        in jednostki["danaco-nexus-kopia.service"].splitlines()
-    )
 
 
 def test_przed_przelaczeniem_postgres_ma_jeden_katalog_gniazd() -> None:
@@ -500,5 +478,3 @@ def test_przed_przelaczeniem_postgres_ma_jeden_katalog_gniazd() -> None:
     szablon = (SYSTEMD / "szablony" / "danaco-nexus-postgres.service.szablon").read_text(encoding="utf-8")
     jednostka = renderuj.renderuj(szablon, wartosci)
     assert "danaco-nexus-gniazda" not in jednostka and jednostka.count("unix_socket_directories=") == 1
-    szablon = (SYSTEMD / "szablony" / "danaco-nexus-kopia.service.szablon").read_text(encoding="utf-8")
-    assert "ExecStartPre" not in renderuj.renderuj(szablon, wartosci)

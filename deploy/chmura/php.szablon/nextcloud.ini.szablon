@@ -7,8 +7,8 @@ max_input_time = 3600
 output_buffering = Off
 default_charset = "UTF-8"
 date.timezone = Europe/Warsaw
-sys_temp_dir = {{DANE}}/tmp
-upload_tmp_dir = {{DANE}}/tmp
+sys_temp_dir = {{PRODUKCJA_DANE}}/tmp
+upload_tmp_dir = {{PRODUKCJA_DANE}}/tmp
 
 opcache.enable = 1
 opcache.enable_cli = 1

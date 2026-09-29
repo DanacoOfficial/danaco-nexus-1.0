@@ -242,7 +242,6 @@ wydanie przez bramkę (tylko na świeżej maszynie) i uruchamia usługi:
 | `danaco-nexus-worker-przedsionek` | proces roboczy przedsionka (własna baza, własne dane) |
 | `danaco-nexus-chmura` | chmura osobista Nextcloud (127.0.0.1:8940) |
 | `danaco-nexus-chmura-cron.timer` | zadania w tle Nextcloud co 5 minut |
-| `danaco-nexus-kopia.timer` | kopia zapasowa raz na dobę o 3:20 (włącza właściciel) |
 | `danaco-nexus-valkey` | Redis (Valkey): zdarzenia zadań Nexusa, pamięć podręczna i blokady chmury |
 | `danaco-nexus.target` | wszystkie powyższe razem |
 
@@ -259,7 +258,6 @@ serwera i pamięć podręczną `NEXUS_PROGRAMY` i `NEXUS_PAMIEC`. Skrypt:
 - katalogi danych zakłada i sprawdza z konta usług;
 - jednostki systemd bierze z `deploy/systemd/renderuj.py` i kopiuje do `/etc/systemd/system`
   (`install -m 0644`) — przełączenie gałęzi w repozytorium nie zmienia jednostek produkcji;
-- nie włącza timera kopii zapasowej, tylko wypisuje polecenie dla właściciela;
 - kończy się kodem 1, gdy `doctor` zgłosi czerwoną kontrolę spoza
   `NEXUS_CZERWONE_Z_ZALOZENIA` (domyślnie „kopia zapasowa,licencje narzędzi”) albo nie dojdzie
   do końca listy.
@@ -268,8 +266,7 @@ Jednostki mają szablony w `deploy/systemd/szablony/` (wartości serwera:
 `deploy/serwer/wartosci-ns341156.env`), a pliki usług pomocniczych — `pg_hba.conf`,
 `valkey.conf`, `qdrant/config.yaml`, `chmura/Caddyfile`, `chmura/php` — szablony `*.szablon`
 (dla `chmura/php` katalog `chmura/php.szablon/`), renderowane przez `deploy/serwer/renderuj.py`
-z wartościami z `deploy/serwer/wartosci/ns341156.txt`. Repozytorium nie trzyma gotowych
-jednostek ani plików usług.
+z tego samego pliku wartości serwera. Repozytorium nie trzyma gotowych jednostek ani plików usług.
 
 Kroki administratora po instalacji (skrypty bez parametrów biorą konto i ścieżki produkcji):
 
@@ -286,39 +283,15 @@ deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-blog     --ro
 Trzy ostatnie polecenia zapisują materiały jako szkice; `--opublikuj` wystawia je od razu,
 a `--synchronizuj` dokłada usuwanie pozycji, których nie ma już w katalogu.
 
-Timer kopii zapasowej włącza właściciel (`sudo systemctl enable --now danaco-nexus-kopia.timer`).
-
 `deploy/nexus-cli.sh` uruchamia kod wersji stojącej na produkcji (`produkcja/biezaca`),
 a z pierwszym argumentem `--przedsionek` — wersji przedsionka, z jego konfiguracją; nie kod
 drzewa roboczego.
 
-### Kopia zapasowa i odtworzenie
+### Kopia zapasowa
 
-`deploy/kopia-zapasowa.sh` podnosi się do konta `danaco-nexus` (klaster wpuszcza tylko je —
-`deploy/postgres/pg_hba.conf.szablon`) i zapisuje do `dane/kopie/<znacznik>/` produkcji: zrzuty baz `nexus`
-i `nextcloud` (`pg_dump --format=custom`), role klastra, pliki użytkownika, wektory bazy
-wiedzy oraz sekrety (`.env`, klucze, profil CLI) — ostatnie z prawami 600. Do każdej kopii
-powstają sumy kontrolne `SUMY.sha256`. Kopie starsze niż `NEXUS_KOPIE_DNI` (domyślnie 14)
-są kasowane. Timer `danaco-nexus-kopia.timer` uruchamia to raz na dobę.
-
-> **Do przeglądu przed włączeniem timera (28.09.2026).** Wykaz tego, co skrypt kopiuje, jest
-> jeszcze z dawnego układu danych: pliki bierze z `dane/app/files`, sekrety z `dane/app/` i `.env`,
-> materiały i kod z katalogu, z którego go uruchomiono. W układzie ns341156 dane kont leżą
-> w `uzytkownicy/`, a klucze i pliki zmiennych w `konfiguracja/` — tych kopia dziś nie obejmuje.
-
-Sprawdzenie kopii bez odtwarzania: `pg_restore --list dane/kopie/<znacznik>/nexus.dump`
-oraz `sha256sum -c SUMY.sha256` uruchomione jako `danaco-nexus` (plik z sekretami ma prawa 600).
-
-Odtworzenie przy zatrzymanych usługach:
-
-```bash
-systemctl --user stop danaco-nexus.target
-systemctl --user start danaco-nexus-postgres.service
-pg_restore -h dane/run -p 5433 -d nexus --clean --if-exists dane/kopie/<znacznik>/nexus.dump
-tar --extract --zstd --file dane/kopie/<znacznik>/pliki.tar.zst -C dane/app
-tar --extract --zstd --file dane/kopie/<znacznik>/qdrant.tar.zst -C dane/qdrant
-systemctl --user start danaco-nexus.target
-```
+Mechanizm kopii zapasowej aplikacji (skrypt, jednostki, kopia bazowa z archiwum WAL) usunął
+właściciel. Serwer nie ma kopii bazy ani danych kont; diagnostyka zgłasza to ostrzeżeniem
+„kopia zapasowa”.
 
 Polecenie `doctor` sprawdza bazę, kolejkę zadań (czy ktokolwiek ją odbiera), katalog
 danych, czcionkę warstwy tekstowej, programy narzędziowe (Tesseract z językami,

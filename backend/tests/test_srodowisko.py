@@ -190,7 +190,7 @@ def test_kopia_zapasowa_w_ukladzie_ns341156_nie_liczy_biezacego_katalogu(
     monkeypatch.chdir(tmp_path / "repozytorium")
 
     brak = check_kopia_zapasowa(Settings(data_dir=dane))
-    assert brak.ok is False and str(dane / "kopie") in brak.detail
+    assert brak.ostrzezenie is True and str(dane / "kopie") in brak.detail
 
     (dane / "kopie" / "20260928T031500Z").mkdir(parents=True)
     wynik = check_kopia_zapasowa(Settings(data_dir=dane))
@@ -213,18 +213,20 @@ def test_diagnostyka_pilnuje_swiezosci_kopii_zapasowej(tmp_path: Path) -> None:
     dane.mkdir(parents=True)
     ustawienia = Settings(data_dir=dane)
 
+    # Mechanizm kopii usunął właściciel: brak kopii to ostrzeżenie z opisem stanu, nie błąd.
     brak = check_kopia_zapasowa(ustawienia)
-    assert brak.ok is False and "nie ma katalogu" in brak.detail
+    assert brak.ok is True and brak.ostrzezenie is True
+    assert "decyzją właściciela" in brak.detail and "nie ma katalogu" in brak.detail
 
     kopie = tmp_path / "dane" / "kopie"
     kopie.mkdir()
     pusty = check_kopia_zapasowa(ustawienia)
-    assert pusty.ok is False and "nigdy nie powstała" in pusty.detail
+    assert pusty.ostrzezenie is True and "jest pusty" in pusty.detail
 
     # Przebieg w toku (albo przerwany) nie jest kopią, nawet jeśli ma nowszy znacznik.
     (kopie / ".w-toku-20260921T040000Z").mkdir()
     tylko_w_toku = check_kopia_zapasowa(ustawienia)
-    assert tylko_w_toku.ok is False and "nigdy nie powstała" in tylko_w_toku.detail
+    assert tylko_w_toku.ostrzezenie is True and "jest pusty" in tylko_w_toku.detail
 
     swieza = kopie / "20260921T033558Z"
     swieza.mkdir()
@@ -248,11 +250,11 @@ def test_diagnostyka_pilnuje_swiezosci_kopii_zapasowej(tmp_path: Path) -> None:
     assert urwana.ok is False and "urwany" in urwana.detail
     (swieza / "zrodla.tar.zst").write_bytes(b"x" * (KOPIA_MIN_BAJTOW + 1))
 
-    # Kopia sprzed trzech dób to nie „opóźnienie”, tylko zepsuty timer.
+    # Kopia sprzed trzech dób to nie „opóźnienie”, tylko zepsuty mechanizm kopii.
     stara = time.time() - (KOPIA_ALARM_H + 24) * 3600
     os.utime(swieza, (stara, stara))
     przeterminowana = check_kopia_zapasowa(ustawienia)
-    assert przeterminowana.ok is False and "kopia.timer" in przeterminowana.detail
+    assert przeterminowana.ok is False and "nie powstaje" in przeterminowana.detail
 
 
 def test_ograniczony_ruch_zeruje_takze_opoznienia() -> None:

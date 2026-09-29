@@ -79,7 +79,7 @@ deploy/wydania/*.env
 
 # Pakiety źródłowe marki i materiałów (ok. 1,9 GB renderów, nagrań i plików roboczych).
 # W repozytorium leży gotowy `frontend/public`, który buduje interfejs; pakiety źródłowe
-# zostają na serwerze i wchodzą do kopii zapasowej (deploy/kopia-zapasowa.sh).
+# zostają na serwerze (bez kopii zapasowej — mechanizm kopii usunął właściciel).
 # Odświeżenie `frontend/public` z pakietów: frontend/scripts/zasoby.py.
 # Od 28.09.2026 wszystkie pakiety leżą w jednym katalogu `marka/` (branding, design-system,
 # landing, logo, motion, prezentacja, product, promocja, ui-kit).
