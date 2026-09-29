@@ -69,6 +69,9 @@ class Subskrypcja(Base):
     # osób zmieści się w grupie. Plany jednoosobowe mają tu 1.
     miejsca: Mapped[int] = mapped_column(Integer, default=1)
     kupon: Mapped[str] = mapped_column(String(64), default="")
+    # Czas utworzenia (w Stripe) ostatniego zastosowanego zdarzenia ``customer.subscription.*``.
+    # Zdarzenie starsze — ponowione po błędzie albo doręczone z opóźnieniem — nie cofa stanu.
+    zdarzenie_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
 
@@ -115,16 +118,25 @@ class ZdarzenieStripe(Base):
     """Dziennik zdarzeń webhooka. Klucz główny to identyfikator zdarzenia Stripe.
 
     Zapis powstaje przed jakąkolwiek zmianą stanu, więc powtórzone doręczenie tego
-    samego zdarzenia jest rozpoznawane po kluczu głównym i pomijane (idempotencja).
+    samego zdarzenia jest rozpoznawane po kluczu głównym. Zdarzenie przetworzone albo
+    pominięte zostaje pominięte; zdarzenie z błędem albo osierocone (proces przerwany
+    w trakcie) przejmuje ponowne doręczenie albo pętla procesu roboczego — skutki są
+    idempotentne (przydział kredytów po obiekcie Stripe, stan subskrypcji po czasie zdarzenia).
     """
 
     __tablename__ = "platnosci_zdarzenia"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     typ: Mapped[str] = mapped_column(String(60), index=True)
-    # przyjete | przetworzone | pominiete | blad
+    # przyjete | w_toku | przetworzone | pominiete | blad | porzucone
     status: Mapped[str] = mapped_column(String(20), default="przyjete", index=True)
     blad: Mapped[str] = mapped_column(Text, default="")
     ladunek: Mapped[dict[str, Any]] = mapped_column(JsonType, default=dict)
     otrzymane_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
     przetworzone_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    # Ile razy zdarzenie zaczęto przetwarzać i kiedy ostatnio (przejęcie po błędzie albo osieroceniu).
+    proby: Mapped[int] = mapped_column(Integer, default=0)
+    podjete_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), nullable=True)
+    # Stan subskrypcji sprzed pierwszej próby: ponowienie po częściowym skutku wysyła tę samą
+    # wiadomość, co pierwsza próba (porównanie „przed” i „po”), zamiast żadnej.
+    stan_przed: Mapped[dict[str, Any] | None] = mapped_column(JsonType, nullable=True)
