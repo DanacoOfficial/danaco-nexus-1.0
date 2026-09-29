@@ -20,11 +20,13 @@ Chromium Sync. Zakładki (`BOOKMARKS`) i grupy kart (`SAVED_TAB_GROUP`) są najb
 
 ## Decyzja
 
-Wariant 2. `EntitySpecifics` dostaje pola `nexus_collection = 800001` i `nexus_workspace = 800002`
-(zakres ≥ 800000 nieużywany przez upstream; numeracja pól upstreamu ma obecnie wartości < 1 000 000,
-lecz pola upstreamu są przydzielane sekwencyjnie w okolicach 1xxxxx–9xxxxx — kolizję wykrywa test kontraktowy
-porównujący `sync.proto` upstreamu przy aktualizacji wersji). Serwer traktuje nieznane typy jako
-nieprzezroczyste bloby z identyfikatorem typu (`data_type_id`), więc nie wymaga zmian przy dodaniu typu.
+Wariant 2. `EntitySpecifics` dostaje pola `nexus_collection = 500000001` i `nexus_workspace = 500000002`.
+Upstream przydziela numery pól pseudolosowo z zakresu ~2 000–1 700 000 (najwyższy w 154.0.8037.57:
+1 670 544, `components/sync/protocol/entity_specifics.proto`); zakres ≥ 500 000 000 (limit protobuf:
+536 870 911) jest odległy od przydziałów upstreamu. Test kontraktowy w `nexus-account` porównuje przy każdej
+aktualizacji Chromium numery pól z nowym `entity_specifics.proto` i przerywa build przy kolizji.
+Serwer traktuje specyfikę jako nieprzezroczysty blob z identyfikatorem typu (`data_type` = numer pola),
+więc dodanie typu nie wymaga zmian serwera.
 
 ## Konsekwencje
 
