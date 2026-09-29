@@ -5,8 +5,6 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PasekZdan } from "../landing/sekcje";
-import { ZDANIA_TOR_1, ZDANIA_TOR_2 } from "../landing/tresc";
 import { ScenaHero } from "../landing/ScenaHero";
 
 beforeEach(() => {
@@ -47,23 +45,5 @@ describe("scena hero", () => {
     for (const przycisk of container.querySelectorAll("button")) {
       expect(przycisk.querySelector("button")).toBeNull();
     }
-  });
-});
-
-describe("pasek przykładowych poleceń", () => {
-  // Pasek był pętlą przesuwu i musiał mieć przycisk wstrzymania (WCAG 2.2.2). Teraz stoi
-  // w miejscu, więc pilnujemy dwóch rzeczy: żadne zdanie nie zginęło przy zmianie formy
-  // i żadne nie jest zdublowane (dawne tory powtarzały każde zdanie dla ciągłości pętli).
-  it("pokazuje każde przykładowe polecenie dokładnie raz", () => {
-    render(<PasekZdan />);
-    for (const zdanie of [...ZDANIA_TOR_1, ...ZDANIA_TOR_2]) {
-      expect(screen.getAllByText(zdanie)).toHaveLength(1);
-    }
-  });
-
-  it("nie ma ruchu ciągłego, więc nie potrzebuje przycisku wstrzymania", () => {
-    const { container } = render(<PasekZdan />);
-    expect(container.querySelector(".pasek-tor")).toBeNull();
-    expect(screen.queryByRole("button")).toBeNull();
   });
 });

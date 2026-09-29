@@ -9,7 +9,6 @@ import { ScenaHero } from "./ScenaHero";
 import { InstallSection, PrzyciskInstalacji } from "./InstallSection";
 import {
   Brama,
-  PasekZdan,
   SEKCJE_NAWIGACJI,
   SekcjaCennik,
   SekcjaFilmy,
@@ -24,7 +23,7 @@ import {
 } from "./sekcje";
 import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { sciezka } from "../portal/trasy";
-import { oznaczeniaRejestrowe, SPRZEDAWCA } from "../portal/sprzedawca";
+import { SPRZEDAWCA } from "../portal/sprzedawca";
 import { HERO_FAKTY } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO } from "./uzyj";
@@ -469,12 +468,6 @@ export function Stopka() {
           </nav>
           <span>Kontakt: {SPRZEDAWCA.poczta}</span>
         </div>
-        {/* Oznaczenia rejestrowe spółki bez adresu siedziby — to strona produktu, nie strona
-          spółki. Pełne dane z adresem są na stronie kontaktu, w stopce portalu i w dokumentach
-          prawnych (portal/sprzedawca.ts). */}
-        <p className="mt-4 text-center text-xs leading-relaxed text-subtle sm:text-left">
-          {oznaczeniaRejestrowe().join(" · ")}
-        </p>
       </div>
     </footer>
   );
@@ -503,7 +496,6 @@ export function Landing() {
       <Nawigacja />
       <main id="tresc">
         <Hero />
-        <PasekZdan />
         <SekcjaKroki />
         <SekcjaFunkcje />
         <SekcjaNarzedzi />
