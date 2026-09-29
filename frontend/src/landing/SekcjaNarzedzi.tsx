@@ -102,16 +102,14 @@ export function SekcjaNarzedzi() {
                 </li>
               ))}
             </ul>
-            <a
-              href="/portal/narzedzia"
-              className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"
-            >
-              Zobacz wszystkie {LICZBA_NARZEDZI} narzędzi
+            {/* Podkreślony sam tekst: strzałka w kontenerze elastycznym dostałaby kreskę razem z nim. */}
+            <a href="/portal/narzedzia" className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-accent">
+              <span className="odsylacz-w-tekscie">Zobacz wszystkie {LICZBA_NARZEDZI} narzędzi</span>
               <span aria-hidden="true">→</span>
             </a>
             <p className="mt-4 text-sm text-muted">
               Narzędzia z tej listy uruchomisz od razu:{" "}
-              <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+              <a href="/wyprobuj" className="odsylacz-w-tekscie">
                 wejdź na /wyprobuj
               </a>{" "}
               i opisz zadanie własnymi słowami.

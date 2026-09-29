@@ -238,11 +238,11 @@ function FormularzGoscia({
             </label>
             <p id="zgoda-dokumenty" className="text-sm text-muted">
               Przeczytaj{" "}
-              <a href="/portal/regulamin" target="_blank" rel="noopener" className="text-accent hover:underline">
+              <a href="/portal/regulamin" target="_blank" rel="noopener" className="odsylacz-w-tekscie">
                 regulamin
               </a>
               . Jak przetwarzamy dane, opisuje{" "}
-              <a href="/portal/prywatnosc" target="_blank" rel="noopener" className="text-accent hover:underline">
+              <a href="/portal/prywatnosc" target="_blank" rel="noopener" className="odsylacz-w-tekscie">
                 polityka prywatności
               </a>
               .

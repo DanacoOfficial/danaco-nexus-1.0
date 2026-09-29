@@ -349,6 +349,15 @@
     box-shadow: var(--shadow-glow-ai);
   }
 
+  /* Odsyłacz w tekście akapitu: podkreślony stale, bo barwa za słabo odróżnia go od tekstu obok
+     (WCAG 1.4.1, reguła axe link-in-text-block). Po najechaniu kreska grubieje. */
+  .odsylacz-w-tekscie {
+    @apply text-accent underline decoration-1 underline-offset-4;
+  }
+  .odsylacz-w-tekscie:hover {
+    @apply decoration-2;
+  }
+
   .safe-top {
     padding-top: env(safe-area-inset-top);
   }

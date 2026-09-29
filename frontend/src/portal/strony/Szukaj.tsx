@@ -60,15 +60,15 @@ export function Szukaj({ zapytanie }: { zapytanie: string }) {
                 i prośba o opis zagadnienia. */}
             <p className="mt-4 text-sm text-muted">
               Możesz też otworzyć{" "}
-              <Odsylacz adres={sciezka("dokumentacja")} className="text-accent hover:underline">
+              <Odsylacz adres={sciezka("dokumentacja")} className="odsylacz-w-tekscie">
                 spis dokumentacji
               </Odsylacz>{" "}
               albo{" "}
-              <Odsylacz adres={sciezka("wiedza")} className="text-accent hover:underline">
+              <Odsylacz adres={sciezka("wiedza")} className="odsylacz-w-tekscie">
                 centrum wiedzy
               </Odsylacz>
               . Jeżeli opisu nadal nie ma,{" "}
-              <Odsylacz adres={sciezka("kontakt")} className="text-accent hover:underline">
+              <Odsylacz adres={sciezka("kontakt")} className="odsylacz-w-tekscie">
                 napisz, czego szukasz
               </Odsylacz>{" "}
               — odpowiemy i dopiszemy brakujący materiał.

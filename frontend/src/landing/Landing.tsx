@@ -364,12 +364,12 @@ function Hero() {
         </div>
         <p className="mt-5 text-sm text-muted">
           Bez sklepu z aplikacjami · działa też w przeglądarce ·{" "}
-          <a href="#jak-dziala" className="text-accent underline-offset-4 hover:underline">
+          <a href="#jak-dziala" className="odsylacz-w-tekscie">
             Zobacz, jak działa
           </a>
         </p>
         <p className="mt-3 text-sm">
-          <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+          <a href="/wyprobuj" className="odsylacz-w-tekscie">
             Wejdź bez rejestracji
           </a>{" "}
           <span className="text-subtle">— otwiera się pełna aplikacja na koncie próbnym</span>

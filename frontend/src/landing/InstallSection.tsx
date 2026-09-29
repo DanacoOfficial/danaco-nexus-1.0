@@ -212,7 +212,7 @@ export function InstallSection() {
         To wszystko. Nexus ma jedną wersję: cała praca dzieje się po stronie usługi, a okno na Twoim
         urządzeniu otwiera tę samą przestrzeń na telefonie, tablecie i komputerze. Instalacja jest
         wygodą, nie warunkiem —{" "}
-        <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+        <a href="/wyprobuj" className="odsylacz-w-tekscie">
           pod /wyprobuj
         </a>{" "}
         ta sama aplikacja otwiera się w karcie przeglądarki, bez konta.
