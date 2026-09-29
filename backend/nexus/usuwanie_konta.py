@@ -5,8 +5,15 @@ na serwerze rozmowy, pliki i przestrzeń w chmurze, do których nikt już nie mi
 aplikacji działała dalej do wygaśnięcia. Regulamin i polityka prywatności mówią o przechowywaniu
 „do czasu usunięcia konta”, a konto próbne ma znikać po dwóch dniach razem z rozmowami i plikami.
 
-Zostają dane rozliczeniowe (subskrypcje, faktury) — obowiązek przechowywania dokumentów
-księgowych jest niezależny od konta. Konto właściciela instalacji nie da się tędy usunąć.
+Zostają dane rozliczeniowe (subskrypcje powiązane ze Stripe, faktury) — obowiązek przechowywania
+dokumentów księgowych jest niezależny od konta. Rekord subskrypcji bez identyfikatorów Stripe
+(konto nigdy nie kupowało) nie jest takim dokumentem i znika razem z kontem — inaczej zostawał
+osierocony (na produkcji ok. 20 rekordów „osobisty/brak” po skasowanych kontach próbnych).
+Konto właściciela instalacji nie da się tędy usunąć.
+
+Sprzątanie kont próbnych pomija konto z klientem Stripe albo subskrypcją uprawniającą: konto
+próbne może kupić plan, a skasowanie konta płacącego klienta zabrałoby mu opłaconą usługę.
+Takie konto zostaje, trafia do dziennika i do diagnostyki (``kontrole/konta_probne.py``).
 """
 
 from __future__ import annotations
@@ -49,9 +56,14 @@ from nexus.models.pliki import KatalogPlikow
 from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
 from nexus.models.ustawienia import UstawieniaKonta
+from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus.storage import FileStorage
 
 logger = logging.getLogger(__name__)
+
+
+#: Rekord subskrypcji bez klienta i bez subskrypcji Stripe — nie jest dokumentem rozliczeniowym.
+BEZ_STRIPE = (Subskrypcja.stripe_customer_id == "", Subskrypcja.stripe_subscription_id == "")
 
 
 class UsuniecieNiedozwolone(ValueError):
@@ -124,7 +136,15 @@ async def usun_dane_konta(
         await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
         await session.execute(delete(WiadomoscWKolejce).where(WiadomoscWKolejce.konto == owner))
         await session.execute(delete(UrzadzenieLogowania).where(UrzadzenieLogowania.owner_id == owner))
-        wynik.update(rozmowy=len(rozmowy), pliki=len(pliki_na_dysku), kolekcje=len(kolekcje))
+        subskrypcje = await session.execute(
+            delete(Subskrypcja).where(Subskrypcja.uzytkownik == str(owner), *BEZ_STRIPE)
+        )
+        wynik.update(
+            rozmowy=len(rozmowy),
+            pliki=len(pliki_na_dysku),
+            kolekcje=len(kolekcje),
+            subskrypcje=subskrypcje.rowcount or 0,
+        )
 
     magazyn = FileStorage(settings.files_dir)
     for rekord in pliki_na_dysku:
@@ -277,20 +297,14 @@ async def sprzataj_przeterminowane(database: Database) -> dict[str, int]:
     }
 
 
-async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> int:
-    """Usuwa konta próbne starsze niż ich czas życia — razem z rozmowami i plikami.
-
-    Konto próbne ma sesję na ``GOSC_DNI`` dni i nie da się do niego wrócić po jej wygaśnięciu
-    (hasło jest losowe i nigdzie nie ujawnione), a portal obiecuje, że rozmowy i pliki znikają
-    razem z nim. Usuwane jest wyłącznie konto z planem próbnym i adresem technicznym gościa.
-    """
+async def _wygasle_konta_probne(database: Database) -> list[Any]:
+    """Konta próbne (plan próbny, adres techniczny gościa) starsze niż ich czas życia."""
     from nexus.api.auth import GOSC_DNI, GOSC_DOMENA, GOSC_PLAN
     from nexus.models.portal import PortalUser
-    from nexus.portal.konta import usun_konto
 
     granica = utcnow() - timedelta(days=GOSC_DNI)
     async with database.session() as session:
-        konta = list(
+        return list(
             (
                 await session.scalars(
                     select(PortalUser).where(
@@ -301,8 +315,95 @@ async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> i
                 )
             ).all()
         )
+
+
+async def z_platnoscia(database: Database, konta: list[uuid.UUID]) -> set[uuid.UUID]:
+    """Konta z klientem Stripe albo subskrypcją uprawniającą — sprzątanie kont próbnych ich nie kasuje."""
+    if not konta:
+        return set()
+    async with database.session() as session:
+        rekordy = (
+            await session.scalars(
+                select(Subskrypcja).where(Subskrypcja.uzytkownik.in_([str(konto) for konto in konta]))
+            )
+        ).all()
+    return {
+        uuid.UUID(rekord.uzytkownik)
+        for rekord in rekordy
+        if rekord.stripe_customer_id or rekord.stripe_subscription_id or rekord.status in STATUSY_UPRAWNIAJACE
+    }
+
+
+async def konta_probne_z_platnoscia(database: Database) -> list[uuid.UUID]:
+    """Wygasłe konta próbne, które zostają, bo mają płatność (diagnostyka, dziennik)."""
+    konta = [konto.id for konto in await _wygasle_konta_probne(database)]
+    zostaja = await z_platnoscia(database, konta)
+    return [konto for konto in konta if konto in zostaja]
+
+
+async def osierocone_subskrypcje(database: Database) -> list[Subskrypcja]:
+    """Rekordy subskrypcji bez konta portalu i bez identyfikatorów Stripe.
+
+    Zostawiają je konta skasowane przed zmianą, która usuwa rekord razem z kontem. Pominięte:
+    właściciel instalacji, rekordy kluczowane loginem (nie identyfikatorem konta) i subskrypcje
+    uprawniające — niczego, co może dotyczyć płatności, to czyszczenie nie rusza.
+    """
+    from nexus.models.portal import PortalUser
+
+    async with database.session() as session:
+        rekordy = list((await session.scalars(select(Subskrypcja).where(*BEZ_STRIPE))).all())
+        konta = set((await session.scalars(select(PortalUser.id))).all())
+    osierocone: list[Subskrypcja] = []
+    for rekord in rekordy:
+        try:
+            konto = uuid.UUID(rekord.uzytkownik)
+        except ValueError:
+            continue
+        if konto == ADMIN_OWNER or konto in konta or rekord.status in STATUSY_UPRAWNIAJACE:
+            continue
+        osierocone.append(rekord)
+    return osierocone
+
+
+async def usun_osierocone_subskrypcje(database: Database) -> int:
+    """Usuwa rekordy z ``osierocone_subskrypcje``; zwraca ich liczbę (polecenie administracyjne)."""
+    rekordy = await osierocone_subskrypcje(database)
+    if not rekordy:
+        return 0
+    async with database.session() as session:
+        # Warunek bez Stripe powtórzony w usuwaniu: rekord, który w międzyczasie dostał klienta
+        # Stripe (zakup w trakcie czyszczenia), zostaje.
+        wynik = await session.execute(
+            delete(Subskrypcja).where(Subskrypcja.id.in_([rekord.id for rekord in rekordy]), *BEZ_STRIPE)
+        )
+    liczba = wynik.rowcount or 0
+    logger.info("Usunięto osierocone rekordy subskrypcji bez Stripe: %d", liczba)
+    return liczba
+
+
+async def usun_wygasle_konta_probne(settings: Settings, database: Database) -> int:
+    """Usuwa konta próbne starsze niż ich czas życia — razem z rozmowami i plikami.
+
+    Konto próbne ma sesję na ``GOSC_DNI`` dni i nie da się do niego wrócić po jej wygaśnięciu
+    (hasło jest losowe i nigdzie nie ujawnione), a portal obiecuje, że rozmowy i pliki znikają
+    razem z nim. Usuwane jest wyłącznie konto z planem próbnym i adresem technicznym gościa —
+    i nie to, które ma klienta Stripe albo subskrypcję uprawniającą (zostaje, wpis w dzienniku).
+    """
+    from nexus.models.portal import PortalUser
+    from nexus.portal.konta import usun_konto
+
+    konta = await _wygasle_konta_probne(database)
+    z_oplata = await z_platnoscia(database, [konto.id for konto in konta])
+    if z_oplata:
+        logger.warning(
+            "Wygasłe konta próbne z klientem Stripe albo opłaconym planem zostają (%d): %s",
+            len(z_oplata),
+            ", ".join(sorted(str(konto) for konto in z_oplata)),
+        )
     usuniete = 0
     for konto in konta:
+        if konto.id in z_oplata:
+            continue
         async with database.session() as session:
             aktywna = await session.scalar(
                 select(UserSession.token_hash)

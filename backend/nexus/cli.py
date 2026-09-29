@@ -1,7 +1,7 @@
 """Polecenia administracyjne: ``python -m nexus.cli set-password``, ``doctor``,
 ``konto-testowe``, ``materialy-portalu``, ``eksport-tresci-portalu``, ``zmiana-dokumentow``
-``schemat --indeksy``, ``poczta-testowa`` oraz ``lejek`` (widoki zestawień i konta testowe,
-``nexus.lejek.polecenia``)."""
+``schemat --indeksy``, ``poczta-testowa``, ``subskrypcje-osierocone`` oraz ``lejek`` (widoki
+zestawień i konta testowe, ``nexus.lejek.polecenia``)."""
 
 from __future__ import annotations
 
@@ -250,6 +250,30 @@ async def _zmiana_dokumentow(zapowiedz: Any, wyslij: bool) -> str:
     )
 
 
+async def _subskrypcje_osierocone(usun: bool) -> str:
+    """Rekordy subskrypcji bez konta i bez Stripe: podgląd (plan i stan), z ``usun`` — usunięcie."""
+    from collections import Counter
+
+    from nexus.usuwanie_konta import osierocone_subskrypcje, usun_osierocone_subskrypcje
+
+    database = Database(get_settings().database_url)
+    try:
+        await database.create_schema()
+        rekordy = await osierocone_subskrypcje(database)
+        podzial = Counter(f"{rekord.plan_kod or '—'}/{rekord.status}" for rekord in rekordy)
+        opis = ", ".join(f"{klucz}: {liczba}" for klucz, liczba in sorted(podzial.items())) or "brak"
+        if not usun:
+            return (
+                f"Podgląd: rekordów subskrypcji bez konta i bez Stripe: {len(rekordy)} ({opis}). "
+                "Dodaj --usun, żeby je usunąć."
+            )
+        usuniete = await usun_osierocone_subskrypcje(database)
+        zostalo = len(await osierocone_subskrypcje(database))
+    finally:
+        await database.close()
+    return f"Usunięto rekordów subskrypcji bez konta i bez Stripe: {usuniete} ({opis}); zostało: {zostalo}."
+
+
 def main(argv: list[str] | None = None) -> int:
     """Punkt wejścia poleceń administracyjnych."""
     parser = argparse.ArgumentParser(prog="nexus.cli", description="Administracja Danaco Nexus")
@@ -343,7 +367,16 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Dodaj wiadomości do kolejki (bez tego: podgląd liczby odbiorców)",
     )
+    osierocone = commands.add_parser(
+        "subskrypcje-osierocone",
+        help="Rekordy subskrypcji bez konta portalu i bez Stripe (po skasowanych kontach): "
+        "podgląd albo --usun",
+    )
+    osierocone.add_argument("--usun", action="store_true", help="Usuń rekordy (bez tego: podgląd)")
     arguments = parser.parse_args(argv)
+
+    if arguments.command == "subskrypcje-osierocone":
+        print(asyncio.run(_subskrypcje_osierocone(arguments.usun)))
 
     if arguments.command == "zmiana-dokumentow":
         from nexus.portal.zmiana_dokumentow import BladZapowiedzi, Zapowiedz

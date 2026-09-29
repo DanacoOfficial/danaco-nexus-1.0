@@ -16,6 +16,7 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Message, Run, StoredFile, UserSession, utcnow
 from nexus.models.portal import PortalUser
 from nexus.models.research import KnowledgeCollection, KnowledgeNote
+from nexus.platnosci.model import Subskrypcja
 from nexus.storage import FileStorage
 from nexus.usuwanie_konta import UsuniecieNiedozwolone, usun_dane_konta, usun_wygasle_konta_probne
 
@@ -87,7 +88,7 @@ def test_usuwa_dane_konta_i_zostawia_cudze(ustawienia: Settings) -> None:
 
         wynik = await usun_dane_konta(ustawienia, database, klient)
 
-        assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1}
+        assert wynik == {"rozmowy": 1, "pliki": 1, "kolekcje": 1, "subskrypcje": 0}
         assert not plik_klienta.exists(), "plik konta ma zniknąć z dysku"
         assert plik_innego.is_file(), "pliki innego konta zostają"
         for model in (Conversation, StoredFile, KnowledgeCollection, UserSession):
@@ -199,3 +200,136 @@ def test_sprzatanie_kasuje_wygasle_sesje_i_stara_historie_dzialan(ustawienia: Se
         await database.close()
 
     asyncio.run(run())
+
+
+def _gosc(znacznik: str, utworzone: object) -> PortalUser:
+    return PortalUser(
+        email=f"probny-{znacznik}@{GOSC_DOMENA}",
+        password_hash="x",
+        name="Konto próbne",
+        plan=GOSC_PLAN,
+        active=True,
+        created_at=utworzone,
+    )
+
+
+def test_usuniecie_konta_zabiera_subskrypcje_bez_stripe(ustawienia: Settings) -> None:
+    """Rekord bez identyfikatorów Stripe znika z kontem; z klientem Stripe zostaje (dane rozliczeniowe)."""
+
+    async def run() -> None:
+        database = Database(ustawienia.database_url)
+        await database.create_schema()
+        bez_stripe, ze_stripe = uuid.uuid4(), uuid.uuid4()
+        async with database.session() as session:
+            session.add_all(
+                [
+                    Subskrypcja(uzytkownik=str(bez_stripe), plan_kod="osobisty", status="brak"),
+                    Subskrypcja(
+                        uzytkownik=str(ze_stripe),
+                        plan_kod="pro",
+                        status="anulowana",
+                        stripe_customer_id="cus_1",
+                    ),
+                ]
+            )
+
+        assert (await usun_dane_konta(ustawienia, database, bez_stripe))["subskrypcje"] == 1
+        assert (await usun_dane_konta(ustawienia, database, ze_stripe))["subskrypcje"] == 0
+
+        assert await _liczba(database, Subskrypcja, uzytkownik=str(bez_stripe)) == 0
+        assert await _liczba(database, Subskrypcja, uzytkownik=str(ze_stripe)) == 1
+        await database.close()
+
+    asyncio.run(run())
+
+
+def test_sprzatanie_pomija_konta_probne_z_platnoscia(
+    ustawienia: Settings, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Konto próbne z klientem Stripe albo subskrypcją uprawniającą zostaje — w dzienniku i w diagnostyce."""
+    from nexus.kontrole.konta_probne import check_konta_probne_z_platnoscia
+
+    async def run() -> None:
+        database = Database(ustawienia.database_url)
+        await database.create_schema()
+        dawno = utcnow() - timedelta(days=5)
+        z_klientem, z_planem, zwykly = _gosc("stripe", dawno), _gosc("plan", dawno), _gosc("zwykly", dawno)
+        async with database.session() as session:
+            session.add_all([z_klientem, z_planem, zwykly])
+            await session.flush()
+            session.add_all(
+                [
+                    Subskrypcja(uzytkownik=str(z_klientem.id), status="brak", stripe_customer_id="cus_gosc"),
+                    Subskrypcja(uzytkownik=str(z_planem.id), plan_kod="osobisty", status="aktywna"),
+                    Subskrypcja(uzytkownik=str(zwykly.id), plan_kod="osobisty", status="brak"),
+                ]
+            )
+
+        with caplog.at_level("WARNING", logger="nexus.usuwanie_konta"):
+            assert await usun_wygasle_konta_probne(ustawienia, database) == 1
+
+        async with database.session() as session:
+            zostaly = set((await session.scalars(select(PortalUser.id))).all())
+        assert zostaly == {z_klientem.id, z_planem.id}
+        # Rekord subskrypcji skasowanego konta próbnego (bez Stripe) znika razem z nim.
+        assert await _liczba(database, Subskrypcja, uzytkownik=str(zwykly.id)) == 0
+        assert str(z_klientem.id) in caplog.text and str(z_planem.id) in caplog.text
+        await database.close()
+
+        wynik = await check_konta_probne_z_platnoscia(ustawienia)
+        assert wynik.ok and wynik.ostrzezenie
+        assert wynik.detail.startswith("2 wygasłych kont próbnych zostaje")
+        assert str(z_klientem.id) in wynik.detail and str(z_planem.id) in wynik.detail
+
+    asyncio.run(run())
+
+
+def test_czyszczenie_osieroconych_subskrypcji(
+    ustawienia: Settings, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Jednorazowe polecenie: podgląd, potem usunięcie rekordów bez konta i bez Stripe — nic ponadto."""
+    from nexus import cli
+    from nexus.usuwanie_konta import osierocone_subskrypcje
+
+    monkeypatch.setattr(cli, "get_settings", lambda: ustawienia)
+
+    async def przygotuj() -> uuid.UUID:
+        database = Database(ustawienia.database_url)
+        await database.create_schema()
+        klient = PortalUser(email="klient@example.com", password_hash="x", name="Klient", plan="osobisty")
+        async with database.session() as session:
+            session.add(klient)
+            await session.flush()
+            session.add_all(
+                [
+                    Subskrypcja(uzytkownik=str(uuid.uuid4()), plan_kod="osobisty", status="brak"),
+                    Subskrypcja(uzytkownik=str(uuid.uuid4()), plan_kod="osobisty", status="brak"),
+                    Subskrypcja(uzytkownik=str(uuid.uuid4()), status="brak", stripe_customer_id="cus_2"),
+                    Subskrypcja(uzytkownik=str(uuid.uuid4()), plan_kod="pro", status="aktywna"),
+                    Subskrypcja(uzytkownik=str(ADMIN_OWNER), plan_kod="bez_limitu", status="aktywna"),
+                    Subskrypcja(uzytkownik="admin", plan_kod="osobisty", status="brak"),
+                    Subskrypcja(uzytkownik=str(klient.id), plan_kod="osobisty", status="brak"),
+                ]
+            )
+        await database.close()
+        return klient.id
+
+    async def zostale() -> tuple[int, int]:
+        database = Database(ustawienia.database_url)
+        try:
+            return len(await osierocone_subskrypcje(database)), await _liczba(database, Subskrypcja)
+        finally:
+            await database.close()
+
+    asyncio.run(przygotuj())
+
+    assert cli.main(["subskrypcje-osierocone"]) == 0
+    podglad = capsys.readouterr().out
+    assert "Podgląd: rekordów subskrypcji bez konta i bez Stripe: 2 (osobisty/brak: 2)" in podglad
+    assert asyncio.run(zostale()) == (2, 7)
+
+    assert cli.main(["subskrypcje-osierocone", "--usun"]) == 0
+    assert "Usunięto rekordów subskrypcji bez konta i bez Stripe: 2" in capsys.readouterr().out
+    # SELECT rekordów bez konta = 0; zostały: ze Stripe, uprawniający, właściciel, login, konto klienta.
+    assert asyncio.run(zostale()) == (0, 5)
+
