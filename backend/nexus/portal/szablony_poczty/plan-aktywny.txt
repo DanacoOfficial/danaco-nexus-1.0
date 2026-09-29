@@ -30,7 +30,7 @@ Subskrypcja
 Zarządzaj planem: {{ link_planu }}
 
 Informacje o umowie
-Ta wiadomość potwierdza zawarcie z {{ firma_nazwa }} umowy o świadczenie usługi Danaco Nexus w planie {{ plan }} na warunkach regulaminu ({{ link_regulaminu }}) w wersji {{ regulamin_wersja }} z {{ regulamin_data }}. W ciągu 14 dni od zawarcia umowy możesz od niej odstąpić bez podania przyczyny — oświadczenie wyślij na {{ email_pomocy }} (regulamin, rozdz. 6).
+Ta wiadomość potwierdza zawarcie z {{ firma_nazwa }} umowy o świadczenie usługi Danaco Nexus w planie {{ plan }} na warunkach regulaminu ({{ link_regulaminu }}) w wersji {{ regulamin_wersja }} z {{ regulamin_data }}. W ciągu 14 dni od zawarcia umowy możesz od niej odstąpić bez podania przyczyny — oświadczenie wyślij na {{ email_pomocy }} (regulamin, rozdz. 6). Plan działa od razu, więc przy odstąpieniu płacisz za część usługi wykonaną do tego dnia.
 
 -- 
 Danaco Nexus · Twoja AI. Pod Twoim dachem.

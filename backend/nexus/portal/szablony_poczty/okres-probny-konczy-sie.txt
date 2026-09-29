@@ -14,7 +14,7 @@ Zarządzaj planem:
 {{ link_planu }}
 
 Nie chcesz kontynuować?
-Zrezygnuj przed {{ data_konca }} w module Twój plan — nie zapłacisz nic. Konto zostanie razem z rozmowami i plikami, a po {{ data_konca }} Nexus przejdzie na zakres konta bez planu. Kartę zmienisz w tym samym miejscu.
+Zrezygnuj przed {{ data_konca }} w module Twój plan — nie zapłacisz nic. Konto zostanie, a Nexus będzie dalej pracować w węższym zakresie okresu próbnego. Kartę zmienisz w tym samym miejscu.
 
 -- 
 Danaco Nexus · Twoja AI. Pod Twoim dachem.

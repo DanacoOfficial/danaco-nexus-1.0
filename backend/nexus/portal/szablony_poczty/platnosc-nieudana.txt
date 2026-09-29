@@ -17,7 +17,7 @@ Zapłać fakturę:
 Zmień kartę w module Twój plan: {{ link_planu }}
 
 Co się stanie dalej
-Stripe ponowi płatność automatycznie{% if nastepna_proba %} {{ nastepna_proba }}{% endif %}. Jeśli kolejne próby się nie udadzą, plan się zakończy, a Nexus przejdzie na zakres konta bez planu — rozmowy i pliki zostaną na koncie.
+Stripe ponowi płatność automatycznie{% if nastepna_proba %} {{ nastepna_proba }}{% endif %}. Jeśli kolejne próby się nie udadzą, plan się zakończy, a Nexus przejdzie na węższy zakres — rozmowy i pliki zostaną na koncie.
 
 Dane karty podajesz wyłącznie na stronie płatności Stripe. Nexus nigdy nie prosi o nie w wiadomości e-mail.
 
