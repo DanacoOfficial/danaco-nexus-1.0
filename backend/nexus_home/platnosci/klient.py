@@ -25,6 +25,12 @@ logger = logging.getLogger(__name__)
 #: (nagłówek ``Date``, sekundy od epoki) — ten sam zegar co ``created`` zdarzeń webhooka.
 CZAS_ODPOWIEDZI = "_czas_odpowiedzi_stripe"
 
+#: Teksty dla klienta. Treść błędu z sieci albo z odpowiedzi Stripe (adres serwera, fragment
+#: klucza, komunikat dla programisty po angielsku) idzie wyłącznie do dziennika.
+KOMUNIKAT_BRAK_POLACZENIA = "Nie udało się połączyć z systemem płatności. Spróbuj za chwilę."
+KOMUNIKAT_ODPOWIEDZ_NIEPOPRAWNA = "System płatności odpowiedział niepoprawnie. Spróbuj za chwilę."
+KOMUNIKAT_ODMOWA = "System płatności odrzucił zlecenie. Sprawdź dane i spróbuj ponownie albo skontaktuj się z pomocą."
+
 
 class BladStripe(Exception):
     """Błąd zgłoszony przez Stripe albo błąd połączenia z API."""
@@ -151,16 +157,24 @@ class KlientHttpStripe:
                 formularz = dict(tresc) if tresc else None
                 odpowiedz = await self._klient.request(metoda, sciezka, data=formularz, headers=naglowki)
         except httpx.HTTPError as blad:
-            raise BladStripe(f"Brak połączenia ze Stripe: {blad}") from blad
+            logger.warning("Brak połączenia ze Stripe (%s %s): %r", metoda, sciezka, blad)
+            raise BladStripe(KOMUNIKAT_BRAK_POLACZENIA) from blad
         try:
             wynik = odpowiedz.json()
         except ValueError as blad:
-            raise BladStripe("Stripe zwrócił odpowiedź nie w formacie JSON.") from blad
+            logger.warning("Stripe %s %s → %s: odpowiedź nie jest JSON-em", metoda, sciezka, odpowiedz.status_code)
+            raise BladStripe(KOMUNIKAT_ODPOWIEDZ_NIEPOPRAWNA) from blad
         if odpowiedz.status_code >= 400:
-            opis = str(wynik.get("error", {}).get("message", "")) or f"Błąd Stripe ({odpowiedz.status_code})"
-            # Komunikat Stripe trafia do dziennika; użytkownik widzi tekst bez danych konta.
+            blad_stripe = wynik.get("error", {}) if isinstance(wynik, dict) else {}
+            opis = str(blad_stripe.get("message", "")) or f"Błąd Stripe ({odpowiedz.status_code})"
+            # Komunikat Stripe trafia do dziennika. Klient dostaje jego treść tylko przy odmowie karty
+            # (`card_error` – tekst przeznaczony dla płacącego); reszta to komunikaty dla programisty.
             logger.warning("Stripe %s %s → %s: %s", metoda, sciezka, odpowiedz.status_code, opis)
-            raise BladStripe(opis, 502 if odpowiedz.status_code >= 500 else 400)
+            if odpowiedz.status_code >= 500:
+                raise BladStripe(KOMUNIKAT_BRAK_POLACZENIA, 502)
+            if blad_stripe.get("type") == "card_error" and blad_stripe.get("message"):
+                raise BladStripe(str(blad_stripe["message"]), 400)
+            raise BladStripe(KOMUNIKAT_ODMOWA, 400)
         wynik = dict(wynik)
         if z_czasem:
             try:
