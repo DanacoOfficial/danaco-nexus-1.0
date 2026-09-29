@@ -6,11 +6,12 @@
 // do niej nie prowadziło.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 
 const zapytanie = vi.fn();
 vi.mock("../api", () => ({ apiRequest: (...args: unknown[]) => zapytanie(...args) }));
 import { oznaczNowosciPrzeczytane, useNieprzeczytaneNowosci } from "../nowosci";
+import { CoNowego } from "../modules/ustawienia";
 
 function Sonda() {
   return <span data-stan={useNieprzeczytaneNowosci() ? "nowe" : "nic"}>stan</span>;
@@ -75,5 +76,35 @@ describe("nowości w wydaniu", () => {
     render(<Sonda />);
     await waitFor(() => expect(stan()).toBe("nowe"));
     expect(zapytanie).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("sekcja „Co nowego” w Ustawieniach", () => {
+  it("pokazuje wpisy z pliku dla klienta i gasi kropkę", async () => {
+    zapytanie.mockResolvedValue({
+      wydanie: "2026-09-29",
+      wszystkich: 1,
+      pozycje: [{ tytul: "Ustawienia przewijają się do końca", tresc: "Cała treść jest osiągalna.", rodzaj: "Zmieniono" }],
+    });
+    render(<CoNowego />);
+    expect(await screen.findByText("Ustawienia przewijają się do końca")).toBeTruthy();
+    expect(zapytanie).toHaveBeenCalledWith("GET", "/api/nowosci");
+    expect(window.localStorage.getItem("nexus:nowosci-wydanie")).toBe("2026-09-29");
+  });
+
+  it("przy pustym pliku sekcja jest ukryta, a kropka nie zapala się", async () => {
+    zapytanie.mockResolvedValue({ wydanie: "", wszystkich: 0, pozycje: [] });
+    const { container } = render(<CoNowego />);
+    await new Promise((ok) => setTimeout(ok, 30));
+    expect(container.textContent).toBe("");
+    expect(screen.queryByText("Co nowego")).toBeNull();
+    expect(window.localStorage.getItem("nexus:nowosci-wydanie")).toBeNull();
+  });
+
+  it("przy błędzie odpowiedzi sekcja też jest ukryta", async () => {
+    zapytanie.mockRejectedValue(new Error("brak"));
+    const { container } = render(<CoNowego />);
+    await new Promise((ok) => setTimeout(ok, 30));
+    expect(container.textContent).toBe("");
   });
 });

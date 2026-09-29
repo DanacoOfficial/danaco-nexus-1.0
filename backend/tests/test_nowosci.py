@@ -111,3 +111,109 @@ def test_pochylenie_tez_znika() -> None:
 
     assert "*" not in tresc
     assert "złożyć" in tresc
+
+
+# --- Plik dla klienta (NOWOSCI.md), nie dziennik zmian zespołu -------------------------------
+
+from pathlib import Path  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+
+from fastapi import FastAPI  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from nexus.api.auth import require_session  # noqa: E402
+from nexus.api.modules import nowosci as modul  # noqa: E402
+
+NOWOSCI = """# Co nowego
+
+## [Bieżące wydanie]
+
+### Zmieniono
+
+- **Ustawienia przewijają się do końca.** Cała treść modułu jest osiągalna także na telefonie.
+- **Podgląd plików PDF i TXT w rozmowie działa.** Widać treść pliku.
+"""
+
+ZLY_DZIENNIK = """# Dziennik zmian
+
+## [Nieopublikowane]
+
+### Serwer
+
+- **Certyfikat poczty:** kopia z katalogu wystawcy w /danaco/uslugi (Z77, `deploy/poczta/PROBA.md`).
+"""
+
+
+def _wydanie(tmp_path: Path, *, nowosci: str | None, dziennik: str | None = None) -> TestClient:
+    """Układ wydania: <wydanie>/frontend/dist obok <wydanie>/NOWOSCI.md i CHANGELOG.md."""
+    korzen = tmp_path / "wydanie"
+    (korzen / "frontend" / "dist").mkdir(parents=True)
+    if nowosci is not None:
+        (korzen / "NOWOSCI.md").write_text(nowosci, encoding="utf-8")
+    if dziennik is not None:
+        (korzen / "CHANGELOG.md").write_text(dziennik, encoding="utf-8")
+    aplikacja = FastAPI()
+    aplikacja.include_router(modul.router)
+    aplikacja.dependency_overrides[require_session] = lambda: None
+    aplikacja.state.settings = SimpleNamespace(static_dir=korzen / "frontend" / "dist")
+    return TestClient(aplikacja)
+
+
+def test_endpoint_zwraca_wylacznie_wpisy_z_pliku_dla_klienta(tmp_path: Path) -> None:
+    klient = _wydanie(tmp_path, nowosci=NOWOSCI, dziennik=ZLY_DZIENNIK)
+
+    dane = klient.get("/api/nowosci").json()
+
+    assert [p["tytul"] for p in dane["pozycje"]] == [
+        "Ustawienia przewijają się do końca",
+        "Podgląd plików PDF i TXT w rozmowie działa",
+    ]
+    assert dane["wszystkich"] == 2
+
+
+def test_changelog_jest_ignorowany(tmp_path: Path) -> None:
+    """Sam dziennik zmian, bez pliku dla klienta, daje pusty wykaz."""
+    klient = _wydanie(tmp_path, nowosci=None, dziennik=ZLY_DZIENNIK)
+
+    dane = klient.get("/api/nowosci").json()
+
+    assert dane["pozycje"] == []
+    assert "Certyfikat" not in str(dane)
+
+
+def test_pusty_plik_daje_pusta_liste(tmp_path: Path) -> None:
+    klient = _wydanie(tmp_path, nowosci="", dziennik=ZLY_DZIENNIK)
+
+    dane = klient.get("/api/nowosci").json()
+
+    assert dane["pozycje"] == []
+    assert dane["wszystkich"] == 0
+
+
+def test_odpowiedz_nie_ma_sciezek_serwerow_ani_numerow_zadan(tmp_path: Path) -> None:
+    """Nawet gdy redaktor wklei wpis z wnętrza produktu, nie wychodzi on do klienta."""
+    wpis = (
+        NOWOSCI
+        + "- **Poprawka w frontend/src/api.ts.** Zmiana w pliku.\n"
+        + "- **Serwer danaco-nexus.** Kopia na danaco-server.\n"
+        + "- **Certyfikat (Z77).** Numer zadania w tytule.\n"
+        + "- **Wpis z karty 4.5.** Odwołanie do planu.\n"
+    )
+    klient = _wydanie(tmp_path, nowosci=wpis)
+
+    tekst = str(klient.get("/api/nowosci").json())
+
+    for zakazane in ("frontend/", "danaco-nexus", "danaco-server", "Z77", "4.5", "/danaco", ".ts"):
+        assert zakazane not in tekst, zakazane
+    assert "Ustawienia przewijają się do końca" in tekst
+
+
+def test_plik_nowosci_z_repozytorium_jest_czysty_dla_klienta() -> None:
+    """Pierwszy wpis (szkic zmian etapu 0) przechodzi filtr w całości."""
+    korzen = Path(__file__).resolve().parents[2]
+    tresc = (korzen / "NOWOSCI.md").read_text(encoding="utf-8")
+
+    dane = czytaj_nowosci(tresc)
+
+    assert dane["pozycje"], "pierwszy wpis nie może być odfiltrowany"
+    assert not modul.SLADY_WEWNETRZNE.search(" ".join(f"{p['tytul']} {p['tresc']}" for p in dane["pozycje"]))
