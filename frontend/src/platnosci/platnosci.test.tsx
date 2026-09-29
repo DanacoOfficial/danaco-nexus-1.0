@@ -5,7 +5,7 @@ import { Kredyty } from "./Kredyty";
 import { MojaSubskrypcja } from "./MojaSubskrypcja";
 import { Plany } from "./Plany";
 import { StanPlanu } from "./StanPlanu";
-import { odczytajPowrot } from "./index";
+import { odczytajPowrot, Potwierdzenie } from "./index";
 import {
   kwota,
   opisOkresu,
@@ -295,6 +295,7 @@ describe("ekran planów", () => {
     });
     const platna = subskrypcja({ plan: "pro", okres: "miesiac", ma_platny_plan: true, status: "aktywna" });
     render(<Plany cennik={cennik({ plany: [PLAN_PRO, PLAN_ZESPOL], subskrypcja: platna })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Mam kod rabatowy" }));
     fireEvent.change(screen.getByLabelText("Kod rabatowy"), { target: { value: "LATO2026" } });
     screen.getByRole("button", { name: "Sprawdź" }).click();
     await waitFor(() => expect(screen.getByText(/Kod LATO2026 działa/)).toBeTruthy());
@@ -302,6 +303,69 @@ describe("ekran planów", () => {
     await waitFor(() => expect(zakup).toHaveBeenCalledWith("zespol", "miesiac", "LATO2026"));
     expect(screen.getByText(/Zmianę na plan Zespół \(rozliczenie miesięczne\)/)).toBeTruthy();
     expect(przejscie).toHaveBeenCalledWith("https://billing.stripe.test/bps_1");
+  });
+});
+
+describe("ekran planów: przełącznik okresu, kod rabatowy, plik, potwierdzenie", () => {
+  it("bez cen rocznych nie pokazuje przełącznika, z ceną roczną — wraca", () => {
+    const tylkoMiesiecznie: PlanInfo = { ...PLAN_PRO, cena_rok_gr: 0, do_kupienia: { miesiac: true, rok: false } };
+    const { unmount } = render(<Plany cennik={cennik({ plany: [PLAN_OSOBISTY, tylkoMiesiecznie] })} />);
+    expect(screen.queryByRole("group", { name: "Okres rozliczeniowy" })).toBeNull();
+    unmount();
+
+    render(<Plany cennik={cennik({ plany: [PLAN_PRO, PLAN_ZESPOL] })} />);
+    expect(screen.getByRole("group", { name: "Okres rozliczeniowy" })).toBeTruthy();
+  });
+
+  it("w widoku rocznym plan bez oferty rocznej nie obiecuje ceny ani „Wkrótce”", () => {
+    const tylkoMiesiecznie: PlanInfo = { ...PLAN_ZESPOL, cena_rok_gr: 0, do_kupienia: { miesiac: true, rok: false } };
+    render(<Plany cennik={cennik({ plany: [PLAN_PRO, tylkoMiesiecznie] })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Rocznie" }));
+    expect(screen.queryByText("Cena przy starcie")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Wkrótce" })).toBeNull();
+    expect(screen.getByText("Ten plan rozliczamy tylko miesięcznie.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tylko miesięcznie" }).hasAttribute("disabled")).toBe(true);
+  });
+
+  it("pole kodu jest zwinięte bez kliknięcia, a kod z adresu kampanii je wypełnia", () => {
+    const { unmount } = render(<Plany cennik={cennik({ plany: [PLAN_PRO] })} />);
+    expect(screen.queryByLabelText("Kod rabatowy")).toBeNull();
+    expect(screen.queryByPlaceholderText(/LATO2026/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Mam kod rabatowy" }));
+    expect((screen.getByLabelText("Kod rabatowy") as HTMLInputElement).value).toBe("");
+    unmount();
+
+    // Adres kampanii: /m/platnosci?kod=… (jak w teście zakupu — `location` podstawiony wprost).
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...window.location, search: "?kod=JESIEN10" },
+    });
+    render(<Plany cennik={cennik({ plany: [PLAN_PRO] })} />);
+    expect((screen.getByLabelText("Kod rabatowy") as HTMLInputElement).value).toBe("JESIEN10");
+  });
+
+  it("podaje rozmiar pliku tak, jak mówi o nim człowiek", () => {
+    render(<Plany cennik={cennik({ plany: [PLAN_PRO] })} />);
+    expect(screen.getByText("Plik do 2 GB")).toBeTruthy();
+    expect(screen.queryByText(/2048 MB/)).toBeNull();
+  });
+
+  it("po zakupie w okresie próbnym podaje datę końca, kwotę i drogę do rezygnacji", () => {
+    const osobistyZCena: PlanInfo = { ...PLAN_OSOBISTY, cena_miesiac_gr: 8900, do_kupienia: { miesiac: true, rok: false } };
+    const probna = subskrypcja({
+      status: "probna",
+      plan: "osobisty",
+      nazwa_planu: "Osobisty",
+      okres: "miesiac",
+      okres_do: "2026-10-05T10:00:00+00:00",
+      ma_platny_plan: true,
+    });
+    render(<Potwierdzenie cennik={cennik({ plany: [osobistyZCena], subskrypcja: probna })} />);
+    const tekst = screen.getByText(/Okres próbny planu Osobisty trwa do/).textContent ?? "";
+    expect(tekst).toContain("5 października 2026");
+    expect(tekst).toMatch(/pobierzemy 89\s*zł/);
+    expect(tekst).toContain("„Twój plan”");
+    expect(tekst).toContain("„Zrezygnuj z planu”");
   });
 });
 

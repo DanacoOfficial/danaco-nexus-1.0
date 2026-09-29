@@ -47,6 +47,14 @@ PACZKA = 20
 ZAWIESZONA_PO = timedelta(minutes=15)
 #: Wiadomość czekająca dłużej niż tyle jest dla diagnostyki zaległością.
 ZALEGLOSC_PO = timedelta(minutes=30)
+#: Zmienna techniczna wiersza kolejki (nie szablonu): nagłówek Reply-To tej jednej wiadomości,
+#: np. powiadomienie zespołu o zgłoszeniu z odpowiedzią wprost do nadawcy.
+ZMIENNA_ODPOWIEDZ_DO = "_odpowiedz_do"
+
+
+def _zmienne_szablonu(zmienne: dict[str, Any]) -> dict[str, Any]:
+    """Zmienne bez technicznych (z podkreśleniem na początku) — tylko te trafiają do szablonu."""
+    return {nazwa: wartosc for nazwa, wartosc in zmienne.items() if not nazwa.startswith("_")}
 
 
 async def dodaj(
@@ -58,7 +66,7 @@ async def dodaj(
     konto: uuid.UUID | None = None,
 ) -> bool:
     """Zapisuje wiadomość w kolejce; ``False``, gdy wiadomość o tym kluczu już jest."""
-    korespondencja.sprawdz_zmienne(kod, zmienne)
+    korespondencja.sprawdz_zmienne(kod, _zmienne_szablonu(zmienne))
     try:
         async with database.session() as session:
             session.add(
@@ -193,8 +201,10 @@ async def wyslij_oczekujace(
             rekord = await session.get(WiadomoscWKolejce, identyfikator)
         if rekord is None:
             continue
+        zmienne = dict(rekord.zmienne or {})
+        odpowiedz_do = str(zmienne.get(ZMIENNA_ODPOWIEDZ_DO) or "")
         try:
-            wiadomosc = korespondencja.zbuduj(rekord.kod, portal, **dict(rekord.zmienne or {}))
+            wiadomosc = korespondencja.zbuduj(rekord.kod, portal, **_zmienne_szablonu(zmienne))
         except Exception as blad:  # noqa: BLE001 - zły szablon albo zmienne nie naprawią się same
             logger.error("Wiadomość %s (%s) nie daje się złożyć: %s", rekord.kod, rekord.klucz, blad)
             await _zamknij(database, identyfikator, STAN_BLAD, str(blad))
@@ -208,7 +218,10 @@ async def wyslij_oczekujace(
             wynik[STAN_DZIENNIK] += 1
             continue
         try:
-            await asyncio.to_thread(nadawca.wyslij, rekord.odbiorca, wiadomosc)
+            if odpowiedz_do:
+                await asyncio.to_thread(nadawca.wyslij, rekord.odbiorca, wiadomosc, odpowiedz_do=odpowiedz_do)
+            else:
+                await asyncio.to_thread(nadawca.wyslij, rekord.odbiorca, wiadomosc)
         except Exception as blad:  # noqa: BLE001 - każda przyczyna daje ponowienie
             opis = str(blad) or blad.__class__.__name__
             if rekord.proby >= PROBY_MAX:

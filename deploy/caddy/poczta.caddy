@@ -63,6 +63,7 @@ nexus.mail.pl, www.nexus.mail.pl {
 		output file /var/log/caddy/nexus-mail-pl.access.log {
 			roll_size 20MiB
 			roll_keep 5
+			roll_keep_for 720h
 		}
 	}
 }

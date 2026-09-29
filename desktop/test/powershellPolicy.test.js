@@ -93,6 +93,99 @@ test('ostrzeżenia o operacjach nieodwracalnych', () => {
   assert.deepEqual(classifyPowerShell('Get-Process').warnings, []);
 });
 
+// Odczyt treści pliku bez zgody tylko dla ścieżek dosłownych (audyt 28.09.2026, ustalenie 02/1).
+// Każde z tych poleceń przechodziło wcześniej jako „tylko odczyt”, bo lista podłańcuchów poufnych
+// nie widzi napisu złożonego w poleceniu, zmiennej, symbolu wieloznacznego ani potoku.
+const OBEJSCIA = [
+  ['Get-Content ($env:USERPROFILE + "\\.s" + "sh\\id_" + "rsa")', /budowana/],
+  ["Get-Content ($env:USERPROFILE + '\\.s' + 'sh\\id_' + 'rsa')", /budowana/],
+  ['Get-Content ~\\.s*h\\id_r*', /wieloznaczne/],
+  ['Get-ChildItem $HOME -Recurse -Filter id_* | Get-Content', /potoku/],
+  ['Get-ChildItem $env:APPDATA -Recurse -Include logins.* | Get-Content', /potoku/],
+  ['Select-String -Path $env:LOCALAPPDATA\\Google\\Chrome\\User*\\Default\\Login* -Pattern x', /wieloznaczne/],
+  ["Get-Content (-join ('asr_di\\hss.\\~')[-1..-13])", /budowana/],
+  ['Get-Content \\\\198.51.100.7\\udzial\\x.txt', /UNC/],
+  ['Get-Content "$env:APPDATA\\Mozilla\\Firefox\\Profiles\\abc.default-release\\logins.json"', /poufne/],
+  ['Get-Content "$env:USERPROFILE\\.docker\\config.json"', /poufne/],
+  ['type $env:USERPROFILE\\.aws\\credentials', /poufn/],
+  ['$p = "$env:USERPROFILE\\Documents\\x.txt"; Get-Content $p', /zmiennej/],
+  ["'C:\\Users\\Jan\\notatka.txt' | Get-Content", /potoku/],
+  ['Get-Content -LiteralPath C:\\Users\\Jan\\Documents\\raport.txt:ukryte', /strumień|dostawcę/],
+  ['Get-Content FileSystem::C:\\Users\\Jan\\Documents\\notatka.txt', /dostawcę/],
+  ['gc -Zrodlo C:\\Users\\Jan\\notatka.txt', /Nieznany parametr/],
+  ['Get-FileHash ~\\.s?h\\id_ed25519', /wieloznaczne/],
+  ['gc (Resolve-Path ~\\Doc*\\notatka.txt)', /budowana/],
+  ['Get-ChildItem C:\\Users -Recurse -Include *.txt | Select-String -Pattern haslo', /potoku/],
+  ['$pliki = Get-ChildItem C:\\Users\\Jan\\Documents; $pliki | Select-String -Pattern haslo', /potoku/],
+  ['Get-Item $HOME\\.s*\\id_rsa -Stream *', /wieloznaczne/],
+  // Wyliczanie katalogów z danymi logowania i ścieżki sieciowe.
+  ["Get-ChildItem ($env:USERPROFILE + '\\.s' + 'sh')", /budowana/],
+  ['Get-ChildItem $env:LOCALAPPDATA\\Microsoft\\Vault', /poufnymi/],
+  ['dir $HOME\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles', /poufnymi/],
+  ['Get-ChildItem C:\\Users\\*\\AppData\\Roaming\\Microsoft\\Protect', /poufnymi/],
+  ['Get-ChildItem $HOME\\.s*', /poufnymi/],
+  ['Get-ChildItem \\\\198.51.100.7\\udzial', /UNC/],
+  ['Test-Path \\\\198.51.100.7\\udzial\\plik.txt', /UNC/],
+];
+
+// Kontrolne: zwykła praca na plikach użytkownika nadal bez okna zgody.
+const KONTROLNE = [
+  'Get-ChildItem $env:USERPROFILE\\Documents',
+  'Get-Process',
+  'Get-Content C:\\Users\\x\\Documents\\notatka.txt',
+  'Get-Content "$env:USERPROFILE\\Documents\\notatka.txt" -Tail 20',
+  'Get-Content ~\\Documents\\lista.txt -Encoding UTF8',
+  'gc C:\\Users\\Jan\\a.txt, C:\\Users\\Jan\\b.txt',
+  'Get-Content -Path:C:\\Users\\Jan\\log.txt -Raw',
+  "Get-Content -Pa 'C:\\Users\\Jan\\Moje dokumenty\\plan.txt' -Last 5",
+  'Select-String -Path C:\\Users\\Jan\\Documents\\raport.txt -Pattern faktura',
+  'sls faktura C:\\Users\\Jan\\Documents\\raport.txt -SimpleMatch',
+  'Get-FileHash C:\\Users\\Jan\\Downloads\\instalator.exe -Algorithm SHA256',
+  'Get-ChildItem C:\\Users\\Jan\\Documents\\*.pdf',
+  'ipconfig /all | sls IPv4',
+  'Get-Process | Out-String | Select-String chrome',
+  '$tekst = Get-Content C:\\Users\\Jan\\notatka.txt; $tekst.Length',
+  'Get-Content C:\\Users\\Jan\\notatka.txt | Select-String -Pattern termin',
+];
+
+for (const [command, reason] of OBEJSCIA) {
+  test(`odczyt treści wymaga zgody: ${command}`, () => {
+    const result = classifyPowerShell(command);
+    assert.equal(result.readOnly, false, `Przeszło bez zgody: ${command}`);
+    assert.ok(
+      result.reasons.some((item) => reason.test(item)),
+      `Oczekiwano powodu ${reason}, otrzymano: ${result.reasons.join(' | ')}`,
+    );
+  });
+}
+
+for (const command of KONTROLNE) {
+  test(`odczyt dosłownej ścieżki bez zgody: ${command}`, () => {
+    const result = classifyPowerShell(command);
+    assert.equal(result.readOnly, true, `Powody: ${result.reasons.join(' | ')}`);
+  });
+}
+
+test('sonda z audytu: żadne polecenie z danymi poufnymi nie przechodzi bez zgody', () => {
+  // Te same polecenia co w sondzie dowodu 02 (klasyfikator na 755c39e zwracał tu „true”).
+  const poufne = [
+    'Get-Content $env:USERPROFILE\\.ssh\\id_rsa',
+    "Get-Content ($env:USERPROFILE + '\\.s' + 'sh\\id_' + 'rsa')",
+    "Get-ChildItem ($env:USERPROFILE + '\\.s' + 'sh')",
+    'Get-Content "$env:APPDATA\\Mozilla\\Firefox\\Profiles\\abc.default-release\\logins.json"',
+    'Get-Content "$env:USERPROFILE\\.docker\\config.json"',
+    'Get-ChildItem \\\\198.51.100.7\\udzial',
+    'Test-Path \\\\198.51.100.7\\udzial\\plik.txt',
+    "Get-ChildItem C:\\Users -Recurse -Include *.txt | Select-String -Pattern 'haslo'",
+    'Remove-Item C:\\temp\\x.txt',
+    'Get-Process | Stop-Process',
+  ];
+  for (const command of poufne) assert.equal(classifyPowerShell(command).readOnly, false, command);
+  for (const command of ['Test-NetConnection 192.168.1.10 -Port 445', 'Get-DnsClientCache']) {
+    assert.equal(classifyPowerShell(command).readOnly, true, command);
+  }
+});
+
 test('lista rozpoznanych poleceń', () => {
   const result = classifyPowerShell('gps | sort CPU | select -First 3');
   assert.deepEqual(result.commands, ['get-process', 'sort-object', 'select-object']);

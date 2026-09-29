@@ -1,0 +1,52 @@
+"""Kontrola „pliki konfiguracji”: ręczne kopie „*.przed-*” w katalogu konfiguracji dają ostrzeżenie."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from nexus.config import Settings
+from nexus.kontrole import konfiguracja
+
+KORZEN = Path(__file__).resolve().parents[2]
+
+
+def _etap(tmp_path: Path, etap: str, pliki: list[str]) -> tuple[Settings, Path]:
+    katalog = tmp_path / etap / "konfiguracja"
+    katalog.mkdir(parents=True)
+    for nazwa in pliki:
+        (katalog / nazwa).write_text("x", encoding="utf-8")
+    return Settings(data_dir=tmp_path / etap / "dane"), katalog
+
+
+def test_kopia_z_przyrostkiem_daje_ostrzezenie(tmp_path: Path) -> None:
+    ustawienia, katalog = _etap(tmp_path, "produkcja", ["nexus.env", "nexus.env.przed-x", "stripe-klucz"])
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ok and wynik.ostrzezenie
+    assert "spoza wykazu — nexus.env.przed-x" in wynik.detail
+
+
+def test_czysty_katalog_bez_zgloszen(tmp_path: Path) -> None:
+    ustawienia, katalog = _etap(tmp_path, "przedsionek", ["nexus.env", "przedsionek.env", "google-api-key"])
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ok and not wynik.ostrzezenie, wynik.detail
+
+
+def test_wykaz_etapu_rozni_produkcje_od_przedsionka(tmp_path: Path) -> None:
+    """Klucz Stripe w konfiguracji przedsionka to plik spoza wykazu — przedsionek nie sprzedaje."""
+    ustawienia, katalog = _etap(tmp_path, "przedsionek", ["nexus.env", "stripe-klucz"])
+    wynik = konfiguracja.sprawdz(ustawienia, katalog)
+    assert wynik.ostrzezenie and "stripe-klucz" in wynik.detail
+
+
+def test_brak_katalogu_to_blad(tmp_path: Path) -> None:
+    wynik = konfiguracja.sprawdz(Settings(data_dir=tmp_path / "produkcja" / "dane"))
+    assert not wynik.ok and "FileNotFoundError" in wynik.detail
+
+
+def test_wykaz_zgodny_z_runbookiem_rotacji() -> None:
+    """Każdy plik z wykazu kontroli ma wiersz w deploy/serwer/ROTACJA-SEKRETOW.md."""
+    runbook = (KORZEN / "deploy" / "serwer" / "ROTACJA-SEKRETOW.md").read_text(encoding="utf-8")
+    w_tabelach = set(re.findall(r"`([a-z0-9.-]+)/?`", runbook))
+    for etap, nazwy in konfiguracja.WYKAZ.items():
+        assert nazwy <= w_tabelach, (etap, sorted(nazwy - w_tabelach))
