@@ -511,6 +511,14 @@ def katalog_ruchu() -> int:
             cel.parent.mkdir(parents=True, exist_ok=True)
             cel.write_text(na_vtt(plik.read_text(encoding="utf-8")), encoding="utf-8")
 
+    # Spis w `frontend/src/media` jest śledzony przez gita. Gdy któregoś katalogu nagrań nie ma ani
+    # w pakiecie, ani w `public` (świeży klon bez mediów), spis z tego, co jest, byłby pusty albo
+    # niepełny: zmieniłby plik śledzony, a puste spisy dają typy `never` i budowa pada na tsc.
+    # Zostaje wtedy spis zatwierdzony.
+    if braki:
+        print(f"katalog ruchu: spis bez zmian — brak {braki} katalogów nagrań", file=sys.stderr)
+        return braki
+
     spis = {"filmy": [], "kampania": [], "stany": [], "start": []}
 
     def warianty(katalog: Path, rdzen: str) -> dict[str, str]:

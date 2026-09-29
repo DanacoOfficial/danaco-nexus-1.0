@@ -76,8 +76,14 @@ def test_zasoby_bez_mediow_i_bez_zrodel_wymaganych(
         (tmp_path / sciezka).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KORZEN / sciezka, tmp_path / sciezka)
     monkeypatch.setattr(zasoby, "MARKA", marka)
+    # Spis nagrań jest śledzony przez gita — bez mediów zostaje taki, jak zatwierdzony.
+    spis = repo / "frontend" / "src" / "media" / "katalog-filmy.ts"
+    spis.parent.mkdir(parents=True)
+    spis.write_text("// spis zatwierdzony\n", encoding="utf-8")
 
     assert zasoby.main(["--media-opcjonalne"]) == 0
+    assert spis.read_text(encoding="utf-8") == "// spis zatwierdzony\n"
+    assert sorted(plik.name for plik in spis.parent.iterdir()) == ["katalog-filmy.ts"]
     wyjscie = capsys.readouterr().out
     brakujace = re.search(r"braków wymaganych: 0, brakujących mediów: (\d+) \(media opcjonalne\)", wyjscie)
     assert brakujace and int(brakujace.group(1)) > 0, wyjscie
