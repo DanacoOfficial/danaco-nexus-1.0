@@ -159,12 +159,14 @@ api.danaco-nexus.pl {
 }
 
 www.danaco-nexus.pl {
+	header -Server
 	redir https://danaco-nexus.pl{uri} permanent
 }
 
 # http://www wprost na https://danaco-nexus.pl — bez tego bloku Caddy najpierw podnosił
 # http://www do https://www (308), a dopiero potem przekierowywał na domenę główną: dwa skoki.
 http://www.danaco-nexus.pl {
+	header -Server
 	redir https://danaco-nexus.pl{uri} permanent
 }
 
@@ -195,6 +197,12 @@ cloud.danaco-nexus.pl {
 			# Sekret, bez którego serwer chmury odrzuca X-Nexus-User (deploy/chmura/sso-sekret.caddy).
 			# Bez pliku nagłówek jest pusty, a Caddy zapisuje błąd odczytu przy każdym żądaniu.
 			header_up X-Nexus-Sekret {file./etc/danaco/chmura-sso-sekret}
+			# Sesja Nexusa (ciasteczko domeny danaco-nexus.pl) nie trafia do PHP chmury (Z19):
+			# forward_auth wyżej czyta ją z pierwotnego żądania, a samo nexus_session wycinamy.
+			# Pozostałe ciasteczka (oc_*, nexus_session_test) zostają; dwie ostatnie reguły sprzątają separatory.
+			header_up Cookie "(^|;)\s*nexus_session=[^;]*" "$1"
+			header_up Cookie ";\s*;" ";"
+			header_up Cookie "^[;\s]+|[;\s]+$" ""
 			# Duże pliki synchronizacji: bez buforowania i z długimi limitami czasu.
 			flush_interval -1
 			request_buffers 0
