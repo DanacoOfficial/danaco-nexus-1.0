@@ -40,7 +40,7 @@ export interface WlasciwosciPodgladu {
 type Stan =
   | { stan: "ladowanie" }
   | { stan: "blad"; komunikat: string }
-  | { stan: "gotowe"; dane: ArrayBuffer | null; tresc: TrescPliku | null };
+  | { stan: "gotowe"; dane: ArrayBuffer | null; tresc: TrescPliku | null; adresHtml?: string };
 
 export function PodgladPliku({
   zrodlo,
@@ -80,7 +80,13 @@ export function PodgladPliku({
           const { dane, obciety } = await adapter.pobierzFragment(sciezka, LIMIT_TEKSTU, kontroler.signal);
           const scisle = dekodujTekst(dane);
           const tekst = scisle ?? new TextDecoder("utf-8").decode(dane);
-          ustawStan({ stan: "gotowe", dane, tresc: { tekst, utf8: scisle !== null && !obciety, obciety } });
+          // Dokument HTML z serwera (podpisany adres, CSP w nagłówku); bez niego – srcdoc z meta CSP.
+          const adresHtml =
+            typ.rodzaj === "html" && adapter.adresHtml
+              ? await adapter.adresHtml(sciezka, kontroler.signal).catch(() => undefined)
+              : undefined;
+          if (kontroler.signal.aborted) return;
+          ustawStan({ stan: "gotowe", dane, tresc: { tekst, utf8: scisle !== null && !obciety, obciety }, adresHtml });
         }
       } catch (blad) {
         if ((blad as { name?: string })?.name === "AbortError") return;
@@ -178,7 +184,7 @@ export function PodgladPliku({
         if (tresc) {
           const zawartosc =
             typ.rodzaj === "html" ? (
-              <PodgladHtml tekst={tresc.tekst} nazwa={nazwa} adres={adapter.adresHtml?.(sciezka)} opcje={opcje} />
+              <PodgladHtml tekst={tresc.tekst} nazwa={nazwa} adres={stan.adresHtml} opcje={opcje} />
             ) : typ.rodzaj === "markdown" ? (
               <PodgladMarkdown tekst={tresc.tekst} nazwa={nazwa} opcje={opcje} />
             ) : typ.rodzaj === "json" ? (

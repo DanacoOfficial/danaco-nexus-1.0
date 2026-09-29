@@ -276,8 +276,12 @@ export interface AdapterZrodla {
   adresSurowy(sciezka: string): string;
   /** Adres pobrania z zapisem na dysk. */
   adresPobrania(sciezka: string): string;
-  /** Adres dokumentu HTML z nagłówkiem CSP po stronie serwera (tylko projekt Kodu). */
-  adresHtml?(sciezka: string): string;
+  /**
+   * Adres dokumentu HTML z nagłówkiem CSP po stronie serwera (tylko projekt Kodu). Ramka w piaskownicy
+   * nie niesie ciasteczek sesji, więc adres jest podpisany (`GET …/podglad-adres`); przy błędzie – wyjątek,
+   * a podgląd wraca do dokumentu wstawianego przez srcdoc.
+   */
+  adresHtml?(sciezka: string, sygnal?: AbortSignal): Promise<string>;
   /** Zapis z kontrolą wersji: `sha256` = skrót bajtów wczytanego pliku (If-Match). */
   zapisz?(sciezka: string, tresc: string, sha256: string, sygnal?: AbortSignal): Promise<{ sha256: string }>;
 }
@@ -322,7 +326,7 @@ async function wyslijZapis(url: string, init: RequestInit, zapisane: Uint8Array)
 function adapterZAdresow(opcje: {
   adres: (sciezka: string, inline: boolean) => string;
   adresPobrania: (sciezka: string) => string;
-  adresHtml?: (sciezka: string) => string;
+  adresHtml?: AdapterZrodla["adresHtml"];
   zapisz?: AdapterZrodla["zapisz"];
 }): AdapterZrodla {
   return {
@@ -389,7 +393,13 @@ function adapterProjektuKodu(nazwa: string): AdapterZrodla {
   return adapterZAdresow({
     adres: (sciezka) => adresPobraniaKodu(nazwa, sciezka),
     adresPobrania: (sciezka) => adresPobraniaKodu(nazwa, sciezka),
-    adresHtml: (sciezka) => `${baza}/podglad/${zSegmentami(sciezka)}`,
+    adresHtml: async (sciezka, sygnal) => {
+      const odpowiedz = await pobierzOdpowiedz(`${baza}/podglad-adres`, { signal: sygnal });
+      const { adres } = (await odpowiedz.json()) as { adres?: string };
+      if (!adres) throw new ApiError(0, "Serwer nie podał adresu podglądu.");
+      // Adres kończy się kreską (katalog projektu); ścieżki względne w dokumencie działają od niego.
+      return adres.replace(/\/?$/, "/") + zSegmentami(sciezka);
+    },
     zapisz: (sciezka, tresc, sha256, sygnal) => {
       const bajty = kodujTekst(tresc);
       return wyslijZapis(

@@ -93,12 +93,26 @@ describe("adapterZrodla – adresy", () => {
     expect(a.adresHtml).toBeUndefined();
   });
 
-  it("projekt Kodu: odczyt bajtów z /pobierz, HTML z /podglad/", () => {
+  it("projekt Kodu: odczyt bajtów z /pobierz", () => {
     const a = adapterZrodla({ rodzaj: "projektKodu", kontekst: "sklep demo" });
     expect(a.adresSurowy("logo.png")).toBe("/api/kod/projekty/sklep%20demo/pobierz?sciezka=logo.png");
-    expect(a.adresHtml?.("strony/index strony.html")).toBe(
-      "/api/kod/projekty/sklep%20demo/podglad/strony/index%20strony.html",
+    expect(a.adresPobrania("a b.txt")).toBe("/api/kod/projekty/sklep%20demo/pobierz?sciezka=a%20b.txt");
+  });
+
+  it("projekt Kodu: HTML pod podpisanym adresem z serwera (ramka nie niesie ciasteczek)", async () => {
+    const wywolania = atrapaFetch(() => new Response(JSON.stringify({ adres: "/api/kod/podglad/123.uuid.podpis/sklep%20demo/", wygasa_za_s: 43200 })));
+    const a = adapterZrodla({ rodzaj: "projektKodu", kontekst: "sklep demo" });
+    expect(await a.adresHtml!("strony/index strony.html")).toBe(
+      "/api/kod/podglad/123.uuid.podpis/sklep%20demo/strony/index%20strony.html",
     );
+    expect(wywolania[0].url).toBe("/api/kod/projekty/sklep%20demo/podglad-adres");
+  });
+
+  it("projekt Kodu: brak adresu w odpowiedzi to błąd (podgląd wraca do srcdoc)", async () => {
+    atrapaFetch(() => new Response("{}"));
+    await expect(adapterZrodla({ rodzaj: "projektKodu", kontekst: "p" }).adresHtml!("a.html")).rejects.toBeInstanceOf(ApiError);
+    atrapaFetch(() => new Response("{}", { status: 404 }));
+    await expect(adapterZrodla({ rodzaj: "projektKodu", kontekst: "p" }).adresHtml!("a.html")).rejects.toBeInstanceOf(ApiError);
   });
 
   it("szkic strony", () => {

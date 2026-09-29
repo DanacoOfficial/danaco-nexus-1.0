@@ -55,6 +55,7 @@ function stubSerwera() {
     "fetch",
     vi.fn(async (url: string) => {
       zadania.push(url);
+      if (url.endsWith("/podglad-adres")) return new Response(JSON.stringify({ adres: "/api/kod/podglad/tok.en/sklep/" }));
       const nazwa = Object.keys(TRESCI).find((n) => decodeURIComponent(url).includes(n)) ?? "";
       if (url.startsWith("/api/strony")) return new Response(JSON.stringify({ path: nazwa, content: TRESCI[nazwa] }));
       return new Response(TRESCI[nazwa] ?? "");
@@ -81,7 +82,7 @@ describe("PodgladPliku – siedem typów i PDF w każdym adapterze", () => {
         if (nazwa.endsWith(".html")) {
           const ramka = (await screen.findByTitle(`Podgląd strony ${nazwa}`)) as HTMLIFrameElement;
           expect(ramka.getAttribute("sandbox")).not.toContain("allow-same-origin");
-          if (rodzaj === "projektKodu") expect(ramka.getAttribute("src")).toBe(`/api/kod/projekty/sklep/podglad/${nazwa}`);
+          if (rodzaj === "projektKodu") expect(ramka.getAttribute("src")).toBe(`/api/kod/podglad/tok.en/sklep/${nazwa}`);
           else expect(ramka.getAttribute("srcdoc")).toContain("Content-Security-Policy");
         } else if (nazwa.endsWith(".md")) {
           expect((await screen.findByRole("heading", { name: "Nagłówek" })).closest(".markdown")).not.toBeNull();
@@ -192,5 +193,20 @@ describe("PodgladPliku – stany i przyciski", () => {
     expect(screen.getByRole("region", { name: "Podgląd pliku notatki.txt" })).toBeTruthy();
     await screen.findByTestId("kod");
     expect(screen.getByRole("link", { name: "Pobierz" }).getAttribute("download")).toBe("notatki.txt");
+  });
+});
+
+describe("PodgladPliku – HTML z Kodu bez adresu podglądu", () => {
+  it("gdy serwer nie zna podpisanego adresu, podgląd wraca do srcdoc z meta CSP", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.endsWith("/podglad-adres") ? new Response("{}", { status: 404 }) : new Response("<!doctype html><p>x</p>"),
+      ),
+    );
+    render(<PodgladPliku zrodlo={{ rodzaj: "projektKodu", kontekst: "sklep" }} sciezka="a.html" nazwa="a.html" mime="text/html" />);
+    const ramka = await screen.findByTitle("Podgląd strony a.html");
+    expect(ramka.getAttribute("srcdoc")).toContain("Content-Security-Policy");
+    expect(ramka.getAttribute("src")).toBeNull();
   });
 });
