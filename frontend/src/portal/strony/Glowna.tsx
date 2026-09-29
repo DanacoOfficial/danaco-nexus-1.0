@@ -120,7 +120,7 @@ export function Glowna() {
           ))}
         </ul>
         <p className="mt-5 text-sm">
-          <Odsylacz adres={sciezka("funkcje")} className="text-accent hover:underline">
+          <Odsylacz adres={sciezka("funkcje")} className="odsylacz-w-tekscie">
             Zobacz wszystkie funkcjonalności
           </Odsylacz>
         </p>

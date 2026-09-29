@@ -127,7 +127,7 @@ export function Kontakt() {
           <h2 className="font-heading text-lg font-semibold text-fg">Napisz wprost</h2>
           <p className="mt-3 text-sm text-muted">{KONTAKT.opis}</p>
           <p className="mt-4 text-sm">
-            <a href={`mailto:${KONTAKT.adresPoczty}`} className="text-accent hover:underline">
+            <a href={`mailto:${KONTAKT.adresPoczty}`} className="odsylacz-w-tekscie">
               {KONTAKT.adresPoczty}
             </a>
           </p>

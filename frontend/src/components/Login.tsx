@@ -122,7 +122,7 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
         <nav aria-label="Konto" className="mt-6 flex flex-col items-center gap-2 text-sm">
           <p className="text-muted">
             Nie masz konta?{" "}
-            <a href={adresRejestracji(powrotPoRejestracji(), "logowanie")} className="font-medium text-accent hover:underline">
+            <a href={adresRejestracji(powrotPoRejestracji(), "logowanie")} className="font-medium odsylacz-w-tekscie">
               Załóż konto
             </a>
           </p>

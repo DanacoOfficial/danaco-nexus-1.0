@@ -89,7 +89,7 @@ export function Wpis({
         </h1>
         <p className="mt-4 text-muted">{zasob.blad || "Tej pozycji nie ma pod tym adresem — mogła zmienić nazwę albo zostać wycofana."}</p>
         <p className="mt-6">
-          <Odsylacz adres={adresSekcji} className="text-accent hover:underline">
+          <Odsylacz adres={adresSekcji} className="odsylacz-w-tekscie">
             Wróć do sekcji {nazwaSekcji}
           </Odsylacz>
         </p>

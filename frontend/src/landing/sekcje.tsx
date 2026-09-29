@@ -188,7 +188,7 @@ export function SekcjaKroki() {
       </ol>
       <p className="mt-10 text-center text-sm text-muted">
         Te same cztery kroki ruszą przy Twoim zdjęciu.{" "}
-        <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+        <a href="/wyprobuj" className="odsylacz-w-tekscie">
           Wejdź na /wyprobuj
         </a>{" "}
         i wgraj jedno — plik dostaniesz w tej samej rozmowie.
@@ -226,7 +226,7 @@ export function SekcjaRoznice() {
       </ul>
       <p className="mt-10 text-center text-sm text-muted">
         Sprawdzisz to na własnym dokumencie.{" "}
-        <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+        <a href="/wyprobuj" className="odsylacz-w-tekscie">
           Otwórz aplikację bez rejestracji
         </a>{" "}
         i zleć pierwsze zadanie.
@@ -763,7 +763,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
         </a>
       </div>
       <p className="mt-5 text-sm text-muted">
-        <a href="/wyprobuj" className="text-accent underline-offset-4 hover:underline">
+        <a href="/wyprobuj" className="odsylacz-w-tekscie">
           Wejdź na /wyprobuj
         </a>{" "}
         i przepisz jeden skan — plik dostaniesz w tej samej rozmowie.

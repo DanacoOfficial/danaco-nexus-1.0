@@ -315,6 +315,15 @@
     background-clip: text;
     color: transparent;
   }
+  /* W motywie jasnym tekst wypełniony Aurorą ma kontrast od 1,7:1, a system projektowy wyklucza
+     Aurorę jako kolor nagłówka (DESIGN_SYSTEM, rozdz. 4.2) — tekst dostaje barwę treści.
+     Motyw ciemny bez zmian. */
+  :root:not(.dark) .aurora-tekst {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--fg);
+  }
   .aurora-tlo {
     background: var(--color-brand-aurora);
   }
@@ -347,6 +356,15 @@
   }
   .glow-ai {
     box-shadow: var(--shadow-glow-ai);
+  }
+
+  /* Odsyłacz w tekście akapitu: podkreślony stale, bo barwa za słabo odróżnia go od tekstu obok
+     (WCAG 1.4.1, reguła axe link-in-text-block). Po najechaniu kreska grubieje. */
+  .odsylacz-w-tekscie {
+    @apply text-accent underline decoration-1 underline-offset-4;
+  }
+  .odsylacz-w-tekscie:hover {
+    @apply decoration-2;
   }
 
   .safe-top {
