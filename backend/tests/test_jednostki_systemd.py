@@ -150,7 +150,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 14
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 15
     # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
     # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
     powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
