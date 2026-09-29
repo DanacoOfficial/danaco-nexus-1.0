@@ -111,6 +111,21 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
     ),
 ]
 
+# Opisy dla klienta, które zastępują pierwsze zdanie opisu z rejestru. Opis w rejestrze jest pisany
+# dla modelu i zawiera nazwy pól, poleceń i środowisk („szukaj_szablonu”, „python (dzwiek)”);
+# klient ma dostać zdanie o tym, co dostaje, bez identyfikatorów i nazw poleceń serwera.
+OPISY_DLA_KLIENTA: dict[str, str] = {
+    "site_kit_catalog": (
+        "Katalog tego, z czego można zbudować witrynę: ponad tysiąc otwartych szablonów z licencjami "
+        "i opisem, biblioteki bloków oraz zestaw Danaco Web Kit – wzory dla branż, motywy, kroje "
+        "nagłówków, gotowe sekcje i szablony aplikacji."
+    ),
+    "run_program": (
+        "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW "
+        "i HDR, filtry obrazu, 3D i CAD, dźwięk, PDF, skład dokumentów i dane."
+    ),
+}
+
 # Możliwości, które agent wykonuje sam programami serwera (``run_program``) — od 28.09.2026 nie
 # ma na nie gotowców w rejestrze. Katalog mówi, co człowiek dostaje, a nie na czym to stoi:
 # nazwy programów nie wychodzą do klienta (``backend/tests/test_tozsamosc.py``).
@@ -547,7 +562,11 @@ def main() -> int:
                     "id": nazwa,
                     "nazwa": MOZLIWOSCI_PROGRAMOW[nazwa][0] if nazwa in programowe else ETYKIETY[nazwa],
                     # Pierwsze zdanie opisu z rejestru wystarcza jako zdanie do czytania.
-                    "opis": MOZLIWOSCI_PROGRAMOW[nazwa][1] if nazwa in programowe else pierwsze_zdanie(opisy[nazwa]),
+                    "opis": (
+                        OPISY_DLA_KLIENTA[nazwa]
+                        if nazwa in OPISY_DLA_KLIENTA
+                        else MOZLIWOSCI_PROGRAMOW[nazwa][1] if nazwa in programowe else pierwsze_zdanie(opisy[nazwa])
+                    ),
                     "przyklad": PRZYKLADY.get(nazwa, ""),
                 }
                 for nazwa in nazwy

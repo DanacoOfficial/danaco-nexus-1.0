@@ -432,7 +432,7 @@ function PrzelacznikRuchu() {
       type="button"
       onClick={() => ustawOgraniczonyRuch(!ograniczony)}
       disabled={systemowo}
-      className="stopka-odsylacz inline-flex cursor-pointer items-center gap-1.5 disabled:cursor-default"
+      className="stopka-odsylacz inline-flex cursor-pointer items-center gap-1.5 pointer-coarse:min-h-11 disabled:cursor-default"
     >
       {ograniczony ? <PlayIcon size={13} aria-hidden="true" /> : <PauseIcon size={13} aria-hidden="true" />}
       {systemowo ? "Animacje wyciszone w systemie" : ograniczony ? "Włącz animacje" : "Wycisz animacje"}
@@ -469,7 +469,7 @@ export function Stopka() {
             <ul className="mt-5 space-y-3 text-sm text-muted">
               {pozycje.map(({ etykieta, adres }) => (
                 <li key={etykieta}>
-                  <a href={adres} className="stopka-odsylacz pb-0.5">
+                  <a href={adres} className="stopka-odsylacz inline-flex items-center pb-0.5 pointer-coarse:min-h-11">
                     {etykieta}
                   </a>
                 </li>
@@ -488,7 +488,7 @@ export function Stopka() {
           <span>© {new Date().getFullYear()} {SPRZEDAWCA.nazwa}</span>
           <nav aria-label="Dokumenty" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:ml-auto">
             {ODSYLACZE_PRAWNE.map(({ etykieta, adres }) => (
-              <a key={adres} href={adres} className="stopka-odsylacz">
+              <a key={adres} href={adres} className="stopka-odsylacz inline-flex items-center pointer-coarse:min-h-11">
                 {etykieta}
               </a>
             ))}
@@ -496,7 +496,7 @@ export function Stopka() {
           <PrzelacznikRuchu />
           <span>
             Kontakt:{" "}
-            <a href={`mailto:${SPRZEDAWCA.poczta}`} className="stopka-odsylacz">
+            <a href={`mailto:${SPRZEDAWCA.poczta}`} className="stopka-odsylacz inline-flex items-center pointer-coarse:min-h-11">
               {SPRZEDAWCA.poczta}
             </a>
           </span>

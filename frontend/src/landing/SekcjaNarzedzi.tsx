@@ -225,7 +225,7 @@ export function SekcjaNarzedzi() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block">{pozycja.tytul}</span>
-                    <span className="mt-0.5 block text-xs text-subtle">
+                    <span className="mt-0.5 block text-xs text-muted">
                       {pozycja.narzedzia.length} {odmiana(pozycja.narzedzia.length)}
                     </span>
                   </span>
@@ -285,11 +285,11 @@ export function SekcjaNarzedzi() {
                   aria-label={pozycja.tytul}
                   title={pozycja.tytul}
                   onClick={() => wybierz(indeks)}
-                  className={`zakres-kropka h-2 rounded-full ${indeks === wybrana ? "w-6 bg-accent" : "w-2 bg-line hover:bg-muted"}`}
+                  className={`zakres-kropka relative h-2 rounded-full ${indeks === wybrana ? "w-6 bg-accent" : "w-2 bg-line hover:bg-muted"}`}
                 />
               ))}
             </div>
-            <span className="hidden font-mono text-xs text-subtle sm:inline">
+            <span className="hidden font-mono text-xs text-muted sm:inline">
               {wybrana + 1} / {liczba}
             </span>
             <button type="button" onClick={() => wybierz(wybrana + 1)} aria-label="Następna dziedzina" className={KLASA_STRZALKI}>
@@ -306,7 +306,7 @@ export function SekcjaNarzedzi() {
                 <li key={narzedzie.id} className="rounded-lg border border-line px-3.5 py-2.5 transition-colors hover:border-accent/50 hover:bg-hover">
                   <span className="text-sm font-medium text-fg">{narzedzie.nazwa}</span>
                   {narzedzie.przyklad && (
-                    <span className="mt-1 block text-xs text-subtle">„{narzedzie.przyklad}”</span>
+                    <span className="mt-1 block text-xs text-muted">„{narzedzie.przyklad}”</span>
                   )}
                 </li>
               ))}
