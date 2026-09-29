@@ -39,12 +39,14 @@ from nexus.agent.piaskownica import srodowisko as srodowisko_piaskownicy
 from nexus.agent.posrednik_sieci import Lacze
 from nexus.agent.przestrzenie import (
     WorkspaceError,
-    project_dir,
+    WykazNieczytelny,
+    klucz_projektu,
     projekt_konta,
     projekty_konta,
-    przypisz_projekt,
     safe_path,
+    valid_project_name,
     zapomnij_projekt,
+    zarezerwuj_projekt,
 )
 from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
 from nexus.api.auth import require_session, wlasciciel
@@ -276,31 +278,32 @@ async def create_project(
     try:
         url = validate_clone_url(payload.repo_url) if payload.repo_url.strip() else ""
         name = payload.name.strip() or (name_from_url(url) if url else "")
-        path = project_dir(settings, name)
+        if not valid_project_name(name):
+            raise WorkspaceError(
+                "Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik)."
+            )
     except WorkspaceError as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
-    if path.exists():
-        # Katalogi projektów leżą we wspólnej przestrzeni nazw, więc zajętość nazwy da się
-        # sprawdzić także wtedy, gdy projekt należy do kogoś innego. Komunikat nie mówi
-        # jednak czyj on jest ani że w ogóle istnieje cudzy — tylko że ta nazwa odpada.
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "Ta nazwa jest zajęta. Wybierz inną nazwę projektu."
-        )
-    settings.kod_dir.mkdir(parents=True, exist_ok=True)
+    # Nazwa jest unikalna w obrębie konta: to samo imię może nosić projekt innego konta,
+    # a komunikat o zajętości dotyczy wyłącznie własnych projektów.
+    try:
+        path = zarezerwuj_projekt(settings, name, owner)
+    except WykazNieczytelny as error:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(error)) from error
+    except WorkspaceError as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
     try:
         if url:
             await _klonuj(settings, path, url)
         else:
-            path.mkdir()
             await run_git(settings, path, "init", "-q", "-b", "main")
             (path / "README.md").write_text(f"# {name}\n", encoding="utf-8")
             await run_git(settings, path, "add", "README.md")
             await run_git(settings, path, "commit", "-q", "-m", "Początek projektu")
     except BaseException:
         remove_tree(path, missing_ok=True)
+        zapomnij_projekt(settings, name, owner)
         raise
-    # Projekt należy do konta, które go założyło — wykaz rozstrzyga późniejszy dostęp.
-    przypisz_projekt(settings, name, owner)
     return _project_payload(path)
 
 
@@ -324,7 +327,7 @@ async def delete_project(
         if busy:
             raise HTTPException(status.HTTP_409_CONFLICT, "W projekcie trwa zadanie – najpierw je zatrzymaj.")
     await asyncio.to_thread(remove_tree, path)
-    zapomnij_projekt(_settings(request), name)
+    zapomnij_projekt(_settings(request), name, owner)
     return {"ok": True}
 
 
@@ -908,11 +911,11 @@ async def _klonuj(settings: Settings, path: Path, url: str) -> None:
             *OPCJE_KLONU[2:],
             "--",
             url,
-            path.name,
+            str(path),
             timeout=settings.kod_clone_timeout_s,
         )
         return
-    path.mkdir()
+    path.mkdir(exist_ok=True)
     await przygotuj_sekrety()
     argumenty, srodowisko, lacze = _w_piaskownicy(
         settings, path, ["git", *OPCJE_KLONU, "--", url, "."], dodatkowe=ZMIENNE_GITA
@@ -956,7 +959,7 @@ def _w_piaskownicy(
     agenta i ``run_program``, a usługi na pętli zwrotnej serwera są poza zasięgiem. Łącze
     (``None`` przy sieci hosta) otwiera i zamyka wywołujący.
     """
-    dom = settings.work_dir / f"terminal-{katalog.name}"
+    dom = settings.work_dir / f"terminal-{klucz_projektu(settings, katalog)}"
     dom.mkdir(parents=True, exist_ok=True)
     czyste = {**srodowisko_piaskownicy(dom=str(dom)), **(dodatkowe or {})}
     lacze = None if siec_hosta(settings) else Lacze()

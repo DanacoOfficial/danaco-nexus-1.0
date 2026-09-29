@@ -196,7 +196,7 @@ def _usun_projekty(settings: Settings, owner: uuid.UUID) -> None:
 
     for katalog in projekty_konta(settings, owner):
         shutil.rmtree(katalog, ignore_errors=True)
-        zapomnij_projekt(settings, katalog.name)
+        zapomnij_projekt(settings, katalog.name, owner)
 
 
 async def _usun_skrzynki(settings: Settings, database: Database, owner: uuid.UUID) -> None:

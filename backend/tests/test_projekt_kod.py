@@ -452,3 +452,107 @@ def test_operacje_na_plikach_czekaja_na_przebieg_agenta(client: TestClient, sett
     assert client.patch(baza, json={"z": "a.txt", "na": "b.txt"}, headers=HEADERS).status_code == 409
     assert client.delete(baza, params={"sciezka": "a.txt"}, headers=HEADERS).status_code == 409
     assert (katalog / "a.txt").is_file()
+
+
+# --- Kod: nazwy projektów w przestrzeni konta (audyt 8.5) -----------------------------------------
+
+
+def _drugie_konto(klient: TestClient) -> TestClient:
+    obcy = TestClient(klient.app)
+    assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    return obcy
+
+
+def test_dwa_konta_moga_miec_projekt_o_tej_samej_nazwie(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog_a = z_projektem(client, settings, "sklep-demo")
+    obcy = _drugie_konto(client)
+    drugi = obcy.post("/api/kod/projekty", json={"name": "sklep-demo"}, headers=HEADERS)
+    assert drugi.status_code == 201, drugi.text
+    assert drugi.json()["name"] == "sklep-demo"
+    # izolacja drzew: różne katalogi, każde konto widzi swój plik
+    (katalog_a / "tylko-a.txt").write_text("a", encoding="utf-8")
+    assert client.get("/api/kod/projekty/sklep-demo/drzewo").status_code == 200
+    nazwy_a = {w["name"] for w in client.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]}
+    nazwy_b = {w["name"] for w in obcy.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]}
+    assert "tylko-a.txt" in nazwy_a and "tylko-a.txt" not in nazwy_b
+    assert obcy.put(
+        "/api/kod/projekty/sklep-demo/plik", params={"sciezka": "tylko-b.txt"}, json={"tresc": "b"}, headers=HEADERS
+    ).status_code == 200
+    assert "tylko-b.txt" not in {w["name"] for w in client.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]}
+    assert (katalog_a / "tylko-b.txt").exists() is False
+    # listy projektów: każde konto ma jeden
+    assert [p["name"] for p in client.get("/api/kod/projekty").json()] == ["sklep-demo"]
+    assert [p["name"] for p in obcy.get("/api/kod/projekty").json()] == ["sklep-demo"]
+    # własna nazwa dalej jest zajęta
+    assert obcy.post("/api/kod/projekty", json={"name": "sklep-demo"}, headers=HEADERS).status_code == 409
+    assert client.post("/api/kod/projekty", json={"name": "sklep-demo"}, headers=HEADERS).status_code == 409
+
+
+def test_usuniecie_projektu_jednego_konta_nie_dotyka_drugiego(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog_a = z_projektem(client, settings, "wspolna")
+    obcy = _drugie_konto(client)
+    assert obcy.post("/api/kod/projekty", json={"name": "wspolna"}, headers=HEADERS).status_code == 201
+    assert obcy.delete("/api/kod/projekty/wspolna", headers=HEADERS).status_code == 200
+    assert katalog_a.is_dir() and client.get("/api/kod/projekty/wspolna/drzewo").status_code == 200
+    assert obcy.get("/api/kod/projekty/wspolna/drzewo").status_code == 404
+    # po usunięciu konto może założyć nazwę ponownie
+    assert obcy.post("/api/kod/projekty", json={"name": "wspolna"}, headers=HEADERS).status_code == 201
+    # a gdy usunie właściciel katalogu głównego, projekt drugiego konta zostaje
+    assert client.delete("/api/kod/projekty/wspolna", headers=HEADERS).status_code == 200
+    assert obcy.get("/api/kod/projekty/wspolna/drzewo").status_code == 200
+    assert obcy.post("/api/kod/projekty", json={"name": "wspolna"}, headers=HEADERS).status_code == 409
+
+
+def test_projekt_sprzed_przestrzeni_kont_zostaje_na_miejscu(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    """Migracja bez przenoszenia: katalogi i wykaz z poprzedniego układu działają bez zmian."""
+    set_password(settings)
+    zaloguj(client)
+    stary = settings.kod_dir / "stary"
+    stary.mkdir(parents=True)
+    _git(stary, "init", "-q", "-b", "main")
+    (stary / "dane.txt").write_text("nie zginie", encoding="utf-8")
+    assert [p["name"] for p in client.get("/api/kod/projekty").json()] == ["stary"]
+    obcy = _drugie_konto(client)
+    assert obcy.get("/api/kod/projekty").json() == []
+    assert obcy.post("/api/kod/projekty", json={"name": "stary"}, headers=HEADERS).status_code == 201
+    assert (stary / "dane.txt").read_text(encoding="utf-8") == "nie zginie"
+    assert client.get("/api/kod/projekty/stary/plik", params={"sciezka": "dane.txt"}).json()["text"] == "nie zginie"
+    assert "dane.txt" not in {w["name"] for w in obcy.get("/api/kod/projekty/stary/drzewo").json()["entries"]}
+
+
+def test_przestrzenie_kont_na_poziomie_funkcji(settings: Settings, tmp_path) -> None:  # noqa: ANN001, F811
+    import uuid
+
+    from nexus.agent import przestrzenie as p
+
+    a, b = uuid.uuid4(), uuid.uuid4()
+    pa = p.zarezerwuj_projekt(settings, "x", a)
+    pb = p.zarezerwuj_projekt(settings, "x", b)
+    assert pa != pb and pa.is_dir() and pb.is_dir()
+    assert p.projekt_konta(settings, "x", a) == pa and p.projekt_konta(settings, "x", b) == pb
+    assert p.projekty_konta(settings, a) == [pa] and p.projekty_konta(settings, b) == [pb]
+    assert p.existing_project(settings, "x", uuid.uuid4()) is None
+    assert p.klucz_projektu(settings, pa) != p.klucz_projektu(settings, pb)
+    import pytest as _pytest
+
+    with _pytest.raises(p.WorkspaceError):
+        p.zarezerwuj_projekt(settings, "x", a)
+    with _pytest.raises(p.WorkspaceError):
+        p.zarezerwuj_projekt(settings, "../x", a)
+
+
+def test_usuniecie_konta_kasuje_tylko_jego_projekty(settings: Settings) -> None:  # noqa: F811
+    import uuid
+
+    from nexus.agent import przestrzenie as p
+    from nexus.usuwanie_konta import _usun_projekty
+
+    a, b = uuid.uuid4(), uuid.uuid4()
+    pa = p.zarezerwuj_projekt(settings, "x", a)
+    pb = p.zarezerwuj_projekt(settings, "x", b)
+    _usun_projekty(settings, b)
+    assert pa.is_dir() and not pb.exists()
+    assert p.projekt_konta(settings, "x", a) == pa
+    _usun_projekty(settings, a)
+    assert not pa.exists()
+    assert p.zarezerwuj_projekt(settings, "x", b).is_dir()
