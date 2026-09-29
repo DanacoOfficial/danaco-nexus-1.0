@@ -17,6 +17,10 @@ Ten dokument nie jest opinią prawną. Zbiera zmiany, ich powód i decyzje, na k
 - Mechanizm akceptacji regulaminu przy rejestracji jest w kodzie (rejestr zgód `portal_zgody`, pole
   w formularzu), ale nieczynny, dopóki przełącznik jest wyłączony: formularz wygląda jak dotąd,
   a serwer niczego nie wymaga ani nie zapisuje.
+- Ten sam przełącznik włącza pola przed kasą w module Płatności (akceptacja regulaminu i żądanie
+  rozpoczęcia świadczenia, zapis `kasa` i `natychmiastowe-wykonanie` w rejestrze zgód) oraz w sesji kasy
+  Stripe akceptację regulaminu, NIP i adres nabywcy (S29). Przed włączeniem: adres regulaminu w panelu
+  Stripe (patrz rozdz. 4).
 - Zapowiedzi zmian nie wysłano. Procedura: `nexus-cli zmiana-dokumentow` (14 dni, regulamin § 14).
 
 ## 2. Jak opublikować po akceptacji
@@ -64,7 +68,7 @@ tak jak zmiany w pliku projektu.
 | Agregaty dziennika dostępu bez adresów IP | agregaty jeszcze nie powstają (timer spoza repozytorium aplikacji) | SEO Z11 / S23 lejka |
 | **Kopie zapasowe — polityka rozdz. 8 mówi „14 dni”** | dziś to nieprawda: timer kopii jest wyłączony (audyt, Z17); także wersja 1.3 twierdzi to samo | Z17 (tor serwerowy) i D02 — liczba dni kopii lokalnych; wpis w 1.4 dopiero wtedy |
 | Okres dzienników aplikacji i dziennika poczty | journald bez limitu czasu, rotacja według miejsca | D18 |
-| Akceptacja regulaminu na `/wyprobuj` i w kasie | § 2 pkt 4 i § 5 ust. 4 opisują mechanizm, którego wpięcie należy do torów kont próbnych i płatności | wdrożenie tam (raport R3, Kolizje) |
+| Akceptacja regulaminu na `/wyprobuj` i w kasie | § 2 pkt 4 i § 5 ust. 4 opisują mechanizm, którego wpięcie należy do torów kont próbnych i płatności | `/wyprobuj` — wdrożenie w torze kont próbnych; kasa — w kodzie za przełącznikiem (S29), przed włączeniem adres regulaminu w panelu Stripe |
 | Ta sama wersja w witrynie | witryna wczytuje `tresc-prawna.ts` z gałęzi `main` | publikacja w aplikacji, potem `node narzedzia/przenies-tresc-prawna.mjs` |
 | Notatka prawnika w `docs/zgodnosc` | kryterium S19 | opinia radcy (Z02) |
 | Zapowiedź pocztą do aktywnych kont | procedura `zmiana-dokumentow` wymaga działającej poczty systemowej | S10 lejka (poczta), potem `nexus-cli zmiana-dokumentow --wyslij` |
@@ -75,8 +79,9 @@ tak jak zmiany w pliku projektu.
 |---|---|---|
 | Pole wyboru w rejestracji (`backend/nexus/portal/zgody.py`, `TRESC_AKCEPTACJI`) | „Akceptuję regulamin Danaco Nexus (wersja 1.3 z 28 września 2026).” — numer i data z bieżącej wersji | pod polem zdanie informacyjne: „Przeczytaj regulamin. Jak przetwarzamy dane, opisuje polityka prywatności.” z odsyłaczami; polityki się nie akceptuje, dlatego jest poza polem |
 | Wejście bez rejestracji `/wyprobuj` | to samo pole przed założeniem konta próbnego (`rodzaj="konto-probne"`) | wdrożenie w torze kont próbnych (`/api/auth/gosc`, `WejscieGoscia.tsx`) |
-| Kasa Stripe (`custom_text.terms_of_service_acceptance`) | „Akceptuję [regulamin Danaco Nexus](https://danaco-nexus.pl/portal/regulamin).” | tor płatności; wymaga adresu regulaminu w panelu Stripe |
-| Przed kasą w aplikacji — żądanie rozpoczęcia świadczenia | „Chcę, żeby Danaco Nexus zaczął działać od razu, przed upływem 14 dni na odstąpienie od umowy. Wiem, że po pełnym wykonaniu usługi prawo odstąpienia wygaśnie, a jeśli odstąpię wcześniej, zapłacę za część usługi wykonaną do tej chwili.” | tor płatności (S29 lejka); brzmienie zależy od odpowiedzi na pytanie 1 z rozdz. 5 |
+| Kasa Stripe (`custom_text.terms_of_service_acceptance`) | „Akceptuję [regulamin Danaco Nexus](https://danaco-nexus.pl/portal/regulamin).” | w kodzie za tym samym przełącznikiem (S29: `zgody.TRESC_KASY_STRIPE`, adres z `NEXUS_PORTAL_PUBLIC_URL`); przed włączeniem adres regulaminu w panelu Stripe (tryb testowy i live), inaczej Stripe odrzuci sesję kasy |
+| Przed kasą w aplikacji — akceptacja regulaminu | to samo pole co w rejestracji: „Akceptuję regulamin Danaco Nexus (wersja 1.3 z 28 września 2026).” | w kodzie za tym samym przełącznikiem (S29): moduł Płatności, ekran planów; zapis `rodzaj="kasa"` w rejestrze zgód |
+| Przed kasą w aplikacji — żądanie rozpoczęcia świadczenia | „Chcę, żeby Danaco Nexus zaczął działać od razu, przed upływem 14 dni na odstąpienie od umowy. Wiem, że po pełnym wykonaniu usługi prawo odstąpienia wygaśnie, a jeśli odstąpię wcześniej, zapłacę za część usługi wykonaną do tej chwili.” | w kodzie za tym samym przełącznikiem (S29: `zgody.TRESC_WYKONANIA`, zapis `rodzaj="natychmiastowe-wykonanie"`); brzmienie zależy od odpowiedzi na pytanie 1 z rozdz. 5 |
 
 ## 5. Pytania do prawnika
 

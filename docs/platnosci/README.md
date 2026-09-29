@@ -97,7 +97,7 @@ cennikiem, a trasy zmieniające stan dodatkowo nagłówka aplikacji `X-Nexus-Req
 | POST | `/api/platnosci/doladowanie/checkout` | sesja + CSRF | Przedłużenie dostępu jedną płatnością (Stripe `mode: "payment"`); `kwota_gr` wyłącznie z cennika (`KWOTY_DOLADOWANIA_GR`: 20, 50, 100, 150 albo 200 zł), inna kwota kończy się `400` |
 | GET | `/api/platnosci/plany` | sesja | To samo co wyżej plus `subskrypcja` konta wraz ze stanem sprzedaży i `zmiana_grupy` (przełącznik zmiany planu z Grupą) |
 | GET | `/api/platnosci/subskrypcja` | sesja | Stan subskrypcji, limity planu, `stan` i ewentualna `faktura_do_zaplaty` |
-| POST | `/api/platnosci/checkout` | sesja + CSRF | Zakup planu; przy opłaconym planie zwraca `tryb: "portal"` i adres zmiany planu |
+| POST | `/api/platnosci/checkout` | sesja + CSRF | Zakup planu; przy opłaconym planie zwraca `tryb: "portal"` i adres zmiany planu. Przy `NEXUS_PORTAL_ZGODA_REGULAMINU` wymaga `akceptacja_regulaminu` i `natychmiastowe_wykonanie` (bez nich `400`) |
 | POST | `/api/platnosci/zmiana/podglad` | sesja + CSRF | Przejście na Grupę albo z Grupy (przy `NEXUS_PLATNOSCI_ZMIANA_GRUPY`): koszt z podglądu faktury Stripe — rozliczenie pozostałych dni, opłata od odnowienia, data faktury, liczba członków do odłączenia i `znacznik` chwili rozliczenia; bez przełącznika `409` |
 | POST | `/api/platnosci/zmiana` | sesja + CSRF | Zmiana subskrypcji z pozycjami i `znacznikiem` z podglądu (nieaktualny podgląd — `409`); przy wyjściu z Grupy rozwiązanie grupy i wiadomości dla członków |
 | POST | `/api/platnosci/portal` | sesja + CSRF | Sesja Billing Portal (karta, rezygnacja, historia) |
@@ -187,6 +187,20 @@ kluczowania kontem) i konta próbnego, którego adres w domenie `goscie.danaco-n
 nie odbiera poczty. Adres podaje wtedy kupujący w kasie, a Stripe zapisuje go przy kliencie.
 Poza zakresem: późniejsza zmiana adresu albo nazwy w profilu konta nie przechodzi do Stripe,
 a samo otwarcie portalu rozliczeniowego, bez zakupu, klienta nie uzupełnia.
+
+**Zgody i dane nabywcy w kasie (S29).** Przy włączonym `NEXUS_PORTAL_ZGODA_REGULAMINU` (ten sam
+przełącznik co akceptacja regulaminu w rejestracji, Z37) ekran planów ma nad kartami dwa pola:
+akceptację regulaminu z numerem i datą wersji oraz żądanie rozpoczęcia usługi przed upływem 14 dni na
+odstąpienie od umowy. Brzmienie obu podaje `GET /plany` (`zgody_kasy`, z `nexus/portal/zgody.py`).
+`POST /checkout` bez obu pól kończy się `400`, a z nimi — po przyjęciu sesji przez Stripe — zostawia
+dwa wpisy w rejestrze zgód (`portal_zgody`: `kasa` i `natychmiastowe-wykonanie`, z wersją regulaminu
+i polityki i dokładnym brzmieniem). Sesja kasy dostaje wtedy `consent_collection.terms_of_service=required`
+z `custom_text.terms_of_service_acceptance` (odsyłacz do regulaminu portalu), `tax_id_collection`
+(NIP firmy — nieobowiązkowy dla kupującego), `billing_address_collection=required` i `customer_update`
+(`name` i `address` = `auto`), więc nazwa firmy, NIP i adres trafiają do klienta Stripe i na faktury.
+Zmiana planu w portalu rozliczeniowym wymaga pól i zapisuje zgody, ale nie ma sesji kasy. Warunek
+włączenia: adres regulaminu w ustawieniach konta Stripe (dane publiczne) — bez niego Stripe odrzuca
+sesję z `consent_collection`. Zmiana planu z Grupą (`/zmiana`) i doładowanie o pola nie pytają.
 
 Stany brzegowe rozstrzyga `backend/nexus/platnosci/stany.py` (funkcja `stan_sprzedazy`)
 i to serwer podaje tytuł, komunikat oraz działanie; interfejs (`StanPlanu.tsx`) zamienia
@@ -426,6 +440,7 @@ Ekrany leżą w `frontend/src/platnosci/`:
 | `Kredyty.tsx` | Pasek wykorzystania dostępu (bez liczb), historia zmian i przedłużenie dostępu kwotą z cennika (`POST /doladowanie/checkout`) |
 | `BrakKredytow.tsx` | Stan „konto bez kredytów” pokazywany w oknie rozmowy po odmowie `402`, z przejściem do przedłużenia dostępu |
 | `Plany.tsx` | Wybór planu: przełącznik miesiąc/rok, kod rabatowy, przydział kredytów, okres próbny, zakup albo zmiana planu |
+| `ZgodyPrzedKasa.tsx` | Pola przed kasą (S29, przy `zgody_kasy.wymagana`): akceptacja regulaminu z wersją i żądanie rozpoczęcia usługi, błąd przy polach i fokus na niezaznaczonym |
 | `ZmianaPlanuGrupy.tsx` | Zmiana planu na Grupę i z Grupy (S52, przy `zmiana_grupy` z `GET /plany`): liczba osób, podgląd kosztu (dopłata albo zwrot za pozostałe dni, opłata od odnowienia, rozwiązanie grupy) i potwierdzenie |
 | `MojaSubskrypcja.tsx` | Stan planu, limity, faktury (z zapłatą zaległej) i rezygnacja |
 | `StanPlanu.tsx` | Widok stanu sprzedaży: tytuł, komunikat i jedno działanie wskazane przez serwer |

@@ -115,6 +115,25 @@ export interface CennikInfo extends CennikPubliczny {
   subskrypcja: SubskrypcjaInfo;
   /** Przejście na plan Grupa i z niego w aplikacji, z podglądem kosztu (przełącznik serwera). */
   zmiana_grupy?: boolean;
+  /** Pola przed kasą (przełącznik akceptacji regulaminu); brak pola — starszy serwer, bez pól. */
+  zgody_kasy?: ZgodyKasy;
+}
+
+/** Pola przed kasą: wymóg, wersja regulaminu i brzmienie obu pól — serwer zapisuje dokładnie ten tekst. */
+export interface ZgodyKasy {
+  wymagana: boolean;
+  wersja: string;
+  data: string;
+  /** Akceptacja regulaminu z numerem i datą wersji. */
+  regulamin: string;
+  /** Żądanie rozpoczęcia usługi przed upływem terminu odstąpienia. */
+  wykonanie: string;
+}
+
+/** Zaznaczone pola przed kasą, wysyłane razem z zakupem. */
+export interface ZgodyZakupu {
+  akceptacja_regulaminu: boolean;
+  natychmiastowe_wykonanie: boolean;
 }
 
 /** Koszt zmiany planu z Grupą według podglądu faktury Stripe (kwoty w groszach). */
@@ -293,8 +312,8 @@ export const platnosciApi = {
   faktury: (odswiez = false) =>
     apiRequest<FakturaInfo[]>("GET", `/api/platnosci/faktury${odswiez ? "?odswiez=1" : ""}`),
   kupon: (kod: string) => apiRequest<KuponInfo>("POST", "/api/platnosci/kupon", { kod }),
-  zakup: (plan: string, okres: Okres, kupon = "") =>
-    apiRequest<ZakupInfo>("POST", "/api/platnosci/checkout", { plan, okres, kupon }),
+  zakup: (plan: string, okres: Okres, kupon = "", zgody?: ZgodyZakupu) =>
+    apiRequest<ZakupInfo>("POST", "/api/platnosci/checkout", { plan, okres, kupon, ...zgody }),
   /** Koszt przejścia na plan Grupa albo z niego — przed zmianą, bez żadnej zmiany w Stripe. */
   podgladZmiany: (plan: string, okres: Okres, miejsca: number) =>
     apiRequest<PodgladZmiany>("POST", "/api/platnosci/zmiana/podglad", { plan, okres, miejsca }),

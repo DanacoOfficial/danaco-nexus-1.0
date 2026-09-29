@@ -11,7 +11,9 @@ pilnuje ich zgodności z ``frontend/src/portal/tresc-prawna.ts``. Polityka prywa
 numer wersji z regulaminem.
 
 Z tych samych funkcji korzysta wejście bez rejestracji (``rodzaj="konto-probne"``) i zakup planu
-(``"kasa"``, ``"natychmiastowe-wykonanie"``) — wpięcie tam należy do toru kont próbnych i płatności.
+(``"kasa"``, ``"natychmiastowe-wykonanie"``): ten sam przełącznik wymaga przed kasą w module
+Płatności obu pól (``opis_kasy``, ``sprawdz_kase``), a sesja kasy Stripe zbiera wtedy akceptację
+regulaminu, NIP i adres nabywcy (``nexus.api.modules.platnosci``, S29).
 """
 
 from __future__ import annotations
@@ -33,9 +35,22 @@ POLITYKA_WERSJA = REGULAMIN_WERSJA
 #: jest wyłączony. Polityki prywatności się nie „akceptuje”: interfejs odsyła do niej osobnym zdaniem.
 TRESC_AKCEPTACJI = "Akceptuję regulamin Danaco Nexus (wersja {wersja} z{nbsp}{data})."
 
+#: Żądanie rozpoczęcia świadczenia przed upływem terminu odstąpienia — drugie pole przed kasą
+#: (S29). Brzmienie robocze z projektu 1.4 (``docs/zgodnosc/PROJEKT-1.4.md``, rozdz. 4), do opinii
+#: prawnika (pytanie 1 z rozdz. 5: reżim odstąpienia i zapłata za część wykonaną).
+TRESC_WYKONANIA = (
+    "Chcę, żeby Danaco Nexus zaczął działać od razu, przed upływem 14 dni na odstąpienie od umowy. "
+    "Wiem, że po pełnym wykonaniu usługi prawo odstąpienia wygaśnie, a jeśli odstąpię wcześniej, "
+    "zapłacę za część usługi wykonaną do tej chwili."
+)
+
+#: Akceptacja regulaminu w kasie Stripe (``custom_text.terms_of_service_acceptance``): Markdown
+#: z odsyłaczem do regulaminu portalu. Stripe pokazuje ją przy polu ``consent_collection``.
+TRESC_KASY_STRIPE = "Akceptuję [regulamin Danaco Nexus]({adres})."
+
 
 class BrakAkceptacji(ValueError):
-    """Rejestracja bez akceptacji regulaminu przy włączonym wymogu."""
+    """Rejestracja albo zakup bez wymaganych pól przy włączonym wymogu."""
 
 
 def tresc_akceptacji() -> str:
@@ -57,6 +72,31 @@ def sprawdz(portal: PortalSettings, zaakceptowano: bool) -> None:
     """Odmowa, gdy wymóg jest włączony, a klient nie zaznaczył pola."""
     if portal.zgoda_regulaminu and not zaakceptowano:
         raise BrakAkceptacji("Zaznacz akceptację regulaminu — bez niej nie założymy konta.")
+
+
+def opis_kasy(portal: PortalSettings) -> dict[str, Any]:
+    """Pola przed kasą w module Płatności (S29): wymóg, wersja regulaminu i brzmienie obu pól."""
+    return {
+        "wymagana": portal.zgoda_regulaminu,
+        "wersja": REGULAMIN_WERSJA,
+        "data": REGULAMIN_DATA,
+        "regulamin": tresc_akceptacji(),
+        "wykonanie": TRESC_WYKONANIA,
+    }
+
+
+def sprawdz_kase(portal: PortalSettings, regulamin: bool, wykonanie: bool) -> None:
+    """Odmowa zakupu bez obu pól przed kasą, gdy wymóg jest włączony."""
+    if portal.zgoda_regulaminu and not (regulamin and wykonanie):
+        raise BrakAkceptacji(
+            "Zaznacz oba pola nad planami: akceptację regulaminu i zgodę na rozpoczęcie usługi od razu. "
+            "Bez nich nie przejdziemy do płatności."
+        )
+
+
+def tresc_kasy_stripe(portal: PortalSettings) -> str:
+    """Akceptacja regulaminu w kasie Stripe z odsyłaczem do regulaminu portalu."""
+    return TRESC_KASY_STRIPE.format(adres=f"{portal.base_url}/portal/regulamin")
 
 
 async def zapisz(

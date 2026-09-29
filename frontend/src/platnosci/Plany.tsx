@@ -5,9 +5,10 @@
 // prowadził tylko do „Cena przy starcie” i „Wkrótce”. Pole kodu rabatowego jest zwinięte: widoczne
 // bez kampanii skłaniało do opuszczenia zakupu w poszukiwaniu rabatu.
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ApiError } from "../api";
 import { AlertIcon, CheckIcon } from "../components/icons";
+import { BLAD_ZGOD, ZgodyPrzedKasa } from "./ZgodyPrzedKasa";
 import { ZmianaPlanuGrupy } from "./ZmianaPlanuGrupy";
 import {
   dopisekMiejsc,
@@ -29,6 +30,7 @@ import {
   type PlanGrupyInfo,
   type PlanInfo,
   type SubskrypcjaInfo,
+  type ZgodyZakupu,
 } from "./api";
 
 const KARTA = "flex flex-col rounded-3xl border border-line bg-raised/40 p-5 md:p-6";
@@ -213,6 +215,12 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
   // (przełącznik serwera). Bez przełącznika kasa odpowiada jak dotąd prośbą o kontakt.
   const [zmiana, setZmiana] = useState<PlanInfo | null>(null);
   const biezacyKatalog = cennik.plany.find((pozycja) => pozycja.kod === cennik.subskrypcja?.plan);
+  // Pola przed kasą (S29) — tylko przy włączonym wymogu akceptacji regulaminu i poza grupą.
+  const zgodyKasy = !grupa && cennik.zgody_kasy?.wymagana ? cennik.zgody_kasy : null;
+  const [zgody, setZgody] = useState<ZgodyZakupu>({ akceptacja_regulaminu: false, natychmiastowe_wykonanie: false });
+  const [bladZgod, setBladZgod] = useState("");
+  const poleRegulaminu = useRef<HTMLInputElement>(null);
+  const poleWykonania = useRef<HTMLInputElement>(null);
 
   const sprawdzKupon = async (event: FormEvent) => {
     event.preventDefault();
@@ -242,10 +250,18 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
       setZmiana(plan);
       return;
     }
+    if (zgodyKasy && !(zgody.akceptacja_regulaminu && zgody.natychmiastowe_wykonanie)) {
+      setBladZgod(BLAD_ZGOD);
+      (zgody.akceptacja_regulaminu ? poleWykonania : poleRegulaminu).current?.focus();
+      return;
+    }
     setZajety(true);
     setBlad("");
     try {
-      const wynik = await platnosciApi.zakup(plan.kod, okres, rabat ? rabat.kod : "");
+      const kod = rabat ? rabat.kod : "";
+      const wynik = zgodyKasy
+        ? await platnosciApi.zakup(plan.kod, okres, kod, zgody)
+        : await platnosciApi.zakup(plan.kod, okres, kod);
       const nazwa = cennik.plany.find((pozycja) => pozycja.kod === wynik.plan)?.nazwa ?? plan.nazwa;
       const rozliczenie = opisOkresu(wynik.okres);
       setPrzekierowanie(
@@ -345,6 +361,19 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
         <p aria-live="polite" className="flex items-center gap-2 text-sm text-muted">
           <span className="spinner" /> {przekierowanie}
         </p>
+      )}
+      {zgodyKasy && (
+        <ZgodyPrzedKasa
+          zgody={zgodyKasy}
+          wartosci={zgody}
+          blad={bladZgod}
+          poleRegulaminu={poleRegulaminu}
+          poleWykonania={poleWykonania}
+          onZmiana={(nowe) => {
+            setZgody(nowe);
+            if (nowe.akceptacja_regulaminu || nowe.natychmiastowe_wykonanie) setBladZgod("");
+          }}
+        />
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
