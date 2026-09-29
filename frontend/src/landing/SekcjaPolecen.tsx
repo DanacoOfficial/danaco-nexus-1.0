@@ -11,6 +11,8 @@ import { ArrowRightIcon, BellIcon, ImageIcon, LanguageIcon, LayoutIcon, ScanIcon
 import { ograniczonyRuch, useWidocznosc } from "../ruch";
 import { TEMATY_POLECEN, WSZYSTKIE_POLECENIA, type IkonaTematu } from "./polecenia";
 import { Naglowek, Sekcja } from "./sekcje";
+// Obrót i unoszenie (`funkcje-obrot`, `funkcje-unoszenie`) są wspólne z sekcją Funkcje.
+import "./akcja.css";
 import "./polecenia.css";
 
 /** Takt pisania jednego znaku i czasy przejść pokazu (ms). */
