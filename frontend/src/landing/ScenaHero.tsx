@@ -69,7 +69,7 @@ export function ScenaHero() {
   // we wspólnej ramce.
   return (
     <>
-      <div className="relative mx-auto w-full max-w-[1040px]">
+      <div className="scena-hero relative w-full">
         <button
           type="button"
           onClick={() => setPowiekszona(true)}
