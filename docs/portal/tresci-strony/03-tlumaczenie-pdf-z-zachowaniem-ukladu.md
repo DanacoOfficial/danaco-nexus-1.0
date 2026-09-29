@@ -1,6 +1,6 @@
 ---
 seo_tytul: Tłumaczenie PDF z zachowaniem układu – Danaco Nexus
-seo_opis: Przetłumacz PDF, DOCX albo prezentację tak, by tabele, numeracja i podpisy zostały na miejscu. Odbierasz plik, nie wklejony tekst. Granice i tłumacz przysięgły.
+seo_opis: Przetłumacz PDF, DOCX albo prezentację tak, by tabele, numeracja i podpisy zostały na miejscu. Odbierasz gotowy plik zamiast tekstu do wklejenia.
 zajawka: Plik zamiast kopiowania tekstu: dołączasz dokument, podajesz język i odbierasz przekład o tym samym układzie. Tabele, numeracja i podpisy zostają.
 znaczniki: tłumaczenie, PDF, dokumenty, układ
 autor: Dariusz Naharnowicz

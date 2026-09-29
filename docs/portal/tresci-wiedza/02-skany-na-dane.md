@@ -1,5 +1,5 @@
 ---
-seo_tytul: Skany faktur do arkusza: OCR po polsku — Danaco Nexus
+seo_tytul: Skany faktur do arkusza: poradnik – Danaco Nexus
 seo_opis: Jak zamienić stos skanów lub zdjęć faktur w arkusz z datami i kwotami oraz PDF z warstwą tekstową. Przykładowe polecenie i kontrola wyniku.
 zajawka: Stos skanów w arkusz albo przeszukiwalny PDF jednym poleceniem: przygotowanie materiału, polecenie, postać wyniku i sprawdzenie odczytu.
 znaczniki: OCR, skany, faktury, arkusz
