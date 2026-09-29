@@ -72,6 +72,16 @@ export interface AssistantTurn {
 
 export type Turn = UserTurn | AssistantTurn;
 
+/** Stan zadania: oczekujące podaje miejsce w kolejce, rozpoczęte — ile czekało na start. */
+export interface RunInfo {
+  id: string;
+  status: string;
+  error: string;
+  conversation_id: string;
+  pozycja?: number | null;
+  oczekiwanie_s?: number | null;
+}
+
 /**
  * Odpowiedź na wysłanie wiadomości. Rozmowa z pracującym agentem nie odmawia: wiadomość
  * staje się dopiskiem do trwającego zadania (`dopisek`) albo dołącza do zadania w kolejce
@@ -224,6 +234,7 @@ export const api = {
     request<WyslanaWiadomosc>("POST", `/api/conversations/${id}/messages`, { text, file_ids: fileIds, voice }),
   voiceConfig: () => request<VoiceConfig>("GET", "/api/voice/config"),
   cancelRun: (id: string) => request<{ status: string }>("POST", `/api/runs/${id}/cancel`),
+  run: (id: string) => request<RunInfo>("GET", `/api/runs/${id}`),
 };
 
 export function downloadUrl(file: FileInfo, inline = false): string {

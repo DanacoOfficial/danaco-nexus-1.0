@@ -461,7 +461,7 @@ Ustawienia z plików zmiennych etapu w `konfiguracja/` (wzór z opisami: `.env.e
 | `NEXUS_RUN_TIMEOUT_MINUTES` | Limit czasu jednego zadania | `120` |
 | `NEXUS_TOOL_TIMEOUT_MINUTES` | Limit czasu jednego wywołania narzędzia | `90` |
 | `NEXUS_DATA_DIR` | Katalog danych aplikacji | `dane/app` |
-| `NEXUS_WORKER_CONCURRENCY` | Równolegle obsługiwane zadania | `2` |
+| `NEXUS_WORKER_CONCURRENCY` | Zadania wykonywane naraz przez proces roboczy — wspólne miejsca dla wszystkich kont (na serwerze nadpisane w `nexus.env`) | `24` |
 | `NEXUS_TOOL_THREADS` | Wątki narzędzi (OCR) na zadanie | `8` |
 | `NEXUS_TIKA_URL` | Serwer Tika; puste = tika-app w trybie wsadowym | puste |
 | `NEXUS_UPLOAD_LIMIT_MB` | Limit rozmiaru przesyłanego pliku | `2048` |

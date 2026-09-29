@@ -41,6 +41,25 @@ describe("zadanie w kolejce", () => {
     expect(screen.getByText(/czeka w kolejce dłużej niż zwykle/i)).toBeTruthy();
   });
 
+  it("podaje miejsce zadania w kolejce, gdy nie ruszyło od razu", async () => {
+    const fetch = vi.fn(async () =>
+      new Response(JSON.stringify({ id: "r", status: "queued", error: "", conversation_id: "c", pozycja: 3 }), {
+        status: 200,
+      }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    render(<AssistantMessage turn={tura("queued")} onPreview={() => undefined} />);
+
+    // Zadanie, które rusza w ciągu kilku sekund, niczego nie pokazuje i o nic nie pyta serwera.
+    await act(async () => vi.advanceTimersByTime(4_000));
+    expect(fetch).not.toHaveBeenCalled();
+
+    await act(async () => vi.advanceTimersByTime(2_000));
+    expect(fetch).toHaveBeenCalledWith("/api/runs/11111111-1111-4111-8111-111111111111", expect.anything());
+    expect(screen.getByText(/jest 3\. w kolejce/)).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
   it("nie odzywa się przy pracy, która już ruszyła", () => {
     render(<AssistantMessage turn={tura("running")} onPreview={() => undefined} />);
 
