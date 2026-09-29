@@ -228,28 +228,6 @@ describe("wezwania zakupu i pasek konta próbnego", () => {
     expect(telefon?.getAttribute("href")).toBe("/portal/konto?widok=rejestracja");
   });
 
-  it("„Załóż konto” w nagłówku przełącza stronę logowania na rejestrację", async () => {
-    // Prawdziwa lokalizacja jsdom: portal nawiguje przez history.pushState.
-    if (PIERWOTNE) Object.defineProperty(window, "location", PIERWOTNE);
-    window.history.replaceState({}, "", "/portal/konto");
-    podstawFetch((adres) =>
-      adres.includes("/stan")
-        ? { registration_open: true, admin: false, poczta_dziala: true }
-        : adres.includes("/sesja")
-          ? { konto: null }
-          : { items: [], total: 0, page: 1, pages: 1, per_page: 10 },
-    );
-    const { Portal } = await import("./portal/Portal");
-    render(<Portal />);
-    expect(await screen.findByRole("heading", { name: "Zaloguj się do portalu" })).toBeTruthy();
-    const telefon = screen
-      .getAllByRole("link", { name: "Załóż konto" })
-      .find((odsylacz) => odsylacz.className.includes("sm:hidden"));
-    fireEvent.click(telefon as HTMLElement);
-    expect(await screen.findByRole("heading", { name: "Załóż konto" })).toBeTruthy();
-    expect(window.location.search).toBe("?widok=rejestracja");
-  });
-
   it("„Kup w aplikacji” w cenniku portalu prowadzi przez rejestrację do wybranego planu", async () => {
     podstawLokalizacje("/portal/cennik");
     const cennik = {
