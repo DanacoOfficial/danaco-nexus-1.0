@@ -38,6 +38,22 @@ INLINE_MIME_PREFIXES = ("image/", "application/pdf", "text/plain", "audio/", "vi
 INLINE_ZABRONIONE = frozenset({"image/svg+xml", "image/svg", "text/html", "text/xml", "application/xml"})
 
 
+#: Granice archiwum ZIP z zaznaczonych plików (Pliki i Chmura): liczba pozycji i suma rozmiarów.
+ZIP_MAX_POZYCJI = 500
+ZIP_MAX_BAJTOW = 1024 * 1024 * 1024
+
+
+def nazwa_w_archiwum(nazwa: str, uzyte: set[str]) -> str:
+    """Nazwa pozycji w ZIP bez kolizji: ``a.txt``, ``a (2).txt``, ``a (3).txt`` (wielkość liter bez znaczenia)."""
+    stem, rozszerzenie = os.path.splitext(nazwa)
+    kandydat, numer = nazwa, 1
+    while kandydat.lower() in uzyte:
+        numer += 1
+        kandydat = f"{stem} ({numer}){rozszerzenie}"
+    uzyte.add(kandydat.lower())
+    return kandydat
+
+
 def typ_nosnika(mime: str) -> str:
     """Sam typ nośnika, bez parametrów: ``image/svg+xml; charset=utf-8`` → ``image/svg+xml``."""
     return mime.split(";", 1)[0].strip().lower()
@@ -348,7 +364,9 @@ async def zapisz_tresc(
                 wyjscie.write(kawalek)
         nowy_mime = record.mime
         if not tekstowy:
-            nowy_mime = next((typ for sygnatura, typ in _SYGNATURY_OBRAZOW if poczatek.startswith(sygnatura)), "")
+            nowy_mime = next(
+                (typ for sygnatura, typ in _SYGNATURY_OBRAZOW if poczatek.startswith(sygnatura)), ""
+            )
             if not nowy_mime:
                 raise HTTPException(
                     status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Treść nie jest obrazem PNG ani JPEG."

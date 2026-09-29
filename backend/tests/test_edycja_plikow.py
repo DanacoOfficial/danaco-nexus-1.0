@@ -195,7 +195,8 @@ class NextcloudZEtagami(FakeNextcloud):
         wpis = super()._entry(path)
         if path in self.files:
             wpis = wpis.replace("text/plain", guess_mime(path))
-            wpis = re.sub(r"<d:getetag>[^<]*</d:getetag>", f'<d:getetag>"{self.etag(path)}"</d:getetag>', wpis)
+            nowy = f'<d:getetag>"{self.etag(path)}"</d:getetag>'
+            wpis = re.sub(r"<d:getetag>[^<]*</d:getetag>", nowy, wpis)
         return wpis
 
     def handle(self, request: httpx.Request) -> httpx.Response:
@@ -227,13 +228,14 @@ def test_chmura_pobranie_przekazuje_etag(api: TestClient, chmura: NextcloudZEtag
     assert odpowiedz.headers["etag"] == f'"{chmura.etag(konto("/Dok/a.txt"))}"'
 
 
-def test_chmura_zapis_przekazuje_if_match_i_zwraca_nowy_etag(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
+def test_chmura_zapis_przekazuje_if_match(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
     chmura.folders.add(konto("/Dok"))
     plik = konto("/Dok/a.txt")
     chmura.files[plik] = b"stara"
     etag = api.get("/api/cloud/pobierz", params={"path": "/Dok/a.txt"}).headers["etag"]
     zapis = api.put(
-        "/api/cloud/plik", params={"path": "/Dok/a.txt"}, content=b"nowa", headers={**HEADERS, "If-Match": etag}
+        "/api/cloud/plik", params={"path": "/Dok/a.txt"}, content=b"nowa",
+        headers={**HEADERS, "If-Match": etag},
     )
     assert zapis.status_code == 200, zapis.text
     assert chmura.if_match[-1] == etag, "If-Match musi dojść do WebDAV bez zmian"
@@ -248,7 +250,8 @@ def test_chmura_412_z_webdav_jest_tlumaczone_na_json(api: TestClient, chmura: Ne
     stary = api.get("/api/cloud/pobierz", params={"path": "/Dok/a.txt"}).headers["etag"]
     chmura.files[plik] = "wersja 2 – zmiana w tle".encode()
     konflikt = api.put(
-        "/api/cloud/plik", params={"path": "/Dok/a.txt"}, content=b"moja", headers={**HEADERS, "If-Match": stary}
+        "/api/cloud/plik", params={"path": "/Dok/a.txt"}, content=b"moja",
+        headers={**HEADERS, "If-Match": stary},
     )
     assert konflikt.status_code == 412
     assert konflikt.json() == {
@@ -279,3 +282,111 @@ def test_chmura_zapis_bez_if_match_dziala_jak_dotad(api: TestClient, chmura: Nex
     zapis = api.put("/api/cloud/plik", params={"path": "/Dok/nowy.txt"}, content=b"abc", headers=HEADERS)
     assert zapis.status_code == 200
     assert chmura.files[konto("/Dok/nowy.txt")] == b"abc"
+
+
+# --- 8.4 (serwer): ZIP, przeniesienie i usunięcie zbiorcze ------------------------------
+
+
+def zawartosc_zip(tresc: bytes) -> dict[str, bytes]:
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(tresc)) as archiwum:
+        return {nazwa: archiwum.read(nazwa) for nazwa in archiwum.namelist()}
+
+
+def test_zip_zawiera_wskazane_pliki_bez_kolizji_nazw(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings)
+    a = wyslij(client, "raport.txt", b"pierwszy", "text/plain")
+    b = wyslij(client, "raport.txt", b"drugi", "text/plain")
+    wyslij(client, "inny.txt", b"nie zaznaczony", "text/plain")
+    odpowiedz = client.post("/api/pliki/zip", json={"ids": [a, b, a]}, headers=HEADERS)
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    assert odpowiedz.headers["content-type"] == "application/zip"
+    assert "attachment" in odpowiedz.headers["content-disposition"]
+    assert zawartosc_zip(odpowiedz.content) == {"raport.txt": b"pierwszy", "raport (2).txt": b"drugi"}
+
+
+def test_zip_pomija_cudze_pliki_a_bez_zadnego_daje_404(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings, "moje@example.com")
+    moj = wyslij(client, "moj.txt", b"moje", "text/plain")
+    client.cookies.clear()
+    zaloz_konto(settings, "cudze@example.com")
+    zaloguj(client, "cudze@example.com", KLIENT_HASLO)
+    cudzy = wyslij(client, "cudzy.txt", b"cudze", "text/plain")
+    client.cookies.clear()
+    zaloguj(client, "moje@example.com", KLIENT_HASLO)
+    odpowiedz = client.post("/api/pliki/zip", json={"ids": [moj, cudzy]}, headers=HEADERS)
+    assert zawartosc_zip(odpowiedz.content) == {"moj.txt": b"moje"}
+    assert client.post("/api/pliki/zip", json={"ids": [cudzy]}, headers=HEADERS).status_code == 404
+    nieznany = {"ids": [str(uuid.uuid4())]}
+    assert client.post("/api/pliki/zip", json=nieznany, headers=HEADERS).status_code == 404
+    assert client.post("/api/pliki/zip", json={"ids": []}, headers=HEADERS).status_code == 422
+
+
+def test_zip_ma_limit_rozmiaru_i_nie_zostawia_plikow_tymczasowych(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch  # noqa: F811
+) -> None:
+    przygotuj(client, settings)
+    a = wyslij(client, "a.txt", b"x" * 100, "text/plain")
+    monkeypatch.setattr("nexus.api.modules.pliki.ZIP_MAX_BAJTOW", 50)
+    assert client.post("/api/pliki/zip", json={"ids": [a]}, headers=HEADERS).status_code == 413
+    monkeypatch.setattr("nexus.api.modules.pliki.ZIP_MAX_BAJTOW", 1000)
+    assert client.post("/api/pliki/zip", json={"ids": [a]}, headers=HEADERS).status_code == 200
+    assert list((settings.cache_dir / "zip").glob("*.zip")) == [], "archiwum tymczasowe jest sprzątane"
+
+
+def test_przeniesienie_i_usuniecie_zbiorcze(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings)
+    katalog = client.post("/api/pliki/katalogi", json={"nazwa": "Projekt"}, headers=HEADERS).json()["id"]
+    pliki = [wyslij(client, f"p{n}.txt", b"x", "text/plain") for n in range(3)]
+    przeniesione = client.post(
+        "/api/pliki/przypisz", json={"pliki": pliki[:2], "katalog_id": katalog}, headers=HEADERS
+    )
+    assert przeniesione.json() == {"ok": True, "przeniesione": 2}, "istniejący punkt przyjmuje listę"
+    usuniete = client.post("/api/pliki/usun", json={"ids": [*pliki[:2], str(uuid.uuid4())]}, headers=HEADERS)
+    assert usuniete.json() == {"ok": True, "usuniete": 2}
+    zostale = [p["id"] for p in client.get("/api/pliki").json()["pliki"]]
+    assert zostale == [pliki[2]]
+    assert client.get(f"/api/files/{pliki[0]}/tresc").status_code == 404
+
+
+def test_usuniecie_zbiorcze_nie_rusza_cudzych_plikow(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings, "a@example.com")
+    cudzy = wyslij(client, "a.txt", b"a", "text/plain")
+    client.cookies.clear()
+    zaloz_konto(settings, "b@example.com")
+    zaloguj(client, "b@example.com", KLIENT_HASLO)
+    assert client.post("/api/pliki/usun", json={"ids": [cudzy]}, headers=HEADERS).json()["usuniete"] == 0
+    client.cookies.clear()
+    zaloguj(client, "a@example.com", KLIENT_HASLO)
+    assert client.get(f"/api/files/{cudzy}/tresc").status_code == 200
+
+
+def test_chmura_zip_z_plikami_i_folderem(api: TestClient, chmura: NextcloudZEtagami) -> None:  # noqa: F811
+    for folder in ("/Dok", "/Dok/Pod", "/Inne"):
+        chmura.folders.add(konto(folder))
+    chmura.files[konto("/Dok/a.txt")] = b"aaa"
+    chmura.files[konto("/Dok/Pod/b.txt")] = "bbb żółć".encode()
+    chmura.files[konto("/Inne/a.txt")] = b"inne"
+    odpowiedz = api.post(
+        "/api/cloud/zip", json={"paths": ["/Dok", "/Inne/a.txt", "/Dok/a.txt"]}, headers=HEADERS
+    )
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    assert odpowiedz.headers["content-type"] == "application/zip"
+    zawartosc = zawartosc_zip(odpowiedz.content)
+    assert zawartosc["Dok/a.txt"] == b"aaa"
+    assert zawartosc["Dok/Pod/b.txt"] == "bbb żółć".encode()
+    assert zawartosc["a.txt"] == b"inne"
+    assert zawartosc["a (2).txt"] == b"aaa"
+    assert "Dok/Pod/" in zawartosc
+
+
+def test_chmura_zip_ma_limit_pozycji(
+    api: TestClient, chmura: NextcloudZEtagami, monkeypatch: pytest.MonkeyPatch  # noqa: F811
+) -> None:
+    chmura.folders.add(konto("/Dok"))
+    for n in range(3):
+        chmura.files[konto(f"/Dok/{n}.txt")] = b"x"
+    monkeypatch.setattr("nexus.api.modules.cloud.ZIP_MAX_POZYCJI", 2)
+    assert api.post("/api/cloud/zip", json={"paths": ["/Dok"]}, headers=HEADERS).status_code == 413
+    assert api.post("/api/cloud/zip", json={"paths": ["/Brak/x.txt"]}, headers=HEADERS).status_code == 404

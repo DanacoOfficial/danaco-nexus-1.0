@@ -12,6 +12,7 @@ import logging
 import secrets
 import tempfile
 import uuid
+import zipfile
 from collections.abc import AsyncIterator
 from datetime import date
 from pathlib import Path, PurePosixPath
@@ -20,7 +21,7 @@ from typing import Any
 import httpx
 import segno
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
@@ -31,7 +32,10 @@ from nexus.api.files import (
     INLINE_MIME_PREFIXES,
     INLINE_ZABRONIONE,
     LIMIT_TEKSTU_B,
+    ZIP_MAX_BAJTOW,
+    ZIP_MAX_POZYCJI,
     _content_disposition,
+    nazwa_w_archiwum,
     plik_tekstowy,
     typ_nosnika,
     zajete_miejsce,
@@ -283,6 +287,85 @@ async def _stream(request: Request, path: str, inline: bool, version: str | None
 async def download(request: Request, path: str, inline: bool = False) -> StreamingResponse:
     """Pobiera plik strumieniowo (``inline=1`` – podgląd w przeglądarce, gdy bezpieczny)."""
     return await _stream(request, path, inline)
+
+
+async def _pozycje_zip(cloud: CloudService, sciezki: list[str]) -> list[tuple[str, str, bool]]:
+    """Pliki i foldery do archiwum: ``(ścieżka w chmurze, nazwa w ZIP, czy folder)``.
+
+    Foldery są rozwijane rekurencyjnie. Liczba pozycji i suma rozmiarów mają granice
+    (``ZIP_MAX_POZYCJI``, ``ZIP_MAX_BAJTOW``), sprawdzane przed pobraniem pierwszego bajtu.
+    """
+    uzyte: set[str] = set()
+    pozycje: list[tuple[str, str, bool]] = []
+    suma = 0
+
+    def dolicz(rozmiar: int | None) -> None:
+        nonlocal suma
+        suma += rozmiar or 0
+        if len(pozycje) > ZIP_MAX_POZYCJI or suma > ZIP_MAX_BAJTOW:
+            raise CloudError(
+                413,
+                "Zaznaczone elementy są za duże na jedno archiwum "
+                f"(najwyżej {ZIP_MAX_POZYCJI} pozycji i 1 GB). Pobierz je w mniejszych partiach.",
+            )
+
+    async def rozwin(sciezka: str, nazwa: str) -> None:
+        wpis = await cloud.stat(sciezka)
+        if wpis["type"] != "folder":
+            pozycje.append((sciezka, nazwa, False))
+            dolicz(wpis.get("size"))
+            return
+        pozycje.append((sciezka, nazwa, True))
+        dolicz(0)
+        for dziecko in (await cloud.list(sciezka))["entries"]:
+            await rozwin(dziecko["path"], f"{nazwa}/{dziecko['name']}")
+
+    for surowa in sciezki:
+        sciezka = clean_path(surowa)
+        nazwa = nazwa_w_archiwum(PurePosixPath(sciezka).name or "Chmura", uzyte)
+        await rozwin(sciezka, nazwa)
+    return pozycje
+
+
+@router.post("/zip", response_model=None)
+async def zip_zaznaczonych(payload: PathsBody, request: Request) -> Response:
+    """Archiwum ZIP z zaznaczonych plików i folderów chmury (foldery z zawartością)."""
+    katalog = _settings(request).cache_dir / "zip"
+    katalog.mkdir(parents=True, exist_ok=True)
+
+    async def run(cloud: CloudService) -> Response:
+        pozycje = await _pozycje_zip(cloud, payload.paths)
+        uchwyt = tempfile.NamedTemporaryFile(dir=katalog, suffix=".zip", delete=False)  # noqa: SIM115
+        uchwyt.close()
+        tymczasowy = Path(uchwyt.name)
+        try:
+            with zipfile.ZipFile(tymczasowy, "w", zipfile.ZIP_DEFLATED) as archiwum:
+                for sciezka, nazwa, folder in pozycje:
+                    if folder:
+                        archiwum.writestr(f"{nazwa}/", b"")
+                        continue
+                    odpowiedz = await cloud.open_download(sciezka)
+                    try:
+                        with archiwum.open(nazwa, "w", force_zip64=True) as wyjscie:
+                            async for kawalek in odpowiedz.aiter_bytes():
+                                wyjscie.write(kawalek)
+                    finally:
+                        await odpowiedz.aclose()
+        except BaseException:
+            tymczasowy.unlink(missing_ok=True)
+            raise
+        return FileResponse(
+            tymczasowy,
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": _content_disposition("Chmura.zip", False),
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "private, no-store",
+            },
+            background=BackgroundTask(tymczasowy.unlink, missing_ok=True),
+        )
+
+    return await _call(request, run)
 
 
 @router.get("/miniatura")
