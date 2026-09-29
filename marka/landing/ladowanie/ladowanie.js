@@ -44,7 +44,15 @@
     return;
   }
 
-  const ograniczony = !nagranie && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Przełącznik „Wycisz animacje” (kopia preferencji w localStorage, `src/preferencje.ts`) ma
+  // tu tę samą moc co ustawienie systemu.
+  let wyciszone = false;
+  try {
+    wyciszone = JSON.parse(localStorage.getItem("nexus:preferencje") || "{}").ograniczony_ruch === true;
+  } catch {
+    wyciszone = false;
+  }
+  const ograniczony = !nagranie && (wyciszone || matchMedia("(prefers-reduced-motion: reduce)").matches);
   const NS = "http://www.w3.org/2000/svg";
 
   // Geometria znaku w jednostkach sygnetu 84 × 84 (logo/LOGO_CONCEPTS.md, rozdz. 4.1, siatka 96 minus 6).

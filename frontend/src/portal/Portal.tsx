@@ -14,6 +14,7 @@ import { useSamaAktualizacja } from "../pwa";
 import { czyAktywna, czyPortal, parsujTrase, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
 import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
 import { useTypografia } from "../typografia";
+import { useReducedMotion } from "../ui/useReducedMotion";
 
 const Glowna = lazy(() => import("./strony/Glowna").then((m) => ({ default: m.Glowna })));
 const Oferta = lazy(() => import("./strony/Oferta").then((m) => ({ default: m.Oferta })));
@@ -406,6 +407,9 @@ export function Portal() {
   const [menu, setMenu] = useState(false);
   const trasa = useMemo(() => parsujTrase(adres.pathname, adres.search), [adres.pathname, adres.search]);
   useSamaAktualizacja(!["konto", "panel", "admin"].includes(trasa.strona));
+  // Portal wychodzi z `App` przed efektem, który stawia znacznik ruchu na korzeniu dokumentu —
+  // bez tego przełącznik „Wycisz animacje” nie wyciszał tu animacji CSS.
+  useReducedMotion();
 
   // Escape zamyka rozwiniętą mapę portalu — tak samo jak menu na stronie produktu
   // (`landing/Landing.tsx`). Od kiedy „Menu” jest widoczne także na dużym ekranie,

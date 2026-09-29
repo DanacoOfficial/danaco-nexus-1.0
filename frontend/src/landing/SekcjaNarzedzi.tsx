@@ -163,7 +163,7 @@ export function SekcjaNarzedzi() {
             <button
               type="button"
               onClick={() => setSamo(false)}
-              aria-label="Wstrzymaj automatyczne przełączanie dziedzin"
+              aria-label="Wstrzymaj przełączanie dziedzin"
               className={KLASA_PRZYCISKU}
             >
               <PauseIcon size={13} /> Wstrzymaj
@@ -172,7 +172,7 @@ export function SekcjaNarzedzi() {
             <button
               type="button"
               onClick={() => setSamo(true)}
-              aria-label="Włącz automatyczne przełączanie dziedzin"
+              aria-label="Przełączaj samo dziedziny"
               className={KLASA_PRZYCISKU}
             >
               <PlayIcon size={13} /> Przełączaj samo
