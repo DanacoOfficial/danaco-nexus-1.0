@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ConversationSummary } from "../api";
+import { useConfirm } from "../modules/_biuro/ui";
 import { Menu } from "../ui/Menu";
 import { usePwa } from "../pwa";
 import { CardIcon, MoreIcon, PanelIcon, SearchIcon, SettingsIcon } from "../shell/icons";
@@ -93,17 +94,35 @@ export function Sidebar(props: Props) {
     else groups.push([label, [conversation]]);
   }
 
-  const usunRozmowe = (conversation: ConversationSummary) => {
+  // Potwierdzenie w oknie aplikacji (jak w modułach), nie w oknie przeglądarki.
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
+  const usunRozmowe = async (conversation: ConversationSummary) => {
     // Usunięcie rozmowy z trwającym zadaniem kończy je razem z procesami
     // w tle (piaskownica agenta), więc pytanie mówi o tym wprost.
-    const pytanie = conversation.active
-      ? `Rozmowa „${conversation.title}” ma trwające zadanie.\n\n` +
-        "Usunięcie zakończy je i wszystkie procesy uruchomione w tej rozmowie, " +
-        "także w tle, oraz skasuje rozmowę wraz z plikami.\n\nZakończyć i usunąć?"
-      : `Usunąć rozmowę „${conversation.title}” wraz z jej plikami?`;
-    if (window.confirm(pytanie)) {
-      props.onDelete(conversation.id);
-    }
+    const zgoda = await potwierdz(
+      conversation.active
+        ? {
+            title: "Zakończyć zadanie i usunąć rozmowę?",
+            message: (
+              <>
+                <p>Rozmowa „{conversation.title}” ma trwające zadanie.</p>
+                <p className="mt-2">
+                  Usunięcie zakończy je i wszystkie procesy uruchomione w tej rozmowie, także w tle, oraz skasuje
+                  rozmowę wraz z plikami.
+                </p>
+              </>
+            ),
+            confirmLabel: "Zakończ i usuń",
+            danger: true,
+          }
+        : {
+            title: "Usunąć rozmowę?",
+            message: <p>Rozmowa „{conversation.title}” zostanie usunięta wraz z jej plikami.</p>,
+            confirmLabel: "Usuń",
+            danger: true,
+          },
+    );
+    if (zgoda) props.onDelete(conversation.id);
   };
 
   const commit = (id: string) => {
@@ -297,7 +316,7 @@ export function Sidebar(props: Props) {
                               label: "Usuń rozmowę",
                               icon: <TrashIcon size={14} />,
                               destructive: true,
-                              onSelect: () => usunRozmowe(conversation),
+                              onSelect: () => void usunRozmowe(conversation),
                             },
                           ]}
                         />
@@ -324,7 +343,7 @@ export function Sidebar(props: Props) {
                           type="button"
                           className="icon-btn size-7 hover:text-danger"
                           aria-label="Usuń rozmowę"
-                          onClick={() => usunRozmowe(conversation)}
+                          onClick={() => void usunRozmowe(conversation)}
                         >
                           <TrashIcon size={14} />
                         </button>
@@ -469,6 +488,8 @@ export function Sidebar(props: Props) {
           </div>
         </div>
       </aside>
+      {/* Poza `aside`: jego przesunięcie tworzy własny układ odniesienia dla `fixed`, a okno ma zakrywać cały ekran. */}
+      {oknoPotwierdzenia}
     </>
   );
 }
