@@ -18,6 +18,26 @@ KORZEN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 APLIKACJA="${NEXUS_APLIKACJA_DIR:-}"
 APLIKACJA="${APLIKACJA%/}"
 
+# Drzewo główne repozytorium. Kopia do budowy (git worktree, deploy/wydania/kopia-budowy.sh)
+# dzieli z nim katalog .git, a musi dzielić też blokadę bramki i dzienniki: dwa przebiegi
+# testów naraz się zakleszczają, a dziennik budowy ma przeżyć usunięcie kopii. Poza gitem
+# (atrapy w testach) albo gdy $KORZEN nie jest korzeniem repozytorium — sam $KORZEN.
+korzen_wspolny() {
+  local gora wspolny
+  gora="$(git -C "$KORZEN" rev-parse --show-toplevel 2>/dev/null)" || { printf '%s\n' "$KORZEN"; return; }
+  if [ "$gora" != "$(cd "$KORZEN" && pwd -P)" ]; then printf '%s\n' "$KORZEN"; return; fi
+  wspolny="$(git -C "$KORZEN" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
+    || { printf '%s\n' "$KORZEN"; return; }
+  case "$wspolny" in
+    */.git) dirname "$wspolny" ;;
+    *) printf '%s\n' "$KORZEN" ;;
+  esac
+}
+KORZEN_WSPOLNY="$(korzen_wspolny)"
+# Dzienniki budowy (`wydanie-<znacznik>.log`); DZIENNIKI_WYDAN pozwala wskazać inne miejsce.
+# shellcheck disable=SC2034
+DZIENNIKI="${DZIENNIKI_WYDAN:-$KORZEN_WSPOLNY/.logs}"
+
 # Zmienne układu czytają skrypty, które wczytują ten plik.
 # shellcheck disable=SC2034
 if [ -z "$APLIKACJA" ]; then

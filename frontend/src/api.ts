@@ -1,5 +1,6 @@
 // Klient API Danaco Nexus: zapytania JSON, przesyłanie plików z postępem, strumień zdarzeń.
 
+import { daneWejscia } from "./lejek/wejscie";
 import { fetchEventStream } from "./shell/sse";
 
 export interface FileInfo {
@@ -148,6 +149,27 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   return (await response.json()) as T;
 }
 
+/**
+ * Źródło pierwszego wejścia dla konta, które właśnie powstało (plan lejka S17): parametry
+ * kampanii i odsyłacz z migawki karty (src/lejek/wejscie.ts). Serwer zapisuje je tylko przy
+ * włączonym ustawieniu; błąd pomiaru nie przerywa wejścia ani rejestracji.
+ */
+export async function wyslijZrodloWejscia(): Promise<void> {
+  const dane = daneWejscia();
+  if (!dane) return;
+  try {
+    // keepalive: przejście na inną stronę tuż po rejestracji nie przerywa wysyłki.
+    await apiFetch("/api/lejek/zrodlo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(dane),
+      keepalive: true,
+    });
+  } catch {
+    /* pomiar nikogo nie zatrzymuje */
+  }
+}
+
 export interface VoiceConfig {
   available: boolean;
   voices: { id: string; name: string }[];
@@ -184,7 +206,11 @@ export async function speakText(text: string, voice: string, signal?: AbortSigna
 export const api = {
   me: () => request<{ username: string; cloud_url?: string; gosc?: string }>("GET", "/api/auth/me"),
   // Wejście bez rejestracji: serwer zakłada własne konto próbne i wydaje sesję.
-  gosc: () => request<{ username: string; gosc: string }>("POST", "/api/auth/gosc"),
+  gosc: async () => {
+    const wynik = await request<{ username: string; gosc: string }>("POST", "/api/auth/gosc");
+    void wyslijZrodloWejscia();
+    return wynik;
+  },
   login: (username: string, password: string) =>
     request<{ username: string }>("POST", "/api/auth/login", { username, password }),
   logout: () => request<{ ok: boolean }>("POST", "/api/auth/logout"),
