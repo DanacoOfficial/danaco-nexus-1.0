@@ -981,7 +981,7 @@ def test_nadawca_zastepczy_zapisuje_w_dzienniku(
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
         nadawca = poczta_portalu.nadawca(settings, portal)
         nadawca.wyslij("klient@example.com", wiadomosc(tekst=tresc_z_tokenem))
-    assert "klient@example.com" in caplog.text
+    assert "k***@example.com" in caplog.text and "klient@example.com" not in caplog.text
     assert "Temat" in caplog.text
     assert "token=" not in caplog.text
     assert "tajny-token-resetu" not in caplog.text
@@ -1007,7 +1007,7 @@ def test_wyslij_zapisuje_w_dzienniku_gdy_wysylka_zawiedzie(
         poczta_portalu.wyslij(settings, portal_settings(settings), "klient@example.com", z_tokenem)
     assert "nie powiodła się" in caplog.text
     assert "Serwer poczty nie odpowiada." in caplog.text
-    assert "klient@example.com" in caplog.text
+    assert "k***@example.com" in caplog.text and "klient@example.com" not in caplog.text
     assert "token=" not in caplog.text and "abc123" not in caplog.text
 
 
@@ -1227,7 +1227,7 @@ def test_blad_smtp_nie_zostawia_tokenow_w_dzienniku(
     assert prosba.status_code == 200
     assert serwer_smtp == []
     assert "nie powiodła się" in caplog.text and "Połączenie zerwane" in caplog.text
-    assert "klient@example.com" in caplog.text
+    assert "k***@example.com" in caplog.text and "klient@example.com" not in caplog.text
     assert "token=" not in caplog.text
     assert "potwierdzenie=" not in caplog.text
 
@@ -1305,7 +1305,7 @@ def test_konto_dziala_bez_skonfigurowanej_wysylki(
     with caplog.at_level("INFO", logger="nexus.portal.poczta"):
         dane = zarejestruj(client)
     assert dane["email_confirmed"] is False
-    assert "klient@example.com" in caplog.text
+    assert "k***@example.com" in caplog.text and "klient@example.com" not in caplog.text
     assert "potwierdź adres" in caplog.text.lower()
     assert "potwierdzenie=" not in caplog.text
     assert client.get("/api/portal/konto/ja").status_code == 200
