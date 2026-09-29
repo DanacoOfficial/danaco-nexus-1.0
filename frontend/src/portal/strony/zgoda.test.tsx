@@ -60,17 +60,32 @@ describe("akceptacja regulaminu przy rejestracji", () => {
     expect(wywolania[0].dane).not.toHaveProperty("akceptacja_regulaminu");
   });
 
-  it("z wymogiem nie wysyła rejestracji bez zaznaczenia i mówi, co zrobić", async () => {
+  it("z wymogiem nie wysyła rejestracji bez zaznaczenia i mówi, co zrobić — przy samym polu", async () => {
     const wywolania = podstawFetch();
     pokazRejestracje(ZGODA);
     const pole = screen.getByRole("checkbox", { name: ZGODA.tresc });
     expect((pole as HTMLInputElement).checked).toBe(false);
+    expect(pole.getAttribute("aria-invalid")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Załóż konto" }));
-    expect(await screen.findByRole("alert")).toHaveProperty(
-      "textContent",
-      expect.stringContaining("Zaznacz akceptację regulaminu"),
-    );
+    const blad = await screen.findByRole("alert");
+    expect(blad.textContent).toContain("Zaznacz akceptację regulaminu");
+    // Błąd pola (S28): pole oznaczone, opisane komunikatem i z fokusem.
+    expect(pole.getAttribute("aria-invalid")).toBe("true");
+    expect(pole.getAttribute("aria-describedby")).toContain(blad.id);
+    expect(document.activeElement).toBe(pole);
     expect(wywolania).toEqual([]);
+    // Zaznaczenie zdejmuje błąd.
+    fireEvent.click(pole);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(pole.getAttribute("aria-invalid")).toBeNull();
+  });
+
+  it("mówi, co dalej: pierwsze zadanie od razu, karta dopiero przy wyborze planu", () => {
+    podstawFetch();
+    pokazRejestracje(ZGODA);
+    expect(
+      screen.getByText("Pierwsze zadanie zlecisz od razu, a kartę podasz dopiero przy wyborze planu."),
+    ).toBeTruthy();
   });
 
   it("po zaznaczeniu wysyła akceptację i odsyła do obu dokumentów w nowej karcie", async () => {

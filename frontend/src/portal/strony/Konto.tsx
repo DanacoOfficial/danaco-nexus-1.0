@@ -5,7 +5,7 @@
 // więc widok nie odświeża profilu w tle – zastępuje karty konta potwierdzeniem i przyciskiem
 // następnego kroku, żeby nie zostawiać czynnych kontrolek konta, którego już nie ma.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   dataPolska,
   komunikat,
@@ -24,7 +24,7 @@ import { Karta, Komunikat, NaglowekStrony, OdsylaczPrzycisk, Pole, Przycisk, use
 type Widok = "logowanie" | "rejestracja" | "odzyskiwanie";
 
 const TYTULY: Record<Widok, string> = {
-  logowanie: "Zaloguj się do portalu",
+  logowanie: "Zaloguj się",
   rejestracja: "Załóż konto",
   odzyskiwanie: "Odzyskaj hasło",
 };
@@ -104,6 +104,9 @@ function FormularzGoscia({
   const [imie, setImie] = useState("");
   const [firma, setFirma] = useState("");
   const [akceptacja, setAkceptacja] = useState(false);
+  // Błąd pola akceptacji stoi przy polu (i przenosi na nie fokus), a nie w komunikacie formularza.
+  const [bladZgody, setBladZgody] = useState("");
+  const poleZgody = useRef<HTMLInputElement>(null);
   const [blad, setBlad] = useState("");
   const [informacja, setInformacja] = useState("");
   const [trwa, setTrwa] = useState(false);
@@ -113,11 +116,13 @@ function FormularzGoscia({
   const przelacz = (nowy: Widok) => {
     setWidok(nowy);
     setBlad("");
+    setBladZgody("");
     setInformacja("");
   };
 
   const wyslij = async () => {
     setBlad("");
+    setBladZgody("");
     setInformacja("");
     if (!adres.trim()) {
       setBlad("Wpisz adres e-mail konta.");
@@ -130,7 +135,8 @@ function FormularzGoscia({
         return;
       }
       if (zgodaWymagana && !akceptacja) {
-        setBlad("Zaznacz akceptację regulaminu — bez niej nie założymy konta.");
+        setBladZgody("Zaznacz akceptację regulaminu — bez niej nie założymy konta.");
+        poleZgody.current?.focus();
         return;
       }
     }
@@ -228,14 +234,28 @@ function FormularzGoscia({
           <div className="flex flex-col gap-2">
             <label className="flex items-start gap-3 text-sm text-fg">
               <input
+                ref={poleZgody}
                 type="checkbox"
                 checked={akceptacja}
-                onChange={(zdarzenie) => setAkceptacja(zdarzenie.target.checked)}
-                aria-describedby="zgoda-dokumenty"
+                onChange={(zdarzenie) => {
+                  setAkceptacja(zdarzenie.target.checked);
+                  if (zdarzenie.target.checked) setBladZgody("");
+                }}
+                aria-invalid={bladZgody ? true : undefined}
+                aria-describedby={bladZgody ? "zgoda-blad zgoda-dokumenty" : "zgoda-dokumenty"}
                 className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
               />
               <span>{zgodaRegulaminu.tresc}</span>
             </label>
+            {bladZgody && (
+              <p
+                id="zgoda-blad"
+                role="alert"
+                className="rounded-lg border border-line-strong bg-danger-soft px-3 py-2 text-sm text-fg"
+              >
+                {bladZgody}
+              </p>
+            )}
             <p id="zgoda-dokumenty" className="text-sm text-muted">
               Przeczytaj{" "}
               <a href="/portal/regulamin" target="_blank" rel="noopener" className="odsylacz-w-tekscie">
@@ -246,6 +266,10 @@ function FormularzGoscia({
                 polityka prywatności
               </a>
               .
+            </p>
+            {/* „Co dalej” przed zapisem: rejestracja nie prowadzi do płatności (plan lejka S28). */}
+            <p className="text-sm text-muted">
+              Pierwsze zadanie zlecisz od razu, a kartę podasz dopiero przy wyborze planu.
             </p>
           </div>
         )}

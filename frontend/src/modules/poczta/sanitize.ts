@@ -3,6 +3,14 @@
 // Zdalne obrazy (śledzące piksele) są domyślnie blokowane; po zgodzie użytkownika ładuje je
 // Nexus (pośrednik /api/poczta/obraz), więc nadawca nie poznaje adresu IP ani chwili otwarcia.
 // Obrazy osadzone (cid:) wskazują załączniki wiadomości.
+//
+// Dwie warstwy ochrony: ten moduł usuwa każde odwołanie do zasobu zdalnego i liczy je jako
+// zablokowane, a nagłówek Content-Security-Policy aplikacji (img-src, media-src, style-src
+// tylko 'self') zatrzymuje to, co by przeszło. Sanitizer ma działać sam — CSP jest zapasem,
+// nie jedynym zabezpieczeniem.
+//
+// CSS czyścimy na tekście, który trafi do przeglądarki: najpierw odkodowane ucieczki (`\75 rl(`
+// to `url(`) i usunięte komentarze, do skutku, żeby nic nie odkodowało się dopiero w przeglądarce.
 
 import createDOMPurify from "dompurify";
 
@@ -19,17 +27,93 @@ export interface SanitizedEmail {
   blockedImages: number;
 }
 
-const FORBID_TAGS = ["form", "input", "button", "textarea", "select", "option", "iframe", "frame", "object", "embed", "link", "meta", "base", "svg", "math"];
+/** Multimedia pobierają zasoby (src, poster) same — w wiadomości nie ma ich po co odtwarzać. */
+const MULTIMEDIA = ["video", "audio", "source", "track"];
+const FORBID_TAGS = [
+  "form",
+  "input",
+  "button",
+  "textarea",
+  "select",
+  "option",
+  "iframe",
+  "frame",
+  "object",
+  "embed",
+  "link",
+  "meta",
+  "base",
+  "svg",
+  "math",
+  ...MULTIMEDIA,
+];
 const REMOTE = /^https?:\/\//i;
-const CSS_URL = /url\(\s*(['"]?)(.*?)\1\s*\)/gi;
+
+/** `url()` i `src()`: w cudzysłowie, bez niego, także niedomknięte na końcu (przeglądarka je pobiera). */
+const ADRES_CSS = /\b(?:url|src)\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*?))\s*(?:\)|$)/gi;
+/** Funkcje obrazów przyjmujące adres także jako zwykły napis: `image-set('https://…' 1x)`. */
+const FUNKCJA_OBRAZU = /(-webkit-)?(image-set|cross-fade|image|element)\(/gi;
+const IMPORT = /@import\b[^;]*(?:;|$)/gi;
+
+/** Ucieczki CSS na znaki i bez komentarzy — powtarzane, aż tekst przestanie się zmieniać. */
+function odkodujCss(css: string): string {
+  let tekst = css;
+  for (let przebieg = 0; przebieg < 5; przebieg += 1) {
+    const nastepny = tekst
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\\([0-9a-fA-F]{1,6})[ \t\n\r\f]?/g, (_calosc, hex: string) => {
+        const kod = parseInt(hex, 16);
+        return kod > 0 && kod <= 0x10ffff && !(kod >= 0xd800 && kod <= 0xdfff) ? String.fromCodePoint(kod) : "�";
+      })
+      .replace(/\\(?:\r\n|[\n\r\f])/g, "")
+      .replace(/\\([^\n\r\f0-9a-fA-F])/g, "$1");
+    if (nastepny === tekst) break;
+    tekst = nastepny;
+  }
+  // Ukośnik, który został po pięciu przebiegach, mógłby jeszcze coś odkodować w przeglądarce.
+  return tekst.replace(/\\/g, "");
+}
+
+/** Zastępuje funkcje obrazów (z nawiasami zagnieżdżonymi) słowem `none`. */
+function usunFunkcjeObrazow(css: string, counter: { blocked: number }): string {
+  let wynik = "";
+  let od = 0;
+  for (const trafienie of css.matchAll(FUNKCJA_OBRAZU)) {
+    const poczatek = trafienie.index ?? 0;
+    if (poczatek < od || /[\w-]/.test(css[poczatek - 1] ?? "")) continue;
+    let glebokosc = 0;
+    let koniec = css.length;
+    for (let i = poczatek + trafienie[0].length - 1; i < css.length; i += 1) {
+      if (css[i] === "(") glebokosc += 1;
+      else if (css[i] === ")" && --glebokosc === 0) {
+        koniec = i + 1;
+        break;
+      }
+    }
+    wynik += `${css.slice(od, poczatek)}none`;
+    counter.blocked += 1;
+    od = koniec;
+  }
+  return wynik + css.slice(od);
+}
 
 function cleanStyle(style: string, counter: { blocked: number }): string {
-  // Obrazy z CSS nie przechodzą przez pośrednika – zdalne adresy są zawsze usuwane.
-  return style.replace(CSS_URL, (match, _quote: string, url: string) => {
-    if (url.startsWith("data:image/")) return match;
+  // Obrazy z CSS nie przechodzą przez pośrednika — zdalne adresy są zawsze usuwane.
+  const tekst = usunFunkcjeObrazow(
+    odkodujCss(style).replace(IMPORT, () => {
+      counter.blocked += 1;
+      return "";
+    }),
+    counter,
+  ).replace(ADRES_CSS, (calosc, podwojny?: string, pojedynczy?: string, bez?: string) => {
+    const adres = (podwojny ?? pojedynczy ?? bez ?? "").trim();
+    if (adres.toLowerCase().startsWith("data:image/")) return calosc;
     counter.blocked += 1;
     return "none";
   });
+  // Po odkodowaniu `\3c /style\3e` byłoby prawdziwym `</style>` i zamknęłoby element przy
+  // ponownym parsowaniu HTML. W CSS `<` stoi tylko w napisach, więc ucieczka nic nie zmienia.
+  return tekst.replace(/</g, "\\3c ");
 }
 
 export function sanitizeEmailHtml(html: string, options: SanitizeOptions): SanitizedEmail {
@@ -67,12 +151,19 @@ export function sanitizeEmailHtml(html: string, options: SanitizeOptions): Sanit
       counter.blocked += 1;
       element.removeAttribute("background");
     }
+    // Czyszczenie zawsze, nie tylko przy widocznym `url(` — ucieczki i image-set go nie mają.
     const style = element.getAttribute("style");
-    if (style && /url\(/i.test(style)) element.setAttribute("style", cleanStyle(style, counter));
+    if (style) element.setAttribute("style", cleanStyle(style, counter));
   });
   purifier.addHook("uponSanitizeElement", (node, data) => {
-    if (data.tagName === "style" && node.textContent && /url\(/i.test(node.textContent)) {
+    if (data.tagName === "style" && node.textContent) {
       node.textContent = cleanStyle(node.textContent, counter);
+    }
+    if (MULTIMEDIA.includes(data.tagName)) {
+      const element = node as Element;
+      for (const atrybut of ["src", "poster"]) {
+        if (REMOTE.test((element.getAttribute?.(atrybut) ?? "").trim())) counter.blocked += 1;
+      }
     }
   });
   const clean = purifier.sanitize(html, {

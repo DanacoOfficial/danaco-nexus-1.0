@@ -57,7 +57,7 @@ const MAPA_PORTALU: { tytul: string; pozycje: PozycjaMapy[] }[] = [
       { nazwa: "Narzędzia agenta", adres: sciezka("narzedzia"), wNawigacji: true },
       { nazwa: "Cennik", adres: sciezka("cennik"), wNawigacji: true },
       { nazwa: "Strona produktu", adres: SCIEZKA.stronaProduktu },
-      { nazwa: "Wejdź bez rejestracji", adres: SCIEZKA.piaskownica },
+      { nazwa: "Wypróbuj bez rejestracji", adres: SCIEZKA.piaskownica },
     ],
   },
   {

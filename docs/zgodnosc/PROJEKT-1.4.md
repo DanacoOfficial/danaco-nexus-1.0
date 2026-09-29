@@ -23,10 +23,10 @@ Ten dokument nie jest opinią prawną. Zbiera zmiany, ich powód i decyzje, na k
 
 1. Prawnik i właściciel akceptują brzmienie zmian z rozdz. 3 i 4 (albo wskazują poprawki).
 2. Właściciel ustala datę wejścia w życie — co najmniej 14 dni od wysłania zapowiedzi.
-3. Nowe brzmienie rozdziałów przenosi się do `frontend/src/portal/tresc-prawna.ts` (plik bez importów —
-   witryna wczytuje go w izolacji), `WERSJA = "1.4"`, `OBOWIAZUJE_OD` = data z pkt 2; te same wartości
-   w `REGULAMIN_WERSJA` i `REGULAMIN_DATA` (`backend/nexus/portal/korespondencja.py`). Plik projektu
-   się usuwa.
+3. Według [TRYB-ZMIAN.md](TRYB-ZMIAN.md): wersja 1.3 trafia do archiwum (`archiwum-prawne.json`,
+   `node tools/dokumenty/archiwum.mjs`), nowe brzmienie rozdziałów do `frontend/src/portal/tresc-prawna.ts`
+   (plik bez importów — witryna wczytuje go w izolacji), w `WERSJE` zmienionych dokumentów wersja 1.4 i data
+   z pkt 2, potem `node tools/dokumenty/wersje.mjs` (poczta i rejestr zgód). Plik projektu się usuwa.
 4. Zapowiedź: `nexus-cli zmiana-dokumentow --wyslij` z datą z pkt 2 i listą zmian (do 5 zdań).
 5. W dniu wejścia w życie: wydanie aplikacji z wersją 1.4, eksport do witryny
    (`node narzedzia/przenies-tresc-prawna.mjs`), włączenie `NEXUS_PORTAL_ZGODA_REGULAMINU=1`

@@ -23,11 +23,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus.models.zgody import RODZAJE_ZGOD, PortalZgoda
 from nexus.portal.formaty_poczty import NBSP
-from nexus.portal.korespondencja import REGULAMIN_DATA, REGULAMIN_WERSJA
+from nexus.portal.korespondencja import DOKUMENTY_PRAWNE, REGULAMIN_DATA, REGULAMIN_WERSJA
 from nexus.portal.ustawienia import PortalSettings
 
-#: Polityka prywatności i regulamin mają wspólny numer (``WERSJA`` w tresc-prawna.ts).
-POLITYKA_WERSJA = REGULAMIN_WERSJA
+#: Polityka prywatności ma własny numer (``WERSJE`` w tresc-prawna.ts) — zapis zgody pamięta oba.
+POLITYKA_WERSJA: str = DOKUMENTY_PRAWNE["prywatnosc"]["wersja"]
 
 #: Brzmienie pola akceptacji — projekt do przeglądu prawnego, nieopublikowany, dopóki przełącznik
 #: jest wyłączony. Polityki prywatności się nie „akceptuje”: interfejs odsyła do niej osobnym zdaniem.

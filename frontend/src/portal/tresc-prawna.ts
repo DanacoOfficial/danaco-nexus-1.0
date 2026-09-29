@@ -38,16 +38,23 @@ export const ADMINISTRATOR = {
     "pod numerem KRS\u00a00000882447; NIP\u00a05482734802, REGON\u00a0388115432, kapitał zakładowy 555\u00a0000,00\u00a0zł.",
 };
 
-const WERSJA = "1.3";
-const OBOWIAZUJE_OD = "28 września 2026";
+/**
+ * Wersja i data wejścia w życie — każdy dokument osobno, bo zmieniają się niezależnie. Każda zmiana
+ * treści obowiązującego dokumentu to nowy numer (tryb: docs/zgodnosc/TRYB-ZMIAN.md). Po zmianie:
+ * `node tools/dokumenty/wersje.mjs` przepisuje te wartości do pliku serwera (poczta, rejestr zgód).
+ */
+export const WERSJE = {
+  regulamin: { wersja: "1.3", obowiazujeOd: "28 września 2026" },
+  prywatnosc: { wersja: "1.3", obowiazujeOd: "28 września 2026" },
+  cookies: { wersja: "1.3", obowiazujeOd: "28 września 2026" },
+} as const;
 
 const REJESTR = ADMINISTRATOR.daneRejestrowe ? `\n\n${ADMINISTRATOR.daneRejestrowe}` : "";
 
 export const POLITYKA_PRYWATNOSCI: DokumentPrawny = {
   tytul: "Polityka prywatności",
   opis: "Jakie dane zbiera Danaco Nexus, po co, na jakiej podstawie, jak długo je trzyma i co trafia do modelu językowego.",
-  wersja: WERSJA,
-  obowiazujeOd: OBOWIAZUJE_OD,
+  ...WERSJE.prywatnosc,
   sekcje: [
     {
       id: "administrator",
@@ -289,8 +296,7 @@ O zmianie istotnie wpływającej na Twoje prawa informujemy na adres poczty przy
 export const REGULAMIN: DokumentPrawny = {
   tytul: "Regulamin",
   opis: "Zasady korzystania z Danaco Nexus: zakres usług, konto, plany i płatności, reklamacje i odpowiedzialność.",
-  wersja: WERSJA,
-  obowiazujeOd: OBOWIAZUJE_OD,
+  ...WERSJE.regulamin,
   sekcje: [
     {
       id: "postanowienia",
@@ -460,7 +466,7 @@ Wybór prawa polskiego nie pozbawia konsumenta ochrony wynikającej z bezwzględ
 
 Spory z Użytkownikiem niebędącym konsumentem rozstrzyga sąd właściwy dla siedziby Usługodawcy.
 
-Regulamin obowiązuje od ${OBOWIAZUJE_OD}, wersja ${WERSJA}.`,
+Regulamin obowiązuje od ${WERSJE.regulamin.obowiazujeOd}, wersja ${WERSJE.regulamin.wersja}.`,
     },
   ],
 };
@@ -468,8 +474,7 @@ Regulamin obowiązuje od ${OBOWIAZUJE_OD}, wersja ${WERSJA}.`,
 export const COOKIES: DokumentPrawny = {
   tytul: "Pliki cookie",
   opis: "Trzy ciasteczka niezbędne do działania usługi, wpisy pamięci przeglądarki, dwa zasobniki pamięci podręcznej, zero narzędzi śledzących.",
-  wersja: WERSJA,
-  obowiazujeOd: OBOWIAZUJE_OD,
+  ...WERSJE.cookies,
   sekcje: [
     {
       id: "czym-sa",
