@@ -8,7 +8,6 @@ import { ArrowRightIcon, DocumentIcon, LockIcon, PhoneIcon, ShieldIcon, WindowsI
 import {
   FILMY,
   GWARANCJE,
-  KARTY,
   KROKI,
   LICZBY,
   NAGRANIA,
@@ -20,7 +19,7 @@ import {
   ZDANIA_TOR_2,
   type FilmPromocyjny,
 } from "./tresc";
-import { DZIEDZINY, LICZBA_PROGRAMOW } from "../dane/narzedzia";
+import { DZIEDZINY } from "../dane/narzedzia";
 
 /** Polskie nazwy narzędzi z katalogu po identyfikatorze rejestru. */
 const NAZWY_NARZEDZI = new Map(
@@ -207,6 +206,14 @@ export function SekcjaKroki() {
   );
 }
 
+/** Barwy kart różnic — tokeny marki, po jednej na kartę. */
+const AKCENTY_ROZNIC = [
+  "var(--color-brand-iris)",
+  "var(--color-brand-sky)",
+  "var(--color-brand-apricot)",
+  "var(--color-brand-rose)",
+];
+
 /** „Czym to się różni” — odpowiedź na pytanie o przewagę nad zwykłym czatem z modelem. */
 export function SekcjaRoznice() {
   const [element, widoczne] = useWidocznosc<HTMLUListElement>();
@@ -218,21 +225,34 @@ export function SekcjaRoznice() {
         akapit="Rozmowa z czatem kończy się tekstem na ekranie. Praca w Nexusie kończy się plikiem, który wydrukujesz, wyślesz albo wrzucisz do księgowości."
         srodek
       />
-      <ul ref={element} className="mt-14 grid gap-4 md:grid-cols-2">
-        {ROZNICE.map(({ tytul, opis }, indeks) => (
-          <li
-            key={tytul}
-            className="landing-karta ui-ujawnij flex gap-4 p-6"
-            data-widoczny={widoczne ? "true" : "false"}
-            style={kaskada(indeks)}
-          >
-            <CheckIcon size={20} className="mt-1 shrink-0 text-accent" />
-            <div>
-              <h3 className="font-heading text-lg font-bold tracking-tight">{tytul}</h3>
+      {/* Cztery karty w jednym rzędzie na pełną szerokość pasma; każda w innej barwie marki,
+          która pod kursorem zapala obwódkę i poświatę karty. */}
+      <ul ref={element} className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {ROZNICE.map(({ tytul, opis }, indeks) => {
+          const akcent = AKCENTY_ROZNIC[indeks % AKCENTY_ROZNIC.length];
+          return (
+            <li
+              key={tytul}
+              className="landing-karta karta-akcji ui-ujawnij group flex flex-col p-6"
+              data-widoczny={widoczne ? "true" : "false"}
+              style={{ ...kaskada(indeks), "--akcent": akcent } as React.CSSProperties}
+            >
+              <div className="flex items-center justify-between">
+                <span
+                  className="karta-akcji-kropka karta-akcji-znak grid size-10 place-items-center rounded-full border"
+                  style={{ borderColor: akcent, color: akcent, background: `color-mix(in srgb, ${akcent} 12%, transparent)` }}
+                >
+                  <CheckIcon size={18} />
+                </span>
+                <span className="font-mono text-xs text-subtle" aria-hidden="true">
+                  {String(indeks + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <h3 className="karta-akcji-tytul mt-5 font-heading text-lg font-bold tracking-tight">{tytul}</h3>
               <p className="mt-2 leading-relaxed text-muted">{opis}</p>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
       <p className="mt-10 text-center text-sm text-muted">
         Sprawdzisz to na własnym dokumencie.{" "}
@@ -270,21 +290,35 @@ function Nagranie({ zrodlo, opis }: { zrodlo: string; opis: string }) {
 
 /** „Tak to wygląda w ruchu” — nagrania zachowań interfejsu z pakietu motion. */
 export function SekcjaRuch() {
+  const [siatka, widoczne] = useWidocznosc<HTMLDivElement>();
   return (
-    <Sekcja>
+    <Sekcja id="ruch">
       <Naglowek
         nad="W ruchu"
         tytul="Widać, co robi. I kiedy skończy."
         akapit="Nagrania z prawdziwego interfejsu: praca agenta, odpowiedź pisana na żywo, pliki upuszczone do rozmowy i paleta poleceń."
         srodek
       />
-      <div className="mt-14 grid gap-4 sm:grid-cols-2">
-        {NAGRANIA.map((nagranie) => (
-          <figure key={nagranie.plik} className="landing-karta p-5">
-            <Nagranie zrodlo={nagranie.plik} opis={`Nagranie: ${nagranie.tytul}`} />
-            <figcaption className="mt-4">
-              <h3 className="font-heading text-lg font-bold tracking-tight">{nagranie.tytul}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{nagranie.opis}</p>
+      <div ref={siatka} className="mt-14 grid gap-4 sm:grid-cols-2">
+        {NAGRANIA.map((nagranie, indeks) => (
+          <figure
+            key={nagranie.plik}
+            className="landing-karta karta-akcji ui-ujawnij p-5"
+            data-widoczny={widoczne ? "true" : "false"}
+            style={kaskada(indeks)}
+          >
+            {/* Kadr przycina nagranie, które pod kursorem lekko się przybliża. */}
+            <div className="ruch-kadr relative">
+              <Nagranie zrodlo={nagranie.plik} opis={`Nagranie: ${nagranie.tytul}`} />
+            </div>
+            <figcaption className="mt-4 flex gap-4">
+              <span className="pt-1 font-mono text-xs text-subtle" aria-hidden="true">
+                {String(indeks + 1).padStart(2, "0")}
+              </span>
+              <div>
+                <h3 className="karta-akcji-tytul font-heading text-lg font-bold tracking-tight">{nagranie.tytul}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{nagranie.opis}</p>
+              </div>
             </figcaption>
           </figure>
         ))}
@@ -293,55 +327,8 @@ export function SekcjaRuch() {
   );
 }
 
-/** Barwy legendy kart: Apricot znaczy życie, Sky pracę (tokeny marki, bez wartości własnych). */
-const BARWA_ZYCIE = "var(--color-brand-apricot)";
-const BARWA_PRACA = "var(--color-brand-sky)";
-
-/** Funkcje — siatka bento. Kropka Apricot oznacza życie, Sky pracę. */
-export function SekcjaFunkcje() {
-  const [siatka, widoczne] = useWidocznosc<HTMLDivElement>();
-  return (
-    <Sekcja id="funkcje" className="landing-tlo" style={tlo("szklo-kafle", 0.6)}>
-      <Naglowek
-        nad="Funkcje"
-        tytul="Do pracy i do życia. W jednej rozmowie."
-        akapit={`Nexus ma ${LICZBA_PROGRAMOW} programów serwera i sam dobiera te, których wymaga zadanie. Ty piszesz albo mówisz jednym zdaniem, co ma powstać.`}
-      />
-      <p className="mt-6 flex flex-wrap items-center gap-5 text-sm text-muted">
-        <span className="inline-flex items-center gap-2">
-          <span className="size-2.5 rounded-full" style={{ background: BARWA_ZYCIE }} /> Życie
-        </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="size-2.5 rounded-full" style={{ background: BARWA_PRACA }} /> Praca
-        </span>
-      </p>
-      <div ref={siatka} className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {KARTY.map((karta, indeks) => (
-          <article
-            key={karta.naglowek}
-            className={`landing-karta ui-ujawnij flex flex-col p-6 ${karta.szeroka ? "xl:col-span-2" : ""}`}
-            data-widoczny={widoczne ? "true" : "false"}
-            style={kaskada(indeks)}
-          >
-            {/* Kropka niesie całą informację o rodzaju karty, więc musi mieć nazwę dla
-              czytnika ekranu. Samo `aria-label` na `span` bez roli jest jednak zakazane
-              (ARIA in HTML) i narzędzia zgłaszają to jako błąd — rolę `img` atrybut ma
-              dozwoloną i dokładnie o to tu chodzi: znak graficzny z podpisem. */}
-            <span
-              role="img"
-              className="size-2.5 rounded-full"
-              style={{ background: karta.rodzaj === "zycie" ? BARWA_ZYCIE : BARWA_PRACA }}
-              aria-label={karta.rodzaj === "zycie" ? "Życie" : "Praca"}
-            />
-            <h3 className="mt-4 font-heading text-xl font-bold tracking-tight text-balance">{karta.naglowek}</h3>
-            <p className="mt-2.5 leading-relaxed text-muted">{karta.opis}</p>
-            <p className="mt-auto pt-5 font-mono text-xs text-subtle">{nazwyNarzedzi(karta.narzedzia)}</p>
-          </article>
-        ))}
-      </div>
-    </Sekcja>
-  );
-}
+/** Funkcje w grupach tematycznych: banery na przemian z kartą pracy (landing/SekcjaFunkcje.tsx). */
+export { SekcjaFunkcje } from "./SekcjaFunkcje";
 
 /** Kafel jednego filmu: plakat z zajawką w pętli, tytuł i zdanie opisu.
  *

@@ -4,12 +4,14 @@
 // do faktur i kartek. Spis pochodzi z rejestru backend/nexus/tools (frontend/scripts/narzedzia.py),
 // nagrania z pakietu motion/stany — nic tu nie jest przepisane ręcznie ani obiecane na wyrost.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DZIEDZINY, LICZBA_NARZEDZI, LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
 import { Naglowek, Sekcja } from "./sekcje";
-import { PrzejscieWidoku, useWidocznosc } from "../ruch";
+import { ograniczonyRuch, PrzejscieWidoku, useWidocznosc } from "../ruch";
+import { ChevronIcon, PauseIcon, PlayIcon } from "../components/icons";
+import "./akcja.css";
 import { tlo } from "./uzyj";
 
 /** Nagranie dziedziny: pierwsze narzędzie, dla którego pakiet ruchu ma ujęcie. */
@@ -19,12 +21,52 @@ function nagranieDziedziny(indeks: number) {
   return narzedzie ? nagranieNarzedzia(narzedzie.id) : null;
 }
 
+/**
+ * Treść dziedziny. Wybór odwiedzającego idzie przez `PrzejscieWidoku` (przejście widoku
+ * dokumentu), a zmiana samoczynna — zwykłym wejściem `ui-widok`: przejście dokumentu na moment
+ * zamraża całą stronę, a zegar przełącza dziedzinę także wtedy, gdy ktoś przewija obok.
+ */
+function WidokDziedziny({ klucz, automatycznie, children }: { klucz: string; automatycznie: boolean; children: ReactNode }) {
+  if (automatycznie) {
+    return (
+      <div key={klucz} className="ui-widok p-6 md:p-8">
+        {children}
+      </div>
+    );
+  }
+  return (
+    <PrzejscieWidoku klucz={klucz} className="p-6 md:p-8">
+      {children}
+    </PrzejscieWidoku>
+  );
+}
+
+/** Czas jednej dziedziny w automatycznym przełączaniu — ten sam dla zegara i paska postępu. */
+const CZAS_DZIEDZINY_MS = 9000;
+
+const odmiana = (liczba: number) => (liczba === 1 ? "narzędzie" : "narzędzi");
+
+const KLASA_PRZYCISKU =
+  "ui-nacisk zakres-strzalka flex items-center gap-1.5 rounded-full border border-line bg-app/70 px-3 py-1.5 text-xs text-muted backdrop-blur hover:text-fg";
+const KLASA_STRZALKI =
+  "ui-nacisk zakres-strzalka grid size-9 shrink-0 place-items-center rounded-full border border-line bg-app/60 text-fg hover:bg-hover";
+
 export function SekcjaNarzedzi() {
   const [wybrana, setWybrana] = useState(0);
+  const [automatycznie, setAutomatycznie] = useState(false);
   const [element, widoczne] = useWidocznosc<HTMLDivElement>({ ciagla: true });
   const wideo = useRef<HTMLVideoElement>(null);
+  const lista = useRef<HTMLDivElement>(null);
+  const zakladki = useRef<(HTMLButtonElement | null)[]>([]);
+  // Dziedziny przełączają się same, dopóki odwiedzający nie wybierze jednej — wtedy strona
+  // przestaje mu ją zabierać. Pod kursorem i przy fokusie przełączanie stoi, a przy
+  // ograniczonym ruchu nie rusza wcale. Przycisk „Wstrzymaj” to wymóg WCAG 2.2.2.
+  const [samo, setSamo] = useState(() => !ograniczonyRuch());
+  const [zawieszone, setZawieszone] = useState(false);
+  const biegnie = samo && widoczne && !zawieszone;
   const grupa = DZIEDZINY[wybrana];
   const zrodla = nagranieDziedziny(wybrana);
+  const liczba = DZIEDZINY.length;
 
   useEffect(() => {
     const film = wideo.current;
@@ -32,6 +74,47 @@ export function SekcjaNarzedzi() {
     if (widoczne) odtworz(film);
     else film.pause();
   }, [widoczne, wybrana]);
+
+  useEffect(() => {
+    if (!biegnie) return;
+    const zegar = window.setTimeout(() => {
+      setAutomatycznie(true);
+      setWybrana((obecna) => (obecna + 1) % liczba);
+    }, CZAS_DZIEDZINY_MS);
+    return () => window.clearTimeout(zegar);
+  }, [biegnie, wybrana, liczba]);
+
+  // Na wąskim ekranie zakładki stoją w poziomym pasku: wybrana ma być w nim widoczna.
+  // Przewijamy wyłącznie pasek w poziomie — `scrollIntoView` ruszyłby całą stroną.
+  useEffect(() => {
+    const pasek = lista.current;
+    const zakladka = zakladki.current[wybrana];
+    if (!pasek || !zakladka || pasek.scrollWidth <= pasek.clientWidth) return;
+    pasek.scrollTo({ left: zakladka.offsetLeft - 16, behavior: ograniczonyRuch() ? "auto" : "smooth" });
+  }, [wybrana]);
+
+  /** Wybór odwiedzającego: przełącza dziedzinę i wyłącza przełączanie automatyczne. */
+  const wybierz = (indeks: number, fokus = false) => {
+    const cel = (indeks + liczba) % liczba;
+    setAutomatycznie(false);
+    setWybrana(cel);
+    setSamo(false);
+    if (fokus) zakladki.current[cel]?.focus();
+  };
+
+  const klawisze = (zdarzenie: React.KeyboardEvent) => {
+    const ruch: Record<string, number> = {
+      ArrowDown: wybrana + 1,
+      ArrowRight: wybrana + 1,
+      ArrowUp: wybrana - 1,
+      ArrowLeft: wybrana - 1,
+      Home: 0,
+      End: liczba - 1,
+    };
+    if (!(zdarzenie.key in ruch)) return;
+    zdarzenie.preventDefault();
+    wybierz(ruch[zdarzenie.key], true);
+  };
 
   return (
     <Sekcja id="narzedzia" className="landing-tlo" style={tlo("aurora-mgla", 0.5)}>
@@ -41,37 +124,114 @@ export function SekcjaNarzedzi() {
         akapit={`Nexus ma ${LICZBA_NARZEDZI} narzędzi i możliwości w dziesięciu dziedzinach, a pracę na plikach wykonuje sam, ${LICZBA_PROGRAMOW} programami serwera. Projektuje grafikę od zera, prowadzi badanie ze źródłami, odpisuje na pocztę i pilnuje terminarza. Publikuje stronę pod adresem /s/nazwa-strony/ i sięga do plików na Twoim komputerze. Programy dobiera sam — Ty piszesz jednym zdaniem, co ma powstać.`}
       />
 
-      <div ref={element} className="mt-12 grid gap-8 lg:grid-cols-[22rem_1fr] lg:items-start">
-        <div role="tablist" aria-label="Dziedziny narzędzi" className="flex flex-wrap gap-2 lg:flex-col">
-          {DZIEDZINY.map((pozycja, indeks) => (
+      <div
+        ref={element}
+        className="mt-12"
+        style={{ "--zakres-czas": `${CZAS_DZIEDZINY_MS}ms` } as React.CSSProperties}
+        onMouseEnter={() => setZawieszone(true)}
+        onMouseLeave={() => setZawieszone(false)}
+        onFocus={() => setZawieszone(true)}
+        onBlur={(zdarzenie) => {
+          if (!zdarzenie.currentTarget.contains(zdarzenie.relatedTarget as Node | null)) setZawieszone(false);
+        }}
+      >
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <p className="inline-flex items-center gap-2.5 text-sm text-muted">
+            <span className="relative flex size-2.5" aria-hidden="true">
+              {biegnie && <span className="ruch-kropka absolute inset-0 rounded-full bg-accent" />}
+              <span className="relative size-2.5 rounded-full bg-accent" />
+            </span>
+            Wybierz dziedzinę — albo przełączaj strzałkami.
+          </p>
+          {samo ? (
             <button
-              key={pozycja.id}
               type="button"
-              role="tab"
-              id={`zakladka-${pozycja.id}`}
-              aria-selected={indeks === wybrana}
-              aria-controls={`panel-${pozycja.id}`}
-              onClick={() => setWybrana(indeks)}
-              className={`ui-nacisk rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors lg:w-full ${
-                indeks === wybrana
-                  ? "bg-raised text-fg shadow-[var(--shadow-floating)]"
-                  : "text-muted hover:bg-hover hover:text-fg"
-              }`}
+              onClick={() => setSamo(false)}
+              aria-label="Wstrzymaj automatyczne przełączanie dziedzin"
+              className={KLASA_PRZYCISKU}
             >
-              <span className="block">{pozycja.tytul}</span>
-              <span className="mt-0.5 block text-xs text-subtle">
-                {pozycja.narzedzia.length} {pozycja.narzedzia.length === 1 ? "narzędzie" : "narzędzi"}
-              </span>
+              <PauseIcon size={13} /> Wstrzymaj
             </button>
-          ))}
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSamo(true)}
+              aria-label="Włącz automatyczne przełączanie dziedzin"
+              className={KLASA_PRZYCISKU}
+            >
+              <PlayIcon size={13} /> Przełączaj samo
+            </button>
+          )}
         </div>
 
-        <div
-          role="tabpanel"
-          id={`panel-${grupa.id}`}
-          aria-labelledby={`zakladka-${grupa.id}`}
-          className="landing-karta overflow-hidden"
-        >
+        <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start lg:gap-8">
+          <div
+            ref={lista}
+            role="tablist"
+            aria-label="Dziedziny narzędzi"
+            onKeyDown={klawisze}
+            className="relative -mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
+          >
+            {DZIEDZINY.map((pozycja, indeks) => {
+              const aktywna = indeks === wybrana;
+              return (
+                <button
+                  key={pozycja.id}
+                  ref={(wezel) => {
+                    zakladki.current[indeks] = wezel;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`zakladka-${pozycja.id}`}
+                  aria-selected={aktywna}
+                  aria-controls={`panel-${pozycja.id}`}
+                  tabIndex={aktywna ? 0 : -1}
+                  onClick={() => wybierz(indeks)}
+                  className={`zakres-zakladka ui-nacisk group flex min-w-[12rem] shrink-0 snap-start items-center gap-3 overflow-hidden rounded-xl border px-4 py-3 text-left text-sm font-medium lg:w-full lg:min-w-0 ${
+                    aktywna
+                      ? "text-fg shadow-[var(--shadow-floating)]"
+                      : "border-transparent text-muted hover:border-line hover:bg-hover/60 hover:text-fg"
+                  }`}
+                >
+                  <span
+                    className={`font-mono text-xs ${aktywna ? "text-accent" : "text-subtle group-hover:text-accent"}`}
+                    aria-hidden="true"
+                  >
+                    {String(indeks + 1).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block">{pozycja.tytul}</span>
+                    <span className="mt-0.5 block text-xs text-subtle">
+                      {pozycja.narzedzia.length} {odmiana(pozycja.narzedzia.length)}
+                    </span>
+                  </span>
+                  <ChevronIcon
+                    size={16}
+                    aria-hidden="true"
+                    className={`shrink-0 transition-transform ${
+                      aktywna ? "text-accent" : "text-subtle opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100"
+                    }`}
+                  />
+                  {aktywna && (
+                    <span className="absolute inset-x-0 bottom-0 h-0.5 bg-line/60" aria-hidden="true">
+                      <span
+                        key={`${wybrana}-${biegnie}`}
+                        className="zakres-postep block h-full bg-accent"
+                        data-biegnie={biegnie ? "true" : "false"}
+                      />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="tabpanel"
+            id={`panel-${grupa.id}`}
+            aria-labelledby={`zakladka-${grupa.id}`}
+            className="landing-karta overflow-hidden"
+          >
           {zrodla && (
             <video
               ref={wideo}
@@ -87,14 +247,39 @@ export function SekcjaNarzedzi() {
               {zrodla.mp4 && <source src={zrodla.mp4} type="video/mp4" />}
             </video>
           )}
+          {/* Pasek przełączania pod nagraniem: strzałki, kropki postępu i numer dziedziny. */}
+          <div className="flex items-center gap-3 border-b border-line/60 px-4 py-3 md:px-6">
+            <button type="button" onClick={() => wybierz(wybrana - 1)} aria-label="Poprzednia dziedzina" className={KLASA_STRZALKI}>
+              <ChevronIcon size={16} className="rotate-180" aria-hidden="true" />
+            </button>
+            <div className="flex flex-1 flex-wrap items-center justify-center gap-1.5">
+              {DZIEDZINY.map((pozycja, indeks) => (
+                <button
+                  key={pozycja.id}
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={pozycja.tytul}
+                  title={pozycja.tytul}
+                  onClick={() => wybierz(indeks)}
+                  className={`zakres-kropka h-2 rounded-full ${indeks === wybrana ? "w-6 bg-accent" : "w-2 bg-line hover:bg-muted"}`}
+                />
+              ))}
+            </div>
+            <span className="hidden font-mono text-xs text-subtle sm:inline">
+              {wybrana + 1} / {liczba}
+            </span>
+            <button type="button" onClick={() => wybierz(wybrana + 1)} aria-label="Następna dziedzina" className={KLASA_STRZALKI}>
+              <ChevronIcon size={16} aria-hidden="true" />
+            </button>
+          </div>
           {/* Zmiana dziedziny to zmiana widoku; nagranie zostaje poza przejściem, bo ma
               własny cykl odtwarzania. */}
-          <PrzejscieWidoku klucz={grupa.id} className="p-6 md:p-8">
+          <WidokDziedziny klucz={grupa.id} automatycznie={automatycznie}>
             <h3 className="font-heading text-2xl font-bold tracking-tight">{grupa.tytul}</h3>
             <p className="mt-2 text-base leading-relaxed text-muted">{grupa.opis}</p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {grupa.narzedzia.map((narzedzie) => (
-                <li key={narzedzie.id} className="rounded-lg border border-line px-3.5 py-2.5">
+                <li key={narzedzie.id} className="rounded-lg border border-line px-3.5 py-2.5 transition-colors hover:border-accent/50 hover:bg-hover">
                   <span className="text-sm font-medium text-fg">{narzedzie.nazwa}</span>
                   {narzedzie.przyklad && (
                     <span className="mt-1 block text-xs text-subtle">„{narzedzie.przyklad}”</span>
@@ -114,7 +299,8 @@ export function SekcjaNarzedzi() {
               </a>{" "}
               i opisz zadanie własnymi słowami.
             </p>
-          </PrzejscieWidoku>
+          </WidokDziedziny>
+          </div>
         </div>
       </div>
     </Sekcja>
