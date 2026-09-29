@@ -531,7 +531,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
 
       {current ? (
         <>
-          <main className="@container/glowna flex min-h-0 min-w-0 flex-1 flex-col">
+          <section className="@container/glowna flex min-h-0 min-w-0 flex-1 flex-col" aria-label={`Projekt ${current}`}>
             <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
               {/* Pasek zaczyna się nazwą projektu: bez niej z samych zakładek nie było widać,
                 nad czym się pracuje, a nazwa stała wyłącznie w kolumnie obok. */}
@@ -659,7 +659,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
                 <SesjaKodu project={current} onRunFinished={refresh} openConversation={openConversation} />
               </div>
             )}
-          </main>
+          </section>
           {wide && (
             <aside
               className={`flex min-h-0 shrink-0 flex-col border-l border-line ${
@@ -714,7 +714,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
         // Wcześniej stała tu jedna linijka na środku pustki — moduł wyglądał na zepsuty
         // albo niegotowy. Tutaj jest to, co człowiek ma zrobić dalej, i to, czego może
         // się po module spodziewać.
-        <main className="grid flex-1 place-items-center p-6">
+        <section className="grid flex-1 place-items-center p-6" aria-label="Projekty programistyczne">
           <div className="w-full max-w-lg text-center">
             <CodeIcon size={36} className="mx-auto text-subtle" />
             <h2 className="mt-4 font-heading text-xl font-semibold text-fg">Projekty programistyczne</h2>
@@ -734,7 +734,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
               Możesz też sklonować publiczne repozytorium — adres podajesz w tym samym formularzu.
             </p>
           </div>
-        </main>
+        </section>
       )}
     </div>
   );
