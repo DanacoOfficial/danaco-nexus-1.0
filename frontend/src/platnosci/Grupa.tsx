@@ -8,7 +8,7 @@
 // przekazanie roli, rozwiązanie grupy) stoją pod trzema kropkami i pytają o potwierdzenie.
 // Odsyłacz zaproszenia (`#zaproszenie=…`) otwiera nad tym kartę przyjęcia zaproszenia. Token stoi we
 // fragmencie adresu, którego przeglądarka nie wysyła serwerowi (dziennik dostępu, nagłówek Referer);
-// odsyłacze wydane wcześniej (`?zaproszenie=…`) działają nadal przez okres ważności zaproszeń.
+// odsyłacze w starszej postaci (`?zaproszenie=…`) działają przez okres ważności zaproszeń.
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../api";

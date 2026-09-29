@@ -31,7 +31,7 @@ export const ADMINISTRATOR = {
   poczta: "support@danaco-nexus.pl",
   witryna: "https://danaco-nexus.pl",
   /** Siedziba, KRS, NIP i REGON — to samo zdanie co `zdanieRejestrowe()` w `sprzedawca.ts`.
-   * Sąd rejestrowy i kapitał zakładowy (art. 206 KSH) z odpisu aktualnego KRS, 29.09.2026. */
+   * Sąd rejestrowy i kapitał zakładowy (art. 206 KSH) z odpisu aktualnego KRS. */
   daneRejestrowe:
     "Siedziba: ul. Gen. J. Hallera 81, 43-400\u00a0Cieszyn. Spółka wpisana do rejestru przedsiębiorców " +
     "Krajowego Rejestru Sądowego prowadzonego przez Sąd Rejonowy w Bielsku-Białej, VIII Wydział Gospodarczy KRS, " +
