@@ -35,7 +35,7 @@ from nexus.platnosci.model import STATUS_PROBNA, Faktura, Plan, Subskrypcja
 from nexus.platnosci.plany import KATALOG_WG_KODU, PlanKatalogu, do_kupienia, synchronizuj_plany
 from nexus.platnosci.podpis import BladPodpisu, odczytaj_zdarzenie
 from nexus.platnosci.stany import KOMUNIKAT_SPRZEDAZ_WYLACZONA, stan_czlonka_grupy, stan_sprzedazy
-from nexus.platnosci.uprawnienia import limity_planu, limity_uzytkownika, opis_przestrzeni
+from nexus.platnosci.uprawnienia import limit_stron, limity_planu, limity_uzytkownika, opis_przestrzeni
 from nexus.platnosci.uslugi import (
     MIEJSC_MIN,
     faktura_do_zaplaty,
@@ -257,6 +257,8 @@ async def _cennik_json(request: Request) -> dict[str, Any]:
                 "skrzynki_poczty": pozycja.skrzynki_poczty,
                 "wersjonowanie": pozycja.wersjonowanie,
                 "synchronizacja": pozycja.synchronizacja,
+                # Ile stron wolno mieć opublikowanych naraz (NEXUS_STRONY_LIMITY); -1 — bez limitu.
+                "strony": limit_stron(pozycja.kod, False),
                 "probny": _probny_json(pozycja),
                 "limity": rekord.limity,
                 "cena_miesiac_gr": rekord.cena_miesiac_gr,

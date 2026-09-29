@@ -2743,8 +2743,9 @@ def test_petla_ponawiania_wylaczona_poza_produkcja(monkeypatch: pytest.MonkeyPat
     monkeypatch.delenv("NEXUS_PETLE_PRODUKCYJNE", raising=False)
     assert worker.petle_produkcyjne(Settings()) == ()
     monkeypatch.setenv("NEXUS_PETLE_PRODUKCYJNE", "1")
-    (petla,) = worker.petle_produkcyjne(Settings())
-    assert petla.nazwa == "ponawianie zdarzeń Stripe" and petla.krok is ponow_zdarzenia
+    petle = {petla.nazwa: petla for petla in worker.petle_produkcyjne(Settings())}
+    petla = petle["ponawianie zdarzeń Stripe"]
+    assert petla.krok is ponow_zdarzenia
     assert petla.co_sekund == 300
 
 
