@@ -1,0 +1,167 @@
+import { z } from 'zod';
+
+const hostname = z
+  .string()
+  .min(1)
+  .max(253)
+  .regex(/^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/, 'lowercase DNS name');
+
+const socketAddress = z
+  .string()
+  .regex(/^(\d{1,3}(\.\d{1,3}){3}|\[[0-9a-f:]+\]):\d{1,5}$/i, 'IPv4:port or [IPv6]:port');
+
+const absolutePath = z.string().startsWith('/');
+
+/** Name of a process environment variable that holds a secret; the plan never contains secret values. */
+const secretVariable = z.string().regex(/^[A-Z][A-Z0-9_]*$/);
+
+export const ListenerNames = [
+  'smtp',
+  'submission',
+  'submissions',
+  'imap',
+  'imaps',
+  'pop3',
+  'pop3s',
+  'managesieve',
+  'https',
+  'http',
+] as const;
+export type ListenerName = (typeof ListenerNames)[number];
+
+const domainSchema = z.object({
+  name: hostname,
+  /** `oidc` delegates bearer-token authentication of the domain's accounts to Nexus Accounts. */
+  directory: z.enum(['internal', 'oidc']).default('internal'),
+  reportAddress: z.email().optional(),
+  subAddressing: z.boolean().default(true),
+});
+
+const dkimKeySchema = z.object({
+  domain: hostname,
+  selector: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/),
+  algorithm: z.enum(['rsa-sha256', 'ed25519-sha256']),
+  privateKeyPath: absolutePath,
+});
+
+const systemAccountSchema = z.object({
+  name: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/),
+  domain: hostname,
+  role: z.enum(['user', 'admin']),
+  passwordVariable: secretVariable,
+});
+
+const throttleSchema = z.object({
+  perHour: z.number().int().positive(),
+  perDay: z.number().int().positive(),
+  newAccountPerDay: z.number().int().positive(),
+  /** Memory lookup list holding addresses of mailboxes created within the probation period. */
+  newAccountList: z.string().regex(/^[a-z][a-z0-9-]*$/),
+});
+
+export const PlanEnvironmentSchema = z.object({
+  hostname,
+  primaryDomain: hostname,
+  domains: z.array(domainSchema).min(1),
+  listeners: z.partialRecord(z.enum(ListenerNames), socketAddress),
+  certificate: z.object({ certificatePath: absolutePath, privateKeyPath: absolutePath }),
+  dkim: z.array(dkimKeySchema),
+  dnsResolver: z.discriminatedUnion('type', [
+    z.object({ type: z.literal('system') }),
+    z.object({
+      type: z.literal('custom'),
+      servers: z
+        .array(
+          z.object({
+            address: z.string().min(1),
+            port: z.number().int().min(1).max(65535),
+            protocol: z.enum(['udp', 'tcp', 'tls']),
+          }),
+        )
+        .min(1),
+    }),
+  ]),
+  /** `relay` sends every non-local message to a fixed host; development and test stacks relay to a sink. */
+  outbound: z.discriminatedUnion('mode', [
+    z.object({ mode: z.literal('mx'), ipLookup: z.enum(['v4Only', 'v6Only', 'v4ThenV6', 'v6ThenV4']) }),
+    z.object({
+      mode: z.literal('relay'),
+      host: z.string().min(1),
+      port: z.number().int().min(1).max(65535),
+      implicitTls: z.boolean(),
+      allowInvalidCerts: z.boolean(),
+    }),
+  ]),
+  antivirusMilter: z.object({ host: z.string().min(1), port: z.number().int().min(1).max(65535) }).nullable(),
+  webhook: z.object({ url: z.url(), signatureKeyVariable: secretVariable }).nullable(),
+  oidc: z
+    .object({
+      issuerUrl: z.url(),
+      audience: z.string().min(1),
+      scopes: z.array(z.string().min(1)).min(1),
+      usernameClaim: z.string().min(1),
+    })
+    .nullable(),
+  limits: z.object({
+    maxMessageSizeBytes: z.number().int().positive(),
+    maxRecipients: z.number().int().positive(),
+    futureReleaseMaxDays: z.number().int().min(1).max(365),
+    outbound: throttleSchema,
+  }),
+  spam: z.object({
+    greylistMinutes: z.number().int().min(0),
+    scoreSpam: z.number(),
+    scoreReject: z.number(),
+    updateRules: z.boolean(),
+  }),
+  systemAccounts: z.array(systemAccountSchema),
+  logDirectory: absolutePath,
+  logLevel: z.enum(['error', 'warn', 'info', 'debug', 'trace']),
+  /** Networks allowed to send PROXY protocol headers (reverse proxy in front of the listeners). */
+  proxyTrustedNetworks: z.array(z.string()).default([]),
+});
+
+export type PlanEnvironment = z.infer<typeof PlanEnvironmentSchema>;
+export type PlanEnvironmentInput = z.input<typeof PlanEnvironmentSchema>;
+
+export class PlanEnvironmentError extends Error {
+  constructor(readonly issues: string[]) {
+    super(`Invalid Stalwart plan environment:\n${issues.join('\n')}`);
+    this.name = 'PlanEnvironmentError';
+  }
+}
+
+/** Validates an environment definition and checks cross-field references the schema cannot express. */
+export function parsePlanEnvironment(input: unknown): PlanEnvironment {
+  const parsed = PlanEnvironmentSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new PlanEnvironmentError(
+      parsed.error.issues.map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`),
+    );
+  }
+  const env = parsed.data;
+  const issues: string[] = [];
+  const domainNames = new Set(env.domains.map((domain) => domain.name));
+  if (domainNames.size !== env.domains.length) issues.push('domains: duplicate domain name');
+  if (!domainNames.has(env.primaryDomain))
+    issues.push(`primaryDomain: ${env.primaryDomain} is not in domains`);
+  for (const key of env.dkim) {
+    if (!domainNames.has(key.domain))
+      issues.push(`dkim: ${key.selector} refers to unknown domain ${key.domain}`);
+  }
+  const selectors = new Set(env.dkim.map((key) => `${key.domain}/${key.selector}`));
+  if (selectors.size !== env.dkim.length) issues.push('dkim: duplicate selector within a domain');
+  for (const account of env.systemAccounts) {
+    if (!domainNames.has(account.domain)) {
+      issues.push(`systemAccounts: ${account.name} refers to unknown domain ${account.domain}`);
+    }
+  }
+  if (env.domains.some((domain) => domain.directory === 'oidc') && env.oidc === null) {
+    issues.push('oidc: required when any domain uses the oidc directory');
+  }
+  for (const required of ['smtp', 'submissions', 'imaps', 'https', 'http'] as const) {
+    if (!(required in env.listeners)) issues.push(`listeners: ${required} is required`);
+  }
+  if (issues.length > 0) throw new PlanEnvironmentError(issues);
+  return env;
+}
