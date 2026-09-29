@@ -41,12 +41,8 @@ const OPISY_GRUPY: Record<KredytyInfo["stan"], string> = {
   wyczerpany: "Wspólny dostęp grupy w tym okresie się wyczerpał. Nowe zadania ruszą po przedłużeniu.",
 };
 
-/** Świeże konto: przydział startowy przychodzi z pierwszym zadaniem, pasek jest jeszcze pusty. */
-const OPIS_STARTU = "Zacznij od pierwszego zadania — dostęp startowy włączy się przy pierwszym zleceniu.";
-
 function Pasek({ stan }: { stan: KredytyInfo }) {
   const opisy = stan.grupa ? OPISY_GRUPY : OPISY;
-  const opis = stan.start_dostepny ? OPIS_STARTU : opisy[stan.stan];
   const procent = Math.round(Math.min(1, Math.max(0, stan.zuzycie)) * 100);
   return (
     <div className="mt-4">
@@ -64,7 +60,7 @@ function Pasek({ stan }: { stan: KredytyInfo }) {
         />
       </div>
       <p className={`mt-2 text-sm ${BARWY[stan.stan].tekst}`} role={stan.stan === "w_porzadku" ? undefined : "status"}>
-        {opis}
+        {opisy[stan.stan]}
       </p>
     </div>
   );
