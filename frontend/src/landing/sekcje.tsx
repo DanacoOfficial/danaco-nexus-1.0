@@ -64,7 +64,7 @@ import type { CennikPubliczny } from "../platnosci/api";
 import { adresZakupu } from "../rejestracja";
 import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, tlo } from "./uzyj";
-import { kaskada, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
+import { kaskada, ograniczonyRuch, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { DrogaDanych } from "./DrogaDanych";
 import { Licznik } from "./Licznik";
@@ -226,12 +226,15 @@ export function SekcjaRoznice() {
 /** Nagranie z pakietu ruchu: gra tylko w polu widzenia, bez dźwięku, z opisem dla czytnika. */
 function Nagranie({ zrodlo, opis }: { zrodlo: string; opis: string }) {
   const [element, widoczne] = useWidocznosc<HTMLVideoElement>({ ciagla: true });
+  // Przy ograniczonym ruchu nagranie nie rusza samo: stoi pierwsza klatka, a sterowanie
+  // pozwala je puścić świadomie. Treść `main` rysuje się od nowa po zmianie przełącznika.
+  const bezRuchu = ograniczonyRuch();
   useEffect(() => {
     const film = element.current;
-    if (!film) return;
+    if (!film || bezRuchu) return;
     if (widoczne) void film.play().catch(() => undefined);
     else film.pause();
-  }, [widoczne, element]);
+  }, [widoczne, element, bezRuchu]);
   return (
     <video
       ref={element}
@@ -240,7 +243,8 @@ function Nagranie({ zrodlo, opis }: { zrodlo: string; opis: string }) {
       muted
       loop
       playsInline
-      preload="none"
+      controls={bezRuchu}
+      preload={bezRuchu ? "metadata" : "none"}
       aria-label={opis}
     />
   );
@@ -299,7 +303,9 @@ const METRYKA_FILMU = "60 s · lektor PL · napisy PL i EN";
 
 function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => void }) {
   const zajawka = useRef<HTMLVideoElement>(null);
-  useOdtwarzajWWidoku(zajawka);
+  // Zajawka w pętli to ruch dłuższy niż pięć sekund — przy ograniczonym ruchu stoi na plakacie.
+  const bezRuchu = ograniczonyRuch();
+  useOdtwarzajWWidoku(zajawka, [bezRuchu], bezRuchu);
   return (
     // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
     // przycinanie stoi piętro niżej, bo `overflow-hidden` na karcie uciąłby jej cień.
@@ -320,7 +326,7 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
             className="size-full object-cover transition-transform duration-(--duration-slow) ease-(--easing-standard) group-hover:scale-[1.04]"
             src={film.zajawka}
             poster={film.plakat}
-            autoPlay
+            autoPlay={!bezRuchu}
             muted
             loop
             playsInline

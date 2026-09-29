@@ -16,18 +16,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon, PauseIcon, PlayIcon } from "../components/icons";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
-import { useOdtwarzajWWidoku } from "../ruch";
+import { ograniczonyRuch, useOdtwarzajWWidoku } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { HeroMock } from "./HeroMock";
 
 const NAGRANIE = "/ruch/start/uruchomienie-komputer-ciemny";
-
-/** Czy system prosi o ograniczenie ruchu. */
-function ograniczonyRuch(): boolean {
-  return typeof window.matchMedia === "function"
-    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    : false;
-}
 
 export function ScenaHero() {
   const [bezRuchu, setBezRuchu] = useState(true);
