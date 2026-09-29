@@ -5,8 +5,8 @@
 | **Zakres** | `backend/nexus/platnosci/`, `backend/nexus/api/modules/platnosci.py`, `backend/tests/test_platnosci.py`, `backend/tests/test_kredyty.py`, `frontend/src/platnosci/`, `frontend/src/portal/strony/Cennik.tsx`, sekcja `NEXUS_PLATNOSCI_*` w `.env.example` |
 | **Treść wiążąca cennika** | `backend/nexus/platnosci/plany.py` (katalog planów) — jedyne źródło nazw, zakresów, przydziałów kredytów i limitów |
 | **Kredyty** | `docs/platnosci/KREDYTY.md` — przelicznik, przydziały i zasady naliczania |
-| **Status** | Gotowe do konfiguracji. Wszystkie trzy plany są płatne; najniższy zaczyna się 7-dniowym okresem próbnym z podaniem karty. Sprzedaż rusza po założeniu produktów i cen planów w panelu Stripe oraz uzupełnieniu zmiennych środowiskowych. Pakiety kredytów wycofano 28.09.2026: dostęp przedłuża się wyłącznie kwotami z cennika (20, 50, 100, 150 albo 200 zł), bez gotowej ceny w Stripe. |
-| **Data** | 2026-09-28 |
+| **Status** | Sprzedaż włączona na produkcji. Publiczny cennik produkcji (`GET /api/platnosci/cennik`, wydanie 20260929-012813-3dc4001, odczyt 29.09.2026) podaje `sprzedaz_aktywna: true` i wszystkie trzy plany do kupienia w rozliczeniu miesięcznym; rozliczenia rocznego nie ma (brak cen `:rok` w środowisku). Kwoty z `NEXUS_PLATNOSCI_KWOTY` produkcji: Osobisty 89 zł (7 dni próbnych, karta podawana od razu), Pro 249 zł, Grupa 249 zł i 49 zł za każdego użytkownika (co najmniej 2). Pakiety kredytów wycofano 28.09.2026: dostęp przedłuża się wyłącznie kwotami z cennika (20, 50, 100, 150 albo 200 zł), bez gotowej ceny w Stripe. Otwarte: pierwszy zakup kontrolny na produkcji (S16, wykonuje właściciel), ponawianie zdarzeń Stripe z błędem (Z08/Z22 — działa dopiero z `NEXUS_PETLE_PRODUKCYJNE=1` w konfiguracji produkcji, krok operatora), unieważnienie starego sekretu webhooka w panelu Stripe (D45) i status VAT sprzedawcy (od 29.09.2026 cennik mówi „Ceny końcowe”, bez „z VAT”). |
+| **Data** | 2026-09-29 |
 
 ## Spis treści
 
@@ -23,6 +23,7 @@
 11. [Zasady bezpieczeństwa przyjęte w module](#11-zasady-bezpieczeństwa-przyjęte-w-module)
 12. [Plan Grupa: miejsca, wspólny zakres pracy, przekazanie roli](#12-plan-grupa-miejsca-wspólny-zakres-pracy-przekazanie-roli)
 13. [Zaproszenia do Grupy: odsyłacz, podgląd i przyjęcie](#13-zaproszenia-do-grupy-odsyłacz-podgląd-i-przyjęcie)
+14. [Wiążące fakty o planach i spójność oferty](#14-wiążące-fakty-o-planach-i-spójność-oferty)
 
 ## 1. Decyzja: bez biblioteki `stripe`
 
@@ -128,10 +129,10 @@ tym samym, po którym rozdzielone są rozmowy, pliki i kredyty — nie loginem i
 
 Zakres planu opisuje wyłącznie to, co jest w kodzie. Katalog nie zapowiada funkcji spoza
 rejestru narzędzi (`backend/nexus/tools/`) ani nie sprzedaje limitów, których nikt nie
-egzekwuje — liczby zadań równoległych ani automatyzacji (rozdz. 9). Jedyna liczba planu
-naprawdę egzekwowana to przydział kredytów (`kredyty_okresowo`) i tylko ona jest
-pokazywana w cenniku; plany Pro i Grupa mają poza tym zdanie o zawartości planu niższego
-oraz zapowiedź, że zakres ponad niego zostanie podany przy starcie sprzedaży.
+egzekwuje — automatyzacji (rozdz. 9). Egzekwowane są przydział kredytów, liczba zadań naraz
+i przestrzeń konta; cennik podaje zadania naraz i przestrzeń, a zakres pracy opisuje słowami
+(`opisZakresuPracy`), bez liczby kredytów. Zgodność liczb między powierzchniami pilnuje lista
+wiążących faktów (rozdz. 14).
 
 Ścieżka od kliknięcia do zakupu i po zakupie:
 
@@ -429,7 +430,7 @@ export { module } from "../../platnosci";
 Adresy powrotu ze Stripe wskazują na `/m/platnosci`, czyli na ten właśnie moduł, więc
 ścieżka zakupu jest domknięta po stronie interfejsu. Stripe jest już skonfigurowany:
 `GET /api/platnosci/cennik` na produkcji odpowiada `"sprzedaz_aktywna": true`
-(stan na 21.09.2026).
+(pierwszy odczyt 21.09.2026, ostatni 29.09.2026 po wydaniu 20260929-012813-3dc4001).
 
 ## 11. Zasady bezpieczeństwa przyjęte w module
 
@@ -524,9 +525,13 @@ Do 28.09.2026 zaproszenia nie dało się przyjąć. API wydawało odsyłacz
 (`POST /api/grupa/przyjmij`) nie wołał żaden ekran.
 
 **Odsyłacz.** Powstaje w jednym miejscu: `platnosci/grupy.py:odsylacz_zaproszenia(token, adres_bazowy="")`.
-Bez adresu bazowego zwraca ścieżkę `/m/platnosci?zaproszenie=<token>` (moduł Płatności, sekcja
+Bez adresu bazowego zwraca ścieżkę `/m/platnosci#zaproszenie=<token>` (moduł Płatności, sekcja
 Grupa) — taką oddaje `POST /api/grupa/zaproszenia` w polu `odsylacz`, a interfejs zapraszającego
-dokleja do niej adres witryny. Wiadomość e-mail z zaproszeniem (`zaproszenie-do-grupy`,
+dokleja do niej adres witryny. Token stoi we fragmencie adresu (Z72): przeglądarka nie wysyła
+fragmentu serwerowi, więc token nie trafia do dziennika dostępu bramy ani do nagłówka Referer.
+Interfejs (`Grupa.tsx:tokenZaproszenia`) czyta go z fragmentu, a z odsyłaczy wydanych wcześniej —
+z zapytania (`?zaproszenie=`), i po przyjęciu albo zamknięciu karty zdejmuje go z adresu.
+Wiadomość e-mail z zaproszeniem (`zaproszenie-do-grupy`,
 `api/modules/grupy.py`) woła tę samą funkcję z adresem bazowym portalu i dostaje adres pełny;
 dla osoby bez konta mówi, żeby założyła je w portalu na adres z zaproszenia. Nazwę parametru trzymają stałe
 `PARAMETR_ZAPROSZENIA` w `platnosci/grupy.py` i w `frontend/src/platnosci/api.ts`.
@@ -536,7 +541,7 @@ dla osoby bez konta mówi, żeby założyła je w portalu na adres z zaproszenia
 | Krok | Miejsce | Co się dzieje |
 |---|---|---|
 | 1 | `Grupa.tsx`, założyciel | `POST /api/grupa/zaproszenia` zwraca odsyłacz do przekazania osobie zapraszanej |
-| 2 | przeglądarka zaproszonego | Otwiera `/m/platnosci?zaproszenie=…`; bez sesji widzi ekran logowania pod tym samym adresem |
+| 2 | przeglądarka zaproszonego | Otwiera `/m/platnosci#zaproszenie=…`; bez sesji widzi ekran logowania pod tym samym adresem |
 | 3 | `Grupa.tsx`, karta zaproszenia | `POST /api/grupa/podglad` zwraca grupę, założyciela i termin ważności albo powód odmowy |
 | 4 | przycisk „Przyjmij zaproszenie” | `POST /api/grupa/przyjmij`: konto wchodzi do grupy, token znika z adresu, sekcja pokazuje grupę i potwierdzenie, a strona przeładowuje pasek dostępu i limity planu |
 
@@ -565,10 +570,11 @@ z adresu, a zaproszenie zostaje ważne — ten sam odsyłacz działa ponownie.
 
 **Zgodność.** Odsyłacze wydane wcześniej (`/portal/grupa?zaproszenie=…`, ważne do
 `WAZNOSC_ZAPROSZENIA_DNI` dni) przekierowuje interfejs: `shell/route.ts:przeniesienie` podmienia
-adres na `/m/platnosci?zaproszenie=…` w `App.tsx:currentLocation`, przed wyborem ekranu i bez
+adres na `/m/platnosci#zaproszenie=…` w `App.tsx:currentLocation`, przed wyborem ekranu i bez
 przeładowania. Działa to także wtedy, gdy powłokę podaje service worker z pamięci podręcznej.
 Serwer odpowiada na stary adres powłoką aplikacji z kodem 404 (adresu nie ma w mapie portalu),
-a przekierowanie wykonuje skrypt strony.
+a przekierowanie wykonuje skrypt strony. Odsyłacze w postaci `/m/platnosci?zaproszenie=…`
+(sprzed Z72) działają bez przekierowania — sekcja Grupa czyta token także z zapytania.
 
 **Poza zakresem.** Zaproszony bez konta: ekran logowania aplikacji nie prowadzi do rejestracji,
 a rejestracja w portalu (`/portal/konto`) nie wraca pod odsyłacz. Konto zakłada się w portalu
@@ -579,3 +585,56 @@ wygasłe zaproszenie, miejsca przy przyjęciu, droga przez API od odsyłacza do 
 `frontend/src/platnosci/grupa.test.tsx` (karta, przyjęcie, zdjęcie tokenu z adresu, komunikaty
 odmowy), `frontend/src/__tests__/zaproszenie-grupy.test.tsx` (przekierowanie z portalu, logowanie
 w miejscu i przez `?next=`), `frontend/src/__tests__/route.test.ts` (`przeniesienie`).
+
+## 14. Wiążące fakty o planach i spójność oferty
+
+Liczby planów trafiają na wiele powierzchni: cennik (z serwera), stronę produktu, portal
+z regulaminem i artykułami, aplikację i wiadomości. Część z nich jest wpisana w tekst na stałe,
+więc zmiana w katalogu nie przenosi się sama — każda zmiana cennika z 28.09.2026 zostawiała
+którąś powierzchnię w tyle. Lista wiążących faktów (`backend/nexus/platnosci/fakty.py`) nie
+wpisuje liczb drugi raz, tylko wylicza je z miejsc, które je egzekwują:
+
+| Fakt | Źródło |
+|---|---|
+| nazwy planów, zadania naraz, przestrzeń, zakres pracy (krotność względem planu Osobisty), okres próbny i jego przestrzeń, adresy @nexus.mail.pl, wersje plików, synchronizacja | katalog `plany.py` |
+| najmniejsza liczba użytkowników Grupy | `uslugi.MIEJSC_MIN` (test pilnuje, żeby `powiadomienia.MIEJSC_MIN` była taka sama) |
+| kwoty przedłużenia dostępu | `kredyty.KWOTY_DOLADOWANIA_GR` |
+| konto bez opłaconego planu | `uprawnienia.limity_planu` |
+| czas życia konta próbnego | `api/auth.GOSC_DNI` |
+| limit pliku, czas zadania | konfiguracja (`NEXUS_UPLOAD_LIMIT_MB`, `NEXUS_RUN_TIMEOUT_MINUTES`, `NEXUS_RUN_TIMEOUT_RESEARCH_MINUTES`) |
+| ceny | środowisko (`NEXUS_PLATNOSCI_KWOTY`) przez `GET /api/platnosci/cennik` |
+
+Wersja do czytania: [`FAKTY.md`](FAKTY.md), generowana poleceniem
+`python -m nexus.platnosci.fakty --zapisz` (katalog `backend/`); test sprawdza, czy jest aktualna.
+
+**Kontrola tekstów.** `backend/tests/test_spojnosc_oferty.py` (bramka wydań) sprawdza **fakty,
+nie brzmienie**. W zdaniach powierzchni szuka liczb z ich znaczeniem — przestrzeni i limitu
+pliku, zadań naraz, dni próbnych i planu, który je ma, czasu życia konta próbnego, krotności
+zakresu, kwot przedłużenia, najmniejszej liczby użytkowników Grupy, adresów e-mail, czasu
+zadania, liczby i nazw planów — i porównuje je z listą. Zdanie przepisane innymi słowami
+przechodzi, zdanie z inną liczbą — nie. Sztuczna zmiana katalogu w teście (przestrzeń, zadania
+naraz, przydział kredytów, dni próbne, kwoty) kończy się błędem, a `GET /api/platnosci/cennik`
+musi podawać te same fakty co lista. Powierzchnie: `frontend/src/landing`, `seo.ts`,
+`frontend/src/portal` (z regulaminem), `docs/portal/tresci-{blog,wiedza,startowe}`, ekrany
+aplikacji (`platnosci`, `shell`, `demo`, `components`, `modules`, `ui`, `stany.py`), szablony
+poczty (`.txt`, tematy, zajawki i przykłady z `wiadomosci.json`) oraz zdania katalogu, które idą
+przez cennik. Pomijane: testy, pliki generowane, projekt dokumentów 1.4, panel administratora.
+
+**Znane rozbieżności.** Rozbieżność czekająca na decyzję stoi w `fakty.ZNANE` z powodem —
+raport ją pokazuje, ale nie zatrzymuje wydania; test wymaga usunięcia wpisu, gdy rozbieżność
+zniknie. Stan na 29.09.2026: limit czasu zadania na stronie produktu (decyzja D07) i „kwota
+wskazana przez Użytkownika” w regulaminie 1.3 (projekt 1.4 czeka na radcę).
+
+**Z cenami instalacji.** Ceny i przydziały działającej instalacji porównuje wiersz poleceń:
+
+```bash
+curl -s https://danaco-nexus.pl/api/platnosci/cennik > cennik.json
+cd backend && python -m nexus.platnosci.fakty --sprawdz --cennik ../cennik.json
+```
+
+„KATALOG ≠ CENNIK” oznacza rozjazd repozytorium z instalacją, „BŁĄD” — tekst niezgodny z faktami
+(z cenami: także „89 zł miesięcznie” czy „49 zł za osobę” wobec cennika).
+
+**Granice.** Witryna (osobne repozytorium) — bramka SEO Z25. Zdania katalogu z liczebnikami
+(„Cztery zadania naraz”, „Pięciokrotnie większy zakres pracy”) zostają w `plany.py` (decyzja
+właściciela: bez zmian w tym pliku); kontrola sprawdza je wobec liczb katalogu.
