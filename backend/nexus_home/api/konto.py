@@ -17,12 +17,13 @@ from sqlalchemy import select
 
 from nexus.api.auth import COOKIE_NAME as COOKIE_ADMINISTRATORA
 from nexus.api.auth import LoginThrottle, require_admin, token_hash
+from nexus.api.auth import _ciasteczko_sesji as ciasteczko_aplikacji
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Database, UserSession, utcnow
 from nexus.models.portal import RODZAJE, PortalContent, PortalMessage, PortalUser
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus.portal import formaty_poczty as formaty
-from nexus.portal import kanaly, konta, logowania, poczta_portalu, repozytorium, tresc
+from nexus.portal import kanaly, konta, logowania, poczta_portalu, repozytorium, tresc, zgody
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
 from nexus.portal.ustawienia import PortalSettings, portal_settings
 from nexus.usuwanie_konta import usun_dane_konta
@@ -92,6 +93,10 @@ class Rejestracja(BaseModel):
     password: str = Field(max_length=konta.MAX_HASLO)
     name: str = Field("", max_length=120)
     company: str = Field("", max_length=200)
+    # Zaznaczone pole „Akceptuję regulamin” — wymagane, gdy włączono NEXUS_PORTAL_ZGODA_REGULAMINU.
+    akceptacja_regulaminu: bool = False
+    # Adres, do którego wraca klient po rejestracji (np. /m/platnosci?plan=pro) — tylko ścieżka witryny.
+    next: str = Field("", max_length=500)
 
 
 class Logowanie(BaseModel):
@@ -551,6 +556,11 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
             status.HTTP_403_FORBIDDEN,
             "Rejestracja jest wyłączona. Napisz do nas przez formularz kontaktowy, aby dostać dostęp.",
         )
+    # Brak akceptacji regulaminu to niewypełnione pole, nie nieudana próba — nie liczy się do limitu.
+    try:
+        zgody.sprawdz(portal, payload.akceptacja_regulaminu)
+    except zgody.BrakAkceptacji as error:
+        raise _blad(error) from error
     licznik = _limit(request, "rejestracja", portal.login_attempts)
     adres_ip = konta.adres_klienta(request)
     _sprawdz_limit(licznik, adres_ip)
@@ -562,13 +572,22 @@ async def rejestracja(payload: Rejestracja, request: Request, response: Response
         except konta.BladKonta as error:
             licznik.failure(adres_ip)
             raise _blad(error) from error
+        if payload.akceptacja_regulaminu:
+            await zgody.zapisz(session, user.id, "rejestracja")
         token, czas = await konta.zaloz_sesje(session, user, request, portal.session_days)
+        token_aplikacji, czas_aplikacji = await konta.zaloz_sesje_aplikacji(
+            session, user, request, settings.session_days
+        )
         potwierdzenie = await konta.token_potwierdzenia(session, user)
         adres_pocztowy = user.email
         imie = formaty.imie(user.name)
         konto_id = user.id
         dane = konta.profil(user)
     konta.ustaw_ciasteczko(response, token, czas, settings)
+    # Ciasteczko aplikacji tym samym kodem co logowanie (nazwa, domena, flagi) — zastępuje też
+    # ciasteczko konta próbnego, jeśli gość zakłada konto z tej samej przeglądarki.
+    ciasteczko_aplikacji(response, settings, token_aplikacji, czas_aplikacji)
+    dane["dalej"] = konta.bezpieczny_adres(payload.next)
     await logowania.po_rejestracji(_baza(request), konto_id, request)
     # Odsyłacz wychodzi zawsze. Bez skonfigurowanej wysyłki trafia do dziennika, a konto i tak
     # działa – niepotwierdzony adres jest stanem widocznym w profilu, nie blokadą.
@@ -869,6 +888,8 @@ async def stan_portalu(request: Request) -> dict[str, Any]:
         "registration_open": portal.registration_open,
         "admin": administrator,
         "poczta_dziala": poczta_dziala,
+        # Czy formularz rejestracji ma pole akceptacji regulaminu i jakie jest jego brzmienie.
+        "zgoda_regulaminu": zgody.opis(portal),
     }
 
 
