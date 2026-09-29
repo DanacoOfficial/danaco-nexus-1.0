@@ -83,10 +83,11 @@ export function SekcjaNarzedzi() {
   const zrodla = nagranieDziedziny(wybrana);
   const liczba = DZIEDZINY.length;
 
+  // Nagranie dziedziny gra w pętli, więc przy ograniczonym ruchu stoi na pierwszej klatce.
   useEffect(() => {
     const film = wideo.current;
     if (!film) return;
-    if (widoczne) odtworz(film);
+    if (widoczne && !ograniczonyRuch()) odtworz(film);
     else film.pause();
   }, [widoczne, wybrana]);
 
