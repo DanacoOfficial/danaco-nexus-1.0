@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type SVGProps } from "react";
 import { ChevronIcon, DownloadIcon, FileIcon, PlusIcon, RefreshIcon, TrashIcon } from "../../components/icons";
 import { MoreIcon } from "../../shell/icons";
-import { Menu } from "../../ui";
+import { Button, Menu, Sheet } from "../../ui";
 import { formatSize } from "../../runState";
 import type { ModulePageProps, NexusModule } from "../registry";
 import {
@@ -64,19 +64,23 @@ function FolderIcon({ size = 16, ...props }: SVGProps<SVGSVGElement> & { size?: 
 }
 
 const errorText = (reason: unknown) => (reason instanceof Error ? reason.message : String(reason));
-const WIDE = "(min-width: 1024px)";
+/** Szerokość okna roboczego modułu, w którym mieszczą się kolumny (nie okna przeglądarki). */
+const SZEROKO = 896; // 56 rem: projekty + podgląd + panel sesji obok siebie
+const PODZIAL_MIN = 1088; // 68 rem: dwie połówki sesji po co najmniej 320 px
 
-/** Szeroki ekran: sesja kodu w stałym panelu obok; wąski – w osobnej zakładce. */
-function useWide(): boolean {
-  const [wide, setWide] = useState(() => window.matchMedia?.(WIDE).matches ?? true);
+/** Szerokość elementu (ResizeObserver); bez obserwatora przyjmuje szeroki układ. */
+function useSzerokosc(): [(element: HTMLElement | null) => void, number] {
+  const [szerokosc, setSzerokosc] = useState(1280);
+  const [element, setElement] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    const media = window.matchMedia?.(WIDE);
-    if (!media) return;
-    const update = () => setWide(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return wide;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const zmierz = () => setSzerokosc(element.getBoundingClientRect().width || 1280);
+    zmierz();
+    const obserwator = new ResizeObserver(zmierz);
+    obserwator.observe(element);
+    return () => obserwator.disconnect();
+  }, [element]);
+  return [setElement, szerokosc];
 }
 
 // --- podgląd pliku i różnic --------------------------------------------------------------------
@@ -85,8 +89,8 @@ function CodeView({ preview, project }: { preview: FilePreview; project: string 
   const highlighted = useMemo(() => highlightCode(preview.text, preview.path), [preview]);
   const lines = useMemo(() => preview.text.split("\n").length, [preview.text]);
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-2 border-b border-line px-3 py-2 text-sm">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 items-center gap-2 border-b border-line px-3 py-2 text-sm">
         <span className="min-w-0 flex-1 truncate font-mono text-xs">{preview.path}</span>
         <span className="text-xs text-muted">
           {formatSize(preview.size)}
@@ -104,11 +108,11 @@ function CodeView({ preview, project }: { preview: FilePreview; project: string 
       {preview.binary ? (
         <p className="p-4 text-sm text-muted">Plik binarny – podgląd niedostępny, można go pobrać.</p>
       ) : (
-        <div className="kod-code flex min-h-0 flex-1 overflow-auto">
+        <div className="kod-code flex min-h-0 min-w-0 flex-1 overflow-auto">
           <pre className="sticky left-0 shrink-0 border-r border-line bg-app px-2 py-3 text-right text-muted select-none">
             {Array.from({ length: lines }, (_, index) => index + 1).join("\n")}
           </pre>
-          <pre className="flex-1 px-3 py-3">
+          <pre className="min-w-0 flex-1 px-3 py-3">
             <code dangerouslySetInnerHTML={{ __html: highlighted.html }} />
           </pre>
         </div>
@@ -392,8 +396,14 @@ export function KodPage({ openConversation }: ModulePageProps) {
   const [file, setFile] = useState<FilePreview | null>(null);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
-  const wide = useWide();
-  const [podzial, setPodzial] = useState(false);
+  const [korzen, szerokoscModulu] = useSzerokosc();
+  const wide = szerokoscModulu >= SZEROKO;
+  const mozeDzielic = szerokoscModulu >= PODZIAL_MIN;
+  const [podzialWlaczony, setPodzial] = useState(false);
+  const podzial = podzialWlaczony && mozeDzielic;
+  const [sesjaA, setSesjaA] = useState<string | null>(null);
+  const [sesjaB, setSesjaB] = useState<string | null>(null);
+  const [szuflada, setSzuflada] = useState(false);
 
   const loadProjects = useCallback(async () => {
     try {
@@ -469,7 +479,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
   const activeTab: Tab = wide && tab === "sesja" ? "pliki" : tab;
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col lg:flex-row">
+    <div ref={korzen} className="flex h-full min-h-0 w-full flex-col lg:flex-row">
       <aside className="shrink-0 border-b border-line p-3 lg:w-60 lg:overflow-y-auto lg:border-r lg:border-b-0">
         {/* „Projekty”, nie „Kod”: nazwa modułu stoi już w pasku obok, a ta kolumna
           zawiera wyłącznie listę projektów. Dwa razy to samo słowo na sąsiadujących
@@ -521,7 +531,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
 
       {current ? (
         <>
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <main className="@container/glowna flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
               {/* Pasek zaczyna się nazwą projektu: bez niej z samych zakładek nie było widać,
                 nad czym się pracuje, a nazwa stała wyłącznie w kolumnie obok. */}
@@ -601,10 +611,30 @@ export function KodPage({ openConversation }: ModulePageProps) {
               </p>
             )}
             {activeTab === "pliki" && (
-              <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-                <div className="max-h-64 shrink-0 overflow-hidden border-b border-line md:flex md:max-h-none md:w-64 md:flex-col md:border-r md:border-b-0">
+              <div className="flex min-h-0 flex-1 flex-col @2xl/glowna:flex-row">
+                {/* Drzewo stoi obok podglądu tylko wtedy, gdy kolumna jest dość szeroka;
+                    w węższej zwija się do szuflady otwieranej przyciskiem. */}
+                <div className="hidden shrink-0 overflow-hidden border-r border-line @2xl/glowna:flex @2xl/glowna:w-64 @2xl/glowna:flex-col">
                   <Tree key={current} project={current} version={version} selected={file?.path ?? ""} onSelect={(path) => void openFile(path)} />
                 </div>
+                <div className="flex items-center border-b border-line px-3 py-1.5 @2xl/glowna:hidden">
+                  <Button size="sm" variant="secondary" onClick={() => setSzuflada(true)} aria-haspopup="dialog">
+                    Drzewo plików
+                  </Button>
+                </div>
+                <Sheet open={szuflada} onOpenChange={setSzuflada} title="Pliki projektu" side="left">
+                  {szuflada && (
+                    <Tree
+                      project={current}
+                      version={version}
+                      selected={file?.path ?? ""}
+                      onSelect={(path) => {
+                        setSzuflada(false);
+                        void openFile(path);
+                      }}
+                    />
+                  )}
+                </Sheet>
                 {file ? (
                   <CodeView preview={file} project={current} />
                 ) : (
@@ -632,25 +662,35 @@ export function KodPage({ openConversation }: ModulePageProps) {
           </main>
           {wide && (
             <aside
-              className={`flex min-h-0 shrink-0 flex-col border-l border-line ${podzial ? "w-[44rem]" : "w-[26rem]"}`}
+              className={`flex min-h-0 shrink-0 flex-col border-l border-line ${
+                podzial ? "w-[55%] max-w-[60rem] min-w-[40rem]" : "w-[30%] max-w-[28rem] min-w-80"
+              }`}
               aria-label="Sesja kodu"
             >
               <div className="flex items-center gap-1 border-b border-line px-2 py-1">
                 <span className="text-xs font-medium text-muted">Sesja</span>
                 {/* Dwie sesje obok siebie: jedna pisze kod, druga sprawdza albo pracuje
                     nad innym wątkiem. Bez tego trzeba było czekać na zakończenie jednej. */}
-                <button
-                  type="button"
-                  onClick={() => setPodzial((stan) => !stan)}
-                  className="ml-auto rounded-lg px-2 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-fg"
-                  aria-pressed={podzial}
-                >
-                  {podzial ? "Jedna sesja" : "Podziel okno"}
-                </button>
+                {mozeDzielic && (
+                  <button
+                    type="button"
+                    onClick={() => setPodzial((stan) => !stan)}
+                    className="ml-auto rounded-lg px-2 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-fg"
+                    aria-pressed={podzial}
+                  >
+                    {podzial ? "Jedna sesja" : "Podziel okno"}
+                  </button>
+                )}
               </div>
               <div className="flex min-h-0 flex-1">
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                  <SesjaKodu project={current} onRunFinished={refresh} openConversation={openConversation} />
+                  <SesjaKodu
+                    project={current}
+                    onRunFinished={refresh}
+                    openConversation={openConversation}
+                    wykluczone={sesjaB ? [sesjaB] : []}
+                    onZmianaSesji={setSesjaA}
+                  />
                 </div>
                 {podzial && (
                   <div className="flex min-h-0 min-w-0 flex-1 flex-col border-l border-line">
@@ -659,6 +699,9 @@ export function KodPage({ openConversation }: ModulePageProps) {
                       project={current}
                       onRunFinished={refresh}
                       openConversation={openConversation}
+                      startOd="nowa"
+                      wykluczone={sesjaA ? [sesjaA] : []}
+                      onZmianaSesji={setSesjaB}
                     />
                   </div>
                 )}

@@ -30,10 +30,19 @@ export function SesjaKodu({
   project,
   onRunFinished,
   openConversation,
+  startOd = "ostatnia",
+  wykluczone = [],
+  onZmianaSesji,
 }: {
   project: string;
   onRunFinished: () => void;
   openConversation: (id: string) => void;
+  /** „ostatnia” – otwiera najnowszą sesję projektu; „nowa” – zaczyna od pustej sesji (druga połówka podziału). */
+  startOd?: "ostatnia" | "nowa";
+  /** Sesje otwarte w drugiej połówce: nie są oferowane na liście wyboru i nie są wybierane na starcie. */
+  wykluczone?: string[];
+  /** Powiadomienie o zmianie otwartej sesji (null – jeszcze nie założona). */
+  onZmianaSesji?: (id: string | null) => void;
 }) {
   const [conversations, setConversations] = useState<CodeConversation[]>([]);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -48,6 +57,15 @@ export function SesjaKodu({
   finished.current = onRunFinished;
   const biezacaSesja = useRef<string | null>(null);
   biezacaSesja.current = conversationId;
+  const zmiana = useRef(onZmianaSesji);
+  zmiana.current = onZmianaSesji;
+  const wykluczoneRef = useRef(wykluczone);
+  wykluczoneRef.current = wykluczone;
+
+  useEffect(() => {
+    zmiana.current?.(conversationId);
+  }, [conversationId]);
+  useEffect(() => () => zmiana.current?.(null), []);
 
   const follow = useCallback((id: string) => {
     unsubscribe.current?.();
@@ -116,13 +134,15 @@ export function SesjaKodu({
       .then((items) => {
         if (cancelled) return;
         setConversations(items);
-        if (items[0]) setConversationId(items[0].id);
+        if (startOd === "nowa") return;
+        const pierwsza = items.find((item) => !wykluczoneRef.current.includes(item.id));
+        if (pierwsza) setConversationId(pierwsza.id);
       })
       .catch((reason) => setError(reason instanceof Error ? reason.message : String(reason)));
     return () => {
       cancelled = true;
     };
-  }, [project]);
+  }, [project, startOd]);
 
   useEffect(() => {
     if (!conversationId) return;
@@ -178,8 +198,11 @@ export function SesjaKodu({
     }
   };
 
+  // Sesja otwarta w drugiej połówce podziału nie jest oferowana – dwie połówki nie mogą pokazywać tej samej.
+  const dostepne = conversations.filter((item) => item.id === conversationId || !wykluczone.includes(item.id));
+
   return (
-    <section className="flex min-h-0 flex-1 flex-col" aria-label="Sesja kodu">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Sesja kodu">
       {/* Lista sesji szła dotąd natywnym `select`-em: szary prostokąt z systemową strzałką,
         jedyny taki element w całym produkcie. Tu jest lista wyboru z biblioteki — te same
         kroje, barwy i obsługa klawiaturą co wszędzie indziej. */}
@@ -193,9 +216,9 @@ export function SesjaKodu({
           onChange={(wybor) => setConversationId(wybor || null)}
           placeholder="Nowa sesja"
           options={
-            conversations.length === 0
+            dostepne.length === 0
               ? [{ value: "", label: "Nowa sesja" }]
-              : conversations.map((item) => ({
+              : dostepne.map((item) => ({
                   value: item.id,
                   label: item.title,
                   description: new Date(item.updated_at).toLocaleDateString("pl-PL"),
