@@ -7,10 +7,9 @@ konto `danaco-nexus`).
 
 ## Zasady
 
-- **Kopie konfiguracji robi kopia zapasowa, nie przyrostki nazw.** `sekrety.tar.zst` kopii dobowej
-  (`deploy/kopia-zapasowa.sh`, 14 dni) zawiera oba katalogi konfiguracji i profil silnika. Plików
-  `*.przed-*` nie zostawia się w katalogach konfiguracji: kopia zapasowa ich nie obejmuje (część należy
-  do roota), a leżąca obok stara wartość sekretu jest dodatkowym miejscem wycieku. Kontrola doctor
+- **Bez kopii konfiguracji pod przyrostkami nazw.** Plików `*.przed-*` nie zostawia się w katalogach
+  konfiguracji: leżąca obok stara wartość sekretu jest dodatkowym miejscem wycieku (część takich plików
+  należy do roota). Serwer nie ma kopii zapasowej — mechanizm kopii usunął właściciel. Kontrola doctor
   „pliki konfiguracji” ostrzega o każdym pliku spoza wykazu niżej.
 - Każda wymiana: blokada promocji (`flock /danaco/nexus/aplikacja/produkcja/poprzednie/.blokada`), zapis
   nowej wartości, restart wskazanych usług w jednym oknie, `deploy/nexus-cli.sh doctor` (i `--przedsionek`).
@@ -31,11 +30,11 @@ konto `danaco-nexus`).
 | `chmura/` (`Caddyfile`, `php/`, `sso-sekret.caddy`) | konfiguracja serwera chmury z szablonów `deploy/chmura/` | `deploy/serwer/renderuj.py`, `deploy/instalacja.sh` | render z repozytorium (bez sekretów — sekret czytany z pliku) | danaco-nexus-chmura |
 | `poczta-systemowa.json` | konto `noreply` portalu w Stalwarcie (login, hasło, serwery) | Stalwart (konto systemowe) | nowe hasło konta w Stalwarcie, zapis pliku 600 w formacie z docs/portal/README.md | api, worker |
 | `vapid` | klucz VAPID powiadomień push (PEM) | aplikacja (tworzy przy pierwszym starcie API) | usunięcie pliku i restart API tworzy nowy — **unieważnia subskrypcje push** (urządzenia zapisują się ponownie) | api |
-| `qdrant-api-key`, `qdrant.env` | klucz API Qdranta: dla aplikacji i kopii / dla jednostki Qdranta (Z05) | `deploy/zapisz-klucz-qdrant.sh` | `deploy/zapisz-klucz-qdrant.sh --nowy` (też kopia w konfiguracji przedsionka) | qdrant, api, worker, przedsionek, worker-przedsionek — w jednym oknie |
+| `qdrant-api-key`, `qdrant.env` | klucz API Qdranta: dla aplikacji / dla jednostki Qdranta (Z05) | `deploy/zapisz-klucz-qdrant.sh` | `deploy/zapisz-klucz-qdrant.sh --nowy` (też kopia w konfiguracji przedsionka) | qdrant, api, worker, przedsionek, worker-przedsionek — w jednym oknie |
 | `postgres/` (`pg_hba.conf`), `valkey/` (`valkey.conf`), `qdrant/` (`config.yaml`) | pliki usług pomocniczych z szablonów `deploy/{postgres,valkey,qdrant}/` | `deploy/serwer/renderuj.py` | render z repozytorium (bez sekretów) | usługa, której dotyczą |
-| `nexus.env`, `produkcja.env` | zmienne środowiska (sekrety tylko jako ścieżki plików `*_FILE`/`*_PLIK`) | administrator według `.env.example`, `deploy/wydania/produkcja.env.example` | edycja pliku (kopia: kopia zapasowa) | api, worker |
-| `android-keystore/` (po decyzji D24, dziś brak) | klucz podpisu APK | — | **nie rotować**: nowy klucz = brak aktualizacji aplikacji na telefonach; chronić kopią (Z17, D24) i hasłem w menedżerze haseł właściciela | — |
-| `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `produkcja.env.przed-d3` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje, bez zmiennych nieobecnych w plikach czynnych | — | **usunąć** (decyzja D45; poza kopią zapasową) | — |
+| `nexus.env`, `produkcja.env` | zmienne środowiska (sekrety tylko jako ścieżki plików `*_FILE`/`*_PLIK`) | administrator według `.env.example`, `deploy/wydania/produkcja.env.example` | edycja pliku | api, worker |
+| `android-keystore/` (po decyzji D24, dziś brak) | klucz podpisu APK | — | **nie rotować**: nowy klucz = brak aktualizacji aplikacji na telefonach; chronić kopią poza serwerem (D24) i hasłem w menedżerze haseł właściciela | — |
+| `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `produkcja.env.przed-d3` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje, bez zmiennych nieobecnych w plikach czynnych | — | **usunąć** (decyzja D45) | — |
 | `stripe-webhook.przed-2026-09-28` | poprzedni sekret podpisu webhooka (sprzed zmiany 15:34) | Stripe | **usunąć bez archiwizacji** po potwierdzeniu w panelu Stripe, że poprzedni sekret jest unieważniony (D45) | — |
 
 ## Przedsionek — `/danaco/nexus/aplikacja/przedsionek/konfiguracja`
@@ -45,7 +44,7 @@ konto `danaco-nexus`).
 | `google-api-key` | osobny klucz Google przedsionka | `sudo -u danaco-nexus env NEXUS_VOICE_GOOGLE_KEY_FILE=<ten plik> deploy/zapisz-klucz-google.sh`, usunięcie starego w konsoli | przedsionek, worker-przedsionek |
 | `haslo-administratora` | hasło administratora aplikacji w przedsionku | `deploy/nexus-cli.sh --przedsionek set-password` i zapis nowej wartości do pliku (600) | — |
 | `qdrant-api-key` | do Z30 kopia klucza Qdranta produkcji; po Z30 token JWT z dostępem tylko do kolekcji przedsionka (`deploy/serwer/ODDZIELENIE-PRZEDSIONKA.md`) | do Z30 razem z produkcją (`deploy/zapisz-klucz-qdrant.sh --nowy`); po Z30 — po każdej wymianie klucza produkcji `sudo deploy/zapisz-token-qdrant-przedsionka.sh` (skrypt klucza nie nadpisuje tokenu i o tym przypomina) | przedsionek, worker-przedsionek |
-| `nexus.env`, `przedsionek.env` | zmienne środowiska; poza gniazdami bazy i Valkey bez ścieżek produkcji (kontrola „ścieżki etapu”) | edycja pliku (kopia: kopia zapasowa) | przedsionek, worker-przedsionek |
+| `nexus.env`, `przedsionek.env` | zmienne środowiska; poza gniazdami bazy i Valkey bez ścieżek produkcji (kontrola „ścieżki etapu”) | edycja pliku | przedsionek, worker-przedsionek |
 | `nexus.env.przed-cennikiem-2026-09-28`, `nexus.env.przed-opus-5-5` (root), `przedsionek.env.przed-d3`, `przedsionek.env.przed-z13` | ręczne kopie sprzed zmian z 28.09.2026 — starsze wersje | **usunąć** (decyzja D45) | — |
 
 ## Poza katalogami konfiguracji

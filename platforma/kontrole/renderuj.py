@@ -7,8 +7,9 @@ ma go w nazwie katalogu i plików (``deploy/chmura/php.szablon/nextcloud.ini.sza
 pliki zapisuje deploy/instalacja.sh w ``konfiguracja/`` produkcji — repozytorium ich nie trzyma.
 
 Symbol to ``{{NAZWA}}`` z wielkich liter, cyfr i podkreślnika. Wartości serwera leżą
-w ``deploy/serwer/wartosci/<serwer>.txt``, w wierszach ``NAZWA=wartość`` (wartość do końca
-wiersza, bez cudzysłowów; ``#`` zaczyna komentarz). Kolejny plik ``-w`` nadpisuje wcześniejszy.
+w ``deploy/serwer/wartosci-<serwer>.env`` — tym samym pliku, z którego powstają jednostki systemd —
+w wierszach ``NAZWA=wartość`` (wartość do końca wiersza, bez cudzysłowów; ``#`` zaczyna komentarz).
+Kolejny plik ``-w`` nadpisuje wcześniejszy.
 
 PostgreSQL, Valkey i Qdrant nie rozwijają zmiennych w swoich plikach, więc niepełny wynik nie
 może powstać: symbol bez wartości albo ``{{`` bez poprawnego symbolu kończy pracę kodem 2

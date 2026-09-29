@@ -11,7 +11,6 @@ Valkey produkcji (baza 2) i klucza Qdranta produkcji. Po oddzieleniu:
 | Valkey | Valkey produkcji, baza 2 | osobna instancja `danaco-nexus-valkey-przedsionek` na koncie przedsionka, gniazdo `przedsionek/dane/run/valkey.sock` (700), jedna baza, bez zapisu na dysk. Wariant planu — użytkownik ACL z `db=2` we wspólnym Valkey — działa w Valkey 9.1.2 (inna baza i `FLUSHALL` → `NOPERM`), ale wymaga hasła dla domyślnego użytkownika produkcji (dziś dostęp do gniazda = pełny dostęp) i sekretu w `NEXUS_REDIS_URL` produkcji |
 | Qdrant | klucz administratora produkcji | token JWT z `rw` wyłącznie do `nexus_przedsionek` i `nexus_przedsionek_demo` (kolekcja produkcji → 403); `jwt_rbac: true` |
 | konto silnika (Claude) | kopia tokenu produkcji | według decyzji D16: osobne konto albo świadomie wspólne (zapis decyzji) |
-| kopia zapasowa | czyta konfigurację przedsionka jako właściciel | `setfacl -R -m u:danaco-nexus:rX` przed każdym przebiegiem (`KOPIA_ACL_PRZEDSIONKA=tak`) |
 
 Szablony są gotowe; do przełączenia wartości serwera dają jednostki takie jak dotąd. Przełącza je ta
 procedura. Wymaga: klucza API Qdranta (Z05), roli `nexus_app` i `ident_file` w PostgreSQL (Z29 — restart
@@ -35,8 +34,7 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
 2. **Wartości serwera** (commit w repozytorium): `deploy/serwer/wartosci-ns341156.env` —
    `PRZEDSIONEK_UZYTKOWNIK=danaco-nexus-test`, `PRZEDSIONEK_GRUPA=danaco-nexus-test`,
    `PRZEDSIONEK_GNIAZDA=/run/danaco-nexus-gniazda`, `GNIAZDA_WSPOLNE=/run/danaco-nexus-gniazda`,
-   `KOPIA_ACL_PRZEDSIONKA=tak`, `PRZEDSIONEK_VALKEY=danaco-nexus-valkey-przedsionek.service`;
-   `deploy/serwer/wartosci/ns341156.txt` — `QDRANT_JWT_RBAC=true`.
+   `PRZEDSIONEK_VALKEY=danaco-nexus-valkey-przedsionek.service`, `QDRANT_JWT_RBAC=true`.
 3. **PostgreSQL:** render `pg_hba.conf` i `pg_ident.conf` (jak w Z29), jednostka `danaco-nexus-postgres`
    (drugi katalog gniazd), `daemon-reload`, `systemctl restart danaco-nexus-postgres`
    (sprawdzenie: `ls -l /run/danaco-nexus-gniazda/.s.PGSQL.5433`), potem jako `danaco-nexus`:
@@ -57,8 +55,8 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
    `NEXUS_QDRANT_API_KEY_FILE=/danaco/nexus/aplikacja/przedsionek/konfiguracja/qdrant-api-key`.
 7. **Konto silnika (D16):** osobne konto — `sudo -u danaco-nexus-test env NEXUS_USLUGA_UZYTKOWNIK=danaco-nexus-test NEXUS_CLAUDE_PROFILE_DIR=/danaco/nexus/aplikacja/przedsionek/dane/claude-profil deploy/zapisz-token.sh`;
    wspólne — zostaje kopia tokenu w profilu przedsionka, decyzja zapisana w repozytorium (`docs/zgodnosc`).
-8. **Jednostki:** render z nowymi wartościami, `install` przedsionka, workera przedsionka, `danaco-nexus-valkey-przedsionek`
-   i `danaco-nexus-kopia`, `daemon-reload`, `systemctl enable danaco-nexus-valkey-przedsionek`,
+8. **Jednostki:** render z nowymi wartościami, `install` przedsionka, workera przedsionka
+   i `danaco-nexus-valkey-przedsionek`, `daemon-reload`, `systemctl enable danaco-nexus-valkey-przedsionek`,
    `systemctl start danaco-nexus-przedsionek danaco-nexus-worker-przedsionek`.
 
 ## Sprawdzenie (kryteria Z30)
@@ -74,7 +72,6 @@ Restart dotyka produkcji tylko w krokach 3 (PostgreSQL — gdy nie było go w ok
   przedsionka (logowanie, zadanie próbne z załącznikiem, baza wiedzy).
 - `deploy/nexus-cli.sh --przedsionek doctor` (konto etapu wykrywa się samo): „ścieżki etapu”, „rola bazy” (bez
   ostrzeżenia), „qdrant … z kluczem API → HTTP 200”, „pliki konfiguracji”.
-- `sudo systemctl start danaco-nexus-kopia` → kod 0 (konfiguracja przedsionka w `sekrety.tar.zst`).
 
 ## Cofnięcie
 

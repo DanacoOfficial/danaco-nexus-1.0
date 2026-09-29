@@ -39,10 +39,6 @@ ReadWritePaths=@PRODUKCJA_DANE@/postgres @PRODUKCJA_DANE@/run
 @?GNIAZDA_WSPOLNE@# „-”: bez tego katalogu baza produkcji wstaje dalej (PostgreSQL ostrzega o braku drugiego gniazda),
 @?GNIAZDA_WSPOLNE@# zamiast paść na przestrzeni nazw (226/NAMESPACE) — bez gniazda traci dostęp tylko przedsionek.
 @?GNIAZDA_WSPOLNE@ReadWritePaths=-@GNIAZDA_WSPOLNE@
-@?WAL_ARCHIWUM@# Archiwum WAL (Z54): archive_command (deploy/postgres/archiwizuj-wal.sh) działa w procesie serwera
-@?WAL_ARCHIWUM@# bazy, więc zapis do archiwum musi mieć ta jednostka. Samo archive_mode włącza ALTER SYSTEM
-@?WAL_ARCHIWUM@# (deploy/serwer/ARCHIWUM-WAL.md), nie jednostka.
-@?WAL_ARCHIWUM@ReadWritePaths=-@WAL_ARCHIWUM@
 
 [Install]
 WantedBy=danaco-nexus.target

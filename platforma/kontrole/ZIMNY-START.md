@@ -24,7 +24,7 @@ jednym poleceniem; wzór protokołu próbnego restartu jest na końcu.
 | `/danaco` zamontowany | `findmnt -n /danaco` |
 | cel i usługi Nexusa | `systemctl is-active danaco-nexus.target` i każda jednostka z `systemctl show -p Wants danaco-nexus.target` (PostgreSQL, Valkey, Qdrant, LanguageTool, API, worker, chmura, zegar chmury, przedsionek i jego worker) |
 | brama, poczta | `danaco-caddy.service`, `danaco-poczta.service`, `danaco-poczta-cert.path` aktywne |
-| zegary (jeśli włączone) | `danaco-nexus-kopia.timer`, `danaco-nexus-kontrola.timer`, `danaco-poczta-cert.timer` |
+| zegary (jeśli włączone) | `danaco-nexus-kontrola.timer`, `danaco-poczta-cert.timer` |
 | nic nie padło | `systemctl --failed` bez jednostek `danaco*` |
 | aplikacja | `http://127.0.0.1:8930/api/health` → 2xx; przez bramę `https://app.danaco-nexus.pl/api/health` → 2xx |
 | przedsionek | `http://127.0.0.1:8950/api/health` → 2xx (gdy włączony) |
@@ -44,9 +44,9 @@ listę problemów; dziennik jednostki: `journalctl -b -u <jednostka>`.
 
 ## Próbny restart (Operator, okno serwisowe z decyzji D28)
 
-1. Tydzień wcześniej: komunikat do klientów (D28), świeża kopia (`systemctl start danaco-nexus-kopia.service`,
-   kod 0), `sudo deploy/serwer/po-starcie.sh` → kod 0 (stan wyjściowy; wymaga aktywnego celu — `systemctl start
-   danaco-nexus.target`, który niczego nie restartuje).
+1. Tydzień wcześniej: komunikat do klientów (D28), `sudo deploy/serwer/po-starcie.sh` → kod 0 (stan
+   wyjściowy; wymaga aktywnego celu — `systemctl start danaco-nexus.target`, który niczego nie restartuje).
+   Serwer nie ma kopii zapasowej — próbny restart odbywa się bez niej.
 2. Okno: `sudo systemctl reboot`; czas rozpoczęcia do protokołu.
 3. Po zalogowaniu: `po-starcie.sh --czekaj 900`, potem test dymny (Z47) i `doctor`.
 4. Protokół niżej; rozbieżności → poprawka jednostek przed kolejnym restartem.
