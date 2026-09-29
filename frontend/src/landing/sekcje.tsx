@@ -620,7 +620,7 @@ export function SekcjaCennik() {
 
 /** Początek odpowiedzi — zajawka pod tytułem zamkniętego pytania. Bardzo krótkie pierwsze zdanie
  * („Tak.”, „Nie musisz.”) dostaje następne, żeby zajawka coś mówiła. */
-function zajawka(odpowiedz: string): string {
+export function zajawka(odpowiedz: string): string {
   // Koniec zdania to znak [.!?] przed spacją albo końcem tekstu — kropka w adresie
   // („danaco-nexus.pl/wyprobuj”) zdania nie kończy.
   const koniec = /[.!?](?=\s|$)/g;
