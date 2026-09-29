@@ -2,7 +2,8 @@
 Description=Danaco Nexus — przedsionek (test.danaco-nexus.pl, 127.0.0.1:8950)
 Documentation=file://@NEXUS_KOD@/deploy/wydania/README.md
 OnFailure=danaco-powiadom@%n.service
-After=network.target danaco-nexus-postgres.service danaco-nexus-valkey-przedsionek.service
+After=network.target danaco-nexus-postgres.service @PRZEDSIONEK_VALKEY@
+Wants=@PRZEDSIONEK_VALKEY@
 Requires=danaco-nexus-postgres.service
 RequiresMountsFor=@NEXUS_MONTOWANIE@
 PartOf=danaco-nexus.target

@@ -362,6 +362,14 @@ fi
 sudo systemctl enable --now danaco-nexus-postgres.service danaco-nexus-valkey.service \
     danaco-nexus-qdrant.service danaco-nexus-languagetool.service
 
+krok "Ustawienia jądra (/etc/sysctl.d)"
+# kernel.yama.ptrace_scope = 1 (Z76): procesy konta usług nie czytają nawzajem swojej pamięci.
+# Nazwa 90-… stawia plik po ustawieniach pakietów; kontrola doctor „ptrace” sprawdza wartość bieżącą.
+if ! cmp -s deploy/serwer/sysctl-danaco-nexus.conf /etc/sysctl.d/90-danaco-nexus.conf; then
+    sudo install -m 644 -o root -g root deploy/serwer/sysctl-danaco-nexus.conf /etc/sysctl.d/90-danaco-nexus.conf
+    sudo sysctl --load=/etc/sysctl.d/90-danaco-nexus.conf
+fi
+
 krok "Baza danych nexus"
 for _ in $(seq 1 30); do
     sudo -u "$USLUGA_UZYTKOWNIK" env LD_LIBRARY_PATH="$PG_LIB" "$PG_BIN/pg_isready" -q -h "$DANE/run" -p "$PG_PORT" && break
