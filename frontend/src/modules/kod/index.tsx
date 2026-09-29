@@ -21,6 +21,7 @@ import {
 } from "./api";
 import "./kod.css";
 import { highlightCode } from "./podswietlanie";
+import { OknoPotwierdzenia } from "./Potwierdzenie";
 import { SesjaKodu } from "./SesjaKodu";
 import { Terminal } from "./Terminal";
 
@@ -404,6 +405,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
   const [sesjaA, setSesjaA] = useState<string | null>(null);
   const [sesjaB, setSesjaB] = useState<string | null>(null);
   const [szuflada, setSzuflada] = useState(false);
+  const [usuwanie, setUsuwanie] = useState(false);
 
   const loadProjects = useCallback(async () => {
     try {
@@ -457,7 +459,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
   };
 
   const remove = async () => {
-    if (!current || !window.confirm(`Usunąć projekt „${current}” z serwera? Tej operacji nie można cofnąć.`)) return;
+    if (!current) return;
     try {
       await kodApi.remove(current);
       setCurrent(null);
@@ -599,12 +601,20 @@ export function KodPage({ openConversation }: ModulePageProps) {
                       label: "Usuń projekt",
                       icon: <TrashIcon size={16} />,
                       destructive: true,
-                      onSelect: () => void remove(),
+                      onSelect: () => setUsuwanie(true),
                     },
                   ]}
                 />
               </div>
             </div>
+            <OknoPotwierdzenia
+              open={usuwanie}
+              tytul={`Usunąć projekt „${current}”?`}
+              opis="Projekt zostanie usunięty z serwera razem z historią zmian i sesjami. Tej operacji nie można cofnąć."
+              etykieta="Usuń projekt"
+              onPotwierdz={remove}
+              onZamknij={() => setUsuwanie(false)}
+            />
             {error && (
               <p className="border-b border-line px-3 py-1.5 text-sm text-danger" role="alert">
                 {error}
