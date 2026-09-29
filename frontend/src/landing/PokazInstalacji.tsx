@@ -91,7 +91,7 @@ export function PokazInstalacji() {
                 </span>
               </span>
               <span className="pokaz__monit-przyciski">
-                <span className="pokaz__monit-zainstaluj">Zainstaluj</span>
+                <span className="pokaz__monit-zainstaluj">POBIERAM</span>
                 <span className="pokaz__monit-anuluj">Anuluj</span>
               </span>
             </div>
