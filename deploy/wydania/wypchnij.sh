@@ -1,25 +1,50 @@
 #!/usr/bin/env bash
 # Przesuwa wydanie o jeden etap: strefa robocza → przedsionek → produkcja.
 #
-#   deploy/wydania/wypchnij.sh przedsionek [znacznik]   — wystawia wydanie na test.danaco-nexus.pl
-#   deploy/wydania/wypchnij.sh produkcja               — promuje to, co stoi w przedsionku
-#   deploy/wydania/wypchnij.sh produkcja <znacznik>    — promuje wskazane wydanie
+#   deploy/wydania/wypchnij.sh przedsionek [znacznik]            — wystawia wydanie na test.danaco-nexus.pl
+#   deploy/wydania/wypchnij.sh produkcja [znacznik] [--pilne]   — promuje to, co stoi w przedsionku
+#                                                                 (albo wskazane wydanie)
 #
 # Produkcja nigdy nie bierze wydania, którego nie było w przedsionku: tam się je ogląda
 # i sprawdza. Poprzednia wersja produkcji zostaje zapamiętana, żeby dało się cofnąć
 # jednym poleceniem (deploy/wydania/cofnij.sh). W układzie ns341156 (NEXUS_APLIKACJA_DIR,
 # zob. uklad.sh) promocja przesuwa dotychczasową wersję do produkcja/poprzednie/1, starsze
 # o jedno miejsce dalej, a szósta wypada z listy.
+#
+# W układzie ns341156 promocja (Z47):
+#   - odmawia wersji z podglad=tak (zbuduj.sh --podglad) na oba etapy;
+#   - na produkcję przyjmuje tylko commit z origin/main (git merge-base --is-ancestor),
+#     a przy NEXUS_MIN_OBSERWACJA_MIN > 0 — dopiero po tylu minutach w przedsionku; oba warunki
+#     omija --pilne, zapisane w dzienniku promocji (decyzja D26);
+#   - ostrzega, gdy konfiguracja bramy w wydaniu (deploy/caddy) różni się od /etc/caddy/witryny;
+#   - przed przełączeniem produkcji uzgadnia indeksy schematu kodem nowej wersji
+#     (nexus-cli schemat --indeksy; NEXUS_WYDANIE_INDEKSY=0 pomija);
+#   - po przeładowaniu uruchamia test dymny (dym.sh); na produkcji porażka cofa wersję
+#     (cofnij.sh 1), wysyła powiadomienie i kończy się kodem 1;
+#   - po udanej promocji na produkcję zakłada tag wydanie-<znacznik> i go wypycha.
+# Dziennik promocji: $DZIENNIKI/promocje.log (uklad.sh).
 
 # shellcheck source-path=SCRIPTDIR
 set -euo pipefail
 
 # shellcheck source=uklad.sh
 . "$(dirname "${BASH_SOURCE[0]}")/uklad.sh"
+SKRYPTY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ETAP="${1:-}"
-ZNACZNIK="${2:-}"
-
 [ -n "$ETAP" ] || { echo "Podaj etap: przedsionek albo produkcja." >&2; exit 2; }
+shift
+ZNACZNIK=""
+PILNE=0
+for argument in "$@"; do
+  case "$argument" in
+    --pilne) PILNE=1 ;;
+    -*) echo "Nieznana opcja: $argument (znana: --pilne)" >&2; exit 2 ;;
+    *)
+      [ -z "$ZNACZNIK" ] || { echo "Podaj jeden znacznik wydania, nie kilka." >&2; exit 2; }
+      ZNACZNIK="$argument"
+      ;;
+  esac
+done
 
 biezace() { [ -L "$WYDANIA/$1" ] && basename "$(readlink -f "$WYDANIA/$1")" || true; }
 
@@ -42,6 +67,161 @@ przeladuj() {
 }
 
 if [ "$UKLAD" = aplikacja ]; then
+  DZIENNIK_PROMOCJI="$DZIENNIKI/promocje.log"
+  mkdir -p "$DZIENNIKI"
+  # Wiersz dziennika promocji: czas, etap, treść. Na ekran idzie to samo.
+  mow() {
+    printf '%s\n' "$*" >&2
+    printf '%s [%s] %s\n' "$(date -Is)" "$ETAP" "$*" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
+  }
+
+  # git drzewa głównego jako jego właściciel: promocja biegnie przez sudo (root), a git odmawia
+  # pracy w cudzym repozytorium i nie ma kluczy konta do wypchnięcia tagu.
+  git_repo() {
+    if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+      runuser -u "$SUDO_USER" -- env HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)" \
+        git -C "$KORZEN_WSPOLNY" "$@"
+    else
+      git -C "$KORZEN_WSPOLNY" "$@"
+    fi
+  }
+
+  pole_zrodla() { sed -n "s/^$2=//p" "$WERSJE/$1/WYDANIE-ZRODLO" 2>/dev/null | head -n 1; }
+  commit_wersji() {
+    local commit
+    commit="$(head -n 1 "$WERSJE/$1/WYDANIE-COMMIT" 2>/dev/null || true)"
+    if [ -n "$commit" ] && [ "$commit" != brak ]; then printf '%s\n' "$commit"; fi
+  }
+
+  # Podgląd lokalny (zbuduj.sh --podglad) powstał z niezatwierdzonego albo niewypchniętego stanu.
+  odmow_podgladu() {
+    if [ "$(pole_zrodla "$1" podglad)" = tak ]; then
+      mow "ODMOWA: $1 to podgląd lokalny (podglad=tak w WYDANIE-ZRODLO) — nie trafia do przedsionka ani na produkcję"
+      exit 1
+    fi
+  }
+
+  # Na produkcję tylko commit z origin/main; stan origin/main odświeżony, jeśli się da.
+  sprawdz_origin_main() {
+    local commit
+    commit="$(commit_wersji "$1")"
+    git_repo fetch --quiet origin 2>/dev/null \
+      || mow "UWAGA: git fetch origin nie powiódł się — sprawdzam wobec ostatniego pobranego origin/main"
+    if [ -n "$commit" ] && git_repo merge-base --is-ancestor "$commit" refs/remotes/origin/main 2>/dev/null; then
+      mow "wersja $1: commit ${commit:0:12} jest na origin/main"
+      return 0
+    fi
+    if [ "$PILNE" -eq 1 ]; then
+      mow "PILNE: $1 (commit ${commit:-nieznany}) spoza origin/main — promocja w trybie pilnym, zlecił ${SUDO_USER:-$(id -un)}"
+      return 0
+    fi
+    mow "ODMOWA: commit ${commit:-nieznany} wersji $1 nie jest na origin/main — na produkcję trafiają tylko commity z origin/main (tryb pilny: --pilne)"
+    exit 1
+  }
+
+  # Minimalny czas w przedsionku liczony od przestawienia jego dowiązania (czas samego dowiązania).
+  MIN_OBSERWACJI="${NEXUS_MIN_OBSERWACJA_MIN:-0}"
+  case "$MIN_OBSERWACJI" in
+    ''|*[!0-9]*) echo "NEXUS_MIN_OBSERWACJA_MIN to liczba minut (jest: $MIN_OBSERWACJI)." >&2; exit 2 ;;
+  esac
+  sprawdz_obserwacje() {
+    local od minelo
+    [ "$MIN_OBSERWACJI" -gt 0 ] || return 0
+    if [ "$PILNE" -eq 1 ]; then
+      mow "PILNE: bez minimalnej obserwacji w przedsionku ($MIN_OBSERWACJI min)"
+      return 0
+    fi
+    if [ "$(znacznik_z "$PRZEDSIONEK")" != "$1" ]; then
+      mow "ODMOWA: $1 nie stoi w przedsionku — minimalna obserwacja ($MIN_OBSERWACJI min) liczy się od wystawienia tam"
+      exit 1
+    fi
+    od="$(stat -c %Y "$PRZEDSIONEK")"
+    minelo=$((($(date +%s) - od) / 60))
+    if [ "$minelo" -lt "$MIN_OBSERWACJI" ]; then
+      mow "ODMOWA: $1 stoi w przedsionku od $minelo min, minimum to $MIN_OBSERWACJI min (tryb pilny: --pilne)"
+      exit 1
+    fi
+    mow "obserwacja w przedsionku: $minelo min (minimum $MIN_OBSERWACJI)"
+  }
+
+  # Brama (Caddy) nie jest częścią wydania: wdraża ją osobno operator bramy. Wydanie ze zmienioną
+  # konfiguracją bramy działałoby na starej (audyt: 7540974, Z04) — mówimy o tym przed promocją.
+  porownaj_brame() {
+    local katalog="${NEXUS_CADDY_WITRYNY:-/etc/caddy/witryny}" plik nazwa
+    local rozne=()
+    for plik in "$WERSJE/$1"/deploy/caddy/*.caddy; do
+      [ -f "$plik" ] || continue
+      nazwa="$(basename "$plik")"
+      [ -e "$katalog/$nazwa" ] || continue
+      if [ ! -r "$katalog/$nazwa" ]; then
+        mow "UWAGA: nie mogę przeczytać $katalog/$nazwa — konfiguracji bramy nie porównano"
+        continue
+      fi
+      cmp -s "$plik" "$katalog/$nazwa" || rozne+=("$nazwa")
+    done
+    if [ ${#rozne[@]} -gt 0 ]; then
+      mow "UWAGA: konfiguracja bramy w wydaniu różni się od $katalog: ${rozne[*]} — zmiany z deploy/caddy nie są wdrożone na bramie"
+    fi
+  }
+
+  # Indeksy schematu kodem nowej wersji, zanim ta wersja obsłuży ruch (Z21).
+  uzgodnij_indeksy() {
+    local wersja="$WERSJE/$1"
+    if [ "${NEXUS_WYDANIE_INDEKSY:-1}" = 0 ]; then
+      mow "indeksy schematu: pominięte (NEXUS_WYDANIE_INDEKSY=0)"
+      return 0
+    fi
+    if ! grep -q -- '--indeksy' "$wersja/backend/nexus/cli.py" 2>/dev/null || [ ! -x "$wersja/deploy/nexus-cli.sh" ]; then
+      mow "indeksy schematu: wersja $1 nie ma polecenia schemat --indeksy — pominięte"
+      return 0
+    fi
+    mow "--- indeksy schematu (schemat --indeksy kodem wersji $1) ---"
+    if ! NEXUS_PRODUKCJA_WERSJA="$wersja" "$wersja/deploy/nexus-cli.sh" schemat --indeksy >>"$DZIENNIK_PROMOCJI" 2>&1; then
+      mow "ODMOWA: uzgadnianie indeksów nie powiodło się — produkcja zostaje na $(znacznik_z "$BIEZACA") (dziennik: $DZIENNIK_PROMOCJI)"
+      exit 1
+    fi
+  }
+
+  test_dymny() {
+    local wynik kod=0
+    wynik="$(bash "$SKRYPTY/dym.sh" "$1" 2>&1)" || kod=$?
+    printf '%s\n' "$wynik" >&2
+    printf '%s\n' "$wynik" | sed "s/^/$(date -Is) [$1] /" >>"$DZIENNIK_PROMOCJI" 2>/dev/null || true
+    return "$kod"
+  }
+
+  # Powiadomienie tą samą drogą co awarie usług (Z18): sendmail do aliasu root.
+  powiadom() {
+    local adresat="${DANACO_POWIADOM_DO:-root}"
+    if ! command -v sendmail >/dev/null 2>&1; then
+      mow "UWAGA: brak sendmail — powiadomienie tylko w dzienniku promocji"
+      return 0
+    fi
+    if printf 'To: %s\nSubject: [%s] %s\nContent-Type: text/plain; charset=UTF-8\n\n%s\n' \
+        "$adresat" "$(hostname)" "$1" "$2" | sendmail -t 2>/dev/null; then
+      mow "powiadomienie wysłane do $adresat: $1"
+    else
+      mow "UWAGA: powiadomienie nie wyszło (sendmail): $1"
+    fi
+  }
+
+  oznacz_wydanie() {
+    local commit="$1" nazwa="wydanie-$2"
+    if [ -z "$commit" ]; then
+      mow "tag: commit wersji nieznany — bez tagu $nazwa"
+      return 0
+    fi
+    if ! git_repo tag -a "$nazwa" "$commit" -m "Wydanie $2 na produkcji ($(date -Is))" 2>/dev/null; then
+      mow "UWAGA: tag $nazwa nie powstał (już jest albo brak repozytorium)"
+      return 0
+    fi
+    if git_repo push --quiet origin "refs/tags/$nazwa" 2>/dev/null; then
+      mow "tag $nazwa wypchnięty"
+    else
+      mow "UWAGA: tag $nazwa bez wypchnięcia — git push origin $nazwa"
+    fi
+  }
+
   case "$ETAP" in
     przedsionek)
       if [ -z "$ZNACZNIK" ]; then
@@ -51,9 +231,15 @@ if [ "$UKLAD" = aplikacja ]; then
       fi
       [ -n "$ZNACZNIK" ] && [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; }
       [ -d "${PRZEDSIONEK%/*}" ] || { echo "Nie ma katalogu ${PRZEDSIONEK%/*} (zakłada go instalacja)." >&2; exit 1; }
+      odmow_podgladu "$ZNACZNIK"
       przestaw "$PRZEDSIONEK" "$WERSJE/$ZNACZNIK"
       przeladuj danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service
-      echo "przedsionek: $ZNACZNIK → https://test.danaco-nexus.pl"
+      # Przedsionek nie cofa się sam: zepsutą wersję trzeba móc obejrzeć (dzienniki jednostek).
+      if ! test_dymny przedsionek; then
+        mow "BŁĄD: test dymny przedsionka nie przeszedł — $ZNACZNIK nie nadaje się do promocji"
+        exit 1
+      fi
+      mow "przedsionek: $ZNACZNIK → https://test.danaco-nexus.pl"
       ;;
     produkcja)
       if [ -z "$ZNACZNIK" ]; then
@@ -62,6 +248,12 @@ if [ "$UKLAD" = aplikacja ]; then
       fi
       [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; }
       [ -d "${BIEZACA%/*}" ] || { echo "Nie ma katalogu ${BIEZACA%/*} (zakłada go instalacja)." >&2; exit 1; }
+      odmow_podgladu "$ZNACZNIK"
+      sprawdz_origin_main "$ZNACZNIK"
+      sprawdz_obserwacje "$ZNACZNIK"
+      porownaj_brame "$ZNACZNIK"
+      uzgodnij_indeksy "$ZNACZNIK"
+      COMMIT="$(commit_wersji "$ZNACZNIK")"
       mkdir -p "$KATALOG_POPRZEDNICH"
       # Dwie promocje albo promocja i cofnięcie naraz pomieszałyby listę poprzednich.
       exec 8>"$KATALOG_POPRZEDNICH/.blokada"
@@ -75,7 +267,22 @@ if [ "$UKLAD" = aplikacja ]; then
       exec 8>&-
       przeladuj danaco-nexus-api.service danaco-nexus-worker.service
       COFNIECIE="$(znacznik_z "$KATALOG_POPRZEDNICH/1")"
-      echo "produkcja: $ZNACZNIK → https://danaco-nexus.pl (cofnięcie do: ${COFNIECIE:-brak})"
+      if ! test_dymny produkcja; then
+        if [ -n "$COFNIECIE" ]; then
+          mow "BŁĄD: test dymny produkcji nie przeszedł — automatyczne cofnięcie $ZNACZNIK → $COFNIECIE"
+          bash "$SKRYPTY/cofnij.sh" 1 >&2 || mow "BŁĄD: cofnięcie nie powiodło się — sprawdź produkcję ręcznie"
+          test_dymny produkcja || mow "BŁĄD: po cofnięciu produkcja też nie przechodzi testu dymnego"
+          powiadom "produkcja: wydanie $ZNACZNIK cofnięte do $COFNIECIE" \
+            "Test dymny wydania $ZNACZNIK nie przeszedł; produkcja wróciła do $COFNIECIE. Dziennik: $DZIENNIK_PROMOCJI"
+        else
+          mow "BŁĄD: test dymny produkcji nie przeszedł, a nie ma poprzedniej wersji do cofnięcia"
+          powiadom "produkcja: wydanie $ZNACZNIK nie działa" \
+            "Test dymny wydania $ZNACZNIK nie przeszedł i nie ma wersji do cofnięcia. Dziennik: $DZIENNIK_PROMOCJI"
+        fi
+        exit 1
+      fi
+      oznacz_wydanie "$COMMIT" "$ZNACZNIK"
+      mow "produkcja: $ZNACZNIK → https://danaco-nexus.pl (cofnięcie do: ${COFNIECIE:-brak})"
       ;;
     *)
       echo "Nieznany etap: $ETAP (przedsionek albo produkcja)." >&2
