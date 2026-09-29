@@ -8,6 +8,7 @@ import { PASMO } from "../ui/pasmo";
 import { Logotype, Mark } from "../components/icons";
 import { SCIEZKA } from "../shell/route";
 import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
+import { SPRZEDAWCA, wierszRejestrowy } from "./sprzedawca";
 import { usePozycjonowanie } from "./seo";
 import { czyAktywna, czyPortal, parsujTrase, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
 import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
@@ -275,7 +276,13 @@ function Stopka() {
         boczne, więc obramowanie na nim samym wychodziło poza tekst z obu stron. */}
       <div className={PASMO}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-sm text-subtle">
-          <p>Danaco Group</p>
+          {/* Dane sprzedawcy na każdej stronie portalu, także pod cennikiem (portal/sprzedawca.ts). */}
+          <div>
+            <p>
+              © {new Date().getFullYear()} {SPRZEDAWCA.nazwa}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed">{wierszRejestrowy()}</p>
+          </div>
           <p className="flex gap-4">
             <a href="/portal/atom.xml" className="hover:text-fg">
               Kanał Atom

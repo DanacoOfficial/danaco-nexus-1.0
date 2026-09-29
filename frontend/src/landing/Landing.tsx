@@ -24,6 +24,7 @@ import {
 } from "./sekcje";
 import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { sciezka } from "../portal/trasy";
+import { SPRZEDAWCA, wierszRejestrowy } from "../portal/sprzedawca";
 import { HERO_FAKTY } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO } from "./uzyj";
@@ -391,7 +392,7 @@ function Hero() {
   );
 }
 
-function Stopka() {
+export function Stopka() {
   return (
     <footer className="safe-bottom border-t border-line pt-16 pb-10">
       <div className={`${PASMO} grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]`}>
@@ -423,7 +424,7 @@ function Stopka() {
       <div className={PASMO}>
         <div className="mt-12 flex flex-col items-center gap-3 border-t border-line pt-6 text-sm text-subtle sm:flex-row">
           <Logo size={20} />
-          <span>© {new Date().getFullYear()} Danaco Holding Group Sp. z o.o.</span>
+          <span>© {new Date().getFullYear()} {SPRZEDAWCA.nazwa}</span>
           <nav aria-label="Dokumenty" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:ml-auto">
             {ODSYLACZE_PRAWNE.map(({ etykieta, adres }) => (
               <a key={adres} href={adres} className="transition-colors hover:text-fg">
@@ -431,8 +432,10 @@ function Stopka() {
               </a>
             ))}
           </nav>
-          <span>Kontakt: support@danaco-nexus.pl</span>
+          <span>Kontakt: {SPRZEDAWCA.poczta}</span>
         </div>
+        {/* Dane sprzedawcy przed zakupem: siedziba, KRS, NIP i REGON (portal/sprzedawca.ts). */}
+        <p className="mt-4 text-center text-xs leading-relaxed text-subtle sm:text-left">{wierszRejestrowy()}</p>
       </div>
     </footer>
   );
