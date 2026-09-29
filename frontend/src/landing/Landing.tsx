@@ -3,7 +3,9 @@
 
 import { wejscieDoAplikacji } from "../sladLogowania";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { CloudIcon, FileIcon, Logo, Logotype, ToolIcon } from "../components/icons";
+import { CloudIcon, FileIcon, Logo, Logotype, PauseIcon, PlayIcon, ToolIcon } from "../components/icons";
+import { ruchWyciszonySystemowo, ustawOgraniczonyRuch } from "../preferencje";
+import { useReducedMotion } from "../ui/useReducedMotion";
 import { ArrowRightIcon, DevicesIcon, KeyIcon } from "../shell/icons";
 import { ScenaHero } from "./ScenaHero";
 import { InstallSection, PrzyciskInstalacji } from "./InstallSection";
@@ -419,6 +421,24 @@ function Hero() {
   );
 }
 
+/** Wyciszenie animacji całej strony — widoczne i dostępne bez konta i bez zmiany ustawień systemu.
+ Gdy system prosi o ograniczony ruch, przycisk tylko to mówi: ustawienia systemu nie łamiemy. */
+function PrzelacznikRuchu() {
+  const ograniczony = useReducedMotion();
+  const systemowo = ruchWyciszonySystemowo();
+  return (
+    <button
+      type="button"
+      onClick={() => ustawOgraniczonyRuch(!ograniczony)}
+      disabled={systemowo}
+      className="stopka-odsylacz inline-flex cursor-pointer items-center gap-1.5 disabled:cursor-default"
+    >
+      {ograniczony ? <PlayIcon size={13} aria-hidden="true" /> : <PauseIcon size={13} aria-hidden="true" />}
+      {systemowo ? "Animacje wyciszone w systemie" : ograniczony ? "Włącz animacje" : "Wycisz animacje"}
+    </button>
+  );
+}
+
 export function Stopka() {
   return (
     <footer className="safe-bottom border-t border-line pt-16 pb-10 md:pt-20">
@@ -472,6 +492,7 @@ export function Stopka() {
               </a>
             ))}
           </nav>
+          <PrzelacznikRuchu />
           <span>
             Kontakt:{" "}
             <a href={`mailto:${SPRZEDAWCA.poczta}`} className="stopka-odsylacz">
@@ -488,6 +509,7 @@ export function Landing() {
   // Wejście strony czeka na planszę otwarcia (ekran ładowania marki). Stan ustalamy przy
   // pierwszym rysowaniu, bo później byłoby za późno — kaskada nagłówka ruszyłaby pod zasłoną.
   const otwarcieTrwa = useOtwarcie();
+  const ograniczony = useReducedMotion();
   // Twarde spacje po jednoliterowych wyrazach w całej stronie (`typografia.ts`).
   const strona = useRef<HTMLDivElement>(null);
   useTypografia(strona);
@@ -505,7 +527,9 @@ export function Landing() {
       </a>
       <DanePytan />
       <Nawigacja />
-      <main id="tresc">
+      {/* Zmiana wyciszenia rysuje treść od nowa: pokazy czytają ustawienie przy starcie, a tak
+          każdy z nich od razu staje (albo rusza) zgodnie z przełącznikiem. */}
+      <main id="tresc" key={ograniczony ? "bez-ruchu" : "z-ruchem"}>
         <Hero />
         <SekcjaPolecen />
         <SekcjaKroki />

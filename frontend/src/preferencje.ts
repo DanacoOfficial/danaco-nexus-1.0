@@ -92,6 +92,19 @@ export function ograniczonyRuch(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Wyciszenie ruchu bez konta — przełącznik w stopce strony produktu. Zostaje w tej przeglądarce
+ (kopia lokalna preferencji), po zalogowaniu wygrywa ustawienie konta. */
+export function ustawOgraniczonyRuch(ograniczony: boolean): void {
+  zapamietaj({ ...preferencje(), ograniczony_ruch: ograniczony });
+  zastosujRuch();
+}
+
+/** Czy animacje wycisza ustawienie systemu — tego przełącznik strony nie może zmienić. */
+export function ruchWyciszonySystemowo(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 /** Przenosi ustawienie na korzeń dokumentu, żeby widziały je też animacje w CSS.
 
  Bez tego przełącznik wyciszał wyłącznie animacje sterowane skryptem, a kaskady,
