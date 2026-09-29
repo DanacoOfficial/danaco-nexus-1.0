@@ -74,7 +74,8 @@ export function macierzTransformacji(
     m = [-b, a, -d, c, H - f, e];
     aktualne = { szerokosc: aktualne.wysokosc, wysokosc: aktualne.szerokosc };
   }
-  return m;
+  // Bez „−0”: równość i zapisy macierzy zostają czytelne.
+  return m.map((v) => (v === 0 ? 0 : v)) as typeof m;
 }
 
 /** Obraz po transformacji punktu macierzą (do testów i kadru). */
