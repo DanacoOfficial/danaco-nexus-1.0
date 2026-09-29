@@ -1,0 +1,79 @@
+"""Sumy programów agenta w rejestrze katalogu (Z80): skrypt Operatora i kontrola doctor."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from nexus.config import Settings
+from nexus.kontrole import CIEZKA, odkryj, sumy_programow
+
+SKRYPT = Path(__file__).resolve().parents[2] / "deploy/serwer/sumy-programow.py"
+
+
+def _katalog(tmp_path: Path) -> tuple[Path, Path, Path]:
+    """Rejestr z dwoma programami: plik wykonywalny i katalog (jak SDK)."""
+    program = tmp_path / "bin" / "narzedzie"
+    program.parent.mkdir()
+    program.write_text("#!/bin/sh\necho 1\n", encoding="utf-8")
+    program.chmod(0o755)
+    sdk = tmp_path / "sdk"
+    (sdk / "lib").mkdir(parents=True)
+    (sdk / "lib" / "a.so").write_bytes(b"\x7fELF")
+    rejestr = tmp_path / "rejestr"
+    rejestr.mkdir()
+    wpis = {"polecenie": "narzedzie", "sciezka": str(program), "proba": "narzedzie", "kategoria": "kod",
+            "do_czego": "próba", "kiedy_uzywac": "próba"}
+    sdk_wpis = {**wpis, "polecenie": "sdk", "sciezka": str(sdk)}
+    dzial = {"dzial": "kod", "narzedzia": [wpis, sdk_wpis]}
+    (rejestr / "kod.json").write_text(json.dumps(dzial), encoding="utf-8")
+    return rejestr, program, sdk
+
+
+def _skrypt(rejestr: Path, *argumenty: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(SKRYPT), "--rejestr", str(rejestr), *argumenty],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_wpisz_sprawdz_i_braki(tmp_path: Path) -> None:
+    rejestr, program, sdk = _katalog(tmp_path)
+    assert _skrypt(rejestr, "braki").returncode == 1
+    assert _skrypt(rejestr, "wpisz", "--wersja", "narzedzie=1.2", "--wersja", "sdk=36").returncode == 0
+    wpisy = json.loads((rejestr / "kod.json").read_text(encoding="utf-8"))["narzedzia"]
+    assert all(len(w["sha256"]) == 64 for w in wpisy) and [w["wersja"] for w in wpisy] == ["1.2", "36"]
+    assert _skrypt(rejestr, "braki").returncode == 0
+    assert _skrypt(rejestr, "sprawdz").returncode == 0
+
+    # Zmiana jednego bajtu w pliku programu i w pliku katalogu — obie wychodzą.
+    program.write_text("#!/bin/sh\necho 2\n", encoding="utf-8")
+    (sdk / "lib" / "a.so").write_bytes(b"\x7fELG")
+    wynik = _skrypt(rejestr, "sprawdz")
+    assert wynik.returncode == 1 and "narzedzie:" in wynik.stdout and "sdk:" in wynik.stdout
+
+
+def test_kontrola_doctor_wykrywa_zmiane_pliku(tmp_path: Path) -> None:
+    rejestr, program, _ = _katalog(tmp_path)
+    przed = sumy_programow.sprawdz(Settings(), rejestr=rejestr)
+    assert przed.ok and przed.ostrzezenie and "z sumą 0 z 2" in przed.detail
+
+    assert _skrypt(rejestr, "wpisz").returncode == 0
+    zgodne = sumy_programow.sprawdz(Settings(), rejestr=rejestr)
+    assert zgodne.ok and not zgodne.ostrzezenie and "katalogi: 1" in zgodne.detail
+
+    program.write_text("#!/bin/sh\necho podmieniony\n", encoding="utf-8")
+    po = sumy_programow.sprawdz(Settings(), rejestr=rejestr)
+    assert not po.ok and "narzedzie" in po.detail
+
+
+def test_w_rejestrze_kontroli_jako_ciezka() -> None:
+    """Liczy sumy ponad tysiąca plików — nie w kontroli cyklicznej co kilka minut."""
+    kontrole, bledy = odkryj()
+    assert not bledy
+    [pozycja] = [k for k in kontrole if k.zrodlo == "nexus.kontrole.sumy_programow"]
+    assert pozycja.rodzaj == CIEZKA
