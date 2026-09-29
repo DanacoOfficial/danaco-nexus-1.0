@@ -44,6 +44,25 @@ def _szablony() -> list[Path]:
     return sorted((SYSTEMD / "szablony").glob("*.szablon"))
 
 
+def test_bez_ukladu_starego_serwera() -> None:
+    """Z79: gotowe jednostki starego serwera (danaco-server, konto danaco-serwis) nie wracają do repozytorium.
+
+    Leżały w ``deploy/systemd`` obok szablonów, a instalator miał tryb „stary” domyślnie — ktoś,
+    kto instalował „jak zawsze”, mógł wdrożyć układ, którego już nie ma.
+    """
+    gotowe = [p.name for p in SYSTEMD.iterdir() if p.suffix in {".service", ".timer", ".target", ".path"}]
+    assert not gotowe, gotowe
+    assert "NEXUS_UKLAD" not in (KORZEN / "deploy" / "instalacja.sh").read_text(encoding="utf-8")
+    ze_starym_kontem = [
+        str(p.relative_to(KORZEN))
+        for p in (KORZEN / "deploy").rglob("*")
+        if p.is_file()
+        and "archiwum" not in p.parts
+        and "danaco-serwis" in p.read_text(encoding="utf-8", errors="ignore")
+    ]
+    assert not ze_starym_kontem, ze_starym_kontem
+
+
 def _zapis(jednostka: str) -> set[str]:
     """Ścieżki ze wszystkich wierszy ReadWritePaths= jednostki."""
     return {
