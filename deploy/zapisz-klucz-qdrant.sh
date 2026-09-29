@@ -33,6 +33,15 @@ if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
   echo "Uruchom jako $USLUGA_UZYTKOWNIK: sudo -u $USLUGA_UZYTKOWNIK $0 $*" >&2
   exit 1
 fi
+# Po oddzieleniu przedsionka (Z30) ma on własny token JWT ograniczony do jego kolekcji, w katalogu
+# swojego konta. Klucza administratora tam nie kopiujemy — token wystawia na nowo
+# deploy/zapisz-token-qdrant-przedsionka.sh (podpisuje go kluczem produkcji).
+TOKEN_PRZEDSIONKA=0
+if [ -n "$PRZEDSIONEK" ] && { [ ! -w "$PRZEDSIONEK" ] \
+    || grep -q -E '^eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$' "$PRZEDSIONEK/qdrant-api-key" 2>/dev/null; }; then
+  TOKEN_PRZEDSIONKA=1
+  PRZEDSIONEK=""
+fi
 for katalog in "$KONFIGURACJA" ${PRZEDSIONEK:+"$PRZEDSIONEK"}; do
   [ -d "$katalog" ] && [ -w "$katalog" ] || { echo "Brak katalogu albo prawa zapisu: $katalog" >&2; exit 1; }
 done
@@ -58,3 +67,6 @@ unset klucz
 
 echo "Zapisano klucz API Qdranta: $KLUCZ_PLIK, $ENV_PLIK${PRZEDSIONEK:+, $PRZEDSIONEK/qdrant-api-key}."
 echo "Obowiązuje po restarcie w jednym oknie: qdrant, api, worker, przedsionek, worker-przedsionek."
+if [ "$TOKEN_PRZEDSIONKA" -eq 1 ]; then
+  echo "Przedsionek ma własny token — wystaw go na nowo: sudo deploy/zapisz-token-qdrant-przedsionka.sh"
+fi

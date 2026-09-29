@@ -178,8 +178,9 @@ zainstaluj_jednostki() {
 # trafiają do ZMIENIONE_USLUGI — działająca usługa sama go nie przeczyta.
 ZMIENIONE_USLUGI=()
 zainstaluj_konfiguracje_uslug() {
-    local renderer="$PROJEKT/deploy/serwer/renderuj.py" szablon wzgledny cel kod i
+    local renderer="$PROJEKT/deploy/serwer/renderuj.py" szablon wzgledny cel kod i jednostka
     local -a pary=(postgres/pg_hba.conf.szablon postgres/pg_hba.conf
+        postgres/pg_ident.conf.szablon postgres/pg_ident.conf
         valkey/valkey.conf.szablon valkey/valkey.conf
         qdrant/config.yaml.szablon qdrant/config.yaml
         chmura/Caddyfile.szablon chmura/Caddyfile)
@@ -206,7 +207,9 @@ zainstaluj_konfiguracje_uslug() {
         esac
         sudo -u "$USLUGA_UZYTKOWNIK" "$PYTHON" "$renderer" -w "$WARTOSCI_USLUG" "$szablon" -o "$cel" --tryb 640
         echo "zapisano $cel"
-        ZMIENIONE_USLUGI+=("danaco-nexus-${wzgledny%%/*}.service")
+        # Kilka plików jednej usługi (pg_hba.conf i pg_ident.conf) — usługa na liście raz.
+        jednostka="danaco-nexus-${wzgledny%%/*}.service"
+        [[ " ${ZMIENIONE_USLUGI[*]} " == *" $jednostka "* ]] || ZMIENIONE_USLUGI+=("$jednostka")
     done
 }
 

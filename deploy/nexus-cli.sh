@@ -10,7 +10,8 @@
 #
 # Parametry instalacji; nieustawione dają układ serwera ns341156 (/danaco/nexus/aplikacja/<etap>):
 #   NEXUS_USLUGA_UZYTKOWNIK     konto usług [danaco-nexus]
-#   NEXUS_<ETAP>_WERSJA         dowiązanie do wersji etapu [produkcja/biezaca, przedsionek/wersja]
+#   NEXUS_PRZEDSIONEK_KONTO     konto przedsionka [właściciel katalogu jego plików zmiennych]
+#   NEXUS_<ETAP>_WERSJA        dowiązanie do wersji etapu [produkcja/biezaca, przedsionek/wersja]
 #   NEXUS_<ETAP>_KONFIGURACJA   pliki zmiennych po dwukropku
 #                               [<etap>/konfiguracja/nexus.env:<etap>/konfiguracja/<etap>.env]
 #   NEXUS_<ETAP>_DOM            katalog domowy [<etap>/dane]
@@ -20,11 +21,23 @@ set -euo pipefail
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APLIKACJA=/danaco/nexus/aplikacja
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
+# Przedsionek może działać na własnym koncie systemowym (Z30) — wtedy tylko ono czyta jego pliki
+# zmiennych, a mapa pg_ident wpuszcza je do jego bazy. Domyślnie konto etapu to właściciel katalogu
+# konfiguracji przedsionka, więc polecenie działa tak samo przed przełączeniem i po nim.
+KONTO="$USLUGA_UZYTKOWNIK"
+case "${1:-}" in
+    --przedsionek)
+        plik_zmiennych="${NEXUS_PRZEDSIONEK_KONFIGURACJA:-$APLIKACJA/przedsionek/konfiguracja/nexus.env}"
+        KONTO="${NEXUS_PRZEDSIONEK_KONTO:-$(stat -c %U -- "$(dirname -- "${plik_zmiennych%%:*}")" 2>/dev/null \
+            || echo "$USLUGA_UZYTKOWNIK")}"
+        ;;
+esac
 
-if [ "$(id -un)" != "$USLUGA_UZYTKOWNIK" ]; then
+if [ "$(id -un)" != "$KONTO" ]; then
     # sudo czyści środowisko, więc parametry przekazujemy wprost (puste = wartość domyślna).
-    exec sudo -u "$USLUGA_UZYTKOWNIK" env \
+    exec sudo -u "$KONTO" env \
         "NEXUS_USLUGA_UZYTKOWNIK=$USLUGA_UZYTKOWNIK" \
+        "NEXUS_PRZEDSIONEK_KONTO=${NEXUS_PRZEDSIONEK_KONTO:-}" \
         "NEXUS_PRODUKCJA_WERSJA=${NEXUS_PRODUKCJA_WERSJA:-}" \
         "NEXUS_PRODUKCJA_KONFIGURACJA=${NEXUS_PRODUKCJA_KONFIGURACJA:-}" \
         "NEXUS_PRODUKCJA_DOM=${NEXUS_PRODUKCJA_DOM:-}" \

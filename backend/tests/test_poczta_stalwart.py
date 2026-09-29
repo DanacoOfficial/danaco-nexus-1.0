@@ -257,7 +257,10 @@ def test_sprzatanie_dziennikow_poczty_po_30_dniach() -> None:
     assert re.search(
         r'^JEDNOSTKI_POCZTY\+=" danaco-poczta-logi\.service danaco-poczta-logi\.timer"$', instalacja, re.M
     )
-    assert "for jednostka in danaco-poczta-cert.path danaco-poczta-logi.timer; do" in instalacja
+    assert (
+        "for jednostka in danaco-poczta-cert.path danaco-poczta-cert.timer danaco-poczta-logi.timer; do"
+        in instalacja
+    )
 
 
 def test_stalwart_i_caddy_z_uslug_nexusa_a_nie_z_katalogu_programow() -> None:

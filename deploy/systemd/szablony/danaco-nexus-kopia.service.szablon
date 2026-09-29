@@ -30,6 +30,9 @@ Environment=NEXUS_WITRYNA=@KOPIA_WITRYNA@
 @?KOPIA_KLUCZ_ANDROID@LoadCredential=android:@KOPIA_KLUCZ_ANDROID@
 # Ile dni trzymać kopie; starsze katalogi kasuje sam skrypt.
 Environment=NEXUS_KOPIE_DNI=14
+@?KOPIA_ACL_PRZEDSIONKA@# Przedsionek na własnym koncie (Z30): prawo odczytu jego konfiguracji dla konta kopii nadawane przed
+@?KOPIA_ACL_PRZEDSIONKA@# każdym przebiegiem (jako root, „+”) — pliki zapisywane z prawami 600 gubią maskę ACL.
+@?KOPIA_ACL_PRZEDSIONKA@ExecStartPre=+/usr/bin/setfacl -R -m u:@NEXUS_UZYTKOWNIK@:rX @PRZEDSIONEK_KONFIGURACJA@
 ExecStart=@NEXUS_KOD@/deploy/kopia-zapasowa.sh
 TimeoutStartSec=3h
 Nice=15
