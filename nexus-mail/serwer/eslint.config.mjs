@@ -27,6 +27,8 @@ export default tseslint.config(
       // Test doubles stringify fetch inputs and delete entries of in-memory stores by id.
       '@typescript-eslint/no-base-to-string': 'off',
       '@typescript-eslint/no-dynamic-delete': 'off',
+      // Tests reject with non-Error values to cover defensive error formatting.
+      '@typescript-eslint/prefer-promise-reject-errors': 'off',
     },
   },
   { files: ['**/*.mjs'], ...tseslint.configs.disableTypeChecked },
