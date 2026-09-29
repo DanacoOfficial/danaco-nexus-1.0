@@ -385,3 +385,35 @@ def test_api_kredytow_nie_wystawia_zadnych_liczb(
     assert dane["doladowanie"]["minimum_gr"] == 2_000
     for wpis in dane["historia"]:
         assert set(wpis) == {"powod", "opis", "kiedy"}, "historia nie może nieść wartości"
+
+
+def test_nowe_konto_bez_komunikatu_o_wyczerpaniu(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """Konto bez przydziału nie jest „wyczerpane”: start przyjdzie z pierwszym zadaniem.
+
+    Dopiero konto, które zużyło przydział, widzi komunikat o wyczerpaniu dostępu.
+    """
+    from nexus.db import ADMIN_OWNER
+
+    set_password(settings)
+    logowanie = client.post("/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS)
+    assert logowanie.status_code == 200
+
+    dane = client.get("/api/platnosci/kredyty").json()
+    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"]) == ("w_porzadku", False, True)
+    assert dane["zuzycie"] == 0.0
+
+    async def zuzyj_przydzial() -> None:
+        database = Database(settings.database_url)
+        try:
+            await kredyty.przydziel(database, ADMIN_OWNER, 50, "start", "Przydział startowy")
+            await kredyty.obciaz(database, ADMIN_OWNER, 50, uuid.uuid4())
+        finally:
+            await database.close()
+
+    asyncio.run(zuzyj_przydzial())
+    dane = client.get("/api/platnosci/kredyty").json()
+    assert (dane["stan"], dane["wyczerpane"], dane["start_dostepny"]) == ("wyczerpany", True, False)
+
