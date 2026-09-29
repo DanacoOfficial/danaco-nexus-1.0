@@ -22,6 +22,7 @@ from sqlalchemy import func, select
 
 from nexus.api.auth import require_session
 from nexus.chmura_konta import uzgodnij_limit_po_zmianie_planu
+from nexus.config import get_settings
 from nexus.db import Database, UserSession
 from nexus.platnosci import kredyty
 from nexus.platnosci.grupy import PlanGrupyCzlonka, konto_rozliczeniowe, plan_grupy_czlonka
@@ -44,6 +45,7 @@ from nexus.platnosci.uslugi import (
     ma_platna_subskrypcje,
     odswiez_faktury,
     otworz_portal,
+    probny_wykorzystany,
     rozpocznij_doladowanie,
     rozpocznij_rezygnacje,
     rozpocznij_zakup,
@@ -183,6 +185,11 @@ async def _subskrypcja_json(
         "anuluj_na_koniec": subskrypcja.anuluj_na_koniec,
         "ma_konto_stripe": bool(subskrypcja.stripe_customer_id),
         "ma_platny_plan": ma_platna_subskrypcje(subskrypcja),
+        # Okres próbny już wykorzystany (NEXUS_PROBNY_JEDEN_RAZ): ekran planów mówi o tym zamiast
+        # obiecywać dni bez opłaty. Tu tylko dane lokalne — Stripe pyta się przy zakupie.
+        "probny_wykorzystany": bool(
+            get_settings().probny_jeden_raz and await probny_wykorzystany(database, subskrypcja)
+        ),
         "limity": limity.mapa(),
     }
 

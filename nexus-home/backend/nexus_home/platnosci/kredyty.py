@@ -367,6 +367,38 @@ async def pierwszy_przydzial(
     )
 
 
+async def mial_przydzial(database: Database, owner: uuid.UUID, powod: str) -> bool:
+    """Czy konto dostało już przydział z tym powodem (np. „okres-probny”)."""
+    async with database.session() as session:
+        liczba = await session.scalar(
+            select(func.count())
+            .select_from(RuchKredytow)
+            .where(RuchKredytow.owner_id == owner, RuchKredytow.powod == powod, RuchKredytow.zmiana > 0)
+        )
+    return bool(liczba)
+
+
+async def uzupelnij_do(
+    database: Database,
+    owner: uuid.UUID,
+    cel: int,
+    powod: str,
+    opis: str = "",
+    klucz_stripe: str | None = None,
+) -> int:
+    """Uzupełnia saldo do ``cel`` (saldo := max(saldo, cel)); zwraca saldo po zmianie.
+
+    Okres próbny z kartą ma dać zakres próbny także kontu, które zużyło już start — bez
+    dokładania go do resztki startu. ``klucz_stripe`` (faktura otwierająca okres próbny) czyni
+    uzupełnienie jednorazowym: ponowione zdarzenie nic nie dopisuje.
+    """
+    biezace = await stan(database, owner)
+    brakuje = cel - biezace.saldo
+    if brakuje <= 0:
+        return biezace.saldo
+    return await przydziel(database, owner, brakuje, powod, opis, klucz_stripe=klucz_stripe)
+
+
 async def sprawdz_przed_zleceniem(database: Database, owner: uuid.UUID) -> None:
     """Zatrzymuje zlecenie, gdy konto nie ma już kredytów."""
     biezace = await stan(database, owner)
