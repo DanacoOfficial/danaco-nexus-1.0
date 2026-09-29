@@ -48,13 +48,10 @@ WSPOLNE: dict[str, tuple[str, str]] = {
     "link_prywatnosci": ("polityka prywatności", "https://danaco-nexus.pl/portal/prywatnosc"),
     "email_pomocy": ("adres pomocy — adres z NEXUS_PORTAL_MAIL_REPLY_TO", "support@danaco-nexus.pl"),
     "firma_nazwa": ("firma usługodawcy (NEXUS_PORTAL_FIRMA_NAZWA)", "Danaco Holding Group Sp. z o.o."),
-    "firma_adres": (
-        "siedziba i adres (art. 206 KSH, NEXUS_PORTAL_FIRMA_ADRES); pusty = bez adresu",
-        "ul. Gen. J. Hallera 81, 43-400 Cieszyn",
-    ),
+    "firma_adres": ("siedziba i adres (art. 206 KSH, NEXUS_PORTAL_FIRMA_ADRES); pusty = bez adresu", ""),
     "firma_rejestr": (
         "sąd rejestrowy, KRS, NIP, kapitał zakładowy (art. 206 KSH, NEXUS_PORTAL_FIRMA_REJESTR); pusty = bez wiersza",
-        "KRS 0000882447, NIP 5482734802, REGON 388115432",
+        "",
     ),
     "regulamin_wersja": ("wersja regulaminu z tresc-prawna.ts", "1.3"),
     "regulamin_data": ("data obowiązywania regulaminu", "28 września 2026"),

@@ -375,10 +375,6 @@ Zmienne środowiskowe (sekcja „moduł portal” w `.env.example`):
 | `NEXUS_PORTAL_FIRMA_NAZWA` | `Danaco Holding Group Sp. z o.o.` | Firma w stopce i w zdaniu o umowie |
 | `NEXUS_PORTAL_FIRMA_ADRES` | pusty | Siedziba i adres spółki w stopce; pusty = bez adresu (`doctor` ostrzega) |
 | `NEXUS_PORTAL_FIRMA_REJESTR` | pusty | Sąd rejestrowy, KRS, NIP, kapitał zakładowy; pusty = wiersz pominięty (`doctor` ostrzega) |
-
-Wartości w konfiguracji produkcji i przedsionka mają być takie same jak dane sprzedawcy w interfejsie
-(`frontend/src/portal/sprzedawca.ts`: stopki strony produktu i portalu, strona kontaktu) i w dokumentach
-prawnych (`ADMINISTRATOR` w `frontend/src/portal/tresc-prawna.ts`).
 | `NEXUS_PORTAL_RESET_TTL_MINUTES` | `30` | Czas życia tokenu odzyskiwania (5–240) |
 | `NEXUS_PORTAL_SESSION_DAYS` | `14` | Czas życia sesji klienta (1–90) |
 | `NEXUS_PORTAL_REJESTRACJA` | `wlaczona` | `wlaczona` albo `wylaczona` |
