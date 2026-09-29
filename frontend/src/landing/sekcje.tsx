@@ -618,10 +618,17 @@ export function SekcjaCennik() {
   );
 }
 
-/** Pierwsze zdanie odpowiedzi — zajawka pod tytułem zamkniętego pytania. */
+/** Początek odpowiedzi — zajawka pod tytułem zamkniętego pytania. Bardzo krótkie pierwsze zdanie
+ * („Tak.”, „Nie musisz.”) dostaje następne, żeby zajawka coś mówiła. */
 function zajawka(odpowiedz: string): string {
-  const koniec = odpowiedz.search(/[.!?](\s|$)/);
-  return koniec > 0 ? odpowiedz.slice(0, koniec + 1) : odpowiedz;
+  // Koniec zdania to znak [.!?] przed spacją albo końcem tekstu — kropka w adresie
+  // („danaco-nexus.pl/wyprobuj”) zdania nie kończy.
+  const koniec = /[.!?](?=\s|$)/g;
+  for (const dopasowanie of odpowiedz.matchAll(koniec)) {
+    const kawalek = odpowiedz.slice(0, (dopasowanie.index ?? 0) + 1);
+    if (kawalek.length >= 40) return kawalek;
+  }
+  return odpowiedz;
 }
 
 /** Ile pytań widać od razu; reszta czeka za przyciskiem.
