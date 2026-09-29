@@ -8,6 +8,7 @@ w katalogu projektu z narzędziami Read/Write/Edit/Glob/Grep/Bash.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import ipaddress
 import os
 import re
@@ -15,6 +16,7 @@ import shlex
 import shutil
 import stat
 import tempfile
+import threading
 import time
 import uuid
 import zipfile
@@ -24,8 +26,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from starlette.background import BackgroundTask
@@ -57,6 +59,10 @@ LOG_LIMIT = 200
 COMMIT_PATTERN = re.compile(r"[0-9a-fA-F]{4,64}")
 ACTIVE_STATUSES = ("queued", "running")
 SKIPPED_DIRS = frozenset({".git"})
+#: Największy plik zapisywany z okna (decyzja 2.3: nadpisanie, bez nowej wersji).
+MAX_ZAPIS_BAJTOW = 5 * 1024 * 1024
+#: Katalogi, w których operacje na plikach są zabronione: repozytorium i drzewa robocze sesji.
+KATALOGI_ZASTRZEZONE = (".git", ".nexus-sesje")
 
 
 class NewProject(BaseModel):
@@ -66,6 +72,12 @@ class NewProject(BaseModel):
 
 class NewConversation(BaseModel):
     title: str | None = Field(None, max_length=200)
+
+
+class ZapisPliku(BaseModel):
+    """Nowa treść pliku tekstowego (zapis z okna przeglądarki)."""
+
+    tresc: str
 
 
 def _settings(request: Request) -> Settings:
@@ -349,7 +361,156 @@ async def read_file(name: str, request: Request, sciezka: str = Query(..., min_l
         "binary": binary,
         "truncated": size > limit,
         "text": "" if binary else data.decode("utf-8", "replace"),
+        # Skrót całego pliku (nie tylko pokazanego początku) – wartość dla nagłówka If-Match.
+        # Pliki większe niż limit zapisu nie są edytowane w oknie, więc ich skrótu nie liczymy.
+        "sha256": await asyncio.to_thread(_sha256_pliku, path) if size <= MAX_ZAPIS_BAJTOW else "",
     }
+
+
+def _sha256_pliku(path: Path) -> str:
+    skrot = hashlib.sha256()
+    with path.open("rb") as uchwyt:
+        for kawalek in iter(lambda: uchwyt.read(1024 * 1024), b""):
+            skrot.update(kawalek)
+    return skrot.hexdigest()
+
+
+def _zastrzezona(root: Path, path: Path) -> bool:
+    """Czy ścieżka leży w ``.git`` albo w drzewach roboczych sesji (dowolny człon ścieżki)."""
+    try:
+        czesci = path.relative_to(root.resolve()).parts
+    except ValueError:
+        return True
+    return any(czesc.lower() in KATALOGI_ZASTRZEZONE for czesc in czesci)
+
+
+def _dozwolona_sciezka(root: Path, relative: str) -> Path:
+    """Ścieżka w projekcie (przez ``_inside``) spoza ``.git`` i ``.nexus-sesje``."""
+    path = _inside(root, relative)
+    if _zastrzezona(root, path):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać.")
+    if path == root.resolve():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Wskaż plik lub katalog wewnątrz projektu.")
+    return path
+
+
+async def _sesje_z_przebiegiem(database: Database, name: str, owner: uuid.UUID) -> list[Conversation]:
+    """Rozmowy projektu, w których trwa (albo czeka w kolejce) przebieg agenta."""
+    rozmowy = {row.id: row for row in await _workspace_conversations(database, name, owner)}
+    if not rozmowy:
+        return []
+    async with database.session() as session:
+        zajete = set(
+            (
+                await session.scalars(
+                    select(Run.conversation_id).where(
+                        Run.conversation_id.in_(rozmowy), Run.status.in_(ACTIVE_STATUSES)
+                    )
+                )
+            ).all()
+        )
+    return [rozmowy[identyfikator] for identyfikator in zajete]
+
+
+async def _sesja_piszaca_we_wspolnym_drzewie(
+    database: Database, name: str, owner: uuid.UUID
+) -> Conversation | None:
+    """Sesja z trwającym przebiegiem, która pracuje w drzewie projektu (nie w osobnym drzewie)."""
+    for rozmowa in await _sesje_z_przebiegiem(database, name, owner):
+        if not (rozmowa.meta or {}).get("drzewo"):
+            return rozmowa
+    return None
+
+
+def _komunikat_pracy_sesji(rozmowa: Conversation) -> str:
+    return f"W projekcie pracuje sesja „{rozmowa.title}”. Poczekaj na koniec jej przebiegu."
+
+
+_zamek_zapisu = threading.Lock()
+
+
+def _porownaj_i_zapisz(path: Path, dane: bytes, oczekiwany: str | None) -> tuple[str, bytes | None]:
+    """Zapis atomowy z kontrolą wersji: plik tymczasowy w tym samym katalogu i ``rename``.
+
+    Zwraca ``("ok", None)`` po zapisie albo ``("konflikt", bajty_serwera)``. Sprawdzenie
+    i podmiana idą pod jednym zamkiem, więc dwa równoległe zapisy z tym samym ``If-Match``
+    nie przejdą oba.
+    """
+    with _zamek_zapisu:
+        aktualne: bytes | None = None
+        if path.is_file():
+            aktualne = path.read_bytes()
+        elif path.exists():
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Ścieżka wskazuje katalog, nie plik.")
+        if aktualne is None:
+            if oczekiwany:
+                return "konflikt", b""
+        elif not oczekiwany or hashlib.sha256(aktualne).hexdigest() != oczekiwany:
+            return "konflikt", aktualne
+        elif b"\x00" in aktualne[:8192]:
+            raise HTTPException(
+                status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Plik binarny nie jest edytowany jako tekst."
+            )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        uchwyt, tymczasowy = tempfile.mkstemp(dir=path.parent, prefix=".nexus-zapis-")
+        try:
+            with os.fdopen(uchwyt, "wb") as plik:
+                plik.write(dane)
+                plik.flush()
+                os.fsync(plik.fileno())
+            os.chmod(tymczasowy, stat.S_IMODE(path.stat().st_mode) if aktualne is not None else 0o644)
+            os.replace(tymczasowy, path)
+        except BaseException:
+            Path(tymczasowy).unlink(missing_ok=True)
+            raise
+    return "ok", None
+
+
+def _wartosc_if_match(naglowek: str | None) -> str | None:
+    """Skrót z nagłówka ``If-Match`` (bez cudzysłowów i przedrostka ``W/``)."""
+    if not naglowek:
+        return None
+    wartosc = naglowek.strip()
+    wartosc = wartosc.removeprefix("W/").strip('"')
+    return wartosc.lower() or None
+
+
+@router.put("/projekty/{name}/plik")
+async def write_file(
+    name: str,
+    payload: ZapisPliku,
+    request: Request,
+    sciezka: str = Query(..., min_length=1),
+    if_match: str | None = Header(None, alias="If-Match"),
+    owner: uuid.UUID = Depends(wlasciciel),
+) -> Any:
+    """Nadpisuje plik tekstowy projektu (decyzja 2.3: bez nowej wersji).
+
+    ``If-Match`` niesie skrót wersji, którą użytkownik edytował (pole ``sha256`` z odczytu).
+    Brak nagłówka oznacza utworzenie pliku – tylko gdy jeszcze nie istnieje. Zmiana pliku
+    w tle daje 412 z wersją serwera, a trwający przebieg agenta w projekcie – 409.
+    """
+    root = await _project(request, name)
+    path = _dozwolona_sciezka(root, sciezka)
+    dane = payload.tresc.encode("utf-8")
+    if len(dane) > MAX_ZAPIS_BAJTOW:
+        raise HTTPException(
+            status.HTTP_413_CONTENT_TOO_LARGE, "Plik jest większy niż 5 MB – nie da się go zapisać z okna."
+        )
+    blokujaca = await _sesja_piszaca_we_wspolnym_drzewie(_database(request), name, owner)
+    if blokujaca is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, _komunikat_pracy_sesji(blokujaca))
+    wynik, serwerowe = await asyncio.to_thread(_porownaj_i_zapisz, path, dane, _wartosc_if_match(if_match))
+    if wynik == "konflikt":
+        assert serwerowe is not None
+        return JSONResponse(
+            status_code=status.HTTP_412_PRECONDITION_FAILED,
+            content={
+                "wersja_serwera": serwerowe.decode("utf-8", "replace"),
+                "sha256": hashlib.sha256(serwerowe).hexdigest() if serwerowe else "",
+            },
+        )
+    return {"sha256": hashlib.sha256(dane).hexdigest(), "rozmiar": len(dane)}
 
 
 @router.get("/projekty/{name}/pobierz")
