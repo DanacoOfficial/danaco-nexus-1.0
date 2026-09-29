@@ -1,9 +1,6 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import ZRODLO from "../../../public/podglad/narzedzia.js?raw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-const ZRODLO = readFileSync(resolve(__dirname, "../../../public/podglad/narzedzia.js"), "utf8");
 
 type Komunikat = Record<string, any>;
 let odebrane: Komunikat[] = [];
