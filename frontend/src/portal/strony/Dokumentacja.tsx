@@ -72,7 +72,7 @@ function TrescStrony({ slug }: { slug: string }) {
   if (zasob.blad || !pozycja) {
     return (
       <>
-        <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg">
+        <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
           Nie znaleziono strony
         </h1>
         <p className="mt-4 text-muted">{zasob.blad || "Tej strony dokumentacji nie ma pod tym adresem. Wybierz zagadnienie ze spisu treści albo poszukaj go w wyszukiwarce portalu."}</p>
@@ -81,7 +81,7 @@ function TrescStrony({ slug }: { slug: string }) {
   }
   return (
     <article>
-      <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg">
+      <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
         {pozycja.title}
       </h1>
       {pozycja.excerpt && <p className="mt-3 text-muted">{pozycja.excerpt}</p>}
