@@ -75,15 +75,17 @@ export function Wpis({
   });
 
   if (zasob.ladowanie) {
+    // Wysokość ekranu, nie 32 rem: stopka portalu stoi poniżej pierwszego ekranu i po wczytaniu
+    // treści nie przesuwa niczego, co czytelnik widzi (CLS wpisów, karta 4.10).
     return (
-      <div className="min-h-[32rem] pt-8">
+      <div className="min-h-[100svh] pt-8">
         <Ladowanie wierszy={4} etykieta="Wczytywanie treści" />
       </div>
     );
   }
   if (zasob.blad || !pozycja) {
     return (
-      <div className="min-h-[32rem] pt-8">
+      <div className="min-h-[100svh] pt-8">
         <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
           Nie znaleziono treści
         </h1>
