@@ -1,7 +1,7 @@
 """Formularz kontaktowy: powiadomienie zespołu, potwierdzenie dla nadawcy, znacznik odpowiedzi.
 
-Szablony obu wiadomości powstają w ``tools/poczta`` (treści korespondencji); tu testy podmieniają
-opis wiadomości (``wiadomosci.json``) na czas testu, bo sprawdzają mechanizm, nie treść.
+Szablony obu wiadomości powstają w ``tools/poczta`` (treści korespondencji). Testy pominięcia
+wiadomości bez szablonu usuwają oba opisy z korespondencji (``wiadomosci.json``) na czas testu.
 """
 
 from __future__ import annotations
@@ -21,10 +21,11 @@ from nexus.api.app import create_app
 from nexus.api.auth import set_admin_credentials
 from nexus.config import Settings, get_settings
 from nexus.db import Database
-from nexus.models.korespondencja import WiadomoscWKolejce
+from nexus.models.korespondencja import STAN_WYSLANA, WiadomoscWKolejce
 from nexus.models.portal import PortalMessage
 from nexus.portal import kolejka_poczty, korespondencja, poczta_portalu, zgloszenia
 from nexus.portal.korespondencja import Wiadomosc
+from nexus.portal.ustawienia import portal_settings
 
 HEADERS = {"X-Nexus-Request": "1"}
 HASLO = "bardzo-tajne-haslo-panelu"
@@ -34,30 +35,12 @@ ZGLOSZENIE = {
     "subject": "Zakres pracy w planie Pro",
     "message": "Czy plan Pro wystarczy na tłumaczenie 200 stron miesięcznie?",
 }
-#: Opis wiadomości taki, jaki dostarczą szablony z tools/poczta (zmienne mechanizmu zgłoszeń).
-OPIS_SZABLONOW = {
-    zgloszenia.KOD_ZESPOL: {
-        "kod": zgloszenia.KOD_ZESPOL,
-        "temat": "Zgłoszenie z formularza",
-        "zmienne": {
-            nazwa: ""
-            for nazwa in (
-                "email", "imie", "nadawca_imie", "nadawca_email", "temat_zgloszenia",
-                "tresc_zgloszenia", "kiedy", "link_panelu",
-            )
-        },  # fmt: skip
-    },
-    zgloszenia.KOD_POTWIERDZENIE: {
-        "kod": zgloszenia.KOD_POTWIERDZENIE,
-        "temat": "Dostaliśmy Twoją wiadomość",
-        "zmienne": {nazwa: "" for nazwa in ("email", "imie", "kiedy", "czas_odpowiedzi")},
-    },
-}
+KODY = (zgloszenia.KOD_ZESPOL, zgloszenia.KOD_POTWIERDZENIE)
 
 
 @pytest.fixture
 def settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Settings:
-    for nazwa in ("KONTAKT_ZESPOL", "KONTAKT_CZAS_ODPOWIEDZI", "MAIL_REPLY_TO"):
+    for nazwa in ("KONTAKT_ZESPOL", "KONTAKT_CZAS_ODPOWIEDZI", "MAIL_REPLY_TO", "PUBLIC_URL"):
         monkeypatch.delenv(f"NEXUS_PORTAL_{nazwa}", raising=False)
     return Settings(
         data_dir=tmp_path / "data",
@@ -78,10 +61,10 @@ def client(settings: Settings) -> Iterator[TestClient]:
 
 
 @pytest.fixture
-def szablony(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Opis obu wiadomości zgłoszeń dołożony do korespondencji na czas testu."""
-    wszystkie = {**korespondencja.metadane(), **OPIS_SZABLONOW}
-    monkeypatch.setattr(korespondencja, "metadane", lambda: wszystkie)
+def bez_szablonow(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Korespondencja bez obu wiadomości zgłoszeń na czas testu — jak przed dodaniem szablonów."""
+    bez = {kod: opis for kod, opis in korespondencja.metadane().items() if kod not in KODY}
+    monkeypatch.setattr(korespondencja, "metadane", lambda: bez)
 
 
 def _kolejka(settings: Settings) -> list[WiadomoscWKolejce]:
@@ -96,7 +79,7 @@ def _kolejka(settings: Settings) -> list[WiadomoscWKolejce]:
     return asyncio.run(run())
 
 
-def test_kontakt_kolejkuje_dwie_wiadomosci(client: TestClient, settings: Settings, szablony: None) -> None:
+def test_kontakt_kolejkuje_dwie_wiadomosci(client: TestClient, settings: Settings) -> None:
     """Zgłoszenie daje dwie wiadomości o różnych kodach: do zespołu (z Reply-To nadawcy)
     i potwierdzenie dla nadawcy — bez niczego, co nadawca wpisał."""
     assert client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS).status_code == 201
@@ -116,32 +99,127 @@ def test_kontakt_kolejkuje_dwie_wiadomosci(client: TestClient, settings: Setting
     assert potwierdzenie.klucz == f"{zgloszenia.KOD_POTWIERDZENIE}:{zgloszenie}"
 
 
-def test_kontakt_bez_szablonow_przyjmuje_zgloszenie(client: TestClient, settings: Settings) -> None:
-    """Dopóki szablonów nie ma, zgłoszenie trafia do panelu bez błędów w kolejce poczty."""
+def test_kontakt_bez_szablonow_przyjmuje_zgloszenie(
+    client: TestClient, settings: Settings, bez_szablonow: None
+) -> None:
+    """Bez szablonów zgłoszenie trafia do panelu bez błędów w kolejce poczty."""
     assert client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS).status_code == 201
     assert _kolejka(settings) == []
     assert zgloszenia.brakujace_szablony() == [zgloszenia.KOD_ZESPOL, zgloszenia.KOD_POTWIERDZENIE]
 
 
+def test_szablony_zgloszen_zadaja_dokladnie_zmiennych_z_kodu(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Każdy szablon zgłoszeń opisuje dokładnie te zmienne, które przekazuje ``po_zgloszeniu``:
+    żadnej nie brakuje (wiadomość nie jest pomijana) i żadna nie jest zbędna."""
+    przekazane: dict[str, set[str]] = {}
+    zmienne_szablonu = zgloszenia._zmienne
+
+    def szpieg(kod: str, dostepne: dict[str, Any]) -> dict[str, Any] | None:
+        przekazane[kod] = set(dostepne)
+        return zmienne_szablonu(kod, dostepne)
+
+    monkeypatch.setattr(zgloszenia, "_zmienne", szpieg)
+    assert client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS).status_code == 201
+
+    assert set(przekazane) == set(KODY)
+    for kod, nazwy in przekazane.items():
+        assert set(korespondencja.metadane()[kod]["zmienne"]) == nazwy, kod
+    assert zgloszenia.brakujace_szablony() == []
+    assert {wiersz.kod for wiersz in _kolejka(settings)} == set(KODY)
+
+
 def test_adres_zespolu_z_ustawien(
-    client: TestClient, settings: Settings, szablony: None, monkeypatch: pytest.MonkeyPatch
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_ZESPOL", "Zespół <zespol@danaco-nexus.pl>")
     monkeypatch.setenv("NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI", "1 dzień roboczy")
     client.post("/api/portal/kontakt", json=ZGLOSZENIE, headers=HEADERS)
     wiersze = {wiersz.kod: wiersz for wiersz in _kolejka(settings)}
     assert wiersze[zgloszenia.KOD_ZESPOL].odbiorca == "zespol@danaco-nexus.pl"
-    assert wiersze[zgloszenia.KOD_POTWIERDZENIE].zmienne["czas_odpowiedzi"] == "1 dzień roboczy"
+    potwierdzenie = wiersze[zgloszenia.KOD_POTWIERDZENIE]
+    assert potwierdzenie.zmienne["czas_odpowiedzi"] == "1 dzień roboczy"
+    # Zadeklarowany czas odpowiedzi pada w potwierdzeniu; bez deklaracji — żadnego terminu.
+    wiadomosc = korespondencja.zbuduj(
+        zgloszenia.KOD_POTWIERDZENIE, portal_settings(settings), **potwierdzenie.zmienne
+    )
+    assert "Czas odpowiedzi: 1 dzień roboczy" in " ".join(wiadomosc.tekst.split())
+    assert "Czas odpowiedzi: 1 dzień roboczy." in wiadomosc.html  # preheader
 
 
 class NadawcaZOdpowiedzia:
-    """Atrapa nadawcy: zapamiętuje odbiorcę, kod i Reply-To pojedynczej wiadomości."""
+    """Atrapa nadawcy: zapamiętuje odbiorcę, kod i Reply-To pojedynczej wiadomości oraz samą wiadomość."""
 
     def __init__(self) -> None:
         self.wyslane: list[tuple[str, str, str]] = []
+        self.wiadomosci: dict[str, Wiadomosc] = {}
 
     def wyslij(self, odbiorca: str, wiadomosc: Wiadomosc, odpowiedz_do: str = "") -> None:
         self.wyslane.append((odbiorca, wiadomosc.kod, odpowiedz_do))
+        self.wiadomosci[wiadomosc.kod] = wiadomosc
+
+
+def _wyslij_kolejke(settings: Settings) -> dict[str, int]:
+    """Krok procesu roboczego: wysyłka oczekujących wiadomości z kolejki."""
+
+    async def run() -> dict[str, int]:
+        database = Database(settings.database_url)
+        try:
+            return await kolejka_poczty.wyslij_oczekujace(settings, database)
+        finally:
+            await database.close()
+
+    return asyncio.run(run())
+
+
+def test_kolejka_wysyla_zgloszenie_zespolowi_i_potwierdzenie_nadawcy(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Obie wiadomości przechodzą przez kolejkę: składają się z szablonów i wychodzą, a nie są pomijane."""
+    nadawca = NadawcaZOdpowiedzia()
+    monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: nadawca)
+    zgloszenie = {**ZGLOSZENIE, "message": "Pierwszy wiersz zapytania.\n\nDrugi <b>wiersz</b> zapytania."}
+    assert client.post("/api/portal/kontakt", json=zgloszenie, headers=HEADERS).status_code == 201
+
+    assert _wyslij_kolejke(settings) == {STAN_WYSLANA: 2}
+    assert sorted(nadawca.wyslane) == [
+        ("anna@example.com", zgloszenia.KOD_POTWIERDZENIE, ""),
+        ("support@danaco-nexus.pl", zgloszenia.KOD_ZESPOL, "anna@example.com"),
+    ]
+    zespol = nadawca.wiadomosci[zgloszenia.KOD_ZESPOL]
+    assert zespol.temat == "Zgłoszenie: Zakres pracy w planie Pro"
+    plaski = " ".join(zespol.tekst.split())
+    assert "Od: Anna Kowalska" in plaski and "Adres zwrotny: anna@example.com" in plaski
+    assert "Temat: Zakres pracy w planie Pro" in plaski
+    # Treść z podziałem na wiersze; w HTML jako tekst, nie znaczniki.
+    assert "  Pierwszy wiersz zapytania.\n\n  Drugi <b>wiersz</b> zapytania." in zespol.tekst
+    assert "Pierwszy wiersz zapytania.<br><br>Drugi &lt;b&gt;wiersz&lt;/b&gt; zapytania.<br>" in zespol.html
+    assert "<b>wiersz</b>" not in zespol.html
+    assert 'href="mailto:anna@example.com"' in zespol.html
+    assert "Otwórz panel administratora:\nhttps://danaco-nexus.pl/portal/admin\n" in zespol.tekst
+
+    potwierdzenie = nadawca.wiadomosci[zgloszenia.KOD_POTWIERDZENIE]
+    assert potwierdzenie.temat == "Wiadomość do Danaco Nexus przyjęta"
+    assert "Dzień dobry.\n" in potwierdzenie.tekst
+    # Nic z tego, co wpisał nadawca — poza adresem, na który idzie potwierdzenie.
+    for tresc in (potwierdzenie.temat, potwierdzenie.tekst, potwierdzenie.html):
+        assert "Kowalska" not in tresc and "Zakres pracy" not in tresc and "zapytania" not in tresc
+    assert "w dni robocze" in potwierdzenie.tekst
+    # Bez NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI potwierdzenie nie obiecuje terminu.
+    assert "Czas odpowiedzi" not in potwierdzenie.tekst and "Czas odpowiedzi" not in potwierdzenie.html
+
+
+def test_zgloszenie_bez_tematu_ma_temat_ogolny(
+    client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    nadawca = NadawcaZOdpowiedzia()
+    monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: nadawca)
+    client.post("/api/portal/kontakt", json={**ZGLOSZENIE, "subject": ""}, headers=HEADERS)
+    _wyslij_kolejke(settings)
+    zespol = nadawca.wiadomosci[zgloszenia.KOD_ZESPOL]
+    assert zespol.temat == "Zgłoszenie z formularza kontaktowego"
+    assert "Temat:" not in zespol.tekst
 
 
 async def test_kolejka_przekazuje_reply_to_pojedynczej_wiadomosci(
@@ -265,14 +343,16 @@ def test_poczta_testowa_z_wiersza_polecen(
 def test_diagnostyka_formularza_kontaktowego(monkeypatch: pytest.MonkeyPatch) -> None:
     from nexus.kontrole.poczta import check_formularz_kontaktowy
 
-    bez = check_formularz_kontaktowy(Settings())
-    assert bez.ok and bez.ostrzezenie and "kontakt-zespol" in bez.detail
-    wszystkie = {**korespondencja.metadane(), **OPIS_SZABLONOW}
-    monkeypatch.setattr(korespondencja, "metadane", lambda: wszystkie)
-    monkeypatch.delenv("NEXUS_PORTAL_KONTAKT_ZESPOL", raising=False)
-    monkeypatch.delenv("NEXUS_PORTAL_MAIL_REPLY_TO", raising=False)
+    for nazwa in ("KONTAKT_ZESPOL", "KONTAKT_CZAS_ODPOWIEDZI", "MAIL_REPLY_TO"):
+        monkeypatch.delenv(f"NEXUS_PORTAL_{nazwa}", raising=False)
     z = check_formularz_kontaktowy(Settings())
     assert z.ok and not z.ostrzezenie and "support@danaco-nexus.pl" in z.detail
+    assert "bez deklarowanego czasu odpowiedzi" in z.detail
+
+    bez = {kod: opis for kod, opis in korespondencja.metadane().items() if kod not in KODY}
+    monkeypatch.setattr(korespondencja, "metadane", lambda: bez)
+    brak = check_formularz_kontaktowy(Settings())
+    assert brak.ok and brak.ostrzezenie and "kontakt-zespol" in brak.detail
 
 
 def test_model_zgloszenia_ma_znacznik_odpowiedzi() -> None:
@@ -291,9 +371,7 @@ def _zgloszenia(settings: Settings) -> list[PortalMessage]:
     return asyncio.run(run())
 
 
-def test_pole_pulapka_pomija_zgloszenie_po_cichu(
-    client: TestClient, settings: Settings, szablony: None
-) -> None:
+def test_pole_pulapka_pomija_zgloszenie_po_cichu(client: TestClient, settings: Settings) -> None:
     """Wypełnione pole-pułapka: 201 jak dla człowieka, ale bez wiersza i bez poczty."""
     odpowiedz = client.post(
         "/api/portal/kontakt", json={**ZGLOSZENIE, "strona": "https://reklama.example"}, headers=HEADERS
