@@ -9,6 +9,7 @@ gramatycznego tam, gdzie podmiotem jest osoba. W tekstach dla użytkownika nie p
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from urllib.parse import urlencode
 
 from system import (
     NBSP,
@@ -63,6 +64,17 @@ WSPOLNE: dict[str, tuple[str, str]] = {
 # Przykład krótszy niż prawdziwy token (43 znaki): skaner sekretów bierze dłuższy za klucz.
 TOKEN = "Pr2yk4ad"
 EMAIL = "anna.kowalska@example.com"
+# Wiadomości aktywacyjne (backend/nexus/portal/cykl_zycia.py): aplikacja z wpisanym przykładowym poleceniem.
+# Ten sam tekst co ``cykl_zycia.PRZYKLADOWE_POLECENIE`` — test porównuje przykład z odsyłaczem z backendu.
+POLECENIE_PRZYKLADU = (
+    "Napisz pismo do wspólnoty mieszkaniowej z prośbą o naprawę domofonu. "
+    "Przygotuj je w Wordzie, z miejscem na moje dane i podpis."
+)
+LINK_PRZYKLADU = "https://danaco-nexus.pl/czat?" + urlencode({"tekst": POLECENIE_PRZYKLADU})
+OPIS_LINKU_PRZYKLADU = (
+    "aplikacja z wpisanym przykładowym poleceniem (cykl_zycia.odsylacz_przykladu); pusty = bez bloku — "
+    "NEXUS_PORTAL_POCZTA_AKTYWACYJNA wyłączony"
+)
 RACHUNEK_PRO = {
     "pozycje": [{"opis": "Danaco Nexus — plan Pro", "szczegol": "rozliczenie miesięczne, 28 września – 28 października 2026", "kwota": "249,00 zł"}],
     "rabat": "",
@@ -144,6 +156,12 @@ W.append(Wiadomosc(
         akapit("Konto w Danaco Nexus jest gotowe i działa od razu. Zostaje jeden krok: potwierdź, że adres **{{ email }}** należy do Ciebie. Na ten adres przychodzą wiadomości o haśle, planie i płatnościach."),
         przycisk("Potwierdź adres", "{{ link }}"),
         notka("Odsyłacz jest ważny {{ waznosc }} i działa jeden raz. Nowy wyślesz sobie na stronie konta."),
+        # Pierwszy krok (S41) — tylko przy włączonych wiadomościach aktywacyjnych; bez nich wiadomość
+        # jest znak w znak taka jak dotąd (``scisle``).
+        jesli("link_przykladu",
+              akapit("**Pierwsze zadanie na próbę.** Nie potrzebujesz własnego pliku. Nexus napisze pismo do wspólnoty mieszkaniowej i przygotuje je w Wordzie. Polecenie czeka już w aplikacji — wystarczy je wysłać.", odstep=24),
+              odsylacz_dalej("Otwórz aplikację", "{{ link_przykladu }}", odstep=10),
+              scisle=True),
         ramka("neutralna", "Nie zakładasz konta?", f"Zignoruj tę wiadomość. Jeśli konto na ten adres ma zniknąć, napisz na {POMOC}."),
         odsylacz_zapasowy("{{ link }}"),
     ],
@@ -152,6 +170,7 @@ W.append(Wiadomosc(
         email=("adres konta", EMAIL),
         link=("adres potwierdzenia: {adres_portalu}/portal/konto?potwierdzenie={token}", f"https://danaco-nexus.pl/portal/konto?potwierdzenie={TOKEN}"),
         waznosc=("czas ważności słownie", "24 godziny"),
+        link_przykladu=(OPIS_LINKU_PRZYKLADU + "; tylko przy rejestracji", ""),
     ),
 ))
 
@@ -389,6 +408,42 @@ W.append(Wiadomosc(
 ))
 
 # ============================================================================================
+# Pierwsze kroki (wiadomości aktywacyjne — NEXUS_PORTAL_POCZTA_AKTYWACYJNA, domyślnie wyłączone)
+# ============================================================================================
+
+W.append(Wiadomosc(
+    kod="pierwsze-zadanie",
+    kategoria="Pierwsze kroki",
+    nazwa="Przypomnienie o pierwszym zadaniu (24 h i 72 h po rejestracji)",
+    zdarzenie="Proces roboczy co godzinę (nexus.portal.cykl_zycia, pętla tylko dla produkcji): konto zarejestrowane 24–48 h albo 72–96 h temu, z potwierdzonym adresem, bez żadnego zadania. Tylko przy NEXUS_PORTAL_POCZTA_AKTYWACYJNA=1.",
+    odbiorca="Adres konta klienta z potwierdzonym adresem (bez kont próbnych i nieaktywnych).",
+    cel="Doprowadzić do pierwszego zadania: aplikacja z wpisanym przykładowym poleceniem zamiast pustego okna.",
+    bezpieczenstwo="Bez tokenów i odsyłaczy logowania — odsyłacz otwiera aplikację z poleceniem w polu wiadomości (/czat?tekst=…), niezalogowany widzi logowanie i wraca pod ten adres. Najwyżej dwie wiadomości na konto (klucz kolejki pierwsze-zadanie:<konto>:24h|72h); po pierwszym zadaniu żadnej.",
+    prawne_uwagi="Wiadomość o koncie, najwyżej dwie. Charakter wobec art. 398 PKE (komunikacja marketingowa — S39) do oceny radcy przed włączeniem przełącznika.",
+    temat="Twoje pierwsze zadanie w Danaco Nexus",
+    preheader="Polecenie czeka już w aplikacji. Wystarczy je wysłać.",
+    powod="na koncie w Danaco Nexus przypisanym do tego adresu nie ma jeszcze żadnego zadania",
+    dopisek="Danaco Nexus wysyła takie przypomnienie najwyżej dwa razy i tylko do konta, które nie ma jeszcze zadania.",
+    bloki=[
+        nadtytul("Pierwsze kroki"),
+        tytul("Zleć Nexusowi pierwsze zadanie"),
+        powitanie(),
+        akapit("Konto **{{ email }}** jest gotowe, ale Nexus nie dostał jeszcze żadnego zadania. Napisz jednym zdaniem, co ma powstać: pismo, notatka ze spotkania albo tekst ze skanu. Gotowy plik odbierzesz w tej samej rozmowie."),
+        akapit("Nie masz pod ręką własnego pliku? Zacznij od przykładu. Nexus napisze pismo do wspólnoty mieszkaniowej i przygotuje je w Wordzie. Polecenie czeka już w aplikacji — wystarczy je wysłać."),
+        przycisk("Otwórz aplikację", "{{ link_przykladu }}"),
+        notka("Polecenie zmienisz przed wysłaniem, a zadanie zatrzymasz w każdej chwili."),
+        jesli("ostatnie", notka("To ostatnie przypomnienie o pierwszym zadaniu.", odstep=8), scisle=True),
+        odsylacz_zapasowy("{{ link_przykladu }}"),
+    ],
+    zmienne=_p(
+        imie=("imię z profilu", "Anna"),
+        email=("adres konta", EMAIL),
+        link_przykladu=("aplikacja z wpisanym przykładowym poleceniem (cykl_zycia.odsylacz_przykladu)", LINK_PRZYKLADU),
+        ostatnie=("prawda w przypomnieniu po 72 h — ostatnim", False),
+    ),
+))
+
+# ============================================================================================
 # Plan i płatności
 # ============================================================================================
 
@@ -462,6 +517,13 @@ W.append(Wiadomosc(
         tytul("Okres próbny kończy się {{ data_konca_krotka }}"),
         powitanie(),
         akapit("Od {{ data_konca }} plan {{ plan }} przejdzie w płatny: **{{ kwota }}** {{ okres_opis }}, pobierane z karty{% if metoda_platnosci %} {{ metoda_platnosci }}{% endif %}. Nic nie musisz robić — pełny zakres planu włączy się sam."),
+        # Bilans okresu próbnego (S41) — tylko przy włączonych wiadomościach aktywacyjnych; bez nich
+        # obie zmienne są puste i wiadomość jest znak w znak taka jak dotąd (``scisle``).
+        jesli("zadania_opis", akapit("W okresie próbnym Nexus wykonał dla Ciebie {{ zadania_opis }}."), scisle=True),
+        jesli("link_przykladu",
+              akapit("Nexus nie dostał jeszcze od Ciebie żadnego zadania. Sprawdź go przed pierwszą opłatą — przykładowe polecenie czeka już w aplikacji."),
+              odsylacz_dalej("Otwórz aplikację", "{{ link_przykladu }}", odstep=10),
+              scisle=True),
         szczegoly("", [
             ("Plan", "{{ plan }}"),
             ("Pierwsza opłata", "{{ kwota }} brutto, {{ data_konca }}"),
@@ -481,6 +543,9 @@ W.append(Wiadomosc(
         kwota=("kwota planu brutto", "89,00 zł"),
         okres_opis=("„co miesiąc” / „co rok”", "co miesiąc"),
         metoda_platnosci=("karta (pusta = bez karty)", "Visa •••• 4242"),
+        zadania_opis=("zakończone zadania w okresie próbnym z odmianą (cykl_zycia.bilans_proby); pusty = bez "
+                      "zdania — przełącznik wyłączony albo 0 zadań", "3 zadania"),
+        link_przykladu=(OPIS_LINKU_PRZYKLADU + " albo w próbie były zadania", ""),
     ),
 ))
 

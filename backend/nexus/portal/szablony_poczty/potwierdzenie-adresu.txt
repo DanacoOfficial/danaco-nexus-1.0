@@ -9,6 +9,12 @@ Potwierdź adres:
 
 Odsyłacz jest ważny {{ waznosc }} i działa jeden raz. Nowy wyślesz sobie na stronie konta.
 
+{%- if link_przykladu %}
+
+Pierwsze zadanie na próbę. Nie potrzebujesz własnego pliku. Nexus napisze pismo do wspólnoty mieszkaniowej i przygotuje je w Wordzie. Polecenie czeka już w aplikacji — wystarczy je wysłać.
+
+Otwórz aplikację: {{ link_przykladu }}{% endif %}
+
 Nie zakładasz konta?
 Zignoruj tę wiadomość. Jeśli konto na ten adres ma zniknąć, napisz na {{ email_pomocy }}.
 

@@ -553,9 +553,17 @@ def surowy(html: str, tekst: str = "") -> Blok:
     return Blok(html, tekst)
 
 
-def jesli(warunek: str, *bloki: Blok, inaczej: list[Blok] | None = None) -> Blok:
-    """Bloki pokazywane warunkowo (Jinja)."""
+def jesli(warunek: str, *bloki: Blok, inaczej: list[Blok] | None = None, scisle: bool = False) -> Blok:
+    """Bloki pokazywane warunkowo (Jinja).
+
+    ``scisle`` — przy fałszywym warunku wersja tekstowa jest znak w znak taka, jak bez tego bloku:
+    ``{%-`` zjada odstęp przed znacznikiem, a odstęp akapitu stoi w środku warunku. Tak dokłada się
+    blok za przełącznikiem do wiadomości, która przy wyłączonym przełączniku ma zostać bez zmian.
+    """
     h = f"{{% if {warunek} %}}" + "".join(b.html for b in bloki)
+    if scisle and not inaczej:
+        t = f"{{%- if {warunek} %}}\n\n" + "\n\n".join(b.tekst.strip("\n") for b in bloki if b.tekst) + "{% endif %}"
+        return Blok(h + "{% endif %}", t)
     t = f"{{% if {warunek} %}}" + "\n".join(b.tekst.rstrip("\n") for b in bloki if b.tekst) + "\n"
     if inaczej:
         h += "{% else %}" + "".join(b.html for b in inaczej)

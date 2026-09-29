@@ -119,9 +119,9 @@ def test_szablony_w_pakiecie_zgodne_z_generatorem() -> None:
     assert budowa.roznice(budowa.zbuduj()) == []
 
 
-def test_wdrozone_sa_23_wiadomosci_bez_funkcji_czekajacych() -> None:
+def test_wdrozone_sa_24_wiadomosci_bez_funkcji_czekajacych() -> None:
     kody = set(korespondencja.kody())
-    assert len(kody) == 23
+    assert len(kody) == 24
     assert not kody & {"kod-jednorazowy", "zmiana-adresu-potwierdz", "zmiana-adresu-powiadomienie"}
 
 

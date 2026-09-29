@@ -4,6 +4,16 @@ Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
 
 Od {{ data_konca }} plan {{ plan }} przejdzie w płatny: {{ kwota }} {{ okres_opis }}, pobierane z karty{% if metoda_platnosci %} {{ metoda_platnosci }}{% endif %}. Nic nie musisz robić — pełny zakres planu włączy się sam.
 
+{%- if zadania_opis %}
+
+W okresie próbnym Nexus wykonał dla Ciebie {{ zadania_opis }}.{% endif %}
+
+{%- if link_przykladu %}
+
+Nexus nie dostał jeszcze od Ciebie żadnego zadania. Sprawdź go przed pierwszą opłatą — przykładowe polecenie czeka już w aplikacji.
+
+Otwórz aplikację: {{ link_przykladu }}{% endif %}
+
   Plan:             {{ plan }}
   Pierwsza opłata:  {{ kwota }} brutto, {{ data_konca }}
   Dalej:            {{ kwota }} {{ okres_opis }}

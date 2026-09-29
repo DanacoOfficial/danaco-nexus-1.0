@@ -603,6 +603,10 @@ async def _koniec_okresu_probnego(k: Kontekst) -> None:
             okres,
         )
         return
+    from nexus.portal import cykl_zycia
+
+    # Bilans próby (S41, za przełącznikiem): liczba zadań od początku próby albo odsyłacz do przykładu.
+    poczatek = _czas(obiekt.get("trial_start")) or k.przed.okres_od
     zmienne = {
         "plan": nazwa_planu(plan_kod),
         "data_konca": formaty.data(koniec),
@@ -610,6 +614,7 @@ async def _koniec_okresu_probnego(k: Kontekst) -> None:
         "kwota": formaty.kwota(kwota),
         "okres_opis": OKRESY[okres].co_ile,
         "metoda_platnosci": "",
+        **await cykl_zycia.bilans_proby(k.database, k.kto.konto, poczatek),
     }
     klucz = f"okres-probny-konczy-sie:{_id(obiekt)}:{koniec.date().isoformat()}"
     await _do_kolejki(k.database, "okres-probny-konczy-sie", k.kto, zmienne, klucz)
