@@ -43,6 +43,11 @@ def test_marka_w_gicie_bez_plikow_ponad_1_mb() -> None:
     assert "marka/landing/ladowanie/ladowanie.js" in sledzone
     ciezkie = [sciezka for sciezka in sledzone if (KORZEN / sciezka).stat().st_size > 1_000_000]
     assert not ciezkie, f"pliki powyżej 1 MB w marka/ (render albo nagranie?): {ciezkie}"
+    # Kroje na licencji OFL 1.1: warunek 2 — licencja z notami autorów obok każdej kopii krojów (Z62).
+    katalogi_krojow = {Path(sciezka).parent for sciezka in sledzone if sciezka.endswith(".woff2")}
+    assert katalogi_krojow
+    for katalog in katalogi_krojow:
+        assert str(katalog / "OFL.txt") in sledzone, f"brak licencji OFL obok krojów w {katalog}"
 
 
 def test_wymagane_zrodla_zasobow_sa_w_gicie() -> None:
