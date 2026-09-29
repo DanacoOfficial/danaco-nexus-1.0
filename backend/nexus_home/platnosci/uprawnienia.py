@@ -16,14 +16,11 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
-from typing import Any
-
-from sqlalchemy import select
 
 from nexus.config import get_settings
 from nexus.db import ADMIN_OWNER, Database
 from nexus.platnosci.grupy import subskrypcja_grupy
-from nexus.platnosci.model import STATUS_BRAK, STATUS_PROBNA, STATUSY_UPRAWNIAJACE, Subskrypcja
+from nexus.platnosci.model import STATUS_PROBNA, STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus.platnosci.plany import KATALOG, PLAN_DOMYSLNY, limity_pozycji, pozycja_katalogu
 from nexus.platnosci.pulapy import KLUCZ_DOMYSLNY, KLUCZ_PROBNY, odczytaj_pulapy
 from nexus.platnosci.uslugi import subskrypcja_uzytkownika
@@ -220,48 +217,6 @@ async def limity_uzytkownika(database: Database, uzytkownik: str = "") -> Limity
     if grupowa is not None:
         return limity_subskrypcji(grupowa)
     return limity_subskrypcji(await subskrypcja_uzytkownika(database, nazwa))
-
-
-async def plan_konta(database: Database, konto: uuid.UUID | str) -> dict[str, Any]:
-    """Plan konta do pokazania klientowi — z subskrypcji, nie z pola ``PortalUser.plan``.
-
-    Pole konta ustawia rejestracja („start”) i nie zmienia go żaden zakup, więc portal
-    pokazywał plan, którego klient nie kupił. Tu plan rozstrzyga się tak samo jak limity:
-    członek opłaconej grupy ma plan z subskrypcji założyciela, pozostali — z własnej.
-    Subskrypcja bez uprawnień (brak zakupu, zakończona, płatność niedokończona) znaczy konto
-    bez opłaconego planu: kod i nazwa są puste, a ``plan_status`` mówi dlaczego. Odczyt nie
-    zakłada rekordu subskrypcji.
-    """
-    try:
-        identyfikator = konto if isinstance(konto, uuid.UUID) else uuid.UUID(konto)
-    except ValueError:
-        identyfikator = None
-    rekord = await subskrypcja_grupy(database, identyfikator) if identyfikator is not None else None
-    grupowy = rekord is not None
-    if rekord is None:
-        async with database.session() as session:
-            rekord = await session.scalar(select(Subskrypcja).where(Subskrypcja.uzytkownik == str(konto)))
-    status = rekord.status if rekord is not None else STATUS_BRAK
-    pozycja = None
-    if rekord is not None and status in STATUSY_UPRAWNIAJACE:
-        pozycja = pozycja_katalogu(rekord.plan_kod)
-    if rekord is None or pozycja is None:
-        return {
-            "plan": "",
-            "plan_nazwa": "",
-            "plan_status": status,
-            "plan_okres_do": None,
-            "plan_rezygnacja": False,
-            "plan_grupy": False,
-        }
-    return {
-        "plan": pozycja.kod,
-        "plan_nazwa": pozycja.nazwa,
-        "plan_status": status,
-        "plan_okres_do": rekord.okres_do.isoformat() if rekord.okres_do else None,
-        "plan_rezygnacja": bool(rekord.anuluj_na_koniec),
-        "plan_grupy": grupowy,
-    }
 
 
 def sprawdz(limity: Limity, rodzaj: str, wartosc: int) -> None:
