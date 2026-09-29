@@ -1,0 +1,175 @@
+#!/usr/bin/python3
+"""Programy serwera Danaco z opisami — wprost z rejestru /danaco/programy/katalog/rejestr/*.json.
+
+  programy                  działy i liczba programów w każdym
+  programy <fraza>          programy, których nazwa, opis albo „kiedy używać” zawiera frazę
+  programy -d <dział>       programy jednego działu (kod, web, tresci, seo, grafika, testy,
+                            bezpieczenstwo, dane, devops, inne)
+  programy -p <nazwa>       pełny wpis: ścieżka, do czego, kiedy używać, wywołanie, instrukcja (skill)
+  programy -z               zasoby (nie programy): modele, kroje, ikony, grafika, 3D, dźwięki
+
+Programy są w PATH (blok „programy serwera danaco” w ~/.profile), więc uruchamia się je po
+nazwie. Nie instaluj własnych odpowiedników — najpierw `programy <temat>`.
+"""
+
+import glob
+import json
+import os
+import sys
+import unicodedata
+
+REJESTR = os.environ.get("DANACO_REJESTR_PROGRAMOW", "/danaco/programy/katalog/rejestr")
+SKILLE = os.environ.get("DANACO_SKILLE_PROGRAMOW", "/danaco/programy/katalog/skille")
+DZIALY = {
+    "kod": "Kod i języki", "web": "Web", "tresci": "Treści i język", "seo": "SEO",
+    "grafika": "Grafika, audio, wideo", "testy": "Testy i przeglądarki",
+    "bezpieczenstwo": "Bezpieczeństwo", "dane": "Dane i dokumenty",
+    "devops": "DevOps i system", "inne": "Inne",
+}
+
+
+ZASOBY = [
+    ("modele", "modele AI: mowa (whisper), lektor (piper, kokoro), rembg, esrgan, clip, embedder, reranker, "
+               "twarze, lama"),
+    ("kroje", "kroje pisma do projektów (manifest.json); na strony: pyftsubset i fonttools (woff2)"),
+    ("web", "ikony (Iconify i 3D, emoji, logo), kroje web, lottie, kit, szablony stron i biblioteki bloków"),
+    ("web-biblioteki", "biblioteki npm do stron i aplikacji w magazynie pnpm (manifest.json, README.md)"),
+    ("zasoby-3d", "modele, tekstury i materiały PBR: Kenney, glTF Sample Assets, Poly Haven, ambientCG"),
+    ("grafika", "ilustracje i awatary, gradienty, mockupy, tekstury, wzory (manifest.json)"),
+    ("media-zasoby", "dźwięki, muzyka, przejścia, zasoby Blendera (manifest.json)"),
+    ("motion-zasoby", "krzywe i efekty, lottie, shadery, tła WebGL (manifest.json)"),
+    ("zasoby", "zasoby wspólne (manifest.json w podkatalogach)"),
+    ("semgrep-reguly", "reguły Semgrep dla wszystkich języków"),
+    ("wzorce", "wzorcowe konfiguracje: lefthook.yml, .dependency-cruiser.cjs"),
+    ("srodowiska", "środowiska Pythona per dziedzina: polecenia python-<nazwa>"),
+]
+
+
+def bez_ogonkow(tekst):
+    tekst = unicodedata.normalize("NFKD", tekst.replace("ł", "l").replace("Ł", "L"))
+    return "".join(znak for znak in tekst if not unicodedata.combining(znak)).lower()
+
+
+def wpisy():
+    wynik = []
+    for plik in sorted(glob.glob(os.path.join(REJESTR, "*.json"))):
+        with open(plik, encoding="utf-8") as f:
+            for wpis in json.load(f).get("narzedzia", []):
+                if os.path.exists(wpis.get("sciezka", "")):
+                    wynik.append(wpis)
+    return wynik
+
+
+def instrukcje():
+    """Nazwa polecenia → plik SKILL.md z pełną instrukcją (indeks skilli)."""
+    try:
+        with open(os.path.join(SKILLE, "indeks.json"), encoding="utf-8") as f:
+            skille = json.load(f).get("skille", {})
+    except (OSError, ValueError):
+        return {}
+    mapa = {}
+    for nazwa, skill in skille.items():
+        plik = os.path.join(SKILLE, nazwa, "SKILL.md")
+        if os.path.exists(plik):
+            for polecenie in skill.get("polecenia", []) or [nazwa]:
+                mapa.setdefault(polecenie, plik)
+    return mapa
+
+
+def wiersz(wpis):
+    return f"{wpis['polecenie']:<28} {wpis.get('do_czego', '')}"
+
+
+def kiedy(wpis):
+    wartosc = wpis.get("kiedy_uzywac") or []
+    return "; ".join(wartosc) if isinstance(wartosc, list) else str(wartosc)
+
+
+def szukaj(wszystkie, fraza):
+    klucz = bez_ogonkow(fraza.strip())
+    trafienia = []
+    for wpis in wszystkie:
+        nazwa = bez_ogonkow(wpis["polecenie"])
+        if klucz == nazwa:
+            waga = 0
+        elif klucz in nazwa:
+            waga = 1
+        elif klucz in bez_ogonkow(wpis.get("do_czego", "")):
+            waga = 2
+        elif klucz in bez_ogonkow(kiedy(wpis)):
+            waga = 3
+        else:
+            continue
+        trafienia.append((waga, wpis["polecenie"].lower(), wpis))
+    return [wpis for _, _, wpis in sorted(trafienia, key=lambda t: (t[0], t[1]))]
+
+
+def pelny(wpis, mapa):
+    pola = [
+        ("polecenie", wpis["polecenie"]),
+        ("ścieżka", wpis.get("sciezka", "")),
+        ("dział", DZIALY.get(wpis.get("kategoria", ""), wpis.get("kategoria", ""))),
+        ("do czego", wpis.get("do_czego", "")),
+        ("kiedy używać", kiedy(wpis)),
+        ("kiedy nie", "; ".join(wpis.get("kiedy_NIE_uzywac") or [])),
+        ("wywołanie", wpis.get("wywolanie", "")),
+        ("instrukcja", mapa.get(wpis["polecenie"], "")),
+    ]
+    return "\n".join(f"{etykieta + ':':<14} {wartosc}" for etykieta, wartosc in pola if wartosc)
+
+
+def main(argv):
+    wszystkie = wpisy()
+    if not argv:
+        licznik = {}
+        for wpis in wszystkie:
+            licznik[wpis.get("kategoria", "inne")] = licznik.get(wpis.get("kategoria", "inne"), 0) + 1
+        print(f"Programy serwera Danaco: {len(wszystkie)} (rejestr: {REJESTR})")
+        for kod, nazwa in DZIALY.items():
+            if licznik.get(kod):
+                print(f"  {kod:<15} {nazwa:<24} {licznik[kod]}")
+        print("\nprogramy <fraza> — szukanie po nazwie i opisie; programy -p <nazwa> — pełny wpis; "
+              "programy -d <dział>; programy -z — zasoby")
+        return 0
+    if argv[0] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0
+    if argv[0] == "-z":
+        for katalog, opis in ZASOBY:
+            sciezka = os.path.join("/danaco/programy", katalog)
+            if os.path.isdir(sciezka):
+                print(f"{sciezka:<34} {opis}")
+        return 0
+    if argv[0] == "-d" and len(argv) == 2:
+        dzial = [wpis for wpis in wszystkie if wpis.get("kategoria") == argv[1]]
+        if not dzial:
+            print(f"Nie ma działu „{argv[1]}”. Działy: {', '.join(DZIALY)}", file=sys.stderr)
+            return 1
+        for wpis in sorted(dzial, key=lambda w: w["polecenie"].lower()):
+            print(wiersz(wpis))
+        return 0
+    if argv[0] == "-p" and len(argv) == 2:
+        mapa = instrukcje()
+        wybrane = [wpis for wpis in wszystkie if wpis["polecenie"] == argv[1]]
+        if not wybrane:
+            podobne = szukaj(wszystkie, argv[1])[:10]
+            print(f"Nie ma programu „{argv[1]}”.", file=sys.stderr)
+            for wpis in podobne:
+                print(f"  {wiersz(wpis)}", file=sys.stderr)
+            return 1
+        print("\n\n".join(pelny(wpis, mapa) for wpis in wybrane))
+        return 0
+    trafienia = szukaj(wszystkie, " ".join(argv))
+    if not trafienia:
+        print(
+            f"Brak programów dla „{' '.join(argv)}”. Spróbuj innego słowa albo `programy -d <dział>`.",
+            file=sys.stderr,
+        )
+        return 1
+    for wpis in trafienia:
+        print(wiersz(wpis))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
