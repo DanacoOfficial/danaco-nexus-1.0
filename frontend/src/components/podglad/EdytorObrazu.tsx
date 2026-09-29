@@ -477,7 +477,12 @@ export function EdytorObrazu({ nazwa, mime, wczytaj, zapisz, naZamknij, naPopraw
         <button type="button" className={przycisk} onClick={cofnij} disabled={historia.current.length === 0 || stan !== "gotowy"}>
           Cofnij
         </button>
-        <button type="button" className={przyciskGlowny} onClick={() => void zapiszObraz()} disabled={stan !== "gotowy" || zapisuje || !zmieniony}>
+        <button
+          type="button"
+          className={przyciskGlowny}
+          onClick={() => void zapiszObraz()}
+          disabled={stan !== "gotowy" || zapisuje || !zmieniony}
+        >
           {zapisuje ? "Zapisuję…" : "Zapisz"}
         </button>
         <button type="button" className={przycisk} onClick={zamknij}>
@@ -490,7 +495,11 @@ export function EdytorObrazu({ nazwa, mime, wczytaj, zapisz, naZamknij, naPopraw
       </div>
 
       {potwierdzZamkniecie && (
-        <div role="alertdialog" aria-label="Niezapisane zmiany" className="mx-4 mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-raised p-3 text-sm">
+        <div
+          role="alertdialog"
+          aria-label="Niezapisane zmiany"
+          className="mx-4 mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-raised p-3 text-sm"
+        >
           <span className="flex-1">Zmiany nie zostały zapisane. Zamknąć edytor bez zapisu?</span>
           <button type="button" className={przycisk} onClick={() => setPotwierdzZamkniecie(false)}>
             Wróć do edycji
@@ -504,7 +513,9 @@ export function EdytorObrazu({ nazwa, mime, wczytaj, zapisz, naZamknij, naPopraw
       {konflikt && (
         <div role="alert" className="mx-4 mt-2 rounded-xl border border-danger/50 bg-raised p-3 text-sm">
           <p className="font-medium">Plik zmienił się na serwerze od chwili otwarcia.</p>
-          <p className="mt-1 text-muted">Można wczytać wersję z serwera (Twoje zmiany zostaną odrzucone) albo zapisać swoją wersję mimo to.</p>
+          <p className="mt-1 text-muted">
+            Można wczytać wersję z serwera (Twoje zmiany zostaną odrzucone) albo zapisać swoją wersję mimo to.
+          </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className={przycisk} onClick={() => void wczytajZSerwera()}>
               Wczytaj wersję z serwera
@@ -528,46 +539,48 @@ export function EdytorObrazu({ nazwa, mime, wczytaj, zapisz, naZamknij, naPopraw
             {narzedzie === "maska" && obrazMaski ? (
               <MaskCanvas ref={maska} src={obrazMaski.adres} brush={pedzel} onChange={setMaskaPusta} />
             ) : (
-              <div className="relative inline-block max-w-full touch-none select-none">
-                <canvas
-                  ref={podglad}
-                  role="img"
-                  aria-label={`Podgląd obrazu, ${wymiary.szerokosc} na ${wymiary.wysokosc} pikseli`}
-                  className="block max-h-[62vh] max-w-full"
-                  style={podgladStyl}
-                />
-                {narzedzie === "kadr" && kadr && (
-                  <div
-                    role="group"
-                    tabIndex={0}
-                    aria-label={`Ramka kadru ${kadr.szerokosc} na ${kadr.wysokosc} pikseli. Strzałki przesuwają, Shift ze strzałkami zmienia rozmiar.`}
-                    className="absolute cursor-move border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.5)] outline-1 outline-black/60 focus-visible:outline-2 focus-visible:outline-accent"
-                    style={{
-                      left: `${(kadr.x / wymiary.szerokosc) * 100}%`,
-                      top: `${(kadr.y / wymiary.wysokosc) * 100}%`,
-                      width: `${(kadr.szerokosc / wymiary.szerokosc) * 100}%`,
-                      height: `${(kadr.wysokosc / wymiary.wysokosc) * 100}%`,
-                    }}
-                    onPointerDown={(e) => start(e, "ruch")}
-                    onPointerMove={ruch}
-                    onPointerUp={koniec}
-                    onPointerCancel={koniec}
-                    onKeyDown={klawiszeKadru}
-                  >
-                    {UCHWYTY.map((u) => (
-                      <span
-                        key={u.id}
-                        aria-hidden="true"
-                        className={`absolute h-4 w-4 rounded-full border-2 border-white bg-accent-fill ${u.klasa}`}
-                        style={{ cursor: u.kursor }}
-                        onPointerDown={(e) => start(e, u.id)}
-                        onPointerMove={ruch}
-                        onPointerUp={koniec}
-                        onPointerCancel={koniec}
-                      />
-                    ))}
-                  </div>
-                )}
+              <div className="inline-block max-w-full touch-none overflow-hidden p-2 select-none">
+                <div className="relative">
+                  <canvas
+                    ref={podglad}
+                    role="img"
+                    aria-label={`Podgląd obrazu, ${wymiary.szerokosc} na ${wymiary.wysokosc} pikseli`}
+                    className="block max-h-[62vh] max-w-full"
+                    style={podgladStyl}
+                  />
+                  {narzedzie === "kadr" && kadr && (
+                    <div
+                      role="group"
+                      tabIndex={0}
+                      aria-label={`Ramka kadru ${kadr.szerokosc} na ${kadr.wysokosc} pikseli. Strzałki przesuwają, Shift ze strzałkami zmienia rozmiar.`}
+                      className="absolute cursor-move border-2 border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.5)] outline-1 outline-black/60 focus-visible:outline-2 focus-visible:outline-accent"
+                      style={{
+                        left: `${(kadr.x / wymiary.szerokosc) * 100}%`,
+                        top: `${(kadr.y / wymiary.wysokosc) * 100}%`,
+                        width: `${(kadr.szerokosc / wymiary.szerokosc) * 100}%`,
+                        height: `${(kadr.wysokosc / wymiary.wysokosc) * 100}%`,
+                      }}
+                      onPointerDown={(e) => start(e, "ruch")}
+                      onPointerMove={ruch}
+                      onPointerUp={koniec}
+                      onPointerCancel={koniec}
+                      onKeyDown={klawiszeKadru}
+                    >
+                      {UCHWYTY.map((u) => (
+                        <span
+                          key={u.id}
+                          aria-hidden="true"
+                          className={`absolute h-4 w-4 rounded-full border-2 border-white bg-accent-fill ${u.klasa}`}
+                          style={{ cursor: u.kursor }}
+                          onPointerDown={(e) => start(e, u.id)}
+                          onPointerMove={ruch}
+                          onPointerUp={koniec}
+                          onPointerCancel={koniec}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -631,9 +644,7 @@ export function EdytorObrazu({ nazwa, mime, wczytaj, zapisz, naZamknij, naPopraw
                     </button>
                   ))}
                 </div>
-                <p className="text-sm text-muted">
-                  {kadr ? `Kadr: ${kadr.szerokosc} × ${kadr.wysokosc} px` : ""}
-                </p>
+                <p className="text-sm text-muted">{kadr ? `Kadr: ${kadr.szerokosc} × ${kadr.wysokosc} px` : ""}</p>
                 <button type="button" className={przyciskGlowny} onClick={zastosujKadr} disabled={!kadr}>
                   Zastosuj kadr
                 </button>
