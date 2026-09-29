@@ -236,6 +236,36 @@ async def _przydziel_kredyty_planu(
     logger.info("Przydział kredytów planu %s dla konta %s; saldo: %s", plan_kod, konto, saldo)
 
 
+async def _uzupelnij_okres_probny(
+    database: Database, uzytkownik: str, plan_kod: str, klucz_stripe: str | None
+) -> None:
+    """Okres próbny z kartą: saldo := max(saldo, zakres próbny), raz na konto (S26).
+
+    Działa przy ``NEXUS_PROBNY_UZUPELNIENIE``. Dotąd konto, które zużyło start (konto próbne,
+    pierwsze zlecenie przed fakturą), zaczynało okres próbny z pustym saldem — ``pierwszy_przydzial``
+    nic nie dopisywał po wcześniejszym przydziale.
+    """
+    from nexus.config import get_settings
+
+    konto = await _wlasciciel_konta(database, uzytkownik)
+    pozycja = pozycja_katalogu(plan_kod)
+    if konto is None or pozycja is None:
+        logger.warning(
+            "Nie rozpoznano konta %r albo planu %r — zakres próbny nie przydzielony.", uzytkownik, plan_kod
+        )
+        return
+    if await kredyty.mial_przydzial(database, konto, "okres-probny"):
+        logger.info("Konto %s miało już zakres okresu próbnego — bez drugiego uzupełnienia.", konto)
+        return
+    zakres = get_settings().probny_zakres_kredyty or pozycja.probny_kredyty
+    saldo = await kredyty.uzupelnij_do(
+        database, konto, zakres, "okres-probny", f"Okres próbny planu {pozycja.nazwa}", klucz_stripe
+    )
+    logger.info(
+        "Uzupełnienie okresu próbnego %s dla konta %s do %s; saldo: %s", plan_kod, konto, zakres, saldo
+    )
+
+
 def _kwota_faktury(obiekt: dict[str, Any]) -> int:
     """Kwota faktury w groszach — największa z zapłaconej, łącznej i należnej."""
     pola = (obiekt.get(pole) for pole in ("amount_paid", "total", "amount_due"))
@@ -438,6 +468,11 @@ async def _faktura(
     # nie dopisują kredytów drugi raz.
     klucz = _identyfikator(obiekt) or None
     if _otwiera_okres_probny(obiekt, rekord, plan_kod):
+        from nexus.config import get_settings
+
+        if get_settings().probny_uzupelnienie:
+            await _uzupelnij_okres_probny(database, uzytkownik, plan_kod, klucz)
+            return
         await _przydziel_kredyty_planu(
             database, uzytkownik, plan_kod, "okres-probny", probny=True, klucz_stripe=klucz
         )
