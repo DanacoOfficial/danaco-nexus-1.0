@@ -231,15 +231,17 @@ describe('wire conversion', () => {
   });
 
   it('fills defaults for optional answer fields', () => {
-    expect(
-      fromAnswer({ type: 'MX', name: 'x', data: { exchange: 'mx.x' } }),
-    ).toMatchObject({ priority: 0, ttl: 0 });
-    expect(
-      fromAnswer({ type: 'SRV', name: 'x', data: { port: 1, target: 't' } }),
-    ).toMatchObject({ priority: 0, weight: 0 });
-    expect(
-      fromAnswer({ type: 'CAA', name: 'x', data: { tag: 'issue', value: 'ca' } }),
-    ).toMatchObject({ flags: 0 });
+    expect(fromAnswer({ type: 'MX', name: 'x', data: { exchange: 'mx.x' } })).toMatchObject({
+      priority: 0,
+      ttl: 0,
+    });
+    expect(fromAnswer({ type: 'SRV', name: 'x', data: { port: 1, target: 't' } })).toMatchObject({
+      priority: 0,
+      weight: 0,
+    });
+    expect(fromAnswer({ type: 'CAA', name: 'x', data: { tag: 'issue', value: 'ca' } })).toMatchObject({
+      flags: 0,
+    });
     expect(
       fromAnswer({
         type: 'OPT',
