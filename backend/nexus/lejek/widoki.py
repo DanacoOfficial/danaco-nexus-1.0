@@ -15,8 +15,9 @@ widok zależny od tabel blokowałby ``drop_all`` w testach na PostgreSQL. Zmiana
 w PostgreSQL może tylko dopisywać kolumny na końcu (``CREATE OR REPLACE VIEW``).
 
 W PostgreSQL dochodzą zestawienia pulpitu (``WIDOKI_POSTGRES``: dni, kohorty, aktywacja,
-przychód, subskrypcje) i rola ``lejek_analityka`` z odczytem wyłącznie widoków klientów
-(plan lejka S27). ``python -m nexus.lejek.widoki`` wypisuje deploy/lejek/widoki.sql.
+przychód, subskrypcje, marża planów — ``nexus.lejek.marza``) i rola ``lejek_analityka``
+z odczytem wyłącznie widoków klientów (plan lejka S27).
+``python -m nexus.lejek.widoki`` wypisuje deploy/lejek/widoki.sql.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from sqlalchemy import text
 
 from nexus.api.auth import GOSC_DOMENA
 from nexus.db import Database
+from nexus.lejek import marza
 from nexus.lejek.zdarzenia import ZDARZENIA
 from nexus.platnosci.kredyty import PROG_ZLECENIA
 from nexus.platnosci.model import STATUS_ANULOWANA
@@ -158,6 +160,8 @@ WIDOKI_POSTGRES: tuple[tuple[str, str], ...] = (
         "count(*) FILTER (WHERE s.anuluj_na_koniec) AS z_rezygnacja FROM platnosci_subskrypcje s "
         f"JOIN konta_bez_testowych k ON k.konto = {klucz('s.uzytkownik')} GROUP BY 1, 2, 3",
     ),
+    # Marża planów tygodniowo (plan lejka S36): przychód z faktur, praca i koszt z księgi kredytów.
+    (marza.WIDOK, marza.widok_sql()),
 )
 #: Rola pulpitu (Metabase): czyta wyłącznie widoki kont klientów. ``lejek_konta`` i
 #: ``lejek_zdarzenia_wszystkie`` niosą też konta testowe, więc zostają poza nią.

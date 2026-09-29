@@ -8,11 +8,12 @@
 # /danaco/nexus/repozytorium: pracuje w nim kilka sesji naraz, bywa na innej gałęzi i ma
 # niezatwierdzone zmiany. Skrypt pobiera origin, zakłada kopię (git worktree z odłączonym
 # HEAD na wskazanym commicie, domyślnie origin/main) i podpina w niej to, czego git nie
-# przechowuje, a bez czego bramka nie ruszy: `.venv` drzewa głównego i pakiety marki
-# (`marka/`, źródło `frontend/scripts/zasoby.py`). Zależności interfejsu instaluje w kopii
-# `npm ci` z package-lock.json (`--dowiaz-node-modules` zamiast tego podpina node_modules
-# drzewa głównego). Blokadę bramki i dzienniki budowa z kopii dzieli z drzewem głównym
-# (uklad.sh, `korzen_wspolny`).
+# przechowuje, a bez czego bramka nie ruszy: `.venv` drzewa głównego. Lekkie źródła marki
+# (`marka/`: kod ekranu ładowania i teł, kroje, znak, ikony) kopia ma z gita (Z61), a media
+# pakietów marki `frontend/scripts/zasoby.py` bierze z `marka/` drzewa głównego sam.
+# Zależności interfejsu instaluje w kopii `npm ci` z package-lock.json
+# (`--dowiaz-node-modules` zamiast tego podpina node_modules drzewa głównego). Blokadę bramki
+# i dzienniki budowa z kopii dzieli z drzewem głównym (uklad.sh, `korzen_wspolny`).
 #
 # Ostatni wiersz wyjścia to katalog kopii. Polecenie budowy i usunięcia skrypt wypisuje wyżej.
 
@@ -28,8 +29,9 @@ POBIERZ=1
 USUN=""
 NPM_CI=1
 # Czego gita nie ma w kopii, a czego potrzebuje bramka — dowiązania do drzewa głównego.
-PODPIETE=(.venv marka)
-# Wszystkie dowiązania, jakie kopia mogła dostać — przy usuwaniu odpinane przed kopią.
+PODPIETE=(.venv)
+# Wszystkie dowiązania, jakie kopia mogła dostać — przy usuwaniu odpinane przed kopią
+# (`marka` — kopie sprzed Z61, gdy cały pakiet marki był dowiązaniem).
 DOWIAZANIA=(.venv marka frontend/node_modules)
 
 while [ $# -gt 0 ]; do

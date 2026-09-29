@@ -7,6 +7,7 @@ prawdziwej usługi. Wersje to prawie puste katalogi: sprawdzamy dowiązania, nie
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -127,6 +128,11 @@ def _srodowisko(tmp_path: Path, aplikacja: Path | None, **dodatkowe: str) -> dic
     # testowe i brama spoza serwera — skrypty wydań nie sięgną do prawdziwych etapów ani /etc/caddy.
     env["DYM_LIMIT_S"] = "2"
     env["NEXUS_DYM_ADRES"] = "http://127.0.0.1:1"
+    # Klienci natywni (Z53) mają własny test; bramka na atrapach buduje ich tylko jawnie
+    # (test_bramka_uruchamia_testy_klientow), a certyfikat i klucz ze środowiska nie przenikają.
+    env["NEXUS_WYDANIE_KLIENCI"] = "0"
+    for zmienna in ("NEXUS_PODPIS_PFX", "KLUCZE"):
+        env.pop(zmienna, None)
     env["NEXUS_DYM_KONTO"] = str(tmp_path / "brak-konta-testowego.env")
     env["NEXUS_CADDY_WITRYNY"] = str(tmp_path / "brama-atrapa")
     if aplikacja is not None:
@@ -450,11 +456,16 @@ def _repozytorium_z_origin(repo: Path, tmp_path: Path, env: dict[str, str]) -> s
     którego origin nie ma — tak jak drzewo wspólne na serwerze.
     """
     _szkielet(repo)
-    # Jak w prawdziwym .gitignore: `.venv`, `node_modules` i `/marka` bez ukośnika, bo w kopii
-    # do budowy to dowiązania, a wzorzec z ukośnikiem pasuje tylko do katalogu (Z45).
+    # Jak w prawdziwym .gitignore: `.venv` i `node_modules` bez ukośnika, bo w kopii do budowy to
+    # dowiązania (Z45); z pakietu marki w gicie jest kod ekranu ładowania, reszta poza nim (Z61).
     (repo / ".gitignore").write_text(
-        ".venv\nnode_modules\n/marka\n.logs/\n.tmp/\n/wydania/\n*.env\ndist/\n", encoding="utf-8"
+        ".venv\nnode_modules\n/marka/*\n!/marka/landing/\n/marka/landing/*\n!/marka/landing/ladowanie/\n"
+        "/marka/landing/ladowanie/*\n!/marka/landing/ladowanie/*.js\n!/marka/landing/ladowanie/*.css\n"
+        ".logs/\n.tmp/\n/wydania/\n*.env\ndist/\n",
+        encoding="utf-8",
     )
+    # Nagranie ekranu ładowania — materiał pakietu marki, poza gitem.
+    (repo / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").write_bytes(b"nagranie")
     (repo / "frontend" / "node_modules").mkdir(exist_ok=True)
     _git(repo, env, "init", "-q", "-b", "main")
     _git(repo, env, "add", "-A")
@@ -495,13 +506,15 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     assert zrodlo["podglad"] == "tak"
     assert "UWAGA: commit spoza origin/main" in wynik.stderr and "UWAGA: podgląd" in wynik.stderr
 
-    # Kopia z origin/main: odłączony HEAD, podpięte .venv, node_modules i pakiety marki.
+    # Kopia z origin/main: odłączony HEAD, podpięte .venv i node_modules; kod ekranu ładowania
+    # z gita (Z61), bez dowiązania do pakietów marki i bez ich materiałów.
     kopia = Path(_uruchom(repo, env, "kopia-budowy.sh").stdout.strip().splitlines()[-1])
     assert kopia.parent == (repo / ".tmp").resolve()
     assert _git(kopia, env, "rev-parse", "HEAD") == origin_main
-    for sciezka in (".venv", "marka"):
-        assert (kopia / sciezka).is_symlink()
-        assert (kopia / sciezka).resolve() == (repo / sciezka).resolve()
+    assert (kopia / ".venv").is_symlink() and (kopia / ".venv").resolve() == (repo / ".venv").resolve()
+    assert not (kopia / "marka").is_symlink()
+    assert (kopia / "marka" / "landing" / "ladowanie" / "ladowanie.js").is_file()
+    assert not (kopia / "marka" / "landing" / "ladowanie" / "ladowanie-1920x1080.mp4").exists()
     # Z43, etap B: zależności interfejsu kopii z `npm ci`, nie z drzewa głównego.
     assert not (kopia / "frontend" / "node_modules").is_symlink()
     assert (kopia / "frontend" / "node_modules" / ".package-lock.json").is_file()
@@ -534,6 +547,9 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
     }
     assert (aplikacja / "wersje" / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
     assert "UWAGA" not in wynik.stderr
+    # Źródła wydania niosą kod ekranu ładowania z gita (Z61, Z87), bez materiałów pakietu marki.
+    zrodla_marki = aplikacja / "wersje" / znacznik / "zrodla" / "marka" / "landing" / "ladowanie"
+    assert sorted(plik.name for plik in zrodla_marki.iterdir()) == ["ladowanie.css", "ladowanie.js"]
     assert (repo / ".logs" / f"wydanie-{znacznik}.log").is_file()
     assert (repo / ".logs" / ".bramka.lock").exists()
     assert not (kopia / ".logs").exists()
@@ -696,6 +712,102 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
     assert "sudo" not in wywolania
 
 
+def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_path: Path) -> None:
+    """Z53: klienci z wersją 1.0.<liczba commitów>, MANIFEST.json z sumami i pominiętymi.
+
+    Bez certyfikatu i klucza pulpit i Android są pomijane z powodem, a skrypt kończy się kodem 0;
+    z nimi trafiają do wydania z tą samą wersją. Certyfikat albo klucz wskazany, ale nieczytelny,
+    to błąd. Budowa nie zmienia stanu repozytorium.
+    """
+    env = _srodowisko_git(tmp_path, None)
+    _repozytorium_z_origin(repo, tmp_path, env)
+    commit = _git(repo, env, "rev-parse", "HEAD")
+    liczba = _git(repo, env, "rev-list", "--count", "HEAD")
+    # Atrapy skryptów budowy klientów: zapisują, z jaką wersją (i kluczem) je wołano.
+    wersja_json = 'printf \'{"version": "%s", "version_name": "%s"}\' "$NEXUS_WERSJA" "$NEXUS_WERSJA_OPIS"'
+    _atrapa(
+        repo / "extension",
+        "buduj.sh",
+        'echo "rozszerzenie $NEXUS_WERSJA $NEXUS_WERSJA_OPIS" >> "$DZIENNIK_ATRAP"\n'
+        f'mkdir -p "$1"\n{wersja_json} > "$1/manifest.json"\nprintf zip > "$1/nexus-rozszerzenie.zip"\n',
+    )
+    instalator = tmp_path / "Nexus-Desktop-Setup.exe"
+    instalator.write_bytes(b"MZ podpisany")
+    _atrapa(
+        repo / "desktop", "buduj.sh", f'echo "pulpit $NEXUS_WERSJA" >> "$DZIENNIK_ATRAP"\necho {instalator}\n'
+    )
+    (repo / "deploy" / "android").mkdir()
+    _atrapa(
+        repo / "deploy" / "android",
+        "buduj-apk.sh",
+        'echo "android $* KLUCZE=$KLUCZE kod=$NEXUS_WERSJA_KOD" >> "$DZIENNIK_ATRAP"\n'
+        'mkdir -p "$WYJSCIE" && printf apk > "$WYJSCIE/nexus-android.apk"\n',
+    )
+    stan_przed = _git(repo, env, "status", "--porcelain")
+
+    def klienci(katalog: Path, kod: int = 0, **dodatkowe: str) -> subprocess.CompletedProcess[str]:
+        wynik = subprocess.run(
+            ["bash", str(repo / "deploy" / "wydania" / "klienci.sh"), str(katalog)],
+            capture_output=True,
+            text=True,
+            env={**env, **dodatkowe},
+            timeout=120,
+            check=False,
+        )
+        assert wynik.returncode == kod, (wynik.stdout, wynik.stderr)
+        return wynik
+
+    # Bez certyfikatu i klucza: tylko rozszerzenie; pulpit i Android pominięte z powodem — na
+    # standardowym wyjściu (zbuduj.sh pokazuje je na ekranie) i w manifeście.
+    bez = tmp_path / "bez-podpisu"
+    wynik = klienci(bez)
+    assert f"klienci 1.0.{liczba}+{commit[:12]}: nexus-rozszerzenie.zip" in wynik.stdout
+    assert "pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX, decyzja D23)" in wynik.stdout
+    assert "pominięty — Android: brak klucza podpisu APK" in wynik.stdout and "D24" in wynik.stdout
+    manifest = json.loads((bez / "MANIFEST.json").read_text(encoding="utf-8"))
+    assert manifest["commit"] == commit and manifest["wersja"] == f"1.0.{liczba}"
+    assert manifest["opis"] == f"1.0.{liczba}+{commit[:12]}"
+    assert [plik["nazwa"] for plik in manifest["pliki"]] == ["nexus-rozszerzenie.zip"]
+    zip_ = bez / "nexus-rozszerzenie.zip"
+    assert manifest["pliki"][0]["sha256"] == hashlib.sha256(zip_.read_bytes()).hexdigest()
+    assert [wpis["klient"] for wpis in manifest["pominiete"]] == ["pulpit", "Android"]
+    assert sorted(wpis.name for wpis in bez.iterdir()) == ["MANIFEST.json", "nexus-rozszerzenie.zip"]
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert f"rozszerzenie 1.0.{liczba} 1.0.{liczba}+{commit[:12]}" in wywolania
+
+    # Z certyfikatem i kluczem: wszystkie trzy paczki w wydaniu, z tą samą wersją i versionCode.
+    certyfikat = tmp_path / "cert.pfx"
+    certyfikat.write_bytes(b"pfx")
+    klucze = tmp_path / "klucze"
+    klucze.mkdir()
+    for nazwa in ("keystore.properties", "nexus-release.jks"):
+        (klucze / nazwa).write_text("atrapa\n", encoding="utf-8")
+    z = tmp_path / "z-podpisem"
+    wynik = klienci(z, NEXUS_PODPIS_PFX=str(certyfikat), KLUCZE=str(klucze))
+    assert "pominięty" not in wynik.stdout
+    manifest = json.loads((z / "MANIFEST.json").read_text(encoding="utf-8"))
+    assert [plik["nazwa"] for plik in manifest["pliki"]] == [
+        "nexus-android.apk",
+        "nexus-desktop-setup.exe",
+        "nexus-rozszerzenie.zip",
+    ]
+    assert manifest["pominiete"] == []
+    assert (z / "nexus-desktop-setup.exe").read_bytes() == b"MZ podpisany"
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert f"pulpit 1.0.{liczba}" in wywolania
+    assert f"android  KLUCZE={klucze} kod={liczba}" in wywolania
+    assert not (z / ".android").exists() and not (z / ".rozszerzenie").exists()
+
+    # Wskazany, ale nieczytelny certyfikat albo klucz: konfiguracja zepsuta — błąd, nie pominięcie.
+    wynik = klienci(tmp_path / "zly-pfx", kod=1, NEXUS_PODPIS_PFX=str(tmp_path / "brak.pfx"))
+    assert "NEXUS_PODPIS_PFX" in wynik.stderr and "nie da się odczytać" in wynik.stderr
+    wynik = klienci(tmp_path / "zle-klucze", kod=1, KLUCZE=str(tmp_path / "brak-kluczy"))
+    assert "KLUCZE=" in wynik.stderr and "brak nexus-release.jks" in wynik.stderr
+
+    # Budowa klientów nie zmienia stanu repozytorium (pliki śledzone i nieśledzone).
+    assert _git(repo, env, "status", "--porcelain") == stan_przed
+
+
 def test_katalog_narzedzi_odtwarza_sie_z_kodu_bez_zmiany_liczby_programow(tmp_path: Path) -> None:
     """Z45: hak `prebuild` nie może zmieniać pliku śledzonego — katalog narzędzi wynika z kodu.
 
@@ -821,10 +933,24 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     atrapy = tmp_path / "bin"
     for polecenie in ("gitleaks", "osv-scanner", "npx"):
         _atrapa(atrapy, polecenie, f'echo "{polecenie} $*" >> "$DZIENNIK_ATRAP"\n')
+    # vulture zapisuje katalog, w którym go wołano; kod 3 (martwy kod) z ATRAPA_VULTURE_KOD.
+    _atrapa(
+        atrapy,
+        "vulture",
+        'echo "vulture $* (w $(basename "$PWD"))" >> "$DZIENNIK_ATRAP"\nexit "${ATRAPA_VULTURE_KOD:-0}"\n',
+    )
     _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
-    env = _srodowisko(tmp_path, None)
+    # Klienci natywni (Z53): prawdziwy klienci.sh, atrapa budowy rozszerzenia; bez certyfikatu
+    # i klucza pulpit i Android są pomijane.
+    _atrapa(
+        repo / "extension",
+        "buduj.sh",
+        'echo "rozszerzenie $NEXUS_WERSJA" >> "$DZIENNIK_ATRAP"\nmkdir -p "$1"\n'
+        'printf zip > "$1/nexus-rozszerzenie.zip"\n',
+    )
+    env = _srodowisko(tmp_path, None, NEXUS_WYDANIE_KLIENCI="1")
     env.pop("DZIENNIKI_WYDAN", None)
-    for polecenie in ("gitleaks", "osv-scanner", "npx"):
+    for polecenie in ("gitleaks", "osv-scanner", "npx", "vulture"):
         assert shutil.which(polecenie, path=env["PATH"]) == str(atrapy / polecenie)
     pulpit, rozszerzenie = repo / "desktop", repo / "extension"
     (pulpit / ".atrapa-testow").write_text(_wynik_node(115, 113, 2, 0), encoding="utf-8")
@@ -842,19 +968,38 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     kolejnosc = [
         dziennik.index(znacznik)
         for znacznik in (
+            "--- ruff ---",
+            "--- martwy kod (vulture) ---",
+            "--- pytest ---",
             "--- testy interfejsu ---",
             "--- testy desktopu ---",
             pulpit_ok,
             "--- testy rozszerzenia ---",
             rozszerzenie_ok,
             "--- budowa interfejsu ---",
+            "--- klienci natywni ---",
+            "--- odcisk źródeł ---",
         )
     ]
     assert kolejnosc == sorted(kolejnosc)
+    # Klienci: podsumowanie i pominięci na ekranie, paczki z manifestem w <wersja>/pobieranie,
+    # objęte manifestem sum wersji (Z52); katalog roboczy klientów przeniesiony, nie skopiowany.
+    assert "klienci 1.0.0+brak: nexus-rozszerzenie.zip" in wynik.stderr
+    assert "pominięty — pulpit: brak certyfikatu Authenticode" in wynik.stderr
+    assert "pominięty — Android: brak klucza podpisu APK" in wynik.stderr
+    (wersja_klientow,) = (repo / "wydania" / "wersje").iterdir()
+    pobieranie = wersja_klientow / "pobieranie"
+    manifest_klientow = json.loads((pobieranie / "MANIFEST.json").read_text(encoding="utf-8"))
+    assert [plik["nazwa"] for plik in manifest_klientow["pliki"]] == ["nexus-rozszerzenie.zip"]
+    assert (pobieranie / "nexus-rozszerzenie.zip").read_bytes() == b"zip"
+    sumy = (wersja_klientow / "MANIFEST.sha256").read_text(encoding="utf-8")
+    assert "./pobieranie/MANIFEST.json" in sumy and "./pobieranie/nexus-rozszerzenie.zip" in sumy
+    assert not list((repo / ".tmp").glob("klienci-*"))
     # Pełne wyjście testów w dzienniku, nie na ekranie.
     assert "Test Files  6 passed (6)" in dziennik and "Test Files" not in wynik.stderr
     # Bez node_modules — npm ci w obu katalogach; kontrola typów z package.json (--if-present).
     wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert "vulture nexus vulture_wyjatki.py --min-confidence 80 (w backend)" in wywolania
     assert wywolania.count("npm ci --prefer-offline --no-audit --no-fund") == 2
     assert wywolania.count("npm run --if-present typecheck") == 2
     assert (pulpit / "node_modules" / ".package-lock.json").is_file()
@@ -901,6 +1046,28 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     assert "przerwano na kroku: --- komentarze z historią ---" in wynik.stderr
     assert "komentarze z narracją historii albo datą: 1 (próg: 0)" in wynik.stderr
     assert len(list(wersje.iterdir())) == 1
+
+    # Martwy kod (vulture kończy się kodem 3) zatrzymuje bramkę przed testami; bramka kończy się
+    # kodem polecenia, które ją przerwało.
+    wynik = _uruchom(repo, {**env, "ATRAPA_VULTURE_KOD": "3"}, "zbuduj.sh", "--podglad", kod=3)
+    assert "przerwano na kroku: --- martwy kod (vulture) ---" in wynik.stderr
+    assert len(list(wersje.iterdir())) == 1
+
+
+def test_readme_opisuje_kroki_budowy() -> None:
+    """Tabela „Kroki budowy” w deploy/wydania/README.md = kroki `--- … ---` z zbuduj.sh, w tej kolejności.
+
+    Opis bramki rozjeżdżał się ze skryptem (README mówiło o siedmiu, potem o dziesięciu krokach,
+    gdy skrypt miał ich więcej). Komunikaty o pominięciu kroku („…: pominięte (brak …)”) krokami nie są.
+    """
+    skrypt = (SKRYPTY / "zbuduj.sh").read_text(encoding="utf-8")
+    kroki = [nazwa for nazwa in re.findall(r'powiedz "--- (.+?) ---"', skrypt) if ": pominięte" not in nazwa]
+    readme = (SKRYPTY / "README.md").read_text(encoding="utf-8")
+    sekcja = readme.split("### Kroki budowy", 1)[1]
+    sekcja = re.split(r"\n#{1,3} ", sekcja, maxsplit=1)[0]
+    tabela = re.findall(r"^\| `([^`]+)` \|", sekcja, re.M)
+    assert len(kroki) >= 15
+    assert tabela == kroki
 
 
 @pytest.mark.skipif(not (Path(NODE).exists() and Path(NPM).exists()), reason="brak node albo npm")

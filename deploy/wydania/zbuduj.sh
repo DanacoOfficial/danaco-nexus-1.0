@@ -2,9 +2,9 @@
 # Buduje wydanie ze strefy roboczej: gotowy, niezmienny artefakt w wydania/wersje/<znacznik>.
 #
 # Strefa robocza (to repozytorium) nie jest tym, co widzi użytkownik. Każda zmiana musi
-# najpierw przejść bramkę (ruff, pytest, testy interfejsu, pulpitu i rozszerzenia, budowa
-# frontendu), a dopiero potem staje się wydaniem. Wydanie jest kopiowane w całości, żeby
-# dalsza praca w repozytorium nie zmieniała tego, co już gdzieś działa.
+# najpierw przejść bramkę (kroki `--- … ---` niżej, opisane w tabeli „Kroki budowy”
+# w deploy/wydania/README.md), a dopiero potem staje się wydaniem. Wydanie jest kopiowane
+# w całości, żeby dalsza praca w repozytorium nie zmieniała tego, co już gdzieś działa.
 #
 #   deploy/wydania/zbuduj.sh [--bez-bramki] [--podglad]
 #
@@ -121,14 +121,22 @@ odcisk_zrodel() {
   local zaleznosci=()
   for plik in backend/pyproject.toml backend/uv.lock \
       desktop/test desktop/package.json desktop/package-lock.json \
-      extension/testy extension/package.json extension/package-lock.json extension/tsconfig.json; do
+      extension/testy extension/package.json extension/package-lock.json extension/tsconfig.json \
+      extension/manifest.json extension/buduj.mjs android/android/app/build.gradle android/android/app/src; do
     if [ -e "$plik" ]; then zaleznosci+=("$plik"); fi
   done
+  # W android/android/app/src budowa APK (`npx cap sync android` w buduj-apk.sh) sama zapisuje
+  # kopię interfejsu i konfigurację Capacitora — pliki spoza gita (android/android/.gitignore),
+  # które odcisk liczyłby jako zmianę źródeł w trakcie bramki.
   find backend/nexus backend/tests frontend/src frontend/scripts deploy desktop/src extension/src \
     frontend/vite.config.ts frontend/index.html frontend/package.json frontend/tsconfig.json \
     "${zaleznosci[@]}" -type f \
     ! -path 'frontend/src/tokens.css' \
     ! -path 'frontend/src/dane/narzedzia.ts' \
+    ! -path 'android/android/app/src/main/assets/public/*' \
+    ! -path 'android/android/app/src/main/assets/capacitor.config.json' \
+    ! -path 'android/android/app/src/main/assets/capacitor.plugins.json' \
+    ! -path 'android/android/app/src/main/res/xml/config.xml' \
     ! -name '*.pyc' \
     -print0 2>/dev/null | sort -z | xargs -0 cat 2>/dev/null | cksum
 }
@@ -247,6 +255,18 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   rm -rf "$POROWNANIE"
   powiedz "--- ruff ---"
   "$KORZEN/.venv/bin/ruff" check backend >>"$DZIENNIK" 2>&1
+  powiedz "--- martwy kod (vulture) ---"
+  # Martwego kodu nie może przybywać (Z85). Nazwy, które woła tylko framework (trasy FastAPI,
+  # narzędzia agenta, kolumny modeli, wywołania zwrotne HTMLParser), stoją w
+  # backend/vulture_wyjatki.py; próg 80 zgłasza nieużywane importy, zmienne i kod nieosiągalny.
+  # vulture nie jest zależnością projektu, tylko programem serwera — bez niego krok mówi
+  # o pominięciu, jak skan sekretów. Kod 3 (znaleziony martwy kod) przerywa bramkę.
+  VULTURE="$(command -v vulture || echo /danaco/programy/bin/vulture)"
+  if [ -x "$VULTURE" ]; then
+    ( cd backend && "$VULTURE" nexus vulture_wyjatki.py --min-confidence 80 ) >>"$DZIENNIK" 2>&1
+  else
+    powiedz "--- martwy kod: pominięte (brak vulture) ---"
+  fi
   powiedz "--- pytest ---"
   # Limit czasu i zrzut stosów: przy dwóch przebiegach naraz zdarza się zakleszczenie
   # w okolicy `test_agent.py::test_subagents_become_nested_events` (atrapa CLI uruchamia
@@ -317,6 +337,21 @@ fi
 powiedz "--- budowa interfejsu ---"
 ( cd frontend && npm run build ) >>"$DZIENNIK" 2>&1
 
+# Klienci natywni (Z53): rozszerzenie zawsze, pulpit i Android tylko z certyfikatem i kluczem
+# podpisu (deploy/wydania/klienci.sh) — bez nich krok je pomija z powodem na ekranie, a bramka
+# idzie dalej. Przed kontrolą plików śledzonych i odciskiem źródeł: obie obejmują też budowę
+# klientów. Wynik w .tmp kopii (poza gitem), po bramce w <wersja>/pobieranie. Szczegóły budowy
+# do dziennika, podsumowanie (pliki, pominięci klienci) także na ekran. Z --bez-bramki
+# (awaryjnie) i z NEXUS_WYDANIE_KLIENCI=0 pomijane — wersja nie ma wtedy katalogu pobieranie.
+KLIENCI=""
+if [ "$BEZ_BRAMKI" != "--bez-bramki" ] && [ "${NEXUS_WYDANIE_KLIENCI:-1}" = 1 ]; then
+  powiedz "--- klienci natywni ---"
+  KLIENCI="$KORZEN/.tmp/klienci-$ZNACZNIK"
+  rm -rf "$KLIENCI"
+  # shellcheck disable=SC2094
+  bash "$KORZEN/deploy/wydania/klienci.sh" "$KLIENCI" 2>>"$DZIENNIK" | tee -a "$DZIENNIK" >&2
+fi
+
 # Bramka nie może zmienić pliku śledzonego (Z45): wydanie ma odpowiadać commitowi, z którego
 # powstało. Hak `prebuild` odtwarza `frontend/src/dane/narzedzia.ts` z rejestru narzędzi w kodzie —
 # różnica znaczy, że rejestr zmienił się bez odtworzenia katalogu, a wydanie niosłoby treść spoza
@@ -361,6 +396,12 @@ if [ -e "$DOCELOWY" ]; then
 fi
 rm -rf "$DOCELOWY.tmp"
 mkdir -p "$DOCELOWY.tmp"
+# Paczki klientów z MANIFEST.json (commit, wersja, sumy) — źródło /pobierz przy
+# NEXUS_POBIERANIE_Z_WYDANIA=1 (Z53, backend/nexus/api/modules/pobieranie.py).
+if [ -n "$KLIENCI" ]; then
+  mv "$KLIENCI" "$DOCELOWY.tmp/pobieranie"
+  chmod 755 "$DOCELOWY.tmp/pobieranie"
+fi
 # Do wydania idzie to, co serwer uruchamia: kod, gotowy interfejs i pliki wdrożeniowe —
 # **oraz źródła klientów**, z których ten interfejs powstał.
 #
@@ -371,15 +412,14 @@ mkdir -p "$DOCELOWY.tmp"
 # Tego samego dnia jedno nieostrożne `git checkout --` skasowało z niego ~180 wierszy pracy
 # (odzyskane wyłącznie z zapisu rozmowy, który nikomu nie służy za kopię zapasową).
 #
-# Koszt: `frontend/src` 2,4 MB, `desktop/src` 208 kB, `extension` 380 kB, reszta poniżej
-# 100 kB — przy wydaniu ważącym ok. 7 MB to niecała połowa wzrostu. `marka/landing/` (395 MB)
-# i `marka/motion/` (114 MB) zostają poza wydaniem: to materiały źródłowe, a ich wynik jest już
-# w `frontend/dist`. Wyjątkiem jest ekran ładowania marki: `marka/landing/ladowanie/ladowanie.js`
-# i `.css` to **kod**, nie materiał — to z nich `frontend/scripts/zasoby.py` robi kopię
-# w `frontend/public`. Dochodzi `frontend/public/ladowanie/opcje.js`, który jest źródłem
-# i leży tam na stałe: cały ten katalog jest w `.gitignore` z wyjątkiem tego pliku, więc
-# bez niego ekranu ładowania nie da się odtworzyć. `.gitignore` i `.gitleaks.toml` też
-# wchodzą — bez nich odtworzone repozytorium zachowuje się inaczej niż oryginał.
+# Koszt: `frontend/src` 2,4 MB, `desktop/src` 208 kB, `extension` 380 kB, lekkie źródła marki
+# z gita ok. 1,6 MB, reszta poniżej 100 kB. Źródła marki to pliki `marka/` śledzone przez gita
+# (Z61: kod ekranu ładowania i teł, kroje, znak, ikony PWA, kod ruchu, dokumenty) — z nich
+# `frontend/scripts/zasoby.py` składa `frontend/public`. Rendery i nagrania pakietów marki
+# zostają poza wydaniem: ich wynik jest już w `frontend/dist`. Dochodzi
+# `frontend/public/ladowanie/opcje.js`, który jest źródłem i leży tam na stałe (cały ten katalog
+# jest w `.gitignore` z wyjątkiem tego pliku). `.gitignore` i `.gitleaks.toml` też wchodzą — bez
+# nich odtworzone repozytorium zachowuje się inaczej niż oryginał.
 #
 # Pliki `*.env` nie wchodzą: `deploy/wydania/produkcja.env` i `przedsionek.env` leżą obok
 # skryptów poza gitem i niosą konfigurację etapów, a `tar` całego `deploy/` zabierał je do
@@ -396,6 +436,11 @@ tar -cf - \
   --exclude='node_modules' --exclude='dist' --exclude='*.env' \
   "${KOD[@]}" | tar -xf - -C "$DOCELOWY.tmp"
 mkdir -p "$DOCELOWY.tmp/zrodla"
+# Tylko pliki marki z gita — w drzewie głównym obok nich leżą rendery i nagrania (.gitignore).
+ZRODLA_MARKI=()
+if ! grep -qx 'commit=brak' <<<"$ZRODLO"; then
+  mapfile -d '' ZRODLA_MARKI < <(git ls-files -z -- marka)
+fi
 tar -cf - \
   --exclude='node_modules' --exclude='dist' --exclude='__pycache__' --exclude='*.pyc' \
   --exclude='*.env' \
@@ -403,7 +448,7 @@ tar -cf - \
   frontend/vite.config.ts frontend/tsconfig.json \
   desktop/src desktop/package.json desktop/test desktop/assets \
   extension android/scripts \
-  marka/landing/ladowanie/ladowanie.js marka/landing/ladowanie/ladowanie.css \
+  "${ZRODLA_MARKI[@]}" \
   frontend/public/ladowanie/opcje.js \
   .gitignore .gitleaks.toml \
   | tar -xf - -C "$DOCELOWY.tmp/zrodla"

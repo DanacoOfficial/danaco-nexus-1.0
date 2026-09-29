@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import json
 import os
 import stat
@@ -115,6 +116,65 @@ def test_downloads_are_public_and_whitelisted(client: TestClient, settings: Sett
     assert client.get("/pobierz/tajne.txt").status_code == 404
     assert client.get("/pobierz/..%2Fnexus.db").status_code == 404
     assert client.get("/pobierz/%2E%2E/nexus.db").status_code in (404, 405)
+
+
+def test_pobieranie_z_wydania_za_przelacznikiem(
+    client: TestClient, settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Z53: klienci z <wersja>/pobieranie (MANIFEST.json) — tylko przy NEXUS_POBIERANIE_Z_WYDANIA=1.
+
+    Włączony przełącznik: plik z wersji przed plikiem z katalogu danych, lista z wersją i commitem,
+    sha256 z listy = sha256 z manifestu; pliku spoza wersji API szuka jak dotąd w katalogu danych;
+    plik wersji zmieniony po budowie nie jest serwowany wcale (także zastępczo).
+    """
+    from nexus.api.modules import pobieranie
+
+    wydanie = tmp_path / "wersja" / "pobieranie"
+    wydanie.mkdir(parents=True)
+    paczka = wydanie / "nexus-rozszerzenie.zip"
+    paczka.write_bytes(b"PK\x03\x04rozszerzenie 1.0.512")
+    suma = hashlib.sha256(paczka.read_bytes()).hexdigest()
+    manifest = {
+        "commit": "c" * 40,
+        "wersja": "1.0.512",
+        "opis": "1.0.512+cccccccccccc",
+        "pliki": [{"nazwa": paczka.name, "rozmiar": paczka.stat().st_size, "sha256": suma}],
+        "pominiete": [{"klient": "Android", "powod": "brak klucza podpisu APK (D24)"}],
+    }
+    (wydanie / "MANIFEST.json").write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setattr(pobieranie, "katalog_wydania", lambda: wydanie)
+    settings.downloads_dir.mkdir(parents=True)
+    (settings.downloads_dir / "nexus-rozszerzenie.zip").write_bytes(b"PK stare 0.1.0")
+    (settings.downloads_dir / "nexus-android.apk").write_bytes(b"PK apk z 19.09")
+
+    def pozycja(nazwa: str) -> dict[str, Any]:
+        return next(item for item in client.get("/pobierz").json() if item["name"] == nazwa)
+
+    # Domyślnie wyłączony: jak dotąd, z katalogu danych i bez wersji.
+    assert settings.pobieranie_z_wydania is False
+    assert client.get("/pobierz/nexus-rozszerzenie.zip").content == b"PK stare 0.1.0"
+    assert "commit" not in pozycja("nexus-rozszerzenie.zip")
+
+    settings.pobieranie_z_wydania = True
+    rozszerzenie = pozycja("nexus-rozszerzenie.zip")
+    assert rozszerzenie["available"] is True
+    assert rozszerzenie["version"] == "1.0.512" and rozszerzenie["version_name"] == "1.0.512+cccccccccccc"
+    assert rozszerzenie["commit"] == "c" * 40
+    assert rozszerzenie["sha256"] == suma == manifest["pliki"][0]["sha256"]
+    assert rozszerzenie["size"] == paczka.stat().st_size
+    odpowiedz = client.get("/pobierz/nexus-rozszerzenie.zip")
+    assert odpowiedz.status_code == 200 and odpowiedz.content == paczka.read_bytes()
+    assert hashlib.sha256(odpowiedz.content).hexdigest() == suma
+    # APK nie ma w wersji: z katalogu danych, bez wersji i commita.
+    apk = pozycja("nexus-android.apk")
+    assert apk["available"] is True and "commit" not in apk and "version" not in apk
+    assert client.get("/pobierz/nexus-android.apk").content == b"PK apk z 19.09"
+
+    # Paczka wersji zmieniona po budowie: ani z wersji, ani zastępczo z katalogu danych.
+    paczka.write_bytes(b"PK\x03\x04podmieniona po budowie")
+    assert pozycja("nexus-rozszerzenie.zip")["available"] is False
+    assert client.get("/pobierz/nexus-rozszerzenie.zip").status_code == 404
+    assert client.head("/pobierz/nexus-rozszerzenie.zip").status_code == 404
 
 
 # --- Web Push ---

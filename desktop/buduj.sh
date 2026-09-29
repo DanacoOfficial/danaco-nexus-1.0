@@ -34,14 +34,17 @@ fi
 
 npm ci --no-audit --no-fund >&2
 rm -rf dist
-npx electron-builder --win --dir --x64 >&2
+# Wersja z wydania (deploy/wydania/klienci.sh) tylko w metadanych budowy — package.json zostaje.
+WERSJA=()
+if [ -n "${NEXUS_WERSJA:-}" ]; then WERSJA=("-c.extraMetadata.version=$NEXUS_WERSJA"); fi
+npx electron-builder --win --dir --x64 "${WERSJA[@]}" >&2
 APLIKACJA_EXE="dist/win-unpacked/Nexus Desktop.exe"
 [ -f "$APLIKACJA_EXE" ] || { echo "electron-builder nie zbudował $APLIKACJA_EXE." >&2; exit 1; }
 if [ "$PODPIS" -eq 1 ]; then
   bash "$KATALOG/podpisz.sh" "$APLIKACJA_EXE" >&2
 fi
 
-npx electron-builder --win nsis --x64 --prepackaged dist/win-unpacked >&2
+npx electron-builder --win nsis --x64 --prepackaged dist/win-unpacked "${WERSJA[@]}" >&2
 INSTALATOR="$(find dist -maxdepth 1 -type f -name 'Nexus-Desktop-Setup-*.exe' | sort | tail -n 1)"
 [ -n "$INSTALATOR" ] || { echo "electron-builder nie zbudował instalatora (dist/Nexus-Desktop-Setup-*.exe)." >&2; exit 1; }
 if [ "$PODPIS" -eq 1 ]; then

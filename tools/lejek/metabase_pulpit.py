@@ -165,6 +165,22 @@ PYTANIA: tuple[Pytanie, ...] = (
         "table",
         (12, 31, 12, 7),
     ),
+    # Plan lejka S36: puste kwoty = brak parametru raportu (nexus-cli lejek marza --ustaw …).
+    Pytanie(
+        "Marża planów — 8 tygodni",
+        'SELECT tydzien AS "Tydzień", plan AS "Plan", faktury AS "Faktury",\n'
+        '  round(przychod_brutto_gr / 100.0, 2) AS "Przychód brutto [zł]",\n'
+        '  round(przychod_netto_gr / 100.0, 2) AS "Przychód netto [zł]",\n'
+        '  round(koszt_silnika_gr / 100.0, 2) AS "Koszt silnika [zł]",\n'
+        '  round(marza_gr / 100.0, 2) AS "Marża [zł]", marza_proc AS "Marża [%]",\n'
+        '  kredyty_zuzyte AS "Kredyty zużyte", wykorzystanie_4_tyg_proc AS "Wykorzystanie 4 tyg. [%]",\n'
+        '  koszt_cennikowy_usd AS "Koszt cennikowy [USD]"\n'
+        "FROM lejek_marza_tygodniowa\n"
+        "WHERE tydzien >= CAST(date_trunc('week', now() AT TIME ZONE 'Europe/Warsaw') AS DATE) - 49\n"
+        "ORDER BY 1 DESC, 2",
+        "table",
+        (0, 38, 24, 8),
+    ),
 )
 
 

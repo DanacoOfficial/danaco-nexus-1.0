@@ -26,8 +26,7 @@ plików ani płatności.
 # 0. Czysta kopia z origin/main (git fetch + git worktree + npm ci); wypisuje polecenie budowy.
 deploy/wydania/kopia-budowy.sh
 
-# 1. Zbuduj wydanie w tej kopii (sekrety, ruff, pytest, tsc, vitest, testy pulpitu
-#    i rozszerzenia, budowa interfejsu).
+# 1. Zbuduj wydanie w tej kopii (bramka i artefakt; kroki — „Kroki budowy” niżej).
 <kopia>/deploy/wydania/zbuduj.sh
 
 # 2. Wystaw je w przedsionku i obejrzyj pod https://test.danaco-nexus.pl
@@ -62,12 +61,17 @@ niezatwierdzonymi zmianami — budowa z niego dawała wydanie niezgodne z żadny
 
 `kopia-budowy.sh` pobiera `origin`, zakłada kopię roboczą (`git worktree`, odłączony HEAD,
 domyślnie `origin/main`; `--ref` wskazuje inny commit, `--katalog` inne miejsce niż
-`.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje: `.venv` i pakiety marki
-`marka/` drzewa głównego. Zależności interfejsu kopia dostaje własne, z `npm ci` (niżej,
-„Zależności interfejsu”). `--usun <kopia>` usuwa wyłącznie kopię z odłączonym HEAD — nigdy
-drzewa głównego ani kopii z gałęzią. Po budowie
-kopia waży ok. pół gigabajta (`zasoby.py` kopiuje nagrania z `marka/` do `frontend/public`),
-więc usuwa się ją zaraz po promocji, a nie zostawia w `.tmp/`.
+`.tmp/budowa-<skrót>`) i podpina w niej to, czego git nie przechowuje: `.venv` drzewa głównego.
+Lekkie źródła marki (`marka/`: kod ekranu ładowania i teł, kroje, znak, ikony PWA, kod ruchu,
+dokumenty systemu projektowego) kopia ma z gita (Z61); media pakietów marki (nagrania, plakaty,
+grafiki teł) `frontend/scripts/zasoby.py` bierze z `marka/` drzewa głównego — wskazuje je wspólny
+katalog `.git` (albo `NEXUS_MARKA_MEDIA`). Brak źródła wymaganego przerywa budowę zawsze, brak
+mediów — poza trybem `--media-opcjonalne` (`NEXUS_MEDIA_OPCJONALNE=1`, świeży klon bez pakietów
+marki). Zależności interfejsu kopia dostaje własne, z `npm ci` (niżej, „Zależności interfejsu”).
+`--usun <kopia>` usuwa wyłącznie kopię z odłączonym HEAD — nigdy drzewa głównego ani kopii
+z gałęzią. Po budowie kopia waży ok. pół gigabajta (`zasoby.py` wstawia nagrania do
+`frontend/public` dowiązaniami twardymi, a budowa kopiuje je do `dist`), więc usuwa się ją zaraz
+po promocji, a nie zostawia w `.tmp/`.
 
 Budowa z kopii dzieli z drzewem głównym blokadę bramki i dzienniki (`korzen_wspolny`
 w `uklad.sh`): dwa przebiegi testów naraz się zakleszczają, a dziennik ma przeżyć usunięcie
@@ -110,12 +114,40 @@ tą samą drogą co klient, więc sprawdza też usuwanie danych konta.
 nie powstaje, więc nie da się go przez pomyłkę wypchnąć. Pełny dziennik budowy leży
 w `.logs/wydanie-<znacznik>.log` drzewa głównego (także przy budowie z kopii).
 
-Bramka to dziesięć kroków: **sekrety**, **blokada zależności Pythona**, `ruff`, `pytest`, testy
-interfejsu (`tsc --noEmit` i `vitest`), **testy pulpitu**, **testy rozszerzenia**, **programy
-narzędzi**, budowa interfejsu i **odcisk źródeł**. Krok „programy narzędzi” sprawdza
-ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`), czy każdy program wywoływany
-przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy braku programu pomijają
-przypadek zamiast zgłosić błąd.
+### Kroki budowy (kolejność jak w `zbuduj.sh`)
+
+Każdy krok zapisuje w dzienniku wydania nagłówek `--- <krok> ---`, a przerwanie mówi, na którym
+stanęło (`przerwano na kroku: …`). Tabelę porównuje z `zbuduj.sh` test
+`test_readme_opisuje_kroki_budowy` (`backend/tests/test_wydania.py`): krok dopisany do skryptu
+bez wiersza tutaj — albo wiersz bez kroku — zatrzymuje testy. Kolumna „`--bez-bramki`” mówi,
+czy krok biegnie przy budowie awaryjnej bez testów.
+
+| Krok | Co sprawdza albo robi | Przy błędzie | `--bez-bramki` |
+|---|---|---|---|
+| `dryf zależności interfejsu` | `frontend/node_modules` zgodne z `package-lock.json` („Zależności interfejsu” niżej) | przerywa | biegnie |
+| `sekrety` | `gitleaks detect` na całej historii | przerywa; bez `gitleaks` — pominięty z komunikatem | pominięty |
+| `blokada zależności Pythona` | `uv lock --check`, `osv-scanner` na `backend/uv.lock`; różnica `.venv` bramki i blokady — tylko ostrzeżenie | przerywa | pominięty |
+| `ruff` | `ruff check backend` | przerywa | pominięty |
+| `martwy kod (vulture)` | `vulture nexus vulture_wyjatki.py --min-confidence 80` w `backend/` (lista wyjątków frameworka: Z85) | przerywa; bez `vulture` — pominięty z komunikatem | pominięty |
+| `pytest` | testy backendu, limit `LIMIT_PYTEST_S` | przerywa | pominięty |
+| `testy interfejsu` | `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) | przerywa | pominięty |
+| `testy desktopu` | `testy-klientow.sh desktop` („Testy klientów” niżej) | przerywa | pominięty |
+| `testy rozszerzenia` | `testy-klientow.sh extension` | przerywa | pominięty |
+| `komentarze z historią` | zapadka Z87: `tools/kontrola/komentarze-historia.py` wobec progu z `komentarze-historia.prog` | przerywa | pominięty |
+| `programy narzędzi` | programy wołane przez narzędzia agenta są na ścieżce usługi | przerywa | pominięty |
+| `programy serwera w instrukcji agenta` | liczba programów w wykazie agenta i rozmiar instrukcji | tylko informuje | pominięty |
+| `budowa interfejsu` | `npm run build` | przerywa | biegnie |
+| `klienci natywni` | `klienci.sh`: rozszerzenie zawsze, pulpit i Android tylko z podpisem („Klienci natywni w wydaniu” niżej); potem kontrola, czy bramka nie zmieniła pliku śledzonego (Z45) | przerywa; brak certyfikatu albo klucza — klient pominięty z powodem na ekranie | pominięty |
+| `odcisk źródeł` | suma treści źródeł na starcie i przed kopiowaniem jest ta sama | przerywa | biegnie |
+| `kopiowanie artefaktu` | kod, `frontend/dist` (`rsync --link-dest`), źródła klientów, `WYDANIE-*` | przerywa | biegnie |
+| `środowisko Pythona wersji (z blokady backend/uv.lock)` | `.venv` wersji z blokady z sumami skrótu (tylko układ ns341156) | przerywa | biegnie |
+| `zgodność środowiska wersji z blokadą` | `uv pip freeze` wersji równe eksportowi blokady (tylko układ ns341156) | przerywa | biegnie |
+| `manifest sum SHA-256` | `MANIFEST.sha256` każdego pliku wersji (Z52) | przerywa | biegnie |
+| `utwardzenie wersji: właściciel root, bez prawa zapisu` | `chown -R root:root` i `chmod -R a-w` przez `sudo -n` (tylko układ ns341156, Z52) | przerywa | biegnie |
+
+Krok „programy narzędzi” sprawdza ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`),
+czy każdy program wywoływany przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy
+braku programu pomijają przypadek zamiast zgłosić błąd.
 
 Bramka sprawdza też, czy przez cały bieg pracowała na **tym samym kodzie**. Na starcie liczy
 sumę kontrolną treści plików źródłowych, a przed skopiowaniem artefaktu powtarza pomiar;
@@ -138,9 +170,10 @@ Wydanie zabiera ze sobą **źródła klientów** (`zrodla/`): `frontend/src`, `f
 pliki konfiguracyjne budowy, `desktop/src`, `extension` i `android/scripts`. Do 21 września
 artefakt miał `frontend/dist` bez map źródeł i nie dawało się z niego odtworzyć tego, z czego
 powstał; kopia zapasowa serwera obejmuje dane użytkowników, nie repozytorium. Koszt jest
-niewielki (`frontend/src` 2,4 MB, reszta poniżej 0,4 MB), a wydanie przestaje być ślepą
-kopią. Poza wydaniem zostają `marka/landing/` (395 MB) i `marka/motion/` (114 MB) — to materiały
-źródłowe, a ich wynik jest już w `frontend/dist`. Poza wydaniem zostają też pliki zmiennych
+niewielki (`frontend/src` 2,4 MB, lekkie źródła marki z gita ok. 1,6 MB, reszta poniżej 0,4 MB),
+a wydanie przestaje być ślepą kopią. Ze źródeł marki wydanie bierze tylko pliki śledzone przez gita
+(`git ls-files marka`, Z61) — rendery i nagrania pakietów marki to materiały, a ich wynik jest już
+w `frontend/dist`. Poza wydaniem zostają też pliki zmiennych
 etapów: jednostki czytają je z `aplikacja/<etap>/konfiguracja/`, nie z wydania, a wydanie nie ma
 nosić konfiguracji etapów (w repozytorium są tylko wzory `*.env.example`).
 
@@ -221,13 +254,60 @@ dla interfejsu i przy rozjeździe odmawia z poleceniem naprawy. npm 11.19 ostrze
 nie potrzebują. Gdyby kolejna wersja npm zamieniła ostrzeżenie w błąd, trzeba je zatwierdzić
 (`npm install-scripts approve <pakiet>`) w osobnym commicie.
 
-Poza bramką zostają testy e2e rozszerzenia (`extension/e2e/uruchom.sh`, prawdziwa przeglądarka)
+Poza tym krokiem zostają testy e2e rozszerzenia (`extension/e2e/uruchom.sh`, prawdziwa przeglądarka)
 i testy aplikacji na Androida. Te drugie uruchamia `deploy/android/buduj-apk.sh`
-(`scripts/test-mostek.mjs` i `testReleaseUnitTest`) — krok budowy klientów natywnych w bramce
-(Z53) ma go wołać **bez** `--bez-testow`.
+(`scripts/test-mostek.mjs` i `testReleaseUnitTest`), a woła go — **bez** `--bez-testow` — krok
+„klienci natywni” (niżej), gdy jest klucz podpisu.
 
 Ręcznie, poza bramką: `deploy/wydania/testy-klientow.sh desktop extension` (pełne wyjście na
 standardowe wyjście, podsumowanie na standardowe wyjście błędów).
+
+## Klienci natywni w wydaniu (Z53)
+
+Krok „klienci natywni” (`deploy/wydania/klienci.sh`) buduje po interfejsie klientów aplikacji —
+z tego samego commita i z jedną wersją dla wszystkich — do `<wersja>/pobieranie`:
+
+| Klient | Skrypt | Warunek | Plik w wersji |
+|---|---|---|---|
+| rozszerzenie przeglądarki | `extension/buduj.sh` | zawsze | `pobieranie/nexus-rozszerzenie.zip` |
+| Nexus Desktop (Windows) | `desktop/buduj.sh`, podpis `desktop/podpisz.sh` (Z48) | certyfikat Authenticode `NEXUS_PODPIS_PFX` i `NEXUS_PODPIS_HASLO_PLIK` — decyzja D23 | `pobieranie/nexus-desktop-setup.exe` |
+| Android | `deploy/android/buduj-apk.sh` z testami; odcisk certyfikatu porównany z opublikowanym (Z49) | klucz podpisu `KLUCZE` (domyślnie `aplikacja/produkcja/konfiguracja/android-keystore`) — decyzja D24 | `pobieranie/nexus-android.apk` |
+
+Bez certyfikatu albo klucza klient jest **pomijany**: na ekranie i w dzienniku stoi np.
+`pominięty — pulpit: brak certyfikatu Authenticode (NEXUS_PODPIS_PFX, decyzja D23) — …`, a bramka
+idzie dalej. Niepodpisany instalator ani APK podpisane innym kluczem do wydania nie trafia.
+`NEXUS_PODPIS_PFX` albo `KLUCZE` wskazane wprost, ale nieczytelne, to błąd bramki: konfiguracja
+podpisu jest wtedy zepsuta, a nie nieobecna.
+
+**Wersja** klientów to `1.0.<liczba commitów HEAD>` (`git rev-list --count`; versionCode Androida to
+ta liczba, więc rośnie z każdym commitem na main), a opis `1.0.N+<skrót commita>` (`version_name`
+rozszerzenia). Wpisuje się wyłącznie do kopii wyjściowych — manifest rozszerzenia w katalogu budowy
+(`extension/buduj.mjs`), `-c.extraMetadata.version` electron-buildera, właściwości Gradle
+`nexusVersionName` i `nexusVersionCode` — więc budowa nie zmienia plików śledzonych (kontrola Z45 po
+kroku). `buduj.mjs` przerywa budowę, gdy manifest daje dostęp do wszystkich stron w
+`host_permissions` albo ma `content_scripts` (dostęp do stron tylko na żądanie,
+`optional_host_permissions`).
+
+`pobieranie/MANIFEST.json`: `commit`, `wersja`, `opis`, `pliki` (nazwa, rozmiar, sha256) i
+`pominiete` (klient, powód). Katalog obejmuje `MANIFEST.sha256` wersji (Z52), więc paczkę zmienioną
+po budowie wykrywa promocja i kontrola integralności.
+
+**Publikacja w `/pobierz`** idzie razem z wersją. Przy `NEXUS_POBIERANIE_Z_WYDANIA=1` (konfiguracja
+etapu) API serwuje plik z `pobieranie/` wersji, na której stoi etap, przed plikiem z
+`<dane>/pobieranie`, a `GET /pobierz` podaje przy nim `version`, `version_name`, `commit` i
+`sha256` z manifestu. Promocja i cofnięcie zmieniają paczki jednym przełączeniem dowiązania — bez
+kopiowania i bez chwili, w której plik jest podmieniony do połowy. Plik wersji o sumie innej niż w
+manifeście nie jest serwowany wcale. Plików, których wersja nie ma (np. instalatora do D23), API
+dalej szuka w `<dane>/pobieranie` — bez wersji i commita w odpowiedzi. Przełącznik jest domyślnie
+wyłączony: nowa paczka rozszerzenia (1.0.N, dostęp do stron na żądanie) zastąpi tę, którą klienci
+pobierają dziś (0.1.0) — decyzje D04 i D22. Włącza się go najpierw w przedsionku.
+
+Stały identyfikator rozszerzenia (pole `key` albo identyfikator sklepu) czeka na decyzję D22 (kanał
+dystrybucji: ZIP z `/pobierz` czy Chrome Web Store).
+
+Pamięć podręczną npm i Gradle `klienci.sh` trzyma w drzewie głównym (`NEXUS_PROJEKT`), nie w kopii
+do budowy, która znika po wydaniu. `NEXUS_WYDANIE_KLIENCI=0` pomija krok; `--bez-bramki` też — wersja
+nie ma wtedy katalogu `pobieranie`, a `/pobierz` bierze pliki z `<dane>/pobieranie`.
 
 ## Przegląd i CI
 
@@ -243,7 +323,8 @@ Czego CI nie sprawdza — zostaje bramce wydań na serwerze: testów, które pot
 serwera, piaskownicy bwrap albo `/danaco/programy` (pomijają się same: `requires_program`,
 znacznik `serwer`, `WYMAGAJA_PIASKOWNICY` w `backend/tests/conftest.py`), dwóch plików vitest
 czytających pakiety marki (`otwarcie.test.tsx`, `nagranie-startu.test.tsx`), kroku „programy
-narzędzi”, osv-scanner i budowy interfejsu z zasobami marki. Przebieg backendu z ukrytym
+narzędzi”, osv-scanner, martwego kodu (vulture — program serwera, nie zależność projektu) i budowy
+interfejsu z zasobami marki. Przebieg backendu z ukrytym
 `/danaco/programy` (bwrap, 29.09) dał 1376 zaliczonych i 3 niezaliczone — dwa z nich to testy
 z `WYMAGAJA_PIASKOWNICY`, trzeci wymagał npm obok node; oba przypadki pomijają się już same.
 Runner nie ma też programów systemowych serwera (tesseract, LibreOffice, ffmpeg) — testy z

@@ -90,8 +90,14 @@ def test_utwardzenie_i_limity_aplikacji(tmp_path: Path) -> None:
     jednostki = {p.name: p.read_text(encoding="utf-8").splitlines() for p in tmp_path.iterdir()}
     for nazwa in APLIKACJA:
         wiersze = jednostki[nazwa]
-        for wpis in ("CapabilityBoundingSet=", "PrivateDevices=true", "ProtectProc=invisible",
-                     "SystemCallArchitectures=native", "RestrictSUIDSGID=true", "LockPersonality=true"):
+        for wpis in (
+            "CapabilityBoundingSet=",
+            "PrivateDevices=true",
+            "ProtectProc=invisible",
+            "SystemCallArchitectures=native",
+            "RestrictSUIDSGID=true",
+            "LockPersonality=true",
+        ):
             assert wpis in wiersze, f"{nazwa}: {wpis}"
         assert not [w for w in wiersze if w.startswith(PSUJA_BWRAP)], nazwa
         assert [w for w in wiersze if w.startswith("MemoryMax=")], nazwa
@@ -114,7 +120,10 @@ def test_ocena_bezpieczenstwa_aplikacji(tmp_path: Path) -> None:
     for nazwa, prog in zip(APLIKACJA, (5.0, 6.5, 5.0, 6.5), strict=True):
         ocena = subprocess.run(
             ["/usr/bin/systemd-analyze", "security", "--offline=true", str(tmp_path / nazwa)],
-            capture_output=True, text=True, check=False, timeout=60,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
         ).stdout
         poziom = re.search(r"Overall exposure level for \S+: ([0-9.]+)", ocena)
         assert poziom and float(poziom[1]) <= prog, f"{nazwa}: {poziom[1] if poziom else ocena[-300:]}"
@@ -154,7 +163,7 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert wynik.returncode == 0, wynik.stderr
     jednostki = {p.name: p.read_text(encoding="utf-8") for p in tmp_path.iterdir()}
     uslugi = {nazwa: tekst for nazwa, tekst in jednostki.items() if nazwa.endswith(".service")}
-    assert len(jednostki) == len(_szablony()) and len(uslugi) == 13
+    assert len(jednostki) == len(_szablony()) and len(uslugi) == 14
     # Powiadomienie o awarii działa jako root (hasło poczty w pliku roota, stan każdej jednostki) —
     # jedyna usługa poza kontem usług; reszta testu dotyczy usług Nexusa.
     powiadom = uslugi.pop("danaco-powiadom@.service").splitlines()
@@ -251,6 +260,12 @@ def test_wartosci_ns341156_daja_uklad_planu(tmp_path: Path) -> None:
     assert not [w for w in kontrola if "--online" in w]
     zegar = jednostki["danaco-nexus-kontrola.timer"].splitlines()
     assert "OnUnitActiveSec=5min" in zegar and "WantedBy=timers.target" in zegar
+
+    # Raport marży planów (S36): z kodu wydania, w poniedziałek rano; timer włącza właściciel.
+    raport = uslugi["danaco-nexus-raport-marzy.service"].splitlines()
+    assert f"ExecStart={PRODUKCJA}/biezaca/deploy/nexus-cli.sh lejek marza --wyslij" in raport
+    zegar = jednostki["danaco-nexus-raport-marzy.timer"].splitlines()
+    assert "OnCalendar=Mon *-*-* 07:00:00 Europe/Warsaw" in zegar and "WantedBy=timers.target" in zegar
 
     # Target uruchamia każdą usługę, która się do niego instaluje — od ns341156 także przedsionek.
     target = jednostki["danaco-nexus.target"]
@@ -463,7 +478,9 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
         assert "danaco-nexus-valkey-przedsionek.service" in zaleznosci["Wants"] & zaleznosci["After"], nazwa
         assert "danaco-nexus-valkey.service" not in zaleznosci["Wants"] | zaleznosci["After"], nazwa
     assert _zapis(jednostki["danaco-nexus-przedsionek.service"]) == {
-        f"{PRZEDSIONEK}/dane", f"{PRZEDSIONEK}/logi", "/run/danaco-nexus-gniazda"
+        f"{PRZEDSIONEK}/dane",
+        f"{PRZEDSIONEK}/logi",
+        "/run/danaco-nexus-gniazda",
     }
     postgres = jednostki["danaco-nexus-postgres.service"]
     assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in postgres

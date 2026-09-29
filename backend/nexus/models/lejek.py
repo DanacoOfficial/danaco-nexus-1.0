@@ -1,4 +1,5 @@
-"""Tabele pomiaru lejka sprzedażowego (plan lejka S17): konta testowe, źródło wejścia, zdarzenia.
+"""Tabele pomiaru lejka sprzedażowego (plan lejka S17): konta testowe, źródło wejścia, zdarzenia,
+parametry raportu marży (S36).
 
 Tabele są nowe i wyłącznie dodające (``create_all``), więc cofnięcie wydania ich nie potrzebuje.
 Nie niosą treści pracy ani adresów: konto to identyfikator, zdarzenie to nazwa z zamkniętej
@@ -52,6 +53,20 @@ class ZrodloWejscia(Base):
     #: Znacznik wezwania do działania z odsyłacza (parametr „z”), np. „cennik-pro”.
     wezwanie: Mapped[str] = mapped_column(String(60), default="")
     zapisane_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
+
+
+class ParametrMarzy(Base):
+    """Parametr raportu marży planów (plan lejka S36): kurs, VAT, prowizja Stripe, koszt kont silnika.
+
+    Wartość to liczba dziesiętna zapisana tekstem (widok rzutuje ją na NUMERIC). Lista nazw i ich
+    znaczenie: ``nexus.lejek.marza.PARAMETRY``; ustawia je operator (``nexus-cli lejek marza``).
+    """
+
+    __tablename__ = "lejek_parametry_marzy"
+
+    nazwa: Mapped[str] = mapped_column(String(40), primary_key=True)
+    wartosc: Mapped[str] = mapped_column(String(40))
+    zmieniono_at: Mapped[datetime] = mapped_column(UtcDateTime(), default=utcnow)
 
 
 class ZdarzenieLejka(Base):
