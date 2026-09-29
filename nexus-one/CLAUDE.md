@@ -28,7 +28,7 @@ Obszar roboczy (ten katalog) jest osobnym repozytorium: pliki pamięci, `docs/re
 ## Środowisko hosta
 - `~` zamknięty do zapisu: cache narzędzi przez zmienne (`nexus-one-browser/scripts/env.sh`).
 - Pliki tymczasowe: `$TMPDIR`; logi długich procesów: `logs/<nazwa>.log` (nie w git).
-- Brak dockera (BLOCKERS B-01): stos lokalny przez `nexus-infra/scripts/native-stack.sh`.
+- Docker dostępny od 12:22 (grupa `docker`); w starszych sesjach: `/usr/bin/sg docker -c "…"` (uwaga: `sg` w PATH to ast-grep).
 - Długie operacje: `nohup … > logs/x.log 2>&1 &`; kompilacja Chromium z `nice -n 10 ionice -c3`.
 - Równolegle działa inna sesja w `/danaco/nexus-one1` — nie dotykać jej plików ani procesów.
 - Bez subagentów i workflow (wymóg zlecenia).

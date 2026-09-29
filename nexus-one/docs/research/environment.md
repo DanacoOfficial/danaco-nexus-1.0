@@ -39,7 +39,7 @@ a czasy kompilacji w raportach nie są porównywane między sesjami.
 | Chrome for Testing | 153.0.8010.36 | przeglądarka referencyjna testów WebUI/portali |
 | llama-server | 0.5.0-dev | serwer modeli z API zgodnym z OpenAI |
 | Inkscape 1.4.3, rsvg-convert 2.61.3, ImageMagick 7.1.2 | | generowanie assetów z SVG |
-| docker / podman | **brak** | patrz `BLOCKERS.md` (B-01) |
+| docker | 29.1.3 + Compose 2.40 (zainstalowany na hoście 12:22 UTC, data-root `/danaco/cache/docker`) | B-01 rozwiązane |
 | act | brak | kroki workflowów uruchamiane lokalnie skryptem równoważnym (F12) |
 | Ollama | brak | patrz `BLOCKERS.md`; binarium użytkownika lub llama-server |
 | Microsoft Edge | brak | porównanie wydajności w F11 — `BLOCKERS.md` |
@@ -63,7 +63,5 @@ Szacowane zajęcie: ok. 60 GB źródeł + 80–120 GB katalogu `out/` dla warian
 
 ## Wniosek
 
-Host spełnia wymagania budowy Chromium dla Linux x64. Brakuje środowiska kontenerowego (docker),
-które wymaga instalacji systemowej — decyzja właściciela serwera (`BLOCKERS.md`, B-01). Do czasu instalacji
-testy integracyjne korzystają z natywnych binariów PostgreSQL, Valkey i MinIO uruchamianych przez
-`nexus-infra/scripts/native-stack.sh`.
+Host spełnia wymagania budowy Chromium dla Linux x64. Docker dostępny od 12:22 UTC (testy integracyjne
+na Testcontainers, `docker compose` dla stosu lokalnego).
