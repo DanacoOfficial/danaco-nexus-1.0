@@ -1,7 +1,7 @@
 // Zmiana planu na Grupę albo z Grupy w aplikacji (S52), za przełącznikiem serwera.
 //
 // Grupa ma w subskrypcji dwie pozycje (plan i miejsca), a portal Stripe zmienia tylko jedną, więc
-// dotąd takie przejście kończyło się prośbą o kontakt. Tu klient najpierw widzi koszt — ile dopłaci
+// to przejście prowadzi aplikacja. Klient najpierw widzi koszt — ile dopłaci
 // albo ile odliczymy za pozostałe dni okresu i ile zapłaci od odnowienia — a zmiana idzie dopiero po
 // potwierdzeniu, z tą samą chwilą rozliczenia co podgląd, więc faktura zgadza się z tym, co widział.
 // Przy wyjściu z Grupy podgląd mówi wprost, że grupa zostanie rozwiązana.

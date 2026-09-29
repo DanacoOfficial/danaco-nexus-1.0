@@ -212,7 +212,7 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
   const [przekierowanie, setPrzekierowanie] = useState("");
   const [blad, setBlad] = useState("");
   // Przejście na Grupę albo z Grupy przy opłaconym planie: podgląd kosztu i potwierdzenie w aplikacji
-  // (przełącznik serwera). Bez przełącznika kasa odpowiada jak dotąd prośbą o kontakt.
+  // (przełącznik serwera). Bez przełącznika kasa odpowiada prośbą o kontakt.
   const [zmiana, setZmiana] = useState<PlanInfo | null>(null);
   const biezacyKatalog = cennik.plany.find((pozycja) => pozycja.kod === cennik.subskrypcja?.plan);
   // Pola przed kasą (S29) — tylko przy włączonym wymogu akceptacji regulaminu i poza grupą.
