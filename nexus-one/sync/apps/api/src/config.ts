@@ -1,0 +1,65 @@
+import { base64Key, baseEnv, loadConfig } from '@nexus/service-kit';
+import { z } from 'zod';
+
+const optionalSecret = z.string().min(1).optional();
+const csv = z
+  .string()
+  .default('')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean),
+  );
+
+export const accountEnvSchema = z.object({
+  ...baseEnv,
+  /** Origin of the web portal (sign-in pages, e-mail links). */
+  PORTAL_ORIGIN: z.url(),
+  /** Current key-encryption key "<id>:<base64>" and previous ones for rotation (ADR-0015). */
+  NEXUS_KEK: z.string().regex(/^[\w.-]+:[A-Za-z0-9+/=]+$/),
+  NEXUS_KEK_PREVIOUS: csv,
+  /** HMAC key for CSRF tokens bound to the refresh-token session. */
+  CSRF_SECRET: base64Key,
+  SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+  MAIL_FROM: z.string().min(3),
+  WEBAUTHN_RP_ID: z.string().min(1),
+  WEBAUTHN_RP_NAME: z.string().default('Nexus One'),
+  WEBAUTHN_ORIGINS: csv,
+  /** Nexus Cloud internal endpoint used for avatar storage. */
+  CLOUD_INTERNAL_URL: z.url(),
+  /** Browser OAuth client (ADR-0019). */
+  BROWSER_CLIENT_ID: z.string().default('nexus-browser'),
+  OIDC_GOOGLE_CLIENT_ID: optionalSecret,
+  OIDC_GOOGLE_CLIENT_SECRET: optionalSecret,
+  OIDC_MICROSOFT_CLIENT_ID: optionalSecret,
+  OIDC_MICROSOFT_CLIENT_SECRET: optionalSecret,
+  OIDC_APPLE_CLIENT_ID: optionalSecret,
+  OIDC_APPLE_CLIENT_SECRET: optionalSecret,
+  OAUTH_GITHUB_CLIENT_ID: optionalSecret,
+  OAUTH_GITHUB_CLIENT_SECRET: optionalSecret,
+  PAYMENT_PROVIDER: z.enum(['none', 'stripe']).default('none'),
+  STRIPE_API_KEY: optionalSecret,
+  STRIPE_WEBHOOK_SECRET: optionalSecret,
+  STRIPE_PRICE_PLUS: optionalSecret,
+  STRIPE_PRICE_PRO: optionalSecret,
+  STRIPE_PRICE_BUSINESS: optionalSecret,
+  /** Port of the separate Sync entry point (ADR-0012). */
+  SYNC_PORT: z.coerce.number().int().min(1).max(65535).default(8081),
+});
+
+export type AccountConfig = z.infer<typeof accountEnvSchema>;
+export const ACCOUNT_CONFIG = Symbol('ACCOUNT_CONFIG');
+
+export function loadAccountConfig(
+  env: Record<string, string | undefined> = process.env,
+): AccountConfig {
+  const config = loadConfig(accountEnvSchema, env);
+  if (
+    config.PAYMENT_PROVIDER === 'stripe' &&
+    !(config.STRIPE_API_KEY && config.STRIPE_WEBHOOK_SECRET)
+  ) {
+    throw new Error('PAYMENT_PROVIDER=stripe requires STRIPE_API_KEY and STRIPE_WEBHOOK_SECRET');
+  }
+  return config;
+}
