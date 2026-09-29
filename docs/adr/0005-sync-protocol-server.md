@@ -16,7 +16,7 @@ Google. Trzeba wybrać, czy implementować serwer tego protokołu, czy własny m
 ## Rozważane warianty
 
 1. **Serwer protokołu Chromium Sync** (komendy `COMMIT`, `GET_UPDATES`, `CLEAR_SERVER_DATA`) + przekierowanie
-   klienta przez `--sync-url`/stałą `kSyncServiceURL`.
+   klienta przez wbudowaną konfigurację Gaia (`sync_url`, ADR-0019).
 2. **Własny protokół REST + własny silnik po stronie przeglądarki.**
 3. **Rozszerzenie przeglądarki synchronizujące przez API `chrome.bookmarks` itp.**
 
@@ -25,13 +25,13 @@ Google. Trzeba wybrać, czy implementować serwer tego protokołu, czy własny m
 Wariant 1. Serwer (moduł `sync` w `nexus-account`, ADR-0012) implementuje:
 - `GET_UPDATES` z `progress_marker` per typ danych (wersjonowanie monotoniczne per konto),
 - `COMMIT` z optymistyczną kontrolą wersji (`version` elementu) — konflikt → `CONFLICT` w `EntryResponse`,
-  klient rozwiązuje go natywnymi regułami `ClientTagBasedModelTypeProcessor`,
+  klient rozwiązuje go natywnymi regułami `ClientTagBasedDataTypeProcessor` (`components/sync/model/client_tag_based_data_type_processor.h`),
 - `CLEAR_SERVER_DATA`, `birthday` konta (reset po wyczyszczeniu),
 - typy własne Nexus (kolekcje, workspace'y) przenoszone jako `EntitySpecifics` z polem rozszerzenia w łatce
   proto (numery pól z zakresu zarezerwowanego dla forków nie kolidują z upstreamem — ADR-0013).
 
 Szyfrowanie: Chromium obsługuje „custom passphrase” — klucz wyprowadzany po stronie klienta
-(scrypt, `components/sync/engine/nigori/`), dane `encrypted` w `EntitySpecifics`. Nexus wymusza typy
+(scrypt, `components/sync/model/crypto/nigori.cc`), dane `encrypted` w `EntitySpecifics`. Nexus wymusza typy
 szyfrowane `PASSWORDS`, `WIFI_CONFIGURATIONS`, `AUTOFILL_WALLET`, a dla kont z ustawionym hasłem synchronizacji —
 wszystkie typy. Serwer przechowuje wyłącznie `EntitySpecifics` z polem `encrypted` dla tych typów i odrzuca
 commit haseł w postaci jawnej (test bramki F5).

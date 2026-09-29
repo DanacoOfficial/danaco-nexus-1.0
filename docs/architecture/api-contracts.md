@@ -35,6 +35,9 @@ szczegóły pól — w wygenerowanych specyfikacjach (`nexus-infra/docs/api/`).
 | `GET /v1/auth/saml/{orgId}/login`, `POST /v1/auth/saml/{orgId}/acs`, `GET /v1/auth/saml/{orgId}/metadata` | SAML 2.0 |
 | `GET /v1/auth/sso/discover?email=` | wykrycie SSO po domenie |
 | `GET /.well-known/jwks.json` | klucze publiczne |
+| `GET /oauth2/authorize` | autoryzacja klienta przeglądarki (PKCE, ADR-0019) |
+| `POST /oauth2/v4/token` | `authorization_code` / `refresh_token`, odpowiedź w formacie Gaia |
+| `GET /oauth2/v1/userinfo`, `GET /oauth2/v2/tokeninfo`, `POST /oauth2/revoke` | dane konta i token dla `IdentityManager` |
 | `GET/PATCH /v1/me` | profil |
 | `PUT/DELETE /v1/me/avatar` | avatar (multipart) |
 | `POST /v1/me/password` | zmiana hasła |
@@ -56,7 +59,7 @@ szczegóły pól — w wygenerowanych specyfikacjach (`nexus-infra/docs/api/`).
 
 | Metoda i ścieżka | Opis |
 |---|---|
-| `POST /chrome-sync/command` | `ClientToServerMessage` → `ClientToServerResponse` (protobuf, `application/octet-stream`) |
+| `POST /chrome-sync/command/?client=…&client_id=…` | `ClientToServerMessage` → `ClientToServerResponse` (protobuf, `application/octet-stream`); ścieżkę `/command/` dokleja `components/sync/engine/sync_manager_impl.cc` do `sync_url` |
 | `GET /v1/sync/status` | statystyki danych konta (liczba elementów per typ) — dla portalu |
 | `DELETE /v1/sync/data` | wyczyszczenie danych z portalu |
 
