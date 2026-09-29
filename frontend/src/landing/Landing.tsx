@@ -178,7 +178,7 @@ function LukHero() {
 }
 
 /** Dane strukturalne pytań i odpowiedzi (schema.org FAQPage) — LANDING_PAGE_SPEC, rozdz. 13. */
-function DanePytan() {
+export function DanePytan() {
   // Odpowiedź o cenie z kwotami z cennika serwera (`landing/ceny.ts`) — te dane czytają
   // wyszukiwarki i asystenci AI, więc nie mogą mówić o cenach inaczej niż kasa.
   const pytania = pytaniaZCenami(useCennikPubliczny());

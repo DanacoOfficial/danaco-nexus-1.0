@@ -644,6 +644,9 @@ export function zajawka(odpowiedz: string): string {
 
 /** Ile pytań widać od razu; reszta czeka za przyciskiem.
  *
+ * Wszystkie pytania są w dokumencie od początku (klasa `hidden` tylko je chowa) — dane
+ * strukturalne FAQPage opisują wyłącznie pytania obecne w treści strony.
+ *
  * Dwadzieścia pozycji jedna pod drugą to sekcja dłuższa niż cała reszta strony razem —
  * przewijało się przez nią jak przez spis treści, a większość pytań i tak nie dotyczy
  * osoby, która właśnie weszła. Sześć pierwszych odpowiada na to, o co pytają wszyscy.
@@ -660,7 +663,6 @@ export function SekcjaPytania() {
   const [wszystkie, setWszystkie] = useState(false);
   const [lista, widoczne] = useWidocznosc<HTMLDivElement>();
   const pytania = pytaniaZCenami(useCennikPubliczny());
-  const pokazane = wszystkie ? pytania : pytania.slice(0, PYTAN_OD_RAZU);
   const ukryte = pytania.length > PYTAN_OD_RAZU;
   const przycisk = (klasa: string) =>
     ukryte && (
@@ -694,11 +696,11 @@ export function SekcjaPytania() {
         </div>
         <div ref={lista} className="min-w-0">
           <div id="lista-pytan" className="space-y-3">
-            {pokazane.map(({ pytanie, odpowiedz }, indeks) => (
+            {pytania.map(({ pytanie, odpowiedz }, indeks) => (
               <details
                 key={pytanie}
                 name="pytania"
-                className="pytanie ui-ujawnij group rounded-2xl"
+                className={`pytanie ui-ujawnij group rounded-2xl ${!wszystkie && indeks >= PYTAN_OD_RAZU ? "hidden" : ""}`}
                 data-widoczny={widoczne ? "true" : "false"}
                 style={kaskada(indeks)}
               >
