@@ -64,11 +64,6 @@ KOD_PRZYPOMNIENIA = "pierwsze-zadanie"
 ZADANIE_WYKONANE = "done"
 
 
-def wlaczona(portal: PortalSettings | None = None) -> bool:
-    """Czy wiadomości aktywacyjne są włączone (``NEXUS_PORTAL_POCZTA_AKTYWACYJNA``)."""
-    return (portal or portal_settings(get_settings())).poczta_aktywacyjna
-
-
 def odsylacz_przykladu(portal: PortalSettings) -> str:
     """Aplikacja z przykładowym poleceniem w polu nowej wiadomości (``frontend/src/share.ts``)."""
     return f"{portal.base_url}/czat?{urlencode({'tekst': PRZYKLADOWE_POLECENIE})}"
