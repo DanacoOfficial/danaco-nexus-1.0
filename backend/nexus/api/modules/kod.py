@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import hmac
 import ipaddress
 import os
 import re
@@ -27,7 +28,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from starlette.background import BackgroundTask
@@ -47,10 +48,14 @@ from nexus.agent.przestrzenie import (
 )
 from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
 from nexus.api.auth import require_session, wlasciciel
+from nexus.api.modules.strony import SITE_CSP, _not_found, _site_response
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run
 
-router = APIRouter(prefix="/api/kod", tags=["kod"], dependencies=[Depends(require_session)])
+api = APIRouter(prefix="/api/kod", tags=["kod"], dependencies=[Depends(require_session)])
+#: Trasy bez sesji aplikacji (podgląd w ramce z piaskownicy nie niesie ciasteczek) – dostęp daje podpisany adres.
+publiczny = APIRouter(prefix="/api/kod", tags=["kod"])
+router = APIRouter()
 
 GIT_TIMEOUT_S = 30
 MAX_TREE_ENTRIES = 2000
@@ -241,14 +246,14 @@ async def _workspace_conversations(
 # --- projekty ---------------------------------------------------------------------------------
 
 
-@router.get("/projekty")
+@api.get("/projekty")
 async def list_projects(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> list[dict[str, Any]]:
     """Projekty konta w przestrzeni modułu Kod (od ostatnio zmienianego)."""
     projects = [_project_payload(path) for path in projekty_konta(_settings(request), owner)]
     return sorted(projects, key=lambda item: item["modified"], reverse=True)
 
 
-@router.post("/projekty", status_code=status.HTTP_201_CREATED)
+@api.post("/projekty", status_code=status.HTTP_201_CREATED)
 async def create_project(
     payload: NewProject, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -285,7 +290,7 @@ async def create_project(
     return _project_payload(path)
 
 
-@router.delete("/projekty/{name}")
+@api.delete("/projekty/{name}")
 async def delete_project(
     name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -312,7 +317,7 @@ async def delete_project(
 # --- pliki ------------------------------------------------------------------------------------
 
 
-@router.get("/projekty/{name}/drzewo")
+@api.get("/projekty/{name}/drzewo")
 async def list_directory(name: str, request: Request, sciezka: str = "") -> dict[str, Any]:
     """Zawartość katalogu projektu (katalogi najpierw); ``.git`` jest pomijany."""
     root = await _project(request, name)
@@ -343,7 +348,7 @@ async def list_directory(name: str, request: Request, sciezka: str = "") -> dict
     return {"path": _relative(root, directory) if directory != root.resolve() else "", "entries": entries}
 
 
-@router.get("/projekty/{name}/plik")
+@api.get("/projekty/{name}/plik")
 async def read_file(name: str, request: Request, sciezka: str = Query(..., min_length=1)) -> dict[str, Any]:
     """Treść pliku tekstowego do podglądu (duże pliki są skracane, binarne – tylko opis)."""
     root = await _project(request, name)
@@ -475,7 +480,7 @@ def _wartosc_if_match(naglowek: str | None) -> str | None:
     return wartosc.lower() or None
 
 
-@router.put("/projekty/{name}/plik")
+@api.put("/projekty/{name}/plik")
 async def write_file(
     name: str,
     payload: ZapisPliku,
@@ -513,7 +518,7 @@ async def write_file(
     return {"sha256": hashlib.sha256(dane).hexdigest(), "rozmiar": len(dane)}
 
 
-@router.get("/projekty/{name}/pobierz")
+@api.get("/projekty/{name}/pobierz")
 async def download_file(name: str, request: Request, sciezka: str = Query(..., min_length=1)) -> FileResponse:
     """Pobranie pojedynczego pliku projektu."""
     root = await _project(request, name)
@@ -536,7 +541,7 @@ def _write_zip(root: Path, target: Path, include_git: bool) -> None:
                 archive.write(path, Path(base.name) / path.relative_to(base))
 
 
-@router.get("/projekty/{name}/zip")
+@api.get("/projekty/{name}/zip")
 async def download_zip(name: str, request: Request, git: bool = False) -> FileResponse:
     """Cały projekt jako archiwum ZIP (``git=1`` – razem z historią ``.git``)."""
     root = await _project(request, name)
@@ -584,7 +589,7 @@ def parse_status(output: bytes) -> tuple[str, list[dict[str, str]]]:
     return branch, changes
 
 
-@router.get("/projekty/{name}/git/status")
+@api.get("/projekty/{name}/git/status")
 async def git_status(name: str, request: Request) -> dict[str, Any]:
     """Gałąź i zmienione pliki (indeks i katalog roboczy)."""
     root = await _project(request, name)
@@ -602,7 +607,7 @@ def _limited(output: bytes) -> dict[str, Any]:
     return {"diff": output[:MAX_DIFF_BYTES].decode("utf-8", "replace"), "truncated": truncated}
 
 
-@router.get("/projekty/{name}/git/diff")
+@api.get("/projekty/{name}/git/diff")
 async def git_diff(name: str, request: Request, sciezka: str = "") -> dict[str, Any]:
     """Różnice katalogu roboczego względem ostatniego commitu (całość albo jeden plik)."""
     root = await _project(request, name)
@@ -624,7 +629,7 @@ async def git_diff(name: str, request: Request, sciezka: str = "") -> dict[str, 
     return _limited(output)
 
 
-@router.get("/projekty/{name}/git/log")
+@api.get("/projekty/{name}/git/log")
 async def git_log(
     name: str, request: Request, limit: int = Query(100, ge=1, le=LOG_LIMIT)
 ) -> list[dict[str, str]]:
@@ -644,7 +649,7 @@ async def git_log(
     return commits
 
 
-@router.get("/projekty/{name}/git/commit/{commit}")
+@api.get("/projekty/{name}/git/commit/{commit}")
 async def git_show(name: str, commit: str, request: Request) -> dict[str, Any]:
     """Zmiany wprowadzone przez jeden commit."""
     root = await _project(request, name)
@@ -659,7 +664,7 @@ async def git_show(name: str, commit: str, request: Request) -> dict[str, Any]:
 # --- rozmowy ----------------------------------------------------------------------------------
 
 
-@router.get("/projekty/{name}/rozmowy")
+@api.get("/projekty/{name}/rozmowy")
 async def list_conversations(
     name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> list[dict[str, Any]]:
@@ -669,7 +674,7 @@ async def list_conversations(
     return [{"id": str(row.id), "title": row.title, "updated_at": row.updated_at.isoformat()} for row in rows]
 
 
-@router.post("/projekty/{name}/rozmowy", status_code=status.HTTP_201_CREATED)
+@api.post("/projekty/{name}/rozmowy", status_code=status.HTTP_201_CREATED)
 async def create_conversation(name: str, payload: NewConversation, request: Request) -> dict[str, Any]:
     """Nowa rozmowa z Claude Code w trybie ``code`` dla projektu."""
     await _project(request, name)
@@ -979,7 +984,7 @@ def _przepustnica(owner: uuid.UUID) -> None:
     wpisy.append(time.monotonic())
 
 
-@router.post("/projekty/{name}/polecenie")
+@api.post("/projekty/{name}/polecenie")
 async def uruchom_polecenie(
     name: str, payload: Polecenie, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -1045,3 +1050,120 @@ async def uruchom_polecenie(
         "obciete": obciete,
         "polecenie": " ".join(czesci),
     }
+
+
+# --- podgląd plików projektu (strona w ramce) -----------------------------------------------------
+#
+# Plik projektu podajemy tak, jak strony użytkownika: przez ``strony._site_response`` z nagłówkiem
+# ``SITE_CSP`` (``sandbox``, więc dokument nie ma pochodzenia aplikacji i nie sięga do jej ciasteczek).
+# Ścieżki względne w HTML działają, bo podgląd to katalog: ``…/podglad/index.html`` ładuje
+# ``…/podglad/style.css``. Ramka w piaskownicy nie wysyła ciasteczek sesji, więc dla niej służy
+# adres z podpisem (``GET …/podglad-adres``), a ta sama treść jest też pod adresem z sesją.
+
+PODGLAD_WAZNOSC_S = 12 * 3600
+
+
+def _klucz_podgladu(settings: Settings) -> bytes:
+    """Klucz podpisu adresów podglądu (plik 600 w katalogu projektów, tworzony raz)."""
+    sciezka = settings.kod_dir / ".klucz-podgladu"
+    try:
+        return sciezka.read_bytes()
+    except FileNotFoundError:
+        settings.kod_dir.mkdir(parents=True, exist_ok=True)
+        klucz = os.urandom(32)
+        try:
+            uchwyt = os.open(sciezka, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            return sciezka.read_bytes()
+        with os.fdopen(uchwyt, "wb") as plik:
+            plik.write(klucz)
+        return klucz
+
+
+def _podpis_podgladu(settings: Settings, owner: uuid.UUID, name: str, wygasa: int) -> str:
+    tresc = f"{owner}:{name}:{wygasa}".encode()
+    return hmac.new(_klucz_podgladu(settings), tresc, hashlib.sha256).hexdigest()[:40]
+
+
+def token_podgladu(settings: Settings, owner: uuid.UUID, name: str, teraz: float | None = None) -> str:
+    """Podpisany token podglądu projektu: ``<wygasa>.<konto>.<podpis>``."""
+    wygasa = int((teraz or time.time()) + PODGLAD_WAZNOSC_S)
+    return f"{wygasa}.{owner}.{_podpis_podgladu(settings, owner, name, wygasa)}"
+
+
+def _wlasciciel_z_tokenu(settings: Settings, name: str, token: str) -> uuid.UUID | None:
+    wygasa_tekst, _, reszta = token.partition(".")
+    konto_tekst, _, podpis = reszta.partition(".")
+    if not wygasa_tekst.isdigit() or int(wygasa_tekst) < time.time():
+        return None
+    try:
+        owner = uuid.UUID(konto_tekst)
+    except ValueError:
+        return None
+    oczekiwany = _podpis_podgladu(settings, owner, name, int(wygasa_tekst))
+    return owner if hmac.compare_digest(podpis, oczekiwany) else None
+
+
+def _odpowiedz_podgladu(root: Path, sciezka: str, przekierowanie: str) -> Response:
+    """Plik projektu z nagłówkami ``SITE_CSP``; katalog podaje swój ``index.html``.
+
+    Miejsce na parametry wstrzyknięcia narzędzi podglądu (10.1, ``?narzedzia=1``): dopisuje je
+    wołający, a nie ta funkcja.
+    """
+    try:
+        cel = safe_path(root, sciezka)
+    except WorkspaceError:
+        return _not_found()
+    if _zastrzezona(root, cel) and cel != root.resolve():
+        return _not_found()
+    if cel.is_dir():
+        if sciezka and not sciezka.endswith("/"):
+            return RedirectResponse(przekierowanie + "/", status_code=status.HTTP_308_PERMANENT_REDIRECT)
+        cel = cel / "index.html"
+    if not cel.is_file():
+        return _not_found()
+    return _site_response(cel, cache="no-store")
+
+
+@api.get("/projekty/{name}/podglad-adres")
+async def adres_podgladu(name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> dict[str, Any]:
+    """Adres podglądu do ramki: katalog projektu pod podpisanym tokenem (ważny 12 godzin)."""
+    await _project(request, name)
+    token = token_podgladu(_settings(request), owner, name)
+    return {"adres": f"/api/kod/podglad/{token}/{name}/", "wygasa_za_s": PODGLAD_WAZNOSC_S}
+
+
+@api.get("/projekty/{name}/podglad/{sciezka:path}", include_in_schema=False)
+async def podglad_pliku(name: str, sciezka: str, request: Request) -> Response:
+    """Plik projektu jako strona w piaskownicy (``SITE_CSP``), dla sesji aplikacji."""
+    root = await _project(request, name)
+    return await asyncio.to_thread(
+        _odpowiedz_podgladu, root, sciezka, f"/api/kod/projekty/{name}/podglad/{sciezka}"
+    )
+
+
+@publiczny.get("/podglad/{token}/{name}/{sciezka:path}", include_in_schema=False)
+async def podglad_pliku_z_tokenem(token: str, name: str, sciezka: str, request: Request) -> Response:
+    """Ten sam podgląd pod adresem z podpisem – dla ramki, która nie niesie ciasteczek."""
+    settings = _settings(request)
+    owner = _wlasciciel_z_tokenu(settings, name, token)
+    root = None
+    if owner is not None:
+        try:
+            root = projekt_konta(settings, name, owner)
+        except WorkspaceError:
+            root = None
+    if root is None:
+        return Response(
+            "Podgląd wygasł – odśwież stronę modułu.",
+            status_code=status.HTTP_403_FORBIDDEN,
+            media_type="text/plain; charset=utf-8",
+            headers={"Content-Security-Policy": SITE_CSP},
+        )
+    return await asyncio.to_thread(
+        _odpowiedz_podgladu, root, sciezka, f"/api/kod/podglad/{token}/{name}/{sciezka}"
+    )
+
+
+router.include_router(api)
+router.include_router(publiczny)

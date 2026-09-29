@@ -218,3 +218,77 @@ def test_spis_bibliotek_liczy_z_dysku_i_nie_wybiera_za_model(tmp_path: Path) -> 
     assert "projekty otwarte: 2 (z gotową, zbudowaną witryną: 1" in tekst
     assert "kolekcje: 3, pliki: 12 345" in tekst
     assert "danaco-zasoby szukaj" in tekst
+
+
+# --- Kod: podgląd plików projektu w ramce (SITE_CSP) ----------------------------------------------
+#
+# Poniżej testy serwera Kodu (podgląd, operacje na plikach, przestrzeń nazw projektów, sesje).
+# Nazwa pliku pochodzi z planu naprawy – historycznie leżą tu też testy zestawu stron.
+
+from fastapi.testclient import TestClient  # noqa: E402
+from test_api import HEADERS, client, set_password, settings  # noqa: E402, F401
+from test_edycja_plikow import PROJEKT, dodaj_przebieg, sha, z_projektem, zaloguj  # noqa: E402, F401
+
+from nexus.api.modules.strony import SITE_CSP  # noqa: E402
+from nexus.config import Settings  # noqa: E402
+
+
+def test_podglad_podaje_plik_z_csp_sandbox(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    (katalog / "index.html").write_text('<link rel="stylesheet" href="css/style.css"><h1>Cześć</h1>', encoding="utf-8")
+    (katalog / "css").mkdir()
+    (katalog / "css/style.css").write_text("h1{color:red}", encoding="utf-8")
+    strona = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html")
+    assert strona.status_code == 200
+    assert strona.headers["content-security-policy"] == SITE_CSP
+    assert strona.headers["content-security-policy"].startswith("sandbox")
+    assert strona.headers["content-type"].startswith("text/html")
+    # ścieżka względna z dokumentu działa: ten sam katalog podglądu
+    style = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/css/style.css")
+    assert style.status_code == 200 and style.text == "h1{color:red}"
+    assert style.headers["content-type"].startswith("text/css")
+    # katalog i katalog główny podają index.html
+    assert "Cześć" in client.get(f"/api/kod/projekty/{PROJEKT}/podglad/").text
+
+
+def test_podglad_katalogu_bez_kreski_przekierowuje(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    (katalog / "sub").mkdir()
+    (katalog / "sub/index.html").write_text("<p>sub</p>", encoding="utf-8")
+    odp = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/sub", follow_redirects=False)
+    assert odp.status_code == 308
+    assert odp.headers["location"].endswith("/podglad/sub/")
+
+
+def test_podglad_cudzy_projekt_i_sciezki_poza_projektem(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    katalog = z_projektem(client, settings)
+    (katalog / "index.html").write_text("<p>x</p>", encoding="utf-8")
+    (katalog.parent / "tajne.txt").write_text("nie", encoding="utf-8")
+    for sciezka in ("../tajne.txt", "%2e%2e/tajne.txt", "/etc/passwd", ".git/config", ".git/HEAD"):
+        odp = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/{sciezka}")
+        assert odp.status_code in (404,), f"{sciezka}: {odp.status_code}"
+        assert "nie" != odp.text
+    (katalog / "dowiazanie.txt").symlink_to(katalog.parent / "tajne.txt")
+    assert client.get(f"/api/kod/projekty/{PROJEKT}/podglad/dowiazanie.txt").status_code == 404
+    obcy = TestClient(client.app)
+    assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    assert obcy.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 404
+    assert TestClient(client.app).get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 401
+
+
+def test_podglad_z_podpisanym_adresem_bez_ciasteczka(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    """Ramka z ``sandbox`` nie niesie ciasteczek, więc ma adres z podpisem – względne pliki też."""
+    katalog = z_projektem(client, settings)
+    (katalog / "index.html").write_text("<p>ramka</p>", encoding="utf-8")
+    (katalog / "a.js").write_text("1", encoding="utf-8")
+    adres = client.get(f"/api/kod/projekty/{PROJEKT}/podglad-adres").json()["adres"]
+    bez_sesji = TestClient(client.app)
+    strona = bez_sesji.get(adres + "index.html")
+    assert strona.status_code == 200 and strona.headers["content-security-policy"] == SITE_CSP
+    assert bez_sesji.get(adres + "a.js").status_code == 200
+    assert bez_sesji.get(adres + ".git/config").status_code == 404
+    zly = adres.replace("/podglad/", "/podglad/x", 1)
+    assert bez_sesji.get(zly + "index.html").status_code == 403
+    # podpis dotyczy jednego projektu
+    inny = adres.replace(f"/{PROJEKT}/", "/inny/")
+    assert bez_sesji.get(inny + "index.html").status_code == 403
