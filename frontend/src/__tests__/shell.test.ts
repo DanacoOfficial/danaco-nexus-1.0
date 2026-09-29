@@ -134,5 +134,19 @@ describe("tryb klucza urządzenia w kliencie API", () => {
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("/api/runs/run-1/events");
     expect((init.headers as Record<string, string>).Authorization).toMatch(/^Bearer nxd_/);
+    expect(init.credentials).toBe("omit");
+  });
+
+  it("strumień zadania w sesji ciasteczkowej też czyta fetch-em, a 401 kończy śledzenie", async () => {
+    setDeviceToken(null);
+    const fetchMock = vi.fn(async () => new Response("", { status: 401 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const status = await new Promise<number>((resolve) => {
+      subscribeRun("run-2", () => {}, { onFatal: resolve });
+    });
+    expect(status).toBe(401);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/runs/run-2/events");
+    expect(init.credentials).toBe("same-origin");
   });
 });

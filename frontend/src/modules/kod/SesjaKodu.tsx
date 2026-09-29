@@ -1,7 +1,16 @@
 // Panel sesji programistycznej w trybie „code” dla projektu (zwykłe API rozmów z meta trybu).
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { api, downloadUrl, FINAL_EVENTS, subscribeRun, type FileInfo, type Turn } from "../../api";
+import {
+  adresLogowaniaZPowrotem,
+  api,
+  downloadUrl,
+  FINAL_EVENTS,
+  subscribeRun,
+  UTRACONO_PODGLAD,
+  type FileInfo,
+  type Turn,
+} from "../../api";
 import { AssistantMessage, UserMessage } from "../../components/Turns";
 import { SendIcon, StopIcon } from "../../components/icons";
 import { applyRunEvent, emptyAssistantTurn } from "../../runState";
@@ -37,19 +46,43 @@ export function SesjaKodu({
   const bottom = useRef<HTMLDivElement>(null);
   const finished = useRef(onRunFinished);
   finished.current = onRunFinished;
+  const biezacaSesja = useRef<string | null>(null);
+  biezacaSesja.current = conversationId;
 
   const follow = useCallback((id: string) => {
     unsubscribe.current?.();
     setRunId(id);
-    unsubscribe.current = subscribeRun(id, (event) => {
-      setTurns((current) =>
-        current.map((turn) => (turn.type === "assistant" && turn.run_id === id ? applyRunEvent(turn, event) : turn)),
-      );
-      if (FINAL_EVENTS.has(event.type)) {
-        setRunId(null);
-        finished.current();
-      }
-    });
+    unsubscribe.current = subscribeRun(
+      id,
+      (event) => {
+        setTurns((current) =>
+          current.map((turn) => (turn.type === "assistant" && turn.run_id === id ? applyRunEvent(turn, event) : turn)),
+        );
+        if (FINAL_EVENTS.has(event.type)) {
+          setRunId(null);
+          finished.current();
+        }
+      },
+      {
+        onFatal: (status) => {
+          unsubscribe.current = null;
+          setRunId(null);
+          if (status === 401) {
+            window.location.assign(adresLogowaniaZPowrotem());
+            return;
+          }
+          // Stan sesji z serwera bez ponownego śledzenia; wybranie sesji jeszcze raz je wznawia.
+          setError(UTRACONO_PODGLAD);
+          const sesja = biezacaSesja.current;
+          if (sesja) {
+            api
+              .conversation(sesja)
+              .then((detail) => setTurns(detail.turns))
+              .catch((reason) => setError(reason instanceof Error ? reason.message : String(reason)));
+          }
+        },
+      },
+    );
   }, []);
 
   const load = useCallback(

@@ -6,6 +6,7 @@ import {
   api,
   ApiError,
   subscribeRun,
+  UTRACONO_PODGLAD,
   type AssistantTurn,
   type ConversationDetail,
   type ConversationSummary,
@@ -64,34 +65,54 @@ export function useChat({ onUnauthorized, onOpened }: Options) {
     (runId: string, conversationId: string) => {
       unsubscribe.current?.();
       setActiveRun(runId);
-      unsubscribe.current = subscribeRun(runId, (event) => {
-        setDetail((current) => {
-          if (!current || current.id !== conversationId) return current;
-          const turns = current.turns.map((turn) =>
-            turn.type === "assistant" && turn.run_id === runId ? applyRunEvent(turn, event) : turn,
-          );
-          return { ...current, turns };
-        });
-        if (event.type === "run.completed" || event.type === "run.failed" || event.type === "run.cancelled") {
-          setActiveRun(null);
-          unsubscribe.current = null;
-          // Dopisek, którego agent nie zdążył odebrać, otwiera na serwerze następne zadanie
-          // tej rozmowy — okno od razu przechodzi do śledzenia go.
-          reload.current(conversationId);
-          refreshList();
-        }
-      });
+      unsubscribe.current = subscribeRun(
+        runId,
+        (event) => {
+          setDetail((current) => {
+            if (!current || current.id !== conversationId) return current;
+            const turns = current.turns.map((turn) =>
+              turn.type === "assistant" && turn.run_id === runId ? applyRunEvent(turn, event) : turn,
+            );
+            return { ...current, turns };
+          });
+          if (event.type === "run.completed" || event.type === "run.failed" || event.type === "run.cancelled") {
+            setActiveRun(null);
+            unsubscribe.current = null;
+            // Dopisek, którego agent nie zdążył odebrać, otwiera na serwerze następne zadanie
+            // tej rozmowy — okno od razu przechodzi do śledzenia go.
+            reload.current(conversationId);
+            refreshList();
+          }
+        },
+        {
+          onFatal: (status) => {
+            unsubscribe.current = null;
+            setActiveRun(null);
+            if (status === 401) {
+              callbacks.current.onUnauthorized();
+              return;
+            }
+            // Stan rozmowy z serwera bez ponownego śledzenia — przy 404 śledzenie od razu padłoby
+            // znowu. Ponowne otwarcie rozmowy wznawia je, jeśli zadanie jeszcze trwa.
+            setError(UTRACONO_PODGLAD);
+            reload.current(conversationId, undefined, false);
+          },
+        },
+      );
     },
     [handleError, refreshList],
   );
 
-  /** Wczytuje rozmowę z serwera i śledzi jej trwające zadanie (zdarzenia odtwarzane od początku). */
+  /**
+   * Wczytuje rozmowę z serwera i śledzi jej trwające zadanie (zdarzenia odtwarzane od początku).
+   * `sledz = false` — sam stan z serwera, bez śledzenia (po utracie podglądu).
+   */
   const load = useCallback(
-    (id: string, onFailure?: (failure: unknown) => void) => {
+    (id: string, onFailure?: (failure: unknown) => void, sledz = true) => {
       api
         .conversation(id)
         .then((data) => {
-          if (data.active_run) {
+          if (data.active_run && sledz) {
             const hasTurn = data.turns.some((turn) => turn.type === "assistant" && turn.run_id === data.active_run?.id);
             if (!hasTurn) data.turns.push(emptyAssistantTurn(data.active_run.id));
             data.turns = data.turns.map((turn) =>
@@ -101,7 +122,7 @@ export function useChat({ onUnauthorized, onOpened }: Options) {
           // Po zakończeniu zadania wczytanie dotyczy rozmowy, którą ktoś mógł już zamknąć.
           if (onFailure === undefined && currentIdRef.current !== id) return;
           setDetail(data);
-          if (data.active_run) follow(data.active_run.id, id);
+          if (data.active_run && sledz) follow(data.active_run.id, id);
         })
         .catch(onFailure ?? handleError);
     },

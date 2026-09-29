@@ -1,7 +1,14 @@
 // Raport badania: postęp pracy agenta na żywo, treść z klikalnymi przypisami i lista źródeł.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { api, subscribeRun, type AssistantTurn, type TurnItem } from "../../api";
+import {
+  adresLogowaniaZPowrotem,
+  api,
+  subscribeRun,
+  UTRACONO_PODGLAD,
+  type AssistantTurn,
+  type TurnItem,
+} from "../../api";
 import { AlertIcon, CheckIcon, DownloadIcon, StopIcon, TrashIcon } from "../../components/icons";
 import { renderMarkdown } from "../../components/Markdown";
 import { applyRunEvent, emptyAssistantTurn, toolLabel } from "../../runState";
@@ -107,20 +114,39 @@ export function ReportView({ reportId, collections, openConversation, onChanged,
           const runId = data.run_id;
           unsubscribe.current?.();
           setLive(emptyAssistantTurn(runId));
-          unsubscribe.current = subscribeRun(runId, (event) => {
-            setLive((current) => (current ? applyRunEvent(current, event) : current));
-            if (event.type === "run.completed" || event.type === "run.failed" || event.type === "run.cancelled") {
-              unsubscribe.current = null;
-              researchApi
-                .report(reportId)
-                .then((fresh) => {
-                  setDetail(fresh);
-                  setLive(null);
-                })
-                .catch((failure) => setError(errorText(failure)));
-              onChanged();
-            }
-          });
+          unsubscribe.current = subscribeRun(
+            runId,
+            (event) => {
+              setLive((current) => (current ? applyRunEvent(current, event) : current));
+              if (event.type === "run.completed" || event.type === "run.failed" || event.type === "run.cancelled") {
+                unsubscribe.current = null;
+                researchApi
+                  .report(reportId)
+                  .then((fresh) => {
+                    setDetail(fresh);
+                    setLive(null);
+                  })
+                  .catch((failure) => setError(errorText(failure)));
+                onChanged();
+              }
+            },
+            {
+              onFatal: (status) => {
+                unsubscribe.current = null;
+                if (status === 401) {
+                  window.location.assign(adresLogowaniaZPowrotem());
+                  return;
+                }
+                // Raport w stanie z serwera, bez ponownego śledzenia; ponowne otwarcie je wznawia.
+                setLive(null);
+                setError(UTRACONO_PODGLAD);
+                researchApi
+                  .report(reportId)
+                  .then(setDetail)
+                  .catch((failure) => setError(errorText(failure)));
+              },
+            },
+          );
         } else {
           setLive(null);
         }

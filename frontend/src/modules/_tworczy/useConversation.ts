@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  adresLogowaniaZPowrotem,
   api,
   FINAL_EVENTS,
   subscribeRun,
+  UTRACONO_PODGLAD,
   type AssistantTurn,
   type ConversationDetail,
   type FileInfo,
@@ -35,9 +37,10 @@ export function useConversation(
   const eventHandler = useRef(onEvent);
   eventHandler.current = onEvent;
 
-  const load = useCallback((id: string) => {
+  /** `sledz = false` — sam stan z serwera, bez przygotowania tury pod odtworzenie zdarzeń. */
+  const load = useCallback((id: string, sledz = true) => {
     return api.conversation(id).then((data) => {
-      if (data.active_run) {
+      if (data.active_run && sledz) {
         const runId = data.active_run.id;
         if (!data.turns.some((turn) => turn.type === "assistant" && turn.run_id === runId)) {
           data.turns.push(emptyAssistantTurn(runId));
@@ -55,21 +58,36 @@ export function useConversation(
     (runId: string, id: string) => {
       unsubscribe.current?.();
       setActiveRun(runId);
-      unsubscribe.current = subscribeRun(runId, (event) => {
-        setDetail((current) => {
-          if (!current || current.id !== id) return current;
-          const turns = current.turns.map((turn) =>
-            turn.type === "assistant" && turn.run_id === runId ? applyRunEvent(turn, event) : turn,
-          );
-          return { ...current, turns };
-        });
-        eventHandler.current?.(event);
-        if (FINAL_EVENTS.has(event.type)) {
-          setActiveRun(null);
-          unsubscribe.current = null;
-          load(id).catch((failure) => setError(errorText(failure)));
-        }
-      });
+      unsubscribe.current = subscribeRun(
+        runId,
+        (event) => {
+          setDetail((current) => {
+            if (!current || current.id !== id) return current;
+            const turns = current.turns.map((turn) =>
+              turn.type === "assistant" && turn.run_id === runId ? applyRunEvent(turn, event) : turn,
+            );
+            return { ...current, turns };
+          });
+          eventHandler.current?.(event);
+          if (FINAL_EVENTS.has(event.type)) {
+            setActiveRun(null);
+            unsubscribe.current = null;
+            load(id).catch((failure) => setError(errorText(failure)));
+          }
+        },
+        {
+          onFatal: (status) => {
+            unsubscribe.current = null;
+            setActiveRun(null);
+            if (status === 401) {
+              window.location.assign(adresLogowaniaZPowrotem());
+              return;
+            }
+            setError(UTRACONO_PODGLAD);
+            load(id, false).catch((failure) => setError(errorText(failure)));
+          },
+        },
+      );
     },
     [load],
   );

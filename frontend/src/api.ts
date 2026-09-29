@@ -309,28 +309,43 @@ export const EVENT_TYPES = [
 ];
 export const FINAL_EVENTS = new Set(["run.completed", "run.failed", "run.cancelled"]);
 
-/** Subskrybuje zdarzenia zadania; EventSource sam wznawia połączenie od ostatniego zdarzenia. */
-export function subscribeRun(runId: string, onEvent: (event: RunEvent) => void): () => void {
-  if (deviceToken) {
-    // Z kluczem urządzenia EventSource nie wyśle nagłówka Authorization – strumień czyta fetch.
-    const types = new Set(EVENT_TYPES);
-    const stop = fetchEventStream(`/api/runs/${runId}/events`, {
-      headers: authHeaders(),
-      onMessage: (message) => {
-        if (!types.has(message.event)) return;
-        const event: RunEvent = { id: Number(message.id), type: message.event, data: JSON.parse(message.data) };
-        onEvent(event);
-        if (FINAL_EVENTS.has(event.type)) stop();
-      },
-    });
-    return stop;
-  }
-  const source = new EventSource(`/api/runs/${runId}/events`);
-  const handler = (message: MessageEvent<string>) => {
-    const event: RunEvent = { id: Number(message.lastEventId), type: message.type, data: JSON.parse(message.data) };
-    onEvent(event);
-    if (FINAL_EVENTS.has(event.type)) source.close();
-  };
-  for (const type of EVENT_TYPES) source.addEventListener(type, handler as EventListener);
-  return () => source.close();
+/**
+ * Komunikat śledzących zadanie, gdy strumień zdarzeń padł na dobre (`onFatal` inny niż 401).
+ * Wspólny dla czatu, modułów twórczych, modułu Kod i Badań — stąd „stan”, a nie „rozmowa”.
+ */
+export const UTRACONO_PODGLAD =
+  "Utracono podgląd zadania. Widzisz ostatni zapisany stan — jeśli zadanie jeszcze trwa, odśwież stronę.";
+
+/** Adres logowania, po którym aplikacja wraca na bieżącą stronę (sesja wygasła w trakcie zadania). */
+export function adresLogowaniaZPowrotem(): string {
+  return `/zaloguj?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+}
+
+export interface SubscribeOptions {
+  /** Śledzenie skończyło się bez zdarzenia końcowego: 401 — sesja wygasła; inne — utracono podgląd. */
+  onFatal?: (status: number) => void;
+}
+
+/**
+ * Subskrybuje zdarzenia zadania przez fetch (jedna ścieżka dla sesji i klucza urządzenia):
+ * wznawia połączenie od ostatniego zdarzenia (Last-Event-ID), a gdy to niemożliwe — woła `onFatal`.
+ */
+export function subscribeRun(
+  runId: string,
+  onEvent: (event: RunEvent) => void,
+  options: SubscribeOptions = {},
+): () => void {
+  const types = new Set(EVENT_TYPES);
+  const stop = fetchEventStream(`/api/runs/${runId}/events`, {
+    headers: authHeaders(),
+    credentials: deviceToken ? "omit" : "same-origin",
+    onMessage: (message) => {
+      if (!types.has(message.event)) return;
+      const event: RunEvent = { id: Number(message.id), type: message.event, data: JSON.parse(message.data) };
+      onEvent(event);
+      if (FINAL_EVENTS.has(event.type)) stop();
+    },
+    onFatal: options.onFatal,
+  });
+  return stop;
 }
