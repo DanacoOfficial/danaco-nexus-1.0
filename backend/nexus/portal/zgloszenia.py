@@ -17,7 +17,10 @@ brak szablonu nie może zatrzymać przyjęcia zgłoszenia ani zapchać kolejki b
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timedelta
 from typing import Any
+
+from sqlalchemy import delete, func
 
 from nexus.config import Settings
 from nexus.db import Database, utcnow
@@ -87,6 +90,30 @@ async def po_zgloszeniu(settings: Settings, database: Database, zgloszenie: Port
     ):
         dodane.append(KOD_POTWIERDZENIE)
     return dodane
+
+
+async def usun_obsluzone(settings: Settings, database: Database, teraz: datetime | None = None) -> int:
+    """Usuwa zgłoszenia obsłużone dawniej niż ``NEXUS_PORTAL_KONTAKT_PRZECHOWANIE_DNI`` dni.
+
+    Krok pętli procesu roboczego tylko na produkcji (wspólna baza z przedsionkiem). Liczy się
+    data odpowiedzi (bez niej — data zgłoszenia); zgłoszenie bez odpowiedzi zostaje, dopóki ktoś
+    go nie obsłuży. Okres 0 (bez decyzji właściciela, D41) — nic nie znika.
+    """
+    dni = portal_settings(settings).kontakt_przechowanie_dni
+    if dni <= 0:
+        return 0
+    granica = (teraz or utcnow()) - timedelta(days=dni)
+    async with database.session() as session:
+        wynik = await session.execute(
+            delete(PortalMessage).where(
+                PortalMessage.handled.is_(True),
+                func.coalesce(PortalMessage.odpowiedziano_at, PortalMessage.created_at) < granica,
+            )
+        )
+    usuniete = wynik.rowcount or 0
+    if usuniete:
+        logger.info("Usunięto obsłużone zgłoszenia kontaktowe starsze niż %d dni: %d", dni, usuniete)
+    return usuniete
 
 
 def brakujace_szablony() -> list[str]:

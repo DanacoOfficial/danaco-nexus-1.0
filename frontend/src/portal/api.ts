@@ -54,7 +54,18 @@ export interface ProfilKlienta {
   email: string;
   name: string;
   company: string;
+  /** Kod planu z subskrypcji (pusty, gdy konto nie ma opłaconego planu). */
   plan: string;
+  /** Nazwa planu z katalogu płatności — ją widzi klient, nie kod. */
+  plan_nazwa?: string;
+  /** Stan subskrypcji: brak, probna, aktywna, zalegla, anulowana, niepelna. */
+  plan_status?: string;
+  /** Koniec bieżącego okresu (próbnego albo opłaconego). */
+  plan_okres_do?: string | null;
+  /** Rezygnacja zgłoszona — plan nie odnowi się po końcu okresu. */
+  plan_rezygnacja?: boolean;
+  /** Plan grupy opłacany przez założyciela, nie przez to konto. */
+  plan_grupy?: boolean;
   /** Czy adres e-mail konta został potwierdzony odsyłaczem z wiadomości. */
   email_confirmed: boolean;
   created_at: string;
@@ -138,7 +149,7 @@ export const portalApi = {
   szukaj: (q: string, typ?: RodzajTresci) =>
     apiRequest<WynikSzukania>("GET", `${PORTAL}/szukaj${zapytanie({ q, typ })}`),
 
-  kontakt: (dane: { name: string; email: string; subject: string; message: string }) =>
+  kontakt: (dane: { name: string; email: string; subject: string; message: string; strona?: string }) =>
     apiRequest<{ ok: boolean }>("POST", `${PORTAL}/kontakt`, dane),
 
   konto: {
