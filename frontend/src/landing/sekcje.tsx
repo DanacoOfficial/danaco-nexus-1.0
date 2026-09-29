@@ -734,6 +734,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
 
 /** Odsyłacze i ikony sekcji używane w nawigacji strony. */
 export const SEKCJE_NAWIGACJI = [
+  { id: "przyklady", etykieta: "Przykłady" },
   { id: "jak-dziala", etykieta: "Jak działa" },
   { id: "funkcje", etykieta: "Funkcje" },
   { id: "prywatnosc", etykieta: "Prywatność" },

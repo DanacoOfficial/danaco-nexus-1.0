@@ -22,6 +22,7 @@ import {
   useAktywnaSekcja,
 } from "./sekcje";
 import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
+import { SekcjaPolecen } from "./SekcjaPolecen";
 import { sciezka } from "../portal/trasy";
 import { SPRZEDAWCA } from "../portal/sprzedawca";
 import { HERO_FAKTY } from "./tresc";
@@ -496,6 +497,7 @@ export function Landing() {
       <Nawigacja />
       <main id="tresc">
         <Hero />
+        <SekcjaPolecen />
         <SekcjaKroki />
         <SekcjaFunkcje />
         <SekcjaNarzedzi />

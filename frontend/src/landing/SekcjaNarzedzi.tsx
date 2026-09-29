@@ -1,7 +1,7 @@
 // „Dziesięć dziedzin, wszystkie narzędzia” — sekcja strony produktu z pełnym zakresem agenta.
 //
-// Do tej pory strona mówiła o narzędziach ogólnikiem, przez co Nexus wyglądał na program
-// do faktur i kartek. Spis pochodzi z rejestru backend/nexus/tools (frontend/scripts/narzedzia.py),
+// Pełny zakres pokazany wprost, żeby Nexus nie wyglądał na program do faktur i kartek.
+// Spis pochodzi z rejestru backend/nexus/tools (frontend/scripts/narzedzia.py),
 // nagrania z pakietu motion/stany — nic tu nie jest przepisane ręcznie ani obiecane na wyrost.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
