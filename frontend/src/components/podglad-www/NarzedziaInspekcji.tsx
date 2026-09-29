@@ -178,8 +178,11 @@ export function NarzedziaInspekcji({ zrodlo, naDolaczDoRozmowy, className = "" }
     } catch {
       zrzut = undefined; // wycinek jest dodatkiem: selektor i HTML wystarczają do poprawki
     }
-    naDolaczDoRozmowy({ opis: "Popraw ten element", selektor: wezel.selektor, html: wezel.outerHTML, zrzut });
-    setZajety(false);
+    try {
+      naDolaczDoRozmowy({ opis: "Popraw ten element", selektor: wezel.selektor, html: wezel.outerHTML, zrzut });
+    } finally {
+      setZajety(false);
+    }
   };
 
   const zrzutDoRozmowy = async () => {

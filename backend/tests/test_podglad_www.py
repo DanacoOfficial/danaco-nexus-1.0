@@ -93,3 +93,6 @@ def test_wlasne_skrypty_dostaja_crossorigin_by_zachowac_numery_wierszy() -> None
     assert '<script src="//cdn.example/y.js"></script>' in wynik
     assert '<script src="z.js" crossorigin="use-credentials"></script>' in wynik
     assert "<script>var a = 1;</script>" in wynik
+    assert '<script data-src="a.js" src="https://cdn.example/b.js"></script>' in strony_api._z_narzedziami(
+        '<script data-src="a.js" src="https://cdn.example/b.js"></script>'
+    )

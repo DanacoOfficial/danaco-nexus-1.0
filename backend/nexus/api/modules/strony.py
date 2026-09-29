@@ -424,7 +424,7 @@ _ZNACZNIK_HTML = re.compile(r"<html(?:\s[^>]*)?>", re.IGNORECASE)
 
 
 _SKRYPT_WLASNY = re.compile(
-    r"<script\b(?P<atrybuty>[^>]*?\bsrc\s*=\s*[\"'](?![a-z][a-z0-9+.-]*:|//)[^\"']*[\"'][^>]*)>",
+    r"<script\b(?P<atrybuty>[^>]*?(?<![\w-])src\s*=\s*[\"'](?![a-z][a-z0-9+.-]*:|//)[^\"']*[\"'][^>]*)>",
     re.IGNORECASE,
 )
 
