@@ -6,7 +6,9 @@
 // Formy dobrane do wagi działania, nie wszystkie pod jedną modłę: skład to lista z rolami,
 // zaproszenie to jedno pole i przycisk, a rzeczy nieodwracalne (usunięcie kogoś,
 // przekazanie roli, rozwiązanie grupy) stoją pod trzema kropkami i pytają o potwierdzenie.
-// Odsyłacz zaproszenia (`?zaproszenie=…`) otwiera nad tym kartę przyjęcia zaproszenia.
+// Odsyłacz zaproszenia (`#zaproszenie=…`) otwiera nad tym kartę przyjęcia zaproszenia. Token stoi we
+// fragmencie adresu, którego przeglądarka nie wysyła serwerowi (dziennik dostępu, nagłówek Referer);
+// odsyłacze wydane wcześniej (`?zaproszenie=…`) działają nadal przez okres ważności zaproszeń.
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../api";
@@ -24,18 +26,27 @@ const PRZYCISK = "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
 const GLOWNY = `${PRZYCISK} bg-accent-fill text-on-accent hover:bg-accent-fill-hover disabled:opacity-60`;
 const DRUGI = `${PRZYCISK} border border-line text-muted hover:text-fg`;
 
-/** Token zaproszenia z adresu strony; pusty, gdy adres go nie ma. */
-function tokenZaproszenia(zapytanie: string): string {
-  return (new URLSearchParams(zapytanie).get(PARAMETR_ZAPROSZENIA) ?? "").trim().slice(0, 200);
+/** Token zaproszenia z fragmentu adresu (`#zaproszenie=…`), a ze starego odsyłacza — z zapytania. */
+export function tokenZaproszenia(fragment: string, zapytanie: string): string {
+  const zFragmentu = new URLSearchParams(fragment.replace(/^#/, "")).get(PARAMETR_ZAPROSZENIA);
+  const zZapytania = new URLSearchParams(zapytanie).get(PARAMETR_ZAPROSZENIA);
+  return (zFragmentu ?? zZapytania ?? "").trim().slice(0, 200);
 }
 
-/** Zdejmuje token z adresu, żeby odświeżenie strony nie pokazywało karty drugi raz. */
+/** Zdejmuje token z adresu (fragment i stare zapytanie), żeby odświeżenie nie pokazywało karty drugi raz. */
 function usunZaproszenieZAdresu(): void {
   const parametry = new URLSearchParams(window.location.search);
-  if (!parametry.has(PARAMETR_ZAPROSZENIA)) return;
+  const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  if (!parametry.has(PARAMETR_ZAPROSZENIA) && !fragment.has(PARAMETR_ZAPROSZENIA)) return;
   parametry.delete(PARAMETR_ZAPROSZENIA);
+  fragment.delete(PARAMETR_ZAPROSZENIA);
   const zapytanie = parametry.toString();
-  window.history.replaceState(null, "", `${window.location.pathname}${zapytanie ? `?${zapytanie}` : ""}`);
+  const reszta = fragment.toString();
+  window.history.replaceState(
+    null,
+    "",
+    `${window.location.pathname}${zapytanie ? `?${zapytanie}` : ""}${reszta ? `#${reszta}` : ""}`,
+  );
 }
 
 /** Karta zaproszenia z odsyłacza: kto zaprasza, do jakiej grupy, do kiedy — i przyjęcie.
@@ -200,7 +211,9 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
   const [email, setEmail] = useState("");
   const [odsylacz, setOdsylacz] = useState("");
   const [zajety, setZajety] = useState(false);
-  const [zaproszenie, setZaproszenie] = useState(() => tokenZaproszenia(window.location.search));
+  const [zaproszenie, setZaproszenie] = useState(() =>
+    tokenZaproszenia(window.location.hash, window.location.search),
+  );
   const [potwierdzenie, setPotwierdzenie] = useState("");
 
   const wczytaj = useCallback(async () => {

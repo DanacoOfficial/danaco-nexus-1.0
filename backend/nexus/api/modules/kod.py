@@ -258,22 +258,7 @@ async def create_project(
     settings.kod_dir.mkdir(parents=True, exist_ok=True)
     try:
         if url:
-            await run_git(
-                settings,
-                settings.kod_dir,
-                "-c",
-                "protocol.allow=never",
-                "-c",
-                "protocol.https.allow=always",
-                "-c",
-                "credential.helper=",
-                "clone",
-                "--no-recurse-submodules",
-                "--",
-                url,
-                name,
-                timeout=settings.kod_clone_timeout_s,
-            )
+            await _klonuj(settings, path, url)
         else:
             path.mkdir()
             await run_git(settings, path, "init", "-q", "-b", "main")
@@ -676,8 +661,76 @@ def _rozbierz(tresc: str, katalog: Path) -> list[str]:
     return czesci
 
 
+#: Klonowanie tylko przez https, bez podmodułów i bez pomocnika haseł (repozytoria publiczne).
+OPCJE_KLONU = (
+    "-c",
+    "core.quotepath=off",
+    "-c",
+    "protocol.allow=never",
+    "-c",
+    "protocol.https.allow=always",
+    "-c",
+    "credential.helper=",
+    "clone",
+    "--no-recurse-submodules",
+)
+#: Git bez pytań o hasło (terminal nie istnieje) i z przewidywalnym językiem komunikatów.
+ZMIENNE_GITA = {"GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "", "SSH_ASKPASS": "", "LC_ALL": "C.UTF-8"}
+
+
+async def _klonuj(settings: Settings, path: Path, url: str) -> None:
+    """``git clone`` repozytorium do nowego katalogu projektu — w piaskownicy, gdy działa.
+
+    Klon w procesie API miał jego pełne środowisko (adres bazy, ścieżki kluczy, adresy usług)
+    i sieć hosta, a zawartość repozytorium (hooki, filtry, konfiguracja) pochodzi od obcych.
+    W piaskownicy git widzi tylko katalog projektu, czyste środowisko i sieć przez pośrednika.
+    Bez piaskownicy (instalacja bez ``bwrap``) klon idzie jak dotąd.
+    """
+    if not piaskownica_wlaczona(settings):
+        # run_git dokłada core.quotepath sam, więc bez pierwszej pary opcji.
+        await run_git(
+            settings,
+            settings.kod_dir,
+            *OPCJE_KLONU[2:],
+            "--",
+            url,
+            path.name,
+            timeout=settings.kod_clone_timeout_s,
+        )
+        return
+    path.mkdir()
+    argumenty, srodowisko, lacze = _w_piaskownicy(
+        settings, path, ["git", *OPCJE_KLONU, "--", url, "."], dodatkowe=ZMIENNE_GITA
+    )
+    try:
+        if lacze is not None:
+            lacze.otworz()
+        proces = await asyncio.create_subprocess_exec(
+            *argumenty,
+            cwd=path,
+            env=srodowisko,
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            _, bledy = await asyncio.wait_for(proces.communicate(), settings.kod_clone_timeout_s)
+        except TimeoutError:
+            proces.kill()
+            await proces.wait()
+            raise HTTPException(
+                status.HTTP_504_GATEWAY_TIMEOUT, "Polecenie git przekroczyło limit czasu."
+            ) from None
+    finally:
+        if lacze is not None:
+            lacze.zamknij()
+    if proces.returncode != 0:
+        komunikat = bledy.decode("utf-8", "replace").strip()
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, f"git: {komunikat[-400:] or 'błąd'}")
+
+
 def _w_piaskownicy(
-    settings: Settings, katalog: Path, czesci: list[str]
+    settings: Settings, katalog: Path, czesci: list[str], dodatkowe: dict[str, str] | None = None
 ) -> tuple[list[str], dict[str, str], Lacze | None]:
     """Polecenie, środowisko procesu i łącze sieci: ta sama piaskownica, w której pracuje agent.
 
@@ -690,7 +743,7 @@ def _w_piaskownicy(
     """
     dom = settings.work_dir / f"terminal-{katalog.name}"
     dom.mkdir(parents=True, exist_ok=True)
-    czyste = srodowisko_piaskownicy(dom=str(dom))
+    czyste = {**srodowisko_piaskownicy(dom=str(dom)), **(dodatkowe or {})}
     lacze = None if siec_hosta(settings) else Lacze()
     try:
         argumenty = polecenie_piaskownicy(

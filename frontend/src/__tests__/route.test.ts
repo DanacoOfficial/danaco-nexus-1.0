@@ -76,9 +76,10 @@ describe("resolveScreen", () => {
 });
 
 describe("przeniesienie", () => {
-  it("stary odsyłacz zaproszenia do Grupy prowadzi do modułu Płatności z tym samym tokenem", () => {
-    expect(przeniesienie("/portal/grupa", "?zaproszenie=abc")).toBe("/m/platnosci?zaproszenie=abc");
-    expect(przeniesienie("/portal/grupa/", "?zaproszenie=abc")).toBe("/m/platnosci?zaproszenie=abc");
+  it("stary odsyłacz zaproszenia do Grupy prowadzi do modułu Płatności z tokenem we fragmencie", () => {
+    expect(przeniesienie("/portal/grupa", "?zaproszenie=abc")).toBe("/m/platnosci#zaproszenie=abc");
+    expect(przeniesienie("/portal/grupa/", "?zaproszenie=abc")).toBe("/m/platnosci#zaproszenie=abc");
+    expect(przeniesienie("/portal/grupa", "?zaproszenie=abc&z=poczta")).toBe("/m/platnosci?z=poczta#zaproszenie=abc");
     expect(przeniesienie("/portal/grupa", "")).toBe("/m/platnosci");
   });
 

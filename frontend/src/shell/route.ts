@@ -93,15 +93,23 @@ export function resolveScreen(route: Route, loggedIn: boolean): Screen {
 
 /**
  * Adresy wydane wcześniej, które prowadzą dziś gdzie indziej; zapytanie przechodzi bez zmian.
- * `/portal/grupa?zaproszenie=…` — odsyłacz zaproszenia do Grupy sprzed 28.09.2026: portal
- * takiej strony nie miał (404), a zaproszenie przyjmuje się w module Płatności.
+ * `/portal/grupa?zaproszenie=…` — stary odsyłacz zaproszenia do Grupy: portal takiej strony nie
+ * miał (404), a zaproszenie przyjmuje się w module Płatności. Token przechodzi przy tym do
+ * fragmentu adresu (`#zaproszenie=…`), tak jak w nowych odsyłaczach — dalej nie trafia do serwera.
  */
 const PRZENIESIONE = new Map<string, string>([["/portal/grupa", "/m/platnosci"]]);
+const PARAMETR_ZAPROSZENIA = "zaproszenie";
 
 /** Adres docelowy dla adresu przeniesionego albo `null`, gdy adres jest aktualny. */
 export function przeniesienie(pathname: string, search: string): string | null {
   const cel = PRZENIESIONE.get(pathname.replace(/\/+$/, "") || "/");
-  return cel === undefined ? null : `${cel}${search}`;
+  if (cel === undefined) return null;
+  const parametry = new URLSearchParams(search);
+  const token = parametry.get(PARAMETR_ZAPROSZENIA);
+  if (token === null) return `${cel}${search}`;
+  parametry.delete(PARAMETR_ZAPROSZENIA);
+  const zapytanie = parametry.toString();
+  return `${cel}${zapytanie ? `?${zapytanie}` : ""}#${new URLSearchParams({ [PARAMETR_ZAPROSZENIA]: token })}`;
 }
 
 /** Bezpieczny adres powrotu po zalogowaniu (tylko ścieżka w tej witrynie). */
