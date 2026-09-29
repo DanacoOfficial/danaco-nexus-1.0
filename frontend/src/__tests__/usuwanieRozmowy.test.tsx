@@ -70,3 +70,31 @@ describe("usuwanie rozmowy", () => {
     expect(usun).not.toHaveBeenCalled();
   });
 });
+
+describe("wiersz rozmowy na telefonie", () => {
+  it("ma jedno menu „…” z nazwą i usuwaniem zamiast dwóch ikon na tytule", () => {
+    const usun = vi.fn();
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    panel(rozmowa(false), usun);
+    fireEvent.click(screen.getByRole("button", { name: "Działania rozmowy: Raport sprzedaży" }));
+    expect(screen.getByRole("menuitem", { name: "Zmień nazwę" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Usuń rozmowę" }));
+    expect(usun).toHaveBeenCalledWith("r1");
+  });
+
+  it("zmiana nazwy z menu otwiera pole z etykietą „Nazwa rozmowy”", () => {
+    panel(rozmowa(false), vi.fn());
+    fireEvent.click(screen.getByRole("button", { name: "Działania rozmowy: Raport sprzedaży" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Zmień nazwę" }));
+    const pole = screen.getByRole("textbox", { name: "Nazwa rozmowy" }) as HTMLInputElement;
+    expect(pole.value).toBe("Raport sprzedaży");
+  });
+
+  it("ikony komputera są schowane na telefonie, a menu na komputerze", () => {
+    panel(rozmowa(false), vi.fn());
+    const ikony = screen.getByRole("button", { name: "Zmień nazwę" }).parentElement as HTMLElement;
+    expect(ikony.className).toContain("max-md:hidden");
+    const menu = screen.getByRole("button", { name: /^Działania rozmowy/ }).closest("div.absolute") as HTMLElement;
+    expect(menu.className).toContain("md:hidden");
+  });
+});

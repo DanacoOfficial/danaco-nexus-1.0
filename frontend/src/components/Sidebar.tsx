@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ConversationSummary } from "../api";
+import { Menu } from "../ui/Menu";
 import { usePwa } from "../pwa";
 import { CardIcon, MoreIcon, PanelIcon, SearchIcon, SettingsIcon } from "../shell/icons";
 import { PasekDostepu } from "../platnosci/PasekDostepu";
@@ -91,6 +92,19 @@ export function Sidebar(props: Props) {
     if (group) group[1].push(conversation);
     else groups.push([label, [conversation]]);
   }
+
+  const usunRozmowe = (conversation: ConversationSummary) => {
+    // Usunięcie rozmowy z trwającym zadaniem kończy je razem z procesami
+    // w tle (piaskownica agenta), więc pytanie mówi o tym wprost.
+    const pytanie = conversation.active
+      ? `Rozmowa „${conversation.title}” ma trwające zadanie.\n\n` +
+        "Usunięcie zakończy je i wszystkie procesy uruchomione w tej rozmowie, " +
+        "także w tle, oraz skasuje rozmowę wraz z plikami.\n\nZakończyć i usunąć?"
+      : `Usunąć rozmowę „${conversation.title}” wraz z jej plikami?`;
+    if (window.confirm(pytanie)) {
+      props.onDelete(conversation.id);
+    }
+  };
 
   const commit = (id: string) => {
     if (draft.trim()) props.onRename(id, draft.trim());
@@ -231,6 +245,7 @@ export function Sidebar(props: Props) {
                     {editing === conversation.id ? (
                       <input
                         autoFocus
+                        aria-label="Nazwa rozmowy"
                         className="m-1 w-full rounded-md border border-accent bg-app px-2 py-1 text-sm outline-none"
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
@@ -247,7 +262,7 @@ export function Sidebar(props: Props) {
                     ) : (
                       <button
                         type="button"
-                        className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm"
+                        className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm max-md:min-h-11 max-md:pr-12"
                         onClick={() => props.onSelect(conversation.id)}
                         title={conversation.title}
                       >
@@ -256,10 +271,43 @@ export function Sidebar(props: Props) {
                       </button>
                     )}
                     {editing !== conversation.id && (
+                      // Na telefonie jedno menu „…” (cel 44 px) zamiast dwóch ikon, które
+                      // nachodziły na tytuł; na komputerze ikony pokazują się po wskazaniu.
+                      <div className="absolute top-1/2 right-0.5 -translate-y-1/2 md:hidden">
+                        <Menu
+                          label="Działania rozmowy"
+                          align="end"
+                          trigger={
+                            <button type="button" className="icon-btn size-11" aria-label={`Działania rozmowy: ${conversation.title}`}>
+                              <MoreIcon size={18} />
+                            </button>
+                          }
+                          items={[
+                            {
+                              id: "nazwa",
+                              label: "Zmień nazwę",
+                              icon: <EditIcon size={14} />,
+                              onSelect: () => {
+                                setEditing(conversation.id);
+                                setDraft(conversation.title);
+                              },
+                            },
+                            {
+                              id: "usun",
+                              label: "Usuń rozmowę",
+                              icon: <TrashIcon size={14} />,
+                              destructive: true,
+                              onSelect: () => usunRozmowe(conversation),
+                            },
+                          ]}
+                        />
+                      </div>
+                    )}
+                    {editing !== conversation.id && (
                       <div
-                        className={`absolute right-1 flex gap-0.5 rounded-md bg-hover pl-2 ${
+                        className={`absolute right-1 gap-0.5 rounded-md bg-hover pl-2 max-md:hidden ${
                           active ? "flex" : "hidden group-hover:flex group-focus-within:flex"
-                        } max-md:flex max-md:bg-transparent`}
+                        }`}
                       >
                         <button
                           type="button"
@@ -276,18 +324,7 @@ export function Sidebar(props: Props) {
                           type="button"
                           className="icon-btn size-7 hover:text-danger"
                           aria-label="Usuń rozmowę"
-                          onClick={() => {
-                            // Usunięcie rozmowy z trwającym zadaniem kończy je razem z procesami
-                            // w tle (piaskownica agenta), więc pytanie mówi o tym wprost.
-                            const pytanie = conversation.active
-                              ? `Rozmowa „${conversation.title}” ma trwające zadanie.\n\n` +
-                                "Usunięcie zakończy je i wszystkie procesy uruchomione w tej rozmowie, " +
-                                "także w tle, oraz skasuje rozmowę wraz z plikami.\n\nZakończyć i usunąć?"
-                              : `Usunąć rozmowę „${conversation.title}” wraz z jej plikami?`;
-                            if (window.confirm(pytanie)) {
-                              props.onDelete(conversation.id);
-                            }
-                          }}
+                          onClick={() => usunRozmowe(conversation)}
                         >
                           <TrashIcon size={14} />
                         </button>
