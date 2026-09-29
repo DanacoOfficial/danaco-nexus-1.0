@@ -20,7 +20,7 @@ export interface Funkcjonalnosc {
 export const OFERTA: PozycjaOferty[] = [
   {
     nazwa: "Koniec z przekładaniem",
-    opis: "Przestajesz być przenośnikiem między sześcioma programami. Plik, o którym mówisz, jest tym samym plikiem, który Nexus otwiera, poprawia i odsyła pocztą — bez pobierania, wgrywania i szukania go potem w katalogu pobranych.",
+    opis: "Przestajesz być przenośnikiem między sześcioma programami. Plik, o którym mówisz, jest tym samym plikiem, który Nexus otwiera, poprawia i odsyła pocztą — bez pobierania, wgrywania i szukania go potem w folderze Pobrane.",
     dla: "Jedna osoba albo mały zespół",
     zakres: [
       "Rozmowy z historią i plikami",
@@ -42,7 +42,7 @@ export const OFERTA: PozycjaOferty[] = [
   },
   {
     nazwa: "Materiał do decyzji",
-    opis: "Sprawdzasz jedno zdanie zamiast wierzyć całemu streszczeniu. Każde twierdzenie w raporcie ma przypis do źródła, więc spór o wniosek kończy się otwarciem strony, a nie powtórnym czytaniem trzydziestu kart.",
+    opis: "Sprawdzasz jedno zdanie, zamiast wierzyć całemu streszczeniu. Każde twierdzenie w raporcie ma przypis do źródła, więc spór o wniosek kończy się otwarciem strony, a nie powtórnym czytaniem trzydziestu kart.",
     dla: "Analityk przed decyzją",
     zakres: [
       "Kolekcje źródeł i notatek",
@@ -230,6 +230,9 @@ export const FUNKCJONALNOSCI: Funkcjonalnosc[] = [
   },
 ];
 
+/** Pytanie cennika, do którego odpowiedzi strona cennika dopisuje kwoty z serwera. */
+export const PYTANIE_O_CENE_PORTALU = "Ile kosztuje Danaco Nexus na start?";
+
 export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Jak zacząć bez zakładania konta?",
@@ -247,19 +250,21 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
       "Zakładasz konto w portalu swoim adresem e-mail i tym samym adresem logujesz się do aplikacji — jedno konto prowadzi subskrypcję i wpuszcza do Nexusa. Na serwerze niczego nie instalujesz. Dostęp do poczty, kalendarza i chmury ustawiasz raz, przy pierwszym uruchomieniu.",
   },
   {
-    pytanie: "Ile kosztuje Nexus na start?",
+    pytanie: PYTANIE_O_CENE_PORTALU,
+    // Kwoty dopisuje strona cennika z `GET /api/platnosci/cennik` (ta sama funkcja co na stronie
+    // produktu, `landing/ceny.ts`) — tu zdanie, które jest prawdą także bez odpowiedzi serwera.
     odpowiedz:
-      "Plan Osobisty otwiera 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Obejmuje rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą. Plan Pro dokłada wersje plików, synchronizację i osiem zadań naraz, a plan Grupa — osobne konta dla całego zespołu.",
+      "Plan Osobisty otwiera 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Obejmuje rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą. Plan Pro dokłada wersje plików, synchronizację i osiem zadań naraz, a plan Grupa — osobne konta dla całego zespołu. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
   },
   {
     pytanie: "Co się dzieje po siedmiu dniach próbnych?",
     odpowiedz:
-      "Plan Osobisty przechodzi w płatny i dostajesz jego pełny zakres: 1 GB zamiast 100 MB oraz pocztę, której w tych dniach nie ma. Kartę podajesz na początku, więc niczego nie potwierdzasz drugi raz. Jeśli nie chcesz płatnego planu, rezygnujesz przed końcem tych dni.",
+      "Plan Osobisty przechodzi w płatny i dostajesz jego pełny zakres pracy oraz 1 GB przestrzeni zamiast 100 MB. Kartę podajesz na początku, więc niczego nie potwierdzasz drugi raz. Jeśli nie chcesz płatnego planu, rezygnujesz przed końcem tych dni.",
   },
   {
     pytanie: "Czy mogę zrezygnować?",
     odpowiedz:
-      "Tak, w każdej chwili — w aplikacji, na ekranie „Moja subskrypcja”. Rezygnację potwierdzasz w rozliczeniach, plan działa do końca opłaconego okresu, a dane zostają na koncie.",
+      "Tak, w każdej chwili — w aplikacji, w module „Twój plan”. Rezygnację potwierdzasz w rozliczeniach, plan działa do końca opłaconego okresu, a dane zostają na koncie.",
   },
   {
     pytanie: "Gdzie leżą moje dane?",
