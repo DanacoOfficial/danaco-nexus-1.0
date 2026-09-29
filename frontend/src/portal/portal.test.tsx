@@ -5,6 +5,8 @@ import { czyPortal, parsujTrase, rodzajTresci, sciezka } from "./trasy";
 import { okruszki, usePozycjonowanie, witryna } from "./seo";
 import { dataPolska, komunikat, brakSesji } from "./api";
 import { ApiError } from "../api";
+import { adresStronyProduktu } from "./Portal";
+import { Rozwijany } from "./strony/Rozwijany";
 import { DostawcaNawigacji, Odsylacz, Okruszki, Pole } from "./ui";
 
 afterEach(() => {
@@ -267,5 +269,50 @@ describe("pomocnicze funkcje API", () => {
     expect(dataPolska("2026-09-20T10:00:00+00:00")).toContain("2026");
     expect(dataPolska(null)).toBe("");
     expect(dataPolska("nie-data")).toBe("");
+  });
+});
+
+describe("odnośnik „Strona produktu”", () => {
+  it("w przeglądarce prowadzi na „/”, w oknie aplikacji na „/start”", () => {
+    expect(adresStronyProduktu("Mozilla/5.0 (X11; Linux x86_64) Chrome/130")).toBe("/");
+    expect(adresStronyProduktu("Mozilla/5.0 (Linux; Android 14) NexusAndroid/1.4")).toBe("/start");
+    expect(adresStronyProduktu("Mozilla/5.0 Electron/33.0 NexusDesktop")).toBe("/start");
+    expect(adresStronyProduktu(null)).toBe("/");
+  });
+});
+
+describe("Rozwijany", () => {
+  const podstaw = (szeroki: boolean) =>
+    vi.stubGlobal("matchMedia", (zapytanie: string) => ({
+      matches: szeroki,
+      media: zapytanie,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+
+  it("na wąskim ekranie startuje zwinięty i rozwija się po kliknięciu nagłówka", async () => {
+    podstaw(false);
+    const { container } = render(
+      <Rozwijany etykieta="Znaczniki" otwartyDomyslnie={false}>
+        <p>treść</p>
+      </Rozwijany>,
+    );
+    const szczegoly = container.querySelector("details") as HTMLDetailsElement;
+    expect(screen.getByText("Znaczniki").tagName).toBe("SUMMARY");
+    expect(szczegoly.open).toBe(false);
+    szczegoly.open = true;
+    fireEvent(szczegoly, new Event("toggle"));
+    await waitFor(() => expect(szczegoly.open).toBe(true));
+  });
+
+  it("na szerokim ekranie jest rozwinięty na stałe", async () => {
+    podstaw(true);
+    const { container } = render(
+      <Rozwijany etykieta="Spis treści" otwartyDomyslnie={false}>
+        <p>treść</p>
+      </Rozwijany>,
+    );
+    const szczegoly = container.querySelector("details") as HTMLDetailsElement;
+    await waitFor(() => expect(szczegoly.open).toBe(true));
   });
 });

@@ -6,6 +6,7 @@ import { useZasob } from "../dane";
 import { okruszki, usePozycjonowanie } from "../seo";
 import { SCIEZKA } from "../../shell/route";
 import { sciezka, type PortalStrona } from "../trasy";
+import { Rozwijany } from "./Rozwijany";
 import { Karta, Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Okruszki, Przycisk, Znacznik } from "../ui";
 
 const NA_STRONIE = 9;
@@ -83,31 +84,37 @@ export function ListaWpisow({
         <NaglowekStrony tytul={tytul} opis={opis} />
       </div>
       {(znaczniki.dane?.length ?? 0) > 0 && (
-        <nav aria-label="Filtr znaczników" className="mt-6 flex flex-wrap gap-2">
-          <Przycisk
-            wariant={tag === "" ? "glowny" : "drugorzedny"}
-            aria-pressed={tag === ""}
-            onClick={() => {
-              setTag("");
-              setNumer(1);
-            }}
-          >
-            Wszystkie
-          </Przycisk>
-          {(znaczniki.dane ?? []).slice(0, 10).map((pozycja) => (
-            <Przycisk
-              key={pozycja.tag}
-              wariant={tag === pozycja.tag ? "glowny" : "drugorzedny"}
-              aria-pressed={tag === pozycja.tag}
-              onClick={() => {
-                setTag(pozycja.tag);
-                setNumer(1);
-              }}
-            >
-              {pozycja.tag} ({pozycja.count})
-            </Przycisk>
-          ))}
-        </nav>
+        // Na telefonie dziesięć przycisków zajmowało pierwszy ekran przed pierwszym wpisem
+        // (audyt 6.10): znaczniki są zwinięte pod nagłówkiem „Znaczniki”, a od 640 px widoczne.
+        <div className="mt-6">
+          <Rozwijany etykieta="Znaczniki" otwartyDomyslnie={false} odSzerokosci={640}>
+            <nav aria-label="Filtr znaczników" className="flex flex-wrap gap-2">
+              <Przycisk
+                wariant={tag === "" ? "glowny" : "drugorzedny"}
+                aria-pressed={tag === ""}
+                onClick={() => {
+                  setTag("");
+                  setNumer(1);
+                }}
+              >
+                Wszystkie
+              </Przycisk>
+              {(znaczniki.dane ?? []).slice(0, 10).map((pozycja) => (
+                <Przycisk
+                  key={pozycja.tag}
+                  wariant={tag === pozycja.tag ? "glowny" : "drugorzedny"}
+                  aria-pressed={tag === pozycja.tag}
+                  onClick={() => {
+                    setTag(pozycja.tag);
+                    setNumer(1);
+                  }}
+                >
+                  {pozycja.tag} ({pozycja.count})
+                </Przycisk>
+              ))}
+            </nav>
+          </Rozwijany>
+        </div>
       )}
       <div className={`mt-8 ${lista.ladowanie ? "min-h-[24rem]" : ""}`}>
         {lista.ladowanie && <Ladowanie wierszy={3} etykieta="Wczytywanie listy" />}

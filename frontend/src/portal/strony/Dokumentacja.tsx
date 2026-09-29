@@ -6,6 +6,7 @@ import { useZasob } from "../dane";
 import { artykul, okruszki, usePozycjonowanie } from "../seo";
 import { SCIEZKA } from "../../shell/route";
 import { sciezka } from "../trasy";
+import { Rozwijany } from "./Rozwijany";
 import { Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Okruszki } from "../ui";
 
 const OPIS =
@@ -172,7 +173,7 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
             <Odsylacz adres={sciezka("wiedza")} className="odsylacz-w-tekscie">
               centrum wiedzy
             </Odsylacz>
-            , a o pracy z Nexusem piszemy na{" "}
+            , a&nbsp;o&nbsp;pracy z Nexusem piszemy na{" "}
             <Odsylacz adres={sciezka("blog")} className="odsylacz-w-tekscie">
               blogu
             </Odsylacz>
@@ -197,8 +198,9 @@ export function Dokumentacja({ slug }: { slug: string | null }) {
       />
       <div className="mt-6 grid gap-10 lg:grid-cols-[16rem_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="mb-3 text-sm font-semibold tracking-wide text-subtle uppercase">Spis treści</h2>
-          <SpisTresci aktywny={slug} pozycje={pozycje} ladowanie={spis.ladowanie} />
+          <Rozwijany etykieta="Spis treści" otwartyDomyslnie={!slug}>
+            <SpisTresci aktywny={slug} pozycje={pozycje} ladowanie={spis.ladowanie} />
+          </Rozwijany>
         </aside>
         <div className="min-h-[24rem]">{slug ? <TrescStrony slug={slug} /> : <Wprowadzenie pusty={!spis.ladowanie && pozycje.length === 0} />}</div>
       </div>
