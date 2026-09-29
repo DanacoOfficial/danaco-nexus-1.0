@@ -24,6 +24,9 @@ MARKA = REPO / "marka"
 
 # (źródło względem katalogu marka/, cel względem frontend/public)
 PLIKI: list[tuple[str, str]] = [
+    # Kroje na licencji OFL. Licencja z notami autorów (`frontend/public/kroje/OFL.txt`) leży
+    # w repozytorium, bo pakiet marki jej nie ma; nowy krój dopisz tam, a podzbiór tnij
+    # z `pyftsubset --name-IDs='*'`, żeby w pliku zostały też wpisy licencji (nameID 13 i 14).
     ("landing/strona/kroje/figtree.woff2", "kroje/figtree.woff2"),
     ("landing/strona/kroje/inter.woff2", "kroje/inter.woff2"),
     ("landing/strona/kroje/cascadia.woff2", "kroje/cascadia.woff2"),
