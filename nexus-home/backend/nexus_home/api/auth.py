@@ -408,6 +408,23 @@ class LicznikKontGoscia:
         wynik = await self._z_valkey(ip)
         return wynik if wynik is not None else await self._z_bazy(database, ip)
 
+    async def zwolnij(self, ip: str) -> None:
+        """Oddaje rezerwację z ``zarezerwuj``, gdy konto próbne nie powstało do końca.
+
+        Dotyczy tylko Valkey — baza liczy wyłącznie konta, które mają już sesję. Zwolnienie jest
+        najlepszym wysiłkiem: błąd Valkey zostawia rezerwację, a licznik i tak wygasa po dobie.
+        """
+        if self._klient is None:
+            return
+        try:
+            klucz = self._klucz(ip)
+            if int(await self._klient.decr(klucz)) < 0:
+                await self._klient.delete(klucz)
+        except Exception as blad:  # noqa: BLE001 - zwolnienie nie może przesłonić błędu zakładania
+            logger.warning(
+                "Licznik kont próbnych: nie udało się oddać rezerwacji (%s).", blad.__class__.__name__
+            )
+
 
 # Konto próbne: pełna aplikacja bez rejestracji. Adres jest techniczny (nikt go nie
 # podaje i nie odbiera poczty), hasło losowe i nigdzie nie ujawniane — wejście daje
@@ -456,25 +473,31 @@ async def gosc(request: Request, response: Response) -> dict[str, str]:
             status.HTTP_429_TOO_MANY_REQUESTS,
             "Z tego łącza założono już kilka kont próbnych. Załóż zwykłe konto albo spróbuj jutro.",
         )
-    owner, nazwa = await _konto_goscia(database)
+    try:
+        owner, nazwa = await _konto_goscia(database)
 
-    from nexus.platnosci import kredyty as ksiega
+        from nexus.platnosci import kredyty as ksiega
 
-    await ksiega.przydziel(
-        database, owner, _kredyty_goscia(), "start", "Przydział konta próbnego"
-    )
-    token = secrets.token_urlsafe(32)
-    czas = timedelta(days=GOSC_DNI)
-    async with database.session() as session:
-        session.add(
-            UserSession(
-                token_hash=token_hash(token),
-                owner_id=owner,
-                expires_at=utcnow() + czas,
-                ip_address=ip[:64],
-                user_agent=request.headers.get("user-agent", "")[:300],
-            )
+        await ksiega.przydziel(
+            database, owner, _kredyty_goscia(), "start", "Przydział konta próbnego"
         )
+        token = secrets.token_urlsafe(32)
+        czas = timedelta(days=GOSC_DNI)
+        async with database.session() as session:
+            session.add(
+                UserSession(
+                    token_hash=token_hash(token),
+                    owner_id=owner,
+                    expires_at=utcnow() + czas,
+                    ip_address=ip[:64],
+                    user_agent=request.headers.get("user-agent", "")[:300],
+                )
+            )
+    except Exception:
+        # Konto nie powstało do końca — rezerwacja wraca do puli adresu, inaczej nieudane próby
+        # zjadałyby dobowy limit kont próbnych z tego łącza.
+        await limit.zwolnij(ip)
+        raise
     _ciasteczko_sesji(response, settings, token, czas)
     return {"username": nazwa, "gosc": "1"}
 
