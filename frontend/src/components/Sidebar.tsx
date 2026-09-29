@@ -173,7 +173,15 @@ export function Sidebar(props: Props) {
           >
             <PlusIcon size={18} />
           </button>
-          <div className="relative shrink-0">
+          <div
+            className="relative shrink-0"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && menuOtwarte) {
+                event.preventDefault();
+                setMenuOtwarte(false);
+              }
+            }}
+          >
             <button
               type="button"
               onClick={() => setMenuOtwarte((otwarte) => !otwarte)}
@@ -230,7 +238,11 @@ export function Sidebar(props: Props) {
                         onBlur={() => commit(conversation.id)}
                         onKeyDown={(event) => {
                           if (event.key === "Enter") commit(conversation.id);
-                          if (event.key === "Escape") setEditing(null);
+                          if (event.key === "Escape") {
+                            // Esc anuluje edycję i nie idzie dalej (nie zatrzymuje zadania w czacie).
+                            event.preventDefault();
+                            setEditing(null);
+                          }
                         }}
                       />
                     ) : (
@@ -321,7 +333,15 @@ export function Sidebar(props: Props) {
           {/* Konto jest wejściem do wszystkiego, co dotyczy „mnie”: ustawień, wyglądu,
             stanu dostępu, rozliczeń i wyjścia. Wcześniej stały tu dwie ikony bez nazwy
             i nic poza nimi — reszta była rozsypana po modułach albo nie było jej wcale. */}
-          <div className="relative">
+          <div
+            className="relative"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && kontoOtwarte) {
+                event.preventDefault();
+                setKontoOtwarte(false);
+              }
+            }}
+          >
             <button
               type="button"
               onClick={() => setKontoOtwarte((stan) => !stan)}

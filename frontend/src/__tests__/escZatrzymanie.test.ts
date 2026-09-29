@@ -30,3 +30,53 @@ describe("czyZatrzymac", () => {
     expect(czyZatrzymac({ key: "Escape", defaultPrevented: false }, dokument("<dialog open></dialog>"))).toBe(false);
   });
 });
+
+describe("czyZatrzymac – fokus i obszar rozmowy", () => {
+  const esc = (cel: Element | null) => ({ key: "Escape", defaultPrevented: false, target: cel });
+
+  function ustaw(html: string) {
+    const d = dokument(html);
+    return { d, obszar: d.querySelector("#czat"), el: (selektor: string) => d.querySelector(selektor) };
+  }
+
+  const uklad = `
+    <aside><input id="szukaj" /><div role="menu" id="menuKonta"><button id="pozycja" role="menuitem">Ustawienia</button></div></aside>
+    <div id="czat">
+      <div id="tresc"><p id="akapit">Odpowiedź</p></div>
+      <textarea aria-label="Wiadomość do Nexusa" id="pole"></textarea>
+      <button id="rozwijane" aria-expanded="true">Więcej</button>
+      <ul role="listbox"><li id="opcja" role="option">A</li></ul>
+    </div>
+    <input id="pole-modulu" />`;
+
+  it("zatrzymuje bieg, gdy fokus jest w polu wiadomości", () => {
+    const { d, obszar, el } = ustaw(uklad);
+    expect(czyZatrzymac(esc(el("#pole")), d, obszar)).toBe(true);
+  });
+
+  it("zatrzymuje bieg, gdy fokus jest na treści rozmowy albo nigdzie (kliknięcie w tekst)", () => {
+    const { d, obszar, el } = ustaw(uklad);
+    expect(czyZatrzymac(esc(el("#akapit")), d, obszar)).toBe(true);
+    expect(czyZatrzymac(esc(d.body), d, obszar)).toBe(true);
+  });
+
+  it("nie zatrzymuje z pól input i textarea poza polem wiadomości", () => {
+    const { d, obszar, el } = ustaw(uklad + '<textarea id="inne"></textarea>');
+    expect(czyZatrzymac(esc(el("#szukaj")), d, obszar)).toBe(false);
+    expect(czyZatrzymac(esc(el("#pole-modulu")), d, obszar)).toBe(false);
+    expect(czyZatrzymac(esc(el("#inne")), d, obszar)).toBe(false);
+  });
+
+  it("nie zatrzymuje z otwartego menu, listy ani rozwijanego przycisku", () => {
+    const { d, obszar, el } = ustaw(uklad);
+    expect(czyZatrzymac(esc(el("#pozycja")), d, obszar)).toBe(false);
+    expect(czyZatrzymac(esc(el("#opcja")), d, obszar)).toBe(false);
+    expect(czyZatrzymac(esc(el("#rozwijane")), d, obszar)).toBe(false);
+  });
+
+  it("nie zatrzymuje z fokusu poza widokiem rozmowy (panel boczny, moduł)", () => {
+    const { d, obszar, el } = ustaw(uklad);
+    expect(czyZatrzymac(esc(el("#szukaj")), d, obszar)).toBe(false);
+    expect(czyZatrzymac(esc(el("#menuKonta")), d, obszar)).toBe(false);
+  });
+});

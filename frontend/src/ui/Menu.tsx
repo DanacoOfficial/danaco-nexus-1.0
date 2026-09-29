@@ -71,6 +71,8 @@ export function Menu({ trigger, items, align = "start", side = "bottom", label =
       const pozycja = lista[aktywna];
       if (pozycja) uruchom(pozycja);
     } else if (zdarzenie.key === "Escape") {
+      // Esc należy do menu: bez tego zdarzenie szło dalej i zatrzymywało trwające zadanie.
+      zdarzenie.preventDefault();
       setOtwarte(false);
       wyzwalacz.current?.focus();
     } else if (zdarzenie.key.length === 1) {

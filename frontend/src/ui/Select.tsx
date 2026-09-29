@@ -98,6 +98,7 @@ export function Select<V extends string>({
       zdarzenie.preventDefault();
       wybierz(aktywna);
     } else if (zdarzenie.key === "Escape") {
+      zdarzenie.preventDefault();
       setOtwarta(false);
       wyzwalacz.current?.focus();
     } else if (zdarzenie.key.length === 1) {

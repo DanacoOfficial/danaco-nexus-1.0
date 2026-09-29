@@ -28,7 +28,8 @@ import { PasekPlanu } from "../platnosci/PasekPlanu";
 import { PasekKontaProbnego } from "./PasekKontaProbnego";
 import { adresRejestracji } from "../rejestracja";
 import { SCIEZKA, type Route } from "./route";
-import { TasksButton, TasksPanel, useActiveTasks } from "./TasksPanel";
+import { startApi } from "./startApi";
+import { TasksButton, TasksPanel, powiadomienieOZadaniu, useActiveTasks } from "./TasksPanel";
 import { Toasts, type Toast } from "./Toasts";
 import { displayTurn } from "./turnDisplay";
 import { useChat } from "./useChat";
@@ -157,6 +158,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   const [tasksOpen, setTasksOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const scroller = useRef<HTMLDivElement>(null);
+  const widokCzatu = useRef<HTMLElement>(null);
   const stickToBottom = useRef(true);
 
   // Adres bywa aliasem („/m/chmura” zamiast „/m/cloud”), a cała powłoka — podświetlenie
@@ -201,16 +203,13 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     chat.refreshList();
     const background = finished.filter((task) => task.conversation_id !== currentIdRef.current || activeIdRef.current !== "chat");
     if (!background.length) return;
-    setToasts((items) => [
-      ...items,
-      ...background.map((task) => ({
-        id: task.run_id,
-        title: "Zadanie zakończone",
-        body: task.title,
-        actionLabel: "Otwórz rozmowę",
-        onAction: () => openConversation(task.conversation_id),
-      })),
-    ]);
+    // Tytuł dymka wynika ze stanu zadania: anulowane nie ma udawać zakończonego powodzeniem.
+    void Promise.all(
+      background.map(async (task) => {
+        const status = await startApi.runStatus(task.run_id).then((odpowiedz) => odpowiedz.status).catch(() => null);
+        return powiadomienieOZadaniu(task, status, openConversation);
+      }),
+    ).then((dymki) => setToasts((items) => [...items, ...dymki]));
   });
 
   // Rozmowa z adresu strony (także po „wstecz” w przeglądarce).
@@ -266,8 +265,9 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
 
   // Esc zatrzymuje pracującego agenta (DESIGN_SYSTEM, rozdz. 2). Warunek zatrzymania
   // jest funkcją czystą w `useEscZatrzymaj`, więc da się go sprawdzić testem bez powłoki.
-  const biegTrwa = chat.activeRun !== null;
-  useEscZatrzymaj(biegTrwa, chat.stop);
+  // Hak działa tylko w widoku czatu: w module (Pliki, Ustawienia…) Esc nie dotyka zadania z rozmowy.
+  const biegTrwa = chat.activeRun !== null && activeId === "chat";
+  useEscZatrzymaj(biegTrwa, chat.stop, widokCzatu);
 
   const startVoice = () => {
     if (!voiceConfig?.available) {
@@ -378,6 +378,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         onDostep={() => navigate("/m/platnosci")}
       />
       <main
+        ref={widokCzatu}
         className="relative flex min-w-0 flex-1 flex-col bg-app"
         onDragOver={(event) => {
           event.preventDefault();
