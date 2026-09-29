@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AssistantTurn, UserTurn } from "../api";
 import {
+  allowedParentOrigin,
   assistantText,
   composeMessage,
   CONTEXT_TEXT_LIMIT,
   dataUrlToFile,
   formatContext,
   fromParent,
+  parseOrigins,
   parseParentMessage,
   plainText,
   postToParent,
@@ -121,16 +123,116 @@ describe("pomocnicze", () => {
     expect(plainText("Cena 2*3*4 zł")).toBe("Cena 2*3*4 zł");
   });
 
-  it("przyjmuje komunikaty tylko od rodzica i wysyła do rodzica", () => {
-    const parent = { postMessage: vi.fn() } as unknown as Window;
-    const framed = { parent } as unknown as Window;
-    expect(fromParent(new MessageEvent("message", { source: parent as unknown as MessageEventSource }), framed)).toBe(true);
-    expect(fromParent(new MessageEvent("message", { source: null }), framed)).toBe(false);
-    postToParent({ type: "nexus:insert", text: "Tekst" }, framed);
-    expect(parent.postMessage).toHaveBeenCalledWith({ type: "nexus:insert", text: "Tekst" }, "*");
+});
 
-    const top = {} as Window & { parent: Window };
-    top.parent = top;
-    expect(fromParent(new MessageEvent("message", { source: null }), top)).toBe(true);
+describe("pochodzenie rodzica panelu (fromParent, postToParent)", () => {
+  const STALE_ID = "chrome-extension://abcdefghijklmnopabcdefghijklmnop";
+  const NEXUS = "https://danaco-nexus.pl";
+
+  /** Panel w ramce: okno z rodzicem (atrapa) i opcjonalną listą location.ancestorOrigins. */
+  function ramka(ancestorOrigins?: string[]) {
+    const parent = { postMessage: vi.fn() };
+    const win = { parent, location: { origin: NEXUS, ancestorOrigins } } as unknown as Window;
+    return { parent, win };
+  }
+  function oknoGlowne() {
+    const win = { postMessage: vi.fn(), location: { origin: NEXUS } } as unknown as Window & { parent: Window };
+    win.parent = win;
+    return win;
+  }
+  const od = (source: unknown, origin: string, data: unknown = { type: "nexus:auth" }) =>
+    new MessageEvent("message", { source: source as MessageEventSource | null, origin, data });
+
+  it("strona WWW, która osadziła panel, nie jest jego rodzicem", () => {
+    const { parent, win } = ramka();
+    expect(fromParent(od(parent, "https://obca-strona.example"), win)).toBe(false);
+    expect(fromParent(od(parent, "https://obca-strona.example"), win, [STALE_ID])).toBe(false);
+  });
+
+  it("rozszerzenie o stałym identyfikatorze z konfiguracji budowy jest rodzicem, inne rozszerzenie nie", () => {
+    const { parent, win } = ramka();
+    expect(fromParent(od(parent, STALE_ID), win, [STALE_ID])).toBe(true);
+    expect(fromParent(od(parent, "chrome-extension://inneinneinneinneinneinneinneinne"), win, [STALE_ID])).toBe(false);
+  });
+
+  it("bez listy w konfiguracji budowy rodzicem może być dowolne rozszerzenie, ale nie strona WWW", () => {
+    const { parent, win } = ramka();
+    expect(fromParent(od(parent, "chrome-extension://lfendcglhglhmgmfddadfjmpejdfagmd"), win, [])).toBe(true);
+    expect(fromParent(od(parent, "safari-web-extension://1a2b3c"), win, [])).toBe(true);
+    expect(fromParent(od(parent, "https://danaco-nexus.pl"), win, [])).toBe(false);
+    expect(fromParent(od(parent, "chrome-extension://"), win, [])).toBe(false);
+  });
+
+  it("pochodzenie „null” odrzuca, nawet od okna rodzica", () => {
+    const { parent, win } = ramka();
+    expect(fromParent(od(parent, "null"), win)).toBe(false);
+    expect(fromParent(od(parent, "null"), win, [STALE_ID])).toBe(false);
+    expect(fromParent(od(parent, ""), win)).toBe(false);
+  });
+
+  it("w ramce odrzuca komunikat spoza okna rodzica", () => {
+    const { win } = ramka();
+    expect(fromParent(od(null, STALE_ID), win, [STALE_ID])).toBe(false);
+    expect(fromParent(od({}, STALE_ID), win, [STALE_ID])).toBe(false);
+  });
+
+  it("okno główne (WebView, Nexus Desktop): aplikacja natywna i skrypt aplikacji w tym samym oknie", () => {
+    const win = oknoGlowne();
+    expect(fromParent(od(null, ""), win)).toBe(true);
+    // Preload Nexus Desktop i mostek Androida: window.postMessage(komunikat, location.origin).
+    expect(fromParent(od(win, NEXUS), win)).toBe(true);
+    expect(fromParent(od(win, "https://obca-strona.example"), win)).toBe(false);
+    // Okno, które otworzyło panel (window.open) albo inne okno — nie.
+    expect(fromParent(od({}, NEXUS), win)).toBe(false);
+  });
+
+  it("gotowość wysyła na pochodzenie rodzica z ancestorOrigins, potem na zapamiętane — nigdy na „*”", () => {
+    const { parent, win } = ramka(["chrome-extension://lfendcglhglhmgmfddadfjmpejdfagmd", "https://booking.com"]);
+    postToParent({ type: "nexus:ready" }, win, []);
+    expect(parent.postMessage).toHaveBeenCalledWith(
+      { type: "nexus:ready" },
+      "chrome-extension://lfendcglhglhmgmfddadfjmpejdfagmd",
+    );
+    expect(fromParent(od(parent, "chrome-extension://lfendcglhglhmgmfddadfjmpejdfagmd"), win, [])).toBe(true);
+    postToParent({ type: "nexus:insert", text: "Tekst" }, win, []);
+    expect(parent.postMessage).toHaveBeenLastCalledWith(
+      { type: "nexus:insert", text: "Tekst" },
+      "chrome-extension://lfendcglhglhmgmfddadfjmpejdfagmd",
+    );
+    expect(parent.postMessage.mock.calls.every(([, cel]) => cel !== "*")).toBe(true);
+  });
+
+  it("rodzic spoza dozwolonych w ancestorOrigins nie dostaje nic", () => {
+    const { parent, win } = ramka(["https://obca-strona.example"]);
+    postToParent({ type: "nexus:ready" }, win, []);
+    postToParent({ type: "nexus:copy", text: "Tekst" }, win, []);
+    postToParent({ type: "nexus:ready" }, win, [STALE_ID]);
+    expect(parent.postMessage).not.toHaveBeenCalled();
+  });
+
+  it("bez ancestorOrigins wysyła na każde pochodzenie z konfiguracji budowy, a bez niej nic", () => {
+    const zKonfiguracja = ramka();
+    postToParent({ type: "nexus:ready" }, zKonfiguracja.win, [STALE_ID, "moz-extension://1234"]);
+    expect(zKonfiguracja.parent.postMessage.mock.calls.map(([, cel]) => cel)).toEqual([STALE_ID, "moz-extension://1234"]);
+
+    const bezKonfiguracji = ramka();
+    postToParent({ type: "nexus:ready" }, bezKonfiguracji.win, []);
+    expect(bezKonfiguracji.parent.postMessage).not.toHaveBeenCalled();
+  });
+
+  it("okno główne wysyła na własne pochodzenie (odbiera skrypt aplikacji)", () => {
+    const win = oknoGlowne();
+    postToParent({ type: "nexus:copy", text: "Tekst" }, win);
+    expect(win.postMessage).toHaveBeenCalledWith({ type: "nexus:copy", text: "Tekst" }, NEXUS);
+  });
+
+  it("lista z konfiguracji budowy: przecinki i odstępy, bez ukośnika na końcu, małymi literami", () => {
+    expect(parseOrigins(` ${STALE_ID}/, moz-extension://ABC  safari-web-extension://x `)).toEqual([
+      STALE_ID,
+      "moz-extension://abc",
+      "safari-web-extension://x",
+    ]);
+    expect(parseOrigins(undefined)).toEqual([]);
+    expect(allowedParentOrigin(STALE_ID.toUpperCase(), [STALE_ID])).toBe(true);
   });
 });

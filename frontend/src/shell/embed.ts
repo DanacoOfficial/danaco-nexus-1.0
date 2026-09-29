@@ -3,6 +3,11 @@
 //
 // Rodzic -> panel: nexus:auth {token}, nexus:context {context}, nexus:prompt {text, send?}
 // Panel -> rodzic: nexus:ready, nexus:insert {text}, nexus:copy {text}
+//
+// Pochodzenie: w ramce rodzicem jest wyłącznie strona rozszerzenia przeglądarki — z listy
+// VITE_PANEL_PARENT_ORIGINS, gdy budowa ją podaje, a bez listy dowolne rozszerzenie. Strona WWW,
+// która osadzi panel u siebie, nie przekaże mu klucza, kontekstu ani polecenia i nie dostanie
+// odpowiedzi. Panel pisze do rodzica tylko na konkretne pochodzenie, nigdy na „*”.
 
 import type { AssistantTurn } from "../api";
 
@@ -131,15 +136,72 @@ export function plainText(markdown: string): string {
     .trim();
 }
 
-/** Czy komunikat pochodzi od rodzica panelu (lub natywnej aplikacji, gdy panel jest oknem głównym). */
-export function fromParent(event: MessageEvent, win: Window = window): boolean {
-  if (event.source === win.parent) return true;
-  return win.parent === win && event.source === null;
+/** Pochodzenia z listy rozdzielonej przecinkami lub odstępami (bez ukośnika na końcu, małymi literami). */
+export function parseOrigins(value: string | undefined): string[] {
+  return (value ?? "")
+    .split(/[\s,]+/)
+    .map((origin) => origin.trim().toLowerCase().replace(/\/+$/, ""))
+    .filter(Boolean);
 }
 
-export function postToParent(message: PanelMessage, win: Window = window): void {
-  // Panel nie zna pochodzenia rodzica (rozszerzenie, aplikacja) – komunikaty wysyła tylko
-  // na wyraźne działanie użytkownika (Wstaw/Kopiuj) albo jako sygnał gotowości. Jako okno
-  // główne (WebView) wysyła je do siebie – odbiera je skrypt wstrzyknięty przez aplikację.
-  win.parent.postMessage(message, "*");
+/**
+ * Dozwolone pochodzenia rodzica z konfiguracji budowy, np. `chrome-extension://<stały identyfikator>`.
+ * Pusta lista (rozszerzenie bez stałego identyfikatora) — rodzicem może być dowolne rozszerzenie.
+ */
+export const PANEL_PARENT_ORIGINS: readonly string[] = parseOrigins(import.meta.env.VITE_PANEL_PARENT_ORIGINS);
+
+const EXTENSION_SCHEMES = ["chrome-extension://", "moz-extension://", "safari-web-extension://"];
+
+/** Czy pochodzenie może być rodzicem panelu osadzonego w ramce (nigdy strona WWW ani „null”). */
+export function allowedParentOrigin(origin: string, origins: readonly string[] = PANEL_PARENT_ORIGINS): boolean {
+  const value = origin.trim().toLowerCase();
+  if (!value || value === "null") return false;
+  if (origins.length > 0) return origins.includes(value);
+  return EXTENSION_SCHEMES.some((scheme) => value.startsWith(scheme) && value.length > scheme.length);
+}
+
+/** Pochodzenie rodzica z pierwszego przyjętego komunikatu — adresat odpowiedzi panelu. */
+const rememberedParent = new WeakMap<Window, string>();
+
+/**
+ * Czy komunikat pochodzi od rodzica panelu. W ramce: od okna rodzica o dozwolonym pochodzeniu
+ * (pochodzenie zapamiętujemy jako adresata odpowiedzi). Jako okno główne (Nexus Desktop, aplikacja
+ * Android): od skryptu aplikacji w tym samym oknie (`postMessage(…, location.origin)`) albo od
+ * aplikacji natywnej (nadawca `null`).
+ */
+export function fromParent(
+  event: MessageEvent,
+  win: Window = window,
+  origins: readonly string[] = PANEL_PARENT_ORIGINS,
+): boolean {
+  if (win.parent === win) {
+    return event.source === null || (event.source === win && event.origin === win.location.origin);
+  }
+  if (event.source !== win.parent || !allowedParentOrigin(event.origin, origins)) return false;
+  rememberedParent.set(win, event.origin);
+  return true;
+}
+
+/**
+ * Pochodzenia, na które panel wysyła komunikat do rodzica. Okno główne — własne pochodzenie
+ * (odbiera skrypt aplikacji). W ramce: pochodzenie zapamiętane z komunikatu rodzica, a przed nim
+ * (`nexus:ready`) pochodzenie rodzica z `location.ancestorOrigins`, o ile jest dozwolone. Przeglądarka
+ * bez `ancestorOrigins` — pochodzenia z konfiguracji budowy (nie pasujące do rodzica przeglądarka
+ * odrzuca sama). Bez żadnego z nich — pusta lista i panel nic nie wysyła.
+ */
+export function parentTargets(win: Window = window, origins: readonly string[] = PANEL_PARENT_ORIGINS): string[] {
+  if (win.parent === win) return [win.location.origin];
+  const remembered = rememberedParent.get(win);
+  if (remembered) return [remembered];
+  const ancestors = win.location.ancestorOrigins;
+  if (ancestors && ancestors.length > 0) return allowedParentOrigin(ancestors[0], origins) ? [ancestors[0]] : [];
+  return [...origins];
+}
+
+export function postToParent(
+  message: PanelMessage,
+  win: Window = window,
+  origins: readonly string[] = PANEL_PARENT_ORIGINS,
+): void {
+  for (const target of parentTargets(win, origins)) win.parent.postMessage(message, target);
 }

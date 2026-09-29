@@ -75,9 +75,11 @@ describe("panel osadzony (?widok=panel)", () => {
     render(<PanelApp />);
     expect(posted).toContainEqual({ type: "nexus:ready" });
 
+    // Panel jako okno główne (Nexus Desktop, Android): skrypt aplikacji publikuje komunikat
+    // w tym samym oknie na jego pochodzenie.
     const parent = (data: unknown) =>
       act(() => {
-        window.dispatchEvent(new MessageEvent("message", { data, source: window }));
+        window.dispatchEvent(new MessageEvent("message", { data, source: window, origin: window.location.origin }));
       });
     await parent({ type: "nexus:auth", token: TOKEN });
     await screen.findByRole("combobox", { name: "Rozmowa" });
@@ -99,6 +101,30 @@ describe("panel osadzony (?widok=panel)", () => {
     expect(screen.queryByText(/Hałas w nocy/)).toBeNull();
     fireEvent.click(insert);
     expect(posted).toContainEqual({ type: "nexus:insert", text: "Dziękujemy za opinię!" });
+  });
+
+  it("nie przyjmuje klucza z komunikatu o obcym pochodzeniu", async () => {
+    const sent: { url: string; init?: RequestInit }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        sent.push({ url, init });
+        return json({ detail: "Wymagane logowanie." }, 401);
+      }),
+    );
+    render(<PanelApp />);
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          data: { type: "nexus:auth", token: TOKEN },
+          source: window,
+          origin: "https://obca-strona.example",
+        }),
+      );
+    });
+    expect(await screen.findByText("Połącz panel z Nexusem", {}, { timeout: 3000 })).toBeTruthy();
+    const zKluczem = sent.filter((call) => new Headers(call.init?.headers).get("Authorization") === `Bearer ${TOKEN}`);
+    expect(zKluczem).toEqual([]);
   });
 
   it("bez klucza i sesji prosi o połączenie urządzenia", async () => {
