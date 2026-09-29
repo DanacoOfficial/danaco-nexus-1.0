@@ -2,7 +2,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseRoute, routePath } from "../shell/route";
 import { czyPortal, parsujTrase, rodzajTresci, sciezka } from "./trasy";
-import { okruszki, usePozycjonowanie, witryna } from "./seo";
+import { okruszki, tytulZMarka, usePozycjonowanie, witryna } from "./seo";
+import { liczbaSlow, TYTUL_SEO_BLOGA, TYTUL_SEO_DOKUMENTACJI, TYTUL_SEO_WIEDZY, WSTEP_BLOGA, WSTEP_DOKUMENTACJI, WSTEP_WIEDZY } from "./strony/wstepy";
+import { STRONY_AUTOROW } from "./strony/Wpis";
 import { dataPolska, komunikat, brakSesji } from "./api";
 import { ApiError } from "../api";
 import { adresStronyProduktu } from "./Portal";
@@ -314,5 +316,35 @@ describe("Rozwijany", () => {
     );
     const szczegoly = container.querySelector("details") as HTMLDetailsElement;
     await waitFor(() => expect(szczegoly.open).toBe(true));
+  });
+});
+
+describe("tytuły i wstępy portalu (karta 6.9)", () => {
+  it("dopisuje markę tylko tam, gdzie tytuł jej nie niesie i nie jest długi z „Nexus”", () => {
+    expect(tytulZMarka("Cennik")).toBe("Cennik — Danaco Nexus");
+    expect(tytulZMarka("Jak działa Danaco Nexus: serwer, agent i pliki")).toBe("Jak działa Danaco Nexus: serwer, agent i pliki");
+    const dlugi = "Prywatność w Nexusie: gdzie leżą Twoje pliki i dane";
+    expect(dlugi.length).toBeGreaterThan(50);
+    expect(tytulZMarka(dlugi)).toBe(dlugi);
+    expect(tytulZMarka("Nexus na telefonie")).toBe("Nexus na telefonie — Danaco Nexus");
+  });
+
+  it("wstępy list mają 80–120 słów", () => {
+    for (const wstep of [WSTEP_BLOGA, WSTEP_WIEDZY, WSTEP_DOKUMENTACJI]) {
+      expect(liczbaSlow(wstep)).toBeGreaterThanOrEqual(80);
+      expect(liczbaSlow(wstep)).toBeLessThanOrEqual(120);
+    }
+  });
+
+  it("tytuły list i materiałów po dodaniu marki mają 30–60 znaków", () => {
+    for (const tytul of [TYTUL_SEO_BLOGA, TYTUL_SEO_WIEDZY, TYTUL_SEO_DOKUMENTACJI]) {
+      const pelny = tytulZMarka(tytul);
+      expect(pelny.length).toBeGreaterThanOrEqual(30);
+      expect(pelny.length).toBeLessThanOrEqual(60);
+    }
+  });
+
+  it("autor z podpisu wpisu ma stronę pod adresem z kontraktu", () => {
+    expect(STRONY_AUTOROW["Dariusz Naharnowicz"]).toBe("/portal/s/autor");
   });
 });

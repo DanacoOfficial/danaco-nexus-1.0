@@ -197,6 +197,20 @@ export function witryna(): Record<string, unknown>[] {
   ];
 }
 
+/** Tytuł z „Nexus” dłuższy niż to nie dostaje przyrostka marki (powtórzenie i tytuł ponad 60 znaków). */
+const PROG_TYTULU_Z_NEXUS = 50;
+
+/**
+ * Tytuł strony z marką po półpauzie – chyba że tytuł już ją niesie albo zawiera „Nexus” i ma
+ * ponad 50 znaków (wtedy przyrostek wypchnąłby go poza 60 znaków). Ta sama reguła po stronie
+ * serwera: `z_marka` w `backend/nexus/api/znaczniki.py`.
+ */
+export function tytulZMarka(tytul: string): string {
+  if (tytul.includes(NAZWA_WITRYNY)) return tytul;
+  if (tytul.includes("Nexus") && tytul.length > PROG_TYTULU_Z_NEXUS) return tytul;
+  return `${tytul} — ${NAZWA_WITRYNY}`;
+}
+
 /** Ustawia znaczniki head dla bieżącej strony portalu. */
 export function usePozycjonowanie(dane: DanePozycjonowania): void {
   const klucz = JSON.stringify(dane);
@@ -205,7 +219,7 @@ export function usePozycjonowanie(dane: DanePozycjonowania): void {
     const przywrocenia: Przywrocenie[] = [];
     // Marka dochodzi tylko wtedy, gdy tytuł jej nie ma (tytuły SEO redakcji już ją niosą);
     // ta sama reguła działa po stronie serwera — `z_marka` w `backend/nexus/api/znaczniki.py`.
-    const pelny = dane.tytul.includes(NAZWA_WITRYNY) ? dane.tytul : `${dane.tytul} — ${NAZWA_WITRYNY}`;
+    const pelny = tytulZMarka(dane.tytul);
     const obraz = adresBezwzgledny(dane.obraz ?? OBRAZ_DOMYSLNY);
     const obrazOpis = dane.obraz ? (dane.obrazOpis ?? dane.tytul) : OBRAZ_OPIS_DOMYSLNY;
     document.title = pelny;

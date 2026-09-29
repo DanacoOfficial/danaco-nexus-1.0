@@ -12,6 +12,14 @@ import { SPRZEDAWCA } from "./sprzedawca";
 import { usePozycjonowanie } from "./seo";
 import { jestOknemAplikacji, useSamaAktualizacja } from "../pwa";
 import { czyAktywna, czyPortal, parsujTrase, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
+import {
+  OPIS_SEO_BLOGA,
+  OPIS_SEO_WIEDZY,
+  TYTUL_SEO_BLOGA,
+  TYTUL_SEO_WIEDZY,
+  WSTEP_BLOGA,
+  WSTEP_WIEDZY,
+} from "./strony/wstepy";
 import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
 import { useTypografia } from "../typografia";
 import { useReducedMotion } from "../ui/useReducedMotion";
@@ -370,6 +378,9 @@ function Zawartosc({
           rodzaj="blog"
           tytul="Blog"
           opis="Materiały o pracy z Danaco Nexus i zmianach w produkcie."
+          tytulSeo={TYTUL_SEO_BLOGA}
+          opisSeo={OPIS_SEO_BLOGA}
+          wstep={WSTEP_BLOGA}
         />
       );
     case "wiedza":
@@ -379,6 +390,9 @@ function Zawartosc({
           rodzaj="wiedza"
           tytul="Centrum wiedzy"
           opis="Opracowania, poradniki i odpowiedzi na częste pytania."
+          tytulSeo={TYTUL_SEO_WIEDZY}
+          opisSeo={OPIS_SEO_WIEDZY}
+          wstep={WSTEP_WIEDZY}
         />
       );
     case "szukaj":

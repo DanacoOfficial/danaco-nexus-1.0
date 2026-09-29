@@ -6,6 +6,7 @@ import { useZasob } from "../dane";
 import { artykul, okruszki, usePozycjonowanie } from "../seo";
 import { SCIEZKA } from "../../shell/route";
 import { sciezka } from "../trasy";
+import { TYTUL_SEO_DOKUMENTACJI, WSTEP_DOKUMENTACJI } from "./wstepy";
 import { Rozwijany } from "./Rozwijany";
 import { Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Okruszki } from "../ui";
 
@@ -100,7 +101,7 @@ function TrescStrony({ slug }: { slug: string }) {
 
 function Wprowadzenie({ pusty }: { pusty: boolean }) {
   usePozycjonowanie({
-    tytul: "Dokumentacja",
+    tytul: TYTUL_SEO_DOKUMENTACJI,
     opis: OPIS,
     sciezka: sciezka("dokumentacja"),
     dane: okruszki([
@@ -134,10 +135,7 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
         // ekranie. Na telefonie jest **nad** tekstem, więc „obok” kazało szukać czegoś,
         // czego tam nie ma.
         <div className="mt-4 max-w-prose space-y-4 text-muted">
-          <p>
-            Dokumentacja opisuje ekrany i moduły Nexusa: gdzie co jest, co robi i czego się
-            po nim spodziewać. Wybierz zagadnienie ze spisu treści albo idź po kolei.
-          </p>
+          <p>{WSTEP_DOKUMENTACJI}</p>
           {/* Tytuły materiałów w cudzysłowie: bez niego zdanie „Pasek modułów opisuje Co
               gdzie znajdziesz” czyta się jak dwa orzeczenia bez spójnika. */}
           <p>

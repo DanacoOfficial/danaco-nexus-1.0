@@ -44,11 +44,20 @@ export function ListaWpisow({
   rodzaj,
   tytul,
   opis,
+  tytulSeo,
+  opisSeo,
+  wstep,
 }: {
   strona: PortalStrona;
   rodzaj: RodzajTresci;
   tytul: string;
   opis: string;
+  /** Tytuł w wynikach wyszukiwania (30–60 znaków); domyślnie nagłówek strony. */
+  tytulSeo?: string;
+  /** Opis dla wyszukiwarki (70–160 znaków); domyślnie krótki opis pod nagłówkiem. */
+  opisSeo?: string;
+  /** Wstęp 80–120 słów pod nagłówkiem (karta 6.9). */
+  wstep?: string;
 }) {
   const [numer, setNumer] = useState(1);
   const [tag, setTag] = useState("");
@@ -60,8 +69,8 @@ export function ListaWpisow({
   const znaczniki = useZasob(() => portalApi.znaczniki(rodzaj), `znaczniki:${rodzaj}`);
 
   usePozycjonowanie({
-    tytul,
-    opis,
+    tytul: tytulSeo ?? tytul,
+    opis: opisSeo ?? opis,
     sciezka: adresListy,
     dane: okruszki([
       { nazwa: "Portal", sciezka: sciezka("glowna") },
@@ -81,7 +90,9 @@ export function ListaWpisow({
         ]}
       />
       <div className="mt-4">
-        <NaglowekStrony tytul={tytul} opis={opis} />
+        <NaglowekStrony tytul={tytul} opis={opis}>
+          {wstep && <p className="max-w-prose text-base text-muted">{wstep}</p>}
+        </NaglowekStrony>
       </div>
       {(znaczniki.dane?.length ?? 0) > 0 && (
         // Na telefonie dziesięć przycisków zajmowało pierwszy ekran przed pierwszym wpisem
