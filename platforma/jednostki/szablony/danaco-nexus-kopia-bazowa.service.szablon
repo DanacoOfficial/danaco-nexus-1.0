@@ -1,0 +1,28 @@
+[Unit]
+Description=Danaco Nexus — kopia bazowa PostgreSQL i sprzątanie archiwum WAL (odtworzenie do punktu w czasie)
+Documentation=file://@NEXUS_KOD@/deploy/serwer/ARCHIWUM-WAL.md
+OnFailure=danaco-powiadom@%n.service
+Requires=danaco-nexus-postgres.service
+After=danaco-nexus-postgres.service
+RequiresMountsFor=@NEXUS_MONTOWANIE@
+
+[Service]
+Type=oneshot
+User=@NEXUS_UZYTKOWNIK@
+Group=@NEXUS_GRUPA@
+UMask=0077
+@?NEXUS_LANG@Environment=LANG=@NEXUS_LANG@
+# Archiwum WAL włącza decyzja D15 (WAL_ARCHIWUM w wartościach serwera); bez niego skrypt odmawia pracy.
+@?WAL_ARCHIWUM@Environment=NEXUS_WAL_ARCHIWUM=@WAL_ARCHIWUM@
+Environment=NEXUS_KOPIA_BAZOWA_KATALOG=@PRODUKCJA_DANE@/kopia-bazowa
+Environment=NEXUS_PG_GNIAZDA=@PRODUKCJA_DANE@/run
+Environment=NEXUS_PG_BIN=@PROGRAMY_POSTGRESQL@/usr/lib/postgresql/18/bin
+Environment=NEXUS_PG_LIB=@PROGRAMY_POSTGRESQL@/usr/lib/x86_64-linux-gnu
+ExecStart=@NEXUS_KOD@/deploy/postgres/kopia-bazowa.sh
+TimeoutStartSec=2h
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=@PRODUKCJA_DANE@/kopia-bazowa
+@?WAL_ARCHIWUM@ReadWritePaths=-@WAL_ARCHIWUM@
