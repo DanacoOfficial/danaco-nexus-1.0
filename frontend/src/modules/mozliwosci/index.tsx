@@ -4,10 +4,10 @@
 // Spis narzędzi generuje frontend/scripts/narzedzia.py z rejestru backend/nexus/tools,
 // więc moduł nie może obiecać czegoś, czego agent nie ma, ani przemilczeć nowego narzędzia.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { DZIEDZINY, LICZBA_NARZEDZI, type Narzedzie } from "../../dane/narzedzia";
 import type { ModulePageProps, NexusModule } from "../registry";
-import { odtworz } from "./odtwarzanie";
+import { PodgladNagrania } from "./PodgladNagrania";
 import { nagranieNarzedzia } from "./ruch";
 import { SparkIcon } from "./icons";
 
@@ -21,55 +21,22 @@ function pasuje(narzedzie: Narzedzie, szukane: string): boolean {
 
 function KartaNarzedzia({ narzedzie, onUzyj }: { narzedzie: Narzedzie; onUzyj: (tekst: string) => void }) {
   const [ruch, setRuch] = useState(false);
-  const wideo = useRef<HTMLVideoElement>(null);
   const nagranie = nagranieNarzedzia(narzedzie.id);
-
-  // Pierwsza klatka jest widoczna od razu (preload="metadata"), ale ruch zaczyna się
-  // dopiero pod kursorem: kilkadziesiąt nagrań naraz to zmarnowane pasmo i bateria.
-  useEffect(() => {
-    const element = wideo.current;
-    if (!element) return;
-    if (ruch) odtworz(element);
-    else element.pause();
-  }, [ruch]);
 
   return (
     <li
       className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-raised transition-colors hover:border-line-strong"
       onMouseEnter={() => setRuch(true)}
+      onClick={() => setRuch(true)}
       onMouseLeave={() => setRuch(false)}
       onFocusCapture={() => setRuch(true)}
       onBlurCapture={() => setRuch(false)}
     >
-      {/* Narzędzia bez nagrania dostają pole o tych samych proporcjach. Bez niego karta
-        w rzędzie obok kart z podglądem rozciągała opis na całą wysokość i zostawiała
-        w środku dziurę, a przykład zjeżdżał na sam dół — rząd wyglądał na uszkodzony. */}
-      {!nagranie && (
-        <div
-          aria-hidden="true"
-          className="relative flex aspect-video items-center justify-center overflow-hidden border-b border-line/60 bg-[radial-gradient(ellipse_70%_70%_at_50%_40%,var(--hover)_0%,var(--app)_100%)]"
-        >
-          <span className="font-heading text-3xl font-bold text-subtle/60">
-            {narzedzie.nazwa.slice(0, 1).toLocaleUpperCase("pl-PL")}
-          </span>
-        </div>
-      )}
-      {nagranie && (
-        <div className="relative aspect-video overflow-hidden border-b border-line/60 bg-app">
-          <video
-            ref={wideo}
-            className="size-full object-cover"
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-hidden="true"
-          >
-            {nagranie.webm && <source src={nagranie.webm} type="video/webm" />}
-            {nagranie.mp4 && <source src={nagranie.mp4} type="video/mp4" />}
-          </video>
-        </div>
-      )}
+      <PodgladNagrania
+        nagranie={nagranie}
+        inicjal={narzedzie.nazwa.slice(0, 1).toLocaleUpperCase("pl-PL")}
+        aktywny={ruch}
+      />
       <div className="flex flex-1 flex-col p-4">
         <h3 className="font-heading text-base font-semibold text-fg">{narzedzie.nazwa}</h3>
         <p className="mt-1.5 line-clamp-3 flex-1 text-sm text-muted" title={narzedzie.opis}>

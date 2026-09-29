@@ -1,10 +1,16 @@
 // Rejestr modułów aplikacji (Czat, Cloud, Research, Kod…).
 //
 // Każdy moduł to katalog src/modules/<id>/ z plikiem index.tsx eksportującym
-// `module: NexusModule`. Moduły są wykrywane automatycznie (import.meta.glob) –
-// nowy moduł nie wymaga zmian w App.tsx ani w nawigacji.
+// `module: NexusModule`. Metadane (nazwa, opis, ikona, kolejność) są ładowane od razu
+// z metadane.tsx, a strona modułu – kod, którego czat nie potrzebuje – dopiero przy
+// wejściu do modułu (React.lazy + import.meta.glob bez `eager`). Nowy moduł: katalog
+// z index.tsx oraz wpis w metadane.tsx; test rejestr-modulow.test.tsx pilnuje, żeby
+// jedno nie istniało bez drugiego i żeby metadane zgadzały się z eksportem modułu.
 
-import type { ComponentType, SVGProps } from "react";
+import { createElement, lazy, Suspense, type ComponentType, type SVGProps } from "react";
+import { GranicaBledu } from "../ui/GranicaBledu";
+import { Skeleton } from "../ui/Skeleton";
+import { METADANE_MODULOW } from "./metadane";
 
 export interface ModulePageProps {
   /** Otwiera rozmowę na czacie (np. po zleceniu zadania z modułu). */
@@ -38,14 +44,40 @@ export interface NexusModule {
   Page: ComponentType<ModulePageProps>;
 }
 
-const found = import.meta.glob<{ module: NexusModule }>("./*/index.tsx", { eager: true });
+/** Ładowarki kodu modułów: klucz `./<id>/index.tsx`, wynik – eksporty pliku modułu. */
+const ladowarki = import.meta.glob<{ module: NexusModule }>("./*/index.tsx");
 
-export const MODULES: NexusModule[] = Object.values(found)
-  .map((entry) => entry.module)
-  .filter(Boolean)
-  .sort((a, b) => a.order - b.order);
+/** Szkielet widoczny do czasu pobrania kodu modułu. */
+function SzkieletModulu() {
+  return createElement(
+    "div",
+    { className: "flex h-full flex-col gap-4 p-6", role: "status", "aria-busy": true, "aria-label": "Wczytywanie modułu" },
+    createElement(Skeleton, { shape: "rect", width: "40%", height: "var(--space-6)" }),
+    createElement(Skeleton, { lines: 4 }),
+    createElement(Skeleton, { shape: "rect", height: "var(--space-24)" }),
+  );
+}
+
+function stronaNaZadanie(ladowarka: () => Promise<{ module: NexusModule }>): ComponentType<ModulePageProps> {
+  const Strona = lazy(async () => ({ default: (await ladowarka()).module.Page }));
+  return function StronaModulu(props: ModulePageProps) {
+    return createElement(
+      GranicaBledu,
+      null,
+      createElement(Suspense, { fallback: createElement(SzkieletModulu) }, createElement(Strona, props)),
+    );
+  };
+}
+
+export const MODULES: NexusModule[] = METADANE_MODULOW.flatMap((metadane) => {
+  const ladowarka = ladowarki[`./${metadane.id}/index.tsx`];
+  return ladowarka ? [{ ...metadane, Page: stronaNaZadanie(ladowarka) }] : [];
+}).sort((a, b) => a.order - b.order);
 
 export function findModule(id: string | null): NexusModule | undefined {
   if (!id) return undefined;
   return MODULES.find((item) => item.id === id || item.aliasy?.includes(id));
 }
+
+/** Klucze ładowarek – do testu zgodności z metadanymi. */
+export const IDENTYFIKATORY_KATALOGOW: string[] = Object.keys(ladowarki).map((klucz) => klucz.split("/")[1] ?? "");
