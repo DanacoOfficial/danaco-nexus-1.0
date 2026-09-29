@@ -465,6 +465,27 @@
     });
   }
 
+  // --- nawigacja w obrębie podglądu ------------------------------------------------------------
+  // Serwer wstrzykuje narzędzia tylko przy ?narzedzia=1, więc odsyłacze do podstron je zachowują.
+
+  document.addEventListener(
+    "click",
+    function (zdarzenie) {
+      var a = zdarzenie.target && zdarzenie.target.closest ? zdarzenie.target.closest("a[href]") : null;
+      if (!a || wskazywanie) return;
+      try {
+        var u = new URL(a.getAttribute("href"), document.baseURI);
+        if (u.origin !== location.origin || u.searchParams.has("narzedzia")) return;
+        if (u.pathname === location.pathname && u.hash) return;
+        u.searchParams.set("narzedzia", "1");
+        a.setAttribute("href", u.href);
+      } catch (e) {
+        /* odsyłacz poza schematem http */
+      }
+    },
+    true,
+  );
+
   // --- polecenia od rodzica --------------------------------------------------------------------
 
   window.addEventListener("message", function (zdarzenie) {

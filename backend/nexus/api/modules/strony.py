@@ -418,24 +418,54 @@ async def reject_publish_request(
 # --- serwowanie stron (bez sesji aplikacji) ------------------------------------------------------
 
 
-def _site_response(path: Path, status_code: int = 200, cache: str = "no-cache") -> Response:
+NARZEDZIA_PODGLADU = "/podglad/narzedzia.js"
+_ZNACZNIK_HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.IGNORECASE)
+_ZNACZNIK_HTML = re.compile(r"<html(?:\s[^>]*)?>", re.IGNORECASE)
+
+
+def _z_narzedziami(kod: str) -> str:
+    """Wstawia skrypt narzędzi inspekcji na początek `<head>`, by złapał błędy dalszych skryptów."""
+    znacznik = f'<script src="{NARZEDZIA_PODGLADU}"></script>'
+    for wzorzec in (_ZNACZNIK_HEAD, _ZNACZNIK_HTML):
+        trafienie = wzorzec.search(kod)
+        if trafienie:
+            return kod[: trafienie.end()] + znacznik + kod[trafienie.end() :]
+    return znacznik + kod
+
+
+def _site_response(
+    path: Path,
+    status_code: int = 200,
+    cache: str = "no-cache",
+    narzedzia: bool = False,
+) -> Response:
+    """Odpowiedź z plikiem strony.
+
+    `narzedzia=True` (wyłącznie tryb podglądu, nigdy strona opublikowana) wstrzykuje do
+    dokumentów HTML skrypt narzędzi inspekcji. Nagłówki, w tym `SITE_CSP` z piaskownicą bez
+    `allow-same-origin`, pozostają takie same: skrypt jest własny (`script-src 'self'`).
+    """
     media_type = TEXT_TYPES.get(path.suffix.lower()) or guess_mime(path.name)
-    return FileResponse(
-        path,
-        status_code=status_code,
-        media_type=media_type,
-        headers={
-            "Content-Security-Policy": SITE_CSP,
-            "X-Frame-Options": "SAMEORIGIN",
-            "Cache-Control": cache,
-            "Referrer-Policy": "no-referrer",
-            "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
-            "Cross-Origin-Opener-Policy": "same-origin",
-            # Dokument w piaskownicy ma pochodzenie „null”: skrypty modułowe, czcionki i fetch
-            # własnych plików strony wymagają CORS. Treść strony nie zależy od ciasteczek.
-            "Access-Control-Allow-Origin": "*",
-        },
-    )
+    headers = {
+        "Content-Security-Policy": SITE_CSP,
+        "X-Frame-Options": "SAMEORIGIN",
+        "Cache-Control": cache,
+        "Referrer-Policy": "no-referrer",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        # Dokument w piaskownicy ma pochodzenie „null”: skrypty modułowe, czcionki i fetch
+        # własnych plików strony wymagają CORS. Treść strony nie zależy od ciasteczek.
+        "Access-Control-Allow-Origin": "*",
+    }
+    if narzedzia and path.suffix.lower() in (".html", ".htm"):
+        kod = path.read_bytes().decode("utf-8", errors="replace")
+        return Response(
+            _z_narzedziami(kod),
+            status_code=status_code,
+            media_type=media_type,
+            headers={**headers, "Cache-Control": "no-store"},
+        )
+    return FileResponse(path, status_code=status_code, media_type=media_type, headers=headers)
 
 
 def _not_found() -> Response:
@@ -469,7 +499,9 @@ def _katalog_bez_kreski(store: SiteStore, address: str, path: str, published: bo
     )
 
 
-def _serve(store: SiteStore, address: str, path: str, published: bool) -> Response:
+def _serve(
+    store: SiteStore, address: str, path: str, published: bool, narzedzia: bool = False
+) -> Response:
     try:
         address = check_address(address)
     except SiteError:
@@ -483,10 +515,12 @@ def _serve(store: SiteStore, address: str, path: str, published: bool) -> Respon
         )
     found = store.resolve(address, path, published=published)
     if found is not None:
-        return _site_response(found, cache=cache)
+        return _site_response(found, cache=cache, narzedzia=narzedzia and not published)
     missing_page = store.resolve(address, "404.html", published=published)
     if missing_page is not None:
-        return _site_response(missing_page, status.HTTP_404_NOT_FOUND, cache=cache)
+        return _site_response(
+            missing_page, status.HTTP_404_NOT_FOUND, cache=cache, narzedzia=narzedzia and not published
+        )
     return _not_found()
 
 
@@ -502,8 +536,13 @@ async def published_file(address: str, path: str, request: Request) -> Response:
 
 
 @public.get("/api/strony/{address}/podglad/{token}/{path:path}", include_in_schema=False)
-async def preview_file(address: str, token: str, path: str, request: Request) -> Response:
-    """Szkic strony – tylko z ważnym tokenem wydanym zalogowanemu użytkownikowi."""
+async def preview_file(
+    address: str, token: str, path: str, request: Request, narzedzia: int = 0
+) -> Response:
+    """Szkic strony – tylko z ważnym tokenem wydanym zalogowanemu użytkownikowi.
+
+    `?narzedzia=1` wstrzykuje skrypt narzędzi inspekcji (podgląd WWW w oknie aplikacji).
+    """
     store = _store(request)
     if not check_preview_token(store, address.lower(), token):
         return Response(
@@ -511,7 +550,7 @@ async def preview_file(address: str, token: str, path: str, request: Request) ->
             status_code=status.HTTP_403_FORBIDDEN,
             media_type="text/plain; charset=utf-8",
         )
-    return await asyncio.to_thread(_serve, store, address, path, False)
+    return await asyncio.to_thread(_serve, store, address, path, False, narzedzia == 1)
 
 
 router = APIRouter()
