@@ -398,7 +398,9 @@ def test_nowe_konto_bez_komunikatu_o_wyczerpaniu(
     from nexus.db import ADMIN_OWNER
 
     set_password(settings)
-    logowanie = client.post("/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS)
+    logowanie = client.post(
+        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
+    )
     assert logowanie.status_code == 200
 
     dane = client.get("/api/platnosci/kredyty").json()
