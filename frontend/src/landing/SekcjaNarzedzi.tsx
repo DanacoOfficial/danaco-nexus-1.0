@@ -79,6 +79,9 @@ export function SekcjaNarzedzi() {
   const [samo, setSamo] = useState(() => !ograniczonyRuch());
   const [zawieszone, setZawieszone] = useState(false);
   const biegnie = samo && widoczne && !zawieszone;
+  // Nagrania dziedzin nie są pobierane, dopóki sekcja nie wejdzie w pole widzenia (`preload="none"`).
+  const wczytajWideo = useRef(false);
+  if (widoczne) wczytajWideo.current = true;
   const grupa = DZIEDZINY[wybrana];
   const zrodla = nagranieDziedziny(wybrana);
   const liczba = DZIEDZINY.length;
@@ -89,7 +92,7 @@ export function SekcjaNarzedzi() {
     if (!film) return;
     if (widoczne && !ograniczonyRuch()) odtworz(film);
     else film.pause();
-  }, [widoczne, wybrana]);
+  }, [widoczne, wybrana, wczytajWideo.current]);
 
   useEffect(() => {
     if (!biegnie) return;
@@ -261,11 +264,11 @@ export function SekcjaNarzedzi() {
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               aria-hidden="true"
             >
-              {zrodla.webm && <source src={zrodla.webm} type="video/webm" />}
-              {zrodla.mp4 && <source src={zrodla.mp4} type="video/mp4" />}
+              {wczytajWideo.current && zrodla.webm && <source src={zrodla.webm} type="video/webm" />}
+              {wczytajWideo.current && zrodla.mp4 && <source src={zrodla.mp4} type="video/mp4" />}
             </video>
           )}
           {/* Pasek przełączania pod nagraniem: strzałki, kropki postępu i numer dziedziny. */}

@@ -303,13 +303,16 @@ const METRYKA_FILMU = "60 s · lektor PL · napisy PL i EN";
 
 function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => void }) {
   const zajawka = useRef<HTMLVideoElement>(null);
+  // Źródło zajawki ustawiamy dopiero, gdy kafel zbliża się do pola widzenia (`preload="none"`):
+  // sześć nagrań pobieranych od wejścia na stronę to megabajty, których nikt jeszcze nie ogląda.
+  const [kafel, blisko] = useWidocznosc<HTMLElement>({ margines: "200px" });
   // Zajawka w pętli to ruch dłuższy niż pięć sekund — przy ograniczonym ruchu stoi na plakacie.
   const bezRuchu = ograniczonyRuch();
-  useOdtwarzajWWidoku(zajawka, [bezRuchu], bezRuchu);
+  useOdtwarzajWWidoku(zajawka, [bezRuchu, blisko], bezRuchu);
   return (
     // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
     // przycinanie stoi piętro niżej, bo `overflow-hidden` na karcie uciąłby jej cień.
-    <article className="landing-karta group/kafel">
+    <article ref={kafel} className="landing-karta group/kafel">
       <div className="overflow-hidden rounded-[inherit] bg-app">
         <button
           type="button"
@@ -324,7 +327,8 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
           <video
             ref={zajawka}
             className="size-full object-cover transition-transform duration-(--duration-slow) ease-(--easing-standard) group-hover:scale-[1.04]"
-            src={film.zajawka}
+            src={blisko ? film.zajawka : undefined}
+            preload="none"
             poster={film.plakat}
             autoPlay={!bezRuchu}
             muted
