@@ -41,13 +41,16 @@ ProtectProc=invisible
 RestrictSUIDSGID=true
 RestrictRealtime=true
 LockPersonality=true
-RemoveIPC=true
+# Bez RemoveIPC=: to samo konto co PostgreSQL (segmenty pamięci dzielonej bazy) — PostgreSQL ostrzega przed tym wprost.
 SystemCallArchitectures=native
 SystemCallFilter=~@clock @cpu-emulation @module @obsolete @raw-io @reboot @swap
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
-# Zasoby (Z51): API nie liczy — przekroczenie to wyciek; szczyt w działaniu ok. 1,8 GB.
-MemoryHigh=3G
-MemoryMax=4G
+# Zasoby (Z51): samo API zajmuje do ok. 1,8 GB, ale w tej jednostce działają też polecenia terminala
+# modułu Kod (npm, budowanie, skrypty) — stąd więcej niż 4 GB z planu. OOMPolicy=continue: polecenie
+# ponad limit ginie samo (jądro wybiera największy proces), a API i strumienie innych sesji zostają.
+MemoryHigh=6G
+MemoryMax=8G
+OOMPolicy=continue
 ReadWritePaths=@PRODUKCJA_DANE@
 @?PRODUKCJA_LOGI@ReadWritePaths=@PRODUKCJA_LOGI@
 @?PRODUKCJA_UZYTKOWNICY@ReadWritePaths=@PRODUKCJA_UZYTKOWNICY@
