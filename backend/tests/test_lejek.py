@@ -422,6 +422,32 @@ async def test_zapis_zrodla_tylko_po_wlaczeniu_i_tylko_pierwszy(
     )
 
 
+async def test_rownolegly_zapis_zrodla_nie_konczy_sie_bledem(
+    baza: Database, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Dwa sygnały źródła tego samego konta naraz (ponowienie z przeglądarki): drugi przegrywa
+    wyścig o klucz główny i dostaje ``False``, a nie błąd 500 (przegląd P2)."""
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    konto = uuid.uuid4()
+    wlaczone = UstawieniaLejka(zrodlo_wejscia=True)
+    assert await zrodlo.zapisz_zrodlo(baza, konto, {"utm_source": "pierwszy"}, wlaczone)
+    # Okno wyścigu: sprawdzenie nie widzi jeszcze zapisu równoległego wywołania.
+    prawdziwe_get = AsyncSession.get
+    slepe = {"raz": True}
+
+    async def get_w_oknie_wyscigu(self: AsyncSession, model: Any, klucz: Any, **kwargs: Any) -> Any:
+        if model is ZrodloWejscia and slepe.pop("raz", False):
+            return None
+        return await prawdziwe_get(self, model, klucz, **kwargs)
+
+    monkeypatch.setattr(AsyncSession, "get", get_w_oknie_wyscigu)
+    assert not await zrodlo.zapisz_zrodlo(baza, konto, {"utm_source": "drugi"}, wlaczone)
+    async with baza.session() as session:
+        zapis = await session.get(ZrodloWejscia, konto)
+    assert zapis is not None and zapis.utm_source == "pierwszy"
+
+
 def _zrodla(ustawienia: Settings) -> dict[uuid.UUID, str]:
     async def run() -> dict[uuid.UUID, str]:
         database = Database(ustawienia.database_url)
