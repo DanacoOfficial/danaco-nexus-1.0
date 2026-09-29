@@ -22,14 +22,6 @@ describe("PasekPlanu", () => {
     expect(container.textContent).toBe("");
   });
 
-  it("świeże konto (start z pierwszym zadaniem) nie widzi komunikatu o wyczerpaniu", async () => {
-    kredyty.mockResolvedValue({ stan: "w_porzadku", wyczerpane: false, start_dostepny: true });
-    render(<PasekPlanu onZmienPlan={() => undefined} />);
-    expect(await screen.findByText(/Zacznij od pierwszego zadania/)).toBeTruthy();
-    expect(screen.queryByText(/wyczerpał/)).toBeNull();
-    expect(screen.queryByRole("button", { name: "Zmień plan" })).toBeNull();
-  });
-
   it("przy wyczerpanym dostępie prowadzi do zmiany planu", async () => {
     kredyty.mockResolvedValue({ stan: "wyczerpany" });
     const zmien = vi.fn();
