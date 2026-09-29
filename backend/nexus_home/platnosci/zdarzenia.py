@@ -371,7 +371,7 @@ async def _checkout_zakonczony(
     if metadane.get("doladowanie"):
         await _dopisz_doladowanie(database, uzytkownik, obiekt, metadane)
         return
-    # Pakiety kredytów wycofano 28.09.2026 i żadnego nie sprzedano. Sesja z pakietem niczego
+    # Pakietów kredytów nie ma w sprzedaży i żadnego nie sprzedano. Sesja z pakietem niczego
     # nie dopisuje ani nie rusza subskrypcji; ostrzeżenie niesie to, czego trzeba do wyjaśnienia.
     if metadane.get("pakiet"):
         logger.warning(

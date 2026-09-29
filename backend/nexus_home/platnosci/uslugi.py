@@ -284,7 +284,7 @@ MIEJSC_MAX = 20
 def _pozycje_zakupu(pozycja: PlanKatalogu, cena: str, cena_miejsca: str = "") -> list[dict[str, Any]]:
     """Pozycje kasy Stripe. Grupa to opłata za plan i osobno za każde miejsce (użytkownika).
 
-    Cennik z 28.09.2026: Grupa kosztuje tyle co plan Pro plus 49 zł za każdego użytkownika,
+    Według cennika Grupa kosztuje tyle co plan Pro plus 49 zł za każdego użytkownika,
     co najmniej dwóch. ``adjustable_quantity`` pozwala ustalić liczbę miejsc w kasie i zmienić
     ją później w portalu rozliczeniowym; liczbę zapisuje webhook z pozycji miejsc.
     """
@@ -585,7 +585,7 @@ def _miejsca_subskrypcji(dane: dict[str, Any], ceny_miejsc: set[str] | None = No
     """Liczba opłaconych miejsc: ilość w pozycji ceny miejsca (Grupa), inaczej w pierwszej pozycji.
 
     Grupa ma dwie pozycje — opłatę za plan (ilość 1) i miejsca (ilość = liczba użytkowników).
-    Subskrypcje sprzed 28.09.2026 miały jedną pozycję z ceną za osobę, więc bez rozpoznanej
+    Subskrypcje z poprzedniego cennika mają jedną pozycję z ceną za osobę, więc bez rozpoznanej
     pozycji miejsc liczy się pierwsza pozycja. Brak pozycji albo ilość mniejsza od 1 to jedno
     miejsce — nie zgadujemy w górę, bo to byłoby rozdanie miejsc, za które nikt nie zapłacił.
     """
