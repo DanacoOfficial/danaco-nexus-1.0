@@ -7,6 +7,9 @@
 //
 // Członek opłaconej grupy planu nie zmienia: wspólny zakres pracy przedłuża założyciel,
 // więc pasek mówi, kto to zrobi, i nie ma przycisku.
+//
+// Świeże konto nie ma jeszcze przydziału (start przychodzi z pierwszym zadaniem): zamiast
+// „dostęp się wyczerpał” pasek zaprasza do pierwszego zadania.
 
 import { useEffect, useState } from "react";
 import { platnosciApi, zalozycielGrupy, type KredytyInfo, type PlanGrupyInfo } from "./api";
@@ -26,6 +29,7 @@ const OPISY_GRUPY: Record<StanPaska, string> = {
 export function PasekPlanu({ onZmienPlan }: { onZmienPlan: () => void }) {
   const [stan, setStan] = useState<KredytyInfo["stan"] | null>(null);
   const [grupa, setGrupa] = useState<PlanGrupyInfo | null>(null);
+  const [start, setStart] = useState(false);
 
   useEffect(() => {
     let aktualne = true;
@@ -35,6 +39,7 @@ export function PasekPlanu({ onZmienPlan }: { onZmienPlan: () => void }) {
         if (!aktualne) return;
         setStan(dane.stan);
         setGrupa(dane.grupa ?? null);
+        setStart(Boolean(dane.start_dostepny));
       })
       .catch(() => undefined);
     return () => {
@@ -42,6 +47,13 @@ export function PasekPlanu({ onZmienPlan }: { onZmienPlan: () => void }) {
     };
   }, []);
 
+  if (start) {
+    return (
+      <div className="flex flex-nowrap items-center gap-3 border-b border-line/60 bg-raised/70 px-4 py-2 text-sm">
+        <span className="min-w-0 truncate text-muted">Zacznij od pierwszego zadania — dostęp startowy już czeka.</span>
+      </div>
+    );
+  }
   if (!stan || stan === "w_porzadku") return null;
   const barwa = stan === "wyczerpany" ? "text-danger" : "text-warning";
   return (

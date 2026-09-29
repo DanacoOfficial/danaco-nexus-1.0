@@ -166,6 +166,8 @@ export interface KredytyInfo {
   zuzycie: number;
   stan: "w_porzadku" | "konczy_sie" | "wyczerpany";
   wyczerpane: boolean;
+  /** Konto bez żadnego przydziału: dostęp startowy przyjdzie z pierwszym zadaniem. */
+  start_dostepny?: boolean;
   historia: ZdarzenieDostepu[];
   doladowanie: WarunkiDoladowania;
   /** Członek opłaconej grupy: pasek pokazuje wspólny zakres pracy, który przedłuża założyciel. */
