@@ -324,8 +324,8 @@ export function Sidebar(props: Props) {
                     )}
                     {editing !== conversation.id && (
                       <div
-                        className={`absolute right-1 gap-0.5 rounded-md bg-hover pl-2 max-md:hidden ${
-                          active ? "flex" : "hidden group-hover:flex group-focus-within:flex"
+                        className={`absolute right-1 gap-0.5 rounded-md bg-hover pl-2 ${
+                          active ? "hidden md:flex" : "hidden md:group-hover:flex md:group-focus-within:flex"
                         }`}
                       >
                         <button

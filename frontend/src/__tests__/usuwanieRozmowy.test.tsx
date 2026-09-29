@@ -100,7 +100,7 @@ describe("wiersz rozmowy na telefonie", () => {
   it("ikony komputera są schowane na telefonie, a menu na komputerze", () => {
     panel(rozmowa(false), vi.fn());
     const ikony = screen.getByRole("button", { name: "Zmień nazwę" }).parentElement as HTMLElement;
-    expect(ikony.className).toContain("max-md:hidden");
+    expect(ikony.className).toContain("hidden md:");
     const menu = screen.getByRole("button", { name: /^Działania rozmowy/ }).closest("div.absolute") as HTMLElement;
     expect(menu.className).toContain("md:hidden");
   });
