@@ -1,8 +1,11 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { writeLogoSources } from './draw.ts';
 import { generateAssets, installChromiumOverrides, loadSources } from './generate.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+// Sources are drawn from geometry first, so the SVG files can never drift from the rules in draw.ts.
+console.log(`brand: ${writeLogoSources(`${root}src/logo`).length} logo sources drawn`);
 const assets = `${root}assets`;
 const { files } = generateAssets(loadSources(`${root}src/logo`), assets);
 console.log(`brand: ${files.length} assets written to ${assets}`);

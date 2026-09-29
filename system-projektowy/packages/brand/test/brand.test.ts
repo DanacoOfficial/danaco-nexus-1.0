@@ -34,10 +34,10 @@ const read = (path: string) => readFileSync(join(outDir, path));
 describe('logo sources', () => {
   it('ship four directions, each in light, dark and monochrome', () => {
     expect(sources.directions.map((d) => d.name)).toEqual([
-      '1-continuous-n',
-      '2-orbit',
-      '3-converge',
-      '4-prism-one',
+      '1-single-arch',
+      '2-open-orbit',
+      '3-gate',
+      '4-ring',
     ]);
     for (const d of sources.directions) {
       expect([d.light.width, d.dark.width, d.mono.width]).toEqual([512, 512, 512]);
@@ -167,7 +167,7 @@ describe('composition', () => {
     expect(macIcon(icon)).toContain('translate(100 100) scale(1.609375)');
     expect(fileIcon(icon, 'PDF')).toContain('>PDF</text>');
     expect(fileIcon(icon, '')).not.toContain('<text');
-    expect(privateIcon(icon)).toContain('#131b29');
+    expect(privateIcon(icon)).toContain('fill="#1D1B22"');
     expect(tile(icon, 310, 150, 0.6, '#000')).toContain('translate(110 30) scale(0.17578125)');
     expect(centred(icon, 100, 100, '#fff', 50)).toContain('translate(25 25)');
     expect(mockup('x', icon, icon, icon)).toContain('Nexus One — x');

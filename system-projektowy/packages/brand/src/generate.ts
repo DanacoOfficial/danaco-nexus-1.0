@@ -33,7 +33,7 @@ export const imagemagickXpm = (png: Buffer): Buffer =>
 
 export interface Sources {
   appIcon: SvgSource;
-  appIconDark: SvgSource;
+  favicon: SvgSource;
   symbol: SvgSource;
   lockup: SvgSource;
   lockupDark: SvgSource;
@@ -48,7 +48,7 @@ export function loadSources(logoDir: string): Sources {
   ].sort();
   return {
     appIcon: read('app-icon.svg'),
-    appIconDark: read('app-icon-dark.svg'),
+    favicon: read('favicon.svg'),
     symbol: read('symbol.svg'),
     lockup: read('lockup.svg'),
     lockupDark: read('lockup-dark.svg'),
@@ -114,7 +114,7 @@ export function generateAssets(
 
   // Logo files for documentation and marketing.
   write('logo/app-icon.svg', icon);
-  write('logo/app-icon-dark.svg', sources.appIconDark.svg);
+  write('logo/favicon.svg', sources.favicon.svg);
   write('logo/symbol.svg', sources.symbol.svg);
   write('logo/lockup.svg', sources.lockup.svg);
   write('logo/lockup-dark.svg', sources.lockupDark.svg);
@@ -124,10 +124,12 @@ export function generateAssets(
   write('logo/lockup-dark.png', rasterize(sources.lockupDark.svg, lockupWidth, lockupHeight));
 
   // Favicons (portals) — SVG first, ICO and PNG fallbacks, Apple touch icon at 180px.
-  write('favicon/favicon.svg', icon);
-  write('favicon/favicon.ico', buildIco([16, 32, 48].map((s) => png(icon, s))));
+  // Below 24px the Danaco Nexus rules drop the glow, so the small sizes use the flat source.
+  const small = sources.favicon.svg;
+  write('favicon/favicon.svg', small);
+  write('favicon/favicon.ico', buildIco([16, 32, 48].map((s) => png(s < 24 ? small : icon, s))));
   for (const size of [16, 32, 48, 64, 128, 180, 192, 256, 512])
-    write(`favicon/favicon-${size}.png`, png(icon, size));
+    write(`favicon/favicon-${size}.png`, png(size < 24 ? small : icon, size));
 
   // Windows: application and file-type icons, Start menu tiles.
   const winSizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
