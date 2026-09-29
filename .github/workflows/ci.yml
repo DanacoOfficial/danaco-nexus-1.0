@@ -1,0 +1,142 @@
+# Ciągła integracja aplikacji Danaco Nexus (plan naprawy, Z46).
+#
+# Biegnie na runnerach GitHub, nie na ns341156: bez dostępu do sekretów, danych i usług
+# produkcji. Sprawdza to, co da się sprawdzić bez serwera — sekrety w historii, blokadę
+# zależności, skrypty wydań, ruff i pytest (z PostgreSQL w kontenerze), tsc i vitest interfejsu,
+# testy pulpitu i rozszerzenia. Testy, które potrzebują programów serwera (/danaco/programy)
+# albo pakietów marki (marka/, poza gitem), zostają bramce wydań — deploy/wydania/zbuduj.sh
+# uruchamia je na serwerze przed każdym wydaniem.
+#
+# Wymagany zielony przebieg i przegląd przed scaleniem to konwencja (deploy/wydania/README.md,
+# „Przegląd i CI”): ochrona gałęzi w prywatnym repozytorium wymaga płatnego planu GitHub (D25).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Tylko odczyt repozytorium; żaden krok nie publikuje ani nie komentuje.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kontrole:
+    name: Sekrety, blokada Pythona, skrypty wydań
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Cała historia: klucz wpisany „na chwilę” zostaje w niej na zawsze (jak krok bramki).
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks (cała historia)
+        env:
+          GITLEAKS_WERSJA: "8.30.1"
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_WERSJA}/gitleaks_${GITLEAKS_WERSJA}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" detect --no-banner --redact
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      - name: Blokada zależności Pythona zgodna z pyproject.toml
+        working-directory: backend
+        run: uv lock --check
+      - name: shellcheck skryptów wydań
+        run: shellcheck -x deploy/wydania/*.sh extension/buduj.sh
+
+  backend:
+    name: Backend — ruff i pytest (SQLite i PostgreSQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18@sha256:5a5a84b19854a9ffaa54082c166ff4ec27473a361e496e5ea167f298f2da9722
+        env:
+          # Hasło bazy jednorazowego kontenera testów — nie sekret żadnego środowiska.
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: nexus_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Testy trybu PostgreSQL (test_postgres, test_api, test_lejek) biegną tylko z tym adresem.
+      NEXUS_TEST_POSTGRES_URL: postgresql+asyncpg://postgres:ci@localhost:5432/nexus_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+      # Część testów wydań uruchamia node i npm (kontrola dryfu, testy pulpitu przez krok bramki).
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26"
+      - name: Środowisko z blokady backend/uv.lock
+        working-directory: backend
+        run: uv sync --frozen --extra test --python 3.13
+      - name: ruff
+        working-directory: backend
+        run: uv run --frozen --extra test ruff check .
+      - name: pytest
+        working-directory: backend
+        # Testy, które potrzebują programów serwera, piaskownicy (bwrap) albo katalogu
+        # /danaco/programy, pomijają się tu same (requires_program, znacznik `serwer`,
+        # WYMAGAJA_PIASKOWNICY w tests/conftest.py); bramka wydań na serwerze uruchamia je w całości.
+        run: >-
+          uv run --frozen --extra test python -m pytest -q
+          -o faulthandler_timeout=600
+          -m "not serwer"
+          --deselect tests/test_research.py::test_openalex_real_network
+
+  interfejs:
+    name: Interfejs — tsc i vitest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26"
+      - name: Zależności z package-lock.json
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: tsc --noEmit
+        working-directory: frontend
+        run: npx tsc --noEmit
+      - name: vitest
+        working-directory: frontend
+        # Bez haka `pretest` (zasoby.py i narzedzia.py potrzebują pakietów marki i .venv serwera):
+        # katalog narzędzi jest zatwierdzony, a bramka wydań sprawdza, że odpowiada kodowi (Z45).
+        # Dwa pliki czytają ekran ładowania i nagrania z pakietów marki — biegną w bramce wydań.
+        run: >-
+          npx vitest run
+          --exclude src/__tests__/otwarcie.test.tsx
+          --exclude src/ruch/__tests__/nagranie-startu.test.tsx
+
+  klienci:
+    name: Pulpit i rozszerzenie
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "26"
+      - name: Testy pulpitu i rozszerzenia (ten sam krok co w bramce wydań)
+        run: bash deploy/wydania/testy-klientow.sh desktop extension
