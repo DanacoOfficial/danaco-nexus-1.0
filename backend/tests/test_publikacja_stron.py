@@ -189,9 +189,11 @@ async def test_wygasniecie_planu_wycofuje_publikacje_po_karencji(
     # W limicie planu nic się nie dzieje.
     assert await publikacja.wycofaj_ponad_limit(settings, database, t0) == {}
 
-    # Niższy plan: najstarsza strona zostaje, nowsza dostaje datę wycofania i nadal działa.
+    # Niższy plan: najstarsza strona zostaje, nowsza dostaje datę wycofania i nadal działa;
+    # właściciel dostaje jedną wiadomość o terminie (szablon strony-wycofanie).
     await zmien_subskrypcje(database, owner, "osobisty", "aktywna")
-    assert await publikacja.wycofaj_ponad_limit(settings, database, t0) == {"zapowiedziane": 1}
+    zapowiedz = await publikacja.wycofaj_ponad_limit(settings, database, t0)
+    assert zapowiedz == {"zapowiedziane": 1, "wiadomosci": 1}
     assert store.meta("nowsza")["wycofanie_po"] == (t0 + karencja).isoformat(timespec="seconds")
     assert store.meta("starsza").get("wycofanie_po") is None and store.meta("nowsza")["published_at"]
 
@@ -203,7 +205,9 @@ async def test_wygasniecie_planu_wycofuje_publikacje_po_karencji(
     # Plan wygasa: obie publikacje ponad limit (0); przed końcem karencji nadal widoczne.
     await zmien_subskrypcje(database, owner, "pro", "anulowana")
     t1 = t0 + timedelta(days=2)
-    assert await publikacja.wycofaj_ponad_limit(settings, database, t1) == {"zapowiedziane": 2}
+    zapowiedz = await publikacja.wycofaj_ponad_limit(settings, database, t1)
+    assert zapowiedz == {"zapowiedziane": 2, "wiadomosci": 1}
+    await _wiadomosc_bez_planu_nie_podaje_nazwy_planu(settings, database, owner, t1 + karencja)
     przed_terminem = t1 + karencja - timedelta(seconds=1)
     assert await publikacja.wycofaj_ponad_limit(settings, database, przed_terminem) == {}
     assert store.published_dir("starsza").is_dir()
@@ -217,45 +221,99 @@ async def test_wygasniecie_planu_wycofuje_publikacje_po_karencji(
     assert store.read_text("starsza", "index.html") == "<h1>starsza</h1>"
 
 
+async def _wiadomosc_bez_planu_nie_podaje_nazwy_planu(
+    settings: Settings, database: Database, owner: uuid.UUID, termin: datetime
+) -> None:
+    """Konto bez opłaconego planu ma limit 0 i limity planu domyślnego (nazwa „Osobisty”) —
+    wiadomość o wycofaniu nie może przypisać limitu planowi, którego konto nie ma."""
+    from sqlalchemy import select
+
+    from nexus.models.korespondencja import WiadomoscWKolejce
+    from nexus.portal import korespondencja
+    from nexus.portal.ustawienia import portal_settings
+
+    klucz = f"{publikacja.KOD_WYCOFANIA}:{owner}:{termin.date().isoformat()}"
+    async with database.session() as session:
+        wiersz = await session.scalar(select(WiadomoscWKolejce).where(WiadomoscWKolejce.klucz == klucz))
+    assert wiersz is not None
+    assert (wiersz.zmienne["limit"], wiersz.zmienne["plan"]) == (0, "Osobisty")
+    wiadomosc = korespondencja.zbuduj(wiersz.kod, portal_settings(settings), **wiersz.zmienne)
+    assert "Osobisty" not in wiadomosc.tekst and "Osobisty" not in wiadomosc.html
+    assert "Obecny zakres konta nie obejmuje publikacji stron" in wiadomosc.tekst
+    assert "Wybierz plan:" in wiadomosc.tekst
+
+
 async def test_zapowiedz_wycofania_idzie_do_kolejki_poczty(
     bramka: None, settings: Settings, database: Database, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Wiadomość o wycofaniu idzie przez kolejkę dokładnie ze zmiennymi, których żąda szablon."""
-    from nexus.portal import kolejka_poczty, korespondencja
+    """Wiadomość o wycofaniu idzie przez kolejkę ze wszystkimi zmiennymi, które przekazuje kod —
+    szablon żąda dokładnie ich — i wychodzi z procesu roboczego złożona z szablonu."""
+    from sqlalchemy import select
 
-    owner = await konto_portalu(database, plan="osobisty", status="aktywna", email="ola@example.com")
+    from nexus.models.korespondencja import STAN_WYSLANA, WiadomoscWKolejce
+    from nexus.portal import kolejka_poczty, korespondencja, poczta_portalu
+
+    monkeypatch.delenv("NEXUS_PORTAL_PUBLIC_URL", raising=False)
+    owner = await konto_portalu(
+        database, plan="osobisty", status="aktywna", email="ola@example.com", nazwa="Ola"
+    )
     for adres in ("jeden", "dwa"):
         _strona(settings, owner, adres).publish(adres)
-    wiadomosci: list[tuple[Any, ...]] = []
+    przekazane: list[set[str]] = []
+    zmienne_szablonu = publikacja._zmienne
 
-    async def zakolejkuj(
-        _baza: Database, kod: str, odbiorca: str, zmienne: dict[str, Any], klucz: str, konto: uuid.UUID
-    ) -> bool:
-        wiadomosci.append((kod, odbiorca, zmienne, klucz, konto))
-        return True
+    def szpieg(dostepne: dict[str, Any]) -> dict[str, Any] | None:
+        przekazane.append(set(dostepne))
+        return zmienne_szablonu(dostepne)
 
-    monkeypatch.setattr(kolejka_poczty, "zakolejkuj", zakolejkuj)
-    # Bez szablonu (dziś) zapowiedź jest tylko w module Strony.
-    assert publikacja.KOD_WYCOFANIA not in korespondencja.metadane()
+    monkeypatch.setattr(publikacja, "_zmienne", szpieg)
+
+    async def kolejka() -> list[WiadomoscWKolejce]:
+        async with database.session() as session:
+            return list((await session.scalars(select(WiadomoscWKolejce))).all())
+
+    # Bez szablonu zapowiedź zostaje tylko w module Strony, a kolejka jest pusta.
+    metadane = korespondencja.metadane()
+    bez_szablonu = {kod: opis for kod, opis in metadane.items() if kod != publikacja.KOD_WYCOFANIA}
+    monkeypatch.setattr(korespondencja, "metadane", lambda: bez_szablonu)
     t0 = datetime(2026, 9, 29, 12, tzinfo=UTC)
     assert await publikacja.wycofaj_ponad_limit(settings, database, t0) == {"zapowiedziane": 1}
-    assert wiadomosci == []
+    assert await kolejka() == []
 
-    szablon = {"zmienne": {nazwa: {} for nazwa in ("email", "imie", "strony", "kiedy", "link_stron")}}
-    metadane = korespondencja.metadane()
-    monkeypatch.setattr(korespondencja, "metadane", lambda: {**metadane, publikacja.KOD_WYCOFANIA: szablon})
+    monkeypatch.setattr(korespondencja, "metadane", lambda: metadane)
     await zmien_subskrypcje(database, owner, "pro", "aktywna")
     await publikacja.wycofaj_ponad_limit(settings, database, t0)
     await zmien_subskrypcje(database, owner, "osobisty", "aktywna")
     wynik = await publikacja.wycofaj_ponad_limit(settings, database, t0)
     assert wynik == {"zapowiedziane": 1, "wiadomosci": 1}
 
-    [(kod, odbiorca, zmienne, klucz, konto)] = wiadomosci
-    assert (kod, odbiorca, konto) == (publikacja.KOD_WYCOFANIA, "ola@example.com", owner)
-    assert set(zmienne) == {"email", "imie", "strony", "kiedy", "link_stron"}
-    assert zmienne["strony"] == "/s/jeden/" or zmienne["strony"] == "/s/dwa/"
+    [wiersz] = await kolejka()
+    assert (wiersz.kod, wiersz.odbiorca, wiersz.konto) == (publikacja.KOD_WYCOFANIA, "ola@example.com", owner)
+    assert wiersz.klucz.startswith(f"{publikacja.KOD_WYCOFANIA}:{owner}:")
+    # Szablon żąda dokładnie tych zmiennych, które przekazuje kod: żadna nie ginie po drodze.
+    assert set(wiersz.zmienne) == przekazane[-1] == set(metadane[publikacja.KOD_WYCOFANIA]["zmienne"])
+    zmienne = dict(wiersz.zmienne)
+    assert zmienne["strony"] in ("/s/jeden/", "/s/dwa/")
+    assert (zmienne["plan"], zmienne["limit"], zmienne["imie"]) == ("Osobisty", 1, "Ola")
     assert zmienne["link_stron"].endswith("/m/strony")
-    assert klucz.startswith(f"{publikacja.KOD_WYCOFANIA}:{owner}:")
+
+    wyslane: list[tuple[str, Any]] = []
+
+    class Nadawca:
+        def wyslij(self, odbiorca: str, wiadomosc: Any) -> None:
+            wyslane.append((odbiorca, wiadomosc))
+
+    monkeypatch.setattr(poczta_portalu, "nadawca", lambda *_: Nadawca())
+    assert await kolejka_poczty.wyslij_oczekujace(settings, database) == {STAN_WYSLANA: 1}
+    [(odbiorca, wiadomosc)] = wyslane
+    termin = zmienne["kiedy"].replace(" ", " ")
+    assert odbiorca == "ola@example.com"
+    assert wiadomosc.temat == f"Wycofanie publikacji stron {termin}"
+    tekst = " ".join(wiadomosc.tekst.split())
+    assert "Dzień dobry, Ola." in tekst
+    assert "Plan Osobisty pozwala opublikować naraz 1 stronę, a na koncie jest więcej" in tekst
+    assert f"Strony do wycofania: {zmienne['strony']}" in tekst
+    assert f"Termin wycofania: {termin}" in tekst
 
 
 def test_wycofanie_wylaczone_poza_produkcja(monkeypatch: pytest.MonkeyPatch, tmp_path: Any) -> None:

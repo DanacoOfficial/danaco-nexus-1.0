@@ -26,6 +26,7 @@ from system import (
     odsylacz_dalej,
     odsylacz_zapasowy,
     pasek,
+    pole_tekstu,
     powitanie,
     prawne,
     przycisk,
@@ -1172,6 +1173,139 @@ W.append(Wiadomosc(
             "Doprecyzowanie przelicznika przy przedłużeniu dostępu kwotą.",
         ]),
         link_dokumentu=("adres dokumentu", "https://danaco-nexus.pl/portal/regulamin"),
+    ),
+))
+
+# ============================================================================================
+# Strony
+# ============================================================================================
+
+# Liczba stron w bierniku, jak ``publikacja._liczba_stron`` w komunikacie odmowy publikacji:
+# „1 stronę”, „3 strony”, „5 stron”, „12 stron”, „22 strony”.
+LICZBA_STRON = (
+    "{% if limit == 1 %}1" + NBSP + "stronę"
+    + "{% elif limit % 10 in [2, 3, 4] and limit % 100 not in [12, 13, 14] %}{{ limit }}" + NBSP + "strony"
+    + "{% else %}{{ limit }}" + NBSP + "stron{% endif %}"
+)
+
+W.append(Wiadomosc(
+    kod="strony-wycofanie",
+    kategoria="Strony",
+    nazwa="Zapowiedź wycofania publikacji stron ponad limit planu",
+    zdarzenie="Pętla produkcyjna procesu roboczego (NEXUS_PETLE_PRODUKCYJNE=1, bramka NEXUS_STRONY_LIMITY) po wygaśnięciu albo zmianie planu na niższy: strony ponad limit dostają termin wycofania po karencji NEXUS_STRONY_KARENCJA_DNI (domyślnie 14 dni). Wiadomość raz na termin, z adresami stron, które termin dostały w tym kroku (platnosci.publikacja.wycofaj_ponad_limit).",
+    odbiorca="Adres konta właściciela stron (powiadomienia.odbiorca: bez właściciela instalacji, kont próbnych i nieaktywnych).",
+    cel="Uprzedzić przed wycofaniem publikacji i powiedzieć, jak je zatrzymać.",
+    bezpieczenstwo="Bez odsyłaczy zmieniających stan jednym kliknięciem — tylko moduły Twój plan i Strony po zalogowaniu.",
+    prawne_uwagi="Wiadomość usługowa o zakresie usługi wynikającym z planu; bez treści handlowych. Nazwa planu pada tylko przy limicie większym od zera: konto bez opłaconego planu ma limity planu domyślnego (uprawnienia.limity_planu), więc nazwa planu byłaby tam nieprawdziwa.",
+    temat="Wycofanie publikacji stron {{ kiedy }}",
+    preheader="Do tego dnia strony działają bez zmian. Jak zachować publikację — w środku wiadomości.",
+    powod="publikacja stron na koncie w Danaco Nexus przypisanym do tego adresu wykracza poza obecny zakres konta",
+    bloki=[
+        nadtytul("Strony"),
+        tytul("Publikacja części stron zostanie wycofana"),
+        powitanie(),
+        # Warunek w akapicie, nie blokiem ``jesli``: wersja tekstowa nie dostaje wtedy podwójnych pustych wierszy.
+        akapit("{% if limit %}Plan {{ plan }} pozwala opublikować naraz " + LICZBA_STRON + ", a na koncie jest więcej opublikowanych stron. Pierwszeństwo mają strony założone najwcześniej — publikacja pozostałych zostanie wycofana **{{ kiedy }}**."
+               "{% else %}Obecny zakres konta nie obejmuje publikacji stron, dlatego publikacja stron wymienionych niżej zostanie wycofana **{{ kiedy }}**.{% endif %}"),
+        szczegoly("", [("Strony do wycofania", "{{ strony }}"), ("Termin wycofania", "{{ kiedy }}")]),
+        akapit("Do tego dnia strony działają bez zmian. Potem przestaną być dostępne pod swoimi adresami, a szkice i wersje zostaną w module Strony — opublikujesz je ponownie, gdy plan na to pozwoli."),
+        akapit("Publikację zachowasz, jeśli przed {{ kiedy }} {% if limit %}przejdziesz na wyższy plan albo wycofasz publikację innej strony — miejsce w limicie zajmie wtedy najstarsza ze stron czekających na wycofanie."
+               "{% else %}wybierzesz plan, który ją obejmuje.{% endif %}"),
+        jesli("limit",
+              przycisk("Zmień plan", "{{ link_planu }}"),
+              inaczej=[przycisk("Wybierz plan", "{{ link_planu }}")]),
+        odsylacz_dalej("Otwórz moduł Strony", "{{ link_stron }}", odstep=18),
+    ],
+    zmienne=_p(
+        imie=("imię z profilu (puste = bez imienia)", "Anna"),
+        email=("adres konta właściciela stron", EMAIL),
+        plan=("Limity.nazwa_planu; konto bez opłaconego planu dostaje nazwę planu domyślnego — tekst używa jej tylko przy limicie większym od zera", "Osobisty"),
+        limit=("ile stron plan pozwala mieć opublikowanych naraz (NEXUS_STRONY_LIMITY); 0 = zakres bez publikacji", 1),
+        strony=("adresy stron z terminem wycofania ustawionym w tym kroku, po przecinku: /s/{adres}/", "/s/oferta-lato/, /s/zapisy-na-kurs/"),
+        kiedy=("termin wycofania: chwila zapowiedzi + NEXUS_STRONY_KARENCJA_DNI (data, czas polski)", "13" + NBSP + "października 2026"),
+        link_stron=("moduł Strony w aplikacji: {adres_portalu}/m/strony", "https://danaco-nexus.pl/m/strony"),
+    ),
+))
+
+# ============================================================================================
+# Kontakt
+# ============================================================================================
+
+W.append(Wiadomosc(
+    kod="kontakt-zespol",
+    kategoria="Kontakt",
+    nazwa="Zgłoszenie z formularza kontaktowego — powiadomienie zespołu",
+    zdarzenie="Zgłoszenie z formularza kontaktowego portalu (POST /api/portal/kontakt), po zapisie w bazie (portal.zgloszenia.po_zgloszeniu).",
+    odbiorca="Adres zespołu: NEXUS_PORTAL_KONTAKT_ZESPOL, pusty = adres pomocy (z NEXUS_PORTAL_MAIL_REPLY_TO, domyślnie support@danaco-nexus.pl).",
+    cel="Powiadomić zespół o zgłoszeniu i pozwolić odpisać nadawcy wprost z programu pocztowego.",
+    bezpieczenstwo="Formularz jest publiczny: imię, adres i treść wpisał nadawca, a adresu nikt nie potwierdzał — wiadomość to mówi. Wartości wchodzą do szablonu jako dane (w HTML z ucieczką), treść idzie wyłącznie do zespołu, nie do dziennika. Reply-To tej jednej wiadomości to adres nadawcy (kolejka_poczty.ZMIENNA_ODPOWIEDZ_DO).",
+    prawne_uwagi="Wiadomość wewnętrzna. Dane z formularza przetwarzane do obsługi zapytania — polityka prywatności (art. 6 ust. 1 lit. f RODO).",
+    temat="{% if temat_zgloszenia %}Zgłoszenie: {{ temat_zgloszenia }}{% else %}Zgłoszenie z formularza kontaktowego{% endif %}",
+    preheader="{{ nadawca_imie }}, {{ kiedy }}. Odpowiedź na tę wiadomość trafi wprost do nadawcy.",
+    powod="ten adres przyjmuje zgłoszenia z formularza kontaktowego Danaco Nexus",
+    dopisek="To powiadomienie wewnętrzne, nie reklama — przychodzi po każdym zgłoszeniu z formularza.",
+    bloki=[
+        nadtytul("Formularz kontaktowy"),
+        tytul("Nowe zgłoszenie z formularza"),
+        powitanie(),
+        akapit("Przez formularz kontaktowy na stronie Danaco Nexus wpłynęło zgłoszenie. Odpisz na tę wiadomość — odpowiedź trafi wprost do nadawcy."),
+        szczegoly("Zgłoszenie", [
+            ("Od", "{{ nadawca_imie }}"),
+            ("Adres zwrotny", "[{{ nadawca_email }}](mailto:{{ nadawca_email }})"),
+            ("Temat", "{{ temat_zgloszenia }}"),
+            ("Wpłynęło", "{{ kiedy }}"),
+        ], warunki={2: "temat_zgloszenia"}),
+        pole_tekstu("tresc_zgloszenia", "Treść"),
+        przycisk("Otwórz panel administratora", "{{ link_panelu }}"),
+        notka("W panelu, w części „Wiadomości z formularza kontaktowego”, zaznacz przy zgłoszeniu „Odpowiedziano” i wybierz kategorię — z tych znaczników liczy się czas pierwszej odpowiedzi."),
+        notka("Formularz jest publiczny: imię, adres i treść wpisał nadawca, a adresu nikt nie potwierdzał.", odstep=10),
+    ],
+    zmienne=_p(
+        imie=("zawsze puste: wiadomość idzie do zespołu, nie do osoby z profilu", ""),
+        email=("adres zespołu (odbiorca): NEXUS_PORTAL_KONTAKT_ZESPOL albo adres pomocy", "support@danaco-nexus.pl"),
+        nadawca_imie=("imię i nazwisko z formularza (2–120 znaków, wpisane przez nadawcę)", "Anna Kowalska"),
+        nadawca_email=("adres zwrotny z formularza (poprawny zapis, niepotwierdzony); także Reply-To wiadomości", EMAIL),
+        temat_zgloszenia=("temat z formularza (opcjonalny, do 200 znaków; pusty = bez wiersza, temat wiadomości ogólny)", "Plan dla biura rachunkowego"),
+        tresc_zgloszenia=("treść zapytania (10–5000 znaków) z podziałem na wiersze jak w formularzu", (
+            "Dzień dobry,\n\nprowadzę biuro rachunkowe z pięcioma osobami. Czy plan Grupa wystarczy do "
+            "przepisywania skanów faktur i wyciągów, około 300 stron miesięcznie?\n\nPozdrawiam\nAnna Kowalska"
+        )),
+        kiedy=("data i godzina zgłoszenia (czas polski)", "29" + NBSP + "września 2026, 10:15"),
+        link_panelu=("panel administratora: {adres_portalu}/portal/admin", "https://danaco-nexus.pl/portal/admin"),
+    ),
+))
+
+W.append(Wiadomosc(
+    kod="kontakt-potwierdzenie",
+    kategoria="Kontakt",
+    nazwa="Potwierdzenie przyjęcia wiadomości z formularza kontaktowego",
+    zdarzenie="Zgłoszenie z formularza kontaktowego portalu, po zapisie w bazie (portal.zgloszenia.po_zgloszeniu).",
+    odbiorca="Adres wpisany w formularzu (osoba nie musi mieć konta).",
+    cel="Potwierdzić, że wiadomość dotarła, i powiedzieć, kiedy i dokąd przyjdzie odpowiedź.",
+    bezpieczenstwo="Formularz jest publiczny, więc potwierdzenie nie powtarza niczego, co wpisał nadawca (imienia, tematu, treści) — inaczej byłoby drogą do wysyłania cudzych treści z adresu Nexusa pod dowolny adres. Tempo zgłoszeń ogranicza NEXUS_PORTAL_KONTAKT_PROBY_15MIN.",
+    prawne_uwagi="Wiadomość do osoby bez konta: jedna, na jej żądanie; bez treści handlowych. Czas odpowiedzi pada tylko wtedy, gdy ustawiono NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI; „w dni robocze” i odbiór wiadomości z weekendu w poniedziałek — jak na stronie Kontakt portalu.",
+    temat="Wiadomość do Danaco Nexus przyjęta",
+    preheader="Odpowiedź przyjdzie na ten adres w dni robocze.{% if czas_odpowiedzi %} Czas odpowiedzi: {{ czas_odpowiedzi }}.{% endif %}",
+    powod="ten adres wpisano w formularzu kontaktowym na stronie Danaco Nexus",
+    dopisek="To jednorazowe potwierdzenie, nie reklama — adres z formularza nie trafi do żadnej wysyłki reklamowej.",
+    bloki=[
+        nadtytul("Kontakt"),
+        tytul("Wiadomość przyjęta"),
+        powitanie(),
+        akapit("Wiadomość z formularza kontaktowego Danaco Nexus dotarła do zespołu. Odpowiedź przyjdzie na ten adres w dni robocze; wiadomość z weekendu zespół odbiera w poniedziałek."),
+        szczegoly("", [
+            ("Wysłana", "{{ kiedy }}"),
+            ("Adres odpowiedzi", "{{ email }}"),
+            ("Czas odpowiedzi", "{{ czas_odpowiedzi }}"),
+        ], warunki={2: "czas_odpowiedzi"}),
+        notka(f"Chcesz coś dopisać? Napisz na {POMOC}."),
+        ramka("neutralna", "Nie piszesz do Danaco Nexus?", f"Ktoś mógł wpisać ten adres w formularzu. Zignoruj tę wiadomość albo napisz na {POMOC}."),
+    ],
+    zmienne=_p(
+        imie=("zawsze puste: potwierdzenie nie powtarza niczego, co wpisał nadawca", ""),
+        email=("adres z formularza (odbiorca)", EMAIL),
+        kiedy=("data i godzina zgłoszenia (czas polski)", "29" + NBSP + "września 2026, 10:15"),
+        czas_odpowiedzi=("NEXUS_PORTAL_KONTAKT_CZAS_ODPOWIEDZI — fraza w mianowniku, np. „1 dzień roboczy”; pusty = bez wiersza i bez obietnicy terminu", ""),
     ),
 ))
 

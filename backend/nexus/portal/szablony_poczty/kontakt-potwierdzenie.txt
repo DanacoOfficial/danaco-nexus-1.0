@@ -1,0 +1,25 @@
+Wiadomość przyjęta
+
+Dzień dobry{% if imie %}, {{ imie }}{% endif %}.
+
+Wiadomość z formularza kontaktowego Danaco Nexus dotarła do zespołu. Odpowiedź przyjdzie na ten adres w dni robocze; wiadomość z weekendu zespół odbiera w poniedziałek.
+
+  Wysłana:           {{ kiedy }}
+  Adres odpowiedzi:  {{ email }}
+{% if czas_odpowiedzi %}  Czas odpowiedzi:   {{ czas_odpowiedzi }}
+{% endif %}
+
+Chcesz coś dopisać? Napisz na {{ email_pomocy }}.
+
+Nie piszesz do Danaco Nexus?
+Ktoś mógł wpisać ten adres w formularzu. Zignoruj tę wiadomość albo napisz na {{ email_pomocy }}.
+
+-- 
+Danaco Nexus · Twoja AI. Pod Twoim dachem.
+Ta wiadomość trafiła na adres {{ email }}, bo ten adres wpisano w formularzu kontaktowym na stronie Danaco Nexus. To jednorazowe potwierdzenie, nie reklama — adres z formularza nie trafi do żadnej wysyłki reklamowej.
+Pomoc: {{ email_pomocy }}
+Regulamin: {{ link_regulaminu }}
+Polityka prywatności: {{ link_prywatnosci }}
+{{ firma_nazwa }}{% if firma_adres %}, {{ firma_adres }}{% endif %}
+{% if firma_rejestr %}{{ firma_rejestr }}
+{% endif %}
