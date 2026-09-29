@@ -382,7 +382,8 @@ def test_oddzielony_przedsionek_nie_siega_katalogow_produkcji(tmp_path: Path) ->
     }
     postgres = jednostki["danaco-nexus-postgres.service"]
     assert f"unix_socket_directories={PRODUKCJA}/dane/run,/run/danaco-nexus-gniazda" in postgres
-    assert "/run/danaco-nexus-gniazda" in _zapis(postgres)
+    # Z „-”: brak katalogu gniazd przedsionka nie może zatrzymać bazy produkcji.
+    assert "-/run/danaco-nexus-gniazda" in _zapis(postgres)
     valkey = jednostki["danaco-nexus-valkey-przedsionek.service"]
     assert f"--unixsocket {PRZEDSIONEK}/dane/run/valkey.sock" in valkey
     assert "WantedBy=danaco-nexus-przedsionek.service" in valkey.splitlines()
