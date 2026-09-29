@@ -13,12 +13,22 @@ Repozytorium `nexus-account` (Nexus One) nie istnieje. System kont Danaco Nexus
 nie ma JWKS, WebAuthn ani przepływów OAuth. Zlecenie wymaga jednego konta w ekosystemie.
 
 Fakty ze źródeł Stalwarta 0.16.24 (`crates/common/src/auth/authentication.rs`,
-`crates/directory/src/backend/oidc/lookup.rs`):
-1. katalog zewnętrzny przypisuje się **per domena**;
-2. hasła aplikacji są sprawdzane **przed** katalogiem zewnętrznym (działają dla kont zsynchronizowanych);
-3. katalog OIDC przyjmuje wyłącznie poświadczenia `Bearer`; JWT jest weryfikowany kluczami z JWKS
-   (algorytmy HMAC odrzucone), z wymaganym `aud` i zakresami; konto jest synchronizowane do
-   rejestru lokalnego przy pierwszym logowaniu (`synchronize_account`).
+`crates/directory/src/backend/oidc/{lookup,config}.rs`), potwierdzone testem
+`nexus-mail-server/tests/integration/oidc-directory.test.ts`:
+1. przypisanie katalogu **per domena** (`Domain.directoryId`) działa wyłącznie w wydaniu Enterprise
+   (fragment `LicenseRef-SEL`); w AGPL obowiązuje **jeden katalog domyślny** `Authentication.directoryId`
+   dla wszystkich logowań;
+2. klucze API (`api_…`) i hasła aplikacji (`app_…`) są weryfikowane **przed** katalogiem — działają przy
+   katalogu OIDC;
+3. katalog OIDC przyjmuje wyłącznie `Bearer`; JWT weryfikowany kluczami z JWKS (HMAC odrzucone), wydawca
+   musi być zgodny co do znaku, `aud` wymagane, zakresy z roszczenia `scope` (napis lub tablica), tolerancja
+   zegara 60 s; logowanie hasłem (Basic) przy katalogu OIDC jest odrzucane;
+4. nieznany `kid` powoduje ponowne pobranie JWKS dopiero, gdy pamięć kluczy ma ≥ 300 s — nowy klucz musi być
+   opublikowany w JWKS co najmniej 5 minut przed pierwszym podpisem;
+5. dokument discovery pobierany jest przy budowie katalogu (start i `ReloadSettings`) z ponawianiem —
+   dostawca kont musi być osiągalny przed Stalwartem;
+6. konto założone przez płaszczyznę sterowania przed pierwszym logowaniem przyjmuje pocztę, a token
+   z jego adresem mapuje się na to samo konto (bez duplikatu, z zachowaną quota).
 
 ## Rozważone warianty
 
@@ -37,11 +47,18 @@ bez implicit i password grant), tokeny dostępu JWT podpisane asymetrycznie (ES2
 JWKS), refresh token z rotacją i wykrywaniem ponownego użycia, MFA (TOTP, passkeys), SAML 2.0
 i OIDC jako federacja wejściowa dla organizacji.
 
-Stalwart: dla domen zarządzanych przez Nexus (`danaco-nexus.pl`, domeny systemowe, domeny klientów)
-katalog `x:Directory` typu `Oidc` z `issuerUrl` = issuer kont, `claimUsername` = `email`,
-`requireAudience` = `nexus-mail`, `requireScopes` = `mail`. Klienci Nexus wysyłają do JMAP, CalDAV
-i CardDAV token dostępu jako `Bearer`. Klienci zewnętrzni IMAP/SMTP/POP3 używają haseł aplikacji
-(zakładanych przez płaszczyznę sterowania) albo OAUTHBEARER.
+Stalwart: **katalog domyślny** `x:Directory` typu `Oidc` (`Authentication.directoryId`) z `issuerUrl`
+= issuer kont, `claimUsername` = `email`, `requireAudience` = `nexus-mail`, `requireScopes` = `mail`.
+- Klienci Nexus wysyłają do JMAP, CalDAV i CardDAV token dostępu jako `Bearer`.
+- Klienci zewnętrzni IMAP/SMTP/POP3/CalDAV używają haseł aplikacji zakładanych w imieniu użytkownika
+  jego tokenem (Account Center, webmail) albo OAUTHBEARER/XOAUTH2 z tokenem Nexus Accounts.
+- Płaszczyzna sterowania uwierzytelnia się kluczem API konta administracyjnego (zakładanym przy bootstrapie
+  w trybie recovery, przechowywanym w menedżerze sekretów).
+- Konta systemowe (`postmaster`, `abuse`, `dmarc`, `tlsrpt`) nie mają haseł — obsługują je osoby przez
+  skrzynki współdzielone i uprawnienia.
+- Kolejność startu: `nexus-mail-accounts` (zdrowy) → Stalwart.
+- Rotacja kluczy podpisu kont: nowy klucz publikowany w JWKS 24 h przed użyciem, stary pozostaje 24 h po
+  wycofaniu (≫ 300 s okna odświeżania Stalwarta i czasu życia tokenu).
 
 Danaco Nexus (FastAPI) przechodzi na logowanie przez OIDC w osobnym, późniejszym kroku
 (poza zakresem zlecenia; instrukcja w dokumentacji integracji).
@@ -49,9 +66,9 @@ Danaco Nexus (FastAPI) przechodzi na logowanie przez OIDC w osobnym, późniejsz
 ## Konsekwencje
 
 - Skrzynka powstaje w rejestrze Stalwarta przed pierwszym logowaniem (provisioning `x:Account`
-  przez płaszczyznę sterowania) — współdziałanie provisioningu z katalogiem OIDC jest weryfikowane
-  testem integracyjnym F4; jeśli Stalwart odrzuca konta lokalne w domenie z katalogiem
-  zewnętrznym, provisioning przechodzi na wyzwolenie synchronizacji (pierwsze żądanie z tokenem
-  usługowym `impersonation`) — decyzja zostanie uzupełniona wynikiem testu.
+  przez płaszczyznę sterowania) — potwierdzone testem kontraktu.
+- Jeden dostawca tożsamości dla całego serwera: domeny klientów z własnym IdP (SSO organizacji) są
+  obsługiwane federacją w `nexus-mail-accounts` (OIDC/SAML wejściowe), nie katalogami Stalwarta.
+- Hasło konta Nexus nigdy nie trafia do Stalwarta; IMAP bez OAuth wymaga hasła aplikacji.
 - Tokeny dostępu są krótkie (5 min) — Stalwart buforuje klucze JWKS, nie tokeny; unieważnienie
   sesji działa w ciągu czasu życia tokenu.
