@@ -17,10 +17,11 @@ Pełne zapisy: `docs/adr/`. Każdy zapis zawiera kontekst, tabelę porównania w
 | [0011](docs/adr/0011-szyfrowanie.md) | Szyfrowanie at rest na wszystkich magazynach, E2E OpenPGP i S/MIME po stronie klienta, wyszukiwanie i asystent dla E2E wyłącznie lokalnie. |
 | [0012](docs/adr/0012-nazwa-asystenta.md) | W kodzie asystent nazywa się `assistant`; „Copilot” istnieje tylko jako tekst i18n. |
 | [0013](docs/adr/0013-logo.md) | Logo Nexus Mail: superelipsa i gradient Danaco Nexus z glifem „m” z dwóch łuków Nexusa. |
+| [0014](docs/adr/0014-tokeny.md) | Tokeny W3C DTCG budowane Style Dictionary do CSS, TS i RN; kontrast WCAG AA testowany dla 4 motywów. |
 | [0015](docs/adr/0015-notatki.md) | Notatki to pliki HTML w drzewie JMAP FileNode pod katalogiem `Notes`. |
 | [0016](docs/adr/0016-kontenery-docker.md) | Docker Engine na hoście z danymi na `/danaco` i publikacją portów tylko na 127.0.0.1. |
 | [0017](docs/adr/0017-kontrakty-api.md) | OpenAPI 3.1 generowane z NestJS, klienci TS generowani `openapi-typescript`, błędy RFC 9457. |
 | [0018](docs/adr/0018-testy.md) | Vitest z progiem 95%, Testcontainers, Playwright, WebdriverIO+tauri-driver, Maestro, k6. |
 | [0019](docs/adr/0019-slad-wiadomosci-i-organizacje.md) | Message trace, organizacje i legal hold w płaszczyźnie sterowania na podstawie webhooków Stalwarta. |
 
-Zarezerwowane dla faz: 0014 (budowa tokenów, F3), 0020 (renderowanie HTML maili, F7).
+Zarezerwowane dla faz: 0020 (renderowanie HTML maili, F7).
