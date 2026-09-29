@@ -3,6 +3,7 @@
 
   programy                  działy i liczba programów w każdym
   programy <fraza>          programy, których nazwa, opis albo „kiedy używać” zawiera frazę
+                            (albo wszystkie jej słowa: programy zamiana pdf)
   programy -d <dział>       programy jednego działu (kod, web, tresci, seo, grafika, testy,
                             bezpieczenstwo, dane, devops, inne)
   programy -p <nazwa>       pełny wpis: ścieżka, do czego, kiedy używać, wywołanie, instrukcja (skill)
@@ -12,6 +13,7 @@ Programy są w PATH (blok „programy serwera danaco” w ~/.profile), więc uru
 nazwie. Nie instaluj własnych odpowiedników — najpierw `programy <temat>`.
 """
 
+import difflib
 import glob
 import json
 import os
@@ -86,22 +88,36 @@ def kiedy(wpis):
 
 
 def szukaj(wszystkie, fraza):
-    klucz = bez_ogonkow(fraza.strip())
+    """Najpierw cała fraza w nazwie, opisie i „kiedy używać”, potem wpisy ze wszystkimi jej słowami."""
+    slowa = bez_ogonkow(fraza).split()
+    if not slowa:
+        return []
+    klucz = " ".join(slowa)
     trafienia = []
     for wpis in wszystkie:
         nazwa = bez_ogonkow(wpis["polecenie"])
+        opis = bez_ogonkow(wpis.get("do_czego", ""))
+        uzycie = bez_ogonkow(kiedy(wpis))
         if klucz == nazwa:
             waga = 0
         elif klucz in nazwa:
             waga = 1
-        elif klucz in bez_ogonkow(wpis.get("do_czego", "")):
+        elif klucz in opis:
             waga = 2
-        elif klucz in bez_ogonkow(kiedy(wpis)):
+        elif klucz in uzycie:
             waga = 3
+        elif all(slowo in f"{nazwa} {opis} {uzycie}" for slowo in slowa):
+            waga = 4
         else:
             continue
         trafienia.append((waga, wpis["polecenie"].lower(), wpis))
     return [wpis for _, _, wpis in sorted(trafienia, key=lambda t: (t[0], t[1]))]
+
+
+def podobne_nazwy(wszystkie, fraza):
+    """Wpisy o nazwie podobnej do frazy — podpowiedź przy literówce („pandok” → pandoc)."""
+    po_nazwie = {bez_ogonkow(wpis["polecenie"]): wpis for wpis in wszystkie}
+    return [po_nazwie[nazwa] for nazwa in difflib.get_close_matches(bez_ogonkow(fraza), po_nazwie, n=5)]
 
 
 def pelny(wpis, mapa):
@@ -140,31 +156,46 @@ def main(argv):
             if os.path.isdir(sciezka):
                 print(f"{sciezka:<34} {opis}")
         return 0
-    if argv[0] == "-d" and len(argv) == 2:
-        dzial = [wpis for wpis in wszystkie if wpis.get("kategoria") == argv[1]]
+    if argv[0] in ("-d", "-p"):
+        if len(argv) < 2:
+            czego = "dział" if argv[0] == "-d" else "nazwę programu"
+            print(f"programy {argv[0]}: podaj {czego} (programy -h — pomoc)", file=sys.stderr)
+            return 2
+        # Nazwa wielowyrazowa („python 3.12 / 3.13”) działa także bez cudzysłowu.
+        nazwa = " ".join(argv[1:])
+    if argv[0] == "-d":
+        dzial = [wpis for wpis in wszystkie if wpis.get("kategoria") == nazwa]
         if not dzial:
-            print(f"Nie ma działu „{argv[1]}”. Działy: {', '.join(DZIALY)}", file=sys.stderr)
+            print(f"Nie ma działu „{nazwa}”. Działy: {', '.join(DZIALY)}", file=sys.stderr)
             return 1
         for wpis in sorted(dzial, key=lambda w: w["polecenie"].lower()):
             print(wiersz(wpis))
         return 0
-    if argv[0] == "-p" and len(argv) == 2:
+    if argv[0] == "-p":
         mapa = instrukcje()
-        wybrane = [wpis for wpis in wszystkie if wpis["polecenie"] == argv[1]]
+        wybrane = [wpis for wpis in wszystkie if wpis["polecenie"] == nazwa] or [
+            wpis for wpis in wszystkie if bez_ogonkow(wpis["polecenie"]) == bez_ogonkow(nazwa)
+        ]
         if not wybrane:
-            podobne = szukaj(wszystkie, argv[1])[:10]
-            print(f"Nie ma programu „{argv[1]}”.", file=sys.stderr)
+            podobne = (szukaj(wszystkie, nazwa) or podobne_nazwy(wszystkie, nazwa))[:10]
+            print(f"Nie ma programu „{nazwa}”." + (" Podobne:" if podobne else ""), file=sys.stderr)
             for wpis in podobne:
                 print(f"  {wiersz(wpis)}", file=sys.stderr)
             return 1
         print("\n\n".join(pelny(wpis, mapa) for wpis in wybrane))
         return 0
-    trafienia = szukaj(wszystkie, " ".join(argv))
+    fraza = " ".join(argv)
+    trafienia = szukaj(wszystkie, fraza)
     if not trafienia:
         print(
-            f"Brak programów dla „{' '.join(argv)}”. Spróbuj innego słowa albo `programy -d <dział>`.",
+            f"Brak programów dla „{fraza}”. Spróbuj innego słowa albo `programy -d <dział>`.",
             file=sys.stderr,
         )
+        podobne = podobne_nazwy(wszystkie, fraza)
+        if podobne:
+            print("Podobne nazwy:", file=sys.stderr)
+            for wpis in podobne:
+                print(f"  {wiersz(wpis)}", file=sys.stderr)
         return 1
     for wpis in trafienia:
         print(wiersz(wpis))
