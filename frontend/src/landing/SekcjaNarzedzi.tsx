@@ -4,7 +4,7 @@
 // do faktur i kartek. Spis pochodzi z rejestru backend/nexus/tools (frontend/scripts/narzedzia.py),
 // nagrania z pakietu motion/stany — nic tu nie jest przepisane ręcznie ani obiecane na wyrost.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DZIEDZINY, LICZBA_NARZEDZI, LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
@@ -21,6 +21,26 @@ function nagranieDziedziny(indeks: number) {
   return narzedzie ? nagranieNarzedzia(narzedzie.id) : null;
 }
 
+/**
+ * Treść dziedziny. Wybór odwiedzającego idzie przez `PrzejscieWidoku` (przejście widoku
+ * dokumentu), a zmiana samoczynna — zwykłym wejściem `ui-widok`: przejście dokumentu na moment
+ * zamraża całą stronę, a zegar przełącza dziedzinę także wtedy, gdy ktoś przewija obok.
+ */
+function WidokDziedziny({ klucz, automatycznie, children }: { klucz: string; automatycznie: boolean; children: ReactNode }) {
+  if (automatycznie) {
+    return (
+      <div key={klucz} className="ui-widok p-6 md:p-8">
+        {children}
+      </div>
+    );
+  }
+  return (
+    <PrzejscieWidoku klucz={klucz} className="p-6 md:p-8">
+      {children}
+    </PrzejscieWidoku>
+  );
+}
+
 /** Czas jednej dziedziny w automatycznym przełączaniu — ten sam dla zegara i paska postępu. */
 const CZAS_DZIEDZINY_MS = 9000;
 
@@ -33,6 +53,7 @@ const KLASA_STRZALKI =
 
 export function SekcjaNarzedzi() {
   const [wybrana, setWybrana] = useState(0);
+  const [automatycznie, setAutomatycznie] = useState(false);
   const [element, widoczne] = useWidocznosc<HTMLDivElement>({ ciagla: true });
   const wideo = useRef<HTMLVideoElement>(null);
   const lista = useRef<HTMLDivElement>(null);
@@ -56,7 +77,10 @@ export function SekcjaNarzedzi() {
 
   useEffect(() => {
     if (!biegnie) return;
-    const zegar = window.setTimeout(() => setWybrana((obecna) => (obecna + 1) % liczba), CZAS_DZIEDZINY_MS);
+    const zegar = window.setTimeout(() => {
+      setAutomatycznie(true);
+      setWybrana((obecna) => (obecna + 1) % liczba);
+    }, CZAS_DZIEDZINY_MS);
     return () => window.clearTimeout(zegar);
   }, [biegnie, wybrana, liczba]);
 
@@ -72,6 +96,7 @@ export function SekcjaNarzedzi() {
   /** Wybór odwiedzającego: przełącza dziedzinę i wyłącza przełączanie automatyczne. */
   const wybierz = (indeks: number, fokus = false) => {
     const cel = (indeks + liczba) % liczba;
+    setAutomatycznie(false);
     setWybrana(cel);
     setSamo(false);
     if (fokus) zakladki.current[cel]?.focus();
@@ -249,7 +274,7 @@ export function SekcjaNarzedzi() {
           </div>
           {/* Zmiana dziedziny to zmiana widoku; nagranie zostaje poza przejściem, bo ma
               własny cykl odtwarzania. */}
-          <PrzejscieWidoku klucz={grupa.id} className="p-6 md:p-8">
+          <WidokDziedziny klucz={grupa.id} automatycznie={automatycznie}>
             <h3 className="font-heading text-2xl font-bold tracking-tight">{grupa.tytul}</h3>
             <p className="mt-2 text-base leading-relaxed text-muted">{grupa.opis}</p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -274,7 +299,7 @@ export function SekcjaNarzedzi() {
               </a>{" "}
               i opisz zadanie własnymi słowami.
             </p>
-          </PrzejscieWidoku>
+          </WidokDziedziny>
           </div>
         </div>
       </div>

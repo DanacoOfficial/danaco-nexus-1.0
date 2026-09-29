@@ -32,7 +32,10 @@ function krokiGrupy(karty: Karta[]): string[] {
   return [...new Set(nazwy)].slice(0, NAJWIECEJ_KROKOW);
 }
 
-/** Karta pracy: polecenie, kroki narzędzi po kolei i wynik. Gra tylko w polu widzenia. */
+/** Karta pracy: polecenie, kroki narzędzi po kolei i wynik. Gra tylko w polu widzenia.
+ *
+ * Na telefonie jej nie ma: tam grupy stoją jedna pod drugą, a sześć okien animacji
+ * wydłużało sekcję o półtora ekranu, nie mówiąc nic ponad nagłówek i karty grupy. */
 function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: string[]; akcent: string }) {
   const [okno, widoczne] = useWidocznosc<HTMLDivElement>({ ciagla: true });
   // Faza 0: dymek się pisze; 1..n: trwa krok n; n+1 i dalej: wynik stoi, potem pętla od nowa.
@@ -59,7 +62,7 @@ function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: stri
     <div
       ref={okno}
       aria-hidden="true"
-      className="funkcje-okno mt-6 p-5 md:p-6"
+      className="funkcje-okno mt-6 hidden p-5 sm:block md:p-6"
       style={{ "--akcent": akcent } as React.CSSProperties}
     >
       <span className="funkcje-kula -top-1/4 -right-1/4" />
@@ -75,7 +78,7 @@ function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: stri
       >
         {grupa.zlecenie}
       </p>
-      <ul className="mt-5 hidden space-y-2.5 sm:block">
+      <ul className="mt-5 space-y-2.5">
         {kroki.map((krok, indeks) => {
           const stan = faza > indeks + 1 ? "gotowy" : faza === indeks + 1 ? "trwa" : "czeka";
           return (

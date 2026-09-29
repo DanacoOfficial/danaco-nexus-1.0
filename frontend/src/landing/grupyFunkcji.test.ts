@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { GRUPY_FUNKCJI, kartyBezGrupy, kartyGrupy } from "./grupyFunkcji";
-import { KARTY } from "./tresc";
+import { DZIEN, GWARANCJE, KARTY, KROKI, NAGRANIA, ROZNICE, ZASADY } from "./tresc";
 
 describe("grupy kart w sekcji Funkcje", () => {
   it("pokazuje każdą kartę dokładnie raz", () => {
@@ -24,8 +24,18 @@ describe("grupy kart w sekcji Funkcje", () => {
     }
   });
 
-  it("nie powtarza nagłówka karty w nagłówku grupy", () => {
-    const karty = new Set(KARTY.map((karta) => karta.naglowek));
-    for (const grupa of GRUPY_FUNKCJI) expect(karty.has(grupa.tytul), grupa.id).toBe(false);
+  it("nie powtarza żadnego innego nagłówka strony w nagłówku grupy", () => {
+    const naglowki = new Set([
+      ...KARTY.map((pozycja) => pozycja.naglowek),
+      ...KROKI.map((pozycja) => pozycja.tytul),
+      ...DZIEN.map((pozycja) => pozycja.tytul),
+      ...NAGRANIA.map((pozycja) => pozycja.tytul),
+      ...ROZNICE.map((pozycja) => pozycja.tytul),
+      ...ZASADY.map((pozycja) => pozycja.tytul),
+      ...GWARANCJE.map((pozycja) => pozycja.tytul),
+    ]);
+    const tytuly = GRUPY_FUNKCJI.map((grupa) => grupa.tytul);
+    expect(new Set(tytuly).size).toBe(tytuly.length);
+    for (const grupa of GRUPY_FUNKCJI) expect(naglowki.has(grupa.tytul), grupa.id).toBe(false);
   });
 });
