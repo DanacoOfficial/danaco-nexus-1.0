@@ -129,8 +129,8 @@ function Formularz({
           className={`mt-1 resize-y ${POLE}`}
         />
         <span className="mt-1 block text-xs text-muted">
-          To jest sedno agenta — im dokładniej opiszesz sposób pracy, tym mniej będziesz musiał
-          powtarzać przy każdym zadaniu.
+          To jest sedno agenta — im dokładniejszy opis sposobu pracy, tym mniej powtarzania
+          przy każdym zadaniu.
         </span>
       </label>
       <div className="mt-3 flex flex-wrap items-center gap-2">
