@@ -1,9 +1,10 @@
 // Odsyłacz zaproszenia do Grupy od wejścia do okna modułu: przekierowanie i logowanie.
 //
 // Odsyłacz prowadził do `/portal/grupa`, której portal nie miał (404), więc zaproszenia
-// nie dało się przyjąć. Teraz prowadzi do `/m/platnosci?zaproszenie=…`, a wydane wcześniej
-// odsyłacze przechodzą tam same. Niezalogowany loguje się w miejscu albo przez `/zaloguj?next=`
-// i w obu przypadkach wraca pod ten sam adres z tokenem, który czyta sekcja Grupa.
+// nie dało się przyjąć. Teraz prowadzi do `/m/platnosci#zaproszenie=…` (token we fragmencie —
+// przeglądarka nie wysyła go serwerowi), a wydane wcześniej odsyłacze przechodzą tam same.
+// Niezalogowany loguje się w miejscu albo przez `/zaloguj?next=` i w obu przypadkach wraca pod
+// ten sam adres z tokenem, który czyta sekcja Grupa.
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,11 +18,13 @@ vi.mock("../shell/Workspace", () => ({
     <p data-testid="okno">
       {route.view === "module" ? route.moduleId : route.view} {window.location.pathname}
       {window.location.search}
+      {window.location.hash}
     </p>
   ),
 }));
 
-const ADRES = "/m/platnosci?zaproszenie=abc";
+const ADRES = "/m/platnosci#zaproszenie=abc";
+const adres = () => window.location.pathname + window.location.search + window.location.hash;
 const poprzednieMatchMedia = window.matchMedia;
 
 beforeEach(() => {
@@ -66,7 +69,7 @@ describe("odsyłacz zaproszenia do Grupy", () => {
 
     render(<App />);
 
-    expect(window.location.pathname + window.location.search).toBe(ADRES);
+    expect(adres()).toBe(ADRES);
     await oknoModulu();
   });
 
@@ -79,7 +82,7 @@ describe("odsyłacz zaproszenia do Grupy", () => {
 
     render(<App />);
     await screen.findByLabelText("Hasło");
-    expect(window.location.pathname + window.location.search).toBe(ADRES);
+    expect(adres()).toBe(ADRES);
     zalogujSie();
 
     await waitFor(() => expect(logowanie).toHaveBeenCalledWith("ola@example.com", "Haslo-Testera-2026!"));
@@ -98,6 +101,6 @@ describe("odsyłacz zaproszenia do Grupy", () => {
     zalogujSie();
 
     await oknoModulu();
-    expect(window.location.pathname + window.location.search).toBe(ADRES);
+    expect(adres()).toBe(ADRES);
   });
 });

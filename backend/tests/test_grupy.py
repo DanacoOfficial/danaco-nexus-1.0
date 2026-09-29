@@ -715,13 +715,17 @@ from nexus.models.grupy import ZaproszenieGrupy  # noqa: E402
 
 
 def test_odsylacz_zaproszenia_prowadzi_do_modulu_platnosci() -> None:
-    """Jedna funkcja, jedna postać — ta sama dla API i dla przyszłej wiadomości e-mail."""
-    assert grupy.odsylacz_zaproszenia("abc_-1") == "/m/platnosci?zaproszenie=abc_-1"
+    """Jedna funkcja, jedna postać — ta sama dla API i dla wiadomości e-mail.
+
+    Token we fragmencie adresu: przeglądarka nie wysyła go serwerowi (dziennik dostępu, Referer).
+    """
+    assert grupy.odsylacz_zaproszenia("abc_-1") == "/m/platnosci#zaproszenie=abc_-1"
     assert (
         grupy.odsylacz_zaproszenia("abc", "https://danaco-nexus.pl/")
-        == "https://danaco-nexus.pl/m/platnosci?zaproszenie=abc"
+        == "https://danaco-nexus.pl/m/platnosci#zaproszenie=abc"
     )
-    assert grupy.odsylacz_zaproszenia("a&b=c") == "/m/platnosci?zaproszenie=a%26b%3Dc"
+    assert grupy.odsylacz_zaproszenia("a&b=c") == "/m/platnosci#zaproszenie=a%26b%3Dc"
+    assert "?" not in grupy.odsylacz_zaproszenia("abc", "https://danaco-nexus.pl")
 
 
 @pytest.mark.asyncio
@@ -818,7 +822,9 @@ def test_odsylacz_z_api_prowadzi_przez_podglad_do_przyjecia(
     assert wydane.status_code == 201, wydane.text
     odsylacz = urlsplit(wydane.json()["odsylacz"])
     assert (odsylacz.scheme, odsylacz.netloc, odsylacz.path) == ("", "", "/m/platnosci")
-    token = parse_qs(odsylacz.query)["zaproszenie"][0]
+    # Token we fragmencie adresu — przeglądarka nie wysyła go serwerowi.
+    assert odsylacz.query == ""
+    token = parse_qs(odsylacz.fragment)["zaproszenie"][0]
 
     zaloguj_konto(client, "obcy@example.com")
     odmowa = client.post("/api/grupa/podglad", json={"token": token}, headers=HEADERS)
