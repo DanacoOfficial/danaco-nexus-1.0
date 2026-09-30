@@ -155,12 +155,12 @@ i `frontend/dist/prerender` z drzewa źródeł i mówi to w dzienniku:
 `--- prerender: pominięte (NEXUS_WYDANIE_PRERENDER=0; usunięto stare dist-ssr i dist/prerender) ---`
 (przy braku skryptu powód brzmi `brak frontend/scripts/prerender.ts`). Bez tego stary pakiet ssr
 trafiałby do `zrodla/frontend/dist-ssr` wersji (kopiuje go krok „kopiowanie artefaktu”, gdy
-katalog istnieje), a stare strony — do `frontend/dist/prerender`. Wersja zbudowana bez prerenderu
+katalog istnieje), a stare strony – do `frontend/dist/prerender`. Wersja zbudowana bez prerenderu
 nie ma więc prerenderu po publikacji materiału portalu. Komunikaty pominięcia mają postać
 `…: pominięte (…)`; test `test_readme_opisuje_kroki_budowy` nie liczy ich jako kroków.
 
 **Wynik sprawdzenia języka jest zapisany w wersji.** `zbuduj.sh` zapisuje plik `WYDANIE-JEZYK`
-(`wynik=…`, `powod=…`) tuż obok `WYDANIE-DATA`, **przed** liczeniem `MANIFEST.sha256` — manifest
+(`wynik=…`, `powod=…`) tuż obok `WYDANIE-DATA`, **przed** liczeniem `MANIFEST.sha256` – manifest
 obejmuje więc ten plik i późniejsza podmiana wyniku łamie sumy wersji (`sprawdz_manifest`
 w `wypchnij.sh` i kontrola cykliczna integralności stają na niej przed sprawdzeniem języka).
 
@@ -170,7 +170,7 @@ w `wypchnij.sh` i kontrola cykliczna integralności stają na niej przed sprawdz
   skryptu prerenderu albo `NEXUS_WYDANIE_PRERENDER=0` (`powod=` mówi który).
 
 Budowa nadal biegnie (ostrzeżenie `UWAGA: język witryny: …`), ale `wypchnij.sh produkcja`
-(układ ns341156) **odmawia** wersji, w której wynik jest inny niż `sprawdzony` — także wersji
+(układ ns341156) **odmawia** wersji, w której wynik jest inny niż `sprawdzony` – także wersji
 zbudowanej z `--bez-bramki` i wersji sprzed tej zmiany (bez pliku `WYDANIE-JEZYK`; wydanie
 `a9e0ab6` i starsze są takie). Komunikat wskazuje naprawę: uruchomić usługę
 `danaco-nexus-languagetool` i zbudować wydanie ponownie. `--pilne` odmowy nie omija.

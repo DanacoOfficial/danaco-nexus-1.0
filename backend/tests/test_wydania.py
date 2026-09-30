@@ -759,7 +759,7 @@ def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path
         (niedostepna, "niedostępna"),
         (sprzed, "brak WYDANIE-JEZYK"),
     ):
-        # Przedsionek tylko ostrzega, produkcja odmawia — także w trybie pilnym.
+        # Przedsionek tylko ostrzega, produkcja odmawia – także w trybie pilnym.
         wynik = _uruchom(repo, env, "wypchnij.sh", "przedsionek", znacznik)
         assert "UWAGA: język witryny" in wynik.stderr and _cel(przedsionek) == znacznik
         wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne", kod=1)

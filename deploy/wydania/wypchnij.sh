@@ -24,7 +24,7 @@
 #   - po udanej promocji na produkcję zakłada tag wydanie-<znacznik> i go wypycha;
 #   - na produkcję odmawia wersji, w której język witryny nie został sprawdzony (WYDANIE-JEZYK:
 #     wynik inny niż „sprawdzony” albo brak pliku); NEXUS_WYPCHNIJ_BEZ_JEZYKA=1 to jawne obejście,
-#     zapisane w dzienniku promocji. Na przedsionek — tylko ostrzeżenie.
+#     zapisane w dzienniku promocji. Na przedsionek – tylko ostrzeżenie.
 # Dziennik promocji: $DZIENNIKI/promocje.log (uklad.sh).
 
 # shellcheck source-path=SCRIPTDIR
@@ -220,11 +220,11 @@ if [ "$UKLAD" = aplikacja ]; then
       return 0
     fi
     if [ "$ETAP" = przedsionek ]; then
-      mow "UWAGA: język witryny w $1 nie sprawdzony ($wynik: $powod) — na produkcję ta wersja nie pójdzie"
+      mow "UWAGA: język witryny w $1 niesprawdzony ($wynik: $powod) – na produkcję ta wersja nie pójdzie"
       return 0
     fi
     if [ "${NEXUS_WYPCHNIJ_BEZ_JEZYKA:-}" = 1 ]; then
-      mow "UWAGA: język witryny w $1 nie sprawdzony ($wynik: $powod) — promocja mimo to (NEXUS_WYPCHNIJ_BEZ_JEZYKA=1, zlecił ${SUDO_USER:-$(id -un)})"
+      mow "UWAGA: język witryny w $1 niesprawdzony ($wynik: $powod) – promocja mimo to (NEXUS_WYPCHNIJ_BEZ_JEZYKA=1, zlecił ${SUDO_USER:-$(id -un)})"
       return 0
     fi
     mow "ODMOWA: język witryny w $1 nie został sprawdzony ($wynik: $powod). Uruchom usługę danaco-nexus-languagetool i zbuduj wydanie ponownie (zbuduj.sh, z bramką i bez NEXUS_WYDANIE_PRERENDER=0); obejście tylko na wyraźne polecenie właściciela: NEXUS_WYPCHNIJ_BEZ_JEZYKA=1"

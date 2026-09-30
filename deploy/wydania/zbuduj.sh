@@ -441,7 +441,7 @@ if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 
           fi
           JEZYK_STAN=niedostepny
           JEZYK_POWOD="usługa LanguageTool niedostępna (kod 2)"
-          powiedz "UWAGA: LanguageTool niedostępny (danaco-nexus-languagetool, 127.0.0.1:8010) – język witryny nie sprawdzony; wersji nie da się wypchnąć na produkcję (uruchom usługę danaco-nexus-languagetool i zbuduj ponownie)"
+          powiedz "UWAGA: LanguageTool niedostępny (danaco-nexus-languagetool, 127.0.0.1:8010) – język witryny niesprawdzony; wersji nie da się wypchnąć na produkcję (uruchom usługę danaco-nexus-languagetool i zbuduj ponownie)"
           ;;
         *)
           powiedz "PRZERWANE: LanguageTool znalazł błędy w tekstach witryny (kod $KOD_JEZYKA)"
@@ -666,7 +666,7 @@ date -Is > "$DOCELOWY.tmp/WYDANIE-DATA"
 # i zatrzymuje `wypchnij.sh` (sprawdz_manifest) oraz kontrolę integralności.
 printf 'wynik=%s\npowod=%s\n' "$JEZYK_STAN" "$JEZYK_POWOD" > "$DOCELOWY.tmp/WYDANIE-JEZYK"
 if [ "$JEZYK_STAN" != sprawdzony ]; then
-  powiedz "UWAGA: język witryny: $JEZYK_STAN ($JEZYK_POWOD) — wersja nie pójdzie na produkcję"
+  powiedz "UWAGA: język witryny: $JEZYK_STAN ($JEZYK_POWOD) – wersja nie pójdzie na produkcję"
 fi
 
 # Manifest sum (Z52): każdy plik wersji z sumą SHA-256, także WYDANIE-*. Sprawdza go
