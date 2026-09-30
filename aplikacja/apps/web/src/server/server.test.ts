@@ -13,7 +13,8 @@ import {
 import { webConfig, WebConfigSchema } from './config';
 import { open, pkcePair, seal, sessionKey } from '@nexus-mail/bff';
 import { OidcClient, OidcError } from '@nexus-mail/bff';
-import { crossSiteRejected, proxyJmap } from './proxy';
+import { crossSiteRejected } from '@nexus-mail/bff';
+import { proxyJmap } from './proxy';
 import { type KeyValue, REFRESH_MARGIN_MS, SessionExpiredError, SessionStore } from '@nexus-mail/bff';
 
 const ISSUER = 'https://accounts.example.com/oidc';

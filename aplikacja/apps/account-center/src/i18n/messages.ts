@@ -1,0 +1,44 @@
+/** Interface texts of Account Center; Polish first, English second, identical keys. */
+const pl = {
+  title: 'Konto Nexus',
+  mailboxes: 'Twoje skrzynki',
+  none: 'Nie masz jeszcze skrzynki pocztowej.',
+  create: 'Utwórz skrzynkę',
+  name: 'Nazwa',
+  domain: 'Domena',
+  available: 'Adres jest dostępny',
+  checking: 'Sprawdzanie…',
+  created: 'Skrzynka została utworzona.',
+  openMail: 'Przejdź do poczty',
+  used: 'zajęte',
+  signOut: 'Wyloguj',
+  error: 'Wystąpił błąd',
+};
+
+export type MessageKey = keyof typeof pl;
+
+const en: Record<MessageKey, string> = {
+  title: 'Nexus account',
+  mailboxes: 'Your mailboxes',
+  none: 'You have no mailbox yet.',
+  create: 'Create mailbox',
+  name: 'Name',
+  domain: 'Domain',
+  available: 'The address is available',
+  checking: 'Checking…',
+  created: 'The mailbox was created.',
+  openMail: 'Go to mail',
+  used: 'used',
+  signOut: 'Sign out',
+  error: 'An error occurred',
+};
+
+export type Locale = 'pl' | 'en';
+
+export function messages(locale: Locale): Record<MessageKey, string> {
+  return locale === 'en' ? en : pl;
+}
+
+export function localeFromLanguage(language: string | null | undefined): Locale {
+  return language?.toLowerCase().startsWith('en') ? 'en' : 'pl';
+}
