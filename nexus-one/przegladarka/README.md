@@ -13,7 +13,7 @@ Drzewo Chromium leży obok (`../chromium/src`), a to repozytorium jest w nim wid
 | `app/` | zasoby tekstowe GRIT (`strings.json` → `nexus_strings.grd`, tłumaczenia `.xtb`) |
 | `build/args/` | argumenty GN wariantów: Linux x64/arm64, Windows x64/arm64, macOS x64/arm64 |
 | `build/config/` | argumenty GN Nexus (adresy usług) |
-| `scripts/` | `sync.sh`, `apply-patches.sh`, `export-patches.sh`, `build.sh`, `rebrand-strings.py`, `generate-strings.py` |
+| `scripts/` | `sync.sh`, `apply-patches.sh`, `export-patches.sh`, `build.sh`, `package.sh`, `rebrand-strings.py`, `generate-strings.py` |
 
 ## Praca z łatkami
 
@@ -36,7 +36,15 @@ python3 scripts/rebrand_strings_test.py
 python3 scripts/generate-strings.py ../chromium/src --check
 ```
 
-Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_filter='Nexus*'`.
+Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_filter='Nexus*'`,
+każdy test w osobnym procesie pod `xvfb-run -a`. Dostarczanie prefów rodzinnych przez Sync
+(ADR-0033): `sync_integration_tests --gtest_filter='*FamilyPrefsSyncTest*'`.
+
+WebUI (`webui/`, Lit): `pnpm -C webui test` (Vitest w Chromium, axe, pokrycie ≥ 95%). GRIT pakuje
+`webui/dist`, więc po zmianach najpierw `pnpm -C webui build`, potem cel `chrome` (nie tylko
+`browser_tests`) — inaczej binarka ma stare strony.
+
+Pakiety Linux i pomiary wydajności: `docs/packaging.md`, `docs/performance.md`.
 
 Test dymny zbudowanej przeglądarki (strona wersji, User-Agent, brak ruchu do Google przy starcie
 poza wyjątkami ADR-0010 — z logu sieciowego procesu przeglądarki):

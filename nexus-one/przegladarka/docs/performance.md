@@ -16,4 +16,6 @@ job CI `linux-x64` na runnerze z zainstalowanym Edge.
 ## Wymagania wiarygodnego pomiaru
 - wariant `linux-x64` (`is_official_build=true`); wariant `*-testing` jest budową komponentową z
   `DCHECK` i daje wyniki tylko orientacyjne;
+- zimny start zawiera narzut Playwright (połączenie DevTools, `newPage`) — porównywać tylko wyniki tego
+  samego skryptu między przeglądarkami;
 - maszyna bez innych obciążeń (budowa Chromium w tle zawyża czasy), ≥ 10 powtórzeń.

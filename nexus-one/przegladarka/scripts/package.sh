@@ -20,6 +20,15 @@ out="${CHROMIUM_SRC}/out/${variant}"
 [[ -x "${out}/chrome" ]] || { echo "missing ${out}/chrome; run build.sh ${variant}" >&2; exit 2; }
 version="$(cat "${NEXUS_BROWSER_ROOT}/CHROMIUM_VERSION")"
 
+# The browser's resource pack must be newer than the built WebUI pages, or the package ships stale
+# pages (the chrome target was not rebuilt after `pnpm -C webui build`).
+newest_page="$(find "${NEXUS_BROWSER_ROOT}/webui/dist" -type f -printf '%T@\n' | sort -n | tail -n 1)"
+pack_time="$(stat -c '%Y' "${out}/resources.pak")"
+if [[ -n "${newest_page}" && "${pack_time}" -lt "${newest_page%.*}" ]]; then
+  echo "${out}/resources.pak is older than webui/dist; rebuild the chrome target first" >&2
+  exit 3
+fi
+
 work="$(mktemp -d)"
 trap 'rm -rf "${work}"' EXIT
 app="${work}/root/opt/nexus-one"
