@@ -22,8 +22,17 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+      # librsvg for brand assets; WebKitGTK and friends for the Tauri desktop build.
+      - run: >-
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin libwebkit2gtk-4.1-dev
+          libayatana-appindicator3-dev libxdo-dev libssl-dev
       - run: pnpm install --frozen-lockfile
+      - name: Desktop (Rust) — format, clippy, tests
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
       - run: pnpm format:check
       # Workspace packages publish their types from dist, so they are built before lint and typecheck.
       - run: pnpm build
