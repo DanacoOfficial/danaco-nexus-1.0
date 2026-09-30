@@ -58,7 +58,7 @@ Ostatnia aktualizacja: 2026-09-30.
 - Chromium: `. nexus-one-browser/scripts/env.sh` (cache depot_tools, BOTO_CONFIG, bez GOROOT).
 
 ## Następny krok
-F8 Rdzeń przeglądarki (`nexus-one-browser`): branding i `nexus://` (ADR-0011), usługi Nexus zamiast Google (Gaia → Account ADR-0019, Sync URL), sidebar, workspaces, motywy; łatki w `patches/`, kod w `nexus/`; budowa `linux-x64-testing` w tle.
+Stan bramek: `docs/validation/gates.md`. Kolejno: F14 wg `docs/validation/f14-e2e.md` (najpierw E2E portali Cloud i asystenta na stosie compose), F11 pomiar na wariancie `linux-x64` oficjalnym (budowa kilka godzin — uruchamiać, gdy host jest wolny), F10 ZAP i przegląd ASVS L2, F13 PRD/TAD/UX aktualizacja o F8–F9.
 Luka do uzupełnienia: CL-04 „edycja” przez link udostępnienia (Cloud ma podgląd/pobieranie).
 Polecenie właściciela „nowy logotyp spójny z Danaco Nexus” — wykonane (ADR-0020); nie powtarzać.
 F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty research z weryfikacją ścieżek `rg` w drzewie.
