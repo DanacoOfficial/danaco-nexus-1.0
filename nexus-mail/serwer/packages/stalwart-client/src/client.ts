@@ -599,7 +599,7 @@ export class StalwartAdminClient {
         {
           accountId,
           '#ids': { resultOf: 'c0', name: 'Email/query', path: '/ids' },
-          properties: ['id', 'from', 'subject', 'receivedAt', SPAM_STATUS_HEADER],
+          properties: ['id', 'from', 'subject', 'receivedAt', SPAM_SCORE_HEADER, SPAM_STATUS_HEADER],
         },
       ],
     ]);
@@ -612,7 +612,7 @@ export class StalwartAdminClient {
         from: text(from['email']),
         subject: text(email['subject']),
         receivedAt: text(email['receivedAt']),
-        spamScore: spamScore(email[SPAM_STATUS_HEADER]),
+        spamScore: spamScore(email[SPAM_SCORE_HEADER], email[SPAM_STATUS_HEADER]),
       };
     });
   }
@@ -668,7 +668,11 @@ export class StalwartAdminClient {
   }
 }
 
-/** Spam verdict header added by Stalwart, e.g. `Yes, score=7.35`, read as text through JMAP. */
+/**
+ * Spam score header added by Stalwart 0.16, e.g. `spam, score=7.35` (its X-Spam-Status carries only
+ * `Yes`/`No`); X-Spam-Status with a score, as written by other filters, is the fallback.
+ */
+const SPAM_SCORE_HEADER = 'header:X-Spam-Score:asText';
 const SPAM_STATUS_HEADER = 'header:X-Spam-Status:asText';
 
 export interface JunkEmailSummary {
@@ -677,11 +681,15 @@ export interface JunkEmailSummary {
   from: string;
   subject: string;
   receivedAt: string;
-  /** Spam score from the X-Spam-Status header; `null` when the header is missing. */
+  /** Spam score from the X-Spam-Score (or X-Spam-Status) header; `null` when neither carries one. */
   spamScore: number | null;
 }
 
-export function spamScore(header: unknown): number | null {
-  const match = typeof header === 'string' ? /score=(-?\d+(?:\.\d+)?)/i.exec(header) : null;
-  return match ? Number(match[1]) : null;
+/** First `score=` value found in the given header values. */
+export function spamScore(...headers: unknown[]): number | null {
+  for (const header of headers) {
+    const match = typeof header === 'string' ? /score=(-?\d+(?:\.\d+)?)/i.exec(header) : null;
+    if (match) return Number(match[1]);
+  }
+  return null;
 }
