@@ -439,6 +439,7 @@ class Sesja:
 
         Bez ``await``: zapis wyjścia i przejęcie kolejki dzieją się w jednym kroku pętli zdarzeń,
         więc nic nie ginie ani nie dubluje się między odtworzeniem a bieżącym strumieniem.
+        Kolejność ramek dla klienta: ``gotowe``, zapis, potem strumień (``uruchom_pompe``).
         """
         poprzednie = self.klient
         if self.sierota is not None:
@@ -450,8 +451,15 @@ class Sesja:
         self.oczekujace.clear()
         self.zdarzenie.clear()
         self._wznow_czytanie()
-        polaczenie.pompa = asyncio.create_task(self._pompa(polaczenie))
         return poprzednie, bytes(self.bufor)
+
+    def uruchom_pompe(self, polaczenie: Polaczenie) -> None:
+        """Startuje bieżące przekazywanie wyjścia — po ``gotowe`` i odtworzeniu zapisu, nie wcześniej.
+
+        Wyjście, które przyszło od ``dolacz``, czeka w ``oczekujace`` i wychodzi w kolejności, za zapisem.
+        """
+        if self.klient is polaczenie and polaczenie.pompa is None:
+            polaczenie.pompa = asyncio.create_task(self._pompa(polaczenie))
 
     def odlacz(self, polaczenie: Polaczenie) -> None:
         """Klient zniknął bez zamknięcia 1000: powłoka żyje jeszcze ``terminal_wznowienie_s``."""
@@ -629,6 +637,9 @@ def _terminal_sterujacy() -> None:
     Proces API uruchomiony w tle (``&`` w skrypcie) dziedziczy zignorowane ``SIGINT``, a powłoka
     przekazuje takie ustawienie programom — wtedy ``Ctrl+C`` niczego by nie przerywał.
     """
+    # Uwaga: ``preexec_fn`` w procesie z wątkami (aiosqlite, ``to_thread``) ma znane ryzyko zakleszczenia
+    # po ``fork``; ciało jest ograniczone do wywołań systemowych bez blokad i alokacji obiektów Pythona
+    # poza tym, co niezbędne. Zamiennik (``setsid -c``) nie potrafi przywrócić zignorowanych sygnałów.
     fcntl.ioctl(0, termios.TIOCSCTTY, 0)
     for numer in (
         signal.SIGINT,
@@ -808,7 +819,8 @@ async def terminal_projektu(
         if sesja is None or sesja.owner != owner or sesja.projekt != nazwa:
             return await _odmow(polaczenie, ZAMKNIECIE_BRAK_PROJEKTU, "SESJA_NIEZNANA")
     else:
-        if not terminal_dostepny(settings):
+        # Sprawdzenie ``systemd-run`` uruchamia proces (do 15 s przy pierwszym wywołaniu): poza pętlą.
+        if not await asyncio.to_thread(terminal_dostepny, settings):
             return await _odmow(polaczenie, ZAMKNIECIE_NIEDOSTEPNY, "NIEDOSTEPNY")
         if sum(1 for inna in _sesje.values() if inna.owner == owner) >= limit:
             komunikat = f"Masz już {limit} otwarte terminale – to najwięcej, na co pozwala Twój plan."
@@ -834,6 +846,7 @@ async def terminal_projektu(
     await polaczenie.json({"typ": "gotowe", "sesja": sesja.id, "limity": _limity_ramki(settings, limit)})
     if zapis:
         await polaczenie.bajty(zapis)
+    sesja.uruchom_pompe(polaczenie)
     try:
         kod = await _petla_wejscia(sesja, polaczenie)
     except WebSocketDisconnect as rozlaczenie:

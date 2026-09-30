@@ -181,7 +181,7 @@ def zapisz_plan(ustawienia: Settings, plan: str) -> None:  # noqa: F811
 
 
 @pytest.fixture(autouse=True)
-def bez_sesji_po_ttescie() -> Iterator[None]:
+def bez_sesji_po_tescie() -> Iterator[None]:
     yield
     # Test, który padł w połowie, nie zostawia sesji zliczanych do limitu w następnym.
     for sesja in list(terminal._sesje.values()):
@@ -444,6 +444,37 @@ def test_ponowne_dolaczenie_odtwarza_wyjscie(client: TestClient, settings: Setti
             assert pierwsze_id.strip()
         # Zamknięcie 1000 przez drugi klient zakończyło sesję.
         assert not terminal._sesje
+
+
+@bez_powloki
+def test_po_dolaczeniu_kolejnosc_ramek_to_gotowe_zapis_potem_biezace_wyjscie(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """Powłoka pisze bez przerwy: ``gotowe`` musi być pierwsze, a zapis przed nowszym wyjściem."""
+    z_projektem(client, settings)
+    with terminal_ws(client) as pierwsze:
+        pierwsze.czekaj(r"\$ ")
+        sesja = pierwsze.ramki[0]["sesja"]
+        pierwsze.sesja.send_bytes(b"i=0; while true; do i=$((i+1)); echo tick$i; sleep 0.05; done\n")
+        pierwsze.czekaj(r"tick5\r\n")
+        pierwsze.sesja.close(1001)
+        time.sleep(0.5)
+        with terminal_ws(client, sesja=sesja) as drugie:
+            kolejnosc: list[str] = []
+            koniec = time.monotonic() + 15
+            while kolejnosc.count("bajty") < 4 and time.monotonic() < koniec:
+                with contextlib.suppress(queue.Empty):
+                    rodzaj, dane = drugie.zdarzenia.get(timeout=0.5)
+                    drugie._przetworz(rodzaj, dane)
+                    kolejnosc.append(rodzaj)
+            assert kolejnosc[0] == "json" and drugie.ramki[0]["typ"] == "gotowe"
+            assert kolejnosc[1] == "bajty" and kolejnosc.count("json") == 1
+            numery = [int(numer) for numer in re.findall(r"tick(\d+)\r\n", drugie.wyjscie.decode())]
+            assert len(numery) > 5 and numery == sorted(numery), numery[:20]
+            # Ciągłość: zapis i bieżące wyjście łączą się bez dziury i bez powtórzeń.
+            assert numery == list(range(numery[0], numery[0] + len(numery))), numery[:30]
+            drugie.sesja.send_bytes(b"\x03")
 
 
 @bez_powloki
