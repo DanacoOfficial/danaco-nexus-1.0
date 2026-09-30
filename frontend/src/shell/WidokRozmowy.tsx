@@ -28,7 +28,7 @@ import type { IndeksPanelu } from "./panele/model";
 import { useInfoPanelu } from "./panele/UkladPaneli";
 import { PasekAktualizacji } from "./PasekAktualizacji";
 import { PasekKontaProbnego } from "./PasekKontaProbnego";
-import { zPrzeciagania } from "./plikiDoRozmowy";
+import { zPrzeciagania, zPrzeciaganiaChmury } from "./plikiDoRozmowy";
 import type { NavEntry } from "./ModuleNav";
 import { displayTurn } from "./turnDisplay";
 import { POLE_WIADOMOSCI, useEscZatrzymaj } from "./useEscZatrzymaj";
@@ -214,6 +214,7 @@ export function WidokRozmowy({ id, okno }: Props) {
   const [dragging, setDragging] = useState(false);
   const [dropped, setDropped] = useState<File[]>([]);
   const [droppedZPlikow, setDroppedZPlikow] = useState<FileInfo[]>([]);
+  const [droppedZChmury, setDroppedZChmury] = useState<string[]>([]);
   const [prefill, setPrefill] = useState("");
   const [voiceRunId, setVoiceRunId] = useState<string | null>(null);
   const korzen = useRef<HTMLDivElement>(null);
@@ -322,6 +323,11 @@ export function WidokRozmowy({ id, okno }: Props) {
     const zPlikow = zPrzeciagania(event.dataTransfer);
     if (zPlikow) {
       setDroppedZPlikow(zPlikow);
+      return;
+    }
+    const zChmury = zPrzeciaganiaChmury(event.dataTransfer);
+    if (zChmury) {
+      setDroppedZChmury(zChmury);
       return;
     }
     const files = Array.from(event.dataTransfer.files);
@@ -520,6 +526,7 @@ export function WidokRozmowy({ id, okno }: Props) {
         )}
         <Composer
           conversationId={rozmowa.currentId}
+          panel={indeks}
           running={rozmowa.activeRun !== null}
           onSend={wyslij}
           onStop={rozmowa.stop}
@@ -527,6 +534,8 @@ export function WidokRozmowy({ id, okno }: Props) {
           onDroppedConsumed={() => setDropped([])}
           droppedExisting={droppedZPlikow}
           onDroppedExistingConsumed={() => setDroppedZPlikow([])}
+          droppedCloud={droppedZChmury}
+          onDroppedCloudConsumed={() => setDroppedZChmury([])}
           prefill={prefill}
           onPrefillConsumed={() => setPrefill("")}
           onVoice={voiceConfig?.available ? () => onGlos(indeks) : undefined}

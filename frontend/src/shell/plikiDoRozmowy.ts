@@ -2,6 +2,7 @@
 // anulowalne zdarzenie okna (odbiorca woła preventDefault) i typ danych przeciągania.
 
 import type { FileInfo } from "../api";
+import { TYP_PRZECIAGANIA_CHMURY } from "../modules/cloud/api";
 
 export const ZDARZENIE_PLIKI_DO_ROZMOWY = "nexus:pliki-do-rozmowy";
 export const TYP_PRZECIAGANIA_PLIKU = "application/x-nexus-plik";
@@ -47,6 +48,20 @@ export function zPrzeciagania(dane: DataTransfer): FileInfo[] | null {
           : { id, nazwa: nazwy.length === ids.length && nazwy[i] ? nazwy[i] : "Plik z Plików", mime: "" },
       ),
     );
+  } catch {
+    return null;
+  }
+}
+
+/** Ścieżki przeciągnięte z listy Chmury (`{"paths": [...]}`); null, gdy przeciągane nie pochodzi z Chmury. */
+export function zPrzeciaganiaChmury(dane: DataTransfer): string[] | null {
+  const surowe = dane.getData(TYP_PRZECIAGANIA_CHMURY);
+  if (!surowe) return null;
+  try {
+    const sciezki = (JSON.parse(surowe) as { paths?: unknown }).paths;
+    if (!Array.isArray(sciezki)) return null;
+    const poprawne = sciezki.filter((s): s is string => typeof s === "string" && s !== "");
+    return poprawne.length ? poprawne : null;
   } catch {
     return null;
   }

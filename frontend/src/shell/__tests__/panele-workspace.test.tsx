@@ -316,7 +316,7 @@ describe("okno robocze – adres", () => {
 });
 
 describe("okno robocze – zamiana paneli", () => {
-  it("wersja robocza nie przechodzi do drugiej rozmowy po „Zamień panele”", async () => {
+  it("wersja robocza idzie za swoją rozmową po „Zamień panele” i nie trafia do drugiej", async () => {
     otworz(chat("A", { rodzaj: "rozmowa", id: "B" }));
     await screen.findByText("Przygotuj ofertę");
     const poleLewe = within(lewy()).getByLabelText("Wiadomość do Nexusa") as HTMLTextAreaElement;
@@ -324,9 +324,11 @@ describe("okno robocze – zamiana paneli", () => {
     fireEvent.click(screen.getByRole("button", { name: "Menu panelu lewego" }));
     fireEvent.click(within(lewy()).getByRole("button", { name: "Zamień panele" }));
     await waitFor(() => expect(zapisanyUklad().panele[0]).toEqual({ rodzaj: "rozmowa", id: "B" }));
-    // Rozmowa A jest teraz po prawej; żadne z pól nie niesie tekstu przeznaczonego dla A pod adresem B.
-    const pola = screen.getAllByLabelText("Wiadomość do Nexusa") as HTMLTextAreaElement[];
-    expect(pola.map((pole) => pole.value)).toEqual(["", ""]);
+    // Rozmowa A jest teraz po prawej i tam wraca jej wersja robocza; rozmowa B po lewej zostaje pusta.
+    await waitFor(() => {
+      const pola = screen.getAllByLabelText("Wiadomość do Nexusa") as HTMLTextAreaElement[];
+      expect(pola.map((pole) => pole.value)).toEqual(["", "robocza dla A"]);
+    });
   });
 
   it("zamiana paneli zmienia adres: druga rozmowa staje się główną", async () => {

@@ -195,6 +195,13 @@ class ToConversation(BaseModel):
     conversation_id: uuid.UUID | None = None
     text: str = Field("", max_length=20_000)
     send: bool = Field(True, description="Od razu wyślij wiadomość z plikami do asystenta.")
+    tylko_pliki: bool = Field(
+        False,
+        description=(
+            "Tylko zaimportuj pliki na konto: bez wysyłki, a bez conversation_id także bez zakładania "
+            "rozmowy. Pliki dopina do rozmowy pierwsza wiadomość, jak przy wgraniu z dysku."
+        ),
+    )
 
 
 # --- przeglądanie ---
@@ -731,7 +738,13 @@ async def _import(
 
 @router.post("/do-rozmowy")
 async def to_conversation(payload: ToConversation, request: Request) -> dict[str, Any]:
-    """Dołącza pliki z chmury do rozmowy (nowej albo wskazanej) i opcjonalnie wysyła wiadomość."""
+    """Dołącza pliki z chmury do rozmowy (nowej albo wskazanej) i opcjonalnie wysyła wiadomość.
+
+    Z ``tylko_pliki=true`` i bez ``conversation_id`` rozmowa nie powstaje: pliki są importowane jako
+    pliki konta bez rozmowy, tak jak wgrane z dysku przed pierwszą wiadomością, a przypina je
+    do rozmowy wysłanie wiadomości z ich identyfikatorami. Pozostałe wywołania działają jak dotąd
+    (bez ``conversation_id`` powstaje nowa rozmowa).
+    """
     database: Database = request.app.state.database
     wlasciciel_konta = (await require_session(request)).owner_id
     if payload.conversation_id is not None:
@@ -762,7 +775,7 @@ async def to_conversation(payload: ToConversation, request: Request) -> dict[str
 
     records = await _call(request, run)
     conversation_id = payload.conversation_id
-    if conversation_id is None:
+    if conversation_id is None and not payload.tylko_pliki:
         created = await conversations.create_conversation(
             conversations.CreateConversation(), request, wlasciciel_konta
         )
@@ -775,7 +788,7 @@ async def to_conversation(payload: ToConversation, request: Request) -> dict[str
             record.owner_id = wlasciciel_konta
             session.add(record)
     run_id = None
-    if payload.send:
+    if payload.send and not payload.tylko_pliki:
         names = ", ".join(record.name for record in records)
         text = (
             payload.text.strip() or f"Przeanalizuj plik{'i' if len(records) > 1 else ''} z chmury: {names}."
@@ -788,7 +801,7 @@ async def to_conversation(payload: ToConversation, request: Request) -> dict[str
         )
         run_id = result["run_id"]
     return {
-        "conversation_id": str(conversation_id),
+        "conversation_id": str(conversation_id) if conversation_id else None,
         "run_id": run_id,
         "files": [file_payload(record) for record in records],
     }

@@ -515,13 +515,15 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
   const collectionList = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-2 px-3 pt-3 pb-2">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
+          className="flex-1 justify-start text-fg"
+          iconStart={<PlusIcon size={18} />}
           onClick={() => setNewCollection("")}
-          className="inline-flex flex-1 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-hover"
         >
-          <PlusIcon size={18} /> Nowa kolekcja
-        </button>
+          Nowa kolekcja
+        </Button>
         <button type="button" className="icon-btn md:hidden" onClick={() => setListOpen(false)} aria-label="Zamknij">
           <CloseIcon size={18} />
         </button>
@@ -603,7 +605,7 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                   Zbieraj strony, pliki, prace naukowe i notatki w kolekcjach. Nexus przeszukuje je po znaczeniu i odpowiada
                   na pytania na ich podstawie.
                 </p>
-                <Button variant="primary" size="sm" className="mt-6" onClick={() => setNewCollection("")}>
+                <Button variant="primary" className="mt-6" onClick={() => setNewCollection("")}>
                   <PlusIcon size={16} /> Nowa kolekcja
                 </Button>
                 {/* Pusty moduł kończył się jednym przyciskiem i pytaniem, jak nazwać kolekcję.
@@ -723,9 +725,9 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                   <div className="mt-4 space-y-2">
                     <div className="flex items-center text-xs text-muted">
                       Wyniki: {hits.length}
-                      <button type="button" className="ml-auto hover:text-fg" onClick={() => setHits(null)}>
+                      <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setHits(null)}>
                         Wyczyść
-                      </button>
+                      </Button>
                     </div>
                     {/* Wyniki dochodzą po zapytaniu, w środku pracy — wchodzą kaskadą,
                       żeby było widać, że to nowa odpowiedź, a nie odświeżona ta sama. */}

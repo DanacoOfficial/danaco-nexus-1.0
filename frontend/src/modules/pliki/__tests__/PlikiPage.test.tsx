@@ -44,6 +44,12 @@ function serwer() {
       if (String(url).endsWith("/zip")) return new Response(new Blob(["zip"]), { headers: { "content-type": "application/zip" } });
       if (String(url).endsWith("/usun")) return json({ ok: true, usuniete: (cialo as { ids: string[] }).ids.length });
       if (String(url).endsWith("/przypisz")) return json({ ok: true, przeniesione: (cialo as { pliki: string[] }).pliki.length });
+      const pojedynczy = /\/api\/pliki\/([^/?]+)$/.exec(String(url));
+      if (metoda === "GET" && pojedynczy && pojedynczy[1] !== "katalogi") {
+        return pojedynczy[1] === "stary"
+          ? json(plik("stary", "z-2025.txt", 5, 1))
+          : new Response(JSON.stringify({ detail: "Nie znaleziono pliku." }), { status: 404, headers: { "content-type": "application/json" } });
+      }
       if (metoda === "PATCH") return json({ ...ZAWARTOSC.pliki[0], tytul: "Nowa" });
       return json(String(url).includes("/katalogi") ? KATALOGI : ZAWARTOSC);
     }),
@@ -209,11 +215,21 @@ describe("przeglądarka plików", () => {
     expect(wiersz("c.txt").closest("li")!.className).toContain("border-accent");
   });
 
-  it("adres ?plik= z nieznanym identyfikatorem pokazuje komunikat", async () => {
+  it("adres ?plik= z identyfikatorem spoza listy pobiera plik wprost i otwiera podgląd", async () => {
+    serwer();
+    window.history.replaceState(null, "", "/m/pliki?plik=stary");
+    render(<PlikiPage />);
+    expect((await screen.findByTestId("podglad")).textContent).toBe("z-2025.txt|plikiRozmow|stary");
+    expect(wywolano("GET", "/api/pliki/stary")).toHaveLength(1);
+  });
+
+  it("adres ?plik= z nieznanym identyfikatorem (404) pokazuje czytelny komunikat", async () => {
     serwer();
     window.history.replaceState(null, "", "/m/pliki?plik=nie-ma");
     render(<PlikiPage />);
     expect((await screen.findByRole("alert")).textContent).toContain("Nie znaleziono pliku");
+    expect(screen.queryByTestId("podglad")).toBeNull();
+    expect(wywolano("GET", "/api/pliki/nie-ma")).toHaveLength(1);
   });
 
   it("przenoszenie z menu wiersza wysyła przypisanie do katalogu", async () => {

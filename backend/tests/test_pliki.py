@@ -7,6 +7,7 @@ użytkownika i wytworzone przez agenta leżą obok siebie, a układ wyznacza sam
 from __future__ import annotations
 
 import io
+import uuid
 
 from fastapi.testclient import TestClient
 from test_api import HEADERS, client, set_password, settings  # noqa: F401
@@ -149,3 +150,43 @@ def test_przestrzen_plikow_nie_przecieka_miedzy_kontami(
     assert client.get("/api/pliki", params={"katalog_id": katalog["id"]}).status_code == 404
     assert client.patch(f"/api/pliki/{plik}", json={"tytul": "Przejęte"}, headers=HEADERS).status_code == 404
     assert client.delete(f"/api/pliki/{plik}", headers=HEADERS).status_code == 404
+
+
+def test_opis_pojedynczego_pliku(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings, "opis-pliku@example.com")
+    plik = wyslij(client, "umowa.txt", b"tresc", "text/plain")
+    odpowiedz = client.get(f"/api/pliki/{plik}")
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    lista = client.get("/api/pliki").json()["pliki"]
+    assert odpowiedz.json() == lista[0], "kształt jak pozycja listy"
+    assert client.get(f"/api/pliki/{uuid.uuid4()}").status_code == 404
+    # Trasa /katalogi nie zostaje przesłonięta trasą z identyfikatorem pliku.
+    assert client.get("/api/pliki/katalogi").status_code == 200
+
+
+def test_opis_pliku_obcego_i_nieistniejacego_ta_sama_odpowiedz(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    przygotuj(client, settings, "opis-pierwszy@example.com")
+    plik = wyslij(client, "prywatne.txt", b"tresc", "text/plain")
+    zaloz_konto(settings, "opis-drugi@example.com")
+    client.post("/api/auth/logout", headers=HEADERS)
+    zaloguj(client, "opis-drugi@example.com", KLIENT_HASLO)
+    obcy = client.get(f"/api/pliki/{plik}")
+    brak = client.get(f"/api/pliki/{uuid.uuid4()}")
+    assert obcy.status_code == brak.status_code == 404
+    assert obcy.json() == brak.json()
+
+
+def test_plik_spoza_wynikow_listy_jest_dostepny_wprost(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    przygotuj(client, settings, "opis-stary@example.com")
+    najstarszy = wyslij(client, "stary.txt", b"a", "text/plain")
+    wyslij(client, "nowszy.txt", b"b", "text/plain")
+    wyslij(client, "najnowszy.txt", b"c", "text/plain")
+    okno = client.get("/api/pliki", params={"limit": 1}).json()["pliki"]
+    assert [p["id"] for p in okno] != [najstarszy], "najstarszy plik nie mieści się w oknie listy"
+    assert client.get(f"/api/pliki/{najstarszy}").json()["name"] == "stary.txt"
