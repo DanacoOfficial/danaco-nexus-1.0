@@ -308,7 +308,7 @@ async def pobierz_opis_pliku(
 ) -> dict[str, Any]:
     """Metadane jednego pliku konta – ten sam kształt co pozycja listy.
 
-    Lista oddaje najwyżej tysiąc najnowszych plików, więc odnośnik do starszego pliku
+    Lista oddaje tylko najnowsze pliki (domyślnie 200, najwyżej 1000), więc odnośnik do starszego pliku
     (``?plik=``) potrzebuje pobrania wprost. Cudzy i nieistniejący plik odpowiadają tak samo (404).
     """
     async with _database(request).session() as session:
