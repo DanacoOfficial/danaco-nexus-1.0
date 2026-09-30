@@ -321,6 +321,17 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
     ? `Podgląd przeglądarki na żywo: ${stan.tytul}${przejete ? ". Sterowanie przejęte, klawiatura trafia do strony. Shift i Esc wychodzą z podglądu." : "."}`
     : "Podgląd przeglądarki na żywo";
 
+  // Konto próbne: serwer odmawia Chromium, więc zamiast nieczynnego paska i obrazu tylko komunikat.
+  if (stan.powodZamkniecia === "gosc") {
+    return (
+      <section aria-label="Przeglądarka na żywo" className={`flex min-h-0 min-w-0 flex-col gap-2 p-4 text-fg ${className ?? ""}`}>
+        <p role="status" className="text-sm text-muted" data-testid="stan-kanalu">
+          {komunikatStanu(stan)}
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section
       aria-label="Przeglądarka na żywo"
@@ -407,7 +418,7 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
         />
         {!stan.aktywna ? (
           <div className="grid min-h-[12rem] place-items-center p-6 text-center text-sm text-muted">
-            {polaczono ? "Przeglądarka nie jest teraz otwarta." : "Łączenie z przeglądarką…"}
+            {polaczono ? "Przeglądarka nie jest teraz otwarta." : stan.polaczenie === "zamkniete" ? "Połączenie zamknięte." : "Łączenie z przeglądarką…"}
           </div>
         ) : null}
         {obrys && wymiaryStrony.w > 0 ? (
