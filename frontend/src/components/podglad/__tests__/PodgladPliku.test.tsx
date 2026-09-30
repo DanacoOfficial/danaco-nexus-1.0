@@ -13,8 +13,8 @@ vi.mock("pdfjs-dist", () => ({
         getViewport: ({ scale }: { scale: number }) => ({ width: 600 * scale, height: 800 * scale }),
         render: () => ({ promise: Promise.resolve(), cancel: () => undefined }),
       }),
-      destroy: () => undefined,
     }),
+    destroy: () => undefined,
   }),
 }));
 vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?worker", () => ({ default: class { } }));
