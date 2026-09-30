@@ -381,13 +381,21 @@ fi
 powiedz "--- budowa interfejsu ---"
 ( cd frontend && npm run build ) >>"$DZIENNIK" 2>&1
 
+# Wynik sprawdzenia języka witryny (R3-G1-w4): zapisuje go plik WYDANIE-JEZYK wersji (niżej), a
+# `wypchnij.sh produkcja` odmawia wersji, w której język nie został sprawdzony. Stan początkowy to
+# „pominięty”: krok LanguageTool ustawia go na „sprawdzony” (kod 0) albo „niedostępny” (kod 2).
+JEZYK_STAN=pominiety
+JEZYK_POWOD="prerender nie biegł"
+
 # Prerender (karta 5.1): każdy adres z mapy witryny dostaje `frontend/dist/prerender/<ścieżka>/index.html`
 # z wypełnionym #root, znacznikami głowy i danymi początkowymi; serwer podaje ten plik zamiast pustej
 # powłoki (`_strona_spa`), a przeglądarka hydratuje go bez migotania. Dane (cennik, treści portalu,
 # mapa witryny) skrypt czyta z działającej instancji: PRERENDER_BAZA, domyślnie produkcja
 # na 127.0.0.1:8930. Liczy się wynik: liczba plików równa liczbie adresów mapy i zero błędów –
 # inaczej bramka staje. Wydanie zabiera `dist/prerender` razem z `dist` (rsync niżej). Bez skryptu
-# prerenderu albo z NEXUS_WYDANIE_PRERENDER=0 krok jest pominięty z komunikatem.
+# prerenderu albo z NEXUS_WYDANIE_PRERENDER=0 krok jest pominięty z komunikatem, a stare
+# `frontend/dist-ssr` i `frontend/dist/prerender` znikają (gałąź `else` niżej): inaczej stary pakiet
+# ssr trafiłby do `zrodla/frontend` wydania, a stare strony – do `dist`.
 if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 0 ]; then
   powiedz "--- prerender ---"
   PRERENDER_WYNIK="$(mktemp)"
@@ -414,8 +422,9 @@ if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 
   powiedz "prerender: $PRERENDER_PLIKI stron z $PRERENDER_ADRESY adresów mapy witryny, 0 błędów"
   # Teksty stron po prerenderze (karta 6.7): LanguageTool sprawdza to, co zobaczy czytelnik i robot.
   # Kod 0 – czysto; 1 – błędy językowe na ekranie, bramka staje; 2 – usługa niedostępna: ostrzeżenie
-  # na ekranie i dalej (awaria pomocniczej usługi nie blokuje wydania), chyba że
-  # NEXUS_WYDANIE_LANGUAGETOOL=wymagany. Tylko w bramce (z --bez-bramki pominięte).
+  # na ekranie i dalej (awaria pomocniczej usługi nie blokuje budowy), chyba że
+  # NEXUS_WYDANIE_LANGUAGETOOL=wymagany. Tylko w bramce (z --bez-bramki pominięte). Wynik (także
+  # „niedostępny” i „pominięty”) trafia do WYDANIE-JEZYK, a `wypchnij.sh produkcja` takiej wersji odmawia.
   if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
     powiedz "--- język witryny (LanguageTool) ---"
     if [ -f deploy/seo/languagetool_witryny.py ]; then
@@ -424,13 +433,15 @@ if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 
         --adres "${NEXUS_LANGUAGETOOL_ADRES:-http://127.0.0.1:8010}" \
         --wyjatki deploy/seo/languagetool_wyjatki.json 2>&1 | tee -a "$DZIENNIK" >&2 || KOD_JEZYKA="${PIPESTATUS[0]}"
       case "$KOD_JEZYKA" in
-        0) ;;
+        0) JEZYK_STAN=sprawdzony; JEZYK_POWOD="" ;;
         2)
           if [ "${NEXUS_WYDANIE_LANGUAGETOOL:-}" = wymagany ]; then
             powiedz "PRZERWANE: usługa LanguageTool niedostępna, a NEXUS_WYDANIE_LANGUAGETOOL=wymagany"
             exit 1
           fi
-          powiedz "UWAGA: LanguageTool niedostępny (danaco-nexus-languagetool, 127.0.0.1:8010) – język witryny nie sprawdzony"
+          JEZYK_STAN=niedostepny
+          JEZYK_POWOD="usługa LanguageTool niedostępna (kod 2)"
+          powiedz "UWAGA: LanguageTool niedostępny (danaco-nexus-languagetool, 127.0.0.1:8010) – język witryny nie sprawdzony; wersji nie da się wypchnąć na produkcję (uruchom usługę danaco-nexus-languagetool i zbuduj ponownie)"
           ;;
         *)
           powiedz "PRZERWANE: LanguageTool znalazł błędy w tekstach witryny (kod $KOD_JEZYKA)"
@@ -438,11 +449,22 @@ if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 
           ;;
       esac
     else
+      JEZYK_POWOD="brak deploy/seo/languagetool_witryny.py"
       powiedz "--- język witryny: pominięte (brak deploy/seo/languagetool_witryny.py) ---"
     fi
+  else
+    JEZYK_POWOD="budowa z --bez-bramki"
   fi
 else
-  powiedz "--- prerender: pominięte (brak skryptu albo NEXUS_WYDANIE_PRERENDER=0) ---"
+  if [ ! -f frontend/scripts/prerender.ts ]; then
+    JEZYK_POWOD="brak frontend/scripts/prerender.ts"
+    POWOD_PRERENDERU="brak frontend/scripts/prerender.ts"
+  else
+    JEZYK_POWOD="NEXUS_WYDANIE_PRERENDER=0"
+    POWOD_PRERENDERU="NEXUS_WYDANIE_PRERENDER=0"
+  fi
+  rm -rf frontend/dist-ssr frontend/dist/prerender
+  powiedz "--- prerender: pominięte ($POWOD_PRERENDERU; usunięto stare dist-ssr i dist/prerender) ---"
 fi
 
 # Klienci natywni (Z53): rozszerzenie zawsze, pulpit i Android tylko z certyfikatem i kluczem
@@ -639,6 +661,13 @@ else
   git status --porcelain > "$DOCELOWY.tmp/WYDANIE-ZMIANY" 2>/dev/null || : > "$DOCELOWY.tmp/WYDANIE-ZMIANY"
 fi
 date -Is > "$DOCELOWY.tmp/WYDANIE-DATA"
+# Wynik sprawdzenia języka witryny (wynik=sprawdzony|niedostepny|pominiety). Powstaje przed
+# manifestem, więc obejmuje go MANIFEST.sha256: późniejsza podmiana wyniku zmienia sumę wersji
+# i zatrzymuje `wypchnij.sh` (sprawdz_manifest) oraz kontrolę integralności.
+printf 'wynik=%s\npowod=%s\n' "$JEZYK_STAN" "$JEZYK_POWOD" > "$DOCELOWY.tmp/WYDANIE-JEZYK"
+if [ "$JEZYK_STAN" != sprawdzony ]; then
+  powiedz "UWAGA: język witryny: $JEZYK_STAN ($JEZYK_POWOD) — wersja nie pójdzie na produkcję"
+fi
 
 # Manifest sum (Z52): każdy plik wersji z sumą SHA-256, także WYDANIE-*. Sprawdza go
 # `sha256sum -c MANIFEST.sha256` w katalogu wersji i kontrola cykliczna integralności

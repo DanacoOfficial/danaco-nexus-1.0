@@ -188,11 +188,17 @@ def _poprzednie(aplikacja: Path) -> dict[str, str]:
     }
 
 
+def _jezyk(wersja: Path, wynik: str = "sprawdzony", powod: str = "") -> None:
+    """Zapis wyniku sprawdzenia języka witryny, jaki zbuduj.sh kładzie w wersji (WYDANIE-JEZYK)."""
+    (wersja / "WYDANIE-JEZYK").write_text(f"wynik={wynik}\npowod={powod}\n", encoding="utf-8")
+
+
 def _aplikacja(tmp_path: Path, znaczniki: list[str]) -> Path:
     aplikacja = tmp_path / "aplikacja"
     (aplikacja / "wersje").mkdir(parents=True)
     for znacznik in znaczniki:
         (aplikacja / "wersje" / znacznik).mkdir()
+        _jezyk(aplikacja / "wersje" / znacznik)
     (aplikacja / "przedsionek").mkdir()
     (aplikacja / "produkcja").mkdir()
     return aplikacja
@@ -563,7 +569,8 @@ def test_kopia_budowy_z_origin_main_i_zrodlo_wydania(repo: Path, tmp_path: Path)
         "podglad": "nie",
     }
     assert (aplikacja / "wersje" / znacznik / "WYDANIE-ZMIANY").read_text(encoding="utf-8") == ""
-    assert "UWAGA" not in wynik.stderr
+    # Jedyna uwaga to niesprawdzony język witryny (atrapa nie ma prerenderu); o źródle wydania nie ma żadnej.
+    assert "UWAGA" not in wynik.stderr.replace("UWAGA: język witryny: pominiety", "")
     # Źródła wydania niosą kod ekranu ładowania z gita (Z61, Z87), bez materiałów pakietu marki.
     zrodla_marki = aplikacja / "wersje" / znacznik / "zrodla" / "marka" / "landing" / "ladowanie"
     assert sorted(plik.name for plik in zrodla_marki.iterdir()) == ["ladowanie.css", "ladowanie.js"]
@@ -660,6 +667,7 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
         katalog = wersje / znacznik
         katalog.mkdir()
         (katalog / "WYDANIE-COMMIT").write_text(commit + "\n", encoding="utf-8")
+        _jezyk(katalog)
         (katalog / "WYDANIE-ZRODLO").write_text(f"commit={commit}\npodglad={podglad}\n", encoding="utf-8")
         return katalog
 
@@ -727,6 +735,46 @@ def test_promocja_origin_main_obserwacja_brama_indeksy_dym_i_cofniecie(repo: Pat
     assert "sendmail -t" in wywolania and f"wydanie {zepsuta} cofnięte do {obserwowana}" in wywolania
     assert f"wydanie-{zepsuta}" not in _git(repo, env, "tag", "-l", "wydanie-*")
     assert "sudo" not in wywolania
+
+
+def test_produkcja_odmawia_wersji_z_niesprawdzonym_jezykiem(repo: Path, tmp_path: Path) -> None:
+    """R3-G1-w4: wersja z jezykiem „pominięty”/„niedostępny”/bez zapisu nie trafia na produkcję."""
+    aplikacja = _aplikacja(tmp_path, Z[:5])
+    env = _srodowisko(tmp_path, aplikacja)
+    biezaca = aplikacja / "produkcja" / "biezaca"
+    przedsionek = aplikacja / "przedsionek" / "wersja"
+    dobra, pominieta, niedostepna, sprzed, obejscie = Z[:5]
+    wersje = aplikacja / "wersje"
+    _jezyk(wersje / pominieta, "pominiety", "budowa z --bez-bramki")
+    _jezyk(wersje / niedostepna, "niedostepny", "usługa LanguageTool niedostępna (kod 2)")
+    (wersje / sprzed / "WYDANIE-JEZYK").unlink()
+    _jezyk(wersje / obejscie, "pominiety", "NEXUS_WYDANIE_PRERENDER=0")
+
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", dobra)
+    _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne")
+    assert _cel(biezaca) == dobra
+
+    for znacznik, powod in (
+        (pominieta, "--bez-bramki"),
+        (niedostepna, "niedostępna"),
+        (sprzed, "brak WYDANIE-JEZYK"),
+    ):
+        # Przedsionek tylko ostrzega, produkcja odmawia — także w trybie pilnym.
+        wynik = _uruchom(repo, env, "wypchnij.sh", "przedsionek", znacznik)
+        assert "UWAGA: język witryny" in wynik.stderr and _cel(przedsionek) == znacznik
+        wynik = _uruchom(repo, env, "wypchnij.sh", "produkcja", "--pilne", kod=1)
+        assert "ODMOWA: język witryny" in wynik.stderr and powod in wynik.stderr
+        assert "danaco-nexus-languagetool" in wynik.stderr and "zbuduj" in wynik.stderr
+        assert "NEXUS_WYPCHNIJ_BEZ_JEZYKA=1" in wynik.stderr
+        assert _cel(biezaca) == dobra
+    dziennik = (repo / ".logs" / "promocje.log").read_text(encoding="utf-8")
+    assert "[produkcja] ODMOWA: język witryny" in dziennik
+    assert "[przedsionek] UWAGA: język witryny" in dziennik
+
+    # Jawne obejście przechodzi i zostaje w dzienniku ostrzeżeń na ekranie.
+    _uruchom(repo, env, "wypchnij.sh", "przedsionek", obejscie)
+    wynik = _uruchom(repo, {**env, "NEXUS_WYPCHNIJ_BEZ_JEZYKA": "1"}, "wypchnij.sh", "produkcja", "--pilne")
+    assert "NEXUS_WYPCHNIJ_BEZ_JEZYKA=1" in wynik.stderr and _cel(biezaca) == obejscie
 
 
 def test_klienci_wersja_z_commita_manifest_i_podpis_warunkowy(repo: Path, tmp_path: Path) -> None:
@@ -1185,6 +1233,94 @@ def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
     assert kontroluj(3, 0, "no tests ran in 0.01s").returncode == 1
     # pytest-xdist nie podaje liczby odznaczonych: rozstrzyga liczba wykonanych.
     assert kontroluj(1788, 1, "1787 passed in 5.0s").returncode == 0
+
+
+def _buduj_aplikacje(repo: Path, tmp_path: Path, **dodatkowe: str) -> Path:
+    """Podgląd wersji w układzie ns341156 (bez bramki, na atrapach); zwraca katalog wersji."""
+    aplikacja = _aplikacja(tmp_path, [])
+    env = _srodowisko(tmp_path, aplikacja, **dodatkowe)
+    znacznik = _uruchom(repo, env, "zbuduj.sh", "--bez-bramki", "--podglad").stdout.strip().splitlines()[-1]
+    return aplikacja / "wersje" / znacznik
+
+
+def _sprawdz_manifest(wersja: Path) -> None:
+    sprawdzenie = subprocess.run(
+        ["sha256sum", "--strict", "-c", "MANIFEST.sha256"],
+        cwd=wersja,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert sprawdzenie.returncode == 0, sprawdzenie.stdout + sprawdzenie.stderr
+
+
+def test_zbuduj_bez_prerenderu_usuwa_stare_dist_ssr_i_prerender(repo: Path, tmp_path: Path) -> None:
+    """R3-G1-w4 (a): pominięty prerender nie zostawia starego dist-ssr ani dist/prerender w wydaniu."""
+    _szkielet(repo)
+    (repo / "frontend" / "scripts" / "prerender.ts").write_text("atrapa\n", encoding="utf-8")
+    for stary in ("frontend/dist-ssr/entry-server.js", "frontend/dist/prerender/oferta/index.html"):
+        (repo / stary).parent.mkdir(parents=True, exist_ok=True)
+        (repo / stary).write_text("stare\n", encoding="utf-8")
+
+    wersja = _buduj_aplikacje(repo, tmp_path, NEXUS_WYDANIE_PRERENDER="0")
+
+    assert not (repo / "frontend" / "dist-ssr").exists()
+    assert not (repo / "frontend" / "dist" / "prerender").exists()
+    assert not (wersja / "zrodla" / "frontend" / "dist-ssr").exists()
+    assert not (wersja / "frontend" / "dist" / "prerender").exists()
+    dziennik = next((repo / ".logs").glob("wydanie-*.log")).read_text(encoding="utf-8")
+    komunikat = "prerender: pominięte (NEXUS_WYDANIE_PRERENDER=0; usunięto stare dist-ssr i dist/prerender)"
+    assert komunikat in dziennik
+    _sprawdz_manifest(wersja)
+
+    # Bez skryptu prerenderu to samo, z innym powodem w komunikacie.
+    (repo / "frontend" / "scripts" / "prerender.ts").unlink()
+    (repo / "frontend" / "dist-ssr").mkdir()
+    (repo / "frontend" / "dist-ssr" / "entry-server.js").write_text("stare\n", encoding="utf-8")
+    shutil.rmtree(tmp_path / "aplikacja")
+    wersja = _buduj_aplikacje(repo, tmp_path)
+    assert not (wersja / "zrodla" / "frontend" / "dist-ssr").exists()
+    dziennik = "".join(plik.read_text(encoding="utf-8") for plik in (repo / ".logs").glob("wydanie-*.log"))
+    assert "prerender: pominięte (brak frontend/scripts/prerender.ts; usunięto stare dist-ssr" in dziennik
+
+
+def test_zbuduj_zapisuje_wynik_jezyka_w_wersji_i_manifescie(repo: Path, tmp_path: Path) -> None:
+    """R3-G1-w4 (b): WYDANIE-JEZYK powstaje przed manifestem; pominięty język jest w nim jawny."""
+    _szkielet(repo)
+    wersja = _buduj_aplikacje(repo, tmp_path)
+    zapis = (wersja / "WYDANIE-JEZYK").read_text(encoding="utf-8")
+    # Atrapa nie ma skryptu prerenderu, więc to on jest powodem (krok LanguageTool w ogóle nie biegł).
+    assert zapis == "wynik=pominiety\npowod=brak frontend/scripts/prerender.ts\n"
+    assert "./WYDANIE-JEZYK" in (wersja / "MANIFEST.sha256").read_text(encoding="utf-8")
+    _sprawdz_manifest(wersja)
+    dziennik = next((repo / ".logs").glob("wydanie-*.log")).read_text(encoding="utf-8")
+    assert "UWAGA: język witryny: pominiety" in dziennik
+
+    # Zmiana zapisu po budowie łamie manifest (wypchnij.sh staje na sprawdz_manifest przed sprawdz_jezyk).
+    (wersja / "WYDANIE-JEZYK").chmod(0o644)
+    (wersja / "WYDANIE-JEZYK").write_text("wynik=sprawdzony\npowod=\n", encoding="utf-8")
+    sprawdzenie = subprocess.run(
+        ["sha256sum", "--strict", "-c", "MANIFEST.sha256"],
+        cwd=wersja,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert sprawdzenie.returncode != 0 and "./WYDANIE-JEZYK: FAILED" in sprawdzenie.stdout
+
+
+def test_zbuduj_ustawia_wynik_jezyka_dla_kazdego_kodu_languagetool() -> None:
+    """Krok LanguageTool: kod 0 = sprawdzony, kod 2 = niedostępny, brak bramki/skryptu = pominięty."""
+    skrypt = (SKRYPTY / "zbuduj.sh").read_text(encoding="utf-8")
+    assert "JEZYK_STAN=pominiety" in skrypt.split("# Prerender (karta 5.1)", 1)[0]
+    poczatek = skrypt.split('powiedz "--- język witryny (LanguageTool) ---"', 1)[1]
+    krok = poczatek.split("# Klienci natywni", 1)[0]
+    assert re.search(r"0\) JEZYK_STAN=sprawdzony", krok)
+    assert re.search(r"2\)\n(?:.*\n)*?\s*JEZYK_STAN=niedostepny", krok)
+    assert 'JEZYK_POWOD="brak deploy/seo/languagetool_witryny.py"' in krok
+    assert 'JEZYK_POWOD="budowa z --bez-bramki"' in krok
+    # Zapis leży przed manifestem: manifest go obejmuje.
+    assert skrypt.index("WYDANIE-JEZYK") < skrypt.index('powiedz "--- manifest sum SHA-256 ---"')
 
 
 def test_zbuduj_zawiera_kontrole_liczby_testow() -> None:
