@@ -8,9 +8,10 @@ kroku pytest (``--deselect`` z wykazu w zbuduj.sh). ``<wynik pytest>`` to plik z
 (ostatni wiersz: ``1 failed, 1735 passed, 38 skipped, 1 deselected, 15 warnings in 200.66s``).
 
 Warunek: passed + failed + skipped + xfailed + xpassed + error == zebrane − dozwolone odznaczone,
-a odznaczonych w wyniku jest dokładnie tyle, ile dozwolonych. Inaczej — kod 1 i komunikat z liczbami:
+a odznaczonych w wyniku (o ile podsumowanie je podaje; pytest-xdist nie podaje) jest dokładnie tyle, ile
+dozwolonych. Inaczej — kod 1 i komunikat z liczbami:
 znacznik (``-m``), wyrażenie (``-k``) albo ``--deselect`` z ``PYTEST_ADDOPTS`` zmniejszyłby bramkę
-po cichu, tak jak 29.09.2026, gdy 13 testów katalogu programów serwera nie wykonało się w 20 bramkach.
+po cichu: dziennik mówiłby „passed”, choć część testów (np. katalog programów serwera) się nie wykonała.
 
 Na standardowe wyjście idzie jeden wiersz podsumowania (do dziennika wydania).
 """
@@ -60,7 +61,9 @@ def main(argv: list[str]) -> int:
         f"(zaliczone {liczby.get('passed', 0)}, pominięte {liczby.get('skipped', 0)}, "
         f"niezaliczone {liczby.get('failed', 0) + liczby.get('error', 0) + liczby.get('errors', 0)})"
     )
-    if odznaczone != dozwolone or wykonane != zebrane - dozwolone:
+    # pytest-xdist nie wypisuje liczby odznaczonych: wtedy rozstrzyga sama liczba wykonanych.
+    odznaczone_niezgodne = "deselected" in liczby and odznaczone != dozwolone
+    if odznaczone_niezgodne or wykonane != zebrane - dozwolone:
         print(
             f"KONTROLA LICZBY TESTÓW: {opis}, odznaczone w wyniku {odznaczone}. "
             f"Oczekiwano: wykonane = zebrane − {dozwolone} = {zebrane - dozwolone}, odznaczone = {dozwolone}. "

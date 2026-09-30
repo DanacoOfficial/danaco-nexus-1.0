@@ -50,10 +50,11 @@ mkdir -p dist && echo interfejs > dist/index.html
 """
 # Interpreter bramki: `-m pytest --collect-only` podaje liczbę zebranych testów, `-m pytest` — wiersz
 # podsumowania (ATRAPA_PYTEST_PODSUMOWANIE) i zapisuje PYTEST_ADDOPTS, który dostał; reszta wywołań
-# (`-c …`) kończy się kodem 0 bez wyjścia.
+# (`-c …`) kończy się kodem 0 bez wyjścia; `-c "import xdist"` — kodem ATRAPA_XDIST_KOD (1 = bez xdist).
 ATRAPA_PYTHON = """\
 #!/bin/sh
 case "$*" in
+  *"import xdist"*) exit "${ATRAPA_XDIST_KOD:-0}" ;;
   *"-m pytest"*--collect-only*) echo "6 tests collected in 0.01s" ;;
   *"-m pytest"*)
     echo "pytest [${PYTEST_ADDOPTS-nieustawione}] $*" >> "$DZIENNIK_ATRAP"
@@ -1091,9 +1092,8 @@ def _bramka_do_pytest(repo: Path, tmp_path: Path) -> dict[str, str]:
 def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path, tmp_path: Path) -> None:
     """Zawężenie przebiegu (`-m`, `--deselect` w PYTEST_ADDOPTS) nie może po cichu zmniejszyć bramki.
 
-    29.09.2026 trzynaście testów katalogu programów serwera nie wykonało się w kilkunastu bramkach:
-    dziennik mówił „passed”, a przebieg dostał `-m "not serwer"` ze środowiska. Bramka zeruje
-    PYTEST_ADDOPTS, a kontrola porównuje zebrane testy z wykonanymi.
+    Przebieg z `-m "not serwer"` ze środowiska pomija testy katalogu programów serwera, a dziennik
+    mówi tylko „passed”. Bramka zeruje PYTEST_ADDOPTS, a kontrola porównuje zebrane testy z wykonanymi.
     """
     env = _bramka_do_pytest(repo, tmp_path)
     zawezenie = '-m "not serwer" --deselect tests/test_katalog_serwera.py::test_kazdy_program_ma_skill'
@@ -1105,10 +1105,26 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
     assert "pytest [] " in wywolania and "not serwer" not in wywolania
     assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
 
+    # Z pytest-xdist w środowisku bramki przebieg jest równoległy (podział wg plików); bez niego
+    # albo z PYTEST_XDIST_N=0 — sekwencyjny, z tym samym wynikiem i kontrolą liczby.
+    assert "pytest: równolegle, procesy 4 (pytest-xdist, podział wg plików)" in wynik.stderr
+    assert "-n 4 --dist loadfile" in wywolania
+    for dodatki, oczekiwany in (
+        ({"ATRAPA_XDIST_KOD": "1"}, "pytest: sekwencyjnie"),
+        ({"PYTEST_XDIST_N": "0"}, "pytest: sekwencyjnie"),
+        ({"PYTEST_XDIST_N": "2"}, "pytest: równolegle, procesy 2"),
+    ):
+        (tmp_path / "atrapy.log").unlink()
+        wynik = _uruchom(repo, {**env, **dodatki}, "zbuduj.sh", "--podglad", kod=1)
+        wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+        assert oczekiwany in wynik.stderr, dodatki
+        assert ("--dist loadfile" in wywolania) == ("równolegle" in oczekiwany), dodatki
+        assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
+
     # Wynik mniejszy od zebranych (pytest cicho pominął 2 testy przez `-m` z innego źródła) przerywa.
     for podsumowanie in (
         "3 passed, 3 deselected in 0.10s",
-        "5 passed in 0.10s",
+        "4 passed in 0.10s",
         "5 passed, 1 deselected, 1 skipped in 1s",
     ):
         wynik = _uruchom(
@@ -1160,11 +1176,13 @@ def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
         (1788, 1, "1786 passed, 1 deselected, 1 warning in 5.0s"),
         (1788, 1, "1774 passed, 14 deselected in 5.0s"),
         (1788, 0, "1787 passed, 1 deselected in 5.0s"),
-        (1788, 1, "1787 passed in 5.0s"),
+        (1788, 1, "1786 passed in 5.0s"),
     ):
         odmowa = kontroluj(zebrane, dozwolone, wynik)
         assert odmowa.returncode == 1 and "KONTROLA LICZBY TESTÓW" in odmowa.stderr, wynik
     assert kontroluj(3, 0, "no tests ran in 0.01s").returncode == 1
+    # pytest-xdist nie podaje liczby odznaczonych: rozstrzyga liczba wykonanych.
+    assert kontroluj(1788, 1, "1787 passed in 5.0s").returncode == 0
 
 
 def test_zbuduj_zawiera_kontrole_liczby_testow() -> None:
