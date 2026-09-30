@@ -5,6 +5,7 @@ import { type Locale, messages } from '../i18n/messages';
 import { AliasEditor } from './alias-editor';
 import { DomainWizard } from './domain-wizard';
 import { GroupManager } from './group-manager';
+import { SecurityPanel } from './security-panel';
 
 interface Mailbox {
   id: string;
@@ -228,6 +229,7 @@ export function MailboxManager({ name, locale }: { name: string; locale: Locale 
       </form>
       {overview ? <GroupManager t={t} domains={overview.domains} /> : null}
       <DomainWizard t={t} onVerified={() => void load()} />
+      <SecurityPanel t={t} locale={locale} />
       <form
         onSubmit={(event) => {
           event.preventDefault();
