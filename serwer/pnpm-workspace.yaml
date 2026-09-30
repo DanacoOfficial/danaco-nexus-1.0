@@ -38,3 +38,11 @@ onlyBuiltDependencies:
   - '@swc/core'
   - '@node-rs/argon2'
   - esbuild
+
+# Supply chain (F14): new releases wait a day, no git/tarball sub-dependencies, no trust downgrades.
+minimumReleaseAge: 1440
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+# why-is-node-running (vitest, dev only) 3.2.2 lost publish provenance; version pinned by integrity in the lockfile.
+trustPolicyExclude:
+  - why-is-node-running@3.2.2
