@@ -31,3 +31,9 @@ Stalwarcie przyjmuje obiekt `@type: Task` z `due` i `progress` (utworzony bez b�
 zadania są przechowywane w kalendarzu jako JSCalendar `Task`. Uwaga: odwołanie do wyniku
 `/created/*/id` z `CalendarEvent/set` w tej samej paczce Stalwart odrzuca (`invalidResultReference`)
 — identyfikatory utworzonych obiektów trzeba odczytać z odpowiedzi i wysłać drugie żądanie.
+
+## Zaproszenia (w toku)
+
+Wydarzenie z uczestnikami zapisuje się z `sendSchedulingMessages: true`; organizator ma role
+`owner` i `attendee`, goście `attendee` z `expectReply`. Sprawdzane na stosie E2E: czy Stalwart
+wysyła iMIP (`text/calendar; method=REQUEST`) i czy trafia ono do skrzynki gościa.
