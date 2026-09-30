@@ -651,9 +651,9 @@
         "Krita bez ekranu z mostem HTTP na porcie 5678"
       ],
       "wywolanie": "krita-mcp-krita & sleep 40; curl -s -X POST -d '{\"action\":\"list_brushes\",\"params\":{}}' http://localhost:5678",
-      "proba": "test -x /danaco/programy/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco/programy/grafika/krita-mcp/program/krita-plugin/kritamcp && xvfb-run -a krita --version >/dev/null 2>&1",
+      "proba": "test -x /danaco/programy/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco/programy/grafika/krita-mcp/program/krita-plugin/kritamcp && timeout 60 xvfb-run -a krita --version 2>&1 | grep -q 'krita 6'",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29"
+      "zweryfikowano": "2026-09-30"
     },
     {
       "polecenie": "kroje-szukaj",
@@ -1485,15 +1485,15 @@
       "polecenie": "linkicc",
       "sciezka": "/danaco/programy/bin/linkicc",
       "dzial": "grafika",
-      "do_czego": "linkicc (LittleCMS 2.17) — buduje profil ICC typu device link z łańcucha profili (np. sRGB do FOGRA39) do szybkich, powtarzalnych konwersji kolorów.",
+      "do_czego": "linkicc (LittleCMS 2.17) – miał budować profil ICC typu device link z łańcucha profili; w tej kompilacji każde zbudowanie kończy się „Transform creation failed” (także przykład z pomocy programu), więc agent go nie uruchamia. Do konwersji kolorów: transicc, tificc, jpgicc.",
       "kiedy_uzywac": [
         "stała konwersja kolorów dla drukarni",
         "profil device link z dwóch profili ICC"
       ],
       "wywolanie": "linkicc -o srgb-do-fogra.icc sRGB.icc ISOcoated_v2.icc",
       "proba": "linkicc 2>&1 | grep -q 'Little CMS'",
-      "status": "dziala",
-      "zweryfikowano": "2026-09-29"
+      "status": "nie-dziala",
+      "zweryfikowano": "2026-09-30"
     },
     {
       "polecenie": "psicc",
@@ -1504,10 +1504,10 @@
         "zasoby koloru dla druku PostScript",
         "CSA lub CRD z profilu ICC"
       ],
-      "wywolanie": "psicc -i ISOcoated_v2.icc -o crd.ps",
+      "wywolanie": "psicc -i/usr/share/color/icc/ISOcoated_v2_bas.ICC csa.ps",
       "proba": "psicc 2>&1 | grep -q 'Little CMS'",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29"
+      "zweryfikowano": "2026-09-30"
     },
     {
       "polecenie": "hb-shape",

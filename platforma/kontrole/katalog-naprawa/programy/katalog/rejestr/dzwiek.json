@@ -709,11 +709,11 @@
         "muzyka z opisu modelem MiniMax-Music3 (bardzo wolno na CPU)",
         "porównanie modeli mowy w jednym narzędziu"
       ],
-      "wywolanie": "audiocpp-audiocpp_cli --task gen --family minimax_music3 --model /danaco/programy/modele/muzyka/minimax-music3-gguf --backend cpu --text 'spokojny fortepian' --request-option duration_sec=30 --out muzyka.wav",
+      "wywolanie": "M=/danaco/programy/modele/muzyka/minimax-music3-gguf; audiocpp-audiocpp_cli --task gen --family minimax_music3 --model $M --backend cpu --threads 4 --text 'spokojny fortepian' --lyrics '[Instrumental]' --request-option duration_sec=5 --session-option minimax_music3.language_model_gguf=language_model_q4_k.gguf --session-option minimax_music3.rvq_depth_decoder_gguf=rvq_depth_decoder_q4_k.gguf --session-option minimax_music3.flow_transformer_gguf=transformer_q4_k.gguf --out muzyka.wav",
       "proba": "audiocpp-audiocpp_cli --help 2>&1 | grep -q -- '--task'",
       "kiedy_NIE_uzywac": "Generowanie na CPU jest bardzo wolne (minuty na kilka sekund muzyki); muzyka z opisu od ręki: acestep-ace-synth, mowa na tekst: whisperx. Wagi MiniMax-Music3: /danaco/programy/modele/muzyka/minimax-music3-gguf.",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29"
+      "zweryfikowano": "2026-09-30"
     },
     {
       "polecenie": "audiocpp-audiocpp_server",
@@ -786,11 +786,11 @@
         "jedna wtyczka jako osobny program JACK",
         "szybki test wtyczki VST lub LV2"
       ],
-      "wywolanie": "carla-single lv2 http://calf.sourceforge.net/plugins/Reverb",
+      "wywolanie": "LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb",
       "proba": "timeout 10 carla-single 2>&1 | grep -q 'Possible archs'",
       "kiedy_NIE_uzywac": "Efekt na plik bez serwera JACK: lv2apply; host z oknem: carla.",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29"
+      "zweryfikowano": "2026-09-30"
     },
     {
       "polecenie": "faust",
