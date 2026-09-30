@@ -3,7 +3,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Actor, BodySchema, parse, QuerySchema } from '../http.js';
-import { ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
+import { AccountCreatedAt, ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
 import { type Availability, type MailboxView, MailboxesService } from './mailboxes.service.js';
 
 const AvailabilityQuery = z.object({
@@ -121,8 +121,16 @@ export class MyMailboxesController {
 
   @Post()
   @BodySchema(SelfCreateSchema)
-  create(@Body() body: unknown, @Subject() subject: string): Promise<MailboxView> {
-    return this.mailboxes.createForSelf({ ...parse(SelfCreateSchema, body), ownerSubject: subject }, subject);
+  create(
+    @Body() body: unknown,
+    @Subject() subject: string,
+    @AccountCreatedAt() accountCreatedAt: Date | null,
+  ): Promise<MailboxView> {
+    return this.mailboxes.createForSelf(
+      { ...parse(SelfCreateSchema, body), ownerSubject: subject },
+      subject,
+      accountCreatedAt,
+    );
   }
 
   @Put(':id/aliases')

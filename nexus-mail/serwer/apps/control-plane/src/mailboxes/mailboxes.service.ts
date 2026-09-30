@@ -154,7 +154,11 @@ export class MailboxesService {
    * A person creating a mailbox for themselves: only in the self-service system domains and up to
    * the per-person limit; the default quota applies.
    */
-  async createForSelf(input: Omit<CreateMailboxInput, 'quotaBytes'>, actor: string): Promise<MailboxView> {
+  async createForSelf(
+    input: Omit<CreateMailboxInput, 'quotaBytes'>,
+    actor: string,
+    accountCreatedAt: Date | null,
+  ): Promise<MailboxView> {
     const domain = input.domain.trim().toLowerCase();
     if (!this.config.SELF_SERVICE_DOMAINS.includes(domain)) {
       throw new DomainProblem(
@@ -164,9 +168,14 @@ export class MailboxesService {
       );
     }
     const owned = await this.store.mailboxesOf(input.ownerSubject);
-    if (owned.length >= this.config.SELF_SERVICE_MAX_MAILBOXES) {
+    const young =
+      accountCreatedAt === null ||
+      this.clock().getTime() - accountCreatedAt.getTime() < this.config.NEW_ACCOUNT_DAYS * DAY_MS;
+    const limit = young ? this.config.NEW_ACCOUNT_MAX_MAILBOXES : this.config.SELF_SERVICE_MAX_MAILBOXES;
+    if (owned.length >= limit) {
       throw new DomainProblem(409, 'mailbox-limit', 'Mailbox limit reached', undefined, {
-        limit: this.config.SELF_SERVICE_MAX_MAILBOXES,
+        limit,
+        newAccount: young,
       });
     }
     return this.create({ ...input, domain }, actor);

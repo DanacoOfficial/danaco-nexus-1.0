@@ -12,6 +12,8 @@ export interface AccessTokenCaller {
   subject: string | null;
   clientId: string | null;
   scopes: string[];
+  /** When the person's Nexus account was created (only in tokens of people). */
+  accountCreatedAt?: Date;
 }
 
 /** Returns the caller of a valid access token of Nexus Accounts, otherwise null. */

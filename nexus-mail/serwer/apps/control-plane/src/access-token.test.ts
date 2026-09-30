@@ -43,6 +43,15 @@ describe('Nexus Accounts access tokens', () => {
     });
   });
 
+  it('reads the account creation time of a person', async () => {
+    const { verify, sign } = await setup();
+    expect(await verify(await sign({ scope: 'mailboxes', account_created_at: 1_790_000_000 }))).toMatchObject(
+      {
+        accountCreatedAt: new Date(1_790_000_000_000),
+      },
+    );
+  });
+
   it('rejects tokens without a caller, wrong audience, issuer, token type and garbage', async () => {
     const { verify, sign } = await setup();
     expect(await verify(await sign({ scope: 'mail:admin' }, { subject: null }))).toBeNull();

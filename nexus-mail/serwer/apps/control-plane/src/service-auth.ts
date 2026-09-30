@@ -79,7 +79,17 @@ export const Subject = createParamDecorator((_data: unknown, context: ExecutionC
 export interface UserRequest extends ServiceRequest {
   /** `sub` of the signed-in person; the owner of every mailbox the request touches. */
   subject?: string;
+  accountCreatedAt?: Date;
 }
+
+/**
+ * Creation time of the caller's Nexus account; a token without it counts as a new account, so a
+ * missing claim can only make the limit stricter.
+ */
+export const AccountCreatedAt = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): Date | null =>
+    context.switchToHttp().getRequest<UserRequest>().accountCreatedAt ?? null,
+);
 
 /**
  * Self-service routes (ADR-0022): a person's access token with the `mailboxes` scope. The owner is
@@ -99,6 +109,7 @@ export class UserTokenGuard implements CanActivate {
       throw new DomainProblem(403, 'insufficient-scope', 'The access token lacks the mailboxes scope');
     request.subject = caller.subject;
     request.actor = caller.subject;
+    if (caller.accountCreatedAt) request.accountCreatedAt = caller.accountCreatedAt;
     return true;
   }
 }

@@ -313,6 +313,24 @@ describe('self-service mailboxes (Account Center)', () => {
     expect(audit.rows.every((row) => row.actor === 'u-ewa')).toBe(true);
   });
 
+  it('allows young accounts and tokens without a creation time a single mailbox', async () => {
+    await selfHarness();
+    for (const account of ['young', 'unknown'] as const) {
+      const auth = { authorization: `Bearer ${userToken(`u-${account}`, 'mailboxes', account)}` };
+      await api()
+        .post('/v1/me/mailboxes')
+        .set(auth)
+        .send({ localPart: `first.${account}`, domain: 'example.com' })
+        .expect(201);
+      const second = await api()
+        .post('/v1/me/mailboxes')
+        .set(auth)
+        .send({ localPart: `second.${account}`, domain: 'example.com' })
+        .expect(409);
+      expect(second.body).toMatchObject({ limit: 1, newAccount: true });
+    }
+  });
+
   it('lets a person manage aliases of their own mailbox only', async () => {
     await selfHarness();
     const created = await api()
