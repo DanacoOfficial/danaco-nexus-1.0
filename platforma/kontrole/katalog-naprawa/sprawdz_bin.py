@@ -16,7 +16,9 @@ spec.loader.exec_module(modul)
 
 BIN = Path("/danaco/programy/bin")
 nakladki = sorted(
-    plik for plik in BIN.iterdir() if plik.is_file() and not plik.is_symlink() and plik.stat().st_size < 64_000
+    plik
+    for plik in BIN.iterdir()
+    if plik.is_file() and not plik.is_symlink() and plik.stat().st_size < 64_000
 )
 braki = {}
 for plik in nakladki:

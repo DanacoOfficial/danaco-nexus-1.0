@@ -1,6 +1,8 @@
-"""Czy danaco_zasoby.py z pakietu widzi zasoby serwera (warunek test_narzedzia_danaco_zwracaja_dane: razem > 1000).
+"""Czy danaco_zasoby.py z pakietu widzi zasoby serwera.
 
-Moduł jest ładowany przez importlib i wołana jest tylko funkcja czytająca `wczytaj` — bez uruchamiania pliku.
+Warunek test_narzedzia_danaco_zwracaja_dane: razem ponad 1000.
+
+Moduł jest ładowany przez importlib i wołana jest tylko funkcja czytająca `wczytaj` – bez uruchamiania pliku.
 Uruchomienie interpreterem nakładki danaco-zasoby: .../srodowiska/narzedzia/bin/python3 sprawdz_zasoby.py
 """
 
