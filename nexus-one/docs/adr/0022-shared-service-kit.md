@@ -26,9 +26,14 @@ Pakiet `@nexus/service-kit` powstał w `nexus-account/packages/service-kit`.
 
 Wariant C, ten sam wzorzec co dla Nexus Design System (`link:../nexus-design-system/...`).
 
-- W obszarze roboczym i CI pull requestów usługi zależą od `link:../../../nexus-account/packages/service-kit`
+- W obszarze roboczym i CI pull requestów usługi zależą od
+  `file:../../../nexus-account/packages/service-kit` z `dependenciesMeta.injected: true`
   (warunek eksportu `nexus-source` — kod źródłowy, bez kroku budowania); CI wykonuje checkout
-  `nexus-account` obok repozytorium usługi.
+  `nexus-account` obok repozytorium usługi. Framework (`@nestjs/*`, `fastify`, `zod`,
+  `reflect-metadata`, `rxjs`) jest zależnością typu peer: wstrzyknięta kopia rozwiązuje go
+  z `node_modules` usługi, więc w procesie istnieje jedna kopia NestJS — dwie kopie łamią
+  wstrzykiwanie zależności (np. `Reflector`) i kończą start aplikacji. Zależność `link:` nie
+  spełnia tego warunku, bo rozwiązuje moduły z katalogu `nexus-account`.
 - Pipeline wydań `nexus-account` publikuje `@nexus/service-kit` do GitHub Packages (semver,
   release-please); pipeline wydań Cloud i Copilot podmienia zależność na tę wersję (`pnpm pkg set`),
   więc obraz kontenera powstaje z opublikowanego pakietu, nie z gałęzi.
