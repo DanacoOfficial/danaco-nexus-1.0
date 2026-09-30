@@ -93,3 +93,13 @@ Właściciel wysyła wiadomość do siebie i udostępnia Odebrane drugiemu użyt
 „<adres właściciela> (udostępniona)” w przełączniku kont i widzi tę wiadomość.
 Przed przełączeniem scenariusz otwiera panel „Wszystkie skrzynki” i sprawdza, że wiadomość właściciela
 jest na liście łączącej konto własne i udostępnione.
+
+### Opóźnienie dostarczenia (`latency.spec.ts`)
+
+Wiadomość wysłana do siebie pojawia się na otwartej liście przez push; test odejmuje 10 s okna
+cofnięcia wysyłki i wymaga dostarczenia poniżej 2 s (zmierzone od 29 ms do 0,45 s).
+
+### Uwaga o selektorach redaktora
+
+Pola odbiorców mają podpowiedzi z kontaktów (`datalist`), więc w redaktorze jest kilka pól typu
+`combobox`; scenariusze sprawdzają nadawcę jako pierwsze z nich (`getByRole('combobox').first()`).
