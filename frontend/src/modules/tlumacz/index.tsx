@@ -8,7 +8,7 @@ import { cancelJob, errorText, requestJson, waitForJob, type JobState } from "..
 import { CopyIcon, SwapIcon, TranslateIcon } from "../_tworczy/icons";
 import { worthTranslating } from "../_tworczy/logic";
 import { buttonPrimary, buttonSecondary, ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader, Segmented, Spinner } from "../_tworczy/ui";
-import { Select } from "../../ui";
+import { Checkbox, Select } from "../../ui";
 
 const BASE = "/api/tlumacz";
 const DOCUMENT_ACCEPT = ".docx,.pptx,.pdf,.txt,.md";
@@ -229,10 +229,7 @@ function TranslatorPage(_: ModulePageProps) {
                   aria-label="Tekst źródłowy"
                 />
                 <div className="flex items-center gap-2 border-t border-line/60 px-3 py-2 text-xs text-muted">
-                  <label className="flex items-center gap-1.5">
-                    <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} className="accent-[var(--accent)]" />
-                    Tłumacz na bieżąco
-                  </label>
+                  <Checkbox checked={auto} onChange={setAuto} label="Tłumacz na bieżąco" />
                   <span className="flex-1 text-right tabular-nums">{text.length.toLocaleString("pl-PL")} / 30 000</span>
                   <button type="button" className={buttonPrimary} onClick={() => translate(true)} disabled={!text.trim() || busy}>
                     Tłumacz
