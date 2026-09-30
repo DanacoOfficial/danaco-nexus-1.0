@@ -22,6 +22,7 @@ w historii gita (commit 732208d). Obecny pakiet to kopie plików serwera zebrane
 | `wgraj.sh --usun --sucho` | wykaz z `USUNIETE.tsv`: dla każdego polecenia `do-usuniecia`, `bez-zmian` (już usunięte) albo `brak-pliku-rejestru`; nic nie zapisuje |
 | `sudo bash wgraj.sh --usun` | usuwa z rejestru (`<korzeń>/programy/katalog/rejestr/*.json`) wpisy z `USUNIETE.tsv`; osobny tryb, plików pakietu nie podmienia; idempotentny |
 | `sudo bash zmiany-poza-plikami-r3.sh` | prawa blokady Fluttera (root:programy-zapis 0664 + ACL kont grupy) i nakładki `bin/flutter`, `bin/dart` w miejscu dowiązań; idempotentny |
+| `sudo bash zmiany-poza-plikami-r4.sh` | prawa zapisu Fluttera do sprawdzenia wersji: `.git` i `bin/cache` dla grupy `programy-zapis` i ACL kont grupy; idempotentny |
 | `zbierz.sh DZIENNIK.tsv` | odświeża pakiet ze stanu serwera według dziennika zmian (kolumny: czas, wykonawca, plik_serwera, dzialanie, kopia, uzasadnienie) i przelicza `bazy.sha256` |
 | `sprawdz_bin.py`, `sprawdz_readme.py` | ścieżki w nakładkach `bin/` i README programów, których nie ma na dysku (ta sama reguła co test skilli) |
 | `sprawdz_zasoby.py` | czy `danaco_zasoby.py` widzi zasoby serwera (test bramki wymaga ponad 1000) |
@@ -52,8 +53,9 @@ pobierają pliki z sieci, instalują pakiety środowisk i wymagają roota, więc
 osobnym poleceniem, gdy potrzeba powtórzyć zmianę na czystym serwerze:
 
 - `sudo bash zmiany-poza-plikami-w4.sh` – jar PlantUML, pakiety środowisk, cel rustup, pamięć Hugging Face (część
-  kroków ponawia pobrania, dlatego nie jest częścią `--usun`); na końcu wywołuje skrypt r3.
+  kroków ponawia pobrania, dlatego nie jest częścią `--usun`); na końcu wywołuje skrypty r3 i r4.
 - `sudo bash zmiany-poza-plikami-r3.sh` – blokada Fluttera i nakładki `bin/flutter`, `bin/dart`.
+- `sudo bash zmiany-poza-plikami-r4.sh` – prawa Fluttera do sprawdzenia wersji (`.git`, `bin/cache`).
 
 Cel będący na serwerze dowiązaniem (`bin/flutter`, `bin/dart` przed skryptem r3) `wgraj.sh` pomija ze statusem
 `dowiazanie`: zapis w miejscu poszedłby przez dowiązanie i nadpisał plik programu w SDK. Dowiązanie na nakładkę
@@ -76,6 +78,17 @@ sąsiedzi (`engine.stamp`), a zapis dla takiego procesu dają wpisy ACL `user:<k
 `danaco-nexus`, `agent`) – ten sam mechanizm, co w plikach rejestru. Obcy użytkownik (`other`) ma tylko odczyt.
 Nowe konto dopisane do grupy: uruchom `zmiany-poza-plikami-r3.sh` ponownie. Stan przed i po:
 `audyt/04-audyt-2026-09-29/wykonanie/runda-3/g1/w6/lockfile-przed.txt`, `lockfile-po.txt`.
+
+### Sprawdzenie wersji Fluttera (`.git`, `bin/cache`)
+
+`flutter --version` raz na kilka dni wykonuje `git fetch --tags` w kopii SDK i zapisuje
+`bin/cache/flutter_version_check.stamp`. Kopia SDK należała do `root:root`, więc konto spoza roota dostawało
+„nie można otworzyć .git/FETCH_HEAD” (kod 255 polecenia `fetch`), a sesja uruchomiona przed dopisaniem konta do grupy
+nie mogła zapisać stempla. Skrypt r4 nadaje `.git` (bez `config` i `hooks`) grupę `programy-zapis`, prawa `g+rw`
+(katalogi `2775`) i `core.sharedRepository=group`, a kontom grupy (`admin`, `danaco-nexus`, `agent`) wpisy ACL
+na `.git` i w `bin/cache` (na katalogach także domyślne). Nowe konto w grupie: uruchom skrypt ponownie. Próba: stempel
+z datą sprzed miesiąca, potem `sudo su - admin -c 'flutter --version'` i to samo jako `danaco-nexus` – kod 0 bez komunikatu
+o `fetch`, a `lastKnownRemoteVersion` w stemplu się odświeża.
 
 ## Indeks skilli – dwa generatory, dwa zadania
 

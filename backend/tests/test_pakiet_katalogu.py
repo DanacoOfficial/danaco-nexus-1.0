@@ -21,6 +21,7 @@ import pytest
 PAKIET = Path(__file__).resolve().parents[2] / "deploy" / "serwer" / "katalog-naprawa"
 WGRAJ = PAKIET / "wgraj.sh"
 BLOKADA_FLUTTERA = Path("/danaco/programy/kod/flutter/bin/cache/lockfile")
+GIT_FLUTTERA = Path("/danaco/programy/kod/flutter/.git")
 
 pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="brak bash")
 
@@ -166,7 +167,12 @@ def test_pakiet_nie_zawiera_juz_usunietych_wpisow() -> None:
 
 
 def test_skrypty_zmian_poza_plikami_maja_poprawna_skladnie() -> None:
-    for nazwa in ("zmiany-poza-plikami-w4.sh", "zmiany-poza-plikami-r3.sh", "wgraj.sh"):
+    for nazwa in (
+        "zmiany-poza-plikami-w4.sh",
+        "zmiany-poza-plikami-r3.sh",
+        "zmiany-poza-plikami-r4.sh",
+        "wgraj.sh",
+    ):
         wynik = subprocess.run(
             ["bash", "-n", str(PAKIET / nazwa)], capture_output=True, text=True, check=False
         )
@@ -184,6 +190,28 @@ def test_blokada_fluttera_nie_jest_zapisywalna_dla_innych() -> None:
     assert not tryb & stat.S_IXOTH
     assert BLOKADA_FLUTTERA.stat().st_uid == BLOKADA_FLUTTERA.parent.joinpath("engine.stamp").stat().st_uid
     assert BLOKADA_FLUTTERA.stat().st_gid == BLOKADA_FLUTTERA.parent.joinpath("engine.stamp").stat().st_gid
+
+
+@pytest.mark.skipif(not GIT_FLUTTERA.is_dir(), reason="brak SDK Fluttera na tej maszynie (CI)")
+def test_flutter_moze_sprawdzic_wersje_zdalna() -> None:
+    """``flutter --version`` robi ``git fetch --tags`` w kopii SDK: FETCH_HEAD, referencje i katalog
+    ``.git`` muszą być zapisywalne dla grupy, a ``config`` nie."""
+    cache = BLOKADA_FLUTTERA.parent
+    for sciezka in (
+        GIT_FLUTTERA,
+        GIT_FLUTTERA / "FETCH_HEAD",
+        GIT_FLUTTERA / "refs" / "tags",
+        GIT_FLUTTERA / "objects",
+    ):
+        if sciezka.exists():
+            tryb = sciezka.stat()
+            assert tryb.st_mode & stat.S_IWGRP, (
+                f"{sciezka} bez zapisu grupy: sudo bash zmiany-poza-plikami-r4.sh"
+            )
+            assert tryb.st_gid == cache.stat().st_gid, f"{sciezka}: grupa inna niż bin/cache"
+            assert not tryb.st_mode & stat.S_IWOTH
+    config = GIT_FLUTTERA / "config"
+    assert not config.stat().st_mode & stat.S_IWGRP, f"{config} zapisywalny dla grupy"
 
 
 def test_wgraj_nie_pisze_przez_dowiazanie_a_przywraca_nakladke_z_prawem_wykonania(tmp_path: Path) -> None:
