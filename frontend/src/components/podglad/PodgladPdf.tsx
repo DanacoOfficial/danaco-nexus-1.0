@@ -262,7 +262,7 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
             onChange={(event) => ustawPole(event.target.value)}
             onKeyDown={(event) => event.key === "Enter" && przejdz(Number(pole))}
             onBlur={() => przejdz(Number(pole))}
-            className="w-14 rounded-md border border-line-control bg-raised px-1.5 py-1 text-xs text-fg"
+            className={`w-14 rounded-md border border-line-control bg-raised px-1.5 py-1 text-xs text-fg ${CEL_DOTYKU}`}
             aria-label="Numer strony"
           />
           <span aria-label={`z ${dokument.numPages}`}>z {dokument.numPages}</span>
