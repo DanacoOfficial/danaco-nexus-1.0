@@ -96,7 +96,7 @@ export function proposedActions(answer: string, material: readonly MailMaterial[
     material.flatMap((mail) => [mail.from, ...mail.to]).map((address) => address.toLowerCase()),
   );
   const actions: ProposedAction[] = [];
-  for (const block of answer.matchAll(/```nexus-actions\s*\n([\s\S]*?)```/g)) {
+  for (const block of answer.matchAll(/```nexus-actions[^\S\n]*\n([\s\S]*?)```/g)) {
     let parsed: unknown;
     try {
       parsed = JSON.parse(block[1] ?? '');

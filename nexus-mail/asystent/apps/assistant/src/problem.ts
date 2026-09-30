@@ -29,6 +29,7 @@ export function sendProblem(
   };
   response
     .status(status)
-    .set({ 'content-type': 'application/problem+json', ...headers })
+    // `instance` echoes the request path: nosniff keeps a browser from rendering the JSON as HTML.
+    .set({ 'content-type': 'application/problem+json', 'x-content-type-options': 'nosniff', ...headers })
     .send(JSON.stringify(document));
 }
