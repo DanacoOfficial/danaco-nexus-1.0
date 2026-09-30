@@ -12,6 +12,12 @@ export interface WlasciwosciWidokuKodu {
   /** Nazwa dla czytników ekranu (np. nazwa pliku). */
   etykieta: string;
   naZmiane?: (tekst: string) => void;
+  /**
+   * Tryb edycji: treść z `wartosc` trafia do edytora przy montażu i przy każdej zmianie tej liczby
+   * (zewnętrzna podmiana, np. wersja z serwera). Zwykłe pisanie jej nie zmienia, więc opóźnione
+   * renderowanie nie cofa wpisanego tekstu. W trybie tylko do odczytu treść podąża za `wartosc`.
+   */
+  rewizja?: number;
 }
 
 const CodeMirror = lazy(() => import("./KodCodeMirror"));
@@ -38,7 +44,7 @@ export function PrzelacznikSilnika({ silnik, naZmiane }: { silnik: SilnikKodu; n
     <label className="flex items-center gap-1.5 text-xs text-muted">
       <span>Edytor</span>
       <select
-        className="rounded-md border border-line-control bg-raised px-1.5 py-1 text-xs text-fg"
+        className="min-w-28 rounded-md border border-line-control bg-raised py-1 pr-6 pl-2 text-xs text-fg"
         value={silnik}
         onChange={(event) => naZmiane(event.target.value as SilnikKodu)}
         aria-label="Silnik edytora kodu"

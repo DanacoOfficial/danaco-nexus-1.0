@@ -19,21 +19,27 @@
   cursor: grabbing;
 }
 
-/* Widok różnic: tło z tokenów „soft”, tekst w kolorze podstawowym – kontrast jak w całym interfejsie. */
+/* Widok różnic: tło z tokenów „soft” z domieszką koloru zmiany (widoczne także w jasnym motywie),
+   tekst w kolorze podstawowym (kontrast ≥ 11:1), znak −/+ i pasek z boku – nie tylko kolor. */
 .roznice-wiersz-usuniete {
   background-color: var(--danger-soft);
+  background-color: color-mix(in srgb, var(--danger-soft), var(--danger) 16%);
   color: var(--fg);
 }
 .roznice-wiersz-dopisane {
   background-color: var(--success-soft);
+  background-color: color-mix(in srgb, var(--success-soft), var(--success) 16%);
   color: var(--fg);
 }
-.roznice-znak-usuniete {
-  color: var(--danger);
-  font-weight: 700;
+.roznice-wiersz-usuniete > td:first-child {
+  box-shadow: inset 4px 0 0 var(--danger);
 }
+.roznice-wiersz-dopisane > td:first-child {
+  box-shadow: inset 4px 0 0 var(--success);
+}
+.roznice-znak-usuniete,
 .roznice-znak-dopisane {
-  color: var(--success);
+  color: var(--fg);
   font-weight: 700;
 }
 .roznice-wiersz-zaznaczony {

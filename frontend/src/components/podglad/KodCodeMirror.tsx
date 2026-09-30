@@ -80,6 +80,7 @@ export default function KodCodeMirror({
   zawijanie,
   etykieta,
   naZmiane,
+  rewizja = 0,
 }: WlasciwosciWidokuKodu) {
   const korzen = useRef<HTMLDivElement>(null);
   const widok = useRef<EditorView | null>(null);
@@ -145,13 +146,17 @@ export default function KodCodeMirror({
     });
   }, [zawijanie, tylkoOdczyt]);
 
-  // Zmiana treści z zewnątrz (np. wybór wersji serwera) – bez zapętlenia z własnymi zmianami.
+  // Zmiana treści z zewnątrz. W edycji tylko przy nowej rewizji – własne pisanie nie może być nadpisane
+  // przez opóźniony render z poprzednią wartością.
+  const wartoscRef = useRef(wartosc);
+  wartoscRef.current = wartosc;
+  const klucz = tylkoOdczyt ? wartosc : rewizja;
   useEffect(() => {
     const v = widok.current;
-    if (v && v.state.doc.toString() !== wartosc) {
-      v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: wartosc } });
+    if (v && v.state.doc.toString() !== wartoscRef.current) {
+      v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: wartoscRef.current } });
     }
-  }, [wartosc]);
+  }, [klucz, tylkoOdczyt]);
 
   return <div ref={korzen} className="podglad-kod size-full min-h-0 overflow-hidden" data-silnik="codemirror" />;
 }

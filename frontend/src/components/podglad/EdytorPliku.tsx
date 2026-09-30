@@ -91,6 +91,8 @@ export function EdytorPliku({
   const [pytanieZakonczenia, ustawPytanieZakonczenia] = useState(false);
   const [scalanie, ustawScalanie] = useState(false);
   const [podglad, ustawPodglad] = useState(false);
+  // Numer wersji treści narzuconej edytorowi z zewnątrz (wersja serwera, scalenie).
+  const [rewizja, ustawRewizje] = useState(0);
   const eolRef = useRef<Eol>("\n");
   const tekstRef = useRef(tekst);
   tekstRef.current = tekst;
@@ -330,12 +332,14 @@ export function EdytorPliku({
             naWezSerwerowa={() => {
               ustawBaze({ tekst: konflikt.wersjaSerwera, eol: eolRef.current, sha256: konflikt.sha256 });
               ustawTekst(konflikt.wersjaSerwera);
+              ustawRewizje((n) => n + 1);
               ustawKonflikt(null);
               ustawKomunikat({ rodzaj: "info", tekst: "Wczytano wersję z serwera." });
             }}
             naScal={() => {
               ustawBaze({ tekst: konflikt.wersjaSerwera, eol: eolRef.current, sha256: konflikt.sha256 });
               ustawTekst(scalZeZnacznikami(konflikt.wersjaSerwera, tekst));
+              ustawRewizje((n) => n + 1);
               ustawScalanie(true);
               ustawKonflikt(null);
             }}
@@ -344,16 +348,19 @@ export function EdytorPliku({
         </div>
       )}
 
-      <div className={`min-h-0 flex-1 ${konflikt ? "hidden" : podglad && mozeMiecPodglad ? "grid grid-rows-2 md:grid-cols-2 md:grid-rows-1" : ""}`}>
-        <div className="min-h-0 border-line md:border-r">
+      <div className={`min-h-0 flex-1 ${konflikt ? "hidden" : podglad && mozeMiecPodglad ? "grid grid-rows-2 md:grid-cols-2 md:grid-rows-1" : "grid grid-rows-1"}`}>
+        <div className="min-h-0 overflow-hidden border-line md:border-r">
           <WidokKodu
             wartosc={tekst}
+            rewizja={rewizja}
             jezyk={jezyk}
             tylkoOdczyt={false}
             zawijanie={opcje.zawijanie}
             silnik={opcje.silnik}
             etykieta={`Edycja pliku ${nazwa}`}
             naZmiane={(nowy) => {
+              // Odczyt synchroniczny: Ctrl+S tuż po pisaniu zapisuje najnowszy tekst, nie ten sprzed renderu.
+              tekstRef.current = nowy;
               ustawTekst(nowy);
               ustawKomunikat(null);
               if (scalanie && !maZnacznikiKonfliktu(nowy)) ustawScalanie(false);

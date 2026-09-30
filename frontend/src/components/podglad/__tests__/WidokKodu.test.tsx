@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EditorView } from "@codemirror/view";
 import { domyslnySilnik, odczytajSilnik, zapamietajSilnik } from "../silnikKodu";
 
 // Monaco nie działa w jsdom – atrapa modułu; CodeMirror 6 jest uruchamiany naprawdę.
@@ -56,14 +57,28 @@ describe("WidokKodu", () => {
     expect(document.querySelector("[data-silnik=codemirror]")).not.toBeNull();
   });
 
-  it("CodeMirror: podmiana treści z zewnątrz aktualizuje dokument", async () => {
+  it("CodeMirror: w odczycie treść podąża za wartością", async () => {
     const { WidokKodu } = await import("../WidokKodu");
-    const { rerender } = render(
-      <WidokKodu wartosc="jeden" jezyk="tekst" tylkoOdczyt={false} zawijanie silnik="codemirror" etykieta="a.txt" />,
-    );
+    const { rerender } = render(<WidokKodu wartosc="jeden" jezyk="tekst" tylkoOdczyt zawijanie silnik="codemirror" etykieta="a.txt" />);
     await waitFor(() => expect(document.querySelector(".cm-content")?.textContent).toBe("jeden"));
-    rerender(<WidokKodu wartosc="dwa" jezyk="tekst" tylkoOdczyt={false} zawijanie silnik="codemirror" etykieta="a.txt" />);
+    rerender(<WidokKodu wartosc="dwa" jezyk="tekst" tylkoOdczyt zawijanie silnik="codemirror" etykieta="a.txt" />);
     await waitFor(() => expect(document.querySelector(".cm-content")?.textContent).toBe("dwa"));
+  });
+
+  it("CodeMirror: w edycji opóźniony render nie cofa wpisanego tekstu, a nowa rewizja podmienia treść", async () => {
+    const { WidokKodu } = await import("../WidokKodu");
+    const naZmiane = vi.fn();
+    const wlasc = { jezyk: "tekst" as const, tylkoOdczyt: false, zawijanie: true, silnik: "codemirror" as const, etykieta: "a.txt", naZmiane };
+    const { rerender } = render(<WidokKodu {...wlasc} wartosc="jeden" rewizja={0} />);
+    await waitFor(() => expect(document.querySelector(".cm-content")).not.toBeNull());
+    const widok = EditorView.findFromDOM(document.querySelector(".cm-editor") as HTMLElement)!;
+    widok.dispatch({ changes: { from: 3, insert: " i pół" } });
+    expect(naZmiane).toHaveBeenLastCalledWith("jed i półen");
+    // rodzic renderuje jeszcze z poprzednią wartością (opóźnienie stanu Reacta)
+    rerender(<WidokKodu {...wlasc} wartosc="jeden" rewizja={0} />);
+    expect(widok.state.doc.toString()).toBe("jed i półen");
+    rerender(<WidokKodu {...wlasc} wartosc="z serwera" rewizja={1} />);
+    await waitFor(() => expect(widok.state.doc.toString()).toBe("z serwera"));
   });
 
   it("wybiera Monaco na żądanie", async () => {

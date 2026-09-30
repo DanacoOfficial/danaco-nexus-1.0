@@ -66,6 +66,8 @@ function ustawMotyw(): string {
       "editor.background": zmienna("--raised", ciemny ? "#141722" : "#ffffff"),
       "editor.foreground": zmienna("--fg", ciemny ? "#f2f3f7" : "#12141c"),
       "editorLineNumber.foreground": zmienna("--muted", ciemny ? "#b6bac8" : "#4a4f60"),
+      "editorLineNumber.dimmedForeground": zmienna("--muted", ciemny ? "#b6bac8" : "#4a4f60"),
+      "editorLineNumber.activeForeground": zmienna("--fg", ciemny ? "#f2f3f7" : "#12141c"),
       "editorGutter.background": zmienna("--side", ciemny ? "#0d0f17" : "#f5f6fa"),
     },
   });
@@ -73,7 +75,7 @@ function ustawMotyw(): string {
   return nazwa;
 }
 
-export default function KodMonaco({ wartosc, jezyk, tylkoOdczyt, zawijanie, etykieta, naZmiane }: WlasciwosciWidokuKodu) {
+export default function KodMonaco({ wartosc, jezyk, tylkoOdczyt, zawijanie, etykieta, naZmiane, rewizja = 0 }: WlasciwosciWidokuKodu) {
   const korzen = useRef<HTMLDivElement>(null);
   const edytor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const naZmianeRef = useRef(naZmiane);
@@ -119,10 +121,14 @@ export default function KodMonaco({ wartosc, jezyk, tylkoOdczyt, zawijanie, etyk
     edytor.current?.updateOptions({ readOnly: tylkoOdczyt, wordWrap: zawijanie ? "on" : "off" });
   }, [tylkoOdczyt, zawijanie]);
 
+  // Zmiana treści z zewnątrz: w edycji tylko przy nowej rewizji (patrz WidokKodu), w odczycie za `wartosc`.
+  const wartoscRef = useRef(wartosc);
+  wartoscRef.current = wartosc;
+  const klucz = tylkoOdczyt ? wartosc : rewizja;
   useEffect(() => {
     const e = edytor.current;
-    if (e && e.getValue() !== wartosc) e.setValue(wartosc);
-  }, [wartosc]);
+    if (e && e.getValue() !== wartoscRef.current) e.setValue(wartoscRef.current);
+  }, [klucz, tylkoOdczyt]);
 
   return <div ref={korzen} className="podglad-kod size-full min-h-0" data-silnik="monaco" />;
 }
