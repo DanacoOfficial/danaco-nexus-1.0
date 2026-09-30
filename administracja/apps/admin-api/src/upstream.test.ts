@@ -13,6 +13,30 @@ function recorder(...responses: Response[]) {
 
 const DOMAIN = { name: 'example.com', kind: 'custom', organizationId: 'org-a', verified: false };
 
+describe('ControlPlaneClient groups', () => {
+  it('lists, creates, changes and deletes groups of a domain', async () => {
+    const { fetch, calls } = recorder(
+      Response.json([]),
+      Response.json({ id: 'l 1' }),
+      Response.json({ id: 'l 1' }),
+      new Response(null, { status: 204 }),
+    );
+    const client = new ControlPlaneClient('http://cp', 'service', fetch);
+    await client.lists('a.example');
+    await client.createList('a.example', 'sales', ['x@a.example']);
+    await client.setListRecipients('a.example', 'l 1', []);
+    await client.deleteList('a.example', 'l 1');
+    expect(
+      calls.map((call) => `${call.init.method} ${call.url} ${String(call.init.body ?? '')}`.trim()),
+    ).toEqual([
+      'GET http://cp/v1/domains/a.example/lists',
+      'POST http://cp/v1/domains/a.example/lists {"localPart":"sales","recipients":["x@a.example"]}',
+      'PUT http://cp/v1/domains/a.example/lists/l%201/recipients {"recipients":[]}',
+      'DELETE http://cp/v1/domains/a.example/lists/l%201',
+    ]);
+  });
+});
+
 describe('ControlPlaneClient mailboxes', () => {
   it('lists by owner, reads and updates quota and sending', async () => {
     const { fetch, calls } = recorder(

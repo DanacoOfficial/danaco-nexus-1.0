@@ -5,6 +5,7 @@ import type {
   ControlPlaneClient,
   Domain,
   Mailbox,
+  MailingList,
   TraceEvent,
   TraceQuery,
   UserProfile,
@@ -184,6 +185,52 @@ export class PortalService {
         remoteHost,
         status,
       }));
+  }
+
+  /** Groups of one of the organization's domains; the domain's owner decides, not the request path. */
+  async lists(subject: string, organizationId: string, domain: string): Promise<MailingList[]> {
+    await this.ownedDomain(subject, organizationId, domain, 'domains.read');
+    return this.controlPlane.lists(domain);
+  }
+
+  async createList(
+    subject: string,
+    organizationId: string,
+    domain: string,
+    localPart: string,
+    recipients: string[],
+  ): Promise<MailingList> {
+    await this.ownedDomain(subject, organizationId, domain, 'groups.write', `${localPart}@${domain}`);
+    return this.controlPlane.createList(domain, localPart, recipients);
+  }
+
+  async setListRecipients(
+    subject: string,
+    organizationId: string,
+    domain: string,
+    id: string,
+    recipients: string[],
+  ): Promise<MailingList> {
+    await this.ownedDomain(subject, organizationId, domain, 'groups.write', id);
+    return this.controlPlane.setListRecipients(domain, id, recipients);
+  }
+
+  async deleteList(subject: string, organizationId: string, domain: string, id: string): Promise<void> {
+    await this.ownedDomain(subject, organizationId, domain, 'groups.write', id);
+    await this.controlPlane.deleteList(domain, id);
+  }
+
+  private async ownedDomain(
+    subject: string,
+    organizationId: string,
+    domain: string,
+    operation: Operation,
+    target: string = domain,
+  ): Promise<void> {
+    const found = await this.controlPlane.domain(domain);
+    // A domain of another organization is reported as missing, like one that does not exist.
+    if (found.organizationId !== organizationId) throw new PortalNotFound();
+    await this.guard(subject, operation, organizationId, target);
   }
 
   /** Mailboxes owned by a user of the organization (the organization is the user's own). */

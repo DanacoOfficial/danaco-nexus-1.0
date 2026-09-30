@@ -27,6 +27,11 @@ let controlPlane: {
   mailbox: ReturnType<typeof vi.fn>;
   setQuota: ReturnType<typeof vi.fn>;
   setSuspended: ReturnType<typeof vi.fn>;
+  domain: ReturnType<typeof vi.fn>;
+  lists: ReturnType<typeof vi.fn>;
+  createList: ReturnType<typeof vi.fn>;
+  setListRecipients: ReturnType<typeof vi.fn>;
+  deleteList: ReturnType<typeof vi.fn>;
 };
 let accounts: {
   user: ReturnType<typeof vi.fn>;
@@ -49,6 +54,24 @@ beforeEach(async () => {
       Promise.resolve({ name, kind: 'custom', organizationId, verified: false }),
     ),
     upsertOrganization: vi.fn().mockResolvedValue(undefined),
+    domain: vi.fn((name: string) =>
+      Promise.resolve({
+        name,
+        kind: 'custom',
+        organizationId: name === 'b.example' ? ORG_B : ORG_A,
+        verified: true,
+      }),
+    ),
+    lists: vi
+      .fn()
+      .mockResolvedValue([{ id: 'l1', address: 'team@a.example', recipients: [], description: null }]),
+    createList: vi.fn((domain: string, localPart: string, recipients: string[]) =>
+      Promise.resolve({ id: 'l2', address: `${localPart}@${domain}`, recipients, description: null }),
+    ),
+    setListRecipients: vi.fn((_domain: string, id: string, recipients: string[]) =>
+      Promise.resolve({ id, address: 'team@a.example', recipients, description: null }),
+    ),
+    deleteList: vi.fn().mockResolvedValue(undefined),
     mailboxesOf: vi.fn((owner: string) => Promise.resolve([mailbox('m1', owner)])),
     mailbox: vi.fn((id: string) =>
       Promise.resolve(id === 'system' ? mailbox(id, null) : mailbox(id, id === 'm-bob' ? 'bob' : 'alice')),
@@ -109,6 +132,28 @@ function mailbox(id: string, ownerSubject: string | null) {
     aliases: [],
   };
 }
+
+describe('PortalService groups', () => {
+  it('reads and manages groups of the organization’s own domains', async () => {
+    expect((await portal.lists('auditor-a', ORG_A, 'a.example')).map((list) => list.id)).toEqual(['l1']);
+    expect(await portal.createList('admin-a', ORG_A, 'a.example', 'sales', ['x@a.example'])).toMatchObject({
+      address: 'sales@a.example',
+    });
+    expect(
+      await portal.setListRecipients('admin-a', ORG_A, 'a.example', 'l1', ['y@a.example']),
+    ).toMatchObject({
+      recipients: ['y@a.example'],
+    });
+    await portal.deleteList('owner-a', ORG_A, 'a.example', 'l1');
+    expect(controlPlane.deleteList).toHaveBeenCalledWith('a.example', 'l1');
+  });
+
+  it('hides domains of other organizations and refuses roles without groups.write', async () => {
+    await expect(portal.lists('admin-a', ORG_A, 'b.example')).rejects.toThrow('not found');
+    await expect(portal.createList('auditor-a', ORG_A, 'a.example', 'x', [])).rejects.toThrow('denied');
+    expect(controlPlane.createList).not.toHaveBeenCalled();
+  });
+});
 
 describe('PortalService mailboxes', () => {
   it('lists, sets quotas and suspends mailboxes of the organization’s users', async () => {

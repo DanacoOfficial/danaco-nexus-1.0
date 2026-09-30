@@ -59,6 +59,15 @@ async function start(
         ((name: string) => Promise.resolve({ name, kind: 'custom', organizationId: ORG_A, verified: false })),
     ),
     upsertOrganization: vi.fn(() => Promise.resolve()),
+    domain: vi.fn((name: string) => Promise.resolve({ name, organizationId: ORG_A })),
+    lists: vi.fn(() => Promise.resolve([])),
+    createList: vi.fn((_d: string, localPart: string) =>
+      Promise.resolve({ id: 'l1', address: `${localPart}@a.example` }),
+    ),
+    setListRecipients: vi.fn((_d: string, id: string, recipients: string[]) =>
+      Promise.resolve({ id, recipients }),
+    ),
+    deleteList: vi.fn(() => Promise.resolve()),
     mailboxesOf: vi.fn(() => Promise.resolve([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }])),
     mailbox: vi.fn(() => Promise.resolve({ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' })),
     setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
@@ -298,6 +307,40 @@ describe('admin API', () => {
       .set('authorization', token);
     expect(failure.status).toBe(500);
     expect(failure.text).not.toContain('secret');
+  });
+});
+
+describe('groups', () => {
+  it('lists, creates, changes and deletes groups and validates the input', async () => {
+    const { server, controlPlane } = await start();
+    const token = await auth('admin-a');
+    const base = `/v1/organizations/${ORG_A}/domains/a.example/lists`;
+    expect((await request(server).get(base).set('authorization', token)).body).toEqual([]);
+    const created = await request(server)
+      .post(base)
+      .set('authorization', token)
+      .send({ localPart: 'sales', recipients: ['x@a.example'] });
+    expect(created.status).toBe(201);
+    expect(created.body).toEqual({ id: 'l1', address: 'sales@a.example' });
+    const changed = await request(server)
+      .put(`${base}/l1/recipients`)
+      .set('authorization', token)
+      .send({ recipients: ['y@a.example'] });
+    expect(changed.body).toEqual({ id: 'l1', recipients: ['y@a.example'] });
+    expect((await request(server).delete(`${base}/l1`).set('authorization', token)).status).toBe(204);
+    expect(controlPlane.deleteList).toHaveBeenCalledWith('a.example', 'l1');
+    const invalid = await request(server)
+      .post(base)
+      .set('authorization', token)
+      .send({ localPart: 'Sales Team', recipients: ['not-an-address'] });
+    expect(invalid.status).toBe(400);
+    expect(
+      (
+        await request(server)
+          .get(`/v1/organizations/${ORG_A}/domains/A..B!/lists`)
+          .set('authorization', token)
+      ).status,
+    ).toBe(400);
   });
 });
 
