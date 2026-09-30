@@ -28,8 +28,11 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from conftest import ToolHarness
 
 from nexus import programy_serwera
+from nexus.agent import piaskownica
+from nexus.tools.base import registry
 
 PROGRAMY = Path("/danaco/programy")
 KATALOG = PROGRAMY / "katalog"
@@ -262,12 +265,12 @@ def test_proby_programow_z_rejestru(tmp_path: Path) -> None:
     assert not zle, f"{len(zle)} z {len(wpisy)} prób programów nie przechodzi:\n" + "\n".join(zle)
 
 
-def test_jconsole_dziala_przez_nakladke_a_odmowa_w_piaskownicy_ma_prawdziwy_powod() -> None:
-    """Decyzja 8: jconsole naprawdę działa na wirtualnym ekranie, a próba czeka na okno, nie na ``-version``.
+def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
+    """Decyzja 8: jconsole naprawdę działa na wirtualnym ekranie, także dla agenta.
 
-    W piaskownicy ``run_program`` Xvfb działa, ale JDK 21 leży w /danaco/uslugi, którego piaskownica
-    nie montuje (sprawdzone 30.09.2026: dowiązanie kod/java/jdk-21 zerwane, brak jcmd) — dlatego
-    odmowa zostaje, z powodem o JDK, a nie z dawnym „program wyłącznie interaktywny”.
+    Próba czeka na prawdziwe okno (``xdotool search``), nie na ``-version``; nakładka zakłada ekran
+    sama. JDK 21 leży fizycznie w /danaco/uslugi/java, ale nie jest usługą Nexusa: agent widzi go
+    w katalogu programów i w piaskownicy ``run_program`` (montowany tylko do odczytu).
     """
     wpis = next(w for w in _wpisy_rejestru() if w["polecenie"] == "jconsole")
     assert wpis["sciezka"] == "/danaco/programy/bin/jconsole"
@@ -277,10 +280,41 @@ def test_jconsole_dziala_przez_nakladke_a_odmowa_w_piaskownicy_ma_prawdziwy_powo
     nakladka = (PROGRAMY / "bin" / "jconsole").read_text(encoding="utf-8")
     assert "xvfb-run -a" in nakladka and "DISPLAY" in nakladka
     assert os.access(PROGRAMY / "bin" / "jconsole", os.X_OK)
-    powod = programy_serwera.uruchamialny("jconsole")
-    assert "wyłącznie interaktywny" not in powod
-    assert "nakładk" in powod and "/danaco/uslugi" in powod
-    assert programy_serwera.usluga_nexusa(PROGRAMY / "kod" / "java" / "jdk-21" / "bin" / "jconsole")
+    assert programy_serwera.uruchamialny("jconsole") == ""
+    assert programy_serwera.dostep("jconsole") == "run_program"
+    jdk = PROGRAMY / "kod" / "java" / "jdk-21" / "bin"
+    assert not programy_serwera.usluga_nexusa(jdk / "jconsole")
+    assert not programy_serwera.usluga_nexusa(jdk / "javac")
+    assert {"java", "javac", "jcmd", "jconsole"} <= set(programy_serwera.katalog_serwera())
+
+
+@pytest.mark.skipif(
+    not piaskownica.dostepna() or not Path("/danaco/uslugi/java/jdk-21").is_dir(),
+    reason="brak bwrap albo JDK",
+)
+def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -> None:
+    """W ``run_program`` działają java, javac i okno jconsole; z /danaco/uslugi widać tylko java/."""
+    skrypt = (
+        "java -version 2>&1 | head -1; javac -version 2>&1; "
+        "echo USLUGI=$(ls -A /danaco/uslugi) JAVA=$(ls -A /danaco/uslugi/java); "
+        "touch /danaco/uslugi/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
+        "timeout -k 2 40 xvfb-run -a sh -c '"
+        "jconsole >/dev/null 2>&1 & p=$!; ok=1; "
+        "for i in $(seq 1 60); do "
+        '[ -n "$(xdotool search --class sun-tools-jconsole-JConsole 2>/dev/null)" ] && { ok=0; break; }; '
+        "sleep 0.5; done; kill $p 2>/dev/null; sleep 1; kill -9 $p 2>/dev/null; exit $ok'; "
+        "echo JCONSOLE-KOD:$?; echo KONIEC"
+    )
+    narzedzie = registry.get("run_program")
+    wynik = narzedzie.handler(
+        harness.context(), narzedzie.parse({"polecenie": "bash", "argumenty": ["-c", skrypt], "limit_s": 120})
+    )
+    wyjscie = wynik.data["wyjscie"]
+    assert "KONIEC" in wyjscie and "ZAPIS-W-JDK" not in wyjscie, wyjscie
+    assert re.search(r'^(openjdk|java) version "21\.', wyjscie, re.MULTILINE), wyjscie
+    assert re.search(r"^javac 21\.", wyjscie, re.MULTILINE), wyjscie
+    assert "USLUGI=java JAVA=jdk-21" in wyjscie, wyjscie
+    assert "JCONSOLE-KOD:0" in wyjscie, wyjscie
 
 
 def test_programy_pdf_czytaja_pliki_w_katalogach_danaco() -> None:
