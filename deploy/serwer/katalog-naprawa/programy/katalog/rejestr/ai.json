@@ -239,7 +239,7 @@
         "kwantyzacja int8 modelu tłumaczenia do pracy na CPU",
         "szybsza inferencja modelu seq2seq bez GPU"
       ],
-      "wywolanie": "HF_HUB_OFFLINE=0 ct2-transformers-converter --model openai/whisper-small --output_dir whisper-small-ct2 --quantization int8",
+      "wywolanie": "ct2-transformers-converter --model ./model-hf --output_dir model-ct2 --quantization int8 --copy_files tokenizer.json preprocessor_config.json",
       "proba": "ct2-transformers-converter --help >/dev/null 2>&1 && /danaco/programy/dzwiek/mowa/srodowisko/bin/python -c 'import importlib.util as u; assert u.find_spec(\"torch\") and u.find_spec(\"transformers\")'",
       "status": "dziala",
       "zweryfikowano": "2026-09-30",
