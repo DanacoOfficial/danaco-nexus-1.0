@@ -4,7 +4,7 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 
 | Faza | Wymóg | Dowód | Stan |
 |---|---|---|---|
-| F4 Account | testy, pokrycie ≥ 95% | `pnpm test` 225/225, 98,8% linii / 95,4% gałęzi | spełnione |
+| F4 Account | testy, pokrycie ≥ 95% | `pnpm test` 225/225, 98,8% linii / 95,4% gałęzi; E2E portalu 3/3 (w tym panel rodzica, axe) | spełnione |
 | F6 Cloud | testy, pokrycie | 98,1% linii / 95,2% gałęzi | spełnione (E2E portalu → F14) |
 | F7 Copilot | testy, pokrycie | 98/98, 98,0% / 95,3% | spełnione (E2E portalu → F14, B-02) |
 | F8 | build Linux x64 + uruchomienie | `linux-x64-testing` zbudowany, test dymny, pakiet `.deb`/`.tar.xz` | częściowo: wariant oficjalny `linux-x64` nie zbudowany na hoście |
