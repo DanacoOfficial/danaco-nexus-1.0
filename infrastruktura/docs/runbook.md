@@ -1,0 +1,39 @@
+# Runbook usług Nexus
+
+Dotyczy stosu z `compose/compose.yaml` (lokalnie i na pojedynczym hoście) oraz jego odpowiednika w
+Kubernetes (Helm). Nazwy usług jak w compose.
+
+## Uruchomienie lokalne
+```bash
+compose/gen-dev-env.sh            # sekrety deweloperskie do compose/.env (poza repozytorium)
+docker compose -f compose/compose.yaml up -d
+docker compose -f compose/compose.yaml ps
+```
+Migracje (`account-migrate`, `cloud-migrate`, `assistant-migrate`) kończą się przed startem API.
+Kontrola zdrowia: `GET /health/live` i `/health/ready` na każdym API, `GET /healthz` na serwerze
+aktualizacji.
+
+## Typowe zdarzenia
+
+| Objaw | Sprawdzenie | Działanie |
+|---|---|---|
+| API zwraca 503 na `/health/ready` | `docker compose logs <usługa>`; stan `postgres`, `valkey` | przywrócić zależność; API wraca samo |
+| Przeglądarki nie synchronizują | logi `sync-api` (błędy `NOT_MY_BIRTHDAY`, 401) | 401: sprawdzić klucze podpisu tokenów (`signing_keys`), zegar hosta |
+| Przesyłanie do Cloud wisi na skanowaniu | `clamav` zdrowy, kolejka skanów w logach `cloud-api` | restart `clamav` (aktualizacja sygnatur trwa kilka minut) |
+| Asystent: `provider_error` | logi `assistant-api`, dostępność Ollama/dostawców | klucze dostawców (BLOCKERS B-02), `ASSISTANT_SERVER_MODELS` |
+| Klienci nie dostają aktualizacji | `update-server` `/healthz`, katalog `RELEASES_FILE` | sprawdzić wpis wydania i wersję klucza CUP (`CUP_KEYS`) |
+| Filtr rodzinny nie działa u dziecka | `GET /v1/me/family/children` rodzica; prefy w Sync dziecka | konto dziecka z hasłem Sync → 409 `sync_passphrase_set` (ADR-0033) |
+
+## Kopie zapasowe
+- PostgreSQL: `pg_dump` każdej bazy (`account`, `cloud`, `assistant`) co najmniej raz dziennie,
+  przechowywanie poza hostem; test odtworzenia raz w miesiącu.
+- MinIO (pliki Cloud): replikacja zasobnika do drugiej lokalizacji.
+- Sekrety (`compose/.env`, klucze CUP, klucz szyfrowania kluczy): magazyn sekretów, nigdy w repozytorium.
+
+## Rotacja kluczy
+- Klucze podpisu tokenów Account: rotowane automatycznie (`signing_keys.activates_at/retires_at`).
+- Klucz CUP: nowa wersja w `CUP_KEYS` na serwerze, potem wydanie przeglądarki z nową wersją klucza;
+  stara wersja zostaje, dopóki klienci ją używają.
+
+## Proxy brzegowe
+`nginx/nexus.conf` (TLS 1.3, HSTS); walidacja `scripts/check-nginx.sh`.
