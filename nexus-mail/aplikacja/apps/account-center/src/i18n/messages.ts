@@ -13,6 +13,10 @@ const pl = {
   used: 'zajęte',
   signOut: 'Wyloguj',
   error: 'Wystąpił błąd',
+  aliases: 'Aliasy',
+  newAlias: 'Nowy alias',
+  addAlias: 'Dodaj alias',
+  removeAlias: 'Usuń alias',
 };
 
 export type MessageKey = keyof typeof pl;
@@ -31,6 +35,10 @@ const en: Record<MessageKey, string> = {
   used: 'used',
   signOut: 'Sign out',
   error: 'An error occurred',
+  aliases: 'Aliases',
+  newAlias: 'New alias',
+  addAlias: 'Add alias',
+  removeAlias: 'Remove alias',
 };
 
 export type Locale = 'pl' | 'en';

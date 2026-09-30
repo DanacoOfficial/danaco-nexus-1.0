@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { type Locale, messages } from '../i18n/messages';
+import { AliasEditor } from './alias-editor';
 
 interface Mailbox {
   id: string;
   address: string;
   usedBytes: number;
   quotaBytes: number;
+  aliases?: string[];
 }
 
 interface Overview {
@@ -134,11 +136,30 @@ export function MailboxManager({ name, locale }: { name: string; locale: Locale 
         {overview && overview.mailboxes.length === 0 ? <p className="text-muted">{t.none}</p> : null}
         <ul className="flex flex-col gap-2">
           {overview?.mailboxes.map((mailbox) => (
-            <li key={mailbox.id} className="flex justify-between rounded-xl bg-surface px-4 py-3">
-              <span>{mailbox.address}</span>
-              <span className="text-muted">
-                {gigabytes(mailbox.usedBytes)} / {gigabytes(mailbox.quotaBytes)} {t.used}
-              </span>
+            <li key={mailbox.id} className="flex flex-col rounded-xl bg-surface px-4 py-3">
+              <div className="flex justify-between">
+                <span>{mailbox.address}</span>
+                <span className="text-muted">
+                  {gigabytes(mailbox.usedBytes)} / {gigabytes(mailbox.quotaBytes)} {t.used}
+                </span>
+              </div>
+              <AliasEditor
+                t={t}
+                mailboxId={mailbox.id}
+                aliases={mailbox.aliases ?? []}
+                onChange={(next) => {
+                  setOverview((current) =>
+                    current
+                      ? {
+                          ...current,
+                          mailboxes: current.mailboxes.map((entry) =>
+                            entry.id === mailbox.id ? { ...entry, aliases: next } : entry,
+                          ),
+                        }
+                      : current,
+                  );
+                }}
+              />
             </li>
           ))}
         </ul>

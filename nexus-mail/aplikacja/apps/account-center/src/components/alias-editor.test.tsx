@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { messages } from '../i18n/messages';
+import { AliasEditor } from './alias-editor';
+
+const t = messages('pl');
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe('alias editor', () => {
+  it('adds and removes aliases and reports refusals', async () => {
+    const responses = [
+      Response.json({ aliases: ['ewa@example.com', 'biuro@example.com'] }),
+      Response.json({}),
+      Response.json({ title: 'Alias limit reached' }, { status: 409 }),
+      new Response('x', { status: 500 }),
+    ];
+    const fetchMock = vi.fn(() => Promise.resolve(responses.shift() ?? Response.json({})));
+    vi.stubGlobal('fetch', fetchMock);
+    const onChange = vi.fn();
+    render(<AliasEditor t={t} mailboxId="m 1" aliases={['ewa@example.com']} onChange={onChange} />);
+
+    fireEvent.submit(screen.getByPlaceholderText(t.newAlias).closest('form')!);
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByPlaceholderText(t.newAlias), { target: { value: ' biuro@example.com ' } });
+    fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
+    await waitFor(() => {
+      expect(onChange).toHaveBeenCalledWith(['ewa@example.com', 'biuro@example.com']);
+    });
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/mailboxes/m%201/aliases');
+
+    fireEvent.click(screen.getByRole('button', { name: `${t.removeAlias} ewa@example.com` }));
+    await waitFor(() => {
+      expect(onChange).toHaveBeenLastCalledWith([]);
+    });
+
+    fireEvent.change(screen.getByPlaceholderText(t.newAlias), { target: { value: 'x' } });
+    fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
+    expect(await screen.findByText('Alias limit reached')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
+    expect(await screen.findByText('HTTP 500')).toBeTruthy();
+  });
+});

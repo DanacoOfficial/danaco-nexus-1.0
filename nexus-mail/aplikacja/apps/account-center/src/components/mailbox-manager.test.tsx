@@ -62,6 +62,9 @@ describe('mailbox manager', () => {
     expect(await screen.findByRole('link', { name: t.openMail })).toBeTruthy();
     expect(screen.getByText('ewa@example.com', { selector: 'span' })).toBeTruthy();
     expect(screen.getByText(/0\.00 GB \/ 16\.0 GB/)).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText(t.newAlias), { target: { value: 'biuro' } });
+    fireEvent.click(screen.getByRole('button', { name: t.addAlias }));
+    expect(await screen.findByText('biuro')).toBeTruthy();
   });
 
   it('explains an unavailable address and keeps the button disabled', async () => {

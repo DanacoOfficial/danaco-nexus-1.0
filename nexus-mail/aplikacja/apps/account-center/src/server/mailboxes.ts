@@ -6,6 +6,7 @@ export interface MailboxView {
   domain: string;
   usedBytes: number;
   quotaBytes: number;
+  aliases: string[];
 }
 
 export interface Availability {
@@ -95,6 +96,22 @@ export async function checkAvailability(
     context,
     `${base(context.controlPlaneUrl)}/v1/me/mailboxes/availability?${query.toString()}`,
     token,
+  );
+}
+
+/** Replaces the aliases of one of the person's mailboxes. */
+export async function setAliases(
+  context: MailboxContext,
+  sessionId: string | undefined,
+  mailboxId: string,
+  aliases: readonly string[],
+): Promise<MailboxView> {
+  const token = await userToken(context, sessionId);
+  return call(
+    context,
+    `${base(context.controlPlaneUrl)}/v1/me/mailboxes/${encodeURIComponent(mailboxId)}/aliases`,
+    token,
+    { method: 'PUT', body: JSON.stringify({ aliases }) },
   );
 }
 
