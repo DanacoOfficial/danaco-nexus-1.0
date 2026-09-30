@@ -389,7 +389,7 @@ export function DrzewoPlikow({
       {wyniki !== null && szukane.trim().length >= 2 ? (
         <div className="min-h-0 flex-1 overflow-y-auto p-2" role="region" aria-label="Wyniki wyszukiwania">
           <p role="status" className="px-2 pb-1 text-xs text-muted">
-            {szukanie ? "Szukam…" : wyniki.length === 0 ? "Brak wyników." : `Wyniki: ${wyniki.length}`}
+            {szukanie ? "Wyszukiwanie…" : wyniki.length === 0 ? "Brak wyników." : `Wyniki: ${wyniki.length}`}
           </p>
           <ul>
             {wyniki.map((wynik, indeks) => (
