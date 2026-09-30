@@ -5,7 +5,7 @@ zajawka: Cztery rzeczy, które warto nazwać w poleceniu, jak poprawiać wynik,
 znaczniki: polecenia, przykłady
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Jak formułować polecenia
 
@@ -16,7 +16,7 @@ pliki, opisuje dokumentacja [jak zlecać zadania](/portal/dokumentacja/jak-zleca
 ## Cztery rzeczy, które warto nazwać
 
 **Wynik.** „Zestawienie kosztów z tych faktur” zamiast „odczytaj tekst, potem zrób arkusz”.
-Nazwa tego, co ma wyjść, wystarczy — resztę Nexus układa sam.
+Nazwa tego, co ma wyjść, wystarczy – resztę układa Nexus.
 
 **Przeznaczenie.** „Do druku w A4”, „do wysłania klientowi”, „na stronę”. Przeznaczenie
 rozstrzyga o formacie pliku, rozdzielczości i rozmiarze.
@@ -29,7 +29,7 @@ branżowych”. Bez tego trafienie w oczekiwany rejestr bywa przypadkowe.
 
 ## Poprawianie wyniku
 
-Gdy wynik jest blisko oczekiwanego, wskaż samą zmianę. „Zostaw układ, zmień tylko nagłówek
+Gdy wynik jest blisko oczekiwanego, wskaż tylko zmianę. „Zostaw układ, zmień tylko nagłówek
 na ciemniejszy” działa lepiej niż powtórzone całe polecenie. Nexus pracuje wtedy na pliku,
 który już powstał.
 
@@ -46,21 +46,21 @@ domysłów wpisanych w dokument.
 
 ## Przykłady poleceń
 
-- **Zestawienie z dokumentów** — „Z tych 30 faktur zrób zestawienie w arkuszu: data,
+- **Zestawienie z dokumentów** – „Z tych 30 faktur zrób zestawienie w arkuszu: data,
   kontrahent, kwota netto, VAT, kategoria; przy niepewnych kategoriach dopisz znak zapytania”.
-- **Odpowiedź na pismo** — „Przygotuj odpowiedź na to pismo: uprzejmie, ale stanowczo
+- **Odpowiedź na pismo** – „Przygotuj odpowiedź na to pismo: uprzejmie, ale stanowczo
   odmawiamy; zostaw miejsce na moje uzasadnienie na końcu”.
-- **Notatka ze spotkania** — „Z tego nagrania zrób notatkę i listę zadań z terminami; po
+- **Notatka ze spotkania** – „Z tego nagrania zrób notatkę i listę zadań z terminami; po
   polsku, najwyżej jedna strona”.
-- **Materiał do druku** — „Zaprojektuj plakat A3 na konferencję 12 lipca: ciemne tło, duża
+- **Materiał do druku** – „Zaprojektuj plakat A3 na konferencję 12 lipca: ciemne tło, duża
   data, plik PDF do druku”.
-- **Porządek w archiwum** — „Zindeksuj te dokumenty i przygotuj wykaz umów z datami
+- **Porządek w archiwum** – „Zindeksuj te dokumenty i przygotuj wykaz umów z datami
   wygaśnięcia”.
 
 ## Pytania przed rozpoczęciem pracy
 
 Narzędzia i ustawienia techniczne (rozpoznawanie tekstu, kontrast, rozdzielczość) Nexus
-dobiera sam, bez pytania. Dopytuje tylko wtedy, gdy cel zadania jest naprawdę niejasny.
+dobiera bez pytania. Dopytuje tylko wtedy, gdy cel zadania jest naprawdę niejasny.
 Odpowiedź jednym zdaniem wystarcza.
 
 ## Od czego zacząć
@@ -71,4 +71,4 @@ w tej samej rozmowie, a później znajdziesz go w module Pliki.
 
 ## Zobacz też
 
-- [Agent AI – co to jest i czym różni się od czatu](/portal/wiedza/agent-ai-co-to) – po co w ogóle polecenie, a nie rozmowa
+- [Agent AI – co to jest i czym różni się od czatu](/portal/wiedza/agent-ai-co-to) – po co w ogóle polecenie, a nie rozmowa

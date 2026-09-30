@@ -37,7 +37,7 @@ DOKUMENT = """<!doctype html><html lang="pl"><head>
 def test_podmienia_tytul_opis_i_open_graph() -> None:
     wynik = znaczniki.zastosuj(DOKUMENT, znaczniki.STALE["/portal/cennik"], "https://danaco-nexus.pl")
 
-    assert "<title>Cennik Danaco Nexus — plany Osobisty, Pro i Grupa</title>" in wynik
+    assert "<title>Cennik Danaco Nexus – plany Osobisty, Pro i Grupa</title>" in wynik
     assert "Stary opis" not in wynik
     assert "Stary tytuł" not in wynik
     assert 'property="og:url" content="https://danaco-nexus.pl/portal/cennik"' in wynik
@@ -68,8 +68,8 @@ def test_wyprobuj_poza_indeksem() -> None:
 
 
 def test_marka_w_tytule_raz() -> None:
-    assert znaczniki.z_marka("Pierwsze uruchomienie") == "Pierwsze uruchomienie — Danaco Nexus"
-    tytul = "Skany faktur do arkusza: OCR po polsku — Danaco Nexus"
+    assert znaczniki.z_marka("Pierwsze uruchomienie") == "Pierwsze uruchomienie – Danaco Nexus"
+    tytul = "Skany faktur do arkusza: OCR po polsku – Danaco Nexus"
     assert znaczniki.z_marka(tytul) == tytul
 
 
@@ -493,10 +493,10 @@ def test_wyprobuj_ma_noindex_i_nie_ma_adresu_kanonicznego(klient: TestClient) ->
 
 def test_strona_stala_i_tresc_zachowuja_znaczniki_z_serwera(klient: TestClient) -> None:
     korzen = klient.get("/").text
-    assert '<title>Danaco Nexus — osobisty asystent AI w chmurze</title>' in korzen
+    assert '<title>Danaco Nexus – osobisty asystent AI w chmurze</title>' in korzen
     assert 'rel="canonical" href="https://danaco-nexus.pl/"' in korzen
     wpis = klient.get("/portal/blog/pierwszy-wpis").text
-    assert "<title>Pierwszy wpis — Danaco Nexus</title>" in wpis
+    assert "<title>Pierwszy wpis – Danaco Nexus</title>" in wpis
     assert 'rel="canonical" href="https://danaco-nexus.pl/portal/blog/pierwszy-wpis"' in wpis
 
 
@@ -546,7 +546,7 @@ def test_dlugi_tytul_z_nexusem_bez_dopisku_marki() -> None:
     dlugi = "Jak Nexus zamienia stos skanów faktur w arkusz kalkulacyjny"
     assert len(dlugi) > znaczniki.PROG_TYTULU_Z_NEXUS
     assert znaczniki.z_marka(dlugi) == dlugi
-    assert znaczniki.z_marka("Nexus w pracy") == "Nexus w pracy — Danaco Nexus"
+    assert znaczniki.z_marka("Nexus w pracy") == "Nexus w pracy – Danaco Nexus"
 
 
 # --- prerender podawany przez serwer (karta 5.1) ------------------------------------------------------
@@ -593,7 +593,7 @@ def test_prerender_podaje_tresc_z_root_i_po_jednym_znaczniku(
 
     assert odpowiedz.status_code == 200
     assert "<h1>Cennik</h1>" in odpowiedz.text and "Treść z prerenderu." in odpowiedz.text
-    assert re.search(r"<title>Cennik Danaco Nexus [—–] plany Osobisty, Pro i Grupa</title>", odpowiedz.text)
+    assert re.search(r"<title>Cennik Danaco Nexus – plany Osobisty, Pro i Grupa</title>", odpowiedz.text)
     assert 'rel="canonical" href="https://danaco-nexus.pl/portal/cennik"' in odpowiedz.text
     assert "Tytuł z budowy" not in odpowiedz.text and "z-budowy" not in odpowiedz.text
     _tylko_jeden(odpowiedz.text)
@@ -610,7 +610,7 @@ def test_prerender_strony_glownej_i_wpisu_z_bazy(klient: TestClient, ustawienia:
     wpis = klient.get("/portal/blog/pierwszy-wpis").text
 
     assert "<h1>Strona produktu</h1>" in glowna and "<h1>Pierwszy wpis</h1>" in wpis
-    assert re.search(r"<title>Pierwszy wpis [—–] Danaco Nexus</title>", wpis)
+    assert re.search(r"<title>Pierwszy wpis – Danaco Nexus</title>", wpis)
     assert 'rel="canonical" href="https://danaco-nexus.pl/portal/blog/pierwszy-wpis"' in wpis
     _tylko_jeden(glowna)
     _tylko_jeden(wpis)
@@ -626,7 +626,7 @@ def test_bez_pliku_prerenderu_powloka_jak_dotad(klient: TestClient, ustawienia: 
     odpowiedz = klient.get("/portal/cennik")
     assert odpowiedz.status_code == 200
     assert '<div id="root"></div>' in odpowiedz.text
-    assert re.search(r"<title>Cennik Danaco Nexus [—–] plany Osobisty, Pro i Grupa</title>", odpowiedz.text)
+    assert re.search(r"<title>Cennik Danaco Nexus – plany Osobisty, Pro i Grupa</title>", odpowiedz.text)
 
 
 @pytest.mark.parametrize("zapytanie", ["widok=chmura", "source=pwa", "share=1", "tekst=abc", "next=%2Fczat"])

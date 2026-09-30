@@ -20,7 +20,8 @@ Sprawdza teksty dla klienta strony produktu i portalu. Dwa tryby:
         Oba tryby po kolei; kod wyjścia niezerowy, gdy cokolwiek zostaje.
 
 Kod wyjścia: 0 – brak uwag, 1 – są uwagi, 2 – błąd wywołania (np. LanguageTool niedostępny).
-Wpięcie do bramki wydania (zbuduj.sh) – poza tym plikiem (należy do grupy serwerowej).
+Bramka wydania sprawdza wyrenderowane strony osobnym skryptem `languagetool_witryny.py` (katalog
+prerenderu, wyjątki z uzasadnieniem w `languagetool_wyjatki.json`); wpięcie do zbuduj.sh – poza tym plikiem.
 
 Odbudowa listy wyjątków z zestawienia audytu:
     python3 deploy/seo/jezyk_witryny.py wyjatki-z-audytu ZESTAWIENIE.json
@@ -28,6 +29,7 @@ Odbudowa listy wyjątków z zestawienia audytu:
 Zamiana pauzy na półpauzę (decyzja 2.11):
     python3 deploy/seo/jezyk_witryny.py zamien-kreski              # tylko liczby zamian na plik
     python3 deploy/seo/jezyk_witryny.py zamien-kreski --zastosuj   # zapisuje zmiany
+    python3 deploy/seo/jezyk_witryny.py zamien-kreski PLIK …       # tylko podane pliki
 Zakres jak w `zrodla`, bez komentarzy, bloków kodu i testów; po zamianie materiałów `docs/portal`
 trzeba je wczytać ponownie (`python -m nexus.cli materialy-portalu … --opublikuj`).
 """
@@ -60,13 +62,15 @@ ROZSZERZENIA = {".ts", ".tsx", ".md", ".html", ".json"}
 # `\bsam(a|o|i|ego|emu|ym)?\b` z zadania.
 FORMY_SAM = re.compile(r"(?<![\w-])[Ss]am(?:a|o|i|e|ego|emu|ym|ej|ą|ych|ymi)?(?![\w-])")
 PRZED_SAM_IDENTYCZNOSC = re.compile(
-    r"(?:\b(?:ten|ta|to|te|tej|tego|tym|tą|tych|ci|taki|takie|takim|jeden|jedno|jednym|jak|tak)\s+)$",
+    r"(?:\b(?:ten|ta|to|te|tę|tej|tego|tym|tą|tych|ci|taki|takie|takim|jeden|jedno|jednym|jak|tak)\s+)$",
     re.IGNORECASE,
 )
 PAUZA = "—"
 NAGLOWEK_TSX = re.compile(r"<h[1-4]\b[^>]*>([^<{]*?)\.\s*</h[1-4]>")
 NAGLOWEK_MD = re.compile(r"^#{1,6}\s+.*\.\s*$")
-POLE_NAGLOWKA = re.compile(r"""\b(?:tytul|naglowek|title|heading)\b\s*:\s*(["'`])(?P<t>[^"'`]*?)\.\1""")
+POLE_NAGLOWKA = re.compile(
+    r"""\b(?:tytul|naglowek|title|heading)\b\s*[:=]\s*\{?\s*(["'`])(?P<t>[^"'`]*?)\.\1"""
+)
 FUNKCJONALNOSCI = re.compile(r"[Ff]unkcjonalno(?:ść|ści|ścią|ściach|ściami|sci)\b")
 LOGIN = re.compile(r"(?<![\w.\"'/-])Login(?![\w(:=\"'])")
 # „Danaco Nexus” po przyimku bez końcówki przypadka: „z Danaco Nexus”, „w Danaco Nexus”.
@@ -75,7 +79,10 @@ TYTUL_PORADNIKA = re.compile(
     r"\bporadnik(?:i|a|iem|owi|ów)?\s+(?:co|jak|które|kiedy|dlaczego|czy|gdzie|ile|kto|kiedy)\s",
     re.IGNORECASE,
 )
-ODMIANA_NAZWY = re.compile(r"\b(?:z|ze|w|we|do|od|dla|na|o|przez|pod|po|bez)\s+Danaco Nexus(?![\wąćęłńóśźż])")
+ODMIANA_NAZWY = re.compile(
+    r"\b(?:z|ze|w|we|do|od|dla|na|o|przez|pod|po|bez|za|u|przy|nad|dzięki)[ \u00a0]+Danaco[ \u00a0]Nexus"
+    r"(?![\wąćęłńóśźż])"
+)
 
 
 def pliki_zrodel() -> list[Path]:
@@ -97,6 +104,21 @@ def pliki_zrodel() -> list[Path]:
 
 KOMENTARZ_LINIOWY = re.compile(r"(?<![:\"'])//\s.*$")
 KOMENTARZ_HTML = re.compile(r"<!--.*?-->")
+KOMENTARZ_JSX = re.compile(r"\{/\*.*?\*/\}")
+
+
+def _kawalki_ts(wiersz: str) -> list[tuple[str, bool]]:
+    """Wiersz kodu TS/TSX bez komentarzy JSX `{/* … */}` i końcowego `// …`."""
+    kawalki: list[tuple[str, bool]] = []
+    poczatek = 0
+    for m in KOMENTARZ_JSX.finditer(wiersz):
+        kawalki += [(wiersz[poczatek : m.start()], True), (m.group(0), False)]
+        poczatek = m.end()
+    reszta = wiersz[poczatek:]
+    m = KOMENTARZ_LINIOWY.search(reszta)
+    if m:
+        return [*kawalki, (reszta[: m.start()], True), (reszta[m.start() :], False)]
+    return [*kawalki, (reszta, True)]
 
 
 def segmenty_linii(plik: Path) -> list[list[tuple[str, bool]]]:
@@ -120,31 +142,44 @@ def segmenty_linii(plik: Path) -> list[list[tuple[str, bool]]]:
                 wynik.append([(wiersz, False)])
             elif wiersz.strip().startswith(("//", "*")):
                 wynik.append([(wiersz, False)])
-            elif wiersz.strip().startswith("/*"):
+            elif wiersz.strip().startswith("/*") or (wiersz.strip().startswith("{/*") and "*/" not in wiersz):
                 w_komentarzu = "*/" not in wiersz
                 wynik.append([(wiersz, False)])
             else:
-                m = KOMENTARZ_LINIOWY.search(wiersz)
-                wynik.append(
-                    [(wiersz[: m.start()], True), (wiersz[m.start() :], False)] if m else [(wiersz, True)]
-                )
+                wynik.append(_kawalki_ts(wiersz))
         elif plik.suffix == ".html":
+            if w_komentarzu:
+                w_komentarzu = "-->" not in wiersz
+                wynik.append([(wiersz, False)])
+                continue
             kawalki: list[tuple[str, bool]] = []
             poczatek = 0
             for m in KOMENTARZ_HTML.finditer(wiersz):
                 kawalki += [(wiersz[poczatek : m.start()], True), (m.group(0), False)]
                 poczatek = m.end()
-            kawalki.append((wiersz[poczatek:], True))
+            reszta = wiersz[poczatek:]
+            otwarcie = reszta.find("<!--")
+            if otwarcie >= 0:
+                kawalki += [(reszta[:otwarcie], True), (reszta[otwarcie:], False)]
+                w_komentarzu = True
+            else:
+                kawalki.append((reszta, True))
             wynik.append(kawalki)
         else:
             wynik.append([(wiersz, True)])
     return wynik
 
 
-def zamien_kreski(zastosuj: bool = False) -> dict[str, int]:
-    """Zamienia „—” na „–” w tekście dla klienta; zwraca liczbę zamian na plik."""
+def zamien_kreski(zastosuj: bool = False, tylko: list[Path] | None = None) -> dict[str, int]:
+    """Zamienia „—” na „–” w tekście dla klienta; zwraca liczbę zamian na plik.
+
+    `tylko` zawęża zakres do podanych plików (ścieżki względem repozytorium albo bezwzględne).
+    """
     wynik: dict[str, int] = {}
+    dozwolone = {(p if p.is_absolute() else REPO / p).resolve() for p in tylko or []}
     for plik in pliki_zrodel():
+        if dozwolone and plik.resolve() not in dozwolone:
+            continue
         zamian = 0
         nowe: list[str] = []
         for kawalki in segmenty_linii(plik):
@@ -335,7 +370,7 @@ def main() -> int:
         wyjatki_z_audytu(opcje.pliki[0])
         return 0
     if opcje.tryb == "zamien-kreski":
-        wynik = zamien_kreski(opcje.zastosuj)
+        wynik = zamien_kreski(opcje.zastosuj, opcje.pliki)
         for sciezka, ile in sorted(wynik.items()):
             print(f"{ile:4d}  {sciezka}")
         print(

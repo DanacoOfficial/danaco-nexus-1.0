@@ -2,12 +2,22 @@
 
 from __future__ import annotations
 
+import importlib.util
 import re
 from pathlib import Path
 
 import pytest
 
-KATALOG = Path(__file__).resolve().parents[2] / "docs" / "portal"
+from nexus.api import znaczniki
+
+KORZEN = Path(__file__).resolve().parents[2]
+KATALOG = KORZEN / "docs" / "portal"
+_spec = importlib.util.spec_from_file_location(
+    "jezyk_witryny", KORZEN / "deploy" / "seo" / "jezyk_witryny.py"
+)
+assert _spec and _spec.loader
+jw = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(jw)
 PODKATALOGI = ("tresci-blog", "tresci-wiedza", "tresci-startowe", "tresci-strony")
 NAZWA = re.compile(r"^\d\d-[a-z0-9-]+\.md$")
 MARKA = "Danaco Nexus"
@@ -34,10 +44,8 @@ def _pole(plik: Path, klucz: str) -> str:
 
 
 def _z_marka(tytul: str) -> str:
-    # Ta sama reguła co ``tytulZMarka`` w frontend/src/portal/seo.ts.
-    if MARKA in tytul or ("Nexus" in tytul and len(tytul) > 50):
-        return tytul
-    return f"{tytul} — {MARKA}"
+    # Serwerowy odpowiednik ``tytulZMarka`` z frontend/src/portal/seo.ts.
+    return znaczniki.z_marka(tytul)
 
 
 @pytest.mark.parametrize("plik", _pliki(), ids=lambda p: f"{p.parent.name}/{p.name}")
@@ -65,3 +73,21 @@ def test_nowe_teksty_bez_nazw_silnika_i_form_sam() -> None:
         assert not re.search(r"claude|anthropic|opus|sonnet", tekst, re.I), plik.name
         assert not re.search(r"\bsam[aeiy]?\b", tekst, re.I), plik.name
         assert "—" not in tekst, plik.name
+
+
+def test_tytul_z_marka_ma_polpauze_a_tresci_bez_pauzy() -> None:
+    assert _z_marka("Cennik") == f"Cennik \u2013 {MARKA}"
+    for plik in _pliki():
+        tekst = plik.read_text(encoding="utf-8")
+        assert "\u2014" not in _z_marka(_pole(plik, "seo_tytul")), plik.name
+        assert "\u2014" not in tekst, f"{plik.parent.name}/{plik.name}"
+
+
+def test_tresci_portalu_bez_nazw_silnika_i_form_sam() -> None:
+    for plik in _pliki():
+        tekst = plik.read_text(encoding="utf-8")
+        assert not re.search(r"\b(?:claude|anthropic|opus|sonnet)\b|modele?u?m?\s+językow", tekst, re.I), (
+            plik.name
+        )
+        formy = [t.group(0) for wiersz in tekst.splitlines() for t in jw.forma_sam(wiersz, False)]
+        assert not formy, f"{plik.parent.name}/{plik.name}: {formy}"

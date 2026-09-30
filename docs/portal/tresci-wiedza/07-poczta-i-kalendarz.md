@@ -5,7 +5,7 @@ zajawka: Co przygotować przed podłączeniem skrzynki: hasło aplikacji i dane
 znaczniki: poczta, kalendarz, IMAP
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Jak podłączyć pocztę i kalendarz
 
@@ -25,7 +25,7 @@ Nexus zapisuje to hasło na serwerze, w pliku dostępnym tylko dla usługi Nexu
 
 ## Adresy serwerów
 
-Przy popularnych dostawcach adresy i porty wpisują się same po podaniu adresu pocztowego.
+Przy popularnych dostawcach adresy i porty uzupełniają się automatycznie po podaniu adresu pocztowego.
 Przy skrzynce firmowej weź je od administratora albo z pomocy hostingu: osobno serwer
 odbioru i osobno serwer wysyłki, każdy z numerem portu i rodzajem szyfrowania.
 
@@ -35,14 +35,14 @@ w wiadomościach, które nie wychodzą.
 ## Ile miejsca zajmie poczta
 
 Podłączona skrzynka zostaje u Twojego dostawcy. Nexus czyta wiadomości z jego serwera
-i nie robi ich kopii, więc sama poczta nie zajmuje przestrzeni konta, bez względu na liczbę
+i nie robi ich kopii, więc poczta nie zajmuje przestrzeni konta, bez względu na liczbę
 i wielkość skrzynek. Miejsce zajmują dopiero załączniki, które na Twoją prośbę Nexus
 pobierze do rozmowy: zapisują się wtedy jako pliki konta.
 
 ## Odpowiedzi, które wysyłasz Ty
 
 Nexus czyta wątek, przygotowuje odpowiedź i zatrzymuje się przed wysłaniem. Przycisk
-naciskasz sam. Tej granicy nie da się wyłączyć ustawieniem.
+naciskasz osobiście. Tej granicy nie da się wyłączyć ustawieniem.
 
 Korzystaj z niej inaczej niż przy zwykłym czacie: poproś o odpowiedź razem z uzasadnieniem
 stanowiska, przeczytaj jedno i drugie, a potem wyślij albo popraw.
@@ -61,14 +61,14 @@ z Nexusem”, najpierw przejrzy Twoje terminy, żeby nie nakładać nowych spot
 
 ## Praca, która się opłaca po podłączeniu
 
-- **Przegląd skrzynki** — „Streść wiadomości z ostatniej doby i zaznacz te, które wymagają
+- **Przegląd skrzynki** – „Streść wiadomości z ostatniej doby i zaznacz te, które wymagają
   odpowiedzi dzisiaj”.
-- **Termin z wątku** — „Załóż spotkanie z terminem z tej korespondencji i dopisz adres
+- **Termin z wątku** – „Załóż spotkanie z terminem z tej korespondencji i dopisz adres
   z podpisu”.
-- **Odpowiedź z załącznikiem** — „Odpowiedz na to zapytanie i dołącz cennik z modułu Pliki”.
+- **Odpowiedź z załącznikiem** – „Odpowiedz na to zapytanie i dołącz cennik z modułu Pliki”.
 
 ## Od czego zacząć
 
 Przygotuj hasło do aplikacji i dane serwerów, a potem przejdź przez ekran podłączenia
-w module Poczta — także na koncie próbnym: [wypróbuj Nexusa bez rejestracji](/wyprobuj). Zaraz po podłączeniu skrzynki poproś o streszczenie nieprzeczytanych
-wiadomości — zobaczysz przygotowaną odpowiedź, zanim cokolwiek wyślesz.
+w module Poczta – także na koncie próbnym: [wypróbuj Nexusa bez rejestracji](/wyprobuj). Zaraz po podłączeniu skrzynki poproś o streszczenie nieprzeczytanych
+wiadomości – zobaczysz przygotowaną odpowiedź, zanim cokolwiek wyślesz.

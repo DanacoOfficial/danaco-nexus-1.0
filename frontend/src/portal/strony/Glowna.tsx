@@ -71,7 +71,7 @@ export function Glowna() {
 
   return (
     <>
-      <NaglowekStrony tytul="Powiedz, co ma powstać. Odbierz gotowy plik." opis={LEAD}>
+      <NaglowekStrony tytul="Powiedz, co ma powstać – odbierz gotowy plik" opis={LEAD}>
         <div className="flex flex-wrap gap-3">
           <OdsylaczPrzycisk adres="/wyprobuj">Wejdź bez rejestracji</OdsylaczPrzycisk>
           <OdsylaczPrzycisk adres={sciezka("oferta")} wariant="drugorzedny">
@@ -125,14 +125,14 @@ export function Glowna() {
         </ul>
         <p className="mt-5 text-sm">
           <Odsylacz adres={sciezka("funkcje")} className="odsylacz-w-tekscie">
-            Zobacz wszystkie funkcjonalności
+            Zobacz wszystkie funkcje
           </Odsylacz>
         </p>
       </Sekcja>
 
       <Sekcja
         tytul="Gdzie zostają Twoje pliki"
-        opis="Serwer stoi w Unii Europejskiej. Na urządzeniu zostaje sam interfejs, więc dokumenty nie rozchodzą się po dyskach."
+        opis="Serwer stoi w Unii Europejskiej. Na urządzeniu zostaje tylko interfejs, więc dokumenty nie rozchodzą się po dyskach."
       >
         <ul className="grid gap-4 sm:grid-cols-3">
           {PRZECHOWYWANIE.map((pozycja) => (
@@ -167,7 +167,7 @@ export function Glowna() {
           {wpisy.ladowanie && <Ladowanie wierszy={2} etykieta="Wczytywanie wpisów" />}
           {!wpisy.ladowanie && (wpisy.dane?.items.length ?? 0) === 0 && (
             <p className="text-muted">
-              Pierwsze wpisy powstają. Zanim się pojawią, zajrzyj do dokumentacji — opisuje uruchomienie krok po kroku.
+              Pierwsze wpisy powstają. Zanim się pojawią, zajrzyj do dokumentacji – opisuje uruchomienie krok po kroku.
             </p>
           )}
           {(wpisy.dane?.items.length ?? 0) > 0 && (

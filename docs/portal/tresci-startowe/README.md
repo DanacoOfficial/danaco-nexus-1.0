@@ -1,6 +1,6 @@
 # Materiały dokumentacji portalu
 
-Dokumentacja opisuje ekrany i moduły Nexusa — „gdzie to jest i co robi”. Poradniki
+Dokumentacja opisuje ekrany i moduły Nexusa – „gdzie to jest i co robi”. Poradniki
 mieszkają osobno, w `docs/portal/tresci-wiedza`, a zmiany w produkcie w `tresci-blog`;
 te trzy działy nie mogą powtarzać tych samych pozycji.
 
@@ -10,7 +10,7 @@ wersją do przejrzenia w historii zmian.
 
 ## Jak opublikować
 
-Poleceniem — wczytuje cały katalog za jednym razem:
+Poleceniem – wczytuje cały katalog za jednym razem:
 
 ```
 deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-startowe
@@ -24,9 +24,9 @@ zostaje nadpisana, a nie powielona, więc poprawiony plik wystarczy wczytać pon
 
 `--synchronizuj` czyni katalog jedynym źródłem prawdy dla swojego rodzaju: pozycja,
 której nie ma wśród plików, znika z portalu. Bez tej opcji materiał wycofany
-z repozytorium — albo taki, któremu zmieniono adres — zostaje w bazie sierotą.
+z repozytorium – albo taki, któremu zmieniono adres – zostaje w bazie sierotą.
 
-Ręcznie — przez panel administratora (`/portal/admin`), gdy chodzi o jedną pozycję:
+Ręcznie – przez panel administratora (`/portal/admin`), gdy chodzi o jedną pozycję:
 dodaj pozycję rodzaju **dokumentacja**, wklej tytuł i treść, zapisz jako szkic,
 obejrzyj podgląd, dopiero potem opublikuj.
 
@@ -47,14 +47,14 @@ Po publikacji pozycja pojawia się w spisie dokumentacji, w wyszukiwarce portalu
 | `08-praca-glosem.md` | dokumentacja | Dyktowanie i rozmowa głosowa |
 | `09-urzadzenia-i-zgody.md` | dokumentacja | Telefon, komputer, rozszerzenie, powiadomienia i granice zgody |
 
-Każdy szkic opisuje wyłącznie zachowanie sprawdzone w działającym wydaniu — bez obietnic
+Każdy szkic opisuje wyłącznie zachowanie sprawdzone w działającym wydaniu – bez obietnic
 na przyszłość. Przy zmianie interfejsu trzeba je przejrzeć razem z resztą treści.
 
 Nazwa pliku ma znaczenie: `NN-adres.md`, gdzie `NN` ustala kolejność w spisie dokumentacji,
 a `adres` staje się adresem pozycji (`/portal/dokumentacja/<adres>`). Tytuł polecenie bierze
-z nagłówka `# ` i nie wkłada go do treści — stronę pozycji rysuje tytuł osobno, więc w pliku
+z nagłówka `# ` i nie wkłada go do treści – stronę pozycji rysuje tytuł osobno, więc w pliku
 występuje dokładnie raz.
 
-Akapity są w jednym wierszu bez zawijania — portal renderuje treść przez `marked`
+Akapity są w jednym wierszu bez zawijania – portal renderuje treść przez `marked`
 z opcją `breaks: true`, więc pojedyncze złamanie wiersza stałoby się `<br>` w środku
 zdania. Przy pisaniu kolejnych materiałów warto o tym pamiętać.

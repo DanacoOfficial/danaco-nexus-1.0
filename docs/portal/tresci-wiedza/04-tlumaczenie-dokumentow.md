@@ -5,7 +5,7 @@ zajawka: Tłumaczenie umów i plików DOCX: paragrafy i załączniki na swoich
 znaczniki: tłumaczenie, dokumenty, PDF
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Jak przetłumaczyć umowę z zachowaniem układu
 
@@ -13,7 +13,7 @@ Umowę tłumaczysz bez rozbierania jej na kawałki: dołączasz plik DOCX i pod
 docelowy. Wraca dokument o tym samym układzie – numeracja paragrafów, tabele załączników
 i podpisy zostają na swoich miejscach. Ten poradnik dotyczy umów i innych dokumentów
 prawnych, w których liczy się każde odwołanie po numerze. Zwykły PDF z angielskiego
-opisuje osobny poradnik: [jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego).
+opisuje osobny poradnik: [„Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu”](/portal/wiedza/tlumaczenie-pdf-z-angielskiego).
 
 ## Układ dokumentu i odwołania po numerach
 
@@ -34,10 +34,10 @@ przyczynę poprawek.
 
 ## Zakres tłumaczenia
 
-- **Tekst dokumentu** — akapity, tabele, nagłówki i stopki, pola tekstowe i podpisy pod
+- **Tekst dokumentu** – akapity, tabele, nagłówki i stopki, pola tekstowe i podpisy pod
   rysunkami. Przypisy dolne i końcowe w plikach DOCX zostają w języku oryginału.
-- **Nazwy własne** — zostają w oryginale, chyba że poprosisz inaczej.
-- **Tekst na obrazach** — wymaga osobnego polecenia, bo to praca na grafice, nie na pliku
+- **Nazwy własne** – zostają w oryginale, chyba że poprosisz inaczej.
+- **Tekst na obrazach** – wymaga osobnego polecenia, bo to praca na grafice, nie na pliku
   tekstowym.
 
 ## Sprawdzenie przed podpisem
@@ -63,5 +63,5 @@ w module Tłumacz, w zakładce „Dokumenty”.
 
 ## Zobacz też
 
-- [Jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – przekład pliku PDF, także ze skanu
+- [Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – przekład pliku PDF, także ze skanu
 - [Tłumaczenie PDF z zachowaniem układu](/portal/s/tlumaczenie-pdf-z-zachowaniem-ukladu) – przekład pliku zamiast wklejonego tekstu

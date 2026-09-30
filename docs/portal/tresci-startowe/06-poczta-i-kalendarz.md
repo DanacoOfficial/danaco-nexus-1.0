@@ -1,23 +1,23 @@
 ---
-seo_tytul: Moduły Poczta i Kalendarz: opis ekranów — Danaco Nexus
+seo_tytul: Moduły Poczta i Kalendarz: opis ekranów – Danaco Nexus
 seo_opis: Opis modułów Poczta i Kalendarz: skrzynki, foldery, odpowiedzi przygotowane przez Nexusa, wydarzenia, planowanie i synchronizacja z telefonem.
 zajawka: Ekrany modułów Poczta i Kalendarz: podłączenie skrzynki, praca w skrzynce, odpowiedzi z Nexusem, wydarzenia i synchronizacja z telefonem.
 znaczniki: poczta, kalendarz
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-28
+zmieniono: 2026-09-30
 ---
 # Moduły Poczta i Kalendarz: opis ekranów
 
-Ta strona opisuje ekrany modułów. Jak przygotować hasło aplikacji i dane serwerów przed podłączeniem, podpowiada poradnik [jak podłączyć pocztę i kalendarz](/portal/wiedza/poczta-i-kalendarz).
+Ta strona opisuje ekrany modułów. Jak przygotować hasło aplikacji i dane serwerów przed podłączeniem, podpowiada poradnik [„Jak podłączyć pocztę i kalendarz”](/portal/wiedza/poczta-i-kalendarz).
 
-Nexus czyta i pisze w Twojej skrzynce, a terminy trzyma w kalendarzu chmury osobistej. Skrzynkę podłączasz raz, a kalendarz Nexus zakłada sam przy pierwszym użyciu.
+Nexus czyta i pisze w Twojej skrzynce, a terminy trzyma w kalendarzu chmury osobistej. Skrzynkę podłączasz raz, a kalendarz Nexus zakłada przy pierwszym użyciu.
 
 ## Podłączenie skrzynki
 
 Bez podłączonego konta moduł **Poczta** pokazuje ekran **„Poczta nie jest jeszcze podłączona”**. Pod nim stoi przycisk **Podłącz skrzynkę**. Formularz pyta o adres e-mail, hasło skrzynki i nazwę nadawcy widoczną u odbiorcy. Dalej idą serwer odbioru IMAP, serwer wysyłki SMTP, port i szyfrowanie.
 
-Dla Gmaila, Outlooka, Onetu i Interii adresy serwerów i port wpisują się same po podaniu adresu e-mail. Gmail i Outlook wymagają hasła aplikacji, a nie hasła do konta.
+Dla Gmaila, Outlooka, Onetu i Interii adresy serwerów i port uzupełniają się automatycznie po podaniu adresu e-mail. Gmail i Outlook wymagają hasła aplikacji, a nie hasła do konta.
 
 Połączenie ze skrzynką możesz sprawdzić przed zapisaniem konta, przyciskiem **Sprawdź połączenie**. Kolejne konto dokładasz w module **Poczta**: przycisk **Skrzynki i ustawienia** otwiera formularz **Dodaj kolejną skrzynkę**, który zapisujesz przyciskiem **Podłącz skrzynkę**. Do modułu Poczta prowadzi też skrót **Skrzynki pocztowe** w module **Ustawienia**, w sekcji **Pozostałe ustawienia**.
 
@@ -35,7 +35,7 @@ W otwartej wiadomości stoi przycisk **Odpowiedz z Nexusem**. Pole **Wskazówk
 
 Gotowe odpowiedzi czekają w folderze **Oczekujące**. Każda ma znacznik **Przygotował Nexus** albo **Zapisana przez Ciebie**. Przed wysyłką Nexus pyta **Wysłać wiadomość?**. Przycisk **Odrzuć** po potwierdzeniu wycofuje wiadomość: nie zostanie wysłana i zniknie z listy **Oczekujące**. Odrzucona wersja zostaje na serwerze jeszcze 30 dni jako historia, potem jest kasowana.
 
-O odpowiedź możesz też poprosić na czacie. Nexus odkłada ją wtedy do folderu **Oczekujące** albo zapisuje jako szkic w folderze szkiców Twojej skrzynki. Sam niczego nie wysyła.
+O odpowiedź możesz też poprosić na czacie. Nexus odkłada ją wtedy do folderu **Oczekujące** albo zapisuje jako szkic w folderze szkiców Twojej skrzynki. Niczego nie wysyła bez Twojego kliknięcia.
 
 ## Kalendarz
 
@@ -45,7 +45,7 @@ Widok przełączasz między **Listą**, **Tygodniem** i **Miesiącem**. Strzał
 
 ## Wydarzenia
 
-Przycisk **Dodaj** (na telefonie sam znak plusa) otwiera okno **Nowe wydarzenie** z polami **Tytuł**, **Początek**, **Koniec**, **Miejsce** i **Opis**. Gdy masz więcej niż jeden kalendarz, do którego możesz zapisywać, dochodzi pole **Kalendarz**. Pole **Powtarzanie** ma gotowe rytmy: codziennie, w dni robocze, co tydzień, co miesiąc, co rok. Pole **Przypomnienie** ustawia wyprzedzenie sygnału.
+Przycisk **Dodaj** (na telefonie tylko znak plusa) otwiera okno **Nowe wydarzenie** z polami **Tytuł**, **Początek**, **Koniec**, **Miejsce** i **Opis**. Gdy masz więcej niż jeden kalendarz, do którego możesz zapisywać, dochodzi pole **Kalendarz**. Pole **Powtarzanie** ma gotowe rytmy: codziennie, w dni robocze, co tydzień, co miesiąc, co rok. Pole **Przypomnienie** ustawia wyprzedzenie sygnału.
 
 Usunięcie wydarzenia wymaga potwierdzenia w oknie **Usunąć wydarzenie?**. Bez potwierdzenia wydarzenie zostaje w kalendarzu. Gdy o usunięcie prosi Nexus, nad kalendarzem pojawia się pasek **Nexus prosi o usunięcie** z przyciskami **Zostaw** i **Usuń**. Przy wydarzeniu cyklicznym usunięcie obejmuje całą serię.
 
@@ -55,4 +55,4 @@ Zadanie na podstawie widocznych terminów zlecasz przyciskiem **Zaplanuj z Nexu
 
 ## Kalendarz w telefonie
 
-W planach Pro i Grupa ([porównanie planów](/portal/cennik)) przycisk **Synchronizacja z telefonem** pokazuje adres CalDAV Twojego kalendarza i nazwę Twojego konta w chmurze, a adres kopiuje przyciskiem **Kopiuj adres CalDAV**. Ten adres wpisujesz w aplikacji kalendarza na telefonie albo na komputerze. Terminy dodane tam pojawiają się w Nexusie i odwrotnie. W pozostałych planach przycisk mówi, gdzie synchronizacja jest dostępna — terminy widzisz i dodajesz wtedy w module Kalendarz.
+W planach Pro i Grupa ([porównanie planów](/portal/cennik)) przycisk **Synchronizacja z telefonem** pokazuje adres CalDAV Twojego kalendarza i nazwę Twojego konta w chmurze, a adres kopiuje przyciskiem **Kopiuj adres CalDAV**. Ten adres wpisujesz w aplikacji kalendarza na telefonie albo na komputerze. Terminy dodane tam pojawiają się w Nexusie i odwrotnie. W pozostałych planach przycisk mówi, gdzie synchronizacja jest dostępna – terminy widzisz i dodajesz wtedy w module Kalendarz.

@@ -16,7 +16,7 @@ const OPIS =
 function SpisTresci({ aktywny, pozycje, ladowanie }: { aktywny: string | null; pozycje: SkrotTresci[]; ladowanie: boolean }) {
   if (ladowanie) return <Ladowanie wierszy={4} etykieta="Wczytywanie spisu dokumentacji" />;
   if (pozycje.length === 0)
-    return <p className="text-sm text-muted">Spis jest jeszcze pusty. Napisz, czego szukasz — odpiszemy i dopiszemy opis tego zagadnienia.</p>;
+    return <p className="text-sm text-muted">Spis jest jeszcze pusty. Napisz, czego szukasz – odpiszemy i dopiszemy opis tego zagadnienia.</p>;
   return (
     <nav aria-label="Spis dokumentacji">
       <ul className="flex flex-col gap-1">
@@ -95,7 +95,7 @@ function TrescStrony({ slug }: { slug: string }) {
       </h1>
       {pozycja.excerpt && <p className="mt-3 text-muted">{pozycja.excerpt}</p>}
       {/* Data zmiany treści (import bez zmian jej nie przesuwa): czytelnik widzi, czy opis
-          odpowiada obecnej wersji — audyt SEO, raport 02, ustalenie 14. */}
+          odpowiada obecnej wersji – audyt SEO, raport 02, ustalenie 14. */}
       <p className="mt-2 text-xs text-subtle">
         <time dateTime={pozycja.updated_at}>Zaktualizowano {dataPolska(pozycja.updated_at)}</time>
       </p>
@@ -131,7 +131,7 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
           <Odsylacz adres={sciezka("kontakt")} className="odsylacz-w-tekscie">
             napisz, czego potrzebujesz
           </Odsylacz>{" "}
-          — podeślemy opis zagadnienia.
+          – podeślemy opis zagadnienia.
         </p>
       ) : (
         // Strona dokumentacji bez wybranego zagadnienia była jednym zdaniem obok spisu —

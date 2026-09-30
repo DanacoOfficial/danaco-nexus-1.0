@@ -75,7 +75,7 @@ export function HeroMock() {
                   <span className="ml-auto text-muted">A5 · 2,8 MB</span>
                 </div>
                 <p className="text-sm leading-6">
-                  Gotowe. Kartka A5 czeka na wydruk — życzenia ciepłe, <b>bez wierszyka</b>.
+                  Gotowe. Kartka A5 czeka na wydruk – życzenia ciepłe, <b>bez wierszyka</b>.
                 </p>
               </div>
             </div>
@@ -92,7 +92,7 @@ export function HeroMock() {
           <GlobeIcon size={14} className="text-accent" /> Panel na stronie
         </div>
         <div className="rounded-md bg-app p-2.5 text-xs leading-5">
-          Dziękujemy za ciepłe słowa o śniadaniach! Przykro nam z powodu hałasu — w przyszłym tygodniu kończymy remont…
+          Dziękujemy za ciepłe słowa o śniadaniach! Przykro nam z powodu hałasu – w przyszłym tygodniu kończymy remont…
         </div>
         <div className="mt-2 flex gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1 rounded-sm bg-accent-fill px-2 py-1 font-medium text-on-accent">

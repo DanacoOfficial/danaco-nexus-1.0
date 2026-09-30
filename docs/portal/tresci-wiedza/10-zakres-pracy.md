@@ -1,18 +1,18 @@
 ---
-seo_tytul: Co Nexus robi sam, a co po Twojej zgodzie — Danaco Nexus
+seo_tytul: Co Nexus robi bez pytania, a co za zgodą – Danaco Nexus
 seo_opis: Które działania Nexus wykonuje bez pytania, które czekają na Twój przycisk, co wymaga osobnej zgody i czego Nexus nie zrobi. Granice agenta wprost.
-zajawka: Trzy zakresy pracy agenta: bez pytania, na Twoje zatwierdzenie i poza zakresem — oraz to, gdzie dane wychodzą poza serwer.
+zajawka: Trzy zakresy pracy agenta: bez pytania, na Twoje zatwierdzenie i poza zakresem – oraz to, gdzie dane wychodzą poza serwer.
 znaczniki: zgody, bezpieczeństwo, agent
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
-# Co Nexus robi sam, co po zatwierdzeniu, a co zostaje Tobie
+# Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie
 
-Nexus sam czyta, szuka, przelicza i przygotowuje pliki. Na Twój przycisk czekają cztery
+Nexus czyta, szuka, przelicza i przygotowuje pliki. Na Twój przycisk czekają cztery
 działania: wysłanie wiadomości, usunięcie wydarzenia z kalendarza, publikacja strony
 i polecenie zmieniające Twój komputer. Inne kroki idą bez pytania, także na obcych stronach:
-gdy zlecisz pracę w przeglądarce, Nexus sam klika, wypełnia pola i zatwierdza formularze.
+gdy zlecisz pracę w przeglądarce, Nexus klika, wypełnia pola i zatwierdza formularze.
 Poniżej trzy zakresy, wypisane wprost,
 żeby dało się je sprawdzić przed pierwszym zadaniem.
 
@@ -26,12 +26,12 @@ Zadanie możesz przerwać w dowolnym momencie. Zatrzymanie nie kasuje tego, co 
 
 ## Na Twoje zatwierdzenie
 
-- **Wysłanie wiadomości** — odpowiedź czeka przygotowana, przycisk naciskasz Ty.
-- **Usunięcie wydarzenia z kalendarza** — Nexus zapisuje prośbę o usunięcie, a wydarzenie
+- **Wysłanie wiadomości** – odpowiedź czeka przygotowana, przycisk naciskasz Ty.
+- **Usunięcie wydarzenia z kalendarza** – Nexus zapisuje prośbę o usunięcie, a wydarzenie
   znika dopiero po Twoim zatwierdzeniu w module Kalendarz. Przy wydarzeniu cyklicznym usuwana
   jest cała seria. Dodanie wydarzenia i zmianę terminu Nexus wykonuje od razu.
-- **Publikacja strony** — witryna staje pod adresem Nexusa dopiero po Twojej zgodzie.
-- **Polecenie zmieniające Twój komputer** — Nexus Desktop pokazuje treść polecenia w całości
+- **Publikacja strony** – witryna staje pod adresem Nexusa dopiero po Twojej zgodzie.
+- **Polecenie zmieniające Twój komputer** – Nexus Desktop pokazuje treść polecenia w całości
   i czeka; brak odpowiedzi liczy się jako odmowa.
 
 ## Funkcje sięgające danych innych osób
@@ -53,32 +53,32 @@ do tego podstawę.
 
 ## Poza zakresem
 
-- **Własna domena** — opublikowana strona stoi pod adresem Nexusa, w postaci
+- **Własna domena** – opublikowana strona stoi pod adresem Nexusa, w postaci
   /s/nazwa-strony/. Własnego adresu internetowego Nexus na razie nie podpina.
-- **Praca bez internetu** — na urządzeniu zostaje sam interfejs, więc bez połączenia z serwerem
+- **Praca bez internetu** – na urządzeniu zostaje tylko interfejs, więc bez połączenia z serwerem
   nic się nie policzy.
-- **Poświadczenia urzędowe** — tłumaczenie uwierzytelnione, podpis kwalifikowany
+- **Poświadczenia urzędowe** – tłumaczenie uwierzytelnione, podpis kwalifikowany
   i rejestracja znaku towarowego wymagają osoby albo urzędu, których plik nie zastąpi.
-- **Porada prawna i podatkowa jako źródło prawdy** — Nexus przygotuje pismo, zestawienie
+- **Porada prawna i podatkowa jako źródło prawdy** – Nexus przygotuje pismo, zestawienie
   i wykaz terminów, natomiast odpowiedzialność za decyzję zostaje przy Tobie i Twoim doradcy.
 
 ## Gdzie dane wychodzą poza serwer
 
-Serwer stoi w Unii Europejskiej, a na Twoim urządzeniu zostaje sam interfejs. Do wykonania zadania
-model językowy dostaje treść polecenia, historię bieżącej rozmowy, wyniki narzędzi oraz te
+Serwer stoi w Unii Europejskiej, a na Twoim urządzeniu zostaje tylko interfejs. Do wykonania zadania
+silnik dostaje treść polecenia, historię bieżącej rozmowy, wyniki narzędzi oraz te
 fragmenty plików i wiadomości, które agent musi przeczytać. Nie chodzi tylko o pliki dołączone:
 bywają to też fragmenty z bazy wiedzy (także z innych rozmów), pliki z chmury albo wiadomości
 z poczty. Pełna treść plików, których zadanie nie wymaga, zostaje w przestrzeni Twojego konta.
-Model językowy nie jest jedynym odbiorcą: rozmowa głosowa korzysta z usługi mowy Google Cloud,
+Silnik nie jest jedynym odbiorcą: rozmowa głosowa korzysta z usługi mowy Google Cloud,
 a wiadomość, której wysyłkę zatwierdzisz, wychodzi przez serwer poczty. Pełny wykaz odbiorców
-podaje [polityka prywatności](/portal/prywatnosc) w rozdziale 6, a to, co trafia do modelu, streszcza
+podaje [polityka prywatności](/portal/prywatnosc) w rozdziale 6, a to, co trafia do silnika, streszcza
 wpis [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/prywatnosc-i-dane).
 
 ## Od czego zacząć
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć zadanie, które kończy się plikiem,
 a nie wysyłką. Zobaczysz, gdzie
-Nexus pracuje sam i w którym momencie zatrzymuje się po Twoją zgodę.
+Nexus pracuje samodzielnie i w którym momencie zatrzymuje się po Twoją zgodę.
 
 ## Zobacz też
 

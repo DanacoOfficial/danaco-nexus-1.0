@@ -154,7 +154,7 @@ function Wiadomosci() {
       {pozycje.map((wiadomosc) => (
         <li key={wiadomosc.id} className="rounded-xl border border-line bg-raised p-4">
           <p className="text-sm text-fg">
-            {wiadomosc.name} — <span className="text-muted">{wiadomosc.email}</span>
+            {wiadomosc.name} – <span className="text-muted">{wiadomosc.email}</span>
           </p>
           <p className="mt-1 text-xs text-subtle">
             {wiadomosc.subject || "bez tematu"} · {dataPolska(wiadomosc.created_at)}

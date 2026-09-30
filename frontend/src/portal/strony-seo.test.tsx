@@ -66,7 +66,7 @@ describe("wspólne źródło tytułów i opisów (dane/strony-seo.json)", () => 
   it("dokumenty prawne mają w komponentach tytuł i opis zgodne z wpisami", () => {
     const dokumenty = { "/portal/prywatnosc": POLITYKA_PRYWATNOSCI, "/portal/regulamin": REGULAMIN, "/portal/cookies": COOKIES };
     for (const [adres, dokument] of Object.entries(dokumenty)) {
-      expect(`${dokument.tytul} — Danaco Nexus`, adres).toBe(STRONY_SEO[adres].tytul);
+      expect(`${dokument.tytul} – Danaco Nexus`, adres).toBe(STRONY_SEO[adres].tytul);
       expect(dokument.opis, adres).toBe(STRONY_SEO[adres].opis);
     }
   });

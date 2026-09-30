@@ -15,7 +15,7 @@ import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Okruszki, Znacznik } from "../ui";
 
 const OPIS =
-  `Wykaz ${LICZBA_NARZEDZI} narzędzi, po które Nexus sięga w Twoim imieniu — od rozpoznania ` +
+  `Wykaz ${LICZBA_NARZEDZI} narzędzi, po które Nexus sięga w Twoim imieniu – od rozpoznania ` +
   "tekstu ze skanu po publikację strony. Narzędzia dobiera Nexus: Ty piszesz zdaniem, " +
   "co ma powstać.";
 
@@ -144,7 +144,7 @@ export function Narzedzia() {
 
       {widoczne.map((grupa, indeks) => (
         <section key={grupa.id} aria-labelledby={`dziedzina-${grupa.id}`} className="mt-12">
-          {/* Nagranie raz z prawej, raz z lewej — kolumna z nim zawsze ma tę samą szerokość,
+          {/* Nagranie raz z prawej, raz z lewej – kolumna z nim zawsze ma tę samą szerokość,
               więc zamiana stron nie rozciąga obrazu na pół sekcji. */}
           <div
             className={`grid gap-6 md:items-center ${
@@ -158,7 +158,7 @@ export function Narzedzia() {
               <p className="mt-1.5 text-sm text-muted">{grupa.opis}</p>
             </div>
             <div className={indeks % 2 === 1 ? "md:order-1" : ""}>
-              {/* Pierwsze narzędzie dziedziny, dla którego istnieje nagranie —
+              {/* Pierwsze narzędzie dziedziny, dla którego istnieje nagranie –
                   nie każda pozycja ma swoje ujęcie w pakiecie ruchu. */}
               <Nagranie
                 id={(grupa.narzedzia.find((n) => nagranieNarzedzia(n.id)) ?? grupa.narzedzia[0]).id}
@@ -174,7 +174,7 @@ export function Narzedzia() {
       ))}
 
       <p className="mt-12 text-sm text-muted">
-        Wejdź na /wyprobuj i zleć jedno z tych zadań na własnym pliku — wynik dostaniesz w tej samej
+        Wejdź na /wyprobuj i zleć jedno z tych zadań na własnym pliku – wynik dostaniesz w tej samej
         rozmowie. Bez rejestracji, bez karty, bez instalacji.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">

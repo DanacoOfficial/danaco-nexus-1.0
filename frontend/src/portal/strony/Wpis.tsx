@@ -96,7 +96,7 @@ export function Wpis({
         <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
           Nie znaleziono treści
         </h1>
-        <p className="mt-4 text-muted">{zasob.blad || "Tej pozycji nie ma pod tym adresem — mogła zmienić nazwę albo zostać wycofana."}</p>
+        <p className="mt-4 text-muted">{zasob.blad || "Tej pozycji nie ma pod tym adresem – mogła zmienić nazwę albo zostać wycofana."}</p>
         <p className="mt-6">
           <Odsylacz adres={adresSekcji} className="odsylacz-w-tekscie">
             Wróć do sekcji {nazwaSekcji}
@@ -130,7 +130,7 @@ export function Wpis({
             </span>
           )}
         </p>
-        {/* Zajawka jako wstęp nad treścią — ale **tylko wtedy, gdy nie jest** pierwszym
+        {/* Zajawka jako wstęp nad treścią – ale **tylko wtedy, gdy nie jest** pierwszym
           akapitem artykułu. Zajawka powstaje domyślnie ze wstępu materiału, więc inaczej
           czytelnik dostawał ten sam akapit dwa razy pod rząd: raz większą czcionką,
           raz mniejszą. Zajawka wpisana ręcznie przez redaktora zwykle się różni i wtedy
@@ -149,7 +149,7 @@ export function Wpis({
         )}
       </header>
       <div className="mt-8 max-w-prose">
-        {pozycja.body ? <Markdown text={pozycja.body} proza /> : <Komunikat tekst="Treść tej pozycji jest w opracowaniu. Wróć do listy — reszta materiałów czeka gotowa." />}
+        {pozycja.body ? <Markdown text={pozycja.body} proza /> : <Komunikat tekst="Treść tej pozycji jest w opracowaniu. Wróć do listy – reszta materiałów czeka gotowa." />}
       </div>
       {(pozycja.related?.length ?? 0) > 0 && (
         <section aria-labelledby="powiazane" className="mt-12">

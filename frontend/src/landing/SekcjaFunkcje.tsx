@@ -166,7 +166,7 @@ function KartaFunkcji({
         >
           {ikonaGrupy(grupa.id, 20)}
         </span>
-        {/* Rodzaj karty podany słowem, nie samą barwą kropki — barwa nie może być jedynym nośnikiem informacji. */}
+        {/* Rodzaj karty podany słowem, nie samą barwą kropki – barwa nie może być jedynym nośnikiem informacji. */}
         <span
           className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-fg"
           style={{ background: `color-mix(in srgb, ${akcent} 12%, transparent)` }}
@@ -252,8 +252,8 @@ export function SekcjaFunkcje() {
     <Sekcja id="funkcje" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Funkcje"
-        tytul="Do pracy i do życia. W jednej rozmowie."
-        akapit={`Nexus ma ${LICZBA_PROGRAMOW} programów serwera i sam dobiera te, których wymaga zadanie. Ty piszesz albo mówisz jednym zdaniem, co ma powstać.`}
+        tytul="Do pracy i do życia – w jednej rozmowie"
+        akapit={`Nexus ma ${LICZBA_PROGRAMOW} programów serwera i dobiera te, których wymaga zadanie. Ty piszesz albo mówisz jednym zdaniem, co ma powstać.`}
       />
       <p className="mt-6 flex flex-wrap items-center gap-5 text-sm text-muted">
         <span className="inline-flex items-center gap-2">

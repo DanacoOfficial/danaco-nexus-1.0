@@ -91,7 +91,7 @@ export function PokazInstalacji() {
               </span>
             </div>
 
-            {/* Okno aplikacji — wyrasta z ikony w doku. */}
+            {/* Okno aplikacji – wyrasta z ikony w doku. */}
             <div className="pokaz__aplikacja">
               <div className="pokaz__aplikacja-pasek">
                 <Znak /> Danaco Nexus
