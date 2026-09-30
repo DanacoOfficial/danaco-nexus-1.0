@@ -398,6 +398,9 @@ def test_wgrywanie_plikow(client: TestClient, settings: Settings) -> None:  # no
         assert odp.status_code in (400, 403, 404), zly
     assert not (katalog / ".git/c.txt").exists()
     assert client.post(adres, files=[("pliki", ("", b"c", "text/plain"))], headers=HEADERS).status_code in (400, 422)
+    # nazwa zastrzeżona w podkatalogu (plik „.git” przekierowałby git w tym katalogu)
+    zastrzezona = client.post(adres, params={"katalog": "media"}, files=[("pliki", (".git", b"gitdir: /", "text/plain"))], headers=HEADERS)
+    assert zastrzezona.status_code == 403 and not (katalog / "media/.git").exists()
 
 
 def test_wyszukiwanie_w_plikach(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -533,6 +536,9 @@ def test_przestrzenie_kont_na_poziomie_funkcji(settings: Settings, tmp_path) -> 
     assert p.projekty_konta(settings, a) == [pa] and p.projekty_konta(settings, b) == [pb]
     assert p.existing_project(settings, "x", uuid.uuid4()) is None
     assert p.klucz_projektu(settings, pa) != p.klucz_projektu(settings, pb)
+    # płaski projekt nazwany jak klucz cudzego projektu nie dzieli z nim katalogu terminala
+    podszyty = p.zarezerwuj_projekt(settings, f"{b}-x", a)
+    assert p.klucz_projektu(settings, podszyty) != p.klucz_projektu(settings, pb)
     import pytest as _pytest
 
     with _pytest.raises(p.WorkspaceError):

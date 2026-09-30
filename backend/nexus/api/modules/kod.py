@@ -1209,6 +1209,8 @@ async def upload_files(
     przyjete: list[tuple[str, bytes]] = []
     for plik in pliki:
         nazwa = _bezpieczna_nazwa(plik.filename)
+        if nazwa.lower() in KATALOGI_ZASTRZEZONE:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Ta nazwa jest zastrzeżona i nie można jej użyć.")
         dane = await plik.read(MAX_ZAPIS_BAJTOW + 1)
         if len(dane) > MAX_ZAPIS_BAJTOW:
             raise HTTPException(
