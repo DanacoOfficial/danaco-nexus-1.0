@@ -1,0 +1,19 @@
+// 7.4 planu naprawy: układ modułu Kod zależy od szerokości jego kontenera, nie okna przeglądarki.
+
+import { describe, expect, it } from "vitest";
+
+const PLIKI = ["../index.tsx", "../SesjaKodu.tsx", "../Terminal.tsx"];
+const zrodla = import.meta.glob<string>("../*.tsx", { query: "?raw", import: "default", eager: true });
+const zrodlo = (plik: string) => zrodla[plik] ?? "";
+
+describe("warianty kontenerowe w module Kod", () => {
+  it.each(PLIKI)("%s nie używa wariantów zależnych od okna (sm:, md:, lg:, xl:)", (plik) => {
+    const trafienia = zrodlo(plik).match(/(?<![@\w/-])(?:sm|md|lg|xl|2xl):[\w[-]/g) ?? [];
+    expect(trafienia).toEqual([]);
+  });
+
+  it("moduł jest opakowany własnym kontenerem inline-size", () => {
+    expect(zrodlo("../index.tsx")).toContain("@container/kod");
+    expect(zrodlo("../index.tsx")).toContain("@container/glowna");
+  });
+});
