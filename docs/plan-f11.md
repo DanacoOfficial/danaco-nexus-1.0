@@ -39,6 +39,17 @@ poza domem pada na zamkniętym `~/.android` („Failed to find package”). Zmie
 dopisanie ich do `/etc/security/pam_env.conf` i `/etc/profile.d/51-danaco-cache.sh` leży poza
 obszarem roboczym (do wykonania przez właściciela).
 
+## Stan aplikacji mobilnej (2026-09-30)
+
+`apps/mobile` (Expo 57, React Native 0.86): logowanie PKCE (`nexus-mobile`, przekierowanie
+`pl.danaco-core.nexus-mail:/callback`), tokeny w `expo-secure-store` z odświeżaniem, skrzynka odbiorcza,
+czytnik tekstowy (bez treści zdalnych) z oznaczaniem jako przeczytane, wysyłka wiadomości tekstowej.
+Logika w `src/*.ts` z testami vitest (100% linii i gałęzi); `App.tsx` to cienka warstwa widoku.
+APK buduje `expo prebuild` + Gradle; emulator `nexus35` (Android 35, x86_64, KVM przez `sg kvm`).
+
+Otwarte: powiadomienia push na telefonie wymagają bramy FCM/APNs po stronie serwera (JMAP
+`PushSubscription` → brama → FCM); komponenty RN design systemu; E2E Maestro na emulatorze.
+
 ## Powiadomienia desktopu
 
 Bez osobnego klienta WebSocket w Rust: okno ładuje webmail, który ma już strumień push JMAP. Zmiana
