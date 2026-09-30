@@ -1018,6 +1018,79 @@
           }
         }
       }
+    },
+    "/v1/organizations/{org}/retention": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Organization"
+        }
+      ],
+      "get": {
+        "operationId": "getRetention",
+        "summary": "Mail retention of the organization in days, null without a limit (policies.read)",
+        "responses": {
+          "200": {
+            "description": "Retention",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Retention"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setRetention",
+        "summary": "Change the mail retention; older messages are deleted daily except mailboxes under legal hold (policies.write)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Retention"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Retention",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Retention"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1273,6 +1346,17 @@
           },
           "description": {
             "type": ["string", "null"]
+          }
+        }
+      },
+      "Retention": {
+        "type": "object",
+        "required": ["retentionDays"],
+        "properties": {
+          "retentionDays": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 3650
           }
         }
       },

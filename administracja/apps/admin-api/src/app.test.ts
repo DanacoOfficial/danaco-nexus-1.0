@@ -68,6 +68,8 @@ async function start(
       Promise.resolve({ id, recipients }),
     ),
     deleteList: vi.fn(() => Promise.resolve()),
+    retention: vi.fn(() => Promise.resolve({ retentionDays: null })),
+    setRetention: vi.fn((_id: string, retentionDays: number | null) => Promise.resolve({ retentionDays })),
     mailboxesOf: vi.fn(() => Promise.resolve([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }])),
     mailbox: vi.fn(() => Promise.resolve({ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' })),
     setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
@@ -336,6 +338,26 @@ describe('organization policy', () => {
     expect(
       (await request(server).put(path).set('authorization', token).send({ passwordMinLength: 4 })).status,
     ).toBe(400);
+  });
+});
+
+describe('organization mail retention', () => {
+  it('reads and changes the retention and validates the input', async () => {
+    const { server, controlPlane } = await start();
+    const token = await auth('owner-a');
+    const path = `/v1/organizations/${ORG_A}/retention`;
+    expect((await request(server).get(path).set('authorization', token)).body).toEqual({
+      retentionDays: null,
+    });
+    const changed = await request(server).put(path).set('authorization', token).send({ retentionDays: 365 });
+    expect(changed.status).toBe(200);
+    expect(changed.body).toEqual({ retentionDays: 365 });
+    expect(controlPlane.setRetention).toHaveBeenLastCalledWith(ORG_A, 365);
+    const cleared = await request(server).put(path).set('authorization', token).send({ retentionDays: null });
+    expect(cleared.body).toEqual({ retentionDays: null });
+    for (const body of [{}, { retentionDays: 0 }, { retentionDays: 3651 }, { retentionDays: 'x' }]) {
+      expect((await request(server).put(path).set('authorization', token).send(body)).status).toBe(400);
+    }
   });
 });
 

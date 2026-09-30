@@ -75,6 +75,29 @@ export class ControlPlaneClient {
     );
   }
 
+  /** Mail retention of an organization in days; `null` keeps mail without a time limit. */
+  retention(organizationId: string): Promise<{ retentionDays: number | null }> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/retention`),
+      this.token,
+    );
+  }
+
+  setRetention(
+    organizationId: string,
+    retentionDays: number | null,
+  ): Promise<{ retentionDays: number | null }> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/retention`),
+      this.token,
+      { method: 'PUT', body: { retentionDays } },
+    );
+  }
+
   createDomain(name: string, organizationId: string | null): Promise<Domain> {
     return call('control-plane', this.fetchImpl, this.url('/v1/domains'), this.token, {
       method: 'POST',

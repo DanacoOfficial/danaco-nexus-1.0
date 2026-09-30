@@ -51,6 +51,7 @@ const AliasesBody = z.object({ aliases: z.array(z.email()).max(50) });
 const PolicyBody = z
   .object({ mfaRequired: z.boolean(), passwordMinLength: z.number().int().min(8).max(128) })
   .partial();
+const RetentionBody = z.object({ retentionDays: z.number().int().min(1).max(3650).nullable() });
 /** One of address or Message-ID; the range defaults to the last day. */
 const TraceQuerySchema = z
   .object({
@@ -270,6 +271,17 @@ export class PortalController {
       ...(policy.mfaRequired !== undefined ? { mfaRequired: policy.mfaRequired } : {}),
       ...(policy.passwordMinLength !== undefined ? { passwordMinLength: policy.passwordMinLength } : {}),
     });
+  }
+
+  @Get('organizations/:org/retention')
+  async retention(@Req() request: Request, @Param('org') org: string) {
+    return this.portal.retention(await this.subject(request), parse(Organization, org));
+  }
+
+  @Put('organizations/:org/retention')
+  async setRetention(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
+    const { retentionDays } = parse(RetentionBody, body);
+    return this.portal.setRetention(await this.subject(request), parse(Organization, org), retentionDays);
   }
 
   @Get('users/:id/mailboxes')
