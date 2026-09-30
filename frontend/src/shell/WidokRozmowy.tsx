@@ -526,6 +526,7 @@ export function WidokRozmowy({ id, okno }: Props) {
         )}
         <Composer
           conversationId={rozmowa.currentId}
+          panel={indeks}
           running={rozmowa.activeRun !== null}
           onSend={wyslij}
           onStop={rozmowa.stop}

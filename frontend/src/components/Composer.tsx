@@ -9,6 +9,7 @@ import { formatSize } from "../runState";
 import { FolderIcon } from "../ui/Icons";
 import { CloseIcon, FileIcon, MicIcon, PaperclipIcon, SendIcon, StopIcon, WaveIcon } from "./icons";
 import { WyborPlikow } from "./WyborPlikow";
+import { kluczWersji, przejmijWersje, zapamietajWersje, zapomnijWersje } from "./wersjeRobocze";
 import { dyktowanieDostepne, useDyktowanie } from "../voice/useDyktowanie";
 
 export const ACCEPTED_FILES =
@@ -29,6 +30,8 @@ interface Attachment {
 
 interface Props {
   conversationId: string | null;
+  /** Numer panelu: odróżnia wersje robocze dwóch nowych rozmów obok siebie. */
+  panel?: number;
   running: boolean;
   onSend: (text: string, files: FileInfo[]) => Promise<boolean>;
   onStop: () => void;
@@ -50,6 +53,7 @@ let counter = 0;
 export function Composer(props: Props) {
   const {
     conversationId,
+    panel = 0,
     running,
     onSend,
     onStop,
@@ -64,11 +68,33 @@ export function Composer(props: Props) {
     onVoice,
   } = props;
   const [text, setText] = useState("");
+  // Wersja robocza wraca do pola po zamianie paneli, powrocie do rozmowy albo ponownym otwarciu panelu.
+  // Odczyt jest w efekcie, nie w stanie początkowym: przejęcie usuwa wpis, a efekty i inicjalizatory
+  // w trybie rygorystycznym wykonują się podwójnie.
+  const klucz = kluczWersji(conversationId, panel);
+  const tekstRef = useRef(text);
+  tekstRef.current = text;
+  const kluczRef = useRef(klucz);
+  const wysyla = useRef(false);
   // Dyktowanie dopisuje rozpoznaną wypowiedź do tego, co już jest w polu — tekst
   // zostaje do poprawienia przed wysłaniem, w odróżnieniu od rozmowy głosowej.
   const dyktowanie = useDyktowanie((rozpoznane) =>
     setText((biezacy) => (biezacy.trim() ? `${biezacy.trimEnd()} ${rozpoznane}` : rozpoznane)),
   );
+  useEffect(() => {
+    const zapamietane = przejmijWersje(kluczRef.current);
+    if (zapamietane && !tekstRef.current) setText(zapamietane);
+    return () => zapamietajWersje(kluczRef.current, tekstRef.current);
+  }, []);
+  useEffect(() => {
+    const poprzedni = kluczRef.current;
+    if (poprzedni === klucz) return;
+    kluczRef.current = klucz;
+    // Rozmowa powstała z wysyłanej właśnie wiadomości: tekst zostaje w polu (a po wysłaniu i tak znika).
+    if (wysyla.current) return;
+    zapamietajWersje(poprzedni, tekstRef.current);
+    setText(przejmijWersje(klucz));
+  }, [klucz]);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [sending, setSending] = useState(false);
   const [wybor, setWybor] = useState(false);
@@ -199,11 +225,14 @@ export function Composer(props: Props) {
   const submit = async () => {
     if (!canSend) return;
     setSending(true);
+    wysyla.current = true;
     const ok = await onSend(text.trim(), ready.map((item) => item.info as FileInfo));
+    wysyla.current = false;
     setSending(false);
     if (ok) {
       setText("");
       setAttachments([]);
+      zapomnijWersje(kluczRef.current);
     }
   };
 
