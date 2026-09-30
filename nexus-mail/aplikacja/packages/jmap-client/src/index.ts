@@ -6,3 +6,4 @@ export * from './mail.js';
 export * from './notes.js';
 export * from './push.js';
 export * from './types.js';
+export * from './web-push.js';
