@@ -8,5 +8,7 @@
 # Chromium checkout and tooling (fetched by nexus-one-browser/scripts/sync.sh)
 /chromium/
 /tools/depot_tools/
+# Packages written by nexus-one-browser/scripts/package.sh
+/dist/
 /logs/*
 !/logs/.gitkeep

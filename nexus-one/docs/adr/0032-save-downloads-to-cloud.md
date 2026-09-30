@@ -17,6 +17,11 @@ z tokenem konta (ADR-0026). Strona WebUI nie ma dostępu do plików na dysku.
 - Pobrania są wskazywane identyfikatorem GUID z `DownloadManager`; strona nie podaje ścieżki, więc nie
   może odczytać dowolnego pliku.
 
+- Kopia zapasowa profilu: przycisk „Kopia zapasowa profilu” w panelu Cloud zapisuje do otwartego
+  folderu plik `nexus-one-backup-<data>.json` (`format: nexus-one-profile-backup`, `version: 1`) z
+  kolekcjami i notatkami, Workspaces, wariantem motywu i rodzajem profilu. Zakładki, hasła, historia i
+  ustawienia przeglądarki są chronione przez Nexus Sync, więc nie są dublowane w kopii.
+
 ## Konsekwencje
 - Zapis automatyczny (każde pobranie do Cloud) — poza zakresem; ewentualnie jako ustawienie w F9.
 - Testy: jednostkowy mostu (`ListsAndReadsDownloads`), WebUI (`saves a finished download`).
