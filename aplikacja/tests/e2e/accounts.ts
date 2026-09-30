@@ -20,7 +20,9 @@ async function verificationToken(email: string): Promise<string> {
     const { messages } = (await search.json()) as { messages: MailpitSummary[] };
     const first = messages[0];
     if (first) {
-      const message = (await (await fetch(`${mailpit()}/api/v1/message/${first.ID}`)).json()) as { Text: string };
+      const message = (await (await fetch(`${mailpit()}/api/v1/message/${first.ID}`)).json()) as {
+        Text: string;
+      };
       const token = /verify-email\?token=([A-Za-z0-9_-]+)/.exec(message.Text)?.[1];
       if (token) return token;
     }
@@ -34,9 +36,11 @@ async function verificationToken(email: string): Promise<string> {
  * authenticates through Nexus Accounts: sign-up through the public API, then the link from the
  * verification message caught by Mailpit.
  */
-export async function createUser(): Promise<TestUser> {
+export async function createUser(
+  options: { withMailbox: boolean } = { withMailbox: true },
+): Promise<TestUser> {
   const user: TestUser = {
-    email: `e2e-${randomBytes(5).toString('hex')}@example.edu`,
+    email: `e2e-${randomBytes(5).toString('hex')}@${options.withMailbox ? 'example.edu' : 'example.org'}`,
     password: `Nx-${randomBytes(12).toString('base64url')}`,
     displayName: 'Ewa Testowa',
   };
@@ -45,14 +49,21 @@ export async function createUser(): Promise<TestUser> {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ ...user, locale: 'pl-PL' }),
   });
-  if (registered.status !== 202) throw new Error(`registration failed: ${registered.status} ${await registered.text()}`);
+  if (registered.status !== 202)
+    throw new Error(`registration failed: ${registered.status} ${await registered.text()}`);
   const verified = await fetch(`${accounts()}/v1/registrations/verify`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ token: await verificationToken(user.email) }),
   });
-  if (verified.status !== 200) throw new Error(`verification failed: ${verified.status} ${await verified.text()}`);
+  if (verified.status !== 200)
+    throw new Error(`verification failed: ${verified.status} ${await verified.text()}`);
+  if (!options.withMailbox) return user;
   // The mailbox exists before the first sign-in, as Account Center creates it (F6).
-  execFileSync('node', [new URL('../../../nexus-mail-server/scripts/e2e-stalwart.mjs', import.meta.url).pathname, 'provision', user.email]);
+  execFileSync('node', [
+    new URL('../../../nexus-mail-server/scripts/e2e-stalwart.mjs', import.meta.url).pathname,
+    'provision',
+    user.email,
+  ]);
   return user;
 }

@@ -58,9 +58,15 @@ test('undo returns a sent message to drafts before the server releases it', asyn
   await page.getByRole('button', { name: 'Cofnij' }).click();
   await expect(page.getByText('Wysyłanie anulowane — wiadomość wróciła do szkiców.')).toBeVisible();
 
-  await page.getByRole('navigation', { name: 'Foldery' }).getByRole('button', { name: /Drafts|Szkice/ }).click();
+  await page
+    .getByRole('navigation', { name: 'Foldery' })
+    .getByRole('button', { name: /Drafts|Szkice/ })
+    .click();
   await expect(page.getByRole('option', { name: new RegExp(subject) })).toBeVisible();
-  await page.getByRole('navigation', { name: 'Foldery' }).getByRole('button', { name: /Inbox|Odebrane/ }).click();
+  await page
+    .getByRole('navigation', { name: 'Foldery' })
+    .getByRole('button', { name: /Inbox|Odebrane/ })
+    .click();
   await page.waitForTimeout(12_000);
   await expect(page.getByRole('option', { name: new RegExp(subject) })).toHaveCount(0);
 });

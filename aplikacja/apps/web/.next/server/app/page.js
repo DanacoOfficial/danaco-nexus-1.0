@@ -1,15 +1,15 @@
-var R = require('../chunks/ssr/[turbopack]_runtime.js')('server/app/page.js');
-R.c('server/chunks/ssr/[root-of-the-server]__0kur0n1._.js');
-R.c('server/chunks/ssr/_0in778o._.js');
-R.c('server/chunks/ssr/0yim_next_dist_0ozopi-._.js');
-R.c('server/chunks/ssr/[root-of-the-server]__12z4rsf._.js');
-R.c('server/chunks/ssr/[root-of-the-server]__1pp5-x8._.js');
-R.c('server/chunks/ssr/apps_web_src_app_layout_tsx_1yx9ufn._.js');
-R.c('server/chunks/ssr/0yim_next_1b05f_a._.js');
-R.c('server/chunks/ssr/0yim_next_dist_client_components_1tm3xvf._.js');
-R.c('server/chunks/ssr/0yim_next_dist_client_components_builtin_forbidden_1505rdy.js');
-R.c('server/chunks/ssr/0yim_next_dist_client_components_builtin_unauthorized_062ce41.js');
-R.c('server/chunks/ssr/0yim_next_dist_client_components_builtin_global-error_1jhsdwb.js');
-R.c('server/chunks/ssr/apps_web__next-internal_server_app_page_actions_1agtzgh.js');
-R.m(50344);
-module.exports = R.m(50344).exports;
+var R=require("../chunks/ssr/[turbopack]_runtime.js")("server/app/page.js")
+R.c("server/chunks/ssr/[root-of-the-server]__0kur0n1._.js")
+R.c("server/chunks/ssr/_0in778o._.js")
+R.c("server/chunks/ssr/0yim_next_dist_0ozopi-._.js")
+R.c("server/chunks/ssr/[root-of-the-server]__12z4rsf._.js")
+R.c("server/chunks/ssr/[root-of-the-server]__1pp5-x8._.js")
+R.c("server/chunks/ssr/apps_web_src_app_layout_tsx_1yx9ufn._.js")
+R.c("server/chunks/ssr/0yim_next_1b05f_a._.js")
+R.c("server/chunks/ssr/0yim_next_dist_client_components_1tm3xvf._.js")
+R.c("server/chunks/ssr/0yim_next_dist_client_components_builtin_forbidden_1505rdy.js")
+R.c("server/chunks/ssr/0yim_next_dist_client_components_builtin_unauthorized_062ce41.js")
+R.c("server/chunks/ssr/0yim_next_dist_client_components_builtin_global-error_1jhsdwb.js")
+R.c("server/chunks/ssr/apps_web__next-internal_server_app_page_actions_1agtzgh.js")
+R.m(50344)
+module.exports=R.m(50344).exports

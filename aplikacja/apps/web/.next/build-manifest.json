@@ -3,11 +3,13 @@
     "/_app": []
   },
   "devFiles": [],
-  "polyfillFiles": ["static/chunks/0cz1d0mv5g_q7.js"],
+  "polyfillFiles": [
+    "static/chunks/0cz1d0mv5g_q7.js"
+  ],
   "lowPriorityFiles": [
-    "static/Q3nBxWUZmeJ5ErKKNJnZc/_buildManifest.js",
-    "static/Q3nBxWUZmeJ5ErKKNJnZc/_ssgManifest.js",
-    "static/Q3nBxWUZmeJ5ErKKNJnZc/_clientMiddlewareManifest.js"
+    "static/XAKlZ8Af9WnrskpH0NWCY/_buildManifest.js",
+    "static/XAKlZ8Af9WnrskpH0NWCY/_ssgManifest.js",
+    "static/XAKlZ8Af9WnrskpH0NWCY/_clientMiddlewareManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/3oa5vyb21__qs.js",
