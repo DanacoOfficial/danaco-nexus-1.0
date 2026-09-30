@@ -51,17 +51,16 @@ export class ContactsApi {
     return response.list;
   }
 
-  /** Cards matching free text (name or address), sorted by name, in one request. */
-  async search(text: string, limit = 20): Promise<ContactCard[]> {
+  /**
+   * Cards whose name or an address contains the typed text, sorted by name. Stalwart's text filter
+   * matches whole words only and sorts by no name property, so a prefix typed in a recipient field
+   * is matched here over the address book (fetched in one request, up to `scan` cards).
+   */
+  async search(text: string, limit = 20, scan = 1000): Promise<ContactCard[]> {
     const batch = this.client.batch();
     const query = batch.call<QueryResponse>(
       'ContactCard/query',
-      {
-        accountId: this.accountId,
-        filter: text ? { text } : null,
-        sort: [{ property: 'name/full', isAscending: true }],
-        limit,
-      },
+      { accountId: this.accountId, filter: null, limit: scan },
       USING,
     );
     const cards = batch.call<GetResponse<ContactCard>>(
@@ -70,7 +69,16 @@ export class ContactsApi {
       USING,
     );
     await batch.send();
-    return cards.result().list;
+    const needle = text.toLowerCase();
+    return cards
+      .result()
+      .list.filter((card) =>
+        [card.name?.full ?? '', ...Object.values(card.emails ?? {}).map((entry) => entry.address)].some(
+          (value) => value.toLowerCase().includes(needle),
+        ),
+      )
+      .sort((a, b) => contactName(a).localeCompare(contactName(b)))
+      .slice(0, limit);
   }
 
   async save(card: ContactInput, id?: Id): Promise<Id> {
