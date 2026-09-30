@@ -134,6 +134,17 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
     }
   };
 
+  /** Wylogowanie z okna konta: sesja kończy się na serwerze, a ekran wraca do logowania. */
+  const wyloguj = async () => {
+    setStan("Wylogowuję…");
+    try {
+      await api.logout();
+    } catch {
+      // Brak odpowiedzi serwera nie zatrzymuje wyjścia: ciasteczko sesji i tak wygasa.
+    }
+    window.location.assign("/zaloguj");
+  };
+
   const zmienHaslo = async () => {
     if (haslo.nowe !== haslo.powtorz) {
       setStanHasla("Nowe hasło i jego powtórzenie muszą być takie same.");
@@ -237,6 +248,11 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
           </div>
         </div>
       )}
+      <div className="mt-4 border-t border-line/60 pt-4">
+        <Button variant="secondary" onClick={() => void wyloguj()}>
+          Wyloguj
+        </Button>
+      </div>
     </Sekcja>
   );
 }
@@ -551,13 +567,19 @@ export function CoNowego() {
   );
 }
 
+/** Nazwa modułu z rejestru; przy braku modułu w tej wersji – sam identyfikator. */
+function nazwaModulu(id: string): string {
+  return MODULES.find((modul) => modul.id === id)?.label ?? id;
+}
+
 /** Odsyła tam, gdzie ustawienie musi zajść w swoim kontekście. */
 function Skroty({ openModule }: { openModule: (id: string) => void }) {
+  // Nazwa pozycji to nazwa modułu z rejestru (etykieta = nagłówek = pozycja w Ustawieniach).
   const pozycje: Array<{ id: string; tytul: string; opis: string }> = [
-    { id: "poczta", tytul: "Skrzynki pocztowe", opis: "Podłącz własną pocztę, ustaw podpis i konto do wysyłki." },
-    { id: "urzadzenia", tytul: "Urządzenia", opis: "Klucze dla telefonu, komputera i rozszerzenia przeglądarki." },
-    { id: "platnosci", tytul: "Plan i dostęp", opis: "Wykorzystanie, przedłużenie dostępu, faktury." },
-    { id: "cloud", tytul: "Chmura osobista", opis: "Pliki, wersje i synchronizacja z komputerem." },
+    { id: "poczta", tytul: nazwaModulu("poczta"), opis: "Podłącz własną pocztę, ustaw podpis i konto do wysyłki." },
+    { id: "urzadzenia", tytul: nazwaModulu("urzadzenia"), opis: "Klucze dla telefonu, komputera i rozszerzenia przeglądarki." },
+    { id: "platnosci", tytul: nazwaModulu("platnosci"), opis: "Wykorzystanie, przedłużenie dostępu, faktury." },
+    { id: "cloud", tytul: nazwaModulu("cloud"), opis: "Pliki, wersje i synchronizacja z komputerem." },
   ];
   return (
     <Sekcja tytul="Pozostałe ustawienia" opis="Rzeczy, które ustawia się tam, gdzie z nich korzystasz.">
