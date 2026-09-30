@@ -8,6 +8,7 @@ import {
   type Principal,
 } from '@nexus/service-kit';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { gunzipSync } from 'node:zlib';
 import {
   ClientToServerMessageSchema,
   ClientToServerResponseSchema,
@@ -37,7 +38,10 @@ export class SyncController {
   ) {
     let message;
     try {
-      message = fromBinary(ClientToServerMessageSchema, request.body as Uint8Array);
+      // Chromium gzips every request body (components/sync/engine/net/http_bridge.cc).
+      const body = request.body as Buffer;
+      const bytes = request.headers['content-encoding'] === 'gzip' ? gunzipSync(body) : body;
+      message = fromBinary(ClientToServerMessageSchema, bytes);
     } catch {
       throw new ValidationError([{ pointer: '', detail: 'Body is not a ClientToServerMessage' }]);
     }
