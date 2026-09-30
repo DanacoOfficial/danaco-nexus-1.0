@@ -10,6 +10,7 @@ import { INITIAL_STATE } from '../client/mail-state';
 import { type Locale, messages } from '../i18n/messages';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
 import { ReaderPane } from './reader-pane';
+import { RulesPanel } from './rules-panel';
 import { Sidebar } from './sidebar';
 import { ThemeSwitcher } from './theme-switcher';
 import { VacationPanel } from './vacation-panel';
@@ -62,6 +63,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [compose, setCompose] = useState<ComposeSeed | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const [vacationOpen, setVacationOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
 
   useEffect(() => {
     let active: Ready | null = null;
@@ -221,6 +223,15 @@ export function MailApp({ email, name, locale }: MailAppProps) {
             type="button"
             className="rounded-lg px-3 py-1 hover:bg-hover"
             onClick={() => {
+              setRulesOpen(true);
+            }}
+          >
+            {t.rules}
+          </button>
+          <button
+            type="button"
+            className="rounded-lg px-3 py-1 hover:bg-hover"
+            onClick={() => {
               setVacationOpen(true);
             }}
           >
@@ -279,6 +290,16 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           }}
           onUndone={() => {
             setToast({ text: t.undone });
+          }}
+        />
+      ) : null}
+      {rulesOpen && ready ? (
+        <RulesPanel
+          t={t}
+          api={ready.api}
+          folders={state.mailboxes}
+          onClose={() => {
+            setRulesOpen(false);
           }}
         />
       ) : null}

@@ -219,6 +219,8 @@ describe('mail app', () => {
       updateEmails: () => Promise.resolve({}),
       vacation: () => Promise.resolve(undefined),
       setVacation: () => Promise.resolve(),
+      sieveScript: () => Promise.resolve(null),
+      saveSieveScript: () => Promise.resolve(),
     });
     render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
     await waitFor(() => {
@@ -256,6 +258,11 @@ describe('mail app', () => {
     expect(await screen.findByRole('heading', { name: t.vacation })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.close }));
     expect(screen.queryByRole('heading', { name: t.vacation })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: t.rules }));
+    expect(await screen.findByRole('heading', { name: t.rules })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.close }));
+    expect(screen.queryByRole('heading', { name: t.rules })).toBeNull();
   });
 
   it('redirects to sign-in on 401 and reports other failures', async () => {
