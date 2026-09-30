@@ -1,0 +1,230 @@
+// Stan jednej rozmowy: szczegóły, trwające zadanie, śledzenie jego strumienia, wysyłanie i zatrzymywanie.
+//
+// Każdy widok rozmowy (panel okna roboczego, kompaktowy panel) tworzy własny egzemplarz, więc dwie
+// rozmowy obok siebie mają osobne strumienie, błędy i wyniki. Lista rozmów i nawigacja należą do
+// `useChat`.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  api,
+  ApiError,
+  subscribeRun,
+  UTRACONO_PODGLAD,
+  type AssistantTurn,
+  type ConversationDetail,
+  type FileInfo,
+  type Turn,
+} from "../api";
+import { komunikatDlaKlienta } from "../bledy";
+import { applyRunEvent, emptyAssistantTurn } from "../runState";
+
+export interface OpcjeRozmowy {
+  /** Wywoływane przy 401 – sesja wygasła albo klucz urządzenia jest nieważny. */
+  onUnauthorized: () => void;
+  /** Zmiana otwartej rozmowy (np. utworzenie nowej przy pierwszej wiadomości). */
+  onOpened?: (id: string | null) => void;
+  /** Rozmowa zmieniła coś widocznego na liście (nowa wiadomość, koniec zadania) – lista ma się odświeżyć. */
+  onListaZmieniona?: () => void;
+}
+
+export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: OpcjeRozmowy) {
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<ConversationDetail | null>(null);
+  const [activeRun, setActiveRun] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  // Odmowa z braku kredytów ma własny widok; sam czerwony pasek wyglądałby na awarię.
+  const [brakKredytow, setBrakKredytow] = useState(false);
+  const activeRunRef = useRef<string | null>(null);
+  activeRunRef.current = activeRun;
+  const currentIdRef = useRef<string | null>(null);
+  currentIdRef.current = currentId;
+  const unsubscribe = useRef<(() => void) | null>(null);
+  const callbacks = useRef({ onUnauthorized, onOpened, onListaZmieniona });
+  callbacks.current = { onUnauthorized, onOpened, onListaZmieniona };
+
+  const handleError = useCallback((failure: unknown) => {
+    if (failure instanceof ApiError && failure.status === 401) {
+      callbacks.current.onUnauthorized();
+      return;
+    }
+    if (failure instanceof ApiError && failure.status === 402) setBrakKredytow(true);
+    setError(komunikatDlaKlienta(failure));
+  }, []);
+
+  const refreshList = useCallback(() => callbacks.current.onListaZmieniona?.(), []);
+
+  const follow = useCallback(
+    (runId: string, conversationId: string) => {
+      unsubscribe.current?.();
+      setActiveRun(runId);
+      unsubscribe.current = subscribeRun(
+        runId,
+        (event) => {
+          setDetail((current) => {
+            if (!current || current.id !== conversationId) return current;
+            const turns = current.turns.map((turn) =>
+              turn.type === "assistant" && turn.run_id === runId ? applyRunEvent(turn, event) : turn,
+            );
+            return { ...current, turns };
+          });
+          if (event.type === "run.completed" || event.type === "run.failed" || event.type === "run.cancelled") {
+            setActiveRun(null);
+            unsubscribe.current = null;
+            // Dopisek, którego agent nie zdążył odebrać, otwiera na serwerze następne zadanie
+            // tej rozmowy – widok od razu przechodzi do śledzenia go.
+            reload.current(conversationId);
+            refreshList();
+          }
+        },
+        {
+          onFatal: (status) => {
+            unsubscribe.current = null;
+            setActiveRun(null);
+            if (status === 401) {
+              callbacks.current.onUnauthorized();
+              return;
+            }
+            // Stan rozmowy z serwera bez ponownego śledzenia – przy 404 śledzenie od razu padłoby
+            // znowu. Ponowne otwarcie rozmowy wznawia je, jeśli zadanie jeszcze trwa.
+            setError(UTRACONO_PODGLAD);
+            reload.current(conversationId, undefined, false);
+          },
+        },
+      );
+    },
+    [refreshList],
+  );
+
+  /**
+   * Wczytuje rozmowę z serwera i śledzi jej trwające zadanie (zdarzenia odtwarzane od początku).
+   * `sledz = false` – sam stan z serwera, bez śledzenia (po utracie podglądu).
+   */
+  const load = useCallback(
+    (id: string, onFailure?: (failure: unknown) => void, sledz = true) => {
+      api
+        .conversation(id)
+        .then((data) => {
+          if (data.active_run && sledz) {
+            const hasTurn = data.turns.some((turn) => turn.type === "assistant" && turn.run_id === data.active_run?.id);
+            if (!hasTurn) data.turns.push(emptyAssistantTurn(data.active_run.id));
+            data.turns = data.turns.map((turn) =>
+              turn.type === "assistant" && turn.run_id === data.active_run?.id ? { ...turn, items: [], status: "running" } : turn,
+            );
+          }
+          // Po zakończeniu zadania wczytanie dotyczy rozmowy, którą ktoś mógł już zamknąć.
+          if (onFailure === undefined && currentIdRef.current !== id) return;
+          setDetail(data);
+          if (data.active_run && sledz) follow(data.active_run.id, id);
+        })
+        .catch(onFailure ?? handleError);
+    },
+    [follow, handleError],
+  );
+  const reload = useRef(load);
+  reload.current = load;
+
+  const open = useCallback(
+    (id: string | null) => {
+      unsubscribe.current?.();
+      unsubscribe.current = null;
+      setActiveRun(null);
+      setCurrentId(id);
+      currentIdRef.current = id;
+      callbacks.current.onOpened?.(id);
+      if (!id) {
+        setDetail(null);
+        return;
+      }
+      load(id, (failure) => {
+        handleError(failure);
+        setCurrentId(null);
+        currentIdRef.current = null;
+        callbacks.current.onOpened?.(null);
+      });
+    },
+    [load, handleError],
+  );
+
+  useEffect(() => () => unsubscribe.current?.(), []);
+
+  // Wypowiedź w trakcie trwającego zadania (np. rozpoczętego na czacie) czeka na jego koniec –
+  // rozmowa jest jedna, a zadania w niej wykonują się po kolei.
+  const waitForIdle = async () => {
+    const deadline = Date.now() + 15 * 60 * 1000;
+    while (activeRunRef.current && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+  };
+
+  /** Wysyła wiadomość (tworzy rozmowę, gdy żadna nie jest otwarta); zwraca identyfikator zadania. */
+  const send = async (text: string, files: FileInfo[], voice = false): Promise<string | null> => {
+    setBrakKredytow(false);
+    try {
+      let conversationId = currentId;
+      if (!conversationId) {
+        const created = await api.createConversation();
+        conversationId = created.id;
+        setCurrentId(created.id);
+        currentIdRef.current = created.id;
+        callbacks.current.onOpened?.(created.id);
+        setDetail({ id: created.id, title: created.title, turns: [], files: [], active_run: null });
+      }
+      if (voice) await waitForIdle();
+      const wyslana = await api.sendMessage(conversationId, text, files.map((file) => file.id), voice);
+      const { run_id } = wyslana;
+      if (wyslana.dopisek !== undefined) {
+        // Dopisek do trwającej pracy: pojawi się w turze agenta ze strumienia zdarzeń
+        // (zdarzenie „dopisek”), więc tu nie powstaje ani tura, ani nowe śledzenie.
+        refreshList();
+        return run_id;
+      }
+      if (wyslana.dolaczona) {
+        // Wiadomość dołączyła do zadania w kolejce albo otwiera następne po zatrzymywanym:
+        // kształt tur zna serwer, więc rozmowa wczytuje się od nowa.
+        load(conversationId);
+        refreshList();
+        return run_id;
+      }
+      const userTurn: Turn = {
+        type: "user",
+        id: `local-${run_id}`,
+        text,
+        files,
+        run_id,
+        voice,
+        created_at: new Date().toISOString(),
+      };
+      const assistantTurn: AssistantTurn = emptyAssistantTurn(run_id);
+      const id = conversationId;
+      setDetail((current) =>
+        current && current.id === id ? { ...current, turns: [...current.turns, userTurn, assistantTurn] } : current,
+      );
+      follow(run_id, id);
+      refreshList();
+      return run_id;
+    } catch (failure) {
+      handleError(failure);
+      return null;
+    }
+  };
+
+  const stop = () => {
+    if (activeRun) api.cancelRun(activeRun).catch(handleError);
+  };
+
+  return {
+    currentId,
+    detail,
+    activeRun,
+    error,
+    setError,
+    brakKredytow,
+    setBrakKredytow,
+    handleError,
+    open,
+    send,
+    stop,
+  };
+}
+
+export type RozmowaState = ReturnType<typeof useRozmowa>;
