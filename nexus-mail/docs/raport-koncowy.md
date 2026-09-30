@@ -64,4 +64,5 @@ cp compose/.env.example compose/.env   # domena, adresy
 docker compose -f compose/compose.yaml up -d --wait
 ```
 
-Szczegóły i rekordy DNS dla `danaco-nexus.pl`: `docs/deployment.md` (sekcja 2).
+Szczegóły i rekordy DNS dla `danaco-nexus.pl`: `docs/deployment.md` (sekcja 2). Maszyna deweloperska od zera:
+`docs/instalacja-od-zera.md`.
