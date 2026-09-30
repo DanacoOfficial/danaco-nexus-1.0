@@ -13,6 +13,7 @@ WORKSPACE=$(cd "$ROOT/.." && pwd)
 ACCOUNTS=$WORKSPACE/nexus-mail-accounts
 SERVER=$WORKSPACE/nexus-mail-server
 COPILOT=$WORKSPACE/nexus-mail-copilot
+ADMIN=$WORKSPACE/nexus-mail-admin
 RUN=${NEXUS_E2E_RUN:-$ROOT/.run/e2e}
 STACK_ENV=$SERVER/.run/stack.env
 
@@ -103,11 +104,28 @@ up() {
     "token_endpoint_auth_method": "client_secret_basic",
     "client_secret_env": "ACCOUNT_CENTER_SERVICE_SECRET",
     "resource_scopes": ["accounts:admin"]
+  },
+  {
+    "client_id": "nexus-admin",
+    "client_name": "Nexus Mail — administracja",
+    "redirect_uris": ["http://127.0.0.1:13102/auth/callback"],
+    "post_logout_redirect_uris": ["http://127.0.0.1:13102/"],
+    "grant_types": ["authorization_code", "refresh_token"],
+    "token_endpoint_auth_method": "none"
+  },
+  {
+    "client_id": "nexus-admin-service",
+    "client_name": "Nexus Mail — administracja (usługa)",
+    "grant_types": ["client_credentials"],
+    "token_endpoint_auth_method": "client_secret_basic",
+    "client_secret_env": "ADMIN_SERVICE_SECRET",
+    "resource_scopes": ["accounts:admin"]
   }
 ]
 JSON
 
-  [[ -f $ACCOUNTS/dist/main.js ]] || (cd "$ACCOUNTS" && pnpm build >/dev/null)
+  # Node services are always rebuilt (seconds with tsc): a stale build silently misses changes.
+  (cd "$ACCOUNTS" && pnpm build >/dev/null)
   start accounts env NODE_ENV=development PORT=13001 HOST=127.0.0.1 \
     PUBLIC_URL=http://127.0.0.1:13001 ACCOUNT_CENTER_URL=http://127.0.0.1:13101 \
     DATABASE_URL="$(database_url)" VALKEY_URL=redis://127.0.0.1:16379/5 \
@@ -116,12 +134,12 @@ JSON
     SMTP_HOST=127.0.0.1 SMTP_PORT="$SINK_SMTP_PORT" SMTP_SECURE=false SMTP_CA_FILE="$TLS_CA" MAIL_FROM='Nexus <no-reply@example.edu>' \
     CAPTCHA_PROVIDER=none WEBAUTHN_RP_ID=127.0.0.1 WEBAUTHN_ORIGINS=http://127.0.0.1:13001 \
     PASSWORD_MIN_LENGTH=12 REGISTRATIONS_PER_IP_PER_DAY=1000 LOG_LEVEL=warn \
-    ACCOUNT_CENTER_SERVICE_SECRET="$(secret center-service 48)" \
+    ACCOUNT_CENTER_SERVICE_SECRET="$(secret center-service 48)" ADMIN_SERVICE_SECRET="$(secret admin-service 48)" \
     node "$ACCOUNTS/dist/main.js"
   wait_http http://127.0.0.1:13001/oidc/.well-known/openid-configuration accounts
 
   # Assistant (ADR-0024) on the local Ollama of the development stack (container nexus-mail-ollama).
-  [[ -f $COPILOT/apps/assistant/dist/main.js ]] || (cd "$COPILOT" && pnpm build >/dev/null)
+  (cd "$COPILOT" && pnpm build >/dev/null)
   start assistant env NODE_ENV=development PORT=13003 HOST=127.0.0.1 \
     ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc ASSISTANT_PROVIDERS=ollama \
     OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}" OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:0.5b}" \
@@ -145,7 +163,7 @@ JSON
   log "Stalwart default directory: Nexus Accounts"
 
   # Control plane: self-service mailboxes in example.edu, managing Stalwart with the E2E API key.
-  [[ -f $SERVER/apps/control-plane/dist/main.js ]] || (cd "$SERVER" && pnpm --filter @nexus-mail/control-plane build >/dev/null)
+  (cd "$SERVER" && pnpm --filter @nexus-mail/control-plane build >/dev/null)
   local control_db
   control_db=$(database_url nexus_e2e_control)
   start control-plane env NODE_ENV=development PORT=13002 HOST=127.0.0.1 \
@@ -170,7 +188,25 @@ JSON
     bash -c "cd '$ROOT/apps/account-center' && exec npx next start -H 127.0.0.1 -p 13101"
   wait_http http://127.0.0.1:13101/signed-out account-center
 
+  # Administration portal (ADR-0025): admin-api with the control plane's service token, then the portal.
+  (cd "$ADMIN" && pnpm build >/dev/null)
+  start admin-api env NODE_ENV=development PORT=13004 HOST=127.0.0.1 \
+    DATABASE_URL="$(database_url nexus_e2e_admin)" \
+    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc ACCOUNTS_URL=http://127.0.0.1:13001 \
+    CONTROL_PLANE_URL=http://127.0.0.1:13002 CONTROL_PLANE_TOKEN="$(secret control-service 48)" \
+    SERVICE_CLIENT_SECRET="$(secret admin-service 48)" \
+    node "$ADMIN/apps/admin-api/dist/main.js"
+  wait_http http://127.0.0.1:13004/health admin-api
+
+  [[ -f $ROOT/apps/admin/.next/BUILD_ID ]] || (cd "$ROOT/apps/admin" && npx next build >/dev/null)
+  start admin env NODE_ENV=production PUBLIC_URL=http://127.0.0.1:13102 \
+    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc ADMIN_API_URL=http://127.0.0.1:13004 \
+    VALKEY_URL=redis://127.0.0.1:16379/8 SESSION_KEY="$(secret admin-session-key)" \
+    bash -c "cd '$ROOT/apps/admin' && exec npx next start -H 127.0.0.1 -p 13102"
+  wait_http http://127.0.0.1:13102/signed-out admin
+
   cat >"$RUN/e2e.env" <<ENV
+ADMIN_URL=http://127.0.0.1:13102
 WEBMAIL_URL=http://127.0.0.1:13100
 ACCOUNTS_URL=http://127.0.0.1:13001
 ACCOUNT_CENTER_URL=http://127.0.0.1:13101
@@ -182,6 +218,8 @@ ENV
 
 down() {
   node "$SERVER/scripts/e2e-stalwart.mjs" default-directory off || log "Stalwart directory not reset"
+  stop admin
+  stop admin-api
   stop account-center
   stop control-plane
   stop web
