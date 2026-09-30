@@ -51,9 +51,9 @@ zakłada przed pierwszym logowaniem `deploy/nexus-cli.sh oidc-klucze pokaz` (prz
 bez klucza `jwks.json` i `/oauth/token` odpowiadają 503. Rotacja: `oidc-klucze rotuj`; usunięcie kluczy po
 retencji: `sprzataj`. W środowisku bez ograniczeń (testy, rozwój) pierwszy klucz zakłada pierwsze użycie.
 
-## Dla etapu zasobów
+## Zasoby
 
 `Depends(wymagaj_tokenu("nexus.assistant"))` zwraca `TokenDostepu` (`owner_id`, `zakresy`, `rodzina_id`).
-`nexus.oidc.roszczenia.plan_i_aktywnosc(database, owner)` daje plan i aktywność dla `/api/nexus-one/uprawnienia`.
-`nexus.api.auth.device_session` odrzuca dziś każdy Bearer spoza `nxd_…` — przed przyjęciem JWT w
-`/api/conversations` i `/api/runs` trzeba go przepuszczać (`nexus.oidc.tokeny.token_z_naglowka`).
+Rozmowy, przebiegi i chmura przyjmują token przez `nexus.api.auth.oidc_zakres` (znacznik routera przed
+`require_session`), a `nexus.oidc.usluga.wymagaj_uslugi` odpowiada 402 kontom bez aktywnego planu.
+Punkty, kody błędów, strumień SSE i wdrożenie: [`docs/integracje/nexus-one.md`](../integracje/nexus-one.md).

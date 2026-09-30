@@ -1,0 +1,293 @@
+# Integracja Nexusa z przeglądarką Nexus One
+
+Stan: gałąź `nexus-one/e1-oidc`, 30.09.2026 (etap E1). Kontrakt po stronie Nexus One:
+`/danaco/nexus-one1/docs/architecture/integracja-nexus.md`. Dostawca logowania szczegółowo:
+[`docs/architektura/NEXUS-ONE-OIDC.md`](../architektura/NEXUS-ONE-OIDC.md).
+
+Przeglądarka Nexus One nie ma własnych kont, planów, chmury ani agenta: używa kont, planów i agenta Nexusa.
+Logowanie to OIDC (Nexus jest dostawcą), a zasoby — asystent i chmura — przyjmują token dostępu w nagłówku
+`Authorization: Bearer`.
+
+## 1. Adresy
+
+| Etap | Wystawca (`iss`) | Usługi Nexus One |
+|---|---|---|
+| produkcja | `https://danaco-nexus.pl` | `https://api.danaco-nexus.pl/nexus-one/sync/*` (Sync, 127.0.0.1:8960), `…/nexus-one/update/*` (127.0.0.1:8961) |
+| przedsionek | `https://test.danaco-nexus.pl` (hasło Basic Auth poza wyjątkami z rozdz. 8) | `https://test.danaco-nexus.pl/nexus-one/sync/*` (127.0.0.1:8970), `…/nexus-one/update/*` (127.0.0.1:8971) |
+
+Prefiks `/nexus-one/sync` albo `/nexus-one/update` jest zdejmowany przed przekazaniem: serwer Sync widzi
+ścieżki od korzenia (np. `/v1/…`). Ścieżki `/wewnetrzne/*` serwera Sync nie są osiągalne z zewnątrz.
+
+## 2. Logowanie (OIDC)
+
+| Ścieżka | Metoda | Opis |
+|---|---|---|
+| `/.well-known/openid-configuration` | GET | odkrywanie |
+| `/.well-known/jwks.json` | GET | klucze publiczne ES256 (`kid`); serwer Sync weryfikuje tokeny samym JWKS, bez introspekcji |
+| `/oauth/authorize` | GET | kod autoryzacji z PKCE S256 |
+| `/oauth/token` | POST (formularz) | `authorization_code` i `refresh_token` |
+| `/oauth/userinfo` | GET, POST | oświadczenia konta (Bearer z zakresem `openid`) |
+| `/oauth/revoke` | POST | RFC 7009, zawsze 200 |
+| `/oauth/end-session` | GET, POST | wylogowanie |
+| `/oauth/nexus-one/callback`, `/oauth/nexus-one/android` | GET | adresy powrotu klientów; strona „Zalogowano” |
+
+Klienci publiczni (bez sekretu): `nexus-one-desktop` (`<wystawca>/oauth/nexus-one/callback`) i `nexus-one-android`
+(`<wystawca>/oauth/nexus-one/android`). Adres powrotu musi się zgadzać dokładnie.
+
+### Zakresy
+
+| Zakres | Znaczenie | Odbiorca (`aud`) |
+|---|---|---|
+| `openid`, `email`, `profile` | tożsamość i oświadczenia | — |
+| `offline_access` | refresh token (30 dni przesuwnie, rotacja) | — |
+| `nexus.assistant` | rozmowy i przebiegi agenta | `nexus-api` |
+| `nexus.cloud` | chmura | `nexus-api` |
+| `nexus.browser_policy` | zasady profilu (E2) | `nexus-api` |
+| `nexus.sync` | serwer Sync | `nexus-one-sync` |
+
+Parametr `resource` (RFC 8707) zawęża token do jednego odbiorcy: `nexus-api` albo `nexus-one-sync`.
+
+### Oświadczenia (`id_token`, `userinfo`)
+
+`sub` (stały identyfikator konta, UUID), `email` i `email_verified` (zakres `email`), `name` i `locale`
+(zakres `profile`), `nexus_plan` (`osobisty`, `pro`, `zespol`, `bez_limitu` albo `null`), `nexus_active` (bool).
+
+`nexus_active=true` tylko dla pełnoprawnych użytkowników z aktywnym planem płatnym: `osobisty`, `pro`, `zespol`
+(nazwa handlowa „Grupa”, także członek opłaconej grupy) i wewnętrznego `bez_limitu`; status subskrypcji
+`aktywna` albo `zalegla` (okres łaski płatności). Konto próbne (300 kredytów), gość, okres próbny planu, plan
+anulowany i brak planu dają `nexus_active=false` oraz `nexus_plan=null`. Próbne korzystanie jest dostępne tylko
+w przeglądarce, na stronie Nexusa — nie w aplikacji Nexus One.
+
+### Przykład przepływu PKCE (curl)
+
+Aplikacja przechwytuje przekierowanie na `redirect_uri`; poniżej ten sam przebieg z wiersza poleceń na koncie
+testowym (logowanie sesją portalu, potem `authorize` odsyła kod w nagłówku `Location`).
+
+```bash
+W=https://test.danaco-nexus.pl        # wystawca etapu
+R="$W/oauth/nexus-one/callback"        # adres powrotu klienta nexus-one-desktop
+V=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n')                     # code_verifier
+C=$(printf %s "$V" | openssl dgst -sha256 -binary | openssl base64 -A | tr '+/' '-_' | tr -d '=')
+
+# 1. Sesja Nexusa (w aplikacji robi to strona logowania otwarta w przeglądarce)
+curl -s -c jar -X POST "$W/api/auth/login" -H 'X-Nexus-Request: 1' -H 'Content-Type: application/json' \
+  -d '{"username":"klient@example.com","password":"…"}'
+
+# 2. Kod autoryzacji: 302 na redirect_uri z code, state i iss
+curl -s -b jar -i -G "$W/oauth/authorize" \
+  --data-urlencode response_type=code --data-urlencode client_id=nexus-one-desktop \
+  --data-urlencode redirect_uri="$R" --data-urlencode "scope=openid email profile offline_access nexus.assistant nexus.cloud nexus.sync" \
+  --data-urlencode state=abc --data-urlencode nonce=xyz \
+  --data-urlencode code_challenge="$C" --data-urlencode code_challenge_method=S256 \
+  --data-urlencode device_id=instalacja-1 --data-urlencode device_name="Laptop Ani"
+# Location: https://test.danaco-nexus.pl/oauth/nexus-one/callback?code=<KOD>&state=abc&iss=https%3A%2F%2Ftest.danaco-nexus.pl
+
+# 3. Wymiana kodu (ważny 60 s, jednorazowy)
+curl -s -X POST "$W/oauth/token" -d grant_type=authorization_code -d code=<KOD> \
+  -d redirect_uri="$R" -d client_id=nexus-one-desktop -d code_verifier="$V"
+# {"access_token":"eyJ…","token_type":"Bearer","expires_in":900,"scope":"…","id_token":"eyJ…","refresh_token":"…"}
+
+# 4. Uprawnienia i asystent z tokenem
+curl -s "$W/api/nexus-one/uprawnienia" -H "Authorization: Bearer $TOKEN"
+curl -s -X POST "$W/api/conversations" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}'
+
+# 5. Odświeżenie (rotacja: stary refresh token przestaje działać), dla serwera Sync z resource
+curl -s -X POST "$W/oauth/token" -d grant_type=refresh_token -d refresh_token="$REFRESH" \
+  -d client_id=nexus-one-desktop -d resource=nexus-one-sync
+
+# 6. Wylogowanie urządzenia
+curl -s -X POST "$W/oauth/revoke" -d token="$REFRESH" -d client_id=nexus-one-desktop
+```
+
+Na przedsionku żądania spoza wyjątków z rozdz. 8 (np. krok 1) wymagają hasła Basic Auth (`curl -u`).
+
+## 3. Punkty dla przeglądarki
+
+Wszystkie przyjmują `Authorization: Bearer <access token>`; token nie potrzebuje nagłówka `X-Nexus-Request`.
+Token otwiera wyłącznie punkty z tej tabeli — reszta API odpowiada 401 (nie przyjmuje tokenów aplikacji).
+Sesje przeglądarkowe Nexusa (ciasteczko) działają w tych samych punktach bez zmian.
+
+| Punkt | Zakres | Uwagi |
+|---|---|---|
+| `GET /api/nexus-one/uprawnienia` | dowolny zakres Nexus One (`nexus.*`) | działa też dla kont bez aktywnego planu |
+| `GET/POST /api/conversations`, `GET/PATCH/DELETE /api/conversations/{id}`, `POST /api/conversations/{id}/messages` | `nexus.assistant` | rozmowy konta `sub` |
+| `GET /api/runs/{id}`, `POST /api/runs/{id}/cancel`, `GET /api/runs/{id}/events` | `nexus.assistant` | stan, anulowanie, strumień SSE |
+| `/api/cloud/*` (lista, pobieranie, wysyłanie…) | `nexus.cloud` | te same punkty co sesja; dostęp WebDAV dla urządzenia (`/api/nexus-one/chmura/dostep`) jest w etapie E2 |
+
+### Uprawnienia
+
+`GET /api/nexus-one/uprawnienia` → 200:
+
+```json
+{"plan": "pro", "aktywny": true, "asystent": true, "chmura": true, "kredyty": 420,
+ "zakup_url": "https://danaco-nexus.pl/portal/cennik?z=nexus-one"}
+```
+
+`plan` to kod planu albo `null`; `asystent` i `chmura` są równe `aktywny` (aktywny plan płatny obejmuje obie
+usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `null` bez aktywnego planu;
+`zakup_url` leży na domenie wystawcy etapu. Przeglądarka odpytuje przy starcie i co 15 minut.
+
+### Rozmowy z przeglądarki
+
+- Rozmowa utworzona z tokenem ma `zrodlo: "nexus-one"` (w `Conversation.meta`, bez migracji); odpowiedzi
+  `GET /api/conversations` i `GET /api/conversations/{id}` niosą pole `zrodlo` (pusty napis: rozmowa z aplikacji
+  Nexusa). Rozmowy z przeglądarki są widoczne w Nexusie razem z pozostałymi.
+- `POST /api/conversations/{id}/messages` przyjmuje opcjonalny kontekst strony:
+
+```json
+{"text": "Streść tę stronę",
+ "kontekst_strony": {"adres": "https://example.com/a", "tytul": "Artykuł", "tekst": "Treść strony…"}}
+```
+
+  `adres` do 2000 znaków, `tytul` do 300, `tekst` do 60 000. Kontekst trafia do agenta jako blok oznaczony jako
+  dane strony (nie polecenia); w historii rozmowy widać tylko wpisany tekst, a adres i tytuł zostają w metadanych
+  wiadomości. Odpowiedź: `202 {"run_id": "…"}`; gdy w rozmowie trwa zadanie, wiadomość jest dopiskiem
+  (`{"run_id", "dopisek": <id>}`) albo dołącza do zadania w kolejce (`{"run_id", "dolaczona": true}`).
+- Otwarty strumień SSE nie wygasa razem z tokenem: token sprawdza się przy nawiązaniu połączenia. Wznowienie
+  (`Last-Event-ID`) wymaga ważnego tokenu; cofnięcie urządzenia zrywa dostęp od następnego żądania.
+
+## 4. Kody błędów
+
+| Kod | Kiedy | Treść |
+|---|---|---|
+| 401 | brak tokenu, zły podpis, wygasły, token dla innego odbiorcy (np. `nexus-one-sync`), urządzenie cofnięte, punkt nie przyjmuje tokenów | `{"detail": "…"}`, nagłówek `WWW-Authenticate: Bearer error="invalid_token"` |
+| 403 | token bez wymaganego zakresu | `{"detail": "Brak wymaganego zakresu."}`, `WWW-Authenticate: Bearer error="insufficient_scope", scope="…"` |
+| 402 | konto bez aktywnego planu płatnego (próbne, gość, okres próbny, anulowany, brak planu) | `{"kod": "wymagana_usluga_nexus", "zakup_url": "…", "komunikat": "…"}` |
+| 402 | aktywny plan, saldo kredytów wyczerpane (`POST …/messages`) | `{"kod": "brak_kredytow", "zakup_url": "…", "komunikat": "…"}` |
+| 404 | cudza albo nieistniejąca rozmowa lub przebieg | `{"detail": "…"}` |
+| 409 | limit zadań naraz planu albo trwająca sesja w tym samym projekcie (moduł Kod) | `{"detail": "…"}` |
+| 422 | błędne dane (np. pusta wiadomość, za długi kontekst) | `{"detail": "…", "pola": […]}` |
+| 503 | punkty `/oauth/*` i JWKS: dostawca bez klucza podpisu albo bez wystawcy | `{"error": "temporarily_unavailable", "error_description": "…"}` |
+
+Kolejność sprawdzeń: token (401), zakres (403), aktywny plan (402), dopiero potem zasób (404 itd.). Sesje
+przeglądarkowe i klucze urządzeń `nxd_…` nie dostają `402 wymagana_usluga_nexus`; ich odmowa braku kredytów to
+dotychczasowy `402 {"detail": "…"}`. Bez tokenu OIDC nagłówek `Authorization` z kluczem `nxd_…` działa jak dotąd.
+
+## 5. Strumień zdarzeń zadania (SSE)
+
+`GET /api/runs/{run_id}/events` → `200 text/event-stream` (`Cache-Control: no-cache`, `X-Accel-Buffering: no`).
+Wznowienie od zdarzenia: nagłówek `Last-Event-ID` albo parametr `?after=<id>`. Strumień zaczyna się od
+`retry: 2000`, co ~15 s bez zdarzeń wysyła komentarz `: keepalive` i kończy się po zdarzeniu końcowym
+(`run.completed`, `run.failed`, `run.cancelled`). Każda ramka ma `id:` (rosnący numer zdarzenia), `event:` i `data:`
+z jednym obiektem JSON (UTF-8, bez zmiany znaków).
+
+| Zdarzenie | Pola `data` |
+|---|---|
+| `run.started` | `{}` (w trybie innym niż czat: `{"mode": "code"}` itp.) |
+| `text.delta` | `text` — kolejny fragment odpowiedzi; `parent_tool_use_id` (opcjonalnie) — fragment podagenta |
+| `text.block` | `{}` albo `{"parent_tool_use_id"}` — granica bloku tekstu |
+| `thinking.delta` | `text` — fragment rozumowania agenta |
+| `tool.pending` | `name` — agent przygotowuje wywołanie narzędzia |
+| `tool.started` | `tool_use_id`, `name`, `input` (skrócone parametry), `parent_tool_use_id`, `agent` (`description`, `subagent_type`, `background`) — dwa ostatnie opcjonalne |
+| `tool.progress` | `tool_use_id`, `name`, `text` — postęp narzędzia |
+| `tool.finished` | `tool_use_id`, `name`, `status` (`done`, `error`, `cancelled`), `summary`, `files` (lista opisów plików), `duration_ms`, `parent_tool_use_id` (opcjonalnie) |
+| `notice` | `text` — komunikat dla użytkownika (np. wznowienie na streszczeniu rozmowy) |
+| `dopisek` | `id`, `text`, `files`, `stan` — wiadomość dopisana w trakcie pracy |
+| `dopisek.odebrany` | `id` — agent odebrał dopisek |
+| `run.completed`, `run.failed`, `run.cancelled` | `error` (pusty napis po sukcesie), `usage` (liczniki zużycia; klient traktuje je jako nieprzezroczyste), `saldo` (saldo kredytów po rozliczeniu, gdy naliczono) |
+
+Przykład (rozmowa z jednym narzędziem):
+
+```
+retry: 2000
+
+id: 4101
+event: run.started
+data: {}
+
+id: 4102
+event: tool.pending
+data: {"name": "web_search"}
+
+id: 4103
+event: tool.started
+data: {"tool_use_id": "toolu_01", "name": "web_search", "input": {"query": "cennik planów"}}
+
+id: 4104
+event: tool.finished
+data: {"tool_use_id": "toolu_01", "name": "web_search", "status": "done", "summary": "3 wyniki wyszukiwania", "files": [], "duration_ms": 812}
+
+id: 4105
+event: text.block
+data: {}
+
+id: 4106
+event: text.delta
+data: {"text": "Plan osobisty kosztuje"}
+
+id: 4107
+event: text.delta
+data: {"text": " 49 zł miesięcznie."}
+
+: keepalive
+
+id: 4108
+event: run.completed
+data: {"error": "", "usage": {"input_tokens": 1520, "output_tokens": 61}, "saldo": 419}
+```
+
+Gotowa odpowiedź rozmowy (`GET /api/conversations/{id}`) składa się z tur: `{"type": "user" | "assistant", …}`;
+tura agenta ma `items` (`text`, `thinking`, `tool`) i `status` przebiegu. `GET /api/runs/{id}` zwraca
+`{"id", "status", "error", "usage", "conversation_id", "pozycja", "oczekiwanie_s"}`, a `POST /api/runs/{id}/cancel`
+— `{"status": "…"}`.
+
+## 6. Usunięcie konta a serwer Sync
+
+Po usunięciu konta (portal, wygaśnięcie konta próbnego) Nexus woła serwer Sync:
+
+```
+POST http://127.0.0.1:8960/wewnetrzne/konta/<sub>/usun
+X-Nexus-Sekret: <sekret współdzielony>
+```
+
+Serwer Sync odpowiada 200, 202, 204 albo 404 (konto nieznane — nic do skasowania); każda inna odpowiedź i błąd
+połączenia oznaczają „ponów”. Błąd nie blokuje usunięcia konta w Nexusie: jest logowany, a konto trafia do tabeli
+`nexus_one_usuniecia_sync`, z której cogodzinne sprzątanie procesu roboczego ponawia wywołanie (odstępy 2, 4, 8…
+do 24 godzin, do 40 prób). Serwer Sync powinien być idempotentny.
+
+Konfiguracja etapu: `NEXUS_SYNC_NEXUS_ONE_URL` (domyślnie `http://127.0.0.1:8960`; przedsionek:
+`http://127.0.0.1:8970`) i plik sekretu `NEXUS_SYNC_NEXUS_ONE_SEKRET_FILE` (domyślnie
+`<etap>/konfiguracja/nexus-one-sync-sekret`). Bez pliku sekretu integracja jest wyłączona. Sekret zakłada
+`deploy/nexus-cli.sh [--przedsionek] sync-sekret zaloz` (rotacja: `rotuj`), a te same bajty musi dostać serwer Sync.
+
+## 7. Baza `nexus_one_sync`
+
+W klastrze PostgreSQL Nexusa (port 5433, gniazdo `/danaco/nexus/aplikacja/produkcja/dane/run`, tylko gniazdo
+uniksowe): baza `nexus_one_sync` należąca do roli `nexus_one_sync` (LOGIN, bez uprawnień administracyjnych, hasło
+scram-sha-256). Pozostałe role klastra nie mają do niej dostępu, a rola `nexus_one_sync` — do innych baz.
+Dane połączenia dla zespołu Nexus One: `/etc/danaco/nexus-one/sync-db.env` (`root:root`, 0640;
+`EnvironmentFile=` w jednostce systemd). Katalog gniazda ma prawa 0750 `danaco-nexus:danaco-nexus`, więc proces
+Sync musi mieć grupę `danaco-nexus`. Skrypt: `deploy/postgres/rola-nexus-one-sync.sql`; wpis w
+`deploy/postgres/pg_hba.conf.szablon` (`local nexus_one_sync nexus_one_sync scram-sha-256`).
+
+Kopia zapasowa: klaster Nexusa nie ma dziś żadnej procedury kopii (decyzja właściciela o odłożeniu,
+`docs/architektura/STAN-OBECNY.md`, pozycja 15), więc baza `nexus_one_sync` nie jest objęta kopią. Przyszła
+procedura musi obejmować wszystkie bazy klastra (`pg_dumpall` albo pętla po `pg_database`). Przedsionek
+(Sync 8970) potrzebuje osobnej bazy — nie została założona.
+
+## 8. Caddy
+
+Plik `deploy/caddy/danaco-nexus.caddy` (wdrożenie do `/etc/caddy/witryny/` po stronie właściciela):
+
+- domena główna: `/.well-known/openid-configuration`, `/.well-known/jwks.json` i `/oauth/*` kierowane do API
+  (127.0.0.1:8930), `/oauth/*` z `X-Robots-Tag: noindex`;
+- przedsionek bez Basic Auth (Bearer i hasło dzielą nagłówek `Authorization`): `/.well-known/openid-configuration`,
+  `/.well-known/jwks.json`, `/oauth/*`, `/api/nexus-one/*`, `/nexus-one/*` oraz żądania z `Authorization: Bearer …`
+  do `/api/conversations`, `/api/runs/*` i `/api/cloud/*`; reszta przedsionka zostaje za hasłem;
+- `api.danaco-nexus.pl` i przedsionek: `/nexus-one/sync/*` → Sync, `/nexus-one/update/*` → serwer aktualizacji
+  (prefiks zdejmowany; bez kompresji i buforowania, `request_body` 16 MB dla Sync; nagłówek `X-Nexus-Sekret`
+  od klienta usuwany, `/wewnetrzne/*` → 404), przed przekierowaniem 301.
+
+## 9. Wdrożenie i ograniczenia
+
+Przed pierwszym logowaniem na etapie: `deploy/nexus-cli.sh [--przedsionek] oidc-klucze pokaz` (jednostka API nie
+może pisać w katalogu konfiguracji; bez klucza `jwks.json` i `/oauth/token` odpowiadają 503). Usuwanie konta
+woła Sync dopiero po `sync-sekret zaloz` (rozdz. 6).
+
+- Token dostępu działa do wygaśnięcia (15 min) także po zablokowaniu konta przez administratora; refresh
+  zablokowanego konta jest odrzucany od razu. Cofnięcie urządzenia w module Sprzęt działa w API Nexusa od razu,
+  w serwerze Sync po wygaśnięciu access tokenu.
+- `POST /api/konto/sesje/zakoncz-pozostale` nie wylogowuje urządzeń Nexus One.
+- `prompt=login` i `max_age` w `/oauth/authorize` są ignorowane.
+- Nie istnieją jeszcze: `/api/nexus-one/chmura/dostep`, `/api/nexus-one/zasady-profilu` (etap E2),
+  `/.well-known/assetlinks.json` dla Androida.
