@@ -132,6 +132,7 @@ export class UploadsController {
       principal,
       id,
       nonNegativeInteger(offset, 'Upload-Offset'),
+      // The offset+octet-stream parser always yields a Buffer (empty for an empty body).
       request.body as Buffer,
     );
     this.tusHeaders(reply).status(204).header('Upload-Offset', String(result.offset));
