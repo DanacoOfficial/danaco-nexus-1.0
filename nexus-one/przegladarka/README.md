@@ -38,6 +38,14 @@ python3 scripts/generate-strings.py ../chromium/src --check
 
 Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_filter='Nexus*'`.
 
+Test dymny zbudowanej przeglądarki (strona wersji, User-Agent, brak ruchu do Google przy starcie
+poza wyjątkami ADR-0010 — z logu sieciowego procesu przeglądarki):
+
+```bash
+pnpm -C webui install
+pnpm -C webui smoke ../chromium/src/out/linux-x64-testing/chrome
+```
+
 ## Adresy usług
 
 Domyślnie produkcyjne (`build/config/nexus_services.gni`). Budowa na lokalny stos:

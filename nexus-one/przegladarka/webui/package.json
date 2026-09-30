@@ -1,0 +1,23 @@
+{
+  "name": "@nexus/browser-webui",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.4.2",
+  "description": "Nexus One WebUI pages (Lit) and browser smoke tests",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "smoke": "node smoke/verify-browser.mjs"
+  },
+  "dependencies": {
+    "@nexus/lit": "link:../../nexus-design-system/packages/lit",
+    "@nexus/styles": "link:../../nexus-design-system/packages/styles",
+    "@nexus/tokens": "link:../../nexus-design-system/packages/tokens",
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "playwright-core": "1.57.0"
+  }
+}

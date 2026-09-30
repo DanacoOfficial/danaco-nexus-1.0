@@ -2,3 +2,4 @@
 010-build-hooks.patch
 020-url-scheme.patch
 030-services.patch
+060-privacy-defaults.patch
