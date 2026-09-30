@@ -54,7 +54,12 @@ test.afterEach(async () => {
 async function signInBrowser(page: Page): Promise<string> {
   const email = `browser-${Date.now()}@example.test`;
   await registerAccount(page, email, 'Browser Test');
+  await signInBrowserAs(email);
+  return email;
+}
 
+/** Signs the Nexus One profile in with an existing, verified account. */
+async function signInBrowserAs(email: string) {
   const welcome = await nexus.newPage();
   await welcome.goto('chrome://nexus-welcome/');
   await expect(welcome.getByRole('heading', { name: 'Welcome to Nexus One' })).toBeVisible();
@@ -73,7 +78,6 @@ async function signInBrowser(page: Page): Promise<string> {
     await welcome.reload();
     await expect(welcome.getByText('You are signed in.')).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
-  return email;
 }
 
 test('signs the browser in with a Nexus account through the portal', async ({ page }) => {
@@ -93,7 +97,6 @@ test('Sync of a signed-in browser reaches Nexus Sync', async ({ page }) => {
     await expect(page.locator('dl dt').first()).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 90_000 });
 });
-
 
 test('assistant side panel answers with the local model', async ({ page }) => {
   test.skip(!process.env.DISPLAY, 'side panels need a windowed browser (xvfb-run)');
@@ -135,4 +138,48 @@ test('assistant side panel answers with the local model', async ({ page }) => {
   } finally {
     await panel.close();
   }
+});
+
+test('a parent blocks a site in the browser of a supervised child', async ({ page, browser }) => {
+  test.setTimeout(240_000);
+  // Parent and child accounts in the portal; the child joins the family with the invite code.
+  const stamp = Date.now();
+  const parentEmail = `parent-${stamp}@example.test`;
+  const childEmail = `child-${stamp}@example.test`;
+  await registerAccount(page, parentEmail, 'Parent');
+  await page.goto('/signin');
+  await signInOnPortal(page, parentEmail);
+  const child = await (await browser.newContext()).newPage();
+  await registerAccount(child, childEmail, 'Kid');
+  await child.goto('/signin');
+  await signInOnPortal(child, childEmail);
+  await expect(child.getByRole('heading', { name: 'Profile', level: 1 })).toBeVisible();
+
+  await page.goto('/privacy');
+  await page.getByRole('button', { name: 'Invite a child' }).click();
+  const invite = await page.getByText(/valid 15 minutes/).textContent();
+  const code = /: ([A-Z2-9]{10})/.exec(invite!)![1]!;
+  await child.goto('/privacy');
+  await child.getByLabel('Code from your parent').fill(code);
+  await child.getByRole('button', { name: 'Join a family' }).click();
+  await expect(child.getByText('Your account is now supervised.')).toBeVisible();
+
+  await page.reload();
+  const card = page.getByRole('form', { name: 'Kid' });
+  await card.getByLabel('Filtering').selectOption('blocklist');
+  await card.getByLabel('Sites (one per line)').fill('blocked.example');
+  await card.getByRole('button', { name: 'Save filter' }).click();
+  await expect(card.getByText(/Filter saved/)).toBeVisible();
+
+  // The child's browser signs in; Nexus Sync delivers the family profile kind and the filter
+  // (ADR-0033), after which the browser refuses the blocked host before any request.
+  await signInBrowserAs(childEmail);
+  const tab = await nexus.newPage();
+  await expect(async () => {
+    const error = await tab.goto('http://blocked.example/').then(
+      () => '',
+      (reason: Error) => reason.message,
+    );
+    expect(error).toContain('ERR_BLOCKED_BY_ADMINISTRATOR');
+  }).toPass({ timeout: 120_000 });
 });
