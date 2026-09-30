@@ -26,6 +26,7 @@ const POWLOKA = `<!doctype html>
     <script type="application/ld+json">{"@type":"Organization"}</script>
   </head>
   <body>
+    <noscript><h1>Danaco Nexus potrzebuje JavaScriptu</h1></noscript>
     <div id="root"></div>
     <script type="module" src="/assets/index.js"></script>
   </body>
@@ -116,6 +117,11 @@ describe("zlozDokument", () => {
     const indeksDanych = wynik.indexOf('id="dane-poczatkowe"');
     expect(indeksDanych).toBeGreaterThan(wynik.indexOf('<div id="root">'));
     expect(indeksDanych).toBeLessThan(wynik.indexOf('<script type="module"'));
+  });
+
+  it("usuwa komunikat „potrzebuje JavaScriptu” przeznaczony dla pustej powłoki", () => {
+    expect(POWLOKA).toContain("<noscript>");
+    expect(zlozDokument(POWLOKA, dane)).not.toContain("noscript");
   });
 
   it("strona bez własnego nagłówka zostawia znaczniki powłoki", () => {

@@ -98,6 +98,8 @@ export function zlozDokument(powloka: string, dane: DaneDokumentu): string {
   if (preloady.length) {
     wynik = wynik.replace("</head>", () => `    ${preloady.join("\n    ")}\n  </head>`);
   }
+  // Komunikat „potrzebuje JavaScriptu” dotyczył pustej powłoki; strona z prerenderu jest czytelna bez skryptu.
+  wynik = wynik.replace(/\s*<noscript>[\s\S]*?<\/noscript>/i, "");
   // Znacznik na korzeniu dokumentu: arkusz wyłącza wtedy animacje wjazdu (strona stoi w stanie końcowym).
   wynik = wynik.replace(/<html\b/i, '<html data-prerender="1"');
   const skrypt = /<script\s+type="module"/i;
