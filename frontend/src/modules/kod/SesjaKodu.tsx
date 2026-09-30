@@ -281,7 +281,7 @@ export function SesjaKodu({
           {(
             [
               ["wspolne", "Jedna sesja na jednej gałęzi", "Wspólne drzewo projektu. Gdy pracuje inna sesja, ta działa w trybie przeglądu."],
-              ["drzewo", "Nowe drzewo robocze", "Osobna gałąź i katalog sesji. Zmiany scalasz do gałęzi głównej przyciskiem „Scal do main”."],
+              ["drzewo", "Nowe drzewo robocze", "Osobna gałąź i katalog sesji. Zmiany scala się do gałęzi głównej przyciskiem „Scal do main”."],
             ] as const
           ).map(([wartosc, nazwa, opis]) => (
             <label key={wartosc} className="flex cursor-pointer items-start gap-2">
@@ -346,7 +346,7 @@ export function SesjaKodu({
                       </li>
                     ))}
                   </ul>
-                  <p className="text-muted">Projekt pozostał bez zmian. Poproś Nexusa w tej sesji o rozstrzygnięcie konfliktów i scal ponownie.</p>
+                  <p className="text-muted">Projekt pozostał bez zmian. Konflikty można rozstrzygnąć z Nexusem w tej sesji, a potem scalić ponownie.</p>
                 </>
               )}
             </>
