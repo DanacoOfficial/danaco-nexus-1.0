@@ -189,6 +189,12 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   const currentIdRef = useRef(chat.currentId);
   currentIdRef.current = chat.currentId;
 
+  // Wylogowanie z menu konta i z palety: sesję zamykamy od razu; ujęcie przykrywa tylko ten moment.
+  const wyloguj = useCallback(() => {
+    setWylogowanie(true);
+    void api.logout().catch(() => undefined);
+  }, []);
+
   const dismissToast = useCallback((id: string) => setToasts((items) => items.filter((item) => item.id !== id)), []);
 
   const openConversation = useCallback(
@@ -374,11 +380,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         }}
         onRename={(id, title) => void chat.rename(id, title)}
         onDelete={(id) => void chat.remove(id)}
-        onLogout={() => {
-          // Sesję zamykamy od razu; ujęcie przykrywa tylko ten moment.
-          setWylogowanie(true);
-          void api.logout().catch(() => undefined);
-        }}
+        onLogout={wyloguj}
         onClose={() => setSidebarOpen(false)}
         onZwin={() => zwinPanel(true)}
         zwiniety={panelZwiniety}
@@ -701,6 +703,10 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
           chat.open(null);
         }}
         onToggleTheme={() => zmienMotyw(nextTheme(theme))}
+        onLogout={wyloguj}
+        onKomunikat={(tekst) =>
+          setToasts((items) => [...items, { id: `paleta-${Date.now()}`, title: "Nie udało się", body: tekst, wariant: "blad" }])
+        }
         onAsk={(pytanie) => {
           if (activeId !== "chat") navigate(chat.currentId ? `/c/${chat.currentId}` : SCIEZKA.czat);
           setPrefill(pytanie);

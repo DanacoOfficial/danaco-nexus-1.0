@@ -39,6 +39,8 @@ export interface CommandPaletteProps extends BaseProps {
   loading?: boolean;
   onAskAssistant: (query: string) => void;
   showPreview?: boolean;
+  /** Opis pod komunikatem „Nic nie pasuje”; ma mówić o tym, co naprawdę robi „Zapytaj asystenta”. */
+  opisPustegoWyniku?: string;
 }
 
 const NAZWA_GRUPY: Record<CommandGroup, string> = {
@@ -71,6 +73,7 @@ export function CommandPalette({
   loading = false,
   onAskAssistant,
   showPreview = true,
+  opisPustegoWyniku = "Możesz przekazać to zapytanie asystentowi – trafi do pola wiadomości.",
   className,
   ...reszta
 }: CommandPaletteProps) {
@@ -214,7 +217,7 @@ export function CommandPalette({
                 <EmptyState
                   variant="no-results"
                   title={query ? `Nic nie pasuje do „${query}”` : "Zacznij pisać"}
-                  description="Szukaj po nazwie albo po znaczeniu — asystent przeszuka też treść dokumentów."
+                  description={opisPustegoWyniku}
                   aiAction={{ label: "Zapytaj asystenta", onSelect: () => onAskAssistant(query) }}
                 />
               </li>
