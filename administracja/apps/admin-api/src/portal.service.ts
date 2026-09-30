@@ -1,0 +1,156 @@
+import { type Actor, authorize, authorizeGrant, type Operation, type Role } from '@nexus-mail/rbac';
+import { type AuditRecord, type AuditStore, type RoleAssignment, type RoleStore } from './stores.js';
+import type { AccountsClient, ControlPlaneClient, Domain, UserProfile } from './upstream.js';
+
+/** A refused portal operation; the controller turns it into an RFC 9457 problem. */
+export class PortalDenied extends Error {
+  constructor(readonly reason: string) {
+    super(`denied: ${reason}`);
+    this.name = 'PortalDenied';
+  }
+}
+
+export class PortalNotFound extends Error {
+  constructor() {
+    super('not found');
+    this.name = 'PortalNotFound';
+  }
+}
+
+/**
+ * Operations of the administration portal (ADR-0025). Every method resolves the target organization
+ * from the target itself, decides with the role matrix, records the decision and only then calls the
+ * control plane or Nexus Accounts.
+ */
+export class PortalService {
+  constructor(
+    private readonly roles: RoleStore,
+    private readonly audit: AuditStore,
+    private readonly controlPlane: ControlPlaneClient,
+    private readonly accounts: AccountsClient,
+  ) {}
+
+  private async guard(
+    subject: string,
+    operation: Operation,
+    organizationId: string | null,
+    target: string | null,
+  ): Promise<Actor> {
+    const actor = await this.roles.actorFor(subject, organizationId);
+    if (!actor) {
+      await this.audit.record({
+        actor: subject,
+        role: null,
+        operation,
+        organizationId,
+        target,
+        outcome: 'denied',
+        reason: 'no-role',
+      });
+      throw new PortalDenied('no-role');
+    }
+    const decision = authorize(actor, operation, organizationId);
+    if (!decision.allowed) {
+      await this.audit.record({
+        actor: subject,
+        role: actor.role,
+        operation,
+        organizationId,
+        target,
+        outcome: 'denied',
+        reason: decision.reason,
+      });
+      throw new PortalDenied(decision.reason);
+    }
+    await this.audit.record({
+      actor: subject,
+      role: actor.role,
+      operation,
+      organizationId,
+      target,
+      outcome: 'allowed',
+    });
+    return actor;
+  }
+
+  /** The caller's roles; a platform administrator of Nexus Accounts becomes platform owner first. */
+  async me(subject: string): Promise<RoleAssignment[]> {
+    const roles = await this.roles.rolesOf(subject);
+    if (roles.length > 0) return roles;
+    const profile = await this.accounts.user(subject);
+    if (!profile.roles.includes('admin')) return [];
+    await this.roles.bootstrapPlatformOwner(subject);
+    return this.roles.rolesOf(subject);
+  }
+
+  async admins(subject: string, organizationId: string): Promise<RoleAssignment[]> {
+    await this.guard(subject, 'users.read', organizationId, null);
+    return this.roles.members(organizationId);
+  }
+
+  async grant(subject: string, organizationId: string, target: string, role: Role): Promise<void> {
+    await this.changeRole(subject, organizationId, target, role, () =>
+      this.roles.grant({ subject: target, organizationId, role }, subject),
+    );
+  }
+
+  /** Removing a role is limited like granting it: nobody removes a role above their own. */
+  async revoke(subject: string, organizationId: string, target: string): Promise<void> {
+    const current = (await this.roles.members(organizationId)).find((entry) => entry.subject === target);
+    if (!current) throw new PortalNotFound();
+    await this.changeRole(subject, organizationId, target, current.role, async () => {
+      await this.roles.revoke(target, organizationId);
+    });
+  }
+
+  private async changeRole(
+    subject: string,
+    organizationId: string,
+    target: string,
+    role: Role,
+    apply: () => Promise<void>,
+  ): Promise<void> {
+    const actor = await this.roles.actorFor(subject, organizationId);
+    const decision = actor
+      ? authorizeGrant(actor, { subject: target, organizationId }, role)
+      : ({ allowed: false, reason: 'no-role' } as const);
+    await this.audit.record({
+      actor: subject,
+      role: actor?.role ?? null,
+      operation: 'admins.manage',
+      organizationId,
+      target,
+      outcome: decision.allowed ? 'allowed' : 'denied',
+      ...(decision.allowed ? {} : { reason: decision.reason }),
+    });
+    if (!decision.allowed) throw new PortalDenied(decision.reason);
+    await apply();
+  }
+
+  async auditLog(subject: string, organizationId: string, limit: number): Promise<AuditRecord[]> {
+    await this.guard(subject, 'audit.read', organizationId, null);
+    return this.audit.list(organizationId, limit);
+  }
+
+  async domains(subject: string, organizationId: string): Promise<Domain[]> {
+    await this.guard(subject, 'domains.read', organizationId, null);
+    return (await this.controlPlane.domains()).filter((domain) => domain.organizationId === organizationId);
+  }
+
+  async addDomain(subject: string, organizationId: string, name: string): Promise<Domain> {
+    await this.guard(subject, 'domains.write', organizationId, name);
+    return this.controlPlane.createDomain(name, organizationId);
+  }
+
+  async users(subject: string, organizationId: string, query: string): Promise<UserProfile[]> {
+    await this.guard(subject, 'users.read', organizationId, null);
+    return (await this.accounts.users(query, 100)).filter((user) => user.organizationId === organizationId);
+  }
+
+  /** Locks a user; the organization is the user's own, whatever the request path says. */
+  async disableUser(subject: string, userId: string): Promise<void> {
+    const user = await this.accounts.user(userId);
+    await this.guard(subject, 'users.lock', user.organizationId, userId);
+    await this.accounts.disable(userId);
+  }
+}

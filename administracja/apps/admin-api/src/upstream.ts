@@ -1,0 +1,149 @@
+/** A failure of a service behind the portal; `status` is passed on only for 404/409/422. */
+export class UpstreamError extends Error {
+  constructor(
+    readonly service: 'control-plane' | 'accounts',
+    readonly status: number,
+  ) {
+    super(`${service} answered HTTP ${status}`);
+    this.name = 'UpstreamError';
+  }
+}
+
+async function call<T>(
+  service: UpstreamError['service'],
+  fetchImpl: typeof fetch,
+  url: string,
+  token: string,
+  init: { method?: string; body?: unknown } = {},
+): Promise<T> {
+  const response = await fetchImpl(url, {
+    method: init.method ?? 'GET',
+    headers: {
+      authorization: `Bearer ${token}`,
+      ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}),
+    },
+    ...(init.body !== undefined ? { body: JSON.stringify(init.body) } : {}),
+  });
+  if (!response.ok) throw new UpstreamError(service, response.status);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+export interface Domain {
+  name: string;
+  kind: string;
+  organizationId: string | null;
+  verified: boolean;
+}
+
+/** The control plane (13002) with a service token from its `SERVICE_TOKENS` (ADR-0025). */
+export class ControlPlaneClient {
+  constructor(
+    private readonly baseUrl: string,
+    private readonly token: string,
+    private readonly fetchImpl: typeof fetch = fetch,
+  ) {}
+
+  private url(path: string): string {
+    return `${this.baseUrl.replace(/\/+$/, '')}${path}`;
+  }
+
+  domains(): Promise<Domain[]> {
+    return call('control-plane', this.fetchImpl, this.url('/v1/domains'), this.token);
+  }
+
+  domain(name: string): Promise<Domain> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/domains/${encodeURIComponent(name)}`),
+      this.token,
+    );
+  }
+
+  createDomain(name: string, organizationId: string | null): Promise<Domain> {
+    return call('control-plane', this.fetchImpl, this.url('/v1/domains'), this.token, {
+      method: 'POST',
+      body: { name, organizationId },
+    });
+  }
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  displayName: string;
+  roles: string[];
+  organizationId: string | null;
+  status: string;
+}
+
+/**
+ * Nexus Accounts' administration API with a client-credentials token of `nexus-admin-service`
+ * (scope `accounts:admin`), renewed a minute before it expires.
+ */
+export class AccountsClient {
+  private cached: { token: string; expiresAt: number } | null = null;
+
+  constructor(
+    private readonly options: { baseUrl: string; clientId: string; clientSecret: string },
+    private readonly fetchImpl: typeof fetch = fetch,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  private url(path: string): string {
+    return `${this.options.baseUrl.replace(/\/+$/, '')}${path}`;
+  }
+
+  private async token(): Promise<string> {
+    if (this.cached && this.cached.expiresAt - 60_000 > this.now()) return this.cached.token;
+    const response = await this.fetchImpl(this.url('/oidc/token'), {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        authorization: `Basic ${Buffer.from(`${this.options.clientId}:${this.options.clientSecret}`).toString('base64')}`,
+      },
+      body: new URLSearchParams({
+        grant_type: 'client_credentials',
+        scope: 'accounts:admin',
+        resource: 'urn:nexus:accounts',
+      }).toString(),
+    });
+    if (!response.ok) throw new UpstreamError('accounts', response.status);
+    const body = (await response.json()) as { access_token: string; expires_in?: number };
+    this.cached = { token: body.access_token, expiresAt: this.now() + (body.expires_in ?? 300) * 1000 };
+    return body.access_token;
+  }
+
+  async user(id: string): Promise<UserProfile> {
+    return call(
+      'accounts',
+      this.fetchImpl,
+      this.url(`/v1/admin/users/${encodeURIComponent(id)}`),
+      await this.token(),
+    );
+  }
+
+  async users(query: string, limit: number): Promise<UserProfile[]> {
+    const search = new URLSearchParams({ query, limit: String(limit) });
+    const result = await call<{ users: UserProfile[] }>(
+      'accounts',
+      this.fetchImpl,
+      this.url(`/v1/admin/users?${search.toString()}`),
+      await this.token(),
+    );
+    return result.users;
+  }
+
+  async disable(id: string): Promise<void> {
+    await call(
+      'accounts',
+      this.fetchImpl,
+      this.url(`/v1/admin/users/${encodeURIComponent(id)}/disable`),
+      await this.token(),
+      {
+        method: 'POST',
+      },
+    );
+  }
+}
