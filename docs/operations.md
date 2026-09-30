@@ -42,8 +42,12 @@ jego zmiana wymaga migracji; bez niej nie rotować.
 `dc up -d --force-recreate stalwart-init stalwart`. Ręczne zmiany w WebUI zostaną nadpisane przy
 następnym starcie — to zamierzone (plan jest jedynym źródłem konfiguracji).
 
-**Konto przejęte / spam z konta** — portal: skrzynka → zawieś wysyłkę (limit `emailSend`); w Account
-Center właściciel zmienia hasło i unieważnia sesje; ślad wiadomości pokazuje, co wyszło.
+**Konto przejęte / spam z konta** — portal: Użytkownicy → Skrzynki → „Wstrzymaj wysyłkę” (rola
+helpdesk lub wyżej, zapis w audycie); w Account Center właściciel zmienia hasło, włącza aplikację
+uwierzytelniającą i wylogowuje obce urządzenia (sekcja „Bezpieczeństwo”); zakładka „Ślad wiadomości”
+pokazuje, co wyszło.
+
+**Limit skrzynki** — portal: Użytkownicy → Skrzynki → „Limit (GB)” (rola admin lub owner).
 
 **Adres na liście DNSBL** — sprawdzić ślad wiadomości (źródło spamu), zawiesić konto, wniosek o
 usunięcie z listy; do czasu usunięcia: przekaźnik (`OUTBOUND_RELAY=host:port` w `.env`).
