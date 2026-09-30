@@ -19,7 +19,7 @@ import {
   SearchIcon,
   UploadIcon,
 } from "../research/icons";
-import { opoznienieKaskady } from "../../ui";
+import { Checkbox, opoznienieKaskady, Select } from "../../ui";
 import { useConfirm, useZapytaj } from "../_biuro/ui";
 
 type Tab = "zrodla" | "notatki";
@@ -147,21 +147,18 @@ function SourceDetail({
               </button>
             )}
             {collections.length > 1 && (
-              <select
-                value=""
-                onChange={(event) => event.target.value && move(event.target.value)}
-                className="rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-                aria-label="Przenieś do kolekcji"
-              >
-                <option value="">Przenieś do…</option>
-                {collections
+              <Select
+                label="Przenieś do kolekcji"
+                hideLabel
+                size="sm"
+                className="w-48"
+                value={null}
+                placeholder="Przenieś do…"
+                onChange={move}
+                options={collections
                   .filter((item) => item.id !== source.collection_id)
-                  .map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-              </select>
+                  .map((item) => ({ value: item.id, label: item.name }))}
+              />
             )}
             <button type="button" className={`${BUTTON} ml-auto text-danger`} onClick={remove} aria-label="Usuń źródło">
               <TrashIcon size={14} />
@@ -781,12 +778,10 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                           const KindIcon = KIND_ICONS[item.kind] ?? FileIcon;
                           return (
                             <li key={item.id} className="flex items-start gap-3 py-2.5">
-                              <input
-                                type="checkbox"
+                              <Checkbox
                                 checked={selected.has(item.id)}
                                 onChange={() => toggle(item.id)}
-                                className="mt-1 size-4 shrink-0 accent-[var(--accent)]"
-                                aria-label={`Wybierz: ${item.title}`}
+                                ariaLabel={`Wybierz: ${item.title}`}
                               />
                               <button
                                 type="button"
@@ -810,12 +805,10 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                       {tab === "notatki" &&
                         notes.map((item) => (
                           <li key={item.id} className="flex items-start gap-3 py-2.5">
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               checked={selected.has(item.id)}
                               onChange={() => toggle(item.id)}
-                              className="mt-1 size-4 shrink-0 accent-[var(--accent)]"
-                              aria-label={`Wybierz: ${item.title}`}
+                              ariaLabel={`Wybierz: ${item.title}`}
                             />
                             <button
                               type="button"
