@@ -106,6 +106,16 @@ Wiadomość zawiera zwykłą treść i próbę prompt injection. Użytkownik otw
 streszczenie z Ollamy (`nexus-mail-ollama`, `qwen2.5:0.5b`). Scenariusz wymaga niepustej odpowiedzi, braku
 błędu i braku propozycji wysyłki. Wymaga działającego kontenera Ollamy (instrukcja w README `nexus-mail-copilot`).
 
+### Portal administratora (`admin.spec.ts`)
+
+Właściciel platformy (rola `admin` w Accounts, nadana w scenariuszu SQL-em) dodaje domenę organizacji
+i nadaje rolę helpdesk drugiemu użytkownikowi; helpdesk dostaje od żywego `admin-api` odmowę dodania
+domeny i nadania sobie roli właściciela, a audyt właściciela pokazuje obie odmowy. Drugi scenariusz:
+użytkownik bez roli widzi komunikat o braku uprawnień. Scenariusz przygotowuje dane przez
+`sudo docker exec nexus-mail-postgres psql` (organizacja i rola platformowa nie mają publicznego API),
+więc wymaga kontenera PostgreSQL stosu E2E. Komunikaty są wyszukiwane po tekście: Next.js dodaje własny
+element `role="alert"` (ogłaszanie tras).
+
 ### Uwaga o selektorach redaktora
 
 Pola odbiorców mają podpowiedzi z kontaktów (`datalist`), więc w redaktorze jest kilka pól typu
