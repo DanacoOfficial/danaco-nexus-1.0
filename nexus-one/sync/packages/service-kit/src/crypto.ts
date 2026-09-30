@@ -73,7 +73,8 @@ export class Keyring {
     const offset = 2 + keyIdLength;
     const iv = envelope.subarray(offset, offset + 12);
     const tag = envelope.subarray(offset + 12, offset + 28);
-    const decipher = createDecipheriv('aes-256-gcm', key, iv);
+    // A fixed tag length: a truncated envelope must not verify with a shorter, weaker tag.
+    const decipher = createDecipheriv('aes-256-gcm', key, iv, { authTagLength: 16 });
     decipher.setAAD(Buffer.from(associatedData));
     decipher.setAuthTag(tag);
     return Buffer.concat([decipher.update(envelope.subarray(offset + 28)), decipher.final()]);
