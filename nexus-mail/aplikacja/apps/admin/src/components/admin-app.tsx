@@ -557,48 +557,82 @@ function Admins({ client, organization, t, onError, onSaved }: PanelProps & { on
 /** Sign-in rules of the organization; Nexus Accounts applies them at the next sign-in. */
 function Policy({ client, organization, t, onError, onSaved }: PanelProps & { onSaved: () => void }) {
   const [policy, setPolicy] = useState<OrganizationPolicy | null>(null);
+  const [retention, setRetention] = useState<string | null>(null);
   useEffect(() => {
     client.policy(organization).then(setPolicy, onError);
+    client.retention(organization).then((loaded) => {
+      setRetention(loaded.retentionDays === null ? '' : String(loaded.retentionDays));
+    }, onError);
   }, [client, organization, onError]);
-  if (!policy) return null;
+  if (!policy || retention === null) return null;
   return (
-    <form
-      className="flex flex-col gap-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-        client.setPolicy(organization, policy).then((saved) => {
-          setPolicy(saved);
-          onSaved();
-        }, onError);
-      }}
-    >
-      <label className="flex items-center gap-2">
-        <input
-          type="checkbox"
-          checked={policy.mfaRequired}
-          onChange={(event) => {
-            setPolicy({ ...policy, mfaRequired: event.target.checked });
-          }}
-        />
-        {t.mfaRequired}
-      </label>
-      <label className="flex items-center gap-2">
-        {t.passwordMinLength}
-        <input
-          type="number"
-          min={8}
-          max={128}
-          className="w-24 rounded-lg border border-line bg-canvas px-3 py-2"
-          value={policy.passwordMinLength}
-          onChange={(event) => {
-            setPolicy({ ...policy, passwordMinLength: Number(event.target.value) });
-          }}
-        />
-      </label>
-      <button type="submit" className="self-start rounded-lg bg-accent px-3 py-2 text-on-accent">
-        {t.savePolicy}
-      </button>
-    </form>
+    <div className="flex flex-col gap-6">
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          client.setPolicy(organization, policy).then((saved) => {
+            setPolicy(saved);
+            onSaved();
+          }, onError);
+        }}
+      >
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={policy.mfaRequired}
+            onChange={(event) => {
+              setPolicy({ ...policy, mfaRequired: event.target.checked });
+            }}
+          />
+          {t.mfaRequired}
+        </label>
+        <label className="flex items-center gap-2">
+          {t.passwordMinLength}
+          <input
+            type="number"
+            min={8}
+            max={128}
+            className="w-24 rounded-lg border border-line bg-canvas px-3 py-2"
+            value={policy.passwordMinLength}
+            onChange={(event) => {
+              setPolicy({ ...policy, passwordMinLength: Number(event.target.value) });
+            }}
+          />
+        </label>
+        <button type="submit" className="self-start rounded-lg bg-accent px-3 py-2 text-on-accent">
+          {t.savePolicy}
+        </button>
+      </form>
+      <form
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const days = retention.trim() === '' ? null : Number(retention);
+          client.setRetention(organization, days).then((saved) => {
+            setRetention(saved.retentionDays === null ? '' : String(saved.retentionDays));
+            onSaved();
+          }, onError);
+        }}
+      >
+        <label className="flex items-center gap-2">
+          {t.retentionDays}
+          <input
+            type="number"
+            min={1}
+            max={3650}
+            className="w-24 rounded-lg border border-line bg-canvas px-3 py-2"
+            value={retention}
+            onChange={(event) => {
+              setRetention(event.target.value);
+            }}
+          />
+        </label>
+        <button type="submit" className="self-start rounded-lg bg-accent px-3 py-2 text-on-accent">
+          {t.saveRetention}
+        </button>
+      </form>
+    </div>
   );
 }
 
