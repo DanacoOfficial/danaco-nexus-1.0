@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', '**/*.d.ts'] },
+  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', '**/*.d.ts', '.run/**', '**/.next/**'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
@@ -35,6 +35,7 @@ export default tseslint.config(
       '@typescript-eslint/prefer-promise-reject-errors': 'off',
     },
   },
-  { files: ['**/*.mjs'], ...tseslint.configs.disableTypeChecked },
+  // Playwright specs run outside the TypeScript projects of the workspace (their own runner).
+  { files: ['**/*.mjs', 'tests/e2e/**/*.ts', 'playwright.config.ts'], ...tseslint.configs.disableTypeChecked },
   prettier,
 );
