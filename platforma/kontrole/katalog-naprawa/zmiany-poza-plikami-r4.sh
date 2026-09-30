@@ -3,9 +3,7 @@
 # do sprawdzenia wersji. Idempotentny: sudo bash zmiany-poza-plikami-r4.sh   (ponowne uruchomienie nic nie zmienia).
 #
 # `flutter --version` raz na kilka dni sprawdza wersję zdalną (`git fetch --tags` w kopii SDK) i zapisuje stempel
-# bin/cache/flutter_version_check.stamp. Kopia SDK była własnością root:root, więc konto spoza roota dostawało
-# „nie można otworzyć .git/FETCH_HEAD” i kod 255 polecenia fetch, a bin/cache bez wpisów ACL nie przyjmował stempla
-# od sesji uruchomionej przed dopisaniem konta do grupy programy-zapis.
+# bin/cache/flutter_version_check.stamp, więc konta grupy programy-zapis muszą móc pisać w .git i bin/cache.
 #
 #   .git         grupa programy-zapis, g+rw (katalogi 2775) bez config i hooks; dla każdego konta grupy
 #                wpis ACL (rw, a na katalogach także domyślny), bo sesja sprzed dopisania do grupy jej nie ma;
