@@ -5,6 +5,7 @@
 
 #include <utility>
 
+#include "base/logging.h"
 #include "base/strings/strcat.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
@@ -86,8 +87,16 @@ void SignInNexusAccount(Profile* profile, const SignedInAccount& account) {
           GaiaId(account.account_id), account.email, account.refresh_token,
           /*is_under_advanced_protection=*/false, access_point,
           signin_metrics::SourceForRefreshTokenOperation::kUnknown);
-  identity->GetPrimaryAccountMutator()->SetPrimaryAccount(
-      account_id, signin::ConsentLevel::kSync, access_point);
+  const signin::PrimaryAccountMutator::PrimaryAccountError error =
+      identity->GetPrimaryAccountMutator()->SetPrimaryAccount(
+          account_id, signin::ConsentLevel::kSync, access_point);
+  if (error != signin::PrimaryAccountMutator::PrimaryAccountError::kNoError) {
+    // Policy or a disabled Sync can refuse the account; the refresh token
+    // stays so a later attempt does not need a new authorization.
+    LOG(ERROR) << "Nexus sign-in: primary account refused, error "
+               << static_cast<int>(error);
+    return;
+  }
   if (syncer::SyncService* sync = SyncServiceFactory::GetForProfile(profile)) {
     sync->GetUserSettings()->SetInitialSyncFeatureSetupComplete();
   }
