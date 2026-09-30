@@ -43,7 +43,11 @@ async function startIssuer(): Promise<Issuer> {
       send(401, { error: 'invalid_token' });
     }
   });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => { resolve(); }));
+  await new Promise<void>((resolve) =>
+    server.listen(0, '127.0.0.1', () => {
+      resolve();
+    }),
+  );
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const key: CryptoKey = privateKey;
   return {
@@ -55,7 +59,12 @@ async function startIssuer(): Promise<Issuer> {
         .setIssuedAt()
         .setExpirationTime('5m')
         .sign(key),
-    close: () => new Promise<void>((resolve) => server.close(() => { resolve(); })),
+    close: () =>
+      new Promise<void>((resolve) =>
+        server.close(() => {
+          resolve();
+        }),
+      ),
   };
 }
 

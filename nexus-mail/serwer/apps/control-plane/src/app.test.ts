@@ -1,0 +1,226 @@
+import { HttpException } from '@nestjs/common';
+import { StalwartError } from '@nexus-mail/stalwart-client';
+import request from 'supertest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { productionDependencies } from './app.module.js';
+import { JsonLogger, openApiDocument } from './bootstrap.js';
+import { ConfigError, loadConfig } from './config.js';
+import { inTransaction, migrate, type SqlPool } from './database/database.js';
+import { DomainProblem, errorName, toProblem } from './problem.js';
+import { matchesAnyToken } from './service-auth.js';
+import { createHarness, type Harness, memoryPool, testConfig } from './test-support/harness.js';
+
+let h: Harness | undefined;
+afterEach(async () => {
+  await h?.app.close();
+  h = undefined;
+});
+
+describe('configuration', () => {
+  it('parses lists, resolver address and defaults', () => {
+    const config = testConfig({
+      MAIL_HOST_IPV6: '2001:db8::1',
+      DNS_RESOLVER: '192.0.2.53:5353',
+      SERVICE_TOKENS: ` ${'a'.repeat(32)} ,`,
+    });
+    expect(config.PORT).toBe(13002);
+    expect(config.MAIL_HOST_IPV6).toEqual(['2001:db8::1']);
+    expect(config.DNS_RESOLVER).toEqual({ host: '192.0.2.53', port: 5353 });
+    expect(config.SERVICE_TOKENS).toEqual(['a'.repeat(32)]);
+    expect(config.SYSTEM_DOMAINS).toEqual(['example.com']);
+  });
+
+  it('lists every invalid variable', () => {
+    try {
+      loadConfig({
+        DATABASE_URL: 'mysql://x',
+        WEBHOOK_SECRET: 'short',
+        DNS_RESOLVER: 'nope',
+        MAIL_HOST_IPV4: '300.1.1.1',
+      });
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(ConfigError);
+      const issues = (error as ConfigError).issues.join('\n');
+      for (const name of [
+        'DATABASE_URL',
+        'STALWART_URL',
+        'SERVICE_TOKENS',
+        'WEBHOOK_SECRET',
+        'DNS_RESOLVER',
+        'MAIL_HOST_IPV4',
+      ]) {
+        expect(issues).toContain(name);
+      }
+    }
+  });
+
+  it('builds production collaborators without connecting', async () => {
+    const dependencies = productionDependencies(testConfig());
+    expect(dependencies.clock()).toBeInstanceOf(Date);
+    expect(typeof dependencies.dns).toBe('function');
+    await dependencies.pool.end();
+  });
+});
+
+describe('problem details', () => {
+  it('maps every error class', () => {
+    expect(toProblem(new DomainProblem(409, 'x', 'Conflict'), '/a')).toEqual({
+      type: 'https://docs.danaco-nexus.pl/nexus-mail/problems/x',
+      title: 'Conflict',
+      status: 409,
+      instance: '/a',
+    });
+    expect(toProblem(new StalwartError('gone', 'notFound', 404), '/a')).toMatchObject({
+      status: 404,
+      title: 'Not Found',
+      detail: 'gone',
+    });
+    expect(toProblem(new StalwartError('down', 'network', 503, true), '/a')).toMatchObject({ status: 502 });
+    expect(toProblem(new HttpException('nope', 405), '/a')).toEqual({
+      type: 'about:blank',
+      title: 'Internal Server Error',
+      status: 405,
+      instance: '/a',
+    });
+    expect(toProblem(new Error('boom'), '/a')).toMatchObject({ status: 500 });
+    expect(errorName(new RangeError('x'))).toBe('RangeError');
+    expect(errorName('text')).toBe('string');
+  });
+
+  it('logs server errors without their message', async () => {
+    h = await createHarness();
+    h.stalwart.listDomains = () => Promise.reject(new TypeError('secret detail'));
+    const lines: string[] = [];
+    const logger = new JsonLogger((line) => lines.push(line));
+    h.app.useLogger(logger);
+    await h.pool.query('DROP TABLE domains CASCADE');
+    const response = await request(h.app.getHttpServer()).get('/v1/domains').set(h.auth).expect(500);
+    expect(response.body).toMatchObject({ type: 'about:blank', status: 500 });
+    const failure = lines
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((entry) => entry['event'] === 'request.failed');
+    expect(failure).toMatchObject({ level: 'error', method: 'GET', route: '/v1/domains', status: 500 });
+    expect(lines.join('\n')).not.toContain('domains CASCADE');
+    await request(h.app.getHttpServer()).get('/unknown-route').expect(404);
+  });
+});
+
+describe('json logger', () => {
+  it('writes one JSON object per line with level and context', () => {
+    const lines: string[] = [];
+    const logger = new JsonLogger((line) => lines.push(line));
+    logger.log('started', 'Main');
+    logger.error({ event: 'request.failed', status: 500 }, 'trace', 'Http');
+    logger.warn('slow');
+    logger.debug('d');
+    logger.verbose('v');
+    const parsed = lines.map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(parsed.map((entry) => entry['level'])).toEqual(['info', 'error', 'warn', 'debug', 'verbose']);
+    expect(parsed[0]).toMatchObject({ message: 'started', context: 'Main', service: 'control-plane' });
+    expect(parsed[1]).toMatchObject({ event: 'request.failed', status: 500, context: 'Http' });
+  });
+
+  it('defaults to standard output', () => {
+    const original = process.stdout.write.bind(process.stdout);
+    const captured: string[] = [];
+    process.stdout.write = (chunk: string) => captured.push(chunk) > 0;
+    try {
+      new JsonLogger().log('hello');
+    } finally {
+      process.stdout.write = original;
+    }
+    expect(captured[0]).toContain('"message":"hello"');
+  });
+});
+
+describe('health', () => {
+  it('reports liveness and readiness of dependencies', async () => {
+    h = await createHarness();
+    const api = request(h.app.getHttpServer());
+    await api.get('/health/live').expect(200, { status: 'ok' });
+    await api.get('/health/ready').expect(200, { status: 'ok', database: 'ok', mailServer: 'ok' });
+    h.stalwart.failNext = new StalwartError('down', 'network', 503, true);
+    const failing = await api.get('/health/ready').expect(503);
+    expect(failing.body.failed).toEqual(['mail-server']);
+  });
+});
+
+describe('audit log', () => {
+  it('pages entries newest first', async () => {
+    h = await createHarness();
+    const api = request(h.app.getHttpServer());
+    for (const name of ['example.com', 'example.net', 'example.org']) {
+      await api.post('/v1/domains').set(h.auth).set('x-nexus-actor', 'admin').send({ name }).expect(201);
+    }
+    const first = await api.get('/v1/audit').query({ limit: 2 }).set(h.auth).expect(200);
+    expect(first.body.map((entry: { target: string }) => entry.target)).toEqual([
+      'example.org',
+      'example.net',
+    ]);
+    expect(first.body[0]).toMatchObject({
+      actor: 'admin',
+      action: 'domain.create',
+      at: '2026-09-15T10:00:00.000Z',
+    });
+    const next = await api.get('/v1/audit').query({ before: first.body[1].id }).set(h.auth).expect(200);
+    expect(next.body.map((entry: { target: string }) => entry.target)).toEqual(['example.com']);
+  });
+});
+
+describe('service tokens', () => {
+  it('accepts any configured token', () => {
+    expect(matchesAnyToken('b', ['a', 'b'])).toBe(true);
+    expect(matchesAnyToken('c', ['a', 'b'])).toBe(false);
+  });
+});
+
+describe('database', () => {
+  it('applies migrations once', async () => {
+    const pool = memoryPool();
+    expect(await migrate(pool)).toEqual(['0001_initial']);
+    expect(await migrate(pool)).toEqual([]);
+  });
+
+  it('commits successful work and rolls back failed work, always releasing the client', async () => {
+    const statements: string[] = [];
+    let released = 0;
+    const client = {
+      query: async (text: string) => {
+        statements.push(text);
+        return { rows: [], rowCount: 0 };
+      },
+      release: () => {
+        released += 1;
+      },
+    };
+    const pool = { connect: async () => client } as unknown as SqlPool;
+    expect(await inTransaction(pool, async (tx) => (await tx.query('SELECT 1')).rowCount)).toBe(0);
+    await expect(
+      inTransaction(pool, async () => {
+        throw new Error('abort');
+      }),
+    ).rejects.toThrow('abort');
+    expect(statements).toEqual(['BEGIN', 'SELECT 1', 'COMMIT', 'BEGIN', 'ROLLBACK']);
+    expect(released).toBe(2);
+  });
+});
+
+describe('openapi', () => {
+  it('documents every public route as OpenAPI 3.1', async () => {
+    h = await createHarness();
+    const document = openApiDocument(h.app);
+    expect(document.openapi).toBe('3.1.0');
+    expect(Object.keys(document.paths)).toEqual(
+      expect.arrayContaining([
+        '/v1/domains',
+        '/v1/domains/{name}/dns',
+        '/v1/mailboxes/availability',
+        '/v1/domains/{domain}/lists',
+        '/v1/trace',
+        '/health/ready',
+      ]),
+    );
+    expect(Object.keys(document.paths)).not.toContain('/internal/webhooks/stalwart');
+  });
+});

@@ -1,0 +1,254 @@
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  type DnsQuery,
+  generateMailZone,
+  type RecordCheck,
+  verifyZone,
+  type ZoneRecord,
+} from '@nexus-mail/dns-zone';
+import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
+import { randomBytes } from 'node:crypto';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { ControlPlaneStore, type DkimKeyRow, type DomainRow } from '../database/store.js';
+import { DomainProblem } from '../problem.js';
+import { CLOCK, type Clock, DNS_QUERY, STALWART } from '../tokens.js';
+import { generateDkimPair, nextSequence, RETIRING_PERIOD_MS } from './dkim.js';
+
+const HOSTNAME = /^(?!-)[a-z0-9-]{1,63}(?<!-)(\.(?!-)[a-z0-9-]{1,63}(?<!-))+$/;
+
+export interface DomainView {
+  name: string;
+  kind: DomainRow['kind'];
+  organizationId: string | null;
+  verified: boolean;
+  verifiedAt: string | null;
+  dkim: { selector: string; algorithm: DkimKeyRow['algorithm']; stage: DkimKeyRow['stage'] }[];
+}
+
+export interface VerificationResult {
+  domain: string;
+  ready: boolean;
+  checks: {
+    name: string;
+    type: string;
+    purpose: string;
+    required: boolean;
+    status: string;
+    detail: string;
+  }[];
+}
+
+export function normalizeDomain(raw: string): string {
+  const name = raw.trim().toLowerCase().replace(/\.$/, '');
+  if (name.length > 253 || !HOSTNAME.test(name)) {
+    throw new DomainProblem(400, 'invalid-domain', 'Invalid domain name', `"${raw}" is not a host name`);
+  }
+  return name;
+}
+
+function summarize(check: RecordCheck): VerificationResult['checks'][number] {
+  return {
+    name: check.expected.record.name,
+    type: check.expected.record.type,
+    purpose: check.expected.purpose,
+    required: check.expected.required,
+    status: check.status,
+    detail: check.detail,
+  };
+}
+
+@Injectable()
+export class DomainsService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(STALWART) private readonly stalwart: StalwartAdminClient,
+    @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(DNS_QUERY) private readonly dns: DnsQuery,
+    private readonly store: ControlPlaneStore,
+  ) {}
+
+  private async require(name: string): Promise<DomainRow> {
+    const domain = await this.store.domain(normalizeDomain(name));
+    if (!domain) throw new DomainProblem(404, 'domain-not-found', 'Domain not found');
+    return domain;
+  }
+
+  private async view(domain: DomainRow): Promise<DomainView> {
+    const keys = await this.store.dkimKeys(domain.name);
+    return {
+      name: domain.name,
+      kind: domain.kind,
+      organizationId: domain.organizationId,
+      verified: domain.verifiedAt !== null,
+      verifiedAt: domain.verifiedAt?.toISOString() ?? null,
+      dkim: keys
+        .filter((key) => key.stage !== 'retired')
+        .map((key) => ({ selector: key.selector, algorithm: key.algorithm, stage: key.stage })),
+    };
+  }
+
+  async list(): Promise<DomainView[]> {
+    return Promise.all((await this.store.domains()).map((domain) => this.view(domain)));
+  }
+
+  async get(name: string): Promise<DomainView> {
+    return this.view(await this.require(name));
+  }
+
+  /** Verified domains the platform or a customer can create mailboxes in. */
+  async requireUsable(name: string): Promise<DomainRow> {
+    const domain = await this.require(name);
+    if (domain.verifiedAt === null) {
+      throw new DomainProblem(409, 'domain-not-verified', 'Domain ownership is not verified yet');
+    }
+    return domain;
+  }
+
+  private async addKeys(domain: string, stage: 'active' | 'pending'): Promise<void> {
+    const now = this.clock();
+    const sequence = nextSequence(now, await this.store.dkimKeys(domain));
+    for (const key of generateDkimPair(now, sequence)) {
+      const id = await this.stalwart.createDkimKey({
+        domain,
+        selector: key.selector,
+        algorithm: key.algorithm,
+        privateKeyPem: key.privateKeyPem,
+        stage,
+      });
+      await this.store.insertDkimKey({
+        id,
+        domain,
+        selector: key.selector,
+        algorithm: key.algorithm,
+        stage,
+        publicKeyPem: key.publicKeyPem,
+      });
+    }
+  }
+
+  /**
+   * System domains are trusted and sign at once. Customer domains get pending keys that start
+   * signing only after ownership and the DKIM records are verified, so no mail leaves signed by a
+   * key that recipients cannot look up.
+   */
+  async create(rawName: string, organizationId: string | null, actor: string): Promise<DomainView> {
+    const name = normalizeDomain(rawName);
+    if (await this.store.domain(name)) {
+      throw new DomainProblem(409, 'domain-exists', 'Domain already exists');
+    }
+    const system = this.config.SYSTEM_DOMAINS.includes(name);
+    await this.stalwart.createDomain(name, { reportAddress: `dmarc@${this.config.REPORT_DOMAIN}` });
+    const now = this.clock();
+    await this.store.insertDomain({
+      name,
+      organizationId,
+      kind: system ? 'system' : 'customer',
+      ownershipToken: randomBytes(24).toString('base64url'),
+      verifiedAt: system ? now : null,
+    });
+    await this.addKeys(name, system ? 'active' : 'pending');
+    await this.store.audit({ actor, action: 'domain.create', target: name, details: { organizationId } });
+    return this.get(name);
+  }
+
+  async records(name: string): Promise<ZoneRecord[]> {
+    const domain = await this.require(name);
+    const keys = (await this.store.dkimKeys(domain.name)).filter((key) => key.stage !== 'retired');
+    return generateMailZone({
+      domain: domain.name,
+      mailHost: this.config.MAIL_HOST,
+      mailHostAddresses: { ipv4: this.config.MAIL_HOST_IPV4, ipv6: this.config.MAIL_HOST_IPV6 },
+      dkim: keys.map((key) => ({
+        selector: key.selector,
+        algorithm: key.algorithm,
+        publicKeyPem: key.publicKeyPem,
+      })),
+      dmarc: {
+        policy: 'reject',
+        aggregateReportAddress: `dmarc@${this.config.REPORT_DOMAIN}`,
+        failureReportAddress: null,
+        percentage: 100,
+        strictAlignment: false,
+      },
+      mtaSts: { mode: 'enforce', policyId: 'v1', maxAgeSeconds: 604_800 },
+      tlsReportAddress: `tlsrpt@${this.config.REPORT_DOMAIN}`,
+      webHost: this.config.WEB_HOST,
+      bimiLogoUrl: null,
+      daneCertificatePem: null,
+      ownershipToken: domain.kind === 'customer' ? domain.ownershipToken : null,
+    });
+  }
+
+  /** Checks the published records; the first successful check marks ownership and enables signing. */
+  async verify(name: string, actor: string): Promise<VerificationResult> {
+    const domain = await this.require(name);
+    const { ready, checks } = await verifyZone(await this.records(domain.name), this.dns);
+    if (ready && domain.verifiedAt === null) {
+      await this.store.markDomainVerified(domain.name, this.clock());
+      // A customer domain's first key pair was created pending and can sign from now on.
+      for (const key of await this.store.dkimKeys(domain.name)) {
+        if (key.stage === 'pending') await this.setStage(key, 'active');
+      }
+      await this.store.audit({ actor, action: 'domain.verify', target: domain.name });
+    }
+    return { domain: domain.name, ready, checks: checks.map(summarize) };
+  }
+
+  private async setStage(key: DkimKeyRow, stage: DkimKeyRow['stage']): Promise<void> {
+    await this.stalwart.setDkimStage(key.id, stage);
+    await this.store.setDkimStage(key.id, stage, this.clock());
+  }
+
+  /** Starts a rotation: a new key pair is published as pending while the current pair keeps signing. */
+  async rotateDkim(name: string, actor: string): Promise<DomainView> {
+    const domain = await this.requireUsable(name);
+    const keys = await this.store.dkimKeys(domain.name);
+    if (keys.some((key) => key.stage === 'pending')) {
+      throw new DomainProblem(409, 'rotation-in-progress', 'A DKIM rotation is already in progress');
+    }
+    await this.addKeys(domain.name, 'pending');
+    await this.store.audit({ actor, action: 'domain.dkim.rotate', target: domain.name });
+    return this.get(domain.name);
+  }
+
+  /**
+   * Moves rotations forward: pending keys whose DNS record is visible start signing and the keys
+   * they replace retire; retiring keys past the grace period are withdrawn. Safe to run repeatedly.
+   */
+  async advanceDkim(name: string): Promise<DomainView> {
+    const domain = await this.requireUsable(name);
+    const keys = await this.store.dkimKeys(domain.name);
+    const pending = keys.filter((key) => key.stage === 'pending');
+    if (pending.length > 0) {
+      const records = (await this.records(domain.name)).filter((record) => record.purpose === 'dkim');
+      const { ready } = await verifyZone(
+        records.filter((record) => pending.some((key) => record.record.name.startsWith(`${key.selector}.`))),
+        this.dns,
+      );
+      if (ready) {
+        for (const key of keys.filter((entry) => entry.stage === 'active'))
+          await this.setStage(key, 'retiring');
+        for (const key of pending) await this.setStage(key, 'active');
+      }
+    }
+    const cutoff = this.clock().getTime() - RETIRING_PERIOD_MS;
+    for (const key of keys.filter((entry) => entry.stage === 'retiring')) {
+      if (key.stageChangedAt.getTime() <= cutoff) {
+        await this.stalwart.deleteDkimKey(key.id);
+        await this.store.deleteDkimKey(key.id);
+      }
+    }
+    return this.get(domain.name);
+  }
+
+  async remove(name: string, actor: string): Promise<void> {
+    const domain = await this.require(name);
+    if ((await this.store.countMailboxes(domain.name)) > 0) {
+      throw new DomainProblem(409, 'domain-in-use', 'Delete the mailboxes of the domain first');
+    }
+    for (const key of await this.store.dkimKeys(domain.name)) await this.stalwart.deleteDkimKey(key.id);
+    await this.stalwart.deleteDomain(domain.name);
+    await this.store.deleteDomain(domain.name);
+    await this.store.audit({ actor, action: 'domain.delete', target: domain.name });
+  }
+}

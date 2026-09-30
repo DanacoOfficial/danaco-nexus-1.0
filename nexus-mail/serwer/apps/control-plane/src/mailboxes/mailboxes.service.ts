@@ -1,0 +1,239 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { MailboxAccount, StalwartAdminClient } from '@nexus-mail/stalwart-client';
+import { APP_CONFIG, type AppConfig } from '../config.js';
+import { ControlPlaneStore, type MailboxRow } from '../database/store.js';
+import { DomainsService } from '../domains/domains.service.js';
+import { DomainProblem } from '../problem.js';
+import { CLOCK, type Clock, STALWART } from '../tokens.js';
+import { checkLocalPart, normalizeLocalPart, REJECTION_MESSAGES } from './address-policy.js';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface Availability {
+  address: string;
+  available: boolean;
+  reason: string | null;
+}
+
+export interface MailboxView {
+  id: string;
+  address: string;
+  domain: string;
+  kind: MailboxRow['kind'];
+  ownerSubject: string | null;
+  legalHold: boolean;
+  probationUntil: string | null;
+  usedBytes: number;
+  quotaBytes: number;
+  suspended: boolean;
+  aliases: string[];
+}
+
+export interface CreateMailboxInput {
+  localPart: string;
+  domain: string;
+  ownerSubject: string;
+  quotaBytes?: number | undefined;
+  displayName?: string | undefined;
+}
+
+@Injectable()
+export class MailboxesService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(STALWART) private readonly stalwart: StalwartAdminClient,
+    @Inject(CLOCK) private readonly clock: Clock,
+    private readonly store: ControlPlaneStore,
+    private readonly domains: DomainsService,
+  ) {}
+
+  /** Real-time check used while the user types; it never reveals whether a mailbox or a grace period blocks. */
+  async availability(rawLocalPart: string, rawDomain: string): Promise<Availability> {
+    const localPart = normalizeLocalPart(rawLocalPart);
+    const domain = (await this.domains.requireUsable(rawDomain)).name;
+    const address = `${localPart}@${domain}`;
+    const rejection = checkLocalPart(localPart);
+    if (rejection) return { address, available: false, reason: REJECTION_MESSAGES[rejection] };
+    if (await this.store.isAddressTaken(address, this.clock())) {
+      return { address, available: false, reason: 'This address is not available.' };
+    }
+    return { address, available: true, reason: null };
+  }
+
+  private async requireAvailable(localPart: string, domain: string): Promise<string> {
+    const result = await this.availability(localPart, domain);
+    if (!result.available) {
+      throw new DomainProblem(409, 'address-unavailable', 'Address not available', String(result.reason), {
+        address: result.address,
+      });
+    }
+    return result.address;
+  }
+
+  private async requireRow(id: string): Promise<MailboxRow> {
+    const row = await this.store.mailbox(id);
+    if (!row) throw new DomainProblem(404, 'mailbox-not-found', 'Mailbox not found');
+    return row;
+  }
+
+  private async domainNames(): Promise<Map<string, string>> {
+    return new Map((await this.stalwart.listDomains()).map((domain) => [domain.id, domain.name]));
+  }
+
+  private static view(
+    row: MailboxRow,
+    account: MailboxAccount | null,
+    domains: Map<string, string>,
+  ): MailboxView {
+    return {
+      id: row.id,
+      address: row.address,
+      domain: row.domain,
+      kind: row.kind,
+      ownerSubject: row.ownerSubject,
+      legalHold: row.legalHold,
+      probationUntil: row.probationUntil?.toISOString() ?? null,
+      usedBytes: account?.usedBytes ?? 0,
+      quotaBytes: account?.quotaBytes ?? 0,
+      suspended: account?.suspended ?? false,
+      aliases: (account?.aliases ?? [])
+        .filter((alias) => alias.enabled && domains.has(alias.domainId))
+        .map((alias) => `${alias.name}@${domains.get(alias.domainId) ?? ''}`),
+    };
+  }
+
+  async get(id: string): Promise<MailboxView> {
+    const row = await this.requireRow(id);
+    return MailboxesService.view(row, await this.stalwart.account(row.id), await this.domainNames());
+  }
+
+  async listByOwner(ownerSubject: string): Promise<MailboxView[]> {
+    const rows = await this.store.mailboxesOf(ownerSubject);
+    const domains = await this.domainNames();
+    return Promise.all(
+      rows.map(async (row) => MailboxesService.view(row, await this.stalwart.account(row.id), domains)),
+    );
+  }
+
+  /**
+   * Creates the mailbox on the mail server before the first login (ADR-0008) and puts it on the
+   * new-account throttle list for the probation period, which protects the IP reputation from
+   * freshly registered spam accounts.
+   */
+  async create(input: CreateMailboxInput, actor: string): Promise<MailboxView> {
+    const address = await this.requireAvailable(input.localPart, input.domain);
+    const [localPart, domain] = address.split('@') as [string, string];
+    const id = await this.stalwart.createUser({
+      name: localPart,
+      domain,
+      quotaBytes: input.quotaBytes ?? this.config.DEFAULT_QUOTA_BYTES,
+      ...(input.displayName ? { description: input.displayName } : {}),
+    });
+    const probationUntil =
+      this.config.PROBATION_DAYS > 0
+        ? new Date(this.clock().getTime() + this.config.PROBATION_DAYS * DAY_MS)
+        : null;
+    await this.store.insertMailbox({
+      id,
+      address,
+      domain,
+      kind: 'user',
+      ownerSubject: input.ownerSubject,
+      legalHold: false,
+      probationUntil,
+    });
+    if (probationUntil) {
+      await this.stalwart.addLookupKey(this.config.NEW_ACCOUNT_LIST, address);
+      await this.stalwart.reloadLookupStores();
+    }
+    await this.store.audit({ actor, action: 'mailbox.create', target: address, details: { id } });
+    return this.get(id);
+  }
+
+  async setQuota(id: string, quotaBytes: number, actor: string): Promise<MailboxView> {
+    const row = await this.requireRow(id);
+    await this.stalwart.setQuota(row.id, quotaBytes);
+    await this.store.audit({ actor, action: 'mailbox.quota', target: row.address, details: { quotaBytes } });
+    return this.get(id);
+  }
+
+  async setSuspended(id: string, suspended: boolean, actor: string): Promise<MailboxView> {
+    const row = await this.requireRow(id);
+    if (suspended) await this.stalwart.suspend(row.id);
+    else await this.stalwart.resume(row.id);
+    await this.store.audit({
+      actor,
+      action: suspended ? 'mailbox.suspend' : 'mailbox.resume',
+      target: row.address,
+    });
+    return this.get(id);
+  }
+
+  async setLegalHold(id: string, legalHold: boolean, actor: string): Promise<MailboxView> {
+    const row = await this.requireRow(id);
+    await this.store.setLegalHold(row.id, legalHold);
+    await this.store.audit({
+      actor,
+      action: legalHold ? 'mailbox.hold' : 'mailbox.release',
+      target: row.address,
+    });
+    return this.get(id);
+  }
+
+  /** Replaces the aliases; addresses the mailbox already has stay valid without a new availability check. */
+  async setAliases(id: string, aliases: readonly string[], actor: string): Promise<MailboxView> {
+    const row = await this.requireRow(id);
+    const current = new Set((await this.get(id)).aliases);
+    const accepted: { name: string; domain: string }[] = [];
+    for (const raw of aliases) {
+      const separator = raw.lastIndexOf('@');
+      const rawLocal = separator < 0 ? raw : raw.slice(0, separator);
+      const rawDomain = separator < 0 ? row.domain : raw.slice(separator + 1);
+      const domain = (await this.domains.requireUsable(rawDomain)).name;
+      const localPart = normalizeLocalPart(rawLocal);
+      const address = `${localPart}@${domain}`;
+      if (address === row.address) continue;
+      if (!current.has(address)) await this.requireAvailable(localPart, domain);
+      accepted.push({ name: localPart, domain });
+    }
+    await this.stalwart.setAliases(row.id, accepted);
+    await this.store.audit({
+      actor,
+      action: 'mailbox.aliases',
+      target: row.address,
+      details: { aliases: accepted.map((alias) => `${alias.name}@${alias.domain}`) },
+    });
+    return this.get(id);
+  }
+
+  /** Deletion keeps every address reserved for the grace period so nobody receives the old mail. */
+  async remove(id: string, actor: string): Promise<void> {
+    const row = await this.requireRow(id);
+    if (row.legalHold) {
+      throw new DomainProblem(409, 'legal-hold', 'Mailbox is under legal hold and cannot be deleted');
+    }
+    const view = await this.get(id);
+    await this.stalwart.deleteAccount(row.id);
+    const reusableAfter = new Date(this.clock().getTime() + this.config.ADDRESS_GRACE_DAYS * DAY_MS);
+    for (const address of [row.address, ...view.aliases]) {
+      await this.store.releaseAddress(address, reusableAfter);
+    }
+    if (row.probationUntil) {
+      await this.stalwart.removeLookupKey(this.config.NEW_ACCOUNT_LIST, row.address);
+      await this.stalwart.reloadLookupStores();
+    }
+    await this.store.deleteMailbox(row.id);
+    await this.store.audit({ actor, action: 'mailbox.delete', target: row.address });
+  }
+
+  /** Lifts the new-account limit from mailboxes whose probation ended; returns their addresses. */
+  async endProbations(): Promise<string[]> {
+    const ended = await this.store.endedProbations(this.clock());
+    for (const row of ended) {
+      await this.stalwart.removeLookupKey(this.config.NEW_ACCOUNT_LIST, row.address);
+      await this.store.clearProbation(row.id);
+    }
+    if (ended.length > 0) await this.stalwart.reloadLookupStores();
+    return ended.map((row) => row.address);
+  }
+}

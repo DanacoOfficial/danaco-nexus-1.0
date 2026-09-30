@@ -1,0 +1,237 @@
+import request from 'supertest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createHarness, type Harness } from '../test-support/harness.js';
+import { checkLocalPart, confusableSkeleton } from './address-policy.js';
+
+let h: Harness;
+const api = () => request(h.app.getHttpServer());
+
+beforeEach(async () => {
+  h = await createHarness();
+  await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+});
+afterEach(async () => {
+  await h.app.close();
+});
+
+async function createMailbox(localPart = 'jan.kowalski', owner = 'user-1') {
+  const response = await api()
+    .post('/v1/mailboxes')
+    .set(h.auth)
+    .set('x-nexus-actor', owner)
+    .send({ localPart, domain: 'example.com', ownerSubject: owner, displayName: 'Jan Kowalski' })
+    .expect(201);
+  return response.body as { id: string; address: string };
+}
+
+describe('address policy', () => {
+  it.each([
+    ['ab', 'too-short'],
+    ['a'.repeat(41), 'too-long'],
+    ['jan kowalski', 'invalid-characters'],
+    ['żaneta', 'invalid-characters'],
+    ['.jan', 'invalid-dots'],
+    ['jan..kowalski', 'invalid-dots'],
+    ['jan-', 'invalid-dots'],
+    ['12345', 'numeric-only'],
+    ['postmaster', 'reserved'],
+    ['Abuse', 'reserved'],
+    ['adrnin', 'confusable'],
+    ['p0stmaster', 'confusable'],
+    ['no.reply', 'confusable'],
+    ['jan.kowalski', null],
+    ['anna_nowak-2', null],
+  ])('%s -> %s', (value, expected) => {
+    expect(checkLocalPart(value)).toBe(expected);
+  });
+
+  it('folds look-alike characters', () => {
+    expect(confusableSkeleton('rn1-0')).toBe(confusableSkeleton('ml.o'));
+  });
+});
+
+describe('mailboxes', () => {
+  it('reports availability while the user types', async () => {
+    const free = await api()
+      .get('/v1/mailboxes/availability')
+      .query({ localPart: 'Jan.Kowalski', domain: 'example.com' })
+      .set(h.auth)
+      .expect(200);
+    expect(free.body).toEqual({ address: 'jan.kowalski@example.com', available: true, reason: null });
+    const reserved = await api()
+      .get('/v1/mailboxes/availability')
+      .query({ localPart: 'admin', domain: 'example.com' })
+      .set(h.auth)
+      .expect(200);
+    expect(reserved.body).toMatchObject({ available: false, reason: 'This name is reserved.' });
+    await createMailbox();
+    const taken = await api()
+      .get('/v1/mailboxes/availability')
+      .query({ localPart: 'jan.kowalski', domain: 'example.com' })
+      .set(h.auth)
+      .expect(200);
+    expect(taken.body).toMatchObject({ available: false, reason: 'This address is not available.' });
+    await api().get('/v1/mailboxes/availability').query({ domain: 'example.com' }).set(h.auth).expect(400);
+  });
+
+  it('creates a mailbox on the mail server with probation throttling and audit', async () => {
+    const mailbox = await createMailbox();
+    expect(mailbox).toMatchObject({
+      address: 'jan.kowalski@example.com',
+      kind: 'user',
+      ownerSubject: 'user-1',
+      quotaBytes: h.config.DEFAULT_QUOTA_BYTES,
+      probationUntil: '2026-09-29T10:00:00.000Z',
+      suspended: false,
+      aliases: [],
+    });
+    expect(h.stalwart.lookup.get('new-accounts')).toEqual(new Set(['jan.kowalski@example.com']));
+    expect(h.stalwart.reloads).toBe(1);
+    const duplicate = await api()
+      .post('/v1/mailboxes')
+      .set(h.auth)
+      .send({ localPart: 'jan.kowalski', domain: 'example.com', ownerSubject: 'user-2' })
+      .expect(409);
+    expect(duplicate.body).toMatchObject({
+      address: 'jan.kowalski@example.com',
+      type: expect.stringContaining('address-unavailable'),
+    });
+    const owned = await api().get('/v1/mailboxes').query({ owner: 'user-1' }).set(h.auth).expect(200);
+    expect(owned.body.map((entry: { address: string }) => entry.address)).toEqual([
+      'jan.kowalski@example.com',
+    ]);
+  });
+
+  it('creates mailboxes without probation when the period is zero', async () => {
+    await h.app.close();
+    h = await createHarness({ PROBATION_DAYS: '0' });
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+    const mailbox = await createMailbox();
+    expect(mailbox).toMatchObject({ probationUntil: null });
+    expect(h.stalwart.lookup.size).toBe(0);
+    await api().delete(`/v1/mailboxes/${mailbox.id}`).set(h.auth).expect(204);
+    expect(h.stalwart.reloads).toBe(0);
+  });
+
+  it('changes quota, suspension and legal hold', async () => {
+    const { id } = await createMailbox();
+    const quota = await api()
+      .put(`/v1/mailboxes/${id}/quota`)
+      .set(h.auth)
+      .send({ quotaBytes: 1000 })
+      .expect(200);
+    expect(quota.body.quotaBytes).toBe(1000);
+    const suspended = await api()
+      .put(`/v1/mailboxes/${id}/suspended`)
+      .set(h.auth)
+      .send({ enabled: true })
+      .expect(200);
+    expect(suspended.body.suspended).toBe(true);
+    const resumed = await api()
+      .put(`/v1/mailboxes/${id}/suspended`)
+      .set(h.auth)
+      .send({ enabled: false })
+      .expect(200);
+    expect(resumed.body.suspended).toBe(false);
+    const held = await api()
+      .put(`/v1/mailboxes/${id}/legal-hold`)
+      .set(h.auth)
+      .send({ enabled: true })
+      .expect(200);
+    expect(held.body.legalHold).toBe(true);
+    const blocked = await api().delete(`/v1/mailboxes/${id}`).set(h.auth).expect(409);
+    expect(blocked.body.type).toContain('legal-hold');
+    await api().put(`/v1/mailboxes/${id}/legal-hold`).set(h.auth).send({ enabled: false }).expect(200);
+    await api().put(`/v1/mailboxes/${id}/quota`).set(h.auth).send({ quotaBytes: -1 }).expect(400);
+    await api().get('/v1/mailboxes/unknown').set(h.auth).expect(404);
+  });
+
+  it('manages aliases under the same availability rules', async () => {
+    const { id } = await createMailbox();
+    const other = await createMailbox('anna.nowak', 'user-2');
+    const updated = await api()
+      .put(`/v1/mailboxes/${id}/aliases`)
+      .set(h.auth)
+      .send({ aliases: ['jan.k@example.com', 'jan.kowalski@example.com'] })
+      .expect(200);
+    expect(updated.body.aliases).toEqual(['jan.k@example.com']);
+    await api()
+      .put(`/v1/mailboxes/${id}/aliases`)
+      .set(h.auth)
+      .send({ aliases: ['jk'] })
+      .expect(409);
+    const replaced = await api()
+      .put(`/v1/mailboxes/${id}/aliases`)
+      .set(h.auth)
+      .send({ aliases: ['jk2'] })
+      .expect(200);
+    expect(replaced.body.aliases).toEqual(['jk2@example.com']);
+    // Keeping an existing alias does not trip over its own reservation.
+    await api()
+      .put(`/v1/mailboxes/${id}/aliases`)
+      .set(h.auth)
+      .send({ aliases: ['jk2', 'kowalski'] })
+      .expect(200);
+    const stolen = await api()
+      .put(`/v1/mailboxes/${id}/aliases`)
+      .set(h.auth)
+      .send({ aliases: [other.address] })
+      .expect(409);
+    expect(stolen.body.type).toContain('address-unavailable');
+    await api()
+      .put(`/v1/mailboxes/${id}/aliases`)
+      .set(h.auth)
+      .send({ aliases: ['x@unknown.example'] })
+      .expect(404);
+  });
+
+  it('keeps deleted addresses and aliases reserved for the grace period', async () => {
+    const { id } = await createMailbox();
+    await api()
+      .put(`/v1/mailboxes/${id}/aliases`)
+      .set(h.auth)
+      .send({ aliases: ['jkow'] })
+      .expect(200);
+    await api().delete(`/v1/mailboxes/${id}`).set(h.auth).expect(204);
+    expect(h.stalwart.accounts.size).toBe(0);
+    expect(h.stalwart.lookup.get('new-accounts')?.size).toBe(0);
+    for (const localPart of ['jan.kowalski', 'jkow']) {
+      const check = await api()
+        .get('/v1/mailboxes/availability')
+        .query({ localPart, domain: 'example.com' })
+        .set(h.auth)
+        .expect(200);
+      expect(check.body.available).toBe(false);
+    }
+    h.now.value = new Date(h.now.value.getTime() + 366 * 24 * 60 * 60 * 1000);
+    const later = await api()
+      .get('/v1/mailboxes/availability')
+      .query({ localPart: 'jan.kowalski', domain: 'example.com' })
+      .set(h.auth)
+      .expect(200);
+    expect(later.body.available).toBe(true);
+    await api().delete(`/v1/mailboxes/${id}`).set(h.auth).expect(404);
+  });
+
+  it('shows server-side state even when the mail server lost the account or an alias domain', async () => {
+    const { id } = await createMailbox();
+    h.stalwart.accounts.get(id)!.aliases.push({ name: 'ghost', domainId: 'd-unknown', enabled: true });
+    const view = await api().get(`/v1/mailboxes/${id}`).set(h.auth).expect(200);
+    expect(view.body.aliases).toEqual([]);
+    h.stalwart.accounts.delete(id);
+    const orphan = await api().get(`/v1/mailboxes/${id}`).set(h.auth).expect(200);
+    expect(orphan.body).toMatchObject({ usedBytes: 0, quotaBytes: 0, suspended: false, aliases: [] });
+  });
+
+  it('lifts the new-account limit when probation ends', async () => {
+    await createMailbox();
+    const early = await api().post('/v1/mailboxes/maintenance/end-probations').set(h.auth).expect(200);
+    expect(early.body).toEqual({ released: [] });
+    h.now.value = new Date(h.now.value.getTime() + 15 * 24 * 60 * 60 * 1000);
+    const released = await api().post('/v1/mailboxes/maintenance/end-probations').set(h.auth).expect(200);
+    expect(released.body).toEqual({ released: ['jan.kowalski@example.com'] });
+    expect(h.stalwart.lookup.get('new-accounts')?.size).toBe(0);
+    const again = await api().post('/v1/mailboxes/maintenance/end-probations').set(h.auth).expect(200);
+    expect(again.body.released).toEqual([]);
+  });
+});
