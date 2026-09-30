@@ -1,0 +1,140 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PortalDenied, PortalNotFound, PortalService } from './portal.service.js';
+import { AuditStore, RoleStore } from './stores.js';
+import { memoryDatabase } from './test-support/database.js';
+import type { AccountsClient, ControlPlaneClient, UserProfile } from './upstream.js';
+
+const ORG_A = 'org-a';
+const ORG_B = 'org-b';
+
+const user = (id: string, organizationId: string | null, roles: string[] = []): UserProfile => ({
+  id,
+  email: `${id}@example.com`,
+  displayName: id,
+  roles,
+  organizationId,
+  status: 'active',
+});
+
+let roles: RoleStore;
+let audit: AuditStore;
+let controlPlane: { domains: ReturnType<typeof vi.fn>; createDomain: ReturnType<typeof vi.fn> };
+let accounts: {
+  user: ReturnType<typeof vi.fn>;
+  users: ReturnType<typeof vi.fn>;
+  disable: ReturnType<typeof vi.fn>;
+};
+let portal: PortalService;
+
+beforeEach(async () => {
+  const db = await memoryDatabase();
+  roles = new RoleStore(db);
+  audit = new AuditStore(db);
+  controlPlane = {
+    domains: vi.fn().mockResolvedValue([
+      { name: 'a.example', kind: 'custom', organizationId: ORG_A, verified: true },
+      { name: 'b.example', kind: 'custom', organizationId: ORG_B, verified: true },
+    ]),
+    createDomain: vi.fn((name: string, organizationId: string) =>
+      Promise.resolve({ name, kind: 'custom', organizationId, verified: false }),
+    ),
+  };
+  const directory: Record<string, UserProfile> = {
+    root: user('root', null, ['admin']),
+    plain: user('plain', null),
+    alice: user('alice', ORG_A),
+    bob: user('bob', ORG_B),
+  };
+  accounts = {
+    user: vi.fn((id: string) => Promise.resolve(directory[id])),
+    users: vi.fn().mockResolvedValue(Object.values(directory)),
+    disable: vi.fn().mockResolvedValue(undefined),
+  };
+  portal = new PortalService(
+    roles,
+    audit,
+    controlPlane as unknown as ControlPlaneClient,
+    accounts as unknown as AccountsClient,
+  );
+  await roles.grant({ subject: 'owner-a', organizationId: ORG_A, role: 'owner' }, null);
+  await roles.grant({ subject: 'admin-a', organizationId: ORG_A, role: 'admin' }, null);
+  await roles.grant({ subject: 'helpdesk-a', organizationId: ORG_A, role: 'helpdesk' }, null);
+  await roles.grant({ subject: 'auditor-a', organizationId: ORG_A, role: 'auditor' }, null);
+  await roles.grant({ subject: 'admin-b', organizationId: ORG_B, role: 'admin' }, null);
+});
+
+describe('PortalService.me', () => {
+  it('returns existing roles, bootstraps a platform administrator and nothing for others', async () => {
+    expect(await portal.me('admin-a')).toEqual([
+      { subject: 'admin-a', organizationId: ORG_A, role: 'admin' },
+    ]);
+    expect(await portal.me('root')).toEqual([{ subject: 'root', organizationId: null, role: 'owner' }]);
+    expect(await portal.me('plain')).toEqual([]);
+  });
+});
+
+describe('PortalService — operations within the role', () => {
+  it('lets an organization administrator manage its domains and users', async () => {
+    expect((await portal.domains('admin-a', ORG_A)).map((domain) => domain.name)).toEqual(['a.example']);
+    expect(await portal.addDomain('admin-a', ORG_A, 'new.example')).toMatchObject({ organizationId: ORG_A });
+    expect((await portal.users('admin-a', ORG_A, '')).map((entry) => entry.id)).toEqual(['alice']);
+    await portal.disableUser('helpdesk-a', 'alice');
+    expect(accounts.disable).toHaveBeenCalledWith('alice');
+    expect((await portal.admins('auditor-a', ORG_A)).map((entry) => entry.subject)).toContain('owner-a');
+    expect((await portal.auditLog('auditor-a', ORG_A, 50)).length).toBeGreaterThan(0);
+  });
+
+  it('lets the owner grant and revoke roles up to its own', async () => {
+    await portal.grant('owner-a', ORG_A, 'carol', 'owner');
+    await portal.revoke('owner-a', ORG_A, 'carol');
+    expect((await portal.admins('owner-a', ORG_A)).map((entry) => entry.subject)).not.toContain('carol');
+  });
+});
+
+describe('PortalService — no privilege escalation', () => {
+  const denied = async (work: Promise<unknown>, reason: string) => {
+    await expect(work).rejects.toEqual(new PortalDenied(reason));
+  };
+
+  it('refuses operations outside the role and records the refusal', async () => {
+    await denied(portal.addDomain('helpdesk-a', ORG_A, 'x.example'), 'operation');
+    await denied(portal.addDomain('auditor-a', ORG_A, 'x.example'), 'operation');
+    await denied(portal.auditLog('helpdesk-a', ORG_A, 10), 'operation');
+    expect(controlPlane.createDomain).not.toHaveBeenCalled();
+    const log = await audit.list(ORG_A, 10);
+    expect(
+      log.filter((entry) => entry.outcome === 'denied').map((entry) => `${entry.actor}:${entry.operation}`),
+    ).toEqual(['helpdesk-a:audit.read', 'auditor-a:domains.write', 'helpdesk-a:domains.write']);
+  });
+
+  it('refuses every role change by admins, helpdesk and auditors, self-changes and grants to strangers', async () => {
+    for (const subject of ['admin-a', 'helpdesk-a', 'auditor-a'])
+      await denied(portal.grant(subject, ORG_A, subject, 'owner'), 'operation');
+    await denied(portal.grant('owner-a', ORG_A, 'owner-a', 'auditor'), 'self');
+    await denied(portal.revoke('admin-a', ORG_A, 'owner-a'), 'operation');
+    await denied(portal.grant('nobody', ORG_A, 'x', 'auditor'), 'no-role');
+    expect((await roles.rolesOf('admin-a'))[0]?.role).toBe('admin');
+  });
+
+  it('keeps administrators inside their organization, even through their own organization path', async () => {
+    await denied(portal.domains('admin-a', ORG_B), 'no-role');
+    await denied(portal.grant('owner-a', ORG_B, 'x', 'auditor'), 'no-role');
+    // bob belongs to org-b: asking as an org-a administrator is decided for org-b.
+    await denied(portal.disableUser('admin-a', 'bob'), 'no-role');
+    expect(accounts.disable).not.toHaveBeenCalled();
+    const log = await audit.list(ORG_B, 10);
+    expect(log.map((entry) => `${entry.actor}:${entry.operation}:${entry.reason ?? ''}`)).toContain(
+      'admin-a:users.lock:no-role',
+    );
+  });
+
+  it('decides for platform operators by their role across organizations', async () => {
+    await roles.grant({ subject: 'op', organizationId: null, role: 'auditor' }, null);
+    expect((await portal.domains('op', ORG_B)).map((domain) => domain.name)).toEqual(['b.example']);
+    await denied(portal.addDomain('op', ORG_B, 'z.example'), 'operation');
+  });
+
+  it('reports removing a role nobody holds as not found', async () => {
+    await expect(portal.revoke('owner-a', ORG_A, 'ghost')).rejects.toBeInstanceOf(PortalNotFound);
+  });
+});

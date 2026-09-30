@@ -1,0 +1,111 @@
+import { describe, expect, it, vi } from 'vitest';
+import { AccountsClient, ControlPlaneClient, UpstreamError } from './upstream.js';
+
+function recorder(...responses: Response[]) {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const fetchImpl = vi.fn((url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    const next = responses.shift();
+    return next ? Promise.resolve(next) : Promise.reject(new Error('no response'));
+  });
+  return { fetch: fetchImpl as unknown as typeof fetch, calls };
+}
+
+const DOMAIN = { name: 'example.com', kind: 'custom', organizationId: 'org-a', verified: false };
+
+describe('ControlPlaneClient', () => {
+  it('lists, reads and creates domains with the service token', async () => {
+    const { fetch, calls } = recorder(
+      Response.json([DOMAIN]),
+      Response.json(DOMAIN),
+      Response.json(DOMAIN, { status: 201 }),
+    );
+    const client = new ControlPlaneClient('http://127.0.0.1:13002/', 'service', fetch);
+    expect(await client.domains()).toEqual([DOMAIN]);
+    expect(await client.domain('example.com')).toEqual(DOMAIN);
+    expect(await client.createDomain('example.com', 'org-a')).toEqual(DOMAIN);
+    expect(calls.map((call) => `${call.init.method} ${call.url}`)).toEqual([
+      'GET http://127.0.0.1:13002/v1/domains',
+      'GET http://127.0.0.1:13002/v1/domains/example.com',
+      'POST http://127.0.0.1:13002/v1/domains',
+    ]);
+    expect(new Headers(calls[2]?.init.headers).get('authorization')).toBe('Bearer service');
+    expect(JSON.parse(calls[2]?.init.body as string)).toEqual({
+      name: 'example.com',
+      organizationId: 'org-a',
+    });
+  });
+
+  it('reports upstream failures with their status', async () => {
+    const client = new ControlPlaneClient(
+      'http://cp',
+      't',
+      recorder(new Response(null, { status: 404 })).fetch,
+    );
+    await expect(client.domain('x')).rejects.toEqual(new UpstreamError('control-plane', 404));
+  });
+
+  it('uses the platform fetch by default', () => {
+    expect(new ControlPlaneClient('http://cp', 't')).toBeInstanceOf(ControlPlaneClient);
+  });
+});
+
+describe('AccountsClient', () => {
+  const options = {
+    baseUrl: 'http://127.0.0.1:13001',
+    clientId: 'nexus-admin-service',
+    clientSecret: 's'.repeat(32),
+  };
+  const token = (value: string, expiresIn?: number) =>
+    Response.json({
+      access_token: value,
+      token_type: 'Bearer',
+      ...(expiresIn ? { expires_in: expiresIn } : {}),
+    });
+  const USER = {
+    id: 'u1',
+    email: 'a@example.com',
+    displayName: 'A',
+    roles: [],
+    organizationId: 'org-a',
+    status: 'active',
+  };
+
+  it('gets a client-credentials token once and reuses it until shortly before expiry', async () => {
+    let now = 0;
+    const { fetch, calls } = recorder(
+      token('t1', 300),
+      Response.json(USER),
+      Response.json({ users: [USER], total: 1 }),
+      token('t2'),
+      new Response(null, { status: 204 }),
+    );
+    const client = new AccountsClient(options, fetch, () => now);
+    expect(await client.user('u1')).toEqual(USER);
+    expect(await client.users('a@', 20)).toEqual([USER]);
+    now = 241_000;
+    await client.disable('u1');
+    const tokenCall = calls[0];
+    expect(tokenCall?.url).toBe('http://127.0.0.1:13001/oidc/token');
+    expect(new Headers(tokenCall?.init.headers).get('authorization')).toBe(
+      `Basic ${Buffer.from(`nexus-admin-service:${'s'.repeat(32)}`).toString('base64')}`,
+    );
+    expect(String(tokenCall?.init.body)).toContain('grant_type=client_credentials');
+    expect(String(tokenCall?.init.body)).toContain('resource=urn%3Anexus%3Aaccounts');
+    expect(calls[2]?.url).toBe('http://127.0.0.1:13001/v1/admin/users?query=a%40&limit=20');
+    expect(new Headers(calls[2]?.init.headers).get('authorization')).toBe('Bearer t1');
+    expect(calls.map((call) => call.url)[3]).toBe('http://127.0.0.1:13001/oidc/token');
+    expect(`${calls[4]?.init.method} ${calls[4]?.url}`).toBe(
+      'POST http://127.0.0.1:13001/v1/admin/users/u1/disable',
+    );
+  });
+
+  it('fails when the token endpoint refuses the client', async () => {
+    const client = new AccountsClient(options, recorder(new Response(null, { status: 401 })).fetch);
+    await expect(client.user('u1')).rejects.toEqual(new UpstreamError('accounts', 401));
+  });
+
+  it('uses the platform fetch and clock by default', () => {
+    expect(new AccountsClient(options)).toBeInstanceOf(AccountsClient);
+  });
+});
