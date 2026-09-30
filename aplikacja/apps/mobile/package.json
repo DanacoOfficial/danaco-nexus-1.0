@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@nexus-mail/design-system": "workspace:*",
     "@nexus-mail/jmap-client": "workspace:*",
     "expo": "~57.0.26",
     "expo-auth-session": "~57.0.0",
