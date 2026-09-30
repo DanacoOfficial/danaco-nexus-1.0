@@ -32,8 +32,9 @@ Ostatnia aktualizacja: 2026-09-30.
 ## Stan 30.09 rano
 - Strona nowej karty Nexus (ADR-0030): `chrome://nexus-newtab` (`NexusNewTabUI`), przekierowanie `chrome://newtab` w `NewTabURLDetails::ForProfile` (`search.cc`, łatka 040; pasek adresu zostaje `chrome://newtab/` jak upstream); commit nexus-one-browser `772cd2d`. Do sprawdzenia na żywo: `search::IsNTPURL` nie rozpoznaje strony Nexus (zachowanie omniboxa na nowej karcie).
 - F9: strona powitalna `chrome://nexus-welcome` (ADR-0031, pierwsze uruchomienie), ustawienia `chrome://nexus-settings`, „Zapisz w Cloud” dla pobrań w panelu Cloud (ADR-0032, most `listDownloads`/`readDownload`); plan i stan widoków: `docs/architecture/f9-webui-plan.md`.
+- F8: pakowanie Linux (`scripts/package.sh` → `.tar.xz` + `.deb`, `docs/packaging.md`; próbny pakiet z `linux-x64-testing` zbudowany i sprawdzony `dpkg-deb`), kopia zapasowa danych Nexus profilu do Cloud (ADR-0032), panel rodzica w Nexus Account (ADR-0033: kod zaproszenia, filtr w `family_filters` zapisywany przez serwer jako PREFERENCES w Sync dziecka, odtwarzany po resecie; hash tagu zgodny z Chromium — test po obu stronach; sekcja „Rodzina” w portalu).
 - Copilot: naprawiony błąd stronicowania rozmów (kursor ms vs µs w PostgreSQL), 98/98.
-- `browser_tests Nexus*`: 11/11 (+ `WelcomePageChoosesProfileKind`); `nexus_unittests` 51/51; WebUI 36 testów, 98,0% linii / 95,3% gałęzi.
+- `browser_tests Nexus*`: 14/14 (każdy test osobno, sprawdzone `[ OK ]`); `nexus_unittests` 54/54; WebUI 36 testów, 98,0% linii / 95,3% gałęzi.
 - Copilot: test retencji uniezależniony od innych testów (wspólna baza), limit testu dokumentów z lokalnym modelem 480 s; integracja 19/19.
 
 ## Procesy w tle
