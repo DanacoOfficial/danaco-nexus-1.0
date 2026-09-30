@@ -35,6 +35,8 @@ export function resourceServers(config: AppConfig): ResourceServer[] {
       scopes: ['mailboxes', 'mail:admin'],
     },
     { indicator: 'urn:nexus:assistant', audience: 'nexus-mail-assistant', scopes: ['assistant'] },
+    // The administration portal decides with its own role matrix (ADR-0025); the scope only admits the caller.
+    { indicator: 'urn:nexus:admin', audience: 'nexus-mail-admin', scopes: ['portal'] },
   ];
 }
 
