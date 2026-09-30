@@ -1,0 +1,34 @@
+packages:
+  - packages/*
+  - apps/*
+allowBuilds:
+  '@swc/core': true
+  '@scarf/scarf': false
+minimumReleaseAgeExclude:
+  - '@swc/core-darwin-arm64@1.16.12'
+  - '@swc/core-darwin-x64@1.16.12'
+  - '@swc/core-linux-arm-gnueabihf@1.16.12'
+  - '@swc/core-linux-arm64-gnu@1.16.12'
+  - '@swc/core-linux-arm64-musl@1.16.12'
+  - '@swc/core-linux-ppc64-gnu@1.16.12'
+  - '@swc/core-linux-s390x-gnu@1.16.12'
+  - '@swc/core-linux-x64-gnu@1.16.12'
+  - '@swc/core-linux-x64-musl@1.16.12'
+  - '@swc/core-win32-arm64-msvc@1.16.12'
+  - '@swc/core-win32-ia32-msvc@1.16.12'
+  - '@swc/core-win32-x64-msvc@1.16.12'
+  - '@swc/core@1.16.12'
+  - '@typescript-eslint/eslint-plugin@8.71.0'
+  - '@typescript-eslint/parser@8.71.0'
+  - '@typescript-eslint/project-service@8.71.0'
+  - '@typescript-eslint/scope-manager@8.71.0'
+  - '@typescript-eslint/tsconfig-utils@8.71.0'
+  - '@typescript-eslint/type-utils@8.71.0'
+  - '@typescript-eslint/types@8.71.0'
+  - '@typescript-eslint/typescript-estree@8.71.0'
+  - '@typescript-eslint/utils@8.71.0'
+  - '@typescript-eslint/visitor-keys@8.71.0'
+  - typescript-eslint@8.71.0
+onlyBuiltDependencies:
+  - '@swc/core'
+  - esbuild
