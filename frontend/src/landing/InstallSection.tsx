@@ -128,7 +128,7 @@ export function InstallSection() {
         nagłówek – widać, o czym mowa, zanim przyjdą kroki. */}
       <Naglowek
         nad="Instalacja"
-        tytul="Instalacja w kilka sekund, z przeglądarki."
+        tytul="Instalacja w kilka sekund, z przeglądarki"
         akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje tylko okno – z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze. Chcesz więcej? Dołóż aplikację na Androida, Nexus Desktop na Windows albo dodatek do przeglądarki."
       />
       <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">

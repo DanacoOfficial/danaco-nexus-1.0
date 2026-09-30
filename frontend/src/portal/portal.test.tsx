@@ -185,7 +185,7 @@ describe("powłoka portalu", () => {
     expect(screen.getByRole("navigation", { name: "Nawigacja portalu" })).toBeTruthy();
     expect(screen.getByRole("main")).toBeTruthy();
     await waitFor(() =>
-      expect(screen.getByRole("heading", { level: 1, name: "Powiedz, co ma powstać. Odbierz gotowy plik." })).toBeTruthy(),
+      expect(screen.getByRole("heading", { level: 1, name: "Powiedz, co ma powstać – odbierz gotowy plik" })).toBeTruthy(),
     );
   });
 

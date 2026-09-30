@@ -71,7 +71,7 @@ export function Glowna() {
 
   return (
     <>
-      <NaglowekStrony tytul="Powiedz, co ma powstać. Odbierz gotowy plik." opis={LEAD}>
+      <NaglowekStrony tytul="Powiedz, co ma powstać – odbierz gotowy plik" opis={LEAD}>
         <div className="flex flex-wrap gap-3">
           <OdsylaczPrzycisk adres="/wyprobuj">Wejdź bez rejestracji</OdsylaczPrzycisk>
           <OdsylaczPrzycisk adres={sciezka("oferta")} wariant="drugorzedny">

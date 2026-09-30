@@ -148,7 +148,7 @@ export function SekcjaNarzedzi() {
     <Sekcja id="narzedzia" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Zakres"
-        tytul="Dziesięć dziedzin. Jedna rozmowa."
+        tytul="Dziesięć dziedzin – jedna rozmowa"
         akapit={`Nexus ma ${LICZBA_NARZEDZI} narzędzi i możliwości w dziesięciu dziedzinach, a pracę na plikach wykonuje ${LICZBA_PROGRAMOW} programami serwera. Projektuje grafikę od zera, prowadzi badanie ze źródłami, odpisuje na pocztę i pilnuje terminarza. Publikuje stronę pod adresem /s/nazwa-strony/ i sięga do plików na Twoim komputerze. Programy dobiera za Ciebie – Ty piszesz jednym zdaniem, co ma powstać.`}
       />
 
