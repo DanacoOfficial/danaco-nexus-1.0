@@ -4,6 +4,8 @@ import { pino, type DestinationStream, type Logger, type LoggerOptions } from 'p
 export const REDACTED_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
+  'req.headers["x-api-key"]',
+  'req.headers["x-goog-api-key"]',
   'res.headers["set-cookie"]',
   '*.password',
   '*.newPassword',

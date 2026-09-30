@@ -31,10 +31,17 @@
                   "locale": {
                     "default": "en",
                     "type": "string",
-                    "enum": ["pl", "en"]
+                    "enum": [
+                      "pl",
+                      "en"
+                    ]
                   }
                 },
-                "required": ["email", "password", "displayName"]
+                "required": [
+                  "email",
+                  "password",
+                  "displayName"
+                ]
               }
             }
           }
@@ -52,7 +59,9 @@
                       "const": "verification_sent"
                     }
                   },
-                  "required": ["status"]
+                  "required": [
+                    "status"
+                  ]
                 }
               }
             }
@@ -99,11 +108,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -150,17 +167,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/verify-email": {
@@ -180,7 +207,9 @@
                     "maxLength": 200
                   }
                 },
-                "required": ["token"]
+                "required": [
+                  "token"
+                ]
               }
             }
           }
@@ -198,7 +227,9 @@
                       "const": "verified"
                     }
                   },
-                  "required": ["status"]
+                  "required": [
+                    "status"
+                  ]
                 }
               }
             }
@@ -245,11 +276,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -296,11 +335,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -347,17 +394,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/login": {
@@ -383,7 +440,10 @@
                     "maxLength": 256
                   }
                 },
-                "required": ["email", "password"]
+                "required": [
+                  "email",
+                  "password"
+                ]
               }
             }
           }
@@ -419,7 +479,13 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         }
                       },
-                      "required": ["status", "accessToken", "expiresIn", "csrfToken", "accountId"]
+                      "required": [
+                        "status",
+                        "accessToken",
+                        "expiresIn",
+                        "csrfToken",
+                        "accountId"
+                      ]
                     },
                     {
                       "type": "object",
@@ -435,11 +501,19 @@
                           "type": "array",
                           "items": {
                             "type": "string",
-                            "enum": ["totp", "backup_code", "passkey"]
+                            "enum": [
+                              "totp",
+                              "backup_code",
+                              "passkey"
+                            ]
                           }
                         }
                       },
-                      "required": ["status", "challengeId", "methods"]
+                      "required": [
+                        "status",
+                        "challengeId",
+                        "methods"
+                      ]
                     }
                   ]
                 }
@@ -488,11 +562,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -539,11 +621,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -590,11 +680,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -641,17 +739,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/mfa/verify": {
@@ -671,7 +779,10 @@
                   },
                   "method": {
                     "type": "string",
-                    "enum": ["totp", "backup_code"]
+                    "enum": [
+                      "totp",
+                      "backup_code"
+                    ]
                   },
                   "code": {
                     "type": "string",
@@ -679,7 +790,11 @@
                     "maxLength": 20
                   }
                 },
-                "required": ["challengeId", "method", "code"]
+                "required": [
+                  "challengeId",
+                  "method",
+                  "code"
+                ]
               }
             }
           }
@@ -713,7 +828,13 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     }
                   },
-                  "required": ["status", "accessToken", "expiresIn", "csrfToken", "accountId"]
+                  "required": [
+                    "status",
+                    "accessToken",
+                    "expiresIn",
+                    "csrfToken",
+                    "accountId"
+                  ]
                 }
               }
             }
@@ -760,11 +881,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -811,11 +940,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -862,17 +999,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/mfa/passkey/options": {
@@ -891,7 +1038,9 @@
                     "minLength": 10
                   }
                 },
-                "required": ["challengeId"]
+                "required": [
+                  "challengeId"
+                ]
               }
             }
           }
@@ -914,11 +1063,16 @@
                           "type": "string"
                         }
                       },
-                      "required": ["challenge"],
+                      "required": [
+                        "challenge"
+                      ],
                       "additionalProperties": {}
                     }
                   },
-                  "required": ["handle", "options"]
+                  "required": [
+                    "handle",
+                    "options"
+                  ]
                 }
               }
             }
@@ -965,11 +1119,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -1016,17 +1178,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/mfa/passkey/verify": {
@@ -1072,11 +1244,21 @@
                         "additionalProperties": {}
                       }
                     },
-                    "required": ["id", "rawId", "type", "response", "clientExtensionResults"],
+                    "required": [
+                      "id",
+                      "rawId",
+                      "type",
+                      "response",
+                      "clientExtensionResults"
+                    ],
                     "additionalProperties": {}
                   }
                 },
-                "required": ["challengeId", "handle", "response"]
+                "required": [
+                  "challengeId",
+                  "handle",
+                  "response"
+                ]
               }
             }
           }
@@ -1110,7 +1292,13 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     }
                   },
-                  "required": ["status", "accessToken", "expiresIn", "csrfToken", "accountId"]
+                  "required": [
+                    "status",
+                    "accessToken",
+                    "expiresIn",
+                    "csrfToken",
+                    "accountId"
+                  ]
                 }
               }
             }
@@ -1157,11 +1345,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -1208,11 +1404,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -1259,17 +1463,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/passkeys/options": {
@@ -1294,17 +1508,24 @@
                           "type": "string"
                         }
                       },
-                      "required": ["challenge"],
+                      "required": [
+                        "challenge"
+                      ],
                       "additionalProperties": {}
                     }
                   },
-                  "required": ["handle", "options"]
+                  "required": [
+                    "handle",
+                    "options"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/passkeys/verify": {
@@ -1346,11 +1567,20 @@
                         "additionalProperties": {}
                       }
                     },
-                    "required": ["id", "rawId", "type", "response", "clientExtensionResults"],
+                    "required": [
+                      "id",
+                      "rawId",
+                      "type",
+                      "response",
+                      "clientExtensionResults"
+                    ],
                     "additionalProperties": {}
                   }
                 },
-                "required": ["handle", "response"]
+                "required": [
+                  "handle",
+                  "response"
+                ]
               }
             }
           }
@@ -1386,7 +1616,13 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         }
                       },
-                      "required": ["status", "accessToken", "expiresIn", "csrfToken", "accountId"]
+                      "required": [
+                        "status",
+                        "accessToken",
+                        "expiresIn",
+                        "csrfToken",
+                        "accountId"
+                      ]
                     },
                     {
                       "type": "object",
@@ -1402,11 +1638,19 @@
                           "type": "array",
                           "items": {
                             "type": "string",
-                            "enum": ["totp", "backup_code", "passkey"]
+                            "enum": [
+                              "totp",
+                              "backup_code",
+                              "passkey"
+                            ]
                           }
                         }
                       },
-                      "required": ["status", "challengeId", "methods"]
+                      "required": [
+                        "status",
+                        "challengeId",
+                        "methods"
+                      ]
                     }
                   ]
                 }
@@ -1455,11 +1699,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -1506,11 +1758,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -1557,17 +1817,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/refresh": {
@@ -1603,7 +1873,13 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     }
                   },
-                  "required": ["status", "accessToken", "expiresIn", "csrfToken", "accountId"]
+                  "required": [
+                    "status",
+                    "accessToken",
+                    "expiresIn",
+                    "csrfToken",
+                    "accountId"
+                  ]
                 }
               }
             }
@@ -1650,11 +1926,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -1701,11 +1985,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -1752,17 +2044,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/logout": {
@@ -1812,11 +2114,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -1863,17 +2173,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/password/forgot": {
@@ -1894,7 +2214,9 @@
                     "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                   }
                 },
-                "required": ["email"]
+                "required": [
+                  "email"
+                ]
               }
             }
           }
@@ -1912,7 +2234,9 @@
                       "const": "reset_sent_if_registered"
                     }
                   },
-                  "required": ["status"]
+                  "required": [
+                    "status"
+                  ]
                 }
               }
             }
@@ -1959,11 +2283,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2010,17 +2342,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/password/reset": {
@@ -2045,7 +2387,10 @@
                     "maxLength": 256
                   }
                 },
-                "required": ["token", "password"]
+                "required": [
+                  "token",
+                  "password"
+                ]
               }
             }
           }
@@ -2063,7 +2408,9 @@
                       "const": "password_reset"
                     }
                   },
-                  "required": ["status"]
+                  "required": [
+                    "status"
+                  ]
                 }
               }
             }
@@ -2110,11 +2457,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2161,11 +2516,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2212,17 +2575,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/service-token": {
@@ -2238,10 +2611,15 @@
                 "properties": {
                   "audience": {
                     "type": "string",
-                    "enum": ["cloud", "assistant"]
+                    "enum": [
+                      "cloud",
+                      "assistant"
+                    ]
                   }
                 },
-                "required": ["audience"]
+                "required": [
+                  "audience"
+                ]
               }
             }
           }
@@ -2264,10 +2642,17 @@
                     },
                     "audience": {
                       "type": "string",
-                      "enum": ["cloud", "assistant"]
+                      "enum": [
+                        "cloud",
+                        "assistant"
+                      ]
                     }
                   },
-                  "required": ["accessToken", "expiresIn", "audience"]
+                  "required": [
+                    "accessToken",
+                    "expiresIn",
+                    "audience"
+                  ]
                 }
               }
             }
@@ -2314,11 +2699,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2365,11 +2758,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2416,11 +2817,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2467,11 +2876,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2482,7 +2899,9 @@
             "bearer": []
           }
         ],
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/auth/session": {
@@ -2504,13 +2923,17 @@
                       "type": "string"
                     }
                   },
-                  "required": ["signedIn"]
+                  "required": [
+                    "signedIn"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/v1/me": {
@@ -2561,7 +2984,11 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["active", "locked", "pending_deletion"]
+                      "enum": [
+                        "active",
+                        "locked",
+                        "pending_deletion"
+                      ]
                     },
                     "deletionScheduledAt": {
                       "anyOf": [
@@ -2600,7 +3027,11 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": ["totp", "passkeys", "backupCodesRemaining"]
+                      "required": [
+                        "totp",
+                        "passkeys",
+                        "backupCodesRemaining"
+                      ]
                     }
                   },
                   "required": [
@@ -2663,11 +3094,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2678,7 +3117,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       },
       "patch": {
         "operationId": "Me_updateProfile",
@@ -2697,7 +3138,10 @@
                   },
                   "locale": {
                     "type": "string",
-                    "enum": ["pl", "en"]
+                    "enum": [
+                      "pl",
+                      "en"
+                    ]
                   }
                 }
               }
@@ -2748,7 +3192,11 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["active", "locked", "pending_deletion"]
+                      "enum": [
+                        "active",
+                        "locked",
+                        "pending_deletion"
+                      ]
                     },
                     "deletionScheduledAt": {
                       "anyOf": [
@@ -2826,11 +3274,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2877,11 +3333,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -2892,7 +3356,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/email/resend-verification": {
@@ -2912,7 +3378,9 @@
                       "const": "verification_sent"
                     }
                   },
-                  "required": ["status"]
+                  "required": [
+                    "status"
+                  ]
                 }
               }
             }
@@ -2959,11 +3427,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3010,11 +3486,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3061,11 +3545,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3076,7 +3568,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/password": {
@@ -3100,7 +3594,9 @@
                     "maxLength": 256
                   }
                 },
-                "required": ["newPassword"]
+                "required": [
+                  "newPassword"
+                ]
               }
             }
           }
@@ -3148,11 +3644,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3199,11 +3703,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3250,11 +3762,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3265,7 +3785,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/mfa/totp/setup": {
@@ -3290,7 +3812,11 @@
                       "type": "string"
                     }
                   },
-                  "required": ["otpauthUri", "qrCodeDataUrl", "secret"]
+                  "required": [
+                    "otpauthUri",
+                    "qrCodeDataUrl",
+                    "secret"
+                  ]
                 }
               }
             }
@@ -3337,11 +3863,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3388,11 +3922,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3439,11 +3981,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3454,7 +4004,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/mfa/totp/confirm": {
@@ -3473,7 +4025,9 @@
                     "pattern": "^\\d{6}$"
                   }
                 },
-                "required": ["code"]
+                "required": [
+                  "code"
+                ]
               }
             }
           }
@@ -3493,7 +4047,9 @@
                       }
                     }
                   },
-                  "required": ["backupCodes"]
+                  "required": [
+                    "backupCodes"
+                  ]
                 }
               }
             }
@@ -3540,11 +4096,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3591,11 +4155,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3642,11 +4214,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3693,11 +4273,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3708,7 +4296,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/mfa/totp": {
@@ -3758,11 +4348,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3809,11 +4407,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3824,7 +4430,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/mfa/backup-codes": {
@@ -3846,7 +4454,9 @@
                       }
                     }
                   },
-                  "required": ["backupCodes"]
+                  "required": [
+                    "backupCodes"
+                  ]
                 }
               }
             }
@@ -3893,11 +4503,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3944,11 +4562,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -3959,7 +4585,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/passkeys": {
@@ -4027,7 +4655,9 @@
                       }
                     }
                   },
-                  "required": ["items"]
+                  "required": [
+                    "items"
+                  ]
                 }
               }
             }
@@ -4038,7 +4668,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       },
       "post": {
         "operationId": "Me_registerPasskey",
@@ -4083,11 +4715,21 @@
                         "additionalProperties": {}
                       }
                     },
-                    "required": ["id", "rawId", "type", "response", "clientExtensionResults"],
+                    "required": [
+                      "id",
+                      "rawId",
+                      "type",
+                      "response",
+                      "clientExtensionResults"
+                    ],
                     "additionalProperties": {}
                   }
                 },
-                "required": ["handle", "name", "response"]
+                "required": [
+                  "handle",
+                  "name",
+                  "response"
+                ]
               }
             }
           }
@@ -4191,11 +4833,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4242,11 +4892,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4257,7 +4915,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/passkeys/options": {
@@ -4282,11 +4942,16 @@
                           "type": "string"
                         }
                       },
-                      "required": ["challenge"],
+                      "required": [
+                        "challenge"
+                      ],
                       "additionalProperties": {}
                     }
                   },
-                  "required": ["handle", "options"]
+                  "required": [
+                    "handle",
+                    "options"
+                  ]
                 }
               }
             }
@@ -4333,11 +4998,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4384,11 +5057,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4399,7 +5080,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/passkeys/{id}": {
@@ -4428,7 +5111,9 @@
                     "maxLength": 64
                   }
                 },
-                "required": ["name"]
+                "required": [
+                  "name"
+                ]
               }
             }
           }
@@ -4476,11 +5161,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4527,11 +5220,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4578,11 +5279,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4593,7 +5302,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       },
       "delete": {
         "operationId": "Me_removePasskey",
@@ -4650,11 +5361,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4701,11 +5420,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4752,11 +5479,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4767,7 +5502,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/sessions": {
@@ -4805,10 +5542,16 @@
                             }
                           },
                           "ip": {
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "userAgent": {
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "device": {
                             "anyOf": [
@@ -4822,7 +5565,10 @@
                                     "type": "string"
                                   }
                                 },
-                                "required": ["name", "platform"]
+                                "required": [
+                                  "name",
+                                  "platform"
+                                ]
                               },
                               {
                                 "type": "null"
@@ -4854,7 +5600,9 @@
                       }
                     }
                   },
-                  "required": ["items"]
+                  "required": [
+                    "items"
+                  ]
                 }
               }
             }
@@ -4865,7 +5613,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       },
       "delete": {
         "operationId": "Me_revokeOtherSessions",
@@ -4884,7 +5634,9 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": ["revoked"]
+                  "required": [
+                    "revoked"
+                  ]
                 }
               }
             }
@@ -4931,11 +5683,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -4946,7 +5706,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/sessions/{id}": {
@@ -5005,11 +5767,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -5056,11 +5826,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -5071,7 +5849,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/devices": {
@@ -5103,7 +5883,10 @@
                             "type": "string"
                           },
                           "clientVersion": {
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "lastSeenAt": {
                             "type": "string",
@@ -5127,7 +5910,9 @@
                       }
                     }
                   },
-                  "required": ["items"]
+                  "required": [
+                    "items"
+                  ]
                 }
               }
             }
@@ -5138,7 +5923,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/devices/{id}": {
@@ -5197,11 +5984,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -5248,11 +6043,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -5263,7 +6066,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/audit": {
@@ -5314,10 +6119,16 @@
                             "type": "string"
                           },
                           "ip": {
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "userAgent": {
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "details": {
                             "type": "object",
@@ -5332,14 +6143,27 @@
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                           }
                         },
-                        "required": ["id", "type", "ip", "userAgent", "details", "createdAt"]
+                        "required": [
+                          "id",
+                          "type",
+                          "ip",
+                          "userAgent",
+                          "details",
+                          "createdAt"
+                        ]
                       }
                     },
                     "nextCursor": {
-                      "type": ["string", "null"]
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
-                  "required": ["items", "nextCursor"]
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ]
                 }
               }
             }
@@ -5350,7 +6174,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/.well-known/jwks.json": {
@@ -5362,7 +6188,9 @@
             "description": ""
           }
         },
-        "tags": ["keys"]
+        "tags": [
+          "keys"
+        ]
       }
     },
     "/oauth2/authorize": {
@@ -5445,7 +6273,12 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["windows", "macos", "linux", "unknown"]
+              "enum": [
+                "windows",
+                "macos",
+                "linux",
+                "unknown"
+              ]
             }
           }
         ],
@@ -5454,7 +6287,9 @@
             "description": ""
           }
         },
-        "tags": ["oauth"]
+        "tags": [
+          "oauth"
+        ]
       }
     },
     "/oauth2/v4/token": {
@@ -5493,7 +6328,13 @@
                         "type": "string"
                       }
                     },
-                    "required": ["grant_type", "client_id", "code", "code_verifier", "redirect_uri"]
+                    "required": [
+                      "grant_type",
+                      "client_id",
+                      "code",
+                      "code_verifier",
+                      "redirect_uri"
+                    ]
                   },
                   {
                     "type": "object",
@@ -5515,7 +6356,11 @@
                         "type": "string"
                       }
                     },
-                    "required": ["grant_type", "client_id", "refresh_token"]
+                    "required": [
+                      "grant_type",
+                      "client_id",
+                      "refresh_token"
+                    ]
                   }
                 ]
               }
@@ -5527,7 +6372,9 @@
             "description": ""
           }
         },
-        "tags": ["oauth"]
+        "tags": [
+          "oauth"
+        ]
       }
     },
     "/oauth2/v1/userinfo": {
@@ -5539,7 +6386,9 @@
             "description": ""
           }
         },
-        "tags": ["oauth"]
+        "tags": [
+          "oauth"
+        ]
       }
     },
     "/oauth2/v2/tokeninfo": {
@@ -5551,7 +6400,9 @@
             "description": ""
           }
         },
-        "tags": ["oauth"]
+        "tags": [
+          "oauth"
+        ]
       }
     },
     "/oauth2/revoke": {
@@ -5563,7 +6414,9 @@
             "description": ""
           }
         },
-        "tags": ["oauth"]
+        "tags": [
+          "oauth"
+        ]
       }
     },
     "/v1/auth/providers": {
@@ -5585,13 +6438,17 @@
                       }
                     }
                   },
-                  "required": ["providers"]
+                  "required": [
+                    "providers"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/auth/oidc/{provider}/authorize": {
@@ -5612,7 +6469,9 @@
             "description": ""
           }
         },
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/auth/sso/discover": {
@@ -5634,7 +6493,9 @@
                           "const": false
                         }
                       },
-                      "required": ["sso"]
+                      "required": [
+                        "sso"
+                      ]
                     },
                     {
                       "type": "object",
@@ -5653,14 +6514,23 @@
                         },
                         "protocol": {
                           "type": "string",
-                          "enum": ["oidc", "saml"]
+                          "enum": [
+                            "oidc",
+                            "saml"
+                          ]
                         },
                         "startUrl": {
                           "type": "string",
                           "format": "uri"
                         }
                       },
-                      "required": ["sso", "organizationId", "name", "protocol", "startUrl"]
+                      "required": [
+                        "sso",
+                        "organizationId",
+                        "name",
+                        "protocol",
+                        "startUrl"
+                      ]
                     }
                   ]
                 }
@@ -5668,7 +6538,9 @@
             }
           }
         },
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/auth/sso/{organizationId}/start": {
@@ -5689,7 +6561,9 @@
             "description": ""
           }
         },
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/auth/saml/{organizationId}/metadata": {
@@ -5710,7 +6584,9 @@
             "description": ""
           }
         },
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/me/identities": {
@@ -5739,7 +6615,10 @@
                             "type": "string"
                           },
                           "email": {
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "createdAt": {
                             "type": "string",
@@ -5747,11 +6626,18 @@
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                           }
                         },
-                        "required": ["id", "provider", "email", "createdAt"]
+                        "required": [
+                          "id",
+                          "provider",
+                          "email",
+                          "createdAt"
+                        ]
                       }
                     }
                   },
-                  "required": ["items"]
+                  "required": [
+                    "items"
+                  ]
                 }
               }
             }
@@ -5762,7 +6648,9 @@
             "bearer": []
           }
         ],
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/me/identities/{provider}/link": {
@@ -5791,7 +6679,9 @@
                       "format": "uri"
                     }
                   },
-                  "required": ["redirectUrl"]
+                  "required": [
+                    "redirectUrl"
+                  ]
                 }
               }
             }
@@ -5838,11 +6728,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -5889,11 +6787,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -5904,7 +6810,9 @@
             "bearer": []
           }
         ],
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/me/identities/{id}": {
@@ -5963,11 +6871,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6014,11 +6930,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6065,11 +6989,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6080,7 +7012,9 @@
             "bearer": []
           }
         ],
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/organizations": {
@@ -6104,7 +7038,10 @@
                     "pattern": "^(?=.{4,253}$)([a-z0-9-]{1,63}\\.)+[a-z]{2,63}$"
                   }
                 },
-                "required": ["name", "domain"]
+                "required": [
+                  "name",
+                  "domain"
+                ]
               }
             }
           }
@@ -6138,7 +7075,10 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": ["oidc", "saml"]
+                          "enum": [
+                            "oidc",
+                            "saml"
+                          ]
                         },
                         {
                           "type": "null"
@@ -6147,7 +7087,11 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": ["owner", "admin", "member"]
+                      "enum": [
+                        "owner",
+                        "admin",
+                        "member"
+                      ]
                     }
                   },
                   "required": [
@@ -6204,11 +7148,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6255,11 +7207,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6306,11 +7266,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6321,7 +7289,9 @@
             "bearer": []
           }
         ],
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       },
       "get": {
         "operationId": "Identity_listOrganizations",
@@ -6360,7 +7330,10 @@
                             "anyOf": [
                               {
                                 "type": "string",
-                                "enum": ["oidc", "saml"]
+                                "enum": [
+                                  "oidc",
+                                  "saml"
+                                ]
                               },
                               {
                                 "type": "null"
@@ -6369,7 +7342,11 @@
                           },
                           "role": {
                             "type": "string",
-                            "enum": ["owner", "admin", "member"]
+                            "enum": [
+                              "owner",
+                              "admin",
+                              "member"
+                            ]
                           }
                         },
                         "required": [
@@ -6383,7 +7360,9 @@
                       }
                     }
                   },
-                  "required": ["items"]
+                  "required": [
+                    "items"
+                  ]
                 }
               }
             }
@@ -6394,7 +7373,9 @@
             "bearer": []
           }
         ],
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/organizations/{id}": {
@@ -6439,7 +7420,10 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": ["oidc", "saml"]
+                          "enum": [
+                            "oidc",
+                            "saml"
+                          ]
                         },
                         {
                           "type": "null"
@@ -6448,7 +7432,11 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": ["owner", "admin", "member"]
+                      "enum": [
+                        "owner",
+                        "admin",
+                        "member"
+                      ]
                     }
                   },
                   "required": [
@@ -6505,11 +7493,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6556,11 +7552,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6571,7 +7575,9 @@
             "bearer": []
           }
         ],
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/organizations/{id}/verify-domain": {
@@ -6616,7 +7622,10 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": ["oidc", "saml"]
+                          "enum": [
+                            "oidc",
+                            "saml"
+                          ]
                         },
                         {
                           "type": "null"
@@ -6625,7 +7634,11 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": ["owner", "admin", "member"]
+                      "enum": [
+                        "owner",
+                        "admin",
+                        "member"
+                      ]
                     }
                   },
                   "required": [
@@ -6682,11 +7695,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6733,11 +7754,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6784,11 +7813,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6835,11 +7872,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -6850,7 +7895,9 @@
             "bearer": []
           }
         ],
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/organizations/{id}/sso": {
@@ -6892,7 +7939,12 @@
                         "minLength": 1
                       }
                     },
-                    "required": ["protocol", "issuer", "clientId", "clientSecret"]
+                    "required": [
+                      "protocol",
+                      "issuer",
+                      "clientId",
+                      "clientSecret"
+                    ]
                   },
                   {
                     "type": "object",
@@ -6914,7 +7966,12 @@
                         "minLength": 100
                       }
                     },
-                    "required": ["protocol", "entryPoint", "idpIssuer", "idpCert"]
+                    "required": [
+                      "protocol",
+                      "entryPoint",
+                      "idpIssuer",
+                      "idpCert"
+                    ]
                   }
                 ]
               }
@@ -6950,7 +8007,10 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": ["oidc", "saml"]
+                          "enum": [
+                            "oidc",
+                            "saml"
+                          ]
                         },
                         {
                           "type": "null"
@@ -6959,7 +8019,11 @@
                     },
                     "role": {
                       "type": "string",
-                      "enum": ["owner", "admin", "member"]
+                      "enum": [
+                        "owner",
+                        "admin",
+                        "member"
+                      ]
                     }
                   },
                   "required": [
@@ -7016,11 +8080,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7067,11 +8139,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7118,11 +8198,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7169,11 +8257,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7184,7 +8280,9 @@
             "bearer": []
           }
         ],
-        "tags": ["identity"]
+        "tags": [
+          "identity"
+        ]
       }
     },
     "/v1/plans": {
@@ -7209,7 +8307,12 @@
                         "properties": {
                           "id": {
                             "type": "string",
-                            "enum": ["free", "plus", "pro", "business"]
+                            "enum": [
+                              "free",
+                              "plus",
+                              "pro",
+                              "business"
+                            ]
                           },
                           "name": {
                             "type": "string"
@@ -7269,17 +8372,27 @@
                             ]
                           }
                         },
-                        "required": ["id", "name", "monthlyPriceEurCents", "limits"]
+                        "required": [
+                          "id",
+                          "name",
+                          "monthlyPriceEurCents",
+                          "limits"
+                        ]
                       }
                     }
                   },
-                  "required": ["provider", "plans"]
+                  "required": [
+                    "provider",
+                    "plans"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["billing"]
+        "tags": [
+          "billing"
+        ]
       }
     },
     "/v1/me/subscription": {
@@ -7296,11 +8409,20 @@
                   "properties": {
                     "plan": {
                       "type": "string",
-                      "enum": ["free", "plus", "pro", "business"]
+                      "enum": [
+                        "free",
+                        "plus",
+                        "pro",
+                        "business"
+                      ]
                     },
                     "status": {
                       "type": "string",
-                      "enum": ["active", "past_due", "canceled"]
+                      "enum": [
+                        "active",
+                        "past_due",
+                        "canceled"
+                      ]
                     },
                     "currentPeriodEnd": {
                       "anyOf": [
@@ -7367,7 +8489,13 @@
                       ]
                     }
                   },
-                  "required": ["plan", "status", "currentPeriodEnd", "manageable", "limits"]
+                  "required": [
+                    "plan",
+                    "status",
+                    "currentPeriodEnd",
+                    "manageable",
+                    "limits"
+                  ]
                 }
               }
             }
@@ -7378,7 +8506,9 @@
             "bearer": []
           }
         ],
-        "tags": ["billing"]
+        "tags": [
+          "billing"
+        ]
       }
     },
     "/v1/me/subscription/checkout": {
@@ -7394,10 +8524,16 @@
                 "properties": {
                   "plan": {
                     "type": "string",
-                    "enum": ["plus", "pro", "business"]
+                    "enum": [
+                      "plus",
+                      "pro",
+                      "business"
+                    ]
                   }
                 },
-                "required": ["plan"]
+                "required": [
+                  "plan"
+                ]
               }
             }
           }
@@ -7415,7 +8551,9 @@
                       "format": "uri"
                     }
                   },
-                  "required": ["url"]
+                  "required": [
+                    "url"
+                  ]
                 }
               }
             }
@@ -7462,11 +8600,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7513,11 +8659,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7564,11 +8718,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7615,11 +8777,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7630,7 +8800,9 @@
             "bearer": []
           }
         ],
-        "tags": ["billing"]
+        "tags": [
+          "billing"
+        ]
       }
     },
     "/v1/me/subscription/portal": {
@@ -7650,7 +8822,9 @@
                       "format": "uri"
                     }
                   },
-                  "required": ["url"]
+                  "required": [
+                    "url"
+                  ]
                 }
               }
             }
@@ -7697,11 +8871,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7748,11 +8930,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7799,11 +8989,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7814,7 +9012,9 @@
             "bearer": []
           }
         ],
-        "tags": ["billing"]
+        "tags": [
+          "billing"
+        ]
       }
     },
     "/v1/billing/webhooks/stripe": {
@@ -7864,11 +9064,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -7915,17 +9123,27 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
           }
         },
-        "tags": ["billing"]
+        "tags": [
+          "billing"
+        ]
       }
     },
     "/v1/me/avatar": {
@@ -7975,11 +9193,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8026,11 +9252,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8077,11 +9311,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8128,11 +9370,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8179,11 +9429,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8194,7 +9452,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       },
       "delete": {
         "operationId": "Avatar_remove",
@@ -8209,7 +9469,9 @@
             "bearer": []
           }
         ],
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/avatars/{accountId}": {
@@ -8230,7 +9492,9 @@
             "description": ""
           }
         },
-        "tags": ["me"]
+        "tags": [
+          "me"
+        ]
       }
     },
     "/v1/me/export": {
@@ -8260,7 +9524,11 @@
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                     }
                   },
-                  "required": ["id", "status", "expiresAt"]
+                  "required": [
+                    "id",
+                    "status",
+                    "expiresAt"
+                  ]
                 }
               }
             }
@@ -8307,11 +9575,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8358,11 +9634,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8373,7 +9657,9 @@
             "bearer": []
           }
         ],
-        "tags": ["privacy"]
+        "tags": [
+          "privacy"
+        ]
       }
     },
     "/v1/me/export/{id}": {
@@ -8402,7 +9688,9 @@
                       "const": "nexus-account-export/1"
                     }
                   },
-                  "required": ["format"],
+                  "required": [
+                    "format"
+                  ],
                   "additionalProperties": {}
                 }
               }
@@ -8450,11 +9738,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8501,11 +9797,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8516,7 +9820,9 @@
             "bearer": []
           }
         ],
-        "tags": ["privacy"]
+        "tags": [
+          "privacy"
+        ]
       }
     },
     "/v1/me/deletion": {
@@ -8557,7 +9863,10 @@
                       "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
                     }
                   },
-                  "required": ["status", "deletionScheduledAt"]
+                  "required": [
+                    "status",
+                    "deletionScheduledAt"
+                  ]
                 }
               }
             }
@@ -8604,11 +9913,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8655,11 +9972,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8706,11 +10031,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8757,11 +10090,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8772,7 +10113,9 @@
             "bearer": []
           }
         ],
-        "tags": ["privacy"]
+        "tags": [
+          "privacy"
+        ]
       },
       "delete": {
         "operationId": "Privacy_cancel",
@@ -8790,7 +10133,9 @@
                       "const": "active"
                     }
                   },
-                  "required": ["status"]
+                  "required": [
+                    "status"
+                  ]
                 }
               }
             }
@@ -8837,11 +10182,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8888,11 +10241,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -8903,7 +10264,9 @@
             "bearer": []
           }
         ],
-        "tags": ["privacy"]
+        "tags": [
+          "privacy"
+        ]
       }
     },
     "/v1/me/sync": {
@@ -8934,11 +10297,16 @@
                             "maximum": 9007199254740991
                           }
                         },
-                        "required": ["dataType", "items"]
+                        "required": [
+                          "dataType",
+                          "items"
+                        ]
                       }
                     }
                   },
-                  "required": ["types"]
+                  "required": [
+                    "types"
+                  ]
                 }
               }
             }
@@ -8985,11 +10353,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -9000,7 +10376,9 @@
             "bearer": []
           }
         ],
-        "tags": ["sync"]
+        "tags": [
+          "sync"
+        ]
       },
       "delete": {
         "operationId": "SyncData_clear",
@@ -9048,11 +10426,19 @@
                             "type": "string"
                           }
                         },
-                        "required": ["pointer", "detail"]
+                        "required": [
+                          "pointer",
+                          "detail"
+                        ]
                       }
                     }
                   },
-                  "required": ["type", "title", "status", "code"]
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code"
+                  ]
                 }
               }
             }
@@ -9063,7 +10449,9 @@
             "bearer": []
           }
         ],
-        "tags": ["sync"]
+        "tags": [
+          "sync"
+        ]
       }
     }
   },
