@@ -1,0 +1,989 @@
+{
+  "dzial": "dzwiek",
+  "narzedzia": [
+    {
+      "polecenie": "acestep-ace-lm",
+      "sciezka": "/danaco/programy/bin/acestep-ace-lm",
+      "dzial": "dzwiek",
+      "do_czego": "Etap 1 silnika C++ ACE-Step 1.5 (GGUF, CPU, bez sieci, ok. 15 s): z opisu w żądaniu JSON tworzy tekst piosenki, BPM, tonację i kody audio (podklad.json → podklad0.json dla acestep-ace-synth). Ustaw use_cot_caption: false; bez pola lyrics sam dopisze tekst – na podkład lyrics: [Instrumental].",
+      "kiedy_uzywac": [
+        "muzyka z opisu: tekst piosenki i kody audio przed renderem",
+        "piosenka z wokalem po polsku z silnika C++ (vocal_language pl)",
+        "podgląd tekstu, BPM i tonacji przed kosztownym renderem"
+      ],
+      "wywolanie": "acestep-ace-lm --models /danaco/programy/modele/muzyka/ace-step-1.5-gguf --request podklad.json  # JSON: caption, lyrics, vocal_language, bpm, duration, use_cot_caption:false, lm_model, synth_model",
+      "proba": "acestep-ace-lm --help 2>&1 | grep -q -- --request",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "acestep-ace-server",
+      "sciezka": "/danaco/programy/bin/acestep-ace-server",
+      "dzial": "dzwiek",
+      "do_czego": "Serwer HTTP silnika C++ ACE-Step 1.5 (domyślnie 127.0.0.1:8080): trzyma modele GGUF między zapytaniami (/synth, /understand, /vae, /health, /props); do wielu generacji muzyki z opisu bez ponownego ładowania. Jednorazowo prościej acestep-ace-lm i -synth.",
+      "kiedy_uzywac": [
+        "usługa generowania muzyki z opisu dla aplikacji",
+        "wiele podkładów pod rząd bez ładowania modeli za każdym razem",
+        "lokalne API muzyki AI na CPU"
+      ],
+      "wywolanie": "acestep-ace-server --models /danaco/programy/modele/muzyka/ace-step-1.5-gguf --host 127.0.0.1 --port 8085  # potem: curl http://127.0.0.1:8085/health",
+      "proba": "acestep-ace-server --help 2>&1 | grep -q -- --port",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "acestep-ace-synth",
+      "sciezka": "/danaco/programy/bin/acestep-ace-synth",
+      "dzial": "dzwiek",
+      "do_czego": "Zestaw C++ ACE-Step 1.5 (ggml, GGUF, CPU, bez sieci): muzyka z opisu, także piosenki z wokalem po polsku – acestep-ace-lm, potem acestep-ace-synth renderuje MP3/WAV 48 kHz (ok. 30 s na 10 s utworu); do tego -ace-understand, -ace-server, -mp3-codec, -neural-codec.",
+      "kiedy_uzywac": [
+        "muzyka z opisu na CPU bez Pythona",
+        "podkład muzyczny do filmu albo reklamy",
+        "piosenka z wokalem i tekstem po polsku",
+        "render żądania po acestep-ace-lm do MP3"
+      ],
+      "wywolanie": "acestep-ace-synth --models /danaco/programy/modele/muzyka/ace-step-1.5-gguf --request podklad0.json  # po acestep-ace-lm; wynik podklad00.mp3",
+      "proba": "acestep-ace-synth --help 2>&1 | grep -q acestep.cpp",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "acestep-cpp",
+      "kiedy_NIE_uzywac": "Piosenki przez Pythona (python-muzyka-ace) obecnie nie generują; instrumentalny podkład albo efekt z opisu w kilkanaście sekund: python-stable-audio."
+    },
+    {
+      "polecenie": "acestep-ace-understand",
+      "sciezka": "/danaco/programy/bin/acestep-ace-understand",
+      "dzial": "dzwiek",
+      "do_czego": "Analiza nagrania silnikiem C++ ACE-Step 1.5 (CPU, bez sieci): z WAV/MP3 odtwarza opis stylu (po angielsku), tekst, BPM, tonację, metrum i kody audio w JSON w formacie żądania acestep-ace-synth; ok. 11 s na 10 s nagrania.",
+      "kiedy_uzywac": [
+        "opis stylu, tempo BPM i tonacja istniejącego utworu",
+        "rozpoznaj gatunek i instrumenty nagrania muzycznego",
+        "żądanie JSON z kodami audio do ponownego renderu"
+      ],
+      "wywolanie": "acestep-ace-understand --models /danaco/programy/modele/muzyka/ace-step-1.5-gguf --src-audio utwor.mp3 -o opis.json",
+      "proba": "acestep-ace-understand --help 2>&1 | grep -q -- --src-audio",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "acestep-mp3-codec",
+      "sciezka": "/danaco/programy/bin/acestep-mp3-codec",
+      "dzial": "dzwiek",
+      "do_czego": "Koder i dekoder MP3 z zestawu ACE-Step C++: WAV → MP3 z przepływnością -b (domyślnie 128 kb/s) albo MP3 → WAV 16/24/32-bit (--format); tryb według rozszerzenia pliku wyjściowego, bez ffmpeg, w milisekundach.",
+      "kiedy_uzywac": [
+        "zamień WAV na MP3 bez ffmpeg",
+        "MP3 z ACE-Step na WAV 24-bit do miksu"
+      ],
+      "wywolanie": "acestep-mp3-codec -i piosenka.wav -o piosenka.mp3 -b 192",
+      "proba": "acestep-mp3-codec --help 2>&1 | grep -q Bitrate",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "acestep-neural-codec",
+      "sciezka": "/danaco/programy/bin/acestep-neural-codec",
+      "dzial": "dzwiek",
+      "do_czego": "Neuronowy kodek audio ACE-Step (VAE GGUF, CPU): koduje WAV/MP3 do latentu .vae (ok. 51 kb/s), .nac8 (ok. 13 kb/s) lub .nac4 (ok. 6,8 kb/s) i dekoduje z powrotem do WAV 48 kHz; do eksperymentów z latentami i bardzo silnej kompresji muzyki.",
+      "kiedy_uzywac": [
+        "bardzo silna kompresja nagrania muzycznego (7–13 kb/s)",
+        "latent VAE utworu do eksperymentów z ACE-Step"
+      ],
+      "wywolanie": "acestep-neural-codec --vae /danaco/programy/modele/muzyka/ace-step-1.5-gguf/vae-BF16.gguf --encode -i utwor.wav --q8  # powrót: --decode -i utwor.nac8",
+      "proba": "acestep-neural-codec --help 2>&1 | grep -q -- --encode",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "airwindows",
+      "sciezka": "/danaco/programy/bin/airwindows",
+      "dzial": "dzwiek",
+      "do_czego": "524 efekty Airwindows Consolidated (poglos, tasma, konsola, saturacja, dynamika) na plikach audio bez okna.",
+      "kiedy_uzywac": [
+        "cieplo tasmy lub poglos na lektorze",
+        "obrobka muzyki do reklamy"
+      ],
+      "wywolanie": "airwindows zastosuj we.wav wy.wav -e ToTape8 -e \"Chamber:wetness=0.3\"",
+      "proba": "airwindows lista >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "airwindows",
+      "wersja": "2026-09-19 b6eef0a"
+    },
+    {
+      "polecenie": "aubio",
+      "sciezka": "/usr/bin/aubio",
+      "dzial": "dzwiek",
+      "do_czego": "Analiza dzwieku: onsety, tempo i beaty, wysokosc; montaz w rytm muzyki.",
+      "kiedy_uzywac": [
+        "tempo BPM utworu",
+        "momenty uderzen do ciec montazu"
+      ],
+      "wywolanie": "aubio tempo -i utwor.wav",
+      "proba": "aubio --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "aubio",
+      "wersja": "0.4.9 (apt aubio-tools)"
+    },
+    {
+      "polecenie": "audiowaveform",
+      "sciezka": "/danaco/programy/bin/audiowaveform",
+      "dzial": "dzwiek",
+      "do_czego": "Dane fali dzwieku (JSON/.dat dla peaks.js) i obraz fali PNG w kolorach marki z MP3, WAV, FLAC, Ogg, Opus.",
+      "kiedy_uzywac": [
+        "odtwarzacz podcastu z fala",
+        "miniatura nagrania jako fala",
+        "dane fali do edytora audio w przegladarce"
+      ],
+      "wywolanie": "audiowaveform -i a.mp3 -o fala.png -w 1600 -h 240 --waveform-style bars",
+      "proba": "audiowaveform --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "audiowaveform",
+      "wersja": "1.10.3"
+    },
+    {
+      "polecenie": "beet",
+      "sciezka": "/danaco/programy/bin/beet",
+      "dzial": "dzwiek",
+      "do_czego": "beets 2.14: porządkuje bibliotekę muzyki i podkładów – import do jednolitej struktury katalogów, poprawa i masowa edycja znaczników ID3/Vorbis, wyszukiwanie w bazie SQLite. Bez sieci import -A (as-is); dopasowanie do MusicBrainz wymaga internetu.",
+      "kiedy_uzywac": [
+        "uporządkuj bibliotekę muzyki i podkładów",
+        "popraw znaczniki ID3 wielu plików MP3 naraz",
+        "jednolite nazwy plików i katalogów utworów"
+      ],
+      "wywolanie": "beet -c beets.yaml import -A podklady/  # beets.yaml: directory, library, import: {copy: yes, autotag: no}",
+      "proba": "beet version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "beets"
+    },
+    {
+      "polecenie": "csound",
+      "sciezka": "/danaco/programy/bin/csound",
+      "dzial": "dzwiek",
+      "do_czego": "Csound 6.18: synteza dźwięku i efektów pisana w kodzie (orkiestra i partytura w pliku .csd), render do WAV bez okna w ułamku sekundy; do proceduralnych efektów, sygnałów testowych i syntetycznych brzmień, nie do muzyki z opisu.",
+      "kiedy_uzywac": [
+        "efekt dźwiękowy albo sygnał wygenerowany kodem",
+        "syntetyczne brzmienie z oscylatorów i obwiedni",
+        "sygnał testowy o zadanej częstotliwości"
+      ],
+      "wywolanie": "csound -m0 -d -W -o efekt.wav efekt.csd",
+      "proba": "csound --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "csound"
+    },
+    {
+      "polecenie": "deep-filter",
+      "sciezka": "/danaco/programy/bin/deep-filter",
+      "dzial": "dzwiek",
+      "do_czego": "DeepFilterNet 0.5.6 (Rust, model wbudowany, CPU, bez sieci): odszumianie nagrań mowy siecią neuronową – usuwa stały szum tła (wentylator, ulica, syk mikrofonu) wielokrotnie szybciej niż czas nagrania; wejście WAV 16-bit, wynik do katalogu -o. Nie rozdziela muzyki.",
+      "kiedy_uzywac": [
+        "odszumianie nagrania głosu",
+        "usuń szum tła z lektora, podcastu albo wywiadu",
+        "oczyść próbkę głosu przed klonowaniem albo transkrypcją"
+      ],
+      "wywolanie": "deep-filter --pf -o odszumione nagranie.wav  # wynik: odszumione/nagranie.wav; łagodniej: -a 20",
+      "proba": "deep-filter --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "deepfilternet"
+    },
+    {
+      "polecenie": "demucs",
+      "sciezka": "/danaco/programy/bin/demucs",
+      "dzial": "dzwiek",
+      "do_czego": "Demucs 4.1 (HTDemucs, CPU, środowisko whisperx): rozdziela utwór na wokal, perkusję, bas i resztę (htdemucs_6s także gitarę i fortepian), kilka razy szybciej niż czas nagrania. Modele z dysku tylko z HF_HUB_CACHE=/danaco/programy/modele/muzyka/hf/hub.",
+      "kiedy_uzywac": [
+        "oddziel wokal od muzyki",
+        "podkład instrumentalny (karaoke) z piosenki",
+        "wyodrębnij perkusję albo bas z utworu",
+        "separacja ścieżek nagrania muzycznego"
+      ],
+      "wywolanie": "HF_HUB_CACHE=/danaco/programy/modele/muzyka/hf/hub demucs --two-stems vocals -o rozdzielone piosenka.mp3  # rozdzielone/htdemucs/piosenka/vocals.wav, no_vocals.wav",
+      "proba": "HF_HUB_OFFLINE=1 HF_HUB_CACHE=/danaco/programy/modele/muzyka/hf/hub /danaco/programy/dzwiek/whisperx/srodowisko/bin/python -c \"from demucs.hf import get_hf_model; get_hf_model('htdemucs')\" >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "espeak-ng",
+      "sciezka": "/usr/bin/espeak-ng",
+      "dzial": "dzwiek",
+      "do_czego": "eSpeak NG 1.52: prosta, wyraźnie syntetyczna synteza mowy (ponad 100 głosów, w tym polski) i zapis fonetyczny IPA; do testów wymowy, fonemów i roboczych nagrań, nie na lektora. Naturalny lektor po polsku: piper albo python-lektor-*.",
+      "kiedy_uzywac": [
+        "transkrypcja fonetyczna IPA tekstu po polsku",
+        "szybki robotyczny głos testowy do sprawdzenia napisów",
+        "sprawdź wymowę słowa przed syntezą mowy"
+      ],
+      "wywolanie": "espeak-ng -v pl -q --ipa 'Zażółć gęślą jaźń'  # głos do pliku: espeak-ng -v pl -w test.wav 'Dzień dobry'",
+      "proba": "espeak-ng -v pl -q --ipa 'test' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "espeak-ng"
+    },
+    {
+      "polecenie": "ffmpeg-normalize",
+      "sciezka": "/danaco/programy/bin/ffmpeg-normalize",
+      "dzial": "dzwiek",
+      "do_czego": "Normalizacja glosnosci nagran i sciezek wideo do LUFS (EBU R128, loudnorm dwuprzebiegowo) z limitem szczytow.",
+      "kiedy_uzywac": [
+        "koncowy eksport wideo promo",
+        "wyrownanie glosnosci lektora"
+      ],
+      "wywolanie": "ffmpeg-normalize promo.mp4 -o out.mp4 -c:a aac -b:a 192k -t -14 -tp -1",
+      "proba": "ffmpeg-normalize --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "airwindows",
+      "wersja": "1.42.0",
+      "zaleznosci": [
+        "ffmpeg"
+      ]
+    },
+    {
+      "polecenie": "fluidsynth",
+      "sciezka": "/danaco/programy/bin/fluidsynth",
+      "dzial": "dzwiek",
+      "do_czego": "FluidSynth 2.4: renderuje plik MIDI do WAV bankiem brzmień SoundFont .sf2 (GeneralUser GS w zasobach, FluidR3_GM w /usr/share/sounds/sf2) bez okna, szybciej niż czas rzeczywisty; jeden bank obsługuje wszystkie instrumenty General MIDI.",
+      "kiedy_uzywac": [
+        "podkład audio z pliku MIDI",
+        "odsłuch aranżacji MIDI z musescore albo mido",
+        "render MIDI do WAV bankiem SoundFont"
+      ],
+      "wywolanie": "fluidsynth -qni /danaco/programy/zasoby/media/instrumenty/generaluser-gs/GeneralUser-GS.sf2 utwor.mid -F podklad.wav -r 48000",
+      "proba": "fluidsynth --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "fluidsynth"
+    },
+    {
+      "polecenie": "fpcalc",
+      "sciezka": "/danaco/programy/bin/fpcalc",
+      "dzial": "dzwiek",
+      "do_czego": "fpcalc 1.6 (Chromaprint/AcoustID): liczy odcisk akustyczny nagrania z treści dźwięku, niezależny od formatu i kompresji – do wykrywania duplikatów w bibliotece i sprawdzania, czy dwa pliki to to samo nagranie; wynik tekst albo JSON.",
+      "kiedy_uzywac": [
+        "wykryj duplikaty utworów w bibliotece",
+        "czy dwa pliki audio to to samo nagranie",
+        "odcisk AcoustID do identyfikacji utworu"
+      ],
+      "wywolanie": "fpcalc -json -length 120 utwor.mp3",
+      "proba": "fpcalc -version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "fpcalc"
+    },
+    {
+      "polecenie": "freesound",
+      "sciezka": "/danaco/programy/bin/freesound",
+      "dzial": "dzwiek",
+      "do_czego": "Wyszukiwanie i pobieranie efektow dzwiekowych CC0 z Freesound z plikiem licencji i autora. Darmowy klucz FREESOUND_API_KEY.",
+      "kiedy_uzywac": [
+        "whoosh, klik UI, ambient z licencja CC0",
+        "efekt, ktorego nie ma w zasobach lokalnych"
+      ],
+      "wywolanie": "freesound szukaj whoosh -n 10 --max-s 3",
+      "proba": "freesound --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wyszukiwanie-zasobow-cc0-i-stock",
+      "wersja": "klient API"
+    },
+    {
+      "polecenie": "kokoro",
+      "sciezka": "/danaco/programy/bin/kokoro",
+      "dzial": "dzwiek",
+      "do_czego": "Kokoro 0.9.4 (model 82M, środowisko dzwiek/glos): synteza mowy po angielsku i w kilku innych językach (es, fr, it, pt, hi, ja, zh) – bez polskiego. Wagi i głosy z modele/lektor/kokoro-82m są podpięte w pamięci HF (hexgrad/Kokoro-82M), więc działa offline.",
+      "kiedy_uzywac": [
+        "lektor po angielsku z gotowych głosów Kokoro (po pobraniu modelu)",
+        "lekka synteza mowy angielskiej na CPU"
+      ],
+      "wywolanie": "kokoro -m af_heart -t 'Welcome to our studio.' -o lektor-en.wav",
+      "proba": "/danaco/programy/dzwiek/glos/srodowisko/bin/python -c \"import importlib.util as u; from huggingface_hub import hf_hub_download as d; assert u.find_spec('kokoro'); [d('hexgrad/Kokoro-82M', f, local_files_only=True) for f in ('config.json', 'kokoro-v1_0.pth', 'voices/af_heart.pt')]\" >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "kiedy_NIE_uzywac": "Tekst po polsku – Kokoro nie ma polskiego; użyj piper (najszybszy), python-lektor-lekkie (Supertonic 3), python-lektor-voxcpm (głos z opisu) albo python-lektor-xtts (klon głosu).",
+      "skill": "kokoro"
+    },
+    {
+      "polecenie": "lilypond",
+      "sciezka": "/danaco/programy/bin/lilypond",
+      "dzial": "dzwiek",
+      "do_czego": "GNU LilyPond 2.24: skład nut z zapisu tekstowego .ly do PDF, SVG, PNG i MIDI, bez okna; wersjonowalne partytury w gicie. PDF bez Ghostscriptu: -dbackend=cairo. Uruchomienie trwa ok. 8 s i sypie komunikatami fontconfig (brak zapisywalnej pamięci czcionek).",
+      "kiedy_uzywac": [
+        "nuty do druku z zapisu tekstowego",
+        "partytura PDF i MIDI z pliku .ly",
+        "śpiewnik albo materiały z nutami generowane skryptem"
+      ],
+      "wywolanie": "lilypond -dbackend=cairo -s -o nuty/kotek kotek.ly  # wynik nuty/kotek.pdf",
+      "proba": "lilypond --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "lilypond"
+    },
+    {
+      "polecenie": "lv2apply",
+      "sciezka": "/danaco/programy/bin/lv2apply",
+      "dzial": "dzwiek",
+      "do_czego": "lv2apply (lilv 0.26): nakłada jedną wtyczkę LV2 na plik WAV bez okna; działają m.in. x42 darc (kompresor), Calf Limiter, Compressor i Reverb oraz rubberband.lv2 (wysokość). Limiter i kompresor LSP, x42 fat1 (autotune), dpl, fil4 i Dragonfly kończą się błędem.",
+      "kiedy_uzywac": [
+        "kompresor albo limiter na nagraniu lektora",
+        "pogłos Calf Reverb na pliku WAV",
+        "zmiana wysokości głosu o półtony (rubberband.lv2)"
+      ],
+      "wywolanie": "lv2apply -i lektor.wav -o lektor-komp.wav -c threshold -20 'http://gareus.org/oss/lv2/darc#mono'  # lista: lv2ls; parametry: lv2info URI",
+      "proba": "lv2ls | grep -q 'gareus.org/oss/lv2/darc'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "lv2apply"
+    },
+    {
+      "polecenie": "musescore",
+      "sciezka": "/danaco/programy/bin/musescore",
+      "dzial": "dzwiek",
+      "do_czego": "MuseScore Studio 4.7.5 (AppImage) bez okna: konwertuje MusicXML, MSCZ i MIDI do PDF, PNG, MIDI, MP3 i MSCZ – partytura do druku albo szybki odsłuch. Wymaga xvfb-run -a (bez niego błąd Qt „no platform plugin”).",
+      "kiedy_uzywac": [
+        "partytura PDF z pliku MusicXML albo MIDI",
+        "odsłuch MP3 zapisu nutowego",
+        "konwersja nut między formatami (MusicXML, MIDI, MSCZ)"
+      ],
+      "wywolanie": "xvfb-run -a musescore -o partytura.pdf utwor.musicxml  # też .png (z -r 300), .mp3, .mid, .mscz",
+      "proba": "xvfb-run -a musescore --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "musescore"
+    },
+    {
+      "polecenie": "phonemize",
+      "sciezka": "/danaco/programy/bin/phonemize",
+      "dzial": "dzwiek",
+      "do_czego": "phonemizer 3.3 (fork, środowisko Kokoro) z backendem espeak: zamienia tekst na fonemy IPA w wielu językach, także po polsku (-l pl), z separatorami głosek i słów; do przygotowania danych syntezy mowy i kontroli wymowy. Flaga -V kończy się błędem.",
+      "kiedy_uzywac": [
+        "zapis fonetyczny IPA tekstu po polsku",
+        "fonemy do przygotowania danych syntezy mowy",
+        "transkrypcja fonetyczna listy słów z pliku"
+      ],
+      "wywolanie": "phonemize -l pl -b espeak -p ' ' -w ' | ' --strip teksty.txt -o fonemy.txt",
+      "proba": "echo 'Dzień dobry' | phonemize -l pl 2>/dev/null | grep -q 'dʑ'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "piper",
+      "sciezka": "/danaco/programy/dzwiek/lektor/piper/program/piper",
+      "dzial": "dzwiek",
+      "do_czego": "Piper 1.2 (C++, ONNX, CPU, bez sieci): najszybsza synteza mowy po polsku na serwerze – 5 głosów (gosia, darkman, mc_speech, bass, mls_6892), ok. 0,2 s na zdanie. Brzmienie czytelne, ale mniej naturalne niż python-lektor-*; bez klonu głosu.",
+      "kiedy_uzywac": [
+        "synteza mowy po polsku szybko i bez sieci",
+        "szkic lektora po polsku albo setki zdań naraz",
+        "zapowiedź głosowa lub komunikat telefoniczny (IVR)"
+      ],
+      "wywolanie": "echo 'Dzień dobry, zapraszamy.' | piper -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx -f lektor.wav",
+      "proba": "echo 'Test.' | piper -q -m /danaco/programy/modele/piper/pl_PL-gosia-medium.onnx --output_raw >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "piper",
+      "kiedy_NIE_uzywac": "Finalny lektor z naturalną intonacją albo klon głosu: python-lektor-voxcpm, python-lektor-xtts; długie nagrania i dialogi: MOSS-TTS (skill moss-tts). Głosy bass-high i mls_6892-low leżą w /danaco/programy/modele/piper/wszystkie-pl/pl/pl_PL/."
+    },
+    {
+      "polecenie": "piper_phonemize",
+      "sciezka": "/danaco/programy/dzwiek/lektor/piper/program/piper_phonemize",
+      "dzial": "dzwiek",
+      "do_czego": "piper_phonemize (Piper, espeak-ng): zamienia tekst na fonemy i identyfikatory fonemów modelu Piper (JSON na wiersz); wymaga -l (np. pl) i --espeak_data – bez nich kończy się błędem. Do diagnozy wymowy i danych treningowych głosu Piper.",
+      "kiedy_uzywac": [
+        "sprawdź fonemy, które Piper czyta w zdaniu po polsku",
+        "diagnoza złej wymowy słowa w syntezie Piper",
+        "phoneme_ids do treningu głosu Piper"
+      ],
+      "wywolanie": "echo 'Dzień dobry.' | piper_phonemize -l pl --espeak_data /danaco/programy/dzwiek/lektor/piper/program/espeak-ng-data",
+      "proba": "echo 'Test' | piper_phonemize -l pl --espeak_data /danaco/programy/dzwiek/lektor/piper/program/espeak-ng-data 2>/dev/null | grep -q phoneme_ids",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "piper"
+    },
+    {
+      "polecenie": "python-dawdreamer",
+      "sciezka": "/danaco/programy/bin/python-dawdreamer",
+      "dzial": "dzwiek",
+      "do_czego": "DawDreamer: render dźwięku bez okna — wtyczki VST3 (Surge XT, LSP), Faust, nuty i pliki MIDI, automatyka; dżingle i podkłady ze skryptu.",
+      "kiedy_uzywac": [
+        "dżingiel lub podkład z MIDI na Surge XT",
+        "łańcuch efektów VST3 na nagraniu"
+      ],
+      "wywolanie": "python-dawdreamer skrypt.py  # make_plugin_processor('s', '.../Surge XT.vst3')",
+      "proba": "python-dawdreamer -c 'import dawdreamer; dawdreamer.RenderEngine(48000, 512)'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-dawdreamer",
+      "wersja": "0.9.0",
+      "zaleznosci": [
+        "surge-xt"
+      ]
+    },
+    {
+      "polecenie": "python-dzwiek",
+      "sciezka": "/danaco/programy/bin/python-dzwiek",
+      "dzial": "dzwiek",
+      "do_czego": "Produkcja i analiza: librosa, pedalboard (VST3), pyloudnorm, matchering, music21, mido, audio-separator, beat_this. Python srodowiska: /danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python.",
+      "kiedy_uzywac": [
+        "miks, mastering, analiza BPM i tonacji",
+        "separacja wokalu, MIDI w kodzie"
+      ],
+      "wywolanie": "/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python skrypt.py",
+      "proba": "/danaco/programy/dzwiek/python-dzwiek/srodowisko/bin/python -c 'import librosa, pedalboard, pyloudnorm' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-dzwiek"
+    },
+    {
+      "polecenie": "python-glos-konwersja",
+      "sciezka": "/danaco/programy/bin/python-glos-konwersja",
+      "dzial": "dzwiek",
+      "do_czego": "Konwersja barwy głosu w istniejącym nagraniu bez zmiany treści: Seed-VC (zero-shot z próbki 3–10 s, śpiew z F0 44 kHz, modele w modele/lektor/seed-vc) i Applio/RVC. Środowisko ma torchcodec (zapis wav przez torchaudio.save); modele pomocnicze trzeba pobrać, a Applio nie ma modeli.",
+      "kiedy_uzywac": [
+        "zmień barwę głosu w nagraniu za zgodą właściciela",
+        "konwersja głosu w śpiewie na inny wokal",
+        "dubbing jednym głosem bez ponownego nagrania"
+      ],
+      "wywolanie": "M=/danaco/programy/modele/lektor/seed-vc; python-glos-konwersja /danaco/programy/dzwiek/konwersja-glosu/seed-vc/program/inference.py --source nagranie.wav --target glos.wav --output wynik --checkpoint $M/DiT_uvit_tat_xlsr_ema.pth --config $M/config_dit_mel_seed_uvit_xlsr_tiny.yml",
+      "proba": "python-glos-konwersja -c \"import os, torch, torchaudio; f = os.environ['TMPDIR'] + '/t.wav'; torchaudio.save(f, torch.zeros(1, 160), 16000); assert os.path.getsize(f) > 44\" >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "seed-vc",
+      "kiedy_NIE_uzywac": "Synteza mowy z tekstu (to nie TTS): python-lektor-voxcpm, python-lektor-xtts, piper."
+    },
+    {
+      "polecenie": "python-lektor-chatterbox",
+      "sciezka": "/danaco/programy/bin/python-lektor-chatterbox",
+      "dzial": "dzwiek",
+      "do_czego": "Chatterbox Multilingual (chatterbox-tts 0.1.7, 23 języki z polskim): lektor z klonem głosu z próbki i sterowaniem ekspresją (exaggeration), RTF ok. 3 na CPU. Nakładka ustawia PKUSEG_HOME=/danaco/cache/pkuseg (dane spacy_pkuseg poza zamkniętym katalogiem domowym).",
+      "kiedy_uzywac": [
+        "lektor po polsku z ekspresją i emocją",
+        "klon głosu z próbki do finalnego nagrania"
+      ],
+      "wywolanie": "python-lektor-chatterbox -c \"from chatterbox import ChatterboxMultilingualTTS as C;import torchaudio as ta;m=C.from_local('/danaco/programy/modele/lektor/chatterbox','cpu');ta.save('lektor.wav',m.generate('Dzień dobry.',language_id='pl',audio_prompt_path='probka.wav',exaggeration=0.6),m.sr)\"",
+      "proba": "python-lektor-chatterbox -c \"import importlib.util as u, os; assert u.find_spec('chatterbox'); assert os.path.isfile(os.path.expanduser(os.getenv('PKUSEG_HOME', '~/.pkuseg')) + '/spacy_ontonotes.zip')\" >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "chatterbox",
+      "kiedy_NIE_uzywac": "Klon głosu z 6 s próbki: python-lektor-xtts; głos z opisu: python-lektor-voxcpm."
+    },
+    {
+      "polecenie": "python-lektor-f5",
+      "sciezka": "/danaco/programy/bin/python-lektor-f5",
+      "dzial": "dzwiek",
+      "do_czego": "F5-TTS (F5TTS_v1_Base) dostrojony na polskim: męski głos „Marek” i klon barwy z próbki z transkrypcją; wolny (RTF ok. 8 na CPU). Wokoder charactr/vocos-mel-24khz jest w pamięci HF (offline); torchaudio.load wymaga obejścia torchcodec (soundfile).",
+      "kiedy_uzywac": [
+        "lektor po polsku męskim głosem Marek",
+        "klon głosu z próbki z transkrypcją (F5-TTS)",
+        "trzeci silnik lektora po polsku do porównania"
+      ],
+      "wywolanie": "python-lektor-f5 lektor_f5.py  # torchaudio.load=soundfile; F5TTS(model='F5TTS_v1_Base', ckpt_file='/danaco/programy/modele/lektor/f5tts-pl-marek/model_205500.pt', vocab_file=…/vocab.txt).infer(ref_file=, ref_text=, gen_text=, file_wave=)",
+      "proba": "python-lektor-f5 -c \"import f5_tts; from huggingface_hub import hf_hub_download as d; d('charactr/vocos-mel-24khz', 'config.yaml', local_files_only=True)\" >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "python-lektor-f5"
+    },
+    {
+      "polecenie": "python-lektor-lekkie",
+      "sciezka": "/danaco/programy/bin/python-lektor-lekkie",
+      "dzial": "dzwiek",
+      "do_czego": "Szybkie lektory ONNX na CPU bez sieci: Supertonic 3 (31 języków z polskim, 10 głosów F1–F5 i M1–M5, RTF ok. 0,13, 44,1 kHz), sherpa-onnx 1.13 i biblioteka piper-tts; szkic lektora po polsku szybciej niż czas rzeczywisty, bez klonu głosu.",
+      "kiedy_uzywac": [
+        "szybki szkic lektora po polsku",
+        "synteza mowy po polsku bez próbki głosu",
+        "casting: porównanie kilku gotowych głosów",
+        "setki krótkich komunikatów głosowych"
+      ],
+      "wywolanie": "python-lektor-lekkie -c \"from supertonic import TTS;import soundfile as s;t=TTS(model='supertonic-3',model_dir='/danaco/programy/modele/lektor/supertonic-3',auto_download=False);w,_=t.synthesize('Witamy.',voice_style=t.get_voice_style('M1'),lang='pl');s.write('szkic.wav',w[0],t.sample_rate)\"",
+      "proba": "python-lektor-lekkie -c 'import supertonic, sherpa_onnx, piper' >/dev/null 2>&1 && test -f /danaco/programy/modele/lektor/supertonic-3/onnx/vocoder.onnx",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "lekkie",
+      "kiedy_NIE_uzywac": "Finalny lektor albo klon głosu z próbki: python-lektor-voxcpm lub python-lektor-xtts. Długie nagrania (do ok. 4 min na wywołanie) i dialogi z klonem głosu: MOSS-TTS v1.5 – bez polecenia w PATH: /danaco/programy/dzwiek/lektor/moss/srodowisko/bin/python -m moss_tts_delay.llama_cpp --config /danaco/programy/dzwiek/lektor/moss/program/konfiguracja/cpu.yaml --text … --output x.wav (skill moss-tts). Samo CLI supertonic (bez model_dir) pobiera własną kopię modelu (386 MB) do ~/.cache – używaj API jak w wywołaniu."
+    },
+    {
+      "polecenie": "python-lektor-voxcpm",
+      "sciezka": "/danaco/programy/bin/python-lektor-voxcpm",
+      "dzial": "dzwiek",
+      "do_czego": "VoxCPM2 (2B, Apache-2.0) na CPU: lektor 48 kHz w 30 językach z polskim – nowy głos z opisu w nawiasie (bez próbki), klon z próbki (reference_wav_path) albo z próbki i jej transkrypcji; ok. 13 s na krótkie zdanie z ładowaniem modelu. Pierwszy wybór bez próbki głosu.",
+      "kiedy_uzywac": [
+        "lektor po polsku bez próbki głosu (głos z opisu)",
+        "klon głosu z próbki w jakości 48 kHz",
+        "synteza mowy z emocją albo tempem opisanym słowami"
+      ],
+      "wywolanie": "python-lektor-voxcpm -c \"from voxcpm import VoxCPM;import soundfile as s;m=VoxCPM.from_pretrained('/danaco/programy/modele/lektor/voxcpm2',load_denoiser=False,local_files_only=True,device='cpu',optimize=False);s.write('lektor.wav',m.generate(text='(Ciepły męski głos)Dzień dobry.'),48000)\"",
+      "proba": "python-lektor-voxcpm -c 'import voxcpm' >/dev/null 2>&1 && test -f /danaco/programy/modele/lektor/voxcpm2/model.safetensors",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-lektor-voxcpm",
+      "kiedy_NIE_uzywac": "Setki zdań albo szybki szkic: piper lub python-lektor-lekkie; nagrania do kilku minut i dialogi kilku głosów: MOSS-TTS (skill moss-tts)."
+    },
+    {
+      "polecenie": "python-lektor-xtts",
+      "sciezka": "/danaco/programy/bin/python-lektor-xtts",
+      "dzial": "dzwiek",
+      "do_czego": "XTTS-v2 (Coqui TTS 0.27) na CPU: lektor po polsku i w 16 innych językach z klonem głosu z próbki od 6 s (także między językami), 22–24 kHz, mniej więcej w czasie rzeczywistym (RTF 1,1–1,6). Wymaga próbki głosu; bez próbki python-lektor-voxcpm.",
+      "kiedy_uzywac": [
+        "klon głosu z krótkiej próbki po polsku",
+        "lektor po polsku głosem klienta za jego zgodą",
+        "ten sam głos w kilku językach"
+      ],
+      "wywolanie": "python-lektor-xtts -m TTS.bin.synthesize --model_path /danaco/programy/modele/lektor/xtts-v2 --config_path /danaco/programy/modele/lektor/xtts-v2/config.json --text 'Dzień dobry, zapraszamy.' --speaker_wav probka.wav --language_idx pl --out_path lektor.wav",
+      "proba": "python-lektor-xtts -c 'import TTS' >/dev/null 2>&1 && test -f /danaco/programy/modele/lektor/xtts-v2/model.pth",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-lektor-xtts"
+    },
+    {
+      "polecenie": "python-mowa",
+      "sciezka": "/danaco/programy/bin/python-mowa",
+      "dzial": "dzwiek",
+      "do_czego": "Python środowiska mowa: faster-whisper 1.2 (CTranslate2) z modelami Whisper small (/danaco/programy/modele/mowa) i large-v3-turbo na dysku, PyAV 18, onnxruntime (VAD Silero); własne skrypty transkrypcji po polsku ze znacznikami słów, bez diaryzacji.",
+      "kiedy_uzywac": [
+        "rozpoznawanie mowy we własnym skrypcie Pythona",
+        "transkrypcja nagrania z prawdopodobieństwem każdego słowa",
+        "odczyt audio z wideo przez PyAV bez ffmpeg"
+      ],
+      "wywolanie": "python-mowa -c \"from faster_whisper import WhisperModel as W; s,_=W('/danaco/programy/modele/whisper-large-v3-turbo', device='cpu', compute_type='int8').transcribe('nagranie.wav', language='pl', vad_filter=True); print(' '.join(x.text for x in s))\"",
+      "proba": "python-mowa -c 'import faster_whisper, av' >/dev/null 2>&1 && test -f /danaco/programy/modele/mowa/model.bin",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-mowa",
+      "kiedy_NIE_uzywac": "Gotowe napisy SRT z podziałem na mówców i czasami słów z wiersza poleceń: whisperx."
+    },
+    {
+      "polecenie": "python-muzyka-ace",
+      "sciezka": "/danaco/programy/bin/python-muzyka-ace",
+      "dzial": "dzwiek",
+      "do_czego": "ACE-Step 1.5 turbo w Pythonie (cli.py z plikiem TOML): piosenki z tekstem, także po polsku, podkłady, poprawianie fragmentów, cover. Kod modelu w modele/muzyka/ace-step-1.5 jest zsynchronizowany z pakietem, więc start niczego tam nie nadpisuje; ten sam model w GGUF obsługują acestep-ace-lm i acestep-ace-synth.",
+      "kiedy_uzywac": [
+        "piosenka z tekstem po polsku z pliku TOML (ACE-Step w Pythonie)",
+        "poprawienie fragmentu utworu (repaint) w ACE-Step"
+      ],
+      "wywolanie": "ACESTEP_CHECKPOINTS_DIR=/danaco/programy/modele/muzyka/ace-step-1.5 python-muzyka-ace /danaco/programy/dzwiek/muzyka/ace-step/program/cli.py -c piosenka.toml  # TOML: caption, lyrics, vocal_language, device='cpu'",
+      "proba": "python-muzyka-ace -c \"import sys; from pathlib import Path; from acestep.model_downloader import _check_code_mismatch as c; sys.exit(bool(c('acestep-v15-turbo', Path('/danaco/programy/modele/muzyka/ace-step-1.5'))))\" >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "ace-step",
+      "kiedy_NIE_uzywac": "Szybka generacja z GGUF na CPU: acestep-ace-lm i acestep-ace-synth."
+    },
+    {
+      "polecenie": "python-stable-audio",
+      "sciezka": "/danaco/programy/bin/python-stable-audio",
+      "dzial": "dzwiek",
+      "do_czego": "Stable Audio 3 small (small-music, small-sfx) na CPU: instrumentalna muzyka i efekty dźwiękowe z opisu do 120 s, przeróbka nagrania (--init-audio), wypełnienie i przedłużenie fragmentu; 4 s stereo 44,1 kHz w ok. 12 s. Bez wokalu.",
+      "kiedy_uzywac": [
+        "muzyka z opisu: podkład, pętla albo dżingiel",
+        "efekt dźwiękowy z opisu (small-sfx)",
+        "przedłuż albo popraw fragment nagrania muzycznego"
+      ],
+      "wywolanie": "HF_HOME=/danaco/programy/modele/muzyka/hf python-stable-audio -m stable_audio_3.cli --model small-music --device cpu -p 'spokojny podkład pianino i smyczki, 90 BPM' --duration 20 --steps 8 -o podklad.wav",
+      "proba": "python-stable-audio -c 'import stable_audio_3' >/dev/null 2>&1 && test -d /danaco/programy/modele/muzyka/hf/hub/models--stabilityai--stable-audio-3-small-music",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "stable-audio",
+      "kiedy_NIE_uzywac": "Piosenka z wokalem i tekstem: acestep-ace-lm i acestep-ace-synth. Bez HF_HOME model nie zostanie znaleziony w /danaco/cache/huggingface."
+    },
+    {
+      "polecenie": "rubberband",
+      "sciezka": "/danaco/programy/bin/rubberband",
+      "dzial": "dzwiek",
+      "do_czego": "Rubber Band 4.0: zmienia tempo (długość) i wysokość nagrania niezależnie od siebie; -D ustawia dokładną długość w sekundach, -p przesuwa o półtony, -F zachowuje formanty głosu, -3 (albo rubberband-r3) daje silnik R3 wyższej jakości.",
+      "kiedy_uzywac": [
+        "dopasuj długość lektora do długości wideo",
+        "zmień tonację utworu bez zmiany tempa",
+        "przyspiesz nagranie bez efektu wiewiórki"
+      ],
+      "wywolanie": "rubberband -3 -D 30 lektor.wav lektor-30s.wav  # tonacja: rubberband -3 -p 2 -F wokal.wav wokal-plus2.wav",
+      "proba": "rubberband --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "rubberband"
+    },
+    {
+      "polecenie": "sfizz_render",
+      "sciezka": "/danaco/programy/bin/sfizz_render",
+      "dzial": "dzwiek",
+      "do_czego": "sfizz_render: renderuje plik MIDI do WAV na bibliotekach SFZ z zasobów – fortepian Salamander Grand, orkiestra VSCO-2 i Sonatina, VCSL, perkusja Virtuosity Drums; jeden instrument .sfz na wywołanie, brzmi realistyczniej niż SoundFont.",
+      "kiedy_uzywac": [
+        "realistyczny fortepian z pliku MIDI",
+        "orkiestra albo smyczki z MIDI (VSCO-2, Sonatina)",
+        "perkusja z MIDI na zestawie Virtuosity Drums"
+      ],
+      "wywolanie": "sfizz_render --sfz '/danaco/programy/zasoby/media/instrumenty/salamander-grand-piano/Salamander Grand Piano V3.sfz' --midi utwor.mid --wav fortepian.wav --use-eot",
+      "proba": "sfizz_render --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "sfizz"
+    },
+    {
+      "polecenie": "sox",
+      "sciezka": "/usr/bin/sox",
+      "dzial": "dzwiek",
+      "do_czego": "SoX_ng 14.7 (sox, soxi): konwersja formatów audio (WAV, FLAC, MP3, OGG i inne), przycinanie, normalizacja szczytowa i zmiana głośności, resampling, fade, usuwanie ciszy, redukcja szumu, sklejanie i miksowanie, spektrogram PNG, statystyki.",
+      "kiedy_uzywac": [
+        "normalizacja głośności i konwersja nagrania",
+        "przytnij nagranie, dodaj fade in/out",
+        "spektrogram albo statystyki poziomu (peak, RMS)",
+        "usuń ciszę na początku i końcu nagrania"
+      ],
+      "wywolanie": "sox nagranie.wav -r 48000 -b 16 gotowe.wav norm -1 fade 0.2 -0 0.5  # spektrogram: sox nagranie.wav -n spectrogram -o widmo.png",
+      "proba": "sox --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "sox",
+      "kiedy_NIE_uzywac": "Normalizacja do LUFS (np. -16 LUFS dla podcastu): pyloudnorm w python-dzwiek albo filtr loudnorm w ffmpeg; odszumianie mowy siecią neuronową: deep-filter."
+    },
+    {
+      "polecenie": "tone-render",
+      "sciezka": "/danaco/programy/bin/tone-render",
+      "dzial": "dzwiek",
+      "do_czego": "Dzwiek z kodu Tone.js renderowany offline do WAV (dzingle, sygnaly marki, podklady UI) w Chromium bez okna.",
+      "kiedy_uzywac": [
+        "dzingiel lub sygnal dzwiekowy marki z kodu",
+        "dzwieki interfejsu"
+      ],
+      "wywolanie": "tone-render utwor.mjs -o dzingiel.wav -s 6",
+      "proba": "tone-render --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "biblioteki-dodatki-web",
+      "wersja": "Tone.js 15.1"
+    },
+    {
+      "polecenie": "whisperx",
+      "sciezka": "/danaco/programy/bin/whisperx",
+      "dzial": "dzwiek",
+      "do_czego": "WhisperX 3.8 (faster-whisper, CPU, bez sieci): transkrypcja do SRT/VTT/TXT/JSON z czasami słów (po polsku wyrównanie wav2vec2) i podziałem na mówców (--diarize). Modele turbo i medium z dysku tylko z HF_HOME=/danaco/programy/modele/muzyka/hf.",
+      "kiedy_uzywac": [
+        "transkrypcja nagrania albo spotkania",
+        "napisy do wideo (SRT, VTT)",
+        "kto mówi: podział na mówców",
+        "rozpoznawanie mowy z czasami słów"
+      ],
+      "wywolanie": "HF_HOME=/danaco/programy/modele/muzyka/hf whisperx nagranie.wav --model turbo --language pl --compute_type int8 --model_cache_only True --diarize --diarize_model pyannote/speaker-diarization-community-1 -o wynik -f srt",
+      "proba": "HF_HOME=/danaco/programy/modele/muzyka/hf /danaco/programy/dzwiek/whisperx/srodowisko/bin/python -c \"import whisperx; from faster_whisper.utils import download_model as d; d('turbo', local_files_only=True)\" >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "whisperx",
+      "kiedy_NIE_uzywac": "Własny skrypt Pythona z transkrypcją (prawdopodobieństwa słów, VAD, audio z PyAV): python-mowa. Domyślny model --help (small) nie leży na dysku – zawsze podawaj --model turbo albo medium."
+    },
+    {
+      "polecenie": "audacity",
+      "sciezka": "/danaco/programy/bin/audacity",
+      "dzial": "dzwiek",
+      "do_czego": "Audacity 4.0 (AppImage): okienkowy edytor dźwięku — cięcie, efekty, odszumianie, eksport WAV/MP3/FLAC. Bez ekranu działa na :99 (Xvfb); automatyzacja przez mod-script-pipe.",
+      "kiedy_uzywac": [
+        "ręczna edycja nagrania w oknie",
+        "projekt dźwięku do poprawki przez człowieka",
+        "edycja sterowana skryptem przez mod-script-pipe"
+      ],
+      "wywolanie": "DISPLAY=:99 audacity nagranie.wav",
+      "proba": "QT_QPA_PLATFORM=offscreen timeout 10 audacity --version 2>&1 | grep -q Audacity",
+      "kiedy_NIE_uzywac": "Obróbka wsadowa bez okna (normalizacja, konwersja, przycinanie): sox albo ffmpeg9.",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "lmms",
+      "sciezka": "/danaco/programy/bin/lmms",
+      "dzial": "dzwiek",
+      "do_czego": "LMMS 1.2.2 (AppImage): sekwencer muzyczny (DAW) z syntezatorami, samplami i wtyczkami; projekt .mmp/.mmpz renderuje bez okna do WAV/OGG/MP3 poleceniem render.",
+      "kiedy_uzywac": [
+        "render projektu LMMS do pliku audio",
+        "podkład muzyczny z gotowego projektu .mmp",
+        "osobne ścieżki projektu (rendertracks)"
+      ],
+      "wywolanie": "lmms render projekt.mmpz -f wav -o podklad.wav",
+      "proba": "timeout 10 lmms --version 2>&1 | grep -q 'LMMS 1'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "audiocpp-audiocpp_cli",
+      "sciezka": "/danaco/programy/bin/audiocpp-audiocpp_cli",
+      "dzial": "dzwiek",
+      "do_czego": "audio.cpp (ggml, modele GGUF, CPU): jedno polecenie do zadań dźwiękowych — rozpoznawanie mowy (asr), VAD, diaryzacja, separacja, generowanie muzyki (gen), TTS i klonowanie głosu, konwersja głosu, MIDI.",
+      "kiedy_uzywac": [
+        "model dźwięku GGUF, którego nie obsługują inne polecenia",
+        "muzyka z opisu modelem MiniMax-Music3 (bardzo wolno na CPU)",
+        "porównanie modeli mowy w jednym narzędziu"
+      ],
+      "wywolanie": "M=/danaco/programy/modele/muzyka/minimax-music3-gguf; audiocpp-audiocpp_cli --task gen --family minimax_music3 --model $M --backend cpu --threads 4 --text 'spokojny fortepian' --lyrics '[Instrumental]' --request-option duration_sec=5 --session-option minimax_music3.language_model_gguf=language_model_q4_k.gguf --session-option minimax_music3.rvq_depth_decoder_gguf=rvq_depth_decoder_q4_k.gguf --session-option minimax_music3.flow_transformer_gguf=transformer_q4_k.gguf --out muzyka.wav",
+      "proba": "audiocpp-audiocpp_cli --help 2>&1 | grep -q -- '--task'",
+      "kiedy_NIE_uzywac": "Generowanie na CPU jest bardzo wolne (minuty na kilka sekund muzyki); muzyka z opisu od ręki: acestep-ace-synth, mowa na tekst: whisperx. Wagi MiniMax-Music3: /danaco/programy/modele/muzyka/minimax-music3-gguf.",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30"
+    },
+    {
+      "polecenie": "audiocpp-audiocpp_server",
+      "sciezka": "/danaco/programy/bin/audiocpp-audiocpp_server",
+      "dzial": "dzwiek",
+      "do_czego": "Serwer HTTP audio.cpp (opcjonalnie z interfejsem --ui): trzyma modele GGUF w pamięci i obsługuje te same zadania co audiocpp-audiocpp_cli; limity pamięci i wyładowanie bezczynnych modeli.",
+      "kiedy_uzywac": [
+        "usługa dźwiękowa AI dla aplikacji",
+        "wiele zadań pod rząd bez ponownego ładowania modelu",
+        "podgląd modeli audio.cpp w przeglądarce"
+      ],
+      "wywolanie": "audiocpp-audiocpp_server --host 127.0.0.1 --port 8090 --backend cpu --ui",
+      "proba": "audiocpp-audiocpp_server --help 2>&1 | grep -q -- '--port'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "audiocpp-audiocpp_gguf",
+      "sciezka": "/danaco/programy/bin/audiocpp-audiocpp_gguf",
+      "dzial": "dzwiek",
+      "do_czego": "Konwerter i inspektor wag audio.cpp: zamienia wagi modeli dźwięku na GGUF z kwantyzacją (f16, bf16, q8_0, q4_k i inne) albo pokazuje zawartość pliku GGUF (--inspect).",
+      "kiedy_uzywac": [
+        "przygotowanie modelu dźwięku do audio.cpp",
+        "zmniejszenie modelu kwantyzacją",
+        "sprawdzenie zawartości pliku GGUF"
+      ],
+      "wywolanie": "audiocpp-audiocpp_gguf --inspect model.gguf",
+      "proba": "audiocpp-audiocpp_gguf --help 2>&1 | grep -q -- '--inspect'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "audiocpp-model_perf",
+      "sciezka": "/danaco/programy/bin/audiocpp-model_perf",
+      "dzial": "dzwiek",
+      "do_czego": "Deweloperski pomiar wydajności audio.cpp według przypadków tests/perf/*.json z repozytorium; wymaga modeli wszystkich rodzin, a dzienniki zapisuje domyślnie w build/logs (katalog bez prawa zapisu) – wskaż własny plik opcją --summary-out.",
+      "kiedy_uzywac": [
+        "porównanie szybkości backendów audio.cpp",
+        "pomiar kwantyzacji modelu dźwięku"
+      ],
+      "wywolanie": "cd /danaco/programy/dzwiek/audio-cpp/src && audiocpp-model_perf --backend cpu --threads 4 --summary-out \"$TMPDIR/perf/summary.json\"",
+      "proba": "cd /danaco/programy/dzwiek/audio-cpp/src && timeout 10 audiocpp-model_perf --backend cpu --id brak-przypadku --summary-out \"$TMPDIR/perf/summary.json\" | grep -q '^summary_json='",
+      "kiedy_NIE_uzywac": "Zwykła praca z dźwiękiem - to narzędzie deweloperów audio.cpp; w katalogu programu nie ma prawa zapisu dzienników.",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "audiocpp-model-perf"
+    },
+    {
+      "polecenie": "carla",
+      "sciezka": "/danaco/programy/bin/carla",
+      "dzial": "dzwiek",
+      "do_czego": "Carla 2.5.10: host wtyczek audio (LV2, LADSPA, DSSI, VST2/VST3, SF2/SFZ) z oknem do budowy łańcucha efektów i instrumentów; bez okna: carla --no-gui projekt.carxp (potrzebny serwer JACK).",
+      "kiedy_uzywac": [
+        "ręczne ustawienie łańcucha wtyczek audio",
+        "podgląd wtyczki LV2 lub VST z oknem",
+        "złożona wtyczka, na której lv2apply się wywraca"
+      ],
+      "wywolanie": "DISPLAY=:99 carla projekt.carxp",
+      "proba": "QT_QPA_PLATFORM=offscreen timeout 10 carla --version 2>&1 | grep -q 'Carla version'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "carla"
+    },
+    {
+      "polecenie": "carla-single",
+      "sciezka": "/danaco/programy/bin/carla-single",
+      "dzial": "dzwiek",
+      "do_czego": "carla-single (Carla 2.5.10): uruchamia jedną wtyczkę (LV2, VST2/VST3, LADSPA, DSSI, SF2) jako osobny klient JACK; bez działającego serwera JACK (jackd) kończy się błędem.",
+      "kiedy_uzywac": [
+        "jedna wtyczka jako osobny program JACK",
+        "szybki test wtyczki VST lub LV2"
+      ],
+      "wywolanie": "LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb",
+      "proba": "timeout 10 carla-single 2>&1 | grep -q 'Possible archs'",
+      "kiedy_NIE_uzywac": "Efekt na plik bez serwera JACK: lv2apply; host z oknem: carla.",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30"
+    },
+    {
+      "polecenie": "faust",
+      "sciezka": "/danaco/programy/bin/faust",
+      "dzial": "dzwiek",
+      "do_czego": "FAUST 2.81 — kompilator języka DSP Faust: efekt albo syntezator opisany w kodzie .dsp zamienia na C++, C, Rust, WebAssembly i inne; skrypty faust2* budują z niego wtyczki (LV2, VST) i programy.",
+      "kiedy_uzywac": [
+        "własny efekt albo syntezator dźwięku z kodu",
+        "wtyczka LV2 lub VST z pliku .dsp",
+        "algorytm DSP do aplikacji w C++ lub WebAssembly"
+      ],
+      "wywolanie": "faust -lang cpp efekt.dsp -o efekt.cpp",
+      "proba": "faust --version 2>&1 | grep -q 'FAUST Version'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "jalv",
+      "sciezka": "/danaco/programy/bin/jalv",
+      "dzial": "dzwiek",
+      "do_czego": "jalv 1.8 — minimalny host LV2: uruchamia jedną wtyczkę LV2 (URI albo preset) jako aplikację JACK, z oknem albo w konsoli (-i); wymaga serwera JACK. Listę wtyczek daje lv2ls.",
+      "kiedy_uzywac": [
+        "uruchomienie jednej wtyczki LV2 na żywo",
+        "sterowanie wtyczką LV2 z konsoli"
+      ],
+      "wywolanie": "jalv -i http://calf.sourceforge.net/plugins/Compressor",
+      "proba": "jalv --version 2>&1 | grep -q 'jalv 1'",
+      "skill": "lv2apply",
+      "kiedy_NIE_uzywac": "Nałożenie efektu LV2 na plik WAV bez JACK: lv2apply.",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "lame",
+      "sciezka": "/danaco/programy/bin/lame",
+      "dzial": "dzwiek",
+      "do_czego": "LAME 3.101 — koder MP3 z WAV (CBR, VBR, ABR). Polskie litery w znacznikach ID3 tylko z --id3v2-utf16 przed --tt/--ta/--tl, inaczej tytuły zapisują się krzakami.",
+      "kiedy_uzywac": [
+        "plik MP3 z WAV poza ffmpeg",
+        "MP3 z polskim tytułem i wykonawcą w ID3",
+        "podcast lub lektor w MP3 VBR"
+      ],
+      "wywolanie": "lame -V 2 --id3v2-utf16 --tt 'Zażółć' --ta 'Danaco' nagranie.wav nagranie.mp3",
+      "proba": "lame --version 2>&1 | grep -q 'LAME'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "oggenc",
+      "sciezka": "/danaco/programy/bin/oggenc",
+      "dzial": "dzwiek",
+      "do_czego": "oggenc (vorbis-tools 1.4.3) — koder Ogg Vorbis z WAV, FLAC i RAW z jakością -q -1…10 i znacznikami; małe pliki dźwięków do stron i gier.",
+      "kiedy_uzywac": [
+        "plik OGG, np. dźwięki do gry albo strony",
+        "muzyka w Ogg Vorbis ze znacznikami"
+      ],
+      "wywolanie": "oggenc -q 6 -t 'Tytuł' dzwiek.wav -o dzwiek.ogg",
+      "proba": "oggenc --version 2>&1 | grep -q vorbis-tools",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "opusenc",
+      "sciezka": "/danaco/programy/bin/opusenc",
+      "dzial": "dzwiek",
+      "do_czego": "opusenc (opus-tools 0.2, libopus 1.6) — koder Opus z WAV i FLAC: najlepsza jakość przy niskim bitrate, zwłaszcza mowy (np. --bitrate 24); znaczniki --title i --artist.",
+      "kiedy_uzywac": [
+        "mały plik audio do sieci",
+        "nagranie mowy albo podcast w bardzo małym pliku",
+        "dźwięk do komunikatora lub aplikacji WWW"
+      ],
+      "wywolanie": "opusenc --bitrate 32 --title 'Nagranie' mowa.wav mowa.opus",
+      "proba": "opusenc --version 2>&1 | grep -q opus-tools",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "opusdec",
+      "sciezka": "/danaco/programy/bin/opusdec",
+      "dzial": "dzwiek",
+      "do_czego": "opusdec (opus-tools 0.2) — dekoder Opus do WAV (16-bit, wybrana częstotliwość --rate); zamiana pliku .opus na WAV do dalszej obróbki.",
+      "kiedy_uzywac": [
+        "zamiana pliku Opus na WAV",
+        "nagranie z komunikatora (.opus) do edycji"
+      ],
+      "wywolanie": "opusdec --rate 48000 mowa.opus mowa.wav",
+      "proba": "opusdec --version 2>&1 | grep -q opus-tools",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "scsynth",
+      "sciezka": "/danaco/programy/bin/scsynth",
+      "dzial": "dzwiek",
+      "do_czego": "scsynth 3.13 — serwer syntezy dźwięku SuperCollider; w trybie bez czasu rzeczywistego (-N) renderuje partyturę OSC do pliku WAV/AIFF bez karty dźwiękowej.",
+      "kiedy_uzywac": [
+        "synteza proceduralna dźwięku",
+        "render partytury SuperCollider do WAV bez karty dźwiękowej",
+        "efekty dźwiękowe generowane algorytmicznie"
+      ],
+      "wywolanie": "scsynth -N partytura.osc _ wynik.wav 48000 WAV int16 -o 2",
+      "proba": "scsynth -v 2>&1 | grep -q 'scsynth 3'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "zynaddsubfx",
+      "sciezka": "/danaco/programy/bin/zynaddsubfx",
+      "dzial": "dzwiek",
+      "do_czego": "ZynAddSubFX 3.0.6 — syntezator programowy (addytywny, subtraktywny, PAD) z bankami gotowych brzmień; instrument JACK/ALSA sterowany MIDI albo OSC, bez okna z -U.",
+      "kiedy_uzywac": [
+        "brzmienie syntezatora do utworu",
+        "instrument programowy sterowany MIDI",
+        "wczytanie gotowego brzmienia .xiz"
+      ],
+      "wywolanie": "zynaddsubfx -U -O jack -L '/usr/share/zynaddsubfx/banks/Pads/0001-Sine Pad.xiz'",
+      "proba": "timeout 10 zynaddsubfx --version 2>&1 | grep -q ZynAddSubFX",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "flac",
+      "sciezka": "/danaco/programy/bin/flac",
+      "dzial": "dzwiek",
+      "do_czego": "flac 1.5 — koder i dekoder FLAC (dźwięk bezstratny): WAV↔FLAC z poziomem kompresji -0…-8 i test integralności pliku (-t).",
+      "kiedy_uzywac": [
+        "archiwum nagrań bez straty jakości",
+        "zamiana FLAC na WAV",
+        "sprawdzenie, czy plik FLAC nie jest uszkodzony"
+      ],
+      "wywolanie": "flac -8 nagranie.wav -o nagranie.flac",
+      "proba": "flac --version 2>&1 | grep -q 'flac 1'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "metaflac",
+      "sciezka": "/danaco/programy/bin/metaflac",
+      "dzial": "dzwiek",
+      "do_czego": "metaflac 1.5 — odczyt i zapis metadanych FLAC: znaczniki Vorbis (tytuł, wykonawca), okładka, ReplayGain, bez ponownego kodowania dźwięku.",
+      "kiedy_uzywac": [
+        "tytuł, wykonawca albo okładka w pliku FLAC",
+        "ReplayGain dla albumu FLAC"
+      ],
+      "wywolanie": "metaflac --set-tag=TITLE='Tytuł' --import-picture-from=okladka.jpg utwor.flac",
+      "proba": "metaflac --version 2>&1 | grep -q 'metaflac 1'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "rubberband-r3",
+      "sciezka": "/danaco/programy/bin/rubberband-r3",
+      "dzial": "dzwiek",
+      "do_czego": "Rubber Band 4.0 z silnikiem R3 (najwyższa jakość, wolniej): niezależna zmiana tempa i wysokości nagrania — to samo co rubberband z przełącznikiem --fine.",
+      "kiedy_uzywac": [
+        "dopasowanie długości lektora do wideo w najlepszej jakości",
+        "transpozycja wokalu bez zmiany tempa"
+      ],
+      "wywolanie": "rubberband-r3 -D 62.5 lektor.wav lektor-dopasowany.wav",
+      "proba": "rubberband-r3 --version 2>&1 | grep -q '^4'",
+      "skill": "rubberband",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "lv2info",
+      "sciezka": "/danaco/programy/bin/lv2info",
+      "dzial": "dzwiek",
+      "do_czego": "lv2info (lilv 0.26) — szczegóły wtyczki LV2 po URI: porty, parametry z zakresami i presety; przed użyciem wtyczki w lv2apply, carla albo jalv.",
+      "kiedy_uzywac": [
+        "jakie parametry ma wtyczka LV2",
+        "presety wtyczki LV2"
+      ],
+      "wywolanie": "lv2info http://calf.sourceforge.net/plugins/Reverb",
+      "proba": "lv2info --version 2>&1 | grep -q lilv",
+      "skill": "lv2apply",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "lv2ls",
+      "sciezka": "/danaco/programy/bin/lv2ls",
+      "dzial": "dzwiek",
+      "do_czego": "lv2ls (lilv 0.26) — lista zainstalowanych wtyczek LV2 (URI, z -n także nazwy); pierwszy krok, żeby znaleźć efekt do lv2apply albo jalv.",
+      "kiedy_uzywac": [
+        "jakie wtyczki LV2 są na serwerze",
+        "znalezienie URI kompresora albo pogłosu"
+      ],
+      "wywolanie": "lv2ls -n",
+      "proba": "lv2ls --version 2>&1 | grep -q lilv",
+      "skill": "lv2apply",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    }
+  ]
+}
