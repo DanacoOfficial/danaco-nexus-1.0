@@ -504,7 +504,7 @@ export class KanalNaZywo implements ZrodloInspekcji {
 
   subskrybuj(cb: (zdarzenie: ZdarzenieInspekcji) => void): () => void {
     this.sluchaczeInspekcji.add(cb);
-    // Nowy odbiorca (panel otwarty po fakcie) dostaje wpisy zebrane do tej pory.
+    // Nowy odbiorca (panel otwarty po fakcie) dostaje wpisy zebrane w buforze.
     for (const zdarzenie of this.bufor) cb(zdarzenie);
     cb({ rodzaj: "gotowe" });
     return () => this.sluchaczeInspekcji.delete(cb);
