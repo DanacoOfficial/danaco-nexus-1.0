@@ -1,0 +1,37 @@
+# ADR-0028: Rodzaje profili i filtr treści profilu rodzinnego
+
+- Status: zaakceptowana
+- Data: 2026-09-30
+- Powiązane: ADR-0019 (Nexus Account jako Gaia), ADR-0027 (synchronizacja prefów)
+
+## Kontekst
+
+PRD wymaga profili prywatnych, biznesowych (polityki, SSO) i rodzinnych (ochrona rodzicielska,
+filtrowanie). Chromium ma nadzór rodzicielski (`supervised_user`) zależny od Family Link i usług Google
+(klasyfikacja treści, zatwierdzanie przez rodzica) — w przeglądarce bez usług Google nie działa.
+
+## Rozważone opcje
+
+1. **`supervised_user` upstream** — wymaga serwerów Google (KidsManagement, SafeSearch API).
+2. **Polityki `URLBlocklist`/`URLAllowlist`** — zarządzane per maszyna, nie per profil konta rodzica.
+3. **Własny rodzaj profilu + `NavigationThrottle`** — pref `nexus.profile.kind`
+   (`personal|business|family`), listy hostów ustawiane przez rodzica, sprawdzanie przy starcie
+   żądania i każdym przekierowaniu.
+
+## Decyzja
+
+Opcja 3 dla profilu rodzinnego: `nexus/browser/profiles/profile_kind.{h,cc}` (filtr, normalizacja
+hostów), `family_navigation_throttle.{h,cc}` (błąd `ERR_BLOCKED_BY_ADMINISTRATOR`), rejestracja w
+`ChromeContentBrowserClient::CreateThrottlesForNavigation` (łatka `090-profiles.patch`). Tryby:
+`blocklist` (wszystko poza listą) i `allowlist` (tylko lista); reguła obejmuje host i subdomeny.
+Strony wewnętrzne nie są filtrowane.
+
+Profil biznesowy korzysta ze stosu polityk Chromium (polityki platformowe i chmurowe) oraz SSO
+Nexus Account (ADR-0019); rodzaj profilu jest tylko znacznikiem dla UI i raportowania.
+
+## Konsekwencje
+
+- Rodzic ustawia listy w Nexus Account; do profilu trafiają przez synchronizację prefów.
+- Filtr działa na poziomie hostów; klasyfikacja treści (kategorie stron) nie jest częścią tej decyzji.
+- Blokada zmiany rodzaju profilu przez dziecko wymaga zablokowania prefów polityką — do domknięcia
+  razem z panelem rodzica w Nexus Account.
