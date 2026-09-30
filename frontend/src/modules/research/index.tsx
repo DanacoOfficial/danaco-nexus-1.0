@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "../../api";
 import { CloseIcon, PlusIcon } from "../../components/icons";
+import { Select } from "../../ui";
 import type { ModulePageProps, NexusModule } from "../registry";
 import {
   ACTIVE,
@@ -185,27 +186,21 @@ function NewResearch({
             ))}
           </div>
         </fieldset>
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium">Źródła zapisz w bazie wiedzy</span>
-          <select
-            value={collection}
-            onChange={(event) => setCollection(event.target.value)}
-            className="w-full rounded-xl border border-line bg-app px-3 py-2 text-sm"
-          >
-            {/* Nazwa „Research” zostaje w bazie — to identyfikator kolekcji założonej
-              przy pierwszym badaniu, a nie etykieta. Zmiana nazwy rozjechałaby istniejące
-              kolekcje; w interfejsie pokazujemy więc polski opis. */}
-            <option value="">Kolekcja domyślna</option>
-            {collections
+        {/* Nazwa „Research” zostaje w bazie — to identyfikator kolekcji założonej
+          przy pierwszym badaniu, a nie etykieta. Zmiana nazwy rozjechałaby istniejące
+          kolekcje; w interfejsie pokazujemy więc polski opis. */}
+        <Select
+          label="Źródła zapisz w bazie wiedzy"
+          value={collection}
+          onChange={setCollection}
+          options={[
+            { value: "", label: "Kolekcja domyślna" },
+            ...collections
               .filter((item) => item.name !== "Research")
-              .map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            <option value={NO_SAVE}>Nie zapisuj źródeł</option>
-          </select>
-        </label>
+              .map((item) => ({ value: item.id, label: item.name })),
+            { value: NO_SAVE, label: "Nie zapisuj źródeł" },
+          ]}
+        />
         {error && (
           <div role="alert" className="rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2 text-sm text-danger">
             {error}

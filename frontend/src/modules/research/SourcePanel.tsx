@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CheckIcon, CloseIcon } from "../../components/icons";
+import { Select } from "../../ui";
 import { errorText, researchApi, type Collection, type PagePreview } from "./api";
 import { hostname, type Citation } from "./citations";
 import { ExternalIcon, LibraryIcon } from "./icons";
@@ -114,18 +115,15 @@ export function SourcePanel({ citation, collections, defaultCollection, onClose,
               <LibraryIcon size={16} className="text-muted" /> Zapisz w bazie wiedzy
             </div>
             <div className="mt-2 flex gap-2">
-              <select
+              <Select
+                label="Kolekcja"
+                hideLabel
+                size="sm"
+                className="min-w-0 flex-1"
                 value={target}
-                onChange={(event) => setTarget(event.target.value)}
-                className="min-w-0 flex-1 rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-                aria-label="Kolekcja"
-              >
-                {collections.map((collection) => (
-                  <option key={collection.id} value={collection.id}>
-                    {collection.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setTarget}
+                options={collections.map((collection) => ({ value: collection.id, label: collection.name }))}
+              />
               <button
                 type="button"
                 onClick={save}
