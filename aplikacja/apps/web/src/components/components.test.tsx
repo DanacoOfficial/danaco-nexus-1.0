@@ -155,13 +155,21 @@ describe('reader', () => {
       onReply: vi.fn(),
       onForward: vi.fn(),
     };
-    const api = { accountId: 'acc', emails: vi.fn(() => Promise.resolve({ list: [email] } as never)) };
+    const earlier = { ...email, id: 'e0', from: [{ name: 'Ewa', email: 'ewa@example.com' }] } as Email;
+    const api = {
+      accountId: 'acc',
+      emails: vi.fn(() => Promise.resolve({ list: [email] } as never)),
+      conversation: vi.fn(() => Promise.resolve([earlier, email])),
+    };
     document.documentElement.dataset['theme'] = 'dark';
     render(<ReaderPane t={t} email={email} api={api} {...handlers} />);
     expect(screen.getByRole('heading', { name: 'Plan' })).toBeTruthy();
     expect(screen.getByTitle('Plan').getAttribute('src')).toBe('/api/render?account=acc&email=e1&theme=dark');
     await screen.findByText('plik.pdf');
     await screen.findByText(t.showImages);
+    expect(await screen.findByText(`${t.conversation} (2)`)).toBeTruthy();
+    expect(screen.getByText('Ewa <ewa@example.com>')).toBeTruthy();
+    expect(api.conversation).toHaveBeenCalledWith(email.threadId);
     fireEvent.click(screen.getByText(t.reply));
     fireEvent.click(screen.getByText(t.replyAll));
     fireEvent.click(screen.getByText(t.forward));
@@ -192,7 +200,11 @@ describe('reader', () => {
       to: null,
       attachments: [{ ...email.attachments[0], name: null, blobId: null }],
     } as unknown as Email;
-    const empty = { accountId: 'acc', emails: vi.fn(() => Promise.resolve({ list: [] } as never)) };
+    const empty = {
+      accountId: 'acc',
+      emails: vi.fn(() => Promise.resolve({ list: [] } as never)),
+      conversation: vi.fn(() => Promise.resolve([bare])),
+    };
     const noop = vi.fn();
     const props = {
       t,
@@ -214,13 +226,18 @@ describe('reader', () => {
     fireEvent.click(screen.getByText(t.forward));
     expect(noop).not.toHaveBeenCalled();
     // Switching messages before the previous one loaded ignores the stale answer.
-    const full = { accountId: 'acc', emails: vi.fn(() => Promise.resolve({ list: [bare] } as never)) };
+    const full = {
+      accountId: 'acc',
+      emails: vi.fn(() => Promise.resolve({ list: [bare] } as never)),
+      conversation: vi.fn(() => Promise.resolve([])),
+    };
     view.rerender(<ReaderPane {...props} email={{ ...bare, id: 'e2' }} api={full} />);
     view.rerender(<ReaderPane {...props} email={{ ...bare, id: 'e3' }} api={full} />);
     expect(await screen.findByText('application/pdf')).toBeTruthy();
     expect(screen.getByText('application/pdf').getAttribute('href')).toBe(
       '/jmap/download/acc//attachment?accept=application%2Fpdf',
     );
+    expect(screen.queryByText(t.conversation, { exact: false })).toBeNull();
     view.unmount();
     vi.unstubAllGlobals();
   });

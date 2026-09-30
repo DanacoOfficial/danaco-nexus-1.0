@@ -22,7 +22,7 @@ export function currentTheme(): 'light' | 'dark' {
 export interface ReaderPaneProps {
   t: Record<MessageKey, string>;
   email: Email;
-  api: Pick<MailApi, 'emails' | 'accountId'>;
+  api: Pick<MailApi, 'emails' | 'accountId' | 'conversation'>;
   onArchive: () => void;
   onDelete: () => void;
   onSpam: () => void;
@@ -51,6 +51,7 @@ export function ReaderPane({
   const [full, setFull] = useState<Email | null>(null);
   const [remote, setRemote] = useState(false);
   const [blocked, setBlocked] = useState(0);
+  const [thread, setThread] = useState<Email[]>([]);
   const src = `/api/render?account=${encodeURIComponent(api.accountId)}&email=${encodeURIComponent(email.id)}&theme=${currentTheme()}${remote ? '&remote=1' : ''}`;
 
   useEffect(() => {
@@ -64,6 +65,17 @@ export function ReaderPane({
       cancelled = true;
     };
   }, [api, email.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setThread([]);
+    void api.conversation(email.threadId).then((messages) => {
+      if (!cancelled) setThread(messages.filter((message) => message.id !== email.id));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [api, email.id, email.threadId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -144,6 +156,21 @@ export function ReaderPane({
           {email.cc?.length ? ` · ${t.cc}: ${email.cc.map(formatAddress).join(', ')}` : ''}
         </p>
       </header>
+      {thread.length ? (
+        <details className="mx-6 mb-2 rounded-lg border border-line">
+          <summary className="cursor-pointer px-3 py-2 text-muted">
+            {t.conversation} ({thread.length + 1})
+          </summary>
+          <ol className="flex flex-col divide-y divide-line">
+            {thread.map((message) => (
+              <li key={message.id} className="px-3 py-2">
+                <p className="font-semibold">{(message.from ?? []).map(formatAddress).join(', ')}</p>
+                <p className="whitespace-pre-wrap text-muted">{bodyText(message)}</p>
+              </li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
       {blocked > 0 && !remote ? (
         <p
           role="status"

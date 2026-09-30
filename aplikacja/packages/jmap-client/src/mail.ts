@@ -147,6 +147,30 @@ export class MailApi {
     return this.client.call('Thread/get', { accountId: this.accountId, ids });
   }
 
+  /** All messages of a conversation, oldest first, in one request (Thread/get + Email/get by reference). */
+  async conversation(threadId: Id): Promise<Email[]> {
+    const batch = this.client.batch();
+    const thread = batch.call<GetResponse<Thread>>('Thread/get', {
+      accountId: this.accountId,
+      ids: [threadId],
+    });
+    const emails = batch.call<GetResponse<Email>>('Email/get', {
+      accountId: this.accountId,
+      '#ids': thread.ref('/list/*/emailIds'),
+      properties: READER_PROPERTIES,
+      fetchHTMLBodyValues: true,
+      fetchTextBodyValues: true,
+      maxBodyValueBytes: 1_048_576,
+    });
+    await batch.send();
+    const order = thread.result().list[0]?.emailIds ?? [];
+    const byId = new Map(emails.result().list.map((email) => [email.id, email]));
+    return order.flatMap((id) => {
+      const email = byId.get(id);
+      return email ? [email] : [];
+    });
+  }
+
   /** Keyword and mailbox changes use JSON pointer patches so concurrent edits of other keys survive. */
   async updateEmails(update: Record<Id, Record<string, unknown>>): Promise<SetResponse<Email>> {
     return this.client.call('Email/set', { accountId: this.accountId, update });

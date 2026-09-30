@@ -83,6 +83,7 @@ beforeEach(() => {
   hoisted.open.mockResolvedValue({
     accountId: 'acc',
     emails: () => Promise.resolve({ list: [] }),
+    conversation: () => Promise.resolve([]),
   });
   hoisted.subscribe.mockImplementation(
     (_client: unknown, options: { onStateChange: (change: unknown) => void }) => {
@@ -213,6 +214,7 @@ describe('mail app', () => {
     hoisted.open.mockResolvedValue({
       accountId: 'acc',
       emails: () => Promise.resolve({ list: [email] }),
+      conversation: () => Promise.resolve([email]),
       saveDraft: () => Promise.resolve('d1'),
       submit,
       cancelSubmission: () => Promise.resolve(true),
