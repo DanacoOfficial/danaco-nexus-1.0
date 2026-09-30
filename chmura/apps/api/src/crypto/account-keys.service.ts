@@ -51,7 +51,10 @@ export class AccountKeysService {
   }
 
   openValue(key: Buffer, sealed: Buffer, context: string): Buffer {
-    const decipher = createDecipheriv('aes-256-gcm', key, sealed.subarray(0, 12));
+    // A fixed tag length: a truncated value must not verify with a shorter, weaker tag.
+    const decipher = createDecipheriv('aes-256-gcm', key, sealed.subarray(0, 12), {
+      authTagLength: 16,
+    });
     decipher.setAAD(Buffer.from(context));
     decipher.setAuthTag(sealed.subarray(sealed.length - 16));
     return Buffer.concat([
