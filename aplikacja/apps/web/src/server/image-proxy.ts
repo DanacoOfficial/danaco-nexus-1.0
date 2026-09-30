@@ -1,5 +1,7 @@
+import type { LookupAddress } from 'node:dns';
 import { lookup } from 'node:dns/promises';
-import { BlockList, isIP } from 'node:net';
+import { BlockList, isIP, type LookupFunction } from 'node:net';
+import { Agent, fetch as undiciFetch } from 'undici';
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_TYPES = /^image\/(png|gif|jpe?g|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)$/i;
@@ -45,6 +47,42 @@ export type Resolver = (hostname: string) => Promise<{ address: string }[]>;
 
 const systemResolver: Resolver = (hostname) => lookup(hostname, { all: true, verbatim: true });
 
+type LookupCallback = (error: Error | null, address: string | LookupAddress[], family?: number) => void;
+
+/**
+ * The resolver of the socket itself: the connection goes only to an address checked here, so a DNS
+ * answer that changes between the check in `proxyImage` and the connect (rebinding) cannot reach a
+ * private network.
+ */
+export function guardedLookup(resolve: Resolver) {
+  return (hostname: string, options: { all?: boolean }, callback: LookupCallback): void => {
+    resolve(hostname).then(
+      (entries) => {
+        const allowed = entries.filter((entry) => !isPrivateAddress(entry.address));
+        const first = allowed[0];
+        if (!first || allowed.length !== entries.length) {
+          callback(new Error('Image address not allowed'), '');
+          return;
+        }
+        const records = allowed.map((entry) => ({ address: entry.address, family: isIP(entry.address) }));
+        if (options.all) callback(null, records);
+        else callback(null, first.address, isIP(first.address));
+      },
+      (error: unknown) => {
+        callback(error instanceof Error ? error : new Error('lookup failed'), '');
+      },
+    );
+  };
+}
+
+// Node declares `lookup` with overloads per `all`; the guarded function handles both forms.
+const pinnedAgent = new Agent({
+  connect: { lookup: guardedLookup(systemResolver) as unknown as LookupFunction },
+});
+
+const pinnedFetch = ((input: URL, init: RequestInit) =>
+  undiciFetch(input, { ...(init as object), dispatcher: pinnedAgent })) as unknown as typeof fetch;
+
 function problem(status: number, title: string): Response {
   return Response.json(
     { type: 'about:blank', title, status },
@@ -61,7 +99,7 @@ export async function proxyImage(
   target: string | null,
   options: { fetch?: typeof fetch; resolve?: Resolver; maxRedirects?: number } = {},
 ): Promise<Response> {
-  const fetchImpl = options.fetch ?? fetch;
+  const fetchImpl = options.fetch ?? pinnedFetch;
   const resolve = options.resolve ?? systemResolver;
   let url: URL;
   try {

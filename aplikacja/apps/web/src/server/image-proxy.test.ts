@@ -1,5 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { isPrivateAddress, MAX_IMAGE_BYTES, proxyImage, type Resolver } from './image-proxy';
+import { guardedLookup, isPrivateAddress, MAX_IMAGE_BYTES, proxyImage, type Resolver } from './image-proxy';
+
+describe('guardedLookup (DNS rebinding)', () => {
+  function run(resolve: Resolver, all: boolean) {
+    return new Promise<{ error: Error | null; address: unknown; family: number | undefined }>((done) => {
+      guardedLookup(resolve)('host.example', { all }, (error, address, family) => {
+        done({ error, address, family });
+      });
+    });
+  }
+
+  it('connects only to public addresses', async () => {
+    const both: Resolver = () => Promise.resolve([{ address: '93.184.216.34' }, { address: '2606:2800::1' }]);
+    expect(await run(both, false)).toEqual({ error: null, address: '93.184.216.34', family: 4 });
+    expect((await run(both, true)).address).toEqual([
+      { address: '93.184.216.34', family: 4 },
+      { address: '2606:2800::1', family: 6 },
+    ]);
+  });
+
+  it('refuses a private answer, an empty answer and resolver failures', async () => {
+    const mixed: Resolver = () => Promise.resolve([{ address: '93.184.216.34' }, { address: '127.0.0.1' }]);
+    expect((await run(mixed, false)).error?.message).toBe('Image address not allowed');
+    expect((await run(() => Promise.resolve([]), false)).error?.message).toBe('Image address not allowed');
+    expect((await run(() => Promise.reject(new Error('ENOTFOUND')), false)).error?.message).toBe('ENOTFOUND');
+    expect((await run(() => Promise.reject('x'), true)).error?.message).toBe('lookup failed');
+  });
+});
 
 const publicResolver: Resolver = (host) =>
   Promise.resolve(host === 'internal.example' ? [{ address: '10.0.0.5' }] : [{ address: '93.184.216.34' }]);

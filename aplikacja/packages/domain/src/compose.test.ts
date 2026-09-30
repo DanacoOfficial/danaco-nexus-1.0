@@ -117,3 +117,14 @@ describe('replies and forwards', () => {
     expect(bare.text).toContain('||r|');
   });
 });
+
+describe('hostile input (CodeQL js/polynomial-redos)', () => {
+  it('parses long pathological lists and subjects in linear time', () => {
+    const started = performance.now();
+    expect(parseAddressList(`${'<'.repeat(50_000)}a@b.pl>`).valid[0]?.email).toBe('a@b.pl');
+    expect(parseAddressList(`a@${'b.'.repeat(50_000)}`).invalid).toHaveLength(1);
+    expect(prefixedSubject(`re${' '.repeat(50_000)}x`, 'Re')).toMatch(/^Re: re/);
+    expect(parseAddressList('Jan <>').invalid).toEqual(['Jan <>']);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});
