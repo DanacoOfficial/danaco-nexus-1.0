@@ -131,6 +131,20 @@ describe('ControlPlaneClient', () => {
   });
 });
 
+describe('AccountsClient.updatePolicy', () => {
+  it('patches the organization with the service token', async () => {
+    const { fetch, calls } = recorder(
+      Response.json({ access_token: 'svc', expires_in: 300 }),
+      Response.json({ id: 'o 1', mfaRequired: true }),
+    );
+    const client = new AccountsClient({ baseUrl: 'http://acc', clientId: 'c', clientSecret: 's' }, fetch);
+    expect(await client.updatePolicy('o 1', { mfaRequired: true })).toEqual({ id: 'o 1', mfaRequired: true });
+    expect(`${calls[1]?.init.method} ${calls[1]?.url} ${String(calls[1]?.init.body)}`).toBe(
+      'PATCH http://acc/v1/admin/organizations/o%201 {"mfaRequired":true}',
+    );
+  });
+});
+
 describe('AccountsClient', () => {
   const options = {
     baseUrl: 'http://127.0.0.1:13001',

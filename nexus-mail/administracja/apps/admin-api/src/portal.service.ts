@@ -6,6 +6,7 @@ import type {
   Domain,
   Mailbox,
   MailingList,
+  OrganizationPolicy,
   TraceEvent,
   TraceQuery,
   UserProfile,
@@ -231,6 +232,24 @@ export class PortalService {
     // A domain of another organization is reported as missing, like one that does not exist.
     if (found.organizationId !== organizationId) throw new PortalNotFound();
     await this.guard(subject, operation, organizationId, target);
+  }
+
+  /** Sign-in policy of the organization (Nexus Accounts). */
+  async policy(subject: string, organizationId: string): Promise<OrganizationPolicy> {
+    await this.guard(subject, 'policies.read', organizationId, null);
+    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
+    if (!organization) throw new PortalNotFound();
+    return { mfaRequired: organization.mfaRequired, passwordMinLength: organization.passwordMinLength };
+  }
+
+  async setPolicy(
+    subject: string,
+    organizationId: string,
+    policy: Partial<OrganizationPolicy>,
+  ): Promise<OrganizationPolicy> {
+    await this.guard(subject, 'policies.write', organizationId, JSON.stringify(policy));
+    const updated = await this.accounts.updatePolicy(organizationId, policy);
+    return { mfaRequired: updated.mfaRequired, passwordMinLength: updated.passwordMinLength };
   }
 
   /** Mailboxes owned by a user of the organization (the organization is the user's own). */

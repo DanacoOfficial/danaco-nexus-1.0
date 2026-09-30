@@ -121,7 +121,12 @@ async function start(
     ),
     users: vi.fn(() => Promise.resolve(Object.values(directory))),
     disable: vi.fn(() => Promise.resolve()),
-    organizations: vi.fn(() => Promise.resolve([{ id: ORG_A, name: 'Org A' }])),
+    organizations: vi.fn(() =>
+      Promise.resolve([{ id: ORG_A, name: 'Org A', mfaRequired: false, passwordMinLength: 12 }]),
+    ),
+    updatePolicy: vi.fn((id: string, policy: object) =>
+      Promise.resolve({ id, name: 'Org A', mfaRequired: false, passwordMinLength: 12, ...policy }),
+    ),
   };
   const portal = new PortalService(
     roles,
@@ -309,6 +314,28 @@ describe('admin API', () => {
       .set('authorization', token);
     expect(failure.status).toBe(500);
     expect(failure.text).not.toContain('secret');
+  });
+});
+
+describe('organization policy', () => {
+  it('reads and changes the policy and validates the input', async () => {
+    const { server, accounts } = await start();
+    const token = await auth('owner-a');
+    const path = `/v1/organizations/${ORG_A}/policy`;
+    expect((await request(server).get(path).set('authorization', token)).body).toEqual({
+      mfaRequired: false,
+      passwordMinLength: 12,
+    });
+    const changed = await request(server)
+      .put(path)
+      .set('authorization', token)
+      .send({ mfaRequired: true, passwordMinLength: 14 });
+    expect(changed.body).toEqual({ mfaRequired: true, passwordMinLength: 14 });
+    await request(server).put(path).set('authorization', token).send({});
+    expect(accounts.updatePolicy).toHaveBeenLastCalledWith(ORG_A, {});
+    expect(
+      (await request(server).put(path).set('authorization', token).send({ passwordMinLength: 4 })).status,
+    ).toBe(400);
   });
 });
 

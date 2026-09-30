@@ -40,6 +40,7 @@ let accounts: {
   users: ReturnType<typeof vi.fn>;
   disable: ReturnType<typeof vi.fn>;
   organizations: ReturnType<typeof vi.fn>;
+  updatePolicy: ReturnType<typeof vi.fn>;
 };
 let portal: PortalService;
 
@@ -110,9 +111,12 @@ beforeEach(async () => {
     users: vi.fn().mockResolvedValue(Object.values(directory)),
     disable: vi.fn().mockResolvedValue(undefined),
     organizations: vi.fn().mockResolvedValue([
-      { id: ORG_A, name: 'Org A' },
-      { id: ORG_B, name: 'Org B' },
+      { id: ORG_A, name: 'Org A', mfaRequired: false, passwordMinLength: 12 },
+      { id: ORG_B, name: 'Org B', mfaRequired: true, passwordMinLength: 14 },
     ]),
+    updatePolicy: vi.fn((id: string, policy: object) =>
+      Promise.resolve({ id, name: 'Org A', mfaRequired: false, passwordMinLength: 12, ...policy }),
+    ),
   };
   portal = new PortalService(
     roles,
@@ -140,6 +144,23 @@ function mailbox(id: string, ownerSubject: string | null) {
     aliases: [],
   };
 }
+
+describe('PortalService policy', () => {
+  it('reads and changes the sign-in policy of the organization', async () => {
+    expect(await portal.policy('auditor-a', ORG_A)).toEqual({ mfaRequired: false, passwordMinLength: 12 });
+    expect(await portal.setPolicy('owner-a', ORG_A, { mfaRequired: true })).toEqual({
+      mfaRequired: true,
+      passwordMinLength: 12,
+    });
+    expect(accounts.updatePolicy).toHaveBeenCalledWith(ORG_A, { mfaRequired: true });
+  });
+
+  it('refuses helpdesk changes and reports an unknown organization', async () => {
+    await expect(portal.setPolicy('helpdesk-a', ORG_A, { mfaRequired: false })).rejects.toThrow('denied');
+    accounts.organizations.mockResolvedValueOnce([]);
+    await expect(portal.policy('admin-a', ORG_A)).rejects.toThrow('not found');
+  });
+});
 
 describe('PortalService groups', () => {
   it('reads and manages groups of the organization’s own domains', async () => {
