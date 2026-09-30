@@ -8,7 +8,8 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 | F6 Cloud | testy, pokrycie | 98,1% linii / 95,2% gałęzi | spełnione (E2E portalu → F14) |
 | F7 Copilot | testy, pokrycie | 98/98, 98,0% / 95,3% | spełnione (E2E portalu → F14, B-02) |
 | F8 | build Linux x64 + uruchomienie | `linux-x64-testing` zbudowany, test dymny, pakiet `.deb`/`.tar.xz` | częściowo: wariant oficjalny `linux-x64` nie zbudowany na hoście |
-| F8 | `browser_tests` Nexus | 15 testów, każdy osobno `[ OK ]` | spełnione |
+| F8 | `browser_tests` Nexus | 15 testów, każdy osobno `[ OK ]` (pełny przebieg po ostatnich poprawkach) | spełnione |
+| F8 | pakiet Linux | `.deb`/`.tar.xz` z `linux-x64-testing` (zasoby WebUI sprawdzane przez `package.sh`), `dpkg-deb -I/-c` | spełnione dla wariantu testowego |
 | F8 | `interactive_ui_tests` Nexus | `NexusSidebarShortcutTest` 2/2 (Ctrl+Shift+. i polecenie) | spełnione |
 | F8 | profile rodzinne end-to-end | Account (integracja) + `sync_integration_tests FamilyPrefsSyncTest` 2/2 | spełnione |
 | F8 | MV3 + CWS | `RunsManifestV3ExtensionsFromWebStore` | spełnione |
