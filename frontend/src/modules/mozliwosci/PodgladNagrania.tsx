@@ -51,18 +51,9 @@ export function PodgladNagrania({ nagranie, inicjal, aktywny }: PodgladNagraniaP
   const [gra, setGra] = useState(false);
   const podpiete = Boolean(nagranie) && widoczne && !ograniczony;
 
-  // Źródła pojawiają się po wejściu w widok; element musi je odczytać ponownie.
-  useEffect(() => {
-    const element = wideo.current;
-    if (podpiete && element && typeof element.load === "function") {
-      try {
-        element.load();
-      } catch {
-        /* środowisko bez obsługi multimediów */
-      }
-    }
-  }, [podpiete]);
-
+  // Źródła dochodzą po wejściu w widok. Bez `load()`: element bez źródeł sam rozpoczyna wybór
+  // zasobu po dodaniu <source> i przy preload="none" czeka z pobraniem na pierwsze odtworzenie,
+  // a jawne load() kazało przeglądarce pobrać cały plik (zmierzone: 1,2 MB na kartę).
   useEffect(() => {
     const element = wideo.current;
     if (!element || !podpiete) return;

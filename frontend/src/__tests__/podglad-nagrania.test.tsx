@@ -29,7 +29,8 @@ beforeEach(() => {
   vi.stubGlobal("IntersectionObserver", FalszywyObserwator);
   vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play);
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(pause);
-  vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => undefined);
+  const load = vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => undefined);
+  void load;
   play.mockClear();
   pause.mockClear();
 });
@@ -60,6 +61,8 @@ describe("podgląd nagrania w Narzędziach", () => {
     act(() => obserwatorzy[0]!.wywolaj(true));
     expect(container.querySelectorAll("source")).toHaveLength(2);
     expect(play).not.toHaveBeenCalled();
+    // load() kazałoby przeglądarce pobrać plik mimo preload="none".
+    expect(HTMLMediaElement.prototype.load).not.toHaveBeenCalled();
   });
 
   it("odtwarza po wskazaniu i zatrzymuje po zejściu kursora", () => {
