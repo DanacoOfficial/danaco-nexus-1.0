@@ -64,6 +64,15 @@ w skrzynce objętej legal hold usunięcie kończy się 409. Każda operacja, tak
 Test `tests/integration/quarantine.test.ts` sprawdza to na żywym Stalwarcie; filtr dev nie oznacza GTUBE
 od zaufanej domeny lokalnej jako spamu, więc test umieszcza wiadomości w Junk przez IMAP APPEND.
 
+Skrzynki współdzielone (ADR-0030): `POST /v1/organizations/{id}/shared-mailboxes` zakłada w zweryfikowanej
+domenie organizacji konto grupowe Stalwarta (bez hasła i właściciela, bez okresu próbnego; nazwy ról
+typu `biuro` są dozwolone w domenach klienta). `PUT …/shared-mailboxes/{mailboxId}/members`
+z `{ address, rights: "read" | "read-send" }` nadaje skrzynce użytkownika tej samej organizacji prawa
+JMAP `shareWith` (RFC 4314 w Stalwarcie) do każdego folderu skrzynki współdzielonej; `read-send` dodaje
+`mayAddItems`, `mayRemoveItems` i `maySubmit`. `DELETE …/members/{memberId}` odbiera prawa,
+`DELETE …/shared-mailboxes/{mailboxId}` usuwa skrzynkę (409 pod legal hold). Nadania są w tabeli
+`shared_mailbox_grants`; każda zmiana trafia do audytu. Brak testu integracyjnego na żywym Stalwarcie.
+
 ## Polecenia
 
 ```bash

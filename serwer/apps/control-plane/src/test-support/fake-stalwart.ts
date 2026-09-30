@@ -104,6 +104,26 @@ export class FakeStalwart {
     return id;
   }
 
+  /** Group accounts backing shared mailboxes. */
+  readonly groups = new Set<string>();
+  /** Rights given on the folders of each account, per principal. */
+  readonly shares = new Map<string, Map<string, string>>();
+
+  async createGroup(input: { name: string; domain: string; quotaBytes?: number }): Promise<string> {
+    const id = await this.createUser(input);
+    this.groups.add(id);
+    return id;
+  }
+
+  async shareFolders(accountId: string, principalId: string, rights: string | null): Promise<number> {
+    this.check();
+    const shares = this.shares.get(accountId) ?? new Map<string, string>();
+    if (rights === null) shares.delete(principalId);
+    else shares.set(principalId, rights);
+    this.shares.set(accountId, shares);
+    return 3;
+  }
+
   async account(id: string): Promise<MailboxAccount | null> {
     this.check();
     const account = this.accounts.get(id);

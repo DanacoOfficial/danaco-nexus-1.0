@@ -32,6 +32,7 @@ import { TraceController } from './trace/trace.controller.js';
 import { OrganizationsController } from './organizations.controller.js';
 import { QuarantineService } from './quarantine.service.js';
 import { RetentionService } from './retention.service.js';
+import { SharedMailboxesService } from './shared-mailboxes.service.js';
 import { TraceService } from './trace/trace.service.js';
 
 /** Collaborators that talk to the outside world; tests pass doubles for them. */
@@ -89,6 +90,7 @@ export class AppModule {
         TraceService,
         RetentionService,
         QuarantineService,
+        SharedMailboxesService,
       ],
     };
   }

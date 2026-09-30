@@ -104,4 +104,18 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       CREATE INDEX domain_owners_owner ON domain_owners (owner_subject);
     `,
   },
+  {
+    // Who may use a shared mailbox of an organization (ADR-0030); deleting either mailbox drops the grant.
+    id: '0004_shared_mailbox_grants',
+    sql: `
+      CREATE TABLE shared_mailbox_grants (
+        mailbox_id text NOT NULL REFERENCES mailboxes(id) ON DELETE CASCADE,
+        member_id text NOT NULL REFERENCES mailboxes(id) ON DELETE CASCADE,
+        rights text NOT NULL CHECK (rights IN ('read', 'read-send')),
+        granted_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (mailbox_id, member_id)
+      );
+      CREATE INDEX shared_mailbox_grants_member ON shared_mailbox_grants (member_id);
+    `,
+  },
 ];
