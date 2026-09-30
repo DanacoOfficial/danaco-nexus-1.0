@@ -34,6 +34,10 @@ DEPTHS: dict[str, str] = {
     "deep": "dogłębna – 25+ źródeł, wiele rund i podagenci równolegle, obszerny raport z analizą",
 }
 KIND_NAMES = {"deep": "Deep Research", "scholar": "Scholar Research"}
+#: Domyślna kolekcja źródeł z badań. Nazwa jest polska, bo klient widzi ją na liście kolekcji;
+#: konta z badaniami sprzed zmiany mają kolekcję „Research” i zostają przy niej (bez przenoszenia).
+KOLEKCJA_BADAN = "Badania"
+KOLEKCJA_BADAN_STARA = "Research"
 DEFAULT_CHAT_QUESTION = (
     "Przejrzyj wybrane dokumenty i przygotuj krótkie streszczenie najważniejszych informacji z każdego."
 )
@@ -670,7 +674,9 @@ async def start_research(
     if payload.collection_id is not None:
         collection = await _collection(database, payload.collection_id, owner)
     elif payload.save_sources:
-        collection = await store.resolve_collection(database, "Research", owner=owner)
+        collection = await store.resolve_collection(
+            database, KOLEKCJA_BADAN_STARA, create=False, owner=owner
+        ) or await store.resolve_collection(database, KOLEKCJA_BADAN, owner=owner)
     meta: dict[str, Any] = {"mode": "research", "depth": payload.depth, "research_kind": payload.kind}
     if collection is not None and payload.save_sources:
         meta["collection_id"] = str(collection.id)

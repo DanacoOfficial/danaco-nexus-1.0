@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CheckIcon, CloseIcon } from "../../components/icons";
 import { Button, Select } from "../../ui";
-import { errorText, researchApi, type Collection, type PagePreview } from "./api";
+import { errorText, nazwaKolekcji, researchApi, type Collection, type PagePreview } from "./api";
 import { hostname, type Citation } from "./citations";
 import { ExternalIcon, LibraryIcon } from "./icons";
 
@@ -122,7 +122,7 @@ export function SourcePanel({ citation, collections, defaultCollection, onClose,
                 className="min-w-0 flex-1"
                 value={target}
                 onChange={setTarget}
-                options={collections.map((collection) => ({ value: collection.id, label: collection.name }))}
+                options={collections.map((collection) => ({ value: collection.id, label: nazwaKolekcji(collection.name) }))}
               />
               <Button
                 variant="primary"

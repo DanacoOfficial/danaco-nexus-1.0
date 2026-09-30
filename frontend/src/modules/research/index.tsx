@@ -8,6 +8,7 @@ import type { ModulePageProps, NexusModule } from "../registry";
 import {
   ACTIVE,
   errorText,
+  czyKolekcjaBadan,
   researchApi,
   shortDate,
   type Collection,
@@ -184,9 +185,9 @@ function NewResearch({
             ))}
           </div>
         </fieldset>
-        {/* Nazwa „Research” zostaje w bazie — to identyfikator kolekcji założonej
-          przy pierwszym badaniu, a nie etykieta. Zmiana nazwy rozjechałaby istniejące
-          kolekcje; w interfejsie pokazujemy więc polski opis. */}
+        {/* Domyślna kolekcja badań nazywa się „Badania” (na kontach sprzed zmiany – „Research”,
+          bo zmiana nazwy rozjechałaby istniejące kolekcje); w tym wyborze stoi jako „Kolekcja
+          domyślna”, więc obie nazwy są pominięte na liście. */}
         <Select
           label="Źródła zapisz w bazie wiedzy"
           value={collection}
@@ -194,7 +195,7 @@ function NewResearch({
           options={[
             { value: "", label: "Kolekcja domyślna" },
             ...collections
-              .filter((item) => item.name !== "Research")
+              .filter((item) => !czyKolekcjaBadan(item.name))
               .map((item) => ({ value: item.id, label: item.name })),
             { value: NO_SAVE, label: "Nie zapisuj źródeł" },
           ]}

@@ -892,7 +892,7 @@ def test_api_research_flow(api_client: tuple[TestClient, FakeKnowledge, Settings
     assert [item["id"] for item in listing] == [report["id"]]
     assert listing[0]["status"] == "queued"
     collections = client.get("/api/research/kolekcje").json()
-    assert [item["name"] for item in collections] == ["Research"]
+    assert [item["name"] for item in collections] == ["Badania"]
 
     async def finish(database: Database) -> None:
         async with database.session() as session:

@@ -6,7 +6,7 @@ import { uploadFile } from "../../api";
 import { CloseIcon, EditIcon, FileIcon, PlusIcon, RefreshIcon, TrashIcon } from "../../components/icons";
 import { Markdown } from "../../components/Markdown";
 import type { ModulePageProps, NexusModule } from "../registry";
-import { errorText, researchApi, shortDate, type Collection, type Note, type SearchHit, type Source } from "../research/api";
+import { errorText, nazwaKolekcji, researchApi, shortDate, type Collection, type Note, type SearchHit, type Source } from "../research/api";
 import { hostname } from "../research/citations";
 import {
   ChatIcon,
@@ -153,7 +153,7 @@ function SourceDetail({
                 onChange={move}
                 options={collections
                   .filter((item) => item.id !== source.collection_id)
-                  .map((item) => ({ value: item.id, label: item.name }))}
+                  .map((item) => ({ value: item.id, label: nazwaKolekcji(item.name) }))}
               />
             )}
             <Button variant="destructive" size="sm" className="ml-auto" onClick={remove} aria-label="Usuń źródło">
@@ -419,7 +419,7 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
     const warning = count ? ` Zostanie usuniętych ${count} źródeł i notatek.` : "";
     const zgoda = await potwierdz({
       title: "Usunąć kolekcję?",
-      message: `Kolekcja „${current.name}” zostanie usunięta.${warning}`,
+      message: `Kolekcja „${nazwaKolekcji(current.name)}” zostanie usunięta.${warning}`,
       confirmLabel: "Usuń kolekcję",
       danger: true,
     });
@@ -558,7 +558,7 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
             }`}
           >
             <LibraryIcon size={17} className="shrink-0 text-muted" />
-            <span className="min-w-0 flex-1 truncate text-sm">{item.name}</span>
+            <span className="min-w-0 flex-1 truncate text-sm">{nazwaKolekcji(item.name)}</span>
             <span className="text-xs text-muted tabular-nums">{item.sources + item.notes}</span>
           </button>
         ))}
@@ -584,7 +584,7 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
           <button type="button" className="icon-btn" onClick={() => setListOpen(true)} aria-label="Kolekcje">
             <LibraryIcon size={19} />
           </button>
-          <span className="min-w-0 truncate text-sm font-medium">{current?.name ?? "Baza wiedzy"}</span>
+          <span className="min-w-0 truncate text-sm font-medium">{current ? nazwaKolekcji(current.name) : "Baza wiedzy"}</span>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-3xl px-4 pt-5 pb-28 md:px-8">
@@ -627,7 +627,7 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
               <>
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-xl font-semibold tracking-tight md:text-2xl">{current.name}</h2>
+                    <h2 className="truncate text-xl font-semibold tracking-tight md:text-2xl">{nazwaKolekcji(current.name)}</h2>
                     <p className="text-sm text-muted">
                       {current.sources} źródeł · {current.notes} notatek
                       {current.description ? ` · ${current.description}` : ""}
