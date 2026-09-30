@@ -176,7 +176,7 @@ pełny przebieg i porównuje wynik z zebranymi (`kontrola-liczby-testow.py`): za
 `ODZNACZONE_TESTY` w `zbuduj.sh` (dziś jeden test: `test_openalex_real_network`, wymaga sieci).
 Różnica przerywa bramkę komunikatem `KONTROLA LICZBY TESTÓW: zebrane …, wykonane …`; zgodność
 zapisuje wiersz `liczba testów zgodna: zebrane N, odznaczone jawnie K, wykonane M (zaliczone …,
-pominięte …, niezaliczone …)`. Powód: przebieg z `-m "not serwer"` ustawionym w środowisku pomijał
+pominięte …, niezaliczone …)` (także wtedy, gdy któryś test jest czerwony). Powód: przebieg z `-m "not serwer"` ustawionym w środowisku pomijał
 13 testów katalogu programów serwera (`test_katalog_serwera.py`), a dziennik pokazywał same
 zaliczone; kontrola sprawia, że zawężenie przebiegu jest widoczne i zatrzymuje wydanie.
 Testy z `skipif` (brak programu, katalogu, bwrap) liczą się jako pominięte i są widoczne w wierszu

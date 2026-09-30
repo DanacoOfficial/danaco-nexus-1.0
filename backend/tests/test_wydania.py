@@ -1147,6 +1147,8 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
         kod=1,
     )
     assert "przerwano na kroku: --- pytest ---" in wynik.stderr
+    # Liczby są w dzienniku także przy czerwonym teście.
+    assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5 (zaliczone 4" in wynik.stderr
     assert not list((repo / "wydania" / "wersje").iterdir())
 
 

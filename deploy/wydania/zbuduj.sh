@@ -313,10 +313,14 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
       -o faulthandler_timeout=600 --basetemp "$TMP_PYTEST/podstawa" "${ROWNOLEGLE[@]}" \
       "${OPCJE_ODZNACZEN[@]}" ) >"$TMP_PYTEST/wynik.txt" 2>&1 || WYNIK_PYTESTA=$?
   cat "$TMP_PYTEST/wynik.txt" >>"$DZIENNIK"
-  if [ "$WYNIK_PYTESTA" -eq 0 ]; then
+  # Liczby idą do dziennika także przy czerwonym teście; przerwany przebieg (limit czasu) nie ma
+  # wiersza podsumowania, więc kontrola milczy o tym, czego nie ma.
+  KONTROLA_LICZBY=0
+  if [ "$WYNIK_PYTESTA" -ne 124 ]; then
     python3 "$KORZEN/deploy/wydania/kontrola-liczby-testow.py" "$ZEBRANE_TESTY" "${#ODZNACZONE_TESTY[@]}" \
-      "$TMP_PYTEST/wynik.txt" 2>&1 | tee -a "$DZIENNIK" >&2 || WYNIK_PYTESTA=1
+      "$TMP_PYTEST/wynik.txt" 2>&1 | tee -a "$DZIENNIK" >&2 || KONTROLA_LICZBY=1
   fi
+  if [ "$WYNIK_PYTESTA" -eq 0 ]; then WYNIK_PYTESTA="$KONTROLA_LICZBY"; fi
   rm -rf "$TMP_PYTEST"
   # Kod wyjścia to kod pytest (124 = limit czasu) albo 1 przy niezgodnej liczbie testów.
   ( exit "$WYNIK_PYTESTA" )
