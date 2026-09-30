@@ -94,7 +94,7 @@ describe("sesje kodu: tryby", () => {
 
   it("409 z blokady włącza tryb przeglądu i blokuje wysyłanie", async () => {
     wyslij.mockRejectedValue(
-      new ApiError(409, "W projekcie pracuje sesja „Druga”. Ta sesja działa w trybie przeglądu – możesz założyć osobne drzewo robocze."),
+      new ApiError(409, "W projekcie pracuje sesja „Druga”. Ta sesja działa w trybie przeglądu – do równoległej pracy służy osobne drzewo robocze."),
     );
     pokaz();
     await screen.findByText("main");
