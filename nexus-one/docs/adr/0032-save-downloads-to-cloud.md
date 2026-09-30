@@ -23,5 +23,6 @@ z tokenem konta (ADR-0026). Strona WebUI nie ma dostępu do plików na dysku.
   ustawienia przeglądarki są chronione przez Nexus Sync, więc nie są dublowane w kopii.
 
 ## Konsekwencje
+- Przywracanie z kopii (import pliku do profilu) — F9/F14; format ma pole `version` na potrzeby migracji.
 - Zapis automatyczny (każde pobranie do Cloud) — poza zakresem; ewentualnie jako ustawienie w F9.
 - Testy: jednostkowy mostu (`ListsAndReadsDownloads`), WebUI (`saves a finished download`).

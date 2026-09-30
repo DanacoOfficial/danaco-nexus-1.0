@@ -33,5 +33,10 @@ Nexus Account (ADR-0019); rodzaj profilu jest tylko znacznikiem dla UI i raporto
 
 - Rodzic ustawia listy w Nexus Account; do profilu trafiają przez synchronizację prefów.
 - Filtr działa na poziomie hostów; klasyfikacja treści (kategorie stron) nie jest częścią tej decyzji.
-- Blokada zmiany rodzaju profilu przez dziecko wymaga zablokowania prefów polityką — do domknięcia
-  razem z panelem rodzica w Nexus Account.
+- Blokada zmiany rodzaju profilu przez dziecko: domknięta w ADR-0031 (strona może zmienić rodzaj tylko
+  profilu osobistego) i ADR-0033 (serwer Sync odrzuca zmiany zarządzanych prefów i odtwarza je po
+  wyczyszczeniu danych).
+- Profil biznesowy: polityki platformowe z `/etc/nexus-one/policies` (Linux), rejestru i profili MDM
+  (Windows/macOS, katalogi z łatki 090) wdraża dział IT organizacji; logowanie przez SSO organizacji
+  w Nexus Account (OIDC/SAML po weryfikacji domeny). Chmurowe zarządzanie politykami (odpowiednik
+  Chrome Enterprise Core) — poza zakresem 1.0.
