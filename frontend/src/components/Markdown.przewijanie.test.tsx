@@ -1,0 +1,35 @@
+// @vitest-environment jsdom
+import { render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { Markdown, renderMarkdown } from "./Markdown";
+
+const TABELE = "## Kategorie danych\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\nTekst.\n\n| C | D |\n|---|---|\n| 3 | 4 |\n";
+
+describe("przewijanie w Markdown dostępne z klawiatury", () => {
+  it("tabela leży w obszarze z fokusem, rolą region i nazwą", () => {
+    const kontener = document.createElement("div");
+    kontener.innerHTML = renderMarkdown(TABELE, false);
+    const obszary = kontener.querySelectorAll<HTMLElement>(".tabela-przewijana");
+    expect(obszary).toHaveLength(2);
+    obszary.forEach((obszar) => {
+      expect(obszar.getAttribute("tabindex")).toBe("0");
+      expect(obszar.getAttribute("role")).toBe("region");
+      expect(obszar.firstElementChild?.tagName).toBe("TABLE");
+    });
+    expect(obszary[0].getAttribute("aria-label")).toBe("Tabela: Kategorie danych");
+    expect(obszary[1].getAttribute("aria-label")).toBe("Tabela: Kategorie danych (2)");
+  });
+
+  it("blok kodu przyjmuje fokus", () => {
+    const { container } = render(<Markdown text={"```\nlinia\n```"} />);
+    expect(container.querySelector("pre")?.getAttribute("tabindex")).toBe("0");
+  });
+
+  it("oczyszczanie nadal usuwa skrypty i formularze", () => {
+    const html = renderMarkdown('<script>alert(1)</script><form><input></form>\n\n| A |\n|---|\n| 1 |', false);
+    expect(html).not.toContain("<script");
+    expect(html).not.toContain("<form");
+    expect(html).toContain("tabela-przewijana");
+  });
+});

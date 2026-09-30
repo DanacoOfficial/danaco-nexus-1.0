@@ -26,9 +26,48 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
   }
 });
 
+/** Nagłówek poprzedzający tabelę (najbliższy wyżej w tym samym kontenerze) – nazwa obszaru przewijania. */
+function poprzedniNaglowek(tabela: Element): string {
+  for (let brat = tabela.previousElementSibling; brat; brat = brat.previousElementSibling) {
+    if (/^H[1-6]$/.test(brat.tagName)) return (brat.textContent ?? "").trim();
+  }
+  return "";
+}
+
+/**
+ * Przewijane poziomo elementy mają być dostępne z klawiatury: tabela trafia do obszaru z fokusem
+ * (`role="region"` z nazwą), blok kodu dostaje fokus wprost.
+ */
+function dostepnePrzewijanie(fragment: DocumentFragment): string {
+  const dokument = fragment.ownerDocument;
+  const uzyte = new Map<string, number>();
+  fragment.querySelectorAll("table").forEach((tabela, indeks) => {
+    const obszar = dokument.createElement("div");
+    const naglowek = poprzedniNaglowek(tabela);
+    const podstawa = naglowek ? `Tabela: ${naglowek}` : `Tabela ${indeks + 1}`;
+    const kolejna = (uzyte.get(podstawa) ?? 0) + 1;
+    uzyte.set(podstawa, kolejna);
+    obszar.className = "tabela-przewijana";
+    obszar.tabIndex = 0;
+    obszar.setAttribute("role", "region");
+    obszar.setAttribute("aria-label", kolejna > 1 ? `${podstawa} (${kolejna})` : podstawa);
+    tabela.replaceWith(obszar);
+    obszar.appendChild(tabela);
+  });
+  fragment.querySelectorAll("pre").forEach((blok) => blok.setAttribute("tabindex", "0"));
+  const kontener = dokument.createElement("div");
+  kontener.appendChild(fragment);
+  return kontener.innerHTML;
+}
+
 export function renderMarkdown(source: string, lamiWiersze = true): string {
   const html = marked.parse(source, { async: false, breaks: lamiWiersze }) as string;
-  return DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ["style", "form", "input"] });
+  const czyste = DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ["style", "form", "input"],
+    RETURN_DOM_FRAGMENT: true,
+  });
+  return dostepnePrzewijanie(czyste);
 }
 
 export function Markdown({ text, proza = false }: { text: string; proza?: boolean }) {
