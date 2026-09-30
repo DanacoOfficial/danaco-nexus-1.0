@@ -1,0 +1,150 @@
+import {
+  type ArgumentsHost,
+  Body,
+  Catch,
+  Controller,
+  Delete,
+  type ExceptionFilter,
+  Get,
+  HttpCode,
+  HttpException,
+  Inject,
+  Param,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
+import { isRole } from '@nexus-mail/rbac';
+import type { Request, Response } from 'express';
+import { z } from 'zod';
+import { bearerToken, type TokenVerifier } from './auth.js';
+import { PortalDenied, PortalNotFound, type PortalService } from './portal.service.js';
+import { UpstreamError } from './upstream.js';
+
+export const PORTAL = Symbol('PORTAL');
+export const VERIFIER = Symbol('VERIFIER');
+
+const PROBLEM_BASE = 'https://docs.danaco-nexus.pl/nexus-mail/problems/';
+
+class Unauthorized extends Error {}
+class Invalid extends Error {}
+
+const Organization = z.uuid();
+const DomainBody = z.object({ name: z.string().min(3).max(253) });
+const RoleBody = z.object({ role: z.string().refine(isRole) });
+
+function parse<T>(schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value);
+  if (!result.success) throw new Invalid();
+  return result.data;
+}
+
+/** RFC 9457 problems; the detail never carries upstream text or personal data. */
+@Catch()
+export class ProblemFilter implements ExceptionFilter {
+  catch(error: unknown, host: ArgumentsHost): void {
+    const context = host.switchToHttp();
+    const response = context.getResponse<Response>();
+    const instance = context.getRequest<Request>().originalUrl;
+    const [status, type, title] =
+      error instanceof Unauthorized
+        ? [401, 'unauthorized', 'Unauthorized']
+        : error instanceof Invalid
+          ? [400, 'invalid-request', 'Bad Request']
+          : error instanceof PortalDenied
+            ? [403, 'forbidden', 'Forbidden']
+            : error instanceof PortalNotFound
+              ? [404, 'not-found', 'Not Found']
+              : error instanceof UpstreamError && [404, 409, 422].includes(error.status)
+                ? [error.status, 'upstream-rejected', 'The request was rejected']
+                : error instanceof UpstreamError
+                  ? [502, 'upstream-failed', 'Bad Gateway']
+                  : error instanceof HttpException
+                    ? [error.getStatus(), 'http', error.message]
+                    : [500, 'internal', 'Internal Server Error'];
+    response
+      .status(status)
+      .set({
+        'content-type': 'application/problem+json',
+        ...(status === 401 ? { 'www-authenticate': 'Bearer' } : {}),
+      })
+      .send(JSON.stringify({ type: PROBLEM_BASE + type, title, status, instance }));
+  }
+}
+
+@Controller('v1')
+export class PortalController {
+  constructor(
+    @Inject(PORTAL) private readonly portal: PortalService,
+    @Inject(VERIFIER) private readonly verify: TokenVerifier,
+  ) {}
+
+  private async subject(request: Request): Promise<string> {
+    const token = bearerToken(request.headers.authorization);
+    const subject = token ? await this.verify(token) : null;
+    if (!subject) throw new Unauthorized();
+    return subject;
+  }
+
+  @Get('me')
+  async me(@Req() request: Request) {
+    const subject = await this.subject(request);
+    return { subject, roles: await this.portal.me(subject) };
+  }
+
+  @Get('organizations/:org/admins')
+  async admins(@Req() request: Request, @Param('org') org: string) {
+    return this.portal.admins(await this.subject(request), parse(Organization, org));
+  }
+
+  @Put('organizations/:org/admins/:subject')
+  @HttpCode(204)
+  async grant(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('subject') target: string,
+    @Body() body: unknown,
+  ): Promise<void> {
+    const { role } = parse(RoleBody, body);
+    await this.portal.grant(await this.subject(request), parse(Organization, org), target, role);
+  }
+
+  @Delete('organizations/:org/admins/:subject')
+  @HttpCode(204)
+  async revoke(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('subject') target: string,
+  ): Promise<void> {
+    await this.portal.revoke(await this.subject(request), parse(Organization, org), target);
+  }
+
+  @Get('organizations/:org/audit')
+  async audit(@Req() request: Request, @Param('org') org: string, @Query('limit') limit?: string) {
+    const count = parse(z.coerce.number().int().min(1).max(500).default(100), limit);
+    return this.portal.auditLog(await this.subject(request), parse(Organization, org), count);
+  }
+
+  @Get('organizations/:org/domains')
+  async domains(@Req() request: Request, @Param('org') org: string) {
+    return this.portal.domains(await this.subject(request), parse(Organization, org));
+  }
+
+  @Post('organizations/:org/domains')
+  async addDomain(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
+    const { name } = parse(DomainBody, body);
+    return this.portal.addDomain(await this.subject(request), parse(Organization, org), name);
+  }
+
+  @Get('organizations/:org/users')
+  async users(@Req() request: Request, @Param('org') org: string, @Query('query') query?: string) {
+    return this.portal.users(await this.subject(request), parse(Organization, org), query ?? '');
+  }
+
+  @Post('users/:id/disable')
+  @HttpCode(204)
+  async disable(@Req() request: Request, @Param('id') id: string): Promise<void> {
+    await this.portal.disableUser(await this.subject(request), parse(z.uuid(), id));
+  }
+}

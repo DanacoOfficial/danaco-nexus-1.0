@@ -1,0 +1,328 @@
+import 'reflect-metadata';
+import type { INestApplication } from '@nestjs/common';
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
+import request from 'supertest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { bearerToken, tokenVerifier } from './auth.js';
+import { createApp, JsonLogger } from './bootstrap.js';
+import { loadConfig } from './config.js';
+import { PortalService } from './portal.service.js';
+import { AuditStore, RoleStore } from './stores.js';
+import { memoryDatabase } from './test-support/database.js';
+import { type AccountsClient, type ControlPlaneClient, UpstreamError } from './upstream.js';
+
+const ISSUER = 'https://accounts.example.com/oidc';
+const ORG_A = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
+const ORG_B = '1c7d8b3f-9e2a-4d4b-8f6c-2b3c4d5e6f70';
+const ALICE = '2d8e9c4a-0f3b-4e5c-9a7d-3c4d5e6f7081';
+const BOB = '3e9f0d5b-1a4c-4f6d-8b8e-4d5e6f708192';
+
+let sign: (subject: string, scope?: string, audience?: string) => Promise<string>;
+let verify: ReturnType<typeof tokenVerifier>;
+
+beforeAll(async () => {
+  const { privateKey, publicKey } = await generateKeyPair('ES256');
+  const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'ES256' };
+  verify = tokenVerifier(
+    { ACCOUNTS_ISSUER: ISSUER, ADMIN_AUDIENCE: 'nexus-mail-admin' },
+    createLocalJWKSet({ keys: [jwk] }),
+  );
+  sign = (subject, scope = 'portal', audience = 'nexus-mail-admin') =>
+    new SignJWT({ scope })
+      .setProtectedHeader({ alg: 'ES256', kid: 'k1', typ: 'at+jwt' })
+      .setIssuer(ISSUER)
+      .setAudience(audience)
+      .setSubject(subject)
+      .setIssuedAt()
+      .setExpirationTime('5m')
+      .sign(privateKey);
+});
+
+let app: INestApplication | null = null;
+
+async function start(
+  overrides: { domains?: () => Promise<unknown>; createDomain?: () => Promise<unknown> } = {},
+) {
+  const db = await memoryDatabase();
+  const roles = new RoleStore(db);
+  await roles.grant({ subject: 'admin-a', organizationId: ORG_A, role: 'admin' }, null);
+  await roles.grant({ subject: 'helpdesk-a', organizationId: ORG_A, role: 'helpdesk' }, null);
+  await roles.grant({ subject: 'owner-a', organizationId: ORG_A, role: 'owner' }, null);
+  const controlPlane = {
+    domains: vi.fn(
+      overrides.domains ??
+        (() =>
+          Promise.resolve([{ name: 'a.example', kind: 'custom', organizationId: ORG_A, verified: true }])),
+    ),
+    createDomain: vi.fn(
+      overrides.createDomain ??
+        ((name: string) => Promise.resolve({ name, kind: 'custom', organizationId: ORG_A, verified: false })),
+    ),
+  };
+  const directory: Record<string, unknown> = {
+    [ALICE]: {
+      id: ALICE,
+      email: 'a@example.com',
+      displayName: 'A',
+      roles: [],
+      organizationId: ORG_A,
+      status: 'active',
+    },
+    [BOB]: {
+      id: BOB,
+      email: 'b@example.com',
+      displayName: 'B',
+      roles: [],
+      organizationId: ORG_B,
+      status: 'active',
+    },
+    'admin-a': {
+      id: 'admin-a',
+      email: 'x@example.com',
+      displayName: 'X',
+      roles: [],
+      organizationId: ORG_A,
+      status: 'active',
+    },
+  };
+  const accounts = {
+    user: vi.fn((id: string) =>
+      directory[id] ? Promise.resolve(directory[id]) : Promise.reject(new UpstreamError('accounts', 404)),
+    ),
+    users: vi.fn(() => Promise.resolve(Object.values(directory))),
+    disable: vi.fn(() => Promise.resolve()),
+  };
+  const portal = new PortalService(
+    roles,
+    new AuditStore(db),
+    controlPlane as unknown as ControlPlaneClient,
+    accounts as unknown as AccountsClient,
+  );
+  app = await createApp({ portal, verify }, false);
+  await app.init();
+  return { server: app.getHttpServer() as never, controlPlane, accounts };
+}
+
+afterEach(async () => {
+  await app?.close();
+  app = null;
+});
+
+const auth = async (subject: string) => `Bearer ${await sign(subject)}`;
+
+describe('admin API', () => {
+  it('reports the caller roles and serves the operations of the role', async () => {
+    const { server, controlPlane } = await start();
+    expect(
+      (
+        await request(server)
+          .get('/v1/me')
+          .set('authorization', await auth('admin-a'))
+      ).body,
+    ).toEqual({
+      subject: 'admin-a',
+      roles: [{ subject: 'admin-a', organizationId: ORG_A, role: 'admin' }],
+    });
+    const token = await auth('admin-a');
+    expect(
+      (await request(server).get(`/v1/organizations/${ORG_A}/domains`).set('authorization', token)).body,
+    ).toHaveLength(1);
+    const created = await request(server)
+      .post(`/v1/organizations/${ORG_A}/domains`)
+      .set('authorization', token)
+      .send({ name: 'new.example' });
+    expect(created.status).toBe(201);
+    expect(controlPlane.createDomain).toHaveBeenCalledWith('new.example', ORG_A);
+    expect(
+      (await request(server).get(`/v1/organizations/${ORG_A}/users?query=a`).set('authorization', token))
+        .body,
+    ).toHaveLength(2);
+    expect(
+      (await request(server).get(`/v1/organizations/${ORG_A}/users`).set('authorization', token)).status,
+    ).toBe(200);
+    expect(
+      (await request(server).post(`/v1/users/${ALICE}/disable`).set('authorization', token)).status,
+    ).toBe(204);
+    expect(
+      (await request(server).get(`/v1/organizations/${ORG_A}/admins`).set('authorization', token)).body,
+    ).toHaveLength(3);
+    const audit = await request(server)
+      .get(`/v1/organizations/${ORG_A}/audit?limit=5`)
+      .set('authorization', token);
+    expect(audit.body).toHaveLength(5);
+    expect((await request(server).get('/health')).body).toEqual({ status: 'ok' });
+  });
+
+  it('lets the owner grant and revoke roles', async () => {
+    const { server } = await start();
+    const token = await auth('owner-a');
+    expect(
+      (
+        await request(server)
+          .put(`/v1/organizations/${ORG_A}/admins/carol`)
+          .set('authorization', token)
+          .send({ role: 'auditor' })
+      ).status,
+    ).toBe(204);
+    expect(
+      (await request(server).delete(`/v1/organizations/${ORG_A}/admins/carol`).set('authorization', token))
+        .status,
+    ).toBe(204);
+    expect(
+      (await request(server).delete(`/v1/organizations/${ORG_A}/admins/carol`).set('authorization', token))
+        .status,
+    ).toBe(404);
+  });
+
+  it('answers 403 to escalation attempts and 401 without a valid portal token', async () => {
+    const { server, accounts, controlPlane } = await start();
+    const helpdesk = await auth('helpdesk-a');
+    const grant = await request(server)
+      .put(`/v1/organizations/${ORG_A}/admins/helpdesk-a`)
+      .set('authorization', helpdesk)
+      .send({ role: 'owner' });
+    expect(grant.status).toBe(403);
+    expect(JSON.parse(grant.text)).toMatchObject({
+      type: 'https://docs.danaco-nexus.pl/nexus-mail/problems/forbidden',
+      status: 403,
+    });
+    expect(
+      (
+        await request(server)
+          .post(`/v1/organizations/${ORG_A}/domains`)
+          .set('authorization', helpdesk)
+          .send({ name: 'x.example' })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(server)
+          .post(`/v1/users/${BOB}/disable`)
+          .set('authorization', await auth('admin-a'))
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(server)
+          .get(`/v1/organizations/${ORG_B}/domains`)
+          .set('authorization', await auth('admin-a'))
+      ).status,
+    ).toBe(403);
+    expect(accounts.disable).not.toHaveBeenCalled();
+    expect(controlPlane.createDomain).not.toHaveBeenCalled();
+
+    const missing = await request(server).get('/v1/me');
+    expect(missing.status).toBe(401);
+    expect(missing.headers['www-authenticate']).toBe('Bearer');
+    expect(
+      (
+        await request(server)
+          .get('/v1/me')
+          .set('authorization', `Bearer ${await sign('x', 'mail')}`)
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await request(server)
+          .get('/v1/me')
+          .set('authorization', `Bearer ${await sign('x', 'portal', 'nexus-mail-control')}`)
+      ).status,
+    ).toBe(401);
+  });
+
+  it('validates identifiers and bodies', async () => {
+    const { server } = await start();
+    const token = await auth('owner-a');
+    expect(
+      (await request(server).get('/v1/organizations/not-a-uuid/domains').set('authorization', token)).status,
+    ).toBe(400);
+    expect(
+      (
+        await request(server)
+          .put(`/v1/organizations/${ORG_A}/admins/x`)
+          .set('authorization', token)
+          .send({ role: 'root' })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await request(server).post(`/v1/organizations/${ORG_A}/domains`).set('authorization', token).send({}))
+        .status,
+    ).toBe(400);
+    expect(
+      (await request(server).get(`/v1/organizations/${ORG_A}/audit?limit=0`).set('authorization', token))
+        .status,
+    ).toBe(400);
+    expect((await request(server).get('/v1/unknown').set('authorization', token)).status).toBe(404);
+  });
+
+  it('maps upstream failures without leaking their text', async () => {
+    const rejected = await start({
+      createDomain: () => Promise.reject(new UpstreamError('control-plane', 409)),
+    });
+    const token = await auth('admin-a');
+    const conflict = await request(rejected.server)
+      .post(`/v1/organizations/${ORG_A}/domains`)
+      .set('authorization', token)
+      .send({ name: 'a.example' });
+    expect(conflict.status).toBe(409);
+    await app?.close();
+    const down = await start({ domains: () => Promise.reject(new UpstreamError('control-plane', 503)) });
+    expect(
+      (await request(down.server).get(`/v1/organizations/${ORG_A}/domains`).set('authorization', token))
+        .status,
+    ).toBe(502);
+    await app?.close();
+    const broken = await start({ domains: () => Promise.reject(new Error('bug with secret detail')) });
+    const failure = await request(broken.server)
+      .get(`/v1/organizations/${ORG_A}/domains`)
+      .set('authorization', token);
+    expect(failure.status).toBe(500);
+    expect(failure.text).not.toContain('secret');
+  });
+});
+
+describe('configuration and helpers', () => {
+  it('validates the configuration at startup', () => {
+    const config = loadConfig({
+      DATABASE_URL: 'postgres://u:p@127.0.0.1:15432/admin',
+      ACCOUNTS_ISSUER: ISSUER,
+      ACCOUNTS_URL: 'https://accounts.example.com',
+      CONTROL_PLANE_URL: 'http://127.0.0.1:13002',
+      CONTROL_PLANE_TOKEN: 't'.repeat(32),
+      SERVICE_CLIENT_SECRET: 's'.repeat(32),
+    });
+    expect(config).toMatchObject({
+      PORT: 13004,
+      SERVICE_CLIENT_ID: 'nexus-admin-service',
+      ADMIN_AUDIENCE: 'nexus-mail-admin',
+    });
+    expect(() => loadConfig({})).toThrow();
+  });
+
+  it('extracts bearer tokens and builds a remote verifier', async () => {
+    expect(bearerToken('Bearer a.b.c')).toBe('a.b.c');
+    expect(bearerToken('Basic x')).toBeNull();
+    expect(bearerToken(undefined)).toBeNull();
+    expect(await tokenVerifier({ ACCOUNTS_ISSUER: `${ISSUER}/`, ADMIN_AUDIENCE: 'a' })('x.y.z')).toBeNull();
+  });
+
+  it('logs JSON lines', () => {
+    const lines: string[] = [];
+    const logger = new JsonLogger((line) => lines.push(line));
+    logger.log({ event: 'e' }, 'C');
+    logger.error('x', 't', 'C');
+    logger.warn('w');
+    logger.debug('d');
+    logger.verbose('v');
+    expect(lines.map((line) => (JSON.parse(line) as { level: string }).level)).toEqual([
+      'info',
+      'error',
+      'warn',
+      'debug',
+      'verbose',
+    ]);
+    expect(() => {
+      new JsonLogger().debug('stdout');
+    }).not.toThrow();
+  });
+});

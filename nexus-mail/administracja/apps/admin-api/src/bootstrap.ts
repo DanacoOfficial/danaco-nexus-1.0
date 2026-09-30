@@ -1,0 +1,87 @@
+import {
+  Controller,
+  type DynamicModule,
+  Get,
+  type INestApplication,
+  type LoggerService,
+  Module,
+} from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { TokenVerifier } from './auth.js';
+import { PORTAL, PortalController, ProblemFilter, VERIFIER } from './portal.controller.js';
+import type { PortalService } from './portal.service.js';
+
+@Controller('health')
+export class HealthController {
+  @Get()
+  health(): { status: 'ok' } {
+    return { status: 'ok' };
+  }
+}
+
+export interface AdminDependencies {
+  portal: PortalService;
+  verify: TokenVerifier;
+}
+
+@Module({})
+export class AppModule {
+  static register(dependencies: AdminDependencies): DynamicModule {
+    return {
+      module: AppModule,
+      controllers: [PortalController, HealthController],
+      providers: [
+        { provide: PORTAL, useValue: dependencies.portal },
+        { provide: VERIFIER, useValue: dependencies.verify },
+      ],
+    };
+  }
+}
+
+type Write = (line: string) => void;
+const stdout: Write = (line) => process.stdout.write(`${line}\n`);
+
+/** Structured JSON lines on stdout; callers must not pass personal data. */
+export class JsonLogger implements LoggerService {
+  constructor(private readonly write: Write = stdout) {}
+
+  private emit(level: string, message: unknown, context?: unknown): void {
+    const fields = typeof message === 'object' && message !== null ? message : { message: String(message) };
+    this.write(
+      JSON.stringify({
+        time: new Date().toISOString(),
+        level,
+        service: 'admin-api',
+        ...(typeof context === 'string' ? { context } : {}),
+        ...fields,
+      }),
+    );
+  }
+
+  log(message: unknown, context?: unknown): void {
+    this.emit('info', message, context);
+  }
+  error(message: unknown, _trace?: unknown, context?: unknown): void {
+    this.emit('error', message, context);
+  }
+  warn(message: unknown, context?: unknown): void {
+    this.emit('warn', message, context);
+  }
+  debug(message: unknown, context?: unknown): void {
+    this.emit('debug', message, context);
+  }
+  verbose(message: unknown, context?: unknown): void {
+    this.emit('verbose', message, context);
+  }
+}
+
+export async function createApp(
+  dependencies: AdminDependencies,
+  logger: LoggerService | false = new JsonLogger(),
+): Promise<INestApplication> {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(dependencies), { logger });
+  app.useGlobalFilters(new ProblemFilter());
+  app.disable('x-powered-by');
+  return app;
+}
