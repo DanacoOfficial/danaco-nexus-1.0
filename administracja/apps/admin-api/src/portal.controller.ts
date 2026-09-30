@@ -272,6 +272,12 @@ export class PortalController {
     return this.portal.setAliases(await this.subject(request), parse(MailboxId, id), aliases);
   }
 
+  @Put('mailboxes/:id/legal-hold')
+  async legalHold(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
+    const { enabled } = parse(FlagBody, body);
+    return this.portal.setLegalHold(await this.subject(request), parse(MailboxId, id), enabled);
+  }
+
   @Put('mailboxes/:id/suspended')
   async suspended(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
     const { enabled } = parse(FlagBody, body);

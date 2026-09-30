@@ -72,6 +72,7 @@ async function start(
     mailbox: vi.fn(() => Promise.resolve({ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' })),
     setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
     setAliases: vi.fn((id: string, aliases: string[]) => Promise.resolve({ id, aliases })),
+    setLegalHold: vi.fn((id: string, legalHold: boolean) => Promise.resolve({ id, legalHold })),
     setSuspended: vi.fn((id: string, suspended: boolean) => Promise.resolve({ id, suspended })),
     trace: vi.fn(() =>
       Promise.resolve([
@@ -367,6 +368,12 @@ describe('mailboxes', () => {
       .set('authorization', token)
       .send({ aliases: ['info@a.example'] });
     expect(aliases.body).toEqual({ id: 'm1', aliases: ['info@a.example'] });
+    const owner = await auth('owner-a');
+    const held = await request(server)
+      .put('/v1/mailboxes/m1/legal-hold')
+      .set('authorization', owner)
+      .send({ enabled: true });
+    expect(held.body).toEqual({ id: 'm1', legalHold: true });
     expect(
       (
         await request(server)

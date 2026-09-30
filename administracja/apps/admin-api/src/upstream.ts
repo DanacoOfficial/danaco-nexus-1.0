@@ -159,6 +159,16 @@ export class ControlPlaneClient {
     );
   }
 
+  setLegalHold(id: string, enabled: boolean): Promise<Mailbox> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/mailboxes/${encodeURIComponent(id)}/legal-hold`),
+      this.token,
+      { method: 'PUT', body: { enabled } },
+    );
+  }
+
   setSuspended(id: string, enabled: boolean): Promise<Mailbox> {
     return call(
       'control-plane',

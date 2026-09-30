@@ -252,6 +252,12 @@ export class PortalService {
     return this.controlPlane.setAliases(mailbox.id, aliases);
   }
 
+  /** Legal hold: the mailbox and its mail cannot be deleted (also by the account's own deletion). */
+  async setLegalHold(subject: string, mailboxId: string, enabled: boolean): Promise<Mailbox> {
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'policies.write');
+    return this.controlPlane.setLegalHold(mailbox.id, enabled);
+  }
+
   /** Stops (or allows again) sending from a mailbox, e.g. after an account takeover. */
   async setSuspended(subject: string, mailboxId: string, enabled: boolean): Promise<Mailbox> {
     const mailbox = await this.ownedMailbox(subject, mailboxId, 'users.lock');
