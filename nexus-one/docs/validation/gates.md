@@ -18,5 +18,6 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 | F10 | skany | Semgrep 0, gitleaks 0, osv 0 (po nadpisaniu esbuild), Trivy obrazów 0 High/Critical | częściowo: ZAP, CodeQL, ASVS L2 — otwarte |
 | F11 | start < 2 s, NTP < 300 ms | skrypt pomiarowy; wynik orientacyjny na `*-testing` 3,0 s / 350 ms | otwarte: wymaga `linux-x64` oficjalnego i Edge |
 | F12 | CI, ochrona gałęzi, wydania | workflowy (actionlint), branch protection jako kod, release-please | spełnione lokalnie; nie uruchomione na GitHub |
+| — | lint + typy we wszystkich projektach | ESLint/Prettier/`tsc`: Account, Cloud, Copilot, DS, WebUI, serwer aktualizacji — czyste (po poprawkach formatowania, konfiguracji lintu serwera i dwóch błędach typów WebUI) | spełnione |
 | F13 | dokumentacja | runbook, pakowanie, wydajność, model zagrożeń, runnery | częściowo |
 | F14 | E2E całości | — | otwarte |
