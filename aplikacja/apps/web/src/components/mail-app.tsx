@@ -9,7 +9,9 @@ import {
   MailApi,
   NotesApi,
   subscribe,
+  WebPushApi,
 } from '@nexus-mail/jmap-client';
+import { browserPush, enableNotifications, type NotificationsResult } from '../client/notifications';
 import { IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Composer } from '../client/composer';
@@ -48,6 +50,8 @@ interface Ready {
   mailAccounts: { id: string; name: string; personal: boolean }[];
   /** The combined inbox of every account above. */
   unified: () => ReturnType<typeof unifiedInbox>;
+  /** Mail notifications while the webmail is closed (Web Push). */
+  push: WebPushApi;
   stop: () => void;
 }
 
@@ -96,7 +100,7 @@ async function connect(accountId: string | undefined, onCollaboration: () => voi
       close?.();
     });
   };
-  return { controller, api, contacts, calendar, notes: new NotesApi(client, api.accountId), mailAccounts, unified, stop };
+  return { controller, api, contacts, calendar, notes: new NotesApi(client, api.accountId), mailAccounts, unified, push: new WebPushApi(client), stop };
 }
 
 const noop = () => () => undefined;
@@ -119,6 +123,8 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [unifiedOpen, setUnifiedOpen] = useState(false);
   /** Bumped when calendars or contacts change elsewhere, so open panels load again. */
   const [revision, setRevision] = useState(0);
+  const [notifications, setNotifications] = useState<NotificationsResult | 'off'>('off');
+  const pushBrowser = useMemo(() => browserPush(), []);
 
   useEffect(() => {
     let active: Ready | null = null;
@@ -142,6 +148,14 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       active?.stop();
     };
   }, [accountId]);
+
+  // Subscriptions expire after a week; a user who already allowed notifications renews on each visit.
+  useEffect(() => {
+    if (!ready || !pushBrowser || Notification.permission !== 'granted') return;
+    enableNotifications(ready.push, pushBrowser, 'nexus-web').then(setNotifications, () => {
+      setNotifications('unsupported');
+    });
+  }, [ready, pushBrowser]);
 
   const controller = ready?.controller;
   const state = useSyncExternalStore(
@@ -383,6 +397,20 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           >
             {t.vacation}
           </button>
+          {ready && pushBrowser && notifications !== 'enabled' ? (
+            <button
+              type="button"
+              className="rounded-lg px-3 py-1 hover:bg-hover"
+              title={notifications === 'denied' ? t.notificationsDenied : undefined}
+              onClick={() => {
+                enableNotifications(ready.push, pushBrowser, 'nexus-web').then(setNotifications, () => {
+                  setNotifications('unsupported');
+                });
+              }}
+            >
+              {t.enableNotifications}
+            </button>
+          ) : null}
           <ThemeSwitcher t={t} />
           <form
             action="/auth/logout"
