@@ -48,6 +48,8 @@ export async function createApp(
     rawBody: true,
     logger,
   });
+  // Stalwart delivers webhook events in batches that exceed the 100 kB default of body-parser.
+  app.useBodyParser('json', { limit: '8mb' });
   app.disable('x-powered-by');
   return app;
 }
