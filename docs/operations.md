@@ -1,0 +1,59 @@
+# Runbook operacyjny
+
+Codzienna obsługa instalacji Compose (`nexus-mail-infra/compose`). Polecenia z katalogu `nexus-mail-infra`;
+`dc` = `docker compose -f compose/compose.yaml`.
+
+## Stan i zdrowie
+
+| Pytanie | Polecenie / miejsce |
+|---|---|
+| Czy wszystko działa? | `dc ps` (kolumna health), Grafana → „Nexus Mail — stan usług” |
+| Czy poczta przychodzi? | alert `MailPortDown`; `openssl s_client -starttls smtp -connect mail.<domena>:25` |
+| Gdzie utknęła wiadomość? | portal administratora → ślad wiadomości (płaszczyzna sterowania, webhook Stalwarta) |
+| Logi usługi | `dc logs --since 1h <usługa>`; Loki: `{service="<usługa>", level="error"}` |
+| Kolejka wychodząca | WebUI Stalwarta: port 8080 kontenera `stalwart` nie jest publikowany — tunel SSH do jego adresu w sieci `internal` |
+
+Logi są w JSON, bez treści wiadomości i danych osobowych (identyfikatory, kody, czasy).
+
+## Alerty (Prometheus, `compose/observability/alerts.yml`)
+
+| Alert | Pierwsza reakcja |
+|---|---|
+| `ServiceDown` | `dc ps`, `dc logs <usługa>`; najczęściej brak bazy lub sekretu — usługa kończy się przy starcie z listą błędów konfiguracji |
+| `MailPortDown` | `dc logs stalwart`; sprawdzić certyfikat i wolne miejsce na wolumenie |
+| `CertificateExpiresSoon` | odnowić certyfikat SMTP/IMAP (`compose/tls`), `dc restart stalwart` |
+| `ScrapeFailing` | eksporter metryk Stalwarta lub Caddy; nie wpływa na pocztę |
+| `SlowHealth` | obciążenie hosta (`docker stats`), baza (`pg_stat_activity`) |
+
+## Typowe zadania
+
+**Nowy administrator portalu** — w portalu: Role → nadaj rolę w organizacji (owner/admin/helpdesk/auditor);
+każda zmiana w audycie. Rola platformy tylko przez bazę (`docs/deployment.md`, krok 3).
+
+**Rotacja klucza API Stalwarta** — `dc up -d --force-recreate stalwart-init control-plane`: inicjalizator
+tworzy nowy klucz przy każdym uruchomieniu.
+
+**Rotacja sekretów** — nowy plik w `compose/secrets/<nazwa>`, `dc up -d --force-recreate <usługi>`.
+`accounts_cookie_keys` przyjmuje listę po przecinku (pierwszy podpisuje, wszystkie weryfikują) — dopisać
+nowy na początku, stary usunąć po czasie życia sesji. `accounts_data_key` szyfruje dane w spoczynku —
+jego zmiana wymaga migracji; bez niej nie rotować.
+
+**Zmiana planu Stalwarta** (limity, antyspam, domeny systemowe) — zmienne w `compose/.env`, potem
+`dc up -d --force-recreate stalwart-init stalwart`. Ręczne zmiany w WebUI zostaną nadpisane przy
+następnym starcie — to zamierzone (plan jest jedynym źródłem konfiguracji).
+
+**Konto przejęte / spam z konta** — portal: skrzynka → zawieś wysyłkę (limit `emailSend`); w Account
+Center właściciel zmienia hasło i unieważnia sesje; ślad wiadomości pokazuje, co wyszło.
+
+**Adres na liście DNSBL** — sprawdzić ślad wiadomości (źródło spamu), zawiesić konto, wniosek o
+usunięcie z listy; do czasu usunięcia: przekaźnik (`OUTBOUND_RELAY=host:port` w `.env`).
+
+## Kopie zapasowe
+
+Co godzinę `backup/backup.sh /var/backups/nexus/$(date +%Y%m%dT%H)` (timer systemd), kopia poza host.
+Odtworzenie i RPO/RTO: `nexus-mail-infra/backup/README.md` oraz `docs/dr.md`.
+
+## Aktualizacje
+
+`docs/deployment.md`, krok 5. Obrazy są podpisane (cosign): `cosign verify ghcr.io/<org>/nexus-mail-<usługa>:<wersja>
+--certificate-identity-regexp 'https://github.com/<org>/' --certificate-oidc-issuer https://token.actions.githubusercontent.com`.
