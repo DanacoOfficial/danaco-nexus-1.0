@@ -24,4 +24,5 @@ USER node
 EXPOSE 13002
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/health/live').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
-CMD ["node", "dist/main.js"]
+# Tracing (off without OTEL_EXPORTER_OTLP_ENDPOINT) loads before the application to hook its imports.
+CMD ["node", "--import", "./dist/telemetry.js", "dist/main.js"]
