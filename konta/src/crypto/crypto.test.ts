@@ -45,6 +45,12 @@ describe('secret box', () => {
     expect(() => box.open('v0.a.b.c', 'x')).toThrow('Unsupported sealed value');
     expect(() => box.open('garbage', 'x')).toThrow('Unsupported sealed value');
   });
+
+  it('refuses a truncated authentication tag', () => {
+    const [version, nonce, body, tag] = box.seal('totp-secret', 'totp:user-1').split('.');
+    const short = Buffer.from(tag ?? '', 'base64url').subarray(0, 4).toString('base64url');
+    expect(() => box.open([version, nonce, body, short].join('.'), 'totp:user-1')).toThrow();
+  });
 });
 
 describe('link tokens', () => {

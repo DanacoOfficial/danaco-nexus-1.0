@@ -1,6 +1,8 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 const VERSION = 'v1';
+/** Full 128-bit GCM tags only: a truncated tag would make forgeries far cheaper. */
+const TAG_BYTES = 16;
 
 /**
  * Authenticated encryption (AES-256-GCM) of secrets stored in the database: TOTP seeds, private signing
@@ -17,7 +19,7 @@ export class SecretBox {
 
   seal(plaintext: string, associatedData: string): string {
     const nonce = randomBytes(12);
-    const cipher = createCipheriv('aes-256-gcm', this.key, nonce);
+    const cipher = createCipheriv('aes-256-gcm', this.key, nonce, { authTagLength: TAG_BYTES });
     cipher.setAAD(Buffer.from(associatedData, 'utf8'));
     const body = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
     return [
@@ -31,7 +33,9 @@ export class SecretBox {
   open(sealed: string, associatedData: string): string {
     const [version, nonce, body, tag] = sealed.split('.');
     if (version !== VERSION || !nonce || !body || !tag) throw new Error('Unsupported sealed value');
-    const decipher = createDecipheriv('aes-256-gcm', this.key, Buffer.from(nonce, 'base64url'));
+    const decipher = createDecipheriv('aes-256-gcm', this.key, Buffer.from(nonce, 'base64url'), {
+      authTagLength: TAG_BYTES,
+    });
     decipher.setAAD(Buffer.from(associatedData, 'utf8'));
     decipher.setAuthTag(Buffer.from(tag, 'base64url'));
     return Buffer.concat([decipher.update(Buffer.from(body, 'base64url')), decipher.final()]).toString(
