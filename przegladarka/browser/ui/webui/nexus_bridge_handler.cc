@@ -6,6 +6,7 @@
 #include <string>
 #include <utility>
 
+#include "base/base64.h"
 #include "base/functional/bind.h"
 #include "base/i18n/time_formatting.h"
 #include "base/strings/utf_string_conversions.h"
@@ -68,7 +69,9 @@ void NexusBridgeHandler::RegisterMessages() {
   add("startSignIn", &NexusBridgeHandler::HandleStartSignIn);
   add("getDarkVariant", &NexusBridgeHandler::HandleGetDarkVariant);
   add("setDarkVariant", &NexusBridgeHandler::HandleSetDarkVariant);
-  add("getProfileKind", &NexusBridgeHandler::HandleGetProfileKind);
+  add("listDownloads", &NexusBridgeHandler::HandleListDownloads);
+  add("readDownload", &NexusBridgeHandler::HandleReadDownload);
+  add("getProfileKind",&NexusBridgeHandler::HandleGetProfileKind);
   add("setProfileKind", &NexusBridgeHandler::HandleSetProfileKind);
   add("listCollections", &NexusBridgeHandler::HandleListCollections);
   add("createCollection", &NexusBridgeHandler::HandleCreateCollection);
@@ -336,6 +339,43 @@ void NexusBridgeHandler::OnHistory(base::Value callback_id,
                          base::TimeFormatAsIso8601(entry.last_visit)));
   }
   Resolve(callback_id, base::Value(std::move(list)));
+}
+
+void NexusBridgeHandler::HandleListDownloads(const base::ListValue& args) {
+  base::ListValue list;
+  for (const DownloadEntry& entry : delegate_->ListDownloads()) {
+    if (list.size() >= kMaxDownloads) {
+      break;
+    }
+    list.Append(base::DictValue()
+                    .Set("id", entry.id)
+                    .Set("name", entry.name)
+                    .Set("mimeType", entry.mime_type)
+                    .Set("size", static_cast<double>(entry.size)));
+  }
+  Resolve(args[0], base::Value(std::move(list)));
+}
+
+void NexusBridgeHandler::HandleReadDownload(const base::ListValue& args) {
+  const std::string* id = StringArg(args, 1);
+  if (!id || id->empty()) {
+    Reject(args[0], "invalid_request", "Missing download id");
+    return;
+  }
+  delegate_->ReadDownload(
+      *id, kMaxDownloadBytes,
+      base::BindOnce(&NexusBridgeHandler::OnDownloadRead,
+                     weak_factory_.GetWeakPtr(), args[0].Clone()));
+}
+
+void NexusBridgeHandler::OnDownloadRead(base::Value callback_id,
+                                        std::optional<std::string> contents) {
+  if (!contents) {
+    Reject(callback_id, "unavailable",
+           "The download is gone, unreadable or too large");
+    return;
+  }
+  Resolve(callback_id, base::Value(base::Base64Encode(*contents)));
 }
 
 void NexusBridgeHandler::HandleDeleteHistoryUrl(const base::ListValue& args) {

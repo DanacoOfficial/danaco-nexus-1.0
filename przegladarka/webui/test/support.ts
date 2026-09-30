@@ -4,6 +4,7 @@ import {
   type BrowserBridge,
   type Collection,
   type DarkVariant,
+  type DownloadEntry,
   type HistoryEntry,
   type PageContent,
   type ProfileKind,
@@ -119,6 +120,12 @@ export class FakeBridge implements BrowserBridge {
   setDarkVariant = vi.fn(async (variant: DarkVariant) => {
     this.darkVariant = variant;
     return variant;
+  });
+  downloads: DownloadEntry[] = [];
+  listDownloads = vi.fn(async () => structuredClone(this.downloads));
+  readDownload = vi.fn(async (id: string) => {
+    if (!this.downloads.some((d) => d.id === id)) throw new BridgeError('unavailable', 'gone');
+    return btoa('hi!');
   });
   profileKind: ProfileKind = 'personal';
   getProfileKind = vi.fn(async () => this.profileKind);

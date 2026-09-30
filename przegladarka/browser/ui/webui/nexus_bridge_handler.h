@@ -28,6 +28,13 @@ struct HistoryEntry {
   base::Time last_visit;
 };
 
+struct DownloadEntry {
+  std::string id;
+  std::string name;
+  std::string mime_type;
+  int64_t size = 0;
+};
+
 struct PageContent {
   std::string title;
   GURL url;
@@ -74,6 +81,14 @@ class NexusBridgeDelegate {
   // Searches `text` with the default search engine in the tab hosting the
   // page; false when there is no default engine.
   virtual bool Search(const std::u16string& text) = 0;
+  // Completed downloads of the profile still present on disk, newest first.
+  virtual std::vector<DownloadEntry> ListDownloads() = 0;
+  // Contents of the download `id`; nullopt when it is gone, unreadable or
+  // larger than `max_bytes`.
+  virtual void ReadDownload(
+      const std::string& id,
+      int64_t max_bytes,
+      base::OnceCallback<void(std::optional<std::string>)> callback) = 0;
 };
 
 // Messages of the Nexus WebUI pages (ADR-0026). Every request carries a
@@ -86,6 +101,10 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   static constexpr size_t kMaxHistoryQueryLength = 200;
   static constexpr size_t kMaxTopSites = 8;
   static constexpr size_t kMaxSearchLength = 2048;
+  static constexpr size_t kMaxDownloads = 20;
+  // Downloads are handed to the page in one message; larger files are
+  // uploaded from the Cloud panel's file picker (ADR-0032).
+  static constexpr int64_t kMaxDownloadBytes = 64 * 1024 * 1024;
 
   NexusBridgeHandler(std::unique_ptr<NexusBridgeDelegate> delegate,
                      base::DictValue service_config);
@@ -119,6 +138,10 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleQueryHistory(const base::ListValue& args);
   void HandleDeleteHistoryUrl(const base::ListValue& args);
   void OnHistory(base::Value callback_id, std::vector<HistoryEntry> entries);
+  void HandleListDownloads(const base::ListValue& args);
+  void HandleReadDownload(const base::ListValue& args);
+  void OnDownloadRead(base::Value callback_id,
+                      std::optional<std::string> contents);
   void HandleListWorkspaces(const base::ListValue& args);
   void HandleSaveWorkspace(const base::ListValue& args);
   void HandleOpenWorkspace(const base::ListValue& args);

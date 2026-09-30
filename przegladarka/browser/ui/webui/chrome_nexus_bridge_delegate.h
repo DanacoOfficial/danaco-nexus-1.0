@@ -56,6 +56,11 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
   void DeleteHistoryUrl(const GURL& url) override;
   void TopSites(size_t max_count, HistoryCallback callback) override;
   bool Search(const std::u16string& text) override;
+  std::vector<DownloadEntry> ListDownloads() override;
+  void ReadDownload(
+      const std::string& id,
+      int64_t max_bytes,
+      base::OnceCallback<void(std::optional<std::string>)> callback) override;
 
  private:
   base::CancelableTaskTracker history_tracker_;

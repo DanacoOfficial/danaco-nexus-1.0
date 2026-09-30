@@ -41,8 +41,11 @@ namespace {
 // {ok, value}, like webui/src/browser-bridge.ts does.
 constexpr char kSendScript[] = R"(
   new Promise(resolve => {
-    window.cr = {webUIResponse: (id, ok, value) => resolve({ok, value})};
-    chrome.send($1, ['cb', ...$2]);
+    // Answers to the page's own requests are ignored.
+    window.cr = {webUIResponse: (id, ok, value) => {
+      if (id === 'nexus-test') resolve({ok, value});
+    }};
+    chrome.send($1, ['nexus-test', ...$2]);
   }))";
 
 class NexusBrowserTest : public InProcessBrowserTest {
@@ -130,6 +133,41 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NewTabOpensNexusPage) {
                            "'nexus-newtab-app').updateComplete)"
                            ".then(() => !!document.querySelector("
                            "'nexus-newtab-app main.newtab'))"));
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeHandsFinishedDownloadsToPages) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ui_test_utils::DownloadURL(
+      browser(), embedded_test_server()->GetURL("/downloads/a_zip_file.zip"));
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
+                                           GURL("chrome://nexus-welcome/")));
+  content::WebContents* page =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  const base::Value listed = Send(page, "listDownloads");
+  ASSERT_EQ(listed.GetDict().FindBool("ok"), true) << listed;
+  const base::ListValue* downloads = listed.GetDict().FindList("value");
+  ASSERT_TRUE(downloads) << listed;
+  ASSERT_EQ(downloads->size(), 1u) << listed;
+  const base::DictValue& download = (*downloads)[0].GetDict();
+  const std::string* name = download.FindString("name");
+  const std::string* download_id = download.FindString("id");
+  ASSERT_TRUE(name && download_id) << listed;
+  EXPECT_EQ(*name, "a_zip_file.zip");
+
+  base::ListValue id;
+  id.Append(*download_id);
+  const base::Value read = Send(page, "readDownload", std::move(id));
+  ASSERT_EQ(read.GetDict().FindBool("ok"), true) << read;
+  const std::string* contents = read.GetDict().FindString("value");
+  ASSERT_TRUE(contents) << read;
+  EXPECT_FALSE(contents->empty());
+
+  base::ListValue unknown;
+  unknown.Append("not-a-download");
+  EXPECT_EQ(Send(page, "readDownload", std::move(unknown))
+                .GetDict()
+                .FindBool("ok"),
+            false);
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, WelcomePageChoosesProfileKind) {

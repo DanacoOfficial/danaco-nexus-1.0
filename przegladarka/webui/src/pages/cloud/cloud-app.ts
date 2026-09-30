@@ -1,6 +1,6 @@
 import { html, LitElement, nothing } from 'lit';
 import { Upload } from 'tus-js-client';
-import type { BrowserBridge, ServiceConfig } from '../../browser-bridge.js';
+import type { BrowserBridge, DownloadEntry, ServiceConfig } from '../../browser-bridge.js';
 import { formatBytes, t, type StringKey } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { cloudClient, ServiceError, unwrap } from '../../services.js';
@@ -27,7 +27,10 @@ export class NexusCloudApp extends LitElement {
     usage: { state: true },
     uploading: { state: true },
     error: { state: true },
+    downloads: { state: true },
   };
+
+  declare downloads: DownloadEntry[] | undefined;
 
   declare config: ServiceConfig | undefined;
   declare path: Folder[];
@@ -61,7 +64,7 @@ export class NexusCloudApp extends LitElement {
     super.connectedCallback();
     try {
       this.config = await this.bridge.getServiceConfig();
-      if (this.config.signedIn) await this.openRoot();
+      if (this.config.signedIn) await Promise.all([this.openRoot(), this.loadDownloads()]);
     } catch (error) {
       this.fail(error);
     }
@@ -123,7 +126,30 @@ export class NexusCloudApp extends LitElement {
     await this.load();
   }
 
-  upload(files: FileList | null) {
+  async loadDownloads() {
+    try {
+      this.downloads = await this.bridge.listDownloads();
+    } catch {
+      this.downloads = [];
+    }
+  }
+
+  /** Uploads a finished download to the open folder (PRD: save downloads to Cloud). */
+  async saveDownload(download: DownloadEntry) {
+    try {
+      const data = await this.bridge.readDownload(download.id);
+      const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+      this.upload([
+        new File([bytes], download.name, {
+          type: download.mimeType || 'application/octet-stream',
+        }),
+      ]);
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  upload(files: FileList | File[] | null) {
     if (!files?.length) return;
     const parent = this.path.at(-1)!;
     const queue = [...files];
@@ -224,7 +250,31 @@ export class NexusCloudApp extends LitElement {
             : html`<p class="panel__muted">${t('cloudEmpty')}</p>`
       }
       ${this.usage ? html`<p class="panel__muted">${t('cloudUsage', formatBytes(this.usage.bytesUsed), formatBytes(this.usage.quotaBytes))}</p>` : nothing}
-    </section>`;
+    </section>
+    ${
+      this.downloads?.length
+        ? html`<section class="panel" aria-labelledby="cloud-downloads">
+            <h2 class="panel__title" id="cloud-downloads">${t('cloudDownloads')}</h2>
+            <ul class="item-list">
+              ${this.downloads.map(
+                (download) =>
+                  html`<li class="item">
+                    <div class="item__main">
+                      <span class="item__title">${download.name}</span>
+                      <span class="item__meta">${formatBytes(download.size)}</span>
+                    </div>
+                    <nx-button
+                      size="sm"
+                      ?disabled=${!!this.uploading}
+                      @click=${() => void this.saveDownload(download)}
+                      >${t('cloudSaveDownload')}</nx-button
+                    >
+                  </li>`,
+              )}
+            </ul>
+          </section>`
+        : nothing
+    }`;
   }
 }
 

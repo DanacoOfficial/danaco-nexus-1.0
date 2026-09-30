@@ -255,6 +255,24 @@
       <message name="IDS_NEXUS_NEWTAB_SEARCH_BUTTON" desc="Button that runs the search on the new tab page.">
         Search
       </message>
+      <message name="IDS_NEXUS_CLOUD_DOWNLOADS" desc="Heading of the recent downloads list in the Cloud panel.">
+        Recent downloads
+      </message>
+      <message name="IDS_NEXUS_CLOUD_SAVE_DOWNLOAD" desc="Button that uploads a download to the open Cloud folder.">
+        Save to Cloud
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_TITLE" desc="Heading of the Nexus settings page.">
+        Nexus settings
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_MANAGE_ACCOUNT" desc="Opens the Nexus Account portal.">
+        Manage account
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_PROFILE" desc="Heading of the profile kind on the settings page.">
+        Profile
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_ALL_BROWSER" desc="Opens the full browser settings.">
+        All browser settings
+      </message>
       <message name="IDS_NEXUS_WELCOME_TITLE" desc="Heading of the first-run page.">
         Welcome to Nexus One
       </message>

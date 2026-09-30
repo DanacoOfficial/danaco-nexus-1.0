@@ -139,6 +139,16 @@ NexusWelcomeUI::~NexusWelcomeUI() = default;
 
 WEB_UI_CONTROLLER_TYPE_IMPL(NexusWelcomeUI)
 
+NexusSettingsUI::NexusSettingsUI(content::WebUI* web_ui)
+    : content::WebUIController(web_ui) {
+  SetUpNexusPage(web_ui, kNexusSettingsHost, "settings");
+  web_ui->RegisterMessageCallback("showUI", base::DoNothing());
+}
+
+NexusSettingsUI::~NexusSettingsUI() = default;
+
+WEB_UI_CONTROLLER_TYPE_IMPL(NexusSettingsUI)
+
 void RegisterNexusWebUIConfigs() {
   auto& map = content::WebUIConfigMap::GetInstance();
   map.AddWebUIConfig(std::make_unique<NexusPanelUIConfig<Panel::kAssistant>>());
@@ -149,6 +159,7 @@ void RegisterNexusWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<NexusPanelUIConfig<Panel::kHistory>>());
   map.AddWebUIConfig(std::make_unique<NexusNewTabUIConfig>());
   map.AddWebUIConfig(std::make_unique<NexusWelcomeUIConfig>());
+  map.AddWebUIConfig(std::make_unique<NexusSettingsUIConfig>());
 }
 
 }  // namespace nexus
