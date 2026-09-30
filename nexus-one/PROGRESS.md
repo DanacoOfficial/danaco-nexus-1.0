@@ -56,7 +56,7 @@ Ostatnia aktualizacja: 2026-09-30.
 - Copilot: test retencji uniezależniony od innych testów (wspólna baza), limit testu dokumentów z lokalnym modelem 480 s; integracja 19/19.
 
 ## Procesy w tle
-- brak. `logs/build-linux-x64-testing.log` — budowa `linux-x64-testing chrome` zakończona sukcesem (przed zmianą ikon; nowe ikony wejdą przy przyrostowej budowie F8).
+- `logs/build-official.log` — budowa oficjalnego `chromium/src/out/linux-x64` (`chrome`, `updater_test`); potem pomiar F11 (Nexus i Edge `tools/edge`) i krok 8 F14 (aktualizacja z serwera).
 
 ## Uwagi środowiskowe
 - Zawsze `. tools/dev-env.sh` przed pnpm/Playwright (własny magazyn pnpm, przeglądarki Playwright).
@@ -64,6 +64,7 @@ Ostatnia aktualizacja: 2026-09-30.
 
 ## Następny krok
 Stan bramek: `docs/validation/gates.md`. Kolejno: F14 wg `docs/validation/f14-e2e.md` (najpierw E2E portali Cloud i asystenta na stosie compose), F11 pomiar na wariancie `linux-x64` oficjalnym (budowa kilka godzin — uruchamiać, gdy host jest wolny), F10 ZAP i przegląd ASVS L2, F13 PRD/TAD/UX aktualizacja o F8–F9.
+Luka UX i E2E: moduły Cloud/Kolekcje/Notatki/Historia otwiera tylko przypięta akcja paska narzędzi — brak pozycji w menu i skrótów; po budowie oficjalnej dodać wpisy menu i skróty (łatka 040), wtedy krok panelu Cloud w `browser.spec.ts`.
 Luka do uzupełnienia: CL-04 „edycja” przez link udostępnienia (Cloud ma podgląd/pobieranie).
 Polecenie właściciela „nowy logotyp spójny z Danaco Nexus” — wykonane (ADR-0020); nie powtarzać.
 F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty research z weryfikacją ścieżek `rg` w drzewie.
