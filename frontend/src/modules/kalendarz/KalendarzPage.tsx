@@ -202,10 +202,10 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
           <button type="button" className="icon-btn" aria-label="Synchronizacja z telefonem" onClick={() => setSyncOpen(true)}>
             <SyncIcon />
           </button>
-          <Button variant="secondary" onClick={() => setPlanOpen(true)}>
+          <Button variant="secondary" aria-label="Zaplanuj z Nexusem" onClick={() => setPlanOpen(true)}>
             <SparkIcon size={17} /> <span className="hidden @xl:inline">Zaplanuj z Nexusem</span>
           </Button>
-          <Button variant="primary" onClick={() => newEvent()}>
+          <Button variant="primary" aria-label="Dodaj wydarzenie" onClick={() => newEvent()}>
             <PlusIcon size={18} /> <span className="hidden @xl:inline">Dodaj</span>
           </Button>
         </header>
