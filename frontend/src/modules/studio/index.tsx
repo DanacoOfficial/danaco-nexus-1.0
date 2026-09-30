@@ -10,8 +10,8 @@ import { errorText } from "../_tworczy/http";
 import { wyslijWNowejRozmowie } from "../_tworczy/nowaRozmowa";
 import { FilmIcon, ScissorsIcon } from "../_tworczy/icons";
 import { ffmpegTime, formatTime, isVideo, parseTime, studioPrompt, type StudioAction, type StudioOptions } from "../_tworczy/logic";
-import { Checkbox, Select } from "../../ui";
-import { buttonSecondary, ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader } from "../_tworczy/ui";
+import { Button, Checkbox, Select } from "../../ui";
+import { ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader } from "../_tworczy/ui";
 import { MontazPanel, montazPrompt, type Kadr, type Ujecie } from "./Montaz";
 import { useConversation } from "../_tworczy/useConversation";
 
@@ -153,9 +153,9 @@ function StudioPage({ openConversation }: ModulePageProps) {
           ))}
         </div>
         {(file || ujecia.length > 0 || conversationId) && (
-          <button type="button" className={buttonSecondary} onClick={reset}>
+          <Button variant="secondary" onClick={reset}>
             Od nowa
-          </button>
+          </Button>
         )}
       </ModuleHeader>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -222,9 +222,9 @@ function StudioPage({ openConversation }: ModulePageProps) {
                           onChange={(event) => (which === "start" ? setStart : setEnd)(event.target.value)}
                           placeholder="m:ss"
                         />
-                        <button type="button" className={buttonSecondary} onClick={() => markFromPlayer(which)} title="Ustaw z bieżącej pozycji odtwarzacza">
+                        <Button variant="secondary" onClick={() => markFromPlayer(which)} title="Ustaw z bieżącej pozycji odtwarzacza">
                           Teraz
-                        </button>
+                        </Button>
                       </div>
                     </label>
                   ))}

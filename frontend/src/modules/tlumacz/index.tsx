@@ -7,8 +7,8 @@ import type { ModulePageProps, NexusModule } from "../registry";
 import { cancelJob, errorText, requestJson, waitForJob, type JobState } from "../_tworczy/http";
 import { CopyIcon, SwapIcon, TranslateIcon } from "../_tworczy/icons";
 import { worthTranslating } from "../_tworczy/logic";
-import { buttonPrimary, buttonSecondary, ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader, Segmented, Spinner } from "../_tworczy/ui";
-import { Checkbox, Select } from "../../ui";
+import { buttonPrimary, ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader, Segmented, Spinner } from "../_tworczy/ui";
+import { Button, Checkbox, Select } from "../../ui";
 
 const BASE = "/api/tlumacz";
 const DOCUMENT_ACCEPT = ".docx,.pptx,.pdf,.txt,.md";
@@ -196,9 +196,9 @@ function TranslatorPage(_: ModulePageProps) {
                 description: item.description,
               }))}
             />
-            <button type="button" className={buttonSecondary} onClick={() => setShowGlossary((value) => !value)} aria-expanded={showGlossary}>
+            <Button variant="secondary" onClick={() => setShowGlossary((value) => !value)} aria-expanded={showGlossary}>
               Słowniczek{glossary.trim() ? " ✓" : ""}
-            </button>
+            </Button>
           </div>
           {showGlossary && (
             <label className="block">
@@ -231,9 +231,9 @@ function TranslatorPage(_: ModulePageProps) {
                 <div className="flex items-center gap-2 border-t border-line/60 px-3 py-2 text-xs text-muted">
                   <Checkbox checked={auto} onChange={setAuto} label="Tłumacz na bieżąco" />
                   <span className="flex-1 text-right tabular-nums">{text.length.toLocaleString("pl-PL")} / 30 000</span>
-                  <button type="button" className={buttonPrimary} onClick={() => translate(true)} disabled={!text.trim() || busy}>
+                  <Button variant="primary" onClick={() => translate(true)} disabled={!text.trim() || busy}>
                     Tłumacz
-                  </button>
+                  </Button>
                 </div>
               </div>
               <div className="flex flex-col rounded-2xl border border-line bg-raised/40">
@@ -276,9 +276,9 @@ function TranslatorPage(_: ModulePageProps) {
                       {state?.status === "running" && (
                         <>
                           <span className="spinner" />
-                          <button type="button" className={buttonSecondary} onClick={() => cancelJob(BASE, state.id).catch(() => undefined)}>
+                          <Button variant="secondary" onClick={() => cancelJob(BASE, state.id).catch(() => undefined)}>
                             Anuluj
-                          </button>
+                          </Button>
                         </>
                       )}
                       {result && (

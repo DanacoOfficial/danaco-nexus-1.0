@@ -3,8 +3,8 @@
 
 import { useState } from "react";
 import { thumbnailUrl, type FileInfo } from "../../api";
-import { Select } from "../../ui";
-import { FileDrop, buttonPrimary, buttonSecondary, inputClass, labelClass } from "../_tworczy/ui";
+import { Button, Select } from "../../ui";
+import { FileDrop, inputClass, labelClass } from "../_tworczy/ui";
 import { isVideo } from "../_tworczy/logic";
 
 export const MONTAZ_ACCEPT = ".jpg,.jpeg,.png,.webp,.avif,.heic,.mp4,.mov,.mkv,.webm";
@@ -294,12 +294,12 @@ export function MontazPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className={buttonPrimary} onClick={onZloz} disabled={zajete}>
+            <Button variant="primary" onClick={onZloz} disabled={zajete}>
               Złóż film
-            </button>
-            <button type="button" className={buttonSecondary} onClick={() => onZmiana([])} disabled={zajete}>
+            </Button>
+            <Button variant="secondary" onClick={() => onZmiana([])} disabled={zajete}>
               Wyczyść ujęcia
-            </button>
+            </Button>
             <p className="text-xs text-muted">
               {ujecia.length} {ujecia.length === 1 ? "ujęcie" : "ujęć"} · około {Math.max(1, Math.round(dlugosc))} s
               gotowego filmu

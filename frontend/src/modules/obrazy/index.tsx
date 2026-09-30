@@ -7,8 +7,8 @@ import type { ModulePageProps, NexusModule } from "../registry";
 import { BeforeAfter } from "../_tworczy/BeforeAfter";
 import { cancelJob, errorText, requestJson, waitForJob, type JobState } from "../_tworczy/http";
 import { BrushIcon, ExpandIcon, ImageIcon, LayersIcon, ScissorsIcon } from "../_tworczy/icons";
-import { Checkbox, Select } from "../../ui";
-import { buttonPrimary, buttonSecondary, ErrorBanner, FileDrop, labelClass, ModuleHeader, Segmented, Spinner } from "../_tworczy/ui";
+import { Button, Checkbox, Select } from "../../ui";
+import { buttonPrimary, ErrorBanner, FileDrop, labelClass, ModuleHeader, Segmented, Spinner } from "../_tworczy/ui";
 import { MaskCanvas, type MaskHandle } from "./MaskCanvas";
 
 type Tool = "remove" | "background" | "erase" | "upscale";
@@ -142,9 +142,9 @@ function ImagesPage(_: ModulePageProps) {
     <div className="flex h-full min-h-0 flex-col">
       <ModuleHeader title="Obrazy" subtitle="Usuwanie i zmiana tła, gumka obiektów, powiększanie AI">
         {source && (
-          <button type="button" className={buttonSecondary} onClick={() => pickSource(null)}>
+          <Button variant="secondary" onClick={() => pickSource(null)}>
             Nowy obraz
-          </button>
+          </Button>
         )}
       </ModuleHeader>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
@@ -215,9 +215,9 @@ function ImagesPage(_: ModulePageProps) {
                     <div className="flex items-center gap-2 text-sm">
                       <img src={downloadUrl(backgroundImage, true)} alt="Nowe tło" className="size-14 rounded-lg object-cover" />
                       <span className="min-w-0 flex-1 truncate">{backgroundImage.name}</span>
-                      <button type="button" className={buttonSecondary} onClick={() => setBackgroundImage(null)}>
+                      <Button variant="secondary" onClick={() => setBackgroundImage(null)}>
                         Zmień
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <FileDrop compact accept={IMAGE_ACCEPT} hint="Zdjęcie nowego tła" onUploaded={setBackgroundImage} onError={setError} />
@@ -231,9 +231,9 @@ function ImagesPage(_: ModulePageProps) {
                   <span className={labelClass}>Pędzel: {brush} px</span>
                   <input type="range" min={6} max={120} value={brush} onChange={(event) => setBrush(Number(event.target.value))} className="w-full accent-[var(--accent)]" />
                 </label>
-                <button type="button" className={buttonSecondary} onClick={() => mask.current?.clear()} disabled={maskEmpty}>
+                <Button variant="secondary" onClick={() => mask.current?.clear()} disabled={maskEmpty}>
                   Wyczyść zaznaczenie
-                </button>
+                </Button>
               </div>
             )}
             {tool === "upscale" && (
@@ -277,19 +277,18 @@ function ImagesPage(_: ModulePageProps) {
               {running ? (
                 <>
                   <Spinner label={job?.progress || "Przetwarzanie…"} />
-                  <button type="button" className={buttonSecondary} onClick={cancel}>
+                  <Button variant="secondary" onClick={cancel}>
                     Anuluj
-                  </button>
+                  </Button>
                 </>
               ) : (
-                <button
-                  type="button"
-                  className={buttonPrimary}
+                <Button
+                  variant="primary"
                   onClick={run}
                   disabled={!source || unavailable || (tool === "erase" && maskEmpty) || (tool === "background" && mode === "image" && !backgroundImage)}
                 >
                   Wykonaj
-                </button>
+                </Button>
               )}
             </div>
             <ErrorBanner text={error} onClose={() => setError("")} />
@@ -336,12 +335,12 @@ function ImagesPage(_: ModulePageProps) {
                   <a className={buttonPrimary} href={downloadUrl(result)} download={result.name}>
                     <DownloadIcon size={16} /> Pobierz {result.name}
                   </a>
-                  <button type="button" className={buttonSecondary} onClick={() => pickSource(result)}>
+                  <Button variant="secondary" onClick={() => pickSource(result)}>
                     Edytuj dalej wynik
-                  </button>
-                  <button type="button" className={buttonSecondary} onClick={() => setResult(null)}>
+                  </Button>
+                  <Button variant="secondary" onClick={() => setResult(null)}>
                     Wróć do oryginału
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : tool === "erase" ? (
