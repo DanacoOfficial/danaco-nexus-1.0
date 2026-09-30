@@ -1,7 +1,7 @@
 // Moduł Pliki: jedna przestrzeń konta zamiast osobnych ekranów „chmura” i „baza wiedzy”.
 //
 // Pliki wgrane przez użytkownika i wytworzone przez agenta leżą obok siebie, a układ
-// wyznacza sam użytkownik — własne katalogi i projekty, wyszukiwarka, filtr rodzaju.
+// wyznacza użytkownik – własne katalogi i projekty, wyszukiwarka, filtr rodzaju.
 
 import type { SVGProps } from "react";
 import type { NexusModule } from "../registry";
