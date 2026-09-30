@@ -39,7 +39,7 @@ describe('ProblemFilter', () => {
       route: '/v1/organizations/:org/domains',
       status: 502,
       error: 'UpstreamError',
-      service: 'control-plane',
+      upstream: 'control-plane',
       upstreamStatus: 503,
     });
   });
@@ -48,7 +48,9 @@ describe('ProblemFilter', () => {
     const log = vi.fn();
     const filter = new ProblemFilter(log);
     filter.catch(new TypeError('secret detail'), host().value);
-    expect(log).toHaveBeenLastCalledWith(expect.objectContaining({ status: 500, error: 'TypeError', route: null }));
+    expect(log).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status: 500, error: 'TypeError', route: null }),
+    );
     expect(JSON.stringify(log.mock.calls)).not.toContain('secret');
     filter.catch('text', host().value);
     expect(log).toHaveBeenLastCalledWith(expect.objectContaining({ error: 'string' }));

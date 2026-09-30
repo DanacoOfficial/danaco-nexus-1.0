@@ -74,7 +74,8 @@ export class ProblemFilter implements ExceptionFilter {
         route: request.route ? String((request.route as { path: unknown }).path) : null,
         status,
         error: error instanceof Error ? error.name : typeof error,
-        ...(error instanceof UpstreamError ? { service: error.service, upstreamStatus: error.status } : {}),
+        // `upstream`, not `service`: the logger's own `service` field names admin-api.
+        ...(error instanceof UpstreamError ? { upstream: error.service, upstreamStatus: error.status } : {}),
       });
     response
       .status(status)
