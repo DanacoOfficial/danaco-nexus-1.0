@@ -72,7 +72,7 @@ def test_usuniecie_konta_wola_serwer_sync_z_sekretem(ustawienia: Settings) -> No
         assert [(z.method, z.url.path) for z in atrapa.zadania] == [
             ("POST", f"/wewnetrzne/konta/{konto}/usun")
         ]
-        assert atrapa.zadania[0].headers["x-nexus-sekret"] == SEKRET
+        assert atrapa.zadania[0].headers["x-nexus-one-sekret"] == SEKRET
         assert atrapa.zadania[0].url.port == 8960
         assert await _kolejka(database) == []
         await database.close()
@@ -144,6 +144,20 @@ def test_awaria_sync_nie_blokuje_usuniecia_i_jest_ponawiana(ustawienia: Settings
             "oczekujace": 0,
         }
         assert zdrowy.zadania[0].url.path == f"/wewnetrzne/konta/{konto}/usun"
+        await database.close()
+
+    asyncio.run(run())
+
+
+def test_bez_sekretu_ponowienia_nie_wysylaja_pustego_naglowka(ustawienia: Settings, tmp_path: Path) -> None:
+    async def run() -> None:
+        database = await _baza(ustawienia)
+        async with database.session() as session:
+            session.add(UsuniecieSync(owner_id=uuid.uuid4(), nastepna_at=utcnow() - timedelta(hours=1)))
+        ustawienia.sync_nexus_one_sekret_file = tmp_path / "brak"
+        atrapa = Atrapa(204)
+        wynik = await nexus_one_sync.ponow_oczekujace(ustawienia, database, atrapa.transport())
+        assert wynik == {"wykonane": 0, "oczekujace": 1} and atrapa.zadania == []
         await database.close()
 
     asyncio.run(run())

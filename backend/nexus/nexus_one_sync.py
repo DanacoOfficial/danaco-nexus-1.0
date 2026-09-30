@@ -1,7 +1,7 @@
 """Usuwanie danych synchronizacji konta w serwerze Sync Nexus One.
 
 Po usunięciu konta Nexus woła ``POST <adres Sync>/wewnetrzne/konta/<sub>/usun`` z sekretem
-współdzielonym w nagłówku ``X-Nexus-Sekret``. Błąd serwera Sync nie blokuje usunięcia konta:
+współdzielonym w nagłówku ``X-Nexus-One-Sekret``. Błąd serwera Sync nie blokuje usunięcia konta:
 trafia do dziennika, a konto do kolejki ponawianej przez cogodzinne sprzątanie procesu roboczego.
 """
 
@@ -20,7 +20,7 @@ from nexus.models.nexus_one import UsuniecieSync
 
 logger = logging.getLogger(__name__)
 
-NAGLOWEK_SEKRETU = "X-Nexus-Sekret"
+NAGLOWEK_SEKRETU = "X-Nexus-One-Sekret"
 #: Po tylu nieudanych próbach (ponawianych co godzinę, potem rzadziej) wpis wypada z kolejki.
 MAKS_PROB = 40
 CZAS_ZADANIA_S = 10.0
@@ -85,10 +85,14 @@ async def ponow_oczekujace(
 ) -> dict[str, int]:
     """Ponawia usunięcia, których termin minął; zwraca liczby wykonanych i nadal oczekujących."""
     wykonane = 0
-    async with database.session() as session:
-        terminowe = list(
-            (await session.scalars(select(UsuniecieSync).where(UsuniecieSync.nastepna_at <= utcnow()))).all()
-        )
+    terminowe: list[UsuniecieSync] = []
+    if sekret(settings):
+        async with database.session() as session:
+            terminowe = list(
+                (
+                    await session.scalars(select(UsuniecieSync).where(UsuniecieSync.nastepna_at <= utcnow()))
+                ).all()
+            )
     for wpis in terminowe:
         try:
             await usun_konto(settings, wpis.owner_id, transport)

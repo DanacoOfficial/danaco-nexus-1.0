@@ -289,7 +289,7 @@ async def _subskrypcje_osierocone(usun: bool) -> str:
 
 
 def _sekret_sync(dzialanie: str) -> str:
-    """Zakłada albo rotuje sekret ``X-Nexus-Sekret`` (plik 0600); wartości nie wypisuje."""
+    """Zakłada albo rotuje sekret ``X-Nexus-One-Sekret`` (plik 0600); wartości nie wypisuje."""
     import secrets
 
     from nexus.nexus_one_sync import sekret
@@ -304,7 +304,7 @@ def _sekret_sync(dzialanie: str) -> str:
     tymczasowy.touch(mode=0o600)
     tymczasowy.write_text(secrets.token_urlsafe(48) + "\n", encoding="utf-8")
     tymczasowy.replace(plik)
-    return f"Zapisano nowy sekret: {plik} (prawa 0600). Przekaż go serwerowi Sync jako X-Nexus-Sekret."
+    return f"Zapisano nowy sekret: {plik} (prawa 0600). Przekaż go serwerowi Sync jako X-Nexus-One-Sekret."
 
 
 def _klucze_oidc(dzialanie: str) -> str:

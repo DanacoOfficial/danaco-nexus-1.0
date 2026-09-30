@@ -154,6 +154,7 @@ usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `n
 | 403 | token bez wymaganego zakresu | `{"detail": "Brak wymaganego zakresu."}`, `WWW-Authenticate: Bearer error="insufficient_scope", scope="…"` |
 | 402 | konto bez aktywnego planu płatnego (próbne, gość, okres próbny, anulowany, brak planu) | `{"kod": "wymagana_usluga_nexus", "zakup_url": "…", "komunikat": "…"}` |
 | 402 | aktywny plan, saldo kredytów wyczerpane (`POST …/messages`) | `{"kod": "brak_kredytow", "zakup_url": "…", "komunikat": "…"}` |
+| 402 bez pola `kod` | limit planu: przestrzeń konta albo rozmiar pliku (chmura, wysyłanie) | `{"detail": "…"}` — klient obsługujący 402 sprawdza `kod` i przy jego braku pokazuje `detail` |
 | 404 | cudza albo nieistniejąca rozmowa lub przebieg | `{"detail": "…"}` |
 | 409 | limit zadań naraz planu albo trwająca sesja w tym samym projekcie (moduł Kod) | `{"detail": "…"}` |
 | 422 | błędne dane (np. pusta wiadomość, za długi kontekst) | `{"detail": "…", "pola": […]}` |
@@ -237,7 +238,7 @@ Po usunięciu konta (portal, wygaśnięcie konta próbnego) Nexus woła serwer S
 
 ```
 POST http://127.0.0.1:8960/wewnetrzne/konta/<sub>/usun
-X-Nexus-Sekret: <sekret współdzielony>
+X-Nexus-One-Sekret: <sekret współdzielony>
 ```
 
 Serwer Sync odpowiada 200, 202, 204 albo 404 (konto nieznane — nic do skasowania); każda inna odpowiedź i błąd
@@ -275,7 +276,7 @@ Plik `deploy/caddy/danaco-nexus.caddy` (wdrożenie do `/etc/caddy/witryny/` po s
   `/.well-known/jwks.json`, `/oauth/*`, `/api/nexus-one/*`, `/nexus-one/*` oraz żądania z `Authorization: Bearer …`
   do `/api/conversations`, `/api/runs/*` i `/api/cloud/*`; reszta przedsionka zostaje za hasłem;
 - `api.danaco-nexus.pl` i przedsionek: `/nexus-one/sync/*` → Sync, `/nexus-one/update/*` → serwer aktualizacji
-  (prefiks zdejmowany; bez kompresji i buforowania, `request_body` 16 MB dla Sync; nagłówek `X-Nexus-Sekret`
+  (prefiks zdejmowany; bez kompresji i buforowania, `request_body` 16 MB dla Sync; nagłówek `X-Nexus-One-Sekret`
   od klienta usuwany, `/wewnetrzne/*` → 404), przed przekierowaniem 301.
 
 ## 9. Wdrożenie i ograniczenia
