@@ -446,7 +446,7 @@ export function DrzewoPlikow({
                     otworzMenu(wpis.path);
                   }}
                   {...(katalog ? przeciaganie(wpis.path) : przeciaganie(rodzicSciezki(wpis.path)))}
-                  className={`group flex cursor-pointer items-center gap-1.5 rounded-md py-0.5 pr-1 text-sm outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`group relative flex cursor-pointer items-center gap-1.5 rounded-md py-0.5 pr-1 text-sm outline-none hover:bg-hover focus-within:z-20 hover:z-20 focus-visible:ring-2 focus-visible:ring-accent ${
                     selected === wpis.path ? "bg-hover text-fg" : "text-fg/90"
                   } ${nadCelem === wpis.path ? "bg-hover ring-1 ring-accent" : ""}`}
                   style={{ paddingLeft: 8 + wiersz.poziom * 14 }}
