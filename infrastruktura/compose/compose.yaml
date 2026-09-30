@@ -211,6 +211,21 @@ services:
       accounts: { condition: service_healthy }
       control-plane: { condition: service_healthy }
 
+  # Periodic control-plane jobs: end-probations hourly, apply-retention (mail retention) daily.
+  maintenance:
+    <<: *service
+    image: curlimages/curl:8.16.0
+    entrypoint: [/bin/sh, /scripts/maintenance.sh, loop]
+    environment:
+      CONTROL_PLANE_URL: http://control-plane:13002
+      CONTROL_PLANE_TOKEN_FILE: /run/secrets/control_plane_service_token
+      RETENTION_HOUR: ${RETENTION_HOUR:-3}
+    secrets: [control_plane_service_token]
+    volumes:
+      - ../scripts/maintenance.sh:/scripts/maintenance.sh:ro
+    depends_on:
+      control-plane: { condition: service_healthy }
+
   web:
     <<: *service
     image: ${REGISTRY:-nexus-mail}/web:${TAG:-dev}
