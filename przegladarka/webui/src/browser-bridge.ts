@@ -65,6 +65,8 @@ export type Audience = 'assistant' | 'cloud';
 
 export type DarkVariant = 'dark' | 'amoled' | 'midnight';
 
+export type ProfileKind = 'personal' | 'business' | 'family';
+
 /** Operations the browser offers to Nexus pages; tests provide their own implementation. */
 export interface BrowserBridge {
   getServiceConfig(): Promise<ServiceConfig>;
@@ -99,6 +101,10 @@ export interface BrowserBridge {
   /** Dark theme variant of the browser frame (Nexus theme pref). */
   getDarkVariant(): Promise<DarkVariant>;
   setDarkVariant(variant: DarkVariant): Promise<DarkVariant>;
+  /** Kind of this profile (ADR-0028). */
+  getProfileKind(): Promise<ProfileKind>;
+  /** Chooses the kind of a personal profile; managed profiles reject with `profile_locked`. */
+  setProfileKind(kind: ProfileKind): Promise<ProfileKind>;
 }
 
 interface WebUIResponseTarget {
@@ -222,5 +228,11 @@ export class ChromeBridge implements BrowserBridge {
   }
   setDarkVariant(variant: DarkVariant) {
     return this.send<DarkVariant>('setDarkVariant', variant);
+  }
+  getProfileKind() {
+    return this.send<ProfileKind>('getProfileKind');
+  }
+  setProfileKind(kind: ProfileKind) {
+    return this.send<ProfileKind>('setProfileKind', kind);
   }
 }

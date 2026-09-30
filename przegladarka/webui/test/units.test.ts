@@ -54,6 +54,10 @@ describe('ChromeBridge', () => {
       bridge.openWorkspace('w'),
       bridge.renameWorkspace('w', 'X'),
       bridge.deleteWorkspace('w'),
+      bridge.getProfileKind(),
+      bridge.setProfileKind('family'),
+      bridge.topSites(),
+      bridge.search('x'),
     ];
     expect(sent.slice(3).map((call) => call[0])).toEqual([
       'openUrl',
@@ -72,6 +76,10 @@ describe('ChromeBridge', () => {
       'openWorkspace',
       'renameWorkspace',
       'deleteWorkspace',
+      'getProfileKind',
+      'setProfileKind',
+      'topSites',
+      'search',
     ]);
     for (const call of sent.slice(3)) target.cr!.webUIResponse(call[1] as string, true, null);
     await Promise.all(calls);

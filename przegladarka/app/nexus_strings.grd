@@ -255,6 +255,36 @@
       <message name="IDS_NEXUS_NEWTAB_SEARCH_BUTTON" desc="Button that runs the search on the new tab page.">
         Search
       </message>
+      <message name="IDS_NEXUS_WELCOME_TITLE" desc="Heading of the first-run page.">
+        Welcome to Nexus One
+      </message>
+      <message name="IDS_NEXUS_WELCOME_ACCOUNT" desc="Heading of the account step of the first-run page.">
+        Nexus account
+      </message>
+      <message name="IDS_NEXUS_WELCOME_ACCOUNT_HINT" desc="Explains what signing in gives on the first-run page.">
+        Sign in to sync bookmarks, passwords and collections and to use Cloud and the assistant.
+      </message>
+      <message name="IDS_NEXUS_WELCOME_SIGNED_IN" desc="Shown on the first-run page when an account is signed in.">
+        You are signed in.
+      </message>
+      <message name="IDS_NEXUS_WELCOME_PROFILE" desc="Heading of the profile kind step of the first-run page.">
+        Who is this profile for?
+      </message>
+      <message name="IDS_NEXUS_WELCOME_PERSONAL" desc="Personal profile kind.">
+        Personal — no restrictions
+      </message>
+      <message name="IDS_NEXUS_WELCOME_BUSINESS" desc="Business profile kind.">
+        Business — managed by your organisation
+      </message>
+      <message name="IDS_NEXUS_WELCOME_FAMILY" desc="Family profile kind.">
+        Family — for a child, filtered by a parent
+      </message>
+      <message name="IDS_NEXUS_WELCOME_PROFILE_LOCKED" desc="Shown when the profile kind is managed and cannot be changed here.">
+        This profile is managed; its kind is changed in Nexus Account.
+      </message>
+      <message name="IDS_NEXUS_WELCOME_START" desc="Button that finishes the first-run page.">
+        Start browsing
+      </message>
       <message name="IDS_NEXUS_NEWTAB_SHORTCUTS" desc="Accessible name of the most visited sites on the new tab page.">
         Shortcuts
       </message>

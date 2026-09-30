@@ -105,6 +105,26 @@ class NexusNewTabUIConfig
       : DefaultWebUIConfig(content::kChromeUIScheme, kNexusNewTabHost) {}
 };
 
+// First-run page (F9 "Start"): chrome://nexus-welcome.
+inline constexpr char kNexusWelcomeHost[] = "nexus-welcome";
+
+class NexusWelcomeUI : public content::WebUIController {
+ public:
+  explicit NexusWelcomeUI(content::WebUI* web_ui);
+  NexusWelcomeUI(const NexusWelcomeUI&) = delete;
+  NexusWelcomeUI& operator=(const NexusWelcomeUI&) = delete;
+  ~NexusWelcomeUI() override;
+
+  WEB_UI_CONTROLLER_TYPE_DECL();
+};
+
+class NexusWelcomeUIConfig
+    : public content::DefaultWebUIConfig<NexusWelcomeUI> {
+ public:
+  NexusWelcomeUIConfig()
+      : DefaultWebUIConfig(content::kChromeUIScheme, kNexusWelcomeHost) {}
+};
+
 // Registers the configs of all sidebar pages; called from
 // RegisterChromeWebUIConfigs() (patches/040-side-panel.patch).
 void RegisterNexusWebUIConfigs();
