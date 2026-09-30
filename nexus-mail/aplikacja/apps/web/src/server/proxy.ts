@@ -1,5 +1,5 @@
-import type { OidcClient } from './oidc.js';
-import { SessionExpiredError, type SessionStore } from './session.js';
+import type { OidcClient } from './oidc';
+import { SessionExpiredError, type SessionStore } from './session';
 
 /** Upstream paths the webmail may reach; everything else on the mail server stays private. */
 const ALLOWED = [

@@ -1,6 +1,6 @@
-import { open, pkcePair, randomToken, seal } from './crypto.js';
-import { OidcError, type OidcClient } from './oidc.js';
-import { SessionStore } from './session.js';
+import { open, pkcePair, randomToken, seal } from './crypto';
+import { OidcError, type OidcClient } from './oidc';
+import { SessionStore } from './session';
 
 export const SESSION_COOKIE = '__Host-nm_session';
 export const LOGIN_COOKIE = '__Host-nm_login';

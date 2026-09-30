@@ -1,12 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { JSDOM } from 'jsdom';
 import { afterEach, describe, expect, it } from 'vitest';
-import { SESSION_COOKIE } from './auth.js';
-import { imageProxy, render } from './handlers.js';
-import type { OidcClient } from './oidc.js';
-import { renderEmail, textToHtml } from './render.js';
-import { useRuntime } from './runtime.js';
-import { type KeyValue, SessionStore } from './session.js';
+import { SESSION_COOKIE } from './auth';
+import { imageProxy, render } from './handlers';
+import type { OidcClient } from './oidc';
+import { renderEmail, textToHtml } from './render';
+import { useRuntime } from './runtime';
+import { type KeyValue, SessionStore } from './session';
 
 const PUBLIC = 'https://mail.example.com';
 

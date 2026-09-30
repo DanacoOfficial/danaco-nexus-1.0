@@ -6,12 +6,12 @@ import {
   readCookie,
   SESSION_COOKIE,
   startLogin,
-} from './auth.js';
-import { OidcError } from './oidc.js';
-import { proxyImage } from './image-proxy.js';
-import { crossSiteRejected, proxyJmap } from './proxy.js';
-import { renderEmail } from './render.js';
-import { runtime } from './runtime.js';
+} from './auth';
+import { OidcError } from './oidc';
+import { proxyImage } from './image-proxy';
+import { crossSiteRejected, proxyJmap } from './proxy';
+import { renderEmail } from './render';
+import { runtime } from './runtime';
 
 function redirect(location: string, cookies: string[] = [], status = 302): Response {
   const headers = new Headers({ location, 'cache-control': 'no-store' });
