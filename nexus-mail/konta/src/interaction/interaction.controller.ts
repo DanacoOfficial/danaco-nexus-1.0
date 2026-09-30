@@ -38,10 +38,23 @@ const LoginForm = z.object({ email: z.string().max(254), password: z.string().ma
 const SecondFactorForm = z.object({ method: z.enum(['totp', 'backup_code']), code: z.string().max(64) });
 const EnrollForm = z.object({ code: z.string().max(16) });
 
+/**
+ * Origin of the client's redirect URI (already validated by the provider against the registration).
+ * Browsers apply `form-action` to the redirects that follow a form post, and a finished sign-in
+ * ends with a redirect to the client, so that origin has to be allowed next to our own.
+ */
+export function redirectOrigin(params: Record<string, unknown>): string | null {
+  const uri = params['redirect_uri'];
+  const url = typeof uri === 'string' ? URL.parse(uri) : null;
+  return url && (url.protocol === 'https:' || url.protocol === 'http:') ? url.origin : null;
+}
+
 function securityHeaders(response: Response, nonce: string): void {
+  const client = (response.locals as { formOrigin?: string | null }).formOrigin;
+  const formAction = client ? `'self' ${client}` : `'self'`;
   response.setHeader(
     'Content-Security-Policy',
-    `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`,
+    `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; form-action ${formAction}; frame-ancestors 'none'; base-uri 'none'`,
   );
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('X-Content-Type-Options', 'nosniff');
@@ -88,7 +101,9 @@ export class InteractionController {
   }
 
   private async details(request: Request, response: Response) {
-    return this.host.current.interactionDetails(request, response);
+    const interaction = await this.host.current.interactionDetails(request, response);
+    (response.locals as { formOrigin?: string | null }).formOrigin = redirectOrigin(interaction.params);
+    return interaction;
   }
 
   private async clientName(clientId: unknown): Promise<string> {
