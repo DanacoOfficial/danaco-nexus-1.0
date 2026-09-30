@@ -38,7 +38,7 @@ Opis doświadczenia użytkownika w stanie zaimplementowanym. Źródła: PRD (`pr
 
 ## Portale (`my.nexus-one.app`)
 Jeden origin (ADR-0023): Account `/` (profil, bezpieczeństwo, MFA, passkeys, sesje, rodzina,
-subskrypcja), Cloud `/cloud/` (pliki, kosz, kopie przeglądarki, udostępnianie), asystent
+subskrypcja), Cloud `/cloud/` (pliki, kosz, kopie przeglądarki, udostępnianie: podgląd, pobieranie lub podmiana pliku przez link — ADR-0037), asystent
 `/assistant/` (rozmowy, ustawienia, klucze dostawców). Wspólny nagłówek z przejściem między
 portalami, link „Przejdź do treści”, komunikaty stanu w regionach `role=status`/`alert`.
 
