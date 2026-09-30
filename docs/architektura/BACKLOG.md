@@ -22,7 +22,7 @@
 | **Zakres** | 64 zadania w ośmiu grupach: siedem odpowiada etapom roadmapy, ósma zbiera pozycje niezależne |
 | **Poza zakresem** | Zadania funkcjonalne (nowe moduły, nowe narzędzia); uzasadnienia architektoniczne — [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) |
 | **Dokument nadrzędny** | [Roadmapa](ROADMAPA.md) |
-| **Dokumenty powiązane** | [Stan obecny](STAN-OBECNY.md) · [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) · [README pakietu](README.md) |
+| **Dokumenty powiązane** | [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) · [README pakietu](README.md) |
 | **Źródła normatywne** | odsyłacze `plik:linia` w kolumnie „Zakres plików” wskazują miejsca, które zadanie zmienia |
 | **Zasada nadrzędna** | Identyfikatorem zadania jest jego nazwa opisowa, nie kod literowo-numeryczny. Nazwa ma mówić, czego zadanie dotyczy. |
 
@@ -47,7 +47,7 @@
 |---|---|
 | **Identyfikator** | nazwa opisowa zadania, używana w zależnościach i w opisie zmiany |
 | **Tytuł** | co zadanie robi, w jednym zdaniu |
-| **Uzasadnienie** | ograniczenie ze [Stanu obecnego](STAN-OBECNY.md#20-ograniczenia-stanu-obecnego) albo kryterium z [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#17-kryteria-odbioru-architektury), które zadanie usuwa |
+| **Uzasadnienie** | kryterium z [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#17-kryteria-odbioru-architektury), które zadanie usuwa |
 | **Zakres plików** | pliki i miejsca, których zadanie dotyka |
 | **Szacunek** | dni pracy jednej osoby, przedział |
 | **Zależności** | identyfikatory zadań, które muszą być gotowe wcześniej |

@@ -527,7 +527,7 @@ Dokumentacja techniczna poza warstwą projektową:
 
 | Dokument | Zakres |
 |---|---|
-| [Architektura](docs/architektura/README.md) | stan obecny, architektura docelowa, roadmapa, backlog |
+| [Architektura](docs/architektura/README.md) | architektura docelowa, roadmapa, backlog |
 | [Moduły](docs/moduly/) | opisy poszczególnych modułów aplikacji i klientów |
 | [Portal produktowy](docs/portal/README.md) | witryna `/portal`: treść, konta, kanały dla wyszukiwarek |
 | [Płatności](docs/platnosci/README.md) | plany, subskrypcje i rozliczenia na Stripe |

@@ -30,8 +30,6 @@ def test_bez_opisu_dawnego_ukladu(plik: Path) -> None:
     assert not trafienia, "\n".join(trafienia)
 
 
-def test_stan_obecny_i_dziennik_zmian() -> None:
-    stan = (KORZEN / "docs/architektura/STAN-OBECNY.md").read_text(encoding="utf-8")
-    assert "2026-09-21" not in stan
+def test_dziennik_zmian() -> None:
     sekcje = re.findall(r"^## ", (KORZEN / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
     assert len(sekcje) >= 2

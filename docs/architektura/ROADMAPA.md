@@ -20,9 +20,9 @@
 | **Odbiorcy** | architekt · zespół backendu · administrator serwera · właściciel produktu |
 | **Przeznaczenie** | Ustala kolejność prac i warunek zamknięcia każdego etapu. Etap uznaje się za zamknięty wyłącznie po spełnieniu wszystkich kryteriów odbioru. |
 | **Zakres** | Siedem etapów: fundament jakości, odzyskanie stanu, obserwowalność, skalowanie poziome, magazyn i dane, hartowanie, praca wielomaszynowa |
-| **Poza zakresem** | Uzasadnienia architektoniczne — [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md); opis stanu — [Stan obecny](STAN-OBECNY.md); rozbicie na zadania — [Backlog](BACKLOG.md) |
+| **Poza zakresem** | Uzasadnienia architektoniczne — [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md); rozbicie na zadania — [Backlog](BACKLOG.md) |
 | **Dokument nadrzędny** | [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) |
-| **Dokumenty powiązane** | [Stan obecny](STAN-OBECNY.md) · [Backlog](BACKLOG.md) · [README pakietu](README.md) |
+| **Dokumenty powiązane** | [Backlog](BACKLOG.md) · [README pakietu](README.md) |
 | **Źródła normatywne** | kryteria odbioru rozdziału 17 [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md#17-kryteria-odbioru-architektury) |
 | **Zasada nadrzędna** | Najpierw to, co chroni dane i pozwala zauważyć awarię. Skalowanie dopiero po tym, jak system da się obserwować i odtworzyć. |
 
@@ -322,8 +322,6 @@ Sposób prowadzenia:
 1. Etap zaczyna się od zapisania stanu wyjściowego miar, których dotyczy.
 2. Zmiany wchodzą pojedynczo, każda z kompletem bramek jakości.
 3. Etap zamyka przegląd kryteriów odbioru z dowodami; brak dowodu oznacza etap otwarty.
-4. Po każdym etapie [Stan obecny](STAN-OBECNY.md) jest aktualizowany — rozdziały 20 i 21
-   mają się kurczyć.
 
 ---
 

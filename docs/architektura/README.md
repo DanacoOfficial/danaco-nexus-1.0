@@ -19,7 +19,7 @@
 | **Klasa dokumentu** | Dokument spinający |
 | **Odbiorcy** | każdy, kto sięga po dokumentację architektury Danaco Nexus |
 | **Przeznaczenie** | Wskazuje, który dokument odpowiada na które pytanie, i ustala zasady utrzymania pakietu w zgodzie z kodem. |
-| **Zakres** | Cztery dokumenty pakietu, ich role, granice i wzajemne zależności |
+| **Zakres** | Trzy dokumenty pakietu, ich role, granice i wzajemne zależności |
 | **Poza zakresem** | Treść merytoryczna — w dokumentach składowych; opisy funkcjonalne modułów — [`docs/moduly/`](../moduly/) |
 | **Dokument nadrzędny** | brak |
 | **Dokumenty powiązane** | [`README.md`](../../README.md) repozytorium · [System projektowy](../../design-system/DESIGN_SYSTEM.md) |
@@ -42,7 +42,6 @@
 
 | Dokument | Klasa | Odpowiada na pytanie |
 |---|---|---|
-| [STAN-OBECNY.md](STAN-OBECNY.md) | opis stanu faktycznego | Jak system jest zbudowany dzisiaj i czego w nim nie ma? |
 | [ARCHITEKTURA-DOCELOWA.md](ARCHITEKTURA-DOCELOWA.md) | specyfikacja docelowa | Jak ma być zbudowany i dlaczego właśnie tak? |
 | [ROADMAPA.md](ROADMAPA.md) | plan wdrożenia | W jakiej kolejności przejść z pierwszego do drugiego i kiedy etap jest zamknięty? |
 | [BACKLOG.md](BACKLOG.md) | rejestr zadań | Co konkretnie trzeba zrobić, w jakich plikach i jakim nakładem? |
@@ -55,13 +54,6 @@ Pakiet nie opisuje funkcji produktu. Te opisują [`docs/moduly/`](../moduly/) i
 ## 2. Kolejność czytania
 
 ```
-              ┌───────────────────────┐
-              │  STAN-OBECNY.md        │  co jest — z odsyłaczami plik:linia
-              │  rozdz. 20: ograniczenia│
-              │  rozdz. 21: czego nie ma│
-              └───────────┬───────────┘
-                          │ każde ograniczenie ma odpowiedź
-                          ▼
               ┌───────────────────────┐
               │ ARCHITEKTURA-DOCELOWA │  jak ma być i dlaczego
               │ rozdz. 17: kryteria    │
@@ -86,14 +78,7 @@ Kto czyta pierwszy raz — po kolei. Kto szuka konkretu — przez tabelę w rozd
 
 | Pytanie | Dokument i miejsce |
 |---|---|
-| Jak wygląda przebieg zadania od wiadomości do odpowiedzi? | [Stan obecny, rozdz. 4](STAN-OBECNY.md#4-przebieg-agenta) |
-| Jak działa kolejka i dlaczego bez brokera? | [Stan obecny, rozdz. 5](STAN-OBECNY.md#5-kolejka-zadań) · [Architektura docelowa, rozdz. 16](ARCHITEKTURA-DOCELOWA.md#16-decyzje-i-odrzucone-warianty) |
-| Jak działa strumień zdarzeń i wznowienie po zerwaniu? | [Stan obecny, rozdz. 6](STAN-OBECNY.md#6-strumieniowanie-zdarzeń) |
-| Jakie są tabele i skąd się bierze schemat? | [Stan obecny, rozdz. 8](STAN-OBECNY.md#8-model-danych) |
-| Jak uwierzytelniają się klienci? | [Stan obecny, rozdz. 9](STAN-OBECNY.md#9-uwierzytelnianie-i-autoryzacja) |
-| Ile jest narzędzi agenta i jakie mają zasady? | [Stan obecny, rozdz. 10](STAN-OBECNY.md#10-narzędzia-agenta) |
-| Co blokuje uruchomienie drugiej repliki API? | [Stan obecny, rozdz. 20](STAN-OBECNY.md#20-ograniczenia-stanu-obecnego) |
-| Czego w systemie nie ma? | [Stan obecny, rozdz. 21](STAN-OBECNY.md#21-czego-nie-ma-w-kodzie) |
+| Jak działa kolejka i dlaczego bez brokera? | [Architektura docelowa, rozdz. 16](ARCHITEKTURA-DOCELOWA.md#16-decyzje-i-odrzucone-warianty) |
 | Jak ma wyglądać docelowy podział na warstwy? | [Architektura docelowa, rozdz. 2–3](ARCHITEKTURA-DOCELOWA.md#2-warstwy) |
 | Dlaczego rozmowa musi trafiać do tego samego procesu roboczego? | [Architektura docelowa, rozdz. 5](ARCHITEKTURA-DOCELOWA.md#5-warstwa-wykonawcza-i-powinowactwo-sesji) |
 | Jak mierzyć, że system działa? | [Architektura docelowa, rozdz. 12](ARCHITEKTURA-DOCELOWA.md#12-obserwowalność) |
@@ -107,11 +92,8 @@ Kto czyta pierwszy raz — po kolei. Kto szuka konkretu — przez tabelę w rozd
 
 | Zmiana | Skutek dla pakietu |
 |---|---|
-| Zmiana w kodzie, której dotyczy odsyłacz `plik:linia` | poprawa odsyłacza w [Stanie obecnym](STAN-OBECNY.md) |
-| Usunięcie ograniczenia z rozdziału 20 Stanu obecnego | skreślenie pozycji tam, zamknięcie zadań w [Backlogu](BACKLOG.md) |
-| Nowe ograniczenie wykryte w trakcie pracy | dopisanie do rozdziału 20, potem zadanie w Backlogu |
 | Zmiana decyzji architektonicznej | wpis w rozdziale 16 [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md) z wariantem odrzuconym |
-| Zamknięcie etapu | aktualizacja [Stanu obecnego](STAN-OBECNY.md) i przegląd priorytetów w Backlogu |
+| Zamknięcie etapu | przegląd priorytetów w [Backlogu](BACKLOG.md) |
 
 ---
 
@@ -187,11 +169,9 @@ od tej wielkości.
 
 | Zdarzenie | Działanie |
 |---|---|
-| Zamknięcie etapu roadmapy | aktualizacja rozdziałów 20 i 21 [Stanu obecnego](STAN-OBECNY.md), przegląd priorytetów w [Backlogu](BACKLOG.md) |
-| Zmiana struktury kodu | sprawdzenie odsyłaczy `plik:linia` w [Stanie obecnym](STAN-OBECNY.md) |
-| Nowy moduł API, interfejsu albo narzędzie | dopisanie do tabel w rozdziałach 10 i 11 [Stanu obecnego](STAN-OBECNY.md) |
+| Zamknięcie etapu roadmapy | przegląd priorytetów w [Backlogu](BACKLOG.md) |
 | Decyzja architektoniczna | wpis w rozdziale 16 [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md) |
-| Wersja pakietu | wersję podnosi się wspólnie dla wszystkich czterech dokumentów |
+| Wersja pakietu | wersję podnosi się wspólnie dla wszystkich trzech dokumentów |
 
 Kontrola spójności przed wydaniem wersji pakietu:
 
@@ -199,7 +179,6 @@ Kontrola spójności przed wydaniem wersji pakietu:
 |---|---|
 | Odsyłacze plikowe wskazują istniejące pliki | przegląd ścieżek z dokumentów |
 | Liczby (narzędzia, moduły, tabele) zgadzają się z kodem | zliczenie rejestracji, katalogów modułów i klas modeli |
-| Każde ograniczenie z rozdziału 20 ma zadanie w Backlogu | zestawienie obu list |
 | Każde zadanie Backlogu należy do etapu albo grupy „poza etapami” | przegląd grup |
 | Każdy etap ma sprawdzalne kryteria odbioru | przegląd tabel odbioru |
 

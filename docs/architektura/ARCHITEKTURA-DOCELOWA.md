@@ -20,8 +20,7 @@
 | **Odbiorcy** | architekt · zespół backendu · administrator serwera · osoba decydująca o kosztach |
 | **Przeznaczenie** | Rozstrzyga, jak system ma być zbudowany, żeby dało się go utrzymywać, skalować i odtwarzać. Z tego dokumentu wynikają etapy [Roadmapy](ROADMAPA.md) i pozycje [Backlogu](BACKLOG.md). |
 | **Zakres** | Warstwy i granice, model wykonania zadań, trwałość, magazyn plików, tożsamość i uprawnienia, obserwowalność, kopie zapasowe, strategia wdrożeń, hartowanie, koszty i wybory technologiczne |
-| **Poza zakresem** | Stan faktyczny — [Stan obecny](STAN-OBECNY.md); kolejność prac — [Roadmapa](ROADMAPA.md); wycena zadań — [Backlog](BACKLOG.md); warstwa projektowa — [System projektowy](../../design-system/DESIGN_SYSTEM.md) |
-| **Dokument nadrzędny** | [Stan obecny](STAN-OBECNY.md) — każda zmiana w tym dokumencie odnosi się do konkretnego ograniczenia opisanego tam w rozdziale 20 |
+| **Poza zakresem** | Kolejność prac — [Roadmapa](ROADMAPA.md); wycena zadań — [Backlog](BACKLOG.md); warstwa projektowa — [System projektowy](../../design-system/DESIGN_SYSTEM.md) |
 | **Dokumenty powiązane** | [Roadmapa](ROADMAPA.md) · [Backlog](BACKLOG.md) · [README pakietu](README.md) |
 | **Źródła normatywne** | kod repozytorium w rewizji `ddfac78`; odsyłacze `plik:linia` wskazują miejsca, które zmiana dotyka |
 | **Zasada nadrzędna** | Każda zmiana architektury ma nazwane ograniczenie, które usuwa. Bez takiego ograniczenia zmiana nie wchodzi do dokumentu. |
@@ -508,7 +507,7 @@ kluczem korelacji, bo występuje w każdej warstwie (`db.py:151`, `db.py:207`, `
 
 ## 13. Kopie zapasowe i odtworzenie
 
-Dziś nie ma niczego (rozdział 21 [Stanu obecnego](STAN-OBECNY.md)). Docelowy zestaw:
+Docelowy zestaw:
 
 ```
    PostgreSQL ──► kopia bazowa co dobę + ciągła archiwizacja dziennika WAL
