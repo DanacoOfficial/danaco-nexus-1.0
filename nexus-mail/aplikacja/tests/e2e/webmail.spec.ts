@@ -35,6 +35,8 @@ test('signs in through Nexus Accounts, sends to itself and reads the message', a
   await compose(page, subject, 'Cześć,\nto jest treść testowa.');
 
   // The server holds the message for the undo window, then delivers it; push refreshes the list.
+  // Search spans all folders, so a message sent to oneself matches twice there: the Sent copy and
+  // the delivered one.
   const row = page.getByRole('option', { name: new RegExp(subject) }).first();
   await expect(row).toBeVisible({ timeout: 45_000 });
   await row.click();
