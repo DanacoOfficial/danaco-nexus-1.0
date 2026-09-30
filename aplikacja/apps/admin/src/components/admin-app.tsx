@@ -292,6 +292,7 @@ function Mailboxes({
 }: Pick<PanelProps, 'client' | 't' | 'onError'> & { userId: string }) {
   const [mailboxes, setMailboxes] = useState<Mailbox[]>([]);
   const [quotas, setQuotas] = useState<Record<string, string>>({});
+  const [aliases, setAliases] = useState<Record<string, string>>({});
   const load = useCallback(() => {
     client.mailboxes(userId).then(setMailboxes, onError);
   }, [client, userId, onError]);
@@ -336,6 +337,27 @@ function Mailboxes({
           >
             {mailbox.suspended ? t.resumeSending : t.suspendSending}
           </button>
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              client
+                .setAliases(mailbox.id, lines(aliases[mailbox.id] ?? mailbox.aliases.join(', ')))
+                .then(load, onError);
+            }}
+          >
+            <input
+              aria-label={`${t.aliases} ${mailbox.address}`}
+              className="w-72 rounded-lg border border-line bg-canvas px-2 py-1"
+              value={aliases[mailbox.id] ?? mailbox.aliases.join(', ')}
+              onChange={(event) => {
+                setAliases({ ...aliases, [mailbox.id]: event.target.value });
+              }}
+            />
+            <button type="submit" className="rounded-lg px-3 py-1 text-accent">
+              {t.saveAliases}
+            </button>
+          </form>
         </li>
       ))}
     </ul>
