@@ -34,4 +34,8 @@ Kolumna „Jedyny brakujący krok” to czynność właściciela lub dostawcy.
   wydarzenia — serwer nie podjął próby wysyłki. Hipoteza: organizator musi odpowiadać jednej
   z tożsamości uczestnika konta (`ParticipantIdentity/get` w JMAP for Calendars); sprawdzić jej
   adres i klucz `sendTo` u organizatora.
+- `ParticipantIdentity/get` zwraca tożsamość `calendarAddress: "mailto:<adres konta>"`, czyli
+  pole z JSCalendar 2.0 (tak jak `recurrenceRule`), a nie `sendTo` z RFC 8984. Wysłane sondy
+  opisywały uczestników przez `sendTo`, więc Stalwart najpewniej nie rozpoznał organizatora ani
+  gości. Następna sonda: uczestnicy z `calendarAddress` i `organizerCalendarAddress` wydarzenia.
 - Szczegóły sond: `docs/plan-f8.md`, sekcja „Zaproszenia”.
