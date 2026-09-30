@@ -19,6 +19,9 @@ w historii gita (commit 732208d). Obecny pakiet to kopie plików serwera zebrane
 | `wgraj.sh --sucho` | tabela: plik, suma pakietu, suma z `bazy.sha256`, suma na dysku, status (`zgodny`, `do-podmiany`, `serwer-nowszy`, `brak-na-serwerze`) |
 | `sudo bash wgraj.sh` | podmienia pliki, które na dysku są takie, jak w `bazy.sha256` (stara wersja idzie do `<korzeń>/cache/wgraj-kopie/<data>`); plik zmieniony na serwerze po zebraniu pakietu zostaje i jest wypisany jako „serwer-nowszy” |
 | `sudo bash wgraj.sh --przywroc` | dodatkowo zakłada pliki, których na dysku brakuje (odtworzenie po usunięciu, np. `danaco_zasoby.py`) |
+| `wgraj.sh --usun --sucho` | wykaz z `USUNIETE.tsv`: dla każdego polecenia `do-usuniecia`, `bez-zmian` (już usunięte) albo `brak-pliku-rejestru`; nic nie zapisuje |
+| `sudo bash wgraj.sh --usun` | usuwa z rejestru (`<korzeń>/programy/katalog/rejestr/*.json`) wpisy z `USUNIETE.tsv`; osobny tryb, plików pakietu nie podmienia; idempotentny |
+| `sudo bash zmiany-poza-plikami-r3.sh` | prawa blokady Fluttera (root:programy-zapis 0664 + ACL kont grupy); idempotentny |
 | `zbierz.sh DZIENNIK.tsv` | odświeża pakiet ze stanu serwera według dziennika zmian (kolumny: czas, wykonawca, plik_serwera, dzialanie, kopia, uzasadnienie) i przelicza `bazy.sha256` |
 | `sprawdz_bin.py`, `sprawdz_readme.py` | ścieżki w nakładkach `bin/` i README programów, których nie ma na dysku (ta sama reguła co test skilli) |
 | `sprawdz_zasoby.py` | czy `danaco_zasoby.py` widzi zasoby serwera (test bramki wymaga ponad 1000) |
@@ -29,6 +32,38 @@ pozwala próbować skryptów na kopii.
 
 `programy/danaco/narzedzia/danaco_zasoby.py` to jedyna kopia pliku poza serwerem (usunięto go 29.09, kosz go już
 nie ma); `zbierz.sh` zbiera go zawsze.
+
+## Usunięcia z rejestru (`--usun`)
+
+`wgraj.sh` bez `--usun` odtwarza tylko pliki. Wpisy rejestru, które usunięto z powodu programów nie do naprawienia,
+wymienia `USUNIETE.tsv` (kolumny: `polecenie`, `plik_rejestru`, `powod`); tryb `--usun` powtarza te usunięcia na czystym
+albo odtworzonym z pakietu serwerze. Tryb jest idempotentny: wpis, którego już nie ma, jest wypisany jako „bez zmian”.
+Przed zmianą plik rejestru trafia do `<korzeń>/cache/wgraj-kopie/<data>/programy/katalog/rejestr/`, zapis idzie w miejscu
+(właściciel, prawa i ACL pliku bez zmian), pod blokadą `/run/lock/danaco-katalog.lock` (zmienna `DANACO_BLOKADA`
+wskazuje inną, np. w próbach), a każde usunięcie zapisuje się w dzienniku (`--dziennik`, wiersz `plik#polecenie`).
+Plik o nietypowym formacie zapisu (inny niż `json.dumps(indent=2)`) skrypt zostawia i zgłasza błąd.
+Po usunięciu przebuduj indeksy (`indeks-skilli.py`, `zbuduj_indeks.py`). Kolejność na czystym serwerze:
+`sudo bash wgraj.sh --przywroc`, potem `sudo bash wgraj.sh --usun`, potem zmiany poza plikami.
+
+## Zmiany poza plikami
+
+Skrypty `zmiany-poza-plikami-*.sh` zapisują to, co nie jest plikiem pakietu. Nie są wywoływane z `--usun`:
+pobierają pliki z sieci, instalują pakiety środowisk i wymagają roota, więc uruchamia się je świadomie,
+osobnym poleceniem, gdy potrzeba powtórzyć zmianę na czystym serwerze:
+
+- `sudo bash zmiany-poza-plikami-w4.sh` – jar PlantUML, pakiety środowisk, cel rustup, pamięć Hugging Face (część
+  kroków ponawia pobrania, dlatego nie jest częścią `--usun`); na końcu wywołuje skrypt r3.
+- `sudo bash zmiany-poza-plikami-r3.sh` – blokada Fluttera.
+
+### Blokada Fluttera (`kod/flutter/bin/cache/lockfile`)
+
+Skrypt `flutter` otwiera ten pusty plik do zapisu przy każdym uruchomieniu. W4 nadała mu `o+rw`, bo proces bez grupy
+`programy-zapis` (np. sesja agenta uruchomiona przed dopisaniem konta do grupy – ma ją także sesja tego konta admin) nie
+mógłby go otworzyć. Prawa `0664` same by to zepsuły, więc stan docelowy to `root:programy-zapis 0664` jak
+sąsiedzi (`engine.stamp`), a zapis dla takiego procesu dają wpisy ACL `user:<konto>:rw` członków grupy (`admin`,
+`danaco-nexus`, `agent`) – ten sam mechanizm, co w plikach rejestru. Obcy użytkownik (`other`) ma tylko odczyt.
+Nowe konto dopisane do grupy: uruchom `zmiany-poza-plikami-r3.sh` ponownie. Stan przed i po:
+`audyt/04-audyt-2026-09-29/wykonanie/runda-3/g1/w6/lockfile-przed.txt`, `lockfile-po.txt`.
 
 ## Indeks skilli – dwa generatory, dwa zadania
 
@@ -49,5 +84,5 @@ nie ma); `zbierz.sh` zbiera go zawsze.
 `python-lektor-chatterbox`, `gpac` (dom w katalogu tymczasowym, gdy `~` jest zamknięty) oraz `rake`, `irb`, `bundle`, `gem`, `ruby` z gemami Rubiego w `GEM_PATH`) i skille
 programów (nowe: `plantuml`, `kokoro`, `carla`, `rdfgraphisomorphism`, `audiocpp-model-perf`; uzupełnione:
 `ruby`, `mkvtoolnix`). `USUNIETE.tsv` wymienia 11 wpisów rejestru usuniętych, bo programów nie da się sensownie
-naprawić. Czego nie da się przenieść jako plik (jar PlantUML, pakiety środowisk, pamięć Hugging Face, cel rustup,
-prawa blokady Fluttera), zapisuje `zmiany-poza-plikami-w4.sh`.
+naprawić (powtarza je `wgraj.sh --usun`). Czego nie da się przenieść jako plik (jar PlantUML, pakiety środowisk, pamięć
+Hugging Face, cel rustup), zapisuje `zmiany-poza-plikami-w4.sh`, a prawa blokady Fluttera `zmiany-poza-plikami-r3.sh`.

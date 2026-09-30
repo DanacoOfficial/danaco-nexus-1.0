@@ -5,12 +5,19 @@
 #   sudo bash wgraj.sh               podmienia pliki, które na dysku nie zmieniły się od zebrania pakietu
 #   sudo bash wgraj.sh --przywroc    dodatkowo zakłada pliki, których na dysku brakuje (odtworzenie po usunięciu)
 #   --dziennik PLIK                  dziennik zapisanych plików (domyślnie <korzeń>/cache/wgraj-katalog-<data>.tsv)
+#   wgraj.sh --usun --sucho          wykaz wpisów rejestru z USUNIETE.tsv: co zostałoby usunięte, a co już usunięto
+#   sudo bash wgraj.sh --usun        usuwa z rejestru (<korzeń>/programy/katalog/rejestr) wpisy z USUNIETE.tsv; sam tryb
+#                                    usuwania, plików nie podmienia; idempotentny (wpis już usunięty = „bez zmian”)
 #
 # Kierunek prawdy jest po stronie serwera: plik zmieniony na dysku po zebraniu pakietu (suma inna niż w bazy.sha256)
 # zostaje bez zmian i trafia na listę „serwer-nowszy” do porównania. Pakiet odświeża zbierz.sh ze stanu serwera.
 # Przed podmianą stara wersja pliku jest kopiowana do <korzeń>/cache/wgraj-kopie/<data>; zapis idzie w miejscu,
 # więc plik zachowuje właściciela, prawa i ACL. Nowy plik: root:programy-zapis 0664, jak sąsiedzi.
 # Zmienna DANACO_KORZEN (domyślnie /danaco) wskazuje korzeń, w którym leży programy/ (próby na kopii).
+# --usun: przed zmianą plik rejestru jest kopiowany do <korzeń>/cache/wgraj-kopie/<data>, zapis idzie w miejscu (prawa
+# i ACL bez zmian) pod blokadą DANACO_BLOKADA (domyślnie /run/lock/danaco-katalog.lock), a wynik trafia do dziennika.
+# Zmiany poza plikami (pobrania, pakiety środowisk, prawa blokady Fluttera) robią osobne skrypty zmiany-poza-plikami-*.sh
+# – ich opis i polecenia w README.md.
 set -euo pipefail
 
 Z=$(cd "$(dirname "$0")" && pwd)
@@ -18,6 +25,8 @@ KORZEN=${DANACO_KORZEN:-/danaco}
 BAZY="$Z/bazy.sha256"
 SUCHO=0
 PRZYWROC=0
+USUN=0
+BLOKADA=${DANACO_BLOKADA:-/run/lock/danaco-katalog.lock}
 DATA=$(date -u +%Y%m%d-%H%M%S)
 DZIENNIK="$KORZEN/cache/wgraj-katalog-${DATA%%-*}.tsv"
 
@@ -25,12 +34,103 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --sucho) SUCHO=1 ;;
     --przywroc) PRZYWROC=1 ;;
+    --usun) USUN=1 ;;
     --dziennik) shift; DZIENNIK=${1:?brak nazwy pliku po --dziennik} ;;
-    -h | --help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h | --help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "nieznana opcja: $1 (wgraj.sh --help)" >&2; exit 2 ;;
   esac
   shift
 done
+
+# Tryb --usun: wpisy rejestru z USUNIETE.tsv (polecenie, plik_rejestru, powod). Plików pakietu nie rusza.
+usun_wpisy() {
+  local wykaz="$Z/USUNIETE.tsv"
+  [ -f "$wykaz" ] || { echo "brak w pakiecie: USUNIETE.tsv" >&2; exit 1; }
+  if [ "$SUCHO" -eq 0 ]; then
+    mkdir -p "$(dirname "$DZIENNIK")" "$(dirname "$BLOKADA")"
+    [ -e "$BLOKADA" ] || : > "$BLOKADA"
+    exec 9< "$BLOKADA"
+    flock 9
+  fi
+  python3 - "$KORZEN" "$wykaz" "$SUCHO" "$DATA" "$DZIENNIK" << 'PY'
+import csv
+import json
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+korzen, wykaz, sucho, data, dziennik = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3] == "1", sys.argv[4], Path(sys.argv[5])
+katalog = korzen / "programy" / "katalog"
+pliki: dict[str, list[str]] = {}
+with wykaz.open(encoding="utf-8", newline="") as f:
+    for wiersz in csv.reader(f, delimiter="\t"):
+        if not wiersz or not wiersz[0].strip() or wiersz[0].startswith("#") or wiersz[0] == "polecenie":
+            continue
+        pliki.setdefault(wiersz[1], []).append(wiersz[0])
+
+if sucho:
+    print("polecenie\tplik_rejestru\tstatus")
+liczniki = {"do-usuniecia": 0, "usuniety": 0, "bez-zmian": 0, "blad": 0}
+for plik, polecenia in pliki.items():
+    sciezka = katalog / plik
+    if not sciezka.is_file():
+        for polecenie in polecenia:
+            print(f"{polecenie}\t{plik}\tbrak-pliku-rejestru" if sucho else f"BŁĄD: brak pliku rejestru {sciezka} ({polecenie})")
+        liczniki["blad"] += len(polecenia)
+        continue
+    tekst = sciezka.read_text(encoding="utf-8")
+    rejestr = json.loads(tekst)
+    obecne = {w.get("polecenie") for w in rejestr["narzedzia"]}
+    do_usuniecia = [p for p in polecenia if p in obecne]
+    for polecenie in polecenia:
+        status = "do-usuniecia" if polecenie in do_usuniecia else "bez-zmian"
+        if sucho:
+            print(f"{polecenie}\t{plik}\t{status}")
+            liczniki[status] += 1
+        elif status == "bez-zmian":
+            print(f"bez zmian: {polecenie} ({plik}) – już usunięty")
+            liczniki[status] += 1
+    if sucho or not do_usuniecia:
+        continue
+    if json.dumps(rejestr, ensure_ascii=False, indent=2) + "\n" != tekst:
+        print(f"BŁĄD: {sciezka} ma nietypowy format zapisu (nie da się go odtworzyć bez zmiany reszty) – usuń ręcznie: {', '.join(do_usuniecia)}")
+        liczniki["blad"] += len(do_usuniecia)
+        continue
+    kopia = korzen / "cache" / "wgraj-kopie" / data / "programy" / "katalog" / plik
+    kopia.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["cp", "-a", str(sciezka), str(kopia)], check=True)
+    rejestr["narzedzia"] = [w for w in rejestr["narzedzia"] if w.get("polecenie") not in do_usuniecia]
+    with sciezka.open("w", encoding="utf-8") as cel:  # w miejscu: właściciel, prawa i ACL bez zmian
+        cel.write(json.dumps(rejestr, ensure_ascii=False, indent=2) + "\n")
+    czas = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    dziennik.parent.mkdir(parents=True, exist_ok=True)
+    if not dziennik.exists() or dziennik.stat().st_size == 0:
+        dziennik.write_text("czas\tplik\tstatus\tkopia\n", encoding="utf-8")
+    with dziennik.open("a", encoding="utf-8") as d:
+        for polecenie in do_usuniecia:
+            d.write(f"{czas}\t{sciezka}#{polecenie}\tusuniety\t{kopia}\n")
+            print(f"usunięty: {polecenie} z {sciezka} (stara wersja: {kopia})")
+    liczniki["usuniety"] += len(do_usuniecia)
+podsumowanie = ", ".join(f"{k} {v}" for k, v in liczniki.items() if v)
+print(f"== usunięcia z rejestru: {podsumowanie or 'brak wpisów w wykazie'}", file=sys.stderr)
+sys.exit(1 if liczniki["blad"] else 0)
+PY
+}
+
+if [ "$USUN" -eq 1 ]; then
+  if [ "$SUCHO" -eq 0 ] && [ "$(id -u)" -ne 0 ] && [ ! -w "$KORZEN/programy/katalog/rejestr" ]; then
+    echo "Uruchom jako root (sudo bash $0 --usun) albo dodaj --sucho" >&2
+    exit 1
+  fi
+  st=0
+  usun_wpisy || st=$?
+  if [ "$SUCHO" -eq 0 ]; then
+    echo "Indeksy przebuduj pod blokadą: sudo flock $BLOKADA python3 deploy/serwer/indeks-skilli.py --rejestr $KORZEN/programy/katalog/rejestr ; katalog/zbuduj_indeks.py (INDEKS.md)"
+  fi
+  exit "$st"
+fi
 
 [ -f "$BAZY" ] || { echo "brak w pakiecie: bazy.sha256" >&2; exit 1; }
 if [ "$SUCHO" -eq 0 ] && [ "$(id -u)" -ne 0 ] && [ ! -w "$KORZEN/programy" ]; then
