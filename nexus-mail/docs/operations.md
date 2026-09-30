@@ -53,6 +53,9 @@ domen zweryfikowanych (rekordy DNS na miejscu) — serwer poczty nie obsługuje 
 
 **Limit skrzynki** — portal: Użytkownicy → Skrzynki → „Limit (GB)” (rola admin lub owner).
 
+**Aliasy skrzynki** — portal: Użytkownicy → Skrzynki → „Aliasy” (adresy po przecinku); płaszczyzna
+sterowania odrzuca adres zajęty albo w domenie niezweryfikowanej.
+
 **Programy pocztowe bez OpenID Connect** (Thunderbird, Apple Mail, telefon przez IMAP) — konto nie
 ma hasła na serwerze poczty (katalog OIDC jest domyślny), więc użytkownik tworzy w webmailu „Hasła
 aplikacji” → nazwa programu → hasło pokazane raz. Ustawienia: IMAP `mail.<domena>:993` (TLS),
