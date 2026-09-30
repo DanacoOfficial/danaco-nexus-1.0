@@ -34,6 +34,15 @@ const Organization = z.uuid();
 const DomainBody = z.object({ name: z.string().min(3).max(253) });
 const RoleBody = z.object({ role: z.string().refine(isRole) });
 const DAY_MS = 86_400_000;
+const MailboxId = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+const QuotaBody = z.object({
+  quotaBytes: z
+    .number()
+    .int()
+    .min(0)
+    .max(1024 ** 4),
+});
+const FlagBody = z.object({ enabled: z.boolean() });
 /** One of address or Message-ID; the range defaults to the last day. */
 const TraceQuerySchema = z
   .object({
@@ -179,6 +188,23 @@ export class PortalController {
       ...(input.address ? { address: input.address.toLowerCase() } : {}),
       ...(input.messageId ? { messageId: input.messageId } : {}),
     });
+  }
+
+  @Get('users/:id/mailboxes')
+  async mailboxes(@Req() request: Request, @Param('id') id: string) {
+    return this.portal.mailboxes(await this.subject(request), parse(z.uuid(), id));
+  }
+
+  @Put('mailboxes/:id/quota')
+  async quota(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
+    const { quotaBytes } = parse(QuotaBody, body);
+    return this.portal.setQuota(await this.subject(request), parse(MailboxId, id), quotaBytes);
+  }
+
+  @Put('mailboxes/:id/suspended')
+  async suspended(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
+    const { enabled } = parse(FlagBody, body);
+    return this.portal.setSuspended(await this.subject(request), parse(MailboxId, id), enabled);
   }
 
   @Post('users/:id/disable')

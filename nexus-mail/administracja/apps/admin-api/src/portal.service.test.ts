@@ -23,6 +23,10 @@ let controlPlane: {
   createDomain: ReturnType<typeof vi.fn>;
   upsertOrganization: ReturnType<typeof vi.fn>;
   trace: ReturnType<typeof vi.fn>;
+  mailboxesOf: ReturnType<typeof vi.fn>;
+  mailbox: ReturnType<typeof vi.fn>;
+  setQuota: ReturnType<typeof vi.fn>;
+  setSuspended: ReturnType<typeof vi.fn>;
 };
 let accounts: {
   user: ReturnType<typeof vi.fn>;
@@ -45,6 +49,16 @@ beforeEach(async () => {
       Promise.resolve({ name, kind: 'custom', organizationId, verified: false }),
     ),
     upsertOrganization: vi.fn().mockResolvedValue(undefined),
+    mailboxesOf: vi.fn((owner: string) => Promise.resolve([mailbox('m1', owner)])),
+    mailbox: vi.fn((id: string) =>
+      Promise.resolve(id === 'system' ? mailbox(id, null) : mailbox(id, id === 'm-bob' ? 'bob' : 'alice')),
+    ),
+    setQuota: vi.fn((id: string, quotaBytes: number) =>
+      Promise.resolve({ ...mailbox(id, 'alice'), quotaBytes }),
+    ),
+    setSuspended: vi.fn((id: string, enabled: boolean) =>
+      Promise.resolve({ ...mailbox(id, 'alice'), suspended: enabled }),
+    ),
     trace: vi
       .fn()
       .mockResolvedValue([
@@ -80,6 +94,38 @@ beforeEach(async () => {
   await roles.grant({ subject: 'helpdesk-a', organizationId: ORG_A, role: 'helpdesk' }, null);
   await roles.grant({ subject: 'auditor-a', organizationId: ORG_A, role: 'auditor' }, null);
   await roles.grant({ subject: 'admin-b', organizationId: ORG_B, role: 'admin' }, null);
+});
+
+function mailbox(id: string, ownerSubject: string | null) {
+  return {
+    id,
+    address: `${id}@a.example`,
+    domain: 'a.example',
+    ownerSubject,
+    usedBytes: 0,
+    quotaBytes: 1,
+    suspended: false,
+    legalHold: false,
+    aliases: [],
+  };
+}
+
+describe('PortalService mailboxes', () => {
+  it('lists, sets quotas and suspends mailboxes of the organization’s users', async () => {
+    expect((await portal.mailboxes('helpdesk-a', 'alice')).map((entry) => entry.id)).toEqual(['m1']);
+    expect(await portal.setQuota('admin-a', 'm-alice', 5)).toMatchObject({ quotaBytes: 5 });
+    expect(await portal.setSuspended('helpdesk-a', 'm-alice', true)).toMatchObject({ suspended: true });
+    expect(controlPlane.setQuota).toHaveBeenCalledWith('m-alice', 5);
+  });
+
+  it('refuses mailboxes of another organization and unowned mailboxes', async () => {
+    await expect(portal.mailboxes('admin-a', 'bob')).rejects.toThrow('denied');
+    await expect(portal.setQuota('admin-a', 'm-bob', 5)).rejects.toThrow('denied');
+    await expect(portal.setSuspended('admin-a', 'system', true)).rejects.toThrow('not found');
+    await expect(portal.setQuota('auditor-a', 'm-alice', 5)).rejects.toThrow('denied');
+    expect(controlPlane.setQuota).not.toHaveBeenCalled();
+    expect(controlPlane.setSuspended).not.toHaveBeenCalled();
+  });
 });
 
 function event(name: string, sender: string | null, recipient: string | null) {

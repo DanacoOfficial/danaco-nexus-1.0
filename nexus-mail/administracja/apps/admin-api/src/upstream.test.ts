@@ -13,6 +13,30 @@ function recorder(...responses: Response[]) {
 
 const DOMAIN = { name: 'example.com', kind: 'custom', organizationId: 'org-a', verified: false };
 
+describe('ControlPlaneClient mailboxes', () => {
+  it('lists by owner, reads and updates quota and sending', async () => {
+    const { fetch, calls } = recorder(
+      Response.json([]),
+      Response.json({ id: 'm 1' }),
+      Response.json({ id: 'm 1' }),
+      Response.json({ id: 'm 1' }),
+    );
+    const client = new ControlPlaneClient('http://cp', 'service', fetch);
+    await client.mailboxesOf('u 1');
+    await client.mailbox('m 1');
+    await client.setQuota('m 1', 10);
+    await client.setSuspended('m 1', true);
+    expect(
+      calls.map((call) => `${call.init.method} ${call.url} ${String(call.init.body ?? '')}`.trim()),
+    ).toEqual([
+      'GET http://cp/v1/mailboxes?owner=u%201',
+      'GET http://cp/v1/mailboxes/m%201',
+      'PUT http://cp/v1/mailboxes/m%201/quota {"quotaBytes":10}',
+      'PUT http://cp/v1/mailboxes/m%201/suspended {"enabled":true}',
+    ]);
+  });
+});
+
 describe('ControlPlaneClient.trace', () => {
   it('queries by address or Message-ID within the range', async () => {
     const { fetch, calls } = recorder(Response.json([]), Response.json([]));

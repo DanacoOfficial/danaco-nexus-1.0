@@ -4,6 +4,7 @@ import type {
   AccountsClient,
   ControlPlaneClient,
   Domain,
+  Mailbox,
   TraceEvent,
   TraceQuery,
   UserProfile,
@@ -183,6 +184,34 @@ export class PortalService {
         remoteHost,
         status,
       }));
+  }
+
+  /** Mailboxes owned by a user of the organization (the organization is the user's own). */
+  async mailboxes(subject: string, userId: string): Promise<Mailbox[]> {
+    const user = await this.accounts.user(userId);
+    await this.guard(subject, 'mailboxes.read', user.organizationId, userId);
+    return this.controlPlane.mailboxesOf(userId);
+  }
+
+  /** Quota of a mailbox; the organization comes from the mailbox's owner. */
+  async setQuota(subject: string, mailboxId: string, quotaBytes: number): Promise<Mailbox> {
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'quotas.write');
+    return this.controlPlane.setQuota(mailbox.id, quotaBytes);
+  }
+
+  /** Stops (or allows again) sending from a mailbox, e.g. after an account takeover. */
+  async setSuspended(subject: string, mailboxId: string, enabled: boolean): Promise<Mailbox> {
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'users.lock');
+    return this.controlPlane.setSuspended(mailbox.id, enabled);
+  }
+
+  private async ownedMailbox(subject: string, mailboxId: string, operation: Operation): Promise<Mailbox> {
+    const mailbox = await this.controlPlane.mailbox(mailboxId);
+    // System and shared mailboxes have no owner; they are managed on the platform, not in the portal.
+    if (!mailbox.ownerSubject) throw new PortalNotFound();
+    const owner = await this.accounts.user(mailbox.ownerSubject);
+    await this.guard(subject, operation, owner.organizationId, mailbox.address);
+    return mailbox;
   }
 
   /** Locks a user; the organization is the user's own, whatever the request path says. */
