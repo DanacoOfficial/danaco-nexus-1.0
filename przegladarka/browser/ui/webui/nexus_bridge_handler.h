@@ -10,6 +10,7 @@
 #include "base/functional/callback_forward.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/time/time.h"
 #include "base/values.h"
 #include "content/public/browser/web_ui_message_handler.h"
 #include "nexus/browser/workspaces/workspaces_store.h"
@@ -20,6 +21,12 @@ class PrefService;
 namespace nexus {
 
 class CollectionsStore;
+
+struct HistoryEntry {
+  std::string title;
+  GURL url;
+  base::Time last_visit;
+};
 
 struct PageContent {
   std::string title;
@@ -33,6 +40,8 @@ class NexusBridgeDelegate {
  public:
   using TokenCallback = base::OnceCallback<void(std::optional<std::string>)>;
   using PageCallback = base::OnceCallback<void(std::optional<PageContent>)>;
+  using HistoryCallback =
+      base::OnceCallback<void(std::vector<HistoryEntry> entries)>;
 
   virtual ~NexusBridgeDelegate() = default;
 
@@ -54,6 +63,17 @@ class NexusBridgeDelegate {
   virtual std::vector<WorkspacesStore::Tab> CurrentWindowTabs() = 0;
   virtual void OpenTabsInNewWindow(
       const std::vector<WorkspacesStore::Tab>& tabs) = 0;
+  // Most recent history entries matching `text` (all when empty), newest
+  // first, at most `max_count`.
+  virtual void QueryHistory(const std::u16string& text,
+                            size_t max_count,
+                            HistoryCallback callback) = 0;
+  virtual void DeleteHistoryUrl(const GURL& url) = 0;
+  // Most visited sites of the profile, at most `max_count`.
+  virtual void TopSites(size_t max_count, HistoryCallback callback) = 0;
+  // Searches `text` with the default search engine in the tab hosting the
+  // page; false when there is no default engine.
+  virtual bool Search(const std::u16string& text) = 0;
 };
 
 // Messages of the Nexus WebUI pages (ADR-0026). Every request carries a
@@ -62,6 +82,10 @@ class NexusBridgeDelegate {
 class NexusBridgeHandler : public content::WebUIMessageHandler {
  public:
   static constexpr size_t kMaxPageTextLength = 200000;
+  static constexpr size_t kMaxHistoryEntries = 200;
+  static constexpr size_t kMaxHistoryQueryLength = 200;
+  static constexpr size_t kMaxTopSites = 8;
+  static constexpr size_t kMaxSearchLength = 2048;
 
   NexusBridgeHandler(std::unique_ptr<NexusBridgeDelegate> delegate,
                      base::DictValue service_config);
@@ -88,6 +112,11 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleAddToCollection(const base::ListValue& args);
   void HandleRemoveFromCollection(const base::ListValue& args);
   void HandleDeleteCollection(const base::ListValue& args);
+  void HandleTopSites(const base::ListValue& args);
+  void HandleSearch(const base::ListValue& args);
+  void HandleQueryHistory(const base::ListValue& args);
+  void HandleDeleteHistoryUrl(const base::ListValue& args);
+  void OnHistory(base::Value callback_id, std::vector<HistoryEntry> entries);
   void HandleListWorkspaces(const base::ListValue& args);
   void HandleSaveWorkspace(const base::ListValue& args);
   void HandleOpenWorkspace(const base::ListValue& args);

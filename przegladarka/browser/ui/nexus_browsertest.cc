@@ -115,6 +115,23 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OmniboxOpensAndShowsNexusPages) {
   EXPECT_EQ(omnibox->GetText(), u"nexus://version");
 }
 
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NewTabOpensNexusPage) {
+  ui_test_utils::TabAddedWaiter waiter(browser());
+  chrome::ExecuteCommand(browser(), IDC_NEW_TAB);
+  content::WebContents* tab = waiter.Wait();
+  ASSERT_TRUE(content::WaitForLoadStop(tab));
+  // The address bar keeps chrome://newtab/, like upstream's NTP rewrite.
+  EXPECT_EQ(tab->GetLastCommittedURL(), GURL("chrome://newtab/"));
+  EXPECT_EQ(tab->GetController().GetLastCommittedEntry()->GetURL(),
+            GURL("chrome://nexus-newtab/"));
+  EXPECT_EQ(true, content::EvalJs(
+                      tab, "customElements.whenDefined('nexus-newtab-app')"
+                           ".then(() => document.querySelector("
+                           "'nexus-newtab-app').updateComplete)"
+                           ".then(() => !!document.querySelector("
+                           "'nexus-newtab-app main.newtab'))"));
+}
+
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, IdentityAndSyncUseNexusServices) {
   const std::string account = BUILDFLAG(NEXUS_ACCOUNT_ORIGIN);
   EXPECT_EQ(GaiaUrls::GetInstance()->oauth2_token_url().spec(),
@@ -131,6 +148,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OpensEverySidebarModule) {
   OpenPanel(SidePanelEntryId::kNexusAssistant, "nexus-assistant-app");
   OpenPanel(SidePanelEntryId::kNexusCloud, "nexus-cloud-app");
   OpenPanel(SidePanelEntryId::kNexusCollections, "nexus-collections-app");
+  OpenPanel(SidePanelEntryId::kNexusHistory, "nexus-history-app");
   content::WebContents* notes =
       OpenPanel(SidePanelEntryId::kNexusNotes, "nexus-collections-app");
   EXPECT_EQ(content::EvalJs(notes, "document.querySelector("
@@ -139,21 +157,31 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OpensEverySidebarModule) {
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ToggleCommandShowsAndHidesSidebar) {
-  chrome::ExecuteCommand(browser(), IDC_TOGGLE_NEXUS_SIDEBAR);
+  ASSERT_FALSE(side_panel()->IsSidePanelShowing());
+  // The assistant command (Ctrl+Shift+.) toggles the sidebar.
+  EXPECT_TRUE(
+      chrome::ExecuteCommand(browser(), IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL));
   EXPECT_TRUE(base::test::RunUntil([&] {
     return side_panel()->IsSidePanelEntryShowing(
         SidePanelEntryKey(SidePanelEntryId::kNexusAssistant));
   }));
-  chrome::ExecuteCommand(browser(), IDC_TOGGLE_NEXUS_SIDEBAR);
+  EXPECT_TRUE(
+      chrome::ExecuteCommand(browser(), IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL));
   EXPECT_TRUE(
       base::test::RunUntil([&] { return !side_panel()->IsSidePanelShowing(); }));
-  for (int command :
-       {IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL, IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL,
-        IDC_SHOW_NEXUS_NOTES_SIDE_PANEL, IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL}) {
-    EXPECT_TRUE(chrome::IsCommandEnabled(browser(), command));
-    chrome::ExecuteCommand(browser(), command);
-    EXPECT_TRUE(
-        base::test::RunUntil([&] { return side_panel()->IsSidePanelShowing(); }));
+  // The other modules open directly.
+  for (auto [command, id] :
+       {std::pair{IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL, SidePanelEntryId::kNexusCloud},
+        std::pair{IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL,
+                  SidePanelEntryId::kNexusCollections},
+        std::pair{IDC_SHOW_NEXUS_NOTES_SIDE_PANEL,
+                  SidePanelEntryId::kNexusNotes},
+        std::pair{IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL,
+                  SidePanelEntryId::kNexusHistory}}) {
+    EXPECT_TRUE(chrome::ExecuteCommand(browser(), command));
+    EXPECT_TRUE(base::test::RunUntil([&] {
+      return side_panel()->IsSidePanelEntryShowing(SidePanelEntryKey(id));
+    }));
   }
 }
 

@@ -9,12 +9,14 @@
 #include "base/values.h"
 #include "chrome/browser/ui/webui/top_chrome/top_chrome_web_ui_controller.h"
 #include "chrome/browser/ui/webui/top_chrome/top_chrome_webui_config.h"
+#include "content/public/browser/web_ui_controller.h"
+#include "content/public/browser/webui_config.h"
 #include "content/public/common/url_constants.h"
 
 namespace nexus {
 
 // Sidebar modules served as WebUI pages (ADR-0026).
-enum class Panel { kAssistant, kCloud, kCollections, kNotes };
+enum class Panel { kAssistant, kCloud, kCollections, kNotes, kHistory };
 
 struct PanelInfo {
   // chrome://<host>; top-chrome WebUIs end in ".top-chrome".
@@ -35,6 +37,8 @@ constexpr PanelInfo GetPanelInfo(Panel panel) {
               "NexusCollections"};
     case Panel::kNotes:
       return {"nexus-notes.top-chrome", "notes", "NexusNotes"};
+    case Panel::kHistory:
+      return {"nexus-history.top-chrome", "history", "NexusHistory"};
   }
 }
 
@@ -79,6 +83,27 @@ using NexusAssistantUI = NexusPanelUIT<Panel::kAssistant>;
 using NexusCloudUI = NexusPanelUIT<Panel::kCloud>;
 using NexusCollectionsUI = NexusPanelUIT<Panel::kCollections>;
 using NexusNotesUI = NexusPanelUIT<Panel::kNotes>;
+using NexusHistoryUI = NexusPanelUIT<Panel::kHistory>;
+
+// New tab page (ADR-0030): chrome://nexus-newtab, served in tabs.
+inline constexpr char kNexusNewTabHost[] = "nexus-newtab";
+
+class NexusNewTabUI : public content::WebUIController {
+ public:
+  explicit NexusNewTabUI(content::WebUI* web_ui);
+  NexusNewTabUI(const NexusNewTabUI&) = delete;
+  NexusNewTabUI& operator=(const NexusNewTabUI&) = delete;
+  ~NexusNewTabUI() override;
+
+  WEB_UI_CONTROLLER_TYPE_DECL();
+};
+
+class NexusNewTabUIConfig
+    : public content::DefaultWebUIConfig<NexusNewTabUI> {
+ public:
+  NexusNewTabUIConfig()
+      : DefaultWebUIConfig(content::kChromeUIScheme, kNexusNewTabHost) {}
+};
 
 // Registers the configs of all sidebar pages; called from
 // RegisterChromeWebUIConfigs() (patches/040-side-panel.patch).

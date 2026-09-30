@@ -49,6 +49,18 @@ export interface Workspace {
   tabs: { url: string; title: string; pinned: boolean }[];
 }
 
+export interface HistoryEntry {
+  title: string;
+  url: string;
+  /** ISO 8601. */
+  lastVisit: string;
+}
+
+export interface TopSite {
+  title: string;
+  url: string;
+}
+
 export type Audience = 'assistant' | 'cloud';
 
 export type DarkVariant = 'dark' | 'amoled' | 'midnight';
@@ -70,6 +82,13 @@ export interface BrowserBridge {
   ): Promise<Collection>;
   removeFromCollection(collectionId: string, itemId: string): Promise<Collection>;
   deleteCollection(collectionId: string): Promise<void>;
+  /** Most visited sites of the profile (new tab page). */
+  topSites(): Promise<TopSite[]>;
+  /** Searches `text` with the default search engine in the current tab. */
+  search(text: string): Promise<void>;
+  /** Browsing history matching `text` (all when empty), newest first. */
+  queryHistory(text: string): Promise<HistoryEntry[]>;
+  deleteHistoryUrl(url: string): Promise<void>;
   listWorkspaces(): Promise<Workspace[]>;
   /** Saves the tabs of the current window under `name` (replaces a workspace of that name). */
   saveWorkspace(name: string): Promise<Workspace>;
@@ -170,6 +189,18 @@ export class ChromeBridge implements BrowserBridge {
   }
   deleteCollection(collectionId: string) {
     return this.send<undefined>('deleteCollection', collectionId);
+  }
+  topSites() {
+    return this.send<TopSite[]>('topSites');
+  }
+  search(text: string) {
+    return this.send<undefined>('search', text);
+  }
+  queryHistory(text: string) {
+    return this.send<HistoryEntry[]>('queryHistory', text);
+  }
+  deleteHistoryUrl(url: string) {
+    return this.send<undefined>('deleteHistoryUrl', url);
   }
   listWorkspaces() {
     return this.send<Workspace[]>('listWorkspaces');

@@ -1,5 +1,5 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 0e9128249b48cffcceb0dbf358b1804977986a51..35e2689aa4d93555f7e2f2a39f1d29e5851e009b 100644
+index 0e9128249b48cffcceb0dbf358b1804977986a51..c105edd6697cfecdfd2368309c236d4ef45c0be4 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
 @@ -293,6 +293,12 @@
@@ -7,16 +7,32 @@ index 0e9128249b48cffcceb0dbf358b1804977986a51..35e2689aa4d93555f7e2f2a39f1d29e5
  #define IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL 40304
  #define IDC_CHROME_ENTERPRISE_RELEASE_NOTES 40305
 +// Nexus One sidebar (ADR-0026).
-+#define IDC_TOGGLE_NEXUS_SIDEBAR 49901
 +#define IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL 49902
 +#define IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL 49903
 +#define IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL 49904
 +#define IDC_SHOW_NEXUS_NOTES_SIDE_PANEL 49905
++#define IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL 49906
  
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
+diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
+index 621d90a7410a4be975d3a8ff936f495b310670cf..11da46115696f5e387ffba40be0ec017c25afec7 100644
+--- a/chrome/browser/search/search.cc
++++ b/chrome/browser/search/search.cc
+@@ -175,6 +175,11 @@ struct NewTabURLDetails {
+ #if BUILDFLAG(IS_ANDROID)
+     const GURL local_url;
+ #else
++    // Nexus One: regular profiles open the Nexus new tab page (ADR-0030).
++    if (profile) {
++      return NewTabURLDetails(GURL("chrome://nexus-newtab/"),
++                              NEW_TAB_URL_VALID);
++    }
+     const bool default_is_google = DefaultSearchProviderIsGoogle(profile);
+     const GURL local_url(default_is_google
+                              ? chrome::ChromeUINewTabPageURLAsGURL()
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index 532ec4748b88583654ef9a79771de9b6ebebdbe5..f8cecb23df7d27e77a162ed109f7b8cdea3ef93e 100644
+index 532ec4748b88583654ef9a79771de9b6ebebdbe5..8c9d5fbe60c33a5d281588083a2bbd4041b6aaab 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
 @@ -69,6 +69,9 @@ const AcceleratorMapping kAcceleratorMap[] = {
@@ -25,15 +41,15 @@ index 532ec4748b88583654ef9a79771de9b6ebebdbe5..f8cecb23df7d27e77a162ed109f7b8cd
      {ui::VKEY_L, ui::EF_PLATFORM_ACCELERATOR, IDC_FOCUS_LOCATION},
 +    // Nexus One: Ctrl+Shift+. shows or hides the sidebar (PRD BR-03).
 +    {ui::VKEY_OEM_PERIOD, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
-+     IDC_TOGGLE_NEXUS_SIDEBAR},
++     IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL},
      {ui::VKEY_O, ui::EF_PLATFORM_ACCELERATOR, IDC_OPEN_FILE},
      {ui::VKEY_P, ui::EF_PLATFORM_ACCELERATOR, IDC_PRINT},
      {ui::VKEY_R, ui::EF_PLATFORM_ACCELERATOR, IDC_RELOAD},
 diff --git a/chrome/browser/ui/actions/chrome_action_id.h b/chrome/browser/ui/actions/chrome_action_id.h
-index 954c2933aaf3037d5ecb4c631976dbc48f498049..0418a4e704b857150aafb5ea5db9ba023bf09791 100644
+index 954c2933aaf3037d5ecb4c631976dbc48f498049..c9ca3dc4964e20ac27f72c903a9fd4b0272c623d 100644
 --- a/chrome/browser/ui/actions/chrome_action_id.h
 +++ b/chrome/browser/ui/actions/chrome_action_id.h
-@@ -509,7 +509,13 @@
+@@ -509,7 +509,14 @@
    E(kActionSidePanelShowSideSearch) \
    E(kActionSidePanelShowMerchantTrust) \
    E(kActionSidePanelShowTabsFromOtherDevices, \
@@ -44,12 +60,13 @@ index 954c2933aaf3037d5ecb4c631976dbc48f498049..0418a4e704b857150aafb5ea5db9ba02
 +  E(kActionSidePanelShowNexusCloud, IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL) \
 +  E(kActionSidePanelShowNexusCollections, \
 +    IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL) \
-+  E(kActionSidePanelShowNexusNotes, IDC_SHOW_NEXUS_NOTES_SIDE_PANEL)
++  E(kActionSidePanelShowNexusNotes, IDC_SHOW_NEXUS_NOTES_SIDE_PANEL) \
++  E(kActionSidePanelShowNexusHistory, IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL)
  
  #define TOOLBAR_PINNABLE_ACTION_IDS \
    E(kActionHome, IDC_HOME) \
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index 73053a0a02b258ea1e21abdc2c4ee30469b54589..c1026bdfecbf17045315f63bd2169e7e4514f824 100644
+index 73053a0a02b258ea1e21abdc2c4ee30469b54589..b16d78557c3fe45200c0ef416c2dbdde322b0b26 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
 @@ -55,8 +55,10 @@
@@ -63,7 +80,7 @@ index 73053a0a02b258ea1e21abdc2c4ee30469b54589..c1026bdfecbf17045315f63bd2169e7e
  #include "ui/base/interaction/element_identifier.h"
  #include "ui/base/interaction/element_tracker.h"
  #if BUILDFLAG(IS_MAC)
-@@ -402,6 +404,34 @@ void BrowserActions::InitializeSidePanelActions() {
+@@ -402,6 +404,40 @@ void BrowserActions::InitializeSidePanelActions() {
                                                          : kReadingListOldIcon,
                        kActionSidePanelShowReadingList, bwi, true)
            .Build());
@@ -95,11 +112,17 @@ index 73053a0a02b258ea1e21abdc2c4ee30469b54589..c1026bdfecbf17045315f63bd2169e7e
 +                      IDS_NEXUS_SIDE_PANEL_NOTES_TITLE, kNotesIcon,
 +                      kActionSidePanelShowNexusNotes, bwi, true)
 +          .Build());
++  root_action_item_->AddChild(
++      SidePanelAction(SidePanelEntryId::kNexusHistory,
++                      IDS_NEXUS_HISTORY_TITLE, IDS_NEXUS_HISTORY_TITLE,
++                      vector_icons::kHistoryIcon,
++                      kActionSidePanelShowNexusHistory, bwi, true)
++          .Build());
    if (TabsFromOtherDevicesSidePanelCoordinator::IsSupported(profile)) {
      root_action_item_->AddChild(
          SidePanelAction(SidePanelEntryId::kTabsFromOtherDevices,
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index e366925102783c4ec00f5ef2366b694b30b9eee9..b355519c53cfa158788dad57c5483d6a951aab6c 100644
+index e366925102783c4ec00f5ef2366b694b30b9eee9..0c617166383f53f0602d66397f0fea10680169c5 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
 @@ -80,6 +80,7 @@
@@ -110,17 +133,14 @@ index e366925102783c4ec00f5ef2366b694b30b9eee9..b355519c53cfa158788dad57c5483d6a
  #include "chrome/browser/ui/singleton_tabs.h"
  #include "chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_manager.h"
  #include "chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_prefs.h"
-@@ -1242,6 +1243,26 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1242,6 +1243,27 @@ void BrowserCommandController::HandleCommandWithDisposition(
        browser_->GetFeatures().side_panel_ui()->Show(
            SidePanelEntryId::kBookmarks, SidePanelOpenTrigger::kAppMenu);
        break;
 +    // Nexus One sidebar (ADR-0026).
-+    case IDC_TOGGLE_NEXUS_SIDEBAR:
-+      nexus::ToggleNexusSidebar(browser_);
-+      break;
++    // Ctrl+Shift+. and the assistant entry toggle the sidebar.
 +    case IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL:
-+      browser_->GetFeatures().side_panel_ui()->Show(
-+          SidePanelEntryId::kNexusAssistant, SidePanelOpenTrigger::kAppMenu);
++      nexus::ToggleNexusSidebar(browser_);
 +      break;
 +    case IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL:
 +      browser_->GetFeatures().side_panel_ui()->Show(
@@ -134,27 +154,31 @@ index e366925102783c4ec00f5ef2366b694b30b9eee9..b355519c53cfa158788dad57c5483d6a
 +      browser_->GetFeatures().side_panel_ui()->Show(
 +          SidePanelEntryId::kNexusNotes, SidePanelOpenTrigger::kAppMenu);
 +      break;
++    case IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL:
++      browser_->GetFeatures().side_panel_ui()->Show(
++          SidePanelEntryId::kNexusHistory, SidePanelOpenTrigger::kAppMenu);
++      break;
      case IDC_SHOW_APP_MENU:
        base::RecordAction(base::UserMetricsAction("Accel_Show_App_Menu"));
        ShowAppMenu(browser_);
-@@ -2017,6 +2038,12 @@ void BrowserCommandController::InitCommandState() {
+@@ -2017,6 +2039,12 @@ void BrowserCommandController::InitCommandState() {
    }
  
    command_updater_->UpdateCommandEnabled(IDC_SHOW_BOOKMARK_SIDE_PANEL, true);
 +  for (int command :
-+       {IDC_TOGGLE_NEXUS_SIDEBAR, IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL,
++       {IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL,
 +        IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL, IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL,
-+        IDC_SHOW_NEXUS_NOTES_SIDE_PANEL}) {
++        IDC_SHOW_NEXUS_NOTES_SIDE_PANEL, IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL}) {
 +    command_updater_->UpdateCommandEnabled(command, true);
 +  }
  
    if (browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
      // Reading list commands.
 diff --git a/chrome/browser/ui/side_panel/side_panel_entry_id.h b/chrome/browser/ui/side_panel/side_panel_entry_id.h
-index 3e9dc27c0b3e393ecef67e31ce2f5a73e1cccab7..421c262191b2743c6f739c281d37c116680129bf 100644
+index 3e9dc27c0b3e393ecef67e31ce2f5a73e1cccab7..872465e31d1903963a56c06518c1b1e631e74cf7 100644
 --- a/chrome/browser/ui/side_panel/side_panel_entry_id.h
 +++ b/chrome/browser/ui/side_panel/side_panel_entry_id.h
-@@ -26,6 +26,12 @@
+@@ -26,6 +26,13 @@
    V(kFeed, kActionSidePanelShowFeed, "Feed")                                  \
    V(kWebView, std::nullopt, "WebView")                                        \
    V(kContextualTasks, kActionSidePanelShowContextualTasks, "ContextualTasks") \
@@ -164,6 +188,7 @@ index 3e9dc27c0b3e393ecef67e31ce2f5a73e1cccab7..421c262191b2743c6f739c281d37c116
 +  V(kNexusCollections, kActionSidePanelShowNexusCollections,                  \
 +    "NexusCollections")                                                       \
 +  V(kNexusNotes, kActionSidePanelShowNexusNotes, "NexusNotes")                \
++  V(kNexusHistory, kActionSidePanelShowNexusHistory, "NexusHistory")          \
    /* Contextual Entries */                                                    \
    V(kSideSearch, kActionSidePanelShowSideSearch, "SideSearch")                \
    V(kLens, kActionSidePanelShowLens, "Lens")                                  \
@@ -212,10 +237,10 @@ index f949b9ea7c142ac6c823333776d7ae0909d2a04f..b5a9e23593c6a5edb54753ebe024cc3e
    map.AddWebUIConfig(std::make_unique<AccessibilityUIConfig>());
    map.AddWebUIConfig(std::make_unique<AutofillInternalsUIConfig>());
 diff --git a/tools/metrics/histograms/metadata/page/histograms.xml b/tools/metrics/histograms/metadata/page/histograms.xml
-index 289c334edaa16827143e891c2abffcb2ed7fb34d..0cb51a93b1546f12de9239888d830b0b20da3ac2 100644
+index 289c334edaa16827143e891c2abffcb2ed7fb34d..e8c3a62dadfc253ff1ccea40aebfa3df8119a6c8 100644
 --- a/tools/metrics/histograms/metadata/page/histograms.xml
 +++ b/tools/metrics/histograms/metadata/page/histograms.xml
-@@ -668,6 +668,10 @@ chromium-metrics-reviews@google.com.
+@@ -668,6 +668,11 @@ chromium-metrics-reviews@google.com.
    <variant name=".LensSidePanelUntrusted"/>
    <variant name=".MakoUntrusted"/>
    <variant name=".NewTabFooter"/>
@@ -223,6 +248,7 @@ index 289c334edaa16827143e891c2abffcb2ed7fb34d..0cb51a93b1546f12de9239888d830b0b
 +  <variant name=".NexusCloud"/>
 +  <variant name=".NexusCollections"/>
 +  <variant name=".NexusNotes"/>
++  <variant name=".NexusHistory"/>
    <variant name=".OmniboxEverywhere"/>
    <variant name=".OmniboxPopup"/>
    <variant name=".PerformanceSidePanel"/>

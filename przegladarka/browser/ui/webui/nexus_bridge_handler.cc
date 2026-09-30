@@ -7,6 +7,8 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/i18n/time_formatting.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/strings/string_util.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/ui/color/nexus_theme_prefs.h"
@@ -69,6 +71,10 @@ void NexusBridgeHandler::RegisterMessages() {
   add("addToCollection", &NexusBridgeHandler::HandleAddToCollection);
   add("removeFromCollection", &NexusBridgeHandler::HandleRemoveFromCollection);
   add("deleteCollection", &NexusBridgeHandler::HandleDeleteCollection);
+  add("topSites", &NexusBridgeHandler::HandleTopSites);
+  add("search", &NexusBridgeHandler::HandleSearch);
+  add("queryHistory", &NexusBridgeHandler::HandleQueryHistory);
+  add("deleteHistoryUrl", &NexusBridgeHandler::HandleDeleteHistoryUrl);
   add("listWorkspaces", &NexusBridgeHandler::HandleListWorkspaces);
   add("saveWorkspace", &NexusBridgeHandler::HandleSaveWorkspace);
   add("openWorkspace", &NexusBridgeHandler::HandleOpenWorkspace);
@@ -232,6 +238,86 @@ void NexusBridgeHandler::HandleDeleteCollection(const base::ListValue& args) {
     Reject(args[0], "not_found", "Collection not found");
     return;
   }
+  Resolve(args[0], base::Value());
+}
+
+void NexusBridgeHandler::HandleTopSites(const base::ListValue& args) {
+  delegate_->TopSites(
+      kMaxTopSites,
+      base::BindOnce(
+          [](base::WeakPtr<NexusBridgeHandler> handler, base::Value callback_id,
+             std::vector<HistoryEntry> entries) {
+            if (!handler) {
+              return;
+            }
+            base::ListValue list;
+            for (const HistoryEntry& entry : entries) {
+              if (list.size() >= kMaxTopSites) {
+                break;
+              }
+              if (!entry.url.SchemeIsHTTPOrHTTPS()) {
+                continue;
+              }
+              list.Append(base::DictValue()
+                              .Set("title", entry.title)
+                              .Set("url", entry.url.spec()));
+            }
+            handler->Resolve(callback_id, base::Value(std::move(list)));
+          },
+          weak_factory_.GetWeakPtr(), args[0].Clone()));
+}
+
+void NexusBridgeHandler::HandleSearch(const base::ListValue& args) {
+  const std::string* text = StringArg(args, 1);
+  std::string trimmed(
+      base::TrimWhitespaceASCII(text ? *text : std::string(), base::TRIM_ALL));
+  if (trimmed.empty() || trimmed.size() > kMaxSearchLength) {
+    Reject(args[0], "invalid_request", "Search text is empty or too long");
+    return;
+  }
+  if (!delegate_->Search(base::UTF8ToUTF16(trimmed))) {
+    Reject(args[0], "unavailable", "No default search engine");
+    return;
+  }
+  Resolve(args[0], base::Value());
+}
+
+void NexusBridgeHandler::HandleQueryHistory(const base::ListValue& args) {
+  const std::string* text = StringArg(args, 1);
+  if (text && text->size() > kMaxHistoryQueryLength) {
+    Reject(args[0], "invalid_request", "Query too long");
+    return;
+  }
+  delegate_->QueryHistory(
+      text ? base::UTF8ToUTF16(*text) : std::u16string(), kMaxHistoryEntries,
+      base::BindOnce(&NexusBridgeHandler::OnHistory,
+                     weak_factory_.GetWeakPtr(), args[0].Clone()));
+}
+
+void NexusBridgeHandler::OnHistory(base::Value callback_id,
+                                   std::vector<HistoryEntry> entries) {
+  base::ListValue list;
+  for (const HistoryEntry& entry : entries) {
+    if (list.size() >= kMaxHistoryEntries) {
+      break;
+    }
+    list.Append(base::DictValue()
+                    .Set("title", entry.title)
+                    .Set("url", entry.url.spec())
+                    .Set("lastVisit",
+                         base::TimeFormatAsIso8601(entry.last_visit)));
+  }
+  Resolve(callback_id, base::Value(std::move(list)));
+}
+
+void NexusBridgeHandler::HandleDeleteHistoryUrl(const base::ListValue& args) {
+  const std::string* url = StringArg(args, 1);
+  const GURL gurl(url ? *url : std::string());
+  if (!gurl.is_valid() || !gurl.SchemeIsHTTPOrHTTPS()) {
+    Reject(args[0], "invalid_request", "Only web addresses can be deleted");
+    return;
+  }
+  delegate_->DeleteHistoryUrl(gurl);
   Resolve(args[0], base::Value());
 }
 

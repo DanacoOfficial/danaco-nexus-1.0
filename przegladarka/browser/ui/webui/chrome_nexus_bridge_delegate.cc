@@ -8,7 +8,17 @@
 #include "base/functional/bind.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/history/history_service_factory.h"
+#include "chrome/browser/history/top_sites_factory.h"
+#include "chrome/browser/search_engines/template_url_service_factory.h"
+#include "components/history/core/browser/top_sites.h"
+#include "components/search_engines/template_url.h"
+#include "components/search_engines/template_url_service.h"
+#include "content/public/browser/page_navigator.h"
 #include "chrome/browser/profiles/profile.h"
+#include "components/history/core/browser/history_service.h"
+#include "components/history/core/browser/history_types.h"
+#include "components/keyed_service/core/service_access_type.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
@@ -136,6 +146,85 @@ CollectionsStore& ChromeNexusBridgeDelegate::Collections() {
 
 PrefService& ChromeNexusBridgeDelegate::Prefs() {
   return *profile_->GetPrefs();
+}
+
+void ChromeNexusBridgeDelegate::QueryHistory(const std::u16string& text,
+                                             size_t max_count,
+                                             HistoryCallback callback) {
+  history::HistoryService* history = HistoryServiceFactory::GetForProfile(
+      profile_, ServiceAccessType::EXPLICIT_ACCESS);
+  if (!history) {
+    std::move(callback).Run({});
+    return;
+  }
+  history::QueryOptions options;
+  options.max_count = static_cast<int>(max_count);
+  options.duplicate_policy = history::QueryOptions::REMOVE_ALL_DUPLICATES;
+  history->QueryHistory(
+      text, options,
+      base::BindOnce(
+          [](HistoryCallback callback, history::QueryResults results) {
+            std::vector<HistoryEntry> entries;
+            for (const history::URLResult& result : results) {
+              entries.push_back({base::UTF16ToUTF8(result.title()),
+                                 result.url(), result.visit_time()});
+            }
+            std::move(callback).Run(std::move(entries));
+          },
+          std::move(callback)),
+      &history_tracker_);
+}
+
+void ChromeNexusBridgeDelegate::DeleteHistoryUrl(const GURL& url) {
+  if (history::HistoryService* history = HistoryServiceFactory::GetForProfile(
+          profile_, ServiceAccessType::EXPLICIT_ACCESS)) {
+    history->DeleteURLs({url});
+  }
+}
+
+void ChromeNexusBridgeDelegate::TopSites(size_t max_count,
+                                         HistoryCallback callback) {
+  scoped_refptr<history::TopSites> top_sites =
+      TopSitesFactory::GetForProfile(profile_);
+  if (!top_sites) {
+    std::move(callback).Run({});
+    return;
+  }
+  top_sites->GetMostVisitedURLs(base::BindOnce(
+      [](size_t max_count, HistoryCallback callback,
+         const history::MostVisitedURLList& urls) {
+        std::vector<HistoryEntry> entries;
+        for (const history::MostVisitedURL& url : urls) {
+          if (entries.size() >= max_count) {
+            break;
+          }
+          entries.push_back({base::UTF16ToUTF8(url.title), url.url, {}});
+        }
+        std::move(callback).Run(std::move(entries));
+      },
+      max_count, std::move(callback)));
+}
+
+bool ChromeNexusBridgeDelegate::Search(const std::u16string& text) {
+  TemplateURLService* service =
+      TemplateURLServiceFactory::GetForProfile(profile_);
+  const TemplateURL* engine =
+      service ? service->GetDefaultSearchProvider() : nullptr;
+  if (!engine) {
+    return false;
+  }
+  const GURL url(engine->url_ref().ReplaceSearchTerms(
+      TemplateURLRef::SearchTermsArgs(text), service->search_terms_data()));
+  if (!url.is_valid()) {
+    return false;
+  }
+  web_ui_->GetWebContents()->OpenURL(
+      content::OpenURLParams(url, content::Referrer(),
+                             WindowOpenDisposition::CURRENT_TAB,
+                             ui::PAGE_TRANSITION_GENERATED,
+                             /*is_renderer_initiated=*/false),
+      /*navigation_handle_callback=*/{});
+  return true;
 }
 
 WorkspacesStore& ChromeNexusBridgeDelegate::Workspaces() {

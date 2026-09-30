@@ -3,8 +3,10 @@ import type {
   BrowserBridge,
   Collection,
   DarkVariant,
+  HistoryEntry,
   PageContent,
   ServiceConfig,
+  TopSite,
   Workspace,
 } from '../src/browser-bridge.js';
 import { setPageBridge } from '../src/page.js';
@@ -73,6 +75,19 @@ export class FakeBridge implements BrowserBridge {
   });
   deleteCollection = vi.fn(async (collectionId: string) => {
     this.collections = this.collections.filter((c) => c.id !== collectionId);
+  });
+  sites: TopSite[] = [];
+  readonly searches: string[] = [];
+  topSites = vi.fn(async () => structuredClone(this.sites));
+  search = vi.fn(async (text: string) => {
+    this.searches.push(text);
+  });
+  history: HistoryEntry[] = [];
+  queryHistory = vi.fn(async (text: string) =>
+    this.history.filter((entry) => !text || `${entry.title} ${entry.url}`.includes(text)),
+  );
+  deleteHistoryUrl = vi.fn(async (url: string) => {
+    this.history = this.history.filter((entry) => entry.url !== url);
   });
   workspaces: Workspace[] = [];
   windowTabs: Workspace['tabs'] = [{ url: 'https://a.example/', title: 'A', pinned: false }];
