@@ -122,6 +122,17 @@ describe("Chmura: podgląd", () => {
     expect(props.naPoprawZNexusem).toBeUndefined();
   });
 
+  it("Esc w edytorze obrazu nie zamyka nakładki (o niezapisane zmiany pyta sam edytor)", async () => {
+    await otworzChmure();
+    fireEvent.click(screen.getByRole("button", { name: /^zdjecie\.png/ }));
+    await screen.findByRole("dialog", { name: "Podgląd: zdjecie.png" });
+    fireEvent.click(screen.getByRole("button", { name: "Edytuj obraz" }));
+    await screen.findByText("Atrapa edytora obrazu");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.getByText("Atrapa edytora obrazu")).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: /Podgląd/ })).toBeNull();
+  });
+
   it("tekst nie ma przycisku edycji obrazu", async () => {
     await otworzChmure();
     fireEvent.click(screen.getByRole("button", { name: /^notatka\.md/ }));
