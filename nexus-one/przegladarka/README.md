@@ -40,7 +40,10 @@ Testy UI (`browser_tests`, `interactive_ui_tests`) kodu Nexus: filtr `--gtest_fi
 każdy test w osobnym procesie pod `xvfb-run -a`. Dostarczanie prefów rodzinnych przez Sync
 (ADR-0033): `sync_integration_tests --gtest_filter='*FamilyPrefsSyncTest*'`.
 
-WebUI (`webui/`, Lit): `pnpm -C webui test` (Vitest w Chromium, axe, pokrycie ≥ 95%). GRIT pakuje
+WebUI (`webui/`, Lit) korzysta ze źródeł sąsiednich repozytoriów (układ obszaru roboczego, jak w CI):
+`../nexus-design-system` (zbudowany: `pnpm install && pnpm build`) i
+`../nexus-copilot/packages/assistant-adapters` — bez nich `pnpm -C webui build` nie rozwiąże importów.
+`pnpm -C webui test` (Vitest w Chromium, axe, pokrycie ≥ 95%). GRIT pakuje
 `webui/dist`, więc po zmianach najpierw `pnpm -C webui build`, potem cel `chrome` (nie tylko
 `browser_tests`) — inaczej binarka ma stare strony.
 
@@ -56,11 +59,13 @@ pnpm -C webui smoke ../chromium/src/out/linux-x64-testing/chrome
 
 ## Adresy usług
 
-Domyślnie produkcyjne (`build/config/nexus_services.gni`). Budowa na lokalny stos:
+Domyślnie produkcyjne (`build/config/nexus_services.gni`). W czasie działania nadpisują je
+przełączniki ADR-0034 (tylko `https://` albo `http://` pętli zwrotnej), np. dla stosu compose:
 
-```gn
-nexus_account_origin = "http://localhost:8080"
-nexus_sync_url = "http://localhost:8081/chrome-sync"
+```bash
+chrome --nexus-account-origin=http://localhost:47300 \
+       --nexus-sync-url=http://localhost:47301/chrome-sync \
+       --nexus-portal-origin=http://localhost:8443 \
+       --nexus-cloud-api=http://localhost:8443/cloud-api \
+       --nexus-assistant-api=http://localhost:8443/assistant-api
 ```
-
-W czasie działania nadpisują je `--gaia-config` i `--sync-url`.
