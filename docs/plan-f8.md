@@ -49,3 +49,14 @@ serwera nie ustawia niczego dla planowania kalendarza; jedyne odniesienie to upr
 `calendarSchedulingSend` odbierane zawieszonym skrzynkom. Następny krok: ustalić w dokumentacji
 Stalwarta 0.16, czy wysyłka iTIP wymaga włączenia (ustawienie serwera lub uprawnienie roli dla
 kont z katalogu OIDC), i dodać je do planu konfiguracji.
+
+Dokumentacja Stalwarta (https://stalw.art/docs/collaboration/scheduling/,
+https://stalw.art/docs/ref/object/calendar-scheduling/): planowanie jest domyślnie włączone
+(obiekt `CalendarScheduling`, uprawnienie per konto). iMIP (e-mail z `.ics`) jest tylko
+wariantem awaryjnym dla odbiorców nieosiągalnych przez CalDAV — gość na tym samym serwerze
+dostaje zaproszenie wewnętrznie, nie jako wiadomość w skrzynce. Samo dodanie do kalendarza gościa
+wymaga domyślnie DMARC nadawcy i nadawcy w książce adresowej gościa (`autoAddInvitations` = false).
+Wniosek: sonda szukała zaproszenia w złym miejscu. Kolejny test: kalendarz / skrzynka planowania
+gościa (`CalendarEvent/query` u gościa, ewentualnie `ParticipantIdentity`), z organizatorem
+dodanym do kontaktów gościa. Zgłoszenie „Unable to use iMIP with JMAP”
+(https://github.com/stalwartlabs/stalwart/discussions/2700) — sprawdzić przy wariancie zewnętrznym.
