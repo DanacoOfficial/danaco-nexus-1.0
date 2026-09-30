@@ -186,6 +186,18 @@ describe('buildPlan', () => {
     });
   });
 
+  it('makes Nexus Accounts the default directory only when asked', () => {
+    expect(() => find('Authentication')).toThrow('no Authentication operation');
+    const input = baseEnvironment();
+    if (!input.oidc) throw new Error('fixture has OIDC');
+    input.oidc = { ...input.oidc, defaultDirectory: true };
+    expect(find('Authentication', parsePlanEnvironment(input))).toEqual({
+      '@type': 'update',
+      object: 'Authentication',
+      value: { directoryId: '#dir-nexus-accounts' },
+    });
+  });
+
   it('disables sub-addressing when requested', () => {
     const input = baseEnvironment();
     input.domains[1] = { name: 'partner.test', subAddressing: false };

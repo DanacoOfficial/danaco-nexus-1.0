@@ -458,6 +458,11 @@ function systemSettingsOperation(env: PlanEnvironment): PlanOperation {
   };
 }
 
+function authenticationOperation(env: PlanEnvironment): PlanOperation | null {
+  if (!env.oidc?.defaultDirectory) return null;
+  return { '@type': 'update', object: 'Authentication', value: { directoryId: '#dir-nexus-accounts' } };
+}
+
 function tracerOperation(env: PlanEnvironment): PlanOperation {
   return {
     '@type': 'reconcile',
@@ -500,6 +505,7 @@ export function buildPlan(env: PlanEnvironment, secret: SecretResolver): PlanOpe
     spamOperation(env),
     accountsOperation(env, secret),
     systemSettingsOperation(env),
+    authenticationOperation(env),
     tracerOperation(env),
   ];
   return operations.filter((operation): operation is PlanOperation => operation !== null);
