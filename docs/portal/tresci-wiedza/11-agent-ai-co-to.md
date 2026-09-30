@@ -20,9 +20,9 @@ rozpoznania tekstu, jak ułożyć kolumny, gdzie wkleić wynik. Poproś o to sa
 arkusz. Różnica nie leży w tym, jak dobrze silnik rozumie polecenie, tylko w tym, czy może coś
 zrobić: otworzyć plik, rozpoznać tekst, policzyć sumy i zapisać wynik.
 
-Dlatego agent ma dostęp do narzędzi. W Danaco Nexus to między innymi rozpoznawanie tekstu ze
-skanów, transkrypcja nagrań, tłumaczenie dokumentów z zachowaniem układu, obróbka zdjęć i budowa
-stron – pełny wykaz jest w [katalogu narzędzi](/portal/narzedzia).
+Dlatego agent ma dostęp do narzędzi. Nexus potrafi między innymi rozpoznać tekst ze
+skanów, spisać nagrania, przetłumaczyć dokument z zachowaniem układu, poprawić zdjęcie i zbudować
+stronę – pełny wykaz jest w [katalogu narzędzi](/portal/narzedzia).
 
 ## Jak agent pracuje nad zadaniem
 

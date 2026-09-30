@@ -30,7 +30,7 @@ wychodzi poza serwer.
 2. Agent ustala kroki, a zadania wymagające Twojej zgody (na przykład wysłanie wiadomości)
    czekają na zatwierdzenie – zasady opisuje materiał
    [„Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie”](/portal/wiedza/zakres-pracy).
-3. Praca liczy się na serwerze, więc trwa dalej, gdy zamkniesz okno.
+3. Praca liczy się na serwerze, więc trwa także po zamknięciu okna.
 4. Wynik trafia do Twoich plików jako gotowy do pobrania DOCX, XLSX, PDF albo obraz.
 
 ## Co wychodzi poza serwer
