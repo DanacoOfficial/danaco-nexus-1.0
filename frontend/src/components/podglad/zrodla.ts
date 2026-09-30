@@ -343,7 +343,7 @@ function adapterZAdresow(opcje: {
   };
 }
 
-/** Pliki rozmów: `kontekst` = id pliku. Zapis: `PUT /api/files/{id}/tresc` (JSON `{tresc}`, If-Match). */
+/** Pliki rozmów: `kontekst` = id pliku. Zapis: `PUT /api/files/{id}/tresc` (surowe bajty pliku, If-Match). */
 function adapterPlikowRozmow(id: string): AdapterZrodla {
   const baza = `/api/files/${koduj(id)}`;
   return adapterZAdresow({
@@ -355,8 +355,8 @@ function adapterPlikowRozmow(id: string): AdapterZrodla {
         `${baza}/tresc`,
         {
           method: "PUT",
-          headers: { "Content-Type": "application/json", "If-Match": sha256 },
-          body: JSON.stringify({ tresc }),
+          headers: { "Content-Type": "application/octet-stream", "If-Match": sha256 },
+          body: bajty as BodyInit,
           signal: sygnal,
         },
         bajty,
