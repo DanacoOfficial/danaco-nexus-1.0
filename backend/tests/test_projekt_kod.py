@@ -914,3 +914,44 @@ def test_tworzenie_drzew_rownolegle(client: TestClient, settings: Settings) -> N
         wyniki = list(pula.map(lambda i: _sesja(client, "drzewo", f"S{i}").status_code, range(4)))
     assert wyniki == [201] * 4
     assert len({s["drzewo"] for s in client.get(f"/api/kod/projekty/{PROJEKT}/rozmowy").json()}) == 4
+
+
+# --- pobieranie plików i archiwum ZIP (przeglądarka plików Kodu) ----------------------------------
+
+
+def test_pobranie_pliku_i_archiwum_zip_omijaja_git_dowiazania_i_katalog_poza_projektem(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    import io
+    import zipfile
+
+    katalog = z_projektem(client, settings)
+    (katalog / "src").mkdir()
+    (katalog / "src/app.py").write_text("print('Zażółć')\n", encoding="utf-8")
+    (katalog / ".nexus-sesje").mkdir()
+    (katalog / ".nexus-sesje/wewnetrzny.txt").write_text("sesja", encoding="utf-8")
+    poza = katalog.parent / "poza.txt"
+    poza.write_text("tajne", encoding="utf-8")
+    (katalog / "link.txt").symlink_to(poza)
+    baza = f"/api/kod/projekty/{PROJEKT}"
+
+    plik = client.get(f"{baza}/pobierz", params={"sciezka": "src/app.py"})
+    assert plik.status_code == 200 and plik.content == "print('Zażółć')\n".encode()
+    assert "app.py" in plik.headers["content-disposition"]
+    assert client.get(f"{baza}/pobierz", params={"sciezka": "src"}).status_code == 404
+    assert client.get(f"{baza}/pobierz", params={"sciezka": "brak.txt"}).status_code == 404
+    for sciezka in ("../poza.txt", "/etc/passwd", "a/../../poza.txt", "link.txt"):
+        assert client.get(f"{baza}/pobierz", params={"sciezka": sciezka}).status_code in (400, 404), sciezka
+
+    archiwum = client.get(f"{baza}/zip")
+    assert archiwum.status_code == 200 and archiwum.headers["content-type"] == "application/zip"
+    nazwy = zipfile.ZipFile(io.BytesIO(archiwum.content)).namelist()
+    assert f"{PROJEKT}/src/app.py" in nazwy
+    zabronione = ("/.git/", ".nexus-sesje", "link.txt")
+    assert not any(fragment in nazwa for nazwa in nazwy for fragment in zabronione)
+
+    z_historia = client.get(f"{baza}/zip", params={"git": 1})
+    nazwy_z_git = zipfile.ZipFile(io.BytesIO(z_historia.content)).namelist()
+    assert any("/.git/" in nazwa for nazwa in nazwy_z_git)
+    assert not any(".nexus-sesje" in nazwa for nazwa in nazwy_z_git)
