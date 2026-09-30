@@ -12,7 +12,7 @@ import { SCIEZKA, type Screen } from "./shell/route";
 
 const WITRYNA = "Danaco Nexus";
 const OBRAZ = "/og.png";
-const OBRAZ_OPIS = "Znak Danaco Nexus i hasło „Powiedz, co zrobić. Odbierz gotowe.”";
+const OBRAZ_OPIS = "Znak Danaco Nexus i napis „Your Personal AI Workspace”";
 const TYTUL_APLIKACJI = WITRYNA;
 const ZNACZNIK = "data-seo-ekran";
 

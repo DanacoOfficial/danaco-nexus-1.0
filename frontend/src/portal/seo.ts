@@ -30,7 +30,7 @@ export interface DanePozycjonowania {
 const ZNACZNIK = "data-portal-seo";
 const NAZWA_WITRYNY = "Danaco Nexus";
 const OBRAZ_DOMYSLNY = "/og.png";
-const OBRAZ_OPIS_DOMYSLNY = "Znak Danaco Nexus i hasło „Powiedz, co zrobić. Odbierz gotowe.”";
+const OBRAZ_OPIS_DOMYSLNY = "Znak Danaco Nexus i napis „Your Personal AI Workspace”";
 const ROBOTY_INDEKSUJ = "index, follow, max-image-preview:large";
 
 /**
