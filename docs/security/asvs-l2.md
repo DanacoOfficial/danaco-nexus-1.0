@@ -26,4 +26,10 @@ wymagań rozdziału nie ma jeszcze dowodu; lista braków pod tabelą.
 ## Braki do domknięcia
 - CSP nagłówkiem dla portali serwowanych przez bramę (dziś tylko API i strony WebUI).
 - Klucze produkcyjne CUP i podpisu kodu (BLOCKERS B-04, B-05).
-- Wynik skanu ZAP portali (w toku) i CodeQL (job CI).
+- ZAP baseline bramy portali (`localhost:8443`, po nagłówkach): 0 FAIL, 5 WARN (62 PASS) —
+  `style-src 'unsafe-inline'` (style inline komponentów Lit/Design Systemu), brak COEP
+  (portale ładują obrazy `blob:`/`data:`; COEP `require-corp` nie jest potrzebny bez
+  `SharedArrayBuffer`), informacyjne „Modern Web Application”, „Storable but Non-Cacheable”
+(zamierzone `Cache-Control: no-cache` dla `index.html`) i „Suspicious Comments” (jedno słowo-klucz w
+zminifikowanej paczce portalu Account, `assets/index-*.js`). Przed nagłówkami: 8 WARN.
+- CodeQL: job CI, nie uruchomiony lokalnie.
