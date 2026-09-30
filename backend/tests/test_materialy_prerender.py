@@ -140,12 +140,33 @@ def test_przekroczenie_limitu_przerywa_skrypt(ustawienia: Settings, tmp_path: Pa
 def test_brak_srodowiska_to_ostrzezenie_bez_bledu(
     ustawienia: Settings, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture, tmp_path: Path
 ) -> None:
-    monkeypatch.setattr(prerender, "KATALOGI_FRONTENDU", (tmp_path / "brak",))
+    monkeypatch.setattr(prerender, "_KORZEN_KODU", tmp_path / "brak")
     with caplog.at_level("WARNING"):
         wynik = asyncio.run(prerender.uruchom(ustawienia, "http://x"))
     assert wynik.pominiety and not wynik.ok
     assert "brak środowiska prerenderu" in wynik.komunikat
     assert "Prerender pominięty" in caplog.text
+
+
+def test_srodowisko_wynika_z_static_dir_a_nie_z_polozenia_modulu(
+    ustawienia: Settings, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Polecenie administracyjne działa z ``site-packages`` wydania: ``__file__`` nie wskazuje wydania."""
+    monkeypatch.setattr(prerender, "_KORZEN_KODU", tmp_path / "site-packages" / "daleko")
+    wydanie = tmp_path / "wydanie"
+    frontend = wydanie / "zrodla" / "frontend"
+    (frontend / "scripts").mkdir(parents=True)
+    (frontend / "scripts" / "prerender.ts").write_text("", encoding="utf-8")
+    (frontend / "dist-ssr").mkdir()
+    (frontend / "dist-ssr" / "entry-server.js").write_text("", encoding="utf-8")
+    (frontend / "node_modules" / "jsdom").mkdir(parents=True)
+    (wydanie / "frontend" / "dist").mkdir(parents=True)
+
+    kandydaci = prerender.katalogi_frontendu(wydanie / "frontend" / "dist")
+
+    assert kandydaci[0] == frontend
+    assert prerender._frontend(kandydaci) == frontend
+    assert prerender._frontend(prerender.katalogi_frontendu(ustawienia.static_dir)) is None
 
 
 def test_brak_node_to_ostrzezenie(ustawienia: Settings, monkeypatch: pytest.MonkeyPatch) -> None:

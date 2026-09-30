@@ -13,7 +13,8 @@ dla wydania, z którego powstały. Katalog niesie odcisk powłoki (``index.html`
 po wydaniu z inną powłoką jest pomijany, a najbliższy prerender czyści go i zapisuje od nowa.
 
 Środowisko prerenderu (Node, ``dist-ssr``, ``node_modules``) leży obok źródeł wydania
-(``zrodla/frontend``) albo w drzewie roboczym (``frontend``). Bez któregoś elementu prerender
+(``zrodla/frontend``) albo w drzewie roboczym (``frontend``); korzeń wynika z ``static_dir``.
+Bez któregoś elementu prerender
 jest pomijany z ostrzeżeniem w dzienniku — publikacja materiału nigdy się przez to nie psuje.
 """
 
@@ -44,8 +45,21 @@ LIMIT_ADRESU_S = 180.0
 BAZA_DOMYSLNA = "http://127.0.0.1:8930"
 ZMIENNA_BAZY = "NEXUS_PRERENDER_BAZA"
 
-_KORZEN = Path(__file__).resolve().parents[3]
-KATALOGI_FRONTENDU = (_KORZEN / "zrodla" / "frontend", _KORZEN / "frontend")
+_KORZEN_KODU = Path(__file__).resolve().parents[3]
+
+
+def katalogi_frontendu(static: Path) -> tuple[Path, ...]:
+    """Miejsca, w których może leżeć środowisko prerenderu, od najbardziej prawdopodobnego.
+
+    Korzeń wydania (albo repozytorium) wynika z ``static_dir`` (``<korzeń>/frontend/dist``), a nie
+    z położenia tego pliku: polecenie administracyjne uruchamia ``nexus`` z ``site-packages`` wydania,
+    gdzie ``__file__`` nie leży obok ``zrodla``.
+    """
+    korzenie = (static.resolve().parent.parent, _KORZEN_KODU)
+    return tuple(
+        dict.fromkeys(k / podkatalog for k in korzenie for podkatalog in ("zrodla/frontend", "frontend"))
+    )
+
 
 #: Sekcja adresu portalu dla rodzaju treści (odwrotność ``znaczniki.SEKCJE_TRESCI``).
 SEKCJA_RODZAJU = {"blog": "blog", "wiedza": "wiedza", "dokumentacja": "dokumentacja", "strona": "s"}
@@ -193,11 +207,12 @@ async def uruchom(
         node = _node()
         if node is None:
             return _pominiety("brak Node (NEXUS_NODE, PATH ani /danaco/programy/kod/node)")
-        frontend = _frontend(KATALOGI_FRONTENDU)
+        kandydaci = katalogi_frontendu(static)
+        frontend = _frontend(kandydaci)
         if frontend is None:
             return _pominiety(
                 "brak środowiska prerenderu (scripts/prerender.ts, dist-ssr, node_modules/jsdom) "
-                "w " + ", ".join(str(katalog) for katalog in KATALOGI_FRONTENDU)
+                "w " + ", ".join(str(katalog) for katalog in kandydaci)
             )
         polecenie = polecenie_prerenderu(node, frontend, static, wyjscie, baza, sciezki)
         cwd: Path | None = frontend
