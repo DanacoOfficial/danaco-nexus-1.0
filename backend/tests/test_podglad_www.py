@@ -96,3 +96,15 @@ def test_wlasne_skrypty_dostaja_crossorigin_by_zachowac_numery_wierszy() -> None
     assert '<script data-src="a.js" src="https://cdn.example/b.js"></script>' in strony_api._z_narzedziami(
         '<script data-src="a.js" src="https://cdn.example/b.js"></script>'
     )
+
+
+def test_skrypt_narzedzi_podgladu_bez_pamieci_podrecznej(settings: Settings) -> None:
+    """Skrypt inspekcji nie ma skrótu w nazwie, więc przeglądarka musi go sprawdzać przy każdym użyciu."""
+    katalog = settings.static_dir / "podglad"
+    katalog.mkdir(parents=True)
+    (settings.static_dir / "index.html").write_text("<!doctype html><title>Nexus</title>", encoding="utf-8")
+    (katalog / "narzedzia.js").write_text("void 0;", encoding="utf-8")
+    with TestClient(create_app(settings)) as client:
+        odpowiedz = client.get("/podglad/narzedzia.js")
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.headers["cache-control"] == "no-cache"
