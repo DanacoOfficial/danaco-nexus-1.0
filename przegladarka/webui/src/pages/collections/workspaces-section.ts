@@ -66,7 +66,7 @@ export class NexusWorkspacesSection extends LitElement {
     return this.attempt(() => this.bridge.openWorkspace(workspace.id));
   }
 
-  remove(workspace: Workspace) {
+  deleteWorkspace(workspace: Workspace) {
     return this.attempt(async () => {
       await this.bridge.deleteWorkspace(workspace.id);
       this.workspaces = (this.workspaces ?? []).filter((w) => w.id !== workspace.id);
@@ -111,7 +111,7 @@ export class NexusWorkspacesSection extends LitElement {
                         size="sm"
                         variant="ghost"
                         aria-label="${t('delete')}: ${workspace.name}"
-                        @click=${() => void this.remove(workspace)}
+                        @click=${() => void this.deleteWorkspace(workspace)}
                         >${t('delete')}</nx-button
                       >
                     </li>`,

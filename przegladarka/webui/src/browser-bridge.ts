@@ -68,7 +68,7 @@ export interface DownloadEntry {
   size: number;
 }
 
-export type Audience ='assistant' | 'cloud';
+export type Audience = 'assistant' | 'cloud';
 
 export type DarkVariant = 'dark' | 'amoled' | 'midnight';
 
