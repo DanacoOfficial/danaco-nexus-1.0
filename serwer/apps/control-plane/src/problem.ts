@@ -1,0 +1,112 @@
+import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger } from '@nestjs/common';
+import { StalwartError } from '@nexus-mail/stalwart-client';
+import type { Response } from 'express';
+import { ZodError } from 'zod';
+
+const PROBLEM_BASE = 'https://docs.danaco-nexus.pl/nexus-mail/problems/';
+
+/** RFC 9457 problem type raised by domain logic; `type` is a stable slug documented for clients. */
+export class DomainProblem extends Error {
+  constructor(
+    readonly status: number,
+    readonly type: string,
+    readonly title: string,
+    readonly detail?: string,
+    readonly extensions: Record<string, unknown> = {},
+  ) {
+    super(detail ?? title);
+    this.name = 'DomainProblem';
+  }
+}
+
+export interface ProblemDocument {
+  type: string;
+  title: string;
+  status: number;
+  detail?: string;
+  instance?: string;
+  [extension: string]: unknown;
+}
+
+const STATUS_TITLES: Record<number, string> = {
+  400: 'Bad Request',
+  401: 'Unauthorized',
+  403: 'Forbidden',
+  404: 'Not Found',
+  409: 'Conflict',
+  422: 'Unprocessable Content',
+  502: 'Bad Gateway',
+  503: 'Service Unavailable',
+};
+
+function titleFor(status: number): string {
+  return STATUS_TITLES[status] ?? 'Internal Server Error';
+}
+
+/** Class of a thrown value for logs; the message is never logged because it may contain personal data. */
+export function errorName(error: unknown): string {
+  return error instanceof Error ? error.name : typeof error;
+}
+
+export function toProblem(error: unknown, instance: string): ProblemDocument {
+  if (error instanceof DomainProblem) {
+    const document: ProblemDocument = {
+      ...error.extensions,
+      type: PROBLEM_BASE + error.type,
+      title: error.title,
+      status: error.status,
+      instance,
+    };
+    if (error.detail !== undefined) document.detail = error.detail;
+    return document;
+  }
+  if (error instanceof ZodError) {
+    return {
+      type: `${PROBLEM_BASE}validation`,
+      title: 'Request validation failed',
+      status: 400,
+      instance,
+      errors: error.issues.map((issue) => ({ pointer: `/${issue.path.join('/')}`, detail: issue.message })),
+    };
+  }
+  if (error instanceof StalwartError) {
+    // Only object-level outcomes are the caller's concern; rejected control-plane credentials,
+    // transport and protocol failures all mean the upstream cannot serve the request.
+    const status = [404, 409, 422].includes(error.status) ? error.status : 502;
+    return {
+      type: `${PROBLEM_BASE}mail-server/${error.type}`,
+      title: status === 502 ? 'Mail server unavailable' : titleFor(status),
+      status,
+      instance,
+      detail: status === 502 ? 'The mail server did not complete the request.' : error.message,
+    };
+  }
+  if (error instanceof HttpException) {
+    const status = error.getStatus();
+    return { type: 'about:blank', title: titleFor(status), status, instance };
+  }
+  return { type: 'about:blank', title: titleFor(500), status: 500, instance };
+}
+
+@Catch()
+export class ProblemDetailsFilter implements ExceptionFilter {
+  private readonly logger = new Logger('ProblemDetails');
+
+  catch(error: unknown, host: ArgumentsHost): void {
+    const http = host.switchToHttp();
+    const request = http.getRequest<{ path: string; method: string }>();
+    const response = http.getResponse<Response>();
+    const problem = toProblem(error, request.path);
+    if (problem.status >= 500) {
+      // Only the error class and route are logged: messages may echo addresses or other personal data.
+      this.logger.error({
+        event: 'request.failed',
+        method: request.method,
+        route: request.path,
+        status: problem.status,
+        error: errorName(error),
+      });
+    }
+    response.status(problem.status).type('application/problem+json').json(problem);
+  }
+}

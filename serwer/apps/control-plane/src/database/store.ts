@@ -1,0 +1,358 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { CLOCK, type Clock } from '../tokens.js';
+import { SQL_POOL, type SqlPool } from './database.js';
+
+export type DomainKind = 'system' | 'customer';
+export type DkimStage = 'pending' | 'active' | 'retiring' | 'retired';
+export type DkimAlgorithm = 'rsa-sha256' | 'ed25519-sha256';
+export type MailboxKind = 'user' | 'shared';
+
+export interface DomainRow {
+  name: string;
+  organizationId: string | null;
+  kind: DomainKind;
+  ownershipToken: string;
+  verifiedAt: Date | null;
+}
+
+export interface DkimKeyRow {
+  id: string;
+  domain: string;
+  selector: string;
+  algorithm: DkimAlgorithm;
+  stage: DkimStage;
+  publicKeyPem: string;
+  stageChangedAt: Date;
+}
+
+export interface MailboxRow {
+  id: string;
+  address: string;
+  domain: string;
+  kind: MailboxKind;
+  ownerSubject: string | null;
+  legalHold: boolean;
+  probationUntil: Date | null;
+}
+
+export interface AuditEntry {
+  actor: string;
+  action: string;
+  target: string;
+  details?: Record<string, unknown>;
+}
+
+export interface TraceEvent {
+  at: Date;
+  event: string;
+  queueId: string | null;
+  messageId: string | null;
+  sender: string | null;
+  recipient: string | null;
+  remoteHost: string | null;
+  status: string | null;
+  details: Record<string, unknown>;
+}
+
+export interface TraceQuery {
+  messageId?: string;
+  address?: string;
+  from: Date;
+  to: Date;
+  limit: number;
+}
+
+const asDate = (value: unknown): Date => (value instanceof Date ? value : new Date(String(value)));
+
+/** SQL access for the control plane. Every method is a single statement, so none needs a transaction. */
+@Injectable()
+export class ControlPlaneStore {
+  constructor(
+    @Inject(SQL_POOL) private readonly db: SqlPool,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
+
+  // Audit
+
+  async audit(entry: AuditEntry): Promise<void> {
+    await this.db.query(
+      'INSERT INTO audit_log (at, actor, action, target, details) VALUES ($1, $2, $3, $4, $5)',
+      [this.clock(), entry.actor, entry.action, entry.target, JSON.stringify(entry.details ?? {})],
+    );
+  }
+
+  async auditLog(
+    limit: number,
+    before?: number,
+  ): Promise<(AuditEntry & { id: number; at: Date; details: Record<string, unknown> })[]> {
+    const { rows } = await this.db.query<{
+      id: string | number;
+      at: Date;
+      actor: string;
+      action: string;
+      target: string;
+      details: Record<string, unknown>;
+    }>(
+      `SELECT id, at, actor, action, target, details FROM audit_log
+       WHERE ($1::bigint IS NULL OR id < $1) ORDER BY id DESC LIMIT $2`,
+      [before ?? null, limit],
+    );
+    return rows.map((row) => ({ ...row, id: Number(row.id), at: asDate(row.at) }));
+  }
+
+  // Domains
+
+  async insertDomain(domain: DomainRow): Promise<void> {
+    await this.db.query(
+      'INSERT INTO domains (name, organization_id, kind, ownership_token, verified_at) VALUES ($1, $2, $3, $4, $5)',
+      [domain.name, domain.organizationId, domain.kind, domain.ownershipToken, domain.verifiedAt],
+    );
+  }
+
+  private async selectDomains(where: string, values: readonly unknown[]): Promise<DomainRow[]> {
+    const { rows } = await this.db.query<{
+      name: string;
+      organization_id: string | null;
+      kind: DomainKind;
+      ownership_token: string;
+      verified_at: Date | null;
+    }>(
+      `SELECT name, organization_id, kind, ownership_token, verified_at FROM domains ${where} ORDER BY name`,
+      values,
+    );
+    return rows.map((row) => ({
+      name: row.name,
+      organizationId: row.organization_id,
+      kind: row.kind,
+      ownershipToken: row.ownership_token,
+      verifiedAt: row.verified_at === null ? null : asDate(row.verified_at),
+    }));
+  }
+
+  async domain(name: string): Promise<DomainRow | null> {
+    return (await this.selectDomains('WHERE name = $1', [name]))[0] ?? null;
+  }
+
+  async domains(): Promise<DomainRow[]> {
+    return this.selectDomains('', []);
+  }
+
+  async markDomainVerified(name: string, at: Date): Promise<void> {
+    await this.db.query('UPDATE domains SET verified_at = $2 WHERE name = $1', [name, at]);
+  }
+
+  async deleteDomain(name: string): Promise<void> {
+    await this.db.query('DELETE FROM domains WHERE name = $1', [name]);
+  }
+
+  // DKIM
+
+  async insertDkimKey(key: Omit<DkimKeyRow, 'stageChangedAt'>): Promise<void> {
+    await this.db.query(
+      'INSERT INTO dkim_keys (id, domain, selector, algorithm, stage, public_key_pem) VALUES ($1, $2, $3, $4, $5, $6)',
+      [key.id, key.domain, key.selector, key.algorithm, key.stage, key.publicKeyPem],
+    );
+  }
+
+  async dkimKeys(domain: string): Promise<DkimKeyRow[]> {
+    const { rows } = await this.db.query<{
+      id: string;
+      domain: string;
+      selector: string;
+      algorithm: DkimAlgorithm;
+      stage: DkimStage;
+      public_key_pem: string;
+      stage_changed_at: Date;
+    }>(
+      `SELECT id, domain, selector, algorithm, stage, public_key_pem, stage_changed_at
+       FROM dkim_keys WHERE domain = $1 ORDER BY created_at, selector`,
+      [domain],
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      domain: row.domain,
+      selector: row.selector,
+      algorithm: row.algorithm,
+      stage: row.stage,
+      publicKeyPem: row.public_key_pem,
+      stageChangedAt: asDate(row.stage_changed_at),
+    }));
+  }
+
+  async setDkimStage(id: string, stage: DkimStage, at: Date): Promise<void> {
+    await this.db.query('UPDATE dkim_keys SET stage = $2, stage_changed_at = $3 WHERE id = $1', [
+      id,
+      stage,
+      at,
+    ]);
+  }
+
+  async deleteDkimKey(id: string): Promise<void> {
+    await this.db.query('DELETE FROM dkim_keys WHERE id = $1', [id]);
+  }
+
+  // Mailboxes
+
+  async insertMailbox(mailbox: MailboxRow): Promise<void> {
+    await this.db.query(
+      `INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold, probation_until)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        mailbox.id,
+        mailbox.address,
+        mailbox.domain,
+        mailbox.kind,
+        mailbox.ownerSubject,
+        mailbox.legalHold,
+        mailbox.probationUntil,
+      ],
+    );
+  }
+
+  private static mailboxRow(row: {
+    id: string;
+    address: string;
+    domain: string;
+    kind: MailboxKind;
+    owner_subject: string | null;
+    legal_hold: boolean;
+    probation_until: Date | null;
+  }): MailboxRow {
+    return {
+      id: row.id,
+      address: row.address,
+      domain: row.domain,
+      kind: row.kind,
+      ownerSubject: row.owner_subject,
+      legalHold: row.legal_hold,
+      probationUntil: row.probation_until === null ? null : asDate(row.probation_until),
+    };
+  }
+
+  async mailbox(id: string): Promise<MailboxRow | null> {
+    const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
+      'SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until FROM mailboxes WHERE id = $1',
+      [id],
+    );
+    return rows[0] ? ControlPlaneStore.mailboxRow(rows[0]) : null;
+  }
+
+  async mailboxesOf(ownerSubject: string): Promise<MailboxRow[]> {
+    const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
+      `SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until
+       FROM mailboxes WHERE owner_subject = $1 ORDER BY address`,
+      [ownerSubject],
+    );
+    return rows.map((row) => ControlPlaneStore.mailboxRow(row));
+  }
+
+  async countMailboxes(domain: string): Promise<number> {
+    const { rows } = await this.db.query<{ count: string | number }>(
+      'SELECT count(*) AS count FROM mailboxes WHERE domain = $1',
+      [domain],
+    );
+    return rows.reduce((total, row) => total + Number(row.count), 0);
+  }
+
+  async setLegalHold(id: string, legalHold: boolean): Promise<void> {
+    await this.db.query('UPDATE mailboxes SET legal_hold = $2 WHERE id = $1', [id, legalHold]);
+  }
+
+  /** Mailboxes whose probation ended; the caller removes them from the throttle list. */
+  async endedProbations(now: Date): Promise<MailboxRow[]> {
+    const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
+      `SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until
+       FROM mailboxes WHERE probation_until IS NOT NULL AND probation_until <= $1`,
+      [now],
+    );
+    return rows.map((row) => ControlPlaneStore.mailboxRow(row));
+  }
+
+  async clearProbation(id: string): Promise<void> {
+    await this.db.query('UPDATE mailboxes SET probation_until = NULL WHERE id = $1', [id]);
+  }
+
+  async deleteMailbox(id: string): Promise<void> {
+    await this.db.query('DELETE FROM mailboxes WHERE id = $1', [id]);
+  }
+
+  // Address reservation
+
+  async releaseAddress(address: string, reusableAfter: Date): Promise<void> {
+    await this.db.query(
+      `INSERT INTO released_addresses (address, reusable_after) VALUES ($1, $2)
+       ON CONFLICT (address) DO UPDATE SET reusable_after = EXCLUDED.reusable_after`,
+      [address, reusableAfter],
+    );
+  }
+
+  /** True when the address belongs to a mailbox or is still inside its post-deletion grace period. */
+  async isAddressTaken(address: string, now: Date): Promise<boolean> {
+    const { rows } = await this.db.query<{ taken: number | string }>(
+      `SELECT (SELECT count(*) FROM mailboxes WHERE address = $1)
+            + (SELECT count(*) FROM released_addresses WHERE address = $1 AND reusable_after > $2) AS taken`,
+      [address, now],
+    );
+    return rows.some((row) => Number(row.taken) > 0);
+  }
+
+  // Message trace
+
+  async insertTrace(events: readonly TraceEvent[]): Promise<void> {
+    for (const event of events) {
+      await this.db.query(
+        `INSERT INTO message_trace (at, event, queue_id, message_id, sender, recipient, remote_host, status, details)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [
+          event.at,
+          event.event,
+          event.queueId,
+          event.messageId,
+          event.sender,
+          event.recipient,
+          event.remoteHost,
+          event.status,
+          JSON.stringify(event.details),
+        ],
+      );
+    }
+  }
+
+  async trace(query: TraceQuery): Promise<TraceEvent[]> {
+    const { rows } = await this.db.query<{
+      at: Date;
+      event: string;
+      queue_id: string | null;
+      message_id: string | null;
+      sender: string | null;
+      recipient: string | null;
+      remote_host: string | null;
+      status: string | null;
+      details: Record<string, unknown>;
+    }>(
+      `SELECT at, event, queue_id, message_id, sender, recipient, remote_host, status, details
+       FROM message_trace
+       WHERE at >= $1 AND at < $2
+         AND ($3::text IS NULL OR message_id = $3)
+         AND ($4::text IS NULL OR sender = $4 OR recipient = $4)
+       ORDER BY at DESC, id DESC LIMIT $5`,
+      [query.from, query.to, query.messageId ?? null, query.address ?? null, query.limit],
+    );
+    return rows.map((row) => ({
+      at: asDate(row.at),
+      event: row.event,
+      queueId: row.queue_id,
+      messageId: row.message_id,
+      sender: row.sender,
+      recipient: row.recipient,
+      remoteHost: row.remote_host,
+      status: row.status,
+      details: row.details,
+    }));
+  }
+
+  async purgeTrace(olderThan: Date): Promise<number> {
+    const result = await this.db.query('DELETE FROM message_trace WHERE at < $1', [olderThan]);
+    return Number(result.rowCount);
+  }
+}

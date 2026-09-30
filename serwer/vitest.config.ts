@@ -28,7 +28,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**/*.ts', 'apps/*/src/**/*.ts'],
-      exclude: ['**/*.test.ts', '**/index.ts', 'apps/*/src/main.ts'],
+      exclude: [
+        '**/*.test.ts',
+        '**/index.ts',
+        'apps/*/src/main.ts',
+        'apps/*/src/openapi-export.ts',
+        '**/test-support/**',
+      ],
       thresholds: { lines: 95, branches: 95, functions: 95, statements: 95 },
       reporter: ['text-summary', 'lcov', 'json-summary'],
     },
