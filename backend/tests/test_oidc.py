@@ -248,7 +248,12 @@ def test_pkce_zly_i_brakujacy_weryfikator_spalaja_kod(client: TestClient) -> Non
     _, _, zapytanie = _authorize(client)
     brak = client.post(
         "/oauth/token",
-        data={"grant_type": "authorization_code", "code": zapytanie["code"], "redirect_uri": POWROT, "client_id": DESKTOP},
+        data={
+            "grant_type": "authorization_code",
+            "code": zapytanie["code"],
+            "redirect_uri": POWROT,
+            "client_id": DESKTOP,
+        },
     )
     assert brak.status_code == 400 and brak.json()["error"] == "invalid_request"
     zly = _wymien(client, zapytanie["code"], _pkce()[0])
@@ -450,7 +455,9 @@ def test_end_session_konczy_rodzine_i_sesje(client: TestClient) -> None:
     assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
     assert client.get("/api/auth/me").status_code == 401
     obcy_powrot = client.get(
-        "/oauth/end-session", params={"post_logout_redirect_uri": "https://zly.example/"}, follow_redirects=False
+        "/oauth/end-session",
+        params={"post_logout_redirect_uri": "https://zly.example/"},
+        follow_redirects=False,
     )
     assert obcy_powrot.status_code == 200 and "Wylogowano" in obcy_powrot.text
     zly = client.get("/oauth/end-session", params={"id_token_hint": "eyJ.zly.x"})
