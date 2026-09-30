@@ -186,14 +186,20 @@ async def download(
         # Pobrany wynik pracy to krok aktywacji w lejku (plan lejka S17). Zapis jest jednorazowy
         # na konto i nie może zatrzymać pobrania — błąd trafia tylko do dziennika.
         await zapisz_zdarzenie(request.app.state.database, owner, "plik_wynikowy_pobrany")
+    headers = {
+        "Content-Disposition": _content_disposition(record.name, show_inline),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, max-age=3600",
+    }
+    if show_inline:
+        # Podgląd PDF i TXT w ramce okna podglądu (ta sama domena) – jak w cloud.py; bez
+        # ``inline`` zostaje globalny zakaz osadzania (DENY).
+        headers["X-Frame-Options"] = "SAMEORIGIN"
+        headers["Content-Security-Policy"] = "frame-ancestors 'self'"
     return FileResponse(
         path,
         media_type=typ if show_inline else "application/octet-stream",
-        headers={
-            "Content-Disposition": _content_disposition(record.name, show_inline),
-            "X-Content-Type-Options": "nosniff",
-            "Cache-Control": "private, max-age=3600",
-        },
+        headers=headers,
     )
 
 
