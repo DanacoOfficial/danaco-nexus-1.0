@@ -51,7 +51,13 @@ export default tseslint.config(
   },
   // Playwright specs run outside the TypeScript projects of the workspace (their own runner).
   {
-    files: ['**/*.mjs', 'tests/e2e/**/*.ts', 'playwright.config.ts'],
+    files: [
+      '**/*.mjs',
+      'tests/e2e/**/*.ts',
+      'tests/perf/**/*.ts',
+      'playwright.config.ts',
+      'playwright.perf.config.ts',
+    ],
     ...tseslint.configs.disableTypeChecked,
   },
   // The service worker is served as is (plain script in `public/`), outside every TypeScript project.

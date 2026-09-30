@@ -150,6 +150,9 @@ describe('invitations in the agenda', () => {
     expect(pendingInvitation(invite, 'jan@example.com')).toBe('me');
     expect(pendingInvitation(invite, 'ewa@example.com')).toBeUndefined();
     expect(pendingInvitation({ ...invite, participants: null }, 'jan@example.com')).toBeUndefined();
+    // Invited at a mailbox address other than the sign-in address.
+    expect(pendingInvitation(invite, ['jan@example.org', 'jan@example.com'])).toBe('me');
+    expect(pendingInvitation(invite, [])).toBeUndefined();
   });
 
   it('accepts and declines invitations and reports failures', async () => {
