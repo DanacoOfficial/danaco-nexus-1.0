@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { speakText, transcribeAudio, type VoiceConfig } from "../api";
 import { komunikatDlaKlienta } from "../bledy";
 import { CloseIcon } from "../components/icons";
+import { Select } from "../ui";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { playAudio, stopAudio } from "./player";
 import { speakable, takeSentences } from "./sentences";
@@ -411,18 +412,15 @@ export function VoiceMode({ config, replyText, replyDone, onSend, onClose }: Pro
         głosów na środku, a podpis obok niej, i nie było wiadomo, co jest czym. */}
       <div className="flex w-full max-w-2xl items-center justify-between gap-3 py-3">
         <span className="font-heading text-sm font-semibold text-fg">Rozmowa głosowa</span>
-        <select
+        <Select
+          label="Głos asystenta"
+          hideLabel
+          size="sm"
+          className="w-56"
           value={voice}
-          onChange={(event) => chooseVoice(event.target.value)}
-          className="rounded-lg border border-line bg-raised px-3 py-1.5 text-sm text-fg outline-none"
-          aria-label="Głos asystenta"
-        >
-          {config.voices.map((option) => (
-            <option key={option.id} value={option.id}>
-              Głos: {option.name}
-            </option>
-          ))}
-        </select>
+          onChange={chooseVoice}
+          options={config.voices.map((option) => ({ value: option.id, label: `Głos: ${option.name}` }))}
+        />
       </div>
 
       <div className="flex w-full max-w-md flex-1 flex-col items-center justify-center gap-10">
