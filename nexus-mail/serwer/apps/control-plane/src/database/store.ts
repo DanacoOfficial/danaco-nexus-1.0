@@ -25,6 +25,13 @@ export interface DkimKeyRow {
   stageChangedAt: Date;
 }
 
+export interface ListOwnerRow {
+  listId: string;
+  address: string;
+  domain: string;
+  ownerSubject: string;
+}
+
 export interface MailboxRow {
   id: string;
   address: string;
@@ -189,6 +196,37 @@ export class ControlPlaneStore {
 
   async deleteDkimKey(id: string): Promise<void> {
     await this.db.query('DELETE FROM dkim_keys WHERE id = $1', [id]);
+  }
+
+  // Groups owned by people (self-service lists)
+
+  async insertListOwner(owner: ListOwnerRow): Promise<void> {
+    await this.db.query(
+      'INSERT INTO list_owners (list_id, address, domain, owner_subject) VALUES ($1, $2, $3, $4)',
+      [owner.listId, owner.address, owner.domain, owner.ownerSubject],
+    );
+  }
+
+  async listsOwnedBy(ownerSubject: string): Promise<ListOwnerRow[]> {
+    const result = await this.db.query<{
+      list_id: string;
+      address: string;
+      domain: string;
+      owner_subject: string;
+    }>(
+      'SELECT list_id, address, domain, owner_subject FROM list_owners WHERE owner_subject = $1 ORDER BY address',
+      [ownerSubject],
+    );
+    return result.rows.map((row) => ({
+      listId: row.list_id,
+      address: row.address,
+      domain: row.domain,
+      ownerSubject: row.owner_subject,
+    }));
+  }
+
+  async deleteListOwner(listId: string): Promise<void> {
+    await this.db.query('DELETE FROM list_owners WHERE list_id = $1', [listId]);
   }
 
   // Mailboxes

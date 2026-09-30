@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import { z } from 'zod';
+import { APP_CONFIG, type AppConfig } from '../config.js';
 import { ControlPlaneStore } from '../database/store.js';
 import { DomainsService } from '../domains/domains.service.js';
 import { checkLocalPart, normalizeLocalPart, REJECTION_MESSAGES } from '../mailboxes/address-policy.js';
@@ -23,6 +24,7 @@ const recipientSchema = z.email();
 @Injectable()
 export class MailingListsService {
   constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(STALWART) private readonly stalwart: StalwartAdminClient,
     @Inject(CLOCK) private readonly clock: Clock,
     private readonly store: ControlPlaneStore,
@@ -119,6 +121,81 @@ export class MailingListsService {
       details: { recipients: unique.length },
     });
     return { ...list, recipients: [...unique].sort() };
+  }
+
+  /** Groups the person created in Account Center, with their current recipients. */
+  async listForSelf(subject: string): Promise<MailingListView[]> {
+    const owned = await this.store.listsOwnedBy(subject);
+    const views: MailingListView[] = [];
+    for (const domain of new Set(owned.map((entry) => entry.domain))) {
+      const ids = new Set(owned.filter((entry) => entry.domain === domain).map((entry) => entry.listId));
+      views.push(...(await this.list(domain)).filter((list) => ids.has(list.id)));
+    }
+    return views.sort((a, b) => a.address.localeCompare(b.address));
+  }
+
+  /** A person creating a group in a self-service domain, up to the group and member limits. */
+  async createForSelf(
+    input: {
+      localPart: string;
+      domain: string;
+      recipients: readonly string[];
+      description?: string | undefined;
+    },
+    subject: string,
+  ): Promise<MailingListView> {
+    const domain = input.domain.trim().toLowerCase();
+    if (!this.config.SELF_SERVICE_DOMAINS.includes(domain)) {
+      throw new DomainProblem(
+        403,
+        'domain-not-self-service',
+        'Groups in this domain are created by an administrator',
+      );
+    }
+    if ((await this.store.listsOwnedBy(subject)).length >= this.config.SELF_SERVICE_MAX_LISTS) {
+      throw new DomainProblem(409, 'list-limit', 'Group limit reached', undefined, {
+        limit: this.config.SELF_SERVICE_MAX_LISTS,
+      });
+    }
+    this.checkMembers(input.recipients);
+    const created = await this.create({ ...input, domain }, subject);
+    await this.store.insertListOwner({
+      listId: created.id,
+      address: created.address,
+      domain,
+      ownerSubject: subject,
+    });
+    return created;
+  }
+
+  private checkMembers(recipients: readonly string[]): void {
+    if (recipients.length > this.config.SELF_SERVICE_MAX_LIST_MEMBERS) {
+      throw new DomainProblem(409, 'member-limit', 'Member limit reached', undefined, {
+        limit: this.config.SELF_SERVICE_MAX_LIST_MEMBERS,
+      });
+    }
+  }
+
+  private async requireOwned(id: string, subject: string) {
+    const owned = (await this.store.listsOwnedBy(subject)).find((entry) => entry.listId === id);
+    if (!owned) throw new DomainProblem(404, 'list-not-found', 'Mailing list not found');
+    return owned;
+  }
+
+  async setRecipientsForSelf(
+    id: string,
+    recipients: readonly string[],
+    subject: string,
+  ): Promise<MailingListView> {
+    const owned = await this.requireOwned(id, subject);
+    this.checkMembers(recipients);
+    return this.setRecipients(id, owned.domain, recipients, subject);
+  }
+
+  async removeForSelf(id: string, subject: string): Promise<void> {
+    const owned = await this.requireOwned(id, subject);
+    await this.remove(id, owned.domain, subject);
+    await this.store.deleteListOwner(id);
   }
 
   async remove(id: string, rawDomain: string, actor: string): Promise<void> {

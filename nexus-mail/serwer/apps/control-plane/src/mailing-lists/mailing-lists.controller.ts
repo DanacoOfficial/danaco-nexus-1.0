@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, UseGuards } 
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Actor, BodySchema, parse } from '../http.js';
-import { ServiceTokenGuard } from '../service-auth.js';
+import { ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
 import { type MailingListView, MailingListsService } from './mailing-lists.service.js';
 
 const CreateListSchema = z.object({
@@ -49,5 +49,43 @@ export class MailingListsController {
   @HttpCode(204)
   remove(@Param('domain') domain: string, @Param('id') id: string, @Actor() actor: string): Promise<void> {
     return this.lists.remove(id, domain, actor);
+  }
+}
+
+const SelfListSchema = CreateListSchema.extend({ domain: z.string().min(3).max(253) });
+
+/** Groups of the signed-in person (Account Center, ADR-0022); the owner is the token subject. */
+@ApiTags('me')
+@ApiBearerAuth()
+@UseGuards(UserTokenGuard)
+@Controller('v1/me/lists')
+export class MyListsController {
+  constructor(private readonly lists: MailingListsService) {}
+
+  @Get()
+  list(@Subject() subject: string): Promise<MailingListView[]> {
+    return this.lists.listForSelf(subject);
+  }
+
+  @Post()
+  @BodySchema(SelfListSchema)
+  create(@Body() body: unknown, @Subject() subject: string): Promise<MailingListView> {
+    return this.lists.createForSelf(parse(SelfListSchema, body), subject);
+  }
+
+  @Put(':id/recipients')
+  @BodySchema(RecipientsSchema)
+  recipients(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Subject() subject: string,
+  ): Promise<MailingListView> {
+    return this.lists.setRecipientsForSelf(id, parse(RecipientsSchema, body).recipients, subject);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  remove(@Param('id') id: string, @Subject() subject: string): Promise<void> {
+    return this.lists.removeForSelf(id, subject);
   }
 }
