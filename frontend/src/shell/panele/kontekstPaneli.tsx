@@ -9,6 +9,13 @@ import { createContext, useContext } from "react";
 import type { FileInfo } from "../../api";
 import type { ZawartoscPanelu, ZrodloPliku } from "./model";
 
+/** Obraz dołączany do rozmowy razem z tekstem (zrzut podglądu, wycinek elementu). */
+export interface ZalacznikDoRozmowy {
+  nazwa: string;
+  mime: string;
+  blob: Blob;
+}
+
 export interface OtwieraniePaneli {
   /**
    * Otwiera zawartość w drugim panelu; gdy drugi panel już jest, podmienia jego zawartość,
@@ -17,8 +24,12 @@ export interface OtwieraniePaneli {
   otworzObok: (zawartosc: ZawartoscPanelu) => void;
   /** Podmienia zawartość panelu aktywnego. */
   otworzTutaj: (zawartosc: ZawartoscPanelu) => void;
-  /** Wstawia tekst (fragment pliku, element strony) do pola wiadomości rozmowy w panelu aktywnym albo sąsiednim. */
-  dolaczDoRozmowy: (tekst: string, zrodlo?: ZrodloPliku) => void;
+  /**
+   * Wstawia tekst (fragment pliku, element strony) do pola wiadomości rozmowy w panelu aktywnym albo sąsiednim.
+   * Trzeci parametr (opcjonalny) to obraz, np. zrzut podglądu: powłoka wgrywa go jako plik rozmowy
+   * i dodaje kartę pliku do pola wiadomości.
+   */
+  dolaczDoRozmowy: (tekst: string, zrodlo?: ZrodloPliku, zalacznik?: ZalacznikDoRozmowy) => void;
   /** Pliki-wyniki rozmowy z panelu rozmowy, w kolejności pojawienia się (strzałki podglądu – 7.7). */
   wynikiRozmowy: FileInfo[];
 }
