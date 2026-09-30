@@ -31,7 +31,7 @@ def test_komunikat_podaje_liczbe_zadan_w_toku_i_panel() -> None:
     assert "Plan Osobisty pozwala na 4 zadania naraz" in tekst
     assert "w toku jest już 4" in tekst
     assert "panelu „Zadania w toku”" in tekst
-    assert tekst.endswith("albo przejdź na wyższy plan.")
+    assert tekst.endswith("(lista jest w panelu „Zadania w toku”), albo przejdź na wyższy plan.")
 
 
 def test_wyzszy_plan_tylko_gdy_jest_w_sprzedazy() -> None:
