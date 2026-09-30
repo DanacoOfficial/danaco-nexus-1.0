@@ -6,7 +6,9 @@ set -eu
 for name in NEXUS_ADMIN_PASSWORD NEXUS_SYSTEM_PASSWORD NEXUS_WEBHOOK_KEY; do
   file=$(printenv "${name}_FILE" || true)
   if [ -n "$file" ] && [ -z "$(printenv "$name" || true)" ]; then
-    export "$name=$(cat "$file")"
+    # A plain assignment makes an unreadable file stop the script (`set -e`).
+    value=$(cat "$file")
+    export "$name=$value"
   fi
 done
 
@@ -16,7 +18,8 @@ echo '{"@type": "RocksDb", "path": "/var/lib/stalwart/"}' >"$config"
 recovery=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
 port=18080
 
-# Recovery mode lives only inside this container, on loopback, for the duration of the apply.
+# Recovery mode lives only in this one-shot container, for the duration of the apply, behind a random
+# password; the port is not published.
 STALWART_RECOVERY_MODE=1 STALWART_RECOVERY_ADMIN="admin:$recovery" STALWART_RECOVERY_MODE_PORT=$port \
   stalwart --config="$config" &
 server=$!
@@ -30,6 +33,8 @@ until node -e "fetch('http://127.0.0.1:$port/healthz/live').then(r=>process.exit
 done
 
 export STALWART_URL=http://127.0.0.1:$port STALWART_USER=admin STALWART_PASSWORD=$recovery
+# stalwart-cli keeps state under the home directory, which the unprivileged user cannot write.
+export HOME=/tmp XDG_CONFIG_HOME=/tmp XDG_CACHE_HOME=/tmp XDG_DATA_HOME=/tmp
 node /opt/stalwart-plan/dist/cli.js --container | stalwart-cli --no-color apply --stdin
 stalwart-cli --no-color create Action/ReloadSettings >/dev/null
 echo 'stalwart-init: plan applied'
