@@ -86,6 +86,9 @@ export class MailController {
         ...(filter ? { filter } : {}),
         position: append ? ids.length : 0,
         limit: PAGE,
+        // A folder shows one row per conversation (its newest message, the reader shows the rest);
+        // search results list every matching message.
+        collapseThreads: !search,
       });
       if (token !== this.queryToken) return;
       const emails = { ...this.state.emails };
