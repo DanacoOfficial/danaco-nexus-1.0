@@ -63,7 +63,10 @@ export async function suggestAddresses(contacts: Pick<ContactsApi, 'search'>, te
 }
 
 /** Connects the browser to the BFF (ADR-0021): same-origin JMAP, push over SSE, IndexedDB replica. */
-async function connect(accountId?: string): Promise<Ready> {
+/** Data types of the calendar and contacts panels, refreshed when another device changes them. */
+const COLLABORATION_TYPES = ['CalendarEvent', 'Calendar', 'ContactCard', 'AddressBook'];
+
+async function connect(accountId: string | undefined, onCollaboration: () => void): Promise<Ready> {
   const client = new JmapClient({
     sessionUrl: `${window.location.origin}/.well-known/jmap`,
     sameOrigin: true,
@@ -81,9 +84,11 @@ async function connect(accountId?: string): Promise<Ready> {
   // Push is an improvement, not a precondition: the mailbox shows as soon as it is loaded and the
   // stream attaches in the background (a stream that cannot open does not block the interface).
   const pending = subscribe(client, {
-    types: ['Email', 'Mailbox', 'EmailSubmission'],
+    types: ['Email', 'Mailbox', 'EmailSubmission', ...COLLABORATION_TYPES],
     onStateChange: (change) => {
       void controller.onStateChange(change);
+      const types = Object.values(change.changed).flatMap((states) => Object.keys(states));
+      if (types.some((type) => COLLABORATION_TYPES.includes(type))) onCollaboration();
     },
   }).catch(() => null);
   const stop = () => {
@@ -112,11 +117,15 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   /** The account shown; undefined is the user's own. */
   const [accountId, setAccountId] = useState<string | undefined>(undefined);
   const [unifiedOpen, setUnifiedOpen] = useState(false);
+  /** Bumped when calendars or contacts change elsewhere, so open panels load again. */
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let active: Ready | null = null;
     let cancelled = false;
-    connect(accountId)
+    connect(accountId, () => {
+      setRevision((current) => current + 1);
+    })
       .then((connection) => {
         if (cancelled) connection.stop();
         else {
@@ -441,6 +450,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       {contactsOpen && ready?.contacts ? (
         <ContactsPanel
           t={t}
+          revision={revision}
           api={ready.contacts}
           onClose={() => {
             setContactsOpen(false);
@@ -472,6 +482,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       {tasksOpen && ready?.calendar ? (
         <TasksPanel
           t={t}
+          revision={revision}
           api={ready.calendar}
           timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
           onClose={() => {
@@ -482,6 +493,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       {agendaOpen && ready?.calendar ? (
         <AgendaPanel
           t={t}
+          revision={revision}
           api={ready.calendar}
           timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
           me={email}

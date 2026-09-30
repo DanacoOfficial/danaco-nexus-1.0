@@ -10,10 +10,12 @@ export interface ContactsPanelProps {
   t: Record<MessageKey, string>;
   api: Pick<ContactsApi, 'addressBooks' | 'search' | 'save' | 'remove'>;
   onClose: () => void;
+  /** Changes when the data changed on another device; the panel then loads again. */
+  revision?: number;
 }
 
 /** The address book: search, new contacts and removal. */
-export function ContactsPanel({ t, api, onClose }: ContactsPanelProps) {
+export function ContactsPanel({ t, api, revision = 0, onClose }: ContactsPanelProps) {
   const [query, setQuery] = useState('');
   const [cards, setCards] = useState<ContactCard[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -24,7 +26,7 @@ export function ContactsPanel({ t, api, onClose }: ContactsPanelProps) {
     api.search(query, 200).then(setCards, () => {
       setProblem(t.error);
     });
-  }, [api, query, t.error]);
+  }, [api, query, t.error, revision]);
 
   useEffect(load, [load]);
 

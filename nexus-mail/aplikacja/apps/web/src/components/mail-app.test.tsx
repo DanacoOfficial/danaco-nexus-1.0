@@ -114,6 +114,7 @@ beforeEach(() => {
   hoisted.subscribe.mockImplementation(
     (_client: unknown, options: { onStateChange: (change: unknown) => void }) => {
       options.onStateChange({ changed: {} });
+      options.onStateChange({ changed: { acc: { CalendarEvent: 's2' } } });
       return Promise.resolve(stop);
     },
   );

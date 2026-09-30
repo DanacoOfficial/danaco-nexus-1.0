@@ -9,10 +9,12 @@ export interface TasksPanelProps {
   api: Pick<CalendarApi, 'calendars' | 'tasks' | 'save' | 'update' | 'remove'>;
   timeZone: string;
   onClose: () => void;
+  /** Changes when the data changed on another device; the panel then loads again. */
+  revision?: number;
 }
 
 /** Tasks kept in the calendars (JSCalendar `Task`): open ones first, completion and removal. */
-export function TasksPanel({ t, api, timeZone, onClose }: TasksPanelProps) {
+export function TasksPanel({ t, api, revision = 0, timeZone, onClose }: TasksPanelProps) {
   const [tasks, setTasks] = useState<CalendarEvent[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -22,7 +24,7 @@ export function TasksPanel({ t, api, timeZone, onClose }: TasksPanelProps) {
     api.tasks().then(setTasks, () => {
       setProblem(t.error);
     });
-  }, [api, t.error]);
+  }, [api, t.error, revision]);
 
   useEffect(load, [load]);
 
