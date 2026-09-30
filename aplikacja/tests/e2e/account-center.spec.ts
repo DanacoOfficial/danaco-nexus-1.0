@@ -19,9 +19,9 @@ test('registration → mailbox in Account Center → send and receive in the web
   await page.getByRole('button', { name: 'Dalej' }).click();
   await expect(page.getByText('Nie masz jeszcze skrzynki pocztowej.')).toBeVisible();
 
-  await page.getByLabel('Nazwa').fill('postmaster');
+  await page.getByLabel('Nazwa', { exact: true }).fill('postmaster');
   await expect(page.locator('#nm-availability')).not.toHaveText(/dostępny/);
-  await page.getByLabel('Nazwa').fill(localPart);
+  await page.getByLabel('Nazwa', { exact: true }).fill(localPart);
   await expect(page.getByText(`Adres jest dostępny: ${address}`)).toBeVisible();
   await page.getByRole('button', { name: 'Utwórz skrzynkę' }).click();
   await expect(page.getByText('Skrzynka została utworzona.')).toBeVisible();

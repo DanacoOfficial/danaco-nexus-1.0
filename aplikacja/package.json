@@ -16,7 +16,8 @@
     "test": "vitest run --project unit",
     "test:cov": "vitest run --project unit --coverage",
     "test:integration": "vitest run --project integration",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:perf": "playwright test -c playwright.perf.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
