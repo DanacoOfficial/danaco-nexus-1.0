@@ -21,11 +21,18 @@ describe("przewijanie w Markdown dostępne z klawiatury", () => {
     expect(obszary[1].getAttribute("aria-label")).toBe("Tabela: Kategorie danych (2)");
   });
 
-  it("tabela bez nagłówka przed nią dostaje nazwę z nagłówków kolumn, a powtórzona nazwa – numer", () => {
+  it("tabela bez nagłówka przed nią dostaje nazwę z nagłówków kolumn, a tabele o tych samych kolumnach różni pierwsza komórka", () => {
     const kontener = document.createElement("div");
     kontener.innerHTML = renderMarkdown("| Kategoria | Cel |\n|---|---|\n| a | b |\n\n| Kategoria | Cel |\n|---|---|\n| c | d |\n", false);
     const nazwy = [...kontener.querySelectorAll(".tabela-przewijana")].map((e) => e.getAttribute("aria-label"));
-    expect(nazwy).toEqual(["Tabela: Kategoria, Cel", "Tabela: Kategoria, Cel (2)"]);
+    expect(nazwy).toEqual(["Tabela: Kategoria, Cel – a", "Tabela: Kategoria, Cel – c"]);
+  });
+
+  it("ta sama nazwa w jednym wywołaniu dostaje numer", () => {
+    const kontener = document.createElement("div");
+    kontener.innerHTML = renderMarkdown("## Dane\n\n| A |\n|---|\n| 1 |\n\n| A |\n|---|\n| 2 |\n", false);
+    const nazwy = [...kontener.querySelectorAll(".tabela-przewijana")].map((e) => e.getAttribute("aria-label"));
+    expect(nazwy).toEqual(["Tabela: Dane", "Tabela: Dane (2)"]);
   });
 
   it("blok kodu przyjmuje fokus", () => {

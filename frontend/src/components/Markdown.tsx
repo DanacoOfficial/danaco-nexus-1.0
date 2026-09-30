@@ -26,7 +26,7 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
   }
 });
 
-/** Nazwa tabeli dla czytnika ekranu: nagłówek poprzedzający ją w tym samym kontenerze albo pierwsze nagłówki kolumn. */
+/** Nazwa tabeli dla czytnika ekranu: nagłówek poprzedzający ją w tym samym kontenerze albo nagłówki kolumn z pierwszą komórką treści. */
 function nazwaTabeli(tabela: Element, indeks: number): string {
   for (let brat = tabela.previousElementSibling; brat; brat = brat.previousElementSibling) {
     if (/^H[1-6]$/.test(brat.tagName)) {
@@ -38,7 +38,11 @@ function nazwaTabeli(tabela: Element, indeks: number): string {
     .slice(0, 3)
     .map((komorka) => (komorka.textContent ?? "").trim())
     .filter(Boolean);
-  return kolumny.length ? `Tabela: ${kolumny.join(", ")}` : `Tabela ${indeks + 1}`;
+  if (kolumny.length === 0) return `Tabela ${indeks + 1}`;
+  // Pierwsza komórka treści odróżnia tabele o tych samych kolumnach.
+  const pierwsza = (tabela.querySelector("tbody td, tbody th")?.textContent ?? "").trim();
+  const skrot = pierwsza.length > 40 ? `${pierwsza.slice(0, 40).trimEnd()}…` : pierwsza;
+  return `Tabela: ${kolumny.join(", ")}${skrot ? ` – ${skrot}` : ""}`;
 }
 
 /**
