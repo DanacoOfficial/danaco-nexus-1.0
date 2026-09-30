@@ -26,12 +26,19 @@ DOMPurify.addHook("afterSanitizeAttributes", (node) => {
   }
 });
 
-/** Nagłówek poprzedzający tabelę (najbliższy wyżej w tym samym kontenerze) – nazwa obszaru przewijania. */
-function poprzedniNaglowek(tabela: Element): string {
+/** Nazwa tabeli dla czytnika ekranu: nagłówek poprzedzający ją w tym samym kontenerze albo pierwsze nagłówki kolumn. */
+function nazwaTabeli(tabela: Element, indeks: number): string {
   for (let brat = tabela.previousElementSibling; brat; brat = brat.previousElementSibling) {
-    if (/^H[1-6]$/.test(brat.tagName)) return (brat.textContent ?? "").trim();
+    if (/^H[1-6]$/.test(brat.tagName)) {
+      const tekst = (brat.textContent ?? "").trim();
+      if (tekst) return `Tabela: ${tekst}`;
+    }
   }
-  return "";
+  const kolumny = [...tabela.querySelectorAll("th")]
+    .slice(0, 3)
+    .map((komorka) => (komorka.textContent ?? "").trim())
+    .filter(Boolean);
+  return kolumny.length ? `Tabela: ${kolumny.join(", ")}` : `Tabela ${indeks + 1}`;
 }
 
 /**
@@ -43,8 +50,7 @@ function dostepnePrzewijanie(fragment: DocumentFragment): string {
   const uzyte = new Map<string, number>();
   fragment.querySelectorAll("table").forEach((tabela, indeks) => {
     const obszar = dokument.createElement("div");
-    const naglowek = poprzedniNaglowek(tabela);
-    const podstawa = naglowek ? `Tabela: ${naglowek}` : `Tabela ${indeks + 1}`;
+    const podstawa = nazwaTabeli(tabela, indeks);
     const kolejna = (uzyte.get(podstawa) ?? 0) + 1;
     uzyte.set(podstawa, kolejna);
     obszar.className = "tabela-przewijana";
