@@ -22,3 +22,10 @@ Sesja JMAP Stalwarta 0.16.24 na stosie E2E ogłasza m.in. `urn:ietf:params:jmap:
 `filenode`, `quota`, `websocket`, `webpush-vapid`. Kalendarz, kontakty i wolny/zajęty są więc
 dostępne przez JMAP bez CalDAV/CardDAV w BFF; `calendars:parse` pozwala czytać zaproszenia iTIP
 z załączników `text/calendar` po stronie serwera.
+
+## Zadania (sprawdzone 2026-09-30)
+
+Sesja nie ogłasza osobnego `urn:ietf:params:jmap:tasks`, ale `CalendarEvent/set` na żywym
+Stalwarcie przyjmuje obiekt `@type: Task` z `due` i `progress` (utworzony bez błędu). Zadania
+będą więc przechowywane w kalendarzu jako JSCalendar `Task`; przed widokiem zadań trzeba jeszcze
+sprawdzić, czy `CalendarEvent/get` zwraca je z typem `Task` i polami `due`/`progress`.
