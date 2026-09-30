@@ -3,12 +3,12 @@
 import { useRef, useState, type ReactNode } from "react";
 import { uploadFile, type FileInfo } from "../../api";
 import { CloseIcon } from "../../components/icons";
+import { buttonClass } from "../_biuro/ui";
 import { UploadIcon } from "./icons";
 
-export const buttonPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:cursor-not-allowed disabled:opacity-50";
-export const buttonSecondary =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-line px-3.5 py-2 text-sm font-medium transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50";
+// Odsyłacze `<a>` wyglądające jak przycisk (np. „Pobierz”) mają te same wymiary co `ui/Button`.
+export const buttonPrimary = buttonClass.primary;
+export const buttonSecondary = buttonClass.secondary;
 export const inputClass =
   "w-full rounded-xl border border-line bg-app px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted focus:border-accent";
 /** Pole wyboru w wierszu (szerokość według treści). */

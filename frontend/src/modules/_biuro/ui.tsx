@@ -55,17 +55,22 @@ export function Modal({
   );
 }
 
+/** Klasy przycisku identyczne z `ui/Button` w rozmiarze `md` (36 px, promień `md`, pismo 14 px).
+ *
+ * Nowy kod używa komponentu `<Button>`. Te klasy zostały dla miejsc, które nie mogą go użyć
+ * (np. odsyłacz `<a>` wyglądający jak przycisk) i dla modułów jeszcze niemigrowanych – dzięki
+ * nim cała aplikacja ma dwa warianty przycisku głównego (`sm` i `md`), a nie jedenaście.
+ */
+const PRZYCISK =
+  "ui-kontrolka ui-przejscie ui-nacisk inline-flex h-(--control-md) shrink-0 items-center justify-center gap-(--space-2) rounded-md px-(--space-4) text-(length:--font-size-sm) font-medium disabled:opacity-50";
+
 export const buttonClass = {
-  primary:
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-50",
-  secondary:
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-line px-4 py-2 text-sm font-medium transition-colors hover:bg-hover disabled:opacity-50",
+  primary: `${PRZYCISK} bg-accent-fill text-on-accent shadow-soft hover:bg-accent-fill-hover`,
+  secondary: `${PRZYCISK} border border-line-strong bg-raised text-fg shadow-soft hover:bg-hover`,
   // Wypełnienie „danger-fill”, nie „danger”: biel na barwie tekstowej błędu w motywie
   // ciemnym daje 2,58:1 zamiast wymaganych 4,5:1 (DESIGN_SYSTEM, rozdz. 4.4).
-  danger:
-    "inline-flex items-center justify-center gap-2 rounded-xl bg-danger-fill px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-danger-fill-hover disabled:opacity-50",
-  ghost:
-    "inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-muted transition-colors hover:bg-hover hover:text-fg disabled:opacity-40",
+  danger: `${PRZYCISK} bg-danger-fill text-on-accent shadow-soft hover:bg-danger-fill-hover`,
+  ghost: `${PRZYCISK} text-muted hover:bg-hover hover:text-fg`,
 };
 
 export const inputClass =
