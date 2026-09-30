@@ -58,7 +58,7 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
     return <EkranPrzejscia moment="logowanie" etykieta="Logowanie" onKoniec={() => onLoggedIn(zalogowany)} />;
 
   return (
-    <div
+    <main
       className="logowanie safe-top safe-bottom relative flex min-h-full items-center justify-center overflow-hidden bg-app px-4"
       data-otwarcie={otwarcieTrwa ? "gra" : "po"}
     >
@@ -131,6 +131,6 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
           </a>
         </nav>
       </form>
-    </div>
+    </main>
   );
 }
