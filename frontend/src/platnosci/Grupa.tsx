@@ -12,6 +12,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../api";
+import { useConfirm } from "../modules/_biuro/ui";
 import { MoreIcon } from "../shell/icons";
 import {
   data,
@@ -215,6 +216,7 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
     tokenZaproszenia(window.location.hash, window.location.search),
   );
   const [potwierdzenie, setPotwierdzenie] = useState("");
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
 
   const wczytaj = useCallback(async () => {
     try {
@@ -415,10 +417,14 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
           <button
             type="button"
             disabled={zajety}
-            onClick={() => {
-              if (window.confirm("Rozwiązać grupę? Każdy wróci do rozliczania się na własnym koncie.")) {
-                void dzialaj(() => grupaApi.rozwiaz());
-              }
+            onClick={async () => {
+              const zgoda = await potwierdz({
+                title: "Rozwiązać grupę?",
+                message: "Każdy wróci do rozliczania się na własnym koncie.",
+                confirmLabel: "Rozwiąż grupę",
+                danger: true,
+              });
+              if (zgoda) void dzialaj(() => grupaApi.rozwiaz());
             }}
             className={`${DRUGI} mt-4`}
           >
@@ -430,11 +436,19 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
   );
 
   // Konto w grupie zaproszenia nie przyjmie — karta z odmową serwera stoi nad jego grupą.
-  if (!karta) return widokGrupy;
+  if (!karta) {
+    return (
+      <>
+        {widokGrupy}
+        {oknoPotwierdzenia}
+      </>
+    );
+  }
   return (
     <>
       {karta}
       {widokGrupy}
+      {oknoPotwierdzenia}
     </>
   );
 }
