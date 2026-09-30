@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { TrashIcon } from "../../components/icons";
 import { describe } from "../_biuro/http";
-import { Checkbox, Select } from "../../ui";
-import { buttonClass, ErrorBanner, Field, inputClass, Modal, useConfirm } from "../_biuro/ui";
+import { Button, Checkbox, Select } from "../../ui";
+import { ErrorBanner, Field, inputClass, Modal, useConfirm } from "../_biuro/ui";
 import { calendarApi, type CalendarEvent, type CalendarInfo, type EventInput } from "./api";
 import { addDays, isoDay, parseWhen, timeRange } from "./grid";
 
@@ -184,9 +184,9 @@ export function EventDialog({
         wide
         footer={
           readOnly ? (
-            <button type="button" className={buttonClass.secondary} onClick={onClose}>
+            <Button variant="secondary" onClick={onClose}>
               Zamknij
-            </button>
+            </Button>
           ) : (
             <>
               {event && (
@@ -199,12 +199,12 @@ export function EventDialog({
                   <TrashIcon size={17} /> Usuń
                 </button>
               )}
-              <button type="button" className={buttonClass.secondary} onClick={onClose}>
+              <Button variant="secondary" onClick={onClose}>
                 Anuluj
-              </button>
-              <button type="button" className={buttonClass.primary} disabled={busy} onClick={save}>
+              </Button>
+              <Button variant="primary" disabled={busy} onClick={save}>
                 {busy && <span className="spinner" />} {event ? "Zapisz" : "Dodaj"}
-              </button>
+              </Button>
             </>
           )
         }

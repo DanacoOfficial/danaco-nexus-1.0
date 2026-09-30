@@ -3,12 +3,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlusIcon, SparkIcon } from "../../components/icons";
-import { Checkbox } from "../../ui";
+import { Button, Checkbox } from "../../ui";
 import { ApiError } from "../../api";
 import type { ModulePageProps } from "../registry";
 import { describe } from "../_biuro/http";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, CopyIcon, PinIcon, SyncIcon } from "../_biuro/icons";
-import { buttonClass, copyText, EmptyState, ErrorBanner, Field, inputClass, Loading, Modal, useConfirm, useToast } from "../_biuro/ui";
+import { copyText, EmptyState, ErrorBanner, Field, inputClass, Loading, Modal, useConfirm, useToast } from "../_biuro/ui";
 import { calendarApi, type CalendarEvent, type CalendarInfo, type PendingDeletion } from "./api";
 import { EventDialog, type EventDraft } from "./EventDialog";
 import { PanelBoczny } from "./PanelBoczny";
@@ -156,13 +156,9 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
             Zaplanować dzień możesz mimo to: napisz Nexusowi, co Cię czeka, a ułoży plan i przypomni o terminach,
             gdy kalendarz będzie już podłączony.
           </p>
-          <button
-            type="button"
-            className={`mt-5 ${buttonClass.primary}`}
-            onClick={() => openChat("Zaplanuj mi ten tydzień — mam ")}
-          >
+          <Button variant="primary" className="mt-5" onClick={() => openChat("Zaplanuj mi ten tydzień — mam ")}>
             Zaplanuj w rozmowie
-          </button>
+          </Button>
         </EmptyState>
       </div>
     );
@@ -178,9 +174,9 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
           <button type="button" className="icon-btn" aria-label="Poprzedni okres" onClick={() => move(-1)}>
             <ChevronLeftIcon />
           </button>
-          <button type="button" className={buttonClass.ghost} onClick={() => setAnchor(startOfDay(new Date()))}>
+          <Button variant="ghost" onClick={() => setAnchor(startOfDay(new Date()))}>
             Dziś
-          </button>
+          </Button>
           <button type="button" className="icon-btn" aria-label="Następny okres" onClick={() => move(1)}>
             <ChevronRightIcon />
           </button>
@@ -205,12 +201,12 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
         <button type="button" className="icon-btn" aria-label="Synchronizacja z telefonem" onClick={() => setSyncOpen(true)}>
           <SyncIcon />
         </button>
-        <button type="button" className={buttonClass.secondary} onClick={() => setPlanOpen(true)}>
+        <Button variant="secondary" onClick={() => setPlanOpen(true)}>
           <SparkIcon size={17} /> <span className="hidden sm:inline">Zaplanuj z Nexusem</span>
-        </button>
-        <button type="button" className={buttonClass.primary} onClick={() => newEvent()}>
+        </Button>
+        <Button variant="primary" onClick={() => newEvent()}>
           <PlusIcon size={18} /> <span className="hidden sm:inline">Dodaj</span>
-        </button>
+        </Button>
       </header>
 
       {(calendars?.length ?? 0) > 1 && (
@@ -250,12 +246,12 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
                 Nexus prosi o usunięcie: <strong>{item.payload.summary || "(bez tytułu)"}</strong>{" "}
                 <span className="text-muted">({parseWhen(item.payload.start).toLocaleDateString("pl-PL")})</span>
               </span>
-              <button type="button" className={buttonClass.ghost} onClick={() => decide(item, false)}>
+              <Button variant="ghost" onClick={() => decide(item, false)}>
                 Zostaw
-              </button>
-              <button type="button" className={buttonClass.danger} onClick={() => decide(item, true)}>
+              </Button>
+              <Button variant="destructive" onClick={() => decide(item, true)}>
                 Usuń
-              </button>
+              </Button>
             </div>
           ))}
         </div>
@@ -546,12 +542,12 @@ function PlanDialog({ day, onClose, onStarted }: { day: string; onClose: () => v
       onClose={onClose}
       footer={
         <>
-          <button type="button" className={buttonClass.secondary} onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Anuluj
-          </button>
-          <button type="button" className={buttonClass.primary} disabled={busy || !text.trim()} onClick={submit}>
+          </Button>
+          <Button variant="primary" disabled={busy || !text.trim()} onClick={submit}>
             {busy ? <span className="spinner" /> : <SparkIcon size={17} />} Zaplanuj
-          </button>
+          </Button>
         </>
       }
     >

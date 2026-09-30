@@ -10,6 +10,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { SparkIcon } from "../../components/icons";
 import { calendarApi, type CalendarEvent } from "./api";
 import { isoDay, parseWhen, sameDay, startOfDay, timeRange } from "./grid";
+import { Button } from "../../ui";
 
 /** Ile najbliższych terminów pokazujemy — dalej lista przestaje być „co przed Tobą”. */
 const ILE_TERMINOW = 8;
@@ -138,13 +139,14 @@ export function PanelBoczny({
             placeholder="Napisz własnymi słowami, czym ma się zająć."
             className="w-full resize-y rounded-lg border border-line bg-app px-3 py-2 text-sm outline-none focus:border-accent"
           />
-          <button
+          <Button
+            variant="primary"
             type="submit"
             disabled={!tekst.trim() || zajety}
-            className="mt-2 w-full rounded-lg bg-accent-fill px-3 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-50"
+            className="mt-2 w-full"
           >
             {zajety ? "Uruchamiam…" : "Zleć"}
-          </button>
+          </Button>
         </form>
         {blad && <p className="mt-2 text-sm text-danger">{blad}</p>}
       </section>
