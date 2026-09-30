@@ -1,7 +1,7 @@
 import type { ChatMessage } from '@nexus/assistant-adapters';
 import { Inject, Injectable } from '@nestjs/common';
 import { NotFoundError } from '@nexus/service-kit';
-import { and, asc, desc, eq, isNull, lt, or } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, lt, or, sql } from 'drizzle-orm';
 import { DATABASE, type Database } from '../database/db.js';
 import { conversations, messages } from '../database/schema.js';
 import type { AnswerOutcome } from '../gateway/gateway.service.js';
@@ -107,6 +107,9 @@ export class ConversationsService {
     cursor?: string,
   ): Promise<{ items: ConversationView[]; nextCursor: string | null }> {
     const after = cursor ? decodeCursor(cursor) : undefined;
+    // PostgreSQL keeps microseconds, the cursor (a JS date) only milliseconds: order and compare
+    // at millisecond precision so rows sharing the cursor's millisecond are not skipped.
+    const updatedAt = sql<Date>`date_trunc('milliseconds', ${conversations.updatedAt})`;
     const rows = await this.db
       .select()
       .from(conversations)
@@ -116,13 +119,16 @@ export class ConversationsService {
           isNull(conversations.deletedAt),
           after
             ? or(
-                lt(conversations.updatedAt, after.updatedAt),
-                and(eq(conversations.updatedAt, after.updatedAt), lt(conversations.id, after.id)),
+                sql`${updatedAt} < ${after.updatedAt.toISOString()}::timestamptz`,
+                and(
+                  sql`${updatedAt} = ${after.updatedAt.toISOString()}::timestamptz`,
+                  lt(conversations.id, after.id),
+                ),
               )
             : undefined,
         ),
       )
-      .orderBy(desc(conversations.updatedAt), desc(conversations.id))
+      .orderBy(desc(updatedAt), desc(conversations.id))
       .limit(limit + 1);
     const items = rows.slice(0, limit).map(conversationView);
     return { items, nextCursor: rows.length > limit ? encodeCursor(items.at(-1)!) : null };
