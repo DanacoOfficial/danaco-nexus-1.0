@@ -1,6 +1,6 @@
 // API modułu Cloud (chmura osobista Nextcloud przez Nexusa) i przesyłanie dużych plików kawałkami.
 
-import { ApiError, type FileInfo } from "../../api";
+import { ApiError, apiFetch, type FileInfo } from "../../api";
 import { call, qs, sendBlob } from "../_biuro/http";
 
 export interface CloudEntry {
@@ -88,6 +88,40 @@ export const cloudApi = {
     call<{ conversation_id: string; run_id: string | null; files: FileInfo[] }>("POST", "/api/cloud/do-rozmowy", body),
   syncInfo: () => call<SyncInfo>("GET", "/api/cloud/synchronizacja"),
 };
+
+/** Typ danych przeciąganych z listy Chmury (np. do rozmowy): JSON `{"paths": ["/Dok/a.txt", …]}`. */
+export const TYP_PRZECIAGANIA_CHMURY = "application/x-nexus-chmura";
+
+/** Pobiera zaznaczone pliki i foldery jako jedno archiwum ZIP (`POST /api/cloud/zip`). */
+export async function zipCloud(paths: string[]): Promise<void> {
+  let response: Response;
+  try {
+    response = await apiFetch("/api/cloud/zip", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paths }),
+    });
+  } catch {
+    throw new ApiError(0, "Chmura nie odpowiedziała. Spróbuj ponownie za chwilę.");
+  }
+  if (!response.ok) {
+    let detail = "";
+    try {
+      detail = String((await response.json())?.detail ?? "");
+    } catch {
+      /* odpowiedź bez treści JSON */
+    }
+    throw new ApiError(response.status, detail || `Nie udało się przygotować archiwum (kod ${response.status}).`);
+  }
+  const address = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = address;
+  link.download = "Chmura.zip";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(address), 10_000);
+}
 
 export function downloadUrl(path: string, inline = false): string {
   return `/api/cloud/pobierz${qs({ path, inline })}`;
