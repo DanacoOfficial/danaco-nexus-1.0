@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import { JmapClient } from './client.js';
+import { CalendarApi } from './calendars.js';
+import { CAPABILITIES } from './types.js';
+
+const SESSION = {
+  capabilities: { [CAPABILITIES.core]: {}, [CAPABILITIES.calendars]: {} },
+  accounts: {},
+  primaryAccounts: { [CAPABILITIES.calendars]: 'a1' },
+  username: 'jan@example.com',
+  apiUrl: 'https://mail.example.com/jmap/',
+  downloadUrl: '',
+  uploadUrl: '',
+  eventSourceUrl: '',
+  state: 's1',
+};
+
+function api(methods: Record<string, (args: Record<string, unknown>) => Record<string, unknown>>) {
+  const calls: [string, Record<string, unknown>][] = [];
+  const fetchImpl = (input: RequestInfo | URL, init: RequestInit = {}) => {
+    if (String(input).endsWith('/.well-known/jmap')) return Promise.resolve(Response.json(SESSION));
+    const body = JSON.parse(init.body as string) as {
+      using: string[];
+      methodCalls: [string, Record<string, unknown>, string][];
+    };
+    expect(body.using).toContain(CAPABILITIES.calendars);
+    return Promise.resolve(
+      Response.json({
+        sessionState: 's1',
+        methodResponses: body.methodCalls.map(([name, args, id]) => {
+          calls.push([name, args]);
+          return [name, methods[name]!(args), id];
+        }),
+      }),
+    );
+  };
+  const client = new JmapClient({ sessionUrl: 'https://mail.example.com/.well-known/jmap', fetch: fetchImpl as typeof fetch });
+  return { open: () => CalendarApi.open(client), calls };
+}
+
+describe('CalendarApi', () => {
+  it('lists calendars and queries a range with expanded recurrences', async () => {
+    const server = api({
+      'Calendar/get': () => ({ list: [{ id: 'cal1', name: 'Praca' }] }),
+      'CalendarEvent/query': () => ({ ids: ['ev1'] }),
+      'CalendarEvent/get': () => ({ list: [{ id: 'ev1', calendarIds: { cal1: true }, title: 'Stand-up', start: '2026-10-01T09:00:00' }] }),
+    });
+    const calendar = await server.open();
+    expect((await calendar.calendars())[0]?.name).toBe('Praca');
+    expect((await calendar.events('2026-10-01T00:00:00Z', '2026-10-08T00:00:00Z'))[0]?.title).toBe('Stand-up');
+    await calendar.events('a', 'b', 'cal1');
+    const filters = server.calls.filter(([name]) => name === 'CalendarEvent/query').map(([, args]) => args['filter']);
+    expect(filters).toEqual([
+      { after: '2026-10-01T00:00:00Z', before: '2026-10-08T00:00:00Z' },
+      { after: 'a', before: 'b', inCalendar: 'cal1' },
+    ]);
+  });
+
+  it('creates, updates and removes events and reports refusals', async () => {
+    let refuse = false;
+    const server = api({
+      'CalendarEvent/set': (args) => {
+        if (refuse)
+          return {
+            notCreated: { event: { type: 'invalidProperties' } },
+            notUpdated: { ev1: { type: 'notFound', description: 'gone' } },
+            notDestroyed: { ev1: { type: 'notFound' } },
+          };
+        if (args['create']) return { created: { event: { id: 'ev9' } } };
+        return { updated: { ev1: null }, destroyed: ['ev1'] };
+      },
+    });
+    const calendar = await server.open();
+    const event = { calendarIds: { cal1: true as const }, title: 'Plan', start: '2026-10-01T10:00:00', duration: 'PT1H' };
+    expect(await calendar.save(event)).toBe('ev9');
+    expect(await calendar.save(event, 'ev1')).toBe('ev1');
+    await calendar.remove('ev1');
+    refuse = true;
+    await expect(calendar.save(event)).rejects.toThrow('invalidProperties');
+    await expect(calendar.save(event, 'ev1')).rejects.toThrow('gone');
+    await expect(calendar.remove('ev1')).rejects.toThrow('notFound');
+  });
+});

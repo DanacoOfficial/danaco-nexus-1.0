@@ -1,0 +1,107 @@
+import type { JmapClient } from './client.js';
+import { CAPABILITIES, type GetResponse, type Id, type QueryResponse, type SetResponse } from './types.js';
+
+/** JMAP for Calendars calendar. */
+export interface Calendar {
+  id: Id;
+  name: string;
+  color?: string | null;
+  isDefault?: boolean;
+  isSubscribed: boolean;
+  isVisible?: boolean;
+  sortOrder: number;
+}
+
+/** The parts of a JSCalendar event (RFC 8984) Nexus clients read and write. */
+export interface CalendarEvent {
+  id: Id;
+  calendarIds: Record<Id, true>;
+  '@type'?: 'Event' | 'Task';
+  title: string;
+  description?: string;
+  /** Local date-time (`YYYY-MM-DDTHH:mm:ss`) in `timeZone`, or floating when it is null. */
+  start: string;
+  timeZone?: string | null;
+  /** ISO 8601 duration, e.g. `PT1H`. */
+  duration?: string;
+  showWithoutTime?: boolean;
+  locations?: Record<string, { name?: string }> | null;
+  participants?: Record<
+    string,
+    { name?: string; email?: string; roles?: Record<string, true>; participationStatus?: string }
+  > | null;
+  recurrenceRules?: { frequency: string; interval?: number; count?: number; until?: string }[] | null;
+}
+
+export type EventInput = Omit<CalendarEvent, 'id'>;
+
+const USING = [CAPABILITIES.calendars];
+
+/** Calendars and events; each method is one JMAP request. */
+export class CalendarApi {
+  constructor(
+    private readonly client: JmapClient,
+    readonly accountId: Id,
+  ) {}
+
+  static async open(client: JmapClient): Promise<CalendarApi> {
+    return new CalendarApi(client, await client.accountId(CAPABILITIES.calendars));
+  }
+
+  async calendars(): Promise<Calendar[]> {
+    const response = await this.client.call<GetResponse<Calendar>>(
+      'Calendar/get',
+      { accountId: this.accountId, ids: null },
+      USING,
+    );
+    return response.list;
+  }
+
+  /**
+   * Events overlapping a UTC range, with recurring events expanded by the server into their
+   * occurrences in that range, in one request.
+   */
+  async events(after: string, before: string, calendarId?: Id): Promise<CalendarEvent[]> {
+    const batch = this.client.batch();
+    const query = batch.call<QueryResponse>(
+      'CalendarEvent/query',
+      {
+        accountId: this.accountId,
+        filter: { after, before, ...(calendarId ? { inCalendar: calendarId } : {}) },
+        sort: [{ property: 'start', isAscending: true }],
+        expandRecurrences: true,
+      },
+      USING,
+    );
+    const events = batch.call<GetResponse<CalendarEvent>>(
+      'CalendarEvent/get',
+      { accountId: this.accountId, '#ids': query.ref('/ids') },
+      USING,
+    );
+    await batch.send();
+    return events.result().list;
+  }
+
+  async save(event: EventInput, id?: Id): Promise<Id> {
+    const response = await this.client.call<SetResponse<CalendarEvent>>(
+      'CalendarEvent/set',
+      id
+        ? { accountId: this.accountId, update: { [id]: event } }
+        : { accountId: this.accountId, create: { event } },
+      USING,
+    );
+    const failure = id ? response.notUpdated?.[id] : response.notCreated?.['event'];
+    if (failure) throw new Error(failure.description ?? failure.type);
+    return id ?? (response.created?.['event'] as { id: Id }).id;
+  }
+
+  async remove(id: Id): Promise<void> {
+    const response = await this.client.call<SetResponse<CalendarEvent>>(
+      'CalendarEvent/set',
+      { accountId: this.accountId, destroy: [id] },
+      USING,
+    );
+    const failure = response.notDestroyed?.[id];
+    if (failure) throw new Error(failure.description ?? failure.type);
+  }
+}
