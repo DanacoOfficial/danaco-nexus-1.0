@@ -115,5 +115,8 @@ export function parseJson(provider: Provider, data: string): unknown {
 }
 
 export function trimSlash(url: string): string {
-  return url.replace(/\/+$/, '');
+  // A loop instead of /\/+$/, which backtracks polynomially on long runs of slashes.
+  let end = url.length;
+  while (end > 0 && url.charCodeAt(end - 1) === 0x2f) end--;
+  return url.slice(0, end);
 }
