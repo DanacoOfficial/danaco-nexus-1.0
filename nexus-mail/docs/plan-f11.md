@@ -1,0 +1,31 @@
+# Plan fazy F11 — Aplikacje desktopowa i mobilna
+
+Źródło wymagań: `docs/zlecenie.md` (F11). Monorepo ma dziś `apps/web` i `apps/account-center`;
+`apps/desktop` (Tauri 2) i `apps/mobile` (Expo) jeszcze nie istnieją.
+
+## Założenia z wcześniejszych faz
+
+- Logika poczty, kalendarza, kontaktów, notatek i synchronizacji jest w pakietach wspólnych
+  (`@nexus-mail/jmap-client`, `@nexus-mail/domain`, `@nexus-mail/sync`) i nie zależy od przeglądarki
+  poza magazynem repliki (`IndexedDbStore`; na mobile — SQLite przez ten sam interfejs `Store`).
+- Uwierzytelnianie: aplikacje natywne to klienci publiczni OIDC (PKCE, przekierowanie
+  `nexus-mail://callback`), token w bezpiecznym magazynie systemu; bez BFF (ADR-0021 dotyczy webu).
+- ADR-0023: konta innych dostawców (IMAP/SMTP) obsługują tylko aplikacje natywne — moduł IMAP/SMTP
+  po stronie Rust (Tauri) / natywnej (mobile), poświadczenia w Keychain / Credential Manager /
+  Android Keystore.
+
+## Kolejność
+
+1. `apps/desktop`: Tauri 2 z interfejsem webmaila (te same komponenty React, `@nexus-mail/design-system`),
+   logowanie PKCE przez przeglądarkę systemową, replika w WebView (IndexedDB), powiadomienia systemowe
+   z push JMAP (WebSocket `urn:ietf:params:jmap:websocket` zamiast Web Push).
+2. `apps/mobile`: Expo (React Native), komponenty RN design systemu (zaległe z F3), `Store` na SQLite,
+   powiadomienia APNs/FCM przez `PushSubscription` z bramą powiadomień Nexus.
+3. Konta IMAP/SMTP w aplikacjach natywnych (ADR-0023).
+4. Testy: jednostkowe jak w webie; E2E desktopu przez WebDriver Tauri na stosie E2E; mobile — Maestro
+   na emulatorze Androida (KVM dostępne na hoście, `admin` w grupie `kvm`).
+
+## Weryfikacja przed kodem
+
+- Dostępność łańcuchów narzędzi na hoście: Rust + `tauri-cli`, zależności WebKitGTK (`libwebkit2gtk-4.1`),
+  Android SDK i emulator dla Expo — instalacja w `/danaco/cache` (dom zamknięty do zapisu).
