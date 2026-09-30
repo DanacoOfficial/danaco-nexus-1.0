@@ -80,6 +80,21 @@ def adres_tresci(rodzaj: str, slug: str) -> str:
     return f"/portal/{SEKCJA_RODZAJU.get(rodzaj, rodzaj)}/{slug}"
 
 
+#: Strony z listą pozycji danego rodzaju (odnośniki do wpisów) — po publikacji, wycofaniu
+#: albo usunięciu pozycji ich prerender też jest nieaktualny.
+LISTY_RODZAJU: dict[str, tuple[str, ...]] = {
+    "blog": ("/portal", "/portal/blog"),
+    "wiedza": ("/portal/wiedza",),
+    "dokumentacja": ("/portal/dokumentacja",),
+}
+
+
+def adresy_po_zmianie(rodzaj: str, slug: str, *, opublikowana: bool) -> list[str]:
+    """Adresy do odświeżenia po zmianie pozycji: jej strona (gdy opublikowana) i listy rodzaju."""
+    adresy = [adres_tresci(rodzaj, slug)] if opublikowana else []
+    return adresy + list(LISTY_RODZAJU.get(rodzaj, ()))
+
+
 def odcisk_powloki(static: Path) -> str | None:
     """Skrót ``index.html`` wydania albo ``None``, gdy pliku nie ma."""
     try:

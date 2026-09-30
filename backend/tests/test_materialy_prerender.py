@@ -252,10 +252,12 @@ def test_publikacja_z_panelu_uruchamia_prerender_adresu(
     )
 
     assert odpowiedz.status_code == 200
-    assert zaplanowane == [["http://127.0.0.1:8930", f"/portal/blog/{wpis['slug']}"]]
+    assert zaplanowane == [
+        ["http://127.0.0.1:8930", f"/portal/blog/{wpis['slug']}", "/portal", "/portal/blog"]
+    ]
 
 
-def test_wycofanie_do_szkicu_nie_uruchamia_prerenderu(
+def test_wycofanie_i_usuniecie_odswiezaja_tylko_listy(
     klient: TestClient, zaplanowane: list[list[str]]
 ) -> None:
     wpis = _utworz(klient, status="opublikowany")
@@ -263,20 +265,30 @@ def test_wycofanie_do_szkicu_nie_uruchamia_prerenderu(
     klient.post(
         f"/api/portal/admin/tresci/{wpis['id']}/publikacja", json={"status": "szkic"}, headers=HEADERS
     )
-    assert zaplanowane == []
+    assert zaplanowane == [["http://127.0.0.1:8930", "/portal", "/portal/blog"]]
+
+    zaplanowane.clear()
+    klient.patch(f"/api/portal/admin/tresci/{wpis['id']}", json={"body": "Szkic."}, headers=HEADERS)
+    assert klient.delete(f"/api/portal/admin/tresci/{wpis['id']}", headers=HEADERS).status_code == 200
+    assert zaplanowane == []  # zmiana i usunięcie szkicu nie dotykają stron publicznych
+
+    opublikowany = _utworz(klient, kind="wiedza", status="opublikowany")
+    zaplanowane.clear()
+    assert klient.delete(f"/api/portal/admin/tresci/{opublikowany['id']}", headers=HEADERS).status_code == 200
+    assert zaplanowane == [["http://127.0.0.1:8930", "/portal/wiedza"]]
 
 
 def test_utworzenie_i_zmiana_opublikowanej_pozycji_odswiezaja_prerender(
     klient: TestClient, zaplanowane: list[list[str]]
 ) -> None:
     wpis = _utworz(klient, kind="wiedza", status="opublikowany")
-    assert zaplanowane == [["http://127.0.0.1:8930", f"/portal/wiedza/{wpis['slug']}"]]
+    assert zaplanowane == [["http://127.0.0.1:8930", f"/portal/wiedza/{wpis['slug']}", "/portal/wiedza"]]
     zaplanowane.clear()
     odpowiedz = klient.patch(
         f"/api/portal/admin/tresci/{wpis['id']}", json={"body": "Nowa treść."}, headers=HEADERS
     )
     assert odpowiedz.status_code == 200
-    assert zaplanowane == [["http://127.0.0.1:8930", f"/portal/wiedza/{wpis['slug']}"]]
+    assert zaplanowane == [["http://127.0.0.1:8930", f"/portal/wiedza/{wpis['slug']}", "/portal/wiedza"]]
 
 
 def test_publikacja_bez_adresu_instancji_nie_psuje_odpowiedzi(
