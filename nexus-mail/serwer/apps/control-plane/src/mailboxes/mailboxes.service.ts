@@ -228,6 +228,32 @@ export class MailboxesService {
     return this.get(id);
   }
 
+  /**
+   * A person editing the aliases of their own mailbox: only in the self-service domains and up to
+   * the alias limit. A mailbox of someone else answers as if it did not exist.
+   */
+  async setAliasesForSelf(id: string, aliases: readonly string[], subject: string): Promise<MailboxView> {
+    const row = await this.store.mailbox(id);
+    if (row?.ownerSubject !== subject) throw new DomainProblem(404, 'mailbox-not-found', 'Mailbox not found');
+    if (aliases.length > this.config.SELF_SERVICE_MAX_ALIASES) {
+      throw new DomainProblem(409, 'alias-limit', 'Alias limit reached', undefined, {
+        limit: this.config.SELF_SERVICE_MAX_ALIASES,
+      });
+    }
+    for (const alias of aliases) {
+      const separator = alias.lastIndexOf('@');
+      const domain = (separator < 0 ? row.domain : alias.slice(separator + 1)).trim().toLowerCase();
+      if (!this.config.SELF_SERVICE_DOMAINS.includes(domain)) {
+        throw new DomainProblem(
+          403,
+          'domain-not-self-service',
+          'Aliases in this domain are created by an administrator',
+        );
+      }
+    }
+    return this.setAliases(id, aliases, subject);
+  }
+
   /** Deletion keeps every address reserved for the grace period so nobody receives the old mail. */
   async remove(id: string, actor: string): Promise<void> {
     const row = await this.requireRow(id);

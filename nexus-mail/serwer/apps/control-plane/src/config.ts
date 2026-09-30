@@ -88,6 +88,8 @@ export const configSchema = z.object({
     ),
   /** Mailboxes one person may create themselves. */
   SELF_SERVICE_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(3),
+  /** Aliases a person may give each of their mailboxes. */
+  SELF_SERVICE_MAX_ALIASES: z.coerce.number().int().min(0).max(50).default(10),
 });
 
 export type AppConfig = z.infer<typeof configSchema>;
