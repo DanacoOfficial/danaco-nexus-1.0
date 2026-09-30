@@ -9,6 +9,10 @@ compose/gen-dev-env.sh            # sekrety deweloperskie do compose/.env (poza 
 docker compose -f compose/compose.yaml up -d
 docker compose -f compose/compose.yaml ps
 ```
+Portale (Account `/`, Cloud `/cloud/`, asystent `/assistant/`) i ich API są pod jednym originem
+`http://localhost:8443` (usługa `portal`, `compose/portal-gateway.conf`); przedtem `pnpm build` w
+`nexus-account`, `nexus-cloud`, `nexus-copilot`. Test całego stosu: `pnpm -C e2e install && pnpm -C e2e test`.
+
 Migracje (`account-migrate`, `cloud-migrate`, `assistant-migrate`) kończą się przed startem API.
 Kontrola zdrowia: `GET /health/live` i `/health/ready` na każdym API, `GET /healthz` na serwerze
 aktualizacji.
