@@ -233,7 +233,6 @@ function NewTaskForm({ onCreated }: { onCreated: (conversationId: string) => voi
         )}
         <Button
           variant="primary"
-          size="sm"
           type="submit"
           disabled={!text.trim() || busy || (mode === "code" && !workspace)}
           className="ml-auto"
