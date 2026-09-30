@@ -271,6 +271,58 @@ describe('signature', () => {
   });
 });
 
+describe('attachments', () => {
+  it('uploads, lists and removes attachments and reports failed uploads', async () => {
+    const identity = {
+      id: 'i1',
+      name: 'Jan',
+      email: 'jan@example.com',
+      replyTo: null,
+      bcc: null,
+      textSignature: '',
+      htmlSignature: '',
+      mayDelete: false,
+    };
+    const upload = vi.fn((file: File) =>
+      file.name === 'zly.bin'
+        ? Promise.reject(new Error('too large'))
+        : Promise.resolve({ blobId: `b-${file.name}`, type: 'text/plain', name: file.name, size: file.size }),
+    );
+    const send = vi.fn(() => Promise.resolve({ submissionId: 's', releaseAt: new Date() }));
+    render(
+      <ComposePanel
+        t={t}
+        seed={{}}
+        composer={{ saveDraft: vi.fn(), send, undo: vi.fn() } as never}
+        identities={() => Promise.resolve([identity])}
+        onClose={vi.fn()}
+        onSent={vi.fn()}
+        onUndone={vi.fn()}
+        upload={upload}
+      />,
+    );
+    await screen.findByText('Jan <jan@example.com>');
+    const picker = screen.getByLabelText(t.attach);
+    fireEvent.change(picker, { target: { files: [new File(['a'], 'a.txt'), new File(['b'], 'b.txt')] } });
+    expect(await screen.findByText('a.txt')).toBeTruthy();
+    expect(screen.getByText('b.txt')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: `${t.removeAttachment} a.txt` }));
+    expect(screen.queryByText('a.txt')).toBeNull();
+    fireEvent.change(picker, { target: { files: [new File(['x'], 'zly.bin')] } });
+    expect(await screen.findByText(t.attachFailed)).toBeTruthy();
+    fireEvent.change(picker, { target: { files: null } });
+
+    fireEvent.change(screen.getAllByRole('textbox')[0]!, { target: { value: 'anna@example.com' } });
+    fireEvent.click(screen.getByText(t.send));
+    await waitFor(() => {
+      expect(send).toHaveBeenCalled();
+    });
+    expect((send.mock.calls[0] as unknown as [{ attachments: unknown[] }])[0].attachments).toEqual([
+      { blobId: 'b-b.txt', type: 'text/plain', name: 'b.txt', size: 1 },
+    ]);
+  });
+});
+
 describe('compose', () => {
   const identities: Identity[] = [
     {

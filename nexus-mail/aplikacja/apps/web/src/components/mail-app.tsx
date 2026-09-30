@@ -285,6 +285,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           seed={compose}
           composer={composer}
           identities={loadIdentities}
+          upload={(file) => ready.api.upload(file, file.name)}
           onClose={() => {
             setCompose(null);
           }}

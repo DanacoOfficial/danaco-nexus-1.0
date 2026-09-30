@@ -397,7 +397,7 @@ describe('mail operations', () => {
       },
       (url, init) => {
         if (url.includes('/jmap/upload/')) {
-          expect(init.headers['content-type']).toBe('application/sieve');
+          expect(['application/sieve', 'application/octet-stream']).toContain(init.headers['content-type']);
           return Response.json({ blobId: 'b2', type: 'application/sieve', size: 10 });
         }
         if (url.includes('/jmap/download/')) return new Response('require ["fileinto"];');
@@ -405,6 +405,12 @@ describe('mail operations', () => {
       },
     );
     const api = new MailApi(client(fake.fetch).client, 'a1');
+    expect(await api.upload(new Blob(['x']), 'plik.bin')).toEqual({
+      blobId: 'b2',
+      type: 'application/octet-stream',
+      name: 'plik.bin',
+      size: 10,
+    });
     expect(await api.sieveScript('rules')).toBeNull();
     await api.saveSieveScript('rules', 'require ["fileinto"];');
     expect(sets[0]).toMatchObject({
