@@ -79,6 +79,19 @@ docker compose -f compose/compose.yaml exec postgres \
   psql -U nexus -d accounts -c "UPDATE users SET roles = '{admin}' WHERE email = 'ja@danaco-nexus.pl'"
 ```
 
+## 3a. Monitoring i ślady
+
+```bash
+make secrets    # tworzy też grafana_admin_password
+docker compose -f compose/compose.yaml -f compose/compose.observability.yaml up -d --wait
+```
+
+Prometheus (zdrowie usług, powitanie SMTP, ważność certyfikatów, 5 reguł alertów), Loki (logi JSON
+kontenerów przez Alloy), Tempo (ślady OpenTelemetry z Accounts, płaszczyzny sterowania i admin-api;
+nakładka ustawia `OTEL_EXPORTER_OTLP_ENDPOINT`) i Grafana z pulpitem „Nexus Mail — stan usług”
+(ADR-0027). Grafana nie ma publicznego portu — dostęp przez tunel SSH albo dodatkowy host w Caddy
+z uwierzytelnieniem.
+
 ## 4. Rozgrzewanie IP (warm-up)
 
 Nowy adres nie ma reputacji; duże serwisy (Gmail, Outlook, WP, Onet) ograniczają pocztę z niego.
