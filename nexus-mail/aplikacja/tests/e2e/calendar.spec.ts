@@ -66,3 +66,26 @@ test('stores an event and finds it in a date range', async ({ page }) => {
   const got = result.range.methodResponses.find(([name]) => name === 'CalendarEvent/get');
   expect((got?.[1]['list'] as unknown[] | undefined)?.length).toBe(5);
 });
+
+/** The calendar panel adds an event through the webmail and lists it in the coming week. */
+test('adds an event from the calendar panel', async ({ page }) => {
+  const user = await createUser();
+  await page.goto('/');
+  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Hasło').fill(user.password);
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Kalendarz' }).click();
+  const panel = page.getByRole('dialog', { name: 'Kalendarz' });
+  await expect(panel.getByText('Brak wydarzeń w tym tygodniu.')).toBeVisible();
+  const tomorrow = new Date(Date.now() + 86_400_000);
+  const day = `${String(tomorrow.getFullYear())}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+  await panel.getByLabel('Tytuł').fill('Przegląd projektu');
+  await panel.getByLabel('Początek').fill(`${day}T11:00`);
+  await panel.getByLabel('Czas (min)').fill('30');
+  await panel.getByRole('button', { name: 'Dodaj wydarzenie' }).click();
+  await expect(panel.getByText('Przegląd projektu')).toBeVisible();
+  await expect(panel.getByText(`${day} 11:00`)).toBeVisible();
+  await expect(panel.getByText('(30 min)')).toBeVisible();
+  await panel.getByRole('button', { name: 'Usuń Przegląd projektu' }).click();
+  await expect(panel.getByText('Brak wydarzeń w tym tygodniu.')).toBeVisible();
+});
