@@ -6,8 +6,8 @@ Lit+DS powstają tylko dla funkcji Nexus.
 
 | Widok | Realizacja | Stan |
 |---|---|---|
-| Start (pierwsze uruchomienie) | własna strona `nexus://welcome` (logowanie kontem Nexus, wybór rodzaju profilu, motyw) | do zrobienia |
-| New Tab | własna strona `nexus://newtab` (wyszukiwarka, skróty, Workspaces, kolekcje) | do zrobienia |
+| Start (pierwsze uruchomienie) | własna strona `chrome://nexus-welcome` (logowanie kontem Nexus, wybór rodzaju profilu — tylko z profilu osobistego) | gotowe; otwierana przy pierwszym uruchomieniu (`startup_tab_provider.cc`, łatka 040), gdy preferencje instalatora nie podają własnych kart |
+| New Tab | własna strona `chrome://nexus-newtab` pod `chrome://newtab` (wyszukiwarka, skróty, Workspaces, kolekcje), ADR-0030 | gotowe |
 | Home | = New Tab (`homepage_is_newtabpage`) | — |
 | Settings | upstream `chrome://settings` + sekcja Nexus (konto, motyw, profil) | do zrobienia |
 | Profile | upstream wybór profilu + rodzaj profilu (ADR-0028) | do zrobienia |
