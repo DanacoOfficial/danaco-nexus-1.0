@@ -61,6 +61,20 @@ export class ControlPlaneClient {
     );
   }
 
+  /** Creates or renames the control plane's replica of an Accounts organization. */
+  async upsertOrganization(id: string, name: string): Promise<void> {
+    await call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/organizations/${encodeURIComponent(id)}`),
+      this.token,
+      {
+        method: 'PUT',
+        body: { name },
+      },
+    );
+  }
+
   createDomain(name: string, organizationId: string | null): Promise<Domain> {
     return call('control-plane', this.fetchImpl, this.url('/v1/domains'), this.token, {
       method: 'POST',
@@ -133,6 +147,10 @@ export class AccountsClient {
       await this.token(),
     );
     return result.users;
+  }
+
+  async organizations(): Promise<{ id: string; name: string }[]> {
+    return call('accounts', this.fetchImpl, this.url('/v1/admin/organizations'), await this.token());
   }
 
   async disable(id: string): Promise<void> {

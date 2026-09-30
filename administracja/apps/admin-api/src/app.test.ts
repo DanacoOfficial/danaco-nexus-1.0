@@ -58,6 +58,7 @@ async function start(
       overrides.createDomain ??
         ((name: string) => Promise.resolve({ name, kind: 'custom', organizationId: ORG_A, verified: false })),
     ),
+    upsertOrganization: vi.fn(() => Promise.resolve()),
   };
   const directory: Record<string, unknown> = {
     [ALICE]: {
@@ -91,6 +92,7 @@ async function start(
     ),
     users: vi.fn(() => Promise.resolve(Object.values(directory))),
     disable: vi.fn(() => Promise.resolve()),
+    organizations: vi.fn(() => Promise.resolve([{ id: ORG_A, name: 'Org A' }])),
   };
   const portal = new PortalService(
     roles,

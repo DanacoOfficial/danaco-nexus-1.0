@@ -139,6 +139,10 @@ export class PortalService {
 
   async addDomain(subject: string, organizationId: string, name: string): Promise<Domain> {
     await this.guard(subject, 'domains.write', organizationId, name);
+    // Organizations are mastered in Accounts; the control plane needs its replica before the domain.
+    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
+    if (!organization) throw new PortalNotFound();
+    await this.controlPlane.upsertOrganization(organization.id, organization.name);
     return this.controlPlane.createDomain(name, organizationId);
   }
 
