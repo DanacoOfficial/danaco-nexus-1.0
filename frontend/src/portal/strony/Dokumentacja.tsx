@@ -3,9 +3,11 @@
 import { Markdown } from "../../components/Markdown";
 import { dataPolska, portalApi, type SkrotTresci } from "../api";
 import { useZasob } from "../dane";
-import { artykul, okruszki, usePozycjonowanie } from "../seo";
+import { artykul, okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { SCIEZKA } from "../../shell/route";
 import { sciezka } from "../trasy";
+import { WSTEP_DOKUMENTACJI } from "./wstepy";
+import { Rozwijany } from "./Rozwijany";
 import { Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Okruszki } from "../ui";
 
 const OPIS =
@@ -68,7 +70,14 @@ function TrescStrony({ slug }: { slug: string }) {
       : undefined,
   });
 
-  if (zasob.ladowanie) return <Ladowanie wierszy={4} etykieta="Wczytywanie strony dokumentacji" />;
+  if (zasob.ladowanie) {
+    // Wysokość ekranu, jak we wpisach (karta 4.10): stopka portalu nie podskakuje po wczytaniu treści.
+    return (
+      <div className="min-h-[100svh]">
+        <Ladowanie wierszy={4} etykieta="Wczytywanie strony dokumentacji" />
+      </div>
+    );
+  }
   if (zasob.blad || !pozycja) {
     return (
       <>
@@ -99,8 +108,7 @@ function TrescStrony({ slug }: { slug: string }) {
 
 function Wprowadzenie({ pusty }: { pusty: boolean }) {
   usePozycjonowanie({
-    tytul: "Dokumentacja",
-    opis: OPIS,
+    ...seoStrony("/portal/dokumentacja"),
     sciezka: sciezka("dokumentacja"),
     dane: okruszki([
       { nazwa: "Portal", sciezka: sciezka("glowna") },
@@ -133,10 +141,7 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
         // ekranie. Na telefonie jest **nad** tekstem, więc „obok” kazało szukać czegoś,
         // czego tam nie ma.
         <div className="mt-4 max-w-prose space-y-4 text-muted">
-          <p>
-            Dokumentacja opisuje ekrany i moduły Nexusa: gdzie co jest, co robi i czego się
-            po nim spodziewać. Wybierz zagadnienie ze spisu treści albo idź po kolei.
-          </p>
+          <p>{WSTEP_DOKUMENTACJI}</p>
           {/* Tytuły materiałów w cudzysłowie: bez niego zdanie „Pasek modułów opisuje Co
               gdzie znajdziesz” czyta się jak dwa orzeczenia bez spójnika. */}
           <p>
@@ -172,7 +177,7 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
             <Odsylacz adres={sciezka("wiedza")} className="odsylacz-w-tekscie">
               centrum wiedzy
             </Odsylacz>
-            , a o pracy z Nexusem piszemy na{" "}
+            , a&nbsp;o&nbsp;pracy z Nexusem piszemy na{" "}
             <Odsylacz adres={sciezka("blog")} className="odsylacz-w-tekscie">
               blogu
             </Odsylacz>
@@ -197,8 +202,9 @@ export function Dokumentacja({ slug }: { slug: string | null }) {
       />
       <div className="mt-6 grid gap-10 lg:grid-cols-[16rem_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="mb-3 text-sm font-semibold tracking-wide text-subtle uppercase">Spis treści</h2>
-          <SpisTresci aktywny={slug} pozycje={pozycje} ladowanie={spis.ladowanie} />
+          <Rozwijany etykieta="Spis treści" otwartyDomyslnie={!slug}>
+            <SpisTresci aktywny={slug} pozycje={pozycje} ladowanie={spis.ladowanie} />
+          </Rozwijany>
         </aside>
         <div className="min-h-[24rem]">{slug ? <TrescStrony slug={slug} /> : <Wprowadzenie pusty={!spis.ladowanie && pozycje.length === 0} />}</div>
       </div>

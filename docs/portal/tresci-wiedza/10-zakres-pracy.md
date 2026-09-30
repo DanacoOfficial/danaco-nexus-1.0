@@ -4,6 +4,8 @@ seo_opis: Które działania Nexus wykonuje bez pytania, które czekają na Twój
 zajawka: Trzy zakresy pracy agenta: bez pytania, na Twoje zatwierdzenie i poza zakresem — oraz to, gdzie dane wychodzą poza serwer.
 znaczniki: zgody, bezpieczeństwo, agent
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Co Nexus robi sam, co po zatwierdzeniu, a co zostaje Tobie
 
@@ -77,3 +79,7 @@ wpis [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/pryw
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć zadanie, które kończy się plikiem,
 a nie wysyłką. Zobaczysz, gdzie
 Nexus pracuje sam i w którym momencie zatrzymuje się po Twoją zgodę.
+
+## Zobacz też
+
+- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – serwer, agent i miejsce Twoich plików

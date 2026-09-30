@@ -10,10 +10,11 @@ import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
 import { Naglowek, Sekcja } from "./sekcje";
 import { ograniczonyRuch, PrzejscieWidoku, useWidocznosc } from "../ruch";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { ChevronIcon, CloudIcon, MicIcon, MonitorIcon, PauseIcon, PlayIcon } from "../components/icons";
 import { CodeIcon, DocumentIcon, GlobeIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon, type IconProps } from "../shell/icons";
 import "./akcja.css";
-import { tlo } from "./uzyj";
+import { useTlo } from "./uzyj";
 
 /** Nagranie dziedziny: pierwsze narzędzie, dla którego pakiet ruchu ma ujęcie. */
 function nagranieDziedziny(indeks: number) {
@@ -69,16 +70,26 @@ const KLASA_STRZALKI =
 export function SekcjaNarzedzi() {
   const [wybrana, setWybrana] = useState(0);
   const [automatycznie, setAutomatycznie] = useState(false);
-  const [element, widoczne] = useWidocznosc<HTMLDivElement>({ ciagla: true });
+  const [element, widocznaSurowo, zmierzone] = useWidocznosc<HTMLDivElement>({ ciagla: true });
+  // Pokaz i nagranie ruszają dopiero po pomiarze: strona z prerenderu jest „widoczna” z założenia.
+  const widoczne = widocznaSurowo && zmierzone;
   const wideo = useRef<HTMLVideoElement>(null);
   const lista = useRef<HTMLDivElement>(null);
   const zakladki = useRef<(HTMLButtonElement | null)[]>([]);
   // Dziedziny przełączają się same, dopóki odwiedzający nie wybierze jednej — wtedy strona
   // przestaje mu ją zabierać. Pod kursorem i przy fokusie przełączanie stoi, a przy
   // ograniczonym ruchu nie rusza wcale. Przycisk „Wstrzymaj” to wymóg WCAG 2.2.2.
-  const [samo, setSamo] = useState(() => !ograniczonyRuch());
+  // Pierwszy rysunek z prerenderu zakłada ruch (tak jak serwer); przy ograniczonym ruchu poprawia to efekt.
+  const zPrerenderu = useRenderZPrerenderu();
+  const [samo, setSamo] = useState(() => zPrerenderu || !ograniczonyRuch());
+  useEffect(() => {
+    if (ograniczonyRuch()) setSamo(false);
+  }, []);
   const [zawieszone, setZawieszone] = useState(false);
   const biegnie = samo && widoczne && !zawieszone;
+  // Nagrania dziedzin nie są pobierane, dopóki sekcja nie wejdzie w pole widzenia (`preload="none"`).
+  const wczytajWideo = useRef(false);
+  if (widoczne) wczytajWideo.current = true;
   const grupa = DZIEDZINY[wybrana];
   const zrodla = nagranieDziedziny(wybrana);
   const liczba = DZIEDZINY.length;
@@ -89,7 +100,7 @@ export function SekcjaNarzedzi() {
     if (!film) return;
     if (widoczne && !ograniczonyRuch()) odtworz(film);
     else film.pause();
-  }, [widoczne, wybrana]);
+  }, [widoczne, wybrana, wczytajWideo.current]);
 
   useEffect(() => {
     if (!biegnie) return;
@@ -132,8 +143,9 @@ export function SekcjaNarzedzi() {
     wybierz(ruch[zdarzenie.key], true);
   };
 
+  const tloSekcji = useTlo("aurora-mgla", 0.5);
   return (
-    <Sekcja id="narzedzia" className="landing-tlo" style={tlo("aurora-mgla", 0.5)}>
+    <Sekcja id="narzedzia" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Zakres"
         tytul="Dziesięć dziedzin. Jedna rozmowa."
@@ -222,7 +234,7 @@ export function SekcjaNarzedzi() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block">{pozycja.tytul}</span>
-                    <span className="mt-0.5 block text-xs text-subtle">
+                    <span className="mt-0.5 block text-xs text-muted">
                       {pozycja.narzedzia.length} {odmiana(pozycja.narzedzia.length)}
                     </span>
                   </span>
@@ -261,11 +273,11 @@ export function SekcjaNarzedzi() {
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               aria-hidden="true"
             >
-              {zrodla.webm && <source src={zrodla.webm} type="video/webm" />}
-              {zrodla.mp4 && <source src={zrodla.mp4} type="video/mp4" />}
+              {wczytajWideo.current && zrodla.webm && <source src={zrodla.webm} type="video/webm" />}
+              {wczytajWideo.current && zrodla.mp4 && <source src={zrodla.mp4} type="video/mp4" />}
             </video>
           )}
           {/* Pasek przełączania pod nagraniem: strzałki, kropki postępu i numer dziedziny. */}
@@ -282,11 +294,11 @@ export function SekcjaNarzedzi() {
                   aria-label={pozycja.tytul}
                   title={pozycja.tytul}
                   onClick={() => wybierz(indeks)}
-                  className={`zakres-kropka h-2 rounded-full ${indeks === wybrana ? "w-6 bg-accent" : "w-2 bg-line hover:bg-muted"}`}
+                  className={`zakres-kropka relative h-2 rounded-full ${indeks === wybrana ? "w-6 bg-accent" : "w-2 bg-line hover:bg-muted"}`}
                 />
               ))}
             </div>
-            <span className="hidden font-mono text-xs text-subtle sm:inline">
+            <span className="hidden font-mono text-xs text-muted sm:inline">
               {wybrana + 1} / {liczba}
             </span>
             <button type="button" onClick={() => wybierz(wybrana + 1)} aria-label="Następna dziedzina" className={KLASA_STRZALKI}>
@@ -303,7 +315,7 @@ export function SekcjaNarzedzi() {
                 <li key={narzedzie.id} className="rounded-lg border border-line px-3.5 py-2.5 transition-colors hover:border-accent/50 hover:bg-hover">
                   <span className="text-sm font-medium text-fg">{narzedzie.nazwa}</span>
                   {narzedzie.przyklad && (
-                    <span className="mt-1 block text-xs text-subtle">„{narzedzie.przyklad}”</span>
+                    <span className="mt-1 block text-xs text-muted">„{narzedzie.przyklad}”</span>
                   )}
                 </li>
               ))}

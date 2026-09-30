@@ -2,6 +2,14 @@
 
 // Liczba narzędzi pochodzi z rejestru agenta — wpisana ręcznie rozjechałaby się z aplikacją.
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
+import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
+
+/**
+ * Akapit pod hasłem: nazwa kategorii (osobisty agent AI), odbiorcy (odbiorca główny – sprawy domowe
+ * i jednoosobowa firma, drugorzędny – małe biuro; decyzja 2.9) i obietnica. Najwyżej 25 słów.
+ */
+export const HERO_AKAPIT =
+  "Osobisty agent AI po polsku – dla domu, jednoosobowej firmy i małego biura. Zamień jedno zdanie w gotowy plik: pismo, arkusz, plakat.";
 
 export const HERO_FAKTY = [
   // Pierwsza kapsuła niesie główny przekaz strony — ma stać w pierwszym ekranie,
@@ -58,7 +66,9 @@ export interface Karta {
   szeroka?: boolean;
 }
 
-/** Funkcje — siatka bento. Siedem kart „Życie”, siedem „Praca”. */
+/** Funkcje – siatka bento. Kolejność kart idzie za odbiorcami: najpierw przykłady dla osoby prowadzącej
+ * dom i jednoosobową firmę (decyzja 2.9), potem dla małego biura; na końcu to, co wymaga
+ * dodatkowego programu albo znajomości repozytorium, bo dla obu grup jest dodatkiem, nie wejściem. */
 export const KARTY: Karta[] = [
   {
     rodzaj: "zycie",
@@ -66,12 +76,6 @@ export const KARTY: Karta[] = [
     opis: "Mów, zamiast pisać. Nexus słucha po polsku i czyta odpowiedź na głos — także bajkę o smoku, który bał się ciemności.",
     narzedzia: "Tryb rozmowy głosowej · czytanie odpowiedzi na głos",
     szeroka: true,
-  },
-  {
-    rodzaj: "praca",
-    naglowek: "Krzywe zdjęcie faktury. Czysty PDF.",
-    opis: "Nexus prostuje skan, rozpoznaje tekst po polsku i wypisuje kwotę z terminem. Z 300 zdjęć składa jedną tabelę.",
-    narzedzia: "enhance_document_scan · ocr_documents",
   },
   {
     rodzaj: "praca",
@@ -87,21 +91,21 @@ export const KARTY: Karta[] = [
   },
   {
     rodzaj: "praca",
-    naglowek: "Godzina nagrania. Jedna strona notatek.",
-    opis: "Transkrypcja, streszczenie i lista zadań z każdego spotkania.",
-    narzedzia: "transcribe_audio · write_document",
-  },
-  {
-    rodzaj: "praca",
-    naglowek: "Pytasz własnymi słowami.",
-    opis: "Wyszukiwanie po znaczeniu we wszystkich zaindeksowanych dokumentach. Dostajesz fragment i źródło.",
-    narzedzia: "index_documents · search_documents",
+    naglowek: "Krzywe zdjęcie faktury. Czysty PDF.",
+    opis: "Nexus prostuje skan, rozpoznaje tekst po polsku i wypisuje kwotę z terminem. Z 300 zdjęć składa jedną tabelę.",
+    narzedzia: "enhance_document_scan · ocr_documents",
   },
   {
     rodzaj: "zycie",
     naglowek: "312 zdjęć z wakacji. Jedno polecenie.",
     opis: "Korekta, zmniejszenie do wysyłki rodzinie, archiwum ZIP i zapis w chmurze.",
     narzedzia: "enhance_photo · convert_images · create_archive · cloud_save",
+  },
+  {
+    rodzaj: "praca",
+    naglowek: "Pismo do ubezpieczyciela.",
+    opis: "Dołączasz dokumenty sprawy i mówisz, o co chodzi. Wracasz z gotowym pismem w DOCX i PDF.",
+    narzedzia: "ocr_documents · write_document",
   },
   {
     rodzaj: "zycie",
@@ -116,22 +120,46 @@ export const KARTY: Karta[] = [
     narzedzia: "video_compose · video_to_gif",
   },
   {
-    rodzaj: "praca",
-    naglowek: "Pismo do ubezpieczyciela.",
-    opis: "Dołączasz dokumenty sprawy i mówisz, o co chodzi. Wracasz z gotowym pismem w DOCX i PDF.",
-    narzedzia: "ocr_documents · write_document",
+    rodzaj: "zycie",
+    naglowek: "Strona dla klubu. Adres jeszcze tego dnia.",
+    opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz samodzielnie, a strona staje pod adresem /s/nazwa-strony/.",
+    narzedzia: "site_write_file · site_save_version · site_publish",
+  },
+  {
+    rodzaj: "zycie",
+    naglowek: "Tło wycięte, obiekt starty z kadru.",
+    opis: "Wytnij tło, wstaw nowe, usuń z kadru to, co przeszkadza. Mówisz, co ma zniknąć – resztę robi Nexus.",
+    narzedzia: "remove_background · change_background · erase_objects",
+  },
+  {
+    rodzaj: "zycie",
+    naglowek: "Instrukcja po niemiecku. Czytasz po polsku.",
+    opis: "Tłumaczenie DOCX, PPTX i PDF z zachowaniem układu – tabele, podpisy i numeracja zostają na swoim miejscu.",
+    narzedzia: "translate_document",
   },
   {
     rodzaj: "praca",
-    naglowek: "Pliki pod tym samym dachem.",
-    opis: "Chmura osobista pod adresem Nexusa, jedno logowanie, pliki i wyniki w jednym miejscu. Synchronizacja z komputerem i telefonem — od planu Pro.",
-    narzedzia: "cloud_browse · cloud_import · cloud_save",
+    naglowek: "Godzina nagrania. Jedna strona notatek.",
+    opis: "Transkrypcja, streszczenie i lista zadań z każdego spotkania.",
+    narzedzia: "transcribe_audio · write_document",
   },
   {
     rodzaj: "praca",
     naglowek: "Skrzynka odpisana. Termin w kalendarzu.",
     opis: "Nexus czyta pocztę, szuka w niej konkretnej sprawy i pisze odpowiedź. Wysyła dopiero wtedy, gdy ją przeczytasz i klikniesz „Wyślij”.",
     narzedzia: "mail_search · mail_read · mail_draft · calendar_create",
+  },
+  {
+    rodzaj: "praca",
+    naglowek: "Pytasz własnymi słowami.",
+    opis: "Wyszukiwanie po znaczeniu we wszystkich zaindeksowanych dokumentach. Dostajesz fragment i źródło.",
+    narzedzia: "index_documents · search_documents",
+  },
+  {
+    rodzaj: "praca",
+    naglowek: "Pliki pod tym samym dachem.",
+    opis: "Chmura osobista pod adresem Nexusa, jedno logowanie, pliki i wyniki w jednym miejscu. Synchronizacja z komputerem i telefonem – od planu Pro.",
+    narzedzia: "cloud_browse · cloud_import · cloud_save",
   },
   {
     rodzaj: "praca",
@@ -142,26 +170,8 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "praca",
     naglowek: "Sięga do Twojego komputera.",
-    opis: "Znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna. Połączenie z komputerem włączasz samodzielnie, a polecenie, które coś zmienia, czeka na Twoją zgodę.",
+    opis: "Po połączeniu komputera przez Nexus Desktop znajdzie plik na dysku, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które coś zmienia, czeka na Twoją zgodę.",
     narzedzia: "pc_find_files · pc_info · pc_screenshot · pc_powershell",
-  },
-  {
-    rodzaj: "zycie",
-    naglowek: "Tło wycięte, obiekt starty z kadru.",
-    opis: "Wytnij tło, wstaw nowe, usuń z kadru to, co przeszkadza. Mówisz, co ma zniknąć — resztę robi Nexus.",
-    narzedzia: "remove_background · change_background · erase_objects",
-  },
-  {
-    rodzaj: "zycie",
-    naglowek: "Instrukcja po niemiecku. Czytasz po polsku.",
-    opis: "Tłumaczenie DOCX, PPTX i PDF z zachowaniem układu — tabele, podpisy i numeracja zostają na swoim miejscu.",
-    narzedzia: "translate_document",
-  },
-  {
-    rodzaj: "zycie",
-    naglowek: "Strona dla klubu. Adres jeszcze tego dnia.",
-    opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz samodzielnie, a strona staje pod adresem /s/nazwa-strony/.",
-    narzedzia: "site_write_file · site_save_version · site_publish",
   },
 ];
 
@@ -285,7 +295,7 @@ export const GWARANCJE = [
   },
   {
     tytul: "Serwer stoi w Unii Europejskiej",
-    opis: "Rozpoznawanie tekstu, poprawę zdjęć, transkrypcję i wyszukiwanie po znaczeniu liczy sama usługa. Do silnika prowadzącego rozmowę idzie treść polecenia i te fragmenty plików, których wymaga zadanie.",
+    opis: `Rozpoznawanie tekstu, poprawę zdjęć, transkrypcję i wyszukiwanie po znaczeniu wykonuje serwer Nexusa. ${OPIS_DANYCH_POZA_SERWEREM}`,
   },
   {
     tytul: "Zamknięty zestaw uprawnień",
@@ -370,7 +380,7 @@ export const PLANY: Plan[] = [
     dostepny: true,
     dlaKogo: "Twój asystent do pism, skanów, zdjęć i nagrań. Mówisz, co ma powstać, a odbierasz gotowy plik.",
     cena: "Cena w pełnym cenniku",
-    przycisk: "Pobieram",
+    przycisk: "Zacznij 7 dni próbnych",
     zawartosc: [
       "Rozmowa pisana i głosowa z Nexusem",
       "Dokumenty, zdjęcia i nagrania — wynikiem jest plik",
@@ -381,7 +391,7 @@ export const PLANY: Plan[] = [
       // chmury osobistej i skrzynek”). „Chmura — 1 GB” czytało się tak, jakby pliki
       // rozmów miały osobny zapas. Poczta podłączona przez IMAP zostaje u dostawcy i tej
       // przestrzeni nie zajmuje — tak samo mówi portal (`portal/tresc.ts`).
-      "1 GB wspólnej przestrzeni na pliki i chmurę; poczta zostaje u Twojego dostawcy",
+      "1 GB na pliki i chmurę – poczta nie zajmuje miejsca",
       "Adres e-mail @nexus.mail.pl — w przygotowaniu",
       "Aplikacja na komputer i telefon",
     ],
@@ -393,14 +403,14 @@ export const PLANY: Plan[] = [
     dostepny: true,
     dlaKogo: "Dla osób, które pracują z Nexusem codziennie: więcej zadań naraz, wersje plików i synchronizacja z urządzeniami.",
     cena: "Cena w pełnym cenniku",
-    przycisk: "Wybierz plan",
+    przycisk: "Wybierz plan Pro",
     zawartosc: [
       "Wszystko z planu Osobistego",
       "Osiem zadań naraz zamiast czterech",
-      "Pięciokrotnie większy zakres pracy",
+      "5 razy więcej pracy w miesiącu niż w planie Osobistym",
       "Wersje plików — wracasz do wczorajszej wersji dokumentu",
       "Synchronizacja z komputerem i telefonem",
-      "2 GB wspólnej przestrzeni na pliki i chmurę; poczta zostaje u Twojego dostawcy",
+      "2 GB na pliki i chmurę – poczta nie zajmuje miejsca",
       // Zamiast „automatyzacji według harmonogramu”: katalog planów takiej pozycji nie zna
       // (`platnosci/uprawnienia.py` — „automatyzacje nie mają jeszcze modułu”), a karta
       // planu na stronie sprzedażowej nie może obiecywać czegoś, czego produkt nie robi.
@@ -418,7 +428,7 @@ export const PLANY: Plan[] = [
     dostepny: true,
     dlaKogo: "Dla rodziny, wspólników albo małego zespołu. Każdy ma własne konto, a zakres pracy jest wspólny.",
     cena: "Cena w pełnym cenniku",
-    przycisk: "Wybierz plan",
+    przycisk: "Wybierz plan Grupa",
     zawartosc: [
       "Wszystko z planu Pro",
       "Własne konto i 2 GB przestrzeni dla każdej osoby",
@@ -459,7 +469,7 @@ export const PYTANIA = [
   {
     pytanie: "Czy moje dane wychodzą poza Nexusa?",
     odpowiedz:
-      "Tylko w zakresie potrzebnym do zadania: treść Twojej wiadomości oraz fragmenty i podglądy plików, które agent musi przeczytać. Pliki w całości, historia rozmów i indeks wiedzy zostają w Twojej przestrzeni. Pełny wykaz dostawców, którym powierzamy przetwarzanie, znajdziesz w polityce prywatności.",
+      OPIS_DANYCH_POZA_SERWEREM,
   },
   {
     // Pytanie o pierwszy krok stoi w szóstce widocznej od razu: sekcja pytań jest ostatnim
@@ -471,7 +481,7 @@ export const PYTANIA = [
   {
     pytanie: "Co Nexus liczy u siebie?",
     odpowiedz:
-      "Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu liczy sama usługa, na serwerze w Unii Europejskiej. Rozumowanie i plan zadania prowadzi silnik Nexusa: idzie do niego treść polecenia i te fragmenty plików, których zadanie wymaga. Niczego nie wybierasz — przy przeciążeniu Nexus sam przechodzi na silnik zapasowy.",
+      `Rozpoznawanie tekstu ze skanów, powiększanie zdjęć, transkrypcję nagrań i wyszukiwanie po znaczeniu wykonuje serwer Nexusa w Unii Europejskiej. Rozumowanie i plan zadania prowadzi silnik Nexusa. ${OPIS_DANYCH_POZA_SERWEREM} Niczego nie wybierasz – przy przeciążeniu Nexus przechodzi na silnik zapasowy.`,
   },
   {
     pytanie: "Czy OCR dobrze radzi sobie z polskim tekstem?",

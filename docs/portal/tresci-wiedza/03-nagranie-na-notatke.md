@@ -1,15 +1,18 @@
 ---
-seo_tytul: Transkrypcja spotkania: z nagrania notatka — Danaco Nexus
-seo_opis: Z nagrania audio lub wideo powstaje zapis ze znacznikami czasu, notatka z ustaleniami, lista zadań i napisy SRT. Zobacz przykładowe polecenie.
-zajawka: Transkrypcja nagrania ze spotkania po polsku: jakie pliki przyjmuje Nexus, jak napisać polecenie i co dostajesz — zapis, notatkę, zadania i napisy.
+seo_tytul: Notatka ze spotkania z nagrania – Danaco Nexus
+seo_opis: Z nagrania spotkania powstaje notatka z ustaleniami i lista zadań: kto, co i do kiedy. Jak napisać polecenie i co sprawdzić przed rozesłaniem.
+zajawka: Notatka ze spotkania na jedną stronę i lista zadań z terminami – z nagrania, które leży na dysku. Polecenie, wynik i zgoda uczestników.
 znaczniki: transkrypcja, nagrania, notatki
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
-# Jak spisać nagranie ze spotkania
+# Jak zrobić notatkę ze spotkania z nagrania
 
-Nagranie spotkania zamieniasz w notatkę jednym poleceniem: dołączasz plik dźwiękowy albo
-wideo i piszesz, co ma z niego powstać. Nexus spisuje wypowiedzi ze znacznikami czasu
-i układa z tego notatkę z listą zadań.
+Notatkę ze spotkania robisz jednym poleceniem: dołączasz nagranie i piszesz, co ma z niego
+powstać. Nexus układa ustalenia w kolejności tematów, a zadania wypisuje osobno: kto, co
+i do kiedy. Zapis nagrania słowo w słowo, bez notatki, opisuje poradnik
+[jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst).
 
 ## Materiał przyjmowany przez moduł Studio
 
@@ -54,3 +57,8 @@ sam dostarczysz.
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz nagranie z ostatniego spotkania i poproś
 o notatkę z listą zadań.
 Gotowe pliki znajdziesz w rozmowie i w module Pliki.
+
+## Zobacz też
+
+- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – zapis nagrania, bez notatki ze spotkania
+- [Transkrypcja nagrań po polsku](/portal/s/transkrypcja-nagran) – tekst, notatka i napisy z jednego nagrania

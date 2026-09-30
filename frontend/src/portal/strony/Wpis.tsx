@@ -27,6 +27,11 @@ function zaczynaSieOd(tresc: string, zajawka: string): boolean {
   return poczatek.length > 40 && wstep.startsWith(poczatek);
 }
 
+/** Autorzy, którzy mają własną stronę w portalu (adres to kontrakt karty 6.9: /portal/s/autor). */
+export const STRONY_AUTOROW: Record<string, string> = {
+  "Dariusz Naharnowicz": sciezka("strona", "autor"),
+};
+
 export function Wpis({
   strona,
   rodzaj,
@@ -43,6 +48,12 @@ export function Wpis({
   const adresSekcji = strona === "strona" ? sciezka("glowna") : sciezka(strona);
   const zasob = useZasob(() => portalApi.szczegoly(rodzaj, slug), `${rodzaj}:${slug}`);
   const pozycja = zasob.dane;
+  // Strony statyczne (/portal/s/…) nie mają sekcji: okruszki to „Portal” i tytuł, bez drugiego „Portal”.
+  const sciezkaOkruszkow = (tytul: string) => [
+    { nazwa: "Portal", sciezka: sciezka("glowna") },
+    ...(strona === "strona" ? [] : [{ nazwa: nazwaSekcji, sciezka: adresSekcji }]),
+    { nazwa: tytul, sciezka: adres },
+  ];
 
   usePozycjonowanie({
     tytul: pozycja?.seo?.meta_title || pozycja?.title || nazwaSekcji,
@@ -65,25 +76,23 @@ export function Wpis({
             zmieniono: pozycja.updated_at,
             typ: TYPY_SCHEMA[rodzaj],
           }),
-          okruszki([
-            { nazwa: "Portal", sciezka: sciezka("glowna") },
-            { nazwa: nazwaSekcji, sciezka: adresSekcji },
-            { nazwa: pozycja.title, sciezka: adres },
-          ]),
+          okruszki(sciezkaOkruszkow(pozycja.title)),
         ]
       : undefined,
   });
 
   if (zasob.ladowanie) {
+    // Wysokość ekranu, nie 32 rem: stopka portalu stoi poniżej pierwszego ekranu i po wczytaniu
+    // treści nie przesuwa niczego, co czytelnik widzi (CLS wpisów, karta 4.10).
     return (
-      <div className="min-h-[32rem] pt-8">
+      <div className="min-h-[100svh] pt-8">
         <Ladowanie wierszy={4} etykieta="Wczytywanie treści" />
       </div>
     );
   }
   if (zasob.blad || !pozycja) {
     return (
-      <div className="min-h-[32rem] pt-8">
+      <div className="min-h-[100svh] pt-8">
         <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
           Nie znaleziono treści
         </h1>
@@ -99,13 +108,7 @@ export function Wpis({
 
   return (
     <article className="pt-8">
-      <Okruszki
-        pozycje={[
-          { nazwa: "Portal", sciezka: sciezka("glowna") },
-          { nazwa: nazwaSekcji, sciezka: adresSekcji },
-          { nazwa: pozycja.title, sciezka: adres },
-        ]}
-      />
+      <Okruszki pozycje={sciezkaOkruszkow(pozycja.title)} />
       <header className="mt-4">
         <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none sm:text-4xl">
           {pozycja.title}
@@ -114,7 +117,18 @@ export function Wpis({
           {pozycja.published_at && (
             <time dateTime={pozycja.published_at}>Opublikowano {dataPolska(pozycja.published_at)}</time>
           )}
-          {pozycja.author && <span>· {pozycja.author}</span>}
+          {pozycja.author && (
+            <span>
+              ·{" "}
+              {STRONY_AUTOROW[pozycja.author] && STRONY_AUTOROW[pozycja.author] !== adres ? (
+                <Odsylacz adres={STRONY_AUTOROW[pozycja.author]} className="odsylacz-w-tekscie" rel="author">
+                  {pozycja.author}
+                </Odsylacz>
+              ) : (
+                pozycja.author
+              )}
+            </span>
+          )}
         </p>
         {/* Zajawka jako wstęp nad treścią — ale **tylko wtedy, gdy nie jest** pierwszym
           akapitem artykułu. Zajawka powstaje domyślnie ze wstępu materiału, więc inaczej

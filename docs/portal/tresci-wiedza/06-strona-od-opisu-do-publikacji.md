@@ -4,6 +4,8 @@ seo_opis: Jak zbudować stronę firmową z opisu w rozmowie: od czego zacząć
 zajawka: Strona internetowa z opisu: cel strony, treść i zdjęcia, poprawki na szkicu, wersje, publikacja i kontrola przed pokazaniem jej innym.
 znaczniki: strony www, strona firmowa
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-28
 ---
 # Jak zbudować i opublikować stronę
 

@@ -1,9 +1,11 @@
 ---
 seo_tytul: Prywatność w Nexusie: gdzie leżą Twoje pliki — Danaco Nexus
 seo_opis: Gdzie są konto, rozmowy i pliki, co wychodzi poza serwer przy zadaniu, jak długo trzymamy dane i jak je usunąć. Streszczenie zasad Danaco Nexus.
-zajawka: Co zostaje na serwerze, co trafia do modelu przy wykonaniu zadania, które funkcje dotykają danych osób trzecich i jak usunąć konto.
+zajawka: Co zostaje na serwerze, co trafia do silnika przy wykonaniu zadania, które funkcje dotykają danych osób trzecich i jak usunąć konto.
 znaczniki: prywatność, bezpieczeństwo, dane
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-30
 ---
 # Prywatność w Nexusie: gdzie leżą Twoje pliki
 
@@ -23,13 +25,11 @@ Cenę tego rozwiązania mówimy wprost: pliki, z którymi pracujesz, muszą tra
 Dlatego zakres przekazywanych danych opisujemy poniżej, zamiast zbywać go ogólnym zdaniem
 o bezpieczeństwie.
 
-## Zakres przekazywany do modelu
+## Zakres przekazywany do silnika
 
-Wykonanie zadania wymaga przekazania modelowi językowemu treści polecenia i historii
-bieżącej rozmowy. Trafia tam też to, co agent musi przeczytać, żeby wykonać zadanie:
-fragmenty plików (także znalezione w bazie wiedzy), treść wiadomości e-mail, wydarzenia
-z kalendarza i inne wyniki narzędzi, na przykład wypis katalogu w chmurze. Pełna treść
-plików, których zadanie nie dotyczy, zostaje w przestrzeni Twojego konta.
+Do silnika prowadzącego rozmowę trafia tylko to, czego wymaga bieżące zadanie: treść polecenia, historia bieżącej rozmowy, wyniki narzędzi i te fragmenty plików, które agent musi przeczytać. Reszta plików, baza wiedzy, hasła i dane rozliczeniowe zostają w Twojej przestrzeni. Pełny wykaz odbiorców danych podaje polityka prywatności.
+
+Wynikiem narzędzia bywa fragment pliku (także znaleziony w bazie wiedzy), treść wiadomości e-mail, wydarzenie z kalendarza albo wypis katalogu w chmurze. Pełna treść plików, których zadanie nie dotyczy, zostaje w przestrzeni Twojego konta.
 
 Agent pracuje w wydzielonej przestrzeni Twojego konta. Granicy pilnuje piaskownica
 systemowa, a nie treść instrukcji — instrukcję da się obejść zdaniem, piaskownicy nie.
@@ -80,3 +80,7 @@ z opłacanym planem nie usuniesz, dopóki nie zrezygnujesz z planu w module T
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) i sprawdź to na własnym pliku, zanim wgrasz cokolwiek wrażliwego. Połączone
 urządzenia i ich klucze przejrzysz później w module Sprzęt, a dane konta w Ustawieniach.
+
+## Zobacz też
+
+- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – pełny podział pracy między serwer, agenta i model

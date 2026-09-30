@@ -4,6 +4,8 @@ seo_opis: Moduł Sprzęt: łączenie telefonu, Nexus Desktop i dodatku do przeg
 zajawka: Łączenie urządzeń kluczem, aplikacje do pobrania, cofanie kluczy, powiadomienia i zgody: co Nexus robi sam, a co czeka na Twój przycisk.
 znaczniki: urządzenia, zgody, bezpieczeństwo
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-28
 ---
 # Urządzenia i zgody
 

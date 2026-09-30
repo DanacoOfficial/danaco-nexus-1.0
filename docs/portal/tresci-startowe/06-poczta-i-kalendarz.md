@@ -4,6 +4,8 @@ seo_opis: Opis modułów Poczta i Kalendarz: skrzynki, foldery, odpowiedzi przy
 zajawka: Ekrany modułów Poczta i Kalendarz: podłączenie skrzynki, praca w skrzynce, odpowiedzi z Nexusem, wydarzenia i synchronizacja z telefonem.
 znaczniki: poczta, kalendarz
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-28
 ---
 # Moduły Poczta i Kalendarz: opis ekranów
 

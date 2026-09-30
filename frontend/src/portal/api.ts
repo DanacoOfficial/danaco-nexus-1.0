@@ -222,5 +222,6 @@ export function dataPolska(iso: string | null): string {
   if (!iso) return "";
   const data = new Date(iso);
   if (Number.isNaN(data.getTime())) return "";
-  return data.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
+  // Strefa stała: ta sama data na serwerze prerenderu i w przeglądarce, niezależnie od jej strefy.
+  return data.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Warsaw" });
 }

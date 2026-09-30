@@ -4,6 +4,8 @@ seo_opis: Wykaz zadań, które Nexus wykonuje za Ciebie: OCR skanów, transkrypc
 zajawka: Pełny wykaz narzędzi, po które Nexus sięga w Twoim imieniu, podzielony na dziedziny, z opisem i przykładem użycia przy każdej pozycji.
 znaczniki: narzędzia, katalog
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-28
 ---
 # Katalog narzędzi agenta otwarty w portalu
 

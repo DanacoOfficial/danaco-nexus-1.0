@@ -98,18 +98,33 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "aplikacje",
         "Aplikacje i kod",
         "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. "
-        "Obok stoi kontrola jakości kodu i ponad 500 programów serwera do użycia na Twoich plikach.",
+        "Obok stoi kontrola jakości kodu i {programow} programów serwera do użycia na Twoich plikach.",
         ("app_templates", "app_from_template", "program-kod-kontrola", "server_programs",
          "program_instrukcja", "run_program"),
     ),
     (
         "komputer",
         "Twój komputer",
-        "Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna i wykona polecenie. "
-        "Połączenie z komputerem jest domyślnie wyłączone — włączasz je sam.",
+        "Połącz komputer przez Nexus Desktop, a Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, "
+        "zrobi zrzut okna i wykona polecenie. Połączenie jest domyślnie wyłączone – włączasz je osobiście.",
         ("pc_info", "pc_find_files", "pc_read_file", "pc_screenshot", "pc_powershell"),
     ),
 ]
+
+# Opisy dla klienta, które zastępują pierwsze zdanie opisu z rejestru. Opis w rejestrze jest pisany
+# dla modelu i zawiera nazwy pól, poleceń i środowisk („szukaj_szablonu”, „python (dzwiek)”);
+# klient ma dostać zdanie o tym, co dostaje, bez identyfikatorów i nazw poleceń serwera.
+OPISY_DLA_KLIENTA: dict[str, str] = {
+    "site_kit_catalog": (
+        "Katalog tego, z czego można zbudować witrynę: ponad tysiąc otwartych szablonów z licencjami "
+        "i opisem, biblioteki bloków oraz zestaw Danaco Web Kit – wzory dla branż, motywy, kroje "
+        "nagłówków, gotowe sekcje i szablony aplikacji."
+    ),
+    "run_program": (
+        "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW "
+        "i HDR, filtry obrazu, 3D i CAD, dźwięk, PDF, skład dokumentów i dane."
+    ),
+}
 
 # Możliwości, które agent wykonuje sam programami serwera (``run_program``) — od 28.09.2026 nie
 # ma na nie gotowców w rejestrze. Katalog mówi, co człowiek dostaje, a nie na czym to stoi:
@@ -503,6 +518,38 @@ def pierwsze_zdanie(opis: str) -> str:
     return tekst
 
 
+#: Przybliżenie, które rejestr narzędzi (docstringi w `backend/nexus/tools/programy.py`) i opis
+#: dziedziny wpisują ręcznie. Katalog nie może go powtórzyć: strona produktu i portal podają tę samą,
+#: jedną liczbę (`LICZBA_PROGRAMOW`), a „ponad 500” obok „1050” to dwa różne fakty (audyt 6.4, karta 6.2).
+PRZYBLIZENIE_W_OPISIE = "ponad 500"
+
+
+def z_liczba_programow(opis: str, programow: int) -> str:
+    """Opis katalogu z liczbą programów z jednego źródła.
+
+    Zamienia `{programow}` (opisy dziedzin z tego skryptu) oraz przybliżenie „ponad 500” z rejestru
+    na liczbę zapisaną w `LICZBA_PROGRAMOW`. Sama liczba, bez „ponad”: to dokładnie tyle, ile jest
+    na serwerze, więc „ponad” byłoby zaniżeniem albo przesadą, zależnie od dnia.
+    """
+    return opis.replace("{programow}", ZNACZNIK_LICZBY).replace(PRZYBLIZENIE_W_OPISIE, ZNACZNIK_LICZBY)
+
+
+#: Miejsce liczby programów w opisie. W pliku katalogu opis z tym znacznikiem staje się szablonem
+#: `${LICZBA_PROGRAMOW}`, więc plik zmienia się przy nowej liczbie tylko w wierszu stałej – hak
+#: `prebuild` bez `--odswiez-programy` nie zmienia pliku śledzonego (bramka wydania, Z45).
+ZNACZNIK_LICZBY = "{LICZBA_PROGRAMOW}"
+
+
+def jako_ts(dane: object) -> str:
+    """Dane katalogu jako literał TypeScript; opisy z liczbą programów – szablony z `${LICZBA_PROGRAMOW}`."""
+    tekst = json.dumps(dane, ensure_ascii=False, indent=2)
+    return re.sub(
+        r'"((?:[^"\\]|\\.)*' + re.escape(ZNACZNIK_LICZBY) + r'(?:[^"\\]|\\.)*)"',
+        lambda m: "`" + m.group(1).replace("`", "\\`").replace(ZNACZNIK_LICZBY, "${LICZBA_PROGRAMOW}") + "`",
+        tekst,
+    )
+
+
 def zapisana_liczba_programow(cel: Path) -> int | None:
     """`LICZBA_PROGRAMOW` z istniejącego pliku katalogu albo None, gdy pliku lub wpisu nie ma."""
     try:
@@ -537,25 +584,6 @@ def main() -> int:
         print(f"katalog narzędzi: narzędzia bez dziedziny: {braki}", file=sys.stderr)
         return 1
 
-    dziedziny = [
-        {
-            "id": klucz,
-            "tytul": tytul,
-            "opis": opis,
-            "narzedzia": [
-                {
-                    "id": nazwa,
-                    "nazwa": MOZLIWOSCI_PROGRAMOW[nazwa][0] if nazwa in programowe else ETYKIETY[nazwa],
-                    # Pierwsze zdanie opisu z rejestru wystarcza jako zdanie do czytania.
-                    "opis": MOZLIWOSCI_PROGRAMOW[nazwa][1] if nazwa in programowe else pierwsze_zdanie(opisy[nazwa]),
-                    "przyklad": PRZYKLADY.get(nazwa, ""),
-                }
-                for nazwa in nazwy
-            ],
-        }
-        for klucz, tytul, opis, nazwy in DZIEDZINY
-    ]
-
     cel = REPO / "frontend" / "src" / "dane" / "narzedzia.ts"
     try:
         from nexus.programy_serwera import liczba_programow
@@ -574,17 +602,41 @@ def main() -> int:
                 "odśwież: npm run narzedzia -- --odswiez-programy i zatwierdź",
                 file=sys.stderr,
             )
+    dziedziny = [
+        {
+            "id": klucz,
+            "tytul": tytul,
+            "opis": z_liczba_programow(opis, programow),
+            "narzedzia": [
+                {
+                    "id": nazwa,
+                    "nazwa": MOZLIWOSCI_PROGRAMOW[nazwa][0] if nazwa in programowe else ETYKIETY[nazwa],
+                    # Pierwsze zdanie opisu z rejestru wystarcza jako zdanie do czytania.
+                    "opis": z_liczba_programow(
+                        OPISY_DLA_KLIENTA[nazwa]
+                        if nazwa in OPISY_DLA_KLIENTA
+                        else MOZLIWOSCI_PROGRAMOW[nazwa][1] if nazwa in programowe else pierwsze_zdanie(opisy[nazwa]),
+                        programow,
+                    ),
+                    "przyklad": PRZYKLADY.get(nazwa, ""),
+                }
+                for nazwa in nazwy
+            ],
+        }
+        for klucz, tytul, opis, nazwy in DZIEDZINY
+    ]
+
     tresc = (
         "// Katalog narzędzi agenta. Wynik frontend/scripts/narzedzia.py — nie edytować ręcznie.\n"
         "// Źródło prawdy: rejestr backend/nexus/tools (narzędzia, które widzi agent) i możliwości,\n"
         "// które agent wykonuje sam programami serwera (MOZLIWOSCI_PROGRAMOW w skrypcie).\n\n"
         "export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };\n"
         "export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };\n\n"
-        f"export const DZIEDZINY: DziedzinaNarzedzi[] = {json.dumps(dziedziny, ensure_ascii=False, indent=2)};\n\n"
+        f"/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */\n"
+        f"export const LICZBA_PROGRAMOW = {programow};\n\n"
+        f"export const DZIEDZINY: DziedzinaNarzedzi[] = {jako_ts(dziedziny)};\n\n"
         f"/** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */\n"
         f"export const LICZBA_NARZEDZI = {len(opisy) + len(programowe)};\n"
-        f"/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */\n"
-        f"export const LICZBA_PROGRAMOW = {programow};\n"
     )
     cel.parent.mkdir(parents=True, exist_ok=True)
     cel.write_text(tresc, encoding="utf-8")

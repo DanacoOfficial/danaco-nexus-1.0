@@ -1,9 +1,11 @@
 ---
-seo_tytul: Jak pisać polecenia dla asystenta AI: przykłady — Danaco Nexus
+seo_tytul: Jak pisać polecenia dla asystenta AI – Danaco Nexus
 seo_opis: Jak opisać zadanie asystentowi AI, żeby wynik był od razu dobry: wynik, przeznaczenie, granice i język, poprawki i gotowe przykłady poleceń.
 zajawka: Cztery rzeczy, które warto nazwać w poleceniu, jak poprawiać wynik, jak zlecać duże zadania i gotowe przykłady poleceń.
 znaczniki: polecenia, przykłady
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Jak formułować polecenia
 
@@ -66,3 +68,7 @@ Odpowiedź jednym zdaniem wystarcza.
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz własny plik i opisz wynik jednym zdaniem.
 Więcej gotowych poleceń z wynikiem znajdziesz w [zastosowaniach Nexusa](/portal/zastosowania). Gotowy plik dostaniesz
 w tej samej rozmowie, a później znajdziesz go w module Pliki.
+
+## Zobacz też
+
+- [Agent AI – co to jest i czym różni się od czatu](/portal/wiedza/agent-ai-co-to) – po co w ogóle polecenie, a nie rozmowa

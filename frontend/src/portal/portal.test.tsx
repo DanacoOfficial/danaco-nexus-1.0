@@ -2,9 +2,14 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseRoute, routePath } from "../shell/route";
 import { czyPortal, parsujTrase, rodzajTresci, sciezka } from "./trasy";
-import { okruszki, usePozycjonowanie, witryna } from "./seo";
+import { okruszki, tytulZMarka, usePozycjonowanie, witryna } from "./seo";
+import { liczbaSlow, TYTUL_SEO_BLOGA, TYTUL_SEO_DOKUMENTACJI, TYTUL_SEO_WIEDZY, WSTEP_BLOGA, WSTEP_DOKUMENTACJI, WSTEP_WIEDZY } from "./strony/wstepy";
+import { STRONY_AUTOROW, Wpis } from "./strony/Wpis";
+import { portalApi } from "./api";
 import { dataPolska, komunikat, brakSesji } from "./api";
 import { ApiError } from "../api";
+import { adresStronyProduktu } from "./Portal";
+import { Rozwijany } from "./strony/Rozwijany";
 import { DostawcaNawigacji, Odsylacz, Okruszki, Pole } from "./ui";
 
 afterEach(() => {
@@ -88,10 +93,12 @@ describe("dane strukturalne", () => {
     expect(dane.itemListElement[1].item).toContain("/portal/blog");
   });
 
-  it("opisuje witrynę i wyszukiwanie", () => {
+  it("opisuje stronę główną portalu przez odwołania do bytów witryny, bez drugiej organizacji", () => {
     const dane = witryna();
-    expect(dane[0]["@type"]).toBe("Organization");
-    expect(dane[1]["@type"]).toBe("WebSite");
+    expect(dane).toHaveLength(1);
+    expect(dane[0]["@type"]).toBe("WebPage");
+    expect(dane[0].publisher).toEqual({ "@id": "http://localhost:3000/#organizacja" });
+    expect(dane[0].isPartOf).toEqual({ "@id": "http://localhost:3000/#witryna" });
   });
 });
 
@@ -267,5 +274,121 @@ describe("pomocnicze funkcje API", () => {
     expect(dataPolska("2026-09-20T10:00:00+00:00")).toContain("2026");
     expect(dataPolska(null)).toBe("");
     expect(dataPolska("nie-data")).toBe("");
+  });
+});
+
+describe("odnośnik „Strona produktu”", () => {
+  it("w przeglądarce prowadzi na „/”, w oknie aplikacji na „/start”", () => {
+    expect(adresStronyProduktu("Mozilla/5.0 (X11; Linux x86_64) Chrome/130")).toBe("/");
+    expect(adresStronyProduktu("Mozilla/5.0 (Linux; Android 14) NexusAndroid/1.4")).toBe("/start");
+    expect(adresStronyProduktu("Mozilla/5.0 Electron/33.0 NexusDesktop")).toBe("/start");
+    expect(adresStronyProduktu(null)).toBe("/");
+  });
+});
+
+describe("Rozwijany", () => {
+  const podstaw = (szeroki: boolean) =>
+    vi.stubGlobal("matchMedia", (zapytanie: string) => ({
+      matches: szeroki,
+      media: zapytanie,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+
+  it("na wąskim ekranie startuje zwinięty i rozwija się po kliknięciu nagłówka", async () => {
+    podstaw(false);
+    const { container } = render(
+      <Rozwijany etykieta="Znaczniki" otwartyDomyslnie={false}>
+        <p>treść</p>
+      </Rozwijany>,
+    );
+    const szczegoly = container.querySelector("details") as HTMLDetailsElement;
+    expect(screen.getByText("Znaczniki").tagName).toBe("SUMMARY");
+    expect(szczegoly.open).toBe(false);
+    szczegoly.open = true;
+    fireEvent(szczegoly, new Event("toggle"));
+    await waitFor(() => expect(szczegoly.open).toBe(true));
+  });
+
+  it("na szerokim ekranie jest rozwinięty na stałe", async () => {
+    podstaw(true);
+    const { container } = render(
+      <Rozwijany etykieta="Spis treści" otwartyDomyslnie={false}>
+        <p>treść</p>
+      </Rozwijany>,
+    );
+    const szczegoly = container.querySelector("details") as HTMLDetailsElement;
+    await waitFor(() => expect(szczegoly.open).toBe(true));
+  });
+});
+
+describe("tytuły i wstępy portalu (karta 6.9)", () => {
+  it("dopisuje markę tylko tam, gdzie tytuł jej nie niesie i nie jest długi z „Nexus”", () => {
+    expect(tytulZMarka("Cennik")).toBe("Cennik — Danaco Nexus");
+    expect(tytulZMarka("Jak działa Danaco Nexus: serwer, agent i pliki")).toBe("Jak działa Danaco Nexus: serwer, agent i pliki");
+    const dlugi = "Prywatność w Nexusie: gdzie leżą Twoje pliki i dane";
+    expect(dlugi.length).toBeGreaterThan(50);
+    expect(tytulZMarka(dlugi)).toBe(dlugi);
+    expect(tytulZMarka("Nexus na telefonie")).toBe("Nexus na telefonie — Danaco Nexus");
+  });
+
+  it("wstępy list mają 80–120 słów", () => {
+    for (const wstep of [WSTEP_BLOGA, WSTEP_WIEDZY, WSTEP_DOKUMENTACJI]) {
+      expect(liczbaSlow(wstep)).toBeGreaterThanOrEqual(80);
+      expect(liczbaSlow(wstep)).toBeLessThanOrEqual(120);
+    }
+  });
+
+  it("tytuły list i materiałów po dodaniu marki mają 30–60 znaków", () => {
+    for (const tytul of [TYTUL_SEO_BLOGA, TYTUL_SEO_WIEDZY, TYTUL_SEO_DOKUMENTACJI]) {
+      const pelny = tytulZMarka(tytul);
+      expect(pelny.length).toBeGreaterThanOrEqual(30);
+      expect(pelny.length).toBeLessThanOrEqual(60);
+    }
+  });
+
+  it("autor z podpisu wpisu ma stronę pod adresem z kontraktu", () => {
+    expect(STRONY_AUTOROW["Dariusz Naharnowicz"]).toBe("/portal/s/autor");
+  });
+});
+
+describe("Wpis", () => {
+  const pozycja = (autor: string) => ({
+    id: "1",
+    kind: "blog",
+    slug: "wpis",
+    title: "Tytuł wpisu",
+    excerpt: "",
+    author: autor,
+    tags: [],
+    published_at: "2026-09-29T10:00:00Z",
+    updated_at: "2026-09-29T10:00:00Z",
+    body: "Treść.",
+    seo: {},
+    related: [],
+  });
+
+  it("podpis autora prowadzi na stronę autora, a na stronie statycznej okruszki nie dublują „Portal”", async () => {
+    vi.spyOn(portalApi, "szczegoly").mockResolvedValue(pozycja("Dariusz Naharnowicz") as never);
+    const { container, unmount } = render(
+      <DostawcaNawigacji nawiguj={() => {}}>
+        <Wpis strona="strona" rodzaj="strona" slug="wpis" nazwaSekcji="Portal" />
+      </DostawcaNawigacji>,
+    );
+    const autor = await screen.findByRole("link", { name: "Dariusz Naharnowicz" });
+    expect(autor.getAttribute("href")).toBe("/portal/s/autor");
+    expect(within(container.querySelector("nav") as HTMLElement).getAllByRole("link")).toHaveLength(1);
+    unmount();
+  });
+
+  it("autor bez własnej strony zostaje zwykłym tekstem", async () => {
+    vi.spyOn(portalApi, "szczegoly").mockResolvedValue(pozycja("Ktoś Inny") as never);
+    render(
+      <DostawcaNawigacji nawiguj={() => {}}>
+        <Wpis strona="blog" rodzaj="blog" slug="wpis" nazwaSekcji="Blog" />
+      </DostawcaNawigacji>,
+    );
+    await screen.findByText(/Ktoś Inny/);
+    expect(screen.queryByRole("link", { name: "Ktoś Inny" })).toBeNull();
   });
 });

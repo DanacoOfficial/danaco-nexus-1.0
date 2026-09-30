@@ -2,29 +2,33 @@
 
 import { portalApi } from "../api";
 import { LICZBA_NARZEDZI } from "../../dane/narzedzia";
+import { OPIS_DANYCH_POZA_SERWEREM } from "../../dane/opis-danych";
 import { useZasob } from "../dane";
-import { usePozycjonowanie, witryna } from "../seo";
+import { seoStrony, usePozycjonowanie, witryna } from "../seo";
 import { FUNKCJONALNOSCI, OFERTA } from "../tresc";
 import { sciezka, type PortalStrona } from "../trasy";
 import { Karta, Ladowanie, NaglowekStrony, Odsylacz, OdsylaczPrzycisk, Sekcja } from "../ui";
 import { KartaWpisu } from "./ListaWpisow";
 
-const OPIS =
-  "Danaco Nexus przyjmuje zadanie opisane jednym zdaniem i oddaje gotowy plik. Dokumenty, poczta, kalendarz i wyszukiwanie w Twoich plikach stoją w jednym oknie.";
+/** Zdanie widoczne pod nagłówkiem: nazwa kategorii i oba profile odbiorców (decyzja 2.9).
+ * Tytuł i opis dla wyszukiwarki prowadzi `dane/strony-seo.json`. */
+const LEAD =
+  "Osobisty agent AI dla domu, jednoosobowej firmy i małego biura. Opisujesz zadanie jednym zdaniem i odbierasz gotowy plik – dokumenty, poczta, kalendarz i Twoje pliki są w jednym oknie.";
 
-/** Sytuacje, w których czytelnik ma się rozpoznać — po jednej na rodzaj roboty, bez nazw technicznych. */
+/** Sytuacje, w których czytelnik ma się rozpoznać – po jednej na rodzaj roboty, bez nazw technicznych.
+ * Kolejność jak odbiorcy: najpierw dom i jednoosobowa firma, potem małe biuro (decyzja 2.9). */
 const ODBIORCY = [
   {
-    nazwa: "Stos skanów do przepisania",
-    opis: "Trzysta faktur w skanach wraca jako tabela z kwotami i przeszukiwalny plik PDF. Niczego nie przepisujesz ręcznie.",
+    nazwa: "Robota, do której brakuje specjalisty",
+    opis: "Logo, ulotka i strona firmowa powstają w rozmowie. Nie otwierasz programu graficznego i nie zamawiasz projektu na zewnątrz.",
   },
   {
     nazwa: "Materiał do opracowania",
     opis: "Nagranie spotkania wraca jako tekst ze znacznikami czasu. Dokument w obcym języku wraca z nienaruszonym układem.",
   },
   {
-    nazwa: "Robota, do której brakuje specjalisty",
-    opis: "Logo, ulotka i strona firmowa powstają w rozmowie. Nie otwierasz programu graficznego i nie zamawiasz projektu na zewnątrz.",
+    nazwa: "Stos skanów do przepisania",
+    opis: "Trzysta faktur w skanach wraca jako tabela z kwotami i przeszukiwalny plik PDF. Niczego nie przepisujesz ręcznie.",
   },
 ];
 
@@ -36,7 +40,7 @@ const PRZECHOWYWANIE = [
   },
   {
     nazwa: "Co wychodzi poza serwer",
-    opis: "Treść polecenia i dołączone pliki trafiają do modelu, który prowadzi rozmowę. Poza tym nic nie opuszcza Twojej przestrzeni.",
+    opis: OPIS_DANYCH_POZA_SERWEREM,
   },
   {
     nazwa: "Zgoda przed krokiem na zewnątrz",
@@ -63,11 +67,11 @@ const PODSTRONY: { strona: PortalStrona; nazwa: string; opis: string }[] = [
 
 export function Glowna() {
   const wpisy = useZasob(() => portalApi.lista({ typ: "blog", na_stronie: 3 }), "glowna-blog");
-  usePozycjonowanie({ tytul: "Portal produktowy", opis: OPIS, sciezka: sciezka("glowna"), dane: witryna() });
+  usePozycjonowanie({ ...seoStrony("/portal"), sciezka: sciezka("glowna"), dane: witryna() });
 
   return (
     <>
-      <NaglowekStrony tytul="Powiedz, co ma powstać. Odbierz gotowy plik." opis={OPIS}>
+      <NaglowekStrony tytul="Powiedz, co ma powstać. Odbierz gotowy plik." opis={LEAD}>
         <div className="flex flex-wrap gap-3">
           <OdsylaczPrzycisk adres="/wyprobuj">Wejdź bez rejestracji</OdsylaczPrzycisk>
           <OdsylaczPrzycisk adres={sciezka("oferta")} wariant="drugorzedny">
@@ -81,7 +85,7 @@ export function Glowna() {
 
       <Sekcja
         tytul="Dla kogo jest Nexus"
-        opis="Nexus trafia do osób, które mają na biurku konkretną robotę i nie mają do niej ani programu, ani czasu."
+        opis="Nexus trafia do osób, które prowadzą sprawy domowe i jednoosobową firmę, oraz do małych biur – wszędzie tam, gdzie jest konkretna robota, a brakuje do niej programu albo czasu."
       >
         <ul className="grid gap-4 sm:grid-cols-3">
           {ODBIORCY.map((pozycja) => (
@@ -95,7 +99,7 @@ export function Glowna() {
 
       <Sekcja
         tytul="Do czego to służy"
-        opis="Osiem rodzajów pracy, które Nexus przejmuje w całości — od skanu faktury po raport z przypisami do źródeł."
+        opis="Osiem prac, które Nexus zdejmuje Ci z głowy – od skanu faktury po raport z przypisami do źródeł."
       >
         <ul className="grid gap-5 sm:grid-cols-2">
           {OFERTA.map((pozycja) => (

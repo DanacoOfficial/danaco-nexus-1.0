@@ -4,6 +4,8 @@ seo_opis: Pełna aplikacja na koncie próbnym: bez rejestracji, karty i instala
 zajawka: Pełna aplikacja Danaco Nexus na koncie próbnym — bez rejestracji, bez karty i bez instalacji. Co warto sprawdzić i jak długo trwa konto próbne.
 znaczniki: konto próbne, bez rejestracji
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-28
 ---
 # Konto próbne: pełna aplikacja bez rejestracji
 

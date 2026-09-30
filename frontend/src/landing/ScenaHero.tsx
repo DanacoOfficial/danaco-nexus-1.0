@@ -1,15 +1,15 @@
-// Scena produktu w hero: nagranie uruchomienia aplikacji z pakietu ruchu.
+// Scena produktu w hero: nagranie jednego zadania z filmu „Nexus w pracy” (motyw jasny: uruchomienie aplikacji).
 //
-// Nagranie z pakietu motion pokazuje prawdziwy ekran w ruchu — produkt, a nie jego opis.
+// Nagranie pokazuje prawdziwy ekran w ruchu – produkt, a nie jego opis.
 // Makieta złożona z elementów interfejsu zostaje jako zapas: przy ograniczonym ruchu
 // w systemie i gdy nagranie się nie wczyta.
 //
-// Kliknięcie powiększa scenę na pełny ekran — na stronie produktu makieta bez
+// Kliknięcie powiększa scenę na pełny ekran – na stronie produktu makieta bez
 // powiększenia jest bezużyteczna, bo szczegółów interfejsu nie da się odczytać.
 //
-// Nagranie chodzi w pętli (jeden obieg to niecałe trzy sekundy), więc ruch trwa tak
+// Nagranie chodzi w pętli (jeden obieg to kilka sekund), więc ruch trwa tak
 // długo, jak długo ktoś patrzy na hero. WCAG 2.2.2 wymaga przy takim ruchu sposobu
-// zatrzymania go — stąd przycisk „Wstrzymaj pokaz” w rogu sceny. Wstrzymanie jest
+// zatrzymania go – stąd przycisk „Wstrzymaj pokaz” w rogu sceny. Wstrzymanie jest
 // mocniejsze niż widoczność: po przewinięciu strony w dół i z powrotem nagranie stoi
 // dalej, dopóki ktoś sam go nie wznowi.
 
@@ -17,13 +17,40 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon, PauseIcon, PlayIcon } from "../components/icons";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { ograniczonyRuch, useOdtwarzajWWidoku } from "../ruch";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { HeroMock } from "./HeroMock";
 
-const NAGRANIE = "/ruch/start/uruchomienie-komputer-ciemny";
+// Ciemne nagranie to jedno zadanie od polecenia przez kroki po gotowe pliki, wycięte z filmu „Nexus w pracy”
+// (`frontend/scripts/scena-hero.py`, 10,5 s; buduje je `zasoby.py` do `public/film/`). Domyślne, bo motyw
+// gościa jest zawsze ciemny (decyzja 2.7). Jasne nagranie uruchomienia aplikacji gra wracającemu
+// użytkownikowi, który w aplikacji wybrał motyw jasny albo systemowy. Bez pliku sceny hero pokazuje makietę.
+const NAGRANIE_CIEMNE = "/film/scena-hero";
+const NAGRANIE_JASNE = "/ruch/start/uruchomienie-komputer-jasny";
+
+const motywJasny = () => !document.documentElement.classList.contains("dark");
+
+/** Motyw strony z klasy `dark` na korzeniu dokumentu. Pierwszy render (także serwerowy)
+ zawsze ciemny, żeby hydratacja zgadzała się z prerenderem; jasny dochodzi w efekcie. */
+function useMotywJasny(): boolean {
+  const [jasny, setJasny] = useState(false);
+  useEffect(() => {
+    setJasny(motywJasny());
+    const obserwator = new MutationObserver(() => setJasny(motywJasny()));
+    obserwator.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => obserwator.disconnect();
+  }, []);
+  return jasny;
+}
 
 export function ScenaHero() {
-  const [bezRuchu, setBezRuchu] = useState(true);
+  const nagranie = useMotywJasny() ? NAGRANIE_JASNE : NAGRANIE_CIEMNE;
+  // Strona z prerenderu rysuje nagranie z plakatem (tak widzi ją większość gości); makietę zamiast
+  // niego ustawia efekt dla osoby z ograniczonym ruchem. W samej przeglądarce start od makiety jak dotąd.
+  // Pierwszy rysunek z prerenderu nie pobiera nagrania (bez `autoplay`, `preload="none"`): plik
+  // konkurowałby z arkuszem i skryptami o łącze; odtwarza je `useOdtwarzajWWidoku`, gdy scena jest w kadrze.
+  const zPrerenderu = useRenderZPrerenderu();
+  const [bezRuchu, setBezRuchu] = useState(!zPrerenderu);
   const [awaria, setAwaria] = useState(false);
   const [powiekszona, setPowiekszona] = useState(false);
   const [wstrzymane, setWstrzymane] = useState(false);
@@ -31,28 +58,29 @@ export function ScenaHero() {
 
   useEffect(() => setBezRuchu(ograniczonyRuch()), []);
 
-  // Scena chodzi w pętli, bo pokazuje produkt — ale tylko wtedy, gdy ktoś na nią patrzy
+  // Scena chodzi w pętli, bo pokazuje produkt – ale tylko wtedy, gdy ktoś na nią patrzy
   // i nie poprosił o ciszę przyciskiem.
-  useOdtwarzajWWidoku(wideo, [bezRuchu, awaria, powiekszona, wstrzymane], wstrzymane);
+  useOdtwarzajWWidoku(wideo, [bezRuchu, awaria, powiekszona, wstrzymane, nagranie], wstrzymane);
 
   if (bezRuchu || awaria) return <HeroMock />;
 
   const film = (klasa: string) => (
     <video
+      key={nagranie}
       ref={wideo}
       className={klasa}
       muted
       loop
       playsInline
-      autoPlay={!wstrzymane}
-      preload="metadata"
-      poster={`${NAGRANIE}.png`}
+      autoPlay={!wstrzymane && !zPrerenderu}
+      preload={zPrerenderu ? "none" : "metadata"}
+      poster={`${nagranie}.png`}
       aria-hidden="true"
       onError={() => setAwaria(true)}
       onLoadedData={(zdarzenie) => odtworz(zdarzenie.currentTarget)}
     >
-      <source src={`${NAGRANIE}.webm`} type="video/webm" />
-      <source src={`${NAGRANIE}.mp4`} type="video/mp4" />
+      <source src={`${nagranie}.webm`} type="video/webm" />
+      <source src={`${nagranie}.mp4`} type="video/mp4" />
     </video>
   );
 
