@@ -24,7 +24,8 @@ Kolumna „Jedyny brakujący krok” to czynność właściciela lub dostawcy.
 
 ## Zaproszenia do wydarzeń nie docierają do uczestników (F8)
 
-- Od: 2026-09-30. Stan: otwarte, obejście niepotrzebne dla pozostałych części F8.
+- Od: 2026-09-30. Stan: rozwiązane 2026-09-30 — uczestnicy muszą mieć `calendarAddress`
+  (JSCalendar 2.0) i wydarzenie `organizerCalendarAddress`; potwierdza `tests/e2e/invitations.spec.ts`.
 - Objaw: `CalendarEvent/set` z uczestnikami i `sendSchedulingMessages: true` jest przyjmowane
   przez Stalwart 0.16.24, lecz gość (konto na tym samym serwerze) nie dostaje nic — ani wiadomości
   iMIP (Mailpit pusty), ani wpisu w kalendarzu, ani `CalendarEventNotification`.
