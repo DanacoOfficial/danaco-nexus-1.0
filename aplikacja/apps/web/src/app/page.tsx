@@ -8,8 +8,11 @@ import { runtime } from '../server/runtime';
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const session = await runtime().auth.sessions.get((await cookies()).get(SESSION_COOKIE)?.value);
+  const { auth, assistantUrl } = runtime();
+  const session = await auth.sessions.get((await cookies()).get(SESSION_COOKIE)?.value);
   if (!session) redirect('/auth/login');
   const locale = localeFromLanguage((await headers()).get('accept-language'));
-  return <MailApp email={session.email} name={session.name} locale={locale} />;
+  return (
+    <MailApp email={session.email} name={session.name} locale={locale} assistant={assistantUrl !== null} />
+  );
 }

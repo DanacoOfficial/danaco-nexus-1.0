@@ -5,6 +5,7 @@ import {
   CalendarApi,
   ContactsApi,
   contactName,
+  type Email,
   JmapClient,
   MailApi,
   NotesApi,
@@ -20,6 +21,7 @@ import { MailController } from '../client/mail-controller';
 import { INITIAL_STATE } from '../client/mail-state';
 import { type Locale, messages } from '../i18n/messages';
 import { AgendaPanel } from './agenda-panel';
+import { AssistantPanel } from './assistant-panel';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
 import { ContactsPanel } from './contacts-panel';
 import { NotesPanel } from './notes-panel';
@@ -37,6 +39,26 @@ export interface MailAppProps {
   email: string;
   name: string;
   locale: Locale;
+  /** The deployment has an assistant service (ADR-0024). */
+  assistant?: boolean;
+}
+
+/** Adds an event proposed by the assistant to the default calendar, after the user confirmed it. */
+export async function addProposedEvent(
+  calendar: Pick<CalendarApi, 'calendars' | 'save'>,
+  event: { title: string; start: string; durationMinutes: number },
+  timeZone: string,
+): Promise<void> {
+  const calendars = await calendar.calendars();
+  const target = calendars.find((entry) => entry.isDefault) ?? calendars[0];
+  if (!target) throw new Error('no calendar');
+  await calendar.save({
+    calendarIds: { [target.id]: true },
+    title: event.title,
+    start: event.start.slice(0, 19),
+    timeZone,
+    duration: `PT${String(event.durationMinutes)}M`,
+  });
 }
 
 interface Ready {
@@ -57,7 +79,10 @@ interface Ready {
 }
 
 /** "Name <address>" entries of the cards matching the typed text. */
-export async function suggestAddresses(contacts: Pick<ContactsApi, 'search'>, text: string): Promise<string[]> {
+export async function suggestAddresses(
+  contacts: Pick<ContactsApi, 'search'>,
+  text: string,
+): Promise<string[]> {
   const cards = await contacts.search(text, 10);
   return cards.flatMap((card) =>
     Object.values(card.emails ?? {}).map((entry) => {
@@ -84,7 +109,9 @@ async function connect(
   const api = accountId ? new MailApi(client, accountId) : await MailApi.open(client);
   const mailAccounts = await client.accounts();
   const unified = () =>
-    unifiedInbox(mailAccounts.map((account) => ({ api: new MailApi(client, account.id), name: account.name })));
+    unifiedInbox(
+      mailAccounts.map((account) => ({ api: new MailApi(client, account.id), name: account.name })),
+    );
   const store = await IndexedDbStore.open(indexedDB, api.accountId);
   const controller = new MailController(api, new SyncEngine(api, store));
   const contacts = await ContactsApi.open(client).catch(() => null);
@@ -106,12 +133,22 @@ async function connect(
       close?.();
     });
   };
-  return { controller, api, contacts, calendar, notes: new NotesApi(client, api.accountId), mailAccounts, unified, push: new WebPushApi(client), stop };
+  return {
+    controller,
+    api,
+    contacts,
+    calendar,
+    notes: new NotesApi(client, api.accountId),
+    mailAccounts,
+    unified,
+    push: new WebPushApi(client),
+    stop,
+  };
 }
 
 const noop = () => () => undefined;
 
-export function MailApp({ email, name, locale }: MailAppProps) {
+export function MailApp({ email, name, locale, assistant = false }: MailAppProps) {
   const t = messages(locale);
   const [ready, setReady] = useState<Ready | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -124,6 +161,8 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [contactsOpen, setContactsOpen] = useState(false);
   const [tasksOpen, setTasksOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
+  /** The conversation the assistant panel works on; null when it is closed. */
+  const [assistantFor, setAssistantFor] = useState<Email[] | null>(null);
   /** The account shown; undefined is the user's own. */
   const [accountId, setAccountId] = useState<string | undefined>(undefined);
   const [unifiedOpen, setUnifiedOpen] = useState(false);
@@ -459,6 +498,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
             onForward={(full) => {
               setCompose({ forward: full });
             }}
+            {...(assistant ? { onAssistant: setAssistantFor } : {})}
           />
         ) : (
           <p className="grid flex-1 place-items-center text-muted">{t.noMessageSelected}</p>
@@ -524,6 +564,25 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           onClose={() => {
             setUnifiedOpen(false);
           }}
+        />
+      ) : null}
+      {assistantFor && ready ? (
+        <AssistantPanel
+          t={t}
+          conversation={assistantFor}
+          onClose={() => {
+            setAssistantFor(null);
+          }}
+          onDraft={(draft) => {
+            const last = assistantFor[assistantFor.length - 1];
+            setAssistantFor(null);
+            setCompose(last ? { replyTo: last, own: [email], draft } : { draft });
+          }}
+          onEvent={(event) =>
+            ready.calendar
+              ? addProposedEvent(ready.calendar, event, Intl.DateTimeFormat().resolvedOptions().timeZone)
+              : Promise.reject(new Error('no calendar'))
+          }
         />
       ) : null}
       {notesOpen && ready ? (

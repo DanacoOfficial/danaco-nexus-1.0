@@ -1,4 +1,5 @@
 import { authRoutes, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
+import { proxyAssistant } from './assistant';
 import { proxyImage } from './image-proxy';
 import { proxyJmap } from './proxy';
 import { renderEmail } from './render';
@@ -17,6 +18,19 @@ export function jmap(request: Request): Promise<Response> {
     sessions: auth.sessions,
     oidc: auth.oidc,
     jmapUrl,
+    publicOrigin,
+    sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
+    ...(fetch ? { fetch } : {}),
+  });
+}
+
+/** `POST /api/assistant/{task}` — the assistant with the session's token (ADR-0024). */
+export function assistant(request: Request, task: string): Promise<Response> {
+  const { auth, assistantUrl, publicOrigin, fetch } = runtime();
+  return proxyAssistant(request, task, {
+    sessions: auth.sessions,
+    oidc: auth.oidc,
+    assistantUrl,
     publicOrigin,
     sessionId: readCookie(request.headers.get('cookie'), SESSION_COOKIE),
     ...(fetch ? { fetch } : {}),
