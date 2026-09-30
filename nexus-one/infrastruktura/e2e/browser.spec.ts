@@ -78,9 +78,11 @@ test('signs the browser in with a Nexus account through the portal', async ({ pa
   await signInBrowser(page);
 });
 
-// The Cloud panel page crashes in the E2E browser after getting its token; under investigation
-// (PROGRESS, F14). Kept as the specification of steps 4 and 5.
-test.fixme('Cloud panel and Sync of a signed-in browser', async ({ page }) => {
+test('Cloud panel and Sync of a signed-in browser', async ({ page }) => {
+  // A top-chrome WebUI opened in a regular tab is killed by the browser ("bad Mojo message:
+  // Incorrect scheme"); the panel has to be driven inside the side panel, whose WebContents is
+  // not a tab. Until the harness attaches to it, NEXUS_BROWSER_PANELS=1 runs this anyway.
+  test.fixme(!process.env.NEXUS_BROWSER_PANELS, 'panel must be driven in the side panel');
   const email = await signInBrowser(page);
 
   // The Cloud panel gets a token for nexus.cloud and lists the account's (empty) root folder
@@ -91,7 +93,12 @@ test.fixme('Cloud panel and Sync of a signed-in browser', async ({ page }) => {
   await expect(cloud.getByRole('heading', { name: 'Nexus Cloud', level: 1 })).toBeVisible({
     timeout: 30_000,
   });
-  await expect(cloud.getByText('No files here yet')).toBeVisible({ timeout: 30_000 });
+  try {
+    await expect(cloud.getByText('No files here yet')).toBeVisible({ timeout: 30_000 });
+  } catch (error) {
+    if (!cloud.isClosed()) console.log(await cloud.locator('body').ariaSnapshot());
+    throw error;
+  }
 
   // Sync: the signed-in profile commits its data (device info, preferences) to Nexus Sync, which
   // the account owner sees on the privacy page of the portal.
