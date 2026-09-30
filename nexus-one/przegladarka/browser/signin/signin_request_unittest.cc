@@ -28,15 +28,16 @@ TEST(NexusSigninRequestTest, CreatesRandomRequestsWithPkceChallenge) {
   EXPECT_NE(first.code_verifier, second.code_verifier);
   EXPECT_EQ(first.code_verifier.size(), 43u);
   // RFC 7636 appendix B test vector.
-  SigninRequest vector{"state",
-                       "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"};
+  SigninRequest vector{"state", "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"};
   EXPECT_EQ(vector.CodeChallenge(),
             "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM");
 }
 
 TEST(NexusSigninRequestTest, BuildsTheAuthorizeUrl) {
   const SigninRequest request{"st4te-value", "verifier"};
-  const GURL url = AuthorizeUrl(Account(), "nexus-browser", request);
+  const GURL url = AuthorizeUrl(GURL("https://my.example"), Account(),
+                                "nexus-browser", request);
+  EXPECT_EQ(url.host(), "my.example");
   EXPECT_EQ(url.path(), "/oauth2/authorize");
   EXPECT_EQ(Query(url, "response_type"), "code");
   EXPECT_EQ(Query(url, "client_id"), "nexus-browser");
@@ -87,11 +88,12 @@ TEST(NexusSigninRequestTest, ParsesTokenAndUserInfoResponses) {
   EXPECT_EQ(token->access_token, "at");
   EXPECT_EQ(token->refresh_token, "rt");
   EXPECT_FALSE(ParseTokenResponse(R"({"access_token":"at"})"));
-  EXPECT_FALSE(ParseTokenResponse(R"({"access_token":"","refresh_token":"r"})"));
+  EXPECT_FALSE(
+      ParseTokenResponse(R"({"access_token":"","refresh_token":"r"})"));
   EXPECT_FALSE(ParseTokenResponse("not json"));
 
-  const std::optional<SignedInAccount> account = ParseUserInfo(
-      R"({"id":"0199-account","email":"ada@example.com"})", "rt");
+  const std::optional<SignedInAccount> account =
+      ParseUserInfo(R"({"id":"0199-account","email":"ada@example.com"})", "rt");
   ASSERT_TRUE(account);
   EXPECT_EQ(account->account_id, "0199-account");
   EXPECT_EQ(account->email, "ada@example.com");
