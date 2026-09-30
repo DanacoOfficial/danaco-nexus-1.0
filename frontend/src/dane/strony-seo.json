@@ -82,13 +82,13 @@
   },
   "/portal/prywatnosc": {
     "tytul": "Polityka prywatności – Danaco Nexus",
-    "opis": "Jakie dane zbiera Danaco Nexus, po co, na jakiej podstawie, jak długo je trzyma i co trafia do modelu językowego.",
+    "opis": "Jakie dane zbiera Danaco Nexus, po co, na jakiej podstawie, jak długo je trzyma i co trafia do silnika.",
     "kanoniczny": "/portal/prywatnosc",
     "obraz": "/og.png"
   },
   "/portal/regulamin": {
     "tytul": "Regulamin – Danaco Nexus",
-    "opis": "Zasady korzystania z Danaco Nexus: zakres usług, konto, plany i płatności, reklamacje i odpowiedzialność.",
+    "opis": "Zasady korzystania z Danaco Nexusa: zakres usług, konto, plany i płatności, reklamacje i odpowiedzialność.",
     "kanoniczny": "/portal/regulamin",
     "obraz": "/og.png"
   },
