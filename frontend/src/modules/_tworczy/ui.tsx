@@ -37,21 +37,28 @@ export function Segmented<T extends string>({
   options,
   onChange,
   label,
+  siatka = false,
 }: {
   value: T;
   options: { value: T; label: string; icon?: ReactNode }[];
   onChange: (value: T) => void;
   label: string;
+  /** Opcje w siatce dwóch kolumn (np. cztery narzędzia jako 2 × 2) zamiast jednego łamanego rzędu. */
+  siatka?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-raised/60 p-1">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={`gap-1 rounded-xl border border-line bg-raised/60 p-1 ${siatka ? "grid grid-cols-2" : "inline-flex flex-wrap"}`}
+    >
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           role="radio"
           aria-checked={option.value === value}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors ${siatka ? "justify-center" : ""} ${
             option.value === value ? "bg-app font-medium text-fg shadow-sm" : "text-muted hover:text-fg"
           }`}
           onClick={() => onChange(option.value)}

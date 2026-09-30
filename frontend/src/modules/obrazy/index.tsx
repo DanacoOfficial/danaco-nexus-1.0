@@ -150,7 +150,7 @@ function ImagesPage(_: ModulePageProps) {
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
         <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[320px_1fr]">
           <aside className="space-y-4">
-            <Segmented label="Narzędzie" value={tool} onChange={setTool} options={tools} />
+            <Segmented label="Narzędzie" value={tool} onChange={setTool} options={tools} siatka />
             {tool === "remove" && (
               <p className="text-sm text-muted">
                 Model AI wycina główny obiekt (osobę, produkt, zwierzę) i zapisuje PNG z przezroczystym tłem.
@@ -257,7 +257,7 @@ function ImagesPage(_: ModulePageProps) {
                     { value: "anime", label: "Grafika / rysunek" },
                   ]}
                 />
-                <p className="text-sm text-muted">Real-ESRGAN działa na procesorze – duże zdjęcie może się przetwarzać kilka minut.</p>
+                <p className="text-sm text-muted">Powiększanie działa na procesorze – duże zdjęcie może się przetwarzać kilka minut.</p>
               </div>
             )}
             {(tool === "remove" || (tool === "background" && mode !== "transparent")) && (
