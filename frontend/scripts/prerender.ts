@@ -12,7 +12,7 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { sciezkaPliku, sciezkiZMapy, zlozDokument } from "./prerender-lib.ts";
+import { arkuszeKawalka, dolaczArkusze, sciezkaPliku, sciezkiZMapy, zlozDokument, type WpisWykazu } from "./prerender-lib.ts";
 
 process.env.NODE_ENV = "production";
 
@@ -66,6 +66,7 @@ async function adresy(): Promise<string[]> {
 }
 
 const powloka = await readFile(join(dist, "index.html"), "utf-8");
+const wykaz = JSON.parse(await readFile(join(dist, ".vite", "manifest.json"), "utf-8")) as Record<string, WpisWykazu>;
 const { render } = await wczytajPakiet();
 const lista = await adresy();
 
@@ -74,11 +75,11 @@ let zapisane = 0;
 for (const sciezka of lista) {
   try {
     const wynik = await render(sciezka);
-    const dokument = zlozDokument(powloka, {
-      html: wynik.html,
-      glowa: wynik.glowa,
-      daneStart: wynik.daneStart,
-    });
+    const zrodlo = sciezka === "/" || sciezka === "/start" ? "src/landing/Landing.tsx" : "src/portal/Portal.tsx";
+    const dokument = dolaczArkusze(
+      zlozDokument(powloka, { html: wynik.html, glowa: wynik.glowa, daneStart: wynik.daneStart }),
+      arkuszeKawalka(wykaz, zrodlo, zrodlo === "src/portal/Portal.tsx"),
+    );
     const plik = join(dist, "prerender", sciezkaPliku(sciezka));
     await mkdir(dirname(plik), { recursive: true });
     await writeFile(plik, dokument, "utf-8");

@@ -169,6 +169,9 @@ export default defineConfig(({ isSsrBuild }) => ({
     sourcemap: false,
     // Budowa serwerowa nie kopiuje `public/` ani nie czyści `dist/`: wynik idzie do `dist-ssr`.
     copyPublicDir: !isSsrBuild,
+    // Wykaz plików kawałków klienta: prerender dołącza do strony arkusze jej leniwych kawałków
+    // (strona produktu, karty cennika), żeby pierwszy rysunek miał komplet stylów.
+    manifest: !isSsrBuild,
     chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {

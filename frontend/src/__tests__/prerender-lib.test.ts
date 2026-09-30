@@ -1,7 +1,17 @@
 // Składanie dokumentu prerenderu: ścieżki plików, adresy z mapy witryny, znaczniki nagłówka.
 
 import { describe, expect, it } from "vitest";
-import { sciezkaPliku, sciezkiZMapy, wydzielPreloady, zastosujGlowe, zlozDokument, type Znaczniki } from "../../scripts/prerender-lib";
+import {
+  arkuszeKawalka,
+  dolaczArkusze,
+  sciezkaPliku,
+  sciezkiZMapy,
+  wydzielPreloady,
+  zastosujGlowe,
+  zlozDokument,
+  type Znaczniki,
+  type WpisWykazu,
+} from "../../scripts/prerender-lib";
 
 const POWLOKA = `<!doctype html>
 <html lang="pl" dir="ltr" class="dark">
@@ -127,5 +137,30 @@ describe("zlozDokument", () => {
 
   it("odmawia powłoki, w której #root nie jest pusty", () => {
     expect(() => zlozDokument(POWLOKA.replace('<div id="root"></div>', '<div id="root">x</div>'), dane)).toThrow(/root/);
+  });
+});
+
+describe("arkusze leniwych kawałków", () => {
+  const wykaz: Record<string, WpisWykazu> = {
+    "src/landing/Landing.tsx": { file: "assets/Landing.js", css: ["assets/Landing.css"], imports: ["_Plany.js"] },
+    "_Plany.js": { file: "assets/Plany.js", css: ["assets/Plany.css"] },
+    "src/portal/Portal.tsx": { file: "assets/Portal.js", dynamicImports: ["src/portal/strony/Cennik.tsx"] },
+    "src/portal/strony/Cennik.tsx": { file: "assets/Cennik.js", imports: ["_Plany.js"] },
+  };
+
+  it("zbiera arkusze kawałka, kawałków importowanych i ładowanych leniwie, bez powtórzeń", () => {
+    expect(arkuszeKawalka(wykaz, "src/landing/Landing.tsx")).toEqual(["assets/Landing.css", "assets/Plany.css"]);
+    // Kawałek portalu: strony ładowane z niego leniwie też.
+    expect(arkuszeKawalka(wykaz, "src/portal/Portal.tsx", true)).toEqual(["assets/Plany.css"]);
+    expect(arkuszeKawalka(wykaz, "src/portal/Portal.tsx")).toEqual([]);
+    expect(arkuszeKawalka(wykaz, "src/nie-ma.tsx")).toEqual([]);
+  });
+
+  it("dopisuje arkusze do <head> tylko raz i tylko brakujące", () => {
+    const wynik = dolaczArkusze(POWLOKA, ["assets/Landing.css", "assets/Plany.css"]);
+    expect(wynik).toContain('<link rel="stylesheet" crossorigin href="/assets/Landing.css">');
+    expect(wynik.indexOf("Landing.css")).toBeLessThan(wynik.indexOf("</head>"));
+    expect(dolaczArkusze(wynik, ["assets/Landing.css", "assets/Plany.css"])).toBe(wynik);
+    expect(dolaczArkusze(POWLOKA, [])).toBe(POWLOKA);
   });
 });

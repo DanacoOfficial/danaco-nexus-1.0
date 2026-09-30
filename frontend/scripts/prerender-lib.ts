@@ -106,3 +106,39 @@ export function zlozDokument(powloka: string, dane: DaneDokumentu): string {
     : wynik.replace("</body>", () => `    ${dane.daneStart}\n  </body>`);
   return dane.glowa ? zastosujGlowe(wynik, dane.glowa) : wynik;
 }
+
+export interface WpisWykazu {
+  file: string;
+  css?: string[];
+  imports?: string[];
+  dynamicImports?: string[];
+  src?: string;
+}
+
+/**
+ * Arkusze kawałka wejściowego strony (`src/landing/Landing.tsx`, `src/portal/Portal.tsx`): jego własne
+ * i kawałków importowanych statycznie; z `zLeniwymi` także kawałków, które kawałek ładuje leniwie na
+ * pierwszym poziomie (strony portalu). Bez nich pierwszy rysunek z prerenderu nie miałby stylów strony,
+ * dopóki skrypt nie dociągnie kawałka.
+ */
+export function arkuszeKawalka(wykaz: Record<string, WpisWykazu>, zrodlo: string, zLeniwymi = false): string[] {
+  const wynik: string[] = [];
+  const odwiedzone = new Set<string>();
+  const wejdz = (klucz: string, poziomLeniwy: boolean) => {
+    if (odwiedzone.has(klucz) || !wykaz[klucz]) return;
+    odwiedzone.add(klucz);
+    for (const arkusz of wykaz[klucz].css ?? []) if (!wynik.includes(arkusz)) wynik.push(arkusz);
+    for (const inny of wykaz[klucz].imports ?? []) wejdz(inny, poziomLeniwy);
+    if (poziomLeniwy) for (const inny of wykaz[klucz].dynamicImports ?? []) wejdz(inny, false);
+  };
+  wejdz(zrodlo, zLeniwymi);
+  return wynik;
+}
+
+/** Dopisuje arkusze na końcu `<head>` (po arkuszu powłoki: kolejność kaskady jak przy leniwym ładowaniu). */
+export function dolaczArkusze(dokument: string, arkusze: string[]): string {
+  const brakujace = arkusze.filter((arkusz) => !dokument.includes(`href="/${arkusz}"`));
+  if (!brakujace.length) return dokument;
+  const linki = brakujace.map((arkusz) => `<link rel="stylesheet" crossorigin href="/${arkusz}">`).join("\n    ");
+  return dokument.replace("</head>", () => `    ${linki}\n  </head>`);
+}

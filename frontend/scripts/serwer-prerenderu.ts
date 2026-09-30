@@ -5,6 +5,7 @@
 //   node scripts/serwer-prerenderu.ts --dist dist --port 19144 --baza http://127.0.0.1:19044
 
 import { createServer } from "node:http";
+import { gzipSync } from "node:zlib";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 
@@ -17,6 +18,8 @@ const dist = resolve(argument("dist", "dist"));
 const port = Number(argument("port", "19144"));
 const baza = argument("baza", "http://127.0.0.1:19044").replace(/\/+$/, "");
 const bezPowloki = process.argv.includes("--bez-prerenderu");
+// Do prób wydajności: adresy pasujące do wzorca dostają pustą odpowiedź 204 (np. `--pomin "^/(tla|film)/"`).
+const pominiete = process.argv.includes("--pomin") ? new RegExp(argument("pomin", "$^")) : null;
 
 const TYPY: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -46,11 +49,22 @@ createServer(async (zadanie, odpowiedz) => {
   const url = new URL(zadanie.url ?? "/", "http://lokalnie");
   const sciezka = url.pathname.replace(/\/+$/, "") || "/";
   const wyslij = (kod: number, typ: string, tresc: Buffer | string) => {
-    odpowiedz.writeHead(kod, { "content-type": typ, "cache-control": "no-store" });
-    odpowiedz.end(zadanie.method === "HEAD" ? undefined : tresc);
+    // Jak za serwerem produkcyjnym: tekst skompresowany, pliki z `assets/` (nazwy z sumą) w pamięci podręcznej.
+    const naglowki: Record<string, string> = {
+      "content-type": typ,
+      "cache-control": url.pathname.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache",
+    };
+    let cialo = typeof tresc === "string" ? Buffer.from(tresc) : tresc;
+    if (/^(text|application\/json|image\/svg)/.test(typ) && (zadanie.headers["accept-encoding"] ?? "").includes("gzip")) {
+      cialo = gzipSync(cialo);
+      naglowki["content-encoding"] = "gzip";
+    }
+    odpowiedz.writeHead(kod, naglowki);
+    odpowiedz.end(zadanie.method === "HEAD" ? undefined : cialo);
   };
   if (zadanie.method !== "GET" && zadanie.method !== "HEAD") return wyslij(405, "text/plain", "tylko GET i HEAD");
 
+  if (pominiete?.test(url.pathname)) return wyslij(204, "text/plain", "");
   if (!bezPowloki) {
     const wstepny = await plik(join("prerender", sciezka === "/" ? "" : sciezka, "index.html"));
     if (wstepny && !url.pathname.startsWith("/assets/")) return wyslij(200, TYPY[".html"], wstepny);
