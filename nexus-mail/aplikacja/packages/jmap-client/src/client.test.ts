@@ -577,3 +577,23 @@ describe('push', () => {
     expect(reconnectDelay(1)).toBeLessThan(2000);
   });
 });
+
+describe('MailApi.conversation', () => {
+  it('returns the messages of a thread in thread order, skipping ones that are gone', async () => {
+    const jmap = server({
+      'Thread/get': () => ({ list: [{ id: 'T1', emailIds: ['e1', 'e2', 'e3'] }] }),
+      'Email/get': (args) => {
+        expect(args['#ids']).toEqual({ resultOf: 'c0', name: 'Thread/get', path: '/list/*/emailIds' });
+        return { list: [{ id: 'e3' }, { id: 'e1' }] };
+      },
+    });
+    const api = await MailApi.open(client(jmap.fetch).client);
+    expect((await api.conversation('T1')).map((email) => email.id)).toEqual(['e1', 'e3']);
+  });
+
+  it('is empty when the thread no longer exists', async () => {
+    const jmap = server({ 'Thread/get': () => ({ list: [] }), 'Email/get': () => ({ list: [] }) });
+    const api = await MailApi.open(client(jmap.fetch).client);
+    expect(await api.conversation('T9')).toEqual([]);
+  });
+});
