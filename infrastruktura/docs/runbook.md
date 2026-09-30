@@ -16,6 +16,11 @@ Portale (Account `/`, Cloud `/cloud/`, asystent `/assistant/`) i ich API są pod
 `chromium/src/out/linux-x64-testing/chrome`, skierowana na stos przełącznikami ADR-0034).
 Account jest publikowany pod `http://localhost:47300` (wystawca tokenów i adres powrotu logowania
 przeglądarki); portal pod `http://localhost:8443` przyjmuje też `/oauth2/authorize`.
+Obrazy `nexus-*-api:dev` budują usługi migracji (`account-migrate`, `cloud-migrate`,
+`assistant-migrate`); API i Sync używają tego samego obrazu, więc po zmianie kodu:
+`docker compose build account-migrate && docker compose up -d --force-recreate account-migrate account-api account-sync`
+(`docker compose build account-api` nic nie buduje). Na hoście z katalogiem domowym tylko do
+odczytu budowanie wymaga `DOCKER_CONFIG` wskazującego zapisywalny katalog.
 Każdy przebieg E2E rejestruje nowe konto, a Account pozwala na 10 rejestracji na godzinę z jednego
 adresu (`429`, „Too many requests”). Przy wielu przebiegach na lokalnym stosie licznik można
 wyzerować: `docker compose exec valkey valkey-cli DEL rl:register:<ip bramy>` (adres z
