@@ -175,7 +175,14 @@ export function createProvider(dependencies: ProviderDependencies): Provider {
       const server = (token as { resourceServer?: { audience?: string } }).resourceServer;
       const forMail = server?.audience === config.MAIL_AUDIENCE;
       const email = forMail && user.mail_address ? user.mail_address : user.email;
-      return { email, name: user.display_name, ...(sessionUid ? { sid: sessionUid } : {}) };
+      // The control plane applies a lower mailbox limit to young accounts (F6).
+      const forControlPlane = server?.audience === 'nexus-mail-control';
+      return {
+        email,
+        name: user.display_name,
+        ...(sessionUid ? { sid: sessionUid } : {}),
+        ...(forControlPlane ? { account_created_at: Math.floor(user.created_at.getTime() / 1000) } : {}),
+      };
     },
     findAccount: async (_ctx, id): Promise<Account | undefined> => {
       const user = await findUser(id);

@@ -319,6 +319,24 @@ describe('mailbox address (ADR-0022)', () => {
     ).email;
   }
 
+  it('tells the control plane when the account was created', async () => {
+    await registerAndVerify(t, 'young@example.org');
+    const { agent, verifier, login } = await signIn(t, 'young@example.org', PASSWORD, [
+      'urn:nexus:control-plane',
+    ]);
+    const token = await exchange(
+      agent,
+      String(login.headers['location']),
+      verifier,
+      'urn:nexus:control-plane',
+    );
+    const accessToken = (token.body as { access_token: string }).access_token;
+    const claims = JSON.parse(Buffer.from(accessToken.split('.')[1] ?? '', 'base64url').toString()) as {
+      account_created_at: number;
+    };
+    expect(Math.abs(claims.account_created_at - Date.now() / 1000)).toBeLessThan(120);
+  });
+
   it('puts the mailbox address into mail tokens once Account Center sets it', async () => {
     const userId = await registerAndVerify(t, 'contact@example.org');
     const other = await registerAndVerify(t, 'other@example.org');
