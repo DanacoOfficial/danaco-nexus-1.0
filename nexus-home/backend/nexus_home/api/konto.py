@@ -377,7 +377,7 @@ async def wyslij_kontakt(payload: Kontakt, request: Request) -> dict[str, bool]:
     return {"ok": True}
 
 
-@kanal.get("/portal/atom.xml", include_in_schema=False)
+@kanal.api_route("/portal/atom.xml", methods=["GET", "HEAD"], include_in_schema=False)
 async def kanal_atom(request: Request) -> Response:
     """Kanał Atom 1.0 z wpisami bloga."""
     _, portal = _ustawienia(request)
@@ -390,13 +390,13 @@ async def kanal_atom(request: Request) -> Response:
     )
 
 
-@kanal.get("/portal/rss.xml", include_in_schema=False)
+@kanal.api_route("/portal/rss.xml", methods=["GET", "HEAD"], include_in_schema=False)
 async def kanal_rss(request: Request) -> Response:
     """Zgodny adres kanału (ta sama treść Atom co ``/portal/atom.xml``)."""
     return await kanal_atom(request)
 
 
-@kanal.get("/sitemap.xml", include_in_schema=False)
+@kanal.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
 async def mapa_witryny(request: Request) -> Response:
     """Mapa witryny ze stałymi stronami portalu i opublikowanymi treściami."""
     _, portal = _ustawienia(request)
@@ -409,7 +409,7 @@ async def mapa_witryny(request: Request) -> Response:
     )
 
 
-@kanal.get("/robots.txt", include_in_schema=False)
+@kanal.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
 async def robots(request: Request) -> Response:
     """Reguły dla robotów wyszukiwarek."""
     _, portal = _ustawienia(request)
