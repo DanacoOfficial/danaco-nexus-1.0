@@ -79,3 +79,9 @@ zmienia się częściową aktualizacją (`CalendarApi.update`).
 Notatka napisana w panelu „Notatki” trafia jako wiadomość tekstowa do folderu `Notes` (tworzonego
 przy pierwszym użyciu); edycja zastępuje wiadomość nową w tym samym żądaniu, więc lista ma nadal
 jedną pozycję; usunięcie opróżnia listę.
+
+### Zaproszenia (`invitations.spec.ts`)
+
+Organizator zapisuje wydarzenie z gościem (`sendSchedulingMessages`, uczestnicy przez
+`calendarAddress`, `organizerCalendarAddress`); gość na tym samym serwerze ma je w kalendarzu i dostaje
+`CalendarEventNotification` typu `created`. Forma RFC 8984 (`sendTo`) nie wysyła niczego.
