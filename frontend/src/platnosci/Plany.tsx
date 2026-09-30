@@ -219,8 +219,8 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
   const zgodyKasy = !grupa && cennik.zgody_kasy?.wymagana ? cennik.zgody_kasy : null;
   const [zgody, setZgody] = useState<ZgodyZakupu>({ akceptacja_regulaminu: false, natychmiastowe_wykonanie: false });
   const [bladZgod, setBladZgod] = useState("");
-  const poleRegulaminu = useRef<HTMLInputElement>(null);
-  const poleWykonania = useRef<HTMLInputElement>(null);
+  const poleRegulaminu = useRef<HTMLButtonElement>(null);
+  const poleWykonania = useRef<HTMLButtonElement>(null);
 
   const sprawdzKupon = async (event: FormEvent) => {
     event.preventDefault();

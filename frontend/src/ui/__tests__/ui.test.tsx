@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentStatus, czasZegara, type AgentRun } from "../AgentStatus";
 import { Badge, Tag } from "../Badge";
@@ -117,6 +117,20 @@ describe("pola formularzy", () => {
     render(<Input label="Nazwa" value="umowa" onChange={zmiana} clearable />);
     fireEvent.click(screen.getByRole("button", { name: "Wyczyść: Nazwa" }));
     expect(zmiana).toHaveBeenCalledWith("");
+  });
+
+  it("Checkbox przekazuje ref, oznacza pole niepoprawne i wskazuje wspólny opis błędu", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(
+      <>
+        <Checkbox ref={ref} checked={false} onChange={() => undefined} label="Akceptuję regulamin" invalid describedBy="blad-zgod" />
+        <p id="blad-zgod">Zaznacz zgodę.</p>
+      </>,
+    );
+    const pole = screen.getByRole("checkbox", { name: "Akceptuję regulamin" });
+    expect(ref.current).toBe(pole);
+    expect(pole.getAttribute("aria-invalid")).toBe("true");
+    expect(pole.getAttribute("aria-describedby")).toBe("blad-zgod");
   });
 
   it("Checkbox obsługuje stan mieszany", () => {
