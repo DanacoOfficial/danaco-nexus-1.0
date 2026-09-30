@@ -19,7 +19,7 @@ Stan: 2026-09-30. Zlecenie: `docs/zlecenie.md`; szczegóły faz: `PROGRESS.md`; 
 | Obszar | Wynik |
 |---|---|
 | Testy jednostkowe i pokrycie | wszystkie repozytoria ≥ 95% linii i gałęzi (tabela „Bramki” niżej) |
-| E2E na żywym stosie | 21/21 (pełny przebieg 3,4 min na przebudowanym stosie); scenariusz końcowy F16 zaliczony |
+| E2E na żywym stosie | 21/21 (pełny przebieg po retencji, przeglądzie i kwarantannie: 19/21, dwa powtórzone zielone — asystent po chwilowym obciążeniu Ollamy, scenariusz końcowy po dostosowaniu do zakładki „Przegląd”); scenariusz końcowy F16 zaliczony |
 | Bezpieczeństwo | 0 High/Critical: gitleaks, osv-scanner, Semgrep, CodeQL, Trivy (9 obrazów), testssl, ZAP, open relay (`docs/security/README.md`) |
 | Wdrożenie | Compose zdrowy po 40 s; odtworzenie z kopii 53 s, 3/3 znaczników (`docs/wydajnosc/odtworzenie.md`) |
 | Wydajność | SMTP 39,9 wiad./s; strony 18 ms (p95 35 ms) przy 3622 żądań/s; skrzynka 10 000: lista 13,4 ms, wyszukiwanie 16,8 ms (`docs/wydajnosc/README.md`) |
