@@ -7,6 +7,7 @@ import { agentInfo, agentStats, toolDetail, toolLabel, type AgentInfo } from "..
 import { KartaZaznaczenia } from "./KartaZaznaczenia";
 import { NagranieKroku } from "./NagranieKroku";
 import { ograniczonyRuch, ZnakRuchu, type MomentZnaku } from "../ruch";
+import { adresNaZywo, useOtwieraniePaneli } from "../shell/panele/kontekstPaneli";
 import { FileCard } from "./FileCard";
 import { AlertIcon, CheckIcon, ChevronIcon, Logo, MicIcon, ToolIcon } from "./icons";
 import { Markdown } from "./Markdown";
@@ -176,6 +177,67 @@ function sekundy(ms: number): string {
   return `${(ms / 1000).toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
 }
 
+/** Narzędzia przeglądarki agenta (browser_open, browser_click, …). */
+function jestKrokiemPrzegladarki(nazwa: string): boolean {
+  return nazwa.startsWith("browser_");
+}
+
+/** Adres strony z kroku otwarcia; pozostałe kroki działają w bieżącej sesji przeglądarki. */
+function adresStronyZKroku(item: ToolItemData): string {
+  const adres = item.input?.adres;
+  return typeof adres === "string" ? adres : "";
+}
+
+// Konto gościa nie ogląda przeglądarki agenta na żywo (blokada jest też po stronie serwera);
+// odpowiedź jest wspólna dla wszystkich kroków, więc pytanie o konto idzie raz.
+let kontoGoscia: Promise<boolean> | null = null;
+
+function czyKontoGoscia(): Promise<boolean> {
+  kontoGoscia ??= api.me().then(
+    (konto) => Boolean(konto.gosc),
+    () => {
+      kontoGoscia = null;
+      return true;
+    },
+  );
+  return kontoGoscia;
+}
+
+/** Zapomina odpowiedź o koncie (wylogowanie, testy). */
+export function zapomnijKontoGoscia(): void {
+  kontoGoscia = null;
+}
+
+function useMozeOgladacNaZywo(wlaczone: boolean): boolean {
+  const [moze, setMoze] = useState(false);
+  useEffect(() => {
+    if (!wlaczone) return;
+    let aktualne = true;
+    void czyKontoGoscia().then((gosc) => aktualne && setMoze(!gosc));
+    return () => {
+      aktualne = false;
+    };
+  }, [wlaczone]);
+  return wlaczone && moze;
+}
+
+function PokazNaZywo({ item }: { item: ToolItemData }) {
+  const panele = useOtwieraniePaneli();
+  const widoczny = useMozeOgladacNaZywo(panele !== null && jestKrokiemPrzegladarki(item.name));
+  if (!panele || !widoczny) return null;
+  return (
+    <div className="mt-1.5 pl-7">
+      <button
+        type="button"
+        className="rounded-md border border-line-control bg-raised px-2.5 py-1 text-xs font-medium text-fg hover:bg-hover"
+        onClick={() => panele.otworzObok({ rodzaj: "podglad-www", adres: adresNaZywo(adresStronyZKroku(item)) })}
+      >
+        Pokaż na żywo
+      </button>
+    </div>
+  );
+}
+
 function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview }) {
   const running = item.status === "running";
   const failed = item.status === "error" || item.status === "cancelled";
@@ -200,6 +262,7 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
           <span className="ml-auto shrink-0 text-xs text-muted tabular-nums">{sekundy(item.duration_ms)}</span>
         ) : null}
       </div>
+      {jestKrokiemPrzegladarki(item.name) && <PokazNaZywo item={item} />}
       {(item.progress || item.summary) && (
         <div className={`mt-1 pl-7 break-words whitespace-pre-wrap ${failed ? "text-danger" : "text-muted"}`}>
           {running ? item.progress : item.summary}
@@ -215,7 +278,7 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
         />
       )}
       {item.files.length > 0 && (
-        <div className="mt-2.5 grid gap-2 pl-7 sm:grid-cols-2">
+        <div className="mt-2.5 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2 pl-7">
           {item.files.map((file) => (
             <FileCard key={file.id} file={file} onPreview={onPreview} />
           ))}
@@ -286,7 +349,7 @@ function AgentItem({
         </div>
       )}
       {!open && item.files.length > 0 && (
-        <div className="grid gap-2 px-3.5 pb-3 pl-10 sm:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2 px-3.5 pb-3 pl-10">
           {item.files.map((file) => (
             <FileCard key={file.id} file={file} onPreview={onPreview} />
           ))}
