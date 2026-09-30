@@ -2,6 +2,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import axe from "axe-core";
 import { TerminalPowloki } from "../TerminalPowloki";
 import { KOMUNIKATY_KODOW } from "../protokol";
 import { dialogWJsdom } from "./dialogJsdom";
@@ -237,6 +238,29 @@ describe("terminal: połączenie", () => {
 });
 
 describe("terminal: karty", () => {
+  it("lista kart zawiera wyłącznie zakładki (axe: aria-required-children i aria-required-parent)", async () => {
+    await otworzTerminal();
+    fireEvent.click(screen.getByRole("button", { name: "Nowa karta" }));
+    await waitFor(() => expect(FalszywyWebSocket.instancje).toHaveLength(2));
+    const lista = screen.getByRole("tablist");
+    expect(Array.from(lista.children).every((dziecko) => dziecko.getAttribute("role") === "tab")).toBe(true);
+    const wynik = await axe.run(lista, { runOnly: { type: "rule", values: ["aria-required-children", "aria-required-parent"] } });
+    expect(wynik.violations).toEqual([]);
+  });
+
+  it("klawisz Delete na zakładce zamyka kartę kodem 1000 i przenosi fokus na sąsiednią", async () => {
+    await otworzTerminal();
+    fireEvent.click(screen.getByRole("button", { name: "Nowa karta" }));
+    await waitFor(() => expect(FalszywyWebSocket.instancje).toHaveLength(2));
+    const zakladka = screen.getAllByRole("tab")[1]!;
+    expect(zakladka.getAttribute("aria-keyshortcuts")).toBe("Delete");
+    fireEvent.keyDown(zakladka, { key: "Delete" });
+    expect(gniazdo(1).zamkniecie).toEqual({ kod: 1000 });
+    expect(terminal(1).zwolniony).toBe(true);
+    expect(screen.getAllByRole("tab")).toHaveLength(1);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getAllByRole("tab")[0]));
+  });
+
   it("dodaje kartę z nowym połączeniem i przełącza się na nią", async () => {
     await otworzTerminal();
     fireEvent.click(screen.getByRole("button", { name: "Nowa karta" }));
@@ -277,8 +301,11 @@ describe("terminal: karty", () => {
     await waitFor(() => expect(FalszywyWebSocket.instancje).toHaveLength(2));
     fireEvent.keyDown(screen.getAllByRole("tab")[1]!, { key: "ArrowLeft" });
     expect(screen.getAllByRole("tab")[0]!.getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("button", { name: "Zamknij kartę Terminal 1" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Zamknij kartę Terminal 1" }));
+    expect(screen.getByRole("button", { name: "Zamknij kartę Terminal 2" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Zamknij kartę Terminal 2" }));
+    expect(screen.queryByRole("button", { name: /Zamknij kartę/ })).toBeNull();
     expect(screen.getByText("Nie ma otwartych kart terminala.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Otwórz terminal" }));
     await waitFor(() => expect(FalszywyWebSocket.instancje).toHaveLength(3));

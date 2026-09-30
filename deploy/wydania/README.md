@@ -129,7 +129,7 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `blokada zależności Pythona` | `uv lock --check`, `osv-scanner` na `backend/uv.lock`; różnica `.venv` bramki i blokady — tylko ostrzeżenie | przerywa | pominięty |
 | `ruff` | `ruff check backend` | przerywa | pominięty |
 | `martwy kod (vulture)` | `vulture nexus vulture_wyjatki.py --min-confidence 80` w `backend/` (lista wyjątków frameworka: Z85) | przerywa; bez `vulture` — pominięty z komunikatem | pominięty |
-| `pytest` | testy backendu, limit `LIMIT_PYTEST_S` | przerywa | pominięty |
+| `pytest` | testy backendu bez zawężeń ze środowiska, równolegle (pytest-xdist), kontrola liczby testów („Krok pytest” niżej), limit `LIMIT_PYTEST_S` | przerywa | pominięty |
 | `testy interfejsu` | `tsc --noEmit` i `npm test` (vitest z hakiem `pretest`) | przerywa | pominięty |
 | `testy desktopu` | `testy-klientow.sh desktop` („Testy klientów” niżej) | przerywa | pominięty |
 | `testy rozszerzenia` | `testy-klientow.sh extension` | przerywa | pominięty |
@@ -163,8 +163,42 @@ w skrypcie zasobów — stoją w `.gitleaks.toml` i dotyczą wyłącznie reguły
 podstawionym tokenem GitHuba). Bez `gitleaks` na ścieżce krok mówi o pominięciu i idzie dalej —
 bramka ma działać także na maszynie bez kompletu narzędzi serwera.
 
-Dwa pokrętła, gdy zajdzie potrzeba: `LIMIT_PYTEST_S` (domyślnie 900 s) i `BRAMKA_LOCK`
-(nazwa blokady — pozwala puścić dwie budowy obok siebie, np. przy równoległej pracy).
+Trzy pokrętła, gdy zajdzie potrzeba: `LIMIT_PYTEST_S` (domyślnie 900 s), `PYTEST_XDIST_N`
+(liczba procesów testów, domyślnie 4, `0` = przebieg sekwencyjny) i `BRAMKA_LOCK` (nazwa blokady –
+pozwala puścić dwie budowy obok siebie, np. przy równoległej pracy).
+
+### Krok pytest: liczba testów i czas
+
+**Liczba testów.** Krok zeruje `PYTEST_ADDOPTS` (przebieg nie dziedziczy `-m`, `-k` ani `--deselect`
+z powłoki), zbiera testy (`pytest --collect-only -q`, w dzienniku `testy zebrane: N`), uruchamia
+pełny przebieg i porównuje wynik z zebranymi (`kontrola-liczby-testow.py`): zaliczone + niezaliczone
++ pominięte + `xfail`/`xpass` + błędy muszą być równe zebranym pomniejszonym o wykaz odznaczeń
+`ODZNACZONE_TESTY` w `zbuduj.sh` (dziś jeden test: `test_openalex_real_network`, wymaga sieci).
+Różnica przerywa bramkę komunikatem `KONTROLA LICZBY TESTÓW: zebrane …, wykonane …`; zgodność
+zapisuje wiersz `liczba testów zgodna: zebrane N, odznaczone jawnie K, wykonane M (zaliczone …,
+pominięte …, niezaliczone …)` (także wtedy, gdy któryś test jest czerwony). Powód: przebieg z `-m "not serwer"` ustawionym w środowisku pomijał
+13 testów katalogu programów serwera (`test_katalog_serwera.py`), a dziennik pokazywał same
+zaliczone; kontrola sprawia, że zawężenie przebiegu jest widoczne i zatrzymuje wydanie.
+Testy z `skipif` (brak programu, katalogu, bwrap) liczą się jako pominięte i są widoczne w wierszu
+podsumowania; dopisanie testu do wykazu odznaczeń wymaga zmiany `zbuduj.sh`, czyli przeglądu.
+
+**Czas.** Pełny przebieg sekwencyjny (2186 testów) trwa ok. 4 min na spokojnym serwerze, a przy
+obciążeniu innymi sesjami 7,5 min (loadavg 25–40) do 14,5 min (loadavg powyżej 300; 861 s przy limicie
+900 s). Bramka używa `pytest-xdist` (extra `test` w `backend/pyproject.toml` i `uv.lock`):
+`-n 4 --dist loadfile`, czyli cztery procesy, a testy jednego pliku w jednym procesie. Podział wg
+plików jest konieczny: testy terminala współdzielą zakresy systemd konta (`systemctl --user
+list-units nexus-terminal-*`), a przy podziale wg testów (`-n 8`, bez `--dist loadfile`) jeden z nich
+czerwienił się przez zakres z innego procesu. Pomiary (ten sam serwer, kolejno): sekwencyjnie 450 s,
+`-n 4 --dist loadfile` 163 s (loadavg 24–36); `-n 8 --dist loadfile` 190 s, `-n 4` 170 s
+(loadavg 55–60): więcej procesów nie skraca przebiegu, bo najdłuższy jest jeden plik (próby
+programów serwera, ok. 95–200 s), a osiem procesów bardziej rywalizuje z resztą serwera. Zapas wobec
+limitu: 163 s przy 900 s to 18 % limitu (zapas 82 %); nawet trzykrotne spowolnienie mieści się w 70 %
+limitu (630 s). Limit zostaje 900 s. Bez `pytest-xdist` w środowisku bramki (`.venv` sprzed
+`uv sync --extra test`) krok idzie sekwencyjnie i mówi o tym w dzienniku (`pytest: sekwencyjnie`);
+wtedy zapas przy dużym obciążeniu jest mały. Środowisko bramki przebudowuje się po scaleniu zmiany
+blokady (`uv sync --frozen --extra test`); do tego czasu krok „blokada zależności Pythona” ostrzega,
+że `.venv` różni się od `uv.lock`. Tryb PostgreSQL w CI (`NEXUS_TEST_POSTGRES_URL`) nie jest
+równoległy: testy kasują wspólną bazę, więc CI biegnie sekwencyjnie.
 
 Wydanie zabiera ze sobą **źródła klientów** (`zrodla/`): `frontend/src`, `frontend/scripts`,
 pliki konfiguracyjne budowy, `desktop/src`, `extension` i `android/scripts`. Do 21 września
@@ -319,6 +353,13 @@ i pytest backendu (także tryb PostgreSQL: PostgreSQL 18 w kontenerze usługi,
 samym krokiem co bramka (`testy-klientow.sh`). Akcje przypięte skrótem commita, obraz PostgreSQL
 skrótem manifestu; `actionlint` i `zizmor --persona pedantic` bez zgłoszeń.
 
+**Środowisko runnera.** Krok `ffmpeg` (apt) dostarcza program dla testu miniatury filmu; test
+certyfikatów z `openssl req -not_before` (opcja od OpenSSL 3.4; Ubuntu 24.04 ma 3.0) pomija się na
+runnerze, a na serwerze biegnie w pełni. Drugi klient testów Kodu dzieli portal z pierwszym
+(`drugi_klient` w `test_edycja_plikow_kod.py`), bo pula asyncpg PostgreSQL jest związana z pętlą
+zdarzeń pierwszego klienta. Skrypty przechodzą shellcheck 0.9 z Ubuntu 24.04 bez SC2015 i SC2119
+(`if` zamiast `A && B || C`, jawny argument funkcji z opcjonalnym `$1`).
+
 Czego CI nie sprawdza — zostaje bramce wydań na serwerze: testów, które potrzebują programów
 serwera, piaskownicy bwrap albo `/danaco/programy` (pomijają się same: `requires_program`,
 znacznik `serwer`, `WYMAGAJA_PIASKOWNICY` w `backend/tests/conftest.py`), dwóch plików vitest
@@ -362,6 +403,30 @@ JSON
 Witryna (`DanacoGroup/danaco-nexus-witryna`) dostaje własny przepływ łatką
 `deploy/wydania/witryna/0002-…` (budowa Astro z migawki treści, bramka odnośników, Nu Html Checker);
 wymagana kontrola to „Budowa, bramka odnośników, HTML”.
+
+## Terminal: jednostki z XDG_RUNTIME_DIR i linger
+
+Terminal modułu Kod zakłada zakres `systemd-run --user`, więc proces API (i przedsionka) musi widzieć
+menedżera sesji konta usług. Warunki, które serwer spełnia przed wydaniem z terminalem:
+
+1. Linger konta usług jest włączony: `loginctl show-user danaco-nexus -p Linger` zwraca `Linger=yes`,
+   a katalog `/run/user/<uid>` istnieje (włączenie: `sudo loginctl enable-linger danaco-nexus`).
+2. Zainstalowane jednostki `danaco-nexus-api.service` i `danaco-nexus-przedsionek.service` pochodzą
+   z bieżących szablonów: `systemctl show -p Environment danaco-nexus-api.service
+   danaco-nexus-przedsionek.service` zawiera `XDG_RUNTIME_DIR=/run/user/<uid>`, a `systemctl show
+   -p ProtectHome -p BindReadOnlyPaths` daje `tmpfs` i `-/run/user/<uid>`. UID konta pochodzi z pliku
+   wartości serwera (`NEXUS_UID`, `PRZEDSIONEK_UID`), bo w jednostce systemowej `%U` to UID menedżera
+   (0), nie konta z `User=`.
+3. `ProtectHome=true` nie może wrócić: zakrywa `/run/user`, a `systemd-run --user` kończy się błędem
+   „Operation not permitted”.
+4. Po `daemon-reload` jednostki zaczynają działać przy najbliższym restarcie usługi (restart wykonuje
+   orkiestrator w fazie wydania).
+5. Próba po wydaniu: 12 poleceń terminala przez Caddy, bez kodu zamknięcia 1011.
+
+Jednostki API i przedsionka zawierają też zestaw utwardzenia (`CapabilityBoundingSet=`,
+`PrivateDevices=`, `ProtectProc=invisible`, `SystemCallFilter`, limity pamięci) i zależności od Valkey.
+Jednostki `worker*`, `kontrola`, `raport-marzy`, `valkey-przedsionek` i `danaco-powiadom@`
+w `/etc/systemd/system` różnią się od szablonów (`renderuj.py --sprawdz`) do czasu ich osobnego wdrożenia.
 
 ## Promocja: warunki, test dymny, cofnięcie, tagi
 

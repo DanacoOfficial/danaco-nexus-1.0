@@ -278,17 +278,23 @@ def test_bez_piaskownicy_terminal_odmawia_i_nie_startuje_powloki(
 
 def test_sciezka_programow_zawiera_lancuch_narzedzi_bez_katalogow_serwera(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
+    # Katalog łańcucha narzędzi podstawiony w tmp_path: wpis wchodzi do ścieżki tylko wtedy, gdy
+    # katalog istnieje, a na maszynie bez /danaco/programy (CI) prawdziwy nie istnieje.
+    lancuch = tmp_path / "programy"
+    cargo = lancuch / "kod" / "rust" / "cargo" / "bin"
+    cargo.mkdir(parents=True)
+    monkeypatch.setattr(terminal, "TOOLCHAIN", str(lancuch))
     monkeypatch.setenv(
         "PATH",
-        "/danaco/programy/bin:/danaco/nexus/repozytorium/.venv/bin:/danaco/programy/kod/rust/cargo/bin"
-        ":/usr/bin:/nie/ma/tego",
+        f"/danaco/programy/bin:/danaco/nexus/repozytorium/.venv/bin:{cargo}:/usr/bin:/nie/ma/tego",
     )
     sciezka = terminal.sciezka_programow().split(":")
     assert sciezka[:4] == ["/danaco/programy/kod/node/bin", "/usr/local/bin", "/usr/bin", "/bin"]
     # Nakładki serwera (``rm`` do kosza niewidocznego w piaskownicy) nie zasłaniają programów systemu.
     assert sciezka[-1] == "/danaco/programy/bin"
-    assert "/danaco/programy/kod/rust/cargo/bin" in sciezka
+    assert str(cargo) in sciezka
     assert not any(wpis.startswith("/danaco/nexus") or wpis == "/nie/ma/tego" for wpis in sciezka)
     assert len(sciezka) == len(set(sciezka))
 

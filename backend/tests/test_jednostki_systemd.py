@@ -7,6 +7,7 @@ gotowe jednostki renderuje i kopiuje do /etc/systemd/system `deploy/instalacja.s
 from __future__ import annotations
 
 import importlib.util
+import pwd
 import re
 import subprocess
 import sys
@@ -110,6 +111,40 @@ def test_utwardzenie_i_limity_aplikacji(tmp_path: Path) -> None:
     for nazwa in ("postgres", "valkey", "qdrant"):
         assert "CPUWeight=200" in jednostki[f"danaco-nexus-{nazwa}.service"], nazwa
     assert "RequiresMountsFor=/danaco" in jednostki["danaco-nexus-languagetool.service"]
+
+
+def _wartosc_jednostki(wiersze: list[str], klucz: str) -> list[str]:
+    return [w.partition("=")[2] for w in wiersze if w.startswith(f"{klucz}=")]
+
+
+def test_terminal_ma_katalog_sesji_konta_z_uid_uzytkownika_jednostki(tmp_path: Path) -> None:
+    """Terminal modułu Kod zakłada zakres ``systemd-run --user``: jednostka API i przedsionka niesie
+    ``XDG_RUNTIME_DIR`` konta z ``User=`` i zostawia ten jeden katalog widoczny mimo ``ProtectHome``.
+
+    W jednostce systemowej ``%U`` to UID menedżera (0), więc UID pochodzi z pliku wartości;
+    ``ProtectHome=true`` zakrywa ``/run/user`` (``systemd-run --user`` kończy się „Operation not
+    permitted”), stąd ``tmpfs`` z ``BindReadOnlyPaths=``.
+    """
+    wynik = _uruchom("--wartosci", str(WARTOSCI_NS341156), "--do", str(tmp_path))
+    assert wynik.returncode == 0, wynik.stderr
+    wartosci = _renderer().wczytaj_wartosci(WARTOSCI_NS341156)
+    for nazwa, uzytkownik, uid in (
+        ("danaco-nexus-api.service", "NEXUS_UZYTKOWNIK", "NEXUS_UID"),
+        ("danaco-nexus-przedsionek.service", "PRZEDSIONEK_UZYTKOWNIK", "PRZEDSIONEK_UID"),
+    ):
+        wiersze = (tmp_path / nazwa).read_text(encoding="utf-8").splitlines()
+        katalog = f"/run/user/{wartosci[uid]}"
+        assert f"XDG_RUNTIME_DIR={katalog}" in _wartosc_jednostki(wiersze, "Environment"), nazwa
+        assert _wartosc_jednostki(wiersze, "ProtectHome") == ["tmpfs"], nazwa
+        assert _wartosc_jednostki(wiersze, "BindReadOnlyPaths") == [f"-{katalog}"], nazwa
+        # ReadWritePaths= nie odwraca zakrycia /run/user, a brak katalogu w tmpfs zatrzymałby start (226).
+        assert not [p for p in _wartosc_jednostki(wiersze, "ReadWritePaths") if p.startswith("/run/")], nazwa
+        assert _wartosc_jednostki(wiersze, "User") == [wartosci[uzytkownik]], nazwa
+        try:
+            zapisany = pwd.getpwnam(wartosci[uzytkownik]).pw_uid
+        except KeyError:
+            continue  # konto usług istnieje tylko na serwerze
+        assert str(zapisany) == wartosci[uid], f"{uid} w pliku wartości różni się od UID konta na hoście"
 
 
 @pytest.mark.skipif(not Path("/usr/bin/systemd-analyze").exists(), reason="brak systemd-analyze")

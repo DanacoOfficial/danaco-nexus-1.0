@@ -36,7 +36,8 @@ for argument in "$@"; do
     *) echo "Nieznany argument: $argument (znane: --bez-bramki, --podglad)" >&2; exit 2 ;;
   esac
 done
-# Pełny przebieg testów mieści się w kilku minutach; powyżej tego to zakleszczenie.
+# Pełny przebieg testów mieści się w kilku minutach (równolegle 3 min, sekwencyjnie 4–14 min zależnie
+# od obciążenia serwera); powyżej limitu to zakleszczenie albo przeciążenie.
 LIMIT_PYTEST_S="${LIMIT_PYTEST_S:-900}"
 
 if [ "$UKLAD" = aplikacja ]; then
@@ -270,15 +271,58 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   powiedz "--- pytest ---"
   # Limit czasu i zrzut stosów: przy dwóch przebiegach naraz zdarza się zakleszczenie
   # w okolicy `test_agent.py::test_subagents_become_nested_events` (atrapa CLI uruchamia
-  # prawdziwy serwer MCP jako proces wnuka). Bez limitu budowa wisiała godzinami i trzymała
-  # blokadę bramki; z limitem kończy się błędem i zostawia w dzienniku ślad, gdzie stanęła.
+  # prawdziwy serwer MCP jako proces wnuka). Bez limitu zakleszczony przebieg wisiałby godzinami
+  # i trzymał blokadę bramki; z limitem kończy się błędem i zostawia w dzienniku ślad, gdzie stanęła.
   # Własny katalog tymczasowy: domyślny `pytest-of-<konto>` dzielą wszystkie przebiegi konta,
   # a każdy kasuje w nim najstarsze katalogi `pytest-N` — także ten, na którym bramka jeszcze
-  # pracuje (28.09: `no such table: files` w test_limit_przestrzeni_konta przy kilku pytest naraz).
+  # pracuje (kilka pytest naraz kończyło się `no such table: files` w test_limit_przestrzeni_konta).
   TMP_PYTEST="$(mktemp -d)"
-  ( cd backend && timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q -o faulthandler_timeout=600 \
-      --basetemp "$TMP_PYTEST" --deselect tests/test_research.py::test_openalex_real_network ) >>"$DZIENNIK" 2>&1
+  # Przebieg nie zależy od środowiska powłoki: PYTEST_ADDOPTS z `-m "not serwer"` albo `--deselect`
+  # zawęziłby bramkę po cichu (dziennik pokazywałby same „passed”, choć część testów się nie
+  # wykonała). Jedyne odznaczenia to wykaz niżej, a kontrola liczby testów porównuje zebrane
+  # z wykonanymi.
+  ODZNACZONE_TESTY=(tests/test_research.py::test_openalex_real_network)
+  OPCJE_ODZNACZEN=()
+  for odznaczony in "${ODZNACZONE_TESTY[@]}"; do OPCJE_ODZNACZEN+=(--deselect "$odznaczony"); done
+  ( cd backend && PYTEST_ADDOPTS="" "$PYTHON" -m pytest --collect-only -q -p no:cacheprovider ) \
+    >"$TMP_PYTEST/zebrane.txt" 2>&1 || { cat "$TMP_PYTEST/zebrane.txt" >>"$DZIENNIK"; false; }
+  ZEBRANE_TESTY="$(sed -nE 's/^([0-9]+) tests? collected.*/\1/p' "$TMP_PYTEST/zebrane.txt" | tail -n 1)"
+  if [ -z "$ZEBRANE_TESTY" ]; then
+    tail -n 5 "$TMP_PYTEST/zebrane.txt" >>"$DZIENNIK"
+    powiedz "BŁĄD: pytest --collect-only nie podał liczby zebranych testów"
+    false
+  fi
+  printf 'testy zebrane: %s\n' "$ZEBRANE_TESTY" >>"$DZIENNIK"
+  # Równolegle (pytest-xdist z extra `test` blokady), gdy środowisko bramki go ma: pełny przebieg
+  # sekwencyjny trwa 4 min na spokojnym serwerze, ale 14 min, gdy inne sesje obciążają procesory
+  # (pomiary w deploy/wydania/README.md, „Czas kroku pytest”), i zbliża się do limitu. `--dist loadfile`
+  # trzyma testy jednego pliku w jednym procesie: pliki dzielą zasoby (zakresy systemd terminala,
+  # gniazda przeglądarki, katalogi w tmp_path modułu), a różne pliki ich nie dzielą. Czterech
+  # roboczych daje ten sam czas co ośmiu (najdłuższy plik to próby programów serwera), a mniej
+  # rywalizuje z resztą serwera. PYTEST_XDIST_N=0 wymusza przebieg sekwencyjny.
+  ROWNOLEGLE=()
+  LICZBA_PROCESOW="${PYTEST_XDIST_N:-4}"
+  if [ "$LICZBA_PROCESOW" != 0 ] && PYTEST_ADDOPTS="" "$PYTHON" -c 'import xdist' 2>/dev/null; then
+    ROWNOLEGLE=(-n "$LICZBA_PROCESOW" --dist loadfile)
+    printf 'pytest: równolegle, procesy %s (pytest-xdist, podział wg plików)\n' "$LICZBA_PROCESOW" | tee -a "$DZIENNIK" >&2
+  else
+    printf 'pytest: sekwencyjnie (PYTEST_XDIST_N=0 albo brak pytest-xdist w środowisku bramki)\n' | tee -a "$DZIENNIK" >&2
+  fi
+  WYNIK_PYTESTA=0
+  ( cd backend && PYTEST_ADDOPTS="" timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q -p no:cacheprovider \
+      -o faulthandler_timeout=600 --basetemp "$TMP_PYTEST/podstawa" "${ROWNOLEGLE[@]}" \
+      "${OPCJE_ODZNACZEN[@]}" ) 2>&1 | tee "$TMP_PYTEST/wynik.txt" >>"$DZIENNIK" || WYNIK_PYTESTA="${PIPESTATUS[0]}"
+  # Liczby idą do dziennika także przy czerwonym teście; przerwany przebieg (limit czasu) nie ma
+  # wiersza podsumowania, więc kontrola milczy o tym, czego nie ma.
+  KONTROLA_LICZBY=0
+  if [ "$WYNIK_PYTESTA" -ne 124 ]; then
+    python3 "$KORZEN/deploy/wydania/kontrola-liczby-testow.py" "$ZEBRANE_TESTY" "${#ODZNACZONE_TESTY[@]}" \
+      "$TMP_PYTEST/wynik.txt" 2>&1 | tee -a "$DZIENNIK" >&2 || KONTROLA_LICZBY=1
+  fi
+  if [ "$WYNIK_PYTESTA" -eq 0 ]; then WYNIK_PYTESTA="$KONTROLA_LICZBY"; fi
   rm -rf "$TMP_PYTEST"
+  # Kod wyjścia to kod pytest (124 = limit czasu) albo 1 przy niezgodnej liczbie testów.
+  ( exit "$WYNIK_PYTESTA" )
   powiedz "--- testy interfejsu ---"
   # `npm test`, nie `npx vitest run`: hak `pretest` przegenerowuje `frontend/public`
   # i katalog narzędzi ze źródeł. Część testów czyta te pliki (ekran ładowania jest
