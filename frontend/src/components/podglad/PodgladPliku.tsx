@@ -228,9 +228,10 @@ export function PodgladPliku({
   }
 
   return (
-    <section className="flex size-full min-h-0 flex-col bg-app" aria-label={`Podgląd pliku ${nazwa}`}>
+    // Pasek łamie się według szerokości podglądu, nie okna: w wąskim panelu nazwa pliku ma własny wiersz.
+    <section className="@container/podglad flex size-full min-h-0 flex-col bg-app" aria-label={`Podgląd pliku ${nazwa}`}>
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <h2 className="min-w-0 basis-full truncate text-sm font-medium text-fg sm:basis-0 sm:flex-1" title={nazwa}>
+        <h2 className="min-w-0 basis-full truncate text-sm font-medium text-fg @2xl/podglad:basis-0 @2xl/podglad:flex-1" title={nazwa}>
           {nazwa}
           {zmieniony && <span className="ml-2 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium">zmieniony</span>}
         </h2>
