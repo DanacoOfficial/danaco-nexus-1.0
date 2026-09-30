@@ -88,10 +88,12 @@ describe("dane strukturalne", () => {
     expect(dane.itemListElement[1].item).toContain("/portal/blog");
   });
 
-  it("opisuje witrynę i wyszukiwanie", () => {
+  it("opisuje stronę główną portalu przez odwołania do bytów witryny, bez drugiej organizacji", () => {
     const dane = witryna();
-    expect(dane[0]["@type"]).toBe("Organization");
-    expect(dane[1]["@type"]).toBe("WebSite");
+    expect(dane).toHaveLength(1);
+    expect(dane[0]["@type"]).toBe("WebPage");
+    expect(dane[0].publisher).toEqual({ "@id": "http://localhost:3000/#organizacja" });
+    expect(dane[0].isPartOf).toEqual({ "@id": "http://localhost:3000/#witryna" });
   });
 });
 

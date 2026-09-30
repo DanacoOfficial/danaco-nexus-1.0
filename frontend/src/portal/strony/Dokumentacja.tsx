@@ -3,7 +3,7 @@
 import { Markdown } from "../../components/Markdown";
 import { dataPolska, portalApi, type SkrotTresci } from "../api";
 import { useZasob } from "../dane";
-import { artykul, okruszki, usePozycjonowanie } from "../seo";
+import { artykul, okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { SCIEZKA } from "../../shell/route";
 import { sciezka } from "../trasy";
 import { Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Okruszki } from "../ui";
@@ -99,8 +99,7 @@ function TrescStrony({ slug }: { slug: string }) {
 
 function Wprowadzenie({ pusty }: { pusty: boolean }) {
   usePozycjonowanie({
-    tytul: "Dokumentacja",
-    opis: OPIS,
+    ...seoStrony("/portal/dokumentacja"),
     sciezka: sciezka("dokumentacja"),
     dane: okruszki([
       { nazwa: "Portal", sciezka: sciezka("glowna") },

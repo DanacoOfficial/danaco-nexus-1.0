@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { dataPolska, portalApi, type RodzajTresci, type SkrotTresci } from "../api";
 import { useZasob } from "../dane";
-import { okruszki, usePozycjonowanie } from "../seo";
+import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { SCIEZKA } from "../../shell/route";
 import { sciezka, type PortalStrona } from "../trasy";
 import { Karta, Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Okruszki, Przycisk, Znacznik } from "../ui";
@@ -58,9 +58,9 @@ export function ListaWpisow({
   );
   const znaczniki = useZasob(() => portalApi.znaczniki(rodzaj), `znaczniki:${rodzaj}`);
 
+  // Tytuł i opis w znacznikach idą ze wspólnego pliku z serwerem; propsy opisują nagłówek strony.
   usePozycjonowanie({
-    tytul,
-    opis,
+    ...seoStrony(adresListy, { tytul, opis }),
     sciezka: adresListy,
     dane: okruszki([
       { nazwa: "Portal", sciezka: sciezka("glowna") },

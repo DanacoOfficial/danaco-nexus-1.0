@@ -15,11 +15,13 @@ from __future__ import annotations
 import re
 import uuid
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from nexus.db import Database
+from nexus.models.portal import PortalContent
 from nexus.portal import repozytorium, tresc
 from nexus.portal.repozytorium import BrakTresci, DaneTresci
 
@@ -43,6 +45,8 @@ POLA_METADANYCH = {
     "zajawka": "zajawka na listach portalu",
     "znaczniki": "znaczniki po przecinku",
     "autor": "podpis pod pozycją",
+    "opublikowano": "data publikacji RRRR-MM-DD (datePublished); bez niej — chwila pierwszego wczytania",
+    "zmieniono": "data zmiany treści RRRR-MM-DD (lastmod, dateModified); bez niej — data publikacji",
 }
 
 
@@ -60,6 +64,23 @@ class Material:
     seo_opis: str = ""
     znaczniki: tuple[str, ...] = ()
     autor: str = ""
+    #: Daty z nagłówka materiału. ``lastmod`` w mapie witryny i ``datePublished`` w danych
+    #: strukturalnych mają opisywać treść, a nie chwilę, w której ktoś ją wczytał do bazy.
+    opublikowano: datetime | None = None
+    zmieniono: datetime | None = None
+
+
+def _data(plik: Path, klucz: str, wartosc: str) -> datetime | None:
+    """Data z nagłówka: ``RRRR-MM-DD`` albo pełny znacznik ISO; brak strefy znaczy UTC."""
+    if not wartosc:
+        return None
+    try:
+        data = datetime.fromisoformat(wartosc)
+    except ValueError as blad:
+        raise BladMaterialu(
+            f"{plik.name}: pole „{klucz}” ma mieć postać RRRR-MM-DD, jest „{wartosc}”."
+        ) from blad
+    return data if data.tzinfo else data.replace(tzinfo=UTC)
 
 
 def _metadane(plik: Path, wiersze: list[str]) -> tuple[dict[str, str], list[str]]:
@@ -114,6 +135,8 @@ def _rozbierz(plik: Path, rodzaj: str) -> Material:
         seo_opis=pola.get("seo_opis", ""),
         znaczniki=znaczniki,
         autor=pola.get("autor", ""),
+        opublikowano=_data(plik, "opublikowano", pola.get("opublikowano", "")),
+        zmieniono=_data(plik, "zmieniono", pola.get("zmieniono", "")),
     )
 
 
@@ -150,6 +173,19 @@ def wczytaj_katalog(katalog: Path, rodzaj: str) -> list[Material]:
     if powtorzone:
         raise BladMaterialu(f"{katalog}: ten sam adres w kilku plikach: {', '.join(powtorzone)}.")
     return materialy
+
+
+def _daty_z_naglowka(record: PortalContent, material: Material, opublikowana: bool) -> None:
+    """Nadpisuje daty pozycji tymi z nagłówka materiału (gdy je podano).
+
+    Data publikacji obowiązuje tylko pozycję opublikowaną; data zmiany, gdy jej brak, to data
+    publikacji. Bez żadnej z dat zostaje to, co ustawiło repozytorium (chwila zapisu).
+    """
+    if opublikowana and material.opublikowano is not None:
+        record.published_at = material.opublikowano
+    zmieniono = material.zmieniono or material.opublikowano
+    if zmieniono is not None:
+        record.updated_at = zmieniono
 
 
 async def zapisz(
@@ -197,14 +233,18 @@ async def zapisz(
                     session, material.rodzaj, material.slug, tylko_opublikowane=False
                 )
             except BrakTresci:
-                await repozytorium.utworz(session, dane)
+                zapisana = await repozytorium.utworz(session, dane)
+                _daty_z_naglowka(zapisana, material, opublikuj)
                 wynik.append((f"{material.rodzaj}/{material.slug}", "nowa"))
             else:
-                przed = istniejaca.updated_at
+                przed = (istniejaca.updated_at, istniejaca.published_at)
                 await repozytorium.zmien(session, istniejaca, dane)
-                # Zapis bez zmiany treści nie przesuwa daty zmiany (``repozytorium._uzupelnij``).
-                stan = "bez zmian" if istniejaca.updated_at == przed else "zmieniona"
-                wynik.append((f"{material.rodzaj}/{material.slug}", stan))
+                # Zapis bez zmiany treści nie przesuwa daty zmiany (``repozytorium._uzupelnij``);
+                # to, czy treść się zmieniła, widać przed nadpisaniem daty z nagłówka materiału.
+                tresc_zmieniona = istniejaca.updated_at != przed[0]
+                _daty_z_naglowka(istniejaca, material, opublikuj)
+                zmiana = tresc_zmieniona or (istniejaca.updated_at, istniejaca.published_at) != przed
+                wynik.append((f"{material.rodzaj}/{material.slug}", "zmieniona" if zmiana else "bez zmian"))
         if synchronizuj:
             wynik.extend(await _usun_spoza_katalogu(session, materialy))
     return wynik

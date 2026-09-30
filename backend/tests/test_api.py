@@ -387,9 +387,11 @@ def test_pwa_files_served_with_cache_rules(settings: Settings) -> None:
         # Brakujący plik to 404, a nie strona aplikacji z kodem 200.
         brak = client.get("/ruch/stany/nie-ma-takiego.webm")
         assert brak.status_code == 404 and brak.json()["detail"] == "Nie znaleziono pliku."
-        # Adresy aplikacji (bez kropki w ostatnim członie) nadal dostają stronę.
+        # Adresy aplikacji z białej listy (`znaczniki.TRASY_APLIKACJI`) nadal dostają stronę.
         assert client.get("/m/pliki").status_code == 200
-        assert client.get("/jakis-nieznany-ekran").status_code == 200
+        # Adres spoza białej listy to 404 z powłoką (klient pokaże „Nie znaleziono strony”).
+        nieznany = client.get("/jakis-nieznany-ekran")
+        assert nieznany.status_code == 404 and "Nexus" in nieznany.text
         # Plik, który istnieje, wraca plikiem — reguła nie może zjeść prawdziwych zasobów.
         assert client.get("/assets/index-abc123.js").status_code == 200
 

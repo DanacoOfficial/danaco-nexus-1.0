@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 
 from fastapi import APIRouter, HTTPException, Request, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
 router = APIRouter(tags=["osadzanie"])
 
@@ -27,11 +27,19 @@ def panel_csp(base: str, ancestors: str) -> str:
 
 
 @router.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
-async def index(request: Request) -> FileResponse:
-    """``index.html`` interfejsu; dla ``?widok=panel`` z nagłówkami pozwalającymi na ramkę."""
+async def index(request: Request) -> Response:
+    """``index.html`` interfejsu; dla ``?widok=panel`` z nagłówkami pozwalającymi na ramkę.
+
+    Strona produktu pod „/” przechodzi przez tę samą obsługę znaczników co pozostałe adresy
+    publiczne (``app._strona_spa``): adres kanoniczny i „og:url” stawia serwer, nie statyczny
+    ``index.html``, który służy też ekranom za logowaniem.
+    """
     from nexus.api.app import SECURITY_HEADERS
 
     settings = request.app.state.settings
+    strona_glowna = getattr(request.app.state, "strona_glowna", None)
+    if strona_glowna is not None and request.query_params.get("widok") != PANEL_VIEW:
+        return await strona_glowna(request)
     page = settings.static_dir / "index.html"
     if not page.is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono.")

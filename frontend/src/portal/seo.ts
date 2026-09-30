@@ -7,6 +7,10 @@
 import { useEffect } from "react";
 
 import { adresBezwzgledny } from "../adresPubliczny";
+import { STRONY_SEO } from "../dane/strony-seo";
+
+// Tytuł i opis stron stałych biorą się ze wspólnego pliku z serwerem (`dane/strony-seo.json`).
+export { seoStrony } from "../dane/strony-seo";
 
 export interface DanePozycjonowania {
   tytul: string;
@@ -27,6 +31,18 @@ const NAZWA_WITRYNY = "Danaco Nexus";
 const OBRAZ_DOMYSLNY = "/og.png";
 const OBRAZ_OPIS_DOMYSLNY = "Znak Danaco Nexus i hasło „Powiedz, co zrobić. Odbierz gotowe.”";
 const ROBOTY_INDEKSUJ = "index, follow, max-image-preview:large";
+
+/**
+ * Identyfikatory bytów witryny — te same, co w wykazie JSON-LD w `index.html`. Byty (wydawca,
+ * witryna, aplikacja) są tam zdefiniowane raz; dane strony odwołują się do nich przez „@id”,
+ * zamiast definiować drugą, niepowiązaną organizację.
+ */
+const id = (nazwa: string): { "@id": string } => ({ "@id": adresBezwzgledny(`/#${nazwa}`) });
+const ORGANIZACJA = () => id("organizacja");
+const WITRYNA = () => id("witryna");
+
+/** Strona autora materiałów (kontrakt z treściami: `/portal/s/autor`). */
+const STRONA_AUTORA = "/portal/s/autor";
 
 /** Zapamiętane wartości znaczników z index.html, przywracane po opuszczeniu portalu. */
 type Przywrocenie = () => void;
@@ -111,8 +127,11 @@ export function artykul(dane: {
     mainEntityOfPage: adresBezwzgledny(dane.sciezka),
     datePublished: dane.opublikowano ?? undefined,
     dateModified: dane.zmieniono,
-    author: { "@type": dane.autor ? "Person" : "Organization", name: dane.autor || NAZWA_WITRYNY },
-    publisher: { "@type": "Organization", name: NAZWA_WITRYNY },
+    // Podpisany autor to osoba ze stroną autora; materiał bez podpisu pisze wydawca.
+    author: dane.autor
+      ? { "@type": "Person", name: dane.autor, url: adresBezwzgledny(STRONA_AUTORA) }
+      : ORGANIZACJA(),
+    publisher: ORGANIZACJA(),
   };
 }
 
@@ -130,6 +149,30 @@ function cena(groszy: number): string {
   return (groszy / 100).toFixed(2);
 }
 
+/** Widełki cen i oferty planów płatnych (schema.org AggregateOffer); brak cen — `null`. */
+function oferty(plany: PlanOferty[], waluta: string, adres: string): Record<string, unknown> | null {
+  const platne = plany.filter((plan) => plan.cenaMiesiacGr > 0);
+  if (platne.length === 0) return null;
+  const kwoty = platne.map((plan) => plan.cenaMiesiacGr);
+  return {
+    "@type": "AggregateOffer",
+    priceCurrency: waluta,
+    lowPrice: cena(Math.min(...kwoty)),
+    highPrice: cena(Math.max(...kwoty)),
+    offerCount: platne.length,
+    offers: platne.map((plan) => ({
+      "@type": "Offer",
+      name: plan.nazwa,
+      description: plan.opis,
+      sku: plan.kod,
+      price: cena(plan.cenaMiesiacGr),
+      priceCurrency: waluta,
+      url: adres,
+      availability: plan.doKupienia ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
+    })),
+  };
+}
+
 /**
  * Dane strukturalne oferty dla strony cennika (Product z AggregateOffer).
  *
@@ -142,10 +185,9 @@ export function oferta(dane: {
   sciezka: string;
   plany: PlanOferty[];
 }): Record<string, unknown> | null {
-  const platne = dane.plany.filter((plan) => plan.cenaMiesiacGr > 0);
-  if (platne.length === 0) return null;
-  const kwoty = platne.map((plan) => plan.cenaMiesiacGr);
   const adres = adresBezwzgledny(dane.sciezka);
+  const zbiorcza = oferty(dane.plany, dane.waluta, adres);
+  if (!zbiorcza) return null;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -153,43 +195,84 @@ export function oferta(dane: {
     description: dane.opis,
     url: adres,
     brand: { "@type": "Brand", name: NAZWA_WITRYNY },
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: dane.waluta,
-      lowPrice: cena(Math.min(...kwoty)),
-      highPrice: cena(Math.max(...kwoty)),
-      offerCount: platne.length,
-      offers: platne.map((plan) => ({
-        "@type": "Offer",
-        name: plan.nazwa,
-        description: plan.opis,
-        sku: plan.kod,
-        price: cena(plan.cenaMiesiacGr),
-        priceCurrency: dane.waluta,
-        url: adres,
-        availability: plan.doKupienia ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
-      })),
-    },
+    offers: zbiorcza,
   };
 }
 
-/** Dane strukturalne witryny i wydawcy (strona główna portalu). */
+/** Plan z odpowiedzi `GET /api/platnosci/cennik` — tylko pola, z których powstaje oferta. */
+export interface PlanCennika {
+  kod: string;
+  nazwa: string;
+  opis: string;
+  cena_miesiac_gr: number;
+  do_kupienia?: Partial<Record<"miesiac" | "rok", boolean>>;
+}
+
+/** Oferta aplikacji z cennika serwera (AggregateOffer płatnych planów); bez płatnych planów — `null`. */
+export function ofertaAplikacji(cennik: { waluta: string; plany: PlanCennika[] }): Record<string, unknown> | null {
+  return oferty(
+    cennik.plany.map((plan) => ({
+      kod: plan.kod,
+      nazwa: plan.nazwa,
+      opis: plan.opis,
+      cenaMiesiacGr: plan.cena_miesiac_gr,
+      doKupienia: Boolean(plan.do_kupienia?.miesiac),
+    })),
+    (cennik.waluta || "pln").toUpperCase(),
+    adresBezwzgledny("/portal/cennik"),
+  );
+}
+
+/**
+ * Dopisuje ofertę z cennika do węzła `WebApplication` („#aplikacja”) w danych strukturalnych
+ * z `index.html` — jeden byt, bez drugiego węzła o tym samym „@id”.
+ *
+ * Kwoty nie mogą stać w statycznym `index.html` (rozjechałyby się z cennikiem, gdy zmieni się
+ * cena), więc dochodzą stąd, z odpowiedzi serwera. Zwraca, czy oferta trafiła do dokumentu:
+ * brak płatnych planów albo brak węzła aplikacji oznacza `false` i dokument zostaje bez zmian.
+ */
+export function dolaczOferteAplikacji(cennik: { waluta: string; plany: PlanCennika[] }): boolean {
+  const zbiorcza = ofertaAplikacji(cennik);
+  if (!zbiorcza) return false;
+  const skrypty = document.head.querySelectorAll<HTMLScriptElement>(
+    `script[type="application/ld+json"]:not([${ZNACZNIK}]):not([data-seo-ekran])`,
+  );
+  for (const skrypt of Array.from(skrypty)) {
+    let dane: unknown;
+    try {
+      dane = JSON.parse(skrypt.textContent ?? "");
+    } catch {
+      continue;
+    }
+    const graf = (dane as { "@graph"?: unknown })["@graph"];
+    const aplikacja = Array.isArray(graf)
+      ? (graf as Record<string, unknown>[]).find((wezel) => wezel["@type"] === "WebApplication")
+      : undefined;
+    if (!aplikacja) continue;
+    aplikacja.offers = zbiorcza;
+    skrypt.textContent = JSON.stringify(dane);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Dane strukturalne strony głównej portalu: strona należąca do witryny, wydawana przez organizację.
+ *
+ * Wydawca (`Organization`), witryna (`WebSite`) i aplikacja są zdefiniowane raz, w `index.html`;
+ * tu tylko odwołania „@id”. Druga `Organization` pod tą samą nazwą mnożyła byty tej samej firmy.
+ */
 export function witryna(): Record<string, unknown>[] {
   return [
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      name: NAZWA_WITRYNY,
-      url: adresBezwzgledny("/"),
-      logo: adresBezwzgledny("/icons/icon-512.png"),
-      description: "Prywatny asystent AI do pracy z dokumentami, pocztą, kalendarzem i wiedzą.",
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: NAZWA_WITRYNY,
-      url: adresBezwzgledny("/"),
+      "@type": "WebPage",
+      name: STRONY_SEO["/portal"].tytul,
+      description: STRONY_SEO["/portal"].opis,
+      url: adresBezwzgledny("/portal"),
       inLanguage: "pl-PL",
+      isPartOf: WITRYNA(),
+      publisher: ORGANIZACJA(),
       // Bez SearchAction: pole wyszukiwania w wynikach wymaga strony wyników otwartej dla robota,
       // a /portal/szukaj jest zamknięte w robots.txt (backend/nexus/portal/kanaly.py, ZAMKNIETE)
       // i ma noindex. Deklaracja celu niedostępnego dla robota byłaby sygnałem sprzecznym.

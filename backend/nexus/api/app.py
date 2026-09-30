@@ -350,12 +350,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             )
 
         def _powloka_404(plik: Path) -> Response:
-            """Powłoka aplikacji z kodem 404 — klient dorysuje „nie znaleziono”."""
+            """Powłoka aplikacji z kodem 404 i ``noindex`` — klient dorysuje „nie znaleziono”."""
             try:
-                dokument = plik.read_text(encoding="utf-8")
+                dokument = znaczniki.bez_indeksu(plik.read_text(encoding="utf-8"))
             except OSError:
                 return Response(status_code=404)
-            return HTMLResponse(dokument, status_code=404, headers={"Cache-Control": "no-cache"})
+            return HTMLResponse(
+                dokument,
+                status_code=404,
+                headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex"},
+            )
+
+        def _przekierowanie_adresu(sciezka: str, request: Request) -> Response | None:
+            """301 na postać kanoniczną adresu: małe litery i bez ukośnika końcowego.
+
+            Adres z wielką literą albo ukośnikiem na końcu dawał tę samą stronę pod drugim
+            adresem (duplikat w indeksie); teraz wskazuje jedyny właściwy. Zapytanie zostaje.
+            Dotyczy wyłącznie stron (pliki i ``/api/`` nie docierają do tej funkcji).
+            """
+            kanoniczny = "/" + "/".join(czlon for czlon in sciezka.lower().split("/") if czlon)
+            if "/" + sciezka == kanoniczny:
+                return None
+            zapytanie = request.url.query
+            return RedirectResponse(f"{kanoniczny}?{zapytanie}" if zapytanie else kanoniczny, status_code=301)
 
         async def _strona_spa(
             plik: Path, sciezka: str, request: Request, ustawienia: Settings
@@ -364,11 +381,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
             Podmiana dotyczy wyłącznie adresów publicznych. Pozostałe idą bez zmian, więc
             zachowują żądania warunkowe (304) i nie kosztują ani jednego zapytania do bazy.
+            Adres spoza białej listy (``znaczniki.TRASY_APLIKACJI``, portal, pliki) dostaje 404.
             """
+            if (przekierowanie := _przekierowanie_adresu(sciezka, request)) is not None:
+                return przekierowanie
             adres = "/" + sciezka.strip("/")
-            # Strona portalu, której nie ma w mapie witryny, jest po prostu nieistniejąca —
-            # kod 200 z powłoką trzymałby taki adres w indeksie wyszukiwarki.
-            if not znaczniki.strona_portalu(adres):
+            # Adres, którego nie ma ani w aplikacji, ani w portalu, jest po prostu nieistniejący —
+            # kod 200 z powłoką trzymałby taki adres w indeksie wyszukiwarki („miękkie 404”).
+            if not znaczniki.adres_znany(adres):
                 return _powloka_404(plik)
             znaleziony: znaczniki.Znaczniki | None | str = znaczniki.STALE.get(adres)
             brak_pozycji = False
@@ -380,18 +400,43 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 # Kod 200 na nieistniejącym wpisie to „miękkie 404” — wyszukiwarka trzyma
                 # taki adres w indeksie i pokazuje go zamiast działającej strony.
                 return _powloka_404(plik)
-            if not isinstance(znaleziony, znaczniki.Znaczniki):
-                return plik_z_warunkiem(plik, "no-cache", request)
+            # Host samej aplikacji (``app.``) i adresy za logowaniem nie trafiają do indeksu.
+            na_hoscie_aplikacji = host_aplikacji(request.headers.get("host", ""))
+            bez_indeksu = na_hoscie_aplikacji or (
+                znaleziony.indeksuj is False
+                if isinstance(znaleziony, znaczniki.Znaczniki)
+                else not znaczniki.indeksowalna_trasa(adres)
+            )
+            if not isinstance(znaleziony, znaczniki.Znaczniki) and not na_hoscie_aplikacji:
+                odpowiedz = plik_z_warunkiem(plik, "no-cache", request)
+                if bez_indeksu:
+                    odpowiedz.headers["X-Robots-Tag"] = "noindex"
+                return odpowiedz
             try:
                 dokument = plik.read_text(encoding="utf-8")
             except OSError:
                 return plik_z_warunkiem(plik, "no-cache", request)
-            return HTMLResponse(
-                znaczniki.zastosuj(dokument, znaleziony, ustawienia.public_url),
-                headers={"Cache-Control": "no-cache"},
-            )
+            if isinstance(znaleziony, znaczniki.Znaczniki):
+                dokument = znaczniki.zastosuj(dokument, znaleziony, ustawienia.public_url)
+            if na_hoscie_aplikacji:
+                dokument = znaczniki.bez_indeksu(dokument)
+            naglowki = {"Cache-Control": "no-cache"}
+            if bez_indeksu:
+                naglowki["X-Robots-Tag"] = "noindex"
+            return HTMLResponse(dokument, headers=naglowki)
+
+        async def strona_glowna(request: Request) -> Response:
+            """Strona produktu pod „/”: trasę ``/`` obsługuje ``modules/osadzanie.py``, które tu oddaje."""
+            return bez_tresci(await _strona_spa(static / "index.html", "", request, settings), request)
+
+        app.state.strona_glowna = strona_glowna
 
         async def spa(path: str, request: Request) -> Response:
+            # „/index.html” to ta sama strona co „/” — jeden adres w indeksie (301, nie 200).
+            if path == "index.html":
+                zapytanie = request.url.query
+                cel = f"/?{zapytanie}" if zapytanie else "/"
+                return bez_tresci(RedirectResponse(cel, status_code=301), request)
             candidate = (static / path).resolve()
             # Brakujący **plik** to 404, nie strona aplikacji.
             #

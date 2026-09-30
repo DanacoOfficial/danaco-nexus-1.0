@@ -7,10 +7,21 @@ i Open Graph, a adres za logowaniem zostaje z „noindex”.
 
 from __future__ import annotations
 
+import asyncio
+import json
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
+import pytest
+from fastapi.testclient import TestClient
+
 from nexus.api import znaczniki
+from nexus.api.app import create_app
+from nexus.config import Settings
+from nexus.db import Database
+from nexus.portal import kanaly
+from nexus.portal.materialy import Material, zapisz
 
 #: Korzeń repozytorium — test sięga po spis stron trzymany po stronie klienta.
 KORZEN = Path(__file__).resolve().parents[2]
@@ -60,6 +71,10 @@ def test_marka_w_tytule_raz() -> None:
     assert znaczniki.z_marka("Pierwsze uruchomienie") == "Pierwsze uruchomienie — Danaco Nexus"
     tytul = "Skany faktur do arkusza: OCR po polsku — Danaco Nexus"
     assert znaczniki.z_marka(tytul) == tytul
+
+
+def test_opis_zachowuje_twarde_spacje_jak_przegladarka() -> None:
+    assert znaczniki.skroc_opis("PDF z\u00a0angielskiego  na\npolski") == "PDF z\u00a0angielskiego na polski"
 
 
 def test_opis_ucinany_na_granicy_slowa() -> None:
@@ -177,3 +192,350 @@ def test_znaczniki_nie_obiecuja_innej_liczby_niz_jest_na_stronie() -> None:
                         f"{adres}: znacznik mówi „{slowo}”, a {stala} ma {ile} pozycji — "
                         f"popraw backend/nexus/api/znaczniki.py"
                     )
+
+
+# --- jedno źródło tytułów i opisów (karta 4.8) -----------------------------------------------------
+
+PLIK_JSON = KORZEN / "frontend" / "src" / "dane" / "strony-seo.json"
+
+
+def test_stale_pochodza_z_pliku_json_wspolnego_z_przegladarka() -> None:
+    """Serwer i klient czytają jeden plik: tytuł i opis surowy = po wykonaniu skryptów."""
+    surowe = json.loads(PLIK_JSON.read_text(encoding="utf-8"))
+    assert set(znaczniki.STALE) == set(surowe)
+    for adres, wpis in surowe.items():
+        stale = znaczniki.STALE[adres]
+        assert stale.tytul == wpis["tytul"], adres
+        assert stale.opis == wpis["opis"], adres
+        assert stale.sciezka == wpis.get("kanoniczny", adres), adres
+        assert stale.indeksuj == wpis.get("indeksuj", True), adres
+        assert stale.spoleczny_tytul == wpis.get("spoleczny_tytul", ""), adres
+
+
+def test_plik_json_znaleziony_takze_w_ukladzie_wersji_wydania(tmp_path: Path) -> None:
+    """Wersja wydania ma źródła interfejsu w ``zrodla/frontend/src``, a ``frontend/`` tylko z ``dist``.
+
+    Bez drugiego kandydata import modułu kończył się ``FileNotFoundError`` i usługa nie wstawała.
+    """
+    wersja = tmp_path / "wersja"
+    (wersja / "frontend" / "dist").mkdir(parents=True)
+    w_zrodlach = wersja / "zrodla" / "frontend" / "src" / "dane" / "strony-seo.json"
+    w_zrodlach.parent.mkdir(parents=True)
+    w_zrodlach.write_text(PLIK_JSON.read_text(encoding="utf-8"), encoding="utf-8")
+    kandydaci = (wersja / "frontend" / "src" / "dane" / "strony-seo.json", w_zrodlach)
+    assert znaczniki.plik_stron_seo(kandydaci) == w_zrodlach
+    assert set(znaczniki.wczytaj_strony(w_zrodlach)) == set(znaczniki.STALE)
+    with pytest.raises(FileNotFoundError, match="strony-seo.json"):
+        znaczniki.plik_stron_seo(kandydaci[:1])
+
+
+def test_kandydaci_pliku_json_obejmuja_repozytorium_i_wersje_wydania() -> None:
+    korzen = Path(znaczniki.__file__).resolve().parents[3]
+    assert znaczniki.KANDYDACI_STRON_SEO == (
+        korzen / "frontend" / "src" / "dane" / "strony-seo.json",
+        korzen / "zrodla" / "frontend" / "src" / "dane" / "strony-seo.json",
+    )
+
+
+def test_plik_json_obejmuje_strone_produktu_i_wszystkie_strony_stale() -> None:
+    """Komplet: „/”, „/start”, „/wyprobuj” i 13 stron portalu z mapy witryny (razem 16 wpisów)."""
+    z_mapy = {adres for adres, _, _ in kanaly.STRONY_STALE}
+    assert len(z_mapy) == 14
+    assert set(znaczniki.STALE) == z_mapy | {"/start", "/wyprobuj"}
+
+
+def test_wpis_korzenia_ma_kanoniczny_i_podglad_spoleczny() -> None:
+    dokument = _index_html()
+    wynik = znaczniki.zastosuj(dokument, znaczniki.STALE["/"], "https://danaco-nexus.pl")
+    assert 'rel="canonical" href="https://danaco-nexus.pl/"' in wynik
+    assert 'property="og:url" content="https://danaco-nexus.pl/"' in wynik
+    stale = znaczniki.STALE["/"]
+    assert f"<title>{stale.tytul}</title>" in wynik
+    assert stale.spoleczny_tytul and f'property="og:title" content="{stale.spoleczny_tytul}"' in wynik
+
+
+def test_strona_produktu_w_index_html_ma_ten_sam_tytul_i_opis_co_wpis_korzenia() -> None:
+    """Surowy „/” to ``index.html`` przepuszczony przez wpis — nie może się od niego różnić."""
+    dokument = _index_html()
+    wpis = znaczniki.STALE["/"]
+    assert re.search(r"<title>(.*?)</title>", dokument, re.S).group(1) == wpis.tytul  # type: ignore[union-attr]
+    assert re.search(r'<meta\s+name="description"\s+content="([^"]*)"', dokument, re.S).group(1) == wpis.opis  # type: ignore[union-attr]
+
+
+def _index_html() -> str:
+    return (KORZEN / "frontend" / "index.html").read_text(encoding="utf-8")
+
+
+# --- noindex bez canonical (karta 4.13a) ------------------------------------------------------------
+
+
+def test_strona_poza_indeksem_nie_ma_adresu_kanonicznego() -> None:
+    """``noindex`` razem z ``canonical`` to sprzeczne sygnały — kanoniczny znika, także ten z dokumentu."""
+    z_kanonicznym = DOKUMENT.replace("</head>", '<link rel="canonical" href="https://danaco-nexus.pl/"></head>')
+    wynik = znaczniki.zastosuj(z_kanonicznym, znaczniki.STALE["/wyprobuj"], "https://danaco-nexus.pl")
+    assert 'content="noindex, nofollow"' in wynik
+    assert "canonical" not in wynik
+    # Podgląd odsyłacza dalej wskazuje ten adres: to og:url, nie sygnał dla indeksu.
+    assert 'property="og:url" content="https://danaco-nexus.pl/wyprobuj"' in wynik
+
+
+def test_bez_indeksu_zdejmuje_kanoniczny_i_ustawia_noindex() -> None:
+    z_kanonicznym = (
+        '<html><head><meta name="robots" content="index, follow">'
+        '<link rel="canonical" href="/x"></head></html>'
+    )
+    wynik = znaczniki.bez_indeksu(z_kanonicznym)
+    assert "noindex, nofollow" in wynik and "canonical" not in wynik
+
+
+# --- biała lista tras i miękkie 404 (karta 4.11) -----------------------------------------------------
+
+UUID = "0b5f0c1a-2d3e-4f50-8a6b-7c8d9e0f1a2b"
+
+#: Wiersz: adres, oczekiwany status, adres przekierowania (dla 301). Ta sama tabela trafia do
+#: ``route.test.ts`` po stronie aplikacji (``wykonanie/g2/do-g1/w1.md``). Adresy „/m/<id>” i
+#: „/c/<uuid>” są zgodne z kontraktem, więc serwer odpowiada 200 — to klient rysuje „Nie znaleziono strony”
+#: dla modułu albo rozmowy, których nie ma.
+TABELA_ADRESOW: list[tuple[str, int, str | None]] = [
+    # trasy aplikacji z białej listy
+    ("/", 200, None),
+    ("/start", 200, None),
+    ("/wyprobuj", 200, None),
+    ("/zaloguj", 200, None),
+    ("/czat", 200, None),
+    (f"/c/{UUID}", 200, None),
+    ("/c/00000000-0000-0000-0000-000000000000", 200, None),
+    ("/m/kod", 200, None),
+    ("/m/nie-ma-modulu", 200, None),
+    ("/share-target", 200, None),
+    # portal: strony stałe, zamknięte przed robotami i pozycja treści
+    ("/portal", 200, None),
+    ("/portal/cennik", 200, None),
+    ("/portal/blog", 200, None),
+    ("/portal/szukaj", 200, None),
+    ("/portal/konto", 200, None),
+    ("/portal/panel", 200, None),
+    ("/portal/admin", 200, None),
+    ("/portal/blog/pierwszy-wpis", 200, None),
+    # nie istnieje: nieznany adres, zbyt głęboki, nieznana sekcja, brak pozycji
+    ("/nie-ma-takiej-strony", 404, None),
+    ("/nie-ma/glebiej/sciezka", 404, None),
+    ("/404", 404, None),
+    ("/czat/glebiej", 404, None),
+    ("/zaloguj/x", 404, None),
+    ("/start/x", 404, None),
+    ("/m/a/b", 404, None),
+    ("/c/nie-uuid", 404, None),
+    ("/portal/nie-ma", 404, None),
+    ("/portal/grupa", 404, None),
+    ("/portal/cennik/nie-ma", 404, None),
+    ("/portal/s", 404, None),
+    ("/portal/blog/nie-ma-takiego-wpisu", 404, None),
+    ("/portal/blog/pierwszy-wpis/nadmiar", 404, None),
+    ("/portal/wiedza/nie-ma-takiego-artykulu", 404, None),
+    ("/portal/dokumentacja/nie-ma-takiej-strony", 404, None),
+    ("/portal/s/nie-ma-takiej-strony", 404, None),
+    ("/portal/a/b/c/d", 404, None),
+    # jeden adres na stronę: małe litery, bez ukośnika końcowego, „/index.html” to „/”
+    ("/Portal/Cennik", 301, "/portal/cennik"),
+    ("/PORTAL", 301, "/portal"),
+    ("/portal/blog/Pierwszy-Wpis", 301, "/portal/blog/pierwszy-wpis"),
+    ("/portal/", 301, "/portal"),
+    ("/portal/cennik/", 301, "/portal/cennik"),
+    ("/portal/Blog/pierwszy-wpis/", 301, "/portal/blog/pierwszy-wpis"),
+    ("/start/", 301, "/start"),
+    ("/Start", 301, "/start"),
+    ("/index.html", 301, "/"),
+    ("/Portal/Cennik?utm_source=test", 301, "/portal/cennik?utm_source=test"),
+    ("/index.html?source=pwa", 301, "/?source=pwa"),
+    ("/portal/cennik/?ref=a&b=c", 301, "/portal/cennik?ref=a&b=c"),
+]
+
+
+@pytest.fixture
+def ustawienia(tmp_path: Path) -> Settings:
+    (tmp_path / "static").mkdir()
+    (tmp_path / "static" / "index.html").write_text(_index_html(), encoding="utf-8")
+    return Settings(
+        data_dir=tmp_path / "data",
+        static_dir=tmp_path / "static",
+        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'nexus.db').as_posix()}",
+        cookie_secure=False,
+        cookie_domain="",
+        public_url="https://danaco-nexus.pl",
+        chmura_public_url="",
+        redis_url="",
+        voice_warm_up=False,
+        voice_stt_model_dir=tmp_path / "brak-modelu",
+        voice_tts_dir=tmp_path / "brak-glosow",
+        voice_google_key_file=tmp_path / "brak-klucza-google",
+        qdrant_url="http://127.0.0.1:1",
+    )
+
+
+def _wczytaj(ustawienia: Settings, materialy: list[Material]) -> None:
+    async def zapis() -> None:
+        baza = Database(ustawienia.database_url)
+        await baza.create_schema()
+        await zapisz(baza, materialy, opublikuj=True)
+        await baza.close()
+
+    asyncio.run(zapis())
+
+
+@pytest.fixture
+def klient(ustawienia: Settings) -> Iterator[TestClient]:
+    _wczytaj(
+        ustawienia,
+        [Material(rodzaj="blog", slug="pierwszy-wpis", tytul="Pierwszy wpis", tresc_md="Treść.", pozycja=1)],
+    )
+    with TestClient(create_app(ustawienia), follow_redirects=False) as k:
+        yield k
+
+
+@pytest.mark.parametrize(("adres", "status", "cel"), TABELA_ADRESOW, ids=[w[0] for w in TABELA_ADRESOW])
+def test_tabela_adresow_status_i_przekierowanie(
+    klient: TestClient, adres: str, status: int, cel: str | None
+) -> None:
+    odpowiedz = klient.get(adres)
+    assert odpowiedz.status_code == status, adres
+    if cel is not None:
+        assert odpowiedz.headers["location"] == cel
+    # HEAD odpowiada tak samo jak GET (sprawdzarki odsyłaczy, roboty).
+    assert klient.head(adres).status_code == status
+
+
+def test_biala_lista_tras_aplikacji_ma_dokladnie_osiem_wzorcow() -> None:
+    assert znaczniki.TRASY_APLIKACJI == (
+        "/", "/start", "/wyprobuj", "/zaloguj", "/czat", "/c/<uuid>", "/m/<id>", "/share-target",
+    )
+
+
+@pytest.mark.parametrize(
+    ("sciezka", "oczekiwane"),
+    [
+        ("/portal", True),
+        ("/portal/", True),
+        ("/portal/cennik", True),
+        ("/portal/szukaj", True),
+        ("/portal/s/autor", True),
+        ("/portal/blog/jakis-wpis", True),
+        ("/portal/nie-ma", False),
+        ("/portal/s", False),
+        ("/portal/cennik/nie-ma", False),
+        ("/portal/nieznana/wpis", False),
+        ("/portal/blog/Wielkie", False),
+        ("/portal/blog/wpis/nadmiar", False),
+        ("/portal/a/b/c/d", False),
+        ("/nie-ma", True),  # nie ta postać — o adresie spoza portalu rozstrzyga ``trasa_aplikacji``
+    ],
+)
+def test_strona_portalu_odrzuca_nieznane_sekcje_i_zbyt_dlugie_adresy(sciezka: str, oczekiwane: bool) -> None:
+    assert znaczniki.strona_portalu(sciezka) is oczekiwane
+
+
+@pytest.mark.parametrize(
+    ("sciezka", "oczekiwane"),
+    [
+        ("/", True),
+        ("/start", True),
+        ("/wyprobuj", True),
+        ("/zaloguj", True),
+        ("/czat", True),
+        ("/czat/", True),
+        (f"/c/{UUID}", True),
+        ("/m/kod", True),
+        ("/m/deep-research", True),
+        ("/share-target", True),
+        ("/c/za-krotki", False),
+        ("/m/Wielkie", False),
+        ("/m/-zly", False),
+        ("/m/a/b", False),
+        ("/chat", False),
+        ("/nie-ma", False),
+        ("/portal", False),
+    ],
+)
+def test_trasa_aplikacji_zgodna_z_route_ts(sciezka: str, oczekiwane: bool) -> None:
+    assert znaczniki.trasa_aplikacji(sciezka) is oczekiwane
+
+
+def test_adres_znany_laczy_aplikacje_i_portal() -> None:
+    assert znaczniki.adres_znany("/portal/cennik")
+    assert znaczniki.adres_znany("/czat")
+    assert not znaczniki.adres_znany("/portal/nie-ma")
+    assert not znaczniki.adres_znany("/nie-ma")
+
+
+def test_powloka_404_ma_noindex_i_naglowek_robots(klient: TestClient) -> None:
+    odpowiedz = klient.get("/nie-ma-takiej-strony")
+    assert odpowiedz.status_code == 404
+    assert 'name="robots" content="noindex, nofollow"' in odpowiedz.text
+    assert "canonical" not in odpowiedz.text
+    assert odpowiedz.headers["x-robots-tag"] == "noindex"
+    assert '<div id="root">' in odpowiedz.text  # powłoka aplikacji: klient dorysuje „Nie znaleziono strony”
+
+
+def test_adresy_za_logowaniem_dostaja_naglowek_noindex(klient: TestClient) -> None:
+    za_logowaniem = ("/zaloguj", "/czat", f"/c/{UUID}", "/m/kod", "/share-target")
+    for adres in (*za_logowaniem, "/portal/szukaj", "/portal/konto", "/portal/panel"):
+        assert klient.get(adres).headers.get("x-robots-tag") == "noindex", adres
+    for adres in ("/", "/start", "/portal", "/portal/cennik", "/portal/blog/pierwszy-wpis"):
+        assert "x-robots-tag" not in klient.get(adres).headers, adres
+
+
+def test_wyprobuj_ma_noindex_i_nie_ma_adresu_kanonicznego(klient: TestClient) -> None:
+    odpowiedz = klient.get("/wyprobuj")
+    assert 'name="robots" content="noindex, nofollow"' in odpowiedz.text
+    assert "canonical" not in odpowiedz.text
+    assert odpowiedz.headers["x-robots-tag"] == "noindex"
+
+
+def test_strona_stala_i_tresc_zachowuja_znaczniki_z_serwera(klient: TestClient) -> None:
+    korzen = klient.get("/").text
+    assert '<title>Danaco Nexus — osobisty asystent AI w chmurze</title>' in korzen
+    assert 'rel="canonical" href="https://danaco-nexus.pl/"' in korzen
+    wpis = klient.get("/portal/blog/pierwszy-wpis").text
+    assert "<title>Pierwszy wpis — Danaco Nexus</title>" in wpis
+    assert 'rel="canonical" href="https://danaco-nexus.pl/portal/blog/pierwszy-wpis"' in wpis
+
+
+def test_host_aplikacji_ma_noindex_w_meta_i_bez_kanonicznego(klient: TestClient) -> None:
+    for adres in ("/portal/cennik", "/", "/zaloguj"):
+        odpowiedz = klient.get(adres, headers={"host": "app.danaco-nexus.pl"})
+        assert 'name="robots" content="noindex, nofollow"' in odpowiedz.text, adres
+        assert "canonical" not in odpowiedz.text, adres
+        assert odpowiedz.headers["x-robots-tag"] == "noindex", adres
+    # Domena główna zostaje przy indeksowaniu.
+    assert "index, follow" in klient.get("/portal/cennik").text
+
+
+# --- HEAD dla kanałów (karta 4.13b) i data zmiany kanału Atom (4.13d) -------------------------------
+
+
+@pytest.mark.parametrize("adres", ["/robots.txt", "/sitemap.xml", "/portal/atom.xml", "/portal/rss.xml"])
+def test_head_dla_robots_mapy_i_kanalow_daje_200_bez_tresci(klient: TestClient, adres: str) -> None:
+    pobranie = klient.get(adres)
+    naglowek = klient.head(adres)
+    assert naglowek.status_code == pobranie.status_code == 200
+    assert naglowek.content == b""
+    assert naglowek.headers["content-type"] == pobranie.headers["content-type"]
+
+
+def _pozycja(**pola: object) -> object:
+    domyslne = {
+        "title": "Wpis", "slug": "wpis", "kind": "blog", "excerpt": "Zajawka", "author": "",
+        "tags": [], "seo": {}, "published_at": None, "updated_at": None,
+    }
+    return type("Pozycja", (), {**domyslne, **pola})()
+
+
+def test_atom_updated_to_najnowsza_zmiana_a_nie_najnowsza_publikacja() -> None:
+    from datetime import datetime
+
+    pozycje = [
+        _pozycja(slug="a", published_at=datetime(2026, 9, 1), updated_at=datetime(2026, 9, 25, 12, 0)),
+        _pozycja(slug="b", published_at=datetime(2026, 9, 20), updated_at=datetime(2026, 9, 20)),
+    ]
+    wynik = kanaly.atom("https://danaco-nexus.pl", pozycje)  # type: ignore[arg-type]
+    assert wynik.split("<updated>")[1].startswith("2026-09-25T12:00:00")

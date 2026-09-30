@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { komunikat, portalApi } from "../api";
-import { okruszki, usePozycjonowanie } from "../seo";
+import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { adresSiedziby, oznaczeniaRejestrowe, SPRZEDAWCA } from "../sprzedawca";
 import { KONTAKT } from "../tresc";
 import { sciezka } from "../trasy";
@@ -34,8 +34,7 @@ export function Kontakt() {
   const [pulapka, setPulapka] = useState("");
 
   usePozycjonowanie({
-    tytul: "Kontakt",
-    opis: OPIS,
+    ...seoStrony("/portal/kontakt"),
     sciezka: sciezka("kontakt"),
     dane: okruszki([
       { nazwa: "Portal", sciezka: sciezka("glowna") },
