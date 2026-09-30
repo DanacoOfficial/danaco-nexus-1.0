@@ -27,8 +27,10 @@ Pełne zapisy: `docs/adr/`. Każdy zapis zawiera kontekst, tabelę porównania w
 | [0021](docs/adr/0021-uwierzytelnianie-klientow-web.md) | Aplikacje web: BFF Next.js z sesją w ciasteczku HttpOnly i pośrednikiem JMAP; token nigdy w JavaScripcie strony. |
 | [0022](docs/adr/0022-samoobsluga-skrzynek.md) | Account Center: BFF + trasy `/v1/me/mailboxes` płaszczyzny sterowania; adres skrzynki jako oświadczenie `email` tokenu poczty. |
 | [0023](docs/adr/0023-konta-zewnetrzne.md) | Konta IMAP/SMTP innych dostawców tylko w klientach natywnych; serwer nie przechowuje cudzych poświadczeń. |
+| [0025](docs/adr/0025-panel-administratora-rbac.md) | Panel administratora: role portalu per organizacja w `admin-api`, decyzja RBAC przed wykonaniem, wykonanie tokenem klienta usługowego, audyt odmów. |
 | [0024](docs/adr/0024-brama-modeli-asystenta.md) | Asystent: brama modeli z adapterami, serwer zasobów OIDC, webmail przez BFF, treść poczty jako dane, akcje po potwierdzeniu. |
 
 
 - 2026-09-30 — ADR-0023: konta innych dostawców (IMAP/SMTP) tylko w klientach natywnych; webmail obsługuje konta Nexus i skrzynki udostępnione przez JMAP, serwer nie przechowuje poświadczeń cudzych kont.
 - 2026-09-30 — ADR-0024: brama modeli asystenta (adaptery OpenAI/OpenRouter, Anthropic, Gemini, Ollama; przełączanie przed pierwszym fragmentem), usługa `assistant` jako serwer zasobów OIDC, webmail przez BFF, treść poczty jako dane, akcje wyłącznie po potwierdzeniu użytkownika.
+- 2026-09-30 — ADR-0025: panel administratora — role portalu (owner, admin, helpdesk, auditor) per organizacja w `admin-api`, decyzja `@nexus-mail/rbac` przed każdą operacją, wykonanie poświadczeniami klienta usługowego `nexus-admin-service`, audyt także odmów.
