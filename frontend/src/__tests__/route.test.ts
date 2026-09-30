@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRoute, przeniesienie, resolveScreen, routePath, safeNext } from "../shell/route";
+import { adresStronyProduktu, parseRoute, przeniesienie, resolveScreen, routePath, safeNext } from "../shell/route";
 
 const ID = "0b8f3c1e-3c52-4d0f-9d61-8c1a2b3c4d5e";
 
@@ -99,5 +99,17 @@ describe("safeNext", () => {
     expect(safeNext("https://zly.pl")).toBeNull();
     expect(safeNext("/\\zly.pl")).toBeNull();
     expect(safeNext(null)).toBeNull();
+  });
+});
+
+describe("adresStronyProduktu", () => {
+  it("w przeglądarce prowadzi na „/”, w oknie aplikacji na „/start”", () => {
+    expect(adresStronyProduktu(false)).toBe("/");
+    expect(adresStronyProduktu(true)).toBe("/start");
+  });
+
+  it("adres z przeglądarki i z okna aplikacji otwiera stronę produktu, nie aplikację", () => {
+    expect(parseRoute(adresStronyProduktu(false), "", false).view).toBe("landing");
+    expect(parseRoute(adresStronyProduktu(true), "", true).view).toBe("landing");
   });
 });
