@@ -100,6 +100,19 @@ export interface AdminApi {
   setPolicy: (organization: string, policy: OrganizationPolicy) => Promise<OrganizationPolicy>;
   retention: (organization: string) => Promise<Retention>;
   setRetention: (organization: string, retentionDays: number | null) => Promise<Retention>;
+  overview: (organization: string) => Promise<Overview>;
+}
+
+export type ServiceState = 'up' | 'down';
+
+/** Summary of an organization; a section is `null` when its service does not answer. */
+export interface Overview {
+  domains: { total: number; verified: number } | null;
+  users: { total: number; disabled: number } | null;
+  policy: OrganizationPolicy | null;
+  retention: Retention | null;
+  deniedLast24h: number;
+  services: { controlPlane: ServiceState; accounts: ServiceState };
 }
 
 /** Mail retention of an organization in days; `null` keeps mail without a time limit. */
@@ -180,6 +193,10 @@ export class AdminClient implements AdminApi {
 
   setRetention(organization: string, retentionDays: number | null): Promise<Retention> {
     return this.call(`organizations/${organization}/retention`, 'PUT', { retentionDays });
+  }
+
+  overview(organization: string): Promise<Overview> {
+    return this.call(`organizations/${organization}/overview`);
   }
 
   private listsPath(organization: string, domain: string): string {
