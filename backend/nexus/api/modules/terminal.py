@@ -46,7 +46,9 @@ import logging
 import os
 import signal
 import struct
+import subprocess
 import termios
+import threading
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -149,8 +151,6 @@ SYSTEMD_PONOWNIE_S = 60.0
 
 
 def _sprawdz_systemd() -> bool:
-    import subprocess
-
     try:
         wynik = subprocess.run(  # noqa: S603 - stała lista argumentów
             ["/usr/bin/systemd-run", "--user", "--scope", "--quiet", "--collect", "--", "/usr/bin/true"],
@@ -224,6 +224,37 @@ class Polaczenie:
 
 
 @dataclass(eq=False)
+class Potomek:
+    """Proces powłoki: ``Popen`` z wątkiem czekającym na jego koniec i oczekiwaniem w pętli zdarzeń."""
+
+    popen: subprocess.Popen[bytes]
+    pid: int = 0
+    _koniec: asyncio.Future[int] = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.pid = self.popen.pid
+        petla = asyncio.get_running_loop()
+        self._koniec = petla.create_future()
+        threading.Thread(target=self._czekaj, args=(petla,), daemon=True, name=f"terminal-{self.pid}").start()
+
+    def _czekaj(self, petla: asyncio.AbstractEventLoop) -> None:
+        kod = self.popen.wait()
+        with contextlib.suppress(RuntimeError):  # pętla już zamknięta
+            petla.call_soon_threadsafe(self._ustaw, kod)
+
+    def _ustaw(self, kod: int) -> None:
+        if not self._koniec.done():
+            self._koniec.set_result(kod)
+
+    @property
+    def returncode(self) -> int | None:
+        return self.popen.returncode
+
+    async def wait(self) -> int:
+        return await asyncio.shield(self._koniec)
+
+
+@dataclass(eq=False)
 class Sesja:
     """Powłoka w piaskownicy z jej PTY, buforem wyjścia i zegarami; żyje w pamięci procesu API."""
 
@@ -234,7 +265,7 @@ class Sesja:
     start: float = field(default_factory=time.monotonic)
     ostatnie_wejscie: float = field(default_factory=time.monotonic)
     master: int = -1
-    proces: asyncio.subprocess.Process | None = None
+    proces: Potomek | None = None
     lacze: Lacze | None = None
     jednostka: str = ""
     bufor: bytearray = field(default_factory=bytearray)
@@ -301,16 +332,20 @@ class Sesja:
             if self.lacze is not None:
                 # Pośrednik słucha, zanim w piaskownicy ruszy przekaźnik.
                 self.lacze.otworz()
-            self.proces = await asyncio.create_subprocess_exec(
-                *polecenie,
-                stdin=podrzedny,
-                stdout=podrzedny,
-                stderr=podrzedny,
-                cwd="/",
-                env=_srodowisko_systemd(),
-                start_new_session=True,
-                # Po ``setsid``: PTY staje się terminalem sterującym powłoki (kontrola zadań, Ctrl+C).
-                preexec_fn=_terminal_sterujacy,  # noqa: PLW1509
+            # ``subprocess.Popen``, nie ``asyncio.create_subprocess_exec``: pod ``uvloop`` (uvicorn[standard])
+            # ``preexec_fn`` biegnie, zanim strumienie zostaną podpięte do PTY, i ``TIOCSCTTY`` się nie udaje.
+            self.proces = Potomek(
+                subprocess.Popen(  # noqa: S603 - stała lista argumentów, bez powłoki
+                    polecenie,
+                    stdin=podrzedny,
+                    stdout=podrzedny,
+                    stderr=podrzedny,
+                    cwd="/",
+                    env=_srodowisko_systemd(),
+                    start_new_session=True,
+                    # Po ``setsid``: PTY staje się terminalem sterującym powłoki (kontrola zadań, Ctrl+C).
+                    preexec_fn=_terminal_sterujacy,  # noqa: PLW1509
+                )
             )
         except BaseException:
             os.close(master)

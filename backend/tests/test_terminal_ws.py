@@ -310,6 +310,25 @@ def test_pierwsza_ramka_to_gotowe_z_limitami(client: TestClient, settings: Setti
 
 
 @bez_powloki
+def test_powloka_dziala_takze_pod_uvloop(settings: Settings) -> None:  # noqa: F811
+    """Produkcja działa na ``uvloop`` (``uvicorn[standard]``): tam ``preexec_fn`` idzie inną drogą."""
+    pytest.importorskip("uvloop")
+    with TestClient(create_app(settings), backend_options={"use_uvloop": True}) as klient:
+        z_projektem(klient, settings)
+        with terminal_ws(klient) as gniazdo:
+            gniazdo.czekaj(r"\$ ")
+            assert "42ok" in gniazdo.polecenie("echo $((6*7))ok", r"42ok")
+            gniazdo.sesja.send_bytes(b"sleep 31344\n")
+            koniec = time.monotonic() + 10
+            while not procesy("sleep 31344"):
+                assert time.monotonic() < koniec
+                time.sleep(0.1)
+            gniazdo.sesja.send_bytes(b"\x03")
+            assert "po2" in gniazdo.polecenie("echo po$((1+1))", r"po2")
+        czekaj_bez_procesu("sleep 31344")
+
+
+@bez_powloki
 def test_echo_cd_potok_i_przekierowanie(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
     with terminal_ws(client) as gniazdo:
