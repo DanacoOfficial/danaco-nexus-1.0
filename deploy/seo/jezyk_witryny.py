@@ -140,7 +140,11 @@ def segmenty_linii(plik: Path) -> list[list[tuple[str, bool]]]:
             if w_komentarzu:
                 w_komentarzu = "*/" not in wiersz
                 wynik.append([(wiersz, False)])
-            elif wiersz.strip().startswith(("//", "*")):
+            elif wiersz.strip().startswith("//") or (
+                wiersz.strip().startswith("*") and not wiersz.strip().startswith("**")
+            ):
+                # Ciąg komentarza `/** … */` zaczyna się od pojedynczej `*`; `**` to pogrubienie
+                # Markdown w treści dla klienta (np. akapity treści prawnej) i jest sprawdzane.
                 wynik.append([(wiersz, False)])
             elif wiersz.strip().startswith("/*") or (wiersz.strip().startswith("{/*") and "*/" not in wiersz):
                 w_komentarzu = "*/" not in wiersz
