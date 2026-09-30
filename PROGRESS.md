@@ -22,6 +22,11 @@ Stan faz według zlecenia (rozdz. 6). Legenda: ukończone · w toku · zablokowa
 | F15 Infrastruktura, CI/CD, wydajność | nierozpoczęte | — | |
 | F16 Dokumentacja i walidacja końcowa | nierozpoczęte | — | |
 
+## Stan testów E2E
+
+2026-09-30: pełny zestaw 16 scenariuszy Playwright na żywym stosie (Stalwart, Nexus Accounts, płaszczyzna
+sterowania, Account Center, webmail) — 16/16 zaliczonych w 2,2 min (`tests/e2e`, opis w `docs/testy-e2e.md`).
+
 ## Kolejność pracy
 
 F1/F2 (dokumenty wiążące kod) → F4 i F5 równolegle (fundament testów) → pakiety współdzielone
