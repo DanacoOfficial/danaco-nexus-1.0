@@ -1,6 +1,6 @@
 // Widok kodu z wyborem silnika (Monaco na komputerze, CodeMirror 6 na telefonie); oba ładowane na żądanie.
 
-import { lazy, Suspense } from "react";
+import { Component, lazy, Suspense, useState, type ReactNode } from "react";
 import { useSilnikKodu, type SilnikKodu } from "./silnikKodu";
 import type { JezykKodu } from "./zrodla";
 
@@ -20,21 +20,66 @@ export interface WlasciwosciWidokuKodu {
   rewizja?: number;
 }
 
-const CodeMirror = lazy(() => import("./KodCodeMirror"));
-const Monaco = lazy(() => import("./KodMonaco"));
+const wczytajCodeMirror = () => import("./KodCodeMirror");
+const wczytajMonaco = () => import("./KodMonaco");
+const silniki = { codemirror: lazy(wczytajCodeMirror), monaco: lazy(wczytajMonaco) };
+
+/** Po nieudanym wczytaniu `lazy` zapamiętuje błąd, więc ponowna próba wymaga nowego komponentu. */
+function odswiezSilnik(silnik: SilnikKodu): void {
+  silniki[silnik] = lazy(silnik === "monaco" ? wczytajMonaco : wczytajCodeMirror);
+}
+
+/** Nieudane wczytanie silnika (brak sieci, nowa wersja aplikacji): komunikat i ponowna próba zamiast pustej ramki. */
+class GranicaSilnika extends Component<{ silnik: SilnikKodu; dzieci: ReactNode; naPonow: () => void }, { blad: boolean }> {
+  state = { blad: false };
+  static getDerivedStateFromError() {
+    return { blad: true };
+  }
+  componentDidUpdate(poprzednie: { silnik: SilnikKodu }) {
+    if (poprzednie.silnik !== this.props.silnik && this.state.blad) this.setState({ blad: false });
+  }
+  render() {
+    if (!this.state.blad) return this.props.dzieci;
+    return (
+      <div role="alert" className="p-4 text-sm text-fg">
+        <p>Nie udało się wczytać edytora. Sprawdź połączenie i spróbuj ponownie.</p>
+        <button
+          type="button"
+          className="mt-3 rounded-md border border-line-control bg-raised px-3 py-1.5 text-sm font-medium text-fg hover:bg-hover"
+          onClick={() => {
+            this.props.naPonow();
+            this.setState({ blad: false });
+          }}
+        >
+          Spróbuj ponownie
+        </button>
+      </div>
+    );
+  }
+}
 
 export function WidokKodu({ silnik, ...reszta }: WlasciwosciWidokuKodu & { silnik: SilnikKodu }) {
-  const Silnik = silnik === "monaco" ? Monaco : CodeMirror;
+  const [, ustawProbe] = useState(0);
+  const Silnik = silniki[silnik];
   return (
-    <Suspense
-      fallback={
-        <div className="p-4 text-sm text-muted" role="status">
-          Ładowanie edytora…
-        </div>
+    <GranicaSilnika
+      silnik={silnik}
+      naPonow={() => {
+        odswiezSilnik(silnik);
+        ustawProbe((n) => n + 1);
+      }}
+      dzieci={
+        <Suspense
+          fallback={
+            <div className="p-4 text-sm text-muted" role="status">
+              Ładowanie edytora…
+            </div>
+          }
+        >
+          <Silnik {...reszta} />
+        </Suspense>
       }
-    >
-      <Silnik {...reszta} />
-    </Suspense>
+    />
   );
 }
 
