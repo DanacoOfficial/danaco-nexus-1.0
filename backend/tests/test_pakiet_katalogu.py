@@ -184,3 +184,75 @@ def test_blokada_fluttera_nie_jest_zapisywalna_dla_innych() -> None:
     assert not tryb & stat.S_IXOTH
     assert BLOKADA_FLUTTERA.stat().st_uid == BLOKADA_FLUTTERA.parent.joinpath("engine.stamp").stat().st_uid
     assert BLOKADA_FLUTTERA.stat().st_gid == BLOKADA_FLUTTERA.parent.joinpath("engine.stamp").stat().st_gid
+
+
+def test_wgraj_nie_pisze_przez_dowiazanie_a_przywraca_nakladke_z_prawem_wykonania(tmp_path: Path) -> None:
+    """``bin/flutter`` bywa na serwerze dowiązaniem do skryptu SDK: zapis w miejscu nadpisałby SDK.
+
+    ``--przywroc`` zakładał też nowe nakładki ``bin/`` z prawami 0664 – bez prawa wykonania.
+    """
+    sdk = tmp_path / "programy" / "kod" / "flutter" / "bin" / "flutter"
+    sdk.parent.mkdir(parents=True)
+    sdk.write_text("#!/bin/sh\necho sdk\n", encoding="utf-8")
+    bin_ = tmp_path / "programy" / "bin"
+    bin_.mkdir(parents=True)
+    (bin_ / "flutter").symlink_to(sdk)
+
+    wynik = _wgraj(tmp_path, "--przywroc")
+
+    assert wynik.returncode == 0, wynik.stderr
+    assert sdk.read_text(encoding="utf-8") == "#!/bin/sh\necho sdk\n"
+    assert (bin_ / "flutter").is_symlink()
+    assert "dowiązanie" in wynik.stdout and str(bin_ / "flutter") in wynik.stdout
+    assert stat.S_IMODE((bin_ / "jconsole").stat().st_mode) == 0o775
+    rejestr = tmp_path / "programy" / "katalog" / "rejestr" / "grafika.json"
+    assert stat.S_IMODE(rejestr.stat().st_mode) == 0o664
+
+
+def test_nakladka_fluttera_przenosi_home_tylko_z_zamknietego_katalogu(tmp_path: Path) -> None:
+    """Zamknięty katalog domowy nie przyjmuje ``~/.dart-tool`` – SDK kończyło się kodem 255."""
+    konta = tmp_path / "konta"
+    nakladka = (PAKIET / "programy" / "bin" / "flutter").read_text(encoding="utf-8")
+    assert "exec /danaco/programy/kod/flutter/bin/flutter" in nakladka
+    proba = tmp_path / "flutter"
+    proba.write_text(
+        nakladka.replace("/danaco/cache/konta", str(konta)).replace(
+            "exec /danaco/programy/kod/flutter/bin/flutter", 'echo "$HOME"; exit 0; #'
+        ),
+        encoding="utf-8",
+    )
+    zamkniety = tmp_path / "dom-zamkniety"
+    zamkniety.mkdir(mode=0o555)
+    otwarty = tmp_path / "dom-otwarty"
+    otwarty.mkdir()
+    try:
+        for dom, oczekiwany in ((zamkniety, None), (otwarty, otwarty)):
+            wynik = subprocess.run(
+                ["sh", str(proba)],
+                capture_output=True,
+                text=True,
+                env={**os.environ, "HOME": str(dom)},
+                check=True,
+            )
+            home = Path(wynik.stdout.strip())
+            if oczekiwany is None:
+                assert home.parent.parent == konta and home.name == "flutter-dom" and home.is_dir()
+            else:
+                assert home == oczekiwany and (otwarty / ".dart-tool").is_dir()
+    finally:
+        zamkniety.chmod(0o755)
+    for nazwa in ("flutter", "dart"):
+        assert os.access(PAKIET / "programy" / "bin" / nazwa, os.X_OK)
+
+
+def test_proby_krity_nie_pozwalaja_na_restart_wirtualnego_ekranu() -> None:
+    """Krita łączy się z ekranem kilka razy; Xvfb bez ``-noreset`` restartuje się w przerwie (kod 134)."""
+    rejestr = PAKIET / "programy" / "katalog" / "rejestr" / "grafika.json"
+    wpisy = json.loads(rejestr.read_text(encoding="utf-8"))
+    krita = {w["polecenie"]: w for w in wpisy["narzedzia"] if w["polecenie"] in {"krita", "krita-mcp-krita"}}
+    assert set(krita) == {"krita", "krita-mcp-krita"}
+    for wpis in krita.values():
+        assert "-noreset" in wpis["proba"] and "timeout" in wpis["proba"], wpis["polecenie"]
+    assert "-noreset" in krita["krita"]["wywolanie"]
+    uruchom = PAKIET / "programy" / "grafika" / "krita-mcp" / "program" / "krita-mcp-krita.sh"
+    assert "-noreset" in uruchom.read_text(encoding="utf-8")

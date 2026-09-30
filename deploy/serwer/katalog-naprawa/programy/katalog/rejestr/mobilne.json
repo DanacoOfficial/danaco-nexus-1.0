@@ -178,7 +178,7 @@
       "polecenie": "flutter",
       "sciezka": "/danaco/programy/bin/flutter",
       "dzial": "mobilne",
-      "do_czego": "Flutter 3.47 (Dart 3.13): aplikacje Android i web z jednego kodu Dart, z podpiętym Android SDK i JDK 21. Blokada SDK (cache/lockfile) jest zapisywalna dla każdego konta.",
+      "do_czego": "Flutter 3.47 (Dart 3.13): aplikacje Android i web z jednego kodu Dart, z podpiętym Android SDK i JDK 21. Nakładka bin/flutter przenosi HOME do /danaco/cache/konta/<konto>/flutter-dom, gdy katalog domowy jest zamknięty do zapisu (tam też ~/.pub-cache); blokadę SDK (cache/lockfile) zapisują konta grupy programy-zapis.",
       "kiedy_uzywac": [
         "aplikacja mobilna",
         "aplikacja web w Flutterze"

@@ -608,16 +608,16 @@
       "polecenie": "krita",
       "sciezka": "/danaco/programy/bin/krita",
       "dzial": "grafika",
-      "do_czego": "Krita 6.0.4: malarstwo cyfrowe i retusz warstwowy; na serwerze tylko eksport i konwersja plików (.kra, PSD, PNG, TIFF, sekwencje animacji) bez okna, zawsze przez xvfb-run -a (brak wtyczki Qt offscreen); nie generuje nowej treści.",
+      "do_czego": "Krita 6.0.4: malarstwo cyfrowe i retusz warstwowy; na serwerze tylko eksport i konwersja plików (.kra, PSD, PNG, TIFF, sekwencje animacji) bez okna, zawsze przez xvfb-run -a -s \"-noreset …\" (brak wtyczki Qt offscreen; Krita kilka razy łączy się z ekranem, a bez -noreset wirtualny ekran restartuje się między połączeniami i Krita pada z błędem xcb); nie generuje nowej treści.",
       "kiedy_uzywac": [
         "plik .kra od ilustratora do PNG albo JPEG",
         "animacja z Krity do sekwencji klatek",
         "warstwowy plik Krity do TIFF dla druku"
       ],
-      "wywolanie": "xvfb-run -a krita ilustracja.kra --export --export-filename ilustracja.png",
-      "proba": "flock \"${TMPDIR:-/tmp}/proba-krita.lock\" xvfb-run -a krita --version >/dev/null 2>&1",
+      "wywolanie": "xvfb-run -a -s \"-noreset -screen 0 1920x1080x24\" krita ilustracja.kra --export --export-filename ilustracja.png",
+      "proba": "timeout -k 5 90 xvfb-run -a -s \"-noreset -screen 0 1280x1024x24\" krita --version 2>&1 | grep -q '^krita 6'",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
+      "zweryfikowano": "2026-09-30",
       "skill": "krita",
       "kiedy_NIE_uzywac": "Malowanie przez agenta - krita-mcp z krita-mcp-krita; zwykłe konwersje formatów - magick albo vips."
     },
@@ -651,7 +651,7 @@
         "Krita bez ekranu z mostem HTTP na porcie 5678"
       ],
       "wywolanie": "krita-mcp-krita & sleep 40; curl -s -X POST -d '{\"action\":\"list_brushes\",\"params\":{}}' http://localhost:5678",
-      "proba": "test -x /danaco/programy/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco/programy/grafika/krita-mcp/program/krita-plugin/kritamcp && timeout 60 flock \"${TMPDIR:-/tmp}/proba-krita.lock\" xvfb-run -a krita --version 2>&1 | grep -q 'krita 6'",
+      "proba": "test -x /danaco/programy/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco/programy/grafika/krita-mcp/program/krita-plugin/kritamcp && timeout -k 5 90 xvfb-run -a -s \"-noreset -screen 0 1280x1024x24\" krita --version 2>&1 | grep -q '^krita 6' && grep -q -- -noreset /danaco/programy/grafika/krita-mcp/program/krita-mcp-krita.sh",
       "status": "dziala",
       "zweryfikowano": "2026-09-30"
     },
