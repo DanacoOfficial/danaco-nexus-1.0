@@ -57,7 +57,7 @@ async function oknoModulu(): Promise<void> {
 }
 
 function zalogujSie(): void {
-  fireEvent.change(screen.getByLabelText("Login albo adres e-mail"), { target: { value: "ola@example.com" } });
+  fireEvent.change(screen.getByLabelText("Nazwa użytkownika albo adres e-mail"), { target: { value: "ola@example.com" } });
   fireEvent.change(screen.getByLabelText("Hasło"), { target: { value: "Haslo-Testera-2026!" } });
   fireEvent.click(screen.getByRole("button", { name: "Zaloguj się" }));
 }

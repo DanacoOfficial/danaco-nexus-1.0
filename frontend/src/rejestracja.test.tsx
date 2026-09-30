@@ -138,7 +138,7 @@ describe("ekran logowania", () => {
 
   it("stawia kursor w pustym polu loginu", () => {
     render(<Login onLoggedIn={() => {}} />);
-    expect(document.activeElement).toBe(screen.getByLabelText("Login albo adres e-mail"));
+    expect(document.activeElement).toBe(screen.getByLabelText("Nazwa użytkownika albo adres e-mail"));
   });
 
   it("z ekranu otwartego pod adresem modułu wraca po rejestracji do tego modułu", () => {
