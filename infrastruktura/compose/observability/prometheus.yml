@@ -11,7 +11,7 @@ scrape_configs:
     static_configs:
       - targets:
           - http://accounts:13001/oidc/.well-known/openid-configuration
-          - http://control-plane:13002/health
+          - http://control-plane:13002/health/live
           - http://admin-api:13004/health
           - http://web:13100/signed-out
           - http://account-center:13101/signed-out
