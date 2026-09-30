@@ -1,5 +1,5 @@
 // Karta 4.13 (wiersz wideo): zajawki filmów i nagrania dziedzin nie są pobierane przed
-// wejściem w pole widzenia — `preload="none"` i źródło ustawiane dopiero po zgłoszeniu obserwatora.
+// wejściem w pole widzenia – `preload="none"` i źródło ustawiane dopiero po zgłoszeniu obserwatora.
 
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

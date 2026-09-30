@@ -648,7 +648,7 @@ export function zajawka(odpowiedz: string): string {
 
 /** Ile pytań widać od razu; reszta czeka za przyciskiem.
  *
- * Wszystkie pytania są w dokumencie od początku (klasa `hidden` tylko je chowa) — dane
+ * Wszystkie pytania są w dokumencie od początku (klasa `hidden` tylko je chowa) – dane
  * strukturalne FAQPage opisują wyłącznie pytania obecne w treści strony.
  *
  * Dwadzieścia pozycji jedna pod drugą to sekcja dłuższa niż cała reszta strony razem —
