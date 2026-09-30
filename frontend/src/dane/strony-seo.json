@@ -63,20 +63,20 @@
     "obraz": "/og.png"
   },
   "/portal/dokumentacja": {
-    "tytul": "Dokumentacja Danaco Nexus — jak zacząć i jak pracować",
+    "tytul": "Dokumentacja: uruchom Nexusa i podłącz konta – Danaco Nexus",
     "opis": "Jak uruchomić Nexusa, podłączyć pocztę, kalendarz i chmurę oraz pracować z każdym modułem.",
     "kanoniczny": "/portal/dokumentacja",
     "obraz": "/og.png"
   },
   "/portal/blog": {
-    "tytul": "Blog Danaco Nexus — praca z asystentem i zmiany w produkcie",
-    "opis": "Materiały o pracy z Danaco Nexus i zmianach w produkcie: co doszło, co się zmieniło i jak tego użyć.",
+    "tytul": "Blog o pracy z agentem AI – Danaco Nexus",
+    "opis": "Wpisy o tym, jak korzystać z Danaco Nexus przy rachunkach, umowach, zdjęciach i nagraniach, oraz o zmianach w produkcie.",
     "kanoniczny": "/portal/blog",
     "obraz": "/og.png"
   },
   "/portal/wiedza": {
-    "tytul": "Centrum wiedzy Danaco Nexus — poradniki i odpowiedzi",
-    "opis": "Opracowania, poradniki i odpowiedzi na częste pytania — od pierwszego uruchomienia po pracę z każdym modułem.",
+    "tytul": "Centrum wiedzy: poradniki krok po kroku – Danaco Nexus",
+    "opis": "Poradniki: skany na arkusz, transkrypcja nagrań, tłumaczenie dokumentów, projekt logo. Co dołączyć, co napisać i co sprawdzić.",
     "kanoniczny": "/portal/wiedza",
     "obraz": "/og.png"
   },

@@ -1,5 +1,5 @@
 ---
-seo_tytul: Transkrypcja nagrania z dyktafonu na tekst — Danaco Nexus
+seo_tytul: Transkrypcja nagrania z dyktafonu na tekst – Danaco Nexus
 seo_opis: Jak zamienić nagranie z dyktafonu albo telefonu w tekst po polsku: jakie pliki, jak nagrywać i co dostajesz — tekst, notatkę albo napisy.
 zajawka: Nagranie z dyktafonu albo telefonu zamienisz w tekst po polsku jednym poleceniem. Co przygotować, jak nagrywać i jaką postać może mieć wynik.
 znaczniki: transkrypcja, nagrania
@@ -38,8 +38,8 @@ w poleceniu — zapis będzie wtedy zgodny z ich pisownią.
 - **Notatkę** — streszczenie najważniejszych ustaleń, jeśli o nią poprosisz.
 - **Napisy** — pliki SRT i VTT do nagrania wideo.
 
-Przy nagraniach ze spotkań, z notatką i listą zadań, pomoże poradnik
-[jak spisać nagranie ze spotkania](/portal/wiedza/nagranie-na-notatke).
+Gdy z nagrania ze spotkania potrzebujesz notatki i listy zadań, a nie pełnego zapisu,
+sięgnij po poradnik [notatka ze spotkania z nagrania](/portal/wiedza/nagranie-na-notatke).
 
 ## Granice
 
@@ -52,3 +52,9 @@ masz Ty. Dyktowanie wiadomości na bieżąco to osobna funkcja: opisuje ją doku
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz jedno nagranie z dyktafonu i poproś
 o zapis w DOCX. Plik odbierzesz w tej samej rozmowie.
+
+## Zobacz też
+
+- [Jak zrobić notatkę ze spotkania z nagrania](/portal/wiedza/nagranie-na-notatke) – notatka z ustaleniami i lista zadań
+- [Formaty plików i limity](/portal/wiedza/formaty-i-limity) – jakie nagrania przyjmuje Nexus
+- [Transkrypcja nagrań po polsku](/portal/s/transkrypcja-nagran) – trzy wyniki z jednego nagrania

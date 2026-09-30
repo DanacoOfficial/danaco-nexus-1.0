@@ -10,8 +10,12 @@ import { SCIEZKA } from "../shell/route";
 import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
 import { SPRZEDAWCA } from "./sprzedawca";
 import { usePozycjonowanie } from "./seo";
-import { useSamaAktualizacja } from "../pwa";
+import { jestOknemAplikacji, useSamaAktualizacja } from "../pwa";
 import { czyAktywna, czyPortal, parsujTrase, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
+import {
+  WSTEP_BLOGA,
+  WSTEP_WIEDZY,
+} from "./strony/wstepy";
 import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
 import { useTypografia } from "../typografia";
 import { useReducedMotion } from "../ui/useReducedMotion";
@@ -90,6 +94,25 @@ const MAPA_PORTALU: { tytul: string; pozycje: PozycjaMapy[] }[] = [
   },
 ];
 
+/**
+ * Adres odnośnika „Strona produktu”: w przeglądarce to „/” (adres kanoniczny, do którego
+ * prowadzą też odnośniki z artykułów), a w oknie aplikacji – „/start”, bo tam „/” jest
+ * startem aplikacji, nie stroną. Bez `navigator` (budowanie po stronie serwera) – „/”.
+ */
+export function adresStronyProduktu(userAgent: string | null = typeof navigator === "undefined" ? null : navigator.userAgent): string {
+  return userAgent !== null && jestOknemAplikacji(userAgent) ? SCIEZKA.stronaProduktu : "/";
+}
+
+/**
+ * Adres „Strona produktu” ustalany po zamontowaniu: pierwszy render (także prerender strony
+ * po stronie serwera) daje „/”, więc hydratacja nie trafia na inny `href` w oknie aplikacji.
+ */
+function useAdresStronyProduktu(): string {
+  const [adres, setAdres] = useState("/");
+  useEffect(() => setAdres(adresStronyProduktu()), []);
+  return adres;
+}
+
 const POZYCJE = MAPA_PORTALU.flatMap((grupa) => grupa.pozycje);
 /**
  * Pozycje paska nagłówka. Pasmo treści ma 1120 px na laptopie (1200 px pasma minus
@@ -161,6 +184,7 @@ function MapaPortalu({
   className?: string;
 }) {
   const Obszar = obszarNawigacji ? "nav" : "div";
+  const adresProduktu = useAdresStronyProduktu();
   return (
     <Obszar className={className} aria-label={obszarNawigacji ? tytul : undefined}>
       <h2 className={tytulUkryty ? "sr-only" : "font-heading text-xl font-semibold text-fg"}>{tytul}</h2>
@@ -176,7 +200,9 @@ function MapaPortalu({
             <ul className="mt-4 flex flex-col gap-2.5">
               {grupa.pozycje.map((pozycja) => (
                 <li key={pozycja.adres}>
-                  <Odsylacz adres={pozycja.adres} className="stopka-odsylacz pb-0.5 text-sm text-muted hover:text-fg">
+                  <Odsylacz
+                    adres={pozycja.adres === SCIEZKA.stronaProduktu ? adresProduktu : pozycja.adres}
+                    className="stopka-odsylacz pb-0.5 text-sm text-muted hover:text-fg">
                     {pozycja.nazwa}
                   </Odsylacz>
                 </li>
@@ -358,6 +384,7 @@ function Zawartosc({
           rodzaj="blog"
           tytul="Blog"
           opis="Materiały o pracy z Danaco Nexus i zmianach w produkcie."
+          wstep={WSTEP_BLOGA}
         />
       );
     case "wiedza":
@@ -367,6 +394,7 @@ function Zawartosc({
           rodzaj="wiedza"
           tytul="Centrum wiedzy"
           opis="Opracowania, poradniki i odpowiedzi na częste pytania."
+          wstep={WSTEP_WIEDZY}
         />
       );
     case "szukaj":

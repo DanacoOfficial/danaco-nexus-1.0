@@ -1,5 +1,5 @@
 ---
-seo_tytul: Agent AI: co to jest i czym różni się od czatu — Danaco Nexus
+seo_tytul: Agent AI: co to jest i czym się różni – Danaco Nexus
 seo_opis: Agent AI nie tylko odpowiada, ale wykonuje zadanie narzędziami i oddaje plik. Czym różni się od czatu z AI, kiedy się przydaje i gdzie ma granice.
 zajawka: Czat z AI odpowiada tekstem, agent AI wykonuje zadanie do końca: dobiera narzędzia, pracuje na plikach i oddaje wynik. Różnice, zastosowania i granice.
 znaczniki: agent AI, pojęcia
@@ -56,3 +56,7 @@ uwierzytelnionego, podpisu kwalifikowanego czy porady prawnej, za którą ktoś 
 Najprościej na własnym pliku. [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz jeden
 dokument i opisz jednym zdaniem, co ma z niego powstać. Jak ująć polecenie, żeby wynik był od
 razu dobry, podpowiada poradnik [jak formułować polecenia](/portal/wiedza/jak-formulowac-polecenia).
+
+## Zobacz też
+
+- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – co dzieje się między poleceniem a plikiem
