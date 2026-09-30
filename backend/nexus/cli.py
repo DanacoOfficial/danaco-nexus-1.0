@@ -81,6 +81,20 @@ async def _eksport_tresci_portalu() -> dict[str, Any]:
         await database.close()
 
 
+async def _prerender_po_publikacji() -> str:
+    """Odświeża prerender wszystkich stron z mapy witryny po wczytaniu opublikowanych materiałów.
+
+    Dane skrypt czyta z działającej instancji (``NEXUS_PRERENDER_BAZA``, domyślnie 127.0.0.1:8930),
+    a wynik zapisuje w katalogu danych, z którego serwer podaje go z pierwszeństwem.
+    Brak środowiska albo błąd skryptu to ostrzeżenie: materiały są już w bazie i opublikowane.
+    """
+    from nexus.portal import prerender
+
+    wynik = await prerender.uruchom(get_settings(), prerender.baza_dla_polecenia())
+    stan = "OSTRZEŻENIE: prerender nie odświeżony" if not wynik.ok else "Prerender odświeżony"
+    return f"{stan} ({wynik.komunikat})"
+
+
 async def _materialy_portalu(
     katalog: Path, rodzaj: str, opublikuj: bool, autor: str, synchronizuj: bool
 ) -> str:
@@ -322,6 +336,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Usuń z portalu pozycje tego rodzaju, których nie ma w katalogu",
     )
+    materialy.add_argument(
+        "--bez-prerenderu",
+        action="store_true",
+        help="Z --opublikuj: nie odświeżaj prerenderu stron (domyślnie odświeżany po wczytaniu)",
+    )
     eksport = commands.add_parser(
         "eksport-tresci-portalu",
         help="Zapisz opublikowane treści portalu (JSON) do budowy witryny rodziny Nexus",
@@ -478,6 +497,9 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError as error:
             print(str(error), file=sys.stderr)
             return 1
+        if arguments.opublikuj and not arguments.bez_prerenderu:
+            komunikat = asyncio.run(_prerender_po_publikacji())
+            print(komunikat, file=sys.stderr if komunikat.startswith("OSTRZ") else sys.stdout)
     return 0
 
 

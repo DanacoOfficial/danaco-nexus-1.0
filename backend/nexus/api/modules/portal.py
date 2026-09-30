@@ -28,6 +28,7 @@ from nexus.portal import (
     konta,
     logowania,
     poczta_portalu,
+    prerender,
     repozytorium,
     tresc,
     zgloszenia,
@@ -448,6 +449,16 @@ async def admin_lista(
     return wynik
 
 
+def _prerender_po_zapisie(request: Request, wpis: dict[str, Any]) -> None:
+    """Odświeża prerender opublikowanej pozycji w tle (po zatwierdzeniu zmiany w bazie)."""
+    if wpis.get("status") != "opublikowany":
+        return
+    adres = prerender.adres_tresci(str(wpis["kind"]), str(wpis["slug"]))
+    prerender.zaplanuj(
+        request.app.state.settings, prerender.baza_instancji(request.scope.get("server")), [adres]
+    )
+
+
 @admin.post("/tresci", status_code=status.HTTP_201_CREATED)
 async def admin_utworz(payload: NowaTresc, request: Request) -> dict[str, Any]:
     """Zakłada pozycję treści (domyślnie jako szkic)."""
@@ -456,7 +467,9 @@ async def admin_utworz(payload: NowaTresc, request: Request) -> dict[str, Any]:
             record = await repozytorium.utworz(session, _dane(None, payload))
         except tresc.BladTresci as error:
             raise _blad(error) from error
-        return repozytorium.pelna(record)
+        wpis = repozytorium.pelna(record)
+    _prerender_po_zapisie(request, wpis)
+    return wpis
 
 
 @admin.get("/tresci/{identyfikator}")
@@ -481,7 +494,9 @@ async def admin_zmien(identyfikator: str, payload: ZmianaTresci, request: Reques
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
         except tresc.BladTresci as error:
             raise _blad(error) from error
-        return repozytorium.pelna(record)
+        wpis = repozytorium.pelna(record)
+    _prerender_po_zapisie(request, wpis)
+    return wpis
 
 
 @admin.post("/tresci/{identyfikator}/publikacja")
@@ -495,7 +510,9 @@ async def admin_publikacja(identyfikator: str, payload: Publikacja, request: Req
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
         except tresc.BladTresci as error:
             raise _blad(error) from error
-        return repozytorium.pelna(record)
+        wpis = repozytorium.pelna(record)
+    _prerender_po_zapisie(request, wpis)
+    return wpis
 
 
 @admin.delete("/tresci/{identyfikator}")
