@@ -3,7 +3,14 @@
 
 #include "nexus/browser/ui/webui/chrome_nexus_bridge_delegate.h"
 
+#include <algorithm>
 #include <utility>
+
+#include "base/files/file_path.h"
+#include "base/files/file_util.h"
+#include "base/task/thread_pool.h"
+#include "components/download/public/common/download_item.h"
+#include "content/public/browser/download_manager.h"
 
 #include "base/functional/bind.h"
 #include "base/strings/utf_string_conversions.h"
@@ -225,6 +232,51 @@ bool ChromeNexusBridgeDelegate::Search(const std::u16string& text) {
                              /*is_renderer_initiated=*/false),
       /*navigation_handle_callback=*/{});
   return true;
+}
+
+std::vector<DownloadEntry> ChromeNexusBridgeDelegate::ListDownloads() {
+  content::DownloadManager::DownloadVector all;
+  profile_->GetDownloadManager()->GetAllDownloads(&all);
+  std::vector<download::DownloadItem*> items(all.begin(), all.end());
+  std::ranges::sort(items, std::ranges::greater(),
+                    &download::DownloadItem::GetEndTime);
+  std::vector<DownloadEntry> entries;
+  for (const download::DownloadItem* item : items) {
+    if (item->GetState() != download::DownloadItem::COMPLETE ||
+        item->GetFileExternallyRemoved() || item->IsTemporary()) {
+      continue;
+    }
+    entries.push_back({item->GetGuid(),
+                       item->GetTargetFilePath().BaseName().AsUTF8Unsafe(),
+                       item->GetMimeType(), item->GetReceivedBytes()});
+  }
+  return entries;
+}
+
+void ChromeNexusBridgeDelegate::ReadDownload(
+    const std::string& id,
+    int64_t max_bytes,
+    base::OnceCallback<void(std::optional<std::string>)> callback) {
+  download::DownloadItem* item =
+      profile_->GetDownloadManager()->GetDownloadByGuid(id);
+  if (!item || item->GetState() != download::DownloadItem::COMPLETE ||
+      item->GetFileExternallyRemoved() || item->IsTemporary()) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
+      base::BindOnce(
+          [](base::FilePath path, int64_t max_bytes) -> std::optional<std::string> {
+            std::string contents;
+            if (!base::ReadFileToStringWithMaxSize(
+                    path, &contents, static_cast<size_t>(max_bytes))) {
+              return std::nullopt;
+            }
+            return contents;
+          },
+          item->GetTargetFilePath(), max_bytes),
+      std::move(callback));
 }
 
 WorkspacesStore& ChromeNexusBridgeDelegate::Workspaces() {

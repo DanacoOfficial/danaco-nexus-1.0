@@ -1,0 +1,26 @@
+[Desktop Entry]
+Version=1.0
+Name=Nexus One
+GenericName=Web Browser
+GenericName[pl]=Przeglądarka internetowa
+Comment=Browse the web with Nexus account, Cloud and assistant
+Comment[pl]=Przeglądaj internet z kontem Nexus, Cloud i asystentem
+Exec=/usr/bin/nexus-one %U
+StartupNotify=true
+StartupWMClass=nexus-one
+Terminal=false
+Icon=nexus-one
+Type=Application
+Categories=Network;WebBrowser;
+MimeType=application/pdf;application/xhtml+xml;text/html;x-scheme-handler/http;x-scheme-handler/https;x-scheme-handler/nexus;
+Actions=new-window;new-private-window;
+
+[Desktop Action new-window]
+Name=New Window
+Name[pl]=Nowe okno
+Exec=/usr/bin/nexus-one
+
+[Desktop Action new-private-window]
+Name=New Incognito Window
+Name[pl]=Nowe okno incognito
+Exec=/usr/bin/nexus-one --incognito

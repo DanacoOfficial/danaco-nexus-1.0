@@ -1,0 +1,23 @@
+# Pakowanie Nexus One
+
+## Linux (x64, arm64)
+
+```bash
+scripts/build.sh linux-x64 chrome chrome_sandbox
+scripts/package.sh linux-x64 ../dist
+```
+
+Wynik w `../dist`:
+- `nexus-one-<wersja>-amd64.tar.xz` — katalog `nexus-one/` do rozpakowania w `/opt`;
+- `nexus-one_<wersja>_amd64.deb` — instaluje `/opt/nexus-one`, `/usr/bin/nexus-one`, wpis `.desktop`
+  (także obsługa `nexus://`) i ikony; `postinst` ustawia setuid na `chrome-sandbox` i rejestruje
+  przeglądarkę jako `x-www-browser`;
+- `SHA256SUMS-amd64`.
+
+Wersja pakietu = `CHROMIUM_VERSION`. Pakiet `.deb` dla wariantu `*-testing` (budowa komponentowa)
+zawiera biblioteki `*.so` i służy tylko do prób; wydania budowane są wariantem `linux-x64`
+(`is_official_build=true`).
+
+## Windows i macOS
+Instalatory (MSIX/NSIS, `.dmg` z notaryzacją) budują joby CI `nexus-infra/ci` na runnerach z
+narzędziami platformy i kluczami podpisu; nie da się ich zbudować na hoście Linux (BLOCKERS).

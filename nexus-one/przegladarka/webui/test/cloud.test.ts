@@ -92,6 +92,39 @@ describe('cloud panel', () => {
     expect(bridge.opened.at(-1)).toBe('https://my.nexus.test/cloud/');
   });
 
+  it('saves a finished download to the open folder', async () => {
+    bridge.downloads = [
+      { id: 'd1', name: 'invoice.pdf', mimeType: 'application/pdf', size: 3 },
+      { id: 'gone', name: 'old.zip', mimeType: '', size: 10 },
+    ];
+    const element = app();
+    await until(() => textOf(element).includes('invoice.pdf'));
+    expect(textOf(element)).toContain('Recent downloads');
+    const uploaded: File[] = [];
+    element.uploadFactory = (file, options) => ({
+      start() {
+        uploaded.push(file as File);
+        options!.onSuccess!({} as never);
+      },
+    });
+    click(button(element, 'Save to Cloud'));
+    await until(() => uploaded.length === 1);
+    expect(uploaded[0]!.name).toBe('invoice.pdf');
+    expect(uploaded[0]!.type).toBe('application/pdf');
+    expect(await uploaded[0]!.text()).toBe('hi!');
+
+    bridge.downloads = [{ id: 'other', name: 'x', mimeType: '', size: 1 }];
+    await element.saveDownload({ id: 'gone', name: 'old.zip', mimeType: '', size: 10 });
+    expect(element.error).toBe('errorTitle');
+    bridge.downloads = [{ id: 'd2', name: 'data', mimeType: '', size: 3 }];
+    await element.saveDownload(bridge.downloads[0]!);
+    expect(uploaded[1]!.type).toBe('application/octet-stream');
+
+    bridge.listDownloads.mockRejectedValueOnce(new Error('bridge'));
+    await element.loadDownloads();
+    expect(element.downloads).toEqual([]);
+  });
+
   it('uploads files with tus into the open folder and refreshes', async () => {
     const element = app();
     await until(() => textOf(element).includes('report.pdf'));

@@ -125,6 +125,26 @@ class NexusWelcomeUIConfig
       : DefaultWebUIConfig(content::kChromeUIScheme, kNexusWelcomeHost) {}
 };
 
+// Nexus settings (F9 "Settings"): chrome://nexus-settings.
+inline constexpr char kNexusSettingsHost[] = "nexus-settings";
+
+class NexusSettingsUI : public content::WebUIController {
+ public:
+  explicit NexusSettingsUI(content::WebUI* web_ui);
+  NexusSettingsUI(const NexusSettingsUI&) = delete;
+  NexusSettingsUI& operator=(const NexusSettingsUI&) = delete;
+  ~NexusSettingsUI() override;
+
+  WEB_UI_CONTROLLER_TYPE_DECL();
+};
+
+class NexusSettingsUIConfig
+    : public content::DefaultWebUIConfig<NexusSettingsUI> {
+ public:
+  NexusSettingsUIConfig()
+      : DefaultWebUIConfig(content::kChromeUIScheme, kNexusSettingsHost) {}
+};
+
 // Registers the configs of all sidebar pages; called from
 // RegisterChromeWebUIConfigs() (patches/040-side-panel.patch).
 void RegisterNexusWebUIConfigs();

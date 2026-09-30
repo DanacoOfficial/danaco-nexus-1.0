@@ -58,6 +58,8 @@ describe('ChromeBridge', () => {
       bridge.setProfileKind('family'),
       bridge.topSites(),
       bridge.search('x'),
+      bridge.listDownloads(),
+      bridge.readDownload('d'),
     ];
     expect(sent.slice(3).map((call) => call[0])).toEqual([
       'openUrl',
@@ -80,6 +82,8 @@ describe('ChromeBridge', () => {
       'setProfileKind',
       'topSites',
       'search',
+      'listDownloads',
+      'readDownload',
     ]);
     for (const call of sent.slice(3)) target.cr!.webUIResponse(call[1] as string, true, null);
     await Promise.all(calls);
@@ -267,6 +271,44 @@ describe('accessibility', () => {
       </main>`,
       document.body,
     );
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const result = await axe.run(document.body, { resultTypes: ['violations'] });
+    const serious = result.violations.filter(
+      (v) => v.impact === 'serious' || v.impact === 'critical',
+    );
+    expect(
+      serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+    ).toEqual([]);
+  });
+});
+
+describe('accessibility of full pages', () => {
+  it.each([
+    [
+      'nexus-newtab-app',
+      () => import('../src/pages/newtab/newtab-app.js').then((m) => m.defineNewTabApp()),
+    ],
+    [
+      'nexus-welcome-app',
+      () => import('../src/pages/welcome/welcome-app.js').then((m) => m.defineWelcomeApp()),
+    ],
+    [
+      'nexus-settings-app',
+      () => import('../src/pages/settings/settings-app.js').then((m) => m.defineSettingsApp()),
+    ],
+    [
+      'nexus-history-app',
+      () => import('../src/pages/history/history-app.js').then((m) => m.defineHistoryApp()),
+    ],
+  ])('%s has no serious or critical axe violations', async (tag, define) => {
+    await define();
+    const bridge = new FakeBridge();
+    bridge.sites = [{ title: 'Example', url: 'https://example.com/' }];
+    bridge.history = [
+      { title: 'Page', url: 'https://a.example/', lastVisit: '2026-09-30T10:00:00.000Z' },
+    ];
+    setPageBridge(bridge);
+    document.body.append(document.createElement(tag));
     await new Promise((resolve) => setTimeout(resolve, 100));
     const result = await axe.run(document.body, { resultTypes: ['violations'] });
     const serious = result.violations.filter(

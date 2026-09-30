@@ -61,7 +61,14 @@ export interface TopSite {
   url: string;
 }
 
-export type Audience = 'assistant' | 'cloud';
+export interface DownloadEntry {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+}
+
+export type Audience ='assistant' | 'cloud';
 
 export type DarkVariant = 'dark' | 'amoled' | 'midnight';
 
@@ -101,6 +108,10 @@ export interface BrowserBridge {
   /** Dark theme variant of the browser frame (Nexus theme pref). */
   getDarkVariant(): Promise<DarkVariant>;
   setDarkVariant(variant: DarkVariant): Promise<DarkVariant>;
+  /** Completed downloads still on disk, newest first. */
+  listDownloads(): Promise<DownloadEntry[]>;
+  /** Contents of a download as base64 (up to 64 MB, ADR-0032). */
+  readDownload(id: string): Promise<string>;
   /** Kind of this profile (ADR-0028). */
   getProfileKind(): Promise<ProfileKind>;
   /** Chooses the kind of a personal profile; managed profiles reject with `profile_locked`. */
@@ -228,6 +239,12 @@ export class ChromeBridge implements BrowserBridge {
   }
   setDarkVariant(variant: DarkVariant) {
     return this.send<DarkVariant>('setDarkVariant', variant);
+  }
+  listDownloads() {
+    return this.send<DownloadEntry[]>('listDownloads');
+  }
+  readDownload(id: string) {
+    return this.send<string>('readDownload', id);
   }
   getProfileKind() {
     return this.send<ProfileKind>('getProfileKind');

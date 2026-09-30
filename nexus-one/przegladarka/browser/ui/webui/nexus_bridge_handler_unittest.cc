@@ -70,6 +70,18 @@ class FakeDelegate : public NexusBridgeDelegate {
     return has_search_engine;
   }
 
+  std::vector<DownloadEntry> ListDownloads() override { return downloads; }
+  void ReadDownload(
+      const std::string& id,
+      int64_t max_bytes,
+      base::OnceCallback<void(std::optional<std::string>)> callback) override {
+    max_download_bytes = max_bytes;
+    std::move(callback).Run(id == "d1" ? std::optional<std::string>("hi!")
+                                       : std::nullopt);
+  }
+
+  std::vector<DownloadEntry> downloads;
+  int64_t max_download_bytes = 0;
   std::vector<HistoryEntry> top_sites;
   size_t max_top_sites = 0;
   std::vector<std::u16string> searches;
@@ -262,6 +274,35 @@ TEST_F(NexusBridgeHandlerTest, SavesOpensRenamesAndDeletesWorkspaces) {
   EXPECT_EQ(ErrorCode(Send("deleteWorkspace", std::move(remove))),
             "not_found");
   EXPECT_EQ(ErrorCode(Send("deleteWorkspace")), "not_found");
+}
+
+TEST_F(NexusBridgeHandlerTest, ListsAndReadsDownloads) {
+  for (size_t i = 0; i < NexusBridgeHandler::kMaxDownloads + 2; ++i) {
+    delegate_->downloads.push_back(
+        {"d" + base::NumberToString(i + 1), "report.pdf", "application/pdf",
+         3});
+  }
+  const auto& listed = Send("listDownloads");
+  ASSERT_TRUE(Succeeded(listed));
+  ASSERT_EQ(listed.arg3()->GetList().size(), NexusBridgeHandler::kMaxDownloads);
+  const base::DictValue& first = listed.arg3()->GetList()[0].GetDict();
+  EXPECT_EQ(*first.FindString("id"), "d1");
+  EXPECT_EQ(*first.FindString("name"), "report.pdf");
+  EXPECT_EQ(*first.FindString("mimeType"), "application/pdf");
+  EXPECT_EQ(first.FindDouble("size"), 3);
+
+  base::ListValue id;
+  id.Append("d1");
+  const auto& read = Send("readDownload", std::move(id));
+  ASSERT_TRUE(Succeeded(read));
+  EXPECT_EQ(read.arg3()->GetString(), "aGkh");
+  EXPECT_EQ(delegate_->max_download_bytes,
+            NexusBridgeHandler::kMaxDownloadBytes);
+
+  base::ListValue gone;
+  gone.Append("d9");
+  EXPECT_EQ(ErrorCode(Send("readDownload", std::move(gone))), "unavailable");
+  EXPECT_EQ(ErrorCode(Send("readDownload")), "invalid_request");
 }
 
 TEST_F(NexusBridgeHandlerTest, ChoosesProfileKindOnlyWhilePersonal) {

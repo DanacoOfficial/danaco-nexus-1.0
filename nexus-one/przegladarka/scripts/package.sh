@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Packages a Linux build of Nexus One.
+# Usage: package.sh <variant> [output dir]
+#   variant: linux-x64 or linux-arm64 (out/<variant> must be built with build.sh).
+# Writes nexus-one-<version>-<arch>.tar.xz and nexus-one_<version>_<arch>.deb with SHA-256 sums.
+# Windows (MSIX/NSIS) and macOS (.dmg, notarisation) packages are produced by their CI jobs
+# (nexus-infra/ci), which need the platform toolchains and signing keys.
+set -euo pipefail
+. "$(dirname "$0")/env.sh"
+
+variant="${1:?usage: package.sh <variant> [output dir]}"
+dest="$(realpath -m "${2:-${NEXUS_BROWSER_ROOT}/../dist}")"
+case "${variant}" in
+  linux-x64*) arch=amd64 ;;
+  linux-arm64*) arch=arm64 ;;
+  *) echo "package.sh packages Linux variants only: ${variant}" >&2; exit 2 ;;
+esac
+
+out="${CHROMIUM_SRC}/out/${variant}"
+[[ -x "${out}/chrome" ]] || { echo "missing ${out}/chrome; run build.sh ${variant}" >&2; exit 2; }
+version="$(cat "${NEXUS_BROWSER_ROOT}/CHROMIUM_VERSION")"
+
+work="$(mktemp -d)"
+trap 'rm -rf "${work}"' EXIT
+app="${work}/root/opt/nexus-one"
+mkdir -p "${app}" "${dest}"
+
+# Runtime files of the browser (the list chrome/installer/linux ships).
+files=(chrome chrome_crashpad_handler chrome_sandbox icudtl.dat v8_context_snapshot.bin
+  chrome_100_percent.pak chrome_200_percent.pak resources.pak libEGL.so libGLESv2.so
+  libvk_swiftshader.so libvulkan.so.1 vk_swiftshader_icd.json)
+for file in "${files[@]}"; do
+  [[ -e "${out}/${file}" ]] && cp -a "${out}/${file}" "${app}/"
+done
+cp -a "${out}/locales" "${app}/"
+# Component builds (testing variants) also need their shared libraries.
+compgen -G "${out}/*.so" > /dev/null && cp -a "${out}"/*.so "${app}/"
+mv "${app}/chrome" "${app}/nexus-one"
+# The setuid helper is a separate target (chrome_sandbox); release builds include it.
+if [[ -e "${app}/chrome_sandbox" ]]; then
+  mv "${app}/chrome_sandbox" "${app}/chrome-sandbox"
+else
+  echo "warning: ${out}/chrome_sandbox not built; the package relies on user namespaces" >&2
+fi
+
+mkdir -p "${work}/root/usr/bin" "${work}/root/usr/share/applications"
+ln -s /opt/nexus-one/nexus-one "${work}/root/usr/bin/nexus-one"
+cp "${NEXUS_BROWSER_ROOT}/build/linux/nexus-one.desktop" "${work}/root/usr/share/applications/"
+for size in 16 24 32 48 64 128 256; do
+  icon="${CHROMIUM_SRC}/chrome/app/theme/chromium/product_logo_${size}.png"
+  target="${work}/root/usr/share/icons/hicolor/${size}x${size}/apps"
+  [[ -f "${icon}" ]] && mkdir -p "${target}" && cp "${icon}" "${target}/nexus-one.png"
+done
+
+tarball="${dest}/nexus-one-${version}-${arch}.tar.xz"
+tar -C "${work}/root/opt" -cJf "${tarball}" nexus-one
+
+mkdir -p "${work}/root/DEBIAN"
+sed -e "s/@VERSION@/${version}/" -e "s/@ARCH@/${arch}/" \
+  "${NEXUS_BROWSER_ROOT}/build/linux/control.in" > "${work}/root/DEBIAN/control"
+install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/postinst" "${work}/root/DEBIAN/postinst"
+deb="${dest}/nexus-one_${version}_${arch}.deb"
+dpkg-deb --root-owner-group --build "${work}/root" "${deb}" > /dev/null
+
+(cd "${dest}" && sha256sum "$(basename "${tarball}")" "$(basename "${deb}")" > "SHA256SUMS-${arch}")
+echo "${tarball}"
+echo "${deb}"
