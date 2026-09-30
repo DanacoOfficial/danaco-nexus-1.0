@@ -110,6 +110,8 @@ export class FakeMailAccount {
   failWith: Error | null = null;
   pageRequests: PageRequest[] = [];
   delayPage: Promise<void> | null = null;
+  /** When set, Email/set refuses every update with this error type. */
+  refuse: string | null = null;
 
   private guard(): void {
     if (this.offline) throw new JmapNetworkError(new TypeError('fetch failed'));
@@ -190,6 +192,20 @@ export class FakeMailAccount {
   updateEmails(update: Record<string, Record<string, unknown>>): Promise<SetResponse<Email>> {
     return Promise.resolve().then(() => {
       this.guard();
+      if (this.refuse) {
+        const type = this.refuse;
+        return {
+          accountId: 'a1',
+          oldState: null,
+          newState: `e${this.version}`,
+          created: null,
+          updated: null,
+          destroyed: null,
+          notCreated: null,
+          notUpdated: Object.fromEntries(Object.keys(update).map((id) => [id, { type }])),
+          notDestroyed: null,
+        };
+      }
       for (const [id, patch] of Object.entries(update)) {
         const message = this.messages.get(id);
         if (!message) continue;

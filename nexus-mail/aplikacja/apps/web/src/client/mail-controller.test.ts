@@ -60,6 +60,17 @@ describe('mail state helpers', () => {
 });
 
 describe('mail controller', () => {
+  it('reports offline changes the server refused and shows its state again', async () => {
+    const { account, controller } = setup();
+    account.add(email('a', 'inbox'));
+    await controller.start();
+    account.refuse = 'notFound';
+    await controller.toggleFlag(['a']);
+    expect(controller.snapshot().rejected).toBe(1);
+    controller.dismissRejected();
+    expect(controller.snapshot().rejected).toBe(0);
+  });
+
   it('moves whole conversations from a folder, but only the rows in search results or offline', async () => {
     const { account, controller } = setup();
     account.add(

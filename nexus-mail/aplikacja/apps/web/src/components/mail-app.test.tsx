@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INITIAL_STATE, type MailState } from '../client/mail-state';
 import { messages } from '../i18n/messages';
@@ -80,6 +80,9 @@ class FakeController {
   onStateChange = this.record('onStateChange');
   identities = () => Promise.resolve([{ id: 'i1', name: 'Jan', email: 'jan@example.com' }]);
   mailbox = (role: string) => this.state.mailboxes.find((entry) => entry.role === role);
+  dismissRejected = () => {
+    this.set({ rejected: 0 });
+  };
 }
 
 vi.mock('../client/mail-controller', () => ({
@@ -369,5 +372,20 @@ describe('shared accounts', () => {
     fireEvent.click(await screen.findByRole('button', { name: t.allInboxes }));
     fireEvent.click(await screen.findByText(t.close));
     expect(picker).toBeTruthy();
+  });
+});
+
+describe('refused offline changes', () => {
+  it('shows and hides the notice', async () => {
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await waitFor(() => {
+      expect(controller.calls.some(([name]) => name === 'start')).toBe(true);
+    });
+    act(() => {
+      controller.set({ rejected: 2 });
+    });
+    expect(screen.getByText(t.changesRejected)).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: t.close })[0]!);
+    expect(screen.queryByText(t.changesRejected)).toBeNull();
   });
 });

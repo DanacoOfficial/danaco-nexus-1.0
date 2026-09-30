@@ -14,6 +14,8 @@ export interface MailState {
   loading: boolean;
   error: string | null;
   online: boolean;
+  /** Offline changes the server refused; the messages show the server's state again. */
+  rejected: number;
 }
 
 export const INITIAL_STATE: MailState = {
@@ -28,6 +30,7 @@ export const INITIAL_STATE: MailState = {
   loading: false,
   error: null,
   online: true,
+  rejected: 0,
 };
 
 const ROLE_ORDER: MailboxRole[] = ['inbox', 'drafts', 'sent', 'archive', 'junk', 'trash'];
