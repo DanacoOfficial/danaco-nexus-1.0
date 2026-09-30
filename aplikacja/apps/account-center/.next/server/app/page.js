@@ -2,7 +2,7 @@ var R = require('../chunks/ssr/[turbopack]_runtime.js')('server/app/page.js');
 R.c('server/chunks/ssr/[root-of-the-server]__0agp9x_._.js');
 R.c('server/chunks/ssr/_1jeco1l._.js');
 R.c('server/chunks/ssr/0yim_next_dist_0ozopi-._.js');
-R.c('server/chunks/ssr/[root-of-the-server]__0o036i7._.js');
+R.c('server/chunks/ssr/[root-of-the-server]__12z4rsf._.js');
 R.c('server/chunks/ssr/[root-of-the-server]__1pp5-x8._.js');
 R.c('server/chunks/ssr/apps_account-center_src_app_layout_tsx_0cuq65j._.js');
 R.c('server/chunks/ssr/0yim_next_1b05f_a._.js');

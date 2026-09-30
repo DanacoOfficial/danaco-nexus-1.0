@@ -56,7 +56,7 @@ describe('mailbox manager', () => {
     fireEvent.change(nameField, { target: { value: 'ewa' } });
     expect(screen.getByText(t.checking)).toBeTruthy();
     expect(await screen.findByText(`${t.available}: ewa@example.com`)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(t.domain), { target: { value: 'example.net' } });
+    fireEvent.change(screen.getAllByLabelText(t.domain)[0]!, { target: { value: 'example.net' } });
     await screen.findByText(`${t.available}: ewa@example.com`);
     fireEvent.click(screen.getByRole('button', { name: t.create }));
     expect(await screen.findByRole('link', { name: t.openMail })).toBeTruthy();

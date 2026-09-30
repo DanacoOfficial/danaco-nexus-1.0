@@ -48,7 +48,16 @@
     "afterFiles": [],
     "fallback": []
   },
-  "dynamicRoutes": [],
+  "dynamicRoutes": [
+    {
+      "page": "/api/mailboxes/[id]/aliases",
+      "regex": "^/api/mailboxes/([^/]+?)/aliases(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/mailboxes/(?<nxtPid>[^/]+?)/aliases(?:/)?$"
+    }
+  ],
   "staticRoutes": [
     {
       "page": "/",

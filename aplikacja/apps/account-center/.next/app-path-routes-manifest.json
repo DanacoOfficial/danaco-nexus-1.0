@@ -2,6 +2,7 @@
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
   "/api/availability/route": "/api/availability",
+  "/api/mailboxes/[id]/aliases/route": "/api/mailboxes/[id]/aliases",
   "/api/mailboxes/route": "/api/mailboxes",
   "/api/me/route": "/api/me",
   "/auth/callback/route": "/auth/callback",

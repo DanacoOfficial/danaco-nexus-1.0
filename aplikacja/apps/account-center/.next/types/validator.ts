@@ -102,6 +102,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check;
 }
 
+// Validate ../../src/app/api/mailboxes/[id]/aliases/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<'/api/mailboxes/[id]/aliases'>> = Specific;
+  const handler = {} as typeof import('../../src/app/api/mailboxes/[id]/aliases/route.js');
+  type __Check = __IsExpected<typeof handler>;
+  // @ts-ignore
+  type __Unused = __Check;
+}
+
 // Validate ../../src/app/api/mailboxes/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<'/api/mailboxes'>> = Specific;

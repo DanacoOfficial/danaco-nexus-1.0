@@ -41,6 +41,10 @@ module.exports = [
       require('next/dist/server/runtime-reacts.external.js'),
     );
   },
+  66680,
+  (e, r, t) => {
+    r.exports = e.x('node:crypto', () => require('node:crypto'));
+  },
   81111,
   (e, r, t) => {
     r.exports = e.x('node:stream', () => require('node:stream'));
@@ -51,4 +55,4 @@ module.exports = [
   },
 ];
 
-//# sourceMappingURL=%5Bexternals%5D__0-tnfoc._.js.map
+//# sourceMappingURL=%5Bexternals%5D__1-2pmpc._.js.map

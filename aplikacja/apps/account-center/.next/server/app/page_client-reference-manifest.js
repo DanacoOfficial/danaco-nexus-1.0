@@ -21,7 +21,7 @@ globalThis.__RSC_MANIFEST['/page'] = {
     '[project]/apps/account-center/src/components/mailbox-manager.tsx': {
       id: 4412,
       name: '*',
-      chunks: ['/_next/static/chunks/09jo4ieqglqhc.js', '/_next/static/chunks/3_7wg-ay57g3j.js'],
+      chunks: ['/_next/static/chunks/09jo4ieqglqhc.js', '/_next/static/chunks/0zvh4n48ymm6s.js'],
       async: false,
     },
   },
@@ -143,12 +143,12 @@ globalThis.__RSC_MANIFEST['/page'] = {
   edgeRscModuleMapping: {},
   entryCSSFiles: {
     '[project]/apps/account-center/src/app/layout': [
-      { path: 'static/chunks/1gzvo7rn6xqxh.css', inlined: false },
+      { path: 'static/chunks/1yqdamo80h-ie.css', inlined: false },
     ],
     '[project]/node_modules/.pnpm/next@16.3.7_@playwright+test@1.63.0_@types+node@24.19.0_react-dom@19.3.0_react@19.3.0__react@19.3.0/node_modules/next/dist/client/components/builtin/global-error':
-      [{ path: 'static/chunks/1gzvo7rn6xqxh.css', inlined: false }],
+      [{ path: 'static/chunks/1yqdamo80h-ie.css', inlined: false }],
     '[project]/apps/account-center/src/app/page': [
-      { path: 'static/chunks/1gzvo7rn6xqxh.css', inlined: false },
+      { path: 'static/chunks/1yqdamo80h-ie.css', inlined: false },
     ],
   },
   entryJSFiles: {
@@ -157,7 +157,7 @@ globalThis.__RSC_MANIFEST['/page'] = {
       ['static/chunks/09jo4ieqglqhc.js'],
     '[project]/apps/account-center/src/app/page': [
       'static/chunks/09jo4ieqglqhc.js',
-      'static/chunks/3_7wg-ay57g3j.js',
+      'static/chunks/0zvh4n48ymm6s.js',
     ],
   },
 };

@@ -3,7 +3,13 @@
 
 type AppRoutes = '/' | '/signed-out';
 type AppRouteHandlerRoutes =
-  '/api/availability' | '/api/mailboxes' | '/api/me' | '/auth/callback' | '/auth/login' | '/auth/logout';
+  | '/api/availability'
+  | '/api/mailboxes'
+  | '/api/mailboxes/[id]/aliases'
+  | '/api/me'
+  | '/auth/callback'
+  | '/auth/login'
+  | '/auth/logout';
 type PageRoutes = never;
 type LayoutRoutes = '/';
 type RedirectRoutes = never;
@@ -14,6 +20,7 @@ interface ParamMap {
   '/': {};
   '/api/availability': {};
   '/api/mailboxes': {};
+  '/api/mailboxes/[id]/aliases': { id: string };
   '/api/me': {};
   '/auth/callback': {};
   '/auth/login': {};

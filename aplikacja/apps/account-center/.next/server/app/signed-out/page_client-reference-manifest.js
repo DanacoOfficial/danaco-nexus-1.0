@@ -124,10 +124,10 @@ globalThis.__RSC_MANIFEST['/signed-out/page'] = {
   edgeRscModuleMapping: {},
   entryCSSFiles: {
     '[project]/apps/account-center/src/app/layout': [
-      { path: 'static/chunks/1gzvo7rn6xqxh.css', inlined: false },
+      { path: 'static/chunks/1yqdamo80h-ie.css', inlined: false },
     ],
     '[project]/node_modules/.pnpm/next@16.3.7_@playwright+test@1.63.0_@types+node@24.19.0_react-dom@19.3.0_react@19.3.0__react@19.3.0/node_modules/next/dist/client/components/builtin/global-error':
-      [{ path: 'static/chunks/1gzvo7rn6xqxh.css', inlined: false }],
+      [{ path: 'static/chunks/1yqdamo80h-ie.css', inlined: false }],
   },
   entryJSFiles: {
     '[project]/apps/account-center/src/app/layout': ['static/chunks/09jo4ieqglqhc.js'],

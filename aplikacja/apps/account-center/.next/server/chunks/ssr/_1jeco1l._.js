@@ -19916,22 +19916,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return (no ??= nn.parse(a));
           })(),
           f = Buffer.from(d.SESSION_KEY, 'base64'),
-          g = new nh(new nm.Redis(d.VALKEY_URL, { maxRetriesPerRequest: 3 }), f, 86400 * d.SESSION_TTL_DAYS),
-          h = new nf(d.ACCOUNTS_ISSUER, d.OIDC_CLIENT_ID);
+          g = new nm.Redis(d.VALKEY_URL, { maxRetriesPerRequest: 3 }),
+          h = new nh(g, f, 86400 * d.SESSION_TTL_DAYS),
+          i = new nf(d.ACCOUNTS_ISSUER, d.OIDC_CLIENT_ID);
         return (nq = {
           auth: {
-            oidc: h,
-            sessions: g,
+            oidc: i,
+            sessions: h,
             key: f,
             publicUrl: d.PUBLIC_URL,
             resources: np,
             scope: 'openid email profile offline_access mailboxes account',
           },
           mailboxes: {
-            sessions: g,
-            oidc: h,
+            sessions: h,
+            oidc: i,
             controlPlaneUrl: d.CONTROL_PLANE_URL,
             accountsUrl: d.ACCOUNTS_URL,
+            fetch: globalThis.fetch,
             serviceToken:
               ((a = {
                 issuer: d.ACCOUNTS_ISSUER,
@@ -19968,11 +19970,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           publicOrigin: new URL(d.PUBLIC_URL).origin,
           webmailUrl: d.WEBMAIL_URL,
           domains: d.MAIL_DOMAINS,
+          counters: g,
         });
       })().auth.sessions.get((await (0, ni.cookies)()).get('__Host-nm_session')?.value);
       a || (0, nj.redirect)('/auth/login');
       let b = (0, nl.localeFromLanguage)((await (0, ni.headers)()).get('accept-language'));
-      return (0, j.jsx)(nk.MailboxManager, { name: a.name ?? a.email, locale: b });
+      return (0, j.jsx)(nk.MailboxManager, { name: a.name || a.email, locale: b });
     }
     a.s(['default', 0, nr, 'dynamic', 0, 'force-dynamic'], 2403);
   },

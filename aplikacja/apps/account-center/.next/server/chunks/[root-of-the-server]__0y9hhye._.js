@@ -45,7 +45,7 @@ module.exports = [
           'aborted',
           () => td,
           'allowsEval',
-          () => eq,
+          () => eH,
           'assert',
           () => ew,
           'assertEqual',
@@ -117,7 +117,7 @@ module.exports = [
           'installLazyProp',
           () => tR,
           'isObject',
-          () => eH,
+          () => eq,
           'isPlainObject',
           () => eX,
           'issue',
@@ -521,11 +521,11 @@ module.exports = [
         usages: F,
       };
     }
-    function H() {
+    function q() {
       let t = { name: 'Ed25519' };
       return { kty: ['OKP'], crv: 'Ed25519', subtle: t, signing: t, usages: F };
     }
-    function q(t) {
+    function H(t) {
       let r = { name: `ML-DSA-${t}` };
       return { kty: ['AKP'], subtle: r, signing: r, usages: F };
     }
@@ -546,11 +546,11 @@ module.exports = [
       ES256: K('P-256', 256),
       ES384: K('P-384', 384),
       ES512: K('P-521', 512),
-      EdDSA: H(),
-      Ed25519: H(),
-      'ML-DSA-44': q(44),
-      'ML-DSA-65': q(65),
-      'ML-DSA-87': q(87),
+      EdDSA: q(),
+      Ed25519: q(),
+      'ML-DSA-44': H(44),
+      'ML-DSA-65': H(65),
+      'ML-DSA-87': H(87),
     });
     async function Y(t, r, n) {
       let i = t.get(r) || t.set(r, {}).get(r),
@@ -1013,10 +1013,10 @@ module.exports = [
         .replace(/^-+|-+$/g, '');
     }
     let eK = 'captureStackTrace' in Error ? Error.captureStackTrace : (...t) => {};
-    function eH(t) {
+    function eq(t) {
       return 'object' == typeof t && null !== t && !Array.isArray(t);
     }
-    let eq = eN(() => {
+    let eH = eN(() => {
       if (tW.jitless || ('u' > typeof navigator && navigator?.userAgent?.includes('Cloudflare'))) return !1;
       try {
         return (Function(''), !0);
@@ -1025,11 +1025,11 @@ module.exports = [
       }
     });
     function eX(t) {
-      if (!1 === eH(t)) return !1;
+      if (!1 === eq(t)) return !1;
       let r = t.constructor;
       if (void 0 === r || 'function' != typeof r) return !0;
       let n = r.prototype;
-      return !1 !== eH(n) && !1 !== Object.prototype.hasOwnProperty.call(n, 'isPrototypeOf');
+      return !1 !== eq(n) && !1 !== Object.prototype.hasOwnProperty.call(n, 'isPrototypeOf');
     }
     function eY(t) {
       return eX(t)
@@ -1538,7 +1538,7 @@ module.exports = [
       return (t && Object.assign(tW, t), tW);
     }
     t.i(89409);
-    let tH = {
+    let tq = {
         get: function () {
           let t = this._zod;
           return (t.message ?? (t.message = JSON.stringify(t.def, eS, 2)), t.message);
@@ -1549,14 +1549,14 @@ module.exports = [
         enumerable: !0,
         configurable: !0,
       },
-      tq = { value: void 0, enumerable: !1 },
+      tH = { value: void 0, enumerable: !1 },
       tX = new WeakSet([Object.prototype, Error.prototype]),
       tY = (t, r) => {
         ((t.name = '$ZodError'),
-          (tq.value = r),
-          Object.defineProperty(t, 'issues', tq),
-          (tq.value = void 0),
-          Object.defineProperty(t, 'message', tH));
+          (tH.value = r),
+          Object.defineProperty(t, 'issues', tH),
+          (tH.value = void 0),
+          Object.defineProperty(t, 'message', tq));
         let n = Object.getPrototypeOf(t);
         tX.has(n) ||
           (tX.add(n),
@@ -1969,9 +1969,9 @@ module.exports = [
         /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))\/(12[0-8]|1[01][0-9]|[1-9]?[0-9])$/,
       rW = /^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$/,
       rK = /^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$/,
-      rH =
+      rq =
         /^(?=.{1,253}\.?$)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[-0-9a-zA-Z]{0,61}[0-9a-zA-Z])?)*\.?$/,
-      rq = /^(?=.{1,253}$)([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/,
+      rH = /^(?=.{1,253}$)([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/,
       rX = /^https?$/,
       rY = /^\+[1-9]\d{6,14}$/,
       rQ = /^\d(?:[ -]?\d){11,18}$/,
@@ -2079,7 +2079,7 @@ module.exports = [
         r3,
         'domain',
         0,
-        rq,
+        rH,
         'duration',
         0,
         rz,
@@ -2103,7 +2103,7 @@ module.exports = [
         ns,
         'hostname',
         0,
-        rH,
+        rq,
         'html5Email',
         0,
         /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/,
@@ -2760,7 +2760,7 @@ ${r.join('\n')}
     t.s(['Doc', 0, nW], 63827);
     let nK = { major: 4, minor: 6, patch: 5 };
     t.s(['version', 0, nK], 53062);
-    let nH = tB(
+    let nq = tB(
         '$ZodType',
         (t, r) => {
           var n;
@@ -2829,10 +2829,10 @@ ${r.join('\n')}
           },
         },
       ),
-      nq = (t, r) => (t.issues.length ? { issues: t.issues.map((t) => tv(t, r, tK())) } : { value: t.value });
+      nH = (t, r) => (t.issues.length ? { issues: t.issues.map((t) => tv(t, r, tK())) } : { value: t.value });
     async function nX(t, r) {
       let n = { async: !0 };
-      return nq(await t._zod.run({ value: r, issues: [] }, n), n);
+      return nH(await t._zod.run({ value: r, issues: [] }, n), n);
     }
     function nY(t) {
       return {
@@ -2840,7 +2840,7 @@ ${r.join('\n')}
           let n = { async: !1 };
           try {
             let i = t._zod.run({ value: r, issues: [] }, n);
-            if (!(i instanceof Promise)) return nq(i, n);
+            if (!(i instanceof Promise)) return nH(i, n);
           } catch (t) {}
           return nX(t, r);
         },
@@ -2849,7 +2849,7 @@ ${r.join('\n')}
       };
     }
     let nQ = tB('$ZodString', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.pattern = r.pattern ?? r7),
           (t._zod.parse = (n, i) => {
             if (r.coerce)
@@ -3208,7 +3208,7 @@ ${r.join('\n')}
           }));
       }),
       iC = tB('$ZodNumber', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.pattern = nt),
           (t._zod.parse = (n, i) => {
             if (r.coerce)
@@ -3241,7 +3241,7 @@ ${r.join('\n')}
         (nO.init(t, r), iC.init(t, r));
       }),
       iL = tB('$ZodBoolean', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.pattern = nr),
           (t._zod.parse = (n, i) => {
             if (r.coerce)
@@ -3257,7 +3257,7 @@ ${r.join('\n')}
           }));
       }),
       iM = tB('$ZodBigInt', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.pattern = r8),
           (t._zod.parse = (n, i) => {
             if (r.coerce)
@@ -3275,7 +3275,7 @@ ${r.join('\n')}
         (nN.init(t, r), iM.init(t, r));
       }),
       iB = tB('$ZodSymbol', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.parse = (r, n) => {
             let i = r.value;
             return (
@@ -3286,7 +3286,7 @@ ${r.join('\n')}
           }));
       }),
       iJ = tB('$ZodUndefined', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.pattern = ni),
           (t._zod.values = new Set([void 0])),
           (t._zod.parse = (r, n) => {
@@ -3299,7 +3299,7 @@ ${r.join('\n')}
           }));
       }),
       iF = tB('$ZodNull', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.pattern = nn),
           (t._zod.values = new Set([null])),
           (t._zod.parse = (r, n) => {
@@ -3311,20 +3311,20 @@ ${r.join('\n')}
           }));
       }),
       iG = tB('$ZodAny', (t, r) => {
-        (nH.init(t, r), (t._zod.parse = (t) => t));
+        (nq.init(t, r), (t._zod.parse = (t) => t));
       }),
       iW = tB('$ZodUnknown', (t, r) => {
-        (nH.init(t, r), (t._zod.parse = (t) => t));
+        (nq.init(t, r), (t._zod.parse = (t) => t));
       }),
       iK = tB('$ZodNever', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.parse = (r, n) => (
             r.issues.push({ expected: 'never', code: 'invalid_type', input: r.value, inst: t }),
             r
           )));
       }),
-      iH = tB('$ZodVoid', (t, r) => {
-        (nH.init(t, r),
+      iq = tB('$ZodVoid', (t, r) => {
+        (nq.init(t, r),
           (t._zod.parse = (r, n) => {
             let i = r.value;
             return (
@@ -3333,8 +3333,8 @@ ${r.join('\n')}
             );
           }));
       }),
-      iq = tB('$ZodDate', (t, r) => {
-        (nH.init(t, r),
+      iH = tB('$ZodDate', (t, r) => {
+        (nq.init(t, r),
           (t._zod.parse = (n, i) => {
             if (r.coerce)
               try {
@@ -3359,7 +3359,7 @@ ${r.join('\n')}
       (t.issues.length && r.issues.push(...tf(n, t.issues)), (r.value[n] = t.value));
     }
     let iY = tB('$ZodArray', (t, r) => {
-      nH.init(t, r);
+      nq.init(t, r);
       let n = tW.memoizer;
       (n?.attach(t),
         (t._zod.parse = (i, a) => {
@@ -3448,7 +3448,7 @@ ${r.join('\n')}
     }
     let i6 = tB('$ZodObject', (t, r) => {
         let n;
-        nH.init(t, r);
+        nq.init(t, r);
         let i = Object.getOwnPropertyDescriptor(r, 'shape'),
           a = i?.get ? i.get.raw : (r.shape ?? {});
         if (a) {
@@ -3478,7 +3478,7 @@ ${r.join('\n')}
           (t._zod.parse = (r, i) => {
             n ?? (n = o.value);
             let a = r.value;
-            if (!eH(a))
+            if (!eq(a))
               return (r.issues.push({ expected: 'object', code: 'invalid_type', input: a, inst: t }), r);
             r.value = u ? u.alloc(t, r, {}, i) : {};
             let l = [],
@@ -3507,12 +3507,12 @@ ${r.join('\n')}
           o = eN(() => i4(r)),
           s = tW.memoizer,
           u = !tW.jitless,
-          l = u && eq.value,
+          l = u && eH.value,
           d = r.catchall;
         t._zod.parse = (c, f) => {
           i ?? (i = o.value);
           let m = c.value;
-          return eH(m)
+          return eq(m)
             ? u && l && f?.async === !1 && !0 !== f.jitless
               ? (n ||
                   (n = ((r) => {
@@ -3623,7 +3623,7 @@ ${r.join('\n')}
           r);
     }
     let i3 = tB('$ZodUnion', (t, r) => {
-      (nH.init(t, r),
+      (nq.init(t, r),
         tj(t, 'optin', (t) =>
           t.def.options.some((t) => 'defaulted' === t._zod.optin)
             ? 'defaulted'
@@ -3744,7 +3744,7 @@ ${r.join('\n')}
         let i = eN(() => ae(r));
         t._zod.parse = (a, o) => {
           let s = a.value;
-          if (!eH(s))
+          if (!eq(s))
             return (a.issues.push({ code: 'invalid_type', expected: 'object', input: s, inst: t }), a);
           let u = s?.[r.discriminator],
             l = i.value.get(u);
@@ -3766,7 +3766,7 @@ ${r.join('\n')}
         };
       }),
       ar = tB('$ZodIntersection', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.parse = (t, n) => {
             let i = t.value,
               a = r.left._zod.run({ value: i, issues: [] }, n),
@@ -3834,7 +3834,7 @@ ${r.join('\n')}
       return ((t.value = l.data), t);
     }
     let aa = tB('$ZodTuple', (t, r) => {
-      nH.init(t, r);
+      nq.init(t, r);
       let n = r.items,
         i = tW.memoizer;
       (i?.attach(t),
@@ -3930,7 +3930,7 @@ ${r.join('\n')}
       return r;
     }
     let al = tB('$ZodRecord', (t, r) => {
-        nH.init(t, r);
+        nq.init(t, r);
         let n = tW.memoizer;
         (n?.attach(t),
           (t._zod.parse = (i, a) => {
@@ -4026,7 +4026,7 @@ ${r.join('\n')}
           }));
       }),
       ad = tB('$ZodMap', (t, r) => {
-        nH.init(t, r);
+        nq.init(t, r);
         let n = tW.memoizer;
         (n?.attach(t),
           (t._zod.parse = (i, a) => {
@@ -4080,7 +4080,7 @@ ${r.join('\n')}
         n.value.set(t.value, r.value));
     }
     let af = tB('$ZodSet', (t, r) => {
-      nH.init(t, r);
+      nq.init(t, r);
       let n = tW.memoizer;
       (n?.attach(t),
         (t._zod.parse = (i, a) => {
@@ -4106,7 +4106,7 @@ ${r.join('\n')}
       (t.issues.length && r.issues.push(...t.issues), r.value.add(t.value));
     }
     let ap = tB('$ZodEnum', (t, r) => {
-        nH.init(t, r);
+        nq.init(t, r);
         let n = eI(r.entries),
           i = new Set(n);
         ((t._zod.values = i),
@@ -4120,7 +4120,7 @@ ${r.join('\n')}
           }));
       }),
       av = tB('$ZodLiteral', (t, r) => {
-        nH.init(t, r);
+        nq.init(t, r);
         let n = new Set(r.values);
         ((t._zod.values = n),
           tj(t, 'pattern', (t) => {
@@ -4140,7 +4140,7 @@ ${r.join('\n')}
           }));
       }),
       ag = tB('$ZodFile', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.parse = (r, n) => {
             let i = r.value;
             return (
@@ -4151,7 +4151,7 @@ ${r.join('\n')}
           }));
       }),
       ah = tB('$ZodTransform', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.optin = 'optional'),
           tW.memoizer?.guard(t),
           (t._zod.parse = (n, i) => {
@@ -4167,7 +4167,7 @@ ${r.join('\n')}
       return ((t.value = r.issues.length ? void 0 : r.value), t);
     }
     let ay = tB('$ZodOptional', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           tj(t, 'optin', (t) => ('defaulted' === t.def.innerType._zod.optin ? 'defaulted' : 'optional')),
           (t._zod.optout = 'optional'),
           tj(t, 'values', (t) => {
@@ -4194,7 +4194,7 @@ ${r.join('\n')}
           (t._zod.parse = (t, n) => r.innerType._zod.run(t, n)));
       }),
       ab = tB('$ZodNullable', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           tj(t, 'optin', (t) => t.def.innerType._zod.optin),
           tj(t, 'optout', (t) => t.def.innerType._zod.optout),
           tj(t, 'pattern', (t) => {
@@ -4207,7 +4207,7 @@ ${r.join('\n')}
           (t._zod.parse = (t, n) => (null === t.value ? t : r.innerType._zod.run(t, n))));
       }),
       ax = tB('$ZodDefault', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.optin = 'defaulted'),
           tj(t, 'values', (t) => t.def.innerType._zod.values),
           (t._zod.parse = (t, n) => {
@@ -4221,7 +4221,7 @@ ${r.join('\n')}
       return (void 0 === t.value && (t.value = r.defaultValue), t);
     }
     let aI = tB('$ZodPrefault', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.optin = 'defaulted'),
           tj(t, 'values', (t) => t.def.innerType._zod.values),
           (t._zod.parse = (t, n) => (
@@ -4230,7 +4230,7 @@ ${r.join('\n')}
           )));
       }),
       ak = tB('$ZodNonOptional', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           tj(t, 'values', (t) => {
             let r = t.def.innerType._zod.values;
             return r ? new Set([...r].filter((t) => void 0 !== t)) : void 0;
@@ -4249,7 +4249,7 @@ ${r.join('\n')}
       );
     }
     let aO = tB('$ZodSuccess', (t, r) => {
-      (nH.init(t, r),
+      (nq.init(t, r),
         (t._zod.parse = (t, n) => {
           if ('backward' === n.direction) throw new tG('ZodSuccess');
           let i = r.innerType._zod.run(t, n);
@@ -4272,7 +4272,7 @@ ${r.join('\n')}
       );
     }
     let aE = tB('$ZodCatch', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           tj(t, 'optin', (t) => ('defaulted' === t.def.innerType._zod.optin ? 'defaulted' : 'optional')),
           tj(t, 'optout', (t) => t.def.innerType._zod.optout),
           tj(t, 'values', (t) => t.def.innerType._zod.values),
@@ -4283,7 +4283,7 @@ ${r.join('\n')}
           }));
       }),
       aP = tB('$ZodNaN', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.parse = (r, n) => (
             ('number' == typeof r.value && Number.isNaN(r.value)) ||
               r.issues.push({ input: r.value, inst: t, expected: 'nan', code: 'invalid_type' }),
@@ -4291,7 +4291,7 @@ ${r.join('\n')}
           )));
       }),
       aA = tB('$ZodPipe', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           tj(t, 'values', (t) => t.def.in._zod.values),
           tj(t, 'optin', (t) => t.def.in._zod.optin),
           tj(t, 'optout', (t) => t.def.out._zod.optout),
@@ -4311,7 +4311,7 @@ ${r.join('\n')}
         : r._zod.run({ value: t.value, issues: t.issues }, n);
     }
     let az = tB('$ZodCodec', (t, r) => {
-      (nH.init(t, r),
+      (nq.init(t, r),
         tj(t, 'values', (t) => t.def.in._zod.values),
         tj(t, 'optin', (t) => t.def.in._zod.optin),
         tj(t, 'optout', (t) => t.def.out._zod.optout),
@@ -4345,7 +4345,7 @@ ${r.join('\n')}
         aA.init(t, r);
       }),
       aR = tB('$ZodReadonly', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           tj(t, 'propValues', (t) => t.def.innerType._zod.propValues),
           tj(t, 'values', (t) => t.def.innerType._zod.values),
           tj(t, 'optin', (t) => t.def.innerType?._zod?.optin),
@@ -4360,7 +4360,7 @@ ${r.join('\n')}
       return (t.memo || (t.value = Object.freeze(t.value)), t);
     }
     let aZ = tB('$ZodTemplateLiteral', (t, r) => {
-        nH.init(t, r);
+        nq.init(t, r);
         let n = [];
         for (let t of r.parts)
           if ('object' == typeof t && null !== t) {
@@ -4422,7 +4422,7 @@ ${r.join('\n')}
       aL = tB(
         '$ZodFunction',
         (t, r) => (
-          nH.init(t, r),
+          nq.init(t, r),
           Object.defineProperty(t, '_def', { value: r }),
           (t._zod.def = r),
           (t.implement = (r) => {
@@ -4473,12 +4473,12 @@ ${r.join('\n')}
         ),
       ),
       aM = tB('$ZodPromise', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           (t._zod.parse = (t, n) =>
             Promise.resolve(t.value).then((t) => r.innerType._zod.run({ value: t, issues: [] }, n))));
       }),
       aV = tB('$ZodLazy', (t, r) => {
-        (nH.init(t, r),
+        (nq.init(t, r),
           ez(t._zod, 'innerType', () => (r._cachedInner || (r._cachedInner = r.getter()), r._cachedInner)),
           tj(t, 'pattern', (t) => t.innerType?._zod?.pattern),
           tj(t, 'propValues', (t) => t.innerType?._zod?.propValues),
@@ -4488,7 +4488,7 @@ ${r.join('\n')}
       }),
       aB = tB('$ZodCustom', (t, r) => {
         (n_.init(t, r),
-          nH.init(t, r),
+          nq.init(t, r),
           (t._zod.parse = (t, r) => t),
           (t._zod.check = (n) => {
             let i = n.value,
@@ -4561,7 +4561,7 @@ ${r.join('\n')}
         iR,
         '$ZodDate',
         0,
-        iq,
+        iH,
         '$ZodDefault',
         0,
         ax,
@@ -4711,7 +4711,7 @@ ${r.join('\n')}
         aa,
         '$ZodType',
         0,
-        nH,
+        nq,
         '$ZodULID',
         0,
         is,
@@ -4732,7 +4732,7 @@ ${r.join('\n')}
         iW,
         '$ZodVoid',
         0,
-        iH,
+        iq,
         '$ZodXID',
         0,
         iu,
@@ -4855,7 +4855,7 @@ ${r.join('\n')}
           iR,
           '$ZodDate',
           0,
-          iq,
+          iH,
           '$ZodDefault',
           0,
           ax,
@@ -5005,7 +5005,7 @@ ${r.join('\n')}
           aa,
           '$ZodType',
           0,
-          nH,
+          nq,
           '$ZodULID',
           0,
           is,
@@ -5026,7 +5026,7 @@ ${r.join('\n')}
           iW,
           '$ZodVoid',
           0,
-          iH,
+          iq,
           '$ZodXID',
           0,
           iu,
@@ -5111,13 +5111,13 @@ ${r.join('\n')}
     function aK(t) {
       return null !== t && 'object' == typeof t;
     }
-    function aH(t) {
+    function aq(t) {
       return t.map((t) => (t.path ? { ...t, path: t.path.slice() } : { ...t }));
     }
-    let aq = new WeakMap();
+    let aH = new WeakMap();
     function aX(t, r, n) {
       var i, a;
-      let o = aq.get(t);
+      let o = aH.get(t);
       if (void 0 !== o) return 2 * !!o;
       if (r.has(t)) return 2;
       r.add(t);
@@ -5226,7 +5226,7 @@ ${r.join('\n')}
             }
           }
       }
-      return (r.delete(t), (i = t), 1 !== (a = s) && aq.set(i, 2 === a), a);
+      return (r.delete(t), (i = t), 1 !== (a = s) && aH.set(i, 2 === a), a);
     }
     function aY(t) {
       return 0 !== aX(t, new Set(), !0);
@@ -5286,7 +5286,7 @@ ${r.join('\n')}
                     return (
                       (l.value = v.value),
                       v.issues
-                        ? v.issues.length && l.issues.push(...aH(v.issues))
+                        ? v.issues.length && l.issues.push(...aq(v.issues))
                         : ((l.memo = !0),
                           m.backEdges ?? (m.backEdges = new WeakSet()),
                           m.backEdges.add(v.value)),
@@ -5298,8 +5298,8 @@ ${r.join('\n')}
                   a = void 0;
                   let $ = aQ.length > g ? aQ.pop() : void 0;
                   return h instanceof Promise
-                    ? h.then((t) => ($ && ($.issues = t.issues.length ? aH(t.issues) : aW), t))
-                    : ($ && ($.issues = h.issues.length ? aH(h.issues) : aW), h);
+                    ? h.then((t) => ($ && ($.issues = t.issues.length ? aq(t.issues) : aW), t))
+                    : ($ && ($.issues = h.issues.length ? aq(h.issues) : aW), h);
                 };
               ((t._zod.parse = u), t._zod.run === r && (t._zod.run = u));
             }));
@@ -12139,12 +12139,12 @@ ${d}
           })(t, r, n, i, K);
           break;
         case 'number':
-          let H;
+          let q;
           ((o = t),
             (s = n),
             (u = i),
             o.write(`if (typeof ${u} !== "number" || !Number.isFinite(${u})) return INVALID;`),
-            'number_format' === (H = s._zod.def).check && H.format && oS(o, { format: H.format }, u),
+            'number_format' === (q = s._zod.def).check && q.format && oS(o, { format: q.format }, u),
             (F = u));
           break;
         case 'boolean':
@@ -12515,14 +12515,14 @@ ${d}
           })(t, r, n, i);
           break;
         case 'nonoptional':
-          let q, X;
+          let H, X;
           ((w = t),
             (I = r),
             (k = n),
             (S = i),
-            (q = oA(w, I, k._zod.def.innerType, S)),
+            (H = oA(w, I, k._zod.def.innerType, S)),
             (X = oy(I)),
-            w.write(`const ${X} = ${q};`),
+            w.write(`const ${X} = ${H};`),
             w.write(`if (${X} === undefined) return INVALID;`),
             (F = X));
           break;
@@ -13224,10 +13224,10 @@ ${d}
     function oK(t, r) {
       return new t({ type: 'string', format: 'url', check: 'string_format', abort: !1, ...e9(r) });
     }
-    function oH(t, r) {
+    function oq(t, r) {
       return new t({ type: 'string', format: 'emoji', check: 'string_format', abort: !1, ...e9(r) });
     }
-    function oq(t, r) {
+    function oH(t, r) {
       return new t({ type: 'string', format: 'nanoid', check: 'string_format', abort: !1, ...e9(r) });
     }
     function oX(t, r) {
@@ -13446,10 +13446,10 @@ ${d}
     function sK(t) {
       return new nC({ check: 'string_format', format: 'uppercase', ...e9(t) });
     }
-    function sH(t, r) {
+    function sq(t, r) {
       return new nZ({ check: 'string_format', format: 'includes', ...e9(r), includes: t });
     }
-    function sq(t, r) {
+    function sH(t, r) {
       return new nL({ check: 'string_format', format: 'starts_with', ...e9(r), prefix: t });
     }
     function sX(t, r) {
@@ -13498,7 +13498,7 @@ ${d}
       return new t({ type: 'intersection', left: r, right: n });
     }
     function ur(t, r, n, i) {
-      let a = n instanceof nH,
+      let a = n instanceof nq,
         o = a ? i : n;
       return new t({ type: 'tuple', items: r, rest: a ? n : null, ...e9(o) });
     }
@@ -13934,7 +13934,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         oV,
         '_emoji',
         0,
-        oH,
+        oq,
         '_endsWith',
         0,
         sX,
@@ -13964,7 +13964,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         st,
         '_includes',
         0,
-        sH,
+        sq,
         '_int',
         0,
         sd,
@@ -14054,7 +14054,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         sP,
         '_nanoid',
         0,
-        oq,
+        oH,
         '_nativeEnum',
         0,
         us,
@@ -14129,7 +14129,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         s3,
         '_startsWith',
         0,
-        sq,
+        sH,
         '_string',
         0,
         oL,
@@ -14468,13 +14468,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       uK = (t, r) => {
         t.mime = t.mime ? t.mime.filter((t) => r.includes(t)) : [...r];
       },
-      uH = (t, r) => {
+      uq = (t, r) => {
         ((t.format = r), r.includes('int') && (t.isInt = !0));
       },
-      uq = (t, r) => uB(t, 'minimum', r.minimum),
+      uH = (t, r) => uB(t, 'minimum', r.minimum),
       uX = (t, r) => uJ(t, 'maximum', r.maximum),
       uY = (t) => (r, n) => {
-        uH(r, n.format);
+        uq(r, n.format);
         let [i, a] = t[n.format];
         (uB(r, 'minimum', i), uJ(r, 'maximum', a));
       },
@@ -14484,14 +14484,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         multiple_of: (t, r) => uG(t, r.value),
         number_format: uY(e8),
         bigint_format: uY(te),
-        min_length: uq,
+        min_length: uH,
         max_length: uX,
         length_equals: (t, r) => uF(t, r.length),
-        min_size: uq,
+        min_size: uH,
         max_size: uX,
         size_equals: (t, r) => uF(t, r.size),
         string_format: (t, r) => {
-          (uH(t, r.format),
+          (uq(t, r.format),
             r.pattern && uW(t, r.pattern),
             ('base64' === r.format || 'base64url' === r.format) && (t.contentEncoding = r.format),
             (r.local || -1 === r.precision) && (t.laxFormat = !0));
@@ -15112,7 +15112,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         aF,
         '$ZodDate',
         0,
-        iq,
+        iH,
         '$ZodDefault',
         0,
         ax,
@@ -15274,7 +15274,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         aa,
         '$ZodType',
         0,
-        nH,
+        nq,
         '$ZodULID',
         0,
         is,
@@ -15295,7 +15295,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         iW,
         '$ZodVoid',
         0,
-        iH,
+        iq,
         '$ZodXID',
         0,
         iu,
@@ -15476,7 +15476,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         oV,
         '_emoji',
         0,
-        oH,
+        oq,
         '_encode',
         0,
         rd,
@@ -15512,7 +15512,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         st,
         '_includes',
         0,
-        sH,
+        sq,
         '_int',
         0,
         sd,
@@ -15602,7 +15602,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         sP,
         '_nanoid',
         0,
-        oq,
+        oH,
         '_nativeEnum',
         0,
         us,
@@ -15701,7 +15701,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         s3,
         '_startsWith',
         0,
-        sq,
+        sH,
         '_string',
         0,
         oL,
@@ -16020,8 +16020,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       lW = tB('ZodError', lF, void 0, { Parent: Error });
     t.s(['ZodError', 0, lG, 'ZodRealError', 0, lW], 61259);
     let lK = t7(lW),
-      lH = t8(lW),
-      lq = rt(lW),
+      lq = t8(lW),
+      lH = rt(lW),
       lX = ri(lW),
       lY = rd(lW),
       lQ = rf(lW),
@@ -16053,7 +16053,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         lK,
         'parseAsync',
         0,
-        lH,
+        lq,
         'safeDecode',
         0,
         l6,
@@ -16068,7 +16068,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         l2,
         'safeParse',
         0,
-        lq,
+        lH,
         'safeParseAsync',
         0,
         lX,
@@ -16077,7 +16077,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     );
     let l7 = tB(
         'ZodType',
-        (t, r) => (tW.localeError || tK(a3()), nH.init(t, r), (t.def = r), (t.type = r.type), t),
+        (t, r) => (tW.localeError || tK(a3()), nq.init(t, r), (t.def = r), (t.type = r.type), t),
         {
           check(...t) {
             let r = this.def;
@@ -16189,10 +16189,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return lK(this, r, n, { callee: t });
           },
           parseAsync: async function t(r, n) {
-            return await lH(this, r, n, { callee: t });
+            return await lq(this, r, n, { callee: t });
           },
           safeParse(t, r) {
-            return lq(this, t, r);
+            return lH(this, t, r);
           },
           async safeParseAsync(t, r) {
             return lX(this, t, r);
@@ -16260,10 +16260,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
               return this.check(sG(...t));
             },
             includes(...t) {
-              return this.check(sH(...t));
+              return this.check(sq(...t));
             },
             startsWith(...t) {
-              return this.check(sq(...t));
+              return this.check(sH(...t));
             },
             endsWith(...t) {
               return this.check(sX(...t));
@@ -16320,7 +16320,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return this.check(sr(dQ, t));
           },
           emoji(t) {
-            return this.check(oH(dy, t));
+            return this.check(oq(dy, t));
           },
           guid(t) {
             return this.check(oB(dl, t));
@@ -16338,7 +16338,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return this.check(oW(dc, t));
           },
           nanoid(t) {
-            return this.check(oq(db, t));
+            return this.check(oH(db, t));
           },
           cuid(t) {
             return this.check(oX(dw, t));
@@ -16442,19 +16442,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       return oK(dg, t);
     }
     function d$(t) {
-      return oK(dg, { protocol: rX, hostname: rq, ...lV.normalizeParams(t) });
+      return oK(dg, { protocol: rX, hostname: rH, ...lV.normalizeParams(t) });
     }
     let dy = tB('ZodEmoji', (t, r) => {
       (ir.init(t, r), dt.init(t, r));
     });
     function d_(t) {
-      return oH(dy, t);
+      return oq(dy, t);
     }
     let db = tB('ZodNanoID', (t, r) => {
       (ii.init(t, r), dt.init(t, r));
     });
     function dx(t) {
-      return oq(db, t);
+      return oH(db, t);
     }
     let dw = tB('ZodCUID', (t, r) => {
       (ia.init(t, r), dt.init(t, r));
@@ -16534,11 +16534,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     function dK(t) {
       return o8(dW, t);
     }
-    let dH = tB('ZodCreditCard', (t, r) => {
+    let dq = tB('ZodCreditCard', (t, r) => {
       (iD.init(t, r), dt.init(t, r));
     });
-    function dq(t) {
-      return se(dH, t);
+    function dH(t) {
+      return se(dq, t);
     }
     let dX = tB('ZodIBAN', (t, r) => {
       (iU.init(t, r), dt.init(t, r));
@@ -16559,7 +16559,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       return uE(d4, t, r, n);
     }
     function d6(t) {
-      return uE(d4, 'hostname', rH, t);
+      return uE(d4, 'hostname', rq, t);
     }
     function d2(t) {
       return uE(d4, 'hex', ns, t);
@@ -16771,7 +16771,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       return sS(cx, t);
     }
     let cI = tB('ZodVoid', (t, r) => {
-      (iH.init(t, r), l7.init(t, r), (t._zod.processJSONSchema = (r, n, i) => lt(t, r, n, i)));
+      (iq.init(t, r), l7.init(t, r), (t._zod.processJSONSchema = (r, n, i) => lt(t, r, n, i)));
     });
     function ck(t) {
       return sO(cI, t);
@@ -16779,7 +16779,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     let cS = tB(
       'ZodDate',
       (t, r) => {
-        (iq.init(t, r),
+        (iH.init(t, r),
           l7.init(t, r),
           (t._zod.processJSONSchema = (r, n, i) => la(t, r, n, i)),
           (t.min = (r, n) => t.check(sU(r, n))),
@@ -16946,7 +16946,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       },
     );
     function cJ(t, r, n) {
-      let i = r instanceof nH,
+      let i = r instanceof nq,
         a = i ? n : r;
       return new cB({ type: 'tuple', items: t, rest: i ? r : null, ...lV.normalizeParams(a) });
     }
@@ -16971,7 +16971,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     function cK(t, r, n) {
       return new cF({ type: 'record', keyType: t, valueType: r, mode: 'loose', ...lV.normalizeParams(n) });
     }
-    let cH = tB('ZodMap', (t, r) => {
+    let cq = tB('ZodMap', (t, r) => {
       (l3(),
         ad.init(t, r),
         l7.init(t, r),
@@ -16983,8 +16983,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         (t.max = (...r) => t.check(sL(...r))),
         (t.size = (...r) => t.check(sV(...r))));
     });
-    function cq(t, r, n) {
-      return new cH({ type: 'map', keyType: t, valueType: r, ...lV.normalizeParams(n) });
+    function cH(t, r, n) {
+      return new cq({ type: 'map', keyType: t, valueType: r, ...lV.normalizeParams(n) });
     }
     let cX = tB('ZodSet', (t, r) => {
       (l3(),
@@ -17353,7 +17353,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         fy,
         'ZodCreditCard',
         0,
-        dH,
+        dq,
         'ZodCustom',
         0,
         fz,
@@ -17437,7 +17437,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         dT,
         'ZodMap',
         0,
-        cH,
+        cq,
         'ZodNaN',
         0,
         fv,
@@ -17584,7 +17584,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         f_,
         'creditCard',
         0,
-        dq,
+        dH,
         'cuid',
         0,
         dI,
@@ -17704,7 +17704,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         dj,
         'map',
         0,
-        cq,
+        cH,
         'meta',
         0,
         uO,
@@ -17859,7 +17859,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           sU,
           'includes',
           0,
-          sH,
+          sq,
           'length',
           0,
           sF,
@@ -17925,7 +17925,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           s3,
           'startsWith',
           0,
-          sq,
+          sH,
           'toLowerCase',
           0,
           s2,
@@ -17963,7 +17963,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           lK,
           'parseAsync',
           0,
-          lH,
+          lq,
           'safeDecode',
           0,
           l6,
@@ -17978,7 +17978,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           l2,
           'safeParse',
           0,
-          lq,
+          lH,
           'safeParseAsync',
           0,
           lX,
@@ -18046,16 +18046,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     function fK(t) {
       return si(dr, t);
     }
-    function fH(t) {
+    function fq(t) {
       return sa(dn, t);
     }
-    function fq(t) {
+    function fH(t) {
       return so(di, t);
     }
     function fX(t) {
       return ss(da, t);
     }
-    (t.s(['date', 0, fH, 'datetime', 0, fK, 'duration', 0, fX, 'time', 0, fq], 76053),
+    (t.s(['date', 0, fq, 'datetime', 0, fK, 'duration', 0, fX, 'time', 0, fH], 76053),
       t.i(76053),
       t.s(
         [
@@ -18073,7 +18073,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           di,
           'date',
           0,
-          fH,
+          fq,
           'datetime',
           0,
           fK,
@@ -18082,7 +18082,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           fX,
           'time',
           0,
-          fq,
+          fH,
         ],
         37031,
       ));
@@ -18838,7 +18838,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         om,
         'ZodCreditCard',
         0,
-        dH,
+        dq,
         'ZodCustom',
         0,
         fz,
@@ -18931,7 +18931,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         dT,
         'ZodMap',
         0,
-        cH,
+        cq,
         'ZodNaN',
         0,
         fv,
@@ -19096,7 +19096,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         lL,
         'creditCard',
         0,
-        dq,
+        dH,
         'cuid',
         0,
         dI,
@@ -19244,7 +19244,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         dY,
         'includes',
         0,
-        sH,
+        sq,
         'input',
         0,
         function (t) {
@@ -19328,7 +19328,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         dj,
         'map',
         0,
-        cq,
+        cH,
         'maxLength',
         0,
         sB,
@@ -19411,7 +19411,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         lK,
         'parseAsync',
         0,
-        lH,
+        lq,
         'partialRecord',
         0,
         cW,
@@ -19470,7 +19470,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         l2,
         'safeParse',
         0,
-        lq,
+        lH,
         'safeParseAsync',
         0,
         lX,
@@ -19488,7 +19488,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         s3,
         'startsWith',
         0,
-        sq,
+        sH,
         'strictObject',
         0,
         cz,
@@ -19987,56 +19987,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         throw t;
       }
     }
-    async function mw(t, r, n, i = {}) {
-      let a = await (t.fetch ?? fetch)(r, {
+    let mw = new Set(['type', 'title', 'detail', 'status', 'instance']);
+    async function mI(t, r, n, i = {}) {
+      let a = await t.fetch(r, {
         ...i,
-        headers: { authorization: `Bearer ${n}`, 'content-type': 'application/json', ...i.headers },
+        headers: { authorization: `Bearer ${n}`, 'content-type': 'application/json' },
       });
       if (204 === a.status) return;
       let o = await a.json().catch(() => ({}));
       if (!a.ok) {
-        let { type: t, title: r, detail: n, status: i, instance: s, ...u } = o,
-          l = 'string' == typeof t ? (t.split('/').pop() ?? 'error') : 'error';
-        throw new mb(a.status, l, String(n ?? r ?? 'Request failed'), u);
+        let { type: t, title: r, detail: n } = o,
+          i = Object.fromEntries(Object.entries(o).filter(([t]) => !mw.has(t))),
+          s = 'string' == typeof t ? t.slice(t.lastIndexOf('/') + 1) : 'error';
+        throw new mb(a.status, s, 'string' == typeof n ? n : 'string' == typeof r ? r : 'Request failed', i);
       }
       return o;
     }
-    async function mI(t, r) {
+    async function mk(t, r) {
       let n = await mx(t, r);
-      return mw(t, `${t.controlPlaneUrl.replace(/\/+$/, '')}/v1/me/mailboxes`, n);
+      return mI(t, `${t.controlPlaneUrl.replace(/\/+$/, '')}/v1/me/mailboxes`, n);
     }
-    async function mk(t, r, n, i) {
+    async function mS(t, r, n, i) {
       let a = await mx(t, r),
         o = new URLSearchParams({ localPart: n, domain: i });
-      return mw(
+      return mI(
         t,
         `${t.controlPlaneUrl.replace(/\/+$/, '')}/v1/me/mailboxes/availability?${o.toString()}`,
         a,
       );
     }
-    async function mS(t, r, n) {
-      let i = await mx(t, r),
-        a = await t.sessions.get(r);
-      if (!a) throw new mb(401, 'sign-in-required', 'Sign-in required');
-      let o = await mw(t, `${t.controlPlaneUrl.replace(/\/+$/, '')}/v1/me/mailboxes`, i),
-        s = await mw(t, `${t.controlPlaneUrl.replace(/\/+$/, '')}/v1/me/mailboxes`, i, {
+    async function mO(t, r, n, i) {
+      let a = await mx(t, r);
+      return mI(
+        t,
+        `${t.controlPlaneUrl.replace(/\/+$/, '')}/v1/me/mailboxes/${encodeURIComponent(n)}/aliases`,
+        a,
+        { method: 'PUT', body: JSON.stringify({ aliases: i }) },
+      );
+    }
+    async function mN(t, r, n) {
+      let i = await t.sessions.get(r);
+      if (!i) throw new mb(401, 'sign-in-required', 'Sign-in required');
+      let a = await mx(t, r),
+        o = await mI(t, `${t.controlPlaneUrl.replace(/\/+$/, '')}/v1/me/mailboxes`, a),
+        s = await mI(t, `${t.controlPlaneUrl.replace(/\/+$/, '')}/v1/me/mailboxes`, a, {
           method: 'POST',
           body: JSON.stringify(n),
         });
       return (
         0 === o.length &&
-          (await mw(
+          (await mI(
             t,
-            `${t.accountsUrl.replace(/\/+$/, '')}/v1/admin/users/${encodeURIComponent(a.subject)}/mail-address`,
+            `${t.accountsUrl.replace(/\/+$/, '')}/v1/admin/users/${encodeURIComponent(i.subject)}/mail-address`,
             await t.serviceToken(),
             { method: 'PUT', body: JSON.stringify({ address: s.address }) },
           )),
         s
       );
     }
-    var mO = t.i(41612),
+    let mE = { name: 'create:ip', points: 10, windowSeconds: 86400 },
+      mP = { name: 'create:session', points: 3, windowSeconds: 86400 };
+    async function mA(t, r, n) {
+      let i = `nexus-account-center:limit:${r.name}:${n}`,
+        a = await t.incr(i);
+      return (1 === a && (await t.expire(i, r.windowSeconds)), a <= r.points);
+    }
+    var mD = t.i(41612),
       mn = mn;
-    let mN = mn.object({
+    let mz = mn.object({
         PUBLIC_URL: mn.url(),
         ACCOUNTS_ISSUER: mn.url(),
         OIDC_CLIENT_ID: mn.string().min(1).default('nexus-account-center'),
@@ -20060,33 +20078,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           .refine((t) => 32 === Buffer.from(t, 'base64').length, 'must be 32 bytes, base64 encoded'),
         SESSION_TTL_DAYS: mn.coerce.number().int().min(1).max(90).default(14),
       }),
-      mE = null,
-      mP = ['urn:nexus:control-plane', 'urn:nexus:accounts'],
-      mA = null;
-    function mD() {
+      mU = null,
+      mT = ['urn:nexus:control-plane', 'urn:nexus:accounts'],
+      mj = null;
+    function mR() {
       var t;
       let r, n;
-      if (mA) return mA;
+      if (mj) return mj;
       let i = (function (t = process.env) {
-          return (mE ??= mN.parse(t));
+          return (mU ??= mz.parse(t));
         })(),
         a = Buffer.from(i.SESSION_KEY, 'base64'),
-        o = new ml(new mO.Redis(i.VALKEY_URL, { maxRetriesPerRequest: 3 }), a, 86400 * i.SESSION_TTL_DAYS),
-        s = new ms(i.ACCOUNTS_ISSUER, i.OIDC_CLIENT_ID);
-      return (mA = {
+        o = new mD.Redis(i.VALKEY_URL, { maxRetriesPerRequest: 3 }),
+        s = new ml(o, a, 86400 * i.SESSION_TTL_DAYS),
+        u = new ms(i.ACCOUNTS_ISSUER, i.OIDC_CLIENT_ID);
+      return (mj = {
         auth: {
-          oidc: s,
-          sessions: o,
+          oidc: u,
+          sessions: s,
           key: a,
           publicUrl: i.PUBLIC_URL,
-          resources: mP,
+          resources: mT,
           scope: 'openid email profile offline_access mailboxes account',
         },
         mailboxes: {
-          sessions: o,
-          oidc: s,
+          sessions: s,
+          oidc: u,
           controlPlaneUrl: i.CONTROL_PLANE_URL,
           accountsUrl: i.ACCOUNTS_URL,
+          fetch: globalThis.fetch,
           serviceToken:
             ((t = {
               issuer: i.ACCOUNTS_ISSUER,
@@ -20123,15 +20143,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         publicOrigin: new URL(i.PUBLIC_URL).origin,
         webmailUrl: i.WEBMAIL_URL,
         domains: i.MAIL_DOMAINS,
+        counters: o,
       });
     }
-    let mz = {
+    let mC = {
         async login(t) {
-          let r = await mv(mD().auth, new URL(t.url).searchParams.get('returnTo'));
+          let r = await mv(mR().auth, new URL(t.url).searchParams.get('returnTo'));
           return my(r.location, [mf(r.cookie)]);
         },
         async callback(t) {
-          let { auth: r } = mD(),
+          let { auth: r } = mR(),
             n = r.publicUrl.replace(/\/+$/, '');
           try {
             let { sessionId: i, returnTo: a } = await mg(r, new URL(t.url), mm(t.headers.get('cookie'), mc));
@@ -20142,7 +20163,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           }
         },
         async signOut(t) {
-          let { auth: r, publicOrigin: n } = mD();
+          let { auth: r, publicOrigin: n } = mR();
           if (m$(t, n)) return new Response(null, { status: 403 });
           let i = await mh(r, mm(t.headers.get('cookie'), md));
           return Response.json(
@@ -20151,7 +20172,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           );
         },
         async me(t) {
-          let r = await mD().auth.sessions.get(mm(t.headers.get('cookie'), md));
+          let r = await mR().auth.sessions.get(mm(t.headers.get('cookie'), md));
           return r
             ? Response.json(
                 { signedIn: !0, subject: r.subject, email: r.email, name: r.name },
@@ -20160,67 +20181,83 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             : Response.json({ signedIn: !1 }, { status: 401, headers: { 'cache-control': 'no-store' } });
         },
       },
-      mU = mz.login,
-      mT = mz.callback,
-      mj = mz.signOut,
-      mR = mz.me,
-      mC = mn.object({
+      mZ = mC.login,
+      mL = mC.callback,
+      mM = mC.signOut,
+      mV = mC.me,
+      mB = mn.object({
         localPart: mn.string().trim().min(1).max(64),
         domain: mn.string().trim().min(3).max(253),
         displayName: mn.string().trim().min(1).max(200).optional(),
       });
-    function mZ(t, r, n, i = {}) {
+    function mJ(t, r, n, i = {}) {
       return Response.json(
         { type: `https://docs.danaco-nexus.pl/problems/${r}`, title: n, status: t, ...i },
         { status: t, headers: { 'content-type': 'application/problem+json', 'cache-control': 'no-store' } },
       );
     }
-    async function mL(t) {
+    async function mF(t) {
       try {
         return Response.json(await t(), { headers: { 'cache-control': 'no-store' } });
       } catch (t) {
-        if (t instanceof mb) return mZ(t.status, t.code, t.message, t.details);
+        if (t instanceof mb) return mJ(t.status, t.code, t.message, t.details);
         throw t;
       }
     }
-    let mM = (t) => mm(t.headers.get('cookie'), md);
-    async function mV(t) {
-      let { mailboxes: r, publicOrigin: n } = mD();
-      if (m$(t, n)) return mZ(403, 'cross-site', 'Cross-site request refused');
-      let i = mC.safeParse(await t.json().catch(() => null));
-      return i.success
-        ? mL(() => mS(r, mM(t), i.data))
-        : mZ(400, 'invalid-request', 'Enter a name and a domain');
+    let mG = (t) => mm(t.headers.get('cookie'), md),
+      mW = mn.object({ aliases: mn.array(mn.string().trim().min(1).max(320)).max(50) });
+    async function mK(t, r) {
+      let { mailboxes: n, publicOrigin: i } = mR();
+      if (m$(t, i)) return mJ(403, 'cross-site', 'Cross-site request refused');
+      let a = mW.safeParse(await t.json().catch(() => null));
+      return a.success
+        ? mF(() => mO(n, mG(t), r, a.data.aliases))
+        : mJ(400, 'invalid-request', 'Enter the aliases');
+    }
+    async function mq(t) {
+      let r,
+        { mailboxes: n, publicOrigin: i, counters: a } = mR();
+      if (m$(t, i)) return mJ(403, 'cross-site', 'Cross-site request refused');
+      let o = mB.safeParse(await t.json().catch(() => null));
+      if (!o.success) return mJ(400, 'invalid-request', 'Enter a name and a domain');
+      let s = ((r = t.headers.get('x-forwarded-for')), r?.split(',').pop()?.trim() || 'unknown'),
+        u = mG(t) ?? 'anonymous';
+      return (await mA(a, mE, s)) && (await mA(a, mP, u))
+        ? mF(() => mN(n, mG(t), o.data))
+        : mJ(429, 'rate-limited', 'Too many new mailboxes. Try again tomorrow.');
     }
     t.s(
       [
+        'aliases',
+        0,
+        mK,
         'availability',
         0,
         function (t) {
           let r = new URL(t.url).searchParams;
-          return mL(() => mk(mD().mailboxes, mM(t), r.get('localPart') ?? '', r.get('domain') ?? ''));
+          return mF(() => mS(mR().mailboxes, mG(t), r.get('localPart') ?? '', r.get('domain') ?? ''));
         },
         'callback',
         0,
-        mT,
+        mL,
         'create',
         0,
-        mV,
+        mq,
         'login',
         0,
-        mU,
+        mZ,
         'mailboxes',
         0,
         function (t) {
-          let { mailboxes: r, domains: n, webmailUrl: i } = mD();
-          return mL(async () => ({ mailboxes: await mI(r, mM(t)), domains: n, webmailUrl: i }));
+          let { mailboxes: r, domains: n, webmailUrl: i } = mR();
+          return mF(async () => ({ mailboxes: await mk(r, mG(t)), domains: n, webmailUrl: i }));
         },
         'me',
         0,
-        mR,
+        mV,
         'signOut',
         0,
-        mj,
+        mM,
       ],
       79399,
     );
@@ -21979,14 +22016,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         (super(), (this.bubble = t), (this.result = r));
       }
     }
-    let H = (t, r) => {
+    let q = (t, r) => {
         ('object' == typeof r && null !== r && r instanceof K && r.bubble
           ? t.setAttribute('next.bubble', !0)
           : (r && (t.recordException(r), t.setAttribute('error.type', r.name)),
             t.setStatus({ code: F.ERROR, message: null == r ? void 0 : r.message })),
           t.end());
       },
-      q = new Map(),
+      H = new Map(),
       X = r.createContextKey('next.rootSpanId'),
       Y = 0,
       Q = {
@@ -22056,7 +22093,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             let p = f ? V.active() : this.getSpanContext(c);
             p || (p = (null == V ? void 0 : V.active()) ?? W);
             let v = p.getValue(X),
-              g = 'number' != typeof v || !q.has(v),
+              g = 'number' != typeof v || !H.has(v),
               h = Y++;
             return (
               (l.attributes = {
@@ -22079,20 +22116,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                     a = () => {
                       !i &&
                         ((i = !0),
-                        q.delete(h),
+                        H.delete(h),
                         n &&
                           performance.measure(
                             `${L}:next-${(r.split('.').pop() || '').replace(/[A-Z]/g, (t) => '-' + t.toLowerCase())}`,
                             { start: n, end: performance.now() },
                           ));
                     };
-                  if ((g && q.set(h, new Map(Object.entries(l.attributes ?? {}))), u.length > 1))
+                  if ((g && H.set(h, new Map(Object.entries(l.attributes ?? {}))), u.length > 1))
                     try {
                       return u(t, (r) => {
-                        r ? H(t, r) : t.end();
+                        r ? q(t, r) : t.end();
                       });
                     } catch (r) {
-                      throw (H(t, r), r);
+                      throw (q(t, r), r);
                     } finally {
                       a();
                     }
@@ -22102,12 +22139,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
                       return r
                         .then((r) => (t.end(), r))
                         .catch((r) => {
-                          throw (H(t, r), r);
+                          throw (q(t, r), r);
                         })
                         .finally(a);
                     return (t.end(), a(), r);
                   } catch (r) {
-                    throw (H(t, r), a(), r);
+                    throw (q(t, r), a(), r);
                   }
                 }),
               )
@@ -22185,11 +22222,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           }
           getRootSpanAttributes() {
             let t = V.active().getValue(X);
-            return q.get(t);
+            return H.get(t);
           }
           setRootSpanAttribute(t, r) {
             let n = V.active().getValue(X),
-              i = q.get(n);
+              i = H.get(n);
             i && !i.has(t) && i.set(t, r);
           }
           withSpan(t, r) {
@@ -22687,7 +22724,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     function eK(t) {
       return 47 === t.charCodeAt(t.length - 1) && t.length > 1 ? t.slice(0, -1) : t;
     }
-    function eH(t) {
+    function eq(t) {
       let r = t.indexOf('#'),
         n = t.indexOf('?'),
         i = n > -1 && (r < 0 || n < r);
@@ -22699,19 +22736,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           }
         : { pathname: t, query: '', hash: '' };
     }
-    function eq(t, r) {
+    function eH(t, r) {
       if (!t.startsWith('/') || !r) return t;
-      let { pathname: n, query: i, hash: a } = eH(t);
+      let { pathname: n, query: i, hash: a } = eq(t);
       return `${r}${n}${i}${a}`;
     }
     function eX(t, r) {
       if (!t.startsWith('/') || !r) return t;
-      let { pathname: n, query: i, hash: a } = eH(t);
+      let { pathname: n, query: i, hash: a } = eq(t);
       return `${n}${r}${i}${a}`;
     }
     function eY(t, r) {
       if ('string' != typeof t) return !1;
-      let { pathname: n } = eH(t);
+      let { pathname: n } = eq(t);
       return n === r || n.startsWith(r + '/');
     }
     (t.s(
@@ -22857,7 +22894,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           (r = (function (t, r, n, i) {
             if (!r || r === n) return t;
             let a = t.toLowerCase();
-            return !i && (eY(a, '/api') || eY(a, `/${r.toLowerCase()}`)) ? t : eq(t, `/${r}`);
+            return !i && (eY(a, '/api') || eY(a, `/${r.toLowerCase()}`)) ? t : eH(t, `/${r}`);
           })(
             (t = {
               basePath: this[e6].basePath,
@@ -22873,8 +22910,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           )),
           (t.buildId || !t.trailingSlash) && (r = eK(r)),
           t.buildId &&
-            (r = eX(eq(r, `/_next/data/${t.buildId}`), '/' === t.pathname ? 'index.json' : '.json')),
-          (r = eq(r, t.basePath)),
+            (r = eX(eH(r, `/_next/data/${t.buildId}`), '/' === t.pathname ? 'index.json' : '.json')),
+          (r = eH(r, t.basePath)),
           !t.buildId && t.trailingSlash ? (r.endsWith('/') ? r : eX(r, '/')) : eK(r)
         );
       }

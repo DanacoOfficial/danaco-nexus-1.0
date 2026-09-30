@@ -5,9 +5,9 @@ globalThis.__BUILD_MANIFEST = {
   devFiles: [],
   polyfillFiles: ['static/chunks/0cz1d0mv5g_q7.js'],
   lowPriorityFiles: [
-    'static/GJ0MukiTxGsnfvUSs9vhY/_buildManifest.js',
-    'static/GJ0MukiTxGsnfvUSs9vhY/_ssgManifest.js',
-    'static/GJ0MukiTxGsnfvUSs9vhY/_clientMiddlewareManifest.js',
+    'static/oAhtIcrFW-NnG33fwcm6S/_buildManifest.js',
+    'static/oAhtIcrFW-NnG33fwcm6S/_ssgManifest.js',
+    'static/oAhtIcrFW-NnG33fwcm6S/_clientMiddlewareManifest.js',
   ],
   rootMainFiles: [
     'static/chunks/321lvfd0aa44v.js',
