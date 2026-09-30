@@ -24,7 +24,9 @@ test('opens a mailbox shared by another user', async ({ browser }) => {
   await dialog.getByLabel('Do', { exact: true }).fill(owner.email);
   await dialog.getByLabel('Temat').fill(subject);
   await dialog.getByRole('button', { name: 'Wyślij', exact: true }).click();
-  await expect(ownerPage.getByRole('option', { name: new RegExp(subject) }).first()).toBeVisible({ timeout: 45_000 });
+  await expect(ownerPage.getByRole('option', { name: new RegExp(subject) }).first()).toBeVisible({
+    timeout: 45_000,
+  });
 
   const shared = await ownerPage.evaluate(async (delegateEmail) => {
     const headers = { 'x-requested-with': 'nexus', 'content-type': 'application/json' };
@@ -41,17 +43,25 @@ test('opens a mailbox shared by another user', async ({ browser }) => {
           body: JSON.stringify({ using: ['urn:ietf:params:jmap:core', ...using], methodCalls }),
         })
       ).json()) as { methodResponses: [string, Record<string, unknown>, string][] };
-    const found = await call(['urn:ietf:params:jmap:principals'], [
-      ['Principal/query', { accountId, filter: { email: delegateEmail } }, 'q'],
-    ]);
+    const found = await call(
+      ['urn:ietf:params:jmap:principals'],
+      [['Principal/query', { accountId, filter: { email: delegateEmail } }, 'q']],
+    );
     const principalId = (found.methodResponses[0]![1]['ids'] as string[])[0];
     const boxes = await call(['urn:ietf:params:jmap:mail'], [['Mailbox/get', { accountId, ids: null }, 'm']]);
     const inbox = (boxes.methodResponses[0]![1]['list'] as { id: string; role: string | null }[]).find(
       (mailbox) => mailbox.role === 'inbox',
     )!.id;
-    return call(['urn:ietf:params:jmap:mail', 'urn:ietf:params:jmap:mail:share'], [
-      ['Mailbox/set', { accountId, update: { [inbox]: { [`shareWith/${principalId}`]: { mayReadItems: true } } } }, 's'],
-    ]);
+    return call(
+      ['urn:ietf:params:jmap:mail', 'urn:ietf:params:jmap:mail:share'],
+      [
+        [
+          'Mailbox/set',
+          { accountId, update: { [inbox]: { [`shareWith/${principalId}`]: { mayReadItems: true } } } },
+          's',
+        ],
+      ],
+    );
   }, delegate.email);
   expect(JSON.stringify(shared)).toContain('"updated"');
 
@@ -65,5 +75,7 @@ test('opens a mailbox shared by another user', async ({ browser }) => {
 
   const picker = delegatePage.getByRole('combobox', { name: 'Konto' });
   await picker.selectOption({ label: `${owner.email} (udostępniona)` });
-  await expect(delegatePage.getByRole('option', { name: new RegExp(subject) }).first()).toBeVisible({ timeout: 30_000 });
+  await expect(delegatePage.getByRole('option', { name: new RegExp(subject) }).first()).toBeVisible({
+    timeout: 30_000,
+  });
 });

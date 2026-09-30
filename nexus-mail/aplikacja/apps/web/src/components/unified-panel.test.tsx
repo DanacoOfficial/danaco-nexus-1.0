@@ -8,7 +8,12 @@ const t = messages('pl');
 const entry = (accountId: string, id: string, subject: string | null) => ({
   accountId,
   account: `${accountId}@example.com`,
-  email: { id, subject, receivedAt: '2026-09-30T08:00:00Z', from: [{ name: 'Anna', email: 'anna@example.com' }] } as never,
+  email: {
+    id,
+    subject,
+    receivedAt: '2026-09-30T08:00:00Z',
+    from: [{ name: 'Anna', email: 'anna@example.com' }],
+  } as never,
 });
 
 afterEach(cleanup);
@@ -20,7 +25,12 @@ describe('UnifiedPanel', () => {
     render(
       <UnifiedPanel
         t={t}
-        load={() => Promise.resolve({ entries: [entry('a', '1', 'Plan'), entry('b', '2', null)], failed: ['c@example.com'] })}
+        load={() =>
+          Promise.resolve({
+            entries: [entry('a', '1', 'Plan'), entry('b', '2', null)],
+            failed: ['c@example.com'],
+          })
+        }
         onOpenAccount={onOpen}
         onClose={onClose}
       />,
@@ -36,10 +46,24 @@ describe('UnifiedPanel', () => {
   });
 
   it('shows an empty list and a load failure', async () => {
-    const view = render(<UnifiedPanel t={t} load={() => Promise.resolve({ entries: [], failed: [] })} onOpenAccount={vi.fn()} onClose={vi.fn()} />);
+    const view = render(
+      <UnifiedPanel
+        t={t}
+        load={() => Promise.resolve({ entries: [], failed: [] })}
+        onOpenAccount={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
     expect(await screen.findByText(t.empty)).toBeTruthy();
     view.unmount();
-    render(<UnifiedPanel t={t} load={() => Promise.reject(new Error('x'))} onOpenAccount={vi.fn()} onClose={vi.fn()} />);
+    render(
+      <UnifiedPanel
+        t={t}
+        load={() => Promise.reject(new Error('x'))}
+        onOpenAccount={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
     expect((await screen.findByRole('alert')).textContent).toBe(t.error);
   });
 });

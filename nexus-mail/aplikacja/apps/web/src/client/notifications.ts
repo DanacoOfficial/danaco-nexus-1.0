@@ -38,7 +38,10 @@ export async function enableNotifications(
   const endpoint = subscription.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
   const { id } = await api.register(deviceClientId, endpoint);
   browser.onMessage((data) => {
-    const message = data as { type?: string; change?: { pushSubscriptionId?: string; verificationCode?: string } };
+    const message = data as {
+      type?: string;
+      change?: { pushSubscriptionId?: string; verificationCode?: string };
+    };
     if (message.type === 'nexus-push-verification' && message.change?.pushSubscriptionId === id) {
       void api.verify(id, message.change.verificationCode ?? '');
     }
@@ -48,7 +51,8 @@ export async function enableNotifications(
 
 /** The real browser, or null where the Push API is missing. */
 export function browserPush(): BrowserPush | null {
-  if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('Notification' in window)) return null;
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator) || !('Notification' in window))
+    return null;
   return {
     requestPermission: () => Notification.requestPermission(),
     register: (script) => navigator.serviceWorker.register(script),

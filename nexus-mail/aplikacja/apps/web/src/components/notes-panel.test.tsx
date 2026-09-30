@@ -57,7 +57,10 @@ describe('NotesPanel', () => {
   });
 
   it('reports no notes, load and save failures', async () => {
-    const empty = notesApi({ list: vi.fn(() => Promise.resolve([])), save: vi.fn(() => Promise.reject(new Error('quota'))) });
+    const empty = notesApi({
+      list: vi.fn(() => Promise.resolve([])),
+      save: vi.fn(() => Promise.reject(new Error('quota'))),
+    });
     const view = render(<NotesPanel t={t} api={empty} onClose={vi.fn()} />);
     expect(await screen.findByText(t.noNotes)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(t.noteText), { target: { value: 'x' } });
@@ -65,7 +68,13 @@ describe('NotesPanel', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(t.saveFailed);
     view.unmount();
 
-    render(<NotesPanel t={t} api={notesApi({ list: vi.fn(() => Promise.reject(new Error('down'))) })} onClose={vi.fn()} />);
+    render(
+      <NotesPanel
+        t={t}
+        api={notesApi({ list: vi.fn(() => Promise.reject(new Error('down'))) })}
+        onClose={vi.fn()}
+      />,
+    );
     expect((await screen.findByRole('alert')).textContent).toBe(t.error);
   });
 });

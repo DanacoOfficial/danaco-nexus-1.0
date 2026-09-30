@@ -34,7 +34,16 @@ vi.mock('@nexus-mail/jmap-client', async (original) => ({
     readonly mailboxes = () => Promise.resolve({ list: [{ id: 'in', role: 'inbox' }] });
     readonly page = () =>
       Promise.resolve({
-        emails: { list: [{ id: `m-${this.accountId}`, receivedAt: '2026-09-30T08:00:00Z', subject: `Poczta ${this.accountId}`, from: null }] },
+        emails: {
+          list: [
+            {
+              id: `m-${this.accountId}`,
+              receivedAt: '2026-09-30T08:00:00Z',
+              subject: `Poczta ${this.accountId}`,
+              from: null,
+            },
+          ],
+        },
       });
     constructor(
       _client: unknown,
@@ -402,12 +411,17 @@ describe('mail notifications', () => {
   it('offers to turn notifications on and renews them once allowed', async () => {
     hoisted.push = {};
     vi.stubGlobal('Notification', { permission: 'default' });
-    hoisted.enable.mockResolvedValueOnce('denied').mockRejectedValueOnce(new Error('x')).mockResolvedValue('enabled');
+    hoisted.enable
+      .mockResolvedValueOnce('denied')
+      .mockRejectedValueOnce(new Error('x'))
+      .mockResolvedValue('enabled');
     const view = render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
     const button = await screen.findByRole('button', { name: t.enableNotifications });
     fireEvent.click(button);
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: t.enableNotifications }).getAttribute('title')).toBe(t.notificationsDenied);
+      expect(screen.getByRole('button', { name: t.enableNotifications }).getAttribute('title')).toBe(
+        t.notificationsDenied,
+      );
     });
     fireEvent.click(screen.getByRole('button', { name: t.enableNotifications }));
     fireEvent.click(screen.getByRole('button', { name: t.enableNotifications }));

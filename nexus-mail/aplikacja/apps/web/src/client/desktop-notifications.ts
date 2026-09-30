@@ -10,7 +10,9 @@ export type DesktopNotify = (title: string, body: string) => void;
  * unavailable: the open window already receives JMAP push, so new mail becomes a native
  * notification through the notification plugin. Returns null in an ordinary browser.
  */
-export function desktopNotifier(host: { __TAURI_INTERNALS__?: TauriInternals } | undefined): DesktopNotify | null {
+export function desktopNotifier(
+  host: { __TAURI_INTERNALS__?: TauriInternals } | undefined,
+): DesktopNotify | null {
   const bridge = host?.__TAURI_INTERNALS__;
   if (!bridge) return null;
   return (title, body) => {

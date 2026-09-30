@@ -53,7 +53,10 @@ export function NotesPanel({ t, api, onClose }: NotesPanelProps) {
       {notes?.length === 0 ? <p className="text-muted">{t.noNotes}</p> : null}
       <ul className="flex flex-col gap-2">
         {(notes ?? []).map((note) => (
-          <li key={note.id} className="flex items-start justify-between gap-3 rounded-lg border border-line px-3 py-2">
+          <li
+            key={note.id}
+            className="flex items-start justify-between gap-3 rounded-lg border border-line px-3 py-2"
+          >
             <button
               type="button"
               className="flex flex-col text-left"
@@ -113,7 +116,10 @@ export function NotesPanel({ t, api, onClose }: NotesPanelProps) {
             }}
           />
         </label>
-        <button type="submit" className="self-start rounded-xl bg-accent px-4 py-2 font-semibold text-on-accent">
+        <button
+          type="submit"
+          className="self-start rounded-xl bg-accent px-4 py-2 font-semibold text-on-accent"
+        >
           {editing ? t.save : t.addNote}
         </button>
       </form>

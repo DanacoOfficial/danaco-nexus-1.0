@@ -6,12 +6,31 @@ import { AgendaPanel, durationMinutes, pendingInvitation, weekRange } from './ag
 
 const t = messages('pl');
 const now = () => new Date(2026, 9, 5, 14, 30);
-const standUp = { id: 'ev1', calendarIds: { c1: true as const }, title: 'Stand-up', start: '2026-10-05T09:00:00', duration: 'PT15M' };
+const standUp = {
+  id: 'ev1',
+  calendarIds: { c1: true as const },
+  title: 'Stand-up',
+  start: '2026-10-05T09:00:00',
+  duration: 'PT15M',
+};
 
-function calendarApi(overrides: Partial<Record<'calendars' | 'events' | 'save' | 'remove' | 'respond', unknown>> = {}) {
+function calendarApi(
+  overrides: Partial<Record<'calendars' | 'events' | 'save' | 'remove' | 'respond', unknown>> = {},
+) {
   return {
-    calendars: vi.fn(() => Promise.resolve([{ id: 'c0', name: 'Inny', isSubscribed: true, sortOrder: 1 }, { id: 'c1', name: 'Mój', isDefault: true, isSubscribed: true, sortOrder: 0 }])),
-    events: vi.fn(() => Promise.resolve([standUp, { id: 't1', '@type': 'Task', calendarIds: {}, title: 'Zadanie ukryte' }, { id: 'e2', calendarIds: {}, title: 'Bez początku' }])),
+    calendars: vi.fn(() =>
+      Promise.resolve([
+        { id: 'c0', name: 'Inny', isSubscribed: true, sortOrder: 1 },
+        { id: 'c1', name: 'Mój', isDefault: true, isSubscribed: true, sortOrder: 0 },
+      ]),
+    ),
+    events: vi.fn(() =>
+      Promise.resolve([
+        standUp,
+        { id: 't1', '@type': 'Task', calendarIds: {}, title: 'Zadanie ukryte' },
+        { id: 'e2', calendarIds: {}, title: 'Bez początku' },
+      ]),
+    ),
     save: vi.fn(() => Promise.resolve('ev2')),
     remove: vi.fn(() => Promise.resolve()),
     respond: vi.fn(() => Promise.resolve()),
@@ -38,7 +57,16 @@ describe('AgendaPanel', () => {
   it('lists the week, adds an event to the default calendar and removes one', async () => {
     const api = calendarApi();
     const onClose = vi.fn();
-    render(<AgendaPanel t={t} api={api} timeZone="Europe/Warsaw" me="jan@example.com" now={now} onClose={onClose} />);
+    render(
+      <AgendaPanel
+        t={t}
+        api={api}
+        timeZone="Europe/Warsaw"
+        me="jan@example.com"
+        now={now}
+        onClose={onClose}
+      />,
+    );
     expect(screen.getByText(t.loading)).toBeTruthy();
     expect(await screen.findByText('Stand-up')).toBeTruthy();
     expect(screen.getByText('2026-10-05 09:00')).toBeTruthy();
@@ -74,8 +102,13 @@ describe('AgendaPanel', () => {
   });
 
   it('reports an empty week, load and save failures', async () => {
-    const empty = calendarApi({ events: vi.fn(() => Promise.resolve([])), calendars: vi.fn(() => Promise.resolve([])) });
-    const view = render(<AgendaPanel t={t} api={empty} timeZone="UTC" me="jan@example.com" now={now} onClose={vi.fn()} />);
+    const empty = calendarApi({
+      events: vi.fn(() => Promise.resolve([])),
+      calendars: vi.fn(() => Promise.resolve([])),
+    });
+    const view = render(
+      <AgendaPanel t={t} api={empty} timeZone="UTC" me="jan@example.com" now={now} onClose={vi.fn()} />,
+    );
     expect(await screen.findByText(t.noEvents)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(t.eventTitle), { target: { value: 'X' } });
     fireEvent.change(screen.getByLabelText(t.eventStart), { target: { value: '2026-10-06T10:00' } });
@@ -86,12 +119,16 @@ describe('AgendaPanel', () => {
     const failing = calendarApi({
       events: vi.fn(() => Promise.reject(new Error('down'))),
     });
-    const second = render(<AgendaPanel t={t} api={failing} timeZone="UTC" me="jan@example.com" onClose={vi.fn()} />);
+    const second = render(
+      <AgendaPanel t={t} api={failing} timeZone="UTC" me="jan@example.com" onClose={vi.fn()} />,
+    );
     expect((await screen.findByRole('alert')).textContent).toBe(t.error);
     second.unmount();
 
     const broken = calendarApi({ remove: vi.fn(() => Promise.reject(new Error('gone'))) });
-    render(<AgendaPanel t={t} api={broken} timeZone="UTC" me="jan@example.com" now={now} onClose={vi.fn()} />);
+    render(
+      <AgendaPanel t={t} api={broken} timeZone="UTC" me="jan@example.com" now={now} onClose={vi.fn()} />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: `${t.delete} Stand-up` }));
     expect((await screen.findByRole('alert')).textContent).toBe(t.saveFailed);
   });
@@ -117,7 +154,9 @@ describe('invitations in the agenda', () => {
 
   it('accepts and declines invitations and reports failures', async () => {
     const api = calendarApi({ events: vi.fn(() => Promise.resolve([invite])) });
-    const view = render(<AgendaPanel t={t} api={api} timeZone="UTC" me="jan@example.com" now={now} onClose={vi.fn()} />);
+    const view = render(
+      <AgendaPanel t={t} api={api} timeZone="UTC" me="jan@example.com" now={now} onClose={vi.fn()} />,
+    );
     fireEvent.click(await screen.findByText(t.accept));
     await waitFor(() => {
       expect(api.respond).toHaveBeenCalledWith('ev9', 'me', 'accepted');
@@ -131,7 +170,9 @@ describe('invitations in the agenda', () => {
       events: vi.fn(() => Promise.resolve([invite])),
       respond: vi.fn(() => Promise.reject(new Error('x'))),
     });
-    render(<AgendaPanel t={t} api={failing} timeZone="UTC" me="jan@example.com" now={now} onClose={vi.fn()} />);
+    render(
+      <AgendaPanel t={t} api={failing} timeZone="UTC" me="jan@example.com" now={now} onClose={vi.fn()} />,
+    );
     fireEvent.click(await screen.findByText(t.accept));
     expect((await screen.findByRole('alert')).textContent).toBe(t.saveFailed);
   });

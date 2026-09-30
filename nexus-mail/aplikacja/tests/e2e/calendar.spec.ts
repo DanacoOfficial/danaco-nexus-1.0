@@ -58,7 +58,11 @@ test('stores an event and finds it in a date range', async ({ page }) => {
         },
         'q',
       ],
-      ['CalendarEvent/get', { accountId, '#ids': { resultOf: 'q', name: 'CalendarEvent/query', path: '/ids' } }, 'g'],
+      [
+        'CalendarEvent/get',
+        { accountId, '#ids': { resultOf: 'q', name: 'CalendarEvent/query', path: '/ids' } },
+        'g',
+      ],
     ]);
     return { created, range };
   });

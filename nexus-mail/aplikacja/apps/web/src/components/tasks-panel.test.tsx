@@ -5,12 +5,30 @@ import { messages } from '../i18n/messages';
 import { TasksPanel } from './tasks-panel';
 
 const t = messages('pl');
-const open = { id: 't1', '@type': 'Task' as const, calendarIds: { c1: true as const }, title: 'Raport', due: '2026-10-06T12:00:00', progress: 'needs-action' as const };
-const done = { id: 't2', '@type': 'Task' as const, calendarIds: { c1: true as const }, title: 'Faktura', progress: 'completed' as const };
+const open = {
+  id: 't1',
+  '@type': 'Task' as const,
+  calendarIds: { c1: true as const },
+  title: 'Raport',
+  due: '2026-10-06T12:00:00',
+  progress: 'needs-action' as const,
+};
+const done = {
+  id: 't2',
+  '@type': 'Task' as const,
+  calendarIds: { c1: true as const },
+  title: 'Faktura',
+  progress: 'completed' as const,
+};
 
 function tasksApi(overrides: Record<string, unknown> = {}) {
   return {
-    calendars: vi.fn(() => Promise.resolve([{ id: 'c0', name: 'Inny', isSubscribed: true, sortOrder: 1 }, { id: 'c1', name: 'Mój', isDefault: true, isSubscribed: true, sortOrder: 0 }])),
+    calendars: vi.fn(() =>
+      Promise.resolve([
+        { id: 'c0', name: 'Inny', isSubscribed: true, sortOrder: 1 },
+        { id: 'c1', name: 'Mój', isDefault: true, isSubscribed: true, sortOrder: 0 },
+      ]),
+    ),
     tasks: vi.fn(() => Promise.resolve([open, done])),
     save: vi.fn(() => Promise.resolve('t9')),
     update: vi.fn(() => Promise.resolve()),
@@ -51,7 +69,12 @@ describe('TasksPanel', () => {
     fireEvent.change(screen.getByLabelText(t.taskTitle), { target: { value: 'Bez terminu' } });
     fireEvent.click(screen.getByText(t.addTask));
     await waitFor(() => {
-      expect(api.save).toHaveBeenLastCalledWith({ '@type': 'Task', calendarIds: { c1: true }, title: 'Bez terminu', progress: 'needs-action' });
+      expect(api.save).toHaveBeenLastCalledWith({
+        '@type': 'Task',
+        calendarIds: { c1: true },
+        title: 'Bez terminu',
+        progress: 'needs-action',
+      });
     });
 
     const boxes = screen.getAllByRole('checkbox');
@@ -72,7 +95,10 @@ describe('TasksPanel', () => {
   });
 
   it('reports no tasks, load and save failures', async () => {
-    const empty = tasksApi({ tasks: vi.fn(() => Promise.resolve([])), calendars: vi.fn(() => Promise.resolve([])) });
+    const empty = tasksApi({
+      tasks: vi.fn(() => Promise.resolve([])),
+      calendars: vi.fn(() => Promise.resolve([])),
+    });
     const view = render(<TasksPanel t={t} api={empty} timeZone="UTC" onClose={vi.fn()} />);
     expect(await screen.findByText(t.noTasks)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(t.taskTitle), { target: { value: 'X' } });
