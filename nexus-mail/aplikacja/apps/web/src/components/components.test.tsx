@@ -300,8 +300,9 @@ describe('attachments', () => {
       htmlSignature: '',
       mayDelete: false,
     };
+    let failures = 1;
     const upload = vi.fn((file: File) =>
-      file.name === 'zly.bin'
+      file.name === 'zly.bin' && failures-- > 0
         ? Promise.reject(new Error('too large'))
         : Promise.resolve({ blobId: `b-${file.name}`, type: 'text/plain', name: file.name, size: file.size }),
     );
@@ -326,7 +327,10 @@ describe('attachments', () => {
     fireEvent.click(screen.getByRole('button', { name: `${t.removeAttachment} a.txt` }));
     expect(screen.queryByText('a.txt')).toBeNull();
     fireEvent.change(picker, { target: { files: [new File(['x'], 'zly.bin')] } });
-    expect(await screen.findByText(t.attachFailed)).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toContain(t.attachFailed);
+    fireEvent.click(screen.getByRole('button', { name: t.retry }));
+    expect(await screen.findByText('zly.bin')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: `${t.removeAttachment} zly.bin` }));
     fireEvent.change(picker, { target: { files: null } });
 
     fireEvent.change(screen.getAllByRole('textbox')[0]!, { target: { value: 'anna@example.com' } });

@@ -80,6 +80,8 @@ const pl = {
   shortcutOpen: 'Otwórz wiadomość',
   shortcutSelect: 'Zaznacz kilka wiadomości',
   conversation: 'Pozostałe wiadomości w wątku',
+  uploading: 'wysyłanie…',
+  retry: 'Ponów',
 };
 
 export type MessageKey = keyof typeof pl;
@@ -162,6 +164,8 @@ const en: Record<MessageKey, string> = {
   shortcutOpen: 'Open message',
   shortcutSelect: 'Select several messages',
   conversation: 'Other messages in this conversation',
+  uploading: 'uploading…',
+  retry: 'Retry',
 };
 
 export type Locale = 'pl' | 'en';
