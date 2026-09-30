@@ -38,4 +38,12 @@ E2E klientów: `docs/testy-e2e.md`. Wdrożenie produkcyjne i DNS: `docs/deployme
 
 ## Weryfikacja
 
-Wyniki przebiegu na świeżych klonach: patrz niżej (uzupełniane po każdym przebiegu).
+Przebieg 2026-09-30 na świeżych klonach (`git clone`, `pnpm install --frozen-lockfile`, `pnpm build`,
+`pnpm test:cov`; logi w `.run/czysta/`):
+
+| Repozytorium | Instalacja | Budowa | Testy z progiem pokrycia |
+|---|---|---|---|
+| `nexus-mail-server` | ✓ | ✓ | ✓ |
+| `nexus-mail-copilot` | ✓ | ✓ | ✓ |
+| `nexus-mail-admin` | ✓ | ✓ | ✓ |
+| `nexus-mail-accounts` (kontenery projektu) | ✓ | ✓ | ✓ |
