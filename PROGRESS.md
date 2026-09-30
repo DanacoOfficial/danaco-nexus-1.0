@@ -47,7 +47,7 @@ Ostatnia aktualizacja: 2026-09-30.
 - F10 rozpoczęte: `docs/security/threat-model.md` (STRIDE); Semgrep `--config auto` na nowym kodzie (rodzina, Sync, WebUI, most) — 0 znalezisk; gitleaks na historii 6 repozytoriów — bez wycieków; osv-scanner na lockach 6 projektów — po nadpisaniu `esbuild` w loaderze drizzle-kit (GHSA-67mh-4wv8-2f99, Medium, tylko dev) 0 podatności; Nginx brzegowy (TLS 1.3, HSTS; `nexus-infra/nginx/nexus.conf`, `nginx -t` OK, commit `7d07e55`).
 - F11: `webui/smoke/measure-performance.mjs` (zimny start, nowa karta; mediana i p95, ten sam skrypt dla innych przeglądarek).
 - Copilot: naprawiony błąd stronicowania rozmów (kursor ms vs µs w PostgreSQL), 98/98.
-- `browser_tests Nexus*`: 14/14 (każdy test osobno, sprawdzone `[ OK ]`); `nexus_unittests` 54/54; WebUI 36 testów, 98,0% linii / 95,3% gałęzi.
+- `browser_tests Nexus*`: 15/15 (pełny przebieg po poprawkach przełączania i tekstów, każdy test osobno, `[ OK ]`); `interactive_ui_tests Nexus*` 2/2; `sync_integration_tests *FamilyPrefsSyncTest*` 2/2; `updater_tests` 366/366; `nexus_unittests` 54/54; WebUI 36 testów, 98,0% linii / 95,3% gałęzi.
 - Copilot: test retencji uniezależniony od innych testów (wspólna baza), limit testu dokumentów z lokalnym modelem 480 s; integracja 19/19.
 
 ## Procesy w tle
