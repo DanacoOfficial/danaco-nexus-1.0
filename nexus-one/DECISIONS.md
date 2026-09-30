@@ -40,3 +40,4 @@ Pełne ADR w formacie MADR: `docs/adr/`.
 | [0035](docs/adr/0035-webui-network-access.md) | Dostęp paneli WebUI do sieci | Tylko panele Cloud i asystenta na liście `IsWebUIAllowedToMakeNetworkRequests`; zakres ogranicza CSP `connect-src`. | zaakceptowana |
 | [0020](docs/adr/0020-logo-danaco-nexus-family.md) | Znak Nexus One w rodzinie Danaco Nexus: kierunek „Brama” | Kafel, Aurora, grubość, punkt i Figtree z Danaco Nexus; łuk rodzica domknięty podstawą; geometria w `draw.ts`. | zaakceptowana |
 | [0036](docs/adr/0036-pnpm-supply-chain-policies.md) | Polityki łańcucha dostaw pnpm | `blockExoticSubdeps`, `minimumReleaseAge` 1 doba, `trustPolicy: no-downgrade` z dwoma wyjątkami; sprawdzane `--frozen-lockfile`. | zaakceptowana |
+| [0037](docs/adr/0037-cloud-edit-share-links.md) | Edycja pliku przez link udostępnienia (CL-04) | Uprawnienie `edit` tylko dla pliku, plan właściciela zapisany w linku, `PUT` treści tworzy nową wersję torem tus. | zaakceptowana |
