@@ -79,7 +79,7 @@ jobs:
             targets: chrome nexus_unittests browser_tests interactive_ui_tests
           - variant: linux-x64
             runner: [self-hosted, linux, x64, chromium]
-            targets: chrome
+            targets: chrome chrome_sandbox
           - variant: linux-arm64
             runner: [self-hosted, linux, x64, chromium]
             targets: chrome
@@ -124,3 +124,19 @@ jobs:
           "$out/nexus_unittests"
           xvfb-run -a "$out/browser_tests" --gtest_filter='Nexus*'
           xvfb-run -a "$out/interactive_ui_tests" --gtest_filter='Nexus*'
+      - name: Package (.deb, .tar.xz)
+        if: matrix.variant == 'linux-x64'
+        shell: bash
+        run: scripts/package.sh linux-x64 "$RUNNER_TEMP/dist"
+      - name: Performance (cold start, new tab)
+        if: matrix.variant == 'linux-x64'
+        shell: bash
+        run: |
+          pnpm -C webui install --frozen-lockfile
+          xvfb-run -a node webui/smoke/measure-performance.mjs \
+            "$CHROMIUM_SRC_PARENT/src/out/linux-x64/chrome" 10 | tee "$RUNNER_TEMP/dist/performance.json"
+      - uses: actions/upload-artifact@v4
+        if: matrix.variant == 'linux-x64'
+        with:
+          name: nexus-one-linux-x64
+          path: ${{ runner.temp }}/dist
