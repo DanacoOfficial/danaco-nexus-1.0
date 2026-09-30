@@ -8,7 +8,7 @@
   "/auth/callback/route": "/auth/callback",
   "/auth/login/route": "/auth/login",
   "/auth/logout/route": "/auth/logout",
-  "/jmap/[...path]/route": "/jmap/[...path]",
+  "/jmap/[[...path]]/route": "/jmap/[[...path]]",
   "/page": "/",
   "/signed-out/page": "/signed-out"
 }

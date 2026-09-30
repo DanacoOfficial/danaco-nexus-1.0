@@ -282,6 +282,18 @@ describe('mail app', () => {
       expect(controller.calls.length).toBeGreaterThan(0);
     });
     late.unmount();
-    expect(stop).toHaveBeenCalledTimes(2);
+    await waitFor(() => {
+      expect(stop).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('shows the mailbox even when the push stream cannot open', async () => {
+    hoisted.subscribe.mockRejectedValueOnce(new Error('no stream'));
+    const view = render(<MailApp email="a@b.pl" name="" locale="pl" />);
+    await waitFor(() => {
+      expect(controller.calls.some(([name]) => name === 'start')).toBe(true);
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+    view.unmount();
   });
 });

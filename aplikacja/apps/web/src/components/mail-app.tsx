@@ -36,12 +36,19 @@ async function connect(): Promise<Ready> {
   const store = await IndexedDbStore.open(indexedDB, api.accountId);
   const controller = new MailController(api, new SyncEngine(api, store));
   await controller.start();
-  const stop = await subscribe(client, {
+  // Push is an improvement, not a precondition: the mailbox shows as soon as it is loaded and the
+  // stream attaches in the background (a stream that cannot open does not block the interface).
+  const pending = subscribe(client, {
     types: ['Email', 'Mailbox', 'EmailSubmission'],
     onStateChange: (change) => {
       void controller.onStateChange(change);
     },
-  });
+  }).catch(() => null);
+  const stop = () => {
+    void pending.then((close) => {
+      close?.();
+    });
+  };
   return { controller, api, stop };
 }
 

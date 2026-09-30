@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // JMAP URLs from the session (`/jmap/`, `/jmap/eventsource/`) are proxied as they are.
+  skipTrailingSlashRedirect: true,
   transpilePackages: [
     '@nexus-mail/design-system',
     '@nexus-mail/domain',

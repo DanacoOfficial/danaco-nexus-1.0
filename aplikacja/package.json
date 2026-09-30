@@ -15,10 +15,12 @@
     "format:check": "prettier --check .",
     "test": "vitest run --project unit",
     "test:cov": "vitest run --project unit --coverage",
-    "test:integration": "vitest run --project integration"
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
+    "@playwright/test": "^1.63.0",
     "@types/node": "^24.0.0",
     "@vitest/coverage-v8": "5.0.2",
     "eslint": "10.11.0",

@@ -4,16 +4,7 @@
   "appType": "app",
   "caseSensitive": false,
   "basePath": "",
-  "redirects": [
-    {
-      "source": "/:path+/",
-      "destination": "/:path+",
-      "internal": true,
-      "priority": true,
-      "statusCode": 308,
-      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
-    }
-  ],
+  "redirects": [],
   "headers": [
     {
       "source": "/:path*",
@@ -50,12 +41,12 @@
   },
   "dynamicRoutes": [
     {
-      "page": "/jmap/[...path]",
-      "regex": "^/jmap/(.+?)(?:/)?$",
+      "page": "/jmap/[[...path]]",
+      "regex": "^/jmap(?:/(.+?))?(?:/)?$",
       "routeKeys": {
         "nxtPpath": "nxtPpath"
       },
-      "namedRegex": "^/jmap/(?<nxtPpath>.+?)(?:/)?$"
+      "namedRegex": "^/jmap(?:/(?<nxtPpath>.+?))?(?:/)?$"
     }
   ],
   "staticRoutes": [
