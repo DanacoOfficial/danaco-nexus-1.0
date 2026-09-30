@@ -1,7 +1,15 @@
 'use client';
 
 import { MessageList } from '@nexus-mail/design-system/web';
-import { CalendarApi, ContactsApi, contactName, JmapClient, MailApi, subscribe } from '@nexus-mail/jmap-client';
+import {
+  CalendarApi,
+  ContactsApi,
+  contactName,
+  JmapClient,
+  MailApi,
+  NotesApi,
+  subscribe,
+} from '@nexus-mail/jmap-client';
 import { IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Composer } from '../client/composer';
@@ -11,6 +19,7 @@ import { type Locale, messages } from '../i18n/messages';
 import { AgendaPanel } from './agenda-panel';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
 import { ContactsPanel } from './contacts-panel';
+import { NotesPanel } from './notes-panel';
 import { ReaderPane } from './reader-pane';
 import { RulesPanel } from './rules-panel';
 import { ShortcutsHelp } from './shortcuts-help';
@@ -32,6 +41,7 @@ interface Ready {
   contacts: ContactsApi | null;
   /** Calendar of the account; null when the server offers none. */
   calendar: CalendarApi | null;
+  notes: NotesApi;
   stop: () => void;
 }
 
@@ -72,7 +82,7 @@ async function connect(): Promise<Ready> {
       close?.();
     });
   };
-  return { controller, api, contacts, calendar, stop };
+  return { controller, api, contacts, calendar, notes: new NotesApi(client, api.accountId), stop };
 }
 
 const noop = () => () => undefined;
@@ -89,6 +99,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [contactsOpen, setContactsOpen] = useState(false);
   const [tasksOpen, setTasksOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
 
   useEffect(() => {
     let active: Ready | null = null;
@@ -245,6 +256,17 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       <main className="flex min-h-0 flex-col max-lg:hidden">
         <header className="flex items-center justify-end gap-3 border-b border-line bg-surface px-4 py-2">
           <span className="text-muted">{name || email}</span>
+          {ready ? (
+            <button
+              type="button"
+              className="rounded-lg px-3 py-1 hover:bg-hover"
+              onClick={() => {
+                setNotesOpen(true);
+              }}
+            >
+              {t.notes}
+            </button>
+          ) : null}
           {ready?.contacts ? (
             <button
               type="button"
@@ -380,6 +402,15 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           api={ready.contacts}
           onClose={() => {
             setContactsOpen(false);
+          }}
+        />
+      ) : null}
+      {notesOpen && ready ? (
+        <NotesPanel
+          t={t}
+          api={ready.notes}
+          onClose={() => {
+            setNotesOpen(false);
           }}
         />
       ) : null}
