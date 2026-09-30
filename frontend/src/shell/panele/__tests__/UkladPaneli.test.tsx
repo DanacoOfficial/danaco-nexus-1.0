@@ -7,6 +7,11 @@ import { reduktorUkladu, type UkladPaneli, type ZawartoscPanelu } from "../model
 import { Rozdzielacz } from "../Rozdzielacz";
 import { UkladPaneli as Uklad } from "../UkladPaneli";
 
+// Podgląd pliku ma własne testy; tu liczy się tylko to, że układ rysuje panel „plik”.
+vi.mock("../PanelPliku", () => ({
+  PanelPliku: ({ zawartosc }: { zawartosc: { nazwa: string } }) => <p>{zawartosc.nazwa}</p>,
+}));
+
 const ROZMOWA: ZawartoscPanelu = { rodzaj: "rozmowa", id: "a" };
 const MODUL: ZawartoscPanelu = { rodzaj: "modul", modul: "kod" };
 const PLIK: ZawartoscPanelu = {
@@ -36,11 +41,13 @@ const DWA: UkladPaneli = { panele: [ROZMOWA, MODUL], proporcja: 0.5, aktywny: 0 
 afterEach(cleanup);
 
 describe("Rozdzielacz", () => {
+  const kontener = { current: { getBoundingClientRect: () => ({ left: 100, width: 1000 }) } as unknown as HTMLElement };
   function renderuj(proporcja = 0.5) {
     const naZmiane = vi.fn();
-    const kontener = { current: { getBoundingClientRect: () => ({ left: 100, width: 1000 }) } as unknown as HTMLElement };
-    render(<Rozdzielacz proporcja={proporcja} min={0.3} max={0.7} kontener={kontener} naZmiane={naZmiane} />);
-    return { naZmiane, sep: screen.getByRole("separator") };
+    const wynik = render(<Rozdzielacz proporcja={proporcja} min={0.3} max={0.7} kontener={kontener} naZmiane={naZmiane} />);
+    const przerysuj = (nowa: number) =>
+      wynik.rerender(<Rozdzielacz proporcja={nowa} min={0.3} max={0.7} kontener={kontener} naZmiane={naZmiane} />);
+    return { naZmiane, sep: screen.getByRole("separator"), przerysuj };
   }
 
   it("ma atrybuty separatora pionowego z wartością i granicami", () => {
@@ -53,15 +60,26 @@ describe("Rozdzielacz", () => {
   });
 
   it("strzałki zmieniają o 5 punktów, Home i End dają skrajne położenia", () => {
-    const { naZmiane, sep } = renderuj(0.5);
+    const { naZmiane, sep, przerysuj } = renderuj(0.5);
     fireEvent.keyDown(sep, { key: "ArrowRight" });
     expect(naZmiane).toHaveBeenLastCalledWith(0.55);
+    przerysuj(0.55);
+    fireEvent.keyDown(sep, { key: "ArrowLeft" });
+    przerysuj(0.5);
     fireEvent.keyDown(sep, { key: "ArrowLeft" });
     expect(naZmiane).toHaveBeenLastCalledWith(0.45);
     fireEvent.keyDown(sep, { key: "Home" });
     expect(naZmiane).toHaveBeenLastCalledWith(0.3);
     fireEvent.keyDown(sep, { key: "End" });
     expect(naZmiane).toHaveBeenLastCalledWith(0.7);
+  });
+
+  it("szybkie powtarzanie klawisza liczy kroki od ostatniej wartości, nie od poprzedniego rysowania", () => {
+    const { naZmiane, sep } = renderuj(0.5);
+    fireEvent.keyDown(sep, { key: "ArrowRight" });
+    fireEvent.keyDown(sep, { key: "ArrowRight" });
+    fireEvent.keyDown(sep, { key: "ArrowRight" });
+    expect(naZmiane.mock.calls.map(([v]) => Math.round(v * 100))).toEqual([55, 60, 65]);
   });
 
   it("nie przekracza granic klawiaturą", () => {
@@ -169,7 +187,7 @@ describe("UkladPaneli – dwa panele (≥ 1280 px)", () => {
     expect(stan().proporcja).toBeCloseTo(0.55);
   });
 
-  it("renderuje plik jako zaślepkę z nazwą, a podgląd strony z adresem", () => {
+  it("renderuje panel pliku z nazwą, a podgląd strony z adresem", () => {
     render(<Stan poczatkowy={{ ...DWA, panele: [PLIK, { rodzaj: "podglad-www", adres: "https://a.pl" }] }} szerokosc={1440} />);
     expect(within(screen.getByRole("region", { name: /Panel lewy/ })).getByText("oferta.md", { selector: "p" })).toBeTruthy();
     expect(screen.getByText("https://a.pl")).toBeTruthy();

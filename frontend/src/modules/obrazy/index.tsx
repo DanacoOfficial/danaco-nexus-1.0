@@ -17,7 +17,7 @@ type BackgroundMode = "color" | "gradient" | "image" | "blur" | "transparent";
 /** Co moduł robi ze zdjęciem — pokazywane, zanim jest co przetwarzać. */
 const ZASTOSOWANIA = [
   { tytul: "Zdjęcie produktu bez tła", opis: "Wycięty obiekt w PNG z przezroczystością, gotowy na sklep i ofertę." },
-  { tytul: "Nowe tło pod zdjęciem", opis: "Kolor, gradient, własne zdjęcie albo rozmycie — bez programu graficznego." },
+  { tytul: "Nowe tło pod zdjęciem", opis: "Kolor, gradient, własne zdjęcie albo rozmycie – bez programu graficznego." },
   { tytul: "Znikający element", opis: "Zamaluj, co ma zniknąć: przechodzień, kabel, napis. Reszta kadru zostaje." },
   { tytul: "Małe zdjęcie do druku", opis: "Powiększenie z rekonstrukcją szczegółów, bez rozmazanych krawędzi." },
 ];

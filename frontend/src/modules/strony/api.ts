@@ -51,8 +51,8 @@ export function opisLimituPublikacji(stan: StanPublikacji | null): string {
   if (!stan || typeof stan.limit !== "number") return "";
   if (stan.limit <= 0) {
     return stan.probny
-      ? "Publikacja stron jest dostępna w opłaconym planie — w okresie próbnym strona zostaje szkicem z podglądem."
-      : "Twój plan nie obejmuje publikacji stron — strona zostaje szkicem z podglądem.";
+      ? "Publikacja stron jest dostępna w opłaconym planie – w okresie próbnym strona zostaje szkicem z podglądem."
+      : "Twój plan nie obejmuje publikacji stron – strona zostaje szkicem z podglądem.";
   }
   return `Opublikowane strony: ${stan.opublikowane} z ${stan.limit} w Twoim planie.`;
 }

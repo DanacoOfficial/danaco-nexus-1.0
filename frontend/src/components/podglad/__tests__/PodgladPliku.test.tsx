@@ -13,8 +13,8 @@ vi.mock("pdfjs-dist", () => ({
         getViewport: ({ scale }: { scale: number }) => ({ width: 600 * scale, height: 800 * scale }),
         render: () => ({ promise: Promise.resolve(), cancel: () => undefined }),
       }),
-      destroy: () => undefined,
     }),
+    destroy: () => undefined,
   }),
 }));
 vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?worker", () => ({ default: class { } }));
@@ -185,6 +185,18 @@ describe("PodgladPliku – stany i przyciski", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Edytuj" }));
     expect(naEdycje).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("kod")).toBeTruthy();
+  });
+
+  it("obraz PNG z naEdycje ma przycisk Edytuj (edytor obrazu hosta), GIF i obraz bez naEdycje – nie", async () => {
+    stubSerwera();
+    const naEdycje = vi.fn();
+    const { unmount } = render(<PodgladPliku zrodlo={{ rodzaj: "szkicStrony", kontekst: "s" }} sciezka="logo.png" nazwa="logo.png" mime="image/png" naEdycje={naEdycje} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Edytuj" }));
+    expect(naEdycje).toHaveBeenCalledTimes(1);
+    unmount();
+    render(<PodgladPliku zrodlo={{ rodzaj: "szkicStrony", kontekst: "s" }} sciezka="logo.png" nazwa="logo.png" mime="image/png" />);
+    await screen.findByAltText("logo.png");
+    expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
   });
 
   it("źródło tylko do odczytu (szkic strony) nie ma przycisku Edytuj", async () => {

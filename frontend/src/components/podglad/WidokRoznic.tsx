@@ -6,6 +6,7 @@ import { Checkbox } from "../../ui/Checkbox";
 import "./podglad.css";
 import { porownaj, tekstRoznic, type WierszRoznic } from "./roznice";
 import type { ZrodloPliku } from "./zrodla";
+import { kopiujDoSchowka } from "./schowek";
 
 const KONTEKST = 3;
 const PROG_ZWINIECIA = 8;
@@ -36,27 +37,7 @@ export interface WlasciwosciWidokuRoznic {
   naDolaczDoRozmowy?: (tekst: string, zrodlo: ZrodloPliku) => void;
 }
 
-export async function kopiujDoSchowka(tekst: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(tekst);
-    return true;
-  } catch {
-    try {
-      const pole = document.createElement("textarea");
-      pole.value = tekst;
-      pole.setAttribute("readonly", "");
-      pole.style.position = "fixed";
-      pole.style.opacity = "0";
-      document.body.appendChild(pole);
-      pole.select();
-      const udane = document.execCommand("copy");
-      pole.remove();
-      return udane;
-    } catch {
-      return false;
-    }
-  }
-}
+export { kopiujDoSchowka };
 
 export function WidokRoznic({
   sciezka,

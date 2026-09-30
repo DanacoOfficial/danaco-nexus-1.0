@@ -19,6 +19,7 @@ export const SCIEZKA_KANALU = "/api/przegladarka-na-zywo/ws";
 export const KOD = {
   BRAK_SESJI: 4401,
   OBCY_ORIGIN: 4403,
+  GOSC: 4405,
   BEZCZYNNOSC: 4408,
   ZAJETE: 4409,
   LIMIT: 4429,
@@ -28,7 +29,7 @@ export type Polaczenie = "laczenie" | "polaczono" | "rozlaczono" | "zamkniete";
 export type Sterowanie = "agent" | "uzytkownik";
 
 /** Powód, dla którego kanał nie łączy się ponownie sam. */
-export type PowodZamkniecia = "brak-sesji" | "obcy-origin" | "bezczynnosc" | "zajete" | "limit" | null;
+export type PowodZamkniecia = "brak-sesji" | "obcy-origin" | "gosc" | "bezczynnosc" | "zajete" | "limit" | null;
 
 export interface StanKanalu {
   polaczenie: Polaczenie;
@@ -167,6 +168,7 @@ const STAN_POCZATKOWY: StanKanalu = {
 const KOMUNIKATY_ZAMKNIECIA: Record<Exclude<PowodZamkniecia, null>, string> = {
   "brak-sesji": "Sesja wygasła – zaloguj się ponownie.",
   "obcy-origin": "Połączenie odrzucone: nieznane pochodzenie strony.",
+  gosc: "Przeglądarka na żywo nie jest dostępna w koncie próbnym. Załóż konto, aby z niej korzystać.",
   bezczynnosc: "Podgląd zamknięty po 10 minutach bezczynności.",
   zajete: "Podgląd przeglądarki jest już otwarty w innym oknie tego konta.",
   limit: "Połączenie zamknięte: zbyt wiele zdarzeń na sekundę.",
@@ -538,6 +540,8 @@ function powodZKodu(kod: number): PowodZamkniecia {
       return "brak-sesji";
     case KOD.OBCY_ORIGIN:
       return "obcy-origin";
+    case KOD.GOSC:
+      return "gosc";
     case KOD.BEZCZYNNOSC:
       return "bezczynnosc";
     case KOD.ZAJETE:

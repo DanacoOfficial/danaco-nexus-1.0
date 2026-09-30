@@ -310,4 +310,39 @@ describe("PrzegladarkaNaZywo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Połącz ponownie" }));
     expect(AtrapaGniazda.wszystkie.length).toBe(liczba + 1);
   });
+
+  it("konto próbne widzi tylko komunikat odmowy, bez paska i narzędzi", async () => {
+    await polacz();
+    await act(async () => gniazdo().zamknij(4405));
+    expect(screen.getByRole("status").textContent).toContain("koncie próbnym");
+    expect(screen.queryByRole("button", { name: "Przejmij" })).toBeNull();
+    expect(screen.queryByText("Łączenie z przeglądarką…")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Połącz ponownie" })).toBeNull();
+  });
+});
+
+describe("PrzegladarkaNaZywo – adres początkowy", () => {
+  it("otwiera adres raz, gdy przeglądarka konta nie jest jeszcze otwarta", async () => {
+    const kanal = nowyKanal();
+    render(<PrzegladarkaNaZywo kanal={kanal} adresPoczatkowy="przyklad.pl" />);
+    await act(async () => {
+      gniazdo().otworz();
+      gniazdo().odbierz({ typ: "stan", aktywna: false, sterowanie: "agent", adres: "", tytul: "" });
+    });
+    expect(gniazdo().typy("nawiguj")).toEqual([expect.objectContaining({ adres: "przyklad.pl" })]);
+    await act(async () => {
+      gniazdo().odbierz({ typ: "stan", aktywna: false, sterowanie: "agent", adres: "", tytul: "" });
+    });
+    expect(gniazdo().typy("nawiguj")).toHaveLength(1);
+  });
+
+  it("nie rusza działającej sesji agenta", async () => {
+    const kanal = nowyKanal();
+    render(<PrzegladarkaNaZywo kanal={kanal} adresPoczatkowy="przyklad.pl" />);
+    await act(async () => {
+      gniazdo().otworz();
+      gniazdo().odbierz({ typ: "stan", aktywna: true, sterowanie: "agent", adres: "https://agent.pl/", tytul: "Agent" });
+    });
+    expect(gniazdo().typy("nawiguj")).toHaveLength(0);
+  });
 });

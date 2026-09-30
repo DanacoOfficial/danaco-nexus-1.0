@@ -8,6 +8,8 @@ import { dokumentZCsp } from "./PodgladHtml";
 import { analizujJson } from "./json";
 import { maZnacznikiKonfliktu, scalZeZnacznikami, znormalizujKoniecWiersza } from "./roznice";
 import type { OpcjeKodu } from "./typy";
+import { PrzelacznikSilnika } from "./PrzelacznikSilnika";
+import { zapamietajSilnik } from "./silnikKodu";
 import { WidokKodu } from "./WidokKodu";
 import { WidokRoznic } from "./WidokRoznic";
 import {
@@ -265,6 +267,7 @@ export function EdytorPliku({
             Podgląd na żywo
           </button>
         )}
+        <PrzelacznikSilnika silnik={opcje.silnik} naZmiane={zapamietajSilnik} bezOpisow />
         <button type="button" className={przycisk} onClick={zakoncz}>
           Zakończ edycję
         </button>
@@ -357,6 +360,7 @@ export function EdytorPliku({
             tylkoOdczyt={false}
             zawijanie={opcje.zawijanie}
             silnik={opcje.silnik}
+            naDolaczZaznaczenie={opcje.naDolaczZaznaczenie && ((zaznaczenie) => opcje.naDolaczZaznaczenie?.(zaznaczenie, jezyk))}
             etykieta={`Edycja pliku ${nazwa}`}
             naZmiane={(nowy) => {
               // Odczyt synchroniczny: Ctrl+S tuż po pisaniu zapisuje najnowszy tekst, nie ten sprzed renderu.

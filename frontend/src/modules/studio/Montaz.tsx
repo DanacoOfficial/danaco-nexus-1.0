@@ -73,7 +73,7 @@ export function montazPrompt(
     .join("\n");
   const muzyka = ustawienia.nastroj
     ? `Podkład dobierz sam z biblioteki serwera (asset_library, dział „media”, katalog „muzyka”), ` +
-      `odmiana „${ustawienia.nastroj}” — wybierz utwór pasujący długością i powiedz, na co padło.`
+      `odmiana „${ustawienia.nastroj}” – wybierz utwór pasujący długością i powiedz, na co padło.`
     : "Film bez podkładu muzycznego.";
   return [
     `Złóż film narzędziem video_compose z tych ujęć, w tej kolejności:`,
@@ -150,7 +150,7 @@ export function MontazPanel({
             ))}
           </ul>
           <p className="mt-3 text-xs text-muted">
-            Muzyki nie musisz mieć — na serwerze leży biblioteka podkładów na wolnej licencji,
+            Muzyki nie musisz mieć – na serwerze leży biblioteka podkładów na wolnej licencji,
             a Nexus dobiera z niej utwór do nastroju filmu.
           </p>
         </div>

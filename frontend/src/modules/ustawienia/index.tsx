@@ -13,9 +13,12 @@ import { oznaczNowosciPrzeczytane } from "../../nowosci";
 import { deviceLabel, disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { SettingsIcon } from "../../shell/icons";
 import { ustawMotyw, type ThemeChoice } from "../../theme";
+import { ModuleHeader } from "../_tworczy/ui";
 import { MODULES } from "../registry";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { preferencje, przySmianiePreferencji, wczytajPreferencje, zapiszPreferencje, type Preferencje } from "../../preferencje";
+import { PrzelacznikSilnika } from "../../components/podglad/PrzelacznikSilnika";
+import { useSilnikKodu } from "../../components/podglad/silnikKodu";
 import { Button, Input, Select, Switch } from "../../ui";
 
 /** Klucz głosu — ten sam, którego używa okno rozmowy głosowej. */
@@ -189,7 +192,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
         <div className="flex min-w-0 items-center gap-2">
           <dt className="shrink-0 whitespace-nowrap text-muted">Adres e-mail:</dt>
           <dd className="min-w-0 truncate text-fg" title={profil.email}>
-            {profil.email || "—"}
+            {profil.email || "–"}
           </dd>
         </div>
         <div className="flex min-w-0 items-center gap-2">
@@ -204,7 +207,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
       )}
       {profil.gosc && (
         <p className="mt-3 rounded-lg bg-hover px-3 py-2 text-sm text-muted">
-          Pracujesz na koncie próbnym — rozmowy i pliki znikną razem z nim. Załóż własne konto, żeby
+          Pracujesz na koncie próbnym – rozmowy i pliki znikną razem z nim. Załóż własne konto, żeby
           zachować pracę.
         </p>
       )}
@@ -291,6 +294,21 @@ function Wyglad({ dane, ustaw }: { dane: Preferencje; ustaw: (zmiany: Partial<Pr
   );
 }
 
+/** Silnik edytora kodu: ten sam wybór co przełącznik w oknie pliku (klucz `nexus-silnik-kodu`). */
+function EdytorKodu() {
+  const [silnik, ustawSilnik] = useSilnikKodu();
+  return (
+    <Sekcja tytul="Edytor kodu" opis="Czym otwierają się pliki tekstowe i kod w podglądzie oraz w edycji.">
+      <Wiersz
+        tytul="Silnik edytora"
+        opis="Rozbudowany jest jak w edytorach na komputerze, lekki jest szybszy i oszczędniejszy. Zmiana działa od razu w otwartych plikach."
+      >
+        <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} className="w-56" />
+      </Wiersz>
+    </Sekcja>
+  );
+}
+
 function Praca({
   dane,
   ustaw,
@@ -307,7 +325,7 @@ function Praca({
   );
   return (
     <Sekcja tytul="Praca" opis="Jak zaczyna się dzień i czym wysyłasz wiadomość.">
-      <Wiersz tytul="Wysyłanie wiadomości" opis="Na telefonie Enter zawsze dodaje nową linię — wysyła przycisk.">
+      <Wiersz tytul="Wysyłanie wiadomości" opis="Na telefonie Enter zawsze dodaje nową linię – wysyła przycisk.">
         <Select
           label="Wysyłanie wiadomości"
           hideLabel
@@ -419,7 +437,7 @@ function Powiadomienia() {
   const opis: Record<PushStatus, string> = {
     unsupported: "Ta przeglądarka nie obsługuje powiadomień.",
     "server-off": "Powiadomienia nie są włączone na tym serwerze.",
-    denied: "Powiadomienia są zablokowane w ustawieniach przeglądarki — odblokuj je tam.",
+    denied: "Powiadomienia są zablokowane w ustawieniach przeglądarki – odblokuj je tam.",
     off: "Wyłączone na tym urządzeniu.",
     on: "Włączone na tym urządzeniu.",
   };
@@ -490,7 +508,7 @@ function Bezpieczenstwo() {
               {sesja.biezaca && <span className="ml-2 rounded-md bg-accent-soft px-1.5 py-0.5 text-xs text-accent">ta przeglądarka</span>}
             </span>
             <span className="text-xs text-muted">
-              {sesja.adres_ip || "—"} · ostatnio {czas(sesja.ostatnio)}
+              {sesja.adres_ip || "–"} · ostatnio {czas(sesja.ostatnio)}
             </span>
           </li>
         ))}
@@ -616,20 +634,20 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
 
   return (
     <div className="h-full overflow-y-auto">
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-6">
-      <h1 className="font-heading text-2xl font-bold tracking-tight">Ustawienia</h1>
-      <p className="mt-1 text-muted">Konto, wygląd, praca, głos, powiadomienia i Twoje dane.</p>
-      <div className="mt-6 grid gap-4">
-        <Konto profil={profil} onZmiana={setProfil} />
-        <Wyglad dane={dane} ustaw={ustaw} />
-        <Praca dane={dane} ustaw={ustaw} />
-        <Glos dane={dane} ustaw={ustaw} />
-        <Powiadomienia />
-        <Bezpieczenstwo />
-        <CoNowego />
-        <Skroty openModule={openModule} />
+      <ModuleHeader title="Ustawienia" subtitle="Konto, wygląd, praca, głos, powiadomienia i Twoje dane." />
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-6">
+        <div className="grid gap-4">
+          <Konto profil={profil} onZmiana={setProfil} />
+          <Wyglad dane={dane} ustaw={ustaw} />
+          <Praca dane={dane} ustaw={ustaw} />
+          <EdytorKodu />
+          <Glos dane={dane} ustaw={ustaw} />
+          <Powiadomienia />
+          <Bezpieczenstwo />
+          <CoNowego />
+          <Skroty openModule={openModule} />
+        </div>
       </div>
-    </div>
     </div>
   );
 }

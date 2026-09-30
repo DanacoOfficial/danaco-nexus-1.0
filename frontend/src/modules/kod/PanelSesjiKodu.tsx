@@ -1,0 +1,29 @@
+// Sesja Kodu jako zawartość panelu okna roboczego: rozmowa w trybie `code` z nazwą projektu.
+// Z identyfikatorem otwiera wskazaną sesję, bez niego – nową sesję projektu.
+
+import type { ZawartoscPanelu } from "../../shell/panele/model";
+import { SesjaKodu } from "./SesjaKodu";
+import { zapiszUklad } from "./ukladProjektu";
+
+export interface PanelSesjiKoduProps {
+  zawartosc: Extract<ZawartoscPanelu, { rodzaj: "rozmowa" }>;
+  openConversation: (id: string) => void;
+}
+
+export function PanelSesjiKodu({ zawartosc, openConversation }: PanelSesjiKoduProps) {
+  const projekt = zawartosc.projekt;
+  if (!projekt) return <p className="p-4 text-sm text-muted">Wybierz projekt w module Kod.</p>;
+  return (
+    <SesjaKodu
+      project={projekt}
+      onRunFinished={() => undefined}
+      openConversation={openConversation}
+      startOd={zawartosc.id ? "ostatnia" : "nowa"}
+      sesja={zawartosc.id ?? undefined}
+      onZmianaSesji={(id) => {
+        if (id) zapiszUklad(projekt, { sesjaPanelu: id });
+      }}
+      etykieta={`Sesja kodu – ${projekt}`}
+    />
+  );
+}

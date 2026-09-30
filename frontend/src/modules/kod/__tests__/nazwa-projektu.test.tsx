@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const kodApi = vi.hoisted(() => ({
+  status: vi.fn(),
   projects: vi.fn(),
   tree: vi.fn(),
   file: vi.fn(),
@@ -24,6 +25,7 @@ const propsy = { openConversation: () => undefined, openModule: () => undefined,
 beforeEach(() => {
   kodApi.projects.mockResolvedValue([]);
   kodApi.tree.mockResolvedValue({ path: "", entries: [] });
+  kodApi.status.mockResolvedValue({ git: true, branch: "main", changes: [] });
   kodApi.conversations.mockResolvedValue([]);
   kodApi.create.mockResolvedValue({ name: "sklep_1", git: true, branch: "main", modified: "" });
 });

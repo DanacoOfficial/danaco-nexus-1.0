@@ -1,0 +1,59 @@
+// Agenci, Twój plan i Narzędzia mają wspólny nagłówek modułu (ModuleHeader): jeden h1 w <header>.
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+
+const { zadania, wlasni, cennik } = vi.hoisted(() => ({ zadania: vi.fn(), wlasni: vi.fn(), cennik: vi.fn() }));
+vi.mock("../modules/agenci/api", async (oryginal) => {
+  const rzeczywisty = await oryginal<typeof import("../modules/agenci/api")>();
+  return { ...rzeczywisty, agenciApi: { ...rzeczywisty.agenciApi, tasks: zadania, wlasni } };
+});
+vi.mock("../platnosci/api", async (oryginal) => {
+  const rzeczywisty = await oryginal<typeof import("../platnosci/api")>();
+  return { ...rzeczywisty, platnosciApi: { ...rzeczywisty.platnosciApi, cennik } };
+});
+
+import { AgenciPage } from "../modules/agenci";
+import { PlatnosciPage } from "../platnosci";
+import { module as mozliwosci } from "../modules/mozliwosci";
+
+afterEach(cleanup);
+
+function naglowekModulu(tytul: string): HTMLElement {
+  const h1 = screen.getByRole("heading", { level: 1, name: tytul });
+  const header = h1.closest("header");
+  expect(header).not.toBeNull();
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  return header as HTMLElement;
+}
+
+describe("nagłówek modułu", () => {
+  it("Agenci: ModuleHeader z podpisem o miejscach", async () => {
+    zadania.mockResolvedValue({
+      active: [],
+      finished: [],
+      config: { concurrency: 4, queued: 0, subagents: true, max_subagents: 3, web_tools: true },
+    });
+    wlasni.mockResolvedValue([]);
+    render(<AgenciPage openConversation={() => undefined} openChat={() => undefined} openModule={() => undefined} />);
+    const header = naglowekModulu("Agenci");
+    await waitFor(() => expect(header.textContent).toContain("Pracuje 0 z 4 miejsc."));
+  });
+
+  it("Twój plan: ModuleHeader także w stanie wczytywania i błędu", async () => {
+    cennik.mockReturnValue(new Promise(() => undefined));
+    const wczytywanie = render(<PlatnosciPage />);
+    naglowekModulu("Twój plan");
+    wczytywanie.unmount();
+    cennik.mockRejectedValue(new Error("awaria"));
+    render(<PlatnosciPage />);
+    await screen.findByRole("alert");
+    naglowekModulu("Twój plan");
+  });
+
+  it("Narzędzia: ModuleHeader", () => {
+    const Strona = mozliwosci.Page;
+    render(<Strona openChat={() => undefined} openConversation={() => undefined} openModule={() => undefined} />);
+    naglowekModulu("Narzędzia");
+  });
+});

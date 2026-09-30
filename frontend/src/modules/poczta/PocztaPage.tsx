@@ -62,7 +62,7 @@ function NotConfigured({ state, onPodlacz }: { state: MailState; onPodlacz: () =
             Szuka w skrzynce konkretnej sprawy, nie tylko po słowie w temacie.
           </li>
           <li className="rounded-xl bg-raised/60 px-3 py-2">
-            Pisze odpowiedź i zostawia ją w wersjach roboczych — wysyłasz Ty.
+            Pisze odpowiedź i zostawia ją w wersjach roboczych – wysyłasz Ty.
           </li>
           <li className="rounded-xl bg-raised/60 px-3 py-2">
             Wyciąga z wiadomości terminy i wstawia je do kalendarza.

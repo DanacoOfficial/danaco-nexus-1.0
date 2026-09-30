@@ -33,10 +33,10 @@ export const KIND_HINTS: Record<DeviceKind, string> = {
   // Telefon nie ma ekranu „Połącz z serwerem”, pola na klucz ani czytnika kodów: aplikacja
   // Android zakłada klucz sama, przy pierwszym zalogowaniu w oknie Nexusa. Podpowiedź mówiła
   // co innego, więc użytkownik szukał w aplikacji funkcji, której tam nie ma.
-  android: "Aplikacji na telefonie nie podaje się klucza — wystarczy zalogować się w niej, a klucz urządzenia powstanie sam. Ten klucz nie będzie potrzebny, możesz go cofnąć.",
+  android: "Aplikacji na telefonie nie podaje się klucza – wystarczy zalogować się w niej, a klucz urządzenia powstanie sam. Ten klucz nie będzie potrzebny, możesz go cofnąć.",
   // Pulpit ma prostszą drogę: „Połącz komputer” robi klucz z sesji okna. Ręczne wklejenie
   // zostaje jako zapas (`desktop/src/ui/settings.html` — sekcja „Wklej klucz ręcznie”).
-  desktop: "W Nexus Desktop wystarczy „Połącz komputer” w ustawieniach — klucz powstanie z sesji okna. Ten klucz wklej, gdy wolisz zrobić to ręcznie.",
+  desktop: "W Nexus Desktop wystarczy „Połącz komputer” w ustawieniach – klucz powstanie z sesji okna. Ten klucz wklej, gdy wolisz zrobić to ręcznie.",
   rozszerzenie: "Kliknij ikonę rozszerzenia Nexus, otwórz ustawienia i wklej adres serwera oraz klucz.",
   inne: "Inne urządzenia połączysz, gdy będzie dla nich gotowa aplikacja. Ten klucz nie będzie potrzebny, możesz go cofnąć.",
 };

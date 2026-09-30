@@ -26,21 +26,22 @@ describe("nagłówek pierwszego stopnia tam, gdzie nie ma strony modułu", () =>
   });
 
   it("strona Płatności ma tytuł także w stanie gotowym", () => {
-    // Nie tylko w gałęzi wczytywania i błędu — tam stał od początku.
-    expect(zrodloPlatnosci.split("<h1").length - 1).toBeGreaterThanOrEqual(3);
+    // Jeden nagłówek modułu (ModuleHeader z `h1`) obejmuje wczytywanie, błąd i stan gotowy.
+    expect(zrodloPlatnosci.split('<ModuleHeader title="Twój plan"').length - 1).toBe(1);
+    expect(zrodloPlatnosci).not.toContain("<h1");
   });
 });
 
 describe("tytuł okna", () => {
   // `applyIndexing` zna tylko rodzaj ekranu („app”), więc każdy moduł miał ten sam tytuł.
   // Przy zainstalowanej aplikacji to tytuł w przełączniku okien systemu. Zmierzone na
-  // zbudowanym interfejsie po poprawce: „Pliki — Danaco Nexus”, „Obrazy — Danaco Nexus”.
+  // zbudowanym interfejsie po poprawce: „Pliki – Danaco Nexus”, „Obrazy – Danaco Nexus”.
   it("powłoka dokłada do tytułu nazwę modułu albo rozmowy", () => {
     expect(zrodloPowloki).toContain("document.title = nazwaEkranu");
-    expect(zrodloPowloki).toContain('module?.label ?? chat.detail?.title');
+    expect(zrodloPowloki).toContain('module?.label ?? tytulRozmowy');
   });
 
   it("bez nazwy zostaje sam tytuł produktu, a nie myślnik na początku", () => {
-    expect(zrodloPowloki).toContain('`${nazwaEkranu} — Danaco Nexus` : "Danaco Nexus"');
+    expect(zrodloPowloki).toContain('`${nazwaEkranu} – Danaco Nexus` : "Danaco Nexus"');
   });
 });

@@ -4,7 +4,7 @@
 
 import type { ComponentType } from "react";
 import { FileIcon, LogoutIcon, SunIcon } from "../components/icons";
-import { ChatIcon, LayoutIcon } from "./icons";
+import { ChatIcon, LayoutIcon, SplitIcon, TerminalIcon } from "./icons";
 
 /** Działania, które powłoka udostępnia paletę. */
 export interface AkcjePalety {
@@ -14,13 +14,24 @@ export interface AkcjePalety {
   otworzModul: (id: string) => void;
   nowyKatalog: (nazwa: string) => void;
   nowaStrona: (nazwa: string) => void;
+  /** Dzieli okno na dwa panele (nowa rozmowa obok); brak = okno nie ma paneli i polecenia nie ma na liście. */
+  podzielOkno?: () => void;
+  /** Otwiera terminal w drugim panelu; brak = polecenia nie ma na liście. */
+  otworzTerminal?: () => void;
 }
+
+/** Skrót obsługiwany przez powłokę okna: podział okna (Ctrl+\). */
+export const SKROT_PODZIALU_OKNA = ["Ctrl", "\\"];
 
 export interface PolecenieDefinicja {
   id: string;
   label: string;
   description?: string;
   ikona: ComponentType<{ size?: number }>;
+  /** Skrót klawiszowy pokazany przy poleceniu; tylko taki, który powłoka obsługuje. */
+  skrot?: string[];
+  /** Akcja powłoki, bez której polecenie nie ma sensu (paleta poza oknem z panelami jej nie ma). */
+  wymaga?: keyof AkcjePalety;
   /** Wykonanie polecenia; brak = polecenie tylko podpowiada wpis (`wpisz`). */
   uruchom?: (akcje: AkcjePalety) => void;
   /** Tekst wstawiany do pola, gdy polecenie wymaga nazwy; paleta zostaje otwarta. */
@@ -73,6 +84,23 @@ export const POLECENIA_PALETY: PolecenieDefinicja[] = [
     description: "Zakończ sesję na tym urządzeniu",
     ikona: LogoutIcon,
     uruchom: (akcje) => akcje.wyloguj(),
+  },
+  {
+    id: "podziel-okno",
+    label: "Podziel okno",
+    description: "Druga rozmowa obok, każda z własnym polem i zadaniem",
+    ikona: SplitIcon,
+    skrot: SKROT_PODZIALU_OKNA,
+    wymaga: "podzielOkno",
+    uruchom: (akcje) => akcje.podzielOkno?.(),
+  },
+  {
+    id: "terminal",
+    label: "Terminal",
+    description: "Powłoka w drugim panelu okna",
+    ikona: TerminalIcon,
+    wymaga: "otworzTerminal",
+    uruchom: (akcje) => akcje.otworzTerminal?.(),
   },
 ];
 

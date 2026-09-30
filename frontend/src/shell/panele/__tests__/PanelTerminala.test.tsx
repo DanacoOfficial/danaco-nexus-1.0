@@ -1,0 +1,53 @@
+// Panel „terminal” montuje powłokę z modułu terminal i przekazuje projekt.
+
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DostawcaPaneli, type OtwieraniePaneli } from "../kontekstPaneli";
+
+vi.mock("../../../terminal", () => ({
+  TerminalPowloki: ({ projekt }: { projekt: string }) => <div data-testid="powloka">powłoka {projekt}</div>,
+}));
+
+const projekty = vi.fn();
+vi.mock("../../../modules/kod/api", () => ({ kodApi: { projects: () => projekty() } }));
+
+import { PanelTerminala } from "../PanelTerminala";
+
+function kontrakt(): OtwieraniePaneli {
+  return { otworzObok: vi.fn(), otworzTutaj: vi.fn(), dolaczDoRozmowy: vi.fn(), wynikiRozmowy: [] };
+}
+
+afterEach(cleanup);
+
+describe("PanelTerminala", () => {
+  it("renderuje powłokę dla projektu", () => {
+    render(<PanelTerminala zawartosc={{ rodzaj: "terminal", projekt: "sklep" }} />);
+    expect(screen.getByTestId("powloka").textContent).toBe("powłoka sklep");
+  });
+
+  it("bez projektu prosi o wybór projektu i nie montuje powłoki", async () => {
+    projekty.mockResolvedValue([]);
+    render(<PanelTerminala zawartosc={{ rodzaj: "terminal" }} />);
+    expect(screen.getByText("Wybierz projekt, aby otworzyć terminal.")).toBeTruthy();
+    expect(await screen.findByText("Brak projektów.")).toBeTruthy();
+    expect(screen.queryByTestId("powloka")).toBeNull();
+  });
+
+  it("wybór projektu otwiera terminal tego projektu w tym samym panelu", async () => {
+    projekty.mockResolvedValue([{ name: "sklep", git: false, branch: "", modified: "" }]);
+    const okno = kontrakt();
+    render(
+      <DostawcaPaneli value={okno}>
+        <PanelTerminala zawartosc={{ rodzaj: "terminal" }} />
+      </DostawcaPaneli>,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "sklep" }));
+    expect(okno.otworzTutaj).toHaveBeenCalledWith({ rodzaj: "terminal", projekt: "sklep" });
+  });
+
+  it("błąd wczytania projektów jest komunikowany", async () => {
+    projekty.mockRejectedValue(new Error("x"));
+    render(<PanelTerminala zawartosc={{ rodzaj: "terminal" }} />);
+    expect((await screen.findByRole("alert")).textContent).toBe("Nie udało się wczytać projektów.");
+  });
+});

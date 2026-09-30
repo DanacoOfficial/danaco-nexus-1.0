@@ -92,6 +92,18 @@ describe("NarzedziaInspekcji", () => {
     expect(naDolacz.mock.calls[0]![0].zrzut).toBeUndefined();
   });
 
+  it("bez zrzutów (rozmowa przyjmuje sam tekst) nie robi wycinka i chowa „Zrzut ekranu do rozmowy”", async () => {
+    const z = atrapa();
+    const naDolacz = vi.fn();
+    render(<NarzedziaInspekcji zrodlo={z} naDolaczDoRozmowy={naDolacz} zrzuty={false} />);
+    expect(screen.queryByRole("button", { name: "Zrzut ekranu do rozmowy" })).toBeNull();
+    z.emituj({ rodzaj: "wskazano", wezel: WEZEL });
+    fireEvent.click(screen.getByRole("button", { name: "Popraw ten element z Nexusem" }));
+    await waitFor(() => expect(naDolacz).toHaveBeenCalled());
+    expect(naDolacz.mock.calls[0]![0].zrzut).toBeUndefined();
+    expect(z.zrzut).not.toHaveBeenCalled();
+  });
+
   it("„Zrzut ekranu do rozmowy” dołącza zrzut całego podglądu", async () => {
     const z = atrapa();
     const naDolacz = vi.fn();

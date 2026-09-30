@@ -44,6 +44,7 @@ from starlette.websockets import WebSocketState
 
 from nexus.api.auth import token_hash
 from nexus.db import UserSession, utcnow
+from nexus.platnosci import pulapy
 from nexus.research.web import check_url
 from nexus.tworczy.przegladarka import BladPrzegladarki, Przegladarka, gniazdo_konta
 
@@ -64,9 +65,12 @@ CZAS_POLECENIA_S = 20.0
 
 KOD_BRAK_SESJI = 4401
 KOD_OBCY_ORIGIN = 4403
+KOD_GOSC = 4405
 KOD_BEZCZYNNOSC = 4408
 KOD_ZAJETE = 4409
 KOD_LIMIT = 4429
+
+KOMUNIKAT_GOSC = "Przeglądarka na żywo nie jest dostępna w koncie próbnym. Załóż konto, aby z niej korzystać."
 
 DOMYSLNA_SZEROKOSC = 960
 DOMYSLNA_WYSOKOSC = 600
@@ -225,6 +229,8 @@ class PolaczenieGniazdo:
 _wlasne: dict[uuid.UUID, Przegladarka] = {}
 #: Aktywne połączenia podglądu: jedno na konto.
 _widzowie: dict[uuid.UUID, SesjaPodgladu] = {}
+# Zadania sprzątania po rozłączeniu; silne odwołania, żeby pętla zdarzeń ich nie porzuciła.
+_sprzatania: set[asyncio.Task[None]] = set()
 
 
 async def otworz_zrodlo(wlasciciel: uuid.UUID) -> ZrodloCdp | None:
@@ -1086,6 +1092,18 @@ async def kanal(websocket: WebSocket) -> None:
         await _zamknij(websocket, KOD_BRAK_SESJI, "Wymagane logowanie")
         return
     wlasciciel = sesja_konta.owner_id
+    # Chromium na serwerze nie jest dostępny w koncie próbnym: ani podgląd, ani start z paska adresu.
+    if await pulapy.czy_gosc(websocket.app.state.database, wlasciciel):
+        await websocket.send_json(
+            {
+                "typ": "blad",
+                "seq": 1,
+                "kod": "gosc",
+                "komunikat": KOMUNIKAT_GOSC,
+            }
+        )
+        await _zamknij(websocket, KOD_GOSC, "Konto próbne")
+        return
     if wlasciciel in _widzowie:
         await websocket.send_json(
             {
@@ -1131,8 +1149,18 @@ async def kanal(websocket: WebSocket) -> None:
             del _widzowie[wlasciciel]
         for zadanie in zadania:
             zadanie.cancel()
-        await asyncio.gather(*zadania, return_exceptions=True)
-        await sesja.zakoncz()
+        # Osobne zadanie w osłonie: anulowanie obsługi gniazda (zamknięcie serwera, rozłączenie
+        # w trakcie sprzątania) nie może zostawić przeglądarki konta w rękach użytkownika.
+        sprzatanie = asyncio.create_task(_sprzataj(sesja, zadania))
+        _sprzatania.add(sprzatanie)
+        sprzatanie.add_done_callback(_sprzatania.discard)
+        await asyncio.shield(sprzatanie)
+
+
+async def _sprzataj(sesja: SesjaPodgladu, zadania: list[asyncio.Task[Any]]) -> None:
+    """Kończy zadania tła widza i oddaje sterowanie agentowi."""
+    await asyncio.gather(*zadania, return_exceptions=True)
+    await sesja.zakoncz()
 
 
 async def _szukaj_sesji(sesja: SesjaPodgladu) -> None:

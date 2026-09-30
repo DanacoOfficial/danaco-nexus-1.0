@@ -74,7 +74,7 @@ export function PasekPlanu({ onZmienPlan }: { onZmienPlan: () => void }) {
   if (start) {
     return (
       <div className="flex flex-nowrap items-center gap-3 border-b border-line/60 bg-raised/70 px-4 py-2 text-sm">
-        <span className="min-w-0 truncate text-muted">Zacznij od pierwszego zadania — dostęp startowy już czeka.</span>
+        <span className="min-w-0 truncate text-muted">Zacznij od pierwszego zadania – dostęp startowy już czeka.</span>
       </div>
     );
   }

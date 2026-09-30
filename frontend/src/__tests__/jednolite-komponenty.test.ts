@@ -24,7 +24,6 @@ const TYMCZASOWE: string[] = [];
 /** Miejsca, w których przycisk główny ma jeszcze własny wygląd; każde należy do innego wykonawcy. */
 const TYMCZASOWE_PRZYCISKI = [
   ...TYMCZASOWE,
-  "modules/kod/", // przyciski główne Kodu migruje G3 (karta 11.5, wiersz Kod); okna i pola wyboru już zgodne
 ];
 
 const WZORCE: Array<{ nazwa: string; wzorzec: RegExp }> = [

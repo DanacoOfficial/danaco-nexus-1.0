@@ -75,11 +75,13 @@ function ustawMotyw(): string {
   return nazwa;
 }
 
-export default function KodMonaco({ wartosc, jezyk, tylkoOdczyt, zawijanie, etykieta, naZmiane, rewizja = 0 }: WlasciwosciWidokuKodu) {
+export default function KodMonaco({ wartosc, jezyk, tylkoOdczyt, zawijanie, etykieta, naZmiane, naZaznaczenie, rewizja = 0 }: WlasciwosciWidokuKodu) {
   const korzen = useRef<HTMLDivElement>(null);
   const edytor = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const naZmianeRef = useRef(naZmiane);
   naZmianeRef.current = naZmiane;
+  const naZaznaczenieRef = useRef(naZaznaczenie);
+  naZaznaczenieRef.current = naZaznaczenie;
   const poczatkowa = useRef({ wartosc, jezyk, tylkoOdczyt, zawijanie, etykieta });
 
   useEffect(() => {
@@ -101,11 +103,20 @@ export default function KodMonaco({ wartosc, jezyk, tylkoOdczyt, zawijanie, etyk
     });
     edytor.current = nowy;
     const nasluch = nowy.onDidChangeModelContent(() => naZmianeRef.current?.(nowy.getValue()));
+    const nasluchZaznaczenia = nowy.onDidChangeCursorSelection((zdarzenie) => {
+      const zaznaczenie = zdarzenie.selection;
+      const model = nowy.getModel();
+      if (!model || zaznaczenie.isEmpty()) return naZaznaczenieRef.current?.(null);
+      // Zaznaczenie kończące się na początku wiersza nie obejmuje tego wiersza.
+      const doWiersza = zaznaczenie.endColumn === 1 && zaznaczenie.endLineNumber > zaznaczenie.startLineNumber ? zaznaczenie.endLineNumber - 1 : zaznaczenie.endLineNumber;
+      naZaznaczenieRef.current?.({ tekst: model.getValueInRange(zaznaczenie), odWiersza: zaznaczenie.startLineNumber, doWiersza });
+    });
     const obserwator = new MutationObserver(ustawMotyw);
     obserwator.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => {
       obserwator.disconnect();
       nasluch.dispose();
+      nasluchZaznaczenia.dispose();
       nowy.getModel()?.dispose();
       nowy.dispose();
       edytor.current = null;

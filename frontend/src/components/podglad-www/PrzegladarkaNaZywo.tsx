@@ -6,13 +6,11 @@
 // (`renderujNarzedzia` — komponent NarzedziaInspekcji podglądu stron własnych, zasilany tym samym
 // interfejsem `ZrodloInspekcji`); bez niego działa wbudowany, prosty widok zdarzeń.
 //
-// Podpięcie (po scaleniu 7.2 i 5. wykonawcy do gałęzi grupy):
-//   import { PrzegladarkaNaZywo } from "../components/podglad-www/PrzegladarkaNaZywo";
-//   <PrzegladarkaNaZywo renderujNarzedzia={(zrodlo) => <NarzedziaInspekcji zrodlo={zrodlo} />} />
-// jako zawartość panelu `podglad-www` w trybie na żywo (komponent sam łączy się z serwerem i sam
-// rozłącza przy odmontowaniu; zamiast własnego kanału przyjmuje też `kanal` z zewnątrz, gdy dwa
-// miejsca mają pokazywać tę samą sesję). Wejście z kroku rozmowy, w którym agent używa narzędzi
-// `browser_*` („Pokaż na żywo”), otwiera ten panel — zmiana w Turns.tsx należy do 1. wykonawcy.
+// Panel „podglad-www” z adresem `na-zywo:` (shell/panele/PanelPodgladuWww.tsx) składa ten komponent
+// z NarzedziaInspekcji jako `renderujNarzedzia`. Komponent sam łączy się z serwerem i sam rozłącza
+// przy odmontowaniu; zamiast własnego kanału przyjmuje też `kanal` z zewnątrz, gdy dwa miejsca mają
+// pokazywać tę samą sesję. Wejście z kroku rozmowy, w którym agent używa narzędzi `browser_*`
+// („Pokaż na żywo”), otwiera ten panel.
 
 import {
   type FormEvent,
@@ -41,6 +39,8 @@ export interface PrzegladarkaNaZywoProps {
   kanal?: KanalNaZywo;
   /** Panel narzędzi inspekcji (konsola, sieć, elementy) zasilany kanałem. */
   renderujNarzedzia?: (zrodlo: ZrodloInspekcji) => ReactNode;
+  /** Adres otwierany raz po połączeniu, gdy przeglądarka konta nie jest jeszcze otwarta; działającej sesji agenta nie rusza. */
+  adresPoczatkowy?: string;
   className?: string;
 }
 
@@ -73,7 +73,7 @@ function komunikatStanu(stan: StanKanalu): string {
     : "Sterowanie ma agent. Kliknij „Przejmij”, aby wpisywać i klikać.";
 }
 
-export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, className }: PrzegladarkaNaZywoProps) {
+export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, adresPoczatkowy, className }: PrzegladarkaNaZywoProps) {
   const wlasny = useRef<KanalNaZywo | null>(null);
   const kanal = useMemo(() => {
     if (kanalZewnetrzny) return kanalZewnetrzny;
@@ -114,6 +114,13 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
       if (!kanalZewnetrzny) kanal.rozlacz();
     };
   }, [kanal, kanalZewnetrzny]);
+
+  const adresPoczatkowyWyslany = useRef(false);
+  useEffect(() => {
+    if (!adresPoczatkowy || adresPoczatkowyWyslany.current || !polaczono || stan.aktywna) return;
+    adresPoczatkowyWyslany.current = true;
+    kanal.nawiguj(adresPoczatkowy);
+  }, [adresPoczatkowy, polaczono, stan.aktywna, kanal]);
 
   useEffect(() => {
     if (!edytujeAdres) setAdres(stan.adres);
@@ -314,6 +321,17 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
     ? `Podgląd przeglądarki na żywo: ${stan.tytul}${przejete ? ". Sterowanie przejęte, klawiatura trafia do strony. Shift i Esc wychodzą z podglądu." : "."}`
     : "Podgląd przeglądarki na żywo";
 
+  // Konto próbne: serwer odmawia Chromium, więc zamiast nieczynnego paska i obrazu tylko komunikat.
+  if (stan.powodZamkniecia === "gosc") {
+    return (
+      <section aria-label="Przeglądarka na żywo" className={`flex min-h-0 min-w-0 flex-col gap-2 p-4 text-fg ${className ?? ""}`}>
+        <p role="status" className="text-sm text-muted" data-testid="stan-kanalu">
+          {komunikatStanu(stan)}
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section
       aria-label="Przeglądarka na żywo"
@@ -400,7 +418,7 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
         />
         {!stan.aktywna ? (
           <div className="grid min-h-[12rem] place-items-center p-6 text-center text-sm text-muted">
-            {polaczono ? "Przeglądarka nie jest teraz otwarta." : "Łączenie z przeglądarką…"}
+            {polaczono ? "Przeglądarka nie jest teraz otwarta." : stan.polaczenie === "zamkniete" ? "Połączenie zamknięte." : "Łączenie z przeglądarką…"}
           </div>
         ) : null}
         {obrys && wymiaryStrony.w > 0 ? (

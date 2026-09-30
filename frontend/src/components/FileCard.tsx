@@ -1,15 +1,35 @@
 // Karta pliku: miniatura, nazwa, rozmiar, podgląd i pobieranie.
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { downloadUrl, thumbnailUrl, type FileInfo } from "../api";
 import { formatSize } from "../runState";
+import { FolderIcon } from "../ui/Icons";
+import { useOtwieraniePaneli, zawartoscPlikuRozmowy } from "../shell/panele/kontekstPaneli";
 import { DownloadIcon, EyeIcon, FileIcon } from "./icons";
+import { rozpoznajTyp } from "./podglad/zrodla";
 
-const PREVIEWABLE = /^(image\/|application\/pdf|audio\/|video\/|text\/plain)/;
 const THUMBNAIL = /^(image\/(jpeg|png|webp|gif|tiff|bmp)|application\/pdf)/;
 
+/** Od tej szerokości okna plik otwiera się w panelu obok rozmowy (poniżej – okno nakładkowe). */
+export const SZEROKOSC_PANELU_PLIKU = 1024;
+
+/** Adres modułu Pliki z zaznaczonym plikiem (parametr `plik` = identyfikator pliku konta). */
+export function adresWPlikach(file: FileInfo): string {
+  return `/m/pliki?plik=${encodeURIComponent(file.id)}`;
+}
+
+/** Przejście w aplikacji bez przeładowania (App nasłuchuje `popstate`); z modyfikatorem – zwykły odsyłacz. */
+function przejdzWAplikacji(zdarzenie: MouseEvent<HTMLAnchorElement>, adres: string) {
+  if (zdarzenie.button !== 0 || zdarzenie.metaKey || zdarzenie.ctrlKey || zdarzenie.shiftKey || zdarzenie.altKey) return;
+  zdarzenie.preventDefault();
+  window.history.pushState(null, "", adres);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
+/** Podgląd mają typy rozpoznane przez wspólny podgląd plików; SVG tylko do pobrania (aktywna treść). */
 export function canPreview(file: FileInfo): boolean {
-  return PREVIEWABLE.test(file.mime) && file.mime !== "image/svg+xml";
+  if (file.mime === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg")) return false;
+  return rozpoznajTyp(file.name, file.mime).rodzaj !== "inny";
 }
 
 function extension(name: string): string {
@@ -28,7 +48,12 @@ export function FileCard({
 }) {
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
   const showThumbnail = THUMBNAIL.test(file.mime) && !thumbnailFailed;
-  const open = () => (canPreview(file) ? onPreview(file) : window.open(downloadUrl(file), "_blank"));
+  const panele = useOtwieraniePaneli();
+  const preview = () => {
+    if (panele && window.innerWidth >= SZEROKOSC_PANELU_PLIKU) panele.otworzObok(zawartoscPlikuRozmowy(file));
+    else onPreview(file);
+  };
+  const open = () => (canPreview(file) ? preview() : window.open(downloadUrl(file), "_blank"));
   return (
     <div
       className={`group flex min-w-0 items-center gap-2.5 rounded-xl border border-line bg-app p-1.5 pr-1 ${
@@ -60,13 +85,24 @@ export function FileCard({
         <span className="truncate text-sm font-medium" title={file.name}>
           {file.name}
         </span>
-        <span className="text-xs text-muted">{formatSize(file.size)}</span>
+        <span className="text-xs whitespace-nowrap text-muted">{formatSize(file.size)}</span>
       </button>
       <div className="flex shrink-0">
         {canPreview(file) && !compact && (
-          <button type="button" className="icon-btn size-8" onClick={() => onPreview(file)} aria-label="Podgląd">
+          <button type="button" className="icon-btn size-8" onClick={preview} aria-label="Podgląd">
             <EyeIcon size={17} />
           </button>
+        )}
+        {!compact && (
+          <a
+            className="icon-btn size-8"
+            href={adresWPlikach(file)}
+            aria-label="Pokaż w Plikach"
+            title="Pokaż w Plikach"
+            onClick={(zdarzenie) => przejdzWAplikacji(zdarzenie, adresWPlikach(file))}
+          >
+            <FolderIcon size={17} />
+          </a>
         )}
         <a className="icon-btn size-8" href={downloadUrl(file)} download={file.name} aria-label="Pobierz">
           <DownloadIcon size={17} />
