@@ -60,6 +60,7 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"newtabTitle", IDS_NEXUS_NEWTAB_TITLE},
     {"newtabSearch", IDS_NEXUS_NEWTAB_SEARCH},
     {"newtabSearchButton", IDS_NEXUS_NEWTAB_SEARCH_BUTTON},
+    {"cloudBackup", IDS_NEXUS_CLOUD_BACKUP},
     {"cloudDownloads", IDS_NEXUS_CLOUD_DOWNLOADS},
     {"cloudSaveDownload", IDS_NEXUS_CLOUD_SAVE_DOWNLOAD},
     {"settingsTitle", IDS_NEXUS_SETTINGS_TITLE},

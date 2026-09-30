@@ -48,6 +48,7 @@ export const englishStrings = {
   newtabTitle: "New tab",
   newtabSearch: "Search the web",
   newtabSearchButton: "Search",
+  cloudBackup: "Back up profile",
   cloudDownloads: "Recent downloads",
   cloudSaveDownload: "Save to Cloud",
   settingsTitle: "Nexus settings",
