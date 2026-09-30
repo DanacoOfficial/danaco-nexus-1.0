@@ -132,7 +132,7 @@ faworyzuje mniejszy plik; inne tabele jak `AnnexK` bliżej odpowiadają temu, cz
 skala jakości AVIF jest inna), `--speed` (1 = najwolniej/najmniejszy plik, 10 = najszybciej,
 domyślnie 6). Dla `webp`: `--lossless`, `-q` (domyślnie 75).
 
-### 4.4 `benchmark_xl` — porównanie kodeków na zestawie obrazów
+### 4.4 `benchmark_xl` – porównanie kodeków na zestawie obrazów
 
 `benchmark_xl` (libjxl 0.12.0, polecenie w `/danaco/programy/bin`) koduje i dekoduje każdy obraz wskazanymi
 kodekami i zestawia rozmiar, bity na piksel, szybkość oraz miary jakości (Butteraugli, SSIMULACRA2, PSNR).

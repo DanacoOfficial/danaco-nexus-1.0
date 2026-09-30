@@ -248,7 +248,8 @@ używa się jednego z dwóch hostów, oba w `PATH` (`/danaco/programy/bin`). Ka�
 JACK; bez niego kończą się błędem (`Failed to init engine` w `carla-single`, brak klienta JACK w `jalv`).
 
 - **`jalv`** – minimalny host jednej wtyczki LV2 (URI albo preset), z oknem albo w konsoli (`-i`).
-  Wersja: `jalv --version` (kod 0). Uruchomienie: `jalv -i URI_WTYCZKI`.
+  Wersja: `jalv --version` wypisuje `jalv 1.8.0`, ale kończy się kodem 81 – próba:
+  `jalv --version 2>&1 | grep -q 'jalv 1'` (kod 0). Uruchomienie: `jalv -i URI_WTYCZKI`.
 - **`carla-single`** – ta sama rola dla wielu formatów (LV2, VST2, VST3, LADSPA, DSSI, SF2), składnia
   `carla-single [architektura] format nazwa-albo-URI [etykieta]`, np. `carla-single lv2 URI_WTYCZKI`.
   Bez argumentów wypisuje użycie i obsługiwane formaty (`timeout 10 carla-single` – kod 0, zawiera „Possible archs”).

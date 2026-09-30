@@ -264,7 +264,7 @@ poprzednimi markerami **plus** nowym. Przydatne, gdy konkretna platforma/urządz
 sprawdza obecność konkretnego brandu (np. `mp42`) przed akceptacją pliku, a domyślny eksport
 (`isom`/`avc1`) nie wystarcza.
 
-## 4a. qt-faststart i gpac — pozostałe narzędzia kontenera
+## 4a. qt-faststart i gpac – pozostałe narzędzia kontenera
 
 - **`qt-faststart`** (paczka FFmpeg, polecenie w `PATH`) przenosi indeks `moov` na początek pliku MP4/MOV bez
   ponownego kodowania, dzięki czemu film w przeglądarce startuje przed pobraniem całości.
