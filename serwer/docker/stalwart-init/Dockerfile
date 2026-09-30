@@ -1,0 +1,29 @@
+# One-shot initialiser of a containerised Stalwart (Compose, Helm): starts the server in recovery mode on
+# its data volume, applies the Nexus plan (`stalwart-plan --container`) with `stalwart-cli`, stops it.
+# Build context: the nexus-mail-server repository root.
+FROM node:24-bookworm-slim AS build
+ENV PNPM_HOME=/pnpm CI=true
+RUN corepack enable && corepack prepare pnpm@12.4.2 --activate
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm fetch
+COPY . .
+RUN pnpm install --frozen-lockfile --offline \
+  && pnpm --filter @nexus-mail/stalwart-plan run build \
+  && pnpm --filter @nexus-mail/stalwart-plan deploy --prod --legacy /out
+
+FROM debian:bookworm-slim AS cli
+ARG STALWART_CLI_VERSION=1.0.12
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils \
+  && base=https://github.com/stalwartlabs/cli/releases/download/v${STALWART_CLI_VERSION} \
+  && file=stalwart-cli-x86_64-unknown-linux-gnu.tar.xz \
+  && curl -fsSLO "$base/$file" && curl -fsSLO "$base/$file.sha256" \
+  && sha256sum -c "$file.sha256" \
+  && tar -xJf "$file" && install -m 0755 "$(find . -name stalwart-cli -type f | head -n 1)" /usr/local/bin/stalwart-cli
+
+FROM stalwartlabs/stalwart:v0.16.24
+COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=cli /usr/local/bin/stalwart-cli /usr/local/bin/stalwart-cli
+COPY --from=build /out /opt/stalwart-plan
+COPY docker/stalwart-init/init.sh /usr/local/bin/stalwart-init
+ENTRYPOINT ["/usr/local/bin/stalwart-init"]
