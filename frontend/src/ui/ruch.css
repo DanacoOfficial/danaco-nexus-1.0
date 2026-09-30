@@ -54,6 +54,16 @@
   opacity: var(--opacity-overlay-press);
 }
 
+/* Pozycja menu: 32 px przy myszy, 44 px na ekranie dotykowym (WCAG 2.5.8). */
+.ui-pozycja-menu {
+  min-block-size: var(--control-sm);
+}
+@media (pointer: coarse) {
+  .ui-pozycja-menu {
+    min-block-size: var(--control-touch-target);
+  }
+}
+
 /* Obszar trafienia na ekranie dotykowym — bez zmiany układu (WCAG 2.5.8). */
 @media (pointer: coarse) {
   .ui-cel-dotyku::before {
