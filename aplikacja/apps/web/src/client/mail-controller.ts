@@ -230,7 +230,8 @@ export class MailController {
   private async flush(): Promise<void> {
     try {
       const result = await this.sync.flush();
-      this.update({ online: !result.offline });
+      this.update({ online: !result.offline, rejected: this.state.rejected + result.dropped });
+      if (result.dropped > 0) await this.load(false);
     } catch (error) {
       this.fail(error);
     }
@@ -250,6 +251,11 @@ export class MailController {
 
   async identities(): Promise<Identity[]> {
     return (await this.api.identities()).list;
+  }
+
+  /** Hides the notice about refused offline changes. */
+  dismissRejected(): void {
+    this.update({ rejected: 0 });
   }
 
   mailbox(role: Parameters<typeof mailboxByRole>[1]): Mailbox | undefined {

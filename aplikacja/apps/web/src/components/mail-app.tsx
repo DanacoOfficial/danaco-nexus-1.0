@@ -244,6 +244,20 @@ export function MailApp({ email, name, locale }: MailAppProps) {
             {t.offline}
           </p>
         ) : null}
+        {state.rejected > 0 ? (
+          <p role="status" className="flex items-center justify-between gap-2 bg-subtle px-3 py-2">
+            <span>{t.changesRejected}</span>
+            <button
+              type="button"
+              aria-label={t.close}
+              onClick={() => {
+                controller?.dismissRejected();
+              }}
+            >
+              ×
+            </button>
+          </p>
+        ) : null}
         {state.error ? (
           <p role="alert" className="px-3 py-2 text-danger">
             {t.error}: {state.error}
