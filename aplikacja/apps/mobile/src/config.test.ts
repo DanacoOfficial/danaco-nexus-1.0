@@ -6,7 +6,7 @@ describe('mobileConfig', () => {
     expect(mobileConfig({})).toEqual({
       issuer: 'https://konto.nexus.danaco-core.pl',
       sessionUrl: 'https://mail.nexus.danaco-core.pl/.well-known/jmap',
-      resource: 'https://mail.nexus.danaco-core.pl',
+      resource: 'urn:nexus:mail',
       clientId: 'nexus-mobile',
       scopes: ['openid', 'email', 'profile', 'offline_access', 'mail'],
     });
@@ -16,10 +16,9 @@ describe('mobileConfig', () => {
     const config = mobileConfig({
       EXPO_PUBLIC_NEXUS_URL: 'http://10.0.2.2:12080/',
       EXPO_PUBLIC_NEXUS_ISSUER: 'http://10.0.2.2:13001',
-      EXPO_PUBLIC_NEXUS_RESOURCE: 'http://127.0.0.1:12080',
     });
     expect(config.sessionUrl).toBe('http://10.0.2.2:12080/.well-known/jmap');
-    expect(config.resource).toBe('http://127.0.0.1:12080');
+    expect(config.issuer).toBe('http://10.0.2.2:13001');
   });
 
   it('rejects plain HTTP to other hosts and invalid URLs', () => {

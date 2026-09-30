@@ -12,7 +12,8 @@ JMAP z tokenem Bearer (`@nexus-mail/jmap-client`). Katalogi natywne (`android/`,
 |---|---|
 | `EXPO_PUBLIC_NEXUS_URL` | `https://mail.nexus.danaco-core.pl` (sesja JMAP: `/.well-known/jmap`) |
 | `EXPO_PUBLIC_NEXUS_ISSUER` | `https://konto.nexus.danaco-core.pl` |
-| `EXPO_PUBLIC_NEXUS_RESOURCE` | jak `EXPO_PUBLIC_NEXUS_URL` (wskaźnik zasobu RFC 8707) |
+
+Token poczty jest wydawany dla wskaźnika zasobu `urn:nexus:mail` (RFC 8707), jak w webmailu.
 
 Poza HTTPS dopuszczony jest tylko loopback stosu deweloperskiego (`127.0.0.1`, w emulatorze `10.0.2.2`).
 
