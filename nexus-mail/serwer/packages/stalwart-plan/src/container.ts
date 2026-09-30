@@ -84,8 +84,16 @@ export function containerEnvironment(variables: Record<string, string | undefine
     webhook: controlPlane
       ? { url: `${controlPlane}/internal/webhooks/stalwart`, signatureKeyVariable: 'NEXUS_WEBHOOK_KEY' }
       : null,
+    // Bearer tokens of the webmail are verified only by the default directory, so it is Nexus Accounts
+    // unless `OIDC_DEFAULT_DIRECTORY=false`; the plan is applied through recovery mode either way.
     oidc: issuer
-      ? { issuerUrl: issuer, audience: 'nexus-mail', scopes: ['mail'], usernameClaim: 'email' }
+      ? {
+          issuerUrl: issuer,
+          audience: 'nexus-mail',
+          scopes: ['mail'],
+          usernameClaim: 'email',
+          defaultDirectory: variables['OIDC_DEFAULT_DIRECTORY'] !== 'false',
+        }
       : null,
     limits: {
       maxMessageSizeBytes: 52_428_800,
@@ -101,6 +109,8 @@ export function containerEnvironment(variables: Record<string, string | undefine
     },
     systemAccounts: [
       { name: 'administrator', domain: primary, role: 'admin', passwordVariable: 'NEXUS_ADMIN_PASSWORD' },
+      // Sender of transactional mail (Nexus Accounts: verification, security notices).
+      { name: 'no-reply', domain: primary, role: 'user', passwordVariable: 'NEXUS_SYSTEM_PASSWORD' },
       ...domains.flatMap((domain) =>
         ['postmaster', 'abuse', 'dmarc', 'tlsrpt'].map((name) => ({
           name,

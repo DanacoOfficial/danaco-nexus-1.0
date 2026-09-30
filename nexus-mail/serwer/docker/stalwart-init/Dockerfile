@@ -9,8 +9,9 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm fetch
 COPY . .
 RUN pnpm install --frozen-lockfile --offline \
-  && pnpm --filter @nexus-mail/stalwart-plan run build \
-  && pnpm --filter @nexus-mail/stalwart-plan deploy --prod --legacy /out
+  && pnpm --filter @nexus-mail/stalwart-plan --filter @nexus-mail/stalwart-client run build \
+  && pnpm --filter @nexus-mail/stalwart-plan deploy --prod --legacy /out/plan \
+  && pnpm --filter @nexus-mail/stalwart-client deploy --prod --legacy /out/client
 
 FROM debian:bookworm-slim AS cli
 ARG STALWART_CLI_VERSION=1.0.12
@@ -24,6 +25,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 FROM stalwartlabs/stalwart:v0.16.24
 COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 COPY --from=cli /usr/local/bin/stalwart-cli /usr/local/bin/stalwart-cli
-COPY --from=build /out /opt/stalwart-plan
+COPY --from=build /out/plan /opt/stalwart-plan
+COPY --from=build /out/client /opt/stalwart-client
+COPY docker/stalwart-init/create-api-key.mjs /opt/create-api-key.mjs
 COPY docker/stalwart-init/init.sh /usr/local/bin/stalwart-init
 ENTRYPOINT ["/usr/local/bin/stalwart-init"]
