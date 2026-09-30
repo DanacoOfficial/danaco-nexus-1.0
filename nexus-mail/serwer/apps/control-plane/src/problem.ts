@@ -34,6 +34,7 @@ const STATUS_TITLES: Record<number, string> = {
   403: 'Forbidden',
   404: 'Not Found',
   409: 'Conflict',
+  413: 'Content Too Large',
   422: 'Unprocessable Content',
   502: 'Bad Gateway',
   503: 'Service Unavailable',
@@ -85,6 +86,15 @@ export function toProblem(error: unknown, instance: string): ProblemDocument {
     const status = error.getStatus();
     return { type: 'about:blank', title: titleFor(status), status, instance };
   }
+  // Request errors of the body parser (http-errors: too large, malformed JSON) are the client's.
+  const clientStatus = (error as { status?: unknown; expose?: unknown } | null)?.status;
+  if (
+    typeof clientStatus === 'number' &&
+    clientStatus >= 400 &&
+    clientStatus < 500 &&
+    (error as { expose?: unknown }).expose === true
+  )
+    return { type: 'about:blank', title: titleFor(clientStatus), status: clientStatus, instance };
   return { type: 'about:blank', title: titleFor(500), status: 500, instance };
 }
 

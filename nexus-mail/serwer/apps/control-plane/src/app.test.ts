@@ -84,6 +84,17 @@ describe('problem details', () => {
       instance: '/a',
     });
     expect(toProblem(new Error('boom'), '/a')).toMatchObject({ status: 500 });
+    const tooLarge = Object.assign(new Error('request entity too large'), { status: 413, expose: true });
+    expect(toProblem(tooLarge, '/a')).toEqual({
+      type: 'about:blank',
+      title: 'Content Too Large',
+      status: 413,
+      instance: '/a',
+    });
+    const hidden = Object.assign(new Error('x'), { status: 413, expose: false });
+    expect(toProblem(hidden, '/a')).toMatchObject({ status: 500 });
+    expect(toProblem(Object.assign(new Error('x'), { status: 503, expose: true }), '/a')).toMatchObject({ status: 500 });
+    expect(toProblem(null, '/a')).toMatchObject({ status: 500 });
     expect(errorName(new RangeError('x'))).toBe('RangeError');
     expect(errorName('text')).toBe('string');
   });
@@ -165,6 +176,20 @@ describe('audit log', () => {
     });
     const next = await api.get('/v1/audit').query({ before: first.body[1].id }).set(h.auth).expect(200);
     expect(next.body.map((entry: { target: string }) => entry.target)).toEqual(['example.com']);
+  });
+});
+
+describe('request bodies', () => {
+  it('accepts webhook batches above the body-parser default and refuses them only by signature', async () => {
+    h = await createHarness();
+    const batch = JSON.stringify({ events: Array.from({ length: 3000 }, (_, id) => ({ id, type: 'x'.repeat(80) })) });
+    expect(batch.length).toBeGreaterThan(200_000);
+    const response = await request(h.app.getHttpServer())
+      .post('/internal/webhooks/stalwart')
+      .set('content-type', 'application/json')
+      .send(batch);
+    expect([413, 500]).not.toContain(response.status);
+    expect(response.status).toBeGreaterThanOrEqual(400);
   });
 });
 
