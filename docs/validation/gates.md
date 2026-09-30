@@ -5,7 +5,7 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 | Faza | Wymóg | Dowód | Stan |
 |---|---|---|---|
 | F4 Account | testy, pokrycie ≥ 95% | `pnpm test` (30.09, po poprawce powrotu logowania przeglądarki) 98,81% linii / 95,6% gałęzi; E2E portalu 3/3 (w tym panel rodzica, axe) | spełnione |
-| F5 Sync | serwer + współpraca z przeglądarką | testy protokołu (dwa klienty); 30.09 E2E z prawdziwym Chromium wykrył 422 na każdym żądaniu (gzip ciał) — poprawione | częściowo: dowód z przeglądarką — test Sync w `browser.spec.ts` |
+| F5 Sync | serwer + współpraca z przeglądarką | testy protokołu (dwa klienty); 30.09 E2E z prawdziwym Chromium wykrył 422 na każdym żądaniu (gzip ciał) — poprawione | spełnione: `browser.spec.ts` — zalogowana przeglądarka `linux-x64-testing` synchronizuje dane z Nexus Sync, widoczne w portalu (`/privacy`); dwa profile przeglądarki — nie sprawdzone |
 | F6 Cloud | testy, pokrycie | 52 testy, 98,16% linii / 95,4% gałęzi (30.09) | spełnione; E2E portalu w stosie F14 |
 | F7 Copilot | testy, pokrycie | 97,99% / 95,34% (30.09, po poprawce ReDoS) | spełnione (E2E portalu → F14, B-02) |
 | F8 | build Linux x64 + uruchomienie | `linux-x64-testing` zbudowany, test dymny, pakiet `.deb`/`.tar.xz` | częściowo: wariant oficjalny `linux-x64` nie zbudowany na hoście |
