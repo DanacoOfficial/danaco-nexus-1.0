@@ -29,6 +29,11 @@ Ostatnia aktualizacja: 2026-09-30.
 - F13: PRD, TAD, Security Architecture, API docs, UX, Deployment, Runbook, instrukcje budowy; każda instrukcja wykonana od zera.
 - F14: `docker compose up`, testy wszystkich repo, build Linux, E2E rejestracja → MFA → sync → upload Cloud → zapytanie do Copilota z panelu przeglądarki; E2E portali Cloud i asystenta; sprzątanie artefaktów.
 
+## Stan 30.09 rano
+- Strona nowej karty Nexus (ADR-0030): `chrome://nexus-newtab` (`NexusNewTabUI`), przekierowanie `chrome://newtab` w `NewTabURLDetails::ForProfile` (`search.cc`, łatka 040; pasek adresu zostaje `chrome://newtab/` jak upstream); commit nexus-one-browser `772cd2d`. Do sprawdzenia na żywo: `search::IsNTPURL` nie rozpoznaje strony Nexus (zachowanie omniboxa na nowej karcie).
+- `browser_tests Nexus*`: 11/11; `nexus_unittests` 51/51; WebUI 36 testów, 98,0% linii / 95,3% gałęzi.
+- Copilot: test retencji uniezależniony od innych testów (wspólna baza), limit testu dokumentów z lokalnym modelem 480 s; integracja 19/19.
+
 ## Procesy w tle
 - brak. `logs/build-linux-x64-testing.log` — budowa `linux-x64-testing chrome` zakończona sukcesem (przed zmianą ikon; nowe ikony wejdą przy przyrostowej budowie F8).
 
