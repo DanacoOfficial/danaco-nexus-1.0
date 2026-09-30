@@ -53,10 +53,13 @@ async function newTabTimes(executablePath, runs) {
       const page = await context.newPage();
       const started = performance.now();
       await page.goto('chrome://newtab/');
-      // Nexus page: rendered content; other browsers: their NTP has loaded.
-      await page
-        .waitForSelector('nexus-newtab-app main', { timeout: 5000 })
-        .catch(() => page.waitForLoadState('load'));
+      // Nexus page: rendered content (a page that never renders fails the run instead of
+      // reporting the timeout as a measurement); other browsers: their NTP has loaded.
+      if (new URL(page.url()).host === 'nexus-newtab') {
+        await page.waitForSelector('nexus-newtab-app main', { timeout: 10000 });
+      } else {
+        await page.waitForLoadState('load');
+      }
       const elapsed = performance.now() - started;
       if (i > 0) samples.push(elapsed); // the first open also warms the renderer
       await page.close();
