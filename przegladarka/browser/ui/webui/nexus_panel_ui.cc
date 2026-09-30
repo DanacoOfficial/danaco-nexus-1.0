@@ -5,20 +5,21 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/strings/strcat.h"
-#include "content/public/browser/web_ui_message_handler.h"
 #include "base/strings/string_util.h"
 #include "chrome/browser/profiles/profile.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
+#include "content/public/browser/web_ui_message_handler.h"
 #include "content/public/browser/webui_config_map.h"
 #include "nexus/browser/ui/webui/chrome_nexus_bridge_delegate.h"
 #include "nexus/browser/ui/webui/nexus_bridge_handler.h"
 #include "nexus/browser/ui/webui/nexus_webui_strings.h"
-#include "nexus/services/buildflags.h"
+#include "nexus/services/service_endpoints.h"
 #include "nexus/webui/grit/nexus_webui_resources_map.h"
 #include "services/network/public/mojom/content_security_policy.mojom.h"
 
@@ -74,11 +75,12 @@ class ShowUIHandler : public content::WebUIMessageHandler {
 }  // namespace
 
 base::DictValue ServiceConfig() {
+  ServiceEndpoints endpoints = GetServiceEndpoints();
   base::DictValue config;
-  config.Set("accountOrigin", BUILDFLAG(NEXUS_ACCOUNT_ORIGIN));
-  config.Set("portalOrigin", BUILDFLAG(NEXUS_PORTAL_ORIGIN));
-  config.Set("assistantApi", BUILDFLAG(NEXUS_ASSISTANT_API));
-  config.Set("cloudApi", BUILDFLAG(NEXUS_CLOUD_API));
+  config.Set("accountOrigin", std::move(endpoints.account_origin));
+  config.Set("portalOrigin", std::move(endpoints.portal_origin));
+  config.Set("assistantApi", std::move(endpoints.assistant_api));
+  config.Set("cloudApi", std::move(endpoints.cloud_api));
   return config;
 }
 
@@ -94,10 +96,11 @@ void SetUpNexusPage(content::WebUI* web_ui,
   source->UseStringsJs();
   // Pages call only Nexus services and, in local mode, the model on this
   // device; Lit renders through its Trusted Types policy (ADR-0026).
+  const ServiceEndpoints endpoints = GetServiceEndpoints();
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc,
-      base::StrCat({"connect-src 'self' ", BUILDFLAG(NEXUS_ASSISTANT_API), " ",
-                    BUILDFLAG(NEXUS_CLOUD_API), " ", kLocalModelOrigin, ";"}));
+      base::StrCat({"connect-src 'self' ", endpoints.assistant_api, " ",
+                    endpoints.cloud_api, " ", kLocalModelOrigin, ";"}));
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::TrustedTypes,
       "trusted-types lit-html;");
@@ -110,7 +113,8 @@ NexusPanelUI::NexusPanelUI(content::WebUI* web_ui, Panel panel)
     // by default.
     : TopChromeWebUIController(web_ui, /*enable_chrome_send=*/true),
       panel_(panel) {
-  SetUpNexusPage(web_ui, GetPanelInfo(panel).host, GetPanelInfo(panel).page_dir);
+  SetUpNexusPage(web_ui, GetPanelInfo(panel).host,
+                 GetPanelInfo(panel).page_dir);
   web_ui->AddMessageHandler(std::make_unique<ShowUIHandler>());
 }
 

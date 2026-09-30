@@ -1,0 +1,58 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+#include "nexus/services/service_endpoints.h"
+
+#include "base/command_line.h"
+#include "nexus/services/buildflags.h"
+#include "testing/gtest/include/gtest/gtest.h"
+
+namespace nexus {
+namespace {
+
+TEST(ServiceEndpointsTest, BuiltInWithoutSwitches) {
+  const ServiceEndpoints endpoints =
+      ServiceEndpointsFor(base::CommandLine(base::CommandLine::NO_PROGRAM));
+  EXPECT_EQ(endpoints.account_origin, BUILDFLAG(NEXUS_ACCOUNT_ORIGIN));
+  EXPECT_EQ(endpoints.sync_url, BUILDFLAG(NEXUS_SYNC_URL));
+  EXPECT_EQ(endpoints.portal_origin, BUILDFLAG(NEXUS_PORTAL_ORIGIN));
+  EXPECT_EQ(endpoints.assistant_api, BUILDFLAG(NEXUS_ASSISTANT_API));
+  EXPECT_EQ(endpoints.cloud_api, BUILDFLAG(NEXUS_CLOUD_API));
+}
+
+TEST(ServiceEndpointsTest, SwitchesPointAtALocalStack) {
+  base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
+  command_line.AppendSwitchASCII(kAccountOriginSwitch,
+                                 "http://localhost:47301/");
+  command_line.AppendSwitchASCII(kSyncUrlSwitch,
+                                 "http://127.0.0.1:47302/chrome-sync");
+  command_line.AppendSwitchASCII(kPortalOriginSwitch, "http://[::1]:8443");
+  command_line.AppendSwitchASCII(kAssistantApiSwitch,
+                                 "https://assistant.staging.example");
+  command_line.AppendSwitchASCII(kCloudApiSwitch, "http://localhost");
+  const ServiceEndpoints endpoints = ServiceEndpointsFor(command_line);
+  EXPECT_EQ(endpoints.account_origin, "http://localhost:47301");
+  EXPECT_EQ(endpoints.sync_url, "http://127.0.0.1:47302/chrome-sync");
+  EXPECT_EQ(endpoints.portal_origin, "http://[::1]:8443");
+  EXPECT_EQ(endpoints.assistant_api, "https://assistant.staging.example");
+  EXPECT_EQ(endpoints.cloud_api, "http://localhost");
+}
+
+TEST(ServiceEndpointsTest, IgnoresUnsafeValues) {
+  base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
+  command_line.AppendSwitchASCII(kAccountOriginSwitch, "http://example.com");
+  command_line.AppendSwitchASCII(kPortalOriginSwitch,
+                                 "http://localhost.example.com");
+  command_line.AppendSwitchASCII(kCloudApiSwitch, "http://localhost@evil.test");
+  command_line.AppendSwitchASCII(kAssistantApiSwitch, "https://");
+  command_line.AppendSwitchASCII(kSyncUrlSwitch, "ftp://localhost/");
+  const ServiceEndpoints endpoints = ServiceEndpointsFor(command_line);
+  EXPECT_EQ(endpoints.account_origin, BUILDFLAG(NEXUS_ACCOUNT_ORIGIN));
+  EXPECT_EQ(endpoints.portal_origin, BUILDFLAG(NEXUS_PORTAL_ORIGIN));
+  EXPECT_EQ(endpoints.cloud_api, BUILDFLAG(NEXUS_CLOUD_API));
+  EXPECT_EQ(endpoints.assistant_api, BUILDFLAG(NEXUS_ASSISTANT_API));
+  EXPECT_EQ(endpoints.sync_url, BUILDFLAG(NEXUS_SYNC_URL));
+}
+
+}  // namespace
+}  // namespace nexus

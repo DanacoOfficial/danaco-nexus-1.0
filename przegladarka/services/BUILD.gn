@@ -25,6 +25,8 @@ component("services") {
     "gaia_config.cc",
     "gaia_config.h",
     "nexus_services_export.h",
+    "service_endpoints.cc",
+    "service_endpoints.h",
   ]
   defines = [ "IS_NEXUS_SERVICES_IMPL" ]
   public_deps = [ ":buildflags" ]
@@ -33,7 +35,10 @@ component("services") {
 
 source_set("unit_tests") {
   testonly = true
-  sources = [ "gaia_config_unittest.cc" ]
+  sources = [
+    "gaia_config_unittest.cc",
+    "service_endpoints_unittest.cc",
+  ]
   deps = [
     ":services",
     "//base",
