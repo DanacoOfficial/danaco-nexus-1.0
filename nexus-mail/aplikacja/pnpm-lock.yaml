@@ -203,6 +203,20 @@ importers:
         specifier: ^5.0.0
         version: 5.5.5
 
+  packages/domain:
+    dependencies:
+      '@nexus-mail/jmap-client':
+        specifier: workspace:*
+        version: link:../jmap-client
+
+  packages/jmap-client: {}
+
+  packages/sync:
+    dependencies:
+      '@nexus-mail/jmap-client':
+        specifier: workspace:*
+        version: link:../jmap-client
+
 packages:
 
   '@babel/helper-string-parser@7.29.7':

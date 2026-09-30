@@ -1,6 +1,17 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
+const source = (name: string) => fileURLToPath(new URL(`./packages/${name}/src/index.ts`, import.meta.url));
+
 export default defineConfig({
+  // Tests run against the sources of workspace packages, so no build is needed before testing.
+  resolve: {
+    alias: {
+      '@nexus-mail/jmap-client': source('jmap-client'),
+      '@nexus-mail/domain': source('domain'),
+      '@nexus-mail/sync': source('sync'),
+    },
+  },
   test: {
     projects: [
       {
@@ -9,6 +20,16 @@ export default defineConfig({
           name: 'unit',
           include: ['packages/*/src/**/*.test.ts', 'apps/*/src/**/*.test.ts'],
           environment: 'node',
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'integration',
+          include: ['tests/integration/**/*.test.ts'],
+          environment: 'node',
+          testTimeout: 60_000,
+          fileParallelism: false,
         },
       },
     ],
