@@ -29,3 +29,7 @@
 
 - Dostępność łańcuchów narzędzi na hoście: Rust + `tauri-cli`, zależności WebKitGTK (`libwebkit2gtk-4.1`),
   Android SDK i emulator dla Expo — instalacja w `/danaco/cache` (dom zamknięty do zapisu).
+
+Sprawdzone 2026-09-30: Rust (`cargo`, `rustc` z `/danaco/programy/kod/rust`) i pakiety WebKitGTK są
+zainstalowane — desktop Tauri 2 można budować na hoście. Android SDK nie ma w `/danaco/cache`;
+przed pracą nad `apps/mobile` trzeba go zainstalować (tam, nie w domu) albo budować przez EAS.
