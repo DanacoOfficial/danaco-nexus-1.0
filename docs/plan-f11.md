@@ -33,3 +33,14 @@
 Sprawdzone 2026-09-30: Rust (`cargo`, `rustc` z `/danaco/programy/kod/rust`) i pakiety WebKitGTK są
 zainstalowane — desktop Tauri 2 można budować na hoście. Android SDK nie ma w `/danaco/cache`;
 przed pracą nad `apps/mobile` trzeba go zainstalować (tam, nie w domu) albo budować przez EAS.
+
+Android SDK: `sdkmanager` z JDK 21 instaluje do `/danaco/cache/android-sdk`. Bez `ANDROID_USER_HOME`
+poza domem pada na zamkniętym `~/.android` („Failed to find package”). Zmienne ustawia `env.sh`;
+dopisanie ich do `/etc/security/pam_env.conf` i `/etc/profile.d/51-danaco-cache.sh` leży poza
+obszarem roboczym (do wykonania przez właściciela).
+
+## Powiadomienia desktopu
+
+Bez osobnego klienta WebSocket w Rust: okno ładuje webmail, który ma już strumień push JMAP. Zmiana
+typu `Email` przy ukrytym oknie → `tauri-plugin-notification`; uprawnienie ma tylko adres webmaila
+(`capabilities/remote-webmail.json`).
