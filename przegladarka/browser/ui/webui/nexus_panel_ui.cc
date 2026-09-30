@@ -7,7 +7,6 @@
 #include <string>
 
 #include "base/functional/bind.h"
-#include "base/memory/raw_ref.h"
 #include "base/strings/strcat.h"
 #include "content/public/browser/web_ui_message_handler.h"
 #include "base/strings/string_util.h"
@@ -37,6 +36,9 @@ void AddPageResources(content::WebUIDataSource* source, Panel panel) {
     if (base::StartsWith(path, prefix)) {
       const std::string_view relative = path.substr(prefix.size());
       source->AddResourcePath(relative, resource.id);
+      // Built pages reference their own files as "../<page>/<file>", which
+      // resolves to "<page>/<file>" from the page root.
+      source->AddResourcePath(path, resource.id);
       if (relative == "index.html") {
         source->SetDefaultResource(resource.id);
       }
@@ -50,9 +52,6 @@ void AddPageResources(content::WebUIDataSource* source, Panel panel) {
 // upstream WebUI panels); pages send "showUI" after the first render.
 class ShowUIHandler : public content::WebUIMessageHandler {
  public:
-  explicit ShowUIHandler(TopChromeWebUIController& controller)
-      : controller_(controller) {}
-
   void RegisterMessages() override {
     web_ui()->RegisterMessageCallback(
         "showUI", base::BindRepeating(&ShowUIHandler::HandleShowUI,
@@ -61,12 +60,13 @@ class ShowUIHandler : public content::WebUIMessageHandler {
 
  private:
   void HandleShowUI(const base::ListValue&) {
-    if (auto embedder = controller_->embedder()) {
-      embedder->ShowUI();
+    // The controller is looked up per message: handlers outlive it during
+    // WebUI teardown.
+    auto* controller = web_ui()->GetController()->GetAs<NexusPanelUI>();
+    if (controller && controller->embedder()) {
+      controller->embedder()->ShowUI();
     }
   }
-
-  const raw_ref<TopChromeWebUIController> controller_;
 };
 
 }  // namespace
@@ -99,7 +99,7 @@ NexusPanelUI::NexusPanelUI(content::WebUI* web_ui, Panel panel)
       "trusted-types lit-html;");
   web_ui->AddMessageHandler(std::make_unique<NexusBridgeHandler>(
       std::make_unique<ChromeNexusBridgeDelegate>(web_ui), ServiceConfig()));
-  web_ui->AddMessageHandler(std::make_unique<ShowUIHandler>(*this));
+  web_ui->AddMessageHandler(std::make_unique<ShowUIHandler>());
 }
 
 NexusPanelUI::~NexusPanelUI() = default;
