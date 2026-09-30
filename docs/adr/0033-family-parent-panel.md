@@ -17,11 +17,15 @@ go zdjąć — ani w przeglądarce, ani czyszcząc dane Sync.
   `base::Value`, hash tagu = `base64(SHA1(pusty PREFERENCES + nazwa))` jak `ClientTagHash`). Encje są
   odtwarzane przy każdym utworzeniu magazynu, więc wyczyszczenie danych Sync (portal lub przeglądarka)
   ich nie usuwa.
-- Commit z przeglądarki dziecka zmieniający lub usuwający zarządzany pref dostaje `CONFLICT` —
-  przeglądarka przyjmuje wartość serwera.
+- Commit z przeglądarki dziecka zmieniający lub usuwający zarządzany pref dostaje `CONFLICT`, a serwer
+  nadaje encji nową wersję — kolejne GetUpdates zwraca ją urządzeniu i przeglądarka przyjmuje wartość
+  serwera.
+- Samo powiązanie ustawia profil rodzinny z pustą listą blokowanych (nic nie jest blokowane, dopóki
+  rodzic nie zapisze filtra) — dziecko widzi nadzór od razu, treść filtruje dopiero zapisany filtr.
 - Hosty normalizowane jak `NormalizeFilterHost` w przeglądarce; lista dozwolonych nie może być pusta.
 - Konto dziecka z hasłem Sync (custom passphrase): serwer nie może zapisać czytelnych prefów, więc
-  `PUT …/filter` zwraca 409 `sync_passphrase_set`; konta dzieci używają szyfrowania keystore.
+  `PUT …/filter` i przyjęcie zaproszenia zwracają 409 `sync_passphrase_set`; konta dzieci używają
+  szyfrowania keystore.
 - Odłączenie ostatniego rodzica nie zdejmuje filtra — profil zostaje rodzinny z ostatnim filtrem
   (zdjęcie nadzoru nie może się stać po cichu na urządzeniach dziecka).
 - Każda zmiana w dzienniku audytu rodzica i dziecka.
