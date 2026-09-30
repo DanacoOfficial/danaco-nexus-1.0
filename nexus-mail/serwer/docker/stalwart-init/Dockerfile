@@ -23,6 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
   && tar -xJf "$file" && install -m 0755 "$(find . -name stalwart-cli -type f | head -n 1)" /usr/local/bin/stalwart-cli
 
 FROM stalwartlabs/stalwart:v0.16.24
+USER root
 RUN apt-get update && apt-get install -y --only-upgrade --no-install-recommends libssl3t64 openssl openssl-provider-legacy \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
@@ -31,4 +32,5 @@ COPY --from=build /out/plan /opt/stalwart-plan
 COPY --from=build /out/client /opt/stalwart-client
 COPY docker/stalwart-init/create-api-key.mjs /opt/create-api-key.mjs
 COPY docker/stalwart-init/init.sh /usr/local/bin/stalwart-init
+USER stalwart
 ENTRYPOINT ["/usr/local/bin/stalwart-init"]
