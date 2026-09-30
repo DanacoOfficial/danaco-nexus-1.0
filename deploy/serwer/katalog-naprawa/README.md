@@ -1,37 +1,48 @@
-# Naprawa katalogu programów serwera (29.09.2026)
+# Pakiet katalogu programów serwera
 
-Pakiet plików do `/danaco/programy` i skrypt, który je wgrywa. Katalog `programy/` odpowiada 1:1
-ścieżkom pod `/danaco/programy` (np. `programy/bin/programy` → `/danaco/programy/bin/programy`).
+Kopie plików z `/danaco/programy`, które zmieniono w naprawie katalogu (29.09 i 30.09.2026), oraz skrypty do ich
+sprawdzenia, wgrania i odświeżenia. Katalog `programy/` odpowiada 1:1 ścieżkom pod `/danaco/programy`
+(np. `programy/katalog/skille/tar/SKILL.md` → `/danaco/programy/katalog/skille/tar/SKILL.md`).
 
-```bash
-sudo bash deploy/serwer/katalog-naprawa/wgraj.sh
-```
+## Kierunek prawdy – serwer
 
-Stara wersja każdego podmienianego pliku idzie do kosza (`/danaco/programy/bin/rm`). Podmieniany jest tylko
-plik niezmieniony od przygotowania pakietu (sumy w `bazy.sha256`, 29.09 ok. 06:00): plik zmieniony, usunięty
-albo założony później zostaje bez zmian, a skrypt wypisuje go jako „POMINIĘTE” do porównania.
+`/danaco/programy` nie jest repozytorium git i to serwer jest źródłem prawdy. Pakiet z PR #31 (29.09, ok. 06:00)
+zakładał, że nie ma `INDEKS.md`, a źródło kosza przepadło; tego samego dnia serwer poszedł inną drogą
+(rejestr rozbity na pliki działowe, `katalog/INDEKS.md` odtworzony, źródło kosza w `/danaco/uslugi/kosz-fuse`),
+więc dawne pliki pakietu (polecenie `programy`, `uzupelnienie.json`, README, 17 skilli) wycofano; zostają
+w historii gita (commit 732208d). Obecny pakiet to kopie plików serwera zebrane z dziennika zmian.
 
-## Co naprawia
+## Skrypty
 
-- **Opisy programów przez PATH** — polecenie `programy` (`programy <temat>`, `-p <nazwa>`, `-d <dział>`, `-z`)
-  czyta rejestr w chwili pytania; zastępuje usunięty `/danaco/programy/INDEKS.md`. Nowy skill `programy`
-  i wpis w rejestrze (`katalog/rejestr/uzupelnienie.json`, bez wpisu źródła kosz-fuse).
-- **PATH i indeks w `~/.profile`** — `katalog/zbuduj_indeks.py` nie pisze już `INDEKS.md`; dawne wczytanie
-  `sciezki.sh` w `~/.profile` wymienia na blok „programy serwera danaco” (indeks poleceń według katalogów
-  i PATH wprost); reszta pliku, właściciel i prawa zostają.
-- **Skille** — 17 skilli i 2 pliki `references/` odsyłają do `programy` zamiast do `INDEKS.md`; skille
-  `kosz-fuse`, `danaco-kosz-fuse` i `rm` nie wskazują już usuniętego źródła kosz-fuse.
-- **`danaco-zasoby`** — przywrócony `danaco/narzedzia/danaco_zasoby.py` (usunięty 29.09; kopii w koszu już nie ma,
-  to jedyna kopia). Z niego korzysta agent Nexusa (`danaco-zasoby szukaj`).
-- **README** — katalogu (`katalog/README.md`), `danaco/`, `danaco/narzedzia/` i 5 programów, które wskazywały
-  nieistniejące ścieżki (opengrep, llama-cpp, ffmpeg-9, web-biblioteki, python-obrazy).
+| Skrypt | Do czego |
+|---|---|
+| `wgraj.sh --sucho` | tabela: plik, suma pakietu, suma z `bazy.sha256`, suma na dysku, status (`zgodny`, `do-podmiany`, `serwer-nowszy`, `brak-na-serwerze`) |
+| `sudo bash wgraj.sh` | podmienia pliki, które na dysku są takie, jak w `bazy.sha256` (stara wersja idzie do `<korzeń>/cache/wgraj-kopie/<data>`); plik zmieniony na serwerze po zebraniu pakietu zostaje i jest wypisany jako „serwer-nowszy” |
+| `sudo bash wgraj.sh --przywroc` | dodatkowo zakłada pliki, których na dysku brakuje (odtworzenie po usunięciu, np. `danaco_zasoby.py`) |
+| `zbierz.sh DZIENNIK.tsv` | odświeża pakiet ze stanu serwera według dziennika zmian (kolumny: czas, wykonawca, plik_serwera, dzialanie, kopia, uzasadnienie) i przelicza `bazy.sha256` |
+| `sprawdz_bin.py`, `sprawdz_readme.py` | ścieżki w nakładkach `bin/` i README programów, których nie ma na dysku (ta sama reguła co test skilli) |
+| `sprawdz_zasoby.py` | czy `danaco_zasoby.py` widzi zasoby serwera (test bramki wymaga ponad 1000) |
 
-## Sprawdzenie przed wgraniem
+Zapisane pliki dopisują się do dziennika (`--dziennik PLIK`, domyślnie `<korzeń>/cache/wgraj-katalog-<data>.tsv`).
+Zapis idzie w miejscu, więc plik zachowuje właściciela, prawa i ACL. Zmienna `DANACO_KORZEN` (domyślnie `/danaco`)
+pozwala próbować skryptów na kopii.
 
-- `sprawdz_proba.py` — kontrole z `backend/tests/test_katalog_serwera.py` na kopii katalogu z nałożonym pakietem:
-  przechodzą (jedyna brakująca ścieżka to `danaco_zasoby.py`, który wgrywa pakiet).
-- `sprawdz_zasoby.py` — `danaco_zasoby.py` z pakietu widzi 3362 zasoby (test wymaga ponad 1000).
-- `sprawdz_readme.py`, `sprawdz_bin.py` — ścieżki w README programów i nakładkach `bin/`, których nie ma na dysku.
+`programy/danaco/narzedzia/danaco_zasoby.py` to jedyna kopia pliku poza serwerem (usunięto go 29.09, kosz go już
+nie ma); `zbierz.sh` zbiera go zawsze.
 
-Po wgraniu brama wydania (`test_katalog_serwera.py`) ma przejść bez błędów katalogu. Poza pakietem zostaje
-`plantuml`: nakładka `bin/plantuml` uruchamia nieistniejący `plantuml.jar`.
+## Indeks skilli – dwa generatory, dwa zadania
+
+- `deploy/serwer/indeks-skilli.py` buduje `katalog/skille/indeks.json` (polecenie rejestru → skill) z `lista.tsv`,
+  uwag `stan-*.tsv` i rejestru. Przebudowa pod blokadą wspólną dla wykonawców:
+  `sudo flock /run/lock/danaco-katalog.lock python3 deploy/serwer/indeks-skilli.py --rejestr /danaco/programy/katalog/rejestr`;
+  sprawdzenie bez zapisu: to samo z `--sprawdz` (kod 0 = aktualny). Zapis zachowuje prawa i ACL istniejącego pliku.
+- `katalog/zbuduj_indeks.py` (na serwerze, poza pakietem) buduje z rejestru `katalog/INDEKS.md`, `sciezki.sh` i blok
+  PATH w `~/.profile`. Nie jest duplikatem generatora skilli: pracuje na innym wejściu i innym wyniku, dlatego
+  zostają oba.
+
+`indeks.json` i `INDEKS.md` są plikami generowanymi – `zbierz.sh` ich nie kopiuje.
+
+## Poza pakietem
+
+`bin/plantuml` uruchamia nieistniejący `plantuml.jar` (rejestr i nakładki zmienia wyłącznie próba programów,
+zob. dziennik zmian rundy).
