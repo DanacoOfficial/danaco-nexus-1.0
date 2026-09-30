@@ -7,13 +7,13 @@ podlegają ręcznej edycji. Uruchamiane automatycznie przed `dev`, `build` i `te
 
 Źródła są dwojakie (Z61):
 
-* **wymagane** — lekkie pliki marki w gicie (`marka/` repozytorium): kroje, znak, ikony PWA,
+* **wymagane** – lekkie pliki marki w gicie (`marka/` repozytorium): kroje, znak, ikony PWA,
   kod ekranu ładowania i teł na żywo; do tego tokeny z `design-tokens`. Brak któregokolwiek
   przerywa budowę (kod 1): interfejs bez nich wygląda inaczej.
-* **media** — nagrania, plakaty, grafiki teł, zrzuty i napisy z pakietów marki poza gitem.
-  Leżą w `marka/` drzewa głównego repozytorium (kopia do budowy — git worktree — bierze je
+* **media** – nagrania, plakaty, grafiki teł, zrzuty i napisy z pakietów marki poza gitem.
+  Leżą w `marka/` drzewa głównego repozytorium (kopia do budowy – git worktree – bierze je
   stamtąd) albo w katalogu z `NEXUS_MARKA_MEDIA`. Brak mediów to też kod 1, chyba że
-  `--media-opcjonalne` (albo `NEXUS_MEDIA_OPCJONALNE=1`): wtedy skrypt tylko je liczy —
+  `--media-opcjonalne` (albo `NEXUS_MEDIA_OPCJONALNE=1`): wtedy skrypt tylko je liczy –
   tak buduje się świeży klon bez pakietów marki.
 """
 
@@ -38,7 +38,7 @@ def katalog_mediow() -> Path:
     """Katalog pakietów marki z mediami (poza gitem): NEXUS_MARKA_MEDIA albo `marka/` drzewa głównego.
 
     Drzewo główne wskazuje wspólny katalog `.git`: w kopii do budowy (git worktree) to drzewo,
-    z którego kopię założono — tam leżą nagrania i rendery. W drzewie głównym i w zwykłym klonie
+    z którego kopię założono – tam leżą nagrania i rendery. W drzewie głównym i w zwykłym klonie
     to samo repozytorium, więc media szuka się we własnym `marka/`.
     """
     wskazany = os.environ.get("NEXUS_MARKA_MEDIA", "").strip()
@@ -128,7 +128,7 @@ for nazwa in TLA:
         PLIKI.append((f"landing/tla/grafiki/{nazwa}@2x.{rozszerzenie}", f"tla/{nazwa}.{rozszerzenie}"))
 
 # Tła na żywo (landing/tla): moduł JS, arkusz i zrzuty zastępcze muszą leżeć w jednym
-# katalogu — ścieżki obrazów w arkuszu pakietu są względne. Do katalogu publicznego trafiają
+# katalogu – ścieżki obrazów w arkuszu pakietu są względne. Do katalogu publicznego trafiają
 # wyłącznie tła, które strona naprawdę montuje: aurora (hero) i łuk (wezwanie końcowe) na
 # WebGL oraz świt i ziarno rysowane samym CSS. Granicą jest budżet wydajności strony produktu
 # (LANDING_PAGE_SPEC rozdz. 11: LCP < 2,0 s, TBT < 200 ms): każde kolejne tło WebGL to
@@ -165,7 +165,7 @@ NAPISY = [
 # W repozytorium leży kilkaset gotowych nagrań: filmy promocyjne (promocja/film),
 # animacje kampanijne w trzech kadrach (promocja/kampania), animacje stanów aplikacji
 # i ekranu startowego (motion/stany, motion/start). Do `frontend/public` trafiają
-# wszystkie z nich — ale wyłącznie w formatach, które przeglądarka odtwarza (mp4, webm)
+# wszystkie z nich – ale wyłącznie w formatach, które przeglądarka odtwarza (mp4, webm)
 # oraz plakaty i napisy. Pliki GIF i źródła projektowe pomijamy: to te same ujęcia
 # w formacie, którego strona nie używa. Kopiowanie idzie przez dowiązania twarde,
 # więc katalog publiczny nie zajmuje drugi raz miejsca na dysku.
@@ -192,7 +192,7 @@ KATALOGI: list[tuple[str, str, tuple[str, ...]]] = [
     ("promocja/kampania/napisy", "kampania/napisy", NAPISY_ROZSZ),
     ("motion/stany/wideo", "ruch/stany", WIDEO),
     # Nagrania momentów startu. Decyzja pary P5: znak w stanach aplikacji rysuje CSS
-    # (`src/ruch/znak.css`, komponent `ZnakRuchu`) — ten sam gest waży tysiące razy mniej
+    # (`src/ruch/znak.css`, komponent `ZnakRuchu`) – ten sam gest waży tysiące razy mniej
     # od nagrania i stoi sam przy ograniczonym ruchu. Nagrania wczytuje `ruch/NagranieStartu.tsx`
     # tam, gdzie moment ma wypełnić całe okno: ekran startowy, brak połączenia, powiadomienia.
     ("motion/start/wideo", "ruch/start", WIDEO),
@@ -221,7 +221,7 @@ ZAJAWKA_SZEROKOSC = 1280
 # odtwarzacz Lottie to osobna biblioteka w paczce strony produktu dla jednego ujęcia, które
 # `ZnakRuchu` rysuje momentem „uruchomienie”. Wraca, gdy Lottie będzie potrzebny gdzie indziej.
 
-# Napisy filmów leżą jako SRT — przeglądarka potrzebuje WebVTT.
+# Napisy filmów leżą jako SRT – przeglądarka potrzebuje WebVTT.
 NAPISY_FILMU_Z_SRT = ("promocja/film/wideo", "promocja/film-praca/wideo")
 
 # Opisy do katalogu w aplikacji. Klucz to nazwa pliku bez kadru i rozszerzenia.
@@ -258,7 +258,7 @@ def opis_filmu(baza: str) -> tuple[str, str, str]:
             return (*OPISY_FILMOW[klucz], "-".join(czesci[dlugosc:]))
     return baza, "", ""
 
-# Animacje stanów — rodziny według motion/stany/README.md.
+# Animacje stanów – rodziny według motion/stany/README.md.
 RODZINY_STANOW = {
     "praca agenta": ("ocr", "odnawianie", "powiekszanie", "tlo", "transkrypcja", "czytanie",
                      "ilustracja", "wiedza", "wycieczka", "automatyzacja"),
@@ -273,7 +273,7 @@ KADRY = {"16x9": "16:9", "1x1": "1:1", "9x16": "9:16"}
 
 CZAS = re.compile(r"(\d\d:\d\d:\d\d),(\d\d\d)")
 
-# Zrzuty w oknie instalacji aplikacji — skalowane z makiet zespołu „Produkt i UX”.
+# Zrzuty w oknie instalacji aplikacji – skalowane z makiet zespołu „Produkt i UX”.
 ZRZUTY = [
     ("prezentacja/makiety/d02-rozmowa-w-toku.png", "screenshots/wide.png", (1280, 800)),
     ("prezentacja/makiety/m02-rozmowa-agent-status.png", "screenshots/narrow.png", (780, 1688)),
@@ -289,7 +289,7 @@ def na_vtt(srt: str) -> str:
 def zwiaz(zrodlo: Path, cel: Path) -> bool:
     """Wstawia plik dowiązaniem twardym; kopiuje, gdy się nie da.
 
-    Media pakietów marki leżą poza gitem (`frontend/public` też — to wynik tego skryptu), więc
+    Media pakietów marki leżą poza gitem (`frontend/public` też – to wynik tego skryptu), więc
     brak źródła jest usterką tylko wtedy, gdy nie ma też pliku docelowego z wcześniejszej budowy.
     """
     if not zrodlo.is_file():
@@ -305,7 +305,7 @@ def zwiaz(zrodlo: Path, cel: Path) -> bool:
     try:
         os.link(zrodlo, cel)
     except OSError:
-        # Inny system plików albo limit dowiązań — kopia jest równie dobra, tylko cięższa.
+        # Inny system plików albo limit dowiązań – kopia jest równie dobra, tylko cięższa.
         shutil.copy2(zrodlo, cel)
     return True
 
@@ -359,7 +359,7 @@ def sciezka_ffmpeg() -> Path | None:
 
 
 def na_webp(zrodlo: Path, cel: Path) -> bool:
-    """Zapisuje obraz w WebP: Pillow, a gdy go nie ma w tym Pythonie — ffmpeg.
+    """Zapisuje obraz w WebP: Pillow, a gdy go nie ma w tym Pythonie – ffmpeg.
 
     False oznacza brak przelicznika; zostaje wtedy format źródłowy.
     """
@@ -447,8 +447,35 @@ def zajawka_lekka() -> int:
     return braki
 
 
+def scena_hero() -> int:
+    """Buduje scenę hero strony produktu (`scena-hero.py`, ffmpeg) do `frontend/public/film/`.
+
+    Źródłem jest film „Nexus w pracy” z pakietu marki. Bez ffmpeg albo bez filmu scena nie
+    powstaje i hero pokazuje makietę (`HeroMock`); to nie jest usterka budowy, więc wynik to zero braków,
+    a przyczynę wypisuje ostrzeżenie. Gotowa scena nowsza od filmu jest zostawiana.
+    """
+    film = MEDIA / "promocja/film-praca/wideo/nexus-praca-60s-16x9.mp4"
+    cel = PUBLIC / "film" / "scena-hero.mp4"
+    ffmpeg = sciezka_ffmpeg()
+    if ffmpeg is None or not film.is_file():
+        print("scena hero: brak ffmpeg albo filmu źródłowego, hero pokaże makietę", file=sys.stderr)
+        return 0
+    if all((PUBLIC / "film" / f"scena-hero.{r}").is_file() for r in ("webm", "mp4", "png")) and (
+        cel.stat().st_mtime >= film.stat().st_mtime
+    ):
+        return 0
+    spec = importlib.util.spec_from_file_location("scena_hero", REPO / "frontend" / "scripts" / "scena-hero.py")
+    assert spec is not None and spec.loader is not None
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    bledy = modul.zbuduj(str(ffmpeg), film, PUBLIC / "film")
+    for blad in bledy:
+        print(f"scena hero: {blad}", file=sys.stderr)
+    return 0
+
+
 def plakaty_nagran() -> int:
-    """Wycina plakaty z nagrań (ffmpeg). Brak ffmpeg nie jest usterką — plakat jest ozdobą."""
+    """Wycina plakaty z nagrań (ffmpeg). Brak ffmpeg nie jest usterką – plakat jest ozdobą."""
     ffmpeg = sciezka_ffmpeg()
     if ffmpeg is None:
         return 0
@@ -530,7 +557,7 @@ def katalog_ruchu() -> int:
         return znalezione
 
     def plakat(katalog: Path, rdzen: str) -> str:
-        """Ścieżka plakatu: WebP, a gdy go nie ma (brak Pillow) — plik źródłowy PNG."""
+        """Ścieżka plakatu: WebP, a gdy go nie ma (brak Pillow) – plik źródłowy PNG."""
         for rozszerzenie in ("webp", "png"):
             if (katalog / f"{rdzen}.{rozszerzenie}").is_file():
                 return f"/{katalog.relative_to(PUBLIC)}/{rdzen}.{rozszerzenie}"
@@ -662,7 +689,7 @@ def main(argumenty: list[str] | None = None) -> int:
     try:
         from PIL import Image
     except ImportError:
-        # Zrzuty są zapisane w repozytorium, więc brak Pillow nie jest usterką —
+        # Zrzuty są zapisane w repozytorium, więc brak Pillow nie jest usterką –
         # zgłaszamy go tylko wtedy, gdy plik faktycznie nie istnieje.
         brakujace = [cel for _, cel, _ in ZRZUTY if not (PUBLIC / cel).is_file()]
         if brakujace:
@@ -689,6 +716,7 @@ def main(argumenty: list[str] | None = None) -> int:
     )
 
     braki += zajawka_lekka()
+    scena_hero()
     braki += plakaty_katalogu()
     braki += katalog_ruchu()
     plakaty_nagran()

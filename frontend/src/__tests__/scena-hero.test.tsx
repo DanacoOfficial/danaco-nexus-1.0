@@ -54,10 +54,10 @@ describe("scena hero", () => {
     document.documentElement.classList.add("dark");
     const { container } = render(<ScenaHero />);
     const zrodla = () => [...container.querySelectorAll("video source")].map((e) => e.getAttribute("src"));
-    expect(container.querySelector("video")?.getAttribute("poster")).toBe("/ruch/start/uruchomienie-komputer-ciemny.png");
+    expect(container.querySelector("video")?.getAttribute("poster")).toBe("/film/scena-hero.png");
     expect(zrodla()).toEqual([
-      "/ruch/start/uruchomienie-komputer-ciemny.webm",
-      "/ruch/start/uruchomienie-komputer-ciemny.mp4",
+      "/film/scena-hero.webm",
+      "/film/scena-hero.mp4",
     ]);
     await act(async () => {
       document.documentElement.classList.remove("dark");
