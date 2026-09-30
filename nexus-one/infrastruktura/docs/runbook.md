@@ -13,7 +13,9 @@ Portale (Account `/`, Cloud `/cloud/`, asystent `/assistant/`) i ich API są pod
 `http://localhost:8443` (usługa `portal`, `compose/portal-gateway.conf`); przedtem `pnpm build` w
 `nexus-account`, `nexus-cloud`, `nexus-copilot`. Test całego stosu: `pnpm -C e2e install && pnpm -C e2e test`
 (`stack.spec.ts` — portale; `browser.spec.ts` — przeglądarka Nexus One z `NEXUS_BROWSER`, domyślnie
-`chromium/src/out/linux-x64-testing/chrome`, skierowana na stos przełącznikami ADR-0034).
+`chromium/src/out/linux-x64-testing/chrome`, skierowana na stos przełącznikami ADR-0034). `pnpm test` biegnie pod `xvfb-run`: panele boczne
+istnieją tylko w przeglądarce z oknem, otwiera je prawdziwy skrót klawiszowy (`xdotool`), a test
+steruje nimi przez ich cel CDP (`e2e/side-panel.ts`).
 Account jest publikowany pod `http://localhost:47300` (wystawca tokenów i adres powrotu logowania
 przeglądarki); portal pod `http://localhost:8443` przyjmuje też `/oauth2/authorize`.
 Obrazy `nexus-*-api:dev` budują usługi migracji (`account-migrate`, `cloud-migrate`,
