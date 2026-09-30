@@ -597,3 +597,23 @@ describe('MailApi.conversation', () => {
     expect(await api.conversation('T9')).toEqual([]);
   });
 });
+
+describe('client edge cases', () => {
+  it('reports untyped method errors, keeps unknown template variables and uses the global fetch', async () => {
+    const jmap = server({ 'Mailbox/get': () => ({}) });
+    const original = globalThis.fetch;
+    globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith('/.well-known/jmap')) return jmap.fetch(input, init);
+      return Promise.resolve(Response.json({ methodResponses: [['error', {}, 'c0']], sessionState: 's1' }));
+    }) as typeof fetch;
+    try {
+      const plain = new JmapClient({ sessionUrl: 'https://mail.example.com/.well-known/jmap' });
+      const error = await plain.call('Mailbox/get', {}).catch((failure: unknown) => failure);
+      expect(error).toBeInstanceOf(JmapMethodError);
+      expect((error as JmapMethodError).type).toBe('serverFail');
+    } finally {
+      globalThis.fetch = original;
+    }
+    expect(expandTemplate('/d/{accountId}/{blobId}', { accountId: 'a 1' })).toBe('/d/a%201/{blobId}');
+  });
+});
