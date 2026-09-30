@@ -129,6 +129,36 @@ describe("pola formularzy", () => {
     expect(pole.getAttribute("aria-controls")).toBe(screen.getByRole("listbox").id);
   });
 
+  it("Select otwiera listę nad polem, gdy pod nim brakuje miejsca (np. dół okna z przewijanym wnętrzem)", () => {
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      top: 700, bottom: 736, left: 0, right: 200, width: 200, height: 36, x: 0, y: 700, toJSON: () => ({}),
+    });
+    const wysokosc = vi.spyOn(window, "innerHeight", "get").mockReturnValue(800);
+    render(<Select label="Kalendarz" value="a" onChange={() => undefined} options={[{ value: "a", label: "Prywatny" }, { value: "b", label: "Firma" }]} />);
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Kalendarz" }));
+
+    const lista = screen.getByRole("listbox");
+    expect(lista.style.insetBlockEnd).not.toBe("");
+    expect(lista.style.insetBlockStart).toBe("");
+    rect.mockRestore();
+    wysokosc.mockRestore();
+  });
+
+  it("Select otwiera listę pod polem, gdy jest tam miejsce", () => {
+    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      top: 100, bottom: 136, left: 0, right: 200, width: 200, height: 36, x: 0, y: 100, toJSON: () => ({}),
+    });
+    const wysokosc = vi.spyOn(window, "innerHeight", "get").mockReturnValue(800);
+    render(<Select label="Kalendarz" value="a" onChange={() => undefined} options={[{ value: "a", label: "Prywatny" }]} />);
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Kalendarz" }));
+
+    expect(screen.getByRole("listbox").style.insetBlockStart).not.toBe("");
+    rect.mockRestore();
+    wysokosc.mockRestore();
+  });
+
   it("Checkbox przekazuje ref, oznacza pole niepoprawne i wskazuje wspólny opis błędu", () => {
     const ref = createRef<HTMLButtonElement>();
     render(
