@@ -1,0 +1,12 @@
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "url_scheme_unittest.cc" ]
+  deps = [
+    "//base",
+    "//components/omnibox/browser",
+    "//components/omnibox/browser:test_support",
+    "//components/url_formatter",
+    "//testing/gtest",
+    "//url",
+  ]
+}

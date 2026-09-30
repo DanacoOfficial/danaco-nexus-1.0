@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Chromium builds need self-hosted runners with a synced tree and a warm siso cache
+# (nexus-infra/docs/ci-runners.md). The checks job runs anywhere.
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Script tests
+        run: python3 scripts/rebrand_strings_test.py
+      - name: No TODO or FIXME in production code
+        run: '! grep -rnE "TODO|FIXME" --include=*.cc --include=*.h --include=*.gn --include=*.py --exclude=*_test.py --exclude=*_unittest.cc --exclude=*_browsertest.cc .'
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: linux-x64-testing
+            runner: [self-hosted, linux, x64, chromium]
+            targets: chrome nexus_unittests browser_tests interactive_ui_tests
+          - variant: linux-x64
+            runner: [self-hosted, linux, x64, chromium]
+            targets: chrome
+          - variant: linux-arm64
+            runner: [self-hosted, linux, x64, chromium]
+            targets: chrome
+          - variant: win-x64
+            runner: [self-hosted, windows, x64, chromium]
+            targets: chrome mini_installer
+          - variant: win-arm64
+            runner: [self-hosted, windows, x64, chromium]
+            targets: chrome mini_installer
+          - variant: mac-x64
+            runner: [self-hosted, macos, chromium]
+            targets: chrome
+          - variant: mac-arm64
+            runner: [self-hosted, macos, chromium]
+            targets: chrome
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 720
+    env:
+      CHROMIUM_SRC_PARENT: ${{ vars.CHROMIUM_SRC_PARENT }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Sync pinned Chromium
+        shell: bash
+        run: scripts/sync.sh
+      - name: Apply overlay
+        shell: bash
+        run: scripts/apply-patches.sh
+      - name: Every changed upstream file belongs to a patch area
+        shell: bash
+        run: scripts/export-patches.sh --check
+      - name: Generated strings are up to date
+        shell: bash
+        run: python3 scripts/generate-strings.py "$CHROMIUM_SRC_PARENT/src" --check
+      - name: Build
+        shell: bash
+        run: scripts/build.sh ${{ matrix.variant }} ${{ matrix.targets }}
+      - name: Nexus tests
+        if: matrix.variant == 'linux-x64-testing'
+        shell: bash
+        run: |
+          out="$CHROMIUM_SRC_PARENT/src/out/linux-x64-testing"
+          "$out/nexus_unittests"
+          xvfb-run -a "$out/browser_tests" --gtest_filter='Nexus*'
+          xvfb-run -a "$out/interactive_ui_tests" --gtest_filter='Nexus*'
