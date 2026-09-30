@@ -61,9 +61,10 @@ export function opisUdzialu(udzial: number): string {
  * Pusty napis, gdy cennik nie pozwala policzyć całkowitej krotności.
  */
 export function obietnicaPrzelicznika(cennik: CennikPubliczny | null): string {
-  const krotnosc = krotnoscZakresu(planWedlugKodu(cennik, PLAN_WIEKSZY), planWedlugKodu(cennik, PLAN_JEDNOSTKI));
-  if (!krotnosc) return "";
-  return `Zacznij od planu Osobistego, a przy wyższym zrobisz ${razy(krotnosc)} więcej w każdym miesiącu. Chcesz jeszcze więcej? Dostęp przedłużysz, kiedy zechcesz.`;
+  const wiekszy = planWedlugKodu(cennik, PLAN_WIEKSZY);
+  const krotnosc = krotnoscZakresu(wiekszy, planWedlugKodu(cennik, PLAN_JEDNOSTKI));
+  if (!wiekszy || !krotnosc) return "";
+  return `Zacznij od planu Osobistego, a w planie ${wiekszy.nazwa} zrobisz ${razy(krotnosc)} więcej w każdym miesiącu. Chcesz jeszcze więcej? Dostęp przedłużysz, kiedy zechcesz.`;
 }
 
 /** Krotność w zdaniu: „5 razy”, „2,8 raza”. */
