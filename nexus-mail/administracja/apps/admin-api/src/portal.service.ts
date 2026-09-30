@@ -11,6 +11,7 @@ import type {
   TraceQuery,
   UserProfile,
 } from './upstream.js';
+import { UpstreamError } from './upstream.js';
 
 /** A refused portal operation; the controller turns it into an RFC 9457 problem. */
 export class PortalDenied extends Error {
@@ -250,6 +251,32 @@ export class PortalService {
     await this.guard(subject, 'policies.write', organizationId, JSON.stringify(policy));
     const updated = await this.accounts.updatePolicy(organizationId, policy);
     return { mfaRequired: updated.mfaRequired, passwordMinLength: updated.passwordMinLength };
+  }
+
+  /**
+   * Mail retention of the organization (control plane). An organization without a replica in the
+   * control plane has never had a domain or a retention period, so it keeps mail without a limit.
+   */
+  async retention(subject: string, organizationId: string): Promise<{ retentionDays: number | null }> {
+    await this.guard(subject, 'policies.read', organizationId, null);
+    try {
+      return await this.controlPlane.retention(organizationId);
+    } catch (error) {
+      if (error instanceof UpstreamError && error.status === 404) return { retentionDays: null };
+      throw error;
+    }
+  }
+
+  async setRetention(
+    subject: string,
+    organizationId: string,
+    retentionDays: number | null,
+  ): Promise<{ retentionDays: number | null }> {
+    await this.guard(subject, 'policies.write', organizationId, JSON.stringify({ retentionDays }));
+    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
+    if (!organization) throw new PortalNotFound();
+    await this.controlPlane.upsertOrganization(organization.id, organization.name);
+    return this.controlPlane.setRetention(organizationId, retentionDays);
   }
 
   /** Mailboxes owned by a user of the organization (the organization is the user's own). */

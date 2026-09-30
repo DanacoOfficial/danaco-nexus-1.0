@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PortalDenied, PortalNotFound, PortalService } from './portal.service.js';
 import { AuditStore, RoleStore } from './stores.js';
 import { memoryDatabase } from './test-support/database.js';
-import type { AccountsClient, ControlPlaneClient, UserProfile } from './upstream.js';
+import { type AccountsClient, type ControlPlaneClient, UpstreamError, type UserProfile } from './upstream.js';
 
 const ORG_A = 'org-a';
 const ORG_B = 'org-b';
@@ -34,6 +34,8 @@ let controlPlane: {
   createList: ReturnType<typeof vi.fn>;
   setListRecipients: ReturnType<typeof vi.fn>;
   deleteList: ReturnType<typeof vi.fn>;
+  retention: ReturnType<typeof vi.fn>;
+  setRetention: ReturnType<typeof vi.fn>;
 };
 let accounts: {
   user: ReturnType<typeof vi.fn>;
@@ -75,6 +77,8 @@ beforeEach(async () => {
       Promise.resolve({ id, address: 'team@a.example', recipients, description: null }),
     ),
     deleteList: vi.fn().mockResolvedValue(undefined),
+    retention: vi.fn().mockResolvedValue({ retentionDays: 90 }),
+    setRetention: vi.fn((_id: string, retentionDays: number | null) => Promise.resolve({ retentionDays })),
     mailboxesOf: vi.fn((owner: string) => Promise.resolve([mailbox('m1', owner)])),
     mailbox: vi.fn((id: string) =>
       Promise.resolve(id === 'system' ? mailbox(id, null) : mailbox(id, id === 'm-bob' ? 'bob' : 'alice')),
@@ -159,6 +163,32 @@ describe('PortalService policy', () => {
     await expect(portal.setPolicy('helpdesk-a', ORG_A, { mfaRequired: false })).rejects.toThrow('denied');
     accounts.organizations.mockResolvedValueOnce([]);
     await expect(portal.policy('admin-a', ORG_A)).rejects.toThrow('not found');
+  });
+});
+
+describe('PortalService retention', () => {
+  it('reads and changes the mail retention of the organization', async () => {
+    expect(await portal.retention('auditor-a', ORG_A)).toEqual({ retentionDays: 90 });
+    expect(controlPlane.retention).toHaveBeenCalledWith(ORG_A);
+    expect(await portal.setRetention('owner-a', ORG_A, 30)).toEqual({ retentionDays: 30 });
+    expect(controlPlane.upsertOrganization).toHaveBeenCalledWith(ORG_A, 'Org A');
+    expect(controlPlane.setRetention).toHaveBeenCalledWith(ORG_A, 30);
+    expect(await portal.setRetention('admin-a', ORG_A, null)).toEqual({ retentionDays: null });
+  });
+
+  it('treats an organization unknown to the control plane as without a limit', async () => {
+    controlPlane.retention.mockRejectedValueOnce(new UpstreamError('control-plane', 404));
+    expect(await portal.retention('admin-a', ORG_A)).toEqual({ retentionDays: null });
+    controlPlane.retention.mockRejectedValueOnce(new UpstreamError('control-plane', 502));
+    await expect(portal.retention('admin-a', ORG_A)).rejects.toThrow('502');
+  });
+
+  it('refuses helpdesk changes, other organizations and unknown organizations', async () => {
+    await expect(portal.setRetention('helpdesk-a', ORG_A, 30)).rejects.toThrow('denied');
+    await expect(portal.retention('admin-b', ORG_A)).rejects.toThrow('denied');
+    accounts.organizations.mockResolvedValueOnce([]);
+    await expect(portal.setRetention('admin-a', ORG_A, 30)).rejects.toThrow('not found');
+    expect(controlPlane.setRetention).not.toHaveBeenCalled();
   });
 });
 

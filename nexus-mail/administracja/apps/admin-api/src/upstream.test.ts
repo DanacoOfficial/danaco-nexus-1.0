@@ -37,6 +37,24 @@ describe('ControlPlaneClient groups', () => {
   });
 });
 
+describe('ControlPlaneClient retention', () => {
+  it('reads and sets the mail retention of an organization', async () => {
+    const { fetch, calls } = recorder(
+      Response.json({ retentionDays: null }),
+      Response.json({ retentionDays: 30 }),
+    );
+    const client = new ControlPlaneClient('http://cp', 'service', fetch);
+    expect(await client.retention('o 1')).toEqual({ retentionDays: null });
+    expect(await client.setRetention('o 1', 30)).toEqual({ retentionDays: 30 });
+    expect(
+      calls.map((call) => `${call.init.method} ${call.url} ${String(call.init.body ?? '')}`.trim()),
+    ).toEqual([
+      'GET http://cp/v1/organizations/o%201/retention',
+      'PUT http://cp/v1/organizations/o%201/retention {"retentionDays":30}',
+    ]);
+  });
+});
+
 describe('ControlPlaneClient mailboxes', () => {
   it('lists by owner, reads and updates quota and sending', async () => {
     const { fetch, calls } = recorder(
