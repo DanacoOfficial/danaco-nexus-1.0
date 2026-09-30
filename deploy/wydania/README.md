@@ -137,6 +137,8 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `programy narzędzi` | programy wołane przez narzędzia agenta są na ścieżce usługi | przerywa | pominięty |
 | `programy serwera w instrukcji agenta` | liczba programów w wykazie agenta i rozmiar instrukcji | tylko informuje | pominięty |
 | `budowa interfejsu` | `npm run build` | przerywa | biegnie |
+| `prerender` | `vite build --ssr`, `npm run prerender`: `frontend/dist/prerender/<ścieżka>/index.html` dla każdego adresu mapy witryny (dane z instancji `PRERENDER_BAZA`, domyślnie 127.0.0.1:8930); tyle plików, ile adresów, 0 błędów; `NEXUS_WYDANIE_PRERENDER=0` pomija | przerywa | biegnie |
+| `język witryny (LanguageTool)` | `deploy/seo/languagetool_witryny.py` na `frontend/dist/prerender` (usługa 127.0.0.1:8010) | błędy językowe przerywają; usługa niedostępna – ostrzeżenie (z `NEXUS_WYDANIE_LANGUAGETOOL=wymagany` przerywa) | pominięty |
 | `klienci natywni` | `klienci.sh`: rozszerzenie zawsze, pulpit i Android tylko z podpisem („Klienci natywni w wydaniu” niżej); potem kontrola, czy bramka nie zmieniła pliku śledzonego (Z45) | przerywa; brak certyfikatu albo klucza — klient pominięty z powodem na ekranie | pominięty |
 | `odcisk źródeł` | suma treści źródeł na starcie i przed kopiowaniem jest ta sama | przerywa | biegnie |
 | `kopiowanie artefaktu` | kod, `frontend/dist` (`rsync --link-dest`), źródła klientów, `WYDANIE-*` | przerywa | biegnie |
