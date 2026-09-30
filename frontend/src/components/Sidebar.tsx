@@ -6,7 +6,8 @@ import { useConfirm } from "../modules/_biuro/ui";
 import { Menu } from "../ui/Menu";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { usePwa } from "../pwa";
-import { CardIcon, MoreIcon, PanelIcon, SearchIcon, SettingsIcon } from "../shell/icons";
+import { CardIcon, MoreIcon, PanelIcon, SearchIcon, SettingsIcon, SplitIcon, TerminalIcon } from "../shell/icons";
+import { SKROT_PODZIALU_OKNA } from "../shell/polecenia";
 import { PasekDostepu } from "../platnosci/PasekDostepu";
 import type { ThemeChoice } from "../theme";
 import {
@@ -35,6 +36,8 @@ interface Props {
   /** Wybór motywu z menu konta; powłoka zapisuje go jedną funkcją zmiany motywu (`ustawMotyw`). */
   onTheme: (theme: ThemeChoice) => void;
   onSelect: (id: string) => void;
+  /** Otwiera rozmowę w drugim panelu okna (menu rozmowy, Ctrl/⌘+kliknięcie); brak = pozycji nie ma. */
+  onOtworzObok?: (id: string) => void;
   onNew: () => void;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
@@ -47,8 +50,13 @@ interface Props {
   onUstawienia?: () => void;
   /** Otwiera plan i stan dostępu; brak = pozycja nie pojawia się w menu. */
   onDostep?: () => void;
+  /** Dzieli okno na dwa panele (menu konta); brak = pozycja nie pojawia się w menu. */
+  onPodzielOkno?: () => void;
+  /** Otwiera terminal w drugim panelu (menu konta); brak = pozycja nie pojawia się w menu. */
+  onTerminal?: () => void;
   onClose: () => void;
 }
+
 
 const OPCJE_MOTYWU: Array<{ wartosc: ThemeChoice; nazwa: string; Ikona: typeof MoonIcon }> = [
   { wartosc: "dark", nazwa: "Ciemny", Ikona: MoonIcon },
@@ -261,7 +269,11 @@ export function Sidebar(props: Props) {
                       <button
                         type="button"
                         className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm max-md:min-h-11 max-md:pr-12"
-                        onClick={() => props.onSelect(conversation.id)}
+                        onClick={(zdarzenie) =>
+                          props.onOtworzObok && (zdarzenie.ctrlKey || zdarzenie.metaKey)
+                            ? props.onOtworzObok(conversation.id)
+                            : props.onSelect(conversation.id)
+                        }
                         title={conversation.title}
                       >
                         {conversation.active && <span className="spinner size-3 text-accent" />}
@@ -281,6 +293,16 @@ export function Sidebar(props: Props) {
                             </button>
                           }
                           items={[
+                            ...(props.onOtworzObok
+                              ? [
+                                  {
+                                    id: "obok",
+                                    label: "Otwórz obok",
+                                    icon: <SplitIcon size={14} />,
+                                    onSelect: () => props.onOtworzObok?.(conversation.id),
+                                  },
+                                ]
+                              : []),
                             {
                               id: "nazwa",
                               label: "Zmień nazwę",
@@ -307,6 +329,17 @@ export function Sidebar(props: Props) {
                           active ? "hidden md:flex" : "hidden md:group-hover:flex md:group-focus-within:flex"
                         }`}
                       >
+                        {props.onOtworzObok && (
+                          <button
+                            type="button"
+                            className="icon-btn size-7"
+                            aria-label="Otwórz obok"
+                            title="Otwórz obok (Ctrl+kliknięcie)"
+                            onClick={() => props.onOtworzObok?.(conversation.id)}
+                          >
+                            <SplitIcon size={14} />
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="icon-btn size-7"
@@ -395,6 +428,25 @@ export function Sidebar(props: Props) {
                 : []),
               ...(props.onDostep
                 ? [{ id: "plan", label: "Plan i dostęp", icon: <CardIcon size={16} />, onSelect: props.onDostep }]
+                : []),
+              ...(props.onPodzielOkno || props.onTerminal
+                ? [
+                    { type: "separator" as const },
+                    ...(props.onPodzielOkno
+                      ? [
+                          {
+                            id: "podziel-okno",
+                            label: "Podziel okno",
+                            icon: <SplitIcon size={16} />,
+                            shortcut: SKROT_PODZIALU_OKNA,
+                            onSelect: props.onPodzielOkno,
+                          },
+                        ]
+                      : []),
+                    ...(props.onTerminal
+                      ? [{ id: "terminal", label: "Terminal", icon: <TerminalIcon size={16} />, onSelect: props.onTerminal }]
+                      : []),
+                  ]
                 : []),
               { type: "separator" as const },
               // Motyw: trzy nazwane opcje z zaznaczeniem zamiast przełącznika w cyklu –

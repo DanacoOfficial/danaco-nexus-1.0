@@ -5,7 +5,7 @@ import { api } from "../api";
 import { CloseIcon, StopIcon } from "../components/icons";
 import { toolLabel } from "../runState";
 import { useOknoModalne } from "../ui/useOknoModalne";
-import { LayersIcon } from "./icons";
+import { LayersIcon, SplitIcon } from "./icons";
 import { startApi, type ActiveTask, type StatusZadania } from "./startApi";
 import type { Toast } from "./Toasts";
 
@@ -142,12 +142,16 @@ export function TasksButton({ tasks, onClick, variant = "header" }: ButtonProps)
 interface PanelProps {
   tasks: ActiveTask[];
   currentConversation: string | null;
+  /** Rozmowy widoczne w panelach okna; zadanie z takiej rozmowy jest wyróżnione. */
+  otwarte?: readonly string[];
   onOpen: (conversationId: string) => void;
+  /** Otwiera rozmowę zadania w drugim panelu okna (przycisk, Ctrl/⌘+kliknięcie); brak = przycisku nie ma. */
+  onOtworzObok?: (conversationId: string) => void;
   onClose: () => void;
   onChanged: () => void;
 }
 
-export function TasksPanel({ tasks, currentConversation, onOpen, onClose, onChanged }: PanelProps) {
+export function TasksPanel({ tasks, currentConversation, otwarte = [], onOpen, onOtworzObok, onClose, onChanged }: PanelProps) {
   const [cancelling, setCancelling] = useState<Set<string>>(new Set());
   const [now, setNow] = useState(Date.now());
   const panel = useRef<HTMLElement>(null);
@@ -195,7 +199,7 @@ export function TasksPanel({ tasks, currentConversation, onOpen, onClose, onChan
           )}
           <ul className="space-y-2">
             {tasks.map((task) => {
-              const current = task.conversation_id === currentConversation;
+              const current = task.conversation_id === currentConversation || otwarte.includes(task.conversation_id);
               const stopping = cancelling.has(task.run_id);
               return (
                 <li
@@ -210,8 +214,9 @@ export function TasksPanel({ tasks, currentConversation, onOpen, onClose, onChan
                   <button
                     type="button"
                     className="min-w-0 flex-1 text-left"
-                    onClick={() => {
-                      onOpen(task.conversation_id);
+                    onClick={(event) => {
+                      if (onOtworzObok && (event.ctrlKey || event.metaKey)) onOtworzObok(task.conversation_id);
+                      else onOpen(task.conversation_id);
                       onClose();
                     }}
                   >
@@ -226,6 +231,20 @@ export function TasksPanel({ tasks, currentConversation, onOpen, onClose, onChan
                       {task.mode !== "chat" ? ` · tryb ${task.mode}` : ""}
                     </span>
                   </button>
+                  {onOtworzObok && (
+                    <button
+                      type="button"
+                      className="icon-btn size-8"
+                      onClick={() => {
+                        onOtworzObok(task.conversation_id);
+                        onClose();
+                      }}
+                      aria-label={`Otwórz obok: „${task.title}”`}
+                      title="Otwórz obok (Ctrl+kliknięcie)"
+                    >
+                      <SplitIcon size={14} />
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="icon-btn size-8 hover:text-danger"

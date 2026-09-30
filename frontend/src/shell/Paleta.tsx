@@ -18,7 +18,12 @@ interface Props {
   conversations: ConversationSummary[];
   onSelectEntry: (id: string) => void;
   onOpenConversation: (id: string) => void;
+  /** Otwiera rozmowę w drugim panelu okna (Shift+Enter, Ctrl/⌘+kliknięcie); brak = pozycje bez tej możliwości. */
+  onOtworzRozmoweObok?: (id: string) => void;
   onNewConversation: () => void;
+  /** Podział okna i terminal w panelu; bez nich polecenia znikają z listy. */
+  onPodzielOkno?: () => void;
+  onOtworzTerminal?: () => void;
   onToggleTheme: () => void;
   /** Wylogowanie – to samo działanie co „Wyloguj” w menu konta. */
   onLogout: () => void;
@@ -52,7 +57,10 @@ export function Paleta({
   conversations,
   onSelectEntry,
   onOpenConversation,
+  onOtworzRozmoweObok,
   onNewConversation,
+  onPodzielOkno,
+  onOtworzTerminal,
   onToggleTheme,
   onLogout,
   onKomunikat,
@@ -78,6 +86,8 @@ export function Paleta({
       nowaRozmowa: onNewConversation,
       zmienMotyw: onToggleTheme,
       wyloguj: onLogout,
+      podzielOkno: onPodzielOkno,
+      otworzTerminal: onOtworzTerminal,
       otworzModul: onSelectEntry,
       nowyKatalog: (nazwa) => {
         plikiApi
@@ -92,7 +102,7 @@ export function Paleta({
           .catch(() => onKomunikat?.("Nie udało się utworzyć strony. Spróbuj ponownie w module Strony."));
       },
     }),
-    [onNewConversation, onToggleTheme, onLogout, onSelectEntry, onKomunikat],
+    [onNewConversation, onToggleTheme, onLogout, onPodzielOkno, onOtworzTerminal, onSelectEntry, onKomunikat],
   );
 
   // Tryb „Pliki”: wyszukiwanie po nazwie w API (z krótkim opóźnieniem, żeby nie pytać przy każdym znaku).
@@ -165,11 +175,13 @@ export function Paleta({
       setOpen(false);
       praca();
     };
-    const polecenia: CommandItem[] = POLECENIA_PALETY.map((polecenie) => ({
+    const dostepne = POLECENIA_PALETY.filter((polecenie) => !polecenie.wymaga || akcje[polecenie.wymaga] !== undefined);
+    const polecenia: CommandItem[] = dostepne.map((polecenie) => ({
       id: polecenie.id,
       group: "commands" as const,
       label: polecenie.label,
       description: polecenie.description,
+      shortcut: polecenie.skrot,
       icon: <polecenie.ikona size={16} />,
       onRun: polecenie.wpisz
         ? () => {
@@ -178,7 +190,7 @@ export function Paleta({
           }
         : zamknij(() => polecenie.uruchom?.(akcje)),
     }));
-    const dynamiczne: CommandItem[] = POLECENIA_PALETY.flatMap((polecenie) => {
+    const dynamiczne: CommandItem[] = dostepne.flatMap((polecenie) => {
       const nazwa = polecenie.zNazwa ? nazwaPoPrzedrostku(query, polecenie.zNazwa.przedrostek) : "";
       if (!polecenie.zNazwa || !nazwa) return [];
       const zNazwa = polecenie.zNazwa;
@@ -209,7 +221,12 @@ export function Paleta({
       label: rozmowa.title || "Rozmowa bez tytułu",
       meta: rozmowa.active ? "w toku" : undefined,
       icon: <SparkIcon size={16} />,
-      onRun: zamknij(() => onOpenConversation(rozmowa.id)),
+      obok: onOtworzRozmoweObok !== undefined,
+      onRun: ({ obok }) => {
+        setOpen(false);
+        if (obok && onOtworzRozmoweObok) onOtworzRozmoweObok(rozmowa.id);
+        else onOpenConversation(rozmowa.id);
+      },
     }));
     const pomoc: CommandItem[] = TRYBY_POMOCY.map((wpis) => ({
       id: `pomoc-${wpis.tryb}`,
@@ -229,7 +246,7 @@ export function Paleta({
     // Zawężanie i ranga należą do tego, kto składa listę: etykieta przed opisem.
     const wspolne = mode === "commands" ? [...polecenia, ...moduly] : [...polecenia, ...moduly, ...rozmowy];
     return [...dynamiczne, ...filtrujWgRangi(wspolne, query)];
-  }, [entries, conversations, akcje, onSelectEntry, onOpenConversation, mode, pliki, projekty, query]);
+  }, [entries, conversations, akcje, onSelectEntry, onOpenConversation, onOtworzRozmoweObok, mode, pliki, projekty, query]);
 
   return (
     <CommandPalette
