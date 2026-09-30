@@ -44,18 +44,19 @@ GURL RedirectUrl(const GURL& account_origin) {
   return account_origin.Resolve("/browser-signin/complete");
 }
 
-GURL AuthorizeUrl(const GURL& account_origin,
+GURL AuthorizeUrl(const GURL& portal_origin,
+                  const GURL& account_origin,
                   const std::string& client_id,
                   const SigninRequest& request) {
-  GURL url = account_origin.Resolve("/oauth2/authorize");
+  GURL url = portal_origin.Resolve("/oauth2/authorize");
   url = net::AppendQueryParameter(url, "response_type", "code");
   url = net::AppendQueryParameter(url, "client_id", client_id);
   url = net::AppendQueryParameter(url, "redirect_uri",
                                   RedirectUrl(account_origin).spec());
   url = net::AppendQueryParameter(url, "scope", kBrowserScopes);
   url = net::AppendQueryParameter(url, "state", request.state);
-  url = net::AppendQueryParameter(url, "code_challenge",
-                                  request.CodeChallenge());
+  url =
+      net::AppendQueryParameter(url, "code_challenge", request.CodeChallenge());
   url = net::AppendQueryParameter(url, "code_challenge_method", "S256");
   return url;
 }
@@ -63,8 +64,9 @@ GURL AuthorizeUrl(const GURL& account_origin,
 std::optional<std::string> CodeFromRedirect(const GURL& url,
                                             const GURL& redirect_url,
                                             const SigninRequest& request) {
-  if (!url.is_valid() || url.DeprecatedGetOriginAsURL() !=
-                             redirect_url.DeprecatedGetOriginAsURL() ||
+  if (!url.is_valid() ||
+      url.DeprecatedGetOriginAsURL() !=
+          redirect_url.DeprecatedGetOriginAsURL() ||
       url.path() != redirect_url.path()) {
     return std::nullopt;
   }

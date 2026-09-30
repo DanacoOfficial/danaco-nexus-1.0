@@ -9,9 +9,9 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
 #include "chrome/browser/sync/sync_service_factory.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "components/signin/public/base/signin_metrics.h"
 #include "components/signin/public/identity_manager/accounts_mutator.h"
 #include "components/signin/public/identity_manager/identity_manager.h"
@@ -24,6 +24,7 @@
 #include "google_apis/gaia/gaia_id.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "nexus/services/buildflags.h"
+#include "nexus/services/service_endpoints.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "services/network/public/cpp/simple_url_loader.h"
@@ -58,11 +59,13 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
 }  // namespace
 
 void StartNexusSignin(BrowserWindowInterface* browser) {
-  const GURL account_origin(BUILDFLAG(NEXUS_ACCOUNT_ORIGIN));
+  const ServiceEndpoints endpoints = GetServiceEndpoints();
+  const GURL account_origin(endpoints.account_origin);
   SigninRequest request = SigninRequest::Create();
   NavigateParams params(
       browser,
-      AuthorizeUrl(account_origin, BUILDFLAG(NEXUS_BROWSER_CLIENT_ID), request),
+      AuthorizeUrl(GURL(endpoints.portal_origin), account_origin,
+                   BUILDFLAG(NEXUS_BROWSER_CLIENT_ID), request),
       ui::PAGE_TRANSITION_AUTO_TOPLEVEL);
   params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
   base::WeakPtr<content::NavigationHandle> navigation = Navigate(&params);
@@ -146,8 +149,8 @@ void NexusSigninTabHelper::Fetch(
     resource->headers.SetHeader("Authorization",
                                 base::StrCat({"Bearer ", *bearer}));
   }
-  loader_ = network::SimpleURLLoader::Create(std::move(resource),
-                                             kTrafficAnnotation);
+  loader_ =
+      network::SimpleURLLoader::Create(std::move(resource), kTrafficAnnotation);
   if (form_body) {
     loader_->AttachStringForUpload(*form_body,
                                    "application/x-www-form-urlencoded");

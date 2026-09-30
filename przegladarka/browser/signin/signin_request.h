@@ -31,7 +31,12 @@ inline constexpr char kBrowserScopes[] =
     "nexus.cloud nexus.assistant";
 
 GURL RedirectUrl(const GURL& account_origin);
-GURL AuthorizeUrl(const GURL& account_origin,
+// The authorization request goes to the portal origin, where the portal
+// session cookie lives, so a signed-in user gets a code at once and a
+// signed-out one signs in on the portal and comes back (ADR-0023). The code is
+// delivered to, and exchanged at, Nexus Account.
+GURL AuthorizeUrl(const GURL& portal_origin,
+                  const GURL& account_origin,
                   const std::string& client_id,
                   const SigninRequest& request);
 
