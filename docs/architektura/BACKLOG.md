@@ -20,7 +20,7 @@
 | **Odbiorcy** | zespół backendu · zespół klientów · administrator serwera · właściciel produktu |
 | **Przeznaczenie** | Rozbicie etapów [Roadmapy](ROADMAPA.md) na zadania nadające się do podjęcia bez dopytywania. Każde zadanie ma nazwane pliki i powód istnienia. |
 | **Zakres** | 64 zadania w ośmiu grupach: siedem odpowiada etapom roadmapy, ósma zbiera pozycje niezależne |
-| **Poza zakresem** | Zadania funkcjonalne (nowe moduły, nowe narzędzia) — te prowadzi [`docs/PLAN-ROZWOJU.md`](../PLAN-ROZWOJU.md); uzasadnienia architektoniczne — [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) |
+| **Poza zakresem** | Zadania funkcjonalne (nowe moduły, nowe narzędzia); uzasadnienia architektoniczne — [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) |
 | **Dokument nadrzędny** | [Roadmapa](ROADMAPA.md) |
 | **Dokumenty powiązane** | [Stan obecny](STAN-OBECNY.md) · [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) · [README pakietu](README.md) |
 | **Źródła normatywne** | odsyłacze `plik:linia` w kolumnie „Zakres plików” wskazują miejsca, które zadanie zmienia |

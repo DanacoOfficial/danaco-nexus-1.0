@@ -20,7 +20,7 @@
 | **Odbiorcy** | architekt · zespół backendu · zespół klientów · administrator serwera |
 | **Przeznaczenie** | Jedno źródło prawdy o tym, jak system jest zbudowany dzisiaj. Punkt odniesienia dla [Architektury docelowej](ARCHITEKTURA-DOCELOWA.md), [Roadmapy](ROADMAPA.md) i [Backlogu](BACKLOG.md). |
 | **Zakres** | Backend FastAPI (`backend/nexus`), przebieg agenta, rejestr narzędzi, moduły API, frontend React (`frontend/src`), powłoka Electron (`desktop/`), aplikacja Android (`android/`), rozszerzenie przeglądarki (`extension/`), warstwa danych, konfiguracja i wdrożenie (`deploy/`, `.env.example`) |
-| **Poza zakresem** | Warstwa projektowa — [System projektowy](../../design-system/DESIGN_SYSTEM.md); opisy funkcjonalne modułów — [`docs/moduly/`](../moduly/); plan strumieni prac — [`docs/PLAN-ROZWOJU.md`](../PLAN-ROZWOJU.md) |
+| **Poza zakresem** | Warstwa projektowa — [System projektowy](../../design-system/DESIGN_SYSTEM.md); opisy funkcjonalne modułów — [`docs/moduly/`](../moduly/) |
 | **Dokument nadrzędny** | brak — dokument źródłowy dla pakietu architektury |
 | **Dokumenty powiązane** | [Architektura docelowa](ARCHITEKTURA-DOCELOWA.md) · [Roadmapa](ROADMAPA.md) · [Backlog](BACKLOG.md) · [README pakietu](README.md) |
 | **Źródła normatywne** | kod repozytorium `/danaco/projekty/danaco-nexus`: rewizja `f0a53ff` plus niezatwierdzone zmiany w drzewie roboczym (stan z 21 września). Każde twierdzenie ma odsyłacz `plik:linia`; przy niezatwierdzonych zmianach numery wierszy mogą być przesunięte — nazwa symbolu jest pewniejsza niż numer |

@@ -155,8 +155,7 @@ wykaz programów (ponad tysiąc; liczbę podaje kontrola „programy serwera” 
 `deploy/nexus-cli.sh doctor`) z opisem i przykładem wywołania ma w instrukcji, budowanej przy każdym
 zadaniu z katalogu `/danaco/programy/katalog/rejestr`. Każdy program uruchamia przez `run_program`:
 w piaskownicy bwrap, na kopiach plików z rozmowy, z internetem przez pośrednika (bez dostępu do
-usług serwera). Zasady, które wcześniej siedziały w nakładkach, czyli kolejka ciężkich modeli,
-zgody, oznaczanie treści AI i licencje, opisuje [`docs/LUKA-NARZEDZI.md`](docs/LUKA-NARZEDZI.md).
+usług serwera).
 
 Rejestr `backend/nexus/tools/` ma 70 narzędzi, z czego agent widzi 56. Są to integracje i stan
 (poczta, kalendarz, chmura, baza wiedzy, sieć i przeglądarka, strony z wersjami, komputer
@@ -518,7 +517,6 @@ są pomijane w repozytorium — źródłem prawdy pozostają pakiety marki.
 |---|---|
 | [System projektowy](marka/design-system/DESIGN_SYSTEM.md) | zasady, role, kontrast, typografia, stany |
 | [Wdrożenie systemu](marka/design-system/WDROZENIE.md) | jak tokeny i pakiety są użyte w kodzie |
-| [Audyt interfejsu](docs/AUDYT-INTERFEJSU.md) | ustalenia i naprawy warstwy wizualnej i treści |
 | [Tokeny projektowe](design-tokens/README.md) | architektura tokenów i generator |
 | [Biblioteka komponentów](marka/ui-kit/COMPONENT_LIBRARY.md) | specyfikacja komponentów |
 | [Wytyczne ruchu](marka/motion/MOTION_GUIDELINES.md) | czasy, krzywe, choreografia |

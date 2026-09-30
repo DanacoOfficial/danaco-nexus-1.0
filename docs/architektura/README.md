@@ -22,7 +22,7 @@
 | **Zakres** | Cztery dokumenty pakietu, ich role, granice i wzajemne zależności |
 | **Poza zakresem** | Treść merytoryczna — w dokumentach składowych; opisy funkcjonalne modułów — [`docs/moduly/`](../moduly/) |
 | **Dokument nadrzędny** | brak |
-| **Dokumenty powiązane** | [`README.md`](../../README.md) repozytorium · [`docs/PLAN-ROZWOJU.md`](../PLAN-ROZWOJU.md) · [System projektowy](../../design-system/DESIGN_SYSTEM.md) |
+| **Dokumenty powiązane** | [`README.md`](../../README.md) repozytorium · [System projektowy](../../design-system/DESIGN_SYSTEM.md) |
 | **Źródła normatywne** | kod repozytorium `/danaco/projekty/danaco-nexus` w rewizji `ddfac78` |
 | **Zasada nadrzędna** | Gdy dokument i kod się rozchodzą, rozstrzyga kod — a dokument poprawia się tego samego dnia. |
 
