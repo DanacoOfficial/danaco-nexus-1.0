@@ -429,6 +429,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           t={t}
           api={ready.calendar}
           timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+          me={email}
           onClose={() => {
             setAgendaOpen(false);
           }}

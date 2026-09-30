@@ -20,8 +20,10 @@ export function durationMinutes(duration: string | undefined): number {
 
 export interface AgendaPanelProps {
   t: Record<MessageKey, string>;
-  api: Pick<CalendarApi, 'calendars' | 'events' | 'save' | 'remove'>;
+  api: Pick<CalendarApi, 'calendars' | 'events' | 'save' | 'remove' | 'respond'>;
   timeZone: string;
+  /** The signed-in user's address, to find the invitations waiting for an answer. */
+  me: string;
   now?: () => Date;
   onClose: () => void;
 }
@@ -29,7 +31,17 @@ export interface AgendaPanelProps {
 const defaultNow = () => new Date();
 
 /** The coming week of the default calendar, with a form for new events. */
-export function AgendaPanel({ t, api, timeZone, now = defaultNow, onClose }: AgendaPanelProps) {
+/** The participant key of `me` in an event whose invitation still waits for an answer. */
+export function pendingInvitation(event: CalendarEvent, me: string): string | undefined {
+  const address = `mailto:${me.toLowerCase()}`;
+  return Object.entries(event.participants ?? {}).find(
+    ([, participant]) =>
+      participant.calendarAddress.toLowerCase() === address &&
+      participant.participationStatus === 'needs-action',
+  )?.[0];
+}
+
+export function AgendaPanel({ t, api, timeZone, me, now = defaultNow, onClose }: AgendaPanelProps) {
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -100,6 +112,24 @@ export function AgendaPanel({ t, api, timeZone, now = defaultNow, onClose }: Age
               </time>{' '}
               <span className="text-muted">({String(durationMinutes(event.duration))} min)</span>
             </span>
+            {(() => {
+              const invited = pendingInvitation(event, me);
+              if (!invited) return null;
+              return (['accepted', 'declined'] as const).map((answer) => (
+                <button
+                  key={answer}
+                  type="button"
+                  className="rounded-lg px-2 py-1 text-accent hover:bg-hover"
+                  onClick={() => {
+                    api.respond(event.id, invited, answer).then(load, () => {
+                      setProblem(t.saveFailed);
+                    });
+                  }}
+                >
+                  {answer === 'accepted' ? t.accept : t.decline}
+                </button>
+              ));
+            })()}
             <button
               type="button"
               aria-label={`${t.delete} ${event.title}`}
