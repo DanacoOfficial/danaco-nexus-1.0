@@ -7,6 +7,7 @@ import { newDb } from 'pg-mem';
 import { createApp } from '../bootstrap.js';
 import { type AppConfig, loadConfig } from '../config.js';
 import { migrate, type SqlPool } from '../database/database.js';
+import type { AccessTokenCaller } from '../tokens.js';
 import { FakeStalwart } from './fake-stalwart.js';
 
 export const SERVICE_TOKEN = 's'.repeat(40);
@@ -59,6 +60,20 @@ export function testConfig(overrides: Record<string, string> = {}): AppConfig {
   });
 }
 
+/** A person's access token double: `user.<subject>.<scope>` (JWT-shaped, verified by this table only). */
+export function userToken(subject: string, scope = 'mailboxes'): string {
+  return `user.${subject}.${scope}`;
+}
+
+function accessTokenDouble(token: string): AccessTokenCaller | null {
+  if (token === ACCOUNTS_JWT_DOUBLE)
+    return { subject: null, clientId: 'nexus-accounts', scopes: ['mail:admin'] };
+  const [kind, subject, scope] = token.split('.');
+  if (kind === 'user' && subject && scope)
+    return { subject, clientId: 'nexus-account-center', scopes: [scope] };
+  return null;
+}
+
 export function memoryPool(): SqlPool {
   const db = newDb();
   const { Pool } = db.adapters.createPg() as { Pool: new () => SqlPool };
@@ -79,7 +94,7 @@ export async function createHarness(overrides: Record<string, string> = {}): Pro
       stalwart: stalwart as unknown as StalwartAdminClient,
       dns: dns.query,
       clock: () => now.value,
-      verifyAccessToken: (token) => Promise.resolve(token === ACCOUNTS_JWT_DOUBLE ? 'nexus-accounts' : null),
+      verifyAccessToken: (token) => Promise.resolve(accessTokenDouble(token)),
     },
     false,
   );

@@ -150,6 +150,28 @@ export class MailboxesService {
     return this.get(id);
   }
 
+  /**
+   * A person creating a mailbox for themselves: only in the self-service system domains and up to
+   * the per-person limit; the default quota applies.
+   */
+  async createForSelf(input: Omit<CreateMailboxInput, 'quotaBytes'>, actor: string): Promise<MailboxView> {
+    const domain = input.domain.trim().toLowerCase();
+    if (!this.config.SELF_SERVICE_DOMAINS.includes(domain)) {
+      throw new DomainProblem(
+        403,
+        'domain-not-self-service',
+        'Mailboxes in this domain are created by an administrator',
+      );
+    }
+    const owned = await this.store.mailboxesOf(input.ownerSubject);
+    if (owned.length >= this.config.SELF_SERVICE_MAX_MAILBOXES) {
+      throw new DomainProblem(409, 'mailbox-limit', 'Mailbox limit reached', undefined, {
+        limit: this.config.SELF_SERVICE_MAX_MAILBOXES,
+      });
+    }
+    return this.create({ ...input, domain }, actor);
+  }
+
   async setQuota(id: string, quotaBytes: number, actor: string): Promise<MailboxView> {
     const row = await this.requireRow(id);
     await this.stalwart.setQuota(row.id, quotaBytes);

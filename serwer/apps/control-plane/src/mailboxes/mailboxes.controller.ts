@@ -3,7 +3,7 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Actor, BodySchema, parse, QuerySchema } from '../http.js';
-import { ServiceTokenGuard } from '../service-auth.js';
+import { ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
 import { type Availability, type MailboxView, MailboxesService } from './mailboxes.service.js';
 
 const AvailabilityQuery = z.object({
@@ -87,6 +87,42 @@ export class MailboxesController {
   @HttpCode(200)
   async endProbations(): Promise<{ released: string[] }> {
     return { released: await this.mailboxes.endProbations() };
+  }
+}
+
+const SelfCreateSchema = z.object({
+  localPart: z.string().min(1).max(64),
+  domain: z.string().min(3).max(253),
+  displayName: z.string().min(1).max(200).optional(),
+});
+
+/**
+ * Self-service mailboxes of the signed-in person (Account Center, ADR-0022). The owner is the
+ * token's subject; limits for new and repeated sign-ups are enforced by the service.
+ */
+@ApiTags('me')
+@ApiBearerAuth()
+@UseGuards(UserTokenGuard)
+@Controller('v1/me/mailboxes')
+export class MyMailboxesController {
+  constructor(private readonly mailboxes: MailboxesService) {}
+
+  @Get('availability')
+  @QuerySchema(AvailabilityQuery)
+  availability(@Query() query: unknown): Promise<Availability> {
+    const input = parse(AvailabilityQuery, query);
+    return this.mailboxes.availability(input.localPart, input.domain);
+  }
+
+  @Get()
+  list(@Subject() subject: string): Promise<MailboxView[]> {
+    return this.mailboxes.listByOwner(subject);
+  }
+
+  @Post()
+  @BodySchema(SelfCreateSchema)
+  create(@Body() body: unknown, @Subject() subject: string): Promise<MailboxView> {
+    return this.mailboxes.createForSelf({ ...parse(SelfCreateSchema, body), ownerSubject: subject }, subject);
   }
 }
 
