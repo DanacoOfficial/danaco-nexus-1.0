@@ -56,3 +56,9 @@ zasłaniający przycisk „Wyślij” redaktora.
 
 Karta kontaktu zapisana w Stalwarcie przez JMAP for Contacts (`ContactCard/set` przez BFF) jest
 podpowiadana w polu „Do” redaktora po wpisaniu fragmentu nazwy.
+
+### Kalendarz (`calendar.spec.ts`)
+
+Wydarzenie codzienne (5 wystąpień) zapisane przez JMAP for Calendars wraca z zapytania o tydzień
+jako pięć wystąpień (`expandRecurrences`). Stalwart przyjmuje pojedyncze `recurrenceRule`
+(JSCalendar 2.0); tablicę `recurrenceRules` z RFC 8984 odrzuca jako `invalidProperties`.
