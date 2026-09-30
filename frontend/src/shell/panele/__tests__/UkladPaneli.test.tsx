@@ -7,6 +7,11 @@ import { reduktorUkladu, type UkladPaneli, type ZawartoscPanelu } from "../model
 import { Rozdzielacz } from "../Rozdzielacz";
 import { UkladPaneli as Uklad } from "../UkladPaneli";
 
+// Podgląd pliku ma własne testy; tu liczy się tylko to, że układ rysuje panel „plik”.
+vi.mock("../PanelPliku", () => ({
+  PanelPliku: ({ zawartosc }: { zawartosc: { nazwa: string } }) => <p>{zawartosc.nazwa}</p>,
+}));
+
 const ROZMOWA: ZawartoscPanelu = { rodzaj: "rozmowa", id: "a" };
 const MODUL: ZawartoscPanelu = { rodzaj: "modul", modul: "kod" };
 const PLIK: ZawartoscPanelu = {
@@ -169,7 +174,7 @@ describe("UkladPaneli – dwa panele (≥ 1280 px)", () => {
     expect(stan().proporcja).toBeCloseTo(0.55);
   });
 
-  it("renderuje plik jako zaślepkę z nazwą, a podgląd strony z adresem", () => {
+  it("renderuje panel pliku z nazwą, a podgląd strony z adresem", () => {
     render(<Stan poczatkowy={{ ...DWA, panele: [PLIK, { rodzaj: "podglad-www", adres: "https://a.pl" }] }} szerokosc={1440} />);
     expect(within(screen.getByRole("region", { name: /Panel lewy/ })).getByText("oferta.md", { selector: "p" })).toBeTruthy();
     expect(screen.getByText("https://a.pl")).toBeTruthy();
