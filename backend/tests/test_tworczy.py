@@ -369,8 +369,10 @@ def test_parse_cli_output_variants() -> None:
     assert tlumaczenie.parse_cli_output(fenced, 2) == (["A", "B"], "")
     with pytest.raises(tlumaczenie.TranslationError, match="zamiast"):
         tlumaczenie.parse_cli_output(fenced, 3)
-    with pytest.raises(tlumaczenie.TranslationError, match="błąd"):
+    # Treść błędu silnika idzie do dziennika; klient dostaje komunikat ogólny (karta 11.3).
+    with pytest.raises(tlumaczenie.TranslationError, match="chwilowo nie może wykonać zlecenia") as blad:
         tlumaczenie.parse_cli_output(json.dumps({"is_error": True, "result": "limit"}), 1)
+    assert "limit" not in str(blad.value)
 
 
 def test_translate_segments_deduplicates_and_retries_single() -> None:
