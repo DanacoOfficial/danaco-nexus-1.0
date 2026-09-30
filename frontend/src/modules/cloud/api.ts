@@ -86,6 +86,17 @@ export const cloudApi = {
   deleteShare: (id: string) => call<{ ok: boolean }>("DELETE", `/api/cloud/udostepnienia/${id}`),
   toConversation: (body: { paths: string[]; conversation_id?: string | null; text?: string; send?: boolean }) =>
     call<{ conversation_id: string; run_id: string | null; files: FileInfo[] }>("POST", "/api/cloud/do-rozmowy", body),
+  /**
+   * Import plików z Chmury na konto bez wysyłki (`tylko_pliki`). Bez `conversationId` rozmowa nie
+   * powstaje (`conversation_id` null): pliki dopina do niej pierwsza wiadomość, jak wgrane z dysku.
+   */
+  importujPliki: (paths: string[], conversationId: string | null) =>
+    call<{ conversation_id: string | null; run_id: null; files: FileInfo[] }>("POST", "/api/cloud/do-rozmowy", {
+      paths,
+      conversation_id: conversationId,
+      send: false,
+      tylko_pliki: true,
+    }),
   syncInfo: () => call<SyncInfo>("GET", "/api/cloud/synchronizacja"),
 };
 

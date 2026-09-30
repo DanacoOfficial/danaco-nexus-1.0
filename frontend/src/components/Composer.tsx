@@ -1,7 +1,9 @@
 // Pole wiadomości: tekst, załączniki (przycisk, przeciąganie, wklejanie), wysyłanie i zatrzymywanie.
 
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
-import { uploadFile, type FileInfo } from "../api";
+import { ApiError, uploadFile, type FileInfo } from "../api";
+import { komunikatDlaKlienta } from "../bledy";
+import { cloudApi } from "../modules/cloud/api";
 import { preferencje } from "../preferencje";
 import { formatSize } from "../runState";
 import { FolderIcon } from "../ui/Icons";
@@ -35,6 +37,9 @@ interface Props {
   /** Pliki z Plików (upuszczone albo wysłane do rozmowy) – dołączane przez identyfikator. */
   droppedExisting?: FileInfo[];
   onDroppedExistingConsumed?: () => void;
+  /** Ścieżki upuszczone z Chmury – importowane jako pliki konta i dołączane jako karty (bez wysyłania). */
+  droppedCloud?: string[];
+  onDroppedCloudConsumed?: () => void;
   prefill: string;
   onPrefillConsumed: () => void;
   onVoice?: () => void;
@@ -52,6 +57,8 @@ export function Composer(props: Props) {
     onDroppedConsumed,
     droppedExisting,
     onDroppedExistingConsumed,
+    droppedCloud,
+    onDroppedCloudConsumed,
     prefill,
     onPrefillConsumed,
     onVoice,
@@ -65,6 +72,7 @@ export function Composer(props: Props) {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [sending, setSending] = useState(false);
   const [wybor, setWybor] = useState(false);
+  const [komunikat, setKomunikat] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -99,6 +107,41 @@ export function Composer(props: Props) {
       return [...items, ...nowe];
     });
   };
+
+  // Pliki z Chmury: każdy import osobno, więc folder (serwer odpowiada 400) nie blokuje reszty.
+  // Bez rozmowy (nowa rozmowa) serwer jej nie zakłada – pierwsza wiadomość przypina pliki.
+  const dodajZChmury = async (sciezki: string[]) => {
+    setKomunikat("");
+    let foldery = 0;
+    let dodane = 0;
+    const bledy: string[] = [];
+    for (const sciezka of sciezki) {
+      const key = `a${++counter}`;
+      const nazwa = sciezka.split("/").filter(Boolean).pop() ?? sciezka;
+      setAttachments((items) => [...items, { key, name: nazwa, size: 0, progress: 0, status: "uploading" }]);
+      try {
+        const wynik = await cloudApi.importujPliki([sciezka], conversationId);
+        const info = wynik.files[0];
+        setAttachments((items) => items.map((item) => (item.key === key ? { ...item, name: info.name, size: info.size, status: "done", info, progress: 1 } : item)));
+        dodane += 1;
+      } catch (blad) {
+        setAttachments((items) => items.filter((item) => item.key !== key));
+        if (blad instanceof ApiError && blad.status === 400 && /folder/i.test(blad.message)) foldery += 1;
+        else bledy.push(komunikatDlaKlienta(blad));
+      }
+    }
+    if (bledy.length) setKomunikat(bledy[0]);
+    else if (foldery && !dodane) setKomunikat("Folderów nie da się dołączyć – przeciągnij pliki.");
+    else if (foldery) setKomunikat("Foldery pominięto – dołączono tylko pliki.");
+  };
+
+  useEffect(() => {
+    if (droppedCloud?.length) {
+      void dodajZChmury(droppedCloud);
+      onDroppedCloudConsumed?.();
+      textarea.current?.focus();
+    }
+  }, [droppedCloud]);
 
   useEffect(() => {
     if (droppedFiles.length) {
@@ -199,6 +242,16 @@ export function Composer(props: Props) {
           className="w-full rounded-t-2xl bg-danger-soft px-4 py-2 text-left text-sm text-danger"
         >
           {dyktowanie.blad}
+        </button>
+      )}
+      {komunikat && (
+        <button
+          type="button"
+          role="alert"
+          onClick={() => setKomunikat("")}
+          className="w-full rounded-t-2xl bg-danger-soft px-4 py-2 text-left text-sm text-danger"
+        >
+          {komunikat}
         </button>
       )}
       {dyktowanie.stan === "nagrywanie" && (
