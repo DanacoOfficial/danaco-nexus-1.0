@@ -1881,15 +1881,15 @@
     },
     {
       "polecenie": "jconsole",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jconsole",
+      "sciezka": "/danaco/programy/bin/jconsole",
       "dzial": "kod",
-      "do_czego": "Graficzna konsola JMX z JDK 21: wykresy pamięci, wątków, klas i CPU działającej JVM oraz operacje MBean. Wymaga ekranu X11 (bez ekranu wisi po starcie) – na serwerze bez okna użyj jcmd albo jstat.",
+      "do_czego": "Graficzna konsola JMX z JDK 21: wykresy pamięci, wątków, klas i CPU działającej JVM oraz operacje MBean. Nakładka bin/jconsole sama uruchamia ją na wirtualnym ekranie (xvfb-run -a), gdy nie ma DISPLAY – okno da się przechwycić do zrzutu i diagnozy JMX; do samych liczb nadal użyj jcmd albo jstat.",
       "kiedy_uzywac": [
-        "podgląd MBean i wykresów pamięci JVM w oknie (po udostępnieniu ekranu)",
-        "diagnoza JVM przez zdalny port JMX w oknie"
+        "zrzut okna z wykresami pamięci, wątków i CPU działającej JVM (na wirtualnym ekranie)",
+        "diagnoza JVM przez lokalny PID albo zdalny port JMX w oknie (MBean, operacje)"
       ],
-      "wywolanie": "jconsole 12345",
-      "proba": "test -x /danaco/programy/kod/java/jdk-21/bin/jconsole && /danaco/programy/kod/java/jdk-21/bin/java --list-modules | grep -q '^jdk.jconsole@'",
+      "wywolanie": "jconsole 12345  # bez DISPLAY sam startuje na wirtualnym ekranie; zrzut: xvfb-run -a sh -c 'jconsole 12345 & sleep 8; import -window root okno.png'",
+      "proba": "timeout -k 2 30 xvfb-run -a sh -c '/danaco/programy/bin/jconsole >/dev/null 2>&1 & p=$!; ok=1; for i in $(seq 1 40); do if [ -n \"$(xdotool search --class sun-tools-jconsole-JConsole 2>/dev/null)\" ]; then ok=0; break; fi; sleep 0.5; done; kill $p 2>/dev/null; sleep 1; kill -9 $p 2>/dev/null; exit $ok'",
       "status": "dziala",
       "zweryfikowano": "2026-09-30"
     },

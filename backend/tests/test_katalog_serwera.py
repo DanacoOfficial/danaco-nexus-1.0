@@ -262,6 +262,27 @@ def test_proby_programow_z_rejestru(tmp_path: Path) -> None:
     assert not zle, f"{len(zle)} z {len(wpisy)} prób programów nie przechodzi:\n" + "\n".join(zle)
 
 
+def test_jconsole_dziala_przez_nakladke_a_odmowa_w_piaskownicy_ma_prawdziwy_powod() -> None:
+    """Decyzja 8: jconsole naprawdę działa na wirtualnym ekranie, a próba czeka na okno, nie na ``-version``.
+
+    W piaskownicy ``run_program`` Xvfb działa, ale JDK 21 leży w /danaco/uslugi, którego piaskownica
+    nie montuje (sprawdzone 30.09.2026: dowiązanie kod/java/jdk-21 zerwane, brak jcmd) — dlatego
+    odmowa zostaje, z powodem o JDK, a nie z dawnym „program wyłącznie interaktywny”.
+    """
+    wpis = next(w for w in _wpisy_rejestru() if w["polecenie"] == "jconsole")
+    assert wpis["sciezka"] == "/danaco/programy/bin/jconsole"
+    assert "xdotool search" in wpis["proba"] and "xvfb-run -a" in wpis["proba"]
+    assert "--list-modules" not in wpis["proba"] and "timeout" in wpis["proba"]
+    assert "wisi po starcie" not in wpis["do_czego"]
+    nakladka = (PROGRAMY / "bin" / "jconsole").read_text(encoding="utf-8")
+    assert "xvfb-run -a" in nakladka and "DISPLAY" in nakladka
+    assert os.access(PROGRAMY / "bin" / "jconsole", os.X_OK)
+    powod = programy_serwera.uruchamialny("jconsole")
+    assert "wyłącznie interaktywny" not in powod
+    assert "nakładk" in powod and "/danaco/uslugi" in powod
+    assert programy_serwera.usluga_nexusa(PROGRAMY / "kod" / "java" / "jdk-21" / "bin" / "jconsole")
+
+
 def test_programy_pdf_czytaja_pliki_w_katalogach_danaco() -> None:
     """Profile AppArmor `gs` i `qpdf` wpuszczały tylko $HOME, /tmp, /mnt i /media — katalog roboczy
     zadania Nexusa (/danaco/nexus/aplikacja/…) dostawał „Permission denied”, a z nim rasteryzacja
