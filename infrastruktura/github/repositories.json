@@ -3,9 +3,9 @@
   "repositories": {
     "nexus-one-browser": ["checks", "webui", "build-linux-x64-testing"],
     "nexus-design-system": ["lint", "test", "visual", "security"],
-    "nexus-account": ["lint", "test"],
-    "nexus-cloud": ["test"],
-    "nexus-copilot": ["test"],
+    "nexus-account": ["lint", "test", "codeql"],
+    "nexus-cloud": ["lint", "test", "codeql"],
+    "nexus-copilot": ["lint", "test", "codeql"],
     "nexus-infra": ["checks", "update-server"]
   }
 }
