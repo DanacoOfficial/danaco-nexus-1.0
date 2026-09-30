@@ -2,7 +2,9 @@
 
 - Status: zaakceptowana
 - Data: 2026-09-30
-- Powiązane: ADR-0013 (serwer Sync), ADR-0021 (hasło E2E), ADR-0026 (sidebar)
+- Powiązane: ADR-0013 (własne typy Sync — dla kolekcji i Workspaces zastąpiona tą decyzją; numery
+  `NEXUS_COLLECTIONS`/`NEXUS_WORKSPACES` w serwerze zostają zarezerwowane), ADR-0021 (hasło E2E),
+  ADR-0026 (sidebar)
 
 ## Kontekst
 
