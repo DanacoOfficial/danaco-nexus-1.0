@@ -19,7 +19,7 @@ if (new URLSearchParams(window.location.search).get("widok") !== "panel") setupP
 
 const korzen = document.getElementById("root") as HTMLElement;
 // Strona z prerenderu (`scripts/prerender.ts`) ma wypełniony `#root` i dane początkowe: przeglądarka
-// przejmuje istniejący HTML (hydratacja), zamiast rysować go od nowa. Pusta powłoka – jak dotąd.
+// przejmuje istniejący HTML (hydratacja), zamiast rysować go od nowa. Pustą powłokę rysuje od nowa.
 const danePoczatkowe = wczytajDanePoczatkowe();
 const drzewo = (dane: typeof danePoczatkowe) => (
   <StrictMode>
