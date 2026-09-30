@@ -196,7 +196,8 @@ export function EdytorObrazu({ nazwa, mime, wczytaj, zapisz, naZamknij, naPopraw
 
   // Początkowy kadr przy wejściu w narzędzie lub po zmianie obrazu.
   useEffect(() => {
-    if (narzedzie === "kadr" && wymiary && !kadr) setKadr(kadrPoczatkowy(wymiary, stosunekProporcji(proporcja)));
+    // Postać funkcyjna: kadr ustawiony w tej samej chwili z przycisku proporcji wygrywa z domyślnym.
+    if (narzedzie === "kadr" && wymiary && !kadr) setKadr((biezacy) => biezacy ?? kadrPoczatkowy(wymiary, stosunekProporcji(proporcja)));
   }, [narzedzie, wymiary, kadr, proporcja]);
 
   const zmienNarzedzie = async (nowe: Narzedzie) => {
@@ -483,7 +484,7 @@ export function EdytorObrazu({ nazwa, mime, wczytaj, zapisz, naZamknij, naPopraw
           onClick={() => void zapiszObraz()}
           disabled={stan !== "gotowy" || zapisuje || !zmieniony}
         >
-          {zapisuje ? "Zapisuję…" : "Zapisz"}
+          {zapisuje ? "Zapisywanie…" : "Zapisz"}
         </button>
         <button type="button" className={przycisk} onClick={zamknij}>
           Zamknij
@@ -491,7 +492,7 @@ export function EdytorObrazu({ nazwa, mime, wczytaj, zapisz, naZamknij, naPopraw
       </header>
 
       <div role="status" aria-live="polite" className="px-4 pt-2 text-sm text-muted empty:hidden">
-        {stan === "laduje" ? "Wczytuję obraz…" : komunikat}
+        {stan === "laduje" ? "Wczytywanie obrazu…" : komunikat}
       </div>
 
       {potwierdzZamkniecie && (
