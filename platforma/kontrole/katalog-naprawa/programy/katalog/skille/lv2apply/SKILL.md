@@ -254,14 +254,16 @@ JACK; bez niego kończą się błędem (`Failed to init engine` w `carla-single`
   Bez argumentów wypisuje użycie i obsługiwane formaty (`timeout 10 carla-single` – kod 0, zawiera „Possible archs”).
 - **Serwer JACK bez karty dźwiękowej**: `jackd -d dummy -r 48000 -p 1024 &` (na serwerze bez uprawnień do
   planowania czasu rzeczywistego pojawiają się ostrzeżenia „Cannot use real-time scheduling”, nie przeszkadzają).
-  Przed hostem ustawia się `LV2_PATH` (jak wyżej) i `JACK_NO_AUDIO_RESERVATION=1`.
-- **Wybór URI**: `lv2ls` (lista) i `lv2info URI` (porty, zakresy). Wtyczki Calf leżą w
-  `/usr/lib/x86_64-linux-gnu/lv2`, więc `LV2_PATH` musi go zawierać obok `/usr/lib/lv2`.
-- **Próba na tym serwerze** (`LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2`, `jackd -d dummy` w tle):
-  `timeout 8 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb` i
-  `timeout 8 jalv -i http://calf.sourceforge.net/plugins/Reverb` ładują wtyczkę i działają do przerwania
-  (kod 124 z `timeout` oznacza, że host żył, aż upłynął czas). Bez serwera JACK `carla-single` kończy się
-  komunikatem `Failed to init engine`.
+  Przed hostem ustawia się `JACK_NO_AUDIO_RESERVATION=1`.
+- **Wybór URI**: `lv2ls` (lista) i `lv2info URI` (porty, zakresy). `jalv` widzi te same wtyczki co `lv2ls`
+  bez ustawiania `LV2_PATH` (na serwerze 360 sztuk). `carla-single` samo nie przeszukuje katalogu
+  `/usr/lib/x86_64-linux-gnu/lv2` (tam leżą wtyczki Calf), więc dla niego ustawia się
+  `LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2`; bez tego kończy się `Failed to find the requested plugin`.
+- **Próba na tym serwerze** (`jackd -d dummy` w tle):
+  `timeout 8 jalv -i http://calf.sourceforge.net/plugins/Reverb` i
+  `LV2_PATH=/usr/lib/lv2:/usr/lib/x86_64-linux-gnu/lv2 timeout 8 carla-single lv2 http://calf.sourceforge.net/plugins/Reverb`
+  ładują wtyczkę i działają do przerwania (kod 124 z `timeout` oznacza, że host żył, aż upłynął czas).
+  Bez serwera JACK `carla-single` kończy się komunikatem `Failed to init engine`.
 - Do obróbki wsadowej plików bez JACK zostaje `lv2apply` (osobno, w całym skillu wyżej).
 
 ## Pliki tymczasowe i cache
