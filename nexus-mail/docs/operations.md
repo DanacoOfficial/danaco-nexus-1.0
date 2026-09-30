@@ -49,6 +49,12 @@ pokazuje, co wyszło.
 
 **Limit skrzynki** — portal: Użytkownicy → Skrzynki → „Limit (GB)” (rola admin lub owner).
 
+**Programy pocztowe bez OpenID Connect** (Thunderbird, Apple Mail, telefon przez IMAP) — konto nie
+ma hasła na serwerze poczty (katalog OIDC jest domyślny), więc użytkownik tworzy w webmailu „Hasła
+aplikacji” → nazwa programu → hasło pokazane raz. Ustawienia: IMAP `mail.<domena>:993` (TLS),
+SMTP `mail.<domena>:465` (TLS) lub `587` (STARTTLS), POP3 `995`, użytkownik = adres e-mail.
+Odwołanie hasła w tym samym panelu działa od razu.
+
 **Adres na liście DNSBL** — sprawdzić ślad wiadomości (źródło spamu), zawiesić konto, wniosek o
 usunięcie z listy; do czasu usunięcia: przekaźnik (`OUTBOUND_RELAY=host:port` w `.env`).
 
