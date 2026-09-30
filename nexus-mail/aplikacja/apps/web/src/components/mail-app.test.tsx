@@ -28,6 +28,11 @@ vi.mock('@nexus-mail/jmap-client', async (original) => ({
     static open = hoisted.open;
     readonly emails = () => Promise.resolve({ list: [] });
     readonly conversation = () => Promise.resolve([]);
+    readonly mailboxes = () => Promise.resolve({ list: [{ id: 'in', role: 'inbox' }] });
+    readonly page = () =>
+      Promise.resolve({
+        emails: { list: [{ id: `m-${this.accountId}`, receivedAt: '2026-09-30T08:00:00Z', subject: `Poczta ${this.accountId}`, from: null }] },
+      });
     constructor(
       _client: unknown,
       readonly accountId: string,
@@ -354,9 +359,14 @@ describe('shared accounts', () => {
     render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
     const picker = await screen.findByRole('combobox', { name: t.account });
     expect(screen.getByRole('option', { name: `biuro@example.com (${t.shared})` })).toBeTruthy();
-    fireEvent.change(picker, { target: { value: 'shared' } });
+    fireEvent.click(screen.getByRole('button', { name: t.allInboxes }));
+    fireEvent.click(await screen.findByText('Poczta shared'));
     await waitFor(() => {
-      expect(hoisted.opened).toContain('shared');
+      expect(hoisted.opened.filter((id) => id === 'shared').length).toBeGreaterThan(1);
     });
+    fireEvent.change(await screen.findByRole('combobox', { name: t.account }), { target: { value: 'acc' } });
+    fireEvent.click(await screen.findByRole('button', { name: t.allInboxes }));
+    fireEvent.click(await screen.findByText(t.close));
+    expect(picker).toBeTruthy();
   });
 });
