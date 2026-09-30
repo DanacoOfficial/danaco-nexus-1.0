@@ -1,0 +1,109 @@
+import { lookup } from 'node:dns/promises';
+import { BlockList, isIP } from 'node:net';
+
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const ALLOWED_TYPES = /^image\/(png|gif|jpe?g|webp|avif|bmp|x-icon|vnd\.microsoft\.icon)$/i;
+
+/** Networks a message may not make the server reach (SSRF): private, loopback, link-local, metadata. */
+const PRIVATE = new BlockList();
+for (const [network, prefix] of [
+  ['0.0.0.0', 8],
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10],
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16],
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24],
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15],
+  ['224.0.0.0', 4],
+  ['240.0.0.0', 4],
+] as const) {
+  PRIVATE.addSubnet(network, prefix, 'ipv4');
+}
+for (const [network, prefix] of [
+  ['::', 128],
+  ['::1', 128],
+  ['fc00::', 7],
+  ['fe80::', 10],
+  ['ff00::', 8],
+  ['64:ff9b::', 96],
+] as const) {
+  PRIVATE.addSubnet(network, prefix, 'ipv6');
+}
+
+export function isPrivateAddress(address: string): boolean {
+  // An IPv4-mapped IPv6 address reaches the embedded IPv4 host, so that host decides.
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address)?.[1];
+  if (mapped) return isPrivateAddress(mapped);
+  const family = isIP(address);
+  if (family === 0) return true;
+  return PRIVATE.check(address, family === 4 ? 'ipv4' : 'ipv6');
+}
+
+export type Resolver = (hostname: string) => Promise<{ address: string }[]>;
+
+const systemResolver: Resolver = (hostname) => lookup(hostname, { all: true, verbatim: true });
+
+function problem(status: number, title: string): Response {
+  return Response.json(
+    { type: 'about:blank', title, status },
+    { status, headers: { 'content-type': 'application/problem+json' } },
+  );
+}
+
+/**
+ * Fetches a remote image for a message on the user's behalf (ADR-0020): no cookies, no Referer,
+ * images only, bounded size, and never an address inside private networks — including after
+ * redirects, which are followed manually and re-checked.
+ */
+export async function proxyImage(
+  target: string | null,
+  options: { fetch?: typeof fetch; resolve?: Resolver; maxRedirects?: number } = {},
+): Promise<Response> {
+  const fetchImpl = options.fetch ?? fetch;
+  const resolve = options.resolve ?? systemResolver;
+  let url: URL;
+  try {
+    url = new URL(target ?? '');
+  } catch {
+    return problem(400, 'Invalid image address');
+  }
+  for (let hop = 0; hop <= (options.maxRedirects ?? 3); hop += 1) {
+    if (url.protocol !== 'https:' && url.protocol !== 'http:')
+      return problem(400, 'Unsupported image address');
+    if (url.username || url.password) return problem(400, 'Unsupported image address');
+    const hostname = url.hostname.replace(/^\[|\]$/g, '');
+    const addresses = isIP(hostname) ? [{ address: hostname }] : await resolve(hostname).catch(() => []);
+    if (addresses.length === 0 || addresses.some((entry) => isPrivateAddress(entry.address))) {
+      return problem(403, 'Image address not allowed');
+    }
+    const response = await fetchImpl(url, {
+      redirect: 'manual',
+      headers: { accept: 'image/*', 'user-agent': 'NexusMail-ImageProxy/1.0' },
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => null);
+    if (!response) return problem(502, 'Image unavailable');
+    const location = response.headers.get('location');
+    if (response.status >= 300 && response.status < 400 && location) {
+      url = new URL(location, url);
+      continue;
+    }
+    const type = response.headers.get('content-type')?.split(';')[0]?.trim() ?? '';
+    if (!response.ok || !ALLOWED_TYPES.test(type)) return problem(502, 'Image unavailable');
+    const length = Number(response.headers.get('content-length') ?? '0');
+    if (length > MAX_IMAGE_BYTES) return problem(413, 'Image too large');
+    const body = new Uint8Array(await response.arrayBuffer());
+    if (body.byteLength > MAX_IMAGE_BYTES) return problem(413, 'Image too large');
+    return new Response(body, {
+      status: 200,
+      headers: {
+        'content-type': type,
+        'cache-control': 'private, max-age=86400',
+        'x-content-type-options': 'nosniff',
+        'content-security-policy': "default-src 'none'",
+      },
+    });
+  }
+  return problem(508, 'Too many redirects');
+}

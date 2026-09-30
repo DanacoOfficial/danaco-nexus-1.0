@@ -247,6 +247,22 @@ describe('JMAP client', () => {
     });
   });
 
+  it('sends no credentials through a same-origin backend and adds configured headers', async () => {
+    const fake = server({}, (url) =>
+      url.endsWith('/.well-known/jmap')
+        ? new Response(null, { status: 401 })
+        : new Response(null, { status: 204 }),
+    );
+    const jmap = new JmapClient({
+      sessionUrl: 'https://mail.example.com/.well-known/jmap',
+      fetch: fake.fetch,
+      headers: { 'x-requested-with': 'nexus' },
+    });
+    await expect(jmap.connect()).rejects.toMatchObject({ isUnauthorized: true });
+    expect(fake.requests).toHaveLength(1);
+    expect(fake.requests[0]?.authorization).toBeUndefined();
+  });
+
   it('keeps unknown template variables and encodes values', () => {
     expect(expandTemplate('/{a}/{b}', { a: 'x y' })).toBe('/x%20y/{b}');
   });

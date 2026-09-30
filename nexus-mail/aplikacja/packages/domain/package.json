@@ -16,6 +16,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@nexus-mail/jmap-client": "workspace:*"
+    "@nexus-mail/jmap-client": "workspace:*",
+    "dompurify": "3.4.16"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "jsdom": "^30.1.1"
   }
 }

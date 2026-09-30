@@ -25,8 +25,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
-      - run: pnpm lint
+      # Workspace packages publish their types from dist, so they are built before lint and typecheck.
       - run: pnpm build
+      - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test:cov
       - name: Brand assets build from SVG sources
