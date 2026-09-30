@@ -1,0 +1,98 @@
+import { type DynamicModule, Module } from '@nestjs/common';
+import { APP_GUARD, Reflector } from '@nestjs/core';
+import {
+  createLogger,
+  createService,
+  HealthModule,
+  JwtAuthGuard,
+  JwtVerifier,
+} from '@nexus/service-kit';
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { createLocalJWKSet, type JWTHeaderParameters } from 'jose';
+import type { Logger } from 'pino';
+import { coreProviders } from '../app.module.js';
+import { Clock } from '../common/clock.js';
+import type { AccountConfig } from '../config.js';
+import { SigningKeysService } from '../keys/signing-keys.service.js';
+import { SyncController } from './sync.controller.js';
+import { SyncService } from './sync.service.js';
+
+/** Largest ClientToServerMessage accepted (Chromium batches commits well below this). */
+export const SYNC_BODY_LIMIT = 16 * 1024 * 1024;
+
+/**
+ * Sync runs as its own process and Deployment (ADR-0012): it shares the database, keys and code
+ * with the Account API but scales with sync traffic and accepts only tokens issued for `aud=sync`.
+ */
+@Module({})
+export class SyncModule {
+  static register(config: AccountConfig, logger: Logger, clock?: Clock): DynamicModule {
+    const core = coreProviders(config, logger, clock);
+    const shared = core.providers.filter(
+      (provider) =>
+        !(
+          typeof provider === 'object' &&
+          'provide' in provider &&
+          (provider.provide === JwtVerifier || provider.provide === APP_GUARD)
+        ),
+    );
+    return {
+      module: SyncModule,
+      imports: [
+        HealthModule.register({
+          database: async () => {
+            await core.client`select 1`;
+          },
+          valkey: async () => {
+            await core.valkey.ping();
+          },
+        }),
+      ],
+      controllers: [SyncController],
+      providers: [
+        ...shared,
+        SyncService,
+        {
+          provide: JwtVerifier,
+          inject: [SigningKeysService],
+          useFactory: (keys: SigningKeysService) =>
+            new JwtVerifier({
+              issuer: config.PUBLIC_ORIGIN,
+              audience: 'sync',
+              jwks: async (header: JWTHeaderParameters) =>
+                createLocalJWKSet({ keys: await keys.verificationKeys() })(header),
+              revocations: core.valkey,
+            }),
+        },
+        {
+          provide: APP_GUARD,
+          inject: [JwtVerifier, Reflector],
+          useFactory: (verifier: JwtVerifier, reflector: Reflector) =>
+            new JwtAuthGuard(verifier, reflector),
+        },
+      ],
+    };
+  }
+}
+
+export async function createSyncApp(
+  config: AccountConfig,
+  logger: Logger = createLogger('sync', config.NEXUS_REGION, config.LOG_LEVEL),
+  clock?: Clock,
+): Promise<NestFastifyApplication> {
+  const app = await createService(SyncModule.register(config, logger, clock), {
+    logger,
+    corsOrigins: [],
+    bodyLimit: SYNC_BODY_LIMIT,
+  });
+  // Chromium sends protobuf with this content type; the controller decodes the raw bytes.
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .addContentTypeParser(
+      ['application/octet-stream', 'application/x-protobuf'],
+      { parseAs: 'buffer' },
+      (_request, body, done) => done(null, body),
+    );
+  return app;
+}

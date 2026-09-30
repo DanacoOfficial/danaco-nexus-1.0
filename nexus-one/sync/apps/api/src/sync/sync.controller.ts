@@ -1,0 +1,48 @@
+import { fromBinary, toBinary } from '@bufbuild/protobuf';
+import { Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
+import { ApiExcludeController } from '@nestjs/swagger';
+import {
+  CurrentPrincipal,
+  RequireScopes,
+  ValidationError,
+  type Principal,
+} from '@nexus/service-kit';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import {
+  ClientToServerMessageSchema,
+  ClientToServerResponseSchema,
+} from '../proto/generated/components/sync/protocol/sync_pb.js';
+import { SyncService } from './sync.service.js';
+
+/** OAuth scope Chromium requests for Sync (GaiaConstants::kChromeSyncOAuth2Scope). */
+export const SYNC_SCOPE = 'https://www.googleapis.com/auth/chromesync';
+
+/**
+ * Chromium posts protobuf ClientToServerMessage bodies to "<sync_url>/command/"
+ * (components/sync/engine/net/url_translator.cc). The body is binary protobuf, not JSON, so the
+ * endpoint is outside the OpenAPI contract.
+ */
+@ApiExcludeController()
+@RequireScopes(SYNC_SCOPE)
+@Controller('chrome-sync')
+export class SyncController {
+  constructor(private readonly sync: SyncService) {}
+
+  @Post('command')
+  @HttpCode(200)
+  async command(
+    @CurrentPrincipal() principal: Principal,
+    @Req() request: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    let message;
+    try {
+      message = fromBinary(ClientToServerMessageSchema, request.body as Uint8Array);
+    } catch {
+      throw new ValidationError([{ pointer: '', detail: 'Body is not a ClientToServerMessage' }]);
+    }
+    const response = await this.sync.handle(principal.accountId, message);
+    void reply.header('content-type', 'application/octet-stream');
+    return Buffer.from(toBinary(ClientToServerResponseSchema, response));
+  }
+}

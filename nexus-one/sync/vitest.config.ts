@@ -54,6 +54,7 @@ export default defineConfig({
         // Pre-bundled up front: discovering these mid-run makes Vite reload the optimizer, and a
         // browser tester loading during that reload never becomes ready.
         optimizeDeps: {
+          noDiscovery: true,
           include: [
             'react',
             'react/jsx-runtime',
@@ -74,6 +75,9 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
+            // Shared CI hosts run the integration containers at the same time; give the browser
+            // tester longer than the default minute to boot before counting it as failed.
+            connectTimeout: 180_000,
             provider: playwright(),
             instances: [{ browser: 'chromium' }],
           },

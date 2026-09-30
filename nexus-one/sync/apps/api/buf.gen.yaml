@@ -1,0 +1,11 @@
+version: v2
+# Chromium imports use paths rooted at chromium/src ("components/sync/protocol/..."), so that
+# directory is the module root.
+inputs:
+  - directory: proto/chromium
+plugins:
+  - local: protoc-gen-es
+    out: src/proto/generated
+    opt:
+      - target=ts
+      - import_extension=js

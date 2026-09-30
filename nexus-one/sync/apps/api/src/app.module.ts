@@ -41,6 +41,8 @@ import { OAuthService } from './oauth/oauth.service.js';
 import { SessionsService } from './me/sessions.service.js';
 import { TotpService } from './mfa/totp.service.js';
 import { PasskeysService } from './passkeys/passkeys.service.js';
+import { SyncDataController } from './sync/sync-data.controller.js';
+import { SyncService } from './sync/sync.service.js';
 import { TokensService, VALKEY } from './tokens/tokens.service.js';
 
 export { LOGGER } from './app.tokens.js';
@@ -120,6 +122,7 @@ export class AppModule {
         BillingController,
         AvatarController,
         PrivacyController,
+        SyncDataController,
       ],
       providers: [
         ...core.providers,
@@ -139,6 +142,7 @@ export class AppModule {
         AvatarService,
         BillingService,
         PrivacyService,
+        SyncService,
         { provide: PRIVACY_LOGGER, useValue: logger },
         {
           provide: PAYMENT_PROVIDER,
