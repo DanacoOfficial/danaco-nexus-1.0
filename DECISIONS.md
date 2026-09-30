@@ -23,5 +23,7 @@ Pełne zapisy: `docs/adr/`. Każdy zapis zawiera kontekst, tabelę porównania w
 | [0017](docs/adr/0017-kontrakty-api.md) | OpenAPI 3.1 generowane z NestJS, klienci TS generowani `openapi-typescript`, błędy RFC 9457. |
 | [0018](docs/adr/0018-testy.md) | Vitest z progiem 95%, Testcontainers, Playwright, WebdriverIO+tauri-driver, Maestro, k6. |
 | [0019](docs/adr/0019-slad-wiadomosci-i-organizacje.md) | Message trace, organizacje i legal hold w płaszczyźnie sterowania na podstawie webhooków Stalwarta. |
+| [0020](docs/adr/0020-renderowanie-html.md) | HTML wiadomości: DOMPurify + blokada zdalnych treści + pośrednik obrazów + iframe sandbox z CSP w srcdoc. |
+| [0021](docs/adr/0021-uwierzytelnianie-klientow-web.md) | Aplikacje web: BFF Next.js z sesją w ciasteczku HttpOnly i pośrednikiem JMAP; token nigdy w JavaScripcie strony. |
 
-Zarezerwowane dla faz: 0020 (renderowanie HTML maili, F7).
+
