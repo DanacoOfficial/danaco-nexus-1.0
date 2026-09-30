@@ -20,11 +20,21 @@ vi.mock("../../../components/podglad-www/PodgladWww", () => ({
   },
 }));
 
+const naZywo = vi.hoisted(() => ({ props: [] as { adresPoczatkowy?: string }[] }));
+
+vi.mock("../../../components/podglad-www/PrzegladarkaNaZywo", () => ({
+  PrzegladarkaNaZywo: (props: { adresPoczatkowy?: string }) => {
+    naZywo.props.push(props);
+    return <section aria-label="Przeglądarka na żywo" />;
+  },
+}));
+
 import { PanelPodgladuWww } from "../PanelPodgladuWww";
 
 afterEach(() => {
   cleanup();
   podglad.props.length = 0;
+  naZywo.props.length = 0;
   vi.unstubAllGlobals();
 });
 
@@ -62,5 +72,17 @@ describe("PanelPodgladuWww", () => {
     render(<PanelPodgladuWww zawartosc={{ rodzaj: "podglad-www", adres: "https://example.com/" }} />);
     expect(screen.getByText(/nie jest stroną z projektu/)).toBeTruthy();
     expect(podglad.props).toHaveLength(0);
+  });
+
+  it("adres z przedrostkiem na-zywo: otwiera przeglądarkę na żywo, nie podgląd strony", () => {
+    render(<PanelPodgladuWww zawartosc={{ rodzaj: "podglad-www", adres: "na-zywo:https://przyklad.pl/" }} />);
+    expect(screen.getByRole("region", { name: "Przeglądarka na żywo" })).toBeTruthy();
+    expect(naZywo.props.at(-1)).toEqual({ adresPoczatkowy: "https://przyklad.pl/", renderujNarzedzia: expect.any(Function) });
+    expect(podglad.props).toHaveLength(0);
+  });
+
+  it("sam przedrostek oznacza bieżącą sesję przeglądarki konta", () => {
+    render(<PanelPodgladuWww zawartosc={{ rodzaj: "podglad-www", adres: "na-zywo:" }} />);
+    expect(naZywo.props.at(-1)?.adresPoczatkowy).toBeUndefined();
   });
 });

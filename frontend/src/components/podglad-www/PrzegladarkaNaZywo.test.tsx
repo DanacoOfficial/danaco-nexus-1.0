@@ -311,3 +311,29 @@ describe("PrzegladarkaNaZywo", () => {
     expect(AtrapaGniazda.wszystkie.length).toBe(liczba + 1);
   });
 });
+
+describe("PrzegladarkaNaZywo – adres początkowy", () => {
+  it("otwiera adres raz, gdy przeglądarka konta nie jest jeszcze otwarta", async () => {
+    const kanal = nowyKanal();
+    render(<PrzegladarkaNaZywo kanal={kanal} adresPoczatkowy="przyklad.pl" />);
+    await act(async () => {
+      gniazdo().otworz();
+      gniazdo().odbierz({ typ: "stan", aktywna: false, sterowanie: "agent", adres: "", tytul: "" });
+    });
+    expect(gniazdo().typy("nawiguj")).toEqual([expect.objectContaining({ adres: "przyklad.pl" })]);
+    await act(async () => {
+      gniazdo().odbierz({ typ: "stan", aktywna: false, sterowanie: "agent", adres: "", tytul: "" });
+    });
+    expect(gniazdo().typy("nawiguj")).toHaveLength(1);
+  });
+
+  it("nie rusza działającej sesji agenta", async () => {
+    const kanal = nowyKanal();
+    render(<PrzegladarkaNaZywo kanal={kanal} adresPoczatkowy="przyklad.pl" />);
+    await act(async () => {
+      gniazdo().otworz();
+      gniazdo().odbierz({ typ: "stan", aktywna: true, sterowanie: "agent", adres: "https://agent.pl/", tytul: "Agent" });
+    });
+    expect(gniazdo().typy("nawiguj")).toHaveLength(0);
+  });
+});

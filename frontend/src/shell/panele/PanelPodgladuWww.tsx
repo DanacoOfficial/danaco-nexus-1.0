@@ -3,10 +3,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { rozbierzAdresPodgladu, tekstDolaczenia } from "../../components/podglad-www/adresPodgladu";
+import { NarzedziaInspekcji } from "../../components/podglad-www/NarzedziaInspekcji";
 import { PodgladWww } from "../../components/podglad-www/PodgladWww";
+import { PrzegladarkaNaZywo } from "../../components/podglad-www/PrzegladarkaNaZywo";
 import type { DolaczenieDoRozmowy } from "../../components/podglad-www/typy";
 import type { ZawartoscPanelu } from "./model";
-import { useOtwieraniePaneli } from "./kontekstPaneli";
+import { PRZEDROSTEK_NA_ZYWO, czyNaZywo, useOtwieraniePaneli } from "./kontekstPaneli";
 
 export interface PanelPodgladuWwwProps {
   zawartosc: Extract<ZawartoscPanelu, { rodzaj: "podglad-www" }>;
@@ -76,6 +78,20 @@ function PodgladStrony({ adres }: { adres: string }) {
   );
 }
 
+/** Przeglądarka agenta na żywo: obraz, konsola, sieć i inspektor; sesja jest jedna na konto. */
+function NaZywo({ adres }: { adres: string }) {
+  const naDolacz = useDolaczanie();
+  const adresStrony = adres.slice(PRZEDROSTEK_NA_ZYWO.length).trim();
+  return (
+    <div className="size-full overflow-y-auto p-2">
+      <PrzegladarkaNaZywo
+        adresPoczatkowy={adresStrony || undefined}
+        renderujNarzedzia={(zrodlo) => <NarzedziaInspekcji zrodlo={zrodlo} naDolaczDoRozmowy={naDolacz} />}
+      />
+    </div>
+  );
+}
+
 export function PanelPodgladuWww({ zawartosc }: PanelPodgladuWwwProps) {
-  return <PodgladStrony adres={zawartosc.adres} />;
+  return czyNaZywo(zawartosc.adres) ? <NaZywo adres={zawartosc.adres} /> : <PodgladStrony adres={zawartosc.adres} />;
 }
