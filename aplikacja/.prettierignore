@@ -12,3 +12,5 @@ test-results
 playwright-report
 .run
 **/next-env.d.ts
+storybook-static
+**/storybook-static

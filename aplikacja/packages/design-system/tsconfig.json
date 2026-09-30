@@ -6,5 +6,6 @@
     "types": ["node"],
     "noEmit": true
   },
+  "files": [".storybook/main.ts", ".storybook/preview.ts", ".storybook/styles.d.ts"],
   "include": ["src"]
 }

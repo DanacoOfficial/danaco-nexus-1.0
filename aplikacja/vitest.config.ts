@@ -39,6 +39,7 @@ export default defineConfig({
       include: ['packages/*/src/**/*.{ts,tsx}', 'apps/*/src/**/*.{ts,tsx}'],
       exclude: [
         '**/*.test.{ts,tsx}',
+        '**/*.stories.{ts,tsx}',
         '**/test-support/**',
         '**/index.ts',
         'apps/*/src/app/**',

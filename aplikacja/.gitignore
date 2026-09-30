@@ -11,3 +11,4 @@ test-results/
 playwright-report/
 .next/
 .expo/
+storybook-static/

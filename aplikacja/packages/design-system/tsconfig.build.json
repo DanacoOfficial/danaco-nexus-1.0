@@ -9,5 +9,5 @@
     "declaration": true
   },
   "include": ["src/web"],
-  "exclude": ["src/web/**/*.test.tsx", "src/web/**/*.test.ts"]
+  "exclude": ["src/web/**/*.test.tsx", "src/web/**/*.test.ts", "src/web/**/*.stories.tsx"]
 }
