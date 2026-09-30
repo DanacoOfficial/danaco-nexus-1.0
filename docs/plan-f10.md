@@ -30,4 +30,8 @@
 - Opóźnienie (`tests/e2e/latency.spec.ts`, 2026-09-30): od zwolnienia wiadomości z okna cofnięcia
   (10 s) do pojawienia się jej na otwartej liście przez push — ok. 0,45 s w trzech przebiegach
   (cel < 2 s spełniony; test sprawdza próg).
-- Czy `PushSubscription/set` działa przez BFF (weryfikacja subskrypcji przez `verificationCode`).
+- Web Push przez BFF (sprawdzone 2026-09-30): sesja ogłasza `urn:ietf:params:jmap:webpush-vapid`
+  z `applicationServerKey` (klucz dla `pushManager.subscribe`); `PushSubscription/set` tworzy
+  subskrypcję (typy `Email`, `CalendarEvent`), ważną 7 dni (`expires`) — klient musi ją odnawiać.
+  `verificationCode` przychodzi pushem na adres usługi, więc pełna weryfikacja wymaga prawdziwej
+  usługi push przeglądarki (test ręczny lub Chromium z usługą FCM), nie stosu offline.
