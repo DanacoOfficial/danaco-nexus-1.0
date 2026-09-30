@@ -1,6 +1,13 @@
 import { type Actor, authorize, authorizeGrant, type Operation, type Role } from '@nexus-mail/rbac';
 import { type AuditRecord, type AuditStore, type RoleAssignment, type RoleStore } from './stores.js';
-import type { AccountsClient, ControlPlaneClient, Domain, UserProfile } from './upstream.js';
+import type {
+  AccountsClient,
+  ControlPlaneClient,
+  Domain,
+  TraceEvent,
+  TraceQuery,
+  UserProfile,
+} from './upstream.js';
 
 /** A refused portal operation; the controller turns it into an RFC 9457 problem. */
 export class PortalDenied extends Error {
@@ -149,6 +156,33 @@ export class PortalService {
   async users(subject: string, organizationId: string, query: string): Promise<UserProfile[]> {
     await this.guard(subject, 'users.read', organizationId, null);
     return (await this.accounts.users(query, 100)).filter((user) => user.organizationId === organizationId);
+  }
+
+  /**
+   * Message trace for the organization: the control plane searches every domain, so only events whose
+   * sender or recipient is in one of the organization's domains are returned.
+   */
+  async trace(subject: string, organizationId: string, query: TraceQuery): Promise<TraceEvent[]> {
+    await this.guard(subject, 'trace.read', organizationId, query.address ?? query.messageId ?? null);
+    const owned = new Set(
+      (await this.controlPlane.domains())
+        .filter((domain) => domain.organizationId === organizationId)
+        .map((domain) => domain.name.toLowerCase()),
+    );
+    const inOrganization = (address: string | null) =>
+      address !== null && owned.has(address.slice(address.lastIndexOf('@') + 1).toLowerCase());
+    return (await this.controlPlane.trace(query))
+      .filter((event) => inOrganization(event.sender) || inOrganization(event.recipient))
+      .map(({ at, event, queueId, messageId, sender, recipient, remoteHost, status }) => ({
+        at,
+        event,
+        queueId,
+        messageId,
+        sender,
+        recipient,
+        remoteHost,
+        status,
+      }));
   }
 
   /** Locks a user; the organization is the user's own, whatever the request path says. */

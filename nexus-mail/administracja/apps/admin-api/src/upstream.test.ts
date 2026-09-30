@@ -13,6 +13,26 @@ function recorder(...responses: Response[]) {
 
 const DOMAIN = { name: 'example.com', kind: 'custom', organizationId: 'org-a', verified: false };
 
+describe('ControlPlaneClient.trace', () => {
+  it('queries by address or Message-ID within the range', async () => {
+    const { fetch, calls } = recorder(Response.json([]), Response.json([]));
+    const client = new ControlPlaneClient('http://127.0.0.1:13002', 'service', fetch);
+    const range = { from: '2026-09-29T00:00:00Z', to: '2026-09-30T00:00:00Z', limit: 10 };
+    expect(await client.trace({ ...range, address: 'ewa@a.example' })).toEqual([]);
+    await client.trace({ ...range, messageId: '<m@x>' });
+    const [byAddress, byMessage] = calls.map((call) => new URL(call.url));
+    expect(byAddress?.pathname).toBe('/v1/trace');
+    expect(Object.fromEntries(byAddress?.searchParams ?? [])).toEqual({
+      from: range.from,
+      to: range.to,
+      limit: '10',
+      address: 'ewa@a.example',
+    });
+    expect(byMessage?.searchParams.get('messageId')).toBe('<m@x>');
+    expect(byMessage?.searchParams.has('address')).toBe(false);
+  });
+});
+
 describe('ControlPlaneClient', () => {
   it('lists, reads and creates domains with the service token', async () => {
     const { fetch, calls } = recorder(

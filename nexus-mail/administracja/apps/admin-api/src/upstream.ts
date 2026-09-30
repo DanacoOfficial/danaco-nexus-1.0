@@ -81,6 +81,38 @@ export class ControlPlaneClient {
       body: { name, organizationId },
     });
   }
+
+  /** Message trace events (webhook of Stalwart) for an address or a Message-ID in a time range. */
+  trace(query: TraceQuery): Promise<TraceEvent[]> {
+    const parameters = new URLSearchParams({
+      from: query.from,
+      to: query.to,
+      limit: String(query.limit),
+      ...(query.address ? { address: query.address } : {}),
+      ...(query.messageId ? { messageId: query.messageId } : {}),
+    });
+    return call('control-plane', this.fetchImpl, this.url(`/v1/trace?${parameters.toString()}`), this.token);
+  }
+}
+
+export interface TraceQuery {
+  address?: string;
+  messageId?: string;
+  from: string;
+  to: string;
+  limit: number;
+}
+
+/** One event of a message's way through the server; no content, only envelope and outcome. */
+export interface TraceEvent {
+  at: string;
+  event: string;
+  queueId: string | null;
+  messageId: string | null;
+  sender: string | null;
+  recipient: string | null;
+  remoteHost: string | null;
+  status: string | null;
 }
 
 export interface UserProfile {

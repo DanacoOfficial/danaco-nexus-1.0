@@ -59,6 +59,20 @@ async function start(
         ((name: string) => Promise.resolve({ name, kind: 'custom', organizationId: ORG_A, verified: false })),
     ),
     upsertOrganization: vi.fn(() => Promise.resolve()),
+    trace: vi.fn(() =>
+      Promise.resolve([
+        {
+          at: '2026-09-30T10:00:00.000Z',
+          event: 'delivered',
+          queueId: 'q1',
+          messageId: '<m1@example>',
+          sender: 'ext@other.example',
+          recipient: 'ewa@a.example',
+          remoteHost: null,
+          status: '250',
+        },
+      ]),
+    ),
   };
   const directory: Record<string, unknown> = {
     [ALICE]: {
@@ -280,6 +294,37 @@ describe('admin API', () => {
       .set('authorization', token);
     expect(failure.status).toBe(500);
     expect(failure.text).not.toContain('secret');
+  });
+});
+
+describe('message trace', () => {
+  it('searches by address over the last day by default and validates the query', async () => {
+    const { server, controlPlane } = await start();
+    const token = await auth('helpdesk-a');
+    const found = await request(server)
+      .get(`/v1/organizations/${ORG_A}/trace?address=Ewa@A.example`)
+      .set('authorization', token);
+    expect(found.status).toBe(200);
+    expect(found.body).toHaveLength(1);
+    const [query] = controlPlane.trace.mock.calls[0] as unknown as [
+      { address: string; from: string; to: string },
+    ];
+    expect(query.address).toBe('ewa@a.example');
+    expect(Date.parse(query.to) - Date.parse(query.from)).toBe(86_400_000);
+    const ranged = await request(server)
+      .get(
+        `/v1/organizations/${ORG_A}/trace?messageId=%3Cm1%40example%3E&from=2026-09-01T00:00:00Z&to=2026-09-02T00:00:00Z&limit=5`,
+      )
+      .set('authorization', token);
+    expect(ranged.status).toBe(200);
+    expect(controlPlane.trace).toHaveBeenLastCalledWith({
+      from: '2026-09-01T00:00:00Z',
+      to: '2026-09-02T00:00:00Z',
+      limit: 5,
+      messageId: '<m1@example>',
+    });
+    const missing = await request(server).get(`/v1/organizations/${ORG_A}/trace`).set('authorization', token);
+    expect(missing.status).toBe(400);
   });
 });
 
