@@ -347,7 +347,7 @@ export class ExternalIdentityService {
         'Sign in with your password and link this provider in account settings',
       );
     const account = await this.accounts.createExternal(
-      { email: claims.email, displayName: claims.name, locale: 'en', emailVerified: true },
+      { email: claims.email, displayName: claims.name, locale: 'en' },
       meta,
       provider,
     );

@@ -104,9 +104,9 @@ export class AccountsService {
     await this.sendVerification(id, input.email, input.displayName, input.locale);
   }
 
-  /** Account created by an external identity provider (OIDC, SAML); no password. */
+  /** Account created from a provider-verified identity (OIDC, SAML); no password. */
   async createExternal(
-    input: { email: string; displayName: string; locale: string; emailVerified: boolean },
+    input: { email: string; displayName: string; locale: string },
     meta: RequestMeta,
     method: string,
   ): Promise<AccountRow> {
@@ -119,7 +119,8 @@ export class AccountsService {
         displayName: input.displayName,
         locale: input.locale,
         homeRegion: this.config.NEXUS_REGION,
-        emailVerifiedAt: input.emailVerified ? now : null,
+        // Only provider-verified addresses create accounts (ExternalIdentityService).
+        emailVerifiedAt: now,
       });
       await tx.insert(subscriptions).values({ accountId: id });
     });

@@ -171,7 +171,8 @@ export class TestGithub {
     }
     const authorized = this.tokens.has(String(req.headers.authorization).replace('Bearer ', ''));
     if (!authorized) return res.writeHead(401).end('{}');
-    if (url.pathname === '/user') return res.end(JSON.stringify(this.user));
+    if (url.pathname === '/user')
+      return this.user ? res.end(JSON.stringify(this.user)) : res.writeHead(500).end('{}');
     if (url.pathname === '/user/emails') return res.end(JSON.stringify(this.emails));
     res.writeHead(404).end('{}');
   }

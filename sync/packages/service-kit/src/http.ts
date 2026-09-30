@@ -10,6 +10,8 @@ export interface ServiceOptions {
   corsOrigins: string[];
   /** Maximum request body in bytes (uploads use streaming routes with their own limits). */
   bodyLimit?: number;
+  /** Keeps the raw request body (request.rawBody) for signature verification of webhooks. */
+  rawBody?: boolean;
 }
 
 /** Security headers for JSON APIs: nothing is rendered, so everything is denied. */
@@ -42,6 +44,7 @@ export async function createService(
   const app = await NestFactory.create<NestFastifyApplication>(module as never, adapter, {
     logger: false,
     bufferLogs: false,
+    rawBody: options.rawBody ?? false,
   });
   configureService(app, options);
   return app;

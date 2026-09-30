@@ -1,4 +1,5 @@
 import cookie from '@fastify/cookie';
+import multipart from '@fastify/multipart';
 import { createLogger, createService } from '@nexus/service-kit';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type { Logger } from 'pino';
@@ -24,8 +25,13 @@ export async function createAccountApp(
       logger,
       corsOrigins: config.CORS_ORIGINS,
       bodyLimit: 6 * 1024 * 1024,
+      // Payment webhooks are verified against the exact bytes received.
+      rawBody: true,
     },
   );
   await app.register(cookie as never);
+  await app.register(multipart as never, {
+    limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 5 },
+  });
   return app;
 }

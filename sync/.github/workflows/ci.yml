@@ -1,0 +1,102 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# The portal consumes the design system from source, so both repositories are checked out side by
+# side exactly as in the workspace layout (../nexus-design-system).
+env:
+  DESIGN_SYSTEM_REPOSITORY: nexus-one/nexus-design-system
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: nexus-account
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.DESIGN_SYSTEM_REPOSITORY }}
+          path: nexus-design-system
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: nexus-account/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
+      - run: pnpm -C nexus-account install --frozen-lockfile
+      - run: pnpm -C nexus-account lint
+      - run: pnpm -C nexus-account typecheck
+
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: nexus-account
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.DESIGN_SYSTEM_REPOSITORY }}
+          path: nexus-design-system
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: nexus-account/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
+      - run: pnpm -C nexus-account install --frozen-lockfile
+      - run: pnpm -C nexus-account exec playwright install --with-deps chromium
+      # Unit, integration (Testcontainers: PostgreSQL, Valkey) and portal tests; coverage >= 95%
+      # is enforced by vitest.config.ts thresholds.
+      - run: pnpm -C nexus-account test
+      - name: OpenAPI contract is up to date
+        run: git -C nexus-account diff --exit-code apps/api/openapi.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: nexus-account/coverage/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openapi
+          path: nexus-account/apps/api/openapi.json
+
+  e2e:
+    runs-on: ubuntu-24.04
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: nexus-account
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.DESIGN_SYSTEM_REPOSITORY }}
+          path: nexus-design-system
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: nexus-account/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
+      - run: pnpm -C nexus-account install --frozen-lockfile
+      - run: pnpm -C nexus-account build
+      - run: pnpm -C nexus-account/apps/portal exec playwright install --with-deps chromium
+      - run: pnpm -C nexus-account test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-traces
+          path: nexus-account/apps/portal/test-results/

@@ -71,7 +71,12 @@ export async function startApp(overrides: Record<string, string> = {}): Promise<
   const txtRecords = new Map<string, string[][]>();
   const app = await createAccountApp(config, logger, {
     clock,
-    txtResolver: async (domain) => txtRecords.get(domain) ?? [],
+    txtResolver: async (domain) => {
+      // Domains named nxdomain-* behave like non-existent zones (resolver error).
+      if (domain.startsWith('nxdomain'))
+        throw Object.assign(new Error(`queryTxt ENOTFOUND ${domain}`), { code: 'ENOTFOUND' });
+      return txtRecords.get(domain) ?? [];
+    },
   });
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
