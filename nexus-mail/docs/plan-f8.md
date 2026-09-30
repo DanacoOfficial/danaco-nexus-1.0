@@ -1,0 +1,22 @@
+# Plan fazy F8 — Kalendarz, Zadania, Kontakty, Notatki
+
+Źródło wymagań: `docs/zlecenie.md` (F8). Protokół zgodnie z ADR dotyczącym JMAP: klienci mówią
+JMAP do Stalwarta 0.16 (przez BFF webmaila), a CalDAV/CardDAV zostają dla klientów zewnętrznych.
+
+## Kolejność
+
+1. `packages/jmap-client`: typy i operacje JMAP for Contacts (RFC 9610, `AddressBook`,
+   `ContactCard` w JSContact RFC 9553) oraz JMAP for Calendars (`Calendar`, `CalendarEvent`
+   w JSCalendar RFC 8984) — te same wzorce co `MailApi` (jedno żądanie, odwołania do wyników).
+2. `packages/domain`: rozwijanie powtórzeń (RRULE → wystąpienia w przedziale), strefy czasowe,
+   zaproszenia iTIP (RFC 5546) z wiadomości `text/calendar`.
+3. Webmail: widok kalendarza (dzień, tydzień, miesiąc, agenda), kontakty z podpowiedziami adresów
+   w redaktorze, zadania (`CalendarEvent` z `@type: Task`), notatki (skrzynka IMAP `Notes`).
+4. E2E na żywym Stalwarcie: utworzenie wydarzenia, zaproszenie drugiego użytkownika, odpowiedź
+   z czytnika; kontakt dodany z nagłówka wiadomości i podpowiadany w redaktorze.
+
+## Weryfikacja przed kodem
+
+- Sprawdzić na stosie deweloperskim, które capability JMAP ogłasza Stalwart 0.16.24 w zasobie
+  sesji (`urn:ietf:params:jmap:contacts`, `urn:ietf:params:jmap:calendars`); brakujące pokryć
+  przez CalDAV/CardDAV w BFF i odnotować decyzję w ADR.
