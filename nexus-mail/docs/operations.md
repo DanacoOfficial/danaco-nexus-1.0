@@ -53,6 +53,9 @@ domen zweryfikowanych (rekordy DNS na miejscu) — serwer poczty nie obsługuje 
 
 **Limit skrzynki** — portal: Użytkownicy → Skrzynki → „Limit (GB)” (rola admin lub owner).
 
+**Legal hold** — portal: Użytkownicy → Skrzynki → „Zabezpiecz (legal hold)” (rola admin lub owner,
+`policies.write`); skrzynki i jej poczty nie da się usunąć, także przy usunięciu konta, do zdjęcia blokady.
+
 **Aliasy skrzynki** — portal: Użytkownicy → Skrzynki → „Aliasy” (adresy po przecinku); płaszczyzna
 sterowania odrzuca adres zajęty albo w domenie niezweryfikowanej.
 
