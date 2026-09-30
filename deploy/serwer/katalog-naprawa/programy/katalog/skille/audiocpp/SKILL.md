@@ -54,7 +54,7 @@ audiocpp-audiocpp_cli --task gen --family minimax_music3 --model $M --backend cp
 
 `--metrics` wypisuje czas, długość dźwięku i współczynnik czasu rzeczywistego. Uwaga na czas: model ma
 kilka miliardów parametrów i na CPU generuje wielokrotnie wolniej niż w czasie rzeczywistym; przy obciążonym
-serwerze próba 5 sekund muzyki nie skończyła się w kilkanaście minut. Uruchamiaj w tle (`nohup`) z limitem
+serwerze próba 5 sekund muzyki nie dała pliku w ciągu ok. 10 minut (działał jeden rdzeń, obciążenie serwera ok. 34). Uruchamiaj w tle (`nohup`) z limitem
 czasu i zaczynaj od krótkiego fragmentu. Opcje wspólne: `--seed`, `--max-tokens`, `--temperature`, `--top-k`,
 `--top-p`, `--num-inference-steps`, `--guidance-scale`, `--out-format pcm16|pcm24|float32`.
 
