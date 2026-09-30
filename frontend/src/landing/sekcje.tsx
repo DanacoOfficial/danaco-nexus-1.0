@@ -155,7 +155,8 @@ function PrzedIPo() {
           </div>
         ))}
       </div>
-      <figcaption className="mt-4 flex flex-col items-center gap-1 text-center text-sm text-muted sm:flex-row sm:justify-center sm:gap-3">
+      {/* Podpis na pełnym tle strony: pod obrazami sekcja ma jasną poświatę świtu, na której muted tekst nie dawał kontrastu. */}
+      <figcaption className="mx-auto mt-4 flex w-fit max-w-full flex-col items-center gap-1 rounded-2xl bg-app px-5 py-3 text-center text-sm text-muted">
         <span>{podpis}</span>
         <a href={plik.adres} download className="odsylacz-w-tekscie inline-flex items-center gap-1.5 pointer-coarse:min-h-11">
           <DownloadIcon size={14} aria-hidden="true" />
