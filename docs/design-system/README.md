@@ -7,7 +7,7 @@
 | Warstwa | Plik | Zawartość |
 |---|---|---|
 | Prymitywy | `tokens/primitives.tokens.json` (W3C DTCG) | paleta z gradientem marki Danaco Nexus, typografia, odstępy, promienie, czasy i krzywe ruchu |
-| Role semantyczne | `tokens/themes/{light,dark,amoled,midnight}.tokens.json` | `canvas`, `raised`, `subtle`, `line`, `text`, `muted`, `accent`, `on-accent`, `danger`, `selected`, `hover`, `focus` — ten sam zestaw w każdym motywie |
+| Role semantyczne | `tokens/themes/{light,dark,amoled,midnight}.tokens.json` | tła `bg.{canvas, surface, raised, subtle, selected, hover}`, tekst `text.{primary, secondary, tertiary, accent, danger, success, warning}`, akcent `accent.{fill, …}`, obramowania `border.{default, strong, focus}` — ten sam zestaw w każdym motywie |
 | Wyjścia | `scripts/build-tokens.mjs` (Style Dictionary) | `dist/css/tokens.css` (zmienne `--nm-*`, motyw przez `data-theme`), `dist/ts/tokens.js` (web), `dist/native/tokens.js` (React Native — liczby zamiast jednostek) |
 | Komponenty web | `src/web` | lista wiadomości (wirtualizowana, z awatarami i formatowaniem dat), style bazowe `web.css` |
 
