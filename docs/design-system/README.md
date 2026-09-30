@@ -37,7 +37,21 @@ wskazują na zmienne `--nm-*`, więc zmiana motywu nie wymaga przebudowy.
 z plików źródłowych; `build-assets.py` — favicon, ICO, ICNS, PNG, Android adaptive, iOS AppIcon,
 splash, ikony sklepów i BIMI (SVG Tiny PS).
 
+## Storybook
+
+Katalog komponentów pakietu `@nexus-mail/design-system` (Storybook 10, `@storybook/react-vite`):
+`MessageList` (pusta, kilka wiadomości, 10 000 wiadomości z wirtualizacją, nieprzeczytane i oznaczone),
+`Avatar` (warianty) i strona tokenów (kolory, paleta, typografia, odstępy każdego motywu). Przełącznik
+motywu na pasku narzędzi ustawia atrybut `data-theme` elementu głównego — tak jak aplikacje.
+
+```bash
+. env.sh && cd nexus-mail
+pnpm --filter @nexus-mail/design-system build              # tokens.css, wymagany przez podgląd
+pnpm --filter @nexus-mail/design-system storybook          # http://127.0.0.1:13106
+pnpm --filter @nexus-mail/design-system build-storybook    # wynik: packages/design-system/storybook-static
+```
+
 ## Stan
 
 Tokeny, motywy, kontrast i lista wiadomości są gotowe i używane przez webmail, Account Center, portal
-i aplikację mobilną (`dist/native`). Katalog komponentów (Storybook) i testy wizualne — `PROGRESS.md`, F3.
+i aplikację mobilną (`dist/native`). Katalog komponentów: Storybook (wyżej). Testy wizualne — `PROGRESS.md`, F3.
