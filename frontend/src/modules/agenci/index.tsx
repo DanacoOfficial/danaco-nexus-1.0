@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type SVGProps } from "react";
 import { AlertIcon, CheckIcon, StopIcon } from "../../components/icons";
 import { Button, Select } from "../../ui";
+import { ModuleHeader } from "../_tworczy/ui";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { WlasniAgenci } from "./WlasniAgenci";
 import {
@@ -278,19 +279,18 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
 
   const running = overview?.active.filter((task) => task.status === "running").length ?? 0;
   const oczekujace = overview?.active.filter((task) => task.status === "queued").length ?? 0;
+  const podpis = [
+    "Twoje specjalizacje i wszystko, co teraz pracuje w tle.",
+    overview && `Pracuje ${running} z ${overview.config.concurrency} miejsc.`,
+    oczekujace > 0 && opisKolejki(oczekujace),
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="flex h-full min-h-0 flex-col">
+      <ModuleHeader title="Agenci" subtitle={podpis} />
+      <div className="min-h-0 flex-1 overflow-y-auto">
     <div className="mx-auto w-full max-w-4xl space-y-5 px-4 py-6">
-      <header className="flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="font-heading text-2xl font-bold tracking-tight">Agenci</h1>
-          <p className="text-sm text-muted">
-            Twoje specjalizacje i wszystko, co teraz pracuje w tle.
-            {overview && ` Pracuje ${running} z ${overview.config.concurrency} miejsc.`}
-            {oczekujace > 0 && ` ${opisKolejki(oczekujace)}`}
-          </p>
-        </div>
-      </header>
 
       <WlasniAgenci onOtworzRozmowe={openConversation} />
 
@@ -332,6 +332,7 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
         </section>
       )}
     </div>
+      </div>
     </div>
   );
 }
