@@ -31,7 +31,7 @@ const BARWY: Record<KredytyInfo["stan"], { pasek: string; tekst: string }> = {
 
 const OPISY: Record<KredytyInfo["stan"], string> = {
   w_porzadku: "Dostęp w tym okresie rozliczeniowym.",
-  konczy_sie: "Dostęp w tym okresie dobiega końca — warto go przedłużyć, zanim zadania staną.",
+  konczy_sie: "Dostęp w tym okresie dobiega końca – warto go przedłużyć, zanim zadania staną.",
   wyczerpany: "Dostęp w tym okresie się wyczerpał. Nowe zadania ruszą po przedłużeniu.",
 };
 
@@ -42,7 +42,7 @@ const OPISY_GRUPY: Record<KredytyInfo["stan"], string> = {
 };
 
 /** Świeże konto: przydział startowy przychodzi z pierwszym zadaniem, pasek jest jeszcze pusty. */
-const OPIS_STARTU = "Zacznij od pierwszego zadania — dostęp startowy włączy się przy pierwszym zleceniu.";
+const OPIS_STARTU = "Zacznij od pierwszego zadania – dostęp startowy włączy się przy pierwszym zleceniu.";
 
 function Pasek({ stan }: { stan: KredytyInfo }) {
   const opisy = stan.grupa ? OPISY_GRUPY : OPISY;
@@ -168,7 +168,7 @@ export function Kredyty() {
       </h2>
       <p className="mt-1 text-sm text-muted">
         {stan.grupa
-          ? `Zakres pracy jest wspólny dla całej grupy — pasek pokazuje, ile wykorzystali wszyscy ${wGrupie(stan.grupa)}.`
+          ? `Zakres pracy jest wspólny dla całej grupy – pasek pokazuje, ile wykorzystali wszyscy ${wGrupie(stan.grupa)}.`
           : "Pasek pokazuje, ile pracy Nexusa wykorzystano w tym okresie."}{" "}
         Dłuższe zadania i narzędzia, które liczą dłużej, zużywają go szybciej.
       </p>
@@ -176,7 +176,7 @@ export function Kredyty() {
       <Pasek stan={stan} />
       {stan.grupa ? (
         <p className="mt-6 text-sm text-muted">
-          Wspólny zakres pracy przedłuża założyciel {zalozycielGrupy(stan.grupa)} — dopóki jesteś
+          Wspólny zakres pracy przedłuża założyciel {zalozycielGrupy(stan.grupa)} – dopóki jesteś
           w grupie, nie przedłużasz go sam.
         </p>
       ) : (

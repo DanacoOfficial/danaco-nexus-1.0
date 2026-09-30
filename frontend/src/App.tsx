@@ -25,6 +25,7 @@ const Landing = lazy(() => import("./landing/Landing").then((m) => ({ default: m
 const Workspace = lazy(() => import("./shell/Workspace").then((m) => ({ default: m.Workspace })));
 const PanelApp = lazy(() => import("./shell/PanelApp").then((m) => ({ default: m.PanelApp })));
 const Portal = lazy(() => import("./portal/Portal").then((m) => ({ default: m.Portal })));
+const NieZnaleziono = lazy(() => import("./portal/NieZnaleziono").then((m) => ({ default: m.NieZnalezionoStrony })));
 const WejscieGoscia = lazy(() => import("./demo/WejscieGoscia").then((m) => ({ default: m.WejscieGoscia })));
 
 /** Znaczniki strony dla bieżącego ekranu; podmiana poza cyklem renderowania Reacta. */
@@ -98,6 +99,18 @@ export default function App() {
     return (
       <Suspense fallback={<Pusto />}>
         <Portal />
+      </Suspense>
+    );
+  // Adres spoza listy tras aplikacji: ekran „Nie znaleziono strony” dla zalogowanego i gościa,
+  // bez pytania o sesję – literówka nie wpuszcza ani do czatu, ani na logowanie.
+  if (route.view === "notFound")
+    return (
+      <Suspense fallback={<Pusto />}>
+        <main className="h-full overflow-y-auto bg-app text-fg">
+          <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
+            <NieZnaleziono adres={route.sciezka} nawiguj={(adres) => navigate(adres)} />
+          </div>
+        </main>
       </Suspense>
     );
   // Strona produktu pod „/” i „/start” wygląda tak samo dla gościa i zalogowanego, więc nie

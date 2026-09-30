@@ -115,7 +115,8 @@ describe("jeden opis kolejki", () => {
     const { module: agenci } = await import("../modules/agenci");
     render(<agenci.Page openConversation={vi.fn()} openModule={vi.fn()} openChat={vi.fn()} />);
 
-    const opis = await screen.findByText(/Pracuje 1 z 4 miejsc/);
+    // Podpis nagłówka modułu występuje w dwóch wariantach szerokości (od sm i na telefonie).
+    const [opis] = await screen.findAllByText(/Pracuje 1 z 4 miejsc/);
     // Liczba pochodzi z zadań tego konta (2), nie z ogólnego licznika serwera (17).
     expect(opis.textContent).toContain("Twoje zadania w kolejce: 2.");
     expect(opis.textContent).not.toContain("17");

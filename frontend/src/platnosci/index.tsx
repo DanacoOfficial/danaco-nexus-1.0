@@ -8,6 +8,7 @@
 import { useCallback, useEffect, useState, type ReactNode, type SVGProps } from "react";
 import { ApiError } from "../api";
 import { AlertIcon, CheckIcon } from "../components/icons";
+import { ModuleHeader } from "../modules/_tworczy/ui";
 import type { NexusModule } from "../modules/registry";
 import { Grupa } from "./Grupa";
 import { Kredyty } from "./Kredyty";
@@ -22,11 +23,14 @@ type Powrot = "" | "udany" | "anulowany" | "rozliczenia";
 
 const RAMKA = "mx-auto max-w-page space-y-5 px-4 py-6 md:px-6";
 
-/** Pojemnik przewijania modułu: powłoka daje mu stałą wysokość, więc bez niego treść ponad ekran ginie. */
+/** Nagłówek modułu i pojemnik przewijania: powłoka daje modułowi stałą wysokość, więc bez pojemnika treść ponad ekran ginie. */
 function Przewijany({ children }: { children: ReactNode }) {
   return (
-    <div className="h-full overflow-y-auto">
-      <div className={RAMKA}>{children}</div>
+    <div className="flex h-full min-h-0 flex-col">
+      <ModuleHeader title="Twój plan" />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className={RAMKA}>{children}</div>
+      </div>
     </div>
   );
 }
@@ -88,7 +92,7 @@ export function Potwierdzenie({ cennik }: { cennik: CennikInfo }) {
           {groszy > 0
             ? `${koniec} pobierzemy ${kwota(groszy, cennik.waluta)}${rozliczenie ? ` (${rozliczenie})` : ""}.`
             : `Po tym dniu plan przechodzi w płatny${rozliczenie ? ` (${rozliczenie})` : ""}.`}{" "}
-          Zrezygnujesz w każdej chwili w zakładce „Twój plan” przyciskiem „Zrezygnuj z planu” — do końca
+          Zrezygnujesz w każdej chwili w zakładce „Twój plan” przyciskiem „Zrezygnuj z planu” – do końca
           okresu próbnego bez opłaty.
         </p>
       </section>
@@ -100,7 +104,7 @@ export function Potwierdzenie({ cennik }: { cennik: CennikInfo }) {
         <CheckIcon size={18} /> Zakup przyjęty
       </h2>
       <p className="mt-2 text-sm text-muted">
-        Plan {nazwa_planu} jest włączony{rozliczenie ? ` — ${rozliczenie}` : ""}
+        Plan {nazwa_planu} jest włączony{rozliczenie ? ` – ${rozliczenie}` : ""}
         {okres_do ? `, kolejne odnowienie ${data(okres_do)}` : ""}. Faktura pojawia się na liście niżej
         w ciągu kilku minut od potwierdzenia płatności przez Stripe.
       </p>
@@ -166,7 +170,6 @@ export function PlatnosciPage() {
   if (blad && !cennik) {
     return (
       <Przewijany>
-        <h1 className="font-heading text-2xl font-bold tracking-tight">Twój plan</h1>
         <p
           role="alert"
           className="flex items-center gap-2 rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
@@ -174,7 +177,7 @@ export function PlatnosciPage() {
           <AlertIcon size={16} /> {blad}
         </p>
         <p className="text-sm text-muted">
-          Cennik pobiera się z serwera. Odśwież stronę za chwilę — dostęp i plan pozostają
+          Cennik pobiera się z serwera. Odśwież stronę za chwilę – dostęp i plan pozostają
           bez zmian.
         </p>
       </Przewijany>
@@ -183,7 +186,6 @@ export function PlatnosciPage() {
   if (!cennik) {
     return (
       <Przewijany>
-        <h1 className="font-heading text-2xl font-bold tracking-tight">Twój plan</h1>
         <p className="flex items-center gap-2 text-sm text-muted">
           <span className="spinner" /> Wczytywanie cennika…
         </p>
@@ -193,14 +195,6 @@ export function PlatnosciPage() {
 
   return (
     <Przewijany>
-      {/* Tytuł strony stał dotąd tylko w gałęzi wczytywania i błędu — gotowa strona
-        płatności nie miała nagłówka pierwszego stopnia wcale (zmierzone na wydaniu
-        21.09.2026: `/m/platnosci` zero widocznych `h1`). Czytnik ekranu nie miał od
-        czego zacząć, a moduł jako jedyny wyłamywał się z układu pozostałych. Jedna nazwa
-        miejsca rozliczeń — „Twój plan” — w menu, nagłówku i zakładce (była też „Płatności”
-        i „Moja subskrypcja”). */}
-      <h1 className="font-heading text-2xl font-bold tracking-tight">Twój plan</h1>
-
       {powrot === "udany" && <Potwierdzenie cennik={cennik} />}
       {powrot === "anulowany" && (
         <p className="rounded-xl border border-line px-3.5 py-2.5 text-sm text-muted">
@@ -209,7 +203,7 @@ export function PlatnosciPage() {
       )}
       {powrot === "rozliczenia" && (
         <p className="rounded-xl border border-line px-3.5 py-2.5 text-sm text-muted">
-          Wracasz z rozliczeń Stripe. Zmiany widać poniżej — jeżeli jeszcze ich nie ma, odśwież stronę
+          Wracasz z rozliczeń Stripe. Zmiany widać poniżej – jeżeli jeszcze ich nie ma, odśwież stronę
           za chwilę.
         </p>
       )}

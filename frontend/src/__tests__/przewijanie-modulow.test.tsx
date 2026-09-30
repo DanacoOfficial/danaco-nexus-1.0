@@ -39,13 +39,15 @@ describe("pojemnik przewijania modułów", () => {
   ];
 
   for (const [nazwa, wczytaj] of przypadki) {
-    it(`${nazwa}: korzeń modułu to pojemnik h-full overflow-y-auto`, async () => {
+    it(`${nazwa}: korzeń modułu ma pełną wysokość, a treść pojemnik overflow-y-auto`, async () => {
       const { module } = await wczytaj();
       const Strona = module.Page;
       const { container } = render(<Strona {...bezOpcji} />);
       const pojemnik = korzen(container);
       expect(pojemnik.classList.contains("h-full")).toBe(true);
-      expect(pojemnik.classList.contains("overflow-y-auto")).toBe(true);
+      // Nagłówek modułu stoi nad pojemnikiem przewijania, więc pojemnik bywa dzieckiem korzenia.
+      const przewija = pojemnik.classList.contains("overflow-y-auto") || pojemnik.querySelector(":scope > .overflow-y-auto");
+      expect(przewija).toBeTruthy();
     });
   }
 

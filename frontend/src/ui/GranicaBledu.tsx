@@ -34,7 +34,7 @@ export class GranicaBledu extends Component<Props, State> {
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-app px-6 text-center text-fg">
         <h1 className="font-heading text-xl font-semibold">Coś się tu zacięło</h1>
         <p className="max-w-md text-sm text-muted">
-          Okno napotkało błąd, z którego nie umie wyjść samo. Twoje rozmowy i pliki są na serwerze —
+          Okno napotkało błąd, z którego nie umie wyjść samo. Twoje rozmowy i pliki są na serwerze –
           odświeżenie strony nic nie kasuje.
         </p>
         <button
