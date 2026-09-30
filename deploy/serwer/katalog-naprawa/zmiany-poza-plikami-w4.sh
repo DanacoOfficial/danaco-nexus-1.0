@@ -27,8 +27,9 @@ $UV pip install --python $P/dzwiek/mowa/srodowisko/bin/python "torch==2.14.0+cpu
 # Cel Rust dla cargo-xwin.
 RUSTUP_HOME=$P/kod/rust/rustup CARGO_HOME=$P/kod/rust/cargo $P/kod/rust/cargo/bin/rustup target add x86_64-pc-windows-msvc
 
-# Flutter: pusty plik blokady SDK zapisywalny dla procesów bez grupy programy-zapis.
-chmod o+rw $P/kod/flutter/bin/cache/lockfile
+# Flutter: blokada SDK. W4 dawała jej o+rw; od rundy 3 prawa 0664 i ACL kont grupy (zmiany-poza-plikami-r3.sh).
+bash "$(dirname "$0")/zmiany-poza-plikami-r3.sh"
+bash "$(dirname "$0")/zmiany-poza-plikami-r4.sh"
 
 # ACE-Step: kod modelu zsynchronizowany z pakietem (kopie zapasowe: katalog-kopia).
 $P/dzwiek/muzyka/ace-step/srodowisko/bin/python -c "

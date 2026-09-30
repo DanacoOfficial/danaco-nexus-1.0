@@ -137,15 +137,45 @@ czy krok biegnie przy budowie awaryjnej bez testów.
 | `programy narzędzi` | programy wołane przez narzędzia agenta są na ścieżce usługi | przerywa | pominięty |
 | `programy serwera w instrukcji agenta` | liczba programów w wykazie agenta i rozmiar instrukcji | tylko informuje | pominięty |
 | `budowa interfejsu` | `npm run build` | przerywa | biegnie |
-| `prerender` | `vite build --ssr`, `npm run prerender`: `frontend/dist/prerender/<ścieżka>/index.html` dla każdego adresu mapy witryny (dane z instancji `PRERENDER_BAZA`, domyślnie 127.0.0.1:8930); tyle plików, ile adresów, 0 błędów; `NEXUS_WYDANIE_PRERENDER=0` pomija | przerywa | biegnie |
-| `język witryny (LanguageTool)` | `deploy/seo/languagetool_witryny.py` na `frontend/dist/prerender` (usługa 127.0.0.1:8010) | błędy językowe przerywają; usługa niedostępna – ostrzeżenie (z `NEXUS_WYDANIE_LANGUAGETOOL=wymagany` przerywa) | pominięty |
+| `prerender` | `vite build --ssr`, `npm run prerender`: `frontend/dist/prerender/<ścieżka>/index.html` dla każdego adresu mapy witryny (dane z instancji `PRERENDER_BAZA`, domyślnie 127.0.0.1:8930); tyle plików, ile adresów, 0 błędów; `NEXUS_WYDANIE_PRERENDER=0` (albo brak skryptu) pomija krok i usuwa stare `frontend/dist-ssr` i `frontend/dist/prerender` („Prerender i język witryny” niżej) | przerywa | biegnie |
+| `język witryny (LanguageTool)` | `deploy/seo/languagetool_witryny.py` na `frontend/dist/prerender` (usługa 127.0.0.1:8010) | błędy językowe przerywają; usługa niedostępna – ostrzeżenie i zapis w `WYDANIE-JEZYK` (z `NEXUS_WYDANIE_LANGUAGETOOL=wymagany` przerywa); wynik decyduje o promocji na produkcję | pominięty (zapis: `pominiety`) |
 | `klienci natywni` | `klienci.sh`: rozszerzenie zawsze, pulpit i Android tylko z podpisem („Klienci natywni w wydaniu” niżej); potem kontrola, czy bramka nie zmieniła pliku śledzonego (Z45) | przerywa; brak certyfikatu albo klucza — klient pominięty z powodem na ekranie | pominięty |
 | `odcisk źródeł` | suma treści źródeł na starcie i przed kopiowaniem jest ta sama | przerywa | biegnie |
-| `kopiowanie artefaktu` | kod, `frontend/dist` (`rsync --link-dest`), źródła klientów, `WYDANIE-*` | przerywa | biegnie |
+| `kopiowanie artefaktu` | kod, `frontend/dist` (`rsync --link-dest`), źródła klientów, `WYDANIE-*` (w tym `WYDANIE-JEZYK`) | przerywa | biegnie |
 | `środowisko Pythona wersji (z blokady backend/uv.lock)` | `.venv` wersji z blokady z sumami skrótu (tylko układ ns341156) | przerywa | biegnie |
 | `zgodność środowiska wersji z blokadą` | `uv pip freeze` wersji równe eksportowi blokady (tylko układ ns341156) | przerywa | biegnie |
 | `manifest sum SHA-256` | `MANIFEST.sha256` każdego pliku wersji (Z52) | przerywa | biegnie |
 | `utwardzenie wersji: właściciel root, bez prawa zapisu` | `chown -R root:root` i `chmod -R a-w` przez `sudo -n` (tylko układ ns341156, Z52) | przerywa | biegnie |
+
+#### Prerender i język witryny
+
+**Pominięty prerender nie zostawia starych plików.** Bez `frontend/scripts/prerender.ts` albo z
+`NEXUS_WYDANIE_PRERENDER=0` krok się nie wykonuje, ale `zbuduj.sh` usuwa wtedy `frontend/dist-ssr`
+i `frontend/dist/prerender` z drzewa źródeł i mówi to w dzienniku:
+`--- prerender: pominięte (NEXUS_WYDANIE_PRERENDER=0; usunięto stare dist-ssr i dist/prerender) ---`
+(przy braku skryptu powód brzmi `brak frontend/scripts/prerender.ts`). Bez tego stary pakiet ssr
+trafiałby do `zrodla/frontend/dist-ssr` wersji (kopiuje go krok „kopiowanie artefaktu”, gdy
+katalog istnieje), a stare strony – do `frontend/dist/prerender`. Wersja zbudowana bez prerenderu
+nie ma więc prerenderu po publikacji materiału portalu. Komunikaty pominięcia mają postać
+`…: pominięte (…)`; test `test_readme_opisuje_kroki_budowy` nie liczy ich jako kroków.
+
+**Wynik sprawdzenia języka jest zapisany w wersji.** `zbuduj.sh` zapisuje plik `WYDANIE-JEZYK`
+(`wynik=…`, `powod=…`) tuż obok `WYDANIE-DATA`, **przed** liczeniem `MANIFEST.sha256` – manifest
+obejmuje więc ten plik i późniejsza podmiana wyniku łamie sumy wersji (`sprawdz_manifest`
+w `wypchnij.sh` i kontrola cykliczna integralności stają na niej przed sprawdzeniem języka).
+
+- `wynik=sprawdzony` – LanguageTool zwrócił kod 0 (czysto);
+- `wynik=niedostepny` – usługa LanguageTool nie odpowiedziała (kod 2), bez `NEXUS_WYDANIE_LANGUAGETOOL=wymagany`;
+- `wynik=pominiety` – krok nie biegł: `--bez-bramki`, brak `deploy/seo/languagetool_witryny.py`, brak
+  skryptu prerenderu albo `NEXUS_WYDANIE_PRERENDER=0` (`powod=` mówi który).
+
+Budowa nadal biegnie (ostrzeżenie `UWAGA: język witryny: …`), ale `wypchnij.sh produkcja`
+(układ ns341156) **odmawia** wersji, w której wynik jest inny niż `sprawdzony` – także wersji
+zbudowanej z `--bez-bramki` i wersji sprzed tej zmiany (bez pliku `WYDANIE-JEZYK`; wydanie
+`a9e0ab6` i starsze są takie). Komunikat wskazuje naprawę: uruchomić usługę
+`danaco-nexus-languagetool` i zbudować wydanie ponownie. `--pilne` odmowy nie omija.
+`wypchnij.sh przedsionek` tylko ostrzega. Jawne obejście na wyraźne polecenie właściciela:
+`NEXUS_WYPCHNIJ_BEZ_JEZYKA=1 wypchnij.sh produkcja …` (zapis w dzienniku promocji).
 
 Krok „programy narzędzi” sprawdza ścieżką usługi (`NEXUS_PATH_USLUGI`, a bez niej `PATH` z `.env`),
 czy każdy program wywoływany przez narzędzia agenta jest dostępny — testy tego nie łapią, bo przy
@@ -436,30 +466,33 @@ w `/etc/systemd/system` różnią się od szablonów (`renderuj.py --sprawdz`) d
 
 1. **Podgląd nigdzie.** Wersja z `podglad=tak` (`zbuduj.sh --podglad`) nie trafia ani do przedsionka,
    ani na produkcję — bez wyjątków.
-2. **Na produkcję tylko `origin/main`.** Commit wersji (`WYDANIE-COMMIT`) musi być przodkiem
+2. **Język witryny sprawdzony** (na produkcję; na przedsionek ostrzeżenie). `WYDANIE-JEZYK` musi mieć
+   `wynik=sprawdzony`; `niedostepny`, `pominiety` i brak pliku to odmowa (kod 1), z poleceniem naprawy
+   („Prerender i język witryny” w „Kroki budowy”). Obejście: `NEXUS_WYPCHNIJ_BEZ_JEZYKA=1`.
+3. **Na produkcję tylko `origin/main`.** Commit wersji (`WYDANIE-COMMIT`) musi być przodkiem
    `origin/main` (po `git fetch origin`; przez sudo git biegnie jako `SUDO_USER`, właściciel
    repozytorium). Wyjątek: `--pilne`, zapisane w dzienniku promocji z nazwą zlecającego. Czy tryb
    pilny w ogóle ma istnieć — decyzja D26.
-3. **Minimalna obserwacja w przedsionku.** `NEXUS_MIN_OBSERWACJA_MIN` (minuty; domyślnie 0 = wyłączone
+4. **Minimalna obserwacja w przedsionku.** `NEXUS_MIN_OBSERWACJA_MIN` (minuty; domyślnie 0 = wyłączone
    do decyzji D26, plan: 15–30). Liczy się od przestawienia dowiązania przedsionka na tę wersję;
    promocja wersji, której nie ma w przedsionku, albo przed czasem — odmowa. `--pilne` omija.
-4. **Brama.** Pliki `deploy/caddy/*.caddy` wydania porównywane z `/etc/caddy/witryny`
+5. **Brama.** Pliki `deploy/caddy/*.caddy` wydania porównywane z `/etc/caddy/witryny`
    (`NEXUS_CADDY_WITRYNY`); różnica to ostrzeżenie — bramę wdraża osobno jej operator (Z04), a wydanie
    z nowymi regułami bramy działałoby na starych.
-5. **Indeksy schematu** kodem nowej wersji, zanim przyjmie ruch: `deploy/nexus-cli.sh schemat
+6. **Indeksy schematu** kodem nowej wersji, zanim przyjmie ruch: `deploy/nexus-cli.sh schemat
    --indeksy` z `NEXUS_PRODUKCJA_WERSJA` wskazującym wersję (Z21). Błąd — odmowa, produkcja zostaje.
    Wersja bez tego polecenia — krok pominięty; `NEXUS_WYDANIE_INDEKSY=0` pomija go świadomie.
-6. **Przełączenie i przeładowanie** jak dotąd (lista poprzednich, dowiązanie, restart obu jednostek).
-7. **Test dymny** `deploy/wydania/dym.sh <etap>`: do 60 s (`DYM_LIMIT_S`) na obie aktywne jednostki
+7. **Przełączenie i przeładowanie** jak dotąd (lista poprzednich, dowiązanie, restart obu jednostek).
+8. **Test dymny** `deploy/wydania/dym.sh <etap>`: do 60 s (`DYM_LIMIT_S`) na obie aktywne jednostki
    i `GET /api/health` 200 ze statusem `ok`, strona główna 200 z HTML, a przy pliku konta testowego —
    logowanie i `GET /api/auth/me` 200 (bez zadań agenta, bez kredytów). Konto: plik
    `<etap>/konfiguracja/dym-konto.env` (albo `NEXUS_DYM_KONTO`) z wierszami `NEXUS_DYM_LOGIN=`
    i `NEXUS_DYM_HASLO=`, prawa 600 — inne prawa to błąd testu; bez pliku logowanie jest pomijane
    z ostrzeżeniem. Hasło i ciasteczko sesji nie trafiają do argumentów procesów ani do dzienników.
-8. **Porażka testu dymnego na produkcji:** automatyczne `cofnij.sh 1`, ponowny test dymny,
+9. **Porażka testu dymnego na produkcji:** automatyczne `cofnij.sh 1`, ponowny test dymny,
    powiadomienie e-mail (sendmail → alias `root`, jak awarie usług z Z18), kod 1. W przedsionku
    porażka kończy się kodem 1 bez cofania — zepsutą wersję trzeba móc obejrzeć.
-9. **Tag** `wydanie-<znacznik>` na commicie wersji, wypchnięty do `origin`, po udanej promocji
+10. **Tag** `wydanie-<znacznik>` na commicie wersji, wypchnięty do `origin`, po udanej promocji
    na produkcję (bez commita w wersji — bez tagu).
 
 Dziennik promocji: `$DZIENNIKI/promocje.log` (`.logs/promocje.log` drzewa głównego) — każda odmowa,

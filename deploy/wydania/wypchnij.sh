@@ -21,7 +21,10 @@
 #     (nexus-cli schemat --indeksy; NEXUS_WYDANIE_INDEKSY=0 pomija);
 #   - po przeładowaniu uruchamia test dymny (dym.sh); na produkcji porażka cofa wersję
 #     (cofnij.sh 1), wysyła powiadomienie i kończy się kodem 1;
-#   - po udanej promocji na produkcję zakłada tag wydanie-<znacznik> i go wypycha.
+#   - po udanej promocji na produkcję zakłada tag wydanie-<znacznik> i go wypycha;
+#   - na produkcję odmawia wersji, w której język witryny nie został sprawdzony (WYDANIE-JEZYK:
+#     wynik inny niż „sprawdzony” albo brak pliku); NEXUS_WYPCHNIJ_BEZ_JEZYKA=1 to jawne obejście,
+#     zapisane w dzienniku promocji. Na przedsionek – tylko ostrzeżenie.
 # Dziennik promocji: $DZIENNIKI/promocje.log (uklad.sh).
 
 # shellcheck source-path=SCRIPTDIR
@@ -200,6 +203,34 @@ if [ "$UKLAD" = aplikacja ]; then
     mow "manifest $1: zgodny, sha256 manifestu $(sha256sum "$wersja/MANIFEST.sha256" | cut -d' ' -f1)"
   }
 
+  # Język witryny (LanguageTool) sprawdzony przy budowie: zbuduj.sh zapisuje wynik w WYDANIE-JEZYK
+  # (objęte MANIFEST.sha256, więc sprawdz_manifest już go zweryfikował). Produkcja odmawia wersji
+  # z wynikiem „niedostepny” albo „pominiety” (usługa nie działała, --bez-bramki, brak skryptu,
+  # NEXUS_WYDANIE_PRERENDER=0) oraz wersji sprzed zapisu; przedsionek tylko ostrzega. Obejście
+  # produkcji: NEXUS_WYPCHNIJ_BEZ_JEZYKA=1 (nie obejmuje go --pilne, zapis w dzienniku promocji).
+  sprawdz_jezyk() {
+    local plik="$WERSJE/$1/WYDANIE-JEZYK" wynik="brak" powod="wersja sprzed zapisu wyniku (brak WYDANIE-JEZYK)"
+    if [ -f "$plik" ]; then
+      wynik="$(sed -n 's/^wynik=//p' "$plik" | head -n 1)"
+      powod="$(sed -n 's/^powod=//p' "$plik" | head -n 1)"
+      [ -n "$wynik" ] || { wynik=brak; powod="nieczytelny WYDANIE-JEZYK"; }
+    fi
+    if [ "$wynik" = sprawdzony ]; then
+      mow "język witryny $1: sprawdzony (LanguageTool)"
+      return 0
+    fi
+    if [ "$ETAP" = przedsionek ]; then
+      mow "UWAGA: język witryny w $1 niesprawdzony ($wynik: $powod) – na produkcję ta wersja nie pójdzie"
+      return 0
+    fi
+    if [ "${NEXUS_WYPCHNIJ_BEZ_JEZYKA:-}" = 1 ]; then
+      mow "UWAGA: język witryny w $1 niesprawdzony ($wynik: $powod) – promocja mimo to (NEXUS_WYPCHNIJ_BEZ_JEZYKA=1, zlecił ${SUDO_USER:-$(id -un)})"
+      return 0
+    fi
+    mow "ODMOWA: język witryny w $1 nie został sprawdzony ($wynik: $powod). Uruchom usługę danaco-nexus-languagetool i zbuduj wydanie ponownie (zbuduj.sh, z bramką i bez NEXUS_WYDANIE_PRERENDER=0); obejście tylko na wyraźne polecenie właściciela: NEXUS_WYPCHNIJ_BEZ_JEZYKA=1"
+    exit 1
+  }
+
   # Indeksy schematu kodem nowej wersji, zanim ta wersja obsłuży ruch (Z21).
   uzgodnij_indeksy() {
     local wersja="$WERSJE/$1"
@@ -269,6 +300,7 @@ if [ "$UKLAD" = aplikacja ]; then
       [ -d "${PRZEDSIONEK%/*}" ] || { echo "Nie ma katalogu ${PRZEDSIONEK%/*} (zakłada go instalacja)." >&2; exit 1; }
       odmow_podgladu "$ZNACZNIK"
       sprawdz_manifest "$ZNACZNIK"
+      sprawdz_jezyk "$ZNACZNIK"
       przestaw "$PRZEDSIONEK" "$WERSJE/$ZNACZNIK"
       przeladuj danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service
       # Przedsionek nie cofa się sam: zepsutą wersję trzeba móc obejrzeć (dzienniki jednostek).
@@ -287,6 +319,7 @@ if [ "$UKLAD" = aplikacja ]; then
       [ -d "${BIEZACA%/*}" ] || { echo "Nie ma katalogu ${BIEZACA%/*} (zakłada go instalacja)." >&2; exit 1; }
       odmow_podgladu "$ZNACZNIK"
       sprawdz_manifest "$ZNACZNIK"
+      sprawdz_jezyk "$ZNACZNIK"
       sprawdz_origin_main "$ZNACZNIK"
       sprawdz_obserwacje "$ZNACZNIK"
       porownaj_brame "$ZNACZNIK"

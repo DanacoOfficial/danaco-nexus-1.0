@@ -164,6 +164,34 @@ def czekaj_bez_procesu(wzorzec: str, czas: float = 10.0) -> None:
         time.sleep(0.2)
 
 
+def zakres_istnieje(jednostka: str) -> bool:
+    """Czy zakres systemd tej jednostki jeszcze jest (obce zakresy, np. innych testów, nie liczą się)."""
+    wynik = subprocess.run(
+        [
+            "/usr/bin/systemctl",
+            "--user",
+            "list-units",
+            "--all",
+            "--plain",
+            "--no-legend",
+            f"{jednostka}.scope",
+        ],
+        capture_output=True,
+        text=True,
+        env=terminal._srodowisko_systemd(),
+        check=False,
+    )
+    return bool(wynik.stdout.strip())
+
+
+def czekaj_bez_zakresu(jednostka: str, czas: float = 10.0) -> None:
+    """Zakres znika chwilę po procesie: sprzątanie sesji zatrzymuje go jawnie już po zamknięciu karty."""
+    koniec = time.monotonic() + czas
+    while zakres_istnieje(jednostka):
+        assert time.monotonic() < koniec, f"Po zamknięciu nadal istnieje zakres {jednostka}"
+        time.sleep(0.2)
+
+
 def zapisz_plan(ustawienia: Settings, plan: str) -> None:  # noqa: F811
     from nexus.platnosci.model import STATUS_AKTYWNA, Subskrypcja
 
@@ -404,17 +432,14 @@ def test_zamkniecie_karty_konczy_proces(client: TestClient, settings: Settings) 
         while not procesy("sleep 31337"):
             assert time.monotonic() < koniec, "sleep nie ruszył"
             time.sleep(0.1)
+        jednostki = [sesja.jednostka for sesja in terminal._sesje.values() if sesja.jednostka]
+        assert len(jednostki) == 1, jednostki
+        jednostka = jednostki[0]
+        assert zakres_istnieje(jednostka)
     # Wyjście z ``with`` = zamknięcie 1000 od klienta: SIGHUP, potem SIGKILL grupy.
     czekaj_bez_procesu("sleep 31337")
     assert not terminal._sesje
-    zakresy = subprocess.run(
-        ["/usr/bin/systemctl", "--user", "list-units", "--all", "--plain", "--no-legend", "nexus-terminal-*"],
-        capture_output=True,
-        text=True,
-        env=terminal._srodowisko_systemd(),
-        check=False,
-    )
-    assert zakresy.stdout.strip() == ""
+    czekaj_bez_zakresu(jednostka)
 
 
 @bez_powloki

@@ -208,16 +208,40 @@ zainstaluj_konfiguracje_uslug() {
     done
 }
 
+# Sekrety, które Caddy czyta wprost: plik leży w /etc/danaco/caddy (root:caddy, 0640), a ścieżka
+# /etc/danaco/<nazwa> jest tylko dowiązaniem do niego (deploy/caddy/README.md, „Sekrety”). Zwykły plik
+# z dawnego układu trafia do katalogu Caddy; brak pliku nie jest tu błędem — zakłada go właściciel sekretu.
+ustaw_sekret_caddy() {
+    local nazwa=$1 plik=/etc/danaco/caddy/$1 dowiazanie=/etc/danaco/$1
+    sudo install -d -o root -g caddy -m 0750 /etc/danaco/caddy
+    if sudo test -f "$dowiazanie" && ! sudo test -L "$dowiazanie"; then
+        if sudo test -e "$plik"; then
+            echo "$dowiazanie i $plik istnieją obok siebie — zostaw jeden (plik Caddy: $plik)." >&2
+            return 1
+        fi
+        sudo mv "$dowiazanie" "$plik"
+        echo "przeniesiono $dowiazanie do $plik"
+    fi
+    sudo test -f "$plik" || return 0
+    sudo chown root:caddy "$plik"
+    sudo chmod 0640 "$plik"
+    [[ "$(sudo readlink "$dowiazanie" || true)" == "$plik" ]] || sudo ln -sfn "$plik" "$dowiazanie"
+}
+
 # Logowanie jednokrotne do chmury (W2b pkt 4): Caddyfile chmury importuje
 # konfiguracja/chmura/sso-sekret.caddy z sekretem w konfiguracja/chmura-sso-sekret, a Caddy hosta
-# dokłada ten sam sekret z /etc/danaco/chmura-sso-sekret. Sekret powstaje raz; nigdy nie jest wypisywany.
+# dokłada ten sam sekret z /etc/danaco/caddy/chmura-sso-sekret. Sekret powstaje raz; nigdy nie jest
+# wypisywany. Hasz przedsionka (przedsionek-haslo) wstawia Caddy dyrektywą import w bloku test.
 zainstaluj_sso_chmury() {
-    local sekret_hosta=/etc/danaco/chmura-sso-sekret sekret_uslug="$KONFIGURACJA_USLUG/chmura-sso-sekret"
+    local sekret_hosta=/etc/danaco/caddy/chmura-sso-sekret sekret_uslug="$KONFIGURACJA_USLUG/chmura-sso-sekret"
     sudo -u "$USLUGA_UZYTKOWNIK" install -m 0640 "$PROJEKT/deploy/chmura/sso-sekret.caddy" \
         "$KONFIGURACJA_USLUG/chmura/sso-sekret.caddy"
+    ustaw_sekret_caddy chmura-sso-sekret
+    ustaw_sekret_caddy przedsionek-haslo
     if ! sudo test -s "$sekret_hosta"; then
         openssl rand -hex 32 | tr -d '\n' | sudo install -o root -g caddy -m 0640 /dev/stdin "$sekret_hosta"
         echo "zapisano $sekret_hosta"
+        ustaw_sekret_caddy chmura-sso-sekret
     fi
     if ! sudo -u "$USLUGA_UZYTKOWNIK" test -s "$sekret_uslug" \
         || ! sudo cmp -s "$sekret_hosta" "$sekret_uslug"; then
