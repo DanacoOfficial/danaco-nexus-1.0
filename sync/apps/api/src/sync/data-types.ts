@@ -7,6 +7,7 @@ import { BinaryReader, WireType } from '@bufbuild/protobuf/wire';
  */
 export const DataType = {
   BOOKMARKS: 32904,
+  PREFERENCES: 37702,
   PASSWORDS: 45873,
   NIGORI: 47745,
   WIFI_CONFIGURATIONS: 662827,
@@ -60,6 +61,18 @@ export function specificsShape(bytes: Uint8Array): SpecificsShape {
     reader.skip(wireType as WireType, field);
   }
   return { dataType, encrypted };
+}
+
+/** A present-but-empty variant field: tag (field number, length-delimited) followed by length 0. */
+export function emptySpecifics(dataType: number): Buffer {
+  const bytes: number[] = [];
+  let tag = dataType * 8 + 2;
+  while (tag > 0x7f) {
+    bytes.push((tag & 0x7f) | 0x80);
+    tag = Math.floor(tag / 128);
+  }
+  bytes.push(tag, 0);
+  return Buffer.from(bytes);
 }
 
 /** Root tag of a type's top-level folder, as DataTypeToProtocolRootTag produces it. */

@@ -4,6 +4,7 @@ import { call } from '../api/client';
 import { useI18n } from '../i18n';
 import { useMe, useSession } from '../session';
 import { ErrorMessage, PageTitle, Section, useAction } from '../ui';
+import { FamilySection } from './FamilySection';
 import { SyncSection } from './SyncSection';
 
 /** Grace period enforced by the API before erasure (PrivacyService.DELETION_GRACE_DAYS). */
@@ -76,6 +77,7 @@ export function Privacy() {
         )}
       </Section>
       <SyncSection />
+      <FamilySection />
       <Section title={t('privacy.delete')}>
         {me.status === 'pending_deletion' && me.deletionScheduledAt ? (
           <Alert
