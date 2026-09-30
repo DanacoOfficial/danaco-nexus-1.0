@@ -26,6 +26,8 @@ export interface AgendaPanelProps {
   me: string;
   now?: () => Date;
   onClose: () => void;
+  /** Changes when the data changed on another device; the panel then loads again. */
+  revision?: number;
 }
 
 const defaultNow = () => new Date();
@@ -41,7 +43,7 @@ export function pendingInvitation(event: CalendarEvent, me: string): string | un
   )?.[0];
 }
 
-export function AgendaPanel({ t, api, timeZone, me, now = defaultNow, onClose }: AgendaPanelProps) {
+export function AgendaPanel({ t, api, revision = 0, timeZone, me, now = defaultNow, onClose }: AgendaPanelProps) {
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -58,7 +60,7 @@ export function AgendaPanel({ t, api, timeZone, me, now = defaultNow, onClose }:
         setProblem(t.error);
       },
     );
-  }, [api, now, t.error]);
+  }, [api, now, t.error, revision]);
 
   useEffect(load, [load]);
 
