@@ -7,6 +7,7 @@
 
 #include <string>
 
+#include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -22,6 +23,7 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/toolbar/app_menu_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/webui/chrome_web_ui_controller_factory.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/password_manager/core/common/password_manager_pref_names.h"
@@ -275,6 +277,26 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, AppMenuOpensNexusSettings) {
   const int tabs = browser()->tab_strip_model()->count();
   chrome::ExecuteCommand(browser(), IDC_SHOW_NEXUS_SETTINGS);
   EXPECT_EQ(tabs, browser()->tab_strip_model()->count());
+}
+
+// Only the panels that call Nexus services may make network requests; any
+// other WebUI renderer that tries is killed by the browser (ADR-0035).
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OnlyServicePanelsMayUseTheNetwork) {
+  auto origin = [](std::string_view host) {
+    return url::Origin::Create(GURL(base::StrCat({"chrome://", host, "/"})));
+  };
+  EXPECT_TRUE(ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
+      origin("nexus-cloud.top-chrome")));
+  EXPECT_TRUE(ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
+      origin("nexus-assistant.top-chrome")));
+  for (const char* host : {"nexus-collections.top-chrome",
+                           "nexus-notes.top-chrome", "nexus-history.top-chrome",
+                           "nexus-newtab", "nexus-welcome", "nexus-settings"}) {
+    EXPECT_FALSE(
+        ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
+            origin(host)))
+        << host;
+  }
 }
 
 // The password leak check sends credential hashes to a Google service

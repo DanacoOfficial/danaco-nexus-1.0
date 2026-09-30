@@ -167,4 +167,10 @@ void RegisterNexusWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<NexusSettingsUIConfig>());
 }
 
+bool IsNexusWebUIAllowedToMakeNetworkRequests(const url::Origin& origin) {
+  return origin.scheme() == content::kChromeUIScheme &&
+         (origin.host() == GetPanelInfo(Panel::kAssistant).host ||
+          origin.host() == GetPanelInfo(Panel::kCloud).host);
+}
+
 }  // namespace nexus
