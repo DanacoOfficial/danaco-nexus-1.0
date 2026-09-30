@@ -24,6 +24,56 @@ const IDEAS = [
   "Landing page nowej aplikacji mobilnej: korzyści, zrzuty ekranu, FAQ, zapis na listę oczekujących.",
 ];
 
+/** Polskie określenia rodzaju szablonu z kolekcji (etykiety serwera po polsku, bez znaczników technicznych). */
+const RODZAJE_SZABLONOW: Record<string, string> = {
+  blog: "Blog",
+  portfolio: "Portfolio",
+  landing: "Strona jednostronicowa",
+  sklep: "Sklep",
+  panel: "Panel",
+  aplikacja: "Aplikacja",
+  dokumentacja: "Dokumentacja",
+  firma: "Strona firmowa",
+  start: "Szkielet startowy",
+  saas: "Produkt cyfrowy",
+  dostepnosc: "Dostępność",
+};
+
+/** Podpis pod nazwą szablonu: rodzaj po polsku, liczba podstron i licencja. */
+export function opisSzablonu(szablon: SzablonKolekcji): string {
+  const rodzaj = szablon.charakter.map((etykieta) => RODZAJE_SZABLONOW[etykieta]).find(Boolean);
+  return [
+    rodzaj,
+    szablon.podstrony > 0 ? `${szablon.podstrony} podstron` : "",
+    szablon.licencja || "licencja w opisie",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+/** Polecenie zbudowania witryny z presetu branżowego.
+ *
+ * Widoczna część jest po ludzku; identyfikator i katalog presetu idą w ukrytym nagłówku
+ * (`stripSitePrefix` odcina go przy wyświetlaniu), a nazwy narzędzi agenta nie padają wcale.
+ */
+export function polecenieZPresetu(adres: string, preset: Preset): string {
+  return (
+    `[Wzorzec: ${preset.preset} | ${preset.sciezka}]\n` +
+    `Zbuduj witrynę „${adres}” na bazie gotowego układu „${preset.nazwa}”. ` +
+    `Motyw i sekcje dobierz do branży, a na koniec powiedz, co wybrano i dlaczego. ` +
+    `Po zbudowaniu pokaż spis podstron i napisz, co dopisać, żeby treści były moje, a nie przykładowe.`
+  );
+}
+
+/** Polecenie zbudowania strony z szablonu z kolekcji (identyfikator i katalog w ukrytym nagłówku). */
+export function polecenieZSzablonu(adres: string, szablon: SzablonKolekcji): string {
+  return (
+    `[Wzorzec: ${szablon.id} | ${szablon.sciezka}]\n` +
+    `Zbuduj stronę „${adres}” na bazie szablonu „${szablon.nazwa}” z kolekcji, a potem podmień treści na moje: ` +
+    `nazwę, opisy, kontakt i teksty po polsku. Napisz, czego potrzebujesz ode mnie.`
+  );
+}
+
 /** Ile presetów pokazujemy od razu — reszta po „Pokaż wszystkie”. */
 const PRESETY_NA_START = 8;
 
@@ -61,11 +111,12 @@ function PasekPresetow({
             type="button"
             disabled={zajety}
             onClick={() => onWybor(preset)}
-            title={preset.opis || preset.preset}
+            title={preset.opis || preset.nazwa}
             className="ui-nacisk rounded-xl border border-line-control px-3.5 py-2 text-left text-sm transition-colors hover:bg-hover disabled:opacity-50"
           >
+            {/* Identyfikator presetu (np. „law-firm”) idzie do agenta w ukrytym nagłówku, a klient
+              widzi wyłącznie polską nazwę branży. */}
             <span className="block font-medium text-fg">{preset.nazwa}</span>
-            <span className="block font-mono text-[11px] text-subtle">{preset.preset}</span>
           </button>
         ))}
         {!wszystkie && presety.length > PRESETY_NA_START && (
@@ -121,8 +172,7 @@ function PasekSzablonow({
           >
             <span className="block font-medium text-fg">{szablon.nazwa}</span>
             <span className="block text-[11px] text-subtle">
-              {szablon.podstrony > 0 ? `${szablon.podstrony} podstron · ` : ""}
-              {szablon.licencja || "licencja w opisie"}
+              {opisSzablonu(szablon)}
             </span>
           </button>
         ))}
@@ -205,14 +255,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
     setBusy(true);
     try {
       const site = await sitesApi.create(preset.nazwa, `Witryna: ${preset.nazwa}.`);
-      onOpen(
-        site.address,
-        `Zbuduj witrynę „${site.address}” na bazie presetu „${preset.preset}” zestawu Danaco Web Kit ` +
-          `(${preset.sciezka}). Motyw i sekcje dobierz sam do branży — ` +
-          `sprawdź site_kit_catalog i powiedz, co wybrałeś i dlaczego. ` +
-          `Po zbudowaniu pokaż mi spis podstron i powiedz, co dopisać, żeby treści były moje, ` +
-          `a nie przykładowe.`,
-      );
+      onOpen(site.address, polecenieZPresetu(site.address, preset));
     } catch (failure) {
       setError(errorText(failure));
     } finally {
@@ -224,12 +267,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
     setBusy(true);
     try {
       const site = await sitesApi.create(szablon.nazwa, `Witryna z szablonu ${szablon.nazwa}.`);
-      onOpen(
-        site.address,
-        `Zbuduj stronę „${site.address}” na bazie szablonu „${szablon.id}” z kolekcji ` +
-          `(${szablon.sciezka}), a potem podmień treści na moje: ` +
-          `nazwę, opisy, kontakt i teksty po polsku. Powiedz, czego potrzebujesz ode mnie.`,
-      );
+      onOpen(site.address, polecenieZSzablonu(site.address, szablon));
     } catch (failure) {
       setError(errorText(failure));
     } finally {

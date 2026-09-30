@@ -36,15 +36,15 @@ describe("moduł Strony bez żadnej strony", () => {
     render(<SiteList onOpen={() => undefined} />);
     expect(await screen.findByText("Kancelaria prawna")).toBeTruthy();
     expect(screen.getByText("Restauracja i gastronomia")).toBeTruthy();
-    // Nazwa techniczna zostaje widoczna — to ona idzie do agenta.
-    expect(screen.getByText("law-firm")).toBeTruthy();
+    // Identyfikator techniczny („law-firm”) idzie do agenta w ukrytym nagłówku – klient go nie widzi.
+    expect(screen.queryByText("law-firm")).toBeNull();
   });
 
   it("obok presetów pokazuje gotowe witryny z kolekcji, z licencją przy każdej", async () => {
     const { SiteList } = await import("../modules/strony/SiteList");
     render(<SiteList onOpen={() => undefined} />);
     expect(await screen.findByText("Astro Blog")).toBeTruthy();
-    expect(screen.getByText("8 podstron · MIT")).toBeTruthy();
+    expect(screen.getByText("Blog · 8 podstron · MIT")).toBeTruthy();
   });
 
   it("nie pokazuje sekcji układów, gdy zestawu nie ma na serwerze", async () => {
@@ -54,6 +54,50 @@ describe("moduł Strony bez żadnej strony", () => {
     await waitFor(() => expect(listaStron).toHaveBeenCalled());
     expect(screen.queryByText("Albo zacznij od gotowego układu")).toBeNull();
     expect(screen.queryByText("Gotowe witryny z kolekcji")).toBeNull();
+  });
+});
+
+describe("polecenia z presetów i szablonów stron", () => {
+  it("polecenie z presetu nie wymienia narzędzi agenta, a identyfikator jest w ukrytym nagłówku", async () => {
+    const { polecenieZPresetu } = await import("../modules/strony/SiteList");
+    const { sitePrefix, stripSitePrefix } = await import("../modules/_tworczy/logic");
+    const polecenie = polecenieZPresetu("kancelaria-nowak", {
+      preset: "law-firm",
+      nazwa: "Kancelaria prawna",
+      opis: "",
+      sciezka: "/srv/kit/presets/law-firm",
+    });
+
+    expect(polecenie).not.toMatch(/site_|run_program|kit_catalog/);
+    const widoczne = stripSitePrefix(sitePrefix("kancelaria-nowak") + polecenie);
+    expect(widoczne).toContain("Kancelaria prawna");
+    expect(widoczne).not.toContain("law-firm");
+    expect(widoczne).not.toContain("/srv/");
+    expect(polecenie).toContain("[Wzorzec: law-firm | /srv/kit/presets/law-firm]");
+  });
+
+  it("polecenie z szablonu też chowa identyfikator i katalog przed klientem", async () => {
+    const { polecenieZSzablonu } = await import("../modules/strony/SiteList");
+    const { sitePrefix, stripSitePrefix } = await import("../modules/_tworczy/logic");
+    const polecenie = polecenieZSzablonu("blog-ani", {
+      id: "astro-blog",
+      nazwa: "Astro Blog",
+      charakter: ["blog"],
+      podstrony: 8,
+      licencja: "MIT",
+      sciezka: "/srv/kolekcja/szablony/astro-blog",
+    });
+
+    const widoczne = stripSitePrefix(sitePrefix("blog-ani") + polecenie);
+    expect(widoczne).toContain("Astro Blog");
+    expect(widoczne).not.toMatch(/astro-blog|\/srv\//);
+  });
+
+  it("podpis szablonu ma rodzaj po polsku", async () => {
+    const { opisSzablonu } = await import("../modules/strony/SiteList");
+    expect(opisSzablonu({ id: "x", nazwa: "X", charakter: ["motyw", "portfolio"], podstrony: 0, licencja: "", sciezka: "" })).toBe(
+      "Portfolio · licencja w opisie",
+    );
   });
 });
 
