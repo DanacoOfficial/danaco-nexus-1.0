@@ -1,0 +1,201 @@
+# Nexus One — full local stack. Run from nexus-infra/compose:
+#   ./gen-dev-env.sh        # once: development secrets into .env (never committed)
+#   docker compose up -d --build
+# Images are built with the workspace root as context (see /.dockerignore).
+name: nexus
+
+x-service-env: &service-env
+  NODE_ENV: production
+  NEXUS_REGION: eu-central-1
+  LOG_LEVEL: info
+  VALKEY_URL: redis://valkey:6379
+  NEXUS_KEK: ${NEXUS_KEK:?run gen-dev-env.sh}
+  PORTAL_ORIGIN: http://localhost:8443
+  ACCOUNT_ISSUER: http://account-api:8080
+  ACCOUNT_JWKS_URL: http://account-api:8080/.well-known/jwks.json
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run gen-dev-env.sh}
+      POSTGRES_DB: nexus
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/10-databases.sql:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'nexus']
+      interval: 5s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    healthcheck:
+      test: ['CMD', 'valkey-cli', 'ping']
+      interval: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: nexus
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:?run gen-dev-env.sh}
+    volumes:
+      - minio:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      retries: 20
+
+  minio-bucket:
+    image: minio/mc:latest
+    depends_on:
+      minio: { condition: service_healthy }
+    entrypoint: >-
+      sh -c "mc alias set local http://minio:9000 nexus $$MINIO_PASSWORD &&
+             mc mb --ignore-existing local/nexus-cloud"
+    environment:
+      MINIO_PASSWORD: ${MINIO_PASSWORD}
+
+  clamav:
+    image: clamav/clamav:stable
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 30s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:0.12.3
+    volumes:
+      - ollama:/root/.ollama
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '127.0.0.1:8025:8025'
+
+  # Migrations run once before each API (services never migrate on start); the migrate services
+  # also build the images the APIs reuse.
+  account-migrate:
+    build: { context: ../.., dockerfile: nexus-account/apps/api/Dockerfile }
+    image: nexus-account-api:dev
+    command: ['node', 'dist/database/migrate-main.js']
+    environment:
+      DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/account
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  cloud-migrate:
+    build: { context: ../.., dockerfile: nexus-cloud/apps/api/Dockerfile }
+    image: nexus-cloud-api:dev
+    command: ['node', 'dist/database/migrate-main.js']
+    environment:
+      DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/cloud
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  assistant-migrate:
+    build: { context: ../.., dockerfile: nexus-copilot/apps/api/Dockerfile }
+    image: nexus-assistant-api:dev
+    command: ['node', 'dist/database/migrate-main.js']
+    environment:
+      DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/assistant
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  account-api:
+    image: nexus-account-api:dev
+    environment:
+      <<: *service-env
+      PORT: '8080'
+      PUBLIC_ORIGIN: http://account-api:8080
+      DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/account
+      CSRF_SECRET: ${CSRF_SECRET:?run gen-dev-env.sh}
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: Nexus One <no-reply@nexus.local>
+      WEBAUTHN_RP_ID: localhost
+      WEBAUTHN_ORIGINS: http://localhost:8443
+      CLOUD_INTERNAL_URL: http://cloud-api:8080
+      CLOUD_PUBLIC_URL: http://localhost:8443/cloud
+      ASSISTANT_INTERNAL_URL: http://assistant-api:8080
+    depends_on:
+      account-migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+    ports:
+      - '127.0.0.1:47300:8080'
+
+  account-sync:
+    image: nexus-account-api:dev
+    command: ['node', 'dist/sync-main.js']
+    environment:
+      <<: *service-env
+      PORT: '8080'
+      SYNC_PORT: '8081'
+      PUBLIC_ORIGIN: http://account-api:8080
+      DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/account
+      CSRF_SECRET: ${CSRF_SECRET}
+      SMTP_URL: smtp://mailpit:1025
+      MAIL_FROM: Nexus One <no-reply@nexus.local>
+      WEBAUTHN_RP_ID: localhost
+      CLOUD_INTERNAL_URL: http://cloud-api:8080
+    depends_on:
+      account-api: { condition: service_started }
+    ports:
+      - '127.0.0.1:47301:8081'
+
+  cloud-api:
+    image: nexus-cloud-api:dev
+    environment:
+      <<: *service-env
+      PORT: '8080'
+      PUBLIC_ORIGIN: http://cloud-api:8080
+      DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/cloud
+      S3_ENDPOINT: http://minio:9000
+      S3_BUCKET: nexus-cloud
+      S3_ACCESS_KEY_ID: nexus
+      S3_SECRET_ACCESS_KEY: ${MINIO_PASSWORD}
+      S3_FORCE_PATH_STYLE: 'true'
+      CLAMAV_HOST: clamav
+    depends_on:
+      cloud-migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+      minio-bucket: { condition: service_completed_successfully }
+    ports:
+      - '127.0.0.1:47302:8080'
+
+  assistant-api:
+    image: nexus-assistant-api:dev
+    environment:
+      <<: *service-env
+      PORT: '8080'
+      PUBLIC_ORIGIN: http://assistant-api:8080
+      DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/assistant
+      OLLAMA_URL: http://ollama:11434
+      ASSISTANT_SERVER_MODELS: ollama:qwen2.5:0.5b
+    depends_on:
+      assistant-migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+    ports:
+      - '127.0.0.1:47303:8080'
+
+  update-server:
+    build: { context: ../update-server }
+    image: nexus-update-server:dev
+    environment:
+      CUP_KEYS: 1=/keys/cup-1.pem
+      RELEASES_FILE: /keys/releases.json
+      INTAKE_DIR: /intake
+      SERVER_NAME: local
+    volumes:
+      - ../update-server/dev-keys:/keys:ro
+      - intake:/intake
+    ports:
+      - '127.0.0.1:47304:8080'
+
+volumes:
+  postgres:
+  minio:
+  ollama:
+  intake:
