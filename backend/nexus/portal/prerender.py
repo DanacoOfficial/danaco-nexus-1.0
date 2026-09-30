@@ -15,7 +15,7 @@ po wydaniu z inną powłoką jest pomijany, a najbliższy prerender czyści go i
 Środowisko prerenderu (Node, ``dist-ssr``, ``node_modules``) leży obok źródeł wydania
 (``zrodla/frontend``) albo w drzewie roboczym (``frontend``); korzeń wynika z ``static_dir``.
 Bez któregoś elementu prerender
-jest pomijany z ostrzeżeniem w dzienniku — publikacja materiału nigdy się przez to nie psuje.
+jest pomijany z ostrzeżeniem w dzienniku – publikacja materiału nigdy się przez to nie psuje.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ logger = logging.getLogger(__name__)
 
 KATALOG = "prerender"
 PLIK_ODCISKU = ".odcisk-powloki"
-#: Node z programów serwera — usługa nie ma go w ``PATH``.
+#: Node z programów serwera – usługa nie ma go w ``PATH``.
 NODE_SERWERA = Path("/danaco/programy/kod/node/bin/node")
 #: Ile trwa prerender całej mapy witryny (kilkadziesiąt adresów), a ile jednego adresu.
 LIMIT_CALOSCI_S = 600.0
@@ -67,7 +67,7 @@ SEKCJA_RODZAJU = {"blog": "blog", "wiedza": "wiedza", "dokumentacja": "dokumenta
 
 @dataclass(frozen=True, slots=True)
 class WynikPrerenderu:
-    """Wynik jednego uruchomienia: ``pominiety`` — brakowało środowiska albo nie było czego robić."""
+    """Wynik jednego uruchomienia: ``pominiety`` – brakowało środowiska albo nie było czego robić."""
 
     ok: bool
     pominiety: bool
@@ -80,7 +80,7 @@ def adres_tresci(rodzaj: str, slug: str) -> str:
     return f"/portal/{SEKCJA_RODZAJU.get(rodzaj, rodzaj)}/{slug}"
 
 
-#: Strony z listą pozycji danego rodzaju (odnośniki do wpisów) — po publikacji, wycofaniu
+#: Strony z listą pozycji danego rodzaju (odnośniki do wpisów) – po publikacji, wycofaniu
 #: albo usunięciu pozycji ich prerender też jest nieaktualny.
 LISTY_RODZAJU: dict[str, tuple[str, ...]] = {
     "blog": ("/portal", "/portal/blog"),
@@ -293,7 +293,7 @@ def _liczba(podsumowanie: str, slowo: str) -> int:
 def baza_instancji(server: tuple[str, int] | None = None) -> str | None:
     """Adres instancji, z której skrypt czyta dane: ``NEXUS_PRERENDER_BAZA`` albo adres serwera żądania.
 
-    Adres z żądania (``scope["server"]``) przyjmowany tylko dla pętli zwrotnej — za serwerem
+    Adres z żądania (``scope["server"]``) przyjmowany tylko dla pętli zwrotnej – za serwerem
     testowym albo pod inną nazwą nie ma instancji, z którą skrypt mógłby rozmawiać.
     """
     jawna = os.environ.get(ZMIENNA_BAZY, "").strip().rstrip("/")

@@ -375,7 +375,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return RedirectResponse(f"{kanoniczny}?{zapytanie}" if zapytanie else kanoniczny, status_code=301)
 
         def _prerender_adresu(adres: str, request: Request, ustawienia: Settings) -> Path | None:
-            """Plik prerenderu dla gościa i robota (``None`` — podaj zwykłą powłokę).
+            """Plik prerenderu dla gościa i robota (``None`` – podaj zwykłą powłokę).
 
             Prerender dostają adresy bez parametrów ``znaczniki.PARAMETRY_POWLOKI`` i spoza hosta
             aplikacji. Pierwszeństwo ma katalog danych (prerender po publikacji materiału,
@@ -395,7 +395,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         async def _strona_spa(
             plik: Path, sciezka: str, request: Request, ustawienia: Settings
         ) -> Response:
-            """``index.html`` albo prerender adresu ze znacznikami — także dla robotów bez JavaScriptu.
+            """``index.html`` albo prerender adresu ze znacznikami – także dla robotów bez JavaScriptu.
 
             Prerender (``<static>/prerender/<ścieżka>/index.html``) niesie treść strony w ``#root``;
             znaczniki z bazy zastępują w nim te z budowy, więc dokument ma po jednym tytule,

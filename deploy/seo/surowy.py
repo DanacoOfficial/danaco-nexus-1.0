@@ -11,8 +11,8 @@ zwykłym GET (bez JavaScriptu, bez ciasteczek, bez przekierowań) i sprawdza:
 * JSON-LD strony (poprawny JSON i węzeł strony poza wydawcą, witryną i aplikacją),
 * dokładnie jeden ``<title>``, jeden adres kanoniczny i jeden węzeł ``Organization``.
 
-Wynik to tabela i suma ``N/M``. Kod wyjścia: 0 — wszystkie adresy przechodzą, 1 — któryś
-zawodzi, 2 — mapa witryny niedostępna. Skrypt wysyła wyłącznie żądania GET.
+Wynik to tabela i suma ``N/M``. Kod wyjścia: 0 – wszystkie adresy przechodzą, 1 – któryś
+zawodzi, 2 – mapa witryny niedostępna. Skrypt wysyła wyłącznie żądania GET.
 
     python3 deploy/seo/surowy.py http://127.0.0.1:8930
     python3 deploy/seo/surowy.py https://danaco-nexus.pl --basic-auth-plik ~/.sekrety/przedsionek-basic-auth
@@ -244,7 +244,7 @@ def naglowek_basic(plik: Path) -> str:
 
 
 def pobierz(url: str, autoryzacja: str | None = None) -> tuple[int, str]:
-    """Zwykły GET: kod odpowiedzi i treść (przy błędzie HTTP — kod i treść błędu)."""
+    """Zwykły GET: kod odpowiedzi i treść (przy błędzie HTTP – kod i treść błędu)."""
     zadanie = urllib.request.Request(
         url, method="GET", headers={"User-Agent": AGENT, "Accept": "text/html,*/*"}
     )

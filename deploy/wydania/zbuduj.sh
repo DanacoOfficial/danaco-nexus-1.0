@@ -341,7 +341,7 @@ powiedz "--- budowa interfejsu ---"
 # z wypełnionym #root, znacznikami głowy i danymi początkowymi; serwer podaje ten plik zamiast pustej
 # powłoki (`_strona_spa`), a przeglądarka hydratuje go bez migotania. Dane (cennik, treści portalu,
 # mapa witryny) skrypt czyta z działającej instancji: PRERENDER_BAZA, domyślnie produkcja
-# na 127.0.0.1:8930. Liczy się wynik: liczba plików równa liczbie adresów mapy i zero błędów —
+# na 127.0.0.1:8930. Liczy się wynik: liczba plików równa liczbie adresów mapy i zero błędów –
 # inaczej bramka staje. Wydanie zabiera `dist/prerender` razem z `dist` (rsync niżej). Bez skryptu
 # prerenderu albo z NEXUS_WYDANIE_PRERENDER=0 krok jest pominięty z komunikatem.
 if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 0 ]; then
@@ -369,7 +369,7 @@ if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 
   fi
   powiedz "prerender: $PRERENDER_PLIKI stron z $PRERENDER_ADRESY adresów mapy witryny, 0 błędów"
   # Teksty stron po prerenderze (karta 6.7): LanguageTool sprawdza to, co zobaczy czytelnik i robot.
-  # Kod 0 — czysto; 1 — błędy językowe na ekranie, bramka staje; 2 — usługa niedostępna: ostrzeżenie
+  # Kod 0 – czysto; 1 – błędy językowe na ekranie, bramka staje; 2 – usługa niedostępna: ostrzeżenie
   # na ekranie i dalej (awaria pomocniczej usługi nie blokuje wydania), chyba że
   # NEXUS_WYDANIE_LANGUAGETOOL=wymagany. Tylko w bramce (z --bez-bramki pominięte).
   if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
@@ -386,7 +386,7 @@ if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 
             powiedz "PRZERWANE: usługa LanguageTool niedostępna, a NEXUS_WYDANIE_LANGUAGETOOL=wymagany"
             exit 1
           fi
-          powiedz "UWAGA: LanguageTool niedostępny (danaco-nexus-languagetool, 127.0.0.1:8010) — język witryny nie sprawdzony"
+          powiedz "UWAGA: LanguageTool niedostępny (danaco-nexus-languagetool, 127.0.0.1:8010) – język witryny nie sprawdzony"
           ;;
         *)
           powiedz "PRZERWANE: LanguageTool znalazł błędy w tekstach witryny (kod $KOD_JEZYKA)"
