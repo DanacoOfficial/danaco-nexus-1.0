@@ -22,6 +22,8 @@
 | Asystent | „Copilot” w czytniku → streszczenie / szkic / wydarzenie → akcja po potwierdzeniu | E2E F12 (z próbą prompt injection) |
 | Administracja | portal → organizacja → domeny, użytkownicy, role, audyt; odmowy widoczne w audycie | E2E F13 |
 | Mobile | logowanie PKCE → skrzynka → czytnik → wysyłka | Maestro na emulatorze |
+| Bezpieczeństwo konta | Account Center → „Bezpieczeństwo”: aplikacja uwierzytelniająca, kody zapasowe, wylogowanie urządzeń | E2E F16 (`final.spec.ts`) |
+| Inny program pocztowy | webmail → „Hasła aplikacji” → hasło pokazane raz → IMAP/SMTP w programie | E2E `app-passwords.spec.ts` |
 
 ## Układ webmaila
 
