@@ -2,8 +2,6 @@
 // „Kto tworzy Nexusa” i teksty reklamowe „Czym to się różni” (decyzje 2.13 i rozdz. 12).
 
 import { cleanup, render } from "@testing-library/react";
-import { existsSync, statSync } from "node:fs";
-import { resolve } from "node:path";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { SekcjaKroki, SekcjaRoznice, SekcjaZaufanie } from "../landing/sekcje";
@@ -11,7 +9,8 @@ import { PRZED_I_PO, PRZYKLADY_DO_POBRANIA, ROZNICE } from "../landing/tresc";
 
 afterEach(cleanup);
 
-const PUBLIC = resolve(__dirname, "../../public");
+// Lista plików w public/przyklady (rozmiar pilnuje backend/tests/test_materialy_przyklady.py).
+const PLIKI = new Set(Object.keys(import.meta.glob("../../public/przyklady/*")).map((sciezka) => sciezka.split("/").pop()));
 
 describe("„Jak to działa” – przed i po", () => {
   it("pokazuje dwa obrazy z loading=lazy, wymiarami i opisem", () => {
@@ -60,12 +59,9 @@ describe("„Zaufanie” – pliki do pobrania", () => {
     expect(PRZYKLADY_DO_POBRANIA.map((p) => p.format)).toEqual(["PDF", "XLSX", "DOCX"]);
   });
 
-  it("każdy plik istnieje w public/przyklady i mieści się w 300 kB", () => {
-    for (const { adres } of PRZYKLADY_DO_POBRANIA) {
-      const sciezka = resolve(PUBLIC, adres.replace(/^\//, ""));
-      expect(existsSync(sciezka), adres).toBe(true);
-      expect(statSync(sciezka).size, adres).toBeLessThanOrEqual(300_000);
-    }
+  it("każdy plik do pobrania istnieje w public/przyklady", () => {
+    for (const { adres } of PRZYKLADY_DO_POBRANIA) expect(PLIKI.has(adres.split("/").pop()), adres).toBe(true);
+    for (const obraz of [PRZED_I_PO.przed, PRZED_I_PO.po]) expect(PLIKI.has(obraz.src.split("/").pop()), obraz.src).toBe(true);
   });
 
   it("nie zawiera opinii ani cytatów klientów", () => {

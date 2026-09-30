@@ -32,9 +32,9 @@ export const GRUPY_FUNKCJI: GrupaFunkcji[] = [
     zlecenie: "Wyprostuj skan i wypisz kwotę z terminem.",
     wynik: "PDF · DOCX",
     karty: [
-      "Krzywe zdjęcie faktury. Czysty PDF.",
-      "Pismo do ubezpieczyciela.",
-      "Instrukcja po niemiecku. Czytasz po polsku.",
+      "Krzywe zdjęcie faktury. Czysty PDF",
+      "Pismo do ubezpieczyciela",
+      "Instrukcja po niemiecku. Czytasz po polsku",
     ],
   },
   {
@@ -45,9 +45,9 @@ export const GRUPY_FUNKCJI: GrupaFunkcji[] = [
     zlecenie: "Popraw zdjęcia z wakacji i spakuj je dla rodziny.",
     wynik: "ZIP · GIF · film",
     karty: [
-      "312 zdjęć z wakacji. Jedno polecenie.",
-      "Tło wycięte, obiekt starty z kadru.",
-      "Filmik ze zdjęć z wakacji.",
+      "312 zdjęć z wakacji. Jedno polecenie",
+      "Tło wycięte, obiekt starty z kadru",
+      "Filmik ze zdjęć z wakacji",
     ],
   },
   {
@@ -57,7 +57,7 @@ export const GRUPY_FUNKCJI: GrupaFunkcji[] = [
     komunikat: "Logo, ulotka i strona klubu powstają w rozmowie: projekt do druku, strona pod adresem /s/nazwa-strony/.",
     zlecenie: "Zaprojektuj ulotkę dla klubu.",
     wynik: "PNG · SVG · PDF",
-    karty: ["Logo, ulotka i plakat do druku.", "Strona dla klubu. Adres jeszcze tego dnia."],
+    karty: ["Logo, ulotka i plakat do druku", "Strona dla klubu. Adres jeszcze tego dnia"],
   },
   {
     id: "glos",
@@ -66,7 +66,7 @@ export const GRUPY_FUNKCJI: GrupaFunkcji[] = [
     komunikat: "Nexus słucha po polsku, czyta odpowiedź na głos i z godziny nagrania robi jedną stronę notatek.",
     zlecenie: "Spisz nagranie ze spotkania i wypisz zadania.",
     wynik: "notatki · lista zadań",
-    karty: ["Bajka na dobranoc, czytana na głos.", "Godzina nagrania. Jedna strona notatek."],
+    karty: ["Bajka na dobranoc, czytana na głos", "Godzina nagrania. Jedna strona notatek"],
   },
   {
     id: "wiedza",
@@ -76,10 +76,10 @@ export const GRUPY_FUNKCJI: GrupaFunkcji[] = [
     zlecenie: "Zbadaj temat i oddaj raport z przypisami.",
     wynik: "raport · PDF · arkusz",
     karty: [
-      "Pytasz własnymi słowami.",
-      "Temat zbadany. Każde zdanie ze źródłem.",
-      "Kolacja z tego, co w lodówce.",
-      "Sobota w Kazimierzu.",
+      "Pytasz własnymi słowami",
+      "Temat zbadany. Każde zdanie ze źródłem",
+      "Kolacja z tego, co w lodówce",
+      "Sobota w Kazimierzu",
     ],
   },
   {
@@ -90,9 +90,9 @@ export const GRUPY_FUNKCJI: GrupaFunkcji[] = [
     zlecenie: "Odpisz klientowi i wpisz termin do kalendarza.",
     wynik: "szkic odpowiedzi · termin",
     karty: [
-      "Skrzynka odpisana. Termin w kalendarzu.",
-      "Pliki pod tym samym dachem.",
-      "Sięga do Twojego komputera.",
+      "Skrzynka odpisana. Termin w kalendarzu",
+      "Pliki pod tym samym dachem",
+      "Sięga do Twojego komputera",
     ],
   },
 ];

@@ -28,7 +28,7 @@ const NAZWY_NARZEDZI = new Map(
 
 /**
  * Dawne identyfikatory narzędzi, które przeszły do programów serwera (`run_program`) i nie mają
- * już własnej pozycji w rejestrze — wskazują pozycję katalogu albo podają nazwę wprost.
+ * już własnej pozycji w rejestrze – wskazują pozycję katalogu albo podają nazwę wprost.
  */
 const DAWNE_NARZEDZIA: Record<string, string> = {
   enhance_document_scan: "program-ocr",
@@ -57,7 +57,7 @@ export function nazwyNarzedzi(opis: string): string {
   const nazwy = opis.split(" · ").map((czesc) => {
     const id = DAWNE_NARZEDZIA[czesc.trim()] ?? czesc.trim();
     const nazwa = NAZWY_NARZEDZI.get(id) ?? id;
-    // Opis spoza rejestru bywa zapisany małą literą („czytanie odpowiedzi na głos”) — na karcie stoi jak nazwa.
+    // Opis spoza rejestru bywa zapisany małą literą („czytanie odpowiedzi na głos”) – na karcie stoi jak nazwa.
     return nazwa.charAt(0).toLocaleUpperCase("pl") + nazwa.slice(1);
   });
   return [...new Set(nazwy)].join(" · ");
@@ -102,11 +102,11 @@ export function Naglowek({
   srodek?: boolean;
 }) {
   return (
-    // Nagłówek zajmuje całe pasmo — od lewej krawędzi logo do prawej krawędzi przycisku
+    // Nagłówek zajmuje całe pasmo – od lewej krawędzi logo do prawej krawędzi przycisku
     // instalacji. Wąska kolumna tekstu łamałaby opis sekcji w pięć, sześć wierszy pośrodku
     // pustej szerokości; w całym paśmie mieści się w dwóch, trzech. Wejście nagłówka to czysty
     // CSS (`.naglowek-sekcji`), który bez JS
-    // kończy na stanie widocznym — nagłówek i opis czyta wyszukiwarka.
+    // kończy na stanie widocznym – nagłówek i opis czyta wyszukiwarka.
     <div className={`naglowek-sekcji w-full ${srodek ? "text-center" : ""}`}>
       <p
         className={`inline-flex items-center gap-3 text-xs font-semibold tracking-[0.08em] text-accent uppercase ${srodek ? "justify-center" : ""}`}
@@ -166,7 +166,7 @@ function PrzedIPo() {
   );
 }
 
-/** „Jedno zdanie. Cztery kroki.” — droga od wyblakłej odbitki do kartki do druku. */
+/** „Jedno zdanie. Cztery kroki.” – droga od wyblakłej odbitki do kartki do druku. */
 export function SekcjaKroki() {
   const [element, widoczne] = useWidocznosc<HTMLOListElement>();
   const tloSekcji = useTlo("cieply-swit", 0.7);
@@ -214,7 +214,7 @@ export function SekcjaKroki() {
   );
 }
 
-/** Barwy kart różnic — tokeny marki, po jednej na kartę. */
+/** Barwy kart różnic – tokeny marki, po jednej na kartę. */
 const AKCENTY_ROZNIC = [
   "var(--color-brand-iris)",
   "var(--color-brand-sky)",
@@ -222,7 +222,7 @@ const AKCENTY_ROZNIC = [
   "var(--color-brand-rose)",
 ];
 
-/** „Czym to się różni” — odpowiedź na pytanie o przewagę nad zwykłym czatem z modelem. */
+/** „Czym to się różni” – odpowiedź na pytanie o przewagę nad zwykłym czatem z modelem. */
 export function SekcjaRoznice() {
   const [element, widoczne] = useWidocznosc<HTMLUListElement>();
   return (
@@ -302,7 +302,7 @@ function Nagranie({ zrodlo, opis }: { zrodlo: string; opis: string }) {
   );
 }
 
-/** „Tak to wygląda w ruchu” — nagrania zachowań interfejsu z pakietu motion. */
+/** „Tak to wygląda w ruchu” – nagrania zachowań interfejsu z pakietu motion. */
 export function SekcjaRuch() {
   const [siatka, widoczne] = useWidocznosc<HTMLDivElement>();
   return (
@@ -348,9 +348,9 @@ export { SekcjaFunkcje } from "./SekcjaFunkcje";
  *
  * Zajawka gra tylko wtedy, gdy kafel jest na ekranie. Sekcja z filmami leży kilkanaście
  * tysięcy pikseli niżej niż początek strony, a dwie sześciosekundowe pętle chodziły od
- * wejścia na stronę — dekodowanie obrazu, którego nikt nie widzi, kosztuje baterię.
+ * wejścia na stronę – dekodowanie obrazu, którego nikt nie widzi, kosztuje baterię.
  */
-/** Podpis w rogu kafla filmu — ten sam tekst wchodzi do nazwy dostępnej przycisku. */
+/** Podpis w rogu kafla filmu – ten sam tekst wchodzi do nazwy dostępnej przycisku. */
 const METRYKA_FILMU = "60 s · lektor PL · napisy PL i EN";
 
 function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => void }) {
@@ -360,7 +360,7 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
   // Strona z prerenderu jest „widoczna” z założenia – źródło czeka na pierwszy pomiar obserwatora.
   const [kafel, bliskoSurowo, zmierzone] = useWidocznosc<HTMLElement>({ margines: "200px" });
   const blisko = bliskoSurowo && zmierzone;
-  // Zajawka w pętli to ruch dłuższy niż pięć sekund — przy ograniczonym ruchu stoi na plakacie.
+  // Zajawka w pętli to ruch dłuższy niż pięć sekund – przy ograniczonym ruchu stoi na plakacie.
   const bezRuchu = useOgraniczonyRuch();
   useOdtwarzajWWidoku(zajawka, [bezRuchu, blisko], bezRuchu);
   return (
@@ -373,10 +373,10 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
           onClick={onOtworz}
           className="group relative block aspect-video w-full cursor-pointer"
           /* Nazwa dostępna musi zawierać widoczny podpis przycisku co do znaku (WCAG 2.5.3
-            „Label in Name”) — inaczej czytnik ekranu czyta jedno, a sterowanie głosem szuka
+            „Label in Name”) – inaczej czytnik ekranu czyta jedno, a sterowanie głosem szuka
             drugiego. Samo ukrycie podpisu `aria-hidden` nie wystarcza: reguła patrzy na to,
             co widać, a nie na to, co dociera do technologii wspomagających. */
-          aria-label={`Odtwórz film „${film.tytul}” — ${METRYKA_FILMU}`}
+          aria-label={`Odtwórz film „${film.tytul}” – ${METRYKA_FILMU}`}
         >
           <video
             ref={zajawka}
@@ -478,7 +478,7 @@ export function SekcjaFilmy() {
   const tloSekcji = useTlo("aurora-mgla", 0.85);
   return (
     <Sekcja id="filmy" className="landing-tlo" style={tloSekcji}>
-      {/* Ziarno filmowe nad sekcją ze statyczną grafiką — tła na żywo mają je w złożeniu.
+      {/* Ziarno filmowe nad sekcją ze statyczną grafiką – tła na żywo mają je w złożeniu.
           Na czas odtwarzania gaśnie: film ma własne ziarno w materiale, a nakładanie
           drugiej warstwy brudzi obraz. */}
       <WarstwaZiarna ukryta={otwarty !== null} />
@@ -500,7 +500,7 @@ export function SekcjaFilmy() {
   );
 }
 
-/** Ikony czterech gwarancji prywatności — kolejność jak w `GWARANCJE`. */
+/** Ikony czterech gwarancji prywatności – kolejność jak w `GWARANCJE`. */
 const IKONY_GWARANCJI = [
   <DocumentIcon key="pliki" size={20} />,
   <GlobeIcon key="serwer-ue" size={20} />,
@@ -511,7 +511,7 @@ const IKONY_GWARANCJI = [
 /** Prywatność – „Do zadania idzie tylko to, co potrzebne”. Schemat drogi danych i cztery gwarancje.
  *
  * Układ: nagłówek z opisem po lewej, schemat po prawej, pod spodem rząd czterech kart
- * gwarancji na całą szerokość pasma — tekst z jednej strony schematu, żeby było wiadomo,
+ * gwarancji na całą szerokość pasma – tekst z jednej strony schematu, żeby było wiadomo,
  * co czytać najpierw.
  */
 export function SekcjaPrywatnosc() {
@@ -636,7 +636,7 @@ export function SekcjaZaufanie() {
           // Kafel stoi od razu, a odsłania się jego treść: `<dl>` dopuszcza wokół pary dt/dd tylko
           // jeden `<div>`, a klasa odsłaniania na tym samym elemencie co `landing-karta` przejmuje
           // przejście i uniesienie pod kursorem szło z opóźnieniem kaskady.
-          // Poświata w Aurorze na górnej krawędzi pod kursorem — jako `::before`, bo w `<dl>`
+          // Poświata w Aurorze na górnej krawędzi pod kursorem – jako `::before`, bo w `<dl>`
           // wewnątrz `<div>` mogą stać wyłącznie dt i dd.
           <div
             key={podpis}
@@ -692,15 +692,15 @@ export function SekcjaZaufanie() {
 import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca, PrzelicznikZakresu } from "./PlanyCennika";
 import { zdanieOPlanieWiekszym } from "./przelicznik";
 
-/** Cennik — ceny i dostępność bierzemy z serwera, nie z treści strony.
+/** Cennik – ceny i dostępność bierzemy z serwera, nie z treści strony.
  *
  * Kwoty i przyciski pochodzą z `GET /api/platnosci/cennik`, żeby strona nie mówiła
  * o niedostępnej sprzedaży, gdy zakup działa; treść strony zostaje przy tym, czego serwer
- * nie zna — dla kogo jest plan i co obejmuje. Gdy sprzedaż jest wyłączona albo serwer nie
+ * nie zna – dla kogo jest plan i co obejmuje. Gdy sprzedaż jest wyłączona albo serwer nie
  * odpowiada, wracamy do treści statycznej.
  *
  * Plan polecany jest większy i podświetlony, a plan Grupa ma pod kartami kalkulator kosztu
- * dla wybranej liczby osób (`landing/PlanyCennika.tsx`) — trzy równe bloki niczego nie podpowiadają.
+ * dla wybranej liczby osób (`landing/PlanyCennika.tsx`) – trzy równe bloki niczego nie podpowiadają.
  */
 export function SekcjaCennik() {
   const [plany, widoczne] = useWidocznosc<HTMLDivElement>();
@@ -710,7 +710,7 @@ export function SekcjaCennik() {
   const zywe = (kod: string) => zServera?.plany.find((pozycja) => pozycja.kod === kod);
   const sprzedaz = Boolean(zServera?.sprzedaz_aktywna);
   const adresPlanu = (plan: { kod: string; nazwa: string; dostepny: boolean }) =>
-    // Gość trafia z wezwania wprost do rejestracji z powrotem do tego planu, zalogowany — do Płatności.
+    // Gość trafia z wezwania wprost do rejestracji z powrotem do tego planu, zalogowany – do Płatności.
     sprzedaz && zywe(plan.kod)?.do_kupienia.miesiac
       ? adresZakupu(plan.kod, "strona-produktu")
       : plan.dostepny
@@ -765,10 +765,10 @@ export function SekcjaCennik() {
   );
 }
 
-/** Początek odpowiedzi — zajawka pod tytułem zamkniętego pytania. Bardzo krótkie pierwsze zdanie
+/** Początek odpowiedzi – zajawka pod tytułem zamkniętego pytania. Bardzo krótkie pierwsze zdanie
  * („Tak.”, „Nie musisz.”) dostaje następne, żeby zajawka coś mówiła. */
 export function zajawka(odpowiedz: string): string {
-  // Koniec zdania to znak [.!?] przed spacją albo końcem tekstu — kropka w adresie
+  // Koniec zdania to znak [.!?] przed spacją albo końcem tekstu – kropka w adresie
   // („danaco-nexus.pl/wyprobuj”) zdania nie kończy.
   const koniec = /[.!?](?=\s|$)/g;
   for (const dopasowanie of odpowiedz.matchAll(koniec)) {
@@ -783,17 +783,17 @@ export function zajawka(odpowiedz: string): string {
  * Wszystkie pytania są w dokumencie od początku (klasa `hidden` tylko je chowa) – dane
  * strukturalne FAQPage opisują wyłącznie pytania obecne w treści strony.
  *
- * Dwadzieścia pozycji jedna pod drugą to sekcja dłuższa niż cała reszta strony razem —
+ * Dwadzieścia pozycji jedna pod drugą to sekcja dłuższa niż cała reszta strony razem –
  * przewijało się przez nią jak przez spis treści, a większość pytań i tak nie dotyczy
  * osoby, która właśnie weszła. Sześć pierwszych odpowiada na to, o co pytają wszyscy.
  */
 const PYTAN_OD_RAZU = 6;
 
-/** Pytania — otwarte jest jedno naraz (`name` na elemencie `details`).
+/** Pytania – otwarte jest jedno naraz (`name` na elemencie `details`).
  *
  * Przycisk „pokaż wszystkie” pod listą wyglądałby jak jeszcze jedna pozycja akordeonu,
  * więc na szerokim ekranie stoi w lewej kolumnie pod wprowadzeniem, jako
- * wyraźny przycisk; na telefonie — pod listą, bo tam kolumny idą jedna pod drugą.
+ * wyraźny przycisk; na telefonie – pod listą, bo tam kolumny idą jedna pod drugą.
  */
 export function SekcjaPytania() {
   const [wszystkie, setWszystkie] = useState(false);
@@ -820,7 +820,7 @@ export function SekcjaPytania() {
           <Naglowek
             nad="Pytania"
             tytul="Najczęstsze pytania."
-            akapit="Krótkie odpowiedzi o plikach, prywatności, cenach i instalacji — opisują to, co Nexus robi dziś, a nie plany na przyszłość. Jeśli czegoś tu brakuje, sprawdź to pod /wyprobuj albo napisz do nas."
+            akapit="Krótkie odpowiedzi o plikach, prywatności, cenach i instalacji – opisują to, co Nexus robi dziś, a nie plany na przyszłość. Jeśli czegoś tu brakuje, sprawdź to pod /wyprobuj albo napisz do nas."
           />
           {przycisk("mt-8 hidden lg:inline-flex")}
           <p className="mt-6 text-sm text-muted">
@@ -844,7 +844,7 @@ export function SekcjaPytania() {
                   <span className="w-7 shrink-0 font-heading text-sm font-semibold text-accent tabular-nums">
                     {String(indeks + 1).padStart(2, "0")}
                   </span>
-                  {/* Pod tytułem pierwsze zdanie odpowiedzi — krótki tytuł nie zostawia pustego pasa do znaku „+”,
+                  {/* Pod tytułem pierwsze zdanie odpowiedzi – krótki tytuł nie zostawia pustego pasa do znaku „+”,
                       a czytający widzi, czego dotyczy odpowiedź, zanim ją otworzy. */}
                   <span className="min-w-0 flex-1">
                     <span className="block">{pytanie}</span>
@@ -871,7 +871,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
     <Sekcja className="landing-tlo">
       {/* Brama do własnej przestrzeni: łuk na żywo zamiast klatki, z klatką pod spodem. */}
       <TloNaZywo nazwa="luk" opcje={{ intensywnosc: 0.8 }} />
-      {/* Panel na całą szerokość paska — krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
+      {/* Panel na całą szerokość paska – krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
       <div className="brama-panel relative isolate my-6 overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:my-12 md:px-12 md:py-28">
         <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">
           Jedno zdanie dzieli Cię od gotowego pliku
@@ -912,7 +912,7 @@ export const SEKCJE_NAWIGACJI = [
   { id: "pytania", etykieta: "Pytania" },
 ];
 
-/** Która sekcja jest teraz czytana — do `aria-current` w nawigacji. */
+/** Która sekcja jest teraz czytana – do `aria-current` w nawigacji. */
 export function useAktywnaSekcja(): string {
   const [aktywna, setAktywna] = useState("");
   const stan = useRef<Record<string, number>>({});
