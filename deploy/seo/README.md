@@ -37,6 +37,71 @@ wczytano do baz przedsionka i produkcji (`materialy-portalu … --opublikuj`).
 | Z8 wynik z GitHuba | konta właściciela | 28.09.2026: adres profilu DanacoGroup na GitHubie = https://danaco-nexus.pl; Google „Refresh Outdated Content” dla github.com/DanacoGroup/danaco-nexus — oczekuje (29.09.2026); Bing Content Removal — do zrobienia; kontrola wyniku „danaco nexus” co tydzień |
 | Z16, Z17 | konta właściciela | instrukcje niżej |
 
+## Prerender stron i kontrola surowego HTML (karta 5.1)
+
+Aplikacja jest jednostronicowa, więc robot bez JavaScriptu widział pustą powłokę. Każdy adres
+z mapy witryny ma teraz plik `<static>/prerender/<ścieżka>/index.html` (dla „/” – `prerender/index.html`)
+z wypełnionym `#root`, znacznikami głowy i danymi początkowymi; przeglądarka hydratuje go
+(`hydrateRoot` w `frontend/src/main.tsx`), a serwer podaje go zamiast `index.html`
+(`_strona_spa` w `backend/nexus/api/app.py`). Znaczniki z bazy (`znaczniki.zastosuj`) zastępują
+w nim te z prerenderu, więc dokument ma po jednym `<title>`, adresie kanonicznym i opisie oraz
+jeden węzeł `Organization`. Powłoka zostaje przy adresie z parametrem `widok`, `source`, `share`,
+`tekst` lub `next`, na hoście `app.` i wszędzie tam, gdzie pliku prerenderu nie ma (bez błędu 500).
+
+Prerender powstaje w dwóch miejscach:
+
+1. **Budowa wydania** (`deploy/wydania/zbuduj.sh`, krok `prerender`): `vite build --ssr` i
+   `npm run prerender` zapisują `frontend/dist/prerender`, które wydanie zabiera razem z `dist`.
+   Dane (cennik, treści portalu, mapę witryny) skrypt czyta z działającej instancji:
+   `PRERENDER_BAZA`, domyślnie produkcja na `http://127.0.0.1:8930`. Bramka staje, gdy plików jest
+   inaczej niż adresów mapy albo są błędy. Zaraz po nim krok `język witryny (LanguageTool)`
+   sprawdza teksty z `frontend/dist/prerender` (`languagetool_witryny.py`, usługa
+   `danaco-nexus-languagetool` na 127.0.0.1:8010): błędy przerywają, niedostępna usługa to
+   ostrzeżenie na ekranie (`NEXUS_WYDANIE_LANGUAGETOOL=wymagany` zmienia je w przerwanie).
+   `NEXUS_WYDANIE_PRERENDER=0` pomija oba kroki.
+2. **Publikacja materiału** (`backend/nexus/portal/prerender.py`): publikacja i zapis opublikowanej
+   pozycji w panelu redaktora uruchamiają w tle prerender tego adresu, a
+   `nexus-cli materialy-portalu … --opublikuj` odświeża całą mapę witryny. Wynik trafia do
+   `<NEXUS_DATA_DIR>/prerender` (katalog wydania jest tylko do odczytu, a usługa ma zapis w danych);
+   serwer czyta go przed `<static>/prerender`, ale tylko gdy powstał z powłoki bieżącego wydania
+   (plik `.odcisk-powloki`) – pliki odwołują się do skryptów z odciskiem w nazwie. Wydanie niesie
+   środowisko skryptu w `zrodla/frontend` (`dist-ssr` i pakiety z `pakiet-prerenderu.mjs`);
+   Node bierze z `NEXUS_NODE`, `PATH` albo `/danaco/programy/kod/node`. Brak któregoś elementu albo
+   błąd skryptu to ostrzeżenie w dzienniku (`<logi>/prerender.log`), nie błąd publikacji. Adres
+   instancji, z której skrypt czyta dane: `NEXUS_PRERENDER_BAZA` (domyślnie `http://127.0.0.1:8930`;
+   dla przedsionka `http://127.0.0.1:8950`); `--bez-prerenderu` pomija odświeżenie.
+
+### Kolejność po wydaniu treści
+
+1. budowa (`zbuduj.sh`: interfejs → prerender → język witryny),
+2. wypchnięcie (`wypchnij.sh przedsionek`, po oględzinach `produkcja`),
+3. wczytanie materiałów: `deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-<rodzaj> --rodzaj <rodzaj> --opublikuj`
+   (dla czterech rodzajów: `dokumentacja` z `tresci-startowe`, `blog`, `wiedza`, `strona` z `tresci-strony`);
+   ostatnie wywołanie odświeża prerender całej mapy witryny, wcześniejsze można wykonać z `--bez-prerenderu`,
+4. kontrola na produkcji: `python3 deploy/seo/surowy.py https://danaco-nexus.pl` – oczekiwane N/N.
+
+Po każdym wydaniu z nową powłoką katalog danych przestaje obowiązywać, a do pierwszej publikacji
+serwer podaje prerender z budowy (dane z instancji, która działała w chwili budowy).
+
+### surowy.py – co widzi robot bez JavaScriptu
+
+`surowy.py <baza>` bierze adresy z `<baza>/sitemap.xml` (liczby nie zakłada), pobiera każdy zwykłym
+GET (bez JavaScriptu, ciasteczek i przekierowań) i sprawdza: kod 200, jeden `<h1>`, co najmniej
+100 słów treści, co najmniej 10 odnośników, JSON-LD strony oraz dokładnie jeden `<title>`, adres
+kanoniczny i węzeł `Organization`. Wypisuje tabelę i wynik `N/M`; kod wyjścia 0 – wszystkie
+przechodzą, 1 – któryś nie, 2 – mapa witryny niedostępna. Przedsionek: `--basic-auth-plik
+~/.sekrety/przedsionek-basic-auth` (plik `login:hasło`, skrypt niczego z niego nie wypisuje).
+Wysyła wyłącznie GET, więc może czytać produkcję. `render_kontrola.py` to osobna kontrola
+z przeglądarką (JavaScript, robots) – `surowy.py` jej nie zastępuje.
+
+### Ryzyko: service worker
+
+`frontend/src/pwa.ts` (`navigateFallback`) podaje powracającym gościom z zainstalowanym service
+workerem precache’owaną pustą powłokę zamiast prerenderu. Robotów to nie dotyczy (nie mają service
+workera), a gość i tak dostaje hydratowaną aplikację, ale pierwszy rysunek powracającego gościa jest
+pusty, dopóki skrypt nie ruszy. Obejście (wykluczenie adresów portalu z `navigateFallback` albo
+`navigateFallbackDenylist`) wymaga zmiany `pwa.ts` i nie jest częścią tej karty.
+
 ## Z11 — agregaty dziennika dostępu
 
 `agregaty_dziennika.py` czyta dziennik Caddy w formacie JSON i zapisuje po jednym pliku na dzień

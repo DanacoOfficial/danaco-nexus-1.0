@@ -337,6 +337,70 @@ fi
 powiedz "--- budowa interfejsu ---"
 ( cd frontend && npm run build ) >>"$DZIENNIK" 2>&1
 
+# Prerender (karta 5.1): każdy adres z mapy witryny dostaje `frontend/dist/prerender/<ścieżka>/index.html`
+# z wypełnionym #root, znacznikami głowy i danymi początkowymi; serwer podaje ten plik zamiast pustej
+# powłoki (`_strona_spa`), a przeglądarka hydratuje go bez migotania. Dane (cennik, treści portalu,
+# mapa witryny) skrypt czyta z działającej instancji: PRERENDER_BAZA, domyślnie produkcja
+# na 127.0.0.1:8930. Liczy się wynik: liczba plików równa liczbie adresów mapy i zero błędów –
+# inaczej bramka staje. Wydanie zabiera `dist/prerender` razem z `dist` (rsync niżej). Bez skryptu
+# prerenderu albo z NEXUS_WYDANIE_PRERENDER=0 krok jest pominięty z komunikatem.
+if [ -f frontend/scripts/prerender.ts ] && [ "${NEXUS_WYDANIE_PRERENDER:-1}" != 0 ]; then
+  powiedz "--- prerender ---"
+  PRERENDER_WYNIK="$(mktemp)"
+  if ! ( cd frontend && rm -rf dist-ssr dist/prerender \
+      && npx vite build --ssr src/entry-server.tsx --outDir dist-ssr \
+      && npm run prerender -- --dist dist --ssr dist-ssr ) >"$PRERENDER_WYNIK" 2>&1; then
+    cat "$PRERENDER_WYNIK" >>"$DZIENNIK"
+    tail -n 12 "$PRERENDER_WYNIK" >&2
+    powiedz "PRZERWANE: prerender nie powstał (instancja z danymi: ${PRERENDER_BAZA:-http://127.0.0.1:8930}; PRERENDER_BAZA wskazuje inną)"
+    rm -f "$PRERENDER_WYNIK"
+    exit 1
+  fi
+  cat "$PRERENDER_WYNIK" >>"$DZIENNIK"
+  PRERENDER_PODSUMOWANIE="$(grep '^prerender: zapisano' "$PRERENDER_WYNIK" | tail -n 1 || true)"
+  rm -f "$PRERENDER_WYNIK"
+  PRERENDER_ADRESY="$(sed -n 's/.*adresów \([0-9][0-9]*\).*/\1/p' <<<"$PRERENDER_PODSUMOWANIE")"
+  PRERENDER_BLEDY="$(sed -n 's/.*błędów \([0-9][0-9]*\).*/\1/p' <<<"$PRERENDER_PODSUMOWANIE")"
+  PRERENDER_PLIKI="$(find frontend/dist/prerender -name index.html 2>/dev/null | wc -l)"
+  if [ -z "$PRERENDER_ADRESY" ] || [ "$PRERENDER_ADRESY" -lt 1 ] || [ "$PRERENDER_BLEDY" != 0 ] \
+      || [ "$PRERENDER_PLIKI" != "$PRERENDER_ADRESY" ]; then
+    powiedz "PRZERWANE: prerender ma ${PRERENDER_PLIKI:-0} plików przy ${PRERENDER_ADRESY:-?} adresach mapy witryny i ${PRERENDER_BLEDY:-?} błędach (oczekiwane: tyle samo plików co adresów i 0 błędów)"
+    exit 1
+  fi
+  powiedz "prerender: $PRERENDER_PLIKI stron z $PRERENDER_ADRESY adresów mapy witryny, 0 błędów"
+  # Teksty stron po prerenderze (karta 6.7): LanguageTool sprawdza to, co zobaczy czytelnik i robot.
+  # Kod 0 – czysto; 1 – błędy językowe na ekranie, bramka staje; 2 – usługa niedostępna: ostrzeżenie
+  # na ekranie i dalej (awaria pomocniczej usługi nie blokuje wydania), chyba że
+  # NEXUS_WYDANIE_LANGUAGETOOL=wymagany. Tylko w bramce (z --bez-bramki pominięte).
+  if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
+    powiedz "--- język witryny (LanguageTool) ---"
+    if [ -f deploy/seo/languagetool_witryny.py ]; then
+      KOD_JEZYKA=0
+      python3 deploy/seo/languagetool_witryny.py --katalog frontend/dist/prerender \
+        --adres "${NEXUS_LANGUAGETOOL_ADRES:-http://127.0.0.1:8010}" \
+        --wyjatki deploy/seo/languagetool_wyjatki.json 2>&1 | tee -a "$DZIENNIK" >&2 || KOD_JEZYKA="${PIPESTATUS[0]}"
+      case "$KOD_JEZYKA" in
+        0) ;;
+        2)
+          if [ "${NEXUS_WYDANIE_LANGUAGETOOL:-}" = wymagany ]; then
+            powiedz "PRZERWANE: usługa LanguageTool niedostępna, a NEXUS_WYDANIE_LANGUAGETOOL=wymagany"
+            exit 1
+          fi
+          powiedz "UWAGA: LanguageTool niedostępny (danaco-nexus-languagetool, 127.0.0.1:8010) – język witryny nie sprawdzony"
+          ;;
+        *)
+          powiedz "PRZERWANE: LanguageTool znalazł błędy w tekstach witryny (kod $KOD_JEZYKA)"
+          exit 1
+          ;;
+      esac
+    else
+      powiedz "--- język witryny: pominięte (brak deploy/seo/languagetool_witryny.py) ---"
+    fi
+  fi
+else
+  powiedz "--- prerender: pominięte (brak skryptu albo NEXUS_WYDANIE_PRERENDER=0) ---"
+fi
+
 # Klienci natywni (Z53): rozszerzenie zawsze, pulpit i Android tylko z certyfikatem i kluczem
 # podpisu (deploy/wydania/klienci.sh) — bez nich krok je pomija z powodem na ekranie, a bramka
 # idzie dalej. Przed kontrolą plików śledzonych i odciskiem źródeł: obie obejmują też budowę
@@ -452,6 +516,12 @@ tar -cf - \
   frontend/public/ladowanie/opcje.js \
   .gitignore .gitleaks.toml \
   | tar -xf - -C "$DOCELOWY.tmp/zrodla"
+# Prerender po publikacji materiału (`nexus.portal.prerender`) działa w wydaniu z `zrodla/frontend`:
+# skrypt, pakiet `dist-ssr` i kilkadziesiąt pakietów npm (jsdom, react, …), bez pełnego node_modules.
+if [ -d frontend/dist-ssr ]; then
+  cp -a frontend/dist-ssr "$DOCELOWY.tmp/zrodla/frontend/dist-ssr"
+  node deploy/seo/pakiet-prerenderu.mjs frontend "$DOCELOWY.tmp/zrodla/frontend/node_modules" >>"$DZIENNIK"
+fi
 mkdir -p "$DOCELOWY.tmp/frontend"
 # Gotowy interfejs waży 645 MB, z czego 589 MB to nagrania (galeria filmów i kampania);
 # właściwy kod strony to 1,4 MB. Nagrania są w każdym wydaniu identyczne, a kopiowane od

@@ -374,12 +374,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             zapytanie = request.url.query
             return RedirectResponse(f"{kanoniczny}?{zapytanie}" if zapytanie else kanoniczny, status_code=301)
 
+        def _prerender_adresu(adres: str, request: Request, ustawienia: Settings) -> Path | None:
+            """Plik prerenderu dla gościa i robota (``None`` – podaj zwykłą powłokę).
+
+            Prerender dostają adresy bez parametrów ``znaczniki.PARAMETRY_POWLOKI`` i spoza hosta
+            aplikacji. Pierwszeństwo ma katalog danych (prerender po publikacji materiału,
+            ``nexus.portal.prerender``), potem ``<static>/prerender`` z budowy wydania.
+            """
+            from nexus.portal import prerender as prerender_portalu
+
+            if any(nazwa in request.query_params for nazwa in znaczniki.PARAMETRY_POWLOKI):
+                return None
+            if host_aplikacji(request.headers.get("host", "")):
+                return None
+            for katalog in prerender_portalu.katalogi_prerenderu(ustawienia, static):
+                if (plik := znaczniki.sciezka_prerenderu(katalog, adres)) is not None:
+                    return plik
+            return None
+
         async def _strona_spa(
             plik: Path, sciezka: str, request: Request, ustawienia: Settings
         ) -> Response:
-            """``index.html`` ze znacznikami adresu — dla robotów, które nie mają JavaScriptu.
+            """``index.html`` albo prerender adresu ze znacznikami – także dla robotów bez JavaScriptu.
 
-            Podmiana dotyczy wyłącznie adresów publicznych. Pozostałe idą bez zmian, więc
+            Prerender (``<static>/prerender/<ścieżka>/index.html``) niesie treść strony w ``#root``;
+            znaczniki z bazy zastępują w nim te z budowy, więc dokument ma po jednym tytule,
+            adresie kanonicznym i opisie. Bez pliku, z parametrami powłoki albo na hoście
+            aplikacji serwer podaje ``index.html``. Pozostałe adresy idą bez zmian, więc
             zachowują żądania warunkowe (304) i nie kosztują ani jednego zapytania do bazy.
             Adres spoza białej listy (``znaczniki.TRASY_APLIKACJI``, portal, pliki) dostaje 404.
             """
@@ -407,6 +428,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 if isinstance(znaleziony, znaczniki.Znaczniki)
                 else not znaczniki.indeksowalna_trasa(adres)
             )
+            if not bez_indeksu and (prerender := _prerender_adresu(adres, request, ustawienia)):
+                plik = prerender
             if not isinstance(znaleziony, znaczniki.Znaczniki) and not na_hoscie_aplikacji:
                 odpowiedz = plik_z_warunkiem(plik, "no-cache", request)
                 if bez_indeksu:
