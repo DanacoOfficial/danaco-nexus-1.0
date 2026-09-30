@@ -30,4 +30,8 @@ Kolumna „Jedyny brakujący krok” to czynność właściciela lub dostawcy.
   iMIP (Mailpit pusty), ani wpisu w kalendarzu, ani `CalendarEventNotification`.
 - Następny krok: dziennik Stalwarta przy zapisie wydarzenia; porównanie z CalDAV (RFC 6638) przez
   port 12443; zgłoszenie https://github.com/stalwartlabs/stalwart/discussions/2700.
+- Dziennik Stalwarta z 2026-09-30 nie zawiera żadnego wpisu iTIP/iMIP/planowania przy zapisie
+  wydarzenia — serwer nie podjął próby wysyłki. Hipoteza: organizator musi odpowiadać jednej
+  z tożsamości uczestnika konta (`ParticipantIdentity/get` w JMAP for Calendars); sprawdzić jej
+  adres i klucz `sendTo` u organizatora.
 - Szczegóły sond: `docs/plan-f8.md`, sekcja „Zaproszenia”.
