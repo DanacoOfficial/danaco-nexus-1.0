@@ -531,7 +531,23 @@ def z_liczba_programow(opis: str, programow: int) -> str:
     na liczbę zapisaną w `LICZBA_PROGRAMOW`. Sama liczba, bez „ponad”: to dokładnie tyle, ile jest
     na serwerze, więc „ponad” byłoby zaniżeniem albo przesadą, zależnie od dnia.
     """
-    return opis.replace("{programow}", str(programow)).replace(PRZYBLIZENIE_W_OPISIE, str(programow))
+    return opis.replace("{programow}", ZNACZNIK_LICZBY).replace(PRZYBLIZENIE_W_OPISIE, ZNACZNIK_LICZBY)
+
+
+#: Miejsce liczby programów w opisie. W pliku katalogu opis z tym znacznikiem staje się szablonem
+#: `${LICZBA_PROGRAMOW}`, więc plik zmienia się przy nowej liczbie tylko w wierszu stałej – hak
+#: `prebuild` bez `--odswiez-programy` nie zmienia pliku śledzonego (bramka wydania, Z45).
+ZNACZNIK_LICZBY = "{LICZBA_PROGRAMOW}"
+
+
+def jako_ts(dane: object) -> str:
+    """Dane katalogu jako literał TypeScript; opisy z liczbą programów – szablony z `${LICZBA_PROGRAMOW}`."""
+    tekst = json.dumps(dane, ensure_ascii=False, indent=2)
+    return re.sub(
+        r'"((?:[^"\\]|\\.)*' + re.escape(ZNACZNIK_LICZBY) + r'(?:[^"\\]|\\.)*)"',
+        lambda m: "`" + m.group(1).replace("`", "\\`").replace(ZNACZNIK_LICZBY, "${LICZBA_PROGRAMOW}") + "`",
+        tekst,
+    )
 
 
 def zapisana_liczba_programow(cel: Path) -> int | None:
@@ -616,11 +632,11 @@ def main() -> int:
         "// które agent wykonuje sam programami serwera (MOZLIWOSCI_PROGRAMOW w skrypcie).\n\n"
         "export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };\n"
         "export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };\n\n"
-        f"export const DZIEDZINY: DziedzinaNarzedzi[] = {json.dumps(dziedziny, ensure_ascii=False, indent=2)};\n\n"
+        f"/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */\n"
+        f"export const LICZBA_PROGRAMOW = {programow};\n\n"
+        f"export const DZIEDZINY: DziedzinaNarzedzi[] = {jako_ts(dziedziny)};\n\n"
         f"/** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */\n"
         f"export const LICZBA_NARZEDZI = {len(opisy) + len(programowe)};\n"
-        f"/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */\n"
-        f"export const LICZBA_PROGRAMOW = {programow};\n"
     )
     cel.parent.mkdir(parents=True, exist_ok=True)
     cel.write_text(tresc, encoding="utf-8")

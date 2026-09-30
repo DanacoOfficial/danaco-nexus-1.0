@@ -5,6 +5,9 @@
 export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };
 export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };
 
+/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */
+export const LICZBA_PROGRAMOW = 1117;
+
 export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "projekt",
@@ -485,7 +488,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "aplikacje",
     "tytul": "Aplikacje i kod",
-    "opis": "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu i 1117 programów serwera do użycia na Twoich plikach.",
+    "opis": `Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu i ${LICZBA_PROGRAMOW} programów serwera do użycia na Twoich plikach.`,
     "narzedzia": [
       {
         "id": "app_templates",
@@ -508,7 +511,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "server_programs",
         "nazwa": "Programy serwera",
-        "opis": "Spis programów serwera — 1117 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.",
+        "opis": `Spis programów serwera — ${LICZBA_PROGRAMOW} pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.`,
         "przyklad": "Jakie programy do nut i muzyki masz na serwerze?"
       },
       {
@@ -520,7 +523,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "run_program",
         "nazwa": "Uruchom program serwera",
-        "opis": "Uruchamia dowolny z 1117 programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW i HDR, filtry obrazu, 3D i CAD, dźwięk, PDF, skład dokumentów i dane.",
+        "opis": `Uruchamia dowolny z ${LICZBA_PROGRAMOW} programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW i HDR, filtry obrazu, 3D i CAD, dźwięk, PDF, skład dokumentów i dane.`,
         "przyklad": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI."
       }
     ]
@@ -566,5 +569,3 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
 
 /** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */
 export const LICZBA_NARZEDZI = 81;
-/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */
-export const LICZBA_PROGRAMOW = 1117;
