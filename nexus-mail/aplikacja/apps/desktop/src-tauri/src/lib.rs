@@ -19,6 +19,9 @@ pub fn run() {
     let configured = std::env::var("NEXUS_MAIL_URL").ok();
     let webmail = webmail_url(configured.as_deref()).expect("NEXUS_MAIL_URL is not a valid URL");
     tauri::Builder::default()
+        // New-mail notifications: the webmail calls the plugin when JMAP push reports mail while
+        // the window is hidden (capability `remote-webmail`).
+        .plugin(tauri_plugin_notification::init())
         .setup(move |app| {
             let home = webmail.clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(webmail.clone()))

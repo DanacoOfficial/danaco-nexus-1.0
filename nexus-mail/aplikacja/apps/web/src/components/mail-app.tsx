@@ -11,6 +11,7 @@ import {
   subscribe,
   WebPushApi,
 } from '@nexus-mail/jmap-client';
+import { desktopNotifier, mailChanged } from '../client/desktop-notifications';
 import { browserPush, enableNotifications, type NotificationsResult } from '../client/notifications';
 import { IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
@@ -70,7 +71,11 @@ export async function suggestAddresses(contacts: Pick<ContactsApi, 'search'>, te
 /** Data types of the calendar and contacts panels, refreshed when another device changes them. */
 const COLLABORATION_TYPES = ['CalendarEvent', 'Calendar', 'ContactCard', 'AddressBook'];
 
-async function connect(accountId: string | undefined, onCollaboration: () => void): Promise<Ready> {
+async function connect(
+  accountId: string | undefined,
+  onCollaboration: () => void,
+  onMail: () => void,
+): Promise<Ready> {
   const client = new JmapClient({
     sessionUrl: `${window.location.origin}/.well-known/jmap`,
     sameOrigin: true,
@@ -93,6 +98,7 @@ async function connect(accountId: string | undefined, onCollaboration: () => voi
       void controller.onStateChange(change);
       const types = Object.values(change.changed).flatMap((states) => Object.keys(states));
       if (types.some((type) => COLLABORATION_TYPES.includes(type))) onCollaboration();
+      if (mailChanged(change.changed)) onMail();
     },
   }).catch(() => null);
   const stop = () => {
@@ -129,9 +135,17 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   useEffect(() => {
     let active: Ready | null = null;
     let cancelled = false;
-    connect(accountId, () => {
-      setRevision((current) => current + 1);
-    })
+    const notify = desktopNotifier(window as never);
+    connect(
+      accountId,
+      () => {
+        setRevision((current) => current + 1);
+      },
+      () => {
+        // The desktop window has no Web Push; a hidden window announces new mail natively.
+        if (notify && document.hidden) notify('Nexus Mail', t.newMailNotification);
+      },
+    )
       .then((connection) => {
         if (cancelled) connection.stop();
         else {
@@ -147,7 +161,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       cancelled = true;
       active?.stop();
     };
-  }, [accountId]);
+  }, [accountId, t.newMailNotification]);
 
   // Subscriptions expire after a week; a user who already allowed notifications renews on each visit.
   useEffect(() => {
