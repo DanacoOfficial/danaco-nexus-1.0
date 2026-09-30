@@ -8,7 +8,7 @@ import { AuditController } from './audit.controller.js';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { SQL_POOL, type SqlPool } from './database/database.js';
 import { ControlPlaneStore } from './database/store.js';
-import { DomainsController } from './domains/domains.controller.js';
+import { DomainsController, MyDomainsController } from './domains/domains.controller.js';
 import { DomainsService } from './domains/domains.service.js';
 import { HealthController } from './health.controller.js';
 import {
@@ -64,6 +64,7 @@ export class AppModule {
         AccountLifecycleController,
         MyMailboxesController,
         MyListsController,
+        MyDomainsController,
         DomainsController,
         MailboxesController,
         MailingListsController,

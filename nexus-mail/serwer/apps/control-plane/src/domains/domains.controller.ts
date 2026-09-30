@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { formatZoneFile, type ZoneRecord } from '@nexus-mail/dns-zone';
 import { z } from 'zod';
 import { Actor, BodySchema, parse } from '../http.js';
-import { ServiceTokenGuard } from '../service-auth.js';
+import { ServiceTokenGuard, Subject, UserTokenGuard } from '../service-auth.js';
 import { DomainsService, type DomainView, type VerificationResult } from './domains.service.js';
 
 const CreateDomainSchema = z.object({
@@ -65,5 +65,52 @@ export class DomainsController {
   @HttpCode(204)
   remove(@Param('name') name: string, @Actor() actor: string): Promise<void> {
     return this.domains.remove(name, actor);
+  }
+}
+
+const SelfDomainSchema = z.object({ name: z.string().min(3).max(253) });
+
+/**
+ * Custom domains of the signed-in person (Account Center, ADR-0022): add a domain, follow the DNS
+ * wizard, verify ownership and remove it.
+ */
+@ApiTags('me')
+@ApiBearerAuth()
+@UseGuards(UserTokenGuard)
+@Controller('v1/me/domains')
+export class MyDomainsController {
+  constructor(private readonly domains: DomainsService) {}
+
+  @Get()
+  list(@Subject() subject: string): Promise<DomainView[]> {
+    return this.domains.listForSelf(subject);
+  }
+
+  @Post()
+  @BodySchema(SelfDomainSchema)
+  create(@Body() body: unknown, @Subject() subject: string): Promise<DomainView> {
+    return this.domains.createForSelf(parse(SelfDomainSchema, body).name, subject);
+  }
+
+  @Get(':name/dns')
+  async dns(
+    @Param('name') name: string,
+    @Subject() subject: string,
+  ): Promise<{ records: ZoneRecord[]; zoneFile: string }> {
+    const owned = await this.domains.requireOwned(name, subject);
+    const records = await this.domains.records(owned);
+    return { records, zoneFile: formatZoneFile(owned, records) };
+  }
+
+  @Post(':name/verify')
+  @HttpCode(200)
+  async verify(@Param('name') name: string, @Subject() subject: string): Promise<VerificationResult> {
+    return this.domains.verify(await this.domains.requireOwned(name, subject), subject);
+  }
+
+  @Delete(':name')
+  @HttpCode(204)
+  remove(@Param('name') name: string, @Subject() subject: string): Promise<void> {
+    return this.domains.removeForSelf(name, subject);
   }
 }

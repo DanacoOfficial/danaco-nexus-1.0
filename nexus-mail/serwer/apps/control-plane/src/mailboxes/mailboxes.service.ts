@@ -150,6 +150,11 @@ export class MailboxesService {
     return this.get(id);
   }
 
+  /** Domains a person may use themselves: the platform's self-service domains and their own. */
+  private async selfServiceDomains(subject: string): Promise<string[]> {
+    return [...this.config.SELF_SERVICE_DOMAINS, ...(await this.store.domainsOwnedBy(subject))];
+  }
+
   /**
    * A person creating a mailbox for themselves: only in the self-service system domains and up to
    * the per-person limit; the default quota applies.
@@ -160,7 +165,7 @@ export class MailboxesService {
     accountCreatedAt: Date | null,
   ): Promise<MailboxView> {
     const domain = input.domain.trim().toLowerCase();
-    if (!this.config.SELF_SERVICE_DOMAINS.includes(domain)) {
+    if (!(await this.selfServiceDomains(input.ownerSubject)).includes(domain)) {
       throw new DomainProblem(
         403,
         'domain-not-self-service',
@@ -249,10 +254,11 @@ export class MailboxesService {
         limit: this.config.SELF_SERVICE_MAX_ALIASES,
       });
     }
+    const allowed = await this.selfServiceDomains(subject);
     for (const alias of aliases) {
       const separator = alias.lastIndexOf('@');
       const domain = (separator < 0 ? row.domain : alias.slice(separator + 1)).trim().toLowerCase();
-      if (!this.config.SELF_SERVICE_DOMAINS.includes(domain)) {
+      if (!allowed.includes(domain)) {
         throw new DomainProblem(
           403,
           'domain-not-self-service',

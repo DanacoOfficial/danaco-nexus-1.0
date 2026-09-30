@@ -92,4 +92,16 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       CREATE INDEX list_owners_owner ON list_owners (owner_subject);
     `,
   },
+  {
+    // Custom domains people add in Account Center (ADR-0022).
+    id: '0003_domain_owners',
+    sql: `
+      CREATE TABLE domain_owners (
+        domain text PRIMARY KEY,
+        owner_subject text NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now()
+      );
+      CREATE INDEX domain_owners_owner ON domain_owners (owner_subject);
+    `,
+  },
 ];

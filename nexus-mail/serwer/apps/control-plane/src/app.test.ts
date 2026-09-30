@@ -178,7 +178,7 @@ describe('service tokens', () => {
 describe('database', () => {
   it('applies migrations once', async () => {
     const pool = memoryPool();
-    expect(await migrate(pool)).toEqual(['0001_initial', '0002_list_owners']);
+    expect(await migrate(pool)).toEqual(['0001_initial', '0002_list_owners', '0003_domain_owners']);
     expect(await migrate(pool)).toEqual([]);
   });
 

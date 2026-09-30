@@ -1,7 +1,7 @@
 import { generateMailZone } from '@nexus-mail/dns-zone';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createHarness, type Harness } from '../test-support/harness.js';
+import { createHarness, type Harness, userToken } from '../test-support/harness.js';
 import { nextSequence, selectorNames } from './dkim.js';
 
 let h: Harness;
@@ -177,5 +177,53 @@ describe('dkim selectors', () => {
     expect(selectorNames(now, 0)).toEqual({ rsa: 'nm202601r', ed25519: 'nm202601e' });
     expect(nextSequence(now, [])).toBe(0);
     expect(nextSequence(now, [{ selector: 'nm202601r' }, { selector: 'nm202601r-1' }])).toBe(2);
+  });
+});
+
+describe('self-service custom domains (Account Center)', () => {
+  const as = (subject: string) => ({ authorization: `Bearer ${userToken(subject)}` });
+
+  it('adds a domain, shows the DNS wizard, verifies it and allows mailboxes there', async () => {
+    await h.app.close();
+    h = await createHarness({ SELF_SERVICE_MAX_DOMAINS: '1' });
+    const created = await api()
+      .post('/v1/me/domains')
+      .set(as('u-ewa'))
+      .send({ name: 'Nowak.Example' })
+      .expect(201);
+    expect(created.body).toMatchObject({ name: 'nowak.example', kind: 'customer', verified: false });
+    await api().post('/v1/me/domains').set(as('u-ewa')).send({ name: 'druga.example' }).expect(409);
+    await api().post('/v1/me/domains').set(as('u-other')).send({ name: 'example.com' }).expect(409);
+    expect((await api().get('/v1/me/domains').set(as('u-ewa')).expect(200)).body).toMatchObject([
+      { name: 'nowak.example' },
+    ]);
+    expect((await api().get('/v1/me/domains').set(as('u-other')).expect(200)).body).toEqual([]);
+
+    const wizard = await api().get('/v1/me/domains/nowak.example/dns').set(as('u-ewa')).expect(200);
+    expect(wizard.body.zoneFile).toContain('nowak.example');
+    await api().get('/v1/me/domains/nowak.example/dns').set(as('u-other')).expect(404);
+    h.dns.publish((wizard.body.records as ReturnType<typeof generateMailZone>).map((entry) => entry.record));
+    const verified = await api().post('/v1/me/domains/nowak.example/verify').set(as('u-ewa')).expect(200);
+    expect(verified.body).toMatchObject({ ready: true });
+    await api().post('/v1/me/domains/nowak.example/verify').set(as('u-other')).expect(404);
+
+    await api()
+      .post('/v1/me/mailboxes')
+      .set(as('u-ewa'))
+      .send({ localPart: 'ewa', domain: 'nowak.example' })
+      .expect(201);
+    await api()
+      .post('/v1/me/mailboxes')
+      .set(as('u-other'))
+      .send({ localPart: 'intruz', domain: 'nowak.example' })
+      .expect(403);
+
+    await api().delete('/v1/me/domains/nowak.example').set(as('u-other')).expect(404);
+  });
+
+  it('removes a domain without mailboxes', async () => {
+    await api().post('/v1/me/domains').set(as('u-ewa')).send({ name: 'pusta.example' }).expect(201);
+    await api().delete('/v1/me/domains/pusta.example').set(as('u-ewa')).expect(204);
+    expect((await api().get('/v1/me/domains').set(as('u-ewa')).expect(200)).body).toEqual([]);
   });
 });
