@@ -778,7 +778,7 @@ interface PanelModuluProps {
   onWroc: () => void;
 }
 
-/** Strona modułu w panelu okna (dawniej osobny widok /m/<id>). */
+/** Strona modułu jako zawartość panelu okna (adres /m/<id>). */
 function PanelModulu({ idModulu, przyciskZadan, panelBezPolaczenia, openConversation, openModule, openChat, onWroc }: PanelModuluProps) {
   const info = useInfoPanelu();
   const module = findModule(idModulu);

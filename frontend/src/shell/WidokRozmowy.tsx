@@ -118,7 +118,7 @@ const SUGGESTIONS: Podpowiedz[] = [
 export interface UchwytRozmowy {
   /** Identyfikator pokazywanej rozmowy (null – nowa). */
   id: () => string | null;
-  /** Dopisuje tekst do pola wiadomości po dotychczasowej treści (pusta linia odstępu). */
+  /** Dopisuje tekst na końcu pola wiadomości, po pustej linii odstępu. */
   dolacz: (tekst: string) => void;
   /** Zastępuje treść pola wiadomości. */
   ustawTekst: (tekst: string) => void;
