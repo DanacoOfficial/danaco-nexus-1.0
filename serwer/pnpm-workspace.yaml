@@ -4,6 +4,7 @@ packages:
 allowBuilds:
   '@swc/core': true
   '@scarf/scarf': false
+  protobufjs: false
 minimumReleaseAgeExclude:
   - '@swc/core-darwin-arm64@1.16.12'
   - '@swc/core-darwin-x64@1.16.12'
