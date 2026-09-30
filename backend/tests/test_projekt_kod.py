@@ -253,6 +253,31 @@ def test_podglad_podaje_plik_z_csp_sandbox(client: TestClient, settings: Setting
     assert "Cześć" in client.get(f"/api/kod/projekty/{PROJEKT}/podglad/").text
 
 
+def test_podglad_z_narzedziami_inspekcji(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    from nexus.api.modules.strony import NARZEDZIA_PODGLADU
+
+    katalog = z_projektem(client, settings)
+    (katalog / "index.html").write_text("<html><body><h1>Cześć</h1></body></html>", encoding="utf-8")
+    (katalog / "sub").mkdir()
+    (katalog / "sub/index.html").write_text("<p>sub</p>", encoding="utf-8")
+    zwykla = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html")
+    assert NARZEDZIA_PODGLADU not in zwykla.text
+    z_narzedziami = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html", params={"narzedzia": 1})
+    assert z_narzedziami.status_code == 200 and NARZEDZIA_PODGLADU in z_narzedziami.text
+    assert z_narzedziami.headers["content-security-policy"] == SITE_CSP
+    assert z_narzedziami.headers["cache-control"] == "no-store"
+    # przekierowanie katalogu zachowuje parametr narzędzi
+    odp = client.get(
+        f"/api/kod/projekty/{PROJEKT}/podglad/sub", params={"narzedzia": 1}, follow_redirects=False
+    )
+    assert odp.status_code == 308 and odp.headers["location"].endswith("/sub/?narzedzia=1")
+    # adres z podpisem (ramka bez ciasteczek) wstrzykuje tak samo
+    adres = client.get(f"/api/kod/projekty/{PROJEKT}/podglad-adres").json()["adres"]
+    client.cookies.clear()
+    przez_token = client.get(adres + "index.html", params={"narzedzia": 1})
+    assert przez_token.status_code == 200 and NARZEDZIA_PODGLADU in przez_token.text
+
+
 def test_podglad_katalogu_bez_kreski_przekierowuje(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
     (katalog / "sub").mkdir()

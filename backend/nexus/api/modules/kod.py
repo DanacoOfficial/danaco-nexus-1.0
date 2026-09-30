@@ -1383,11 +1383,10 @@ def _wlasciciel_z_tokenu(settings: Settings, name: str, token: str) -> uuid.UUID
     return owner if hmac.compare_digest(podpis, oczekiwany) else None
 
 
-def _odpowiedz_podgladu(root: Path, sciezka: str, przekierowanie: str) -> Response:
+def _odpowiedz_podgladu(root: Path, sciezka: str, przekierowanie: str, narzedzia: bool = False) -> Response:
     """Plik projektu z nagłówkami ``SITE_CSP``; katalog podaje swój ``index.html``.
 
-    Miejsce na parametry wstrzyknięcia narzędzi podglądu (10.1, ``?narzedzia=1``): dopisuje je
-    wołający, a nie ta funkcja.
+    ``narzedzia`` (``?narzedzia=1``) wstrzykuje do HTML skrypt narzędzi inspekcji podglądu WWW.
     """
     try:
         cel = safe_path(root, sciezka)
@@ -1397,11 +1396,12 @@ def _odpowiedz_podgladu(root: Path, sciezka: str, przekierowanie: str) -> Respon
         return _not_found()
     if cel.is_dir():
         if sciezka and not sciezka.endswith("/"):
-            return RedirectResponse(przekierowanie + "/", status_code=status.HTTP_308_PERMANENT_REDIRECT)
+            cel_przekierowania = przekierowanie + "/" + ("?narzedzia=1" if narzedzia else "")
+            return RedirectResponse(cel_przekierowania, status_code=status.HTTP_308_PERMANENT_REDIRECT)
         cel = cel / "index.html"
     if not cel.is_file():
         return _not_found()
-    return _site_response(cel, cache="no-store")
+    return _site_response(cel, cache="no-store", narzedzia=narzedzia)
 
 
 @api.get("/projekty/{name}/podglad-adres")
@@ -1415,16 +1415,18 @@ async def adres_podgladu(
 
 
 @api.get("/projekty/{name}/podglad/{sciezka:path}", include_in_schema=False)
-async def podglad_pliku(name: str, sciezka: str, request: Request) -> Response:
+async def podglad_pliku(name: str, sciezka: str, request: Request, narzedzia: int = 0) -> Response:
     """Plik projektu jako strona w piaskownicy (``SITE_CSP``), dla sesji aplikacji."""
     root = await _project(request, name)
     return await asyncio.to_thread(
-        _odpowiedz_podgladu, root, sciezka, f"/api/kod/projekty/{name}/podglad/{sciezka}"
+        _odpowiedz_podgladu, root, sciezka, f"/api/kod/projekty/{name}/podglad/{sciezka}", narzedzia == 1
     )
 
 
 @publiczny.get("/podglad/{token}/{name}/{sciezka:path}", include_in_schema=False)
-async def podglad_pliku_z_tokenem(token: str, name: str, sciezka: str, request: Request) -> Response:
+async def podglad_pliku_z_tokenem(
+    token: str, name: str, sciezka: str, request: Request, narzedzia: int = 0
+) -> Response:
     """Ten sam podgląd pod adresem z podpisem – dla ramki, która nie niesie ciasteczek."""
     settings = _settings(request)
     owner = _wlasciciel_z_tokenu(settings, name, token)
@@ -1442,7 +1444,7 @@ async def podglad_pliku_z_tokenem(token: str, name: str, sciezka: str, request: 
             headers={"Content-Security-Policy": SITE_CSP},
         )
     return await asyncio.to_thread(
-        _odpowiedz_podgladu, root, sciezka, f"/api/kod/podglad/{token}/{name}/{sciezka}"
+        _odpowiedz_podgladu, root, sciezka, f"/api/kod/podglad/{token}/{name}/{sciezka}", narzedzia == 1
     )
 
 
