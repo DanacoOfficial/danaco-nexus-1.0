@@ -18,6 +18,11 @@ import {
 
 const POLL_MS = 2500;
 
+/** Jeden opis kolejki w całej aplikacji: liczba zadań konta, które czekają na wolne miejsce. */
+export function opisKolejki(liczba: number): string {
+  return `Twoje zadania w kolejce: ${liczba}.`;
+}
+
 function AgentsIcon({ size = 20, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
   return (
     <svg
@@ -272,6 +277,7 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
   };
 
   const running = overview?.active.filter((task) => task.status === "running").length ?? 0;
+  const oczekujace = overview?.active.filter((task) => task.status === "queued").length ?? 0;
   return (
     <div className="mx-auto w-full max-w-4xl space-y-5 px-4 py-6">
       <header className="flex flex-wrap items-end gap-3">
@@ -279,9 +285,8 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
           <h1 className="font-heading text-2xl font-bold tracking-tight">Agenci</h1>
           <p className="text-sm text-muted">
             Twoje specjalizacje i wszystko, co teraz pracuje w tle.
-            {overview &&
-              ` Pracuje ${running} z ${overview.config.concurrency} miejsc` +
-                (overview.config.queued ? `, w kolejce: ${overview.config.queued}.` : ".")}
+            {overview && ` Pracuje ${running} z ${overview.config.concurrency} miejsc.`}
+            {oczekujace > 0 && ` ${opisKolejki(oczekujace)}`}
           </p>
         </div>
       </header>
