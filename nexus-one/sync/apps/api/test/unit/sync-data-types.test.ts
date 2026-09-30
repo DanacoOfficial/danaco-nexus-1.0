@@ -6,6 +6,7 @@ import {
   decodeToken,
   encodeToken,
   rootTag,
+  SENSITIVE_TYPES,
   serverId,
   specificsShape,
 } from '../../src/sync/data-types';
@@ -40,6 +41,17 @@ describe('sync data types', () => {
     expect(rootTag(DataType.NIGORI)).toBe('google_chrome_nigori');
     expect(rootTag(DataType.BOOKMARKS)).toBe('google_chrome_bookmarks');
     expect(serverId(DataType.PASSWORDS, 'tag')).toBe('45873_tag');
+  });
+
+  it('treats passkeys as sensitive and matches the protocol field number', () => {
+    const passkey = toBinary(
+      EntitySpecificsSchema,
+      create(EntitySpecificsSchema, {
+        specificsVariant: { case: 'webauthnCredential', value: {} },
+      }),
+    );
+    expect(specificsShape(passkey).dataType).toBe(DataType.WEBAUTHN_CREDENTIAL);
+    expect(SENSITIVE_TYPES.has(DataType.WEBAUTHN_CREDENTIAL)).toBe(true);
   });
 
   it('treats a password without its variant as not encrypted', () => {
