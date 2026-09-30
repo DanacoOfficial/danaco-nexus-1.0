@@ -4,7 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Redis } from 'ioredis';
 import { sql, type Kysely } from 'kysely';
 import { AppModule, type AppOverrides } from './app.module.js';
-import type { AppConfig } from './config/config.js';
+import { type AppConfig, withFileSecrets } from './config/config.js';
 import { DATABASE, migrateToLatest } from './database/database.js';
 import type { Database } from './database/schema.js';
 import { HealthService } from './health/health.service.js';
@@ -35,7 +35,10 @@ export async function createApp(
   const db = app.get<Kysely<Database>>(DATABASE);
   const valkey = app.get<Redis>(VALKEY);
   await migrateToLatest(db);
-  await app.get(ClientsService).synchronize(loadClientDefinitions(config.OIDC_CLIENTS_FILE, environment));
+  // Client secrets may come from container secret files too (`NAME_FILE`).
+  await app
+    .get(ClientsService)
+    .synchronize(loadClientDefinitions(config.OIDC_CLIENTS_FILE, withFileSecrets(environment)));
   const host = app.get(ProviderHost);
   await host.start();
 

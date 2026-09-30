@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 const booleanFlag = z
@@ -100,8 +101,28 @@ export class ConfigError extends Error {
   }
 }
 
+/** Settings whose value is itself a file path, not a secret held in a file. */
+const PATH_SETTINGS = new Set(['OIDC_CLIENTS_FILE', 'SMTP_CA_FILE']);
+
+/**
+ * Container secrets: `NAME_FILE=/run/secrets/x` supplies `NAME` from that file (one trailing newline
+ * removed) unless `NAME` is set directly. Keeps secrets out of `docker inspect` and process listings.
+ */
+export function withFileSecrets(
+  environment: NodeJS.ProcessEnv,
+  read: (path: string) => string = (path) => readFileSync(path, 'utf8'),
+): NodeJS.ProcessEnv {
+  const resolved: NodeJS.ProcessEnv = { ...environment };
+  for (const [key, path] of Object.entries(environment)) {
+    const name = key.slice(0, -'_FILE'.length);
+    if (!key.endsWith('_FILE') || PATH_SETTINGS.has(key) || !path || resolved[name] !== undefined) continue;
+    resolved[name] = read(path).replace(/\r?\n$/, '');
+  }
+  return resolved;
+}
+
 export function loadConfig(environment: NodeJS.ProcessEnv): AppConfig {
-  const parsed = ConfigSchema.safeParse(environment);
+  const parsed = ConfigSchema.safeParse(withFileSecrets(environment));
   if (!parsed.success) {
     throw new ConfigError(parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`));
   }
