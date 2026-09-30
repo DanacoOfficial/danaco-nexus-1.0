@@ -29,7 +29,12 @@ export type AuditEventType =
   | 'deletion_scheduled'
   | 'deletion_canceled'
   | 'browser_signin'
-  | 'sync_data_cleared';
+  | 'sync_data_cleared'
+  | 'family_invite_created'
+  | 'family_link_created'
+  | 'family_link_accepted'
+  | 'family_link_removed'
+  | 'family_filter_changed';
 
 @Injectable()
 export class AuditService {

@@ -29,6 +29,13 @@
       "when": 1790727741803,
       "tag": "0003_sync_keystore_key",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790757794538,
+      "tag": "0004_family",
+      "breakpoints": true
     }
   ]
 }

@@ -308,6 +308,59 @@ export const authorizationCodes = account.table('authorization_codes', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const familyFilterMode = account.enum('family_filter_mode', ['blocklist', 'allowlist']);
+
+/** Invitations a parent gives a child to link accounts (ADR-0033); single use, short-lived. */
+export const familyInvites = account.table(
+  'family_invites',
+  {
+    codeHash: bytea('code_hash').primaryKey(),
+    parentAccountId: uuid('parent_account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('family_invites_parent_idx').on(t.parentAccountId)],
+);
+
+export const familyLinks = account.table(
+  'family_links',
+  {
+    parentAccountId: uuid('parent_account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    childAccountId: uuid('child_account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.parentAccountId, t.childAccountId] }),
+    index('family_links_child_idx').on(t.childAccountId),
+  ],
+);
+
+/**
+ * Source of truth of a child's content filter (ADR-0033). The browser reads it from preferences
+ * the server writes into the child's sync store, rebuilt from here whenever the store is reset.
+ */
+export const familyFilters = account.table('family_filters', {
+  childAccountId: uuid('child_account_id')
+    .primaryKey()
+    .references(() => accounts.id, { onDelete: 'cascade' }),
+  mode: familyFilterMode('mode').notNull().default('blocklist'),
+  allowedHosts: text('allowed_hosts')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  blockedHosts: text('blocked_hosts')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  ...timestamps,
+});
+
 export const sync = pgSchema('sync');
 
 export const syncStores = sync.table('stores', {
