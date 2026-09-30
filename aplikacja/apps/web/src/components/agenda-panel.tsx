@@ -22,8 +22,11 @@ export interface AgendaPanelProps {
   t: Record<MessageKey, string>;
   api: Pick<CalendarApi, 'calendars' | 'events' | 'save' | 'remove' | 'respond'>;
   timeZone: string;
-  /** The signed-in user's address, to find the invitations waiting for an answer. */
-  me: string;
+  /**
+   * The signed-in user's addresses (account and mailbox identities), to find the invitations waiting for
+   * an answer: guests are invited at a mailbox address, which need not be the sign-in address.
+   */
+  me: string | readonly string[];
   now?: () => Date;
   onClose: () => void;
   /** Changes when the data changed on another device; the panel then loads again. */
@@ -34,11 +37,13 @@ const defaultNow = () => new Date();
 
 /** The coming week of the default calendar, with a form for new events. */
 /** The participant key of `me` in an event whose invitation still waits for an answer. */
-export function pendingInvitation(event: CalendarEvent, me: string): string | undefined {
-  const address = `mailto:${me.toLowerCase()}`;
+export function pendingInvitation(event: CalendarEvent, me: string | readonly string[]): string | undefined {
+  const addresses = new Set(
+    (typeof me === 'string' ? [me] : me).map((entry) => `mailto:${entry.toLowerCase()}`),
+  );
   return Object.entries(event.participants ?? {}).find(
     ([, participant]) =>
-      participant.calendarAddress.toLowerCase() === address &&
+      addresses.has(participant.calendarAddress.toLowerCase()) &&
       participant.participationStatus === 'needs-action',
   )?.[0];
 }

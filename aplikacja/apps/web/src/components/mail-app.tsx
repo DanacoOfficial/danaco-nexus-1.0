@@ -233,6 +233,18 @@ export function MailApp({ email, name, locale, assistant = false }: MailAppProps
     [controller],
   );
 
+  // Invitations name a mailbox address, which may differ from the sign-in address.
+  const [addresses, setAddresses] = useState<readonly string[]>([email]);
+  useEffect(() => {
+    if (!agendaOpen) return;
+    loadIdentities().then(
+      (identities) => {
+        setAddresses([email, ...identities.map((identity) => identity.email)]);
+      },
+      () => undefined,
+    );
+  }, [agendaOpen, email, loadIdentities]);
+
   const keyDown = useCallback(
     (event: KeyboardEvent) => {
       if (
@@ -611,7 +623,7 @@ export function MailApp({ email, name, locale, assistant = false }: MailAppProps
           revision={revision}
           api={ready.calendar}
           timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
-          me={email}
+          me={addresses}
           onClose={() => {
             setAgendaOpen(false);
           }}
