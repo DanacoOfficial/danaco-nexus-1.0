@@ -281,7 +281,8 @@ def test_sciezka_programow_zawiera_lancuch_narzedzi_bez_katalogow_serwera(
 ) -> None:
     monkeypatch.setenv(
         "PATH",
-        "/danaco/nexus/repozytorium/.venv/bin:/danaco/programy/kod/rust/cargo/bin:/usr/bin:/nie/ma/tego",
+        "/danaco/programy/bin:/danaco/nexus/repozytorium/.venv/bin:/danaco/programy/kod/rust/cargo/bin"
+        ":/usr/bin:/nie/ma/tego",
     )
     sciezka = terminal.sciezka_programow().split(":")
     assert sciezka[:4] == ["/danaco/programy/kod/node/bin", "/usr/local/bin", "/usr/bin", "/bin"]

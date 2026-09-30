@@ -665,7 +665,8 @@ def _rozmiar_pty(master: int, wiersze: int, kolumny: int) -> None:
 
 def sciezka_programow() -> str:
     """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi ``/danaco/programy/…``
-    z ``PATH`` serwera, na końcu nakładki serwera.
+    z ``PATH`` serwera, na końcu nakładki serwera. System wygrywa z łańcuchem narzędzi celowo:
+    ``python3`` ze środowisk wirtualnych serwera (tylko do odczytu) nie zasłania systemowego.
 
     Z ``PATH`` serwera wchodzą wyłącznie katalogi łańcucha narzędzi — to jedyne, co piaskownica
     montuje poza ``/usr``; ścieżki środowisk wirtualnych i katalogów serwera zostają za progiem.
@@ -673,7 +674,7 @@ def sciezka_programow() -> str:
     z_serwera = [
         wpis
         for wpis in os.environ.get("PATH", "").split(":")
-        if wpis.startswith(f"{TOOLCHAIN}/") and Path(wpis).is_dir()
+        if wpis.startswith(f"{TOOLCHAIN}/") and wpis not in PATH_NAKLADKI and Path(wpis).is_dir()
     ]
     return ":".join(dict.fromkeys((*PATH_NODE, *PATH_SYSTEMOWY, *z_serwera, *PATH_NAKLADKI)))
 
