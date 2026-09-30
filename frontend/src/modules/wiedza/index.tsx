@@ -20,6 +20,7 @@ import {
   UploadIcon,
 } from "../research/icons";
 import { opoznienieKaskady } from "../../ui";
+import { useConfirm, useZapytaj } from "../_biuro/ui";
 
 type Tab = "zrodla" | "notatki";
 type Opened = { type: "source"; id: string } | { type: "note"; id: string | null } | null;
@@ -53,6 +54,8 @@ function SourceDetail({
 }) {
   const [source, setSource] = useState<Source | null>(null);
   const [error, setError] = useState("");
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
+  const [zapytaj, oknoPytania] = useZapytaj();
   useEffect(() => {
     setSource(null);
     researchApi
@@ -61,8 +64,15 @@ function SourceDetail({
       .catch((failure) => setError(errorText(failure)));
   }, [id]);
 
-  const remove = () => {
-    if (!source || !window.confirm(`Usunąć źródło „${source.title}”?`)) return;
+  const remove = async () => {
+    if (!source) return;
+    const zgoda = await potwierdz({
+      title: "Usunąć źródło?",
+      message: `Źródło „${source.title}” zostanie usunięte z kolekcji.`,
+      confirmLabel: "Usuń źródło",
+      danger: true,
+    });
+    if (!zgoda) return;
     researchApi
       .deleteSource(source.id)
       .then(() => {
@@ -81,9 +91,9 @@ function SourceDetail({
       })
       .catch((failure) => setError(errorText(failure)));
   };
-  const rename = () => {
+  const rename = async () => {
     if (!source) return;
-    const title = window.prompt("Tytuł źródła", source.title)?.trim();
+    const title = await zapytaj({ tytul: "Zmień tytuł źródła", etykieta: "Tytuł źródła", wartosc: source.title });
     if (!title || title === source.title) return;
     researchApi
       .updateSource(source.id, { title })
@@ -163,6 +173,8 @@ function SourceDetail({
           </div>
         </>
       )}
+      {oknoPotwierdzenia}
+      {oknoPytania}
     </DetailFrame>
   );
 }
@@ -183,6 +195,7 @@ function NoteEditor({
   const [content, setContent] = useState(note?.content ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
 
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -200,8 +213,15 @@ function NoteEditor({
       .catch((failure) => setError(errorText(failure)))
       .finally(() => setBusy(false));
   };
-  const remove = () => {
-    if (!note || !window.confirm(`Usunąć notatkę „${note.title}”?`)) return;
+  const remove = async () => {
+    if (!note) return;
+    const zgoda = await potwierdz({
+      title: "Usunąć notatkę?",
+      message: `Notatka „${note.title}” zostanie usunięta.`,
+      confirmLabel: "Usuń notatkę",
+      danger: true,
+    });
+    if (!zgoda) return;
     researchApi
       .deleteNote(note.id)
       .then(() => {
@@ -261,6 +281,7 @@ function NoteEditor({
           </>
         )
       )}
+      {oknoPotwierdzenia}
     </DetailFrame>
   );
 }
@@ -298,6 +319,8 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
   const [url, setUrl] = useState("");
   const [adding, setAdding] = useState(false);
   const [uploads, setUploads] = useState<{ name: string; progress: number }[]>([]);
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
+  const [zapytaj, oknoPytania] = useZapytaj();
   const [newCollection, setNewCollection] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[] | null>(null);
@@ -387,9 +410,9 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
       .catch((failure) => setError(errorText(failure)));
   };
 
-  const renameCollection = () => {
+  const renameCollection = async () => {
     if (!current) return;
-    const name = window.prompt("Nazwa kolekcji", current.name)?.trim();
+    const name = await zapytaj({ tytul: "Zmień nazwę kolekcji", etykieta: "Nazwa kolekcji", wartosc: current.name });
     if (!name || name === current.name) return;
     researchApi
       .updateCollection(current.id, { name })
@@ -397,11 +420,17 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
       .catch((failure) => setError(errorText(failure)));
   };
 
-  const deleteCollection = () => {
+  const deleteCollection = async () => {
     if (!current) return;
     const count = current.sources + current.notes;
     const warning = count ? ` Zostanie usuniętych ${count} źródeł i notatek.` : "";
-    if (!window.confirm(`Usunąć kolekcję „${current.name}”?${warning}`)) return;
+    const zgoda = await potwierdz({
+      title: "Usunąć kolekcję?",
+      message: `Kolekcja „${current.name}” zostanie usunięta.${warning}`,
+      confirmLabel: "Usuń kolekcję",
+      danger: true,
+    });
+    if (!zgoda) return;
     researchApi
       .deleteCollection(current.id)
       .then(() => {
@@ -856,6 +885,8 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
           onChanged={refresh}
         />
       )}
+      {oknoPotwierdzenia}
+      {oknoPytania}
     </div>
   );
 }
