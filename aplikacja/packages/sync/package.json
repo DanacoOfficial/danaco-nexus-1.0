@@ -17,5 +17,8 @@
   },
   "dependencies": {
     "@nexus-mail/jmap-client": "workspace:*"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.5"
   }
 }
