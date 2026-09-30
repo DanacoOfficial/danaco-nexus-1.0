@@ -26,7 +26,7 @@ Stan faz według zlecenia (rozdz. 6). Legenda: ukończone · w toku · zablokowa
 
 2026-09-30: pełny zestaw 19 scenariuszy Playwright na żywym stosie (Stalwart, Nexus Accounts, płaszczyzna
 sterowania, Account Center, webmail, asystent na Ollamie, `admin-api` i portal administratora) — 19/19
-zaliczonych w 3,2 min po zmianach F13/F14 (`tests/e2e`, opis w `docs/testy-e2e.md`).
+— teraz 20/20 w 3,3 min, z scenariuszem końcowym F16 (`final.spec.ts`) (`tests/e2e`, opis w `docs/testy-e2e.md`).
 
 ## Kolejność pracy
 
