@@ -9,7 +9,7 @@
   },
   "/start": {
     "tytul": "Danaco Nexus – osobisty asystent AI do pracy i domu",
-    "opis": "Ty mówisz, Nexus robi resztę: dobiera narzędzia, wykonuje pracę i zostawia gotowy plik w Twojej przestrzeni. Dokumenty, zdjęcia, nagrania, strony i poczta w jednym miejscu.",
+    "opis": "Ty mówisz, Nexus robi resztę: dobiera narzędzia, wykonuje pracę i oddaje gotowy plik. Dokumenty, zdjęcia, nagrania, strony i poczta w jednym miejscu.",
     "kanoniczny": "/",
     "obraz": "/og.png"
   },
