@@ -415,4 +415,15 @@ describe('cli', () => {
     );
     expect(output.split('\n')[0]).toContain('"object":"Directory"');
   });
+
+  it('renders a plan for a container from variables', () => {
+    let output = '';
+    const variables = {
+      MAIL_DOMAINS: 'example.com',
+      NEXUS_ADMIN_PASSWORD: 'a',
+      NEXUS_SYSTEM_PASSWORD: 's',
+    };
+    expect(run(['--container'], variables, (text) => (output += text))).toBe(0);
+    expect(output).toContain('0.0.0.0:25');
+  });
 });
