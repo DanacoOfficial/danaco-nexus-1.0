@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } 
 import { uploadFile, type FileInfo } from "../api";
 import { preferencje } from "../preferencje";
 import { formatSize } from "../runState";
+import { FolderIcon } from "../ui/Icons";
 import { CloseIcon, FileIcon, MicIcon, PaperclipIcon, SendIcon, StopIcon, WaveIcon } from "./icons";
+import { WyborPlikow } from "./WyborPlikow";
 import { dyktowanieDostepne, useDyktowanie } from "../voice/useDyktowanie";
 
 export const ACCEPTED_FILES =
@@ -12,7 +14,10 @@ export const ACCEPTED_FILES =
 
 interface Attachment {
   key: string;
-  file: File;
+  /** Nazwa i rozmiar do pokazania; plik z Plików nie ma lokalnego `File`. */
+  name: string;
+  size: number;
+  file?: File;
   progress: number;
   status: "uploading" | "done" | "error";
   info?: FileInfo;
@@ -45,6 +50,7 @@ export function Composer(props: Props) {
   );
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [sending, setSending] = useState(false);
+  const [wybor, setWybor] = useState(false);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -54,7 +60,7 @@ export function Composer(props: Props) {
       const upload = uploadFile(file, conversationId, (progress) =>
         setAttachments((items) => items.map((item) => (item.key === key ? { ...item, progress } : item))),
       );
-      setAttachments((items) => [...items, { key, file, progress: 0, status: "uploading", abort: upload.abort }]);
+      setAttachments((items) => [...items, { key, name: file.name, size: file.size, file, progress: 0, status: "uploading", abort: upload.abort }]);
       upload.promise
         .then((info) =>
           setAttachments((items) =>
@@ -67,6 +73,17 @@ export function Composer(props: Props) {
           ),
         );
     }
+  };
+
+  // Plik z Plików trafia do wiadomości przez identyfikator – bez ponownego wgrania.
+  const addExisting = (files: FileInfo[]) => {
+    setAttachments((items) => {
+      const znane = new Set(items.map((item) => item.info?.id));
+      const nowe = files
+        .filter((info) => !znane.has(info.id))
+        .map((info): Attachment => ({ key: `a${++counter}`, name: info.name, size: info.size, progress: 1, status: "done", info }));
+      return [...items, ...nowe];
+    });
   };
 
   useEffect(() => {
@@ -172,19 +189,19 @@ export function Composer(props: Props) {
           {attachments.map((item) => (
             <div
               key={item.key}
-              title={item.error ?? item.file.name}
+              title={item.error ?? item.name}
               className={`relative flex max-w-[240px] items-center gap-2 overflow-hidden rounded-xl border py-1.5 pr-1 pl-2.5 text-sm ${
                 item.status === "error" ? "border-danger/50 bg-danger-soft text-danger" : "border-line bg-app"
               }`}
             >
               <FileIcon size={16} className="shrink-0 text-muted" />
-              <span className="min-w-0 truncate">{item.file.name}</span>
+              <span className="min-w-0 truncate">{item.name}</span>
               <span className="shrink-0 text-xs text-muted">
                 {item.status === "uploading"
                   ? `${Math.round(item.progress * 100)}%`
                   : item.status === "error"
                     ? "błąd"
-                    : formatSize(item.file.size)}
+                    : formatSize(item.size)}
               </span>
               <button type="button" className="icon-btn size-6" onClick={() => remove(item)} aria-label="Usuń załącznik">
                 <CloseIcon size={14} />
@@ -208,6 +225,15 @@ export function Composer(props: Props) {
           title="Dodaj pliki"
         >
           <PaperclipIcon />
+        </button>
+        <button
+          type="button"
+          className="icon-btn size-10 rounded-full"
+          onClick={() => setWybor(true)}
+          aria-label="Dodaj z Plików"
+          title="Dodaj z Plików"
+        >
+          <FolderIcon size={20} />
         </button>
         <input
           ref={picker}
@@ -284,6 +310,13 @@ export function Composer(props: Props) {
           </button>
         )}
       </div>
+      {wybor && (
+        <WyborPlikow
+          wykluczone={attachments.flatMap((item) => (item.info ? [item.info.id] : []))}
+          onClose={() => setWybor(false)}
+          onChoose={addExisting}
+        />
+      )}
     </div>
   );
 }
