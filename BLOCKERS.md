@@ -21,3 +21,13 @@ Kolumna „Jedyny brakujący krok” to czynność właściciela lub dostawcy.
 | Uruchomienie CI na GitHub | (w toku — F15) | zdalne repozytoria GitHub i sekrety |
 | Nazwa „Copilot” (znak towarowy Microsoft) | identyfikator `assistant` w kodzie, nazwa w jednym kluczu i18n (ADR-0012) | badanie zdolności rejestrowej / decyzja o nazwie marketingowej |
 | Logo BIMI w klientach poczty | `nexus-mail/packages/brand/svg/bimi.svg` (SVG Tiny PS), DMARC `p=reject` w planie serwera | certyfikat VMC lub CMC dla znaku i rekord `default._bimi` w strefie DNS |
+
+## Zaproszenia do wydarzeń nie docierają do uczestników (F8)
+
+- Od: 2026-09-30. Stan: otwarte, obejście niepotrzebne dla pozostałych części F8.
+- Objaw: `CalendarEvent/set` z uczestnikami i `sendSchedulingMessages: true` jest przyjmowane
+  przez Stalwart 0.16.24, lecz gość (konto na tym samym serwerze) nie dostaje nic — ani wiadomości
+  iMIP (Mailpit pusty), ani wpisu w kalendarzu, ani `CalendarEventNotification`.
+- Następny krok: dziennik Stalwarta przy zapisie wydarzenia; porównanie z CalDAV (RFC 6638) przez
+  port 12443; zgłoszenie https://github.com/stalwartlabs/stalwart/discussions/2700.
+- Szczegóły sond: `docs/plan-f8.md`, sekcja „Zaproszenia”.
