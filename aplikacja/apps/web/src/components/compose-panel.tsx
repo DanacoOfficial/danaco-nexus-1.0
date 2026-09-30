@@ -66,7 +66,11 @@ export interface ComposePanelProps {
   onClose: () => void;
   onSent: (undo: () => void) => void;
   onUndone: () => void;
+  /** Uploads an attachment; omitted where attaching is not available. */
+  upload?: (file: File) => Promise<Attachment>;
 }
+
+type Attachment = NonNullable<ComposeFields['attachments']>[number];
 
 export function ComposePanel({
   t,
@@ -76,6 +80,7 @@ export function ComposePanel({
   onClose,
   onSent,
   onUndone,
+  upload,
 }: ComposePanelProps) {
   const [list, setList] = useState<Identity[]>([]);
   const [fields, setFields] = useState<ComposeFields>(() => seedFields(seed, ''));
@@ -197,6 +202,56 @@ export function ComposePanel({
           value={fields.text}
           onChange={change('text')}
         />
+        {upload ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="cursor-pointer rounded-lg px-3 py-1 text-accent hover:bg-hover">
+              {t.attach}
+              <input
+                type="file"
+                multiple
+                className="nm-sr-only"
+                onChange={(event) => {
+                  const files = [...(event.target.files ?? [])];
+                  event.target.value = '';
+                  void Promise.all(files.map((file) => upload(file)))
+                    .then((uploaded) => {
+                      dirty.current = true;
+                      setFields((current) => ({
+                        ...current,
+                        attachments: [...(current.attachments ?? []), ...uploaded],
+                      }));
+                    })
+                    .catch(() => {
+                      setProblem(t.attachFailed);
+                    });
+                }}
+              />
+            </label>
+            {(fields.attachments ?? []).map((attachment) => (
+              <span
+                key={attachment.blobId}
+                className="flex items-center gap-1 rounded-full bg-subtle px-3 py-1"
+              >
+                {attachment.name}
+                <button
+                  type="button"
+                  aria-label={`${t.removeAttachment} ${attachment.name}`}
+                  onClick={() => {
+                    dirty.current = true;
+                    setFields((current) => ({
+                      ...current,
+                      attachments: (current.attachments ?? []).filter(
+                        (entry) => entry.blobId !== attachment.blobId,
+                      ),
+                    }));
+                  }}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+        ) : null}
         {problem ? (
           <p role="alert" className="text-danger">
             {problem}

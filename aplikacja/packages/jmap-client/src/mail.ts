@@ -260,6 +260,13 @@ export class MailApi {
     return result.list[0];
   }
 
+  /** Uploads a file (attachment, inline image) to the account; the blob is referenced by a draft. */
+  async upload(data: Blob, name: string): Promise<{ blobId: Id; type: string; name: string; size: number }> {
+    const type = data.type || 'application/octet-stream';
+    const result = await this.client.upload(this.accountId, data, type);
+    return { blobId: result.blobId, type, name, size: result.size };
+  }
+
   /** Text of the account's Sieve script with the given name (RFC 9661), or null when absent. */
   async sieveScript(name: string): Promise<{ id: Id; content: string } | null> {
     const scripts = await this.client.call<GetResponse<SieveScript>>(
