@@ -12,13 +12,22 @@ Ostatnia aktualizacja: 2026-09-30.
 | F5 Sync | serwer ukończony (nexus-account `62282ce`); test z dwiema przeglądarkami → F8 | `pnpm test` 216/216, pokrycie gałęzi 95,5%; `sync.test.ts`: dwa klienty protokołu synchronizują zakładki i hasła, baza zawiera wyłącznie szyfrogram haseł | ADR-0021; `docs/sync.md`; punkt wejścia `sync-main.ts` |
 | F6 Cloud | API i portal ukończone (nexus-cloud `54e416a`); E2E portalu Cloud → F14 | `pnpm test` 51/51 (unit, integracja z PostgreSQL/Valkey/MinIO/ClamAV, portal w Chromium), pokrycie 98,2% linii / 95,2% gałęzi; `openapi.json` sprawdzany testem kontraktu | ADR-0023, ADR-0024; `docs/uploads.md` |
 | F7 Copilot | API, adaptery i portal ukończone (nexus-copilot `4febb83`); E2E portalu → F14; sidebar przeglądarki → F9 | `pnpm test` 98/98 (adaptery na nagraniach, integracja z PostgreSQL/Valkey/prawdziwą Ollamą `qwen2.5:0.5b`, portal w Chromium), pokrycie 98,0% linii / 95,3% gałęzi; `openapi.json` ze schematem `text/event-stream` sprawdzany testem | ADR-0025; `docs/streaming.md`; BLOCKERS B-02 (klucze AI — strumienie 4 dostawców z dokumentacji, nie nagrane) |
-| F8 Rdzeń przeglądarki | do zrobienia | | |
+| F8 Rdzeń przeglądarki | w toku (nexus-one-browser) | zrobione: branding „Nexus One” + podmiana nazwy w tekstach, `nexus://` (omnibox, wiersz poleceń, wyświetlanie), wbudowana konfiguracja Gaia/Sync na Nexus, domyślne ustawienia bez usług Google (GCM, Safe Browsing, tłumaczenie, DuckDuckGo) — test dymny `pnpm -C webui smoke` zaliczony; `nexus_unittests` (URL, Gaia, kolekcje, most WebUI, logowanie PKCE, mikser kolorów); WebUI sidebaru (Lit, 25 testów, axe); w budowie: sidebar (4 moduły, `Ctrl+Shift+.`), logowanie kontem Nexus, motywy z tokenów DS, `browser_tests`/`interactive_ui_tests` `Nexus*` | ADR-0026; zostaje: Workspaces, profile biznesowe/rodzinne, klient updatera, pakowanie |
 | F9 WebUI | do zrobienia | | |
 | F10 Bezpieczeństwo | do zrobienia | | |
 | F11 Wydajność | do zrobienia | | |
 | F12 CI/CD | do zrobienia | | |
 | F13 Dokumentacja | do zrobienia | | |
 | F14 Walidacja | do zrobienia | | obowiązkowo: E2E portalu Cloud + E2E portalu asystenta (odsunięte z F6/F7) |
+
+## Bramki pozostałych faz (ze zlecenia, streszczenie)
+- F8: Linux x64 zbudowany i uruchomiony; zaliczone `browser_tests`/`interactive_ui_tests` dla kodu Nexus; pozostałe platformy — joby CI albo wpis w BLOCKERS. Zakres: branding, `nexus://`, UA Chromium, „O programie”; profile prywatne/biznesowe (polityki, SSO)/rodzinne (ochrona rodzicielska, filtrowanie); sidebar (Copilot, Zakładki, Historia, Kolekcje, Notatki, Cloud; szerokość, przypinanie, skróty); Workspaces z synchronizacją; MV3 + CWS per profil; hasła z sync i passkeys; klient Nexus Updater; `args.gn` Win x64/ARM64, Linux x64, macOS x64/arm64 z `is_official_build=true`. Z F5: endpoint sync na Nexus i logowanie kontem Nexus w UI przeglądarki. Z F6: panel Cloud w sidebarze, zapis pobrań do Cloud, backup profilu. Z F7: podsumowanie strony (ekstrakcja w przeglądarce, Mojo do panelu), notatki do Kolekcji.
+- F9: 15 widoków WebUI (Start, New Tab, Home, Settings, Profile, Accounts, Copilot, Cloud, Downloads, Passwords, History, Bookmarks, Collections, Extensions, Workspaces); motywy, klawiatura, ARIA, stany pusty/ładowanie/błąd, pl+en przez GRIT; testy UI + axe bez serious/critical.
+- F10: STRIDE, CSP nonce, nagłówki, TLS 1.3, SAST (CodeQL, Semgrep), SCA (osv-scanner, npm audit), Trivy, gitleaks, ZAP; ASVS 5.0 L2; zero High/Critical.
+- F11: zimny start < 2 s, nowa karta < 300 ms, RAM vs Edge; ≥10 powtórzeń, mediana i p95; bez Edge na hoście → skrypt + BLOCKERS.
+- F12: Actions dla repo, self-hosted runnery (`nexus-infra/docs/ci-runners.md`), branch protection jako kod, release-please, pipeline wydań; `actionlint` + lokalny przebieg backendu (`act`).
+- F13: PRD, TAD, Security Architecture, API docs, UX, Deployment, Runbook, instrukcje budowy; każda instrukcja wykonana od zera.
+- F14: `docker compose up`, testy wszystkich repo, build Linux, E2E rejestracja → MFA → sync → upload Cloud → zapytanie do Copilota z panelu przeglądarki; E2E portali Cloud i asystenta; sprzątanie artefaktów.
 
 ## Procesy w tle
 - brak. `logs/build-linux-x64-testing.log` — budowa `linux-x64-testing chrome` zakończona sukcesem (przed zmianą ikon; nowe ikony wejdą przy przyrostowej budowie F8).
