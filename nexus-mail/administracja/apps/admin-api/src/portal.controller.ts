@@ -43,10 +43,14 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
 /** RFC 9457 problems; the detail never carries upstream text or personal data. */
 @Catch()
 export class ProblemFilter implements ExceptionFilter {
+  /** `log` receives failures (5xx and upstream refusals) as fields only: no messages, no personal data. */
+  constructor(private readonly log: (fields: Record<string, unknown>) => void = () => undefined) {}
+
   catch(error: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
     const response = context.getResponse<Response>();
-    const instance = context.getRequest<Request>().originalUrl;
+    const request = context.getRequest<Request>();
+    const instance = request.originalUrl;
     const [status, type, title] =
       error instanceof Unauthorized
         ? [401, 'unauthorized', 'Unauthorized']
@@ -63,6 +67,15 @@ export class ProblemFilter implements ExceptionFilter {
                   : error instanceof HttpException
                     ? [error.getStatus(), 'http', error.message]
                     : [500, 'internal', 'Internal Server Error'];
+    if (status >= 500 || error instanceof UpstreamError)
+      this.log({
+        event: 'request.failed',
+        method: request.method,
+        route: request.route ? String((request.route as { path: unknown }).path) : null,
+        status,
+        error: error instanceof Error ? error.name : typeof error,
+        ...(error instanceof UpstreamError ? { service: error.service, upstreamStatus: error.status } : {}),
+      });
     response
       .status(status)
       .set({

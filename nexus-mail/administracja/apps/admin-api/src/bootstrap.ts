@@ -81,7 +81,11 @@ export async function createApp(
   logger: LoggerService | false = new JsonLogger(),
 ): Promise<INestApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.register(dependencies), { logger });
-  app.useGlobalFilters(new ProblemFilter());
+  app.useGlobalFilters(
+    new ProblemFilter((fields) => {
+      if (logger) logger.error(fields, undefined, 'ProblemDetails');
+    }),
+  );
   app.disable('x-powered-by');
   return app;
 }
