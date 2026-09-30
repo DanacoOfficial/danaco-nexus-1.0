@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { MaskCanvas, type MaskHandle } from "../../modules/obrazy/MaskCanvas";
+import { Checkbox } from "../../ui";
 import {
   BEZ_KOREKTY,
   MAKS_PIKSELI,
@@ -676,10 +677,7 @@ export function EdytorObrazu({ nazwa, mime, wczytaj, zapisz, naZamknij, naPopraw
                     />
                   </label>
                 </div>
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={zachowajProporcje} onChange={(e) => setZachowajProporcje(e.target.checked)} />
-                  Zachowaj proporcje
-                </label>
+                <Checkbox checked={zachowajProporcje} onChange={setZachowajProporcje} label="Zachowaj proporcje" />
                 <button type="button" className={przyciskGlowny} onClick={zastosujRozmiar}>
                   Zmień rozmiar
                 </button>
