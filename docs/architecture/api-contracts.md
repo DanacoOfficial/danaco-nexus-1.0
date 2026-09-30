@@ -1,8 +1,11 @@
 # Kontrakty API
 
-Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu NestJS (`pnpm openapi` w każdej usłudze,
-plik `openapi/openapi.json`, publikowany jako artefakt CI). Ten dokument opisuje zasady i przegląd zasobów;
-szczegóły pól — w wygenerowanych specyfikacjach (`nexus-infra/docs/api/`).
+Źródłem prawdy są specyfikacje OpenAPI 3.1 generowane z kodu NestJS i trzymane w repozytoriach:
+`nexus-account/apps/api/openapi.json`, `nexus-cloud/apps/api/openapi.json`,
+`nexus-copilot/apps/api/openapi.json` (strumień SSE jako `text/event-stream`). Test kontraktu w każdej
+usłudze porównuje plik z kodem, a CI sprawdza, że nie ma niezatwierdzonej różnicy (Account publikuje też
+plik jako artefakt `openapi`). Serwer aktualizacji mówi protokołem Omaha 4 (`nexus-infra/update-server`, ADR-0029).
+Ten dokument opisuje zasady i przegląd zasobów; szczegóły pól — w tych specyfikacjach.
 
 ## Zasady wspólne
 

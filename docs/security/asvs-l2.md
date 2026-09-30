@@ -32,4 +32,13 @@ wymagań rozdziału nie ma jeszcze dowodu; lista braków pod tabelą.
   `SharedArrayBuffer`), informacyjne „Modern Web Application”, „Storable but Non-Cacheable”
 (zamierzone `Cache-Control: no-cache` dla `index.html`) i „Suspicious Comments” (jedno słowo-klucz w
 zminifikowanej paczce portalu Account, `assets/index-*.js`). Przed nagłówkami: 8 WARN.
-- CodeQL: job CI, nie uruchomiony lokalnie.
+- CodeQL 2.x lokalnie (`javascript-security-and-quality`, Account/Cloud/Copilot; job `codeql` w CI
+  każdego z tych repozytoriów, wymagany w ochronie gałęzi):
+  - Account: `js/insufficient-password-hash` w `session-cookies.ts` — fałszywy alarm: HMAC-SHA256
+    losowego tokenu odświeżania (256 bitów) jako token CSRF, nie skrót hasła (hasła: Argon2id).
+    Pozostałe wyniki dotyczyły wygenerowanego raportu pokrycia (`coverage/`, wykluczony w CI).
+  - Cloud: `js/type-confusion-through-parameter-tampering` — fałszywe alarmy: ciało PATCH tus
+    przyjmuje wyłącznie parser `application/offset+octet-stream`, który zawsze daje `Buffer` (także
+    pusty — test integracyjny potwierdza 204 bez zmiany offsetu), a awatary sprawdzają
+    `Buffer.isBuffer` przed użyciem.
+  - Copilot: `js/polynomial-redos` w `trimSlash` (`/\/+$/`) — zastąpione pętlą.
