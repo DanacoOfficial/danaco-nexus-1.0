@@ -28,6 +28,7 @@ from nexus.portal import (
     konta,
     logowania,
     poczta_portalu,
+    prerender,
     repozytorium,
     tresc,
     zgloszenia,
@@ -448,6 +449,23 @@ async def admin_lista(
     return wynik
 
 
+def _prerender_po_zapisie(
+    request: Request, wpis: dict[str, Any], *, zmiana_widocznosci: bool = False
+) -> None:
+    """Odświeża w tle (po zatwierdzeniu zmiany w bazie) prerender pozycji i list jej rodzaju.
+
+    Zmiana szkicu nie dotyka stron publicznych; publikacja, wycofanie i usunięcie
+    (``zmiana_widocznosci``) zmieniają też listy, na których pozycja jest albo była widoczna.
+    """
+    opublikowana = wpis.get("status") == "opublikowany"
+    if not opublikowana and not zmiana_widocznosci:
+        return
+    adresy = prerender.adresy_po_zmianie(str(wpis["kind"]), str(wpis["slug"]), opublikowana=opublikowana)
+    prerender.zaplanuj(
+        request.app.state.settings, prerender.baza_instancji(request.scope.get("server")), adresy
+    )
+
+
 @admin.post("/tresci", status_code=status.HTTP_201_CREATED)
 async def admin_utworz(payload: NowaTresc, request: Request) -> dict[str, Any]:
     """Zakłada pozycję treści (domyślnie jako szkic)."""
@@ -456,7 +474,9 @@ async def admin_utworz(payload: NowaTresc, request: Request) -> dict[str, Any]:
             record = await repozytorium.utworz(session, _dane(None, payload))
         except tresc.BladTresci as error:
             raise _blad(error) from error
-        return repozytorium.pelna(record)
+        wpis = repozytorium.pelna(record)
+    _prerender_po_zapisie(request, wpis)
+    return wpis
 
 
 @admin.get("/tresci/{identyfikator}")
@@ -481,7 +501,9 @@ async def admin_zmien(identyfikator: str, payload: ZmianaTresci, request: Reques
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
         except tresc.BladTresci as error:
             raise _blad(error) from error
-        return repozytorium.pelna(record)
+        wpis = repozytorium.pelna(record)
+    _prerender_po_zapisie(request, wpis)
+    return wpis
 
 
 @admin.post("/tresci/{identyfikator}/publikacja")
@@ -495,7 +517,9 @@ async def admin_publikacja(identyfikator: str, payload: Publikacja, request: Req
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
         except tresc.BladTresci as error:
             raise _blad(error) from error
-        return repozytorium.pelna(record)
+        wpis = repozytorium.pelna(record)
+    _prerender_po_zapisie(request, wpis, zmiana_widocznosci=True)
+    return wpis
 
 
 @admin.delete("/tresci/{identyfikator}")
@@ -503,9 +527,13 @@ async def admin_usun(identyfikator: str, request: Request) -> dict[str, bool]:
     """Usuwa pozycję treści."""
     async with _baza(request).session() as session:
         try:
-            await repozytorium.usun(session, _identyfikator(identyfikator))
+            record = await repozytorium.pobierz_po_id(session, _identyfikator(identyfikator))
+            usuwana = {"kind": record.kind, "slug": record.slug, "status": record.status}
+            await repozytorium.usun(session, record.id)
         except BrakTresci as error:
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
+    if usuwana["status"] == "opublikowany":
+        _prerender_po_zapisie(request, usuwana | {"status": "usunięty"}, zmiana_widocznosci=True)
     return {"ok": True}
 
 
