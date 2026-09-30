@@ -18,9 +18,11 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   useColorScheme,
   View,
 } from 'react-native';
+import { type Outgoing, send, type SendResult } from './src/compose';
 import { mobileConfig } from './src/config';
 import type { MailApi } from '@nexus-mail/jmap-client';
 import { inbox, type InboxRow, openMail } from './src/inbox';
@@ -65,6 +67,8 @@ export default function App() {
   const [failure, setFailure] = useState<string | null>(null);
   const [mail, setMail] = useState<MailApi | null>(null);
   const [opened, setOpened] = useState<OpenedMessage | null>(null);
+  const [draft, setDraft] = useState<Outgoing | null>(null);
+  const [sending, setSending] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -125,6 +129,22 @@ export default function App() {
       });
   };
 
+  const submit = () => {
+    if (!mail || !draft) return;
+    setSending(true);
+    send(mail, draft)
+      .then((outcome) => {
+        if (outcome.sent) setDraft(null);
+        else setFailure(SEND_FAILURES[outcome.reason]);
+      })
+      .catch((error: unknown) => {
+        setFailure(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => {
+        setSending(false);
+      });
+  };
+
   const signOut = () => {
     void tokens.signOut().then(() => {
       setRows(null);
@@ -138,9 +158,14 @@ export default function App() {
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>Odebrane</Text>
         {signedIn ? (
-          <Pressable accessibilityRole="button" onPress={signOut}>
-            <Text style={{ color: colors.accent }}>Wyloguj</Text>
-          </Pressable>
+          <View style={styles.actions}>
+            <Pressable accessibilityRole="button" onPress={() => { setDraft({ to: '', subject: '', text: '' }); }}>
+              <Text style={{ color: colors.accent }}>Napisz</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={signOut}>
+              <Text style={{ color: colors.accent }}>Wyloguj</Text>
+            </Pressable>
+          </View>
         ) : null}
       </View>
       {failure ? <Text style={[styles.failure, { color: colors.danger }]}>{failure}</Text> : null}
@@ -155,9 +180,52 @@ export default function App() {
             <Text style={styles.buttonText}>Zaloguj się kontem Nexus</Text>
           </Pressable>
         </View>
+      ) : draft ? (
+        <ScrollView contentContainerStyle={styles.reader} keyboardShouldPersistTaps="handled">
+          <TextInput
+            accessibilityLabel="Do"
+            autoCapitalize="none"
+            keyboardType="email-address"
+            placeholder="Do"
+            placeholderTextColor={colors.muted}
+            value={draft.to}
+            onChangeText={(to) => { setDraft({ ...draft, to }); }}
+            style={[styles.input, { color: colors.text, borderColor: colors.border }]}
+          />
+          <TextInput
+            accessibilityLabel="Temat"
+            placeholder="Temat"
+            placeholderTextColor={colors.muted}
+            value={draft.subject}
+            onChangeText={(subject) => { setDraft({ ...draft, subject }); }}
+            style={[styles.input, { color: colors.text, borderColor: colors.border }]}
+          />
+          <TextInput
+            accessibilityLabel="Treść"
+            multiline
+            placeholder="Treść"
+            placeholderTextColor={colors.muted}
+            value={draft.text}
+            onChangeText={(text) => { setDraft({ ...draft, text }); }}
+            style={[styles.input, styles.message, { color: colors.text, borderColor: colors.border }]}
+          />
+          <View style={styles.actions}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={sending}
+              onPress={submit}
+              style={[styles.button, { backgroundColor: colors.accent }]}
+            >
+              <Text style={styles.buttonText}>{sending ? 'Wysyłanie…' : 'Wyślij'}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => { setDraft(null); }} style={styles.button}>
+              <Text style={{ color: colors.accent }}>Anuluj</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
       ) : opened ? (
         <ScrollView contentContainerStyle={styles.reader}>
-          <Pressable accessibilityRole="button" onPress={() => setOpened(null)}>
+          <Pressable accessibilityRole="button" onPress={() => { setOpened(null); }}>
             <Text style={{ color: colors.accent }}>‹ Odebrane</Text>
           </Pressable>
           <Text style={[styles.subject, { color: colors.text }]}>{opened.subject}</Text>
@@ -178,7 +246,7 @@ export default function App() {
           renderItem={({ item }) => (
             <Pressable
               accessibilityRole="button"
-              onPress={() => open(item.id)}
+              onPress={() => { open(item.id); }}
               style={[styles.row, { borderColor: colors.border }]}
             >
               <Text numberOfLines={1} style={[styles.from, { color: colors.text, fontWeight: item.unread ? '700' : '400' }]}>
@@ -198,6 +266,12 @@ export default function App() {
   );
 }
 
+const SEND_FAILURES: Record<Extract<SendResult, { sent: false }>['reason'], string> = {
+  'no-recipient': 'Podaj poprawny adres odbiorcy.',
+  'no-identity': 'Konto nie ma tożsamości nadawcy.',
+  'no-mailbox': 'Brak folderów Szkice i Wysłane.',
+};
+
 const LIGHT = { background: '#FFFFFF', text: '#0B1020', muted: '#5A6275', border: '#E3E6EE', accent: '#2F5BFF', danger: '#B42318' };
 const DARK = { background: '#0B1020', text: '#F2F4F8', muted: '#A3AABB', border: '#232A3D', accent: '#7A98FF', danger: '#F97066' };
 
@@ -213,6 +287,9 @@ const styles = StyleSheet.create({
   row: { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   from: { fontSize: 15 },
   reader: { padding: 16, gap: 6 },
+  actions: { flexDirection: 'row', gap: 16, alignItems: 'center' },
+  input: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
+  message: { minHeight: 180, textAlignVertical: 'top' },
   subject: { fontSize: 20, fontWeight: '700', marginTop: 8 },
   body: { fontSize: 15, lineHeight: 22, marginTop: 12 },
 });
