@@ -4,7 +4,15 @@
 // `lg:` (64 rem) → `@5xl:` (64 rem), `xl:` (80 rem) → `@7xl:` (80 rem). W Tailwind 4 `@md` to 28 rem,
 // a `md` to 48 rem, więc nazwa nie może pozostać ta sama.
 
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { KalendarzPage } from "../modules/kalendarz/KalendarzPage";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 interface Modul {
   readFileSync: (sciezka: string, kodowanie: "utf-8") => string;
@@ -55,5 +63,19 @@ describe("warianty kontenerowe w układach modułów (7.4)", () => {
 
   it("siatka tygodnia nie wypycha modułu poza panel: kolumna z widokiem ma min-w-0", async () => {
     expect(await zrodlo("kalendarz/KalendarzPage.tsx")).toContain('<div className="relative min-h-0 min-w-0 flex-1">');
+  });
+
+  it("przyciski paska Kalendarza mają nazwę także wtedy, gdy w wąskim panelu znika ich podpis", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const dane = String(url).includes("/kalendarze") ? [{ id: "p", name: "Prywatny", color: "#7c5cff", writable: true, default: true }] : [];
+        return new Response(JSON.stringify(dane), { status: 200, headers: { "Content-Type": "application/json" } });
+      }),
+    );
+    render(createElement(KalendarzPage, { openConversation: () => undefined, openModule: () => undefined, openChat: () => undefined }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Dodaj wydarzenie" })).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Zaplanuj z Nexusem" })).toBeTruthy();
   });
 });
