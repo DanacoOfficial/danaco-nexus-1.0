@@ -12,7 +12,7 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 | F8 | `interactive_ui_tests` Nexus | `NexusSidebarShortcutTest` | otwarte — skrót klawiszowy nie otwiera panelu w teście (polecenie działa w `browser_tests`) |
 | F8 | profile rodzinne end-to-end | Account (integracja) + `sync_integration_tests FamilyPrefsSyncTest` 2/2 | spełnione |
 | F8 | MV3 + CWS | `RunsManifestV3ExtensionsFromWebStore` | spełnione |
-| F8 | Nexus Updater | branding, CUP (łatka 080), serwer 21 testów | otwarte: budowa i `updater_tests` |
+| F8 | Nexus Updater | branding, CUP (łatka 080), serwer 21 testów; cel `updater` zbudowany, `updater_tests` 366/366 (izolowane `ISOLATED_OUTDIR`/`HOME`) | spełnione na Linux; aktualizacja end-to-end z serwerem — F14 |
 | F8 | Windows/macOS | `args.gn`, joby CI | poza hostem (B-05, runnery CI) |
 | F9 | widoki, axe, pl+en | WebUI 48 testów, axe dla stron; tłumaczenia z przeglądarki naprawione | spełnione dla widoków Nexus; upstream bez zmian |
 | F10 | skany | Semgrep 0, gitleaks 0, osv 0 (po nadpisaniu esbuild), Trivy obrazów 0 High/Critical | częściowo: ZAP, CodeQL, ASVS L2 — otwarte |
