@@ -2,6 +2,7 @@
 // Zaznaczanie wierszy (myszą, klawiaturą, polem wyboru), dołączanie do rozmowy i kopiowanie.
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { Checkbox } from "../../ui/Checkbox";
 import "./podglad.css";
 import { porownaj, tekstRoznic, type WierszRoznic } from "./roznice";
 import type { ZrodloPliku } from "./zrodla";
@@ -236,11 +237,10 @@ export function WidokRoznic({
                     className={`${klasa} ${wybrany ? "roznice-wiersz-zaznaczony" : ""} align-top`}
                   >
                     <td className="w-8 px-2 py-0.5">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={wybrany}
                         onChange={() => przelacz(element.idx)}
-                        aria-label={`Zaznacz wiersz ${wiersz.nowy ?? wiersz.stary} (${OPIS[wiersz.rodzaj]})`}
+                        ariaLabel={`Zaznacz wiersz ${wiersz.nowy ?? wiersz.stary} (${OPIS[wiersz.rodzaj]})`}
                       />
                     </td>
                     <td className="w-10 select-none px-1 py-0.5 text-right text-muted">{wiersz.stary ?? ""}</td>
