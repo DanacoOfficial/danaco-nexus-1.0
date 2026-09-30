@@ -7,7 +7,7 @@ autor: Dariusz Naharnowicz
 opublikowano: 2026-09-29
 zmieniono: 2026-09-30
 ---
-# O Danaco Nexus: ty mówisz, Nexus robi resztę
+# O Danaco Nexus: Ty mówisz, Nexus robi resztę
 
 Danaco Nexus to osobisty agent AI. Nie odpowiada tylko tekstem na czacie: wykonuje zadanie
 na Twoich plikach i oddaje wynik jako plik – arkusz, dokument, notatkę, obraz albo stronę

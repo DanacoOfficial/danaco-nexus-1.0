@@ -51,7 +51,7 @@ export function NieZnalezionoStrony({
           ) : (
             "Ten adres nie prowadzi do żadnej strony – mógł się zmienić albo zawiera literówkę. "
           )}
-          Wróć na start: ty mówisz, Nexus robi resztę.
+          Wróć na start: Ty mówisz, Nexus robi resztę.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <OdsylaczPrzycisk adres={adresProduktu}>Strona produktu</OdsylaczPrzycisk>

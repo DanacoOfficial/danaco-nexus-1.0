@@ -14,7 +14,7 @@ const HASLO = "Ty mówisz, Nexus robi resztę";
 
 describe("hasło H1", () => {
   it("tytuły og i twitter w index.html oraz strony-seo.json niosą to samo hasło bez kropki", () => {
-    const tytul = `Danaco Nexus – ${HASLO.charAt(0).toLowerCase()}${HASLO.slice(1)}`;
+    const tytul = `Danaco Nexus – ${HASLO}`;
     expect(indeks).toContain(`<meta property="og:title" content="${tytul}" />`);
     expect(indeks).toContain(`<meta name="twitter:title" content="${tytul}" />`);
     expect(stronySeo["/"].spoleczny_tytul).toBe(tytul);
