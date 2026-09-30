@@ -274,9 +274,12 @@ function MainApp({
       <div className="relative h-full">
         <Login onLoggedIn={() => void loadMe()} />
         {!isStandalone() && (
-          <a href={adresStronyProduktu(jestOknemAplikacji())} className="safe-top absolute top-3 left-4 text-sm text-muted transition-colors hover:text-fg">
-            ← Danaco Nexus
-          </a>
+          // Punkt orientacyjny dla odsyłacza poza kartą logowania (axe: region).
+          <nav aria-label="Strona produktu" className="safe-top absolute top-3 left-4">
+            <a href={adresStronyProduktu(jestOknemAplikacji())} className="text-sm text-muted transition-colors hover:text-fg">
+              ← Danaco Nexus
+            </a>
+          </nav>
         )}
       </div>
     );
