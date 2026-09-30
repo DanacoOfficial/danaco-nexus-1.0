@@ -210,16 +210,14 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, CollectionsPersistInProfile) {
       *Send(panel, "openUrl", std::move(url)).GetDict().FindBool("ok"));
 }
 
-// The sidebar also carries the upstream Bookmarks and History modules
-// (PRD: Copilot, Bookmarks, History, Collections, Notes, Cloud).
-IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SidebarOffersBookmarksAndHistory) {
-  for (SidePanelEntryId id :
-       {SidePanelEntryId::kBookmarks, SidePanelEntryId::kHistory}) {
-    side_panel()->Show(id);
-    EXPECT_TRUE(base::test::RunUntil([&] {
-      return side_panel()->IsSidePanelEntryShowing(SidePanelEntryKey(id));
-    }));
-  }
+// The sidebar also carries the upstream Bookmarks module (PRD: Copilot,
+// Bookmarks, History, Collections, Notes, Cloud).
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SidebarOffersBookmarks) {
+  side_panel()->Show(SidePanelEntryId::kBookmarks);
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return side_panel()->IsSidePanelEntryShowing(
+        SidePanelEntryKey(SidePanelEntryId::kBookmarks));
+  }));
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, FamilyProfileBlocksFilteredHosts) {

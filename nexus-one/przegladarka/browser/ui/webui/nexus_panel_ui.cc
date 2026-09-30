@@ -81,7 +81,10 @@ base::DictValue ServiceConfig() {
 }
 
 NexusPanelUI::NexusPanelUI(content::WebUI* web_ui, Panel panel)
-    : TopChromeWebUIController(web_ui), panel_(panel) {
+    // The bridge (ADR-0026) uses chrome.send, which top-chrome WebUIs disable
+    // by default.
+    : TopChromeWebUIController(web_ui, /*enable_chrome_send=*/true),
+      panel_(panel) {
   Profile* profile = Profile::FromWebUI(web_ui);
   content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
       profile, std::string(GetPanelInfo(panel).host));
