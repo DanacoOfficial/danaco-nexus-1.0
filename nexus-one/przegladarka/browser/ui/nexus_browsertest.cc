@@ -49,6 +49,8 @@ class NexusBrowserTest : public InProcessBrowserTest {
  protected:
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
+    // Host rules can only be added before the test body runs.
+    host_resolver()->AddRule("*", "127.0.0.1");
     side_panel()->DisableAnimationsForTesting();
     side_panel()->SetNoDelaysForTesting(true);
   }
@@ -60,12 +62,13 @@ class NexusBrowserTest : public InProcessBrowserTest {
   // Opens a sidebar module and waits until its page has rendered.
   content::WebContents* OpenPanel(SidePanelEntryId id, const char* element) {
     side_panel()->Show(id);
-    EXPECT_TRUE(base::test::RunUntil([&] {
-      return side_panel()->IsSidePanelEntryShowing(SidePanelEntryKey(id)) &&
-             side_panel()->GetWebContentsForTest(id);
-    }));
+    // The panel loads its page first and is shown once the page reports it
+    // has rendered (showUI).
+    EXPECT_TRUE(base::test::RunUntil(
+        [&] { return side_panel()->GetWebContentsForTest(id); }));
     content::WebContents* contents = side_panel()->GetWebContentsForTest(id);
     EXPECT_TRUE(content::WaitForLoadStop(contents));
+    EXPECT_EQ(contents->GetLastCommittedURL().scheme(), "chrome");
     EXPECT_TRUE(base::test::RunUntil([&] {
       return content::EvalJs(contents,
                              content::JsReplace(
@@ -73,6 +76,10 @@ class NexusBrowserTest : public InProcessBrowserTest {
                                  "!!document.querySelector($1)",
                                  element))
           .ExtractBool();
+    })) << content::EvalJs(contents, "document.documentElement.outerHTML")
+               .ExtractString();
+    EXPECT_TRUE(base::test::RunUntil([&] {
+      return side_panel()->IsSidePanelEntryShowing(SidePanelEntryKey(id));
     }));
     return contents;
   }
@@ -216,7 +223,6 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SidebarOffersBookmarksAndHistory) {
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, FamilyProfileBlocksFilteredHosts) {
-  host_resolver()->AddRule("*", "127.0.0.1");
   ASSERT_TRUE(embedded_test_server()->Start());
   PrefService* prefs = browser()->GetProfile()->GetPrefs();
   prefs->SetString(kProfileKindPref, "family");
