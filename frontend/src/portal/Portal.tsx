@@ -235,7 +235,7 @@ function Naglowek({
         <div className="ml-auto flex items-center gap-2">
           <Odsylacz
             adres={sciezka("szukaj")}
-            className="hidden h-9 items-center rounded-full px-3 text-sm text-muted transition-colors hover:text-fg sm:inline-flex"
+            className="hidden h-9 items-center rounded-full px-3 text-sm text-muted transition-colors hover:text-fg 2xl:inline-flex"
           >
             {nazwa(sciezka("szukaj"))}
           </Odsylacz>
@@ -254,7 +254,9 @@ function Naglowek({
             {zalogowany ? "Konto" : "Załóż konto"}
           </Odsylacz>
           {/* Główne wezwanie to najmniejszy krok: konto próbne bez rejestracji. „Aplikacja” (logowanie
-              obecnych klientów) jest drugim przyciskiem; na telefonie zostaje w menu. */}
+              obecnych klientów) jest drugim przyciskiem; na telefonie zostaje w menu. „Szukaj” w pasku
+              zostaje dopiero od 1536 px: przy węższym pasku drugi przycisk zepchnąłby akcje do
+              drugiego wiersza, a wyszukiwarka jest w menu. */}
           <OdsylaczPrzycisk adres={SCIEZKA.piaskownica}>Wypróbuj</OdsylaczPrzycisk>
           <OdsylaczPrzycisk adres={SCIEZKA.aplikacja} wariant="drugorzedny" className="max-sm:hidden">
             {nazwa(SCIEZKA.aplikacja)}

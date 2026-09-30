@@ -361,7 +361,7 @@ function Hero() {
           <Kaskada tekst="Powiedz, co zrobić." krok={1} /> <Kaskada tekst="Odbierz gotowe." krok={4} className="aurora-tekst" />
         </h1>
         <p
-          className="wejscie mx-auto mt-9 w-full text-lg leading-relaxed text-muted text-pretty"
+          className="wejscie mx-auto mt-9 w-full text-lg leading-relaxed text-muted text-balance"
           style={{ "--opoznienie": opoznienieKroku(6) } as React.CSSProperties}
         >
           {/* Akapit pod hasłem (`HERO_AKAPIT`, najwyżej 25 słów) niesie trzy rzeczy naraz: nazwę
