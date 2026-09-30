@@ -30,6 +30,6 @@ Obszar roboczy (ten katalog) jest osobnym repozytorium: pliki pamięci, `docs/re
 - Pliki tymczasowe: `$TMPDIR`; logi długich procesów: `logs/<nazwa>.log` (nie w git).
 - Docker dostępny od 12:22 (grupa `docker`); w starszych sesjach: `/usr/bin/sg docker -c "…"` (uwaga: `sg` w PATH to ast-grep).
 - Długie operacje: `nohup … > logs/x.log 2>&1 &`; kompilacja Chromium z `nice -n 10 ionice -c3`.
-- Zasoby WebUI przeglądarki GRIT bierze z `nexus-one-browser/webui/dist`: po zmianie `webui/src` najpierw `pnpm -C nexus-one-browser/webui build` (robi to `scripts/build.sh`), inaczej ninja spakuje stare pliki.
+- Zasoby WebUI przeglądarki GRIT bierze z `nexus-one-browser/webui/dist`: po zmianie `webui/src` najpierw `pnpm -C nexus-one-browser/webui build` (robi to `scripts/build.sh`), inaczej ninja spakuje stare pliki. Przed ręcznym uruchomieniem `out/*/chrome` (pakowanie, pomiary) budować też cel `chrome` — samo `browser_tests` zostawia w binarce przeglądarki stare zasoby WebUI.
 - Równolegle działa inna sesja w `/danaco/nexus-one1` — nie dotykać jej plików ani procesów.
 - Bez subagentów i workflow (wymóg zlecenia).
