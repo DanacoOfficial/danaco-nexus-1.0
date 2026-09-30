@@ -1,5 +1,33 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from './config.js';
+import { loadConfig, withFileSecrets } from './config.js';
+
+describe('withFileSecrets', () => {
+  it('reads NAME from NAME_FILE unless NAME is set', () => {
+    const read = (path: string) => (path === '/run/secrets/key' ? 'sk-test\n' : 'other');
+    expect(
+      withFileSecrets(
+        {
+          OPENAI_API_KEY_FILE: '/run/secrets/key',
+          GEMINI_API_KEY: 'set',
+          GEMINI_API_KEY_FILE: '/x',
+          EMPTY_FILE: '',
+        },
+        read,
+      ),
+    ).toMatchObject({ OPENAI_API_KEY: 'sk-test', GEMINI_API_KEY: 'set' });
+  });
+
+  it('reads real files by default', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
+    writeFileSync(join(directory, 'issuer'), 'https://accounts.example.com');
+    expect(loadConfig({ ACCOUNTS_ISSUER_FILE: join(directory, 'issuer') }).ACCOUNTS_ISSUER).toBe(
+      'https://accounts.example.com',
+    );
+  });
+});
 
 describe('loadConfig', () => {
   it('defaults to a local Ollama on the development port', () => {
