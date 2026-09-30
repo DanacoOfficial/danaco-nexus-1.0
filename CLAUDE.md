@@ -10,7 +10,7 @@ i `PROGRESS.md`.
 
 | Katalog | Zawartość | Technologia |
 |---|---|---|
-| `nexus-mail/` | monorepo klientów: `apps/web`, `apps/desktop`, `apps/mobile`, `apps/account-center`, `apps/admin` (interfejs portalu administratora, ADR-0025); `packages/jmap-client`, `packages/domain`, `packages/sync`, `packages/design-system`, `packages/i18n`, `packages/api-clients` | pnpm workspaces, TypeScript strict, Next.js, Tauri 2, Expo |
+| `nexus-mail/` | monorepo klientów: `apps/web`, `apps/desktop`, `apps/mobile`, `apps/account-center`, `apps/admin` (interfejs portalu administratora, ADR-0025); `packages/jmap-client`, `packages/domain`, `packages/sync`, `packages/design-system`, `packages/brand`, `packages/bff`; teksty i18n w `src/i18n` każdej aplikacji | pnpm workspaces, TypeScript strict, Next.js, Tauri 2, Expo |
 | `nexus-mail-server/` | konfiguracja Stalwarta 0.16.24 (plan NDJSON, Sieve, antyspam), płaszczyzna sterowania `control-plane` | NestJS |
 | `nexus-mail-accounts/` | dostawca OIDC, konta, MFA, passkeys, urządzenia, provisioning | NestJS, PostgreSQL, Valkey |
 | `nexus-mail-copilot/` | brama modeli, adaptery dostawców, asystent (`assistant`) | NestJS |
