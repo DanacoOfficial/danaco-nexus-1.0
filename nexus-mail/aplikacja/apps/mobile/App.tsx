@@ -10,9 +10,21 @@ import * as SecureStore from 'expo-secure-store';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
 import { mobileConfig } from './src/config';
+import type { MailApi } from '@nexus-mail/jmap-client';
 import { inbox, type InboxRow, openMail } from './src/inbox';
+import { openMessage, type OpenedMessage } from './src/reader';
 import { expiresAt, Session } from './src/session';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -51,6 +63,8 @@ export default function App() {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const [mail, setMail] = useState<MailApi | null>(null);
+  const [opened, setOpened] = useState<OpenedMessage | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -58,7 +72,11 @@ export default function App() {
     try {
       const token = await tokens.accessToken();
       setSignedIn(token !== null);
-      if (token) setRows(await inbox(await openMail(config.sessionUrl, () => tokens.accessToken())));
+      if (token) {
+        const api = await openMail(config.sessionUrl, () => tokens.accessToken());
+        setMail(api);
+        setRows(await inbox(api));
+      }
     } catch (error) {
       setFailure(error instanceof Error ? error.message : String(error));
     } finally {
@@ -95,6 +113,18 @@ export default function App() {
       });
   }, [result, discovery, request, tokens, load]);
 
+  const open = (id: string) => {
+    if (!mail) return;
+    openMessage(mail, id)
+      .then((message) => {
+        setOpened(message);
+        setRows((current) => current?.map((row) => (row.id === id ? { ...row, unread: false } : row)) ?? null);
+      })
+      .catch((error: unknown) => {
+        setFailure(error instanceof Error ? error.message : String(error));
+      });
+  };
+
   const signOut = () => {
     void tokens.signOut().then(() => {
       setRows(null);
@@ -125,6 +155,18 @@ export default function App() {
             <Text style={styles.buttonText}>Zaloguj się kontem Nexus</Text>
           </Pressable>
         </View>
+      ) : opened ? (
+        <ScrollView contentContainerStyle={styles.reader}>
+          <Pressable accessibilityRole="button" onPress={() => setOpened(null)}>
+            <Text style={{ color: colors.accent }}>‹ Odebrane</Text>
+          </Pressable>
+          <Text style={[styles.subject, { color: colors.text }]}>{opened.subject}</Text>
+          <Text style={{ color: colors.muted }}>Od: {opened.from}</Text>
+          <Text style={{ color: colors.muted }}>Do: {opened.to}</Text>
+          <Text selectable style={[styles.body, { color: colors.text }]}>
+            {opened.text}
+          </Text>
+        </ScrollView>
       ) : rows === null ? (
         <ActivityIndicator style={styles.center} />
       ) : (
@@ -134,7 +176,11 @@ export default function App() {
           refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} />}
           ListEmptyComponent={<Text style={[styles.empty, { color: colors.muted }]}>Brak wiadomości</Text>}
           renderItem={({ item }) => (
-            <View style={[styles.row, { borderColor: colors.border }]}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => open(item.id)}
+              style={[styles.row, { borderColor: colors.border }]}
+            >
               <Text numberOfLines={1} style={[styles.from, { color: colors.text, fontWeight: item.unread ? '700' : '400' }]}>
                 {item.from}
               </Text>
@@ -144,7 +190,7 @@ export default function App() {
               <Text numberOfLines={1} style={{ color: colors.muted }}>
                 {item.preview}
               </Text>
-            </View>
+            </Pressable>
           )}
         />
       )}
@@ -166,4 +212,7 @@ const styles = StyleSheet.create({
   empty: { textAlign: 'center', padding: 24 },
   row: { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   from: { fontSize: 15 },
+  reader: { padding: 16, gap: 6 },
+  subject: { fontSize: 20, fontWeight: '700', marginTop: 8 },
+  body: { fontSize: 15, lineHeight: 22, marginTop: 12 },
 });
