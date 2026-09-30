@@ -46,7 +46,7 @@ function useMotywJasny(): boolean {
 export function ScenaHero() {
   const nagranie = useMotywJasny() ? NAGRANIE_JASNE : NAGRANIE_CIEMNE;
   // Strona z prerenderu rysuje nagranie z plakatem (tak widzi ją większość gości); makietę zamiast
-  // niego ustawia efekt dla osoby z ograniczonym ruchem. W samej przeglądarce start od makiety jak dotąd.
+  // niego ustawia efekt dla osoby z ograniczonym ruchem. Powłoka bez prerenderu startuje od makiety.
   // Pierwszy rysunek z prerenderu nie pobiera nagrania (bez `autoplay`, `preload="none"`): plik
   // konkurowałby z arkuszem i skryptami o łącze; odtwarza je `useOdtwarzajWWidoku`, gdy scena jest w kadrze.
   const zPrerenderu = useRenderZPrerenderu();

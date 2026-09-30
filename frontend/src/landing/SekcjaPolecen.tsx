@@ -50,7 +50,7 @@ function stanPoczatkowy(indeks: number): StanPokazu {
 
 export function SekcjaPolecen() {
   const [okno, widocznaSurowo, zmierzone] = useWidocznosc<HTMLDivElement>({ ciagla: true });
-  // Po hydratacji okno jest „widoczne” z założenia, dopóki obserwator nie zmierzy – pokaz nie rusza wcześniej.
+  // Po hydratacji okno jest „widoczne” z założenia, dopóki obserwator nie zmierzy – pokaz rusza dopiero po pomiarze.
   const widoczne = widocznaSurowo && zmierzone;
   const [stan, setStan] = useState<StanPokazu>(() => stanKoncowy(0));
   const [wstrzymany, setWstrzymany] = useState(false);
