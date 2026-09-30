@@ -5,6 +5,7 @@ import type { RunEvent } from "../../api";
 import { CloseIcon, RefreshIcon } from "../../components/icons";
 import { formatSize } from "../../runState";
 import { useOknoModalne } from "../../ui/useOknoModalne";
+import { Select } from "../../ui";
 import { useConfirm, useZapytaj } from "../_biuro/ui";
 import { ChatPanel } from "../_tworczy/ChatPanel";
 import { errorText } from "../_tworczy/http";
@@ -271,18 +272,15 @@ export function SiteEditor({
               ]}
             />
             {htmlPages.length > 1 && (
-              <select
-                className="rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
+              <Select
+                label="Podstrona"
+                hideLabel
+                size="sm"
+                className="w-44"
                 value={page || "index.html"}
-                onChange={(event) => setPage(event.target.value === "index.html" ? "" : event.target.value)}
-                aria-label="Podstrona"
-              >
-                {htmlPages.map((path) => (
-                  <option key={path} value={path}>
-                    {path}
-                  </option>
-                ))}
-              </select>
+                onChange={(path) => setPage(path === "index.html" ? "" : path)}
+                options={htmlPages.map((path) => ({ value: path, label: path }))}
+              />
             )}
             <span className="flex-1" />
             {conversation.running && <Spinner label="Asystent pracuje…" />}
