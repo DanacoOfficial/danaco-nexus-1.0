@@ -54,6 +54,22 @@ index 16e142aed302a67760eaae7ca62a45c92264d876..20b878f8b1aedaadcbebffdd0e82b13a
    // Have any app requested the service?
    if (app_handlers().empty())
      return GCMClient::UNKNOWN_ERROR;
+diff --git a/components/password_manager/core/browser/password_manager.cc b/components/password_manager/core/browser/password_manager.cc
+index 1f9a93b892a41ea663e876556b0737de44c99e3d..16d3c3d4ac936b072c559a200d41e8bf98b4fd09 100644
+--- a/components/password_manager/core/browser/password_manager.cc
++++ b/components/password_manager/core/browser/password_manager.cc
+@@ -584,8 +584,10 @@ void PasswordManager::RegisterProfilePrefs(
+ #endif  // BUILDFLAG(IS_APPLE)
+   registry->RegisterListPref(prefs::kPasswordHashDataList,
+                              PrefRegistry::NO_REGISTRATION_FLAGS);
++  // Nexus One: the leak check sends credential hashes to a Google service, so
++  // it stays off unless the user turns it on (ADR-0010).
+   registry->RegisterBooleanPref(
+-      prefs::kPasswordLeakDetectionEnabled, true,
++      prefs::kPasswordLeakDetectionEnabled, false,
+       user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
+   registry->RegisterBooleanPref(
+       prefs::kPasswordDismissCompromisedAlertEnabled, true,
 diff --git a/components/safe_browsing/core/common/safe_browsing_prefs.cc b/components/safe_browsing/core/common/safe_browsing_prefs.cc
 index 3921d014f2065fa259f5382532772f7e79fcc50a..a5eb1cc5cd8cbefcb8cb9184a1ebdc634b75c877 100644
 --- a/components/safe_browsing/core/common/safe_browsing_prefs.cc
