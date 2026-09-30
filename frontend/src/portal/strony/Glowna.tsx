@@ -16,7 +16,7 @@ const OPIS =
 /** Zdanie widoczne pod nagłówkiem: nazwa kategorii i oba profile odbiorców (decyzja 2.9).
  * Opis do wyszukiwarki zostaje w `OPIS` – tytuł i opis SEO prowadzi `dane/strony-seo.json`. */
 const LEAD =
-  "Osobisty agent AI dla domu, jednoosobowej firmy i małego biura. Opisujesz zadanie jednym zdaniem, a dokumenty, poczta, kalendarz i pliki czekają gotowe w jednym oknie.";
+  "Osobisty agent AI dla domu, jednoosobowej firmy i małego biura. Opisujesz zadanie jednym zdaniem i odbierasz gotowy plik – dokumenty, poczta, kalendarz i Twoje pliki są w jednym oknie.";
 
 /** Sytuacje, w których czytelnik ma się rozpoznać – po jednej na rodzaj roboty, bez nazw technicznych.
  * Kolejność jak odbiorcy: najpierw dom i jednoosobowa firma, potem małe biuro (decyzja 2.9). */

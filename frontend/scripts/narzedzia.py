@@ -105,7 +105,7 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
     (
         "komputer",
         "Twój komputer",
-        "Po połączeniu komputera przez Nexus Desktop Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, "
+        "Połącz komputer przez Nexus Desktop, a Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, "
         "zrobi zrzut okna i wykona polecenie. Połączenie jest domyślnie wyłączone – włączasz je osobiście.",
         ("pc_info", "pc_find_files", "pc_read_file", "pc_screenshot", "pc_powershell"),
     ),

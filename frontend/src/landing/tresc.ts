@@ -128,13 +128,13 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "zycie",
     naglowek: "Tło wycięte, obiekt starty z kadru.",
-    opis: "Wytnij tło, wstaw nowe, usuń z kadru to, co przeszkadza. Mówisz, co ma zniknąć — resztę robi Nexus.",
+    opis: "Wytnij tło, wstaw nowe, usuń z kadru to, co przeszkadza. Mówisz, co ma zniknąć – resztę robi Nexus.",
     narzedzia: "remove_background · change_background · erase_objects",
   },
   {
     rodzaj: "zycie",
     naglowek: "Instrukcja po niemiecku. Czytasz po polsku.",
-    opis: "Tłumaczenie DOCX, PPTX i PDF z zachowaniem układu — tabele, podpisy i numeracja zostają na swoim miejscu.",
+    opis: "Tłumaczenie DOCX, PPTX i PDF z zachowaniem układu – tabele, podpisy i numeracja zostają na swoim miejscu.",
     narzedzia: "translate_document",
   },
   {
@@ -158,7 +158,7 @@ export const KARTY: Karta[] = [
   {
     rodzaj: "praca",
     naglowek: "Pliki pod tym samym dachem.",
-    opis: "Chmura osobista pod adresem Nexusa, jedno logowanie, pliki i wyniki w jednym miejscu. Synchronizacja z komputerem i telefonem — od planu Pro.",
+    opis: "Chmura osobista pod adresem Nexusa, jedno logowanie, pliki i wyniki w jednym miejscu. Synchronizacja z komputerem i telefonem – od planu Pro.",
     narzedzia: "cloud_browse · cloud_import · cloud_save",
   },
   {

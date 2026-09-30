@@ -528,7 +528,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "komputer",
     "tytul": "Twój komputer",
-    "opis": "Po połączeniu komputera przez Nexus Desktop Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna i wykona polecenie. Połączenie jest domyślnie wyłączone – włączasz je osobiście.",
+    "opis": "Połącz komputer przez Nexus Desktop, a Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna i wykona polecenie. Połączenie jest domyślnie wyłączone – włączasz je osobiście.",
     "narzedzia": [
       {
         "id": "pc_info",

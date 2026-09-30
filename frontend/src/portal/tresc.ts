@@ -45,7 +45,7 @@ export const OFERTA: PozycjaOferty[] = [
   },
   {
     nazwa: "Witryna firmy",
-    opis: "Strona staje w dniu, w którym się na nią zdecydujesz. Opisujesz ją zdaniami, oglądasz szkic obok rozmowy i publikujesz własnym przyciskiem — poprawka po dwóch tygodniach też jest zdaniem, nie zleceniem.",
+    opis: "Strona staje w dniu, w którym się na nią zdecydujesz. Opisujesz ją zdaniami, oglądasz szkic obok rozmowy i publikujesz własnym przyciskiem – poprawka po dwóch tygodniach też jest zdaniem, nie zleceniem.",
     dla: "Firma stawiająca stronę",
     zakres: [
       "Szkic strony na żywo",
@@ -85,7 +85,7 @@ export const OFERTA: PozycjaOferty[] = [
   },
   {
     nazwa: "Stos skanów",
-    opis: "Stos skanów przestaje być dniem przepisywania. Wrzucasz trzysta zdjęć faktur i dostajesz arkusz z datami i kwotami oraz PDF, w którym da się szukać — a pozycje niepewne Nexus oznacza, zamiast je zgadywać.",
+    opis: "Stos skanów przestaje być dniem przepisywania. Wrzucasz trzysta zdjęć faktur i dostajesz arkusz z datami i kwotami oraz PDF, w którym da się szukać – a pozycje niepewne Nexus oznacza, zamiast je zgadywać.",
     dla: "Małe biuro rachunkowe",
     zakres: [
       "Odczyt tekstu po polsku",
