@@ -61,16 +61,24 @@ export function testConfig(overrides: Record<string, string> = {}): AppConfig {
 }
 
 /** A person's access token double: `user.<subject>.<scope>` (JWT-shaped, verified by this table only). */
-export function userToken(subject: string, scope = 'mailboxes'): string {
-  return `user.${subject}.${scope}`;
+export function userToken(
+  subject: string,
+  scope = 'mailboxes',
+  account: 'user' | 'young' | 'unknown' = 'user',
+): string {
+  return `${account}.${subject}.${scope}`;
 }
 
 function accessTokenDouble(token: string): AccessTokenCaller | null {
   if (token === ACCOUNTS_JWT_DOUBLE)
     return { subject: null, clientId: 'nexus-accounts', scopes: ['mail:admin'] };
   const [kind, subject, scope] = token.split('.');
-  if (kind === 'user' && subject && scope)
-    return { subject, clientId: 'nexus-account-center', scopes: [scope] };
+  if (!subject || !scope) return null;
+  const caller = { subject, clientId: 'nexus-account-center', scopes: [scope] };
+  // `user` accounts are a year old, `young` ones a day, `unknown` tokens carry no creation time.
+  if (kind === 'user') return { ...caller, accountCreatedAt: new Date('2025-09-15T10:00:00Z') };
+  if (kind === 'young') return { ...caller, accountCreatedAt: new Date('2026-09-14T10:00:00Z') };
+  if (kind === 'unknown') return caller;
   return null;
 }
 

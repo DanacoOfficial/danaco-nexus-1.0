@@ -88,6 +88,9 @@ export const configSchema = z.object({
     ),
   /** Mailboxes one person may create themselves. */
   SELF_SERVICE_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(3),
+  /** Lower limit for accounts younger than NEW_ACCOUNT_DAYS, which spam campaigns register in bulk. */
+  NEW_ACCOUNT_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(1),
+  NEW_ACCOUNT_DAYS: z.coerce.number().int().min(0).max(365).default(7),
   /** Aliases a person may give each of their mailboxes. */
   SELF_SERVICE_MAX_ALIASES: z.coerce.number().int().min(0).max(50).default(10),
 });

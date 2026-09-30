@@ -29,6 +29,9 @@ export function accessTokenVerifier(config: AppConfig, keys?: JWTVerifyGetKey): 
         subject: typeof payload.sub === 'string' ? payload.sub : null,
         clientId: typeof payload['client_id'] === 'string' ? payload['client_id'] : null,
         scopes: typeof payload['scope'] === 'string' ? payload['scope'].split(' ') : [],
+        ...(typeof payload['account_created_at'] === 'number'
+          ? { accountCreatedAt: new Date(payload['account_created_at'] * 1000) }
+          : {}),
       };
     } catch {
       return null;
