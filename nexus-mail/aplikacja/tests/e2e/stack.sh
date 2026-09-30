@@ -53,13 +53,13 @@ secret() {
 }
 
 database_url() {
-  # The project PostgreSQL (15432) serves a dedicated database for this stack.
-  local base
+  # The project PostgreSQL (15432) serves dedicated databases for this stack.
+  local base name=${1:-nexus_e2e}
   base=$(cat "$ACCOUNTS/.run/test-database-url")
   sudo docker exec nexus-mail-postgres psql -U accounts -d accounts -tAc \
-    "SELECT 1 FROM pg_database WHERE datname = 'nexus_e2e'" | grep -q 1 ||
-    sudo docker exec nexus-mail-postgres psql -U accounts -d accounts -c 'CREATE DATABASE nexus_e2e' >/dev/null
-  echo "${base%/*}/nexus_e2e"
+    "SELECT 1 FROM pg_database WHERE datname = '$name'" | grep -q 1 ||
+    sudo docker exec nexus-mail-postgres psql -U accounts -d accounts -c "CREATE DATABASE $name" >/dev/null
+  echo "${base%/*}/$name"
 }
 
 up() {
@@ -78,6 +78,22 @@ up() {
     "post_logout_redirect_uris": ["http://127.0.0.1:13100/signed-out"],
     "grant_types": ["authorization_code", "refresh_token"],
     "token_endpoint_auth_method": "none"
+  },
+  {
+    "client_id": "nexus-account-center",
+    "client_name": "Konto Nexus",
+    "redirect_uris": ["http://127.0.0.1:13101/auth/callback"],
+    "post_logout_redirect_uris": ["http://127.0.0.1:13101/signed-out"],
+    "grant_types": ["authorization_code", "refresh_token"],
+    "token_endpoint_auth_method": "none"
+  },
+  {
+    "client_id": "nexus-account-center-service",
+    "client_name": "Konto Nexus (usługa)",
+    "grant_types": ["client_credentials"],
+    "token_endpoint_auth_method": "client_secret_basic",
+    "client_secret_env": "ACCOUNT_CENTER_SERVICE_SECRET",
+    "resource_scopes": ["accounts:admin"]
   }
 ]
 JSON
@@ -91,6 +107,7 @@ JSON
     SMTP_HOST=127.0.0.1 SMTP_PORT="$SINK_SMTP_PORT" SMTP_SECURE=false SMTP_CA_FILE="$TLS_CA" MAIL_FROM='Nexus <no-reply@example.edu>' \
     CAPTCHA_PROVIDER=none WEBAUTHN_RP_ID=127.0.0.1 WEBAUTHN_ORIGINS=http://127.0.0.1:13001 \
     PASSWORD_MIN_LENGTH=12 REGISTRATIONS_PER_IP_PER_DAY=1000 LOG_LEVEL=warn \
+    ACCOUNT_CENTER_SERVICE_SECRET="$(secret center-service 48)" \
     node "$ACCOUNTS/dist/main.js"
   wait_http http://127.0.0.1:13001/oidc/.well-known/openid-configuration accounts
 
@@ -108,9 +125,36 @@ JSON
   node "$SERVER/scripts/e2e-stalwart.mjs" default-directory on
   log "Stalwart default directory: Nexus Accounts"
 
+  # Control plane: self-service mailboxes in example.edu, managing Stalwart with the E2E API key.
+  [[ -f $SERVER/apps/control-plane/dist/main.js ]] || (cd "$SERVER" && pnpm --filter @nexus-mail/control-plane build >/dev/null)
+  local control_db
+  control_db=$(database_url nexus_e2e_control)
+  start control-plane env NODE_ENV=development PORT=13002 HOST=127.0.0.1 \
+    DATABASE_URL="$control_db" STALWART_URL="$STALWART_HTTP_URL" \
+    STALWART_API_KEY="$(cat "$SERVER/.run/secrets/e2e-api-key")" \
+    SERVICE_TOKENS="$(secret control-service 48)" WEBHOOK_SECRET="$(secret control-webhook 48)" \
+    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc SYSTEM_DOMAINS=example.edu SELF_SERVICE_DOMAINS=example.edu \
+    REPORT_DOMAIN=example.com MAIL_HOST=mail.example.com WEB_HOST=mail.example.com MAIL_HOST_IPV4=127.0.0.1 \
+    DNS_RESOLVER="$DEV_DNS" PROBATION_DAYS=0 \
+    node "$SERVER/apps/control-plane/dist/main.js"
+  wait_http http://127.0.0.1:13002/health/ready control-plane
+  # example.edu already exists on the mail server; the control plane adopts it as a system domain.
+  sudo docker exec nexus-mail-postgres psql -U accounts -d nexus_e2e_control -qc \
+    "INSERT INTO domains (name, organization_id, kind, ownership_token, verified_at) VALUES ('example.edu', NULL, 'system', 'e2e', now()) ON CONFLICT DO NOTHING" >/dev/null
+
+  [[ -f $ROOT/apps/account-center/.next/BUILD_ID ]] || (cd "$ROOT/apps/account-center" && npx next build >/dev/null)
+  start account-center env NODE_ENV=production PUBLIC_URL=http://127.0.0.1:13101 \
+    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc ACCOUNTS_URL=http://127.0.0.1:13001 \
+    SERVICE_CLIENT_SECRET="$(secret center-service 48)" CONTROL_PLANE_URL=http://127.0.0.1:13002 \
+    WEBMAIL_URL=http://127.0.0.1:13100 MAIL_DOMAINS=example.edu \
+    VALKEY_URL=redis://127.0.0.1:16379/7 SESSION_KEY="$(secret center-session-key)" \
+    bash -c "cd '$ROOT/apps/account-center' && exec npx next start -H 127.0.0.1 -p 13101"
+  wait_http http://127.0.0.1:13101/signed-out account-center
+
   cat >"$RUN/e2e.env" <<ENV
 WEBMAIL_URL=http://127.0.0.1:13100
 ACCOUNTS_URL=http://127.0.0.1:13001
+ACCOUNT_CENTER_URL=http://127.0.0.1:13101
 MAILPIT_URL=$SINK_HTTP_URL
 STALWART_SMTP_PORT=$STALWART_SMTP_PORT
 ENV
@@ -119,6 +163,8 @@ ENV
 
 down() {
   node "$SERVER/scripts/e2e-stalwart.mjs" default-directory off || log "Stalwart directory not reset"
+  stop account-center
+  stop control-plane
   stop web
   stop accounts
 }
