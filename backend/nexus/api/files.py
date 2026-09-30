@@ -5,12 +5,14 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import io
+import json
 import os
 import shutil
 import subprocess
 import tempfile
 import uuid
 import weakref
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -325,6 +327,32 @@ async def tresc(
     )
 
 
+async def _kawalki_zapisu(
+    request: Request, json_tresc: bool, limit_wejscia: int, za_duzy: HTTPException
+) -> AsyncIterator[bytes]:
+    """Bajty do zapisu: surowe ciało albo treść z koperty ``{"tresc": "..."}`` (UTF-8)."""
+    if not json_tresc:
+        async for kawalek in request.stream():
+            yield kawalek
+        return
+    surowe = bytearray()
+    async for kawalek in request.stream():
+        surowe += kawalek
+        if len(surowe) > limit_wejscia:
+            raise za_duzy
+    try:
+        dane = json.loads(bytes(surowe))
+        tresc = dane["tresc"]
+        if not isinstance(tresc, str):
+            raise TypeError
+        bajty = tresc.encode("utf-8")
+    except (ValueError, KeyError, TypeError) as blad:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, 'Ciało zapisu musi być JSON-em {"tresc": "…"}.'
+        ) from blad
+    yield bajty
+
+
 @router.put("/{file_id}/tresc")
 async def zapisz_tresc(
     file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
@@ -361,8 +389,16 @@ async def zapisz_tresc(
         status.HTTP_413_CONTENT_TOO_LARGE,
         f"Plik jest za duży: zapisać można najwyżej {tresc_limit_txt}.",
     )
+    json_tresc = typ_nosnika(request.headers.get("content-type", "")) == "application/json"
+    if json_tresc and not tekstowy:
+        raise HTTPException(
+            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Treść obrazu przesyła się jako surowe bajty."
+        )
     deklarowana = request.headers.get("content-length")
-    if deklarowana and deklarowana.isdigit() and int(deklarowana) > limit_pliku:
+    # Koperta JSON może być większa od treści (znaki sterujące zapisane jako \uXXXX), więc
+    # jej limit jest luźniejszy; właściwy limit liczy się na zakodowanej treści.
+    limit_wejscia = limit_pliku * 6 + 1024 if json_tresc else limit_pliku
+    if deklarowana and deklarowana.isdigit() and int(deklarowana) > limit_wejscia:
         raise za_duzy
     tymczasowa = sciezka.with_name(f".{sciezka.name}.{uuid.uuid4().hex}.tmp")
     skrot = hashlib.sha256()
@@ -370,7 +406,7 @@ async def zapisz_tresc(
     poczatek = b""
     try:
         with tymczasowa.open("wb") as wyjscie:
-            async for kawalek in request.stream():
+            async for kawalek in _kawalki_zapisu(request, json_tresc, limit_wejscia, za_duzy):
                 rozmiar += len(kawalek)
                 if rozmiar > limit_pliku:
                     raise za_duzy
