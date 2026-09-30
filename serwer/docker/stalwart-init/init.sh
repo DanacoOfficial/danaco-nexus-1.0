@@ -33,3 +33,8 @@ export STALWART_URL=http://127.0.0.1:$port STALWART_USER=admin STALWART_PASSWORD
 node /opt/stalwart-plan/dist/cli.js --container | stalwart-cli --no-color apply --stdin
 stalwart-cli --no-color create Action/ReloadSettings >/dev/null
 echo 'stalwart-init: plan applied'
+
+# The control plane manages Stalwart with an API key (Basic stops working with the OIDC default directory).
+if [ -n "${API_KEY_FILE:-}" ]; then
+  node /opt/create-api-key.mjs "$STALWART_URL" admin "$recovery" "$API_KEY_FILE"
+fi

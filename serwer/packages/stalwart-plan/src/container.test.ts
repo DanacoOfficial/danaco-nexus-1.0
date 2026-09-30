@@ -24,7 +24,11 @@ describe('containerEnvironment', () => {
         url: 'http://control-plane:13002/internal/webhooks/stalwart',
         signatureKeyVariable: 'NEXUS_WEBHOOK_KEY',
       },
-      oidc: { issuerUrl: 'https://accounts.example.com/oidc', audience: 'nexus-mail' },
+      oidc: {
+        issuerUrl: 'https://accounts.example.com/oidc',
+        audience: 'nexus-mail',
+        defaultDirectory: true,
+      },
       dnsResolver: { type: 'system' },
       certificate: {
         certificatePath: '/etc/stalwart/tls/mail.crt',
@@ -45,7 +49,8 @@ describe('containerEnvironment', () => {
       'example.net/r202610',
       'example.net/e202610',
     ]);
-    expect(environment.systemAccounts).toHaveLength(9);
+    expect(environment.systemAccounts).toHaveLength(10);
+    expect(environment.systemAccounts[1]).toMatchObject({ name: 'no-reply', domain: 'example.com' });
     expect(
       renderPlan(
         environment,
@@ -86,6 +91,12 @@ describe('containerEnvironment', () => {
       selector: 'r1',
       privateKeyPath: '/keys/example.com/rsa.key',
     });
+  });
+
+  it('keeps the internal directory as default on request', () => {
+    expect(containerEnvironment({ ...BASE, OIDC_DEFAULT_DIRECTORY: 'false' }).oidc?.defaultDirectory).toBe(
+      false,
+    );
   });
 
   it('refuses incomplete settings', () => {
