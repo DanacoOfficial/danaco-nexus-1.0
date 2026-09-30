@@ -51,9 +51,16 @@ std::string GaiaConfigJsonFor(std::string_view account_origin,
 
   // The browser is a public client (PKCE); Account ignores the secret, which
   // only has to be non-empty so the key cache does not fall back to Google's.
+  // Chromium allows signing in to the browser only when every OAuth client is
+  // configured (google_apis::HasOAuthClientConfigured()), so the remoting
+  // clients, unused by Nexus One, name the same client.
   base::DictValue api_keys;
-  api_keys.Set("GOOGLE_CLIENT_ID_MAIN", std::string(client_id));
-  api_keys.Set("GOOGLE_CLIENT_SECRET_MAIN", "public-client");
+  for (const char* suffix : {"MAIN", "REMOTING", "REMOTING_HOST"}) {
+    api_keys.Set(base::StrCat({"GOOGLE_CLIENT_ID_", suffix}),
+                 std::string(client_id));
+    api_keys.Set(base::StrCat({"GOOGLE_CLIENT_SECRET_", suffix}),
+                 "public-client");
+  }
 
   base::DictValue config;
   config.Set("urls", std::move(urls));
