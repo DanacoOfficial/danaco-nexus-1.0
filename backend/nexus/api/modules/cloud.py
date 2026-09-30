@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
 from nexus.api import conversations
-from nexus.api.auth import require_session
+from nexus.api.auth import oidc_zakres, require_session
 from nexus.api.conversations import file_payload
 from nexus.api.files import (
     INLINE_MIME_PREFIXES,
@@ -46,6 +46,7 @@ from nexus.chmura_konta import BladKontaChmury, KontoChmury, konto_wedlug_planu
 from nexus.cloud_service import CloudError, CloudService, check_name, clean_path
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
+from nexus.oidc.usluga import wymagaj_uslugi
 from nexus.platnosci.uprawnienia import Limity, komunikat_braku_miejsca, limity_uzytkownika
 from nexus.storage import FileStorage, guess_mime, safe_filename
 
@@ -55,7 +56,11 @@ _dziennik = logging.getLogger(__name__)
 # zdanie o tym, co się stało; szczegół zostaje w dzienniku serwera.
 BRAK_POLACZENIA = "Chmura nie odpowiedziała. Spróbuj ponownie za chwilę."
 
-router = APIRouter(prefix="/api/cloud", tags=["cloud"], dependencies=[Depends(require_session)])
+router = APIRouter(
+    prefix="/api/cloud",
+    tags=["cloud"],
+    dependencies=[Depends(oidc_zakres("nexus.cloud")), Depends(require_session), Depends(wymagaj_uslugi)],
+)
 
 MAX_CHUNK_BYTES = 100 * 1024 * 1024
 MAX_TO_CONVERSATION = 20
