@@ -25,6 +25,7 @@
 #include "components/version_info/channel.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "google_apis/gaia/gaia_urls.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
@@ -188,6 +189,31 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, WelcomePageChoosesProfileKind) {
                       "})"));
   EXPECT_EQ(browser()->GetProfile()->GetPrefs()->GetString(kProfileKindPref),
             "family");
+
+  // "Start browsing" leaves for the new tab page.
+  content::TestNavigationObserver navigation(tab);
+  EXPECT_TRUE(content::ExecJs(
+      tab, "document.querySelector('nexus-welcome-app').start()"));
+  navigation.Wait();
+  EXPECT_EQ(tab->GetController().GetLastCommittedEntry()->GetURL(),
+            GURL("chrome://nexus-newtab/"));
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SettingsPageShowsNexusSettings) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
+                                           GURL("chrome://nexus-settings/")));
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  EXPECT_EQ(true, content::EvalJs(
+                      tab,
+                      "customElements.whenDefined('nexus-settings-app')"
+                      ".then(async () => {"
+                      "  while (!document.querySelector("
+                      "      'nexus-appearance-section [role=radiogroup]')) {"
+                      "    await new Promise(r => setTimeout(r, 20));"
+                      "  }"
+                      "  return document.body.innerText.includes('Personal');"
+                      "})"));
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, IdentityAndSyncUseNexusServices) {

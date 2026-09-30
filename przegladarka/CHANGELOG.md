@@ -19,4 +19,9 @@ numer wydania Nexus.
 - Rodzaje profili i filtr treści profilu rodzinnego; katalog polityk `/etc/nexus-one/policies`
   (ADR-0028).
 - Nexus One Updater: tożsamość i serwer aktualizacji Nexus (`chrome/updater/branding.gni`).
+- Strona nowej karty `chrome://nexus-newtab` pod `chrome://newtab` (ADR-0030).
+- Strona powitalna przy pierwszym uruchomieniu (konto, rodzaj profilu; ADR-0031) i ustawienia Nexus
+  `chrome://nexus-settings`.
+- „Zapisz w Cloud” dla pobranych plików i kopia zapasowa danych Nexus profilu do Cloud (ADR-0032).
+- Pakiety Linux `.deb` i `.tar.xz` (`scripts/package.sh`).
 - `nexus_unittests`, skrypty `export-patches.sh`, `rebrand-strings.py`, `generate-strings.py`.
