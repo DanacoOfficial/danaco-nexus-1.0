@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TrashIcon } from "../../components/icons";
 import { describe } from "../_biuro/http";
+import { Checkbox, Select } from "../../ui";
 import { buttonClass, ErrorBanner, Field, inputClass, Modal, useConfirm } from "../_biuro/ui";
 import { calendarApi, type CalendarEvent, type CalendarInfo, type EventInput } from "./api";
 import { addDays, isoDay, parseWhen, timeRange } from "./grid";
@@ -213,10 +214,7 @@ export function EventDialog({
           <Field label="Tytuł">
             <input className={inputClass} value={form.summary} maxLength={300} onChange={(e) => set("summary", e.target.value)} />
           </Field>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={form.allDay} onChange={(e) => set("allDay", e.target.checked)} />
-            Cały dzień
-          </label>
+          <Checkbox checked={form.allDay} onChange={(zaznaczone) => set("allDay", zaznaczone)} label="Cały dzień" />
           <div className="grid grid-cols-2 gap-3">
             <Field label="Początek">
               <input
@@ -260,37 +258,30 @@ export function EventDialog({
           </Field>
           {!readOnly && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Przypomnienie">
-                <select className={inputClass} value={reminder} onChange={(e) => setReminder(e.target.value)}>
-                  {event && <option value="keep">Bez zmian</option>}
-                  {REMINDERS.map(([label, value]) => (
-                    <option key={label} value={String(value)}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+              <Select
+                label="Przypomnienie"
+                value={reminder}
+                onChange={setReminder}
+                options={[
+                  ...(event ? [{ value: "keep", label: "Bez zmian" }] : []),
+                  ...REMINDERS.map(([label, value]) => ({ value: String(value), label })),
+                ]}
+              />
               {!event ? (
-                <Field label="Powtarzanie">
-                  <select className={inputClass} value={repeat} onChange={(e) => setRepeat(e.target.value)}>
-                    {REPEATS.map(([label, value]) => (
-                      <option key={label} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
+                <Select
+                  label="Powtarzanie"
+                  value={repeat}
+                  onChange={setRepeat}
+                  options={REPEATS.map(([label, value]) => ({ value, label }))}
+                />
               ) : null}
               {!event && writableCalendars.length > 1 && (
-                <Field label="Kalendarz">
-                  <select className={inputClass} value={calendar} onChange={(e) => setCalendar(e.target.value)}>
-                    {writableCalendars.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
+                <Select
+                  label="Kalendarz"
+                  value={calendar}
+                  onChange={setCalendar}
+                  options={writableCalendars.map((item) => ({ value: item.id, label: item.name }))}
+                />
               )}
             </div>
           )}

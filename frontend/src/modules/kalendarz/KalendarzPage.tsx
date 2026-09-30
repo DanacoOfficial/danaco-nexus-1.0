@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlusIcon, SparkIcon } from "../../components/icons";
+import { Checkbox } from "../../ui";
 import { ApiError } from "../../api";
 import type { ModulePageProps } from "../registry";
 import { describe } from "../_biuro/http";
@@ -215,11 +216,16 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
       {(calendars?.length ?? 0) > 1 && (
         <div className="flex flex-wrap gap-2 border-b border-line px-3 py-2 md:px-5">
           {calendars?.map((calendar) => (
-            <label key={calendar.id} className="flex cursor-pointer items-center gap-1.5 text-xs text-muted">
-              <input
-                type="checkbox"
-                className="sr-only"
+            <div key={calendar.id} className="flex items-center gap-1.5 text-xs text-muted">
+              {/* Kolor kalendarza jest podpowiedzią, nie nośnikiem stanu: stan niesie pole wyboru. */}
+              <span
+                aria-hidden="true"
+                className="size-3 shrink-0 rounded-sm"
+                style={{ background: calendar.color, opacity: hidden.has(calendar.id) ? 0.35 : 1 }}
+              />
+              <Checkbox
                 checked={!hidden.has(calendar.id)}
+                label={calendar.name}
                 onChange={() =>
                   setHidden((current) => {
                     const next = new Set(current);
@@ -229,12 +235,7 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
                   })
                 }
               />
-              <span
-                className="size-3 rounded-sm border-2"
-                style={{ borderColor: calendar.color, background: hidden.has(calendar.id) ? "transparent" : calendar.color }}
-              />
-              {calendar.name}
-            </label>
+            </div>
           ))}
         </div>
       )}
