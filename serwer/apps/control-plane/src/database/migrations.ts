@@ -78,4 +78,18 @@ export const MIGRATIONS: readonly { id: string; sql: string }[] = [
       CREATE INDEX message_trace_recipient ON message_trace (recipient);
     `,
   },
+  {
+    // Groups people create in Account Center (ADR-0022); lists made by administrators have no owner.
+    id: '0002_list_owners',
+    sql: `
+      CREATE TABLE list_owners (
+        list_id text PRIMARY KEY,
+        address text NOT NULL,
+        domain text NOT NULL,
+        owner_subject text NOT NULL,
+        created_at timestamptz NOT NULL DEFAULT now()
+      );
+      CREATE INDEX list_owners_owner ON list_owners (owner_subject);
+    `,
+  },
 ];

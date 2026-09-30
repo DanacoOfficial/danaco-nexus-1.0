@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createHarness, type Harness } from '../test-support/harness.js';
+import { createHarness, type Harness, userToken } from '../test-support/harness.js';
 
 let h: Harness;
 const api = () => request(h.app.getHttpServer());
@@ -89,5 +89,66 @@ describe('mailing lists', () => {
     expect(listed.body).toEqual([
       { id: created.body.id, address: 'projekt@example.net', recipients: [], description: null },
     ]);
+  });
+});
+
+describe('self-service groups (Account Center)', () => {
+  async function selfHarness() {
+    await h.app.close();
+    h = await createHarness({
+      SELF_SERVICE_DOMAINS: 'example.com',
+      SELF_SERVICE_MAX_LISTS: '1',
+      SELF_SERVICE_MAX_LIST_MEMBERS: '2',
+    });
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+  }
+  const as = (subject: string) => ({ authorization: `Bearer ${userToken(subject)}` });
+
+  it('lets a person create, change and delete their own group within limits', async () => {
+    await selfHarness();
+    const created = await api()
+      .post('/v1/me/lists')
+      .set(as('u-ewa'))
+      .send({ localPart: 'rodzina.nowak', domain: 'Example.com', recipients: ['a@example.org'] })
+      .expect(201);
+    const id = (created.body as { id: string }).id;
+    expect((await api().get('/v1/me/lists').set(as('u-ewa')).expect(200)).body).toMatchObject([
+      { address: 'rodzina.nowak@example.com', recipients: ['a@example.org'] },
+    ]);
+    expect((await api().get('/v1/me/lists').set(as('u-other')).expect(200)).body).toEqual([]);
+    await api()
+      .post('/v1/me/lists')
+      .set(as('u-ewa'))
+      .send({ localPart: 'druga.grupa', domain: 'example.com', recipients: [] })
+      .expect(409);
+    await api()
+      .put(`/v1/me/lists/${id}/recipients`)
+      .set(as('u-ewa'))
+      .send({ recipients: ['a@example.org', 'b@example.org', 'c@example.org'] })
+      .expect(409);
+    const changed = await api()
+      .put(`/v1/me/lists/${id}/recipients`)
+      .set(as('u-ewa'))
+      .send({ recipients: ['b@example.org'] })
+      .expect(200);
+    expect(changed.body).toMatchObject({ recipients: ['b@example.org'] });
+    await api().put(`/v1/me/lists/${id}/recipients`).set(as('u-other')).send({ recipients: [] }).expect(404);
+    await api().delete(`/v1/me/lists/${id}`).set(as('u-other')).expect(404);
+    await api().delete(`/v1/me/lists/${id}`).set(as('u-ewa')).expect(204);
+    expect((await api().get('/v1/me/lists').set(as('u-ewa')).expect(200)).body).toEqual([]);
+  });
+
+  it('refuses other domains and oversized groups', async () => {
+    await selfHarness();
+    await api()
+      .post('/v1/me/lists')
+      .set(as('u-ewa'))
+      .send({ localPart: 'grupa', domain: 'example.net', recipients: [] })
+      .expect(403);
+    await api()
+      .post('/v1/me/lists')
+      .set(as('u-ewa'))
+      .send({ localPart: 'grupa', domain: 'example.com', recipients: ['a@x.pl', 'b@x.pl', 'c@x.pl'] })
+      .expect(409);
   });
 });

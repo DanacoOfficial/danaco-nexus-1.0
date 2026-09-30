@@ -17,7 +17,7 @@ import {
   MyMailboxesController,
 } from './mailboxes/mailboxes.controller.js';
 import { MailboxesService } from './mailboxes/mailboxes.service.js';
-import { MailingListsController } from './mailing-lists/mailing-lists.controller.js';
+import { MailingListsController, MyListsController } from './mailing-lists/mailing-lists.controller.js';
 import { MailingListsService } from './mailing-lists/mailing-lists.service.js';
 import { ProblemDetailsFilter } from './problem.js';
 import {
@@ -63,6 +63,7 @@ export class AppModule {
         AuditController,
         AccountLifecycleController,
         MyMailboxesController,
+        MyListsController,
         DomainsController,
         MailboxesController,
         MailingListsController,
