@@ -31,6 +31,16 @@ export interface AuditRecord {
   reason?: string;
 }
 
+export interface TraceEvent {
+  at: string;
+  event: string;
+  queueId: string | null;
+  messageId: string | null;
+  sender: string | null;
+  recipient: string | null;
+  status: string | null;
+}
+
 /** A refused or failed portal call; `forbidden` is the admin API's decision for the caller's role. */
 export class AdminError extends Error {
   constructor(readonly status: number) {
@@ -54,6 +64,8 @@ export interface AdminApi {
   grant: (organization: string, subject: string, role: Role) => Promise<void>;
   revoke: (organization: string, subject: string) => Promise<void>;
   audit: (organization: string) => Promise<AuditRecord[]>;
+  /** Message trace of the last day for an address (with `@`) or a Message-ID. */
+  trace: (organization: string, search: string) => Promise<TraceEvent[]>;
 }
 
 /** Calls of the portal BFF (`/api/admin/...`); state-changing calls carry the CSRF marker. */
@@ -107,5 +119,12 @@ export class AdminClient implements AdminApi {
 
   audit(organization: string): Promise<AuditRecord[]> {
     return this.call(`organizations/${organization}/audit?limit=100`);
+  }
+
+  trace(organization: string, search: string): Promise<TraceEvent[]> {
+    const value = search.trim();
+    // A Message-ID is written in angle brackets; an address has an `@` and none.
+    const parameter = /^[^<>\s]+@[^<>\s]+$/.test(value) ? 'address' : 'messageId';
+    return this.call(`organizations/${organization}/trace?${parameter}=${encodeURIComponent(value)}`);
   }
 }

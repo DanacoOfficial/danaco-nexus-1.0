@@ -9,11 +9,12 @@ import {
   type Domain,
   type Role,
   type RoleAssignment,
+  type TraceEvent,
   type UserProfile,
 } from '../client/admin-client';
 import { type Locale, type MessageKey, messages } from '../i18n/messages';
 
-type Tab = 'domains' | 'users' | 'admins' | 'audit';
+type Tab = 'domains' | 'users' | 'admins' | 'audit' | 'trace';
 
 const ROLE_LABELS: Record<Role, MessageKey> = {
   owner: 'roleOwner',
@@ -94,7 +95,7 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
         </datalist>
       </label>
       <nav className="flex gap-2" role="tablist">
-        {(['domains', 'users', 'admins', 'audit'] as const).map((name) => (
+        {(['domains', 'users', 'admins', 'audit', 'trace'] as const).map((name) => (
           <button
             key={name}
             role="tab"
@@ -132,6 +133,9 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
           ) : null}
           {tab === 'audit' ? (
             <Audit client={client} organization={organization} t={t} onError={report} />
+          ) : null}
+          {tab === 'trace' ? (
+            <Trace client={client} organization={organization} t={t} onError={report} />
           ) : null}
         </section>
       ) : null}
@@ -311,6 +315,61 @@ function Admins({ client, organization, t, onError, onSaved }: PanelProps & { on
           {t.grant}
         </button>
       </form>
+    </div>
+  );
+}
+
+/** Message trace of the last day, limited by admin-api to the organization's domains. */
+function Trace({ client, organization, t, onError }: PanelProps) {
+  const [search, setSearch] = useState('');
+  const [events, setEvents] = useState<TraceEvent[] | null>(null);
+  return (
+    <div className="flex flex-col gap-3">
+      <form
+        className="flex gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (search.trim()) client.trace(organization, search).then(setEvents, onError);
+        }}
+      >
+        <input
+          aria-label={t.traceSearch}
+          placeholder={t.traceSearch}
+          className="flex-1 rounded-lg border border-line bg-canvas px-3 py-2"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+          }}
+        />
+        <button type="submit" className="rounded-lg bg-accent px-3 py-2 text-on-accent">
+          {t.search}
+        </button>
+      </form>
+      {events?.length === 0 ? <p>{t.empty}</p> : null}
+      {events && events.length > 0 ? (
+        <table className="w-full text-left">
+          <thead>
+            <tr>
+              <th>{t.when}</th>
+              <th>{t.event}</th>
+              <th>{t.sender}</th>
+              <th>{t.recipient}</th>
+              <th>{t.status}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {events.map((entry, index) => (
+              <tr key={`${entry.at}-${String(index)}`}>
+                <td>{entry.at.replace('T', ' ').slice(0, 19)}</td>
+                <td>{entry.event}</td>
+                <td>{entry.sender ?? '—'}</td>
+                <td>{entry.recipient ?? '—'}</td>
+                <td>{entry.status ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
     </div>
   );
 }
