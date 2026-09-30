@@ -10,7 +10,9 @@ działają protokołem tus 1.0 (`docs/uploads.md`), pobrania są skanowane ClamA
 | `apps/portal` | portal React (pod `/cloud/` na originie portali, ADR-0023)            |
 
 Wspólny `@nexus/service-kit` pochodzi z repozytorium `nexus-account` (ADR-0022), więc oba
-repozytoria leżą obok siebie.
+repozytoria leżą obok siebie. To zależność `file:`, którą pnpm kopiuje przy instalacji: najpierw
+`pnpm install && pnpm build` w `../nexus-account` (i w `../nexus-design-system`), potem instalacja
+tutaj; po zmianie service-kit — `pnpm install --force`.
 
 ## Polecenia
 
