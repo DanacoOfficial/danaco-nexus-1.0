@@ -140,3 +140,6 @@ deploy/wydania/*.env
 
 # Ślad sesji telemetrii onnxruntime przy testach (bazy SQLite „:memory:”).
 :memory:.ses
+
+# Pakiet serwerowy prerenderu (vite build --ssr)
+frontend/dist-ssr/
