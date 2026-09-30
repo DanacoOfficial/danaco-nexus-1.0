@@ -180,7 +180,7 @@ describe("zaproszenie z odsyłacza", () => {
 
     await waitFor(() => expect(przyjmij).toHaveBeenCalledWith("abc"));
     expect((await screen.findByRole("status")).textContent).toBe(
-      "Zaproszenie przyjęte — jesteś w grupie „Kancelaria”.",
+      "Zaproszenie przyjęte – jesteś w grupie „Kancelaria”.",
     );
     // Stan grupy z odpowiedzi serwera: widok członka, bez karty zaproszenia.
     expect(screen.getByText(/wspólnej puli założyciela/)).toBeTruthy();

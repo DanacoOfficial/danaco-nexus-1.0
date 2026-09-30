@@ -309,7 +309,7 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
         <h2 className="text-sm font-medium text-muted uppercase">W toku</h2>
         {overview && overview.active.length === 0 && (
           <p className="rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
-            Brak zadań w toku. Zleć zadanie powyżej — wynik znajdziesz tutaj.
+            Brak zadań w toku. Zleć zadanie powyżej – wynik znajdziesz tutaj.
           </p>
         )}
         {overview?.active.map((task) => (

@@ -92,7 +92,7 @@ export function Potwierdzenie({ cennik }: { cennik: CennikInfo }) {
           {groszy > 0
             ? `${koniec} pobierzemy ${kwota(groszy, cennik.waluta)}${rozliczenie ? ` (${rozliczenie})` : ""}.`
             : `Po tym dniu plan przechodzi w płatny${rozliczenie ? ` (${rozliczenie})` : ""}.`}{" "}
-          Zrezygnujesz w każdej chwili w zakładce „Twój plan” przyciskiem „Zrezygnuj z planu” — do końca
+          Zrezygnujesz w każdej chwili w zakładce „Twój plan” przyciskiem „Zrezygnuj z planu” – do końca
           okresu próbnego bez opłaty.
         </p>
       </section>
@@ -104,7 +104,7 @@ export function Potwierdzenie({ cennik }: { cennik: CennikInfo }) {
         <CheckIcon size={18} /> Zakup przyjęty
       </h2>
       <p className="mt-2 text-sm text-muted">
-        Plan {nazwa_planu} jest włączony{rozliczenie ? ` — ${rozliczenie}` : ""}
+        Plan {nazwa_planu} jest włączony{rozliczenie ? ` – ${rozliczenie}` : ""}
         {okres_do ? `, kolejne odnowienie ${data(okres_do)}` : ""}. Faktura pojawia się na liście niżej
         w ciągu kilku minut od potwierdzenia płatności przez Stripe.
       </p>
@@ -177,7 +177,7 @@ export function PlatnosciPage() {
           <AlertIcon size={16} /> {blad}
         </p>
         <p className="text-sm text-muted">
-          Cennik pobiera się z serwera. Odśwież stronę za chwilę — dostęp i plan pozostają
+          Cennik pobiera się z serwera. Odśwież stronę za chwilę – dostęp i plan pozostają
           bez zmian.
         </p>
       </Przewijany>
@@ -203,7 +203,7 @@ export function PlatnosciPage() {
       )}
       {powrot === "rozliczenia" && (
         <p className="rounded-xl border border-line px-3.5 py-2.5 text-sm text-muted">
-          Wracasz z rozliczeń Stripe. Zmiany widać poniżej — jeżeli jeszcze ich nie ma, odśwież stronę
+          Wracasz z rozliczeń Stripe. Zmiany widać poniżej – jeżeli jeszcze ich nie ma, odśwież stronę
           za chwilę.
         </p>
       )}

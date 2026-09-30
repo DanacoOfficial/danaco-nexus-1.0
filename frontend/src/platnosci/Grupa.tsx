@@ -261,8 +261,8 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
         if (nowa) setMiejsca(nowa.miejsca);
         setPotwierdzenie(
           nowa?.nazwa
-            ? `Zaproszenie przyjęte — jesteś w grupie „${nowa.nazwa}”.`
-            : "Zaproszenie przyjęte — jesteś w grupie.",
+            ? `Zaproszenie przyjęte – jesteś w grupie „${nowa.nazwa}”.`
+            : "Zaproszenie przyjęte – jesteś w grupie.",
         );
         onPrzyjecie?.();
       }}
@@ -282,7 +282,7 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
           Grupa
         </h2>
         <p className="mt-1.5 text-sm text-muted">
-          Na planie Grupa pracuje do {miejsca || 5} osób na jednej puli dostępu — kupuje ją
+          Na planie Grupa pracuje do {miejsca || 5} osób na jednej puli dostępu – kupuje ją
           założyciel, a do opłaty za plan dochodzi opłata za każdego użytkownika. Rolę założyciela można
           później przekazać komuś innemu.
         </p>
@@ -329,7 +329,7 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
       </div>
       <p className="mt-1.5 text-sm text-muted">
         {grupa.jestem_zalozycielem
-          ? "Praca całej grupy schodzi z Twojej puli dostępu — to Ty ją przedłużasz."
+          ? "Praca całej grupy schodzi z Twojej puli dostępu – to Ty ją przedłużasz."
           : "Pracujesz na wspólnej puli założyciela grupy."}
       </p>
 
@@ -351,7 +351,7 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm text-fg">
                 {czlonek.nazwa || czlonek.email}
-                {czlonek.to_ja && <span className="text-muted"> — to Ty</span>}
+                {czlonek.to_ja && <span className="text-muted"> – to Ty</span>}
               </span>
               <span className="block truncate text-xs text-muted">{czlonek.email}</span>
             </span>

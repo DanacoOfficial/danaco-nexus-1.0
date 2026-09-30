@@ -149,7 +149,7 @@ function Karta({
           {opisOkresuProbnego(plan) && !biezacy && (
             <p className="mt-3 text-xs text-muted">
               {subskrypcja.probny_wykorzystany
-                ? "Okres próbny został już wykorzystany — plan zaczyna się od okresu płatnego."
+                ? "Okres próbny został już wykorzystany – plan zaczyna się od okresu płatnego."
                 : opisOkresuProbnego(plan)}
             </p>
           )}
@@ -180,7 +180,7 @@ function PlanOplacaZalozyciel({ grupa }: { grupa: PlanGrupyInfo }) {
       <p className="mt-2 text-sm text-muted">
         Pracujesz {wGrupie(grupa)} na planie {grupa.nazwa_planu}, który opłaca założyciel{" "}
         {zalozycielGrupy(grupa)}. Dopóki jesteś w grupie, nie kupujesz ani nie zmieniasz własnego
-        planu — cennik jest tu do wglądu, a plan wybierzesz po wyjściu z grupy.
+        planu – cennik jest tu do wglądu, a plan wybierzesz po wyjściu z grupy.
       </p>
     </section>
   );
@@ -262,7 +262,7 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
       const rozliczenie = opisOkresu(wynik.okres);
       setPrzekierowanie(
         wynik.tryb === "portal"
-          ? `Zmianę na plan ${nazwa} (${rozliczenie}) potwierdzisz w rozliczeniach Stripe — otwieram je…`
+          ? `Zmianę na plan ${nazwa} (${rozliczenie}) potwierdzisz w rozliczeniach Stripe – otwieram je…`
           : `Przechodzę do bezpiecznej płatności Stripe za plan ${nazwa} (${rozliczenie})…`,
       );
       window.location.assign(wynik.url);
@@ -280,9 +280,9 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
           Jako `h1` dawał na tym widoku dwa nagłówki pierwszego stopnia. */}
         <h2 className="font-heading text-2xl">{grupa ? "Plany i ceny" : "Wybierz plan"}</h2>
         <p className="text-sm text-muted">
-          Każdy plan daje dostęp na okres rozliczeniowy — im wyższy, tym więcej pracy zdążysz
+          Każdy plan daje dostęp na okres rozliczeniowy – im wyższy, tym więcej pracy zdążysz
           zlecić i tym więcej zadań naraz.{grupa ? "" : " Plan zmienisz i zakończysz w każdej chwili."}{" "}
-          Płatność obsługuje Stripe — Nexus nie przechowuje danych karty.
+          Płatność obsługuje Stripe – Nexus nie przechowuje danych karty.
         </p>
       </header>
 
@@ -293,7 +293,7 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
           <section className="rounded-3xl border border-line bg-raised/40 p-5 md:p-6">
             <h2 className="font-heading text-lg">Sprzedaż nie jest jeszcze włączona</h2>
             <p className="mt-2 text-sm text-muted">
-              Planów nie da się dziś kupić. Konto pracuje na przydzielonym zakresie — jego wykorzystanie
+              Planów nie da się dziś kupić. Konto pracuje na przydzielonym zakresie – jego wykorzystanie
               widzisz w zakładce „Twój plan”.
             </p>
           </section>

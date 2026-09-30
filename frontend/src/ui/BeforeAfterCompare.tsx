@@ -98,7 +98,7 @@ export function BeforeAfterCompare({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={procent}
-          aria-valuetext={`${procent}% — po lewej przed, po prawej po`}
+          aria-valuetext={`${procent}% – po lewej przed, po prawej po`}
           onKeyDown={klawisz}
           onPointerDown={(zdarzenie) => {
             zdarzenie.currentTarget.setPointerCapture(zdarzenie.pointerId);
