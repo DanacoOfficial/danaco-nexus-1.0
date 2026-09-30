@@ -26,6 +26,13 @@ const TYMCZASOWE = [
   "components/Sidebar.tsx", // usuwa W1 (karta 11.5)
 ];
 
+/** Miejsca, w których przycisk główny ma jeszcze własny wygląd; każde należy do innego wykonawcy. */
+const TYMCZASOWE_PRZYCISKI = [
+  ...TYMCZASOWE,
+  "shell/Workspace.tsx", // W1 (karta 11.10, wiersz Workspace)
+  "platnosci/PasekPlanu.tsx", // W1 (karta 11.10, pasek dostępu)
+];
+
 const WZORCE: Array<{ nazwa: string; wzorzec: RegExp }> = [
   { nazwa: "window.prompt", wzorzec: /window\.prompt\s*\(/ },
   { nazwa: "window.confirm", wzorzec: /window\.confirm\s*\(/ },
@@ -71,6 +78,21 @@ describe("jednolite komponenty", () => {
       });
     }
     expect(naruszenia, `poza biblioteką: ${naruszenia.join("; ")}`).toEqual([]);
+  });
+
+  it("przycisk główny to ui/Button, a nie <button> z własnym tłem akcentu", async () => {
+    // Trzy klienty pisali przyciski po swojemu: w aplikacji było jedenaście wariantów wysokości,
+    // promienia i pisma. Przycisk z tłem akcentu ma być `<Button variant="primary">` (rozmiar sm albo md).
+    const naruszenia: string[] = [];
+    for (const { sciezka, tresc } of await pliki()) {
+      if (wylaczony(sciezka) || TYMCZASOWE_PRZYCISKI.some((wpis) => sciezka.startsWith(wpis))) continue;
+      for (const tag of tresc.match(/<button\b[^>]*?(?:=>[^>]*?)*>/gs) ?? []) {
+        if (/bg-accent-fill|bg-accent(?![-\w])/.test(tag)) {
+          naruszenia.push(`${sciezka}: ${tag.replace(/\s+/g, " ").slice(0, 90)}`);
+        }
+      }
+    }
+    expect(naruszenia, `własne przyciski główne: ${naruszenia.join("; ")}`).toEqual([]);
   });
 
   it("lista tymczasowa zawiera tylko miejsca, które naprawdę jeszcze łamią regułę", async () => {
