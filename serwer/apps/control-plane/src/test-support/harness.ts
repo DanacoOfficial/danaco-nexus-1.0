@@ -11,6 +11,8 @@ import { FakeStalwart } from './fake-stalwart.js';
 
 export const SERVICE_TOKEN = 's'.repeat(40);
 export const WEBHOOK_SECRET = 'w'.repeat(40);
+/** A JWT-shaped token the verifier double accepts as a Nexus Accounts service token. */
+export const ACCOUNTS_JWT_DOUBLE = 'aaaa.bbbb.cccc';
 
 /** DNS double: tests publish records into `zone` to simulate a customer editing their DNS. */
 export class FakeDns {
@@ -72,7 +74,13 @@ export async function createHarness(overrides: Record<string, string> = {}): Pro
   const now = { value: new Date('2026-09-15T10:00:00Z') };
   const app = await createApp(
     config,
-    { pool, stalwart: stalwart as unknown as StalwartAdminClient, dns: dns.query, clock: () => now.value },
+    {
+      pool,
+      stalwart: stalwart as unknown as StalwartAdminClient,
+      dns: dns.query,
+      clock: () => now.value,
+      verifyAccessToken: (token) => Promise.resolve(token === ACCOUNTS_JWT_DOUBLE ? 'nexus-accounts' : null),
+    },
     false,
   );
   await app.init();

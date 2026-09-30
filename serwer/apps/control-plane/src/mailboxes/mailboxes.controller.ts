@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { ApiExcludeController } from '@nestjs/swagger';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { Actor, BodySchema, parse, QuerySchema } from '../http.js';
@@ -86,5 +87,19 @@ export class MailboxesController {
   @HttpCode(200)
   async endProbations(): Promise<{ released: string[] }> {
     return { released: await this.mailboxes.endProbations() };
+  }
+}
+
+/** Lifecycle calls from Nexus Accounts (ADR-0008): deleting an account removes its mailboxes. */
+@ApiExcludeController()
+@UseGuards(ServiceTokenGuard)
+@Controller('internal/accounts')
+export class AccountLifecycleController {
+  constructor(private readonly mailboxes: MailboxesService) {}
+
+  @Delete(':subject')
+  @HttpCode(204)
+  async accountDeleted(@Param('subject') subject: string, @Actor() actor: string): Promise<void> {
+    await this.mailboxes.removeAllOf(subject, actor);
   }
 }

@@ -226,6 +226,19 @@ export class MailboxesService {
     await this.store.audit({ actor, action: 'mailbox.delete', target: row.address });
   }
 
+  /**
+   * Removes every mailbox of a deleted Nexus account. A legal hold on any of them refuses the whole
+   * request before anything is deleted, so Nexus Accounts keeps the account and retries later.
+   */
+  async removeAllOf(ownerSubject: string, actor: string): Promise<number> {
+    const rows = await this.store.mailboxesOf(ownerSubject);
+    if (rows.some((row) => row.legalHold)) {
+      throw new DomainProblem(409, 'legal-hold', 'A mailbox of the account is under legal hold');
+    }
+    for (const row of rows) await this.remove(row.id, actor);
+    return rows.length;
+  }
+
   /** Lifts the new-account limit from mailboxes whose probation ended; returns their addresses. */
   async endProbations(): Promise<string[]> {
     const ended = await this.store.endedProbations(this.clock());

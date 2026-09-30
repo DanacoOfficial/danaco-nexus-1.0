@@ -32,6 +32,9 @@ export const configSchema = z.object({
     )
     .pipe(z.array(secret).min(1)),
   WEBHOOK_SECRET: secret,
+  /** Issuer of Nexus Accounts; when set, its access tokens with the `mail:admin` scope are accepted. */
+  ACCOUNTS_ISSUER: z.url().optional(),
+  CONTROL_PLANE_AUDIENCE: z.string().min(1).default('nexus-mail-control'),
   /** Domains owned by the platform; mailboxes there are created by the Account Center. */
   SYSTEM_DOMAINS: z
     .string()

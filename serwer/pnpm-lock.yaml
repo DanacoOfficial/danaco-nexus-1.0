@@ -247,6 +247,9 @@ importers:
       '@nexus-mail/stalwart-client':
         specifier: workspace:*
         version: link:../../packages/stalwart-client
+      jose:
+        specifier: 6.2.12
+        version: 6.2.12
       pg:
         specifier: ^8.13.0
         version: 8.23.0

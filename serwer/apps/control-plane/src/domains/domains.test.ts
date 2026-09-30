@@ -45,8 +45,8 @@ describe('domains', () => {
       .expect(201);
     expect(body).toMatchObject({ name: 'example.com', kind: 'system', verified: true });
     expect(body.dkim).toEqual([
-      { selector: 'nm202609r', algorithm: 'rsa-sha256', stage: 'active' },
       { selector: 'nm202609e', algorithm: 'ed25519-sha256', stage: 'active' },
+      { selector: 'nm202609r', algorithm: 'rsa-sha256', stage: 'active' },
     ]);
     expect([...h.stalwart.dkim.values()].map((key) => key.stage)).toEqual(['active', 'active']);
     const list = await api().get('/v1/domains').set(h.auth).expect(200);
@@ -115,7 +115,7 @@ describe('domains', () => {
     const rotating = await api().post('/v1/domains/example.com/dkim/rotate').set(h.auth).expect(200);
     expect(
       rotating.body.dkim.map((key: { selector: string; stage: string }) => `${key.selector}:${key.stage}`),
-    ).toEqual(['nm202609r:active', 'nm202609e:active', 'nm202609r-1:pending', 'nm202609e-1:pending']);
+    ).toEqual(['nm202609e:active', 'nm202609e-1:pending', 'nm202609r:active', 'nm202609r-1:pending']);
     await api().post('/v1/domains/example.com/dkim/rotate').set(h.auth).expect(409);
 
     // Not published yet: nothing moves.
@@ -126,7 +126,7 @@ describe('domains', () => {
     const promoted = await api().post('/v1/domains/example.com/dkim/advance').set(h.auth).expect(200);
     expect(
       promoted.body.dkim.map((key: { selector: string; stage: string }) => `${key.selector}:${key.stage}`),
-    ).toEqual(['nm202609r:retiring', 'nm202609e:retiring', 'nm202609r-1:active', 'nm202609e-1:active']);
+    ).toEqual(['nm202609e:retiring', 'nm202609e-1:active', 'nm202609r:retiring', 'nm202609r-1:active']);
 
     h.now.value = new Date(h.now.value.getTime() + 24 * 60 * 60 * 1000);
     const early = await api().post('/v1/domains/example.com/dkim/advance').set(h.auth).expect(200);
@@ -135,8 +135,8 @@ describe('domains', () => {
     h.now.value = new Date(h.now.value.getTime() + 7 * 24 * 60 * 60 * 1000);
     const withdrawn = await api().post('/v1/domains/example.com/dkim/advance').set(h.auth).expect(200);
     expect(withdrawn.body.dkim.map((key: { selector: string }) => key.selector)).toEqual([
-      'nm202609r-1',
       'nm202609e-1',
+      'nm202609r-1',
     ]);
     expect(h.stalwart.dkim.size).toBe(2);
   });

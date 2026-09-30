@@ -29,6 +29,7 @@ const dependencies: ControlPlaneDependencies = {
   stalwart: inert,
   dns: unavailable,
   clock: () => new Date(0),
+  verifyAccessToken: () => Promise.resolve(null),
 };
 const config = loadConfig({
   DATABASE_URL: 'postgres://export@127.0.0.1/export',
