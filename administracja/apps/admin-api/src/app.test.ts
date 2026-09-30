@@ -89,6 +89,13 @@ async function start(
     ),
     releaseQuarantined: vi.fn(() => Promise.resolve()),
     deleteQuarantined: vi.fn(() => Promise.reject(new UpstreamError('control-plane', 409))),
+    sharedMailboxes: vi.fn(() => Promise.resolve([])),
+    createSharedMailbox: vi.fn((_org: string, input: { localPart: string; domain: string }) =>
+      Promise.resolve({ id: 's1', address: `${input.localPart}@${input.domain}`, members: [] }),
+    ),
+    grantSharedMailbox: vi.fn(() => Promise.resolve({ id: 's1', members: [] })),
+    revokeSharedMailbox: vi.fn(() => Promise.resolve()),
+    deleteSharedMailbox: vi.fn(() => Promise.reject(new UpstreamError('control-plane', 409))),
     mailboxesOf: vi.fn(() => Promise.resolve([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }])),
     mailbox: vi.fn(() => Promise.resolve({ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' })),
     setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
@@ -445,6 +452,75 @@ describe('quarantine', () => {
           .set('authorization', await auth('admin-a'))
       ).status,
     ).toBe(400);
+  });
+});
+
+describe('shared mailboxes', () => {
+  it('lists, creates, shares and deletes shared mailboxes and validates the input', async () => {
+    const { server, controlPlane } = await start();
+    const token = await auth('admin-a');
+    const base = `/v1/organizations/${ORG_A}/shared-mailboxes`;
+    const listed = await request(server)
+      .get(base)
+      .set('authorization', await auth('helpdesk-a'));
+    expect(listed.status).toBe(200);
+    expect(listed.body).toEqual([]);
+    const created = await request(server)
+      .post(base)
+      .set('authorization', token)
+      .send({ localPart: 'biuro', domain: 'a.example', displayName: ' Biuro ' });
+    expect(created.status).toBe(201);
+    expect(controlPlane.createSharedMailbox).toHaveBeenCalledWith(ORG_A, {
+      localPart: 'biuro',
+      domain: 'a.example',
+      displayName: 'Biuro',
+    });
+    await request(server)
+      .post(base)
+      .set('authorization', token)
+      .send({ localPart: 'kontakt', domain: 'a.example' });
+    expect(controlPlane.createSharedMailbox).toHaveBeenLastCalledWith(ORG_A, {
+      localPart: 'kontakt',
+      domain: 'a.example',
+    });
+    for (const body of [{ localPart: 'Biuro', domain: 'a.example' }, { localPart: 'biuro' }, {}]) {
+      expect((await request(server).post(base).set('authorization', token).send(body)).status).toBe(400);
+    }
+    const granted = await request(server)
+      .put(`${base}/s1/members`)
+      .set('authorization', token)
+      .send({ address: 'Ann@A.example', rights: 'read-send' });
+    expect(granted.status).toBe(200);
+    expect(controlPlane.grantSharedMailbox).toHaveBeenCalledWith(ORG_A, 's1', 'ann@a.example', 'read-send');
+    for (const body of [
+      { address: 'ann@a.example', rights: 'admin' },
+      { address: 'nope', rights: 'read' },
+    ]) {
+      expect(
+        (await request(server).put(`${base}/s1/members`).set('authorization', token).send(body)).status,
+      ).toBe(400);
+    }
+    const forbidden = await request(server)
+      .put(`${base}/s1/members`)
+      .set('authorization', await auth('helpdesk-a'))
+      .send({ address: 'ann@a.example', rights: 'read' });
+    expect(forbidden.status).toBe(403);
+    expect(forbidden.headers['content-type']).toContain('application/problem+json');
+    expect((await request(server).delete(`${base}/s1/members/m1`).set('authorization', token)).status).toBe(
+      204,
+    );
+    expect(controlPlane.revokeSharedMailbox).toHaveBeenCalledWith(ORG_A, 's1', 'm1');
+    expect(
+      (await request(server).delete(`${base}/s1/members/m%2F1`).set('authorization', token)).status,
+    ).toBe(400);
+    const held = await request(server).delete(`${base}/s1`).set('authorization', token);
+    expect(held.status).toBe(409);
+    expect(controlPlane.deleteSharedMailbox).toHaveBeenCalledWith(ORG_A, 's1');
+    expect(
+      (await request(server).get('/v1/organizations/not-a-uuid/shared-mailboxes').set('authorization', token))
+        .status,
+    ).toBe(400);
+    expect((await request(server).get(base)).status).toBe(401);
   });
 });
 

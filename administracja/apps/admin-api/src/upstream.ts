@@ -169,6 +169,63 @@ export class ControlPlaneClient {
     );
   }
 
+  private sharedUrl(organizationId: string, suffix = ''): string {
+    return this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/shared-mailboxes${suffix}`);
+  }
+
+  /** Shared mailboxes of the organization with the users who may use them (ADR-0030). */
+  sharedMailboxes(organizationId: string): Promise<SharedMailbox[]> {
+    return call('control-plane', this.fetchImpl, this.sharedUrl(organizationId), this.token);
+  }
+
+  createSharedMailbox(
+    organizationId: string,
+    input: { localPart: string; domain: string; displayName?: string },
+  ): Promise<SharedMailbox> {
+    return call('control-plane', this.fetchImpl, this.sharedUrl(organizationId), this.token, {
+      method: 'POST',
+      body: input,
+    });
+  }
+
+  async deleteSharedMailbox(organizationId: string, mailboxId: string): Promise<void> {
+    await call(
+      'control-plane',
+      this.fetchImpl,
+      this.sharedUrl(organizationId, `/${encodeURIComponent(mailboxId)}`),
+      this.token,
+      { method: 'DELETE' },
+    );
+  }
+
+  grantSharedMailbox(
+    organizationId: string,
+    mailboxId: string,
+    address: string,
+    rights: SharedRights,
+  ): Promise<SharedMailbox> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.sharedUrl(organizationId, `/${encodeURIComponent(mailboxId)}/members`),
+      this.token,
+      { method: 'PUT', body: { address, rights } },
+    );
+  }
+
+  async revokeSharedMailbox(organizationId: string, mailboxId: string, memberId: string): Promise<void> {
+    await call(
+      'control-plane',
+      this.fetchImpl,
+      this.sharedUrl(
+        organizationId,
+        `/${encodeURIComponent(mailboxId)}/members/${encodeURIComponent(memberId)}`,
+      ),
+      this.token,
+      { method: 'DELETE' },
+    );
+  }
+
   createDomain(name: string, organizationId: string | null): Promise<Domain> {
     return call('control-plane', this.fetchImpl, this.url('/v1/domains'), this.token, {
       method: 'POST',
@@ -303,6 +360,17 @@ export interface Mailbox {
   suspended: boolean;
   legalHold: boolean;
   aliases: string[];
+}
+
+/** Access to a shared mailbox: reading it, or reading it and sending on its behalf. */
+export type SharedRights = 'read' | 'read-send';
+
+export interface SharedMailbox {
+  id: string;
+  address: string;
+  domain: string;
+  legalHold: boolean;
+  members: { mailboxId: string; address: string; rights: SharedRights }[];
 }
 
 export interface TraceQuery {

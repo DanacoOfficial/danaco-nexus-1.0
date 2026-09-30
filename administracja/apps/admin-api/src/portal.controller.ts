@@ -51,6 +51,12 @@ const AliasesBody = z.object({ aliases: z.array(z.email()).max(50) });
 const PolicyBody = z
   .object({ mfaRequired: z.boolean(), passwordMinLength: z.number().int().min(8).max(128) })
   .partial();
+const SharedMailboxBody = z.object({
+  localPart: z.string().regex(/^[a-z0-9._-]{1,64}$/),
+  domain: DomainName,
+  displayName: z.string().trim().min(1).max(200).optional(),
+});
+const SharedMemberBody = z.object({ address: z.email(), rights: z.enum(['read', 'read-send']) });
 const RetentionBody = z.object({ retentionDays: z.number().int().min(1).max(3650).nullable() });
 /** JMAP ids of Stalwart mailboxes (accounts) and messages. */
 const JmapId = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/);
@@ -327,6 +333,68 @@ export class PortalController {
       parse(Organization, org),
       parse(JmapId, mailbox),
       parse(JmapId, email),
+    );
+  }
+
+  @Get('organizations/:org/shared-mailboxes')
+  async sharedMailboxes(@Req() request: Request, @Param('org') org: string) {
+    return this.portal.sharedMailboxes(await this.subject(request), parse(Organization, org));
+  }
+
+  @Post('organizations/:org/shared-mailboxes')
+  async createSharedMailbox(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
+    const input = parse(SharedMailboxBody, body);
+    return this.portal.createSharedMailbox(await this.subject(request), parse(Organization, org), {
+      localPart: input.localPart,
+      domain: input.domain,
+      ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
+    });
+  }
+
+  @Delete('organizations/:org/shared-mailboxes/:mailbox')
+  @HttpCode(204)
+  async deleteSharedMailbox(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('mailbox') mailbox: string,
+  ): Promise<void> {
+    await this.portal.deleteSharedMailbox(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(MailboxId, mailbox),
+    );
+  }
+
+  @Put('organizations/:org/shared-mailboxes/:mailbox/members')
+  async grantSharedMailbox(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('mailbox') mailbox: string,
+    @Body() body: unknown,
+  ) {
+    const { address, rights } = parse(SharedMemberBody, body);
+    return this.portal.grantSharedMailbox(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(MailboxId, mailbox),
+      address.toLowerCase(),
+      rights,
+    );
+  }
+
+  @Delete('organizations/:org/shared-mailboxes/:mailbox/members/:member')
+  @HttpCode(204)
+  async revokeSharedMailbox(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('mailbox') mailbox: string,
+    @Param('member') member: string,
+  ): Promise<void> {
+    await this.portal.revokeSharedMailbox(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(MailboxId, mailbox),
+      parse(MailboxId, member),
     );
   }
 

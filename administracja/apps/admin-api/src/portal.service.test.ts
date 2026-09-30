@@ -40,6 +40,18 @@ let controlPlane: {
   quarantine: ReturnType<typeof vi.fn>;
   releaseQuarantined: ReturnType<typeof vi.fn>;
   deleteQuarantined: ReturnType<typeof vi.fn>;
+  sharedMailboxes: ReturnType<typeof vi.fn>;
+  createSharedMailbox: ReturnType<typeof vi.fn>;
+  grantSharedMailbox: ReturnType<typeof vi.fn>;
+  revokeSharedMailbox: ReturnType<typeof vi.fn>;
+  deleteSharedMailbox: ReturnType<typeof vi.fn>;
+};
+const shared = {
+  id: 's1',
+  address: 'biuro@a.example',
+  domain: 'a.example',
+  legalHold: false,
+  members: [{ mailboxId: 'm1', address: 'alice@a.example', rights: 'read' }],
 };
 let accounts: {
   user: ReturnType<typeof vi.fn>;
@@ -89,6 +101,11 @@ beforeEach(async () => {
     quarantine: vi.fn().mockResolvedValue({ messages: [], failed: 0 }),
     releaseQuarantined: vi.fn().mockResolvedValue(undefined),
     deleteQuarantined: vi.fn().mockResolvedValue(undefined),
+    sharedMailboxes: vi.fn().mockResolvedValue([shared]),
+    createSharedMailbox: vi.fn().mockResolvedValue(shared),
+    grantSharedMailbox: vi.fn().mockResolvedValue(shared),
+    revokeSharedMailbox: vi.fn().mockResolvedValue(undefined),
+    deleteSharedMailbox: vi.fn().mockResolvedValue(undefined),
     mailboxesOf: vi.fn((owner: string) => Promise.resolve([mailbox('m1', owner)])),
     mailbox: vi.fn((id: string) =>
       Promise.resolve(id === 'system' ? mailbox(id, null) : mailbox(id, id === 'm-bob' ? 'bob' : 'alice')),
@@ -269,6 +286,63 @@ describe('PortalService quarantine', () => {
     expect(await portal.quarantine('admin-a', ORG_A, 10)).toEqual({ messages: [], failed: 0 });
     controlPlane.quarantine.mockRejectedValueOnce(new UpstreamError('control-plane', 502));
     await expect(portal.quarantine('admin-a', ORG_A, 10)).rejects.toThrow('502');
+  });
+});
+
+describe('PortalService shared mailboxes', () => {
+  it('lets auditors and helpdesk read, and only admins and owners change them', async () => {
+    expect(await portal.sharedMailboxes('auditor-a', ORG_A)).toEqual([shared]);
+    expect(await portal.sharedMailboxes('helpdesk-a', ORG_A)).toEqual([shared]);
+    expect(controlPlane.sharedMailboxes).toHaveBeenCalledWith(ORG_A);
+    expect(
+      await portal.createSharedMailbox('admin-a', ORG_A, { localPart: 'biuro', domain: 'a.example' }),
+    ).toEqual(shared);
+    expect(controlPlane.upsertOrganization).toHaveBeenCalledWith(ORG_A, 'Org A');
+    expect(controlPlane.createSharedMailbox).toHaveBeenCalledWith(ORG_A, {
+      localPart: 'biuro',
+      domain: 'a.example',
+    });
+    await portal.grantSharedMailbox('owner-a', ORG_A, 's1', 'alice@a.example', 'read-send');
+    expect(controlPlane.grantSharedMailbox).toHaveBeenCalledWith(ORG_A, 's1', 'alice@a.example', 'read-send');
+    await portal.revokeSharedMailbox('admin-a', ORG_A, 's1', 'm1');
+    expect(controlPlane.revokeSharedMailbox).toHaveBeenCalledWith(ORG_A, 's1', 'm1');
+    await portal.deleteSharedMailbox('admin-a', ORG_A, 's1');
+    expect(controlPlane.deleteSharedMailbox).toHaveBeenCalledWith(ORG_A, 's1');
+  });
+
+  it('refuses escalation: helpdesk, auditors and other organizations change nothing', async () => {
+    for (const subject of ['helpdesk-a', 'auditor-a', 'admin-b', 'nobody']) {
+      await expect(
+        portal.createSharedMailbox(subject, ORG_A, { localPart: 'biuro', domain: 'a.example' }),
+      ).rejects.toBeInstanceOf(PortalDenied);
+      await expect(
+        portal.grantSharedMailbox(subject, ORG_A, 's1', 'x@a.example', 'read'),
+      ).rejects.toBeInstanceOf(PortalDenied);
+      await expect(portal.revokeSharedMailbox(subject, ORG_A, 's1', 'm1')).rejects.toBeInstanceOf(
+        PortalDenied,
+      );
+      await expect(portal.deleteSharedMailbox(subject, ORG_A, 's1')).rejects.toBeInstanceOf(PortalDenied);
+    }
+    await expect(portal.sharedMailboxes('admin-b', ORG_A)).rejects.toBeInstanceOf(PortalDenied);
+    expect(controlPlane.createSharedMailbox).not.toHaveBeenCalled();
+    expect(controlPlane.grantSharedMailbox).not.toHaveBeenCalled();
+    expect(controlPlane.revokeSharedMailbox).not.toHaveBeenCalled();
+    expect(controlPlane.deleteSharedMailbox).not.toHaveBeenCalled();
+    const denied = (await audit.list(ORG_A, 100)).filter(
+      (entry) => entry.operation === 'shared.write' && entry.outcome === 'denied',
+    );
+    expect(denied).toHaveLength(16);
+  });
+
+  it('treats an organization unknown to the control plane as without shared mailboxes', async () => {
+    controlPlane.sharedMailboxes.mockRejectedValueOnce(new UpstreamError('control-plane', 404));
+    expect(await portal.sharedMailboxes('admin-a', ORG_A)).toEqual([]);
+    controlPlane.sharedMailboxes.mockRejectedValueOnce(new UpstreamError('control-plane', 502));
+    await expect(portal.sharedMailboxes('admin-a', ORG_A)).rejects.toThrow('502');
+    accounts.organizations.mockResolvedValueOnce([]);
+    await expect(
+      portal.createSharedMailbox('admin-a', ORG_A, { localPart: 'biuro', domain: 'a.example' }),
+    ).rejects.toBeInstanceOf(PortalNotFound);
   });
 });
 

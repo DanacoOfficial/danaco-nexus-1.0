@@ -1117,6 +1117,134 @@
         }
       }
     },
+    "/v1/organizations/{org}/shared-mailboxes": {
+      "parameters": [{ "$ref": "#/components/parameters/Organization" }],
+      "get": {
+        "operationId": "listSharedMailboxes",
+        "summary": "Shared mailboxes of the organization with the users who may use them (mailboxes.read)",
+        "responses": {
+          "200": {
+            "description": "Shared mailboxes",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/SharedMailbox" } }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "502": { "$ref": "#/components/responses/Problem" }
+        }
+      },
+      "post": {
+        "operationId": "createSharedMailbox",
+        "summary": "Create a shared mailbox in a verified domain of the organization; role names such as biuro are allowed (shared.write)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["localPart", "domain"],
+                "properties": {
+                  "localPart": { "type": "string", "pattern": "^[a-z0-9._-]{1,64}$" },
+                  "domain": { "type": "string", "pattern": "^[a-z0-9.-]{3,253}$" },
+                  "displayName": { "type": "string", "minLength": 1, "maxLength": 200 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SharedMailbox" } } }
+          },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "404": { "$ref": "#/components/responses/Problem" },
+          "409": { "$ref": "#/components/responses/Problem" },
+          "502": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/shared-mailboxes/{mailbox}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Organization" },
+        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "delete": {
+        "operationId": "deleteSharedMailbox",
+        "summary": "Delete a shared mailbox; 409 under legal hold, the address stays reserved (shared.write)",
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "404": { "$ref": "#/components/responses/Problem" },
+          "409": { "$ref": "#/components/responses/Problem" },
+          "502": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/shared-mailboxes/{mailbox}/members": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Organization" },
+        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "put": {
+        "operationId": "grantSharedMailbox",
+        "summary": "Give a user mailbox of the organization read or read-send access, or change it (shared.write)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["address", "rights"],
+                "properties": {
+                  "address": { "type": "string", "format": "email" },
+                  "rights": { "$ref": "#/components/schemas/SharedRights" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Shared mailbox",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SharedMailbox" } } }
+          },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "404": { "$ref": "#/components/responses/Problem" },
+          "409": { "$ref": "#/components/responses/Problem" },
+          "502": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/shared-mailboxes/{mailbox}/members/{member}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Organization" },
+        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "member", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "delete": {
+        "operationId": "revokeSharedMailbox",
+        "summary": "Withdraw the access of a member mailbox (shared.write)",
+        "responses": {
+          "204": { "description": "Revoked" },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "404": { "$ref": "#/components/responses/Problem" },
+          "502": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
     "/v1/organizations/{org}/retention": {
       "parameters": [
         {
@@ -1444,6 +1572,33 @@
           },
           "description": {
             "type": ["string", "null"]
+          }
+        }
+      },
+      "SharedRights": {
+        "type": "string",
+        "enum": ["read", "read-send"],
+        "description": "read: read the mailbox; read-send: also file, delete and send as the mailbox (ADR-0030)"
+      },
+      "SharedMailbox": {
+        "type": "object",
+        "required": ["id", "address", "domain", "legalHold", "members"],
+        "properties": {
+          "id": { "type": "string" },
+          "address": { "type": "string", "format": "email" },
+          "domain": { "type": "string" },
+          "legalHold": { "type": "boolean" },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["mailboxId", "address", "rights"],
+              "properties": {
+                "mailboxId": { "type": "string" },
+                "address": { "type": "string", "format": "email" },
+                "rights": { "$ref": "#/components/schemas/SharedRights" }
+              }
+            }
           }
         }
       },

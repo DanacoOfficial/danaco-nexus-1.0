@@ -9,6 +9,8 @@ import type {
   OrganizationPolicy,
   QuarantineListing,
   ServiceState,
+  SharedMailbox,
+  SharedRights,
   TraceEvent,
   TraceQuery,
   UserProfile,
@@ -369,6 +371,60 @@ export class PortalService {
     await this.controlPlane.deleteQuarantined(organizationId, mailboxId, emailId);
   }
 
+  /**
+   * Shared mailboxes of the organization (ADR-0030). An organization unknown to the control plane
+   * has no domains, so it has no shared mailboxes either.
+   */
+  async sharedMailboxes(subject: string, organizationId: string): Promise<SharedMailbox[]> {
+    await this.guard(subject, 'mailboxes.read', organizationId, null);
+    try {
+      return await this.controlPlane.sharedMailboxes(organizationId);
+    } catch (error) {
+      if (error instanceof UpstreamError && error.status === 404) return [];
+      throw error;
+    }
+  }
+
+  /** The control plane accepts only a verified domain of the same organization. */
+  async createSharedMailbox(
+    subject: string,
+    organizationId: string,
+    input: { localPart: string; domain: string; displayName?: string },
+  ): Promise<SharedMailbox> {
+    await this.guard(subject, 'shared.write', organizationId, `${input.localPart}@${input.domain}`);
+    const organization = (await this.accounts.organizations()).find((entry) => entry.id === organizationId);
+    if (!organization) throw new PortalNotFound();
+    await this.controlPlane.upsertOrganization(organization.id, organization.name);
+    return this.controlPlane.createSharedMailbox(organizationId, input);
+  }
+
+  /** The member must be a user mailbox in the organization's domains; the control plane checks it. */
+  async grantSharedMailbox(
+    subject: string,
+    organizationId: string,
+    mailboxId: string,
+    address: string,
+    rights: SharedRights,
+  ): Promise<SharedMailbox> {
+    await this.guard(subject, 'shared.write', organizationId, `${mailboxId}:${address}:${rights}`);
+    return this.controlPlane.grantSharedMailbox(organizationId, mailboxId, address, rights);
+  }
+
+  async revokeSharedMailbox(
+    subject: string,
+    organizationId: string,
+    mailboxId: string,
+    memberId: string,
+  ): Promise<void> {
+    await this.guard(subject, 'shared.write', organizationId, `${mailboxId}:${memberId}`);
+    await this.controlPlane.revokeSharedMailbox(organizationId, mailboxId, memberId);
+  }
+
+  async deleteSharedMailbox(subject: string, organizationId: string, mailboxId: string): Promise<void> {
+    await this.guard(subject, 'shared.write', organizationId, mailboxId);
+    await this.controlPlane.deleteSharedMailbox(organizationId, mailboxId);
+  }
+
   /** Mailboxes owned by a user of the organization (the organization is the user's own). */
   async mailboxes(subject: string, userId: string): Promise<Mailbox[]> {
     const user = await this.accounts.user(userId);
@@ -402,7 +458,8 @@ export class PortalService {
 
   private async ownedMailbox(subject: string, mailboxId: string, operation: Operation): Promise<Mailbox> {
     const mailbox = await this.controlPlane.mailbox(mailboxId);
-    // System and shared mailboxes have no owner; they are managed on the platform, not in the portal.
+    // System and shared mailboxes have no owner; shared ones are managed through the organization's
+    // shared-mailbox operations (ADR-0030), not through these per-user mailbox operations.
     if (!mailbox.ownerSubject) throw new PortalNotFound();
     const owner = await this.accounts.user(mailbox.ownerSubject);
     await this.guard(subject, operation, owner.organizationId, mailbox.address);
