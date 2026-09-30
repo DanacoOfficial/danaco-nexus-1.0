@@ -43,6 +43,7 @@ Ostatnia aktualizacja: 2026-09-30.
 - Naprawiony błąd WebUI (2): sekcja Workspaces miała metodę `remove` nadpisującą `Element.remove()` — zmieniona na `deleteWorkspace` (wykryte przez `tsc` WebUI, które nie było uruchamiane).
 - Naprawiony błąd WebUI: teksty z przeglądarki (`/strings.m.js`) nie ładowały się — ścieżka względna wskazywała `shared/` — więc strony zawsze były po angielsku; test przeglądarkowy sprawdza teraz język strony. Wykryte przy pomiarze wydajności (osobno: binarka `chrome` miała stare zasoby WebUI, bo przebudowywany był tylko `browser_tests`).
 - Pomiar orientacyjny (`linux-x64-testing`, host obciążony innymi procesami, z narzutem Playwright): zimny start mediana 3,0 s / p95 4,1 s, nowa karta 350 / 492 ms — nie jest to wynik F11 (wymaga `linux-x64` oficjalnego).
+- E2E 30.09 po zmianach Cloud: 4/5 w pełnym przebiegu — panel asystenta przekroczył 150 s oczekiwania na model przy obciążonym hoście; ponowienie przeszło (22,9 s) — 5/5.
 - Semgrep 30.09: odszyfrowanie AES-GCM wymaga pełnego tagu (service-kit, Cloud; testy skróconych danych — Cloud 98,16% / 95,23%), akcje CI przypięte do SHA, polityki pnpm (`blockExoticSubdeps`, `minimumReleaseAge` 1 doba — 7 dni blokowało świeże poprawki w lockfile, `trustPolicy: no-downgrade` z wyjątkami `semver@6.3.1` i `why-is-node-running@3.2.2` — wydania sprzed atestacji); nginx — fałszywe alarmy (`docs/security/asvs-l2.md`).
 - MV3 + CWS: test `RunsManifestV3ExtensionsFromWebStore` (rozszerzenie MV3 z service workerem działa, aktualizacje z CWS) — przechodzi; browser_tests Nexus* = 15.
 - F12: workflow `nexus-infra` (shellcheck, actionlint, nginx -t, compose, Trivy), ochrona gałęzi jako kod (`nexus-infra/github`, `scripts/apply-branch-protection.sh`), `docs/ci-runners.md`; CI przeglądarki pakuje `linux-x64` i mierzy wydajność; release-please + obraz ze skanem Trivy w Account/Cloud/Copilot.
@@ -64,7 +65,7 @@ Ostatnia aktualizacja: 2026-09-30.
 
 ## Następny krok
 Stan bramek: `docs/validation/gates.md`. Kolejno: F14 wg `docs/validation/f14-e2e.md` (najpierw E2E portali Cloud i asystenta na stosie compose), F11 pomiar na wariancie `linux-x64` oficjalnym (budowa kilka godzin — uruchamiać, gdy host jest wolny), F10 ZAP i przegląd ASVS L2, F13 PRD/TAD/UX aktualizacja o F8–F9.
-Po budowie oficjalnej: test ładowania polityk profilu biznesowego z katalogu `/etc/nexus-one/policies` (dziś bez dowodu); ADR-0038 (podmenu „Nexus One”, skróty `Alt+Shift+1…5`, łatka 040), potem krok panelu Cloud w `browser.spec.ts`; F11 i krok 8 F14 na `out/linux-x64`.
+Po budowie oficjalnej: `browser_tests --gtest_filter=NexusBrowserTest.BusinessPoliciesUseNexusDirectory` (test dopisany, niezbudowany); ADR-0038 (podmenu „Nexus One”, skróty `Alt+Shift+1…5`, łatka 040), potem krok panelu Cloud w `browser.spec.ts`; F11 i krok 8 F14 na `out/linux-x64`.
 CL-04 „edycja” przez link udostępnienia — ADR-0037 (API, portal, testy).
 Polecenie właściciela „nowy logotyp spójny z Danaco Nexus” — wykonane (ADR-0020); nie powtarzać.
 F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty research z weryfikacją ścieżek `rg` w drzewie.
