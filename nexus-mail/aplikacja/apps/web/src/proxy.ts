@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
-import { contentSecurityPolicy, needsPagePolicy } from './server/csp';
+import { contentSecurityPolicy, needsPagePolicy } from '@nexus-mail/bff';
 
 /** Per-request nonce and strict CSP for every page (the frame route sets its own, stricter policy). */
 export function proxy(request: NextRequest): NextResponse {

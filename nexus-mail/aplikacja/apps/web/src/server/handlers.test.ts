@@ -192,7 +192,7 @@ describe('route handlers', () => {
 
 describe('content security policy', () => {
   it('allows scripts only with the nonce and forbids foreign framing', async () => {
-    const { contentSecurityPolicy, needsPagePolicy } = await import('./csp.js');
+    const { contentSecurityPolicy, needsPagePolicy } = await import('@nexus-mail/bff');
     const production = contentSecurityPolicy('abc', false);
     expect(production).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic'");
     expect(production).not.toContain('unsafe-eval');

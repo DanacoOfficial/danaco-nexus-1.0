@@ -1,5 +1,4 @@
-import type { OidcClient } from '@nexus-mail/bff';
-import { SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+import { crossSiteRejected, type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 
 /** Upstream paths the webmail may reach; everything else on the mail server stays private. */
 const ALLOWED = [
@@ -34,17 +33,6 @@ function problem(status: number, type: string, title: string): Response {
   return Response.json(
     { type, title, status },
     { status, headers: { 'content-type': 'application/problem+json' } },
-  );
-}
-
-/**
- * Cross-site request protection for state-changing calls: the custom header cannot be sent by a
- * form of another site, and `Origin` must be the webmail itself.
- */
-export function crossSiteRejected(request: Request, publicOrigin: string): boolean {
-  if (request.method === 'GET' || request.method === 'HEAD') return false;
-  return (
-    request.headers.get('x-requested-with') !== 'nexus' || request.headers.get('origin') !== publicOrigin
   );
 }
 
