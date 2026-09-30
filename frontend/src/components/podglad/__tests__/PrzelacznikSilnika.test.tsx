@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { EditorView } from "@codemirror/view";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EdytorPliku } from "../EdytorPliku";
 import { PodgladPliku } from "../PodgladPliku";
 import { odczytajSilnik } from "../silnikKodu";
 
-vi.mock("../KodMonaco", () => ({ default: () => <div data-testid="monaco" data-silnik="monaco" /> }));
+vi.mock("../KodMonaco", () => ({ default: ({ wartosc }: { wartosc: string }) => <div data-testid="monaco" data-silnik="monaco">{wartosc}</div> }));
 
 const brakMedia = { matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} };
 beforeEach(() => {
@@ -50,5 +51,22 @@ describe("przełącznik silnika w podglądzie i w edytorze", () => {
     fireEvent.click(lista);
     fireEvent.click(screen.getByRole("option", { name: "Rozbudowany" }));
     expect(odczytajSilnik()).toBe("monaco");
+  });
+
+  it("przełączenie silnika w trakcie edycji zachowuje wpisany tekst i znacznik „zmieniony”", async () => {
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+    Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0);
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("linia")));
+    render(<PodgladPliku zrodlo={{ rodzaj: "projektKodu", kontekst: "p" }} sciezka="a.txt" nazwa="a.txt" mime="text/plain" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Edytuj" }));
+    await waitFor(() => expect(document.querySelector(".cm-content[contenteditable=true]")).not.toBeNull());
+    const widok = EditorView.findFromDOM(document.querySelector(".cm-editor") as HTMLElement)!;
+    act(() => widok.dispatch({ changes: { from: 0, insert: "nowy " } }));
+    expect((await screen.findByTestId("znacznik-zmian")).textContent).toBe("zmieniony");
+    fireEvent.click(screen.getByRole("combobox", { name: "Silnik edytora kodu" }));
+    fireEvent.click(screen.getByRole("option", { name: "Rozbudowany" }));
+    expect((await screen.findByTestId("monaco")).textContent).toBe("nowy linia");
+    expect(screen.getByTestId("znacznik-zmian")).toBeTruthy();
+    expect(localStorage.getItem("nexus-silnik-kodu")).toBe("monaco");
   });
 });
