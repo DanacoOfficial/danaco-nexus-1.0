@@ -7,7 +7,7 @@
 // tak samo jak każde inne, więc działa w nim wszystko, co działa w rozmowie.
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Select } from "../../ui";
+import { Button, Select } from "../../ui";
 import { MODE_LABELS, agenciApi, request, type Mode, type SzkicAgenta, type WlasnyAgent } from "./api";
 
 /** Zestaw startowy: gotowe role do podejrzenia i przerobienia po swojemu. */
@@ -155,16 +155,17 @@ function Formularz({
             options={projekty.map((nazwa) => ({ value: nazwa, label: nazwa }))}
           />
         )}
-        <button type="button" onClick={onAnuluj} className="ml-auto rounded-lg px-3 py-1.5 text-sm text-muted hover:text-fg">
+        <Button variant="ghost" size="sm" onClick={onAnuluj} className="ml-auto">
           Anuluj
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="primary"
+          size="sm"
           type="submit"
           disabled={!dane.nazwa.trim() || !dane.instrukcja.trim() || zajety}
-          className="rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50"
         >
           {zajety ? "Zapisuję…" : "Zapisz agenta"}
-        </button>
+        </Button>
       </div>
       {blad && <p className="mt-2 text-sm text-danger">{blad}</p>}
     </form>
@@ -216,19 +217,19 @@ function KartaAgenta({
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <button type="button" onClick={onEdytuj} className="rounded-lg px-2.5 py-1.5 text-sm text-muted hover:bg-hover hover:text-fg">
+          <Button variant="ghost" size="sm" onClick={onEdytuj}>
             Zmień
-          </button>
-          <button type="button" onClick={onUsun} className="rounded-lg px-2.5 py-1.5 text-sm text-muted hover:bg-hover hover:text-danger">
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onUsun}>
             Usuń
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => setOtwarte((stan) => !stan)}
-            className="rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover"
           >
             Zleć zadanie
-          </button>
+          </Button>
         </div>
       </div>
       {otwarte && (
@@ -246,16 +247,17 @@ function KartaAgenta({
             className={`resize-y ${POLE}`}
           />
           <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={() => setOtwarte(false)} className="rounded-lg px-3 py-1.5 text-sm text-muted hover:text-fg">
+            <Button variant="ghost" size="sm" onClick={() => setOtwarte(false)}>
               Anuluj
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
               type="submit"
               disabled={!zadanie.trim() || zajety}
-              className="rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50"
             >
               {zajety ? "Uruchamiam…" : "Uruchom"}
-            </button>
+            </Button>
           </div>
           {blad && <p className="mt-2 text-sm text-danger">{blad}</p>}
         </form>
@@ -314,13 +316,13 @@ export function WlasniAgenci({ onOtworzRozmowe }: { onOtworzRozmowe: (id: string
           </p>
         </div>
         {!nowy && !edytowany && (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => setNowy(PUSTY)}
-            className="rounded-lg border border-line-control px-3 py-1.5 text-sm font-medium transition-colors hover:bg-hover"
           >
             Nowy agent
-          </button>
+          </Button>
         )}
       </div>
 

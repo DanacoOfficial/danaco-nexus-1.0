@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type SVGProps } from "react";
 import { AlertIcon, CheckIcon, StopIcon } from "../../components/icons";
-import { Select } from "../../ui";
+import { Button, Select } from "../../ui";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { WlasniAgenci } from "./WlasniAgenci";
 import {
@@ -101,13 +101,13 @@ function TaskCard({
           {elapsed(task.started_at ?? task.created_at, task.finished_at, now)}
         </span>
         {onCancel && (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={onCancel}
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-xs text-muted hover:border-danger/50 hover:text-danger"
           >
             <StopIcon size={12} /> Anuluj
-          </button>
+          </Button>
         )}
       </div>
       {(task.activity || task.tools_total > 0 || task.agents.length > 0) && task.status === "running" && (
@@ -225,13 +225,15 @@ function NewTaskForm({ onCreated }: { onCreated: (conversationId: string) => voi
             options={projects.map((name) => ({ value: name, label: name }))}
           />
         )}
-        <button
+        <Button
+          variant="primary"
+          size="sm"
           type="submit"
           disabled={!text.trim() || busy || (mode === "code" && !workspace)}
-          className="ml-auto rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50"
+          className="ml-auto"
         >
           {busy ? "Uruchamiam…" : "Uruchom w tle"}
-        </button>
+        </Button>
       </div>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
     </form>
