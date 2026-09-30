@@ -1,3 +1,4 @@
+export * from './calendars.js';
 export * from './client.js';
 export * from './contacts.js';
 export * from './errors.js';
