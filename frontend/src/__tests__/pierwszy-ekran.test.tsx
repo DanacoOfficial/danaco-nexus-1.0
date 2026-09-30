@@ -43,13 +43,13 @@ describe("akapit pod hasłem na stronie produktu", () => {
 describe("przykłady w kolejności odbiorców", () => {
   it("na stronie produktu przykłady dla domu i jednoosobowej firmy stoją przed przykładami dla biura", () => {
     const naglowki = KARTY.map((karta) => karta.naglowek);
-    const dom = naglowki.indexOf("Bajka na dobranoc, czytana na głos.");
-    const biuro = naglowki.indexOf("Skrzynka odpisana. Termin w kalendarzu.");
+    const dom = naglowki.indexOf("Bajka na dobranoc, czytana na głos");
+    const biuro = naglowki.indexOf("Skrzynka odpisana. Termin w kalendarzu");
     expect(dom).toBe(0);
     expect(biuro).toBeGreaterThan(dom);
-    expect(naglowki.indexOf("Logo, ulotka i plakat do druku.")).toBeLessThan(biuro);
+    expect(naglowki.indexOf("Logo, ulotka i plakat do druku")).toBeLessThan(biuro);
     // Zastosowania wymagające dodatkowego programu stoją na końcu.
-    expect(naglowki[naglowki.length - 1]).toBe("Sięga do Twojego komputera.");
+    expect(naglowki[naglowki.length - 1]).toBe("Sięga do Twojego komputera");
   });
 
   it("w ofercie portalu pozycja dla małego biura nie otwiera listy", () => {

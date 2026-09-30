@@ -5,13 +5,16 @@ zajawka: Stos skanów albo zdjęć z telefonu zamieniasz na tekst, PDF z warst
 znaczniki: OCR, skany, faktury, arkusze
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-29
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # OCR po polsku: skan na tekst i arkusz
 
 Teczka faktur, umowy z ostatnich lat, pisma z urzędu. Papier leży w szafie, a Ty szukasz jednej
-kwoty. Nexus zamienia skany i zdjęcia z telefonu na tekst, którego można szukać, i na arkusz,
-który można zsumować. Zamiast przepisywać, opisujesz jednym zdaniem, co ma powstać.
+kwoty i tracisz na to wieczór. Nexus zamienia skany i zdjęcia z telefonu na tekst, którego można
+szukać, oraz na arkusz, który można zsumować. Opisujesz jednym zdaniem, co ma powstać: data,
+kontrahent, numer, kwota netto, VAT i brutto. Resztę robi agent, a gotowy plik odbierasz
+w rozmowie. Niczego nie przepisujesz ręcznie, a pozycje, których nie da się odczytać pewnie,
+trafiają na osobną listę do sprawdzenia. Poniżej zobaczysz to na fakturach testowych zespołu Danaco.
 
 ## Co dostajesz zamiast stosu papieru
 
@@ -30,6 +33,25 @@ brutto. Pole nieczytelne zostaw puste i dopisz numer strony”.
 
 Ostatnie zdanie oszczędza wieczór pracy: pozycje wątpliwe od razu widać na liście do
 sprawdzenia, zamiast szukać ich w całym zestawieniu.
+
+## Przykład: od zdjęcia faktury do arkusza
+
+Trzy faktury testowe fikcyjnej firmy, sfotografowane telefonem, i arkusz, jaki dostajesz po jednym
+poleceniu z listą pól: jedna tabela z sumą na dole. To materiał poglądowy zespołu Danaco.
+
+<figure>
+<img src="/przyklady/faktura-skan-przed.webp" alt="Zdjęcie faktury z telefonu: kartka przechylona, z cieniem i ziarnem, tekst wyblakły" width="672" height="510" loading="lazy" decoding="async">
+<figcaption style="color: var(--muted); text-align: center; font-size: 0.875rem">Przed: zdjęcie faktury z telefonu, przechylone, z cieniem i ziarnem.</figcaption>
+</figure>
+
+<figure>
+<img src="/przyklady/zestawienie-faktur-po.webp" alt="Arkusz z trzema fakturami: data, kontrahent, numer i kwota brutto, na dole suma 2 944,62 zł" width="720" height="217" loading="lazy" decoding="async">
+<figcaption style="color: var(--muted); text-align: center; font-size: 0.875rem">Po: zestawienie z trzech faktur, z sumą 2 944,62 zł na dole.</figcaption>
+</figure>
+
+Pobierz pliki z przykładu: [arkusz XLSX](/przyklady/zestawienie-faktur.xlsx), [tabela w wersji
+CSV](/przyklady/zestawienie-faktur.csv) i [faktury testowe w PDF](/przyklady/faktury-przykladowe.pdf).
+Dokumenty przygotował zespół Danaco; dane są fikcyjne, a NIP przykładowy (000-000-00-00).
 
 ## Dla kogo
 
