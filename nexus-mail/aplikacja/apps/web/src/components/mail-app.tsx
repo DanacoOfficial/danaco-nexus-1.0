@@ -10,6 +10,7 @@ import { INITIAL_STATE } from '../client/mail-state';
 import { type Locale, messages } from '../i18n/messages';
 import { AgendaPanel } from './agenda-panel';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
+import { ContactsPanel } from './contacts-panel';
 import { ReaderPane } from './reader-pane';
 import { RulesPanel } from './rules-panel';
 import { ShortcutsHelp } from './shortcuts-help';
@@ -85,6 +86,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [agendaOpen, setAgendaOpen] = useState(false);
+  const [contactsOpen, setContactsOpen] = useState(false);
 
   useEffect(() => {
     let active: Ready | null = null;
@@ -241,6 +243,17 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       <main className="flex min-h-0 flex-col max-lg:hidden">
         <header className="flex items-center justify-end gap-3 border-b border-line bg-surface px-4 py-2">
           <span className="text-muted">{name || email}</span>
+          {ready?.contacts ? (
+            <button
+              type="button"
+              className="rounded-lg px-3 py-1 hover:bg-hover"
+              onClick={() => {
+                setContactsOpen(true);
+              }}
+            >
+              {t.contacts}
+            </button>
+          ) : null}
           {ready?.calendar ? (
             <button
               type="button"
@@ -345,6 +358,15 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           folders={state.mailboxes}
           onClose={() => {
             setRulesOpen(false);
+          }}
+        />
+      ) : null}
+      {contactsOpen && ready?.contacts ? (
+        <ContactsPanel
+          t={t}
+          api={ready.contacts}
+          onClose={() => {
+            setContactsOpen(false);
           }}
         />
       ) : null}
