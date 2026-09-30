@@ -25,6 +25,19 @@ Repozytorium `nexus-mail-admin`:
 3. E2E na stosie: administrator organizacji zakłada domenę, skrzynkę i alias; helpdesk nie może zmienić
    polityk; auditor tylko czyta audyt.
 
+## Stan (2026-09-30)
+
+- `nexus-mail-admin/packages/rbac`: macierz 4 ról × 21 operacji, granica organizacji, nadawanie ról bez
+  eskalacji — 92 testy (każda para rola/operacja).
+- `nexus-mail-admin/apps/admin-api` (13004): role portalu i audyt w PostgreSQL, operacje domen i użytkowników
+  przez płaszczyznę sterowania i Accounts, organizacja celu z danych celu, audyt odmów; replika organizacji
+  w płaszczyźnie sterowania (`PUT /v1/organizations/{id}`) przed pierwszą domeną; 123 testy, 100% linii.
+- Nexus Accounts: zasób `urn:nexus:admin` (zakres `portal`).
+- `nexus-mail/apps/admin` (13102): BFF z sesją (klient `nexus-admin`), zakładki domen, użytkowników,
+  administratorów i audytu; odmowy wyjaśniane; 19 testów.
+- Stos E2E: klienci `nexus-admin` i `nexus-admin-service`, `admin-api` i portal; scenariusz
+  `tests/e2e/admin.spec.ts` (właściciel działa, helpdesk dostaje odmowę na żywym API, audyt ją pokazuje).
+
 ## Kolejność
 
 1. Macierz RBAC jako kod (`packages/rbac`) z testem wszystkich par — fundament bramki.
