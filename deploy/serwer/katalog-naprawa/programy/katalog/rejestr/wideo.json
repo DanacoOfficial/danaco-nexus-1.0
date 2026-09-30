@@ -1,0 +1,957 @@
+{
+  "dzial": "wideo",
+  "narzedzia": [
+    {
+      "polecenie": "ab-av1",
+      "sciezka": "/danaco/programy/bin/ab-av1",
+      "dzial": "wideo",
+      "do_czego": "Kodowanie AV1 (SVT-AV1) z automatycznym doborem jakosci do progu VMAF - najmniejszy film promo przy zadanej jakosci (ffmpeg 9).",
+      "kiedy_uzywac": [
+        "film promo lub tlo wideo na strone w AV1",
+        "najmniejszy plik przy VMAF 95"
+      ],
+      "wywolanie": "ab-av1 auto-encode -i promo.mp4 --min-vmaf 95 --preset 8 -o promo-av1.mp4",
+      "proba": "ab-av1 --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ab-av1",
+      "wersja": "0.11.7"
+    },
+    {
+      "polecenie": "anim-klatki",
+      "sciezka": "/danaco/programy/bin/anim-klatki",
+      "dzial": "wideo",
+      "do_czego": "Klatki PNG z animacji Rive (.riv) albo Lottie/dotLottie przez oficjalne runtime'y web (WASM) w Chromium bez okna.",
+      "kiedy_uzywac": [
+        "podglad animacji Rive lub Lottie",
+        "klatki animacji do montazu"
+      ],
+      "wywolanie": "anim-klatki logo.riv -o klatki/ -t 0,0.5,1",
+      "proba": "anim-klatki --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "biblioteki-dodatki-web",
+      "wersja": "rive 2.43, dotlottie-web 0.80"
+    },
+    {
+      "polecenie": "auto-editor",
+      "sciezka": "/danaco/programy/bin/auto-editor",
+      "dzial": "wideo",
+      "do_czego": "auto-editor 31.6 (natywny): automatycznie wycina ciszę albo bezruch (--edit audio/motion) z nagrań mowy i renderuje MP4 albo zapisuje oś czasu z cięciami do Kdenlive, DaVinci Resolve (FCPXML) i Premiere; ciche fragmenty może przyspieszać zamiast wycinać.",
+      "kiedy_uzywac": [
+        "wytnij ciszę z nagrania",
+        "skróć nagranie wykładu albo podcastu wideo",
+        "oś czasu z cięciami do Kdenlive albo Resolve",
+        "przyspiesz ciche fragmenty filmu"
+      ],
+      "wywolanie": "auto-editor nagranie.mp4 --margin 0.2s -o nagranie-ciete.mp4 --no-open",
+      "proba": "auto-editor --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "auto-editor",
+      "kiedy_NIE_uzywac": "Cięcie w dokładnie wskazanych miejscach — ffmpeg -ss/-to albo melt. Przy --export (kdenlive, resolve, premiere) program sam zmienia rozszerzenie pliku z -o."
+    },
+    {
+      "polecenie": "depthflow",
+      "sciezka": "/danaco/programy/bin/depthflow",
+      "dzial": "wideo",
+      "do_czego": "DepthFlow: paralaksa 2.5D ze zdjecia i mapy glebi -> wideo (ruch kamery), OpenGL przez Mesa llvmpipe bez okna.",
+      "kiedy_uzywac": [
+        "ozywienie zdjecia do wideo promo",
+        "tlo wideo na strone"
+      ],
+      "wywolanie": "depthflow input -i foto.jpg -d glebia.png h264 main -o ruch.mp4 -w 1920 -h 1080 -t 6",
+      "proba": "depthflow --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wideo-proceduralne",
+      "kiedy_NIE_uzywac": "bez mapy glebi z polecenia glebia (-d)",
+      "wersja": "1.0.1",
+      "zaleznosci": [
+        "glebia",
+        "ffmpeg"
+      ]
+    },
+    {
+      "polecenie": "ffmpeg",
+      "sciezka": "/danaco/programy/wideo/ffmpeg/program/ffmpeg",
+      "dzial": "wideo",
+      "do_czego": "FFmpeg 7.0.2 (statyczny, domyślny): konwersja, cięcie, skalowanie i filtry audio/wideo — H.264, H.265, VP9, AV1 (libaom, wolny), ProRes, GIF, napisy wypalane z SRT/ASS, vidstab, loudnorm, VMAF. Nie ma drawtext (tekst na obrazie) ani SVT-AV1 — wtedy ffmpeg9; frei0r kończy się tu segfaultem.",
+      "kiedy_uzywac": [
+        "konwersja wideo do mp4",
+        "wytnij fragment filmu albo zmniejsz film",
+        "wyciągnij dźwięk z filmu do mp3 albo wav",
+        "wypal napisy srt w film"
+      ],
+      "wywolanie": "ffmpeg -i wejscie.mov -ss 00:00:05 -t 30 -vf scale=1280:-2 -c:v libx264 -crf 23 -preset medium -c:a aac -b:a 128k wynik.mp4",
+      "proba": "ffmpeg -version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ffmpeg-9",
+      "kiedy_NIE_uzywac": "Tekst na obrazie (drawtext), kodowanie SVT-AV1/VVC/JPEG XL, efekty frei0r (segfault w tej wersji), libplacebo — ffmpeg9."
+    },
+    {
+      "polecenie": "ffmpeg-quality-metrics",
+      "sciezka": "/danaco/programy/bin/ffmpeg-quality-metrics",
+      "dzial": "wideo",
+      "do_czego": "VMAF, PSNR, SSIM i VIF nagrania wzgledem wzorca (FFmpeg 9 z libvmaf) - srednie i klatki do JSON lub CSV.",
+      "kiedy_uzywac": [
+        "dobor CRF lub bitrate filmu promocyjnego",
+        "porownanie koderow x264 x265 AV1",
+        "kontrola jakosci po kompresji"
+      ],
+      "wywolanie": "ffmpeg-quality-metrics skompresowany.mp4 wzorzec.mp4 -m vmaf psnr ssim -o wynik.json",
+      "proba": "ffmpeg-quality-metrics --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wideo-metryki-i-pakowanie",
+      "wersja": "3.12.2",
+      "zaleznosci": [
+        "ffmpeg9"
+      ]
+    },
+    {
+      "polecenie": "ffmpeg9",
+      "sciezka": "/danaco/programy/bin/ffmpeg9",
+      "dzial": "wideo",
+      "do_czego": "FFmpeg 9.0.2 (BtbN): to, czego brak w domyślnym ffmpeg 7 — drawtext (tekst na obrazie), SVT-AV1 i rav1e, H.266/VVC, JPEG XL, działające efekty frei0r, libplacebo przez Vulkan llvmpipe (-init_hw_device vulkan). Filtra whisper nie ma (build z --disable-whisper).",
+      "kiedy_uzywac": [
+        "kodowanie av1 (SVT-AV1)",
+        "tekst na filmie (drawtext), znak wodny tekstowy",
+        "efekty frei0r na wideo",
+        "skalowanie albo tone mapping HDR libplacebo"
+      ],
+      "wywolanie": "ffmpeg9 -i film.mp4 -vf \"drawtext=fontfile='/danaco/programy/zasoby/kroje/Inter[opsz,wght].ttf':text='Nowa kolekcja':fontsize=48:fontcolor=white:x=(w-tw)/2:y=h-120\" -c:v libsvtav1 -crf 35 -preset 8 -c:a copy wynik.mp4",
+      "proba": "ffmpeg9 -hide_banner -filters 2>/dev/null | grep -q drawtext",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ffmpeg-9",
+      "kiedy_NIE_uzywac": "Zwykła konwersja i cięcie — wystarczy ffmpeg (7). libplacebo działa tylko z jawnym urządzeniem: -init_hw_device vulkan=vk:0 -filter_hw_device vk. Transkrypcja mowy — whisperx, nie filtr ffmpeg."
+    },
+    {
+      "polecenie": "ffprobe",
+      "sciezka": "/danaco/programy/wideo/ffmpeg/program/ffprobe",
+      "dzial": "wideo",
+      "do_czego": "FFprobe 7.0.2 (para domyślnego ffmpeg): odczyt parametrów pliku audio/wideo — kodeki, czas trwania, rozdzielczość, fps, bitrate, ścieżki audio i napisów, rozdziały — także jako JSON (-of json). Pliki JPEG XL, APV i ProRes RAW czyta dopiero ffprobe9.",
+      "kiedy_uzywac": [
+        "sprawdź kodek, długość i rozdzielczość filmu",
+        "parametry pliku wideo jako JSON",
+        "ile ścieżek audio i napisów ma plik"
+      ],
+      "wywolanie": "ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json film.mp4",
+      "proba": "ffprobe -version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ffmpeg-9"
+    },
+    {
+      "polecenie": "ffprobe9",
+      "sciezka": "/danaco/programy/bin/ffprobe9",
+      "dzial": "wideo",
+      "do_czego": "FFprobe 9.0.2 (para ffmpeg9): odczyt parametrów plików audio/wideo jak ffprobe, a do tego dekodery nowszych formatów — JPEG XL, APV, ProRes RAW. Do zwykłych plików wystarcza ffprobe 7.0.2.",
+      "kiedy_uzywac": [
+        "parametry pliku JPEG XL, APV albo ProRes RAW",
+        "kontrola pliku po kodowaniu w ffmpeg9",
+        "analiza pliku, którego ffprobe nie rozpoznaje"
+      ],
+      "wywolanie": "ffprobe9 -v error -show_streams -of json wynik-av1.mp4",
+      "proba": "ffprobe9 -version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ffmpeg-9"
+    },
+    {
+      "polecenie": "gifski",
+      "sciezka": "/danaco/programy/bin/gifski",
+      "dzial": "wideo",
+      "do_czego": "gifski 1.34: najlepszy na serwerze koder animowanych GIF (osobna paleta dla każdej klatki, dithering) z klatek PNG albo wideo .y4m, także z potoku ffmpeg; jakość (-Q), fps, szerokość.",
+      "kiedy_uzywac": [
+        "gif z filmu w wysokiej jakości",
+        "animowany gif z klatek png",
+        "mniejszy gif do dokumentacji albo maila"
+      ],
+      "wywolanie": "ffmpeg -i film.mp4 -f yuv4mpegpipe - | gifski --fps 15 --width 640 -Q 85 -o animacja.gif -",
+      "proba": "gifski --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "gifski"
+    },
+    {
+      "polecenie": "glaxnimate",
+      "sciezka": "/danaco/programy/bin/glaxnimate",
+      "dzial": "wideo",
+      "do_czego": "Animacja wektorowa 2D bez okna: SVG -> Lottie, Lottie <-> Rive/dotLottie/TGS, render do MP4.",
+      "kiedy_uzywac": [
+        "znak SVG jako animacja Lottie",
+        "konwersja Lottie <-> Rive lub dotLottie"
+      ],
+      "wywolanie": "glaxnimate znak.svg -o znak.json",
+      "proba": "glaxnimate --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "glaxnimate",
+      "kiedy_NIE_uzywac": "eksport GIF/WebP (pusty plik) - MP4 albo tvg-lottie2gif",
+      "wersja": "0.6.0-git"
+    },
+    {
+      "polecenie": "gpac",
+      "sciezka": "/danaco/programy/bin/gpac",
+      "dzial": "wideo",
+      "do_czego": "GPAC 26.07 – silnik filtrów multimedialnych: przepakowanie MP4, fragmentacja, DASH i HLS (także na żywo), analiza strumieni (inspect). Nakładka nie zakłada .gpac w zamkniętym katalogu domowym (używa katalogu tymczasowego); opcja -p=0 pomija profil. Proste pakowanie MP4 i napisy – MP4Box.",
+      "kiedy_uzywac": [
+        "hls albo dash z pliku mp4 (potok filtrów)",
+        "analiza strumieni pliku mp4 (inspect)",
+        "przepakowanie strumieni bez ponownego kodowania"
+      ],
+      "wywolanie": "gpac -p=0 -i film.mp4 -o hls/index.m3u8:segdur=4",
+      "proba": "gpac -p=0 -h >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30"
+    },
+    {
+      "polecenie": "gyroflow",
+      "sciezka": "/danaco/programy/bin/gyroflow",
+      "dzial": "wideo",
+      "do_czego": "Gyroflow 1.6.3 bez okna: stabilizacja nagrań na podstawie danych żyroskopu z kamery (GoPro, DJI, Sony, Insta360 albo plik .gcsv) na CPU; bez danych żyroskopu nic nie zrobi. Domyślnie zapisuje obok *_stabilized.mp4, katalog, nazwę i kodek ustawia -p.",
+      "kiedy_uzywac": [
+        "stabilizacja nagrania z GoPro, DJI albo Sony",
+        "stabilizuj film z drona albo kamery sportowej",
+        "eksport danych żyroskopu z nagrania"
+      ],
+      "wywolanie": "gyroflow GX010123.MP4 -f -p \"{'output_folder': '/sciezka/wynik/', 'output_filename': 'stabilne.mp4'}\"",
+      "proba": "XDG_DATA_HOME=\"${TMPDIR:-/tmp}\" gyroflow --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "gyroflow",
+      "kiedy_NIE_uzywac": "Nagranie bez metadanych żyroskopu (telefon, zwykła kamera) — ffmpeg z filtrami vidstabdetect i vidstabtransform."
+    },
+    {
+      "polecenie": "hyperframes",
+      "sciezka": "/danaco/programy/bin/hyperframes",
+      "dzial": "wideo",
+      "do_czego": "HyperFrames 0.8.72: wideo z kompozycji HTML/CSS/JS (GSAP) renderowane w Chrome bez okna do MP4, WebM i MOV z alfą, GIF, HLS albo klatek PNG; plansze, napisy, grafika ruchoma, warianty z danych (--variables, --batch). Bez licencji Remotion.",
+      "kiedy_uzywac": [
+        "film z grafiką ruchomą z HTML i GSAP",
+        "plansza tytułowa albo napisy animowane do mp4",
+        "seria filmów z danych (warianty)",
+        "animacja z przezroczystym tłem (webm, mov)"
+      ],
+      "wywolanie": "hyperframes render projekt -o renders/promo.mp4 -q delivery --quiet",
+      "proba": "hyperframes --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "hyperframes",
+      "kiedy_NIE_uzywac": "Projekt już napisany w React — remotion."
+    },
+    {
+      "polecenie": "lottie-convert",
+      "sciezka": "/danaco/programy/bin/lottie-convert",
+      "dzial": "wideo",
+      "do_czego": "Konwersje Lottie <-> SVG, TGS, dotLottie, GIF, WebP, PNG (python-lottie); SVG znaku jako animacja Lottie.",
+      "kiedy_uzywac": [
+        "SVG znaku do Lottie",
+        "podglad Lottie jako WebP/GIF"
+      ],
+      "wywolanie": "lottie-convert anim.json anim.webp",
+      "proba": "lottie-convert --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "lottie-narzedzia",
+      "kiedy_NIE_uzywac": "duze animacje (1080p) - tvg-lottie2gif albo anim-klatki (szybciej)",
+      "wersja": "python-lottie 0.7.2"
+    },
+    {
+      "polecenie": "lottie-pakuj",
+      "sciezka": "/danaco/programy/bin/lottie-pakuj",
+      "dzial": "wideo",
+      "do_czego": "Pliki Lottie JSON do paczki .lottie (dotLottie) - kilka animacji w jednym, znacznie mniejszym pliku.",
+      "kiedy_uzywac": [
+        "mniejsza animacja na strone",
+        "kilka animacji w jednej paczce"
+      ],
+      "wywolanie": "lottie-pakuj a.json b.json -o paczka.lottie",
+      "proba": "lottie-pakuj -h >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "biblioteki-dodatki-web",
+      "wersja": "dotlottie-js 1.8"
+    },
+    {
+      "polecenie": "manim",
+      "sciezka": "/danaco/programy/bin/manim",
+      "dzial": "wideo",
+      "do_czego": "Manim Community 0.21.0: animacje objaśniające z kodu Pythona — tekst, wykresy funkcji, kształty, przejścia — render do MP4, GIF, PNG albo MOV z przezroczystym tłem (-t). Wzory LaTeX (MathTex, Tex) nie działają: brak standalone.cls. manimce to druga nazwa tego samego.",
+      "kiedy_uzywac": [
+        "animacja objaśniająca do wideo",
+        "wykres animowany z kodu Pythona",
+        "animowany tekst z przezroczystym tłem do montażu"
+      ],
+      "wywolanie": "manim render -qh scena.py Wykres",
+      "proba": "manim --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "manim",
+      "kiedy_NIE_uzywac": "Wzory matematyczne — wyrenderuj je osobno (typst) i wstaw jako obraz; animacja HTML — hyperframes."
+    },
+    {
+      "polecenie": "manimce",
+      "sciezka": "/danaco/programy/wideo/manim/srodowisko/bin/manimce",
+      "dzial": "wideo",
+      "do_czego": "Druga nazwa polecenia manim — ten sam Manim Community 0.21.0 ze środowiska animacja (sceny z kodu Pythona do MP4, GIF, MOV z alfą). Wzory MathTex/Tex nie działają (brak standalone.cls w LaTeX-u).",
+      "kiedy_uzywac": [
+        "animacja objaśniająca z kodu Pythona",
+        "skrypt albo instrukcja wywołująca manimce"
+      ],
+      "wywolanie": "manimce render -qh scena.py Wykres",
+      "proba": "manimce --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "manim",
+      "kiedy_NIE_uzywac": "Nowe skrypty — pisz manim (to samo polecenie)."
+    },
+    {
+      "polecenie": "melt",
+      "sciezka": "/danaco/programy/bin/melt",
+      "dzial": "wideo",
+      "do_czego": "melt 7.41 (silnik MLT z paczki Shotcut) bez okna: render projektów Kdenlive i Shotcut (MLT XML) oraz osi czasu budowanej w wierszu poleceń — klipy, przejścia, filtry, tekst; eksport przez avformat do MP4 i innych formatów w dowolnym kodeku.",
+      "kiedy_uzywac": [
+        "render projektu kdenlive albo shotcut bez okna",
+        "montaż programowy z pliku mlt",
+        "sklej klipy z przejściem w wierszu poleceń"
+      ],
+      "wywolanie": "melt projekt.mlt -consumer avformat:film.mp4 vcodec=libx264 crf=20 acodec=aac",
+      "proba": "melt -version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "shotcut"
+    },
+    {
+      "polecenie": "mkvextract",
+      "sciezka": "/danaco/programy/bin/mkvextract",
+      "dzial": "wideo",
+      "do_czego": "MKVToolNix 97.0: wyciąga z pliku MKV/WebM pojedyncze ścieżki (wideo, audio, napisy), załączniki (np. czcionki), rozdziały, tagi, cue sheet i znaczniki czasu — bez ponownego kodowania; ID ścieżek pokazuje mkvinfo albo mkvmerge -J.",
+      "kiedy_uzywac": [
+        "wyciągnij napisy z pliku mkv",
+        "wyciągnij ścieżkę audio z mkv bez konwersji",
+        "rozdziały albo czcionki z pliku mkv"
+      ],
+      "wywolanie": "mkvextract film.mkv tracks 2:napisy.srt 1:audio.aac",
+      "proba": "mkvextract --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "mkvinfo",
+      "sciezka": "/danaco/programy/bin/mkvinfo",
+      "dzial": "wideo",
+      "do_czego": "MKVToolNix 97.0: pokazuje budowę pliku Matroska (MKV, WebM, MKA) — ścieżki z ID dla mkvextract, kodeki, języki, rozdziały, załączniki; -s streszcza klatki, -t podaje statystyki ścieżek. Zwięzły opis w JSON daje mkvmerge -J.",
+      "kiedy_uzywac": [
+        "jakie ścieżki i napisy ma plik mkv",
+        "id ścieżek do mkvextract",
+        "diagnoza uszkodzonego pliku mkv"
+      ],
+      "wywolanie": "mkvinfo film.mkv",
+      "proba": "mkvinfo --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "mkvmerge",
+      "sciezka": "/danaco/programy/bin/mkvmerge",
+      "dzial": "wideo",
+      "do_czego": "MKVToolNix 97.0: składa plik MKV/WebM ze ścieżek wideo, audio i napisów (SRT, ASS) z językami, rozdziałami, okładką i załącznikami, dzieli i skleja pliki — bez ponownego kodowania; -J wypisuje budowę pliku w JSON. Do MP4 — MP4Box.",
+      "kiedy_uzywac": [
+        "napisy do filmu jako ścieżka w mkv",
+        "połącz wideo, audio i napisy w jeden plik mkv",
+        "podziel albo sklej pliki mkv bez kodowania",
+        "rozdziały w pliku mkv"
+      ],
+      "wywolanie": "mkvmerge -o film-napisy.mkv film.mp4 --language 0:pol --track-name 0:Polski napisy.srt",
+      "proba": "mkvmerge --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "mkvtoolnix"
+    },
+    {
+      "polecenie": "mkvpropedit",
+      "sciezka": "/danaco/programy/bin/mkvpropedit",
+      "dzial": "wideo",
+      "do_czego": "MKVToolNix 97.0: zmienia w miejscu właściwości istniejącego pliku MKV bez przepisywania całości — tytuł, język i nazwę ścieżki, ścieżkę domyślną lub wymuszoną, tagi, rozdziały, załączniki (np. okładkę), statystyki ścieżek.",
+      "kiedy_uzywac": [
+        "zmień język ścieżki albo napisów w mkv",
+        "ustaw domyślną ścieżkę audio lub napisów",
+        "dodaj okładkę albo tytuł do pliku mkv"
+      ],
+      "wywolanie": "mkvpropedit film.mkv --edit info --set title='Film promocyjny' --edit track:a1 --set language=pol --set flag-default=1",
+      "proba": "mkvpropedit --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "mkvtoolnix-gui",
+      "sciezka": "/danaco/programy/bin/mkvtoolnix-gui",
+      "dzial": "wideo",
+      "do_czego": "MKVToolNix GUI 102.0 (AppImage, Qt; nowsze niż polecenia CLI 97.0): okienkowy mkvmerge, podgląd i edycja nagłówków oraz rozdziałów MKV; wymaga ekranu :99 i odczytu /etc/danaco/ekran.xauth. W skryptach i dla agenta — mkvmerge, mkvpropedit, mkvextract.",
+      "kiedy_uzywac": [
+        "ręczna edycja pliku mkv w oknie",
+        "edytor rozdziałów mkv w interfejsie graficznym"
+      ],
+      "wywolanie": "mkvtoolnix-gui film.mkv",
+      "proba": "QT_QPA_PLATFORM=offscreen mkvtoolnix-gui --version 2>/dev/null | grep -q '^mkvtoolnix-gui v'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "mkvtoolnix"
+    },
+    {
+      "polecenie": "MP4Box",
+      "sciezka": "/danaco/programy/bin/MP4Box",
+      "dzial": "wideo",
+      "do_czego": "Pakowanie MP4 (GPAC): napisy i rozdzialy jako sciezki, fast start, fragmentacja, metadane HDR oraz przygotowanie DASH i HLS.",
+      "kiedy_uzywac": [
+        "napisy jako sciezka w MP4 promo",
+        "streaming DASH lub HLS na strone",
+        "naprawa struktury MP4 dla platformy"
+      ],
+      "wywolanie": "MP4Box -add promo.mp4 -add napisy.srt:lang=pl -new wynik.mp4",
+      "proba": "MP4Box -version 2>&1 | grep -q GPAC",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wideo-metryki-i-pakowanie",
+      "kiedy_NIE_uzywac": "Kodowanie i filtry obrazu - ffmpeg; kontener MKV - mkvmerge.",
+      "wersja": "26.07"
+    },
+    {
+      "polecenie": "NatronRenderer",
+      "sciezka": "/danaco/programy/bin/NatronRenderer",
+      "dzial": "wideo",
+      "do_czego": "Kompozycja wezlowa (Natron, OpenFX: maski, kluczowanie, sledzenie, korekcja) renderowana bez okna z projektu .ntp albo skryptu Pythona.",
+      "kiedy_uzywac": [
+        "kompozycja warstw z maskami i efektami OpenFX",
+        "powtarzalna seria klatek ze skryptu"
+      ],
+      "wywolanie": "NatronRenderer -w Write1 1-150 projekt.ntp",
+      "proba": "NatronRenderer --version 2>&1 | grep -q 'Natron version 2.5'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "natronrenderer",
+      "wersja": "Natron 2.5.0"
+    },
+    {
+      "polecenie": "pencil2d",
+      "sciezka": "/usr/bin/pencil2d",
+      "dzial": "wideo",
+      "do_czego": "Eksport projektow animacji poklatkowej Pencil2D (.pclx) do PNG, GIF i MP4 bez okna (QT_QPA_PLATFORM=offscreen).",
+      "kiedy_uzywac": [
+        "projekt pclx od ilustratora do wideo",
+        "animacja poklatkowa do GIF",
+        "eksport klatek projektu Pencil2D"
+      ],
+      "wywolanie": "QT_QPA_PLATFORM=offscreen pencil2d projekt.pclx -o anim.mp4 --width 1920 --height 1080",
+      "proba": "QT_QPA_PLATFORM=offscreen pencil2d --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "dodatki-graficzne-systemowe",
+      "wersja": "0.7.0"
+    },
+    {
+      "polecenie": "pyav",
+      "sciezka": "/danaco/programy/dzwiek/mowa/srodowisko/bin/pyav",
+      "dzial": "wideo",
+      "do_czego": "PyAV 18.1 ze środowiska mowa (własne biblioteki FFmpeg 8): polecenie tylko wypisuje wersję, listę kodeków (--codecs) i urządzeń sprzętowych. Samą bibliotekę av (dekodowanie klatek i próbek w skrypcie) używa się z python-mowa albo python-animacja.",
+      "kiedy_uzywac": [
+        "czy PyAV obsługuje dany kodek (pyav --codecs)",
+        "klatki filmu w skrypcie Pythona bez wywołania ffmpeg"
+      ],
+      "wywolanie": "pyav --codecs | grep -i av1",
+      "proba": "pyav --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-mowa",
+      "kiedy_NIE_uzywac": "Konwersja, cięcie i filtry plików — ffmpeg; pyav nie przetwarza plików."
+    },
+    {
+      "polecenie": "pycaps",
+      "sciezka": "/danaco/programy/bin/pycaps",
+      "dzial": "wideo",
+      "do_czego": "Napisy CSS na film (slowo po slowie, animacje) z transkrypcja Whisper turbo i czasami slow; szablony minimalist, neo-minimal i inne.",
+      "kiedy_uzywac": [
+        "napisy do rolki lub reklamy z lektorem PL",
+        "napisy w stylu marki (wlasny CSS)"
+      ],
+      "wywolanie": "pycaps render --input film.mp4 --output napisy.mp4 --template minimalist --lang pl",
+      "proba": "pycaps --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "pycaps",
+      "kiedy_NIE_uzywac": "szablon hype - bez polskich znakow w kroju",
+      "wersja": "0.2.1"
+    },
+    {
+      "polecenie": "python-animacja",
+      "sciezka": "/danaco/programy/bin/python-animacja",
+      "dzial": "wideo",
+      "do_czego": "Python 3.13 środowiska animacja (to samo co manim): manim 0.21 jako biblioteka, PyAV, numpy, Pillow, pycairo, pydub, scipy, moderngl, srt — własne skrypty animacji i obróbki klatek zamiast CLI manim.",
+      "kiedy_uzywac": [
+        "własny skrypt Pythona z biblioteką manim",
+        "klatki wideo w numpy przez PyAV",
+        "animacja proceduralna zapisywana do mp4"
+      ],
+      "wywolanie": "python-animacja -c \"import av; c=av.open('film.mp4'); print(c.duration/1e6, c.streams.video[0].average_rate)\"",
+      "proba": "python-animacja -c 'import manim, av, pydub' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-animacja"
+    },
+    {
+      "polecenie": "python-awatar-facefusion",
+      "sciezka": "/danaco/programy/bin/python-awatar-facefusion",
+      "dzial": "wideo",
+      "do_czego": "Python środowiska FaceFusion 3.9 (CPU, ONNX): zamiana twarzy (hyperswap), synchronizacja ust z nowym dźwiękiem (lip_syncer), poprawa twarzy i usuwanie tła na zdjęciu i filmie przez facefusion.py headless-run. Tylko za pisemną zgodą osoby z wizerunku.",
+      "kiedy_uzywac": [
+        "zamiana twarzy w filmie reklamowym (za zgodą)",
+        "synchronizacja ust z nowym dźwiękiem — mówiąca głowa (lip_syncer)",
+        "awatar albo dubbing twarzy za pisemną zgodą osoby",
+        "poprawa jakości twarzy na starym nagraniu"
+      ],
+      "wywolanie": "cd /danaco/programy/wideo/awatary/facefusion/program && python-awatar-facefusion facefusion.py headless-run --jobs-path \"${TMPDIR:-/tmp}/ff\" --temp-path \"${TMPDIR:-/tmp}/ff\" -s /praca/twarz.jpg -t /praca/film.mp4 -o /praca/wynik.mp4 --processors face_swapper --face-swapper-model hyperswap_1a_256",
+      "proba": "cd /danaco/programy/wideo/awatary/facefusion/program && python-awatar-facefusion facefusion.py --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "facefusion",
+      "kiedy_NIE_uzywac": "Bez potwierdzonej pisemnej zgody osoby — nie używać. --jobs-path i --temp-path są obowiązkowe (katalog programu tylko do odczytu); domyślny inswapper_128 nie jest pobrany. Sama synchronizacja ust — musetalk (szybciej), latentsync (dokładniej)."
+    },
+    {
+      "polecenie": "python-awatar-fasterlp",
+      "sciezka": "/danaco/programy/bin/python-awatar-fasterlp",
+      "dzial": "wideo",
+      "do_czego": "Python 3.10 środowiska FasterLivePortrait (ONNX, CPU): przenosi mimikę i ruch głowy z nagrania wzorcowego na zdjęcie – ożywienie portretu, awatar; JoyVASA (ruch z dźwięku) tylko przez api.py. Środowisko ma colorama; run.py wymusza jeszcze CUDA i wymaga obejść ze skilla.",
+      "kiedy_uzywac": [
+        "ożyw zdjęcie mimiką z nagrania",
+        "awatar ze zdjęcia poruszający się jak aktor",
+        "mówiąca głowa ze zdjęcia sterowana nagraniem wzorcowym",
+        "synchronizacja ust z samego dźwięku — JoyVASA (tylko api.py, nietestowane)"
+      ],
+      "wywolanie": "F=/danaco/programy/wideo/awatary/fasterliveportrait/program; ln -sfn $F/checkpoints $F/configs . && python-awatar-fasterlp $F/run.py --src_image portret.jpg --dri_video mimika.mp4 --cfg configs/onnx_infer.yaml --paste_back",
+      "proba": "python-awatar-fasterlp -c 'import colorama, onnxruntime' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "python-awatar-fasterlp",
+      "kiedy_NIE_uzywac": "Synchronizacja ust z nowym dźwiękiem (dubbing) — python-awatar-musetalk albo python-awatar-latentsync."
+    },
+    {
+      "polecenie": "python-awatar-latentsync",
+      "sciezka": "/danaco/programy/bin/python-awatar-latentsync",
+      "dzial": "wideo",
+      "do_czego": "Python 3.10 środowiska LatentSync 1.6: najdokładniejsza na serwerze synchronizacja ust z nowym nagraniem głosu (dyfuzja na CPU) — ok. 6–7 min na 1 s filmu przy 5 krokach (dodaj --enable_deepcache), więc tylko krótkie ujęcia. Uruchamiaj w pustym katalogu roboczym.",
+      "kiedy_uzywac": [
+        "synchronizacja ust z lektorem — najwyższa jakość",
+        "dubbing krótkiego ujęcia z twarzą",
+        "mówiąca głowa: poprawka ust pod nowy dźwięk",
+        "awatar z dokładnym ruchem ust (krótki klip)"
+      ],
+      "wywolanie": "cp -rs /danaco/programy/wideo/awatary/latentsync/program/. . && python-awatar-latentsync -m scripts.inference --unet_config_path configs/unet/stage2_512.yaml --inference_ckpt_path checkpoints/latentsync_unet.pt --inference_steps 5 --video_path f.mp4 --audio_path g.wav --video_out_path w.mp4",
+      "proba": "python-awatar-latentsync -c 'import torch, diffusers' >/dev/null 2>&1 && test -s /danaco/programy/wideo/awatary/latentsync/program/checkpoints/latentsync_unet.pt",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "latentsync",
+      "kiedy_NIE_uzywac": "Ujęcia dłuższe niż kilka sekund — python-awatar-musetalk. Nie uruchamiaj z katalogu programu (tylko do odczytu, PermissionError na temp/); cp -rs tworzy w bieżącym katalogu dowiązania do programu."
+    },
+    {
+      "polecenie": "python-awatar-musetalk",
+      "sciezka": "/danaco/programy/bin/python-awatar-musetalk",
+      "dzial": "wideo",
+      "do_czego": "Python 3.10 środowiska MuseTalk 1.5 (CPU): synchronizacja ust z nagraniem lektora na filmie albo zdjęciu twarzy — dubbing prezentera, mówiąca głowa ze zdjęcia; ok. 2 min na 2 s nagrania. Zadanie w YAML (video_path, audio_path, ścieżki bezwzględne), start z katalogu programu.",
+      "kiedy_uzywac": [
+        "synchronizacja ust z lektorem (dubbing)",
+        "mówiąca głowa ze zdjęcia czytająca tekst lektora",
+        "awatar prezentera mówiący nowym nagraniem",
+        "dubbing nagrania prezentera na inny język"
+      ],
+      "wywolanie": "cd /danaco/programy/wideo/awatary/musetalk/program && python-awatar-musetalk -m scripts.inference --inference_config /praca/zadanie.yaml --result_dir /praca/wyniki --unet_config models/musetalkV15/musetalk.json --version v15",
+      "proba": "python-awatar-musetalk -c 'from mmpose.apis import init_model' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "musetalk",
+      "kiedy_NIE_uzywac": "Najwyższa jakość ust w krótkim ujęciu — python-awatar-latentsync. --result_dir musi być poza katalogiem programu (tylko do odczytu); plik .pkl z kadrami trafia katalog wyżej."
+    },
+    {
+      "polecenie": "python-lottie",
+      "sciezka": "/danaco/programy/bin/python-lottie",
+      "dzial": "wideo",
+      "do_czego": "Python z biblioteka lottie: animacje Lottie tworzone kodem (ksztalty, klatki kluczowe, tekst) i eksport do wielu formatow.",
+      "kiedy_uzywac": [
+        "animacja znaku generowana kodem",
+        "seria animacji ikon z jednego szablonu"
+      ],
+      "wywolanie": "python-lottie skrypt.py",
+      "proba": "python-lottie -c 'import lottie' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "lottie-narzedzia",
+      "wersja": "0.7.2"
+    },
+    {
+      "polecenie": "python-wideo",
+      "sciezka": "/danaco/programy/bin/python-wideo",
+      "dzial": "wideo",
+      "do_czego": "Python 3.12 do wideo w skryptach: MoviePy, PySceneDetect, OpenTimelineIO, stable-ts i ffsubsync (napisy), VapourSynth. Tym interpreterem działa też RIFE — interpolacja klatek (wywołanie niżej) i RVM — usuwanie tła z filmu z osobą bez green screenu: /danaco/programy/wideo/rvm/program/inference.py.",
+      "kiedy_uzywac": [
+        "interpolacja klatek — płynniejszy ruch albo 50 fps (RIFE)",
+        "usuń tło z filmu z osobą bez green screenu (RVM)",
+        "montaż programowy w MoviePy, wykrywanie scen",
+        "synchronizacja napisów z dźwiękiem (ffsubsync, stable-ts)"
+      ],
+      "wywolanie": "python-wideo /danaco/programy/wideo/rife/program/inference_video.py --video film.mp4 --output film-50fps.mp4 --multi 2",
+      "proba": "python-wideo -c 'import moviepy, scenedetect, torch' >/dev/null 2>&1 && test -s /danaco/programy/wideo/rife/program/train_log/flownet.pkl && test -s /danaco/programy/modele/wideo/rvm/rvm_mobilenetv3.pth",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-wideo",
+      "kiedy_NIE_uzywac": "Tło ze zdjęć (nie filmu) — rembg. RVM: python-wideo /danaco/programy/wideo/rvm/program/inference.py --variant mobilenetv3 --checkpoint /danaco/programy/modele/wideo/rvm/rvm_mobilenetv3.pth --device cpu --input-source film.mp4 --output-type video --output-composition wynik.mp4 --output-alpha alfa.mp4."
+    },
+    {
+      "polecenie": "qt-faststart",
+      "sciezka": "/danaco/programy/wideo/ffmpeg/program/qt-faststart",
+      "dzial": "wideo",
+      "do_czego": "qt-faststart z paczki FFmpeg 7: przenosi indeks moov na początek pliku MP4/MOV bez ponownego kodowania, żeby film w przeglądarce startował przed pobraniem całości (fast start). To samo daje ffmpeg -movflags +faststart.",
+      "kiedy_uzywac": [
+        "fast start mp4 do odtwarzania na stronie",
+        "film mp4 długo startuje w przeglądarce"
+      ],
+      "wywolanie": "qt-faststart film.mp4 film-web.mp4",
+      "proba": "qt-faststart 2>&1 | grep -q Usage",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Przy nowym kodowaniu dodaj od razu -movflags +faststart do ffmpeg; fragmentacja i streaming — MP4Box."
+    },
+    {
+      "polecenie": "remotion",
+      "sciezka": "/danaco/programy/kod/node/bin/remotion",
+      "dzial": "wideo",
+      "do_czego": "Remotion 4.0.524 (@remotion/cli na Node): wideo z komponentów React renderowane w Chrome bez okna do MP4, WebM, GIF, klatek i kadrów PNG; warianty z danych (--props). Szablon z zależnościami: cp -r /danaco/programy/wideo/remotion/szablon/. projekt/ (bez npm install).",
+      "kiedy_uzywac": [
+        "wideo z kodu React (Remotion)",
+        "seria filmów z danych w jednym szablonie React",
+        "miniatura albo kadr z kompozycji Remotion",
+        "animacja z napisami, Lottie albo three.js do mp4"
+      ],
+      "wywolanie": "remotion render src/index.jsx Powitanie wynik.mp4 --props='{\"tekst\":\"Witaj\"}'",
+      "proba": "remotion --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "remotion",
+      "kiedy_NIE_uzywac": "Firma powyżej 3 osób bez licencji Remotion — hyperframes (HTML/GSAP). Nigdy nie renderuj w katalogu szablonu ani przez dowiązanie do niego; pierwszy render w nowej kopii pobiera Chrome Headless Shell (~92 MB, sieć)."
+    },
+    {
+      "polecenie": "remotionb",
+      "sciezka": "/danaco/programy/kod/node/bin/remotionb",
+      "dzial": "wideo",
+      "do_czego": "Ten sam @remotion/cli 4.0.524 co remotion, uruchamiany przez Bun zamiast Node; polecenia i opcje identyczne (render, still, compositions). Do zwykłej pracy — remotion.",
+      "kiedy_uzywac": [
+        "render Remotion w projekcie opartym na Bun",
+        "porównanie Remotion pod Bun i Node"
+      ],
+      "wywolanie": "remotionb render src/index.jsx Powitanie wynik.mp4",
+      "proba": "remotionb --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "remotion"
+    },
+    {
+      "polecenie": "sam3",
+      "sciezka": "/danaco/programy/bin/sam3",
+      "dzial": "wideo",
+      "do_czego": "sam3.cpp (EdgeTAM, SAM 2.1) na CPU: maska obiektu na zdjęciu i śledzenie go przez cały film od punktu albo ramki na 1. klatce; maski PNG i podgląd MP4. Modele: /danaco/programy/modele/wideo/sam3/edgetam_f16.ggml albo sam2.1_hiera_tiny_f16.ggml.",
+      "kiedy_uzywac": [
+        "maska obiektu na filmie do montażu albo efektu",
+        "śledzenie obiektu na filmie od punktu na 1. klatce",
+        "wytnij obiekt ze zdjęcia maską (segmentacja)"
+      ],
+      "wywolanie": "sam3 --model /danaco/programy/modele/wideo/sam3/edgetam_f16.ggml --video film.mp4 --out maski/ --point 320,180 --overlay podglad.mp4",
+      "proba": "sam3 --model /danaco/programy/modele/wideo/sam3/edgetam_f16.ggml --image /danaco/programy/wideo/sam3/program/src/tests/cat.jpg --out \"${TMPDIR:-/tmp}/sam3-proba\" --point 600,600 >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "sam3"
+    },
+    {
+      "polecenie": "scena-wideo",
+      "sciezka": "/danaco/programy/bin/scena-wideo",
+      "dzial": "wideo",
+      "do_czego": "Scena three.js + postprocessing (bloom, LUT, winieta) w Chrome bez okna -> MP4 H.264 przez mediabunny (WebCodecs), bez klatek PNG.",
+      "kiedy_uzywac": [
+        "animowane tlo marki",
+        "petla logo 3D",
+        "intro wideo promo"
+      ],
+      "wywolanie": "scena-wideo scena.html -o wynik/ -p '{\"sekundy\": 6}'",
+      "proba": "scena-wideo --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wideo-proceduralne",
+      "wersja": "postprocessing 6.39.5, mediabunny 1.60.0",
+      "zaleznosci": [
+        "chrome"
+      ]
+    },
+    {
+      "polecenie": "shaka-mpd-generator",
+      "sciezka": "/danaco/programy/bin/shaka-mpd-generator",
+      "dzial": "wideo",
+      "do_czego": "Shaka Packager v3.9.3 — mpd_generator: składa manifest DASH (MPD, VOD) z plików .media_info zapisanych przez shaka-packager z --output_media_info; najwyżej po jednej ścieżce wideo, audio i napisów. Zwykle wystarczy sam shaka-packager z --mpd_output.",
+      "kiedy_uzywac": [
+        "manifest mpd z osobno spakowanych ścieżek",
+        "ponowne złożenie manifestu DASH bez pakowania od nowa"
+      ],
+      "wywolanie": "shaka-mpd-generator --input=v.mp4.media_info,a.mp4.media_info --output=film.mpd",
+      "proba": "shaka-mpd-generator --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "shaka-packager",
+      "sciezka": "/danaco/programy/bin/shaka-packager",
+      "dzial": "wideo",
+      "do_czego": "Pakuje wideo do DASH i HLS (CMAF, szyfrowanie), manifesty MPD i M3U8 dla odtwarzaczy strumieniowych.",
+      "kiedy_uzywac": [
+        "wideo na strone jako HLS/DASH",
+        "manifest MPD albo M3U8 z plikow MP4"
+      ],
+      "wywolanie": "shaka-packager in=f.mp4,stream=video,output=v.mp4 --mpd_output f.mpd",
+      "proba": "shaka-packager --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "shaka-packager",
+      "wersja": "v3.9.3"
+    },
+    {
+      "polecenie": "shotcut",
+      "sciezka": "/danaco/programy/bin/shotcut",
+      "dzial": "wideo",
+      "do_czego": "Shotcut 26.8.1 — okienkowy edytor montażu na MLT (AppImage, Qt); wymaga ekranu :99 i odczytu /etc/danaco/ekran.xauth. Bez okna projekty Shotcut renderuje melt, montaż programowy robią python-wideo i auto-editor.",
+      "kiedy_uzywac": [
+        "ręczny montaż w oknie na ekranie :99",
+        "otwarcie projektu Shotcut .mlt w edytorze"
+      ],
+      "wywolanie": "shotcut projekt.mlt",
+      "proba": "QT_QPA_PLATFORM=offscreen shotcut --version 2>/dev/null | grep -q '^Shotcut'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "shotcut",
+      "kiedy_NIE_uzywac": "Render gotowego projektu i praca agenta — melt projekt.mlt -consumer avformat:film.mp4."
+    },
+    {
+      "polecenie": "srt",
+      "sciezka": "/danaco/programy/bin/srt",
+      "dzial": "wideo",
+      "do_czego": "Zbiorcze polecenie biblioteki srt 3.5.3 (Python) do napisów SubRip: podpolecenia deduplicate, fixed-timeshift, linear-timeshift, lines-matching, mux, normalise, play, process — to samo co srt-*; wejście -i albo stdin, wyjście -o albo stdout.",
+      "kiedy_uzywac": [
+        "przesuń napisy srt o kilka sekund",
+        "popraw albo scal pliki napisów srt",
+        "napisy do filmu w formacie srt z wiersza poleceń"
+      ],
+      "wywolanie": "srt fixed-timeshift --seconds -2.5 -i napisy.srt -o napisy-przesuniete.srt",
+      "proba": "srt --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "napisy-srt"
+    },
+    {
+      "polecenie": "srt-deduplicate",
+      "sciezka": "/danaco/programy/wideo/manim/srodowisko/bin/srt-deduplicate",
+      "dzial": "wideo",
+      "do_czego": "Usuwa powtórzone napisy z pliku SRT — ten sam tekst w odstępie do 5 s (-t zmienia próg w ms, 0 = bez względu na czas); typowe sprzątanie po automatycznej transkrypcji. Część pakietu srt 3.5.3 (Python).",
+      "kiedy_uzywac": [
+        "usuń zdublowane napisy w pliku srt",
+        "czyszczenie napisów srt po transkrypcji"
+      ],
+      "wywolanie": "srt-deduplicate -t 500 -i napisy.srt -o napisy-czyste.srt",
+      "proba": "srt-deduplicate --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "napisy-srt"
+    },
+    {
+      "polecenie": "srt-fixed-timeshift",
+      "sciezka": "/danaco/programy/wideo/manim/srodowisko/bin/srt-fixed-timeshift",
+      "dzial": "wideo",
+      "do_czego": "Przesuwa wszystkie napisy w pliku SRT o stałą liczbę sekund (--seconds, wartość ujemna = wcześniej) — gdy napisy równo spóźniają się albo wyprzedzają obraz. Część pakietu srt 3.5.3 (Python).",
+      "kiedy_uzywac": [
+        "przesuń napisy srt o kilka sekund",
+        "napisy spóźnione względem filmu"
+      ],
+      "wywolanie": "srt-fixed-timeshift --seconds -1.5 -i napisy.srt -o napisy-przesuniete.srt",
+      "proba": "srt-fixed-timeshift --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "napisy-srt"
+    },
+    {
+      "polecenie": "srt-linear-timeshift",
+      "sciezka": "/danaco/programy/wideo/manim/srodowisko/bin/srt-linear-timeshift",
+      "dzial": "wideo",
+      "do_czego": "Liniowo koryguje czasy napisów SRT według dwóch punktów (--f1/--t1 i --f2/--t2): naprawia narastające rozjeżdżanie się napisów, np. przy innej liczbie klatek (25 i 23,976 fps). Część pakietu srt 3.5.3 (Python).",
+      "kiedy_uzywac": [
+        "napisy rozjeżdżają się coraz bardziej z filmem",
+        "dopasuj napisy do innej liczby klatek na sekundę"
+      ],
+      "wywolanie": "srt-linear-timeshift --f1 00:00:10,000 --t1 00:00:10,500 --f2 01:30:00,000 --t2 01:33:45,000 -i napisy.srt -o napisy-dopasowane.srt",
+      "proba": "srt-linear-timeshift --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "napisy-srt"
+    },
+    {
+      "polecenie": "srt-lines-matching",
+      "sciezka": "/danaco/programy/wideo/manim/srodowisko/bin/srt-lines-matching",
+      "dzial": "wideo",
+      "do_czego": "Filtruje wiersze napisów SRT funkcją Pythona (-f 'lambda x: …', -m importuje moduły, -v odwraca wybór) — zostawia albo usuwa pasujące wiersze, np. same liczby, opisy dźwięków, drugi język. Część pakietu srt 3.5.3 (Python).",
+      "kiedy_uzywac": [
+        "usuń z napisów wiersze pasujące do wzorca",
+        "zostaw w napisach tylko wiersze w jednym języku"
+      ],
+      "wywolanie": "srt-lines-matching -v -f 'lambda x: x.startswith(\"[\")' -i napisy.srt -o napisy-bez-opisow.srt",
+      "proba": "srt-lines-matching --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "napisy-srt"
+    },
+    {
+      "polecenie": "srt-mux",
+      "sciezka": "/danaco/programy/wideo/manim/srodowisko/bin/srt-mux",
+      "dzial": "wideo",
+      "do_czego": "Łączy kilka plików SRT w jeden (np. dwa języki naraz), dopasowując czasy bliskich napisów (--ms, domyślnie 600 ms); -t umieszcza pierwszy plik u góry, drugi u dołu (tagi SSA). Część pakietu srt 3.5.3 (Python).",
+      "kiedy_uzywac": [
+        "napisy w dwóch językach naraz",
+        "połącz dwa pliki napisów srt w jeden"
+      ],
+      "wywolanie": "srt-mux -i napisy-pl.srt -i napisy-en.srt -o napisy-pl-en.srt",
+      "proba": "srt-mux --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "napisy-srt"
+    },
+    {
+      "polecenie": "srt-normalise",
+      "sciezka": "/danaco/programy/wideo/manim/srodowisko/bin/srt-normalise",
+      "dzial": "wideo",
+      "do_czego": "Naprawia źle sformatowany plik SRT: sortuje napisy po czasie, numeruje od nowa, pomija puste i o ujemnym czasie, zapisuje ściśle poprawny SubRip, który przyjmą odtwarzacze i platformy. Część pakietu srt 3.5.3 (Python).",
+      "kiedy_uzywac": [
+        "napraw uszkodzony plik napisów srt",
+        "napisy srt odrzucane przez odtwarzacz albo platformę"
+      ],
+      "wywolanie": "srt-normalise -i napisy-zle.srt -o napisy.srt",
+      "proba": "srt-normalise --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "napisy-srt"
+    },
+    {
+      "polecenie": "srt-play",
+      "sciezka": "/danaco/programy/wideo/manim/srodowisko/bin/srt-play",
+      "dzial": "wideo",
+      "do_czego": "Wypisuje napisy z pliku SRT na terminal w ich rzeczywistym tempie, jak odtwarzacz bez obrazu — do szybkiego sprawdzenia kolejności i czasu wyświetlania napisów. Część pakietu srt 3.5.3 (Python).",
+      "kiedy_uzywac": [
+        "podgląd napisów srt w terminalu w czasie rzeczywistym",
+        "sprawdź tempo wyświetlania napisów"
+      ],
+      "wywolanie": "srt-play -i napisy.srt",
+      "proba": "srt-play --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "napisy-srt"
+    },
+    {
+      "polecenie": "srt-process",
+      "sciezka": "/danaco/programy/wideo/manim/srodowisko/bin/srt-process",
+      "dzial": "wideo",
+      "do_czego": "Przetwarza tekst każdego napisu SRT dowolną funkcją Pythona (-f 'lambda sub: …', -m importuje moduły), czasy zostają bez zmian — np. usuwanie znaczników HTML, zamiana słów, wielkie litery. Część pakietu srt 3.5.3 (Python).",
+      "kiedy_uzywac": [
+        "usuń znaczniki HTML z napisów srt",
+        "masowa zamiana tekstu w napisach"
+      ],
+      "wywolanie": "srt-process -m re -f 'lambda sub: re.sub(\"<[^<]+?>\", \"\", sub)' -i napisy.srt -o napisy-czyste.srt",
+      "proba": "srt-process --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "napisy-srt"
+    },
+    {
+      "polecenie": "synfig",
+      "sciezka": "/usr/bin/synfig",
+      "dzial": "wideo",
+      "do_czego": "Render animacji wektorowej 2D ze scen .sif/.sifz (Synfig): warstwy, gradienty, klatki kluczowe -> PNG, GIF, wideo.",
+      "kiedy_uzywac": [
+        "animowany znak lub ikona 2D z interpolacja",
+        "render sceny z Synfig Studio od grafika",
+        "prosta animacja objasniajaca 2D"
+      ],
+      "wywolanie": "synfig scena.sif -t png -o klatki/k.png",
+      "proba": "synfig --version 2>&1 | grep -q 'synfig 1'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "dodatki-graficzne-systemowe",
+      "kiedy_NIE_uzywac": "Animacja w HTML/React - hyperframes albo remotion; Lottie - biblioteki lottie.",
+      "wersja": "1.5.3"
+    },
+    {
+      "polecenie": "verthor",
+      "sciezka": "/danaco/programy/bin/verthor",
+      "dzial": "wideo",
+      "do_czego": "verthor 0.1 (Auto Vertical Reframe): film poziomy na pionowy 9:16 (Reels, TikTok, Shorts) z automatycznym kadrowaniem — śledzi osobę lub obiekt (YOLO11-seg, ByteTrack, MediaPipe), dzieli na sceny, tryb dwóch osób; presety talking_head, sports, pets, cars; CPU.",
+      "kiedy_uzywac": [
+        "film poziomy na pionowy 9:16",
+        "rolka na Reels, TikTok albo Shorts z nagrania 16:9",
+        "kadrowanie na mówiącą osobę w pionie"
+      ],
+      "wywolanie": "verthor wywiad.mp4 wywiad-9x16.mp4 --preset talking_head --crf 20",
+      "proba": "verthor --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "yt-dlp",
+      "sciezka": "/danaco/programy/bin/yt-dlp",
+      "dzial": "wideo",
+      "do_czego": "yt-dlp 2026.08.19: pobiera wideo i audio z serwisów (Vimeo, Wikimedia Commons i setki innych), wybór formatu i jakości, sam dźwięk do MP3 (-x), metadane bez pobierania. YouTube wymaga ciasteczek zalogowanej sesji (--cookies), inaczej blokada „Sign in to confirm”.",
+      "kiedy_uzywac": [
+        "pobierz film klienta z Vimeo albo YouTube",
+        "wyciągnij dźwięk z filmu online do mp3",
+        "lista formatów nagrania online (-F)"
+      ],
+      "wywolanie": "yt-dlp -f 'bv*[height<=1080]+ba/b' --merge-output-format mp4 -o '%(title)s.%(ext)s' 'https://vimeo.com/76979871'",
+      "proba": "yt-dlp --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "yt-dlp",
+      "kiedy_NIE_uzywac": "Materiały bez prawa do użycia — tylko własne kanały i materiały klienta."
+    },
+    {
+      "polecenie": "kdenlive",
+      "sciezka": "/danaco/programy/bin/kdenlive",
+      "dzial": "wideo",
+      "do_czego": "Kdenlive 26.08 (AppImage): okienkowy edytor montażu wideo na silniku MLT; projekt .kdenlive dla człowieka, render bez okna wykonuje melt z pliku projektu.",
+      "kiedy_uzywac": [
+        "projekt montażu do ręcznej poprawki",
+        "otwarcie projektu .kdenlive w oknie"
+      ],
+      "wywolanie": "DISPLAY=:99 kdenlive projekt.kdenlive",
+      "proba": "QT_QPA_PLATFORM=offscreen timeout 10 kdenlive --version 2>&1 | grep -q kdenlive",
+      "kiedy_NIE_uzywac": "Render albo montaż bez okna: melt (projekt MLT) albo ffmpeg9.",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "SvtAv1EncApp",
+      "sciezka": "/danaco/programy/bin/SvtAv1EncApp",
+      "dzial": "wideo",
+      "do_czego": "SVT-AV1 2.3 — samodzielny koder AV1 z surowego wideo Y4M/YUV do strumienia IVF; presety 0–13 i CRF. Do plików MP4/MKV prościej ffmpeg9 z libsvtav1.",
+      "kiedy_uzywac": [
+        "test ustawień kodowania AV1 na surowym wideo",
+        "strumień AV1 do własnego kontenera"
+      ],
+      "wywolanie": "SvtAv1EncApp -i wideo.y4m --preset 8 --crf 32 -b wideo.ivf",
+      "proba": "SvtAv1EncApp --version 2>&1 | grep -q SVT-AV1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    }
+  ]
+}
