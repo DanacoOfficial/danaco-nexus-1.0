@@ -58,3 +58,14 @@ Wariant B.
 - Dobre: te same endpointy obsługują przeglądarkę na wszystkich platformach.
 - Złe: endpointy muszą zachować format Gaia (test kontraktowy w `nexus-account` z odpowiedziami parsowanymi
   tak, jak robi to `oauth2_access_token_fetcher_impl.cc`).
+
+## Uzupełnienie 2026-09-30 (wykryte w E2E F14)
+
+- Chromium pozwala zalogować przeglądarkę (DICE, preferencja `signin.allowed`) tylko wtedy, gdy
+  skonfigurowani są **wszyscy** klienci OAuth (`google_apis::HasOAuthClientConfigured()`: MAIN,
+  REMOTING, REMOTING_HOST). Wbudowana konfiguracja Gaia ustawia więc wszystkich trzech na publiczny
+  klient przeglądarki; bez tego wymiana kodu przechodziła, a `SetPrimaryAccount` zwracał
+  `kSigninNotAllowed`. Testy: `NexusGaiaConfigTest`, `IdentityAndSyncUseNexusServices`.
+- Żądanie autoryzacji idzie na origin portalu (ADR-0023, uzupełnienie), kod i tokeny — na origin
+  Account.
+- Odrzucenie konta głównego jest logowane (`Nexus sign-in: primary account refused`).
