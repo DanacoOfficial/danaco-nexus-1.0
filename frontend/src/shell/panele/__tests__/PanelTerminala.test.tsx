@@ -25,6 +25,16 @@ describe("PanelTerminala", () => {
     expect(screen.getByTestId("powloka").textContent).toBe("powłoka sklep");
   });
 
+  it("panel ma własny nagłówek pierwszego poziomu, także bez panelu rozmowy", async () => {
+    const { unmount } = render(<PanelTerminala zawartosc={{ rodzaj: "terminal", projekt: "sklep" }} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Terminal: sklep" })).toBeTruthy();
+    unmount();
+    projekty.mockResolvedValue([]);
+    render(<PanelTerminala zawartosc={{ rodzaj: "terminal" }} />);
+    expect(screen.getByRole("heading", { level: 1, name: "Terminal" })).toBeTruthy();
+    await screen.findByText("Brak projektów.");
+  });
+
   it("bez projektu prosi o wybór projektu i nie montuje powłoki", async () => {
     projekty.mockResolvedValue([]);
     render(<PanelTerminala zawartosc={{ rodzaj: "terminal" }} />);
