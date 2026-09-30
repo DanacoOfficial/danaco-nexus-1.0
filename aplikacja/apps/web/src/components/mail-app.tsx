@@ -2,6 +2,7 @@
 
 import { MessageList } from '@nexus-mail/design-system/web';
 import {
+  AppPasswordsApi,
   CalendarApi,
   ContactsApi,
   contactName,
@@ -21,6 +22,7 @@ import { MailController } from '../client/mail-controller';
 import { INITIAL_STATE } from '../client/mail-state';
 import { type Locale, messages } from '../i18n/messages';
 import { AgendaPanel } from './agenda-panel';
+import { AppPasswordsPanel } from './app-passwords-panel';
 import { AssistantPanel } from './assistant-panel';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
 import { ContactsPanel } from './contacts-panel';
@@ -69,6 +71,8 @@ interface Ready {
   /** Calendar of the account; null when the server offers none. */
   calendar: CalendarApi | null;
   notes: NotesApi;
+  /** Passwords for mail programs without OpenID Connect. */
+  appPasswords: AppPasswordsApi;
   /** The user's own account and the mailboxes shared with the user. */
   mailAccounts: { id: string; name: string; personal: boolean }[];
   /** The combined inbox of every account above. */
@@ -139,6 +143,7 @@ async function connect(
     contacts,
     calendar,
     notes: new NotesApi(client, api.accountId),
+    appPasswords: new AppPasswordsApi(client, api.accountId),
     mailAccounts,
     unified,
     push: new WebPushApi(client),
@@ -155,6 +160,7 @@ export function MailApp({ email, name, locale, assistant = false }: MailAppProps
   const [compose, setCompose] = useState<ComposeSeed | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const [vacationOpen, setVacationOpen] = useState(false);
+  const [appPasswordsOpen, setAppPasswordsOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [agendaOpen, setAgendaOpen] = useState(false);
@@ -462,6 +468,15 @@ export function MailApp({ email, name, locale, assistant = false }: MailAppProps
           >
             {t.vacation}
           </button>
+          <button
+            type="button"
+            className="rounded-lg px-3 py-1 hover:bg-hover"
+            onClick={() => {
+              setAppPasswordsOpen(true);
+            }}
+          >
+            {t.appPasswords}
+          </button>
           {ready && pushBrowser && notifications !== 'enabled' ? (
             <button
               type="button"
@@ -626,6 +641,16 @@ export function MailApp({ email, name, locale, assistant = false }: MailAppProps
           me={addresses}
           onClose={() => {
             setAgendaOpen(false);
+          }}
+        />
+      ) : null}
+      {appPasswordsOpen && ready ? (
+        <AppPasswordsPanel
+          t={t}
+          api={ready.appPasswords}
+          username={email}
+          onClose={() => {
+            setAppPasswordsOpen(false);
           }}
         />
       ) : null}
