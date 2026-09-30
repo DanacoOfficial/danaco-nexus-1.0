@@ -11,7 +11,7 @@ const standUp = { id: 'ev1', calendarIds: { c1: true as const }, title: 'Stand-u
 function calendarApi(overrides: Partial<Record<'calendars' | 'events' | 'save' | 'remove', unknown>> = {}) {
   return {
     calendars: vi.fn(() => Promise.resolve([{ id: 'c0', name: 'Inny', isSubscribed: true, sortOrder: 1 }, { id: 'c1', name: 'Mój', isDefault: true, isSubscribed: true, sortOrder: 0 }])),
-    events: vi.fn(() => Promise.resolve([standUp])),
+    events: vi.fn(() => Promise.resolve([standUp, { id: 't1', '@type': 'Task', calendarIds: {}, title: 'Zadanie ukryte' }, { id: 'e2', calendarIds: {}, title: 'Bez początku' }])),
     save: vi.fn(() => Promise.resolve('ev2')),
     remove: vi.fn(() => Promise.resolve()),
     ...overrides,
@@ -42,6 +42,8 @@ describe('AgendaPanel', () => {
     expect(await screen.findByText('Stand-up')).toBeTruthy();
     expect(screen.getByText('2026-10-05 09:00')).toBeTruthy();
     expect(screen.getByText('(15 min)')).toBeTruthy();
+    expect(screen.queryByText('Zadanie ukryte')).toBeNull();
+    expect(screen.getByText('Bez początku')).toBeTruthy();
 
     fireEvent.click(screen.getByText(t.addEvent));
     expect(screen.getByRole('alert').textContent).toBe(t.eventInvalid);

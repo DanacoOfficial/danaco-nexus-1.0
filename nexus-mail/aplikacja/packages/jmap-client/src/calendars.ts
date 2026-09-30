@@ -20,7 +20,8 @@ export interface CalendarEvent {
   title: string;
   description?: string;
   /** Local date-time (`YYYY-MM-DDTHH:mm:ss`) in `timeZone`, or floating when it is null. */
-  start: string;
+  /** Events only; tasks carry `due` instead. */
+  start?: string;
   timeZone?: string | null;
   /** ISO 8601 duration, e.g. `PT1H`. */
   duration?: string;
@@ -41,6 +42,9 @@ export interface CalendarEvent {
     count?: number;
     until?: string;
   } | null;
+  /** Tasks (`@type: Task`): local due date-time in `timeZone`. */
+  due?: string;
+  progress?: 'needs-action' | 'in-process' | 'completed' | 'failed' | 'cancelled';
   /** Set on occurrences returned by a query with `expandRecurrences`. */
   recurrenceId?: string;
   uid?: string;
@@ -93,6 +97,30 @@ export class CalendarApi {
     );
     await batch.send();
     return events.result().list;
+  }
+
+  /**
+   * Tasks of all calendars, open ones first and then by due date. Stalwart keeps them as
+   * `@type: Task` calendar objects, so they are selected from the account's calendar objects.
+   */
+  async tasks(scan = 1000): Promise<CalendarEvent[]> {
+    const batch = this.client.batch();
+    const query = batch.call<QueryResponse>(
+      'CalendarEvent/query',
+      { accountId: this.accountId, filter: null, limit: scan },
+      USING,
+    );
+    const objects = batch.call<GetResponse<CalendarEvent>>(
+      'CalendarEvent/get',
+      { accountId: this.accountId, '#ids': query.ref('/ids') },
+      USING,
+    );
+    await batch.send();
+    const done = (task: CalendarEvent) => (task.progress === 'completed' ? 1 : 0);
+    return objects
+      .result()
+      .list.filter((object) => object['@type'] === 'Task')
+      .sort((a, b) => done(a) - done(b) || (a.due ?? '\uffff').localeCompare(b.due ?? '\uffff'));
   }
 
   async save(event: EventInput, id?: Id): Promise<Id> {

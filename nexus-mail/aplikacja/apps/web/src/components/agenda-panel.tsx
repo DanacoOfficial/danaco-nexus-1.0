@@ -38,9 +38,14 @@ export function AgendaPanel({ t, api, timeZone, now = defaultNow, onClose }: Age
 
   const load = useCallback(() => {
     const range = weekRange(now());
-    api.events(range.after, range.before).then(setEvents, () => {
-      setProblem(t.error);
-    });
+    api.events(range.after, range.before).then(
+      (found) => {
+        setEvents(found.filter((event) => event['@type'] !== 'Task'));
+      },
+      () => {
+        setProblem(t.error);
+      },
+    );
   }, [api, now, t.error]);
 
   useEffect(load, [load]);
@@ -91,7 +96,7 @@ export function AgendaPanel({ t, api, timeZone, now = defaultNow, onClose }: Age
             <span>
               <span className="font-semibold">{event.title}</span>{' '}
               <time className="text-muted" dateTime={event.start}>
-                {event.start.slice(0, 16).replace('T', ' ')}
+                {(event.start ?? '').slice(0, 16).replace('T', ' ')}
               </time>{' '}
               <span className="text-muted">({String(durationMinutes(event.duration))} min)</span>
             </span>
