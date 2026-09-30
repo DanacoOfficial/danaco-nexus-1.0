@@ -438,6 +438,14 @@ describe('quota', () => {
         })
       ).status,
     ).toBe(415);
+    // An empty PATCH is a valid no-op: the offset stays where it was.
+    const empty = await client.request('PATCH', location, undefined, {
+      'tus-resumable': '1.0.0',
+      'upload-offset': '0',
+      'content-type': 'application/offset+octet-stream',
+    });
+    expect(empty.status).toBe(204);
+    expect(empty.headers['upload-offset']).toBe('0');
     expect(
       (
         await client.request('PATCH', location, Buffer.from('abcdef'), {

@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { navigation } from '../src/navigation';
+import { SCAN_POLL_MS } from '../src/pages/Files';
 import { FakeApi, json, node, problem, renderApp, ROOT, rootNode } from './support';
 
 const tus = vi.hoisted(() => ({
@@ -150,6 +151,24 @@ describe('files', () => {
     expect(within(crumbs).getByText('Projects').getAttribute('aria-current')).toBe('page');
     await userEvent.click(within(crumbs).getByRole('link', { name: 'My files' }));
     expect(await screen.findByRole('heading', { name: 'My files', level: 1 })).toBeTruthy();
+  });
+
+  it('refreshes the folder until pending scans finish', async () => {
+    let lists = 0;
+    fake.on('GET /cloud-api/v1/nodes/{id}/children', () =>
+      json({
+        items: [node({ id: 'b', name: 'new.iso', scanStatus: ++lists < 2 ? 'pending' : 'clean' })],
+      }),
+    );
+    renderApp(fake);
+    expect(await screen.findByText('Scanning')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByText('Scanning')).toBeNull(), {
+      timeout: SCAN_POLL_MS + 2000,
+    });
+    expect(screen.getByText('new.iso')).toBeTruthy();
+    // Nothing pending: no further refreshes.
+    await new Promise((resolve) => setTimeout(resolve, SCAN_POLL_MS + 500));
+    expect(lists).toBe(2);
   });
 
   it('creates folders and reports name clashes', async () => {

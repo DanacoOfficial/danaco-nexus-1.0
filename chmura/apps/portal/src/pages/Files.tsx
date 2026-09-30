@@ -8,7 +8,7 @@ import {
   Progress,
   TextField,
 } from '@nexus/react';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { Upload } from 'tus-js-client';
 import { call } from '../api/client';
@@ -41,6 +41,9 @@ interface UploadState {
 /** tus chunk size: several S3 parts per request keeps throughput high and retries cheap. */
 export const UPLOAD_CHUNK_BYTES = 16 * 1024 * 1024;
 
+/** How often a folder with files still being scanned is refreshed. */
+export const SCAN_POLL_MS = 3000;
+
 type Dialogs =
   | { kind: 'folder' }
   | { kind: 'rename'; node: NodeView }
@@ -65,6 +68,16 @@ export function Files() {
     );
     return { node, children: children.items as NodeView[] };
   }, [api, params.folderId]);
+  // Virus scans finish in the background: the folder refreshes while any file is still pending.
+  const scanning =
+    folder.state.status === 'ready' &&
+    folder.state.data.children.some((child) => child.scanStatus === 'pending');
+  const { reload } = folder;
+  useEffect(() => {
+    if (!scanning) return;
+    const timer = setTimeout(reload, SCAN_POLL_MS);
+    return () => clearTimeout(timer);
+  }, [scanning, reload, folder.state]);
   const [dialog, setDialog] = useState<Dialogs>();
   const [menu, setMenu] = useState<string>();
   const [uploads, setUploads] = useState<UploadState[]>([]);
