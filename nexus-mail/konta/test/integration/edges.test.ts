@@ -113,6 +113,15 @@ describe('administrators signed in as users', () => {
 });
 
 describe('sign-in interaction edges', () => {
+  it('renders provider errors as problem documents', async () => {
+    const response = await request(t.http).get(
+      '/oidc/auth?client_id=unknown-client&response_type=code&scope=openid',
+    );
+    expect(response.status).toBe(400);
+    expect(response.headers['content-type']).toContain('application/problem+json');
+    expect(response.body).toMatchObject({ code: 'invalid_client' });
+  });
+
   it('shows the login page with a hint and rejects mismatched or expired interactions', async () => {
     const { agent, uid } = await interaction(WEB_CLIENT, { login_hint: 'hint@example.com' });
     const page = await agent.get(`/interaction/${uid}`).set('accept-language', 'en-US').expect(200);
@@ -158,5 +167,99 @@ describe('sign-in interaction edges', () => {
       code_verifier: verifier,
     });
     expect(token.status, token.text).toBe(200);
+  });
+
+  it('asks for consent to resource scopes of a third-party client', async () => {
+    await registerAndVerify(t, 'resource-consent@example.com');
+    const { agent, uid } = await interaction(THIRD_PARTY_CLIENT, {
+      scope: 'openid mail',
+      resource: 'urn:nexus:mail',
+    });
+    const login = await agent
+      .post(`/interaction/${uid}/login`)
+      .type('form')
+      .send({ email: 'resource-consent@example.com', password: PASSWORD });
+    const consent = await follow(agent, String(login.headers['location']));
+    expect(consent.text).toContain('mail');
+    const approved = await agent.post(`/interaction/${interactionUid(consent.location)}/consent`).expect(303);
+    const callback = await follow(agent, String(approved.headers['location']));
+    expect(new URL(callback.location).searchParams.get('code')).toBeTruthy();
+  });
+
+  it('rejects malformed second-factor and enrolment forms and a passkey of another account', async () => {
+    const { generate } = await import('otplib');
+    const { TotpService } = await import('../../src/mfa/totp.service.js');
+    const { SoftAuthenticator } = await import('../support/soft-authenticator.js');
+    const { accountToken } = await import('../support/flows.js');
+    const id = await registerAndVerify(t, 'forms@example.com');
+    const totp = t.app.get(TotpService);
+    const enrollment = await totp.begin(id, 'forms@example.com');
+    await totp.confirm(id, await generate({ secret: enrollment.secret }));
+
+    const strangerId = await registerAndVerify(t, 'stranger@example.com');
+    const strangerToken = await accountToken(t, 'stranger@example.com');
+    const stranger = new SoftAuthenticator('example.com', 'https://account.example.com');
+    const options = await request(t.http)
+      .post('/v1/me/passkeys/options')
+      .set(bearer(strangerToken))
+      .expect(201);
+    await request(t.http)
+      .post('/v1/me/passkeys')
+      .set(bearer(strangerToken))
+      .send({ name: 'Key', response: stranger.register(options.body as { challenge: string }) })
+      .expect(201);
+
+    const { agent, uid } = await interaction();
+    const login = await agent
+      .post(`/interaction/${uid}/login`)
+      .type('form')
+      .send({ email: 'forms@example.com', password: PASSWORD });
+    expect(login.status).toBe(200);
+    const malformed = await agent
+      .post(`/interaction/${uid}/mfa`)
+      .type('form')
+      .send({ method: 'sms', code: '1' });
+    expect(malformed.status).toBe(401);
+    const badEnrollment = await agent
+      .post(`/interaction/${uid}/enroll`)
+      .type('form')
+      .send({ code: 'x'.repeat(40) });
+    expect(badEnrollment.status).toBe(401);
+    const assertionOptions = await agent.post(`/interaction/${uid}/passkey/options`).expect(201);
+    const foreign = await agent
+      .post(`/interaction/${uid}/passkey`)
+      .send(stranger.assert(assertionOptions.body as { challenge: string }, strangerId));
+    expect(foreign.status).toBe(401);
+    expect(foreign.body).toMatchObject({ title: 'The passkey belongs to another account.' });
+  });
+
+  it('extends an existing third-party grant with a resource scope on a second consent', async () => {
+    await registerAndVerify(t, 'extend@example.com');
+    const first = await interaction(THIRD_PARTY_CLIENT, { scope: 'openid email' });
+    const login = await first.agent
+      .post(`/interaction/${first.uid}/login`)
+      .type('form')
+      .send({ email: 'extend@example.com', password: PASSWORD });
+    const consent = await follow(first.agent, String(login.headers['location']));
+    const approved = await first.agent
+      .post(`/interaction/${interactionUid(consent.location)}/consent`)
+      .expect(303);
+    await follow(first.agent, String(approved.headers['location']));
+
+    const { challenge } = pkce();
+    const again = await first.agent.get(
+      authorizePath(
+        challenge,
+        { scope: 'openid email mail', resource: 'urn:nexus:mail' },
+        THIRD_PARTY_CLIENT,
+      ),
+    );
+    const second = await follow(first.agent, String(again.headers['location']));
+    expect(second.text).toContain('mail');
+    const extended = await first.agent
+      .post(`/interaction/${interactionUid(second.location)}/consent`)
+      .expect(303);
+    const callback = await follow(first.agent, String(extended.headers['location']));
+    expect(new URL(callback.location).searchParams.get('code')).toBeTruthy();
   });
 });

@@ -316,6 +316,17 @@ describe('administration API', () => {
       .send({ passwordMinLength: 14 })
       .expect(200);
     expect(policy.body).toMatchObject({ passwordMinLength: 14 });
+    const mfaOff = await request(t.http)
+      .patch(`/v1/admin/organizations/${organizationId}`)
+      .set(bearer(admin))
+      .send({ mfaRequired: false })
+      .expect(200);
+    expect(mfaOff.body).toMatchObject({ mfaRequired: false, passwordMinLength: 14 });
+    await request(t.http)
+      .patch(`/v1/admin/organizations/${organizationId}`)
+      .set(bearer(admin))
+      .send({ mfaRequired: true })
+      .expect(200);
     await request(t.http)
       .patch('/v1/admin/organizations/00000000-0000-4000-8000-000000000000')
       .set(bearer(admin))

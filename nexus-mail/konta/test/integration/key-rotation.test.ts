@@ -56,6 +56,21 @@ describe('signing key lifecycle', () => {
     expect(await states()).toEqual(['current']);
   });
 
+  it('ages a current key without an activation time from its creation', async () => {
+    await t.db
+      .updateTable('signing_keys')
+      .set({ activated_at: null })
+      .where('state', '=', 'current')
+      .execute();
+    const current = await t.db
+      .selectFrom('signing_keys')
+      .select('created_at')
+      .where('state', '=', 'current')
+      .executeTakeFirstOrThrow();
+    await t.app.get(SigningKeysService).rotate(new Date(current.created_at.getTime() + KEY_LIFETIME_MS));
+    expect(await states()).toContain('next');
+  });
+
   it('refuses to build a key set without a current key', async () => {
     await t.db.deleteFrom('signing_keys').execute();
     await expect(t.app.get(SigningKeysService).keySet()).rejects.toThrow('No current signing key');

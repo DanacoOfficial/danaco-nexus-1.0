@@ -39,3 +39,16 @@ export const Errors = {
   invalidSecondFactor: () =>
     new DomainError('invalid_second_factor', 401, 'The verification code is incorrect.'),
 } as const;
+
+/**
+ * The error to show a person: domain errors keep their message and status; anything unexpected becomes
+ * a generic error of the given message, so internal details never reach a page or a response body.
+ */
+export function failure(
+  error: unknown,
+  fallback: string,
+  fallbackCode = 'internal_error',
+  fallbackStatus = 500,
+): DomainError {
+  return error instanceof DomainError ? error : new DomainError(fallbackCode, fallbackStatus, fallback);
+}

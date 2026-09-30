@@ -58,13 +58,21 @@ export async function createApp(
   );
   app.use('/oidc', host.middleware());
 
-  const privacy = app.get(PrivacyService);
-  const sweep = setInterval(() => {
-    void privacy.processDueDeletions().catch(() => undefined);
-  }, DELETION_SWEEP_MS);
-  sweep.unref();
+  const sweep = scheduleDeletionSweep(app.get(PrivacyService), DELETION_SWEEP_MS);
   app.getHttpServer().on('close', () => {
     clearInterval(sweep);
   });
   return app;
+}
+
+/** Runs the deletion job periodically; a failed run is retried on the next tick, never crashes the process. */
+export function scheduleDeletionSweep(
+  privacy: Pick<PrivacyService, 'processDueDeletions'>,
+  intervalMs: number,
+): NodeJS.Timeout {
+  const timer = setInterval(() => {
+    void privacy.processDueDeletions().catch(() => undefined);
+  }, intervalMs);
+  timer.unref();
+  return timer;
 }

@@ -68,12 +68,15 @@ export function escapeHtml(value: string): string {
   return value.replace(/[&<>"'`]/g, (character) => `&#${character.charCodeAt(0)};`);
 }
 
-/** Colours and spacing come from the Nexus design tokens (brand blue, neutral greys, 8 px grid). */
+/**
+ * Colours are the semantic tokens of the Nexus Mail design system (light and dark themes, ADR-0014),
+ * whose text/background pairs are verified for WCAG 2.2 AA; spacing follows its 4/8 px scale.
+ */
 const STYLE = `
-:root{color-scheme:light dark;--bg:#f8fafc;--surface:#ffffff;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--accent:#2563eb;--accent-text:#ffffff;--danger:#b91c1c}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1120;--surface:#111827;--text:#e5e7eb;--muted:#94a3b8;--border:#334155;--accent:#60a5fa;--accent-text:#0b1120;--danger:#f87171}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{width:min(400px,100% - 32px);background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px}
+:root{color-scheme:light dark;--bg:#F9FAFE;--surface:#FFFFFF;--text:#191B25;--muted:#5C5F6B;--border:#D3D6E0;--accent:#6A45F5;--accent-text:#FFFFFF;--danger:#B3261E}
+@media (prefers-color-scheme:dark){:root{--bg:#0D0F17;--surface:#191B25;--text:#F9FAFE;--muted:#B4B8C5;--border:#2A2C36;--accent:#9377FF;--accent-text:#0D0F17;--danger:#FF8A92}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font:16px/1.5 Figtree,Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(400px,100% - 32px);background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px}
 h1{font-size:24px;margin:0 0 8px}p{color:var(--muted);margin:0 0 16px}label{display:block;font-weight:600;margin:16px 0 4px}
 input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -81,7 +84,7 @@ button{width:100%;margin-top:24px;padding:10px 16px;border:0;border-radius:8px;b
 button.secondary{background:transparent;color:var(--accent);border:1px solid var(--border);margin-top:12px}
 .error{color:var(--danger);font-weight:600}nav{display:flex;justify-content:space-between;margin-top:16px;font-size:14px}a{color:var(--accent)}
 code{display:block;padding:12px;border-radius:8px;background:var(--bg);word-break:break-all;font-size:15px}ul{padding-left:20px}
-@media (prefers-reduced-motion:no-preference){button{transition:opacity .15s ease}button:hover{opacity:.9}}
+@media (prefers-reduced-motion:no-preference){button{transition:opacity .15s cubic-bezier(.2,0,0,1)}button:hover{opacity:.9}}
 `;
 
 export interface PageOptions {

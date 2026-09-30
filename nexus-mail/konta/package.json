@@ -19,7 +19,7 @@
     "test:integration": "vitest run --project integration",
     "migrate": "node dist/database/migrate-cli.js",
     "openapi:export": "node dist/openapi-export.js openapi.json",
-    "openapi:check": "node dist/openapi-export.js openapi.check.json && diff -q openapi.json openapi.check.json && rm openapi.check.json"
+    "openapi:check": "node dist/openapi-export.js --check openapi.json"
   },
   "dependencies": {
     "@nestjs/common": "12.1.1",

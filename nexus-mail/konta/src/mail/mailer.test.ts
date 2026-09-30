@@ -56,6 +56,9 @@ describe('templates and locales', () => {
     expect(localeOf('de-DE')).toBe('pl');
     expect(localeOf(undefined)).toBe('pl');
     expect(renderTemplate('password-changed', 'pl').text.length).toBeGreaterThan(10);
+    expect(renderTemplate('verify-email', 'pl', 'https://a.example/v?x=1&y="2"').html).toContain(
+      '&#38;y=&#34;2&#34;',
+    );
   });
 });
 
