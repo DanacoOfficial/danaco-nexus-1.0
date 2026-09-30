@@ -203,7 +203,7 @@ export function Composer(props: Props) {
       )}
       {dyktowanie.stan === "nagrywanie" && (
         <p className="px-4 pt-2 text-sm text-muted" role="status" aria-live="polite">
-          Słucham — mów, a potem naciśnij mikrofon jeszcze raz.
+          Słucham – mów, a potem naciśnij mikrofon jeszcze raz.
         </p>
       )}
       {attachments.length > 0 && (
@@ -276,7 +276,7 @@ export function Composer(props: Props) {
           rows={1}
           value={text}
           aria-label="Wiadomość do Nexusa"
-          placeholder={running ? "Dopisz do Nexusa — przeczyta po bieżącym kroku…" : "Napisz do Nexusa…"}
+          placeholder={running ? "Dopisz do Nexusa – przeczyta po bieżącym kroku…" : "Napisz do Nexusa…"}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
@@ -328,7 +328,7 @@ export function Composer(props: Props) {
             disabled={!canSend}
             onClick={() => void submit()}
             aria-label={running ? "Dopisz" : "Wyślij"}
-            title={running ? "Dopisz — Nexus przeczyta po bieżącym kroku" : undefined}
+            title={running ? "Dopisz – Nexus przeczyta po bieżącym kroku" : undefined}
           >
             {sending ? <span className="spinner" /> : <SendIcon size={18} />}
           </button>

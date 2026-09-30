@@ -339,7 +339,7 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
 export const module: NexusModule = {
   id: "agenci",
   label: "Agenci",
-  description: "Twoi agenci i zadania w tle — zlecasz i wracasz po gotowy wynik.",
+  description: "Twoi agenci i zadania w tle – zlecasz i wracasz po gotowy wynik.",
   icon: AgentsIcon,
   order: 70,
   Page: AgenciPage,

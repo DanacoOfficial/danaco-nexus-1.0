@@ -89,8 +89,8 @@ function usePozycjaWKolejce(runId: string | null, wKolejce: boolean): number | n
 
 function opisPozycji(pozycja: number): string {
   return pozycja <= 1
-    ? "Twoje zadanie jest następne w kolejce — ruszy, gdy zwolni się miejsce na serwerze."
-    : `Twoje zadanie jest ${pozycja}. w kolejce — ruszy samo, gdy zwolnią się miejsca na serwerze.`;
+    ? "Twoje zadanie jest następne w kolejce – ruszy, gdy zwolni się miejsce na serwerze."
+    : `Twoje zadanie jest ${pozycja}. w kolejce – ruszy samo, gdy zwolnią się miejsca na serwerze.`;
 }
 
 type Preview = (file: FileInfo) => void;
@@ -449,7 +449,7 @@ export function AssistantMessage({
         {dlugaKolejka && (
           <p className="text-sm text-muted">
             Zadanie czeka w kolejce dłużej niż zwykle. Jeśli nic się nie ruszy, odśwież okno
-            albo napisz jeszcze raz — nic z Twojej pracy nie przepadło.
+            albo napisz jeszcze raz – nic z Twojej pracy nie przepadło.
           </p>
         )}
         {(turn.status === "failed" || turn.status === "cancelled") && turn.error && (

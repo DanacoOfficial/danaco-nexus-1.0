@@ -587,7 +587,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   const tytulRozmowy = idAktywnejRozmowy ? lista.conversations.find((r) => r.id === idAktywnejRozmowy)?.title : undefined;
   const nazwaEkranu = module?.label ?? tytulRozmowy ?? "";
   useEffect(() => {
-    document.title = nazwaEkranu ? `${nazwaEkranu} — Danaco Nexus` : "Danaco Nexus";
+    document.title = nazwaEkranu ? `${nazwaEkranu} – Danaco Nexus` : "Danaco Nexus";
   }, [nazwaEkranu]);
 
   const przyciskZadan = <TasksButton tasks={tasks} onClick={() => setTasksOpen(true)} />;

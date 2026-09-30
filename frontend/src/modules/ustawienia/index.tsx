@@ -192,7 +192,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
         <div className="flex min-w-0 items-center gap-2">
           <dt className="shrink-0 whitespace-nowrap text-muted">Adres e-mail:</dt>
           <dd className="min-w-0 truncate text-fg" title={profil.email}>
-            {profil.email || "—"}
+            {profil.email || "–"}
           </dd>
         </div>
         <div className="flex min-w-0 items-center gap-2">
@@ -207,7 +207,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
       )}
       {profil.gosc && (
         <p className="mt-3 rounded-lg bg-hover px-3 py-2 text-sm text-muted">
-          Pracujesz na koncie próbnym — rozmowy i pliki znikną razem z nim. Załóż własne konto, żeby
+          Pracujesz na koncie próbnym – rozmowy i pliki znikną razem z nim. Załóż własne konto, żeby
           zachować pracę.
         </p>
       )}
@@ -325,7 +325,7 @@ function Praca({
   );
   return (
     <Sekcja tytul="Praca" opis="Jak zaczyna się dzień i czym wysyłasz wiadomość.">
-      <Wiersz tytul="Wysyłanie wiadomości" opis="Na telefonie Enter zawsze dodaje nową linię — wysyła przycisk.">
+      <Wiersz tytul="Wysyłanie wiadomości" opis="Na telefonie Enter zawsze dodaje nową linię – wysyła przycisk.">
         <Select
           label="Wysyłanie wiadomości"
           hideLabel
@@ -437,7 +437,7 @@ function Powiadomienia() {
   const opis: Record<PushStatus, string> = {
     unsupported: "Ta przeglądarka nie obsługuje powiadomień.",
     "server-off": "Powiadomienia nie są włączone na tym serwerze.",
-    denied: "Powiadomienia są zablokowane w ustawieniach przeglądarki — odblokuj je tam.",
+    denied: "Powiadomienia są zablokowane w ustawieniach przeglądarki – odblokuj je tam.",
     off: "Wyłączone na tym urządzeniu.",
     on: "Włączone na tym urządzeniu.",
   };
@@ -508,7 +508,7 @@ function Bezpieczenstwo() {
               {sesja.biezaca && <span className="ml-2 rounded-md bg-accent-soft px-1.5 py-0.5 text-xs text-accent">ta przeglądarka</span>}
             </span>
             <span className="text-xs text-muted">
-              {sesja.adres_ip || "—"} · ostatnio {czas(sesja.ostatnio)}
+              {sesja.adres_ip || "–"} · ostatnio {czas(sesja.ostatnio)}
             </span>
           </li>
         ))}

@@ -91,7 +91,7 @@ function WycinaniePage(_: ModulePageProps) {
     const zalaczniki = chat.currentId ? pliki : [...(zrodlo ? [zrodlo] : []), ...(maska ? [maska] : []), ...pliki];
     const opis =
       !chat.currentId && maska
-        ? `${tekst}\n\n(Maska obiektu: ${maska.name} — biały to zaznaczony obiekt, czarny to reszta.)`
+        ? `${tekst}\n\n(Maska obiektu: ${maska.name} – biały to zaznaczony obiekt, czarny to reszta.)`
         : tekst;
     return (await chat.send(opis, zalaczniki)) !== null;
   };
@@ -165,7 +165,7 @@ function WycinaniePage(_: ModulePageProps) {
                     ))}
                   </div>
                   <p className="text-xs text-muted">
-                    Maska nie pasuje? Dodaj kliknięcia albo zmień ramkę i policz jeszcze raz. Pasuje — napisz obok, co dalej.
+                    Maska nie pasuje? Dodaj kliknięcia albo zmień ramkę i policz jeszcze raz. Pasuje – napisz obok, co dalej.
                   </p>
                 </div>
               )}
@@ -176,7 +176,7 @@ function WycinaniePage(_: ModulePageProps) {
           <div className="flex-1 space-y-5 overflow-y-auto p-4">
             {(chat.detail?.turns ?? []).length === 0 ? (
               <div className="space-y-2 text-sm text-muted">
-                <p>Gdy maska pasuje, napisz, co z nią zrobić — Nexus dostanie plik i maskę.</p>
+                <p>Gdy maska pasuje, napisz, co z nią zrobić – Nexus dostanie plik i maskę.</p>
                 {["Rozmyj tło, obiekt ma zostać ostry", "Wstaw obiekt na białe tło", "Zmień kolor obiektu na granatowy"].map((przyklad) => (
                   <button
                     key={przyklad}

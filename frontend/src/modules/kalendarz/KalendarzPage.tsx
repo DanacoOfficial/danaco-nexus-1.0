@@ -149,14 +149,14 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
         <h1 className="sr-only">Kalendarz</h1>
         <EmptyState icon={<CalendarIcon size={26} />} title="Kalendarz nie jest jeszcze podłączony" szerokosc="max-w-lg" poziom={2}>
           <p>
-            Terminy trzyma Twoja przestrzeń w chmurze — kalendarz pokaże je, gdy ta przestrzeń będzie gotowa.
+            Terminy trzyma Twoja przestrzeń w chmurze – kalendarz pokaże je, gdy ta przestrzeń będzie gotowa.
             Na tym serwerze nie jest jeszcze przygotowana, więc nie ma też czego wyświetlić.
           </p>
           <p className="mt-3">
             Zaplanować dzień możesz mimo to: napisz Nexusowi, co Cię czeka, a ułoży plan i przypomni o terminach,
             gdy kalendarz będzie już podłączony.
           </p>
-          <Button variant="primary" className="mt-5" onClick={() => openChat("Zaplanuj mi ten tydzień — mam ")}>
+          <Button variant="primary" className="mt-5" onClick={() => openChat("Zaplanuj mi ten tydzień – mam ")}>
             Zaplanuj w rozmowie
           </Button>
         </EmptyState>

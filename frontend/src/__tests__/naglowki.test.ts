@@ -35,13 +35,13 @@ describe("nagłówek pierwszego stopnia tam, gdzie nie ma strony modułu", () =>
 describe("tytuł okna", () => {
   // `applyIndexing` zna tylko rodzaj ekranu („app”), więc każdy moduł miał ten sam tytuł.
   // Przy zainstalowanej aplikacji to tytuł w przełączniku okien systemu. Zmierzone na
-  // zbudowanym interfejsie po poprawce: „Pliki — Danaco Nexus”, „Obrazy — Danaco Nexus”.
+  // zbudowanym interfejsie po poprawce: „Pliki – Danaco Nexus”, „Obrazy – Danaco Nexus”.
   it("powłoka dokłada do tytułu nazwę modułu albo rozmowy", () => {
     expect(zrodloPowloki).toContain("document.title = nazwaEkranu");
     expect(zrodloPowloki).toContain('module?.label ?? tytulRozmowy');
   });
 
   it("bez nazwy zostaje sam tytuł produktu, a nie myślnik na początku", () => {
-    expect(zrodloPowloki).toContain('`${nazwaEkranu} — Danaco Nexus` : "Danaco Nexus"');
+    expect(zrodloPowloki).toContain('`${nazwaEkranu} – Danaco Nexus` : "Danaco Nexus"');
   });
 });

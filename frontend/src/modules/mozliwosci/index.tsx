@@ -161,7 +161,7 @@ export const module: NexusModule = {
   // Nazwa z paska nawigacji też otwiera moduł.
   aliasy: ["narzedzia"],
   label: "Narzędzia",
-  description: `Wszystko, co Nexus potrafi — ${LICZBA_NARZEDZI} narzędzi z przykładami`,
+  description: `Wszystko, co Nexus potrafi – ${LICZBA_NARZEDZI} narzędzi z przykładami`,
   icon: SparkIcon,
   order: 20,
   Page: Strona,

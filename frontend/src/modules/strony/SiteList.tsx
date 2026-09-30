@@ -159,7 +159,7 @@ function PasekSzablonow({
       <h2 className="font-heading text-base font-semibold text-fg">Gotowe witryny z kolekcji</h2>
       <p className="mt-1 text-sm text-muted">
         Projekty otwarte, już zbudowane: wchodzą do szkicu od ręki. Treści są cudze i po
-        angielsku — Nexus podmieni je na Twoje. Przy każdej pozycji stoi jej licencja.
+        angielsku – Nexus podmieni je na Twoje. Przy każdej pozycji stoi jej licencja.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         {widoczne.map((szablon) => (
@@ -419,7 +419,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
                   {site.publish_request && <p className="mt-2 text-xs text-accent">Asystent prosi o publikację</p>}
                   {site.published_at && site.wycofanie_po && (
                     <p className="mt-2 text-xs text-warning" role="status">
-                      Publikacja zostanie wycofana {formatDate(site.wycofanie_po)} — plan obejmuje mniej stron.
+                      Publikacja zostanie wycofana {formatDate(site.wycofanie_po)} – plan obejmuje mniej stron.
                       Wycofaj inną stronę albo przejdź na wyższy plan.
                     </p>
                   )}

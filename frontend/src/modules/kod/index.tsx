@@ -462,7 +462,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
         {projects.length === 0 && !adding && (
           <p className="mt-2 text-sm text-muted">
             Nie masz jeszcze projektu. Załóż pusty przyciskiem <b className="text-fg">+</b> albo
-            sklonuj repozytorium — Nexus będzie w nim czytał i zmieniał pliki, uruchamiał testy i git.
+            sklonuj repozytorium – Nexus będzie w nim czytał i zmieniał pliki, uruchamiał testy i git.
           </p>
         )}
       </aside>
@@ -729,7 +729,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
               Nowy projekt
             </Button>
             <p className="mt-3 text-xs text-subtle">
-              Możesz też sklonować publiczne repozytorium — adres podajesz w tym samym formularzu.
+              Możesz też sklonować publiczne repozytorium – adres podajesz w tym samym formularzu.
             </p>
           </div>
         </section>

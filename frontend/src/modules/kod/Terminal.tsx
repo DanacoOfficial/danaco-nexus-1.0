@@ -119,7 +119,7 @@ export function Terminal({ project }: { project: string }) {
               )}
             </p>
             {wpis.obciete && (
-              <p className="mt-1 text-[11px] text-subtle">Pokazany jest koniec wyjścia — początek został obcięty.</p>
+              <p className="mt-1 text-[11px] text-subtle">Pokazany jest koniec wyjścia – początek został obcięty.</p>
             )}
             {wpis.wyjscie.trim() && (
               <pre className={`mt-1 whitespace-pre-wrap ${wpis.kod === null ? "text-danger" : "text-muted"}`}>

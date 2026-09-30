@@ -378,7 +378,7 @@ export function NavRail({ entries, activeId, onSelect, railFooter, noweZmiany = 
       )}
       {noweZmiany && (
         <span id="nowe-zmiany" className="sr-only">
-          Nowe wydanie — wykaz zmian w Ustawieniach
+          Nowe wydanie – wykaz zmian w Ustawieniach
         </span>
       )}
       {railFooter && <div className="flex flex-col items-center gap-1 pt-2">{railFooter}</div>}

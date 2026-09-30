@@ -78,7 +78,7 @@ export function useDyktowanie(naTekst: (tekst: string) => void): Dyktowanie {
         try {
           const tekst = (await transcribeAudio(nagranie)).trim();
           if (tekst) tekstRef.current(tekst);
-          else setBlad("Nic nie usłyszałem — spróbuj jeszcze raz.");
+          else setBlad("Nic nie usłyszałem – spróbuj jeszcze raz.");
         } catch (awaria) {
           setBlad(awaria instanceof Error ? awaria.message : "Nie udało się rozpoznać wypowiedzi.");
         } finally {

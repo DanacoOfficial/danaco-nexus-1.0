@@ -53,7 +53,7 @@ export function AdresSkrzynki({ adres, duzy = false }: { adres: string; duzy?: b
 export function OstrzezenieDomeny({ domena }: { domena: string }) {
   return (
     <p className="text-xs text-muted">
-      Adres kończy się na <strong className="text-fg">@{domena}</strong> — nie na @{DOMENA_OBCA}. Domena {DOMENA_OBCA}{" "}
+      Adres kończy się na <strong className="text-fg">@{domena}</strong> – nie na @{DOMENA_OBCA}. Domena {DOMENA_OBCA}{" "}
       należy do innej firmy: poczta wysłana tam nie trafi do Ciebie. Podając adres, kopiuj go w całości.
     </p>
   );
@@ -78,7 +78,7 @@ function OpisStanu({ skrzynka }: { skrzynka: Skrzynka }) {
 function UstawieniaProgramu({ haslo, serwer }: { haslo: NoweHasloAplikacji; serwer: SerwerPoczty }) {
   return (
     <div role="status" className="mt-3 space-y-2 rounded-lg border border-success/40 bg-success-soft px-3.5 py-3 text-sm">
-      <p className="font-medium text-fg">Hasło aplikacji „{haslo.haslo.etykieta}” — widzisz je tylko teraz:</p>
+      <p className="font-medium text-fg">Hasło aplikacji „{haslo.haslo.etykieta}” – widzisz je tylko teraz:</p>
       <span className="inline-flex max-w-full flex-wrap items-center gap-1">
         <code className="break-all rounded bg-app px-2 py-1 font-mono text-fg">{haslo.tajne}</code>
         <Button variant="ghost" onClick={() => void copyText(haslo.tajne)}>
@@ -262,7 +262,7 @@ function PozycjaSkrzynki({
         >
           <div className="space-y-3 text-sm">
             <p>
-              Skrzynka <strong className="font-mono break-all">{skrzynka.adres}</strong> zniknie razem z całą pocztą —
+              Skrzynka <strong className="font-mono break-all">{skrzynka.adres}</strong> zniknie razem z całą pocztą –
               od razu i bez możliwości odzyskania. Adres nie wróci już do użytku, także dla Ciebie.
             </p>
             <p className="text-muted">Jeśli chcesz zachować pocztę, najpierw wyeksportuj ją do Plików.</p>
@@ -342,7 +342,7 @@ function Zakladanie({ stan, onZalozona }: { stan: StanSkrzynek; onZalozona: (skr
       )}
       {obca && (
         <p className="text-sm text-danger">
-          Wpisz tylko część przed @ — adres zawsze kończy się na @{stan.domena}
+          Wpisz tylko część przed @ – adres zawsze kończy się na @{stan.domena}
           {nazwa.endsWith(`@${DOMENA_OBCA}`) ? `, nie na @${DOMENA_OBCA} (to domena innej firmy).` : "."}
         </p>
       )}
@@ -406,7 +406,7 @@ export function SkrzynkaNexusa({ onZmiana }: { onZmiana: () => void }) {
         Skrzynka w Nexusie
       </h3>
       <p className="mt-1 text-sm text-muted">
-        Własny adres w domenie <span className="font-mono text-fg">{stan.domena}</span>, od razu podłączony w module Poczta —
+        Własny adres w domenie <span className="font-mono text-fg">{stan.domena}</span>, od razu podłączony w module Poczta –
         bez wpisywania serwerów i haseł.
       </p>
 

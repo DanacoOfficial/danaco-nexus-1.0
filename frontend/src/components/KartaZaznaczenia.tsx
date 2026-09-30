@@ -25,7 +25,7 @@ export function KartaZaznaczenia({ prosba }: { prosba: ProsbaZaznaczenia }) {
   };
 
   if (stan === "wyslane") {
-    return <p className="mt-2.5 ml-7 text-sm text-muted">Zaznaczenie wysłane — Nexus liczy maskę.</p>;
+    return <p className="mt-2.5 ml-7 text-sm text-muted">Zaznaczenie wysłane – Nexus liczy maskę.</p>;
   }
   if (stan === "anulowane") {
     return <p className="mt-2.5 ml-7 text-sm text-muted">Zaznaczanie pominięte.</p>;
