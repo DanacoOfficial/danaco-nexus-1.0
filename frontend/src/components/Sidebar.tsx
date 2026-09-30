@@ -1,15 +1,15 @@
 // Panel boczny: nowa rozmowa, historia, chmura osobista, instalacja aplikacji, motyw, konto.
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { ConversationSummary } from "../api";
 import { useConfirm } from "../modules/_biuro/ui";
 import { Menu } from "../ui/Menu";
+import { useOknoModalne } from "../ui/useOknoModalne";
 import { usePwa } from "../pwa";
 import { CardIcon, MoreIcon, PanelIcon, SearchIcon, SettingsIcon } from "../shell/icons";
 import { PasekDostepu } from "../platnosci/PasekDostepu";
 import type { ThemeChoice } from "../theme";
 import {
-  CheckIcon,
   ChevronIcon,
   CloseIcon,
   EditIcon,
@@ -66,21 +66,37 @@ function groupLabel(date: Date): string {
   return date.toLocaleDateString("pl-PL", { month: "long", year: "numeric" });
 }
 
-/** Pozycja menu konta: ikona, nazwa, całe pole klikalne. */
-const pozycjaMenu =
-  "flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-fg transition-colors hover:bg-hover";
-
 const navItem =
   "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-fg transition-colors hover:bg-hover";
 
+/**
+ * Klawiatura otwartej szuflady rozmów (telefon): pułapka fokusu, Esc i powrót fokusu do przycisku
+ * historii. Montowana z krótkim opóźnieniem – w chwili otwarcia panel jest jeszcze
+ * `invisible` i nie przyjąłby fokusu.
+ */
+function KlawiaturaSzuflady({ panel, onClose }: { panel: RefObject<HTMLElement | null>; onClose: () => void }) {
+  const [gotowa, setGotowa] = useState(false);
+  useEffect(() => {
+    // Krótkie opóźnienie zamiast jednej klatki: przejście `visibility` zaczyna się dopiero po
+    // przeliczeniu stylów, a panel jest ogniskowalny, gdy przestaje być `invisible`.
+    const czas = window.setTimeout(() => setGotowa(true), 60);
+    return () => window.clearTimeout(czas);
+  }, []);
+  return gotowa ? <Pulapka panel={panel} onClose={onClose} /> : null;
+}
+
+function Pulapka({ panel, onClose }: { panel: RefObject<HTMLElement | null>; onClose: () => void }) {
+  useOknoModalne(panel, onClose);
+  return null;
+}
+
 export function Sidebar(props: Props) {
+  const panel = useRef<HTMLElement>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [iosHelp, setIosHelp] = useState(false);
-  const [kontoOtwarte, setKontoOtwarte] = useState(false);
   const pwa = usePwa();
   const [szukane, setSzukane] = useState("");
-  const [menuOtwarte, setMenuOtwarte] = useState(false);
   // Szukamy bez znaków diakrytycznych i wielkości liter: „umowa” ma znaleźć „Umowę”.
   const igla = szukane.trim().toLocaleLowerCase("pl-PL");
   const widoczne = igla
@@ -154,7 +170,13 @@ export function Sidebar(props: Props) {
           props.open ? "translate-x-0 shadow-2xl" : "invisible -translate-x-full"
         } ${props.zwiniety ? "md:hidden" : "md:flex"}`}
         aria-label="Panel boczny"
+        ref={panel}
+        tabIndex={-1}
+        // Otwarta szuflada (telefon) jest oknem modalnym; na komputerze panel to zwykły obszar.
+        role={props.open ? "dialog" : undefined}
+        aria-modal={props.open ? true : undefined}
       >
+        {props.open && <KlawiaturaSzuflady panel={panel} onClose={props.onClose} />}
         <div className="titlebar-drag flex items-center gap-2.5 px-4 pt-3 pb-2">
           {/* Na komputerze logo jest na pasku modułów obok. */}
           <Logo size={28} className="md:hidden" />
@@ -205,49 +227,6 @@ export function Sidebar(props: Props) {
           >
             <PlusIcon size={18} />
           </button>
-          <div
-            className="relative shrink-0"
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && menuOtwarte) {
-                event.preventDefault();
-                setMenuOtwarte(false);
-              }
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setMenuOtwarte((otwarte) => !otwarte)}
-              className="icon-btn z-etykieta size-9 rounded-lg"
-              data-etykieta="Więcej"
-              data-strona="lewo"
-              aria-haspopup="menu"
-              aria-expanded={menuOtwarte}
-              aria-label="Więcej działań"
-            >
-              <MoreIcon size={18} />
-            </button>
-            {menuOtwarte && (
-              <div
-                role="menu"
-                className="absolute top-full right-0 z-20 mt-1 w-56 rounded-xl border border-line bg-raised p-1 shadow-[var(--shadow-floating)]"
-              >
-                {/* To menu dotyczy panelu rozmów, nie konta. Ustawienia i wylogowanie
-                  stoją w menu konta na dole — powtarzanie ich tutaj kazało zgadywać,
-                  czym te dwa menu się różnią. */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOtwarte(false);
-                    props.onZwin();
-                  }}
-                  className={`${navItem} hidden md:flex`}
-                >
-                  <PanelIcon size={16} /> Zwiń panel rozmów
-                </button>
-              </div>
-            )}
-          </div>
         </div>
 
         <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-2" aria-label="Historia rozmów">
@@ -385,107 +364,56 @@ export function Sidebar(props: Props) {
               <b>Do ekranu początkowego</b>. Nexus otworzy się jak zwykła aplikacja, na pełnym ekranie.
             </p>
           )}
+          {/* Pasek dostępu stoi poza menu: to wskaźnik, nie pozycja menu (role=menu dopuszcza
+            tylko pozycje), a przy okazji stan dostępu widać bez otwierania czegokolwiek. */}
+          {props.onDostep && <PasekDostepu onOtworz={props.onDostep} />}
           {/* Konto jest wejściem do wszystkiego, co dotyczy „mnie”: ustawień, wyglądu,
-            stanu dostępu, rozliczeń i wyjścia. Wcześniej stały tu dwie ikony bez nazwy
-            i nic poza nimi — reszta była rozsypana po modułach albo nie było jej wcale. */}
-          <div
-            className="relative"
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && kontoOtwarte) {
-                event.preventDefault();
-                setKontoOtwarte(false);
-              }
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setKontoOtwarte((stan) => !stan)}
-              aria-expanded={kontoOtwarte}
-              aria-haspopup="menu"
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-hover"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-fill text-sm font-semibold text-on-accent">
-                {props.username.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{props.username}</span>
-                <span className="block truncate text-xs text-muted">Konto, plan i ustawienia</span>
-              </span>
-              <ChevronIcon size={16} className={`shrink-0 text-muted transition-transform ${kontoOtwarte ? "rotate-180" : ""}`} />
-            </button>
-            {kontoOtwarte && (
-              <div
-                role="menu"
-                className="absolute bottom-full left-2 z-20 mb-1 w-[calc(100%-1rem)] overflow-hidden rounded-xl border border-line bg-raised shadow-lg"
+            planu i wyjścia. Menu z `ui/Menu`: strzałki, Home, End, Esc i fokus na pozycjach. */}
+          <Menu
+            label="Konto"
+            side="top"
+            align="start"
+            className="flex w-full"
+            trigger={
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-hover"
               >
-                {props.onUstawienia && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setKontoOtwarte(false);
-                      props.onUstawienia?.();
-                    }}
-                    className={pozycjaMenu}
-                  >
-                    <SettingsIcon size={16} /> Ustawienia
-                  </button>
-                )}
-                {props.onDostep && (
-                  <>
-                    {/* Stan dostępu wprost w menu: żeby go sprawdzić, nie trzeba wychodzić
-                      z rozmowy do modułu Płatności. Pasek bez liczb, jak wszędzie indziej. */}
-                    <div className="border-b border-line/60">
-                      <PasekDostepu onOtworz={() => {
-                        setKontoOtwarte(false);
-                        props.onDostep?.();
-                      }} />
-                    </div>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setKontoOtwarte(false);
-                        props.onDostep?.();
-                      }}
-                      className={pozycjaMenu}
-                    >
-                      <CardIcon size={16} /> Plan i dostęp
-                    </button>
-                  </>
-                )}
-                {/* Motyw: trzy nazwane opcje z zaznaczeniem zamiast przełącznika w cyklu –
-                  widać, co jest ustawione, i można wybrać wprost. */}
-                <div role="group" aria-label="Motyw" className="border-t border-line/60">
-                  <div className="px-3 pt-2 pb-0.5 text-xs font-medium text-muted">Motyw</div>
-                  {OPCJE_MOTYWU.map(({ wartosc, nazwa, Ikona }) => (
-                    <button
-                      key={wartosc}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={props.theme === wartosc}
-                      onClick={() => props.onTheme(wartosc)}
-                      className={pozycjaMenu}
-                    >
-                      <Ikona size={16} /> {nazwa}
-                      {props.theme === wartosc && <CheckIcon size={14} className="ml-auto text-accent" />}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setKontoOtwarte(false);
-                    props.onLogout();
-                  }}
-                  className={`${pozycjaMenu} border-t border-line/60 text-danger`}
-                >
-                  <LogoutIcon size={16} /> Wyloguj
-                </button>
-              </div>
-            )}
-          </div>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-fill text-sm font-semibold text-on-accent">
+                  {props.username.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{props.username}</span>
+                  <span className="block truncate text-xs text-muted">Konto, plan i ustawienia</span>
+                </span>
+                <ChevronIcon size={16} className="shrink-0 text-muted" />
+              </button>
+            }
+            items={[
+              ...(props.onUstawienia
+                ? [{ id: "ustawienia", label: "Ustawienia", icon: <SettingsIcon size={16} />, onSelect: props.onUstawienia }]
+                : []),
+              ...(props.onDostep
+                ? [{ id: "plan", label: "Plan i dostęp", icon: <CardIcon size={16} />, onSelect: props.onDostep }]
+                : []),
+              { type: "separator" as const },
+              // Motyw: trzy nazwane opcje z zaznaczeniem zamiast przełącznika w cyklu –
+              // widać, co jest ustawione, i można wybrać wprost.
+              {
+                type: "group" as const,
+                label: "Motyw",
+                items: OPCJE_MOTYWU.map(({ wartosc, nazwa, Ikona }) => ({
+                  id: `motyw-${wartosc}`,
+                  label: nazwa,
+                  icon: <Ikona size={16} />,
+                  checked: props.theme === wartosc,
+                  onSelect: () => props.onTheme(wartosc),
+                })),
+              },
+              { type: "separator" as const },
+              { id: "wyloguj", label: "Wyloguj", icon: <LogoutIcon size={16} />, destructive: true, onSelect: props.onLogout },
+            ]}
+          />
         </div>
       </aside>
       {/* Poza `aside`: jego przesunięcie tworzy własny układ odniesienia dla `fixed`, a okno ma zakrywać cały ekran. */}

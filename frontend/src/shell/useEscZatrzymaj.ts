@@ -5,7 +5,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 /** Pole wiadomości: jedyny `textarea`, w którym Esc ma zatrzymywać zadanie. */
-const POLE_WIADOMOSCI = 'textarea[aria-label="Wiadomość do Nexusa"]';
+export const POLE_WIADOMOSCI = 'textarea[aria-label="Wiadomość do Nexusa"]';
 
 /** Elementy, w których Esc służy do czego innego (zamknięcie, anulowanie edycji). */
 const WLASNY_ESC = 'input, textarea, [role="menu"], [role="listbox"], [aria-expanded="true"]';

@@ -62,6 +62,14 @@ export function parseRoute(pathname: string, search: string, oknoAplikacji = fal
   return { view: "chat", conversationId: null };
 }
 
+/**
+ * Adres strony produktu dla odnośnika „Strona produktu”: w przeglądarce „/” (adres kanoniczny),
+ * w oknie aplikacji „/start” – tam „/” jest startem aplikacji, nie stroną.
+ */
+export function adresStronyProduktu(oknoAplikacji: boolean): string {
+  return oknoAplikacji ? SCIEZKA.stronaProduktu : "/";
+}
+
 export function routePath(route: Route): string {
   switch (route.view) {
     case "panel":

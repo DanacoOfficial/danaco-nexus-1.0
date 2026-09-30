@@ -10,7 +10,8 @@ import { useState } from "react";
 import { api, ApiError } from "../api";
 import { Logo } from "../components/icons";
 import { EkranPrzejscia } from "../ruch";
-import { SCIEZKA } from "../shell/route";
+import { jestOknemAplikacji } from "../pwa";
+import { adresStronyProduktu, SCIEZKA } from "../shell/route";
 
 interface Props {
   /** Konto próbne gotowe: powłoka pobiera dane użytkownika i pokazuje aplikację. */
@@ -86,7 +87,7 @@ export function WejscieGoscia({ onWejscie }: Props) {
             <a href={SCIEZKA.aplikacja} className="text-sm text-muted underline-offset-4 hover:underline">
               Mam konto — zaloguj się
             </a>
-            <a href={SCIEZKA.stronaProduktu} className="text-sm text-muted underline-offset-4 hover:underline">
+            <a href={adresStronyProduktu(jestOknemAplikacji())} className="text-sm text-muted underline-offset-4 hover:underline">
               Wróć na stronę
             </a>
           </div>

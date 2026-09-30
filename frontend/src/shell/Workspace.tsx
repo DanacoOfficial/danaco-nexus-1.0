@@ -14,7 +14,8 @@ import { takeSharedContent } from "../share";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
 import { przySmianiePreferencji } from "../preferencje";
 import { applyTheme, nextTheme, storedTheme, ustawMotyw, type ThemeChoice } from "../theme";
-import { useEscZatrzymaj } from "./useEscZatrzymaj";
+import { CoTuJest } from "./CoTuJest";
+import { POLE_WIADOMOSCI, useEscZatrzymaj } from "./useEscZatrzymaj";
 import { unlockAudio } from "../voice/player";
 import { VoiceMode } from "../voice/VoiceMode";
 import { ArrowRightIcon, PanelIcon } from "./icons";
@@ -188,6 +189,12 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   activeIdRef.current = activeId;
   const currentIdRef = useRef(chat.currentId);
   currentIdRef.current = chat.currentId;
+
+  // Wylogowanie z menu konta i z palety: sesję zamykamy od razu; ujęcie przykrywa tylko ten moment.
+  const wyloguj = useCallback(() => {
+    setWylogowanie(true);
+    void api.logout().catch(() => undefined);
+  }, []);
 
   const dismissToast = useCallback((id: string) => setToasts((items) => items.filter((item) => item.id !== id)), []);
 
@@ -374,11 +381,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         }}
         onRename={(id, title) => void chat.rename(id, title)}
         onDelete={(id) => void chat.remove(id)}
-        onLogout={() => {
-          // Sesję zamykamy od razu; ujęcie przykrywa tylko ten moment.
-          setWylogowanie(true);
-          void api.logout().catch(() => undefined);
-        }}
+        onLogout={wyloguj}
         onClose={() => setSidebarOpen(false)}
         onZwin={() => zwinPanel(true)}
         zwiniety={panelZwiniety}
@@ -513,6 +516,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
                   Naciśnij <kbd className="rounded-sm border border-line px-1.5 py-0.5 font-mono text-xs">Ctrl</kbd>{" "}
                   <kbd className="rounded-sm border border-line px-1.5 py-0.5 font-mono text-xs">K</kbd>, aby otworzyć paletę poleceń.
                 </p>
+                <CoTuJest entries={entries} onOpenModule={(id) => navigate(`/m/${id}`)} />
               </div>
             ) : (
               <div className="space-y-7">
@@ -586,7 +590,8 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
             onPrefillConsumed={() => setPrefill("")}
             onVoice={voiceConfig?.available ? startVoice : undefined}
           />
-          <div className="py-1.5 text-center text-xs text-muted">
+          {/* Przy wysokości okna poniżej 480 px (powiększenie 200 %) każdy wiersz jest cenny: zastrzeżenie znika. */}
+          <div className="py-1.5 text-center text-xs text-muted [@media(max-height:480px)]:hidden">
             Danaco Nexus może się pomylić. Wyniki warto sprawdzić przed użyciem.
           </div>
         </div>
@@ -607,10 +612,10 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     <main className="relative flex min-w-0 flex-1 flex-col bg-app">
       <header className="safe-top flex items-center gap-2 border-b border-line/60 px-3 py-2 md:hidden">
         <Logo size={24} className="rounded-md" />
-        {/* Etykieta paska, nie tytuł dokumentu: własny nagłówek rysuje moduł. Gdy oba były
-            `h1`, na telefonie ta sama nazwa padała dwa razy (np. „Obrazy” w pasku i w nagłówku
-            modułu), a czytnik ekranu ogłaszał dwa tytuły tej samej strony. */}
-        <p className="min-w-0 flex-1 truncate text-[15px] font-medium">{module?.label ?? "Moduł"}</p>
+        {/* Bez nazwy modułu: rysuje ją sam moduł (nagłówek) i dolny pasek. Powtórzona w górnym pasku
+            padała dwa razy (np. „Obrazy” w pasku i w nagłówku modułu), a czytnik ekranu ogłaszał
+            tę samą nazwę podwójnie – jedna nazwa na moduł. */}
+        <span className="min-w-0 flex-1" />
         <TasksButton tasks={tasks} onClick={() => setTasksOpen(true)} />
       </header>
       {/* Ten sam pasek co nad czatem: brak sieci widać w każdym module, nie tylko w rozmowie. */}
@@ -648,6 +653,19 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
       >
         Przejdź do treści
       </a>
+      {/* W widoku rozmowy treść to długa lista wypowiedzi – drugi odsyłacz prowadzi od razu do pola wiadomości. */}
+      {activeId === "chat" && (
+        <a
+          href="#pole-wiadomosci"
+          onClick={(zdarzenie) => {
+            zdarzenie.preventDefault();
+            document.querySelector<HTMLElement>(POLE_WIADOMOSCI)?.focus();
+          }}
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-(--z-toast) focus:rounded-md focus:bg-accent-fill focus:px-4 focus:py-2 focus:text-on-accent"
+        >
+          Przejdź do pola wiadomości
+        </a>
+      )}
       <NavRail
         entries={entries}
         activeId={activeId}
@@ -690,6 +708,10 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
           chat.open(null);
         }}
         onToggleTheme={() => zmienMotyw(nextTheme(theme))}
+        onLogout={wyloguj}
+        onKomunikat={(tekst) =>
+          setToasts((items) => [...items, { id: `paleta-${Date.now()}`, title: "Nie udało się", body: tekst, wariant: "blad" }])
+        }
         onAsk={(pytanie) => {
           if (activeId !== "chat") navigate(chat.currentId ? `/c/${chat.currentId}` : SCIEZKA.czat);
           setPrefill(pytanie);

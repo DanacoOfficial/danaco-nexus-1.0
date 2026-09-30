@@ -70,9 +70,9 @@ describe("usuwanie rozmowy", () => {
     const usun = vi.fn();
     panel(rozmowa(true), usun);
     fireEvent.click(screen.getByRole("button", { name: "Usuń rozmowę" }));
-    await screen.findByRole("dialog");
+    await screen.findByRole("dialog", { name: /rozmow/ });
     fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: /rozmow/ })).toBeNull());
     expect(usun).not.toHaveBeenCalled();
   });
 });
@@ -84,7 +84,7 @@ describe("wiersz rozmowy na telefonie", () => {
     fireEvent.click(screen.getByRole("button", { name: "Działania rozmowy: Raport sprzedaży" }));
     expect(screen.getByRole("menuitem", { name: "Zmień nazwę" })).toBeTruthy();
     fireEvent.click(screen.getByRole("menuitem", { name: "Usuń rozmowę" }));
-    await screen.findByRole("dialog");
+    await screen.findByRole("dialog", { name: /rozmow/ });
     fireEvent.click(screen.getByRole("button", { name: "Usuń" }));
     await waitFor(() => expect(usun).toHaveBeenCalledWith("r1"));
   });
