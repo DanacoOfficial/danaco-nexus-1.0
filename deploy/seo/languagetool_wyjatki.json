@@ -371,51 +371,61 @@
   {
    "regula": "ZAIMKI_DLUZSZE",
    "fragment": "Tobie",
+   "kontekst": "a co zostaje Tobie",
    "powod": "Tytuł poradnika „…a co zostaje Tobie”: dłuższa forma zaimka podkreśla przeciwstawienie."
   },
   {
    "regula": "PREP_CASUS",
    "fragment": "których",
+   "kontekst": "materiały, w których stoi",
    "powod": "„materiały, w których stoi …” – przyimek z miejscownikiem, zdanie poprawne."
   },
   {
    "regula": "PREP_CASUS",
    "fragment": "Nexus",
+   "kontekst": "Nexus Desktop",
    "powod": "Nazwa produktu „Nexus Desktop” po przyimku („przez Nexus Desktop”, „w Nexus Desktop”) – nazwa własna, nie odmienia się."
   },
   {
    "regula": "SKROTY_Z_KROPKA",
    "fragment": "PL",
+   "kontekst": "lektor PL · napisy PL",
    "powod": "Kod języka „PL” w podpisie nagrania, nie skrót."
   },
   {
    "regula": "SKROTY_Z_KROPKA",
    "fragment": "DOC",
+   "kontekst": "PDF, DOC, DOCX",
    "powod": "Nazwa formatu pliku DOC, nie skrót."
   },
   {
    "regula": "ZWROTNE_BEZ_SIE",
    "fragment": "przebarwić",
+   "kontekst": "rozmyć tło, przebarwić",
    "powod": "„rozmyć tło, przebarwić, wstawić na nowe tło” – czasownik przechodni (przebarwić zdjęcie)."
   },
   {
    "regula": "Z_POWODY",
    "fragment": "listy",
+   "kontekst": "z listy Oczekujące",
    "powod": "„zniknie z listy Oczekujące” – dopełniacz od „lista”, nie literówka."
   },
   {
    "regula": "KLIKNAC_W_NA",
    "fragment": "kliknięcia w",
+   "kontekst": "kliknięcia w obiekt",
    "powod": "„kliknięcia w obiekt” – konstrukcja poprawna (kliknięcie w element)."
   },
   {
    "regula": "KLIKNAC_W_NA",
    "fragment": "Kliknij na",
+   "kontekst": "Kliknij na stronie",
    "powod": "Nazwa narzędzia „Kliknij na stronie”."
   },
   {
    "regula": "BRAK_PRZECINKA_ANI",
    "fragment": " albo",
+   "kontekst": "jako DOCX albo PDF",
    "powod": "„raport albo oferta powstaje jako DOCX albo PDF” – „albo” łączy alternatywę, przecinek niepotrzebny."
   },
   {
@@ -461,6 +471,7 @@
   {
    "regula": "ZDANIE_PODRZEDNE_Z_KTORY_LUB_JAKI",
    "fragment": "który",
+   "kontekst": "warstwą tekstową, który wygląda",
    "powod": "„PDF z warstwą tekstową, który wygląda jak skan” – „który” odnosi się do „PDF”."
   },
   {
