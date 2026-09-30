@@ -166,9 +166,11 @@ function KartaFunkcji({
         </span>
         {/* Rodzaj karty podany słowem, nie samą barwą kropki — barwa nie może być jedynym nośnikiem informacji. */}
         <span
-          className="rounded-full px-2.5 py-1 text-xs font-semibold"
-          style={{ color: akcent, background: `color-mix(in srgb, ${akcent} 12%, transparent)` }}
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-fg"
+          style={{ background: `color-mix(in srgb, ${akcent} 12%, transparent)` }}
         >
+          {/* Barwa grupy stoi na kropce obok tekstu, sam tekst ma kontrast roli --fg (WCAG 1.4.3). */}
+          <span className="size-2 rounded-full" style={{ background: akcent }} aria-hidden="true" />
           {karta.rodzaj === "zycie" ? "Życie" : "Praca"}
         </span>
       </div>
@@ -204,10 +206,11 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
         data-widoczny={widoczne ? "true" : "false"}
         data-strona={prawa ? "prawa" : "lewa"}
       >
-        <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.08em] uppercase" style={{ color: akcent }}>
+        {/* Tekst etykiety w roli --accent (kontrast w obu motywach), barwa grupy na ikonie i kresce obok. */}
+        <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.08em] text-accent uppercase">
           <span
             className="grid size-8 place-items-center rounded-lg"
-            style={{ background: `color-mix(in srgb, ${akcent} 14%, transparent)` }}
+            style={{ color: akcent, background: `color-mix(in srgb, ${akcent} 14%, transparent)` }}
             aria-hidden="true"
           >
             {ikonaGrupy(grupa.id, 16)}

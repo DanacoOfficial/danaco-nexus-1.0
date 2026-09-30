@@ -303,13 +303,16 @@ const METRYKA_FILMU = "60 s · lektor PL · napisy PL i EN";
 
 function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => void }) {
   const zajawka = useRef<HTMLVideoElement>(null);
+  // Źródło zajawki ustawiamy dopiero, gdy kafel zbliża się do pola widzenia (`preload="none"`):
+  // sześć nagrań pobieranych od wejścia na stronę to megabajty, których nikt jeszcze nie ogląda.
+  const [kafel, blisko] = useWidocznosc<HTMLElement>({ margines: "200px" });
   // Zajawka w pętli to ruch dłuższy niż pięć sekund — przy ograniczonym ruchu stoi na plakacie.
   const bezRuchu = ograniczonyRuch();
-  useOdtwarzajWWidoku(zajawka, [bezRuchu], bezRuchu);
+  useOdtwarzajWWidoku(zajawka, [bezRuchu, blisko], bezRuchu);
   return (
     // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
     // przycinanie stoi piętro niżej, bo `overflow-hidden` na karcie uciąłby jej cień.
-    <article className="landing-karta group/kafel">
+    <article ref={kafel} className="landing-karta group/kafel">
       <div className="overflow-hidden rounded-[inherit] bg-app">
         <button
           type="button"
@@ -324,8 +327,9 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
           <video
             ref={zajawka}
             className="size-full object-cover transition-transform duration-(--duration-slow) ease-(--easing-standard) group-hover:scale-[1.04]"
-            src={film.zajawka}
-            poster={film.plakat}
+            src={blisko ? film.zajawka : undefined}
+            preload="none"
+            poster={blisko ? film.plakat : undefined}
             autoPlay={!bezRuchu}
             muted
             loop
@@ -644,6 +648,9 @@ export function zajawka(odpowiedz: string): string {
 
 /** Ile pytań widać od razu; reszta czeka za przyciskiem.
  *
+ * Wszystkie pytania są w dokumencie od początku (klasa `hidden` tylko je chowa) – dane
+ * strukturalne FAQPage opisują wyłącznie pytania obecne w treści strony.
+ *
  * Dwadzieścia pozycji jedna pod drugą to sekcja dłuższa niż cała reszta strony razem —
  * przewijało się przez nią jak przez spis treści, a większość pytań i tak nie dotyczy
  * osoby, która właśnie weszła. Sześć pierwszych odpowiada na to, o co pytają wszyscy.
@@ -660,7 +667,6 @@ export function SekcjaPytania() {
   const [wszystkie, setWszystkie] = useState(false);
   const [lista, widoczne] = useWidocznosc<HTMLDivElement>();
   const pytania = pytaniaZCenami(useCennikPubliczny());
-  const pokazane = wszystkie ? pytania : pytania.slice(0, PYTAN_OD_RAZU);
   const ukryte = pytania.length > PYTAN_OD_RAZU;
   const przycisk = (klasa: string) =>
     ukryte && (
@@ -694,11 +700,11 @@ export function SekcjaPytania() {
         </div>
         <div ref={lista} className="min-w-0">
           <div id="lista-pytan" className="space-y-3">
-            {pokazane.map(({ pytanie, odpowiedz }, indeks) => (
+            {pytania.map(({ pytanie, odpowiedz }, indeks) => (
               <details
                 key={pytanie}
                 name="pytania"
-                className="pytanie ui-ujawnij group rounded-2xl"
+                className={`pytanie ui-ujawnij group rounded-2xl ${!wszystkie && indeks >= PYTAN_OD_RAZU ? "hidden" : ""}`}
                 data-widoczny={widoczne ? "true" : "false"}
                 style={kaskada(indeks)}
               >

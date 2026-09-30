@@ -394,7 +394,14 @@
   }
   /* W motywie jasnym tło musi być słabsze — inaczej zjada kontrast tekstu. */
   :root:not(.dark) .landing-tlo::before {
-    opacity: calc(var(--tlo-krycie, 0.7) * 0.45);
+    opacity: calc(var(--tlo-krycie, 0.7) * 0.22);
+  }
+  /* Warstwa --app pod tekstem na tłach obrazowych: obraz nie może zjadać kontrastu akapitów
+     i etykiet (WCAG 1.4.3). Leży między obrazem (::before) a treścią. */
+  :root:not(.dark) .landing-tlo::after {
+    background:
+      linear-gradient(to bottom, var(--app) 0%, transparent 16%, transparent 80%, color-mix(in srgb, var(--app) 85%, transparent) 100%),
+      color-mix(in srgb, var(--app) 55%, transparent);
   }
   /* Przygaszenie wyłącznie przy krawędziach: styk z paskiem i z sąsiednią sekcją. */
   .landing-tlo::after {

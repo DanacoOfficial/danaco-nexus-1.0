@@ -393,8 +393,9 @@ export function KalkulatorGrupy({
                 {kwota(koszt.razem, waluta)}
               </dd>
             </div>
-            <p className="text-right text-xs text-subtle">średnio {kwota(koszt.naOsobe, waluta)} na osobę</p>
           </dl>
+          {/* Akapit poza `<dl>`: lista opisów dopuszcza wyłącznie pary dt/dd (WCAG 1.3.1). */}
+          <p className="mt-2 text-right text-xs text-muted">średnio {kwota(koszt.naOsobe, waluta)} na osobę</p>
           {doKupienia && (
             <a
               href={adres}

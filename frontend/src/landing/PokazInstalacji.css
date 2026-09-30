@@ -427,7 +427,9 @@
 .pokaz__etap {
   display: flex;
   align-items: flex-start;
-  white-space: nowrap;
+  /* Podpis zawija się w obrębie kolumny: „Kliknięcie „Pobieram”” nie mieści się w jednym wierszu
+     czwartej części sceny ani połowy ekranu telefonu i wchodził na numer sąsiedniego etapu. */
+  min-width: 0;
   line-height: 1.5rem;
   gap: 0.5rem;
   font-size: 0.875rem;

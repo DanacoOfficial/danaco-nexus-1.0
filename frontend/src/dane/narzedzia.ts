@@ -356,7 +356,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "site_kit_catalog",
         "nazwa": "Przejrzyj wzory witryn",
-        "opis": "Katalog tego, z czego można zbudować witrynę: ponad tysiąc szablonów otwartych (z licencjami, stosem i opisem; wyszukiwanie polem szukaj_szablonu), biblioteki bloków oraz zestaw Danaco Web Kit — presety branżowe, motywy, kroje nagłówkowe, nazwane sekcje z opisami i szablony aplikacji.",
+        "opis": "Katalog tego, z czego można zbudować witrynę: ponad tysiąc otwartych szablonów z licencjami i opisem, biblioteki bloków oraz zestaw Danaco Web Kit – wzory dla branż, motywy, kroje nagłówków, gotowe sekcje i szablony aplikacji.",
         "przyklad": "Pokaż, jakie masz wzory stron dla restauracji."
       },
       {
@@ -520,7 +520,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "run_program",
         "nazwa": "Uruchom program serwera",
-        "opis": "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI (musescore, fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, enfuse), filtry obrazu (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame, środowisko python (dzwiek)), PDF (mutool, pdfcpu, gs), skład (typst, weasyprint) i dane (python, jq, sqlite3).",
+        "opis": "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW i HDR, filtry obrazu, 3D i CAD, dźwięk, PDF, skład dokumentów i dane.",
         "przyklad": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI."
       }
     ]
