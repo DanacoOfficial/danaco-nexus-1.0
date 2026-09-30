@@ -68,3 +68,8 @@ tygodnia (godzina, czas trwania) i usuwa.
 
 Drugi scenariusz `contacts.spec.ts` dodaje kontakt z panelu „Kontakty”, znajduje go po fragmencie
 nazwiska i usuwa.
+
+Trzeci scenariusz `calendar.spec.ts` dodaje zadanie z terminem w panelu „Zadania”, oznacza je jako
+wykonane, sprawdza stan po ponownym otwarciu panelu i usuwa. Wykrył, że wysłanie z powrotem całego
+obiektu zadania (z polami zarządzanymi przez serwer) nie zmienia go w Stalwarcie — stan wykonania
+zmienia się częściową aktualizacją (`CalendarApi.update`).
