@@ -1,6 +1,6 @@
 # Danaco Nexus — prywatny asystent AI i chmura osobista.
 #   danaco-nexus.pl         → API i interfejs (127.0.0.1:8930)
-#   api.danaco-nexus.pl    → samo API (integracje)
+#   api.danaco-nexus.pl    → samo API (integracje) oraz usługi Nexus One (Sync 8960, aktualizacje 8961)
 #   cloud.danaco-nexus.pl  → Nextcloud na FrankenPHP (127.0.0.1:8940)
 # Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta (procedura: deploy/caddy/README.md).
 # Sekrety (hasz hasła przedsionka, sekret SSO chmury) czyta się wprost z /etc/danaco/caddy/ (root:caddy, 0640);
@@ -12,6 +12,31 @@
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		-Server
+	}
+}
+
+# Usługi Nexus One za /nexus-one/…: prefiks jest zdejmowany, a ścieżki wewnętrzne serwera Sync
+# (/wewnetrzne/…, wołane tylko z localhost) nie wychodzą na zewnątrz. Sekret współdzielony nadaje wyłącznie
+# Nexus, więc nagłówek od klienta jest usuwany. Bez buforowania (flush_interval -1) i bez kompresji
+# (protobuf, długie zapytania), żądania Sync do 16 MB. Argumenty: adres Sync, adres serwera aktualizacji.
+(danaco-nexus-one) {
+	handle /nexus-one/sync/* {
+		uri strip_prefix /nexus-one/sync
+		@wewnetrzne path_regexp (?i)^/+wewnetrzne(/|$)
+		respond @wewnetrzne 404
+		request_header -X-Nexus-Sekret
+		request_body {
+			max_size 16MB
+		}
+		reverse_proxy {args[0]} {
+			flush_interval -1
+		}
+	}
+	handle /nexus-one/update/* {
+		uri strip_prefix /nexus-one/update
+		reverse_proxy {args[1]} {
+			flush_interval -1
+		}
 	}
 }
 
@@ -29,7 +54,7 @@ danaco-nexus.pl {
 	# Ekrany za logowaniem, pobieranie i API poza indeksem; strona produktu („/”) indeksowana.
 	# Portal: wyszukiwarka, konto i panele (klienta i administratora) też — aplikacja podaje ten sam
 	# nagłówek, a tu jest drugą warstwą (audyt SEO 29.09.2026, 5.10).
-	@zamkniete path /api/* /zaloguj* /czat* /c/* /m/* /pobierz/* /share-target /portal/szukaj* /portal/konto* /portal/panel* /portal/admin*
+	@zamkniete path /api/* /oauth/* /zaloguj* /czat* /c/* /m/* /pobierz/* /share-target /portal/szukaj* /portal/konto* /portal/panel* /portal/admin*
 	header @zamkniete X-Robots-Tag "noindex, nofollow"
 	encode zstd gzip
 	request_body {
@@ -68,6 +93,12 @@ danaco-nexus.pl {
 	redir /regulamin /portal/regulamin{?query} 301
 	redir /cookies /portal/cookies{?query} 301
 	redir /chmura https://cloud.danaco-nexus.pl/ 302
+	# Dostawca OIDC dla Nexus One (logowanie aplikacji): odkrywanie, klucze publiczne i punkty /oauth/*
+	# obsługuje API, nie witryna ani aplikacja w przeglądarce.
+	@oidc path /.well-known/openid-configuration /.well-known/jwks.json /oauth/*
+	handle @oidc {
+		reverse_proxy 127.0.0.1:8930
+	}
 	reverse_proxy 127.0.0.1:8930 {
 		# Strumień zdarzeń zadań (SSE) wymaga natychmiastowego przekazywania danych.
 		flush_interval -1
@@ -93,11 +124,22 @@ test.danaco-nexus.pl {
 	# Hasło obowiązuje wszystkich poza samym serwerem: sprawdzanie wydania przeglądarką
 	# uruchomioną lokalnie nie ma jak wypełnić okienka Basic Auth, a ruch z 127.0.0.1
 	# i tak nie wychodzi poza tę maszynę.
-	@z_zewnatrz not remote_ip 127.0.0.1/32 ::1
+	# Bez hasła zostają: dostawca OIDC (/oauth/*, /.well-known/*), punkty Nexus One (/api/nexus-one/*) i
+	# usługi Nexus One (/nexus-one/*) — mają własne tokeny — oraz rozmowy i chmura z tokenem Bearer
+	# (aplikacja przysyła token w nagłówku Authorization, którego Basic Auth też używa).
+	@z_zewnatrz {
+		not remote_ip 127.0.0.1/32 ::1
+		not path /.well-known/openid-configuration /.well-known/jwks.json /oauth/* /api/nexus-one/* /nexus-one/*
+		not {
+			header Authorization Bearer*
+			path /api/conversations /api/conversations/* /api/runs/* /api/cloud/*
+		}
+	}
 	basic_auth @z_zewnatrz {
 		import /etc/danaco/caddy/przedsionek-haslo
 	}
-	encode zstd gzip
+	@kompresja not path /nexus-one/*
+	encode @kompresja zstd gzip
 	request_body {
 		max_size 2GB
 	}
@@ -108,6 +150,8 @@ test.danaco-nexus.pl {
 			roll_keep_for 720h
 		}
 	}
+	# Usługi Nexus One przedsionka: Sync 8970, serwer aktualizacji 8971.
+	import danaco-nexus-one 127.0.0.1:8970 127.0.0.1:8971
 	reverse_proxy 127.0.0.1:8950 {
 		flush_interval -1
 		transport http {
@@ -121,7 +165,8 @@ api.danaco-nexus.pl {
 	import danaco-nexus-bez-indeksu
 	# Tak samo jak domena główna: odpowiedzi JSON integracji potrafią mieć setki kilobajtów,
 	# a strumień zdarzeń zadań i tak idzie bez buforowania (flush_interval -1).
-	encode zstd gzip
+	@kompresja not path /nexus-one/*
+	encode @kompresja zstd gzip
 	request_body {
 		max_size 2GB
 	}
@@ -132,6 +177,8 @@ api.danaco-nexus.pl {
 			roll_keep_for 720h
 		}
 	}
+	# Usługi Nexus One: Sync (127.0.0.1:8960) i serwer aktualizacji (127.0.0.1:8961), przed przekierowaniem 301.
+	import danaco-nexus-one 127.0.0.1:8960 127.0.0.1:8961
 	# Samo API (integracje, automatyzacje); interfejs i PWA działają pod domeną główną.
 	@api path /api/*
 	handle @api {
