@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { StalwartAdminClient, SUSPENDED_PERMISSIONS, toMailboxAccount } from './client.js';
+import { spamScore, StalwartAdminClient, SUSPENDED_PERMISSIONS, toMailboxAccount } from './client.js';
 import { apiPath, authorizationHeader, StalwartError, StalwartTransport } from './transport.js';
 
 type Store = Record<string, Record<string, Record<string, unknown>>>;
@@ -713,5 +713,167 @@ describe('credentials, lookups, actions, DKIM and queue', () => {
   it('accepts an existing transport', () => {
     const transport = new StalwartTransport({ baseUrl: 'http://h', auth: { type: 'bearer', token: 't' } });
     expect(new StalwartAdminClient(transport).transport).toBe(transport);
+  });
+});
+
+describe('quarantine', () => {
+  interface Message {
+    mailboxIds: Record<string, true>;
+    keywords: Record<string, true>;
+    from?: { email: string }[];
+    subject?: string;
+    receivedAt: string;
+    spam?: string;
+  }
+
+  function asUpdate(value: unknown): Record<string, Record<string, unknown>> {
+    return (value ?? {}) as Record<string, Record<string, unknown>>;
+  }
+
+  function mailServer(options: { roles?: Record<string, string>; refuse?: boolean } = {}) {
+    const roles = options.roles ?? { junk: 'J', inbox: 'I' };
+    const mail = new Map<string, Message>([
+      [
+        'e1',
+        {
+          mailboxIds: { J: true },
+          keywords: { $junk: true },
+          from: [{ email: 'spam@bad.example' }],
+          subject: 'Win',
+          receivedAt: '2026-09-01T00:00:00Z',
+          spam: ' Yes, score=7.35',
+        },
+      ],
+      ['e2', { mailboxIds: { J: true }, keywords: {}, receivedAt: '2026-09-02T00:00:00Z' }],
+      ['e3', { mailboxIds: { I: true }, keywords: {}, receivedAt: '2026-09-03T00:00:00Z' }],
+    ]);
+    const bodies: { using: string[]; methodCalls: [string, Record<string, unknown>, string][] }[] = [];
+    const fetchDouble: typeof fetch = (input, init) => {
+      if (String(input).endsWith('/jmap/session')) return Promise.resolve(new Response('{}'));
+      const body = JSON.parse(String(init?.body)) as (typeof bodies)[number];
+      bodies.push(body);
+      let ids: string[] = [];
+      const methodResponses = body.methodCalls.map(([method, args, tag]) => {
+        if (method === 'Mailbox/query') {
+          const role = (args['filter'] as { role: string }).role;
+          return [method, roles[role] ? { ids: [roles[role]] } : {}, tag];
+        }
+        if (method === 'Email/query') {
+          const folder = (args['filter'] as { inMailbox: string }).inMailbox;
+          ids = [...mail]
+            .filter(([, message]) => message.mailboxIds[folder])
+            .sort(([, a], [, b]) => b.receivedAt.localeCompare(a.receivedAt))
+            .map(([id]) => id)
+            .slice(0, Number(args['limit']));
+          return [method, { ids }, tag];
+        }
+        if (method === 'Email/get') {
+          const wanted = (args['ids'] as string[] | undefined) ?? ids;
+          const list = wanted
+            .filter((id) => mail.has(id))
+            .map((id) => {
+              const message = mail.get(id)!;
+              return {
+                id,
+                mailboxIds: message.mailboxIds,
+                from: message.from ?? null,
+                subject: message.subject ?? null,
+                receivedAt: message.receivedAt,
+                'header:X-Spam-Status:asText': message.spam ?? null,
+              };
+            });
+          return [method, { list }, tag];
+        }
+        const update = asUpdate(args['update']);
+        const destroy = (args['destroy'] as string[] | undefined) ?? [];
+        const failure = { type: 'forbidden', description: 'denied' };
+        if (options.refuse) {
+          return [
+            method,
+            {
+              notUpdated: Object.fromEntries(Object.keys(update).map((id) => [id, failure])),
+              notDestroyed: Object.fromEntries(destroy.map((id) => [id, failure])),
+            },
+            tag,
+          ];
+        }
+        for (const [id, patch] of Object.entries(update)) {
+          const message = mail.get(id)!;
+          message.mailboxIds = patch['mailboxIds'] as Record<string, true>;
+          delete message.keywords['$junk'];
+          message.keywords['$notjunk'] = true;
+        }
+        for (const id of destroy) mail.delete(id);
+        return [method, {}, tag];
+      });
+      return Promise.resolve(Response.json({ methodResponses }));
+    };
+    const admin = new StalwartAdminClient({
+      baseUrl: 'http://h',
+      auth: { type: 'bearer', token: 't' },
+      fetch: fetchDouble,
+    });
+    return { admin, mail, bodies };
+  }
+
+  it('lists the Junk folder newest first with headers only', async () => {
+    const { admin, bodies } = mailServer();
+    expect(await admin.listJunkEmails('a1', 10)).toEqual([
+      { id: 'e2', from: '', subject: '', receivedAt: '2026-09-02T00:00:00Z', spamScore: null },
+      {
+        id: 'e1',
+        from: 'spam@bad.example',
+        subject: 'Win',
+        receivedAt: '2026-09-01T00:00:00Z',
+        spamScore: 7.35,
+      },
+    ]);
+    const listing = bodies[1]!;
+    expect(listing.using).toContain('urn:ietf:params:jmap:mail');
+    const properties = listing.methodCalls[1]![1]['properties'] as string[];
+    expect(properties).not.toContain('bodyValues');
+    expect(properties).not.toContain('preview');
+    expect(await admin.listJunkEmails('a1', 1)).toHaveLength(1);
+  });
+
+  it('treats an account without a Junk folder as having an empty quarantine', async () => {
+    const { admin } = mailServer({ roles: {} });
+    expect(await admin.listJunkEmails('a1', 10)).toEqual([]);
+    await expect(admin.releaseJunkEmail('a1', 'e1')).rejects.toMatchObject({ type: 'notFound', status: 404 });
+  });
+
+  it('releases a quarantined message into the Inbox as not junk', async () => {
+    const { admin, mail } = mailServer();
+    await admin.releaseJunkEmail('a1', 'e1');
+    expect(mail.get('e1')).toMatchObject({ mailboxIds: { I: true }, keywords: { $notjunk: true } });
+    expect(mail.get('e1')!.keywords['$junk']).toBeUndefined();
+    await expect(admin.releaseJunkEmail('a1', 'e1')).rejects.toMatchObject({ status: 404 });
+    await expect(admin.releaseJunkEmail('a1', 'missing')).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('refuses to release without an Inbox or when the server refuses', async () => {
+    await expect(
+      mailServer({ roles: { junk: 'J' } }).admin.releaseJunkEmail('a1', 'e1'),
+    ).rejects.toMatchObject({ type: 'notFound' });
+    await expect(mailServer({ refuse: true }).admin.releaseJunkEmail('a1', 'e1')).rejects.toMatchObject({
+      type: 'forbidden',
+    });
+  });
+
+  it('destroys only quarantined messages', async () => {
+    const { admin, mail } = mailServer();
+    await admin.destroyJunkEmail('a1', 'e2');
+    expect(mail.has('e2')).toBe(false);
+    await expect(admin.destroyJunkEmail('a1', 'e3')).rejects.toMatchObject({ status: 404 });
+    expect(mail.has('e3')).toBe(true);
+    await expect(mailServer({ refuse: true }).admin.destroyJunkEmail('a1', 'e1')).rejects.toMatchObject({
+      type: 'forbidden',
+    });
+  });
+
+  it('reads the spam score from the status header', () => {
+    expect(spamScore('No, score=-1.5')).toBe(-1.5);
+    expect(spamScore('Yes')).toBeNull();
+    expect(spamScore(null)).toBeNull();
   });
 });

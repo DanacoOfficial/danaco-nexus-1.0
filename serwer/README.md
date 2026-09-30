@@ -55,6 +55,12 @@ objętych legal hold; paczka `RETENTION_BATCH_SIZE`, domyślnie 500). Retencja w
 i `Email/set` na kontach użytkowników kluczem API administratora (uprawnienia `Inherit`, jak klucz
 ze `stalwart-init`); test `tests/integration/retention.test.ts` sprawdza to na żywym Stalwarcie.
 
+Kwarantanna (ADR-0029): spam trafia do folderu Junk skrzynki. `GET /v1/organizations/{id}/quarantine?limit=`
+zwraca z folderów Junk skrzynek domen organizacji tylko nagłówki (nadawca, temat, `receivedAt`, wynik
+z `X-Spam-Status`), nigdy treści. `POST …/quarantine/{mailboxId}/{emailId}/release` przenosi wiadomość
+do Inbox (`$junk` zdjęte, `$notjunk` ustawione), `DELETE …/quarantine/{mailboxId}/{emailId}` ją usuwa;
+w skrzynce objętej legal hold usunięcie kończy się 409. Każda operacja, także odczyt, trafia do audytu.
+
 ## Polecenia
 
 ```bash
