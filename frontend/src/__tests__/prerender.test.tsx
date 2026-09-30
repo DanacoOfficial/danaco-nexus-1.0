@@ -180,7 +180,7 @@ describe("prerender: tekst i hydratacja", () => {
 
   it("/portal: strona główna portalu z listą ostatnich wpisów", async () => {
     const { wynik, przed, po, zgloszone } = await zHydratacja("/portal");
-    expect(wynik.html).toContain("Powiedz, co ma powstać");
+    expect(spacje(wynik.html)).toContain("Pismo, arkusz, plakat");
     expect(wynik.html).toContain("Trzy plany Nexusa i czym się różnią");
     expect(zgloszone).toEqual([]);
     expect(po).toBe(przed);
