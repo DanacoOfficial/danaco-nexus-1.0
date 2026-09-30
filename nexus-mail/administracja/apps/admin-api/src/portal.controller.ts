@@ -43,6 +43,10 @@ const QuotaBody = z.object({
     .max(1024 ** 4),
 });
 const FlagBody = z.object({ enabled: z.boolean() });
+const DomainName = z.string().regex(/^[a-z0-9.-]{3,253}$/);
+const Recipients = z.array(z.email()).max(5000);
+const ListBody = z.object({ localPart: z.string().regex(/^[a-z0-9._-]{1,64}$/), recipients: Recipients });
+const RecipientsBody = z.object({ recipients: Recipients });
 /** One of address or Message-ID; the range defaults to the last day. */
 const TraceQuerySchema = z
   .object({
@@ -188,6 +192,66 @@ export class PortalController {
       ...(input.address ? { address: input.address.toLowerCase() } : {}),
       ...(input.messageId ? { messageId: input.messageId } : {}),
     });
+  }
+
+  @Get('organizations/:org/domains/:domain/lists')
+  async lists(@Req() request: Request, @Param('org') org: string, @Param('domain') domain: string) {
+    return this.portal.lists(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+    );
+  }
+
+  @Post('organizations/:org/domains/:domain/lists')
+  async createList(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('domain') domain: string,
+    @Body() body: unknown,
+  ) {
+    const { localPart, recipients } = parse(ListBody, body);
+    return this.portal.createList(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+      localPart,
+      recipients,
+    );
+  }
+
+  @Put('organizations/:org/domains/:domain/lists/:id/recipients')
+  async listRecipients(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('domain') domain: string,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    const { recipients } = parse(RecipientsBody, body);
+    return this.portal.setListRecipients(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+      parse(MailboxId, id),
+      recipients,
+    );
+  }
+
+  @Delete('organizations/:org/domains/:domain/lists/:id')
+  @HttpCode(204)
+  async deleteList(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('domain') domain: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    await this.portal.deleteList(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(DomainName, domain),
+      parse(MailboxId, id),
+    );
   }
 
   @Get('users/:id/mailboxes')

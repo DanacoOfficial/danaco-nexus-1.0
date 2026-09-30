@@ -82,6 +82,45 @@ export class ControlPlaneClient {
     });
   }
 
+  lists(domain: string): Promise<MailingList[]> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/domains/${encodeURIComponent(domain)}/lists`),
+      this.token,
+    );
+  }
+
+  createList(domain: string, localPart: string, recipients: string[]): Promise<MailingList> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/domains/${encodeURIComponent(domain)}/lists`),
+      this.token,
+      { method: 'POST', body: { localPart, recipients } },
+    );
+  }
+
+  setListRecipients(domain: string, id: string, recipients: string[]): Promise<MailingList> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/domains/${encodeURIComponent(domain)}/lists/${encodeURIComponent(id)}/recipients`),
+      this.token,
+      { method: 'PUT', body: { recipients } },
+    );
+  }
+
+  async deleteList(domain: string, id: string): Promise<void> {
+    await call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/domains/${encodeURIComponent(domain)}/lists/${encodeURIComponent(id)}`),
+      this.token,
+      { method: 'DELETE' },
+    );
+  }
+
   mailboxesOf(owner: string): Promise<Mailbox[]> {
     return call(
       'control-plane',
@@ -131,6 +170,13 @@ export class ControlPlaneClient {
     });
     return call('control-plane', this.fetchImpl, this.url(`/v1/trace?${parameters.toString()}`), this.token);
   }
+}
+
+export interface MailingList {
+  id: string;
+  address: string;
+  recipients: string[];
+  description: string | null;
 }
 
 export interface Mailbox {
