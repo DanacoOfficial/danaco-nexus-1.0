@@ -12,7 +12,9 @@
 # Kierunek prawdy jest po stronie serwera: plik zmieniony na dysku po zebraniu pakietu (suma inna niż w bazy.sha256)
 # zostaje bez zmian i trafia na listę „serwer-nowszy” do porównania. Pakiet odświeża zbierz.sh ze stanu serwera.
 # Przed podmianą stara wersja pliku jest kopiowana do <korzeń>/cache/wgraj-kopie/<data>; zapis idzie w miejscu,
-# więc plik zachowuje właściciela, prawa i ACL. Nowy plik: root:programy-zapis 0664, jak sąsiedzi.
+# więc plik zachowuje właściciela, prawa i ACL. Nowy plik: root:programy-zapis 0664, jak sąsiedzi (0775, gdy w pakiecie
+# jest wykonywalny, np. nakładka bin/). Cel będący dowiązaniem nie jest nadpisywany (zapis w miejscu poszedłby przez
+# dowiązanie do pliku programu) – dostaje status „dowiazanie”; podmianę dowiązania na nakładkę robi zmiany-poza-plikami-*.sh.
 # Zmienna DANACO_KORZEN (domyślnie /danaco) wskazuje korzeń, w którym leży programy/ (próby na kopii).
 # --usun: przed zmianą plik rejestru jest kopiowany do <korzeń>/cache/wgraj-kopie/<data>, zapis idzie w miejscu (prawa
 # i ACL bez zmian) pod blokadą DANACO_BLOKADA (domyślnie /run/lock/danaco-katalog.lock), a wynik trafia do dziennika.
@@ -145,6 +147,7 @@ PRZYWRACANE=0
 POMINIETE=0
 ZGODNE=0
 BRAKI=0
+DOWIAZANIA=0
 if [ "$SUCHO" -eq 1 ]; then
   printf 'plik\tsuma_pakietu\tsuma_bazy\tsuma_dysku\tstatus\n'
 else
@@ -159,7 +162,9 @@ while IFS= read -r -d '' zrodlo; do
   s_baza=$(awk -v p="$wzgledna" '$2 == p { print $1 }' "$BAZY")
   s_dysk=-
   [ -f "$cel" ] && s_dysk=$(suma "$cel")
-  if [ "$s_dysk" = "-" ]; then
+  if [ -L "$cel" ] && [ "$s_dysk" != "$s_pakiet" ]; then
+    status=dowiazanie; DOWIAZANIA=$((DOWIAZANIA + 1))
+  elif [ "$s_dysk" = "-" ]; then
     if [ "$PRZYWROC" -eq 1 ]; then status=do-przywrocenia; PRZYWRACANE=$((PRZYWRACANE + 1)); else status=brak-na-serwerze; BRAKI=$((BRAKI + 1)); fi
   elif [ "$s_dysk" = "$s_pakiet" ]; then
     status=zgodny; ZGODNE=$((ZGODNE + 1))
@@ -183,7 +188,9 @@ while IFS= read -r -d '' zrodlo; do
       echo "podmieniony: $cel (stara wersja: $kopia)"
       ;;
     do-przywrocenia)
-      install -D -m 0664 "$zrodlo" "$cel"
+      tryb=0664
+      [ -x "$zrodlo" ] && tryb=0775
+      install -D -m "$tryb" "$zrodlo" "$cel"
       if [ "$(id -u)" -eq 0 ]; then chown root:programy-zapis "$cel"; fi
       printf '%s\t%s\tprzywrocony\t-\n' "$czas" "$cel" >> "$DZIENNIK"
       echo "przywrócony: $cel"
@@ -194,10 +201,13 @@ while IFS= read -r -d '' zrodlo; do
     brak-na-serwerze)
       echo "BRAK na serwerze (pominięty; --przywroc założy): $cel"
       ;;
+    dowiazanie)
+      echo "POMINIĘTY (na serwerze dowiązanie – nakładkę zakłada zmiany-poza-plikami-*.sh): $cel"
+      ;;
   esac
 done < <(find "$Z/programy" -type f -print0 | sort -z)
 
-echo >&2 "== pakiet: zgodnych $ZGODNE, do podmiany $DO_PODMIANY, do przywrócenia $PRZYWRACANE, braków $BRAKI, serwer-nowszy $POMINIETE"
+echo >&2 "== pakiet: zgodnych $ZGODNE, do podmiany $DO_PODMIANY, do przywrócenia $PRZYWRACANE, braków $BRAKI, serwer-nowszy $POMINIETE, dowiązań $DOWIAZANIA"
 if [ "$SUCHO" -eq 0 ] && [ $((DO_PODMIANY + PRZYWRACANE)) -gt 0 ]; then
   echo "== dziennik zapisanych plików: $DZIENNIK"
   echo "Indeks skilli przebuduj pod blokadą: sudo flock /run/lock/danaco-katalog.lock python3 deploy/serwer/indeks-skilli.py --rejestr $KORZEN/programy/katalog/rejestr"
