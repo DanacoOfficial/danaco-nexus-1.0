@@ -50,15 +50,27 @@ mod tests {
 
     #[test]
     fn uses_the_configured_webmail_or_the_default() {
-        assert_eq!(webmail_url(Some("http://127.0.0.1:13100/")).unwrap().port(), Some(13100));
-        assert_eq!(webmail_url(None).unwrap().host_str(), Some("mail.nexus.danaco-core.pl"));
+        assert_eq!(
+            webmail_url(Some("http://127.0.0.1:13100/")).unwrap().port(),
+            Some(13100)
+        );
+        assert_eq!(
+            webmail_url(None).unwrap().host_str(),
+            Some("mail.nexus.danaco-core.pl")
+        );
         assert!(webmail_url(Some("not a url")).is_err());
     }
 
     #[test]
     fn keeps_same_origin_navigation_in_the_window() {
         let webmail = Url::parse("https://mail.example.com/").unwrap();
-        assert!(stays_in_window(&Url::parse("https://mail.example.com/auth/login").unwrap(), &webmail));
-        assert!(!stays_in_window(&Url::parse("https://example.org/").unwrap(), &webmail));
+        assert!(stays_in_window(
+            &Url::parse("https://mail.example.com/auth/login").unwrap(),
+            &webmail
+        ));
+        assert!(!stays_in_window(
+            &Url::parse("https://example.org/").unwrap(),
+            &webmail
+        ));
     }
 }
