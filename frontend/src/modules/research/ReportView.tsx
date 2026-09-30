@@ -12,6 +12,7 @@ import {
 import { AlertIcon, CheckIcon, DownloadIcon, StopIcon, TrashIcon } from "../../components/icons";
 import { renderMarkdown } from "../../components/Markdown";
 import { applyRunEvent, emptyAssistantTurn, toolLabel } from "../../runState";
+import { useConfirm } from "../_biuro/ui";
 import { ACTIVE, errorText, researchApi, shortDate, type Collection, type ReportDetail } from "./api";
 import { hostname, prepareReport, type Citation } from "./citations";
 import { ChatIcon, CopyIcon, ExternalIcon, GlobeIcon, ScholarIcon } from "./icons";
@@ -103,6 +104,7 @@ export function ReportView({ reportId, collections, openConversation, onChanged,
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<Citation | null>(null);
   const [copied, setCopied] = useState(false);
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
   const unsubscribe = useRef<(() => void) | null>(null);
 
   const load = useCallback(() => {
@@ -198,8 +200,15 @@ export function ReportView({ reportId, collections, openConversation, onChanged,
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
 
-  const remove = () => {
-    if (!detail || !window.confirm("Usunąć badanie z listy? Rozmowa z raportem zostanie w historii czatu.")) return;
+  const remove = async () => {
+    if (!detail) return;
+    const zgoda = await potwierdz({
+      title: "Usunąć badanie?",
+      message: "Badanie zniknie z listy. Rozmowa z raportem zostanie w historii czatu.",
+      confirmLabel: "Usuń badanie",
+      danger: true,
+    });
+    if (!zgoda) return;
     researchApi
       .deleteReport(detail.id)
       .then(onDeleted)
@@ -326,6 +335,7 @@ export function ReportView({ reportId, collections, openConversation, onChanged,
           onSaved={onChanged}
         />
       )}
+      {oknoPotwierdzenia}
     </div>
   );
 }
