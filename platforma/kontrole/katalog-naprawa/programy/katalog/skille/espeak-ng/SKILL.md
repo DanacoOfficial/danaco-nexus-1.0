@@ -369,7 +369,7 @@ pliku, więc podają dobrze 0,97 s. Z `--stdout` licz czas z liczby bajtów albo
 
 ### 19. Fonemy z pliku: phonemize
 
-`phonemize` (fonemizator w środowisku Kokoro, backend espeak, polecenie w `/danaco/programy/bin`) zamienia
+`phonemize` (fonemizator w środowisku syntezy mowy `dzwiek/glos`, backend espeak, polecenie w `/danaco/programy/bin`) zamienia
 tekst na fonemy IPA w wielu językach, także po polsku, i przetwarza cały plik naraz. Nadaje się do przygotowania
 danych syntezy mowy i do masowej kontroli wymowy, gdy `espeak-ng -q --ipa` byłby wołany wiersz po wierszu.
 
