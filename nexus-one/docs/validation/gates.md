@@ -5,7 +5,7 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 | Faza | Wymóg | Dowód | Stan |
 |---|---|---|---|
 | F4 Account | testy, pokrycie ≥ 95% | `pnpm test` 225/225, 98,8% linii / 95,4% gałęzi; E2E portalu 3/3 (w tym panel rodzica, axe) | spełnione |
-| F6 Cloud | testy, pokrycie | 98,1% linii / 95,2% gałęzi | spełnione (E2E portalu → F14) |
+| F6 Cloud | testy, pokrycie | 98,1% linii / 95,2% gałęzi | spełnione; E2E portalu w stosie F14 |
 | F7 Copilot | testy, pokrycie | 98/98, 98,0% / 95,3% | spełnione (E2E portalu → F14, B-02) |
 | F8 | build Linux x64 + uruchomienie | `linux-x64-testing` zbudowany, test dymny, pakiet `.deb`/`.tar.xz` | częściowo: wariant oficjalny `linux-x64` nie zbudowany na hoście |
 | F8 | `browser_tests` Nexus | 15 testów, każdy osobno `[ OK ]` (pełny przebieg po ostatnich poprawkach) | spełnione |
@@ -21,4 +21,4 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 | F12 | CI, ochrona gałęzi, wydania | workflowy (actionlint), branch protection jako kod, release-please | spełnione lokalnie; nie uruchomione na GitHub |
 | — | lint + typy we wszystkich projektach | ESLint/Prettier/`tsc`: Account, Cloud, Copilot, DS, WebUI, serwer aktualizacji — czyste (po poprawkach formatowania, konfiguracji lintu serwera i dwóch błędach typów WebUI) | spełnione |
 | F13 | dokumentacja | runbook, pakowanie, wydajność, model zagrożeń, runnery | częściowo |
-| F14 | E2E całości | — | otwarte |
+| F14 | E2E całości | `nexus-infra/e2e` przez bramę portali: rejestracja + e-mail, upload Cloud ze skanem ClamAV, odpowiedź modelu Ollama, axe — 1/1 | częściowo: kroki w przeglądarce (PKCE, Sync, panele, rodzina, aktualizacja) otwarte |
