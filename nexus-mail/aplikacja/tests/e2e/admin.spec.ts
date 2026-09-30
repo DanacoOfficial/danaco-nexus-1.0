@@ -63,6 +63,9 @@ test('portal roles: owner acts, helpdesk is refused and audited', async ({ brows
   await ownerPage.getByRole('button', { name: 'Dodaj domenę' }).click();
   await expect(ownerPage.getByText(`${domain} — oczekuje na DNS`)).toBeVisible();
 
+  // Groups need a verified domain (DNS in place); a fresh domain offers none yet.
+  await expect(ownerPage.getByRole('button', { name: `Grupy ${domain}` })).toHaveCount(0);
+
   await ownerPage.getByRole('tab', { name: 'Administratorzy' }).click();
   await ownerPage.getByLabel('Identyfikator użytkownika').fill(helperId);
   await ownerPage.getByLabel('Rola').selectOption('helpdesk');
