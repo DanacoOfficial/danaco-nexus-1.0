@@ -33,5 +33,14 @@ albo założony później zostaje bez zmian, a skrypt wypisuje go jako „POMINI
 - `sprawdz_zasoby.py` — `danaco_zasoby.py` z pakietu widzi 3362 zasoby (test wymaga ponad 1000).
 - `sprawdz_readme.py`, `sprawdz_bin.py` — ścieżki w README programów i nakładkach `bin/`, których nie ma na dysku.
 
-Po wgraniu brama wydania (`test_katalog_serwera.py`) ma przejść bez błędów katalogu. Poza pakietem zostaje
-`plantuml`: nakładka `bin/plantuml` uruchamia nieistniejący `plantuml.jar`.
+Po wgraniu brama wydania (`test_katalog_serwera.py`) ma przejść bez błędów katalogu.
+
+## Próby programów rejestru (runda 2, W4)
+
+`test_proby_programow_z_rejestru` przechodzi dla wszystkich wpisów. Pakiet zawiera poprawione wpisy rejestru
+(`katalog/rejestr/*.json`: próby, statusy, opisy), nakładki `bin/` (`plantuml`, `carla`, `rdfgraphisomorphism`,
+`python-lektor-chatterbox` oraz `rake`, `irb`, `bundle`, `gem`, `ruby` z gemami Rubiego w `GEM_PATH`) i skille
+programów (nowe: `plantuml`, `kokoro`, `carla`, `rdfgraphisomorphism`, `audiocpp-model-perf`; uzupełnione:
+`ruby`, `mkvtoolnix`). `USUNIETE.tsv` wymienia 11 wpisów rejestru usuniętych, bo programów nie da się sensownie
+naprawić. Czego nie da się przenieść jako plik (jar PlantUML, pakiety środowisk, pamięć Hugging Face, cel rustup,
+prawa blokady Fluttera), zapisuje `zmiany-poza-plikami-w4.sh`.
