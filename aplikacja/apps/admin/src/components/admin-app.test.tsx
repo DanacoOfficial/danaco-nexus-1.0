@@ -73,6 +73,10 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
     setLegalHold: vi.fn().mockResolvedValue({}),
     policy: vi.fn().mockResolvedValue({ mfaRequired: false, passwordMinLength: 12 }),
     setPolicy: vi.fn((_organization: string, policy: object) => Promise.resolve(policy)),
+    retention: vi.fn().mockResolvedValue({ retentionDays: null }),
+    setRetention: vi.fn((_organization: string, retentionDays: number | null) =>
+      Promise.resolve({ retentionDays }),
+    ),
     setQuota: vi.fn().mockResolvedValue({}),
     setSuspended: vi.fn().mockResolvedValue({}),
     trace: vi.fn().mockResolvedValue([
@@ -277,6 +281,25 @@ describe('AdminApp', () => {
     expect(api.setPolicy).toHaveBeenCalledWith(ORG, { mfaRequired: true, passwordMinLength: 14 });
   });
 
+  it('sets and clears the mail retention of the organization', async () => {
+    const api = client({ retention: vi.fn().mockResolvedValue({ retentionDays: 90 }) });
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.policy }));
+    const field = await screen.findByLabelText(t.retentionDays);
+    expect((field as HTMLInputElement).value).toBe('90');
+    fireEvent.change(field, { target: { value: '30' } });
+    fireEvent.click(screen.getByText(t.saveRetention));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.saved);
+    expect(api.setRetention).toHaveBeenLastCalledWith(ORG, 30);
+    expect(api.setPolicy).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: '' } });
+    fireEvent.click(screen.getByText(t.saveRetention));
+    await waitFor(() => {
+      expect(api.setRetention).toHaveBeenLastCalledWith(ORG, null);
+    });
+    expect((field as HTMLInputElement).value).toBe('');
+  });
+
   it('explains refused and failed operations', async () => {
     const api = client({
       addDomain: vi.fn().mockRejectedValue(new AdminError(403)),
@@ -334,6 +357,8 @@ describe('AdminClient', () => {
     await api.setLegalHold('m1', true);
     await api.policy(ORG);
     await api.setPolicy(ORG, { mfaRequired: true, passwordMinLength: 12 });
+    await api.retention(ORG);
+    await api.setRetention(ORG, 30);
     await api.trace(ORG, ' ewa@a.example ');
     await api.trace(ORG, '<m1@x>');
     const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
@@ -358,6 +383,8 @@ describe('AdminClient', () => {
       'PUT /api/admin/mailboxes/m1/legal-hold',
       `GET /api/admin/organizations/${ORG}/policy`,
       `PUT /api/admin/organizations/${ORG}/policy`,
+      `GET /api/admin/organizations/${ORG}/retention`,
+      `PUT /api/admin/organizations/${ORG}/retention`,
       `GET /api/admin/organizations/${ORG}/trace?address=ewa%40a.example`,
       `GET /api/admin/organizations/${ORG}/trace?messageId=%3Cm1%40x%3E`,
     ]);

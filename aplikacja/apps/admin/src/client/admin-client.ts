@@ -98,6 +98,13 @@ export interface AdminApi {
   setLegalHold: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
   policy: (organization: string) => Promise<OrganizationPolicy>;
   setPolicy: (organization: string, policy: OrganizationPolicy) => Promise<OrganizationPolicy>;
+  retention: (organization: string) => Promise<Retention>;
+  setRetention: (organization: string, retentionDays: number | null) => Promise<Retention>;
+}
+
+/** Mail retention of an organization in days; `null` keeps mail without a time limit. */
+export interface Retention {
+  retentionDays: number | null;
 }
 
 /** Sign-in rules of an organization, enforced by Nexus Accounts. */
@@ -165,6 +172,14 @@ export class AdminClient implements AdminApi {
 
   setPolicy(organization: string, policy: OrganizationPolicy): Promise<OrganizationPolicy> {
     return this.call(`organizations/${organization}/policy`, 'PUT', policy);
+  }
+
+  retention(organization: string): Promise<Retention> {
+    return this.call(`organizations/${organization}/retention`);
+  }
+
+  setRetention(organization: string, retentionDays: number | null): Promise<Retention> {
+    return this.call(`organizations/${organization}/retention`, 'PUT', { retentionDays });
   }
 
   private listsPath(organization: string, domain: string): string {
