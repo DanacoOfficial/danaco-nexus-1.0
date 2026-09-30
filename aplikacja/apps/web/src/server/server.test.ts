@@ -1,0 +1,473 @@
+import { randomBytes } from 'node:crypto';
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
+import { describe, expect, it } from 'vitest';
+import {
+  completeLogin,
+  cookieHeader,
+  LOGIN_COOKIE,
+  logout,
+  readCookie,
+  safeReturnPath,
+  startLogin,
+} from './auth.js';
+import { webConfig, WebConfigSchema } from './config.js';
+import { open, pkcePair, seal, sessionKey } from './crypto.js';
+import { OidcClient, OidcError } from './oidc.js';
+import { crossSiteRejected, proxyJmap } from './proxy.js';
+import { type KeyValue, REFRESH_MARGIN_MS, SessionExpiredError, SessionStore } from './session.js';
+
+const ISSUER = 'https://accounts.example.com/oidc';
+const PUBLIC = 'https://mail.example.com';
+const KEY = randomBytes(32);
+
+class MemoryKv implements KeyValue {
+  readonly data = new Map<string, string>();
+  get(key: string) {
+    return Promise.resolve(this.data.get(key) ?? null);
+  }
+  set(key: string, value: string) {
+    this.data.set(key, value);
+    return Promise.resolve('OK');
+  }
+  del(key: string) {
+    this.data.delete(key);
+    return Promise.resolve(1);
+  }
+}
+
+/** Identity provider double: discovery, token endpoint with rotating refresh tokens, ES256 ID tokens. */
+async function provider(options: { endSession?: boolean } = {}) {
+  const { privateKey, publicKey } = await generateKeyPair('ES256');
+  const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'ES256' };
+  const refreshTokens = new Set(['rt-0']);
+  const calls: Record<string, string>[] = [];
+  let counter = 0;
+  let nonce = '';
+  let failNextToken: string | null = null;
+  const idToken = (claims: Record<string, unknown> = {}) =>
+    new SignJWT({ email: 'jan@example.com', name: 'Jan', nonce, ...claims })
+      .setProtectedHeader({ alg: 'ES256', kid: 'k1' })
+      .setIssuer(ISSUER)
+      .setAudience('nexus-webmail')
+      .setSubject('user-1')
+      .setIssuedAt()
+      .setExpirationTime('5m')
+      .sign(privateKey);
+  const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.endsWith('/.well-known/openid-configuration')) {
+      return Response.json({
+        issuer: ISSUER,
+        authorization_endpoint: `${ISSUER}/auth`,
+        token_endpoint: `${ISSUER}/token`,
+        jwks_uri: `${ISSUER}/jwks`,
+        ...(options.endSession === false ? {} : { end_session_endpoint: `${ISSUER}/session/end` }),
+      });
+    }
+    const body = Object.fromEntries(new URLSearchParams(String(init?.body)));
+    calls.push(body);
+    if (failNextToken) {
+      const error = failNextToken;
+      failNextToken = null;
+      return Response.json({ error }, { status: 400 });
+    }
+    if (body['grant_type'] === 'refresh_token') {
+      if (!refreshTokens.delete(body['refresh_token'] ?? ''))
+        return Response.json({ error: 'invalid_grant' }, { status: 400 });
+    }
+    counter += 1;
+    refreshTokens.add(`rt-${counter}`);
+    return Response.json({
+      access_token: `at-${counter}-${body['resource']}`,
+      token_type: 'Bearer',
+      expires_in: 300,
+      refresh_token: `rt-${counter}`,
+      ...(body['grant_type'] === 'authorization_code' ? { id_token: await idToken() } : {}),
+    });
+  }) as typeof fetch;
+  const oidc = new OidcClient(ISSUER, 'nexus-webmail', fetchImpl, () => createLocalJWKSet({ keys: [jwk] }));
+  return {
+    oidc,
+    calls,
+    idToken,
+    setNonce: (value: string) => {
+      nonce = value;
+    },
+    failNextToken: (error: string) => {
+      failNextToken = error;
+    },
+  };
+}
+
+function context(oidc: OidcClient, now = { value: 1_000_000 }) {
+  const kv = new MemoryKv();
+  const sessions = new SessionStore(kv, KEY, 3600, () => now.value);
+  return { kv, sessions, now, auth: { oidc, sessions, key: KEY, publicUrl: PUBLIC, now: () => now.value } };
+}
+
+async function signIn(idp: Awaited<ReturnType<typeof provider>>, ctx: ReturnType<typeof context>) {
+  const started = await startLogin(ctx.auth, '/inbox?view=unread');
+  const authorize = new URL(started.location);
+  idp.setNonce(authorize.searchParams.get('nonce') ?? '');
+  const callback = new URL(`${PUBLIC}/auth/callback?code=c1&state=${authorize.searchParams.get('state')}`);
+  return { started, authorize, result: await completeLogin(ctx.auth, callback, started.cookie.value) };
+}
+
+describe('configuration and crypto helpers', () => {
+  it('validates the environment once', () => {
+    const environment = {
+      PUBLIC_URL: PUBLIC,
+      ACCOUNTS_ISSUER: ISSUER,
+      JMAP_URL: 'http://127.0.0.1:12080',
+      VALKEY_URL: 'redis://127.0.0.1:16379',
+      SESSION_KEY: KEY.toString('base64'),
+    };
+    expect(WebConfigSchema.parse(environment)).toMatchObject({
+      OIDC_CLIENT_ID: 'nexus-webmail',
+      SESSION_TTL_DAYS: 14,
+    });
+    expect(webConfig(environment).PUBLIC_URL).toBe(PUBLIC);
+    expect(webConfig({}).PUBLIC_URL).toBe(PUBLIC);
+    expect(WebConfigSchema.safeParse({ ...environment, SESSION_KEY: 'short' }).success).toBe(false);
+  });
+
+  it('seals values bound to their record and builds PKCE pairs', () => {
+    const sealed = seal(KEY, 'secret', 'a');
+    expect(open(KEY, sealed, 'a')).toBe('secret');
+    expect(() => open(KEY, sealed, 'b')).toThrow();
+    expect(() => open(KEY, 'broken', 'a')).toThrow('Malformed');
+    const { verifier, challenge } = pkcePair();
+    expect(verifier).not.toBe(challenge);
+    expect(sessionKey('x')).toMatch(/^nexus-web:session:/);
+  });
+
+  it('reads cookies and keeps return paths on this site', () => {
+    expect(readCookie('a=1; __Host-nm_session=abc=; b=2', '__Host-nm_session')).toBe('abc=');
+    expect(readCookie(null, 'x')).toBeUndefined();
+    expect(cookieHeader({ name: 'n', value: 'v', maxAgeSeconds: 60 })).toBe(
+      'n=v; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=60',
+    );
+    expect(safeReturnPath('/inbox')).toBe('/inbox');
+    for (const unsafe of ['//evil.example', '/\\evil', 'https://evil.example', null])
+      expect(safeReturnPath(unsafe)).toBe('/');
+  });
+});
+
+describe('sign-in flow', () => {
+  it('runs the authorization code flow with PKCE and opens an encrypted session', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { authorize, result, started } = await signIn(idp, ctx);
+    expect(authorize.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(authorize.searchParams.getAll('resource')).toEqual(['urn:nexus:mail', 'urn:nexus:accounts']);
+    expect(started.cookie.name).toBe(LOGIN_COOKIE);
+    expect(result.returnTo).toBe('/inbox?view=unread');
+    expect(idp.calls[0]).toMatchObject({
+      grant_type: 'authorization_code',
+      resource: 'urn:nexus:mail',
+      client_id: 'nexus-webmail',
+    });
+    const session = await ctx.sessions.get(result.sessionId);
+    expect(session).toMatchObject({ subject: 'user-1', email: 'jan@example.com', refreshToken: 'rt-1' });
+    // Valkey holds ciphertext only.
+    expect([...ctx.kv.data.values()][0]).not.toContain('rt-1');
+  });
+
+  it('rejects provider errors, expired or forged transactions and bad ID tokens', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const started = await startLogin(ctx.auth, null);
+    const state = new URL(started.location).searchParams.get('state');
+    const at = (query: string) => new URL(`${PUBLIC}/auth/callback?${query}`);
+    await expect(
+      completeLogin(ctx.auth, at('error=access_denied'), started.cookie.value),
+    ).rejects.toMatchObject({ code: 'access_denied' });
+    await expect(completeLogin(ctx.auth, at(`code=c&state=${state}`), undefined)).rejects.toMatchObject({
+      code: 'login_expired',
+    });
+    await expect(completeLogin(ctx.auth, at(`code=c&state=${state}`), 'forged')).rejects.toMatchObject({
+      code: 'login_expired',
+    });
+    await expect(
+      completeLogin(ctx.auth, at('code=c&state=other'), started.cookie.value),
+    ).rejects.toMatchObject({ code: 'state_mismatch' });
+    await expect(completeLogin(ctx.auth, at(`state=${state}`), started.cookie.value)).rejects.toMatchObject({
+      code: 'missing_code',
+    });
+    idp.setNonce('wrong');
+    await expect(
+      completeLogin(ctx.auth, at(`code=c&state=${state}`), started.cookie.value),
+    ).rejects.toMatchObject({ code: 'invalid_id_token' });
+    ctx.now.value += 11 * 60_000;
+    await expect(
+      completeLogin(ctx.auth, at(`code=c&state=${state}`), started.cookie.value),
+    ).rejects.toMatchObject({ code: 'login_expired' });
+  });
+
+  it('refuses a token response without an ID token and a token endpoint error', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const noIdToken = new OidcClient(ISSUER, 'nexus-webmail', ((input: RequestInfo | URL) =>
+      Promise.resolve(
+        String(input).endsWith('openid-configuration')
+          ? Response.json({
+              issuer: ISSUER,
+              authorization_endpoint: `${ISSUER}/auth`,
+              token_endpoint: `${ISSUER}/token`,
+              jwks_uri: `${ISSUER}/jwks`,
+            })
+          : Response.json({ access_token: 'a', token_type: 'Bearer', expires_in: 60 }),
+      )));
+    const local = context(noIdToken);
+    const started = await startLogin(local.auth, null);
+    const state = new URL(started.location).searchParams.get('state');
+    await expect(
+      completeLogin(
+        local.auth,
+        new URL(`${PUBLIC}/auth/callback?code=c&state=${state}`),
+        started.cookie.value,
+      ),
+    ).rejects.toMatchObject({ code: 'invalid_id_token' });
+    idp.failNextToken('invalid_grant');
+    const other = await startLogin(ctx.auth, null);
+    const otherState = new URL(other.location).searchParams.get('state');
+    await expect(
+      completeLogin(
+        ctx.auth,
+        new URL(`${PUBLIC}/auth/callback?code=c&state=${otherState}`),
+        other.cookie.value,
+      ),
+    ).rejects.toMatchObject({ code: 'invalid_grant' });
+  });
+
+  it('logs out locally and at the provider', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    const location = await logout(ctx.auth, result.sessionId);
+    expect(location).toContain(`${ISSUER}/session/end?id_token_hint=`);
+    expect(await ctx.sessions.get(result.sessionId)).toBeNull();
+    expect(await logout(ctx.auth, undefined)).toBe(`${PUBLIC}/`);
+    expect(await logout(ctx.auth, 'unknown')).toBe(`${PUBLIC}/`);
+    const without = await provider({ endSession: false });
+    const plain = context(without.oidc);
+    const signed = await signIn(without, plain);
+    expect(await logout(plain.auth, signed.result.sessionId)).toBe(`${PUBLIC}/`);
+  });
+});
+
+describe('OIDC client', () => {
+  it('retries discovery after a failure and checks the issuer', async () => {
+    let calls = 0;
+    const flaky = new OidcClient(ISSUER, 'c', () => {
+      calls += 1;
+      return Promise.resolve(
+        calls === 1
+          ? new Response(null, { status: 503 })
+          : Response.json({
+              issuer: 'https://other',
+              authorization_endpoint: `${ISSUER}/a`,
+              token_endpoint: `${ISSUER}/t`,
+              jwks_uri: `${ISSUER}/j`,
+            }),
+      );
+    });
+    await expect(flaky.discover()).rejects.toMatchObject({ code: 'discovery_failed' });
+    await expect(flaky.discover()).rejects.toMatchObject({ code: 'issuer_mismatch' });
+    expect(new OidcError('x', 'y').name).toBe('OidcError');
+  });
+
+  it('uses a remote key set and the default fetch when none are injected', () => {
+    expect(new OidcClient(ISSUER, 'c')).toBeInstanceOf(OidcClient);
+  });
+
+  it('reports an unparseable token error body', async () => {
+    const odd = new OidcClient(ISSUER, 'c', (input: RequestInfo | URL) =>
+      Promise.resolve(
+        String(input).endsWith('openid-configuration')
+          ? Response.json({
+              issuer: ISSUER,
+              authorization_endpoint: `${ISSUER}/a`,
+              token_endpoint: `${ISSUER}/t`,
+              jwks_uri: `${ISSUER}/j`,
+            })
+          : new Response('<html>', { status: 500 }),
+      ),
+    );
+    await expect(odd.refresh('r', 'urn:nexus:mail')).rejects.toMatchObject({ code: 'token_error' });
+  });
+});
+
+describe('session tokens', () => {
+  it('reuses fresh tokens, refreshes near expiry and serialises concurrent refreshes', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    expect(await ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc)).toBe(
+      'at-1-urn:nexus:mail',
+    );
+    ctx.now.value += 300_000 - REFRESH_MARGIN_MS + 1;
+    const [mail, accounts, mailAgain] = await Promise.all([
+      ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc),
+      ctx.sessions.accessToken(result.sessionId, 'urn:nexus:accounts', idp.oidc),
+      ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc),
+    ]);
+    expect(mail).toBe(mailAgain);
+    expect(accounts).toContain('urn:nexus:accounts');
+    // Each refresh used the token issued by the previous one: no reuse was detected.
+    const refreshes = idp.calls
+      .filter((call) => call['grant_type'] === 'refresh_token')
+      .map((call) => call['refresh_token']);
+    expect(refreshes).toEqual(['rt-1', 'rt-2']);
+  });
+
+  it('ends the session when refreshing is impossible', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    ctx.now.value += 600_000;
+    idp.failNextToken('invalid_grant');
+    await expect(
+      ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc),
+    ).rejects.toBeInstanceOf(SessionExpiredError);
+    expect(await ctx.sessions.get(result.sessionId)).toBeNull();
+    await expect(ctx.sessions.accessToken('gone', 'urn:nexus:mail', idp.oidc)).rejects.toBeInstanceOf(
+      SessionExpiredError,
+    );
+
+    const noRefresh = await ctx.sessions.create({
+      subject: 's',
+      email: '',
+      name: '',
+      idToken: 'x',
+      refreshToken: null,
+      access: {},
+      createdAt: 0,
+    });
+    await expect(ctx.sessions.accessToken(noRefresh, 'urn:nexus:mail', idp.oidc)).rejects.toBeInstanceOf(
+      SessionExpiredError,
+    );
+  });
+
+  it('treats undecryptable records and missing cookies as signed out', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const id = await ctx.sessions.create({
+      subject: 's',
+      email: '',
+      name: '',
+      idToken: 'x',
+      refreshToken: null,
+      access: {},
+      createdAt: 0,
+    });
+    const rotated = new SessionStore(ctx.kv, randomBytes(32), 3600);
+    expect(await rotated.get(id)).toBeNull();
+    expect(await ctx.sessions.get(undefined)).toBeNull();
+  });
+
+  it('fails waiting requests when the session disappears during a refresh', async () => {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    ctx.now.value += 600_000;
+    const first = ctx.sessions.accessToken(result.sessionId, 'urn:nexus:mail', idp.oidc);
+    const second = ctx.sessions.accessToken(result.sessionId, 'urn:nexus:accounts', idp.oidc);
+    await first;
+    await ctx.sessions.destroy(result.sessionId);
+    await expect(second).rejects.toBeInstanceOf(SessionExpiredError);
+  });
+});
+
+describe('JMAP proxy', () => {
+  async function proxyContext(upstream: (url: string, init: RequestInit) => Response) {
+    const idp = await provider();
+    const ctx = context(idp.oidc);
+    const { result } = await signIn(idp, ctx);
+    const seen: { url: string; init: RequestInit }[] = [];
+    return {
+      seen,
+      sessionId: result.sessionId,
+      base: {
+        sessions: ctx.sessions,
+        oidc: idp.oidc,
+        jmapUrl: 'http://127.0.0.1:12080/',
+        publicOrigin: PUBLIC,
+        fetch: ((input: RequestInfo | URL, init?: RequestInit) => {
+          seen.push({ url: String(input), init: init ?? {} });
+          return Promise.resolve(upstream(String(input), init ?? {}));
+        }) as typeof fetch,
+      },
+    };
+  }
+
+  it('forwards allowed JMAP paths with the session token and filters headers both ways', async () => {
+    const { seen, sessionId, base } = await proxyContext(
+      () =>
+        new Response('{"ok":true}', {
+          status: 200,
+          headers: { 'content-type': 'application/json', 'set-cookie': 'x=1', server: 'stalwart' },
+        }),
+    );
+    const request = new Request(`${PUBLIC}/jmap/`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: PUBLIC,
+        'x-requested-with': 'nexus',
+        cookie: 'a=b',
+      },
+      body: '{"using":[]}',
+    });
+    const response = await proxyJmap(request, { ...base, sessionId });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('set-cookie')).toBeNull();
+    expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(seen[0]?.url).toBe('http://127.0.0.1:12080/jmap/');
+    const headers = seen[0]?.init.headers as Headers;
+    expect(headers.get('authorization')).toBe('Bearer at-1-urn:nexus:mail');
+    expect(headers.get('cookie')).toBeNull();
+    const download = await proxyJmap(
+      new Request(`${PUBLIC}/jmap/download/a1/b1/plik.pdf?accept=application%2Fpdf`),
+      { ...base, sessionId },
+    );
+    expect(download.status).toBe(200);
+    expect(seen[1]?.url).toBe('http://127.0.0.1:12080/jmap/download/a1/b1/plik.pdf?accept=application%2Fpdf');
+  });
+
+  it('refuses other paths, cross-site writes and missing or expired sessions', async () => {
+    const { base, sessionId } = await proxyContext(() => new Response(null, { status: 200 }));
+    expect((await proxyJmap(new Request(`${PUBLIC}/api/principal`), { ...base, sessionId })).status).toBe(
+      404,
+    );
+    const forged = new Request(`${PUBLIC}/jmap/`, {
+      method: 'POST',
+      headers: { origin: 'https://evil.example', 'x-requested-with': 'nexus' },
+      body: '{}',
+    });
+    expect((await proxyJmap(forged, { ...base, sessionId })).status).toBe(403);
+    expect(
+      crossSiteRejected(
+        new Request(`${PUBLIC}/jmap/`, { method: 'POST', headers: { origin: PUBLIC } }),
+        PUBLIC,
+      ),
+    ).toBe(true);
+    expect(
+      (await proxyJmap(new Request(`${PUBLIC}/jmap/session`), { ...base, sessionId: undefined })).status,
+    ).toBe(401);
+    expect(
+      (await proxyJmap(new Request(`${PUBLIC}/.well-known/jmap`), { ...base, sessionId: 'expired' })).status,
+    ).toBe(401);
+  });
+
+  it('passes unexpected failures of the session store on', async () => {
+    const { base, sessionId } = await proxyContext(() => new Response(null, { status: 200 }));
+    const broken = {
+      ...base,
+      sessions: { accessToken: () => Promise.reject(new Error('valkey down')) } as unknown as SessionStore,
+    };
+    await expect(proxyJmap(new Request(`${PUBLIC}/jmap/session`), { ...broken, sessionId })).rejects.toThrow(
+      'valkey down',
+    );
+  });
+});

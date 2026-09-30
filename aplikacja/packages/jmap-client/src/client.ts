@@ -16,7 +16,13 @@ export function bearer(token: (forceRefresh: boolean) => Promise<string>): Autho
 export interface JmapClientOptions {
   /** Session resource, for example `https://mail.danaco-nexus.pl/.well-known/jmap`. */
   sessionUrl: string;
-  authorization: AuthorizationProvider;
+  /**
+   * Omitted when a same-origin backend adds credentials itself (the webmail BFF, ADR-0021); a 401 is
+   * then final instead of triggering a token refresh.
+   */
+  authorization?: AuthorizationProvider;
+  /** Extra headers on every request, for example the webmail's CSRF marker `x-requested-with`. */
+  headers?: Record<string, string>;
   fetch?: typeof fetch;
   timeoutMs?: number;
   /**
@@ -132,18 +138,23 @@ export class JmapClient {
 
   /** Sends one authenticated request; on 401 retries once with a refreshed token. */
   async authorizedFetch(url: string, init: RequestInit = {}, refreshed = false): Promise<Response> {
-    const authorization = await this.options.authorization(refreshed);
+    const provider = this.options.authorization;
+    const credentials = provider ? { authorization: await provider(refreshed) } : {};
     let response: Response;
     try {
       response = await this.fetchImpl(url, {
         ...init,
-        headers: { ...(init.headers as Record<string, string> | undefined), authorization },
+        headers: {
+          ...this.options.headers,
+          ...(init.headers as Record<string, string> | undefined),
+          ...credentials,
+        },
         signal: init.signal ?? AbortSignal.timeout(this.timeoutMs),
       });
     } catch (error) {
       throw new JmapNetworkError(error);
     }
-    if (response.status === 401 && !refreshed) return this.authorizedFetch(url, init, true);
+    if (response.status === 401 && provider && !refreshed) return this.authorizedFetch(url, init, true);
     return response;
   }
 
