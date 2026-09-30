@@ -200,6 +200,7 @@ export const METADANE_MODULOW: readonly MetadaneModulu[] = [
   },
   {
     id: "platnosci",
+    aliasy: ["plan"],
     label: "Twój plan",
     description: "Plan, subskrypcja, faktury i kody rabatowe. Płatność obsługuje Stripe.",
     icon: PlatnosciIkona,
