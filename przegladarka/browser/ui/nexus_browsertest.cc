@@ -26,6 +26,11 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "chrome/browser/extensions/chrome_test_extension_loader.h"
+#include "extensions/common/extension.h"
+#include "extensions/common/extension_urls.h"
+#include "extensions/test/extension_test_message_listener.h"
+#include "extensions/test/test_extension_dir.h"
 #include "google_apis/gaia/gaia_urls.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
@@ -197,6 +202,32 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, WelcomePageChoosesProfileKind) {
   navigation.Wait();
   EXPECT_EQ(tab->GetController().GetLastCommittedEntry()->GetURL(),
             GURL("chrome://nexus-newtab/"));
+}
+
+// Manifest V3 extensions run, and extensions keep updating from the Chrome
+// Web Store (F8: MV3 + CWS per profile).
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, RunsManifestV3ExtensionsFromWebStore) {
+  EXPECT_EQ(extension_urls::GetWebstoreUpdateUrl().host(),
+            "clients2.google.com");
+  EXPECT_EQ(extension_urls::GetWebstoreLaunchURL().host(),
+            "chrome.google.com");
+
+  extensions::TestExtensionDir dir;
+  dir.WriteManifest(R"({
+    "name": "Nexus MV3 check",
+    "version": "1",
+    "manifest_version": 3,
+    "background": {"service_worker": "worker.js"}
+  })");
+  dir.WriteFile(FILE_PATH_LITERAL("worker.js"),
+                "chrome.test.sendMessage('ready');");
+  ExtensionTestMessageListener ready("ready");
+  extensions::ChromeTestExtensionLoader loader(browser()->GetProfile());
+  scoped_refptr<const extensions::Extension> extension =
+      loader.LoadExtension(dir.UnpackedPath());
+  ASSERT_TRUE(extension);
+  EXPECT_EQ(extension->manifest_version(), 3);
+  EXPECT_TRUE(ready.WaitUntilSatisfied());
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SettingsPageShowsNexusSettings) {
