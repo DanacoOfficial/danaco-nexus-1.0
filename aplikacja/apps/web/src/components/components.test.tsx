@@ -323,10 +323,14 @@ describe('compose', () => {
       expect(onUndone).toHaveBeenCalled();
     });
     fireEvent.change(screen.getByLabelText(t.sendLater), { target: { value: '2026-10-01T09:00' } });
+    expect(composer.send).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText(t.schedule));
     await waitFor(() => {
       expect(composer.send).toHaveBeenCalledTimes(2);
     });
+    expect(composer.send.mock.calls[1]).toEqual([expect.anything(), 'i1', new Date('2026-10-01T09:00')]);
     fireEvent.change(screen.getByLabelText(t.sendLater), { target: { value: '' } });
+    expect(screen.getByText(t.send)).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'i1' } });
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Enter' });

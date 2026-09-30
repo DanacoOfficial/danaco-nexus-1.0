@@ -188,6 +188,8 @@ describe('content security policy', () => {
     expect(production).not.toContain('unsafe-eval');
     expect(production).toContain("frame-ancestors 'none'");
     expect(contentSecurityPolicy('abc', true)).toContain("'unsafe-eval'");
+    expect(production).toContain('upgrade-insecure-requests');
+    expect(contentSecurityPolicy('abc', false, false)).not.toContain('upgrade-insecure-requests');
     expect(needsPagePolicy('/inbox')).toBe(true);
     expect(needsPagePolicy('/api/render')).toBe(false);
     expect(needsPagePolicy('/jmap/session')).toBe(false);

@@ -73,6 +73,8 @@ export function ComposePanel({
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** Local date and time of a scheduled send (`datetime-local`), empty to send now. */
+  const [later, setLater] = useState('');
   const dirty = useRef(false);
 
   useEffect(() => {
@@ -104,7 +106,8 @@ export function ComposePanel({
     setFields({ ...fields, [key]: event.target.value });
   };
 
-  async function send(sendAt?: Date) {
+  async function send() {
+    const sendAt = later ? new Date(later) : undefined;
     const check = checkCompose(fields, list);
     if (!check.draft) {
       setProblem(
@@ -126,6 +129,7 @@ export function ComposePanel({
       });
     } catch {
       setProblem(t.sendFailed);
+    } finally {
       setBusy(false);
     }
   }
@@ -189,15 +193,16 @@ export function ComposePanel({
             disabled={busy}
             className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent disabled:opacity-50"
           >
-            {t.send}
+            {later ? t.schedule : t.send}
           </button>
           <label className="flex items-center gap-2">
             <span className="text-muted">{t.sendLater}</span>
             <input
               type="datetime-local"
+              value={later}
               className="rounded-lg border border-line bg-canvas px-2 py-1"
               onChange={(event) => {
-                if (event.target.value) void send(new Date(event.target.value));
+                setLater(event.target.value);
               }}
             />
           </label>

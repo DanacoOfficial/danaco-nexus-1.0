@@ -436,6 +436,25 @@ describe('JMAP proxy', () => {
     expect(seen[1]?.url).toBe('http://127.0.0.1:12080/jmap/download/a1/b1/plik.pdf?accept=application%2Fpdf');
   });
 
+  it('keeps redirects of the mail server on the webmail origin', async () => {
+    const { sessionId, base } = await proxyContext(
+      () =>
+        new Response(null, {
+          status: 307,
+          headers: { location: 'https://mail.example.com/jmap/session?x=1' },
+        }),
+    );
+    const response = await proxyJmap(new Request(`${PUBLIC}/.well-known/jmap`), { ...base, sessionId });
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe(`${PUBLIC}/jmap/session?x=1`);
+  });
+
+  it('reports a token refused by the mail server without asking to sign in again', async () => {
+    const { sessionId, base } = await proxyContext(() => new Response(null, { status: 401 }));
+    const response = await proxyJmap(new Request(`${PUBLIC}/jmap/session`), { ...base, sessionId });
+    expect(response.status).toBe(502);
+  });
+
   it('refuses other paths, cross-site writes and missing or expired sessions', async () => {
     const { base, sessionId } = await proxyContext(() => new Response(null, { status: 200 }));
     expect((await proxyJmap(new Request(`${PUBLIC}/api/principal`), { ...base, sessionId })).status).toBe(

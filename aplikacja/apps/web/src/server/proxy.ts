@@ -82,10 +82,21 @@ export async function proxyJmap(request: Request, context: ProxyContext): Promis
       signal: request.signal,
     },
   );
+  // The session is valid and its token fresh: a 401 of the mail server means it refused the token
+  // (configuration), not that the user must sign in again — answering 401 would loop the sign-in.
+  if (upstream.status === 401)
+    return problem(502, 'about:blank', 'The mail server refused the session token');
   const responseHeaders = new Headers({ 'x-content-type-options': 'nosniff' });
   for (const name of RESPONSE_HEADERS) {
     const value = upstream.headers.get(name);
     if (value !== null) responseHeaders.set(name, value);
+  }
+  // Redirects of the mail server (`/.well-known/jmap` → `/jmap/session`) point at its own
+  // origin and scheme; the browser must stay on the webmail.
+  const location = responseHeaders.get('location');
+  if (location !== null) {
+    const target = new URL(location, context.jmapUrl);
+    responseHeaders.set('location', `${context.publicOrigin}${target.pathname}${target.search}`);
   }
   return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
 }
