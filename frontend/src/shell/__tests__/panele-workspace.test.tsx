@@ -9,11 +9,16 @@ import type { Route } from "../route";
 // Rejestr z dwoma modułami próbnymi: prawdziwy ładuje wszystkie strony modułów, a tu liczy się powłoka.
 vi.mock("../../modules/registry", async () => {
   const { useOtwieraniePaneli } = await import("../panele/kontekstPaneli");
+  const { useState } = await import("react");
   const Sonda = () => {
     const okno = useOtwieraniePaneli();
+    const [klikniecia, ustawKlikniecia] = useState(0);
     return (
       <div>
         <h2>Sonda modułu</h2>
+        <button type="button" onClick={() => ustawKlikniecia((n) => n + 1)}>
+          sonda-stan {klikniecia}
+        </button>
         <button type="button" onClick={() => okno?.otworzObok({ rodzaj: "terminal" })}>
           sonda-obok-terminal
         </button>
@@ -340,6 +345,18 @@ describe("okno robocze – kontrakt dostawcy paneli", () => {
     await waitFor(() => expect(panele().length).toBe(2));
     expect(zapisanyUklad().panele).toEqual([{ rodzaj: "modul", modul: "sonda" }, { rodzaj: "terminal" }]);
     expect(zapisanyUklad().aktywny).toBe(1);
+  });
+
+  it("podział okna i zamknięcie drugiego panelu nie odmontowują modułu w panelu, który zostaje", async () => {
+    otworz(modul("sonda"));
+    fireEvent.click(await screen.findByRole("button", { name: "sonda-stan 0" }));
+    fireEvent.click(screen.getByRole("button", { name: "sonda-obok-terminal" }));
+    await waitFor(() => expect(panele().length).toBe(2));
+    expect(screen.getByRole("button", { name: "sonda-stan 1" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Menu panelu prawego" }));
+    fireEvent.click(within(prawy()).getByRole("button", { name: /Zamknij panel/ }));
+    await waitFor(() => expect(panele().length).toBe(1));
+    expect(screen.getByRole("button", { name: "sonda-stan 1" })).toBeTruthy();
   });
 
   it("otworzTutaj: zawartość panelu aktywnego jest podmieniana", async () => {

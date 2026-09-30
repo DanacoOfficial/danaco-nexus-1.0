@@ -221,6 +221,14 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   const celTresci = useCallback((): IndeksPanelu => indeksTresci(ukladRef.current), []);
   const glownaTresc = uklad.panele[indeksTresci(uklad)];
   const activeId = glownaTresc?.rodzaj === "modul" ? glownaTresc.modul : "chat";
+  // Klucz przejścia widoku zmienia się tylko przy zmianie widoku w jednym panelu. Podział okna
+  // i powrót do jednego panelu nie odmontowują panelu, który zostaje (stan modułu, pole wiadomości).
+  const kluczWidoku = useRef({ licznik: 0, id: activeId, dwa });
+  const poprzedniWidok = kluczWidoku.current;
+  if (poprzedniWidok.id !== activeId || poprzedniWidok.dwa !== dwa) {
+    const zmianaWJednym = !dwa && !poprzedniWidok.dwa;
+    kluczWidoku.current = { licznik: poprzedniWidok.licznik + (zmianaWJednym ? 1 : 0), id: activeId, dwa };
+  }
   const idAktywnejRozmowy = czyRozmowa(glownaTresc) ? glownaTresc.id : null;
   const otwarteRozmowy = uklad.panele.flatMap((z) => (czyRozmowa(z) && z.id ? [z.id] : []));
   const pokazSidebar = uklad.panele.some(czyRozmowa);
@@ -677,10 +685,10 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         />
         <ObszarOgloszen />
         {/* Przejście między modułami: ujęcie bierze sam podmieniany obszar, więc pasek modułów
-          zostaje nieruchomy. Dwa panele mają stały klucz, żeby zmiana zawartości jednego nie
-          odmontowywała drugiego. */}
+          zostaje nieruchomy. Klucz nie zmienia się przy podziale okna ani przy zmianie zawartości
+          jednego z dwóch paneli, więc drugi panel nie jest odmontowywany. */}
         <PrzejscieWidoku
-          klucz={dwa ? "okno" : activeId}
+          klucz={`widok-${kluczWidoku.current.licznik}`}
           id="tresc-aplikacji"
           tabIndex={-1}
           className="flex min-h-0 min-w-0 flex-1"
