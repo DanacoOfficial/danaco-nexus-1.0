@@ -8,20 +8,32 @@ a nie osobnym światem.
 
 from __future__ import annotations
 
+import asyncio
+import tempfile
 import uuid
+import zipfile
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, or_, select, update
+from starlette.background import BackgroundTask
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import file_payload
-from nexus.api.files import zajete_miejsce
+from nexus.api.files import (
+    ZIP_MAX_BAJTOW,
+    ZIP_MAX_POZYCJI,
+    _content_disposition,
+    nazwa_w_archiwum,
+    zajete_miejsce,
+)
 from nexus.db import Database, StoredFile, utcnow
 from nexus.models.pliki import RODZAJE, KatalogPlikow
 from nexus.platnosci.uprawnienia import limity_uzytkownika, opis_przestrzeni
-from nexus.storage import FileStorage
+from nexus.storage import FileStorage, safe_filename
 
 router = APIRouter(prefix="/api/pliki", tags=["pliki"], dependencies=[Depends(require_session)])
 
@@ -59,6 +71,12 @@ class PrzypiszBody(BaseModel):
 
     pliki: list[uuid.UUID] = Field(min_length=1, max_length=500)
     katalog_id: uuid.UUID | None = None
+
+
+class IdentyfikatoryBody(BaseModel):
+    """Zaznaczone pliki: pobranie ZIP i usunięcie zbiorcze."""
+
+    ids: list[uuid.UUID] = Field(min_length=1, max_length=ZIP_MAX_POZYCJI)
 
 
 class TytulBody(BaseModel):
@@ -329,3 +347,85 @@ async def usun_plik(
         storage.delete(rekord)
         await session.delete(rekord)
     return {"ok": True}
+
+
+def _zapisz_zip(sciezka: Path, pozycje: list[tuple[Path, str]]) -> None:
+    with zipfile.ZipFile(sciezka, "w", zipfile.ZIP_DEFLATED) as archiwum:
+        for zrodlo, nazwa in pozycje:
+            archiwum.write(zrodlo, nazwa)
+
+
+@router.post("/zip")
+async def pobierz_zip(
+    payload: IdentyfikatoryBody, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> FileResponse:
+    """Archiwum ZIP z zaznaczonych plików konta.
+
+    Cudze i nieistniejące identyfikatory są pomijane jak nieistniejące (bez wskazania, które
+    z nich do kogoś należą); gdy nie zostaje żaden plik – 404. Nazwy w archiwum nie kolidują
+    (``a.txt``, ``a (2).txt``), a suma rozmiarów jest ograniczona.
+    """
+    database = _database(request)
+    storage: FileStorage = request.app.state.storage
+    identyfikatory = list(dict.fromkeys(payload.ids))
+    async with database.session() as session:
+        rekordy = (
+            await session.scalars(
+                select(StoredFile).where(StoredFile.id.in_(identyfikatory), StoredFile.owner_id == owner)
+            )
+        ).all()
+    kolejnosc = {identyfikator: numer for numer, identyfikator in enumerate(identyfikatory)}
+    rekordy = sorted(rekordy, key=lambda rekord: kolejnosc[rekord.id])
+    dostepne = [rekord for rekord in rekordy if storage.path_of(rekord).is_file()]
+    if not dostepne:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono zaznaczonych plików.")
+    if sum(rekord.size for rekord in dostepne) > ZIP_MAX_BAJTOW:
+        najwiecej = opis_przestrzeni(ZIP_MAX_BAJTOW // (1024 * 1024))
+        raise HTTPException(
+            status.HTTP_413_CONTENT_TOO_LARGE,
+            f"Zaznaczone pliki są za duże na jedno archiwum (najwyżej {najwiecej}). "
+            "Pobierz je w mniejszych partiach.",
+        )
+    uzyte: set[str] = set()
+    pozycje = [
+        (storage.path_of(rekord), nazwa_w_archiwum(safe_filename(rekord.name), uzyte)) for rekord in dostepne
+    ]
+    katalog = request.app.state.settings.cache_dir / "zip"
+    katalog.mkdir(parents=True, exist_ok=True)
+    uchwyt = tempfile.NamedTemporaryFile(dir=katalog, suffix=".zip", delete=False)  # noqa: SIM115
+    uchwyt.close()
+    tymczasowy = Path(uchwyt.name)
+    try:
+        await asyncio.to_thread(_zapisz_zip, tymczasowy, pozycje)
+    except BaseException:
+        tymczasowy.unlink(missing_ok=True)
+        raise
+    return FileResponse(
+        tymczasowy,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": _content_disposition("Pliki Nexus.zip", False),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+        background=BackgroundTask(tymczasowy.unlink, missing_ok=True),
+    )
+
+
+@router.post("/usun")
+async def usun_pliki(
+    payload: IdentyfikatoryBody, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Usuwa zaznaczone pliki konta wraz z zawartością na dysku (cudze i brakujące pomija)."""
+    database = _database(request)
+    storage: FileStorage = request.app.state.storage
+    async with database.session() as session:
+        rekordy = (
+            await session.scalars(
+                select(StoredFile).where(StoredFile.id.in_(set(payload.ids)), StoredFile.owner_id == owner)
+            )
+        ).all()
+        for rekord in rekordy:
+            storage.delete(rekord)
+            await session.delete(rekord)
+    return {"ok": True, "usuniete": len(rekordy)}
