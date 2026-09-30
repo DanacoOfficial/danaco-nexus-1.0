@@ -457,6 +457,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         async def spa(path: str, request: Request) -> Response:
             # „/index.html” to ta sama strona co „/” — jeden adres w indeksie (301, nie 200).
             if path == "index.html":
+                # Service worker pobiera powłokę do wstępnego bufora zwykłym fetch, nie nawigacją:
+                # dostaje surowy index.html, bo przekierowanie dałoby mu prerender strony produktu.
+                tryb = request.headers.get("sec-fetch-mode")
+                if "__WB_REVISION__" in request.query_params or (tryb and tryb != "navigate"):
+                    powloka = plik_z_warunkiem(static / "index.html", "no-cache", request)
+                    powloka.headers["X-Robots-Tag"] = "noindex"
+                    return bez_tresci(powloka, request)
                 zapytanie = request.url.query
                 cel = f"/?{zapytanie}" if zapytanie else "/"
                 return bez_tresci(RedirectResponse(cel, status_code=301), request)
