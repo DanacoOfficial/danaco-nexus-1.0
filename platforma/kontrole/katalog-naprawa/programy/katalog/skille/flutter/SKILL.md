@@ -5,7 +5,7 @@ description: Flutter 3.47 (Dart 3.13) — buduje aplikacje mobilne (Android) i w
 
 # flutter — aplikacje mobilne i web z jednego kodu Dart
 
-> **Aktualizacja 30.09.2026.** Plik blokady SDK `/danaco/programy/kod/flutter/bin/cache/lockfile` jest zapisywalny dla każdego konta (tryb 0666), więc `flutter --version` działa także dla procesów bez grupy `programy-zapis`. Opis błędu blokady niżej jest historyczny.
+> **Aktualizacja 30.09.2026.** Plik blokady SDK `/danaco/programy/kod/flutter/bin/cache/lockfile` jest zapisywalny dla każdego konta (prawa o+rw), więc `flutter --version` działa także dla procesów bez grupy `programy-zapis`. Opis błędu blokady niżej jest historyczny.
 
 ## 1. Do czego służy, mocne strony, kiedy NIE używać
 
