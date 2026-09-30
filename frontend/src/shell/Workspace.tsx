@@ -27,7 +27,7 @@ import { EkranWylogowania } from "./EkranWylogowania";
 import { PanelIcon } from "./icons";
 import { BottomBar, NavRail, navEntries } from "./ModuleNav";
 import { Paleta } from "./Paleta";
-import { DostawcaPaneli, type OtwieraniePaneli } from "./panele/kontekstPaneli";
+import { DostawcaPaneli, type OtwieraniePaneli, type ZalacznikDoRozmowy } from "./panele/kontekstPaneli";
 import {
   reduktorUkladu,
   tazSamaZawartosc,
@@ -35,10 +35,12 @@ import {
   type IndeksPanelu,
   type UkladPaneli as StanUkladu,
   type ZawartoscPanelu,
+  type ZrodloPliku,
 } from "./panele/model";
 import { UkladPaneli, useInfoPanelu } from "./panele/UkladPaneli";
 import { odczytajUklad, useSkrotyPaneli, useUkladPaneli } from "./panele/useUkladPaneli";
 import type { RenderyZawartosci } from "./panele/ZawartoscPaneluWidok";
+import { wgrajZalacznik } from "./zalacznikDoRozmowy";
 import { adresZUkladu, indeksGlownegoPanelu, routePath, SCIEZKA, ukladZTrasy, type Route } from "./route";
 import { startApi } from "./startApi";
 import { TasksButton, TasksPanel, powiadomienieOZadaniu, useActiveTasks } from "./TasksPanel";
@@ -340,7 +342,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   );
 
   const dolaczDoRozmowy = useCallback(
-    (tekst: string) => {
+    (tekst: string, _zrodlo?: ZrodloPliku, zalacznik?: ZalacznikDoRozmowy) => {
       const u = ukladRef.current;
       let indeks: IndeksPanelu;
       if (czyRozmowa(u.panele[u.aktywny])) indeks = u.aktywny;
@@ -351,8 +353,17 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         indeks = ukladRef.current.aktywny;
       }
       zlec(indeks, (uchwyt) => uchwyt.dolacz(tekst));
+      if (!zalacznik) return;
+      // Obraz (zrzut podglądu, wycinek elementu) idzie do rozmowy jako plik; błąd wgrania nie gubi tekstu.
+      void wgrajZalacznik(zalacznik).then(
+        (plik) => zlec(indeks, (uchwyt) => uchwyt.dodajZPlikow([plik])),
+        (blad: unknown) =>
+          pokazBlad(
+            `Nie udało się dołączyć obrazu do rozmowy${blad instanceof Error && blad.message ? ` (${blad.message})` : ""}. Opis trafił do pola wiadomości.`,
+          ),
+      );
     },
-    [otworzObok, zlec],
+    [otworzObok, zlec, pokazBlad],
   );
 
   // Pliki z modułu Pliki („Użyj w rozmowie”): trafiają do pola wiadomości rozmowy tak jak tekst
