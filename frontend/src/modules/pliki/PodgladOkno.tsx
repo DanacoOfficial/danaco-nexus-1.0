@@ -85,7 +85,7 @@ export function PodgladOkno({ plik, wersja, naZamknij, naZapisObrazu, naNowyPlik
           <>
             {czyObrazEdytowalny(plik.mime) && (
               <div className="flex justify-end border-b border-line px-3 py-2">
-                <Button variant="secondary" size="sm" onClick={() => setEdytor(true)}>
+                <Button variant="secondary" size="sm" className="pointer-coarse:min-h-11" onClick={() => setEdytor(true)}>
                   Edytuj obraz
                 </Button>
               </div>

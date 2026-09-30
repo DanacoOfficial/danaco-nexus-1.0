@@ -52,7 +52,7 @@ export function PasekPrzestrzeni({ przestrzen }: { przestrzen: Przestrzen }) {
 
 function menuKatalogu(katalog: Katalog, p: Pick<KatalogiPanelProps, "naZmianeNazwy" | "naUsuniecie">): MenuEntry[] {
   return [
-    { id: "nazwa", label: "Zmień nazwę", shortcut: ["F2"], onSelect: () => p.naZmianeNazwy(katalog) },
+    { id: "nazwa", label: "Zmień nazwę", onSelect: () => p.naZmianeNazwy(katalog) },
     { id: "usun", label: "Usuń katalog", destructive: true, onSelect: () => p.naUsuniecie(katalog) },
   ];
 }

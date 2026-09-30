@@ -282,7 +282,7 @@ export function PlikiPage(_props: Partial<ModulePageProps> = {}) {
     });
     // Powłoka przejmuje zdarzenie (preventDefault), gdy ma panel rozmowy do dołączenia plików.
     if (window.dispatchEvent(zdarzenie)) {
-      setBlad("Dołączanie plików do rozmowy nie jest jeszcze dostępne w tym oknie. Przeciągnij plik do panelu rozmowy.");
+      setBlad("Dołączanie plików do rozmowy nie jest jeszcze dostępne w tym oknie. Pobierz plik i dodaj go w polu wiadomości.");
     }
   };
 
