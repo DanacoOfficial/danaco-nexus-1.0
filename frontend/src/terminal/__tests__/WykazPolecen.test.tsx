@@ -95,4 +95,12 @@ describe("lista poleceń", () => {
     fireEvent.click(screen.getByRole("option", { name: /^ls/ }));
     expect(naWybor).toHaveBeenCalledTimes(1);
   });
+
+  it("polecenia wbudowane w powłokę (cd, history) są aktywne mimo braku na liście programów", () => {
+    const naWybor = otworz(vi.fn(), new Set(["ls"]));
+    expect(screen.getByRole("option", { name: /^cd/ }).getAttribute("aria-disabled")).toBeNull();
+    expect(screen.getByRole("option", { name: /^history/ }).getAttribute("aria-disabled")).toBeNull();
+    fireEvent.click(screen.getByRole("option", { name: /^cd/ }));
+    expect(naWybor).toHaveBeenCalledTimes(1);
+  });
 });

@@ -10,7 +10,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { createPortal } from "react-dom";
 import { ChevronDownIcon, SearchIcon } from "../ui/Icons";
 import { cx } from "../ui/types";
-import { KATEGORIE, POLECENIA, programPolecenia, type Polecenie } from "./polecenia";
+import { KATEGORIE, POLECENIA, polecenieDostepne, type Polecenie } from "./polecenia";
 
 export interface WykazPolecenProps {
   /** Wywoływane po wyborze; komponent nadrzędny wstawia tekst do wiersza i oddaje fokus terminalowi. */
@@ -112,7 +112,7 @@ export function WykazPolecen({ naWybor, dostepne = null, className }: WykazPolec
   };
 
   const wybierz = (polecenie: Polecenie) => {
-    if (dostepne && !dostepne.has(programPolecenia(polecenie))) return;
+    if (!polecenieDostepne(polecenie, dostepne)) return;
     zamknij(false);
     naWybor(polecenie);
   };
@@ -123,7 +123,7 @@ export function WykazPolecen({ naWybor, dostepne = null, className }: WykazPolec
       pozycje()[0]?.focus();
     } else if (zdarzenie.key === "Enter") {
       zdarzenie.preventDefault();
-      const pierwsze = widoczne.find((polecenie) => !dostepne || dostepne.has(programPolecenia(polecenie)));
+      const pierwsze = widoczne.find((polecenie) => polecenieDostepne(polecenie, dostepne));
       if (pierwsze) wybierz(pierwsze);
     }
   };
@@ -206,7 +206,7 @@ export function WykazPolecen({ naWybor, dostepne = null, className }: WykazPolec
                   {grupa.nazwa}
                 </p>
                 {grupa.polecenia.map((polecenie) => {
-                  const niedostepne = Boolean(dostepne) && !dostepne!.has(programPolecenia(polecenie));
+                  const niedostepne = !polecenieDostepne(polecenie, dostepne);
                   return (
                     <div
                       key={polecenie.polecenie}

@@ -85,6 +85,16 @@ export const POLECENIA: readonly Polecenie[] = [
   { polecenie: "npm test", opis: "Uruchamia testy zdefiniowane w projekcie i pokazuje ich wynik.", przyklad: "npm test", kategoria: "programy" },
 ];
 
+/** Polecenia wbudowane w powłokę: nie są plikami na `PATH`, więc nie ma ich w liście programów z serwera. */
+export const WBUDOWANE_POWLOKI: ReadonlySet<string> = new Set(["cd", "history"]);
+
+/** Czy polecenie da się uruchomić: wbudowane w powłokę albo program z listy piaskownicy (brak listy – wszystkie). */
+export function polecenieDostepne(polecenie: Polecenie, dostepne: ReadonlySet<string> | null | undefined): boolean {
+  if (!dostepne) return true;
+  const program = programPolecenia(polecenie);
+  return WBUDOWANE_POWLOKI.has(program) || dostepne.has(program);
+}
+
 /** Nazwa programu do porównania z listą z `GET /api/terminal/polecenia` (pierwsze słowo). */
 export function programPolecenia(polecenie: Polecenie): string {
   return polecenie.polecenie.split(" ")[0] ?? polecenie.polecenie;
