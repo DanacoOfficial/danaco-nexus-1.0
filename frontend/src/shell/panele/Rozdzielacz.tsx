@@ -9,6 +9,9 @@ import { useRef, type KeyboardEvent, type PointerEvent, type RefObject } from "r
 
 export const KROK_PROPORCJI = 0.05;
 
+// Pole chwytu ma 24 px szerokości i nachodzi na sąsiednie panele po 12 px z każdej strony (ujemne
+// marginesy), więc w układzie nie zajmuje miejsca: panele dostają dokładnie swoją proporcję.
+
 interface Props {
   /** Udział lewego panelu, 0..1. */
   proporcja: number;
@@ -24,12 +27,20 @@ const procent = (v: number) => Math.round(v * 100);
 
 export function Rozdzielacz({ proporcja, min, max, kontener, naZmiane }: Props) {
   const przeciaga = useRef(false);
+  // Klawisze naciśnięte szybciej niż odświeżenie widoku (powtarzanie klawisza) liczą krok od ostatnio
+  // ustawionej wartości, a nie od tej z poprzedniego rysowania.
+  const biezaca = useRef(proporcja);
+  biezaca.current = proporcja;
 
-  const ustaw = (v: number) => naZmiane(Math.min(max, Math.max(min, v)));
+  const ustaw = (v: number) => {
+    const wartosc = Math.min(max, Math.max(min, v));
+    biezaca.current = wartosc;
+    naZmiane(wartosc);
+  };
 
   const naKlawisz = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowLeft" || e.key === "ArrowUp") ustaw(proporcja - KROK_PROPORCJI);
-    else if (e.key === "ArrowRight" || e.key === "ArrowDown") ustaw(proporcja + KROK_PROPORCJI);
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") ustaw(biezaca.current - KROK_PROPORCJI);
+    else if (e.key === "ArrowRight" || e.key === "ArrowDown") ustaw(biezaca.current + KROK_PROPORCJI);
     else if (e.key === "Home") ustaw(min);
     else if (e.key === "End") ustaw(max);
     else return;
@@ -79,7 +90,7 @@ export function Rozdzielacz({ proporcja, min, max, kontener, naZmiane }: Props) 
       onPointerMove={naPrzesuniecie}
       onPointerUp={zakoncz}
       onPointerCancel={zakoncz}
-      className="group relative z-10 -mx-2 flex w-6 flex-none cursor-col-resize touch-none select-none justify-center"
+      className="group relative z-10 -mx-3 flex w-6 flex-none cursor-col-resize touch-none select-none justify-center"
     >
       <span
         aria-hidden="true"

@@ -36,11 +36,13 @@ const DWA: UkladPaneli = { panele: [ROZMOWA, MODUL], proporcja: 0.5, aktywny: 0 
 afterEach(cleanup);
 
 describe("Rozdzielacz", () => {
+  const kontener = { current: { getBoundingClientRect: () => ({ left: 100, width: 1000 }) } as unknown as HTMLElement };
   function renderuj(proporcja = 0.5) {
     const naZmiane = vi.fn();
-    const kontener = { current: { getBoundingClientRect: () => ({ left: 100, width: 1000 }) } as unknown as HTMLElement };
-    render(<Rozdzielacz proporcja={proporcja} min={0.3} max={0.7} kontener={kontener} naZmiane={naZmiane} />);
-    return { naZmiane, sep: screen.getByRole("separator") };
+    const wynik = render(<Rozdzielacz proporcja={proporcja} min={0.3} max={0.7} kontener={kontener} naZmiane={naZmiane} />);
+    const przerysuj = (nowa: number) =>
+      wynik.rerender(<Rozdzielacz proporcja={nowa} min={0.3} max={0.7} kontener={kontener} naZmiane={naZmiane} />);
+    return { naZmiane, sep: screen.getByRole("separator"), przerysuj };
   }
 
   it("ma atrybuty separatora pionowego z wartością i granicami", () => {
@@ -53,15 +55,26 @@ describe("Rozdzielacz", () => {
   });
 
   it("strzałki zmieniają o 5 punktów, Home i End dają skrajne położenia", () => {
-    const { naZmiane, sep } = renderuj(0.5);
+    const { naZmiane, sep, przerysuj } = renderuj(0.5);
     fireEvent.keyDown(sep, { key: "ArrowRight" });
     expect(naZmiane).toHaveBeenLastCalledWith(0.55);
+    przerysuj(0.55);
+    fireEvent.keyDown(sep, { key: "ArrowLeft" });
+    przerysuj(0.5);
     fireEvent.keyDown(sep, { key: "ArrowLeft" });
     expect(naZmiane).toHaveBeenLastCalledWith(0.45);
     fireEvent.keyDown(sep, { key: "Home" });
     expect(naZmiane).toHaveBeenLastCalledWith(0.3);
     fireEvent.keyDown(sep, { key: "End" });
     expect(naZmiane).toHaveBeenLastCalledWith(0.7);
+  });
+
+  it("szybkie powtarzanie klawisza liczy kroki od ostatniej wartości, nie od poprzedniego rysowania", () => {
+    const { naZmiane, sep } = renderuj(0.5);
+    fireEvent.keyDown(sep, { key: "ArrowRight" });
+    fireEvent.keyDown(sep, { key: "ArrowRight" });
+    fireEvent.keyDown(sep, { key: "ArrowRight" });
+    expect(naZmiane.mock.calls.map(([v]) => Math.round(v * 100))).toEqual([55, 60, 65]);
   });
 
   it("nie przekracza granic klawiaturą", () => {

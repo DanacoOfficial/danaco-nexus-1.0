@@ -4,7 +4,7 @@
 // a wartość mogła zostać zapisana starszą wersją albo ręcznie. Każdy dostęp jest więc
 // w try/catch, a odczyt przechodzi walidację; przy niepowodzeniu obowiązuje układ domyślny.
 
-import { useCallback, useEffect, useMemo, useReducer } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import {
   reduktorUkladu,
   ukladDomyslny,
@@ -77,4 +77,33 @@ export function useUkladPaneli(domyslna: ZawartoscPanelu, poczatkowy?: UkladPane
     () => ({ uklad, dispatch, otworzObok, zamknij, zamien, ustawProporcje, przeniesFokus, podmienZawartosc, przypnij }),
     [uklad, otworzObok, zamknij, zamien, ustawProporcje, przeniesFokus, podmienZawartosc, przypnij],
   );
+}
+
+interface SkrotyPaneli {
+  /** Ctrl+\ (na macOS ⌘+\): podział okna. */
+  podziel: () => void;
+  /** Ctrl+Alt+← / Ctrl+Alt+→: fokus na panelu po lewej albo po prawej. */
+  fokus: (kierunek: "lewo" | "prawo") => void;
+}
+
+/** Skróty okna z panelami; pokazywane w interfejsie są dokładnie te, które tu obsługuje kod. */
+export function useSkrotyPaneli({ podziel, fokus }: SkrotyPaneli): void {
+  const uchwyt = useRef({ podziel, fokus });
+  uchwyt.current = { podziel, fokus };
+  useEffect(() => {
+    const naKlawisz = (zdarzenie: KeyboardEvent) => {
+      if (zdarzenie.defaultPrevented) return;
+      const dowodzenie = zdarzenie.ctrlKey || zdarzenie.metaKey;
+      if (!dowodzenie) return;
+      if (zdarzenie.key === "\\" && !zdarzenie.altKey && !zdarzenie.shiftKey) {
+        zdarzenie.preventDefault();
+        uchwyt.current.podziel();
+      } else if (zdarzenie.altKey && (zdarzenie.key === "ArrowLeft" || zdarzenie.key === "ArrowRight")) {
+        zdarzenie.preventDefault();
+        uchwyt.current.fokus(zdarzenie.key === "ArrowLeft" ? "lewo" : "prawo");
+      }
+    };
+    window.addEventListener("keydown", naKlawisz);
+    return () => window.removeEventListener("keydown", naKlawisz);
+  }, []);
 }
