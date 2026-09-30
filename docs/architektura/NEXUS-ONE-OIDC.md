@@ -1,0 +1,57 @@
+# Dostawca OIDC dla Nexus One (etap E1, rdzeń)
+
+Stan: gałąź `nexus-one/e1-oidc`, 30.09.2026. Kontrakt po stronie Nexus One:
+`/danaco/nexus-one1/docs/architecture/integracja-nexus.md` (rozdz. 2), decyzja ADR-0042 tamtego repozytorium.
+
+## Punkty
+
+| Ścieżka | Metoda | Opis |
+|---|---|---|
+| `/.well-known/openid-configuration` | GET | odkrywanie; `issuer` = `NEXUS_OIDC_WYSTAWCA` albo `NEXUS_PUBLIC_URL` |
+| `/.well-known/jwks.json` | GET | klucze publiczne ES256 z `kid` (aktywny i poprzedni przez dobę po rotacji) |
+| `/oauth/authorize` | GET | `response_type=code`, PKCE S256, `state`, `nonce` obowiązkowe; opcjonalnie `device_id`, `device_name`, `prompt=none` |
+| `/oauth/token` | POST (formularz) | `authorization_code` i `refresh_token`; opcjonalnie `resource` (RFC 8707) i `scope` (zawężenie) |
+| `/oauth/userinfo` | GET, POST | Bearer z zakresem `openid` |
+| `/oauth/revoke` | POST | RFC 7009; refresh albo access token, unieważnia rodzinę |
+| `/oauth/end-session` | GET, POST | `id_token_hint`, `post_logout_redirect_uri`, `state` |
+| `/oauth/nexus-one/callback`, `/oauth/nexus-one/android` | GET | strony „Zalogowano” (zapas, gdy aplikacja nie przechwyci nawigacji) |
+
+Klienci publiczni: `nexus-one-desktop` → `<wystawca>/oauth/nexus-one/callback`, `nexus-one-android` →
+`<wystawca>/oauth/nexus-one/android`; adres musi się zgadzać dokładnie. Bez sesji Nexusa authorize
+przekierowuje na `/zaloguj?next=…` i po zalogowaniu wraca; klienci pierwszej strony nie mają ekranu zgody.
+
+## Tokeny
+
+- Access token: JWT ES256, `typ: at+jwt`, 15 min; `sub` (UUID konta), `client_id`, `scope`, `sid` (rodzina), `jti`.
+- `aud`: `nexus-api` (zakresy `nexus.assistant`, `nexus.cloud`, `nexus.browser_policy`) i `nexus-one-sync`
+  (`nexus.sync`). Bez `resource` token ma wszystkich odbiorców wynikających z zakresów; z `resource` —
+  jednego, a `scope` zawężony do jego zakresów.
+- ID token: ES256, 15 min, `aud` = `client_id`, `nonce`, `auth_time`, `sid` i oświadczenia konta.
+- Refresh token: tylko z `offline_access`; 30 dni przesuwne, rotacja przy każdym użyciu, ponowne użycie
+  zużytego tokenu unieważnia całą rodzinę. Kod autoryzacji: 60 s, jednorazowy; ponowne użycie unieważnia
+  rodzinę wydaną z tego kodu.
+- Oświadczenia: `sub`, `email`, `email_verified` (zakres `email`), `name`, `locale` (zakres `profile`),
+  `nexus_plan`, `nexus_active` (zawsze). `nexus_active=true` wyłącznie przy opłaconym planie `osobisty`, `pro`,
+  `zespol` albo `bez_limitu` (status `aktywna` lub `zalegla`, także członek opłaconej grupy); okres próbny,
+  konto próbne (gość) i brak planu — `false` i `nexus_plan=null`.
+
+## Urządzenia i cofanie
+
+Każda wymiana kodu zakłada urządzenie (albo wznawia je po `device_id`, kończąc poprzednie logowanie) i rodzinę
+tokenów. Urządzenia są na liście `GET /api/urzadzenia` jako `kind: "nexus-one"`; `DELETE /api/urzadzenia/{id}`
+unieważnia rodzinę od razu. Serwer Sync (tylko JWKS) przestaje przyjmować token po wygaśnięciu access
+tokenu (≤ 15 min); API Nexusa (`nexus.oidc.tokeny.wymagaj_tokenu`) sprawdza rodzinę przy każdym żądaniu.
+Zmiana hasła i usunięcie konta kończą wszystkie rodziny konta.
+
+## Klucze
+
+Pliki `<kid>.pem` (PKCS#8, 0600) w `NEXUS_OIDC_KLUCZE_DIR`, domyślnie `<etap>/konfiguracja/oidc-klucze` (0700).
+Pierwszy klucz zakłada pierwsze użycie. Rotacja: `nexus-cli oidc-klucze rotuj`; stan: `pokaz`; usunięcie
+kluczy po retencji: `sprzataj`.
+
+## Dla etapu zasobów
+
+`Depends(wymagaj_tokenu("nexus.assistant"))` zwraca `TokenDostepu` (`owner_id`, `zakresy`, `rodzina_id`).
+`nexus.oidc.roszczenia.plan_i_aktywnosc(database, owner)` daje plan i aktywność dla `/api/nexus-one/uprawnienia`.
+`nexus.api.auth.device_session` odrzuca dziś każdy Bearer spoza `nxd_…` — przed przyjęciem JWT w
+`/api/conversations` i `/api/runs` trzeba go przepuszczać (`nexus.oidc.tokeny.token_z_naglowka`).
