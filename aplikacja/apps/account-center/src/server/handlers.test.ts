@@ -1,6 +1,6 @@
 import { type KeyValue, OidcClient, SESSION_COOKIE, SessionStore } from '@nexus-mail/bff';
 import { afterEach, describe, expect, it } from 'vitest';
-import { aliases, availability, create, groupRoute, mailboxes, me } from './handlers';
+import { aliases, availability, create, domainRoute, groupRoute, mailboxes, me } from './handlers';
 import type { Counters } from './rate-limit';
 import { runtime, useRuntime } from './runtime';
 
@@ -195,6 +195,51 @@ describe('Account Center routes', () => {
         .status,
     ).toBe(403);
     expect((await mailboxes(new Request(`${PUBLIC}/api/mailboxes`))).status).toBe(401);
+  });
+
+  it('passes domain actions to the control plane and offers verified own domains', async () => {
+    const seen: string[] = [];
+    const { cookie } = await install((url, init) => {
+      seen.push(`${init?.method ?? 'GET'} ${url}`);
+      if (init?.method === 'DELETE') return new Response(null, { status: 204 });
+      if (url.endsWith('/v1/me/domains') && !init?.method)
+        return Response.json([
+          { name: 'firma.example', verified: true },
+          { name: 'nowa.example', verified: false },
+        ]);
+      return Response.json(url.endsWith('/v1/me/mailboxes') ? [] : { ok: true });
+    });
+    const call = (method: string, path = '', body?: unknown, name?: string, verify = false) =>
+      domainRoute(
+        new Request(`${PUBLIC}/api/domains${path}`, {
+          method,
+          headers: { cookie, origin: PUBLIC, 'x-requested-with': 'nexus' },
+          ...(body === undefined ? {} : { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+        }),
+        name,
+        verify,
+      );
+    await call('GET');
+    await call('POST', '', { name: 'firma.example' });
+    await call('GET', '/firma.example', undefined, 'firma.example');
+    await call('POST', '/firma.example/verify', undefined, 'firma.example', true);
+    expect(await (await call('DELETE', '/firma.example', undefined, 'firma.example')).json()).toEqual({
+      deleted: 'firma.example',
+    });
+    expect(seen).toEqual([
+      'GET http://cp/v1/me/domains',
+      'POST http://cp/v1/me/domains',
+      'GET http://cp/v1/me/domains/firma.example/dns',
+      'POST http://cp/v1/me/domains/firma.example/verify',
+      'DELETE http://cp/v1/me/domains/firma.example',
+    ]);
+    expect((await call('POST', '', '{')).status).toBe(400);
+    const overview = await mailboxes(new Request(`${PUBLIC}/api/mailboxes`, { headers: { cookie } }));
+    expect(await overview.json()).toMatchObject({ domains: ['example.com', 'firma.example'] });
+    const forged = await domainRoute(
+      new Request(`${PUBLIC}/api/domains`, { method: 'POST', headers: { cookie, origin: 'https://evil' } }),
+    );
+    expect(forged.status).toBe(403);
   });
 
   it('passes group actions to the control plane', async () => {
