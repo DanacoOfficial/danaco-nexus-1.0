@@ -44,3 +44,10 @@ Raport HTML: `nexus-mail/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/
 
 Użytkownik dołącza plik w redaktorze (upload JMAP przez BFF), wysyła wiadomość do siebie i widzi
 załącznik w czytniku po jej dostarczeniu przez Stalwarta.
+
+### Wątek odpowiedzi (`threads.spec.ts`)
+
+Użytkownik wysyła wiadomość do siebie, odpowiada na nią z czytnika i po otwarciu odpowiedzi widzi
+sekcję „Pozostałe wiadomości w wątku” — Stalwart łączy obie wiadomości w jeden wątek JMAP po
+nagłówkach `In-Reply-To`/`References`. Scenariusz wykrył komunikat „Wiadomość wysłana.”
+zasłaniający przycisk „Wyślij” redaktora.
