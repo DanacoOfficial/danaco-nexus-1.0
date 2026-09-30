@@ -94,6 +94,8 @@ def test_pg_hba_ns341156_wpuszcza_przez_peer_role_danaco_nexus() -> None:
 
     assert wpisy == [
         ["local", "nextcloud", "nextcloud", "scram-sha-256"],
+        # Serwer Sync Nexus One: własna rola z hasłem, tylko jego baza.
+        ["local", "nexus_one_sync", "nexus_one_sync", "scram-sha-256"],
         # Rola aplikacji produkcji bez superużytkownika — tylko baza nexus, przez mapę pg_ident (Z29).
         ["local", "nexus", "nexus_app", "peer", "map=nexus"],
         # Przedsionek na własnym koncie — tylko jego baza, przez mapę pg_ident (Z30).
