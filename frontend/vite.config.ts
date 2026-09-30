@@ -125,7 +125,7 @@ export default defineConfig({
         // Materiały idą z sieci i zostają w pamięci po obejrzeniu — reguły niżej.
         globPatterns: ["**/*.{js,css,html,webmanifest,woff2}", "znak/*.svg"],
         // Obrazy i kroje wiadomości e-mail czytają klienci poczty, nie aplikacja.
-        globIgnores: ["marka/**", ...CIEZKIE_PACZKI_PODGLADU],
+        globIgnores: ["marka/**", "podglad/**", ...CIEZKIE_PACZKI_PODGLADU],
         navigateFallback: "/index.html",
         // Instalatory i panel osadzany (inne nagłówki ramki) zawsze z sieci, nie z pamięci podręcznej.
         // Kanały dla wyszukiwarek też: bez tego przejście pod /sitemap.xml zwracałoby powłokę aplikacji.

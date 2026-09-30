@@ -6,13 +6,14 @@
   "packageManager": "npm@11.19.1",
   "scripts": {
     "zasoby": "python3 scripts/zasoby.py",
+    "axe": "node scripts/kopiuj-axe.mjs",
     "narzedzia": "../.venv/bin/python scripts/narzedzia.py",
-    "predev": "npm run zasoby && npm run narzedzia",
+    "predev": "npm run zasoby && npm run narzedzia && npm run axe",
     "dev": "vite",
-    "prebuild": "npm run zasoby && npm run narzedzia",
+    "prebuild": "npm run zasoby && npm run narzedzia && npm run axe",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "pretest": "npm run zasoby && npm run narzedzia",
+    "pretest": "npm run zasoby && npm run narzedzia && npm run axe",
     "test": "vitest run"
   },
   "dependencies": {
@@ -30,6 +31,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.13",
     "@lezer/highlight": "^1.2.5",
+    "axe-core": "^4.13.0",
     "dompurify": "^3.4.15",
     "highlight.js": "^11.12.0",
     "marked": "^18.0.13",
