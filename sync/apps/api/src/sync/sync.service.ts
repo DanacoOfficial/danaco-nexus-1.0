@@ -427,10 +427,21 @@ export class SyncService {
       dataType === DataType.PREFERENCES &&
       (await this.isManagedPreference(tx, store.accountId, entity.clientTagHash))
     ) {
-      // The client takes the server's value on conflict (ADR-0033).
+      // The client takes the server's value on conflict (ADR-0033). The entity gets a new version
+      // so the client's next GetUpdates returns it even if it had already seen the old one.
+      const version = await this.nextVersion(tx, store);
+      await tx
+        .update(syncEntities)
+        .set({ version, mtime: BigInt(this.clock.now().getTime()) })
+        .where(
+          and(
+            eq(syncEntities.accountId, store.accountId),
+            eq(syncEntities.idString, existing.idString),
+          ),
+        );
       return reply(CommitResponse_ResponseType.CONFLICT, {
         idString: existing.idString,
-        version: existing.version,
+        version,
       });
     }
     if (existing && existing.version !== entity.version) {

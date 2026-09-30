@@ -202,6 +202,11 @@ describe('family (ADR-0033)', () => {
     expect(commit.commit!.entryresponse[0]!.responseType).toBe(
       CommitResponse_ResponseType.CONFLICT,
     );
+    // The rejected pref comes back with a newer version, so the device re-downloads it.
+    const again = await preferences(child.accountId);
+    expect(again.get('nexus.family.filter_mode')!.version).toBeGreaterThan(mode.version);
+    expect(again.get('nexus.family.filter_mode')!.deleted).toBe(false);
+    expect(prefValue(again.get('nexus.family.filter_mode'))).toBe('allowlist');
 
     // Clearing sync data (portal or browser) brings the filter back from the source of truth.
     expect((await child.client.request('DELETE', '/v1/me/sync')).status).toBe(204);
@@ -288,5 +293,14 @@ describe('family (ADR-0033)', () => {
     });
     expect(blocked.status).toBe(409);
     expect(blocked.json.code).toBe('sync_passphrase_set');
+
+    // Joining another family is refused for the same reason.
+    const other = await user('parent3');
+    const invite3 = await other.client.request('POST', '/v1/me/family/invites');
+    const joined = await child.client.request('POST', '/v1/me/family/accept', {
+      code: invite3.json.code,
+    });
+    expect(joined.status).toBe(409);
+    expect(joined.json.code).toBe('sync_passphrase_set');
   });
 });

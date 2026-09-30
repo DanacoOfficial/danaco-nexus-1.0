@@ -57,6 +57,13 @@ export class FamilyService {
   }
 
   async acceptInvite(childId: string, code: string, meta: RequestMeta) {
+    // Supervision is delivered as readable prefs; a sync passphrase would hide them.
+    if (await this.sync.hasCustomPassphrase(childId)) {
+      throw new ConflictError(
+        'sync_passphrase_set',
+        'Remove the sync passphrase from this account before joining a family',
+      );
+    }
     const parentId = await this.db.transaction(async (tx) => {
       const [invite] = await tx
         .delete(familyInvites)
