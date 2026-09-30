@@ -473,7 +473,7 @@
       "do_czego": "CLI pakietu Python MCP (środowisko semgrep): mcp dev, run i install serwerów FastMCP; wymagany typer jest zainstalowany.",
       "kiedy_uzywac": [
         "serwer FastMCP z pliku w trybie deweloperskim (mcp dev)",
-        "wpis serwera MCP do konfiguracji Claude Desktop (mcp install)"
+        "wpis serwera MCP do konfiguracji aplikacji desktopowej z klientem MCP (mcp install)"
       ],
       "wywolanie": "mcp dev serwer.py",
       "proba": "mcp version >/dev/null 2>&1",
