@@ -139,7 +139,7 @@ index 226c91dd847f533d800407fb95cf2d7b56917e6e..0143890fa9c79e4a3604a4127840ffd9
      if (defined(invoker.deps)) {
        deps += invoker.deps
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
-index abc2dc97418a44f58f380fe423714eb2388f69ec..c97f84abc2cd82eb45f72a29ffaf78204b76582f 100644
+index abc2dc97418a44f58f380fe423714eb2388f69ec..1001aa35f0149f597e75523401f71cbec2e929ef 100644
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
 @@ -48,6 +48,7 @@ import("//third_party/protobuf/proto_library.gni")
@@ -192,6 +192,21 @@ index abc2dc97418a44f58f380fe423714eb2388f69ec..c97f84abc2cd82eb45f72a29ffaf7820
        ":test_support",
        ":test_support_ui",
        "//build/config/linux/dbus:buildflags",
+@@ -9661,8 +9668,12 @@ if (is_android) {
+ if (!is_android) {
+   test("sync_integration_tests") {
+     use_xvfb = use_xvfb_in_this_config
+-    deps =
+-        [ "//chrome/browser/sync/test/integration:sync_integration_tests_impl" ]
++    deps = [
++      "//chrome/browser/sync/test/integration:sync_integration_tests_impl",
++
++      # Nexus One (--gtest_filter='*FamilyPrefsSyncTest*').
++      "//nexus/browser:sync_integration_tests",
++    ]
+     if (is_win) {
+       configs += [ "//build/config/win:delayloads" ]
+     }
 diff --git a/tools/gritsettings/resource_ids.spec b/tools/gritsettings/resource_ids.spec
 index d55db4f82a97a1161d436c5c77ffbeac0f5ec708..01c8ac5a68417d518849f7034af1c6f1c4c36acb 100644
 --- a/tools/gritsettings/resource_ids.spec
