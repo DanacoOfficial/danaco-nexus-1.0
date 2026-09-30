@@ -21,6 +21,8 @@ export const OPERATIONS = [
   'quotas.write',
   'quarantine.read',
   'quarantine.release',
+  /** Deleting quarantined messages; releasing them is `quarantine.release`. */
+  'quarantine.write',
   'policies.read',
   'policies.write',
   'legal-hold.write',

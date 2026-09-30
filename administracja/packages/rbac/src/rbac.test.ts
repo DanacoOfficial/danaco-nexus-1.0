@@ -61,6 +61,22 @@ describe('authorize — every role against every operation', () => {
   });
 });
 
+describe('authorize — quarantine', () => {
+  it('lets helpdesk release but only owners and admins delete quarantined mail', () => {
+    expect(authorize(actor('helpdesk'), 'quarantine.release', 'org-a')).toEqual({ allowed: true });
+    expect(authorize(actor('helpdesk'), 'quarantine.write', 'org-a')).toEqual({
+      allowed: false,
+      reason: 'operation',
+    });
+    expect(authorize(actor('auditor'), 'quarantine.release', 'org-a')).toEqual({
+      allowed: false,
+      reason: 'operation',
+    });
+    for (const role of ['owner', 'admin'] as const)
+      expect(authorize(actor(role), 'quarantine.write', 'org-a')).toEqual({ allowed: true });
+  });
+});
+
 describe('authorize — organization boundary', () => {
   it('keeps organization administrators inside their organization', () => {
     for (const role of ROLES)
