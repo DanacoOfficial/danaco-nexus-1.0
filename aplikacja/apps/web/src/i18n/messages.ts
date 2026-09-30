@@ -82,6 +82,13 @@ const pl = {
   conversation: 'Pozostałe wiadomości w wątku',
   uploading: 'wysyłanie…',
   retry: 'Ponów',
+  calendar: 'Kalendarz',
+  noEvents: 'Brak wydarzeń w tym tygodniu.',
+  eventTitle: 'Tytuł',
+  eventStart: 'Początek',
+  eventMinutes: 'Czas (min)',
+  addEvent: 'Dodaj wydarzenie',
+  eventInvalid: 'Podaj tytuł i początek wydarzenia.',
 };
 
 export type MessageKey = keyof typeof pl;
@@ -166,6 +173,13 @@ const en: Record<MessageKey, string> = {
   conversation: 'Other messages in this conversation',
   uploading: 'uploading…',
   retry: 'Retry',
+  calendar: 'Calendar',
+  noEvents: 'No events this week.',
+  eventTitle: 'Title',
+  eventStart: 'Start',
+  eventMinutes: 'Length (min)',
+  addEvent: 'Add event',
+  eventInvalid: 'Enter the title and start of the event.',
 };
 
 export type Locale = 'pl' | 'en';

@@ -1,13 +1,14 @@
 'use client';
 
 import { MessageList } from '@nexus-mail/design-system/web';
-import { ContactsApi, contactName, JmapClient, MailApi, subscribe } from '@nexus-mail/jmap-client';
+import { CalendarApi, ContactsApi, contactName, JmapClient, MailApi, subscribe } from '@nexus-mail/jmap-client';
 import { IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Composer } from '../client/composer';
 import { MailController } from '../client/mail-controller';
 import { INITIAL_STATE } from '../client/mail-state';
 import { type Locale, messages } from '../i18n/messages';
+import { AgendaPanel } from './agenda-panel';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
 import { ReaderPane } from './reader-pane';
 import { RulesPanel } from './rules-panel';
@@ -27,6 +28,8 @@ interface Ready {
   api: MailApi;
   /** Contacts for address suggestions; null when the server offers none. */
   contacts: ContactsApi | null;
+  /** Calendar of the account; null when the server offers none. */
+  calendar: CalendarApi | null;
   stop: () => void;
 }
 
@@ -52,6 +55,7 @@ async function connect(): Promise<Ready> {
   const store = await IndexedDbStore.open(indexedDB, api.accountId);
   const controller = new MailController(api, new SyncEngine(api, store));
   const contacts = await ContactsApi.open(client).catch(() => null);
+  const calendar = await CalendarApi.open(client).catch(() => null);
   await controller.start();
   // Push is an improvement, not a precondition: the mailbox shows as soon as it is loaded and the
   // stream attaches in the background (a stream that cannot open does not block the interface).
@@ -66,7 +70,7 @@ async function connect(): Promise<Ready> {
       close?.();
     });
   };
-  return { controller, api, contacts, stop };
+  return { controller, api, contacts, calendar, stop };
 }
 
 const noop = () => () => undefined;
@@ -80,6 +84,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [vacationOpen, setVacationOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [agendaOpen, setAgendaOpen] = useState(false);
 
   useEffect(() => {
     let active: Ready | null = null;
@@ -236,6 +241,17 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       <main className="flex min-h-0 flex-col max-lg:hidden">
         <header className="flex items-center justify-end gap-3 border-b border-line bg-surface px-4 py-2">
           <span className="text-muted">{name || email}</span>
+          {ready?.calendar ? (
+            <button
+              type="button"
+              className="rounded-lg px-3 py-1 hover:bg-hover"
+              onClick={() => {
+                setAgendaOpen(true);
+              }}
+            >
+              {t.calendar}
+            </button>
+          ) : null}
           <button
             type="button"
             className="rounded-lg px-3 py-1 hover:bg-hover"
@@ -329,6 +345,16 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           folders={state.mailboxes}
           onClose={() => {
             setRulesOpen(false);
+          }}
+        />
+      ) : null}
+      {agendaOpen && ready?.calendar ? (
+        <AgendaPanel
+          t={t}
+          api={ready.calendar}
+          timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+          onClose={() => {
+            setAgendaOpen(false);
           }}
         />
       ) : null}
