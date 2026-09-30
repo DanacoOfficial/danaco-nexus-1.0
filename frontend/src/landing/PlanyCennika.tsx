@@ -10,9 +10,11 @@ import { useId, useState, type CSSProperties, type PointerEvent } from "react";
 
 import { CheckIcon, ChevronIcon, SparkIcon } from "../components/icons";
 import { ArrowRightIcon } from "../shell/icons";
-import { kwota, opisPrzestrzeni, opisZakresuPracy, type PlanInfo } from "../platnosci/api";
+import { kwota, opisPrzestrzeni, opisZakresuPracy, type CennikPubliczny, type PlanInfo } from "../platnosci/api";
 import { kaskada } from "../ruch";
+import { wierszePrzelicznika } from "./przelicznik";
 import type { Plan } from "./tresc";
+import { wezwanieDoPlanu } from "./wezwania";
 import "./sekcje-dolne.css";
 
 /** Plan wyróżniony na stronie: środkowy, dla osób pracujących z Nexusem codziennie. */
@@ -132,7 +134,8 @@ export function KartaPlanu({
   // Znacznik z treści strony jest wartością zastępczą na czas, gdy serwer milczy.
   // Kiedy plan da się kupić, „Wkrótce” z pliku byłoby po prostu nieprawdą.
   const znacznik = zywy?.znacznik || (doKupienia ? "Dostępny" : plan.znacznik);
-  const etykieta = doKupienia ? `Wybierz plan ${plan.nazwa}` : plan.przycisk;
+  // Wezwanie opisuje skutek: plan z okresem próbnym (według serwera) otwiera próbę, pozostałe – wybór planu.
+  const etykieta = doKupienia && zywy ? wezwanieDoPlanu(plan.nazwa, zywy.okres_probny_dni) : plan.przycisk;
   const cena = zywy && zywy.cena_miesiac_gr > 0 ? zywy.cena_miesiac_gr : 0;
   const grupa = maCeneMiejsca(zywy) ? zywy : undefined;
   const przyklad = grupa ? (grupa.miejsca_min ?? 2) + 1 : 0;
@@ -408,5 +411,35 @@ export function KalkulatorGrupy({
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Przelicznik: ile pracy kupuje się za plan i za przedłużenie dostępu. Miarą jest miesięczny zakres
+ * planu Osobistego; wszystkie liczby biorą się z cennika serwera (`landing/przelicznik.ts`), więc
+ * zmiana cen albo przydziału zmienia tekst bez ręcznej poprawki. Bez cennika blok się nie pokazuje.
+ */
+export function PrzelicznikZakresu({ cennik, className = "" }: { cennik: CennikPubliczny | null; className?: string }) {
+  const tytul = useId();
+  const wiersze = wierszePrzelicznika(cennik);
+  if (wiersze.length < 2) return null;
+  return (
+    <section aria-labelledby={tytul} className={className}>
+      <h3 id={tytul} className="font-heading text-2xl leading-tight font-bold tracking-tight text-balance md:text-3xl">
+        Ile pracy dostajesz za ile złotych
+      </h3>
+      <p className="mt-3 max-w-prose leading-relaxed text-muted text-pretty">
+        Miarą jest miesięczny zakres pracy planu Osobistego. Każdy plan i każde przedłużenie dostępu przeliczamy na niego wprost.
+      </p>
+      <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {wiersze.map((wiersz) => (
+          <div key={wiersz.klucz} className="landing-karta p-5">
+            <dt className="text-sm text-muted">{wiersz.podpis}</dt>
+            <dd className="mt-1 font-heading text-xl font-bold tabular-nums">{wiersz.cena}</dd>
+            <dd className="mt-2 text-sm leading-relaxed">{wiersz.zakres}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

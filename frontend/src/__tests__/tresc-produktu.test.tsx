@@ -145,7 +145,8 @@ describe("cennik na stronie produktu i w portalu", () => {
   // poziomy są płatne, a Osobisty otwiera 7 dni próbnych z kartą podaną od razu. Obietnica
   // darmowego produktu na stronie sprzedażowej byłaby więc nieprawdziwa wobec tego, co dzieje
   // się po siódmym dniu, a tego czytelnik sam nie sprawdzi.
-  const DARMOWE = /bezpłatn|za darmo|bez opłat|0 zł/;
+  // „0 zł” tylko jako cała kwota: „20 zł” i „200 zł” z przelicznika planów darmowością nie są.
+  const DARMOWE = /bezpłatn|za darmo|bez opłat|(?<![\d,.])0 zł/;
 
   it("nie obiecuje planu bez opłaty w danych planów", () => {
     for (const plan of PLANY) {

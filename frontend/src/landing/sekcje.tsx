@@ -457,7 +457,7 @@ const IKONY_GWARANCJI = [
   <LockIcon key="logowanie" size={20} />,
 ];
 
-/** Prywatność — „Pod dachem Danaco.” Schemat drogi danych i cztery gwarancje.
+/** Prywatność – „Do zadania idzie tylko to, co potrzebne”. Schemat drogi danych i cztery gwarancje.
  *
  * Układ: nagłówek z opisem po lewej, schemat po prawej, pod spodem rząd czterech kart
  * gwarancji na całą szerokość pasma — tekst z jednej strony schematu, żeby było wiadomo,
@@ -471,8 +471,8 @@ export function SekcjaPrywatnosc() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
         <Naglowek
           nad="Prywatność"
-          tytul="Pod dachem Danaco."
-          akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa — 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Poza tę przestrzeń wychodzi wyłącznie to, czego wymaga bieżące zadanie."
+          tytul="Do zadania idzie tylko to, co potrzebne"
+          akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa – 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Co dokładnie wychodzi poza serwer, opisuje karta o serwerze w Unii Europejskiej poniżej."
         />
         <DrogaDanych />
       </div>
@@ -562,7 +562,8 @@ export function SekcjaZaufanie() {
   );
 }
 
-import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca } from "./PlanyCennika";
+import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca, PrzelicznikZakresu } from "./PlanyCennika";
+import { zdanieOPlanieWiekszym } from "./przelicznik";
 
 /** Cennik — ceny i dostępność bierzemy z serwera, nie z treści strony.
  *
@@ -595,8 +596,16 @@ export function SekcjaCennik() {
     <Sekcja id="cennik">
       <Naglowek
         nad="Cennik"
-        tytul="Trzy plany do wyboru."
-        akapit="Plan Osobisty zaczynasz od 7 dni próbnych — kartę podajesz na początku, a zrezygnować możesz w każdym dniu próby. Pro i Grupa rozliczają się co miesiąc od pierwszego dnia. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
+        tytul="Płacisz za pracę, którą Nexus wykona za Ciebie"
+        akapit={[
+          "Plan Osobisty zaczynasz od 7 dni próbnych – kartę podajesz na początku, a zrezygnować możesz w każdym dniu próby.",
+          "Pro i Grupa rozliczają się co miesiąc od pierwszego dnia.",
+          // Krotność zakresu i ceny z cennika serwera; bez cennika zdania nie ma.
+          zdanieOPlanieWiekszym(zServera),
+          "Zanim zapłacisz, aplikację otworzysz pod /wyprobuj – bez konta i bez karty.",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         srodek
       />
       <div ref={plany}>
@@ -614,6 +623,7 @@ export function SekcjaCennik() {
             />
           ))}
         </div>
+        <PrzelicznikZakresu cennik={zServera} className="mt-16" />
         {maCeneMiejsca(grupa) && planGrupy && (
           <KalkulatorGrupy
             plan={grupa}
@@ -737,10 +747,11 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
       {/* Panel na całą szerokość paska — krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
       <div className="brama-panel relative isolate my-6 overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:my-12 md:px-12 md:py-28">
         <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">
-          Opisz pierwsze zadanie.
+          Jedno zdanie dzieli Cię od gotowego pliku
         </h2>
         <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">
-          Plan Osobisty zaczyna się od 7 dni próbnych. Instalacja trwa kilka sekund i nie wymaga sklepu z aplikacjami.
+          Skan, nagranie albo zdjęcie – wybierz jeden plik i zobacz, co z niego wyjdzie. Plan Osobisty zaczyna się od 7 dni próbnych,
+          a instalacja trwa kilka sekund i nie wymaga sklepu z aplikacjami.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           {instaluj}
@@ -756,7 +767,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
           <a href="/wyprobuj" className="odsylacz-w-tekscie">
             Wejdź na /wyprobuj
           </a>{" "}
-          i przepisz jeden skan — plik dostaniesz w tej samej rozmowie.
+          i przepisz jeden skan – plik dostaniesz w tej samej rozmowie. Konto próbne działa 2 dni i nie wymaga karty.
         </p>
       </div>
     </Sekcja>

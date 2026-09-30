@@ -29,7 +29,7 @@ import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { SekcjaPolecen } from "./SekcjaPolecen";
 import { sciezka } from "../portal/trasy";
 import { SPRZEDAWCA } from "../portal/sprzedawca";
-import { HERO_FAKTY } from "./tresc";
+import { HERO_AKAPIT, HERO_FAKTY } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, useWejscieDoAplikacji } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
@@ -365,18 +365,13 @@ function Hero() {
           <Kaskada tekst="Powiedz, co zrobić." krok={1} /> <Kaskada tekst="Odbierz gotowe." krok={4} className="aurora-tekst" />
         </h1>
         <p
-          className="wejscie mx-auto mt-9 w-full text-lg leading-relaxed text-muted text-pretty"
+          className="wejscie mx-auto mt-9 w-full text-lg leading-relaxed text-muted text-balance"
           style={{ "--opoznienie": opoznienieKroku(6) } as React.CSSProperties}
         >
-          {/* Na telefonie pełne wyliczenie zajmowało dziewięć wierszy i spychało przyciski
-            poniżej ekranu — zostaje zdanie, które mówi to samo. Pełną listę zastosowań
-            widać w sekcji „Funkcje” i na wąskim ekranie nie musi stać w nagłówku. */}
-          <span className="hidden sm:inline">
-            Zaprojektuj logo i plakat do druku. Zbadaj temat i dostań raport z przypisami. Odpisz na zaległą pocztę i umów spotkanie.
-            Opublikuj stronę pod adresem Nexusa. Znajdź plik na własnym komputerze.{" "}
-          </span>
-          Piszesz albo mówisz jednym zdaniem, co ma powstać — Nexus sam dobiera narzędzia, wykonuje pracę i oddaje gotowy plik do Twojej
-          przestrzeni w chmurze.
+          {/* Akapit pod hasłem (`HERO_AKAPIT`, najwyżej 25 słów) niesie trzy rzeczy naraz: nazwę
+            kategorii, odbiorców i obietnicę. Pełną listę zastosowań widać w sekcji „Funkcje”
+            i w sekcji poleceń na żywo. */}
+          {HERO_AKAPIT}
         </p>
         <div
           className="wejscie mt-11 flex flex-col items-center justify-center gap-3 sm:flex-row"
@@ -400,7 +395,7 @@ function Hero() {
           <a href="/wyprobuj" className="odsylacz-w-tekscie">
             Wejdź bez rejestracji
           </a>{" "}
-          <span className="text-subtle">— otwiera się pełna aplikacja na koncie próbnym</span>
+          <span className="text-subtle">– otwiera się pełna aplikacja na koncie próbnym</span>
         </p>
         {/* Pięć kapsuł stoi w jednym wierszu na całą szerokość pasma (od logo do przycisku
           instalacji). Węższe okno (poniżej 1280 px) i telefon zawijają je do kolejnych wierszy. */}

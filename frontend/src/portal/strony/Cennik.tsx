@@ -19,7 +19,8 @@ import {
 import { CheckIcon, SparkIcon } from "../../components/icons";
 import { KLUCZ_CENNIKA, ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
 import { useDanePoczatkowe } from "../../prerender/kontekst";
-import { PLAN_POLECANY } from "../../landing/PlanyCennika";
+import { PLAN_POLECANY, PrzelicznikZakresu } from "../../landing/PlanyCennika";
+import { wezwanieDoPlanu } from "../../landing/wezwania";
 import { adresZakupu } from "../../rejestracja";
 import { dolaczOferteAplikacji, okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { PYTANIA, PYTANIE_O_CENE_PORTALU } from "../tresc";
@@ -99,12 +100,14 @@ export function limitPliku(plan: PlanInfo): string {
 /** Wezwanie do działania zależne od tego, czy plan da się już kupić.
  *
  * Nowa osoba trafia z niego wprost do formularza rejestracji z powrotem do wybranego planu,
- * a zalogowana — do modułu Płatności (rozstrzyga okno aplikacji, `adresZakupu`). */
-function Przejscie({ dostepny, plan }: { dostepny: boolean; plan: string }) {
+ * a zalogowana – do modułu Płatności (rozstrzyga okno aplikacji, `adresZakupu`). Przycisk opisuje
+ * skutek jak na stronie produktu: „Zacznij 7 dni próbnych” przy planie z okresem próbnym,
+ * „Wybierz plan Pro” przy pozostałych (`landing/wezwania.ts`). */
+function Przejscie({ dostepny, plan }: { dostepny: boolean; plan: PlanInfo }) {
   if (dostepny) {
     return (
-      <OdsylaczPrzycisk adres={adresZakupu(plan, "cennik-portalu")} wariant="glowny" className="w-full">
-        Kup w aplikacji
+      <OdsylaczPrzycisk adres={adresZakupu(plan.kod, "cennik-portalu")} wariant="glowny" className="w-full">
+        {wezwanieDoPlanu(plan.nazwa, plan.okres_probny_dni)}
       </OdsylaczPrzycisk>
     );
   }
@@ -216,10 +219,9 @@ export function Cennik() {
                         </span>
                       )}
                     </h2>
-                    <Znacznik
-                      tekst={dostepny ? "Dostępny" : "Wkrótce"}
-                      ton={dostepny ? "dostepny" : "cichy"}
-                    />
+                    {/* Znacznik jest tylko ostrzeżeniem („Wkrótce”): „Dostępny” przy każdym planie
+                        nie niósł informacji, a okres próbny mówi przycisk pod kartą. */}
+                    {!dostepny && <Znacznik tekst="Wkrótce" ton="cichy" />}
                   </div>
                   <Cena plan={plan} waluta={cennik.waluta} />
                   <p className="text-sm text-muted">{plan.opis}</p>
@@ -244,7 +246,7 @@ export function Cennik() {
                     {opisOkresuProbnego(plan) && (
                       <p className="text-xs text-muted">{opisOkresuProbnego(plan)}</p>
                     )}
-                    <Przejscie dostepny={dostepny} plan={plan.kod} />
+                    <Przejscie dostepny={dostepny} plan={plan} />
                   </div>
                 </Karta>
               </li>
@@ -252,6 +254,8 @@ export function Cennik() {
           })}
         </ul>
       )}
+
+      <PrzelicznikZakresu cennik={cennik} className="mt-14" />
 
       <section aria-labelledby="wybor-planu" className="mt-14">
         <h2 id="wybor-planu" className="font-heading text-2xl font-semibold text-fg">
@@ -265,8 +269,9 @@ export function Cennik() {
             <dd className="mt-2 text-sm text-muted">
               Gdy zaczynasz pracować w Nexusie codziennie. Pro dokłada wersje plików, czyli powrót
               do wczorajszej wersji dokumentu, synchronizację z komputerem i telefonem oraz osiem
-              zadań naraz zamiast czterech. Zakres pracy rośnie pięciokrotnie, a przestrzeń do
-              2 GB. Adresów e-mail @nexus.mail.pl, gdy je uruchomimy, będzie do 10 zamiast jednego.
+              zadań naraz zamiast czterech. Zakres pracy rośnie pięciokrotnie, czyli do pięciu miesięcznych
+              zakresów planu Osobistego, a przestrzeń do 2 GB. Adresów e-mail @nexus.mail.pl, gdy je
+              uruchomimy, będzie do 10 zamiast jednego.
             </dd>
           </div>
           <div className="rounded-xl border border-line bg-raised p-5">

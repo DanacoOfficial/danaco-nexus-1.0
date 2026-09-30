@@ -87,7 +87,9 @@ export function OdsylaczPrzycisk({
   );
 }
 
-/** Sekcja strony z nagłówkiem drugiego stopnia i opcjonalnym wprowadzeniem. */
+/** Sekcja strony z nagłówkiem drugiego stopnia i opcjonalnym wprowadzeniem.
+ * Nagłówki w skali strony produktu (`landing/sekcje.tsx`, `Naglowek`): pogrubione, ściśnięty
+ * światłem znak, łamanie w równych wierszach – portal sprzedaje tak samo jak strona produktu. */
 export function Sekcja({
   tytul,
   opis,
@@ -108,7 +110,7 @@ export function Sekcja({
     <section ref={sekcja} aria-labelledby={id} className="py-10">
       <h2
         id={id}
-        className="ui-ujawnij font-heading text-2xl font-semibold text-fg sm:text-3xl"
+        className="ui-ujawnij font-heading text-3xl leading-tight font-bold tracking-tighter text-balance text-fg md:text-4xl"
         data-widoczny={stan}
       >
         {tytul}
@@ -248,7 +250,7 @@ export function NaglowekStrony({ tytul, opis, children }: { tytul: string; opis?
         id="portal-tytul"
         // Fokus ustawia skrypt po zmianie strony (czytnik ogłasza tytuł); nagłówek nie jest
         // polem do obsługi, więc bez obrysu fokusu, który wyglądał jak zaznaczenie ramką.
-        className="ui-wejscie font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none sm:text-4xl"
+        className="ui-wejscie font-heading text-4xl leading-[1.05] font-bold tracking-tighter text-balance text-fg outline-none focus-visible:outline-none md:text-5xl lg:text-6xl"
       >
         {tytul}
       </h1>
