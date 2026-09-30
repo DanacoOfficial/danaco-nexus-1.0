@@ -269,6 +269,8 @@ test('closing scenario: from registration to the administration portal', async (
   await admin.getByRole('button', { name: 'Dalej' }).click();
   await expect(admin.getByRole('heading', { name: 'Nexus Mail — administracja' })).toBeVisible();
   await admin.getByLabel('Organizacja').fill(organization);
+  // The portal opens on the overview; domains have their own tab.
+  await admin.getByRole('tab', { name: 'Domeny' }).click();
   await admin.getByLabel('Nazwa domeny').fill(`${slug}.example.com`);
   await admin.getByRole('button', { name: 'Dodaj domenę' }).click();
   await expect(admin.getByText(`${slug}.example.com — oczekuje na DNS`)).toBeVisible();
