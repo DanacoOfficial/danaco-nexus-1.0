@@ -42,3 +42,13 @@ zminifikowanej paczce portalu Account, `assets/index-*.js`). Przed nagłówkami:
     pusty — test integracyjny potwierdza 204 bez zmiany offsetu), a awatary sprawdzają
     `Buffer.isBuffer` przed użyciem.
   - Copilot: `js/polynomial-redos` w `trimSlash` (`/\/+$/`) — zastąpione pętlą.
+- Semgrep (`p/default`, `p/typescript`, `p/nginx`), 30.09 po południu:
+  - `gcm-no-tag-length` (service-kit `Keyring`, Cloud `openValue`, `openSegment`) — poprawione:
+    odszyfrowanie wymaga pełnego 16-bajtowego tagu (skrócona koperta weryfikowała się krótszym
+    tagiem); testy skróconych danych.
+  - `github-actions-mutable-action-tag` — wszystkie akcje przypięte do SHA commitów, Dependabot
+    aktualizuje SHA z komentarzem tagu.
+  - `pnpm-*` — jawne `blockExoticSubdeps`, `minimumReleaseAge: 1440` (doba — tydzień blokował bieżące poprawki bezpieczeństwa w lockfile), `trustPolicy: no-downgrade`.
+  - nginx `request-host-used` — `$host` przekazywany do API jest ograniczony `server_name`
+    (nieznane hosty odrzuca `ssl_reject_handshake` serwera domyślnego); `header-redefinition` —
+    zamierzone: lokalizacje portali powtarzają HSTS obok nagłówków CSP — fałszywe alarmy.
