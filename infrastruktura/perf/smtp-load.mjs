@@ -17,6 +17,7 @@ const { values } = parseArgs({
     connections: { type: 'string', default: '10' },
     runs: { type: 'string', default: '10' },
     size: { type: 'string', default: '4096' },
+    'per-session': { type: 'string', default: '10' },
   },
 });
 if (!values.to) throw new Error('--to is required');
@@ -59,7 +60,15 @@ function session() {
   return { socket, read, send };
 }
 
+/** Sessions carry at most `per-session` messages (Stalwart limits messages per session, as MTAs do). */
 async function worker(ids, latencies) {
+  const limit = Number(values['per-session']);
+  for (let start = 0; start < ids.length; start += limit) {
+    await deliver(ids.slice(start, start + limit), latencies);
+  }
+}
+
+async function deliver(ids, latencies) {
   const smtp = session();
   const greeting = await smtp.read();
   if (!greeting.startsWith('220')) throw new Error(`greeting ${greeting}`);

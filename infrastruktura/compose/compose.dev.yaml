@@ -1,6 +1,12 @@
 # Development override: no public ports, everything on 127.0.0.1 with the port table of CLAUDE.md.
 # docker compose -f compose.yaml -f compose.dev.yaml up -d
 services:
+  # No edge locally: set ACCOUNTS_URL to an issuer Stalwart can reach, or leave the OIDC directory out.
+  stalwart-init:
+    environment:
+      ACCOUNTS_ISSUER: ${DEV_ACCOUNTS_ISSUER:-}
+    depends_on: !override
+      accounts: { condition: service_healthy }
   stalwart:
     ports: !override
       - 127.0.0.1:12525:25

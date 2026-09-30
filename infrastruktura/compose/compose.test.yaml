@@ -1,6 +1,13 @@
 # Isolated test installation (scripts/smoke.sh): no published ports at all and no edge proxy, so it runs
 # next to anything else on the host; checks go through `docker compose exec`.
+# Without the edge there is no public issuer, so the plan is applied without the OIDC directory (the OIDC
+# path is covered by the E2E stack); everything else — plan, milter, webhook, services — is the same.
 services:
+  stalwart-init:
+    environment:
+      ACCOUNTS_ISSUER: ''
+    depends_on: !override
+      accounts: { condition: service_healthy }
   stalwart:
     ports: !reset []
   caddy:

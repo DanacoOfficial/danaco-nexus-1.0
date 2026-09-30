@@ -85,11 +85,17 @@ services:
       - ./tls:/etc/stalwart/tls:ro
       - ./dkim:/etc/stalwart/dkim:ro
     networks: [internal]
+    # Stalwart validates the OIDC directory against the issuer's discovery document when settings are
+    # reloaded, so Accounts must answer under its public name (Caddy, aliased on the internal network).
+    depends_on:
+      accounts: { condition: service_healthy }
+      caddy: { condition: service_started }
 
   stalwart:
     # The initialiser image is the official v0.16.24 with patched OpenSSL; here it runs the server itself.
     image: ${REGISTRY:-nexus-mail}/stalwart-init:${TAG:-dev}
     entrypoint: [/usr/local/bin/stalwart]
+    command: [--config=/etc/stalwart/config.json]
     restart: unless-stopped
     environment:
       NEXUS_ADMIN_PASSWORD_FILE: /run/secrets/stalwart_admin_password
@@ -111,7 +117,11 @@ services:
       stalwart-init: { condition: service_completed_successfully }
       clamd: { condition: service_started }
     healthcheck:
-      test: [CMD, stalwart, --healthcheck]
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:8080/healthz/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))
       interval: 15s
       timeout: 5s
       retries: 10
@@ -259,11 +269,11 @@ services:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
-    networks: [internal]
+    # Internal clients reach the public names through the edge, as external ones do.
+    networks:
+      internal:
+        aliases: ['accounts.${DOMAIN}', 'mail.${DOMAIN}', 'konto.${DOMAIN}', 'admin.${DOMAIN}']
     depends_on:
-      web: { condition: service_healthy }
-      account-center: { condition: service_healthy }
-      admin: { condition: service_healthy }
       accounts: { condition: service_healthy }
 
 networks:

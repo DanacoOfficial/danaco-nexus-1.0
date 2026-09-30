@@ -24,6 +24,9 @@ backup=$(mktemp -d "${TMPDIR:-/tmp}/nexus-smoke.XXXXXX")
 
 step() { printf '\n== %s (%s)\n' "$1" "$(date -u +%H:%M:%S)"; }
 
+step 'clean state'
+$compose down --volumes --remove-orphans
+
 step 'secrets and keys'
 make secrets
 scripts/dev-keys.sh mail.example.com example.com

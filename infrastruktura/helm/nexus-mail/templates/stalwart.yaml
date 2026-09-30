@@ -43,7 +43,7 @@ spec:
       containers:
         - name: stalwart
           image: {{ include "nexus.image" (dict "root" $ "name" "stalwart-init") }}
-          command: [/usr/local/bin/stalwart]
+          command: [/usr/local/bin/stalwart, --config=/etc/stalwart/config.json]
           env:
             - { name: NEXUS_ADMIN_PASSWORD_FILE, value: /run/secrets/stalwart_admin_password }
           ports:
