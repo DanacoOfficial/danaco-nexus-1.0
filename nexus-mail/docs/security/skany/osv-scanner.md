@@ -13,6 +13,7 @@ Brak High/Critical. Ocena:
 - `uuid` 7.0.3 to zależność przechodnia narzędzi Expo (`apps/mobile`, czas budowania); kod Nexus nie woła
   `v3/v5/v6` z buforem. Aktualizacja przez nadpisanie wersji w `pnpm-workspace.yaml` po wydaniu poprawki
   zgodnej z Expo.
-- `js-yaml` jest używany w narzędziach serwera do plików konfiguracyjnych repozytorium (dane zaufane, nie
-  z sieci); ryzyko DoS nie dotyczy danych wejściowych od użytkowników. Aktualizacja przy najbliższej wersji
-  z poprawką.
+- `js-yaml` 5.3.0 pochodzi z `@nestjs/swagger` 11.4.7 w płaszczyźnie sterowania (`pnpm why js-yaml`):
+  służy do serializacji dokumentu OpenAPI (zapis YAML), a podatność dotyczy parsowania kluczy scalania
+  (`<<`) w danych wejściowych. Płaszczyzna sterowania nie parsuje YAML od klientów, więc ścieżka ataku nie
+  istnieje. Aktualizacja wraz z `@nestjs/swagger`, gdy wyda wersję z poprawionym `js-yaml`.
