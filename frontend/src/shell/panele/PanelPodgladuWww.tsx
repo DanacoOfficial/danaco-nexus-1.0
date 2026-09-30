@@ -1,17 +1,81 @@
-// Panel „podglad-www”: podgląd strony z inspekcją albo przeglądarka agenta na żywo
-// (adres z przedrostkiem `na-zywo:`, kontekstPaneli.tsx).
+// Panel „podglad-www”: podgląd strony z inspekcją (szkic strony, plik HTML projektu Kodu)
+// albo przeglądarka agenta na żywo (adres z przedrostkiem `na-zywo:`, kontekstPaneli.tsx).
 
+import { useCallback, useEffect, useState } from "react";
+import { rozbierzAdresPodgladu, tekstDolaczenia } from "../../components/podglad-www/adresPodgladu";
+import { PodgladWww } from "../../components/podglad-www/PodgladWww";
+import type { DolaczenieDoRozmowy } from "../../components/podglad-www/typy";
 import type { ZawartoscPanelu } from "./model";
+import { useOtwieraniePaneli } from "./kontekstPaneli";
 
 export interface PanelPodgladuWwwProps {
   zawartosc: Extract<ZawartoscPanelu, { rodzaj: "podglad-www" }>;
 }
 
-export function PanelPodgladuWww({ zawartosc }: PanelPodgladuWwwProps) {
+function Komunikat({ tekst }: { tekst: string }) {
   return (
-    <div className="p-4" data-zaslepka="podglad-www">
-      <p className="text-sm font-medium text-fg">Podgląd strony</p>
-      <p className="mt-1 break-all text-xs text-muted">{zawartosc.adres}</p>
-    </div>
+    <p role="status" className="p-4 text-sm text-muted">
+      {tekst}
+    </p>
   );
+}
+
+/** Zaznaczony element i „Popraw ten element” trafiają do pola wiadomości rozmowy w oknie. */
+function useDolaczanie(): (dane: DolaczenieDoRozmowy) => void {
+  const panele = useOtwieraniePaneli();
+  const dolacz = panele?.dolaczDoRozmowy;
+  return useCallback((dane) => dolacz?.(tekstDolaczenia(dane)), [dolacz]);
+}
+
+/** Adres z sesją aplikacji zamieniany na adres z podpisem: ramka w piaskownicy nie niesie ciasteczek. */
+function useAdresPodpisany(projekt: string | null): { korzen: string | null; blad: boolean } {
+  const [wynik, setWynik] = useState<{ projekt: string; korzen: string } | "blad" | null>(null);
+  useEffect(() => {
+    if (projekt === null) return;
+    const przerwij = new AbortController();
+    setWynik(null);
+    void fetch(`/api/kod/projekty/${encodeURIComponent(projekt)}/podglad-adres`, { signal: przerwij.signal, credentials: "same-origin" })
+      .then((odpowiedz) => (odpowiedz.ok ? (odpowiedz.json() as Promise<{ adres?: string }>) : null))
+      .then((dane) => setWynik(dane?.adres ? { projekt, korzen: dane.adres } : "blad"))
+      .catch(() => {
+        if (!przerwij.signal.aborted) setWynik("blad");
+      });
+    return () => przerwij.abort();
+  }, [projekt]);
+  if (projekt === null) return { korzen: null, blad: false };
+  if (wynik === "blad") return { korzen: null, blad: true };
+  return { korzen: wynik && wynik.projekt === projekt ? wynik.korzen : null, blad: false };
+}
+
+function PodgladStrony({ adres }: { adres: string }) {
+  const rozbior = rozbierzAdresPodgladu(adres);
+  const naDolacz = useDolaczanie();
+  const podpis = useAdresPodpisany(rozbior?.rodzaj === "projektKodu" ? rozbior.projekt : null);
+
+  if (!rozbior) {
+    return (
+      <div>
+        <Komunikat tekst="Ten adres nie jest stroną z projektu ani szkicem strony." />
+        <p className="break-all px-4 text-xs text-muted">{adres}</p>
+      </div>
+    );
+  }
+  const korzen = rozbior.rodzaj === "podpisany" ? rozbior.korzen : podpis.korzen;
+  if (podpis.blad) return <Komunikat tekst="Nie udało się otworzyć podglądu projektu. Odśwież okno i spróbuj ponownie." />;
+  if (!korzen) return <Komunikat tekst="Wczytywanie podglądu…" />;
+  return (
+    <PodgladWww
+      key={`${korzen}${rozbior.sciezka}${rozbior.urzadzenie}`}
+      tytul="Podgląd strony"
+      korzen={korzen}
+      sciezka={rozbior.sciezka || undefined}
+      urzadzenie={rozbior.urzadzenie}
+      naDolaczDoRozmowy={naDolacz}
+      className="size-full"
+    />
+  );
+}
+
+export function PanelPodgladuWww({ zawartosc }: PanelPodgladuWwwProps) {
+  return <PodgladStrony adres={zawartosc.adres} />;
 }

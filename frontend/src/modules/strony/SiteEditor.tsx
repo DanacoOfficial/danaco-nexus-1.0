@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RunEvent } from "../../api";
 import { CloseIcon, RefreshIcon } from "../../components/icons";
 import { formatSize } from "../../runState";
+import { useOtwieraniePaneli } from "../../shell/panele/kontekstPaneli";
 import { useOknoModalne } from "../../ui/useOknoModalne";
 import { Button, Select } from "../../ui";
 import { useConfirm, useZapytaj } from "../_biuro/ui";
@@ -47,6 +48,8 @@ export function SiteEditor({
   const [panel, setPanel] = useState<Panel>("none");
   const [mobileTab, setMobileTab] = useState<"chat" | "preview">("chat");
   const [source, setSource] = useState<{ path: string; content: string } | null>(null);
+  const [inspekcja, setInspekcja] = useState(false);
+  const panele = useOtwieraniePaneli();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const promptSent = useRef(false);
@@ -154,6 +157,22 @@ export function SiteEditor({
   const htmlPages = (site?.files ?? []).filter((file) => /\.html?$/i.test(file.path)).map((file) => file.path);
   const width = DEVICE_WIDTHS[device];
   const frameSrc = site ? `${site.preview_url}${page}` : "";
+  // Podgląd z inspekcją w drugim panelu okna roboczego; szerokość urządzenia jedzie w adresie.
+  const otworzInspekcje = (urzadzenie: Device = device, podstrona = page) => {
+    if (!site || !panele) return;
+    const parametr = urzadzenie === "desktop" ? "" : `${podstrona.includes("?") ? "&" : "?"}urzadzenie=${urzadzenie === "tablet" ? "tablet" : "telefon"}`;
+    panele.otworzObok({ rodzaj: "podglad-www", adres: `${site.preview_url}${podstrona}${parametr}` });
+    setInspekcja(true);
+  };
+  const zmienUrzadzenie = (next: Device) => {
+    setDevice(next);
+    if (inspekcja) otworzInspekcje(next);
+  };
+  const zmienPodstrone = (path: string) => {
+    const next = path === "index.html" ? "" : path;
+    setPage(next);
+    if (inspekcja) otworzInspekcje(device, next);
+  };
   const textFile = (path: string) => /\.(html?|css|m?js|json|svg|txt|md|xml|csv|webmanifest)$/i.test(path);
 
   return (
@@ -274,7 +293,7 @@ export function SiteEditor({
               <Segmented
                 label="Szerokość podglądu"
                 value={device}
-                onChange={setDevice}
+                onChange={zmienUrzadzenie}
                 options={[
                   { value: "desktop", label: "Komputer", icon: <DesktopIcon size={15} /> },
                   { value: "tablet", label: "Tablet", icon: <TabletIcon size={15} /> },
@@ -288,11 +307,16 @@ export function SiteEditor({
                   size="sm"
                   className="w-44"
                   value={page || "index.html"}
-                  onChange={(path) => setPage(path === "index.html" ? "" : path)}
+                  onChange={zmienPodstrone}
                   options={htmlPages.map((path) => ({ value: path, label: path }))}
                 />
               )}
               <span className="flex-1" />
+              {panele && (
+                <Button variant="secondary" size="sm" onClick={() => otworzInspekcje()} disabled={!site}>
+                  Podgląd z inspekcją
+                </Button>
+              )}
               {conversation.running && <Spinner label="Asystent pracuje…" />}
               <button type="button" className="icon-btn" onClick={() => setFrameKey((key) => key + 1)} aria-label="Odśwież podgląd">
                 <RefreshIcon size={18} />

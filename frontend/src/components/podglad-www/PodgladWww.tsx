@@ -26,6 +26,8 @@ export interface PodgladWwwProps {
   /** Dokument HTML zamiast adresu (wynik rozmowy). */
   srcdoc?: string;
   naDolaczDoRozmowy?: (dane: DolaczenieDoRozmowy) => void;
+  /** Szerokość na starcie; dalej zmienia ją przełącznik w pasku. */
+  urzadzenie?: Exclude<Urzadzenie, "wlasna">;
   className?: string;
 }
 
@@ -50,7 +52,7 @@ function zNarzedziami(korzen: string, sciezka: string): string {
   return `${korzen}${sciezkaBezZapytania}?${parametry.toString()}${hash ? `#${hash}` : ""}`;
 }
 
-export function PodgladWww({ tytul, korzen, sciezka = "index.html", srcdoc, naDolaczDoRozmowy, className = "" }: PodgladWwwProps) {
+export function PodgladWww({ tytul, korzen, sciezka = "index.html", srcdoc, naDolaczDoRozmowy, urzadzenie: urzadzenieStartowe = "komputer", className = "" }: PodgladWwwProps) {
   const ramkaRef = useRef<HTMLIFrameElement>(null);
   const [kanal, setKanal] = useState<ZrodloRamki | null>(null);
   const [historia, setHistoria] = useState<string[]>([sciezka]);
@@ -59,7 +61,7 @@ export function PodgladWww({ tytul, korzen, sciezka = "index.html", srcdoc, naDo
   const [klucz, setKlucz] = useState(0);
   const [wpis, setWpis] = useState(sciezka);
   const [blad, setBlad] = useState("");
-  const [urzadzenie, setUrzadzenie] = useState<Urzadzenie>("komputer");
+  const [urzadzenie, setUrzadzenie] = useState<Urzadzenie>(urzadzenieStartowe);
   const [wlasna, setWlasna] = useState(600);
   const [narzedzia, setNarzedzia] = useState(true);
   const trybAdresu = srcdoc === undefined && korzen !== undefined;
