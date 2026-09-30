@@ -24,8 +24,9 @@ Stan faz według zlecenia (rozdz. 6). Legenda: ukończone · w toku · zablokowa
 
 ## Stan testów E2E
 
-2026-09-30: pełny zestaw 16 scenariuszy Playwright na żywym stosie (Stalwart, Nexus Accounts, płaszczyzna
-sterowania, Account Center, webmail) — 16/16 zaliczonych w 2,2 min (`tests/e2e`, opis w `docs/testy-e2e.md`).
+2026-09-30: pełny zestaw 17 scenariuszy Playwright na żywym stosie (Stalwart, Nexus Accounts, płaszczyzna
+sterowania, Account Center, webmail, asystent na Ollamie) — 17/17 zaliczonych w 3,2 min (`tests/e2e`, opis
+w `docs/testy-e2e.md`).
 
 ## Kolejność pracy
 

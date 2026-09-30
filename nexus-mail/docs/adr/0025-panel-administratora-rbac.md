@@ -23,7 +23,11 @@ sterowania i API administracyjne Accounts nie wiedzą nic o rolach portalu.
    klienta usługowego `nexus-admin-service` (`client_credentials`, zakresy `mail:admin` i `accounts:admin`).
    Przeglądarka nigdy nie dostaje tych tokenów; portal ma własną sesję BFF (ADR-0021) z klientem `nexus-admin`.
 4. **Nadawanie ról** — tylko `authorizeGrant`: z `admins.manage`, nie powyżej własnej roli, nigdy sobie.
-5. **Audyt** — każda operacja portalu (dozwolona i odmówiona) trafia do audytu z aktorem, rolą, operacją,
+5. **Podział repozytoriów** — `nexus-mail-admin` zawiera `packages/rbac` i `apps/admin-api`; interfejs portalu
+   to `nexus-mail/apps/admin` (Next.js, 13102) w monorepo klientów, bo korzysta z `@nexus-mail/bff`,
+   design systemu, i18n i komponentów Account Center (kreator DNS) przez `workspace:*`. Jego BFF trzyma
+   sesję (klient `nexus-admin`, zasób `urn:nexus:admin`) i woła `admin-api` tokenem z sesji.
+6. **Audyt** — każda operacja portalu (dozwolona i odmówiona) trafia do audytu z aktorem, rolą, operacją,
    organizacją celu i wynikiem, bez danych osobowych celu poza identyfikatorem.
 
 ## Konsekwencje

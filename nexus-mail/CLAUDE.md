@@ -10,11 +10,11 @@ i `PROGRESS.md`.
 
 | Katalog | Zawartość | Technologia |
 |---|---|---|
-| `nexus-mail/` | monorepo klientów: `apps/web`, `apps/desktop`, `apps/mobile`, `apps/account-center`; `packages/jmap-client`, `packages/domain`, `packages/sync`, `packages/design-system`, `packages/i18n`, `packages/api-clients` | pnpm workspaces, TypeScript strict, Next.js, Tauri 2, Expo |
+| `nexus-mail/` | monorepo klientów: `apps/web`, `apps/desktop`, `apps/mobile`, `apps/account-center`, `apps/admin` (interfejs portalu administratora, ADR-0025); `packages/jmap-client`, `packages/domain`, `packages/sync`, `packages/design-system`, `packages/i18n`, `packages/api-clients` | pnpm workspaces, TypeScript strict, Next.js, Tauri 2, Expo |
 | `nexus-mail-server/` | konfiguracja Stalwarta 0.16.24 (plan NDJSON, Sieve, antyspam), płaszczyzna sterowania `control-plane` | NestJS |
 | `nexus-mail-accounts/` | dostawca OIDC, konta, MFA, passkeys, urządzenia, provisioning | NestJS, PostgreSQL, Valkey |
 | `nexus-mail-copilot/` | brama modeli, adaptery dostawców, asystent (`assistant`) | NestJS |
-| `nexus-mail-admin/` | portal administratora (Next.js) i jego API | NestJS + Next.js |
+| `nexus-mail-admin/` | API portalu administratora (`apps/admin-api`) i macierz ról (`packages/rbac`) | NestJS, PostgreSQL |
 | `nexus-mail-infra/` | Docker Compose, Helm, Terraform, Caddy/Nginx, DNS, monitoring, kopie, DR | |
 
 Repozytorium koordynacji śledzi tylko: `CLAUDE.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECISIONS.md`,
