@@ -23,6 +23,7 @@ integracyjne serwera — dopiero po `stack.sh down`, które przywraca katalog we
 | Plik | Co sprawdza |
 |---|---|
 | `account-center.spec.ts` | bramka F6: rejestracja w Nexus Accounts → skrzynka w Account Center (dostępność na żywo, nazwa zastrzeżona odrzucona) → SSO do webmaila → wysyłka i odbiór |
+| `rules.spec.ts` | reguła zapisana w webmailu staje się skryptem Sieve konta; Stalwart odkłada pasującą pocztę do wskazanego folderu przy doręczeniu |
 | `webmail.spec.ts` | logowanie OIDC, wysyłka do siebie i odczyt w czytniku (iframe), wyszukiwanie z operatorami, cofnięcie wysyłki do szkiców, wylogowanie kończące sesję dostawcy |
 
 Użytkownicy powstają przez publiczne API rejestracji; link weryfikacyjny odczytywany jest z Mailpit.
