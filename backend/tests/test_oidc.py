@@ -570,3 +570,14 @@ def test_bez_wystawcy_dostawca_niedostepny(tmp_path: Path, settings: Settings) -
     with TestClient(create_app(ustawienia)) as test_client:
         assert test_client.get("/.well-known/openid-configuration").status_code == 503
         assert test_client.get("/oauth/authorize").status_code == 503
+
+
+def test_katalog_kluczy_tylko_do_odczytu_daje_503(tmp_path: Path, settings: Settings) -> None:
+    katalog = tmp_path / "konfiguracja-ro"
+    katalog.mkdir(mode=0o500)
+    ustawienia = settings.model_copy(update={"oidc_klucze_dir": katalog / "oidc-klucze"})
+    try:
+        with TestClient(create_app(ustawienia), base_url=WYSTAWCA) as test_client:
+            assert test_client.get("/.well-known/jwks.json").status_code == 503
+    finally:
+        katalog.chmod(0o700)

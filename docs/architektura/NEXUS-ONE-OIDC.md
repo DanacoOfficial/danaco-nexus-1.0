@@ -46,8 +46,10 @@ Zmiana hasła i usunięcie konta kończą wszystkie rodziny konta.
 ## Klucze
 
 Pliki `<kid>.pem` (PKCS#8, 0600) w `NEXUS_OIDC_KLUCZE_DIR`, domyślnie `<etap>/konfiguracja/oidc-klucze` (0700).
-Pierwszy klucz zakłada pierwsze użycie. Rotacja: `nexus-cli oidc-klucze rotuj`; stan: `pokaz`; usunięcie
-kluczy po retencji: `sprzataj`.
+Usługa API ma katalog konfiguracji tylko do odczytu (`ProtectSystem=strict`), więc pierwszy klucz etapu
+zakłada przed pierwszym logowaniem `deploy/nexus-cli.sh oidc-klucze pokaz` (przedsionek: z `--przedsionek`);
+bez klucza `jwks.json` i `/oauth/token` odpowiadają 503. Rotacja: `oidc-klucze rotuj`; usunięcie kluczy po
+retencji: `sprzataj`. W środowisku bez ograniczeń (testy, rozwój) pierwszy klucz zakłada pierwsze użycie.
 
 ## Dla etapu zasobów
 
