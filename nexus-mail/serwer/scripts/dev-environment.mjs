@@ -15,7 +15,9 @@ if (!run) {
 const ports = JSON.parse(
   readFileSync(new URL('../stalwart/environments/dev-ports.json', import.meta.url), 'utf8'),
 );
-const localDomains = ['example.com', 'example.net'];
+// example.edu authenticates through Nexus Accounts (OIDC directory); the others use the internal directory.
+const localDomains = ['example.com', 'example.net', 'example.edu'];
+const oidcDomains = new Set(['example.edu']);
 // example.org plays a remote sender: its DKIM key is held by the tests, its SPF authorizes 127.0.0.1.
 const zoneDomains = [...localDomains, 'example.org'];
 const selectors = [
@@ -29,7 +31,11 @@ const publicPem = (path) =>
 const environment = {
   hostname: 'mail.example.com',
   primaryDomain: 'example.com',
-  domains: localDomains.map((name) => ({ name, directory: 'internal', reportAddress: `dmarc@${name}` })),
+  domains: localDomains.map((name) => ({
+    name,
+    directory: oidcDomains.has(name) ? 'oidc' : 'internal',
+    reportAddress: `dmarc@${name}`,
+  })),
   listeners: Object.fromEntries(
     Object.entries(ports.stalwart).map(([name, port]) => [name, `127.0.0.1:${port}`]),
   ),
@@ -55,7 +61,12 @@ const environment = {
     url: `http://127.0.0.1:${ports.controlPlane}/internal/webhooks/stalwart`,
     signatureKeyVariable: 'NEXUS_WEBHOOK_KEY',
   },
-  oidc: null,
+  oidc: {
+    issuerUrl: `http://127.0.0.1:${ports.accounts}/oidc`,
+    audience: 'nexus-mail',
+    scopes: ['mail'],
+    usernameClaim: 'email',
+  },
   limits: {
     maxMessageSizeBytes: 52_428_800,
     maxRecipients: 100,

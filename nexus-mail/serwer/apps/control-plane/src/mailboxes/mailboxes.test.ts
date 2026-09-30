@@ -235,3 +235,29 @@ describe('mailboxes', () => {
     expect(again.body.released).toEqual([]);
   });
 });
+
+describe('account lifecycle', () => {
+  it('removes every mailbox of a deleted account when Nexus Accounts asks', async () => {
+    const { ACCOUNTS_JWT_DOUBLE } = await import('../test-support/harness.js');
+    await createMailbox('jan.kowalski', 'subject-1');
+    await createMailbox('jan.nowak', 'subject-1');
+    await createMailbox('anna.nowak', 'subject-2');
+    await api().delete('/internal/accounts/subject-1').set({ authorization: 'Bearer x.y.z' }).expect(401);
+    await api().delete('/internal/accounts/subject-1').set({ authorization: `Bearer ${ACCOUNTS_JWT_DOUBLE}` }).expect(204);
+    const left = await api().get('/v1/mailboxes').query({ owner: 'subject-1' }).set(h.auth).expect(200);
+    expect(left.body).toEqual([]);
+    const audit = await h.pool.query<{ actor: string }>("SELECT actor FROM audit_log WHERE action = 'mailbox.delete'");
+    expect(audit.rows.map((row) => row.actor)).toEqual(['nexus-accounts', 'nexus-accounts']);
+    // Nothing to delete is still a success, so retries are idempotent.
+    await api().delete('/internal/accounts/subject-1').set(h.auth).expect(204);
+  });
+
+  it('refuses while any mailbox of the account is under legal hold', async () => {
+    const held = await createMailbox('jan.kowalski', 'subject-3');
+    await createMailbox('jan.nowak', 'subject-3');
+    await api().put(`/v1/mailboxes/${held.id}/legal-hold`).set(h.auth).send({ enabled: true }).expect(200);
+    await api().delete('/internal/accounts/subject-3').set(h.auth).expect(409);
+    const left = await api().get('/v1/mailboxes').query({ owner: 'subject-3' }).set(h.auth).expect(200);
+    expect(left.body).toHaveLength(2);
+  });
+});

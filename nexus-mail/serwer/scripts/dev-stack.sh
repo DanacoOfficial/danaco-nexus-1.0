@@ -91,7 +91,7 @@ ensure_secret() {
 
 ensure_dkim() {
   local domain
-  for domain in example.com example.net example.org; do
+  for domain in example.com example.net example.edu example.org; do
     mkdir -p "$RUN/dkim/$domain"
     [[ -s $RUN/dkim/$domain/rsa.key ]] || openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$RUN/dkim/$domain/rsa.key" 2>/dev/null
     [[ -s $RUN/dkim/$domain/ed25519.key ]] || openssl genpkey -algorithm ED25519 -out "$RUN/dkim/$domain/ed25519.key" 2>/dev/null

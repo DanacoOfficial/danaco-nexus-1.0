@@ -54,7 +54,13 @@ describe('control plane with Stalwart', () => {
         SYSTEM_DOMAINS: 'example.com,example.net,example.org',
         STALWART_URL: stack.httpUrl,
       }),
-      { pool, stalwart: admin, dns: () => Promise.resolve([]), clock: () => new Date() },
+      {
+        pool,
+        stalwart: admin,
+        dns: () => Promise.resolve([]),
+        clock: () => new Date(),
+        verifyAccessToken: () => Promise.resolve(null),
+      },
       false,
     );
     await app.listen(0, '127.0.0.1');

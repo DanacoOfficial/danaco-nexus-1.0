@@ -3,6 +3,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { type DnsQuery, serverQuery } from '@nexus-mail/dns-zone';
 import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 import pg from 'pg';
+import { accessTokenVerifier } from './access-token.js';
 import { AuditController } from './audit.controller.js';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { SQL_POOL, type SqlPool } from './database/database.js';
@@ -10,12 +11,12 @@ import { ControlPlaneStore } from './database/store.js';
 import { DomainsController } from './domains/domains.controller.js';
 import { DomainsService } from './domains/domains.service.js';
 import { HealthController } from './health.controller.js';
-import { MailboxesController } from './mailboxes/mailboxes.controller.js';
+import { AccountLifecycleController, MailboxesController } from './mailboxes/mailboxes.controller.js';
 import { MailboxesService } from './mailboxes/mailboxes.service.js';
 import { MailingListsController } from './mailing-lists/mailing-lists.controller.js';
 import { MailingListsService } from './mailing-lists/mailing-lists.service.js';
 import { ProblemDetailsFilter } from './problem.js';
-import { CLOCK, type Clock, DNS_QUERY, STALWART } from './tokens.js';
+import { ACCESS_TOKEN_VERIFIER, type AccessTokenVerifier, CLOCK, type Clock, DNS_QUERY, STALWART } from './tokens.js';
 import { TraceController } from './trace/trace.controller.js';
 import { TraceService } from './trace/trace.service.js';
 
@@ -25,6 +26,7 @@ export interface ControlPlaneDependencies {
   stalwart: StalwartAdminClient;
   dns: DnsQuery;
   clock: Clock;
+  verifyAccessToken: AccessTokenVerifier;
 }
 
 export function productionDependencies(config: AppConfig): ControlPlaneDependencies {
@@ -36,6 +38,7 @@ export function productionDependencies(config: AppConfig): ControlPlaneDependenc
     }),
     dns: serverQuery(config.DNS_RESOLVER),
     clock: () => new Date(),
+    verifyAccessToken: accessTokenVerifier(config),
   };
 }
 
@@ -47,6 +50,7 @@ export class AppModule {
       controllers: [
         HealthController,
         AuditController,
+        AccountLifecycleController,
         DomainsController,
         MailboxesController,
         MailingListsController,
@@ -58,6 +62,7 @@ export class AppModule {
         { provide: STALWART, useValue: dependencies.stalwart },
         { provide: DNS_QUERY, useValue: dependencies.dns },
         { provide: CLOCK, useValue: dependencies.clock },
+        { provide: ACCESS_TOKEN_VERIFIER, useValue: dependencies.verifyAccessToken },
         { provide: APP_FILTER, useClass: ProblemDetailsFilter },
         ControlPlaneStore,
         DomainsService,

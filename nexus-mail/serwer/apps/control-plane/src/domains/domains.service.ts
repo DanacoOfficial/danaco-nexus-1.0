@@ -83,6 +83,8 @@ export class DomainsService {
       verifiedAt: domain.verifiedAt?.toISOString() ?? null,
       dkim: keys
         .filter((key) => key.stage !== 'retired')
+        // Keys are generated concurrently; a stable order keeps responses comparable between calls.
+        .sort((a, b) => a.selector.localeCompare(b.selector))
         .map((key) => ({ selector: key.selector, algorithm: key.algorithm, stage: key.stage })),
     };
   }
