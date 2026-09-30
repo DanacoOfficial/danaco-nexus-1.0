@@ -1,0 +1,209 @@
+diff --git a/chrome/updater/branding.gni b/chrome/updater/branding.gni
+index 2b6f9e23b21e320440b34e9d7d31f14b625cccb6..cea2dc228a76cf3725f1098ce74004b7378f661c 100644
+--- a/chrome/updater/branding.gni
++++ b/chrome/updater/branding.gni
+@@ -3,37 +3,40 @@
+ # found in the LICENSE file.
+ 
+ import("//build/config/chrome_build.gni")
++import("//nexus/build/config/nexus_services.gni")
+ 
+ if (is_chrome_branded) {
+   import("//chrome/updater/internal/branding_google.gni")
+ } else {
+-  browser_name = "Chromium"
+-  browser_product_name = "Chromium"
+-  crash_product_name = "ChromiumUpdater"
+-  crash_upload_url = "https://clients2.google.com/cr/staging_report"
+-  help_center_url = "http://support.google.com/installer/"
+-  app_logo_url = "https://dl.google.com/update2/installers/icons/"
+-  keystone_app_name = "ChromiumSoftwareUpdate"
+-  keystone_bundle_identifier = "org.chromium.Keystone"
+-  mac_browser_bundle_identifier = "org.chromium.Chromium"
+-  mac_updater_bundle_identifier = "org.chromium.ChromiumUpdater"
+-  privileged_helper_bundle_name = "ChromiumUpdaterPrivilegedHelper"
+-  privileged_helper_name = "org.chromium.Chromium.UpdaterPrivilegedHelper"
++  # Nexus One Updater (ADR-0007): own identity; update checks, crash reports
++  # and event logs go to the Nexus update server (no Google endpoints).
++  browser_name = "Nexus One"
++  browser_product_name = "Nexus One"
++  crash_product_name = "NexusOneUpdater"
++  crash_upload_url = nexus_updater_crash_url
++  help_center_url = "https://my.nexus-one.app/help/"
++  app_logo_url = "https://update.nexus-one.app/icons/"
++  keystone_app_name = "NexusOneSoftwareUpdate"
++  keystone_bundle_identifier = "app.nexus-one.Keystone"
++  mac_browser_bundle_identifier = "app.nexus-one.NexusOne"
++  mac_updater_bundle_identifier = "app.nexus-one.NexusOneUpdater"
++  privileged_helper_bundle_name = "NexusOneUpdaterPrivilegedHelper"
++  privileged_helper_name = "app.nexus-one.NexusOne.UpdaterPrivilegedHelper"
+   updater_app_icon_path = "//chrome/app/theme/chromium/mac/app.icns"
+-  updater_company_full_name = "Chromium Authors"
+-  updater_company_short_name = "Chromium"
+-  updater_company_short_name_lowercase = "chromium"
+-  updater_company_short_name_uppercase = "CHROMIUM"
+-  updater_copyright =
+-      "Copyright 2020 The Chromium Authors. All rights reserved."
+-  updater_product_full_name = "ChromiumUpdater"
+-  updater_product_full_name_dashed_lowercase = "chromium-updater"
+-  updater_product_full_display_name = "Chromium Updater"
+-  updater_metainstaller_name = "Chromium Installer"
++  updater_company_full_name = "Danaco"
++  updater_company_short_name = "Danaco"
++  updater_company_short_name_lowercase = "danaco"
++  updater_company_short_name_uppercase = "DANACO"
++  updater_copyright = "Copyright 2026 Danaco. All rights reserved."
++  updater_product_full_name = "NexusOneUpdater"
++  updater_product_full_name_dashed_lowercase = "nexus-one-updater"
++  updater_product_full_display_name = "Nexus One Updater"
++  updater_metainstaller_name = "Nexus One Installer"
++  # Set from the Apple Developer ID of the release pipeline (BLOCKERS B-05).
+   mac_team_identifier = "PLACEHOLDER"
+-  updater_appid = "{6e8ffa8f-e7e2-4000-9884-589283c27015}"
+-  browser_appid = "{5d8d08af-2df9-4da2-86c1-eac353a0ca32}"
+-  qualification_appid = "{43f3a046-04b3-4443-a770-d67dae90e440}"
++  updater_appid = "{3f1d6c52-7a0e-4b8f-9c61-2d4e8a5b7c10}"
++  browser_appid = "{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}"
++  qualification_appid = "{c7b3e8d2-1f4a-4e59-b6d0-9a2c5e8f1b43}"
+   platform_experience_helper_appid = "{b84ca560-bb0c-4ec9-a288-df67e15354c7}"
+   crx_pkhash = ""
+   legacy_service_name_prefix = "cupdate"
+@@ -41,8 +44,8 @@ if (is_chrome_branded) {
+   setup_mutex_prefix = "{25569F82-3B67-4185-8127-88E4CF803680}"
+   grdfile_name = "chromium_strings"
+   extra_args_is_chrome_branded = "IS_CHROME_BRANDED=False"
+-  update_check_url = "https://omaha-qa.sandbox.google.com/service/update2/json"
+-  updater_event_logging_url = "https://play.googleapis.com/staging/log/"
++  update_check_url = nexus_update_check_url
++  updater_event_logging_url = nexus_updater_event_url
+ 
+   UpdaterLegacyLibGUID = "4C61BB05-94D1-4BAB-B69C-C34195AF92CA"
+   GoogleUpdate3WebUserClassGUID = "75828ED1-7BE8-45D0-8950-AA85CBF74510"
+diff --git a/components/update_client/BUILD.gn b/components/update_client/BUILD.gn
+index 3b2f387695256c03e84f2221b066f496a0a3b91e..bcafd3a48a108824a91db73595e80857cd4818e7 100644
+--- a/components/update_client/BUILD.gn
++++ b/components/update_client/BUILD.gn
+@@ -181,6 +181,7 @@ static_library("update_client") {
+     "//components/client_update_protocol",
+     "//components/crx_file",
+     "//components/prefs",
++    "//nexus/services:buildflags",
+     "//components/version_info",
+     "//components/zucchini:zucchini_lib",
+     "//crypto",
+@@ -354,6 +355,7 @@ source_set("unit_tests") {
+     "//components/client_update_protocol",
+     "//components/crx_file",
+     "//components/prefs",
++    "//nexus/services:buildflags",
+     "//components/prefs:test_support",
+     "//components/services/patch:in_process",
+     "//components/services/patch/public/mojom",
+diff --git a/components/update_client/DEPS b/components/update_client/DEPS
+index 393b5af39f6f1b6c07a2f69149aaf04ea6fd8193..826a123af39d69879e5dc65315722106a87bbe08 100644
+--- a/components/update_client/DEPS
++++ b/components/update_client/DEPS
+@@ -8,6 +8,7 @@ include_rules = [
+   "+components/zucchini",
+   "+crypto",
+   "+mojo/public",
++  "+nexus/services/buildflags.h",
+   "+third_party/puffin",
+   "+third_party/re2",
+   "+third_party/zlib",
+diff --git a/components/update_client/request_sender.cc b/components/update_client/request_sender.cc
+index a1a02bde1e4790ed712374c6898679bc0fff3804..692c902429382d96e29b19fdff0a79331f96311f 100644
+--- a/components/update_client/request_sender.cc
++++ b/components/update_client/request_sender.cc
+@@ -27,7 +27,10 @@
+ #include "components/update_client/update_client_errors.h"
+ #include "components/update_client/update_client_metrics.h"
+ #include "components/update_client/utils.h"
++#include "base/base64.h"
++#include "nexus/services/buildflags.h"
+ #include "url/gurl.h"
++#include "url/url_constants.h"
+ 
+ namespace update_client {
+ 
+@@ -190,6 +193,23 @@ const std::string& SelectCupServerProof(
+   return response_cup_server_proof;
+ }
+ 
++// Nexus One (ADR-0007): the Nexus update server signs with its own key;
++// every other server (Chrome Web Store, components) keeps the upstream key.
++std::unique_ptr<client_update_protocol::Cup> BuildNexusSigner() {
++  std::string spki;
++  if (!base::Base64Decode(BUILDFLAG(NEXUS_CUP_PUBLIC_KEY), &spki)) {
++    return nullptr;
++  }
++  return std::make_unique<client_update_protocol::Cup>(
++      BUILDFLAG(NEXUS_CUP_KEY_VERSION), base::as_byte_span(spki));
++}
++
++bool IsNexusUpdateServer(const GURL& url) {
++  const GURL nexus(BUILDFLAG(NEXUS_UPDATE_CHECK_URL));
++  return url.SchemeIs(url::kHttpsScheme) && url.host() == nexus.host() &&
++         url.EffectiveIntPort() == nexus.EffectiveIntPort();
++}
++
+ client_update_protocol::Cup BuildSigner() {
+   return base::FeatureList::IsEnabled(
+              client_update_protocol::features::kPqcCupSigning)
+@@ -203,7 +223,9 @@ client_update_protocol::Cup BuildSigner() {
+ 
+ RequestSender::RequestSender(
+     scoped_refptr<NetworkFetcherFactory> fetcher_factory)
+-    : fetcher_factory_(fetcher_factory), signer_(BuildSigner()) {}
++    : fetcher_factory_(fetcher_factory),
++      signer_(BuildSigner()),
++      nexus_signer_(BuildNexusSigner()) {}
+ 
+ RequestSender::~RequestSender() = default;
+ 
+@@ -240,9 +262,12 @@ void RequestSender::SendInternal() {
+   GURL url(*cur_url_);
+   VLOG(2) << "url: " << url.spec();
+ 
++  active_signer_ = (nexus_signer_ && IsNexusUpdateServer(url))
++                       ? nexus_signer_.get()
++                       : &signer_;
+   if (use_signing_) {
+     std::string request_query_string =
+-        signer_.PrepareRequestParameters(request_body_);
++        active_signer_->PrepareRequestParameters(request_body_);
+     url = BuildUpdateUrl(url, request_query_string);
+   }
+   VLOG_IF(2, !url.is_valid()) << "url is not valid.";
+@@ -292,7 +317,7 @@ void RequestSender::SendInternalComplete(
+ 
+     CHECK(use_signing_);
+     const base::TimeTicks start_time = base::TimeTicks::Now();
+-    const bool valid = signer_.ValidateResponse(
++    const bool valid = active_signer_->ValidateResponse(
+         response_body,
+         SelectCupServerProof(response_cup_server_proof, response_etag));
+     metrics::RecordCupValidationResult(valid);
+diff --git a/components/update_client/request_sender.h b/components/update_client/request_sender.h
+index a7e3f10f26a801b508e30b2e2ce4b05d0a05563f..c8bfa61e3953b11f6c0f609908b3c5f5099ef36a 100644
+--- a/components/update_client/request_sender.h
++++ b/components/update_client/request_sender.h
+@@ -14,6 +14,7 @@
+ 
+ #include "base/containers/flat_map.h"
+ #include "base/functional/callback.h"
++#include "base/memory/raw_ptr.h"
+ #include "base/memory/ref_counted.h"
+ #include "base/sequence_checker.h"
+ #include "components/client_update_protocol/cup.h"
+@@ -113,6 +114,10 @@ class RequestSender : public base::RefCountedThreadSafe<RequestSender> {
+   std::vector<GURL>::const_iterator cur_url_;
+   std::unique_ptr<NetworkFetcher> network_fetcher_;
+   client_update_protocol::Cup signer_;
++  // Nexus One: signer for the Nexus update server and the one used for the
++  // current URL (signer_ or *nexus_signer_).
++  std::unique_ptr<client_update_protocol::Cup> nexus_signer_;
++  raw_ptr<client_update_protocol::Cup> active_signer_ = &signer_;
+ 
+   int response_code_ = -1;
+ };

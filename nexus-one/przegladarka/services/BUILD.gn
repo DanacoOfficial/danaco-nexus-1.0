@@ -10,6 +10,9 @@ buildflag_header("buildflags") {
     "NEXUS_PORTAL_ORIGIN=\"$nexus_portal_origin\"",
     "NEXUS_ASSISTANT_API=\"$nexus_assistant_api\"",
     "NEXUS_CLOUD_API=\"$nexus_cloud_api\"",
+    "NEXUS_UPDATE_CHECK_URL=\"$nexus_update_check_url\"",
+    "NEXUS_CUP_KEY_VERSION=$nexus_cup_key_version",
+    "NEXUS_CUP_PUBLIC_KEY=\"$nexus_cup_public_key\"",
   ]
 }
 

@@ -5,6 +5,10 @@ source_set("browser") {
   sources = [
     "collections/collections_store.cc",
     "collections/collections_store.h",
+    "profiles/family_navigation_throttle.cc",
+    "profiles/family_navigation_throttle.h",
+    "profiles/profile_kind.cc",
+    "profiles/profile_kind.h",
     "signin/signin_request.cc",
     "signin/signin_request.h",
     "ui/color/nexus_color_mixer.cc",
@@ -35,6 +39,7 @@ source_set("unit_tests") {
   testonly = true
   sources = [
     "collections/collections_store_unittest.cc",
+    "profiles/profile_kind_unittest.cc",
     "signin/signin_request_unittest.cc",
     "ui/color/nexus_color_mixer_unittest.cc",
     "ui/color/nexus_theme_prefs_unittest.cc",

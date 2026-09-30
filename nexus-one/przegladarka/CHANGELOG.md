@@ -10,4 +10,11 @@ numer wydania Nexus.
   podmiana w tekstach interfejsu).
 - Schemat `nexus://` jako wyświetlana postać stron wewnętrznych (ADR-0011).
 - Wbudowana konfiguracja Gaia: logowanie kontem Nexus i synchronizacja z Nexus Sync (ADR-0019).
+- Sidebar: Asystent, Cloud, Kolekcje (z Workspaces), Notatki; `Ctrl+Shift+.` (ADR-0026).
+- Logowanie kontem Nexus (OAuth 2.1 + PKCE) i tokeny per usługa dla paneli.
+- Motywy z tokenów Nexus Design System, warianty ciemne Dark/AMOLED/Midnight.
+- Synchronizacja kolekcji i Workspaces przez prefy Sync (ADR-0027).
+- Rodzaje profili i filtr treści profilu rodzinnego; katalog polityk `/etc/nexus-one/policies`
+  (ADR-0028).
+- Nexus One Updater: tożsamość i serwer aktualizacji Nexus (`chrome/updater/branding.gni`).
 - `nexus_unittests`, skrypty `export-patches.sh`, `rebrand-strings.py`, `generate-strings.py`.
