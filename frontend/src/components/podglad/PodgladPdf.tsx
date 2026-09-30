@@ -233,7 +233,7 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
         <button type="button" className={przycisk} onClick={() => przejdz(biezaca - 1)} disabled={biezaca <= 1} aria-label="Poprzednia strona">
           ‹
         </button>
-        <label className="flex items-center gap-1 text-xs text-muted">
+        <label className="flex items-center gap-1.5 text-xs text-muted">
           <span>Strona</span>
           <input
             type="number"
