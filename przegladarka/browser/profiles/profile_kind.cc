@@ -65,7 +65,11 @@ std::optional<std::string> NormalizeFilterHost(std::string_view value) {
   if (host.starts_with("www.")) {
     host.erase(0, 4);
   }
-  if (host.find('.') == std::string::npos) {
+  // GURL percent-escapes characters such as spaces in hosts; a filter entry
+  // must be a plain DNS name.
+  if (host.find('.') == std::string::npos ||
+      host.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789.-") !=
+          std::string::npos) {
     return std::nullopt;
   }
   return host;
