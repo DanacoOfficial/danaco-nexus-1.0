@@ -87,7 +87,9 @@ services:
     networks: [internal]
 
   stalwart:
-    image: stalwartlabs/stalwart:v0.16.24
+    # The initialiser image is the official v0.16.24 with patched OpenSSL; here it runs the server itself.
+    image: ${REGISTRY:-nexus-mail}/stalwart-init:${TAG:-dev}
+    entrypoint: [/usr/local/bin/stalwart]
     restart: unless-stopped
     environment:
       NEXUS_ADMIN_PASSWORD_FILE: /run/secrets/stalwart_admin_password

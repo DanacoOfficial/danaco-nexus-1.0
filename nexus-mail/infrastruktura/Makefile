@@ -1,7 +1,7 @@
 COMPOSE := docker compose -f compose/compose.yaml --env-file compose/.env.example
 SECRETS := postgres_password accounts_data_key accounts_cookie_keys captcha_secret admin_service_secret \
 	center_service_secret control_plane_service_token stalwart_admin_password stalwart_system_password \
-	webhook_secret web_session_key center_session_key admin_session_key
+	webhook_secret web_session_key center_session_key admin_session_key grafana_admin_password
 
 
 .PHONY: check secrets images
@@ -11,6 +11,9 @@ check:
 	$(COMPOSE) config --quiet
 	$(COMPOSE) --profile assistant config --quiet
 	$(COMPOSE) -f compose/compose.dev.yaml config --quiet
+	$(COMPOSE) -f compose/compose.observability.yaml config --quiet
+	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable backup/*.sh
+	docker run --rm -v "$$PWD/compose/observability:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.7.3 check config /etc/prometheus/prometheus.yml
 
 # Random secrets (mode 0600) for a fresh installation; existing files are kept.
 secrets:
