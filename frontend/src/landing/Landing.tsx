@@ -3,6 +3,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { CloudIcon, FileIcon, Logo, PauseIcon, PlayIcon, ToolIcon } from "../components/icons";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { LogotypStrony } from "../prerender/logotyp";
 import { ruchWyciszonySystemowo, ustawOgraniczonyRuch } from "../preferencje";
 import { useReducedMotion } from "../ui/useReducedMotion";
@@ -428,8 +429,11 @@ function Hero() {
 /** Wyciszenie animacji całej strony — widoczne i dostępne bez konta i bez zmiany ustawień systemu.
  Gdy system prosi o ograniczony ruch, przycisk tylko to mówi: ustawienia systemu nie łamiemy. */
 function PrzelacznikRuchu() {
-  const ograniczony = useReducedMotion();
-  const systemowo = ruchWyciszonySystemowo();
+  // Napis zależy od ustawień przeglądarki, więc pierwszy render hydratacji pokazuje stan domyślny
+  // (jak HTML z prerenderu), a właściwy — zaraz po niej.
+  const zPrerenderu = useRenderZPrerenderu();
+  const ograniczony = useReducedMotion() && !zPrerenderu;
+  const systemowo = !zPrerenderu && ruchWyciszonySystemowo();
   return (
     <button
       type="button"
