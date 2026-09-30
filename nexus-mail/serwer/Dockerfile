@@ -15,6 +15,8 @@ RUN \
   && pnpm --filter @nexus-mail/control-plane deploy --prod --legacy /out
 
 FROM node:24-bookworm-slim
+# The runtime needs only node: npm and corepack (with their bundled tar, undici, ip-address) are removed.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=13002
 WORKDIR /app
 COPY --from=build --chown=node:node /out ./
