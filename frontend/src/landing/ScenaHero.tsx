@@ -1,6 +1,6 @@
-// Scena produktu w hero: nagranie uruchomienia aplikacji z pakietu ruchu.
+// Scena produktu w hero: nagranie jednego zadania z filmu „Nexus w pracy” (motyw jasny: uruchomienie aplikacji).
 //
-// Nagranie z pakietu motion pokazuje prawdziwy ekran w ruchu – produkt, a nie jego opis.
+// Nagranie pokazuje prawdziwy ekran w ruchu – produkt, a nie jego opis.
 // Makieta złożona z elementów interfejsu zostaje jako zapas: przy ograniczonym ruchu
 // w systemie i gdy nagranie się nie wczyta.
 //
