@@ -23,6 +23,15 @@ W pasku adresu strony wewnętrzne wyświetlają się jako `nexus://` (ADR-0011).
    (na żądanie użytkownika), otwieranie adresów, logowanie, kolekcje, Workspaces, historię, wariant
    ciemnego motywu. Każde żądanie ma identyfikator odpowiedzi i jest walidowane.
 
+## Polecenia przeglądarki
+
+W przypiętej wersji Chromium polecenia `IDC_*` przechodzą przez `CommandActionUpdater`: polecenie
+działa (i jest włączone) tylko wtedy, gdy ma akcję zmapowaną w `chrome_action_id.h`
+(`E(kAction…, IDC_…)`) i zarejestrowaną w `BrowserActions` (`browser_actions.cc`). Samo
+`UpdateCommandEnabled` w `BrowserCommandController` nie wystarcza — polecenie pozostaje wyłączone.
+Polecenia Nexus: panele sidebara (`SidePanelAction`) i `IDC_SHOW_NEXUS_SETTINGS`
+(`kActionShowNexusSettings`, otwiera `chrome://nexus-settings`).
+
 ## Zasoby
 
 Strony budowane są przez Vite do `webui/dist` i pakowane przez GRIT. Po zmianie `webui/src` trzeba

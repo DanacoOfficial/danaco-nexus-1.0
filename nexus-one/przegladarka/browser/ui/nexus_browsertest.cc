@@ -10,23 +10,27 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+#include "chrome/browser/ui/location_bar/location_bar.h"
+#include "chrome/browser/ui/omnibox/omnibox_view.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/toolbar/app_menu_model.h"
+#include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
-#include "chrome/browser/ui/location_bar/location_bar.h"
-#include "chrome/browser/ui/omnibox/omnibox_view.h"
+#include "components/prefs/pref_service.h"
 #include "components/sync/base/sync_util.h"
 #include "components/version_info/channel.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
-#include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/extension_urls.h"
 #include "extensions/test/extension_test_message_listener.h"
@@ -34,8 +38,6 @@
 #include "google_apis/gaia/gaia_urls.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
-#include "components/prefs/pref_service.h"
-#include "content/public/browser/navigation_entry.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
 #include "nexus/services/buildflags.h"
@@ -64,9 +66,7 @@ class NexusBrowserTest : public InProcessBrowserTest {
     side_panel()->SetNoDelaysForTesting(true);
   }
 
-  SidePanelUI* side_panel() {
-    return browser()->GetFeatures().side_panel_ui();
-  }
+  SidePanelUI* side_panel() { return browser()->GetFeatures().side_panel_ui(); }
 
   // Opens a sidebar module and waits until its page has rendered.
   content::WebContents* OpenPanel(SidePanelEntryId id, const char* element) {
@@ -80,10 +80,9 @@ class NexusBrowserTest : public InProcessBrowserTest {
     EXPECT_EQ(contents->GetLastCommittedURL().scheme(), "chrome");
     EXPECT_TRUE(base::test::RunUntil([&] {
       return content::EvalJs(contents,
-                             content::JsReplace(
-                                 "!!customElements.get($1) && "
-                                 "!!document.querySelector($1)",
-                                 element))
+                             content::JsReplace("!!customElements.get($1) && "
+                                                "!!document.querySelector($1)",
+                                                element))
           .ExtractBool();
     })) << content::EvalJs(contents, "document.documentElement.outerHTML")
                .ExtractString();
@@ -105,7 +104,8 @@ class NexusBrowserTest : public InProcessBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, VersionPageNamesNexusOne) {
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("chrome://version")));
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), GURL("chrome://version")));
   const std::string text =
       content::EvalJs(browser()->tab_strip_model()->GetActiveWebContents(),
                       "document.body.innerText")
@@ -133,20 +133,21 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NewTabOpensNexusPage) {
   EXPECT_EQ(tab->GetLastCommittedURL(), GURL("chrome://newtab/"));
   EXPECT_EQ(tab->GetController().GetLastCommittedEntry()->GetURL(),
             GURL("chrome://nexus-newtab/"));
-  EXPECT_EQ(true, content::EvalJs(
-                      tab, "customElements.whenDefined('nexus-newtab-app')"
-                           ".then(() => document.querySelector("
-                           "'nexus-newtab-app').updateComplete)"
-                           ".then(() => !!document.querySelector("
-                           "'nexus-newtab-app main.newtab'))"));
+  EXPECT_EQ(true,
+            content::EvalJs(tab,
+                            "customElements.whenDefined('nexus-newtab-app')"
+                            ".then(() => document.querySelector("
+                            "'nexus-newtab-app').updateComplete)"
+                            ".then(() => !!document.querySelector("
+                            "'nexus-newtab-app main.newtab'))"));
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeHandsFinishedDownloadsToPages) {
   ASSERT_TRUE(embedded_test_server()->Start());
   ui_test_utils::DownloadURL(
       browser(), embedded_test_server()->GetURL("/downloads/a_zip_file.zip"));
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
-                                           GURL("chrome://nexus-welcome/")));
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), GURL("chrome://nexus-welcome/")));
   content::WebContents* page =
       browser()->tab_strip_model()->GetActiveWebContents();
   const base::Value listed = Send(page, "listDownloads");
@@ -170,28 +171,28 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeHandsFinishedDownloadsToPages) {
 
   base::ListValue unknown;
   unknown.Append("not-a-download");
-  EXPECT_EQ(Send(page, "readDownload", std::move(unknown))
-                .GetDict()
-                .FindBool("ok"),
-            false);
+  EXPECT_EQ(
+      Send(page, "readDownload", std::move(unknown)).GetDict().FindBool("ok"),
+      false);
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, WelcomePageChoosesProfileKind) {
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
-                                           GURL("chrome://nexus-welcome/")));
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), GURL("chrome://nexus-welcome/")));
   content::WebContents* tab =
       browser()->tab_strip_model()->GetActiveWebContents();
-  EXPECT_EQ(true, content::EvalJs(
-                      tab,
-                      "customElements.whenDefined('nexus-welcome-app')"
-                      ".then(async () => {"
-                      "  const app = document.querySelector('nexus-welcome-app');"
-                      "  while (app.kind === undefined) {"
-                      "    await new Promise(r => setTimeout(r, 20));"
-                      "  }"
-                      "  await app.choose('family');"
-                      "  return app.kind === 'family';"
-                      "})"));
+  EXPECT_EQ(true,
+            content::EvalJs(
+                tab,
+                "customElements.whenDefined('nexus-welcome-app')"
+                ".then(async () => {"
+                "  const app = document.querySelector('nexus-welcome-app');"
+                "  while (app.kind === undefined) {"
+                "    await new Promise(r => setTimeout(r, 20));"
+                "  }"
+                "  await app.choose('family');"
+                "  return app.kind === 'family';"
+                "})"));
   EXPECT_EQ(browser()->GetProfile()->GetPrefs()->GetString(kProfileKindPref),
             "family");
 
@@ -209,8 +210,7 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, WelcomePageChoosesProfileKind) {
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, RunsManifestV3ExtensionsFromWebStore) {
   EXPECT_EQ(extension_urls::GetWebstoreUpdateUrl().host(),
             "clients2.google.com");
-  EXPECT_EQ(extension_urls::GetWebstoreLaunchURL().host(),
-            "chrome.google.com");
+  EXPECT_EQ(extension_urls::GetWebstoreLaunchURL().host(), "chrome.google.com");
 
   extensions::TestExtensionDir dir;
   dir.WriteManifest(R"({
@@ -253,6 +253,28 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SettingsPageShowsNexusSettings) {
   EXPECT_NE(lang, "en");
 }
 
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, AppMenuOpensNexusSettings) {
+  AppMenuModel menu(BrowserView::GetBrowserViewForBrowser(browser()),
+                    browser());
+  menu.Init();
+  EXPECT_TRUE(menu.GetIndexOfCommandId(IDC_SHOW_NEXUS_SETTINGS).has_value());
+
+  const GURL settings("chrome://nexus-settings/");
+  content::TestNavigationObserver observer(settings);
+  observer.StartWatchingNewWebContents();
+  observer.WatchExistingWebContents();
+  ASSERT_TRUE(chrome::ExecuteCommand(browser(), IDC_SHOW_NEXUS_SETTINGS));
+  observer.Wait();
+  EXPECT_EQ(settings, browser()
+                          ->tab_strip_model()
+                          ->GetActiveWebContents()
+                          ->GetLastCommittedURL());
+  // A second request switches to the open page instead of adding a tab.
+  const int tabs = browser()->tab_strip_model()->count();
+  chrome::ExecuteCommand(browser(), IDC_SHOW_NEXUS_SETTINGS);
+  EXPECT_EQ(tabs, browser()->tab_strip_model()->count());
+}
+
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, IdentityAndSyncUseNexusServices) {
   const std::string account = BUILDFLAG(NEXUS_ACCOUNT_ORIGIN);
   EXPECT_EQ(GaiaUrls::GetInstance()->oauth2_token_url().spec(),
@@ -272,8 +294,9 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OpensEverySidebarModule) {
   OpenPanel(SidePanelEntryId::kNexusHistory, "nexus-history-app");
   content::WebContents* notes =
       OpenPanel(SidePanelEntryId::kNexusNotes, "nexus-collections-app");
-  EXPECT_EQ(content::EvalJs(notes, "document.querySelector("
-                                   "'nexus-collections-app').mode"),
+  EXPECT_EQ(content::EvalJs(notes,
+                            "document.querySelector("
+                            "'nexus-collections-app').mode"),
             "notes");
 }
 
@@ -288,17 +311,17 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ToggleCommandShowsAndHidesSidebar) {
   }));
   EXPECT_TRUE(
       chrome::ExecuteCommand(browser(), IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL));
-  EXPECT_TRUE(
-      base::test::RunUntil([&] { return !side_panel()->IsSidePanelShowing(); }));
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return !side_panel()->IsSidePanelShowing(); }));
   // The other modules open directly.
-  for (auto [command, id] :
-       {std::pair{IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL, SidePanelEntryId::kNexusCloud},
-        std::pair{IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL,
-                  SidePanelEntryId::kNexusCollections},
-        std::pair{IDC_SHOW_NEXUS_NOTES_SIDE_PANEL,
-                  SidePanelEntryId::kNexusNotes},
-        std::pair{IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL,
-                  SidePanelEntryId::kNexusHistory}}) {
+  for (auto [command, id] : {std::pair{IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL,
+                                       SidePanelEntryId::kNexusCloud},
+                             std::pair{IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL,
+                                       SidePanelEntryId::kNexusCollections},
+                             std::pair{IDC_SHOW_NEXUS_NOTES_SIDE_PANEL,
+                                       SidePanelEntryId::kNexusNotes},
+                             std::pair{IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL,
+                                       SidePanelEntryId::kNexusHistory}}) {
     EXPECT_TRUE(chrome::ExecuteCommand(browser(), command));
     EXPECT_TRUE(base::test::RunUntil([&] {
       return side_panel()->IsSidePanelEntryShowing(SidePanelEntryKey(id));
@@ -337,7 +360,8 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeReadsTheActiveTabOnRequest) {
   EXPECT_EQ(*page.GetDict().FindStringByDottedPath("value.url"),
             embedded_test_server()->GetURL("/title2.html").spec());
 
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("chrome://version")));
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), GURL("chrome://version")));
   base::Value internal = Send(panel, "getActivePageContent");
   EXPECT_FALSE(*internal.GetDict().FindBool("ok"));
 }
