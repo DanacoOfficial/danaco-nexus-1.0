@@ -31,6 +31,9 @@ go zdjąć — ani w przeglądarce, ani czyszcząc dane Sync.
 - Każda zmiana w dzienniku audytu rodzica i dziecka.
 
 ## Konsekwencje
+- Po stronie przeglądarki: `sync_integration_tests` `FamilyPrefsSyncTest` wstrzykuje do FakeServer
+  prefy o dokładnie takich wartościach, jakie pisze serwer, i sprawdza rodzaj profilu i filtr w obu
+  trybach Sync (`kSyncTheFeature`, `kSyncTransportOnly`) bez dodatkowych flag — oba przechodzą.
 - Testy integracyjne: powiązanie, walidacja, dostarczenie przez GetUpdates, odrzucenie commitu dziecka,
   odtworzenie po wyczyszczeniu, obce konta (404), kod wygasły, hasło Sync.
 - Widok w portalu Account: sekcja „Rodzina” (kod zaproszenia, lista dzieci, edycja filtra).
