@@ -44,7 +44,7 @@ Osobisty, Pro i Grupa, opisuje [cennik](/portal/cennik).
 
 ## Kto za tym stoi
 
-Twórcą Danaco Nexus jest [Dariusz Naharnowicz](/portal/s/autor). Produkt prowadzi Danaco Holding
-Group Sp. z o.o. z siedzibą w Cieszynie – dane spółki są na stronie [Kontakt](/portal/kontakt).
+Twórcą Danaco Nexus jest [Dariusz Naharnowicz](/portal/s/autor). Produkt prowadzi Danaco Group –
+dane spółki są na stronie [Kontakt](/portal/kontakt).
 To, jak Nexus działa i gdzie leżą Twoje pliki, opisuje poradnik
 [„Jak działa Danaco Nexus”](/portal/wiedza/jak-dziala-danaco-nexus).

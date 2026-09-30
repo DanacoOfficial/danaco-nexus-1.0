@@ -62,7 +62,7 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
-import { SPRZEDAWCA, adresSiedziby } from "../portal/sprzedawca";
+import { SPRZEDAWCA } from "../portal/sprzedawca";
 import { sciezka } from "../portal/trasy";
 import { adresZakupu } from "../rejestracja";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
@@ -577,7 +577,7 @@ function PrzykladyDoPobrania() {
   );
 }
 
-/** „Kto tworzy Nexusa”: spółka, autor i adres kontaktowy – dane ze stopki (`portal/sprzedawca.ts`) i strony autora. */
+/** „Kto tworzy Nexusa”: marka, autor i adres kontaktowy, bez danych spółki (decyzja właściciela 3) – te są w stopce i na stronie Kontakt. */
 function KtoTworzy() {
   return (
     <div className="kto-tworzy landing-karta mt-10 grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-10 md:p-8">
@@ -594,14 +594,6 @@ function KtoTworzy() {
         </p>
       </div>
       <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-subtle">Spółka</dt>
-          <dd className="mt-1 font-medium">{SPRZEDAWCA.nazwa}</dd>
-        </div>
-        <div>
-          <dt className="text-subtle">Siedziba</dt>
-          <dd className="mt-1 font-medium">{adresSiedziby()}</dd>
-        </div>
         <div>
           <dt className="text-subtle">Autor</dt>
           <dd className="mt-1 font-medium">{TWORCA_NEXUSA.autor}</dd>
