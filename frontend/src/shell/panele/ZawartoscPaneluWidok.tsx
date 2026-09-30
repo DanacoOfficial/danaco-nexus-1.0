@@ -1,12 +1,11 @@
 // Renderer zawartości panelu. Rozmowę i moduł podaje powłoka (mają własne, ciężkie zależności
-// i stan), pozostałe rodzaje rysuje ten plik.
-//
-// Zaślepki „plik” i „podglad-www” czekają na komponenty podglądu plików i podglądu strony;
-// terminal to dziś terminal pomocniczy modułu Kod (po wdrożeniu terminala powłoki – jego widok).
+// i stan); plik, terminal i podgląd strony rysują osobne komponenty paneli z tego katalogu.
 
 import type { ReactNode } from "react";
-import { Terminal } from "../../modules/kod/Terminal";
 import type { ZawartoscPanelu } from "./model";
+import { PanelPliku } from "./PanelPliku";
+import { PanelPodgladuWww } from "./PanelPodgladuWww";
+import { PanelTerminala } from "./PanelTerminala";
 
 export interface RenderyZawartosci {
   rozmowa?: (z: Extract<ZawartoscPanelu, { rodzaj: "rozmowa" }>) => ReactNode;
@@ -24,26 +23,10 @@ export function ZawartoscPaneluWidok({ zawartosc, rendery }: { zawartosc: Zawart
     case "modul":
       return <>{rendery?.modul?.(zawartosc) ?? <Komunikat tekst={`Moduł: ${zawartosc.modul}`} />}</>;
     case "terminal":
-      return zawartosc.projekt ? (
-        <Terminal project={zawartosc.projekt} />
-      ) : (
-        <Komunikat tekst="Wybierz projekt, aby otworzyć terminal." />
-      );
+      return <PanelTerminala zawartosc={zawartosc} />;
     case "plik":
-      // Zaślepka do czasu podglądu plików (PodgladPliku).
-      return (
-        <div className="p-4" data-zaslepka="plik">
-          <p className="text-sm font-medium text-fg">{zawartosc.nazwa}</p>
-          <p className="mt-1 text-xs text-muted">{zawartosc.mime}</p>
-        </div>
-      );
+      return <PanelPliku zawartosc={zawartosc} />;
     case "podglad-www":
-      // Zaślepka do czasu podglądu strony (PodgladWww).
-      return (
-        <div className="p-4" data-zaslepka="podglad-www">
-          <p className="text-sm font-medium text-fg">Podgląd strony</p>
-          <p className="mt-1 break-all text-xs text-muted">{zawartosc.adres}</p>
-        </div>
-      );
+      return <PanelPodgladuWww zawartosc={zawartosc} />;
   }
 }
