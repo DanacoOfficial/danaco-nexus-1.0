@@ -26,6 +26,8 @@ z załączników `text/calendar` po stronie serwera.
 ## Zadania (sprawdzone 2026-09-30)
 
 Sesja nie ogłasza osobnego `urn:ietf:params:jmap:tasks`, ale `CalendarEvent/set` na żywym
-Stalwarcie przyjmuje obiekt `@type: Task` z `due` i `progress` (utworzony bez błędu). Zadania
-będą więc przechowywane w kalendarzu jako JSCalendar `Task`; przed widokiem zadań trzeba jeszcze
-sprawdzić, czy `CalendarEvent/get` zwraca je z typem `Task` i polami `due`/`progress`.
+Stalwarcie przyjmuje obiekt `@type: Task` z `due` i `progress` (utworzony bez błędu). Odczyt
+`CalendarEvent/get` zwraca obiekt z `@type: Task`, `due`, `timeZone` i `progress` bez zmian, więc
+zadania są przechowywane w kalendarzu jako JSCalendar `Task`. Uwaga: odwołanie do wyniku
+`/created/*/id` z `CalendarEvent/set` w tej samej paczce Stalwart odrzuca (`invalidResultReference`)
+— identyfikatory utworzonych obiektów trzeba odczytać z odpowiedzi i wysłać drugie żądanie.
