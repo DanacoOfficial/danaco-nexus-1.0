@@ -246,6 +246,12 @@ export class PortalService {
     return this.controlPlane.setQuota(mailbox.id, quotaBytes);
   }
 
+  /** Replaces the aliases of a mailbox; the control plane checks each address is free and in a usable domain. */
+  async setAliases(subject: string, mailboxId: string, aliases: string[]): Promise<Mailbox> {
+    const mailbox = await this.ownedMailbox(subject, mailboxId, 'aliases.write');
+    return this.controlPlane.setAliases(mailbox.id, aliases);
+  }
+
   /** Stops (or allows again) sending from a mailbox, e.g. after an account takeover. */
   async setSuspended(subject: string, mailboxId: string, enabled: boolean): Promise<Mailbox> {
     const mailbox = await this.ownedMailbox(subject, mailboxId, 'users.lock');

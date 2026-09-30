@@ -149,6 +149,16 @@ export class ControlPlaneClient {
     );
   }
 
+  setAliases(id: string, aliases: string[]): Promise<Mailbox> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/mailboxes/${encodeURIComponent(id)}/aliases`),
+      this.token,
+      { method: 'PUT', body: { aliases } },
+    );
+  }
+
   setSuspended(id: string, enabled: boolean): Promise<Mailbox> {
     return call(
       'control-plane',

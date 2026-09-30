@@ -27,6 +27,7 @@ let controlPlane: {
   mailbox: ReturnType<typeof vi.fn>;
   setQuota: ReturnType<typeof vi.fn>;
   setSuspended: ReturnType<typeof vi.fn>;
+  setAliases: ReturnType<typeof vi.fn>;
   domain: ReturnType<typeof vi.fn>;
   lists: ReturnType<typeof vi.fn>;
   createList: ReturnType<typeof vi.fn>;
@@ -78,6 +79,9 @@ beforeEach(async () => {
     ),
     setQuota: vi.fn((id: string, quotaBytes: number) =>
       Promise.resolve({ ...mailbox(id, 'alice'), quotaBytes }),
+    ),
+    setAliases: vi.fn((id: string, aliases: string[]) =>
+      Promise.resolve({ ...mailbox(id, 'alice'), aliases }),
     ),
     setSuspended: vi.fn((id: string, enabled: boolean) =>
       Promise.resolve({ ...mailbox(id, 'alice'), suspended: enabled }),
@@ -161,6 +165,10 @@ describe('PortalService mailboxes', () => {
     expect(await portal.setQuota('admin-a', 'm-alice', 5)).toMatchObject({ quotaBytes: 5 });
     expect(await portal.setSuspended('helpdesk-a', 'm-alice', true)).toMatchObject({ suspended: true });
     expect(controlPlane.setQuota).toHaveBeenCalledWith('m-alice', 5);
+    expect(await portal.setAliases('admin-a', 'm-alice', ['info@a.example'])).toMatchObject({
+      aliases: ['info@a.example'],
+    });
+    await expect(portal.setAliases('helpdesk-a', 'm-alice', [])).rejects.toThrow('denied');
   });
 
   it('refuses mailboxes of another organization and unowned mailboxes', async () => {

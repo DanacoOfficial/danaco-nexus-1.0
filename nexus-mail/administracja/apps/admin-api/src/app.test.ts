@@ -71,6 +71,7 @@ async function start(
     mailboxesOf: vi.fn(() => Promise.resolve([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }])),
     mailbox: vi.fn(() => Promise.resolve({ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' })),
     setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
+    setAliases: vi.fn((id: string, aliases: string[]) => Promise.resolve({ id, aliases })),
     setSuspended: vi.fn((id: string, suspended: boolean) => Promise.resolve({ id, suspended })),
     trace: vi.fn(() =>
       Promise.resolve([
@@ -361,6 +362,19 @@ describe('mailboxes', () => {
       .send({ enabled: true });
     expect(suspended.body).toEqual({ id: 'm1', suspended: true });
     expect(controlPlane.setSuspended).toHaveBeenCalledWith('m1', true);
+    const aliases = await request(server)
+      .put('/v1/mailboxes/m1/aliases')
+      .set('authorization', token)
+      .send({ aliases: ['info@a.example'] });
+    expect(aliases.body).toEqual({ id: 'm1', aliases: ['info@a.example'] });
+    expect(
+      (
+        await request(server)
+          .put('/v1/mailboxes/m1/aliases')
+          .set('authorization', token)
+          .send({ aliases: ['x'] })
+      ).status,
+    ).toBe(400);
     expect(
       (
         await request(server)

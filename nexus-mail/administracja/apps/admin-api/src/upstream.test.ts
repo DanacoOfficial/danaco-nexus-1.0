@@ -44,8 +44,10 @@ describe('ControlPlaneClient mailboxes', () => {
       Response.json({ id: 'm 1' }),
       Response.json({ id: 'm 1' }),
       Response.json({ id: 'm 1' }),
+      Response.json({ id: 'm 1' }),
     );
     const client = new ControlPlaneClient('http://cp', 'service', fetch);
+    await client.setAliases('m 1', ['a@x.example']);
     await client.mailboxesOf('u 1');
     await client.mailbox('m 1');
     await client.setQuota('m 1', 10);
@@ -53,6 +55,7 @@ describe('ControlPlaneClient mailboxes', () => {
     expect(
       calls.map((call) => `${call.init.method} ${call.url} ${String(call.init.body ?? '')}`.trim()),
     ).toEqual([
+      'PUT http://cp/v1/mailboxes/m%201/aliases {"aliases":["a@x.example"]}',
       'GET http://cp/v1/mailboxes?owner=u%201',
       'GET http://cp/v1/mailboxes/m%201',
       'PUT http://cp/v1/mailboxes/m%201/quota {"quotaBytes":10}',

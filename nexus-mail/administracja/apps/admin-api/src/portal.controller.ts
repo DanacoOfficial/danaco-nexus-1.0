@@ -47,6 +47,7 @@ const DomainName = z.string().regex(/^[a-z0-9.-]{3,253}$/);
 const Recipients = z.array(z.email()).max(5000);
 const ListBody = z.object({ localPart: z.string().regex(/^[a-z0-9._-]{1,64}$/), recipients: Recipients });
 const RecipientsBody = z.object({ recipients: Recipients });
+const AliasesBody = z.object({ aliases: z.array(z.email()).max(50) });
 /** One of address or Message-ID; the range defaults to the last day. */
 const TraceQuerySchema = z
   .object({
@@ -263,6 +264,12 @@ export class PortalController {
   async quota(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
     const { quotaBytes } = parse(QuotaBody, body);
     return this.portal.setQuota(await this.subject(request), parse(MailboxId, id), quotaBytes);
+  }
+
+  @Put('mailboxes/:id/aliases')
+  async aliases(@Req() request: Request, @Param('id') id: string, @Body() body: unknown) {
+    const { aliases } = parse(AliasesBody, body);
+    return this.portal.setAliases(await this.subject(request), parse(MailboxId, id), aliases);
   }
 
   @Put('mailboxes/:id/suspended')
