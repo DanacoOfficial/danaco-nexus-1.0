@@ -29,6 +29,21 @@ async function call<T>(
   return (await response.json()) as T;
 }
 
+export type ServiceState = 'up' | 'down';
+
+/** Timeout of a liveness probe; a slower service counts as down. */
+export const PROBE_TIMEOUT_MS = 2000;
+
+/** `up` when the service's `/health/live` answers 2xx in time; the cause of a failure is not kept. */
+async function probe(fetchImpl: typeof fetch, url: string, timeoutMs: number): Promise<ServiceState> {
+  try {
+    const response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
+    return response.ok ? 'up' : 'down';
+  } catch {
+    return 'down';
+  }
+}
+
 export interface Domain {
   name: string;
   kind: string;
@@ -50,6 +65,10 @@ export class ControlPlaneClient {
 
   domains(): Promise<Domain[]> {
     return call('control-plane', this.fetchImpl, this.url('/v1/domains'), this.token);
+  }
+
+  live(timeoutMs: number = PROBE_TIMEOUT_MS): Promise<ServiceState> {
+    return probe(this.fetchImpl, this.url('/health/live'), timeoutMs);
   }
 
   domain(name: string): Promise<Domain> {
@@ -328,6 +347,26 @@ export class AccountsClient {
       await this.token(),
     );
     return result.users;
+  }
+
+  /** Every user, page by page (Accounts returns at most 200 per request). */
+  async everyUser(): Promise<UserProfile[]> {
+    const users: UserProfile[] = [];
+    for (;;) {
+      const search = new URLSearchParams({ query: '', limit: '200', offset: String(users.length) });
+      const page = await call<{ users: UserProfile[]; total: number }>(
+        'accounts',
+        this.fetchImpl,
+        this.url(`/v1/admin/users?${search.toString()}`),
+        await this.token(),
+      );
+      users.push(...page.users);
+      if (page.users.length === 0 || users.length >= page.total) return users;
+    }
+  }
+
+  live(timeoutMs: number = PROBE_TIMEOUT_MS): Promise<ServiceState> {
+    return probe(this.fetchImpl, this.url('/health/live'), timeoutMs);
   }
 
   async organizations(): Promise<Organization[]> {

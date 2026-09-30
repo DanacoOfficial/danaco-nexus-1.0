@@ -110,4 +110,43 @@ describe('AuditStore', () => {
     expect(all).toHaveLength(2);
     expect(all[0]).toMatchObject({ actor: 'u3', role: null });
   });
+
+  it('counts the refusals of an organization since a moment', async () => {
+    const db = await memoryDatabase();
+    const audit = new AuditStore(db);
+    const denied = (organizationId: string) =>
+      audit.record({
+        actor: 'u1',
+        role: 'helpdesk',
+        operation: 'policies.write',
+        organizationId,
+        target: null,
+        outcome: 'denied',
+        reason: 'operation',
+      });
+    await denied('org-a');
+    await denied('org-a');
+    await denied('org-b');
+    await audit.record({
+      actor: 'u1',
+      role: 'admin',
+      operation: 'domains.read',
+      organizationId: 'org-a',
+      target: null,
+      outcome: 'allowed',
+    });
+    await db.query(
+      "UPDATE portal_audit SET at = '2020-01-01T00:00:00Z' WHERE id = (SELECT min(id) FROM portal_audit)",
+    );
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    expect(await audit.countDenied('org-a', since)).toBe(1);
+    expect(await audit.countDenied('org-b', since)).toBe(1);
+    expect(await audit.countDenied('org-c', since)).toBe(0);
+    expect(await audit.countDenied('org-a', new Date('2019-01-01T00:00:00Z'))).toBe(2);
+  });
+
+  it('reads a missing count as zero', async () => {
+    const audit = new AuditStore({ query: () => Promise.resolve({ rows: [] as never[], rowCount: 0 }) });
+    expect(await audit.countDenied('org-a', new Date())).toBe(0);
+  });
 });
