@@ -27,6 +27,14 @@ ZEROSSL = "acme.zerossl.com-v2-dv90"
 pytestmark = pytest.mark.skipif(shutil.which("openssl") is None, reason="brak openssl")
 
 
+def _openssl_z_not_before() -> bool:
+    """Czy ``openssl req`` przyjmuje ``-not_before`` (OpenSSL ≥ 3.4; runner Ubuntu 24.04 ma 3.0)."""
+    if shutil.which("openssl") is None:
+        return False
+    pomoc = subprocess.run(["openssl", "req", "-help"], capture_output=True, text=True, check=False)
+    return "-not_before" in pomoc.stdout + pomoc.stderr
+
+
 def _para(katalog: Path, dni: int, wystawiony_dni_temu: int | None = None) -> Path:
     """Certyfikat i klucz jak w magazynie certmagic: <katalog>/<nazwa>.crt i .key.
 
@@ -111,6 +119,8 @@ def port_tls() -> Iterator[PortTls]:
         proces.wait(timeout=10)
 
 
+@pytest.mark.tools
+@pytest.mark.skipif(not _openssl_z_not_before(), reason="openssl bez opcji -not_before (wymaga ≥ 3.4)")
 def test_zrodlo_to_para_wystawiona_najpozniej_niezaleznie_od_wystawcy(tmp_path: Path) -> None:
     """Gdy Let's Encrypt zawiedzie, certmagic zapisuje certyfikat ZeroSSL w innym katalogu wystawcy."""
     _para(tmp_path / "caddy" / LE / NAZWA, 30, wystawiony_dni_temu=60)

@@ -46,7 +46,7 @@ for argument in "$@"; do
   esac
 done
 
-biezace() { [ -L "$WYDANIA/$1" ] && basename "$(readlink -f "$WYDANIA/$1")" || true; }
+biezace() { if [ -L "$WYDANIA/$1" ]; then basename "$(readlink -f "$WYDANIA/$1")" || true; fi; }
 
 # Etap to dwie jednostki: API i proces roboczy. Obie biorą kod z tego samego wydania,
 # więc obie muszą wstać na nowe — inaczej agent zostałby na poprzednim kodzie.
@@ -265,7 +265,7 @@ if [ "$UKLAD" = aplikacja ]; then
         # własnym znacznikiem — to nie jest wersja.
         ZNACZNIK="$(lista_wersji | grep -v '\.tmp$' | tail -1 || true)"
       fi
-      [ -n "$ZNACZNIK" ] && [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; }
+      if [ -z "$ZNACZNIK" ] || [ ! -d "$WERSJE/$ZNACZNIK" ]; then echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; fi
       [ -d "${PRZEDSIONEK%/*}" ] || { echo "Nie ma katalogu ${PRZEDSIONEK%/*} (zakłada go instalacja)." >&2; exit 1; }
       odmow_podgladu "$ZNACZNIK"
       sprawdz_manifest "$ZNACZNIK"
@@ -299,7 +299,7 @@ if [ "$UKLAD" = aplikacja ]; then
       # Najpierw lista, potem bieżąca: przerwanie w połowie zostawia najwyżej wersję wpisaną
       # dwa razy, a nie wersję, na którą nic nie wskazuje — taką usunęłoby sprzątanie.
       # Promowana wersja znika z listy, jeśli na niej była (lista to wersje sprzed bieżącej).
-      mapfile -t LISTA < <({ znacznik_z "$BIEZACA"; poprzednie; } | grep -vxF -e "$ZNACZNIK" | bez_powtorzen)
+      mapfile -t LISTA < <({ znacznik_z "$BIEZACA"; poprzednie 1; } | grep -vxF -e "$ZNACZNIK" | bez_powtorzen)
       zapisz_poprzednie "${LISTA[@]}"
       przestaw "$BIEZACA" "$WERSJE/$ZNACZNIK"
       exec 8>&-
@@ -335,7 +335,7 @@ case "$ETAP" in
     if [ -z "$ZNACZNIK" ]; then
       ZNACZNIK="$(lista_wersji | tail -1)"
     fi
-    [ -n "$ZNACZNIK" ] && [ -d "$WERSJE/$ZNACZNIK" ] || { echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; }
+    if [ -z "$ZNACZNIK" ] || [ ! -d "$WERSJE/$ZNACZNIK" ]; then echo "Nie ma wydania $ZNACZNIK." >&2; exit 1; fi
     ln -sfn "$WERSJE/$ZNACZNIK" "$WYDANIA/przedsionek"
     przeladuj danaco-nexus-przedsionek.service danaco-nexus-worker-przedsionek.service
     echo "przedsionek: $ZNACZNIK → https://test.danaco-nexus.pl"

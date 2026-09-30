@@ -34,7 +34,7 @@ esac
 [ "$ILE" -ge 1 ] || { echo "--ile musi być co najmniej 1." >&2; exit 2; }
 [ -d "$WERSJE" ] || { echo "Brak katalogu $WERSJE." >&2; exit 1; }
 
-wskazanie() { [ -L "$WYDANIA/$1" ] && basename "$(readlink -f "$WYDANIA/$1")" || true; }
+wskazanie() { if [ -L "$WYDANIA/$1" ]; then basename "$(readlink -f "$WYDANIA/$1")" || true; fi; }
 
 CHRONIONE=$(
   {
