@@ -14,6 +14,7 @@ import { takeSharedContent } from "../share";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
 import { przySmianiePreferencji } from "../preferencje";
 import { applyTheme, nextTheme, storedTheme, ustawMotyw, type ThemeChoice } from "../theme";
+import { CoTuJest } from "./CoTuJest";
 import { POLE_WIADOMOSCI, useEscZatrzymaj } from "./useEscZatrzymaj";
 import { unlockAudio } from "../voice/player";
 import { VoiceMode } from "../voice/VoiceMode";
@@ -515,6 +516,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
                   Naciśnij <kbd className="rounded-sm border border-line px-1.5 py-0.5 font-mono text-xs">Ctrl</kbd>{" "}
                   <kbd className="rounded-sm border border-line px-1.5 py-0.5 font-mono text-xs">K</kbd>, aby otworzyć paletę poleceń.
                 </p>
+                <CoTuJest entries={entries} onOpenModule={(id) => navigate(`/m/${id}`)} />
               </div>
             ) : (
               <div className="space-y-7">
@@ -588,7 +590,8 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
             onPrefillConsumed={() => setPrefill("")}
             onVoice={voiceConfig?.available ? startVoice : undefined}
           />
-          <div className="py-1.5 text-center text-xs text-muted">
+          {/* Przy wysokości okna poniżej 480 px (powiększenie 200 %) każdy wiersz jest cenny: zastrzeżenie znika. */}
+          <div className="py-1.5 text-center text-xs text-muted [@media(max-height:480px)]:hidden">
             Danaco Nexus może się pomylić. Wyniki warto sprawdzić przed użyciem.
           </div>
         </div>
@@ -609,10 +612,10 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     <main className="relative flex min-w-0 flex-1 flex-col bg-app">
       <header className="safe-top flex items-center gap-2 border-b border-line/60 px-3 py-2 md:hidden">
         <Logo size={24} className="rounded-md" />
-        {/* Etykieta paska, nie tytuł dokumentu: własny nagłówek rysuje moduł. Gdy oba były
-            `h1`, na telefonie ta sama nazwa padała dwa razy (np. „Obrazy” w pasku i w nagłówku
-            modułu), a czytnik ekranu ogłaszał dwa tytuły tej samej strony. */}
-        <p className="min-w-0 flex-1 truncate text-[15px] font-medium">{module?.label ?? "Moduł"}</p>
+        {/* Bez nazwy modułu: rysuje ją sam moduł (nagłówek) i dolny pasek. Powtórzona w górnym pasku
+            padała dwa razy (np. „Obrazy” w pasku i w nagłówku modułu), a czytnik ekranu ogłaszał
+            tę samą nazwę podwójnie – jedna nazwa na moduł. */}
+        <span className="min-w-0 flex-1" />
         <TasksButton tasks={tasks} onClick={() => setTasksOpen(true)} />
       </header>
       {/* `overflow-y-auto`: zabezpieczenie domyślne – moduł bez własnego przewijania nie ucina treści. */}

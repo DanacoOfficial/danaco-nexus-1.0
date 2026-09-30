@@ -227,7 +227,7 @@ describe("widok członka opłaconej grupy", () => {
     render(<PasekPlanu onZmienPlan={zmien} />);
 
     expect(
-      await screen.findByText("Wspólny zakres pracy grupy w tym okresie się wyczerpał. Przedłuża go założyciel Szef."),
+      await screen.findByText("Wspólny zakres pracy grupy w tym okresie się wyczerpał. Wykorzystano 30%. Przedłuża go założyciel Szef."),
     ).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
     expect(zmien).not.toHaveBeenCalled();

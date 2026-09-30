@@ -12,7 +12,7 @@
 // „dostęp się wyczerpał” pasek zaprasza do pierwszego zadania.
 
 import { useEffect, useState } from "react";
-import { platnosciApi, zalozycielGrupy, type KredytyInfo, type PlanGrupyInfo } from "./api";
+import { data, platnosciApi, zalozycielGrupy, type KredytyInfo, type PlanGrupyInfo, type SubskrypcjaInfo } from "./api";
 
 type StanPaska = Exclude<KredytyInfo["stan"], "w_porzadku">;
 
@@ -26,10 +26,25 @@ const OPISY_GRUPY: Record<StanPaska, string> = {
   wyczerpany: "Wspólny zakres pracy grupy w tym okresie się wyczerpał.",
 };
 
+/** Ile dostępu wykorzystano, w pełnych procentach; `null`, gdy serwer nie podał zużycia. */
+export function procentZuzycia(zuzycie: number | undefined): number | null {
+  if (typeof zuzycie !== "number" || Number.isNaN(zuzycie)) return null;
+  return Math.round(Math.min(1, Math.max(0, zuzycie)) * 100);
+}
+
+/** Zdanie o odnowieniu (albo końcu) płatnego planu; puste, gdy nie ma daty okresu. */
+export function zdanieOdnowienia(subskrypcja: Pick<SubskrypcjaInfo, "okres_do" | "anuluj_na_koniec" | "ma_platny_plan"> | null): string {
+  if (!subskrypcja?.ma_platny_plan || !subskrypcja.okres_do) return "";
+  const kiedy = data(subskrypcja.okres_do);
+  return subskrypcja.anuluj_na_koniec ? ` Plan kończy się ${kiedy}.` : ` Odnowienie: ${kiedy}.`;
+}
+
 export function PasekPlanu({ onZmienPlan }: { onZmienPlan: () => void }) {
   const [stan, setStan] = useState<KredytyInfo["stan"] | null>(null);
   const [grupa, setGrupa] = useState<PlanGrupyInfo | null>(null);
   const [start, setStart] = useState(false);
+  const [procent, setProcent] = useState<number | null>(null);
+  const [subskrypcja, setSubskrypcja] = useState<SubskrypcjaInfo | null>(null);
 
   useEffect(() => {
     let aktualne = true;
@@ -40,6 +55,14 @@ export function PasekPlanu({ onZmienPlan }: { onZmienPlan: () => void }) {
         setStan(dane.stan);
         setGrupa(dane.grupa ?? null);
         setStart(Boolean(dane.start_dostepny));
+        setProcent(procentZuzycia(dane.zuzycie));
+        // Data odnowienia ma sens tylko wtedy, gdy pasek w ogóle się pokaże.
+        if (dane.stan !== "w_porzadku" && !dane.grupa) {
+          platnosciApi
+            .subskrypcja()
+            .then((sub) => aktualne && setSubskrypcja(sub))
+            .catch(() => undefined);
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -59,12 +82,17 @@ export function PasekPlanu({ onZmienPlan }: { onZmienPlan: () => void }) {
   return (
     <div className="flex flex-nowrap items-center gap-3 border-b border-line/60 bg-raised/70 px-4 py-2 text-sm">
       {grupa ? (
-        <span className={`min-w-0 truncate ${barwa}`}>
-          {OPISY_GRUPY[stan]} Przedłuża go założyciel {zalozycielGrupy(grupa)}.
+        <span className={`min-w-0 ${barwa}`}>
+          {OPISY_GRUPY[stan]}
+          {procent !== null && ` Wykorzystano ${procent}%.`} Przedłuża go założyciel {zalozycielGrupy(grupa)}.
         </span>
       ) : (
         <>
-          <span className={`min-w-0 truncate ${barwa}`}>{OPISY[stan]}</span>
+          <span className={`min-w-0 ${barwa}`}>
+            {OPISY[stan]}
+            {procent !== null && ` Wykorzystano ${procent}%.`}
+            {zdanieOdnowienia(subskrypcja)}
+          </span>
           <button
             type="button"
             onClick={onZmienPlan}

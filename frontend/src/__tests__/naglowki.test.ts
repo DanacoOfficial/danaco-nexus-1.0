@@ -20,11 +20,9 @@ describe("nagłówek pierwszego stopnia tam, gdzie nie ma strony modułu", () =>
   });
 
   it("pasek kompaktowy powłoki celowo **nie** jest nagłówkiem", () => {
-    // Tytuł modułu w wąskim pasku powtarza nagłówek strony modułu. Jako `h1` dawałby dwa
-    // nagłówki tej samej strony i czytnik ogłaszał ją dwa razy.
-    const i = zrodloPowloki.indexOf('{module?.label ?? "Moduł"}');
-    expect(i).toBeGreaterThan(-1);
-    expect(zrodloPowloki.slice(zrodloPowloki.lastIndexOf("\n", i), i)).toContain("<p");
+    // Tytuł modułu w wąskim pasku powtarzał nagłówek strony modułu (i nazwę w dolnym pasku): jako `h1`
+    // dawał dwa nagłówki tej samej strony, a jako tekst – tę samą nazwę dwa razy. Pasek jej nie niesie.
+    expect(zrodloPowloki).not.toContain('{module?.label ?? "Moduł"}');
   });
 
   it("strona Płatności ma tytuł także w stanie gotowym", () => {
