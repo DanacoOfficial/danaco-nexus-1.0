@@ -32,6 +32,13 @@ działa (i jest włączone) tylko wtedy, gdy ma akcję zmapowaną w `chrome_acti
 Polecenia Nexus: panele sidebara (`SidePanelAction`) i `IDC_SHOW_NEXUS_SETTINGS`
 (`kActionShowNexusSettings`, otwiera `chrome://nexus-settings`).
 
+## Dostęp do sieci
+
+Strony WebUI domyślnie nie mogą wysyłać żądań sieciowych — przeglądarka zabija renderer, który
+spróbuje. Wyjątek (ADR-0035) mają tylko panele Cloud i asystenta
+(`IsNexusWebUIAllowedToMakeNetworkRequests`, łatka 040); cele ogranicza CSP `connect-src`
+(API usług z ADR-0034 i lokalny model). Pozostałe moduły korzystają wyłącznie z mostu.
+
 ## Zasoby
 
 Strony budowane są przez Vite do `webui/dist` i pakowane przez GRIT. Po zmianie `webui/src` trzeba

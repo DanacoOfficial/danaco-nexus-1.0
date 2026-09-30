@@ -12,6 +12,7 @@
 #include "content/public/browser/web_ui_controller.h"
 #include "content/public/browser/webui_config.h"
 #include "content/public/common/url_constants.h"
+#include "url/origin.h"
 
 namespace nexus {
 
@@ -71,12 +72,12 @@ class NexusPanelUIT : public NexusPanelUI {
 };
 
 template <Panel P>
-class NexusPanelUIConfig : public DefaultTopChromeWebUIConfig<NexusPanelUIT<P>> {
+class NexusPanelUIConfig
+    : public DefaultTopChromeWebUIConfig<NexusPanelUIT<P>> {
  public:
   NexusPanelUIConfig()
-      : DefaultTopChromeWebUIConfig<NexusPanelUIT<P>>(
-            content::kChromeUIScheme,
-            GetPanelInfo(P).host) {}
+      : DefaultTopChromeWebUIConfig<NexusPanelUIT<P>>(content::kChromeUIScheme,
+                                                      GetPanelInfo(P).host) {}
 };
 
 using NexusAssistantUI = NexusPanelUIT<Panel::kAssistant>;
@@ -98,8 +99,7 @@ class NexusNewTabUI : public content::WebUIController {
   WEB_UI_CONTROLLER_TYPE_DECL();
 };
 
-class NexusNewTabUIConfig
-    : public content::DefaultWebUIConfig<NexusNewTabUI> {
+class NexusNewTabUIConfig : public content::DefaultWebUIConfig<NexusNewTabUI> {
  public:
   NexusNewTabUIConfig()
       : DefaultWebUIConfig(content::kChromeUIScheme, kNexusNewTabHost) {}
@@ -148,6 +148,13 @@ class NexusSettingsUIConfig
 // Registers the configs of all sidebar pages; called from
 // RegisterChromeWebUIConfigs() (patches/040-side-panel.patch).
 void RegisterNexusWebUIConfigs();
+
+// Whether the Nexus WebUI at `origin` may make network requests (ADR-0035):
+// the Cloud and assistant panels call their services with fetch; their CSP
+// limits connect-src to those services and the local model. Consulted by
+// ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests (patch
+// 040); without it the browser kills the panel renderer on the first request.
+bool IsNexusWebUIAllowedToMakeNetworkRequests(const url::Origin& origin);
 
 }  // namespace nexus
 

@@ -261,6 +261,29 @@ index f949b9ea7c142ac6c823333776d7ae0909d2a04f..b5a9e23593c6a5edb54753ebe024cc3e
    auto& map = content::WebUIConfigMap::GetInstance();
    map.AddWebUIConfig(std::make_unique<AccessibilityUIConfig>());
    map.AddWebUIConfig(std::make_unique<AutofillInternalsUIConfig>());
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
+index c3020dfdea16e4f7533dfa2ff6b503d3b311cd75..719f70a8ff05a3e8eea81f46c21e6bd28f8e0c1d 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
+@@ -10,6 +10,7 @@
+ #include <utility>
+ 
+ #include "base/feature_list.h"
++#include "nexus/browser/ui/webui/nexus_panel_ui.h"
+ #include "base/functional/bind.h"
+ #include "base/location.h"
+ #include "base/memory/ptr_util.h"
+@@ -354,7 +355,9 @@ bool ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
+       // https://crbug.com/376417346
+       origin.host() == chrome::kChromeUIExtensionsHost ||
+       // https://crbug.com/509216218
+-      origin.host() == chrome::kChromeUIDrivePickerHostHost;
++      origin.host() == chrome::kChromeUIDrivePickerHostHost ||
++      // Nexus One Cloud and assistant panels (ADR-0035).
++      nexus::IsNexusWebUIAllowedToMakeNetworkRequests(origin);
+ }
+ 
+ ChromeWebUIControllerFactory::ChromeWebUIControllerFactory() = default;
 diff --git a/tools/metrics/histograms/metadata/page/histograms.xml b/tools/metrics/histograms/metadata/page/histograms.xml
 index 289c334edaa16827143e891c2abffcb2ed7fb34d..e8c3a62dadfc253ff1ccea40aebfa3df8119a6c8 100644
 --- a/tools/metrics/histograms/metadata/page/histograms.xml
