@@ -1,0 +1,42 @@
+# Model zagrożeń Nexus One (STRIDE)
+
+Zakres: przeglądarka (nakładka Chromium), Nexus Account (+ Sync), Nexus Cloud, Nexus Copilot
+(`assistant`), serwer aktualizacji, infrastruktura (`nexus-infra`). Stan na 2026-09-30.
+
+## Granice zaufania
+
+| # | Granica | Po obu stronach |
+|---|---|---|
+| T1 | strona WWW ↔ proces przeglądarki | treść niezaufana ↔ most WebUI, Sync, pobrania |
+| T2 | strona WebUI Nexus (`chrome://nexus-*`) ↔ proces przeglądarki | `NexusBridgeHandler` (`chrome.send`) |
+| T3 | przeglądarka ↔ usługi Nexus (HTTPS) | tokeny OAuth per usługa, Sync, CUP |
+| T4 | portale WWW (`my.<domena>`) ↔ API | sesja cookie + CSRF, tokeny Bearer |
+| T5 | API ↔ PostgreSQL / Valkey / MinIO / ClamAV / Ollama i dostawcy AI | sieć wewnętrzna, sekrety |
+| T6 | rodzic ↔ konto dziecka | kod zaproszenia, filtr (ADR-0033) |
+| T7 | serwer aktualizacji ↔ klient updatera | Omaha 4 + CUP (ADR-0029) |
+
+## Zagrożenia i środki
+
+| Kategoria | Zagrożenie | Środek (stan) |
+|---|---|---|
+| S | Podszycie się pod serwer aktualizacji | CUP ECDSA P-256, klucz Nexus tylko dla hosta Nexus (ADR-0029); klucz produkcyjny — BLOCKERS B-04 |
+| S | Kradzież sesji portalu | cookie `HttpOnly`/`Secure`/`SameSite`, CSRF, rotacja refresh tokenów z wykrywaniem ponownego użycia (F4) |
+| S | Obca strona wywołuje most WebUI | most tylko na hostach `chrome://nexus-*`; CSP `connect-src` do usług Nexus, Trusted Types (ADR-0026) |
+| S | Obce konto przejmuje dziecko | kod jednorazowy 15 min (SHA-256 w bazie), akceptacja przez zalogowane dziecko, limit prób (ADR-0033) |
+| T | Dziecko zdejmuje filtr (zmiana prefa, reset Sync) | serwer odrzuca commit (CONFLICT) i odtwarza prefy po resecie; strona nie zmienia rodzaju profilu zarządzanego (ADR-0031, ADR-0033) |
+| T | Podmiana plików w Cloud | wersje plików, sumy kontrolne tus, skan ClamAV przed udostępnieniem (F6) |
+| T | Wstrzyknięcie treści strony do promptu asystenta | treść strony pobierana tylko na żądanie użytkownika, w izolowanym świecie, ograniczona do 200 000 znaków; odpowiedź renderowana jako Markdown bez HTML (F7) |
+| R | Zaprzeczenie zmian bezpieczeństwa | dziennik audytu (logowania, MFA, passkeys, filtr rodzinny, czyszczenie Sync) widoczny dla właściciela |
+| I | Wyciek haseł/passkeys przez serwer Sync | typy wrażliwe przyjmowane tylko zaszyfrowane hasłem Sync (ADR-0021) |
+| I | Odczyt dowolnego pliku przez most | pobrania wskazywane GUID-em z `DownloadManager`, limit 64 MB (ADR-0032) |
+| I | Wyciek tokenów do stron | tokeny tylko dla stron WebUI, per usługa (`nexus.assistant`, `nexus.cloud`), krótkie życie |
+| D | Zalanie API | limity żądań (Valkey), limity kolejki modeli, limity rozmiaru ciał (Sync 16 MB, pobrania 64 MB) |
+| D | Duże odpowiedzi modelu / pętle | limit tokenów per plan, przerwanie strumienia (F7) |
+| E | Eskalacja przez WebUI | brak `eval`, Trusted Types, walidacja argumentów mostu po stronie C++ (testy `nexus_unittests`) |
+| E | Eskalacja w kontenerach | obrazy bez menedżerów pakietów, użytkownik nie-root, Trivy bez High/Critical (F4–F7) |
+
+## Ryzyka otwarte
+- Klucze produkcyjne (CUP, podpis kodu) — B-04, B-05.
+- Filtr rodzinny działa na hostach, nie na kategoriach treści (ADR-0028).
+- Brak chmurowego zarządzania politykami profilu firmowego (ADR-0028) — polityki platformowe.
+- Pełny przegląd ASVS 5.0 L2 i skany ZAP/CodeQL — F10 (w toku).
