@@ -22,7 +22,7 @@ export function ShareDialog({ node, onClose }: { node: NodeView; onClose: () => 
       api.client.POST('/v1/nodes/{id}/shares', {
         params: { path: { id: node.id } },
         body: {
-          permission: form.permission as 'view' | 'download',
+          permission: form.permission as 'view' | 'download' | 'edit',
           ...(form.password ? { password: form.password } : {}),
           ...(form.expiresAt ? { expiresAt: new Date(form.expiresAt).toISOString() } : {}),
         },
@@ -55,6 +55,8 @@ export function ShareDialog({ node, onClose }: { node: NodeView; onClose: () => 
           options={[
             { value: 'view', label: t('share.view') },
             { value: 'download', label: t('share.download') },
+            // Replacing content applies to a single file, not to a folder.
+            ...(node.kind === 'file' ? [{ value: 'edit', label: t('share.edit') }] : []),
           ]}
           onValueChange={(permission) => setForm({ ...form, permission })}
         />
@@ -104,9 +106,7 @@ export function ShareDialog({ node, onClose }: { node: NodeView; onClose: () => 
                   className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
                   <span className="flex flex-wrap items-center gap-2 text-sm">
-                    <Badge>
-                      {link.permission === 'view' ? t('share.view') : t('share.download')}
-                    </Badge>
+                    <Badge>{t(`share.${link.permission}`)}</Badge>
                     {link.passwordProtected ? (
                       <Badge tone="info">{t('share.protected')}</Badge>
                     ) : null}

@@ -23,6 +23,12 @@ export async function createCloudApp(
     { parseAs: 'buffer', bodyLimit: config.UPLOAD_CHUNK_LIMIT_BYTES },
     raw,
   );
+  // Whole-file replacement through an "edit" share link.
+  fastify.addContentTypeParser(
+    'application/octet-stream',
+    { parseAs: 'buffer', bodyLimit: config.UPLOAD_CHUNK_LIMIT_BYTES },
+    raw,
+  );
   fastify.addContentTypeParser(
     ['image/webp', 'image/png', 'image/jpeg'],
     { parseAs: 'buffer', bodyLimit: MAX_AVATAR_BYTES },

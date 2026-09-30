@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -7,6 +8,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
   Res,
 } from '@nestjs/common';
@@ -28,24 +30,25 @@ import { z } from 'zod';
 import { ContentService } from '../files/content.service.js';
 import { nodeSchema, sendObject } from '../files/files.controller.js';
 import { NodesService } from '../files/nodes.service.js';
+import { UploadsService } from '../uploads/uploads.service.js';
 import { SharesService } from './shares.service.js';
 
 const shareInputSchema = z.object({
-  permission: z.enum(['view', 'download']),
+  permission: z.enum(['view', 'download', 'edit']),
   password: z.string().min(8).max(256).optional(),
   expiresAt: z.iso.datetime().optional(),
 });
 const shareSchema = z.object({
   id: z.uuid(),
   nodeId: z.uuid(),
-  permission: z.enum(['view', 'download']),
+  permission: z.enum(['view', 'download', 'edit']),
   passwordProtected: z.boolean(),
   expiresAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
 });
 const createdShareSchema = shareSchema.extend({ url: z.url(), token: z.string() });
 const publicShareSchema = z.object({
-  permission: z.enum(['view', 'download']),
+  permission: z.enum(['view', 'download', 'edit']),
   passwordProtected: z.boolean(),
   expiresAt: z.iso.datetime().nullable(),
   node: nodeSchema.pick({
@@ -74,7 +77,7 @@ export class SharesController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @ZodBody(shareInputSchema) body: z.infer<typeof shareInputSchema>,
   ) {
-    return this.shares.create(principal.accountId, id, body);
+    return this.shares.create(principal.accountId, principal.plan, id, body);
   }
 
   @Get('nodes/:id/shares')
@@ -106,6 +109,7 @@ export class PublicSharesController {
     private readonly shares: SharesService,
     private readonly nodes: NodesService,
     private readonly content: ContentService,
+    private readonly uploads: UploadsService,
   ) {}
 
   @Public()
@@ -189,5 +193,29 @@ export class PublicSharesController {
       disposition: inline ? 'inline' : 'attachment',
       range,
     });
+  }
+
+  @Public()
+  @Put('files/:fileId/content')
+  @HttpCode(204)
+  @RateLimit({ name: 'share-edit', limit: 30, windowSeconds: 300 })
+  @ApiProblems(401, 403, 404, 413, 415)
+  async replace(
+    @Param('token') token: string,
+    @Param('fileId', new ParseUUIDPipe()) fileId: string,
+    @Headers('x-share-grant') grant: string | undefined,
+    @Body() body: unknown,
+  ) {
+    const { share, node } = await this.shares.access(token, grant);
+    if (share.permission !== 'edit')
+      throw new DomainError('share_read_only', 403, 'This link does not allow editing');
+    if (!Buffer.isBuffer(body))
+      throw new DomainError(
+        'unsupported_media_type',
+        415,
+        'Send the file as application/octet-stream',
+      );
+    const { node: file } = await this.shares.sharedFile(node, fileId);
+    await this.uploads.replace({ accountId: node.accountId, plan: share.ownerPlan }, file.id, body);
   }
 }

@@ -33,6 +33,23 @@ export function PublicShare() {
       ).grant,
     );
   });
+  const [replaced, setReplaced] = useState(false);
+  const replace = useAction(async (fileId: string, file: File) => {
+    setReplaced(false);
+    await call(
+      api.client.PUT('/v1/public/shares/{token}/files/{fileId}/content', {
+        params: { path: { token, fileId } },
+        headers: {
+          'content-type': 'application/octet-stream',
+          ...(grant ? { 'x-share-grant': grant } : {}),
+        },
+        body: file as never,
+        bodySerializer: (body: unknown) => body as BodyInit,
+      }),
+    );
+    setReplaced(true);
+    share.reload();
+  });
   const contentUrl = (fileId: string) =>
     `${api.publicBase}/v1/public/shares/${encodeURIComponent(token)}/files/${fileId}/content${grant ? `?grant=${encodeURIComponent(grant)}` : ''}`;
 
@@ -78,6 +95,21 @@ export function PublicShare() {
                     {info.permission === 'download' ? t('files.download') : t('share.view')}
                   </span>
                 </a>
+                {info.permission === 'edit' ? (
+                  <label className="nx-button" data-variant="secondary" data-size="md">
+                    <span className="nx-button__label">{t('public.replace')}</span>
+                    <input
+                      type="file"
+                      className="sr-only"
+                      onChange={(event) => {
+                        const file = event.currentTarget.files?.[0];
+                        if (file) void replace.run(info.node.id, file);
+                      }}
+                    />
+                  </label>
+                ) : null}
+                <ErrorMessage message={replace.message} />
+                {replaced ? <p role="status">{t('public.replaced')}</p> : null}
               </div>
             ) : (
               <SharedFolder

@@ -20,7 +20,7 @@ export const cloud = pgSchema('cloud');
 export const nodeKind = cloud.enum('node_kind', ['folder', 'file']);
 export const scanStatus = cloud.enum('scan_status', ['pending', 'clean', 'infected', 'unscanned']);
 export const uploadKind = cloud.enum('upload_kind', ['file', 'backup']);
-export const sharePermission = cloud.enum('share_permission', ['view', 'download']);
+export const sharePermission = cloud.enum('share_permission', ['view', 'download', 'edit']);
 
 /** Per-account data-encryption key, wrapped with the key-encryption key (envelope encryption). */
 export const accountKeys = cloud.table('account_keys', {
@@ -132,6 +132,8 @@ export const shares = cloud.table(
     accountId: uuid('account_id').notNull(),
     tokenHash: bytea('token_hash').notNull(),
     permission: sharePermission('permission').notNull(),
+    /** The owner's plan when the link was created; limits uploads through an "edit" link. */
+    ownerPlan: text('owner_plan').notNull().default('free'),
     passwordHash: text('password_hash'),
     expiresAt: timestamp('expires_at', { withTimezone: true }),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),

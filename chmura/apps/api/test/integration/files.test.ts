@@ -620,6 +620,65 @@ describe('sharing', () => {
     await client.request('DELETE', `/v1/nodes/${album.id}`);
     expect((await t.app.inject({ method: 'GET', url: base })).statusCode).toBe(404);
   });
+
+  it('lets an edit link replace the shared file with a new version', async () => {
+    const { client } = await user();
+    const file = await client.upload(Buffer.from('draft'), {
+      filename: 'Notes.txt',
+      filetype: 'text/plain',
+    });
+    const root = (await client.request('GET', '/v1/nodes/root')).json.id;
+    const folder = (await client.request('POST', '/v1/folders', { parentId: root, name: 'Team' }))
+      .json;
+    await scanned();
+    expect(
+      (await client.request('POST', `/v1/nodes/${folder.id}/shares`, { permission: 'edit' })).json
+        .code,
+    ).toBe('not_a_file');
+    const edit = (
+      await client.request('POST', `/v1/nodes/${file.nodeId}/shares`, {
+        permission: 'edit',
+        password: 'shared secret 7',
+      })
+    ).json;
+    const url = `/v1/public/shares/${edit.token}/files/${file.nodeId}/content`;
+    const put = (body: string, headers: Record<string, string> = {}) =>
+      t.app.inject({
+        method: 'PUT',
+        url,
+        payload: Buffer.from(body),
+        headers: { 'content-type': 'application/octet-stream', ...headers },
+      });
+    expect((await put('locked')).json().code).toBe('share_locked');
+    const { grant } = (
+      await t.app.inject({
+        method: 'POST',
+        url: `/v1/public/shares/${edit.token}/unlock`,
+        payload: { password: 'shared secret 7' },
+      })
+    ).json();
+    expect(
+      (await put('bad type', { 'x-share-grant': grant, 'content-type': 'text/plain' })).statusCode,
+    ).toBe(415);
+    expect((await put('final text', { 'x-share-grant': grant })).statusCode).toBe(204);
+    const versions = await client.request('GET', `/v1/files/${file.nodeId}/versions`);
+    expect(versions.json.items.map((v: { versionNo: number }) => v.versionNo)).toEqual([2, 1]);
+    const node = (await client.request('GET', `/v1/nodes/${file.nodeId}`)).json;
+    expect(node).toMatchObject({ name: 'Notes.txt', size: 10, mimeType: 'text/plain' });
+    // Empty content is a valid edit too.
+    expect((await put('', { 'x-share-grant': grant })).statusCode).toBe(204);
+
+    const view = (
+      await client.request('POST', `/v1/nodes/${file.nodeId}/shares`, { permission: 'view' })
+    ).json;
+    const readOnly = await t.app.inject({
+      method: 'PUT',
+      url: `/v1/public/shares/${view.token}/files/${file.nodeId}/content`,
+      payload: Buffer.from('nope'),
+      headers: { 'content-type': 'application/octet-stream' },
+    });
+    expect(readOnly.json().code).toBe('share_read_only');
+  });
 });
 
 describe('profile backups', () => {
