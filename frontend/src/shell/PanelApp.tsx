@@ -6,7 +6,8 @@ import { api, ApiError, setDeviceToken, type AssistantTurn, type FileInfo } from
 import { Composer } from "../components/Composer";
 import { CheckIcon, CloseIcon, Logo, MonitorIcon, PlusIcon } from "../components/icons";
 import { PreviewModal } from "../components/PreviewModal";
-import { Select } from "../ui";
+import { buttonClass } from "../modules/_biuro/ui";
+import { Button, Select } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
 import { AssistantMessage, UserMessage } from "../components/Turns";
 import {
@@ -147,13 +148,13 @@ export function PanelApp() {
             href="/zaloguj?next=/m/urzadzenia"
             target="_blank"
             rel="noopener"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-fill-hover"
+            className={buttonClass.primary}
           >
             Zaloguj się <ExternalIcon size={14} />
           </a>
-          <button type="button" className="rounded-xl border border-line px-4 py-2 text-sm hover:bg-hover" onClick={checkSession}>
+          <Button variant="secondary" onClick={checkSession}>
             Spróbuj ponownie
-          </button>
+          </Button>
         </div>
       </div>
     );

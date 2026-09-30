@@ -7,6 +7,7 @@
 // (prośba agenta, ask_user_selection) i modułowi „Wycinanie”.
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Button } from "../ui";
 
 export type Punkt = [number, number];
 
@@ -165,26 +166,26 @@ export function ZaznaczanieObrazu({ src, rodzaj, szerokosc, wysokosc, zatwierdz,
             </button>
           ))}
         </div>
-        <button type="button" onClick={wyczysc} className="rounded-lg border border-line px-2.5 py-1 text-muted hover:text-fg">
+        <Button variant="secondary" size="sm" onClick={wyczysc}>
           Wyczyść
-        </button>
+        </Button>
         <span className="flex-1 text-xs text-muted">
           Obiekt: {punkty.length} · pominięte: {pominiete.length}
           {ramka ? " · ramka" : ""}
         </span>
         {onAnuluj && (
-          <button type="button" onClick={onAnuluj} disabled={zajete} className="rounded-lg px-2.5 py-1 text-muted hover:text-fg">
+          <Button variant="ghost" size="sm" onClick={onAnuluj} disabled={zajete}>
             Anuluj
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="sm"
           onClick={wyslij}
           disabled={zajete}
-          className="rounded-lg bg-accent-fill px-3 py-1 font-medium text-white hover:brightness-110 disabled:opacity-60"
         >
           {zajete ? "Wysyłam…" : zatwierdz}
-        </button>
+        </Button>
       </div>
       {blad && (
         <p className="text-xs text-danger" role="alert">

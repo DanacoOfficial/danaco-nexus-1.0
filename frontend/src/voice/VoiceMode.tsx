@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { speakText, transcribeAudio, type VoiceConfig } from "../api";
 import { komunikatDlaKlienta } from "../bledy";
 import { CloseIcon } from "../components/icons";
-import { Select } from "../ui";
+import { Button, Select } from "../ui";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { playAudio, stopAudio } from "./player";
 import { speakable, takeSentences } from "./sentences";
@@ -466,17 +466,16 @@ export function VoiceMode({ config, replyText, replyDone, onSend, onClose }: Pro
 
       <div className="flex w-full max-w-md items-center justify-center gap-6 pb-6">
         {phase === "error" ? (
-          <button
-            type="button"
+          <Button
+            variant="primary"
             onClick={() => {
               setError("");
               go("starting");
               setProba((numer) => numer + 1);
             }}
-            className="rounded-full bg-accent-fill px-6 py-4 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
           >
             Spróbuj ponownie
-          </button>
+          </Button>
         ) : (
         <button
           type="button"
