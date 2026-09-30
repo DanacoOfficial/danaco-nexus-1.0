@@ -22,6 +22,7 @@ from nexus.db import Database, utcnow
 from nexus.models.oidc import OidcRodzina
 from nexus.oidc.klienci import AUD_API, ZASOBY
 from nexus.oidc.klucze import ALGORYTM, magazyn
+from nexus.oidc.serwis import konto_aktywne
 
 TTL_DOSTEPU = timedelta(minutes=15)
 TTL_ID = timedelta(minutes=15)
@@ -121,7 +122,7 @@ def zweryfikuj(
             options={
                 "verify_aud": odbiorca is not None,
                 "verify_exp": sprawdz_wygasniecie,
-                "require": ["iss", "sub", "exp", "iat"],
+                "require": ["iss", "sub", "aud", "exp", "iat"],
             },
         )
     except jwt.PyJWTError as blad:
@@ -157,9 +158,12 @@ def _odmowa(kod: int, blad: str, opis: str, zakres: str = "") -> HTTPException:
 
 
 async def rodzina_aktywna(database: Database, rodzina: uuid.UUID) -> bool:
+    """Rodzina nie jest unieważniona, a jej konto jest aktywne (blokada działa od razu)."""
     async with database.session() as session:
         wpis = await session.get(OidcRodzina, rodzina)
-    return wpis is not None and wpis.uniewazniona_at is None
+        return (
+            wpis is not None and wpis.uniewazniona_at is None and await konto_aktywne(session, wpis.owner_id)
+        )
 
 
 async def sprawdz_token_dostepu(
@@ -185,7 +189,11 @@ async def sprawdz_token_dostepu(
     if zakres is not None and zakres not in zakresy:
         raise _odmowa(status.HTTP_403_FORBIDDEN, "insufficient_scope", "Brak wymaganego zakresu.", zakres)
     if not await rodzina_aktywna(request.app.state.database, rodzina):
-        raise _odmowa(status.HTTP_401_UNAUTHORIZED, "invalid_token", "Urządzenie zostało wylogowane.")
+        raise _odmowa(
+            status.HTTP_401_UNAUTHORIZED,
+            "invalid_token",
+            "Urządzenie zostało wylogowane albo konto jest nieaktywne.",
+        )
     wynik = TokenDostepu(owner, str(dane.get("client_id", "")), zakresy, rodzina, frozenset(odbiorcy))
     request.state.token_oidc = wynik
     return wynik
