@@ -4,7 +4,7 @@ export interface MobileConfig {
   issuer: string;
   /** JMAP session resource of the mail server. */
   sessionUrl: string;
-  /** Resource indicator (RFC 8707) the access token is issued for. */
+  /** Resource indicator (RFC 8707) the access token is issued for, `urn:nexus:mail`. */
   resource: string;
   clientId: string;
   scopes: string[];
@@ -25,7 +25,8 @@ export function mobileConfig(environment: Record<string, string | undefined>): M
   return {
     issuer: https('EXPO_PUBLIC_NEXUS_ISSUER', environment.EXPO_PUBLIC_NEXUS_ISSUER ?? 'https://konto.nexus.danaco-core.pl'),
     sessionUrl: https('EXPO_PUBLIC_NEXUS_URL', `${host.replace(/\/$/, '')}/.well-known/jmap`),
-    resource: https('EXPO_PUBLIC_NEXUS_RESOURCE', environment.EXPO_PUBLIC_NEXUS_RESOURCE ?? host),
+    // Resource indicator of the mail server in Nexus Accounts (RFC 8707), the same for every deployment.
+    resource: 'urn:nexus:mail',
     clientId: 'nexus-mobile',
     scopes: ['openid', 'email', 'profile', 'offline_access', 'mail'],
   };
