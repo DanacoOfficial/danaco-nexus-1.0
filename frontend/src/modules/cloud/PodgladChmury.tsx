@@ -89,8 +89,8 @@ export function PodgladChmury({
         ) : (
           <>
             {czyObrazEdytowalny(entry) && (
-              <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-1.5">
-                <p className="min-w-0 truncate text-xs text-muted">Przytnij, obróć albo popraw kolory tego obrazu.</p>
+              <div className="flex items-center justify-end gap-2 border-b border-line px-3 py-1.5 @xl:justify-between">
+                <p className="hidden min-w-0 truncate text-xs text-muted @xl:block">Przytnij, obróć albo popraw kolory tego obrazu.</p>
                 <Button size="sm" onClick={() => setEdytujObraz(true)}>
                   Edytuj obraz
                 </Button>
