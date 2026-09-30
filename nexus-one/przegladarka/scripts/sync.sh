@@ -8,7 +8,9 @@ set -euo pipefail
 
 version="$(tr -d '[:space:]' < "${NEXUS_BROWSER_ROOT}/CHROMIUM_VERSION")"
 commit="$(sed -n 's/^commit=//p' "${NEXUS_BROWSER_ROOT}/CHROMIUM_REVISION")"
+# Comma-separated gclient target_os list; "linux,win" adds the Windows cross-build dependencies.
 target_os="${NEXUS_TARGET_OS:-linux}"
+target_os_list="\"${target_os//,/\", \"}\""
 
 mkdir -p "${CHROMIUM_SRC_PARENT}"
 cd "${CHROMIUM_SRC_PARENT}"
@@ -25,7 +27,7 @@ solutions = [
     },
   },
 ]
-target_os = ["${target_os}"]
+target_os = [${target_os_list}]
 GCLIENT
 
 # A tag revision makes gclient re-run a full `git fetch origin` on every sync of an existing
