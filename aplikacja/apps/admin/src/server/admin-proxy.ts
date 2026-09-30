@@ -3,7 +3,7 @@ import { crossSiteRejected, type OidcClient, SessionExpiredError, type SessionSt
 /** Paths of `admin-api` the portal may reach; everything else stays private. */
 const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'GET', pattern: /^me$/ },
-  { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/(admins|audit|domains|users)$/ },
+  { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/(admins|audit|domains|users|trace)$/ },
   { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/domains$/ },
   { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
   { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },

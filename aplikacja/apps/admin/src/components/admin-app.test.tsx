@@ -45,6 +45,17 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
         outcome: 'allowed',
       },
     ]),
+    trace: vi.fn().mockResolvedValue([
+      {
+        at: '2026-09-30T10:00:00.000Z',
+        event: 'delivered',
+        queueId: 'q1',
+        messageId: '<m1@x>',
+        sender: 'ext@other.example',
+        recipient: 'ewa@a.example',
+        status: null,
+      },
+    ]),
     ...overrides,
   } as Record<keyof AdminApi, ReturnType<typeof vi.fn>> & AdminApi;
 }
@@ -123,6 +134,22 @@ describe('AdminApp', () => {
     expect(screen.getByText('2026-09-30 09:00:00')).toBeTruthy();
   });
 
+  it('searches the message trace and shows an empty result', async () => {
+    const api = client();
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.trace }));
+    fireEvent.click(screen.getByText(t.search));
+    expect(api.trace).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(t.traceSearch), { target: { value: 'ewa@a.example' } });
+    fireEvent.click(screen.getByText(t.search));
+    expect(await screen.findByText('ext@other.example')).toBeTruthy();
+    expect(screen.getByText('—')).toBeTruthy();
+    expect(api.trace).toHaveBeenCalledWith(ORG, 'ewa@a.example');
+    api.trace.mockResolvedValueOnce([]);
+    fireEvent.click(screen.getByText(t.search));
+    expect(await screen.findByText(t.empty)).toBeTruthy();
+  });
+
   it('explains refused and failed operations', async () => {
     const api = client({
       addDomain: vi.fn().mockRejectedValue(new AdminError(403)),
@@ -169,6 +196,8 @@ describe('AdminClient', () => {
     await api.grant(ORG, 'x/y', 'auditor');
     await api.revoke(ORG, 'x');
     await api.audit(ORG);
+    await api.trace(ORG, ' ewa@a.example ');
+    await api.trace(ORG, '<m1@x>');
     const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
     expect(calls).toEqual([
       'GET /api/admin/me',
@@ -180,6 +209,8 @@ describe('AdminClient', () => {
       `PUT /api/admin/organizations/${ORG}/admins/x%2Fy`,
       `DELETE /api/admin/organizations/${ORG}/admins/x`,
       `GET /api/admin/organizations/${ORG}/audit?limit=100`,
+      `GET /api/admin/organizations/${ORG}/trace?address=ewa%40a.example`,
+      `GET /api/admin/organizations/${ORG}/trace?messageId=%3Cm1%40x%3E`,
     ]);
     expect(new Headers(fetchImpl.mock.calls[2]?.[1].headers).get('x-requested-with')).toBe('nexus');
     const error: unknown = await api.domains('forbidden').catch((failure: unknown) => failure);
