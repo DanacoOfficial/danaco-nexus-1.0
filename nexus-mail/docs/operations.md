@@ -56,6 +56,15 @@ domen zweryfikowanych (rekordy DNS na miejscu) — serwer poczty nie obsługuje 
 **Legal hold** — portal: Użytkownicy → Skrzynki → „Zabezpiecz (legal hold)” (rola admin lub owner,
 `policies.write`); skrzynki i jej poczty nie da się usunąć, także przy usunięciu konta, do zdjęcia blokady.
 
+**Zasady logowania organizacji** — portal: Zasady → „Wymagaj drugiego składnika (MFA)” i „Minimalna
+długość hasła” (8–128; rola admin lub owner, `policies.write`). Egzekwuje je Nexus Accounts przy
+następnym logowaniu i przy zmianie hasła.
+
+**Retencja poczty** — portal: Zasady → „Retencja poczty (dni, puste = bez limitu)”. Dobowe zadanie
+płaszczyzny sterowania (`POST /v1/organizations/maintenance/apply-retention`) usuwa wiadomości starsze
+niż N dni ze skrzynek domen organizacji; skrzynki z legal hold są pomijane (ADR-0028). Usunięcie jest
+nieodwracalne poza kopiami zapasowymi.
+
 **Aliasy skrzynki** — portal: Użytkownicy → Skrzynki → „Aliasy” (adresy po przecinku); płaszczyzna
 sterowania odrzuca adres zajęty albo w domenie niezweryfikowanej.
 
