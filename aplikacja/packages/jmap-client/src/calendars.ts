@@ -30,7 +30,20 @@ export interface CalendarEvent {
     string,
     { name?: string; email?: string; roles?: Record<string, true>; participationStatus?: string }
   > | null;
-  recurrenceRules?: { frequency: string; interval?: number; count?: number; until?: string }[] | null;
+  /**
+   * Stalwart implements JSCalendar 2.0 (JMAP for Calendars): a single `recurrenceRule`, not the
+   * `recurrenceRules` array of RFC 8984, which it rejects as an invalid property.
+   */
+  recurrenceRule?: {
+    '@type'?: 'RecurrenceRule';
+    frequency: string;
+    interval?: number;
+    count?: number;
+    until?: string;
+  } | null;
+  /** Set on occurrences returned by a query with `expandRecurrences`. */
+  recurrenceId?: string;
+  uid?: string;
 }
 
 export type EventInput = Omit<CalendarEvent, 'id'>;
