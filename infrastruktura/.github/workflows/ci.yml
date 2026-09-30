@@ -36,6 +36,10 @@ jobs:
             validate --config=/m/otel-collector.yaml
           docker run --rm --entrypoint promtool -v "$PWD/monitoring:/m" prom/prometheus:v3.6.0 \
             check rules /m/alerts.yaml
+      - name: Terraform
+        run: |
+          docker run --rm --entrypoint sh -v "$PWD:/w" -w /w/terraform hashicorp/terraform:1.13 \
+            -c 'terraform init -backend=false -input=false && terraform validate && terraform fmt -check'
       - name: Branch protection definitions
         run: scripts/apply-branch-protection.sh --dry-run > /dev/null
       - name: Compose file
