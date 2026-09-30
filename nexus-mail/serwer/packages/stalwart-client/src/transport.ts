@@ -19,6 +19,8 @@ export type MethodCall = [name: string, args: Record<string, unknown>];
 export type MethodResponse = [name: string, args: Record<string, unknown>];
 
 export const MANAGEMENT_CAPABILITIES = ['urn:ietf:params:jmap:core', 'urn:stalwart:jmap'] as const;
+/** Capabilities of calls on the messages of a mail account (`Email/*`, RFC 8621). */
+export const MAIL_CAPABILITIES = ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:mail'] as const;
 
 /**
  * Failure reported by Stalwart or by the transport. `type` is the JMAP error type (`notFound`,
@@ -113,10 +115,11 @@ export class StalwartTransport {
   async call(
     calls: readonly MethodCall[],
     auth: StalwartAuth = this.options.auth,
+    using: readonly string[] = MANAGEMENT_CAPABILITIES,
   ): Promise<MethodResponse[]> {
     const path = await this.resolvePath(auth);
     const body = {
-      using: MANAGEMENT_CAPABILITIES,
+      using,
       methodCalls: calls.map(([name, args], index) => [name, args, `c${index}`]),
     };
     const response = await this.request(

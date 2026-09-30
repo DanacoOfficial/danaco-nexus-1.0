@@ -632,6 +632,84 @@ describe('credentials, lookups, actions, DKIM and queue', () => {
     expect(fake.store['x:QueuedMessage']!['q1']).toBeUndefined();
   });
 
+  it('destroys old messages of an account in batches with the mail capability', async () => {
+    const mail = new Map<string, string>([
+      ['m1', '2026-01-01T00:00:00Z'],
+      ['m2', '2026-01-02T00:00:00Z'],
+      ['m3', '2026-01-03T00:00:00Z'],
+      ['m4', '2026-09-01T00:00:00Z'],
+    ]);
+    const bodies: { using: string[]; methodCalls: [string, Record<string, unknown>][] }[] = [];
+    const fetchDouble: typeof fetch = (input, init) => {
+      if (String(input).endsWith('/jmap/session')) return Promise.resolve(new Response('{}'));
+      const body = JSON.parse(String(init?.body)) as (typeof bodies)[number];
+      bodies.push(body);
+      const [method, args] = body.methodCalls[0]!;
+      if (method === 'Email/query') {
+        const before = (args['filter'] as { before: string }).before;
+        const ids = [...mail].filter(([, at]) => at < before).map(([id]) => id);
+        return Promise.resolve(
+          Response.json({
+            methodResponses: [[method, { ids: ids.slice(0, Number(args['limit'])) }, 'c0']],
+          }),
+        );
+      }
+      const destroy = args['destroy'] as string[];
+      const notDestroyed: Record<string, unknown> = {};
+      for (const id of destroy) {
+        if (id === 'm2') notDestroyed[id] = { type: 'notFound' };
+        mail.delete(id);
+      }
+      return Promise.resolve(Response.json({ methodResponses: [[method, { notDestroyed }, 'c0']] }));
+    };
+    const admin = new StalwartAdminClient({
+      baseUrl: 'http://h',
+      auth: { type: 'bearer', token: 't' },
+      fetch: fetchDouble,
+    });
+    expect(await admin.destroyEmailsBefore('a1', new Date('2026-06-01T00:00:00Z'), 2)).toBe(2);
+    expect([...mail.keys()]).toEqual(['m4']);
+    expect(bodies[0]!.using).toContain('urn:ietf:params:jmap:mail');
+    expect(bodies[0]!.methodCalls[0]![1]).toEqual({
+      accountId: 'a1',
+      filter: { before: '2026-06-01T00:00:00.000Z' },
+      limit: 2,
+    });
+    expect(bodies[1]!.methodCalls[0]).toEqual([
+      'Email/set',
+      { accountId: 'a1', destroy: ['m1', 'm2'] },
+      'c0',
+    ]);
+    expect(await admin.destroyEmailsBefore('a1', new Date('2026-06-01T00:00:00Z'), 2)).toBe(0);
+  });
+
+  it('stops destroying messages when the server refuses or repeats itself', async () => {
+    let refuse: boolean | null = true;
+    const fetchDouble: typeof fetch = (input, init) => {
+      if (String(input).endsWith('/jmap/session')) return Promise.resolve(new Response('{}'));
+      const [method] = (JSON.parse(String(init?.body)) as { methodCalls: [string][] }).methodCalls[0]!;
+      const answer =
+        method === 'Email/query'
+          ? refuse === null
+            ? {}
+            : { ids: ['m1'] }
+          : { notDestroyed: refuse ? { m1: { type: 'forbidden', description: 'denied' } } : {} };
+      return Promise.resolve(Response.json({ methodResponses: [[method, answer, 'c0']] }));
+    };
+    const admin = new StalwartAdminClient({
+      baseUrl: 'http://h',
+      auth: { type: 'bearer', token: 't' },
+      fetch: fetchDouble,
+    });
+    await expect(admin.destroyEmailsBefore('a1', new Date(), 10)).rejects.toMatchObject({
+      type: 'forbidden',
+    });
+    refuse = false;
+    await expect(admin.destroyEmailsBefore('a1', new Date(), 10)).rejects.toMatchObject({ type: 'protocol' });
+    refuse = null;
+    expect(await admin.destroyEmailsBefore('a1', new Date(), 10)).toBe(0);
+  });
+
   it('accepts an existing transport', () => {
     const transport = new StalwartTransport({ baseUrl: 'http://h', auth: { type: 'bearer', token: 't' } });
     expect(new StalwartAdminClient(transport).transport).toBe(transport);

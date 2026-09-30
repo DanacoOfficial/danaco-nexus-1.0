@@ -30,6 +30,7 @@ import {
 } from './tokens.js';
 import { TraceController } from './trace/trace.controller.js';
 import { OrganizationsController } from './organizations.controller.js';
+import { RetentionService } from './retention.service.js';
 import { TraceService } from './trace/trace.service.js';
 
 /** Collaborators that talk to the outside world; tests pass doubles for them. */
@@ -85,6 +86,7 @@ export class AppModule {
         MailboxesService,
         MailingListsService,
         TraceService,
+        RetentionService,
       ],
     };
   }

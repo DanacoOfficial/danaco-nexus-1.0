@@ -48,7 +48,10 @@ Konfiguracja (zmienne środowiskowe, walidowane przy starcie — `apps/control-p
 | `DEFAULT_QUOTA_BYTES`, `TRACE_RETENTION_DAYS`                                | domyślna quota i retencja message trace                                             |
 
 Zadania okresowe (harmonogram w `nexus-mail-infra`): `POST /v1/domains/{name}/dkim/advance`
-(codziennie dla każdej domeny), `POST /v1/mailboxes/maintenance/end-probations` (co godzinę).
+(codziennie dla każdej domeny), `POST /v1/mailboxes/maintenance/end-probations` (co godzinę),
+`POST /v1/organizations/maintenance/apply-retention` (codziennie; usuwa wiadomości starsze niż
+retencja organizacji ustawiona przez `PUT /v1/organizations/{id}/retention`, z pominięciem skrzynek
+objętych legal hold; paczka `RETENTION_BATCH_SIZE`, domyślnie 500).
 
 ## Polecenia
 
