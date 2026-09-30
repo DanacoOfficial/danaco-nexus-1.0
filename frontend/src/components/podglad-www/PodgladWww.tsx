@@ -28,6 +28,8 @@ export interface PodgladWwwProps {
   naDolaczDoRozmowy?: (dane: DolaczenieDoRozmowy) => void;
   /** Szerokość na starcie; dalej zmienia ją przełącznik w pasku. */
   urzadzenie?: Exclude<Urzadzenie, "wlasna">;
+  /** Przekazywane do narzędzi inspekcji: false, gdy rozmowa przyjmuje sam tekst. */
+  zrzuty?: boolean;
   className?: string;
 }
 
@@ -52,7 +54,7 @@ function zNarzedziami(korzen: string, sciezka: string): string {
   return `${korzen}${sciezkaBezZapytania}?${parametry.toString()}${hash ? `#${hash}` : ""}`;
 }
 
-export function PodgladWww({ tytul, korzen, sciezka = "index.html", srcdoc, naDolaczDoRozmowy, urzadzenie: urzadzenieStartowe = "komputer", className = "" }: PodgladWwwProps) {
+export function PodgladWww({ tytul, korzen, sciezka = "index.html", srcdoc, naDolaczDoRozmowy, urzadzenie: urzadzenieStartowe = "komputer", zrzuty = true, className = "" }: PodgladWwwProps) {
   const ramkaRef = useRef<HTMLIFrameElement>(null);
   const [kanal, setKanal] = useState<ZrodloRamki | null>(null);
   const [historia, setHistoria] = useState<string[]>([sciezka]);
@@ -227,7 +229,7 @@ export function PodgladWww({ tytul, korzen, sciezka = "index.html", srcdoc, naDo
       </div>
       {narzedzia && kanal && (
         <div className="h-[40%] min-h-[14rem] border-t border-line/60 bg-app">
-          <NarzedziaInspekcji zrodlo={kanal} naDolaczDoRozmowy={naDolaczDoRozmowy} className="h-full" />
+          <NarzedziaInspekcji zrodlo={kanal} naDolaczDoRozmowy={naDolaczDoRozmowy} zrzuty={zrzuty} className="h-full" />
         </div>
       )}
     </div>

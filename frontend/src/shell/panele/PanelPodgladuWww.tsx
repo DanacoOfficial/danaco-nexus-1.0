@@ -73,6 +73,7 @@ function PodgladStrony({ adres }: { adres: string }) {
       sciezka={rozbior.sciezka || undefined}
       urzadzenie={rozbior.urzadzenie}
       naDolaczDoRozmowy={naDolacz}
+      zrzuty={false}
       className="size-full"
     />
   );
@@ -86,7 +87,7 @@ function NaZywo({ adres }: { adres: string }) {
     <div className="size-full overflow-y-auto p-2">
       <PrzegladarkaNaZywo
         adresPoczatkowy={adresStrony || undefined}
-        renderujNarzedzia={(zrodlo) => <NarzedziaInspekcji zrodlo={zrodlo} naDolaczDoRozmowy={naDolacz} />}
+        renderujNarzedzia={(zrodlo) => <NarzedziaInspekcji zrodlo={zrodlo} naDolaczDoRozmowy={naDolacz} zrzuty={false} />}
       />
     </div>
   );
