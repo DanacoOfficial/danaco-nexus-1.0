@@ -18,7 +18,7 @@ describe('CUP', () => {
 
   it('signs the way components/client_update_protocol verifies', () => {
     const request = new TextEncoder().encode('{"request":{}}');
-    const response = ")]}'\n{\"response\":{}}";
+    const response = ')]}\'\n{"response":{}}';
     const params = parseCup2Key('7:bm9uY2U')!;
     expect(signer.has('7')).toBe(true);
     const [signatureHex, hashHex] = signer.proof(params, request, response).split(':');
@@ -44,9 +44,9 @@ describe('CUP', () => {
 
   it('rejects unknown key ids and unsuitable keys', () => {
     expect(signer.has('8')).toBe(false);
-    expect(() => signer.proof({ keyId: '8', nonce: 'n', cup2key: '8:n' }, new Uint8Array(), '')).toThrow(
-      /Unknown CUP key/,
-    );
+    expect(() =>
+      signer.proof({ keyId: '8', nonce: 'n', cup2key: '8:n' }, new Uint8Array(), ''),
+    ).toThrow(/Unknown CUP key/);
     const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
     expect(() => new CupSigner([{ version: 1, privateKey: rsa }])).toThrow(/not an EC private key/);
     const p384 = generateKeyPairSync('ec', { namedCurve: 'secp384r1' }).privateKey;

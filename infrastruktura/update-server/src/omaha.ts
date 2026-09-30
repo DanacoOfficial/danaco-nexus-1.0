@@ -25,7 +25,11 @@ const appSchema = z.object({
       updatedisabled: z.union([z.boolean(), z.enum(['true', 'false'])]).optional(),
     })
     .optional(),
-  cached_items: z.array(z.object({ sha256: z.string().max(64) })).max(16).optional().default([]),
+  cached_items: z
+    .array(z.object({ sha256: z.string().max(64) }))
+    .max(16)
+    .optional()
+    .default([]),
 });
 
 export const updateRequestSchema = z.object({
@@ -201,7 +205,12 @@ function pipelines(release: Release, app: RequestApp, accept: Set<string>) {
       result.push({
         pipeline_id: `zucc:${diff.from}->${release.full.sha256}`,
         operations: [
-          { type: 'download', size: diff.size, out: { sha256: diff.sha256 }, urls: [{ url: diff.url }] },
+          {
+            type: 'download',
+            size: diff.size,
+            out: { sha256: diff.sha256 },
+            urls: [{ url: diff.url }],
+          },
           { type: 'zucc', previous: { sha256: diff.from }, out: { sha256: release.full.sha256 } },
           install,
         ],

@@ -119,9 +119,7 @@ describe('release selection', () => {
       'error-unknownApplication',
     );
     const android = request({}, { os: { platform: 'android', arch: 'arm64' } });
-    expect(selectRelease(releases, android, android.apps[0]!).status).toBe(
-      'error-osnotsupported',
-    );
+    expect(selectRelease(releases, android, android.apps[0]!).status).toBe('error-osnotsupported');
     const linux = request({}, { os: { platform: 'linux', arch: 'x64' } });
     expect(selectRelease(releases, linux, linux.apps[0]!).status).toBe('noupdate');
   });
@@ -136,7 +134,10 @@ describe('release selection', () => {
       updatecheck: { targetversionprefix: '141', rollback_allowed: true },
     });
     expect(selectRelease(releases, newer, newer.apps[0]!).release?.version).toBe('141.0.1.0');
-    const noRollback = request({ version: '143.0.1.0', updatecheck: { targetversionprefix: '141' } });
+    const noRollback = request({
+      version: '143.0.1.0',
+      updatecheck: { targetversionprefix: '141' },
+    });
     expect(selectRelease(releases, noRollback, noRollback.apps[0]!).status).toBe('noupdate');
     const garbage = request({ version: 'x' });
     expect(selectRelease(releases, garbage, garbage.apps[0]!).status).toBe('ok');

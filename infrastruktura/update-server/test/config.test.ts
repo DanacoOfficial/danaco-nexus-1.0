@@ -15,7 +15,9 @@ describe('config', () => {
   it('validates the environment', () => {
     const env = envSchema.parse({ CUP_KEYS: '1=/k', RELEASES_FILE: '/r', INTAKE_DIR: '/i' });
     expect(env).toMatchObject({ PORT: 8080, HOST: '0.0.0.0', SERVER_NAME: 'production' });
-    expect(() => envSchema.parse({ CUP_KEYS: '', RELEASES_FILE: '/r', INTAKE_DIR: '/i' })).toThrow();
+    expect(() =>
+      envSchema.parse({ CUP_KEYS: '', RELEASES_FILE: '/r', INTAKE_DIR: '/i' }),
+    ).toThrow();
     expect(() =>
       envSchema.parse({ PORT: '70000', CUP_KEYS: '1=/k', RELEASES_FILE: '/r', INTAKE_DIR: '/i' }),
     ).toThrow();
