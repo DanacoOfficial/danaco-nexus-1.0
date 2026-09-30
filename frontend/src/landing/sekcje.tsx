@@ -174,7 +174,7 @@ export function SekcjaKroki() {
     <Sekcja id="jak-dziala" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Jak to działa"
-        tytul="Jedno zdanie. Cztery kroki."
+        tytul="Jedno zdanie. Cztery kroki"
         akapit="„Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Resztę rozpisuje Nexus, a Ty widzisz każdy krok."
         srodek
       />
@@ -229,7 +229,7 @@ export function SekcjaRoznice() {
     <Sekcja id="roznice">
       <Naglowek
         nad="Czym to się różni"
-        tytul="Opisujesz wynik. Dostajesz plik."
+        tytul="Opisujesz wynik. Dostajesz plik"
         akapit="Czat podpowiada, jak coś zrobić. Nexus robi to za Ciebie i oddaje gotowy plik: PDF do druku, arkusz dla księgowej albo odnowione zdjęcie."
         srodek
       />
@@ -309,7 +309,7 @@ export function SekcjaRuch() {
     <Sekcja id="ruch">
       <Naglowek
         nad="W ruchu"
-        tytul="Widać, co robi. I kiedy skończy."
+        tytul="Widać, co robi. I kiedy skończy"
         akapit="Nagrania z prawdziwego interfejsu: praca agenta, odpowiedź pisana na żywo, pliki upuszczone do rozmowy i paleta poleceń."
         srodek
       />
@@ -484,7 +484,7 @@ export function SekcjaFilmy() {
       <WarstwaZiarna ukryta={otwarty !== null} />
       <Naglowek
         nad="Filmy"
-        tytul="Zobacz Nexusa w działaniu."
+        tytul="Zobacz Nexusa w działaniu"
         akapit="Dwie minuty: pierwszy film o zwykłym dniu w domu, drugi o dniu pracy. Oba pokazują wyłącznie to, co Nexus potrafi dziś."
         srodek
       />
@@ -819,7 +819,7 @@ export function SekcjaPytania() {
         <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
           <Naglowek
             nad="Pytania"
-            tytul="Najczęstsze pytania."
+            tytul="Najczęstsze pytania"
             akapit="Krótkie odpowiedzi o plikach, prywatności, cenach i instalacji – opisują to, co Nexus robi dziś, a nie plany na przyszłość. Jeśli czegoś tu brakuje, sprawdź to pod /wyprobuj albo napisz do nas."
           />
           {przycisk("mt-8 hidden lg:inline-flex")}
