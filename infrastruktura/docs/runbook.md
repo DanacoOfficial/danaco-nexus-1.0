@@ -16,6 +16,10 @@ Portale (Account `/`, Cloud `/cloud/`, asystent `/assistant/`) i ich API są pod
 `chromium/src/out/linux-x64-testing/chrome`, skierowana na stos przełącznikami ADR-0034).
 Account jest publikowany pod `http://localhost:47300` (wystawca tokenów i adres powrotu logowania
 przeglądarki); portal pod `http://localhost:8443` przyjmuje też `/oauth2/authorize`.
+Każdy przebieg E2E rejestruje nowe konto, a Account pozwala na 10 rejestracji na godzinę z jednego
+adresu (`429`, „Too many requests”). Przy wielu przebiegach na lokalnym stosie licznik można
+wyzerować: `docker compose exec valkey valkey-cli DEL rl:register:<ip bramy>` (adres z
+`valkey-cli --scan --pattern 'rl:register:*'`).
 
 Migracje (`account-migrate`, `cloud-migrate`, `assistant-migrate`) kończą się przed startem API.
 Kontrola zdrowia: `GET /health/live` i `/health/ready` na każdym API, `GET /healthz` na serwerze
