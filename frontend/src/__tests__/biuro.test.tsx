@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { findModule, MODULES } from "../modules/registry";
 import { breadcrumbs, chunkRanges, joinPath, parentPath, uploadToCloud, type CloudEntry } from "../modules/cloud/api";
 import { CloudPage, sortEntries } from "../modules/cloud/CloudPage";
-import { previewKind } from "../modules/cloud/dialogs";
+import { maPodglad } from "../modules/cloud/PodgladChmury";
 import { formToInput, initialForm } from "../modules/kalendarz/EventDialog";
 import type { CalendarEvent } from "../modules/kalendarz/api";
 import { eventsOnDay, isoDay, layoutDay, monthGrid, rangeLabel, startOfWeek, viewRange } from "../modules/kalendarz/grid";
@@ -73,9 +73,12 @@ describe("Cloud – ścieżki i sortowanie", () => {
   });
 
   it("rozpoznaje rodzaj podglądu", () => {
-    expect(previewKind({ ...entry("a.pdf", "file"), mime: "application/pdf" })).toBe("pdf");
-    expect(previewKind({ ...entry("a.svg", "file"), mime: "image/svg+xml" })).toBeNull();
-    expect(previewKind({ ...entry("notatka.md", "file"), mime: "application/octet-stream" })).toBe("text");
+    expect(maPodglad({ ...entry("a.pdf", "file"), mime: "application/pdf" })).toBe(true);
+    expect(maPodglad({ ...entry("a.svg", "file"), mime: "image/svg+xml" })).toBe(true);
+    expect(maPodglad({ ...entry("notatka.md", "file"), mime: "application/octet-stream" })).toBe(true);
+    expect(maPodglad({ ...entry("skrypt.py", "file"), mime: "" })).toBe(true);
+    expect(maPodglad({ ...entry("archiwum.zip", "file"), mime: "application/zip" })).toBe(false);
+    expect(maPodglad(entry("Dokumenty", "folder"))).toBe(false);
   });
 
   it("dzieli plik na kawałki", () => {

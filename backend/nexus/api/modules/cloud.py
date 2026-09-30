@@ -8,7 +8,9 @@ kawałkami (przeglądarka → Nexus → chunked upload v2 Nextcloud).
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
+import re
 import secrets
 import tempfile
 import uuid
@@ -554,13 +556,43 @@ async def _wersja_chmury(cloud: CloudService, path: str, wpis: dict[str, Any]) -
     return b"".join(czesci).decode("utf-8", errors="replace")
 
 
+_SHA256 = re.compile(r'^"?([0-9a-fA-F]{64})"?$')
+
+
+async def _konflikt(cloud: CloudService, sciezka: str, sha256: str | None = None) -> JSONResponse:
+    """Odpowiedź 412: aktualny stan pliku w chmurze (tekst do widoku różnic, skrót, ETag)."""
+    wpis = await cloud.stat(sciezka)
+    znacznik = _znacznik(wpis.get("etag") or "")
+    return JSONResponse(
+        {"wersja_serwera": await _wersja_chmury(cloud, sciezka, wpis), "sha256": sha256, "etag": znacznik},
+        status_code=status.HTTP_412_PRECONDITION_FAILED,
+        headers={"ETag": znacznik, "Cache-Control": "no-store"},
+    )
+
+
+async def _skrot_z_chmury(cloud: CloudService, path: str) -> str:
+    """SHA-256 bieżącej zawartości pliku w chmurze (liczony strumieniowo)."""
+    odpowiedz = await cloud.open_download(path)
+    skrot = hashlib.sha256()
+    try:
+        async for kawalek in odpowiedz.aiter_bytes():
+            skrot.update(kawalek)
+    finally:
+        await odpowiedz.aclose()
+    return skrot.hexdigest()
+
+
 @router.put("/plik", response_model=None)
 async def upload_file(request: Request, path: str) -> Response:
     """Zapisuje mały plik jednym żądaniem (treść żądania = zawartość pliku).
 
-    Z nagłówkiem ``If-Match`` zapis jest warunkowy: gdy plik zmienił się w chmurze,
-    odpowiedź to 412 z aktualną wersją (``wersja_serwera`` i ``etag``). Nextcloud sam
-    zachowuje poprzednie wersje pliku.
+    Bez ``If-Match`` plik jest nadpisywany bez sprawdzania (Nextcloud zachowuje poprzednią
+    wersję). Z ``If-Match`` zapis jest warunkowy: gdy plik zmienił się w chmurze,
+    odpowiedź to 412 z aktualną wersją (``wersja_serwera``, ``sha256`` i ``etag``).
+    Znacznik może być ETagiem WebDAV (z nagłówka ``ETag`` przy pobraniu) albo skrótem
+    SHA-256 wczytanej treści (tak zapisuje wspólny podgląd plików); w drugim przypadku
+    serwer porównuje skrót z bieżącą zawartością, a sam zapis warunkuje ETagiem odczytanym
+    przed porównaniem, więc zmiana w trakcie też kończy się 412.
     """
     length = _length(request)
     if length is not None and length > MAX_CHUNK_BYTES:
@@ -573,21 +605,19 @@ async def upload_file(request: Request, path: str) -> Response:
         else:
             sciezka = clean_path(path)
             check_name(PurePosixPath(sciezka).name)
-            naglowki = {"If-Match": warunek}
+            znacznik = warunek
+            skrot = _SHA256.match(warunek)
+            if skrot:
+                znacznik = _znacznik((await cloud.stat(sciezka)).get("etag") or "")
+                aktualny = await _skrot_z_chmury(cloud, sciezka)
+                if aktualny != skrot.group(1).lower():
+                    return await _konflikt(cloud, sciezka, aktualny)
+            naglowki = {"If-Match": znacznik} if znacznik else {}
             if length is not None:
                 naglowki["Content-Length"] = str(length)
             odpowiedz = await cloud.http.put(cloud.url(sciezka), content=_body(request), headers=naglowki)
             if odpowiedz.status_code == 412:
-                wpis = await cloud.stat(sciezka)
-                return JSONResponse(
-                    {
-                        "wersja_serwera": await _wersja_chmury(cloud, sciezka, wpis),
-                        "sha256": None,
-                        "etag": _znacznik(wpis.get("etag") or ""),
-                    },
-                    status_code=status.HTTP_412_PRECONDITION_FAILED,
-                    headers={"ETag": _znacznik(wpis.get("etag") or ""), "Cache-Control": "no-store"},
-                )
+                return await _konflikt(cloud, sciezka)
             cloud._check(odpowiedz, "zapis", sciezka)
         wpis = await cloud.stat(path)
         naglowki_odp = {"Cache-Control": "no-store"}

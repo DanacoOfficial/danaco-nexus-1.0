@@ -1,17 +1,16 @@
-// Okna modułu Cloud: nazwa, udostępnianie linkiem, wersje, przenoszenie, wysłanie do rozmowy, podgląd.
+// Okna modułu Cloud: nazwa, udostępnianie linkiem, wersje, przenoszenie, wysłanie do rozmowy.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api, type ConversationSummary } from "../../api";
-import { CloseIcon, DownloadIcon, FileIcon, TrashIcon } from "../../components/icons";
+import { DownloadIcon, FileIcon, TrashIcon } from "../../components/icons";
 import { formatSize } from "../../runState";
-import { useOknoModalne } from "../../ui/useOknoModalne";
+import { Checkbox, Select } from "../../ui";
 import { describe } from "../_biuro/http";
 import { BackIcon, CopyIcon, FolderIcon, LockIcon } from "../_biuro/icons";
 import { buttonClass, copyText, ErrorBanner, Field, inputClass, Loading, Modal } from "../_biuro/ui";
 import {
   breadcrumbs,
   cloudApi,
-  downloadUrl,
   parentPath,
   versionUrl,
   type CloudEntry,
@@ -20,9 +19,9 @@ import {
 } from "./api";
 
 export function formatDate(value: string | number | null): string {
-  if (value === null || value === "") return "—";
+  if (value === null || value === "") return "–";
   const date = typeof value === "number" ? new Date(value * 1000) : new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "–";
   return date.toLocaleString("pl-PL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
@@ -224,10 +223,7 @@ export function ShareDialog({ entry, onClose, onChanged }: { entry: CloudEntry; 
         </section>
         <section className="space-y-3 rounded-xl border border-line bg-side p-3">
           <h3 className="text-sm font-semibold">Nowy link</h3>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={usePassword} onChange={(event) => setUsePassword(event.target.checked)} />
-            Chroń hasłem
-          </label>
+          <Checkbox checked={usePassword} onChange={setUsePassword} label="Chroń hasłem" />
           {usePassword && (
             <input
               className={inputClass}
@@ -242,10 +238,7 @@ export function ShareDialog({ entry, onClose, onChanged }: { entry: CloudEntry; 
             <input className={inputClass} type="date" min={tomorrow()} value={expires} onChange={(event) => setExpires(event.target.value)} />
           </Field>
           {entry.type === "folder" && (
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={allowUpload} onChange={(event) => setAllowUpload(event.target.checked)} />
-              Pozwól wgrywać i zmieniać pliki w folderze
-            </label>
+            <Checkbox checked={allowUpload} onChange={setAllowUpload} label="Pozwól wgrywać i zmieniać pliki w folderze" />
           )}
           <button
             type="button"
@@ -300,7 +293,7 @@ export function VersionsDialog({ entry, onClose, onRestored }: { entry: CloudEnt
           <span className="min-w-0 flex-1">
             <span className="font-medium">Bieżąca wersja</span>
             <span className="block text-xs text-muted">
-              {formatDate(entry.modified)} · {entry.size !== null ? formatSize(entry.size) : "—"}
+              {formatDate(entry.modified)} · {entry.size !== null ? formatSize(entry.size) : "–"}
             </span>
           </span>
         </div>
@@ -316,7 +309,7 @@ export function VersionsDialog({ entry, onClose, onRestored }: { entry: CloudEnt
                   <span className="block">{version.label || formatDate(version.modified)}</span>
                   <span className="block text-xs text-muted">
                     {version.label ? `${formatDate(version.modified)} · ` : ""}
-                    {version.size !== null ? formatSize(version.size) : "—"}
+                    {version.size !== null ? formatSize(version.size) : "–"}
                     {version.author ? ` · ${version.author}` : ""}
                   </span>
                 </span>
@@ -507,21 +500,20 @@ export function SendToChatDialog({
         {files.length < entries.length && (
           <p className="text-xs text-muted">Foldery są pomijane – wybierz pliki z ich wnętrza.</p>
         )}
-        <Field label="Rozmowa">
-          <select className={inputClass} value={target} onChange={(event) => setTarget(event.target.value)}>
-            <option value="">Nowa rozmowa</option>
-            {conversations.map((conversation) => (
-              <option key={conversation.id} value={conversation.id} disabled={conversation.active}>
-                {conversation.title}
-                {conversation.active ? " (trwa zadanie)" : ""}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={send} onChange={(event) => setSend(event.target.checked)} />
-          Od razu wyślij wiadomość do asystenta
-        </label>
+        <Select
+          label="Rozmowa"
+          value={target}
+          onChange={setTarget}
+          options={[
+            { value: "", label: "Nowa rozmowa" },
+            ...conversations.map((conversation) => ({
+              value: conversation.id,
+              label: `${conversation.title}${conversation.active ? " (trwa zadanie)" : ""}`,
+              disabled: conversation.active,
+            })),
+          ]}
+        />
+        <Checkbox checked={send} onChange={setSend} label="Od razu wyślij wiadomość do asystenta" />
         {send && (
           <Field label="Polecenie (opcjonalnie)">
             <textarea
@@ -535,87 +527,5 @@ export function SendToChatDialog({
         <ErrorBanner message={error} />
       </div>
     </Modal>
-  );
-}
-
-// --- podgląd ---
-
-const TEXT_TYPES = /^(text\/plain|text\/markdown|text\/csv|application\/json)/;
-
-export function previewKind(entry: CloudEntry): "image" | "video" | "audio" | "pdf" | "text" | null {
-  const mime = entry.mime ?? "";
-  if (mime === "image/svg+xml") return null;
-  if (mime.startsWith("image/")) return "image";
-  if (mime.startsWith("video/")) return "video";
-  if (mime.startsWith("audio/")) return "audio";
-  if (mime === "application/pdf") return "pdf";
-  if (TEXT_TYPES.test(mime) || /\.(txt|md|csv|log|json)$/i.test(entry.name)) return "text";
-  return null;
-}
-
-export function CloudPreview({ entry, onClose }: { entry: CloudEntry; onClose: () => void }) {
-  const nakladka = useRef<HTMLDivElement>(null);
-  useOknoModalne(nakladka, onClose);
-  const kind = previewKind(entry);
-  const url = downloadUrl(entry.path, true);
-  const [text, setText] = useState<string | null>(null);
-  useEffect(() => {
-    if (kind !== "text") return;
-    fetch(downloadUrl(entry.path), { credentials: "same-origin" })
-      .then((response) => response.text())
-      .then((value) => setText(value.length > 500_000 ? `${value.slice(0, 500_000)}\n…` : value))
-      .catch(() => setText("Nie udało się wczytać pliku."));
-  }, [entry.path, kind]);
-  let body;
-  if (kind === "image") body = <img src={url} alt={entry.name} className="max-h-full max-w-full object-contain" />;
-  else if (kind === "video") body = <video src={url} controls autoPlay className="max-h-full max-w-full" />;
-  else if (kind === "audio") body = <audio src={url} controls autoPlay className="w-full max-w-md" />;
-  else if (kind === "pdf") body = <iframe src={url} title={entry.name} className="size-full rounded-lg bg-white" />;
-  else if (kind === "text")
-    body =
-      text === null ? (
-        <Loading />
-      ) : (
-        <pre className="size-full overflow-auto rounded-lg bg-code p-4 font-mono text-[13px] whitespace-pre-wrap">{text}</pre>
-      );
-  else
-    body = (
-      <div className="text-center text-sm text-muted">
-        Podgląd tego rodzaju pliku nie jest dostępny.
-        <a className={`${buttonClass.primary} mt-4`} href={downloadUrl(entry.path)}>
-          <DownloadIcon size={18} /> Pobierz
-        </a>
-      </div>
-    );
-
-  return (
-    <div
-      ref={nakladka}
-      tabIndex={-1}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm md:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-label={entry.name}
-      onClick={onClose}
-    >
-      <div
-        className="safe-top flex size-full flex-col overflow-hidden bg-app shadow-2xl md:h-[90vh] md:max-w-5xl md:rounded-2xl"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
-          <span className="min-w-0 flex-1 truncate text-sm font-medium" title={entry.name}>
-            {entry.name}
-            {entry.size !== null && <span className="font-normal text-muted"> · {formatSize(entry.size)}</span>}
-          </span>
-          <a className="icon-btn" href={downloadUrl(entry.path)} aria-label="Pobierz">
-            <DownloadIcon />
-          </a>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Zamknij">
-            <CloseIcon />
-          </button>
-        </div>
-        <div className="safe-bottom flex min-h-0 flex-1 items-center justify-center bg-side p-2 md:p-4">{body}</div>
-      </div>
-    </div>
   );
 }

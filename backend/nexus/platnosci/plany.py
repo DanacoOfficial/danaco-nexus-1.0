@@ -39,7 +39,7 @@ class PlanKatalogu:
     otwiera: ta sama subskrypcja, mniejsza przestrzeń, mniej kredytów i bez funkcji
     wymagających zaufania (poczta, synchronizacja, wersje). Dzięki temu Stripe prowadzi
     jedną subskrypcję od początku do końca, a użytkownik po 7 dniach nie musi niczego
-    wybierać — dostaje pełny zakres planu, za który już podał kartę.
+    wybierać – dostaje pełny zakres planu, za który już podał kartę.
     """
 
     kod: str
@@ -47,15 +47,15 @@ class PlanKatalogu:
     opis: str
     limity: dict[str, int]
     # Kredyty dopisywane do konta przy uruchomieniu planu i przy każdym odnowieniu.
-    # Kredyt to jednostka pracy agenta, nie waluta — chroni wspólny limit silnika.
+    # Kredyt to jednostka pracy agenta, nie waluta – chroni wspólny limit silnika.
     kredyty_okresowo: int
-    # Przestrzeń konta w MB — wspólna dla plików rozmów, chmury osobistej i skrzynek
+    # Przestrzeń konta w MB – wspólna dla plików rozmów, chmury osobistej i skrzynek
     # pocztowych. Jeden licznik, bo użytkownik i tak myśli o „swoim miejscu”, a nie
     # o trzech osobnych pulach.
     przestrzen_mb: int
     # Ile skrzynek pocztowych @nexus.mail.pl wolno założyć (0 = funkcja niedostępna).
     skrzynki_poczty: int
-    # Wersje plików w chmurze i synchronizacja z komputerem — funkcje planów płatnych.
+    # Wersje plików w chmurze i synchronizacja z komputerem – funkcje planów płatnych.
     wersjonowanie: bool
     synchronizacja: bool
     zawartosc: tuple[str, ...]
@@ -63,7 +63,7 @@ class PlanKatalogu:
     # Plan bezpłatny nie przechodzi przez Stripe (przydzielany od razu po zalogowaniu).
     bezplatny: bool = False
     # Dni okresu próbnego przy zakupie. Karta jest podawana od razu, a po tym czasie
-    # subskrypcja przechodzi w płatną bez dodatkowego kroku — użytkownik nie musi
+    # subskrypcja przechodzi w płatną bez dodatkowego kroku – użytkownik nie musi
     # niczego potwierdzać, a my widzimy, czy płatność weszła.
     okres_probny_dni: int = 0
     # Zakres w czasie okresu próbnego. Poczta i synchronizacja są wyłączone celowo:
@@ -80,7 +80,7 @@ class PlanKatalogu:
 
     @property
     def przestrzen_gb(self) -> float:
-        """Przestrzeń planu w gigabajtach — do wyświetlenia w cenniku."""
+        """Przestrzeń planu w gigabajtach – do wyświetlenia w cenniku."""
         return round(self.przestrzen_mb / 1024, 2)
 
 
@@ -102,11 +102,12 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         synchronizacja=False,
         zawartosc=(
             "Rozmowa z Nexusem, także głosowa",
-            "Dokumenty, zdjęcia i nagrania — wynikiem jest plik",
+            "Dokumenty, zdjęcia i nagrania – wynikiem jest plik",
             "OCR skanów z językiem polskim",
             "Wyszukiwanie w Twoich plikach i notatkach",
-            "1 GB przestrzeni na pliki",
-            "Adres e-mail @nexus.mail.pl — w przygotowaniu",
+            "1 GB na pliki i chmurę – poczta nie zajmuje miejsca",
+            "Adres e-mail @nexus.mail.pl – w przygotowaniu",
+            "Miesięczny zakres pracy na codzienne sprawy",
             "Cztery zadania naraz",
         ),
         kolejnosc=10,
@@ -120,7 +121,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         nazwa="Pro",
         opis=(
             "Dla codziennej pracy. Wersje plików, synchronizacja z komputerem i osiem "
-            "zadań naraz — to są powody przejścia z planu Osobistego."
+            "zadań naraz – to są powody przejścia z planu Osobistego."
         ),
         limity={"zadania_rownolegle": 8, "automatyzacje": 20, "konta": 1, "skrzynki": 10},
         kredyty_okresowo=20_000,
@@ -130,12 +131,12 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         synchronizacja=True,
         zawartosc=(
             "Wszystko z planu Osobistego",
-            "Wersje plików — powrót do wczorajszej wersji dokumentu",
+            "Wersje plików – powrót do wczorajszej wersji dokumentu",
             "Synchronizacja z komputerem i telefonem",
             "Osiem zadań naraz zamiast czterech",
-            "Pięciokrotnie większy zakres pracy",
-            "2 GB przestrzeni na pliki",
-            "Do 10 adresów e-mail @nexus.mail.pl — w przygotowaniu",
+            "5 razy więcej pracy w miesiącu niż w planie Osobistym",
+            "2 GB na pliki i chmurę – poczta nie zajmuje miejsca",
+            "Do 10 adresów e-mail @nexus.mail.pl – w przygotowaniu",
         ),
         kolejnosc=20,
     ),
@@ -160,9 +161,9 @@ KATALOG: tuple[PlanKatalogu, ...] = (
         zawartosc=(
             "Wszystko z planu Pro",
             "Własne konto i własna skrzynka dla każdej osoby w grupie",
-            "Wspólny zakres pracy — przedłuża go założyciel grupy",
+            "Wspólny zakres pracy – przedłuża go założyciel grupy",
             "Osiem zadań naraz, więc kilka osób pracuje jednocześnie",
-            "2 GB przestrzeni na pliki dla każdej osoby",
+            "2 GB na pliki i chmurę dla każdej osoby – poczta nie zajmuje miejsca",
             "Rolę założyciela można przekazać innej osobie",
             "Opłata za plan i za każdego użytkownika (co najmniej 2)",
         ),
@@ -176,7 +177,7 @@ KATALOG: tuple[PlanKatalogu, ...] = (
 PLAN_BEZ_LIMITU = PlanKatalogu(
     kod="bez_limitu",
     nazwa="Właściciel",
-    opis="Konto właściciela instalacji — bez limitów planu.",
+    opis="Konto właściciela instalacji – bez limitów planu.",
     limity={"zadania_rownolegle": 1_000, "automatyzacje": 100_000, "konta": 1_000, "skrzynki": 1_000},
     kredyty_okresowo=1_000_000,
     przestrzen_mb=10_000_000,
