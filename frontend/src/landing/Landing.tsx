@@ -362,7 +362,7 @@ function Hero() {
           <ArrowRightIcon size={14} />
         </a>
         <h1 className="mt-10 font-heading text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.02] font-bold tracking-tighter text-balance">
-          <Kaskada tekst="Powiedz, co zrobić." krok={1} /> <Kaskada tekst="Odbierz gotowe." krok={4} className="aurora-tekst" />
+          <Kaskada tekst="Ty mówisz," krok={1} /> <Kaskada tekst="Nexus robi resztę" krok={3} className="aurora-tekst" />
         </h1>
         <p
           className="wejscie mx-auto mt-9 w-full text-lg leading-relaxed text-muted text-balance"

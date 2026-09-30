@@ -59,6 +59,12 @@ Prerender powstaje w dwóch miejscach:
    `danaco-nexus-languagetool` na 127.0.0.1:8010): błędy przerywają, niedostępna usługa to
    ostrzeżenie na ekranie (`NEXUS_WYDANIE_LANGUAGETOOL=wymagany` zmienia je w przerwanie).
    `NEXUS_WYDANIE_PRERENDER=0` pomija oba kroki.
+   Wynik kroku zapisuje plik `WYDANIE-JEZYK` wersji (`wynik=sprawdzony`, `niedostepny` albo
+   `pominiety`). Przy wydaniu produkcyjnym `wypchnij.sh` odmawia wersji bez
+   `WYDANIE-JEZYK: wynik=sprawdzony`, czyli zbudowanej przy niedostępnej usłudze, z
+   `NEXUS_WYDANIE_PRERENDER=0`, z `--bez-bramki` albo sprzed zapisu wyniku; na przedsionek tylko
+   ostrzega. Obejście na wyraźne polecenie właściciela: `NEXUS_WYPCHNIJ_BEZ_JEZYKA=1` (zapis w
+   dzienniku promocji). Szczegóły: `deploy/wydania/README.md`, „Prerender i język witryny”.
 2. **Publikacja materiału** (`backend/nexus/portal/prerender.py`): publikacja i zapis opublikowanej
    pozycji w panelu redaktora uruchamiają w tle prerender tego adresu, a
    `nexus-cli materialy-portalu … --opublikuj` odświeża całą mapę witryny. Wynik trafia do

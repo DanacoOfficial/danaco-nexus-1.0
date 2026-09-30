@@ -520,18 +520,6 @@
    "fragment": "kasowane",
    "kontekst": "kasowane z serwera",
    "powod": "Komórka tabeli w polityce prywatności zaczyna się małą literą."
-  },
-  {
-   "regula": "DOUBLE_PUNCTUATION",
-   "fragment": "..",
-   "kontekst": "Danaco Holding Group Sp. z o.o..",
-   "powod": "Błąd rzeczywisty w regulaminie (tresc-prawna.ts:300 – kropka po nazwie kończącej się skrótem „o.o.”). Zmiana treści prawnej wymaga zgody właściciela (raport G3 rundy 2, sprawy do właściciela); po zgodzie poprawić tekst i usunąć ten wyjątek."
-  },
-  {
-   "regula": "PRZY_UDZIALE",
-   "fragment": "przy udziale",
-   "kontekst": "polecenie Użytkownika przy udziale modelu",
-   "powod": "Błąd rzeczywisty w regulaminie (tresc-prawna.ts, definicja „Agent”: poprawnie „z udziałem”). Zmiana treści prawnej wymaga zgody właściciela (raport G3 rundy 2); po zgodzie poprawić tekst i usunąć ten wyjątek."
   }
  ],
  "zawsze_bledy_kontekst": []

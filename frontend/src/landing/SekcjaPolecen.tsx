@@ -251,7 +251,7 @@ export function SekcjaPolecen() {
               )}
               {!wyslane && (
                 <p className="polecenia-podpowiedz m-auto max-w-xs text-center text-sm text-subtle">
-                  Jedno zdanie wystarczy. Nexus dobierze narzędzia za Ciebie.
+                  Jedno zdanie wystarczy – Nexus dobierze narzędzia, wykona pracę i odda gotowy wynik.
                 </p>
               )}
             </div>

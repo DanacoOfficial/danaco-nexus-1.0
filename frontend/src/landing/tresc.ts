@@ -376,10 +376,10 @@ export const PRZYKLADY_DO_POBRANIA: PrzykladDoPobrania[] = [
   },
 ];
 
-/** „Kto tworzy Nexusa”: spółka i dane kontaktowe z `portal/sprzedawca.ts`, autor jak na stronie /portal/s/autor. */
+/** „Kto tworzy Nexusa”: autor jak na stronie /portal/s/autor; adres kontaktowy z `portal/sprzedawca.ts`, bez danych spółki. */
 export const TWORCA_NEXUSA = {
   autor: "Dariusz Naharnowicz",
-  zajawka: "Za Nexusem stoi spółka z Cieszyna i autor, do którego napiszesz wprost.",
+  zajawka: "Danaco Group tworzy Danaco Nexus, a autor odpowiada na Twoje wiadomości wprost.",
 };
 
 // „Widzisz każdy krok” mówi już karta w sekcji różnic – na jednej stronie ten nagłówek pada raz.

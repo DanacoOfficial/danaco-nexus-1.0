@@ -27,8 +27,26 @@ describe("typografia — twarde spacje", () => {
     expect(typografia("np. faktura, rozdz. 4")).toBe(`np.${NBSP}faktura, rozdz.${NBSP}4`);
   });
 
+  it("półpauza „–” dostaje twardą spację tak samo jak pauza „—”", () => {
+    expect(typografia("Plik – wynik")).toBe(`Plik${NBSP}– wynik`);
+    expect(typografia("Jedno zdanie wystarczy – Nexus robi resztę")).toBe(
+      `Jedno zdanie wystarczy${NBSP}– Nexus robi resztę`,
+    );
+    // Pauza zostaje pauzą, a półpauza półpauzą: znak nie jest podmieniany.
+    expect(typografia("A — b i c – d")).toBe(`A${NBSP}— b i${NBSP}c${NBSP}– d`);
+  });
+
+  it("nie łamie zakresów bez spacji, adresów i wyrażeń bez odstępu", () => {
+    for (const tekst of ["10–20 zadań", "od 9–17", "https://danaco-nexus.pl/portal/cennik–test", "a–b", "Pro–Grupa"]) {
+      expect(typografia(tekst).includes(`${NBSP}–`), tekst).toBe(false);
+    }
+    expect(typografia("10–20 zł")).toBe(`10–20${NBSP}zł`);
+    // Spacja po półpauzie zostaje zwykła: półpauza nie zaczyna wiersza, ale może go kończyć.
+    expect(typografia("Plik – wynik")).toBe(`Plik${NBSP}– wynik`);
+  });
+
   it("drugi przebieg niczego nie zmienia", () => {
-    const raz = typografia("Nexus robi to w tle i oddaje plik — 2 GB.");
+    const raz = typografia("Nexus robi to w tle i oddaje plik — 2 GB, a w domu – 3 dni.");
     expect(typografia(raz)).toBe(raz);
   });
 

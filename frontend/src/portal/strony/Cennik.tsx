@@ -20,6 +20,7 @@ import { CheckIcon, SparkIcon } from "../../components/icons";
 import { KLUCZ_CENNIKA, ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
 import { useDanePoczatkowe } from "../../prerender/kontekst";
 import { PLAN_POLECANY, PrzelicznikZakresu } from "../../landing/PlanyCennika";
+import { PLAN_JEDNOSTKI, planWedlugKodu } from "../../landing/przelicznik";
 import { wezwanieDoPlanu } from "../../landing/wezwania";
 import { adresZakupu } from "../../rejestracja";
 import { dolaczOferteAplikacji, okruszki, seoStrony, usePozycjonowanie } from "../seo";
@@ -234,7 +235,7 @@ export function Cennik() {
                     ))}
                   </ul>
                   {/* Bez liczby kredytów – patrz `opisZakresuPracy` w module płatności. */}
-                  <p className="text-sm text-muted">{opisZakresuPracy(plan)}</p>
+                  <p className="text-sm text-muted">{opisZakresuPracy(plan, planWedlugKodu(cennik, PLAN_JEDNOSTKI))}</p>
                   {/* Bez słowa „kredyt”: jednostka rozliczeniowa jest nasza, nie
                     użytkownika. Klient ma wiedzieć, ile pracy mieści się w planie i jak
                     duży plik wgra, a nie przeliczać zdania na sztuki. */}

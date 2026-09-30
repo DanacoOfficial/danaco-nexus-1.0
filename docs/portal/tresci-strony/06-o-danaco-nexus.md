@@ -1,13 +1,13 @@
 ---
 seo_tytul: O Danaco Nexus: osobisty agent AI – Danaco Nexus
 seo_opis: Danaco Nexus to osobisty agent AI: opisujesz zadanie, odbierasz gotowy plik. Dokumenty, poczta, zdjęcia i nagrania w jednym miejscu.
-zajawka: Powiedz, co zrobić, i odbierz gotowe: arkusz, dokument, notatkę albo obraz. Poznaj produkt, jego wejścia, plany i firmę, która go tworzy.
+zajawka: Ty mówisz, Nexus robi resztę: gotowy arkusz, dokument, notatka albo obraz. Poznaj produkt, jego wejścia, plany i firmę, która go tworzy.
 znaczniki: o nas, produkt
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-29
 zmieniono: 2026-09-30
 ---
-# O Danaco Nexus: powiedz, co zrobić, i odbierz gotowe
+# O Danaco Nexus: Ty mówisz, Nexus robi resztę
 
 Danaco Nexus to osobisty agent AI. Nie odpowiada tylko tekstem na czacie: wykonuje zadanie
 na Twoich plikach i oddaje wynik jako plik – arkusz, dokument, notatkę, obraz albo stronę
@@ -44,7 +44,7 @@ Osobisty, Pro i Grupa, opisuje [cennik](/portal/cennik).
 
 ## Kto za tym stoi
 
-Twórcą Danaco Nexus jest [Dariusz Naharnowicz](/portal/s/autor). Produkt prowadzi Danaco Holding
-Group Sp. z o.o. z siedzibą w Cieszynie – dane spółki są na stronie [Kontakt](/portal/kontakt).
+Twórcą Danaco Nexus jest [Dariusz Naharnowicz](/portal/s/autor). Produkt prowadzi Danaco Group –
+dane spółki są na stronie [Kontakt](/portal/kontakt).
 To, jak Nexus działa i gdzie leżą Twoje pliki, opisuje poradnik
 [„Jak działa Danaco Nexus”](/portal/wiedza/jak-dziala-danaco-nexus).

@@ -1,15 +1,15 @@
 {
   "/": {
     "tytul": "Danaco Nexus – osobisty asystent AI w chmurze",
-    "opis": "Osobisty asystent AI: stare zdjęcia jak nowe, plany, notatki z nagrań, rozmowa głosowa po polsku i porządek w dokumentach. Piszesz, co ma powstać – odbierasz gotowy plik.",
+    "opis": "Osobisty asystent AI: stare zdjęcia jak nowe, plany, notatki z nagrań, rozmowa głosowa po polsku i porządek w dokumentach. Ty mówisz, Nexus robi resztę.",
     "kanoniczny": "/",
     "obraz": "/og.png",
-    "spoleczny_tytul": "Danaco Nexus – powiedz, co zrobić. Odbierz gotowe.",
+    "spoleczny_tytul": "Danaco Nexus – Ty mówisz, Nexus robi resztę",
     "spoleczny_opis": "Twój osobisty agent AI do pracy i do życia. Własna przestrzeń w chmurze, 1 GB w planie Osobistym."
   },
   "/start": {
     "tytul": "Danaco Nexus – osobisty asystent AI do pracy i domu",
-    "opis": "Powiedz, co ma powstać. Nexus dobiera narzędzia, wykonuje pracę i oddaje gotowy plik: dokumenty, zdjęcia, nagrania, strony i poczta w jednym miejscu.",
+    "opis": "Ty mówisz, Nexus robi resztę: dobiera narzędzia, wykonuje pracę i oddaje gotowy plik. Dokumenty, zdjęcia, nagrania, strony i poczta w jednym miejscu.",
     "kanoniczny": "/",
     "obraz": "/og.png"
   },
@@ -82,13 +82,13 @@
   },
   "/portal/prywatnosc": {
     "tytul": "Polityka prywatności – Danaco Nexus",
-    "opis": "Jakie dane zbiera Danaco Nexus, po co, na jakiej podstawie, jak długo je trzyma i co trafia do modelu językowego.",
+    "opis": "Jakie dane zbiera Danaco Nexus, po co, na jakiej podstawie, jak długo je trzyma i co trafia do silnika.",
     "kanoniczny": "/portal/prywatnosc",
     "obraz": "/og.png"
   },
   "/portal/regulamin": {
     "tytul": "Regulamin – Danaco Nexus",
-    "opis": "Zasady korzystania z Danaco Nexus: zakres usług, konto, plany i płatności, reklamacje i odpowiedzialność.",
+    "opis": "Zasady korzystania z Danaco Nexusa: zakres usług, konto, plany i płatności, reklamacje i odpowiedzialność.",
     "kanoniczny": "/portal/regulamin",
     "obraz": "/og.png"
   },

@@ -79,7 +79,7 @@ zestawienie podaje [mapa danych w kodzie](DANE-W-KODZIE.md). Najważniejsze zale
 | Trzy klucze pamięci lokalnej i wpis pamięci sesji `dn-ladowanie` | `frontend/src/theme.ts`, `frontend/src/voice/VoiceMode.tsx`, `frontend/src/modules/research/index.tsx`, `frontend/public/ladowanie/ladowanie.js:32-33` |
 | Zasobnik `nexus-share` z plikami przekazanymi przez „Udostępnij” | `frontend/public/share-target.js:14-31`, `frontend/src/share.ts:14-28` |
 | Brak analityki i ciasteczek podmiotów trzecich | brak skryptów zewnętrznych w `frontend/index.html` |
-| Co trafia do modelu Claude, model domyślny i zapasowy | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`, `backend/nexus/config.py` |
+| Co trafia do silnika (Claude), wersja domyślna i zapasowa | `backend/nexus/agent/runner.py`, `backend/nexus/agent/prompt.py`, `backend/nexus/config.py` |
 | Wyszukiwanie i odczyt stron po stronie Anthropic | `backend/nexus/agent/runner.py` (`WEB_TOOLS`) |
 | Rozmowa głosowa przez Google Cloud: nagranie i tekst czytany na głos, model lokalny jako zapas | `backend/nexus/voice.py:97-99` i `:179-181`, `backend/nexus/voice_google.py`, `settings.voice_google_key_file` |
 | Serwer poczty jako odbiorca: wiadomości portalu i wysyłka zlecona agentowi | `backend/nexus/portal/poczta_portalu.py` (`NadawcaSmtp`), `backend/nexus/mail.py` |
@@ -137,7 +137,7 @@ czytelnik miałby odróżnić obecną.
 | Instrument przekazania poza EOG | rozdz. 7 polityki wskazuje rozdział V RODO ogólnie, bo konkretny instrument wynika z umowy |
 | **Polityka opisuje pokaz bez konta, do którego nie ma wejścia** | polityka i rejestr wymieniają „Pokaz bez konta” (sesja gościa, adres IP, pliki wgrane na pokaz) jako czynność przetwarzania, a interfejs pokazu nie istnieje: `/wyprobuj` zakłada konto próbne i wpuszcza do pełnej aplikacji, zaplecze `/api/demo/*` nie jest z niczego wywoływane. Do rozstrzygnięcia razem z losem tego zaplecza: albo wraca interfejs, albo znika opis |
 | **Polityka prywatności milczy o przetwarzaniu wizerunku** | `frontend/src/portal/tresc-prawna.ts` wymienia kategorie danych (konto, sesje, rozmowy, pliki, kredyty, pokaz…), ale **ani razu nie pada w niej słowo „twarz” ani „biometr”**, choć agent uruchamia na serwerze programy przetwarzające twarze na zdjęciach i nagraniach (CZ-14; do 28.09.2026 było to osobne narzędzie agenta liczące wektory cech twarzy). Zasada nadrzędna tego pakietu mówi, że każda kategoria danych ma mieć odpowiednik w polityce — tu jest odwrotnie: kategoria istnieje w kodzie, a nie ma jej w dokumencie. Do rozstrzygnięcia razem z podstawą przetwarzania (art. 9 RODO). Ta sama luka dotyczy **zaproszeń do grupy**: tabela `grupy_zaproszenia` trzyma adres e-mail osoby zapraszanej, także takiej, która nie ma konta — polityka opisuje plan Grupa (regulamin, pkt 3), ale nie mówi, że przetwarzamy dane osoby trzeciej |
-| **Polityka milczy o tym, że dodatek czyta strony** | rozszerzenie ma `host_permissions: ["<all_urls>"]` i na polecenie użytkownika odczytuje tytuł, adres i treść odwiedzanej strony (do 24 000 znaków), po czym wysyła je do rozmowy i do modelu (`extension/src/tresc/index.ts:35-37`, `ekstraktor.ts`). W polityce rozszerzenie pada raz, przy kluczach urządzeń — o czytaniu stron nie ma ani słowa. Gotowy tekst: rozdz. 6.3 |
+| **Polityka milczy o tym, że dodatek czyta strony** | rozszerzenie ma `host_permissions: ["<all_urls>"]` i na polecenie użytkownika odczytuje tytuł, adres i treść odwiedzanej strony (do 24 000 znaków), po czym wysyła je do rozmowy i do silnika (`extension/src/tresc/index.ts:35-37`, `ekstraktor.ts`). W polityce rozszerzenie pada raz, przy kluczach urządzeń — o czytaniu stron nie ma ani słowa. Gotowy tekst: rozdz. 6.3 |
 | **Licencje modeli twarzy** | część modeli programów twarzy (CZ-14) ma licencje wyłącznie niekomercyjne, a sprzedaż jest włączona od 21.09.2026. **Rozstrzygnięcie właściciela z 21.09.2026:** sprzedaż działa na czas testów, ryzyko przyjęte świadomie. 28.09.2026 osobne narzędzie rozpoznawania twarzy zniknęło z rejestru narzędzi agenta (be41518), a techniczną blokadę modeli niekomercyjnych dla kont klientów (Z25) właściciel wykreślił z planu napraw — zapis tej sprawy w `NEXUS_LICENCJE_PRZYJETE` dotyczy narzędzia, którego już nie ma. **Sprawa zostaje otwarta** razem z decyzją D18 (czy wizerunek zostaje dostępny klientom) |
 | **Polityka i rejestr milczały o SMS-ach z telefonu** | aplikacja Android ma funkcję „Szkice odpowiedzi na SMS”: po włączeniu i nadaniu `READ_SMS` odczytuje ostatnie wiadomości i **wysyła wybrany wątek na serwer** jako nową rozmowę (`sms/SmsActivity.kt:142-143`). Treść SMS-a to dane osobowe nadawcy, który z Danaco umowy nie zawierał. Dopisane 21.09.2026: **CZ-16** w rejestrze, gotowy tekst w rozdz. 6.3a |
 | **Polityka i rejestr milczały o zawartości ekranu telefonu** | języczek przy krawędzi otwiera panel Nexusa nad dowolną aplikacją; przycisk „ekran” wysyła zrzut (`MediaProjection`) i/lub tekst odczytany przez usługę dostępności (`overlay/EdgeTabService.kt`). To najszersza kategoria danych w produkcie — na ekranie może być wszystko. Dopisane 21.09.2026: **CZ-17**, gotowy tekst w rozdz. 6.3b |
@@ -186,7 +186,7 @@ usuwamy razem z grupą.
 Rozszerzenie przeglądarki **czyta treść odwiedzanych stron**: `extension/src/tresc/ekstraktor.ts` wyodrębnia artykuł (limit
 24 000 znaków), `opinie.ts` — opinie, a menu kontekstowe bierze zaznaczenie. Wysyłany
 ładunek to `{ kind: "page", title, url, text }` (`extension/src/tresc/index.ts:35-37`),
-czyli **tytuł, adres i treść cudzej strony** — dalej do modelu.
+czyli **tytuł, adres i treść cudzej strony** — dalej do silnika.
 
 W polityce prywatności rozszerzenie pada **raz**, i to przy zupełnie innej kategorii:
 „Klucze urządzeń … dodatek do przeglądarki”. O czytaniu stron nie ma tam ani słowa.
@@ -212,18 +212,10 @@ Gotowy wiersz do tabeli „3. Jakie dane zbieramy”:
 | Praca z dodatkiem do przeglądarki | tytuł i adres strony, którą otwierasz w przeglądarce, oraz jej treść (zaznaczenie, artykuł albo cała strona, do 24 000 znaków); przy włączonym ustawieniu także zrzut widocznej karty | Twoje polecenie w dodatku: otwarcie panelu albo pozycja z menu kontekstowego |
 ```
 
-Akapit pod tabelę:
+Akapit pod tabelę (brzmienie zgodne z `frontend/src/portal/tresc-prawna-projekt.ts`, zmiana Z38):
 
 ```
-Dodatek do przeglądarki nie czyta stron w tle. Treść odczytujemy dopiero wtedy, gdy sam
-o to poprosisz — otwierając panel dodatku albo wybierając pozycję z menu po zaznaczeniu
-tekstu — i tylko z karty, w której to robisz. Odczytana treść trafia tą samą drogą co
-wiadomość napisana w oknie: do Twojej rozmowy i do modelu, który ją prowadzi. Strony
-nie modyfikujemy poza miejscem, w które sam każesz wstawić odpowiedź.
-
-Dodatek potrafi też dołączyć zrzut widocznej karty — przydaje się, gdy pytanie dotyczy
-tego, co widać, a nie tego, co da się odczytać jako tekst. To ustawienie jest **domyślnie
-wyłączone** i włączasz je sam w opcjach dodatku.
+Dodatek do przeglądarki (rozszerzenie). Dodatek nie czyta stron w tle. Treść odczytuje dopiero wtedy, gdy o to poprosisz – otwierając jego panel albo wybierając pozycję z menu po zaznaczeniu tekstu – i tylko z karty, w której to robisz. Odczytana treść trafia tą samą drogą co wiadomość napisana w oknie: do Twojej rozmowy i do silnika, który ją prowadzi. Na których stronach dodatek może działać, wybierasz w jego opcjach, a zrzut widocznej karty dołącza tylko wtedy, gdy włączysz to ustawienie – domyślnie jest wyłączone.
 ```
 
 Na plus obecnego zachowania (i warto to w polityce nazwać): dodatek **nie czyta stron
@@ -247,7 +239,7 @@ tak samo jak przy zdjęciach przetwarzanych programami twarzy.
 Klient Android ma funkcję „Szkice odpowiedzi na SMS” (przełącznik w ustawieniach,
 uprawnienie `READ_SMS` nadawane osobno). Po włączeniu aplikacja odczytuje do 300 ostatnich
 wiadomości, pokazuje 50 wątków, a wybrany wątek **wysyła na serwer** jako nową rozmowę,
-żeby model napisał szkic odpowiedzi (`android/.../sms/SmsActivity.kt:142-143`).
+żeby silnik napisał szkic odpowiedzi (`android/.../sms/SmsActivity.kt:142-143`).
 
 Polityka prywatności nie wspomina o SMS-ach ani słowem. Rejestr czynności też ich nie
 zawierał — dopisałem **CZ-16**.

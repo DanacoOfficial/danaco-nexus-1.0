@@ -2,8 +2,8 @@
 
 Użytkownik rozlicza się z nami i widzi Danaco Nexusa. To, na czym stoi silnik i z kim się
 rozliczamy, jest sprawą między nami a dostawcą — nie pojawia się w prompcie, w tekstach
-witryny ani w komunikatach aplikacji. Wyjątkiem są dokumenty prawne, w których wskazanie
-podmiotu przetwarzającego jest obowiązkiem, a nie wyborem.
+witryny ani w komunikatach aplikacji. Dotyczy to także dokumentów prawnych: polityka
+opisuje dostawcę silnika przez jego kategorię i podaje nazwę na żądanie.
 """
 
 from __future__ import annotations
@@ -19,8 +19,6 @@ from nexus.agent.prompt import SUBAGENT_PROMPT, system_prompt
 REPO = Path(__file__).resolve().parents[2]
 # Nazwy, które nie mają prawa trafić do użytkownika.
 NAZWY = ("claude", "opus 5", "sonnet 5", "chatgpt", "gemini", "deepseek")
-# „Anthropic” wolno wymienić wyłącznie w dokumentach prawnych jako podmiot przetwarzający.
-PLIKI_PRAWNE = {"tresc-prawna.ts"}
 
 
 def test_instrukcja_agenta_nie_wymienia_silnika() -> None:
@@ -40,12 +38,7 @@ def test_instrukcja_agenta_nadaje_tozsamosc() -> None:
 
 
 def _pliki_interfejsu() -> list[Path]:
-    """Wszystkie pliki interfejsu, łącznie z prawnymi.
-
-    Dokumenty prawne wskazują podmiot przetwarzający z nazwy — tak każe obowiązek
-    informacyjny — ale nazw i wersji modeli nie podają, bo dobór modelu jest naszą
-    decyzją i nie zmienia zakresu przetwarzanych danych.
-    """
+    """Wszystkie pliki interfejsu, łącznie z dokumentami prawnymi."""
     katalog = REPO / "frontend" / "src"
     return [
         plik
@@ -54,15 +47,21 @@ def _pliki_interfejsu() -> list[Path]:
     ]
 
 
-def test_dostawca_tylko_w_dokumentach_prawnych() -> None:
-    """Nazwa dostawcy pojawia się w polityce i regulaminie, ale nigdzie indziej."""
+def test_dostawca_nie_wystepuje_w_interfejsie() -> None:
+    """Nazwa dostawcy nie pojawia się w żadnym pliku interfejsu, także w polityce i regulaminie."""
     wzorzec = re.compile("anthropic", re.IGNORECASE)
-    poza_prawnymi = [
+    znalezione = [
         str(plik.relative_to(REPO))
         for plik in _pliki_interfejsu()
-        if plik.name not in PLIKI_PRAWNE and wzorzec.search(plik.read_text(encoding="utf-8"))
+        if wzorzec.search(plik.read_text(encoding="utf-8"))
     ]
-    assert not poza_prawnymi, f"dostawca wymieniony poza dokumentami prawnymi: {poza_prawnymi}"
+    assert not znalezione, f"dostawca wymieniony w interfejsie: {znalezione}"
+
+
+def test_dokumenty_prawne_sa_objete_straza_dostawcy() -> None:
+    """Pliki z treścią prawną leżą w przeszukiwanym zbiorze, więc wyjątek dla nich nie wróci po cichu."""
+    nazwy = {plik.name for plik in _pliki_interfejsu()}
+    assert {"tresc-prawna.ts", "tresc-prawna-projekt.ts"} <= nazwy
 
 
 @pytest.mark.parametrize("nazwa", NAZWY)

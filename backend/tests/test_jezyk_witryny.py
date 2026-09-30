@@ -198,6 +198,23 @@ def test_komentarze_jsx_nie_sa_tekstem_dla_klienta(tmp_path: Path, monkeypatch) 
     assert "A.tsx:4" in uwagi[0]
 
 
+
+def test_wiersz_z_pogrubieniem_markdown_jest_tekstem_dla_klienta(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "frontend/src/portal").mkdir(parents=True)
+    (tmp_path / "frontend/src/portal/B.ts").write_text(
+        "/**\n"
+        " * sam — komentarz dokumentacyjny\n"
+        " */\n"
+        "const t = `\n"
+        "**Usługodawca** — to Ty sam decydujesz\n"
+        "`;\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(jw, "REPO", tmp_path)
+    uwagi = jw.kontrola_zrodel()
+    assert uwagi and all("B.ts:5" in u for u in uwagi)
+    assert {u.split(":")[0] for u in uwagi} >= {"forma „sam”"}
+
 HTML_STRONY = """<!doctype html><html><head><title>Tytuł poza rootem</title></head><body>
 <script type="application/ld+json">{"name":"Skrypt poza tekstem"}</script>
 <div id="root"><header><nav><a href="/a">Cennik</a><a href="/b">Blog</a></nav></header>
