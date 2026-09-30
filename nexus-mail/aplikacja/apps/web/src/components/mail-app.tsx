@@ -327,7 +327,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       {toast ? (
         <div
           role="status"
-          className="nm-enter fixed bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-xl bg-raised px-5 py-3 shadow-lg"
+          className="nm-enter fixed bottom-6 left-6 flex items-center gap-4 rounded-xl bg-raised px-5 py-3 shadow-lg"
         >
           <span>{toast.text}</span>
           {toast.undo ? (
