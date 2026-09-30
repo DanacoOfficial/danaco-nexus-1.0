@@ -5,13 +5,17 @@ zajawka: Pudełko odbitek zamieniasz w odświeżone pliki: kolory wracają, zag
 znaczniki: zdjęcia, odnawianie, zastosowania
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-29
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Odnawianie starych zdjęć: kolory wracają, zagięcia znikają
 
 Zdjęcia z wakacji sprzed trzydziestu lat wyblakły, mają zagięcia i pomarańczowy datownik w rogu.
 Program graficzny wymaga nauki, a zdjęć jest sto. Nexus poprawia je hurtem: zeskanuj odbitki albo
-zrób im zdjęcie telefonem, dołącz pliki i napisz, co ma się zmienić.
+zrób im zdjęcie telefonem, dołącz pliki i napisz, co ma się zmienić. Kolory wracają, zagięcia
+i datownik znikają, a wybrane zdjęcia powiększysz do jakości drukarskiej. Z najlepszych możesz od
+razu złożyć kartkę do wydruku. Poprawkę zgłaszasz kolejnym zdaniem w tej samej rozmowie, a oryginały
+zostają nietknięte. Poniżej zobaczysz przykład zespołu Danaco: odbitka przed i po oraz
+kartka A5 gotowa do druku.
 
 ## Co robi Nexus
 
@@ -29,6 +33,24 @@ zechcesz, gotowy PDF, na przykład kartkę urodzinową ze zdjęć, które wyszł
 i złóż z najlepszych kartkę urodzinową”.
 
 Poprawkę możesz zgłosić kolejnym zdaniem w tej samej rozmowie, na przykład „ciemniej na trzecim zdjęciu”.
+
+## Przykład: odbitka przed i po
+
+Polecenie z przykładu brzmiało: „Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego
+kartkę do wydruku”. Poniżej odbitka na początku i na końcu pracy.
+
+<figure>
+<img src="/przyklady/zdjecie-przed.webp" alt="Wyblakła odbitka w sepii: uśmiechnięta kobieta w ogrodzie, kolory zszarzałe, obraz miękki i ziarnisty" width="800" height="800" loading="lazy" decoding="async">
+<figcaption>Przed: wyblakła odbitka.</figcaption>
+</figure>
+
+<figure>
+<img src="/przyklady/zdjecie-po.webp" alt="To samo zdjęcie po odnowieniu: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra" width="800" height="800" loading="lazy" decoding="async">
+<figcaption>Po: kolory i ostrość wróciły.</figcaption>
+</figure>
+
+[Pobierz kartkę A5 do druku (PDF)](/przyklady/kartka-urodzinowa-a5.pdf). To przykład poglądowy
+przygotowany przez zespół Danaco z materiałów marki, a nie zlecenie klienta.
 
 ## Dla kogo
 

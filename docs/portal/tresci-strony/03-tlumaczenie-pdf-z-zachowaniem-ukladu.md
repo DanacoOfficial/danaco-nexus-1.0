@@ -5,14 +5,17 @@ zajawka: Plik zamiast kopiowania tekstu: dołączasz dokument, podajesz język i
 znaczniki: tłumaczenie, PDF, dokumenty, układ
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-29
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Tłumaczenie PDF z zachowaniem układu
 
 Instrukcja obsługi, umowa od zagranicznego kontrahenta, dokumentacja urządzenia. Zwykle kończy się
 to kopiowaniem tekstu do okna tłumacza i ręcznym składaniem tabel z powrotem. Nexus pracuje na
 pliku i oddaje plik: dołączasz dokument, podajesz język docelowy i odbierasz przekład o tym samym
-układzie.
+układzie. Tabele, numeracja punktów, nagłówki i podpisy zostają tam, gdzie były, więc nie składasz
+dokumentu od nowa, tylko go sprawdzasz. Liczby, jednostki i nazwy własne warto porównać
+z oryginałem, bo to one decydują o sensie. Poniżej zobaczysz to na krótkiej karcie przykładowej:
+oryginał po angielsku i przekład po polsku, oba do pobrania.
 
 ## Co zostaje na swoim miejscu
 
@@ -30,6 +33,24 @@ więc obie wersje językowe możesz porównać strona w stronę.
 »maintenance mode« tłumacz jako »tryb serwisowy«”.
 
 Lista terminów, które mają brzmieć zawsze tak samo, usuwa najczęstszą przyczynę poprawek.
+
+## Przykład: karta w dwóch językach
+
+Jednostronicowa karta z tytułem, tabelą zadań i stopką została przetłumaczona z angielskiego
+na polski. Tytuł, tabela i stopka zostały w tych samych miejscach.
+
+<figure>
+<img src="/przyklady/karta-en.webp" alt="Oryginał po angielsku: tytuł Office move checklist, zdanie wstępne i tabela zadań z trzema wierszami" width="640" height="420" loading="lazy" decoding="async">
+<figcaption>Przed: oryginał po angielsku.</figcaption>
+</figure>
+
+<figure>
+<img src="/przyklady/karta-pl.webp" alt="Przekład po polsku: tytuł Lista kontrolna przeprowadzki biura, zdanie wstępne i tabela w tym samym układzie" width="640" height="420" loading="lazy" decoding="async">
+<figcaption>Po: przekład po polsku w tym samym układzie.</figcaption>
+</figure>
+
+Pobierz oba pliki: [oryginał (PDF)](/przyklady/karta-en.pdf) i [przekład (PDF)](/przyklady/karta-pl.pdf).
+Dokument przygotował zespół Danaco; jego treść jest fikcyjna.
 
 ## PDF z tekstem i PDF ze skanu
 
