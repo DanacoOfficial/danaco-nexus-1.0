@@ -73,3 +73,9 @@ Trzeci scenariusz `calendar.spec.ts` dodaje zadanie z terminem w panelu „Zadan
 wykonane, sprawdza stan po ponownym otwarciu panelu i usuwa. Wykrył, że wysłanie z powrotem całego
 obiektu zadania (z polami zarządzanymi przez serwer) nie zmienia go w Stalwarcie — stan wykonania
 zmienia się częściową aktualizacją (`CalendarApi.update`).
+
+### Notatki (`notes.spec.ts`)
+
+Notatka napisana w panelu „Notatki” trafia jako wiadomość tekstowa do folderu `Notes` (tworzonego
+przy pierwszym użyciu); edycja zastępuje wiadomość nową w tym samym żądaniu, więc lista ma nadal
+jedną pozycję; usunięcie opróżnia listę.
