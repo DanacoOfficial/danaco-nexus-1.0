@@ -7,7 +7,7 @@ Stan: 2026-09-30. Zlecenie: `docs/zlecenie.md`; szczegóły faz: `PROGRESS.md`; 
 
 | Repozytorium | Commity | Zakres |
 |---|---|---|
-| `nexus-mail` | 106+ | webmail (JMAP, offline, Sieve, cofnięcie i planowanie wysyłki, wyszukiwanie, kalendarz z RSVP, zadania, kontakty, notatki, wiele kont, push, Copilot, hasła aplikacji), Account Center (skrzynki, aliasy, grupy, domeny z kreatorem DNS, bezpieczeństwo: TOTP, kody zapasowe, urządzenia), portal administratora (domeny i grupy, użytkownicy, skrzynki z limitem, aliasami, wstrzymaniem wysyłki i legal hold, role, audyt, ślad wiadomości, zasady logowania organizacji: MFA wymagane i minimalna długość hasła), desktop Tauri 2, mobile Expo, design system z 4 motywami, marka, E2E i pomiary |
+| `nexus-mail` | 106+ | webmail (JMAP, offline, Sieve, cofnięcie i planowanie wysyłki, wyszukiwanie, kalendarz z RSVP, zadania, kontakty, notatki, wiele kont, push, Copilot, hasła aplikacji), Account Center (skrzynki, aliasy, grupy, domeny z kreatorem DNS, bezpieczeństwo: TOTP, kody zapasowe, urządzenia), portal administratora (domeny i grupy, użytkownicy, skrzynki z limitem, aliasami, wstrzymaniem wysyłki i legal hold, role, audyt, ślad wiadomości, zasady logowania organizacji: MFA wymagane i minimalna długość hasła), desktop Tauri 2, mobile Expo, design system z 4 motywami i Storybookiem, marka, E2E i pomiary |
 | `nexus-mail-server` | 30 | plan Stalwarta 0.16.24 jako kod, `stalwart-init` (tryb recovery, klucz API), płaszczyzna sterowania (domeny, DKIM z rotacją, skrzynki, listy, samoobsługa, ślad wiadomości, organizacje), OpenTelemetry |
 | `nexus-mail-accounts` | 17 | dostawca OIDC z RFC 8707, rejestracja z CAPTCHA, MFA (TOTP, passkeys, kody), urządzenia, provisioning, OpenTelemetry |
 | `nexus-mail-copilot` | 13 | brama modeli (OpenAI, OpenRouter, Anthropic, Gemini, Ollama) z przełączaniem i limitami, asystent SSE, ochrona przed prompt injection, OpenAPI, OpenTelemetry |
@@ -23,6 +23,7 @@ Stan: 2026-09-30. Zlecenie: `docs/zlecenie.md`; szczegóły faz: `PROGRESS.md`; 
 | Bezpieczeństwo | 0 High/Critical: gitleaks, osv-scanner, Semgrep, CodeQL, Trivy (9 obrazów), testssl, ZAP, open relay (`docs/security/README.md`) |
 | Wdrożenie | Compose zdrowy po 40 s; odtworzenie z kopii 53 s, 3/3 znaczników (`docs/wydajnosc/odtworzenie.md`) |
 | Wydajność | SMTP 39,9 wiad./s; strony 18 ms (p95 35 ms) przy 3622 żądań/s; skrzynka 10 000: lista 13,4 ms, wyszukiwanie 16,8 ms (`docs/wydajnosc/README.md`) |
+| Instalacja od zera | świeże klony wszystkich 6 repozytoriów: instalacja, budowa (z desktopem Tauri) i testy z progiem ✓ (`docs/instalacja-od-zera.md`) |
 | TODO/FIXME | brak w kodzie |
 
 ## Bramki
