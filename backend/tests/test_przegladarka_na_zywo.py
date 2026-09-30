@@ -1384,3 +1384,9 @@ def test_katalog_gniazd_poza_limitem_sciezki_przechodzi_do_tmp(
     tmp = _katalog_o_dlugosci(krotki_katalog, modul.LIMIT_SCIEZKI_GNIAZDA - modul.DLUGOSC_NAZWY_GNIAZDA)
     monkeypatch.setattr(tempfile, "tempdir", str(tmp))
     assert modul.katalog_sesji() == Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
+
+
+def test_chromium_nie_wysyla_udp_z_pominieciem_posrednika() -> None:
+    """Pośrednik sieci obejmuje tylko TCP – WebRTC musi mieć wyłączone UDP poza pośrednikiem."""
+    zrodlo = (Path(__file__).parents[1] / "nexus/tworczy/przegladarka.mjs").read_text(encoding="utf-8")
+    assert "--force-webrtc-ip-handling-policy=disable_non_proxied_udp" in zrodlo
