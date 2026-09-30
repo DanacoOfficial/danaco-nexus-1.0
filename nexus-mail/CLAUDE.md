@@ -64,7 +64,7 @@ są w `.gitignore`.
 
 ## Polecenia
 
-Uzupełniane per repozytorium wraz z postępem (sekcja „Polecenia” w README każdego repozytorium
+Maszyna od zera: `docs/instalacja-od-zera.md`. Uzupełniane per repozytorium wraz z postępem (sekcja „Polecenia” w README każdego repozytorium
 jest źródłem; tu skrót).
 
 | Repozytorium | Instalacja | Testy | Budowa |
