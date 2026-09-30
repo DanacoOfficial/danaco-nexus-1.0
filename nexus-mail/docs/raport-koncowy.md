@@ -7,11 +7,11 @@ Stan: 2026-09-30. Zlecenie: `docs/zlecenie.md`; szczegóły faz: `PROGRESS.md`; 
 
 | Repozytorium | Commity | Zakres |
 |---|---|---|
-| `nexus-mail` | 106+ | webmail (JMAP, offline, Sieve, cofnięcie i planowanie wysyłki, wyszukiwanie, kalendarz z RSVP, zadania, kontakty, notatki, wiele kont, push, Copilot, hasła aplikacji), Account Center (skrzynki, aliasy, grupy, domeny z kreatorem DNS, bezpieczeństwo: TOTP, kody zapasowe, urządzenia), portal administratora (domeny i grupy, użytkownicy, skrzynki z limitem, aliasami, wstrzymaniem wysyłki i legal hold, role, audyt, ślad wiadomości), desktop Tauri 2, mobile Expo, design system z 4 motywami, marka, E2E i pomiary |
+| `nexus-mail` | 106+ | webmail (JMAP, offline, Sieve, cofnięcie i planowanie wysyłki, wyszukiwanie, kalendarz z RSVP, zadania, kontakty, notatki, wiele kont, push, Copilot, hasła aplikacji), Account Center (skrzynki, aliasy, grupy, domeny z kreatorem DNS, bezpieczeństwo: TOTP, kody zapasowe, urządzenia), portal administratora (domeny i grupy, użytkownicy, skrzynki z limitem, aliasami, wstrzymaniem wysyłki i legal hold, role, audyt, ślad wiadomości, zasady logowania organizacji: MFA wymagane i minimalna długość hasła), desktop Tauri 2, mobile Expo, design system z 4 motywami, marka, E2E i pomiary |
 | `nexus-mail-server` | 30 | plan Stalwarta 0.16.24 jako kod, `stalwart-init` (tryb recovery, klucz API), płaszczyzna sterowania (domeny, DKIM z rotacją, skrzynki, listy, samoobsługa, ślad wiadomości, organizacje), OpenTelemetry |
 | `nexus-mail-accounts` | 17 | dostawca OIDC z RFC 8707, rejestracja z CAPTCHA, MFA (TOTP, passkeys, kody), urządzenia, provisioning, OpenTelemetry |
 | `nexus-mail-copilot` | 13 | brama modeli (OpenAI, OpenRouter, Anthropic, Gemini, Ollama) z przełączaniem i limitami, asystent SSE, ochrona przed prompt injection, OpenAPI, OpenTelemetry |
-| `nexus-mail-admin` | 21 | RBAC 4 role × 21 operacji, `admin-api` z audytem: domeny, grupy, skrzynki (limit, aliasy, wysyłka, legal hold), ślad wiadomości — zawsze w granicach organizacji celu; OpenAPI, OpenTelemetry |
+| `nexus-mail-admin` | 21 | RBAC 4 role × 21 operacji, `admin-api` z audytem: domeny, grupy, skrzynki (limit, aliasy, wysyłka, legal hold), zasady logowania organizacji, ślad wiadomości — zawsze w granicach organizacji celu; OpenAPI, OpenTelemetry |
 | `nexus-mail-infra` | 11 | Compose z nakładkami, monitoring (Prometheus, Loki, Tempo, Grafana), kopie i odtworzenie, Helm, Terraform (Hetzner, Cloudflare DNS, ochrona gałęzi GitHub) |
 
 ## Wyniki weryfikacji
@@ -19,7 +19,7 @@ Stan: 2026-09-30. Zlecenie: `docs/zlecenie.md`; szczegóły faz: `PROGRESS.md`; 
 | Obszar | Wynik |
 |---|---|
 | Testy jednostkowe i pokrycie | wszystkie repozytoria ≥ 95% linii i gałęzi (tabela „Bramki” niżej) |
-| E2E na żywym stosie | 20/20 + test haseł aplikacji; scenariusz końcowy F16 zaliczony |
+| E2E na żywym stosie | 21/21 (pełny przebieg 3,4 min na przebudowanym stosie); scenariusz końcowy F16 zaliczony |
 | Bezpieczeństwo | 0 High/Critical: gitleaks, osv-scanner, Semgrep, CodeQL, Trivy (9 obrazów), testssl, ZAP, open relay (`docs/security/README.md`) |
 | Wdrożenie | Compose zdrowy po 40 s; odtworzenie z kopii 53 s, 3/3 znaczników (`docs/wydajnosc/odtworzenie.md`) |
 | Wydajność | SMTP 39,9 wiad./s; strony 18 ms (p95 35 ms) przy 3622 żądań/s; skrzynka 10 000: lista 13,4 ms, wyszukiwanie 16,8 ms (`docs/wydajnosc/README.md`) |
