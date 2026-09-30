@@ -4,7 +4,7 @@
 
 | Plik | Treść | Sposób |
 |---|---|---|
-| `postgres.sql.gz` | bazy `accounts`, `control`, `admin` z rolami | `pg_dumpall --clean` na działającym serwerze (spójny zrzut transakcyjny) |
+| `accounts.dump`, `control.dump`, `admin.dump` | bazy usług | `pg_dump -Fc` na działającym serwerze (spójny zrzut transakcyjny); odtwarzanie `pg_restore --clean` |
 | `stalwart.tar.gz` | wolumen Stalwarta (RocksDB: skrzynki, ustawienia, kolejka) | archiwum przy wstrzymanym kontenerze (`docker compose pause`) |
 | `secrets.tar.gz` | `compose/secrets`, `tls`, `dkim` | archiwum plików |
 | `SHA256SUMS` | sumy kontrolne | weryfikowane przed odtworzeniem |

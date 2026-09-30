@@ -12,11 +12,17 @@ project=$($compose config --format json | node -e 'let s="";process.stdin.on("da
 $compose down
 tar -C compose -xzf "$source/secrets.tar.gz"
 
-docker volume create "${project}_stalwart" >/dev/null
+# Labelled as Compose would create it, so the next `up` adopts the volume without a warning.
+docker volume create --label "com.docker.compose.project=$project" --label com.docker.compose.volume=stalwart \
+  "${project}_stalwart" >/dev/null
 docker run --rm -v "${project}_stalwart:/data" -v "$(cd "$source" && pwd):/backup:ro" \
   debian:bookworm-slim sh -c 'find /data -mindepth 1 -delete && tar -C /data -xzf /backup/stalwart.tar.gz'
 
+# A fresh volume gets empty databases from init.sql; each dump replaces its database's contents.
 $compose up -d --wait postgres
-gunzip -c "$source/postgres.sql.gz" | $compose exec -T postgres psql -q -U nexus -d postgres -v ON_ERROR_STOP=1 >/dev/null
+for dump in "$source"/*.dump; do
+  db=$(basename "$dump" .dump)
+  $compose exec -T postgres pg_restore -U nexus -d "$db" --clean --if-exists --no-owner --exit-on-error <"$dump"
+done
 $compose up -d --wait
 echo "restore: $source"
