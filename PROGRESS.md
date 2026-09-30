@@ -8,7 +8,7 @@ Stan faz według zlecenia (rozdz. 6). Legenda: ukończone · w toku · zablokowa
 | F1 Analiza konkurencji i protokołów | w toku | — | `docs/research/competitors.md`, `docs/research/standards.md` |
 | F2 Architektura | w toku (ADR 0001–0012, 0015–0019 zapisane) | — | PRD, C4, przepływy, modele danych, diagramy sekwencji |
 | F3 Branding i design system | w toku — logo (ADR-0013), assety platform i BIMI, tokeny 4 motywów z testem WCAG AA (258 testów, pokrycie 100%) | `nexus-mail` (packages/brand, packages/design-system) | komponenty web + RN, Storybook, testy wizualne, `docs/design-system/` |
-| F4 Serwer pocztowy | w toku — bramka integracyjna zaliczona (9/9: doręczenie, DKIM RSA+Ed25519, SPF/DKIM/DMARC w Authentication-Results, DMARC p=reject egzekwowany, EICAR odrzucany, GTUBE → Junk, IMAP=JMAP=POP3, brak open relay) | `nexus-mail-server` 88c6c19 | płaszczyzna sterowania NestJS (provisioning, rotacja DKIM, raporty DMARC, kwarantanna, ACL, webhooki) |
+| F4 Serwer pocztowy | w toku — bramka integracyjna zaliczona (9/9); płaszczyzna sterowania: domeny z weryfikacją DNS, DKIM RSA+Ed25519 z rotacją, skrzynki, aliasy, listy, okres próbny, karencja adresów, legal hold, message trace z podpisanych webhooków (format zweryfikowany na żywym Stalwarcie), audyt, OpenAPI 3.1; 132 testy jednostkowe, 2 integracyjne | `nexus-mail-server` (commit płaszczyzny sterowania) | skrzynki współdzielone i ACL (RFC 4314), kwarantanna, raporty DMARC, wyszukiwanie; PostgreSQL w stosie deweloperskim |
 | F5 Nexus Accounts | nierozpoczęte | — | |
 | F6 Account Center | nierozpoczęte | — | |
 | F7 Webmail | nierozpoczęte | — | |
@@ -39,6 +39,13 @@ F14, F15 → F16.
   `example.org` (RFC 2606); TLD `.test` dostaje punkty spamu (`FROM_INVALID`, `ENV_FROM_INVALID`).
 - Serwer DNS stosu musi respektować EDNS(0) — resolver Stalwarta na UDP nie przechodzi na TCP.
 - Nakładka `pnpm` wskazuje magazyn roota — `env.sh` ustawia `PNPM_CONFIG_STORE_DIR` konta.
+- Webhook Stalwarta 0.16: `POST` JSON `{"events":[{"id","createdAt","type","data"}]}`, nagłówek
+  `X-Signature` = base64(HMAC-SHA256(sekret, surowa treść)); klucz w `x:WebHook.signatureKey`
+  typu `Value` (`secret`) albo `EnvironmentVariable`. Nazwy zdarzeń: `queue.message-queued`,
+  `delivery.delivered`, `message-ingest.ham` itd.
+- `pg-mem` (dubler PostgreSQL w testach) nie obsługuje `CREATE TABLE IF NOT EXISTS` na istniejącej
+  tabeli ani wycofania transakcji — migracje sprawdzają `information_schema.tables`, a transakcje
+  testuje się na rejestrującym dublerze.
 
 ## Dziennik środowiska
 
