@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type AdminApi, AdminClient, AdminError } from '../client/admin-client';
 import { messages } from '../i18n/messages';
@@ -77,6 +77,11 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
     quarantine: vi.fn().mockResolvedValue({ messages: [], failed: 0 }),
     releaseQuarantined: vi.fn().mockResolvedValue(undefined),
     deleteQuarantined: vi.fn().mockResolvedValue(undefined),
+    sharedMailboxes: vi.fn().mockResolvedValue([]),
+    createSharedMailbox: vi.fn().mockResolvedValue(undefined),
+    grantSharedMailbox: vi.fn().mockResolvedValue(undefined),
+    revokeSharedMailbox: vi.fn().mockResolvedValue(undefined),
+    deleteSharedMailbox: vi.fn().mockResolvedValue(undefined),
     setRetention: vi.fn((_organization: string, retentionDays: number | null) =>
       Promise.resolve({ retentionDays }),
     ),
@@ -424,6 +429,54 @@ describe('AdminApp', () => {
     expect(await screen.findByText(t.empty)).toBeTruthy();
   });
 
+  it('creates shared mailboxes, gives and removes access and deletes them', async () => {
+    const mailbox = {
+      id: 's1',
+      address: 'biuro@a.example',
+      domain: 'a.example',
+      legalHold: false,
+      members: [{ mailboxId: 'm1', address: 'ann@a.example', rights: 'read-send' as const }],
+    };
+    const api = client({
+      sharedMailboxes: vi
+        .fn()
+        .mockResolvedValueOnce([])
+        .mockResolvedValue([mailbox, { ...mailbox, id: 's2', address: 'kontakt@a.example', members: [] }]),
+      grantSharedMailbox: vi.fn().mockRejectedValueOnce(new AdminError(403)).mockResolvedValue(mailbox),
+    });
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.shared }));
+    expect(await screen.findByText(t.empty)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(t.sharedLocalPart), { target: { value: ' Biuro ' } });
+    fireEvent.change(screen.getByLabelText(t.sharedDomain), { target: { value: 'A.example' } });
+    fireEvent.click(screen.getByText(t.sharedCreate));
+    await waitFor(() => {
+      expect(api.createSharedMailbox).toHaveBeenCalledWith(ORG, { localPart: 'biuro', domain: 'a.example' });
+    });
+    const section = await screen.findByRole('region', { name: 'biuro@a.example' });
+    expect((screen.getByLabelText(t.sharedLocalPart) as HTMLInputElement).value).toBe('');
+    expect(within(section).getByText(t.sharedReadSend, { selector: 'span' })).toBeTruthy();
+    expect(screen.getByText(t.sharedNoMembers)).toBeTruthy();
+    fireEvent.change(within(section).getByLabelText(t.sharedMember), { target: { value: 'Bob@a.example' } });
+    fireEvent.change(within(section).getByLabelText(t.sharedRights), { target: { value: 'read-send' } });
+    fireEvent.click(within(section).getByText(t.sharedGrant));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.forbidden);
+    expect(api.grantSharedMailbox).toHaveBeenCalledWith(ORG, 's1', 'bob@a.example', 'read-send');
+    fireEvent.click(within(section).getByText(t.sharedGrant));
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toBe(t.saved);
+    });
+    expect((within(section).getByLabelText(t.sharedMember) as HTMLInputElement).value).toBe('');
+    fireEvent.click(within(section).getByRole('button', { name: `${t.sharedRevoke} ann@a.example` }));
+    await waitFor(() => {
+      expect(api.revokeSharedMailbox).toHaveBeenCalledWith(ORG, 's1', 'm1');
+    });
+    fireEvent.click(within(section).getByText(t.sharedDelete));
+    await waitFor(() => {
+      expect(api.deleteSharedMailbox).toHaveBeenCalledWith(ORG, 's1');
+    });
+  });
+
   it('explains refused and failed operations', async () => {
     const api = client({
       addDomain: vi.fn().mockRejectedValue(new AdminError(403)),
@@ -488,6 +541,11 @@ describe('AdminClient', () => {
     await api.quarantine(ORG);
     await api.releaseQuarantined(ORG, 'm 1', 'e1');
     await api.deleteQuarantined(ORG, 'm1', 'e/1');
+    await api.sharedMailboxes(ORG);
+    await api.createSharedMailbox(ORG, { localPart: 'biuro', domain: 'a.example' });
+    await api.grantSharedMailbox(ORG, 's 1', 'ann@a.example', 'read');
+    await api.revokeSharedMailbox(ORG, 's1', 'm/1');
+    await api.deleteSharedMailbox(ORG, 's1');
     await api.trace(ORG, ' ewa@a.example ');
     await api.trace(ORG, '<m1@x>');
     const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
@@ -518,6 +576,11 @@ describe('AdminClient', () => {
       `GET /api/admin/organizations/${ORG}/quarantine?limit=100`,
       `POST /api/admin/organizations/${ORG}/quarantine/m%201/e1/release`,
       `DELETE /api/admin/organizations/${ORG}/quarantine/m1/e%2F1`,
+      `GET /api/admin/organizations/${ORG}/shared-mailboxes`,
+      `POST /api/admin/organizations/${ORG}/shared-mailboxes`,
+      `PUT /api/admin/organizations/${ORG}/shared-mailboxes/s%201/members`,
+      `DELETE /api/admin/organizations/${ORG}/shared-mailboxes/s1/members/m%2F1`,
+      `DELETE /api/admin/organizations/${ORG}/shared-mailboxes/s1`,
       `GET /api/admin/organizations/${ORG}/trace?address=ewa%40a.example`,
       `GET /api/admin/organizations/${ORG}/trace?messageId=%3Cm1%40x%3E`,
     ]);

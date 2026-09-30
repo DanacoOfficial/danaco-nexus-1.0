@@ -6,7 +6,18 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   {
     method: 'GET',
     pattern:
-      /^organizations\/[0-9a-f-]{36}\/(admins|audit|domains|users|trace|policy|retention|overview|quarantine)$/,
+      /^organizations\/[0-9a-f-]{36}\/(admins|audit|domains|users|trace|policy|retention|overview|quarantine|shared-mailboxes)$/,
+  },
+  { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/shared-mailboxes$/ },
+  { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/shared-mailboxes\/[A-Za-z0-9_-]{1,64}$/ },
+  {
+    method: 'PUT',
+    pattern: /^organizations\/[0-9a-f-]{36}\/shared-mailboxes\/[A-Za-z0-9_-]{1,64}\/members$/,
+  },
+  {
+    method: 'DELETE',
+    pattern:
+      /^organizations\/[0-9a-f-]{36}\/shared-mailboxes\/[A-Za-z0-9_-]{1,64}\/members\/[A-Za-z0-9_-]{1,64}$/,
   },
   {
     method: 'POST',

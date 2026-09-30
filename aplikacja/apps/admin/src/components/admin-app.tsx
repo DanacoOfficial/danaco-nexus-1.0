@@ -15,12 +15,27 @@ import {
   type Role,
   type RoleAssignment,
   type ServiceState,
+  type SharedMailbox,
+  type SharedRights,
   type TraceEvent,
   type UserProfile,
 } from '../client/admin-client';
 import { type Locale, type MessageKey, messages } from '../i18n/messages';
 
-type Tab = 'overview' | 'domains' | 'users' | 'admins' | 'audit' | 'trace' | 'quarantine' | 'policy';
+type Tab =
+  'overview' | 'domains' | 'users' | 'shared' | 'admins' | 'audit' | 'trace' | 'quarantine' | 'policy';
+
+const TABS: readonly Tab[] = [
+  'overview',
+  'domains',
+  'users',
+  'shared',
+  'admins',
+  'audit',
+  'trace',
+  'quarantine',
+  'policy',
+];
 
 const ROLE_LABELS: Record<Role, MessageKey> = {
   owner: 'roleOwner',
@@ -101,23 +116,21 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
         </datalist>
       </label>
       <nav className="flex gap-2" role="tablist">
-        {(['overview', 'domains', 'users', 'admins', 'audit', 'trace', 'quarantine', 'policy'] as const).map(
-          (name) => (
-            <button
-              key={name}
-              role="tab"
-              type="button"
-              aria-selected={tab === name}
-              className="rounded-lg px-3 py-1.5 aria-selected:bg-selected"
-              onClick={() => {
-                setTab(name);
-                setNotice(null);
-              }}
-            >
-              {t[name]}
-            </button>
-          ),
-        )}
+        {TABS.map((name) => (
+          <button
+            key={name}
+            role="tab"
+            type="button"
+            aria-selected={tab === name}
+            className="rounded-lg px-3 py-1.5 aria-selected:bg-selected"
+            onClick={() => {
+              setTab(name);
+              setNotice(null);
+            }}
+          >
+            {t[name]}
+          </button>
+        ))}
       </nav>
       {notice ? <p role="alert">{notice}</p> : null}
       {organization ? (
@@ -130,6 +143,17 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
           ) : null}
           {tab === 'users' ? (
             <Users client={client} organization={organization} t={t} onError={report} />
+          ) : null}
+          {tab === 'shared' ? (
+            <SharedMailboxes
+              client={client}
+              organization={organization}
+              t={t}
+              onError={report}
+              onSaved={() => {
+                setNotice(t.saved);
+              }}
+            />
           ) : null}
           {tab === 'admins' ? (
             <Admins
@@ -185,6 +209,175 @@ interface PanelProps {
 
 const input = 'rounded-lg border border-line bg-canvas px-3 py-2';
 const button = 'rounded-lg border border-line px-3 py-1.5 hover:bg-hover';
+
+const RIGHTS_LABELS: Record<SharedRights, MessageKey> = {
+  read: 'sharedRead',
+  'read-send': 'sharedReadSend',
+};
+
+/**
+ * Shared mailboxes of the organization (ADR-0030): created in a verified domain of the organization,
+ * used by its users with read, or read and send, access. Deleting one keeps its address reserved.
+ */
+function SharedMailboxes({
+  client,
+  organization,
+  t,
+  onError,
+  onSaved,
+}: PanelProps & { onSaved: () => void }) {
+  const [mailboxes, setMailboxes] = useState<SharedMailbox[] | null>(null);
+  const [localPart, setLocalPart] = useState('');
+  const [domain, setDomain] = useState('');
+  const [members, setMembers] = useState<Record<string, { address: string; rights: SharedRights }>>({});
+  const load = useCallback(() => {
+    client.sharedMailboxes(organization).then(setMailboxes, onError);
+  }, [client, organization, onError]);
+  useEffect(load, [load]);
+  if (!mailboxes) return null;
+  const act = (action: Promise<unknown>, after?: () => void) => {
+    action.then(() => {
+      after?.();
+      onSaved();
+      load();
+    }, onError);
+  };
+  const member = (id: string) => members[id] ?? { address: '', rights: 'read' as SharedRights };
+  return (
+    <div className="flex flex-col gap-4">
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          act(
+            client.createSharedMailbox(organization, {
+              localPart: localPart.trim().toLowerCase(),
+              domain: domain.trim().toLowerCase(),
+            }),
+            () => {
+              setLocalPart('');
+            },
+          );
+        }}
+      >
+        <label className="flex flex-col gap-1">
+          {t.sharedLocalPart}
+          <input
+            className={input}
+            value={localPart}
+            required
+            onChange={(event) => {
+              setLocalPart(event.target.value);
+            }}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          {t.sharedDomain}
+          <input
+            className={input}
+            value={domain}
+            required
+            onChange={(event) => {
+              setDomain(event.target.value);
+            }}
+          />
+        </label>
+        <button type="submit" className={button}>
+          {t.sharedCreate}
+        </button>
+      </form>
+      {mailboxes.length === 0 ? <p>{t.empty}</p> : null}
+      {mailboxes.map((mailbox) => (
+        <section
+          key={mailbox.id}
+          aria-label={mailbox.address}
+          className="flex flex-col gap-2 rounded-lg border border-line p-4"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-semibold">{mailbox.address}</h2>
+            <button
+              type="button"
+              className={button}
+              onClick={() => {
+                act(client.deleteSharedMailbox(organization, mailbox.id));
+              }}
+            >
+              {t.sharedDelete}
+            </button>
+          </div>
+          {mailbox.members.length === 0 ? <p className="text-muted">{t.sharedNoMembers}</p> : null}
+          <ul className="flex flex-col gap-1">
+            {mailbox.members.map((entry) => (
+              <li key={entry.mailboxId} className="flex items-center gap-3">
+                <span>{entry.address}</span>
+                <span className="text-muted">{t[RIGHTS_LABELS[entry.rights]]}</span>
+                <button
+                  type="button"
+                  className={button}
+                  aria-label={`${t.sharedRevoke} ${entry.address}`}
+                  onClick={() => {
+                    act(client.revokeSharedMailbox(organization, mailbox.id, entry.mailboxId));
+                  }}
+                >
+                  {t.sharedRevoke}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const draft = member(mailbox.id);
+              act(
+                client.grantSharedMailbox(
+                  organization,
+                  mailbox.id,
+                  draft.address.trim().toLowerCase(),
+                  draft.rights,
+                ),
+                () => {
+                  setMembers((current) => ({ ...current, [mailbox.id]: { ...draft, address: '' } }));
+                },
+              );
+            }}
+          >
+            <label className="flex flex-col gap-1">
+              {t.sharedMember}
+              <input
+                className={input}
+                type="email"
+                required
+                value={member(mailbox.id).address}
+                onChange={(event) => {
+                  const address = event.target.value;
+                  setMembers((current) => ({ ...current, [mailbox.id]: { ...member(mailbox.id), address } }));
+                }}
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              {t.sharedRights}
+              <select
+                className={input}
+                value={member(mailbox.id).rights}
+                onChange={(event) => {
+                  const rights = event.target.value as SharedRights;
+                  setMembers((current) => ({ ...current, [mailbox.id]: { ...member(mailbox.id), rights } }));
+                }}
+              >
+                <option value="read">{t.sharedRead}</option>
+                <option value="read-send">{t.sharedReadSend}</option>
+              </select>
+            </label>
+            <button type="submit" className={button}>
+              {t.sharedGrant}
+            </button>
+          </form>
+        </section>
+      ))}
+    </div>
+  );
+}
 
 function Tile({ title, children }: { title: string; children: ReactNode }) {
   return (
