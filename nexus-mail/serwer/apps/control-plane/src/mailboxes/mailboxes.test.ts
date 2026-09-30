@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createHarness, type Harness } from '../test-support/harness.js';
+import { createHarness, type Harness, userToken } from '../test-support/harness.js';
 import { checkLocalPart, confusableSkeleton } from './address-policy.js';
 
 let h: Harness;
@@ -243,10 +243,15 @@ describe('account lifecycle', () => {
     await createMailbox('jan.nowak', 'subject-1');
     await createMailbox('anna.nowak', 'subject-2');
     await api().delete('/internal/accounts/subject-1').set({ authorization: 'Bearer x.y.z' }).expect(401);
-    await api().delete('/internal/accounts/subject-1').set({ authorization: `Bearer ${ACCOUNTS_JWT_DOUBLE}` }).expect(204);
+    await api()
+      .delete('/internal/accounts/subject-1')
+      .set({ authorization: `Bearer ${ACCOUNTS_JWT_DOUBLE}` })
+      .expect(204);
     const left = await api().get('/v1/mailboxes').query({ owner: 'subject-1' }).set(h.auth).expect(200);
     expect(left.body).toEqual([]);
-    const audit = await h.pool.query<{ actor: string }>("SELECT actor FROM audit_log WHERE action = 'mailbox.delete'");
+    const audit = await h.pool.query<{ actor: string }>(
+      "SELECT actor FROM audit_log WHERE action = 'mailbox.delete'",
+    );
     expect(audit.rows.map((row) => row.actor)).toEqual(['nexus-accounts', 'nexus-accounts']);
     // Nothing to delete is still a success, so retries are idempotent.
     await api().delete('/internal/accounts/subject-1').set(h.auth).expect(204);
@@ -259,5 +264,67 @@ describe('account lifecycle', () => {
     await api().delete('/internal/accounts/subject-3').set(h.auth).expect(409);
     const left = await api().get('/v1/mailboxes').query({ owner: 'subject-3' }).set(h.auth).expect(200);
     expect(left.body).toHaveLength(2);
+  });
+});
+
+describe('self-service mailboxes (Account Center)', () => {
+  async function selfHarness() {
+    await h.app.close();
+    h = await createHarness({ SELF_SERVICE_DOMAINS: 'Example.com', SELF_SERVICE_MAX_MAILBOXES: '2' });
+    await api().post('/v1/domains').set(h.auth).send({ name: 'example.com' }).expect(201);
+  }
+  const as = (subject: string, scope = 'mailboxes') => ({
+    authorization: `Bearer ${userToken(subject, scope)}`,
+  });
+
+  it('lets a person check, create and list their own mailboxes up to the limit', async () => {
+    await selfHarness();
+    const free = await api()
+      .get('/v1/me/mailboxes/availability?localPart=Ewa&domain=example.com')
+      .set(as('u-ewa'))
+      .expect(200);
+    expect(free.body).toMatchObject({ address: 'ewa@example.com', available: true });
+    const created = await api()
+      .post('/v1/me/mailboxes')
+      .set(as('u-ewa'))
+      .send({ localPart: 'ewa', domain: 'EXAMPLE.com', ownerSubject: 'someone-else' })
+      .expect(201);
+    expect(created.body).toMatchObject({ address: 'ewa@example.com', ownerSubject: 'u-ewa' });
+    await api()
+      .post('/v1/me/mailboxes')
+      .set(as('u-ewa'))
+      .send({ localPart: 'ewa.nowak', domain: 'example.com' })
+      .expect(201);
+    const limited = await api()
+      .post('/v1/me/mailboxes')
+      .set(as('u-ewa'))
+      .send({ localPart: 'ewa.trzecia', domain: 'example.com' })
+      .expect(409);
+    expect(limited.body).toMatchObject({ type: expect.stringContaining('mailbox-limit'), limit: 2 });
+    const mine = await api().get('/v1/me/mailboxes').set(as('u-ewa')).expect(200);
+    expect(mine.body.map((mailbox: { address: string }) => mailbox.address).sort()).toEqual([
+      'ewa.nowak@example.com',
+      'ewa@example.com',
+    ]);
+    expect((await api().get('/v1/me/mailboxes').set(as('u-other')).expect(200)).body).toEqual([]);
+    const audit = await h.pool.query<{ actor: string }>(
+      "SELECT actor FROM audit_log WHERE action = 'mailbox.create'",
+    );
+    expect(audit.rows.every((row) => row.actor === 'u-ewa')).toBe(true);
+  });
+
+  it('refuses other domains, missing or wrong tokens and service tokens', async () => {
+    await selfHarness();
+    await api()
+      .post('/v1/me/mailboxes')
+      .set(as('u-ewa'))
+      .send({ localPart: 'ewa', domain: 'example.net' })
+      .expect(403);
+    await api().get('/v1/me/mailboxes').expect(401);
+    await api().get('/v1/me/mailboxes').set({ authorization: 'Bearer not-a-jwt' }).expect(401);
+    await api().get('/v1/me/mailboxes').set(h.auth).expect(401);
+    await api().get('/v1/me/mailboxes').set(as('u-ewa', 'mail')).expect(403);
+    // A person's token is not a service token.
+    await api().get('/v1/mailboxes?owner=u-ewa').set(as('u-ewa')).expect(401);
   });
 });

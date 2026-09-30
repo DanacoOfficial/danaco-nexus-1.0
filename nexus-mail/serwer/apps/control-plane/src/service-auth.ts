@@ -1,5 +1,12 @@
-import { type CanActivate, type ExecutionContext, Inject, Injectable } from '@nestjs/common';
+import {
+  type CanActivate,
+  createParamDecorator,
+  type ExecutionContext,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { MAIL_ADMIN_SCOPE, MAILBOXES_SCOPE } from './access-token.js';
 import { APP_CONFIG, type AppConfig } from './config.js';
 import { DomainProblem } from './problem.js';
 import { ACCESS_TOKEN_VERIFIER, type AccessTokenVerifier } from './tokens.js';
@@ -40,7 +47,9 @@ export class ServiceTokenGuard implements CanActivate {
   private async authenticate(token: string): Promise<string | null> {
     if (matchesAnyToken(token, this.config.SERVICE_TOKENS)) return 'service';
     if (!JWT.test(token)) return null;
-    return this.verifyAccessToken(token);
+    const caller = await this.verifyAccessToken(token);
+    if (!caller?.scopes.includes(MAIL_ADMIN_SCOPE)) return null;
+    return caller.clientId ?? caller.subject;
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -56,6 +65,40 @@ export class ServiceTokenGuard implements CanActivate {
       throw new DomainProblem(400, 'invalid-actor', 'The x-nexus-actor header is malformed');
     }
     request.actor = actor;
+    return true;
+  }
+}
+
+/** Subject of the verified user token (set by `UserTokenGuard`). */
+export const Subject = createParamDecorator((_data: unknown, context: ExecutionContext): string => {
+  const subject = context.switchToHttp().getRequest<UserRequest>().subject;
+  if (!subject) throw new DomainProblem(401, 'unauthorized', 'Access token missing or invalid');
+  return subject;
+});
+
+export interface UserRequest extends ServiceRequest {
+  /** `sub` of the signed-in person; the owner of every mailbox the request touches. */
+  subject?: string;
+}
+
+/**
+ * Self-service routes (ADR-0022): a person's access token with the `mailboxes` scope. The owner is
+ * always the token's subject, never a request parameter.
+ */
+@Injectable()
+export class UserTokenGuard implements CanActivate {
+  constructor(@Inject(ACCESS_TOKEN_VERIFIER) private readonly verifyAccessToken: AccessTokenVerifier) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<UserRequest>();
+    const header = request.headers['authorization'] ?? '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    const caller = JWT.test(token) ? await this.verifyAccessToken(token) : null;
+    if (!caller?.subject) throw new DomainProblem(401, 'unauthorized', 'Access token missing or invalid');
+    if (!caller.scopes.includes(MAILBOXES_SCOPE))
+      throw new DomainProblem(403, 'insufficient-scope', 'The access token lacks the mailboxes scope');
+    request.subject = caller.subject;
+    request.actor = caller.subject;
     return true;
   }
 }

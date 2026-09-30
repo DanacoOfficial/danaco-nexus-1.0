@@ -11,12 +11,23 @@ import { ControlPlaneStore } from './database/store.js';
 import { DomainsController } from './domains/domains.controller.js';
 import { DomainsService } from './domains/domains.service.js';
 import { HealthController } from './health.controller.js';
-import { AccountLifecycleController, MailboxesController } from './mailboxes/mailboxes.controller.js';
+import {
+  AccountLifecycleController,
+  MailboxesController,
+  MyMailboxesController,
+} from './mailboxes/mailboxes.controller.js';
 import { MailboxesService } from './mailboxes/mailboxes.service.js';
 import { MailingListsController } from './mailing-lists/mailing-lists.controller.js';
 import { MailingListsService } from './mailing-lists/mailing-lists.service.js';
 import { ProblemDetailsFilter } from './problem.js';
-import { ACCESS_TOKEN_VERIFIER, type AccessTokenVerifier, CLOCK, type Clock, DNS_QUERY, STALWART } from './tokens.js';
+import {
+  ACCESS_TOKEN_VERIFIER,
+  type AccessTokenVerifier,
+  CLOCK,
+  type Clock,
+  DNS_QUERY,
+  STALWART,
+} from './tokens.js';
 import { TraceController } from './trace/trace.controller.js';
 import { TraceService } from './trace/trace.service.js';
 
@@ -51,6 +62,7 @@ export class AppModule {
         HealthController,
         AuditController,
         AccountLifecycleController,
+        MyMailboxesController,
         DomainsController,
         MailboxesController,
         MailingListsController,

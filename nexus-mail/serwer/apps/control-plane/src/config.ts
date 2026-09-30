@@ -76,6 +76,18 @@ export const configSchema = z.object({
     .positive()
     .default(15 * 1024 ** 3),
   TRACE_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
+  /** System domains in which people may create their own mailboxes (Account Center, ADR-0022). */
+  SELF_SERVICE_DOMAINS: z
+    .string()
+    .default('')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((entry) => entry.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  /** Mailboxes one person may create themselves. */
+  SELF_SERVICE_MAX_MAILBOXES: z.coerce.number().int().min(0).max(100).default(3),
 });
 
 export type AppConfig = z.infer<typeof configSchema>;
