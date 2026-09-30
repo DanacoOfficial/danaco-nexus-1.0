@@ -141,7 +141,11 @@ export function createProvider(dependencies: ProviderDependencies): Provider {
       if (!user) return undefined;
       const sessionUid =
         'sessionUid' in token && typeof token.sessionUid === 'string' ? token.sessionUid : undefined;
-      return { email: user.email, name: user.display_name, ...(sessionUid ? { sid: sessionUid } : {}) };
+      // Tokens for the mail server carry the mailbox address (ADR-0022), others the contact address.
+      const server = (token as { resourceServer?: { audience?: string } }).resourceServer;
+      const forMail = server?.audience === config.MAIL_AUDIENCE;
+      const email = forMail && user.mail_address ? user.mail_address : user.email;
+      return { email, name: user.display_name, ...(sessionUid ? { sid: sessionUid } : {}) };
     },
     findAccount: async (_ctx, id): Promise<Account | undefined> => {
       const user = await findUser(id);
