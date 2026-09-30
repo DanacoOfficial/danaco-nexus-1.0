@@ -1,7 +1,7 @@
 'use client';
 
 import { MessageList } from '@nexus-mail/design-system/web';
-import { JmapClient, MailApi, subscribe } from '@nexus-mail/jmap-client';
+import { ContactsApi, contactName, JmapClient, MailApi, subscribe } from '@nexus-mail/jmap-client';
 import { IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Composer } from '../client/composer';
@@ -25,7 +25,20 @@ export interface MailAppProps {
 interface Ready {
   controller: MailController;
   api: MailApi;
+  /** Contacts for address suggestions; null when the server offers none. */
+  contacts: ContactsApi | null;
   stop: () => void;
+}
+
+/** "Name <address>" entries of the cards matching the typed text. */
+export async function suggestAddresses(contacts: Pick<ContactsApi, 'search'>, text: string): Promise<string[]> {
+  const cards = await contacts.search(text, 10);
+  return cards.flatMap((card) =>
+    Object.values(card.emails ?? {}).map((entry) => {
+      const name = contactName({ name: card.name ?? null });
+      return name ? `${name} <${entry.address}>` : entry.address;
+    }),
+  );
 }
 
 /** Connects the browser to the BFF (ADR-0021): same-origin JMAP, push over SSE, IndexedDB replica. */
@@ -38,6 +51,7 @@ async function connect(): Promise<Ready> {
   const api = await MailApi.open(client);
   const store = await IndexedDbStore.open(indexedDB, api.accountId);
   const controller = new MailController(api, new SyncEngine(api, store));
+  const contacts = await ContactsApi.open(client).catch(() => null);
   await controller.start();
   // Push is an improvement, not a precondition: the mailbox shows as soon as it is loaded and the
   // stream attaches in the background (a stream that cannot open does not block the interface).
@@ -52,7 +66,7 @@ async function connect(): Promise<Ready> {
       close?.();
     });
   };
-  return { controller, api, stop };
+  return { controller, api, contacts, stop };
 }
 
 const noop = () => () => undefined;
@@ -286,6 +300,9 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           composer={composer}
           identities={loadIdentities}
           upload={(file) => ready.api.upload(file, file.name)}
+          {...(ready.contacts
+            ? { suggest: (text: string) => suggestAddresses(ready.contacts as ContactsApi, text) }
+            : {})}
           onClose={() => {
             setCompose(null);
           }}
