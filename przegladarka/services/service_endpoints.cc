@@ -61,6 +61,18 @@ bool IsAcceptedEndpoint(std::string_view url) {
   return false;
 }
 
+std::string CspSourceFor(std::string_view endpoint) {
+  const size_t scheme_end = endpoint.find("://");
+  const size_t path_start = scheme_end == std::string_view::npos
+                                ? std::string_view::npos
+                                : endpoint.find('/', scheme_end + 3);
+  std::string source(endpoint);
+  if (path_start != std::string_view::npos && !source.ends_with('/')) {
+    source.push_back('/');
+  }
+  return source;
+}
+
 ServiceEndpoints ServiceEndpointsFor(const base::CommandLine& command_line) {
   ServiceEndpoints endpoints{
       .account_origin = BUILDFLAG(NEXUS_ACCOUNT_ORIGIN),
