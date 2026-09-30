@@ -70,6 +70,8 @@ jobs:
       - run: pnpm -C nexus-one-browser/webui build
 
   build:
+    # Stable check name for branch protection (nexus-infra/github/repositories.json).
+    name: build-${{ matrix.variant }}
     strategy:
       fail-fast: false
       matrix:
