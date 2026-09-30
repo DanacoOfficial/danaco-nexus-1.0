@@ -23,9 +23,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { useOtwieraniePaneli } from "../../shell/panele/kontekstPaneli";
 import { Button } from "../../ui/Button";
 import { Badge } from "../../ui/Badge";
 import {
+  CEL_PLANOW,
   type Klatka,
   KanalNaZywo,
   type ObrysElementu,
@@ -74,6 +76,7 @@ function komunikatStanu(stan: StanKanalu): string {
 }
 
 export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, adresPoczatkowy, className }: PrzegladarkaNaZywoProps) {
+  const panele = useOtwieraniePaneli();
   const wlasny = useRef<KanalNaZywo | null>(null);
   const kanal = useMemo(() => {
     if (kanalZewnetrzny) return kanalZewnetrzny;
@@ -321,13 +324,24 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
     ? `Podgląd przeglądarki na żywo: ${stan.tytul}${przejete ? ". Sterowanie przejęte, klawiatura trafia do strony. Shift i Esc wychodzą z podglądu." : "."}`
     : "Podgląd przeglądarki na żywo";
 
-  // Konto próbne: serwer odmawia Chromium, więc zamiast nieczynnego paska i obrazu tylko komunikat.
+  // Konto próbne: serwer odmawia Chromium, więc zamiast nieczynnego paska i obrazu baner z przejściem do planów.
   if (stan.powodZamkniecia === "gosc") {
     return (
-      <section aria-label="Przeglądarka na żywo" className={`flex min-h-0 min-w-0 flex-col gap-2 p-4 text-fg ${className ?? ""}`}>
+      <section aria-label="Przeglądarka na żywo" className={`flex min-h-0 min-w-0 flex-col items-start gap-3 p-4 text-fg ${className ?? ""}`}>
         <p role="status" className="text-sm text-muted" data-testid="stan-kanalu">
           {komunikatStanu(stan)}
         </p>
+        <a
+          href={CEL_PLANOW}
+          className="inline-flex min-h-8 items-center rounded-md border border-line-control bg-raised px-3 text-sm font-medium text-fg hover:bg-hover pointer-coarse:min-h-11"
+          onClick={(zdarzenie) => {
+            if (!panele) return;
+            zdarzenie.preventDefault();
+            panele.otworzTutaj({ rodzaj: "modul", modul: "platnosci" });
+          }}
+        >
+          Zobacz plany
+        </a>
       </section>
     );
   }

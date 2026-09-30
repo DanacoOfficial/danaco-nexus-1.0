@@ -43,6 +43,10 @@ def test_gosc_dostaje_odmowe_z_komunikatem_i_kodem_zamkniecia(
         odmowa = ws.receive_json()
         assert odmowa["typ"] == "blad" and odmowa["kod"] == "gosc"
         assert odmowa["komunikat"] == kanal.KOMUNIKAT_GOSC
+        assert odmowa["komunikat"] == (
+            "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”."
+        )
+        assert odmowa["plany"] == "/m/plan"
         with pytest.raises(WebSocketDisconnect) as blad:
             ws.receive_json()
         assert blad.value.code == kanal.KOD_GOSC

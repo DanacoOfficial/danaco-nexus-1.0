@@ -165,10 +165,14 @@ const STAN_POCZATKOWY: StanKanalu = {
   zgubioneWpisy: 0,
 };
 
+/** Brzmienie wspólne z blokadą narzędzi `browser_*` po stronie serwera; wezwanie prowadzi do modułu „Twój plan”. */
+export const KOMUNIKAT_GOSC = "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”.";
+export const CEL_PLANOW = "/m/plan";
+
 const KOMUNIKATY_ZAMKNIECIA: Record<Exclude<PowodZamkniecia, null>, string> = {
   "brak-sesji": "Sesja wygasła – zaloguj się ponownie.",
   "obcy-origin": "Połączenie odrzucone: nieznane pochodzenie strony.",
-  gosc: "Przeglądarka na żywo nie jest dostępna w koncie próbnym. Załóż konto, aby z niej korzystać.",
+  gosc: KOMUNIKAT_GOSC,
   bezczynnosc: "Podgląd zamknięty po 10 minutach bezczynności.",
   zajete: "Podgląd przeglądarki jest już otwarty w innym oknie tego konta.",
   limit: "Połączenie zamknięte: zbyt wiele zdarzeń na sekundę.",
