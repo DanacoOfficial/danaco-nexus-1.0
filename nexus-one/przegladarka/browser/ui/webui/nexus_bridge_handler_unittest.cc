@@ -52,6 +52,32 @@ class FakeDelegate : public NexusBridgeDelegate {
     opened_windows.push_back(tabs);
   }
 
+  void QueryHistory(const std::u16string& text,
+                    size_t max_count,
+                    HistoryCallback callback) override {
+    history_queries.push_back(text);
+    max_history = max_count;
+    std::move(callback).Run(history);
+  }
+  void DeleteHistoryUrl(const GURL& url) override { deleted.push_back(url); }
+  void TopSites(size_t max_count, HistoryCallback callback) override {
+    max_top_sites = max_count;
+    std::move(callback).Run(top_sites);
+  }
+  bool Search(const std::u16string& text) override {
+    searches.push_back(text);
+    return has_search_engine;
+  }
+
+  std::vector<HistoryEntry> top_sites;
+  size_t max_top_sites = 0;
+  std::vector<std::u16string> searches;
+  bool has_search_engine = true;
+
+  std::vector<HistoryEntry> history;
+  std::vector<std::u16string> history_queries;
+  size_t max_history = 0;
+  std::vector<GURL> deleted;
   std::vector<WorkspacesStore::Tab> window_tabs;
   std::vector<std::vector<WorkspacesStore::Tab>> opened_windows;
 
@@ -123,6 +149,79 @@ TEST_F(NexusBridgeHandlerTest, ReportsServiceConfigWithSignInState) {
   delegate_->signed_in = false;
   EXPECT_EQ(Send("getServiceConfig").arg3()->GetDict().FindBool("signedIn"),
             false);
+}
+
+TEST_F(NexusBridgeHandlerTest, ListsWebTopSitesOnly) {
+  delegate_->top_sites.push_back({"Internal", GURL("chrome://settings/"), {}});
+  for (size_t i = 0; i < NexusBridgeHandler::kMaxTopSites + 2; ++i) {
+    delegate_->top_sites.push_back(
+        {"Site", GURL("https://site" + base::NumberToString(i) + ".example/"),
+         {}});
+  }
+  const auto& sites = Send("topSites");
+  ASSERT_TRUE(Succeeded(sites));
+  EXPECT_EQ(sites.arg3()->GetList().size(), NexusBridgeHandler::kMaxTopSites);
+  EXPECT_EQ(*sites.arg3()->GetList()[0].GetDict().FindString("url"),
+            "https://site0.example/");
+  EXPECT_EQ(delegate_->max_top_sites, NexusBridgeHandler::kMaxTopSites);
+}
+
+TEST_F(NexusBridgeHandlerTest, SearchesWithTheDefaultEngine) {
+  base::ListValue text;
+  text.Append("  kraków  ");
+  ASSERT_TRUE(Succeeded(Send("search", std::move(text))));
+  EXPECT_EQ(delegate_->searches, std::vector<std::u16string>{u"kraków"});
+
+  base::ListValue blank;
+  blank.Append("   ");
+  EXPECT_EQ(ErrorCode(Send("search", std::move(blank))), "invalid_request");
+  base::ListValue long_text;
+  long_text.Append(std::string(NexusBridgeHandler::kMaxSearchLength + 1, 'q'));
+  EXPECT_EQ(ErrorCode(Send("search", std::move(long_text))), "invalid_request");
+  EXPECT_EQ(ErrorCode(Send("search")), "invalid_request");
+
+  delegate_->has_search_engine = false;
+  base::ListValue more;
+  more.Append("x");
+  EXPECT_EQ(ErrorCode(Send("search", std::move(more))), "unavailable");
+}
+
+TEST_F(NexusBridgeHandlerTest, QueriesAndDeletesHistory) {
+  for (size_t i = 0; i < NexusBridgeHandler::kMaxHistoryEntries + 3; ++i) {
+    delegate_->history.push_back({"Page", GURL("https://a.example/"),
+                                  base::Time::UnixEpoch()});
+  }
+  base::ListValue text;
+  text.Append("kraków");
+  const auto& found = Send("queryHistory", std::move(text));
+  ASSERT_TRUE(Succeeded(found));
+  EXPECT_EQ(found.arg3()->GetList().size(),
+            NexusBridgeHandler::kMaxHistoryEntries);
+  EXPECT_EQ(*found.arg3()->GetList()[0].GetDict().FindString("url"),
+            "https://a.example/");
+  EXPECT_EQ(*found.arg3()->GetList()[0].GetDict().FindString("lastVisit"),
+            "1970-01-01T00:00:00.000Z");
+  EXPECT_EQ(delegate_->history_queries.back(), u"kraków");
+  EXPECT_EQ(delegate_->max_history, NexusBridgeHandler::kMaxHistoryEntries);
+
+  ASSERT_TRUE(Succeeded(Send("queryHistory")));
+  EXPECT_EQ(delegate_->history_queries.back(), u"");
+
+  base::ListValue long_text;
+  long_text.Append(std::string(NexusBridgeHandler::kMaxHistoryQueryLength + 1,
+                               'x'));
+  EXPECT_EQ(ErrorCode(Send("queryHistory", std::move(long_text))),
+            "invalid_request");
+
+  base::ListValue url;
+  url.Append("https://a.example/");
+  ASSERT_TRUE(Succeeded(Send("deleteHistoryUrl", std::move(url))));
+  EXPECT_EQ(delegate_->deleted, std::vector<GURL>{GURL("https://a.example/")});
+  base::ListValue internal;
+  internal.Append("chrome://settings");
+  EXPECT_EQ(ErrorCode(Send("deleteHistoryUrl", std::move(internal))),
+            "invalid_request");
+  EXPECT_EQ(ErrorCode(Send("deleteHistoryUrl")), "invalid_request");
 }
 
 TEST_F(NexusBridgeHandlerTest, SavesOpensRenamesAndDeletesWorkspaces) {

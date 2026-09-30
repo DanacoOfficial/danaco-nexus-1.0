@@ -246,6 +246,27 @@
       <message name="IDS_NEXUS_APPEARANCE_MIDNIGHT" desc="Deep blue dark theme variant.">
         Midnight
       </message>
+      <message name="IDS_NEXUS_NEWTAB_TITLE" desc="Accessible title of the new tab page.">
+        New tab
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SEARCH" desc="Label of the search field on the new tab page.">
+        Search the web
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SEARCH_BUTTON" desc="Button that runs the search on the new tab page.">
+        Search
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SHORTCUTS" desc="Accessible name of the most visited sites on the new tab page.">
+        Shortcuts
+      </message>
+      <message name="IDS_NEXUS_HISTORY_TITLE" desc="Heading of the history side panel.">
+        History
+      </message>
+      <message name="IDS_NEXUS_HISTORY_SEARCH" desc="Label of the history search field.">
+        Search history
+      </message>
+      <message name="IDS_NEXUS_HISTORY_EMPTY" desc="Shown when no history entry matches.">
+        No pages in history.
+      </message>
       <message name="IDS_NEXUS_WORKSPACES_TITLE" desc="Heading of the workspaces section.">
         Workspaces
       </message>

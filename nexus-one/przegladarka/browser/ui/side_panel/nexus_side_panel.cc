@@ -13,6 +13,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry.h"
+#include "chrome/browser/ui/side_panel/side_panel_enums.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_registry.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
@@ -34,6 +35,7 @@ NEXUS_PANEL_VIEW_METADATA(NexusAssistantUI)
 NEXUS_PANEL_VIEW_METADATA(NexusCloudUI)
 NEXUS_PANEL_VIEW_METADATA(NexusCollectionsUI)
 NEXUS_PANEL_VIEW_METADATA(NexusNotesUI)
+NEXUS_PANEL_VIEW_METADATA(NexusHistoryUI)
 
 #undef NEXUS_PANEL_VIEW_METADATA
 
@@ -104,6 +106,9 @@ void RegisterNexusSidePanelEntries(BrowserWindowInterface* browser,
                                      IDS_NEXUS_SIDE_PANEL_COLLECTIONS_TITLE);
   RegisterPanel<Panel::kNotes>(profile, registry, SidePanelEntryId::kNexusNotes,
                                IDS_NEXUS_SIDE_PANEL_NOTES_TITLE);
+  RegisterPanel<Panel::kHistory>(profile, registry,
+                                 SidePanelEntryId::kNexusHistory,
+                                 IDS_NEXUS_HISTORY_TITLE);
 }
 
 void ToggleNexusSidebar(BrowserWindowInterface* browser) {
@@ -111,11 +116,14 @@ void ToggleNexusSidebar(BrowserWindowInterface* browser) {
   if (!side_panel) {
     return;
   }
-  if (side_panel->IsSidePanelShowing()) {
+  // A panel counts as open once it has content; a panel still loading its
+  // page (WebUI panels show after showUI) is not closed by the toggle.
+  if (side_panel->GetCurrentEntryId().has_value()) {
     side_panel->Close();
     return;
   }
-  side_panel->Show(SidePanelEntryId::kNexusAssistant);
+  side_panel->Show(SidePanelEntryId::kNexusAssistant,
+                   SidePanelOpenTrigger::kAppMenu);
 }
 
 }  // namespace nexus

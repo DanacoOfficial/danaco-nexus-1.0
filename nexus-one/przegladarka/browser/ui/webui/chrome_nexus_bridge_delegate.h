@@ -10,6 +10,7 @@
 
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/task/cancelable_task_tracker.h"
 #include "base/time/default_clock.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/ui/webui/nexus_bridge_handler.h"
@@ -49,8 +50,15 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
   std::vector<WorkspacesStore::Tab> CurrentWindowTabs() override;
   void OpenTabsInNewWindow(
       const std::vector<WorkspacesStore::Tab>& tabs) override;
+  void QueryHistory(const std::u16string& text,
+                    size_t max_count,
+                    HistoryCallback callback) override;
+  void DeleteHistoryUrl(const GURL& url) override;
+  void TopSites(size_t max_count, HistoryCallback callback) override;
+  bool Search(const std::u16string& text) override;
 
  private:
+  base::CancelableTaskTracker history_tracker_;
   raw_ptr<content::WebUI> web_ui_;
   raw_ptr<Profile> profile_;
   CollectionsStore collections_;
