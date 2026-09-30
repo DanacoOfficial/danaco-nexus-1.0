@@ -2,6 +2,9 @@
 // Widoczność w polu widzenia prowadzi jeden zaczep warstwy ruchu — `useWidocznosc` z `src/ruch`.
 
 import { type CSSProperties } from "react";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
+import { SCIEZKA } from "../shell/route";
+import { wejscieDoAplikacji } from "../sladLogowania";
 
 /** Tło sekcji z `landing/tla/grafiki` — AVIF, a gdy go nie ma, WebP. */
 export function tlo(nazwa: string, krycie = 0.55): CSSProperties {
@@ -18,3 +21,16 @@ export function tlo(nazwa: string, krycie = 0.55): CSSProperties {
  * szerokością okna, żeby na laptopie treść nie kleiła się do krawędzi.
  */
 export { PASMO } from "../ui/pasmo";
+
+/** Wejście do aplikacji, jakie widzi gość bez śladu logowania (tak rysuje je prerender). */
+export const WEJSCIE_GOSCIA = { adres: SCIEZKA.aplikacja, etykieta: "Zaloguj się" };
+
+/**
+ * Wejście do aplikacji ze strony produktu. Ślad logowania leży w pamięci przeglądarki, więc
+ * pierwszy render hydratacji (i serwer) pokazuje wejście gościa, a wersję „Otwórz aplikację”
+ * dla zalogowanego React rysuje zaraz po hydratacji.
+ */
+export function useWejscieDoAplikacji(): { adres: string; etykieta: string } {
+  const zPrerenderu = useRenderZPrerenderu();
+  return zPrerenderu ? WEJSCIE_GOSCIA : wejscieDoAplikacji();
+}

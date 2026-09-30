@@ -49,7 +49,9 @@ function krokiGrupy(karty: Karta[]): string[] {
  * Na telefonie jej nie ma: tam grupy stoją jedna pod drugą, a sześć okien animacji
  * wydłużało sekcję o półtora ekranu, nie mówiąc nic ponad nagłówek i karty grupy. */
 function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: string[]; akcent: string }) {
-  const [okno, widoczne] = useWidocznosc<HTMLDivElement>({ ciagla: true });
+  const [okno, widocznaSurowo, zmierzone] = useWidocznosc<HTMLDivElement>({ ciagla: true });
+  // Pokaz rusza dopiero po pomiarze: strona z prerenderu jest „widoczna” z założenia.
+  const widoczne = widocznaSurowo && zmierzone;
   // Faza 0: dymek się pisze; 1..n: trwa krok n; n+1 i dalej: wynik stoi, potem pętla od nowa.
   const koniec = kroki.length + 1;
   // Przebieg to faza 0..koniec+2; licznik taktów prowadzi obie wartości naraz.

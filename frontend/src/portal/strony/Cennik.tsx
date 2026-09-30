@@ -17,7 +17,8 @@ import {
   type PlanInfo,
 } from "../../platnosci/api";
 import { CheckIcon, SparkIcon } from "../../components/icons";
-import { ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
+import { KLUCZ_CENNIKA, ODESLANIE_DO_CENNIKA, zdanieOCenach } from "../../landing/ceny";
+import { useDanePoczatkowe } from "../../prerender/kontekst";
 import { PLAN_POLECANY } from "../../landing/PlanyCennika";
 import { adresZakupu } from "../../rejestracja";
 import { okruszki, usePozycjonowanie } from "../seo";
@@ -115,7 +116,9 @@ function Przejscie({ dostepny, plan }: { dostepny: boolean; plan: string }) {
 }
 
 export function Cennik() {
-  const [cennik, setCennik] = useState<CennikPubliczny | null>(null);
+  // Cennik z prerenderu jest od razu w pierwszym rysunku; przeglądarka odświeża go po hydratacji.
+  const { dane: poczatkowy, zuzyj } = useDanePoczatkowe(KLUCZ_CENNIKA, () => platnosciApi.cennikPubliczny());
+  const [cennik, setCennik] = useState<CennikPubliczny | null>(poczatkowy ?? null);
   const [blad, setBlad] = useState("");
   const pytania = pytaniaZCenami(cennik);
 
@@ -133,6 +136,7 @@ export function Cennik() {
   });
 
   useEffect(() => {
+    zuzyj();
     let aktualne = true;
     const wczytaj = async () => {
       try {

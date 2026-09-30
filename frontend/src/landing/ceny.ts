@@ -7,7 +7,11 @@
 import { useEffect, useState } from "react";
 
 import { kwota, platnosciApi, type CennikPubliczny, type PlanInfo } from "../platnosci/api";
+import { useDanePoczatkowe } from "../prerender/kontekst";
 import { PYTANIA, PYTANIE_O_CENE } from "./tresc";
+
+/** Klucz cennika w danych początkowych prerenderu (wspólny dla strony produktu i portalu). */
+export const KLUCZ_CENNIKA = "cennik";
 
 let wspolne: Promise<CennikPubliczny | null> | null = null;
 
@@ -23,8 +27,12 @@ export function pobierzCennik(): Promise<CennikPubliczny | null> {
 
 /** Cennik z serwera dla komponentu; `null` do czasu odpowiedzi albo po błędzie. */
 export function useCennikPubliczny(): CennikPubliczny | null {
-  const [cennik, setCennik] = useState<CennikPubliczny | null>(null);
+  // Prerender podaje cennik z chwili budowy strony; przeglądarka odświeża go zaraz po hydratacji,
+  // bo kwoty muszą zgadzać się z kasą.
+  const { dane: poczatkowy, zuzyj } = useDanePoczatkowe(KLUCZ_CENNIKA, pobierzCennik);
+  const [cennik, setCennik] = useState<CennikPubliczny | null>(poczatkowy ?? null);
   useEffect(() => {
+    zuzyj();
     let aktualne = true;
     void pobierzCennik().then((dane) => {
       if (aktualne) setCennik(dane);

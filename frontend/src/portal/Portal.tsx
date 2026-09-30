@@ -11,10 +11,11 @@ import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
 import { SPRZEDAWCA } from "./sprzedawca";
 import { usePozycjonowanie } from "./seo";
 import { useSamaAktualizacja } from "../pwa";
-import { czyAktywna, czyPortal, parsujTrase, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
+import { czyAktywna, czyPortal, parsujTrase, PREFIKS, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
 import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
 import { useTypografia } from "../typografia";
 import { useReducedMotion } from "../ui/useReducedMotion";
+import { useAdresPrerenderu, useRenderZPrerenderu } from "../prerender/kontekst";
 
 const Glowna = lazy(() => import("./strony/Glowna").then((m) => ({ default: m.Glowna })));
 const Oferta = lazy(() => import("./strony/Oferta").then((m) => ({ default: m.Oferta })));
@@ -113,6 +114,12 @@ const biezacyAdres = (): Adres => ({
   pathname: window.location.pathname,
   search: window.location.search,
 });
+
+/** Adres pierwszego rysunku: na serwerze ten, dla którego powstaje strona; w przeglądarce bieżący. */
+const adresPoczatkowy = (adresPrerenderu: string | null): Adres =>
+  typeof window === "undefined"
+    ? { pathname: adresPrerenderu ?? PREFIKS, search: "" }
+    : biezacyAdres();
 
 function Nieznana({ adres }: { adres: string }) {
   usePozycjonowanie({
@@ -297,7 +304,7 @@ function Stopka() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-sm text-subtle">
           {/* Stopka jak na stronie produktu: nazwa spółki bez oznaczeń rejestrowych — to strona
               produktu. Pełne dane sprzedawcy są na stronie kontaktu i w dokumentach prawnych. */}
-          <p>
+          <p suppressHydrationWarning>
             © {new Date().getFullYear()} {SPRZEDAWCA.nazwa}
           </p>
           <p className="flex gap-4">
@@ -400,8 +407,20 @@ function Zawartosc({
   }
 }
 
+/**
+ * Znacznik końca hydratacji fragmentu: jego efekt rusza dopiero wtedy, gdy React przejął HTML
+ * z prerenderu w otaczającym `Suspense` (strony portalu ładują się leniwie, więc hydratują się
+ * po powłoce). Wcześniejsze przepisanie tekstu w tym HTML-u rozjechałoby go z tym, czego React
+ * oczekuje, i wymusiło rysunek od nowa.
+ */
+function ZnacznikHydratacji({ gotowe }: { gotowe: () => void }) {
+  useEffect(gotowe, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 export function Portal() {
-  const [adres, setAdres] = useState<Adres>(biezacyAdres);
+  const adresPrerenderu = useAdresPrerenderu();
+  const [adres, setAdres] = useState<Adres>(() => adresPoczatkowy(adresPrerenderu));
   const [konto, setKonto] = useState<ProfilKlienta | null>(null);
   const [stan, setStan] = useState<StanPortalu | null>(null);
   const [menu, setMenu] = useState(false);
@@ -471,8 +490,12 @@ export function Portal() {
 
   // Twarde spacje po jednoliterowych wyrazach we wszystkich stronach portalu, także
   // w materiałach z serwera (`typografia.ts`).
+  // Z prerenderu: twarde spacje wchodzą po hydratacji treści, nie w trakcie (`ZnacznikHydratacji`).
   const strona = useRef<HTMLDivElement>(null);
-  useTypografia(strona);
+  const pusty = useRef<HTMLDivElement>(null);
+  const zPrerenderu = useRenderZPrerenderu();
+  const [zhydratowane, setZhydratowane] = useState(!zPrerenderu);
+  useTypografia(zhydratowane ? strona : pusty);
 
   return (
     <DostawcaNawigacji nawiguj={nawiguj}>
@@ -491,6 +514,7 @@ export function Portal() {
         />
         <main id="tresc-portalu" className={`${PASMO} grow pb-16`}>
           <Suspense fallback={<div className="pt-12"><Ladowanie wierszy={4} etykieta="Wczytywanie strony" /></div>}>
+            <ZnacznikHydratacji gotowe={() => setZhydratowane(true)} />
             <Zawartosc
               trasa={trasa}
               adres={adres.pathname}

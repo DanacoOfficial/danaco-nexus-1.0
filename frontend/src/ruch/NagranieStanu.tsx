@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from "react";
 import { STANY } from "../media/katalog";
-import { ograniczonyRuch } from "../preferencje";
+import { useOgraniczonyRuch } from "./ograniczony";
 
 /** Identyfikator nagrania stanu — typ pilnuje, że nazwa istnieje w katalogu. */
 export type IdStanu = (typeof STANY)[number]["id"];
@@ -29,6 +29,7 @@ export interface NagranieStanuProps {
 export function NagranieStanu({ nazwa, petla = true, className = "" }: NagranieStanuProps) {
   const wideo = useRef<HTMLVideoElement>(null);
   const zrodla = zrodlaStanu(nazwa);
+  const bezRuchu = useOgraniczonyRuch();
 
   useEffect(() => {
     const element = wideo.current;
@@ -38,7 +39,7 @@ export function NagranieStanu({ nazwa, petla = true, className = "" }: NagranieS
     void Promise.resolve(element.play()).catch(() => undefined);
   }, [nazwa]);
 
-  if (!zrodla || ograniczonyRuch()) return null;
+  if (!zrodla || bezRuchu) return null;
   return (
     <video
       ref={wideo}

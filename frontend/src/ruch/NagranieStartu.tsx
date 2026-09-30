@@ -6,7 +6,7 @@
 
 import { useEffect, useRef } from "react";
 import { START } from "../media/katalog";
-import { ograniczonyRuch } from "../preferencje";
+import { useOgraniczonyRuch } from "./ograniczony";
 import { useOdtwarzajWWidoku } from "./wejscia";
 
 /** Identyfikator nagrania startowego — typ pilnuje, że nazwa istnieje w katalogu. */
@@ -77,6 +77,7 @@ export function NagranieStartu({
 }: NagranieStartuProps) {
   const wideo = useRef<HTMLVideoElement>(null);
   const zrodla = zrodlaStartu(nazwa);
+  const bezRuchu = useOgraniczonyRuch();
 
   // Odtwarzanie startuje dopiero, gdy ujęcie wejdzie w pole widzenia. Inaczej krótkie
   // momenty kończą się w nieodwiedzonej jeszcze sekcji i widać samą ostatnią klatkę.
@@ -107,7 +108,7 @@ export function NagranieStartu({
     };
   }, [nazwa, petla, powtarzaj]);
 
-  if (!zrodla || ograniczonyRuch()) return null;
+  if (!zrodla || bezRuchu) return null;
   const bezPodpisu = zrodloBezPodpisu(nazwa, zrodla);
   return (
     <video

@@ -17,13 +17,17 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon, PauseIcon, PlayIcon } from "../components/icons";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { ograniczonyRuch, useOdtwarzajWWidoku } from "../ruch";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { HeroMock } from "./HeroMock";
 
 const NAGRANIE = "/ruch/start/uruchomienie-komputer-ciemny";
 
 export function ScenaHero() {
-  const [bezRuchu, setBezRuchu] = useState(true);
+  // Strona z prerenderu rysuje nagranie (tak widzi ją większość gości); makietę zamiast niego
+  // ustawia efekt dla osoby z ograniczonym ruchem. W samej przeglądarce start od makiety jak dotąd.
+  const zPrerenderu = useRenderZPrerenderu();
+  const [bezRuchu, setBezRuchu] = useState(!zPrerenderu);
   const [awaria, setAwaria] = useState(false);
   const [powiekszona, setPowiekszona] = useState(false);
   const [wstrzymane, setWstrzymane] = useState(false);

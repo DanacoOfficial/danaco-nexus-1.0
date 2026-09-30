@@ -1,7 +1,6 @@
 // Publiczna strona produktu Danaco Nexus (dla gościa niezalogowanego).
 // Treść, układ i ruch: landing/LANDING_PAGE_SPEC.md. Wartości wizualne: design-tokens.
 
-import { wejscieDoAplikacji } from "../sladLogowania";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { CloudIcon, FileIcon, Logo, Logotype, PauseIcon, PlayIcon, ToolIcon } from "../components/icons";
 import { ruchWyciszonySystemowo, ustawOgraniczonyRuch } from "../preferencje";
@@ -30,7 +29,7 @@ import { sciezka } from "../portal/trasy";
 import { SPRZEDAWCA } from "../portal/sprzedawca";
 import { HERO_FAKTY } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
-import { PASMO } from "./uzyj";
+import { PASMO, useWejscieDoAplikacji } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
 import { useTypografia } from "../typografia";
 import "./wstep.css";
@@ -201,6 +200,7 @@ function DanePytan() {
  */
 export function MenuMobilne({ aktywna }: { aktywna: string }) {
   const [otwarte, setOtwarte] = useState(false);
+  const wejscie = useWejscieDoAplikacji();
 
   useEffect(() => {
     if (!otwarte) return;
@@ -263,10 +263,10 @@ export function MenuMobilne({ aktywna }: { aktywna: string }) {
               Wypróbuj bez rejestracji
             </a>
             <a
-              href={wejscieDoAplikacji().adres}
+              href={wejscie.adres}
               className="flex h-11 items-center justify-center rounded-full text-sm font-medium text-muted transition-colors hover:text-fg"
             >
-              {wejscieDoAplikacji().etykieta}
+              {wejscie.etykieta}
             </a>
           </div>
         </div>
@@ -278,6 +278,7 @@ export function MenuMobilne({ aktywna }: { aktywna: string }) {
 /** Pasek nawigacji: przezroczysty nad hero, szklany po przewinięciu. */
 function Nawigacja() {
   const [szklo, setSzklo] = useState(false);
+  const wejscie = useWejscieDoAplikacji();
   const aktywna = useAktywnaSekcja();
   useEffect(() => {
     const przewin = () => setSzklo(window.scrollY > 24);
@@ -315,10 +316,10 @@ function Nawigacja() {
             Wypróbuj
           </a>
           <a
-            href={wejscieDoAplikacji().adres}
+            href={wejscie.adres}
             className="hidden h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-fg sm:inline-flex xl:px-4"
           >
-            {wejscieDoAplikacji().etykieta}
+            {wejscie.etykieta}
           </a>
           <PrzyciskInstalacji rozmiar="maly" />
           <MenuMobilne aktywna={aktywna} />
@@ -332,6 +333,7 @@ function Nawigacja() {
 const IKONY_FAKTOW = [FileIcon, ToolIcon, KeyIcon, CloudIcon, DevicesIcon];
 
 function Hero() {
+  const wejscie = useWejscieDoAplikacji();
   // Ruch ozdobny hero (oddech punktu, płótno Aurory) stoi, gdy sekcja zejdzie z ekranu.
   const [sekcja, widoczna] = useWidocznosc<HTMLElement>({
     margines: "200px",
@@ -380,10 +382,10 @@ function Hero() {
         >
           <PrzyciskInstalacji />
           <a
-            href={wejscieDoAplikacji().adres}
+            href={wejscie.adres}
             className="ui-nacisk inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong px-6 font-medium transition-colors hover:bg-hover sm:w-auto"
           >
-            {wejscieDoAplikacji().etykieta}
+            {wejscie.etykieta}
           </a>
         </div>
         <p className="mt-5 text-sm text-muted">
@@ -485,7 +487,7 @@ export function Stopka() {
       <div className={PASMO}>
         <div className="mt-14 flex flex-col items-center gap-3 border-t border-line pt-6 text-sm text-subtle sm:flex-row">
           <Logo size={20} />
-          <span>© {new Date().getFullYear()} {SPRZEDAWCA.nazwa}</span>
+          <span suppressHydrationWarning>© {new Date().getFullYear()} {SPRZEDAWCA.nazwa}</span>
           <nav aria-label="Dokumenty" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:ml-auto">
             {ODSYLACZE_PRAWNE.map(({ etykieta, adres }) => (
               <a key={adres} href={adres} className="stopka-odsylacz">

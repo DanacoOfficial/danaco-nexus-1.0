@@ -22,4 +22,5 @@ export {
 } from "./NagranieStartu";
 // Ograniczony ruch mieszka przy preferencjach konta — to jedno źródło dla skryptu i CSS.
 export { ograniczonyRuch, zastosujRuch } from "../preferencje";
+export { useOgraniczonyRuch } from "./ograniczony";
 export { NagranieStanu, zrodlaStanu, type IdStanu, type NagranieStanuProps } from "./NagranieStanu";
