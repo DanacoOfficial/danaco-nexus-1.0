@@ -62,3 +62,6 @@ podpowiadana w polu „Do” redaktora po wpisaniu fragmentu nazwy.
 Wydarzenie codzienne (5 wystąpień) zapisane przez JMAP for Calendars wraca z zapytania o tydzień
 jako pięć wystąpień (`expandRecurrences`). Stalwart przyjmuje pojedyncze `recurrenceRule`
 (JSCalendar 2.0); tablicę `recurrenceRules` z RFC 8984 odrzuca jako `invalidProperties`.
+
+Drugi scenariusz tego pliku dodaje wydarzenie z panelu „Kalendarz” webmaila, sprawdza je na liście
+tygodnia (godzina, czas trwania) i usuwa.
