@@ -210,6 +210,10 @@ def sciezka_tresci(sciezka: str) -> tuple[str, str] | None:
 MARKA = "Danaco Nexus"
 
 
+PROG_TYTULU_Z_NEXUS = 50
+"""Tytuł z „Nexus” dłuższy niż ten próg nie dostaje marki (jak ``tytulZMarka`` w portal/seo.ts)."""
+
+
 def z_marka(tytul: str) -> str:
     """Tytuł strony z marką po półpauzie — chyba że redakcja wpisała ją już w tytule SEO.
 
@@ -217,7 +221,10 @@ def z_marka(tytul: str) -> str:
     skryptów i przeglądarka widzą ten sam tytuł, bez podwójnego „— Danaco Nexus”.
     """
     tytul = tytul.strip()
-    return tytul if MARKA in tytul else f"{tytul} — {MARKA}"
+    # Długi tytuł z nazwą produktu już ją niesie; dopisek przekroczyłby 60 znaków.
+    if MARKA in tytul or ("Nexus" in tytul and len(tytul) > PROG_TYTULU_Z_NEXUS):
+        return tytul
+    return f"{tytul} — {MARKA}"
 
 
 def skroc_opis(tekst: str, limit: int = 300) -> str:

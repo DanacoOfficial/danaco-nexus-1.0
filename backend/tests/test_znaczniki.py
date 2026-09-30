@@ -539,3 +539,11 @@ def test_atom_updated_to_najnowsza_zmiana_a_nie_najnowsza_publikacja() -> None:
     ]
     wynik = kanaly.atom("https://danaco-nexus.pl", pozycje)  # type: ignore[arg-type]
     assert wynik.split("<updated>")[1].startswith("2026-09-25T12:00:00")
+
+
+def test_dlugi_tytul_z_nexusem_bez_dopisku_marki() -> None:
+    # Ta sama reguła co tytulZMarka w frontend/src/portal/seo.ts: robot i przeglądarka widzą jeden tytuł.
+    dlugi = "Jak Nexus zamienia stos skanów faktur w arkusz kalkulacyjny"
+    assert len(dlugi) > znaczniki.PROG_TYTULU_Z_NEXUS
+    assert znaczniki.z_marka(dlugi) == dlugi
+    assert znaczniki.z_marka("Nexus w pracy") == "Nexus w pracy — Danaco Nexus"
