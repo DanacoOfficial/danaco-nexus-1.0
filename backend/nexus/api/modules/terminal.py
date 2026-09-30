@@ -675,16 +675,30 @@ def _przygotuj_dom(dom: Path) -> None:
     """Katalog domowy powłoki w projekcie: ukryty, ignorowany przez git, z prostym ``.bashrc``.
 
     Pliki konfiguracji powstają tylko wtedy, gdy ich nie ma — zmiany użytkownika zostają.
+    Zapis robi proces API poza piaskownicą, a projekt jest zapisywalny z terminala: dowiązanie
+    w miejscu ``.terminal`` jest usuwane, a pliki powstają przez deskryptor katalogu z
+    ``O_NOFOLLOW``/``O_EXCL`` — podłożone dowiązanie nie skieruje zapisu poza projekt.
     """
+    if dom.is_symlink():
+        dom.unlink()
     dom.mkdir(exist_ok=True)
-    for nazwa, tresc in (
-        (".gitignore", "*\n"),
-        (".bash_profile", BASH_PROFILE),
-        (".bashrc", BASHRC),
-    ):
-        plik = dom / nazwa
-        if not plik.exists():
-            plik.write_text(tresc, encoding="utf-8")
+    katalog = os.open(dom, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for nazwa, tresc in (
+            (".gitignore", "*\n"),
+            (".bash_profile", BASH_PROFILE),
+            (".bashrc", BASHRC),
+        ):
+            try:
+                plik = os.open(
+                    nazwa, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644, dir_fd=katalog
+                )
+            except FileExistsError:
+                continue  # plik użytkownika (albo dowiązanie) zostaje nietknięty
+            with os.fdopen(plik, "w", encoding="utf-8") as strumien:
+                strumien.write(tresc)
+    finally:
+        os.close(katalog)
 
 
 def _origin_dozwolony(websocket: WebSocket, settings: Settings) -> bool:

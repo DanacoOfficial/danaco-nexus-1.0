@@ -621,3 +621,24 @@ def test_dziennik_nie_zawiera_polecen_ani_wyjscia(
     assert "Terminal start: konto=" in tekst and f"projekt={PROJEKT}" in tekst
     assert re.search(r"Terminal koniec: .* czas=\d+\.\ds powod=zamkniete", tekst)
     assert "TAJNE-POLECENIE" not in tekst and "echo" not in tekst
+
+
+def test_katalog_domowy_nie_idzie_za_dowiazaniami_poza_projekt(tmp_path: Path) -> None:
+    """``.terminal`` i jego pliki zakłada proces API (poza piaskownicą): dowiązanie podłożone
+    z terminala nie może skierować zapisu poza projekt."""
+    projekt = tmp_path / "projekt"
+    projekt.mkdir()
+    poza = tmp_path / "poza"
+    poza.mkdir()
+    # 1) ``.terminal`` jako dowiązanie do katalogu spoza projektu.
+    (projekt / terminal.KATALOG_DOMOWY).symlink_to(poza)
+    terminal._przygotuj_dom(projekt / terminal.KATALOG_DOMOWY)
+    assert list(poza.iterdir()) == []
+    dom = projekt / terminal.KATALOG_DOMOWY
+    assert dom.is_dir() and not dom.is_symlink()
+    assert (dom / ".bashrc").is_file()
+    # 2) ``.bashrc`` jako wiszące dowiązanie do pliku spoza projektu.
+    (dom / ".bashrc").unlink()
+    (dom / ".bashrc").symlink_to(poza / "podlozony")
+    terminal._przygotuj_dom(dom)
+    assert not (poza / "podlozony").exists()
