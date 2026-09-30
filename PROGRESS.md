@@ -65,7 +65,7 @@ Ostatnia aktualizacja: 2026-09-30.
 
 ## Następny krok
 Stan bramek: `docs/validation/gates.md`. Kolejno: F14 wg `docs/validation/f14-e2e.md` (najpierw E2E portali Cloud i asystenta na stosie compose), F11 pomiar na wariancie `linux-x64` oficjalnym (budowa kilka godzin — uruchamiać, gdy host jest wolny), F10 ZAP i przegląd ASVS L2, F13 PRD/TAD/UX aktualizacja o F8–F9.
-Po budowie oficjalnej: `browser_tests --gtest_filter=NexusBrowserTest.BusinessPoliciesUseNexusDirectory` (test dopisany, niezbudowany); ADR-0038 (podmenu „Nexus One”, skróty `Alt+Shift+1…5`, łatka 040), potem krok panelu Cloud w `browser.spec.ts`; F11 i krok 8 F14 na `out/linux-x64`.
+Po budowie oficjalnej: sprawdzić ręcznie wczytanie polityki z `/etc/nexus-one/policies/managed` na `out/linux-x64` (browser_tests nadpisują `DIR_POLICY_FILES`, test ścieżki niemożliwy bez prywatnego API); ADR-0038 (podmenu „Nexus One”, skróty `Alt+Shift+1…5`, łatka 040), potem krok panelu Cloud w `browser.spec.ts`; F11 i krok 8 F14 na `out/linux-x64`.
 CL-04 „edycja” przez link udostępnienia — ADR-0037 (API, portal, testy).
 Polecenie właściciela „nowy logotyp spójny z Danaco Nexus” — wykonane (ADR-0020); nie powtarzać.
 F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty research z weryfikacją ścieżek `rg` w drzewie.
