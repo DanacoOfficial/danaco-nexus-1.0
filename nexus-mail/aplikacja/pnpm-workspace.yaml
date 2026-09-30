@@ -27,6 +27,10 @@ minimumReleaseAgeExclude:
   - expo-modules-core@57.0.20
   - expo@57.0.26
 
+# esbuild (Vite of Storybook, dev only) installs its platform binary in a build script.
+allowBuilds:
+  esbuild: true
+
 # Supply chain (F14): new releases wait a day, no git/tarball sub-dependencies, no trust downgrades.
 minimumReleaseAge: 1440
 blockExoticSubdeps: true

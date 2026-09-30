@@ -18,3 +18,14 @@ Tokeny Nexus Mail Design System w formacie W3C Design Tokens (DTCG).
 pnpm --filter @nexus-mail/design-system build
 pnpm test:cov
 ```
+
+## Storybook
+
+Stories leżą obok komponentów (`src/**/*.stories.tsx`), konfiguracja w `.storybook/`. Przełącznik
+motywu (pasek narzędzi) ustawia `data-theme` na elemencie głównym, jak aplikacje. Podgląd wczytuje
+`dist/css/tokens.css`, więc najpierw `build`.
+
+```bash
+pnpm --filter @nexus-mail/design-system storybook        # dev: http://127.0.0.1:13106
+pnpm --filter @nexus-mail/design-system build-storybook  # wynik: storybook-static/
+```

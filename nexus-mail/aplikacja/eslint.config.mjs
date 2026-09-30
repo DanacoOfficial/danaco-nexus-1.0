@@ -12,6 +12,7 @@ export default tseslint.config(
       '**/*.d.ts',
       '.run/**',
       '**/.next/**',
+      '**/storybook-static/**',
       // Build output of Tauri and Gradle.
       'apps/desktop/src-tauri/target/**',
       'apps/desktop/src-tauri/gen/**',
