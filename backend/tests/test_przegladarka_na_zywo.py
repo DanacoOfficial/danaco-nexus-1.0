@@ -1325,3 +1325,62 @@ async def test_na_prawdziwym_chromium_obraz_wejscie_konsola_siec_i_inspektor(
     finally:
         wysylka.cancel()
         await sesja.zakoncz()
+
+
+# ---- katalog gniazd wspólny dla usług z PrivateTmp -----------------------------------------------
+
+
+@pytest.fixture
+def krotki_katalog() -> Iterator[Path]:
+    import shutil
+    import tempfile
+
+    # Krótka baza: sprawdzane są długości od 61 znaków, a TMPDIR testów bywa dłuższy.
+    katalog = Path(tempfile.mkdtemp(prefix="kg-", dir="/tmp"))
+    try:
+        yield katalog
+    finally:
+        shutil.rmtree(katalog, ignore_errors=True)
+
+
+def _katalog_o_dlugosci(baza: Path, dlugosc_katalogu_gniazd: int) -> Path:
+    """Katalog tymczasowy, dla którego ``<katalog>/nexus-przegladarka`` ma zadaną długość."""
+    dopelnienie = dlugosc_katalogu_gniazd - len("/nexus-przegladarka") - len(str(baza)) - 1
+    assert dopelnienie > 0, "katalog bazowy testu jest za długi"
+    katalog = baza / ("t" * dopelnienie)
+    katalog.mkdir()
+    return katalog
+
+
+def test_katalog_gniazd_zostaje_w_tmpdir_o_dlugosci_jak_na_produkcji(
+    krotki_katalog: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Usługi API i robocza mają PrivateTmp, więc gniazdo musi leżeć we wspólnym TMPDIR.
+
+    Na produkcji ``TMPDIR=/danaco/nexus/aplikacja/produkcja/dane/tmp`` (katalog gniazd 61 znaków,
+    pełna ścieżka gniazda 99), w przedsionku 64/102 — obie mieszczą się w limicie 107 bajtów.
+    """
+    import tempfile
+
+    from nexus.tworczy import przegladarka as modul
+
+    for dlugosc in (61, 64, modul.LIMIT_SCIEZKI_GNIAZDA - 1 - modul.DLUGOSC_NAZWY_GNIAZDA):
+        tmp = _katalog_o_dlugosci(krotki_katalog, dlugosc)
+        monkeypatch.setattr(tempfile, "tempdir", str(tmp))
+        katalog = modul.katalog_sesji()
+        assert katalog == tmp / "nexus-przegladarka"
+        assert len(str(gniazdo_konta(uuid.uuid4()))) <= modul.LIMIT_SCIEZKI_GNIAZDA
+        (krotki_katalog / tmp.name).rename(krotki_katalog / f"uzyty-{dlugosc}")
+
+
+def test_katalog_gniazd_poza_limitem_sciezki_przechodzi_do_tmp(
+    krotki_katalog: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    import tempfile
+
+    from nexus.tworczy import przegladarka as modul
+
+    tmp = _katalog_o_dlugosci(krotki_katalog, modul.LIMIT_SCIEZKI_GNIAZDA - modul.DLUGOSC_NAZWY_GNIAZDA)
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp))
+    assert modul.katalog_sesji() == Path("/tmp") / f"nexus-przegladarka-{os.getuid()}"
