@@ -12,7 +12,7 @@ import { CheckIcon, ChevronIcon, SparkIcon } from "../components/icons";
 import { ArrowRightIcon } from "../shell/icons";
 import { kwota, opisPrzestrzeni, opisZakresuPracy, type CennikPubliczny, type PlanInfo } from "../platnosci/api";
 import { kaskada } from "../ruch";
-import { wierszePrzelicznika } from "./przelicznik";
+import { obietnicaPrzelicznika, wierszePrzelicznika } from "./przelicznik";
 import type { Plan } from "./tresc";
 import { wezwanieDoPlanu } from "./wezwania";
 import "./sekcje-dolne.css";
@@ -415,7 +415,7 @@ export function KalkulatorGrupy({
 }
 
 /**
- * Przelicznik: ile pracy kupuje się za plan i za przedłużenie dostępu. Miarą jest miesięczny zakres
+ * Przelicznik jako obietnica: ile więcej pracy daje wyższy plan i przedłużenie dostępu, względem
  * planu Osobistego; wszystkie liczby biorą się z cennika serwera (`landing/przelicznik.ts`), więc
  * zmiana cen albo przydziału zmienia tekst bez ręcznej poprawki. Bez cennika blok się nie pokazuje.
  */
@@ -426,11 +426,9 @@ export function PrzelicznikZakresu({ cennik, className = "" }: { cennik: CennikP
   return (
     <section aria-labelledby={tytul} className={className}>
       <h3 id={tytul} className="font-heading text-2xl leading-tight font-bold tracking-tight text-balance md:text-3xl">
-        Ile pracy dostajesz za ile złotych
+        Więcej pracy za każdą złotówkę
       </h3>
-      <p className="mt-3 max-w-prose leading-relaxed text-muted text-pretty">
-        Miarą jest miesięczny zakres pracy planu Osobistego. Każdy plan i każde przedłużenie dostępu przeliczamy na niego wprost.
-      </p>
+      <p className="mt-3 max-w-prose leading-relaxed text-muted text-pretty">{obietnicaPrzelicznika(cennik)}</p>
       <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {wiersze.map((wiersz) => (
           <div key={wiersz.klucz} className="landing-karta p-5">
