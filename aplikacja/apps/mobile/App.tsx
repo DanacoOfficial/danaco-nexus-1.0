@@ -78,7 +78,7 @@ export default function App() {
       const token = await tokens.accessToken();
       setSignedIn(token !== null);
       if (token) {
-        const api = await openMail(config.sessionUrl, () => tokens.accessToken());
+        const api = await openMail(config.sessionUrl, (force) => tokens.accessToken(force));
         setMail(api);
         setRows(await inbox(api));
       }

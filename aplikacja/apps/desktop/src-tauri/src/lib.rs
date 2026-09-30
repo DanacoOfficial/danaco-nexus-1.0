@@ -22,13 +22,21 @@ pub fn run() {
         // New-mail notifications: the webmail calls the plugin when JMAP push reports mail while
         // the window is hidden (capability `remote-webmail`).
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(move |app| {
             let home = webmail.clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::External(webmail.clone()))
                 .title("Nexus Mail")
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(720.0, 480.0)
-                .on_navigation(move |target| stays_in_window(target, &home))
+                .on_navigation(move |target| {
+                    if stays_in_window(target, &home) {
+                        return true;
+                    }
+                    // Cancelling the navigation alone would leave a dead click: hand the link over.
+                    let _ = tauri_plugin_opener::open_url(target.as_str(), None::<&str>);
+                    false
+                })
                 .build()?;
             Ok(())
         })

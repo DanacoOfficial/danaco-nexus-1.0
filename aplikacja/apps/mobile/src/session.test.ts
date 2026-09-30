@@ -43,6 +43,13 @@ describe('Session', () => {
     expect(JSON.parse(store.items.get('nexus-mail.tokens') ?? '{}')).toMatchObject({ accessToken: 'a2', refreshToken: 'r1' });
   });
 
+  it('renews a valid token on demand after the server rejected it', async () => {
+    const refresh = vi.fn().mockResolvedValue({ accessToken: 'a2', expiresAt: NOW + 600_000 });
+    const session = new Session(memoryStore(), refresh, () => NOW);
+    await session.save({ accessToken: 'a1', refreshToken: 'r1', expiresAt: NOW + 600_000 });
+    expect(await session.accessToken(true)).toBe('a2');
+  });
+
   it('stores a rotated refresh token', async () => {
     const store = memoryStore();
     const refresh = vi.fn().mockResolvedValue({ accessToken: 'a2', refreshToken: 'r2', expiresAt: NOW + 600_000 });
