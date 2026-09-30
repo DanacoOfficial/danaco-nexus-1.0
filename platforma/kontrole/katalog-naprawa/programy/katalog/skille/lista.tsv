@@ -1,0 +1,553 @@
+id	dzial	katalog	polecenia
+gitleaks	bezpieczenstwo	bezpieczenstwo/gitleaks	gitleaks
+govulncheck	bezpieczenstwo	bezpieczenstwo/govulncheck	govulncheck
+osv-scanner	bezpieczenstwo	bezpieczenstwo/osv-scanner	osv-scanner
+trivy	bezpieczenstwo	bezpieczenstwo/trivy	trivy
+postgresql	dane	uslugi/postgresql	initdb pg_amcheck pg_archivecleanup pg_checksums pg_config pg_controldata pg_ctl pg_receivewal pg_recvlogical pg_resetwal pg_rewind pg_upgrade pg_verifybackup pg_waldump postgres psql pg_dump pg_dumpall pg_restore pg_isready pg_basebackup createdb dropdb createuser dropuser vacuumdb reindexdb clusterdb pgbench vacuumlo oid2name pg_combinebackup pg_createsubscriber pg_test_fsync pg_test_timing pg_walsummary
+caddy	devops	uslugi/caddy	caddy
+pandoc	dokumenty	dokumenty/pandoc	pandoc
+typst	dokumenty	dokumenty/typst	typst
+deadcode	jezyk-go	kod/go/narzedzia/deadcode	deadcode
+dlv	jezyk-go	kod/go/narzedzia/dlv	dlv
+go	jezyk-go	kod/go/go	go gofmt
+goimports	jezyk-go	kod/go/narzedzia/goimports	goimports
+golangci-lint	jezyk-go	kod/go/golangci-lint	golangci-lint
+gopls	jezyk-go	kod/go/narzedzia/gopls	gopls
+gotestsum	jezyk-go	kod/go/narzedzia/gotestsum	gotestsum
+jdk-21	jezyk-java	kod/java/jdk-21	jar jarsigner java javac javadoc javap jcmd jdb jdeps jfr jinfo jlink jmap jpackage jps jshell jstack jstat keytool java-(jdk-21)
+ast-grep	jezyk-javascript		ast-grep comby
+basedpyright	jezyk-javascript		basedpyright
+basedpyright-langserver	jezyk-javascript		basedpyright-langserver
+claude	jezyk-javascript		claude
+depcruise	jezyk-javascript		depcruise madge
+depcruise-baseline	jezyk-javascript		depcruise-baseline
+depcruise-fmt	jezyk-javascript		depcruise-fmt
+eslint	jezyk-javascript		eslint oxlint biome
+gltf-transform	jezyk-javascript		gltf-transform
+jscpd	jezyk-javascript		jscpd
+knip	jezyk-javascript		knip
+lighthouse	jezyk-javascript		lighthouse
+node	jezyk-javascript		node
+npm	jezyk-javascript		npm
+npx	jezyk-javascript		npx
+pa11y	jezyk-javascript		pa11y
+playwright	jezyk-javascript		playwright chrome playwright-(przegladarki)
+prettier	jezyk-javascript		prettier
+remotion	jezyk-javascript	wideo/remotion	remotion
+stylelint	jezyk-javascript		stylelint
+svgo	jezyk-javascript		svgo
+tsc	jezyk-javascript		tsc
+typescript-language-server	jezyk-javascript		typescript-language-server
+vite	jezyk-javascript		vite
+vitest	jezyk-javascript		vitest
+ruff	jezyk-python	kod/python/ruff	ruff
+uvx	jezyk-python	kod/python/uv/uvx	uvx
+rust	jezyk-rust	kod/rust	cargo cargo-clippy cargo-fmt rust-analyzer rustc rustdoc rustfmt rustup cargo-nextest
+typos	jezyk-tekstu	kod/narzedzia/typos	typos
+vale	jezyk-tekstu	dokumenty/vale	vale
+ace-step	media-audio	dzwiek/muzyka/ace-step	python-muzyka-ace
+chatterbox	media-audio	dzwiek/lektor/chatterbox	python-lektor-chatterbox num2words
+python-lektor-voxcpm	media-audio		python-lektor-voxcpm
+python-lektor-xtts	media-audio		python-lektor-xtts
+python-lektor-f5	media-audio		python-lektor-f5
+lekkie	media-audio	dzwiek/lektor/lekkie	python-lektor-lekkie
+seed-vc	media-audio	dzwiek/konwersja-glosu/seed-vc	python-glos-konwersja
+python-dzwiek	media-audio	dzwiek/python-dzwiek	python-dzwiek
+fluidsynth	media-audio		fluidsynth
+sfizz	media-audio	dzwiek/instrumenty/sfizz	sfizz_render
+lilypond	media-audio		lilypond
+musescore	media-audio	dzwiek/muzyka/musescore	musescore
+csound	media-audio		csound
+lv2apply	media-audio		lv2apply carla-single jalv lv2info lv2ls
+rubberband	media-audio		rubberband rubberband-r3
+fpcalc	media-audio		fpcalc
+acestep-cpp	media-audio	dzwiek/muzyka/acestep-cpp	acestep-ace-synth acestep-ace-lm acestep-ace-server acestep-ace-understand acestep-mp3-codec acestep-neural-codec
+llama-cpp	inne	kod/llama-cpp	llama-cli llama-mtmd-cli llama-server llama-tts
+stable-audio	media-audio	dzwiek/muzyka/stable-audio	python-stable-audio
+beets	media-audio	dzwiek/beets	beet
+gs	media-grafika		gs ps2pdf
+mutool	media-grafika		mutool
+transicc	media-grafika		transicc jpgicc tificc linkicc psicc
+resvg	media-grafika	grafika/resvg	resvg
+darktable	media-grafika	grafika/darktable	darktable-cli
+rawtherapee	media-grafika	grafika/rawtherapee	rawtherapee-cli
+krita	media-grafika	grafika/krita	krita
+scribus	media-grafika	grafika/scribus	scribus
+fontforge	media-grafika	grafika/fontforge	fontforge
+hb-view	media-grafika		hb-view
+gmic	media-grafika		gmic
+enfuse	media-grafika		enfuse
+openscad	media-grafika	3d/openscad	openscad
+f3d	media-grafika		f3d
+openmvs	media-grafika	3d/openmvs	DensifyPointCloud InterfaceCOLMAP ReconstructMesh RefineMesh TextureMesh
+unisal	media-grafika	obraz/unisal	unisal-(run.py)
+colmap	media-grafika		colmap
+python-druk	media-grafika	grafika/python-druk	weasyprint python-druk
+d2	media-grafika	grafika/d2	d2
+pdfcpu	media-grafika	dokumenty/pdfcpu	pdfcpu
+freecad	media-grafika	3d/freecad	freecadcmd
+mermaid	media-grafika	grafika/mermaid	mmdc
+gltfpack	media-grafika	3d/gltfpack	gltfpack
+ocena	media-grafika	obraz/ocena	python-ocena
+python-3d	media-grafika	3d/python-3d	python-3d
+shotcut	media-wideo	wideo/shotcut	melt
+mkvtoolnix	media-wideo	wideo/mkvtoolnix	mkvmerge mkvextract mkvinfo mkvpropedit mkvtoolnix-gui
+yt-dlp	media-wideo	wideo/yt-dlp	yt-dlp
+python-wideo	media-wideo		python-wideo rife
+sd-cpp	media-wideo	obraz/sd-cpp	sd-cpp sd-cpp-serwer
+comfyui	media-wideo	obraz/comfyui	comfyui
+musetalk	media-wideo	wideo/awatary/musetalk	python-awatar-musetalk
+latentsync	media-wideo	wideo/awatary/latentsync	python-awatar-latentsync
+python-awatar-fasterlp	media-wideo		python-awatar-fasterlp
+c2patool	media-wideo	grafika/c2patool	c2patool
+auto-editor	media-wideo	wideo/auto-editor	auto-editor
+hyperframes	media-wideo	wideo/hyperframes	hyperframes
+facefusion	media-wideo	wideo/awatary/facefusion	python-awatar-facefusion
+ffmpeg-9	media-wideo	wideo/ffmpeg-9	ffmpeg ffprobe
+gyroflow	media-wideo	wideo/gyroflow	gyroflow
+sam3	media-wideo	wideo/sam3	sam3
+blender	multimedia	3d/blender	blender
+deepfilternet	multimedia	dzwiek/deepfilternet	deep-filter
+piper	multimedia	dzwiek/lektor/piper	piper
+realesrgan	multimedia	obraz/realesrgan	realesrgan-ncnn-vulkan realesrgan
+narzedzia	testy	kod/python	py.test coverage3 coverage-3.13 python3.13 pytest coverage python3 python
+danaco-kosz-fuse	narzedzia-danaco	bin/danaco-kosz-fuse	danaco-kosz-fuse
+twarze	narzedzia-danaco	obraz/twarze	danaco-twarze
+danaco-web-katalog	narzedzia-danaco		danaco-web-katalog
+python-dokumenty	tresci	dokumenty/python-dokumenty	docling-serialize docling-tools docling-view doclang docling
+dane	narzedzia-danaco	kod/python/srodowiska/dane	fonttools pyftsubset
+gimp	narzedzia-danaco		gimp
+inkscape	narzedzia-danaco		inkscape
+languagetool	narzedzia-danaco	uslugi/languagetool	languagetool languagetool-server
+lefthook	narzedzia-danaco	kod/narzedzia/lefthook	lefthook
+lnav	narzedzia-danaco	kod/narzedzia/lnav	lnav
+manim	grafika	wideo/manim	manimce
+oxipng	narzedzia-danaco	grafika/oxipng	oxipng
+playwright-mcp	narzedzia-danaco		playwright-mcp
+pnpm	narzedzia-danaco		pnpm
+pnpx	devops	kod/node	pnpx
+python-animacja	kod	kod/python	python (animacja)
+python-dane	narzedzia-danaco		python-dane
+python-mowa	dane	dzwiek/mowa	ct2-marian-converter ct2-opennmt-py-converter ct2-opus-mt-converter ct2-transformers-converter pyav
+python-narzedzia	narzedzia-danaco		python (narzedzia)
+python-obrazy	dane	obraz/python-obrazy	accelerate-config accelerate-estimate-memory accelerate-launch accelerate-merge-weights
+rembg	grafika	obraz/rembg	pymatting python (rembg)
+python-wiedza	dane	kod/python	isympy httpx transformers
+rm	narzedzia-danaco	bin/rm	rm
+semgrep	bezpieczenstwo	bezpieczenstwo/semgrep	pysemgrep
+soffice	narzedzia-danaco		soffice
+tika	narzedzia-danaco	uslugi/tika	tika tika-app
+unlighthouse-ci	narzedzia-danaco		unlighthouse-ci
+uv	narzedzia-danaco	kod/python/uv/uv	uv
+watchexec	narzedzia-danaco	kod/narzedzia/watchexec	watchexec
+difft	narzedzia-ogolne	kod/narzedzia/difft	difft
+fd	narzedzia-ogolne	kod/narzedzia/fd	fd
+gh	narzedzia-ogolne	kod/narzedzia/gh	gh
+gifski	narzedzia-ogolne	grafika/gifski	gifski
+git-lfs	narzedzia-ogolne	kod/narzedzia/git-lfs	git-lfs
+hunspell	narzedzia-ogolne		hunspell
+hyperfine	narzedzia-ogolne	kod/narzedzia/hyperfine	hyperfine
+jq	narzedzia-ogolne		jq
+k6	narzedzia-ogolne	kod/narzedzia/k6	k6 autocannon
+lychee	narzedzia-ogolne	web/lychee	lychee
+openapi-generator	narzedzia-ogolne		openapi-generator
+rg	narzedzia-ogolne	kod/narzedzia/rg	rg
+scc	narzedzia-ogolne	kod/narzedzia/scc	scc
+sd	narzedzia-ogolne	kod/narzedzia/sd	sd
+sqlite3	narzedzia-ogolne	kod/narzedzia/sqlite3	sqlite3
+tectonic	narzedzia-ogolne	dokumenty/tectonic	tectonic
+vnu	narzedzia-ogolne	web/vnu	vnu
+yq	narzedzia-ogolne	kod/narzedzia/yq	yq
+tesseract	narzedzia-ogolne		tesseract
+pdftotext	narzedzia-ogolne		pdftotext
+qpdf	narzedzia-ogolne		qpdf
+exiftool	narzedzia-ogolne		exiftool
+7z	narzedzia-ogolne		7z
+magick	narzedzia-ogolne		magick
+vips	narzedzia-ogolne		vips
+pngquant	narzedzia-ogolne		pngquant
+cwebp	narzedzia-ogolne		cwebp
+avifenc	narzedzia-ogolne		avifenc
+jpegoptim	narzedzia-ogolne		jpegoptim
+optipng	narzedzia-ogolne		optipng
+potrace	narzedzia-ogolne		potrace
+rsvg-convert	narzedzia-ogolne		rsvg-convert
+dot	narzedzia-ogolne		dot
+qrencode	narzedzia-ogolne		qrencode
+sox	narzedzia-ogolne		sox
+espeak-ng	narzedzia-ogolne		espeak-ng phonemize
+openssl	narzedzia-ogolne		openssl
+gpg	narzedzia-ogolne		gpg
+shellcheck	powloka	kod/narzedzia/shellcheck	shellcheck
+shfmt	powloka	kod/narzedzia/shfmt	shfmt
+whisperx	srodowisko-audio	dzwiek/whisperx	whisperx
+jsonschema	srodowisko-semgrep	bezpieczenstwo/semgrep	jsonschema
+wiedza	dane	kod/python	hf
+qdrant	uzupelnienie	uslugi/qdrant	qdrant
+valkey	uzupelnienie	uslugi/valkey	valkey-server valkey-cli
+frankenphp	uzupelnienie	uslugi/frankenphp	frankenphp
+sdk	kod	kod/android	adb fastboot
+git-filter-repo	uzupelnienie	kod/narzedzia/git-filter-repo	git-filter-repo
+chrome-for-testing	uzupelnienie		chrome-for-testing
+tesseract-dane	uzupelnienie		tesseract-dane
+python-3.12-/-3.13	uzupelnienie		python-3.12-/-3.13
+kosz-fuse	uzupelnienie	danaco/kosz-fuse	kosz-fuse-(zrodlo)
+bun	web-aplikacje	kod/bun	bun bunx
+flutter	web-aplikacje	kod/flutter	flutter dart
+godot	web-aplikacje	web/godot	godot
+drawio	web-aplikacje	grafika/drawio	drawio
+electron	web-aplikacje	web/electron	electron
+tauri	web-aplikacje		tauri
+kompresja-obrazow	dodatki-grafika-2	grafika/libjxl	cjxl cjpegli rimage benchmark_xl djpegli djxl jxlinfo
+jakosc-obrazu-metryki	dodatki-grafika-2	grafika/libjxl	butteraugli ssimulacra2 ocena-estetyki
+narzedzia-koloru-i-tekstur	dodatki-grafika-p2	grafika/okolors	deepbump okolors pastel lutgen python-kolor
+ikony-qr-web	dodatki-grafika-p2	grafika/thorvg	favicons segno tvg-svg2png tvg-lottie2gif
+narzedzia-tekstu-pl	dodatki-grafika	dokumenty/cspell-pl	cspell typograf fog-pl python-tekst-pl cspell-esm slugify
+unoserver	dodatki-grafika-p2	dokumenty/unoserver	unoconvert unoserver
+wektoryzacja	dodatki-grafika-p2	grafika/autotrace	autotrace recraft vectorizer-ai
+pdfimpose	dodatki-grafika-p2	grafika/pdfimpose	pdfimpose
+pagedjs-cli	dodatki-grafika	web/playwright	pagedjs-cli
+tokeny-projektowe	dodatki-grafika	web/dembrandt	dembrandt dembrandt-mcp python-brand-yml
+seo-tresc	dodatki-grafika-2	web/seo	advertools trafilatura osadzenia-pl
+remotion-szablon	dodatki-grafika	wideo/remotion	remotion-szablon
+typst-offline	dodatki-grafika-p2	dokumenty/typst-pakiety	typst-offline
+narzedzia-krojow	dodatki-grafika-2	grafika/fontparts	fontparts fontra fontra-workflow fontspector gftools
+grafika-js	dodatki-grafika	grafika/mermaid	grafika-js
+axe	dodatki-grafika-2	kod/node	axe
+python-dawdreamer	dodatki-grafika	dzwiek/dawdreamer	python-dawdreamer surge-xt
+wideo-proceduralne	dodatki-grafika-2	wideo/ffmpeg	glebia depthflow scena-wideo
+glslviewer	dodatki-grafika	grafika/glslviewer	glslViewer eglinfo
+iopaint	dodatki-grafika-2	modele/obraz	iopaint
+szukaj-zdjec	dodatki-grafika-2	kod/python	szukaj-zdjec
+bielik	dodatki-grafika	modele/tekst	bielik
+python-mitsuba	dodatki-grafika-p2	3d/mitsuba	python-mitsuba
+blenderproc	dodatki-grafika	3d/blenderproc	blenderproc mockup
+shadcn	dodatki-grafika-2	kod/node	shadcn
+storybook	dodatki-grafika-2	kod/node	storybook
+blender-produkt	dodatki-grafika-p2	3d/blender-dodatki	blender-produkt
+airwindows	dodatki-grafika-2	dzwiek/python-dzwiek	airwindows ffmpeg-normalize
+zint	grafika	system/dodatki-grafika-p2	zint
+mat2	bezpieczenstwo	system/dodatki-grafika-p2	mat2
+didder	grafika	grafika/didder	didder
+kompresja-i-formaty-obrazow-publikacja	grafika	system/dodatki-grafika-p2	gifsicle heif-dec caesiumclt ect
+regresja-wizualna-obrazow	testy	web/odiff	odiff reg-cli dssim
+klienci-api-obrazu-generatywnego	grafika	obraz/bfl	bfl gemini-obraz ideogram photoroom
+zasoby-frontend-svg-ikony-czcionki	web	grafika/svgr	svgr pwa-asset-generator glyphhanger
+wyszukiwanie-zasobow-cc0-i-stock	grafika	grafika/muzea-cc0	muzea-cc0 freesound pixabay
+biblioteki-dodatki-web	grafika	kod/node	anim-klatki lottie-pakuj tone-render excalidraw-eksport
+narzedzia-tekstu-polskiego	tresci	kod/node	dziel-wyrazy tezaurus
+prezentacje-z-markdown	tresci	kod/node	marp slidev
+kontrola-jakosci-stron-web	testy	kod/node	html-validate apca-kontrast
+lottie-narzedzia	grafika	wideo/python-lottie	lottie-convert python-lottie
+verapdf	tresci	kod/java	verapdf
+collink	grafika	system/dodatki-grafika-p2	collink
+gsc	seo	web/searchconsole	gsc
+penpot-mcp	web	web/penpot-mcp	penpot-mcp
+shot-scraper	web	web/playwright	shot-scraper
+starlight-nowy	web	web/starlight	starlight-nowy
+frei0r	grafika	system/dodatki-grafika-p2	frei0r (efekty)
+comfyui-wezly-p2	grafika	obraz/comfyui	comfyui (wezly P2)
+harper-cli	tresci	dokumenty/harper	harper-cli
+fontc	grafika	grafika/fontc	fontc
+quarto	tresci	dokumenty/quarto	quarto
+lhci	testy	kod/node	lhci
+glaxnimate	grafika	wideo/glaxnimate	glaxnimate
+designlang	web	kod/node	designlang
+vivliostyle	tresci	kod/node	vivliostyle
+photopea	grafika	web/biblioteki-dodatki	photopea
+ab-av1	grafika	wideo/ffmpeg-9	ab-av1
+darktable-mcp	grafika	grafika/darktable-mcp	darktable-mcp
+klienci-api-wideo-i-dzwieku	grafika	dzwiek/elevenlabs+obraz/fal+wideo/wideo-api	elevenlabs fal wideo-api
+kompresja-obrazu-maksymalna	grafika	grafika/mozjpeg	mozjpeg-cjpeg zopflipng
+narzedzia-krojow-pisma	grafika	grafika/kroje-python	diffenator2 nanoemoji pyftfeatfreeze rozpoznaj-kroj birdfont-export ttfautohint
+generatory-i-kontrola-ikon-svg	grafika	kod/node	capacitor-assets fantasticon oslllo-svg-fixer svg-sprite svglint
+narzedzia-systemu-projektowego-web	web	web/prototypy-ui	histoire kroj-zastepczy ladle mitosis motyw-shadcn
+dodatki-graficzne-systemowe	grafika	system/dodatki-grafika-p3	exiv2 hugin_executor pencil2d synfig
+analiza-tresci-i-stron-www	testy	kod/node	achecker linkinator yake
+generatory-grafiki-web-marketingowej	grafika	web/open-screenshot-generator	gltf-waliduj model-viewer-kadr qr-marka open-screenshot-generator
+modele-obrazu-specjalistyczne	grafika	modele/obraz	moondream koloryzuj
+narzedzia-jezykowe-pl	tresci	system/dodatki-grafika-p3	pllum aspell
+serwery-obrazow-i-ikon	web	serwery/imgproxy	imgproxy iconify-api
+duckdb	dane	kod/duckdb	duckdb
+pa11y-ci-uzupelnienie	testy	kod/node	pa11y-ci
+appimage-budowanie	kod	kod/appimage	appimagetool linuxdeploy
+radicale	devops	serwery/radicale	radicale radicale-haslo
+processing-java	grafika	grafika/processing	processing-java
+wideo-metryki-i-pakowanie	grafika	wideo/ffmpeg-quality-metrics	ffmpeg-quality-metrics MP4Box gpac qt-faststart
+sitespeed.io	testy	web/axe-core	sitespeed.io
+biblioteki-npm-do-osadzenia	grafika	web/biblioteki-generatywne	hydra-synth p5.grain strudel grapesjs
+api-publiczne-pl	dane	dokumenty/api-pl	biala-lista-vat gus-regon nbp-kursy python-api-pl
+serwery-mcp-tworcze	grafika	grafika/inkscape-mcp	inkscape-mcp excalidraw-mcp krita-mcp comfyui-mcp figma-mcp excalidraw-canvas krita-mcp-krita
+klienci-zewnetrznych-api-obrazu	grafika	grafika/colormind	claid colormind europeana firefly magnific openai-obraz replicate
+ksef	dane	dokumenty/api-pl	ksef ksef-narzedzia
+platnosci-pl-biblioteki	web	zasoby/web-biblioteki	platnosci-pl (npm) platnosci-pl (php)
+codeql	bezpieczenstwo	bezpieczenstwo/codeql	codeql
+dss-webapp	tresci	dokumenty/eu-dss	dss-webapp
+xmllint	tresci	system/dodatki-web-kod-a	xmllint
+ansible	devops	web/playwright.	ansible ansible-config ansible-doc ansible-galaxy ansible-inventory ansible-playbook ansible-vault
+ebooki	tresci	kod/java	epubcheck ebook-convert ebook-meta
+zoekt	kod	kod/zoekt	zoekt zoekt-git-index zoekt-index zoekt-webserver zoekt-archive-index zoekt-merge-index
+tree-sitter	kod	system/dodatki-web-kod-a	tree-sitter
+clang	kod	system/dodatki-web-kod-a	clang llvm-cov afl-fuzz
+python-tlumacz	tresci	modele/dokumenty	argos-translate argospm python-tlumacz
+python-notatniki	dane	kod/python-notatniki	jupyter papermill python-notatniki
+python-kod	kod	kod/python-kod	py-spy python-kod
+dane-przestrzenne	dane	system/dodatki-web-kod-a	gdalwarp ogr2ogr python-geo
+dokumenty-markdown-i-podpis	tresci	dokumenty/python-dokumenty-2	markitdown pyhanko python-dokumenty-2 marko
+cargo-narzedzia-jakosci	bezpieczenstwo	kod/rust	cargo-audit cargo-binstall cargo-fuzz cargo-llvm-cov
+debugery-natywne	kod	system/dodatki-web-kod-a	gdb gdbserver lldb
+sledzenie-i-profilowanie	kod	system/dodatki-web-kod-a	perf flamegraph strace ltrace valgrind cargo-flamegraph
+clang-narzedzia	kod	system/dodatki-web-kod-a	bear clang-format clang-tidy clangd scan-build cppcheck
+webkit2gtk-dev	kod	system/dodatki-web-kod-a	webkit2gtk-dev
+zbarimg	tresci	system/dodatki-web-kod-a	zbarimg
+ocrmypdf	tresci	system/dodatki-web-kod-a	ocrmypdf
+meilisearch	web	serwery/meilisearch	meilisearch
+pocketbase	web	serwery/pocketbase	pocketbase
+poczta-narzedzia	tresci	serwery/mailpit	mailpit himalaya python-komunikacja
+mariadb	dane	system/dodatki-web-kod-a	mariadb
+postgresql-rozszerzenia	dane	serwery/pgvector	pgvector postgis
+meshcentral	devops	serwery/meshcentral	meshcentral
+transfer-plikow	devops	kod/rclone	rclone lftp aria2c
+stripe	web	web/stripe-cli	stripe
+tailscale-headscale	devops	serwery/headscale	headscale tailscale tailscaled
+mise	kod	kod/mise	mise
+php-narzedzia	web	dodatki-web-kod-a	php composer phpstan
+narzedzia-java-android	kod	kod/java	mvn gradle bundletool scrcpy
+pakowanie-wydan	devops	kod/nfpm	nfpm rpm osslsigncode
+python-przegladarka	web	web/playwright.	crwl python-przegladarka scrapy
+strapi-wzorzec	web	web/strapi	strapi-wzorzec
+directus-wzorzec	web	web/directus	directus-wzorzec
+wordpress-woocommerce	web	web/wp-cli	wp woocommerce-wzorzec
+payload-wzorzec	web	web/payload	payload-wzorzec
+medusa-wzorzec	web	web/medusa	medusa-wzorzec
+pdftk	tresci	system/dodatki-web-kod-p2a	pdftk
+shell-potoki-rownolegle	devops	system/dodatki-web-kod-p2a	parallel pv
+narzedzia-c-cpp	kod	system/dodatki-web-kod-p2a	doxygen ccache mold
+windows-krzyzowo-z-linuksa	devops	system/dodatki-web-kod-p2a	x86_64-w64-mingw32-gcc wine makensis wixl
+odzysk-i-porzadkowanie-danych	dane	system/dodatki-web-kod-p2a	czkawka_cli readpst
+kalendarz-i-kontakty-caldav	inne	system/dodatki-web-kod-p2a	khal khard vdirsyncer
+bezpieczenstwo-poczty-i-biura	bezpieczenstwo	bezpieczenstwo/oletools	checkdmarc oleid olevba mraptor msodde oleobj rtfobj
+sops-age	bezpieczenstwo	bezpieczenstwo/sops	sops age
+bandit	bezpieczenstwo	bezpieczenstwo/bandit	bandit
+pprof	kod	kod/go	pprof
+cargo-audyt-zaleznosci	bezpieczenstwo	kod/rust	cargo-machete cargo-deny
+cargo-pakowanie	devops	kod/rust	cargo-packager cargo-deb
+cargo-kompilacja-krzyzowa	kod	kod/rust	cargo-xwin cargo-zigbuild
+go-jakosc-i-wydania	kod	kod/go	nilaway goreleaser
+zig	kod	kod/zig	zig
+qsv	dane	kod/qsv	qsv
+quicktype	kod	kod/node	quicktype
+saxon	dane	kod/java	saxon saxon-query xmlstarlet
+datasette	dane	kod/datasette	datasette sqlite-utils
+buf	kod	kod/buf	buf
+opengrep	bezpieczenstwo	bezpieczenstwo/opengrep	opengrep
+kotlinc	kod	kod/java	kotlinc kotlin
+pyinstaller	kod	kod/python-aplikacje	pyinstaller python-aplikacje
+python-formaty	tresci	system/dodatki-web-kod-p2a	python-formaty
+ace	tresci	system/dodatki-web-kod-p2a	ace
+marimo	dane	system/dodatki-web-kod-p2a	marimo
+dotnet-sdk	kod	system/dodatki-web-kod-p2a	dotnet
+api-pl	inne	system/dodatki-web-kod-p2a	api-pl
+infer	kod	system/dodatki-web-kod-p2a	infer
+analiza-statyczna-java-kotlin	bezpieczenstwo	system/dodatki-web-kod-p2a	spotbugs findsecbugs pmd
+joern	bezpieczenstwo	system/dodatki-web-kod-p2a	joern joern-scan joern-parse
+profilowanie-aplikacji	kod	system/dodatki-web-kod-p2a	samply heaptrack asprof memray
+geoprzestrzenne-dane-i-kafelki	dane	kod/planetiler	planetiler pmtiles osmium tippecanoe qgis_process
+aplikacje-desktop-wails-dioxus-avalonia	kod	system/dodatki-web-kod-p2a	wails dx avalonia-nowy
+raporty-danych-statyczne	dane	system/dodatki-web-kod-p2a	evidence-nowy observable
+audiowaveform	grafika	dzwiek/audiowaveform	audiowaveform
+mergiraf	kod	kod/mergiraf	mergiraf
+bubblewrap	web	web/bubblewrap-cli	bubblewrap
+actionlint	devops	kod/narzedzia	actionlint
+repomix	kod	kod/node	repomix
+spectral	web	kod/node	spectral
+pwsh	devops	kod/powershell	pwsh
+wp-playground	web	kod/node	wp-playground wp-playground-cli
+web-ext	web	kod/node	web-ext
+detekt	kod	kod/detekt	detekt
+syncthing	devops	system/dodatki-web-kod-p2b	syncthing
+testssl-sh	bezpieczenstwo	system/dodatki-web-kod-p2b	testssl.sh
+scip-indeksowanie-kodu	kod	kod/scip	scip-go scip-java scip-python scip-typescript scip scip-clang
+serwery-jezyka-lsp	kod	kod/java	jdtls bash-language-server yaml-language-server
+automatyczna-refaktoryzacja-kodu	kod	kod/java	openrewrite jscodeshift
+zap	bezpieczenstwo	bezpieczenstwo/zap	zap
+mitmproxy	kod	kod/mitmproxy	mitmdump mitmproxy mitmweb
+php-narzedzia-jakosci	kod	kod/phpactor	phpactor php-cs-fixer psalm
+pokrycie-testami-c-cpp	testy	testy/pokrycie-c-cpp	gcovr lcov
+testy-mutacyjne-i-wlasciwosciowe	testy	testy/testy-mutacyjne	cargo-mutants stryker fast-check hypothesis
+tlumaczenia-i-i18n	tresci	tresci/tlumaczenia-i18n	i18next-cli translate-toolkit pybabel
+druk-i-skanowanie-sieciowa	inne	system/druk-i-skanowanie	airscan-discover ipptool lp scanimage
+hurl	testy	web/hurl	hurl hurlfmt
+node24-i-ghost	web	kod/node24	node24 npm24 npx24 ghost
+laravel	web	scalony z frankenphp	laravel
+hugo	web	web/hugo	hugo
+python-web	web	web/python-web	python-web django-admin wagtail celery gunicorn granian extruct flask
+python-jakosc	kod	kod/python-jakosc	diff-cover lint-imports lizard mutmut pydeps python-jakosc schemathesis sqlfluff vulture
+administracja-baz-danych	dane	kod/dbmate	dbmate usql pgbadger
+listmonk	web	web/listmonk	listmonk
+pulpit-zdalny-x11	devops	system/dodatki-web-kod-p2b	websockify wmctrl x11vnc xdotool xfreerdp3
+automatyzacja-przegladarki-i-pulpitu	web	web/chrome	browser-use python-automatyzacja single-file vncdo geckodriver
+odoo	web	web/odoo	odoo
+keepassxc-cli	bezpieczenstwo	system/dodatki-web-kod-p3a	keepassxc-cli
+bpftrace	devops	system/dodatki-web-kod-p3a	bpftrace
+poczta-tekstowa	devops	system/dodatki-web-kod-p3a	mbsync msmtp notmuch
+webassembly	kod	kod/wasmtime	wasmtime emcc wasm-opt wasm-objdump
+qmake6	kod	system/dodatki-web-kod-p3a	qmake6
+rcodesign	kod	kod/rcodesign	rcodesign
+jakosc-i-bezpieczenstwo-repozytorium	kod	kod/java	zizmor checkstyle ktlint code-maat git-sizer include-what-you-use squawk
+pakowanie-aplikacji	kod	kod/briefcase	briefcase flatpak-builder
+ruby	kod	web/ruby	ruby gem bundle irb rake
+symfony	web	web/symfony-cli	symfony
+python-biuro	tresci	dokumenty/python-biuro	python-biuro camelot docxcompose extract_msg
+mlr	dane	system/dodatki-web-kod-p3a	mlr
+metabase	dane	kod/java	metabase
+grafana	dane	serwery/grafana	grafana
+python-analiza	dane	kod/python-analiza	python-analiza streamlit
+narzedzia-dokumentow-dodatkowe	tresci	dokumenty/diff-pdf	diff-pdf pandoc-crossref trocr
+tlumaczenie-maszynowe	tresci	dokumenty/madlad	madlad translateLocally
+kraken	tresci	dokumenty/kraken	kraken ketos
+hledger	dane	system/dodatki-web-kod-p3a	hledger
+narzedzia-plikow-uzupelniajace	dane	system/dodatki-web-kod-p3a	b3sum unar
+rscript	dane	system/dodatki-web-kod-p3a	Rscript
+protobuf-grpc	kod	kod/protoc	protoc grpcurl
+generatory-kodu	kod	kod/kiota	kiota sqlc flutter_rust_bridge_codegen
+geografia-osm	dane	kod/java	graphhopper photon
+profilery-wydajnosci	kod	kod/node	0x scalene
+python-jakosc-kodu	kod	kod/pyrefly	pyrefly deptry
+carbone-render	tresci	kod/node	carbone-render
+nuitka	kod	kod/nuitka	nuitka
+dekompilacja-android	kod	kod/java	apktool jadx
+ghidra-headless	kod	kod/java	ghidra-headless
+przeszukiwanie-kodu-zrodlowego	kod	kod/java	opengrok-indexer global
+dotnet	kod	kod/dotnet-maui	dotnet-maui csharp-ls netcoredbg
+zls	kod	kod/zls	zls
+narzedzia-go-dodatkowe	kod	kod/go	fyne go-callvis oapi-codegen
+testy-fuzzingowe	testy	kod/honggfuzz	honggfuzz jazzer radamsa hfuzz-gcc hfuzz-g++ hfuzz-clang hfuzz-clang++
+testy-mutacyjne-i-pokrycie	testy	kod/go	go-mutesting infection pitest kcov
+regresja-wizualna	testy	kod/node	backstop reg-cli
+zgodnosc-licencyjna-kodu	kod	kod/reuse	reuse scancode
+struktura-rust-i-toml	kod	kod/rust	cargo-modules taplo
+postgresql-narzedzia-cli	dane	system/dodatki-web-kod-p3b	pgcli pg_prove
+automatyzacja-zadan-repo	devops	kod/git-cliff	git-cliff just
+narzedzia-web-pomocnicze	web	web/pwabuilder	pwabuilder chrome-webstore-upload decap-server prism puppeteer-node
+serwery-jezykowe-dodatkowe	kod	kod/kotlin-lsp	kotlin-lsp lua-language-server marksman tailwindcss-language-server css-language-server
+elixir	kod	system/dodatki-web-kod-p3b	elixir mix credo expert
+swift	kod	system/dodatki-web-kod-p3b	swift
+aubio	grafika	system/dodatki-web-kod-p3b	aubio
+idevice_id	inne	system/dodatki-web-kod-p3b	idevice_id
+rector	kod	kod/rector	rector
+nuclei	bezpieczenstwo	web/nuclei	nuclei
+bazelisk	devops	kod/java	bazelisk bazel
+polaczenia-i-przesyl-danych	devops	kod/croc	croc autossh imapsync
+wdio	testy	web/webdriverio	wdio
+appium	testy	kod/appium	appium
+wdrozenia-jamstack-dns	devops	kod/node	netlify vercel wrangler dnscontrol ntl vc wrangler2 cf-wrangler
+uslugi-zaplecza-na-zadanie	devops	serwery/jaeger	jaeger nats-server rabbitmq-server postgrest typesense-server php-fpm8.5
+aplikacje-referencyjne	web	web/bagisto	bagisto easyappointments invoiceshelf krayin openproject-run glitchtip-manage
+zola	web	web/zola	zola
+vikunja	web	web/vikunja	vikunja
+jdk-narzedzia-diagnostyczne	jezyk-java	kod/java	jdeprscan jhsdb jimage jmod jstatd rmiregistry serialver
+leantime	web	web/leantime	leantime
+style-dictionary	grafika	grafika/mermaid	style-dictionary
+rvm	grafika	wideo/rvm	rvm (inference.py)
+shaka-packager	grafika	wideo/shaka-packager	shaka-packager shaka-mpd-generator
+stock-szukaj	tresci	zasoby/stock-api	stock-szukaj ia
+rails	web	web/rails	rails
+ruby-narzedzia-jezyka	jezyk-ruby	web/ruby	rubocop ruby-lsp
+shopware	web	web/shopware	shopware
+suitecrm	web	web/suitecrm	suitecrm
+matomo	web	web/matomo	matomo
+narzedzia-tekst-strumienie	narzedzia-ogolne	system/narzedzia-ogolne	base64 cat comm csplit cut diff expand head join nl numfmt printf rev seq shuf sort split tac tail tee tr unexpand uniq wc xargs
+narzedzia-pliki-katalogi	narzedzia-ogolne	system/narzedzia-ogolne	basename chmod cp dirname du df install ln ls md5sum mkdir mktemp mv readlink realpath sha256sum stat touch truncate
+narzedzia-system-procesy	narzedzia-ogolne	system/narzedzia-ogolne	date free hostname id kill lsblk lsof ps sleep sync top uname uptime which
+narzedzia-archiwa-siec	narzedzia-ogolne	system/narzedzia-ogolne	dig gunzip gzip mtr ss unzip wget
+sg	kod	kod/node	sg
+clippy-driver	kod	kod/rust	clippy-driver
+rust-gdb	kod	kod/rust	rust-gdb
+rust-lldb	kod	kod/rust	rust-lldb
+ffmpeg9	grafika	wideo/ffmpeg-9	ffmpeg9
+ffprobe9	grafika	wideo/ffmpeg-9	ffprobe9
+blender-launcher	grafika	3d/blender	blender-launcher
+pyright	kod	kod/node	pyright
+accelerate	dane	obraz/python-obrazy	accelerate
+diffusers-cli	grafika	obraz/python-obrazy	diffusers-cli
+libreoffice	inne	system/narzedzia-danaco	libreoffice
+dependency-cruise	kod	kod/node	dependency-cruise
+dependency-cruiser	kod	kod/node	dependency-cruiser
+pandoc-lua	inne	dokumenty/pandoc	pandoc-lua
+tsserver	kod	kod/narzedzia	tsserver
+ttx	web	kod/python	ttx
+pyright-langserver	kod	kod/node	pyright-langserver
+pn	devops	kod/node	pn
+pnx	devops	kod/node	pnx
+knip-bun	kod	kod/node	knip-bun
+chrome-debug	web	kod/node	chrome-debug
+smokehouse	testy	kod/node	smokehouse
+piper_phonemize	inne	dzwiek/lektor	piper_phonemize
+depcruise-wrap-stream-in-html	kod	kod/node	depcruise-wrap-stream-in-html
+blender-thumbnailer	grafika	3d/blender	blender-thumbnailer
+blender-system-info.sh	grafika	3d/blender	blender-system-info.sh
+remotionb	inne	kod/node	remotionb
+unlighthouse	web	kod/node	unlighthouse
+python-twarze	kod	kod/python	python (twarze)
+napisy-srt	inne	wideo/manim	srt-deduplicate srt-fixed-timeshift srt-linear-timeshift srt-lines-matching srt-mux srt-normalise srt-play srt-process srt
+dokumenty-narzedzia	tresci	dokumenty/python-dokumenty	filetype latex2mathml latex2text pypdfium2 tifffile
+python-rozszerzenia-natywne	kod	kod/python	f2py numpy-config mypyc cffi-gen-src
+python-typowanie-formatowanie	kod	kod/python	dmypy stubgen stubtest yapf mypy
+dane-narzedzia-python	dane	bezpieczenstwo/semgrep	glom cbor2 normalizer idna pwiz pwmigrate
+narzedzia-skryptowe-python	inne	kod/python	tqdm dotenv watchmedo typer markdown-it pygmentize
+uslugi-python-w-piaskownicy	web	bezpieczenstwo/semgrep	uvicorn gradio mcp tiny-agents opentelemetry-bootstrap opentelemetry-instrument
+torch-onnx-uruchamianie	dane	kod/python	torchrun torchfrtrace onnxruntime_test
+vsk	dodatki-grafika-p2	grafika/vsketch	vsk vpype-vsketch
+natronrenderer	dodatki-grafika-p2	wideo/natron	NatronRenderer
+pycaps	dodatki-grafika-p2	wideo/pycaps	pycaps
+transparent-background	dodatki-grafika-p2	obraz/transparent-background	transparent-background
+pbrt	dodatki-grafika-p3	3d/pbrt-v4	pbrt pbrt-imgtool
+python-bpy	dodatki-grafika-p3	3d/bpy	python-bpy
+florence2	dodatki-grafika-p2	obraz/florence2	florence2
+slowa-kluczowe	dodatki-grafika-p2	dokumenty/nlp-pl	slowa-kluczowe
+python-nlp-pl	dodatki-grafika-p2	dokumenty/nlp-pl	python-nlp-pl spacy weasel segments
+bielik-minitron	dodatki-grafika-p2	dokumenty/bielik	bielik-minitron
+paddleocr	dodatki-web-kod-p2a	dokumenty/paddleocr	paddleocr python-paddleocr rapidocr
+easyocr	srodowisko-dokumenty	dokumenty/python-dokumenty	easyocr
+moss-tts	media-audio	dzwiek/lektor/moss	moss-tts (python -m)
+hf	srodowisko-wiedza	kod/python	hf
+maestro	dodatki-web-kod-p2a	web/maestro	maestro
+tauri-driver	dodatki-web-kod-p2a	web/tauri-driver	tauri-driver
+android-emulator	dodatki-web-kod-p2a	kod/android-emulator	android-emulator
+android-sdk	uzupelnienie	kod/android	android-sdk
+fastlane	dodatki-web-kod-p2a	kod/fastlane	fastlane
+sonarqube	dodatki-web-kod-p2a	serwery/sonarqube	sonarqube sonar-scanner
+bench	dodatki-web-kod-p2b	web/frappe-crm	bench
+twenty-wzorzec	dodatki-web-kod-a	web/twenty	twenty-wzorzec
+faker	srodowisko-dokumenty	dokumenty/python-dokumenty	faker
+ninja	srodowisko-dokumenty	kod/ninja	ninja
+danaco-ikona	narzedzia-danaco	danaco/ikona	danaco-ikona
+danaco-zasoby	web-aplikacje	danaco/narzedzia	danaco-zasoby
+ocr-vlm	srodowisko-dokumenty	dokumenty	ocr-vlm
+zasoby-stron-www	grafika	zasoby/wzory	tlo-svg awatar bloki-ui email-szablon
+csvw	dane		csvw2datasette csvw2json csvw2markdown csvw2sqlite csvwdescribe csvwvalidate csv2rdf
+rdflib	dane		rdfpipe sparqlquery rdf2dot rdfs2dot
+dane-tabelaryczne	dane		frictionless petl tabulate chardetect
+rabbitmq	devops		rabbitmqctl rabbitmq-diagnostics rabbitmq-plugins rabbitmq-queues rabbitmq-streams rabbitmq-upgrade
+deno	kod		deno
+serena	kod		serena serena-agent serena-hooks
+jest	testy		jest
+pyside6	kod		pyside6-rcc pyside6-uic
+kokoro	media-audio		kokoro
+plantuml	media-grafika		plantuml
+carla	media-audio		carla
+rdfgraphisomorphism	dane		rdfgraphisomorphism
+audiocpp-model-perf	media-audio		audiocpp-model_perf
+kodeki-dzwieku	media-audio		lame oggenc opusenc opusdec flac metaflac
+demucs	media-audio	dzwiek/whisperx	demucs
+lmms	media-audio	dzwiek/lmms	lmms
+audiocpp	media-audio	dzwiek/audio-cpp	audiocpp-audiocpp_cli audiocpp-audiocpp_server audiocpp-audiocpp_gguf
+faust	media-audio		faust
+scsynth	media-audio		scsynth
+zynaddsubfx	media-audio		zynaddsubfx
+oiiotool	media-grafika		oiiotool maketx ociocheck
+sharp	media-grafika	kod/node	sharp
+verthor	media-wideo		verthor
+svt-av1	media-wideo		SvtAv1EncApp
+terrazzo	grafika	grafika/mermaid	terrazzo
