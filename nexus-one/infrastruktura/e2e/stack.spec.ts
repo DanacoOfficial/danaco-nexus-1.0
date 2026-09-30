@@ -25,6 +25,22 @@ test('one account: sign up, Cloud upload, assistant answer', async ({ page }) =>
   await expect(row).toBeVisible();
   await expect(row.getByText('Scanning')).toHaveCount(0, { timeout: 90_000 });
 
+  // An edit link (ADR-0037): someone without an account uploads a new version of the file.
+  await page.getByRole('button', { name: 'Actions for notes.txt' }).click();
+  await page.getByRole('menuitem', { name: 'Share' }).click();
+  await page.getByLabel('People with the link can').selectOption('edit');
+  await page.getByRole('button', { name: 'Create link' }).click();
+  const shareUrl = (await page.locator('code').first().textContent())!.trim();
+  const guest = await page.context().browser()!.newPage();
+  await guest.goto(shareUrl);
+  await guest.getByLabel('Upload a new version').setInputFiles({
+    name: 'notes.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Trip to Kraków in June.\n'),
+  });
+  await expect(guest.getByText('New version saved.')).toBeVisible();
+  await guest.close();
+
   // Assistant: a question answered by the local model through the gateway.
   await page.goto('/assistant/');
   await expect(page.getByRole('heading', { name: 'New chat', level: 1 })).toBeVisible();
