@@ -359,6 +359,36 @@ describe("okno robocze – kontrakt dostawcy paneli", () => {
     expect(screen.getByRole("button", { name: "sonda-stan 1" })).toBeTruthy();
   });
 
+  it("pliki z Plików (zdarzenie „Użyj w rozmowie”) trafiają do pola wiadomości i wiadomości przez identyfikator", async () => {
+    otworz(chat("A"));
+    await screen.findByText("Przygotuj ofertę");
+    const zdarzenie = new CustomEvent("nexus:pliki-do-rozmowy", {
+      cancelable: true,
+      detail: { pliki: [{ id: "p-7", nazwa: "umowa.pdf", mime: "application/pdf" }] },
+    });
+    act(() => {
+      window.dispatchEvent(zdarzenie);
+    });
+    expect(zdarzenie.defaultPrevented).toBe(true);
+    expect(await screen.findByText("umowa.pdf")).toBeTruthy();
+    expect(screen.getByText("z Plików")).toBeTruthy();
+    const pole = screen.getByRole("textbox", { name: /Wiadomość|Napisz/ });
+    fireEvent.change(pole, { target: { value: "Streść umowę" } });
+    fireEvent.keyDown(pole, { key: "Enter" });
+    await waitFor(() => expect(sendMessage).toHaveBeenCalled());
+    expect(sendMessage.mock.calls[0]![2]).toEqual(["p-7"]);
+  });
+
+  it("zdarzenie bez poprawnych plików nie jest odbierane", async () => {
+    otworz(chat("A"));
+    await screen.findByText("Przygotuj ofertę");
+    const zdarzenie = new CustomEvent("nexus:pliki-do-rozmowy", { cancelable: true, detail: { pliki: [{ nazwa: "x" }] } });
+    act(() => {
+      window.dispatchEvent(zdarzenie);
+    });
+    expect(zdarzenie.defaultPrevented).toBe(false);
+  });
+
   it("otworzTutaj: zawartość panelu aktywnego jest podmieniana", async () => {
     const navigate = otworz(modul("sonda"));
     fireEvent.click(await screen.findByRole("button", { name: "sonda-tutaj-rozmowa" }));

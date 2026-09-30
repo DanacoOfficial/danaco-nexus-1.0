@@ -32,6 +32,9 @@ interface Props {
   onStop: () => void;
   droppedFiles: File[];
   onDroppedConsumed: () => void;
+  /** Pliki z Plików (upuszczone albo wysłane do rozmowy) – dołączane przez identyfikator. */
+  droppedExisting?: FileInfo[];
+  onDroppedExistingConsumed?: () => void;
   prefill: string;
   onPrefillConsumed: () => void;
   onVoice?: () => void;
@@ -40,8 +43,19 @@ interface Props {
 let counter = 0;
 
 export function Composer(props: Props) {
-  const { conversationId, running, onSend, onStop, droppedFiles, onDroppedConsumed, prefill, onPrefillConsumed, onVoice } =
-    props;
+  const {
+    conversationId,
+    running,
+    onSend,
+    onStop,
+    droppedFiles,
+    onDroppedConsumed,
+    droppedExisting,
+    onDroppedExistingConsumed,
+    prefill,
+    onPrefillConsumed,
+    onVoice,
+  } = props;
   const [text, setText] = useState("");
   // Dyktowanie dopisuje rozpoznaną wypowiedź do tego, co już jest w polu — tekst
   // zostaje do poprawienia przed wysłaniem, w odróżnieniu od rozmowy głosowej.
@@ -92,6 +106,14 @@ export function Composer(props: Props) {
       onDroppedConsumed();
     }
   }, [droppedFiles]);
+
+  useEffect(() => {
+    if (droppedExisting?.length) {
+      addExisting(droppedExisting);
+      onDroppedExistingConsumed?.();
+      textarea.current?.focus();
+    }
+  }, [droppedExisting]);
 
   useEffect(() => {
     if (prefill) {
@@ -201,7 +223,9 @@ export function Composer(props: Props) {
                   ? `${Math.round(item.progress * 100)}%`
                   : item.status === "error"
                     ? "błąd"
-                    : formatSize(item.size)}
+                    : item.size > 0
+                      ? formatSize(item.size)
+                      : "z Plików"}
               </span>
               <button type="button" className="icon-btn size-6" onClick={() => remove(item)} aria-label="Usuń załącznik">
                 <CloseIcon size={14} />

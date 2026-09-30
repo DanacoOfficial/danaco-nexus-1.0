@@ -46,6 +46,7 @@ import { Toasts, type Toast } from "./Toasts";
 import { useListaRozmow } from "./useChat";
 import { POLE_WIADOMOSCI } from "./useEscZatrzymaj";
 import { WidokRozmowy, type OtoczenieRozmowy, type UchwytRozmowy } from "./WidokRozmowy";
+import { ZDARZENIE_PLIKI_DO_ROZMOWY, zZdarzenia } from "./plikiDoRozmowy";
 
 interface Props {
   username: string;
@@ -353,6 +354,27 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     },
     [otworzObok, zlec],
   );
+
+  // Pliki z modułu Pliki („Użyj w rozmowie”): trafiają do pola wiadomości rozmowy tak jak tekst
+  // z „Dołącz do rozmowy”; odebrane zdarzenie jest anulowane, żeby moduł nie pokazywał zastępczego komunikatu.
+  useEffect(() => {
+    const odbierz = (zdarzenie: Event) => {
+      const pliki = zZdarzenia(zdarzenie);
+      if (!pliki) return;
+      zdarzenie.preventDefault();
+      const u = ukladRef.current;
+      let indeks: IndeksPanelu;
+      if (czyRozmowa(u.panele[u.aktywny])) indeks = u.aktywny;
+      else if (u.panele.length === 2 && czyRozmowa(u.panele[inny(u.aktywny)])) indeks = inny(u.aktywny);
+      else {
+        otworzObok(NOWA_ROZMOWA);
+        indeks = ukladRef.current.aktywny;
+      }
+      zlec(indeks, (uchwyt) => uchwyt.dodajZPlikow(pliki));
+    };
+    window.addEventListener(ZDARZENIE_PLIKI_DO_ROZMOWY, odbierz);
+    return () => window.removeEventListener(ZDARZENIE_PLIKI_DO_ROZMOWY, odbierz);
+  }, [otworzObok, zlec]);
 
   // Pliki rozmowy dla strzałek podglądu: rozmowa panelu aktywnego, a gdy aktywny nie jest rozmową – sąsiednia.
   const zrodloWynikow = czyRozmowa(aktywna) ? uklad.aktywny : dwa && czyRozmowa(uklad.panele[inny(uklad.aktywny)]) ? inny(uklad.aktywny) : null;

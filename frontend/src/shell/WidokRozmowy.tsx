@@ -28,6 +28,7 @@ import type { IndeksPanelu } from "./panele/model";
 import { useInfoPanelu } from "./panele/UkladPaneli";
 import { PasekAktualizacji } from "./PasekAktualizacji";
 import { PasekKontaProbnego } from "./PasekKontaProbnego";
+import { zPrzeciagania } from "./plikiDoRozmowy";
 import type { NavEntry } from "./ModuleNav";
 import { displayTurn } from "./turnDisplay";
 import { POLE_WIADOMOSCI, useEscZatrzymaj } from "./useEscZatrzymaj";
@@ -124,6 +125,8 @@ export interface UchwytRozmowy {
   ustawTekst: (tekst: string) => void;
   /** Dodaje pliki jako załączniki nowej wiadomości. */
   dodajPliki: (pliki: File[]) => void;
+  /** Dołącza pliki z Plików przez identyfikator, bez ponownego wgrania. */
+  dodajZPlikow: (pliki: FileInfo[]) => void;
 }
 
 /** Wszystko, co widok rozmowy dostaje od powłoki okna. */
@@ -210,6 +213,7 @@ export function WidokRozmowy({ id, okno }: Props) {
   });
   const [dragging, setDragging] = useState(false);
   const [dropped, setDropped] = useState<File[]>([]);
+  const [droppedZPlikow, setDroppedZPlikow] = useState<FileInfo[]>([]);
   const [prefill, setPrefill] = useState("");
   const [voiceRunId, setVoiceRunId] = useState<string | null>(null);
   const korzen = useRef<HTMLDivElement>(null);
@@ -268,6 +272,7 @@ export function WidokRozmowy({ id, okno }: Props) {
       },
       ustawTekst: setPrefill,
       dodajPliki: setDropped,
+      dodajZPlikow: setDroppedZPlikow,
     };
     uchwyty.current[indeks] = uchwyt;
     onUchwyt();
@@ -314,6 +319,11 @@ export function WidokRozmowy({ id, okno }: Props) {
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
     setDragging(false);
+    const zPlikow = zPrzeciagania(event.dataTransfer);
+    if (zPlikow) {
+      setDroppedZPlikow(zPlikow);
+      return;
+    }
     const files = Array.from(event.dataTransfer.files);
     if (files.length) setDropped(files);
   };
@@ -515,6 +525,8 @@ export function WidokRozmowy({ id, okno }: Props) {
           onStop={rozmowa.stop}
           droppedFiles={dropped}
           onDroppedConsumed={() => setDropped([])}
+          droppedExisting={droppedZPlikow}
+          onDroppedExistingConsumed={() => setDroppedZPlikow([])}
           prefill={prefill}
           onPrefillConsumed={() => setPrefill("")}
           onVoice={voiceConfig?.available ? () => onGlos(indeks) : undefined}
