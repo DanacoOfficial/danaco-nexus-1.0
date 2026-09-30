@@ -185,6 +185,7 @@ describe('files', () => {
     });
     expect(tus.started[0]!.options.endpoint).toMatch(/\/cloud-api\/v1\/uploads$/);
     await waitFor(() => expect(tus.started[0]!.headers.Authorization).toBe('Bearer cloud-token-1'));
+    expect(await screen.findByText('hello.txt uploaded')).toBeTruthy();
     tus.fail = true;
     await userEvent.upload(input, [new File(['x'], 'broken.bin')]);
     expect(await screen.findByText('connection lost')).toBeTruthy();
