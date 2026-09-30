@@ -26,8 +26,9 @@ describe("nagłówek pierwszego stopnia tam, gdzie nie ma strony modułu", () =>
   });
 
   it("strona Płatności ma tytuł także w stanie gotowym", () => {
-    // Nie tylko w gałęzi wczytywania i błędu — tam stał od początku.
-    expect(zrodloPlatnosci.split("<h1").length - 1).toBeGreaterThanOrEqual(3);
+    // Jeden nagłówek modułu (ModuleHeader z `h1`) obejmuje wczytywanie, błąd i stan gotowy.
+    expect(zrodloPlatnosci.split('<ModuleHeader title="Twój plan"').length - 1).toBe(1);
+    expect(zrodloPlatnosci).not.toContain("<h1");
   });
 });
 
