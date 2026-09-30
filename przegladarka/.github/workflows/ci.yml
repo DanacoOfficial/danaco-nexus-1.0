@@ -18,13 +18,13 @@ jobs:
   checks:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
       - name: Script tests
         run: python3 scripts/rebrand_strings_test.py
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-design-system
           path: nexus-design-system
@@ -40,25 +40,25 @@ jobs:
   webui:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           path: nexus-one-browser
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-design-system
           path: nexus-design-system
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-copilot
           path: nexus-copilot
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: nexus-one/nexus-cloud
           path: nexus-cloud
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           package_json_file: nexus-one-browser/webui/package.json
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
       - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
@@ -102,7 +102,7 @@ jobs:
     env:
       CHROMIUM_SRC_PARENT: ${{ vars.CHROMIUM_SRC_PARENT }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Sync pinned Chromium
         shell: bash
         run: scripts/sync.sh
@@ -137,7 +137,7 @@ jobs:
           pnpm -C webui install --frozen-lockfile
           xvfb-run -a node webui/smoke/measure-performance.mjs \
             "$CHROMIUM_SRC_PARENT/src/out/linux-x64/chrome" 10 | tee "$RUNNER_TEMP/dist/performance.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: matrix.variant == 'linux-x64'
         with:
           name: nexus-one-linux-x64
