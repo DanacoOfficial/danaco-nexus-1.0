@@ -27,3 +27,30 @@ i kopie zapasowe — kolejne etapy F15 (`docs/plan-f15.md` w repozytorium koordy
 - `compose/accounts/clients.json` — adresy powrotu klientów OIDC dla własnej domeny.
 
 Sekrety trafiają do usług wyłącznie jako pliki (`*_FILE`, `/run/secrets`); `.env` nie zawiera sekretów.
+
+## Nakładki Compose
+
+| Plik | Cel |
+|---|---|
+| `compose.dev.yaml` | porty na 127.0.0.1 (tabela CLAUDE.md), bez Caddy; katalog OIDC tylko z `DEV_ACCOUNTS_ISSUER` |
+| `compose.test.yaml` | bez portów i bez Caddy — test dymny obok innych usług hosta |
+| `compose.assistant.yaml` | asystent i Ollama; ustawia `ASSISTANT_URL` webmaila |
+| `compose.observability.yaml` | Prometheus, blackbox, alerty, Loki, Alloy, Grafana |
+
+## Test „compose zdrowy” i odtworzenia
+
+`scripts/smoke.sh` — izolowany projekt `nexus-mail-smoke`: sekrety, klucze deweloperskie, `up --wait`,
+znacznik w każdej bazie, kopia, `down --volumes`, odtworzenie, porównanie znaczników.
+
+## Kubernetes (Helm)
+
+`helm/nexus-mail` — te same obrazy i zmienne: Deploymenty usług Node z sondami zdrowia, StatefulSet
+Stalwarta z `stalwart-init` jako init container (klucz API publikowany do Secretu płaszczyzny sterowania),
+Ingress dla czterech hostów (JMAP/DAV prosto do Stalwarta), Service `LoadBalancer` dla portów poczty.
+PostgreSQL i Valkey — zewnętrzne (usługi zarządzane lub operatory). `helm lint helm/nexus-mail`.
+
+## Terraform
+
+`terraform/` — maszyna Hetzner Cloud (stałe IPv4/IPv6 z rDNS `mail.<domena>`, zapora tylko z portami
+poczty i WWW, SSH z sieci administracyjnych, Docker z cloud-init) i rekordy Cloudflare: hosty WWW, MX,
+SPF, DKIM (RSA i Ed25519), DMARC, MTA-STS, TLS-RPT, SRV. Wyjście `compose_env` to wartości `.env`.
