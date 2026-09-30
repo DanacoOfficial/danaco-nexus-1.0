@@ -59,8 +59,8 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Depends, Query, WebSocket
 from starlette.websockets import WebSocketDisconnect, WebSocketState
 
+from nexus.agent.piaskownica import TOOLCHAIN, przygotuj_sekrety, srodowisko, znajdz_bwrap
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
-from nexus.agent.piaskownica import przygotuj_sekrety, srodowisko, znajdz_bwrap
 from nexus.agent.posrednik_sieci import Lacze
 from nexus.agent.przestrzenie import WorkspaceError, projekt_konta
 from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
@@ -98,7 +98,8 @@ KOLUMNY_MAX = 1000
 WIERSZE_MAX = 500
 CZAS_SIGHUP_S = 2.0
 
-PATH_TERMINALA = "/danaco/programy/bin:/usr/local/bin:/usr/bin:/bin"
+PATH_PODSTAWOWY = ("/danaco/programy/bin", "/danaco/programy/kod/node/bin")
+PATH_SYSTEMOWY = ("/usr/local/bin", "/usr/bin", "/bin")
 KATALOG_DOMOWY = ".terminal"
 
 BASHRC = r"""# Powłoka terminala Nexusa. Ten plik możesz zmienić – zostanie, dopóki go nie usuniesz.
@@ -287,7 +288,7 @@ class Sesja:
         _przygotuj_dom(dom)
         zmienne = srodowisko()
         zmienne.update(
-            PATH=PATH_TERMINALA,
+            PATH=sciezka_programow(),
             HOME=str(dom),
             TMPDIR="/tmp",
             TERM="xterm-256color",
@@ -645,6 +646,20 @@ def _rozmiar_pty(master: int, wiersze: int, kolumny: int) -> None:
     fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", wiersze, kolumny, 0, 0))
 
 
+def sciezka_programow() -> str:
+    """``PATH`` powłoki: łańcuch narzędzi Nexusa (``/danaco/programy/…`` z ``PATH`` serwera) i system.
+
+    Z ``PATH`` serwera wchodzą wyłącznie katalogi łańcucha narzędzi — to jedyne, co piaskownica
+    montuje poza ``/usr``; ścieżki środowisk wirtualnych i katalogów serwera zostają za progiem.
+    """
+    z_serwera = [
+        wpis
+        for wpis in os.environ.get("PATH", "").split(":")
+        if wpis.startswith(f"{TOOLCHAIN}/") and Path(wpis).is_dir()
+    ]
+    return ":".join(dict.fromkeys((*PATH_PODSTAWOWY, *z_serwera, *PATH_SYSTEMOWY)))
+
+
 def _przygotuj_dom(dom: Path) -> None:
     """Katalog domowy powłoki w projekcie: ukryty, ignorowany przez git, z prostym ``.bashrc``.
 
@@ -839,7 +854,7 @@ async def terminal_projektu(
         sesja.odlacz(polaczenie)
 
 
-#: Katalogi, z których powłoka bierze programy (``PATH_TERMINALA``); w piaskownicy są tylko do odczytu.
+#: Programy z ``sciezka_programow()``; w piaskownicy katalogi te są tylko do odczytu.
 _programy: tuple[float, list[str]] | None = None
 PROGRAMY_WAZNOSC_S = 600.0
 
@@ -850,7 +865,7 @@ def programy_piaskownicy() -> list[str]:
     if _programy is not None and time.monotonic() - _programy[0] < PROGRAMY_WAZNOSC_S:
         return _programy[1]
     nazwy: set[str] = set()
-    for katalog in PATH_TERMINALA.split(":"):
+    for katalog in sciezka_programow().split(":"):
         try:
             with os.scandir(katalog) as wpisy:
                 for wpis in wpisy:

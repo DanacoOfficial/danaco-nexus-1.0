@@ -276,6 +276,20 @@ def test_bez_piaskownicy_terminal_odmawia_i_nie_startuje_powloki(
     assert startow == [] and not terminal._sesje
 
 
+def test_sciezka_programow_zawiera_lancuch_narzedzi_bez_katalogow_serwera(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "PATH",
+        "/danaco/nexus/repozytorium/.venv/bin:/danaco/programy/kod/rust/cargo/bin:/usr/bin:/nie/ma/tego",
+    )
+    sciezka = terminal.sciezka_programow().split(":")
+    assert sciezka[:2] == ["/danaco/programy/bin", "/danaco/programy/kod/node/bin"]
+    assert sciezka[-3:] == ["/usr/local/bin", "/usr/bin", "/bin"]
+    assert not any(wpis.startswith("/danaco/nexus") or wpis == "/nie/ma/tego" for wpis in sciezka)
+    assert len(sciezka) == len(set(sciezka))
+
+
 def test_lista_polecen_wymaga_sesji_i_zawiera_podstawowe_programy(
     client: TestClient,  # noqa: F811
     settings: Settings,  # noqa: F811
@@ -285,7 +299,7 @@ def test_lista_polecen_wymaga_sesji_i_zawiera_podstawowe_programy(
     odpowiedz = client.get("/api/terminal/polecenia")
     assert odpowiedz.status_code == 200
     polecenia = odpowiedz.json()["polecenia"]
-    assert {"ls", "cat", "grep", "bash"} <= set(polecenia)
+    assert {"ls", "cat", "grep", "bash", "python3"} <= set(polecenia)
     assert polecenia == sorted(set(polecenia))
     assert not any(nazwa.startswith(".") for nazwa in polecenia)
 
