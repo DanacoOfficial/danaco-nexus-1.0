@@ -10,7 +10,9 @@ numer wydania Nexus.
   podmiana w tekstach interfejsu).
 - Schemat `nexus://` jako wyświetlana postać stron wewnętrznych (ADR-0011).
 - Wbudowana konfiguracja Gaia: logowanie kontem Nexus i synchronizacja z Nexus Sync (ADR-0019).
-- Sidebar: Asystent, Cloud, Kolekcje (z Workspaces), Notatki; `Ctrl+Shift+.` (ADR-0026).
+- Sidebar: Asystent, Cloud, Kolekcje (z Workspaces), Notatki, Historia (własny moduł), Zakładki
+  (upstream); `Ctrl+Shift+.` przełącza sidebar (ADR-0026).
+- Weryfikacja odpowiedzi serwera aktualizacji kluczem CUP Nexus (tylko host Nexus; CWS bez zmian).
 - Logowanie kontem Nexus (OAuth 2.1 + PKCE) i tokeny per usługa dla paneli.
 - Motywy z tokenów Nexus Design System, warianty ciemne Dark/AMOLED/Midnight.
 - Synchronizacja kolekcji i Workspaces przez prefy Sync (ADR-0027).
