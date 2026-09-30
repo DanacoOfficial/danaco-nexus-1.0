@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LOGIN_COOKIE, SESSION_COOKIE } from './auth';
+import { LOGIN_COOKIE, SESSION_COOKIE } from '@nexus-mail/bff';
 import { callback, jmap, login, me, signOut } from './handlers';
-import { OidcClient } from './oidc';
+import { OidcClient } from '@nexus-mail/bff';
 import { runtime, useRuntime } from './runtime';
-import { type KeyValue, SessionStore } from './session';
+import { type KeyValue, SessionStore } from '@nexus-mail/bff';
 
 const PUBLIC = 'https://mail.example.com';
 
@@ -28,7 +28,13 @@ function install(oidc: Partial<OidcClient>) {
   const sessions = new SessionStore(new MemoryKv(), key, 3600);
   const upstream: string[] = [];
   useRuntime({
-    auth: { oidc: oidc as OidcClient, sessions, key, publicUrl: PUBLIC },
+    auth: {
+      oidc: oidc as OidcClient,
+      sessions,
+      key,
+      publicUrl: PUBLIC,
+      resources: ['urn:nexus:mail', 'urn:nexus:accounts'] as const,
+    },
     jmapUrl: 'http://127.0.0.1:12080',
     publicOrigin: PUBLIC,
     fetch: (input: RequestInfo | URL) => {
@@ -147,7 +153,11 @@ describe('route handlers', () => {
     const transaction = String(started.headers.get('set-cookie')).split(';')[0]!;
     const { auth } = runtime();
     const state = JSON.parse(
-      (await import('./crypto.js')).open(auth.key, transaction.split('=').slice(1).join('='), LOGIN_COOKIE),
+      (await import('@nexus-mail/bff')).open(
+        auth.key,
+        transaction.split('=').slice(1).join('='),
+        LOGIN_COOKIE,
+      ),
     ) as { state: string };
     await expect(
       callback(

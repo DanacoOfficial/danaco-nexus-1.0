@@ -1,8 +1,6 @@
+import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
 import { Redis } from 'ioredis';
-import type { AuthContext } from './auth';
 import { webConfig } from './config';
-import { OidcClient } from './oidc';
-import { type KeyValue, SessionStore } from './session';
 
 export interface Runtime {
   auth: AuthContext;
@@ -22,7 +20,13 @@ export function runtime(): Runtime {
   const sessions = new SessionStore(kv, key, config.SESSION_TTL_DAYS * 86_400);
   const oidc = new OidcClient(config.ACCOUNTS_ISSUER, config.OIDC_CLIENT_ID);
   current = {
-    auth: { oidc, sessions, key, publicUrl: config.PUBLIC_URL },
+    auth: {
+      oidc,
+      sessions,
+      key,
+      publicUrl: config.PUBLIC_URL,
+      resources: ['urn:nexus:mail', 'urn:nexus:accounts'],
+    },
     jmapUrl: config.JMAP_URL,
     publicOrigin: new URL(config.PUBLIC_URL).origin,
   };

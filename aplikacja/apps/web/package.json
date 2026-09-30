@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@nexus-mail/bff": "workspace:*",
     "@nexus-mail/design-system": "workspace:*",
     "@nexus-mail/domain": "workspace:*",
     "@nexus-mail/jmap-client": "workspace:*",

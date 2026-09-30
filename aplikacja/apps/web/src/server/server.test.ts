@@ -9,12 +9,12 @@ import {
   readCookie,
   safeReturnPath,
   startLogin,
-} from './auth';
+} from '@nexus-mail/bff';
 import { webConfig, WebConfigSchema } from './config';
-import { open, pkcePair, seal, sessionKey } from './crypto';
-import { OidcClient, OidcError } from './oidc';
+import { open, pkcePair, seal, sessionKey } from '@nexus-mail/bff';
+import { OidcClient, OidcError } from '@nexus-mail/bff';
 import { crossSiteRejected, proxyJmap } from './proxy';
-import { type KeyValue, REFRESH_MARGIN_MS, SessionExpiredError, SessionStore } from './session';
+import { type KeyValue, REFRESH_MARGIN_MS, SessionExpiredError, SessionStore } from '@nexus-mail/bff';
 
 const ISSUER = 'https://accounts.example.com/oidc';
 const PUBLIC = 'https://mail.example.com';
@@ -102,7 +102,19 @@ async function provider(options: { endSession?: boolean } = {}) {
 function context(oidc: OidcClient, now = { value: 1_000_000 }) {
   const kv = new MemoryKv();
   const sessions = new SessionStore(kv, KEY, 3600, () => now.value);
-  return { kv, sessions, now, auth: { oidc, sessions, key: KEY, publicUrl: PUBLIC, now: () => now.value } };
+  return {
+    kv,
+    sessions,
+    now,
+    auth: {
+      oidc,
+      sessions,
+      key: KEY,
+      publicUrl: PUBLIC,
+      resources: ['urn:nexus:mail', 'urn:nexus:accounts'] as const,
+      now: () => now.value,
+    },
+  };
 }
 
 async function signIn(idp: Awaited<ReturnType<typeof provider>>, ctx: ReturnType<typeof context>) {

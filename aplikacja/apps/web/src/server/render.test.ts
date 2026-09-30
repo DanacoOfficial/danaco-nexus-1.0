@@ -1,12 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { JSDOM } from 'jsdom';
 import { afterEach, describe, expect, it } from 'vitest';
-import { SESSION_COOKIE } from './auth';
+import { SESSION_COOKIE } from '@nexus-mail/bff';
 import { imageProxy, render } from './handlers';
-import type { OidcClient } from './oidc';
+import type { OidcClient } from '@nexus-mail/bff';
 import { renderEmail, textToHtml } from './render';
 import { useRuntime } from './runtime';
-import { type KeyValue, SessionStore } from './session';
+import { type KeyValue, SessionStore } from '@nexus-mail/bff';
 
 const PUBLIC = 'https://mail.example.com';
 
@@ -153,7 +153,13 @@ describe('message rendering', () => {
   it('is reachable through the route handlers', async () => {
     const { context, key, sessions, sessionId } = await setup(htmlEmail);
     useRuntime({
-      auth: { oidc: context.oidc, sessions, key, publicUrl: PUBLIC },
+      auth: {
+        oidc: context.oidc,
+        sessions,
+        key,
+        publicUrl: PUBLIC,
+        resources: ['urn:nexus:mail', 'urn:nexus:accounts'] as const,
+      },
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
       fetch: context.fetch,
@@ -176,7 +182,13 @@ describe('message rendering', () => {
       ).status,
     ).toBe(403);
     useRuntime({
-      auth: { oidc: context.oidc, sessions, key, publicUrl: PUBLIC },
+      auth: {
+        oidc: context.oidc,
+        sessions,
+        key,
+        publicUrl: PUBLIC,
+        resources: ['urn:nexus:mail', 'urn:nexus:accounts'] as const,
+      },
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
     });
