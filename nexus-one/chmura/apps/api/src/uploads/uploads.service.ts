@@ -332,6 +332,20 @@ export class UploadsService {
     };
   }
 
+  /**
+   * Replaces a file's content in one request (an "edit" share link): a new version, billed and
+   * limited by the owner's plan recorded on the link.
+   */
+  async replace(owner: { accountId: string; plan: string }, fileId: string, body: Buffer) {
+    const principal: Principal = { ...owner, sessionId: 'share-link', scopes: [], amr: [] };
+    const file = await this.nodes.get(owner.accountId, fileId);
+    const { id } = await this.create(principal, {
+      length: body.length,
+      metadata: { filename: file.name, nodeId: file.id, filetype: file.mimeType ?? '' },
+    });
+    if (body.length > 0) await this.append(principal, id, 0, body);
+  }
+
   async abort(accountId: string, id: string): Promise<void> {
     const upload = await this.db.transaction(async (tx) => {
       const row = await this.locked(tx, accountId, id);

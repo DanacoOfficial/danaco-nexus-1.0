@@ -18,7 +18,7 @@ export const SHARE_UNLOCK_TTL_MS = 60 * 60 * 1000;
 type ShareRow = typeof shares.$inferSelect;
 
 export interface ShareInput {
-  permission: 'view' | 'download';
+  permission: 'view' | 'download' | 'edit';
   password?: string | undefined;
   expiresAt?: string | undefined;
 }
@@ -52,8 +52,10 @@ export class SharesService {
     };
   }
 
-  async create(accountId: string, nodeId: string, input: ShareInput) {
-    await this.nodes.get(accountId, nodeId);
+  async create(accountId: string, plan: string, nodeId: string, input: ShareInput) {
+    const node = await this.nodes.get(accountId, nodeId);
+    if (input.permission === 'edit' && node.kind !== 'file')
+      throw new DomainError('not_a_file', 422, 'Only a file can be shared for editing');
     const expiresAt = input.expiresAt ? new Date(input.expiresAt) : null;
     if (expiresAt && expiresAt <= new Date())
       throw new DomainError('invalid_expiry', 422, 'The expiry date is in the past');
@@ -66,6 +68,7 @@ export class SharesService {
         accountId,
         tokenHash: sha256(token),
         permission: input.permission,
+        ownerPlan: plan,
         passwordHash: input.password ? await hash(input.password) : null,
         expiresAt,
       })

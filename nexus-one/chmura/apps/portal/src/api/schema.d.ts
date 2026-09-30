@@ -300,7 +300,7 @@ export interface paths {
       cookie?: never;
     };
     get: operations['PublicShares_download'];
-    put?: never;
+    put: operations['PublicShares_replace'];
     post?: never;
     delete?: never;
     options?: never;
@@ -1495,7 +1495,7 @@ export interface operations {
               /** Format: uuid */
               nodeId: string;
               /** @enum {string} */
-              permission: 'view' | 'download';
+              permission: 'view' | 'download' | 'edit';
               passwordProtected: boolean;
               expiresAt: string | null;
               /** Format: date-time */
@@ -1540,7 +1540,7 @@ export interface operations {
       content: {
         'application/json': {
           /** @enum {string} */
-          permission: 'view' | 'download';
+          permission: 'view' | 'download' | 'edit';
           password?: string;
           /** Format: date-time */
           expiresAt?: string;
@@ -1560,7 +1560,7 @@ export interface operations {
             /** Format: uuid */
             nodeId: string;
             /** @enum {string} */
-            permission: 'view' | 'download';
+            permission: 'view' | 'download' | 'edit';
             passwordProtected: boolean;
             expiresAt: string | null;
             /** Format: date-time */
@@ -1668,7 +1668,7 @@ export interface operations {
         content: {
           'application/json': {
             /** @enum {string} */
-            permission: 'view' | 'download';
+            permission: 'view' | 'download' | 'edit';
             passwordProtected: boolean;
             expiresAt: string | null;
             node: {
@@ -2024,6 +2024,125 @@ export interface operations {
       };
       /** @description Problem Details (RFC 9457) */
       416: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': {
+            type: string;
+            title: string;
+            status: number;
+            code: string;
+            detail?: string;
+            instance?: string;
+            traceId?: string;
+            errors?: {
+              pointer: string;
+              detail: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  PublicShares_replace: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+        fileId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Problem Details (RFC 9457) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': {
+            type: string;
+            title: string;
+            status: number;
+            code: string;
+            detail?: string;
+            instance?: string;
+            traceId?: string;
+            errors?: {
+              pointer: string;
+              detail: string;
+            }[];
+          };
+        };
+      };
+      /** @description Problem Details (RFC 9457) */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': {
+            type: string;
+            title: string;
+            status: number;
+            code: string;
+            detail?: string;
+            instance?: string;
+            traceId?: string;
+            errors?: {
+              pointer: string;
+              detail: string;
+            }[];
+          };
+        };
+      };
+      /** @description Problem Details (RFC 9457) */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': {
+            type: string;
+            title: string;
+            status: number;
+            code: string;
+            detail?: string;
+            instance?: string;
+            traceId?: string;
+            errors?: {
+              pointer: string;
+              detail: string;
+            }[];
+          };
+        };
+      };
+      /** @description Problem Details (RFC 9457) */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': {
+            type: string;
+            title: string;
+            status: number;
+            code: string;
+            detail?: string;
+            instance?: string;
+            traceId?: string;
+            errors?: {
+              pointer: string;
+              detail: string;
+            }[];
+          };
+        };
+      };
+      /** @description Problem Details (RFC 9457) */
+      415: {
         headers: {
           [name: string]: unknown;
         };

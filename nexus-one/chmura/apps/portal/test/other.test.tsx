@@ -159,6 +159,37 @@ describe('public share page', () => {
     expect(await screen.findByText(/photo\.jpg/)).toBeTruthy();
   });
 
+  it('replaces a file through an edit link', async () => {
+    fake.on('GET /cloud-api/v1/public/shares/{token}', () =>
+      json({
+        permission: 'edit',
+        passwordProtected: false,
+        expiresAt: null,
+        node: {
+          id: 'f1',
+          kind: 'file',
+          name: 'notes.txt',
+          size: 5,
+          mimeType: 'text/plain',
+          updatedAt: '2026-09-01T10:00:00.000Z',
+        },
+      }),
+    );
+    let puts = 0;
+    fake.on('PUT /cloud-api/v1/public/shares/{token}/files/{fileId}/content', () =>
+      ++puts === 1 ? problem('quota_exceeded', 413) : new Response(null, { status: 204 }),
+    );
+    renderApp(fake, '/s/tok');
+    const input = (await screen.findByLabelText('Upload a new version')) as HTMLInputElement;
+    await userEvent.upload(input, new File(['new text'], 'notes.txt', { type: 'text/plain' }));
+    await waitFor(() => expect(puts).toBe(1));
+    expect(screen.queryByText('New version saved.')).toBeNull();
+    await userEvent.upload(input, new File(['newer'], 'notes.txt', { type: 'text/plain' }));
+    expect(await screen.findByText('New version saved.')).toBeTruthy();
+    const put = fake.requests.find((r) => r.method === 'PUT');
+    expect(put?.path).toContain('/v1/public/shares/tok/files/f1/content');
+  });
+
   it('shows view links and missing links', async () => {
     fake.on('GET /cloud-api/v1/public/shares/{token}', (_r, url) =>
       url.pathname.endsWith('/gone')

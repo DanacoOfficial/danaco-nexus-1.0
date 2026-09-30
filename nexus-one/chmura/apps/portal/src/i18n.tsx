@@ -49,6 +49,7 @@ const en = {
   'share.permission': 'People with the link can',
   'share.view': 'View',
   'share.download': 'View and download',
+  'share.edit': 'View, download and replace',
   'share.password': 'Password (optional)',
   'share.expires': 'Expires (optional)',
   'share.create': 'Create link',
@@ -77,6 +78,8 @@ const en = {
   'public.unlock': 'Open',
   'public.folder': 'Folder contents',
   'public.notFound': 'This link does not exist or has expired.',
+  'public.replace': 'Upload a new version',
+  'public.replaced': 'New version saved.',
   'error.title': 'Something went wrong',
 } as const;
 
@@ -132,6 +135,7 @@ const pl: Messages = {
   'share.permission': 'Osoby z linkiem mogą',
   'share.view': 'Wyświetlać',
   'share.download': 'Wyświetlać i pobierać',
+  'share.edit': 'Wyświetlać, pobierać i podmieniać',
   'share.password': 'Hasło (opcjonalnie)',
   'share.expires': 'Wygasa (opcjonalnie)',
   'share.create': 'Utwórz link',
@@ -160,6 +164,8 @@ const pl: Messages = {
   'public.unlock': 'Otwórz',
   'public.folder': 'Zawartość folderu',
   'public.notFound': 'Ten link nie istnieje albo wygasł.',
+  'public.replace': 'Wyślij nową wersję',
+  'public.replaced': 'Zapisano nową wersję.',
   'error.title': 'Coś poszło nie tak',
 };
 
