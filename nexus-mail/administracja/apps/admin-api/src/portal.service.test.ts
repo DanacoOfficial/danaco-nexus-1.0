@@ -18,11 +18,16 @@ const user = (id: string, organizationId: string | null, roles: string[] = []): 
 
 let roles: RoleStore;
 let audit: AuditStore;
-let controlPlane: { domains: ReturnType<typeof vi.fn>; createDomain: ReturnType<typeof vi.fn> };
+let controlPlane: {
+  domains: ReturnType<typeof vi.fn>;
+  createDomain: ReturnType<typeof vi.fn>;
+  upsertOrganization: ReturnType<typeof vi.fn>;
+};
 let accounts: {
   user: ReturnType<typeof vi.fn>;
   users: ReturnType<typeof vi.fn>;
   disable: ReturnType<typeof vi.fn>;
+  organizations: ReturnType<typeof vi.fn>;
 };
 let portal: PortalService;
 
@@ -38,6 +43,7 @@ beforeEach(async () => {
     createDomain: vi.fn((name: string, organizationId: string) =>
       Promise.resolve({ name, kind: 'custom', organizationId, verified: false }),
     ),
+    upsertOrganization: vi.fn().mockResolvedValue(undefined),
   };
   const directory: Record<string, UserProfile> = {
     root: user('root', null, ['admin']),
@@ -49,6 +55,10 @@ beforeEach(async () => {
     user: vi.fn((id: string) => Promise.resolve(directory[id])),
     users: vi.fn().mockResolvedValue(Object.values(directory)),
     disable: vi.fn().mockResolvedValue(undefined),
+    organizations: vi.fn().mockResolvedValue([
+      { id: ORG_A, name: 'Org A' },
+      { id: ORG_B, name: 'Org B' },
+    ]),
   };
   portal = new PortalService(
     roles,
@@ -132,6 +142,14 @@ describe('PortalService — no privilege escalation', () => {
     await roles.grant({ subject: 'op', organizationId: null, role: 'auditor' }, null);
     expect((await portal.domains('op', ORG_B)).map((domain) => domain.name)).toEqual(['b.example']);
     await denied(portal.addDomain('op', ORG_B, 'z.example'), 'operation');
+  });
+
+  it('replicates the organization before its first domain and refuses unknown organizations', async () => {
+    await portal.addDomain('admin-a', ORG_A, 'new.example');
+    expect(controlPlane.upsertOrganization).toHaveBeenCalledWith(ORG_A, 'Org A');
+    await roles.grant({ subject: 'admin-c', organizationId: 'org-c', role: 'admin' }, null);
+    await expect(portal.addDomain('admin-c', 'org-c', 'c.example')).rejects.toBeInstanceOf(PortalNotFound);
+    expect(controlPlane.createDomain).toHaveBeenCalledTimes(1);
   });
 
   it('reports removing a role nobody holds as not found', async () => {

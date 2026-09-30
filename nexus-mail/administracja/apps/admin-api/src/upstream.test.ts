@@ -36,6 +36,13 @@ describe('ControlPlaneClient', () => {
     });
   });
 
+  it('replicates an organization with an idempotent PUT', async () => {
+    const { fetch, calls } = recorder(new Response(null, { status: 204 }));
+    await new ControlPlaneClient('http://cp', 't', fetch).upsertOrganization('org-a', 'Acme');
+    expect(`${calls[0]?.init.method} ${calls[0]?.url}`).toBe('PUT http://cp/v1/organizations/org-a');
+    expect(JSON.parse(calls[0]?.init.body as string)).toEqual({ name: 'Acme' });
+  });
+
   it('reports upstream failures with their status', async () => {
     const client = new ControlPlaneClient(
       'http://cp',
@@ -98,6 +105,12 @@ describe('AccountsClient', () => {
     expect(`${calls[4]?.init.method} ${calls[4]?.url}`).toBe(
       'POST http://127.0.0.1:13001/v1/admin/users/u1/disable',
     );
+  });
+
+  it('lists organizations', async () => {
+    const { fetch, calls } = recorder(token('t1', 300), Response.json([{ id: 'org-a', name: 'Acme' }]));
+    expect(await new AccountsClient(options, fetch).organizations()).toEqual([{ id: 'org-a', name: 'Acme' }]);
+    expect(calls[1]?.url).toBe('http://127.0.0.1:13001/v1/admin/organizations');
   });
 
   it('fails when the token endpoint refuses the client', async () => {
