@@ -13,6 +13,7 @@
 
 import { useEffect, useState } from "react";
 import { data, platnosciApi, zalozycielGrupy, type KredytyInfo, type PlanGrupyInfo, type SubskrypcjaInfo } from "./api";
+import { Button } from "../ui";
 
 type StanPaska = Exclude<KredytyInfo["stan"], "w_porzadku">;
 
@@ -93,13 +94,9 @@ export function PasekPlanu({ onZmienPlan }: { onZmienPlan: () => void }) {
             {procent !== null && ` Wykorzystano ${procent}%.`}
             {zdanieOdnowienia(subskrypcja)}
           </span>
-          <button
-            type="button"
-            onClick={onZmienPlan}
-            className="ml-auto shrink-0 rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover"
-          >
+          <Button variant="primary" size="sm" onClick={onZmienPlan} className="ml-auto">
             Zmień plan
-          </button>
+          </Button>
         </>
       )}
     </div>

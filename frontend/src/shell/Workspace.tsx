@@ -11,6 +11,7 @@ import { AssistantMessage, UserMessage } from "../components/Turns";
 import { findModule, MODULES } from "../modules/registry";
 import { BrakKredytow } from "../platnosci/BrakKredytow";
 import { takeSharedContent } from "../share";
+import { Button } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
 import { przySmianiePreferencji } from "../preferencje";
 import { applyTheme, nextTheme, storedTheme, ustawMotyw, type ThemeChoice } from "../theme";
@@ -631,9 +632,9 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
               więc czytnik ekranu nie miał od czego zacząć — choć sam komunikat był na miejscu. */}
             <h1 className="text-xl font-semibold">Ten moduł nie jest dostępny</h1>
             <p className="max-w-sm text-sm text-muted">Moduł „{activeId}” nie jest zainstalowany w tej wersji Nexusa.</p>
-            <button type="button" className="rounded-xl bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent" onClick={() => navigate(SCIEZKA.czat)}>
+            <Button variant="primary" onClick={() => navigate(SCIEZKA.czat)}>
               Wróć do czatu
-            </button>
+            </Button>
           </div>
         )}
       </div>

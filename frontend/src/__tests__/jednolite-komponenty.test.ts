@@ -23,14 +23,11 @@ const TYMCZASOWE = [
   "modules/pliki/", // usuwa W3 (karta 8.4)
   "modules/cloud/", // usuwa W3 (karta 8.4)
   "modules/kod/", // usuwa G3
-  "components/Sidebar.tsx", // usuwa W1 (karta 11.5)
 ];
 
 /** Miejsca, w których przycisk główny ma jeszcze własny wygląd; każde należy do innego wykonawcy. */
 const TYMCZASOWE_PRZYCISKI = [
   ...TYMCZASOWE,
-  "shell/Workspace.tsx", // W1 (karta 11.10, wiersz Workspace)
-  "platnosci/PasekPlanu.tsx", // W1 (karta 11.10, pasek dostępu)
 ];
 
 const WZORCE: Array<{ nazwa: string; wzorzec: RegExp }> = [
