@@ -45,6 +45,18 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
         outcome: 'allowed',
       },
     ]),
+    mailboxes: vi.fn().mockResolvedValue([
+      {
+        id: 'm1',
+        address: 'a@a.example',
+        usedBytes: 1024 ** 3,
+        quotaBytes: 15 * 1024 ** 3,
+        suspended: false,
+      },
+      { id: 'm2', address: 'b@a.example', usedBytes: 0, quotaBytes: 1024 ** 3, suspended: true },
+    ]),
+    setQuota: vi.fn().mockResolvedValue({}),
+    setSuspended: vi.fn().mockResolvedValue({}),
     trace: vi.fn().mockResolvedValue([
       {
         at: '2026-09-30T10:00:00.000Z',
@@ -106,6 +118,41 @@ describe('AdminApp', () => {
       expect(api.disable).toHaveBeenCalledWith('u1');
     });
     expect(screen.getByText(t.disabled)).toBeTruthy();
+  });
+
+  it('shows a user’s mailboxes, sets a quota and stops or allows sending', async () => {
+    const api = client();
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.users }));
+    fireEvent.click(screen.getByText(t.search));
+    fireEvent.click(await screen.findByRole('button', { name: `${t.mailboxes} a@example.com` }));
+    expect(await screen.findByText('a@a.example — 1.00 / 15.0 GB')).toBeTruthy();
+    const field = screen.getByLabelText(`${t.quota} a@a.example`);
+    fireEvent.submit(field.closest('form')!);
+    expect(api.setQuota).not.toHaveBeenCalled();
+    fireEvent.change(field, { target: { value: '20' } });
+    fireEvent.submit(field.closest('form')!);
+    await waitFor(() => {
+      expect(api.setQuota).toHaveBeenCalledWith('m1', 20 * 1024 ** 3);
+    });
+    fireEvent.click(screen.getByText(t.suspendSending));
+    fireEvent.click(screen.getByText(t.resumeSending));
+    await waitFor(() => {
+      expect(api.setSuspended).toHaveBeenCalledWith('m1', true);
+      expect(api.setSuspended).toHaveBeenCalledWith('m2', false);
+    });
+    cleanup();
+    render(
+      <AdminApp
+        email="x@example.com"
+        locale="pl"
+        client={client({ mailboxes: vi.fn().mockResolvedValue([]) })}
+      />,
+    );
+    fireEvent.click(await screen.findByRole('tab', { name: t.users }));
+    fireEvent.click(screen.getByText(t.search));
+    fireEvent.click(await screen.findByRole('button', { name: `${t.mailboxes} a@example.com` }));
+    expect(await screen.findByText(t.empty)).toBeTruthy();
   });
 
   it('grants and revokes roles', async () => {
@@ -196,6 +243,9 @@ describe('AdminClient', () => {
     await api.grant(ORG, 'x/y', 'auditor');
     await api.revoke(ORG, 'x');
     await api.audit(ORG);
+    await api.mailboxes('u1');
+    await api.setQuota('m 1', 5);
+    await api.setSuspended('m1', true);
     await api.trace(ORG, ' ewa@a.example ');
     await api.trace(ORG, '<m1@x>');
     const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
@@ -209,6 +259,9 @@ describe('AdminClient', () => {
       `PUT /api/admin/organizations/${ORG}/admins/x%2Fy`,
       `DELETE /api/admin/organizations/${ORG}/admins/x`,
       `GET /api/admin/organizations/${ORG}/audit?limit=100`,
+      'GET /api/admin/users/u1/mailboxes',
+      'PUT /api/admin/mailboxes/m%201/quota',
+      'PUT /api/admin/mailboxes/m1/suspended',
       `GET /api/admin/organizations/${ORG}/trace?address=ewa%40a.example`,
       `GET /api/admin/organizations/${ORG}/trace?messageId=%3Cm1%40x%3E`,
     ]);

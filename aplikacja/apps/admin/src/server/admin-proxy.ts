@@ -8,6 +8,8 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
   { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
   { method: 'POST', pattern: /^users\/[0-9a-f-]{36}\/disable$/ },
+  { method: 'GET', pattern: /^users\/[0-9a-f-]{36}\/mailboxes$/ },
+  { method: 'PUT', pattern: /^mailboxes\/[A-Za-z0-9_-]{1,64}\/(quota|suspended)$/ },
 ];
 
 export interface AdminProxyContext {
