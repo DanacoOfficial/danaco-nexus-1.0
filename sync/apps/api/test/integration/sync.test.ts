@@ -21,6 +21,7 @@ import { SYNC_SCOPE } from '../../src/sync/sync.controller';
 import { createSyncApp } from '../../src/sync/sync.module';
 import { GET_UPDATES_BATCH } from '../../src/sync/sync.service';
 import { TokensService } from '../../src/tokens/tokens.service';
+import { gzipSync } from 'node:zlib';
 import { PortalClient, startApp, uniqueEmail, type TestApp } from '../support/app';
 
 let t: TestApp;
@@ -89,9 +90,11 @@ class Profile {
     const res = await sync.inject({
       method: 'POST',
       url: '/chrome-sync/command/?client=Nexus+One&client_id=test',
-      payload: Buffer.from(body),
+      // Like Chromium's HttpBridge, which gzips every request body.
+      payload: gzipSync(body),
       headers: {
         'content-type': 'application/octet-stream',
+        'content-encoding': 'gzip',
         authorization: `Bearer ${this.token}`,
       },
     });
