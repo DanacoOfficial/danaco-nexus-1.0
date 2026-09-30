@@ -168,6 +168,13 @@ export class FakeMailAccount {
     });
   }
 
+  conversation(threadId: string): Promise<Email[]> {
+    return Promise.resolve().then(() => {
+      this.guard();
+      return [...this.messages.values()].filter((message) => message.threadId === threadId);
+    });
+  }
+
   emailChanges(sinceState: string): Promise<ChangesResponse> {
     return Promise.resolve({
       accountId: 'a1',
