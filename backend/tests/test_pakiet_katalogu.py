@@ -1,0 +1,186 @@
+"""Pakiet katalogu programów (``deploy/serwer/katalog-naprawa``): tryb ``--usun`` i prawa blokady Fluttera.
+
+``wgraj.sh`` odtwarzał tylko pliki, więc usunięcia wpisów rejestru z ``USUNIETE.tsv`` przepadały przy
+odtworzeniu serwera z pakietu. Próby idą wyłącznie na kopii (``DANACO_KORZEN`` i ``DANACO_BLOKADA``
+w ``tmp_path``) – prawdziwego ``/danaco`` nie dotykają. Test praw czyta blokadę Fluttera na serwerze
+i pomija się tam, gdzie pliku nie ma (CI, świeży klon).
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import os
+import shutil
+import stat
+import subprocess
+from pathlib import Path
+
+import pytest
+
+PAKIET = Path(__file__).resolve().parents[2] / "deploy" / "serwer" / "katalog-naprawa"
+WGRAJ = PAKIET / "wgraj.sh"
+BLOKADA_FLUTTERA = Path("/danaco/programy/kod/flutter/bin/cache/lockfile")
+
+pytestmark = pytest.mark.skipif(shutil.which("bash") is None, reason="brak bash")
+
+
+def _wykaz() -> list[tuple[str, str]]:
+    with (PAKIET / "USUNIETE.tsv").open(encoding="utf-8", newline="") as plik:
+        wiersze = list(csv.DictReader(plik, delimiter="\t"))
+    return [(w["polecenie"], w["plik_rejestru"]) for w in wiersze]
+
+
+def _zapis(rejestr: dict) -> str:
+    return json.dumps(rejestr, ensure_ascii=False, indent=2) + "\n"
+
+
+@pytest.fixture
+def korzen(tmp_path: Path) -> Path:
+    """Kopia rejestru: każdy plik z wykazu ma wpisy do usunięcia i jeden wpis, który ma zostać."""
+    plik_rejestru = {}
+    for polecenie, plik in _wykaz():
+        plik_rejestru.setdefault(plik, []).append(polecenie)
+    for plik, polecenia in plik_rejestru.items():
+        sciezka = tmp_path / "programy" / "katalog" / plik
+        sciezka.parent.mkdir(parents=True, exist_ok=True)
+        narzedzia = [{"polecenie": "zostaje-" + sciezka.stem, "proba": "true"}]
+        narzedzia += [{"polecenie": p, "proba": "false"} for p in polecenia]
+        sciezka.write_text(_zapis({"dzial": sciezka.stem, "narzedzia": narzedzia}), encoding="utf-8")
+        sciezka.chmod(0o664)
+    return tmp_path
+
+
+def _wgraj(korzen: Path, *opcje: str) -> subprocess.CompletedProcess[str]:
+    srodowisko = {
+        **os.environ,
+        "DANACO_KORZEN": str(korzen),
+        "DANACO_BLOKADA": str(korzen / "blokada.lock"),
+    }
+    return subprocess.run(
+        ["bash", str(WGRAJ), *opcje, "--dziennik", str(korzen / "dziennik.tsv")],
+        capture_output=True,
+        text=True,
+        env=srodowisko,
+        timeout=60,
+        check=False,
+    )
+
+
+def _polecenia(korzen: Path) -> dict[str, set[str]]:
+    wynik = {}
+    for plik in sorted((korzen / "programy" / "katalog" / "rejestr").glob("*.json")):
+        wynik[plik.name] = {w["polecenie"] for w in json.loads(plik.read_text(encoding="utf-8"))["narzedzia"]}
+    return wynik
+
+
+def _bajty(korzen: Path) -> dict[str, bytes]:
+    return {p.name: p.read_bytes() for p in (korzen / "programy" / "katalog" / "rejestr").glob("*.json")}
+
+
+def test_usun_usuwa_wpisy_z_wykazu_i_zostawia_reszte(korzen: Path) -> None:
+    wynik = _wgraj(korzen, "--usun")
+    assert wynik.returncode == 0, wynik.stderr
+    po = _polecenia(korzen)
+    for polecenie, plik in _wykaz():
+        assert polecenie not in po[Path(plik).name], polecenie
+    assert all(any(p.startswith("zostaje-") for p in wpisy) for wpisy in po.values())
+    assert wynik.stdout.count("usunięty: ") == len(_wykaz())
+    dziennik = (korzen / "dziennik.tsv").read_text(encoding="utf-8").splitlines()
+    assert len(dziennik) == len(_wykaz()) + 1
+
+
+def test_usun_drugi_przebieg_bez_zmian(korzen: Path) -> None:
+    assert _wgraj(korzen, "--usun").returncode == 0
+    po_pierwszym = _bajty(korzen)
+    kopie = sorted(p for p in (korzen / "cache").rglob("*.json"))
+    drugi = _wgraj(korzen, "--usun")
+    assert drugi.returncode == 0, drugi.stderr
+    assert _bajty(korzen) == po_pierwszym
+    assert sorted(p for p in (korzen / "cache").rglob("*.json")) == kopie  # bez nowej kopii zapasowej
+    assert drugi.stdout.count("bez zmian: ") == len(_wykaz())
+    assert "usunięty: " not in drugi.stdout
+
+
+def test_usun_sucho_niczego_nie_zmienia(korzen: Path) -> None:
+    przed = _bajty(korzen)
+    wynik = _wgraj(korzen, "--usun", "--sucho")
+    assert wynik.returncode == 0, wynik.stderr
+    assert _bajty(korzen) == przed
+    assert not (korzen / "cache").exists(), "przebieg na sucho nie zakłada kopii ani dziennika"
+    assert not (korzen / "dziennik.tsv").exists()
+    wiersze = wynik.stdout.splitlines()
+    assert wiersze[0] == "polecenie\tplik_rejestru\tstatus"
+    assert sorted(w.split("\t")[0] for w in wiersze[1:]) == sorted(p for p, _ in _wykaz())
+    assert {w.split("\t")[2] for w in wiersze[1:]} == {"do-usuniecia"}
+
+
+def test_usun_sucho_po_usunieciu_mowi_bez_zmian(korzen: Path) -> None:
+    assert _wgraj(korzen, "--usun").returncode == 0
+    wynik = _wgraj(korzen, "--usun", "--sucho")
+    assert {w.split("\t")[2] for w in wynik.stdout.splitlines()[1:]} == {"bez-zmian"}
+
+
+def test_usun_robi_kopie_zapasowa_i_zachowuje_prawa(korzen: Path) -> None:
+    przed = _bajty(korzen)
+    sciezka = korzen / "programy" / "katalog" / "rejestr" / "kod.json"
+    sciezka.chmod(0o660)
+    inode = sciezka.stat().st_ino
+    assert _wgraj(korzen, "--usun").returncode == 0
+    kopie = {p.name: p.read_bytes() for p in (korzen / "cache" / "wgraj-kopie").rglob("*.json")}
+    assert kopie == przed, "kopia zapasowa to dokładny stan sprzed usunięcia"
+    assert sciezka.stat().st_ino == inode, "zapis w miejscu (ACL i właściciel zostają)"
+    assert stat.S_IMODE(sciezka.stat().st_mode) == 0o660
+
+
+def test_usun_odmawia_pliku_o_nietypowym_formacie(korzen: Path) -> None:
+    sciezka = korzen / "programy" / "katalog" / "rejestr" / "kod.json"
+    tekst = json.dumps(json.loads(sciezka.read_text(encoding="utf-8")))  # jedna linia
+    sciezka.write_text(tekst, encoding="utf-8")
+    wynik = _wgraj(korzen, "--usun")
+    assert wynik.returncode == 1
+    assert "nietypowy format" in wynik.stdout
+    assert sciezka.read_text(encoding="utf-8") == tekst
+
+
+def test_usun_zglasza_brak_pliku_rejestru(korzen: Path) -> None:
+    (korzen / "programy" / "katalog" / "rejestr" / "ai.json").unlink()
+    wynik = _wgraj(korzen, "--usun", "--sucho")
+    assert wynik.returncode == 1
+    assert "brak-pliku-rejestru" in wynik.stdout
+
+
+def test_pomoc_opisuje_usun() -> None:
+    wynik = subprocess.run(["bash", str(WGRAJ), "-h"], capture_output=True, text=True, check=False)
+    assert wynik.returncode == 0
+    assert "--usun" in wynik.stdout and "USUNIETE.tsv" in wynik.stdout
+
+
+def test_pakiet_nie_zawiera_juz_usunietych_wpisow() -> None:
+    """Rejestr w pakiecie jest po usunięciach – inaczej wgranie pakietu przywróciłoby usunięte programy."""
+    for polecenie, plik in _wykaz():
+        sciezka = PAKIET / "programy" / "katalog" / plik
+        if sciezka.is_file():
+            wpisy = json.loads(sciezka.read_text(encoding="utf-8"))["narzedzia"]
+            assert polecenie not in {w["polecenie"] for w in wpisy}, f"{polecenie} w {plik}"
+
+
+def test_skrypty_zmian_poza_plikami_maja_poprawna_skladnie() -> None:
+    for nazwa in ("zmiany-poza-plikami-w4.sh", "zmiany-poza-plikami-r3.sh", "wgraj.sh"):
+        wynik = subprocess.run(
+            ["bash", "-n", str(PAKIET / nazwa)], capture_output=True, text=True, check=False
+        )
+        assert wynik.returncode == 0, f"{nazwa}: {wynik.stderr}"
+    assert "chmod o+rw" not in (PAKIET / "zmiany-poza-plikami-w4.sh").read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(not BLOKADA_FLUTTERA.exists(), reason="brak SDK Fluttera na tej maszynie (CI)")
+def test_blokada_fluttera_nie_jest_zapisywalna_dla_innych() -> None:
+    """Naprawa audytu: lockfile miał o+rw. Zapis dla kont bez grupy dają wpisy ACL, nie prawa „innych”."""
+    tryb = stat.S_IMODE(BLOKADA_FLUTTERA.stat().st_mode)
+    assert not tryb & stat.S_IWOTH, (
+        f"blokada Fluttera zapisywalna dla wszystkich ({tryb:04o}): sudo bash zmiany-poza-plikami-r3.sh"
+    )
+    assert not tryb & stat.S_IXOTH
+    assert BLOKADA_FLUTTERA.stat().st_uid == BLOKADA_FLUTTERA.parent.joinpath("engine.stamp").stat().st_uid
+    assert BLOKADA_FLUTTERA.stat().st_gid == BLOKADA_FLUTTERA.parent.joinpath("engine.stamp").stat().st_gid
