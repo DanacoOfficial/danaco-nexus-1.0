@@ -15,6 +15,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --prod
 
 FROM node:24-bookworm-slim
+# The runtime needs only node: npm and corepack (with their bundled tar, undici, ip-address) are removed.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=13001
 WORKDIR /app
 COPY --from=deps --chown=node:node /app/node_modules ./node_modules
