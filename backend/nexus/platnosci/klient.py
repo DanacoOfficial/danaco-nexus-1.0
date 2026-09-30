@@ -29,7 +29,9 @@ CZAS_ODPOWIEDZI = "_czas_odpowiedzi_stripe"
 #: klucza, komunikat dla programisty po angielsku) idzie wyłącznie do dziennika.
 KOMUNIKAT_BRAK_POLACZENIA = "Nie udało się połączyć z systemem płatności. Spróbuj za chwilę."
 KOMUNIKAT_ODPOWIEDZ_NIEPOPRAWNA = "System płatności odpowiedział niepoprawnie. Spróbuj za chwilę."
-KOMUNIKAT_ODMOWA = "System płatności odrzucił zlecenie. Sprawdź dane i spróbuj ponownie albo skontaktuj się z pomocą."
+KOMUNIKAT_ODMOWA = (
+    "System płatności odrzucił zlecenie. Sprawdź dane i spróbuj ponownie albo skontaktuj się z pomocą."
+)
 
 
 class BladStripe(Exception):
@@ -162,7 +164,9 @@ class KlientHttpStripe:
         try:
             wynik = odpowiedz.json()
         except ValueError as blad:
-            logger.warning("Stripe %s %s → %s: odpowiedź nie jest JSON-em", metoda, sciezka, odpowiedz.status_code)
+            logger.warning(
+                "Stripe %s %s → %s: odpowiedź nie jest JSON-em", metoda, sciezka, odpowiedz.status_code
+            )
             raise BladStripe(KOMUNIKAT_ODPOWIEDZ_NIEPOPRAWNA) from blad
         if odpowiedz.status_code >= 400:
             blad_stripe = wynik.get("error", {}) if isinstance(wynik, dict) else {}

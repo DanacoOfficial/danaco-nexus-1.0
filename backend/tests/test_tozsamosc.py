@@ -126,9 +126,7 @@ def test_katalog_narzedzi_na_stronie_nie_wymienia_silnikow() -> None:
 def test_katalog_narzedzi_ma_przyklad_przy_kazdej_pozycji() -> None:
     """Pusty przykład zostawia w katalogu samą nazwę i opis — bez pokazania, jak o to poprosić."""
     katalog = (REPO / "frontend" / "src" / "dane" / "narzedzia.ts").read_text(encoding="utf-8")
-    wzorzec = (
-        r'"id": "([a-z0-9_]+)",\n\s*"nazwa": "[^"]*",\n\s*"opis": "[^"]*",\n\s*"przyklad": ""'
-    )
+    wzorzec = r'"id": "([a-z0-9_]+)",\n\s*"nazwa": "[^"]*",\n\s*"opis": "[^"]*",\n\s*"przyklad": ""'
     puste = re.findall(wzorzec, katalog)
     assert puste == [], f"narzędzia bez przykładu polecenia: {puste}"
 
@@ -175,11 +173,15 @@ def test_tlumacz_nie_przekazuje_tresci_bledu_silnika() -> None:
     _czysty(str(blad.value))
 
 
-def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     uruchom = tlumaczenie._default_runner(5)
 
     def zly_kod(*_a: object, **_k: object) -> SimpleNamespace:
-        return SimpleNamespace(returncode=1, stdout="", stderr="Claude Code CLI: Traceback ... /danaco/uslugi/claude")
+        return SimpleNamespace(
+            returncode=1, stdout="", stderr="Claude Code CLI: Traceback ... /danaco/uslugi/claude"
+        )
 
     monkeypatch.setattr(subprocess, "run", zly_kod)
     with pytest.raises(tlumaczenie.TranslationError) as blad:
@@ -225,7 +227,13 @@ def test_stripe_brak_polaczenia_nie_pokazuje_tresci_wyjatku() -> None:
 def test_stripe_komunikat_dla_programisty_nie_trafia_do_klienta() -> None:
     def odpowiedz(_zadanie: httpx.Request) -> httpx.Response:
         return httpx.Response(
-            401, json={"error": {"type": "invalid_request_error", "message": "Invalid API Key provided: sk_test_***123"}}
+            401,
+            json={
+                "error": {
+                    "type": "invalid_request_error",
+                    "message": "Invalid API Key provided: sk_test_***123",
+                }
+            },
         )
 
     blad = _blad_stripe(httpx.MockTransport(odpowiedz))
@@ -246,7 +254,9 @@ def test_stripe_blad_serwera_dostawcy_to_komunikat_ogolny() -> None:
 
 def test_stripe_odmowa_karty_zachowuje_tekst_dla_platnika() -> None:
     def odpowiedz(_zadanie: httpx.Request) -> httpx.Response:
-        return httpx.Response(402, json={"error": {"type": "card_error", "message": "Twoja karta została odrzucona."}})
+        return httpx.Response(
+            402, json={"error": {"type": "card_error", "message": "Twoja karta została odrzucona."}}
+        )
 
     blad = _blad_stripe(httpx.MockTransport(odpowiedz))
 

@@ -31,7 +31,8 @@ router = APIRouter(prefix="/api/nowosci", tags=["nowosci"], dependencies=[Depend
 
 #: Ile pozycji oddajemy. Plik bywa długi, a okno ma pokazać, co się zmieniło teraz.
 LIMIT = 12
-#: Ile znaków treści pokazujemy. Wpisy bywają długie; w oknie ma zostać zdanie, po którym wiadomo, czego dotyczy zmiana.
+#: Ile znaków treści pokazujemy. Wpisy bywają długie; w oknie ma zostać zdanie,
+#: po którym wiadomo, czego dotyczy zmiana.
 DLUGOSC_TRESCI = 220
 #: Nagłówek sekcji pliku: „## [Nieopublikowane]” albo „## [1.2.0] - 2026-09-21”.
 SEKCJA = re.compile(r"^##\s+\[([^\]]+)\](?:\s*[-–]\s*(\S+))?\s*$")
