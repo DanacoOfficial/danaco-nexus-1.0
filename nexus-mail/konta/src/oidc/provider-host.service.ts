@@ -47,7 +47,10 @@ export class ProviderHost implements OnApplicationShutdown {
     await this.refresh();
     this.timer = setInterval(() => {
       void this.maintain().catch((error: unknown) => {
-        this.logger.error({ error: error instanceof Error ? error.message : 'unknown error' }, 'maintenance failed');
+        this.logger.error(
+          { error: error instanceof Error ? error.message : 'unknown error' },
+          'maintenance failed',
+        );
       });
     }, MAINTENANCE_INTERVAL_MS);
     this.timer.unref();

@@ -15,8 +15,6 @@ export class DomainError extends Error {
 }
 
 export const Errors = {
-  validation: (details: Record<string, unknown>) =>
-    new DomainError('validation_failed', 422, 'The request contains invalid fields.', details),
   unauthorized: () => new DomainError('unauthorized', 401, 'Authentication is required.'),
   forbidden: () => new DomainError('forbidden', 403, 'You are not allowed to perform this action.'),
   notFound: (what: string) => new DomainError('not_found', 404, `${what} was not found.`),
@@ -38,7 +36,6 @@ export const Errors = {
   captchaFailed: () => new DomainError('captcha_failed', 400, 'The captcha check did not pass.'),
   weakPassword: (problems: string[]) =>
     new DomainError('weak_password', 422, 'The password does not meet the password policy.', { problems }),
-  mfaRequired: () => new DomainError('mfa_required', 401, 'A second factor is required.'),
   invalidSecondFactor: () =>
     new DomainError('invalid_second_factor', 401, 'The verification code is incorrect.'),
 } as const;

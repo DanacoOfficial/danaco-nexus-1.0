@@ -63,25 +63,20 @@ async function exchange(
     throw new Error(
       `no authorization code: ${callback.status} ${callback.location} ${callback.text.slice(0, 300)}`,
     );
-  const token = await agent
-    .post('/oidc/token')
-    .type('form')
-    .send({
-      grant_type: 'authorization_code',
-      code,
-      redirect_uri: WEB_CLIENT.redirect_uri,
-      client_id: WEB_CLIENT.client_id,
-      code_verifier: verifier,
-      resource,
-    });
+  const token = await agent.post('/oidc/token').type('form').send({
+    grant_type: 'authorization_code',
+    code,
+    redirect_uri: WEB_CLIENT.redirect_uri,
+    client_id: WEB_CLIENT.client_id,
+    code_verifier: verifier,
+    resource,
+  });
   return token;
 }
 
 describe('OIDC authorization code flow with PKCE', () => {
   it('publishes discovery metadata that Stalwart can consume', async () => {
-    const response = await request(t.http)
-      .get('/oidc/.well-known/openid-configuration')
-      .expect(200);
+    const response = await request(t.http).get('/oidc/.well-known/openid-configuration').expect(200);
     const metadata = response.body as Record<string, unknown>;
     expect(metadata['issuer']).toBe('http://127.0.0.1/oidc');
     // Endpoint URLs follow the request host (the public host behind the reverse proxy in production).
@@ -161,14 +156,11 @@ describe('OIDC authorization code flow with PKCE', () => {
       .send({ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: WEB_CLIENT.client_id });
     expect(replay.status).toBe(400);
     expect((replay.body as { error: string }).error).toBe('invalid_grant');
-    const afterReuse = await agent
-      .post('/oidc/token')
-      .type('form')
-      .send({
-        grant_type: 'refresh_token',
-        refresh_token: rotated.refresh_token,
-        client_id: WEB_CLIENT.client_id,
-      });
+    const afterReuse = await agent.post('/oidc/token').type('form').send({
+      grant_type: 'refresh_token',
+      refresh_token: rotated.refresh_token,
+      client_id: WEB_CLIENT.client_id,
+    });
     expect(afterReuse.status).toBe(400);
     const events = await t.db
       .selectFrom('security_events')

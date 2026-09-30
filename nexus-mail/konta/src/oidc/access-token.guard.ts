@@ -1,9 +1,12 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable, SetMetadata } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { Kysely } from 'kysely';
 import type { Request } from 'express';
 import { createLocalJWKSet, jwtVerify, type JWK, type JWTPayload } from 'jose';
 import { Errors } from '../common/errors.js';
 import { APP_CONFIG, type AppConfig, issuerUrl } from '../config/config.js';
+import { DATABASE } from '../database/database.js';
+import type { Database } from '../database/schema.js';
 import { SigningKeysService } from './signing-keys.service.js';
 
 export const ACCOUNTS_AUDIENCE = 'nexus-accounts';
@@ -37,7 +40,28 @@ export class AccessTokenGuard implements CanActivate {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     private readonly keys: SigningKeysService,
     private readonly reflector: Reflector,
+    @Inject(DATABASE) private readonly db: Kysely<Database>,
   ) {}
+
+  /**
+   * The accounts API changes security settings, so a user token must still belong to a live session
+   * of an active account; the mail server, which only reads mail, relies on the short token lifetime.
+   */
+  private async assertLive(subject: string, sessionUid: string | null): Promise<void> {
+    const user = await this.db
+      .selectFrom('users')
+      .select('status')
+      .where('id', '=', subject)
+      .executeTakeFirst();
+    if (user?.status !== 'active') throw Errors.unauthorized();
+    if (sessionUid === null) return;
+    const device = await this.db
+      .selectFrom('devices')
+      .select('revoked_at')
+      .where('session_uid', '=', sessionUid)
+      .executeTakeFirst();
+    if (device?.revoked_at) throw Errors.unauthorized();
+  }
 
   async canActivate(execution: ExecutionContext): Promise<boolean> {
     const request = execution.switchToHttp().getRequest<Request>();
@@ -70,13 +94,10 @@ export class AccessTokenGuard implements CanActivate {
     if (required.length > 0 && !required.some((scope) => scopes.has(scope))) throw Errors.forbidden();
     const clientId = typeof payload['client_id'] === 'string' ? payload['client_id'] : '';
     const subject = typeof payload.sub === 'string' ? payload.sub : clientId;
-    request.principal = {
-      subject,
-      clientId,
-      scopes,
-      sessionUid: typeof payload['sid'] === 'string' ? payload['sid'] : null,
-      isUser: subject !== clientId,
-    };
+    const sessionUid = typeof payload['sid'] === 'string' ? payload['sid'] : null;
+    const isUser = subject !== clientId;
+    if (isUser) await this.assertLive(subject, sessionUid);
+    request.principal = { subject, clientId, scopes, sessionUid, isUser };
     return true;
   }
 }

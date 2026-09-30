@@ -54,7 +54,11 @@ export class PasswordService {
     await this.limits.consume({ name: 'password-change:user', points: 10, durationSeconds: 3600 }, userId);
     if (!(await verifyPassword(user.password_hash, request.currentPassword)))
       throw Errors.invalidCredentials();
-    const problems = checkPassword(request.newPassword, user.email, await this.minimumLength(user.organization_id));
+    const problems = checkPassword(
+      request.newPassword,
+      user.email,
+      await this.minimumLength(user.organization_id),
+    );
     if (problems.length > 0) throw Errors.weakPassword(problems);
     await this.users.update(userId, {
       password_hash: await hashPassword(request.newPassword),
@@ -93,11 +97,17 @@ export class PasswordService {
 
   async completeReset(input: z.input<typeof ResetCompleteSchema>, context: RequestContext): Promise<void> {
     const request = ResetCompleteSchema.parse(input);
-    const consumed = await this.tokens.consume(request.token, 'password_reset');
-    const user = await this.users.byId(consumed.userId);
+    // A rejected password must not burn the link, so the token is only read until the password passes.
+    const pending = await this.tokens.peek(request.token, 'password_reset');
+    const user = await this.users.byId(pending.userId);
     if (!user) throw Errors.invalidToken();
-    const problems = checkPassword(request.newPassword, user.email, await this.minimumLength(user.organization_id));
+    const problems = checkPassword(
+      request.newPassword,
+      user.email,
+      await this.minimumLength(user.organization_id),
+    );
     if (problems.length > 0) throw Errors.weakPassword(problems);
+    await this.tokens.consume(request.token, 'password_reset');
     await this.users.update(user.id, {
       password_hash: await hashPassword(request.newPassword),
       password_changed_at: new Date(),

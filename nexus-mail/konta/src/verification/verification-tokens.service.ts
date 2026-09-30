@@ -50,6 +50,20 @@ export class VerificationTokensService {
     return token;
   }
 
+  /** Owner of a valid, unused token without using it up — lets callers validate input first. */
+  async peek(token: string, purpose: TokenPurpose, now = new Date()): Promise<ConsumedToken> {
+    const row = await this.db
+      .selectFrom('verification_tokens')
+      .select(['user_id', 'new_email'])
+      .where('token_hash', '=', hashToken(token))
+      .where('purpose', '=', purpose)
+      .where('consumed_at', 'is', null)
+      .where('expires_at', '>', now)
+      .executeTakeFirst();
+    if (!row) throw Errors.invalidToken();
+    return { userId: row.user_id, newEmail: row.new_email };
+  }
+
   /** Marks the token used in the same statement that checks it, so two concurrent uses cannot both succeed. */
   async consume(token: string, purpose: TokenPurpose, now = new Date()): Promise<ConsumedToken> {
     const row = await this.db

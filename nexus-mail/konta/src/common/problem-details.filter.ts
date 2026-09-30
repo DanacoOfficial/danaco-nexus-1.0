@@ -61,8 +61,13 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const response = http.getResponse<Response>();
     const problem = toProblem(error, request.originalUrl);
     if (problem.status >= 500) {
+      // Error messages can echo request data (addresses, names), so only the class and frames are logged.
       this.logger.error(
-        { path: request.path, error: error instanceof Error ? error.stack : String(error) },
+        {
+          path: request.path,
+          error: error instanceof Error ? error.name : typeof error,
+          frames: error instanceof Error ? (error.stack ?? '').split('\n').slice(1, 8).join('\n') : '',
+        },
         'unhandled error',
       );
     }
