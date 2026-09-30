@@ -73,4 +73,29 @@ test('invites a guest to an event through the server', async ({ browser }) => {
   }
   expect(JSON.stringify(found)).toContain('Spotkanie projektowe');
   expect(JSON.stringify(found)).toContain('"type":"created"');
+
+  // The guest accepts; the organizer's copy of the event learns the answer (iTIP REPLY).
+  const guestEvent = (found as { methodResponses: [string, { list?: { id: string }[] }, string][] }).methodResponses[1]![1]
+    .list![0]!.id;
+  const answered = await jmap(guestPage, [
+    [
+      'CalendarEvent/set',
+      {
+        accountId: 'ACCOUNT',
+        sendSchedulingMessages: true,
+        update: { [guestEvent]: { 'participants/guest/participationStatus': 'accepted' } },
+      },
+      'r',
+    ],
+  ]);
+  expect(JSON.stringify(answered)).toContain('"updated"');
+  let status = '';
+  for (let attempt = 0; attempt < 8 && status !== 'accepted'; attempt += 1) {
+    await organizerPage.waitForTimeout(3000);
+    const own = (await jmap(organizerPage, [
+      ['CalendarEvent/get', { accountId: 'ACCOUNT', ids: null, properties: ['participants'] }, 'o'],
+    ])) as { methodResponses: [string, { list: { participants: Record<string, { participationStatus?: string }> }[] }, string][] };
+    status = own.methodResponses[0]![1].list[0]?.participants['guest']?.participationStatus ?? '';
+  }
+  expect(status).toBe('accepted');
 });
