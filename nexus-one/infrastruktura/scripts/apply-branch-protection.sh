@@ -17,5 +17,7 @@ for repo in $(jq -r '.repositories | keys[]' "${root}/github/repositories.json")
     echo "${body}"
   else
     echo "${body}" | gh api --method PUT "repos/${owner}/${repo}/branches/main/protection" --input -
+    # Signed commits have their own endpoint.
+    gh api --method POST "repos/${owner}/${repo}/branches/main/protection/required_signatures"
   fi
 done
