@@ -1,7 +1,8 @@
 packages:
   - packages/*
 allowBuilds:
-  esbuild: set this to true or false
+  # Vite, Vitest and Storybook need the native esbuild binary.
+  esbuild: true
 minimumReleaseAgeExclude:
   - '@typescript-eslint/eslint-plugin@8.71.0'
   - '@typescript-eslint/parser@8.71.0'
