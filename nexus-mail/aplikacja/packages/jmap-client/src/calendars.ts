@@ -136,6 +136,17 @@ export class CalendarApi {
     return id ?? (response.created?.['event'] as { id: Id }).id;
   }
 
+  /** Changes only the given properties, leaving server-managed ones (uid, updated…) untouched. */
+  async update(id: Id, patch: Partial<EventInput>): Promise<void> {
+    const response = await this.client.call<SetResponse<CalendarEvent>>(
+      'CalendarEvent/set',
+      { accountId: this.accountId, update: { [id]: patch } },
+      USING,
+    );
+    const failure = response.notUpdated?.[id];
+    if (failure) throw new Error(failure.description ?? failure.type);
+  }
+
   async remove(id: Id): Promise<void> {
     const response = await this.client.call<SetResponse<CalendarEvent>>(
       'CalendarEvent/set',

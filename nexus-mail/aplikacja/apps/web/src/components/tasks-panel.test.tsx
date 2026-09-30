@@ -13,6 +13,7 @@ function tasksApi(overrides: Record<string, unknown> = {}) {
     calendars: vi.fn(() => Promise.resolve([{ id: 'c0', name: 'Inny', isSubscribed: true, sortOrder: 1 }, { id: 'c1', name: 'Mój', isDefault: true, isSubscribed: true, sortOrder: 0 }])),
     tasks: vi.fn(() => Promise.resolve([open, done])),
     save: vi.fn(() => Promise.resolve('t9')),
+    update: vi.fn(() => Promise.resolve()),
     remove: vi.fn(() => Promise.resolve()),
     ...overrides,
   } as never as Parameters<typeof TasksPanel>[0]['api'] & Record<string, ReturnType<typeof vi.fn>>;
@@ -56,11 +57,11 @@ describe('TasksPanel', () => {
     const boxes = screen.getAllByRole('checkbox');
     fireEvent.click(boxes[0]!);
     await waitFor(() => {
-      expect(api.save).toHaveBeenLastCalledWith({ ...open, id: undefined, progress: 'completed' }, 't1');
+      expect(api.update).toHaveBeenLastCalledWith('t1', { progress: 'completed' });
     });
     fireEvent.click(boxes[1]!);
     await waitFor(() => {
-      expect(api.save).toHaveBeenLastCalledWith(expect.objectContaining({ progress: 'needs-action', title: 'Faktura' }), 't2');
+      expect(api.update).toHaveBeenLastCalledWith('t2', { progress: 'needs-action' });
     });
     fireEvent.click(screen.getByRole('button', { name: `${t.delete} Raport` }));
     await waitFor(() => {
