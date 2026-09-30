@@ -20,12 +20,17 @@ afterAll(async () => t.close());
 
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
-async function registerPasskey(token: string, authenticator: SoftAuthenticator, name = 'Laptop') {
+async function registerPasskey(
+  token: string,
+  authenticator: SoftAuthenticator,
+  name = 'Laptop',
+  transports: string[] | null = ['internal'],
+) {
   const options = await request(t.http).post('/v1/me/passkeys/options').set(bearer(token)).expect(201);
   return request(t.http)
     .post('/v1/me/passkeys')
     .set(bearer(token))
-    .send({ name, response: authenticator.register(options.body as { challenge: string }) });
+    .send({ name, response: authenticator.register(options.body as { challenge: string }, transports) });
 }
 
 describe('passkeys', () => {
@@ -162,5 +167,52 @@ describe('organization-enforced MFA', () => {
       .send({ code: '123456' })
       .expect(400);
     await request(t.http).post('/interaction/expired/mfa').type('form').send({ code: '123456' }).expect(400);
+  });
+});
+
+describe('passkeys as a second factor', () => {
+  it('lists the account passkeys after the password, keeps backup codes when TOTP is disabled and names nameless keys', async () => {
+    const { generate } = await import('otplib');
+    const userId = await registerAndVerify(t, 'second@example.com');
+    const token = await accountToken(t, 'second@example.com');
+    const authenticator = new SoftAuthenticator('example.com', ORIGIN);
+    // Some authenticators do not report transports.
+    const first = await registerPasskey(token, authenticator, '   ', null);
+    expect(first.body).toMatchObject({ name: 'Passkey' });
+    const options = await request(t.http).post('/v1/me/passkeys/options').set(bearer(token)).expect(201);
+    expect((options.body as { excludeCredentials: unknown[] }).excludeCredentials).toHaveLength(1);
+    await request(t.http)
+      .patch(`/v1/me/passkeys/${(first.body as { id: string }).id}`)
+      .set(bearer(token))
+      .send({ name: '  ' })
+      .expect(204);
+
+    const enrollment = await request(t.http).post('/v1/me/mfa/totp').set(bearer(token)).expect(201);
+    const secret = (enrollment.body as { secret: string }).secret;
+    await request(t.http)
+      .post('/v1/me/mfa/totp/confirm')
+      .set(bearer(token))
+      .send({ code: await generate({ secret, epoch: Math.floor(Date.now() / 1000) - 30 }) })
+      .expect(201);
+    await request(t.http).patch('/v1/me').set(bearer(token)).send({ displayName: 'Only Name' }).expect(200);
+    await request(t.http).patch('/v1/me').set(bearer(token)).send({ locale: 'pl-PL' }).expect(200);
+
+    const session = await signIn(t, 'second@example.com');
+    expect(session.login.status).toBe(200);
+    const assertion = await session.agent.post(`/interaction/${session.uid}/passkey/options`).expect(201);
+    expect((assertion.body as { allowCredentials: unknown[] }).allowCredentials).toHaveLength(1);
+    const done = await session.agent
+      .post(`/interaction/${session.uid}/passkey`)
+      .send(authenticator.assert(assertion.body as { challenge: string }, userId))
+      .expect(201);
+    expect((done.body as { redirectTo: string }).redirectTo).toContain('/oidc/');
+
+    await request(t.http)
+      .post('/v1/me/mfa/totp/disable')
+      .set(bearer(token))
+      .send({ code: await generate({ secret }) })
+      .expect(204);
+    const state = await request(t.http).get('/v1/me/mfa').set(bearer(token)).expect(200);
+    expect(state.body).toMatchObject({ totp: false, passkeys: 1, backupCodesRemaining: 10 });
   });
 });

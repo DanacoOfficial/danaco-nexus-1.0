@@ -76,7 +76,10 @@ export class SoftAuthenticator {
   }
 
   /** Response to `navigator.credentials.create()` for the given registration options. */
-  register(options: { challenge: string }): Record<string, unknown> {
+  register(
+    options: { challenge: string },
+    transports: string[] | null = ['internal'],
+  ): Record<string, unknown> {
     const clientDataJSON = this.clientData('webauthn.create', options.challenge);
     const attestationObject = cbor(
       new Map<Cbor, Cbor>([
@@ -94,7 +97,7 @@ export class SoftAuthenticator {
       response: {
         clientDataJSON: b64url(clientDataJSON),
         attestationObject: b64url(attestationObject),
-        transports: ['internal'],
+        ...(transports ? { transports } : {}),
       },
     };
   }

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { sql, type Kysely } from 'kysely';
+import { type Kysely, type NotNull, sql } from 'kysely';
 import { DATABASE } from '../database/database.js';
 import type { Database } from '../database/schema.js';
 
@@ -21,8 +21,9 @@ export class SessionRevocationService {
         .where('kind', 'in', ['AccessToken', 'RefreshToken', 'AuthorizationCode'])
         .where(sql<string>`payload->>'sessionUid'`, '=', sessionUid)
         .where('grant_id', 'is not', null)
+        .$narrowType<{ grant_id: NotNull }>()
         .execute();
-      const grantIds = grants.map((grant) => grant.grant_id).filter((id): id is string => id !== null);
+      const grantIds = grants.map((grant) => grant.grant_id);
       if (grantIds.length > 0) {
         await trx.deleteFrom('oidc_payloads').where('grant_id', 'in', grantIds).execute();
         await trx

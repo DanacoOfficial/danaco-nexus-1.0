@@ -1,0 +1,4 @@
+* @danaco/nexus-mail-maintainers
+/src/oidc/ @danaco/nexus-mail-maintainers @danaco/nexus-mail-security
+/src/mfa/ @danaco/nexus-mail-maintainers @danaco/nexus-mail-security
+/src/crypto/ @danaco/nexus-mail-maintainers @danaco/nexus-mail-security

@@ -46,14 +46,20 @@ export class ProviderHost implements OnApplicationShutdown {
   async start(): Promise<void> {
     await this.refresh();
     this.timer = setInterval(() => {
-      void this.maintain().catch((error: unknown) => {
-        this.logger.error(
-          { error: error instanceof Error ? error.message : 'unknown error' },
-          'maintenance failed',
-        );
-      });
+      void this.maintainSafely();
     }, MAINTENANCE_INTERVAL_MS);
     this.timer.unref();
+  }
+
+  /** One maintenance tick; a failure is logged by class and retried on the next tick. */
+  async maintainSafely(now = new Date()): Promise<boolean> {
+    try {
+      await this.maintain(now);
+      return true;
+    } catch (error) {
+      this.logger.error({ error: error instanceof Error ? error.name : typeof error }, 'maintenance failed');
+      return false;
+    }
   }
 
   async maintain(now = new Date()): Promise<void> {

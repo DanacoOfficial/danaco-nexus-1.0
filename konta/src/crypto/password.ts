@@ -72,7 +72,7 @@ export function checkPassword(password: string, email: string, minLength: number
   if (length < minLength) problems.push('too_short');
   if (length > 256) problems.push('too_long');
   const normalized = password.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const localPart = email.toLowerCase().split('@')[0] ?? '';
+  const localPart = email.toLowerCase().replace(/@.*$/, '');
   if (localPart.length >= 3 && password.toLowerCase().includes(localPart)) problems.push('contains_email');
   if (COMMON_PASSWORDS.has(password.toLowerCase()) || COMMON_PASSWORDS.has(normalized.replace(/\d+$/, ''))) {
     problems.push('too_common');

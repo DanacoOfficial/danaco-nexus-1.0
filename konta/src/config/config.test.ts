@@ -44,6 +44,10 @@ describe('configuration', () => {
     );
   });
 
+  it('accepts a complete production configuration', () => {
+    expect(loadConfig({ ...base, NODE_ENV: 'production' }).NODE_ENV).toBe('production');
+  });
+
   it('enforces production safety rules', () => {
     const problems = issues({
       ...base,

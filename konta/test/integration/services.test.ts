@@ -232,3 +232,56 @@ describe('maintenance helpers', () => {
       .expect(200);
   });
 });
+
+describe('remaining service branches', () => {
+  it('treats a missing organization as having no password policy', async () => {
+    expect(
+      await t.app.get(UsersRepository).organizationPasswordMinLength('00000000-0000-4000-8000-000000000000'),
+    ).toBeNull();
+  });
+
+  it('verifies an address without changing the status of an active or disabled account', async () => {
+    const { RegistrationService } = await import('../../src/registration/registration.service.js');
+    const registration = t.app.get(RegistrationService);
+    const id = await registerAndVerify(t, 'reverify@example.com');
+    const tokens = t.app.get(VerificationTokensService);
+    const again = await tokens.issue(id, 'email_verification');
+    expect(await registration.verifyEmail({ token: again }, context)).toEqual({ userId: id });
+    expect(await t.app.get(UsersRepository).byId(id)).toMatchObject({ status: 'active' });
+    const orphan = await tokens.issue(id, 'email_verification');
+    await t.app.get(UsersRepository).update(id, { status: 'disabled' });
+    expect(await registration.verifyEmail({ token: orphan }, context)).toEqual({ userId: id });
+    expect(await t.app.get(UsersRepository).byId(id)).toMatchObject({ status: 'disabled' });
+  });
+
+  it('checks TOTP only for confirmed authenticators and remembers the last accepted step', async () => {
+    const id = await registerAndVerify(t, 'steps@example.com');
+    const totp = t.app.get(TotpService);
+    const enrollment = await totp.begin(id, 'steps@example.com');
+    expect(await totp.verify(id, await generate({ secret: enrollment.secret }))).toBe(false);
+    await totp.confirm(
+      id,
+      await generate({ secret: enrollment.secret, epoch: Math.floor(Date.now() / 1000) - 30 }),
+    );
+    expect(await totp.verify(id, await generate({ secret: enrollment.secret }))).toBe(true);
+  });
+
+  it('postpones deletion when the lifecycle call fails with a non-error value', async () => {
+    const failing = await startApp(
+      { REGISTRATIONS_PER_IP_PER_DAY: '200', DATA_ENCRYPTION_KEY: t.config.DATA_ENCRYPTION_KEY },
+      () => Promise.reject('connection refused'),
+    );
+    try {
+      const id = await registerAndVerify(failing, 'nonerror@example.com');
+      await failing.app
+        .get(PrivacyService)
+        .scheduleDeletion(id, { password: PASSWORD }, context, new Date('2026-01-01T00:00:00Z'));
+      const result = await failing.app
+        .get(PrivacyService)
+        .processDueDeletions(new Date('2026-02-01T00:00:00Z'));
+      expect(result.failed).toBeGreaterThanOrEqual(1);
+    } finally {
+      await failing.close();
+    }
+  });
+});

@@ -7,7 +7,7 @@ import type { Redis } from 'ioredis';
 import type { InteractionResults } from 'oidc-provider';
 import { z } from 'zod';
 import { AuthenticationService } from '../authentication/authentication.service.js';
-import { DomainError } from '../common/errors.js';
+import { DomainError, failure } from '../common/errors.js';
 import { contextOf } from '../common/request-context.js';
 import { APP_CONFIG, type AppConfig } from '../config/config.js';
 import type { User } from '../database/schema.js';
@@ -179,9 +179,7 @@ export class InteractionController {
         errorView(
           this.locale(request),
           nonce,
-          error instanceof DomainError
-            ? error.message
-            : 'The sign-in request has expired. Start again from the application.',
+          failure(error, 'The sign-in request has expired. Start again from the application.').message,
         ),
       );
     }
@@ -212,9 +210,9 @@ export class InteractionController {
       );
       await this.continueAfterPrimary(request, response, uid, user, ['pwd']);
     } catch (error) {
-      const message = error instanceof DomainError ? error.message : 'Sign-in failed.';
+      const { message, status } = failure(error, 'Sign-in failed.');
       const clientName = await this.clientName(interaction.params['client_id']);
-      this.render(response, error instanceof DomainError ? error.status : 500, (nonce) =>
+      this.render(response, status, (nonce) =>
         loginView(
           this.locale(request),
           nonce,
@@ -262,8 +260,8 @@ export class InteractionController {
       ]);
     } catch (error) {
       const state = await this.authentication.secondFactorState(user);
-      const message = error instanceof DomainError ? error.message : 'Verification failed.';
-      this.render(response, error instanceof DomainError ? error.status : 500, (nonce) =>
+      const { message, status } = failure(error, 'Verification failed.');
+      this.render(response, status, (nonce) =>
         secondFactorView(this.locale(request), nonce, uid, state.methods, message),
       );
     }
@@ -295,7 +293,7 @@ export class InteractionController {
       await this.complete(request, response, uid, user, [...pending.amr, 'otp']);
     } catch (error) {
       const enrollment = await this.totp.begin(user.id, user.email);
-      const message = error instanceof DomainError ? error.message : 'Verification failed.';
+      const { message } = failure(error, 'Verification failed.');
       this.render(response, 401, (nonce) =>
         enrollView(this.locale(request), nonce, uid, enrollment.secret, message),
       );
@@ -356,10 +354,7 @@ export class InteractionController {
       );
       response.json({ redirectTo });
     } catch (error) {
-      const problem =
-        error instanceof DomainError
-          ? error
-          : new DomainError('invalid_second_factor', 401, 'The passkey could not be verified.');
+      const problem = failure(error, 'The passkey could not be verified.', 'invalid_second_factor', 401);
       response
         .status(problem.status)
         .type('application/problem+json')
