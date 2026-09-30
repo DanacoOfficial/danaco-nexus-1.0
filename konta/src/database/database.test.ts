@@ -1,5 +1,5 @@
 import { sql } from 'kysely';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, inject, it } from 'vitest';
 import { testDatabase } from '../../test/support/database.js';
 import { createDatabase, migrateToLatest } from './database.js';
 import { MIGRATIONS, StaticMigrationProvider } from './migrations.js';
@@ -49,5 +49,32 @@ describe('database migrations', () => {
     const unreachable = createDatabase('postgres://nobody:wrong@127.0.0.1:1/none', 1);
     await expect(migrateToLatest(unreachable)).rejects.toThrow(/Migration \(none\) failed/);
     await unreachable.destroy();
+  });
+});
+
+describe('migrations on an empty database', () => {
+  it('builds the whole schema from scratch and names a migration that fails', async () => {
+    const url = new URL(inject('databaseUrl'));
+    const name = `accounts_migration_${Date.now()}`;
+    await sql.raw(`CREATE DATABASE ${name}`).execute(db);
+    url.pathname = `/${name}`;
+    const fresh = createDatabase(url.toString(), 1);
+    try {
+      expect(await migrateToLatest(fresh)).toEqual(Object.keys(MIGRATIONS));
+    } finally {
+      await fresh.destroy();
+    }
+    const brokenName = `${name}_broken`;
+    await sql.raw(`CREATE DATABASE ${brokenName}`).execute(db);
+    url.pathname = `/${brokenName}`;
+    const broken = createDatabase(url.toString(), 1);
+    try {
+      await sql`CREATE TABLE organizations (id integer)`.execute(broken);
+      await expect(migrateToLatest(broken)).rejects.toThrow(/Migration 2026-09-29-001-initial failed/);
+    } finally {
+      await broken.destroy();
+      await sql.raw(`DROP DATABASE ${name}`).execute(db);
+      await sql.raw(`DROP DATABASE ${brokenName}`).execute(db);
+    }
   });
 });

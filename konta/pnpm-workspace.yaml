@@ -35,6 +35,6 @@ minimumReleaseAgeExclude:
   - testcontainers@12.2.0
   - typescript-eslint@8.71.0
 onlyBuiltDependencies:
-  - "@swc/core"
-  - "@node-rs/argon2"
+  - '@swc/core'
+  - '@node-rs/argon2'
   - esbuild

@@ -245,15 +245,20 @@ export class AdminController {
     @Body(new ZodPipe(OrganizationPolicySchema)) body: z.output<typeof OrganizationPolicySchema>,
   ): Promise<OrganizationView> {
     await this.assertAdmin(request);
-    const row = await this.db
-      .updateTable('organizations')
-      .set({
-        ...(body.mfaRequired !== undefined ? { mfa_required: body.mfaRequired } : {}),
-        ...(body.passwordMinLength !== undefined ? { password_min_length: body.passwordMinLength } : {}),
-      })
-      .where('id', '=', id)
-      .returningAll()
-      .executeTakeFirst();
+    const changes = {
+      ...(body.mfaRequired !== undefined ? { mfa_required: body.mfaRequired } : {}),
+      ...(body.passwordMinLength !== undefined ? { password_min_length: body.passwordMinLength } : {}),
+    };
+    // An empty patch would render `UPDATE … SET` without assignments, which PostgreSQL rejects.
+    const row =
+      Object.keys(changes).length === 0
+        ? await this.db.selectFrom('organizations').selectAll().where('id', '=', id).executeTakeFirst()
+        : await this.db
+            .updateTable('organizations')
+            .set(changes)
+            .where('id', '=', id)
+            .returningAll()
+            .executeTakeFirst();
     if (!row) throw Errors.notFound('The organization');
     return {
       id: row.id,

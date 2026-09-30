@@ -373,8 +373,13 @@ export class InteractionController {
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<void> {
-    const interaction = await this.details(request, response);
-    if (interaction.uid !== uid || interaction.prompt.name !== 'consent' || !interaction.session) {
+    const interaction = await this.details(request, response).catch(() => null);
+    if (
+      !interaction ||
+      interaction.uid !== uid ||
+      interaction.prompt.name !== 'consent' ||
+      !interaction.session
+    ) {
       this.render(response, 400, (nonce) =>
         errorView(this.locale(request), nonce, 'The consent request does not match.'),
       );
@@ -404,9 +409,20 @@ export class InteractionController {
   @Post(':uid/abort')
   async abort(@Param('uid') uid: string, @Req() request: Request, @Res() response: Response): Promise<void> {
     await this.valkey.del(this.pendingKey(uid));
-    await this.finish(request, response, {
-      error: 'access_denied',
-      error_description: 'The user denied the request.',
-    });
+    try {
+      await this.finish(request, response, {
+        error: 'access_denied',
+        error_description: 'The user denied the request.',
+      });
+    } catch {
+      // The interaction cookie is gone (expired or never set): nothing is waiting for this answer.
+      this.render(response, 400, (nonce) =>
+        errorView(
+          this.locale(request),
+          nonce,
+          'The sign-in request has expired. Start again from the application.',
+        ),
+      );
+    }
   }
 }

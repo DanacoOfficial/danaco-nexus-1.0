@@ -44,6 +44,8 @@ export class SigningKeysService {
         private_jwk_encrypted: this.box.seal(JSON.stringify(privateJwk), `signing-key:${kid}`),
         public_jwk: JSON.stringify(publicJwk),
         state,
+        // The lifecycle compares these times with `now`, so both come from the same clock.
+        created_at: now,
         activated_at: state === 'current' ? now : null,
       })
       .execute();
