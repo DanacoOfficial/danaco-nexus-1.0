@@ -1,11 +1,19 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const stan = vi.hoisted(() => ({ strony: 3, blad: null as null | { name: string }, otwarcia: 0, zniszczono: 0 }));
+const stan = vi.hoisted(() => ({
+  strony: 3,
+  blad: null as null | { name: string },
+  otwarcia: 0,
+  zniszczono: 0,
+  ustawienia: { workerPort: null as unknown },
+  porty: [] as unknown[],
+  zakonczone: [] as unknown[],
+}));
 
 vi.mock("pdfjs-dist", () => ({
-  GlobalWorkerOptions: {},
-  getDocument: () => ({
+  GlobalWorkerOptions: stan.ustawienia,
+  getDocument: () => (stan.porty.push(stan.ustawienia.workerPort), {
     promise: stan.blad
       ? Promise.reject(stan.blad)
       : Promise.resolve({
@@ -18,18 +26,41 @@ vi.mock("pdfjs-dist", () => ({
     destroy: () => void stan.zniszczono++,
   }),
 }));
-vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?worker", () => ({ default: class { } }));
+vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?worker", () => ({
+  default: class {
+    terminate() {
+      stan.zakonczone.push(this);
+    }
+  },
+}));
 
 afterEach(() => {
   cleanup();
   stan.blad = null;
   stan.strony = 3;
   stan.zniszczono = 0;
+  stan.porty = [];
+  stan.zakonczone = [];
 });
 
 const dane = new TextEncoder().encode("%PDF-1.4").buffer as ArrayBuffer;
 
 describe("PodgladPdf", () => {
+  it("każde otwarcie dokumentu dostaje własny proces roboczy, zamykany po zniszczeniu zadania", async () => {
+    const { PodgladPdf } = await import("../PodgladPdf");
+    const pierwszy = render(<PodgladPdf dane={dane} nazwa="a.pdf" />);
+    await screen.findByRole("toolbar");
+    pierwszy.unmount();
+    render(<PodgladPdf dane={dane} nazwa="a.pdf" />);
+    await screen.findByRole("toolbar");
+    expect(stan.porty).toHaveLength(2);
+    expect(stan.porty[0]).toBeTruthy();
+    expect(stan.porty[1]).toBeTruthy();
+    expect(stan.porty[0]).not.toBe(stan.porty[1]);
+    await waitFor(() => expect(stan.zakonczone).toContain(stan.porty[0]));
+    expect(stan.zakonczone).not.toContain(stan.porty[1]);
+  });
+
   it("pokazuje liczbę stron, kanwy stron i sterowanie", async () => {
     const { PodgladPdf } = await import("../PodgladPdf");
     render(<PodgladPdf dane={dane} nazwa="umowa.pdf" />);
