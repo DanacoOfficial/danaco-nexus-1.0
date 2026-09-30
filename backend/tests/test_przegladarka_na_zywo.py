@@ -218,7 +218,8 @@ def test_rozlaczenie_podgladu_oddaje_sterowanie_agentowi(przegladarka: Przeglada
     klient.zamknij()
     czas = time.monotonic()
     assert przegladarka.polecenie({"akcja": "stan"})["adres"] == "about:blank"
-    assert time.monotonic() - czas < 5
+    # Bez oddania agent czekałby pełne 30 s (CZEKANIE_NA_ODDANIE_MS); granica z zapasem na obciążenie.
+    assert time.monotonic() - czas < 20
 
 
 @BEZ_CHROMIUM
@@ -229,7 +230,7 @@ def test_bezczynnosc_zamyka_sesje_a_agent_dostaje_wyjasnienie(
     monkeypatch.setenv("NEXUS_BEZCZYNNOSC_KROK_MS", "100")
     przegladarka.polecenie({"akcja": "otworz", "adres": "about:blank"})
     gniazdo = gniazdo_konta(przegladarka.wlasciciel)
-    koniec = time.monotonic() + 8
+    koniec = time.monotonic() + 30
     while gniazdo.exists() and time.monotonic() < koniec:
         time.sleep(0.1)
     assert not gniazdo.exists(), "po bezczynności gniazdo sesji ma zniknąć"
@@ -358,7 +359,8 @@ async def uruchom(sesja: SesjaPodgladu) -> asyncio.Task[Any]:
     return asyncio.create_task(sesja.petla_wysylki())
 
 
-async def poczekaj(warunek: Any, limit: float = 3.0) -> None:
+async def poczekaj(warunek: Any, limit: float = 15.0) -> None:
+    """Czeka na warunek do terminu; termin z zapasem na obciążoną maszynę, nie stałe opóźnienie."""
     koniec = time.monotonic() + limit
     while not warunek():
         assert time.monotonic() < koniec, "warunek nie został spełniony"
@@ -408,7 +410,7 @@ async def test_wolny_odbiorca_gubi_stare_klatki_i_zostaje_najnowsza() -> None:
     try:
         for numer in range(1, 9):
             atrapa.emituj("Page.screencastFrame", klatka(numer))
-        await poczekaj(lambda: len(atrapa.parametry("Page.screencastFrameAck")) == 8, 5)
+        await poczekaj(lambda: len(atrapa.parametry("Page.screencastFrameAck")) == 8, 20)
         wyslane = odbiornik.typy("klatka")
         assert len(wyslane) < 8, "wolny odbiorca nie dostaje wszystkich klatek"
         assert sesja.zgubione_klatki >= 1
@@ -1132,12 +1134,16 @@ def test_ws_dziala_na_sesji_swojego_konta_i_przekazuje_klatki(klient: TestClient
         ws.send_json({"typ": "mysz", "zdarzenie": "ruch", "x": 30, "y": 40})
         ws.send_json({"typ": "ping", "t": 1})
         _czekaj_na(ws, "pong")
-    atrapa = atrapa_konta[ADMIN_OWNER]
-    assert atrapa.parametry("Input.dispatchMouseEvent")[0]["x"] == 30
-    for _ in range(100):  # sprzątanie po rozłączeniu kończy się chwilę po zamknięciu gniazda
-        if atrapa.sterowanie == "agent" and atrapa.zamknieta:
-            break
-        time.sleep(0.02)
+        atrapa = atrapa_konta[ADMIN_OWNER]
+        assert atrapa.parametry("Input.dispatchMouseEvent")[0]["x"] == 30
+        # Rozłączenie klienta: sprzątanie serwera ma dojść do końca, zanim wyjście z bloku `with`
+        # anuluje zadanie aplikacji (TestClient anuluje je zaraz po zamknięciu gniazda, więc
+        # sprawdzanie dopiero po wyjściu ścigało się z tym anulowaniem). Termin z zapasem na
+        # obciążoną maszynę, bez stałej liczby krótkich odczekań.
+        ws.close(1000)
+        koniec = time.monotonic() + 30
+        while not (atrapa.sterowanie == "agent" and atrapa.zamknieta) and time.monotonic() < koniec:
+            time.sleep(0.02)
     assert atrapa.sterowanie == "agent", "zamknięcie karty oddaje sterowanie agentowi"
     assert atrapa.zamknieta
 
@@ -1253,6 +1259,30 @@ STRONA = (
 )
 
 
+async def kliknij_do_skutku(
+    sesja: SesjaPodgladu, przegladarka: Przegladarka, x: int, y: int, tytul: str, limit: float = 30.0
+) -> dict[str, Any]:
+    """Klika jako użytkownik, oddaje sterowanie i czeka na tytuł strony; bez skutku klika ponownie.
+
+    Sterowanie wraca do agenta przed każdym odczytem stanu (polecenia agenta czekają na oddanie).
+    Odczyt stanu przechodzi przez sterownik Chromium, więc każdy przebieg ma własny, krótki termin.
+    """
+    koniec = time.monotonic() + limit
+    stan: dict[str, Any] = {}
+    while time.monotonic() < koniec:
+        await sesja.obsluz({"typ": "przejmij"})
+        for zdarzenie in ("wcisnieto", "puszczono"):
+            await sesja.obsluz({"typ": "mysz", "zdarzenie": zdarzenie, "x": x, "y": y, "przycisk": "lewy"})
+        await sesja.obsluz({"typ": "oddaj"})
+        probka = time.monotonic() + 2.0
+        while time.monotonic() < probka:
+            stan = await asyncio.to_thread(przegladarka.polecenie, {"akcja": "stan"})
+            if stan.get("tytul") == tytul:
+                return stan
+            await asyncio.sleep(0.05)
+    return stan
+
+
 @BEZ_CHROMIUM
 async def test_na_prawdziwym_chromium_obraz_wejscie_konsola_siec_i_inspektor(
     przegladarka: Przegladarka, serwer_lokalny: tuple[int, list[str]]
@@ -1292,14 +1322,9 @@ async def test_na_prawdziwym_chromium_obraz_wejscie_konsola_siec_i_inspektor(
         assert zadanie_sieci["metoda"] == "GET" and zadanie_sieci["status"] in (0, 403)
 
         # Klik użytkownika w przycisk zmienia tytuł strony (mapowanie współrzędnych 1:1 w pikselach strony).
-        await asyncio.sleep(0.5)
-        for zdarzenie in ("wcisnieto", "puszczono"):
-            await sesja.obsluz(
-                {"typ": "mysz", "zdarzenie": zdarzenie, "x": 150, "y": 130, "przycisk": "lewy"}
-            )
-        await asyncio.sleep(0.3)
-        await sesja.obsluz({"typ": "oddaj"})
-        stan = await asyncio.to_thread(przegladarka.polecenie, {"akcja": "stan"})
+        # Strona bywa jeszcze nierysowana, gdy przychodzi pierwszy klik (obciążony serwer), więc klik
+        # powtarza się do skutku w terminie z zapasem, zamiast czekać stałą chwilę.
+        stan = await kliknij_do_skutku(sesja, przegladarka, 150, 130, "Kliknieto")
         assert stan["tytul"] == "Kliknieto"
 
         # Select an element: ruch i klik w trybie wskazywania kończą się opisem elementu.
