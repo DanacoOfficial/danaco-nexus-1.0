@@ -13,6 +13,13 @@ jw = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(jw)
 
 
+SKRYPT_LT = Path(__file__).resolve().parents[2] / "deploy" / "seo" / "languagetool_witryny.py"
+_spec_lt = importlib.util.spec_from_file_location("languagetool_witryny", SKRYPT_LT)
+assert _spec_lt and _spec_lt.loader
+lt = importlib.util.module_from_spec(_spec_lt)
+_spec_lt.loader.exec_module(lt)
+
+
 def _sam(linia: str, doslownie: bool = False) -> list[str]:
     return [t.group(0) for t in jw.forma_sam(linia, doslownie)]
 
@@ -159,3 +166,198 @@ def test_zamien_kreski_liczy_i_zapisuje_tylko_tekst_dla_klienta(tmp_path: Path, 
         "Tekst – z pauzą\n```\nkod — zostaje\n```\nKoniec – tu\n"
     )
     assert jw.zamien_kreski(zastosuj=False) == {}
+
+
+def test_zamien_kreski_z_lista_plikow_dotyka_tylko_ich(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "frontend/src/portal").mkdir(parents=True)
+    (tmp_path / "frontend/src/portal/A.ts").write_text('const a = "x — y";\n', encoding="utf-8")
+    (tmp_path / "frontend/src/portal/B.ts").write_text('const b = "x — y";\n', encoding="utf-8")
+    monkeypatch.setattr(jw, "REPO", tmp_path)
+
+    wynik = jw.zamien_kreski(zastosuj=True, tylko=[Path("frontend/src/portal/A.ts")])
+    assert wynik == {"frontend/src/portal/A.ts": 1}
+    assert "–" in (tmp_path / "frontend/src/portal/A.ts").read_text(encoding="utf-8")
+    assert "—" in (tmp_path / "frontend/src/portal/B.ts").read_text(encoding="utf-8")
+
+
+def test_komentarze_jsx_nie_sa_tekstem_dla_klienta(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "frontend/src/landing").mkdir(parents=True)
+    (tmp_path / "frontend/src/landing/A.tsx").write_text(
+        "<p>{/* sam — w tej linii */} Tekst</p>\n"
+        "{/* wielowierszowy sam\n"
+        "   — też */}\n"
+        "<p>Nexus sam pracuje</p>\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(jw, "REPO", tmp_path)
+    uwagi = jw.kontrola_zrodel()
+    assert [u.split(":")[0] for u in uwagi] == ["forma „sam”"]
+    assert "A.tsx:4" in uwagi[0]
+
+
+HTML_STRONY = """<!doctype html><html><head><title>Tytuł poza rootem</title></head><body>
+<script type="application/ld+json">{"name":"Skrypt poza tekstem"}</script>
+<div id="root"><header><nav><a href="/a">Cennik</a><a href="/b">Blog</a></nav></header>
+<main><h1>Nagłówek strony</h1>
+<p>Zdanie z <a href="/x">odsyłaczem</a>, <strong>pogrubieniem</strong>.</p>
+<style>.a{color:red}</style><script>var x = "Kod";</script>
+<div hidden>Ukryte</div>
+<ul class="flex"><li><span>Pierwszy</span></li><li><span>Drugi</span></li></ul>
+<span class="block">Osobny</span><span class="block">blok</span>
+<img alt="Opis obrazu" src="a.png"><br>Po łamaniu</main></div>
+<div>Poza rootem</div></body></html>"""
+
+
+def test_tekst_widoczny_bierze_tylko_root_bez_skryptow_i_ukrytych() -> None:
+    akapity = lt.tekst_widoczny(HTML_STRONY).split("\n\n")
+    assert akapity == [
+        "Cennik Blog",
+        "Nagłówek strony",
+        "Zdanie z odsyłaczem, pogrubieniem.",
+        "Pierwszy",
+        "Drugi",
+        "Osobny",
+        "blok",
+        "Po łamaniu",
+    ]
+
+
+def test_sasiednie_elementy_wbudowane_dostaja_spacje_tylko_miedzy_literami() -> None:
+    html = '<div id="root"><p><a>Załóż konto</a><a>Wypróbuj</a>.<b>tak</b>,</p></div>'
+    assert lt.tekst_widoczny(html) == "Załóż konto Wypróbuj.tak,"
+
+
+def test_adres_strony_z_katalogu_prerenderu(tmp_path: Path) -> None:
+    (tmp_path / "portal" / "cennik").mkdir(parents=True)
+    assert lt.adres_strony(tmp_path, tmp_path / "index.html") == "/"
+    assert lt.adres_strony(tmp_path, tmp_path / "portal" / "cennik" / "index.html") == "/portal/cennik"
+
+
+WYJATKI_LT = {
+    "reguly_pomijane": [{"regula": "BRAK_KROPKI", "powod": "etykiety"}],
+    "reguly_w_etykietach": [{"regula": "UPPERCASE_SENTENCE_START", "maks_slow": 3, "powod": "znaczniki"}],
+    "slowa": [
+        {"slowo": "Danaco", "powod": "marka"},
+        {"slowo": "CalDAV", "powod": "protokół"},
+    ],
+    "trafienia_poprawne": [
+        {"regula": "KLIKNAC_W_NA", "fragment": "Kliknij na", "powod": "nazwa narzędzia"},
+        {"regula": "BRAK_ZNAKU_ZAPYTANIA", "fragment": ".", "kontekst": "nie robi", "powod": "nagłówek"},
+    ],
+    "zawsze_bledy_kontekst": [{"kontekst": "Kliknij na sam", "powod": "błąd mimo wpisu"}],
+}
+
+
+def _wyjatki(tmp_path: Path, dane: dict) -> dict:
+    plik = tmp_path / "wyjatki.json"
+    plik.write_text(json.dumps(dane, ensure_ascii=False), encoding="utf-8")
+    return lt.wczytaj_wyjatki(plik)
+
+
+def _t(regula: str, fragment: str, kontekst: str = "", **reszta) -> dict:
+    return {"regula": regula, "fragment": fragment, "kontekst": kontekst, **reszta}
+
+
+def test_odsiew_regul_slow_i_trafien_poprawnych(tmp_path: Path) -> None:
+    w = _wyjatki(tmp_path, WYJATKI_LT)
+    assert lt.czy_wyjatek(_t("BRAK_KROPKI", "x"), w)
+    assert lt.czy_wyjatek(_t("MORFOLOGIK_RULE_PL_PL", "danaco"), w)
+    assert lt.czy_wyjatek(_t("NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER", "CalDAV"), w)
+    assert not lt.czy_wyjatek(_t("MORFOLOGIK_RULE_PL_PL", "literuwka"), w)
+    assert lt.czy_wyjatek(_t("KLIKNAC_W_NA", "Kliknij na", "Kliknij na stronie"), w)
+    assert not lt.czy_wyjatek(_t("KLIKNAC_W_NA", "Kliknij na", "Kliknij na sam"), w)
+    assert lt.czy_wyjatek(_t("BRAK_ZNAKU_ZAPYTANIA", ".", "Czego serwer nie robi."), w)
+    assert not lt.czy_wyjatek(_t("BRAK_ZNAKU_ZAPYTANIA", ".", "Inne zdanie."), w)
+
+
+def test_regula_dla_etykiet_dziala_tylko_na_poczatku_krotkiego_akapitu(tmp_path: Path) -> None:
+    w = _wyjatki(tmp_path, WYJATKI_LT)
+    regula = "UPPERCASE_SENTENCE_START"
+    assert lt.czy_wyjatek(_t(regula, "konto", poczatek_akapitu=True, slow_w_akapicie=2), w)
+    assert not lt.czy_wyjatek(_t(regula, "konto", poczatek_akapitu=True, slow_w_akapicie=9), w)
+    assert not lt.czy_wyjatek(_t(regula, "konto", poczatek_akapitu=False, slow_w_akapicie=2), w)
+
+
+def test_wyjatek_bez_uzasadnienia_jest_odrzucany(tmp_path: Path) -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="bez uzasadnienia"):
+        _wyjatki(tmp_path, {"slowa": [{"slowo": "X"}]})
+
+
+def _atrapa_lt(monkeypatch, odpowiedzi: list[dict] | None = None, blad: bool = False) -> list[str]:
+    wyslane: list[str] = []
+
+    def zapytaj(adres: str, tekst: str) -> dict:
+        if blad:
+            raise lt.UsługaNiedostępna("atrapa")
+        wyslane.append(tekst)
+        return {"matches": [m for m in (odpowiedzi or []) if m["fragment"] in tekst]}
+
+    monkeypatch.setattr(lt, "zapytaj", zapytaj)
+    return wyslane
+
+
+def _trafienie(tekst: str, fragment: str, regula: str = "MORFOLOGIK_RULE_PL_PL") -> dict:
+    return {
+        "fragment": fragment,
+        "offset": tekst.index(fragment),
+        "length": len(fragment),
+        "message": "Możliwa literówka",
+        "rule": {"id": regula},
+        "context": {"text": tekst},
+    }
+
+
+def _strona(katalog: Path, sciezka: str, tekst: str) -> None:
+    plik = katalog / sciezka / "index.html"
+    plik.parent.mkdir(parents=True, exist_ok=True)
+    plik.write_text(f'<html><body><div id="root"><p>{tekst}</p></div></body></html>', encoding="utf-8")
+
+
+def test_main_kody_wyjscia_i_format_wyniku(tmp_path: Path, monkeypatch, capsys) -> None:
+    katalog = tmp_path / "prerender"
+    _strona(katalog, "portal/cennik", "Danaco ma literuwka w tekście")
+    _strona(katalog, ".", "Poprawny tekst")
+    wyjatki = tmp_path / "w.json"
+    wyjatki.write_text(json.dumps(WYJATKI_LT, ensure_ascii=False), encoding="utf-8")
+    argumenty = [
+        "--katalog",
+        str(katalog),
+        "--adres",
+        "http://x",
+        "--wyjatki",
+        str(wyjatki),
+        "--rownolegle",
+        "2",
+    ]
+
+    tekst = "Danaco ma literuwka w tekście"
+    wyslane = _atrapa_lt(monkeypatch, [_trafienie(tekst, "Danaco"), _trafienie(tekst, "literuwka")])
+    assert lt.main(argumenty) == 1
+    wyjscie = capsys.readouterr().out.splitlines()
+    assert wyjscie[0].startswith("/portal/cennik: MORFOLOGIK_RULE_PL_PL: „literuwka”")
+    assert wyjscie[-1] == "LanguageTool: 2 adresów, błędów po odsiewie: 1"
+    assert len(wyslane) == 2
+
+    _atrapa_lt(monkeypatch, [_trafienie(tekst, "Danaco")])
+    assert lt.main(argumenty) == 0
+
+    _atrapa_lt(monkeypatch, blad=True)
+    assert lt.main(argumenty) == 2
+    assert "niedostępny" in capsys.readouterr().err
+
+
+def test_main_bledne_wywolanie_daje_kod_2(tmp_path: Path, capsys) -> None:
+    wyjatki = tmp_path / "w.json"
+    wyjatki.write_text("{}", encoding="utf-8")
+    assert lt.main(["--katalog", str(tmp_path / "brak"), "--wyjatki", str(wyjatki)]) == 2
+    (tmp_path / "pusty").mkdir()
+    assert lt.main(["--katalog", str(tmp_path / "pusty"), "--wyjatki", str(wyjatki)]) == 2
+    assert "brak plików index.html" in capsys.readouterr().err
+
+
+def test_plik_wyjatkow_z_repozytorium_ma_uzasadnienia_i_poprawny_format() -> None:
+    plik = SKRYPT_LT.with_name("languagetool_wyjatki.json")
+    wyjatki = lt.wczytaj_wyjatki(plik)
+    assert wyjatki["reguly"] and wyjatki["slowa"] and wyjatki["poprawne"]
