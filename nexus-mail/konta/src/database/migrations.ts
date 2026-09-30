@@ -207,6 +207,17 @@ export const MIGRATIONS: Record<string, Migration> = {
       return Promise.reject(new Error('The initial schema is not reversible; restore from backup instead.'));
     },
   },
+  /** Mailbox address used to sign in to mail (ADR-0022); distinct from the contact address. */
+  '2026-09-30-001-mail-address': {
+    async up(db: Kysely<unknown>): Promise<void> {
+      await db.schema.alterTable('users').addColumn('mail_address', 'text').execute();
+      await sql`CREATE UNIQUE INDEX users_mail_address ON users (lower(mail_address))`.execute(db);
+    },
+    async down(db: Kysely<unknown>): Promise<void> {
+      await db.schema.dropIndex('users_mail_address').execute();
+      await db.schema.alterTable('users').dropColumn('mail_address').execute();
+    },
+  },
 };
 
 export class StaticMigrationProvider implements MigrationProvider {

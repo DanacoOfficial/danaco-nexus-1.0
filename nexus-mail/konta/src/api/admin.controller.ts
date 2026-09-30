@@ -8,13 +8,14 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
-import type { Kysely } from 'kysely';
+import { type Kysely, sql } from 'kysely';
 import { z } from 'zod';
 import { Errors } from '../common/errors.js';
 import { Context, type RequestContext } from '../common/request-context.js';
@@ -45,6 +46,7 @@ const OrganizationPolicySchema = z
   .object({ mfaRequired: z.boolean(), passwordMinLength: z.number().int().min(8).max(128) })
   .partial();
 const MembershipSchema = z.object({ organizationId: z.uuid().nullable() });
+const MailAddressSchema = z.object({ address: z.email().max(254).nullable() });
 
 interface OrganizationView {
   id: string;
@@ -136,6 +138,36 @@ export class AdminController {
       locked_until: null,
     });
     await this.securityLog.record('account_enabled', id, context, { by: request.principal?.subject });
+  }
+
+  /**
+   * Mailbox address of the account (ADR-0022), set by Account Center after the control plane created
+   * the mailbox; tokens for the mail server carry it as `email`.
+   */
+  @Put('users/:id/mail-address')
+  @HttpCode(204)
+  @ZodBody(MailAddressSchema)
+  async setMailAddress(
+    @Req() request: Request,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new ZodPipe(MailAddressSchema)) body: z.output<typeof MailAddressSchema>,
+    @Context() context: RequestContext,
+  ): Promise<void> {
+    await this.assertAdmin(request);
+    const user = await this.users.byId(id);
+    if (!user) throw Errors.notFound('The user');
+    const address = body.address?.toLowerCase() ?? null;
+    if (address) {
+      const holder = await this.db
+        .selectFrom('users')
+        .select('id')
+        .where(sql`lower(mail_address)`, '=', address)
+        .executeTakeFirst();
+      if (holder && holder.id !== id)
+        throw Errors.conflict('mail_address_taken', 'The mailbox address belongs to another account.');
+    }
+    await this.users.update(id, { mail_address: address });
+    await this.securityLog.record('mail_address_changed', id, context, { by: request.principal?.subject });
   }
 
   @Post('users/:id/revoke-sessions')

@@ -30,7 +30,8 @@ export type SecurityEventType =
   | 'account_deleted'
   | 'federated_login'
   | 'account_disabled'
-  | 'account_enabled';
+  | 'account_enabled'
+  | 'mail_address_changed';
 
 export interface SecurityEvent {
   id: string;

@@ -22,6 +22,8 @@ export interface UsersTable {
   email: string;
   email_verified_at: NullableTimestamp;
   display_name: string;
+  /** Mailbox address used to sign in to mail (ADR-0022); null until a mailbox is created. */
+  mail_address: ColumnType<string | null, string | null | undefined, string | null>;
   password_hash: string | null;
   password_changed_at: NullableTimestamp;
   status: UserStatus;

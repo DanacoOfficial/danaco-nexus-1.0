@@ -259,6 +259,60 @@ describe('self-service account API', () => {
   });
 });
 
+describe('mailbox address (ADR-0022)', () => {
+  async function mailTokenEmail(email: string): Promise<unknown> {
+    const { agent, verifier, login } = await signIn(t, email, PASSWORD, ['urn:nexus:mail']);
+    const token = await exchange(agent, String(login.headers['location']), verifier, 'urn:nexus:mail');
+    const accessToken = (token.body as { access_token: string }).access_token;
+    return (
+      JSON.parse(Buffer.from(accessToken.split('.')[1] ?? '', 'base64url').toString()) as { email: unknown }
+    ).email;
+  }
+
+  it('puts the mailbox address into mail tokens once Account Center sets it', async () => {
+    const userId = await registerAndVerify(t, 'contact@example.org');
+    const other = await registerAndVerify(t, 'other@example.org');
+    const admin = await adminToken(t);
+    expect(await mailTokenEmail('contact@example.org')).toBe('contact@example.org');
+    await request(t.http)
+      .put(`/v1/admin/users/${userId}/mail-address`)
+      .set(bearer(admin))
+      .send({ address: 'Ewa@Example.com' })
+      .expect(204);
+    expect(await mailTokenEmail('contact@example.org')).toBe('ewa@example.com');
+    // The account API keeps the contact address.
+    const account = await accountToken(t, 'contact@example.org');
+    const profile = await request(t.http).get('/v1/me').set(bearer(account)).expect(200);
+    expect(profile.body).toMatchObject({ email: 'contact@example.org' });
+    await request(t.http)
+      .put(`/v1/admin/users/${other}/mail-address`)
+      .set(bearer(admin))
+      .send({ address: 'ewa@example.com' })
+      .expect(409);
+    await request(t.http)
+      .put(`/v1/admin/users/${userId}/mail-address`)
+      .set(bearer(admin))
+      .send({ address: 'ewa@example.com' })
+      .expect(204);
+    await request(t.http)
+      .put('/v1/admin/users/00000000-0000-4000-8000-000000000000/mail-address')
+      .set(bearer(admin))
+      .send({ address: null })
+      .expect(404);
+    await request(t.http)
+      .put(`/v1/admin/users/${userId}/mail-address`)
+      .set(bearer(admin))
+      .send({ address: null })
+      .expect(204);
+    expect(await mailTokenEmail('contact@example.org')).toBe('contact@example.org');
+    await request(t.http)
+      .put(`/v1/admin/users/${userId}/mail-address`)
+      .set(bearer(account))
+      .send({ address: 'x@example.com' })
+      .expect(403);
+  });
+});
+
 describe('administration API', () => {
   it('searches, inspects, disables, enables and signs users out', async () => {
     const userId = await registerAndVerify(t, 'managed@example.com');
