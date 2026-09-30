@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, setDeviceToken, type AssistantTurn, type FileInfo } from "../api";
 import { Composer } from "../components/Composer";
 import { CheckIcon, CloseIcon, Logo, MonitorIcon, PlusIcon } from "../components/icons";
-import { PreviewModal } from "../components/PreviewModal";
+import { OknoPodgladu } from "../components/OknoPodgladu";
 import { buttonClass } from "../modules/_biuro/ui";
 import { Button, Select } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
@@ -261,7 +261,7 @@ export function PanelApp() {
           onPrefillConsumed={() => setPrefill("")}
         />
       </div>
-      {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}
+      {preview && <OknoPodgladu file={preview} onClose={() => setPreview(null)} />}
     </div>
   );
 }
