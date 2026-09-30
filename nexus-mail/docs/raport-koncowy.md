@@ -7,11 +7,11 @@ Stan: 2026-09-30. Zlecenie: `docs/zlecenie.md`; szczegóły faz: `PROGRESS.md`; 
 
 | Repozytorium | Commity | Zakres |
 |---|---|---|
-| `nexus-mail` | 106+ | webmail (JMAP, offline, Sieve, cofnięcie i planowanie wysyłki, wyszukiwanie, kalendarz z RSVP, zadania, kontakty, notatki, wiele kont, push, Copilot, hasła aplikacji), Account Center (skrzynki, aliasy, grupy, domeny z kreatorem DNS, bezpieczeństwo: TOTP, kody zapasowe, urządzenia), portal administratora (domeny, użytkownicy i skrzynki, role, audyt, ślad wiadomości), desktop Tauri 2, mobile Expo, design system z 4 motywami, marka, E2E i pomiary |
+| `nexus-mail` | 106+ | webmail (JMAP, offline, Sieve, cofnięcie i planowanie wysyłki, wyszukiwanie, kalendarz z RSVP, zadania, kontakty, notatki, wiele kont, push, Copilot, hasła aplikacji), Account Center (skrzynki, aliasy, grupy, domeny z kreatorem DNS, bezpieczeństwo: TOTP, kody zapasowe, urządzenia), portal administratora (domeny i grupy, użytkownicy, skrzynki z limitem, aliasami, wstrzymaniem wysyłki i legal hold, role, audyt, ślad wiadomości), desktop Tauri 2, mobile Expo, design system z 4 motywami, marka, E2E i pomiary |
 | `nexus-mail-server` | 30 | plan Stalwarta 0.16.24 jako kod, `stalwart-init` (tryb recovery, klucz API), płaszczyzna sterowania (domeny, DKIM z rotacją, skrzynki, listy, samoobsługa, ślad wiadomości, organizacje), OpenTelemetry |
 | `nexus-mail-accounts` | 17 | dostawca OIDC z RFC 8707, rejestracja z CAPTCHA, MFA (TOTP, passkeys, kody), urządzenia, provisioning, OpenTelemetry |
 | `nexus-mail-copilot` | 13 | brama modeli (OpenAI, OpenRouter, Anthropic, Gemini, Ollama) z przełączaniem i limitami, asystent SSE, ochrona przed prompt injection, OpenAPI, OpenTelemetry |
-| `nexus-mail-admin` | 17 | RBAC 4 role × 21 operacji, `admin-api` z audytem, ślad wiadomości i skrzynki w granicach organizacji, OpenAPI, OpenTelemetry |
+| `nexus-mail-admin` | 21 | RBAC 4 role × 21 operacji, `admin-api` z audytem: domeny, grupy, skrzynki (limit, aliasy, wysyłka, legal hold), ślad wiadomości — zawsze w granicach organizacji celu; OpenAPI, OpenTelemetry |
 | `nexus-mail-infra` | 11 | Compose z nakładkami, monitoring (Prometheus, Loki, Tempo, Grafana), kopie i odtworzenie, Helm, Terraform (Hetzner, Cloudflare DNS, ochrona gałęzi GitHub) |
 
 ## Wyniki weryfikacji
