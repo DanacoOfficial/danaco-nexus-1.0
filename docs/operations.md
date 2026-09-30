@@ -72,6 +72,26 @@ nieodwracalnie (owner, admin) — w skrzynce z legal hold portal odmawia (409). 
 bez odpowiedzi oznacza błąd serwera poczty dla części skrzynek; lista jest wtedy niepełna. Każdy
 odczyt i każda akcja trafia do audytu (`organization.quarantine.*`).
 
+**Skrzynki współdzielone** — portal: zakładka „Skrzynki współdzielone” (ADR-0030). „Utwórz skrzynkę”
+zakłada adres w zweryfikowanej domenie organizacji (nazwy ról, np. `biuro`, `kontakt`, są dozwolone
+w domenach klienta); skrzynka nie ma hasła ani właściciela. „Nadaj dostęp” przyjmuje adres skrzynki
+użytkownika tej samej organizacji i uprawnienia „odczyt” albo „odczyt i wysyłka”; ponowne nadanie
+zmienia uprawnienia. Użytkownik widzi skrzynkę w webmailu jako konto udostępnione (przełącznik kont,
+„Wszystkie skrzynki”). „Odbierz dostęp” zdejmuje uprawnienia ze wszystkich folderów, „Usuń skrzynkę”
+kasuje ją nieodwracalnie (w legal hold — odmowa 409), a adres pozostaje zarezerwowany na okres karencji.
+Helpdesk i audytor widzą listę, zmiany wykonują tylko owner i admin (`shared.write`); każda zmiana
+trafia do audytu (`organization.shared.*`). Uwagi eksploatacyjne:
+
+- Folder założony w skrzynce współdzielonej po nadaniu dostępu nie jest widoczny dla członków; ponowne
+  „Nadaj dostęp” z tymi samymi uprawnieniami rozszerza je na nowe foldery.
+- Pierwsze nadanie na świeżo założonej skrzynce może skończyć się błędem 409, jeśli serwer poczty nie
+  utworzył jeszcze folderów konta grupowego — ponów po chwili (niesprawdzone na żywym Stalwarcie).
+- Wysyłka jako skrzynka współdzielona („odczyt i wysyłka”, prawo `maySubmit`) wymaga tożsamości
+  nadawcy w kliencie; zachowanie Stalwarta 0.16.24 przy wysyłce przez członka nie zostało jeszcze
+  sprawdzone testem integracyjnym.
+- Limit, legal hold i wstrzymanie wysyłki skrzynki współdzielonej ustawia operator platformy
+  (`PUT /v1/mailboxes/{id}/…` płaszczyzny sterowania), nie portal.
+
 **Aliasy skrzynki** — portal: Użytkownicy → Skrzynki → „Aliasy” (adresy po przecinku); płaszczyzna
 sterowania odrzuca adres zajęty albo w domenie niezweryfikowanej.
 
