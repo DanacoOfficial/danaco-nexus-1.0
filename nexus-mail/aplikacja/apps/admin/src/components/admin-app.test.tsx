@@ -71,6 +71,8 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
     ]),
     setAliases: vi.fn().mockResolvedValue({}),
     setLegalHold: vi.fn().mockResolvedValue({}),
+    policy: vi.fn().mockResolvedValue({ mfaRequired: false, passwordMinLength: 12 }),
+    setPolicy: vi.fn((_organization: string, policy: object) => Promise.resolve(policy)),
     setQuota: vi.fn().mockResolvedValue({}),
     setSuspended: vi.fn().mockResolvedValue({}),
     trace: vi.fn().mockResolvedValue([
@@ -264,6 +266,17 @@ describe('AdminApp', () => {
     expect(await screen.findByText(t.empty)).toBeTruthy();
   });
 
+  it('changes the sign-in policy of the organization', async () => {
+    const api = client();
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.policy }));
+    fireEvent.click(await screen.findByLabelText(t.mfaRequired));
+    fireEvent.change(screen.getByLabelText(t.passwordMinLength), { target: { value: '14' } });
+    fireEvent.click(screen.getByText(t.savePolicy));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.saved);
+    expect(api.setPolicy).toHaveBeenCalledWith(ORG, { mfaRequired: true, passwordMinLength: 14 });
+  });
+
   it('explains refused and failed operations', async () => {
     const api = client({
       addDomain: vi.fn().mockRejectedValue(new AdminError(403)),
@@ -319,6 +332,8 @@ describe('AdminClient', () => {
     await api.setSuspended('m1', true);
     await api.setAliases('m1', []);
     await api.setLegalHold('m1', true);
+    await api.policy(ORG);
+    await api.setPolicy(ORG, { mfaRequired: true, passwordMinLength: 12 });
     await api.trace(ORG, ' ewa@a.example ');
     await api.trace(ORG, '<m1@x>');
     const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
@@ -341,6 +356,8 @@ describe('AdminClient', () => {
       'PUT /api/admin/mailboxes/m1/suspended',
       'PUT /api/admin/mailboxes/m1/aliases',
       'PUT /api/admin/mailboxes/m1/legal-hold',
+      `GET /api/admin/organizations/${ORG}/policy`,
+      `PUT /api/admin/organizations/${ORG}/policy`,
       `GET /api/admin/organizations/${ORG}/trace?address=ewa%40a.example`,
       `GET /api/admin/organizations/${ORG}/trace?messageId=%3Cm1%40x%3E`,
     ]);

@@ -96,6 +96,14 @@ export interface AdminApi {
   setSuspended: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
   setAliases: (mailboxId: string, aliases: string[]) => Promise<Mailbox>;
   setLegalHold: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
+  policy: (organization: string) => Promise<OrganizationPolicy>;
+  setPolicy: (organization: string, policy: OrganizationPolicy) => Promise<OrganizationPolicy>;
+}
+
+/** Sign-in rules of an organization, enforced by Nexus Accounts. */
+export interface OrganizationPolicy {
+  mfaRequired: boolean;
+  passwordMinLength: number;
 }
 
 /** Calls of the portal BFF (`/api/admin/...`); state-changing calls carry the CSRF marker. */
@@ -149,6 +157,14 @@ export class AdminClient implements AdminApi {
 
   audit(organization: string): Promise<AuditRecord[]> {
     return this.call(`organizations/${organization}/audit?limit=100`);
+  }
+
+  policy(organization: string): Promise<OrganizationPolicy> {
+    return this.call(`organizations/${organization}/policy`);
+  }
+
+  setPolicy(organization: string, policy: OrganizationPolicy): Promise<OrganizationPolicy> {
+    return this.call(`organizations/${organization}/policy`, 'PUT', policy);
   }
 
   private listsPath(organization: string, domain: string): string {

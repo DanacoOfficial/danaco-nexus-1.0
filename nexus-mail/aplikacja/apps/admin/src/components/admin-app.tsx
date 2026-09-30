@@ -9,6 +9,7 @@ import {
   type Domain,
   type Group,
   type Mailbox,
+  type OrganizationPolicy,
   type Role,
   type RoleAssignment,
   type TraceEvent,
@@ -16,7 +17,7 @@ import {
 } from '../client/admin-client';
 import { type Locale, type MessageKey, messages } from '../i18n/messages';
 
-type Tab = 'domains' | 'users' | 'admins' | 'audit' | 'trace';
+type Tab = 'domains' | 'users' | 'admins' | 'audit' | 'trace' | 'policy';
 
 const ROLE_LABELS: Record<Role, MessageKey> = {
   owner: 'roleOwner',
@@ -97,7 +98,7 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
         </datalist>
       </label>
       <nav className="flex gap-2" role="tablist">
-        {(['domains', 'users', 'admins', 'audit', 'trace'] as const).map((name) => (
+        {(['domains', 'users', 'admins', 'audit', 'trace', 'policy'] as const).map((name) => (
           <button
             key={name}
             role="tab"
@@ -138,6 +139,17 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
           ) : null}
           {tab === 'trace' ? (
             <Trace client={client} organization={organization} t={t} onError={report} />
+          ) : null}
+          {tab === 'policy' ? (
+            <Policy
+              client={client}
+              organization={organization}
+              t={t}
+              onError={report}
+              onSaved={() => {
+                setNotice(t.saved);
+              }}
+            />
           ) : null}
         </section>
       ) : null}
@@ -539,6 +551,54 @@ function Admins({ client, organization, t, onError, onSaved }: PanelProps & { on
         </button>
       </form>
     </div>
+  );
+}
+
+/** Sign-in rules of the organization; Nexus Accounts applies them at the next sign-in. */
+function Policy({ client, organization, t, onError, onSaved }: PanelProps & { onSaved: () => void }) {
+  const [policy, setPolicy] = useState<OrganizationPolicy | null>(null);
+  useEffect(() => {
+    client.policy(organization).then(setPolicy, onError);
+  }, [client, organization, onError]);
+  if (!policy) return null;
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        client.setPolicy(organization, policy).then((saved) => {
+          setPolicy(saved);
+          onSaved();
+        }, onError);
+      }}
+    >
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={policy.mfaRequired}
+          onChange={(event) => {
+            setPolicy({ ...policy, mfaRequired: event.target.checked });
+          }}
+        />
+        {t.mfaRequired}
+      </label>
+      <label className="flex items-center gap-2">
+        {t.passwordMinLength}
+        <input
+          type="number"
+          min={8}
+          max={128}
+          className="w-24 rounded-lg border border-line bg-canvas px-3 py-2"
+          value={policy.passwordMinLength}
+          onChange={(event) => {
+            setPolicy({ ...policy, passwordMinLength: Number(event.target.value) });
+          }}
+        />
+      </label>
+      <button type="submit" className="self-start rounded-lg bg-accent px-3 py-2 text-on-accent">
+        {t.savePolicy}
+      </button>
+    </form>
   );
 }
 
