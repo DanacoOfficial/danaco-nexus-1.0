@@ -64,7 +64,7 @@ Ostatnia aktualizacja: 2026-09-30.
 
 ## Następny krok
 Stan bramek: `docs/validation/gates.md`. Kolejno: F14 wg `docs/validation/f14-e2e.md` (najpierw E2E portali Cloud i asystenta na stosie compose), F11 pomiar na wariancie `linux-x64` oficjalnym (budowa kilka godzin — uruchamiać, gdy host jest wolny), F10 ZAP i przegląd ASVS L2, F13 PRD/TAD/UX aktualizacja o F8–F9.
-Luka UX i E2E: moduły Cloud/Kolekcje/Notatki/Historia otwiera tylko przypięta akcja paska narzędzi — brak pozycji w menu i skrótów; po budowie oficjalnej dodać wpisy menu i skróty (łatka 040), wtedy krok panelu Cloud w `browser.spec.ts`.
+Po budowie oficjalnej: ADR-0038 (podmenu „Nexus One”, skróty `Alt+Shift+1…5`, łatka 040), potem krok panelu Cloud w `browser.spec.ts`; F11 i krok 8 F14 na `out/linux-x64`.
 CL-04 „edycja” przez link udostępnienia — ADR-0037 (API, portal, testy).
 Polecenie właściciela „nowy logotyp spójny z Danaco Nexus” — wykonane (ADR-0020); nie powtarzać.
 F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty research z weryfikacją ścieżek `rg` w drzewie.
