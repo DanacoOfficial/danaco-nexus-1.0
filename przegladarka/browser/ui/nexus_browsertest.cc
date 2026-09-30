@@ -19,14 +19,19 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
-#include "components/omnibox/browser/omnibox_view.h"
+#include "chrome/browser/ui/location_bar/location_bar.h"
+#include "chrome/browser/ui/omnibox/omnibox_view.h"
 #include "components/sync/base/sync_util.h"
 #include "components/version_info/channel.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "google_apis/gaia/gaia_urls.h"
+#include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "components/prefs/pref_service.h"
+#include "content/public/browser/navigation_entry.h"
 #include "nexus/browser/collections/collections_store.h"
+#include "nexus/browser/profiles/profile_kind.h"
 #include "nexus/services/buildflags.h"
 
 namespace nexus {
@@ -75,11 +80,11 @@ class NexusBrowserTest : public InProcessBrowserTest {
   base::Value Send(content::WebContents* page,
                    const std::string& message,
                    base::ListValue args = {}) {
-    return content::EvalJs(page,
-                           content::JsReplace(kSendScript, message,
-                                              base::Value(std::move(args))))
-        .ExtractDict()
-        .Clone();
+    return base::Value(
+        content::EvalJs(page, content::JsReplace(kSendScript, message,
+                                                 base::Value(std::move(args))))
+            .ExtractDict()
+            .Clone());
   }
 };
 
@@ -98,7 +103,8 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OmniboxOpensAndShowsNexusPages) {
       browser()->tab_strip_model()->GetActiveWebContents();
   EXPECT_TRUE(content::WaitForLoadStop(tab));
   EXPECT_EQ(tab->GetLastCommittedURL(), GURL("chrome://version/"));
-  OmniboxView* omnibox = browser()->window()->GetLocationBar()->GetOmniboxView();
+  OmniboxView* omnibox =
+      browser()->GetFeatures().location_bar()->GetOmniboxView();
   EXPECT_EQ(omnibox->GetText(), u"nexus://version");
 }
 
@@ -188,13 +194,50 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, CollectionsPersistInProfile) {
   base::Value created = Send(panel, "createCollection", std::move(name));
   ASSERT_TRUE(*created.GetDict().FindBool("ok"));
   const base::ListValue& stored =
-      browser()->profile()->GetPrefs()->GetList(kCollectionsPref);
+      browser()->GetProfile()->GetPrefs()->GetList(kCollectionsPref);
   ASSERT_EQ(stored.size(), 1u);
   EXPECT_EQ(*stored[0].GetDict().FindString("name"), "Travel");
   base::ListValue url;
   url.Append("javascript:alert(1)");
   EXPECT_FALSE(
       *Send(panel, "openUrl", std::move(url)).GetDict().FindBool("ok"));
+}
+
+// The sidebar also carries the upstream Bookmarks and History modules
+// (PRD: Copilot, Bookmarks, History, Collections, Notes, Cloud).
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SidebarOffersBookmarksAndHistory) {
+  for (SidePanelEntryId id :
+       {SidePanelEntryId::kBookmarks, SidePanelEntryId::kHistory}) {
+    side_panel()->Show(id);
+    EXPECT_TRUE(base::test::RunUntil([&] {
+      return side_panel()->IsSidePanelEntryShowing(SidePanelEntryKey(id));
+    }));
+  }
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, FamilyProfileBlocksFilteredHosts) {
+  host_resolver()->AddRule("*", "127.0.0.1");
+  ASSERT_TRUE(embedded_test_server()->Start());
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetString(kProfileKindPref, "family");
+  prefs->SetList(kFamilyBlockedHostsPref,
+                 base::ListValue().Append("blocked.example"));
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+
+  const GURL blocked =
+      embedded_test_server()->GetURL("blocked.example", "/title2.html");
+  EXPECT_FALSE(content::NavigateToURL(tab, blocked));
+  EXPECT_TRUE(tab->GetController().GetLastCommittedEntry()->GetPageType() ==
+              content::PAGE_TYPE_ERROR);
+
+  const GURL allowed =
+      embedded_test_server()->GetURL("school.example", "/title2.html");
+  EXPECT_TRUE(content::NavigateToURL(tab, allowed));
+
+  // A personal profile is not filtered.
+  prefs->SetString(kProfileKindPref, "personal");
+  EXPECT_TRUE(content::NavigateToURL(tab, blocked));
 }
 
 }  // namespace

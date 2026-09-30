@@ -6,3 +6,5 @@
 050-color-mixers.patch
 060-privacy-defaults.patch
 070-sync-prefs.patch
+080-updater.patch
+090-profiles.patch

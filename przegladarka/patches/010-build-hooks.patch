@@ -35,20 +35,21 @@ index d725aa6b9b910dcdecdb8da5038c92a4bd1d2fdb..d3027377eef5f45acefc30b62c09dcb2
    "profile_pref_store_manager\\.cc": [
      "+services/preferences/tracked",
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 085b77cb112a792cba97dc548ead347ea9eb8375..89a05f589ebf481aa0fe4618d674771cb3e11931 100644
+index 085b77cb112a792cba97dc548ead347ea9eb8375..885f58fabc19867820bd99745c6d88d4bb5a5dc6 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -177,6 +177,9 @@
+@@ -177,6 +177,10 @@
  #include "components/prefs/pref_registry.h"
  #include "components/prefs/pref_registry_simple.h"
  #include "components/prefs/pref_service.h"
 +#include "nexus/browser/collections/collections_store.h"
 +#include "nexus/browser/ui/color/nexus_theme_prefs.h"
++#include "nexus/browser/profiles/profile_kind.h"
 +#include "nexus/browser/workspaces/workspaces_store.h"
  #include "components/privacy_sandbox/privacy_sandbox_prefs.h"
  #include "components/proxy_config/pref_proxy_config_tracker_impl.h"
  #include "components/regional_capabilities/regional_capabilities_prefs.h"
-@@ -1793,6 +1796,10 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1793,6 +1797,11 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
  void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
                            const std::string& locale) {
    TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
@@ -56,6 +57,7 @@ index 085b77cb112a792cba97dc548ead347ea9eb8375..89a05f589ebf481aa0fe4618d674771c
 +  nexus::CollectionsStore::RegisterProfilePrefs(registry);
 +  nexus::RegisterThemeProfilePrefs(registry);
 +  nexus::WorkspacesStore::RegisterProfilePrefs(registry);
++  nexus::RegisterProfileKindPrefs(registry);
    // User prefs. Please keep this list alphabetized.
    AccessibilityLabelsService::RegisterProfilePrefs(registry);
    registry->RegisterBooleanPref(prefs::kRendererAccessibilityEnabled, true);

@@ -20,4 +20,19 @@ declare_args() {
   # APIs called by the WebUI pages of the sidebar.
   nexus_assistant_api = "https://assistant.nexus-one.app"
   nexus_cloud_api = "https://cloud.nexus-one.app"
+
+  # Omaha 4 (JSON) update check endpoint of the Nexus update server, used by
+  # //chrome/updater (ADR-0007).
+  nexus_update_check_url = "https://update.nexus-one.app/service/update2/json"
+  nexus_updater_crash_url = "https://update.nexus-one.app/cr/report"
+  nexus_updater_event_url = "https://update.nexus-one.app/log/"
+
+  # CUP key the update server signs responses with (SubjectPublicKeyInfo,
+  # base64) and its version. Requests to the host of nexus_update_check_url
+  # are verified with it; other update servers (Chrome Web Store) keep the
+  # upstream key. The default is the development key of the local stack
+  # (nexus-infra/update-server/dev-keys); release builds set the production
+  # key (BLOCKERS B-04).
+  nexus_cup_key_version = 1
+  nexus_cup_public_key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJGvHztDHGimNSyEYjn5ALrohsLREWZHIP0sqnRed4EuE9PWp6yPRqXSh8Q7OwMO0vmN4pllXSZK/9W5L6Pjvvw=="
 }

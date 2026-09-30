@@ -6,4 +6,6 @@
 040-side-panel.patch chrome/browser/ui/views/side_panel/ chrome/browser/ui/side_panel/ chrome/app/chrome_command_ids.h chrome/browser/ui/accelerator_table.cc chrome/browser/ui/browser_command_controller.cc chrome/browser/ui/actions/ chrome/browser/ui/browser_actions.cc chrome/browser/ui/webui/chrome_web_ui_configs.cc tools/metrics/histograms/metadata/page/histograms.xml
 050-color-mixers.patch chrome/browser/ui/color/
 070-sync-prefs.patch chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
+080-updater.patch chrome/updater/branding.gni components/update_client/request_sender.cc components/update_client/request_sender.h components/update_client/BUILD.gn components/update_client/DEPS
+090-profiles.patch chrome/browser/chrome_content_browser_client.cc components/policy/core/common/policy_paths.cc chrome/common/chrome_paths.cc
 060-privacy-defaults.patch components/gcm_driver/ components/safe_browsing/core/common/safe_browsing_prefs.cc chrome/browser/ui/browser_ui_prefs.cc components/search_engines/

@@ -234,6 +234,18 @@
       <message name="IDS_NEXUS_COLLECTIONS_ADD_PAGE" desc="Button that adds the current page to the collection.">
         Add current page
       </message>
+      <message name="IDS_NEXUS_APPEARANCE_TITLE" desc="Heading of the dark theme variant choice.">
+        Dark theme
+      </message>
+      <message name="IDS_NEXUS_APPEARANCE_DARK" desc="Standard dark theme variant.">
+        Dark
+      </message>
+      <message name="IDS_NEXUS_APPEARANCE_AMOLED" desc="Pure black theme variant for OLED screens.">
+        AMOLED black
+      </message>
+      <message name="IDS_NEXUS_APPEARANCE_MIDNIGHT" desc="Deep blue dark theme variant.">
+        Midnight
+      </message>
       <message name="IDS_NEXUS_WORKSPACES_TITLE" desc="Heading of the workspaces section.">
         Workspaces
       </message>
