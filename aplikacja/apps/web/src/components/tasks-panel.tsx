@@ -6,7 +6,7 @@ import type { MessageKey } from '../i18n/messages';
 
 export interface TasksPanelProps {
   t: Record<MessageKey, string>;
-  api: Pick<CalendarApi, 'calendars' | 'tasks' | 'save' | 'remove'>;
+  api: Pick<CalendarApi, 'calendars' | 'tasks' | 'save' | 'update' | 'remove'>;
   timeZone: string;
   onClose: () => void;
 }
@@ -78,8 +78,7 @@ export function TasksPanel({ t, api, timeZone, onClose }: TasksPanelProps) {
                   type="checkbox"
                   checked={done}
                   onChange={() => {
-                    const { id, ...rest } = task;
-                    run(api.save({ ...rest, progress: done ? 'needs-action' : 'completed' }, id));
+                    run(api.update(task.id, { progress: done ? 'needs-action' : 'completed' }));
                   }}
                 />
                 <span className={done ? 'text-muted line-through' : 'font-semibold'}>{task.title}</span>

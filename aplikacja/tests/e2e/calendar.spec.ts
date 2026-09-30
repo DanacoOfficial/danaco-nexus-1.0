@@ -89,3 +89,28 @@ test('adds an event from the calendar panel', async ({ page }) => {
   await panel.getByRole('button', { name: 'Usuń Przegląd projektu' }).click();
   await expect(panel.getByText('Brak wydarzeń w tym tygodniu.')).toBeVisible();
 });
+
+/** The tasks panel keeps a task on the server, completes it and removes it. */
+test('adds, completes and removes a task from the tasks panel', async ({ page }) => {
+  const user = await createUser();
+  await page.goto('/');
+  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Hasło').fill(user.password);
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Zadania' }).click();
+  const panel = page.getByRole('dialog', { name: 'Zadania' });
+  await expect(panel.getByText('Brak zadań.')).toBeVisible();
+  await panel.getByLabel('Zadanie', { exact: true }).fill('Wysłać ofertę');
+  await panel.getByLabel('Termin').fill('2026-10-08T15:00');
+  await panel.getByRole('button', { name: 'Dodaj zadanie' }).click();
+  await expect(panel.getByText('Wysłać ofertę')).toBeVisible();
+  await expect(panel.getByText('2026-10-08 15:00')).toBeVisible();
+  // The box follows the server: it turns on once the saved task is read back.
+  await panel.getByRole('checkbox').click();
+  await expect(panel.getByRole('checkbox')).toBeChecked();
+  await page.getByRole('button', { name: 'Zamknij' }).click();
+  await page.getByRole('button', { name: 'Zadania' }).click();
+  await expect(page.getByRole('dialog', { name: 'Zadania' }).getByRole('checkbox')).toBeChecked();
+  await page.getByRole('button', { name: 'Usuń Wysłać ofertę' }).click();
+  await expect(page.getByText('Brak zadań.')).toBeVisible();
+});

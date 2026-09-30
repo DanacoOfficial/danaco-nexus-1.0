@@ -75,7 +75,9 @@ describe('CalendarApi', () => {
     expect(await calendar.save(event)).toBe('ev9');
     expect(await calendar.save(event, 'ev1')).toBe('ev1');
     await calendar.remove('ev1');
+    await calendar.update('ev1', { progress: 'completed' });
     refuse = true;
+    await expect(calendar.update('ev1', { title: 'x' })).rejects.toThrow('gone');
     await expect(calendar.save(event)).rejects.toThrow('invalidProperties');
     await expect(calendar.save(event, 'ev1')).rejects.toThrow('gone');
     await expect(calendar.remove('ev1')).rejects.toThrow('notFound');
