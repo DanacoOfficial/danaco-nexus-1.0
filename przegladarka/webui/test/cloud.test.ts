@@ -125,6 +125,39 @@ describe('cloud panel', () => {
     expect(element.downloads).toEqual([]);
   });
 
+  it('backs up the profile data as JSON into the open folder', async () => {
+    bridge.collections = [{ id: 'c1', name: 'Travel', items: [] }];
+    bridge.workspaces = [{ id: 'w1', name: 'Work', updatedAt: '', tabs: [] }];
+    bridge.darkVariant = 'amoled';
+    const element = app();
+    await until(() => textOf(element).includes('report.pdf'));
+    const uploaded: File[] = [];
+    element.uploadFactory = (file, options) => ({
+      start() {
+        uploaded.push(file as File);
+        options!.onSuccess!({} as never);
+      },
+    });
+    await element.backupProfile(new Date('2026-09-30T10:11:12.000Z'));
+    expect(uploaded[0]!.name).toBe('nexus-one-backup-2026-09-30-10-11-12.json');
+    expect(uploaded[0]!.type).toBe('application/json');
+    const backup = JSON.parse(await uploaded[0]!.text());
+    expect(backup).toMatchObject({
+      format: 'nexus-one-profile-backup',
+      version: 1,
+      profileKind: 'personal',
+      darkVariant: 'amoled',
+      collections: [{ name: 'Travel' }],
+      workspaces: [{ name: 'Work' }],
+    });
+    click(button(element, 'Back up profile'));
+    await until(() => uploaded.length === 2);
+
+    bridge.listWorkspaces.mockRejectedValueOnce(new Error('prefs'));
+    await element.backupProfile();
+    expect(element.error).toBe('errorTitle');
+  });
+
   it('uploads files with tus into the open folder and refreshes', async () => {
     const element = app();
     await until(() => textOf(element).includes('report.pdf'));

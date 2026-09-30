@@ -255,6 +255,9 @@
       <message name="IDS_NEXUS_NEWTAB_SEARCH_BUTTON" desc="Button that runs the search on the new tab page.">
         Search
       </message>
+      <message name="IDS_NEXUS_CLOUD_BACKUP" desc="Button that saves a backup of the profile&#x27;s Nexus data to the open Cloud folder.">
+        Back up profile
+      </message>
       <message name="IDS_NEXUS_CLOUD_DOWNLOADS" desc="Heading of the recent downloads list in the Cloud panel.">
         Recent downloads
       </message>
