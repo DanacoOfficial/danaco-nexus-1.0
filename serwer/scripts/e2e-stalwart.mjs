@@ -13,7 +13,9 @@ import { join } from 'node:path';
 import { StalwartAdminClient } from '@nexus-mail/stalwart-client';
 
 const run = process.env.NEXUS_STACK_RUN ?? new URL('../.run', import.meta.url).pathname;
-const ports = JSON.parse(readFileSync(new URL('../stalwart/environments/dev-ports.json', import.meta.url), 'utf8'));
+const ports = JSON.parse(
+  readFileSync(new URL('../stalwart/environments/dev-ports.json', import.meta.url), 'utf8'),
+);
 const baseUrl = `http://127.0.0.1:${ports.stalwart.http}`;
 const keyFile = join(run, 'secrets/e2e-api-key');
 
@@ -40,7 +42,10 @@ async function keyAdmin(fresh = false) {
     if (typeof created.secret !== 'string') throw new Error('Stalwart returned no API key secret');
     writeFileSync(keyFile, created.secret, { mode: 0o600 });
   }
-  return new StalwartAdminClient({ baseUrl, auth: { type: 'bearer', token: readFileSync(keyFile, 'utf8').trim() } });
+  return new StalwartAdminClient({
+    baseUrl,
+    auth: { type: 'bearer', token: readFileSync(keyFile, 'utf8').trim() },
+  });
 }
 
 async function defaultDirectory(state) {
@@ -65,7 +70,8 @@ async function provision(address) {
 }
 
 const [command, argument] = process.argv.slice(2);
-if (command === 'default-directory' && (argument === 'on' || argument === 'off')) await defaultDirectory(argument);
+if (command === 'default-directory' && (argument === 'on' || argument === 'off'))
+  await defaultDirectory(argument);
 else if (command === 'provision' && argument) await provision(argument);
 else {
   process.stderr.write('usage: e2e-stalwart.mjs default-directory on|off | provision <address>\n');

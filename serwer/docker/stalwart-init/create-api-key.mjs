@@ -20,7 +20,9 @@ if (typeof owner?.id !== 'string') throw new Error('The plan has no administrato
 
 const result = await admin.invoke('x:ApiKey/set', {
   accountId: owner.id,
-  create: { new: { description: 'Nexus Mail control plane', permissions: { '@type': 'Inherit' }, allowedIps: {} } },
+  create: {
+    new: { description: 'Nexus Mail control plane', permissions: { '@type': 'Inherit' }, allowedIps: {} },
+  },
 });
 const secret = result.created?.new?.secret;
 if (typeof secret !== 'string') {
