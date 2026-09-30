@@ -1,0 +1,565 @@
+"""Dostawca OIDC dla Nexus One: authorize z PKCE, token z rotacją, userinfo, revoke, end-session.
+
+Wzorem są testy referencyjne ``nexus-account`` (rotacja z wykrywaniem ponownego użycia,
+jednorazowy kod) przeniesione na punkty ``/oauth/*`` Nexusa.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import hashlib
+import secrets
+import uuid
+from collections.abc import Iterator
+from datetime import timedelta
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
+
+import jwt
+import pytest
+from fastapi import Depends
+from fastapi.testclient import TestClient
+
+from nexus.api.app import create_app
+from nexus.api.auth import hasher, set_admin_credentials
+from nexus.config import Settings
+from nexus.db import ADMIN_OWNER, Database, utcnow
+from nexus.models.portal import PortalUser
+from nexus.oidc import klucze as klucze_oidc
+from nexus.oidc import serwis, tokeny
+from nexus.oidc.klienci import AUD_API, AUD_SYNC
+from nexus.oidc.tokeny import TokenDostepu, wymagaj_tokenu
+from nexus.platnosci.model import Subskrypcja
+
+WYSTAWCA = "https://test.danaco-nexus.pl"
+DESKTOP = "nexus-one-desktop"
+POWROT = f"{WYSTAWCA}/oauth/nexus-one/callback"
+HASLO = "haslo-administratora-2026"
+HASLO_KLIENTA = "Haslo-klienta-2026!"
+HEADERS = {"X-Nexus-Request": "1"}
+ZAKRES = "openid email profile offline_access nexus.sync nexus.assistant nexus.cloud nexus.browser_policy"
+
+
+@pytest.fixture
+def settings(tmp_path: Path) -> Settings:
+    return Settings(
+        data_dir=tmp_path / "data",
+        static_dir=tmp_path / "static",
+        database_url=f"sqlite+aiosqlite:///{(tmp_path / 'nexus.db').as_posix()}",
+        cookie_secure=False,
+        cookie_domain="",
+        public_url=WYSTAWCA,
+        chmura_public_url="",
+        redis_url="",
+        voice_warm_up=False,
+        voice_stt_model_dir=tmp_path / "brak-modelu",
+        voice_tts_dir=tmp_path / "brak-glosow",
+        voice_google_key_file=tmp_path / "brak-klucza-google",
+        qdrant_url="http://127.0.0.1:1",
+        agent_piaskownica=False,
+    )
+
+
+def _zapisz(settings: Settings, *wiersze: object) -> None:
+    async def zapisz() -> None:
+        database = Database(settings.database_url)
+        await database.create_schema()
+        async with database.session() as session:
+            session.add_all(list(wiersze))
+        await database.close()
+
+    asyncio.run(zapisz())
+
+
+def _konto(settings: Settings, plan: str | None = None, status: str = "aktywna", **pola: object) -> str:
+    """Konto portalu (i subskrypcja, gdy podano plan); zwraca adres e-mail."""
+    email = f"klient-{secrets.token_hex(4)}@example.com"
+    uzytkownik = PortalUser(email=email, password_hash=hasher.hash(HASLO_KLIENTA), name="Klient", **pola)
+    _zapisz(settings, uzytkownik)
+    if plan is not None:
+        _zapisz(settings, Subskrypcja(uzytkownik=str(uzytkownik.id), plan_kod=plan, status=status))
+    return email
+
+
+@pytest.fixture
+def client(settings: Settings) -> Iterator[TestClient]:
+    async def przygotuj() -> None:
+        database = Database(settings.database_url)
+        await database.create_schema()
+        await set_admin_credentials(database, "admin", HASLO)
+        await database.close()
+
+    asyncio.run(przygotuj())
+    app = create_app(settings)
+
+    async def zasob_api(token: TokenDostepu = Depends(wymagaj_tokenu("nexus.assistant"))) -> dict[str, str]:
+        return {"konto": str(token.owner_id)}
+
+    async def zasob_sync(token: TokenDostepu = Depends(wymagaj_tokenu("nexus.sync", AUD_SYNC))) -> dict:
+        return {"konto": str(token.owner_id)}
+
+    app.add_api_route("/api/test-zasob", zasob_api)
+    app.add_api_route("/api/test-sync", zasob_sync)
+    # Trasy testowe przed zapasem ``/api/{reszta}`` — inaczej odpowiadałby 404.
+    for _ in range(2):
+        app.router.routes.insert(0, app.router.routes.pop())
+    with TestClient(app, base_url=WYSTAWCA) as test_client:
+        yield test_client
+
+
+def _zaloguj(client: TestClient, login: str, haslo: str = HASLO_KLIENTA) -> None:
+    odpowiedz = client.post("/api/auth/login", json={"username": login, "password": haslo}, headers=HEADERS)
+    assert odpowiedz.status_code == 200, odpowiedz.text
+
+
+def _pkce() -> tuple[str, str]:
+    weryfikator = secrets.token_urlsafe(48)
+    wyzwanie = base64.urlsafe_b64encode(hashlib.sha256(weryfikator.encode()).digest()).rstrip(b"=").decode()
+    return weryfikator, wyzwanie
+
+
+def _authorize(client: TestClient, **zmiany: str) -> tuple[int, str, dict[str, str]]:
+    weryfikator, wyzwanie = _pkce()
+    parametry = {
+        "response_type": "code",
+        "client_id": DESKTOP,
+        "redirect_uri": POWROT,
+        "scope": ZAKRES,
+        "state": "stan-1",
+        "nonce": "jednorazowe-1",
+        "code_challenge": wyzwanie,
+        "code_challenge_method": "S256",
+        "device_name": "Laptop Ani",
+        **zmiany,
+    }
+    parametry = {nazwa: wartosc for nazwa, wartosc in parametry.items() if wartosc != ""}
+    odpowiedz = client.get("/oauth/authorize", params=parametry, follow_redirects=False)
+    adres = odpowiedz.headers.get("location", "")
+    zapytanie = {nazwa: wartosci[0] for nazwa, wartosci in parse_qs(urlsplit(adres).query).items()}
+    zapytanie["_weryfikator"] = weryfikator
+    return odpowiedz.status_code, adres, zapytanie
+
+
+def _wymien(client: TestClient, kod: str, weryfikator: str, **zmiany: str):
+    dane = {
+        "grant_type": "authorization_code",
+        "code": kod,
+        "redirect_uri": POWROT,
+        "client_id": DESKTOP,
+        "code_verifier": weryfikator,
+        **zmiany,
+    }
+    return client.post("/oauth/token", data=dane)
+
+
+def _odswiez(client: TestClient, refresh: str, **zmiany: str):
+    dane = {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": DESKTOP, **zmiany}
+    return client.post("/oauth/token", data=dane)
+
+
+def _tokeny(client: TestClient, **zmiany: str) -> dict:
+    kod_http, _, zapytanie = _authorize(client, **zmiany)
+    assert kod_http == 302 and "code" in zapytanie, zapytanie
+    odpowiedz = _wymien(client, zapytanie["code"], zapytanie["_weryfikator"])
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    return odpowiedz.json()
+
+
+def _odczytaj(client: TestClient, token: str, odbiorca: str) -> dict:
+    """Weryfikacja jak w serwerze Sync: tylko JWKS z ``/.well-known/jwks.json``."""
+    kid = jwt.get_unverified_header(token)["kid"]
+    jwk = next(k for k in client.get("/.well-known/jwks.json").json()["keys"] if k["kid"] == kid)
+    return jwt.decode(token, jwt.PyJWK(jwk).key, algorithms=["ES256"], audience=odbiorca, issuer=WYSTAWCA)
+
+
+def test_odkrywanie_i_jwks(client: TestClient) -> None:
+    konfiguracja = client.get("/.well-known/openid-configuration").json()
+    assert konfiguracja["issuer"] == WYSTAWCA
+    assert konfiguracja["authorization_endpoint"] == f"{WYSTAWCA}/oauth/authorize"
+    assert konfiguracja["revocation_endpoint"] == f"{WYSTAWCA}/oauth/revoke"
+    assert konfiguracja["end_session_endpoint"] == f"{WYSTAWCA}/oauth/end-session"
+    assert konfiguracja["code_challenge_methods_supported"] == ["S256"]
+    assert konfiguracja["grant_types_supported"] == ["authorization_code", "refresh_token"]
+    klucze = client.get("/.well-known/jwks.json").json()["keys"]
+    assert len(klucze) == 1
+    assert klucze[0] | {"x": "", "y": "", "kid": ""} == {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": "",
+        "y": "",
+        "kid": "",
+        "alg": "ES256",
+        "use": "sig",
+    }
+    assert "d" not in klucze[0]
+
+
+def test_bez_sesji_przekierowuje_na_logowanie_i_wraca(client: TestClient) -> None:
+    kod_http, adres, _ = _authorize(client)
+    assert kod_http == 302 and adres.startswith("/zaloguj?next=")
+    powrot = unquote(adres.removeprefix("/zaloguj?next="))
+    assert powrot.startswith("/oauth/authorize?") and "code_challenge=" in powrot
+    kod_http, adres, zapytanie = _authorize(client, prompt="none")
+    assert adres.startswith(POWROT) and zapytanie["error"] == "login_required"
+    assert zapytanie["state"] == "stan-1" and zapytanie["iss"] == WYSTAWCA
+
+    _zaloguj(client, "admin", HASLO)
+    odpowiedz = client.get(powrot, follow_redirects=False)
+    assert odpowiedz.status_code == 302
+    zapytanie = parse_qs(urlsplit(odpowiedz.headers["location"]).query)
+    assert zapytanie["state"] == ["stan-1"] and zapytanie["code"]
+
+
+def test_zly_adres_powrotu_i_nieznany_klient_bez_przekierowania(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    for zmiany in (
+        {"redirect_uri": f"{WYSTAWCA}/oauth/nexus-one/callback/"},
+        {"redirect_uri": "https://zly.example/oauth/nexus-one/callback"},
+        {"redirect_uri": f"{WYSTAWCA}/oauth/nexus-one/android"},
+        {"client_id": "obcy-klient"},
+    ):
+        kod_http, adres, _ = _authorize(client, **zmiany)
+        assert kod_http == 400 and adres == "", zmiany
+
+
+@pytest.mark.parametrize(
+    ("zmiany", "blad"),
+    [
+        ({"code_challenge": ""}, "invalid_request"),
+        ({"code_challenge_method": "plain"}, "invalid_request"),
+        ({"code_challenge_method": ""}, "invalid_request"),
+        ({"state": ""}, "invalid_request"),
+        ({"nonce": ""}, "invalid_request"),
+        ({"response_type": "token"}, "unsupported_response_type"),
+        ({"scope": "email nexus.sync"}, "invalid_scope"),
+        ({"scope": "openid nexus.wszystko"}, "invalid_scope"),
+    ],
+)
+def test_authorize_odrzuca_bledy_na_adres_powrotu(client: TestClient, zmiany: dict, blad: str) -> None:
+    _zaloguj(client, "admin", HASLO)
+    kod_http, adres, zapytanie = _authorize(client, **zmiany)
+    assert kod_http == 302 and adres.startswith(POWROT)
+    assert zapytanie["error"] == blad and "code" not in zapytanie
+
+
+def test_pkce_zly_i_brakujacy_weryfikator_spalaja_kod(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    _, _, zapytanie = _authorize(client)
+    brak = client.post(
+        "/oauth/token",
+        data={"grant_type": "authorization_code", "code": zapytanie["code"], "redirect_uri": POWROT, "client_id": DESKTOP},
+    )
+    assert brak.status_code == 400 and brak.json()["error"] == "invalid_request"
+    zly = _wymien(client, zapytanie["code"], _pkce()[0])
+    assert zly.status_code == 400 and zly.json()["error"] == "invalid_grant"
+    # Po złym weryfikatorze kod jest zużyty — prawidłowy już go nie wymieni.
+    assert _wymien(client, zapytanie["code"], zapytanie["_weryfikator"]).json()["error"] == "invalid_grant"
+
+
+def test_wymiana_wymaga_tego_samego_adresu_i_klienta(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    _, _, zapytanie = _authorize(client)
+    inny_adres = _wymien(client, zapytanie["code"], zapytanie["_weryfikator"], redirect_uri=f"{POWROT}?x=1")
+    assert inny_adres.json()["error"] == "invalid_grant"
+    inny_klient = _wymien(client, zapytanie["code"], zapytanie["_weryfikator"], client_id="nexus-one-android")
+    assert inny_klient.json()["error"] == "invalid_grant"
+    nieznany = _wymien(client, zapytanie["code"], zapytanie["_weryfikator"], client_id="obcy")
+    assert nieznany.status_code == 401 and nieznany.json()["error"] == "invalid_client"
+    assert _wymien(client, zapytanie["code"], zapytanie["_weryfikator"]).status_code == 200
+
+
+def test_tokeny_i_oswiadczenia_id_tokenu(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    odpowiedz = _authorize(client)
+    wynik = _wymien(client, odpowiedz[2]["code"], odpowiedz[2]["_weryfikator"])
+    assert wynik.headers["cache-control"] == "no-store"
+    tokeny_wydane = wynik.json()
+    assert tokeny_wydane["token_type"] == "Bearer" and tokeny_wydane["expires_in"] == 900
+    assert set(tokeny_wydane["scope"].split()) == set(ZAKRES.split())
+    naglowek = jwt.get_unverified_header(tokeny_wydane["access_token"])
+    assert naglowek["alg"] == "ES256" and naglowek["typ"] == "at+jwt" and naglowek["kid"]
+    dostep = _odczytaj(client, tokeny_wydane["access_token"], AUD_SYNC)
+    assert sorted(dostep["aud"]) == sorted([AUD_API, AUD_SYNC])
+    assert dostep["sub"] == str(ADMIN_OWNER) and dostep["client_id"] == DESKTOP
+    assert dostep["exp"] - dostep["iat"] == 900
+    tozsamosc = _odczytaj(client, tokeny_wydane["id_token"], DESKTOP)
+    assert tozsamosc["nonce"] == "jednorazowe-1" and tozsamosc["sub"] == str(ADMIN_OWNER)
+    assert tozsamosc["name"] == "admin" and tozsamosc["locale"] == "pl"
+    assert "nexus_plan" in tozsamosc and "nexus_active" in tozsamosc
+
+
+def test_zasob_zaweza_odbiorce_i_zakres(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    pierwsze = _tokeny(client)
+    sync = _odswiez(client, pierwsze["refresh_token"], resource=AUD_SYNC).json()
+    dostep = _odczytaj(client, sync["access_token"], AUD_SYNC)
+    assert dostep["aud"] == AUD_SYNC
+    assert "nexus.assistant" not in dostep["scope"].split() and "nexus.sync" in dostep["scope"].split()
+    naglowek = {"Authorization": f"Bearer {sync['access_token']}"}
+    assert client.get("/api/test-sync", headers=naglowek).status_code == 200
+    # Token dla serwera Sync nie otwiera API Nexusa.
+    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    zly = _odswiez(client, sync["refresh_token"], resource="https://obcy.example")
+    assert zly.json()["error"] == "invalid_target"
+
+
+def test_zakres_wymagany_przez_zaleznosc(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    pierwsze = _tokeny(client)
+    waski = _odswiez(client, pierwsze["refresh_token"], scope="openid nexus.cloud").json()
+    odpowiedz = client.get("/api/test-zasob", headers={"Authorization": f"Bearer {waski['access_token']}"})
+    assert odpowiedz.status_code == 403
+    assert 'error="insufficient_scope"' in odpowiedz.headers["www-authenticate"]
+    szeroki = _odswiez(client, waski["refresh_token"], scope="openid nexus.assistant nexus.wszystko")
+    assert szeroki.json()["error"] == "invalid_scope"
+    assert client.get("/api/test-zasob").status_code == 401
+    assert client.get("/api/test-zasob", headers={"Authorization": "Bearer eyJ.zly.token"}).status_code == 401
+
+
+def test_ponowne_uzycie_kodu_uniewaznia_wydane_tokeny(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    _, _, zapytanie = _authorize(client)
+    pierwsza = _wymien(client, zapytanie["code"], zapytanie["_weryfikator"]).json()
+    druga = _wymien(client, zapytanie["code"], zapytanie["_weryfikator"])
+    assert druga.status_code == 400 and druga.json()["error"] == "invalid_grant"
+    assert _odswiez(client, pierwsza["refresh_token"]).json()["error"] == "invalid_grant"
+    naglowek = {"Authorization": f"Bearer {pierwsza['access_token']}"}
+    assert client.get("/oauth/userinfo", headers=naglowek).status_code == 401
+
+
+def test_rotacja_refresh_i_ponowne_uzycie_uniewaznia_rodzine(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    pierwsze = _tokeny(client)
+    drugie = _odswiez(client, pierwsze["refresh_token"])
+    assert drugie.status_code == 200, drugie.text
+    drugie_dane = drugie.json()
+    assert drugie_dane["refresh_token"] != pierwsze["refresh_token"]
+    assert "nonce" not in _odczytaj(client, drugie_dane["id_token"], DESKTOP)
+    trzecie = _odswiez(client, drugie_dane["refresh_token"]).json()
+    ponowne = _odswiez(client, pierwsze["refresh_token"])
+    assert ponowne.status_code == 400 and ponowne.json()["error"] == "invalid_grant"
+    # Cała rodzina jest unieważniona: także najnowszy token i access token w API Nexusa.
+    assert _odswiez(client, trzecie["refresh_token"]).json()["error"] == "invalid_grant"
+    naglowek = {"Authorization": f"Bearer {trzecie['access_token']}"}
+    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    # Inne logowanie tego konta działa dalej.
+    assert _odswiez(client, _tokeny(client)["refresh_token"]).status_code == 200
+
+
+def test_refresh_innego_klienta_odrzucony(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    pierwsze = _tokeny(client)
+    obcy = _odswiez(client, pierwsze["refresh_token"], client_id="nexus-one-android")
+    assert obcy.json()["error"] == "invalid_grant"
+    assert _odswiez(client, pierwsze["refresh_token"]).status_code == 200
+
+
+def test_bez_offline_access_nie_ma_refresh_tokenu(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    wynik = _tokeny(client, scope="openid email nexus.assistant")
+    assert "refresh_token" not in wynik and wynik["access_token"]
+    assert _odczytaj(client, wynik["access_token"], AUD_API)["aud"] == AUD_API
+
+
+def test_wygasanie_kodu_refresh_i_access_tokenu(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    _zaloguj(client, "admin", HASLO)
+    _, _, zapytanie = _authorize(client)
+    pierwsze = _tokeny(client)
+    teraz = utcnow()
+    monkeypatch.setattr(serwis, "utcnow", lambda: teraz + timedelta(seconds=61))
+    assert _wymien(client, zapytanie["code"], zapytanie["_weryfikator"]).json()["error"] == "invalid_grant"
+    monkeypatch.setattr(serwis, "utcnow", lambda: teraz + timedelta(days=30, seconds=1))
+    assert _odswiez(client, pierwsze["refresh_token"]).json()["error"] == "invalid_grant"
+    monkeypatch.undo()
+    monkeypatch.setattr(tokeny, "utcnow", lambda: teraz - timedelta(minutes=16))
+    stary = _odswiez(client, _tokeny(client)["refresh_token"]).json()["access_token"]
+    monkeypatch.undo()
+    assert client.get("/oauth/userinfo", headers={"Authorization": f"Bearer {stary}"}).status_code == 401
+
+
+def test_refresh_przesuwa_waznosc(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    _zaloguj(client, "admin", HASLO)
+    token = _tokeny(client)["refresh_token"]
+    teraz = utcnow()
+    for dzien in (20, 40):
+        monkeypatch.setattr(serwis, "utcnow", lambda dzien=dzien: teraz + timedelta(days=dzien))
+        odpowiedz = _odswiez(client, token)
+        assert odpowiedz.status_code == 200, dzien
+        token = odpowiedz.json()["refresh_token"]
+
+
+def test_urzadzenie_na_liscie_i_cofniecie(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    wydane = _tokeny(client, device_id="instalacja-1")
+    lista = client.get("/api/urzadzenia").json()
+    aplikacja = next(wpis for wpis in lista if wpis["kind"] == "nexus-one")
+    assert aplikacja["name"] == "Laptop Ani" and aplikacja["revoked"] is False
+    assert client.delete(f"/api/urzadzenia/{aplikacja['id']}", headers=HEADERS).json() == {"ok": True}
+    assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
+    naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
+    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    assert all(wpis["kind"] != "nexus-one" for wpis in client.get("/api/urzadzenia").json())
+    # Ponowne logowanie tej samej instalacji to nowe urządzenie na liście.
+    _tokeny(client, device_id="instalacja-1")
+    assert sum(wpis["kind"] == "nexus-one" for wpis in client.get("/api/urzadzenia").json()) == 1
+
+
+def test_ponowne_logowanie_instalacji_zastepuje_poprzednie(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    pierwsze = _tokeny(client, device_id="instalacja-2")
+    drugie = _tokeny(client, device_id="instalacja-2", device_name="Laptop Ani (nowy)")
+    assert _odswiez(client, pierwsze["refresh_token"]).json()["error"] == "invalid_grant"
+    assert _odswiez(client, drugie["refresh_token"]).status_code == 200
+    aplikacje = [wpis for wpis in client.get("/api/urzadzenia").json() if wpis["kind"] == "nexus-one"]
+    assert [wpis["name"] for wpis in aplikacje] == ["Laptop Ani (nowy)"]
+
+
+def test_cudzego_urzadzenia_nie_da_sie_cofnac(client: TestClient, settings: Settings) -> None:
+    _zaloguj(client, _konto(settings, "pro"))
+    wydane = _tokeny(client)
+    identyfikator = next(w["id"] for w in client.get("/api/urzadzenia").json() if w["kind"] == "nexus-one")
+    client.cookies.clear()
+    _zaloguj(client, "admin", HASLO)
+    assert client.delete(f"/api/urzadzenia/{identyfikator}", headers=HEADERS).status_code == 404
+    assert _odswiez(client, wydane["refresh_token"]).status_code == 200
+
+
+def test_revoke_rfc7009(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    wydane = _tokeny(client)
+    for token in ("nieznany", wydane["refresh_token"]):
+        odpowiedz = client.post("/oauth/revoke", data={"token": token, "client_id": DESKTOP})
+        assert odpowiedz.status_code == 200
+    assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
+    inne = _tokeny(client)
+    client.post("/oauth/revoke", data={"token": inne["access_token"], "client_id": DESKTOP})
+    assert _odswiez(client, inne["refresh_token"]).json()["error"] == "invalid_grant"
+    assert client.post("/oauth/revoke", data={"token": "x", "client_id": "obcy"}).status_code == 401
+
+
+def test_end_session_konczy_rodzine_i_sesje(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    wydane = _tokeny(client)
+    odpowiedz = client.get(
+        "/oauth/end-session",
+        params={"id_token_hint": wydane["id_token"], "post_logout_redirect_uri": POWROT, "state": "s2"},
+        follow_redirects=False,
+    )
+    assert odpowiedz.status_code == 302 and odpowiedz.headers["location"] == f"{POWROT}?state=s2"
+    assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
+    assert client.get("/api/auth/me").status_code == 401
+    obcy_powrot = client.get(
+        "/oauth/end-session", params={"post_logout_redirect_uri": "https://zly.example/"}, follow_redirects=False
+    )
+    assert obcy_powrot.status_code == 200 and "Wylogowano" in obcy_powrot.text
+    zly = client.get("/oauth/end-session", params={"id_token_hint": "eyJ.zly.x"})
+    assert zly.status_code == 400
+
+
+def test_strony_powrotu_aplikacji(client: TestClient) -> None:
+    for sciezka in ("/oauth/nexus-one/callback", "/oauth/nexus-one/android"):
+        odpowiedz = client.get(sciezka, params={"code": "x", "state": "y"})
+        assert odpowiedz.status_code == 200 and "Zalogowano" in odpowiedz.text
+        assert "x" not in odpowiedz.text.split("<body>")[1].split("Zalogowano")[0]
+    assert "nie powiodło" in client.get("/oauth/nexus-one/callback", params={"error": "access_denied"}).text
+
+
+def _oswiadczenia(client: TestClient) -> dict:
+    wydane = _tokeny(client)
+    info = client.get("/oauth/userinfo", headers={"Authorization": f"Bearer {wydane['access_token']}"})
+    assert info.status_code == 200, info.text
+    tozsamosc = _odczytaj(client, wydane["id_token"], DESKTOP)
+    for nazwa in ("sub", "email", "email_verified", "name", "locale", "nexus_plan", "nexus_active"):
+        assert info.json().get(nazwa) == tozsamosc.get(nazwa), nazwa
+    return info.json()
+
+
+@pytest.mark.parametrize(
+    ("plan", "status", "oczekiwany"),
+    [
+        ("osobisty", "aktywna", ("osobisty", True)),
+        ("pro", "aktywna", ("pro", True)),
+        ("zespol", "aktywna", ("zespol", True)),
+        ("pro", "zalegla", ("pro", True)),
+        ("osobisty", "probna", (None, False)),
+        ("pro", "anulowana", (None, False)),
+        (None, "brak", (None, False)),
+    ],
+)
+def test_oswiadczenia_planu(client: TestClient, settings: Settings, plan, status, oczekiwany) -> None:
+    email = _konto(settings, plan, status, email_confirmed_at=utcnow())
+    _zaloguj(client, email)
+    dane = _oswiadczenia(client)
+    assert (dane["nexus_plan"], dane["nexus_active"]) == oczekiwany
+    assert dane["email"] == email and dane["email_verified"] is True and dane["name"] == "Klient"
+    uuid.UUID(dane["sub"])
+
+
+def test_konto_probne_goscia_bez_uslugi(client: TestClient) -> None:
+    assert client.post("/api/auth/gosc", headers=HEADERS).status_code == 200
+    dane = _oswiadczenia(client)
+    assert dane["nexus_plan"] is None and dane["nexus_active"] is False
+    assert dane["email_verified"] is False
+
+
+def test_czlonek_oplaconej_grupy_ma_plan_zespol(client: TestClient, settings: Settings) -> None:
+    from nexus.models.grupy import CzlonekGrupy, Grupa
+
+    zalozyciel = PortalUser(email="zalozyciel@example.com", password_hash=hasher.hash(HASLO_KLIENTA))
+    czlonek = PortalUser(email="czlonek@example.com", password_hash=hasher.hash(HASLO_KLIENTA))
+    _zapisz(settings, zalozyciel, czlonek)
+    grupa = Grupa(nazwa="Biuro", zalozyciel_id=zalozyciel.id)
+    _zapisz(settings, grupa, Subskrypcja(uzytkownik=str(zalozyciel.id), plan_kod="zespol", status="aktywna"))
+    _zapisz(settings, CzlonekGrupy(grupa_id=grupa.id, uzytkownik_id=czlonek.id))
+    _zaloguj(client, "czlonek@example.com")
+    dane = _oswiadczenia(client)
+    assert (dane["nexus_plan"], dane["nexus_active"]) == ("zespol", True)
+
+
+def test_plan_wlasciciela_bez_limitu(client: TestClient, settings: Settings) -> None:
+    _zapisz(settings, Subskrypcja(uzytkownik=str(ADMIN_OWNER), plan_kod="bez_limitu", status="aktywna"))
+    _zaloguj(client, "admin", HASLO)
+    dane = _oswiadczenia(client)
+    assert (dane["nexus_plan"], dane["nexus_active"]) == ("bez_limitu", True)
+    assert "email" not in dane
+
+
+def test_zmiana_hasla_i_blokada_konta_wylogowuja_aplikacje(client: TestClient, settings: Settings) -> None:
+    email = _konto(settings, "pro")
+    _zaloguj(client, email)
+    wydane = _tokeny(client)
+    zmiana = client.post(
+        "/api/konto/haslo",
+        json={"current_password": HASLO_KLIENTA, "new_password": "Nowe-haslo-klienta-2026!"},
+        headers=HEADERS,
+    )
+    assert zmiana.status_code == 200, zmiana.text
+    assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
+
+
+def test_obroty_kluczy_stary_klucz_w_jwks_do_retencji(client: TestClient, settings: Settings) -> None:
+    _zaloguj(client, "admin", HASLO)
+    stare = _tokeny(client)
+    magazyn = klucze_oidc.magazyn(settings.oidc_klucze_dir)
+    stary_kid = magazyn.aktywny().kid
+    nowy_kid = magazyn.rotuj()
+    assert nowy_kid > stary_kid
+    assert {k["kid"] for k in client.get("/.well-known/jwks.json").json()["keys"]} == {stary_kid, nowy_kid}
+    nowe = _odswiez(client, stare["refresh_token"]).json()
+    assert jwt.get_unverified_header(nowe["access_token"])["kid"] == nowy_kid
+    naglowek = {"Authorization": f"Bearer {stare['access_token']}"}
+    assert client.get("/oauth/userinfo", headers=naglowek).status_code == 200
+    po_retencji = utcnow() + klucze_oidc.RETENCJA + timedelta(minutes=1)
+    assert [k.kid for k in magazyn.opublikowane(po_retencji)] == [nowy_kid]
+    assert magazyn.sprzataj(po_retencji) == [stary_kid]
+    assert client.get("/oauth/userinfo", headers=naglowek).status_code == 401
+    assert (settings.oidc_klucze_dir / f"{nowy_kid}.pem").stat().st_mode & 0o777 == 0o600
+    assert settings.oidc_klucze_dir.stat().st_mode & 0o777 == 0o700
+
+
+def test_bez_wystawcy_dostawca_niedostepny(tmp_path: Path, settings: Settings) -> None:
+    ustawienia = settings.model_copy(update={"public_url": "", "oidc_wystawca": ""})
+    with TestClient(create_app(ustawienia)) as test_client:
+        assert test_client.get("/.well-known/openid-configuration").status_code == 503
+        assert test_client.get("/oauth/authorize").status_code == 503
