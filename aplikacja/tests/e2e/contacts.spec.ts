@@ -57,7 +57,9 @@ test('suggests a recipient from the address book', async ({ page }) => {
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Do', { exact: true }).fill('zof');
-  await expect(dialog.locator('#nm-contacts option[value="Zofia Kowalczyk <zofia@example.com>"]')).toHaveCount(1);
+  await expect(
+    dialog.locator('#nm-contacts option[value="Zofia Kowalczyk <zofia@example.com>"]'),
+  ).toHaveCount(1);
 });
 
 /** The contacts panel adds a contact on the server, finds it by a fragment and removes it. */

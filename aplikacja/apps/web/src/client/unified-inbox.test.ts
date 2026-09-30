@@ -34,7 +34,13 @@ describe('unifiedInbox', () => {
     expect(result.entries[0]?.accountId).toBe('b1');
     expect(result.failed).toEqual(['zepsute@example.com']);
 
-    const limited = await unifiedInbox([{ api: own as never, name: 'jan' }, { api: shared as never, name: 'biuro' }], 1);
+    const limited = await unifiedInbox(
+      [
+        { api: own as never, name: 'jan' },
+        { api: shared as never, name: 'biuro' },
+      ],
+      1,
+    );
     expect(limited.entries).toHaveLength(1);
   });
 });

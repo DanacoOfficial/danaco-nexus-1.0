@@ -5,12 +5,22 @@ import { messages } from '../i18n/messages';
 import { ContactsPanel } from './contacts-panel';
 
 const t = messages('pl');
-const anna = { id: 'c1', addressBookIds: { b1: true as const }, name: { full: 'Anna Nowak' }, emails: { e: { address: 'anna@example.com' } } };
+const anna = {
+  id: 'c1',
+  addressBookIds: { b1: true as const },
+  name: { full: 'Anna Nowak' },
+  emails: { e: { address: 'anna@example.com' } },
+};
 const bare = { id: 'c2', addressBookIds: { b1: true as const } };
 
 function contactsApi(overrides: Record<string, unknown> = {}) {
   return {
-    addressBooks: vi.fn(() => Promise.resolve([{ id: 'b0', name: 'Inna', isDefault: false, isSubscribed: true, sortOrder: 1 }, { id: 'b1', name: 'Osobista', isDefault: true, isSubscribed: true, sortOrder: 0 }])),
+    addressBooks: vi.fn(() =>
+      Promise.resolve([
+        { id: 'b0', name: 'Inna', isDefault: false, isSubscribed: true, sortOrder: 1 },
+        { id: 'b1', name: 'Osobista', isDefault: true, isSubscribed: true, sortOrder: 0 },
+      ]),
+    ),
     search: vi.fn(() => Promise.resolve([anna, bare])),
     save: vi.fn(() => Promise.resolve('c9')),
     remove: vi.fn(() => Promise.resolve()),
@@ -53,7 +63,10 @@ describe('ContactsPanel', () => {
     fireEvent.change(screen.getByLabelText(t.contactEmail), { target: { value: 'bez@example.com' } });
     fireEvent.click(screen.getByText(t.addContact));
     await waitFor(() => {
-      expect(api.save).toHaveBeenLastCalledWith({ addressBookIds: { b1: true }, emails: { main: { address: 'bez@example.com' } } });
+      expect(api.save).toHaveBeenLastCalledWith({
+        addressBookIds: { b1: true },
+        emails: { main: { address: 'bez@example.com' } },
+      });
     });
 
     fireEvent.click(screen.getByRole('button', { name: `${t.delete} Anna Nowak` }));
@@ -65,7 +78,10 @@ describe('ContactsPanel', () => {
   });
 
   it('reports an empty book, load and save failures', async () => {
-    const empty = contactsApi({ search: vi.fn(() => Promise.resolve([])), addressBooks: vi.fn(() => Promise.resolve([])) });
+    const empty = contactsApi({
+      search: vi.fn(() => Promise.resolve([])),
+      addressBooks: vi.fn(() => Promise.resolve([])),
+    });
     const view = render(<ContactsPanel t={t} api={empty} onClose={vi.fn()} />);
     expect(await screen.findByText(t.noContacts)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(t.contactEmail), { target: { value: 'x@example.com' } });

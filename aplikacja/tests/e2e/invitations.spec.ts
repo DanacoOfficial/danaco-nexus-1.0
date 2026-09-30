@@ -21,7 +21,9 @@ function jmap(page: Page, methodCalls: unknown[]) {
       using: ['urn:ietf:params:jmap:core', 'urn:ietf:params:jmap:calendars'],
       methodCalls,
     }).replaceAll('ACCOUNT', accountId);
-    return (await (await fetch(new URL(session.apiUrl).pathname, { method: 'POST', headers, body })).json()) as unknown;
+    return (await (
+      await fetch(new URL(session.apiUrl).pathname, { method: 'POST', headers, body })
+    ).json()) as unknown;
   }, methodCalls);
 }
 
@@ -34,7 +36,9 @@ test('invites a guest to an event through the server', async ({ browser }) => {
   await signIn(guestPage, guest);
   const organizerPage = await (await browser.newContext()).newPage();
   await signIn(organizerPage, organizer);
-  const calendars = (await jmap(organizerPage, [['Calendar/get', { accountId: 'ACCOUNT', ids: null }, 'c']])) as {
+  const calendars = (await jmap(organizerPage, [
+    ['Calendar/get', { accountId: 'ACCOUNT', ids: null }, 'c'],
+  ])) as {
     methodResponses: [string, { list: { id: string }[] }, string][];
   };
   const created = await jmap(organizerPage, [
@@ -52,8 +56,19 @@ test('invites a guest to an event through the server', async ({ browser }) => {
             duration: 'PT1H',
             organizerCalendarAddress: `mailto:${organizer.email}`,
             participants: {
-              org: { '@type': 'Participant', calendarAddress: `mailto:${organizer.email}`, roles: { owner: true, attendee: true }, participationStatus: 'accepted' },
-              guest: { '@type': 'Participant', calendarAddress: `mailto:${guest.email}`, roles: { attendee: true }, participationStatus: 'needs-action', expectReply: true },
+              org: {
+                '@type': 'Participant',
+                calendarAddress: `mailto:${organizer.email}`,
+                roles: { owner: true, attendee: true },
+                participationStatus: 'accepted',
+              },
+              guest: {
+                '@type': 'Participant',
+                calendarAddress: `mailto:${guest.email}`,
+                roles: { attendee: true },
+                participationStatus: 'needs-action',
+                expectReply: true,
+              },
             },
           },
         },
@@ -75,8 +90,8 @@ test('invites a guest to an event through the server', async ({ browser }) => {
   expect(JSON.stringify(found)).toContain('"type":"created"');
 
   // The guest accepts; the organizer's copy of the event learns the answer (iTIP REPLY).
-  const guestEvent = (found as { methodResponses: [string, { list?: { id: string }[] }, string][] }).methodResponses[1]![1]
-    .list![0]!.id;
+  const guestEvent = (found as { methodResponses: [string, { list?: { id: string }[] }, string][] })
+    .methodResponses[1]![1].list![0]!.id;
   const answered = await jmap(guestPage, [
     [
       'CalendarEvent/set',
@@ -94,7 +109,13 @@ test('invites a guest to an event through the server', async ({ browser }) => {
     await organizerPage.waitForTimeout(3000);
     const own = (await jmap(organizerPage, [
       ['CalendarEvent/get', { accountId: 'ACCOUNT', ids: null, properties: ['participants'] }, 'o'],
-    ])) as { methodResponses: [string, { list: { participants: Record<string, { participationStatus?: string }> }[] }, string][] };
+    ])) as {
+      methodResponses: [
+        string,
+        { list: { participants: Record<string, { participationStatus?: string }> }[] },
+        string,
+      ][];
+    };
     status = own.methodResponses[0]![1].list[0]?.participants['guest']?.participationStatus ?? '';
   }
   expect(status).toBe('accepted');

@@ -43,7 +43,15 @@ export function pendingInvitation(event: CalendarEvent, me: string): string | un
   )?.[0];
 }
 
-export function AgendaPanel({ t, api, revision = 0, timeZone, me, now = defaultNow, onClose }: AgendaPanelProps) {
+export function AgendaPanel({
+  t,
+  api,
+  revision = 0,
+  timeZone,
+  me,
+  now = defaultNow,
+  onClose,
+}: AgendaPanelProps) {
   const [events, setEvents] = useState<CalendarEvent[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [title, setTitle] = useState('');

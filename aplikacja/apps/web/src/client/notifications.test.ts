@@ -5,12 +5,16 @@ import { browserPush, decodeKey, enableNotifications } from './notifications';
 function browser(permission: NotificationPermission) {
   let listener: ((data: unknown) => void) | null = null;
   const subscribe = vi.fn(() =>
-    Promise.resolve({ toJSON: () => ({ endpoint: 'https://push.example.com/e', keys: { p256dh: 'p', auth: 'a' } }) }),
+    Promise.resolve({
+      toJSON: () => ({ endpoint: 'https://push.example.com/e', keys: { p256dh: 'p', auth: 'a' } }),
+    }),
   );
   return {
     push: {
       requestPermission: vi.fn(() => Promise.resolve(permission)),
-      register: vi.fn(() => Promise.resolve({ pushManager: { subscribe } } as unknown as ServiceWorkerRegistration)),
+      register: vi.fn(() =>
+        Promise.resolve({ pushManager: { subscribe } } as unknown as ServiceWorkerRegistration),
+      ),
       onMessage: (next: (data: unknown) => void) => {
         listener = next;
       },
@@ -43,12 +47,24 @@ describe('notifications', () => {
     const fake = browser('granted');
     expect(await enableNotifications(server, fake.push, 'web-1')).toBe('enabled');
     expect(fake.push.register).toHaveBeenCalledWith('/sw.js');
-    expect(fake.subscribe).toHaveBeenCalledWith({ userVisibleOnly: true, applicationServerKey: decodeKey('AQID') });
-    expect(server.register).toHaveBeenCalledWith('web-1', { endpoint: 'https://push.example.com/e', keys: { p256dh: 'p', auth: 'a' } });
+    expect(fake.subscribe).toHaveBeenCalledWith({
+      userVisibleOnly: true,
+      applicationServerKey: decodeKey('AQID'),
+    });
+    expect(server.register).toHaveBeenCalledWith('web-1', {
+      endpoint: 'https://push.example.com/e',
+      keys: { p256dh: 'p', auth: 'a' },
+    });
     fake.send({ type: 'other' });
-    fake.send({ type: 'nexus-push-verification', change: { pushSubscriptionId: 'x', verificationCode: 'c' } });
+    fake.send({
+      type: 'nexus-push-verification',
+      change: { pushSubscriptionId: 'x', verificationCode: 'c' },
+    });
     fake.send({ type: 'nexus-push-verification', change: { pushSubscriptionId: 'p1' } });
-    fake.send({ type: 'nexus-push-verification', change: { pushSubscriptionId: 'p1', verificationCode: 'code' } });
+    fake.send({
+      type: 'nexus-push-verification',
+      change: { pushSubscriptionId: 'p1', verificationCode: 'code' },
+    });
     expect(server.verify.mock.calls).toEqual([
       ['p1', ''],
       ['p1', 'code'],
@@ -68,7 +84,8 @@ describe('notifications', () => {
     vi.stubGlobal('navigator', {
       serviceWorker: {
         register: vi.fn(() => Promise.resolve('registration')),
-        addEventListener: (_: string, listener: (event: { data: unknown }) => void) => listeners.push(listener),
+        addEventListener: (_: string, listener: (event: { data: unknown }) => void) =>
+          listeners.push(listener),
       },
     });
     vi.stubGlobal('Notification', { requestPermission: vi.fn(() => Promise.resolve('granted')) });

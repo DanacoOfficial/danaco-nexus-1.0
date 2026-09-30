@@ -19,7 +19,9 @@ test('delivers a new message to the open inbox within the latency budget', async
   await dialog.getByRole('button', { name: 'Wyślij', exact: true }).click();
   await expect(page.getByText('Wiadomość wysłana.')).toBeVisible();
   const started = Date.now();
-  await expect(page.getByRole('option', { name: new RegExp(subject) }).first()).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByRole('option', { name: new RegExp(subject) }).first()).toBeVisible({
+    timeout: 45_000,
+  });
   // The server holds a sent message for the undo window (UNDO_SECONDS = 10) before release.
   const elapsed = Date.now() - started - 10_000;
   info.annotations.push({ type: 'latency-ms', description: String(elapsed) });

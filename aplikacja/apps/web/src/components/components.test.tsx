@@ -521,13 +521,21 @@ describe('address suggestions', () => {
     const contacts = {
       search: vi.fn(() =>
         Promise.resolve([
-          { id: 'c1', addressBookIds: {}, name: { full: 'Anna Nowak' }, emails: { e: { address: 'anna@example.com' } } },
+          {
+            id: 'c1',
+            addressBookIds: {},
+            name: { full: 'Anna Nowak' },
+            emails: { e: { address: 'anna@example.com' } },
+          },
           { id: 'c2', addressBookIds: {}, emails: { e: { address: 'biuro@example.com' } } },
           { id: 'c3', addressBookIds: {} },
         ]),
       ),
     };
-    expect(await suggestAddresses(contacts, 'an')).toEqual(['Anna Nowak <anna@example.com>', 'biuro@example.com']);
+    expect(await suggestAddresses(contacts, 'an')).toEqual([
+      'Anna Nowak <anna@example.com>',
+      'biuro@example.com',
+    ]);
 
     const suggest = vi.fn(() => Promise.resolve(['Anna Nowak <anna@example.com>']));
     const view = render(
