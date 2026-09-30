@@ -15,6 +15,18 @@
 	}
 }
 
+# Dziennik dostępu bez poświadczeń logowania aplikacji: kod autoryzacji w adresie powrotu i id_token_hint
+# wylogowania są zastępowane gwiazdkami (nagłówki Authorization i Cookie Caddy pomija sam).
+(danaco-nexus-dziennik-bez-kodu) {
+	format filter {
+		wrap json
+		request>uri query {
+			replace code ***
+			replace id_token_hint ***
+		}
+	}
+}
+
 # Usługi Nexus One za /nexus-one/…: prefiks jest zdejmowany, a ścieżki wewnętrzne serwera Sync
 # (/wewnetrzne/…, wołane tylko z localhost) nie wychodzą na zewnątrz. Sekret współdzielony nadaje wyłącznie
 # Nexus, więc nagłówek od klienta jest usuwany. Bez buforowania (flush_interval -1) i bez kompresji
@@ -66,6 +78,7 @@ danaco-nexus.pl {
 			roll_keep 60
 			roll_keep_for 720h
 		}
+		import danaco-nexus-dziennik-bez-kodu
 	}
 	# Obrazy i kroje wiadomości e-mail: katalog wersjonowany (v1, v2…), więc treść pod adresem
 	# się nie zmienia; kroje czytają też klienci poczty w przeglądarce, stąd CORS. „defer”, bo
@@ -149,6 +162,7 @@ test.danaco-nexus.pl {
 			roll_keep 60
 			roll_keep_for 720h
 		}
+		import danaco-nexus-dziennik-bez-kodu
 	}
 	# Usługi Nexus One przedsionka: Sync 8970, serwer aktualizacji 8971.
 	import danaco-nexus-one 127.0.0.1:8970 127.0.0.1:8971
@@ -176,6 +190,7 @@ api.danaco-nexus.pl {
 			roll_keep 60
 			roll_keep_for 720h
 		}
+		import danaco-nexus-dziennik-bez-kodu
 	}
 	# Usługi Nexus One: Sync (127.0.0.1:8960) i serwer aktualizacji (127.0.0.1:8961), przed przekierowaniem 301.
 	import danaco-nexus-one 127.0.0.1:8960 127.0.0.1:8961
