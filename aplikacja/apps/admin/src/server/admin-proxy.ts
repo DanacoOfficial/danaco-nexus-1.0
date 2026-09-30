@@ -1,0 +1,67 @@
+import { crossSiteRejected, type OidcClient, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+
+/** Paths of `admin-api` the portal may reach; everything else stays private. */
+const ALLOWED: { method: string; pattern: RegExp }[] = [
+  { method: 'GET', pattern: /^me$/ },
+  { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/(admins|audit|domains|users)$/ },
+  { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/domains$/ },
+  { method: 'PUT', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
+  { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
+  { method: 'POST', pattern: /^users\/[0-9a-f-]{36}\/disable$/ },
+];
+
+export interface AdminProxyContext {
+  sessions: SessionStore;
+  oidc: OidcClient;
+  adminApiUrl: string;
+  publicOrigin: string;
+  sessionId: string | undefined;
+  fetch?: typeof fetch;
+}
+
+function problem(status: number, title: string): Response {
+  return Response.json(
+    { type: 'about:blank', title, status },
+    { status, headers: { 'content-type': 'application/problem+json', 'cache-control': 'no-store' } },
+  );
+}
+
+/**
+ * `/api/admin/{path}` of the portal BFF: attaches the session token for `urn:nexus:admin` and passes the
+ * answer of `admin-api` through, problems included. Roles are decided there, never here (ADR-0025).
+ */
+export async function proxyAdmin(
+  request: Request,
+  path: string,
+  context: AdminProxyContext,
+): Promise<Response> {
+  if (!ALLOWED.some((entry) => entry.method === request.method && entry.pattern.test(path)))
+    return problem(404, 'Not Found');
+  if (crossSiteRejected(request, context.publicOrigin)) return problem(403, 'Cross-site request refused');
+  if (!context.sessionId) return problem(401, 'Sign-in required');
+  let token: string;
+  try {
+    token = await context.sessions.accessToken(context.sessionId, 'urn:nexus:admin', context.oidc);
+  } catch (error) {
+    if (error instanceof SessionExpiredError) return problem(401, 'Sign-in required');
+    throw error;
+  }
+  const query = new URL(request.url).search;
+  const hasBody = request.method === 'POST' || request.method === 'PUT';
+  const upstream = await (context.fetch ?? fetch)(
+    `${context.adminApiUrl.replace(/\/+$/, '')}/v1/${path}${query}`,
+    {
+      method: request.method,
+      headers: {
+        authorization: `Bearer ${token}`,
+        ...(hasBody ? { 'content-type': 'application/json' } : {}),
+      },
+      ...(hasBody ? { body: await request.text() } : {}),
+    },
+  );
+  if (upstream.status === 401) return problem(502, 'The admin API refused the session token');
+  const headers = new Headers({ 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+  const type = upstream.headers.get('content-type');
+  if (type) headers.set('content-type', type);
+  return new Response(upstream.status === 204 ? null : upstream.body, { status: upstream.status, headers });
+}

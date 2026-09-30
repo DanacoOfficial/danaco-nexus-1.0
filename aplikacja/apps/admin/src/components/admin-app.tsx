@@ -1,0 +1,351 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type AdminApi,
+  AdminClient,
+  AdminError,
+  type AuditRecord,
+  type Domain,
+  type Role,
+  type RoleAssignment,
+  type UserProfile,
+} from '../client/admin-client';
+import { type Locale, type MessageKey, messages } from '../i18n/messages';
+
+type Tab = 'domains' | 'users' | 'admins' | 'audit';
+
+const ROLE_LABELS: Record<Role, MessageKey> = {
+  owner: 'roleOwner',
+  admin: 'roleAdmin',
+  helpdesk: 'roleHelpdesk',
+  auditor: 'roleAuditor',
+};
+
+export interface AdminAppProps {
+  email: string;
+  locale: Locale;
+  client?: AdminApi;
+}
+
+/**
+ * The administration portal. It shows every tab to every role on purpose: what a role may do is decided
+ * by `admin-api` (ADR-0025) and a refused operation is explained, never hidden as if it did not exist.
+ */
+export function AdminApp({ email, locale, client: given }: AdminAppProps) {
+  const t = messages(locale);
+  const client = useMemo(() => given ?? new AdminClient(), [given]);
+  const [roles, setRoles] = useState<RoleAssignment[] | null>(null);
+  const [organization, setOrganization] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>('domains');
+  const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    client.me().then(
+      (assigned) => {
+        setRoles(assigned);
+        setOrganization(assigned.find((entry) => entry.organizationId)?.organizationId ?? null);
+      },
+      () => {
+        setRoles([]);
+      },
+    );
+  }, [client]);
+
+  const report = useCallback(
+    (error: unknown) => {
+      setNotice(error instanceof AdminError && error.forbidden ? t.forbidden : t.error);
+    },
+    [t],
+  );
+
+  if (roles === null) return <p className="p-8">{t.loading}</p>;
+  if (roles.length === 0)
+    return (
+      <main className="p-8">
+        <p role="alert">{t.noAccess}</p>
+      </main>
+    );
+
+  const organizations = [
+    ...new Set(roles.map((entry) => entry.organizationId).filter((id): id is string => id !== null)),
+  ];
+  return (
+    <main className="mx-auto flex max-w-5xl flex-col gap-4 p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-semibold">{t.title}</h1>
+        <span className="text-muted">{email}</span>
+      </header>
+      <label className="flex items-center gap-2">
+        {t.organization}
+        <input
+          aria-label={t.organization}
+          list="nm-organizations"
+          className="w-96 rounded-lg border border-line bg-canvas px-3 py-2"
+          value={organization ?? ''}
+          onChange={(event) => {
+            setOrganization(event.target.value.trim() || null);
+          }}
+        />
+        <datalist id="nm-organizations">
+          {organizations.map((id) => (
+            <option key={id} value={id} />
+          ))}
+        </datalist>
+      </label>
+      <nav className="flex gap-2" role="tablist">
+        {(['domains', 'users', 'admins', 'audit'] as const).map((name) => (
+          <button
+            key={name}
+            role="tab"
+            type="button"
+            aria-selected={tab === name}
+            className="rounded-lg px-3 py-1.5 aria-selected:bg-selected"
+            onClick={() => {
+              setTab(name);
+              setNotice(null);
+            }}
+          >
+            {t[name]}
+          </button>
+        ))}
+      </nav>
+      {notice ? <p role="alert">{notice}</p> : null}
+      {organization ? (
+        <section role="tabpanel">
+          {tab === 'domains' ? (
+            <Domains client={client} organization={organization} t={t} onError={report} />
+          ) : null}
+          {tab === 'users' ? (
+            <Users client={client} organization={organization} t={t} onError={report} />
+          ) : null}
+          {tab === 'admins' ? (
+            <Admins
+              client={client}
+              organization={organization}
+              t={t}
+              onError={report}
+              onSaved={() => {
+                setNotice(t.saved);
+              }}
+            />
+          ) : null}
+          {tab === 'audit' ? (
+            <Audit client={client} organization={organization} t={t} onError={report} />
+          ) : null}
+        </section>
+      ) : null}
+    </main>
+  );
+}
+
+interface PanelProps {
+  client: AdminApi;
+  organization: string;
+  t: Record<MessageKey, string>;
+  onError: (error: unknown) => void;
+}
+
+const input = 'rounded-lg border border-line bg-canvas px-3 py-2';
+const button = 'rounded-lg border border-line px-3 py-1.5 hover:bg-hover';
+
+function Domains({ client, organization, t, onError }: PanelProps) {
+  const [domains, setDomains] = useState<Domain[]>([]);
+  const [name, setName] = useState('');
+  const load = useCallback(() => {
+    client.domains(organization).then(setDomains, onError);
+  }, [client, organization, onError]);
+  useEffect(load, [load]);
+  return (
+    <div className="flex flex-col gap-3">
+      <ul>
+        {domains.length === 0 ? <li>{t.empty}</li> : null}
+        {domains.map((domain) => (
+          <li key={domain.name}>
+            {domain.name} — {domain.verified ? t.verified : t.unverified}
+          </li>
+        ))}
+      </ul>
+      <form
+        className="flex gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          client.addDomain(organization, name.trim()).then(() => {
+            setName('');
+            load();
+          }, onError);
+        }}
+      >
+        <input
+          aria-label={t.domainName}
+          className={input}
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+        />
+        <button type="submit" className={button}>
+          {t.addDomain}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function Users({ client, organization, t, onError }: PanelProps) {
+  const [users, setUsers] = useState<UserProfile[]>([]);
+  const [query, setQuery] = useState('');
+  const search = useCallback(() => {
+    client.users(organization, query).then(setUsers, onError);
+  }, [client, organization, query, onError]);
+  return (
+    <div className="flex flex-col gap-3">
+      <form
+        className="flex gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          search();
+        }}
+      >
+        <input
+          aria-label={t.searchUsers}
+          className={input}
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+          }}
+        />
+        <button type="submit" className={button}>
+          {t.search}
+        </button>
+      </form>
+      <ul>
+        {users.map((user) => (
+          <li key={user.id} className="flex items-center gap-3">
+            {user.displayName} &lt;{user.email}&gt;
+            {user.status === 'disabled' ? (
+              <span>{t.disabled}</span>
+            ) : (
+              <button
+                type="button"
+                className={button}
+                aria-label={`${t.disable} ${user.email}`}
+                onClick={() => {
+                  client.disable(user.id).then(search, onError);
+                }}
+              >
+                {t.disable}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Admins({ client, organization, t, onError, onSaved }: PanelProps & { onSaved: () => void }) {
+  const [admins, setAdmins] = useState<RoleAssignment[]>([]);
+  const [subject, setSubject] = useState('');
+  const [role, setRole] = useState<Role>('auditor');
+  const load = useCallback(() => {
+    client.admins(organization).then(setAdmins, onError);
+  }, [client, organization, onError]);
+  useEffect(load, [load]);
+  return (
+    <div className="flex flex-col gap-3">
+      <ul>
+        {admins.map((entry) => (
+          <li key={entry.subject} className="flex items-center gap-3">
+            {entry.subject} — {t[ROLE_LABELS[entry.role]]}
+            <button
+              type="button"
+              className={button}
+              aria-label={`${t.revoke} ${entry.subject}`}
+              onClick={() => {
+                client.revoke(organization, entry.subject).then(() => {
+                  onSaved();
+                  load();
+                }, onError);
+              }}
+            >
+              {t.revoke}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="flex flex-wrap gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          client.grant(organization, subject.trim(), role).then(() => {
+            setSubject('');
+            onSaved();
+            load();
+          }, onError);
+        }}
+      >
+        <input
+          aria-label={t.subject}
+          className={input}
+          value={subject}
+          onChange={(event) => {
+            setSubject(event.target.value);
+          }}
+        />
+        <select
+          aria-label={t.role}
+          className={input}
+          value={role}
+          onChange={(event) => {
+            setRole(event.target.value as Role);
+          }}
+        >
+          {(Object.keys(ROLE_LABELS) as Role[]).map((name) => (
+            <option key={name} value={name}>
+              {t[ROLE_LABELS[name]]}
+            </option>
+          ))}
+        </select>
+        <button type="submit" className={button}>
+          {t.grant}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function Audit({ client, organization, t, onError }: PanelProps) {
+  const [records, setRecords] = useState<AuditRecord[]>([]);
+  useEffect(() => {
+    client.audit(organization).then(setRecords, onError);
+  }, [client, organization, onError]);
+  return (
+    <table className="w-full text-left">
+      <thead>
+        <tr>
+          <th>{t.when}</th>
+          <th>{t.actor}</th>
+          <th>{t.operation}</th>
+          <th>{t.outcome}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {records.map((record) => (
+          <tr key={record.id}>
+            <td>{record.at.replace('T', ' ').slice(0, 19)}</td>
+            <td>{record.actor}</td>
+            <td>
+              {record.operation}
+              {record.target ? ` (${record.target})` : ''}
+            </td>
+            <td>
+              {t[record.outcome]}
+              {record.reason ? ` — ${record.reason}` : ''}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}

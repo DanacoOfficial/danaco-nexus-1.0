@@ -1,0 +1,213 @@
+import { randomBytes } from 'node:crypto';
+import { type OidcClient, SESSION_COOKIE, SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { localeFromLanguage } from '../i18n/messages';
+import { type AdminProxyContext, proxyAdmin } from './admin-proxy';
+import { AdminConfigSchema, RESOURCES, SCOPE } from './config';
+import { admin } from './handlers';
+import { runtime, useRuntime } from './runtime';
+
+const ORIGIN = 'https://admin.example.com';
+const ORG = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
+
+function context(
+  overrides: Partial<AdminProxyContext> = {},
+  upstream: Response = Response.json({ roles: [] }),
+) {
+  const accessToken = vi.fn().mockResolvedValue('portal-token');
+  const fetchImpl = vi.fn().mockResolvedValue(upstream);
+  const value: AdminProxyContext = {
+    sessions: { accessToken } as unknown as SessionStore,
+    oidc: {} as OidcClient,
+    adminApiUrl: 'http://127.0.0.1:13004/',
+    publicOrigin: ORIGIN,
+    sessionId: 's1',
+    fetch: fetchImpl as typeof fetch,
+    ...overrides,
+  };
+  return { value, accessToken, fetchImpl };
+}
+
+const csrf = { origin: ORIGIN, 'x-requested-with': 'nexus' };
+
+describe('proxyAdmin', () => {
+  it('forwards allowed reads with the portal token and query string', async () => {
+    const { value, accessToken, fetchImpl } = context();
+    const response = await proxyAdmin(
+      new Request(`${ORIGIN}/api/admin/organizations/${ORG}/users?query=a`),
+      `organizations/${ORG}/users`,
+      value,
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(accessToken).toHaveBeenCalledWith('s1', 'urn:nexus:admin', value.oidc);
+    const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`http://127.0.0.1:13004/v1/organizations/${ORG}/users?query=a`);
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer portal-token');
+    expect(init.body).toBeUndefined();
+  });
+
+  it('forwards writes with their body and passes problems and empty answers through', async () => {
+    const forbidden = new Response('{"status":403}', {
+      status: 403,
+      headers: { 'content-type': 'application/problem+json' },
+    });
+    const put = new Request(`${ORIGIN}/api/admin/x`, {
+      method: 'PUT',
+      headers: csrf,
+      body: '{"role":"owner"}',
+    });
+    const refused = await proxyAdmin(put, `organizations/${ORG}/admins/u2`, context({}, forbidden).value);
+    expect(refused.status).toBe(403);
+    expect(refused.headers.get('content-type')).toBe('application/problem+json');
+    const empty = context({}, new Response(null, { status: 204 }));
+    const removed = await proxyAdmin(
+      new Request(`${ORIGIN}/api/admin/x`, { method: 'DELETE', headers: csrf }),
+      `organizations/${ORG}/admins/u2`,
+      empty.value,
+    );
+    expect(removed.status).toBe(204);
+    const post = context({}, Response.json({ name: 'a.example' }, { status: 201 }));
+    await proxyAdmin(
+      new Request(`${ORIGIN}/api/admin/x`, { method: 'POST', headers: csrf, body: '{"name":"a.example"}' }),
+      `organizations/${ORG}/domains`,
+      post.value,
+    );
+    expect((post.fetchImpl.mock.calls[0] as [string, RequestInit])[1].body).toBe('{"name":"a.example"}');
+  });
+
+  it('refuses unknown paths, cross-site writes and missing sessions', async () => {
+    expect(
+      (await proxyAdmin(new Request(`${ORIGIN}/api/admin/x`), 'internal/secrets', context().value)).status,
+    ).toBe(404);
+    expect(
+      (await proxyAdmin(new Request(`${ORIGIN}/api/admin/x`, { method: 'DELETE' }), 'me', context().value))
+        .status,
+    ).toBe(404);
+    const crossSite = new Request(`${ORIGIN}/api/admin/x`, {
+      method: 'POST',
+      headers: { origin: 'https://evil.example' },
+    });
+    expect((await proxyAdmin(crossSite, `users/${ORG}/disable`, context().value)).status).toBe(403);
+    expect(
+      (await proxyAdmin(new Request(`${ORIGIN}/api/admin/x`), 'me', context({ sessionId: undefined }).value))
+        .status,
+    ).toBe(401);
+  });
+
+  it('asks to sign in again when the session expired and rethrows other failures', async () => {
+    const expired = context();
+    expired.accessToken.mockRejectedValue(new SessionExpiredError());
+    expect((await proxyAdmin(new Request(`${ORIGIN}/api/admin/me`), 'me', expired.value)).status).toBe(401);
+    const broken = context();
+    broken.accessToken.mockRejectedValue(new Error('valkey down'));
+    await expect(proxyAdmin(new Request(`${ORIGIN}/api/admin/me`), 'me', broken.value)).rejects.toThrow(
+      'valkey down',
+    );
+  });
+
+  it('reports a refused session token as a gateway problem and answers without a content type', async () => {
+    expect(
+      (
+        await proxyAdmin(
+          new Request(`${ORIGIN}/api/admin/me`),
+          'me',
+          context({}, new Response(null, { status: 401 })).value,
+        )
+      ).status,
+    ).toBe(502);
+    const bare = await proxyAdmin(
+      new Request(`${ORIGIN}/api/admin/me`),
+      'me',
+      context({}, new Response('x', { status: 200, headers: {} })).value,
+    );
+    expect(bare.headers.get('content-type')).toBe('text/plain;charset=UTF-8');
+  });
+
+  it('uses the platform fetch by default', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue(Response.json({ roles: [] }));
+    try {
+      const { value } = context();
+      delete value.fetch;
+      expect((await proxyAdmin(new Request(`${ORIGIN}/api/admin/me`), 'me', value)).status).toBe(200);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});
+
+describe('runtime and handlers', () => {
+  afterEach(() => {
+    useRuntime(null);
+  });
+
+  it('routes the portal API through the session of the request', async () => {
+    const accessToken = vi.fn().mockResolvedValue('t');
+    const fetchImpl = vi.fn().mockResolvedValue(Response.json({ roles: [] }));
+    useRuntime({
+      auth: {
+        sessions: { accessToken } as unknown as SessionStore,
+        oidc: {} as OidcClient,
+        key: randomBytes(32),
+        publicUrl: ORIGIN,
+        resources: RESOURCES,
+        scope: SCOPE,
+      },
+      adminApiUrl: 'http://127.0.0.1:13004',
+      publicOrigin: ORIGIN,
+      fetch: fetchImpl as typeof fetch,
+    });
+    const response = await admin(
+      new Request(`${ORIGIN}/api/admin/me`, { headers: { cookie: `${SESSION_COOKIE}=s9` } }),
+      'me',
+    );
+    expect(response.status).toBe(200);
+    const withoutFetch = { ...runtime() };
+    delete withoutFetch.fetch;
+    useRuntime(withoutFetch);
+    expect((await admin(new Request(`${ORIGIN}/api/admin/me`), 'me')).status).toBe(401);
+  });
+
+  it('builds the runtime from the environment once and requests only the portal resource', () => {
+    const environment = process.env;
+    process.env = {
+      ...environment,
+      PUBLIC_URL: ORIGIN,
+      ACCOUNTS_ISSUER: 'https://accounts.example.com/oidc',
+      ADMIN_API_URL: 'http://127.0.0.1:13004',
+      VALKEY_URL: 'redis://127.0.0.1:1',
+      SESSION_KEY: randomBytes(32).toString('base64'),
+    };
+    try {
+      const first = runtime();
+      expect(runtime()).toBe(first);
+      expect(first.auth.resources).toEqual(['urn:nexus:admin']);
+      expect(first.auth.scope).toContain('portal');
+      (first.auth.sessions as unknown as { kv: { disconnect: () => void } }).kv.disconnect();
+    } finally {
+      process.env = environment;
+    }
+  });
+
+  it('picks the interface language from the browser', () => {
+    expect(localeFromLanguage('en-GB,en;q=0.8')).toBe('en');
+    expect(localeFromLanguage('pl-PL')).toBe('pl');
+    expect(localeFromLanguage(null)).toBe('pl');
+  });
+
+  it('keeps administrator sessions short', () => {
+    const base = {
+      PUBLIC_URL: ORIGIN,
+      ACCOUNTS_ISSUER: 'https://a.example/oidc',
+      ADMIN_API_URL: 'http://127.0.0.1:13004',
+      VALKEY_URL: 'redis://127.0.0.1:1',
+      SESSION_KEY: randomBytes(32).toString('base64'),
+    };
+    expect(AdminConfigSchema.parse(base)).toMatchObject({
+      SESSION_TTL_DAYS: 1,
+      OIDC_CLIENT_ID: 'nexus-admin',
+    });
+    expect(() => AdminConfigSchema.parse({ ...base, SESSION_TTL_DAYS: '30' })).toThrow();
+  });
+});
