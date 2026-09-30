@@ -14,6 +14,7 @@ import { ContactsPanel } from './contacts-panel';
 import { ReaderPane } from './reader-pane';
 import { RulesPanel } from './rules-panel';
 import { ShortcutsHelp } from './shortcuts-help';
+import { TasksPanel } from './tasks-panel';
 import { Sidebar } from './sidebar';
 import { ThemeSwitcher } from './theme-switcher';
 import { VacationPanel } from './vacation-panel';
@@ -87,6 +88,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [contactsOpen, setContactsOpen] = useState(false);
+  const [tasksOpen, setTasksOpen] = useState(false);
 
   useEffect(() => {
     let active: Ready | null = null;
@@ -259,6 +261,17 @@ export function MailApp({ email, name, locale }: MailAppProps) {
               type="button"
               className="rounded-lg px-3 py-1 hover:bg-hover"
               onClick={() => {
+                setTasksOpen(true);
+              }}
+            >
+              {t.tasks}
+            </button>
+          ) : null}
+          {ready?.calendar ? (
+            <button
+              type="button"
+              className="rounded-lg px-3 py-1 hover:bg-hover"
+              onClick={() => {
                 setAgendaOpen(true);
               }}
             >
@@ -367,6 +380,16 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           api={ready.contacts}
           onClose={() => {
             setContactsOpen(false);
+          }}
+        />
+      ) : null}
+      {tasksOpen && ready?.calendar ? (
+        <TasksPanel
+          t={t}
+          api={ready.calendar}
+          timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
+          onClose={() => {
+            setTasksOpen(false);
           }}
         />
       ) : null}
