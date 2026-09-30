@@ -95,6 +95,50 @@ test('register, confirm, sign in, enable two-step verification and sign in with 
   await expectAccessible(page);
 });
 
+async function signedInAccount(page: Page, name: string) {
+  // Addresses are stored lower-cased; the mail capture is keyed by the exact address.
+  const email = `e2e-${name.toLowerCase()}-${Date.now()}@example.test`;
+  await page.goto('/register');
+  await page.getByLabel('Name').fill(name);
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+  await page.goto(`/verify-email?token=${await mailedToken(page, email)}`);
+  await page.goto('/signin');
+  await page.getByLabel('E-mail').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Profile', level: 1 })).toBeVisible();
+}
+
+test('a parent invites a child and sets the content filter (ADR-0033)', async ({ browser }) => {
+  const parent = await (await browser.newContext()).newPage();
+  const child = await (await browser.newContext()).newPage();
+  await signedInAccount(parent, 'Parent');
+  await signedInAccount(child, 'Kid');
+
+  await parent.goto('/privacy');
+  await parent.getByRole('button', { name: 'Invite a child' }).click();
+  const invite = await parent.getByText(/valid 15 minutes/).textContent();
+  const code = /: ([A-Z2-9]{10})/.exec(invite!)![1]!;
+
+  await child.goto('/privacy');
+  await child.getByLabel('Code from your parent').fill(code);
+  await child.getByRole('button', { name: 'Join a family' }).click();
+  await expect(child.getByText('Your account is now supervised.')).toBeVisible();
+  await expect(child.getByText('Supervised by Parent')).toBeVisible();
+
+  await parent.reload();
+  const card = parent.getByRole('form', { name: 'Kid' });
+  await card.getByLabel('Filtering').selectOption('allowlist');
+  await card.getByLabel('Sites (one per line)').fill('https://www.kids.example/\nschool.example');
+  await card.getByRole('button', { name: 'Save filter' }).click();
+  await expect(card.getByText(/Filter saved/)).toBeVisible();
+  await expect(card.getByLabel('Sites (one per line)')).toHaveValue('kids.example\nschool.example');
+  await expectAccessible(parent);
+});
+
 test('rejects a wrong password and protects signed-in pages', async ({ page }) => {
   await page.goto('/privacy');
   await expect(page).toHaveURL(/\/signin\?next=%2Fprivacy/);
