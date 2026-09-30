@@ -7,7 +7,8 @@ import type { ModulePageProps, NexusModule } from "../registry";
 import { BeforeAfter } from "../_tworczy/BeforeAfter";
 import { cancelJob, errorText, requestJson, waitForJob, type JobState } from "../_tworczy/http";
 import { BrushIcon, ExpandIcon, ImageIcon, LayersIcon, ScissorsIcon } from "../_tworczy/icons";
-import { buttonPrimary, buttonSecondary, ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader, Segmented, Spinner } from "../_tworczy/ui";
+import { Checkbox, Select } from "../../ui";
+import { buttonPrimary, buttonSecondary, ErrorBanner, FileDrop, labelClass, ModuleHeader, Segmented, Spinner } from "../_tworczy/ui";
 import { MaskCanvas, type MaskHandle } from "./MaskCanvas";
 
 type Tool = "remove" | "background" | "erase" | "upscale";
@@ -157,16 +158,18 @@ function ImagesPage(_: ModulePageProps) {
             )}
             {tool === "background" && (
               <div className="space-y-3">
-                <label className="block">
-                  <span className={labelClass}>Nowe tło</span>
-                  <select className={inputClass} value={mode} onChange={(event) => setMode(event.target.value as BackgroundMode)}>
-                    <option value="color">Jednolity kolor</option>
-                    <option value="gradient">Gradient</option>
-                    <option value="image">Inne zdjęcie</option>
-                    <option value="blur">Rozmyte tło (portret)</option>
-                    <option value="transparent">Przezroczyste</option>
-                  </select>
-                </label>
+                <Select
+                  label="Nowe tło"
+                  value={mode}
+                  onChange={setMode}
+                  options={[
+                    { value: "color", label: "Jednolity kolor" },
+                    { value: "gradient", label: "Gradient" },
+                    { value: "image", label: "Inne zdjęcie" },
+                    { value: "blur", label: "Rozmyte tło (portret)" },
+                    { value: "transparent", label: "Przezroczyste" },
+                  ]}
+                />
                 {(mode === "color" || mode === "gradient") && (
                   <div className="space-y-2">
                     <div className="flex flex-wrap gap-1.5">
@@ -258,12 +261,12 @@ function ImagesPage(_: ModulePageProps) {
               </div>
             )}
             {(tool === "remove" || (tool === "background" && mode !== "transparent")) && (
-              <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" checked={fast} onChange={(event) => setFast(event.target.checked)} className="mt-1 accent-[var(--accent)]" />
-                <span>
-                  Tryb szybki <span className="text-muted">– kilka sekund zamiast ok. minuty, mniej dokładne krawędzie</span>
-                </span>
-              </label>
+              <Checkbox
+                checked={fast}
+                onChange={setFast}
+                label="Tryb szybki"
+                description="Kilka sekund zamiast ok. minuty, mniej dokładne krawędzie."
+              />
             )}
             {unavailable && (
               <p className="rounded-xl border border-line bg-raised px-3 py-2 text-sm text-muted">
