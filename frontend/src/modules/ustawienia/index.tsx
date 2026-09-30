@@ -13,6 +13,7 @@ import { oznaczNowosciPrzeczytane } from "../../nowosci";
 import { deviceLabel, disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { SettingsIcon } from "../../shell/icons";
 import { ustawMotyw, type ThemeChoice } from "../../theme";
+import { ModuleHeader } from "../_tworczy/ui";
 import { MODULES } from "../registry";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { preferencje, przySmianiePreferencji, wczytajPreferencje, zapiszPreferencje, type Preferencje } from "../../preferencje";
@@ -633,21 +634,20 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
 
   return (
     <div className="h-full overflow-y-auto">
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-6">
-      <h1 className="font-heading text-2xl font-bold tracking-tight">Ustawienia</h1>
-      <p className="mt-1 text-muted">Konto, wygląd, praca, głos, powiadomienia i Twoje dane.</p>
-      <div className="mt-6 grid gap-4">
-        <Konto profil={profil} onZmiana={setProfil} />
-        <Wyglad dane={dane} ustaw={ustaw} />
-        <Praca dane={dane} ustaw={ustaw} />
-        <EdytorKodu />
-        <Glos dane={dane} ustaw={ustaw} />
-        <Powiadomienia />
-        <Bezpieczenstwo />
-        <CoNowego />
-        <Skroty openModule={openModule} />
+      <ModuleHeader title="Ustawienia" subtitle="Konto, wygląd, praca, głos, powiadomienia i Twoje dane." />
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-6">
+        <div className="grid gap-4">
+          <Konto profil={profil} onZmiana={setProfil} />
+          <Wyglad dane={dane} ustaw={ustaw} />
+          <Praca dane={dane} ustaw={ustaw} />
+          <EdytorKodu />
+          <Glos dane={dane} ustaw={ustaw} />
+          <Powiadomienia />
+          <Bezpieczenstwo />
+          <CoNowego />
+          <Skroty openModule={openModule} />
+        </div>
       </div>
-    </div>
     </div>
   );
 }
