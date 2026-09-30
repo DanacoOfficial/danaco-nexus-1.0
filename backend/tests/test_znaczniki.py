@@ -73,6 +73,10 @@ def test_marka_w_tytule_raz() -> None:
     assert znaczniki.z_marka(tytul) == tytul
 
 
+def test_opis_zachowuje_twarde_spacje_jak_przegladarka() -> None:
+    assert znaczniki.skroc_opis("PDF z\u00a0angielskiego  na\npolski") == "PDF z\u00a0angielskiego na polski"
+
+
 def test_opis_ucinany_na_granicy_slowa() -> None:
     krotki = "Krótki opis."
     assert znaczniki.skroc_opis(krotki) == krotki

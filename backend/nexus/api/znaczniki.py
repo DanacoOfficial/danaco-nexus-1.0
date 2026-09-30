@@ -204,7 +204,9 @@ def z_marka(tytul: str) -> str:
 
 def skroc_opis(tekst: str, limit: int = 300) -> str:
     """Opis przycięty na granicy słowa z wielokropkiem (zamiast w połowie wyrazu)."""
-    tekst = " ".join(tekst.split())
+    # Tylko zwykłe białe znaki: twarda spacja (po „w”, „z”, „i”) ma zostać, bo przeglądarka
+    # ustawia opis z tą samą zajawką i robot bez skryptów ma widzieć dokładnie to samo.
+    tekst = re.sub(r"[ \t\r\n]+", " ", tekst).strip()
     if len(tekst) <= limit:
         return tekst
     ucinek = tekst[: limit - 1]
