@@ -224,7 +224,8 @@ describe('assistant with a local model', () => {
       'content-type': 'text/plain',
     });
     expect(plain.events.at(-1)!.event).toBe('done');
-  });
+    // Four generations by the local CPU model.
+  }, 480_000);
 
   it('rejects documents it cannot read', async () => {
     const user = await client();
@@ -629,12 +630,15 @@ describe('account data', () => {
     await user.request('DELETE', `/v1/assistant/conversations/${conversation.json.id}`);
     const { ConversationsService } = await import('../../src/conversations/conversations.service');
     const service = t.app.get(ConversationsService);
-    expect(await service.purgeDeleted(new Date(Date.now() - 60_000))).toBe(0);
-    expect(await service.purgeDeleted(new Date(Date.now() + 60_000))).toBeGreaterThanOrEqual(1);
     const sqlClient = t.app.get(SQL_CLIENT);
-    const rows =
-      await sqlClient`select id from assistant.conversations where id = ${conversation.json.id}`;
-    expect(rows).toHaveLength(0);
+    const find = () =>
+      sqlClient`select id from assistant.conversations where id = ${conversation.json.id}`;
+    // Other tests share the database and may leave older deleted rows, so
+    // only this conversation is checked.
+    await service.purgeDeleted(new Date(Date.now() - 60_000));
+    expect(await find()).toHaveLength(1);
+    expect(await service.purgeDeleted(new Date(Date.now() + 60_000))).toBeGreaterThanOrEqual(1);
+    expect(await find()).toHaveLength(0);
   });
 });
 
