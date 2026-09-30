@@ -1,16 +1,17 @@
 // Panel „podglad-www”: adres strony własnej otwiera podgląd z inspekcją, a wybrany element trafia do rozmowy.
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DolaczenieDoRozmowy } from "../../../components/podglad-www/typy";
 import { DostawcaPaneli, type OtwieraniePaneli } from "../kontekstPaneli";
 
 const podglad = vi.hoisted(() => ({
-  props: [] as { korzen?: string; sciezka?: string; naDolaczDoRozmowy?: (d: DolaczenieDoRozmowy) => void }[],
+  props: [] as { korzen?: string; sciezka?: string; zrzuty?: boolean; naDolaczDoRozmowy?: (d: DolaczenieDoRozmowy) => void }[],
 }));
 
 vi.mock("../../../components/podglad-www/PodgladWww", () => ({
-  PodgladWww: (props: { korzen?: string; sciezka?: string; naDolaczDoRozmowy?: (d: DolaczenieDoRozmowy) => void }) => {
+  PodgladWww: (props: { korzen?: string; sciezka?: string; zrzuty?: boolean; naDolaczDoRozmowy?: (d: DolaczenieDoRozmowy) => void }) => {
     podglad.props.push(props);
     return (
       <button type="button" onClick={() => props.naDolaczDoRozmowy?.({ opis: "Popraw ten element", selektor: "h1", html: "<h1>A</h1>" })}>
@@ -20,12 +21,20 @@ vi.mock("../../../components/podglad-www/PodgladWww", () => ({
   },
 }));
 
+const zrodloProbne = vi.hoisted(() => ({
+  subskrybuj: () => () => undefined,
+  wlaczWskazywanie: () => undefined,
+  wylaczWskazywanie: () => undefined,
+  pobierzWezel: async () => null,
+  zrzut: async () => new Blob(["png"], { type: "image/png" }),
+}));
+
 const naZywo = vi.hoisted(() => ({ props: [] as { adresPoczatkowy?: string }[] }));
 
 vi.mock("../../../components/podglad-www/PrzegladarkaNaZywo", () => ({
-  PrzegladarkaNaZywo: (props: { adresPoczatkowy?: string }) => {
+  PrzegladarkaNaZywo: (props: { adresPoczatkowy?: string; renderujNarzedzia?: (zrodlo: unknown) => ReactNode }) => {
     naZywo.props.push(props);
-    return <section aria-label="Przeglądarka na żywo" />;
+    return <section aria-label="Przeglądarka na żywo">{props.renderujNarzedzia?.(zrodloProbne)}</section>;
   },
 }));
 
@@ -57,6 +66,41 @@ describe("PanelPodgladuWww", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Popraw" }));
     expect(dolacz).toHaveBeenCalledWith("Popraw ten element\nSelektor: `h1`\n```html\n<h1>A</h1>\n```");
+  });
+
+  it("zrzuty są włączone w ramce podglądu (bez zrzuty={false})", () => {
+    render(<PanelPodgladuWww zawartosc={{ rodzaj: "podglad-www", adres: "/api/strony/x/podglad/tok/" }} />);
+    expect(podglad.props.at(-1)?.zrzuty).not.toBe(false);
+  });
+
+  it("zrzut z narzędzi dochodzi do rozmowy jako załącznik obrazu z nazwą i typem", async () => {
+    const dolacz = vi.fn();
+    render(
+      <DostawcaPaneli value={kontekst(dolacz)}>
+        <PanelPodgladuWww zawartosc={{ rodzaj: "podglad-www", adres: "/api/strony/x/podglad/tok/" }} />
+      </DostawcaPaneli>,
+    );
+    const zrzut = new Blob(["png"], { type: "image/png" });
+    podglad.props.at(-1)?.naDolaczDoRozmowy?.({ opis: "Zrzut ekranu podglądu", zrzut });
+    expect(dolacz).toHaveBeenCalledTimes(1);
+    const [tekst, zrodlo, zalacznik] = dolacz.mock.calls[0]!;
+    expect(tekst).toBe("Zrzut ekranu podglądu");
+    expect(zrodlo).toBeUndefined();
+    expect(zalacznik).toMatchObject({ mime: "image/png", blob: zrzut });
+    expect(zalacznik.nazwa).toMatch(/^zrzut-podgladu-\d{8}-\d{6}\.png$/);
+  });
+
+  it("przeglądarka na żywo: przycisk „Zrzut ekranu do rozmowy” jest widoczny i dołącza obraz", async () => {
+    const dolacz = vi.fn();
+    render(
+      <DostawcaPaneli value={kontekst(dolacz)}>
+        <PanelPodgladuWww zawartosc={{ rodzaj: "podglad-www", adres: "na-zywo:" }} />
+      </DostawcaPaneli>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Zrzut ekranu do rozmowy" }));
+    await waitFor(() => expect(dolacz).toHaveBeenCalled());
+    expect(dolacz.mock.calls[0]![0]).toBe("Zrzut ekranu podglądu");
+    expect(dolacz.mock.calls[0]![2]).toMatchObject({ mime: "image/png" });
   });
 
   it("adres projektu Kodu z sesją zamienia na adres z podpisem", async () => {
