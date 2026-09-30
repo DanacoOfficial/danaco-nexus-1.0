@@ -337,6 +337,15 @@ function Mailboxes({
           >
             {mailbox.suspended ? t.resumeSending : t.suspendSending}
           </button>
+          <button
+            type="button"
+            className="rounded-lg px-3 py-1 text-accent"
+            onClick={() => {
+              client.setLegalHold(mailbox.id, !mailbox.legalHold).then(load, onError);
+            }}
+          >
+            {mailbox.legalHold ? t.releaseHold : t.legalHold}
+          </button>
           <form
             className="flex items-center gap-2"
             onSubmit={(event) => {
