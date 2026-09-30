@@ -124,6 +124,12 @@ export class MyMailboxesController {
   create(@Body() body: unknown, @Subject() subject: string): Promise<MailboxView> {
     return this.mailboxes.createForSelf({ ...parse(SelfCreateSchema, body), ownerSubject: subject }, subject);
   }
+
+  @Put(':id/aliases')
+  @BodySchema(AliasesSchema)
+  aliases(@Param('id') id: string, @Body() body: unknown, @Subject() subject: string): Promise<MailboxView> {
+    return this.mailboxes.setAliasesForSelf(id, parse(AliasesSchema, body).aliases, subject);
+  }
 }
 
 /** Lifecycle calls from Nexus Accounts (ADR-0008): deleting an account removes its mailboxes. */

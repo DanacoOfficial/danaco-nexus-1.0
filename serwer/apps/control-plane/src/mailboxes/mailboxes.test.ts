@@ -313,6 +313,34 @@ describe('self-service mailboxes (Account Center)', () => {
     expect(audit.rows.every((row) => row.actor === 'u-ewa')).toBe(true);
   });
 
+  it('lets a person manage aliases of their own mailbox only', async () => {
+    await selfHarness();
+    const created = await api()
+      .post('/v1/me/mailboxes')
+      .set(as('u-ewa'))
+      .send({ localPart: 'ewa', domain: 'example.com' })
+      .expect(201);
+    const id = (created.body as { id: string }).id;
+    const updated = await api()
+      .put(`/v1/me/mailboxes/${id}/aliases`)
+      .set(as('u-ewa'))
+      .send({ aliases: ['ewa.nowak', 'ewa.biuro@example.com'] })
+      .expect(200);
+    expect((updated.body as { aliases: string[] }).aliases.sort()).toEqual([
+      'ewa.biuro@example.com',
+      'ewa.nowak@example.com',
+    ]);
+    await api().put(`/v1/me/mailboxes/${id}/aliases`).set(as('u-other')).send({ aliases: [] }).expect(404);
+    await api().put('/v1/me/mailboxes/unknown/aliases').set(as('u-ewa')).send({ aliases: [] }).expect(404);
+    await api()
+      .put(`/v1/me/mailboxes/${id}/aliases`)
+      .set(as('u-ewa'))
+      .send({ aliases: ['x@example.net'] })
+      .expect(403);
+    const tooMany = Array.from({ length: 11 }, (_, index) => `alias${index}`);
+    await api().put(`/v1/me/mailboxes/${id}/aliases`).set(as('u-ewa')).send({ aliases: tooMany }).expect(409);
+  });
+
   it('refuses other domains, missing or wrong tokens and service tokens', async () => {
     await selfHarness();
     await api()
