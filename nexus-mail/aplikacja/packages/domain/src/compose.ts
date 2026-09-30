@@ -1,6 +1,6 @@
 import type { Email, EmailAddress } from '@nexus-mail/jmap-client';
 
-const ADDRESS = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
+const ADDRESS = /^[^\s@<>(),;:"]+@[^\s@<>(),;:".]+(?:\.[^\s@<>(),;:".]+)+$/;
 
 export interface ParsedAddresses {
   valid: EmailAddress[];
@@ -32,11 +32,13 @@ export function parseAddressList(input: string): ParsedAddresses {
   const invalid: string[] = [];
   const seen = new Set<string>();
   for (const part of splitList(input)) {
-    const match = /^(.*?)<([^>]+)>$/.exec(part);
-    const email = (match ? match[2] : part)?.trim() ?? '';
+    // `Name <address>`: the last `<` opens the address (a regex here backtracks on many `<`).
+    const open = part.endsWith('>') ? part.lastIndexOf('<') : -1;
+    const angled = open >= 0 && open < part.length - 2;
+    const email = (angled ? part.slice(open + 1, -1) : part).trim();
     const name =
-      match?.[1]
-        ?.trim()
+      (angled ? part.slice(0, open) : '')
+        .trim()
         .replace(/^"(.*)"$/, '$1')
         .trim() || null;
     if (!ADDRESS.test(email)) {
@@ -61,7 +63,7 @@ export function formatAddress(address: EmailAddress): string {
 /** Strips any stack of reply/forward prefixes in the languages our users write in, then adds one. */
 export function prefixedSubject(subject: string | null, prefix: 'Re' | 'Fwd'): string {
   const base = (subject ?? '')
-    .replace(/^\s*((re|odp|aw|fwd?|pd|przekaż|wg|tr)\s*(\[\d+\])?\s*:\s*)+/i, '')
+    .replace(/^\s*(?:(?:re|odp|aw|fwd?|pd|przekaż|wg|tr)\s*(?:\[\d+\]\s*)?:\s*)+/i, '')
     .trim();
   return `${prefix}: ${base}`;
 }

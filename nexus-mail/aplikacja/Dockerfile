@@ -16,6 +16,8 @@ RUN pnpm install --frozen-lockfile --offline \
   && NEXT_OUTPUT=standalone pnpm --filter "@nexus-mail/${APP}..." run build
 
 FROM node:24-bookworm-slim
+# The runtime needs only node: npm and corepack (with their bundled tar, undici, ip-address) are removed.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ARG APP
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 APP=${APP}
 WORKDIR /app
