@@ -92,6 +92,20 @@ def test_sesja_ma_gniazdo_a_druga_sesja_konta_jest_odrzucona(przegladarka: Przeg
 
 
 @BEZ_CHROMIUM
+def test_podglad_dostaje_zdarzenie_o_poleceniu_agenta(przegladarka: Przegladarka) -> None:
+    przegladarka.polecenie({"akcja": "otworz", "adres": "about:blank"})
+    klient = KlientGniazda(gniazdo_konta(przegladarka.wlasciciel))
+    try:
+        przegladarka.polecenie({"akcja": "stan"})
+        while True:
+            wiadomosc = json.loads(klient.plik.readline())
+            if wiadomosc.get("zd") == "@agent":
+                break
+    finally:
+        klient.zamknij()
+
+
+@BEZ_CHROMIUM
 def test_inne_konto_ma_wlasna_sesje(przegladarka: Przegladarka) -> None:
     przegladarka.polecenie({"akcja": "otworz", "adres": "about:blank"})
     inne = Przegladarka(uuid.uuid4())
@@ -1178,3 +1192,93 @@ def test_modul_jest_rejestrowany_automatycznie_bez_zmian_w_app() -> None:
     assert kanal.router in routers()
     sciezki = {r.path for r in kanal.router.routes}
     assert "/api/przegladarka-na-zywo/ws" in sciezki
+
+
+# ======================================================================================
+# Prawdziwy Chromium: sterownik + PolaczenieGniazdo + SesjaPodgladu (bez internetu)
+# ======================================================================================
+
+STRONA = (
+    "data:text/html;charset=utf-8,"
+    "<title>Sklep</title><body style='margin:0'>"
+    "<main><h1>Witaj</h1>"
+    "<button id='kup' style='position:absolute;left:100px;top:100px;width:200px;height:60px' "
+    "onclick=\"document.title='Kliknieto'\">Kup</button></main>"
+    "<script>console.log('witaj z konsoli');console.error('blad testowy');"
+    "setTimeout(()=>{throw new Error('boom')},50);"
+    "fetch('__ADRES__').catch(()=>{});</script>"
+)
+
+
+@BEZ_CHROMIUM
+async def test_na_prawdziwym_chromium_obraz_wejscie_konsola_siec_i_inspektor(
+    przegladarka: Przegladarka, serwer_lokalny: tuple[int, list[str]]
+) -> None:
+    import io
+
+    from PIL import Image
+
+    port, _ = serwer_lokalny
+    strona = STRONA.replace("__ADRES__", f"http://127.0.0.1:{port}/dane")
+    await asyncio.to_thread(przegladarka.polecenie, {"akcja": "otworz", "adres": strona})
+    zrodlo = await kanal.PolaczenieGniazdo.polacz(str(gniazdo_konta(przegladarka.wlasciciel)))
+    assert zrodlo is not None
+    odbiornik = Odbiornik()
+    sesja = SesjaPodgladu(odbiornik, ADMIN_OWNER)
+    wysylka = await uruchom(sesja)
+    try:
+        await sesja.obsluz({"typ": "rozmiar", "szerokosc": 640, "wysokosc": 400, "jakosc": 50})
+        await sesja.podlacz(zrodlo)
+        await poczekaj(lambda: odbiornik.typy("klatka"), 10)
+        obraz = Image.open(io.BytesIO(base64.b64decode(odbiornik.typy("klatka")[0]["dane"])))
+        assert obraz.format == "JPEG" and obraz.width <= 640
+        assert odbiornik.typy("klatka")[0]["w"] == 1440
+        assert sesja.adres.startswith("data:")
+
+        # Odświeżenie strony: konsola i sieć pokazują wpisy strony (Runtime.enable oddaje też starsze).
+        await sesja.obsluz({"typ": "przejmij"})
+        await sesja.obsluz({"typ": "historia", "akcja": "odswiez"})
+        await poczekaj(lambda: any("boom" in w["tekst"] for w in odbiornik.typy("konsola")), 10)
+        konsola = odbiornik.typy("konsola")
+        assert any(w["poziom"] == "log" and w["tekst"] == "witaj z konsoli" for w in konsola)
+        assert any(w["poziom"] == "error" and w["tekst"] == "blad testowy" for w in konsola)
+        wyjatek = next(w for w in konsola if "boom" in w["tekst"])
+        assert wyjatek["poziom"] == "error" and wyjatek["wiersz"] >= 1
+        await poczekaj(lambda: any(w["adres"].endswith("/dane") for w in odbiornik.typy("siec")), 10)
+        zadanie_sieci = next(w for w in odbiornik.typy("siec") if w["adres"].endswith("/dane"))
+        assert zadanie_sieci["metoda"] == "GET" and zadanie_sieci["status"] in (0, 403)
+
+        # Klik użytkownika w przycisk zmienia tytuł strony (mapowanie współrzędnych 1:1 w pikselach strony).
+        await asyncio.sleep(0.5)
+        for zdarzenie in ("wcisnieto", "puszczono"):
+            await sesja.obsluz(
+                {"typ": "mysz", "zdarzenie": zdarzenie, "x": 150, "y": 130, "przycisk": "lewy"}
+            )
+        await asyncio.sleep(0.3)
+        await sesja.obsluz({"typ": "oddaj"})
+        stan = await asyncio.to_thread(przegladarka.polecenie, {"akcja": "stan"})
+        assert stan["tytul"] == "Kliknieto"
+
+        # Select an element: ruch i klik w trybie wskazywania kończą się opisem elementu.
+        await sesja.obsluz({"typ": "przejmij"})
+        await sesja.obsluz({"typ": "wskazywanie", "wlacz": True})
+        await sesja.obsluz({"typ": "mysz", "zdarzenie": "ruch", "x": 150, "y": 130})
+        for zdarzenie in ("wcisnieto", "puszczono"):
+            await sesja.obsluz(
+                {"typ": "mysz", "zdarzenie": zdarzenie, "x": 150, "y": 130, "przycisk": "lewy"}
+            )
+        await poczekaj(lambda: odbiornik.typy("wskazano"), 10)
+        wezel = odbiornik.typy("wskazano")[0]["wezel"]
+        assert wezel["selektor"] == "button#kup" and wezel["znacznik"] == "button"
+        assert wezel["atrybuty"]["id"] == "kup" and "Kup" in wezel["outerHTML"]
+        assert wezel["style"]["display"] and wezel["pudelko"]["szerokosc"] == 200
+
+        await sesja.obsluz({"typ": "wezel", "id": 1, "selektor": "h1"})
+        await poczekaj(lambda: odbiornik.typy("wezel"), 10)
+        assert odbiornik.typy("wezel")[0]["wezel"]["znacznik"] == "h1"
+        await sesja.obsluz({"typ": "zrzut", "id": 2})
+        await poczekaj(lambda: odbiornik.typy("zrzut"), 10)
+        assert base64.b64decode(odbiornik.typy("zrzut")[0]["dane"])[:4] == b"\x89PNG"
+    finally:
+        wysylka.cancel()
+        await sesja.zakoncz()
