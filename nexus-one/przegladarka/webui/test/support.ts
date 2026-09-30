@@ -1,13 +1,15 @@
 import { vi } from 'vitest';
-import type {
-  BrowserBridge,
-  Collection,
-  DarkVariant,
-  HistoryEntry,
-  PageContent,
-  ServiceConfig,
-  TopSite,
-  Workspace,
+import {
+  BridgeError,
+  type BrowserBridge,
+  type Collection,
+  type DarkVariant,
+  type HistoryEntry,
+  type PageContent,
+  type ProfileKind,
+  type ServiceConfig,
+  type TopSite,
+  type Workspace,
 } from '../src/browser-bridge.js';
 import { setPageBridge } from '../src/page.js';
 
@@ -117,6 +119,13 @@ export class FakeBridge implements BrowserBridge {
   setDarkVariant = vi.fn(async (variant: DarkVariant) => {
     this.darkVariant = variant;
     return variant;
+  });
+  profileKind: ProfileKind = 'personal';
+  getProfileKind = vi.fn(async () => this.profileKind);
+  setProfileKind = vi.fn(async (kind: ProfileKind) => {
+    if (this.profileKind !== 'personal') throw new BridgeError('profile_locked', 'managed');
+    this.profileKind = kind;
+    return kind;
   });
 }
 

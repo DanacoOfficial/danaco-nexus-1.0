@@ -132,6 +132,26 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NewTabOpensNexusPage) {
                            "'nexus-newtab-app main.newtab'))"));
 }
 
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, WelcomePageChoosesProfileKind) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
+                                           GURL("chrome://nexus-welcome/")));
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  EXPECT_EQ(true, content::EvalJs(
+                      tab,
+                      "customElements.whenDefined('nexus-welcome-app')"
+                      ".then(async () => {"
+                      "  const app = document.querySelector('nexus-welcome-app');"
+                      "  while (app.kind === undefined) {"
+                      "    await new Promise(r => setTimeout(r, 20));"
+                      "  }"
+                      "  await app.choose('family');"
+                      "  return app.kind === 'family';"
+                      "})"));
+  EXPECT_EQ(browser()->GetProfile()->GetPrefs()->GetString(kProfileKindPref),
+            "family");
+}
+
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, IdentityAndSyncUseNexusServices) {
   const std::string account = BUILDFLAG(NEXUS_ACCOUNT_ORIGIN);
   EXPECT_EQ(GaiaUrls::GetInstance()->oauth2_token_url().spec(),

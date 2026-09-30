@@ -10,7 +10,9 @@
 #include "base/i18n/time_formatting.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/strings/string_util.h"
+#include "components/prefs/pref_service.h"
 #include "nexus/browser/collections/collections_store.h"
+#include "nexus/browser/profiles/profile_kind.h"
 #include "nexus/browser/ui/color/nexus_theme_prefs.h"
 #include "nexus/browser/workspaces/workspaces_store.h"
 
@@ -66,6 +68,8 @@ void NexusBridgeHandler::RegisterMessages() {
   add("startSignIn", &NexusBridgeHandler::HandleStartSignIn);
   add("getDarkVariant", &NexusBridgeHandler::HandleGetDarkVariant);
   add("setDarkVariant", &NexusBridgeHandler::HandleSetDarkVariant);
+  add("getProfileKind", &NexusBridgeHandler::HandleGetProfileKind);
+  add("setProfileKind", &NexusBridgeHandler::HandleSetProfileKind);
   add("listCollections", &NexusBridgeHandler::HandleListCollections);
   add("createCollection", &NexusBridgeHandler::HandleCreateCollection);
   add("addToCollection", &NexusBridgeHandler::HandleAddToCollection);
@@ -191,6 +195,30 @@ void NexusBridgeHandler::HandleSetDarkVariant(const base::ListValue& args) {
     return;
   }
   Resolve(args[0], base::Value(*variant));
+}
+
+void NexusBridgeHandler::HandleGetProfileKind(const base::ListValue& args) {
+  Resolve(args[0], base::Value(ProfileKindToString(
+                       ReadProfileKind(delegate_->Prefs()))));
+}
+
+void NexusBridgeHandler::HandleSetProfileKind(const base::ListValue& args) {
+  const std::string* value = StringArg(args, 1);
+  const std::optional<ProfileKind> kind =
+      value ? ProfileKindFromString(*value) : std::nullopt;
+  if (!kind) {
+    Reject(args[0], "invalid_request", "Unknown profile kind");
+    return;
+  }
+  // Only a personal profile is chosen here (first run); business and family
+  // profiles are changed by the organisation or the parent through Nexus
+  // Account, so a page cannot lift their restrictions (ADR-0028).
+  if (ReadProfileKind(delegate_->Prefs()) != ProfileKind::kPersonal) {
+    Reject(args[0], "profile_locked", "The profile kind is managed");
+    return;
+  }
+  delegate_->Prefs().SetString(kProfileKindPref, ProfileKindToString(*kind));
+  Resolve(args[0], base::Value(*value));
 }
 
 void NexusBridgeHandler::HandleListCollections(const base::ListValue& args) {

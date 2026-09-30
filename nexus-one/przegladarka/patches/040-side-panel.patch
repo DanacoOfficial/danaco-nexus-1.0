@@ -192,6 +192,22 @@ index 3e9dc27c0b3e393ecef67e31ce2f5a73e1cccab7..872465e31d1903963a56c06518c1b1e6
    /* Contextual Entries */                                                    \
    V(kSideSearch, kActionSidePanelShowSideSearch, "SideSearch")                \
    V(kLens, kActionSidePanelShowLens, "Lens")                                  \
+diff --git a/chrome/browser/ui/startup/startup_tab_provider.cc b/chrome/browser/ui/startup/startup_tab_provider.cc
+index 0ce9c1210619b1cc1a6fca001c978ebf50519435..47acfa59aa237e3a77c8b81ee374877518f5f6aa 100644
+--- a/chrome/browser/ui/startup/startup_tab_provider.cc
++++ b/chrome/browser/ui/startup/startup_tab_provider.cc
+@@ -110,6 +110,11 @@ StartupTabs StartupTabProviderImpl::GetDistributionFirstRunTabs(
+   StartupTabs tabs = GetInitialPrefsTabsForState(
+       first_run::IsChromeFirstRun(), browser_creator->first_run_tabs_);
+   browser_creator->first_run_tabs_.clear();
++  // Nexus One: first run opens the Nexus welcome page (account, profile kind)
++  // unless the installer's initial preferences list their own tabs.
++  if (first_run::IsChromeFirstRun() && tabs.empty()) {
++    tabs.emplace_back(GURL("chrome://nexus-welcome/"));
++  }
+   return tabs;
+ }
+ 
 diff --git a/chrome/browser/ui/views/side_panel/side_panel_helper.cc b/chrome/browser/ui/views/side_panel/side_panel_helper.cc
 index e1e7ccb48cdf3e0baaee33fad31ebcb669110435..fa074742355e16fdb61422754314f358984fc685 100644
 --- a/chrome/browser/ui/views/side_panel/side_panel_helper.cc

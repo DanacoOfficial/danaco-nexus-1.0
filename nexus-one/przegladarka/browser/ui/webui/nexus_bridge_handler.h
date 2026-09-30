@@ -107,6 +107,8 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleStartSignIn(const base::ListValue& args);
   void HandleGetDarkVariant(const base::ListValue& args);
   void HandleSetDarkVariant(const base::ListValue& args);
+  void HandleGetProfileKind(const base::ListValue& args);
+  void HandleSetProfileKind(const base::ListValue& args);
   void HandleListCollections(const base::ListValue& args);
   void HandleCreateCollection(const base::ListValue& args);
   void HandleAddToCollection(const base::ListValue& args);

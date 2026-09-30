@@ -15,6 +15,7 @@
 #include "content/public/test/browser_task_environment.h"
 #include "content/public/test/test_web_ui.h"
 #include "nexus/browser/collections/collections_store.h"
+#include "nexus/browser/profiles/profile_kind.h"
 #include "nexus/browser/ui/color/nexus_theme_prefs.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -98,6 +99,7 @@ class NexusBridgeHandlerTest : public testing::Test {
   NexusBridgeHandlerTest() {
     CollectionsStore::RegisterProfilePrefs(prefs_.registry());
     RegisterThemeProfilePrefs(prefs_.registry());
+    RegisterProfileKindPrefs(prefs_.registry());
     WorkspacesStore::RegisterProfilePrefs(prefs_.registry());
     auto delegate =
         std::make_unique<FakeDelegate>(store_, workspaces_, prefs_);
@@ -260,6 +262,29 @@ TEST_F(NexusBridgeHandlerTest, SavesOpensRenamesAndDeletesWorkspaces) {
   EXPECT_EQ(ErrorCode(Send("deleteWorkspace", std::move(remove))),
             "not_found");
   EXPECT_EQ(ErrorCode(Send("deleteWorkspace")), "not_found");
+}
+
+TEST_F(NexusBridgeHandlerTest, ChoosesProfileKindOnlyWhilePersonal) {
+  EXPECT_EQ(Send("getProfileKind").arg3()->GetString(), "personal");
+
+  base::ListValue bad;
+  bad.Append("school");
+  EXPECT_EQ(ErrorCode(Send("setProfileKind", std::move(bad))),
+            "invalid_request");
+  EXPECT_EQ(ErrorCode(Send("setProfileKind")), "invalid_request");
+
+  base::ListValue family;
+  family.Append("family");
+  ASSERT_TRUE(Succeeded(Send("setProfileKind", std::move(family))));
+  EXPECT_EQ(prefs_.GetString(kProfileKindPref), "family");
+  EXPECT_EQ(Send("getProfileKind").arg3()->GetString(), "family");
+
+  // A family profile cannot be turned back into a personal one by a page.
+  base::ListValue personal;
+  personal.Append("personal");
+  EXPECT_EQ(ErrorCode(Send("setProfileKind", std::move(personal))),
+            "profile_locked");
+  EXPECT_EQ(prefs_.GetString(kProfileKindPref), "family");
 }
 
 TEST_F(NexusBridgeHandlerTest, ReadsAndWritesDarkVariant) {
