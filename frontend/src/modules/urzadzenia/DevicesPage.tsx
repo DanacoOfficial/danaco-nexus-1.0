@@ -7,11 +7,13 @@ import { useCallback, useEffect, useState, type ComponentType, type FormEvent } 
 import { ApiError } from "../../api";
 import { AlertIcon, CheckIcon, CloseIcon, DownloadIcon, TrashIcon } from "../../components/icons";
 import { formatSize } from "../../runState";
-import { BellIcon, CopyIcon, DevicesIcon, KeyIcon, PhoneIcon, PuzzleIcon, WindowsIcon, type IconProps } from "../../shell/icons";
+import { BellIcon, CopyIcon, KeyIcon, PhoneIcon, PuzzleIcon, WindowsIcon, type IconProps } from "../../shell/icons";
 import { disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { fetchDownloads, startApi, type Device, type DeviceKind, type DownloadInfo } from "../../shell/startApi";
 import { useConfirm } from "../_biuro/ui";
+import { ModuleHeader } from "../_tworczy/ui";
 import { QrCode } from "./Qr";
+import { Button } from "../../ui";
 
 export const KIND_LABELS: Record<DeviceKind, string> = {
   android: "Telefon z Androidem",
@@ -56,9 +58,9 @@ const input =
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
   return (
-    <button
-      type="button"
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-hover"
+    <Button
+      variant="secondary"
+      size="sm"
       onClick={() => {
         void navigator.clipboard?.writeText(text).then(() => {
           setDone(true);
@@ -67,7 +69,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       }}
     >
       {done ? <CheckIcon size={15} className="text-success" /> : <CopyIcon size={15} />} {done ? "Skopiowano" : label}
-    </button>
+    </Button>
   );
 }
 
@@ -177,13 +179,13 @@ function NewDevice({ onCreated }: { onCreated: () => void }) {
           placeholder={`Nazwa, np. ${kind === "android" ? "Mój telefon" : kind === "desktop" ? "Laptop w biurze" : "Chrome – praca"}`}
           aria-label="Nazwa urządzenia"
         />
-        <button
+        <Button
+          variant="primary"
           type="submit"
           disabled={busy}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-accent-fill px-5 py-2.5 font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-60"
         >
           {busy ? <span className="spinner" /> : <KeyIcon size={18} />} Utwórz klucz
-        </button>
+        </Button>
       </div>
       {error && (
         <div role="alert" className="mt-3 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
@@ -251,20 +253,13 @@ function PushSection() {
       </div>
       {(status === "on" || status === "off") && (
         <div className="mt-4 flex flex-wrap gap-2 pl-[52px]">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void toggle()}
-            className={`rounded-xl px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
-              status === "on" ? "border border-line hover:bg-hover" : "bg-accent-fill text-on-accent hover:bg-accent-fill-hover"
-            }`}
-          >
+          <Button variant={status === "on" ? "secondary" : "primary"} disabled={busy} onClick={() => void toggle()}>
             {status === "on" ? "Wyłącz powiadomienia" : "Włącz powiadomienia"}
-          </button>
+          </Button>
           {status === "on" && (
-            <button type="button" disabled={busy} onClick={() => void test()} className="rounded-xl border border-line px-4 py-2 text-sm hover:bg-hover disabled:opacity-60">
+            <Button variant="secondary" disabled={busy} onClick={() => void test()}>
               Wyślij próbne
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -340,79 +335,72 @@ export function DevicesPage() {
   const revoked = devices?.filter((device) => device.revoked) ?? [];
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-6 pb-16 md:px-6 md:pt-10">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-2xl bg-accent-soft text-accent">
-            <DevicesIcon size={22} />
-          </span>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Urządzenia</h1>
-            <p className="text-sm text-muted">Telefon, komputer i przeglądarka połączone z Twoim Nexusem.</p>
-          </div>
-        </div>
+    <div className="flex h-full min-h-0 flex-col">
+      <ModuleHeader title="Urządzenia" subtitle="Telefon, komputer i przeglądarka połączone z Twoim Nexusem" />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-6 pb-16 md:px-6">
+          <NewDevice onCreated={load} />
 
-        <NewDevice onCreated={load} />
-
-        <section className={card}>
-          <h2 className="text-base font-semibold">Połączone urządzenia</h2>
-          <p className="mt-1 text-sm text-muted">
-            Zgubiony telefon albo komputer odłącz przyciskiem „Cofnij” przy jego kluczu. Przy kluczu z dopiskiem
-            „wyloguje też okno aplikacji” kończy to również logowanie w oknie Nexusa na tamtym urządzeniu.
-          </p>
-          {error && (
-            <div role="alert" className="mt-3 flex items-center gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
-              <AlertIcon size={16} /> {error}
-            </div>
-          )}
-          {devices === null && !error && <div className="mt-4 text-sm text-muted">Wczytuję…</div>}
-          {devices !== null && active.length === 0 && (
-            <div className="mt-3 rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
-              Żadne urządzenie nie jest jeszcze połączone.
-            </div>
-          )}
-          <ul className="mt-2 divide-y divide-line">
-            {active.map((device) => {
-              const KindIcon = KIND_ICONS[device.kind] ?? KeyIcon;
-              return (
-                <li key={device.id} className="flex items-center gap-3 py-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-hover text-muted">
-                    <KindIcon size={18} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{device.name}</span>
-                    <span className="block truncate text-xs text-muted">
-                      {KIND_LABELS[device.kind] ?? device.kind} · ostatnio: {formatDate(device.last_used_at)}
-                      {device.wylogowuje_okno && " · „Cofnij” wyloguje też okno aplikacji"}
+          <section className={card}>
+            <h2 className="text-base font-semibold">Połączone urządzenia</h2>
+            <p className="mt-1 text-sm text-muted">
+              Zgubiony telefon albo komputer odłącz przyciskiem „Cofnij” przy jego kluczu. Przy kluczu z dopiskiem
+              „wyloguje też okno aplikacji” kończy to również logowanie w oknie Nexusa na tamtym urządzeniu.
+            </p>
+            {error && (
+              <div role="alert" className="mt-3 flex items-center gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+                <AlertIcon size={16} /> {error}
+              </div>
+            )}
+            {devices === null && !error && <div className="mt-4 text-sm text-muted">Wczytuję…</div>}
+            {devices !== null && active.length === 0 && (
+              <div className="mt-3 rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
+                Żadne urządzenie nie jest jeszcze połączone.
+              </div>
+            )}
+            <ul className="mt-2 divide-y divide-line">
+              {active.map((device) => {
+                const KindIcon = KIND_ICONS[device.kind] ?? KeyIcon;
+                return (
+                  <li key={device.id} className="flex items-center gap-3 py-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-hover text-muted">
+                      <KindIcon size={18} />
                     </span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => revoke(device)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:border-danger/50 hover:text-danger"
-                  >
-                    <TrashIcon size={15} /> Cofnij
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          {revoked.length > 0 && (
-            <details className="mt-3 text-sm text-muted">
-              <summary className="cursor-pointer select-none">Cofnięte klucze ({revoked.length})</summary>
-              <ul className="mt-2 space-y-1 pl-4">
-                {revoked.map((device) => (
-                  <li key={device.id} className="truncate">
-                    {device.name} · utworzony {formatDate(device.created_at)}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{device.name}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {KIND_LABELS[device.kind] ?? device.kind} · ostatnio: {formatDate(device.last_used_at)}
+                        {device.wylogowuje_okno && " · „Cofnij” wyloguje też okno aplikacji"}
+                      </span>
+                    </span>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => revoke(device)}
+                    >
+                      <TrashIcon size={15} /> Cofnij
+                    </Button>
                   </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </section>
+                );
+              })}
+            </ul>
+            {revoked.length > 0 && (
+              <details className="mt-3 text-sm text-muted">
+                <summary className="cursor-pointer select-none">Cofnięte klucze ({revoked.length})</summary>
+                <ul className="mt-2 space-y-1 pl-4">
+                  {revoked.map((device) => (
+                    <li key={device.id} className="truncate">
+                      {device.name} · utworzony {formatDate(device.created_at)}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </section>
 
-        <PushSection />
-        <Downloads />
+          <PushSection />
+          <Downloads />
+        </div>
       </div>
       {oknoPotwierdzenia}
     </div>

@@ -8,7 +8,7 @@ export const module: NexusModule = {
   id: "urzadzenia",
   // Nazwa z paska nawigacji też otwiera moduł.
   aliasy: ["sprzet"],
-  label: "Sprzęt",
+  label: "Urządzenia",
   description: "Telefon, Nexus Desktop i rozszerzenie przeglądarki: łączenie urządzeń, klucze, aplikacje do pobrania i powiadomienia.",
   icon: DevicesIcon,
   order: 900,
