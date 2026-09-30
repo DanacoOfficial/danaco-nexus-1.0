@@ -1,9 +1,12 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 
+/** Full 128-bit GCM tags only: a truncated tag would make forgeries far cheaper. */
+const TAG_BYTES = 16;
+
 /** AES-256-GCM with a random nonce; the associated data binds a ciphertext to its record. */
 export function seal(key: Buffer, plaintext: string, associatedData: string): string {
   const nonce = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key, nonce);
+  const cipher = createCipheriv('aes-256-gcm', key, nonce, { authTagLength: TAG_BYTES });
   cipher.setAAD(Buffer.from(associatedData, 'utf8'));
   const body = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
   return [nonce, body, cipher.getAuthTag()].map((part) => part.toString('base64url')).join('.');
@@ -12,7 +15,9 @@ export function seal(key: Buffer, plaintext: string, associatedData: string): st
 export function open(key: Buffer, sealed: string, associatedData: string): string {
   const [nonce, body, tag] = sealed.split('.');
   if (!nonce || !body || !tag) throw new Error('Malformed sealed value');
-  const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(nonce, 'base64url'));
+  const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(nonce, 'base64url'), {
+    authTagLength: TAG_BYTES,
+  });
   decipher.setAAD(Buffer.from(associatedData, 'utf8'));
   decipher.setAuthTag(Buffer.from(tag, 'base64url'));
   return Buffer.concat([decipher.update(Buffer.from(body, 'base64url')), decipher.final()]).toString('utf8');

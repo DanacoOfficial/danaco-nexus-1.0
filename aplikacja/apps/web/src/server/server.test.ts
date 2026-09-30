@@ -149,6 +149,9 @@ describe('configuration and crypto helpers', () => {
     expect(open(KEY, sealed, 'a')).toBe('secret');
     expect(() => open(KEY, sealed, 'b')).toThrow();
     expect(() => open(KEY, 'broken', 'a')).toThrow('Malformed');
+    const [nonce, body, tag] = sealed.split('.');
+    const truncated = Buffer.from(tag ?? '', 'base64url').subarray(0, 4).toString('base64url');
+    expect(() => open(KEY, [nonce, body, truncated].join('.'), 'a')).toThrow();
     const { verifier, challenge } = pkcePair();
     expect(verifier).not.toBe(challenge);
     expect(sessionKey('x')).toMatch(/^nexus-web:session:/);
