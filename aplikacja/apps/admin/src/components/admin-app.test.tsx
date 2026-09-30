@@ -45,6 +45,10 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
         outcome: 'allowed',
       },
     ]),
+    groups: vi.fn().mockResolvedValue([{ id: 'l1', address: 'team@a.example', recipients: ['a@a.example'] }]),
+    createGroup: vi.fn().mockResolvedValue({}),
+    setGroupMembers: vi.fn().mockResolvedValue({}),
+    deleteGroup: vi.fn().mockResolvedValue(undefined),
     mailboxes: vi.fn().mockResolvedValue([
       {
         id: 'm1',
@@ -104,6 +108,39 @@ describe('AdminApp', () => {
     });
     await waitFor(() => {
       expect(api.domains).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('manages the groups of a domain', async () => {
+    const api = client();
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('button', { name: `${t.groups} a.example` }));
+    expect(await screen.findByText('team@a.example')).toBeTruthy();
+    fireEvent.click(screen.getByText(t.saveMembers));
+    await waitFor(() => {
+      expect(api.setGroupMembers).toHaveBeenCalledWith(ORG, 'a.example', 'l1', ['a@a.example']);
+    });
+    fireEvent.change(screen.getByLabelText(`${t.members} team@a.example`), {
+      target: { value: 'a@a.example, b@a.example' },
+    });
+    fireEvent.click(screen.getByText(t.saveMembers));
+    await waitFor(() => {
+      expect(api.setGroupMembers).toHaveBeenLastCalledWith(ORG, 'a.example', 'l1', [
+        'a@a.example',
+        'b@a.example',
+      ]);
+    });
+    fireEvent.submit(screen.getByLabelText(t.groupName).closest('form')!);
+    expect(api.createGroup).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(t.groupName), { target: { value: ' Sales ' } });
+    fireEvent.change(screen.getByLabelText(t.members), { target: { value: 'x@a.example;y@a.example' } });
+    fireEvent.click(screen.getByText(t.createGroup));
+    await waitFor(() => {
+      expect(api.createGroup).toHaveBeenCalledWith(ORG, 'a.example', 'sales', ['x@a.example', 'y@a.example']);
+    });
+    fireEvent.click(screen.getByRole('button', { name: `${t.deleteGroup} team@a.example` }));
+    await waitFor(() => {
+      expect(api.deleteGroup).toHaveBeenCalledWith(ORG, 'a.example', 'l1');
     });
   });
 
@@ -243,6 +280,10 @@ describe('AdminClient', () => {
     await api.grant(ORG, 'x/y', 'auditor');
     await api.revoke(ORG, 'x');
     await api.audit(ORG);
+    await api.groups(ORG, 'a.example');
+    await api.createGroup(ORG, 'a.example', 'sales', []);
+    await api.setGroupMembers(ORG, 'a.example', 'l 1', []);
+    await api.deleteGroup(ORG, 'a.example', 'l1');
     await api.mailboxes('u1');
     await api.setQuota('m 1', 5);
     await api.setSuspended('m1', true);
@@ -259,6 +300,10 @@ describe('AdminClient', () => {
       `PUT /api/admin/organizations/${ORG}/admins/x%2Fy`,
       `DELETE /api/admin/organizations/${ORG}/admins/x`,
       `GET /api/admin/organizations/${ORG}/audit?limit=100`,
+      `GET /api/admin/organizations/${ORG}/domains/a.example/lists`,
+      `POST /api/admin/organizations/${ORG}/domains/a.example/lists`,
+      `PUT /api/admin/organizations/${ORG}/domains/a.example/lists/l%201/recipients`,
+      `DELETE /api/admin/organizations/${ORG}/domains/a.example/lists/l1`,
       'GET /api/admin/users/u1/mailboxes',
       'PUT /api/admin/mailboxes/m%201/quota',
       'PUT /api/admin/mailboxes/m1/suspended',

@@ -31,6 +31,12 @@ export interface AuditRecord {
   reason?: string;
 }
 
+export interface Group {
+  id: string;
+  address: string;
+  recipients: string[];
+}
+
 export interface Mailbox {
   id: string;
   address: string;
@@ -74,6 +80,15 @@ export interface AdminApi {
   audit: (organization: string) => Promise<AuditRecord[]>;
   /** Message trace of the last day for an address (with `@`) or a Message-ID. */
   trace: (organization: string, search: string) => Promise<TraceEvent[]>;
+  groups: (organization: string, domain: string) => Promise<Group[]>;
+  createGroup: (
+    organization: string,
+    domain: string,
+    localPart: string,
+    recipients: string[],
+  ) => Promise<Group>;
+  setGroupMembers: (organization: string, domain: string, id: string, recipients: string[]) => Promise<Group>;
+  deleteGroup: (organization: string, domain: string, id: string) => Promise<void>;
   mailboxes: (userId: string) => Promise<Mailbox[]>;
   setQuota: (mailboxId: string, quotaBytes: number) => Promise<Mailbox>;
   setSuspended: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
@@ -130,6 +145,28 @@ export class AdminClient implements AdminApi {
 
   audit(organization: string): Promise<AuditRecord[]> {
     return this.call(`organizations/${organization}/audit?limit=100`);
+  }
+
+  private listsPath(organization: string, domain: string): string {
+    return `organizations/${organization}/domains/${encodeURIComponent(domain)}/lists`;
+  }
+
+  groups(organization: string, domain: string): Promise<Group[]> {
+    return this.call(this.listsPath(organization, domain));
+  }
+
+  createGroup(organization: string, domain: string, localPart: string, recipients: string[]): Promise<Group> {
+    return this.call(this.listsPath(organization, domain), 'POST', { localPart, recipients });
+  }
+
+  setGroupMembers(organization: string, domain: string, id: string, recipients: string[]): Promise<Group> {
+    return this.call(`${this.listsPath(organization, domain)}/${encodeURIComponent(id)}/recipients`, 'PUT', {
+      recipients,
+    });
+  }
+
+  deleteGroup(organization: string, domain: string, id: string): Promise<void> {
+    return this.call(`${this.listsPath(organization, domain)}/${encodeURIComponent(id)}`, 'DELETE');
   }
 
   mailboxes(userId: string): Promise<Mailbox[]> {
