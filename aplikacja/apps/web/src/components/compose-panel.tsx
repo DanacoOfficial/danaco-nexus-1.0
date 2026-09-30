@@ -90,6 +90,26 @@ export function ComposePanel({
   /** Local date and time of a scheduled send (`datetime-local`), empty to send now. */
   const [later, setLater] = useState('');
   const dirty = useRef(false);
+  /** Files being uploaded or whose upload failed (these can be retried). */
+  const [uploads, setUploads] = useState<{ file: File; failed: boolean }[]>([]);
+
+  function attach(send: (file: File) => Promise<Attachment>, file: File) {
+    setUploads((current) => [...current.filter((entry) => entry.file !== file), { file, failed: false }]);
+    send(file)
+      .then((uploaded) => {
+        dirty.current = true;
+        setUploads((current) => current.filter((entry) => entry.file !== file));
+        setFields((current) => ({
+          ...current,
+          attachments: [...(current.attachments ?? []), uploaded],
+        }));
+      })
+      .catch(() => {
+        setUploads((current) =>
+          current.map((entry) => (entry.file === file ? { file, failed: true } : entry)),
+        );
+      });
+  }
 
   useEffect(() => {
     void identities().then((loaded) => {
@@ -213,20 +233,30 @@ export function ComposePanel({
                 onChange={(event) => {
                   const files = [...(event.target.files ?? [])];
                   event.target.value = '';
-                  void Promise.all(files.map((file) => upload(file)))
-                    .then((uploaded) => {
-                      dirty.current = true;
-                      setFields((current) => ({
-                        ...current,
-                        attachments: [...(current.attachments ?? []), ...uploaded],
-                      }));
-                    })
-                    .catch(() => {
-                      setProblem(t.attachFailed);
-                    });
+                  for (const file of files) attach(upload, file);
                 }}
               />
             </label>
+            {uploads.map(({ file, failed }) => (
+              <span
+                key={`${file.name}-${String(file.lastModified)}`}
+                role={failed ? 'alert' : 'status'}
+                className="flex items-center gap-1 rounded-full bg-subtle px-3 py-1 text-muted"
+              >
+                {file.name} — {failed ? t.attachFailed : t.uploading}
+                {failed ? (
+                  <button
+                    type="button"
+                    className="font-semibold text-accent"
+                    onClick={() => {
+                      attach(upload, file);
+                    }}
+                  >
+                    {t.retry}
+                  </button>
+                ) : null}
+              </span>
+            ))}
             {(fields.attachments ?? []).map((attachment) => (
               <span
                 key={attachment.blobId}
