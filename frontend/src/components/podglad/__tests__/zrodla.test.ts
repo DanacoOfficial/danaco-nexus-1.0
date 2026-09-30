@@ -244,12 +244,15 @@ describe("adapterZrodla – zapis", () => {
     expect(JSON.parse(String(w[0].init.body))).toEqual({ tresc: "abc" });
   });
 
-  it("Pliki: PUT /api/files/{id}/tresc", async () => {
+  it("Pliki: PUT /api/files/{id}/tresc z surowymi bajtami pliku (serwer zapisuje treść żądania 1:1)", async () => {
     const w = atrapaFetch(() => new Response("{}"));
-    const wynik = await adapterZrodla({ rodzaj: "plikiRozmow", kontekst: "f1" }).zapisz!("a.txt", "abc", "s");
+    const wynik = await adapterZrodla({ rodzaj: "plikiRozmow", kontekst: "f1" }).zapisz!("a.txt", "zażółć", "s");
     expect(w[0].url).toBe("/api/files/f1/tresc");
+    expect(new Headers(w[0].init.headers).get("If-Match")).toBe("s");
+    expect(new Headers(w[0].init.headers).get("Content-Type")).toBe("application/octet-stream");
+    expect(new TextDecoder().decode(w[0].init.body as Uint8Array)).toBe("zażółć");
     // brak skrótu w odpowiedzi – liczony z wysłanych bajtów
-    expect(wynik.sha256).toBe(await sha256Hex(kodujTekst("abc")));
+    expect(wynik.sha256).toBe(await sha256Hex(kodujTekst("zażółć")));
   });
 
   it("Chmura: PUT /api/cloud/plik?path= z If-Match i surowymi bajtami", async () => {

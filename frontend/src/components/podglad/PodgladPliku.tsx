@@ -10,8 +10,10 @@ import { PodgladMarkdown } from "./PodgladMarkdown";
 import { PodgladObrazu } from "./PodgladObrazu";
 import { PodgladPdf } from "./PodgladPdf";
 import { PodgladTekstu } from "./PodgladTekstu";
-import type { TrescPliku } from "./typy";
-import { PrzelacznikSilnika, useSilnikKodu } from "./WidokKodu";
+import type { OpcjeKodu, TrescPliku } from "./typy";
+import { tekstZaznaczenia } from "./zaznaczenie";
+import { PrzelacznikSilnika } from "./PrzelacznikSilnika";
+import { useSilnikKodu } from "./silnikKodu";
 import {
   adapterZrodla,
   czyEdytowalny,
@@ -109,7 +111,13 @@ export function PodgladPliku({
   const mozeEdytowac =
     czyEdytowalny(typ.rodzaj) && (naEdycje !== undefined || (adapter.zapisz !== undefined && tresc?.utf8 === true));
   const tekstowy = czyEdytowalny(typ.rodzaj);
-  const opcje = { silnik, zawijanie };
+  const opcje: OpcjeKodu = {
+    silnik,
+    zawijanie,
+    naDolaczZaznaczenie: naDolaczDoRozmowy
+      ? (zaznaczenie, jezyk) => naDolaczDoRozmowy(tekstZaznaczenia(nazwa, zaznaczenie, jezyk === "tekst" ? "" : jezyk), zrodlo)
+      : undefined,
+  };
   const adresMedia = stan.stan === "gotowe" ? stan.adresMedia : undefined;
   const hrefPobrania = adresMedia ?? adapter.adresPobrania(sciezka);
 
@@ -228,7 +236,7 @@ export function PodgladPliku({
             <button type="button" className={przycisk} aria-pressed={zawijanie} onClick={() => ustawZawijanie(!zawijanie)}>
               Zawijanie wierszy
             </button>
-            <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} />
+            <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} bezOpisow />
           </>
         )}
         {mozeEdytowac && !edycja && stan.stan === "gotowe" && (
