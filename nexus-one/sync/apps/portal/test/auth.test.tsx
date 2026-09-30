@@ -1,6 +1,7 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { documentNavigation } from '../src/App';
 import { FakeApi, json, problem, renderApp } from './support';
 
 vi.mock('@simplewebauthn/browser', () => ({
@@ -50,6 +51,20 @@ describe('sign-in', () => {
       password: 'correct horse battery staple',
     });
     expect(fake.last('GET /v1/me')!.headers.get('authorization')).toBe('Bearer access-2');
+  });
+
+  it('hands the browser sign-in back to the Account API after logging in', async () => {
+    const replace = vi.spyOn(documentNavigation, 'replace').mockImplementation(() => {});
+    try {
+      fake.on('POST /v1/auth/login', () => json(AUTHENTICATED));
+      const next = '/oauth2/authorize?client_id=nexus-browser&state=s';
+      renderApp(fake, `/signin?next=${encodeURIComponent(next)}`);
+      await userEvent.click(await screen.findByRole('button', { name: 'Sign in' }));
+      await waitFor(() => expect(replace).toHaveBeenCalledWith(next));
+      expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeTruthy();
+    } finally {
+      replace.mockRestore();
+    }
   });
 
   it('shows translated problems and redirect errors', async () => {
