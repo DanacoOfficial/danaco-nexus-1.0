@@ -235,7 +235,7 @@ export class NexusCloudApp extends LitElement {
     }
     const folder = this.path.at(-1);
     return html`<section class="panel">
-        <h1 class="panel__title">${folder?.name ?? t('cloudTitle')}</h1>
+        <h1 class="panel__title">${folder?.name || t('cloudTitle')}</h1>
         <div class="panel__actions">
           ${this.path.length > 1 ? html`<nx-button size="sm" variant="ghost" @click=${() => void this.up()}>${t('cloudBack')}</nx-button>` : nothing}
           <label class="nx-button" data-variant="secondary" data-size="sm">
