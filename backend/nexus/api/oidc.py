@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import logging
+import re
 import uuid
 from datetime import datetime
 from typing import Any
@@ -18,7 +19,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy import delete
 
-from nexus.api.auth import token_hash
+from nexus.api.auth import LoginThrottle, client_ip, token_hash
 from nexus.config import Settings
 from nexus.db import Database, UserSession, utcnow
 from nexus.oidc import serwis
@@ -43,6 +44,9 @@ logger = logging.getLogger(__name__)
 BEZ_PAMIECI = {"Cache-Control": "no-store", "Pragma": "no-cache", "X-Robots-Tag": "noindex"}
 PUBLICZNE = {"Cache-Control": "public, max-age=300", "X-Robots-Tag": "noindex"}
 ZAKRESY_ZASOBOW = frozenset().union(*ZASOBY.values())
+_WYZWANIE = re.compile(r"^[A-Za-z0-9_-]{43}$")
+#: Nieudane wymiany w /oauth/token z jednego adresu IP, po których punkt odpowiada 429 na 15 minut.
+NIEUDANE_WYMIANY_NA_15_MIN = 30
 
 
 def _ustawienia(request: Request) -> Settings:
@@ -190,7 +194,7 @@ async def authorize(request: Request) -> Response:
         return odmowa("invalid_request", "Brak parametru nonce.")
     if not p.get("code_challenge") or p.get("code_challenge_method") != "S256":
         return odmowa("invalid_request", "Wymagane PKCE z metodą S256.")
-    if len(p["code_challenge"]) != 43:
+    if not _WYZWANIE.fullmatch(p["code_challenge"]):
         return odmowa("invalid_request", "Nieprawidłowe code_challenge.")
     if "openid" not in zakresy or any(zakres not in ZAKRESY for zakres in zakresy):
         return odmowa("invalid_scope", "Nieznany zakres albo brak zakresu openid.")
@@ -248,6 +252,19 @@ async def _odpowiedz_tokenu(
 async def token(request: Request) -> Response:
     if not wystawca(_ustawienia(request)):
         return _nieskonfigurowany()
+    limit: LoginThrottle = request.app.state.oidc_throttle
+    adres_ip = client_ip(request)
+    if limit.blocked(adres_ip):
+        odpowiedz = _blad("temporarily_unavailable", "Zbyt wiele nieudanych prób. Spróbuj za 15 minut.", 429)
+        odpowiedz.headers["Retry-After"] = "900"
+        return odpowiedz
+    wynik = await _wymiana(request)
+    if wynik.status_code in (400, 401):
+        limit.failure(adres_ip)
+    return wynik
+
+
+async def _wymiana(request: Request) -> Response:
     formularz = await request.form()
     pole = {nazwa: str(formularz.get(nazwa) or "") for nazwa in formularz}
     klient = KLIENCI.get(pole.get("client_id", ""))

@@ -9,6 +9,7 @@ import argparse
 import asyncio
 import getpass
 import json
+import os
 import sys
 from datetime import date
 from pathlib import Path
@@ -301,8 +302,9 @@ def _sekret_sync(dzialanie: str) -> str:
         return f"Sekret {'jest' if istnieje else 'nie jest'} ustawiony: {plik}."
     plik.parent.mkdir(parents=True, exist_ok=True)
     tymczasowy = plik.with_name(plik.name + ".nowy")
-    tymczasowy.touch(mode=0o600)
-    tymczasowy.write_text(secrets.token_urlsafe(48) + "\n", encoding="utf-8")
+    tymczasowy.unlink(missing_ok=True)
+    with os.fdopen(os.open(tymczasowy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as zapis:
+        zapis.write(secrets.token_urlsafe(48) + "\n")
     tymczasowy.replace(plik)
     return f"Zapisano nowy sekret: {plik} (prawa 0600). Przekaż go serwerowi Sync jako X-Nexus-One-Sekret."
 

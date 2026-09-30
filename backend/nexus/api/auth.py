@@ -30,6 +30,7 @@ from sqlalchemy import delete, select
 
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, Setting, UserSession, utcnow
+from nexus.oidc.serwis import uniewaznij_konto
 from nexus.oidc.tokeny import sprawdz_token_dostepu, token_z_naglowka
 
 #: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
@@ -66,7 +67,7 @@ def token_sesji(request: Request) -> str:
 
 
 async def set_admin_credentials(database: Database, username: str, password: str) -> None:
-    """Ustawia login i hasło administratora; unieważnia wszystkie sesje."""
+    """Ustawia login i hasło administratora; unieważnia wszystkie sesje i logowania aplikacji."""
     if len(password) < 12:
         raise ValueError("Hasło musi mieć co najmniej 12 znaków.")
     async with database.session() as session:
@@ -77,6 +78,7 @@ async def set_admin_credentials(database: Database, username: str, password: str
             else:
                 existing.value, existing.updated_at = value, utcnow()
         await session.execute(delete(UserSession))
+        await uniewaznij_konto(session, ADMIN_OWNER, "haslo")
 
 
 class LoginThrottle:

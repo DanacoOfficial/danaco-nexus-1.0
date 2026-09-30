@@ -20,6 +20,7 @@ import jwt
 import pytest
 from fastapi import Depends
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from nexus.api.app import create_app
 from nexus.api.auth import hasher, set_admin_credentials
@@ -581,3 +582,188 @@ def test_katalog_kluczy_tylko_do_odczytu_daje_503(tmp_path: Path, settings: Sett
             assert test_client.get("/.well-known/jwks.json").status_code == 503
     finally:
         katalog.chmod(0o700)
+
+
+def test_wyzwanie_pkce_tylko_z_alfabetu_base64url(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    for wyzwanie in ("ą" * 43, "a" * 42 + "=", "a" * 43 + "\n"):
+        kod_http, _, zapytanie = _authorize(client, code_challenge=wyzwanie)
+        assert kod_http == 302 and zapytanie.get("error") == "invalid_request", wyzwanie
+
+
+def _podpisz_prawdziwym(settings: Settings, **zmiany: object) -> str:
+    """Token podpisany kluczem dostawcy, z dowolnie zmienionymi polami (atak podmianą treści)."""
+    klucz = klucze_oidc.magazyn(settings.oidc_klucze_dir).aktywny()
+    teraz = int(utcnow().timestamp())
+    dane = {
+        "iss": WYSTAWCA,
+        "sub": str(ADMIN_OWNER),
+        "aud": AUD_API,
+        "scope": "openid nexus.assistant",
+        "sid": str(uuid.uuid4()),
+        "iat": teraz,
+        "exp": teraz + 600,
+        **zmiany,
+    }
+    dane = {nazwa: wartosc for nazwa, wartosc in dane.items() if wartosc is not None}
+    return jwt.encode(dane, klucz.prywatny, algorithm="ES256", headers={"kid": klucz.kid, "typ": "at+jwt"})
+
+
+def test_sfalszowane_i_obce_tokeny_to_401(client: TestClient, settings: Settings) -> None:
+    _zaloguj(client, "admin", HASLO)
+    wydane = _tokeny(client)
+    naglowek, tresc, _ = wydane["access_token"].split(".")
+    klucz = klucze_oidc.magazyn(settings.oidc_klucze_dir).aktywny()
+    publiczny_pem = klucz.publiczny.public_bytes(
+        klucze_oidc.serialization.Encoding.PEM, klucze_oidc.serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    tresc_json = jwt.decode(wydane["access_token"], options={"verify_signature": False})
+    bez_podpisu = (
+        base64.urlsafe_b64encode(b'{"alg":"none","typ":"at+jwt","kid":"' + klucz.kid.encode() + b'"}')
+        .rstrip(b"=")
+        .decode()
+    )
+    hmac_kluczem_publicznym = (
+        jwt.api_jws.PyJWS(algorithms=["HS256"])
+        ._algorithms["HS256"]
+        .sign(f"{naglowek}.{tresc}".encode(), publiczny_pem)
+    )
+    rodzina = tresc_json["sid"]
+    podrobione = {
+        "podpis": f"{naglowek}.{tresc}.AAAA",
+        "alg none": f"{bez_podpisu}.{tresc}.",
+        "HS256 kluczem publicznym": f"{naglowek}.{tresc}."
+        + base64.urlsafe_b64encode(hmac_kluczem_publicznym).rstrip(b"=").decode(),
+        "id_token jako access": wydane["id_token"],
+        "obcy wystawca": _podpisz_prawdziwym(settings, iss="https://obcy.example", sid=rodzina),
+        "bez aud": _podpisz_prawdziwym(settings, aud=None, sid=rodzina),
+        "bez sub": _podpisz_prawdziwym(settings, sub=None, sid=rodzina),
+    }
+    for opis, token in podrobione.items():
+        for sciezka in ("/api/test-zasob", "/oauth/userinfo", "/api/nexus-one/uprawnienia"):
+            odpowiedz = client.get(sciezka, headers={"Authorization": f"Bearer {token}"})
+            assert odpowiedz.status_code == 401, (opis, sciezka, odpowiedz.text)
+            assert odpowiedz.headers["www-authenticate"].startswith('Bearer error="invalid_token"')
+    assert client.get("/api/test-zasob", headers={"Authorization": "Basic abc"}).status_code == 401
+    assert client.get("/api/test-zasob").status_code == 401
+
+
+def test_po_revoke_access_token_traci_dostep(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    wydane = _tokeny(client)
+    naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
+    assert client.get("/api/test-zasob", headers=naglowek).status_code == 200
+    assert (
+        client.post(
+            "/oauth/revoke", data={"token": wydane["refresh_token"], "client_id": DESKTOP}
+        ).status_code
+        == 200
+    )
+    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    assert client.get("/oauth/userinfo", headers=naglowek).status_code == 401
+
+
+def test_wymiana_bez_wymaganych_pol(client: TestClient) -> None:
+    brak_refresh = client.post("/oauth/token", data={"grant_type": "refresh_token", "client_id": DESKTOP})
+    assert brak_refresh.status_code == 400 and brak_refresh.json()["error"] == "invalid_request"
+    nieznany = _odswiez(client, secrets.token_urlsafe(48))
+    assert nieznany.status_code == 400 and nieznany.json()["error"] == "invalid_grant"
+    assert (
+        client.post("/oauth/token", data={"client_id": DESKTOP}).json()["error"] == "unsupported_grant_type"
+    )
+    brak_klienta = client.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": "x"})
+    assert brak_klienta.status_code == 401 and brak_klienta.json()["error"] == "invalid_client"
+
+
+def test_zablokowane_konto_traci_dostep_od_razu(client: TestClient, settings: Settings) -> None:
+    email = _konto(settings, "pro")
+    _zaloguj(client, email)
+    wydane = _tokeny(client)
+    naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
+    assert client.get("/api/test-zasob", headers=naglowek).status_code == 200
+
+    async def zablokuj() -> None:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            konto = await session.scalar(select(PortalUser).where(PortalUser.email == email))
+            assert konto is not None
+            konto.active = False
+        await database.close()
+
+    asyncio.run(zablokuj())
+    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    assert client.get("/oauth/userinfo", headers=naglowek).status_code == 401
+    assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
+
+
+def test_usuniete_dane_konta_to_401(client: TestClient, settings: Settings) -> None:
+    email = _konto(settings, "pro")
+    _zaloguj(client, email)
+    wydane = _tokeny(client)
+    owner = uuid.UUID(_odczytaj(client, wydane["access_token"], AUD_API)["sub"])
+
+    async def usun() -> None:
+        database = Database(settings.database_url)
+        async with database.session() as session:
+            await serwis.usun_konto(session, owner)
+        await database.close()
+
+    asyncio.run(usun())
+    naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
+    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+    assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
+
+
+def test_zmiana_hasla_administratora_wylogowuje_aplikacje(client: TestClient, settings: Settings) -> None:
+    _zaloguj(client, "admin", HASLO)
+    wydane = _tokeny(client)
+
+    async def zmien() -> None:
+        database = Database(settings.database_url)
+        await set_admin_credentials(database, "admin", "nowe-haslo-administratora-2026")
+        await database.close()
+
+    asyncio.run(zmien())
+    assert _odswiez(client, wydane["refresh_token"]).json()["error"] == "invalid_grant"
+    naglowek = {"Authorization": f"Bearer {wydane['access_token']}"}
+    assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
+
+
+def test_limit_nieudanych_wymian_z_adresu(client: TestClient) -> None:
+    from nexus.api.oidc import NIEUDANE_WYMIANY_NA_15_MIN
+
+    for _ in range(NIEUDANE_WYMIANY_NA_15_MIN):
+        assert _odswiez(client, secrets.token_urlsafe(48)).status_code == 400
+    zablokowany = _odswiez(client, secrets.token_urlsafe(48))
+    assert zablokowany.status_code == 429 and zablokowany.headers["retry-after"] == "900"
+    assert zablokowany.json()["error"] == "temporarily_unavailable"
+
+
+def test_dziennik_dostepu_nie_zawiera_kodu_ani_tokenow() -> None:
+    import logging
+
+    from nexus.logging_setup import FiltrTokenowWAdresach
+
+    wpis = logging.LogRecord(
+        "uvicorn.access",
+        logging.INFO,
+        __file__,
+        1,
+        '%s - "%s %s HTTP/%s" %d',
+        (
+            "127.0.0.1:1",
+            "GET",
+            "/oauth/nexus-one/callback?code=TAJNY-KOD&state=s1&iss=x",
+            "1.1",
+            200,
+        ),
+        None,
+    )
+    FiltrTokenowWAdresach().filter(wpis)
+    tekst = wpis.getMessage()
+    assert "TAJNY-KOD" not in tekst and "code=***&state=s1" in tekst
+    koniec = logging.LogRecord(
+        "uvicorn.access", logging.INFO, __file__, 1, "%s", ("/oauth/end-session?id_token_hint=eyJ.a.b",), None
+    )
+    FiltrTokenowWAdresach().filter(koniec)
+    assert "eyJ" not in koniec.getMessage()

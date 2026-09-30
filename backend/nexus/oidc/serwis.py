@@ -164,7 +164,7 @@ async def wymien_kod(
             blad = BladOAuth("invalid_grant", "Kod autoryzacji został już użyty.")
         elif wpis.wygasa_at <= teraz:
             blad = BladOAuth("invalid_grant", "Kod autoryzacji wygasł.")
-        elif not _WERYFIKATOR.match(weryfikator) or not secrets.compare_digest(
+        elif not _WERYFIKATOR.fullmatch(weryfikator) or not secrets.compare_digest(
             wyzwanie_s256(weryfikator), wpis.wyzwanie
         ):
             blad = BladOAuth("invalid_grant", "Weryfikator PKCE nie pasuje do wyzwania.")

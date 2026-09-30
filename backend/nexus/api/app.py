@@ -26,7 +26,7 @@ from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.events import EventBus
 from nexus.knowledge import KnowledgeBase
-from nexus.logging_setup import configure_logging
+from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
 from nexus.oidc.usluga import OdmowaUslugi
 from nexus.portal.kanaly import host_aplikacji
 from nexus.storage import FileStorage
@@ -218,12 +218,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         configure_logging(settings.logi_dir, "api")
+        maskuj_tokeny_w_dzienniku_dostepu()
         database = Database(settings.database_url)
         await database.create_schema()
         app.state.settings = settings
         app.state.database = database
         app.state.storage = FileStorage(settings.files_dir)
         app.state.login_throttle = auth.LoginThrottle(settings.login_attempts_per_15_min)
+        app.state.oidc_throttle = auth.LoginThrottle(oidc.NIEUDANE_WYMIANY_NA_15_MIN)
         app.state.goscie = auth.LicznikKontGoscia(
             settings.goscie_na_adres,
             settings.redis_url,

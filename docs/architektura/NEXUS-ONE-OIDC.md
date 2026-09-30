@@ -40,8 +40,10 @@ przekierowuje na `/zaloguj?next=…` i po zalogowaniu wraca; klienci pierwszej s
 Każda wymiana kodu zakłada urządzenie (albo wznawia je po `device_id`, kończąc poprzednie logowanie) i rodzinę
 tokenów. Urządzenia są na liście `GET /api/urzadzenia` jako `kind: "nexus-one"`; `DELETE /api/urzadzenia/{id}`
 unieważnia rodzinę od razu. Serwer Sync (tylko JWKS) przestaje przyjmować token po wygaśnięciu access
-tokenu (≤ 15 min); API Nexusa (`nexus.oidc.tokeny.wymagaj_tokenu`) sprawdza rodzinę przy każdym żądaniu.
-Zmiana hasła i usunięcie konta kończą wszystkie rodziny konta.
+tokenu (≤ 15 min); API Nexusa (`nexus.oidc.tokeny.wymagaj_tokenu`) sprawdza rodzinę i aktywność konta przy
+każdym żądaniu. Zmiana hasła (także administratora) i usunięcie konta kończą wszystkie rodziny konta.
+`/oauth/token` po 30 nieudanych wymianach z jednego adresu IP w 15 minut odpowiada 429 (`Retry-After: 900`).
+Dziennik dostępu API maskuje `code`, `id_token_hint` i tokeny w adresach.
 
 ## Klucze
 

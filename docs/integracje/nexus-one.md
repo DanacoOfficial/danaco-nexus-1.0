@@ -150,7 +150,7 @@ usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `n
 
 | Kod | Kiedy | Treść |
 |---|---|---|
-| 401 | brak tokenu, zły podpis, wygasły, token dla innego odbiorcy (np. `nexus-one-sync`), urządzenie cofnięte, punkt nie przyjmuje tokenów | `{"detail": "…"}`, nagłówek `WWW-Authenticate: Bearer error="invalid_token"` |
+| 401 | brak tokenu, zły podpis, wygasły, token dla innego odbiorcy (np. `nexus-one-sync`), urządzenie cofnięte, konto zablokowane lub usunięte, punkt nie przyjmuje tokenów | `{"detail": "…"}`, nagłówek `WWW-Authenticate: Bearer error="invalid_token"` |
 | 403 | token bez wymaganego zakresu | `{"detail": "Brak wymaganego zakresu."}`, `WWW-Authenticate: Bearer error="insufficient_scope", scope="…"` |
 | 402 | konto bez aktywnego planu płatnego (próbne, gość, okres próbny, anulowany, brak planu) | `{"kod": "wymagana_usluga_nexus", "zakup_url": "…", "komunikat": "…"}` |
 | 402 | aktywny plan, saldo kredytów wyczerpane (`POST …/messages`) | `{"kod": "brak_kredytow", "zakup_url": "…", "komunikat": "…"}` |
@@ -159,6 +159,7 @@ usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `n
 | 409 | limit zadań naraz planu albo trwająca sesja w tym samym projekcie (moduł Kod) | `{"detail": "…"}` |
 | 422 | błędne dane (np. pusta wiadomość, za długi kontekst) | `{"detail": "…", "pola": […]}` |
 | 503 | punkty `/oauth/*` i JWKS: dostawca bez klucza podpisu albo bez wystawcy | `{"error": "temporarily_unavailable", "error_description": "…"}` |
+| 429 | `/oauth/token`: 30 nieudanych wymian (400/401) z jednego adresu IP w 15 minut | `{"error": "temporarily_unavailable", "error_description": "…"}`, nagłówek `Retry-After: 900` |
 
 Kolejność sprawdzeń: token (401), zakres (403), aktywny plan (402), dopiero potem zasób (404 itd.). Sesje
 przeglądarkowe i klucze urządzeń `nxd_…` nie dostają `402 wymagana_usluga_nexus`; ich odmowa braku kredytów to
@@ -285,9 +286,8 @@ Przed pierwszym logowaniem na etapie: `deploy/nexus-cli.sh [--przedsionek] oidc-
 może pisać w katalogu konfiguracji; bez klucza `jwks.json` i `/oauth/token` odpowiadają 503). Usuwanie konta
 woła Sync dopiero po `sync-sekret zaloz` (rozdz. 6).
 
-- Token dostępu działa do wygaśnięcia (15 min) także po zablokowaniu konta przez administratora; refresh
-  zablokowanego konta jest odrzucany od razu. Cofnięcie urządzenia w module Sprzęt działa w API Nexusa od razu,
-  w serwerze Sync po wygaśnięciu access tokenu.
+- Zablokowanie konta i cofnięcie urządzenia w module Sprzęt działają w API Nexusa od razu (każde żądanie z
+  tokenem sprawdza rodzinę i konto), w serwerze Sync po wygaśnięciu access tokenu (≤ 15 min).
 - `POST /api/konto/sesje/zakoncz-pozostale` nie wylogowuje urządzeń Nexus One.
 - `prompt=login` i `max_age` w `/oauth/authorize` są ignorowane.
 - Nie istnieją jeszcze: `/api/nexus-one/chmura/dostep`, `/api/nexus-one/zasady-profilu` (etap E2),
