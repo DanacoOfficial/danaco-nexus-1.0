@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { type Locale, messages } from '../i18n/messages';
 import { AliasEditor } from './alias-editor';
+import { DomainWizard } from './domain-wizard';
 import { GroupManager } from './group-manager';
 
 interface Mailbox {
@@ -226,6 +227,7 @@ export function MailboxManager({ name, locale }: { name: string; locale: Locale 
         </button>
       </form>
       {overview ? <GroupManager t={t} domains={overview.domains} /> : null}
+      <DomainWizard t={t} onVerified={() => void load()} />
       <form
         onSubmit={(event) => {
           event.preventDefault();

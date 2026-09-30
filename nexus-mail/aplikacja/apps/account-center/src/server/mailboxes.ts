@@ -145,6 +145,36 @@ export async function groups(
   }
 }
 
+/**
+ * Custom domains of the signed-in person: list, add, DNS wizard, verification and removal.
+ */
+export async function domains(
+  context: MailboxContext,
+  sessionId: string | undefined,
+  action:
+    | { kind: 'list' }
+    | { kind: 'create'; name: string }
+    | { kind: 'dns'; name: string }
+    | { kind: 'verify'; name: string }
+    | { kind: 'remove'; name: string },
+): Promise<unknown> {
+  const token = await userToken(context, sessionId);
+  const root = `${base(context.controlPlaneUrl)}/v1/me/domains`;
+  const one = action.kind === 'list' ? root : `${root}/${encodeURIComponent(action.name)}`;
+  switch (action.kind) {
+    case 'list':
+      return call(context, root, token);
+    case 'create':
+      return call(context, root, token, { method: 'POST', body: JSON.stringify({ name: action.name }) });
+    case 'dns':
+      return call(context, `${one}/dns`, token);
+    case 'verify':
+      return call(context, `${one}/verify`, token, { method: 'POST' });
+    case 'remove':
+      return call(context, one, token, { method: 'DELETE' });
+  }
+}
+
 /** Replaces the aliases of one of the person's mailboxes. */
 export async function setAliases(
   context: MailboxContext,

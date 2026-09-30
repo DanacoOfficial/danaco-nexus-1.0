@@ -4,6 +4,7 @@ import {
   CenterError,
   checkAvailability,
   createMailbox,
+  domains,
   groups,
   listMailboxes,
   setAliases,
@@ -58,12 +59,20 @@ const session = (request: Request) => readCookie(request.headers.get('cookie'), 
 
 /** `GET /api/mailboxes` — the signed-in person's mailboxes and the domains offered to them. */
 export function mailboxes(request: Request): Promise<Response> {
-  const { mailboxes: context, domains, webmailUrl } = runtime();
-  return guarded(async () => ({
-    mailboxes: await listMailboxes(context, session(request)),
-    domains,
-    webmailUrl,
-  }));
+  const { mailboxes: context, domains: offered, webmailUrl } = runtime();
+  return guarded(async () => {
+    const sessionId = session(request);
+    const owned = (await domains(context, sessionId, { kind: 'list' })) as {
+      name: string;
+      verified: boolean;
+    }[];
+    return {
+      mailboxes: await listMailboxes(context, sessionId),
+      // The platform's domains first, then the person's own verified domains.
+      domains: [...offered, ...owned.filter((domain) => domain.verified).map((domain) => domain.name)],
+      webmailUrl,
+    };
+  });
 }
 
 /** `GET /api/availability?localPart=…&domain=…` — live check while the person types. */
@@ -124,6 +133,30 @@ export async function groupRoute(request: Request, id?: string): Promise<Respons
   const parsed = GroupSchema.safeParse(body);
   if (!parsed.success) return problem(400, 'invalid-request', 'Enter a name, a domain and the members');
   return guarded(() => groups(context, sessionId, { kind: 'create', ...parsed.data }));
+}
+
+const DomainSchema = z.object({ name: z.string().trim().min(3).max(253) });
+
+/**
+ * `/api/domains` (GET list, POST add), `/api/domains/{name}` (GET DNS wizard, DELETE) and
+ * `/api/domains/{name}/verify` (POST) — custom domains of the signed-in person.
+ */
+export async function domainRoute(request: Request, name?: string, verify = false): Promise<Response> {
+  const { mailboxes: context, publicOrigin } = runtime();
+  if (crossSiteRejected(request, publicOrigin))
+    return problem(403, 'cross-site', 'Cross-site request refused');
+  const sessionId = session(request);
+  if (name && verify) return guarded(() => domains(context, sessionId, { kind: 'verify', name }));
+  if (name && request.method === 'DELETE')
+    return guarded(async () => {
+      await domains(context, sessionId, { kind: 'remove', name });
+      return { deleted: name };
+    });
+  if (name) return guarded(() => domains(context, sessionId, { kind: 'dns', name }));
+  if (request.method === 'GET') return guarded(() => domains(context, sessionId, { kind: 'list' }));
+  const parsed = DomainSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return problem(400, 'invalid-request', 'Enter a domain name');
+  return guarded(() => domains(context, sessionId, { kind: 'create', name: parsed.data.name }));
 }
 
 /** `POST /api/mailboxes` — creates a mailbox for the signed-in person. */

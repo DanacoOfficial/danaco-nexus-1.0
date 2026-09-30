@@ -22,6 +22,15 @@ const pl = {
   members: 'Członkowie (jeden adres w wierszu)',
   createGroup: 'Utwórz grupę',
   deleteGroup: 'Usuń grupę',
+  domains: 'Własne domeny',
+  domainName: 'Nazwa domeny',
+  addDomain: 'Dodaj domenę',
+  deleteDomain: 'Usuń domenę',
+  dnsRecords: 'Rekordy DNS',
+  dnsIntro: 'Dodaj te rekordy w panelu rejestratora domeny',
+  verify: 'Sprawdź',
+  verified: 'zweryfikowana',
+  notVerified: 'oczekuje na rekordy DNS',
 };
 
 export type MessageKey = keyof typeof pl;
@@ -49,6 +58,15 @@ const en: Record<MessageKey, string> = {
   members: 'Members (one address per line)',
   createGroup: 'Create group',
   deleteGroup: 'Delete group',
+  domains: 'Custom domains',
+  domainName: 'Domain name',
+  addDomain: 'Add domain',
+  deleteDomain: 'Delete domain',
+  dnsRecords: 'DNS records',
+  dnsIntro: 'Add these records at the registrar of',
+  verify: 'Check',
+  verified: 'verified',
+  notVerified: 'waiting for DNS records',
 };
 
 export type Locale = 'pl' | 'en';
