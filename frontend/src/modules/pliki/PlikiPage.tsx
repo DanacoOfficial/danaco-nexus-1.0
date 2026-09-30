@@ -1,46 +1,80 @@
-// Przestrzeń plików konta: katalogi i projekty użytkownika, wyszukiwarka, filtry rodzaju.
+// Przestrzeń plików konta: katalogi i projekty użytkownika, wyszukiwarka, filtry rodzaju,
+// lista i siatka z miniaturami, działania zbiorcze i podgląd z edycją.
 //
 // Jedno miejsce zamiast osobnych ekranów „chmura” i „baza wiedzy”. Pliki wgrane przez
-// użytkownika i wytworzone przez agenta leżą obok siebie; układ wyznacza sam użytkownik.
-// Katalog jest etykietą, a nie pudełkiem — jego usunięcie nie zabiera treści.
+// użytkownika i wytworzone przez agenta leżą obok siebie; układ wyznacza użytkownik.
+// Katalog jest etykietą, a nie pudełkiem – jego usunięcie nie zabiera treści.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { PlusIcon } from "../../components/icons";
 import { describe } from "../_biuro/http";
-import { buttonClass, EmptyState, ErrorBanner, inputClass, Loading, useConfirm, useToast } from "../_biuro/ui";
-import { FolderIcon, SearchIcon } from "../_biuro/icons";
-import { formatSize } from "../../runState";
-import { Stagger } from "../../ui";
-import { plikiApi, RODZAJE, type Katalog, type PlikPrzestrzeni, type Przestrzen, type RodzajTresci } from "./api";
+import { EmptyState, ErrorBanner, Loading, useConfirm, useToast, useZapytaj } from "../_biuro/ui";
+import { FolderIcon } from "../_biuro/icons";
+import { ArrowDownIcon, ArrowUpIcon, Button, Checkbox, IconButton, Input, Select, SearchIcon, type MenuEntry } from "../../ui";
+import type { ModulePageProps } from "../registry";
+import {
+  pobierzUrl,
+  pobierzZip,
+  plikiApi,
+  RODZAJE,
+  wgrajPlik,
+  type Katalog,
+  type PlikPrzestrzeni,
+  type Przestrzen,
+  type RodzajTresci,
+} from "./api";
+import { IkonaListy, IkonaSiatki } from "./ikony";
+import { KatalogiBoczne, KatalogiPrzelacznik, NIEUPORZADKOWANE, WSZYSTKIE } from "./KatalogiPanel";
+import { PodgladOkno } from "./PodgladOkno";
+import { DOMYSLNE_SORTOWANIE, KLUCZE_SORTOWANIA, nazwaPliku, sortuj, type KluczSortowania, type Sortowanie } from "./sortowanie";
+import { WidokPlikow, type Widok } from "./WidokPlikow";
 
-const WSZYSTKIE = "__wszystkie__";
-const NIEUPORZADKOWANE = "__bez_katalogu__";
+const KLUCZ_WIDOKU = "nexus.pliki.widok";
+const KLUCZ_SORTOWANIA = "nexus.pliki.sortowanie";
+const BEZ_KATALOGU = "__bez__";
 
-function data(iso: string): string {
-  const kiedy = new Date(iso);
-  return Number.isNaN(kiedy.getTime()) ? "" : kiedy.toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+/** Zdarzenie dla powłoki: dołączenie plików do rozmowy w drugim panelu (anulowalne, patrz `do-g2.md`). */
+export const ZDARZENIE_DO_ROZMOWY = "nexus:pliki-do-rozmowy";
+
+function odczytaj<T>(klucz: string, zamien: (surowe: string) => T | null): T | null {
+  try {
+    const surowe = window.localStorage.getItem(klucz);
+    return surowe ? zamien(surowe) : null;
+  } catch {
+    return null;
+  }
 }
 
-function PasekPrzestrzeni({ przestrzen }: { przestrzen: Przestrzen }) {
-  const procent = przestrzen.limit > 0 ? Math.min(100, Math.round((przestrzen.zajete / przestrzen.limit) * 100)) : 0;
-  return (
-    <div className="px-3 pb-3">
-      <div className="flex justify-between text-xs text-subtle">
-        <span>{formatSize(przestrzen.zajete)}</span>
-        <span>z {przestrzen.opis_limitu}</span>
-      </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-hover">
-        <div
-          className={`h-full rounded-full ${procent >= 90 ? "bg-danger" : procent >= 70 ? "bg-warning" : "bg-accent-fill"}`}
-          style={{ width: `${procent}%` }}
-        />
-      </div>
-      <p className="mt-1.5 text-xs text-subtle">Plan {przestrzen.plan}</p>
-    </div>
-  );
+function zapamietaj(klucz: string, wartosc: string): void {
+  try {
+    window.localStorage.setItem(klucz, wartosc);
+  } catch {
+    /* pamięć przeglądarki bywa zablokowana – wybór obowiązuje do końca sesji */
+  }
 }
 
-export function PlikiPage() {
+function czytajSortowanie(surowe: string): Sortowanie | null {
+  const dane = JSON.parse(surowe) as Partial<Sortowanie>;
+  return KLUCZE_SORTOWANIA.some((klucz) => klucz.id === dane.klucz) && typeof dane.malejaco === "boolean" ? (dane as Sortowanie) : null;
+}
+
+/** Liczba plików z poprawną odmianą: 1 plik, 2 pliki, 5 plików. */
+export function liczbaPlikow(ile: number): string {
+  const reszta10 = ile % 10;
+  const reszta100 = ile % 100;
+  const forma = ile === 1 ? "plik" : reszta10 >= 2 && reszta10 <= 4 && (reszta100 < 12 || reszta100 > 14) ? "pliki" : "plików";
+  return `${ile} ${forma}`;
+}
+
+function idZAdresu(): string | null {
+  try {
+    return new URLSearchParams(window.location.search).get("plik");
+  } catch {
+    return null;
+  }
+}
+
+export function PlikiPage(_props: Partial<ModulePageProps> = {}) {
   const [katalogi, setKatalogi] = useState<Katalog[] | null>(null);
   const [wybrany, setWybrany] = useState<string>(WSZYSTKIE);
   const [rodzaj, setRodzaj] = useState<RodzajTresci>("");
@@ -48,16 +82,29 @@ export function PlikiPage() {
   const [pliki, setPliki] = useState<PlikPrzestrzeni[] | null>(null);
   const [przestrzen, setPrzestrzen] = useState<Przestrzen | null>(null);
   const [zaznaczone, setZaznaczone] = useState<Set<string>>(new Set());
+  const [widok, setWidok] = useState<Widok>(
+    () => odczytaj<Widok>(KLUCZ_WIDOKU, (s) => (s === "siatka" || s === "lista" ? s : null)) ?? "lista",
+  );
+  const [sortowanie, setSortowanie] = useState<Sortowanie>(() => odczytaj(KLUCZ_SORTOWANIA, czytajSortowanie) ?? DOMYSLNE_SORTOWANIE);
+  const [podglad, setPodglad] = useState<PlikPrzestrzeni | null>(null);
+  const [wersje, setWersje] = useState<Record<string, string>>({});
+  const [wyrozniony, setWyrozniony] = useState<string | null>(idZAdresu);
+  const [nadOknem, setNadOknem] = useState(false);
+  const [zajety, setZajety] = useState(false);
   const [blad, setBlad] = useState("");
   // Nieudane wczytanie listy to stan błędu, a nie pustka: „Tu jeszcze nic nie ma” przy braku sieci
   // sugerowało, że pliki zniknęły.
   const [bladListy, setBladListy] = useState(false);
   const [potwierdz, oknoPotwierdzenia] = useConfirm();
+  const [zapytaj, oknoPytania] = useZapytaj();
   const [powiadom, powiadomienie] = useToast();
   const wysylka = useRef<HTMLInputElement>(null);
 
   const wczytajKatalogi = useCallback(() => {
-    plikiApi.katalogi().then(setKatalogi).catch((awaria) => setBlad(describe(awaria)));
+    plikiApi
+      .katalogi()
+      .then(setKatalogi)
+      .catch((awaria) => setBlad(describe(awaria)));
   }, []);
 
   const wczytajPliki = useCallback(() => {
@@ -72,6 +119,12 @@ export function PlikiPage() {
         setPliki(wynik.pliki);
         setPrzestrzen(wynik.przestrzen);
         setBladListy(false);
+        // Zaznaczenie nie przeżywa zniknięcia pliku z listy (usunięcie, przeniesienie, filtr).
+        const obecne = new Set(wynik.pliki.map((plik) => plik.id));
+        setZaznaczone((poprzednie) => {
+          const zostaje = [...poprzednie].filter((id) => obecne.has(id));
+          return zostaje.length === poprzednie.size ? poprzednie : new Set(zostaje);
+        });
       })
       .catch((awaria) => {
         setBladListy(true);
@@ -80,17 +133,51 @@ export function PlikiPage() {
   }, [wybrany, rodzaj, szukane]);
 
   useEffect(wczytajKatalogi, [wczytajKatalogi]);
-  // Wyszukiwanie czeka na przerwę w pisaniu — inaczej każde naciśnięcie klawisza pyta serwer.
+  // Wyszukiwanie czeka na przerwę w pisaniu – inaczej każde naciśnięcie klawisza pyta serwer.
   useEffect(() => {
     const opoznienie = window.setTimeout(wczytajPliki, szukane ? 250 : 0);
     return () => window.clearTimeout(opoznienie);
   }, [wczytajPliki, szukane]);
 
+  // Adres `/m/pliki?plik=<id>` („Pokaż w Plikach”): otwiera podgląd i zaznacza wiersz.
+  // Moduł nie dostaje adresu we właściwościach, więc odczytuje go z okna – przy wejściu i po zmianie historii.
+  useEffect(() => {
+    const zmiana = () => setWyrozniony(idZAdresu());
+    window.addEventListener("popstate", zmiana);
+    return () => window.removeEventListener("popstate", zmiana);
+  }, []);
+  const otwartyZAdresu = useRef<string | null>(null);
+  useEffect(() => {
+    if (!wyrozniony || !pliki || otwartyZAdresu.current === wyrozniony) return;
+    otwartyZAdresu.current = wyrozniony;
+    const plik = pliki.find((pozycja) => pozycja.id === wyrozniony);
+    if (plik) setPodglad(plik);
+    else setBlad("Nie znaleziono pliku wskazanego w adresie. Mógł zostać usunięty albo leży poza pierwszymi wynikami listy.");
+  }, [wyrozniony, pliki]);
+
+  const zmienWidok = (nowy: Widok) => {
+    setWidok(nowy);
+    zapamietaj(KLUCZ_WIDOKU, nowy);
+  };
+  const zmienSortowanie = (nowe: Sortowanie) => {
+    setSortowanie(nowe);
+    zapamietaj(KLUCZ_SORTOWANIA, JSON.stringify(nowe));
+  };
+
+  const odswiez = () => {
+    wczytajKatalogi();
+    wczytajPliki();
+  };
+
   const nowyKatalog = async (rodzajKatalogu: "katalog" | "projekt") => {
-    const nazwa = window.prompt(rodzajKatalogu === "projekt" ? "Nazwa projektu" : "Nazwa katalogu");
-    if (!nazwa?.trim()) return;
+    const nazwa = await zapytaj({
+      tytul: rodzajKatalogu === "projekt" ? "Nowy projekt" : "Nowy katalog",
+      etykieta: rodzajKatalogu === "projekt" ? "Nazwa projektu" : "Nazwa katalogu",
+      potwierdz: "Utwórz",
+    });
+    if (!nazwa) return;
     try {
-      const utworzony = await plikiApi.utworzKatalog({ nazwa: nazwa.trim(), rodzaj: rodzajKatalogu });
+      const utworzony = await plikiApi.utworzKatalog({ nazwa, rodzaj: rodzajKatalogu });
       wczytajKatalogi();
       setWybrany(utworzony.id);
     } catch (awaria) {
@@ -98,11 +185,11 @@ export function PlikiPage() {
     }
   };
 
-  const zmienNazwe = async (katalog: Katalog) => {
-    const nazwa = window.prompt("Nowa nazwa", katalog.nazwa);
-    if (!nazwa?.trim() || nazwa.trim() === katalog.nazwa) return;
+  const zmienNazweKatalogu = async (katalog: Katalog) => {
+    const nazwa = await zapytaj({ tytul: "Zmień nazwę katalogu", etykieta: "Nowa nazwa", wartosc: katalog.nazwa, potwierdz: "Zmień" });
+    if (!nazwa || nazwa === katalog.nazwa) return;
     try {
-      await plikiApi.zmienKatalog(katalog.id, { nazwa: nazwa.trim() });
+      await plikiApi.zmienKatalog(katalog.id, { nazwa });
       wczytajKatalogi();
     } catch (awaria) {
       setBlad(describe(awaria));
@@ -112,80 +199,163 @@ export function PlikiPage() {
   const usunKatalog = async (katalog: Katalog) => {
     const zgoda = await potwierdz({
       title: `Usunąć „${katalog.nazwa}”?`,
-      message: "Pliki zostaną — wrócą do widoku „Wszystkie”. Katalog jest tylko etykietą.",
+      message: "Pliki zostaną – wrócą do widoku „Wszystkie”. Katalog jest tylko etykietą.",
       confirmLabel: "Usuń katalog",
     });
     if (!zgoda) return;
     try {
       await plikiApi.usunKatalog(katalog.id);
       if (wybrany === katalog.id) setWybrany(WSZYSTKIE);
-      wczytajKatalogi();
-      wczytajPliki();
+      odswiez();
       powiadom("Katalog usunięty, pliki zostały.");
     } catch (awaria) {
       setBlad(describe(awaria));
     }
   };
 
-  const przenies = async (katalogId: string | null) => {
-    if (!zaznaczone.size) return;
+  const zmienNazwePliku = async (plik: PlikPrzestrzeni) => {
+    const nazwa = await zapytaj({ tytul: "Zmień nazwę pliku", etykieta: "Nazwa pliku", wartosc: nazwaPliku(plik), potwierdz: "Zmień" });
+    if (!nazwa || nazwa === nazwaPliku(plik)) return;
     try {
-      await plikiApi.przypisz([...zaznaczone], katalogId);
-      setZaznaczone(new Set());
-      wczytajKatalogi();
+      await plikiApi.zmienTytul(plik.id, nazwa);
       wczytajPliki();
+      powiadom("Nazwa zmieniona.");
     } catch (awaria) {
       setBlad(describe(awaria));
     }
   };
 
-  const usunZaznaczone = async () => {
+  const przenies = async (ids: string[], katalogId: string | null) => {
+    if (!ids.length) return;
+    try {
+      const wynik = await plikiApi.przypisz(ids, katalogId);
+      setZaznaczone(new Set());
+      odswiez();
+      powiadom(`Przeniesiono: ${liczbaPlikow(wynik.przeniesione)}.`);
+    } catch (awaria) {
+      setBlad(describe(awaria));
+    }
+  };
+
+  const usun = async (doUsuniecia: PlikPrzestrzeni[]) => {
+    if (!doUsuniecia.length) return;
     const zgoda = await potwierdz({
-      title: `Usunąć ${zaznaczone.size} ${zaznaczone.size === 1 ? "plik" : "pliki"}?`,
-      message: "Plików nie da się odzyskać.",
+      title: doUsuniecia.length === 1 ? `Usunąć „${nazwaPliku(doUsuniecia[0])}”?` : `Usunąć ${liczbaPlikow(doUsuniecia.length)}?`,
+      message: "Usuniętych plików nie da się odzyskać.",
       confirmLabel: "Usuń",
       danger: true,
     });
     if (!zgoda) return;
     try {
-      for (const id of zaznaczone) await plikiApi.usun(id);
+      const wynik = await plikiApi.usunPliki(doUsuniecia.map((plik) => plik.id));
       setZaznaczone(new Set());
-      wczytajKatalogi();
-      wczytajPliki();
+      odswiez();
+      powiadom(`Usunięto: ${liczbaPlikow(wynik.usuniete)}.`);
     } catch (awaria) {
       setBlad(describe(awaria));
     }
   };
 
-  const dodajPliki = async (lista: FileList | null) => {
-    if (!lista?.length) return;
+  const pobierzArchiwum = async (ids: string[]) => {
+    setZajety(true);
     try {
-      for (const plik of Array.from(lista)) {
-        const dane = new FormData();
-        dane.append("file", plik);
-        const odpowiedz = await fetch("/api/files", {
-          method: "POST",
-          body: dane,
-          headers: { "X-Nexus-Request": "1" },
-        });
-        if (!odpowiedz.ok) throw new Error((await odpowiedz.json()).detail ?? "Nie udało się wysłać pliku.");
-        if (wybrany !== WSZYSTKIE && wybrany !== NIEUPORZADKOWANE) {
-          const wyslany = await odpowiedz.json();
-          await plikiApi.przypisz([wyslany.id], wybrany);
-        }
-      }
-      wczytajKatalogi();
-      wczytajPliki();
+      const archiwum = await pobierzZip(ids);
+      const adres = URL.createObjectURL(archiwum);
+      const odnosnik = document.createElement("a");
+      odnosnik.href = adres;
+      odnosnik.download = "Pliki Nexus.zip";
+      document.body.append(odnosnik);
+      odnosnik.click();
+      odnosnik.remove();
+      window.setTimeout(() => URL.revokeObjectURL(adres), 10_000);
     } catch (awaria) {
       setBlad(describe(awaria));
+    } finally {
+      setZajety(false);
     }
   };
+
+  const doRozmowy = (doWyslania: PlikPrzestrzeni[]) => {
+    const zdarzenie = new CustomEvent(ZDARZENIE_DO_ROZMOWY, {
+      cancelable: true,
+      detail: { pliki: doWyslania.map((plik) => ({ id: plik.id, nazwa: nazwaPliku(plik), mime: plik.mime })) },
+    });
+    // Powłoka przejmuje zdarzenie (preventDefault), gdy ma panel rozmowy do dołączenia plików.
+    if (window.dispatchEvent(zdarzenie)) {
+      setBlad("Dołączanie plików do rozmowy nie jest jeszcze dostępne w tym oknie. Pobierz plik i dodaj go w polu wiadomości.");
+    }
+  };
+
+  const dodajPliki = async (lista: FileList | File[] | null) => {
+    const wybrane = lista ? Array.from(lista) : [];
+    if (!wybrane.length) return;
+    setZajety(true);
+    let wyslane = 0;
+    try {
+      const katalog = wybrany === WSZYSTKIE || wybrany === NIEUPORZADKOWANE ? null : wybrany;
+      for (const plik of wybrane) {
+        await wgrajPlik(plik, katalog);
+        wyslane += 1;
+      }
+    } catch (awaria) {
+      setBlad(describe(awaria));
+    } finally {
+      setZajety(false);
+      if (wyslane) {
+        odswiez();
+        powiadom(`Dodano: ${liczbaPlikow(wyslane)}.`);
+      }
+    }
+  };
+
+  const nadmiar = (zdarzenie: DragEvent) => zdarzenie.dataTransfer.types.includes("Files");
+
+  const zamknijPodglad = () => {
+    setPodglad(null);
+    if (idZAdresu()) {
+      try {
+        window.history.replaceState(window.history.state, "", window.location.pathname);
+      } catch {
+        /* adres zostaje z parametrem – bez skutku poza powtórnym otwarciem po odświeżeniu */
+      }
+    }
+    setWyrozniony(null);
+    wczytajPliki();
+  };
+
+  const posortowane = useMemo(() => sortuj(pliki ?? [], sortowanie), [pliki, sortowanie]);
+  const wybraneObiekty = useMemo(() => posortowane.filter((plik) => zaznaczone.has(plik.id)), [posortowane, zaznaczone]);
 
   const nazwaWidoku = useMemo(() => {
     if (wybrany === WSZYSTKIE) return "Wszystkie pliki";
     if (wybrany === NIEUPORZADKOWANE) return "Nieuporządkowane";
     return katalogi?.find((pozycja) => pozycja.id === wybrany)?.nazwa ?? "Katalog";
   }, [wybrany, katalogi]);
+
+  const przeniesDo = (katalogi ?? []).map((katalog) => ({ value: katalog.id, label: katalog.nazwa }));
+
+  const menuPliku = (plik: PlikPrzestrzeni): MenuEntry[] => [
+    { id: "otworz", label: "Otwórz", onSelect: () => setPodglad(plik) },
+    { id: "nazwa", label: "Zmień nazwę", shortcut: ["F2"], onSelect: () => void zmienNazwePliku(plik) },
+    { id: "pobierz", label: "Pobierz", onSelect: () => window.location.assign(pobierzUrl(plik.id)) },
+    { id: "rozmowa", label: "Wyślij do rozmowy", onSelect: () => doRozmowy([plik]) },
+    { type: "separator" },
+    {
+      type: "group",
+      label: "Przenieś do",
+      items: [
+        { id: "bez", label: "Wyjmij z katalogu", disabled: plik.katalog_id === null, onSelect: () => void przenies([plik.id], null) },
+        ...(katalogi ?? []).map((katalog) => ({
+          id: `k-${katalog.id}`,
+          label: katalog.nazwa,
+          checked: plik.katalog_id === katalog.id,
+          onSelect: () => void przenies([plik.id], katalog.id),
+        })),
+      ],
+    },
+    { type: "separator" },
+    { id: "usun", label: "Usuń", shortcut: ["Delete"], destructive: true, onSelect: () => void usun([plik]) },
+  ];
 
   if (!katalogi) {
     // Bez katalogów nie ma czego narysować; przy błędzie (brak sieci) ekran nie może wisieć
@@ -194,17 +364,16 @@ export function PlikiPage() {
       <div className="flex h-full items-center justify-center">
         <EmptyState icon={<FolderIcon size={26} />} title="Nie udało się wczytać plików">
           <p>{blad}</p>
-          <button
-            type="button"
-            className={`${buttonClass.secondary} mt-4`}
+          <Button
+            variant="secondary"
+            className="mt-4"
             onClick={() => {
               setBlad("");
-              wczytajKatalogi();
-              wczytajPliki();
+              odswiez();
             }}
           >
             Spróbuj ponownie
-          </button>
+          </Button>
         </EmptyState>
       </div>
     ) : (
@@ -212,244 +381,239 @@ export function PlikiPage() {
     );
   }
 
+  const panelKatalogow = {
+    katalogi,
+    wybrany,
+    przestrzen,
+    naWybor: (id: string) => {
+      setWybrany(id);
+      setZaznaczone(new Set());
+    },
+    naNowy: (rodzajKatalogu: "katalog" | "projekt") => void nowyKatalog(rodzajKatalogu),
+    naZmianeNazwy: (katalog: Katalog) => void zmienNazweKatalogu(katalog),
+    naUsuniecie: (katalog: Katalog) => void usunKatalog(katalog),
+  };
+  const wszystkoZaznaczone = posortowane.length > 0 && wybraneObiekty.length === posortowane.length;
+
   return (
-    <div className="flex h-full min-h-0 bg-app">
-      {/* Tytuł strony na telefonie: widoczny `h1` modułu siedzi w panelu katalogów,
-          który poniżej `md` jest schowany. */}
-      <h1 className="sr-only md:hidden">Pliki</h1>
-      <nav className="hidden w-60 shrink-0 flex-col border-r border-line bg-side md:flex" aria-label="Katalogi">
-        <div className="px-3 pt-4 pb-2">
-          <h1 className="px-2 text-lg font-semibold">Pliki</h1>
-          <div className="mt-3 flex gap-2">
-            <button type="button" className={`${buttonClass.primary} flex-1`} onClick={() => void nowyKatalog("katalog")}>
-              <PlusIcon size={16} /> Katalog
-            </button>
-            <button type="button" className={buttonClass.secondary} onClick={() => void nowyKatalog("projekt")}>
-              Projekt
-            </button>
-          </div>
-        </div>
-        <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
-          {[
-            { id: WSZYSTKIE, nazwa: "Wszystkie pliki" },
-            { id: NIEUPORZADKOWANE, nazwa: "Nieuporządkowane" },
-          ].map((pozycja) => (
-            <button
-              key={pozycja.id}
-              type="button"
-              onClick={() => setWybrany(pozycja.id)}
-              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm ${
-                wybrany === pozycja.id ? "bg-hover font-medium" : "hover:bg-hover"
-              }`}
-            >
-              <FolderIcon size={18} className="text-muted" />
-              <span className="flex-1 truncate">{pozycja.nazwa}</span>
-            </button>
-          ))}
-          {katalogi.length > 0 && <p className="px-3 pt-4 pb-1 text-xs text-subtle uppercase">Twoje katalogi</p>}
-          {katalogi.map((katalog) => (
-            <div key={katalog.id} className="group flex items-center">
-              <button
-                type="button"
-                onClick={() => setWybrany(katalog.id)}
-                className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm ${
-                  wybrany === katalog.id ? "bg-hover font-medium" : "hover:bg-hover"
-                }`}
-              >
-                <FolderIcon size={18} className={katalog.rodzaj === "projekt" ? "text-accent" : "text-muted"} />
-                <span className="min-w-0 flex-1 truncate">{katalog.nazwa}</span>
-                <span className="shrink-0 text-xs text-subtle tabular-nums">{katalog.plikow}</span>
-              </button>
-              <button
-                type="button"
-                title={`Zmień nazwę katalogu „${katalog.nazwa}”`}
-                onClick={() => void zmienNazwe(katalog)}
-                // `opacity-0` nie wyjmuje przycisku z kolejności tabulacji: klawiatura
-                // zatrzymywała się na czymś, czego nie widać. Ustawienie ostrości
-                // odsłania go tak samo jak najechanie myszą.
-                className={`${buttonClass.ghost} opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
-              >
-                Zmień
-              </button>
-              <button
-                type="button"
-                title={`Usuń katalog „${katalog.nazwa}”`}
-                onClick={() => void usunKatalog(katalog)}
-                // `opacity-0` nie wyjmuje przycisku z kolejności tabulacji: klawiatura
-                // zatrzymywała się na czymś, czego nie widać. Ustawienie ostrości
-                // odsłania go tak samo jak najechanie myszą.
-                className={`${buttonClass.ghost} opacity-0 group-hover:opacity-100 focus-visible:opacity-100`}
-              >
-                Usuń
-              </button>
-            </div>
-          ))}
-        </div>
-        {przestrzen && <PasekPrzestrzeni przestrzen={przestrzen} />}
-      </nav>
+    <>
+      <div className="@container flex h-full min-h-0 bg-app pointer-coarse:[&_button:not([role=checkbox])]:min-h-11 pointer-coarse:[&_button:not([role=checkbox])]:min-w-11 pointer-coarse:[&_input:not([type=file])]:min-h-11">
+        <KatalogiBoczne {...panelKatalogow} />
 
-      <section className="flex min-w-0 flex-1 flex-col">
-        <header className="border-b border-line px-5 py-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <h2 className="font-heading text-lg font-semibold">{nazwaWidoku}</h2>
-            <span className="text-sm text-muted">{pliki?.length ?? 0}</span>
-            <div className="ml-auto flex gap-2">
-              <input
-                ref={wysylka}
-                type="file"
-                multiple
-                className="hidden"
-                aria-label="Dodaj pliki"
-                onChange={(zdarzenie) => void dodajPliki(zdarzenie.target.value ? zdarzenie.target.files : null)}
-              />
-              <button type="button" className={buttonClass.primary} onClick={() => wysylka.current?.click()}>
-                <PlusIcon size={16} /> Dodaj pliki
-              </button>
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <label className="relative min-w-52 flex-1">
-              <span className="sr-only">Szukaj w plikach</span>
-              <SearchIcon size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-              <input
-                className={`${inputClass} pl-9`}
-                placeholder="Szukaj po nazwie…"
-                value={szukane}
-                onChange={(zdarzenie) => setSzukane(zdarzenie.target.value)}
-              />
-            </label>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Rodzaj plików">
-              {RODZAJE.map((pozycja) => (
-                <button
-                  key={pozycja.id || "wszystko"}
-                  type="button"
-                  aria-pressed={rodzaj === pozycja.id}
-                  onClick={() => setRodzaj(pozycja.id)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                    rodzaj === pozycja.id ? "bg-accent-fill text-on-accent" : "border border-line text-muted hover:bg-hover"
-                  }`}
-                >
-                  {pozycja.etykieta}
-                </button>
-              ))}
-            </div>
-          </div>
-          {zaznaczone.size > 0 && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2">
-              <span className="text-sm">Zaznaczono {zaznaczone.size}</span>
-              <select
-                className={`${inputClass} w-auto`}
-                aria-label="Przenieś do katalogu"
-                value=""
-                onChange={(zdarzenie) => void przenies(zdarzenie.target.value || null)}
-              >
-                <option value="">Przenieś do…</option>
-                <option value="">Wyjmij z katalogu</option>
-                {katalogi.map((katalog) => (
-                  <option key={katalog.id} value={katalog.id}>
-                    {katalog.nazwa}
-                  </option>
-                ))}
-              </select>
-              <button type="button" className={buttonClass.danger} onClick={() => void usunZaznaczone()}>
-                Usuń
-              </button>
-              <button type="button" className={buttonClass.ghost} onClick={() => setZaznaczone(new Set())}>
-                Odznacz
-              </button>
-            </div>
-          )}
-        </header>
-
-        {blad && (
-          <div className="px-5 pt-4">
-            <ErrorBanner message={blad} onClose={() => setBlad("")} />
-          </div>
-        )}
-
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">
-          {bladListy ? (
-            <EmptyState icon={<FolderIcon size={26} />} title="Nie udało się wczytać plików">
-              <p>Twoje pliki są bezpieczne. Sprawdź połączenie i spróbuj ponownie.</p>
-              <button type="button" className={`${buttonClass.secondary} mt-4`} onClick={wczytajPliki}>
-                Spróbuj ponownie
-              </button>
-            </EmptyState>
-          ) : pliki === null ? (
-            <Loading />
-          ) : pliki.length === 0 ? (
-            <EmptyState icon={<FolderIcon size={26} />} title="Tu jeszcze nic nie ma">
-              <p>
-                {szukane
-                  ? `Nic nie pasuje do „${szukane}”.`
-                  : "Dodaj pliki albo poproś Nexusa o wykonanie zadania — wyniki trafią tutaj."}
-              </p>
-            </EmptyState>
-          ) : (
-            /* Lista dociera po odpowiedzi serwera, więc kaskada nie zderza się z przejściem
-               widoku — ono skończyło się wcześniej (motion, rozdz. 5 i 13). */
-            <Stagger as="ul" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {pliki.map((plik) => (
-                <li
-                  key={plik.id}
-                  className={`rounded-xl border p-4 transition-colors ${
-                    zaznaczone.has(plik.id) ? "border-accent bg-accent-soft" : "border-line bg-raised hover:border-line-strong"
-                  }`}
-                >
-                  <label className="flex items-start gap-3">
-                    <input
-                      type="checkbox"
-                      className="mt-1"
-                      checked={zaznaczone.has(plik.id)}
-                      aria-label={`Zaznacz ${plik.tytul || plik.name}`}
-                      onChange={(zdarzenie) =>
-                        setZaznaczone((poprzednie) => {
-                          const nowe = new Set(poprzednie);
-                          if (zdarzenie.target.checked) nowe.add(plik.id);
-                          else nowe.delete(plik.id);
-                          return nowe;
-                        })
-                      }
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium" title={plik.name}>
-                        {plik.tytul || plik.name}
-                      </span>
-                      {plik.tytul && <span className="block truncate text-xs text-subtle">{plik.name}</span>}
-                      <span className="mt-1 block text-xs text-muted">
-                        {formatSize(plik.size)} · {data(plik.created_at)}
-                      </span>
-                    </span>
-                  </label>
-                  <div className="mt-3 flex gap-2">
-                    <a className={buttonClass.ghost} href={`/api/files/${plik.id}/download`} download>
-                      Pobierz
-                    </a>
-                    <button
-                      type="button"
-                      className={buttonClass.ghost}
-                      onClick={async () => {
-                        const tytul = window.prompt("Własna nazwa pliku", plik.tytul || plik.name);
-                        if (tytul === null) return;
-                        try {
-                          await plikiApi.zmienTytul(plik.id, tytul);
-                          wczytajPliki();
-                        } catch (awaria) {
-                          setBlad(describe(awaria));
-                        }
-                      }}
+        <section
+          className={`relative flex min-w-0 flex-1 flex-col ${nadOknem ? "outline-2 -outline-offset-2 outline-accent" : ""}`}
+          aria-label="Zawartość"
+          onDragOver={(zdarzenie) => {
+            if (!nadmiar(zdarzenie)) return;
+            zdarzenie.preventDefault();
+            setNadOknem(true);
+          }}
+          onDragLeave={(zdarzenie) => {
+            if (!zdarzenie.currentTarget.contains(zdarzenie.relatedTarget as Node | null)) setNadOknem(false);
+          }}
+          onDrop={(zdarzenie) => {
+            if (!nadmiar(zdarzenie)) return;
+            zdarzenie.preventDefault();
+            setNadOknem(false);
+            void dodajPliki(zdarzenie.dataTransfer.files);
+          }}
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <KatalogiPrzelacznik {...panelKatalogow} />
+            <header className="border-b border-line px-4 py-3 @xl:px-5 @xl:py-4">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <h2 className="min-w-0 font-heading text-lg font-semibold break-words" title={nazwaWidoku}>
+                  {nazwaWidoku}
+                </h2>
+                <span className="text-sm text-muted">{pliki?.length ?? 0}</span>
+                <div className="ml-auto">
+                  <input
+                    ref={wysylka}
+                    type="file"
+                    multiple
+                    className="hidden"
+                    aria-label="Dodaj pliki"
+                    tabIndex={-1}
+                    onChange={(zdarzenie) => {
+                      void dodajPliki(zdarzenie.target.files);
+                      zdarzenie.target.value = "";
+                    }}
+                  />
+                  <Button
+                    variant="primary"
+                    iconStart={<PlusIcon size={16} />}
+                    loading={zajety}
+                    loadingLabel="Wysyłanie"
+                    onClick={() => wysylka.current?.click()}
+                  >
+                    Dodaj pliki
+                  </Button>
+                </div>
+              </div>
+              <div className="mt-3">
+                <Input
+                  label="Szukaj w plikach"
+                  hideLabel
+                  type="search"
+                  iconStart={<SearchIcon />}
+                  placeholder="Szukaj po nazwie…"
+                  value={szukane}
+                  onChange={setSzukane}
+                  clearable
+                />
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Rodzaj plików">
+                  {RODZAJE.map((pozycja) => (
+                    <Button
+                      key={pozycja.id || "wszystko"}
+                      size="sm"
+                      variant={rodzaj === pozycja.id ? "primary" : "secondary"}
+                      aria-pressed={rodzaj === pozycja.id}
+                      onClick={() => setRodzaj(pozycja.id)}
                     >
-                      Nazwij
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </Stagger>
-          )}
-        </div>
-      </section>
+                      {pozycja.etykieta}
+                    </Button>
+                  ))}
+                </div>
+                <div className="ml-auto flex items-end gap-1.5">
+                  <Select<KluczSortowania>
+                    label="Sortuj według"
+                    hideLabel
+                    size="sm"
+                    className="w-32"
+                    value={sortowanie.klucz}
+                    options={KLUCZE_SORTOWANIA.map((klucz) => ({ value: klucz.id, label: klucz.etykieta }))}
+                    onChange={(klucz) => zmienSortowanie({ ...sortowanie, klucz })}
+                  />
+                  <IconButton
+                    icon={sortowanie.malejaco ? <ArrowDownIcon /> : <ArrowUpIcon />}
+                    label={sortowanie.malejaco ? "Kolejność malejąca" : "Kolejność rosnąca"}
+                    size="sm"
+                    onClick={() => zmienSortowanie({ ...sortowanie, malejaco: !sortowanie.malejaco })}
+                  />
+                  <IconButton
+                    icon={<IkonaListy />}
+                    label="Widok listy"
+                    size="sm"
+                    pressed={widok === "lista"}
+                    onClick={() => zmienWidok("lista")}
+                  />
+                  <IconButton
+                    icon={<IkonaSiatki />}
+                    label="Widok siatki"
+                    size="sm"
+                    pressed={widok === "siatka"}
+                    onClick={() => zmienWidok("siatka")}
+                  />
+                </div>
+              </div>
+            </header>
+            {posortowane.length > 0 && (
+              <div className="sticky top-0 z-10 border-b border-line bg-app px-4 py-2 @xl:px-5">
+                <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2">
+                  <Checkbox
+                    checked={wszystkoZaznaczone ? true : wybraneObiekty.length > 0 ? "mixed" : false}
+                    label={wybraneObiekty.length > 0 ? `Zaznaczono ${wybraneObiekty.length}` : "Zaznacz wszystko"}
+                    onChange={(zaznacz) => setZaznaczone(zaznacz ? new Set(posortowane.map((plik) => plik.id)) : new Set())}
+                  />
+                  {wybraneObiekty.length > 0 && (
+                    <>
+                      <Button
+                        size="sm"
+                        loading={zajety}
+                        loadingLabel="Pakowanie"
+                        onClick={() => void pobierzArchiwum(wybraneObiekty.map((plik) => plik.id))}
+                      >
+                        Pobierz ZIP
+                      </Button>
+                      <Select<string>
+                        label="Przenieś do katalogu"
+                        hideLabel
+                        size="sm"
+                        className="w-44"
+                        placeholder="Przenieś do…"
+                        value={null}
+                        options={[{ value: BEZ_KATALOGU, label: "Wyjmij z katalogu" }, ...przeniesDo]}
+                        onChange={(cel) =>
+                          void przenies(
+                            wybraneObiekty.map((plik) => plik.id),
+                            cel === BEZ_KATALOGU ? null : cel,
+                          )
+                        }
+                      />
+                      <Button size="sm" onClick={() => doRozmowy(wybraneObiekty)}>
+                        Wyślij do rozmowy
+                      </Button>
+                      <Button size="sm" variant="destructive" onClick={() => void usun(wybraneObiekty)}>
+                        Usuń
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => setZaznaczone(new Set())}>
+                        Odznacz
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {blad && (
+              <div className="px-4 pt-4 @xl:px-5">
+                <ErrorBanner message={blad} onClose={() => setBlad("")} />
+              </div>
+            )}
+
+            <div className="p-4 @xl:p-5">
+              {bladListy ? (
+                <EmptyState icon={<FolderIcon size={26} />} title="Nie udało się wczytać plików">
+                  <p>Twoje pliki są bezpieczne. Sprawdź połączenie i spróbuj ponownie.</p>
+                  <Button variant="secondary" className="mt-4" onClick={wczytajPliki}>
+                    Spróbuj ponownie
+                  </Button>
+                </EmptyState>
+              ) : pliki === null ? (
+                <Loading />
+              ) : pliki.length === 0 ? (
+                <EmptyState icon={<FolderIcon size={26} />} title="Tu jeszcze nic nie ma">
+                  <p>
+                    {szukane
+                      ? `Nic nie pasuje do „${szukane}”.`
+                      : "Dodaj pliki albo poproś Nexusa o wykonanie zadania – wyniki trafią tutaj."}
+                  </p>
+                </EmptyState>
+              ) : (
+                <WidokPlikow
+                  pliki={posortowane}
+                  widok={widok}
+                  zaznaczone={zaznaczone}
+                  wersje={wersje}
+                  wyrozniony={wyrozniony}
+                  menu={menuPliku}
+                  naZaznaczenie={setZaznaczone}
+                  naOtworz={setPodglad}
+                  naZmianeNazwy={(plik) => void zmienNazwePliku(plik)}
+                  naUsuniecie={(doUsuniecia) => void usun(doUsuniecia)}
+                />
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+      {podglad && (
+        <PodgladOkno
+          plik={podglad}
+          wersja={wersje[podglad.id]}
+          naZamknij={zamknijPodglad}
+          naZapisObrazu={(id, sha256) => setWersje((poprzednie) => ({ ...poprzednie, [id]: sha256 }))}
+          naNowyPlik={(nazwa) => {
+            odswiez();
+            powiadom(`Poprawiony obraz zapisano jako nowy plik: ${nazwa}.`);
+          }}
+        />
+      )}
       {oknoPotwierdzenia}
+      {oknoPytania}
       {powiadomienie}
-    </div>
+    </>
   );
 }

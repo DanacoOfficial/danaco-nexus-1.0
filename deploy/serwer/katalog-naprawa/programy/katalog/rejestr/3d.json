@@ -1,0 +1,496 @@
+{
+  "dzial": "3d",
+  "narzedzia": [
+    {
+      "polecenie": "blender",
+      "sciezka": "/danaco/programy/3d/blender/program/blender",
+      "dzial": "3d",
+      "do_czego": "Blender 5.2.1 LTS bez okna (-b): sceny, materiały, animacje i render Cycles na CPU albo EEVEE (OpenGL przez llvmpipe) z pliku .blend lub skryptu Pythona (-P), eksport glTF/GLB, STL, OBJ. Czysty Blender — dodatki do renderu produktów ma blender-produkt, moduł bpy python-bpy.",
+      "kiedy_uzywac": [
+        "render blender z pliku .blend do PNG albo animacji",
+        "scena 3D budowana skryptem Pythona (blender -b -P)",
+        "eksport modelu 3D do glTF, GLB albo STL",
+        "animacja 3D klatka po klatce do wideo"
+      ],
+      "wywolanie": "blender -b scena.blend -E CYCLES -o //render/klatka_#### -F PNG -f 1 -- --cycles-device CPU",
+      "proba": "blender --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "blender"
+    },
+    {
+      "polecenie": "blender-launcher",
+      "sciezka": "/danaco/programy/3d/blender/program/blender-launcher",
+      "dzial": "3d",
+      "do_czego": "Skrypt startowy z paczki Blendera 5.2.1: dopisuje własny katalog lib do LD_LIBRARY_PATH, ładuje systemową bibliotekę TBB, jeśli jest nowsza, i uruchamia blender z tymi samymi opcjami. Na serwerze działa tak samo jak blender.",
+      "kiedy_uzywac": [
+        "uruchomienie Blendera jak ze skrótu w menu (launcher)",
+        "konflikt biblioteki TBB przy starcie Blendera"
+      ],
+      "wywolanie": "blender-launcher -b scena.blend -f 1",
+      "proba": "blender-launcher --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "blender",
+      "kiedy_NIE_uzywac": "Zwykła praca i render — polecenie blender (to samo, bez dodatkowej warstwy skryptu)."
+    },
+    {
+      "polecenie": "blender-produkt",
+      "sciezka": "/danaco/programy/bin/blender-produkt",
+      "dzial": "3d",
+      "do_czego": "Blender z 17 dodatkami do renderu produktow: rigi swiatla studyjnego, plaskorzezba i tloczenie, naklejki, kamera obrotowa, formaty papieru.",
+      "kiedy_uzywac": [
+        "scena produktu z rigiem swiatla bez okna",
+        "tloczenie znaku (bas relief), obrotowa prezentacja"
+      ],
+      "wywolanie": "blender-produkt -b --addons bl_ext.system.light_it_up --python scena.py",
+      "proba": "blender-produkt --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "blender-produkt",
+      "wersja": "Blender 5.2 + 17 dodatkow"
+    },
+    {
+      "polecenie": "blender-system-info.sh",
+      "sciezka": "/danaco/programy/3d/blender/program/blender-system-info.sh",
+      "dzial": "3d",
+      "do_czego": "Pomocnik z paczki Blendera 5.2.1: zbiera wersję Blendera, systemu i Pythona, buduje adres formularza zgłoszenia błędu na blender.org i próbuje otworzyć go w przeglądarce; na serwerze bez przeglądarki nic się nie otwiera. Nie renderuje i nie tworzy grafiki.",
+      "kiedy_uzywac": [
+        "zgłoszenie błędu Blendera do twórców",
+        "wersja Blendera i systemu do raportu błędu"
+      ],
+      "wywolanie": "blender-system-info.sh",
+      "proba": "test -x /danaco/programy/3d/blender/program/5.2/python/bin/python3.13 && test -f /danaco/programy/3d/blender/program/5.2/scripts/modules/_bpy_internal/system_info/url_prefill_startup.py",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "blender",
+      "kiedy_NIE_uzywac": "Sama wersja Blendera — blender --version; praca z modelem 3D — blender."
+    },
+    {
+      "polecenie": "blender-thumbnailer",
+      "sciezka": "/danaco/programy/3d/blender/program/blender-thumbnailer",
+      "dzial": "3d",
+      "do_czego": "Wyciąga z pliku .blend zapisaną w nim miniaturę podglądu (ok. 128 px) do PNG — bez uruchamiania Blendera i bez renderu, w ułamku sekundy; pomocnik menedżerów plików z paczki Blendera 5.2.1. Plik bez zapisanej miniatury jej nie da.",
+      "kiedy_uzywac": [
+        "miniatura pliku .blend do katalogu albo galerii",
+        "szybki podgląd zawartości pliku .blend bez renderu"
+      ],
+      "wywolanie": "blender-thumbnailer scena.blend miniatura.png",
+      "proba": "blender-thumbnailer /danaco/programy/zasoby/3d/ambientcg/Granite006B/Granite006B_1K-JPG.blend \"${TMPDIR:-/tmp}/blend-miniatura.png\" >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "blender",
+      "kiedy_NIE_uzywac": "Kadr w wybranej rozdzielczości — blender -b plik.blend -f 1; podgląd modeli glTF/STL/OBJ — f3d."
+    },
+    {
+      "polecenie": "blenderproc",
+      "sciezka": "/danaco/programy/bin/blenderproc",
+      "dzial": "3d",
+      "do_czego": "BlenderProc 2.8: sceny i rendery Blendera ze skryptu Pythona bez okna (Cycles CPU, własny Blender 4.2.1) — mockupy i sceny produktowe.",
+      "kiedy_uzywac": [
+        "własna scena produktowa lub mockup",
+        "seria renderów z różnymi grafikami"
+      ],
+      "wywolanie": "blenderproc run scena.py -- argumenty",
+      "proba": "blenderproc --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "blenderproc",
+      "wersja": "2.8.0"
+    },
+    {
+      "polecenie": "colmap",
+      "sciezka": "/danaco/programy/bin/colmap",
+      "dzial": "3d",
+      "do_czego": "COLMAP 3.12.6 bez CUDA: fotogrametria Structure-from-Motion na CPU — położenia kamer i rzadka chmura punktów 3D z serii zdjęć (automatic_reconstructor z --dense 0 albo krok po kroku). Gęstą chmurę, siatkę i teksturę liczy dalej OpenMVS (InterfaceCOLMAP, DensifyPointCloud).",
+      "kiedy_uzywac": [
+        "model 3d ze zdjęć — pierwszy etap (położenia kamer)",
+        "fotogrametria obiektu albo wnętrza z serii zdjęć",
+        "czy seria zdjęć nadaje się do fotogrametrii",
+        "zdjęcia bez dystorsji pod OpenMVS (image_undistorter)"
+      ],
+      "wywolanie": "colmap automatic_reconstructor --workspace_path praca --image_path zdjecia --use_gpu 0 --dense 0 --quality medium",
+      "proba": "colmap help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "colmap",
+      "kiedy_NIE_uzywac": "Gęsta rekonstrukcja w samym COLMAP (wymaga CUDA) — tu tylko --dense 0, dalej OpenMVS."
+    },
+    {
+      "polecenie": "deepbump",
+      "sciezka": "/danaco/programy/bin/deepbump",
+      "dzial": "3d",
+      "do_czego": "DeepBump: mapa normalnych z obrazu (ONNX, CPU), dalej wysokość i krzywizna — tłoczenie i folia z maski logo, faktura papieru, materiały PBR.",
+      "kiedy_uzywac": [
+        "tłoczenie logo w mockupie",
+        "mapa normalnych z tekstury"
+      ],
+      "wywolanie": "deepbump maska-rgb.png normal.png color_to_normals",
+      "proba": "deepbump --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-koloru-i-tekstur",
+      "kiedy_NIE_uzywac": "Wejście musi być RGB (szary PNG daje błąd); na płaskich polach widać ślad kafli 256 px.",
+      "wersja": "fad19ba"
+    },
+    {
+      "polecenie": "DensifyPointCloud",
+      "sciezka": "/danaco/programy/bin/DensifyPointCloud",
+      "dzial": "3d",
+      "do_czego": "OpenMVS 2.4 na CPU, etap 2 potoku fotogrametrii: z projektu .mvs (import z COLMAP) liczy gęstą chmurę punktów. Cały potok: colmap image_undistorter → InterfaceCOLMAP → DensifyPointCloud → ReconstructMesh → RefineMesh → TextureMesh (model OBJ/GLB z teksturą).",
+      "kiedy_uzywac": [
+        "model 3d ze zdjęć z teksturą (fotogrametria)",
+        "gęsta chmura punktów z wyniku COLMAP",
+        "skan 3D produktu albo wnętrza z serii zdjęć"
+      ],
+      "wywolanie": "InterfaceCOLMAP -i praca/undist -o scena.mvs && DensifyPointCloud scena.mvs && ReconstructMesh scena_dense.mvs && RefineMesh scena_dense.mvs -m scena_dense_mesh.ply -o scena_ref.mvs && TextureMesh scena_dense.mvs -m scena_ref.ply --export-type obj -o model.mvs",
+      "proba": "DensifyPointCloud -w \"${TMPDIR:-/tmp}\" --help 2>&1 | grep -q 'OpenMVS x64 v2.4'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "openmvs"
+    },
+    {
+      "polecenie": "f3d",
+      "sciezka": "/danaco/programy/bin/f3d",
+      "dzial": "3d",
+      "do_czego": "F3D 3.2 (VTK): szybki render modelu 3D do PNG bez okna (--output, backend EGL) — glTF/GLB, STL, OBJ, PLY, FBX, 3MF, STEP/IGES, 3DS, splaty 3D; HDRI, kąt kamery, przezroczyste tło. Do podglądów i miniatur, nie do fotorealizmu (to blender).",
+      "kiedy_uzywac": [
+        "miniatura modelu 3d do PNG",
+        "podgląd pliku STL, OBJ, GLB albo STEP bez Blendera",
+        "render modelu 3D z przezroczystym tłem",
+        "kontrola siatki modelu przed publikacją"
+      ],
+      "wywolanie": "f3d --output=miniatura.png --resolution=1200,800 --no-background --camera-azimuth-angle=30 model.glb",
+      "proba": "f3d --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "f3d"
+    },
+    {
+      "polecenie": "freecad",
+      "sciezka": "/danaco/programy/bin/freecad",
+      "dzial": "3d",
+      "do_czego": "FreeCAD 1.1.3 z oknem (AppImage, Qt): parametryczny CAD, szkice, złożenia, rysunki techniczne; wymaga ekranu :99 i odczytu /etc/danaco/ekran.xauth. Bez okna — freecadcmd. Nakładka uruchamia też dołączone gmsh, ccx (CalculiX) i python: freecad gmsh --version.",
+      "kiedy_uzywac": [
+        "praca w oknie FreeCAD na ekranie :99",
+        "otwarcie projektu .FCStd w interfejsie graficznym",
+        "siatka MES gmsh albo solver CalculiX z paczki FreeCAD"
+      ],
+      "wywolanie": "freecad projekt.FCStd",
+      "proba": "timeout 30 xvfb-run -a freecad freecadcmd --version 2>&1 | grep -q '^FreeCAD'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "freecad",
+      "kiedy_NIE_uzywac": "Praca agenta i skrypty — freecadcmd; freecad --version w trybie okna pokazuje okno dialogowe i czeka na kliknięcie."
+    },
+    {
+      "polecenie": "freecadcmd",
+      "sciezka": "/danaco/programy/bin/freecadcmd",
+      "dzial": "3d",
+      "do_czego": "FreeCAD 1.1.3 bez okna: skrypty Pythona z modułami Part, PartDesign, Mesh — bryły parametryczne, pomiary (objętość, masa, pole), import i eksport STEP, IGES, STL, DXF; -c wykonuje kod, plik .py uruchamia skrypt. CAD w zwykłym Pythonie — python-3d (CadQuery).",
+      "kiedy_uzywac": [
+        "model produktu z wymiarami do STEP albo STL",
+        "objętość albo pole powierzchni bryły z pliku STEP",
+        "konwersja STEP do STL w skrypcie",
+        "cad bez okna skryptem Pythona"
+      ],
+      "wywolanie": "freecadcmd -c \"import Part; Part.makeBox(80,50,20).exportStep('pudelko.step')\"",
+      "proba": "freecadcmd --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "freecad"
+    },
+    {
+      "polecenie": "gltf-transform",
+      "sciezka": "/danaco/programy/kod/node/bin/gltf-transform",
+      "dzial": "3d",
+      "do_czego": "glTF Transform 4.5 (Node): inspekcja, walidacja i optymalizacja modeli glTF/GLB — kompresja geometrii Draco lub Meshopt, tekstury WebP/AVIF, zmniejszanie tekstur, upraszczanie siatki, deduplikacja, łączenie modeli. Bez toktx, więc tekstury KTX2 robi gltfpack.",
+      "kiedy_uzywac": [
+        "model 3d na stronę — mniejszy plik GLB",
+        "kompresja draco albo meshopt modelu glTF",
+        "tekstury modelu glTF do WebP",
+        "co zawiera model GLB (inspect)"
+      ],
+      "wywolanie": "gltf-transform optimize model.glb model-web.glb --compress draco --texture-compress webp --texture-size 2048",
+      "proba": "gltf-transform --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "gltf-transform"
+    },
+    {
+      "polecenie": "gltf-waliduj",
+      "sciezka": "/danaco/programy/bin/gltf-waliduj",
+      "dzial": "3d",
+      "do_czego": "Walidacja modeli glTF 2.0 i GLB wedlug specyfikacji Khronos: bledy, ostrzezenia, trojkaty, materialy, rozszerzenia; kod 1 przy bledach.",
+      "kiedy_uzywac": [
+        "model 3D od klienta przed wstawieniem na strone",
+        "kontrola po gltf-transform lub gltfpack",
+        "statystyki modelu glTF"
+      ],
+      "wywolanie": "gltf-waliduj model.glb --json raport.json",
+      "proba": "gltf-waliduj --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "generatory-grafiki-web-marketingowej",
+      "wersja": "2.0.0-dev.3.10"
+    },
+    {
+      "polecenie": "gltfpack",
+      "sciezka": "/danaco/programy/bin/gltfpack",
+      "dzial": "3d",
+      "do_czego": "gltfpack 1.2 (meshoptimizer, natywny): kompresja modeli glTF/GLB i OBJ na strony WWW — geometria meshopt z kwantyzacją, tekstury KTX2 (BasisU) albo WebP, upraszczanie siatki (-si). Jedyna droga do tekstur KTX2 na serwerze.",
+      "kiedy_uzywac": [
+        "model 3d produktu na stronę — najmniejszy GLB",
+        "tekstury modelu do KTX2 (BasisU)",
+        "uproszczenie siatki modelu glTF",
+        "konwersja OBJ do GLB"
+      ],
+      "wywolanie": "gltfpack -i model.glb -o model-web.glb -cc -tc -si 0.5",
+      "proba": "gltfpack -h 2>&1 | grep -q Usage",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "gltfpack"
+    },
+    {
+      "polecenie": "godot",
+      "sciezka": "/danaco/programy/bin/godot",
+      "dzial": "3d",
+      "do_czego": "Godot 4.7.2 w trybie --headless (bez okna i renderu): uruchamia logikę gier i narzędzia w GDScript (--script, --path projektu), testy i import zasobów. Nie eksportuje gier (brak szablonów eksportu) i nie robi zrzutów ekranu na tym serwerze.",
+      "kiedy_uzywac": [
+        "test logiki gry w GDScript bez okna",
+        "skrypt narzędziowy GDScript (godot --script)",
+        "sprawdzenie, czy projekt Godot się uruchamia"
+      ],
+      "wywolanie": "godot --headless --path projekt --quit-after 600",
+      "proba": "godot --headless --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "godot",
+      "kiedy_NIE_uzywac": "Eksport gry do pliku wykonywalnego albo web oraz nagranie obrazu z gry — nie na tym serwerze."
+    },
+    {
+      "polecenie": "InterfaceCOLMAP",
+      "sciezka": "/danaco/programy/bin/InterfaceCOLMAP",
+      "dzial": "3d",
+      "do_czego": "OpenMVS 2.4, etap 1 fotogrametrii: importuje wynik COLMAP po image_undistorter (katalog z sparse/, images/, stereo/; tylko kamery PINHOLE) do projektu OpenMVS .mvs; umie też eksport .mvs z powrotem do formatu COLMAP.",
+      "kiedy_uzywac": [
+        "wynik COLMAP do OpenMVS (plik .mvs)",
+        "model 3d ze zdjęć — przejście z COLMAP do OpenMVS"
+      ],
+      "wywolanie": "InterfaceCOLMAP -i praca/undist -o scena.mvs",
+      "proba": "InterfaceCOLMAP -w \"${TMPDIR:-/tmp}\" --help 2>&1 | grep -q 'OpenMVS x64 v2.4'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Surowy wynik colmap mapper bez image_undistorter — import się nie uda."
+    },
+    {
+      "polecenie": "logo3d",
+      "sciezka": "/danaco/programy/bin/logo3d",
+      "dzial": "3d",
+      "do_czego": "Logo 3D z SVG albo napisu w scenie studyjnej: cyklorama, blenda, softboxy tylko na logo, odbicie w podlodze, DOF; albo PNG z przezroczystym tlem. Blender Cycles.",
+      "kiedy_uzywac": [
+        "logo z glebia i efektem 3D: zloto, chrom, miedz, szklo, neon",
+        "grafika produktowa CI: render logo w ciemnym lub jasnym studiu",
+        "przestrzenna wersja logotypu na mockup, baner, strone (PNG RGBA)",
+        "eksport logo 3D do .blend lub .glb (three.js, model-viewer)"
+      ],
+      "wywolanie": "logo3d --tekst MARKA --font kroj.otf --scena studio --material zloto -o logo.png  (podglad: --probki 48 --rozdzielczosc 960x540)",
+      "proba": "logo3d --tekst ABC -o $TMPDIR/logo3d-proba.png --probki 8 --rozdzielczosc 320x180 >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "logo3d",
+      "kiedy_NIE_uzywac": "Plaskie logo wektorowe (inkscape, resvg), sceny produktowe z wieloma obiektami (blender-produkt), render przegladarkowy na zywo (three.js).",
+      "wejscie": "SVG ze sciezkami wypelnionymi albo --tekst z opcjonalnym --font",
+      "wyjscie": "PNG RGB 1920x1080 (sceny studio) albo RGBA (przezroczysta); opcjonalnie .blend, .glb",
+      "wersja": "2.0 (sceny studyjne; Blender 5.2.1 LTS)",
+      "zaleznosci": [
+        "/danaco/programy/3d/blender/program/blender"
+      ]
+    },
+    {
+      "polecenie": "mockup",
+      "sciezka": "/danaco/programy/bin/mockup",
+      "dzial": "3d",
+      "do_czego": "Biblioteka scen mockupów BlenderProc (zasoby/sceny-mockupow): grafika klienta na nośniku z folią i tłoczeniem, blat PBR, render PNG; na razie scena wizytówki.",
+      "kiedy_uzywac": [
+        "wizytówka klienta z folią i tłoczeniem",
+        "plansza prezentacji identyfikacji"
+      ],
+      "wywolanie": "mockup wizytowka --front front.png --folia maska.png --normal normal.png -o wynik.png",
+      "proba": "mockup >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "blenderproc",
+      "zaleznosci": [
+        "blenderproc",
+        "deepbump"
+      ]
+    },
+    {
+      "polecenie": "model-viewer-kadr",
+      "sciezka": "/danaco/programy/bin/model-viewer-kadr",
+      "dzial": "3d",
+      "do_czego": "Kadr produktu 3D z GLB/glTF przez model-viewer w Chrome bez okna: tlo przezroczyste lub kolor, cien, orbita, efekty bloom i SSAO.",
+      "kiedy_uzywac": [
+        "miniatura produktu 3D do sklepu",
+        "kadr modelu do moodboardu lub oferty",
+        "podglad modelu przed publikacja na stronie"
+      ],
+      "wywolanie": "model-viewer-kadr but.glb -o but.png --tlo '#12112a' --efekty bloom,ssao,smaa",
+      "proba": "model-viewer-kadr --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "generatory-grafiki-web-marketingowej",
+      "kiedy_NIE_uzywac": "Render fotorealistyczny z oswietleniem studyjnym i szklem - blender (Cycles).",
+      "wersja": "4.3.1",
+      "zaleznosci": [
+        "chrome"
+      ]
+    },
+    {
+      "polecenie": "openscad",
+      "sciezka": "/danaco/programy/bin/openscad",
+      "dzial": "3d",
+      "do_czego": "OpenSCAD 2026.09.23: modele 3D z kodu (parametryczny CAD tekstowy, zmienne przez -D) bez okna — eksport STL, 3MF, OFF do druku 3D, DXF, SVG, PDF profili 2D (cięcie laserowe) i PNG podglądu.",
+      "kiedy_uzywac": [
+        "model produktu z wymiarów do STL albo 3MF",
+        "parametryczny model 3d z kodu",
+        "profil 2D do cięcia laserowego (DXF, SVG)",
+        "podgląd modelu scad do PNG"
+      ],
+      "wywolanie": "openscad -D 'szerokosc=80' -o pudelko.stl --export-format binstl pudelko.scad",
+      "proba": "openscad --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "openscad"
+    },
+    {
+      "polecenie": "pbrt",
+      "sciezka": "/danaco/programy/bin/pbrt",
+      "dzial": "3d",
+      "do_czego": "Referencyjny renderer fizyczny pbrt-v4 na CPU: spektralne swiatlo, szklo z kaustykami, metale z danymi widmowymi, materialy warstwowe.",
+      "kiedy_uzywac": [
+        "fotorealistyczne ujecie szkla lub bizuterii",
+        "kaustyki i metal wymagajace wiernosci",
+        "wzorcowe porownanie z Cycles"
+      ],
+      "wywolanie": "pbrt --nthreads 16 --spp 256 scena.pbrt",
+      "proba": "pbrt --help 2>&1 | grep -q usage",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "pbrt",
+      "kiedy_NIE_uzywac": "Typowy render produktu - blender (Cycles) albo python-bpy.",
+      "wersja": "b4ce968"
+    },
+    {
+      "polecenie": "pbrt-imgtool",
+      "sciezka": "/danaco/programy/bin/pbrt-imgtool",
+      "dzial": "3d",
+      "do_czego": "imgtool z pbrt-v4: obróbka obrazów HDR z renderu — EXR na PNG z tonem ACES (convert --aces-filmic), usuwanie jasnych pikseli (--despike), różnica z wzorcem (diff), średnia serii, info, mapa nieba (makesky); bez odszumiania AI.",
+      "kiedy_uzywac": [
+        "render pbrt EXR do PNG z tonem ACES",
+        "usuń jasne piksele (fireflies) z renderu",
+        "porównanie renderu z wzorcem (diff)"
+      ],
+      "wywolanie": "pbrt-imgtool convert --aces-filmic --despike 8 --outfile ujecie.png ujecie.exr",
+      "proba": "pbrt-imgtool help convert >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "python-3d",
+      "sciezka": "/danaco/programy/bin/python-3d",
+      "dzial": "3d",
+      "do_czego": "Python 3.12 do 3D z kodu na CPU: CadQuery 2.8 i build123d 0.12 (CAD parametryczny, STEP/STL), trimesh, Open3D, PyMeshLab (siatki, chmury punktów), xatlas (UV); TripoSR — model 3D z jednego zdjęcia (/danaco/programy/3d/triposr/program/run.py).",
+      "kiedy_uzywac": [
+        "cad z kodu w Pythonie (cadquery, build123d)",
+        "model 3d ze zdjęcia (TripoSR)",
+        "naprawa, uproszczenie albo konwersja siatki 3D",
+        "chmura punktów w Open3D"
+      ],
+      "wywolanie": "python-3d -c \"import cadquery as cq; cq.exporters.export(cq.Workplane().box(80,50,20).faces('>Z').hole(10), 'pudelko.step')\"",
+      "proba": "python-3d -c 'import trimesh, cadquery, build123d, open3d' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-3d",
+      "kiedy_NIE_uzywac": "TripoSR: tło usuń wcześniej (rembg), uruchamiaj run.py --no-remove-bg --pretrained-model-name-or-path /danaco/programy/modele/3d/triposr i załóż wcześniej katalog <wyjście>/0."
+    },
+    {
+      "polecenie": "python-bpy",
+      "sciezka": "/danaco/programy/bin/python-bpy",
+      "dzial": "3d",
+      "do_czego": "Python 3.13 z bpy (Blender 5.2 jako modul) i MaterialX: sceny 3D, import i eksport, render Cycles w skrypcie bez okna.",
+      "kiedy_uzywac": [
+        "wsadowe kadry produktu z modeli 3D",
+        "zamiana formatow 3D w potoku",
+        "scena budowana kodem bez blender -b",
+        "material marki jako .mtlx"
+      ],
+      "wywolanie": "python-bpy skrypt.py",
+      "proba": "python-bpy -c 'import bpy, MaterialX' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-bpy",
+      "kiedy_NIE_uzywac": "Jednorazowy render gotowego pliku .blend - blender -b plik.blend -f 1.",
+      "wersja": "5.2.1"
+    },
+    {
+      "polecenie": "python-mitsuba",
+      "sciezka": "/danaco/programy/bin/python-mitsuba",
+      "dzial": "3d",
+      "do_czego": "Python z Mitsuba 3: fizycznie poprawny render produktu (szklo, metal, lakier) na CPU, sceny XML albo slownik.",
+      "kiedy_uzywac": [
+        "packshot szkla lub metalu z realistycznym swiatlem",
+        "render kontrolny materialu"
+      ],
+      "wywolanie": "python-mitsuba /danaco/programy/3d/mitsuba/program/przyklad-produkt.py llvm_ad_rgb wynik.png",
+      "proba": "python-mitsuba -c 'import mitsuba as mi; mi.set_variant(\"llvm_ad_rgb\")'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-mitsuba",
+      "wersja": "Mitsuba 3.9.1"
+    },
+    {
+      "polecenie": "ReconstructMesh",
+      "sciezka": "/danaco/programy/bin/ReconstructMesh",
+      "dzial": "3d",
+      "do_czego": "OpenMVS 2.4, etap 3 fotogrametrii: buduje siatkę trójkątów z gęstej chmury punktów (scena_dense.mvs → scena_dense_mesh.ply) i ją czyści — decymacja, usuwanie odstających ścian, domykanie dziur, wygładzanie; na CPU.",
+      "kiedy_uzywac": [
+        "siatka 3d z chmury punktów",
+        "model 3d ze zdjęć — siatka po DensifyPointCloud"
+      ],
+      "wywolanie": "ReconstructMesh scena_dense.mvs --decimate 0.5",
+      "proba": "ReconstructMesh -w \"${TMPDIR:-/tmp}\" --help 2>&1 | grep -q 'OpenMVS x64 v2.4'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "RefineMesh",
+      "sciezka": "/danaco/programy/bin/RefineMesh",
+      "dzial": "3d",
+      "do_czego": "OpenMVS 2.4, etap 4 fotogrametrii (opcjonalny): dopasowuje siatkę z ReconstructMesh do zdjęć źródłowych (optymalizacja fotometryczna w kilku skalach) — więcej detalu i czystsze krawędzie; na CPU, czasochłonne.",
+      "kiedy_uzywac": [
+        "dokładniejsza siatka ze zdjęć przed teksturowaniem",
+        "model 3d ze zdjęć — poprawa detali siatki"
+      ],
+      "wywolanie": "RefineMesh scena_dense.mvs -m scena_dense_mesh.ply -o scena_ref.mvs",
+      "proba": "RefineMesh -w \"${TMPDIR:-/tmp}\" --help 2>&1 | grep -q 'OpenMVS x64 v2.4'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "TextureMesh",
+      "sciezka": "/danaco/programy/bin/TextureMesh",
+      "dzial": "3d",
+      "do_czego": "OpenMVS 2.4, etap 5 fotogrametrii: nakłada na siatkę teksturę z oryginalnych zdjęć (atlas do 8192 px, --max-texture-size) i zapisuje model OBJ z MTL i JPG, PLY z PNG albo GLB/glTF; na CPU.",
+      "kiedy_uzywac": [
+        "model 3d ze zdjęć z teksturą do OBJ albo GLB",
+        "teksturowanie siatki z fotogrametrii"
+      ],
+      "wywolanie": "TextureMesh scena_dense.mvs -m scena_ref.ply --export-type obj --max-texture-size 4096 -o model.mvs",
+      "proba": "TextureMesh -w \"${TMPDIR:-/tmp}\" --help 2>&1 | grep -q 'OpenMVS x64 v2.4'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    }
+  ]
+}

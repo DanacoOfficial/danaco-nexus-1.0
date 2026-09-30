@@ -140,20 +140,20 @@ function PlanGrupy({
         <Pozycja etykieta="Opłacony do" wartosc={data(grupa.okres_do)} />
         <Pozycja
           etykieta="Twoja przestrzeń"
-          wartosc={limity.przestrzen_mb ? opisPrzestrzeni(limity.przestrzen_mb) : "—"}
+          wartosc={limity.przestrzen_mb ? opisPrzestrzeni(limity.przestrzen_mb) : "–"}
         />
         <Pozycja etykieta="Zadania naraz w grupie" wartosc={String(limity.zadania_rownolegle)} />
         <Pozycja etykieta="Największy plik" wartosc={`${limity.plik_mb} MB`} />
       </dl>
       <p className="mt-4 text-sm text-muted">
-        Zakres pracy i zadania naraz są wspólne dla całej grupy — przedłuża je założyciel. Przestrzeń
+        Zakres pracy i zadania naraz są wspólne dla całej grupy – przedłuża je założyciel. Przestrzeń
         masz na własnym koncie. Dopóki jesteś w grupie, nie kupujesz ani nie zmieniasz własnego planu;
         z grupy wyjdziesz w sekcji Grupa.
       </p>
       {wlasnyPlan && (
         <div className="mt-5 border-t border-line pt-4">
           <p className="text-sm text-muted">
-            Masz też własny plan {subskrypcja.nazwa_planu}, opłacany osobno — w grupie pracujesz na planie{" "}
+            Masz też własny plan {subskrypcja.nazwa_planu}, opłacany osobno – w grupie pracujesz na planie{" "}
             {grupa.nazwa_planu}. Rezygnację potwierdzisz w rozliczeniach Stripe.
           </p>
           <Button variant="destructive" className="mt-3" disabled={zajety} onClick={onZrezygnuj}>
@@ -277,7 +277,7 @@ export function MojaSubskrypcja({
           ) : (
             !subskrypcja.ma_konto_stripe && (
               <p className="mt-4 text-sm text-muted">
-                Rozliczenia otworzysz po pierwszym zakupie — tam zmienisz kartę, plan i zrezygnujesz.
+                Rozliczenia otworzysz po pierwszym zakupie – tam zmienisz kartę, plan i zrezygnujesz.
               </p>
             )
           )}

@@ -45,7 +45,7 @@ SECURITY_HEADERS = {
 }
 # Pliki PWA, które przeglądarka musi zawsze sprawdzać (aktualizacje aplikacji).
 NO_CACHE_FILES = frozenset(
-    {"sw.js", "registerSW.js", "share-target.js", "manifest.webmanifest", "index.html"}
+    {"sw.js", "registerSW.js", "share-target.js", "manifest.webmanifest", "index.html", "narzedzia.js"}
 )
 IMMUTABLE = "public, max-age=31536000, immutable"
 # Typy podawane wprost: `mimetypes` zależy od pliku mime.types systemu, a bez poprawnego

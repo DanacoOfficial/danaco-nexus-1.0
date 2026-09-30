@@ -1,0 +1,2120 @@
+{
+  "dzial": "devops",
+  "narzedzia": [
+    {
+      "polecenie": "7z",
+      "sciezka": "/usr/bin/7z",
+      "dzial": "devops",
+      "do_czego": "7-Zip: pakowanie i rozpakowywanie archiwow 7z, zip, rar, tar i innych.",
+      "kiedy_uzywac": [
+        "archiwum od klienta (rar, 7z)",
+        "spakowanie wynikow do zip"
+      ],
+      "wywolanie": "7z a -tzip wynik.zip katalog/",
+      "proba": "7z i >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "7z"
+    },
+    {
+      "polecenie": "ansible",
+      "sciezka": "/danaco/programy/bin/ansible",
+      "dzial": "devops",
+      "do_czego": "Ansible (ansible-core 2.21.4 z kolekcjami community.general 13.4 i ansible.windows 3.8): jedno zadanie ad hoc (moduł albo polecenie) naraz na wielu hostach z inwentarza przez SSH, bez agenta na celu; -C sprawdza na sucho, -o daje wynik w jednej linii.",
+      "kiedy_uzywac": [
+        "polecenie na wielu serwerach naraz (ad hoc)",
+        "sprawdź dostępność hostów (moduł ping)",
+        "odczytaj fakty systemu z hostów (moduł setup)",
+        "jednorazowa zmiana na hostach bez pisania playbooka"
+      ],
+      "wywolanie": "ansible -i hosty.ini web -m ansible.builtin.ping -o",
+      "proba": "ansible localhost --list-hosts >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ansible",
+      "wersja": "2.21.4"
+    },
+    {
+      "polecenie": "ansible-config",
+      "sciezka": "/danaco/programy/bin/ansible-config",
+      "dzial": "devops",
+      "do_czego": "Podgląd i kontrola konfiguracji Ansible 2.21: dump --only-changed pokazuje ustawienia różne od domyślnych i ich źródło (ansible.cfg, zmienne ANSIBLE_*), list opisuje wszystkie opcje, init tworzy wzorcowy ansible.cfg, validate sprawdza plik.",
+      "kiedy_uzywac": [
+        "skąd Ansible bierze ustawienia (ansible.cfg, zmienne)",
+        "które opcje różnią się od domyślnych",
+        "wzorcowy ansible.cfg dla projektu (init)",
+        "sprawdź poprawność ansible.cfg (validate)"
+      ],
+      "wywolanie": "ansible-config dump --only-changed",
+      "proba": "ansible-config dump --only-changed >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ansible",
+      "wersja": "2.21.4"
+    },
+    {
+      "polecenie": "ansible-doc",
+      "sciezka": "/danaco/programy/bin/ansible-doc",
+      "dzial": "devops",
+      "do_czego": "Dokumentacja wtyczek Ansible 2.21 bez internetu: opis, parametry i przykłady modułu, -s gotowy szkielet zadania do playbooka, -l lista ok. 700 modułów (ansible.builtin, community.general, ansible.windows), -t inne typy wtyczek (lookup, filter, inventory).",
+      "kiedy_uzywac": [
+        "jakie parametry ma moduł Ansible",
+        "przykład użycia modułu w playbooku",
+        "czy jest moduł do danej czynności (-l z grep)",
+        "dokumentacja modułu community.general offline"
+      ],
+      "wywolanie": "ansible-doc -s community.general.ini_file",
+      "proba": "ansible-doc -s ansible.builtin.copy | grep -q 'copy:'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ansible",
+      "wersja": "2.21.4"
+    },
+    {
+      "polecenie": "ansible-galaxy",
+      "sciezka": "/danaco/programy/bin/ansible-galaxy",
+      "dzial": "devops",
+      "do_czego": "Instaluje role i kolekcje Ansible z Galaxy albo z pliku requirements.yml do katalogu projektu (-p; dopisz go do ANSIBLE_COLLECTIONS_PATH), wypisuje już zainstalowane i zakłada szkielet roli (role init). Wbudowane: community.general 13.4 i ansible.windows 3.8, tylko do odczytu.",
+      "kiedy_uzywac": [
+        "dodatkowa kolekcja Ansible dla projektu",
+        "zależności z requirements.yml do katalogu projektu",
+        "jakie kolekcje Ansible są zainstalowane",
+        "szkielet nowej roli (role init)"
+      ],
+      "wywolanie": "ansible-galaxy collection install -r requirements.yml -p ./kolekcje",
+      "proba": "ansible-galaxy collection list 2>/dev/null | grep -q community.general",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ansible",
+      "wersja": "2.21.4"
+    },
+    {
+      "polecenie": "ansible-inventory",
+      "sciezka": "/danaco/programy/bin/ansible-inventory",
+      "dzial": "devops",
+      "do_czego": "Pokazuje inwentarz tak, jak widzi go Ansible 2.21: drzewo grup (--graph), pełny JSON, YAML albo TOML ze zmiennymi (--list, -y, --toml) i zmienne jednego hosta (--host) - wykrywa błędy w hosty.ini, group_vars i wtyczkach inwentarza przed uruchomieniem playbooka.",
+      "kiedy_uzywac": [
+        "sprawdź inwentarz Ansible przed playbookiem",
+        "które hosty należą do grupy",
+        "jakie zmienne dostanie host (group_vars, host_vars)",
+        "eksport inwentarza do JSON"
+      ],
+      "wywolanie": "ansible-inventory -i hosty.ini --graph --vars",
+      "proba": "ansible-inventory -i 'web1.example.pl,' --graph | grep -q web1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ansible",
+      "wersja": "2.21.4"
+    },
+    {
+      "polecenie": "ansible-playbook",
+      "sciezka": "/danaco/programy/bin/ansible-playbook",
+      "dzial": "devops",
+      "do_czego": "Wykonuje playbooki Ansible (ansible-core 2.21.4) na hostach z inwentarza: konfiguracja serwerów i wdrożenia przez SSH; --check --diff na sucho, --syntax-check, --tags, --limit. Moduły Windows (WinRM) nie zadziałają - w środowisku brak pywinrm.",
+      "kiedy_uzywac": [
+        "powtarzalna konfiguracja serwera z playbooka",
+        "wdrożenie aplikacji na wiele maszyn",
+        "podgląd zmian bez wykonania (--check --diff, dry run)",
+        "sprawdzenie składni playbooka (--syntax-check)"
+      ],
+      "wywolanie": "ansible-playbook -i hosty.ini site.yml --limit web --check --diff",
+      "proba": "ansible-playbook --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ansible",
+      "wersja": "2.21.4"
+    },
+    {
+      "polecenie": "ansible-vault",
+      "sciezka": "/danaco/programy/bin/ansible-vault",
+      "dzial": "devops",
+      "do_czego": "Szyfruje AES256 pliki zmiennych i pojedyncze wartości dla playbooków Ansible (encrypt, encrypt_string, view, edit, rekey, decrypt); hasło z --vault-password-file albo z pytania, a playbook odszyfrowuje je w locie.",
+      "kiedy_uzywac": [
+        "hasła i klucze w repozytorium playbooków",
+        "zaszyfruj plik group_vars z sekretami",
+        "zaszyfrowana pojedyncza wartość do YAML (encrypt_string)",
+        "zmiana hasła sejfu (rekey)"
+      ],
+      "wywolanie": "ansible-vault encrypt_string --vault-password-file .haslo-vault 'Tajne-Haslo-DB' --name haslo_bazy",
+      "proba": "ansible-vault encrypt_string --vault-password-file <(echo proba) tajne --name x 2>/dev/null | grep -q 'ANSIBLE_VAULT;1.1;AES256'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ansible",
+      "wersja": "2.21.4"
+    },
+    {
+      "polecenie": "autossh",
+      "sciezka": "/usr/bin/autossh",
+      "dzial": "devops",
+      "do_czego": "Pilnuje tunelu SSH i wznawia go po zerwaniu (stale przekierowanie portow do serwera klienta).",
+      "kiedy_uzywac": [
+        "staly tunel SSH do serwera klienta",
+        "przekierowanie portu, ktore ma przetrwac zerwanie"
+      ],
+      "wywolanie": "autossh -M 0 -N -o ServerAliveInterval=30 -L 5433:127.0.0.1:5432 user@host",
+      "proba": "autossh -V >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "polaczenia-i-przesyl-danych",
+      "wersja": "1.4g (apt)"
+    },
+    {
+      "polecenie": "b3sum",
+      "sciezka": "/usr/bin/b3sum",
+      "dzial": "devops",
+      "do_czego": "Liczy sumy kontrolne BLAKE3 dużych plików, wielowątkowo.",
+      "kiedy_uzywac": [
+        "sprawdź integralność dużych plików",
+        "szybka suma kontrolna kopii"
+      ],
+      "wywolanie": "b3sum plik.iso",
+      "proba": "b3sum --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-plikow-uzupelniajace",
+      "wersja": "1.8.2"
+    },
+    {
+      "polecenie": "basename",
+      "sciezka": "/usr/bin/basename",
+      "dzial": "devops",
+      "do_czego": "basename (uutils coreutils 0.10): wycina nazwę pliku ze ścieżki i opcjonalnie rozszerzenie (basename raport.pdf .pdf, -s dla wielu plików naraz) - nazwy plików wynikowych w pętlach skryptów.",
+      "kiedy_uzywac": [
+        "nazwa pliku bez katalogu w skrypcie",
+        "nazwa bez rozszerzenia do pliku wynikowego",
+        "obróbka wielu ścieżek naraz (-a, -s)"
+      ],
+      "wywolanie": "for f in skany/*.jpg; do echo \"$(basename \"$f\" .jpg).pdf\"; done",
+      "proba": "basename /srv/wyniki/raport.pdf .pdf | grep -qx raport",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "bash",
+      "sciezka": "/usr/bin/bash",
+      "dzial": "devops",
+      "do_czego": "Powloka GNU bash 5.3: skrypty laczace kilka programow w jedno wywolanie, petle po plikach, obsluga bledow.",
+      "kiedy_uzywac": [
+        "kilka programow w jednym wywolaniu",
+        "petla po wielu plikach",
+        "potok z obsluga bledow"
+      ],
+      "wywolanie": "bash -c 'set -euo pipefail; for f in *.png; do magick \"$f\" \"${f%.png}.webp\"; done'",
+      "proba": "bash --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "bash",
+      "kiedy_NIE_uzywac": "Do logiki z danymi (JSON, CSV, obliczenia) uzyj python3 albo jq/mlr zamiast dlugiego skryptu."
+    },
+    {
+      "polecenie": "bpftrace",
+      "sciezka": "/usr/bin/bpftrace",
+      "dzial": "devops",
+      "do_czego": "bpftrace 0.25: jednolinijkowe sondy eBPF do śledzenia jądra i procesów (wywołania systemowe, otwierane pliki, opóźnienia dysku, histogramy). Wymaga roota lub CAP_BPF - na koncie admin nawet -l kończy się Permission denied; skrypt .bt uruchamia Operator.",
+      "kiedy_uzywac": [
+        "które procesy obciążają dysk albo otwierają pliki",
+        "histogram opóźnień wywołań systemowych",
+        "skrypt .bt dla Operatora do diagnozy jądra",
+        "nowe procesy (execve) w czasie rzeczywistym"
+      ],
+      "wywolanie": "sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat { printf(\"%s %s\\n\", comm, str(args.filename)); }'",
+      "proba": "bpftrace --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "bpftrace",
+      "kiedy_NIE_uzywac": "Bez roota nie działa; do śledzenia własnych procesów wystarczy strace albo ltrace.",
+      "wersja": "0.25.0"
+    },
+    {
+      "polecenie": "caddy",
+      "sciezka": "/danaco/programy/bin/caddy",
+      "dzial": "devops",
+      "do_czego": "Caddy 2.11.4: serwer WWW i odwrotne proxy z automatycznym HTTPS. Produkcyjną bramę serwera obsługuje usługa danaco-caddy (/etc/caddy/Caddyfile, porty 80 i 443) - agent tylko sprawdza konfigurację (validate, adapt, fmt) albo stawia własną instancję na porcie powyżej 1024.",
+      "kiedy_uzywac": [
+        "sprawdź poprawność Caddyfile przed wdrożeniem",
+        "podgląd statycznej strony na lokalnym porcie (file-server)",
+        "odwrotne proxy (reverse proxy) do aplikacji projektu",
+        "Caddyfile przetłumaczony do JSON (adapt)"
+      ],
+      "wywolanie": "caddy validate --config Caddyfile --adapter caddyfile",
+      "proba": "caddy version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "caddy",
+      "kiedy_NIE_uzywac": "Nie zmieniaj /etc/caddy i nie restartuj danaco-caddy - nowa domena wymaga zgody Operatora. Aplikacje PHP: frankenphp."
+    },
+    {
+      "polecenie": "celery",
+      "sciezka": "/danaco/programy/bin/celery",
+      "dzial": "devops",
+      "do_czego": "Celery 5.6.3 (środowisko python-web z Django 6.1): kolejka zadań w tle dla aplikacji Pythona - worker, harmonogram beat, podgląd pracy (inspect, status), wywołanie zadania; broker Valkey/Redis albo RabbitMQ uruchamiany dla projektu.",
+      "kiedy_uzywac": [
+        "zadania w tle w Django (background jobs: e-maile, raporty)",
+        "zadania cykliczne (celery beat)",
+        "czy workery działają i co przetwarzają (inspect)",
+        "długa praca poza żądaniem HTTP"
+      ],
+      "wywolanie": "celery -A projekt -b redis://127.0.0.1:6379/0 worker -l INFO -c 2",
+      "proba": "celery --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-web",
+      "kiedy_NIE_uzywac": "Projekt z własnymi zależnościami uruchamiaj celery z venv projektu (uv run celery) - to środowisko ma tylko pakiety python-web.",
+      "wersja": "5.6.3"
+    },
+    {
+      "polecenie": "cf-wrangler",
+      "sciezka": "/danaco/programy/kod/node/bin/cf-wrangler",
+      "dzial": "devops",
+      "do_czego": "Wewnętrzny pomocnik Wranglera 4.142.0 dla nadrzędnych narzędzi Cloudflare: tylko podpolecenia dev (lokalny serwer Workera, --port, --host, --local, --mode) i build (--mode); każdy inny argument, także --help, kończy się kodem 2. Do pracy ręcznej: wrangler.",
+      "kiedy_uzywac": [
+        "narzędzie Cloudflare wywołuje cf-wrangler dev albo build",
+        "sprawdzenie, czy zainstalowany Wrangler obsługuje tryb delegowany"
+      ],
+      "wywolanie": "cf-wrangler dev --local --port 8787",
+      "proba": "cf-wrangler 2>&1 | grep -q 'Usage: cf-wrangler'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "chmod",
+      "sciezka": "/usr/bin/chmod",
+      "dzial": "devops",
+      "do_czego": "chmod (uutils coreutils 0.10): zmienia prawa dostępu plików i katalogów - ósemkowo (755, 640) albo symbolicznie (u+x, g+rwX, o-rwx), -R rekursywnie. Właściciela zmienia chown, co wymaga roota.",
+      "kiedy_uzywac": [
+        "nadaj prawo wykonywania skryptowi (u+x)",
+        "zabierz innym dostęp do pliku z sekretami (600)",
+        "prawa grupy do całego katalogu projektu (-R g+rwX)"
+      ],
+      "wywolanie": "chmod -R g+rwX,o-rwx projekt/",
+      "proba": "chmod --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "cp",
+      "sciezka": "/usr/bin/cp",
+      "dzial": "devops",
+      "do_czego": "cp (GNU coreutils 9.7, nie uutils): kopiuje pliki i katalogi - -a z prawami, czasami i dowiązaniami, -r rekursywnie, -n bez nadpisywania, -u tylko nowsze, --backup kopia zastępowanego pliku. Synchronizacja różnic i kopie przez sieć: rsync.",
+      "kiedy_uzywac": [
+        "kopia pliku przed edycją",
+        "skopiuj katalog z zachowaniem praw i dat (-a)",
+        "kopiuj tylko nowsze pliki (-u)"
+      ],
+      "wywolanie": "cp -a szablon-strony/ nowy-projekt/",
+      "proba": "cp --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "croc",
+      "sciezka": "/danaco/programy/bin/croc",
+      "dzial": "devops",
+      "do_czego": "Przesyla plik miedzy komputerami kodem slownym (szyfrowanie end-to-end, wznawianie, wlasny przekaznik).",
+      "kiedy_uzywac": [
+        "przeslanie duzego pliku uzytkownikowi",
+        "plik z komputera klienta na serwer"
+      ],
+      "wywolanie": "croc send plik.zip",
+      "proba": "croc --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "polaczenia-i-przesyl-danych",
+      "wersja": "11.5.4"
+    },
+    {
+      "polecenie": "curl",
+      "sciezka": "/usr/bin/curl",
+      "dzial": "devops",
+      "do_czego": "curl 8.18 (OpenSSL 3.5, HTTP/2, brotli, zstd): pojedyncze żądania HTTP(S) i API - nagłówki, kody odpowiedzi, POST z JSON, wysyłka plików, uwierzytelnianie; także FTP, SFTP, SMTP i file://. Rekurencyjne pobieranie całych stron: wget.",
+      "kiedy_uzywac": [
+        "sprawdź kod odpowiedzi i nagłówki strony",
+        "wywołanie REST API z JSON (POST, token Bearer)",
+        "pobierz plik z URL pod wybraną nazwą (-o)",
+        "czas odpowiedzi serwera (-w time_total)"
+      ],
+      "wywolanie": "curl -sSL -o /dev/null -w '%{http_code} %{time_total}s\\n' https://example.com",
+      "proba": "curl -sf file:///etc/hostname >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "curl"
+    },
+    {
+      "polecenie": "czkawka_cli",
+      "sciezka": "/usr/bin/czkawka_cli",
+      "dzial": "devops",
+      "do_czego": "Duplikaty plikow, podobne obrazy i filmy, puste katalogi, duze pliki.",
+      "kiedy_uzywac": [
+        "znajdz duplikaty plikow",
+        "podobne zdjecia w katalogu",
+        "porzadki w materialach"
+      ],
+      "wywolanie": "czkawka_cli dup -d KATALOG",
+      "proba": "czkawka_cli --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "odzysk-i-porzadkowanie-danych",
+      "wersja": "10.0.0"
+    },
+    {
+      "polecenie": "date",
+      "sciezka": "/usr/bin/date",
+      "dzial": "devops",
+      "do_czego": "date (uutils coreutils 0.10): wypisuje i formatuje datę i czas (+%F, -Iseconds, -u), przelicza daty względne (-d '2026-10-01 +7 days') i znaczniki uniksowe (-d @1780000000). Zegar serwera działa w UTC.",
+      "kiedy_uzywac": [
+        "znacznik czasu w nazwie pliku albo logu",
+        "data za 14 dni albo tydzień temu",
+        "zamiana znacznika uniksowego (timestamp) na datę",
+        "data w formacie ISO 8601"
+      ],
+      "wywolanie": "date -d '2026-10-01 +14 days' +%F",
+      "proba": "date -d '2026-01-01 +7 days' +%F | grep -qx 2026-01-08",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "df",
+      "sciezka": "/usr/bin/df",
+      "dzial": "devops",
+      "do_czego": "df (GNU coreutils 9.7): wolne i zajęte miejsce na systemach plików - -h czytelnie, -i i-węzły, --output wybór kolumn, podana ścieżka zawęża wynik do jej dysku. Rozmiar konkretnych katalogów: du.",
+      "kiedy_uzywac": [
+        "ile wolnego miejsca zostało na dysku (disk free)",
+        "na którym dysku leży katalog i ile tam miejsca",
+        "czy nie kończą się i-węzły (-i)"
+      ],
+      "wywolanie": "df -h /danaco /",
+      "proba": "df -h / >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "dig",
+      "sciezka": "/usr/bin/dig",
+      "dzial": "devops",
+      "do_czego": "dig (BIND 9.20): zapytania DNS o rekordy A, AAAA, MX, TXT, CNAME, NS, CAA do wybranego serwera (@1.1.1.1); +short do skryptów, +trace od serwerów głównych - kontrola domeny, SPF, DKIM, DMARC i rozchodzenia się zmian.",
+      "kiedy_uzywac": [
+        "rekordy MX i SPF domeny klienta (DNS lookup)",
+        "czy zmiana DNS już się rozeszła (różne serwery)",
+        "rekord DKIM albo DMARC w TXT",
+        "serwery autorytatywne domeny (NS, +trace)"
+      ],
+      "wywolanie": "dig +short TXT _dmarc.example.pl @1.1.1.1",
+      "proba": "dig -v >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-archiwa-siec"
+    },
+    {
+      "polecenie": "dirname",
+      "sciezka": "/usr/bin/dirname",
+      "dzial": "devops",
+      "do_czego": "dirname (uutils coreutils 0.10): zwraca katalog ze ścieżki pliku, czyli wszystko przed ostatnim ukośnikiem (dla kilku ścieżek kilka wierszy) - np. katalog, w którym leży skrypt: $(dirname \"$0\").",
+      "kiedy_uzywac": [
+        "katalog, w którym leży skrypt albo plik",
+        "utwórz katalog nadrzędny dla pliku wynikowego"
+      ],
+      "wywolanie": "mkdir -p \"$(dirname wyniki/2026/09/raport.pdf)\"",
+      "proba": "dirname /srv/wyniki/raport.pdf | grep -qx /srv/wyniki",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "dnscontrol",
+      "sciezka": "/danaco/programy/bin/dnscontrol",
+      "dzial": "devops",
+      "do_czego": "Strefy DNS jako kod (dnsconfig.js): podglad roznic i wypchniecie do dostawcow (Cloudflare, OVH, BIND).",
+      "kiedy_uzywac": [
+        "rekordy DNS domeny klienta w repozytorium",
+        "przeniesienie strefy miedzy dostawcami"
+      ],
+      "wywolanie": "dnscontrol preview",
+      "proba": "dnscontrol version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wdrozenia-jamstack-dns",
+      "wersja": "5.2.0"
+    },
+    {
+      "polecenie": "du",
+      "sciezka": "/usr/bin/du",
+      "dzial": "devops",
+      "do_czego": "du (uutils coreutils 0.10): zajętość dysku przez katalogi i pliki - -sh suma, -d 1 podkatalogi pierwszego poziomu, z sort -h ranking największych, -x bez wychodzenia poza system plików. Wolne miejsce na dysku: df.",
+      "kiedy_uzywac": [
+        "ile zajmuje katalog projektu",
+        "które podkatalogi zajmują najwięcej miejsca (disk usage)",
+        "największe katalogi przed porządkami"
+      ],
+      "wywolanie": "du -h -d 1 /danaco/projekty/klient | sort -h | tail -10",
+      "proba": "du -s /etc/hostname >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "find",
+      "sciezka": "/usr/bin/find",
+      "dzial": "devops",
+      "do_czego": "GNU find (findutils 4.10): przeszukuje drzewo katalogów według kryteriów - nazwa, typ, rozmiar, czas zmiany (-newermt, -mtime), prawa, właściciel - i wykonuje akcje (-exec, -print0). Szukanie po samej nazwie szybciej zrobi fd.",
+      "kiedy_uzywac": [
+        "pliki zmienione w ostatniej dobie",
+        "pliki większe niż 100 MB",
+        "pliki z błędnymi prawami albo właścicielem",
+        "lista plików dla xargs (-print0)"
+      ],
+      "wywolanie": "find . -type f -size +100M -mtime -7 -printf '%s\\t%p\\n'",
+      "proba": "find /etc -maxdepth 1 -name hostname | grep -q hostname",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "find",
+      "kiedy_NIE_uzywac": "Do szukania plików po nazwie użyj fd. Nie kasuj przez -delete (usuwa trwale, z pominięciem kosza /danaco/kosz) - użyj -exec rm {} +."
+    },
+    {
+      "polecenie": "free",
+      "sciezka": "/usr/bin/free",
+      "dzial": "devops",
+      "do_czego": "free (procps-ng 4.0.4): pamięć RAM i swap - razem, zajęta, bufory i cache, a przede wszystkim dostępna (available); -h czytelne jednostki, -s N odświeżanie co N sekund. Nagłówki po polsku (LANG=pl_PL).",
+      "kiedy_uzywac": [
+        "ile pamięci jest dostępne przed dużym zadaniem",
+        "czy serwer używa swapu",
+        "zużycie pamięci w skrypcie (free -b, kolumna available)"
+      ],
+      "wywolanie": "free -h",
+      "proba": "free -h >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "glitchtip-manage",
+      "sciezka": "/danaco/programy/bin/glitchtip-manage",
+      "dzial": "devops",
+      "do_czego": "GlitchTip 6.2.6 (zgodny z SDK Sentry): manage.py backendu Django dla instancji w katalogu projektu - migrate, createcachetable, collectstatic, shell, runworker; GLITCHTIP_DIR musi wskazywać kopię backendu, baza PostgreSQL. Zbieranie błędów i monitoring dostępności aplikacji klienta.",
+      "kiedy_uzywac": [
+        "zbieranie błędów aplikacji klienta (SDK Sentry, error tracking)",
+        "monitoring dostępności strony klienta",
+        "migracje bazy nowej instancji GlitchTip",
+        "projekt i klucz DSN przez glitchtip-manage shell"
+      ],
+      "wywolanie": "GLITCHTIP_DIR=$PWD/glitchtip/backend DATABASE_URL=postgres://glitchtip@127.0.0.1:5432/glitchtip SECRET_KEY=zmien-to VALKEY_URL= glitchtip-manage migrate",
+      "proba": "GLITCHTIP_DIR=/danaco/programy/aplikacje/glitchtip/program/backend glitchtip-manage --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "aplikacje-referencyjne",
+      "wersja": "6.2.6 (backend Django 6.0.8, frontend An"
+    },
+    {
+      "polecenie": "grafana",
+      "sciezka": "/danaco/programy/bin/grafana",
+      "dzial": "devops",
+      "do_czego": "Grafana OSS 13.2.2 (kopia wzorcowa z archiwum, bez usługi systemd): pulpity metryk i logów z Prometheusa, PostgreSQL i Loki oraz alerty; instancja per projekt z własnym grafana.ini (dane w katalogu projektu, 127.0.0.1), pulpity przez API i provisioning YAML.",
+      "kiedy_uzywac": [
+        "pulpit monitoringu strony albo sklepu klienta (dashboard)",
+        "wykresy z bazy PostgreSQL dla klienta",
+        "alert po przekroczeniu progu metryki",
+        "zrzut pulpitu do raportu (tryb kiosk)"
+      ],
+      "wywolanie": "grafana server --homepath /danaco/programy/serwery/grafana/program/grafana-13.2.2 --config ./grafana.ini",
+      "proba": "grafana --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "grafana",
+      "kiedy_NIE_uzywac": "Nie uruchamiać na stałe na serwerze - instancja per projekt.",
+      "wersja": "13.2.2"
+    },
+    {
+      "polecenie": "granian",
+      "sciezka": "/danaco/programy/bin/granian",
+      "dzial": "devops",
+      "do_czego": "Szybki serwer WSGI/ASGI/RSGI napisany w Rust dla aplikacji Pythona.",
+      "kiedy_uzywac": [
+        "uruchomienie Django albo FastAPI",
+        "serwer ASGI z HTTP/2"
+      ],
+      "wywolanie": "granian --interface wsgi projekt.wsgi:application",
+      "proba": "granian --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-web",
+      "wersja": "2.8.3"
+    },
+    {
+      "polecenie": "gunicorn",
+      "sciezka": "/danaco/programy/bin/gunicorn",
+      "dzial": "devops",
+      "do_czego": "Gunicorn 26.2 (środowisko python-web): serwer WSGI z wieloma procesami roboczymi dla Django, Flaska i innych aplikacji WSGI - za Caddy na 127.0.0.1, workery sync albo gthread, --reload przy pracy nad kodem, --max-requests przeciw wyciekom pamięci.",
+      "kiedy_uzywac": [
+        "uruchomienie aplikacji Django za Caddy",
+        "kilka procesów roboczych aplikacji WSGI (-w)",
+        "produkcyjny serwer aplikacji Flask",
+        "restart workerów po zmianie kodu (--reload)"
+      ],
+      "wywolanie": "gunicorn -w 4 -b 127.0.0.1:8000 --access-logfile - projekt.wsgi:application",
+      "proba": "gunicorn --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-web"
+    },
+    {
+      "polecenie": "gunzip",
+      "sciezka": "/usr/bin/gunzip",
+      "dzial": "devops",
+      "do_czego": "gunzip (gzip 1.14): rozpakowuje pliki .gz (i .tgz do .tar) - -k zostawia oryginał, -c wypisuje na wyjście bez zapisu, -t sprawdza integralność; to samo co gzip -d. ZIP: unzip; xz, zst i 7z: tar albo 7z.",
+      "kiedy_uzywac": [
+        "rozpakuj plik .gz (zrzut bazy, log)",
+        "podgląd skompresowanego logu bez rozpakowania (-c)",
+        "sprawdź, czy plik .gz nie jest uszkodzony (-t)"
+      ],
+      "wywolanie": "gunzip -k zrzut-bazy.sql.gz",
+      "proba": "echo abc | gzip -c | gunzip -c | grep -qx abc",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-archiwa-siec"
+    },
+    {
+      "polecenie": "gzip",
+      "sciezka": "/usr/bin/gzip",
+      "dzial": "devops",
+      "do_czego": "gzip 1.14: kompresuje pojedyncze pliki do .gz (-1 szybko do -9 najmocniej, -k zostawia oryginał, -c na wyjście, -r rekursywnie) i rozpakowuje (-d). Cały katalog do jednego pliku: tar -czf; mocniej i szybciej: zstd albo xz.",
+      "kiedy_uzywac": [
+        "skompresuj zrzut bazy albo duży log",
+        "kompresja w potoku (pg_dump | gzip)",
+        "plik .gz dla programu, który go wymaga"
+      ],
+      "wywolanie": "gzip -k -9 dziennik-2026-09.log",
+      "proba": "echo abc | gzip -c | gzip -dc | grep -qx abc",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-archiwa-siec"
+    },
+    {
+      "polecenie": "headscale",
+      "sciezka": "/danaco/programy/bin/headscale",
+      "dzial": "devops",
+      "do_czego": "Headscale 0.29.4: własny serwer koordynacji sieci Tailscale (WireGuard) - użytkownicy, węzły, klucze przedautoryzacji, ACL; łączy serwer z urządzeniami użytkownika bez otwierania portów. Kopia wzorcowa, instancja per wdrożenie (config.yaml, SQLite, za Caddy).",
+      "kiedy_uzywac": [
+        "połączenie z urządzeniem użytkownika bez otwierania portów",
+        "własna sieć VPN zamiast login.tailscale.com",
+        "jednorazowy klucz dołączenia urządzenia (preauthkey)",
+        "lista węzłów i użytkowników sieci (nodes list)"
+      ],
+      "wywolanie": "headscale -c config.yaml preauthkeys create --user 1 --expiration 1h",
+      "proba": "headscale version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "tailscale-headscale",
+      "kiedy_NIE_uzywac": "Klucze przedautoryzacji tylko na prośbę użytkownika (jednorazowe, krótki termin); bez wdrożenia nie uruchamiaj jako stałej usługi.",
+      "wersja": "0.29.4"
+    },
+    {
+      "polecenie": "himalaya",
+      "sciezka": "/danaco/programy/bin/himalaya",
+      "dzial": "devops",
+      "do_czego": "Himalaya 2.1.0: klient poczty w wierszu poleceń dla IMAP, SMTP, JMAP, Gmail API, Microsoft Graph i Maildir - lista kopert, odczyt, wyszukiwanie, wysyłka, załączniki; --json do skryptów, konto w pliku TOML (-c).",
+      "kiedy_uzywac": [
+        "odczyt skrzynki IMAP ze skryptu (JSON)",
+        "wyślij wiadomość z załącznikiem przez SMTP",
+        "wyszukaj wiadomości w folderze",
+        "pobierz załączniki z wiadomości"
+      ],
+      "wywolanie": "himalaya -c konto.toml --json envelope list -m INBOX -s 20",
+      "proba": "himalaya --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "poczta-narzedzia",
+      "wersja": "2.1.0"
+    },
+    {
+      "polecenie": "hostname",
+      "sciezka": "/usr/bin/hostname",
+      "dzial": "devops",
+      "do_czego": "hostname 3.25: pokazuje nazwę maszyny (tu danaco-nexus), -f pełną nazwę domenową, -I wszystkie adresy IP (IPv4 i IPv6). Tylko odczyt - zmiana nazwy należy do Operatora.",
+      "kiedy_uzywac": [
+        "na którym serwerze działa skrypt",
+        "adresy IP maszyny (-I)",
+        "nazwa hosta do logu albo raportu"
+      ],
+      "wywolanie": "hostname -I",
+      "proba": "hostname >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "htop",
+      "sciezka": "/usr/bin/htop",
+      "dzial": "devops",
+      "do_czego": "htop 3.4.1: interaktywny podgląd procesów, CPU, pamięci i obciążenia z sortowaniem, filtrem i drzewem procesów (-t) - tylko dla człowieka w terminalu, bez trybu wsadowego. W skrypcie i u agenta: ps albo top -b -n 1.",
+      "kiedy_uzywac": [
+        "interaktywna diagnoza obciążenia w terminalu (np. w tmux)",
+        "drzewo procesów użytkownika na żywo (-u, -t)"
+      ],
+      "wywolanie": "htop -u admin -t",
+      "proba": "htop --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Tryb interaktywny zawiesza sesje agenta; uzyj `ps` albo `top -b -n 1`."
+    },
+    {
+      "polecenie": "httpx",
+      "sciezka": "/danaco/programy/kod/python/srodowiska/wiedza/bin/httpx",
+      "dzial": "devops",
+      "do_czego": "httpx 0.28 (biblioteka Pythona, środowisko wiedza) jako klient HTTP w terminalu: metody, nagłówki, JSON, formularze, pliki, HTTP/2, --follow-redirects, --download i czytelny kolorowy podgląd odpowiedzi. To nie skaner httpx z ProjectDiscovery.",
+      "kiedy_uzywac": [
+        "czytelny podgląd odpowiedzi API z kolorowaniem JSON",
+        "żądanie POST z JSON z wiersza poleceń (-j)",
+        "czy serwer odpowiada przez HTTP/2 (--http2)"
+      ],
+      "wywolanie": "httpx https://api.nbp.pl/api/exchangerates/rates/a/eur/ -p format json --follow-redirects",
+      "proba": "httpx --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-wiedza"
+    },
+    {
+      "polecenie": "id",
+      "sciezka": "/usr/bin/id",
+      "dzial": "devops",
+      "do_czego": "id (uutils coreutils 0.10): pokazuje UID, GID i grupy użytkownika (-u, -g, -nG nazwy grup) - jako kto działa skrypt i czy konto ma dostęp przez grupę (np. admin, www-data).",
+      "kiedy_uzywac": [
+        "jako kto działa skrypt (UID, grupy)",
+        "czy konto należy do grupy",
+        "grupy innego użytkownika (id nazwa)"
+      ],
+      "wywolanie": "id -nG admin",
+      "proba": "id -u >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "idna",
+      "sciezka": "/danaco/programy/kod/python/srodowiska/wiedza/bin/idna",
+      "dzial": "devops",
+      "do_czego": "idna 3.19 (Unicode 17, środowisko wiedza): zamienia domeny ze znakami narodowymi na ASCII punycode (xn--) i z powrotem według IDNA 2008 i UTS 46; domeny z argumentów albo po jednej w wierszu ze stdin.",
+      "kiedy_uzywac": [
+        "domena z polskimi znakami do rekordu DNS (xn--)",
+        "odczytaj domenę xn-- w czytelnej postaci",
+        "zamiana listy domen IDN w potoku"
+      ],
+      "wywolanie": "idna -e zażółć.pl",
+      "proba": "idna -e zażółć.pl | grep -q '^xn--'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "dane-narzedzia-python"
+    },
+    {
+      "polecenie": "imapsync",
+      "sciezka": "/danaco/programy/bin/imapsync",
+      "dzial": "devops",
+      "do_czego": "Przenosi pocztę między serwerami IMAP (migracja skrzynek).",
+      "kiedy_uzywac": [
+        "przenieś skrzynkę klienta na nowy serwer",
+        "kopia skrzynki na inny serwer IMAP"
+      ],
+      "wywolanie": "imapsync --host1 a --user1 u --host2 b --user2 u --passfile1 p1 --passfile2 p2",
+      "proba": "imapsync --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "polaczenia-i-przesyl-danych",
+      "wersja": "2.314"
+    },
+    {
+      "polecenie": "install",
+      "sciezka": "/usr/bin/install",
+      "dzial": "devops",
+      "do_czego": "install (uutils coreutils 0.10): kopiuje plik i od razu ustawia prawa (-m), właściciela (-o, -g) oraz zakłada brakujące katalogi (-D); -d tworzy same katalogi z prawami - wdrażanie skryptów i plików konfiguracyjnych.",
+      "kiedy_uzywac": [
+        "wdrożenie skryptu z prawem wykonania do bin/",
+        "skopiuj plik konfiguracyjny z prawami 600",
+        "katalog z określonymi prawami (-d -m 750)"
+      ],
+      "wywolanie": "install -D -m 755 skrypty/kopia.sh bin/kopia.sh",
+      "proba": "install --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "jaeger",
+      "sciezka": "/danaco/programy/bin/jaeger",
+      "dzial": "devops",
+      "do_czego": "Jaeger 2: zbiera slady OpenTelemetry (OTLP) i pokazuje je w UI; diagnostyka opoznien w uslugach.",
+      "kiedy_uzywac": [
+        "slady OpenTelemetry z aplikacji",
+        "gdzie ginie czas w zadaniu HTTP"
+      ],
+      "wywolanie": "jaeger --config config.yaml",
+      "proba": "jaeger version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "uslugi-zaplecza-na-zadanie",
+      "wersja": "2.21.0"
+    },
+    {
+      "polecenie": "khal",
+      "sciezka": "/usr/bin/khal",
+      "dzial": "devops",
+      "do_czego": "khal 0.13.1: kalendarz w wierszu poleceń na plikach .ics (vdir) - lista i wyszukiwanie zdarzeń, dodawanie (new), import zaproszeń, podgląd pliku .ics (printics); z serwerem CalDAV synchronizuje vdirsyncer. Konfiguracja przez -c (KHAL_CONFIG nie działa), ustaw default_timezone.",
+      "kiedy_uzywac": [
+        "dodaj spotkanie do kalendarza",
+        "co mam w kalendarzu w tym tygodniu",
+        "sprawdź zawartość pliku .ics",
+        "import zaproszenia .ics do kalendarza"
+      ],
+      "wywolanie": "khal -c khal.conf new -a praca 2026-10-06 10:00 11:00 'Spotkanie z klientem'",
+      "proba": "khal --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "kalendarz-i-kontakty-caldav",
+      "wersja": "0.13.1"
+    },
+    {
+      "polecenie": "khard",
+      "sciezka": "/usr/bin/khard",
+      "dzial": "devops",
+      "do_czego": "khard 0.20.1: książka adresowa vCard (vdir) w wierszu poleceń - lista i wyszukiwanie kontaktów, e-maile i telefony do potoku, podgląd, scalanie duplikatów; z CardDAV synchronizuje vdirsyncer. Nie ma polecenia import - nowy kontakt to plik .vcf w katalogu.",
+      "kiedy_uzywac": [
+        "znajdź kontakt po nazwisku",
+        "lista adresów e-mail z książki adresowej",
+        "scal zduplikowane wizytówki (merge)",
+        "pełna wizytówka vCard kontaktu (show)"
+      ],
+      "wywolanie": "khard -c khard.conf list Kowalski",
+      "proba": "khard --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "kalendarz-i-kontakty-caldav",
+      "wersja": "0.20.1"
+    },
+    {
+      "polecenie": "kill",
+      "sciezka": "/usr/bin/kill",
+      "dzial": "devops",
+      "do_czego": "kill (procps-ng 4.0.4; w bashu zwykle polecenie wbudowane): wysyła sygnał do procesu po PID - TERM domyślnie, HUP przeładowanie konfiguracji, INT, KILL (-9) w ostateczności; -l wypisuje sygnały. Konto admin sygnalizuje tylko własne procesy.",
+      "kiedy_uzywac": [
+        "zatrzymaj własny proces zawieszony w tle",
+        "przeładuj konfigurację własnej usługi (HUP)",
+        "lista nazw i numerów sygnałów (-l)"
+      ],
+      "wywolanie": "kill -TERM 12345",
+      "proba": "dpkg-query -W -f='${Status}' procps | grep -q 'install ok installed'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy",
+      "kiedy_NIE_uzywac": "Nie zatrzymuj procesow uslug produkcyjnych - to decyzja Operatora."
+    },
+    {
+      "polecenie": "lftp",
+      "sciezka": "/usr/bin/lftp",
+      "dzial": "devops",
+      "do_czego": "lftp 4.9.3: klient FTP, FTPS, SFTP i HTTP ze skryptami poleceń (-c, -e, -f), kolejką i wznawianiem; mirror -R wysyła katalog na serwer (--delete usuwa nadmiarowe pliki) - wdrożenie strony na hosting współdzielony bez SSH i gita.",
+      "kiedy_uzywac": [
+        "wdrożenie strony na hosting tylko z FTP albo FTPS",
+        "wyślij zbudowany katalog dist na serwer (mirror -R)",
+        "pobierz katalog z serwera FTP klienta (mirror)",
+        "lista plików na zdalnym FTP w skrypcie"
+      ],
+      "wywolanie": "lftp -u jan,\"$HASLO_FTP\" -e 'set ftp:ssl-force true; mirror -R --delete --verbose dist/ /public_html; quit' ftp.example.pl",
+      "proba": "lftp --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "transfer-plikow"
+    },
+    {
+      "polecenie": "listmonk",
+      "sciezka": "/danaco/programy/bin/listmonk",
+      "dzial": "devops",
+      "do_czego": "listmonk 6.2.0: menedżer newsletterów i list mailingowych (subskrybenci, segmenty, szablony, kampanie, API transakcyjne, statystyki) - jedna binarka Go z panelem WWW i bazą PostgreSQL; kopia wzorcowa, instancja w katalogu projektu, wysyłka przez SMTP projektu.",
+      "kiedy_uzywac": [
+        "newsletter albo lista mailingowa klienta",
+        "kampanie e-mail z segmentacją subskrybentów",
+        "API do wysyłki wiadomości transakcyjnych",
+        "test kampanii z przechwyceniem poczty w Mailpit"
+      ],
+      "wywolanie": "LISTMONK_ADMIN_USER=admin LISTMONK_ADMIN_PASSWORD='Zmien-To-Haslo' listmonk --install --idempotent --yes --config config.toml",
+      "proba": "listmonk --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "listmonk",
+      "kiedy_NIE_uzywac": "nie uruchamiac na stale z katalogu programow; instancja w katalogu projektu",
+      "wersja": "6.2.0"
+    },
+    {
+      "polecenie": "ln",
+      "sciezka": "/usr/bin/ln",
+      "dzial": "devops",
+      "do_czego": "ln (uutils coreutils 0.10): tworzy dowiązania symboliczne (-s) i twarde; -sfn podmienia istniejące dowiązanie do katalogu (np. przełączenie wydania „aktualne”), -r zapisuje ścieżkę względną.",
+      "kiedy_uzywac": [
+        "dowiązanie symboliczne (symlink) do pliku albo katalogu",
+        "przełącz dowiązanie na nowe wydanie (ln -sfn)",
+        "twarde dowiązanie zamiast kopii na tym samym dysku"
+      ],
+      "wywolanie": "ln -sfn wydania/2026-09-29 aktualne",
+      "proba": "ln --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "lnav",
+      "sciezka": "/danaco/programy/bin/lnav",
+      "dzial": "devops",
+      "do_czego": "lnav 0.14.1: przegląda i analizuje dzienniki z automatycznym rozpoznaniem formatu (syslog, JSON, logi dostępu WWW) - scala wiele plików chronologicznie, filtruje i odpowiada na zapytania SQL; -n działa bez interfejsu (do skryptów), -r czyta katalogi rekursywnie.",
+      "kiedy_uzywac": [
+        "diagnoza awarii z kilku dzienników naraz (log viewer)",
+        "policz błędy w logu według poziomu (SQL)",
+        "logi z wybranego okresu (--since, --until)",
+        "przegląd logów dostępu Caddy w JSON"
+      ],
+      "wywolanie": "lnav -n -c ';SELECT log_level, count(*) FROM all_logs GROUP BY log_level' app.log",
+      "proba": "lnav -V >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "lnav"
+    },
+    {
+      "polecenie": "logrotate",
+      "sciezka": "/usr/sbin/logrotate",
+      "dzial": "devops",
+      "do_czego": "logrotate 3.22: obraca, kompresuje i usuwa stare dzienniki według reguł (daily, rotate N, compress, copytruncate). Systemową konfigurację uruchamia root; konto admin rotuje logi projektu z własnym plikiem stanu (-s), a -d pokazuje plan bez zmian.",
+      "kiedy_uzywac": [
+        "rotacja logów aplikacji w katalogu projektu (log rotation)",
+        "sprawdź regułę logrotate na sucho (-d)",
+        "wymuś rotację po zmianie konfiguracji (-f)"
+      ],
+      "wywolanie": "logrotate -s logi/logrotate.state logrotate.conf",
+      "proba": "logrotate --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "ls",
+      "sciezka": "/usr/bin/ls",
+      "dzial": "devops",
+      "do_czego": "ls (uutils coreutils 0.10): wypisuje zawartość katalogu - -la ze szczegółami i plikami ukrytymi, -h czytelne rozmiary, -t według czasu modyfikacji, -S według rozmiaru, -R rekursywnie, --time-style=long-iso daty ISO.",
+      "kiedy_uzywac": [
+        "zawartość katalogu z prawami i rozmiarami",
+        "najnowsze pliki w katalogu (-t)",
+        "największe pliki w katalogu (-S)"
+      ],
+      "wywolanie": "ls -lah --time-style=long-iso wyniki/",
+      "proba": "ls -la / >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "lsblk",
+      "sciezka": "/usr/bin/lsblk",
+      "dzial": "devops",
+      "do_czego": "lsblk (util-linux 2.41): drzewo dysków, partycji, macierzy RAID (md) i punktów montowania z rozmiarem i systemem plików; -o wybór kolumn, -J wynik JSON. Tylko odczyt, działa bez roota.",
+      "kiedy_uzywac": [
+        "jakie dyski i partycje ma serwer",
+        "gdzie zamontowana jest partycja lub macierz RAID",
+        "rozmiary i systemy plików urządzeń w JSON (-J)"
+      ],
+      "wywolanie": "lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINTS",
+      "proba": "lsblk -J >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "lsof",
+      "sciezka": "/usr/bin/lsof",
+      "dzial": "devops",
+      "do_czego": "lsof 4.99.4: otwarte pliki, gniazda i porty procesów (-i :PORT, -p PID, +D katalog). Bez roota widzi tylko procesy konta admin - cudzej usługi na porcie nie pokaże; wtedy ss -ltn (sam port) albo Operator.",
+      "kiedy_uzywac": [
+        "który mój proces zajmuje port 8080 (port in use)",
+        "kto trzyma otwarty plik albo skasowany log",
+        "otwarte pliki i połączenia procesu (PID)"
+      ],
+      "wywolanie": "lsof -nP -iTCP:8080 -sTCP:LISTEN",
+      "proba": "lsof -nP -p $$ >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "mailpit",
+      "sciezka": "/danaco/programy/bin/mailpit",
+      "dzial": "devops",
+      "do_czego": "Mailpit 1.31.3: testowy serwer SMTP, który przechwytuje pocztę z aplikacji - podgląd HTML w przeglądarce, kontrola linków i spamu, REST API; uruchamiany na czas testów na 127.0.0.1 z bazą w pliku (--database), bez stałej usługi.",
+      "kiedy_uzywac": [
+        "test wysyłki maili z aplikacji albo sklepu (SMTP testowy)",
+        "podgląd e-maila transakcyjnego przed wdrożeniem",
+        "sprawdź treść wysłanej wiadomości przez API w teście",
+        "zastępczy sendmail do testów (mailpit sendmail)"
+      ],
+      "wywolanie": "mailpit --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025 --database ./mailpit.db",
+      "proba": "mailpit version --no-release-check >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "poczta-narzedzia",
+      "wersja": "1.31.3"
+    },
+    {
+      "polecenie": "mbsync",
+      "sciezka": "/usr/bin/mbsync",
+      "dzial": "devops",
+      "do_czego": "Synchronizuje skrzynki IMAP z lokalnym Maildir (isync).",
+      "kiedy_uzywac": [
+        "kopia skrzynki IMAP",
+        "pobierz pocztę do indeksowania"
+      ],
+      "wywolanie": "mbsync -a",
+      "proba": "mbsync --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "poczta-tekstowa",
+      "wersja": "1.5.1"
+    },
+    {
+      "polecenie": "md5sum",
+      "sciezka": "/usr/bin/md5sum",
+      "dzial": "devops",
+      "do_czego": "md5sum (uutils coreutils 0.10): liczy i sprawdza (-c) sumy MD5 - czy pliki są identyczne i czy zgadzają się z listą sum od dostawcy. Do weryfikacji bezpieczeństwa pobrań: sha256sum, dla bardzo dużych plików szybszy b3sum.",
+      "kiedy_uzywac": [
+        "czy dwa pliki są identyczne (checksum MD5)",
+        "sprawdź sumę MD5 podaną przez dostawcę",
+        "wykryj zmienione pliki według listy sum (-c)"
+      ],
+      "wywolanie": "md5sum -c sumy.md5",
+      "proba": "echo -n abc | md5sum | grep -q '^900150983cd24fb0d6963f7d28e17f72'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "meshcentral",
+      "sciezka": "/danaco/programy/bin/meshcentral",
+      "dzial": "devops",
+      "do_czego": "MeshCentral 1.2.5 (Node): własny portal zdalnego zarządzania komputerami i telefonami - pulpit, terminal, pliki i polecenia przez agenta instalowanego przez użytkownika. Kopia wzorcowa: instancja per projekt, nakładka dodaje --datapath ./meshcentral-data i --filespath.",
+      "kiedy_uzywac": [
+        "zdalny dostęp do urządzeń użytkownika (z jego zgodą)",
+        "panel zdalnego wsparcia (remote support) dla klienta",
+        "lokalna próba MeshCentral na porcie powyżej 1024"
+      ],
+      "wywolanie": "meshcentral --port 14443 --redirport 0 --aliasport 14443 --cert localhost",
+      "proba": "meshcentral --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "meshcentral",
+      "kiedy_NIE_uzywac": "bez zgody i inicjatywy uzytkownika; nie jako stala usluga serwera",
+      "wersja": "1.2.5"
+    },
+    {
+      "polecenie": "mkdir",
+      "sciezka": "/usr/bin/mkdir",
+      "dzial": "devops",
+      "do_czego": "mkdir (uutils coreutils 0.10): tworzy katalogi; -p całą ścieżkę naraz i bez błędu, gdy katalog już jest, -m z prawami. W katalogu domowym (root:admin 0750) nowych katalogów nie założysz - pracuj w projekcie albo w $TMPDIR.",
+      "kiedy_uzywac": [
+        "załóż strukturę katalogów projektu (-p)",
+        "katalog na wyniki przed zapisem plików",
+        "katalog z prawami 700 na dane poufne (-m)"
+      ],
+      "wywolanie": "mkdir -p wyniki/{raporty,wykresy}",
+      "proba": "mkdir --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "mktemp",
+      "sciezka": "/usr/bin/mktemp",
+      "dzial": "devops",
+      "do_czego": "mktemp (uutils coreutils 0.10): tworzy unikalny plik albo katalog (-d) tymczasowy w $TMPDIR (/danaco/cache/konta/<konto>/tmp, czyszczony po 2 dniach) i wypisuje jego ścieżkę; -t wzorzec z XXXXXX, -p inny katalog.",
+      "kiedy_uzywac": [
+        "katalog roboczy na pliki pośrednie skryptu",
+        "plik tymczasowy bez kolizji nazw",
+        "katalog tymczasowy w wybranym miejscu (-p)"
+      ],
+      "wywolanie": "roboczy=$(mktemp -d -t konwersja.XXXXXX)",
+      "proba": "mktemp -u | grep -q tmp",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "mount",
+      "sciezka": "/usr/bin/mount",
+      "dzial": "devops",
+      "do_czego": "mount (util-linux 2.41): wypisuje zamontowane systemy plików z opcjami (-t ext4 filtruje typ); montowanie i odmontowywanie wymaga roota i na tym serwerze należy do Operatora. Czytelniejsze drzewo montowań: findmnt.",
+      "kiedy_uzywac": [
+        "jakie systemy plików są zamontowane i z jakimi opcjami",
+        "czy katalog jest osobnym punktem montowania",
+        "czy dysk jest zamontowany tylko do odczytu"
+      ],
+      "wywolanie": "mount -t ext4",
+      "proba": "mount | grep -q ' on / '",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Montowania i odmontowywania na tym serwerze nie rusza agent."
+    },
+    {
+      "polecenie": "msmtp",
+      "sciezka": "/usr/bin/msmtp",
+      "dzial": "devops",
+      "do_czego": "Wysyła pocztę przez SMTP z wiersza poleceń (zgodny z sendmail).",
+      "kiedy_uzywac": [
+        "wyślij e-mail ze skryptu",
+        "powiadomienie mailowe z zadania cyklicznego"
+      ],
+      "wywolanie": "msmtp -C msmtprc -a konto adres < wiad.eml",
+      "proba": "msmtp --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "poczta-tekstowa",
+      "wersja": "1.8.32"
+    },
+    {
+      "polecenie": "mtr",
+      "sciezka": "/usr/bin/mtr",
+      "dzial": "devops",
+      "do_czego": "mtr 0.95: łączy traceroute i ping - pokazuje każdy przeskok do hosta ze stratami i opóźnieniami; raport -r -c N do skryptów, --json, TCP albo UDP zamiast ICMP (-T -P 443). Działa bez roota (cap_net_raw).",
+      "kiedy_uzywac": [
+        "wolne albo zrywane połączenie do serwera (packet loss)",
+        "gdzie po drodze giną pakiety (traceroute)",
+        "raport trasy dla dostawcy łącza",
+        "czy port TCP jest osiągalny po drodze (-T -P)"
+      ],
+      "wywolanie": "mtr -r -w -c 20 -n example.com",
+      "proba": "mtr -r -c 1 -G 0.3 -n 127.0.0.1 >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-archiwa-siec"
+    },
+    {
+      "polecenie": "mv",
+      "sciezka": "/usr/bin/mv",
+      "dzial": "devops",
+      "do_czego": "mv (GNU coreutils 9.7, nie uutils): przenosi pliki i katalogi oraz zmienia nazwy; -n nie nadpisuje, -i pyta, -b zostawia kopię zastępowanego pliku, -t katalog docelowy. Między dyskami kopiuje i usuwa źródło.",
+      "kiedy_uzywac": [
+        "zmiana nazwy pliku albo katalogu",
+        "przeniesienie wyników do katalogu docelowego",
+        "przywrócenie pliku z kosza /danaco/kosz na miejsce"
+      ],
+      "wywolanie": "mv -n raport-roboczy.pdf wyniki/raport-2026-09.pdf",
+      "proba": "mv --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "nats-server",
+      "sciezka": "/danaco/programy/bin/nats-server",
+      "dzial": "devops",
+      "do_czego": "Lekka szyna komunikatow pub/sub z JetStream (strumienie, kolejki, KV); usluga na zadanie.",
+      "kiedy_uzywac": [
+        "komunikaty miedzy uslugami projektu",
+        "kolejka zadan z JetStream"
+      ],
+      "wywolanie": "nats-server -js -a 127.0.0.1 -sd dane-js",
+      "proba": "nats-server --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "uslugi-zaplecza-na-zadanie",
+      "wersja": "2.15.0"
+    },
+    {
+      "polecenie": "netlify",
+      "sciezka": "/danaco/programy/bin/netlify",
+      "dzial": "devops",
+      "do_czego": "Budowa i wdrozenia Netlify (netlify.toml, funkcje, przekierowania); lokalny build offline, wdrozenie z tokenem.",
+      "kiedy_uzywac": [
+        "projekt klienta hostowany na Netlify",
+        "sprawdzenie netlify.toml lokalnie"
+      ],
+      "wywolanie": "netlify build --offline",
+      "proba": "netlify --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wdrozenia-jamstack-dns",
+      "wersja": "27.10.0"
+    },
+    {
+      "polecenie": "notmuch",
+      "sciezka": "/usr/bin/notmuch",
+      "dzial": "devops",
+      "do_czego": "Indeksuje skrzynki Maildir i wyszukuje pocztę pełnotekstowo (tagi, wątki, JSON).",
+      "kiedy_uzywac": [
+        "przeszukaj archiwum poczty",
+        "znajdź wątki od klienta z danego okresu"
+      ],
+      "wywolanie": "notmuch search --format=json 'from:klient'",
+      "proba": "notmuch --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "poczta-tekstowa",
+      "wersja": "0.40"
+    },
+    {
+      "polecenie": "ntl",
+      "sciezka": "/danaco/programy/kod/node/bin/ntl",
+      "dzial": "devops",
+      "do_czego": "Netlify CLI 27.10.0 pod krótką nazwą ntl (surowe polecenie bez nakładki netlify, która wyłącza telemetrię): lokalny build, netlify dev, funkcje, przekierowania i wdrożenia (deploy) z tokenem NETLIFY_AUTH_TOKEN. W skryptach: netlify.",
+      "kiedy_uzywac": [
+        "instrukcja albo skrypt z poleceniem ntl (Netlify)",
+        "lokalny build projektu Netlify (ntl build)",
+        "wdrożenie strony na Netlify z tokenem"
+      ],
+      "wywolanie": "ntl build && ntl deploy --dir dist --prod",
+      "proba": "ntl --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "opentelemetry-bootstrap",
+      "sciezka": "/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/opentelemetry-bootstrap",
+      "dzial": "devops",
+      "do_czego": "opentelemetry-bootstrap 0.58b0 (środowisko semgrep, polecenie przypadkowe): wykrywa biblioteki zainstalowane we własnym środowisku i wypisuje pasujące pakiety instrumentacji OpenTelemetry (-a requirements). Zależności projektu nie widzi, a -a install pisze do katalogu root.",
+      "kiedy_uzywac": [
+        "lista pakietów opentelemetry-instrumentation-* do requirements",
+        "które biblioteki Pythona mają gotową instrumentację OpenTelemetry"
+      ],
+      "wywolanie": "opentelemetry-bootstrap -a requirements",
+      "proba": "opentelemetry-bootstrap -a requirements | grep -q opentelemetry-instrumentation-",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "uslugi-python-w-piaskownicy",
+      "kiedy_NIE_uzywac": "Do projektu: dodaj opentelemetry-distro i opentelemetry-exporter-otlp do venv projektu i uruchom stamtąd opentelemetry-bootstrap -a install; wersja z PATH widzi tylko pakiety środowiska semgrep."
+    },
+    {
+      "polecenie": "opentelemetry-instrument",
+      "sciezka": "/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/opentelemetry-instrument",
+      "dzial": "devops",
+      "do_czego": "opentelemetry-instrument 0.58b0 (środowisko semgrep): uruchamia program Pythona z automatycznym śledzeniem OpenTelemetry (OTLP albo console); opentelemetry-distro 0.58b0 konfiguruje SDK. Python spoza środowiska zgłosi No module named opentelemetry – w projekcie zainstaluj distro w jego venv.",
+      "kiedy_uzywac": [
+        "ślady OpenTelemetry aplikacji Pythona bez zmian w kodzie (tracing)",
+        "wysyłka śladów aplikacji do Jaegera przez OTLP"
+      ],
+      "wywolanie": "OTEL_SERVICE_NAME=sklep OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 opentelemetry-instrument python aplikacja.py",
+      "proba": "opentelemetry-instrument --traces_exporter console --metrics_exporter none --logs_exporter none /danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/python -c 'import sys; from opentelemetry import trace; sys.exit(type(trace.get_tracer_provider()).__name__ != \"TracerProvider\")'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "uslugi-python-w-piaskownicy",
+      "kiedy_NIE_uzywac": "W projekcie: uv add opentelemetry-distro opentelemetry-exporter-otlp, potem opentelemetry-bootstrap -a install i opentelemetry-instrument z venv projektu."
+    },
+    {
+      "polecenie": "parallel",
+      "sciezka": "/usr/bin/parallel",
+      "dzial": "devops",
+      "do_czego": "Uruchamia polecenia rownolegle na wielu plikach i rdzeniach (GNU parallel).",
+      "kiedy_uzywac": [
+        "przetworz tysiace plikow na wszystkich rdzeniach",
+        "rownolegla konwersja obrazow"
+      ],
+      "wywolanie": "ls *.png | parallel --will-cite -j8 'cmd {}'",
+      "proba": "parallel --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "shell-potoki-rownolegle",
+      "wersja": "20240222"
+    },
+    {
+      "polecenie": "php-fpm8.5",
+      "sciezka": "/usr/sbin/php-fpm8.5",
+      "dzial": "devops",
+      "do_czego": "PHP-FPM 8.5: pule PHP per projekt za Caddy (php_fastcgi) dla WordPress, Laravel i sklepow.",
+      "kiedy_uzywac": [
+        "aplikacja PHP za Caddy na serwerze",
+        "pula PHP z limitem procesow dla projektu"
+      ],
+      "wywolanie": "php-fpm8.5 -y fpm.conf",
+      "proba": "php-fpm8.5 -v >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "uslugi-zaplecza-na-zadanie",
+      "wersja": "8.5.4 (apt), + php8.5-pcov 1.0.12"
+    },
+    {
+      "polecenie": "ps",
+      "sciezka": "/usr/bin/ps",
+      "dzial": "devops",
+      "do_czego": "ps (procps-ng 4.0.4): migawka procesów do skryptu - ps aux, własne kolumny (-eo pid,user,%cpu,%mem,etime,cmd), sortowanie (--sort=-%mem), wybór po PID (-p) albo nazwie (-C). Widzi procesy wszystkich kont.",
+      "kiedy_uzywac": [
+        "czy proces albo usługa działa",
+        "które procesy zużywają najwięcej pamięci",
+        "od kiedy działa proces (etime)",
+        "pełna linia poleceń procesu"
+      ],
+      "wywolanie": "ps -eo pid,user,%cpu,%mem,etime,cmd --sort=-%mem | head -15",
+      "proba": "ps -p 1 -o comm= >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "pv",
+      "sciezka": "/usr/bin/pv",
+      "dzial": "devops",
+      "do_czego": "pv 1.10.3: pokazuje postęp, przepustowość i szacowany czas danych płynących przez potok (pasek albo -n liczby do skryptu); -L ogranicza prędkość, -l liczy wiersze. Wstawiany między polecenia albo zamiast cat.",
+      "kiedy_uzywac": [
+        "postęp importu dużego zrzutu bazy (progress bar)",
+        "ile zostało do końca kopiowania albo kompresji",
+        "ograniczenie przepustowości transferu (-L)",
+        "tempo przetwarzania wierszy w potoku (-l)"
+      ],
+      "wywolanie": "pv zrzut.sql.gz | gunzip | psql baza_projektu",
+      "proba": "echo abc | pv -q | grep -qx abc",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "shell-potoki-rownolegle",
+      "wersja": "1.10.3"
+    },
+    {
+      "polecenie": "pwsh",
+      "sciezka": "/danaco/programy/bin/pwsh",
+      "dzial": "devops",
+      "do_czego": "PowerShell 7 na Linuksie: skrypty administracji Windows, Microsoft 365, Azure i zdalne sesje przez SSH.",
+      "kiedy_uzywac": [
+        "skrypt PowerShell od klienta",
+        "automatyzacja Windows z serwera"
+      ],
+      "wywolanie": "pwsh -NoProfile -File skrypt.ps1",
+      "proba": "pwsh -NoProfile -Command '$PSVersionTable.PSVersion' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "pwsh",
+      "wersja": "7.6.6"
+    },
+    {
+      "polecenie": "python-komunikacja",
+      "sciezka": "/danaco/programy/bin/python-komunikacja",
+      "dzial": "devops",
+      "do_czego": "Python 3.13 ze środowiskiem do poczty i kalendarzy: IMAPClient 4.1 (IMAP, IDLE, flagi, wyszukiwanie), caldav 3.3 (Radicale, Nextcloud, Google), icalendar 7.3 (pliki .ics) i recurring-ical-events 3.8 (rozwijanie zdarzeń cyklicznych RRULE).",
+      "kiedy_uzywac": [
+        "skrypt czytający skrzynkę IMAP",
+        "zdarzenia z kalendarza CalDAV do raportu",
+        "utwórz albo odczytaj plik .ics",
+        "rozwiń zdarzenia cykliczne na konkretne terminy"
+      ],
+      "wywolanie": "python-komunikacja -c \"import icalendar; k=icalendar.Calendar.from_ical(open('zaproszenie.ics','rb').read()); print([str(e.get('SUMMARY')) for e in k.walk('VEVENT')])\"",
+      "proba": "python-komunikacja -c 'import imapclient, caldav, icalendar, recurring_ical_events' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "poczta-narzedzia",
+      "wersja": "3.13.15"
+    },
+    {
+      "polecenie": "rabbitmq-diagnostics",
+      "sciezka": "/danaco/programy/bin/rabbitmq-diagnostics",
+      "dzial": "devops",
+      "do_czego": "RabbitMQ 4.3.6: diagnostyka i kontrole zdrowia węzła - status, ping, check_running, alarmy, porty nasłuchu, kolejki, połączenia, konsumenci, wersja Erlanga. Węzeł projektu podaj jawnie (-n projekt@localhost): domyślny rabbit@danaco-nexus się nie połączy.",
+      "kiedy_uzywac": [
+        "czy węzeł RabbitMQ projektu działa (ping, check_running)",
+        "alarmy pamięci albo dysku brokera",
+        "lista kolejek z liczbą komunikatów (list_queues)",
+        "kontrola zdrowia (health check) w skrypcie wdrożenia"
+      ],
+      "wywolanie": "rabbitmq-diagnostics -n projekt@localhost check_running",
+      "proba": "rabbitmq-diagnostics version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "rabbitmq-plugins",
+      "sciezka": "/danaco/programy/bin/rabbitmq-plugins",
+      "dzial": "devops",
+      "do_czego": "RabbitMQ 4.3.6: włącza, wyłącza i wypisuje wtyczki węzła (panel rabbitmq_management, MQTT, STOMP); --offline zmienia plik enabled_plugins bez działającego węzła. Domyślny plik leży w katalogu programu tylko do odczytu - ustaw RABBITMQ_ENABLED_PLUGINS_FILE w projekcie.",
+      "kiedy_uzywac": [
+        "włącz panel WWW RabbitMQ (rabbitmq_management)",
+        "obsługa MQTT albo STOMP w brokerze projektu",
+        "które wtyczki są włączone (list)"
+      ],
+      "wywolanie": "RABBITMQ_ENABLED_PLUGINS_FILE=$PWD/rabbit/enabled_plugins rabbitmq-plugins --offline enable rabbitmq_management",
+      "proba": "rabbitmq-plugins version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "rabbitmq-queues",
+      "sciezka": "/danaco/programy/bin/rabbitmq-queues",
+      "dzial": "devops",
+      "do_czego": "RabbitMQ 4.3.6: operacje na kolejkach kworum i strumieniach - stan kworum i replik (quorum_status), podgląd komunikatu (peek), dodawanie i usuwanie replik, równoważenie liderów, kontrole przed wyłączeniem węzła klastra; węzeł podaj przez -n projekt@localhost.",
+      "kiedy_uzywac": [
+        "stan kolejki kworum (quorum_status)",
+        "podejrzyj komunikat w kolejce kworum (peek)",
+        "przeniesienie replik przed wyłączeniem węzła klastra"
+      ],
+      "wywolanie": "rabbitmq-queues -n projekt@localhost quorum_status faktury",
+      "proba": "rabbitmq-queues help quorum_status 2>&1 | grep -q quorum_status",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "rabbitmq-server",
+      "sciezka": "/danaco/programy/bin/rabbitmq-server",
+      "dzial": "devops",
+      "do_czego": "RabbitMQ 4.3.6 (generic-unix, Erlang/OTP 27): broker AMQP 0-9-1 i 1.0, MQTT i STOMP z panelem; węzeł per projekt bez stałej usługi. Katalogi danych, logów i enabled_plugins ustaw w projekcie, nazwa węzła @localhost - domyślna rabbit@danaco-nexus nie startuje (epmd).",
+      "kiedy_uzywac": [
+        "kolejka zadań AMQP dla aplikacji (Celery, workery)",
+        "integracja wymagająca RabbitMQ albo MQTT",
+        "broker komunikatów (message broker) z panelem WWW w projekcie"
+      ],
+      "wywolanie": "export RABBITMQ_BASE=$PWD/rabbit RABBITMQ_MNESIA_BASE=$PWD/rabbit/mnesia RABBITMQ_LOG_BASE=$PWD/rabbit/log RABBITMQ_ENABLED_PLUGINS_FILE=$PWD/rabbit/enabled_plugins RABBITMQ_NODENAME=projekt@localhost; rabbitmq-server -detached",
+      "proba": "rabbitmqctl version | grep -q '^4\\.3'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "uslugi-zaplecza-na-zadanie",
+      "wersja": "4.3.6 (generic-unix) na Erlang/OTP 27"
+    },
+    {
+      "polecenie": "rabbitmq-streams",
+      "sciezka": "/danaco/programy/bin/rabbitmq-streams",
+      "dzial": "devops",
+      "do_czego": "RabbitMQ 4.3.6: zarządzanie strumieniami (stream queues) - stan strumienia i offsety konsumentów (stream_status --tracking), dodawanie i usuwanie replik, restart strumienia, status koordynatora Raft; węzeł podaj przez -n projekt@localhost.",
+      "kiedy_uzywac": [
+        "stan strumienia RabbitMQ i jego replik",
+        "offsety konsumentów strumienia (--tracking)",
+        "restart zawieszonego strumienia"
+      ],
+      "wywolanie": "rabbitmq-streams -n projekt@localhost stream_status zdarzenia --tracking",
+      "proba": "rabbitmq-streams help stream_status 2>&1 | grep -q stream_status",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "rabbitmq-upgrade",
+      "sciezka": "/danaco/programy/bin/rabbitmq-upgrade",
+      "dzial": "devops",
+      "do_czego": "RabbitMQ 4.3.6: bezpieczna aktualizacja węzła - tryb serwisowy (drain) i powrót do pracy (revive), czekanie na zapas kworum kolejek przed wyłączeniem, zadania po aktualizacji (post_upgrade); węzeł podaj przez -n projekt@localhost.",
+      "kiedy_uzywac": [
+        "węzeł RabbitMQ w tryb serwisowy przed aktualizacją",
+        "powrót węzła do pracy po aktualizacji (revive)",
+        "czy wyłączenie węzła nie zerwie kworum kolejek"
+      ],
+      "wywolanie": "rabbitmq-upgrade -n projekt@localhost drain",
+      "proba": "rabbitmq-upgrade help drain 2>&1 | grep -q drain",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "rabbitmqctl",
+      "sciezka": "/danaco/programy/bin/rabbitmqctl",
+      "dzial": "devops",
+      "do_czego": "RabbitMQ 4.3.6: główne narzędzie administracyjne węzła - stop, status, użytkownicy i uprawnienia, vhosty, kolejki (list_queues), polityki, await_startup. Węzeł projektu podaj jawnie (-n projekt@localhost); po pracy zatrzymaj go poleceniem stop.",
+      "kiedy_uzywac": [
+        "zatrzymaj węzeł RabbitMQ projektu po pracy",
+        "użytkownik i uprawnienia dla aplikacji (add_user, set_permissions)",
+        "lista kolejek z liczbą komunikatów",
+        "poczekaj na start węzła w skrypcie (await_startup)"
+      ],
+      "wywolanie": "rabbitmqctl -n projekt@localhost list_queues name messages consumers",
+      "proba": "rabbitmqctl version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "radicale",
+      "sciezka": "/danaco/programy/bin/radicale",
+      "dzial": "devops",
+      "do_czego": "Serwer kalendarzy i kontaktow CalDAV/CardDAV (Radicale) do projektow klientow: instancja w katalogu projektu na 127.0.0.1, konta htpasswd bcrypt (radicale-haslo).",
+      "kiedy_uzywac": [
+        "wspolny kalendarz lub rezerwacje w projekcie klienta",
+        "test integracji CalDAV/CardDAV aplikacji",
+        "ksiazka adresowa dla zespolu"
+      ],
+      "wywolanie": "echo haslo | radicale-haslo jan users && radicale --server-hosts 127.0.0.1:5232 --auth-type htpasswd --auth-htpasswd-filename users --auth-htpasswd-encryption bcrypt --storage-filesystem-folder ./dane",
+      "proba": "radicale --version 2>/dev/null | grep -q '^3\\.'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "radicale",
+      "kiedy_NIE_uzywac": "Nie uruchamiac na stale ani bez --auth-type htpasswd; pelny groupware z poczta - poza zakresem.",
+      "wersja": "3.8.1"
+    },
+    {
+      "polecenie": "radicale-haslo",
+      "sciezka": "/danaco/programy/bin/radicale-haslo",
+      "dzial": "devops",
+      "do_czego": "Pomocnik Danaco do Radicale 3.8: dopisuje albo zmienia konto w pliku htpasswd z hasłem bcrypt; hasło czyta ze stdin (bez terminala) albo z pytania, nigdy z argumentu; plik domyślnie ./users z prawami 600.",
+      "kiedy_uzywac": [
+        "konto użytkownika kalendarza Radicale w projekcie",
+        "zmiana hasła konta CalDAV/CardDAV",
+        "plik htpasswd z bcrypt bez apache2-utils"
+      ],
+      "wywolanie": "printf '%s\\n' \"$HASLO_JANA\" | radicale-haslo jan users",
+      "proba": "radicale-haslo --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "radicale"
+    },
+    {
+      "polecenie": "rclone",
+      "sciezka": "/danaco/programy/bin/rclone",
+      "dzial": "devops",
+      "do_czego": "rclone: kopiowanie i synchronizacja plikow z 70+ chmurami (Drive, OneDrive, S3, WebDAV, SFTP).",
+      "kiedy_uzywac": [
+        "pliki klienta w chmurze",
+        "kopia na S3"
+      ],
+      "wywolanie": "rclone copy gdrive:Faktury ./faktury",
+      "proba": "rclone version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "transfer-plikow",
+      "wersja": "1.75.1"
+    },
+    {
+      "polecenie": "readlink",
+      "sciezka": "/usr/bin/readlink",
+      "dzial": "devops",
+      "do_czego": "readlink (uutils coreutils 0.10): pokazuje cel dowiązania symbolicznego; -f rozwija całą ścieżkę do pliku docelowego (np. nakładkę z /danaco/programy/bin albo /usr/bin/ls do binarki uutils), -m działa też dla nieistniejących ścieżek.",
+      "kiedy_uzywac": [
+        "dokąd prowadzi dowiązanie symboliczne (symlink)",
+        "prawdziwy plik programu z PATH",
+        "ścieżka bez dowiązań w skrypcie (-f)"
+      ],
+      "wywolanie": "readlink -f \"$(command -v cp)\"",
+      "proba": "readlink -m /a/b/../c | grep -qx /a/c",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "readpst",
+      "sciezka": "/usr/bin/readpst",
+      "dzial": "devops",
+      "do_czego": "Rozpakowuje archiwa Outlook PST/OST do EML albo mbox (migracja poczty).",
+      "kiedy_uzywac": [
+        "otworz plik pst",
+        "przenies poczte z Outlooka",
+        "eksport maili z archiwum pst"
+      ],
+      "wywolanie": "readpst -e -o wynik archiwum.pst",
+      "proba": "readpst -V >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "odzysk-i-porzadkowanie-danych",
+      "wersja": "0.6.76"
+    },
+    {
+      "polecenie": "realpath",
+      "sciezka": "/usr/bin/realpath",
+      "dzial": "devops",
+      "do_czego": "realpath (uutils coreutils 0.10): zamienia ścieżkę na bezwzględną bez dowiązań i „..”; --relative-to liczy ścieżkę względną między katalogami, -m działa dla nieistniejących ścieżek, -s nie rozwija dowiązań.",
+      "kiedy_uzywac": [
+        "pełna ścieżka pliku do raportu albo konfiguracji",
+        "ścieżka względna między katalogami (--relative-to)",
+        "ujednolicenie ścieżek przed porównaniem"
+      ],
+      "wywolanie": "realpath --relative-to=/danaco/projekty/klient wyniki/raport.pdf",
+      "proba": "realpath -m /a/b/../c | grep -qx /a/c",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "rm",
+      "sciezka": "/danaco/programy/bin/rm",
+      "dzial": "devops",
+      "do_czego": "rm to nakładka Danaco (bash) zamiast GNU rm: nie kasuje trwale, tylko przenosi pliki i katalogi do kosza /danaco/kosz z oryginalną ścieżką i znacznikiem czasu; naprawdę usuwa m.in. w /tmp, $TMPDIR, ~/tmp i /danaco/poczta, odmawia usunięcia punktu montowania.",
+      "kiedy_uzywac": [
+        "usuń plik albo katalog z projektu (trafi do kosza)",
+        "sprzątanie plików tymczasowych w $TMPDIR",
+        "odzyskanie skasowanego pliku z /danaco/kosz (mv z powrotem)"
+      ],
+      "wywolanie": "rm -r stare-wyniki/",
+      "proba": "test -w /danaco/kosz && bash -n /danaco/programy/bin/rm",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "rm",
+      "kiedy_NIE_uzywac": "Do plikow tymczasowych w $TMPDIR nie trzeba kosza, ale nie omijaj nakladki w projektach."
+    },
+    {
+      "polecenie": "rsync",
+      "sciezka": "/usr/bin/rsync",
+      "dzial": "devops",
+      "do_czego": "rsync 3.4.1: synchronizuje katalogi lokalnie i przez SSH, przesyłając tylko różnice - zachowuje prawa i czasy (-a), usuwa w celu to, czego nie ma w źródle (--delete), -n próba na sucho, --link-dest kopie przyrostowe. Chmury (S3, Drive, OneDrive): rclone.",
+      "kiedy_uzywac": [
+        "zsynchronizuj katalog z serwerem przez SSH",
+        "przyrostowa kopia zapasowa katalogu (incremental backup)",
+        "wdrożenie zbudowanej strony na serwer z SSH",
+        "podgląd zmian przed synchronizacją (-n, dry run)"
+      ],
+      "wywolanie": "rsync -az --delete dist/ wdrozenie@serwer.example.pl:/srv/www/strona/",
+      "proba": "rsync -an /etc/hostname \"$TMPDIR/\" >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "rsync",
+      "kiedy_NIE_uzywac": "W piaskownicy agenta Nexusa SSH na porcie 22 jest zablokowane (pośrednik przepuszcza tylko 80 i 443) - tam rsync działa tylko lokalnie."
+    },
+    {
+      "polecenie": "sha256sum",
+      "sciezka": "/usr/bin/sha256sum",
+      "dzial": "devops",
+      "do_czego": "sha256sum (uutils coreutils 0.10): liczy i sprawdza (-c) sumy SHA-256 - weryfikacja pobranych wydań z plikiem SHA256SUMS (--ignore-missing) i integralności kopii. Dla bardzo dużych plików szybszy b3sum (BLAKE3).",
+      "kiedy_uzywac": [
+        "weryfikacja pobranego pliku (checksum SHA-256)",
+        "lista sum SHA-256 wyników do przekazania klientowi",
+        "sprawdź kopię po przeniesieniu (-c SHA256SUMS)"
+      ],
+      "wywolanie": "sha256sum -c --ignore-missing SHA256SUMS",
+      "proba": "echo -n abc | sha256sum | grep -q '^ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "sleep",
+      "sciezka": "/usr/bin/sleep",
+      "dzial": "devops",
+      "do_czego": "sleep (uutils coreutils 0.10): wstrzymuje skrypt na podany czas, także ułamki i jednostki s, m, h, d (sleep 0.5, sleep 2m) - odstępy między kolejnymi próbami w pętli oczekiwania.",
+      "kiedy_uzywac": [
+        "odstęp między kolejnymi próbami w pętli (retry)",
+        "krótkie odczekanie na start usługi przed sprawdzeniem portu"
+      ],
+      "wywolanie": "for i in $(seq 10); do curl -sf http://127.0.0.1:8000/ && break; sleep 2; done",
+      "proba": "sleep 0.1 >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy",
+      "kiedy_NIE_uzywac": "Nie zastepuj nim czekania na wynik - uruchom prace w tle i wroc po wynik."
+    },
+    {
+      "polecenie": "ss",
+      "sciezka": "/usr/bin/ss",
+      "dzial": "devops",
+      "do_czego": "ss (iproute2 6.19): gniazda sieciowe i nasłuchujące porty - -ltn porty TCP, -lun UDP, -p proces (bez roota tylko własne), -s podsumowanie, filtry typu 'sport = :443'. Następca netstat.",
+      "kiedy_uzywac": [
+        "co nasłuchuje na porcie serwera (listening ports)",
+        "czy moja aplikacja otworzyła port",
+        "liczba połączeń TCP według stanu (-s)",
+        "połączenia do konkretnego portu (filtr)"
+      ],
+      "wywolanie": "ss -ltnp 'sport = :8080'",
+      "proba": "ss -ltn >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-archiwa-siec"
+    },
+    {
+      "polecenie": "ssh",
+      "sciezka": "/usr/bin/ssh",
+      "dzial": "devops",
+      "do_czego": "Klient OpenSSH 10.2: polecenia i powłoka na zdalnym serwerze, tunele portów (-L, -R, -D), skok przez serwer pośredni (-J), logowanie kluczem bez pytań (-o BatchMode=yes w skryptach); ten sam kanał wykorzystują scp, sftp, rsync i git.",
+      "kiedy_uzywac": [
+        "polecenie na serwerze klienta przez SSH",
+        "tunel (port forwarding) do bazy dostępnej tylko na serwerze (-L)",
+        "wdrożenie zdalne w skrypcie bez pytania o hasło",
+        "połączenie przez serwer pośredni (-J, bastion)"
+      ],
+      "wywolanie": "ssh -o BatchMode=yes -N -L 5433:127.0.0.1:5432 wdrozenie@serwer.example.pl",
+      "proba": "ssh -V >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ssh",
+      "kiedy_NIE_uzywac": "W piaskownicy agenta Nexusa pośrednik sieci przepuszcza tylko porty 80 i 443 - SSH na port 22 dostaje 403; git przez HTTPS, SSH tylko do hostów na porcie 443 (np. ssh.github.com)."
+    },
+    {
+      "polecenie": "stat",
+      "sciezka": "/usr/bin/stat",
+      "dzial": "devops",
+      "do_czego": "stat (uutils coreutils 0.10): metadane pliku - prawa, właściciel, rozmiar, i-węzeł, czasy dostępu i modyfikacji; -c z formatem (%a %U:%G %s %y) daje pojedyncze wartości do skryptu.",
+      "kiedy_uzywac": [
+        "prawa i właściciel pliku",
+        "kiedy plik był ostatnio zmieniony",
+        "rozmiar pliku w bajtach w skrypcie (-c %s)"
+      ],
+      "wywolanie": "stat -c '%a %U:%G %s %y %n' raport.pdf",
+      "proba": "stat -c %s /etc/hostname >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "sync",
+      "sciezka": "/usr/bin/sync",
+      "dzial": "devops",
+      "do_czego": "sync (uutils coreutils 0.10): wymusza zapis buforów z pamięci na dysk - całego systemu, wskazanych plików albo ich systemu plików (-f); przed odłączeniem nośnika i po zapisaniu ważnej kopii.",
+      "kiedy_uzywac": [
+        "przed odłączeniem nośnika USB",
+        "po zapisaniu kopii zapasowej przed restartem",
+        "utrwal konkretny plik na dysku"
+      ],
+      "wywolanie": "sync -f kopie/baza-2026-09-29.sql.gz",
+      "proba": "sync --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "syncthing",
+      "sciezka": "/usr/bin/syncthing",
+      "dzial": "devops",
+      "do_czego": "Syncthing 1.29.5: synchronizacja katalogów peer-to-peer między serwerem a urządzeniami użytkownika, szyfrowana, bez chmury pośredniczącej; instancja per użytkownik z własnym --home i panelem WWW na 127.0.0.1, nie jako stała usługa.",
+      "kiedy_uzywac": [
+        "synchronizacja plików z komputerem użytkownika",
+        "katalog wspólny z telefonem",
+        "zamiennik Dropboxa bez usług trzecich (P2P sync)"
+      ],
+      "wywolanie": "syncthing serve --home=$PWD/syncthing --no-browser --gui-address=127.0.0.1:8384 --no-default-folder",
+      "proba": "syncthing --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "syncthing",
+      "kiedy_NIE_uzywac": "nie wlaczac jako uslugi systemowej; parowanie tylko z inicjatywy uzytkownika",
+      "wersja": "1.29.5"
+    },
+    {
+      "polecenie": "systemctl",
+      "sciezka": "/usr/bin/systemctl",
+      "dzial": "devops",
+      "do_czego": "systemctl (systemd 259): stan usług i jednostek - status, is-active, list-units --failed, list-timers, show. Na tym serwerze agent tylko odczytuje stan (np. danaco-caddy); start, stop i restart usług należą do Operatora.",
+      "kiedy_uzywac": [
+        "czy usługa działa (is-active, status)",
+        "które usługi są w stanie failed",
+        "kiedy uruchomią się zaplanowane timery (list-timers)",
+        "ostatnie wpisy dziennika usługi (status -n 20)"
+      ],
+      "wywolanie": "systemctl status danaco-caddy --no-pager -n 20",
+      "proba": "systemctl --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Nie restartuj uslug produkcyjnych bez zgody Operatora - tylko podglad stanu."
+    },
+    {
+      "polecenie": "tailscale",
+      "sciezka": "/danaco/programy/bin/tailscale",
+      "dzial": "devops",
+      "do_czego": "Tailscale 1.102.4 (klient CLI): dołącza maszynę do sieci Headscale (up --login-server), pokazuje stan i adresy węzłów, SSH i przesyłanie plików (file cp) do urządzeń użytkownika; steruje własną instancją demona tailscaled przez --socket.",
+      "kiedy_uzywac": [
+        "połączenie z urządzeniem użytkownika przez VPN Headscale",
+        "wyślij plik na urządzenie w sieci Tailscale (file cp)",
+        "stan sieci i adresy węzłów (status)",
+        "dołącz serwer do sieci kluczem przedautoryzacji"
+      ],
+      "wywolanie": "tailscale --socket=$PWD/ts/tailscaled.sock up --login-server https://hs.example.pl --auth-key \"$KLUCZ_HS\" --hostname nexus-projekt",
+      "proba": "tailscale version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "tailscale-headscale",
+      "wersja": "1.102.4"
+    },
+    {
+      "polecenie": "tailscaled",
+      "sciezka": "/danaco/programy/bin/tailscaled",
+      "dzial": "devops",
+      "do_czego": "Tailscale 1.102.4, demon tailscaled: utrzymuje połączenia WireGuard węzła; na serwerze bez roota działa w trybie --tun=userspace-networking z własnym --state i --socket (opcjonalnie proxy SOCKS5), sterowany poleceniem tailscale. Bez stałej usługi systemd.",
+      "kiedy_uzywac": [
+        "uruchom klienta Tailscale bez uprawnień do TUN",
+        "serwer jako węzeł sieci Headscale na czas pracy",
+        "proxy SOCKS5 do urządzeń w sieci Tailscale"
+      ],
+      "wywolanie": "tailscaled --tun=userspace-networking --state=$PWD/ts/tailscaled.state --socket=$PWD/ts/tailscaled.sock --socks5-server=127.0.0.1:1055",
+      "proba": "tailscaled --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "tailscale-headscale",
+      "wersja": "1.102.4"
+    },
+    {
+      "polecenie": "tar",
+      "sciezka": "/usr/bin/tar",
+      "dzial": "devops",
+      "do_czego": "GNU tar 1.35: pakuje katalogi do archiwów .tar, .tar.gz (-z), .tar.xz (-J) i .tar.zst (--zstd) oraz je rozpakowuje; -C wybiera katalog, -t listuje zawartość bez rozpakowania, --exclude pomija pliki.",
+      "kiedy_uzywac": [
+        "spakuj katalog do tar.gz (tarball)",
+        "rozpakuj archiwum wydania do wybranego katalogu (-C)",
+        "zawartość archiwum bez rozpakowania (-t)",
+        "kopia projektu bez node_modules (--exclude)"
+      ],
+      "wywolanie": "tar -C /danaco/projekty/klient -czf klient-2026-09-29.tar.gz --exclude=node_modules strona",
+      "proba": "tar -cf - -C /etc hostname | tar -tf - | grep -qx hostname",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "tar",
+      "kiedy_NIE_uzywac": "Do paczki wydania w projekcie Node uzyj `pnpm pack`."
+    },
+    {
+      "polecenie": "tmux",
+      "sciezka": "/usr/bin/tmux",
+      "dzial": "devops",
+      "do_czego": "tmux 3.6: sesje terminala działające w tle z prawdziwym PTY - długie zadanie przetrwa rozłączenie, a agent steruje programem interaktywnym (send-keys) i czyta jego ekran (capture-pane); w skryptach zawsze new-session -d.",
+      "kiedy_uzywac": [
+        "długie zadanie, które ma przetrwać rozłączenie (detach)",
+        "sterowanie programem interaktywnym bez trybu wsadowego (REPL, kreator)",
+        "odczyt ekranu programu wymagającego terminala",
+        "kilka procesów w oknach jednej sesji"
+      ],
+      "wywolanie": "tmux new-session -d -s import 'bash skrypty/import.sh 2>&1 | tee import.log'",
+      "proba": "tmux -V >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "tmux"
+    },
+    {
+      "polecenie": "top",
+      "sciezka": "/usr/bin/top",
+      "dzial": "devops",
+      "do_czego": "top (procps-ng 4.0.4): obciążenie, pamięć i procesy na żywo; w skrypcie tryb wsadowy -b -n 1. Przy LANG=pl_PL nazwy pól są po polsku (%MEM to %PAM) - do sortowania -o używaj LC_ALL=C.",
+      "kiedy_uzywac": [
+        "migawka obciążenia serwera w skrypcie",
+        "procesy zużywające najwięcej CPU albo pamięci",
+        "średnie obciążenie i pamięć jednym poleceniem"
+      ],
+      "wywolanie": "LC_ALL=C top -b -n 1 -o %MEM | head -20",
+      "proba": "top -b -n 1 >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy",
+      "kiedy_NIE_uzywac": "W skrypcie uzyj `top -b -n 1` albo `ps` - tryb interaktywny zawiesza sesje."
+    },
+    {
+      "polecenie": "touch",
+      "sciezka": "/usr/bin/touch",
+      "dzial": "devops",
+      "do_czego": "touch (uutils coreutils 0.10): tworzy pusty plik albo aktualizuje czas modyfikacji istniejącego; -d i -t ustawiają wybraną datę, -r kopiuje czas z innego pliku, -c nie tworzy nowych plików.",
+      "kiedy_uzywac": [
+        "utwórz pusty plik znacznika (np. .gotowe)",
+        "ustaw datę modyfikacji pliku (-d)",
+        "wymuś ponowne przetworzenie pliku przez make"
+      ],
+      "wywolanie": "touch -d '2026-09-01 12:00' raport.pdf",
+      "proba": "touch --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi"
+    },
+    {
+      "polecenie": "truncate",
+      "sciezka": "/usr/bin/truncate",
+      "dzial": "devops",
+      "do_czego": "truncate (uutils coreutils 0.10): ustawia rozmiar pliku - -s 0 zeruje zawartość bez zmiany i-węzła (log otwarty przez proces), -s 1G tworzy plik rzadki; ucięte dane znikają bez kosza.",
+      "kiedy_uzywac": [
+        "wyzeruj rosnący log bez restartu procesu",
+        "plik testowy o zadanym rozmiarze (sparse file)",
+        "przytnij plik do określonej długości"
+      ],
+      "wywolanie": "truncate -s 0 logi/aplikacja.log",
+      "proba": "truncate --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-pliki-katalogi",
+      "kiedy_NIE_uzywac": "Nie kasuje przez kosz - do plikow projektu uzyj `rm`."
+    },
+    {
+      "polecenie": "uname",
+      "sciezka": "/usr/bin/uname",
+      "dzial": "devops",
+      "do_czego": "uname (uutils coreutils 0.10): nazwa i wersja jądra, architektura i nazwa maszyny (-a, -r, -m) - tu Linux 7.0 na x86_64; wersję dystrybucji (Ubuntu 26.04) podaje /etc/os-release.",
+      "kiedy_uzywac": [
+        "wersja jądra Linuksa (kernel)",
+        "architektura procesora przed pobraniem binarki (x86_64, aarch64)",
+        "opis systemu do zgłoszenia błędu"
+      ],
+      "wywolanie": "uname -srm",
+      "proba": "uname -s | grep -qx Linux",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "unar",
+      "sciezka": "/usr/bin/unar",
+      "dzial": "devops",
+      "do_czego": "Rozpakowuje rzadkie i stare archiwa (LZH, ARJ, StuffIt, stare RAR) z poprawnymi nazwami.",
+      "kiedy_uzywac": [
+        "archiwum w nietypowym formacie",
+        "krzaki w nazwach plików ze starego ZIP"
+      ],
+      "wywolanie": "unar -o wynik plik.lzh",
+      "proba": "unar --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-plikow-uzupelniajace",
+      "wersja": "1.10.8"
+    },
+    {
+      "polecenie": "unzip",
+      "sciezka": "/usr/bin/unzip",
+      "dzial": "devops",
+      "do_czego": "UnZip 6.00: rozpakowuje archiwa ZIP (-d katalog, -o nadpisuje bez pytania, -q cicho), -l listuje, -t testuje integralność, -O CP852 poprawia polskie nazwy z Windows. Szyfrowanie AES i inne formaty: 7z albo unar.",
+      "kiedy_uzywac": [
+        "rozpakuj pobrane archiwum ZIP do katalogu",
+        "lista plików w ZIP bez rozpakowania (-l)",
+        "sprawdź, czy ZIP nie jest uszkodzony (-t)"
+      ],
+      "wywolanie": "unzip -q -o paczka.zip -d rozpakowane/",
+      "proba": "unzip -v >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-archiwa-siec"
+    },
+    {
+      "polecenie": "uptime",
+      "sciezka": "/usr/bin/uptime",
+      "dzial": "devops",
+      "do_czego": "uptime (procps-ng 4.0.4): jak długo działa system, liczba zalogowanych i średnie obciążenie z 1, 5 i 15 minut; -p czytelny czas pracy, -s data i godzina startu.",
+      "kiedy_uzywac": [
+        "średnie obciążenie serwera (load average)",
+        "czy i kiedy serwer był restartowany (-s)",
+        "szybka kontrola stanu przed cięższym zadaniem"
+      ],
+      "wywolanie": "uptime -s",
+      "proba": "uptime >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "uvicorn",
+      "sciezka": "/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/uvicorn",
+      "dzial": "devops",
+      "do_czego": "uvicorn 0.53 ze środowiska semgrep (Starlette 1.6, bez FastAPI): serwer ASGI dla aplikacji Pythona z --reload i --workers. Działa tylko z bibliotekami tego środowiska - projekt FastAPI uruchamiaj uvicornem z venv projektu (uv run uvicorn).",
+      "kiedy_uzywac": [
+        "szybki podgląd aplikacji Starlette albo czystego ASGI",
+        "serwer ASGI na 127.0.0.1 z przeładowaniem po zmianie",
+        "test aplikacji ASGI bez dodatkowych zależności"
+      ],
+      "wywolanie": "uvicorn aplikacja:app --host 127.0.0.1 --port 8000 --reload",
+      "proba": "uvicorn --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "uslugi-python-w-piaskownicy",
+      "kiedy_NIE_uzywac": "Aplikacja z własnymi zależnościami (FastAPI, SQLAlchemy): uv run uvicorn w venv projektu; Django WSGI: gunicorn albo granian."
+    },
+    {
+      "polecenie": "vc",
+      "sciezka": "/danaco/programy/kod/node/bin/vc",
+      "dzial": "devops",
+      "do_czego": "Vercel CLI 60.1.3 pod krótką nazwą vc (surowe polecenie bez nakładki vercel, która wyłącza telemetrię): wdrożenia podglądowe i produkcyjne, vercel dev, build do .vercel/output, zmienne i domeny; wymaga VERCEL_TOKEN. W skryptach: vercel.",
+      "kiedy_uzywac": [
+        "instrukcja albo skrypt z poleceniem vc (Vercel)",
+        "wdrożenie projektu na Vercel z tokenem",
+        "lokalny build zgodny z Vercel (vc build)"
+      ],
+      "wywolanie": "vc deploy --prod --token \"$VERCEL_TOKEN\"",
+      "proba": "vc --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "vdirsyncer",
+      "sciezka": "/usr/bin/vdirsyncer",
+      "dzial": "devops",
+      "do_czego": "vdirsyncer 0.20: synchronizuje kalendarze i kontakty między serwerem CalDAV/CardDAV (Radicale, Nextcloud, Google) a katalogiem plików .ics i .vcf, z którego korzystają khal i khard; pary w pliku -c, przed pierwszym sync polecenie discover.",
+      "kiedy_uzywac": [
+        "synchronizuj kalendarz CalDAV z plikami .ics",
+        "kopia kontaktów CardDAV na dysk",
+        "dwustronna synchronizacja kontaktów z serwerem"
+      ],
+      "wywolanie": "vdirsyncer -c vdirsyncer.conf discover kontakty && vdirsyncer -c vdirsyncer.conf sync kontakty",
+      "proba": "vdirsyncer --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "kalendarz-i-kontakty-caldav",
+      "wersja": "0.20.0"
+    },
+    {
+      "polecenie": "vercel",
+      "sciezka": "/danaco/programy/bin/vercel",
+      "dzial": "devops",
+      "do_czego": "Wdrozenia projektow na Vercel (podglad, produkcja, zmienne, domeny); wymaga VERCEL_TOKEN.",
+      "kiedy_uzywac": [
+        "projekt klienta hostowany na Vercel",
+        "podglad wdrozenia galezi"
+      ],
+      "wywolanie": "vercel deploy --prebuilt --token $VERCEL_TOKEN",
+      "proba": "vercel --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wdrozenia-jamstack-dns",
+      "wersja": "60.1.3"
+    },
+    {
+      "polecenie": "vncdo",
+      "sciezka": "/danaco/programy/bin/vncdo",
+      "dzial": "devops",
+      "do_czego": "vncdo (vncdotool 1.4.2): wysyła polecenia do serwera VNC - ruch i klik myszy, wpisywanie tekstu, klawisze, zrzut całego ekranu albo fragmentu, porównanie z wzorcem (expect); w Pythonie przez python-automatyzacja.",
+      "kiedy_uzywac": [
+        "zrzut ekranu zdalnego pulpitu przez VNC",
+        "automatyzacja aplikacji na pulpicie zdalnym VNC",
+        "wpisanie tekstu i klik w maszynie wirtualnej przez VNC"
+      ],
+      "wywolanie": "vncdo -s 127.0.0.1::5901 move 400 300 click 1 type 'Jan Kowalski' key enter capture ekran.png",
+      "proba": "vncdo --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "automatyzacja-przegladarki-i-pulpitu"
+    },
+    {
+      "polecenie": "websockify",
+      "sciezka": "/usr/bin/websockify",
+      "dzial": "devops",
+      "do_czego": "Most WebSocket-TCP; z --web /usr/share/novnc serwuje klienta noVNC w przegladarce.",
+      "kiedy_uzywac": [
+        "noVNC w przegladarce",
+        "VNC przez WebSocket za Caddy"
+      ],
+      "wywolanie": "websockify --web /usr/share/novnc 127.0.0.1:6081 127.0.0.1:5931",
+      "proba": "websockify --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "pulpit-zdalny-x11"
+    },
+    {
+      "polecenie": "wget",
+      "sciezka": "/usr/bin/wget",
+      "dzial": "devops",
+      "do_czego": "GNU Wget 1.25 (GnuTLS): nieinteraktywne pobieranie plików przez HTTP(S) i FTP - wznawianie (-c), ponawianie po błędach, pobieranie rekurencyjne i lustra stron (-m, -np, -k, -p). Pojedyncze żądania API i nagłówki: curl.",
+      "kiedy_uzywac": [
+        "pobierz duży plik ze wznawianiem (-c)",
+        "kopia lokalna strony albo katalogu dokumentacji (mirror)",
+        "pobranie listy adresów z pliku (-i)"
+      ],
+      "wywolanie": "wget -m -np -k -p https://example.com/dokumentacja/",
+      "proba": "wget --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-archiwa-siec"
+    },
+    {
+      "polecenie": "which",
+      "sciezka": "/usr/bin/which",
+      "dzial": "devops",
+      "do_czego": "which (debianutils): pokazuje, który plik zostanie uruchomiony dla polecenia z PATH; -a wszystkie trafienia (np. kilka python3 z różnych środowisk). Nie widzi funkcji i poleceń wbudowanych powłoki - do nich type albo command -v.",
+      "kiedy_uzywac": [
+        "skąd pochodzi polecenie (nakładka czy /usr/bin)",
+        "wszystkie kopie programu w PATH (-a)",
+        "czy program jest zainstalowany"
+      ],
+      "wywolanie": "which -a python3",
+      "proba": "which sh >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-system-procesy"
+    },
+    {
+      "polecenie": "wmctrl",
+      "sciezka": "/usr/bin/wmctrl",
+      "dzial": "devops",
+      "do_czego": "wmctrl 1.07: lista, przełączanie, przenoszenie, zmiana rozmiaru i zamykanie okien X11 przez menedżera okien zgodnego z EWMH; na gołym Xvfb (także :99) bez menedżera okien nie działa - wtedy xdotool.",
+      "kiedy_uzywac": [
+        "lista okien na pulpicie X11 z menedżerem okien",
+        "przenieś, zmaksymalizuj albo zamknij okna aplikacji",
+        "przełącz pulpit wirtualny"
+      ],
+      "wywolanie": "wmctrl -l && wmctrl -r 'Firefox' -e 0,0,0,1280,800",
+      "proba": "wmctrl --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "pulpit-zdalny-x11"
+    },
+    {
+      "polecenie": "wrangler",
+      "sciezka": "/danaco/programy/bin/wrangler",
+      "dzial": "devops",
+      "do_czego": "Cloudflare Workers/Pages/D1/R2: lokalny podglad na workerd bez konta i wdrozenie z tokenem API.",
+      "kiedy_uzywac": [
+        "Worker albo Pages dla klienta na Cloudflare",
+        "lokalny test Workera"
+      ],
+      "wywolanie": "wrangler dev --ip 127.0.0.1",
+      "proba": "wrangler --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wdrozenia-jamstack-dns",
+      "wersja": "4.142.0 (workerd 1.20260926.1)"
+    },
+    {
+      "polecenie": "wrangler2",
+      "sciezka": "/danaco/programy/kod/node/bin/wrangler2",
+      "dzial": "devops",
+      "do_czego": "Wrangler 4.142.0 pod nazwą wrangler2 (surowy plik bez nakładki wrangler, która wyłącza metryki): Cloudflare Workers, Pages, D1, R2, KV — wrangler dev lokalnie na workerd bez konta (--local), deploy z CLOUDFLARE_API_TOKEN. W skryptach: wrangler.",
+      "kiedy_uzywac": [
+        "instrukcja albo skrypt z poleceniem wrangler2",
+        "lokalny podgląd Workera Cloudflare (wrangler2 dev --local)",
+        "wdrożenie Workera albo Pages z tokenem API"
+      ],
+      "wywolanie": "wrangler2 dev --local --port 8787",
+      "proba": "wrangler2 --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "x11vnc",
+      "sciezka": "/usr/bin/x11vnc",
+      "dzial": "devops",
+      "do_czego": "Udostepnia ekran X (xvfb albo :99) przez VNC; z websockify i noVNC podglad w przegladarce.",
+      "kiedy_uzywac": [
+        "podglad ekranu wirtualnego w przegladarce",
+        "pokaz uzytkownikowi dzialajaca aplikacje okienkowa"
+      ],
+      "wywolanie": "x11vnc -display :99 -auth /etc/danaco/ekran.xauth -localhost -rfbport 5931 -bg",
+      "proba": "x11vnc -version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "pulpit-zdalny-x11"
+    },
+    {
+      "polecenie": "xargs",
+      "sciezka": "/usr/bin/xargs",
+      "dzial": "devops",
+      "do_czego": "xargs (GNU findutils 4.10): buduje i uruchamia polecenia z listy argumentów ze stdin - -0 z find -print0 bezpiecznie dla spacji, -n ile argumentów na wywołanie, -P równolegle, -I {} wstawia argument w środek polecenia.",
+      "kiedy_uzywac": [
+        "operacja na liście plików z find albo fd",
+        "równoległe przetwarzanie plików na kilku rdzeniach (-P)",
+        "polecenie dla każdego wiersza wejścia (-I {})"
+      ],
+      "wywolanie": "find . -name '*.png' -print0 | xargs -0 -P 8 -n 1 oxipng -o 4",
+      "proba": "printf 'a\\nb\\n' | xargs -n1 echo | grep -c . | grep -qx 2",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-tekst-strumienie"
+    },
+    {
+      "polecenie": "xdotool",
+      "sciezka": "/usr/bin/xdotool",
+      "dzial": "devops",
+      "do_czego": "xdotool 3.20160805: steruje myszą, klawiaturą i oknami w X11 - wyszukanie okna po nazwie, fokus, klik, wpisywanie tekstu, skróty, rozmiar ekranu; działa na gołym Xvfb bez menedżera okien (w przeciwieństwie do wmctrl).",
+      "kiedy_uzywac": [
+        "automatyzacja aplikacji okienkowej na Xvfb",
+        "klik i wpisanie tekstu w oknie programu",
+        "skrót klawiszowy wysłany do aplikacji X11"
+      ],
+      "wywolanie": "xdotool search --name 'Formularz' windowfocus --sync type 'Jan Kowalski'",
+      "proba": "xdotool --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "pulpit-zdalny-x11"
+    },
+    {
+      "polecenie": "xfreerdp3",
+      "sciezka": "/usr/bin/xfreerdp3",
+      "dzial": "devops",
+      "do_czego": "Klient pulpitu zdalnego RDP (FreeRDP 3) do Windows i serwerow RDP.",
+      "kiedy_uzywac": [
+        "polacz z pulpitem Windows uzytkownika",
+        "sprawdz logowanie RDP"
+      ],
+      "wywolanie": "xvfb-run -a xfreerdp3 /v:host /u:u /p:p /cert:tofu +auth-only",
+      "proba": "xfreerdp3 --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "pulpit-zdalny-x11",
+      "wersja": "3.32.0"
+    },
+    {
+      "polecenie": "aria2c",
+      "sciezka": "/danaco/programy/bin/aria2c",
+      "dzial": "devops",
+      "do_czego": "aria2 1.37 — pobieranie plików wieloma połączeniami naraz (HTTP/HTTPS, FTP, BitTorrent, Metalink), wznawianie przerwanych pobrań, lista adresów z pliku (-i).",
+      "kiedy_uzywac": [
+        "pobranie dużego pliku kilkoma połączeniami",
+        "wiele plików z listy adresów",
+        "wznowienie przerwanego pobierania"
+      ],
+      "wywolanie": "aria2c -x 8 -s 8 -c https://example.com/duzy.iso",
+      "proba": "aria2c --version 2>&1 | grep -q 'aria2'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    }
+  ]
+}

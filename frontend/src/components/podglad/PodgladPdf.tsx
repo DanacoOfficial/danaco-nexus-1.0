@@ -10,6 +10,10 @@ interface Strona {
 interface Dokument {
   numPages: number;
   getPage(n: number): Promise<Strona>;
+}
+/** Zadanie ładowania pdf.js: tylko ono zamyka dokument i proces roboczy (dokument nie ma `destroy`). */
+interface ZadanieLadowania {
+  promise: Promise<unknown>;
   destroy(): Promise<void> | void;
 }
 
@@ -130,17 +134,18 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
 
   useEffect(() => {
     let aktualny = true;
-    let otwarty: Dokument | null = null;
+    let ladowanie: ZadanieLadowania | null = null;
     ustawDokument(null);
     ustawBlad(null);
     void (async () => {
       try {
         const lib = await wczytajBiblioteke();
         // Proces roboczy przejmuje bufor – oryginał zostaje do pobrania i zapisu.
-        const zadanie = lib.getDocument({ data: new Uint8Array(dane.slice(0)) });
+        const zadanie: ZadanieLadowania = lib.getDocument({ data: new Uint8Array(dane.slice(0)) });
+        ladowanie = zadanie;
+        if (!aktualny) return void zadanie.destroy();
         const dok = (await zadanie.promise) as unknown as Dokument;
-        otwarty = dok;
-        if (!aktualny) return void dok.destroy();
+        if (!aktualny) return;
         const pierwsza = await dok.getPage(1);
         if (!aktualny) return;
         const wid = pierwsza.getViewport({ scale: 1 });
@@ -160,7 +165,7 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
     })();
     return () => {
       aktualny = false;
-      void otwarty?.destroy();
+      void ladowanie?.destroy();
     };
   }, [dane]);
 

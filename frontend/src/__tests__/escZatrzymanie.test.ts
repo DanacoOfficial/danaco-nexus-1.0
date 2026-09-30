@@ -80,3 +80,25 @@ describe("czyZatrzymac – fokus i obszar rozmowy", () => {
     expect(czyZatrzymac(esc(el("#menuKonta")), d, obszar)).toBe(false);
   });
 });
+
+describe("czyZatrzymac – dwie rozmowy obok siebie", () => {
+  const esc = (cel: Element | null) => ({ key: "Escape", defaultPrevented: false, target: cel });
+
+  function dwaPanele() {
+    const d = dokument('<div id="a"><textarea aria-label="Wiadomość do Nexusa"></textarea></div><div id="b"><textarea aria-label="Wiadomość do Nexusa"></textarea></div>');
+    return { d, a: d.querySelector("#a"), b: d.querySelector("#b"), poleA: d.querySelector("#a textarea"), poleB: d.querySelector("#b textarea") };
+  }
+
+  it("bez fokusu reaguje tylko panel aktywny", () => {
+    const { d, a, b } = dwaPanele();
+    expect(czyZatrzymac(esc(d.body), d, a, true)).toBe(true);
+    expect(czyZatrzymac(esc(d.body), d, b, false)).toBe(false);
+    expect(czyZatrzymac(esc(null), d, b, false)).toBe(false);
+  });
+
+  it("fokus w polu rozmowy zatrzymuje tylko tę rozmowę", () => {
+    const { d, a, b, poleA } = dwaPanele();
+    expect(czyZatrzymac(esc(poleA), d, a, false)).toBe(true);
+    expect(czyZatrzymac(esc(poleA), d, b, true)).toBe(false);
+  });
+});

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { uploadFile, type FileInfo } from "../../api";
 import { CloseIcon, PaperclipIcon, SendIcon, StopIcon } from "../../components/icons";
-import { PreviewModal } from "../../components/PreviewModal";
+import { OknoPodgladu } from "../../components/OknoPodgladu";
 import { AssistantMessage, UserMessage } from "../../components/Turns";
 import { IconButton } from "../../ui";
 import type { ConversationState } from "./useConversation";
@@ -164,7 +164,7 @@ export function ChatPanel({ conversation, conversationId, placeholder, empty, pr
           )}
         </div>
       </div>
-      {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}
+      {preview && <OknoPodgladu file={preview} onClose={() => setPreview(null)} />}
     </div>
   );
 }

@@ -84,7 +84,7 @@ export function Dialog({
   return (
     <dialog
       ref={okno}
-      className={cx("ui-okno", className)}
+      className={cx("ui-okno m-auto", className)}
       role={alarmowe ? "alertdialog" : undefined}
       aria-labelledby={`${id}-tytul`}
       aria-describedby={description ? `${id}-opis` : undefined}

@@ -340,7 +340,7 @@ export const FINAL_EVENTS = new Set(["run.completed", "run.failed", "run.cancell
  * Wspólny dla czatu, modułów twórczych, modułu Kod i Badań — stąd „stan”, a nie „rozmowa”.
  */
 export const UTRACONO_PODGLAD =
-  "Utracono podgląd zadania. Widzisz ostatni zapisany stan — jeśli zadanie jeszcze trwa, odśwież stronę.";
+  "Utracono podgląd zadania. Widzisz ostatni zapisany stan – jeśli zadanie jeszcze trwa, odśwież stronę.";
 
 /** Adres logowania, po którym aplikacja wraca na bieżącą stronę (sesja wygasła w trakcie zadania). */
 export function adresLogowaniaZPowrotem(): string {

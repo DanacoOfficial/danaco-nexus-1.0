@@ -78,6 +78,19 @@ describe("regresje cennika", () => {
     expect(opisZakresuPracy(OSOBISTY)).toContain("4 zadania naraz");
   });
 
+  it("opis zakresu pracy: obietnica bez słowa „kredyt”, krotność tylko względem planu Osobistego", () => {
+    expect(opisZakresuPracy(OSOBISTY)).toBe("Miesięczny zakres pracy · 4 zadania naraz");
+    expect(opisZakresuPracy(OSOBISTY, OSOBISTY)).toBe("Miesięczny zakres pracy · 4 zadania naraz");
+    expect(opisZakresuPracy(PRO)).toBe("Więcej pracy w miesiącu · 8 zadań naraz");
+    expect(opisZakresuPracy(PRO, OSOBISTY)).toBe("5 razy więcej pracy niż w planie Osobistym · 8 zadań naraz");
+    expect(opisZakresuPracy(GRUPA, OSOBISTY)).toBe("5 razy więcej pracy niż w planie Osobistym · 8 zadań naraz");
+    const niecalkowita = { ...PRO, kredyty_okresowo: 10_000 };
+    expect(opisZakresuPracy(niecalkowita, OSOBISTY)).toBe("Więcej pracy w miesiącu · 8 zadań naraz");
+    for (const tekst of [opisZakresuPracy(PRO, OSOBISTY), opisZakresuPracy(OSOBISTY)]) {
+      expect(tekst).not.toMatch(/kredyt/i);
+    }
+  });
+
   it("w Grupie każda osoba ma własną przestrzeń, nie wspólną", async () => {
     const tekst = await wyrenderujCennik();
     expect(tekst).toContain(`każda osoba ma własne ${GRUPA.przestrzen_mb / 1024} GB przestrzeni`);

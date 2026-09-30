@@ -41,6 +41,8 @@ export interface NarzedziaInspekcjiProps {
   zrodlo: ZrodloInspekcji;
   /** Dołącza treść do pola wiadomości rozmowy (podpina powłoka paneli). */
   naDolaczDoRozmowy?: (dane: DolaczenieDoRozmowy) => void;
+  /** Czy dołączać zrzuty (wycinek elementu i „Zrzut ekranu do rozmowy”); wyłącza się, gdy rozmowa przyjmuje sam tekst. */
+  zrzuty?: boolean;
   className?: string;
 }
 
@@ -103,7 +105,7 @@ const przyciskDrugorzedny =
 const przyciskGlowny =
   "rounded-lg bg-accent-fill px-3 py-1.5 text-sm text-on-accent hover:bg-accent-fill-hover disabled:opacity-50";
 
-export function NarzedziaInspekcji({ zrodlo, naDolaczDoRozmowy, className = "" }: NarzedziaInspekcjiProps) {
+export function NarzedziaInspekcji({ zrodlo, naDolaczDoRozmowy, zrzuty = true, className = "" }: NarzedziaInspekcjiProps) {
   const [zakladka, setZakladka] = useState<Zakladka>("elementy");
   const [konsola, setKonsola] = useState<WpisKonsoli[]>([]);
   const [siec, setSiec] = useState<WpisSieci[]>([]);
@@ -174,7 +176,7 @@ export function NarzedziaInspekcji({ zrodlo, naDolaczDoRozmowy, className = "" }
     setBlad("");
     let zrzut: Blob | undefined;
     try {
-      zrzut = await zrodlo.zrzut(wezel.selektor);
+      if (zrzuty) zrzut = await zrodlo.zrzut(wezel.selektor);
     } catch {
       zrzut = undefined; // wycinek jest dodatkiem: selektor i HTML wystarczają do poprawki
     }
@@ -202,7 +204,7 @@ export function NarzedziaInspekcji({ zrodlo, naDolaczDoRozmowy, className = "" }
 
   return (
     <div className={`flex min-h-0 flex-col overflow-auto ${className}`} data-testid="narzedzia-inspekcji">
-      {naDolaczDoRozmowy && (
+      {naDolaczDoRozmowy && zrzuty && (
         <div className="flex justify-end px-3 pt-2">
           <button type="button" className={przyciskDrugorzedny} onClick={zrzutDoRozmowy} disabled={zajety}>
             Zrzut ekranu do rozmowy

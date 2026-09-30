@@ -84,7 +84,7 @@ export function WejscieGoscia({ onWejscie }: Props) {
               {blad ? "Spróbuj ponownie" : "Zacznij"}
             </Button>
             <a href={SCIEZKA.aplikacja} className="text-sm text-muted underline-offset-4 hover:underline">
-              Mam konto — zaloguj się
+              Mam konto – zaloguj się
             </a>
             <a href={adresStronyProduktu(jestOknemAplikacji())} className="text-sm text-muted underline-offset-4 hover:underline">
               Wróć na stronę

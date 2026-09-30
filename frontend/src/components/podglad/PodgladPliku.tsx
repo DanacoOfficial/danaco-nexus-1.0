@@ -10,8 +10,10 @@ import { PodgladMarkdown } from "./PodgladMarkdown";
 import { PodgladObrazu } from "./PodgladObrazu";
 import { PodgladPdf } from "./PodgladPdf";
 import { PodgladTekstu } from "./PodgladTekstu";
-import type { TrescPliku } from "./typy";
-import { PrzelacznikSilnika, useSilnikKodu } from "./WidokKodu";
+import type { OpcjeKodu, TrescPliku } from "./typy";
+import { tekstZaznaczenia } from "./zaznaczenie";
+import { PrzelacznikSilnika } from "./PrzelacznikSilnika";
+import { useSilnikKodu } from "./silnikKodu";
 import {
   adapterZrodla,
   czyEdytowalny,
@@ -28,7 +30,7 @@ export interface WlasciwosciPodgladu {
   sciezka: string;
   nazwa: string;
   mime: string;
-  /** Gdy podane, przycisk „Edytuj” wywołuje je zamiast przełączać podgląd w tryb zapisu. */
+  /** Gdy podane, przycisk „Edytuj” wywołuje je zamiast przełączać podgląd w tryb zapisu (także dla obrazów PNG i JPEG). */
   naEdycje?: () => void;
   naZamknij?: () => void;
   /** Informuje hosta o niezapisanych zmianach (host może wtedy blokować przełączanie pliku). */
@@ -106,10 +108,19 @@ export function PodgladPliku({
   }, [zmieniony]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tresc = stan.stan === "gotowe" ? stan.tresc : null;
+  // Obraz PNG albo JPEG edytuje host (edytor obrazu) – przycisk jest, gdy host podał `naEdycje`.
+  const obrazEdytowalny = typ.rodzaj === "obraz" && (/^image\/(png|jpeg)$/i.test(mime) || /\.(png|jpe?g)$/i.test(nazwa)) && naEdycje !== undefined;
   const mozeEdytowac =
-    czyEdytowalny(typ.rodzaj) && (naEdycje !== undefined || (adapter.zapisz !== undefined && tresc?.utf8 === true));
+    obrazEdytowalny ||
+    (czyEdytowalny(typ.rodzaj) && (naEdycje !== undefined || (adapter.zapisz !== undefined && tresc?.utf8 === true)));
   const tekstowy = czyEdytowalny(typ.rodzaj);
-  const opcje = { silnik, zawijanie };
+  const opcje: OpcjeKodu = {
+    silnik,
+    zawijanie,
+    naDolaczZaznaczenie: naDolaczDoRozmowy
+      ? (zaznaczenie, jezyk) => naDolaczDoRozmowy(tekstZaznaczenia(nazwa, zaznaczenie, jezyk === "tekst" ? "" : jezyk), zrodlo)
+      : undefined,
+  };
   const adresMedia = stan.stan === "gotowe" ? stan.adresMedia : undefined;
   const hrefPobrania = adresMedia ?? adapter.adresPobrania(sciezka);
 
@@ -217,9 +228,10 @@ export function PodgladPliku({
   }
 
   return (
-    <section className="flex size-full min-h-0 flex-col bg-app" aria-label={`Podgląd pliku ${nazwa}`}>
+    // Pasek łamie się według szerokości podglądu, nie okna: w wąskim panelu nazwa pliku ma własny wiersz.
+    <section className="@container/podglad flex size-full min-h-0 flex-col bg-app" aria-label={`Podgląd pliku ${nazwa}`}>
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <h2 className="min-w-0 basis-full truncate text-sm font-medium text-fg sm:basis-0 sm:flex-1" title={nazwa}>
+        <h2 className="min-w-0 basis-full truncate text-sm font-medium text-fg @2xl/podglad:basis-0 @2xl/podglad:flex-1" title={nazwa}>
           {nazwa}
           {zmieniony && <span className="ml-2 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium">zmieniony</span>}
         </h2>
@@ -228,7 +240,7 @@ export function PodgladPliku({
             <button type="button" className={przycisk} aria-pressed={zawijanie} onClick={() => ustawZawijanie(!zawijanie)}>
               Zawijanie wierszy
             </button>
-            <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} />
+            <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} bezOpisow />
           </>
         )}
         {mozeEdytowac && !edycja && stan.stan === "gotowe" && (

@@ -1,5 +1,8 @@
 // Klient API przestrzeni plików konta (moduł Pliki).
 
+import { ApiError, apiFetch, bladPolaczenia, szczegolBledu } from "../../api";
+import { komunikatHttp, zglosSiec } from "../../bledy";
+import { requestJson, waitForJob, type JobState } from "../_tworczy/http";
 import { call } from "../_biuro/http";
 
 export interface Katalog {
@@ -60,15 +63,66 @@ export const plikiApi = {
   zmienKatalog: (id: string, dane: Partial<Pick<Katalog, "nazwa" | "opis" | "kolor" | "przypiety">>) =>
     call<Katalog>("PATCH", `/api/pliki/katalogi/${id}`, dane),
   usunKatalog: (id: string, zPlikami = false) =>
-    call<{ ok: boolean; usuniete_pliki: number }>(
-      "DELETE",
-      `/api/pliki/katalogi/${id}${zPlikami ? "?z_plikami=true" : ""}`,
-    ),
+    call<{ ok: boolean; usuniete_pliki: number }>("DELETE", `/api/pliki/katalogi/${id}${zPlikami ? "?z_plikami=true" : ""}`),
   zawartosc: (parametry: { katalog_id?: string; rodzaj?: RodzajTresci; q?: string; bez_katalogu?: boolean }) =>
     call<Zawartosc>("GET", `/api/pliki${zapytanie(parametry)}`),
   przypisz: (pliki: string[], katalog_id: string | null) =>
     call<{ ok: boolean; przeniesione: number }>("POST", "/api/pliki/przypisz", { pliki, katalog_id }),
-  zmienTytul: (id: string, tytul: string) =>
-    call<PlikPrzestrzeni>("PATCH", `/api/pliki/${id}`, { tytul }),
+  zmienTytul: (id: string, tytul: string) => call<PlikPrzestrzeni>("PATCH", `/api/pliki/${id}`, { tytul }),
   usun: (id: string) => call<{ ok: boolean }>("DELETE", `/api/pliki/${id}`),
+  usunPliki: (ids: string[]) => call<{ ok: boolean; usuniete: number }>("POST", "/api/pliki/usun", { ids }),
 };
+
+/** Adres miniatury; `wersja` (sha256 po zapisie) omija pamięć podręczną przeglądarki. */
+export const miniaturaUrl = (id: string, wersja?: string): string =>
+  `/api/files/${id}/thumbnail${wersja ? `?v=${wersja.slice(0, 12)}` : ""}`;
+
+export const pobierzUrl = (id: string): string => `/api/files/${id}/download`;
+
+export async function odczytaj(odpowiedz: Response): Promise<Response> {
+  zglosSiec(true);
+  if (!odpowiedz.ok) {
+    throw new ApiError(odpowiedz.status, komunikatHttp(odpowiedz.status, await szczegolBledu(odpowiedz)));
+  }
+  return odpowiedz;
+}
+
+export async function wyslij(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await apiFetch(url, init);
+  } catch (blad) {
+    throw bladPolaczenia(blad);
+  }
+}
+
+/** Archiwum ZIP z zaznaczonych plików (składa je serwer). */
+export async function pobierzZip(ids: string[]): Promise<Blob> {
+  const odpowiedz = await wyslij("/api/pliki/zip", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids }),
+  });
+  return (await odczytaj(odpowiedz)).blob();
+}
+
+/** Wgrywa plik na konto; przy podanym katalogu od razu go tam przypisuje. */
+export async function wgrajPlik(plik: File, katalogId: string | null): Promise<PlikPrzestrzeni> {
+  const dane = new FormData();
+  dane.append("file", plik);
+  const odpowiedz = await odczytaj(await wyslij("/api/files", { method: "POST", body: dane }));
+  const wyslany = (await odpowiedz.json()) as PlikPrzestrzeni;
+  if (katalogId) await plikiApi.przypisz([wyslany.id], katalogId);
+  return wyslany;
+}
+
+/** Surowe bajty obrazu i ich znacznik (`ETag`) do edycji. */
+export async function wczytajObraz(id: string): Promise<{ blob: Blob; etag: string }> {
+  const odpowiedz = await odczytaj(await wyslij(`/api/files/${id}/tresc`, {}));
+  return { blob: await odpowiedz.blob(), etag: odpowiedz.headers.get("ETag") ?? "" };
+}
+
+/** Zleca usunięcie zamalowanego obszaru (maska PNG jako data URL) i czeka na nowy plik. */
+export async function popraw(idPliku: string, maska: string, sygnal?: AbortSignal): Promise<JobState> {
+  const zlecenie = await requestJson<JobState>("POST", "/api/obrazy/gumka", { file_id: idPliku, mask: maska }, sygnal);
+  return waitForJob("/api/obrazy", zlecenie, () => undefined, sygnal);
+}

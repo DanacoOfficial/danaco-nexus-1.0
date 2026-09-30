@@ -85,6 +85,9 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "26"
+      # Test miniatury filmu (test_api) tworzy film testowy ffmpegiem; runner go nie ma.
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
       - name: Środowisko z blokady backend/uv.lock
         working-directory: backend
         run: uv sync --frozen --extra test --python 3.13
@@ -96,6 +99,7 @@ jobs:
         # Testy, które potrzebują programów serwera, piaskownicy (bwrap) albo katalogu
         # /danaco/programy, pomijają się tu same (requires_program, znacznik `serwer`,
         # WYMAGAJA_PIASKOWNICY w tests/conftest.py); bramka wydań na serwerze uruchamia je w całości.
+        # Test certyfikatów z `openssl -not_before` pomija się na OpenSSL 3.0 runnera (opcja od 3.4).
         run: >-
           uv run --frozen --extra test python -m pytest -q
           -o faulthandler_timeout=600

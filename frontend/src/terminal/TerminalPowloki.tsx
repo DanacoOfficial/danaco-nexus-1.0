@@ -110,7 +110,14 @@ function KartyTerminala({ projekt, naZamknij }: TerminalPowlokiProps) {
     }
   };
 
-  const naKlawiszKarty = (zdarzenie: KeyboardEvent<HTMLElement>, indeks: number) => {
+  const naKlawiszKarty = (zdarzenie: KeyboardEvent<HTMLElement>, indeks: number, id: number) => {
+    if (zdarzenie.key === "Delete") {
+      zdarzenie.preventDefault();
+      const sasiad = karty[indeks + 1] ?? karty[indeks - 1];
+      zamknij(id);
+      if (sasiad) queueMicrotask(() => document.getElementById(`karta-terminala-${sasiad.id}`)?.focus());
+      return;
+    }
     const skok = zdarzenie.key === "ArrowRight" ? 1 : zdarzenie.key === "ArrowLeft" ? -1 : 0;
     if (zdarzenie.key === "Home" || zdarzenie.key === "End" || skok !== 0) {
       zdarzenie.preventDefault();
@@ -123,6 +130,7 @@ function KartyTerminala({ projekt, naZamknij }: TerminalPowlokiProps) {
     }
   };
 
+  const aktywnaKarta = karty.find((karta) => karta.id === aktywna);
   const stanAktywnej = stany[aktywna];
   const opisStanu = !stanAktywnej
     ? ""
@@ -138,35 +146,38 @@ function KartyTerminala({ projekt, naZamknij }: TerminalPowlokiProps) {
             const wybrana = karta.id === aktywna;
             const nazwa = TEKSTY.nazwaKarty(karta.numer);
             return (
-              <span key={karta.id} className={`inline-flex shrink-0 items-center rounded-md border ${wybrana ? "border-line-strong bg-raised" : "border-transparent"}`}>
-                <button
-                  id={`karta-terminala-${karta.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={wybrana}
-                  aria-controls={`panel-terminala-${karta.id}`}
-                  tabIndex={wybrana ? 0 : -1}
-                  onClick={() => setAktywna(karta.id)}
-                  onKeyDown={(zdarzenie) => naKlawiszKarty(zdarzenie, indeks)}
-                  className={`ui-kontrolka rounded-md px-3 text-sm ${wybrana ? "text-fg" : "text-muted hover:text-fg"}`}
-                  style={{ minBlockSize: "var(--control-sm)" }}
-                >
-                  {nazwa}
-                  {stany[karta.id]?.stan === "ponawianie" ? <span aria-hidden="true"> …</span> : null}
-                </button>
-                <button
-                  type="button"
-                  aria-label={TEKSTY.zamknijKarte(nazwa)}
-                  onClick={() => zamknij(karta.id)}
-                  className="ui-kontrolka mr-1 grid place-items-center rounded-sm text-muted hover:bg-hover hover:text-fg"
-                  style={{ inlineSize: "var(--control-xs)", blockSize: "var(--control-xs)" }}
-                >
-                  <CloseIcon size={14} />
-                </button>
-              </span>
+              <button
+                key={karta.id}
+                id={`karta-terminala-${karta.id}`}
+                type="button"
+                role="tab"
+                aria-selected={wybrana}
+                aria-controls={`panel-terminala-${karta.id}`}
+                aria-keyshortcuts="Delete"
+                tabIndex={wybrana ? 0 : -1}
+                onClick={() => setAktywna(karta.id)}
+                onKeyDown={(zdarzenie) => naKlawiszKarty(zdarzenie, indeks, karta.id)}
+                className={`ui-kontrolka shrink-0 rounded-md border px-3 text-sm ${wybrana ? "border-line-strong bg-raised text-fg" : "border-transparent text-muted hover:text-fg"}`}
+                style={{ minBlockSize: "var(--control-sm)" }}
+              >
+                {nazwa}
+                {stany[karta.id]?.stan === "ponawianie" ? <span aria-hidden="true"> …</span> : null}
+              </button>
             );
           })}
         </div>
+        {aktywnaKarta ? (
+          <button
+            type="button"
+            aria-label={TEKSTY.zamknijKarte(TEKSTY.nazwaKarty(aktywnaKarta.numer))}
+            title={TEKSTY.zamknijKarte(TEKSTY.nazwaKarty(aktywnaKarta.numer))}
+            onClick={() => zamknij(aktywnaKarta.id)}
+            className="ui-kontrolka grid shrink-0 place-items-center rounded-md text-muted hover:bg-hover hover:text-fg"
+            style={{ inlineSize: "var(--control-sm)", blockSize: "var(--control-sm)" }}
+          >
+            <CloseIcon size={14} />
+          </button>
+        ) : null}
         <Button
           size="sm"
           variant="ghost"

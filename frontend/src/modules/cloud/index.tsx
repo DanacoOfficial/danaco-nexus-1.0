@@ -10,7 +10,7 @@ export const module: NexusModule = {
   aliasy: ["chmura"],
   label: "Chmura",
   description:
-    "Twoja przestrzeń w chmurze — sąsiad zakładki Pliki: wersje, udostępnianie linkiem " +
+    "Twoja przestrzeń w chmurze – sąsiad zakładki Pliki: wersje, udostępnianie linkiem " +
     "i synchronizacja z komputerem oraz telefonem.",
   icon: CloudIcon,
   order: 16,

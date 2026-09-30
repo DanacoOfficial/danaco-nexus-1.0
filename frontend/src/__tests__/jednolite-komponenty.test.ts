@@ -19,15 +19,11 @@ const WYLACZONE = [
 ];
 
 /** Jawna lista tymczasowa: miejsca migruje inny wykonawca; każdy wpis znika razem z jego zmianą. */
-const TYMCZASOWE = [
-  "modules/pliki/", // usuwa W3 (karta 8.4)
-  "modules/cloud/", // usuwa W3 (karta 8.4)
-];
+const TYMCZASOWE: string[] = [];
 
 /** Miejsca, w których przycisk główny ma jeszcze własny wygląd; każde należy do innego wykonawcy. */
 const TYMCZASOWE_PRZYCISKI = [
   ...TYMCZASOWE,
-  "modules/kod/", // przyciski główne Kodu migruje G3 (karta 11.5, wiersz Kod); okna i pola wyboru już zgodne
 ];
 
 const WZORCE: Array<{ nazwa: string; wzorzec: RegExp }> = [

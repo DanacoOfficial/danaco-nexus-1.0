@@ -128,11 +128,11 @@ export function Menu({ trigger, items, align = "start", side = "bottom", label =
           onMouseEnter={() => index >= 0 && setAktywna(index)}
           onClick={() => uruchom(pozycja)}
           className={cx(
-            "ui-kontrolka flex w-full items-center rounded-sm text-start",
+            "ui-kontrolka ui-pozycja-menu flex w-full items-center rounded-sm text-start",
             pozycja.destructive ? "text-danger hover:bg-danger-soft" : "text-fg",
             index === aktywna && !pozycja.disabled && (pozycja.destructive ? "bg-danger-soft" : "bg-hover"),
           )}
-          style={{ minBlockSize: "var(--control-sm)", paddingInline: "var(--space-2)", gap: "var(--space-2)", font: "var(--text-style-body)" }}
+          style={{ paddingInline: "var(--space-2)", gap: "var(--space-2)", font: "var(--text-style-body)" }}
         >
           {pozycja.icon ? <span className={cx("grid", pozycja.destructive ? "text-danger" : "text-muted")}>{pozycja.icon}</span> : null}
           <span className="flex min-w-0 flex-col">

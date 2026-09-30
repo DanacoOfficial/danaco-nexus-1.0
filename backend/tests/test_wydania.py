@@ -48,6 +48,22 @@ if [ "${1:-} ${2:-}" = "run build" ] && [ -n "${ATRAPA_ZMIEN_PLIK:-}" ]; then
 fi
 mkdir -p dist && echo interfejs > dist/index.html
 """
+# Interpreter bramki: `-m pytest --collect-only` podaje liczbę zebranych testów, `-m pytest` – wiersz
+# podsumowania (ATRAPA_PYTEST_PODSUMOWANIE) i zapisuje PYTEST_ADDOPTS, który dostał; reszta wywołań
+# (`-c …`) kończy się kodem 0 bez wyjścia; `-c "import xdist"` – kodem ATRAPA_XDIST_KOD (1 = bez xdist).
+ATRAPA_PYTHON = """\
+#!/bin/sh
+case "$*" in
+  *"import xdist"*) exit "${ATRAPA_XDIST_KOD:-0}" ;;
+  *"-m pytest"*--collect-only*) echo "6 tests collected in 0.01s" ;;
+  *"-m pytest"*)
+    echo "pytest [${PYTEST_ADDOPTS-nieustawione}] $*" >> "$DZIENNIK_ATRAP"
+    echo "${ATRAPA_PYTEST_PODSUMOWANIE:-5 passed, 1 deselected in 0.10s}"
+    exit "${ATRAPA_PYTEST_KOD:-0}"
+    ;;
+esac
+exit 0
+"""
 ATRAPA_UV = """\
 echo "uv $*" >> "$DZIENNIK_ATRAP"
 if [ "$1" = venv ]; then
@@ -342,7 +358,7 @@ def _szkielet(repo: Path) -> None:
     (repo / "frontend" / "node_modules" / ".package-lock.json").write_text(blokada, encoding="utf-8")
     python = repo / ".venv" / "bin" / "python"
     python.parent.mkdir(parents=True)
-    python.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    python.write_text(ATRAPA_PYTHON, encoding="utf-8")
     python.chmod(0o755)
 
 
@@ -983,6 +999,12 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
         )
     ]
     assert kolejnosc == sorted(kolejnosc)
+    # Liczba testów w dzienniku: zebrane, jawnie odznaczone i wykonane; pytest bez PYTEST_ADDOPTS.
+    assert "testy zebrane: 6" in dziennik
+    assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5 (zaliczone 5" in dziennik
+    assert "--deselect tests/test_research.py::test_openalex_real_network" in (
+        tmp_path / "atrapy.log"
+    ).read_text(encoding="utf-8")
     # Klienci: podsumowanie i pominięci na ekranie, paczki z manifestem w <wersja>/pobieranie,
     # objęte manifestem sum wersji (Z52); katalog roboczy klientów przeniesiony, nie skopiowany.
     assert "klienci 1.0.0+brak: nexus-rozszerzenie.zip" in wynik.stderr
@@ -1053,6 +1075,129 @@ def test_bramka_uruchamia_testy_klientow(repo: Path, tmp_path: Path) -> None:
     wynik = _uruchom(repo, {**env, "ATRAPA_VULTURE_KOD": "3"}, "zbuduj.sh", "--podglad", kod=3)
     assert "przerwano na kroku: --- martwy kod (vulture) ---" in wynik.stderr
     assert len(list(wersje.iterdir())) == 1
+
+
+def _bramka_do_pytest(repo: Path, tmp_path: Path) -> dict[str, str]:
+    """Środowisko bramki z atrapami wszystkiego, co idzie przed krokiem pytest."""
+    _szkielet(repo)
+    atrapy = tmp_path / "bin"
+    for polecenie in ("gitleaks", "osv-scanner", "vulture"):
+        _atrapa(atrapy, polecenie, f'echo "{polecenie} $*" >> "$DZIENNIK_ATRAP"\n')
+    _atrapa(repo / ".venv" / "bin", "ruff", 'echo "ruff $*" >> "$DZIENNIK_ATRAP"\n')
+    env = _srodowisko(tmp_path, None)
+    env.pop("DZIENNIKI_WYDAN", None)
+    return env
+
+
+def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path, tmp_path: Path) -> None:
+    """Zawężenie przebiegu (`-m`, `--deselect` w PYTEST_ADDOPTS) nie może po cichu zmniejszyć bramki.
+
+    Przebieg z `-m "not serwer"` ze środowiska pomija testy katalogu programów serwera, a dziennik
+    mówi tylko „passed”. Bramka zeruje PYTEST_ADDOPTS, a kontrola porównuje zebrane testy z wykonanymi.
+    """
+    env = _bramka_do_pytest(repo, tmp_path)
+    zawezenie = '-m "not serwer" --deselect tests/test_katalog_serwera.py::test_kazdy_program_ma_skill'
+    env["PYTEST_ADDOPTS"] = zawezenie
+
+    # Zawężenie ze środowiska nie dociera do pytest: przebieg pełny (zebrane 6 = 5 + 1 jawnie odznaczony).
+    wynik = _uruchom(repo, env, "zbuduj.sh", "--podglad", kod=1)
+    wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+    assert "pytest [] " in wywolania and "not serwer" not in wywolania
+    assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
+
+    # Z pytest-xdist w środowisku bramki przebieg jest równoległy (podział wg plików); bez niego
+    # albo z PYTEST_XDIST_N=0 – sekwencyjny, z tym samym wynikiem i kontrolą liczby.
+    assert "pytest: równolegle, procesy 4 (pytest-xdist, podział wg plików)" in wynik.stderr
+    assert "-n 4 --dist loadfile" in wywolania
+    for dodatki, oczekiwany in (
+        ({"ATRAPA_XDIST_KOD": "1"}, "pytest: sekwencyjnie"),
+        ({"PYTEST_XDIST_N": "0"}, "pytest: sekwencyjnie"),
+        ({"PYTEST_XDIST_N": "2"}, "pytest: równolegle, procesy 2"),
+    ):
+        (tmp_path / "atrapy.log").unlink()
+        wynik = _uruchom(repo, {**env, **dodatki}, "zbuduj.sh", "--podglad", kod=1)
+        wywolania = (tmp_path / "atrapy.log").read_text(encoding="utf-8")
+        assert oczekiwany in wynik.stderr, dodatki
+        assert ("--dist loadfile" in wywolania) == ("równolegle" in oczekiwany), dodatki
+        assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
+
+    # Wynik mniejszy od zebranych (pytest cicho pominął 2 testy przez `-m` z innego źródła) przerywa.
+    for podsumowanie in (
+        "3 passed, 3 deselected in 0.10s",
+        "4 passed in 0.10s",
+        "5 passed, 1 deselected, 1 skipped in 1s",
+    ):
+        wynik = _uruchom(
+            repo, {**env, "ATRAPA_PYTEST_PODSUMOWANIE": podsumowanie}, "zbuduj.sh", "--podglad", kod=1
+        )
+        assert "KONTROLA LICZBY TESTÓW" in wynik.stderr, podsumowanie
+        assert "przerwano na kroku: --- pytest ---" in wynik.stderr
+    # Brak podsumowania (np. przerwany przebieg) też jest błędem, a czerwony test zachowuje swój kod.
+    wynik = _uruchom(repo, {**env, "ATRAPA_PYTEST_PODSUMOWANIE": "brak"}, "zbuduj.sh", "--podglad", kod=1)
+    assert "brak wiersza podsumowania" in wynik.stderr
+    wynik = _uruchom(
+        repo,
+        {
+            **env,
+            "ATRAPA_PYTEST_PODSUMOWANIE": "1 failed, 4 passed, 1 deselected in 1s",
+            "ATRAPA_PYTEST_KOD": "1",
+        },
+        "zbuduj.sh",
+        "--podglad",
+        kod=1,
+    )
+    assert "przerwano na kroku: --- pytest ---" in wynik.stderr
+    # Liczby są w dzienniku także przy czerwonym teście.
+    assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5 (zaliczone 4" in wynik.stderr
+    assert not list((repo / "wydania" / "wersje").iterdir())
+
+
+def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
+    skrypt = SKRYPTY / "kontrola-liczby-testow.py"
+
+    def kontroluj(zebrane: int, dozwolone: int, wynik: str) -> subprocess.CompletedProcess[str]:
+        plik = tmp_path / "wynik.txt"
+        plik.write_text(wynik, encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, str(skrypt), str(zebrane), str(dozwolone), str(plik)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    zgodny = kontroluj(
+        1788,
+        1,
+        "..F.s\n1 failed, 1700 passed, 38 skipped, 2 xfailed, 1 xpassed, 45 error, 1 deselected, "
+        "15 warnings in 200.66s (0:03:20)\n",
+    )
+    assert zgodny.returncode == 0, zgodny.stderr
+    assert "wykonane 1787" in zgodny.stdout
+    # Jeden test mniej albo więcej odznaczonych niż dozwolonych – odmowa z liczbami.
+    for zebrane, dozwolone, wynik in (
+        (1788, 1, "1786 passed, 1 deselected, 1 warning in 5.0s"),
+        (1788, 1, "1774 passed, 14 deselected in 5.0s"),
+        (1788, 0, "1787 passed, 1 deselected in 5.0s"),
+        (1788, 1, "1786 passed in 5.0s"),
+    ):
+        odmowa = kontroluj(zebrane, dozwolone, wynik)
+        assert odmowa.returncode == 1 and "KONTROLA LICZBY TESTÓW" in odmowa.stderr, wynik
+    assert kontroluj(3, 0, "no tests ran in 0.01s").returncode == 1
+    # pytest-xdist nie podaje liczby odznaczonych: rozstrzyga liczba wykonanych.
+    assert kontroluj(1788, 1, "1787 passed in 5.0s").returncode == 0
+
+
+def test_zbuduj_zawiera_kontrole_liczby_testow() -> None:
+    """Krok pytest w zbuduj.sh zbiera testy, zeruje PYTEST_ADDOPTS i woła kontrolę liczby."""
+    skrypt = (SKRYPTY / "zbuduj.sh").read_text(encoding="utf-8")
+    krok = skrypt.split('powiedz "--- pytest ---"', 1)[1].split('powiedz "--- testy interfejsu ---"', 1)[0]
+    assert "pytest --collect-only" in krok
+    assert 'PYTEST_ADDOPTS="" timeout' in krok
+    assert 'PYTEST_ADDOPTS="" "$PYTHON" -m pytest --collect-only' in krok
+    assert "kontrola-liczby-testow.py" in krok
+    # Odznaczenia wyłącznie z wykazu, bez -m/-k w wywołaniu pytest.
+    assert "ODZNACZONE_TESTY=(" in krok and "--deselect" in krok
+    assert not re.search(r"pytest[^\n]* -[mk] ", krok)
 
 
 def test_readme_opisuje_kroki_budowy() -> None:

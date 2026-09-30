@@ -1,7 +1,9 @@
 // Widok kodu z wyborem silnika (Monaco na komputerze, CodeMirror 6 na telefonie); oba ładowane na żądanie.
 
-import { lazy, Suspense } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { kopiujDoSchowka } from "./schowek";
 import { useSilnikKodu, type SilnikKodu } from "./silnikKodu";
+import type { ZaznaczenieKodu } from "./zaznaczenie";
 import type { JezykKodu } from "./zrodla";
 
 export interface WlasciwosciWidokuKodu {
@@ -18,42 +20,129 @@ export interface WlasciwosciWidokuKodu {
    * renderowanie nie cofa wpisanego tekstu. W trybie tylko do odczytu treść podąża za `wartosc`.
    */
   rewizja?: number;
+  /** Zgłasza zaznaczony fragment (albo `null` po jego odznaczeniu). Podpina WidokKodu. */
+  naZaznaczenie?: (zaznaczenie: ZaznaczenieKodu | null) => void;
 }
 
-const CodeMirror = lazy(() => import("./KodCodeMirror"));
-const Monaco = lazy(() => import("./KodMonaco"));
+/** Widok kodu z paskiem zaznaczenia: „Kopiuj” zawsze, „Dołącz do rozmowy” gdy host je podpina. */
+type WlasciwosciWidoku = Omit<WlasciwosciWidokuKodu, "naZaznaczenie"> & {
+  silnik: SilnikKodu;
+  naDolaczZaznaczenie?: (zaznaczenie: ZaznaczenieKodu) => void;
+};
 
-export function WidokKodu({ silnik, ...reszta }: WlasciwosciWidokuKodu & { silnik: SilnikKodu }) {
-  const Silnik = silnik === "monaco" ? Monaco : CodeMirror;
+const wczytajCodeMirror = () => import("./KodCodeMirror");
+const wczytajMonaco = () => import("./KodMonaco");
+const silniki = { codemirror: lazy(wczytajCodeMirror), monaco: lazy(wczytajMonaco) };
+
+/** Po nieudanym wczytaniu `lazy` zapamiętuje błąd, więc ponowna próba wymaga nowego komponentu. */
+function odswiezSilnik(silnik: SilnikKodu): void {
+  silniki[silnik] = lazy(silnik === "monaco" ? wczytajMonaco : wczytajCodeMirror);
+}
+
+/** Nieudane wczytanie silnika (brak sieci, nowa wersja aplikacji): komunikat i ponowna próba zamiast pustej ramki. */
+class GranicaSilnika extends Component<{ silnik: SilnikKodu; dzieci: ReactNode; naPonow: () => void }, { blad: boolean }> {
+  state = { blad: false };
+  static getDerivedStateFromError() {
+    return { blad: true };
+  }
+  componentDidUpdate(poprzednie: { silnik: SilnikKodu }) {
+    if (poprzednie.silnik !== this.props.silnik && this.state.blad) this.setState({ blad: false });
+  }
+  render() {
+    if (!this.state.blad) return this.props.dzieci;
+    return (
+      <div role="alert" className="p-4 text-sm text-fg">
+        <p>Nie udało się wczytać edytora. Sprawdź połączenie i spróbuj ponownie.</p>
+        <button
+          type="button"
+          className="mt-3 rounded-md border border-line-control bg-raised px-3 py-1.5 text-sm font-medium text-fg hover:bg-hover"
+          onClick={() => {
+            this.props.naPonow();
+            this.setState({ blad: false });
+          }}
+        >
+          Spróbuj ponownie
+        </button>
+      </div>
+    );
+  }
+}
+
+export function WidokKodu({ silnik, naDolaczZaznaczenie, ...reszta }: WlasciwosciWidoku) {
+  const [, ustawProbe] = useState(0);
+  const Silnik = silniki[silnik];
+  const [zaznaczenie, ustawZaznaczenie] = useState<ZaznaczenieKodu | null>(null);
+  const [status, ustawStatus] = useState("");
+  const pusty = useRef(true);
+  pusty.current = zaznaczenie === null;
+
+  // Nowy edytor startuje bez zaznaczenia.
+  useEffect(() => {
+    ustawZaznaczenie(null);
+    ustawStatus("");
+  }, [silnik]);
+
+  const naZaznaczenie = useCallback((nowe: ZaznaczenieKodu | null) => {
+    if (nowe === null && pusty.current) return;
+    ustawZaznaczenie(nowe);
+    ustawStatus("");
+  }, []);
+
+  const przycisk = "rounded-md border border-line-control bg-raised px-2.5 py-1 text-xs font-medium text-fg hover:bg-hover";
   return (
-    <Suspense
-      fallback={
-        <div className="p-4 text-sm text-muted" role="status">
-          Ładowanie edytora…
+    <div className="flex size-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1">
+        <GranicaSilnika
+          silnik={silnik}
+          naPonow={() => {
+            odswiezSilnik(silnik);
+            ustawProbe((n) => n + 1);
+          }}
+          dzieci={
+            <Suspense
+              fallback={
+                <div className="p-4 text-sm text-muted" role="status">
+                  Ładowanie edytora…
+                </div>
+              }
+            >
+              <Silnik {...reszta} naZaznaczenie={naZaznaczenie} />
+            </Suspense>
+          }
+        />
+      </div>
+      {zaznaczenie && (
+        <div role="toolbar" aria-label="Zaznaczony fragment" className="flex flex-wrap items-center gap-2 border-t border-line bg-side px-3 py-1.5">
+          <span className="text-xs text-muted" data-testid="opis-zaznaczenia">
+            Zaznaczono {zaznaczenie.tekst.length} zn.
+          </span>
+          {naDolaczZaznaczenie && (
+            <button
+              type="button"
+              className={przycisk}
+              onClick={() => {
+                naDolaczZaznaczenie(zaznaczenie);
+                ustawStatus("Dołączono do rozmowy.");
+              }}
+            >
+              Dołącz do rozmowy
+            </button>
+          )}
+          <button
+            type="button"
+            className={przycisk}
+            onClick={async () => ustawStatus((await kopiujDoSchowka(zaznaczenie.tekst)) ? "Skopiowano." : "Nie udało się skopiować.")}
+          >
+            Kopiuj
+          </button>
+          <span role="status" aria-live="polite" className="text-xs text-muted">
+            {status}
+          </span>
         </div>
-      }
-    >
-      <Silnik {...reszta} />
-    </Suspense>
+      )}
+    </div>
   );
 }
 
-/** Przełącznik silnika edytora (Monaco / lekki CodeMirror) z zapamiętaniem wyboru. */
-export function PrzelacznikSilnika({ silnik, naZmiane }: { silnik: SilnikKodu; naZmiane: (s: SilnikKodu) => void }) {
-  return (
-    <label className="flex items-center gap-1.5 text-xs text-muted">
-      <span>Edytor</span>
-      <select
-        className="min-w-28 rounded-md border border-line-control bg-raised py-1 pr-6 pl-2 text-xs text-fg"
-        value={silnik}
-        onChange={(event) => naZmiane(event.target.value as SilnikKodu)}
-        aria-label="Silnik edytora kodu"
-      >
-        <option value="monaco">Rozbudowany</option>
-        <option value="codemirror">Lekki</option>
-      </select>
-    </label>
-  );
-}
-
+export { PrzelacznikSilnika } from "./PrzelacznikSilnika";
 export { useSilnikKodu };

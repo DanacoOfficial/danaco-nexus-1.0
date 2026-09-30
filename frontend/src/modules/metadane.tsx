@@ -90,7 +90,7 @@ export const METADANE_MODULOW: readonly MetadaneModulu[] = [
     aliasy: ["chmura"],
     label: "Chmura",
     description:
-      "Twoja przestrzeń w chmurze — sąsiad zakładki Pliki: wersje, udostępnianie linkiem " +
+      "Twoja przestrzeń w chmurze – sąsiad zakładki Pliki: wersje, udostępnianie linkiem " +
       "i synchronizacja z komputerem oraz telefonem.",
     icon: CloudIcon,
     order: 16,
@@ -99,7 +99,7 @@ export const METADANE_MODULOW: readonly MetadaneModulu[] = [
     id: "mozliwosci",
     aliasy: ["narzedzia"],
     label: "Narzędzia",
-    description: `Wszystko, co Nexus potrafi — ${LICZBA_NARZEDZI} narzędzi z przykładami`,
+    description: `Wszystko, co Nexus potrafi – ${LICZBA_NARZEDZI} narzędzi z przykładami`,
     icon: SparkIcon,
     order: 20,
   },
@@ -179,7 +179,7 @@ export const METADANE_MODULOW: readonly MetadaneModulu[] = [
   {
     id: "agenci",
     label: "Agenci",
-    description: "Twoi agenci i zadania w tle — zlecasz i wracasz po gotowy wynik.",
+    description: "Twoi agenci i zadania w tle – zlecasz i wracasz po gotowy wynik.",
     icon: AgenciIkona,
     order: 70,
   },

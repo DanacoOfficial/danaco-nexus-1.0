@@ -13,7 +13,7 @@ const input =
 
 /**
  * Dokąd wraca nowe konto: adres z ?next= albo ekran, na którym pojawiło się logowanie (np. /m/platnosci
- * otwarte bez sesji). Sam ekran /zaloguj powrotu nie wyznacza — po rejestracji jest karta „Co dalej”.
+ * otwarte bez sesji). Ekran /zaloguj powrotu nie wyznacza – po rejestracji jest karta „Co dalej”.
  */
 function powrotPoRejestracji(): string | null {
   if (typeof window === "undefined") return null;
@@ -51,14 +51,14 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
   };
 
   // Domknięcie logowania: znak rysuje się i zapala, a potem otwiera się aplikacja.
-  // Ujęcie `logowanie-*` z pakietu ruchu tutaj nie pasuje — jest makietą produktu
+  // Ujęcie `logowanie-*` z pakietu ruchu tutaj nie pasuje – jest makietą produktu
   // z cudzym adresem w formularzu i powitaniem „Dzień dobry, Dariuszu”, więc każdemu
   // pokazywałoby obce imię i drugi raz czynność, którą właśnie wykonał.
   if (zalogowany)
     return <EkranPrzejscia moment="logowanie" etykieta="Logowanie" onKoniec={() => onLoggedIn(zalogowany)} />;
 
   return (
-    <div
+    <main
       className="logowanie safe-top safe-bottom relative flex min-h-full items-center justify-center overflow-hidden bg-app px-4"
       data-otwarcie={otwarcieTrwa ? "gra" : "po"}
     >
@@ -71,7 +71,7 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
         onSubmit={submit}
       >
         <div className="flex flex-col items-center text-center">
-          {/* Znak na ekranie logowania oddycha — okno ma wyglądać na włączone, zanim
+          {/* Znak na ekranie logowania oddycha – okno ma wyglądać na włączone, zanim
             ktokolwiek się zaloguje. Przy ograniczonym ruchu zostaje zwykły znaczek. */}
           {ograniczonyRuch() ? (
             <Logo size={56} className="glow-ai rounded-xl" />
@@ -80,11 +80,11 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
           )}
           <h1 className="mt-4 text-xl font-semibold tracking-tight">Danaco Nexus</h1>
           <p className="mt-1 text-sm text-muted">
-            Twój agent do dokumentów, zdjęć, plików i spraw codziennych
+            Twój agent do dokumentów, zdjęć, plików i&nbsp;spraw codziennych
           </p>
         </div>
         <label className="mt-7 block text-sm font-medium">
-          Login albo adres e-mail
+          Nazwa użytkownika albo adres e-mail
           <input
             className={input}
             type="text"
@@ -115,7 +115,7 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
           {busy ? "Logowanie…" : "Zaloguj się"}
         </Button>
         {/* Ekran logowania jest też pierwszym ekranem nowej osoby, która kliknęła „Kup” albo otworzyła
-          aplikację zainstalowaną z przeglądarki — bez tych odsyłaczy nie miała dokąd pójść. */}
+          aplikację zainstalowaną z przeglądarki – bez tych odsyłaczy nie miała dokąd pójść. */}
         <nav aria-label="Konto" className="mt-6 flex flex-col items-center gap-2 text-sm">
           <p className="text-muted">
             Nie masz konta?{" "}
@@ -131,6 +131,6 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
           </a>
         </nav>
       </form>
-    </div>
+    </main>
   );
 }

@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NavEntry } from "../shell/ModuleNav";
 import { ChatIcon } from "../shell/icons";
+import widokRozmowySource from "../shell/WidokRozmowy.tsx?raw";
 import workspaceSource from "../shell/Workspace.tsx?raw";
 
 const subskrypcja = vi.fn();
@@ -74,7 +75,7 @@ describe("karta „Co tu jest”", () => {
 
 describe("czat przy małej wysokości okna i nazwa modułu na telefonie", () => {
   it("zastrzeżenie pod polem wiadomości znika przy wysokości poniżej 480 px", () => {
-    expect(workspaceSource).toMatch(/text-xs text-muted \[@media\(max-height:480px\)\]:hidden">\s*Danaco Nexus może się pomylić/);
+    expect(widokRozmowySource).toMatch(/text-xs text-muted \[@media\(max-height:480px\)\]:hidden">\s*Danaco Nexus może się pomylić/);
   });
 
   it("górny pasek modułu na telefonie nie powtarza jego nazwy", () => {

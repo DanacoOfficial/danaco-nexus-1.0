@@ -360,7 +360,7 @@ export function WlasniAgenci({ onOtworzRozmowe }: { onOtworzRozmowe: (id: string
       {agenci && agenci.length === 0 && !nowy && (
         <div className="rounded-2xl border border-dashed border-line p-4">
           <p className="text-sm text-muted">
-            Nie masz jeszcze żadnego agenta. Zacznij od gotowego wzoru — zmienisz go, kiedy zechcesz.
+            Nie masz jeszcze żadnego agenta. Zacznij od gotowego wzoru – zmienisz go, kiedy zechcesz.
           </p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-3">
             {WZORY.map((wzor) => (

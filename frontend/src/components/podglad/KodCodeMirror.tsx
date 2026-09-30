@@ -80,6 +80,7 @@ export default function KodCodeMirror({
   zawijanie,
   etykieta,
   naZmiane,
+  naZaznaczenie,
   rewizja = 0,
 }: WlasciwosciWidokuKodu) {
   const korzen = useRef<HTMLDivElement>(null);
@@ -87,6 +88,8 @@ export default function KodCodeMirror({
   const przedzialy = useRef({ jezyk: new Compartment(), zawijanie: new Compartment(), odczyt: new Compartment() });
   const naZmianeRef = useRef(naZmiane);
   naZmianeRef.current = naZmiane;
+  const naZaznaczenieRef = useRef(naZaznaczenie);
+  naZaznaczenieRef.current = naZaznaczenie;
   const poczatkowa = useRef({ wartosc, jezyk, tylkoOdczyt, zawijanie });
 
   useEffect(() => {
@@ -114,6 +117,17 @@ export default function KodCodeMirror({
         p.odczyt.of(EditorState.readOnly.of(start.tylkoOdczyt)),
         EditorView.updateListener.of((zmiana) => {
           if (zmiana.docChanged) naZmianeRef.current?.(zmiana.state.doc.toString());
+          if (zmiana.selectionSet || zmiana.docChanged) {
+            const { from, to } = zmiana.state.selection.main;
+            if (from === to) return naZaznaczenieRef.current?.(null);
+            const doc = zmiana.state.doc;
+            const koniec = doc.lineAt(to);
+            naZaznaczenieRef.current?.({
+              tekst: doc.sliceString(from, to),
+              odWiersza: doc.lineAt(from).number,
+              doWiersza: to === koniec.from && koniec.number > doc.lineAt(from).number ? koniec.number - 1 : koniec.number,
+            });
+          }
         }),
       ],
     });

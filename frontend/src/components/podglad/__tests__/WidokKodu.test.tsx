@@ -91,7 +91,9 @@ describe("WidokKodu", () => {
     const { PrzelacznikSilnika } = await import("../WidokKodu");
     const zmien = vi.fn();
     render(<PrzelacznikSilnika silnik="monaco" naZmiane={zmien} />);
-    fireEvent.change(screen.getByLabelText("Silnik edytora kodu"), { target: { value: "codemirror" } });
+    fireEvent.click(screen.getByRole("combobox", { name: "Silnik edytora kodu" }));
+    fireEvent.click(screen.getByRole("option", { name: /^Lekki/ }));
     expect(zmien).toHaveBeenCalledWith("codemirror");
+    expect(document.querySelector("select")).toBeNull();
   });
 });

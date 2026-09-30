@@ -227,7 +227,14 @@ def test_spis_bibliotek_liczy_z_dysku_i_nie_wybiera_za_model(tmp_path: Path) -> 
 
 from fastapi.testclient import TestClient  # noqa: E402
 from test_api import HEADERS, client, set_password, settings  # noqa: E402, F401
-from test_edycja_plikow_kod import PROJEKT, dodaj_przebieg, sha, z_projektem, zaloguj  # noqa: E402, F401
+from test_edycja_plikow_kod import (  # noqa: E402, F401
+    PROJEKT,
+    dodaj_przebieg,
+    drugi_klient,
+    sha,
+    z_projektem,
+    zaloguj,
+)
 
 from nexus.api.modules.strony import SITE_CSP  # noqa: E402
 from nexus.config import Settings  # noqa: E402
@@ -297,10 +304,10 @@ def test_podglad_cudzy_projekt_i_sciezki_poza_projektem(client: TestClient, sett
         assert "nie" != odp.text
     (katalog / "dowiazanie.txt").symlink_to(katalog.parent / "tajne.txt")
     assert client.get(f"/api/kod/projekty/{PROJEKT}/podglad/dowiazanie.txt").status_code == 404
-    obcy = TestClient(client.app)
+    obcy = drugi_klient(client)
     assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     assert obcy.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 404
-    assert TestClient(client.app).get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 401
+    assert drugi_klient(client).get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 401
 
 
 def test_podglad_z_podpisanym_adresem_bez_ciasteczka(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -309,7 +316,7 @@ def test_podglad_z_podpisanym_adresem_bez_ciasteczka(client: TestClient, setting
     (katalog / "index.html").write_text("<p>ramka</p>", encoding="utf-8")
     (katalog / "a.js").write_text("1", encoding="utf-8")
     adres = client.get(f"/api/kod/projekty/{PROJEKT}/podglad-adres").json()["adres"]
-    bez_sesji = TestClient(client.app)
+    bez_sesji = drugi_klient(client)
     strona = bez_sesji.get(adres + "index.html")
     assert strona.status_code == 200 and strona.headers["content-security-policy"] == SITE_CSP
     assert bez_sesji.get(adres + "a.js").status_code == 200
@@ -486,7 +493,7 @@ def test_wyszukiwanie_ma_limit_wynikow(client: TestClient, settings: Settings) -
 def test_operacje_na_plikach_wylacznie_dla_wlasciciela(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
     (katalog / "a.txt").write_text("a", encoding="utf-8")
-    obcy = TestClient(client.app)
+    obcy = drugi_klient(client)
     assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     baza = f"/api/kod/projekty/{PROJEKT}"
     assert obcy.post(f"{baza}/pliki", json={"sciezka": "x"}, headers=HEADERS).status_code == 404
@@ -517,7 +524,7 @@ def test_operacje_na_plikach_czekaja_na_przebieg_agenta(client: TestClient, sett
 
 
 def _drugie_konto(klient: TestClient) -> TestClient:
-    obcy = TestClient(klient.app)
+    obcy = drugi_klient(klient)
     assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     return obcy
 
@@ -914,3 +921,44 @@ def test_tworzenie_drzew_rownolegle(client: TestClient, settings: Settings) -> N
         wyniki = list(pula.map(lambda i: _sesja(client, "drzewo", f"S{i}").status_code, range(4)))
     assert wyniki == [201] * 4
     assert len({s["drzewo"] for s in client.get(f"/api/kod/projekty/{PROJEKT}/rozmowy").json()}) == 4
+
+
+# --- pobieranie plików i archiwum ZIP (przeglądarka plików Kodu) ----------------------------------
+
+
+def test_pobranie_pliku_i_archiwum_zip_omijaja_git_dowiazania_i_katalog_poza_projektem(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    import io
+    import zipfile
+
+    katalog = z_projektem(client, settings)
+    (katalog / "src").mkdir()
+    (katalog / "src/app.py").write_text("print('Zażółć')\n", encoding="utf-8")
+    (katalog / ".nexus-sesje").mkdir()
+    (katalog / ".nexus-sesje/wewnetrzny.txt").write_text("sesja", encoding="utf-8")
+    poza = katalog.parent / "poza.txt"
+    poza.write_text("tajne", encoding="utf-8")
+    (katalog / "link.txt").symlink_to(poza)
+    baza = f"/api/kod/projekty/{PROJEKT}"
+
+    plik = client.get(f"{baza}/pobierz", params={"sciezka": "src/app.py"})
+    assert plik.status_code == 200 and plik.content == "print('Zażółć')\n".encode()
+    assert "app.py" in plik.headers["content-disposition"]
+    assert client.get(f"{baza}/pobierz", params={"sciezka": "src"}).status_code == 404
+    assert client.get(f"{baza}/pobierz", params={"sciezka": "brak.txt"}).status_code == 404
+    for sciezka in ("../poza.txt", "/etc/passwd", "a/../../poza.txt", "link.txt"):
+        assert client.get(f"{baza}/pobierz", params={"sciezka": sciezka}).status_code in (400, 404), sciezka
+
+    archiwum = client.get(f"{baza}/zip")
+    assert archiwum.status_code == 200 and archiwum.headers["content-type"] == "application/zip"
+    nazwy = zipfile.ZipFile(io.BytesIO(archiwum.content)).namelist()
+    assert f"{PROJEKT}/src/app.py" in nazwy
+    zabronione = ("/.git/", ".nexus-sesje", "link.txt")
+    assert not any(fragment in nazwa for nazwa in nazwy for fragment in zabronione)
+
+    z_historia = client.get(f"{baza}/zip", params={"git": 1})
+    nazwy_z_git = zipfile.ZipFile(io.BytesIO(z_historia.content)).namelist()
+    assert any("/.git/" in nazwa for nazwa in nazwy_z_git)
+    assert not any(".nexus-sesje" in nazwa for nazwa in nazwy_z_git)

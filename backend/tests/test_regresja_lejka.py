@@ -105,7 +105,7 @@ def test_przestrzen_grupy_dla_kazdej_osoby_w_opisach() -> None:
     gb = f"{grupa.przestrzen_gb:g} GB"
     assert grupa.przestrzen_mb == _plan("pro").przestrzen_mb
     assert f"z {gb} przestrzeni" in grupa.opis
-    assert f"{gb} przestrzeni na pliki dla każdej osoby" in grupa.zawartosc
+    assert f"{gb} na pliki i chmurę dla każdej osoby – poczta nie zajmuje miejsca" in grupa.zawartosc
     assert f"każda osoba ma własne {gb} przestrzeni" in _tekst(CENNIK)
     strona = _tekst(TRESC_STRONY)
     assert f"{gb} na osobę w Grupie" in strona

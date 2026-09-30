@@ -34,6 +34,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();
   kodApi.projects.mockResolvedValue([{ name: "sklep-demo", git: true, branch: "main", modified: "" }]);
   kodApi.tree.mockResolvedValue({ path: "", entries: [] });
+  kodApi.status.mockResolvedValue({ git: true, branch: "main", changes: [] });
   kodApi.conversations.mockResolvedValue(sesje);
   kodApi.createConversation.mockResolvedValue({ id: "sesja-3", title: "Nowa", updated_at: "2026-09-29T11:00:00Z" });
   kodApi.utworzSesje.mockResolvedValue({ id: "sesja-3", title: "Nowa", updated_at: "2026-09-29T11:00:00Z", tryb: "wspolne" });

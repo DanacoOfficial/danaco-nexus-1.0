@@ -79,7 +79,8 @@ describe("trasowanie aplikacji", () => {
     expect(parseRoute("/", "")).toEqual({ view: "landing" });
     expect(parseRoute("/m/kod", "")).toEqual({ view: "module", moduleId: "kod" });
     expect(parseRoute("/start", "")).toEqual({ view: "landing" });
-    expect(parseRoute("/portalowy", "")).toEqual({ view: "chat", conversationId: null });
+    // Adres spoza białej listy tras aplikacji to trasa notFound (4.11), nie czat.
+    expect(parseRoute("/portalowy", "")).toEqual({ view: "notFound", sciezka: "/portalowy" });
   });
 });
 

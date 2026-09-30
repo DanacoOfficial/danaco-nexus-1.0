@@ -105,7 +105,6 @@ function Strona({ openChat }: ModulePageProps) {
             <div className="mt-3 flex flex-wrap gap-2">
               <Button
                 variant={dziedzina === "" ? "primary" : "secondary"}
-                size="sm"
                 onClick={() => setDziedzina("")}
                 aria-pressed={dziedzina === ""}
               >
@@ -115,7 +114,6 @@ function Strona({ openChat }: ModulePageProps) {
                 <Button
                   key={grupa.id}
                   variant={grupa.id === dziedzina ? "primary" : "secondary"}
-                  size="sm"
                   onClick={() => setDziedzina(grupa.id === dziedzina ? "" : grupa.id)}
                   aria-pressed={grupa.id === dziedzina}
                 >
@@ -163,7 +161,7 @@ export const module: NexusModule = {
   // Nazwa z paska nawigacji też otwiera moduł.
   aliasy: ["narzedzia"],
   label: "Narzędzia",
-  description: `Wszystko, co Nexus potrafi — ${LICZBA_NARZEDZI} narzędzi z przykładami`,
+  description: `Wszystko, co Nexus potrafi – ${LICZBA_NARZEDZI} narzędzi z przykładami`,
   icon: SparkIcon,
   order: 20,
   Page: Strona,

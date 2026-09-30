@@ -80,6 +80,68 @@ def test_nieaktualny_znacznik_daje_412_z_wersja_serwera(client: TestClient, sett
     assert client.get(f"/api/files/{plik}/tresc").content == b"wersja 2", "konflikt nie zmienia pliku"
 
 
+def zapisz_json(klient: TestClient, plik: str, tresc: object, etag: str | None):  # type: ignore[no-untyped-def]
+    naglowek = dict(HEADERS)
+    if etag is not None:
+        naglowek["If-Match"] = f'"{etag}"'
+    return klient.put(f"/api/files/{plik}/tresc", json={"tresc": tresc}, headers=naglowek)
+
+
+def test_zapis_json_zapisuje_tresc_a_etag_liczy_z_tresci(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings)
+    stara = b"stara"
+    plik = wyslij(client, "notatka.txt", stara, "text/plain")
+    nowa = "Zażółć gęślą jaźń \"cudzysłów\"\n\tdruga linia"
+    odpowiedz = zapisz_json(client, plik, nowa, sha(stara))
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    bajty = nowa.encode("utf-8")
+    assert odpowiedz.json() == {"sha256": sha(bajty), "rozmiar": len(bajty)}
+    assert odpowiedz.headers["etag"] == f'"{sha(bajty)}"'
+    assert client.get(f"/api/files/{plik}/tresc").content == bajty, "zapisana jest treść, nie koperta JSON"
+
+
+def test_zapis_json_428_bez_if_match_i_412_dla_starego(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings)
+    stara = b"wersja 1"
+    plik = wyslij(client, "notatka.txt", stara, "text/plain")
+    assert zapisz_json(client, plik, "zmiana", None).status_code == 428
+    assert zapisz_json(client, plik, "wersja 2", sha(stara)).status_code == 200
+    konflikt = zapisz_json(client, plik, "moja", sha(stara))
+    assert konflikt.status_code == 412
+    assert konflikt.json() == {"wersja_serwera": "wersja 2", "sha256": sha(b"wersja 2")}
+
+
+def test_zapis_json_zle_ciało_daje_422(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings)
+    plik = wyslij(client, "notatka.txt", b"abc", "text/plain")
+    naglowki = dict(HEADERS, **{"If-Match": f'"{sha(b"abc")}"', "Content-Type": "application/json"})
+    for ciało in (b"to nie jest json", b'{"inne": "pole"}', b'{"tresc": 5}', b"[]"):
+        assert client.put(f"/api/files/{plik}/tresc", content=ciało, headers=naglowki).status_code == 422
+    assert client.get(f"/api/files/{plik}/tresc").content == b"abc"
+
+
+def test_zapis_json_limit_5_mb_liczony_na_tresci_utf8(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings)
+    stara = b"a"
+    plik = wyslij(client, "duzy.txt", stara, "text/plain")
+    # 2,7 mln znaków „ą” to 5,4 MB w UTF-8, choć liczba znaków jest poniżej limitu.
+    odpowiedz = zapisz_json(client, plik, "ą" * 2_700_000, sha(stara))
+    assert odpowiedz.status_code == 413
+    assert "5 MB" in odpowiedz.json()["detail"]
+    assert zapisz_json(client, plik, "x" * (5 * 1024 * 1024), sha(stara)).status_code == 200
+
+
+def test_zapis_json_obrazu_odrzucony_surowe_bajty_dzialaja(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    przygotuj(client, settings)
+    obraz = png(8, 6)
+    plik = wyslij(client, "obraz.png", obraz, "image/png")
+    assert zapisz_json(client, plik, "tekst", sha(obraz)).status_code == 415
+    nowy = png(4, 4)
+    odpowiedz = zapisz(client, plik, nowy, sha(obraz), **{"Content-Type": "image/png"})
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.json()["sha256"] == sha(nowy)
+
+
 def test_konflikt_pliku_binarnego_nie_zwraca_tresci(client: TestClient, settings: Settings) -> None:  # noqa: F811
     przygotuj(client, settings)
     obraz = png(8, 6)

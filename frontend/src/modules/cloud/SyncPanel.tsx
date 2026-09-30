@@ -24,7 +24,7 @@ const STEPS: { title: string; link: keyof SyncInfo["clients"]; linkLabel: string
     linkLabel: "Nextcloud w Google Play",
     steps: [
       "Zainstaluj aplikację Nextcloud (Google Play albo F-Droid).",
-      // „powyżej”, nie „obok”: kod QR stoi w osobnej sekcji **nad** kartami platform —
+      // „powyżej”, nie „obok”: kod QR stoi w osobnej sekcji **nad** kartami platform –
       // na każdej szerokości, a na telefonie dodatkowo nad adresem serwera.
       "Wybierz „Zaloguj się” i zeskanuj kod QR powyżej albo wpisz adres serwera.",
       "Zaloguj się kontem Nexusa w otwartym oknie przeglądarki.",
@@ -60,7 +60,7 @@ export function SyncPanel({ onOpenCalendar }: { onOpenCalendar: () => void }) {
   if (!info) return <Loading />;
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 md:px-6">
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 @3xl:px-6">
         <header>
           <h2 className="text-xl font-semibold">Synchronizacja z komputerem i telefonem</h2>
           <p className="mt-1 text-sm text-muted">
@@ -69,7 +69,7 @@ export function SyncPanel({ onOpenCalendar }: { onOpenCalendar: () => void }) {
           </p>
         </header>
 
-        <section className="flex flex-col gap-5 rounded-2xl border border-line bg-side p-4 sm:flex-row sm:items-center">
+        <section className="flex flex-col gap-5 rounded-2xl border border-line bg-side p-4 @xl:flex-row @xl:items-center">
           <img
             src={info.qr}
             alt={`Kod QR z adresem serwera ${info.server_url}`}
@@ -102,7 +102,7 @@ export function SyncPanel({ onOpenCalendar }: { onOpenCalendar: () => void }) {
           </div>
         </section>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 @3xl:grid-cols-3">
           {STEPS.map((platform) => (
             <section key={platform.title} className="flex flex-col rounded-2xl border border-line p-4">
               <h3 className="font-semibold">{platform.title}</h3>
@@ -120,7 +120,7 @@ export function SyncPanel({ onOpenCalendar }: { onOpenCalendar: () => void }) {
           ))}
         </div>
 
-        <section className="flex flex-col gap-3 rounded-2xl border border-line p-4 sm:flex-row sm:items-center">
+        <section className="flex flex-col gap-3 rounded-2xl border border-line p-4 @xl:flex-row @xl:items-center">
           <CalendarIcon className="shrink-0 text-accent" size={28} />
           <p className="min-w-0 flex-1 text-sm text-muted">
             Kalendarz synchronizuje się osobno (CalDAV) – na Androidzie przez aplikację DAVx⁵, na iPhonie w ustawieniach

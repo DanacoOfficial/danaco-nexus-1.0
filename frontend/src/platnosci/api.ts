@@ -428,10 +428,9 @@ export function opisOkresuProbnego(plan: PlanInfo): string {
   return `${obejmuje}${zastrzezenie}. Kartę podajesz od razu — po tym czasie plan przechodzi w płatny i dostajesz pełny zakres planu.`;
 }
 
-/** Ile pracy mieści się w okresie próbnym — słowami, nie w jednostkach rozliczeniowych. */
-function opisZakresuProbnego(zakres: PlanInfo["probny"]): string {
-  if (zakres.kredyty >= 1_000) return "swobodną pracę z Nexusem";
-  if (zakres.kredyty >= 200) return "kilkadziesiąt zadań";
+/** Ile pracy mieści się w okresie próbnym – słowami. Pomiaru koszyka zadań jeszcze nie ma
+ * (docs/platnosci/pomiar-koszyka.md), więc dla każdego poziomu jest ta sama, nieliczbowa obietnica. */
+function opisZakresuProbnego(_zakres: PlanInfo["probny"]): string {
   return "kilka pierwszych zadań";
 }
 
@@ -442,20 +441,19 @@ export function opisOkresu(okres: string): string {
   return "";
 }
 
-/** Zakres pracy planu opisany słowami zamiast liczbą kredytów.
+/** Zakres pracy planu jako obietnica, bez jednostek rozliczeniowych.
  *
- * Kupujący ma zobaczyć różnicę między planami, a nie porównywać jednostki, których
- * nigdzie indziej w produkcie nie widzi. Opis idzie za tym, co plan naprawdę zmienia:
- * ile zadań naraz i jak długo można pracować bez przedłużania dostępu.
+ * Plan Osobisty (`jednostka`) jest punktem odniesienia: plan z jego wielokrotnością zakresu
+ * mówi „5 razy więcej pracy niż w planie Osobistym”. Bez jednostki opis nie podaje liczby.
  */
-export function opisZakresuPracy(plan: PlanInfo): string {
+export function opisZakresuPracy(plan: PlanInfo, jednostka?: PlanInfo): string {
   const zadania = zadaniaNaraz(plan.limity.zadania_rownolegle);
-  const ile =
-    plan.kredyty_okresowo >= 40_000
-      ? "Praca bez oglądania się na limity"
-      : plan.kredyty_okresowo >= 10_000
-        ? "Codzienna praca z Nexusem"
-        : "Praca od czasu do czasu";
+  const baza = jednostka?.kredyty_okresowo ?? 0;
+  const krotnosc = baza > 0 ? plan.kredyty_okresowo / baza : 0;
+  let ile: string;
+  if (Number.isInteger(krotnosc) && krotnosc > 1) ile = `${krotnosc} razy więcej pracy niż w planie Osobistym`;
+  else if (plan.kredyty_okresowo >= 10_000) ile = "Więcej pracy w miesiącu";
+  else ile = "Miesięczny zakres pracy";
   return `${ile} · ${zadania}`;
 }
 
