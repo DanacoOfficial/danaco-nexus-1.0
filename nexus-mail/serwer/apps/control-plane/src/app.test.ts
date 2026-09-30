@@ -1,10 +1,13 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { HttpException } from '@nestjs/common';
 import { StalwartError } from '@nexus-mail/stalwart-client';
 import request from 'supertest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { productionDependencies } from './app.module.js';
 import { JsonLogger, openApiDocument } from './bootstrap.js';
-import { ConfigError, loadConfig } from './config.js';
+import { ConfigError, loadConfig, withFileSecrets } from './config.js';
 import { inTransaction, migrate, type SqlPool } from './database/database.js';
 import { DomainProblem, errorName, toProblem } from './problem.js';
 import { matchesAnyToken } from './service-auth.js';
@@ -55,6 +58,32 @@ describe('configuration', () => {
     }
   });
 
+  it('reads secrets from NAME_FILE unless NAME is set', () => {
+    const files: Record<string, string> = { '/run/secrets/token': `${'t'.repeat(32)}\n` };
+    const read = (path: string) => files[path] ?? '';
+    expect(
+      withFileSecrets(
+        {
+          SERVICE_TOKENS_FILE: '/run/secrets/token',
+          WEBHOOK_SECRET: 'set',
+          WEBHOOK_SECRET_FILE: '/x',
+          EMPTY_FILE: '',
+        },
+        read,
+      ),
+    ).toMatchObject({ SERVICE_TOKENS: 't'.repeat(32), WEBHOOK_SECRET: 'set' });
+    const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
+    writeFileSync(join(directory, 'webhook'), 'w'.repeat(40));
+    const config = loadConfig({
+      DATABASE_URL: 'postgres://test@127.0.0.1/test',
+      STALWART_URL: 'http://127.0.0.1:12080',
+      STALWART_API_KEY: 'api_test',
+      SERVICE_TOKENS: 't'.repeat(40),
+      WEBHOOK_SECRET_FILE: join(directory, 'webhook'),
+    });
+    expect(config.WEBHOOK_SECRET).toBe('w'.repeat(40));
+  });
+
   it('builds production collaborators without connecting', async () => {
     const dependencies = productionDependencies(testConfig());
     expect(dependencies.clock()).toBeInstanceOf(Date);
@@ -93,7 +122,9 @@ describe('problem details', () => {
     });
     const hidden = Object.assign(new Error('x'), { status: 413, expose: false });
     expect(toProblem(hidden, '/a')).toMatchObject({ status: 500 });
-    expect(toProblem(Object.assign(new Error('x'), { status: 503, expose: true }), '/a')).toMatchObject({ status: 500 });
+    expect(toProblem(Object.assign(new Error('x'), { status: 503, expose: true }), '/a')).toMatchObject({
+      status: 500,
+    });
     expect(toProblem(null, '/a')).toMatchObject({ status: 500 });
     expect(errorName(new RangeError('x'))).toBe('RangeError');
     expect(errorName('text')).toBe('string');
@@ -182,7 +213,9 @@ describe('audit log', () => {
 describe('request bodies', () => {
   it('accepts webhook batches above the body-parser default and refuses them only by signature', async () => {
     h = await createHarness();
-    const batch = JSON.stringify({ events: Array.from({ length: 3000 }, (_, id) => ({ id, type: 'x'.repeat(80) })) });
+    const batch = JSON.stringify({
+      events: Array.from({ length: 3000 }, (_, id) => ({ id, type: 'x'.repeat(80) })),
+    });
     expect(batch.length).toBeGreaterThan(200_000);
     const response = await request(h.app.getHttpServer())
       .post('/internal/webhooks/stalwart')
