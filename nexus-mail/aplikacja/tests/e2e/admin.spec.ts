@@ -57,6 +57,9 @@ test('portal roles: owner acts, helpdesk is refused and audited', async ({ brows
 
   const ownerPage = await signIn(browser, owner);
   await ownerPage.getByLabel('Organizacja').fill(organization);
+  // The portal opens on the overview; the live admin API probes the control plane and Accounts.
+  await expect(ownerPage.getByRole('region', { name: 'Usługi' })).toContainText('Nexus Accounts: działa');
+  await ownerPage.getByRole('tab', { name: 'Domeny' }).click();
   // Stalwart accepts only names under public suffixes, so not the bare reserved `.example`.
   const domain = `${slug}.example.com`;
   await ownerPage.getByLabel('Nazwa domeny').fill(domain);
@@ -74,6 +77,7 @@ test('portal roles: owner acts, helpdesk is refused and audited', async ({ brows
 
   const helperPage = await signIn(browser, helper);
   await expect(helperPage.getByLabel('Organizacja')).toHaveValue(organization);
+  await helperPage.getByRole('tab', { name: 'Domeny' }).click();
   await expect(helperPage.getByText(`${domain} — oczekuje na DNS`)).toBeVisible();
   await helperPage.getByLabel('Nazwa domeny').fill(`other-${domain}`);
   await helperPage.getByRole('button', { name: 'Dodaj domenę' }).click();

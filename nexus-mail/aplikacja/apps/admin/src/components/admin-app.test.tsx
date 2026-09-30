@@ -90,6 +90,14 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
         status: null,
       },
     ]),
+    overview: vi.fn().mockResolvedValue({
+      domains: { total: 2, verified: 1 },
+      users: { total: 5, disabled: 2 },
+      policy: { mfaRequired: true, passwordMinLength: 14 },
+      retention: { retentionDays: 90 },
+      deniedLast24h: 3,
+      services: { controlPlane: 'up', accounts: 'down' },
+    }),
     ...overrides,
   } as Record<keyof AdminApi, ReturnType<typeof vi.fn>> & AdminApi;
 }
@@ -114,9 +122,84 @@ describe('AdminApp', () => {
     expect((await screen.findByRole('alert')).textContent).toBe(t.noAccess);
   });
 
+  it('opens on the overview of the organization', async () => {
+    const api = client();
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    const domains = await screen.findByRole('region', { name: t.domains });
+    expect(screen.getByRole('tab', { name: t.overview }).getAttribute('aria-selected')).toBe('true');
+    expect(domains.textContent).toBe(`${t.domains}2 (1 ${t.overviewVerified})`);
+    expect(screen.getByRole('region', { name: t.users }).textContent).toBe(
+      `${t.users}5 (2 ${t.overviewDisabled})`,
+    );
+    const policy = screen.getByRole('region', { name: t.policy }).textContent;
+    expect(policy).toContain(`${t.overviewMfaOn}, hasło min. 14 znaków`);
+    expect(policy).toContain('retencja 90 dni');
+    expect(screen.getByRole('region', { name: t.overviewDenied }).textContent).toBe(`${t.overviewDenied}3`);
+    const services = screen.getByRole('region', { name: t.services }).textContent;
+    expect(services).toContain(`${t.serviceControlPlane}: ${t.serviceUp}`);
+    expect(services).toContain(`${t.serviceAccounts}: ${t.serviceDown}`);
+    expect(api.overview).toHaveBeenCalledWith(ORG);
+    expect(api.domains).not.toHaveBeenCalled();
+  });
+
+  it('shows missing overview sections and a failed overview', async () => {
+    render(
+      <AdminApp
+        email="x@example.com"
+        locale="pl"
+        client={client({
+          overview: vi.fn().mockResolvedValue({
+            domains: null,
+            users: null,
+            policy: null,
+            retention: null,
+            deniedLast24h: 0,
+            services: { controlPlane: 'down', accounts: 'up' },
+          }),
+        })}
+      />,
+    );
+    const domains = await screen.findByRole('region', { name: t.domains });
+    expect(domains.textContent).toBe(`${t.domains}${t.unavailable}`);
+    expect(screen.getByRole('region', { name: t.users }).textContent).toBe(`${t.users}${t.unavailable}`);
+    expect(screen.getByRole('region', { name: t.policy }).textContent).toBe(
+      `${t.policy}${t.unavailable}${t.unavailable}`,
+    );
+    cleanup();
+    render(
+      <AdminApp
+        email="x@example.com"
+        locale="pl"
+        client={client({
+          overview: vi.fn().mockResolvedValue({
+            domains: { total: 0, verified: 0 },
+            users: { total: 0, disabled: 0 },
+            policy: { mfaRequired: false, passwordMinLength: 12 },
+            retention: { retentionDays: null },
+            deniedLast24h: 0,
+            services: { controlPlane: 'up', accounts: 'up' },
+          }),
+        })}
+      />,
+    );
+    const policy = (await screen.findByRole('region', { name: t.policy })).textContent;
+    expect(policy).toContain(t.overviewMfaOff);
+    expect(policy).toContain(t.overviewNoRetention);
+    cleanup();
+    render(
+      <AdminApp
+        email="x@example.com"
+        locale="pl"
+        client={client({ overview: vi.fn().mockRejectedValue(new AdminError(403)) })}
+      />,
+    );
+    expect((await screen.findByRole('alert')).textContent).toBe(t.forbidden);
+  });
+
   it('lists and adds domains of the organization', async () => {
     const api = client();
     render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.domains }));
     expect(await screen.findByText(`a.example — ${t.verified}`)).toBeTruthy();
     expect(screen.getByText(`b.example — ${t.unverified}`)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(t.domainName), { target: { value: ' c.example ' } });
@@ -132,6 +215,7 @@ describe('AdminApp', () => {
   it('manages the groups of a domain', async () => {
     const api = client();
     render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.domains }));
     fireEvent.click(await screen.findByRole('button', { name: `${t.groups} a.example` }));
     // The unverified domain offers no groups: the mail server does not serve it yet.
     expect(screen.queryByRole('button', { name: `${t.groups} b.example` })).toBeNull();
@@ -306,6 +390,7 @@ describe('AdminApp', () => {
       audit: vi.fn().mockRejectedValue(new AdminError(502)),
     });
     render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.domains }));
     fireEvent.change(await screen.findByLabelText(t.domainName), { target: { value: 'x.example' } });
     fireEvent.click(screen.getByText(t.addDomain));
     expect((await screen.findByRole('alert')).textContent).toBe(t.forbidden);
@@ -322,7 +407,7 @@ describe('AdminApp', () => {
     expect(screen.queryByRole('tabpanel')).toBeNull();
     fireEvent.change(field, { target: { value: ORG } });
     await waitFor(() => {
-      expect(api.domains).toHaveBeenCalledWith(ORG);
+      expect(api.overview).toHaveBeenCalledWith(ORG);
     });
     fireEvent.change(field, { target: { value: ' ' } });
     expect(screen.queryByRole('tabpanel')).toBeNull();
@@ -359,6 +444,7 @@ describe('AdminClient', () => {
     await api.setPolicy(ORG, { mfaRequired: true, passwordMinLength: 12 });
     await api.retention(ORG);
     await api.setRetention(ORG, 30);
+    await api.overview(ORG);
     await api.trace(ORG, ' ewa@a.example ');
     await api.trace(ORG, '<m1@x>');
     const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
@@ -385,6 +471,7 @@ describe('AdminClient', () => {
       `PUT /api/admin/organizations/${ORG}/policy`,
       `GET /api/admin/organizations/${ORG}/retention`,
       `PUT /api/admin/organizations/${ORG}/retention`,
+      `GET /api/admin/organizations/${ORG}/overview`,
       `GET /api/admin/organizations/${ORG}/trace?address=ewa%40a.example`,
       `GET /api/admin/organizations/${ORG}/trace?messageId=%3Cm1%40x%3E`,
     ]);

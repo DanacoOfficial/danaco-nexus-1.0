@@ -64,6 +64,21 @@ const pl = {
   forbidden: 'Twoja rola nie pozwala na tę operację.',
   error: 'Operacja nie powiodła się.',
   saved: 'Zapisano.',
+  overview: 'Przegląd',
+  overviewVerified: 'zweryfikowane',
+  overviewDisabled: 'zablokowani',
+  overviewMfaOn: 'MFA wymagane',
+  overviewMfaOff: 'MFA opcjonalne',
+  overviewPasswordLength: 'hasło min. {n} znaków',
+  overviewRetention: 'retencja {n} dni',
+  overviewNoRetention: 'retencja bez limitu',
+  overviewDenied: 'Odmowy (24 h)',
+  services: 'Usługi',
+  serviceControlPlane: 'Płaszczyzna sterowania',
+  serviceAccounts: 'Nexus Accounts',
+  serviceUp: 'działa',
+  serviceDown: 'nie odpowiada',
+  unavailable: 'brak danych',
 };
 
 type Messages = Record<keyof typeof pl, string>;
@@ -133,6 +148,21 @@ const en: Messages = {
   forbidden: 'Your role does not allow this operation.',
   error: 'The operation failed.',
   saved: 'Saved.',
+  overview: 'Overview',
+  overviewVerified: 'verified',
+  overviewDisabled: 'locked',
+  overviewMfaOn: 'MFA required',
+  overviewMfaOff: 'MFA optional',
+  overviewPasswordLength: 'password at least {n} characters',
+  overviewRetention: 'retention {n} days',
+  overviewNoRetention: 'retention without limit',
+  overviewDenied: 'Refusals (24 h)',
+  services: 'Services',
+  serviceControlPlane: 'Control plane',
+  serviceAccounts: 'Nexus Accounts',
+  serviceUp: 'up',
+  serviceDown: 'not answering',
+  unavailable: 'no data',
 };
 
 export type Locale = 'pl' | 'en';

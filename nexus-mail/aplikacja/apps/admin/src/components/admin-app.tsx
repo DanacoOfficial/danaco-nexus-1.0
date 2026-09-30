@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   type AdminApi,
   AdminClient,
@@ -10,14 +10,16 @@ import {
   type Group,
   type Mailbox,
   type OrganizationPolicy,
+  type Overview,
   type Role,
   type RoleAssignment,
+  type ServiceState,
   type TraceEvent,
   type UserProfile,
 } from '../client/admin-client';
 import { type Locale, type MessageKey, messages } from '../i18n/messages';
 
-type Tab = 'domains' | 'users' | 'admins' | 'audit' | 'trace' | 'policy';
+type Tab = 'overview' | 'domains' | 'users' | 'admins' | 'audit' | 'trace' | 'policy';
 
 const ROLE_LABELS: Record<Role, MessageKey> = {
   owner: 'roleOwner',
@@ -41,7 +43,7 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
   const client = useMemo(() => given ?? new AdminClient(), [given]);
   const [roles, setRoles] = useState<RoleAssignment[] | null>(null);
   const [organization, setOrganization] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>('domains');
+  const [tab, setTab] = useState<Tab>('overview');
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -98,7 +100,7 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
         </datalist>
       </label>
       <nav className="flex gap-2" role="tablist">
-        {(['domains', 'users', 'admins', 'audit', 'trace', 'policy'] as const).map((name) => (
+        {(['overview', 'domains', 'users', 'admins', 'audit', 'trace', 'policy'] as const).map((name) => (
           <button
             key={name}
             role="tab"
@@ -117,6 +119,9 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
       {notice ? <p role="alert">{notice}</p> : null}
       {organization ? (
         <section role="tabpanel">
+          {tab === 'overview' ? (
+            <OverviewPanel client={client} organization={organization} t={t} onError={report} />
+          ) : null}
           {tab === 'domains' ? (
             <Domains client={client} organization={organization} t={t} onError={report} />
           ) : null}
@@ -166,6 +171,75 @@ interface PanelProps {
 
 const input = 'rounded-lg border border-line bg-canvas px-3 py-2';
 const button = 'rounded-lg border border-line px-3 py-1.5 hover:bg-hover';
+
+function Tile({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-1 rounded-lg border border-line p-4">
+      <h2 className="text-sm text-muted">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Summary of the organization; a tile whose service does not answer says so instead of a number. */
+function OverviewPanel({ client, organization, t, onError }: PanelProps) {
+  const [overview, setOverview] = useState<Overview | null>(null);
+  useEffect(() => {
+    client.overview(organization).then(setOverview, onError);
+  }, [client, organization, onError]);
+  if (!overview) return null;
+  const { domains, users, policy, retention, deniedLast24h, services } = overview;
+  const state = (value: ServiceState) => (value === 'up' ? t.serviceUp : t.serviceDown);
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <Tile title={t.domains}>
+        {domains ? (
+          <p>
+            <strong className="text-2xl">{domains.total}</strong> ({domains.verified} {t.overviewVerified})
+          </p>
+        ) : (
+          <p>{t.unavailable}</p>
+        )}
+      </Tile>
+      <Tile title={t.users}>
+        {users ? (
+          <p>
+            <strong className="text-2xl">{users.total}</strong> ({users.disabled} {t.overviewDisabled})
+          </p>
+        ) : (
+          <p>{t.unavailable}</p>
+        )}
+      </Tile>
+      <Tile title={t.policy}>
+        <p>
+          {policy
+            ? `${policy.mfaRequired ? t.overviewMfaOn : t.overviewMfaOff}, ${t.overviewPasswordLength.replace('{n}', String(policy.passwordMinLength))}`
+            : t.unavailable}
+        </p>
+        <p>
+          {retention
+            ? retention.retentionDays === null
+              ? t.overviewNoRetention
+              : t.overviewRetention.replace('{n}', String(retention.retentionDays))
+            : t.unavailable}
+        </p>
+      </Tile>
+      <Tile title={t.overviewDenied}>
+        <p>
+          <strong className="text-2xl">{deniedLast24h}</strong>
+        </p>
+      </Tile>
+      <Tile title={t.services}>
+        <p>
+          {t.serviceControlPlane}: {state(services.controlPlane)}
+        </p>
+        <p>
+          {t.serviceAccounts}: {state(services.accounts)}
+        </p>
+      </Tile>
+    </div>
+  );
+}
 
 function Domains({ client, organization, t, onError }: PanelProps) {
   const [domains, setDomains] = useState<Domain[]>([]);
