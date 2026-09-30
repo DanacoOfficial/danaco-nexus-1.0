@@ -43,7 +43,7 @@ sharp -f webp resize 8 < ikona.png > ikona.webp
 
 Próba: JPEG 400×300 przeszedł na WebP 200×150 (3,9 kB), miniatura `--fit cover` miała 100×100, `rotate 90` zamieniło
 wymiary na 300×400, a dwa pliki weszły do katalogu `multi/` jako `a.avif` i `b.avif`.
-`sharp -i plik --print -n` (opcje `--print` i `-n`) drukuje metadane bez zapisu.
+Opcje `--print` (metadane JSON) i `-n` (bez zapisu) trzeba łączyć z `-o`; bez `-o` polecenie kończy się komunikatem `Założenia nie zostały spełnione: input -> output`.
 
 ## 3. Pułapki
 
