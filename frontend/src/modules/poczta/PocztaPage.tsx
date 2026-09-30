@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { PaperclipIcon, PlusIcon, SparkIcon } from "../../components/icons";
 import { SettingsIcon } from "../../shell/icons";
+import { Select } from "../../ui";
 import type { ModulePageProps } from "../registry";
 import { describe } from "../_biuro/http";
 import { ClockIcon, InboxIcon, MailIcon, SearchIcon, StarIcon } from "../_biuro/icons";
@@ -342,18 +343,14 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
           <section className={`min-h-0 w-full flex-col border-r border-line lg:flex lg:w-96 ${open ? "hidden" : "flex"}`}>
             {accounts.length > 1 && (
               <div className="border-b border-line px-3 py-2 md:hidden">
-                <select
-                  className="w-full rounded-xl border border-line bg-raised px-2 py-1.5 text-sm"
+                <Select
+                  label="Konto pocztowe"
+                  hideLabel
+                  size="sm"
                   value={account}
-                  onChange={(event) => switchAccount(event.target.value)}
-                  aria-label="Konto pocztowe"
-                >
-                  {accounts.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.address}
-                    </option>
-                  ))}
-                </select>
+                  onChange={switchAccount}
+                  options={accounts.map((item) => ({ value: item.id, label: item.address }))}
+                />
               </div>
             )}
             <form
@@ -376,19 +373,18 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
                   aria-label="Szukaj wiadomości"
                 />
               </label>
-              <select
-                className="rounded-xl border border-line bg-raised px-2 py-1.5 text-sm md:hidden"
+              <Select
+                label="Folder"
+                hideLabel
+                size="sm"
+                className="w-40 shrink-0 md:hidden"
                 value={folder}
-                onChange={(event) => setFolder(event.target.value)}
-                aria-label="Folder"
-              >
-                <option value={PENDING}>Oczekujące ({pending.length})</option>
-                {folders.map((item) => (
-                  <option key={item.name} value={item.name}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
+                onChange={setFolder}
+                options={[
+                  { value: PENDING, label: `Oczekujące (${pending.length})` },
+                  ...folders.map((item) => ({ value: item.name, label: item.label })),
+                ]}
+              />
               <button type="button" className="icon-btn md:hidden" aria-label="Nowa wiadomość" onClick={() => setCompose({ initial: newDraft() })}>
                 <PlusIcon />
               </button>

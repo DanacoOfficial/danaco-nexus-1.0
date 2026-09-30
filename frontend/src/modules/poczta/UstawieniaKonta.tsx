@@ -6,6 +6,7 @@
 
 import { useState, type FormEvent } from "react";
 import { describe } from "../_biuro/http";
+import { Select } from "../../ui";
 import { buttonClass, ErrorBanner, Field, inputClass } from "../_biuro/ui";
 import { mailApi, type KontoPocztowe, type MailAccount } from "./api";
 import { AdresSkrzynki, SkrzynkaNexusa } from "./SkrzynkaNexusa";
@@ -246,16 +247,15 @@ export function UstawieniaKonta({ konta, onZmiana, onZamknij }: Props) {
               onChange={(zdarzenie) => ustaw({ smtp_port: Number(zdarzenie.target.value) })}
             />
           </Field>
-          <Field label="Szyfrowanie">
-            <select
-              className={inputClass}
-              value={dane.smtp_security}
-              onChange={(zdarzenie) => ustaw({ smtp_security: zdarzenie.target.value as "ssl" | "starttls" })}
-            >
-              <option value="ssl">SSL</option>
-              <option value="starttls">STARTTLS</option>
-            </select>
-          </Field>
+          <Select
+            label="Szyfrowanie"
+            value={dane.smtp_security}
+            onChange={(smtp_security) => ustaw({ smtp_security })}
+            options={[
+              { value: "ssl", label: "SSL" },
+              { value: "starttls", label: "STARTTLS" },
+            ]}
+          />
         </div>
 
         {blad && <ErrorBanner message={blad} />}

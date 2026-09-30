@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { describe } from "../_biuro/http";
 import { SendMailIcon } from "../_biuro/icons";
+import { Checkbox, Select } from "../../ui";
 import { buttonClass, ErrorBanner, Field, inputClass, Modal, useConfirm } from "../_biuro/ui";
 import { mailApi, parseAddresses, type DraftPayload, type MailAccount, type PendingMail } from "./api";
 
@@ -126,15 +127,15 @@ export function ComposeDialog({
           </p>
         )}
         {accounts.length > 1 ? (
-          <Field label="Od">
-            <select className={inputClass} value={sender?.id ?? ""} onChange={(event) => setAccount(event.target.value)}>
-              {accounts.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name ? `${item.name} <${item.address}>` : item.address}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <Select
+            label="Od"
+            value={sender?.id ?? null}
+            onChange={setAccount}
+            options={accounts.map((item) => ({
+              value: item.id,
+              label: item.name ? `${item.name} <${item.address}>` : item.address,
+            }))}
+          />
         ) : null}
         <Field label="Do">
           <input className={inputClass} value={to} onChange={(event) => setTo(event.target.value)} placeholder="adres@firma.pl, …" />
@@ -164,10 +165,7 @@ export function ComposeDialog({
           />
         </Field>
         {sender?.signature && (
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={signature} onChange={(event) => setSignature(event.target.checked)} />
-            Dołącz podpis konta {sender.address}
-          </label>
+          <Checkbox checked={signature} onChange={setSignature} label={`Dołącz podpis konta ${sender.address}`} />
         )}
         {(initial.file_ids?.length ?? 0) > 0 && (
           <p className="text-xs text-muted">Załączniki z rozmowy: {initial.file_ids?.length}</p>
