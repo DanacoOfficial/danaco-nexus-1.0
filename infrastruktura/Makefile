@@ -9,10 +9,11 @@ SECRETS := postgres_password accounts_data_key accounts_cookie_keys captcha_secr
 # Static checks of the deployment: Compose model, shell and Dockerfiles.
 check:
 	$(COMPOSE) config --quiet
-	$(COMPOSE) --profile assistant config --quiet
+	$(COMPOSE) -f compose/compose.assistant.yaml config --quiet
 	$(COMPOSE) -f compose/compose.dev.yaml config --quiet
+	$(COMPOSE) -f compose/compose.test.yaml config --quiet
 	$(COMPOSE) -f compose/compose.observability.yaml config --quiet
-	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable backup/*.sh
+	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable backup/*.sh scripts/*.sh
 	docker run --rm -v "$$PWD/compose/observability:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.7.3 check config /etc/prometheus/prometheus.yml
 
 # Random secrets (mode 0600) for a fresh installation; existing files are kept.
@@ -20,7 +21,7 @@ secrets:
 	@mkdir -p compose/secrets && chmod 700 compose/secrets
 	@for name in $(SECRETS); do \
 	  file=compose/secrets/$$name; \
-	  [ -f $$file ] || (umask 077; openssl rand -base64 48 | tr -d '\n' >$$file); \
+	  [ -f $$file ] || (umask 077; openssl rand -base64 32 | tr -d '\n' >$$file); \
 	done
 	@password=$$(cat compose/secrets/postgres_password); \
 	for db in accounts control admin; do \

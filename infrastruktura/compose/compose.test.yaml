@@ -1,0 +1,7 @@
+# Isolated test installation (scripts/smoke.sh): no published ports at all and no edge proxy, so it runs
+# next to anything else on the host; checks go through `docker compose exec`.
+services:
+  stalwart:
+    ports: !reset []
+  caddy:
+    profiles: [edge]
