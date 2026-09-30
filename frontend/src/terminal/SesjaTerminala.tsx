@@ -175,6 +175,8 @@ export function SesjaTerminala({ projekt, aktywna, naStan, naLimity, naUruchomPo
         if (zdarzenie.type !== "keydown") return true;
         const klawisz = zdarzenie.key.toLowerCase();
         const polecenie = zdarzenie.ctrlKey || zdarzenie.metaKey;
+        // Bez pułapki klawiatury (WCAG 2.1.2): Tab uzupełnia w powłoce, a Shift+Tab wychodzi z terminala.
+        if (zdarzenie.key === "Tab" && zdarzenie.shiftKey && !polecenie && !zdarzenie.altKey) return false;
         if (polecenie && zdarzenie.shiftKey && klawisz === "c") {
           zdarzenie.preventDefault();
           const zaznaczenie = term.getSelection();

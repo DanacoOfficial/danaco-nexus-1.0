@@ -342,6 +342,13 @@ describe("terminal: wykaz poleceń i skróty", () => {
     await waitFor(() => expect(terminal().wklejone).toEqual(["wklejony"]));
   });
 
+  it("Shift+Tab oddaje fokus przeglądarce, a sam Tab zostaje w powłoce (uzupełnianie)", async () => {
+    await otworzTerminal();
+    const klawisz = (init: KeyboardEventInit) => terminal().klawisz!(new KeyboardEvent("keydown", { cancelable: true, ...init }));
+    expect(klawisz({ key: "Tab", shiftKey: true })).toBe(false);
+    expect(klawisz({ key: "Tab" })).toBe(true);
+  });
+
   it("Ctrl+F otwiera wyszukiwanie w terminalu, a Enter szuka dalej", async () => {
     await otworzTerminal();
     const wynik = terminal().klawisz!(new KeyboardEvent("keydown", { key: "f", ctrlKey: true, cancelable: true }));

@@ -54,7 +54,7 @@ export const KROKI_SAMOUCZKA: readonly KrokSamouczka[] = [
     tytul: "Przerywanie poleceń",
     tresc: [
       "Ctrl+C przerywa działające polecenie, na przykład zbyt długi test albo instalację. Ctrl+D kończy wpis lub tryb interaktywny (python3, node), a Ctrl+L czyści ekran.",
-      "Strzałka w górę przywołuje poprzednie polecenia, a Tab uzupełnia nazwy plików i katalogów.",
+      "Strzałka w górę przywołuje poprzednie polecenia, a Tab uzupełnia nazwy plików i katalogów. Shift+Tab przenosi fokus z terminala z powrotem do paska nad nim.",
     ],
   },
   {
