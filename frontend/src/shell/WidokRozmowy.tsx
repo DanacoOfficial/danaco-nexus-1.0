@@ -394,8 +394,8 @@ export function WidokRozmowy({ id, okno }: Props) {
               )}
               <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">W czym mogę pomóc?</h2>
               <p className="mt-2 max-w-md text-muted">
-                Opisz zadanie i dodaj pliki – dokumenty, zdjęcia, PDF, nagrania. Sam dobiorę narzędzia, wykonam pracę
-                i oddam gotowy wynik.
+                Opisz zadanie i dodaj pliki – dokumenty, zdjęcia, PDF, nagrania. Nexus dobierze narzędzia, wykona pracę
+                i odda gotowy wynik.
               </p>
               {/* Trzy formy, nie osiem jednakowych kafli: dwie pierwsze propozycje są kartami z opisem –
                 to one mają zaczepić wzrok; reszta to jednowierszowe podpowiedzi, bo wystarczy do nich
