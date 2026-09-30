@@ -39,3 +39,8 @@ tests/e2e/stack.sh down
 ```
 
 Raport HTML: `nexus-mail/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/results`.
+
+### Wysyłka z załącznikiem (`attachments.spec.ts`)
+
+Użytkownik dołącza plik w redaktorze (upload JMAP przez BFF), wysyła wiadomość do siebie i widzi
+załącznik w czytniku po jej dostarczeniu przez Stalwarta.
