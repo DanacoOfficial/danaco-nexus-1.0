@@ -24,7 +24,7 @@
 		uri strip_prefix /nexus-one/sync
 		@wewnetrzne path_regexp (?i)^/+wewnetrzne(/|$)
 		respond @wewnetrzne 404
-		request_header -X-Nexus-Sekret
+		request_header -X-Nexus-One-Sekret
 		request_body {
 			max_size 16MB
 		}
