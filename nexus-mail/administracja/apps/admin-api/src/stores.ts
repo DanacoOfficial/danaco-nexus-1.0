@@ -104,6 +104,15 @@ export class AuditStore {
     );
   }
 
+  /** Refused operations about an organization recorded at or after `since`. */
+  async countDenied(organizationId: string, since: Date): Promise<number> {
+    const { rows } = await this.db.query<{ count: string | number }>(
+      "SELECT count(*) AS count FROM portal_audit WHERE organization_id = $1 AND outcome = 'denied' AND at >= $2",
+      [organizationId, since.toISOString()],
+    );
+    return Number(rows[0]?.count ?? 0);
+  }
+
   async list(organizationId: string | null, limit: number): Promise<AuditRecord[]> {
     const { rows } = await this.db.query<{
       id: string | number;

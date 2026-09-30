@@ -36,6 +36,7 @@ let controlPlane: {
   deleteList: ReturnType<typeof vi.fn>;
   retention: ReturnType<typeof vi.fn>;
   setRetention: ReturnType<typeof vi.fn>;
+  live: ReturnType<typeof vi.fn>;
 };
 let accounts: {
   user: ReturnType<typeof vi.fn>;
@@ -43,6 +44,8 @@ let accounts: {
   disable: ReturnType<typeof vi.fn>;
   organizations: ReturnType<typeof vi.fn>;
   updatePolicy: ReturnType<typeof vi.fn>;
+  everyUser: ReturnType<typeof vi.fn>;
+  live: ReturnType<typeof vi.fn>;
 };
 let portal: PortalService;
 
@@ -79,6 +82,7 @@ beforeEach(async () => {
     deleteList: vi.fn().mockResolvedValue(undefined),
     retention: vi.fn().mockResolvedValue({ retentionDays: 90 }),
     setRetention: vi.fn((_id: string, retentionDays: number | null) => Promise.resolve({ retentionDays })),
+    live: vi.fn().mockResolvedValue('up'),
     mailboxesOf: vi.fn((owner: string) => Promise.resolve([mailbox('m1', owner)])),
     mailbox: vi.fn((id: string) =>
       Promise.resolve(id === 'system' ? mailbox(id, null) : mailbox(id, id === 'm-bob' ? 'bob' : 'alice')),
@@ -113,6 +117,10 @@ beforeEach(async () => {
   accounts = {
     user: vi.fn((id: string) => Promise.resolve(directory[id])),
     users: vi.fn().mockResolvedValue(Object.values(directory)),
+    everyUser: vi
+      .fn()
+      .mockResolvedValue([...Object.values(directory), { ...user('carol', ORG_A), status: 'disabled' }]),
+    live: vi.fn().mockResolvedValue('up'),
     disable: vi.fn().mockResolvedValue(undefined),
     organizations: vi.fn().mockResolvedValue([
       { id: ORG_A, name: 'Org A', mfaRequired: false, passwordMinLength: 12 },
@@ -148,6 +156,50 @@ function mailbox(id: string, ownerSubject: string | null) {
     aliases: [],
   };
 }
+
+describe('PortalService overview', () => {
+  it('summarizes domains, users, policies, refusals and services of the organization', async () => {
+    controlPlane.domains.mockResolvedValueOnce([
+      { name: 'a.example', kind: 'custom', organizationId: ORG_A, verified: true },
+      { name: 'a2.example', kind: 'custom', organizationId: ORG_A, verified: false },
+      { name: 'b.example', kind: 'custom', organizationId: ORG_B, verified: true },
+    ]);
+    await expect(portal.setPolicy('helpdesk-a', ORG_A, { mfaRequired: true })).rejects.toThrow('denied');
+    await expect(portal.setPolicy('helpdesk-a', ORG_B, {})).rejects.toThrow('denied');
+    expect(await portal.overview('auditor-a', ORG_A)).toEqual({
+      domains: { total: 2, verified: 1 },
+      users: { total: 2, disabled: 1 },
+      policy: { mfaRequired: false, passwordMinLength: 12 },
+      retention: { retentionDays: 90 },
+      deniedLast24h: 1,
+      services: { controlPlane: 'up', accounts: 'up' },
+    });
+  });
+
+  it('keeps the summary when a service fails and reports the service down', async () => {
+    controlPlane.domains.mockRejectedValueOnce(new UpstreamError('control-plane', 502));
+    controlPlane.retention.mockRejectedValueOnce(new UpstreamError('control-plane', 404));
+    controlPlane.live.mockResolvedValueOnce('down');
+    accounts.everyUser.mockRejectedValueOnce(new UpstreamError('accounts', 502));
+    accounts.organizations.mockResolvedValueOnce([]);
+    expect(await portal.overview('helpdesk-a', ORG_A)).toEqual({
+      domains: null,
+      users: null,
+      policy: null,
+      retention: { retentionDays: null },
+      deniedLast24h: 0,
+      services: { controlPlane: 'down', accounts: 'up' },
+    });
+    controlPlane.retention.mockRejectedValueOnce(new Error('connection refused'));
+    accounts.organizations.mockRejectedValueOnce(new UpstreamError('accounts', 502));
+    expect(await portal.overview('admin-a', ORG_A)).toMatchObject({ retention: null, policy: null });
+  });
+
+  it('refuses a stranger to the organization', async () => {
+    await expect(portal.overview('admin-b', ORG_A)).rejects.toThrow('denied');
+    expect(controlPlane.live).not.toHaveBeenCalled();
+  });
+});
 
 describe('PortalService policy', () => {
   it('reads and changes the sign-in policy of the organization', async () => {

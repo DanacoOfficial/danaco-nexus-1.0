@@ -273,6 +273,11 @@ export class PortalController {
     });
   }
 
+  @Get('organizations/:org/overview')
+  async overview(@Req() request: Request, @Param('org') org: string) {
+    return this.portal.overview(await this.subject(request), parse(Organization, org));
+  }
+
   @Get('organizations/:org/retention')
   async retention(@Req() request: Request, @Param('org') org: string) {
     return this.portal.retention(await this.subject(request), parse(Organization, org));

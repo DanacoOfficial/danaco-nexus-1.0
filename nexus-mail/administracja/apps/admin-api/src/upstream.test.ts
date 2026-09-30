@@ -37,6 +37,60 @@ describe('ControlPlaneClient groups', () => {
   });
 });
 
+describe('liveness probes', () => {
+  it('reports up for a 2xx answer and down for an error status, a failure or a timeout', async () => {
+    const { fetch, calls } = recorder(
+      Response.json({ status: 'ok' }),
+      new Response(null, { status: 503 }),
+      Response.json({ status: 'ok' }),
+    );
+    const controlPlane = new ControlPlaneClient('http://cp/', 'service', fetch);
+    const accounts = new AccountsClient({ baseUrl: 'http://acc', clientId: 'c', clientSecret: 's' }, fetch);
+    expect(await controlPlane.live()).toBe('up');
+    expect(await controlPlane.live()).toBe('down');
+    expect(await accounts.live()).toBe('up');
+    expect(await accounts.live()).toBe('down');
+    expect(calls.map((call) => call.url)).toEqual([
+      'http://cp/health/live',
+      'http://cp/health/live',
+      'http://acc/health/live',
+      'http://acc/health/live',
+    ]);
+    expect(calls[0]?.init.signal).toBeInstanceOf(AbortSignal);
+    expect(calls[0]?.init).not.toHaveProperty('headers');
+    const hanging = vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => {
+            reject(new Error('aborted'));
+          });
+        }),
+    );
+    const slow = new ControlPlaneClient('http://cp', 'service', hanging as unknown as typeof fetch);
+    expect(await slow.live(10)).toBe('down');
+  });
+});
+
+describe('AccountsClient everyUser', () => {
+  it('reads every page of users', async () => {
+    const profile = (id: string) => ({ id });
+    const { fetch, calls } = recorder(
+      Response.json({ access_token: 't', expires_in: 300 }),
+      Response.json({ users: [profile('a'), profile('b')], total: 3 }),
+      Response.json({ users: [profile('c')], total: 3 }),
+      Response.json({ users: [], total: 5 }),
+    );
+    const accounts = new AccountsClient({ baseUrl: 'http://acc', clientId: 'c', clientSecret: 's' }, fetch);
+    expect((await accounts.everyUser()).map((user) => user.id)).toEqual(['a', 'b', 'c']);
+    expect(await accounts.everyUser()).toEqual([]);
+    expect(calls.slice(1).map((call) => call.url)).toEqual([
+      'http://acc/v1/admin/users?query=&limit=200&offset=0',
+      'http://acc/v1/admin/users?query=&limit=200&offset=2',
+      'http://acc/v1/admin/users?query=&limit=200&offset=0',
+    ]);
+  });
+});
+
 describe('ControlPlaneClient retention', () => {
   it('reads and sets the mail retention of an organization', async () => {
     const { fetch, calls } = recorder(

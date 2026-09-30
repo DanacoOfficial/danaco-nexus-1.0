@@ -1019,6 +1019,38 @@
         }
       }
     },
+    "/v1/organizations/{org}/overview": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Organization"
+        }
+      ],
+      "get": {
+        "operationId": "getOverview",
+        "summary": "Summary of the organization: domains, users, policies, refusals in 24 hours and service liveness (monitoring.read)",
+        "responses": {
+          "200": {
+            "description": "Overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationOverview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/v1/organizations/{org}/retention": {
       "parameters": [
         {
@@ -1357,6 +1389,52 @@
             "type": ["integer", "null"],
             "minimum": 1,
             "maximum": 3650
+          }
+        }
+      },
+      "ServiceState": {
+        "type": "string",
+        "enum": ["up", "down"]
+      },
+      "OrganizationOverview": {
+        "type": "object",
+        "required": ["domains", "users", "policy", "retention", "deniedLast24h", "services"],
+        "properties": {
+          "domains": {
+            "type": ["object", "null"],
+            "description": "null when the control plane does not answer",
+            "required": ["total", "verified"],
+            "properties": {
+              "total": { "type": "integer" },
+              "verified": { "type": "integer" }
+            }
+          },
+          "users": {
+            "type": ["object", "null"],
+            "description": "null when Nexus Accounts does not answer; disabled counts locked users",
+            "required": ["total", "disabled"],
+            "properties": {
+              "total": { "type": "integer" },
+              "disabled": { "type": "integer" }
+            }
+          },
+          "policy": {
+            "oneOf": [{ "$ref": "#/components/schemas/OrganizationPolicy" }, { "type": "null" }]
+          },
+          "retention": {
+            "oneOf": [{ "$ref": "#/components/schemas/Retention" }, { "type": "null" }]
+          },
+          "deniedLast24h": {
+            "type": "integer",
+            "description": "Refused portal operations about the organization in the last 24 hours"
+          },
+          "services": {
+            "type": "object",
+            "required": ["controlPlane", "accounts"],
+            "properties": {
+              "controlPlane": { "$ref": "#/components/schemas/ServiceState" },
+              "accounts": { "$ref": "#/components/schemas/ServiceState" }
+            }
           }
         }
       },

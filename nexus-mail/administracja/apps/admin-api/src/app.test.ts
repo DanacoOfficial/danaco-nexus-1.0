@@ -70,6 +70,7 @@ async function start(
     deleteList: vi.fn(() => Promise.resolve()),
     retention: vi.fn(() => Promise.resolve({ retentionDays: null })),
     setRetention: vi.fn((_id: string, retentionDays: number | null) => Promise.resolve({ retentionDays })),
+    live: vi.fn(() => Promise.resolve('up')),
     mailboxesOf: vi.fn(() => Promise.resolve([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }])),
     mailbox: vi.fn(() => Promise.resolve({ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' })),
     setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
@@ -122,6 +123,8 @@ async function start(
       directory[id] ? Promise.resolve(directory[id]) : Promise.reject(new UpstreamError('accounts', 404)),
     ),
     users: vi.fn(() => Promise.resolve(Object.values(directory))),
+    everyUser: vi.fn(() => Promise.resolve(Object.values(directory))),
+    live: vi.fn(() => Promise.resolve('down')),
     disable: vi.fn(() => Promise.resolve()),
     organizations: vi.fn(() =>
       Promise.resolve([{ id: ORG_A, name: 'Org A', mfaRequired: false, passwordMinLength: 12 }]),
@@ -337,6 +340,36 @@ describe('organization policy', () => {
     expect(accounts.updatePolicy).toHaveBeenLastCalledWith(ORG_A, {});
     expect(
       (await request(server).put(path).set('authorization', token).send({ passwordMinLength: 4 })).status,
+    ).toBe(400);
+  });
+});
+
+describe('organization overview', () => {
+  it('summarizes the organization for a reader and refuses a stranger', async () => {
+    const { server } = await start();
+    const path = `/v1/organizations/${ORG_A}/overview`;
+    const response = await request(server)
+      .get(path)
+      .set('authorization', await auth('helpdesk-a'));
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      domains: { total: 1, verified: 1 },
+      users: { total: 2, disabled: 0 },
+      policy: { mfaRequired: false, passwordMinLength: 12 },
+      retention: { retentionDays: null },
+      deniedLast24h: 0,
+      services: { controlPlane: 'up', accounts: 'down' },
+    });
+    const refused = await request(server)
+      .get(path)
+      .set('authorization', await auth('stranger'));
+    expect(refused.status).toBe(403);
+    expect(
+      (
+        await request(server)
+          .get('/v1/organizations/x/overview')
+          .set('authorization', await auth('admin-a'))
+      ).status,
     ).toBe(400);
   });
 });

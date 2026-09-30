@@ -7,6 +7,7 @@ import type {
   Mailbox,
   MailingList,
   OrganizationPolicy,
+  ServiceState,
   TraceEvent,
   TraceQuery,
   UserProfile,
@@ -19,6 +20,19 @@ export class PortalDenied extends Error {
     super(`denied: ${reason}`);
     this.name = 'PortalDenied';
   }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface OrganizationOverview {
+  domains: { total: number; verified: number } | null;
+  /** Users of the organization; `disabled` counts the locked ones. */
+  users: { total: number; disabled: number } | null;
+  policy: OrganizationPolicy | null;
+  retention: { retentionDays: number | null } | null;
+  /** Refused portal operations about the organization in the last 24 hours. */
+  deniedLast24h: number;
+  services: { controlPlane: ServiceState; accounts: ServiceState };
 }
 
 export class PortalNotFound extends Error {
@@ -259,12 +273,7 @@ export class PortalService {
    */
   async retention(subject: string, organizationId: string): Promise<{ retentionDays: number | null }> {
     await this.guard(subject, 'policies.read', organizationId, null);
-    try {
-      return await this.controlPlane.retention(organizationId);
-    } catch (error) {
-      if (error instanceof UpstreamError && error.status === 404) return { retentionDays: null };
-      throw error;
-    }
+    return this.retentionOf(organizationId);
   }
 
   async setRetention(
@@ -277,6 +286,51 @@ export class PortalService {
     if (!organization) throw new PortalNotFound();
     await this.controlPlane.upsertOrganization(organization.id, organization.name);
     return this.controlPlane.setRetention(organizationId, retentionDays);
+  }
+
+  /**
+   * Summary of the organization for the portal's first tab. A section whose service does not answer
+   * is `null`, so the summary still shows which service is down; the cause is not passed on.
+   */
+  async overview(subject: string, organizationId: string): Promise<OrganizationOverview> {
+    await this.guard(subject, 'monitoring.read', organizationId, null);
+    const orNull = <T>(promise: Promise<T>): Promise<T | null> => promise.catch(() => null);
+    const [domains, users, organizations, retention, deniedLast24h, controlPlane, accounts] =
+      await Promise.all([
+        orNull(this.controlPlane.domains()),
+        orNull(this.accounts.everyUser()),
+        orNull(this.accounts.organizations()),
+        orNull(this.retentionOf(organizationId)),
+        this.audit.countDenied(organizationId, new Date(Date.now() - DAY_MS)),
+        this.controlPlane.live(),
+        this.accounts.live(),
+      ]);
+    const owned = domains?.filter((domain) => domain.organizationId === organizationId);
+    const members = users?.filter((user) => user.organizationId === organizationId);
+    const organization = organizations?.find((entry) => entry.id === organizationId);
+    return {
+      domains: owned
+        ? { total: owned.length, verified: owned.filter((domain) => domain.verified).length }
+        : null,
+      users: members
+        ? { total: members.length, disabled: members.filter((user) => user.status === 'disabled').length }
+        : null,
+      policy: organization
+        ? { mfaRequired: organization.mfaRequired, passwordMinLength: organization.passwordMinLength }
+        : null,
+      retention,
+      deniedLast24h,
+      services: { controlPlane, accounts },
+    };
+  }
+
+  private async retentionOf(organizationId: string): Promise<{ retentionDays: number | null }> {
+    try {
+      return await this.controlPlane.retention(organizationId);
+    } catch (error) {
+      if (error instanceof UpstreamError && error.status === 404) return { retentionDays: null };
+      throw error;
+    }
   }
 
   /** Mailboxes owned by a user of the organization (the organization is the user's own). */
