@@ -16,6 +16,8 @@ concurrency:
 # source (ADR-0022), so the repositories are checked out side by side as in the workspace.
 jobs:
   test:
+    # Check names "lint" and "test" are required by branch protection (nexus-infra/github).
+    name: ${{ matrix.task }}
     runs-on: ubuntu-24.04
     strategy:
       matrix:
@@ -58,3 +60,18 @@ jobs:
         with:
           name: coverage
           path: nexus-cloud/coverage/
+
+  codeql:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+          config: |
+            paths-ignore: [coverage, '**/dist', '**/test-results']
+      - uses: github/codeql-action/analyze@v4
