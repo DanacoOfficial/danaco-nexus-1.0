@@ -6,6 +6,7 @@
 // Katalog jest etykietą, a nie pudełkiem – jego usunięcie nie zabiera treści.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { ApiError } from "../../api";
 import { PlusIcon } from "../../components/icons";
 import { describe } from "../_biuro/http";
 import { EmptyState, ErrorBanner, Loading, useConfirm, useToast, useZapytaj } from "../_biuro/ui";
@@ -151,8 +152,23 @@ export function PlikiPage(_props: Partial<ModulePageProps> = {}) {
     if (!wyrozniony || !pliki || otwartyZAdresu.current === wyrozniony) return;
     otwartyZAdresu.current = wyrozniony;
     const plik = pliki.find((pozycja) => pozycja.id === wyrozniony);
-    if (plik) setPodglad(plik);
-    else setBlad("Nie znaleziono pliku wskazanego w adresie. Mógł zostać usunięty albo leży poza pierwszymi wynikami listy.");
+    if (plik) {
+      setPodglad(plik);
+      return;
+    }
+    // Lista oddaje tylko najnowsze pliki (i tylko z bieżącego filtra), więc starszy plik z odnośnika
+    // pobieramy wprost; dopiero 404 oznacza, że go nie ma.
+    const szukany = wyrozniony;
+    plikiApi
+      .opis(szukany)
+      .then(setPodglad)
+      .catch((awaria) =>
+        setBlad(
+          awaria instanceof ApiError && awaria.status === 404
+            ? "Nie znaleziono pliku wskazanego w adresie. Mógł zostać usunięty."
+            : describe(awaria),
+        ),
+      );
   }, [wyrozniony, pliki]);
 
   const zmienWidok = (nowy: Widok) => {

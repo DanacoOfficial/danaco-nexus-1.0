@@ -239,6 +239,15 @@ async def usun_katalog(
     return {"ok": True, "usuniete_pliki": usuniete}
 
 
+def _opis_pliku(rekord: StoredFile) -> dict[str, Any]:
+    """Pozycja pliku w wykazie: ten sam kształt na liście i przy pobraniu pojedynczego pliku."""
+    return {
+        **file_payload(rekord),
+        "katalog_id": str(rekord.katalog_id) if rekord.katalog_id else None,
+        "tytul": rekord.tytul,
+    }
+
+
 @router.get("")
 async def lista_plikow(
     request: Request,
@@ -282,9 +291,7 @@ async def lista_plikow(
     limity = await limity_uzytkownika(database, str(owner))
     return {
         "pliki": [
-            {**file_payload(rekord), "katalog_id": str(rekord.katalog_id) if rekord.katalog_id else None,
-             "tytul": rekord.tytul}
-            for rekord in rekordy
+            _opis_pliku(rekord) for rekord in rekordy
         ],
         "przestrzen": {
             "zajete": zajete,
@@ -293,6 +300,22 @@ async def lista_plikow(
             "plan": limity.nazwa_planu,
         },
     }
+
+
+@router.get("/{file_id}")
+async def pobierz_opis_pliku(
+    file_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Metadane jednego pliku konta – ten sam kształt co pozycja listy.
+
+    Lista oddaje najwyżej tysiąc najnowszych plików, więc odnośnik do starszego pliku
+    (``?plik=``) potrzebuje pobrania wprost. Cudzy i nieistniejący plik odpowiadają tak samo (404).
+    """
+    async with _database(request).session() as session:
+        rekord = await session.get(StoredFile, file_id)
+    if rekord is None or rekord.owner_id != owner:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku.")
+    return _opis_pliku(rekord)
 
 
 @router.post("/przypisz")
