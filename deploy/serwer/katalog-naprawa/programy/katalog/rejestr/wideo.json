@@ -197,7 +197,7 @@
       "polecenie": "gpac",
       "sciezka": "/danaco/programy/bin/gpac",
       "dzial": "wideo",
-      "do_czego": "GPAC 26.07 — silnik filtrów multimedialnych: przepakowanie MP4, fragmentacja, DASH i HLS (także na żywo), analiza strumieni (inspect). Na koncie bez zapisu w ~ uruchamiaj z -p=0, inaczej kończy się błędem GPAC.cfg. Proste pakowanie MP4 i napisy — MP4Box.",
+      "do_czego": "GPAC 26.07 – silnik filtrów multimedialnych: przepakowanie MP4, fragmentacja, DASH i HLS (także na żywo), analiza strumieni (inspect). Nakładka nie zakłada .gpac w zamkniętym katalogu domowym (używa katalogu tymczasowego); opcja -p=0 pomija profil. Proste pakowanie MP4 i napisy – MP4Box.",
       "kiedy_uzywac": [
         "hls albo dash z pliku mp4 (potok filtrów)",
         "analiza strumieni pliku mp4 (inspect)",
@@ -206,7 +206,7 @@
       "wywolanie": "gpac -p=0 -i film.mp4 -o hls/index.m3u8:segdur=4",
       "proba": "gpac -p=0 -h >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29"
+      "zweryfikowano": "2026-09-30"
     },
     {
       "polecenie": "gyroflow",
