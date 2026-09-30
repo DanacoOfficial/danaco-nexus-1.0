@@ -21,6 +21,7 @@ const propsy = { openConversation: () => undefined, openModule: () => undefined,
 
 beforeEach(() => {
   kodApi.tree.mockResolvedValue({ path: "", entries: [] });
+  kodApi.status.mockResolvedValue({ git: true, branch: "main", changes: [] });
   kodApi.conversations.mockResolvedValue([]);
 });
 afterEach(() => {

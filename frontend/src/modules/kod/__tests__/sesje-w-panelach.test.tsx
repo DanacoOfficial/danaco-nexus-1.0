@@ -140,7 +140,7 @@ describe("układ projektu po przeładowaniu", () => {
   it("wybór pliku i podział okna są zapisywane per projekt", async () => {
     strona();
     await screen.findByText("Podgląd README.md");
-    fireEvent.click((await screen.findAllByRole("button", { name: "app.py" }))[0]!);
+    fireEvent.click(await screen.findByRole("treeitem", { name: "app.py" }));
     await screen.findByText("Podgląd app.py");
     fireEvent.click(screen.getByRole("button", { name: "Podziel okno" }));
     expect(wczytajUklad("sklep-demo")).toMatchObject({ plik: "app.py", podzial: true });

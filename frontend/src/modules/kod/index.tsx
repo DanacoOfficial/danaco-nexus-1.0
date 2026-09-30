@@ -2,7 +2,7 @@
 // sesja programistyczna nad repozytorium (rozmowa w trybie „code”).
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type SVGProps } from "react";
-import { ChevronIcon, DownloadIcon, FileIcon, PlusIcon, RefreshIcon, TrashIcon } from "../../components/icons";
+import { DownloadIcon, PlusIcon, RefreshIcon, TrashIcon } from "../../components/icons";
 import { MoreIcon } from "../../shell/icons";
 import { Button, Input, Menu, Sheet } from "../../ui";
 import { PodgladPliku } from "../../components/podglad/PodgladPliku";
@@ -19,9 +19,9 @@ import {
   type Commit,
   type GitChange,
   type Project,
-  type TreeEntry,
 } from "./api";
 import "./kod.css";
+import { DrzewoPlikow } from "./DrzewoPlikow";
 import { OknoPotwierdzenia } from "./Potwierdzenie";
 import { SesjaKodu } from "./SesjaKodu";
 import { SesjeProjektu } from "./SesjeProjektu";
@@ -46,24 +46,6 @@ function CodeIcon({ size = 20, ...props }: SVGProps<SVGSVGElement> & { size?: nu
       {...props}
     >
       <path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" />
-    </svg>
-  );
-}
-
-function FolderIcon({ size = 16, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
     </svg>
   );
 }
@@ -101,89 +83,6 @@ export function DiffView({ diff, empty }: { diff: string; empty: string }) {
         </div>
       ))}
     </pre>
-  );
-}
-
-// --- drzewo plików -----------------------------------------------------------------------------
-
-function Tree({
-  project,
-  version,
-  selected,
-  onSelect,
-}: {
-  project: string;
-  version: number;
-  selected: string;
-  onSelect: (path: string) => void;
-}) {
-  const [entries, setEntries] = useState<Record<string, TreeEntry[]>>({});
-  const [open, setOpen] = useState<Set<string>>(() => new Set([""]));
-  const [error, setError] = useState("");
-
-  const loadDir = useCallback(
-    async (path: string) => {
-      try {
-        const listing = await kodApi.tree(project, path);
-        setEntries((current) => ({ ...current, [path]: listing.entries }));
-      } catch (reason) {
-        setError(errorText(reason));
-      }
-    },
-    [project],
-  );
-
-  useEffect(() => {
-    // Odświeżenie (np. po zakończeniu zadania) wczytuje ponownie otwarte katalogi;
-    // rozwinięcie katalogu wczytuje go samodzielnie, więc zbiór otwartych nie jest zależnością.
-    for (const path of open) void loadDir(path);
-  }, [loadDir, version]);
-
-  const toggle = (path: string) => {
-    setOpen((current) => {
-      const next = new Set(current);
-      if (next.has(path)) {
-        next.delete(path);
-      } else {
-        next.add(path);
-        if (!entries[path]) void loadDir(path);
-      }
-      return next;
-    });
-  };
-
-  const render = (path: string, depth: number) =>
-    (entries[path] ?? []).map((entry) => (
-      <li key={entry.path}>
-        <button
-          type="button"
-          onClick={() => (entry.type === "dir" ? toggle(entry.path) : onSelect(entry.path))}
-          className={`flex w-full items-center gap-1.5 rounded-md py-1 pr-2 text-left text-sm hover:bg-hover ${
-            selected === entry.path ? "bg-hover text-fg" : "text-fg/90"
-          }`}
-          style={{ paddingLeft: 8 + depth * 14 }}
-          aria-expanded={entry.type === "dir" ? open.has(entry.path) : undefined}
-        >
-          {entry.type === "dir" ? (
-            <>
-              <ChevronIcon size={13} className={`shrink-0 text-muted transition-transform ${open.has(entry.path) ? "rotate-90" : ""}`} />
-              <FolderIcon size={15} className="shrink-0 text-accent" />
-            </>
-          ) : (
-            <FileIcon size={15} className="ml-[19px] shrink-0 text-muted" />
-          )}
-          <span className="truncate">{entry.name}</span>
-        </button>
-        {entry.type === "dir" && open.has(entry.path) && <ul>{render(entry.path, depth + 1)}</ul>}
-      </li>
-    ));
-
-  return (
-    <nav className="min-h-0 overflow-y-auto p-2" aria-label="Pliki projektu">
-      {error && <p className="px-2 text-xs text-danger">{error}</p>}
-      <ul>{render("", 0)}</ul>
-      {entries[""]?.length === 0 && <p className="px-2 text-sm text-muted">Pusty projekt.</p>}
-    </nav>
   );
 }
 
@@ -458,6 +357,16 @@ export function KodPage({ openConversation }: ModulePageProps) {
     setSesjaB(id);
     if (id && current) zapiszUklad(current, { sesjaB: id });
   };
+  const wpisUsuniety = (sciezka: string) => {
+    if (plik === sciezka || plik?.startsWith(`${sciezka}/`)) {
+      setNiezapisany(false);
+      byloZmian.current = false;
+      ustawPlik(null);
+    }
+  };
+  const wpisPrzemianowany = (z: string, na: string) => {
+    if (plik === z || plik?.startsWith(`${z}/`)) ustawPlik(na + plik.slice(z.length));
+  };
   const otworzSesje = (id: string | null) => {
     if (current) panele?.otworzObok({ rodzaj: "rozmowa", tryb: "code", projekt: current, id });
   };
@@ -654,7 +563,16 @@ export function KodPage({ openConversation }: ModulePageProps) {
                 {/* Drzewo stoi obok podglądu tylko wtedy, gdy kolumna jest dość szeroka;
                     w węższej zwija się do szuflady otwieranej przyciskiem. */}
                 <div className="hidden shrink-0 overflow-hidden border-r border-line @[40rem]/glowna:flex @[40rem]/glowna:w-64 @[40rem]/glowna:flex-col">
-                  <Tree key={current} project={current} version={version} selected={plik ?? ""} onSelect={openFile} />
+                  <DrzewoPlikow
+                    key={current}
+                    project={current}
+                    version={version}
+                    selected={plik ?? ""}
+                    onSelect={openFile}
+                    onZmiana={refresh}
+                    onUsunieto={wpisUsuniety}
+                    onZmienionoNazwe={wpisPrzemianowany}
+                  />
                 </div>
                 <div className="flex items-center border-b border-line px-3 py-1.5 @[40rem]/glowna:hidden">
                   <Button size="sm" variant="secondary" onClick={() => setSzuflada(true)} aria-haspopup="dialog">
@@ -663,15 +581,20 @@ export function KodPage({ openConversation }: ModulePageProps) {
                 </div>
                 <Sheet open={szuflada} onOpenChange={setSzuflada} title="Pliki projektu" side="left">
                   {szuflada && (
-                    <Tree
-                      project={current}
-                      version={version}
-                      selected={plik ?? ""}
-                      onSelect={(path) => {
-                        setSzuflada(false);
-                        openFile(path);
-                      }}
-                    />
+                    <div className="flex h-full min-h-0 flex-col">
+                      <DrzewoPlikow
+                        project={current}
+                        version={version}
+                        selected={plik ?? ""}
+                        onSelect={(path) => {
+                          setSzuflada(false);
+                          openFile(path);
+                        }}
+                        onZmiana={refresh}
+                        onUsunieto={wpisUsuniety}
+                        onZmienionoNazwe={wpisPrzemianowany}
+                      />
+                    </div>
                   )}
                 </Sheet>
                 {plik ? (

@@ -85,7 +85,7 @@ describe("podgląd plików w module Kod", () => {
       ["logo.png", "image/png"],
       ["zdjecie.jpg", "image/jpeg"],
     ]) {
-      fireEvent.click((await screen.findAllByRole("button", { name: nazwa }))[0]!);
+      fireEvent.click(await screen.findByRole("treeitem", { name: nazwa }));
       await screen.findByText(`Podgląd ${nazwa}`);
       expect(ostatnie()).toMatchObject({ sciezka: nazwa, mime });
     }
@@ -106,7 +106,7 @@ describe("podgląd plików w module Kod", () => {
     strona();
     await screen.findByText("Podgląd README.md");
     fireEvent.click(screen.getByRole("button", { name: "Zmień treść" }));
-    fireEvent.click((await screen.findAllByRole("button", { name: "logo.png" }))[0]!);
+    fireEvent.click(await screen.findByRole("treeitem", { name: "logo.png" }));
     await screen.findByText("Odrzucić zmiany?");
     expect(ostatnie().sciezka).toBe("README.md");
     fireEvent.click(screen.getByRole("button", { name: "Odrzuć zmiany" }));
