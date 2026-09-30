@@ -43,16 +43,24 @@ describe('ContactsApi', () => {
     const server = api({
       'AddressBook/get': () => ({ list: [{ id: 'ab1', name: 'Osobiste', isDefault: true }] }),
       'ContactCard/query': () => ({ ids: ['c1'] }),
-      'ContactCard/get': () => ({ list: [{ id: 'c1', addressBookIds: { ab1: true }, name: { full: 'Anna' } }] }),
+      'ContactCard/get': () => ({
+        list: [
+          { id: 'c2', addressBookIds: { ab1: true }, emails: { e: { address: 'zofia@example.com' } } },
+          { id: 'c1', addressBookIds: { ab1: true }, name: { full: 'Anna' } },
+          { id: 'c3', addressBookIds: { ab1: true }, name: { full: 'Bartek' } },
+        ],
+      }),
     });
     const contacts = await server.open();
     expect((await contacts.addressBooks())[0]?.name).toBe('Osobiste');
-    expect((await contacts.search('ann'))[0]?.id).toBe('c1');
-    await contacts.search('');
-    expect(server.calls.filter(([name]) => name === 'ContactCard/query').map(([, args]) => args['filter'])).toEqual([
-      { text: 'ann' },
-      null,
-    ]);
+    expect((await contacts.search('ANN')).map((card) => card.id)).toEqual(['c1']);
+    expect((await contacts.search('zof')).map((card) => card.id)).toEqual(['c2']);
+    expect((await contacts.search('', 2)).map((card) => card.id)).toEqual(['c1', 'c3']);
+    expect(server.calls.find(([name]) => name === 'ContactCard/query')?.[1]).toEqual({
+      accountId: 'a1',
+      filter: null,
+      limit: 1000,
+    });
   });
 
   it('creates, updates and removes cards and reports refusals', async () => {
