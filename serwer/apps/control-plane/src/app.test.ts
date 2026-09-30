@@ -252,6 +252,93 @@ describe('organizations', () => {
   });
 });
 
+describe('organization mail retention', () => {
+  const org = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
+  const other = '1c7d8b3f-9e2a-4d4b-8f6c-2b3c4d5e6f70';
+
+  async function seed(): Promise<Harness> {
+    const harness = await createHarness();
+    h = harness;
+    const api = request(harness.app.getHttpServer());
+    await api.put(`/v1/organizations/${org}`).set(harness.auth).send({ name: 'Acme' }).expect(204);
+    await api.put(`/v1/organizations/${other}`).set(harness.auth).send({ name: 'Other' }).expect(204);
+    await harness.pool.query(
+      `INSERT INTO domains (name, organization_id, kind, ownership_token) VALUES
+       ('acme.example', $1, 'customer', 't1'), ('other.example', $2, 'customer', 't2')`,
+      [org, other],
+    );
+    await harness.pool.query(
+      `INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold) VALUES
+       ('a1', 'ann@acme.example', 'acme.example', 'user', 'ann', false),
+       ('a2', 'bob@acme.example', 'acme.example', 'user', 'bob', true),
+       ('a3', 'eve@other.example', 'other.example', 'user', 'eve', false)`,
+    );
+    const mail = [new Date('2026-01-01T00:00:00Z'), new Date('2026-09-10T00:00:00Z')];
+    for (const id of ['a1', 'a2', 'a3']) harness.stalwart.emails.set(id, [...mail]);
+    return harness;
+  }
+
+  it('reads, sets and clears the retention period with an audit entry', async () => {
+    const h = await seed();
+    const api = request(h.app.getHttpServer());
+    expect((await api.get(`/v1/organizations/${org}/retention`).set(h.auth).expect(200)).body).toEqual({
+      retentionDays: null,
+    });
+    const set = await api
+      .put(`/v1/organizations/${org}/retention`)
+      .set(h.auth)
+      .set('x-nexus-actor', 'admin-api')
+      .send({ retentionDays: 30 })
+      .expect(200);
+    expect(set.body).toEqual({ retentionDays: 30 });
+    expect((await api.get(`/v1/organizations/${org}/retention`).set(h.auth).expect(200)).body).toEqual({
+      retentionDays: 30,
+    });
+    await api.put(`/v1/organizations/${org}/retention`).set(h.auth).send({ retentionDays: null }).expect(200);
+    expect((await api.get(`/v1/organizations/${org}/retention`).set(h.auth).expect(200)).body).toEqual({
+      retentionDays: null,
+    });
+    for (const retentionDays of [0, 3651, 1.5, '30']) {
+      await api.put(`/v1/organizations/${org}/retention`).set(h.auth).send({ retentionDays }).expect(400);
+    }
+    await api.put(`/v1/organizations/${org}/retention`).set(h.auth).send({}).expect(400);
+    await api.get('/v1/organizations/not-a-uuid/retention').set(h.auth).expect(400);
+    await api.get(`/v1/organizations/${org}/retention`).expect(401);
+    const unknown = '2d8e9c4a-0f3b-4e5c-9a7d-3c4d5e6f7081';
+    const missing = await api.get(`/v1/organizations/${unknown}/retention`).set(h.auth).expect(404);
+    expect(missing.body.type).toContain('organization-not-found');
+    await api
+      .put(`/v1/organizations/${unknown}/retention`)
+      .set(h.auth)
+      .send({ retentionDays: 5 })
+      .expect(404);
+    const audit = await api.get('/v1/audit').set(h.auth).expect(200);
+    const entries = audit.body.filter(
+      (entry: { action: string }) => entry.action === 'organization.retention',
+    );
+    expect(entries).toHaveLength(2);
+  });
+
+  it('destroys old mail of organizations with retention, sparing legal holds', async () => {
+    const h = await seed();
+    const api = request(h.app.getHttpServer());
+    const idle = await api.post('/v1/organizations/maintenance/apply-retention').set(h.auth).expect(200);
+    expect(idle.body).toEqual({ mailboxes: 0, held: 0, failed: 0, deleted: 0 });
+    await api.put(`/v1/organizations/${org}/retention`).set(h.auth).send({ retentionDays: 30 }).expect(200);
+    const run = await api.post('/v1/organizations/maintenance/apply-retention').set(h.auth).expect(200);
+    expect(run.body).toEqual({ mailboxes: 1, held: 1, failed: 0, deleted: 1 });
+    expect(h.stalwart.emails.get('a1')).toEqual([new Date('2026-09-10T00:00:00Z')]);
+    expect(h.stalwart.emails.get('a2')).toHaveLength(2);
+    expect(h.stalwart.emails.get('a3')).toHaveLength(2);
+    const again = await api.post('/v1/organizations/maintenance/apply-retention').set(h.auth).expect(200);
+    expect(again.body).toEqual({ mailboxes: 1, held: 1, failed: 0, deleted: 0 });
+    h.stalwart.failNext = new StalwartError('down', 'network', 503);
+    const failed = await api.post('/v1/organizations/maintenance/apply-retention').set(h.auth).expect(200);
+    expect(failed.body).toEqual({ mailboxes: 0, held: 1, failed: 1, deleted: 0 });
+    await api.post('/v1/organizations/maintenance/apply-retention').expect(401);
+  });
+});
+
 describe('service tokens', () => {
   it('accepts any configured token', () => {
     expect(matchesAnyToken('b', ['a', 'b'])).toBe(true);

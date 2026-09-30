@@ -1,5 +1,5 @@
 import type { MethodResponse, StalwartAuth, StalwartTransportOptions } from './transport.js';
-import { StalwartError, StalwartTransport } from './transport.js';
+import { MAIL_CAPABILITIES, StalwartError, StalwartTransport } from './transport.js';
 
 export type StalwartObject = Record<string, unknown> & { id?: string };
 
@@ -522,5 +522,45 @@ export class StalwartAdminClient {
 
   async cancelQueuedMessage(id: string): Promise<void> {
     await this.destroy('x:QueuedMessage', [id]);
+  }
+
+  // Messages
+
+  /**
+   * Destroys every message of the account received before `before`, `batchSize` messages per
+   * request, and returns how many were destroyed. Messages that vanished meanwhile are not an error;
+   * a server that keeps answering with the same messages stops the loop with a protocol error.
+   */
+  async destroyEmailsBefore(accountId: string, before: Date, batchSize: number): Promise<number> {
+    let destroyed = 0;
+    let previous = '';
+    for (;;) {
+      const query = StalwartAdminClient.response(
+        await this.transport.call(
+          [['Email/query', { accountId, filter: { before: before.toISOString() }, limit: batchSize }]],
+          undefined,
+          MAIL_CAPABILITIES,
+        ),
+        'Email/query',
+      );
+      const ids = Array.isArray(query['ids']) ? query['ids'].map(String) : [];
+      if (ids.length === 0) return destroyed;
+      const batch = ids.join(',');
+      if (batch === previous) {
+        throw new StalwartError(`Mail server keeps returning the same messages of ${accountId}`, 'protocol');
+      }
+      previous = batch;
+      const result = StalwartAdminClient.response(
+        await this.transport.call([['Email/set', { accountId, destroy: ids }]], undefined, MAIL_CAPABILITIES),
+        'Email/set',
+      );
+      const failures = Object.entries(asRecord(result['notDestroyed']));
+      for (const [id, failure] of failures) {
+        if (asRecord(failure)['type'] !== 'notFound') {
+          throw writeError(failure, `Could not delete message ${id} of ${accountId}`);
+        }
+      }
+      destroyed += ids.length - failures.length;
+    }
   }
 }

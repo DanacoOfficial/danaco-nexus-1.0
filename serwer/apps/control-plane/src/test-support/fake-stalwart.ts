@@ -214,4 +214,15 @@ export class FakeStalwart {
     this.check();
     this.lists.delete(id);
   }
+
+  /** Received-at times of the messages of each account. */
+  readonly emails = new Map<string, Date[]>();
+
+  async destroyEmailsBefore(accountId: string, before: Date): Promise<number> {
+    this.check();
+    const all = this.emails.get(accountId) ?? [];
+    const kept = all.filter((at) => at >= before);
+    this.emails.set(accountId, kept);
+    return all.length - kept.length;
+  }
 }

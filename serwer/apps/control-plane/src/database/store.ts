@@ -42,6 +42,13 @@ export interface MailboxRow {
   probationUntil: Date | null;
 }
 
+export interface RetentionMailboxRow {
+  id: string;
+  legalHold: boolean;
+  organizationId: string;
+  retentionDays: number;
+}
+
 export interface AuditEntry {
   actor: string;
   action: string;
@@ -105,6 +112,50 @@ export class ControlPlaneStore {
       [before ?? null, limit],
     );
     return rows.map((row) => ({ ...row, id: Number(row.id), at: asDate(row.at) }));
+  }
+
+  // Organizations
+
+  /** Retention of an organization in days (`null` keeps mail forever); `undefined` when it is unknown. */
+  async organizationRetention(id: string): Promise<number | null | undefined> {
+    const { rows } = await this.db.query<{ retention_days: number | null }>(
+      'SELECT retention_days FROM organizations WHERE id = $1',
+      [id],
+    );
+    return rows[0] ? rows[0].retention_days : undefined;
+  }
+
+  /** Returns false when the organization is unknown. */
+  async setOrganizationRetention(id: string, retentionDays: number | null): Promise<boolean> {
+    const result = await this.db.query('UPDATE organizations SET retention_days = $2 WHERE id = $1', [
+      id,
+      retentionDays,
+    ]);
+    return Number(result.rowCount) > 0;
+  }
+
+  /** Mailboxes in the domains of organizations that have a retention period. */
+  async retentionMailboxes(): Promise<RetentionMailboxRow[]> {
+    const { rows } = await this.db.query<{
+      id: string;
+      legal_hold: boolean;
+      organization_id: string;
+      retention_days: number;
+    }>(
+      `SELECT m.id, m.legal_hold, o.id AS organization_id, o.retention_days
+       FROM mailboxes m
+       JOIN domains d ON d.name = m.domain
+       JOIN organizations o ON o.id = d.organization_id
+       WHERE o.retention_days IS NOT NULL
+       ORDER BY m.id`,
+      [],
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      legalHold: row.legal_hold,
+      organizationId: row.organization_id,
+      retentionDays: row.retention_days,
+    }));
   }
 
   // Domains
