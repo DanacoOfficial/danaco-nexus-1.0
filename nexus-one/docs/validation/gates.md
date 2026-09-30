@@ -5,6 +5,7 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 | Faza | Wymóg | Dowód | Stan |
 |---|---|---|---|
 | F4 Account | testy, pokrycie ≥ 95% | `pnpm test` (30.09, po poprawce powrotu logowania przeglądarki) 98,81% linii / 95,6% gałęzi; E2E portalu 3/3 (w tym panel rodzica, axe) | spełnione |
+| F5 Sync | serwer + współpraca z przeglądarką | testy protokołu (dwa klienty); 30.09 E2E z prawdziwym Chromium wykrył 422 na każdym żądaniu (gzip ciał) — poprawione | częściowo: dowód z przeglądarką — test Sync w `browser.spec.ts` |
 | F6 Cloud | testy, pokrycie | 52 testy, 98,16% linii / 95,4% gałęzi (30.09) | spełnione; E2E portalu w stosie F14 |
 | F7 Copilot | testy, pokrycie | 97,99% / 95,34% (30.09, po poprawce ReDoS) | spełnione (E2E portalu → F14, B-02) |
 | F8 | build Linux x64 + uruchomienie | `linux-x64-testing` zbudowany, test dymny, pakiet `.deb`/`.tar.xz` | częściowo: wariant oficjalny `linux-x64` nie zbudowany na hoście |
@@ -21,4 +22,4 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 | F12 | CI, ochrona gałęzi, wydania | workflowy (actionlint), branch protection jako kod (wymagane checki zgodne z nazwami jobów, także `codeql`), release-please | spełnione lokalnie; nie uruchomione na GitHub |
 | — | lint + typy we wszystkich projektach | ESLint/Prettier/`tsc`: Account, Cloud, Copilot, DS, WebUI, serwer aktualizacji — czyste (po poprawkach formatowania, konfiguracji lintu serwera i dwóch błędach typów WebUI) | spełnione |
 | F13 | dokumentacja | runbook, wdrożenie (`nexus-infra/docs/deployment.md`), UX (`docs/architecture/ux.md`), TAD i kontrakty API zgodne z kodem, pakowanie, wydajność, model zagrożeń, runnery | częściowo: wykonane od zera z czystych klonów (`logs/fresh`): DS (install → build → lint → typecheck → test; wykryty i poprawiony placeholder `allowBuilds`), WebUI przeglądarki (wymaga sąsiednich DS/Account/Copilot — dopisane w README), serwer aktualizacji, nexus-account (build, lint, `pnpm test` z Testcontainers: 98,85% / 95,68%); Cloud/Copilot i Chromium od `sync.sh` nie powtórzone od zera |
-| F14 | E2E całości | `nexus-infra/e2e` przez bramę portali: rejestracja + e-mail, upload Cloud ze skanem ClamAV, odpowiedź modelu Ollama, axe — 1/1 | częściowo: kroki w przeglądarce (PKCE, Sync, panele, rodzina, aktualizacja) otwarte |
+| F14 | E2E całości | `nexus-infra/e2e` przez bramę portali: rejestracja + e-mail, upload Cloud ze skanem ClamAV, odpowiedź modelu Ollama, axe — 1/1 | częściowo: przeglądarka — logowanie PKCE przez portal przechodzi (`browser.spec.ts`); panel Cloud w E2E — `fixme` (wymaga sterowania panelem bocznym); rodzina z przeglądarką dziecka i aktualizacja — otwarte |
