@@ -46,6 +46,7 @@ from nexus.api.auth import token_hash
 from nexus.db import UserSession, utcnow
 from nexus.platnosci import pulapy
 from nexus.research.web import check_url
+from nexus.tools.przegladarka import CEL_PLANOW, KOMUNIKAT_GOSC
 from nexus.tworczy.przegladarka import BladPrzegladarki, Przegladarka, gniazdo_konta
 
 logger = logging.getLogger(__name__)
@@ -69,10 +70,6 @@ KOD_GOSC = 4405
 KOD_BEZCZYNNOSC = 4408
 KOD_ZAJETE = 4409
 KOD_LIMIT = 4429
-
-#: Ten sam tekst i ten sam cel wezwania ma blokada narzędzi `browser_*` (`nexus.tools.przegladarka`).
-KOMUNIKAT_GOSC = "Przeglądarka agenta jest dostępna w planach z subskrypcją – wybierz plan w „Twój plan”."
-CEL_PLANOW = "/m/plan"
 
 DOMYSLNA_SZEROKOSC = 960
 DOMYSLNA_WYSOKOSC = 600
