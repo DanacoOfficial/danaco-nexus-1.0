@@ -70,6 +70,9 @@ Ostatnia aktualizacja: 2026-09-30 (wieczór).
 - Chromium: `. nexus-one-browser/scripts/env.sh` (cache depot_tools, BOTO_CONFIG, bez GOROOT).
 
 ## Następny krok
+Windows (priorytet właściciela): po `logs/build-win-x64.log` — `chrome.exe`/`mini_installer.exe` (sprawdzić `file`: PE32+), skopiować do `maszyna-windows wymiana`, zainstalować w maszynie (folder „Shared”), zrzut ekranu działającej przeglądarki = dowód bramki F8 Windows; potem `browser_tests` dla Windows uruchomione w maszynie. Błędy kompilacji w kodzie nakładki dotąd budowanym tylko na Linux (`IS_WIN`, updater) — naprawiać w nakładce. SSH w maszynie — sprawdzić `maszyna-windows ssh` (30.09 22:12 OpenSSH jeszcze się instalował).
+Stash/pop nakładki 30.09 odświeżył czasy ~214 plików: następny `autoninja -C out/linux-x64` przebuduje je przed pomiarem F11 (F11 nie w trakcie budowy Windows).
+ADR-0041 czeka na wybór właściciela: chmura A (Nextcloud) / B (własny magazyn). Zmiana domen `nexus-one.app` → `danaco-nexus.pl` (łatka 080, `docs/research/update-server-notes.md`, konfiguracja Gaia). Klucze CUP i OpenPGP generuje agent (ADR-0040). `updater_test` dla `out/linux-x64` nie zbudowany.
 Stan bramek: `docs/validation/gates.md`. Kolejno: F14 wg `docs/validation/f14-e2e.md` (najpierw E2E portali Cloud i asystenta na stosie compose), F11 pomiar na wariancie `linux-x64` oficjalnym (budowa kilka godzin — uruchamiać, gdy host jest wolny), F10 ZAP i przegląd ASVS L2, F13 PRD/TAD/UX aktualizacja o F8–F9.
 Po budowie oficjalnej: sprawdzić ręcznie wczytanie polityki z `/etc/nexus-one/policies/managed` na `out/linux-x64` (browser_tests nadpisują `DIR_POLICY_FILES`, test ścieżki niemożliwy bez prywatnego API); ADR-0038 (podmenu „Nexus One”, skróty `Alt+Shift+1…5`, łatka 040), potem krok panelu Cloud w `browser.spec.ts`; F11 i krok 8 F14 na `out/linux-x64`.
 CL-04 „edycja” przez link udostępnienia — ADR-0037 (API, portal, testy).
