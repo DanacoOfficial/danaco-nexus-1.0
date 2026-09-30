@@ -63,13 +63,16 @@ run(process.execPath, ['dist/main.js'], apiDir);
 // Tests read the links the API mailed: GET /mail?to=<address> returns the last message.
 createServer((request, response) => {
   const to = new URL(request.url ?? '/', 'http://mail').searchParams.get('to') ?? '';
+  // The message is read before any header is written: when it has not arrived yet the lookup
+  // throws, and answering 404 after a 200 was started crashed the whole stack.
+  let body: string;
   try {
-    response
-      .writeHead(200, { 'content-type': 'application/json' })
-      .end(JSON.stringify(mailbox.last(to)));
+    body = JSON.stringify(mailbox.last(to));
   } catch {
     response.writeHead(404).end();
+    return;
   }
+  response.writeHead(200, { 'content-type': 'application/json' }).end(body);
 }).listen(MAIL_HTTP_PORT, '127.0.0.1');
 
 run(
