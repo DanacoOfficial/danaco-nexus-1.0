@@ -17,11 +17,11 @@ if [ ! -s "$J" ]; then
   chgrp -R programy-zapis "$P/grafika/plantuml"; chmod -R g+rwX,o+rX "$P/grafika/plantuml"
 fi
 
-# Pakiety środowisk Pythona (bez zmian istniejących pakietów; sprawdzone uv pip install --dry-run).
-$UV pip install --python $P/bezpieczenstwo/semgrep/srodowisko/bin/python typer "opentelemetry-distro==0.58b0"
-$UV pip install --python $P/wideo/awatary/fasterliveportrait/srodowisko/bin/python colorama
-$UV pip install --python $P/dzwiek/konwersja-glosu/srodowisko/bin/python torchcodec --index-url https://download.pytorch.org/whl/cpu
-$UV pip install --python $P/dzwiek/mowa/srodowisko/bin/python torch transformers \
+# Pakiety środowisk Pythona w wersjach zainstalowanych 30.09.2026 (bez zmian istniejących pakietów; sprawdzone uv pip install --dry-run).
+$UV pip install --python $P/bezpieczenstwo/semgrep/srodowisko/bin/python "typer==0.27.2" "opentelemetry-distro==0.58b0"
+$UV pip install --python $P/wideo/awatary/fasterliveportrait/srodowisko/bin/python "colorama==0.4.6"
+$UV pip install --python $P/dzwiek/konwersja-glosu/srodowisko/bin/python "torchcodec==0.16.0+cpu" --index-url https://download.pytorch.org/whl/cpu
+$UV pip install --python $P/dzwiek/mowa/srodowisko/bin/python "torch==2.14.0+cpu" "transformers==5.17.0" \
   --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match
 
 # Cel Rust dla cargo-xwin.
