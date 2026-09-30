@@ -137,6 +137,32 @@ export class MailController {
     return this.state.active ? [this.state.active] : [];
   }
 
+  /**
+   * A folder lists one row per conversation, so moving a row moves the conversation's messages in
+   * that folder. Offline (or in search results, which are not collapsed) only the rows themselves.
+   */
+  private async withConversations(ids: readonly string[]): Promise<string[]> {
+    const { mailboxId, query } = this.state;
+    if (query || !mailboxId) return [...ids];
+    const all = new Set(ids);
+    const emails = { ...this.state.emails };
+    try {
+      for (const id of ids) {
+        const email = emails[id];
+        if (!email) continue;
+        for (const message of await this.api.conversation(email.threadId))
+          if (message.mailboxIds[mailboxId]) {
+            all.add(message.id);
+            emails[message.id] ??= message;
+          }
+      }
+    } catch {
+      return [...ids];
+    }
+    this.update({ emails });
+    return [...all];
+  }
+
   private patchLocal(ids: readonly string[], patch: (email: Email) => Email): void {
     const emails = { ...this.state.emails };
     for (const id of ids) {
@@ -166,7 +192,7 @@ export class MailController {
 
   /** Moves messages out of the current list (archive, spam, trash, drag onto a folder). */
   async move(target: string, ids?: readonly string[]): Promise<void> {
-    const targets = this.targets(ids);
+    const targets = await this.withConversations(this.targets(ids));
     const removed = new Set(targets.filter((id) => !this.state.emails[id]?.mailboxIds[target]));
     for (const id of removed) {
       const email = this.state.emails[id];
@@ -184,7 +210,7 @@ export class MailController {
   async moveToRole(role: 'archive' | 'trash' | 'junk' | 'inbox', ids?: readonly string[]): Promise<void> {
     const target = mailboxByRole(this.state.mailboxes, role);
     if (!target) return;
-    const targets = this.targets(ids);
+    const targets = await this.withConversations(this.targets(ids));
     // Deleting from Trash removes messages for good.
     if (role === 'trash' && this.state.mailboxId === target.id) {
       const removed = new Set(targets);

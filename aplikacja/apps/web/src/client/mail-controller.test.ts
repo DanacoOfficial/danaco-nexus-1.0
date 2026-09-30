@@ -60,6 +60,31 @@ describe('mail state helpers', () => {
 });
 
 describe('mail controller', () => {
+  it('moves whole conversations from a folder, but only the rows in search results or offline', async () => {
+    const { account, controller } = setup();
+    account.add(
+      email('a', 'inbox', { threadId: 't1' }),
+      email('b', 'inbox', { threadId: 't1' }),
+      email('c', 'sent', { threadId: 't1' }),
+      email('d', 'inbox', { threadId: 't2' }),
+      email('e', 'inbox', { threadId: 't3' }),
+    );
+    await controller.start();
+    await controller.moveToRole('archive', ['a', 'ghost']);
+    expect(account.messages.get('b')?.mailboxIds).toEqual({ archive: true });
+    expect(account.messages.get('c')?.mailboxIds).toEqual({ sent: true });
+
+    await controller.search('Temat');
+    await controller.moveToRole('archive', ['d']);
+    expect(account.messages.get('d')?.mailboxIds).toEqual({ archive: true });
+
+    await controller.openMailbox('inbox');
+    account.offline = true;
+    await controller.move('archive', ['e']);
+    expect(controller.snapshot().ids).not.toContain('e');
+    account.offline = false;
+  });
+
   it('opens the inbox, pages through it and marks opened messages read', async () => {
     const { account, controller, notifications } = setup();
     account.add(...Array.from({ length: 150 }, (_, index) => email(`e${index}`, 'inbox')));
