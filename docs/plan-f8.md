@@ -60,3 +60,10 @@ Wniosek: sonda szukała zaproszenia w złym miejscu. Kolejny test: kalendarz / s
 gościa (`CalendarEvent/query` u gościa, ewentualnie `ParticipantIdentity`), z organizatorem
 dodanym do kontaktów gościa. Zgłoszenie „Unable to use iMIP with JMAP”
 (https://github.com/stalwartlabs/stalwart/discussions/2700) — sprawdzić przy wariancie zewnętrznym.
+
+Druga sonda (organizator w kontaktach gościa, odczyt `CalendarEvent/get` u gościa przez ~30 s):
+kalendarz gościa pusty. Warunek DMARC dla automatycznego dodania nie jest spełniony dla wewnętrznej
+wysyłki na stosie deweloperskim, więc zaproszenie nie trafia do kalendarza. Do sprawdzenia:
+skrzynka planowania gościa przez JMAP (`CalendarEventNotification/get` w Stalwarcie) albo
+`autoAddInvitations: true` w obiekcie `CalendarScheduling` planu konfiguracji — decyzja o
+bezpieczeństwie (auto-dodawanie bez weryfikacji nadawcy) wymaga ADR.
