@@ -28,6 +28,7 @@ import type { MailApi } from '@nexus-mail/jmap-client';
 import { inbox, type InboxRow, openMail } from './src/inbox';
 import { openMessage, type OpenedMessage } from './src/reader';
 import { expiresAt, Session } from './src/session';
+import { palette } from './src/theme';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -48,7 +49,7 @@ function session(discovery: DiscoveryDocument | null): Session {
 
 export default function App() {
   const dark = useColorScheme() === 'dark';
-  const colors = dark ? DARK : LIGHT;
+  const colors = palette(dark ? 'dark' : 'light');
   const discovery = useAutoDiscovery(config.issuer);
   const tokens = useMemo(() => session(discovery), [discovery]);
   const [request, result, prompt] = useAuthRequest(
@@ -177,7 +178,7 @@ export default function App() {
             onPress={() => void prompt()}
             style={[styles.button, { backgroundColor: colors.accent }]}
           >
-            <Text style={styles.buttonText}>Zaloguj się kontem Nexus</Text>
+            <Text style={[styles.buttonText, { color: colors.onAccent }]}>Zaloguj się kontem Nexus</Text>
           </Pressable>
         </View>
       ) : draft ? (
@@ -216,7 +217,7 @@ export default function App() {
               onPress={submit}
               style={[styles.button, { backgroundColor: colors.accent }]}
             >
-              <Text style={styles.buttonText}>{sending ? 'Wysyłanie…' : 'Wyślij'}</Text>
+              <Text style={[styles.buttonText, { color: colors.onAccent }]}>{sending ? 'Wysyłanie…' : 'Wyślij'}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => { setDraft(null); }} style={styles.button}>
               <Text style={{ color: colors.accent }}>Anuluj</Text>
@@ -272,8 +273,6 @@ const SEND_FAILURES: Record<Extract<SendResult, { sent: false }>['reason'], stri
   'no-mailbox': 'Brak folderów Szkice i Wysłane.',
 };
 
-const LIGHT = { background: '#FFFFFF', text: '#0B1020', muted: '#5A6275', border: '#E3E6EE', accent: '#2F5BFF', danger: '#B42318' };
-const DARK = { background: '#0B1020', text: '#F2F4F8', muted: '#A3AABB', border: '#232A3D', accent: '#7A98FF', danger: '#F97066' };
 
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingTop: 48 },
@@ -281,7 +280,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '700' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   button: { paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8 },
-  buttonText: { color: '#FFFFFF', fontWeight: '600' },
+  buttonText: { fontWeight: '600' },
   failure: { paddingHorizontal: 16, paddingBottom: 8 },
   empty: { textAlign: 'center', padding: 24 },
   row: { paddingHorizontal: 16, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
