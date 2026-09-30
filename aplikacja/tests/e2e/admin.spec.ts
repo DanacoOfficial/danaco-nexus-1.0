@@ -49,7 +49,9 @@ test('portal roles: owner acts, helpdesk is refused and audited', async ({ brows
   const helper = await createUser({ withMailbox: false });
   const organization = randomUUID();
   const slug = `e2e-${randomBytes(4).toString('hex')}`;
-  accountsSql(`INSERT INTO organizations (id, name, slug) VALUES ('${organization}', 'E2E ${slug}', '${slug}')`);
+  accountsSql(
+    `INSERT INTO organizations (id, name, slug) VALUES ('${organization}', 'E2E ${slug}', '${slug}')`,
+  );
   accountsSql(`UPDATE users SET roles = '{admin}' WHERE email = '${owner.email}'`);
   const helperId = accountsSql(`SELECT id FROM users WHERE email = '${helper.email}'`);
 

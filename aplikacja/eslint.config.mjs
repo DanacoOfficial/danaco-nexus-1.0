@@ -4,7 +4,21 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/coverage/**', '**/node_modules/**', '**/*.d.ts', '.run/**', '**/.next/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      '**/*.d.ts',
+      '.run/**',
+      '**/.next/**',
+      // Build output of Tauri and Gradle.
+      'apps/desktop/src-tauri/target/**',
+      'apps/desktop/src-tauri/gen/**',
+      'apps/mobile/android/**',
+      'apps/mobile/ios/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
@@ -36,6 +50,18 @@ export default tseslint.config(
     },
   },
   // Playwright specs run outside the TypeScript projects of the workspace (their own runner).
-  { files: ['**/*.mjs', 'tests/e2e/**/*.ts', 'playwright.config.ts'], ...tseslint.configs.disableTypeChecked },
+  {
+    files: ['**/*.mjs', 'tests/e2e/**/*.ts', 'playwright.config.ts'],
+    ...tseslint.configs.disableTypeChecked,
+  },
+  // The service worker is served as is (plain script in `public/`), outside every TypeScript project.
+  {
+    files: ['apps/web/public/**/*.js'],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      globals: globals.serviceworker,
+    },
+  },
   prettier,
 );

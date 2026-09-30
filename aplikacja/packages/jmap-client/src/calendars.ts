@@ -170,11 +170,7 @@ export class CalendarApi {
    * Answers an invitation as one participant of the event; the server tells the organizer
    * (iTIP REPLY).
    */
-  async respond(
-    id: Id,
-    participantId: string,
-    status: 'accepted' | 'declined' | 'tentative',
-  ): Promise<void> {
+  async respond(id: Id, participantId: string, status: 'accepted' | 'declined' | 'tentative'): Promise<void> {
     const response = await this.client.call<SetResponse<CalendarEvent>>(
       'CalendarEvent/set',
       {

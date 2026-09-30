@@ -34,7 +34,10 @@ function api(methods: Record<string, (args: Record<string, unknown>) => Record<s
       }),
     );
   };
-  const client = new JmapClient({ sessionUrl: 'https://mail.example.com/.well-known/jmap', fetch: fetchImpl as typeof fetch });
+  const client = new JmapClient({
+    sessionUrl: 'https://mail.example.com/.well-known/jmap',
+    fetch: fetchImpl as typeof fetch,
+  });
   return { open: () => CalendarApi.open(client), calls };
 }
 
@@ -43,13 +46,19 @@ describe('CalendarApi', () => {
     const server = api({
       'Calendar/get': () => ({ list: [{ id: 'cal1', name: 'Praca' }] }),
       'CalendarEvent/query': () => ({ ids: ['ev1'] }),
-      'CalendarEvent/get': () => ({ list: [{ id: 'ev1', calendarIds: { cal1: true }, title: 'Stand-up', start: '2026-10-01T09:00:00' }] }),
+      'CalendarEvent/get': () => ({
+        list: [{ id: 'ev1', calendarIds: { cal1: true }, title: 'Stand-up', start: '2026-10-01T09:00:00' }],
+      }),
     });
     const calendar = await server.open();
     expect((await calendar.calendars())[0]?.name).toBe('Praca');
-    expect((await calendar.events('2026-10-01T00:00:00Z', '2026-10-08T00:00:00Z'))[0]?.title).toBe('Stand-up');
+    expect((await calendar.events('2026-10-01T00:00:00Z', '2026-10-08T00:00:00Z'))[0]?.title).toBe(
+      'Stand-up',
+    );
     await calendar.events('a', 'b', 'cal1');
-    const filters = server.calls.filter(([name]) => name === 'CalendarEvent/query').map(([, args]) => args['filter']);
+    const filters = server.calls
+      .filter(([name]) => name === 'CalendarEvent/query')
+      .map(([, args]) => args['filter']);
     expect(filters).toEqual([
       { after: '2026-10-01T00:00:00Z', before: '2026-10-08T00:00:00Z' },
       { after: 'a', before: 'b', inCalendar: 'cal1' },
@@ -71,7 +80,12 @@ describe('CalendarApi', () => {
       },
     });
     const calendar = await server.open();
-    const event = { calendarIds: { cal1: true as const }, title: 'Plan', start: '2026-10-01T10:00:00', duration: 'PT1H' };
+    const event = {
+      calendarIds: { cal1: true as const },
+      title: 'Plan',
+      start: '2026-10-01T10:00:00',
+      duration: 'PT1H',
+    };
     expect(await calendar.save(event)).toBe('ev9');
     expect(await calendar.save(event, 'ev1')).toBe('ev1');
     await calendar.save(event, undefined, true);
@@ -100,15 +114,33 @@ describe('CalendarApi', () => {
       'CalendarEvent/get': () => ({
         list: [
           { id: 'e', '@type': 'Event', calendarIds: {}, title: 'Spotkanie', start: '2026-10-01T09:00:00' },
-          { id: 't1', '@type': 'Task', calendarIds: {}, title: 'Zrobione', due: '2026-10-01T09:00:00', progress: 'completed' },
+          {
+            id: 't1',
+            '@type': 'Task',
+            calendarIds: {},
+            title: 'Zrobione',
+            due: '2026-10-01T09:00:00',
+            progress: 'completed',
+          },
           { id: 't2', '@type': 'Task', calendarIds: {}, title: 'Bez terminu' },
           { id: 't3', '@type': 'Task', calendarIds: {}, title: 'Później', due: '2026-10-09T09:00:00' },
-          { id: 't4', '@type': 'Task', calendarIds: {}, title: 'Wcześniej', due: '2026-10-02T09:00:00', progress: 'needs-action' },
+          {
+            id: 't4',
+            '@type': 'Task',
+            calendarIds: {},
+            title: 'Wcześniej',
+            due: '2026-10-02T09:00:00',
+            progress: 'needs-action',
+          },
         ],
       }),
     });
     const calendar = await server.open();
     expect((await calendar.tasks()).map((task) => task.id)).toEqual(['t4', 't3', 't2', 't1']);
-    expect(server.calls.find(([name]) => name === 'CalendarEvent/query')?.[1]).toEqual({ accountId: 'a1', filter: null, limit: 1000 });
+    expect(server.calls.find(([name]) => name === 'CalendarEvent/query')?.[1]).toEqual({
+      accountId: 'a1',
+      filter: null,
+      limit: 1000,
+    });
   });
 });

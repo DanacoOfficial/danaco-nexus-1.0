@@ -6,7 +6,8 @@ export interface Outgoing {
   text: string;
 }
 
-export type SendResult = { sent: true } | { sent: false; reason: 'no-recipient' | 'no-identity' | 'no-mailbox' };
+export type SendResult =
+  { sent: true } | { sent: false; reason: 'no-recipient' | 'no-identity' | 'no-mailbox' };
 
 const ADDRESS = /^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/;
 

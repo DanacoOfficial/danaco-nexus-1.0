@@ -207,7 +207,9 @@ export class JmapClient {
    * Every account of the session offering a capability — the user's own first, then accounts shared
    * with the user (delegated mailboxes, `isPersonal: false`).
    */
-  async accounts(capability: string = CAPABILITIES.mail): Promise<{ id: Id; name: string; personal: boolean }[]> {
+  async accounts(
+    capability: string = CAPABILITIES.mail,
+  ): Promise<{ id: Id; name: string; personal: boolean }[]> {
     const session = await this.connect();
     return Object.entries(session.accounts)
       .filter(([, account]) => capability in account.accountCapabilities)
@@ -215,7 +217,7 @@ export class JmapClient {
       .sort((a, b) => Number(b.personal) - Number(a.personal) || a.name.localeCompare(b.name));
   }
 
-  async post(body:{ using: string[]; methodCalls: Invocation[] }): Promise<ResponseBody> {
+  async post(body: { using: string[]; methodCalls: Invocation[] }): Promise<ResponseBody> {
     const session = await this.connect();
     const response = await this.authorizedFetch(session.apiUrl, {
       method: 'POST',

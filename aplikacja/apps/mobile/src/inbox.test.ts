@@ -28,7 +28,9 @@ function server(mailboxes: Record<string, unknown>[]) {
   const fetchImpl = (input: RequestInfo | URL, init: RequestInit = {}) => {
     authorizations.push(new Headers(init.headers).get('authorization'));
     if (String(input).endsWith('/.well-known/jmap')) return Promise.resolve(Response.json(SESSION));
-    const body = JSON.parse(init.body as string) as { methodCalls: [string, Record<string, unknown>, string][] };
+    const body = JSON.parse(init.body as string) as {
+      methodCalls: [string, Record<string, unknown>, string][];
+    };
     const results: Record<string, Record<string, unknown>> = {
       'Mailbox/get': { list: mailboxes },
       'Email/query': { ids: ['e1'], position: 0, total: 1, queryState: 'q1' },
@@ -54,7 +56,9 @@ describe('toRow', () => {
       receivedAt: '2026-09-30T08:00:00Z',
       unread: true,
     });
-    expect(toRow({ ...message, from: [{ name: null, email: 'b@example.com' }], keywords: { $seen: true } })).toMatchObject({
+    expect(
+      toRow({ ...message, from: [{ name: null, email: 'b@example.com' }], keywords: { $seen: true } }),
+    ).toMatchObject({
       from: 'b@example.com',
       unread: false,
     });
@@ -65,7 +69,11 @@ describe('toRow', () => {
 describe('inbox', () => {
   it('lists the inbox with the bearer token of the session', async () => {
     const { fetchImpl, authorizations } = server([{ id: 'm1', role: 'inbox' }]);
-    const api = await openMail('https://mail.example.com/.well-known/jmap', () => Promise.resolve('t1'), fetchImpl);
+    const api = await openMail(
+      'https://mail.example.com/.well-known/jmap',
+      () => Promise.resolve('t1'),
+      fetchImpl,
+    );
     expect(await inbox(api)).toHaveLength(1);
     expect(authorizations.every((value) => value === 'Bearer t1')).toBe(true);
   });
@@ -88,15 +96,19 @@ describe('inbox', () => {
 
   it('is empty without an inbox', async () => {
     const { fetchImpl } = server([{ id: 'm2', role: 'archive' }]);
-    const api = await openMail('https://mail.example.com/.well-known/jmap', () => Promise.resolve('t1'), fetchImpl);
+    const api = await openMail(
+      'https://mail.example.com/.well-known/jmap',
+      () => Promise.resolve('t1'),
+      fetchImpl,
+    );
     expect(await inbox(api)).toEqual([]);
   });
 
   it('refuses to connect when signed out', async () => {
     const { fetchImpl } = server([]);
-    await expect(openMail('https://mail.example.com/.well-known/jmap', () => Promise.resolve(null), fetchImpl)).rejects.toThrow(
-      'signed out',
-    );
+    await expect(
+      openMail('https://mail.example.com/.well-known/jmap', () => Promise.resolve(null), fetchImpl),
+    ).rejects.toThrow('signed out');
   });
 
   it('uses the platform fetch by default', async () => {

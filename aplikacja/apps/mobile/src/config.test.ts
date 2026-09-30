@@ -22,7 +22,9 @@ describe('mobileConfig', () => {
   });
 
   it('rejects plain HTTP to other hosts and invalid URLs', () => {
-    expect(() => mobileConfig({ EXPO_PUBLIC_NEXUS_ISSUER: 'http://example.com' })).toThrow('EXPO_PUBLIC_NEXUS_ISSUER');
+    expect(() => mobileConfig({ EXPO_PUBLIC_NEXUS_ISSUER: 'http://example.com' })).toThrow(
+      'EXPO_PUBLIC_NEXUS_ISSUER',
+    );
     expect(() => mobileConfig({ EXPO_PUBLIC_NEXUS_URL: 'not a url' })).toThrow('EXPO_PUBLIC_NEXUS_URL');
   });
 });

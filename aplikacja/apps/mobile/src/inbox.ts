@@ -10,7 +10,9 @@ export interface InboxRow {
   unread: boolean;
 }
 
-export function toRow(email: Pick<Email, 'id' | 'from' | 'subject' | 'preview' | 'receivedAt' | 'keywords'>): InboxRow {
+export function toRow(
+  email: Pick<Email, 'id' | 'from' | 'subject' | 'preview' | 'receivedAt' | 'keywords'>,
+): InboxRow {
   const sender = email.from?.[0];
   return {
     id: email.id,

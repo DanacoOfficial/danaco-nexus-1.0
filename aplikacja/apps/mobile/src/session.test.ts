@@ -35,12 +35,17 @@ describe('Session', () => {
 
   it('renews a token close to expiry and keeps the old refresh token when none is returned', async () => {
     const store = memoryStore();
-    const refresh = vi.fn().mockResolvedValue({ accessToken: 'a2', expiresAt: NOW + 600_000 } satisfies Tokens);
+    const refresh = vi
+      .fn()
+      .mockResolvedValue({ accessToken: 'a2', expiresAt: NOW + 600_000 } satisfies Tokens);
     const session = new Session(store, refresh, () => NOW);
     await session.save({ accessToken: 'a1', refreshToken: 'r1', expiresAt: NOW + 30_000 });
     expect(await session.accessToken()).toBe('a2');
     expect(refresh).toHaveBeenCalledWith('r1');
-    expect(JSON.parse(store.items.get('nexus-mail.tokens') ?? '{}')).toMatchObject({ accessToken: 'a2', refreshToken: 'r1' });
+    expect(JSON.parse(store.items.get('nexus-mail.tokens') ?? '{}')).toMatchObject({
+      accessToken: 'a2',
+      refreshToken: 'r1',
+    });
   });
 
   it('renews a valid token on demand after the server rejected it', async () => {
@@ -52,7 +57,9 @@ describe('Session', () => {
 
   it('stores a rotated refresh token', async () => {
     const store = memoryStore();
-    const refresh = vi.fn().mockResolvedValue({ accessToken: 'a2', refreshToken: 'r2', expiresAt: NOW + 600_000 });
+    const refresh = vi
+      .fn()
+      .mockResolvedValue({ accessToken: 'a2', refreshToken: 'r2', expiresAt: NOW + 600_000 });
     const session = new Session(store, refresh, () => NOW);
     await session.save({ accessToken: 'a1', refreshToken: 'r1', expiresAt: NOW });
     await session.accessToken();
