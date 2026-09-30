@@ -71,10 +71,10 @@ describe("klucze urządzeń", () => {
     expect(uwaga.textContent).not.toContain("Zgubione urządzenie odłącz");
   });
 
-  it("przy cofaniu mówi, czy okno aplikacji zostanie wylogowane", async () => {
+  it("przy cofaniu mówi w oknie aplikacji, czy okno zostanie wylogowane", async () => {
     devices.mockResolvedValue([klucz("1", "Telefon", true), klucz("2", "Stary telefon", false)]);
     revokeDevice.mockResolvedValue({ ok: true });
-    const pytanie = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const okno = vi.spyOn(window, "confirm");
     render(<DevicesPage />);
 
     await screen.findByText("Telefon");
@@ -83,9 +83,27 @@ describe("klucze urządzeń", () => {
     const [cofnijTelefon, cofnijStary] = screen.getAllByRole("button", { name: /Cofnij/ });
 
     fireEvent.click(cofnijTelefon);
-    expect(pytanie).toHaveBeenLastCalledWith(expect.stringContaining("zostanie wylogowane"));
+    expect((await screen.findByRole("dialog", { name: "Odłączyć urządzenie?" })).textContent).toContain("zostanie wylogowane");
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
     fireEvent.click(cofnijStary);
-    expect(pytanie).toHaveBeenLastCalledWith(expect.stringContaining("Klucz przestanie działać od razu."));
-    await waitFor(() => expect(revokeDevice).not.toHaveBeenCalled());
+    expect((await screen.findByRole("dialog", { name: "Odłączyć urządzenie?" })).textContent).toContain("Klucz przestanie działać od razu.");
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+
+    expect(revokeDevice).not.toHaveBeenCalled();
+    expect(okno).not.toHaveBeenCalled();
+  });
+
+  it("odłączenie potwierdzone w oknie aplikacji cofa klucz", async () => {
+    devices.mockResolvedValue([klucz("2", "Stary telefon", false)]);
+    revokeDevice.mockResolvedValue({ ok: true });
+    render(<DevicesPage />);
+
+    await screen.findByText("Stary telefon");
+    fireEvent.click(screen.getByRole("button", { name: /Cofnij/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Odłącz" }));
+
+    await waitFor(() => expect(revokeDevice).toHaveBeenCalledWith("2"));
   });
 });

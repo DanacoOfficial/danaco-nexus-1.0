@@ -10,6 +10,7 @@ import { formatSize } from "../../runState";
 import { BellIcon, CopyIcon, DevicesIcon, KeyIcon, PhoneIcon, PuzzleIcon, WindowsIcon, type IconProps } from "../../shell/icons";
 import { disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { fetchDownloads, startApi, type Device, type DeviceKind, type DownloadInfo } from "../../shell/startApi";
+import { useConfirm } from "../_biuro/ui";
 import { QrCode } from "./Qr";
 
 export const KIND_LABELS: Record<DeviceKind, string> = {
@@ -307,6 +308,7 @@ function Downloads() {
 export function DevicesPage() {
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [error, setError] = useState("");
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
 
   const load = useCallback(() => {
     startApi
@@ -317,11 +319,17 @@ export function DevicesPage() {
 
   useEffect(load, [load]);
 
-  const revoke = (device: Device) => {
+  const revoke = async (device: Device) => {
     const skutek = device.wylogowuje_okno
       ? "Klucz przestanie działać, a okno Nexusa na tym urządzeniu zostanie wylogowane."
       : "Klucz przestanie działać od razu.";
-    if (!window.confirm(`Odłączyć „${device.name}”? ${skutek}`)) return;
+    const zgoda = await potwierdz({
+      title: "Odłączyć urządzenie?",
+      message: `Urządzenie „${device.name}” zostanie odłączone. ${skutek}`,
+      confirmLabel: "Odłącz",
+      danger: true,
+    });
+    if (!zgoda) return;
     startApi
       .revokeDevice(device.id)
       .then(load)
@@ -406,6 +414,7 @@ export function DevicesPage() {
         <PushSection />
         <Downloads />
       </div>
+      {oknoPotwierdzenia}
     </div>
   );
 }
