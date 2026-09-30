@@ -60,14 +60,14 @@ describe('workspaces section', () => {
     expect(element.failed).toBe(false);
 
     bridge.deleteWorkspace.mockRejectedValueOnce(new Error('gone'));
-    await element.remove({ id: 'x', name: 'X', updatedAt: '', tabs: [] });
+    await element.deleteWorkspace({ id: 'x', name: 'X', updatedAt: '', tabs: [] });
     expect(element.failed).toBe(true);
   });
 
   it('removes and opens before the list is loaded', async () => {
     const element = document.createElement('nexus-workspaces-section') as NexusWorkspacesSection;
     element.bridge = bridge;
-    await element.remove({ id: 'x', name: 'X', updatedAt: '', tabs: [] });
+    await element.deleteWorkspace({ id: 'x', name: 'X', updatedAt: '', tabs: [] });
     expect(element.workspaces).toEqual([]);
     element.workspaces = undefined;
     element.newName = 'Fresh';

@@ -116,7 +116,7 @@ describe('strings', () => {
         },
       };
     });
-    expect(imported).toEqual(['chrome://resources/js/load_time_data.js', './strings.m.js']);
+    expect(imported).toEqual(['chrome://resources/js/load_time_data.js', '/strings.m.js']);
     expect(t('loading')).toBe('Wczytywanie');
     expect(t('retry')).toBe('Try again');
   });

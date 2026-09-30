@@ -235,85 +235,85 @@ export class NexusCloudApp extends LitElement {
     }
     const folder = this.path.at(-1);
     return html`<section class="panel">
-      <h1 class="panel__title">${folder?.name ?? t('cloudTitle')}</h1>
-      <div class="panel__actions">
-        ${this.path.length > 1 ? html`<nx-button size="sm" variant="ghost" @click=${() => void this.up()}>${t('cloudBack')}</nx-button>` : nothing}
-        <label class="nx-button" data-variant="secondary" data-size="sm">
-          <span class="nx-button__label">${t('cloudUpload')}</span>
-          <input
-            type="file"
-            multiple
-            hidden
-            aria-label=${t('cloudUpload')}
-            @change=${(e: Event) => this.upload((e.target as HTMLInputElement).files)}
-          />
-        </label>
-        <nx-button
-          size="sm"
-          variant="secondary"
-          ?disabled=${!!this.uploading}
-          @click=${() => void this.backupProfile()}
-          >${t('cloudBackup')}</nx-button
-        >
-        <nx-button
-          size="sm"
-          variant="ghost"
-          @click=${() => void this.bridge.openUrl(`${this.config!.portalOrigin}/cloud/`)}
-          >${t('cloudOpenPortal')}</nx-button
-        >
-      </div>
-      ${this.uploading ? html`<nx-progress label=${t('cloudUploading', this.uploading)}></nx-progress>` : nothing}
-      ${this.error ? html`<nx-alert tone="danger" heading=${t('errorTitle')}>${t(this.error)}<nx-button size="sm" @click=${() => void this.load()}>${t('retry')}</nx-button></nx-alert>` : nothing}
+        <h1 class="panel__title">${folder?.name ?? t('cloudTitle')}</h1>
+        <div class="panel__actions">
+          ${this.path.length > 1 ? html`<nx-button size="sm" variant="ghost" @click=${() => void this.up()}>${t('cloudBack')}</nx-button>` : nothing}
+          <label class="nx-button" data-variant="secondary" data-size="sm">
+            <span class="nx-button__label">${t('cloudUpload')}</span>
+            <input
+              type="file"
+              multiple
+              hidden
+              aria-label=${t('cloudUpload')}
+              @change=${(e: Event) => this.upload((e.target as HTMLInputElement).files)}
+            />
+          </label>
+          <nx-button
+            size="sm"
+            variant="secondary"
+            ?disabled=${!!this.uploading}
+            @click=${() => void this.backupProfile()}
+            >${t('cloudBackup')}</nx-button
+          >
+          <nx-button
+            size="sm"
+            variant="ghost"
+            @click=${() => void this.bridge.openUrl(`${this.config!.portalOrigin}/cloud/`)}
+            >${t('cloudOpenPortal')}</nx-button
+          >
+        </div>
+        ${this.uploading ? html`<nx-progress label=${t('cloudUploading', this.uploading)}></nx-progress>` : nothing}
+        ${this.error ? html`<nx-alert tone="danger" heading=${t('errorTitle')}>${t(this.error)}<nx-button size="sm" @click=${() => void this.load()}>${t('retry')}</nx-button></nx-alert>` : nothing}
+        ${
+          this.items === undefined
+            ? this.error
+              ? nothing
+              : html`<nx-spinner label=${t('loading')}></nx-spinner>`
+            : this.items.length
+              ? html`<ul class="item-list">
+                  ${this.items.map(
+                    (node) =>
+                      html`<li class="item">
+                        <div class="item__main">
+                          <button
+                            class="link-button item__title"
+                            @click=${() => void this.open(node)}
+                          >
+                            ${node.kind === 'folder' ? '📁' : '📄'} ${node.name}
+                          </button>
+                          ${node.kind === 'file' ? html`<span class="item__meta">${formatBytes(node.size)}</span>` : nothing}
+                        </div>
+                      </li>`,
+                  )}
+                </ul>`
+              : html`<p class="panel__muted">${t('cloudEmpty')}</p>`
+        }
+        ${this.usage ? html`<p class="panel__muted">${t('cloudUsage', formatBytes(this.usage.bytesUsed), formatBytes(this.usage.quotaBytes))}</p>` : nothing}
+      </section>
       ${
-        this.items === undefined
-          ? this.error
-            ? nothing
-            : html`<nx-spinner label=${t('loading')}></nx-spinner>`
-          : this.items.length
-            ? html`<ul class="item-list">
-                ${this.items.map(
-                  (node) =>
+        this.downloads?.length
+          ? html`<section class="panel" aria-labelledby="cloud-downloads">
+              <h2 class="panel__title" id="cloud-downloads">${t('cloudDownloads')}</h2>
+              <ul class="item-list">
+                ${this.downloads.map(
+                  (download) =>
                     html`<li class="item">
                       <div class="item__main">
-                        <button
-                          class="link-button item__title"
-                          @click=${() => void this.open(node)}
-                        >
-                          ${node.kind === 'folder' ? '📁' : '📄'} ${node.name}
-                        </button>
-                        ${node.kind === 'file' ? html`<span class="item__meta">${formatBytes(node.size)}</span>` : nothing}
+                        <span class="item__title">${download.name}</span>
+                        <span class="item__meta">${formatBytes(download.size)}</span>
                       </div>
+                      <nx-button
+                        size="sm"
+                        ?disabled=${!!this.uploading}
+                        @click=${() => void this.saveDownload(download)}
+                        >${t('cloudSaveDownload')}</nx-button
+                      >
                     </li>`,
                 )}
-              </ul>`
-            : html`<p class="panel__muted">${t('cloudEmpty')}</p>`
-      }
-      ${this.usage ? html`<p class="panel__muted">${t('cloudUsage', formatBytes(this.usage.bytesUsed), formatBytes(this.usage.quotaBytes))}</p>` : nothing}
-    </section>
-    ${
-      this.downloads?.length
-        ? html`<section class="panel" aria-labelledby="cloud-downloads">
-            <h2 class="panel__title" id="cloud-downloads">${t('cloudDownloads')}</h2>
-            <ul class="item-list">
-              ${this.downloads.map(
-                (download) =>
-                  html`<li class="item">
-                    <div class="item__main">
-                      <span class="item__title">${download.name}</span>
-                      <span class="item__meta">${formatBytes(download.size)}</span>
-                    </div>
-                    <nx-button
-                      size="sm"
-                      ?disabled=${!!this.uploading}
-                      @click=${() => void this.saveDownload(download)}
-                      >${t('cloudSaveDownload')}</nx-button
-                    >
-                  </li>`,
-              )}
-            </ul>
-          </section>`
-        : nothing
-    }`;
+              </ul>
+            </section>`
+          : nothing
+      }`;
   }
 }
 

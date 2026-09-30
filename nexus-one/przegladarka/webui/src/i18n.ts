@@ -20,7 +20,9 @@ export async function loadBrowserStrings(
   const { loadTimeData } = (await importModule('chrome://resources/js/load_time_data.js')) as {
     loadTimeData: LoadTimeData;
   };
-  await importModule('./strings.m.js');
+  // Served at the root of the page's data source (UseStringsJs); a relative path would resolve
+  // against this module's own directory (shared/) and miss it.
+  await importModule('/strings.m.js');
   const loaded = { ...englishStrings } as Strings;
   for (const key of Object.keys(englishStrings) as StringKey[]) {
     if (loadTimeData.valueExists(key)) loaded[key] = loadTimeData.getString(key);
