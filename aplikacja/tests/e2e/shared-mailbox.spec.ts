@@ -57,6 +57,12 @@ test('opens a mailbox shared by another user', async ({ browser }) => {
 
   const delegatePage = await (await browser.newContext()).newPage();
   await signIn(delegatePage, delegate);
+  // The combined inbox lists the owner's message next to the delegate's own mail.
+  await delegatePage.getByRole('button', { name: 'Wszystkie skrzynki' }).click();
+  const all = delegatePage.getByRole('dialog', { name: 'Wszystkie skrzynki' });
+  await expect(all.getByText(subject)).toBeVisible({ timeout: 30_000 });
+  await all.getByRole('button', { name: 'Zamknij' }).click();
+
   const picker = delegatePage.getByRole('combobox', { name: 'Konto' });
   await picker.selectOption({ label: `${owner.email} (udostępniona)` });
   await expect(delegatePage.getByRole('option', { name: new RegExp(subject) }).first()).toBeVisible({ timeout: 30_000 });
