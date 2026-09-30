@@ -1,0 +1,84 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+#include "nexus/services/service_endpoints.h"
+
+#include <string>
+#include <string_view>
+#include <utility>
+
+#include "base/command_line.h"
+#include "base/logging.h"
+#include "nexus/services/buildflags.h"
+
+namespace nexus {
+
+namespace {
+
+// Hosts that may be reached over plain http (a local stack).
+constexpr std::string_view kLoopbackHosts[] = {"localhost", "127.0.0.1",
+                                               "[::1]"};
+
+void Override(const base::CommandLine& command_line,
+              const char* name,
+              std::string& value) {
+  if (!command_line.HasSwitch(name)) {
+    return;
+  }
+  std::string url = command_line.GetSwitchValueASCII(name);
+  if (!IsAcceptedEndpoint(url)) {
+    LOG(ERROR) << "Ignoring --" << name << "=" << url
+               << ": expected an https URL or an http URL of localhost.";
+    return;
+  }
+  // Origins are joined with paths, so a trailing slash would double it.
+  while (url.ends_with('/')) {
+    url.pop_back();
+  }
+  value = std::move(url);
+}
+
+}  // namespace
+
+bool IsAcceptedEndpoint(std::string_view url) {
+  constexpr std::string_view kHttps = "https://";
+  constexpr std::string_view kHttp = "http://";
+  if (url.starts_with(kHttps)) {
+    return url.size() > kHttps.size();
+  }
+  if (!url.starts_with(kHttp)) {
+    return false;
+  }
+  const std::string_view rest = url.substr(kHttp.size());
+  for (std::string_view host : kLoopbackHosts) {
+    if (rest.starts_with(host)) {
+      const std::string_view after = rest.substr(host.size());
+      if (after.empty() || after.front() == ':' || after.front() == '/') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+ServiceEndpoints ServiceEndpointsFor(const base::CommandLine& command_line) {
+  ServiceEndpoints endpoints{
+      .account_origin = BUILDFLAG(NEXUS_ACCOUNT_ORIGIN),
+      .sync_url = BUILDFLAG(NEXUS_SYNC_URL),
+      .portal_origin = BUILDFLAG(NEXUS_PORTAL_ORIGIN),
+      .assistant_api = BUILDFLAG(NEXUS_ASSISTANT_API),
+      .cloud_api = BUILDFLAG(NEXUS_CLOUD_API),
+  };
+  Override(command_line, kAccountOriginSwitch, endpoints.account_origin);
+  Override(command_line, kSyncUrlSwitch, endpoints.sync_url);
+  Override(command_line, kPortalOriginSwitch, endpoints.portal_origin);
+  Override(command_line, kAssistantApiSwitch, endpoints.assistant_api);
+  Override(command_line, kCloudApiSwitch, endpoints.cloud_api);
+  return endpoints;
+}
+
+ServiceEndpoints GetServiceEndpoints() {
+  return ServiceEndpointsFor(*base::CommandLine::ForCurrentProcess());
+}
+
+}  // namespace nexus

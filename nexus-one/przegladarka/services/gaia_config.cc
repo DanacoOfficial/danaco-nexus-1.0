@@ -10,6 +10,7 @@
 #include "base/strings/strcat.h"
 #include "base/values.h"
 #include "nexus/services/buildflags.h"
+#include "nexus/services/service_endpoints.h"
 
 namespace nexus {
 
@@ -61,8 +62,8 @@ std::string GaiaConfigJsonFor(std::string_view account_origin,
 }
 
 std::string BuiltInGaiaConfigJson() {
-  return GaiaConfigJsonFor(BUILDFLAG(NEXUS_ACCOUNT_ORIGIN),
-                           BUILDFLAG(NEXUS_SYNC_URL),
+  const ServiceEndpoints endpoints = GetServiceEndpoints();
+  return GaiaConfigJsonFor(endpoints.account_origin, endpoints.sync_url,
                            BUILDFLAG(NEXUS_BROWSER_CLIENT_ID));
 }
 

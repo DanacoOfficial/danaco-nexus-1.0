@@ -1,0 +1,51 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+#ifndef NEXUS_SERVICES_SERVICE_ENDPOINTS_H_
+#define NEXUS_SERVICES_SERVICE_ENDPOINTS_H_
+
+#include <string>
+#include <string_view>
+
+#include "nexus/services/nexus_services_export.h"
+
+namespace base {
+class CommandLine;
+}
+
+namespace nexus {
+
+// Switches that replace the built-in endpoints for development and end-to-end
+// tests against a local stack (ADR-0034). Each takes an origin or URL.
+inline constexpr char kAccountOriginSwitch[] = "nexus-account-origin";
+inline constexpr char kSyncUrlSwitch[] = "nexus-sync-url";
+inline constexpr char kPortalOriginSwitch[] = "nexus-portal-origin";
+inline constexpr char kAssistantApiSwitch[] = "nexus-assistant-api";
+inline constexpr char kCloudApiSwitch[] = "nexus-cloud-api";
+
+// Endpoints of the Nexus services the browser talks to.
+struct NEXUS_SERVICES_EXPORT ServiceEndpoints {
+  std::string account_origin;
+  std::string sync_url;
+  std::string portal_origin;
+  std::string assistant_api;
+  std::string cloud_api;
+};
+
+// Built-in endpoints (//nexus/build/config/nexus_services.gni) with the
+// switches of `command_line` applied. A switch value is used only when it is
+// an https URL, or an http URL of the loopback host; anything else is ignored
+// with an error in the log, so a mistyped switch cannot send credentials to
+// an unencrypted remote host.
+NEXUS_SERVICES_EXPORT ServiceEndpoints
+ServiceEndpointsFor(const base::CommandLine& command_line);
+
+// ServiceEndpointsFor() of the browser process command line.
+NEXUS_SERVICES_EXPORT ServiceEndpoints GetServiceEndpoints();
+
+// Whether `url` is accepted as an endpoint (see ServiceEndpointsFor()).
+NEXUS_SERVICES_EXPORT bool IsAcceptedEndpoint(std::string_view url);
+
+}  // namespace nexus
+
+#endif  // NEXUS_SERVICES_SERVICE_ENDPOINTS_H_
