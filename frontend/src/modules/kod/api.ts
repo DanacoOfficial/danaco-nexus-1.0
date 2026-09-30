@@ -42,6 +42,23 @@ export interface CodeConversation {
   id: string;
   title: string;
   updated_at: string;
+  /** „wspolne” – wspólne drzewo projektu (blokada zapisu); „drzewo” – osobne drzewo robocze i gałąź sesji. */
+  tryb?: TrybSesji;
+  /** Gałąź, na której pracuje sesja (dla trybu „drzewo” – gałąź sesji). */
+  galaz?: string;
+  /** Ścieżka drzewa roboczego sesji (tylko tryb „drzewo”). */
+  drzewo?: string;
+}
+
+export type TrybSesji = "wspolne" | "drzewo";
+
+/** Wynik scalenia gałęzi sesji do gałęzi projektu (przy konflikcie scalenie jest wycofane). */
+export interface WynikScalenia {
+  scalono: boolean;
+  konflikty: string[];
+  galaz: string;
+  galaz_bazowa: string;
+  komunikat?: string;
 }
 
 const base = (name: string) => `/api/kod/projekty/${encodeURIComponent(name)}`;
@@ -71,6 +88,11 @@ export const kodApi = {
     request<{ diff: string; truncated: boolean }>("GET", `${base(name)}/git/commit/${encodeURIComponent(hash)}`),
   conversations: (name: string) => request<CodeConversation[]>("GET", `${base(name)}/rozmowy`),
   createConversation: (name: string) => request<CodeConversation>("POST", `${base(name)}/rozmowy`, {}),
+  /** Druga i kolejne sesje: użytkownik wybiera tryb (karta 7.6, decyzja 2.2). */
+  utworzSesje: (name: string, tryb: TrybSesji) =>
+    request<CodeConversation>("POST", `${base(name)}/rozmowy`, { tryb }),
+  scalSesje: (name: string, id: string) =>
+    request<WynikScalenia>("POST", `${base(name)}/rozmowy/${encodeURIComponent(id)}/scal`, {}),
 };
 
 export const zipUrl = (name: string) => `${base(name)}/zip`;

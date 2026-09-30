@@ -8,6 +8,7 @@ import {
   FINAL_EVENTS,
   subscribeRun,
   UTRACONO_PODGLAD,
+  ApiError,
   type FileInfo,
   type Turn,
 } from "../../api";
@@ -15,7 +16,7 @@ import { AssistantMessage, UserMessage } from "../../components/Turns";
 import { SendIcon, StopIcon } from "../../components/icons";
 import { applyRunEvent, emptyAssistantTurn } from "../../runState";
 import { Button, Select } from "../../ui";
-import { kodApi, type CodeConversation } from "./api";
+import { kodApi, type CodeConversation, type TrybSesji, type WynikScalenia } from "./api";
 
 const openFile = (file: FileInfo) => window.open(downloadUrl(file, true), "_blank", "noopener");
 
@@ -53,6 +54,10 @@ export function SesjaKodu({
   const [runId, setRunId] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  const [wybor, setWybor] = useState<TrybSesji | null>(null);
+  const [przeglad, setPrzeglad] = useState("");
+  const [scalanie, setScalanie] = useState(false);
+  const [wynikScalenia, setWynikScalenia] = useState<WynikScalenia | null>(null);
   const unsubscribe = useRef<(() => void) | null>(null);
   const fresh = useRef<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -67,6 +72,8 @@ export function SesjaKodu({
 
   useEffect(() => {
     zmiana.current?.(conversationId);
+    setPrzeglad("");
+    setWynikScalenia(null);
   }, [conversationId]);
   useEffect(() => () => zmiana.current?.(null), []);
 
@@ -162,8 +169,9 @@ export function SesjaKodu({
     bottom.current?.scrollIntoView({ block: "end" });
   }, [turns]);
 
-  const newSession = async () => {
-    const created = await kodApi.createConversation(project);
+  const newSession = async (tryb?: TrybSesji) => {
+    const created = tryb ? await kodApi.utworzSesje(project, tryb) : await kodApi.createConversation(project);
+    setWybor(null);
     // Nowa sesja jest pusta – bez wczytywania (wczytanie mogłoby nadpisać wysłane już polecenie).
     fresh.current = created.id;
     unsubscribe.current?.();
@@ -190,7 +198,26 @@ export function SesjaKodu({
       ]);
       follow(run_id);
     } catch (reason) {
+      // 409 z blokady wspólnego drzewa: sesja przechodzi w tryb przeglądu (bez zapisu).
+      if (reason instanceof ApiError && reason.status === 409 && reason.message.includes("W projekcie pracuje")) {
+        setPrzeglad(reason.message);
+        return;
+      }
       setError(reason instanceof Error ? reason.message : "Nie udało się wysłać polecenia.");
+    }
+  };
+
+  const scal = async () => {
+    if (!conversationId || scalanie) return;
+    setError("");
+    setScalanie(true);
+    try {
+      setWynikScalenia(await kodApi.scalSesje(project, conversationId));
+    } catch (reason) {
+      setWynikScalenia(null);
+      setError(reason instanceof Error ? reason.message : "Nie udało się scalić sesji.");
+    } finally {
+      setScalanie(false);
     }
   };
 
@@ -202,6 +229,8 @@ export function SesjaKodu({
   };
 
   // Sesja otwarta w drugiej połówce podziału nie jest oferowana – dwie połówki nie mogą pokazywać tej samej.
+  const biezaca = conversations.find((item) => item.id === conversationId);
+  const wOsobnymDrzewie = biezaca?.tryb === "drzewo";
   const dostepne = conversations.filter((item) => item.id === conversationId || !wykluczone.includes(item.id));
 
   return (
@@ -228,7 +257,16 @@ export function SesjaKodu({
                 }))
           }
         />
-        <Button size="sm" variant="secondary" onClick={() => void newSession().catch((reason) => setError(String(reason)))}>
+        <Button
+          size="sm"
+          variant="secondary"
+          aria-expanded={wybor !== null}
+          onClick={() => {
+            // Pierwsza sesja projektu nie wymaga wyboru; druga i kolejne – tak (decyzja 2.2).
+            if (conversations.length === 0) void newSession().catch((reason) => setError(String(reason)));
+            else setWybor(wybor ? null : "wspolne");
+          }}
+        >
           Nowa
         </Button>
         {conversationId && (
@@ -237,6 +275,84 @@ export function SesjaKodu({
           </Button>
         )}
       </div>
+      {wybor && (
+        <fieldset className="space-y-2 border-b border-line px-3 py-3 text-sm">
+          <legend className="px-0 text-[13px] font-medium">Tryb nowej sesji</legend>
+          {(
+            [
+              ["wspolne", "Jedna sesja na jednej gałęzi", "Wspólne drzewo projektu. Gdy pracuje inna sesja, ta działa w trybie przeglądu."],
+              ["drzewo", "Nowe drzewo robocze", "Osobna gałąź i katalog sesji. Zmiany scalasz do gałęzi głównej przyciskiem „Scal do main”."],
+            ] as const
+          ).map(([wartosc, nazwa, opis]) => (
+            <label key={wartosc} className="flex cursor-pointer items-start gap-2">
+              <input
+                type="radio"
+                name="tryb-sesji"
+                className="mt-1"
+                checked={wybor === wartosc}
+                onChange={() => setWybor(wartosc)}
+              />
+              <span>
+                <span className="block">{nazwa}</span>
+                <span className="block text-[13px] text-muted">{opis}</span>
+              </span>
+            </label>
+          ))}
+          <div className="flex gap-2 pt-1">
+            <Button
+              size="sm"
+              onClick={() => void newSession(wybor).catch((reason) => setError(reason instanceof Error ? reason.message : String(reason)))}
+            >
+              Załóż sesję
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => setWybor(null)}>
+              Anuluj
+            </Button>
+          </div>
+        </fieldset>
+      )}
+      {biezaca?.galaz && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-1.5 text-[13px] text-muted">
+          <span>
+            Gałąź: <code className="text-fg">{biezaca.galaz}</code>
+            {!wOsobnymDrzewie && " (wspólne drzewo)"}
+          </span>
+          {wOsobnymDrzewie && (
+            <Button size="sm" variant="secondary" disabled={scalanie || !!runId} onClick={() => void scal()}>
+              {scalanie ? "Scalanie…" : "Scal do main"}
+            </Button>
+          )}
+        </div>
+      )}
+      {wynikScalenia && (
+        <div role="status" className="border-b border-line px-3 py-2 text-sm">
+          {wynikScalenia.scalono ? (
+            <p>
+              Scalono gałąź <code>{wynikScalenia.galaz}</code> do <code>{wynikScalenia.galaz_bazowa}</code>.
+            </p>
+          ) : (
+            <>
+              <p className="text-danger">
+                {wynikScalenia.konflikty.length > 0
+                  ? "Scalenie wstrzymane – konflikty w plikach:"
+                  : (wynikScalenia.komunikat ?? "Scalenie się nie powiodło.")}
+              </p>
+              {wynikScalenia.konflikty.length > 0 && (
+                <>
+                  <ul className="list-disc pl-5">
+                    {wynikScalenia.konflikty.map((sciezka) => (
+                      <li key={sciezka}>
+                        <code>{sciezka}</code>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-muted">Projekt pozostał bez zmian. Poproś Nexusa w tej sesji o rozstrzygnięcie konfliktów i scal ponownie.</p>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      )}
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-4">
         {turns.length === 0 && (
           // Akapit z przykładem w cudzysłowie trzeba było przepisać ręcznie do pola.
@@ -270,6 +386,16 @@ export function SesjaKodu({
         <div ref={bottom} />
       </div>
       {error && <p className="px-3 pb-1 text-sm text-danger">{error}</p>}
+      {przeglad && (
+        <div role="status" className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2 text-sm">
+          <p className="min-w-0 flex-1">
+            <strong>Tryb przeglądu.</strong> {przeglad}
+          </p>
+          <Button size="sm" variant="secondary" onClick={() => setPrzeglad("")}>
+            Spróbuj ponownie
+          </Button>
+        </div>
+      )}
       <form onSubmit={send} className="flex items-end gap-2 border-t border-line p-3">
         <textarea
           value={text}
@@ -279,6 +405,7 @@ export function SesjaKodu({
           placeholder="Polecenie dla Nexusa…"
           className="min-h-10 flex-1 resize-none rounded-xl border border-line bg-app px-3 py-2 text-sm outline-none focus:border-accent"
           aria-label="Polecenie"
+          disabled={!!przeglad}
         />
         {runId ? (
           <button
@@ -292,7 +419,7 @@ export function SesjaKodu({
         ) : (
           <button
             type="submit"
-            disabled={!text.trim()}
+            disabled={!text.trim() || !!przeglad}
             className="grid size-10 place-items-center rounded-full bg-accent-fill text-on-accent disabled:opacity-40"
             aria-label="Wyślij"
           >

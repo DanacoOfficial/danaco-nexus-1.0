@@ -14,6 +14,7 @@ const kodApi = vi.hoisted(() => ({
   file: vi.fn(),
   conversations: vi.fn(),
   createConversation: vi.fn(),
+  utworzSesje: vi.fn(),
   status: vi.fn(),
 }));
 const wczytaj = vi.hoisted(() => vi.fn());
@@ -35,6 +36,7 @@ beforeEach(() => {
   kodApi.tree.mockResolvedValue({ path: "", entries: [] });
   kodApi.conversations.mockResolvedValue(sesje);
   kodApi.createConversation.mockResolvedValue({ id: "sesja-3", title: "Nowa", updated_at: "2026-09-29T11:00:00Z" });
+  kodApi.utworzSesje.mockResolvedValue({ id: "sesja-3", title: "Nowa", updated_at: "2026-09-29T11:00:00Z", tryb: "wspolne" });
   wczytaj.mockResolvedValue({ turns: [], active_run: null });
 });
 afterEach(() => {
@@ -69,6 +71,8 @@ describe("podział okna w module Kod", () => {
     );
     await waitFor(() => expect(kodApi.conversations).toHaveBeenCalled());
     fireEvent.click(await screen.findByRole("button", { name: "Nowa" }));
+    // Druga sesja w projekcie wymaga wyboru trybu (karta 7.6).
+    fireEvent.click(await screen.findByRole("button", { name: "Załóż sesję" }));
     await waitFor(() => expect(zmiany).toContain("sesja-3"));
     expect(zmiany).not.toContain("sesja-1");
   });
