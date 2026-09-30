@@ -251,13 +251,15 @@ function NewProjectForm({ onCreated }: { onCreated: (project: Project) => void }
         aria-label="Adres repozytorium"
         inputMode="url"
       />
-      <button
+      <Button
         type="submit"
+        size="sm"
+        variant="primary"
+        fullWidth
         disabled={busy || Boolean(bladNazwy) || (!name.trim() && !repo.trim())}
-        className="w-full rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50"
       >
         {busy ? (repo.trim() ? "Klonuję…" : "Tworzę…") : repo.trim() ? "Klonuj" : "Utwórz"}
-      </button>
+      </Button>
       {error && <p className="text-xs text-danger">{error}</p>}
     </form>
   );
@@ -723,13 +725,9 @@ export function KodPage({ openConversation }: ModulePageProps) {
               git, a Ty widzisz każdą zmianę w zakładce „Zmiany”. Terminal obok wykonuje polecenia
               w tym samym katalogu.
             </p>
-            <button
-              type="button"
-              onClick={() => setAdding(true)}
-              className="ui-nacisk mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-accent-fill px-5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover"
-            >
-              <PlusIcon size={16} /> Nowy projekt
-            </button>
+            <Button className="mt-6" variant="primary" iconStart={<PlusIcon size={16} />} onClick={() => setAdding(true)}>
+              Nowy projekt
+            </Button>
             <p className="mt-3 text-xs text-subtle">
               Możesz też sklonować publiczne repozytorium — adres podajesz w tym samym formularzu.
             </p>

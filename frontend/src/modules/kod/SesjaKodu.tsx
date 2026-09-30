@@ -15,7 +15,7 @@ import {
 import { AssistantMessage, UserMessage } from "../../components/Turns";
 import { SendIcon, StopIcon } from "../../components/icons";
 import { applyRunEvent, emptyAssistantTurn } from "../../runState";
-import { Button, Select } from "../../ui";
+import { Button, IconButton, Select } from "../../ui";
 import { kodApi, type CodeConversation, type TrybSesji, type WynikScalenia } from "./api";
 
 const openFile = (file: FileInfo) => window.open(downloadUrl(file, true), "_blank", "noopener");
@@ -416,23 +416,20 @@ export function SesjaKodu({
           disabled={!!przeglad}
         />
         {runId ? (
-          <button
-            type="button"
+          <IconButton
+            icon={<StopIcon size={16} />}
+            label="Zatrzymaj"
+            variant="secondary"
             onClick={() => void api.cancelRun(runId)}
-            className="grid size-10 place-items-center rounded-full bg-fg text-app"
-            aria-label="Zatrzymaj"
-          >
-            <StopIcon size={16} />
-          </button>
+          />
         ) : (
-          <button
+          <IconButton
+            icon={<SendIcon size={18} />}
+            label="Wyślij"
+            variant="primary"
             type="submit"
             disabled={!text.trim() || !!przeglad}
-            className="grid size-10 place-items-center rounded-full bg-accent-fill text-on-accent disabled:opacity-40"
-            aria-label="Wyślij"
-          >
-            <SendIcon size={18} />
-          </button>
+          />
         )}
       </form>
     </section>
