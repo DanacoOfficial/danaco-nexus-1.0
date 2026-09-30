@@ -32,6 +32,7 @@ export function SesjaKodu({
   onRunFinished,
   openConversation,
   startOd = "ostatnia",
+  sesja,
   wykluczone = [],
   onZmianaSesji,
   etykieta = "Sesja kodu",
@@ -41,6 +42,8 @@ export function SesjaKodu({
   openConversation: (id: string) => void;
   /** „ostatnia” – otwiera najnowszą sesję projektu; „nowa” – zaczyna od pustej sesji (druga połówka podziału). */
   startOd?: "ostatnia" | "nowa";
+  /** Sesja do otwarcia na starcie (np. z panelu okna roboczego); brak takiej sesji – zachowanie według `startOd`. */
+  sesja?: string;
   /** Sesje otwarte w drugiej połówce: nie są oferowane na liście wyboru i nie są wybierane na starcie. */
   wykluczone?: string[];
   /** Powiadomienie o zmianie otwartej sesji (null – jeszcze nie założona). */
@@ -144,6 +147,11 @@ export function SesjaKodu({
       .then((items) => {
         if (cancelled) return;
         setConversations(items);
+        const wskazana = sesja ? items.find((item) => item.id === sesja) : undefined;
+        if (wskazana) {
+          setConversationId(wskazana.id);
+          return;
+        }
         if (startOd === "nowa") return;
         const pierwsza = items.find((item) => !wykluczoneRef.current.includes(item.id));
         if (pierwsza) setConversationId(pierwsza.id);
@@ -152,7 +160,7 @@ export function SesjaKodu({
     return () => {
       cancelled = true;
     };
-  }, [project, startOd]);
+  }, [project, startOd, sesja]);
 
   useEffect(() => {
     if (!conversationId) return;
