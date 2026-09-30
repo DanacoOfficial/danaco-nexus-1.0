@@ -6,7 +6,7 @@ description: >-
   okładka, ReplayGain bez ponownego kodowania). Użyj, gdy pada: zamień WAV na MP3, mały plik dźwięku na stronę,
   nagranie lektora w Opus, dźwięk bezstratny, ustaw tytuł i wykonawcę, okładka w FLAC, polskie litery w znacznikach
   MP3. Do złożonych operacji na dźwięku (efekty, cięcie, konwersje wielu formatów) – sox i ffmpeg9.
-license: LAME – LGPL; vorbis-tools, opus-tools i flac – licencje BSD, użycie komercyjne dozwolone.
+license: LAME – LGPL; vorbis-tools (oggenc) oraz flac i metaflac (programy wiersza poleceń) – GPL, biblioteki libvorbis i libFLAC – BSD; opus-tools (opusenc, opusdec) – BSD. Użycie wygenerowanych plików bez ograniczeń; przy dołączaniu samych programów do własnego produktu sprawdź licencje.
 ---
 
 # Kodeki dźwięku – lame, oggenc, opusenc, opusdec, flac, metaflac
