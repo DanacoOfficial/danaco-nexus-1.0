@@ -92,6 +92,25 @@ describe('proxyAdmin', () => {
     expect(await reach('POST', `organizations/${ORG}/quarantine/m1/../e1/release`)).toBe(404);
   });
 
+  it('allows only the shared-mailbox paths of an organization', async () => {
+    const reach = async (method: string, path: string) =>
+      (
+        await proxyAdmin(
+          new Request(`${ORIGIN}/api/admin/x`, { method, headers: csrf }),
+          path,
+          context({}, new Response(null, { status: 204 })).value,
+        )
+      ).status;
+    const base = `organizations/${ORG}/shared-mailboxes`;
+    expect(await reach('GET', base)).toBe(204);
+    expect(await reach('POST', base)).toBe(204);
+    expect(await reach('DELETE', `${base}/s1`)).toBe(204);
+    expect(await reach('PUT', `${base}/s1/members`)).toBe(204);
+    expect(await reach('DELETE', `${base}/s1/members/m1`)).toBe(204);
+    expect(await reach('PUT', `${base}/s1`)).toBe(404);
+    expect(await reach('DELETE', `${base}/s1/../members/m1`)).toBe(404);
+  });
+
   it('refuses unknown paths, cross-site writes and missing sessions', async () => {
     expect(
       (await proxyAdmin(new Request(`${ORIGIN}/api/admin/x`), 'internal/secrets', context().value)).status,

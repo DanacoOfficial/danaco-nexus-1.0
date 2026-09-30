@@ -104,6 +104,30 @@ export interface AdminApi {
   quarantine: (organization: string) => Promise<QuarantineListing>;
   releaseQuarantined: (organization: string, mailboxId: string, emailId: string) => Promise<void>;
   deleteQuarantined: (organization: string, mailboxId: string, emailId: string) => Promise<void>;
+  sharedMailboxes: (organization: string) => Promise<SharedMailbox[]>;
+  createSharedMailbox: (
+    organization: string,
+    input: { localPart: string; domain: string },
+  ) => Promise<SharedMailbox>;
+  grantSharedMailbox: (
+    organization: string,
+    mailboxId: string,
+    address: string,
+    rights: SharedRights,
+  ) => Promise<SharedMailbox>;
+  revokeSharedMailbox: (organization: string, mailboxId: string, memberId: string) => Promise<void>;
+  deleteSharedMailbox: (organization: string, mailboxId: string) => Promise<void>;
+}
+
+/** Access to a shared mailbox: reading it, or reading it and sending on its behalf (ADR-0030). */
+export type SharedRights = 'read' | 'read-send';
+
+export interface SharedMailbox {
+  id: string;
+  address: string;
+  domain: string;
+  legalHold: boolean;
+  members: { mailboxId: string; address: string; rights: SharedRights }[];
 }
 
 /** A quarantined (Junk) message: headers only, never the content (ADR-0029). */
@@ -233,6 +257,44 @@ export class AdminClient implements AdminApi {
 
   deleteQuarantined(organization: string, mailboxId: string, emailId: string): Promise<void> {
     return this.call(this.quarantinedPath(organization, mailboxId, emailId), 'DELETE');
+  }
+
+  sharedMailboxes(organization: string): Promise<SharedMailbox[]> {
+    return this.call(`organizations/${organization}/shared-mailboxes`);
+  }
+
+  createSharedMailbox(
+    organization: string,
+    input: { localPart: string; domain: string },
+  ): Promise<SharedMailbox> {
+    return this.call(`organizations/${organization}/shared-mailboxes`, 'POST', input);
+  }
+
+  grantSharedMailbox(
+    organization: string,
+    mailboxId: string,
+    address: string,
+    rights: SharedRights,
+  ): Promise<SharedMailbox> {
+    return this.call(
+      `organizations/${organization}/shared-mailboxes/${encodeURIComponent(mailboxId)}/members`,
+      'PUT',
+      { address, rights },
+    );
+  }
+
+  revokeSharedMailbox(organization: string, mailboxId: string, memberId: string): Promise<void> {
+    return this.call(
+      `organizations/${organization}/shared-mailboxes/${encodeURIComponent(mailboxId)}/members/${encodeURIComponent(memberId)}`,
+      'DELETE',
+    );
+  }
+
+  deleteSharedMailbox(organization: string, mailboxId: string): Promise<void> {
+    return this.call(
+      `organizations/${organization}/shared-mailboxes/${encodeURIComponent(mailboxId)}`,
+      'DELETE',
+    );
   }
 
   private listsPath(organization: string, domain: string): string {
