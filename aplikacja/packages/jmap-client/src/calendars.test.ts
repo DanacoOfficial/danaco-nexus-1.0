@@ -80,4 +80,22 @@ describe('CalendarApi', () => {
     await expect(calendar.save(event, 'ev1')).rejects.toThrow('gone');
     await expect(calendar.remove('ev1')).rejects.toThrow('notFound');
   });
+
+  it('lists tasks, open ones first and by due date', async () => {
+    const server = api({
+      'CalendarEvent/query': () => ({ ids: ['e', 't1', 't2', 't3', 't4'] }),
+      'CalendarEvent/get': () => ({
+        list: [
+          { id: 'e', '@type': 'Event', calendarIds: {}, title: 'Spotkanie', start: '2026-10-01T09:00:00' },
+          { id: 't1', '@type': 'Task', calendarIds: {}, title: 'Zrobione', due: '2026-10-01T09:00:00', progress: 'completed' },
+          { id: 't2', '@type': 'Task', calendarIds: {}, title: 'Bez terminu' },
+          { id: 't3', '@type': 'Task', calendarIds: {}, title: 'Później', due: '2026-10-09T09:00:00' },
+          { id: 't4', '@type': 'Task', calendarIds: {}, title: 'Wcześniej', due: '2026-10-02T09:00:00', progress: 'needs-action' },
+        ],
+      }),
+    });
+    const calendar = await server.open();
+    expect((await calendar.tasks()).map((task) => task.id)).toEqual(['t4', 't3', 't2', 't1']);
+    expect(server.calls.find(([name]) => name === 'CalendarEvent/query')?.[1]).toEqual({ accountId: 'a1', filter: null, limit: 1000 });
+  });
 });
