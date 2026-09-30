@@ -27,6 +27,13 @@ describe('Keyring', () => {
     expect(() => keyring.decrypt(envelope, 'a')).toThrow();
   });
 
+  it('rejects an envelope truncated into a shorter authentication tag', () => {
+    const envelope = keyring.encrypt('', 'a');
+    // Version, key id, IV and only 8 bytes of the 16-byte tag, no ciphertext.
+    const truncated = envelope.subarray(0, 2 + 2 + 12 + 8);
+    expect(() => keyring.decrypt(truncated, 'a')).toThrow();
+  });
+
   it('decrypts data written with a previous key and flags it for rotation', () => {
     const old = new Keyring({ id: 'k1', key: key(1) }).encrypt('legacy', 'a');
     expect(keyring.decryptString(old, 'a')).toBe('legacy');
