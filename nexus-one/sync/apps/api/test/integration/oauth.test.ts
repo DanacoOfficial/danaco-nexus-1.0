@@ -173,7 +173,8 @@ describe('browser authorization (ADR-0019)', () => {
       given_name: 'Browser',
       locale: 'en',
       picture: `${ORIGIN}/v1/avatars/${accountId}`,
-      hd: 'example.test',
+      // Never a hosted domain: Chromium would register the account at Google's DM server.
+      hd: 'NO_HOSTED_DOMAIN',
     });
     const tokeninfo = await t.app.inject({
       method: 'GET',

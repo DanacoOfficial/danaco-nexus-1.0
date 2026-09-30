@@ -267,7 +267,6 @@ export class OAuthService {
       throw new OAuthError('invalid_token', 'Invalid access token', 401);
     });
     const account = await this.accounts.findById(principal.accountId);
-    const domain = account.email.split('@')[1];
     return {
       id: account.id,
       sub: account.id,
@@ -277,7 +276,10 @@ export class OAuthService {
       given_name: account.displayName.split(' ')[0],
       locale: account.locale,
       picture: `${this.config.PUBLIC_ORIGIN}/v1/avatars/${account.id}`,
-      hd: domain ?? 'NO_HOSTED_DOMAIN',
+      // Chromium registers accounts with a hosted domain for cloud policy at Google's device
+      // management server; Nexus has none, so every account is unmanaged (ADR-0028: business
+      // profiles use platform policies).
+      hd: 'NO_HOSTED_DOMAIN',
     };
   }
 
