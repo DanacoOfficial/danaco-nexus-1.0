@@ -283,7 +283,7 @@ export function Sidebar(props: Props) {
                     {editing !== conversation.id && (
                       // Na telefonie jedno menu „…” (cel 44 px) zamiast dwóch ikon, które
                       // nachodziły na tytuł; na komputerze ikony pokazują się po wskazaniu.
-                      <div className="absolute top-1/2 right-0.5 -translate-y-1/2 md:hidden">
+                      <div className="absolute top-1/2 right-0.5 z-10 -translate-y-1/2 md:hidden">
                         <Menu
                           label="Działania rozmowy"
                           align="end"
