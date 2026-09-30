@@ -50,6 +50,15 @@ const pl = {
   recipientsInvalid: 'Popraw adresy odbiorców.',
   sendFailed: 'Nie udało się wysłać wiadomości.',
   error: 'Wystąpił błąd',
+  vacation: 'Odpowiedź automatyczna',
+  vacationOn: 'Odpowiadaj automatycznie',
+  vacationFrom: 'Od',
+  vacationTo: 'Do',
+  vacationText: 'Treść odpowiedzi',
+  save: 'Zapisz',
+  saved: 'Zapisano.',
+  saveFailed: 'Nie udało się zapisać.',
+  close: 'Zamknij',
 };
 
 export type MessageKey = keyof typeof pl;
@@ -102,6 +111,15 @@ const en: Record<MessageKey, string> = {
   recipientsInvalid: 'Check the recipient addresses.',
   sendFailed: 'The message could not be sent.',
   error: 'An error occurred',
+  vacation: 'Automatic reply',
+  vacationOn: 'Reply automatically',
+  vacationFrom: 'From',
+  vacationTo: 'Until',
+  vacationText: 'Reply text',
+  save: 'Save',
+  saved: 'Saved.',
+  saveFailed: 'Could not save.',
+  close: 'Close',
 };
 
 export type Locale = 'pl' | 'en';

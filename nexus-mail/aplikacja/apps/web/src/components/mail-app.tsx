@@ -12,6 +12,7 @@ import { ComposePanel, type ComposeSeed } from './compose-panel';
 import { ReaderPane } from './reader-pane';
 import { Sidebar } from './sidebar';
 import { ThemeSwitcher } from './theme-switcher';
+import { VacationPanel } from './vacation-panel';
 
 export interface MailAppProps {
   email: string;
@@ -60,6 +61,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [failure, setFailure] = useState<string | null>(null);
   const [compose, setCompose] = useState<ComposeSeed | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
+  const [vacationOpen, setVacationOpen] = useState(false);
 
   useEffect(() => {
     let active: Ready | null = null;
@@ -215,6 +217,15 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       <main className="flex min-h-0 flex-col max-lg:hidden">
         <header className="flex items-center justify-end gap-3 border-b border-line bg-surface px-4 py-2">
           <span className="text-muted">{name || email}</span>
+          <button
+            type="button"
+            className="rounded-lg px-3 py-1 hover:bg-hover"
+            onClick={() => {
+              setVacationOpen(true);
+            }}
+          >
+            {t.vacation}
+          </button>
           <ThemeSwitcher t={t} />
           <form
             action="/auth/logout"
@@ -268,6 +279,15 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           }}
           onUndone={() => {
             setToast({ text: t.undone });
+          }}
+        />
+      ) : null}
+      {vacationOpen && ready ? (
+        <VacationPanel
+          t={t}
+          api={ready.api}
+          onClose={() => {
+            setVacationOpen(false);
           }}
         />
       ) : null}
