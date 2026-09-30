@@ -4,7 +4,7 @@
 
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PodgladNagrania } from "../modules/mozliwosci/PodgladNagrania";
+import { PodgladNagrania, ZWLOKA_ODTWARZANIA_MS } from "../modules/mozliwosci/PodgladNagrania";
 
 const nagranie = { mp4: "/ruch/stany/czytanie.mp4", webm: "/ruch/stany/czytanie.webm" };
 let obserwatorzy: Array<{ wywolaj: (widoczny: boolean) => void }> = [];
@@ -68,11 +68,27 @@ describe("podgląd nagrania w Narzędziach", () => {
   it("odtwarza po wskazaniu i zatrzymuje po zejściu kursora", () => {
     const { container, rerender } = render(<PodgladNagrania nagranie={nagranie} inicjal="F" aktywny={false} />);
     act(() => obserwatorzy[0]!.wywolaj(true));
+    vi.useFakeTimers();
     rerender(<PodgladNagrania nagranie={nagranie} inicjal="F" aktywny />);
+    expect(play).not.toHaveBeenCalled();
+    act(() => void vi.advanceTimersByTime(ZWLOKA_ODTWARZANIA_MS));
+    vi.useRealTimers();
     expect(play).toHaveBeenCalledTimes(1);
     rerender(<PodgladNagrania nagranie={nagranie} inicjal="F" aktywny={false} />);
     expect(pause).toHaveBeenCalled();
     expect(container.querySelector("video")).not.toBeNull();
+  });
+
+  it("krótkie przejechanie kursora po karcie nie uruchamia nagrania", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<PodgladNagrania nagranie={nagranie} inicjal="F" aktywny={false} />);
+    act(() => obserwatorzy[0]!.wywolaj(true));
+    rerender(<PodgladNagrania nagranie={nagranie} inicjal="F" aktywny />);
+    act(() => void vi.advanceTimersByTime(ZWLOKA_ODTWARZANIA_MS - 50));
+    rerender(<PodgladNagrania nagranie={nagranie} inicjal="F" aktywny={false} />);
+    act(() => void vi.advanceTimersByTime(1000));
+    vi.useRealTimers();
+    expect(play).not.toHaveBeenCalled();
   });
 
   it("karta poza widokiem nie odtwarza nawet po wskazaniu", () => {

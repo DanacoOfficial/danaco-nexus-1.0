@@ -11,6 +11,9 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../ui/useReducedMotion";
 import { odtworz } from "./odtwarzanie";
 
+/** Tak długo karta musi być wskazana, zanim zacznie się pobieranie i odtwarzanie nagrania. */
+export const ZWLOKA_ODTWARZANIA_MS = 250;
+
 export interface PodgladNagraniaProps {
   nagranie: { mp4?: string; webm?: string } | null;
   /** Inicjał narzędzia na plakacie. */
@@ -57,8 +60,13 @@ export function PodgladNagrania({ nagranie, inicjal, aktywny }: PodgladNagraniaP
   useEffect(() => {
     const element = wideo.current;
     if (!element || !podpiete) return;
-    if (aktywny) odtworz(element);
-    else element.pause();
+    if (!aktywny) {
+      element.pause();
+      return;
+    }
+    // Zwłoka: kursor przejeżdżający po liście przy przewijaniu nie pobiera nagrania każdej mijanej karty.
+    const zegar = setTimeout(() => odtworz(element), ZWLOKA_ODTWARZANIA_MS);
+    return () => clearTimeout(zegar);
   }, [aktywny, podpiete]);
 
   return (
