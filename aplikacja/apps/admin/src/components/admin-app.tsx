@@ -11,6 +11,7 @@ import {
   type Mailbox,
   type OrganizationPolicy,
   type Overview,
+  type QuarantineListing,
   type Role,
   type RoleAssignment,
   type ServiceState,
@@ -19,7 +20,7 @@ import {
 } from '../client/admin-client';
 import { type Locale, type MessageKey, messages } from '../i18n/messages';
 
-type Tab = 'overview' | 'domains' | 'users' | 'admins' | 'audit' | 'trace' | 'policy';
+type Tab = 'overview' | 'domains' | 'users' | 'admins' | 'audit' | 'trace' | 'quarantine' | 'policy';
 
 const ROLE_LABELS: Record<Role, MessageKey> = {
   owner: 'roleOwner',
@@ -100,21 +101,23 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
         </datalist>
       </label>
       <nav className="flex gap-2" role="tablist">
-        {(['overview', 'domains', 'users', 'admins', 'audit', 'trace', 'policy'] as const).map((name) => (
-          <button
-            key={name}
-            role="tab"
-            type="button"
-            aria-selected={tab === name}
-            className="rounded-lg px-3 py-1.5 aria-selected:bg-selected"
-            onClick={() => {
-              setTab(name);
-              setNotice(null);
-            }}
-          >
-            {t[name]}
-          </button>
-        ))}
+        {(['overview', 'domains', 'users', 'admins', 'audit', 'trace', 'quarantine', 'policy'] as const).map(
+          (name) => (
+            <button
+              key={name}
+              role="tab"
+              type="button"
+              aria-selected={tab === name}
+              className="rounded-lg px-3 py-1.5 aria-selected:bg-selected"
+              onClick={() => {
+                setTab(name);
+                setNotice(null);
+              }}
+            >
+              {t[name]}
+            </button>
+          ),
+        )}
       </nav>
       {notice ? <p role="alert">{notice}</p> : null}
       {organization ? (
@@ -144,6 +147,17 @@ export function AdminApp({ email, locale, client: given }: AdminAppProps) {
           ) : null}
           {tab === 'trace' ? (
             <Trace client={client} organization={organization} t={t} onError={report} />
+          ) : null}
+          {tab === 'quarantine' ? (
+            <Quarantine
+              client={client}
+              organization={organization}
+              t={t}
+              onError={report}
+              onSaved={() => {
+                setNotice(t.saved);
+              }}
+            />
           ) : null}
           {tab === 'policy' ? (
             <Policy
@@ -756,6 +770,73 @@ function Trace({ client, organization, t, onError }: PanelProps) {
                 <td>{entry.sender ?? '—'}</td>
                 <td>{entry.recipient ?? '—'}</td>
                 <td>{entry.status ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+    </div>
+  );
+}
+
+/** Quarantined (Junk) messages: headers only; the content is never shown (ADR-0029). */
+function Quarantine({ client, organization, t, onError, onSaved }: PanelProps & { onSaved: () => void }) {
+  const [listing, setListing] = useState<QuarantineListing | null>(null);
+  const load = useCallback(() => {
+    client.quarantine(organization).then(setListing, onError);
+  }, [client, organization, onError]);
+  useEffect(load, [load]);
+  if (!listing) return null;
+  const act = (action: Promise<void>) => {
+    action.then(() => {
+      onSaved();
+      load();
+    }, onError);
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      {listing.failed > 0 ? <p>{t.quarantinePartial.replace('{n}', String(listing.failed))}</p> : null}
+      {listing.messages.length === 0 ? <p>{t.empty}</p> : null}
+      {listing.messages.length > 0 ? (
+        <table className="w-full text-left">
+          <thead>
+            <tr>
+              <th>{t.when}</th>
+              <th>{t.quarantineMailbox}</th>
+              <th>{t.sender}</th>
+              <th>{t.quarantineSubject}</th>
+              <th>{t.quarantineScore}</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {listing.messages.map((message) => (
+              <tr key={`${message.mailboxId}/${message.id}`}>
+                <td>{message.receivedAt.replace('T', ' ').slice(0, 19)}</td>
+                <td>{message.mailbox}</td>
+                <td>{message.from || '—'}</td>
+                <td>{message.subject || '—'}</td>
+                <td>{message.spamScore === null ? '—' : String(message.spamScore)}</td>
+                <td className="flex gap-2">
+                  <button
+                    type="button"
+                    className={button}
+                    onClick={() => {
+                      act(client.releaseQuarantined(organization, message.mailboxId, message.id));
+                    }}
+                  >
+                    {t.quarantineRelease}
+                  </button>
+                  <button
+                    type="button"
+                    className={button}
+                    onClick={() => {
+                      act(client.deleteQuarantined(organization, message.mailboxId, message.id));
+                    }}
+                  >
+                    {t.quarantineDelete}
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>

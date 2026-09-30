@@ -101,6 +101,26 @@ export interface AdminApi {
   retention: (organization: string) => Promise<Retention>;
   setRetention: (organization: string, retentionDays: number | null) => Promise<Retention>;
   overview: (organization: string) => Promise<Overview>;
+  quarantine: (organization: string) => Promise<QuarantineListing>;
+  releaseQuarantined: (organization: string, mailboxId: string, emailId: string) => Promise<void>;
+  deleteQuarantined: (organization: string, mailboxId: string, emailId: string) => Promise<void>;
+}
+
+/** A quarantined (Junk) message: headers only, never the content (ADR-0029). */
+export interface QuarantinedMessage {
+  id: string;
+  mailboxId: string;
+  mailbox: string;
+  from: string;
+  subject: string;
+  receivedAt: string;
+  spamScore: number | null;
+}
+
+export interface QuarantineListing {
+  messages: QuarantinedMessage[];
+  /** Mailboxes the mail server failed on. */
+  failed: number;
 }
 
 export type ServiceState = 'up' | 'down';
@@ -197,6 +217,22 @@ export class AdminClient implements AdminApi {
 
   overview(organization: string): Promise<Overview> {
     return this.call(`organizations/${organization}/overview`);
+  }
+
+  quarantine(organization: string): Promise<QuarantineListing> {
+    return this.call(`organizations/${organization}/quarantine?limit=100`);
+  }
+
+  private quarantinedPath(organization: string, mailboxId: string, emailId: string): string {
+    return `organizations/${organization}/quarantine/${encodeURIComponent(mailboxId)}/${encodeURIComponent(emailId)}`;
+  }
+
+  releaseQuarantined(organization: string, mailboxId: string, emailId: string): Promise<void> {
+    return this.call(`${this.quarantinedPath(organization, mailboxId, emailId)}/release`, 'POST');
+  }
+
+  deleteQuarantined(organization: string, mailboxId: string, emailId: string): Promise<void> {
+    return this.call(this.quarantinedPath(organization, mailboxId, emailId), 'DELETE');
   }
 
   private listsPath(organization: string, domain: string): string {

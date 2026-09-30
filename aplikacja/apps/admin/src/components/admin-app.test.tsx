@@ -74,6 +74,9 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
     policy: vi.fn().mockResolvedValue({ mfaRequired: false, passwordMinLength: 12 }),
     setPolicy: vi.fn((_organization: string, policy: object) => Promise.resolve(policy)),
     retention: vi.fn().mockResolvedValue({ retentionDays: null }),
+    quarantine: vi.fn().mockResolvedValue({ messages: [], failed: 0 }),
+    releaseQuarantined: vi.fn().mockResolvedValue(undefined),
+    deleteQuarantined: vi.fn().mockResolvedValue(undefined),
     setRetention: vi.fn((_organization: string, retentionDays: number | null) =>
       Promise.resolve({ retentionDays }),
     ),
@@ -384,6 +387,43 @@ describe('AdminApp', () => {
     expect((field as HTMLInputElement).value).toBe('');
   });
 
+  it('shows quarantined headers and releases or deletes a message', async () => {
+    const message = {
+      id: 'e1',
+      mailboxId: 'm1',
+      mailbox: 'a@a.example',
+      from: 'spam@bad.example',
+      subject: 'Win',
+      receivedAt: '2026-09-30T10:00:00Z',
+      spamScore: 8.5,
+    };
+    const api = client({
+      quarantine: vi
+        .fn()
+        .mockResolvedValueOnce({
+          messages: [message, { ...message, id: 'e2', from: '', subject: '', spamScore: null }],
+          failed: 1,
+        })
+        .mockResolvedValue({ messages: [], failed: 0 }),
+      releaseQuarantined: vi.fn().mockResolvedValue(undefined),
+      deleteQuarantined: vi.fn().mockRejectedValue(new AdminError(409)),
+    });
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.quarantine }));
+    expect(await screen.findByText('spam@bad.example')).toBeTruthy();
+    expect(screen.getByText('8.5')).toBeTruthy();
+    expect(screen.getByText(t.quarantinePartial.replace('{n}', '1'))).toBeTruthy();
+    fireEvent.click(screen.getAllByText(t.quarantineDelete)[1]!);
+    expect((await screen.findByRole('alert')).textContent).toBe(t.error);
+    expect(api.deleteQuarantined).toHaveBeenCalledWith(ORG, 'm1', 'e2');
+    fireEvent.click(screen.getAllByText(t.quarantineRelease)[0]!);
+    await waitFor(() => {
+      expect(screen.getByRole('alert').textContent).toBe(t.saved);
+    });
+    expect(api.releaseQuarantined).toHaveBeenCalledWith(ORG, 'm1', 'e1');
+    expect(await screen.findByText(t.empty)).toBeTruthy();
+  });
+
   it('explains refused and failed operations', async () => {
     const api = client({
       addDomain: vi.fn().mockRejectedValue(new AdminError(403)),
@@ -445,6 +485,9 @@ describe('AdminClient', () => {
     await api.retention(ORG);
     await api.setRetention(ORG, 30);
     await api.overview(ORG);
+    await api.quarantine(ORG);
+    await api.releaseQuarantined(ORG, 'm 1', 'e1');
+    await api.deleteQuarantined(ORG, 'm1', 'e/1');
     await api.trace(ORG, ' ewa@a.example ');
     await api.trace(ORG, '<m1@x>');
     const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
@@ -472,6 +515,9 @@ describe('AdminClient', () => {
       `GET /api/admin/organizations/${ORG}/retention`,
       `PUT /api/admin/organizations/${ORG}/retention`,
       `GET /api/admin/organizations/${ORG}/overview`,
+      `GET /api/admin/organizations/${ORG}/quarantine?limit=100`,
+      `POST /api/admin/organizations/${ORG}/quarantine/m%201/e1/release`,
+      `DELETE /api/admin/organizations/${ORG}/quarantine/m1/e%2F1`,
       `GET /api/admin/organizations/${ORG}/trace?address=ewa%40a.example`,
       `GET /api/admin/organizations/${ORG}/trace?messageId=%3Cm1%40x%3E`,
     ]);
