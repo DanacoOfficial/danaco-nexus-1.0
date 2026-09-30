@@ -27,4 +27,7 @@
   Stalwart wysyła `StateChange` z `AddressBook`, `ContactCard`, `Calendar` i `CalendarEvent` w ciągu
   ~1 s (dwa zdarzenia, zmiany łączone). Panele mogą więc odświeżać się z tego samego strumienia co
   poczta — wystarczy subskrybować te typy.
+- Opóźnienie (`tests/e2e/latency.spec.ts`, 2026-09-30): od zwolnienia wiadomości z okna cofnięcia
+  (10 s) do pojawienia się jej na otwartej liście przez push — ok. 0,45 s w trzech przebiegach
+  (cel < 2 s spełniony; test sprawdza próg).
 - Czy `PushSubscription/set` działa przez BFF (weryfikacja subskrypcji przez `verificationCode`).
