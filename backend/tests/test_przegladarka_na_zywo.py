@@ -1135,7 +1135,7 @@ def test_ws_dziala_na_sesji_swojego_konta_i_przekazuje_klatki(klient: TestClient
     atrapa = atrapa_konta[ADMIN_OWNER]
     assert atrapa.parametry("Input.dispatchMouseEvent")[0]["x"] == 30
     for _ in range(100):  # sprzątanie po rozłączeniu kończy się chwilę po zamknięciu gniazda
-        if atrapa.sterowanie == "agent":
+        if atrapa.sterowanie == "agent" and atrapa.zamknieta:
             break
         time.sleep(0.02)
     assert atrapa.sterowanie == "agent", "zamknięcie karty oddaje sterowanie agentowi"
