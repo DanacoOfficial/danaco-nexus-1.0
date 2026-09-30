@@ -24,8 +24,50 @@ jobs:
           python-version: '3.12'
       - name: Script tests
         run: python3 scripts/rebrand_strings_test.py
+      - uses: actions/checkout@v5
+        with:
+          repository: nexus-one/nexus-design-system
+          path: nexus-design-system
+      - name: Design tokens match the design system build
+        run: |
+          corepack enable
+          pnpm -C nexus-design-system install --frozen-lockfile
+          pnpm -C nexus-design-system build
+          NEXUS_DESIGN_SYSTEM="$PWD/nexus-design-system" scripts/sync-design-tokens.sh --check
       - name: No TODO or FIXME in production code
         run: '! grep -rnE "TODO|FIXME" --include=*.cc --include=*.h --include=*.gn --include=*.py --exclude=*_test.py --exclude=*_unittest.cc --exclude=*_browsertest.cc .'
+
+  webui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: nexus-one-browser
+      - uses: actions/checkout@v5
+        with:
+          repository: nexus-one/nexus-design-system
+          path: nexus-design-system
+      - uses: actions/checkout@v5
+        with:
+          repository: nexus-one/nexus-copilot
+          path: nexus-copilot
+      - uses: actions/checkout@v5
+        with:
+          repository: nexus-one/nexus-cloud
+          path: nexus-cloud
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: nexus-one-browser/webui/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
+      - run: pnpm -C nexus-one-browser/webui install --frozen-lockfile
+      - run: pnpm -C nexus-one-browser/webui exec playwright-core install --with-deps chromium
+      # Lit pages in Chromium, axe audit, 95% coverage gate.
+      - run: pnpm -C nexus-one-browser/webui lint && pnpm -C nexus-one-browser/webui typecheck
+      - run: pnpm -C nexus-one-browser/webui test
+      - run: pnpm -C nexus-one-browser/webui build
 
   build:
     strategy:

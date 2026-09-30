@@ -1,6 +1,6 @@
-# Endpoints of Nexus services compiled into the browser (ADR-0019). Development
-# and test builds point them at a local stack; --gaia-config and --sync-url
-# still override them at run time.
+# Endpoints of Nexus services compiled into the browser (ADR-0019, ADR-0023).
+# Development and test builds point them at a local stack; --gaia-config and
+# --sync-url still override the identity and Sync endpoints at run time.
 declare_args() {
   # Origin of Nexus Account: OAuth 2.1 endpoints for the browser client and
   # sign-in pages.
@@ -13,4 +13,11 @@ declare_args() {
   # Public OAuth client of the browser registered in Nexus Account
   # (BROWSER_CLIENT_ID).
   nexus_browser_client_id = "nexus-browser"
+
+  # Origin of the web portals (Account, /cloud/, /assistant/).
+  nexus_portal_origin = "https://my.nexus-one.app"
+
+  # APIs called by the WebUI pages of the sidebar.
+  nexus_assistant_api = "https://assistant.nexus-one.app"
+  nexus_cloud_api = "https://cloud.nexus-one.app"
 }

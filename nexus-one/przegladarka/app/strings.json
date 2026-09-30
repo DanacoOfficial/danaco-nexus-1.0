@@ -1,35 +1,60 @@
 {
-  "comment": "User-visible strings of the Nexus overlay. scripts/generate-strings.py writes app/nexus_strings.grd and the translation bundles from this file. The marketing name of the assistant appears only here (ADR-0009).",
+  "comment": "User-visible strings of the Nexus overlay. scripts/generate-strings.py writes app/nexus_strings.grd, the translation bundles, the C++ table of WebUI strings and webui/src/strings.generated.ts from this file. Entries with a \"js\" name are sent to WebUI pages through loadTimeData; $1 marks a placeholder. The marketing name of the assistant appears only here (ADR-0009).",
   "messages": [
-    {
-      "name": "IDS_NEXUS_SIDE_PANEL_ASSISTANT_TITLE",
-      "desc": "Title of the side panel with the AI assistant; the marketing name of the assistant.",
-      "en": "Nexus Copilot",
-      "pl": "Nexus Copilot"
-    },
-    {
-      "name": "IDS_NEXUS_SIDE_PANEL_CLOUD_TITLE",
-      "desc": "Title of the side panel with the user's Nexus Cloud files.",
-      "en": "Nexus Cloud",
-      "pl": "Nexus Cloud"
-    },
-    {
-      "name": "IDS_NEXUS_SIDE_PANEL_COLLECTIONS_TITLE",
-      "desc": "Title of the side panel with collections of saved pages and notes.",
-      "en": "Collections",
-      "pl": "Kolekcje"
-    },
-    {
-      "name": "IDS_NEXUS_SIDE_PANEL_NOTES_TITLE",
-      "desc": "Title of the side panel with the user's notes.",
-      "en": "Notes",
-      "pl": "Notatki"
-    },
-    {
-      "name": "IDS_NEXUS_TOGGLE_SIDEBAR",
-      "desc": "Command and keyboard shortcut that shows or hides the sidebar.",
-      "en": "Show or hide sidebar",
-      "pl": "Pokaż lub ukryj pasek boczny"
-    }
+    { "name": "IDS_NEXUS_SIDE_PANEL_ASSISTANT_TITLE", "desc": "Title of the side panel with the AI assistant; the marketing name of the assistant.", "en": "Nexus Copilot", "pl": "Nexus Copilot", "js": "assistantTitle" },
+    { "name": "IDS_NEXUS_SIDE_PANEL_CLOUD_TITLE", "desc": "Title of the side panel with the user's Nexus Cloud files.", "en": "Nexus Cloud", "pl": "Nexus Cloud", "js": "cloudTitle" },
+    { "name": "IDS_NEXUS_SIDE_PANEL_COLLECTIONS_TITLE", "desc": "Title of the side panel with collections of saved pages and notes.", "en": "Collections", "pl": "Kolekcje", "js": "collectionsTitle" },
+    { "name": "IDS_NEXUS_SIDE_PANEL_NOTES_TITLE", "desc": "Title of the side panel with the user's notes.", "en": "Notes", "pl": "Notatki", "js": "notesTitle" },
+    { "name": "IDS_NEXUS_TOGGLE_SIDEBAR", "desc": "Command and keyboard shortcut that shows or hides the sidebar.", "en": "Show or hide sidebar", "pl": "Pokaż lub ukryj pasek boczny" },
+
+    { "name": "IDS_NEXUS_WEBUI_LOADING", "desc": "Label of a loading indicator.", "en": "Loading", "pl": "Wczytywanie", "js": "loading" },
+    { "name": "IDS_NEXUS_WEBUI_RETRY", "desc": "Button that repeats a failed action.", "en": "Try again", "pl": "Spróbuj ponownie", "js": "retry" },
+    { "name": "IDS_NEXUS_WEBUI_ERROR", "desc": "Heading of an error message.", "en": "Something went wrong", "pl": "Coś poszło nie tak", "js": "errorTitle" },
+    { "name": "IDS_NEXUS_WEBUI_SIGNED_OUT", "desc": "Message shown when the feature needs a signed-in Nexus account.", "en": "Sign in to your Nexus account to use this feature.", "pl": "Zaloguj się do konta Nexus, aby korzystać z tej funkcji.", "js": "signedOut" },
+    { "name": "IDS_NEXUS_WEBUI_SIGN_IN", "desc": "Button that starts signing in to a Nexus account.", "en": "Sign in", "pl": "Zaloguj się", "js": "signIn" },
+    { "name": "IDS_NEXUS_WEBUI_OFFLINE", "desc": "Error when a Nexus service cannot be reached.", "en": "Cannot reach Nexus services. Check your connection.", "pl": "Brak połączenia z usługami Nexus. Sprawdź sieć.", "js": "offline" },
+    { "name": "IDS_NEXUS_WEBUI_DELETE", "desc": "Button that deletes an item.", "en": "Delete", "pl": "Usuń", "js": "delete" },
+    { "name": "IDS_NEXUS_WEBUI_OPEN", "desc": "Button that opens an item in a new tab.", "en": "Open", "pl": "Otwórz", "js": "open" },
+
+    { "name": "IDS_NEXUS_ASSISTANT_INTRO", "desc": "Introduction in the empty assistant panel.", "en": "Ask a question or let Copilot work with the current page. Page content is sent only when you ask.", "pl": "Zadaj pytanie albo poproś Copilota o pracę z bieżącą stroną. Treść strony jest wysyłana tylko na Twoje żądanie.", "js": "assistantIntro" },
+    { "name": "IDS_NEXUS_ASSISTANT_MESSAGE", "desc": "Label of the field for a question to the assistant.", "en": "Message", "pl": "Wiadomość", "js": "assistantMessage" },
+    { "name": "IDS_NEXUS_ASSISTANT_SEND", "desc": "Button that sends a question to the assistant.", "en": "Send", "pl": "Wyślij", "js": "assistantSend" },
+    { "name": "IDS_NEXUS_ASSISTANT_STOP", "desc": "Button that stops the answer being written.", "en": "Stop", "pl": "Zatrzymaj", "js": "assistantStop" },
+    { "name": "IDS_NEXUS_ASSISTANT_SUMMARIZE_PAGE", "desc": "Button that summarises the current page.", "en": "Summarise page", "pl": "Streść stronę", "js": "assistantSummarizePage" },
+    { "name": "IDS_NEXUS_ASSISTANT_EXPLAIN_PAGE", "desc": "Button that explains the current page in plain language.", "en": "Explain page", "pl": "Wyjaśnij stronę", "js": "assistantExplainPage" },
+    { "name": "IDS_NEXUS_ASSISTANT_TRANSLATE_PAGE", "desc": "Button that translates the current page into the user's language.", "en": "Translate page", "pl": "Przetłumacz stronę", "js": "assistantTranslatePage" },
+    { "name": "IDS_NEXUS_ASSISTANT_SAVE_NOTE", "desc": "Button that saves the assistant's answer as a note in a collection.", "en": "Save as note", "pl": "Zapisz jako notatkę", "js": "assistantSaveNote" },
+    { "name": "IDS_NEXUS_ASSISTANT_SAVED", "desc": "Confirmation that the answer was saved as a note.", "en": "Saved to Notes", "pl": "Zapisano w Notatkach", "js": "assistantSaved" },
+    { "name": "IDS_NEXUS_ASSISTANT_LOCAL_MODE", "desc": "Switch that keeps all assistant requests on this device, using a local model.", "en": "Local mode (this device only)", "pl": "Tryb lokalny (tylko to urządzenie)", "js": "assistantLocalMode" },
+    { "name": "IDS_NEXUS_ASSISTANT_LOCAL_UNAVAILABLE", "desc": "Error when local mode is on but no local model runs on the device.", "en": "No local model is running. Start Ollama on this device or turn local mode off.", "pl": "Nie działa żaden model lokalny. Uruchom Ollamę na tym urządzeniu albo wyłącz tryb lokalny.", "js": "assistantLocalUnavailable" },
+    { "name": "IDS_NEXUS_ASSISTANT_YOU", "desc": "Label of the user's messages in the conversation.", "en": "You", "pl": "Ty", "js": "assistantYou" },
+    { "name": "IDS_NEXUS_ASSISTANT_PAGE_REQUEST", "desc": "Shown as the user's message when a page task runs; $1 is the page title.", "en": "$1 (current page)", "pl": "$1 (bieżąca strona)", "js": "assistantPageRequest" },
+    { "name": "IDS_NEXUS_ASSISTANT_STOPPED", "desc": "Shown after the user stopped an answer.", "en": "Stopped.", "pl": "Zatrzymano.", "js": "assistantStopped" },
+    { "name": "IDS_NEXUS_ASSISTANT_QUOTA", "desc": "Error when the monthly assistant allowance is used up.", "en": "You have used this month's allowance. Upgrade your plan or add your own provider key.", "pl": "Wykorzystano limit na ten miesiąc. Zmień plan albo dodaj własny klucz dostawcy.", "js": "assistantQuota" },
+    { "name": "IDS_NEXUS_ASSISTANT_BUSY", "desc": "Error when the assistant is overloaded.", "en": "Copilot is busy right now. Try again in a few seconds.", "pl": "Copilot jest teraz zajęty. Spróbuj za kilka sekund.", "js": "assistantBusy" },
+    { "name": "IDS_NEXUS_ASSISTANT_PROVIDER_ERROR", "desc": "Error when the model provider failed.", "en": "The model could not answer. Try again later.", "pl": "Model nie mógł odpowiedzieć. Spróbuj później.", "js": "assistantProviderError" },
+
+    { "name": "IDS_NEXUS_CLOUD_EMPTY", "desc": "Shown when the Cloud folder has no files.", "en": "No files here yet", "pl": "Brak plików", "js": "cloudEmpty" },
+    { "name": "IDS_NEXUS_CLOUD_UPLOAD", "desc": "Button that uploads files to Nexus Cloud.", "en": "Upload files", "pl": "Prześlij pliki", "js": "cloudUpload" },
+    { "name": "IDS_NEXUS_CLOUD_UPLOADING", "desc": "Progress message while a file uploads; $1 is the file name.", "en": "Uploading $1", "pl": "Przesyłanie: $1", "js": "cloudUploading" },
+    { "name": "IDS_NEXUS_CLOUD_BACK", "desc": "Button that goes to the parent folder.", "en": "Up one folder", "pl": "Folder wyżej", "js": "cloudBack" },
+    { "name": "IDS_NEXUS_CLOUD_OPEN_PORTAL", "desc": "Link that opens the full Nexus Cloud page.", "en": "Open Nexus Cloud", "pl": "Otwórz Nexus Cloud", "js": "cloudOpenPortal" },
+    { "name": "IDS_NEXUS_CLOUD_USAGE", "desc": "Storage use; $1 is the used amount and $2 the plan quota.", "en": "$1 of $2 used", "pl": "Zajęte $1 z $2", "js": "cloudUsage" },
+    { "name": "IDS_NEXUS_CLOUD_QUOTA", "desc": "Error when the file does not fit in the plan's storage.", "en": "Not enough storage in your plan.", "pl": "Za mało miejsca w planie.", "js": "cloudQuota" },
+
+    { "name": "IDS_NEXUS_COLLECTIONS_EMPTY", "desc": "Shown when the user has no collections.", "en": "Create a collection to keep pages and notes together.", "pl": "Utwórz kolekcję, aby trzymać strony i notatki razem.", "js": "collectionsEmpty" },
+    { "name": "IDS_NEXUS_COLLECTIONS_NEW", "desc": "Button that creates a collection.", "en": "New collection", "pl": "Nowa kolekcja", "js": "collectionsNew" },
+    { "name": "IDS_NEXUS_COLLECTIONS_NAME", "desc": "Label of the collection name field.", "en": "Collection name", "pl": "Nazwa kolekcji", "js": "collectionsName" },
+    { "name": "IDS_NEXUS_COLLECTIONS_ADD_PAGE", "desc": "Button that adds the current page to the collection.", "en": "Add current page", "pl": "Dodaj bieżącą stronę", "js": "collectionsAddPage" },
+    { "name": "IDS_NEXUS_WORKSPACES_TITLE", "desc": "Heading of the workspaces section.", "en": "Workspaces", "pl": "Obszary robocze", "js": "workspacesTitle" },
+    { "name": "IDS_NEXUS_WORKSPACES_NAME", "desc": "Label of the workspace name field.", "en": "Workspace name", "pl": "Nazwa obszaru roboczego", "js": "workspacesName" },
+    { "name": "IDS_NEXUS_WORKSPACES_SAVE", "desc": "Button that saves the tabs of this window as a workspace.", "en": "Save this window's tabs", "pl": "Zapisz karty tego okna", "js": "workspacesSave" },
+    { "name": "IDS_NEXUS_WORKSPACES_OPEN", "desc": "Button that opens a workspace in a new window.", "en": "Open", "pl": "Otwórz", "js": "workspacesOpen" },
+    { "name": "IDS_NEXUS_WORKSPACES_EMPTY", "desc": "Shown when the user has no workspaces.", "en": "Save the tabs of this window to reopen them later on any device.", "pl": "Zapisz karty tego okna, aby otworzyć je później na dowolnym urządzeniu.", "js": "workspacesEmpty" },
+    { "name": "IDS_NEXUS_WORKSPACES_TABS", "desc": "Number of tabs in a workspace; $1 is the count.", "en": "$1 tabs", "pl": "Karty: $1", "js": "workspacesTabs" },
+    { "name": "IDS_NEXUS_COLLECTIONS_ITEMS", "desc": "Number of items in a collection; $1 is the count.", "en": "$1 items", "pl": "Elementy: $1", "js": "collectionsItems" },
+    { "name": "IDS_NEXUS_NOTES_EMPTY", "desc": "Shown when the user has no notes.", "en": "No notes yet. Write one or save an answer from Copilot.", "pl": "Brak notatek. Napisz notatkę albo zapisz odpowiedź Copilota.", "js": "notesEmpty" },
+    { "name": "IDS_NEXUS_NOTES_NEW", "desc": "Label of the field for a new note.", "en": "New note", "pl": "Nowa notatka", "js": "notesNew" },
+    { "name": "IDS_NEXUS_NOTES_SAVE", "desc": "Button that saves a note.", "en": "Save note", "pl": "Zapisz notatkę", "js": "notesSave" }
   ]
 }

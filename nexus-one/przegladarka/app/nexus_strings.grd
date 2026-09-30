@@ -126,6 +126,144 @@
       <message name="IDS_NEXUS_TOGGLE_SIDEBAR" desc="Command and keyboard shortcut that shows or hides the sidebar.">
         Show or hide sidebar
       </message>
+      <message name="IDS_NEXUS_WEBUI_LOADING" desc="Label of a loading indicator.">
+        Loading
+      </message>
+      <message name="IDS_NEXUS_WEBUI_RETRY" desc="Button that repeats a failed action.">
+        Try again
+      </message>
+      <message name="IDS_NEXUS_WEBUI_ERROR" desc="Heading of an error message.">
+        Something went wrong
+      </message>
+      <message name="IDS_NEXUS_WEBUI_SIGNED_OUT" desc="Message shown when the feature needs a signed-in Nexus account.">
+        Sign in to your Nexus account to use this feature.
+      </message>
+      <message name="IDS_NEXUS_WEBUI_SIGN_IN" desc="Button that starts signing in to a Nexus account.">
+        Sign in
+      </message>
+      <message name="IDS_NEXUS_WEBUI_OFFLINE" desc="Error when a Nexus service cannot be reached.">
+        Cannot reach Nexus services. Check your connection.
+      </message>
+      <message name="IDS_NEXUS_WEBUI_DELETE" desc="Button that deletes an item.">
+        Delete
+      </message>
+      <message name="IDS_NEXUS_WEBUI_OPEN" desc="Button that opens an item in a new tab.">
+        Open
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_INTRO" desc="Introduction in the empty assistant panel.">
+        Ask a question or let Copilot work with the current page. Page content is sent only when you ask.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_MESSAGE" desc="Label of the field for a question to the assistant.">
+        Message
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SEND" desc="Button that sends a question to the assistant.">
+        Send
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_STOP" desc="Button that stops the answer being written.">
+        Stop
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SUMMARIZE_PAGE" desc="Button that summarises the current page.">
+        Summarise page
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_EXPLAIN_PAGE" desc="Button that explains the current page in plain language.">
+        Explain page
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_TRANSLATE_PAGE" desc="Button that translates the current page into the user&#x27;s language.">
+        Translate page
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SAVE_NOTE" desc="Button that saves the assistant&#x27;s answer as a note in a collection.">
+        Save as note
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_SAVED" desc="Confirmation that the answer was saved as a note.">
+        Saved to Notes
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_LOCAL_MODE" desc="Switch that keeps all assistant requests on this device, using a local model.">
+        Local mode (this device only)
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_LOCAL_UNAVAILABLE" desc="Error when local mode is on but no local model runs on the device.">
+        No local model is running. Start Ollama on this device or turn local mode off.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_YOU" desc="Label of the user&#x27;s messages in the conversation.">
+        You
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_PAGE_REQUEST" desc="Shown as the user&#x27;s message when a page task runs; $1 is the page title.">
+        <ph name="VALUE_1">$1<ex>example</ex></ph> (current page)
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_STOPPED" desc="Shown after the user stopped an answer.">
+        Stopped.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_QUOTA" desc="Error when the monthly assistant allowance is used up.">
+        You have used this month's allowance. Upgrade your plan or add your own provider key.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_BUSY" desc="Error when the assistant is overloaded.">
+        Copilot is busy right now. Try again in a few seconds.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_PROVIDER_ERROR" desc="Error when the model provider failed.">
+        The model could not answer. Try again later.
+      </message>
+      <message name="IDS_NEXUS_CLOUD_EMPTY" desc="Shown when the Cloud folder has no files.">
+        No files here yet
+      </message>
+      <message name="IDS_NEXUS_CLOUD_UPLOAD" desc="Button that uploads files to Nexus Cloud.">
+        Upload files
+      </message>
+      <message name="IDS_NEXUS_CLOUD_UPLOADING" desc="Progress message while a file uploads; $1 is the file name.">
+        Uploading <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_CLOUD_BACK" desc="Button that goes to the parent folder.">
+        Up one folder
+      </message>
+      <message name="IDS_NEXUS_CLOUD_OPEN_PORTAL" desc="Link that opens the full Nexus Cloud page.">
+        Open Nexus Cloud
+      </message>
+      <message name="IDS_NEXUS_CLOUD_USAGE" desc="Storage use; $1 is the used amount and $2 the plan quota.">
+        <ph name="VALUE_1">$1<ex>example</ex></ph> of <ph name="VALUE_2">$2<ex>example</ex></ph> used
+      </message>
+      <message name="IDS_NEXUS_CLOUD_QUOTA" desc="Error when the file does not fit in the plan&#x27;s storage.">
+        Not enough storage in your plan.
+      </message>
+      <message name="IDS_NEXUS_COLLECTIONS_EMPTY" desc="Shown when the user has no collections.">
+        Create a collection to keep pages and notes together.
+      </message>
+      <message name="IDS_NEXUS_COLLECTIONS_NEW" desc="Button that creates a collection.">
+        New collection
+      </message>
+      <message name="IDS_NEXUS_COLLECTIONS_NAME" desc="Label of the collection name field.">
+        Collection name
+      </message>
+      <message name="IDS_NEXUS_COLLECTIONS_ADD_PAGE" desc="Button that adds the current page to the collection.">
+        Add current page
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_TITLE" desc="Heading of the workspaces section.">
+        Workspaces
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_NAME" desc="Label of the workspace name field.">
+        Workspace name
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_SAVE" desc="Button that saves the tabs of this window as a workspace.">
+        Save this window's tabs
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_OPEN" desc="Button that opens a workspace in a new window.">
+        Open
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_EMPTY" desc="Shown when the user has no workspaces.">
+        Save the tabs of this window to reopen them later on any device.
+      </message>
+      <message name="IDS_NEXUS_WORKSPACES_TABS" desc="Number of tabs in a workspace; $1 is the count.">
+        <ph name="VALUE_1">$1<ex>example</ex></ph> tabs
+      </message>
+      <message name="IDS_NEXUS_COLLECTIONS_ITEMS" desc="Number of items in a collection; $1 is the count.">
+        <ph name="VALUE_1">$1<ex>example</ex></ph> items
+      </message>
+      <message name="IDS_NEXUS_NOTES_EMPTY" desc="Shown when the user has no notes.">
+        No notes yet. Write one or save an answer from Copilot.
+      </message>
+      <message name="IDS_NEXUS_NOTES_NEW" desc="Label of the field for a new note.">
+        New note
+      </message>
+      <message name="IDS_NEXUS_NOTES_SAVE" desc="Button that saves a note.">
+        Save note
+      </message>
     </messages>
   </release>
 </grit>

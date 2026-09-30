@@ -1,0 +1,53 @@
+import { englishStrings, type StringKey } from './strings.generated.js';
+
+export type { StringKey };
+export type Strings = Record<StringKey, string>;
+
+let current: Strings = { ...englishStrings };
+
+interface LoadTimeData {
+  valueExists(key: string): boolean;
+  getString(key: string): string;
+}
+
+/**
+ * Loads the strings of the user's language from the page's data source (GRIT → loadTimeData,
+ * ADR-0026). Outside the browser the English strings stay in place.
+ */
+export async function loadBrowserStrings(
+  importModule: (url: string) => Promise<unknown> = (url) => import(/* @vite-ignore */ url),
+): Promise<void> {
+  const { loadTimeData } = (await importModule('chrome://resources/js/load_time_data.js')) as {
+    loadTimeData: LoadTimeData;
+  };
+  await importModule('./strings.m.js');
+  const loaded = { ...englishStrings } as Strings;
+  for (const key of Object.keys(englishStrings) as StringKey[]) {
+    if (loadTimeData.valueExists(key)) loaded[key] = loadTimeData.getString(key);
+  }
+  current = loaded;
+  document.documentElement.lang = navigator.language;
+}
+
+export function setStrings(strings: Partial<Strings>): void {
+  current = { ...englishStrings, ...strings };
+}
+
+/** Localised string with $1…$9 replaced by the given values. */
+export function t(key: StringKey, ...values: (string | number)[]): string {
+  return current[key].replace(/\$([1-9])/g, (match, index: string) => {
+    const value = values[Number(index) - 1];
+    return value === undefined ? match : String(value);
+  });
+}
+
+export function formatBytes(value: number, locale = navigator.language): string {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let size = value;
+  let unit = 0;
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024;
+    unit += 1;
+  }
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(size)} ${units[unit]}`;
+}

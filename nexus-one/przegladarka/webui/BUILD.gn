@@ -1,0 +1,16 @@
+import("//tools/grit/grit_rule.gni")
+
+# Resources of the Nexus WebUI pages. webui/dist is produced by `pnpm build`
+# (Vite, ADR-0026) before ninja runs; scripts/build.sh does both. The .grd is
+# written by the build and lists every built file.
+grit("resources") {
+  source = "dist/nexus_webui_resources.grd"
+  enable_input_discovery_for_gn_analyze = false
+  outputs = [
+    "grit/nexus_webui_resources.h",
+    "grit/nexus_webui_resources_map.cc",
+    "grit/nexus_webui_resources_map.h",
+    "nexus_webui_resources.pak",
+  ]
+  output_dir = "$root_gen_dir/nexus/webui"
+}

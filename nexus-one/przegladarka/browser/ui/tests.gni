@@ -1,0 +1,9 @@
+# Nexus sources of //chrome/test:browser_tests and :interactive_ui_tests
+# (patches/010-build-hooks.patch); run with --gtest_filter='Nexus*'.
+nexus_browser_tests_sources = [ "//nexus/browser/ui/nexus_browsertest.cc" ]
+nexus_interactive_ui_tests_sources =
+    [ "//nexus/browser/ui/nexus_interactive_uitest.cc" ]
+nexus_browser_tests_deps = [
+  "//nexus/browser",
+  "//nexus/services",
+]

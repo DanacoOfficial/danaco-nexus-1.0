@@ -29,7 +29,9 @@ export function unexpectedHosts(netLog) {
       if (match) hosts.add(match[1]);
     }
   }
-  return [...hosts].filter((host) => GOOGLE.test(host) && !ALLOWED.some((re) => re.test(host))).sort();
+  return [...hosts]
+    .filter((host) => GOOGLE.test(host) && !ALLOWED.some((re) => re.test(host)))
+    .sort();
 }
 
 async function main(executablePath) {
@@ -50,16 +52,25 @@ async function main(executablePath) {
     await page.goto('chrome://version');
     const version = await page.locator('body').innerText();
     report(/Nexus One/.test(version), 'the version page names Nexus One');
-    report(/Chromium\s+\d+\.\d+/.test(version) || /\d+\.\d+\.\d+\.\d+/.test(version), 'the version page shows the Chromium version');
+    report(
+      /Chromium\s+\d+\.\d+/.test(version) || /\d+\.\d+\.\d+\.\d+/.test(version),
+      'the version page shows the Chromium version',
+    );
     const userAgent = await page.evaluate(() => navigator.userAgent);
-    report(/Chrome\//.test(userAgent) && !/nexus/i.test(userAgent), `user agent is Chromium-compatible: ${userAgent}`);
+    report(
+      /Chrome\//.test(userAgent) && !/nexus/i.test(userAgent),
+      `user agent is Chromium-compatible: ${userAgent}`,
+    );
     // Idle period for background services started after the first window.
     await page.waitForTimeout(20_000);
   } finally {
     await context.close();
   }
   const unexpected = unexpectedHosts(readFileSync(netLog, 'utf8'));
-  report(unexpected.length === 0, `idle start contacts no Google host outside the allow-list${unexpected.length ? `: ${unexpected.join(', ')}` : ''}`);
+  report(
+    unexpected.length === 0,
+    `idle start contacts no Google host outside the allow-list${unexpected.length ? `: ${unexpected.join(', ')}` : ''}`,
+  );
   rmSync(work, { recursive: true, force: true });
   return failed ? 1 : 0;
 }

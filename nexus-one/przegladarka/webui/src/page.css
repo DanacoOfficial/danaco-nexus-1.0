@@ -1,0 +1,133 @@
+@import '@nexus/tokens/css';
+@import '@nexus/styles/nexus.css';
+
+/* Side panels are narrow: one column, compact spacing, native scrolling. */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--nx-color-bg-canvas);
+  color: var(--nx-color-fg-default);
+  font-family: var(--nx-font-family-sans, system-ui, sans-serif);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.panel__intro,
+.panel__muted {
+  margin: 0;
+  color: var(--nx-color-fg-muted);
+}
+
+.panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.conversation,
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.turn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.turn--user .turn__text {
+  align-self: flex-end;
+  padding: 8px 12px;
+  border-radius: var(--nx-radius-lg, 12px);
+  background: var(--nx-color-accent-subtle);
+  color: var(--nx-color-accent-on-subtle);
+  white-space: pre-wrap;
+}
+
+.turn__author,
+.turn__meta {
+  font-size: 0.75rem;
+  color: var(--nx-color-fg-muted);
+}
+
+.turn__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.markdown :is(ul, ol) {
+  padding-inline-start: 1.25rem;
+}
+
+.markdown pre {
+  overflow-x: auto;
+  padding: 8px;
+  border-radius: var(--nx-radius-md, 8px);
+  background: var(--nx-color-bg-surface-sunken);
+}
+
+.markdown a {
+  color: var(--nx-color-accent-default);
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.item__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item__meta {
+  font-size: 0.75rem;
+  color: var(--nx-color-fg-muted);
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nx-color-accent-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--nx-color-border-focus);
+  outline-offset: 2px;
+}
