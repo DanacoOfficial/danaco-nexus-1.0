@@ -12,7 +12,8 @@ self.addEventListener('push', (event) => {
     );
     return;
   }
-  const types = change && change.changed ? Object.values(change.changed).flatMap((states) => Object.keys(states)) : [];
+  const types =
+    change && change.changed ? Object.values(change.changed).flatMap((states) => Object.keys(states)) : [];
   const calendar = types.includes('CalendarEvent');
   event.waitUntil(
     self.clients.matchAll({ type: 'window' }).then((clients) => {

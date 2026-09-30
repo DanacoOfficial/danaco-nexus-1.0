@@ -23,7 +23,10 @@ function https(name: string, value: string): string {
 export function mobileConfig(environment: Record<string, string | undefined>): MobileConfig {
   const host = environment.EXPO_PUBLIC_NEXUS_URL ?? DEFAULT_HOST;
   return {
-    issuer: https('EXPO_PUBLIC_NEXUS_ISSUER', environment.EXPO_PUBLIC_NEXUS_ISSUER ?? 'https://konto.nexus.danaco-core.pl'),
+    issuer: https(
+      'EXPO_PUBLIC_NEXUS_ISSUER',
+      environment.EXPO_PUBLIC_NEXUS_ISSUER ?? 'https://konto.nexus.danaco-core.pl',
+    ),
     sessionUrl: https('EXPO_PUBLIC_NEXUS_URL', `${host.replace(/\/$/, '')}/.well-known/jmap`),
     // Resource indicator of the mail server in Nexus Accounts (RFC 8707), the same for every deployment.
     resource: 'urn:nexus:mail',

@@ -20,7 +20,9 @@ export interface Note {
 /** Name of the folder holding notes (the one Apple Notes and Thunderbird use over IMAP). */
 export const NOTES_MAILBOX = 'Notes';
 
-function toNote(email: Pick<Email, 'id' | 'subject' | 'receivedAt' | 'textBody' | 'bodyValues' | 'preview'>): Note {
+function toNote(
+  email: Pick<Email, 'id' | 'subject' | 'receivedAt' | 'textBody' | 'bodyValues' | 'preview'>,
+): Note {
   const part = email.textBody[0]?.partId;
   return {
     id: email.id,

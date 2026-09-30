@@ -8,10 +8,10 @@ JMAP z tokenem Bearer (`@nexus-mail/jmap-client`). Katalogi natywne (`android/`,
 
 ## Konfiguracja
 
-| Zmienna | Domyślnie |
-|---|---|
-| `EXPO_PUBLIC_NEXUS_URL` | `https://mail.nexus.danaco-core.pl` (sesja JMAP: `/.well-known/jmap`) |
-| `EXPO_PUBLIC_NEXUS_ISSUER` | `https://konto.nexus.danaco-core.pl` |
+| Zmienna                    | Domyślnie                                                             |
+| -------------------------- | --------------------------------------------------------------------- |
+| `EXPO_PUBLIC_NEXUS_URL`    | `https://mail.nexus.danaco-core.pl` (sesja JMAP: `/.well-known/jmap`) |
+| `EXPO_PUBLIC_NEXUS_ISSUER` | `https://konto.nexus.danaco-core.pl`                                  |
 
 Token poczty jest wydawany dla wskaźnika zasobu `urn:nexus:mail` (RFC 8707), jak w webmailu.
 

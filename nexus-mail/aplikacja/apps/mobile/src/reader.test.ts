@@ -16,7 +16,10 @@ const email = {
 
 function api(list: unknown[]) {
   const updateEmails = vi.fn().mockResolvedValue({});
-  return { api: { emails: vi.fn().mockResolvedValue({ list }), updateEmails } as unknown as MailApi, updateEmails };
+  return {
+    api: { emails: vi.fn().mockResolvedValue({ list }), updateEmails } as unknown as MailApi,
+    updateEmails,
+  };
 }
 
 describe('plainText', () => {
@@ -25,7 +28,13 @@ describe('plainText', () => {
   });
 
   it('falls back to the preview when the message has no text part', () => {
-    expect(plainText({ textBody: [{ partId: null }, { partId: '9' }], bodyValues: {}, preview: 'Podgląd' } as never)).toBe('Podgląd');
+    expect(
+      plainText({
+        textBody: [{ partId: null }, { partId: '9' }],
+        bodyValues: {},
+        preview: 'Podgląd',
+      } as never),
+    ).toBe('Podgląd');
   });
 });
 
@@ -44,7 +53,9 @@ describe('openMessage', () => {
   });
 
   it('leaves a read message alone and tolerates missing headers', async () => {
-    const { api: mail, updateEmails } = api([{ ...email, keywords: { $seen: true }, from: null, to: null, subject: null }]);
+    const { api: mail, updateEmails } = api([
+      { ...email, keywords: { $seen: true }, from: null, to: null, subject: null },
+    ]);
     expect(await openMessage(mail, 'e1')).toMatchObject({ from: '', to: '', subject: '' });
     expect(updateEmails).not.toHaveBeenCalled();
   });

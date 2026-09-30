@@ -123,7 +123,9 @@ export default function App() {
     openMessage(mail, id)
       .then((message) => {
         setOpened(message);
-        setRows((current) => current?.map((row) => (row.id === id ? { ...row, unread: false } : row)) ?? null);
+        setRows(
+          (current) => current?.map((row) => (row.id === id ? { ...row, unread: false } : row)) ?? null,
+        );
       })
       .catch((error: unknown) => {
         setFailure(error instanceof Error ? error.message : String(error));
@@ -160,7 +162,12 @@ export default function App() {
         <Text style={[styles.title, { color: colors.text }]}>Odebrane</Text>
         {signedIn ? (
           <View style={styles.actions}>
-            <Pressable accessibilityRole="button" onPress={() => { setDraft({ to: '', subject: '', text: '' }); }}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setDraft({ to: '', subject: '', text: '' });
+              }}
+            >
               <Text style={{ color: colors.accent }}>Napisz</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={signOut}>
@@ -190,7 +197,9 @@ export default function App() {
             placeholder="Do"
             placeholderTextColor={colors.muted}
             value={draft.to}
-            onChangeText={(to) => { setDraft({ ...draft, to }); }}
+            onChangeText={(to) => {
+              setDraft({ ...draft, to });
+            }}
             style={[styles.input, { color: colors.text, borderColor: colors.border }]}
           />
           <TextInput
@@ -198,7 +207,9 @@ export default function App() {
             placeholder="Temat"
             placeholderTextColor={colors.muted}
             value={draft.subject}
-            onChangeText={(subject) => { setDraft({ ...draft, subject }); }}
+            onChangeText={(subject) => {
+              setDraft({ ...draft, subject });
+            }}
             style={[styles.input, { color: colors.text, borderColor: colors.border }]}
           />
           <TextInput
@@ -207,7 +218,9 @@ export default function App() {
             placeholder="Treść"
             placeholderTextColor={colors.muted}
             value={draft.text}
-            onChangeText={(text) => { setDraft({ ...draft, text }); }}
+            onChangeText={(text) => {
+              setDraft({ ...draft, text });
+            }}
             style={[styles.input, styles.message, { color: colors.text, borderColor: colors.border }]}
           />
           <View style={styles.actions}>
@@ -217,16 +230,29 @@ export default function App() {
               onPress={submit}
               style={[styles.button, { backgroundColor: colors.accent }]}
             >
-              <Text style={[styles.buttonText, { color: colors.onAccent }]}>{sending ? 'Wysyłanie…' : 'Wyślij'}</Text>
+              <Text style={[styles.buttonText, { color: colors.onAccent }]}>
+                {sending ? 'Wysyłanie…' : 'Wyślij'}
+              </Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => { setDraft(null); }} style={styles.button}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setDraft(null);
+              }}
+              style={styles.button}
+            >
               <Text style={{ color: colors.accent }}>Anuluj</Text>
             </Pressable>
           </View>
         </ScrollView>
       ) : opened ? (
         <ScrollView contentContainerStyle={styles.reader}>
-          <Pressable accessibilityRole="button" onPress={() => { setOpened(null); }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setOpened(null);
+            }}
+          >
             <Text style={{ color: colors.accent }}>‹ Odebrane</Text>
           </Pressable>
           <Text style={[styles.subject, { color: colors.text }]}>{opened.subject}</Text>
@@ -247,10 +273,15 @@ export default function App() {
           renderItem={({ item }) => (
             <Pressable
               accessibilityRole="button"
-              onPress={() => { open(item.id); }}
+              onPress={() => {
+                open(item.id);
+              }}
               style={[styles.row, { borderColor: colors.border }]}
             >
-              <Text numberOfLines={1} style={[styles.from, { color: colors.text, fontWeight: item.unread ? '700' : '400' }]}>
+              <Text
+                numberOfLines={1}
+                style={[styles.from, { color: colors.text, fontWeight: item.unread ? '700' : '400' }]}
+              >
                 {item.from}
               </Text>
               <Text numberOfLines={1} style={{ color: colors.text }}>
@@ -273,10 +304,15 @@ const SEND_FAILURES: Record<Extract<SendResult, { sent: false }>['reason'], stri
   'no-mailbox': 'Brak folderów Szkice i Wysłane.',
 };
 
-
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingTop: 48 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 8 },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingBottom: 8,
+  },
   title: { fontSize: 24, fontWeight: '700' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   button: { paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8 },
@@ -287,7 +323,13 @@ const styles = StyleSheet.create({
   from: { fontSize: 15 },
   reader: { padding: 16, gap: 6 },
   actions: { flexDirection: 'row', gap: 16, alignItems: 'center' },
-  input: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15 },
+  input: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 15,
+  },
   message: { minHeight: 180, textAlignVertical: 'top' },
   subject: { fontSize: 20, fontWeight: '700', marginTop: 8 },
   body: { fontSize: 15, lineHeight: 22, marginTop: 12 },

@@ -19,7 +19,9 @@ function api(methods: Record<string, (args: Record<string, unknown>) => Record<s
   const calls: [string, Record<string, unknown>][] = [];
   const fetchImpl = (input: RequestInfo | URL, init: RequestInit = {}) => {
     if (String(input).endsWith('/.well-known/jmap')) return Promise.resolve(Response.json(SESSION));
-    const body = JSON.parse(init.body as string) as { methodCalls: [string, Record<string, unknown>, string][] };
+    const body = JSON.parse(init.body as string) as {
+      methodCalls: [string, Record<string, unknown>, string][];
+    };
     return Promise.resolve(
       Response.json({
         sessionState: 's1',
@@ -30,7 +32,10 @@ function api(methods: Record<string, (args: Record<string, unknown>) => Record<s
       }),
     );
   };
-  const client = new JmapClient({ sessionUrl: 'https://mail.example.com/.well-known/jmap', fetch: fetchImpl as typeof fetch });
+  const client = new JmapClient({
+    sessionUrl: 'https://mail.example.com/.well-known/jmap',
+    fetch: fetchImpl as typeof fetch,
+  });
   return { open: () => NotesApi.open(client), calls };
 }
 
@@ -46,7 +51,12 @@ const stored = {
 describe('NotesApi', () => {
   it('uses the existing notes folder, lists, saves, edits and removes notes', async () => {
     const server = api({
-      'Mailbox/get': () => ({ list: [{ id: 'x', name: 'Notes', parentId: 'p' }, { id: 'm9', name: 'Notes', parentId: null }] }),
+      'Mailbox/get': () => ({
+        list: [
+          { id: 'x', name: 'Notes', parentId: 'p' },
+          { id: 'm9', name: 'Notes', parentId: null },
+        ],
+      }),
       'Email/query': () => ({ ids: ['n1', 'n2'] }),
       'Email/get': () => ({
         list: [stored, { ...stored, id: 'n2', subject: null, textBody: [], bodyValues: {} }],
@@ -71,8 +81,12 @@ describe('NotesApi', () => {
     let refuse = false;
     const server = api({
       'Mailbox/get': () => ({ list: [] }),
-      'Mailbox/set': () => (refuse ? { notCreated: { notes: { type: 'forbidden' } } } : { created: { notes: { id: 'm1' } } }),
-      'Email/set': () => ({ notCreated: { note: { type: 'overQuota' } }, notDestroyed: { n1: { type: 'notFound' } } }),
+      'Mailbox/set': () =>
+        refuse ? { notCreated: { notes: { type: 'forbidden' } } } : { created: { notes: { id: 'm1' } } },
+      'Email/set': () => ({
+        notCreated: { note: { type: 'overQuota' } },
+        notDestroyed: { n1: { type: 'notFound' } },
+      }),
     });
     const notes = await server.open();
     expect(await notes.mailbox()).toBe('m1');
@@ -80,14 +94,21 @@ describe('NotesApi', () => {
     await expect(notes.remove('n1')).rejects.toThrow('notFound');
     refuse = true;
     await expect((await server.open()).mailbox()).rejects.toThrow('forbidden');
-    const bare = api({ 'Mailbox/get': () => ({ list: [] }), 'Mailbox/set': () => ({}), 'Email/set': () => ({ notDestroyed: { n1: { type: 'x', description: 'opis' } } }) });
+    const bare = api({
+      'Mailbox/get': () => ({ list: [] }),
+      'Mailbox/set': () => ({}),
+      'Email/set': () => ({ notDestroyed: { n1: { type: 'x', description: 'opis' } } }),
+    });
     const empty = await bare.open();
     await expect(empty.mailbox()).rejects.toThrow('notes folder not created');
     await expect(empty.remove('n1')).rejects.toThrow('opis');
   });
 
   it('reports a note that was not saved without a reason', async () => {
-    const server = api({ 'Mailbox/get': () => ({ list: [{ id: 'm1', name: 'Notes', parentId: null }] }), 'Email/set': () => ({}) });
+    const server = api({
+      'Mailbox/get': () => ({ list: [{ id: 'm1', name: 'Notes', parentId: null }] }),
+      'Email/set': () => ({}),
+    });
     await expect((await server.open()).save('a', 'b')).rejects.toThrow('note not saved');
   });
 });

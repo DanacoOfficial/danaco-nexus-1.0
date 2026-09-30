@@ -11,12 +11,16 @@ export interface OpenedMessage {
 }
 
 function addresses(list: Email['from']): string {
-  return (list ?? []).map((entry) => (entry.name ? `${entry.name} <${entry.email}>` : entry.email)).join(', ');
+  return (list ?? [])
+    .map((entry) => (entry.name ? `${entry.name} <${entry.email}>` : entry.email))
+    .join(', ');
 }
 
 /** The text parts of the message, falling back to the preview when it has only HTML. */
 export function plainText(email: Pick<Email, 'textBody' | 'bodyValues' | 'preview'>): string {
-  const parts = email.textBody.map((part) => (part.partId ? email.bodyValues[part.partId]?.value : undefined));
+  const parts = email.textBody.map((part) =>
+    part.partId ? email.bodyValues[part.partId]?.value : undefined,
+  );
   const text = parts.filter((value): value is string => value !== undefined).join('\n');
   return text || email.preview;
 }

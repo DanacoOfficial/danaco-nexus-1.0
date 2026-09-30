@@ -623,15 +623,40 @@ describe('shared accounts', () => {
     const session = {
       ...SESSION,
       accounts: {
-        z1: { name: 'zofia@example.com', isPersonal: false, isReadOnly: false, accountCapabilities: { [CAPABILITIES.mail]: {} } },
-        a1: { name: 'jan@example.com', isPersonal: true, isReadOnly: false, accountCapabilities: { [CAPABILITIES.mail]: {} } },
-        b1: { name: 'biuro@example.com', isPersonal: false, isReadOnly: false, accountCapabilities: { [CAPABILITIES.mail]: {} } },
-        c1: { name: 'kalendarz@example.com', isPersonal: false, isReadOnly: true, accountCapabilities: { [CAPABILITIES.calendars]: {} } },
+        z1: {
+          name: 'zofia@example.com',
+          isPersonal: false,
+          isReadOnly: false,
+          accountCapabilities: { [CAPABILITIES.mail]: {} },
+        },
+        a1: {
+          name: 'jan@example.com',
+          isPersonal: true,
+          isReadOnly: false,
+          accountCapabilities: { [CAPABILITIES.mail]: {} },
+        },
+        b1: {
+          name: 'biuro@example.com',
+          isPersonal: false,
+          isReadOnly: false,
+          accountCapabilities: { [CAPABILITIES.mail]: {} },
+        },
+        c1: {
+          name: 'kalendarz@example.com',
+          isPersonal: false,
+          isReadOnly: true,
+          accountCapabilities: { [CAPABILITIES.calendars]: {} },
+        },
       },
     };
     const fetchImpl = (() => Promise.resolve(Response.json(session))) as typeof fetch;
-    const jmap = new JmapClient({ sessionUrl: 'https://mail.example.com/.well-known/jmap', fetch: fetchImpl });
+    const jmap = new JmapClient({
+      sessionUrl: 'https://mail.example.com/.well-known/jmap',
+      fetch: fetchImpl,
+    });
     expect((await jmap.accounts()).map((account) => account.id)).toEqual(['a1', 'b1', 'z1']);
-    expect(await jmap.accounts(CAPABILITIES.calendars)).toEqual([{ id: 'c1', name: 'kalendarz@example.com', personal: false }]);
+    expect(await jmap.accounts(CAPABILITIES.calendars)).toEqual([
+      { id: 'c1', name: 'kalendarz@example.com', personal: false },
+    ]);
   });
 });

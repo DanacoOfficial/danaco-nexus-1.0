@@ -23,24 +23,37 @@ const IDENTITY = { id: 'i1', name: 'Jan', email: 'jan@example.com' };
 
 describe('recipients', () => {
   it('splits the list and drops invalid entries', () => {
-    expect(recipients(' anna@example.com; bad, ben@example.org ,')).toEqual(['anna@example.com', 'ben@example.org']);
+    expect(recipients(' anna@example.com; bad, ben@example.org ,')).toEqual([
+      'anna@example.com',
+      'ben@example.org',
+    ]);
   });
 });
 
 describe('send', () => {
   it('saves a draft and submits it, moving it to Sent', async () => {
     const { mail, saveDraft, submit } = api([IDENTITY]);
-    expect(await send(mail, { to: 'anna@example.com', subject: 'Cześć', text: 'Treść' })).toEqual({ sent: true });
+    expect(await send(mail, { to: 'anna@example.com', subject: 'Cześć', text: 'Treść' })).toEqual({
+      sent: true,
+    });
     expect(saveDraft).toHaveBeenCalledWith(
       { identity: IDENTITY, to: [{ email: 'anna@example.com' }], subject: 'Cześć', textBody: 'Treść' },
       'd',
     );
-    expect(submit).toHaveBeenCalledWith({ emailId: 'e1', identityId: 'i1', draftsMailboxId: 'd', sentMailboxId: 's' });
+    expect(submit).toHaveBeenCalledWith({
+      emailId: 'e1',
+      identityId: 'i1',
+      draftsMailboxId: 'd',
+      sentMailboxId: 's',
+    });
   });
 
   it('refuses without a valid recipient', async () => {
     const { mail, saveDraft } = api([IDENTITY]);
-    expect(await send(mail, { to: 'nobody', subject: '', text: '' })).toEqual({ sent: false, reason: 'no-recipient' });
+    expect(await send(mail, { to: 'nobody', subject: '', text: '' })).toEqual({
+      sent: false,
+      reason: 'no-recipient',
+    });
     expect(saveDraft).not.toHaveBeenCalled();
   });
 
@@ -49,7 +62,13 @@ describe('send', () => {
       sent: false,
       reason: 'no-identity',
     });
-    expect(await send(api([IDENTITY], [{ id: 'd', role: 'drafts' }]).mail, { to: 'a@example.com', subject: '', text: '' })).toEqual({
+    expect(
+      await send(api([IDENTITY], [{ id: 'd', role: 'drafts' }]).mail, {
+        to: 'a@example.com',
+        subject: '',
+        text: '',
+      }),
+    ).toEqual({
       sent: false,
       reason: 'no-mailbox',
     });

@@ -34,7 +34,10 @@ function api(methods: Record<string, (args: Record<string, unknown>) => Record<s
       }),
     );
   };
-  const client = new JmapClient({ sessionUrl: 'https://mail.example.com/.well-known/jmap', fetch: fetchImpl as typeof fetch });
+  const client = new JmapClient({
+    sessionUrl: 'https://mail.example.com/.well-known/jmap',
+    fetch: fetchImpl as typeof fetch,
+  });
   return { open: () => ContactsApi.open(client), calls };
 }
 
