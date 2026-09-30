@@ -24,8 +24,10 @@ import { HeroMock } from "./HeroMock";
 const NAGRANIE = "/ruch/start/uruchomienie-komputer-ciemny";
 
 export function ScenaHero() {
-  // Strona z prerenderu rysuje nagranie (tak widzi ją większość gości); makietę zamiast niego
-  // ustawia efekt dla osoby z ograniczonym ruchem. W samej przeglądarce start od makiety jak dotąd.
+  // Strona z prerenderu rysuje nagranie z plakatem (tak widzi ją większość gości); makietę zamiast
+  // niego ustawia efekt dla osoby z ograniczonym ruchem. W samej przeglądarce start od makiety jak dotąd.
+  // Pierwszy rysunek z prerenderu nie pobiera nagrania (bez `autoplay`, `preload="none"`): plik
+  // konkurowałby z arkuszem i skryptami o łącze; odtwarza je `useOdtwarzajWWidoku`, gdy scena jest w kadrze.
   const zPrerenderu = useRenderZPrerenderu();
   const [bezRuchu, setBezRuchu] = useState(!zPrerenderu);
   const [awaria, setAwaria] = useState(false);
@@ -48,8 +50,8 @@ export function ScenaHero() {
       muted
       loop
       playsInline
-      autoPlay={!wstrzymane}
-      preload="metadata"
+      autoPlay={!wstrzymane && !zPrerenderu}
+      preload={zPrerenderu ? "none" : "metadata"}
       poster={`${NAGRANIE}.png`}
       aria-hidden="true"
       onError={() => setAwaria(true)}

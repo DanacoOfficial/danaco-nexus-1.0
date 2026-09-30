@@ -61,7 +61,8 @@ export function nazwyNarzedzi(opis: string): string {
 }
 import { adresZakupu } from "../rejestracja";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
-import { PASMO, tlo, useWejscieDoAplikacji } from "./uzyj";
+import { PASMO, useTlo, useWejscieDoAplikacji } from "./uzyj";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { kaskada, TloNaZywo, useOgraniczonyRuch, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { DrogaDanych } from "./DrogaDanych";
@@ -119,8 +120,9 @@ export function Naglowek({
 /** „Jedno zdanie. Cztery kroki.” — droga od wyblakłej odbitki do kartki do druku. */
 export function SekcjaKroki() {
   const [element, widoczne] = useWidocznosc<HTMLOListElement>();
+  const tloSekcji = useTlo("cieply-swit", 0.7);
   return (
-    <Sekcja id="jak-dziala" className="landing-tlo" style={tlo("cieply-swit", 0.7)}>
+    <Sekcja id="jak-dziala" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Jak to działa"
         tytul="Jedno zdanie. Cztery kroki."
@@ -305,6 +307,9 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
   const zajawka = useRef<HTMLVideoElement>(null);
   // Zajawka w pętli to ruch dłuższy niż pięć sekund — przy ograniczonym ruchu stoi na plakacie.
   const bezRuchu = useOgraniczonyRuch();
+  // Pierwszy rysunek z prerenderu nie pobiera zajawki (poza pierwszym ekranem): plik konkurowałby
+  // z arkuszem i skryptami; `useOdtwarzajWWidoku` uruchamia ją, gdy kafel wejdzie w kadr.
+  const zPrerenderu = useRenderZPrerenderu();
   useOdtwarzajWWidoku(zajawka, [bezRuchu], bezRuchu);
   return (
     // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
@@ -325,8 +330,9 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
             ref={zajawka}
             className="size-full object-cover transition-transform duration-(--duration-slow) ease-(--easing-standard) group-hover:scale-[1.04]"
             src={film.zajawka}
-            poster={film.plakat}
-            autoPlay={!bezRuchu}
+            poster={zPrerenderu ? undefined : film.plakat}
+            autoPlay={!bezRuchu && !zPrerenderu}
+            preload={zPrerenderu ? "none" : undefined}
             muted
             loop
             playsInline
@@ -417,8 +423,9 @@ function PowiekszenieFilmu({ film, onZamknij }: { film: FilmPromocyjny; onZamkni
 export function SekcjaFilmy() {
   const [otwarty, setOtwarty] = useState<FilmPromocyjny | null>(null);
   const [kafle, widoczne] = useWidocznosc<HTMLDivElement>();
+  const tloSekcji = useTlo("aurora-mgla", 0.85);
   return (
-    <Sekcja id="filmy" className="landing-tlo" style={tlo("aurora-mgla", 0.85)}>
+    <Sekcja id="filmy" className="landing-tlo" style={tloSekcji}>
       {/* Ziarno filmowe nad sekcją ze statyczną grafiką — tła na żywo mają je w złożeniu.
           Na czas odtwarzania gaśnie: film ma własne ziarno w materiale, a nakładanie
           drugiej warstwy brudzi obraz. */}
@@ -457,8 +464,9 @@ const IKONY_GWARANCJI = [
  */
 export function SekcjaPrywatnosc() {
   const [gwarancje, widoczne] = useWidocznosc<HTMLDivElement>();
+  const tloSekcji = useTlo("noc-horyzont", 0.9);
   return (
-    <Sekcja id="prywatnosc" className="landing-tlo" style={tlo("noc-horyzont", 0.9)}>
+    <Sekcja id="prywatnosc" className="landing-tlo" style={tloSekcji}>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
         <Naglowek
           nad="Prywatność"

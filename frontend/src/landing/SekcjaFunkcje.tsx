@@ -14,7 +14,7 @@ import { kaskada, ograniczonyRuch, useWidocznosc } from "../ruch";
 import { GRUPY_FUNKCJI, kartyBezGrupy, kartyGrupy, type GrupaFunkcji } from "./grupyFunkcji";
 import { Naglowek, nazwyNarzedzi, Sekcja } from "./sekcje";
 import { type Karta } from "./tresc";
-import { tlo } from "./uzyj";
+import { useTlo } from "./uzyj";
 import "./akcja.css";
 
 /** Barwy legendy kart: Apricot znaczy życie, Sky pracę (tokeny marki, bez wartości własnych). */
@@ -244,8 +244,9 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
 /** Funkcje w grupach. Kropka Apricot oznacza życie, Sky pracę. */
 export function SekcjaFunkcje() {
   const reszta = kartyBezGrupy();
+  const tloSekcji = useTlo("szklo-kafle", 0.6);
   return (
-    <Sekcja id="funkcje" className="landing-tlo" style={tlo("szklo-kafle", 0.6)}>
+    <Sekcja id="funkcje" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Funkcje"
         tytul="Do pracy i do życia. W jednej rozmowie."

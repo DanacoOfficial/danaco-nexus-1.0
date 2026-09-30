@@ -14,6 +14,16 @@ export function tlo(nazwa: string, krycie = 0.55): CSSProperties {
   } as CSSProperties;
 }
 
+/**
+ * Tło sekcji w renderze. Pierwszy rysunek z prerenderu jest bez tła: obrazy tła są w HTML-u od razu,
+ * więc przeglądarka pobierałaby je razem z arkuszem i skryptami, zanim pokaże pierwszy ekran.
+ * Tło wchodzi zaraz po hydratacji.
+ */
+export function useTlo(nazwa: string, krycie = 0.55): CSSProperties | undefined {
+  const zPrerenderu = useRenderZPrerenderu();
+  return zPrerenderu ? undefined : tlo(nazwa, krycie);
+}
+
 /** Pasmo strony produktu: jedna szerokość i jeden margines boczny dla całej strony.
  *
  * Topbar, hero, każda sekcja i stopka mają zaczynać się w tej samej pionowej linii — własna

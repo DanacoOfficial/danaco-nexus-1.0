@@ -14,7 +14,7 @@ import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { ChevronIcon, CloudIcon, MicIcon, MonitorIcon, PauseIcon, PlayIcon } from "../components/icons";
 import { CodeIcon, DocumentIcon, GlobeIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon, type IconProps } from "../shell/icons";
 import "./akcja.css";
-import { tlo } from "./uzyj";
+import { useTlo } from "./uzyj";
 
 /** Nagranie dziedziny: pierwsze narzędzie, dla którego pakiet ruchu ma ujęcie. */
 function nagranieDziedziny(indeks: number) {
@@ -140,8 +140,9 @@ export function SekcjaNarzedzi() {
     wybierz(ruch[zdarzenie.key], true);
   };
 
+  const tloSekcji = useTlo("aurora-mgla", 0.5);
   return (
-    <Sekcja id="narzedzia" className="landing-tlo" style={tlo("aurora-mgla", 0.5)}>
+    <Sekcja id="narzedzia" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Zakres"
         tytul="Dziesięć dziedzin. Jedna rozmowa."
