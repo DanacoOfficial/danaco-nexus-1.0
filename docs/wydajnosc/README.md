@@ -11,7 +11,7 @@ oszacowaniem), ≥ 10 powtórzeń, mediana i p95. Szczegóły i surowe dane w do
 | Discovery i JWKS OIDC | 0,29 ms | 0,95 ms | `web.md` |
 | Start stosu Compose do zdrowia (10 usług) | 40 s | — | `odtworzenie.md` |
 | Odtworzenie z kopii do zdrowia | 53 s (RTO 30 min z zapasem) | — | `odtworzenie.md` |
-| Skrzynka 10 000 wiadomości: lista, wątki, wyszukiwanie | `pnpm test:perf` | | `skrzynka.md` |
+| Skrzynka 10 000 wiadomości: lista / wątki / wyszukiwanie | 13,4 / 13,8 / 16,8 ms | 22,0 / 17,1 / 26,5 ms | `skrzynka.md` |
 
 ## Metoda
 
