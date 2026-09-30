@@ -10,10 +10,11 @@ import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
 import { Naglowek, Sekcja } from "./sekcje";
 import { ograniczonyRuch, PrzejscieWidoku, useWidocznosc } from "../ruch";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { ChevronIcon, CloudIcon, MicIcon, MonitorIcon, PauseIcon, PlayIcon } from "../components/icons";
 import { CodeIcon, DocumentIcon, GlobeIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon, type IconProps } from "../shell/icons";
 import "./akcja.css";
-import { tlo } from "./uzyj";
+import { useTlo } from "./uzyj";
 
 /** Nagranie dziedziny: pierwsze narzędzie, dla którego pakiet ruchu ma ujęcie. */
 function nagranieDziedziny(indeks: number) {
@@ -69,14 +70,21 @@ const KLASA_STRZALKI =
 export function SekcjaNarzedzi() {
   const [wybrana, setWybrana] = useState(0);
   const [automatycznie, setAutomatycznie] = useState(false);
-  const [element, widoczne] = useWidocznosc<HTMLDivElement>({ ciagla: true });
+  const [element, widocznaSurowo, zmierzone] = useWidocznosc<HTMLDivElement>({ ciagla: true });
+  // Pokaz i nagranie ruszają dopiero po pomiarze: strona z prerenderu jest „widoczna” z założenia.
+  const widoczne = widocznaSurowo && zmierzone;
   const wideo = useRef<HTMLVideoElement>(null);
   const lista = useRef<HTMLDivElement>(null);
   const zakladki = useRef<(HTMLButtonElement | null)[]>([]);
   // Dziedziny przełączają się same, dopóki odwiedzający nie wybierze jednej — wtedy strona
   // przestaje mu ją zabierać. Pod kursorem i przy fokusie przełączanie stoi, a przy
   // ograniczonym ruchu nie rusza wcale. Przycisk „Wstrzymaj” to wymóg WCAG 2.2.2.
-  const [samo, setSamo] = useState(() => !ograniczonyRuch());
+  // Pierwszy rysunek z prerenderu zakłada ruch (tak jak serwer); przy ograniczonym ruchu poprawia to efekt.
+  const zPrerenderu = useRenderZPrerenderu();
+  const [samo, setSamo] = useState(() => zPrerenderu || !ograniczonyRuch());
+  useEffect(() => {
+    if (ograniczonyRuch()) setSamo(false);
+  }, []);
   const [zawieszone, setZawieszone] = useState(false);
   const biegnie = samo && widoczne && !zawieszone;
   // Nagrania dziedzin nie są pobierane, dopóki sekcja nie wejdzie w pole widzenia (`preload="none"`).
@@ -135,8 +143,9 @@ export function SekcjaNarzedzi() {
     wybierz(ruch[zdarzenie.key], true);
   };
 
+  const tloSekcji = useTlo("aurora-mgla", 0.5);
   return (
-    <Sekcja id="narzedzia" className="landing-tlo" style={tlo("aurora-mgla", 0.5)}>
+    <Sekcja id="narzedzia" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Zakres"
         tytul="Dziesięć dziedzin. Jedna rozmowa."

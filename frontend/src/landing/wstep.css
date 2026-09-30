@@ -156,3 +156,20 @@
     transform: scaleX(0);
   }
 }
+
+/* ── Strona z prerenderu ──────────────────────────────────────────────
+   Prerender (`scripts/prerender.ts`) zapisuje `data-prerender` na korzeniu dokumentu. Treść jest
+   wtedy w HTML-u od pierwszej klatki, więc wejście z przezroczystości i przesunięcia nie ma
+   czego odsłaniać: elementy stoją w stanie końcowym, a pierwszy rysunek (LCP) nie czeka na
+   animację. Reguła jest poza warstwami, żeby wygrywać z `animation` z warstwy komponentów;
+   zostaje po hydratacji, bo zdjęcie jej odtworzyłoby wejście od początku. Oddech punktu w łuku
+   hero jest ruchem ciągłym, nie wejściem, więc zostaje. */
+:root[data-prerender] .landing .wejscie,
+:root[data-prerender] .landing .wejscie-slowo,
+:root[data-prerender] .landing .luk-rysuje,
+:root[data-prerender] .landing .ui-widok {
+  animation: none;
+}
+:root[data-prerender] .landing .punkt-opada {
+  animation: punkt-oddycha var(--duration-ambient) var(--easing-standard) infinite;
+}

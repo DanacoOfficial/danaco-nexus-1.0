@@ -11,6 +11,7 @@ import { STRONY_SEO } from "../dane/strony-seo";
 
 // Tytuł i opis stron stałych biorą się ze wspólnego pliku z serwerem (`dane/strony-seo.json`).
 export { seoStrony } from "../dane/strony-seo";
+import { useZbieraczGlowy } from "../prerender/kontekst";
 
 export interface DanePozycjonowania {
   tytul: string;
@@ -294,40 +295,65 @@ export function tytulZMarka(tytul: string): string {
   return `${tytul} — ${NAZWA_WITRYNY}`;
 }
 
+/** Znaczniki nagłówka strony: to samo zestawienie ustawia przeglądarka i buduje prerender. */
+export interface ZnacznikiStrony {
+  /** Tytuł dokumentu z marką. */
+  tytul: string;
+  /** Znaczniki `<meta>`: atrybut, klucz i treść, w kolejności zapisu. */
+  meta: ["name" | "property", string, string][];
+  /** Adres kanoniczny albo `null` (strona z „noindex”). */
+  kanoniczny: string | null;
+  /** Dane strukturalne zapisane jako JSON albo `null`. */
+  daneStrukturalne: string | null;
+}
+
+/** Znaczniki nagłówka dla danych pozycjonowania – jedno źródło dla efektu i dla prerenderu. */
+export function znacznikiStrony(dane: DanePozycjonowania): ZnacznikiStrony {
+  const pelny = tytulZMarka(dane.tytul);
+  const obraz = adresBezwzgledny(dane.obraz ?? OBRAZ_DOMYSLNY);
+  const obrazOpis = dane.obraz ? (dane.obrazOpis ?? dane.tytul) : OBRAZ_OPIS_DOMYSLNY;
+  const adres = adresBezwzgledny(dane.sciezka);
+  return {
+    tytul: pelny,
+    meta: [
+      ["name", "description", dane.opis],
+      ["name", "robots", dane.noindex ? "noindex, follow" : ROBOTY_INDEKSUJ],
+      ["property", "og:title", pelny],
+      ["property", "og:description", dane.opis],
+      ["property", "og:type", dane.rodzaj ?? "website"],
+      ["property", "og:url", adres],
+      ["property", "og:site_name", NAZWA_WITRYNY],
+      ["property", "og:locale", "pl_PL"],
+      ["property", "og:image", obraz],
+      ["property", "og:image:alt", obrazOpis],
+      ["name", "twitter:card", "summary_large_image"],
+      ["name", "twitter:title", pelny],
+      ["name", "twitter:description", dane.opis],
+      ["name", "twitter:image", obraz],
+      ["name", "twitter:image:alt", obrazOpis],
+    ],
+    kanoniczny: dane.noindex ? null : adres,
+    daneStrukturalne: dane.dane ? JSON.stringify(dane.dane) : null,
+  };
+}
+
 /** Ustawia znaczniki head dla bieżącej strony portalu. */
 export function usePozycjonowanie(dane: DanePozycjonowania): void {
   const klucz = JSON.stringify(dane);
+  // Prerender zbiera znaczniki w trakcie renderu (efekty na serwerze nie działają).
+  useZbieraczGlowy()?.(dane);
   useEffect(() => {
     const poprzedniTytul = document.title;
     const przywrocenia: Przywrocenie[] = [];
-    // Marka dochodzi tylko wtedy, gdy tytuł jej nie ma (tytuły SEO redakcji już ją niosą);
-    // ta sama reguła działa po stronie serwera — `z_marka` w `backend/nexus/api/znaczniki.py`.
-    const pelny = tytulZMarka(dane.tytul);
-    const obraz = adresBezwzgledny(dane.obraz ?? OBRAZ_DOMYSLNY);
-    const obrazOpis = dane.obraz ? (dane.obrazOpis ?? dane.tytul) : OBRAZ_OPIS_DOMYSLNY;
-    document.title = pelny;
+    const znaczniki = znacznikiStrony(dane);
+    document.title = znaczniki.tytul;
     wyczysc();
-    ustawMeta(przywrocenia, "name", "description", dane.opis);
-    ustawMeta(przywrocenia, "name", "robots", dane.noindex ? "noindex, follow" : ROBOTY_INDEKSUJ);
-    ustawKanoniczny(przywrocenia, dane.noindex ? null : adresBezwzgledny(dane.sciezka));
-    ustawMeta(przywrocenia, "property", "og:title", pelny);
-    ustawMeta(przywrocenia, "property", "og:description", dane.opis);
-    ustawMeta(przywrocenia, "property", "og:type", dane.rodzaj ?? "website");
-    ustawMeta(przywrocenia, "property", "og:url", adresBezwzgledny(dane.sciezka));
-    ustawMeta(przywrocenia, "property", "og:site_name", NAZWA_WITRYNY);
-    ustawMeta(przywrocenia, "property", "og:locale", "pl_PL");
-    ustawMeta(przywrocenia, "property", "og:image", obraz);
-    ustawMeta(przywrocenia, "property", "og:image:alt", obrazOpis);
-    ustawMeta(przywrocenia, "name", "twitter:card", "summary_large_image");
-    ustawMeta(przywrocenia, "name", "twitter:title", pelny);
-    ustawMeta(przywrocenia, "name", "twitter:description", dane.opis);
-    ustawMeta(przywrocenia, "name", "twitter:image", obraz);
-    ustawMeta(przywrocenia, "name", "twitter:image:alt", obrazOpis);
-
-    if (dane.dane) {
+    for (const [atrybut, nazwa, wartosc] of znaczniki.meta) ustawMeta(przywrocenia, atrybut, nazwa, wartosc);
+    ustawKanoniczny(przywrocenia, znaczniki.kanoniczny);
+    if (znaczniki.daneStrukturalne) {
       const skrypt = document.createElement("script");
       skrypt.type = "application/ld+json";
-      skrypt.textContent = JSON.stringify(dane.dane);
+      skrypt.textContent = znaczniki.daneStrukturalne;
       skrypt.setAttribute(ZNACZNIK, "1");
       document.head.appendChild(skrypt);
     }

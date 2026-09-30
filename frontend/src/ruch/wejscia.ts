@@ -1,6 +1,7 @@
 // Kaskada wejścia i jedyny zaczep widoczności warstwy ruchu.
 
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
 
 export function kaskada(indeks: number): CSSProperties {
   return {
@@ -19,8 +20,14 @@ export interface OpcjeWidocznosci {
 export function useWidocznosc<T extends Element>({
   margines = "0px",
   ciagla = false,
-}: OpcjeWidocznosci = {}): [RefObject<T | null>, boolean] {
-  const [widoczne, setWidoczne] = useState(typeof IntersectionObserver === "undefined");
+}: OpcjeWidocznosci = {}): [RefObject<T | null>, boolean, boolean] {
+  // Strona z prerenderu (serwer i pierwszy render hydratacji) jest widoczna w całości – tak ją
+  // widzi robot i przeglądarka przed skryptem. Obserwator chowa dopiero to, co leży poza kadrem.
+  const zPrerenderu = useRenderZPrerenderu();
+  const [widoczne, setWidoczne] = useState(() => zPrerenderu || typeof IntersectionObserver === "undefined");
+  // Czy wartość `widoczne` pochodzi już z pomiaru. Po hydratacji strona jest „widoczna” z założenia
+  // (tak ją narysował serwer), więc pokazy i odtwarzanie czekają na pierwszy pomiar.
+  const [zmierzone, setZmierzone] = useState(!zPrerenderu);
   const wezel = useRef<T | null>(null);
   const przepnij = useRef<((cel: T | null) => void) | null>(null);
   const uchwyt = useRef<RefObject<T | null> | null>(null);
@@ -45,15 +52,20 @@ export function useWidocznosc<T extends Element>({
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") {
       setWidoczne(true);
+      setZmierzone(true);
       return;
     }
     const obserwator = new IntersectionObserver(
       ([wpis]) => {
+        setZmierzone(true);
         if (ciagla) {
           setWidoczne(wpis.isIntersecting);
           return;
         }
-        if (!wpis.isIntersecting) return;
+        if (!wpis.isIntersecting) {
+          setWidoczne(false);
+          return;
+        }
         setWidoczne(true);
         // Jednorazowe odsłonięcie: dalsze węzły nie mają już czego zgłaszać.
         przepnij.current = null;
@@ -74,7 +86,7 @@ export function useWidocznosc<T extends Element>({
     };
   }, [ciagla, margines]);
 
-  return [uchwyt.current, widoczne];
+  return [uchwyt.current, widoczne, zmierzone];
 }
 
 /** Odtwarza nagranie tylko wtedy, gdy jest w polu widzenia; poza nim zatrzymuje.

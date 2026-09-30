@@ -17,6 +17,7 @@
 
 import { useEffect, useState } from "react";
 import { ograniczonyRuch } from "../preferencje";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
 
 /** Co ile sprawdzamy stan planszy, dopóki strona wstrzymuje swoje wejście (ms). */
 const KROK_SPRAWDZENIA_MS = 80;
@@ -85,7 +86,9 @@ export function otwarcieZagra(doKonca = false): boolean {
  * (początek przelotu), nie `dn:ladowanie-koniec`.
  */
 export function useOtwarcie(doKonca = false): boolean {
-  const [trwa, setTrwa] = useState(() => otwarcieZagra(doKonca));
+  // Strona z prerenderu stoi od razu w stanie końcowym (bez wstrzymanego wejścia).
+  const zPrerenderu = useRenderZPrerenderu();
+  const [trwa, setTrwa] = useState(() => !zPrerenderu && otwarcieZagra(doKonca));
 
   useEffect(() => {
     if (!trwa) return;

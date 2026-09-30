@@ -17,6 +17,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon, PauseIcon, PlayIcon } from "../components/icons";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { ograniczonyRuch, useOdtwarzajWWidoku } from "../ruch";
+import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { HeroMock } from "./HeroMock";
 
@@ -44,7 +45,12 @@ function useMotywJasny(): boolean {
 
 export function ScenaHero() {
   const nagranie = useMotywJasny() ? NAGRANIE_JASNE : NAGRANIE_CIEMNE;
-  const [bezRuchu, setBezRuchu] = useState(true);
+  // Strona z prerenderu rysuje nagranie z plakatem (tak widzi ją większość gości); makietę zamiast
+  // niego ustawia efekt dla osoby z ograniczonym ruchem. W samej przeglądarce start od makiety jak dotąd.
+  // Pierwszy rysunek z prerenderu nie pobiera nagrania (bez `autoplay`, `preload="none"`): plik
+  // konkurowałby z arkuszem i skryptami o łącze; odtwarza je `useOdtwarzajWWidoku`, gdy scena jest w kadrze.
+  const zPrerenderu = useRenderZPrerenderu();
+  const [bezRuchu, setBezRuchu] = useState(!zPrerenderu);
   const [awaria, setAwaria] = useState(false);
   const [powiekszona, setPowiekszona] = useState(false);
   const [wstrzymane, setWstrzymane] = useState(false);
@@ -66,8 +72,8 @@ export function ScenaHero() {
       muted
       loop
       playsInline
-      autoPlay={!wstrzymane}
-      preload="metadata"
+      autoPlay={!wstrzymane && !zPrerenderu}
+      preload={zPrerenderu ? "none" : "metadata"}
       poster={`${nagranie}.png`}
       aria-hidden="true"
       onError={() => setAwaria(true)}

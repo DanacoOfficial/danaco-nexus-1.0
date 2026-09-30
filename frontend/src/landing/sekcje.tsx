@@ -1,7 +1,6 @@
 // Sekcje strony produktu: kroki, różnice, ruch, filmy, prywatność, zaufanie, cennik, pytania, brama.
 // Treść i zachowanie: landing/LANDING_PAGE_SPEC.md, rozdz. 7.
 
-import { wejscieDoAplikacji } from "../sladLogowania";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, ChevronIcon, FileIcon, PlusIcon, StopIcon } from "../components/icons";
 import { ArrowRightIcon, DocumentIcon, GlobeIcon, LockIcon, ShieldIcon } from "../shell/icons";
@@ -60,11 +59,10 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
-import type { CennikPubliczny } from "../platnosci/api";
 import { adresZakupu } from "../rejestracja";
-import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
-import { PASMO, tlo } from "./uzyj";
-import { kaskada, ograniczonyRuch, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
+import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
+import { PASMO, useTlo, useWejscieDoAplikacji } from "./uzyj";
+import { kaskada, TloNaZywo, useOgraniczonyRuch, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { DrogaDanych } from "./DrogaDanych";
 import { Licznik } from "./Licznik";
@@ -121,8 +119,9 @@ export function Naglowek({
 /** „Jedno zdanie. Cztery kroki.” — droga od wyblakłej odbitki do kartki do druku. */
 export function SekcjaKroki() {
   const [element, widoczne] = useWidocznosc<HTMLOListElement>();
+  const tloSekcji = useTlo("cieply-swit", 0.7);
   return (
-    <Sekcja id="jak-dziala" className="landing-tlo" style={tlo("cieply-swit", 0.7)}>
+    <Sekcja id="jak-dziala" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Jak to działa"
         tytul="Jedno zdanie. Cztery kroki."
@@ -225,10 +224,12 @@ export function SekcjaRoznice() {
 
 /** Nagranie z pakietu ruchu: gra tylko w polu widzenia, bez dźwięku, z opisem dla czytnika. */
 function Nagranie({ zrodlo, opis }: { zrodlo: string; opis: string }) {
-  const [element, widoczne] = useWidocznosc<HTMLVideoElement>({ ciagla: true });
+  const [element, widocznaSurowo, zmierzone] = useWidocznosc<HTMLVideoElement>({ ciagla: true });
+  // Nagranie rusza dopiero po pomiarze: strona z prerenderu jest „widoczna” z założenia.
+  const widoczne = widocznaSurowo && zmierzone;
   // Przy ograniczonym ruchu nagranie nie rusza samo: stoi pierwsza klatka, a sterowanie
   // pozwala je puścić świadomie. Treść `main` rysuje się od nowa po zmianie przełącznika.
-  const bezRuchu = ograniczonyRuch();
+  const bezRuchu = useOgraniczonyRuch();
   useEffect(() => {
     const film = element.current;
     if (!film || bezRuchu) return;
@@ -305,9 +306,11 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
   const zajawka = useRef<HTMLVideoElement>(null);
   // Źródło zajawki ustawiamy dopiero, gdy kafel zbliża się do pola widzenia (`preload="none"`):
   // sześć nagrań pobieranych od wejścia na stronę to megabajty, których nikt jeszcze nie ogląda.
-  const [kafel, blisko] = useWidocznosc<HTMLElement>({ margines: "200px" });
+  // Strona z prerenderu jest „widoczna” z założenia – źródło czeka na pierwszy pomiar obserwatora.
+  const [kafel, bliskoSurowo, zmierzone] = useWidocznosc<HTMLElement>({ margines: "200px" });
+  const blisko = bliskoSurowo && zmierzone;
   // Zajawka w pętli to ruch dłuższy niż pięć sekund — przy ograniczonym ruchu stoi na plakacie.
-  const bezRuchu = ograniczonyRuch();
+  const bezRuchu = useOgraniczonyRuch();
   useOdtwarzajWWidoku(zajawka, [bezRuchu, blisko], bezRuchu);
   return (
     // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
@@ -421,8 +424,9 @@ function PowiekszenieFilmu({ film, onZamknij }: { film: FilmPromocyjny; onZamkni
 export function SekcjaFilmy() {
   const [otwarty, setOtwarty] = useState<FilmPromocyjny | null>(null);
   const [kafle, widoczne] = useWidocznosc<HTMLDivElement>();
+  const tloSekcji = useTlo("aurora-mgla", 0.85);
   return (
-    <Sekcja id="filmy" className="landing-tlo" style={tlo("aurora-mgla", 0.85)}>
+    <Sekcja id="filmy" className="landing-tlo" style={tloSekcji}>
       {/* Ziarno filmowe nad sekcją ze statyczną grafiką — tła na żywo mają je w złożeniu.
           Na czas odtwarzania gaśnie: film ma własne ziarno w materiale, a nakładanie
           drugiej warstwy brudzi obraz. */}
@@ -461,8 +465,9 @@ const IKONY_GWARANCJI = [
  */
 export function SekcjaPrywatnosc() {
   const [gwarancje, widoczne] = useWidocznosc<HTMLDivElement>();
+  const tloSekcji = useTlo("noc-horyzont", 0.9);
   return (
-    <Sekcja id="prywatnosc" className="landing-tlo" style={tlo("noc-horyzont", 0.9)}>
+    <Sekcja id="prywatnosc" className="landing-tlo" style={tloSekcji}>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
         <Naglowek
           nad="Prywatność"
@@ -490,7 +495,7 @@ export function SekcjaPrywatnosc() {
 
 /** Zaufanie — liczby sprawdzalne w aplikacji, bez opinii i logotypów klientów. */
 export function SekcjaZaufanie() {
-  const [liczby, widoczne] = useWidocznosc<HTMLDListElement>();
+  const [liczby, widoczne, zmierzone] = useWidocznosc<HTMLDListElement>();
   return (
     <Sekcja id="zaufanie">
       <Naglowek
@@ -517,7 +522,7 @@ export function SekcjaZaufanie() {
               style={kaskada(indeks)}
             >
               <span className="transition-colors duration-(--duration-base) group-hover:text-accent">
-                <Licznik tekst={liczba} start={widoczne} />
+                <Licznik tekst={liczba} start={widoczne && zmierzone} />
               </span>
             </dt>
             <dd
@@ -571,18 +576,8 @@ import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca } from "./PlanyCennika";
  */
 export function SekcjaCennik() {
   const [plany, widoczne] = useWidocznosc<HTMLDivElement>();
-  const [zServera, setZServera] = useState<CennikPubliczny | null>(null);
-
-  useEffect(() => {
-    let aktualne = true;
-    // Jedno pobranie cennika dla tej sekcji i odpowiedzi o cenie (`landing/ceny.ts`).
-    void pobierzCennik().then((dane) => {
-      if (aktualne && dane) setZServera(dane);
-    });
-    return () => {
-      aktualne = false;
-    };
-  }, []);
+  // Jedno pobranie cennika dla tej sekcji i odpowiedzi o cenie (`landing/ceny.ts`).
+  const zServera = useCennikPubliczny();
 
   const zywe = (kod: string) => zServera?.plany.find((pozycja) => pozycja.kod === kod);
   const sprzedaz = Boolean(zServera?.sprzedaz_aktywna);
@@ -734,6 +729,7 @@ export function SekcjaPytania() {
 }
 
 export function Brama({ instaluj }: { instaluj: ReactNode }) {
+  const wejscie = useWejscieDoAplikacji();
   return (
     <Sekcja className="landing-tlo">
       {/* Brama do własnej przestrzeni: łuk na żywo zamiast klatki, z klatką pod spodem. */}
@@ -749,10 +745,10 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           {instaluj}
           <a
-            href={wejscieDoAplikacji().adres}
+            href={wejscie.adres}
             className="ui-nacisk group/przycisk inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong px-6 font-medium transition-colors hover:border-accent hover:bg-hover sm:w-auto"
           >
-            {wejscieDoAplikacji().etykieta}{" "}
+            {wejscie.etykieta}{" "}
             <ArrowRightIcon size={18} className="transition-transform group-hover/przycisk:translate-x-1" />
           </a>
         </div>

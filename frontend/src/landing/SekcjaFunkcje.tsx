@@ -14,7 +14,7 @@ import { kaskada, ograniczonyRuch, useWidocznosc } from "../ruch";
 import { GRUPY_FUNKCJI, kartyBezGrupy, kartyGrupy, type GrupaFunkcji } from "./grupyFunkcji";
 import { Naglowek, nazwyNarzedzi, Sekcja } from "./sekcje";
 import { type Karta } from "./tresc";
-import { tlo } from "./uzyj";
+import { useTlo } from "./uzyj";
 import "./akcja.css";
 
 /** Barwy legendy kart: Apricot znaczy życie, Sky pracę (tokeny marki, bez wartości własnych). */
@@ -49,7 +49,9 @@ function krokiGrupy(karty: Karta[]): string[] {
  * Na telefonie jej nie ma: tam grupy stoją jedna pod drugą, a sześć okien animacji
  * wydłużało sekcję o półtora ekranu, nie mówiąc nic ponad nagłówek i karty grupy. */
 function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: string[]; akcent: string }) {
-  const [okno, widoczne] = useWidocznosc<HTMLDivElement>({ ciagla: true });
+  const [okno, widocznaSurowo, zmierzone] = useWidocznosc<HTMLDivElement>({ ciagla: true });
+  // Pokaz rusza dopiero po pomiarze: strona z prerenderu jest „widoczna” z założenia.
+  const widoczne = widocznaSurowo && zmierzone;
   // Faza 0: dymek się pisze; 1..n: trwa krok n; n+1 i dalej: wynik stoi, potem pętla od nowa.
   const koniec = kroki.length + 1;
   // Przebieg to faza 0..koniec+2; licznik taktów prowadzi obie wartości naraz.
@@ -245,8 +247,9 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
 /** Funkcje w grupach. Kropka Apricot oznacza życie, Sky pracę. */
 export function SekcjaFunkcje() {
   const reszta = kartyBezGrupy();
+  const tloSekcji = useTlo("szklo-kafle", 0.6);
   return (
-    <Sekcja id="funkcje" className="landing-tlo" style={tlo("szklo-kafle", 0.6)}>
+    <Sekcja id="funkcje" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Funkcje"
         tytul="Do pracy i do życia. W jednej rozmowie."
