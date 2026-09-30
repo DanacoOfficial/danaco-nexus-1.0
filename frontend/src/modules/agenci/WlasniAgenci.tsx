@@ -7,6 +7,7 @@
 // tak samo jak każde inne, więc działa w nim wszystko, co działa w rozmowie.
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Select } from "../../ui";
 import { MODE_LABELS, agenciApi, request, type Mode, type SzkicAgenta, type WlasnyAgent } from "./api";
 
 /** Zestaw startowy: gotowe role do podejrzenia i przerobienia po swojemu. */
@@ -134,36 +135,25 @@ function Formularz({
         </span>
       </label>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <label className="text-sm">
-          Tryb{" "}
-          <select
-            value={dane.tryb}
-            onChange={(z) => setDane({ ...dane, tryb: z.target.value as Mode })}
-            className="rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-          >
-            {(Object.keys(MODE_LABELS) as Mode[]).map((klucz) => (
-              <option key={klucz} value={klucz}>
-                {MODE_LABELS[klucz]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label="Tryb"
+          size="sm"
+          className="w-56"
+          value={dane.tryb}
+          onChange={(tryb) => setDane({ ...dane, tryb })}
+          options={(Object.keys(MODE_LABELS) as Mode[]).map((klucz) => ({ value: klucz, label: MODE_LABELS[klucz] }))}
+        />
         {dane.tryb === "code" && (
-          <label className="text-sm">
-            Projekt{" "}
-            <select
-              value={dane.projekt}
-              onChange={(z) => setDane({ ...dane, projekt: z.target.value })}
-              className="rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-            >
-              {projekty.length === 0 && <option value="">Brak projektów</option>}
-              {projekty.map((nazwa) => (
-                <option key={nazwa} value={nazwa}>
-                  {nazwa}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label="Projekt"
+            size="sm"
+            className="w-56"
+            value={dane.projekt || null}
+            onChange={(projekt) => setDane({ ...dane, projekt })}
+            placeholder="Brak projektów"
+            disabled={projekty.length === 0}
+            options={projekty.map((nazwa) => ({ value: nazwa, label: nazwa }))}
+          />
         )}
         <button type="button" onClick={onAnuluj} className="ml-auto rounded-lg px-3 py-1.5 text-sm text-muted hover:text-fg">
           Anuluj

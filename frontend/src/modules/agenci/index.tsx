@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type SVGProps } from "react";
 import { AlertIcon, CheckIcon, StopIcon } from "../../components/icons";
+import { Select } from "../../ui";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { WlasniAgenci } from "./WlasniAgenci";
 import {
@@ -202,32 +203,27 @@ function NewTaskForm({ onCreated }: { onCreated: (conversationId: string) => voi
         className="w-full resize-y rounded-xl border border-line bg-app px-3 py-2 text-sm outline-none focus:border-accent"
       />
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <select
+        <Select
+          label="Tryb"
+          hideLabel
+          size="sm"
+          className="w-48"
           value={mode}
-          onChange={(event) => setMode(event.target.value as Mode)}
-          className="rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-          aria-label="Tryb"
-        >
-          {(Object.keys(MODE_LABELS) as Mode[]).map((key) => (
-            <option key={key} value={key}>
-              {MODE_LABELS[key]}
-            </option>
-          ))}
-        </select>
+          onChange={setMode}
+          options={(Object.keys(MODE_LABELS) as Mode[]).map((key) => ({ value: key, label: MODE_LABELS[key] }))}
+        />
         {mode === "code" && (
-          <select
-            value={workspace}
-            onChange={(event) => setWorkspace(event.target.value)}
-            className="rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-            aria-label="Projekt"
-          >
-            {projects.length === 0 && <option value="">Brak projektów</option>}
-            {projects.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+          <Select
+            label="Projekt"
+            hideLabel
+            size="sm"
+            className="w-48"
+            value={workspace || null}
+            onChange={setWorkspace}
+            placeholder="Brak projektów"
+            disabled={projects.length === 0}
+            options={projects.map((name) => ({ value: name, label: name }))}
+          />
         )}
         <button
           type="submit"
