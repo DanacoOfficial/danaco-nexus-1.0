@@ -360,6 +360,7 @@ export function EdytorPliku({
             tylkoOdczyt={false}
             zawijanie={opcje.zawijanie}
             silnik={opcje.silnik}
+            naDolaczZaznaczenie={opcje.naDolaczZaznaczenie && ((zaznaczenie) => opcje.naDolaczZaznaczenie?.(zaznaczenie, jezyk))}
             etykieta={`Edycja pliku ${nazwa}`}
             naZmiane={(nowy) => {
               // Odczyt synchroniczny: Ctrl+S tuż po pisaniu zapisuje najnowszy tekst, nie ten sprzed renderu.

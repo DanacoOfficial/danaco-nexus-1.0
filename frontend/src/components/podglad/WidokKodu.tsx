@@ -1,7 +1,9 @@
 // Widok kodu z wyborem silnika (Monaco na komputerze, CodeMirror 6 na telefonie); oba ładowane na żądanie.
 
-import { Component, lazy, Suspense, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { kopiujDoSchowka } from "./schowek";
 import { useSilnikKodu, type SilnikKodu } from "./silnikKodu";
+import type { ZaznaczenieKodu } from "./zaznaczenie";
 import type { JezykKodu } from "./zrodla";
 
 export interface WlasciwosciWidokuKodu {
@@ -18,7 +20,15 @@ export interface WlasciwosciWidokuKodu {
    * renderowanie nie cofa wpisanego tekstu. W trybie tylko do odczytu treść podąża za `wartosc`.
    */
   rewizja?: number;
+  /** Zgłasza zaznaczony fragment (albo `null` po jego odznaczeniu). Podpina WidokKodu. */
+  naZaznaczenie?: (zaznaczenie: ZaznaczenieKodu | null) => void;
 }
+
+/** Widok kodu z paskiem zaznaczenia: „Kopiuj” zawsze, „Dołącz do rozmowy” gdy host je podpina. */
+type WlasciwosciWidoku = Omit<WlasciwosciWidokuKodu, "naZaznaczenie"> & {
+  silnik: SilnikKodu;
+  naDolaczZaznaczenie?: (zaznaczenie: ZaznaczenieKodu) => void;
+};
 
 const wczytajCodeMirror = () => import("./KodCodeMirror");
 const wczytajMonaco = () => import("./KodMonaco");
@@ -58,28 +68,79 @@ class GranicaSilnika extends Component<{ silnik: SilnikKodu; dzieci: ReactNode; 
   }
 }
 
-export function WidokKodu({ silnik, ...reszta }: WlasciwosciWidokuKodu & { silnik: SilnikKodu }) {
+export function WidokKodu({ silnik, naDolaczZaznaczenie, ...reszta }: WlasciwosciWidoku) {
   const [, ustawProbe] = useState(0);
   const Silnik = silniki[silnik];
+  const [zaznaczenie, ustawZaznaczenie] = useState<ZaznaczenieKodu | null>(null);
+  const [status, ustawStatus] = useState("");
+  const pusty = useRef(true);
+  pusty.current = zaznaczenie === null;
+
+  // Nowy edytor startuje bez zaznaczenia.
+  useEffect(() => {
+    ustawZaznaczenie(null);
+    ustawStatus("");
+  }, [silnik]);
+
+  const naZaznaczenie = useCallback((nowe: ZaznaczenieKodu | null) => {
+    if (nowe === null && pusty.current) return;
+    ustawZaznaczenie(nowe);
+    ustawStatus("");
+  }, []);
+
+  const przycisk = "rounded-md border border-line-control bg-raised px-2.5 py-1 text-xs font-medium text-fg hover:bg-hover";
   return (
-    <GranicaSilnika
-      silnik={silnik}
-      naPonow={() => {
-        odswiezSilnik(silnik);
-        ustawProbe((n) => n + 1);
-      }}
-      dzieci={
-        <Suspense
-          fallback={
-            <div className="p-4 text-sm text-muted" role="status">
-              Ładowanie edytora…
-            </div>
+    <div className="flex size-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1">
+        <GranicaSilnika
+          silnik={silnik}
+          naPonow={() => {
+            odswiezSilnik(silnik);
+            ustawProbe((n) => n + 1);
+          }}
+          dzieci={
+            <Suspense
+              fallback={
+                <div className="p-4 text-sm text-muted" role="status">
+                  Ładowanie edytora…
+                </div>
+              }
+            >
+              <Silnik {...reszta} naZaznaczenie={naZaznaczenie} />
+            </Suspense>
           }
-        >
-          <Silnik {...reszta} />
-        </Suspense>
-      }
-    />
+        />
+      </div>
+      {zaznaczenie && (
+        <div role="toolbar" aria-label="Zaznaczony fragment" className="flex flex-wrap items-center gap-2 border-t border-line bg-side px-3 py-1.5">
+          <span className="text-xs text-muted" data-testid="opis-zaznaczenia">
+            Zaznaczono {zaznaczenie.tekst.length} zn.
+          </span>
+          {naDolaczZaznaczenie && (
+            <button
+              type="button"
+              className={przycisk}
+              onClick={() => {
+                naDolaczZaznaczenie(zaznaczenie);
+                ustawStatus("Dołączono do rozmowy.");
+              }}
+            >
+              Dołącz do rozmowy
+            </button>
+          )}
+          <button
+            type="button"
+            className={przycisk}
+            onClick={async () => ustawStatus((await kopiujDoSchowka(zaznaczenie.tekst)) ? "Skopiowano." : "Nie udało się skopiować.")}
+          >
+            Kopiuj
+          </button>
+          <span role="status" aria-live="polite" className="text-xs text-muted">
+            {status}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 

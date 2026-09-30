@@ -10,7 +10,8 @@ import { PodgladMarkdown } from "./PodgladMarkdown";
 import { PodgladObrazu } from "./PodgladObrazu";
 import { PodgladPdf } from "./PodgladPdf";
 import { PodgladTekstu } from "./PodgladTekstu";
-import type { TrescPliku } from "./typy";
+import type { OpcjeKodu, TrescPliku } from "./typy";
+import { tekstZaznaczenia } from "./zaznaczenie";
 import { PrzelacznikSilnika } from "./PrzelacznikSilnika";
 import { useSilnikKodu } from "./silnikKodu";
 import {
@@ -110,7 +111,13 @@ export function PodgladPliku({
   const mozeEdytowac =
     czyEdytowalny(typ.rodzaj) && (naEdycje !== undefined || (adapter.zapisz !== undefined && tresc?.utf8 === true));
   const tekstowy = czyEdytowalny(typ.rodzaj);
-  const opcje = { silnik, zawijanie };
+  const opcje: OpcjeKodu = {
+    silnik,
+    zawijanie,
+    naDolaczZaznaczenie: naDolaczDoRozmowy
+      ? (zaznaczenie, jezyk) => naDolaczDoRozmowy(tekstZaznaczenia(nazwa, zaznaczenie, jezyk === "tekst" ? "" : jezyk), zrodlo)
+      : undefined,
+  };
   const adresMedia = stan.stan === "gotowe" ? stan.adresMedia : undefined;
   const hrefPobrania = adresMedia ?? adapter.adresPobrania(sciezka);
 
