@@ -1,4 +1,7 @@
 import { randomBytes } from 'node:crypto';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import {
@@ -13,7 +16,7 @@ import {
 import { webConfig, WebConfigSchema } from './config';
 import { open, pkcePair, seal, sessionKey } from '@nexus-mail/bff';
 import { OidcClient, OidcError } from '@nexus-mail/bff';
-import { crossSiteRejected } from '@nexus-mail/bff';
+import { crossSiteRejected, withFileSecrets } from '@nexus-mail/bff';
 import { proxyJmap } from './proxy';
 import { type KeyValue, REFRESH_MARGIN_MS, SessionExpiredError, SessionStore } from '@nexus-mail/bff';
 
@@ -150,7 +153,9 @@ describe('configuration and crypto helpers', () => {
     expect(() => open(KEY, sealed, 'b')).toThrow();
     expect(() => open(KEY, 'broken', 'a')).toThrow('Malformed');
     const [nonce, body, tag] = sealed.split('.');
-    const truncated = Buffer.from(tag ?? '', 'base64url').subarray(0, 4).toString('base64url');
+    const truncated = Buffer.from(tag ?? '', 'base64url')
+      .subarray(0, 4)
+      .toString('base64url');
     expect(() => open(KEY, [nonce, body, truncated].join('.'), 'a')).toThrow();
     const { verifier, challenge } = pkcePair();
     expect(verifier).not.toBe(challenge);
@@ -166,6 +171,21 @@ describe('configuration and crypto helpers', () => {
     expect(safeReturnPath('/inbox')).toBe('/inbox');
     for (const unsafe of ['//evil.example', '/\\evil', 'https://evil.example', null])
       expect(safeReturnPath(unsafe)).toBe('/');
+  });
+});
+
+describe('container secrets', () => {
+  it('reads NAME from NAME_FILE unless NAME is set', () => {
+    const read = (path: string) => (path === '/run/secrets/key' ? 'k\n' : 'other');
+    expect(
+      withFileSecrets(
+        { SESSION_KEY_FILE: '/run/secrets/key', VALKEY_URL: 'set', VALKEY_URL_FILE: '/x', EMPTY_FILE: '' },
+        read,
+      ),
+    ).toMatchObject({ SESSION_KEY: 'k', VALKEY_URL: 'set' });
+    const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
+    writeFileSync(join(directory, 'key'), 'from-file');
+    expect(withFileSecrets({ SESSION_KEY_FILE: join(directory, 'key') })['SESSION_KEY']).toBe('from-file');
   });
 });
 

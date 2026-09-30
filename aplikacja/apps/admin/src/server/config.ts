@@ -1,3 +1,4 @@
+import { withFileSecrets } from '@nexus-mail/bff';
 import { z } from 'zod';
 
 /** Server-side configuration of the administration portal BFF (ADR-0021, ADR-0025). */
@@ -23,7 +24,7 @@ export type AdminConfig = z.output<typeof AdminConfigSchema>;
 let cached: AdminConfig | null = null;
 
 export function adminConfig(environment: NodeJS.ProcessEnv = process.env): AdminConfig {
-  cached ??= AdminConfigSchema.parse(environment);
+  cached ??= AdminConfigSchema.parse(withFileSecrets(environment));
   return cached;
 }
 

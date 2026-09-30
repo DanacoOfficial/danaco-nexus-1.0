@@ -1,3 +1,4 @@
+import { withFileSecrets } from '@nexus-mail/bff';
 import { z } from 'zod';
 
 /** Server-side configuration of the Account Center BFF (ADR-0021, ADR-0022), validated once per process. */
@@ -38,7 +39,7 @@ export type CenterConfig = z.output<typeof CenterConfigSchema>;
 let cached: CenterConfig | null = null;
 
 export function centerConfig(environment: NodeJS.ProcessEnv = process.env): CenterConfig {
-  cached ??= CenterConfigSchema.parse(environment);
+  cached ??= CenterConfigSchema.parse(withFileSecrets(environment));
   return cached;
 }
 
