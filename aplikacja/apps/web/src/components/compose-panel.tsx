@@ -1,0 +1,214 @@
+'use client';
+
+import { formatAddress, forwardDraft, replyDraft } from '@nexus-mail/domain';
+import type { Email, Identity } from '@nexus-mail/jmap-client';
+import { useEffect, useRef, useState } from 'react';
+import { checkCompose, type ComposeFields, type Composer } from '../client/composer';
+import type { MessageKey } from '../i18n/messages';
+import { bodyText } from './reader-pane';
+
+export interface ComposeSeed {
+  replyTo?: Email;
+  all?: boolean;
+  own?: string[];
+  forward?: Email;
+}
+
+const AUTOSAVE_MS = 2000;
+
+/** Initial form contents for a new message, a reply or a forward. */
+export function seedFields(seed: ComposeSeed, identityId: string): ComposeFields {
+  const empty: ComposeFields = { identityId, to: '', cc: '', bcc: '', subject: '', text: '' };
+  if (seed.replyTo) {
+    const reply = replyDraft(
+      seed.replyTo,
+      seed.own ?? [],
+      seed.all ?? false,
+      bodyText(seed.replyTo),
+      (sender, date) => `${date}, ${sender}:`,
+    );
+    return {
+      ...empty,
+      to: reply.to.map(formatAddress).join(', '),
+      cc: reply.cc.map(formatAddress).join(', '),
+      subject: reply.subject,
+      text: reply.quotedText,
+      inReplyTo: reply.inReplyTo,
+      references: reply.references,
+    };
+  }
+  if (seed.forward) {
+    const forward = forwardDraft(
+      seed.forward,
+      bodyText(seed.forward),
+      (fields) =>
+        `---------- Forwarded message ----------\nFrom: ${fields.from}\nDate: ${fields.date}\nSubject: ${fields.subject}\nTo: ${fields.to}`,
+    );
+    return { ...empty, subject: forward.subject, text: forward.text };
+  }
+  return empty;
+}
+
+export interface ComposePanelProps {
+  t: Record<MessageKey, string>;
+  seed: ComposeSeed;
+  composer: Composer;
+  identities: () => Promise<Identity[]>;
+  onClose: () => void;
+  onSent: (undo: () => void) => void;
+  onUndone: () => void;
+}
+
+export function ComposePanel({
+  t,
+  seed,
+  composer,
+  identities,
+  onClose,
+  onSent,
+  onUndone,
+}: ComposePanelProps) {
+  const [list, setList] = useState<Identity[]>([]);
+  const [fields, setFields] = useState<ComposeFields>(() => seedFields(seed, ''));
+  const [problem, setProblem] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const dirty = useRef(false);
+
+  useEffect(() => {
+    void identities().then((loaded) => {
+      setList(loaded);
+      setFields((current) =>
+        current.identityId ? current : { ...current, identityId: loaded[0]?.id ?? '' },
+      );
+    });
+  }, [identities]);
+
+  useEffect(() => {
+    if (!dirty.current) return undefined;
+    const timer = setTimeout(() => {
+      const check = checkCompose(fields, list);
+      if (check.draft)
+        void composer.saveDraft(check.draft).then(() => {
+          setSaved(true);
+        });
+    }, AUTOSAVE_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [fields, list, composer]);
+
+  const change = (key: keyof ComposeFields) => (event: { target: { value: string } }) => {
+    dirty.current = true;
+    setSaved(false);
+    setFields({ ...fields, [key]: event.target.value });
+  };
+
+  async function send(sendAt?: Date) {
+    const check = checkCompose(fields, list);
+    if (!check.draft) {
+      setProblem(
+        check.problem === 'invalid-recipients'
+          ? `${t.recipientsInvalid} ${check.invalid.join(', ')}`
+          : t.recipientsInvalid,
+      );
+      return;
+    }
+    setBusy(true);
+    try {
+      const { submissionId } = await composer.send(check.draft, fields.identityId, sendAt);
+      dirty.current = false;
+      onClose();
+      onSent(() => {
+        void composer.undo(submissionId).then((undone) => {
+          if (undone) onUndone();
+        });
+      });
+    } catch {
+      setProblem(t.sendFailed);
+      setBusy(false);
+    }
+  }
+
+  const input = 'w-full rounded-lg border border-line bg-canvas px-3 py-2';
+  return (
+    <section
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="nm-compose-title"
+      className="nm-enter fixed right-6 bottom-0 flex w-[min(640px,calc(100vw-2rem))] flex-col gap-2 rounded-t-2xl border border-line bg-raised p-4 shadow-xl"
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) void send();
+        if (event.key === 'Escape') onClose();
+      }}
+    >
+      <h2 id="nm-compose-title" className="font-semibold">
+        {fields.subject || t.compose}
+      </h2>
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+      >
+        <label className="flex items-center gap-2">
+          <span className="w-12 text-muted">{t.from}</span>
+          <select className={input} value={fields.identityId} onChange={change('identityId')}>
+            {list.map((identity) => (
+              <option key={identity.id} value={identity.id}>
+                {formatAddress(identity)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {(['to', 'cc', 'bcc'] as const).map((key) => (
+          <label key={key} className="flex items-center gap-2">
+            <span className="w-12 text-muted">{t[key]}</span>
+            <input className={input} value={fields[key]} onChange={change(key)} autoComplete="email" />
+          </label>
+        ))}
+        <label className="flex items-center gap-2">
+          <span className="w-12 text-muted">{t.subject}</span>
+          <input className={input} value={fields.subject} onChange={change('subject')} />
+        </label>
+        <textarea
+          aria-label={t.compose}
+          className={`${input} min-h-60`}
+          value={fields.text}
+          onChange={change('text')}
+        />
+        {problem ? (
+          <p role="alert" className="text-danger">
+            {problem}
+          </p>
+        ) : null}
+        <div className="flex items-center gap-2">
+          <button
+            type="submit"
+            disabled={busy}
+            className="rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent disabled:opacity-50"
+          >
+            {t.send}
+          </button>
+          <label className="flex items-center gap-2">
+            <span className="text-muted">{t.sendLater}</span>
+            <input
+              type="datetime-local"
+              className="rounded-lg border border-line bg-canvas px-2 py-1"
+              onChange={(event) => {
+                if (event.target.value) void send(new Date(event.target.value));
+              }}
+            />
+          </label>
+          <span className="ml-auto text-muted" role="status">
+            {saved ? t.draftSaved : ''}
+          </span>
+          <button type="button" className="rounded-lg px-3 py-2 hover:bg-hover" onClick={onClose}>
+            {t.discard}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
