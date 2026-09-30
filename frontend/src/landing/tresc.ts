@@ -32,25 +32,25 @@ export interface Krok {
 export const KROKI: Krok[] = [
   {
     numer: "1",
-    tytul: "Stara odbitka.",
+    tytul: "Stara odbitka",
     opis: "Wyblakły skan z 1974 roku. Nexus ogląda zdjęcie i planuje kolejne kroki.",
     znacznik: "Analiza zdjęcia · 800 × 800 px",
   },
   {
     numer: "2",
-    tytul: "Kolory wracają.",
+    tytul: "Kolory wracają",
     opis: "Nexus poprawia kolory, kontrast i ostrość. Bez programu graficznego po Twojej stronie.",
     znacznik: "Korekta zdjęcia · kolory, kontrast, ostrość",
   },
   {
     numer: "3",
-    tytul: "Cztery razy większe.",
+    tytul: "Cztery razy większe",
     opis: "Powiększenie AI z odtworzeniem szczegółów — ostro nawet na dużym wydruku.",
     znacznik: "Powiększenie AI · 800 → 3200 px",
   },
   {
     numer: "4",
-    tytul: "Kartka urodzinowa.",
+    tytul: "Kartka urodzinowa",
     opis: "Zdjęcie trafia na kartkę A5 z życzeniami. Plik PDF pobierasz gotowy do druku.",
     znacznik: "kartka-babcia-80.pdf · A5 · gotowa do druku",
   },
@@ -323,21 +323,64 @@ export const LICZBY = [
 export const ROZNICE = [
   {
     tytul: "Kończy gotowym plikiem",
-    opis: `Zamiast opisu „jak to zrobić” dostajesz PDF, DOCX, XLSX, archiwum ZIP albo poprawione zdjęcie. Pracę wykonuje agent ${LICZBA_PROGRAMOW} programami serwera.`,
+    opis: `Nie instrukcja, tylko PDF, DOCX, XLSX, archiwum ZIP albo poprawione zdjęcie – prosto do druku, do księgowej albo do rodziny. Pracę wykonuje agent ${LICZBA_PROGRAMOW} programami serwera.`,
   },
   {
     tytul: "Pamięta Twoje pliki",
-    opis: "Dokumenty, nagrania i notatki zostają w Twojej przestrzeni i są przeszukiwane po znaczeniu. Nie wklejasz tej samej umowy po raz trzeci.",
+    opis: "Dokumenty, nagrania i notatki czekają w Twojej przestrzeni i znajdują się po znaczeniu. Umowę wgrywasz raz, a nie trzy razy.",
   },
   {
     tytul: "Widzisz każdy krok",
-    opis: "Karta pracy pokazuje nazwę narzędzia i czas kroku. Zadanie zatrzymasz w każdej chwili — na komputerze klawiszem Esc.",
+    opis: "Każdy krok ma nazwę narzędzia i czas, a zadanie zatrzymasz w każdej chwili – na komputerze klawiszem Esc. Pracujesz pod pełną kontrolą.",
   },
   {
     tytul: "Jedno okno zamiast sześciu",
-    opis: "Rozmowa, poczta, kalendarz, chmura osobista, dokumenty i badania stoją obok siebie, pod jednym logowaniem.",
+    opis: "Rozmowa, poczta, kalendarz, chmura, dokumenty i badania obok siebie, pod jednym logowaniem. Koniec z przeskakiwaniem między kartami.",
   },
 ];
+
+/** Para „przed i po” w sekcji „Jak to działa”: materiał zespołu Danaco (przykład poglądowy, `public/przyklady`). */
+export const PRZED_I_PO = {
+  przed: { src: "/przyklady/zdjecie-przed.webp", alt: "Wyblakła odbitka w sepii: uśmiechnięta kobieta w ogrodzie, kolory zszarzałe, obraz miękki i ziarnisty", szerokosc: 800, wysokosc: 800 },
+  po: { src: "/przyklady/zdjecie-po.webp", alt: "To samo zdjęcie po pracy Nexusa: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra", szerokosc: 800, wysokosc: 800 },
+  podpis: "Przykład poglądowy zespołu Danaco: wyblakła odbitka i ta sama odbitka po jednym poleceniu.",
+  plik: { adres: "/przyklady/kartka-urodzinowa-a5.pdf", etykieta: "Pobierz kartkę A5 (PDF)" },
+};
+
+export interface PrzykladDoPobrania {
+  tytul: string;
+  opis: string;
+  format: string;
+  adres: string;
+}
+
+/** Trzy pliki wynikowe do pobrania w sekcji „Zaufanie” – przykłady własne Danaco, bez opinii klientów. */
+export const PRZYKLADY_DO_POBRANIA: PrzykladDoPobrania[] = [
+  {
+    tytul: "Kartka do druku",
+    opis: "Odnowione zdjęcie złożone w kartkę A5 z życzeniami. Otwierasz i drukujesz.",
+    format: "PDF",
+    adres: "/przyklady/kartka-urodzinowa-a5.pdf",
+  },
+  {
+    tytul: "Arkusz z faktur",
+    opis: "Data, kontrahent, numer, netto, VAT i brutto w jednej tabeli, z sumą na dole.",
+    format: "XLSX",
+    adres: "/przyklady/zestawienie-faktur.xlsx",
+  },
+  {
+    tytul: "Notatka z nagrania",
+    opis: "Streszczenie, ustalenia i lista zadań z kilkuminutowej rozmowy zespołu.",
+    format: "DOCX",
+    adres: "/przyklady/notatka-ze-spotkania.docx",
+  },
+];
+
+/** „Kto tworzy Nexusa”: spółka i dane kontaktowe z `portal/sprzedawca.ts`, autor jak na stronie /portal/s/autor. */
+export const TWORCA_NEXUSA = {
+  autor: "Dariusz Naharnowicz",
+  zajawka: "Za Nexusem stoi spółka z Cieszyna i autor, do którego napiszesz wprost.",
+};
 
 // „Widzisz każdy krok” mówi już karta w sekcji różnic — na jednej stronie ten nagłówek pada raz.
 export const ZASADY = [

@@ -2,7 +2,7 @@
 // Treść i zachowanie: landing/LANDING_PAGE_SPEC.md, rozdz. 7.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CheckIcon, ChevronIcon, FileIcon, PlusIcon, StopIcon } from "../components/icons";
+import { CheckIcon, ChevronIcon, DownloadIcon, FileIcon, PlusIcon, StopIcon } from "../components/icons";
 import { ArrowRightIcon, DocumentIcon, GlobeIcon, LockIcon, ShieldIcon } from "../shell/icons";
 import {
   FILMY,
@@ -11,8 +11,11 @@ import {
   LICZBY,
   NAGRANIA,
   PLANY,
+  PRZED_I_PO,
+  PRZYKLADY_DO_POBRANIA,
   ROZNICE,
   TECHNOLOGIE,
+  TWORCA_NEXUSA,
   ZASADY,
   type FilmPromocyjny,
 } from "./tresc";
@@ -59,6 +62,8 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
+import { SPRZEDAWCA, adresSiedziby } from "../portal/sprzedawca";
+import { sciezka } from "../portal/trasy";
 import { adresZakupu } from "../rejestracja";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, useTlo, useWejscieDoAplikacji } from "./uzyj";
@@ -116,6 +121,51 @@ export function Naglowek({
   );
 }
 
+/**
+ * Wynik „przed i po” tuż pod nagłówkiem „Jak to działa”: dwa obrazy obok siebie i odnośnik do
+ * pliku wynikowego. Zwykłe elementy `<img>` z wymiarami i `loading="lazy"` – bez skryptu, więc
+ * prerender i hydratacja widzą to samo, a obrazy nie wchodzą do pierwszego ekranu (LCP).
+ */
+function PrzedIPo() {
+  const { przed, po, podpis, plik } = PRZED_I_PO;
+  return (
+    <figure className="przed-po mx-auto mt-12 max-w-3xl md:mt-14">
+      <div className="grid grid-cols-2 gap-3 md:gap-5">
+        {(
+          [
+            ["Przed", przed],
+            ["Po", po],
+          ] as const
+        ).map(([etykieta, obraz]) => (
+          <div key={etykieta} className="przed-po__kadr relative overflow-hidden rounded-xl border border-line bg-raised">
+            <img
+              src={obraz.src}
+              alt={obraz.alt}
+              width={obraz.szerokosc}
+              height={obraz.wysokosc}
+              loading="lazy"
+              decoding="async"
+              className="block h-auto w-full"
+            />
+            <span
+              className={`przed-po__znacznik absolute top-2 left-2 rounded-full px-3 py-1 text-xs font-semibold md:top-3 md:left-3 ${etykieta === "Po" ? "bg-accent-fill text-on-accent" : "bg-app text-fg"}`}
+            >
+              {etykieta}
+            </span>
+          </div>
+        ))}
+      </div>
+      <figcaption className="mt-4 flex flex-col items-center gap-1 text-center text-sm text-muted sm:flex-row sm:justify-center sm:gap-3">
+        <span>{podpis}</span>
+        <a href={plik.adres} download className="odsylacz-w-tekscie inline-flex items-center gap-1.5 pointer-coarse:min-h-11">
+          <DownloadIcon size={14} aria-hidden="true" />
+          {plik.etykieta}
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
 /** „Jedno zdanie. Cztery kroki.” — droga od wyblakłej odbitki do kartki do druku. */
 export function SekcjaKroki() {
   const [element, widoczne] = useWidocznosc<HTMLOListElement>();
@@ -125,9 +175,10 @@ export function SekcjaKroki() {
       <Naglowek
         nad="Jak to działa"
         tytul="Jedno zdanie. Cztery kroki."
-        akapit="„Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Resztę Nexus rozpisuje sam — a Ty widzisz każdy krok."
+        akapit="„Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Resztę rozpisuje Nexus, a Ty widzisz każdy krok."
         srodek
       />
+      <PrzedIPo />
       {/* Kreska postępu biegnie przez numery kroków i rysuje się, gdy siatka wejdzie w kadr. */}
       <ol
         ref={element}
@@ -157,7 +208,7 @@ export function SekcjaKroki() {
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
           Wejdź na /wyprobuj
         </a>{" "}
-        i wgraj jedno — plik dostaniesz w tej samej rozmowie.
+        i wgraj jedno – plik dostaniesz w tej samej rozmowie.
       </p>
     </Sekcja>
   );
@@ -179,7 +230,7 @@ export function SekcjaRoznice() {
       <Naglowek
         nad="Czym to się różni"
         tytul="Opisujesz wynik. Dostajesz plik."
-        akapit="Rozmowa z czatem kończy się tekstem na ekranie. Praca w Nexusie kończy się plikiem, który wydrukujesz, wyślesz albo wrzucisz do księgowości."
+        akapit="Czat podpowiada, jak coś zrobić. Nexus robi to za Ciebie i oddaje gotowy plik: PDF do druku, arkusz dla księgowej albo odnowione zdjęcie."
         srodek
       />
       {/* Cztery karty w jednym rzędzie na pełną szerokość pasma; każda w innej barwie marki,
@@ -493,19 +544,94 @@ export function SekcjaPrywatnosc() {
   );
 }
 
-/** Zaufanie — liczby sprawdzalne w aplikacji, bez opinii i logotypów klientów. */
+/** Trzy gotowe pliki wynikowe do pobrania: przykłady własne Danaco, bez opinii i logotypów klientów. */
+function PrzykladyDoPobrania() {
+  return (
+    <div className="mt-14">
+      <ul className="grid gap-4 md:grid-cols-3">
+        {PRZYKLADY_DO_POBRANIA.map(({ tytul, opis, format, adres }) => (
+          <li key={adres} className="landing-karta group flex flex-col p-6">
+            <span className="flex items-center justify-between">
+              <span className="grid size-10 place-items-center rounded-lg bg-accent-soft text-accent">
+                <FileIcon size={18} />
+              </span>
+              <span className="rounded-full border border-line px-2.5 py-1 font-mono text-xs text-muted">{format}</span>
+            </span>
+            <h3 className="mt-5 font-heading text-lg font-bold tracking-tight">{tytul}</h3>
+            <p className="mt-2 flex-1 leading-relaxed text-muted">{opis}</p>
+            <a
+              href={adres}
+              download
+              className="odsylacz-w-tekscie mt-5 inline-flex items-center gap-2 text-sm font-medium pointer-coarse:min-h-11"
+            >
+              <DownloadIcon size={15} aria-hidden="true" />
+              Pobierz {format}
+              <span className="sr-only"> – {tytul}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-center text-sm text-subtle">Przykłady przygotował zespół Danaco na danych fikcyjnych.</p>
+    </div>
+  );
+}
+
+/** „Kto tworzy Nexusa”: spółka, autor i adres kontaktowy – dane ze stopki (`portal/sprzedawca.ts`) i strony autora. */
+function KtoTworzy() {
+  return (
+    <div className="kto-tworzy landing-karta mt-10 grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-10 md:p-8">
+      <div>
+        <h3 className="font-heading text-2xl font-bold tracking-tight">Kto tworzy Nexusa</h3>
+        <p className="mt-3 leading-relaxed text-muted">{TWORCA_NEXUSA.zajawka}</p>
+        <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <a href={sciezka("strona", "autor")} className="odsylacz-w-tekscie inline-flex items-center pointer-coarse:min-h-11">
+            Poznaj autora
+          </a>
+          <a href={sciezka("strona", "o-danaco-nexus")} className="odsylacz-w-tekscie inline-flex items-center pointer-coarse:min-h-11">
+            O Danaco Nexus
+          </a>
+        </p>
+      </div>
+      <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="text-subtle">Spółka</dt>
+          <dd className="mt-1 font-medium">{SPRZEDAWCA.nazwa}</dd>
+        </div>
+        <div>
+          <dt className="text-subtle">Siedziba</dt>
+          <dd className="mt-1 font-medium">{adresSiedziby()}</dd>
+        </div>
+        <div>
+          <dt className="text-subtle">Autor</dt>
+          <dd className="mt-1 font-medium">{TWORCA_NEXUSA.autor}</dd>
+        </div>
+        <div>
+          <dt className="text-subtle">Kontakt</dt>
+          <dd className="mt-1 font-medium">
+            <a href={`mailto:${SPRZEDAWCA.poczta}`} className="odsylacz-w-tekscie">
+              {SPRZEDAWCA.poczta}
+            </a>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+/** Zaufanie: pliki do pobrania, liczby sprawdzalne w aplikacji i dane twórców; bez opinii klientów. */
 export function SekcjaZaufanie() {
   const [liczby, widoczne, zmierzone] = useWidocznosc<HTMLDListElement>();
   return (
     <Sekcja id="zaufanie">
       <Naglowek
         nad="Zaufanie"
-        tytul="Liczby, które sprawdzisz w aplikacji."
-        akapit="Każda liczba niżej pochodzi z działającej usługi. Sprawdzisz ją pod /wyprobuj, bez zakładania konta."
+        tytul="Zobacz wynik, zanim zaczniesz"
+        akapit="Pobierz kartkę do druku, arkusz z faktur i notatkę z nagrania – takie pliki Nexus oddaje po jednym poleceniu. Pod spodem konkretne liczby zamiast obietnic."
         srodek
       />
+      <PrzykladyDoPobrania />
       {/* Liczby odliczają się od zera przy wejściu w widok (`Licznik`). */}
-      <dl ref={liczby} className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <dl ref={liczby} className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {LICZBY.map(({ liczba, podpis }, indeks) => (
           // Kafel stoi od razu, a odsłania się jego treść: `<dl>` dopuszcza wokół pary dt/dd tylko
           // jeden `<div>`, a klasa odsłaniania na tym samym elemencie co `landing-karta` przejmuje
@@ -558,6 +684,7 @@ export function SekcjaZaufanie() {
           </li>
         ))}
       </ul>
+      <KtoTworzy />
     </Sekcja>
   );
 }
