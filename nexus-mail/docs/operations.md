@@ -48,7 +48,8 @@ uwierzytelniającą i wylogowuje obce urządzenia (sekcja „Bezpieczeństwo”)
 pokazuje, co wyszło.
 
 **Grupa (lista dystrybucyjna) w domenie organizacji** — portal: Domeny → „Grupy” przy domenie → nazwa
-i członkowie; zmiana członków i usunięcie w tym samym miejscu (rola admin lub owner).
+i członkowie; zmiana członków i usunięcie w tym samym miejscu (rola admin lub owner). Dostępne dla
+domen zweryfikowanych (rekordy DNS na miejscu) — serwer poczty nie obsługuje jeszcze domeny oczekującej.
 
 **Limit skrzynki** — portal: Użytkownicy → Skrzynki → „Limit (GB)” (rola admin lub owner).
 
