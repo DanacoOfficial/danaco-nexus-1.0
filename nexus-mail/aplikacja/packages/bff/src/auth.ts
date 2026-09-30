@@ -1,6 +1,6 @@
-import { open, pkcePair, randomToken, seal } from './crypto';
-import { OidcError, type OidcClient } from './oidc';
-import { SessionStore } from './session';
+import { open, pkcePair, randomToken, seal } from './crypto.js';
+import { OidcError, type OidcClient } from './oidc.js';
+import { SessionStore } from './session.js';
 
 export const SESSION_COOKIE = '__Host-nm_session';
 export const LOGIN_COOKIE = '__Host-nm_login';
@@ -19,6 +19,13 @@ export interface AuthContext {
   sessions: SessionStore;
   key: Buffer;
   publicUrl: string;
+  /**
+   * Resource indicators requested at sign-in (RFC 8707); the first one is exchanged with the code and
+   * the others are obtained with the refresh token when first needed.
+   */
+  resources: readonly [string, ...string[]];
+  /** Requested scopes; the OIDC client's default (webmail) when omitted. */
+  scope?: string;
   now?: () => number;
 }
 
@@ -67,7 +74,8 @@ export async function startLogin(
     challenge,
     state: transaction.state,
     nonce: transaction.nonce,
-    resources: ['urn:nexus:mail', 'urn:nexus:accounts'],
+    resources: context.resources,
+    ...(context.scope ? { scope: context.scope } : {}),
   });
   return {
     location,
@@ -105,7 +113,7 @@ export async function completeLogin(
     code,
     transaction.verifier,
     redirectUri(context.publicUrl),
-    'urn:nexus:mail',
+    context.resources[0],
   );
   if (!tokens.id_token) throw new OidcError('invalid_id_token', 'The sign-in response has no ID token');
   const identity = await context.oidc.verifyIdToken(tokens.id_token, transaction.nonce);
@@ -115,7 +123,7 @@ export async function completeLogin(
     name: identity.name,
     idToken: tokens.id_token,
     refreshToken: tokens.refresh_token ?? null,
-    access: { 'urn:nexus:mail': SessionStore.accessFrom(tokens, now) },
+    access: { [context.resources[0]]: SessionStore.accessFrom(tokens, now) },
     createdAt: now,
   });
   return { sessionId, returnTo: transaction.returnTo };

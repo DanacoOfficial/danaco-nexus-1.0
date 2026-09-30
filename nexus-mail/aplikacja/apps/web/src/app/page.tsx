@@ -2,7 +2,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { MailApp } from '../components/mail-app';
 import { localeFromLanguage } from '../i18n/messages';
-import { SESSION_COOKIE } from '../server/auth';
+import { SESSION_COOKIE } from '@nexus-mail/bff';
 import { runtime } from '../server/runtime';
 
 export const dynamic = 'force-dynamic';

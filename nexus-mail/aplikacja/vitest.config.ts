@@ -10,6 +10,7 @@ export default defineConfig({
       '@nexus-mail/jmap-client': source('jmap-client'),
       '@nexus-mail/domain': source('domain'),
       '@nexus-mail/sync': source('sync'),
+      '@nexus-mail/bff': source('bff'),
     },
   },
   test: {

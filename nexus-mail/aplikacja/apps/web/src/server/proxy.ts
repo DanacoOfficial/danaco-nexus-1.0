@@ -1,5 +1,5 @@
-import type { OidcClient } from './oidc';
-import { SessionExpiredError, type SessionStore } from './session';
+import type { OidcClient } from '@nexus-mail/bff';
+import { SessionExpiredError, type SessionStore } from '@nexus-mail/bff';
 
 /** Upstream paths the webmail may reach; everything else on the mail server stays private. */
 const ALLOWED = [

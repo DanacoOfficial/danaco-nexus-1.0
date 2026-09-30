@@ -6,8 +6,8 @@ import {
   readCookie,
   SESSION_COOKIE,
   startLogin,
-} from './auth';
-import { OidcError } from './oidc';
+} from '@nexus-mail/bff';
+import { OidcError } from '@nexus-mail/bff';
 import { proxyImage } from './image-proxy';
 import { crossSiteRejected, proxyJmap } from './proxy';
 import { renderEmail } from './render';
