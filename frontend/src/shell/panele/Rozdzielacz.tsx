@@ -90,11 +90,11 @@ export function Rozdzielacz({ proporcja, min, max, kontener, naZmiane }: Props) 
       onPointerMove={naPrzesuniecie}
       onPointerUp={zakoncz}
       onPointerCancel={zakoncz}
-      className="group relative z-10 -mx-3 flex w-6 flex-none cursor-col-resize touch-none select-none justify-center"
+      className="group relative z-10 -mx-3 flex w-6 flex-none cursor-col-resize touch-none select-none justify-center outline-none"
     >
       <span
         aria-hidden="true"
-        className="h-full w-px bg-line-strong transition-[width,background-color] group-hover:w-0.5 group-hover:bg-accent group-focus-visible:w-0.5 group-focus-visible:bg-accent"
+        className="h-full w-px bg-line-strong transition-[width,background-color] group-hover:w-0.5 group-hover:bg-accent group-focus-visible:w-1 group-focus-visible:bg-accent"
       />
     </div>
   );
