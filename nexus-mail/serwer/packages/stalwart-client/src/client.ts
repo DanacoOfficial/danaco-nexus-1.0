@@ -655,6 +655,41 @@ export class StalwartAdminClient {
       throw writeError(failure, `Could not release message ${emailId} of ${accountId}`);
   }
 
+  // Shared mailboxes (RFC 4314 ACLs exposed through JMAP `shareWith`)
+
+  /**
+   * Gives `principalId` the rights on every folder of the account, or withdraws them with `null`,
+   * and returns how many folders changed. Granting on an account without folders is refused, so no
+   * grant is ever recorded that shares nothing. Folders created later do not inherit the rights.
+   */
+  async shareFolders(accountId: string, principalId: string, rights: ShareRights | null): Promise<number> {
+    const listed = StalwartAdminClient.response(
+      await this.transport.call(
+        [['Mailbox/get', { accountId, ids: null, properties: ['id'] }]],
+        undefined,
+        SHARE_CAPABILITIES,
+      ),
+      'Mailbox/get',
+    );
+    const ids = (Array.isArray(listed['list']) ? listed['list'] : [])
+      .map((entry) => text(asRecord(entry)['id']))
+      .filter((id) => id.length > 0);
+    if (ids.length === 0) {
+      if (rights === null) return 0;
+      throw new StalwartError(`Account ${accountId} has no folders to share`, 'noFolders', 409);
+    }
+    const value = rights === null ? null : SHARE_RIGHTS[rights];
+    const update = Object.fromEntries(ids.map((id) => [id, { [`shareWith/${principalId}`]: value }]));
+    const result = StalwartAdminClient.response(
+      await this.transport.call([['Mailbox/set', { accountId, update }]], undefined, SHARE_CAPABILITIES),
+      'Mailbox/set',
+    );
+    for (const [id, failure] of Object.entries(asRecord(result['notUpdated']))) {
+      throw writeError(failure, `Could not share folder ${id} of ${accountId}`);
+    }
+    return ids.length;
+  }
+
   /** Destroys a quarantined message. */
   async destroyJunkEmail(accountId: string, emailId: string): Promise<void> {
     await this.junkEmail(accountId, emailId);
@@ -674,6 +709,19 @@ export class StalwartAdminClient {
  */
 const SPAM_SCORE_HEADER = 'header:X-Spam-Score:asText';
 const SPAM_STATUS_HEADER = 'header:X-Spam-Status:asText';
+
+/** Access to a shared mailbox: reading it, or reading it and sending on its behalf. */
+export type ShareRights = 'read' | 'read-send';
+
+const READ_RIGHTS = { mayReadItems: true, maySetSeen: true, maySetKeywords: true } as const;
+
+/** JMAP sharing rights of each access level; `maySubmit` lets the delegate send as the mailbox. */
+export const SHARE_RIGHTS: Record<ShareRights, Record<string, boolean>> = {
+  read: { ...READ_RIGHTS },
+  'read-send': { ...READ_RIGHTS, mayAddItems: true, mayRemoveItems: true, maySubmit: true },
+};
+
+const SHARE_CAPABILITIES = [...MAIL_CAPABILITIES, 'urn:ietf:params:jmap:mail:share'] as const;
 
 export interface JunkEmailSummary {
   id: string;

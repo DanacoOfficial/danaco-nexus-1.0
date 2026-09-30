@@ -150,6 +150,66 @@ export class MailboxesService {
     return this.get(id);
   }
 
+  /**
+   * Creates a shared mailbox: a group account on the mail server without an owner or a password,
+   * used by members through folder sharing (ADR-0030). An administrator creates it in a verified
+   * domain, so it skips the new-account probation. Role names (`biuro`, `kontakt`, `abuse`...) are
+   * what shared mailboxes are for, so in a customer's own domain they are allowed; the syntax rules
+   * and the post-deletion reservation still apply.
+   */
+  async createShared(input: Omit<CreateMailboxInput, 'ownerSubject'>, actor: string): Promise<MailboxView> {
+    const localPart = normalizeLocalPart(input.localPart);
+    const usable = await this.domains.requireUsable(input.domain);
+    const domain = usable.name;
+    const address = `${localPart}@${domain}`;
+    const rejection = checkLocalPart(localPart);
+    const roleName = rejection === 'reserved' || rejection === 'confusable';
+    if (rejection && !(roleName && usable.kind === 'customer')) {
+      throw new DomainProblem(
+        409,
+        'address-unavailable',
+        'Address not available',
+        REJECTION_MESSAGES[rejection],
+        {
+          address,
+        },
+      );
+    }
+    if (await this.store.isAddressTaken(address, this.clock())) {
+      throw new DomainProblem(
+        409,
+        'address-unavailable',
+        'Address not available',
+        'This address is not available.',
+        {
+          address,
+        },
+      );
+    }
+    const id = await this.stalwart.createGroup({
+      name: localPart,
+      domain,
+      quotaBytes: input.quotaBytes ?? this.config.DEFAULT_QUOTA_BYTES,
+      ...(input.displayName ? { description: input.displayName } : {}),
+    });
+    await this.store.insertMailbox({
+      id,
+      address,
+      domain,
+      kind: 'shared',
+      ownerSubject: null,
+      legalHold: false,
+      probationUntil: null,
+    });
+    await this.store.audit({
+      actor,
+      action: 'mailbox.create',
+      target: address,
+      details: { id, kind: 'shared' },
+    });
+    return this.get(id);
+  }
+
   /** Domains a person may use themselves: the platform's self-service domains and their own. */
   private async selfServiceDomains(subject: string): Promise<string[]> {
     return [...this.config.SELF_SERVICE_DOMAINS, ...(await this.store.domainsOwnedBy(subject))];

@@ -432,6 +432,207 @@ describe('organization quarantine', () => {
   });
 });
 
+describe('organization shared mailboxes', () => {
+  const org = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
+  const other = '1c7d8b3f-9e2a-4d4b-8f6c-2b3c4d5e6f70';
+  const unknown = '2d8e9c4a-0f3b-4e5c-9a7d-3c4d5e6f7081';
+
+  async function seed(): Promise<Harness> {
+    const harness = await createHarness();
+    h = harness;
+    const api = request(harness.app.getHttpServer());
+    await api.put(`/v1/organizations/${org}`).set(harness.auth).send({ name: 'Acme' }).expect(204);
+    await api.put(`/v1/organizations/${other}`).set(harness.auth).send({ name: 'Other' }).expect(204);
+    await harness.pool.query(
+      `INSERT INTO domains (name, organization_id, kind, ownership_token, verified_at) VALUES
+       ('acme.example', $1, 'customer', 't1', now()), ('other.example', $2, 'customer', 't2', now()),
+       ('pending.example', $1, 'customer', 't3', NULL)`,
+      [org, other],
+    );
+    for (const domain of ['acme.example', 'other.example', 'pending.example'])
+      await harness.stalwart.createDomain(domain);
+    await harness.pool.query(
+      `INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold) VALUES
+       ('a1', 'ann@acme.example', 'acme.example', 'user', 'ann', false),
+       ('a2', 'bob@acme.example', 'acme.example', 'user', 'bob', false),
+       ('a3', 'eve@other.example', 'other.example', 'user', 'eve', false)`,
+    );
+    return harness;
+  }
+
+  it('creates a shared mailbox in a verified domain of the organization only', async () => {
+    const h = await seed();
+    const api = request(h.app.getHttpServer());
+    const base = `/v1/organizations/${org}/shared-mailboxes`;
+    expect((await api.get(base).set(h.auth).expect(200)).body).toEqual([]);
+    const created = await api
+      .post(base)
+      .set(h.auth)
+      .set('x-nexus-actor', 'admin-api')
+      .send({ localPart: 'Biuro', domain: 'ACME.example', displayName: 'Biuro' })
+      .expect(201);
+    expect(created.body).toEqual({
+      id: expect.any(String),
+      address: 'biuro@acme.example',
+      domain: 'acme.example',
+      legalHold: false,
+      members: [],
+    });
+    expect(h.stalwart.groups.has(created.body.id)).toBe(true);
+    expect([...h.stalwart.lookup.values()].some((keys) => keys.has('biuro@acme.example'))).toBe(false);
+    const taken = await api.post(base).set(h.auth).send({ localPart: 'biuro', domain: 'acme.example' });
+    expect(taken.status).toBe(409);
+    expect(taken.body.type).toContain('address-unavailable');
+    const invalid = await api.post(base).set(h.auth).send({ localPart: 'a', domain: 'acme.example' });
+    expect(invalid.status).toBe(409);
+    expect(invalid.body.detail).toBe('The name must have at least 3 characters.');
+    await h.pool.query(
+      `INSERT INTO domains (name, organization_id, kind, ownership_token, verified_at)
+       VALUES ('mail.acme.example', $1, 'system', 't4', now())`,
+      [org],
+    );
+    await h.stalwart.createDomain('mail.acme.example');
+    const system = await api.post(base).set(h.auth).send({ localPart: 'abuse', domain: 'mail.acme.example' });
+    expect(system.status).toBe(409);
+    const pending = await api.post(base).set(h.auth).send({ localPart: 'x', domain: 'pending.example' });
+    expect(pending.body.type).toContain('domain-not-verified');
+    const foreign = await api.post(base).set(h.auth).send({ localPart: 'x', domain: 'other.example' });
+    expect(foreign.status).toBe(404);
+    expect(foreign.body.type).toContain('domain-not-found');
+    await api.post(base).set(h.auth).send({ localPart: 'x', domain: 'missing.example' }).expect(404);
+    await api.post(base).set(h.auth).send({ localPart: '', domain: 'acme.example' }).expect(400);
+    await api
+      .post(`/v1/organizations/${unknown}/shared-mailboxes`)
+      .set(h.auth)
+      .send({ localPart: 'x', domain: 'acme.example' })
+      .expect(404);
+    await api.get(`/v1/organizations/${unknown}/shared-mailboxes`).set(h.auth).expect(404);
+    await api.get(base).expect(401);
+    const listed = await api.get(base).set(h.auth).expect(200);
+    expect(listed.body.map((entry: { address: string }) => entry.address)).toEqual(['biuro@acme.example']);
+    expect(
+      (await api.get(`/v1/organizations/${other}/shared-mailboxes`).set(h.auth).expect(200)).body,
+    ).toEqual([]);
+    const audit = await api.get('/v1/audit').set(h.auth).expect(200);
+    const actions = audit.body.map((entry: { action: string }) => entry.action);
+    expect(actions).toContain('organization.shared.create');
+  });
+
+  it('grants, changes and revokes access of users of the same organization', async () => {
+    const h = await seed();
+    const api = request(h.app.getHttpServer());
+    const base = `/v1/organizations/${org}/shared-mailboxes`;
+    const { id } = (
+      await api.post(base).set(h.auth).send({ localPart: 'biuro', domain: 'acme.example' }).expect(201)
+    ).body as { id: string };
+    const granted = await api
+      .put(`${base}/${id}/members`)
+      .set(h.auth)
+      .send({ address: 'Ann@acme.example', rights: 'read' })
+      .expect(200);
+    expect(granted.body.members).toEqual([{ mailboxId: 'a1', address: 'ann@acme.example', rights: 'read' }]);
+    expect(h.stalwart.shares.get(id)?.get('a1')).toBe('read');
+    await api
+      .put(`${base}/${id}/members`)
+      .set(h.auth)
+      .send({ address: 'bob@acme.example', rights: 'read' })
+      .expect(200);
+    const changed = await api
+      .put(`${base}/${id}/members`)
+      .set(h.auth)
+      .send({ address: 'ann@acme.example', rights: 'read-send' })
+      .expect(200);
+    expect(changed.body.members).toEqual([
+      { mailboxId: 'a1', address: 'ann@acme.example', rights: 'read-send' },
+      { mailboxId: 'a2', address: 'bob@acme.example', rights: 'read' },
+    ]);
+    expect(h.stalwart.shares.get(id)?.get('a1')).toBe('read-send');
+    const foreign = await api
+      .put(`${base}/${id}/members`)
+      .set(h.auth)
+      .send({ address: 'eve@other.example', rights: 'read' })
+      .expect(404);
+    expect(foreign.body.type).toContain('member-not-found');
+    const selfShare = await api
+      .put(`${base}/${id}/members`)
+      .set(h.auth)
+      .send({ address: 'biuro@acme.example', rights: 'read' });
+    expect(selfShare.status).toBe(404);
+    await api
+      .put(`${base}/${id}/members`)
+      .set(h.auth)
+      .send({ address: 'ann@acme.example', rights: 'admin' })
+      .expect(400);
+    const notShared = await api
+      .put(`${base}/a1/members`)
+      .set(h.auth)
+      .send({ address: 'bob@acme.example', rights: 'read' })
+      .expect(404);
+    expect(notShared.body.type).toContain('mailbox-not-found');
+    await api
+      .put(`/v1/organizations/${other}/shared-mailboxes/${id}/members`)
+      .set(h.auth)
+      .send({ address: 'eve@other.example', rights: 'read' })
+      .expect(404);
+    h.stalwart.failNext = new StalwartError('no folders', 'noFolders', 409);
+    await api
+      .put(`${base}/${id}/members`)
+      .set(h.auth)
+      .send({ address: 'bob@acme.example', rights: 'read-send' })
+      .expect(409);
+    expect(h.stalwart.shares.get(id)?.get('a2')).toBe('read');
+
+    await api.delete(`${base}/${id}/members/a2`).set(h.auth).expect(204);
+    expect(h.stalwart.shares.get(id)?.has('a2')).toBe(false);
+    const again = await api.delete(`${base}/${id}/members/a2`).set(h.auth).expect(404);
+    expect(again.body.type).toContain('member-not-found');
+    await api.delete(`/v1/organizations/${other}/shared-mailboxes/${id}/members/a1`).set(h.auth).expect(404);
+    await api
+      .delete(`${base}/${id}/members/${'x'.repeat(201)}`)
+      .set(h.auth)
+      .expect(400);
+    const listed = await api.get(base).set(h.auth).expect(200);
+    expect(listed.body[0].members).toEqual([
+      { mailboxId: 'a1', address: 'ann@acme.example', rights: 'read-send' },
+    ]);
+    const audit = await api.get('/v1/audit').set(h.auth).expect(200);
+    const actions = audit.body.map((entry: { action: string }) => entry.action);
+    expect(actions.filter((a: string) => a === 'organization.shared.grant')).toHaveLength(3);
+    expect(actions.filter((a: string) => a === 'organization.shared.revoke')).toHaveLength(1);
+  });
+
+  it('deletes a shared mailbox with its grants, refusing under legal hold', async () => {
+    const h = await seed();
+    const api = request(h.app.getHttpServer());
+    const base = `/v1/organizations/${org}/shared-mailboxes`;
+    const { id } = (
+      await api.post(base).set(h.auth).send({ localPart: 'biuro', domain: 'acme.example' }).expect(201)
+    ).body as { id: string };
+    await api
+      .put(`${base}/${id}/members`)
+      .set(h.auth)
+      .send({ address: 'ann@acme.example', rights: 'read' })
+      .expect(200);
+    await h.pool.query('UPDATE mailboxes SET legal_hold = true WHERE id = $1', [id]);
+    const held = await api.delete(`${base}/${id}`).set(h.auth).expect(409);
+    expect(held.body.type).toContain('legal-hold');
+    await h.pool.query('UPDATE mailboxes SET legal_hold = false WHERE id = $1', [id]);
+    await api.delete(`/v1/organizations/${other}/shared-mailboxes/${id}`).set(h.auth).expect(404);
+    await api.delete(`${base}/a1`).set(h.auth).expect(404);
+    await api.delete(`${base}/${id}`).set(h.auth).expect(204);
+    expect(h.stalwart.accounts.has(id)).toBe(false);
+    expect((await api.get(base).set(h.auth).expect(200)).body).toEqual([]);
+    const { rows } = await h.pool.query('SELECT count(*) AS count FROM shared_mailbox_grants');
+    expect(Number((rows[0] as { count: string }).count)).toBe(0);
+    const reused = await api.post(base).set(h.auth).send({ localPart: 'biuro', domain: 'acme.example' });
+    expect(reused.status).toBe(409);
+    const audit = await api.get('/v1/audit').set(h.auth).expect(200);
+    expect(audit.body.map((entry: { action: string }) => entry.action)).toContain(
+      'organization.shared.delete',
+    );
+  });
+});
+
 describe('service tokens', () => {
   it('accepts any configured token', () => {
     expect(matchesAnyToken('b', ['a', 'b'])).toBe(true);
@@ -442,7 +643,12 @@ describe('service tokens', () => {
 describe('database', () => {
   it('applies migrations once', async () => {
     const pool = memoryPool();
-    expect(await migrate(pool)).toEqual(['0001_initial', '0002_list_owners', '0003_domain_owners']);
+    expect(await migrate(pool)).toEqual([
+      '0001_initial',
+      '0002_list_owners',
+      '0003_domain_owners',
+      '0004_shared_mailbox_grants',
+    ]);
     expect(await migrate(pool)).toEqual([]);
   });
 

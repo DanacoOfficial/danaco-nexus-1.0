@@ -42,6 +42,16 @@ export interface MailboxRow {
   probationUntil: Date | null;
 }
 
+export type SharedRights = 'read' | 'read-send';
+
+export interface SharedGrantRow {
+  mailboxId: string;
+  memberId: string;
+  rights: SharedRights;
+  /** Filled when read; ignored when written. */
+  memberAddress?: string;
+}
+
 export interface RetentionMailboxRow {
   id: string;
   legalHold: boolean;
@@ -395,6 +405,49 @@ export class ControlPlaneStore {
 
   async deleteMailbox(id: string): Promise<void> {
     await this.db.query('DELETE FROM mailboxes WHERE id = $1', [id]);
+  }
+
+  // Shared mailbox grants
+
+  async upsertSharedGrant(grant: SharedGrantRow): Promise<void> {
+    await this.db.query(
+      `INSERT INTO shared_mailbox_grants (mailbox_id, member_id, rights, granted_at) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (mailbox_id, member_id) DO UPDATE SET rights = EXCLUDED.rights, granted_at = EXCLUDED.granted_at`,
+      [grant.mailboxId, grant.memberId, grant.rights, this.clock()],
+    );
+  }
+
+  /** Returns false when there was no such grant. */
+  async deleteSharedGrant(mailboxId: string, memberId: string): Promise<boolean> {
+    const result = await this.db.query(
+      'DELETE FROM shared_mailbox_grants WHERE mailbox_id = $1 AND member_id = $2',
+      [mailboxId, memberId],
+    );
+    return Number(result.rowCount) > 0;
+  }
+
+  /** Grants on the shared mailboxes in the domains of an organization, with the member's address. */
+  async organizationSharedGrants(organizationId: string): Promise<SharedGrantRow[]> {
+    const { rows } = await this.db.query<{
+      mailbox_id: string;
+      member_id: string;
+      rights: SharedRights;
+      address: string;
+    }>(
+      `SELECT g.mailbox_id, g.member_id, g.rights, m.address
+       FROM shared_mailbox_grants g
+       JOIN mailboxes s ON s.id = g.mailbox_id
+       JOIN domains d ON d.name = s.domain
+       JOIN mailboxes m ON m.id = g.member_id
+       WHERE d.organization_id = $1 ORDER BY m.address`,
+      [organizationId],
+    );
+    return rows.map((row) => ({
+      mailboxId: row.mailbox_id,
+      memberId: row.member_id,
+      rights: row.rights,
+      memberAddress: row.address,
+    }));
   }
 
   // Address reservation

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { spamScore, StalwartAdminClient, SUSPENDED_PERMISSIONS, toMailboxAccount } from './client.js';
+import {
+  SHARE_RIGHTS,
+  spamScore,
+  StalwartAdminClient,
+  SUSPENDED_PERMISSIONS,
+  toMailboxAccount,
+} from './client.js';
 import { apiPath, authorizationHeader, StalwartError, StalwartTransport } from './transport.js';
 
 type Store = Record<string, Record<string, Record<string, unknown>>>;
@@ -877,5 +883,68 @@ describe('quarantine', () => {
     expect(spamScore(null, 'No, score=-1.5')).toBe(-1.5);
     expect(spamScore('spam', 'Yes')).toBeNull();
     expect(spamScore(null, null)).toBeNull();
+  });
+});
+
+describe('shared folders', () => {
+  it('shares every folder of the account with the share capability and withdraws the rights', async () => {
+    const fake = new FakeStalwart();
+    fake.seed('Mailbox', 'm1', { name: 'Inbox' });
+    fake.seed('Mailbox', 'm2', { name: 'Sent' });
+    fake.seed('Mailbox', '', { name: 'broken' });
+    const admin = client(fake);
+    expect(await admin.shareFolders('g1', 'a7', 'read')).toBe(2);
+    const body = fake.requests.at(-1)!.body as {
+      using: string[];
+      methodCalls: [string, Record<string, unknown>, string][];
+    };
+    expect(body.using).toContain('urn:ietf:params:jmap:mail:share');
+    expect(body.methodCalls[0]).toEqual([
+      'Mailbox/set',
+      {
+        accountId: 'g1',
+        update: {
+          m1: { 'shareWith/a7': SHARE_RIGHTS.read },
+          m2: { 'shareWith/a7': SHARE_RIGHTS.read },
+        },
+      },
+      'c0',
+    ]);
+    expect(fake.store['Mailbox']!['m1']!['shareWith/a7']).toEqual({
+      mayReadItems: true,
+      maySetSeen: true,
+      maySetKeywords: true,
+    });
+    await admin.shareFolders('g1', 'a7', 'read-send');
+    expect(fake.store['Mailbox']!['m2']!['shareWith/a7']).toMatchObject({
+      maySubmit: true,
+      mayAddItems: true,
+    });
+    await admin.shareFolders('g1', 'a7', null);
+    expect(fake.store['Mailbox']!['m1']!['shareWith/a7']).toBeNull();
+  });
+
+  it('refuses to grant on an account without folders and reports refused folders', async () => {
+    const empty = new FakeStalwart();
+    await expect(client(empty).shareFolders('g1', 'a7', 'read')).rejects.toMatchObject({
+      type: 'noFolders',
+      status: 409,
+    });
+    expect(await client(empty).shareFolders('g1', 'a7', null)).toBe(0);
+    const malformed = new FakeStalwart();
+    malformed.fetch = (input) =>
+      Promise.resolve(
+        new Response(
+          String(input).endsWith('/jmap/session')
+            ? JSON.stringify({ apiUrl: '/jmap' })
+            : JSON.stringify({ methodResponses: [['Mailbox/get', { list: 'x' }, 'c0']] }),
+          { status: 200 },
+        ),
+      );
+    expect(await client(malformed).shareFolders('g1', 'a7', null)).toBe(0);
+    const refusing = new FakeStalwart();
+    refusing.seed('Mailbox', 'm1', { name: 'Inbox' });
+    refusing.rejectUpdate = { type: 'forbidden', description: 'no' };
+    await expect(client(refusing).shareFolders('g1', 'a7', 'read')).rejects.toMatchObject({ status: 422 });
   });
 });
