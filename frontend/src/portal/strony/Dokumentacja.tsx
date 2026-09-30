@@ -70,7 +70,14 @@ function TrescStrony({ slug }: { slug: string }) {
       : undefined,
   });
 
-  if (zasob.ladowanie) return <Ladowanie wierszy={4} etykieta="Wczytywanie strony dokumentacji" />;
+  if (zasob.ladowanie) {
+    // Wysokość ekranu, jak we wpisach (karta 4.10): stopka portalu nie podskakuje po wczytaniu treści.
+    return (
+      <div className="min-h-[100svh]">
+        <Ladowanie wierszy={4} etykieta="Wczytywanie strony dokumentacji" />
+      </div>
+    );
+  }
   if (zasob.blad || !pozycja) {
     return (
       <>
