@@ -1,13 +1,13 @@
 # Raport końcowy Nexus Mail
 
 Stan: 2026-09-30. Zlecenie: `docs/zlecenie.md`; szczegóły faz: `PROGRESS.md`; decyzje: `DECISIONS.md`
-(ADR 0001–0029); blokady zewnętrzne: `BLOCKERS.md`.
+(ADR 0001–0030); blokady zewnętrzne: `BLOCKERS.md`.
 
 ## Co wykonano — per repozytorium
 
 | Repozytorium | Commity | Zakres |
 |---|---|---|
-| `nexus-mail` | 106+ | webmail (JMAP, offline, Sieve, cofnięcie i planowanie wysyłki, wyszukiwanie, kalendarz z RSVP, zadania, kontakty, notatki, wiele kont, push, Copilot, hasła aplikacji), Account Center (skrzynki, aliasy, grupy, domeny z kreatorem DNS, bezpieczeństwo: TOTP, kody zapasowe, urządzenia), portal administratora (domeny i grupy, użytkownicy, skrzynki z limitem, aliasami, wstrzymaniem wysyłki i legal hold, role, audyt, ślad wiadomości, zasady logowania organizacji: MFA wymagane i minimalna długość hasła, retencja poczty, przegląd organizacji ze stanem usług, kwarantanna z podglądem nagłówków — sprawdzona testem integracyjnym na żywym Stalwarcie), desktop Tauri 2, mobile Expo, design system z 4 motywami i Storybookiem, marka, E2E i pomiary |
+| `nexus-mail` | 106+ | webmail (JMAP, offline, Sieve, cofnięcie i planowanie wysyłki, wyszukiwanie, kalendarz z RSVP, zadania, kontakty, notatki, wiele kont, push, Copilot, hasła aplikacji), Account Center (skrzynki, aliasy, grupy, domeny z kreatorem DNS, bezpieczeństwo: TOTP, kody zapasowe, urządzenia), portal administratora (domeny i grupy, użytkownicy, skrzynki z limitem, aliasami, wstrzymaniem wysyłki i legal hold, role, audyt, ślad wiadomości, zasady logowania organizacji: MFA wymagane i minimalna długość hasła, retencja poczty, przegląd organizacji ze stanem usług, kwarantanna z podglądem nagłówków — sprawdzona testem integracyjnym na żywym Stalwarcie, skrzynki współdzielone z prawami odczytu i wysyłki), desktop Tauri 2, mobile Expo, design system z 4 motywami i Storybookiem, marka, E2E i pomiary |
 | `nexus-mail-server` | 30 | plan Stalwarta 0.16.24 jako kod, `stalwart-init` (tryb recovery, klucz API), płaszczyzna sterowania (domeny, DKIM z rotacją, skrzynki, listy, samoobsługa, ślad wiadomości, organizacje), OpenTelemetry |
 | `nexus-mail-accounts` | 17 | dostawca OIDC z RFC 8707, rejestracja z CAPTCHA, MFA (TOTP, passkeys, kody), urządzenia, provisioning, OpenTelemetry |
 | `nexus-mail-copilot` | 13 | brama modeli (OpenAI, OpenRouter, Anthropic, Gemini, Ollama) z przełączaniem i limitami, asystent SSE, ochrona przed prompt injection, OpenAPI, OpenTelemetry |
