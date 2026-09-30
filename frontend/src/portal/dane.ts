@@ -58,7 +58,7 @@ export function useZasob<T>(pobierz: () => Promise<T>, klucz: string): Zasob<T> 
         // na stronie, na której nie ma czego logować. Zdanie jest więc jedno i nasze,
         // a szczegół idzie do konsoli. Komunikaty serwera zostają tam, gdzie są na miejscu:
         // przy formularzach (`komunikat()` w `portal/api.ts`), bo tam niosą treść walidacji.
-        console.warn("Portal — nie udało się pobrać treści:", error);
+        console.warn("Portal – nie udało się pobrać treści:", error);
         setBlad("Nie udało się pobrać treści. Odśwież stronę za chwilę albo napisz do nas.");
         setLadowanie(false);
       });

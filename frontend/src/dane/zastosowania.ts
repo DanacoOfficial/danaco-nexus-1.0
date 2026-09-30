@@ -31,7 +31,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     polecenie:
       "Pobierz z chmury katalog Faktury za trzeci kwartał, rozpoznaj kwoty i kontrahentów i zestaw wszystko w jednej tabeli XLSX z sumą według miesięcy.",
     wynik:
-      "Arkusz XLSX z pozycjami, sumami miesięcznymi i odsyłaczem do pliku źródłowego przy każdej kwocie. Skany bez warstwy tekstowej przechodzą OCR po drodze — nie wskazujesz ich osobno.",
+      "Arkusz XLSX z pozycjami, sumami miesięcznymi i odsyłaczem do pliku źródłowego przy każdej kwocie. Skany bez warstwy tekstowej przechodzą OCR po drodze – nie wskazujesz ich osobno.",
     narzedzia: ["cloud_browse", "cloud_import", "program-ocr", "extract_text", "program-dokument"],
   },
   {
@@ -44,7 +44,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     polecenie:
       "Przepisz to nagranie, wypisz ustalenia i zadania z terminami, a całość zapisz jako notatkę w DOCX.",
     wynik:
-      "Transkrypcja ze znacznikami czasu, plik DOCX z ustaleniami do rozesłania oraz napisy SRT i VTT do samego nagrania.",
+      "Transkrypcja ze znacznikami czasu, plik DOCX z ustaleniami do rozesłania oraz napisy SRT i VTT do nagrania.",
     narzedzia: ["program-transkrypcja", "program-dokument", "calendar_create"],
   },
   {
@@ -55,7 +55,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     problem:
       "Firma potrzebuje znaku, wizytówki i ulotki na targi. Gotowce z sieci powtarzają się u konkurencji, a program graficzny wymaga tygodnia nauki.",
     polecenie:
-      "Zaprojektuj logo warsztatu — sam znak i nazwa, kolory ciemnozielone. Na tym znaku złóż wizytówkę i ulotkę A5 z cennikiem usług.",
+      "Zaprojektuj logo warsztatu – znak z nazwą, kolory ciemnozielone. Na tym znaku złóż wizytówkę i ulotkę A5 z cennikiem usług.",
     wynik:
       "Projekt w trzech postaciach: PNG do sieci, SVG do dalszej edycji i PDF gotowy do druku. Poprawkę zgłaszasz zdaniem, znak zostaje ten sam.",
     narzedzia: ["program-grafika-wektorowa", "program-obraz-z-opisu", "icon_find"],
@@ -83,7 +83,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     polecenie:
       "Dodaj te dokumenty do bazy wiedzy, a potem odpowiedz: jakie mamy terminy wypowiedzenia w umowach z dostawcami i gdzie to znaleźć.",
     wynik:
-      "Odpowiedź zdaniami, każde z przypisem do dokumentu i strony. Baza zostaje — przy kolejnym pytaniu nie wskazujesz plików drugi raz.",
+      "Odpowiedź zdaniami, każde z przypisem do dokumentu i strony. Baza zostaje – przy kolejnym pytaniu nie wskazujesz plików drugi raz.",
     narzedzia: ["index_documents", "search_documents", "knowledge_save", "knowledge_read"],
   },
   {
@@ -96,7 +96,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     polecenie:
       "Znajdź w poczcie ostatnią wiadomość od księgowej, sprawdź załącznik, zaproponuj termin, który mam wolny, i przygotuj odpowiedź.",
     wynik:
-      "Szkic w folderze Szkice — z treścią, terminem wziętym z kalendarza i odwołaniem do załącznika. Wysyłkę zatwierdzasz samodzielnie.",
+      "Szkic w folderze Szkice – z treścią, terminem wziętym z kalendarza i odwołaniem do załącznika. Wysyłkę zatwierdzasz samodzielnie.",
     narzedzia: ["mail_search", "mail_read", "calendar_list", "mail_draft"],
   },
   {
@@ -105,7 +105,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     tytul: "Stronę firmową opisujesz zdaniami",
     dlaKogo: "mała firma, warsztat, gabinet, stowarzyszenie",
     problem:
-      "Wizytówka w sieci czeka na swoją kolej od dwóch lat. Kreator wymaga abonamentu i wieczoru nauki, a agencja — budżetu.",
+      "Wizytówka w sieci czeka na swoją kolej od dwóch lat. Kreator wymaga abonamentu i wieczoru nauki, a agencja – budżetu.",
     polecenie:
       "Zrób stronę warsztatu: usługi, cennik, godziny otwarcia, mapa dojazdu i formularz kontaktowy. Zdjęcia weź z tego katalogu.",
     wynik:
@@ -128,7 +128,7 @@ export const ZASTOSOWANIA: Zastosowanie[] = [
     polecenie:
       "Zbadaj temat pompy ciepła w domu z lat 90.: koszty, dotacje i warunki w Polsce w 2026 roku. Zrób z tego raport, w którym każde twierdzenie ma źródło.",
     wynik:
-      "Raport w DOCX z sekcjami i przypisami — każdy z adresem i datą odczytu. Przy tematach naukowych Nexus sięga także do publikacji.",
+      "Raport w DOCX z sekcjami i przypisami – każdy z adresem i datą odczytu. Przy tematach naukowych Nexus sięga także do publikacji.",
     narzedzia: ["web_search", "web_fetch_page", "scholar_search", "scholar_paper", "program-dokument"],
   },
 ];

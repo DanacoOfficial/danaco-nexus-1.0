@@ -37,7 +37,7 @@ DOKUMENT = """<!doctype html><html lang="pl"><head>
 def test_podmienia_tytul_opis_i_open_graph() -> None:
     wynik = znaczniki.zastosuj(DOKUMENT, znaczniki.STALE["/portal/cennik"], "https://danaco-nexus.pl")
 
-    assert "<title>Cennik Danaco Nexus — plany Osobisty, Pro i Grupa</title>" in wynik
+    assert "<title>Cennik Danaco Nexus – plany Osobisty, Pro i Grupa</title>" in wynik
     assert "Stary opis" not in wynik
     assert "Stary tytuł" not in wynik
     assert 'property="og:url" content="https://danaco-nexus.pl/portal/cennik"' in wynik
@@ -68,8 +68,8 @@ def test_wyprobuj_poza_indeksem() -> None:
 
 
 def test_marka_w_tytule_raz() -> None:
-    assert znaczniki.z_marka("Pierwsze uruchomienie") == "Pierwsze uruchomienie — Danaco Nexus"
-    tytul = "Skany faktur do arkusza: OCR po polsku — Danaco Nexus"
+    assert znaczniki.z_marka("Pierwsze uruchomienie") == "Pierwsze uruchomienie – Danaco Nexus"
+    tytul = "Skany faktur do arkusza: OCR po polsku – Danaco Nexus"
     assert znaczniki.z_marka(tytul) == tytul
 
 
@@ -493,10 +493,10 @@ def test_wyprobuj_ma_noindex_i_nie_ma_adresu_kanonicznego(klient: TestClient) ->
 
 def test_strona_stala_i_tresc_zachowuja_znaczniki_z_serwera(klient: TestClient) -> None:
     korzen = klient.get("/").text
-    assert '<title>Danaco Nexus — osobisty asystent AI w chmurze</title>' in korzen
+    assert '<title>Danaco Nexus – osobisty asystent AI w chmurze</title>' in korzen
     assert 'rel="canonical" href="https://danaco-nexus.pl/"' in korzen
     wpis = klient.get("/portal/blog/pierwszy-wpis").text
-    assert "<title>Pierwszy wpis — Danaco Nexus</title>" in wpis
+    assert "<title>Pierwszy wpis – Danaco Nexus</title>" in wpis
     assert 'rel="canonical" href="https://danaco-nexus.pl/portal/blog/pierwszy-wpis"' in wpis
 
 
@@ -546,4 +546,4 @@ def test_dlugi_tytul_z_nexusem_bez_dopisku_marki() -> None:
     dlugi = "Jak Nexus zamienia stos skanów faktur w arkusz kalkulacyjny"
     assert len(dlugi) > znaczniki.PROG_TYTULU_Z_NEXUS
     assert znaczniki.z_marka(dlugi) == dlugi
-    assert znaczniki.z_marka("Nexus w pracy") == "Nexus w pracy — Danaco Nexus"
+    assert znaczniki.z_marka("Nexus w pracy") == "Nexus w pracy – Danaco Nexus"

@@ -292,7 +292,7 @@ const PROG_TYTULU_Z_NEXUS = 50;
 export function tytulZMarka(tytul: string): string {
   if (tytul.includes(NAZWA_WITRYNY)) return tytul;
   if (tytul.includes("Nexus") && tytul.length > PROG_TYTULU_Z_NEXUS) return tytul;
-  return `${tytul} — ${NAZWA_WITRYNY}`;
+  return `${tytul} – ${NAZWA_WITRYNY}`;
 }
 
 /** Znaczniki nagłówka strony: to samo zestawienie ustawia przeglądarka i buduje prerender. */

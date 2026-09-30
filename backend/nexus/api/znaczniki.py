@@ -218,13 +218,13 @@ def z_marka(tytul: str) -> str:
     """Tytuł strony z marką po półpauzie — chyba że redakcja wpisała ją już w tytule SEO.
 
     Ta sama reguła działa w przeglądarce (``frontend/src/portal/seo.ts``), więc robot bez
-    skryptów i przeglądarka widzą ten sam tytuł, bez podwójnego „— Danaco Nexus”.
+    skryptów i przeglądarka widzą ten sam tytuł, bez podwójnego „– Danaco Nexus”.
     """
     tytul = tytul.strip()
     # Długi tytuł z nazwą produktu już ją niesie; dopisek przekroczyłby 60 znaków.
     if MARKA in tytul or ("Nexus" in tytul and len(tytul) > PROG_TYTULU_Z_NEXUS):
         return tytul
-    return f"{tytul} — {MARKA}"
+    return f"{tytul} – {MARKA}"
 
 
 def skroc_opis(tekst: str, limit: int = 300) -> str:

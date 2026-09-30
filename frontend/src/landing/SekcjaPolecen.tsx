@@ -116,7 +116,7 @@ export function SekcjaPolecen() {
       <Naglowek
         nad="Przykłady"
         tytul="Powiedz to własnymi słowami."
-        akapit="Tak brzmią zwykłe polecenia — bez menu, bez składni, bez szukania programu. Wybierz temat i zobacz, co Nexus robi z jednym zdaniem."
+        akapit="Tak brzmią zwykłe polecenia – bez menu, bez składni, bez szukania programu. Wybierz temat i zobacz, co Nexus robi z jednym zdaniem."
       />
       <div className="mt-12 grid grid-cols-1 gap-8 lg:mt-16 lg:grid-cols-12 lg:gap-10">
         <div className="min-w-0 lg:col-span-5">
@@ -251,7 +251,7 @@ export function SekcjaPolecen() {
               )}
               {!wyslane && (
                 <p className="polecenia-podpowiedz m-auto max-w-xs text-center text-sm text-subtle">
-                  Jedno zdanie wystarczy. Nexus sam dobierze narzędzia.
+                  Jedno zdanie wystarczy. Nexus dobierze narzędzia za Ciebie.
                 </p>
               )}
             </div>

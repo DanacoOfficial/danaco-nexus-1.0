@@ -54,7 +54,7 @@ export function Szukaj({ zapytanie }: { zapytanie: string }) {
         {wyniki.blad && <Komunikat tekst={wyniki.blad} rodzaj="blad" />}
         {zapytanie && !wyniki.ladowanie && (wyniki.dane?.total ?? 0) === 0 && (
           <>
-            <Komunikat tekst={`Nic nie pasuje do „${zapytanie}”. Spróbuj jednego słowa zamiast całego pytania — na przykład „poczta”, nie „jak podłączyć pocztę”.`} />
+            <Komunikat tekst={`Nic nie pasuje do „${zapytanie}”. Spróbuj jednego słowa zamiast całego pytania – na przykład „poczta”, nie „jak podłączyć pocztę”.`} />
             {/* Pusty wynik kończył rozmowę jednym zdaniem. Trzy wyjścia poniżej działają
                 niezależnie od tego, co ktoś wpisał: spis dokumentacji, centrum wiedzy
                 i prośba o opis zagadnienia. */}
@@ -71,7 +71,7 @@ export function Szukaj({ zapytanie }: { zapytanie: string }) {
               <Odsylacz adres={sciezka("kontakt")} className="odsylacz-w-tekscie">
                 napisz, czego szukasz
               </Odsylacz>{" "}
-              — odpowiemy i dopiszemy brakujący materiał.
+              – odpowiemy i dopiszemy brakujący materiał.
             </p>
           </>
         )}

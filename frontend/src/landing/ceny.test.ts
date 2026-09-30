@@ -52,9 +52,9 @@ describe("odpowiedź o cenie na stronie produktu", () => {
 
   it("dopisuje kwoty wszystkich planów z cennika serwera", () => {
     const tekst = odpowiedzOCene(pytaniaZCenami(CENNIK)).replace(/ /g, " ");
-    expect(tekst).toContain("Osobisty — 89 zł miesięcznie");
-    expect(tekst).toContain("Pro — 249 zł miesięcznie");
-    expect(tekst).toContain("Grupa — 249 zł miesięcznie za plan i 49 zł za każdego użytkownika (co najmniej 2)");
+    expect(tekst).toContain("Osobisty – 89 zł miesięcznie");
+    expect(tekst).toContain("Pro – 249 zł miesięcznie");
+    expect(tekst).toContain("Grupa – 249 zł miesięcznie za plan i 49 zł za każdego użytkownika (co najmniej 2)");
     // Kwoty zastępują odesłanie do cennika zamiast stać obok niego.
     expect(tekst).not.toContain(ODESLANIE_DO_CENNIKA);
   });

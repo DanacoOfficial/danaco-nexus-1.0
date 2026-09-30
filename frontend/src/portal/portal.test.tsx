@@ -115,7 +115,7 @@ function StronaProbna() {
 describe("metadane strony", () => {
   it("ustawia tytuł, opis, Open Graph, kanoniczny i dane strukturalne", () => {
     const { unmount } = render(<StronaProbna />);
-    expect(document.title).toBe("Cennik — Danaco Nexus");
+    expect(document.title).toBe("Cennik – Danaco Nexus");
     expect(document.head.querySelector('meta[name="description"]')?.getAttribute("content")).toBe(
       "Plany korzystania z narzędzia.",
     );
@@ -324,12 +324,12 @@ describe("Rozwijany", () => {
 
 describe("tytuły i wstępy portalu (karta 6.9)", () => {
   it("dopisuje markę tylko tam, gdzie tytuł jej nie niesie i nie jest długi z „Nexus”", () => {
-    expect(tytulZMarka("Cennik")).toBe("Cennik — Danaco Nexus");
+    expect(tytulZMarka("Cennik")).toBe("Cennik – Danaco Nexus");
     expect(tytulZMarka("Jak działa Danaco Nexus: serwer, agent i pliki")).toBe("Jak działa Danaco Nexus: serwer, agent i pliki");
     const dlugi = "Prywatność w Nexusie: gdzie leżą Twoje pliki i dane";
     expect(dlugi.length).toBeGreaterThan(50);
     expect(tytulZMarka(dlugi)).toBe(dlugi);
-    expect(tytulZMarka("Nexus na telefonie")).toBe("Nexus na telefonie — Danaco Nexus");
+    expect(tytulZMarka("Nexus na telefonie")).toBe("Nexus na telefonie – Danaco Nexus");
   });
 
   it("wstępy list mają 80–120 słów", () => {

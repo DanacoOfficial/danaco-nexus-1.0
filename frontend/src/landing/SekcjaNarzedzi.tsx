@@ -81,12 +81,12 @@ export function SekcjaNarzedzi() {
   // ograniczonym ruchu nie rusza wcale. Przycisk „Wstrzymaj” to wymóg WCAG 2.2.2.
   // Pierwszy rysunek z prerenderu zakłada ruch (tak jak serwer); przy ograniczonym ruchu poprawia to efekt.
   const zPrerenderu = useRenderZPrerenderu();
-  const [samo, setSamo] = useState(() => zPrerenderu || !ograniczonyRuch());
+  const [auto, ustawAuto] = useState(() => zPrerenderu || !ograniczonyRuch());
   useEffect(() => {
-    if (ograniczonyRuch()) setSamo(false);
+    if (ograniczonyRuch()) ustawAuto(false);
   }, []);
   const [zawieszone, setZawieszone] = useState(false);
-  const biegnie = samo && widoczne && !zawieszone;
+  const biegnie = auto && widoczne && !zawieszone;
   // Nagrania dziedzin nie są pobierane, dopóki sekcja nie wejdzie w pole widzenia (`preload="none"`).
   const wczytajWideo = useRef(false);
   if (widoczne) wczytajWideo.current = true;
@@ -125,7 +125,7 @@ export function SekcjaNarzedzi() {
     const cel = (indeks + liczba) % liczba;
     setAutomatycznie(false);
     setWybrana(cel);
-    setSamo(false);
+    ustawAuto(false);
     if (fokus) zakladki.current[cel]?.focus();
   };
 
@@ -149,7 +149,7 @@ export function SekcjaNarzedzi() {
       <Naglowek
         nad="Zakres"
         tytul="Dziesięć dziedzin. Jedna rozmowa."
-        akapit={`Nexus ma ${LICZBA_NARZEDZI} narzędzi i możliwości w dziesięciu dziedzinach, a pracę na plikach wykonuje sam, ${LICZBA_PROGRAMOW} programami serwera. Projektuje grafikę od zera, prowadzi badanie ze źródłami, odpisuje na pocztę i pilnuje terminarza. Publikuje stronę pod adresem /s/nazwa-strony/ i sięga do plików na Twoim komputerze. Programy dobiera sam — Ty piszesz jednym zdaniem, co ma powstać.`}
+        akapit={`Nexus ma ${LICZBA_NARZEDZI} narzędzi i możliwości w dziesięciu dziedzinach, a pracę na plikach wykonuje ${LICZBA_PROGRAMOW} programami serwera. Projektuje grafikę od zera, prowadzi badanie ze źródłami, odpisuje na pocztę i pilnuje terminarza. Publikuje stronę pod adresem /s/nazwa-strony/ i sięga do plików na Twoim komputerze. Programy dobiera za Ciebie – Ty piszesz jednym zdaniem, co ma powstać.`}
       />
 
       <div
@@ -169,12 +169,12 @@ export function SekcjaNarzedzi() {
               {biegnie && <span className="ruch-kropka absolute inset-0 rounded-full bg-accent" />}
               <span className="relative size-2.5 rounded-full bg-accent" />
             </span>
-            Wybierz dziedzinę — albo przełączaj strzałkami.
+            Wybierz dziedzinę – albo przełączaj strzałkami.
           </p>
-          {samo ? (
+          {auto ? (
             <button
               type="button"
-              onClick={() => setSamo(false)}
+              onClick={() => ustawAuto(false)}
               aria-label="Wstrzymaj przełączanie dziedzin"
               className={KLASA_PRZYCISKU}
             >
@@ -183,11 +183,11 @@ export function SekcjaNarzedzi() {
           ) : (
             <button
               type="button"
-              onClick={() => setSamo(true)}
-              aria-label="Przełączaj samo dziedziny"
+              onClick={() => ustawAuto(true)}
+              aria-label="Przełączaj dziedziny automatycznie"
               className={KLASA_PRZYCISKU}
             >
-              <PlayIcon size={13} /> Przełączaj samo
+              <PlayIcon size={13} /> Przełączaj automatycznie
             </button>
           )}
         </div>

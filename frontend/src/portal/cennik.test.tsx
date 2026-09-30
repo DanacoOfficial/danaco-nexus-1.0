@@ -72,8 +72,8 @@ describe("pytanie o cenę w cenniku portalu", () => {
   it("dostaje kwoty z cennika serwera", () => {
     const pytanie = pytaniaZCenami(CENNIK).find((pozycja) => pozycja.pytanie === PYTANIE_O_CENE_PORTALU);
     const odpowiedz = zwykle(pytanie?.odpowiedz);
-    expect(odpowiedz).toContain("Osobisty — 89 zł miesięcznie");
-    expect(odpowiedz).toContain("Pro — 249 zł miesięcznie");
+    expect(odpowiedz).toContain("Osobisty – 89 zł miesięcznie");
+    expect(odpowiedz).toContain("Pro – 249 zł miesięcznie");
     expect(odpowiedz).toContain("49 zł za każdego użytkownika (co najmniej 2)");
     expect(odpowiedz).not.toContain("Aktualne ceny wszystkich planów są w cenniku");
   });
@@ -101,7 +101,7 @@ describe("pytanie o cenę w cenniku portalu", () => {
       const dane = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
         .map((skrypt) => zwykle(skrypt.textContent))
         .join("\n");
-      expect(dane).toContain("Osobisty — 89 zł miesięcznie");
+      expect(dane).toContain("Osobisty – 89 zł miesięcznie");
     });
     expect(zwykle(document.body.textContent)).not.toContain("2048 MB");
     expect(zwykle(document.body.textContent)).toContain("Plik do 2 GB, w granicach przestrzeni planu");

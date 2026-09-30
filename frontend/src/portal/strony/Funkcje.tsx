@@ -6,7 +6,7 @@ import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Okruszki } from "../ui";
 
 const OPIS =
-  "Pełny wykaz tego, co Nexus robi po zalogowaniu, w podziale na obszary pracy. Zadanie zlecasz jednym zdaniem — narzędzia Nexus dobiera sam.";
+  "Pełny wykaz tego, co Nexus robi po zalogowaniu, w podziale na obszary pracy. Zadanie zlecasz jednym zdaniem – narzędzia dobiera Nexus.";
 
 export function Funkcje() {
   usePozycjonowanie({
@@ -52,7 +52,7 @@ export function Funkcje() {
         </section>
       ))}
       <p className="mt-12 text-sm text-muted">
-        Wejdź na /wyprobuj i zleć jedno własne zadanie — przepisz skan, spisz nagranie albo
+        Wejdź na /wyprobuj i zleć jedno własne zadanie – przepisz skan, spisz nagranie albo
         zaprojektuj logo. Plik dostaniesz w tej samej rozmowie, bez rejestracji i bez karty.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
