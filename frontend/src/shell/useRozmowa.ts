@@ -228,3 +228,29 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
 }
 
 export type RozmowaState = ReturnType<typeof useRozmowa>;
+
+/**
+ * Pliki widoczne w rozmowie jako karty, w kolejności pojawienia się: załączniki wypowiedzi
+ * użytkownika, pliki z kroków agenta i z dopisków; ten sam plik występuje raz (pierwsze miejsce).
+ */
+export function plikiRozmowy(turns: readonly Turn[]): FileInfo[] {
+  const widziane = new Set<string>();
+  const wynik: FileInfo[] = [];
+  const dodaj = (pliki: readonly FileInfo[]) => {
+    for (const plik of pliki) {
+      if (widziane.has(plik.id)) continue;
+      widziane.add(plik.id);
+      wynik.push(plik);
+    }
+  };
+  for (const turn of turns) {
+    if (turn.type === "user") {
+      dodaj(turn.files);
+      continue;
+    }
+    for (const item of turn.items) {
+      if (item.kind === "tool" || item.kind === "dopisek") dodaj(item.files);
+    }
+  }
+  return wynik;
+}

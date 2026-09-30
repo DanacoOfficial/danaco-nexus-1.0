@@ -37,7 +37,7 @@ describe("tytuł okna", () => {
   // zbudowanym interfejsie po poprawce: „Pliki — Danaco Nexus”, „Obrazy — Danaco Nexus”.
   it("powłoka dokłada do tytułu nazwę modułu albo rozmowy", () => {
     expect(zrodloPowloki).toContain("document.title = nazwaEkranu");
-    expect(zrodloPowloki).toContain('module?.label ?? chat.detail?.title');
+    expect(zrodloPowloki).toContain('module?.label ?? tytulRozmowy');
   });
 
   it("bez nazwy zostaje sam tytuł produktu, a nie myślnik na początku", () => {
