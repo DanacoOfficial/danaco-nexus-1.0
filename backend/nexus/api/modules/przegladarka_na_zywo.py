@@ -44,6 +44,7 @@ from starlette.websockets import WebSocketState
 
 from nexus.api.auth import token_hash
 from nexus.db import UserSession, utcnow
+from nexus.platnosci import pulapy
 from nexus.research.web import check_url
 from nexus.tworczy.przegladarka import BladPrzegladarki, Przegladarka, gniazdo_konta
 
@@ -64,9 +65,12 @@ CZAS_POLECENIA_S = 20.0
 
 KOD_BRAK_SESJI = 4401
 KOD_OBCY_ORIGIN = 4403
+KOD_GOSC = 4405
 KOD_BEZCZYNNOSC = 4408
 KOD_ZAJETE = 4409
 KOD_LIMIT = 4429
+
+KOMUNIKAT_GOSC = "Przeglądarka na żywo nie jest dostępna w koncie próbnym. Załóż konto, aby z niej korzystać."
 
 DOMYSLNA_SZEROKOSC = 960
 DOMYSLNA_WYSOKOSC = 600
@@ -1086,6 +1090,18 @@ async def kanal(websocket: WebSocket) -> None:
         await _zamknij(websocket, KOD_BRAK_SESJI, "Wymagane logowanie")
         return
     wlasciciel = sesja_konta.owner_id
+    # Chromium na serwerze nie jest dostępny w koncie próbnym: ani podgląd, ani start z paska adresu.
+    if await pulapy.czy_gosc(websocket.app.state.database, wlasciciel):
+        await websocket.send_json(
+            {
+                "typ": "blad",
+                "seq": 1,
+                "kod": "gosc",
+                "komunikat": KOMUNIKAT_GOSC,
+            }
+        )
+        await _zamknij(websocket, KOD_GOSC, "Konto próbne")
+        return
     if wlasciciel in _widzowie:
         await websocket.send_json(
             {

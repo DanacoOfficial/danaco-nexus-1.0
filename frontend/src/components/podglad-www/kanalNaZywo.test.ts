@@ -125,6 +125,7 @@ describe("połączenie", () => {
     [KOD.BEZCZYNNOSC, "bezczynnosc", "10 minutach"],
     [KOD.BRAK_SESJI, "brak-sesji", "zaloguj"],
     [KOD.OBCY_ORIGIN, "obcy-origin", "pochodzenie"],
+    [KOD.GOSC, "gosc", "koncie próbnym"],
     [KOD.LIMIT, "limit", "zbyt wiele"],
   ])("kod %i kończy połączenie bez ponawiania i podaje powód", (kod, powod, fragment) => {
     const kanal = nowyKanal();
