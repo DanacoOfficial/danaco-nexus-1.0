@@ -31,6 +31,14 @@ export interface AuditRecord {
   reason?: string;
 }
 
+export interface Mailbox {
+  id: string;
+  address: string;
+  usedBytes: number;
+  quotaBytes: number;
+  suspended: boolean;
+}
+
 export interface TraceEvent {
   at: string;
   event: string;
@@ -66,6 +74,9 @@ export interface AdminApi {
   audit: (organization: string) => Promise<AuditRecord[]>;
   /** Message trace of the last day for an address (with `@`) or a Message-ID. */
   trace: (organization: string, search: string) => Promise<TraceEvent[]>;
+  mailboxes: (userId: string) => Promise<Mailbox[]>;
+  setQuota: (mailboxId: string, quotaBytes: number) => Promise<Mailbox>;
+  setSuspended: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
 }
 
 /** Calls of the portal BFF (`/api/admin/...`); state-changing calls carry the CSRF marker. */
@@ -119,6 +130,18 @@ export class AdminClient implements AdminApi {
 
   audit(organization: string): Promise<AuditRecord[]> {
     return this.call(`organizations/${organization}/audit?limit=100`);
+  }
+
+  mailboxes(userId: string): Promise<Mailbox[]> {
+    return this.call(`users/${userId}/mailboxes`);
+  }
+
+  setQuota(mailboxId: string, quotaBytes: number): Promise<Mailbox> {
+    return this.call(`mailboxes/${encodeURIComponent(mailboxId)}/quota`, 'PUT', { quotaBytes });
+  }
+
+  setSuspended(mailboxId: string, enabled: boolean): Promise<Mailbox> {
+    return this.call(`mailboxes/${encodeURIComponent(mailboxId)}/suspended`, 'PUT', { enabled });
   }
 
   trace(organization: string, search: string): Promise<TraceEvent[]> {

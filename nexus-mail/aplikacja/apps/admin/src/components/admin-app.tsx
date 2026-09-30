@@ -7,6 +7,7 @@ import {
   AdminError,
   type AuditRecord,
   type Domain,
+  type Mailbox,
   type Role,
   type RoleAssignment,
   type TraceEvent,
@@ -199,6 +200,7 @@ function Domains({ client, organization, t, onError }: PanelProps) {
 function Users({ client, organization, t, onError }: PanelProps) {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
   const search = useCallback(() => {
     client.users(organization, query).then(setUsers, onError);
   }, [client, organization, query, onError]);
@@ -241,10 +243,82 @@ function Users({ client, organization, t, onError }: PanelProps) {
                 {t.disable}
               </button>
             )}
+            <button
+              type="button"
+              className={button}
+              aria-label={`${t.mailboxes} ${user.email}`}
+              onClick={() => {
+                setOpen(user.id);
+              }}
+            >
+              {t.mailboxes}
+            </button>
           </li>
         ))}
       </ul>
+      {open ? <Mailboxes client={client} userId={open} t={t} onError={onError} /> : null}
     </div>
+  );
+}
+
+const GB = 1024 ** 3;
+
+/** Mailboxes of one user: usage, quota in GB and sending on or off (e.g. after an account takeover). */
+function Mailboxes({
+  client,
+  userId,
+  t,
+  onError,
+}: Pick<PanelProps, 'client' | 't' | 'onError'> & { userId: string }) {
+  const [mailboxes, setMailboxes] = useState<Mailbox[]>([]);
+  const [quotas, setQuotas] = useState<Record<string, string>>({});
+  const load = useCallback(() => {
+    client.mailboxes(userId).then(setMailboxes, onError);
+  }, [client, userId, onError]);
+  useEffect(load, [load]);
+  if (mailboxes.length === 0) return <p>{t.empty}</p>;
+  return (
+    <ul className="flex flex-col gap-2">
+      {mailboxes.map((mailbox) => (
+        <li key={mailbox.id} className="flex flex-wrap items-center gap-3">
+          <span>
+            {mailbox.address} — {(mailbox.usedBytes / GB).toFixed(2)} / {(mailbox.quotaBytes / GB).toFixed(1)}{' '}
+            GB
+          </span>
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const gigabytes = Number(quotas[mailbox.id]);
+              if (Number.isFinite(gigabytes) && gigabytes > 0)
+                client.setQuota(mailbox.id, Math.round(gigabytes * GB)).then(load, onError);
+            }}
+          >
+            <input
+              aria-label={`${t.quota} ${mailbox.address}`}
+              inputMode="decimal"
+              className="w-24 rounded-lg border border-line bg-canvas px-2 py-1"
+              value={quotas[mailbox.id] ?? ''}
+              onChange={(event) => {
+                setQuotas({ ...quotas, [mailbox.id]: event.target.value });
+              }}
+            />
+            <button type="submit" className="rounded-lg px-3 py-1 text-accent">
+              {t.setQuota}
+            </button>
+          </form>
+          <button
+            type="button"
+            className="rounded-lg px-3 py-1 text-danger"
+            onClick={() => {
+              client.setSuspended(mailbox.id, !mailbox.suspended).then(load, onError);
+            }}
+          >
+            {mailbox.suspended ? t.resumeSending : t.suspendSending}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
