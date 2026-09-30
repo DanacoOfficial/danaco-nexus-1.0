@@ -1,6 +1,6 @@
 ---
 name: kosz-fuse
-description: Warstwa systemu plików FUSE (Go, skompilowany program `danaco-kosz-fuse`; źródła nie ma już na serwerze) chroniąca katalog projektów przed bezpowrotnym skasowaniem — przepuszcza wszystkie operacje do katalogu źródłowego, ale każde `unlink`/`rmdir` przechwytuje i PRZENOSI (nie kasuje) element do `/danaco/kosz/<projekt>/`. Sięgaj po ten skill, gdy trzeba zrozumieć/zdiagnozować mechanizm kosza serwera Danaco (dlaczego skasowany plik nadal jest na dysku, gdzie go szukać, jak działa niezależnie od tego, którym poleceniem coś skasowano — `rm`, `find -delete`, `os.remove`, SFTP), albo gdy praca dotyczy samego kodu źródłowego tej warstwy (zmiana logiki kosza, nowy serwer Nexusa, wdrożenie na `ns341156`). To NIE jest polecenie do codziennego wywoływania przez agenta — to usługa infrastrukturalna montowana raz przy starcie serwera (`mount`/systemd), nie narzędzie CLI do wywołania w środku zadania.
+description: Warstwa systemu plików FUSE (Go, `/danaco/uslugi/kosz-fuse/main.go`, uruchamiana jako `danaco-kosz-fuse`) chroniąca katalog projektów przed bezpowrotnym skasowaniem — przepuszcza wszystkie operacje do katalogu źródłowego, ale każde `unlink`/`rmdir` przechwytuje i PRZENOSI (nie kasuje) element do `/danaco/kosz/<projekt>/`. Sięgaj po ten skill, gdy trzeba zrozumieć/zdiagnozować mechanizm kosza serwera Danaco (dlaczego skasowany plik nadal jest na dysku, gdzie go szukać, jak działa niezależnie od tego, którym poleceniem coś skasowano — `rm`, `find -delete`, `os.remove`, SFTP), albo gdy praca dotyczy samego kodu źródłowego tej warstwy (zmiana logiki kosza, nowy serwer Nexusa, wdrożenie na `ns341156`). To NIE jest polecenie do codziennego wywoływania przez agenta — to usługa infrastrukturalna montowana raz przy starcie serwera (`mount`/systemd), nie narzędzie CLI do wywołania w środku zadania.
 ---
 
 # kosz-fuse (danaco-kosz-fuse) — warstwa kosza na poziomie systemu plików
@@ -8,7 +8,7 @@ description: Warstwa systemu plików FUSE (Go, skompilowany program `danaco-kosz
 ## 1. Do czego służy, mocne strony, kiedy NIE używać
 
 To NIE jest typowy „program” z bogatym zestawem opcji do codziennej pracy — to usługa infrastrukturalna:
-jednoplikowy program w Go (182 linie, biblioteka `hanwen/go-fuse`; na serwerze jest już tylko skompilowany program),
+jednoplikowy program w Go (`/danaco/uslugi/kosz-fuse/main.go`, 182 linie, biblioteka `hanwen/go-fuse`),
 który montuje katalog przez FUSE (Filesystem in Userspace) i przepuszcza WSZYSTKIE operacje plikowe do
 katalogu źródłowego bez zmian — z jednym wyjątkiem: `Unlink` (kasowanie pliku) i `Rmdir` (kasowanie
 pustego katalogu) przechwytuje i zamiast faktycznie usunąć element, PRZENOSI go (`os.Rename`) do
@@ -64,8 +64,8 @@ powód istnienia obok samej nakładki `rm`.
 ```
 Cztery flagi: `-zrodlo` (katalog z prawdziwymi danymi, wymagana), `-punkt` (katalog, w którym ma być
 widoczny, wymagana), `-kosz` (domyślnie `/danaco/kosz`), `-gadaj` (log każdego przechwyconego kasowania).
-Na serwerze jest skompilowany program `/danaco/programy/bin/danaco-kosz-fuse`; kodu źródłowego już
-tu nie ma (opisy kodu w tym skillu pochodzą z jego lektury sprzed usunięcia).
+Źródło leży pod `/danaco/uslugi/kosz-fuse/main.go`, a uruchamiacz pod
+`/danaco/programy/bin/danaco-kosz-fuse`.
 
 **Ograniczenie napotkane w tej sesji testowej:** kod ma na sztywno ustawione `AllowOther: true`
 w opcjach montażu FUSE (nie jest to flaga CLI, więc nie da się tego wyłączyć bez rekompilacji) —
@@ -217,7 +217,7 @@ montażu na serwerze `ns341156` (albo w dowolnym środowisku z uprawnieniami do 
 
 ## 8. Licencja
 
-Kod własny Danaco (źródło w Go, na serwerze tylko skompilowany program) — brak odrębnej licencji do zaznaczenia poza
+Kod własny Danaco (`/danaco/uslugi/kosz-fuse/main.go`) — brak odrębnej licencji do zaznaczenia poza
 wewnętrznym charakterem projektu. Zależność biblioteczna **`github.com/hanwen/go-fuse/v2`** jest
 udostępniona na licencji **BSD-3-Clause** (wolna, permisywna, bez ograniczeń komercyjnych) — bezpieczne
 użycie w kodzie własnym Danaco bez dodatkowych zastrzeżeń.

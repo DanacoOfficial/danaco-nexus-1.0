@@ -290,3 +290,17 @@ def test_generator_nie_dzieli_nazw_z_odstepem(tmp_path: Path) -> None:
     assert polecenia["platnosci-pl-npm"] == polecenia["platnosci-pl-php"] == "platnosci-pl-biblioteki"
     assert polecenia["mix-credo"] == "elixir"
     assert not {"platnosci-pl", "mix", "credo"} & polecenia.keys()
+
+
+def test_zapis_indeksu_zachowuje_prawa_istniejacego_pliku(tmp_path: Path) -> None:
+    """Przebudowa ``indeks.json`` nie odbiera kontom zapisu: prawa istniejącego pliku zostają."""
+    plik = tmp_path / "indeks.json"
+    plik.write_text("{}\n", encoding="utf-8")
+    plik.chmod(0o664)
+    _generator().zapisz_atomowo(plik, '{"wersja": 1}\n')
+    assert plik.read_text(encoding="utf-8") == '{"wersja": 1}\n'
+    assert plik.stat().st_mode & 0o777 == 0o664
+    nowy = tmp_path / "nowy.json"
+    _generator().zapisz_atomowo(nowy, "{}\n")
+    assert nowy.stat().st_mode & 0o777 == 0o644
+    assert not [wpis for wpis in tmp_path.iterdir() if wpis.name.startswith(".")]

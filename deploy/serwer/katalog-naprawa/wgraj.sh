@@ -1,92 +1,104 @@
 #!/usr/bin/env bash
-# Naprawa katalogu programów serwera — wgranie przygotowanego pakietu (uruchomienie: sudo bash wgraj.sh):
-#   - polecenie `programy` w /danaco/programy/bin: opisy programów wprost z rejestru, przez PATH
-#     (programy <temat>, programy -p <nazwa>, programy -d <dział>, programy -z), zamiast INDEKS.md,
-#   - rejestr: wpis `programy`, bez wpisu źródła kosza (kosz-fuse/main.go usunięty z dysku),
-#   - zbuduj_indeks.py bez INDEKS.md (blok w ~/.profile i sciezki.sh), README katalogu,
-#   - 17 skilli i 2 pliki references (uvx, pakowanie-aplikacji) bez odwołań do usuniętego spisu
-#     INDEKS.md (odsyłają do `programy`), nowy skill `programy` (wiersz w lista.tsv),
-#   - skille kosz-fuse i danaco-kosz-fuse bez ścieżki usuniętego źródła (/danaco/programy/danaco/kosz-fuse),
-#   - danaco_zasoby.py z kosza — polecenie `danaco-zasoby` (używa go agent Nexusa) znów działa;
-#     README katalogów danaco/ i danaco/narzedzia/ zgodne z dyskiem (bez kosz-fuse/, z danaco-zasoby),
-#   - 5 README programów bez nieistniejących ścieżek (opengrep, llama-cpp, ffmpeg-9, web-biblioteki, python-obrazy),
-#   - ~/.profile z indeksem programów i PATH wpisanym wprost: generator wymienia dawne wczytanie sciezki.sh
-#     na blok „programy serwera danaco” (reszta pliku, właściciel i prawa zostają; podgląd wyniku:
-#     uzytkownik/admin/.profile w tym katalogu).
-# Stara wersja każdego podmienianego pliku idzie do kosza (/danaco/programy/bin/rm), więc jest do odzyskania.
-# Podmieniany jest tylko plik niezmieniony od przygotowania pakietu (suma w bazy.sha256, 29.09 ok. 06:00);
-# plik zmieniony później albo założony po przygotowaniu zostaje, a skrypt go wypisuje do porównania.
+# Wgranie pakietu katalogu programów (kopie plików z /danaco/programy w programy/ obok skryptu).
+#
+#   wgraj.sh --sucho                 przebieg na sucho: tabela plik, suma pakietu, suma z bazy, suma na dysku, status
+#   sudo bash wgraj.sh               podmienia pliki, które na dysku nie zmieniły się od zebrania pakietu
+#   sudo bash wgraj.sh --przywroc    dodatkowo zakłada pliki, których na dysku brakuje (odtworzenie po usunięciu)
+#   --dziennik PLIK                  dziennik zapisanych plików (domyślnie <korzeń>/cache/wgraj-katalog-<data>.tsv)
+#
+# Kierunek prawdy jest po stronie serwera: plik zmieniony na dysku po zebraniu pakietu (suma inna niż w bazy.sha256)
+# zostaje bez zmian i trafia na listę „serwer-nowszy” do porównania. Pakiet odświeża zbierz.sh ze stanu serwera.
+# Przed podmianą stara wersja pliku jest kopiowana do <korzeń>/cache/wgraj-kopie/<data>; zapis idzie w miejscu,
+# więc plik zachowuje właściciela, prawa i ACL. Nowy plik: root:programy-zapis 0664, jak sąsiedzi.
+# Zmienna DANACO_KORZEN (domyślnie /danaco) wskazuje korzeń, w którym leży programy/ (próby na kopii).
 set -euo pipefail
+
 Z=$(cd "$(dirname "$0")" && pwd)
-RM=/danaco/programy/bin/rm
-REPO=/danaco/nexus/repozytorium
+KORZEN=${DANACO_KORZEN:-/danaco}
 BAZY="$Z/bazy.sha256"
-POMINIETE=0
-[ "$(id -u)" -eq 0 ] || { echo "Uruchom jako root: sudo bash $0" >&2; exit 1; }
+SUCHO=0
+PRZYWROC=0
+DATA=$(date -u +%Y%m%d-%H%M%S)
+DZIENNIK="$KORZEN/cache/wgraj-katalog-${DATA%%-*}.tsv"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --sucho) SUCHO=1 ;;
+    --przywroc) PRZYWROC=1 ;;
+    --dziennik) shift; DZIENNIK=${1:?brak nazwy pliku po --dziennik} ;;
+    -h | --help) sed -n '2,13p' "$0"; exit 0 ;;
+    *) echo "nieznana opcja: $1 (wgraj.sh --help)" >&2; exit 2 ;;
+  esac
+  shift
+done
+
 [ -f "$BAZY" ] || { echo "brak w pakiecie: bazy.sha256" >&2; exit 1; }
-
-podmien() {  # podmien <plik w pakiecie> <cel> <prawa> <właściciel:grupa>
-  local zrodlo="$Z/$1" cel="$2" baza
-  [ -f "$zrodlo" ] || { echo "brak w pakiecie: $1" >&2; exit 1; }
-  baza="$(awk -v cel="$cel" '$2 == cel { print $1 }' "$BAZY")"
-  if [ -e "$cel" ]; then
-    if [ -z "$baza" ] || [ "$(sha256sum < "$cel" | cut -d' ' -f1)" != "$baza" ]; then
-      echo "POMINIĘTE (zmieniony albo założony po przygotowaniu pakietu — porównaj z $zrodlo): $cel"
-      POMINIETE=$((POMINIETE + 1))
-      return 0
-    fi
-    "$RM" -f "$cel"
-  elif [ -n "$baza" ]; then
-    echo "POMINIĘTE (usunięty po przygotowaniu pakietu): $cel"
-    POMINIETE=$((POMINIETE + 1))
-    return 0
-  fi
-  install -D -m "$3" -o "${4%%:*}" -g "${4##*:}" "$zrodlo" "$cel"
-  echo "podmienione: $cel"
-}
-
-podmien programy/bin/programy /danaco/programy/bin/programy 0755 root:root
-podmien programy/katalog/zbuduj_indeks.py /danaco/programy/katalog/zbuduj_indeks.py 0644 root:root
-podmien programy/katalog/README.md /danaco/programy/katalog/README.md 0644 root:root
-podmien programy/katalog/rejestr/uzupelnienie.json /danaco/programy/katalog/rejestr/uzupelnienie.json 0644 root:root
-podmien programy/danaco/narzedzia/danaco_zasoby.py /danaco/programy/danaco/narzedzia/danaco_zasoby.py 0644 root:root
-podmien programy/danaco/narzedzia/README.md /danaco/programy/danaco/narzedzia/README.md 0644 root:root
-podmien programy/danaco/README.md /danaco/programy/danaco/README.md 0644 root:root
-# README programów ze ścieżkami, których nie ma na dysku (reguły semgrep, próby moss-tts i rvm, skrypt półki npm).
-podmien programy/bezpieczenstwo/opengrep/README.md /danaco/programy/bezpieczenstwo/opengrep/README.md 0644 root:root
-podmien programy/kod/llama-cpp/README.md /danaco/programy/kod/llama-cpp/README.md 0644 root:root
-podmien programy/wideo/ffmpeg-9/README.md /danaco/programy/wideo/ffmpeg-9/README.md 0644 root:root
-podmien programy/zasoby/web-biblioteki/README.md /danaco/programy/zasoby/web-biblioteki/README.md 0644 root:root
-podmien programy/obraz/python-obrazy/README.md /danaco/programy/obraz/python-obrazy/README.md 0644 root:root
-# Każdy plik skilla z pakietu (SKILL.md i references/…) na to samo miejsce pod /danaco.
-while IFS= read -r -d '' plik; do
-  wzgledna=${plik#"$Z"/}
-  podmien "$wzgledna" "/danaco/$wzgledna" 0644 root:root
-done < <(find "$Z/programy/katalog/skille" -type f -print0 | sort -z)
-
-# Nowy skill `programy` w liście autorów skilli (indeks-skilli.py bierze z niej dział i katalog).
-LISTA=/danaco/programy/katalog/skille/lista.tsv
-if ! grep -q "^programy$(printf '\t')" "$LISTA"; then
-  [ -z "$(tail -c1 "$LISTA")" ] || echo >> "$LISTA"
-  printf 'programy\tnarzedzia-danaco\tbin/programy\tprogramy\n' >> "$LISTA"
-  echo "dopisane do lista.tsv: programy"
+if [ "$SUCHO" -eq 0 ] && [ "$(id -u)" -ne 0 ] && [ ! -w "$KORZEN/programy" ]; then
+  echo "Uruchom jako root (sudo bash $0) albo dodaj --sucho" >&2
+  exit 1
 fi
 
-echo "== indeks skilli (opisy z poprawionych skilli)"
-# Pakiet w repozytorium (deploy/serwer/katalog-naprawa) bierze generator obok siebie, kopia w .tmp — z drzewa głównego.
-GENERATOR_SKILLI="$REPO/deploy/serwer/indeks-skilli.py"
-if [ -f "$Z/../indeks-skilli.py" ]; then GENERATOR_SKILLI="$(cd "$Z/.." && pwd)/indeks-skilli.py"; fi
-python3 "$GENERATOR_SKILLI"
-echo "== blok programów w ~/.profile i sciezki.sh"
-python3 /danaco/programy/katalog/zbuduj_indeks.py
-echo "== kontrola"
-# Kontrola wypisuje wynik każdego kroku — błąd jednego nie przerywa pozostałych.
-set +e
-/danaco/programy/bin/programy -p programy
-/danaco/programy/bin/danaco-zasoby statystyki | tail -n 3
-grep -rl 'INDEKS\.md' /danaco/programy/katalog/skille && echo "UWAGA: zostały odwołania do INDEKS.md" || echo "skille bez odwołań do INDEKS.md"
-grep -q 'programy serwera danaco' /danaco/uzytkownik/admin/.profile && echo "profil admin: blok programów jest" \
-  || echo "UWAGA: profil admin (.profile) bez bloku programów"
-if [ "$POMINIETE" -gt 0 ]; then
-  echo "UWAGA: pominiętych plików: $POMINIETE (wiersze POMINIĘTE wyżej) — zmienione po przygotowaniu pakietu, bez podmiany"
+suma() { sha256sum < "$1" | cut -d' ' -f1; }
+
+DO_PODMIANY=0
+PRZYWRACANE=0
+POMINIETE=0
+ZGODNE=0
+BRAKI=0
+if [ "$SUCHO" -eq 1 ]; then
+  printf 'plik\tsuma_pakietu\tsuma_bazy\tsuma_dysku\tstatus\n'
+else
+  mkdir -p "$(dirname "$DZIENNIK")"
+  [ -s "$DZIENNIK" ] || printf 'czas\tplik\tstatus\tkopia\n' >> "$DZIENNIK"
+fi
+
+while IFS= read -r -d '' zrodlo; do
+  wzgledna=${zrodlo#"$Z"/}
+  cel="$KORZEN/${wzgledna}"
+  s_pakiet=$(suma "$zrodlo")
+  s_baza=$(awk -v p="$wzgledna" '$2 == p { print $1 }' "$BAZY")
+  s_dysk=-
+  [ -f "$cel" ] && s_dysk=$(suma "$cel")
+  if [ "$s_dysk" = "-" ]; then
+    if [ "$PRZYWROC" -eq 1 ]; then status=do-przywrocenia; PRZYWRACANE=$((PRZYWRACANE + 1)); else status=brak-na-serwerze; BRAKI=$((BRAKI + 1)); fi
+  elif [ "$s_dysk" = "$s_pakiet" ]; then
+    status=zgodny; ZGODNE=$((ZGODNE + 1))
+  elif [ -n "$s_baza" ] && [ "$s_dysk" = "$s_baza" ]; then
+    status=do-podmiany; DO_PODMIANY=$((DO_PODMIANY + 1))
+  else
+    status=serwer-nowszy; POMINIETE=$((POMINIETE + 1))
+  fi
+  if [ "$SUCHO" -eq 1 ]; then
+    printf '%s\t%s\t%s\t%s\t%s\n' "$cel" "${s_pakiet:0:12}" "${s_baza:0:12}" "${s_dysk:0:12}" "$status"
+    continue
+  fi
+  czas=$(date -u +%FT%T+00:00)
+  case "$status" in
+    do-podmiany)
+      kopia="$KORZEN/cache/wgraj-kopie/$DATA/$wzgledna"
+      mkdir -p "$(dirname "$kopia")"
+      cp -a "$cel" "$kopia"
+      cat "$zrodlo" > "$cel"
+      printf '%s\t%s\tpodmieniony\t%s\n' "$czas" "$cel" "$kopia" >> "$DZIENNIK"
+      echo "podmieniony: $cel (stara wersja: $kopia)"
+      ;;
+    do-przywrocenia)
+      install -D -m 0664 "$zrodlo" "$cel"
+      if [ "$(id -u)" -eq 0 ]; then chown root:programy-zapis "$cel"; fi
+      printf '%s\t%s\tprzywrocony\t-\n' "$czas" "$cel" >> "$DZIENNIK"
+      echo "przywrócony: $cel"
+      ;;
+    serwer-nowszy)
+      echo "POMINIĘTY (serwer nowszy od pakietu – porównaj z $zrodlo): $cel"
+      ;;
+    brak-na-serwerze)
+      echo "BRAK na serwerze (pominięty; --przywroc założy): $cel"
+      ;;
+  esac
+done < <(find "$Z/programy" -type f -print0 | sort -z)
+
+echo >&2 "== pakiet: zgodnych $ZGODNE, do podmiany $DO_PODMIANY, do przywrócenia $PRZYWRACANE, braków $BRAKI, serwer-nowszy $POMINIETE"
+if [ "$SUCHO" -eq 0 ] && [ $((DO_PODMIANY + PRZYWRACANE)) -gt 0 ]; then
+  echo "== dziennik zapisanych plików: $DZIENNIK"
+  echo "Indeks skilli przebuduj pod blokadą: sudo flock /run/lock/danaco-katalog.lock python3 deploy/serwer/indeks-skilli.py --rejestr $KORZEN/programy/katalog/rejestr"
 fi

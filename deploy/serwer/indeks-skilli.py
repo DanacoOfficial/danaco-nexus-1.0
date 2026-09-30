@@ -43,6 +43,7 @@ import glob
 import json
 import os
 import re
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -62,6 +63,8 @@ WERSJA = 1
 #: infrastruktura samego Nexusa, poza programami agenta.
 STARE_KATALOGI = {"uslugi": "serwery"}
 MAX_OPISU = 300
+#: Rozszerzony atrybut z listą ACL pliku (POSIX).
+ACL_XATTR = "system.posix_acl_access"
 
 
 def frontmatter(tekst: str) -> dict[str, str]:
@@ -253,11 +256,29 @@ def zbuduj(
 
 
 def zapisz_atomowo(plik: Path, tresc: str) -> None:
+    """Zapis przez plik tymczasowy i ``os.replace``; istniejący plik zachowuje prawa, ACL i właściciela.
+
+    Katalog skilli ma ACL-e dla kont pracujących na serwerze (``programy-zapis``); zapis z domyślnymi
+    prawami 0644 odebrałby im zapis do ``indeks.json`` po każdym przebudowaniu.
+    """
     fd, tymczasowy = tempfile.mkstemp(dir=plik.parent, prefix=f".{plik.name}.")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as cel:
             cel.write(tresc)
-        os.chmod(tymczasowy, 0o644)
+        try:
+            stan = plik.stat()
+        except FileNotFoundError:
+            os.chmod(tymczasowy, 0o644)
+        else:
+            os.chmod(tymczasowy, stat.S_IMODE(stan.st_mode))
+            try:
+                os.setxattr(tymczasowy, ACL_XATTR, os.getxattr(plik, ACL_XATTR))
+            except OSError:
+                pass  # system plików bez ACL albo plik bez wpisów ACL
+            try:
+                os.chown(tymczasowy, stan.st_uid, stan.st_gid)
+            except PermissionError:
+                pass  # zapis bez uprawnień root: właściciel zostaje po tym, kto uruchomił skrypt
         os.replace(tymczasowy, plik)
     except BaseException:
         Path(tymczasowy).unlink(missing_ok=True)

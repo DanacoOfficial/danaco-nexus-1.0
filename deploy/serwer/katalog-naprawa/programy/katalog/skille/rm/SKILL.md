@@ -50,7 +50,7 @@ znać, bo tłumaczy każdy z poniższych przepisów.
 ### 3.2 Katalog
 
 Program leży pod `bin/rm` — jeden z podstawowych plików `bin/` w PATH. Powiązany, ale **osobny** program:
-`danaco-kosz-fuse` (skompilowany program w `bin/`, bez źródła na serwerze) — nakładka systemu plików FUSE, która
+`danaco-kosz-fuse` (źródło w `/danaco/uslugi/kosz-fuse`) — nakładka systemu plików FUSE, która
 przechwytuje kasowanie na poziomie punktu montowania zamiast przez podstawienie polecenia `rm`; gdy taka
 nakładka stoi nad katalogiem projektów, `rm` **wykrywa to automatycznie** (sprawdza
 `/proc/self/mounts`) i przekazuje sterowanie wprost do `/bin/rm`, bo warstwa FUSE już zajmuje się

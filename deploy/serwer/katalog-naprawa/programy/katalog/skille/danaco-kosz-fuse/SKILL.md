@@ -28,7 +28,7 @@ Sięgaj po ten skill, gdy:
   nie `write`/`truncate`; nadpisanie pliku nową treścią nie trafia do kosza (stara treść po prostu ginie).
   Do tego potrzebny byłby system kontroli wersji (git) albo kopie zapasowe, nie ten mechanizm.
 - **Jednorazowe bezpieczne kasowanie pojedynczego pliku z linii poleceń** — prościej użyć
-  `/danaco/programy/bin/rm` (wrapper opisany w CLAUDE.md: „Przenosi materiał do kosza zamiast kasować
+  `/danaco/programy/bin/rm` (nakładka opisana w instrukcji serwera w katalogu głównym `/danaco`: „Przenosi materiał do kosza zamiast kasować
   bezpowrotnie") — nie trzeba do tego uruchamiać ani administrować demonem FUSE.
 - **Ochrona katalogów spoza `/danaco/projekty`** — ten program **odmawia montażu** nad katalogami domowymi,
   `/danaco/programy` i samym koszem (twardo zakodowana lista bezpieczeństwa w kodzie źródłowym, patrz niżej)
@@ -40,9 +40,10 @@ Sięgaj po ten skill, gdy:
 ```
 /danaco/programy/bin/danaco-kosz-fuse -zrodlo KATALOG_ZRODLOWY -punkt KATALOG_WIDOCZNY [-kosz /danaco/kosz] [-gadaj]
 ```
-Polecenie jest w PATH przez `/danaco/programy/bin/danaco-kosz-fuse` — to skompilowany program.
-Kodu źródłowego w Go (jeden plik, ~180 linii) nie ma już na serwerze: przepisy oznaczone „ze źródła”
-opisują go z lektury sprzed usunięcia, a zmiana logiki kosza wymaga najpierw odtworzenia źródła.
+Polecenie jest w PATH przez `/danaco/programy/bin/danaco-kosz-fuse`. Katalog źródła
+(usługa infrastruktury, poza katalogiem programów): `/danaco/uslugi/kosz-fuse`. Źródło Go: `/danaco/uslugi/kosz-fuse/main.go` —
+czytelne, krótkie (~180 linii), warto zajrzeć bezpośrednio przy diagnozie, nie tylko polegać na tym
+opisie.
 
 **Zastrzeżenie zweryfikowane na tym serwerze: pełny test montażu end-to-end nie był możliwy w tej sesji.**
 Program montuje z opcją `AllowOther: true` (na stałe w kodzie źródłowym, nie flaga CLI) — jądro Linuksa
@@ -204,6 +205,6 @@ restarcie usługi, bo bez czystego odmontowania kolejna próba montażu w tym sa
 
 ## Licencja
 
-Program własny Danaco (kod źródłowy w Go, na serwerze tylko skompilowany program; bez osobnej licencji
+Program własny Danaco (kod źródłowy w `/danaco/uslugi/kosz-fuse/main.go`, bez osobnej licencji
 otwartoźródłowej — wewnętrzne narzędzie). Biblioteka **go-fuse** (`github.com/hanwen/go-fuse/v2`), na
 której jest zbudowany — licencja **BSD-3-Clause** (wolna, użycie komercyjne bez ograniczeń).

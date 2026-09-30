@@ -16,11 +16,12 @@ Pole ``sha256`` musi dopuszczać schemat rejestru (``katalog/schemat-rejestru.js
 i pierwszy przebieg należą do Operatora katalogu programów. Uruchamia Operator jako root (``--root`` ustawia
 root:root i zdejmuje prawo zapisu grupie i innym).
 
-``--root`` dotyka wyłącznie plików pod ``KORZENIE_UTWARDZANE`` (katalog programów i usług). Rejestr wskazuje też
-programy pakietów systemowych (``/usr/bin/…``): ``chown`` zdjąłby z nich setuid, setgid i zdolności plikowe
-(np. ``/usr/bin/mount``), a plikami rządzi menedżer pakietów. Pliki z setuid, setgid albo zdolnościami są pomijane
-także w katalogu programów. Każdą zmianę przed wykonaniem zapisuje dziennik (``--dziennik``, domyślnie
-``katalog/utwardzenie/``), a ``cofnij`` przywraca z niego właściciela i tryb. Plik rejestru zachowuje właściciela
+``--root`` dotyka wyłącznie plików pod ``KORZENIE_UTWARDZANE`` (katalog programów i usług). Rejestr wskazuje
+też programy pakietów systemowych (``/usr/bin/…``): ``chown`` zdjąłby z nich setuid, setgid i zdolności
+plikowe (np. ``/usr/bin/mount``), a plikami rządzi menedżer pakietów. Pliki z setuid, setgid albo
+zdolnościami są pomijane także w katalogu programów. Każdą zmianę przed wykonaniem zapisuje dziennik
+(``--dziennik``, domyślnie ``katalog/utwardzenie/``), a ``cofnij`` przywraca z niego właściciela i tryb.
+Plik rejestru zachowuje właściciela
 i tryb (kopia sprzed zmiany obok dziennika), więc konto administratora dalej dopisuje wpisy.
 """
 
@@ -216,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
     p_wpisz.add_argument("--polecenie", action="append", default=[], dest="programy")
     p_wpisz.add_argument("--wersja", action="append", default=[], metavar="POLECENIE=WERSJA")
     p_wpisz.add_argument("--root", action="store_true", help="root:root i bez zapisu dla grupy i innych")
-    p_wpisz.add_argument("--dziennik", type=Path, help="plik dziennika zmian (domyślnie katalog/utwardzenie/)")
+    p_wpisz.add_argument("--dziennik", type=Path, help="plik dziennika zmian (domyślnie katalog/utwardzenie)")
     polecenia.add_parser("sprawdz")
     polecenia.add_parser("braki")
     p_cofnij = polecenia.add_parser("cofnij")
