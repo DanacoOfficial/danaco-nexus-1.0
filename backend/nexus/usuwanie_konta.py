@@ -28,6 +28,7 @@ from typing import Any
 import httpx
 from sqlalchemy import delete, select
 
+from nexus import nexus_one_sync
 from nexus.config import Settings
 from nexus.db import (
     ADMIN_OWNER,
@@ -162,6 +163,7 @@ async def usun_dane_konta(
     await _krok("poczta", asyncio.to_thread(_usun_poczte, settings, owner))
     await _krok("kalendarz", asyncio.to_thread(_usun_kalendarze, settings, owner))
     await _krok("chmura", _usun_chmure(settings, owner, transport))
+    await _krok("Sync Nexus One", nexus_one_sync.zglos_usuniecie(settings, database, owner, transport))
     logger.info("Usunięto dane konta %s: %s", owner, wynik)
     return wynik
 

@@ -288,6 +288,25 @@ async def _subskrypcje_osierocone(usun: bool) -> str:
     return f"Usunięto rekordów subskrypcji bez konta i bez Stripe: {usuniete} ({opis}); zostało: {zostalo}."
 
 
+def _sekret_sync(dzialanie: str) -> str:
+    """Zakłada albo rotuje sekret ``X-Nexus-Sekret`` (plik 0600); wartości nie wypisuje."""
+    import secrets
+
+    from nexus.nexus_one_sync import sekret
+
+    ustawienia = get_settings()
+    plik = ustawienia.sync_nexus_one_sekret_file
+    istnieje = bool(sekret(ustawienia))
+    if dzialanie == "pokaz" or (dzialanie == "zaloz" and istnieje):
+        return f"Sekret {'jest' if istnieje else 'nie jest'} ustawiony: {plik}."
+    plik.parent.mkdir(parents=True, exist_ok=True)
+    tymczasowy = plik.with_name(plik.name + ".nowy")
+    tymczasowy.touch(mode=0o600)
+    tymczasowy.write_text(secrets.token_urlsafe(48) + "\n", encoding="utf-8")
+    tymczasowy.replace(plik)
+    return f"Zapisano nowy sekret: {plik} (prawa 0600). Przekaż go serwerowi Sync jako X-Nexus-Sekret."
+
+
 def _klucze_oidc(dzialanie: str) -> str:
     """Stan, rotacja albo sprzątanie kluczy ES256 w katalogu konfiguracji etapu."""
     from nexus.oidc.klucze import magazyn
@@ -411,10 +430,17 @@ def main(argv: list[str] | None = None) -> int:
         "oidc-klucze", help="Klucze podpisu tokenów OIDC: pokaz (zakłada pierwszy), rotuj, sprzataj"
     )
     klucze_oidc.add_argument("dzialanie", choices=("pokaz", "rotuj", "sprzataj"))
+    sekret_sync = commands.add_parser(
+        "sync-sekret", help="Sekret współdzielony z serwerem Sync Nexus One: zaloz (brakujący), rotuj, pokaz"
+    )
+    sekret_sync.add_argument("dzialanie", choices=("zaloz", "rotuj", "pokaz"))
     arguments = parser.parse_args(argv)
 
     if arguments.command == "oidc-klucze":
         print(_klucze_oidc(arguments.dzialanie))
+
+    if arguments.command == "sync-sekret":
+        print(_sekret_sync(arguments.dzialanie))
 
     if arguments.command == "subskrypcje-osierocone":
         print(asyncio.run(_subskrypcje_osierocone(arguments.usun)))
