@@ -5,11 +5,11 @@ zajawka: Czat z AI odpowiada tekstem, agent AI wykonuje zadanie do końca: dobi
 znaczniki: agent AI, pojęcia
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-28
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
-# Agent AI — co to jest i czym różni się od czatu
+# Agent AI – co to jest i czym różni się od czatu
 
-Agent AI to program, który na podstawie jednego polecenia wykonuje całe zadanie: sam dobiera
+Agent AI to program, który na podstawie jednego polecenia wykonuje całe zadanie: dobiera
 narzędzia, uruchamia je w odpowiedniej kolejności, sprawdza wynik i oddaje gotowy plik. Czat z AI
 odpowiada tekstem i zostawia resztę pracy Tobie.
 
@@ -22,7 +22,7 @@ zrobić: otworzyć plik, rozpoznać tekst, policzyć sumy i zapisać wynik.
 
 Dlatego agent ma dostęp do narzędzi. W Danaco Nexus to między innymi rozpoznawanie tekstu ze
 skanów, transkrypcja nagrań, tłumaczenie dokumentów z zachowaniem układu, obróbka zdjęć i budowa
-stron — pełny wykaz jest w [katalogu narzędzi](/portal/narzedzia).
+stron – pełny wykaz jest w [katalogu narzędzi](/portal/narzedzia).
 
 ## Jak agent pracuje nad zadaniem
 
@@ -37,9 +37,9 @@ w dowolnym momencie.
 
 ## Kiedy agent się przydaje
 
-- **Praca na wielu plikach** — stos skanów, katalog zdjęć, kilka nagrań naraz.
-- **Zadania wieloetapowe** — rozpoznać tekst, przetłumaczyć, złożyć w dokument do druku.
-- **Wynik w konkretnym formacie** — arkusz XLSX, PDF z warstwą tekstową, napisy SRT.
+- **Praca na wielu plikach** – stos skanów, katalog zdjęć, kilka nagrań naraz.
+- **Zadania wieloetapowe** – rozpoznać tekst, przetłumaczyć, złożyć w dokument do druku.
+- **Wynik w konkretnym formacie** – arkusz XLSX, PDF z warstwą tekstową, napisy SRT.
 
 Przykłady z gotowym poleceniem i opisem wyniku zbierają [zastosowania Nexusa](/portal/zastosowania).
 
@@ -47,8 +47,8 @@ Przykłady z gotowym poleceniem i opisem wyniku zbierają [zastosowania Nexusa
 
 Agent działa w granicach, które mu wyznaczono. W Nexusie pracuje w przestrzeni Twojego konta,
 a cztery działania czekają na Twój przycisk: wysłanie wiadomości, usunięcie wydarzenia
-z kalendarza, publikacja strony i polecenie zmieniające Twój komputer — szczegóły opisuje
-poradnik [co Nexus robi sam, co po zatwierdzeniu, a co zostaje Tobie](/portal/wiedza/zakres-pracy).
+z kalendarza, publikacja strony i polecenie zmieniające Twój komputer – szczegóły opisuje
+poradnik [„Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie”](/portal/wiedza/zakres-pracy).
 
 Agent nie zastąpi też osoby tam, gdzie wymagany jest podpis albo uprawnienie: tłumaczenia
 uwierzytelnionego, podpisu kwalifikowanego czy porady prawnej, za którą ktoś odpowiada.
@@ -57,7 +57,7 @@ uwierzytelnionego, podpisu kwalifikowanego czy porady prawnej, za którą ktoś 
 
 Najprościej na własnym pliku. [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz jeden
 dokument i opisz jednym zdaniem, co ma z niego powstać. Jak ująć polecenie, żeby wynik był od
-razu dobry, podpowiada poradnik [jak formułować polecenia](/portal/wiedza/jak-formulowac-polecenia).
+razu dobry, podpowiada poradnik [„Jak formułować polecenia”](/portal/wiedza/jak-formulowac-polecenia).
 
 ## Zobacz też
 

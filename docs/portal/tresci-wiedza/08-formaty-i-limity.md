@@ -1,11 +1,11 @@
 ---
-seo_tytul: Formaty plików i limity w Nexusie — Danaco Nexus
-seo_opis: Jakie pliki przyjmuje Danaco Nexus — dokumenty, arkusze, skany, zdjęcia, nagrania i wideo — w jakiej postaci oddaje wynik i jakie limity obowiązują.
+seo_tytul: Formaty plików i limity w Nexusie – Danaco Nexus
+seo_opis: Jakie pliki przyjmuje Danaco Nexus – dokumenty, arkusze, skany, zdjęcia, nagrania i wideo – w jakiej postaci oddaje wynik i jakie limity obowiązują.
 zajawka: Wykaz przyjmowanych formatów dokumentów, obrazów, dźwięku i wideo, postać wyniku oraz limity przestrzeni, pliku i czasu zadania.
 znaczniki: formaty, limity, pliki
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Obsługiwane formaty i limity
 
@@ -15,20 +15,20 @@ warto wiedzieć przed wgraniem pierwszego pliku.
 
 ## Dokumenty, arkusze i skany
 
-- **Dokumenty** — PDF, DOC, DOCX, ODT, RTF, TXT, Markdown, HTML.
-- **Arkusze** — XLS, XLSX, ODS, CSV.
-- **Prezentacje** — PPT, PPTX, ODP.
-- **Skany dokumentów** — PDF, JPG, PNG, TIFF.
+- **Dokumenty** – PDF, DOC, DOCX, ODT, RTF, TXT, Markdown, HTML.
+- **Arkusze** – XLS, XLSX, ODS, CSV.
+- **Prezentacje** – PPT, PPTX, ODP.
+- **Skany dokumentów** – PDF, JPG, PNG, TIFF.
 
 Na tych plikach Nexus czyta, streszcza, przeredagowuje i składa nowe wersje. Ze skanów
 odczytuje tekst po polsku, prostując przy tym stronę i czyszcząc kadr.
 
 ## Obraz, dźwięk i archiwa
 
-- **Zdjęcia i grafika** — JPG, PNG, WEBP, HEIC, BMP, TIFF, GIF, SVG.
-- **Dźwięk** — MP3, WAV, M4A, OGG, FLAC.
-- **Wideo** — MP4, MOV, MKV, WEBM.
-- **Archiwa** — ZIP.
+- **Zdjęcia i grafika** – JPG, PNG, WEBP, HEIC, BMP, TIFF, GIF, SVG.
+- **Dźwięk** – MP3, WAV, M4A, OGG, FLAC.
+- **Wideo** – MP4, MOV, MKV, WEBM.
+- **Archiwa** – ZIP.
 
 Tu wchodzi retusz, powiększanie oraz usuwanie tła i zbędnych obiektów, a po stronie nagrań
 transkrypcja, napisy, montaż i konwersja. Zdjęcia z telefonów Apple w formacie HEIC wchodzą
@@ -48,14 +48,14 @@ wątku kasuje je razem z nim. Co chcesz zachować, pobierz przed jego usunięci
 
 Od planu zależą łączna przestrzeń konta, liczba zadań wykonywanych naraz i zakres pracy
 na okres rozliczeniowy. Wersje plików i synchronizację z komputerem i telefonem mają
-plany Pro i Grupa. Bieżące wartości pokazuje moduł Twój plan, a porównanie planów —
+plany Pro i Grupa. Bieżące wartości pokazuje moduł Twój plan, a porównanie planów –
 [cennik](/portal/cennik).
 
 Gdy dostęp w okresie dobiega końca albo się wyczerpał, nad rozmową pojawia się pasek
 z przyciskiem **Zmień plan**. Po wyczerpaniu dostępu nowe zadania ruszą dopiero po jego
 przedłużeniu.
 
-Dopuszczalną wielkość pojedynczego pliku ustala sam serwer, jednakowo dla wszystkich
+Dopuszczalną wielkość pojedynczego pliku ustala serwer, jednakowo dla wszystkich
 planów. Przejście na wyższy plan daje więcej miejsca, więcej zadań naraz i większy zakres
 pracy; największy przyjmowany plik pozostaje ten sam.
 
@@ -83,5 +83,5 @@ czy wchodzi bez konwersji, a gotowy wynik odbierzesz w module Pliki.
 
 ## Zobacz też
 
-- [Jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – PDF, DOCX i PPTX w przekładzie
-- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – formaty nagrań w praktyce
+- [Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – PDF, DOCX i PPTX w przekładzie
+- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – formaty nagrań w praktyce

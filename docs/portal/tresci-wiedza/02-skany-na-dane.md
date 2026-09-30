@@ -5,7 +5,7 @@ zajawka: Stos skanów w arkusz albo przeszukiwalny PDF jednym poleceniem: przyg
 znaczniki: OCR, skany, faktury, arkusz
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Jak przepisać stos skanów na dane
 
@@ -16,7 +16,7 @@ odczytuje tekst po polsku i układa go w tabelę.
 ## Przygotowanie materiału
 
 Skaner daje lepszy wynik niż telefon (przyjmowane formaty zbiera poradnik
-[obsługiwane formaty i limity](/portal/wiedza/formaty-i-limity)). Zdjęcie zrobione pod kątem, w cieniu albo z odbiciem
+[„Obsługiwane formaty i limity”](/portal/wiedza/formaty-i-limity)). Zdjęcie zrobione pod kątem, w cieniu albo z odbiciem
 światła czyta się gorzej. Nexus wyprostuje kadr i oczyści tło, natomiast nie odtworzy tego,
 czego na obrazie nie ma.
 
@@ -36,10 +36,10 @@ z całego zestawienia.
 
 Nexus oddaje trzy rzeczy, zależnie od tego, o co poprosisz:
 
-- **Arkusz** — XLSX albo CSV z jednym wierszem na dokument, gotowy do sumowania.
-- **PDF z warstwą tekstową** — obraz oryginału z tekstem pod spodem, więc wygląda jak skan,
+- **Arkusz** – XLSX albo CSV z jednym wierszem na dokument, gotowy do sumowania.
+- **PDF z warstwą tekstową** – obraz oryginału z tekstem pod spodem, więc wygląda jak skan,
   a szuka się w nim jak w dokumencie.
-- **Wykaz terminów** — daty wygaśnięcia, płatności i wypowiedzenia wyciągnięte z umów.
+- **Wykaz terminów** – daty wygaśnięcia, płatności i wypowiedzenia wyciągnięte z umów.
 
 ## Sprawdzenie przed użyciem
 
@@ -52,8 +52,8 @@ przegląd całości.
 
 ## Archiwum, w którym da się szukać
 
-Przepisany stos warto wrzucić do kolekcji w module Wiedza. Zapytanie własnymi słowami —
-„umowa najmu z klauzulą waloryzacji” — znajduje wtedy fragment razem ze wskazaniem pliku,
+Przepisany stos warto wrzucić do kolekcji w module Wiedza. Zapytanie własnymi słowami –
+„umowa najmu z klauzulą waloryzacji” – znajduje wtedy fragment razem ze wskazaniem pliku,
 z którego pochodzi.
 
 ## Od czego zacząć
@@ -64,5 +64,5 @@ dostaniesz w tej samej rozmowie i znajdziesz go później w module Pliki.
 
 ## Zobacz też
 
-- [Jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – gdy skan jest po angielsku
+- [Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – gdy skan jest po angielsku
 - [OCR po polsku: skan na tekst i arkusz](/portal/s/ocr-skan-na-tekst-i-arkusz) – skan na tekst i arkusz w skrócie

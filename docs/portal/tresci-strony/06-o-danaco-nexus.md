@@ -5,7 +5,7 @@ zajawka: Powiedz, co zrobić, i odbierz gotowe: arkusz, dokument, notatkę albo
 znaczniki: o nas, produkt
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-29
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # O Danaco Nexus: powiedz, co zrobić, i odbierz gotowe
 
@@ -47,4 +47,4 @@ Osobisty, Pro i Grupa, opisuje [cennik](/portal/cennik).
 Twórcą Danaco Nexus jest [Dariusz Naharnowicz](/portal/s/autor). Produkt prowadzi Danaco Holding
 Group Sp. z o.o. z siedzibą w Cieszynie – dane spółki są na stronie [Kontakt](/portal/kontakt).
 To, jak Nexus działa i gdzie leżą Twoje pliki, opisuje poradnik
-[jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus).
+[„Jak działa Danaco Nexus”](/portal/wiedza/jak-dziala-danaco-nexus).

@@ -1,11 +1,11 @@
 ---
-seo_tytul: Katalog narzędzi AI: co Nexus zrobi za Ciebie — Danaco Nexus
-seo_opis: Wykaz zadań, które Nexus wykonuje za Ciebie: OCR skanów, transkrypcja nagrań, tłumaczenie dokumentów, grafika i strony WWW — z przykładem przy każdym.
+seo_tytul: Katalog narzędzi AI: co Nexus zrobi za Ciebie – Danaco Nexus
+seo_opis: Wykaz zadań, które Nexus wykonuje za Ciebie: OCR skanów, transkrypcja nagrań, tłumaczenie dokumentów, grafika i strony WWW – z przykładem przy każdym.
 zajawka: Pełny wykaz narzędzi, po które Nexus sięga w Twoim imieniu, podzielony na dziedziny, z opisem i przykładem użycia przy każdej pozycji.
 znaczniki: narzędzia, katalog
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-28
+zmieniono: 2026-09-30
 ---
 # Katalog narzędzi agenta otwarty w portalu
 
@@ -16,7 +16,7 @@ zawiera wpisany tekst.
 
 ## Po co wykaz na widoku
 
-Zdanie „agent sam dobiera narzędzia” brzmi wygodnie dla nas i niejasno dla czytelnika.
+Zdanie „agent dobiera narzędzia bez Twojego udziału” brzmi wygodnie dla nas i niejasno dla czytelnika.
 Wykaz zamienia je na coś sprawdzalnego: widać, że odczyt faktury to konkretna operacja
 na pliku, a nie ogólna obietnica.
 
@@ -30,13 +30,13 @@ Projektowanie grafiki, zdjęcia i obrazy, dokumenty i PDF, wiedza i wyszukiwa
 i kalendarz. Dalej dźwięk i wideo, strony internetowe, pliki i chmura, aplikacje i kod oraz
 Twój komputer.
 
-Ostatnia dziedzina obejmuje operacje sięgające poza serwer — startują wyłączone i wymagają
+Ostatnia dziedzina obejmuje operacje sięgające poza serwer – startują wyłączone i wymagają
 osobnej zgody. Wykaz mówi o tym w opisie dziedziny, nad jej pozycjami, a nie w osobnym
 dokumencie.
 
 ## Skąd się bierze
 
-Lista narzędzi i ich opisy pochodzą z rejestru, z którego korzysta sam serwer, więc portal
+Lista narzędzi i ich opisy pochodzą z rejestru, z którego korzysta także serwer, więc portal
 pokazuje stan faktyczny, a nie listę sprzed kilku wydań. Polską nazwę, dziedzinę i przykład
 użycia dopisujemy do każdej pozycji ręcznie. Jeśli nowe narzędzie nie ma jeszcze polskiej
 nazwy albo dziedziny, nowa wersja portalu nie powstanie, dopóki ich nie uzupełnimy.
@@ -50,7 +50,7 @@ chcą wiedzieć, co dokładnie się z nimi stanie.
 
 ## Gdzie to obejrzeć
 
-Otwórz [katalog narzędzi](/portal/narzedzia) i wpisz w wyszukiwarkę nazwę swojego zadania —
+Otwórz [katalog narzędzi](/portal/narzedzia) i wpisz w wyszukiwarkę nazwę swojego zadania –
 „faktury”, „napisy”, „logo”. Gotowe sytuacje z poleceniem i wynikiem pokazują
 [zastosowania Nexusa](/portal/zastosowania). Potem
 [wypróbuj Nexusa bez rejestracji](/wyprobuj) i zleć to samo zadanie na własnym pliku.

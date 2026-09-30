@@ -1,23 +1,23 @@
 ---
-seo_tytul: Dyktowanie i rozmowa głosowa w Nexusie — Danaco Nexus
+seo_tytul: Dyktowanie i rozmowa głosowa w Nexusie – Danaco Nexus
 seo_opis: Jak podyktować wiadomość i prowadzić z Nexusem rozmowę na głos na komputerze i w telefonie, jak wybrać głos i co zrobić, gdy mikrofon nie działa.
 zajawka: Dyktowanie wiadomości, rozmowa głosowa, wybór głosu i najczęstsze przyczyny, dla których mikrofon nie rusza.
 znaczniki: głos, dyktowanie
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Praca głosem
 
-Głosem da się zrobić dwie różne rzeczy: podyktować wiadomość, którą przed wysłaniem przeczytasz, albo prowadzić rozmowę, w której Nexus odpowiada na głos. Jedno i drugie działa na komputerze i w telefonie — jak dodać Nexusa do telefonu, opisuje [pierwsze uruchomienie](/portal/dokumentacja/pierwsze-uruchomienie).
+Głosem da się zrobić dwie różne rzeczy: podyktować wiadomość, którą przed wysłaniem przeczytasz, albo prowadzić rozmowę, w której Nexus odpowiada na głos. Jedno i drugie działa na komputerze i w telefonie – jak dodać Nexusa do telefonu, opisuje [pierwsze uruchomienie](/portal/dokumentacja/pierwsze-uruchomienie).
 
 ## Dyktowanie wiadomości
 
-Przy polu wiadomości stoi przycisk **Dyktuj wiadomość** z ikoną mikrofonu. Naciśnij go i mów. U góry pola wiadomości pojawia się wtedy zdanie „Słucham — mów, a potem naciśnij mikrofon jeszcze raz”.
+Przy polu wiadomości stoi przycisk **Dyktuj wiadomość** z ikoną mikrofonu. Naciśnij go i mów. U góry pola wiadomości pojawia się wtedy zdanie „Słucham – mów, a potem naciśnij mikrofon jeszcze raz”.
 
-Drugie naciśnięcie kończy nagranie. Rozpoznany tekst dopisuje się do tego, co już jest w polu, więc możesz go poprawić, dopisać resztę i dopiero wysłać. Dyktowanie nie wysyła wiadomości samo.
+Drugie naciśnięcie kończy nagranie. Rozpoznany tekst dopisuje się do tego, co już jest w polu, więc możesz go poprawić, dopisać resztę i dopiero wysłać. Dyktowanie niczego nie wysyła.
 
-W czasie pracy agenta przycisk mikrofonu znika — najpierw zatrzymaj bieżące zadanie.
+W czasie pracy agenta przycisk mikrofonu znika – najpierw zatrzymaj bieżące zadanie.
 
 ## Rozmowa głosowa
 
@@ -25,11 +25,11 @@ Rozmowę na głos otwiera przycisk **Rozmowa głosowa** przy polu wiadomości al
 
 Okno rozmowy pokazuje jeden stan naraz:
 
-- **Przygotowuję mikrofon…** — Nexus czeka na zgodę przeglądarki i otwiera urządzenie wejściowe.
-- **Słucham…** — mów naturalnie; po chwili ciszy Nexus uznaje wypowiedź za skończoną.
-- **Rozpoznaję…** — zamienia nagranie na tekst.
-- **Myślę…** — pracuje nad odpowiedzią.
-- **Mówię – możesz przerwać** — czyta odpowiedź na głos.
+- **Przygotowuję mikrofon…** – Nexus czeka na zgodę przeglądarki i otwiera urządzenie wejściowe.
+- **Słucham…** – mów naturalnie; po chwili ciszy Nexus uznaje wypowiedź za skończoną.
+- **Rozpoznaję…** – zamienia nagranie na tekst.
+- **Myślę…** – pracuje nad odpowiedzią.
+- **Mówię – możesz przerwać** – czyta odpowiedź na głos.
 
 Odpowiedź przerwiesz dotknięciem kuli na środku ekranu albo po prostu zaczynając mówić. Słuchanie wstrzymuje bez zamykania okna przycisk **Wycisz mikrofon**, a z trybu głosowego wychodzi **Zakończ rozmowę**.
 
@@ -41,11 +41,11 @@ Głos, którym Nexus czyta odpowiedzi, wybierasz w module **Ustawienia** ([opis
 
 Okno rozmowy nazywa przyczynę i mówi, co poprawić:
 
-- **„Brak zgody na mikrofon”** — zezwól przeglądarce na nagrywanie dla tej witryny i naciśnij **Spróbuj ponownie**.
-- **„Mikrofon działa tylko przez HTTPS…”** — nagrywanie działa tylko przez połączenie szyfrowane; otwórz Nexusa pod adresem `https://danaco-nexus.pl/czat`.
-- **„Mikrofon jest zajęty przez inny program”** — zamknij program, który trzyma mikrofon, na przykład komunikator ze spotkaniem, i naciśnij **Spróbuj ponownie**.
-- **„Nie znaleziono mikrofonu”** — podłącz mikrofon albo wybierz inne wejście w ustawieniach systemu i naciśnij **Spróbuj ponownie**.
+- **„Brak zgody na mikrofon”** – zezwól przeglądarce na nagrywanie dla tej witryny i naciśnij **Spróbuj ponownie**.
+- **„Mikrofon działa tylko przez HTTPS…”** – nagrywanie działa tylko przez połączenie szyfrowane; otwórz Nexusa pod adresem `https://danaco-nexus.pl/czat`.
+- **„Mikrofon jest zajęty przez inny program”** – zamknij program, który trzyma mikrofon, na przykład komunikator ze spotkaniem, i naciśnij **Spróbuj ponownie**.
+- **„Nie znaleziono mikrofonu”** – podłącz mikrofon albo wybierz inne wejście w ustawieniach systemu i naciśnij **Spróbuj ponownie**.
 
 ## Zobacz też
 
-- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – gdy masz gotowe nagranie, a nie dyktujesz na bieżąco
+- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – gdy masz gotowe nagranie, a nie dyktujesz na bieżąco
