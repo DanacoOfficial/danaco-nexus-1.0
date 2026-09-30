@@ -449,13 +449,20 @@ async def admin_lista(
     return wynik
 
 
-def _prerender_po_zapisie(request: Request, wpis: dict[str, Any]) -> None:
-    """Odświeża prerender opublikowanej pozycji w tle (po zatwierdzeniu zmiany w bazie)."""
-    if wpis.get("status") != "opublikowany":
+def _prerender_po_zapisie(
+    request: Request, wpis: dict[str, Any], *, zmiana_widocznosci: bool = False
+) -> None:
+    """Odświeża w tle (po zatwierdzeniu zmiany w bazie) prerender pozycji i list jej rodzaju.
+
+    Zmiana szkicu nie dotyka stron publicznych; publikacja, wycofanie i usunięcie
+    (``zmiana_widocznosci``) zmieniają też listy, na których pozycja jest albo była widoczna.
+    """
+    opublikowana = wpis.get("status") == "opublikowany"
+    if not opublikowana and not zmiana_widocznosci:
         return
-    adres = prerender.adres_tresci(str(wpis["kind"]), str(wpis["slug"]))
+    adresy = prerender.adresy_po_zmianie(str(wpis["kind"]), str(wpis["slug"]), opublikowana=opublikowana)
     prerender.zaplanuj(
-        request.app.state.settings, prerender.baza_instancji(request.scope.get("server")), [adres]
+        request.app.state.settings, prerender.baza_instancji(request.scope.get("server")), adresy
     )
 
 
@@ -511,7 +518,7 @@ async def admin_publikacja(identyfikator: str, payload: Publikacja, request: Req
         except tresc.BladTresci as error:
             raise _blad(error) from error
         wpis = repozytorium.pelna(record)
-    _prerender_po_zapisie(request, wpis)
+    _prerender_po_zapisie(request, wpis, zmiana_widocznosci=True)
     return wpis
 
 
@@ -520,9 +527,13 @@ async def admin_usun(identyfikator: str, request: Request) -> dict[str, bool]:
     """Usuwa pozycję treści."""
     async with _baza(request).session() as session:
         try:
-            await repozytorium.usun(session, _identyfikator(identyfikator))
+            record = await repozytorium.pobierz_po_id(session, _identyfikator(identyfikator))
+            usuwana = {"kind": record.kind, "slug": record.slug, "status": record.status}
+            await repozytorium.usun(session, record.id)
         except BrakTresci as error:
             raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
+    if usuwana["status"] == "opublikowany":
+        _prerender_po_zapisie(request, usuwana | {"status": "usunięty"}, zmiana_widocznosci=True)
     return {"ok": True}
 
 
