@@ -8,6 +8,8 @@ w katalogu projektu z narzędziami Read/Write/Edit/Glob/Grep/Bash.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import hmac
 import ipaddress
 import os
 import re
@@ -15,40 +17,48 @@ import shlex
 import shutil
 import stat
 import tempfile
+import threading
 import time
 import uuid
 import zipfile
 from collections import defaultdict, deque
 from datetime import UTC, datetime
-from pathlib import Path
-from typing import Any
+from pathlib import Path, PurePosixPath
+from typing import Any, Literal
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile, status
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from starlette.background import BackgroundTask
 
+from nexus.agent import sesje_kodu
 from nexus.agent.piaskownica import polecenie as polecenie_piaskownicy
 from nexus.agent.piaskownica import przygotuj_sekrety, znajdz_bwrap
 from nexus.agent.piaskownica import srodowisko as srodowisko_piaskownicy
 from nexus.agent.posrednik_sieci import Lacze
 from nexus.agent.przestrzenie import (
     WorkspaceError,
-    project_dir,
+    WykazNieczytelny,
+    klucz_projektu,
     projekt_konta,
     projekty_konta,
-    przypisz_projekt,
     safe_path,
+    valid_project_name,
     zapomnij_projekt,
+    zarezerwuj_projekt,
 )
 from nexus.agent.runner import piaskownica_wlaczona, siec_hosta
 from nexus.api.auth import require_session, wlasciciel
+from nexus.api.modules.strony import SITE_CSP, _not_found, _site_response
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run
 
-router = APIRouter(prefix="/api/kod", tags=["kod"], dependencies=[Depends(require_session)])
+api = APIRouter(prefix="/api/kod", tags=["kod"], dependencies=[Depends(require_session)])
+#: Trasy bez sesji aplikacji (podgląd w ramce z piaskownicy nie niesie ciasteczek) – dostęp daje podpisany adres.
+publiczny = APIRouter(prefix="/api/kod", tags=["kod"])
+router = APIRouter()
 
 GIT_TIMEOUT_S = 30
 MAX_TREE_ENTRIES = 2000
@@ -56,7 +66,11 @@ MAX_DIFF_BYTES = 2 * 1024 * 1024
 LOG_LIMIT = 200
 COMMIT_PATTERN = re.compile(r"[0-9a-fA-F]{4,64}")
 ACTIVE_STATUSES = ("queued", "running")
-SKIPPED_DIRS = frozenset({".git"})
+SKIPPED_DIRS = frozenset({".git", sesje_kodu.KATALOG_SESJI})
+#: Największy plik zapisywany z okna (decyzja 2.3: nadpisanie, bez nowej wersji).
+MAX_ZAPIS_BAJTOW = 5 * 1024 * 1024
+#: Katalogi, w których operacje na plikach są zabronione: repozytorium i drzewa robocze sesji.
+KATALOGI_ZASTRZEZONE = (".git", ".nexus-sesje")
 
 
 class NewProject(BaseModel):
@@ -66,6 +80,30 @@ class NewProject(BaseModel):
 
 class NewConversation(BaseModel):
     title: str | None = Field(None, max_length=200)
+    tryb: Literal["wspolne", "drzewo"] = Field(
+        "wspolne",
+        description="wspolne – wspólne drzewo projektu (z blokadą zapisu); drzewo – osobne drzewo robocze i gałąź.",
+    )
+
+
+class NowyWpis(BaseModel):
+    """Nowy plik albo katalog w projekcie."""
+
+    sciezka: str = Field(min_length=1, max_length=1024)
+    katalog: bool = False
+
+
+class PrzeniesienieWpisu(BaseModel):
+    """Zmiana nazwy albo przeniesienie pliku lub katalogu w obrębie projektu."""
+
+    z: str = Field(min_length=1, max_length=1024)
+    na: str = Field(min_length=1, max_length=1024)
+
+
+class ZapisPliku(BaseModel):
+    """Nowa treść pliku tekstowego (zapis z okna przeglądarki)."""
+
+    tresc: str
 
 
 def _settings(request: Request) -> Settings:
@@ -229,14 +267,14 @@ async def _workspace_conversations(
 # --- projekty ---------------------------------------------------------------------------------
 
 
-@router.get("/projekty")
+@api.get("/projekty")
 async def list_projects(request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> list[dict[str, Any]]:
     """Projekty konta w przestrzeni modułu Kod (od ostatnio zmienianego)."""
     projects = [_project_payload(path) for path in projekty_konta(_settings(request), owner)]
     return sorted(projects, key=lambda item: item["modified"], reverse=True)
 
 
-@router.post("/projekty", status_code=status.HTTP_201_CREATED)
+@api.post("/projekty", status_code=status.HTTP_201_CREATED)
 async def create_project(
     payload: NewProject, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -245,35 +283,36 @@ async def create_project(
     try:
         url = validate_clone_url(payload.repo_url) if payload.repo_url.strip() else ""
         name = payload.name.strip() or (name_from_url(url) if url else "")
-        path = project_dir(settings, name)
+        if not valid_project_name(name):
+            raise WorkspaceError(
+                "Niepoprawna nazwa projektu (litery, cyfry, kropka, podkreślnik, myślnik)."
+            )
     except WorkspaceError as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(error)) from error
-    if path.exists():
-        # Katalogi projektów leżą we wspólnej przestrzeni nazw, więc zajętość nazwy da się
-        # sprawdzić także wtedy, gdy projekt należy do kogoś innego. Komunikat nie mówi
-        # jednak czyj on jest ani że w ogóle istnieje cudzy — tylko że ta nazwa odpada.
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "Ta nazwa jest zajęta. Wybierz inną nazwę projektu."
-        )
-    settings.kod_dir.mkdir(parents=True, exist_ok=True)
+    # Nazwa jest unikalna w obrębie konta: to samo imię może nosić projekt innego konta,
+    # a komunikat o zajętości dotyczy wyłącznie własnych projektów.
+    try:
+        path = zarezerwuj_projekt(settings, name, owner)
+    except WykazNieczytelny as error:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(error)) from error
+    except WorkspaceError as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
     try:
         if url:
             await _klonuj(settings, path, url)
         else:
-            path.mkdir()
             await run_git(settings, path, "init", "-q", "-b", "main")
             (path / "README.md").write_text(f"# {name}\n", encoding="utf-8")
             await run_git(settings, path, "add", "README.md")
             await run_git(settings, path, "commit", "-q", "-m", "Początek projektu")
     except BaseException:
         remove_tree(path, missing_ok=True)
+        zapomnij_projekt(settings, name, owner)
         raise
-    # Projekt należy do konta, które go założyło — wykaz rozstrzyga późniejszy dostęp.
-    przypisz_projekt(settings, name, owner)
     return _project_payload(path)
 
 
-@router.delete("/projekty/{name}")
+@api.delete("/projekty/{name}")
 async def delete_project(
     name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, bool]:
@@ -293,14 +332,14 @@ async def delete_project(
         if busy:
             raise HTTPException(status.HTTP_409_CONFLICT, "W projekcie trwa zadanie – najpierw je zatrzymaj.")
     await asyncio.to_thread(remove_tree, path)
-    zapomnij_projekt(_settings(request), name)
+    zapomnij_projekt(_settings(request), name, owner)
     return {"ok": True}
 
 
 # --- pliki ------------------------------------------------------------------------------------
 
 
-@router.get("/projekty/{name}/drzewo")
+@api.get("/projekty/{name}/drzewo")
 async def list_directory(name: str, request: Request, sciezka: str = "") -> dict[str, Any]:
     """Zawartość katalogu projektu (katalogi najpierw); ``.git`` jest pomijany."""
     root = await _project(request, name)
@@ -331,7 +370,7 @@ async def list_directory(name: str, request: Request, sciezka: str = "") -> dict
     return {"path": _relative(root, directory) if directory != root.resolve() else "", "entries": entries}
 
 
-@router.get("/projekty/{name}/plik")
+@api.get("/projekty/{name}/plik")
 async def read_file(name: str, request: Request, sciezka: str = Query(..., min_length=1)) -> dict[str, Any]:
     """Treść pliku tekstowego do podglądu (duże pliki są skracane, binarne – tylko opis)."""
     root = await _project(request, name)
@@ -349,10 +388,138 @@ async def read_file(name: str, request: Request, sciezka: str = Query(..., min_l
         "binary": binary,
         "truncated": size > limit,
         "text": "" if binary else data.decode("utf-8", "replace"),
+        # Skrót całego pliku (nie tylko pokazanego początku) – wartość dla nagłówka If-Match.
+        # Pliki większe niż limit zapisu nie są edytowane w oknie, więc ich skrótu nie liczymy.
+        "sha256": await asyncio.to_thread(_sha256_pliku, path) if size <= MAX_ZAPIS_BAJTOW else "",
     }
 
 
-@router.get("/projekty/{name}/pobierz")
+def _sha256_pliku(path: Path) -> str:
+    skrot = hashlib.sha256()
+    with path.open("rb") as uchwyt:
+        for kawalek in iter(lambda: uchwyt.read(1024 * 1024), b""):
+            skrot.update(kawalek)
+    return skrot.hexdigest()
+
+
+def _zastrzezona(root: Path, path: Path) -> bool:
+    """Czy ścieżka leży w ``.git`` albo w drzewach roboczych sesji (dowolny człon ścieżki)."""
+    try:
+        czesci = path.relative_to(root.resolve()).parts
+    except ValueError:
+        return True
+    return any(czesc.lower() in KATALOGI_ZASTRZEZONE for czesc in czesci)
+
+
+def _dozwolona_sciezka(root: Path, relative: str) -> Path:
+    """Ścieżka w projekcie (przez ``_inside``) spoza ``.git`` i ``.nexus-sesje``."""
+    path = _inside(root, relative)
+    if _zastrzezona(root, path):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać.")
+    if path == root.resolve():
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Wskaż plik lub katalog wewnątrz projektu.")
+    return path
+
+
+async def _sesja_piszaca_we_wspolnym_drzewie(
+    database: Database, name: str, owner: uuid.UUID
+) -> Conversation | None:
+    """Sesja z trwającym przebiegiem, która pracuje w drzewie projektu (nie w osobnym drzewie)."""
+    return await sesje_kodu.blokujaca_sesja(database, owner, name)
+
+
+def _komunikat_pracy_sesji(rozmowa: Conversation) -> str:
+    return sesje_kodu.komunikat_blokady(rozmowa)
+
+
+_zamek_zapisu = threading.Lock()
+
+
+def _porownaj_i_zapisz(path: Path, dane: bytes, oczekiwany: str | None) -> tuple[str, bytes | None]:
+    """Zapis atomowy z kontrolą wersji: plik tymczasowy w tym samym katalogu i ``rename``.
+
+    Zwraca ``("ok", None)`` po zapisie albo ``("konflikt", bajty_serwera)``. Sprawdzenie
+    i podmiana idą pod jednym zamkiem, więc dwa równoległe zapisy z tym samym ``If-Match``
+    nie przejdą oba.
+    """
+    with _zamek_zapisu:
+        aktualne: bytes | None = None
+        if path.is_file():
+            aktualne = path.read_bytes()
+        elif path.exists():
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Ścieżka wskazuje katalog, nie plik.")
+        if aktualne is None:
+            if oczekiwany:
+                return "konflikt", b""
+        elif not oczekiwany or hashlib.sha256(aktualne).hexdigest() != oczekiwany:
+            return "konflikt", aktualne
+        elif b"\x00" in aktualne[:8192]:
+            raise HTTPException(
+                status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Plik binarny nie jest edytowany jako tekst."
+            )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        uchwyt, tymczasowy = tempfile.mkstemp(dir=path.parent, prefix=".nexus-zapis-")
+        try:
+            with os.fdopen(uchwyt, "wb") as plik:
+                plik.write(dane)
+                plik.flush()
+                os.fsync(plik.fileno())
+            os.chmod(tymczasowy, stat.S_IMODE(path.stat().st_mode) if aktualne is not None else 0o644)
+            os.replace(tymczasowy, path)
+        except BaseException:
+            Path(tymczasowy).unlink(missing_ok=True)
+            raise
+    return "ok", None
+
+
+def _wartosc_if_match(naglowek: str | None) -> str | None:
+    """Skrót z nagłówka ``If-Match`` (bez cudzysłowów i przedrostka ``W/``)."""
+    if not naglowek:
+        return None
+    wartosc = naglowek.strip()
+    wartosc = wartosc.removeprefix("W/").strip('"')
+    return wartosc.lower() or None
+
+
+@api.put("/projekty/{name}/plik")
+async def write_file(
+    name: str,
+    payload: ZapisPliku,
+    request: Request,
+    sciezka: str = Query(..., min_length=1),
+    if_match: str | None = Header(None, alias="If-Match"),
+    owner: uuid.UUID = Depends(wlasciciel),
+) -> Any:
+    """Nadpisuje plik tekstowy projektu (decyzja 2.3: bez nowej wersji).
+
+    ``If-Match`` niesie skrót wersji, którą użytkownik edytował (pole ``sha256`` z odczytu).
+    Brak nagłówka oznacza utworzenie pliku – tylko gdy jeszcze nie istnieje. Zmiana pliku
+    w tle daje 412 z wersją serwera, a trwający przebieg agenta w projekcie – 409.
+    """
+    root = await _project(request, name)
+    path = _dozwolona_sciezka(root, sciezka)
+    dane = payload.tresc.encode("utf-8")
+    if len(dane) > MAX_ZAPIS_BAJTOW:
+        raise HTTPException(
+            status.HTTP_413_CONTENT_TOO_LARGE, "Plik jest większy niż 5 MB – nie da się go zapisać z okna."
+        )
+    blokujaca = await _sesja_piszaca_we_wspolnym_drzewie(_database(request), name, owner)
+    if blokujaca is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, _komunikat_pracy_sesji(blokujaca))
+    wynik, serwerowe = await asyncio.to_thread(_porownaj_i_zapisz, path, dane, _wartosc_if_match(if_match))
+    if wynik == "konflikt":
+        assert serwerowe is not None
+        return JSONResponse(
+            status_code=status.HTTP_412_PRECONDITION_FAILED,
+            content={
+                "wersja_serwera": serwerowe.decode("utf-8", "replace"),
+                "sha256": hashlib.sha256(serwerowe).hexdigest() if serwerowe else "",
+            },
+        )
+    return {"sha256": hashlib.sha256(dane).hexdigest(), "rozmiar": len(dane)}
+
+
+@api.get("/projekty/{name}/pobierz")
 async def download_file(name: str, request: Request, sciezka: str = Query(..., min_length=1)) -> FileResponse:
     """Pobranie pojedynczego pliku projektu."""
     root = await _project(request, name)
@@ -366,8 +533,11 @@ def _write_zip(root: Path, target: Path, include_git: bool) -> None:
     base = root.resolve()
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         for current, directories, files in os.walk(base):
-            if not include_git:
-                directories[:] = [item for item in directories if item not in SKIPPED_DIRS]
+            directories[:] = [
+                item
+                for item in directories
+                if item != sesje_kodu.KATALOG_SESJI and (include_git or item not in SKIPPED_DIRS)
+            ]
             for file_name in files:
                 path = Path(current) / file_name
                 if path.is_symlink():
@@ -375,7 +545,7 @@ def _write_zip(root: Path, target: Path, include_git: bool) -> None:
                 archive.write(path, Path(base.name) / path.relative_to(base))
 
 
-@router.get("/projekty/{name}/zip")
+@api.get("/projekty/{name}/zip")
 async def download_zip(name: str, request: Request, git: bool = False) -> FileResponse:
     """Cały projekt jako archiwum ZIP (``git=1`` – razem z historią ``.git``)."""
     root = await _project(request, name)
@@ -423,7 +593,7 @@ def parse_status(output: bytes) -> tuple[str, list[dict[str, str]]]:
     return branch, changes
 
 
-@router.get("/projekty/{name}/git/status")
+@api.get("/projekty/{name}/git/status")
 async def git_status(name: str, request: Request) -> dict[str, Any]:
     """Gałąź i zmienione pliki (indeks i katalog roboczy)."""
     root = await _project(request, name)
@@ -441,7 +611,7 @@ def _limited(output: bytes) -> dict[str, Any]:
     return {"diff": output[:MAX_DIFF_BYTES].decode("utf-8", "replace"), "truncated": truncated}
 
 
-@router.get("/projekty/{name}/git/diff")
+@api.get("/projekty/{name}/git/diff")
 async def git_diff(name: str, request: Request, sciezka: str = "") -> dict[str, Any]:
     """Różnice katalogu roboczego względem ostatniego commitu (całość albo jeden plik)."""
     root = await _project(request, name)
@@ -463,7 +633,7 @@ async def git_diff(name: str, request: Request, sciezka: str = "") -> dict[str, 
     return _limited(output)
 
 
-@router.get("/projekty/{name}/git/log")
+@api.get("/projekty/{name}/git/log")
 async def git_log(
     name: str, request: Request, limit: int = Query(100, ge=1, le=LOG_LIMIT)
 ) -> list[dict[str, str]]:
@@ -483,7 +653,7 @@ async def git_log(
     return commits
 
 
-@router.get("/projekty/{name}/git/commit/{commit}")
+@api.get("/projekty/{name}/git/commit/{commit}")
 async def git_show(name: str, commit: str, request: Request) -> dict[str, Any]:
     """Zmiany wprowadzone przez jeden commit."""
     root = await _project(request, name)
@@ -498,33 +668,96 @@ async def git_show(name: str, commit: str, request: Request) -> dict[str, Any]:
 # --- rozmowy ----------------------------------------------------------------------------------
 
 
-@router.get("/projekty/{name}/rozmowy")
+def _opis_rozmowy(row: Conversation) -> dict[str, Any]:
+    meta = row.meta or {}
+    return {
+        "id": str(row.id),
+        "title": row.title,
+        "updated_at": row.updated_at.isoformat(),
+        "tryb": "drzewo" if meta.get("drzewo") else "wspolne",
+        "galaz": str(meta.get("galaz") or ""),
+        "drzewo": str(meta.get("drzewo") or ""),
+    }
+
+
+@api.get("/projekty/{name}/rozmowy")
 async def list_conversations(
     name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> list[dict[str, Any]]:
     """Rozmowy programistyczne projektu (wyłącznie rozmowy tego konta)."""
     await _project(request, name)
     rows = await _workspace_conversations(_database(request), name, owner)
-    return [{"id": str(row.id), "title": row.title, "updated_at": row.updated_at.isoformat()} for row in rows]
+    return [_opis_rozmowy(row) for row in rows]
 
 
-@router.post("/projekty/{name}/rozmowy", status_code=status.HTTP_201_CREATED)
-async def create_conversation(name: str, payload: NewConversation, request: Request) -> dict[str, Any]:
-    """Nowa rozmowa z Claude Code w trybie ``code`` dla projektu."""
-    await _project(request, name)
+@api.post("/projekty/{name}/rozmowy", status_code=status.HTTP_201_CREATED)
+async def create_conversation(
+    name: str, payload: NewConversation, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Nowa rozmowa z Claude Code w trybie ``code`` dla projektu.
+
+    ``tryb="drzewo"`` zakłada osobne drzewo robocze (``git worktree``) i gałąź sesji;
+    ``tryb="wspolne"`` – sesja pracuje w katalogu projektu, a zapis jest blokowany na czas
+    przebiegu innej sesji.
+    """
+    root = await _project(request, name)
+    settings = _settings(request)
+    identyfikator = uuid.uuid4()
+    meta: dict[str, Any] = {"mode": "code", "workspace": name, "tryb": payload.tryb}
+    try:
+        if payload.tryb == "drzewo":
+            meta.update(await sesje_kodu.utworz_drzewo(settings, root, identyfikator))
+        else:
+            meta["galaz"] = _branch(root)
+    except sesje_kodu.SesjaError as blad:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(blad)) from blad
     conversation = Conversation(
-        id=uuid.uuid4(),
-        owner_id=(await require_session(request)).owner_id,
+        id=identyfikator,
+        owner_id=owner,
         title=(payload.title or "").strip() or f"Kod: {name}",
-        meta={"mode": "code", "workspace": name},
+        meta=meta,
     )
-    async with _database(request).session() as session:
-        session.add(conversation)
-    return {
-        "id": str(conversation.id),
-        "title": conversation.title,
-        "updated_at": conversation.updated_at.isoformat(),
-    }
+    try:
+        async with _database(request).session() as session:
+            session.add(conversation)
+    except BaseException:
+        await sesje_kodu.usun_drzewo(settings, root, meta)
+        raise
+    return _opis_rozmowy(conversation)
+
+
+@api.post("/projekty/{name}/rozmowy/{conversation_id}/scal")
+async def merge_conversation(
+    name: str, conversation_id: uuid.UUID, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Scala gałąź sesji z osobnym drzewem do gałęzi projektu (``merge --no-ff``).
+
+    Odpowiedź: ``{scalono, konflikty}``. Przy konflikcie scalenie jest przerwane, projekt
+    zostaje bez zmian, a ``konflikty`` wymienia pliki do rozstrzygnięcia w sesji.
+    """
+    root = await _project(request, name)
+    database = _database(request)
+    rozmowy = {row.id: row for row in await _workspace_conversations(database, name, owner)}
+    rozmowa = rozmowy.get(conversation_id)
+    if rozmowa is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono sesji.")
+    if not (rozmowa.meta or {}).get("drzewo"):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST, "Ta sesja pracuje we wspólnym drzewie – nie ma czego scalać."
+        )
+    async with database.session() as session:
+        trwa = (
+            await session.scalars(
+                select(Run.id).where(Run.conversation_id == conversation_id, Run.status.in_(ACTIVE_STATUSES))
+            )
+        ).first()
+    if trwa:
+        raise HTTPException(status.HTTP_409_CONFLICT, "W tej sesji trwa przebieg – poczekaj na jego koniec.")
+    await _wolne_drzewo(request, name, owner)
+    try:
+        return await sesje_kodu.scal(_settings(request), root, rozmowa.meta or {}, rozmowa.title)
+    except sesje_kodu.SesjaError as blad:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(blad)) from blad
 
 
 # --- Terminal pomocniczy projektu ----------------------------------------------------
@@ -574,10 +807,37 @@ DOZWOLONE_PROGRAMY = frozenset(
     }
 )
 
-#: Znaki, które w powłoce zmieniają znaczenie polecenia. Nie uruchamiamy powłoki, więc
-#: trafiłyby do programu dosłownie — ale ich obecność znaczy, że ktoś spodziewa się
-#: powłoki, a nie jej dostanie. Lepiej powiedzieć to wprost niż wykonać co innego.
-ZNAKI_POWLOKI = re.compile(r"[;&|`$><(){}\n]")
+#: Operatory powłoki łączące polecenia albo przekierowujące wyjście: potok, przekierowania,
+#: średnik i `&` (także `&&`). Sprawdzane wyłącznie poza cudzysłowami.
+OPERATORY_POWLOKI = frozenset("|<>;&")
+#: Pozostałe znaki o znaczeniu w powłoce: podstawienia, grupowanie i podział wiersza.
+#: Także sprawdzane wyłącznie poza cudzysłowami, bo w cudzysłowie trafiają do programu
+#: dosłownie (`python3 -c "print(2+2)"`, `node -e "console.log(1)"`).
+ZNAKI_PODSTAWIEN = frozenset("`$(){}\n")
+
+
+def _znak_powloki_poza_cudzyslowem(tresc: str) -> str | None:
+    """Pierwszy znak powłoki spoza cudzysłowów i spoza znaku ucieczki; ``None`` gdy go nie ma.
+
+    Nie uruchamiamy powłoki, więc nawias czy `$` w cudzysłowie to zwykły argument programu.
+    Znaczenie ma tylko tekst, który powłoka by zinterpretowała — czyli poza cudzysłowami.
+    """
+    cudzyslow = ""
+    ucieczka = False
+    for znak in tresc:
+        if ucieczka:
+            ucieczka = False
+        elif znak == "\\" and cudzyslow != "'":
+            ucieczka = True
+        elif cudzyslow:
+            if znak == cudzyslow:
+                cudzyslow = ""
+        elif znak in "'\"":
+            cudzyslow = znak
+        elif znak in OPERATORY_POWLOKI or znak in ZNAKI_PODSTAWIEN:
+            return znak
+    return None
+
 
 #: Ile wyjścia oddajemy. Dłuższe i tak nie zmieści się w oknie, a wciągnięte do rozmowy
 #: zjadłoby kontekst agenta.
@@ -624,11 +884,18 @@ def _poza_projektem(katalog: Path, argument: str) -> bool:
 
 def _rozbierz(tresc: str, katalog: Path) -> list[str]:
     """Dzieli polecenie na argumenty i sprawdza, czy wolno je wykonać."""
-    if ZNAKI_POWLOKI.search(tresc):
+    znak = _znak_powloki_poza_cudzyslowem(tresc)
+    if znak in OPERATORY_POWLOKI:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
-            "To nie jest powłoka: potoki, przekierowania i łączenie poleceń nie zadziałają. "
+            "Potoki, przekierowania i łączenie poleceń nie są obsługiwane. "
             "Uruchom jedno polecenie naraz.",
+        )
+    if znak is not None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Podstawienia, nawiasy i nawiasy klamrowe poza cudzysłowem nie są obsługiwane. "
+            "Ujmij argument w cudzysłów albo uruchom jedno proste polecenie.",
         )
     try:
         czesci = shlex.split(tresc)
@@ -694,11 +961,11 @@ async def _klonuj(settings: Settings, path: Path, url: str) -> None:
             *OPCJE_KLONU[2:],
             "--",
             url,
-            path.name,
+            str(path),
             timeout=settings.kod_clone_timeout_s,
         )
         return
-    path.mkdir()
+    path.mkdir(exist_ok=True)
     await przygotuj_sekrety()
     argumenty, srodowisko, lacze = _w_piaskownicy(
         settings, path, ["git", *OPCJE_KLONU, "--", url, "."], dodatkowe=ZMIENNE_GITA
@@ -742,7 +1009,7 @@ def _w_piaskownicy(
     agenta i ``run_program``, a usługi na pętli zwrotnej serwera są poza zasięgiem. Łącze
     (``None`` przy sieci hosta) otwiera i zamyka wywołujący.
     """
-    dom = settings.work_dir / f"terminal-{katalog.name}"
+    dom = settings.work_dir / f"terminal-{klucz_projektu(settings, katalog)}"
     dom.mkdir(parents=True, exist_ok=True)
     czyste = {**srodowisko_piaskownicy(dom=str(dom)), **(dodatkowe or {})}
     lacze = None if siec_hosta(settings) else Lacze()
@@ -784,7 +1051,7 @@ def _przepustnica(owner: uuid.UUID) -> None:
     wpisy.append(time.monotonic())
 
 
-@router.post("/projekty/{name}/polecenie")
+@api.post("/projekty/{name}/polecenie")
 async def uruchom_polecenie(
     name: str, payload: Polecenie, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
@@ -850,3 +1117,322 @@ async def uruchom_polecenie(
         "obciete": obciete,
         "polecenie": " ".join(czesci),
     }
+
+
+# --- operacje na plikach projektu (przeglądarka plików, 8.4) --------------------------------------
+
+#: Ile wyników wyszukiwania oddajemy i ile czasu ma na nie git.
+SZUKAJ_LIMIT_WYNIKOW = 200
+SZUKAJ_LIMIT_CZASU_S = 10
+SZUKAJ_MAX_TEKST = 300
+#: Ile plików naraz przyjmuje wgrywanie.
+WGRAJ_MAX_PLIKOW = 50
+
+
+def _wpis(root: Path, relative: str) -> Path:
+    """Ścieżka wpisu do zmiany nazwy lub usunięcia: końcowe dowiązanie zostaje dowiązaniem.
+
+    ``safe_path`` rozwiązuje dowiązania, więc usunięcie „dowiązania” skasowałoby to, na co
+    wskazuje. Katalog nadrzędny rozwiązujemy i sprawdzamy, a ostatni człon zostawiamy dosłownie.
+    """
+    pure = PurePosixPath(relative.replace("\\", "/").rstrip("/"))
+    if not pure.name or pure.name in {".", ".."}:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Wskaż plik lub katalog wewnątrz projektu.")
+    rodzic = _inside(root, pure.parent.as_posix())
+    wpis = rodzic / pure.name
+    if _zastrzezona(root, wpis):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać.")
+    return wpis
+
+
+async def _wolne_drzewo(request: Request, name: str, owner: uuid.UUID) -> None:
+    """409, gdy w projekcie trwa przebieg agenta piszący do wspólnego drzewa."""
+    blokujaca = await _sesja_piszaca_we_wspolnym_drzewie(_database(request), name, owner)
+    if blokujaca is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, _komunikat_pracy_sesji(blokujaca))
+
+
+def _bezpieczna_nazwa(nazwa: str | None) -> str:
+    """Sama nazwa pliku z wgrywania (bez katalogów, znaków sterujących i ukrytych nazw ``.git``)."""
+    czysta = re.sub(r"[\x00-\x1f\x7f]", "", (nazwa or "").replace("\\", "/").rsplit("/", 1)[-1]).strip()
+    if not czysta or czysta in {".", ".."} or len(czysta) > 255:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Niepoprawna nazwa pliku.")
+    return czysta
+
+
+@api.post("/projekty/{name}/pliki", status_code=status.HTTP_201_CREATED)
+async def create_entry(
+    name: str, payload: NowyWpis, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
+    """Tworzy pusty plik albo katalog (nie nadpisuje istniejącego)."""
+    root = await _project(request, name)
+    path = _dozwolona_sciezka(root, payload.sciezka)
+    await _wolne_drzewo(request, name, owner)
+    if path.exists() or path.is_symlink():
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taki plik lub katalog już istnieje.")
+
+    def utworz() -> None:
+        if payload.katalog:
+            path.mkdir(parents=True)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("xb"):
+                pass
+
+    try:
+        await asyncio.to_thread(utworz)
+    except FileExistsError:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Taki plik lub katalog już istnieje.") from None
+    except (NotADirectoryError, OSError):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nie można utworzyć wpisu w tym miejscu.") from None
+    return {"sciezka": _relative(root, path), "katalog": payload.katalog}
+
+
+@api.post("/projekty/{name}/pliki/wgraj", status_code=status.HTTP_201_CREATED)
+async def upload_files(
+    name: str,
+    request: Request,
+    katalog: str = "",
+    pliki: list[UploadFile] = File(...),  # noqa: B008
+    owner: uuid.UUID = Depends(wlasciciel),
+) -> list[dict[str, Any]]:
+    """Wgrywa pliki do katalogu projektu (bez nadpisywania istniejących)."""
+    root = await _project(request, name)
+    cel = root.resolve() if not katalog.strip("/") else _dozwolona_sciezka(root, katalog)
+    if _zastrzezona(root, cel):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać.")
+    if not cel.is_dir():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono katalogu.")
+    if not pliki or len(pliki) > WGRAJ_MAX_PLIKOW:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Wgraj od 1 do {WGRAJ_MAX_PLIKOW} plików naraz.")
+    await _wolne_drzewo(request, name, owner)
+    przyjete: list[tuple[str, bytes]] = []
+    for plik in pliki:
+        nazwa = _bezpieczna_nazwa(plik.filename)
+        if nazwa.lower() in KATALOGI_ZASTRZEZONE:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Ta nazwa jest zastrzeżona i nie można jej użyć.")
+        dane = await plik.read(MAX_ZAPIS_BAJTOW + 1)
+        if len(dane) > MAX_ZAPIS_BAJTOW:
+            raise HTTPException(
+                status.HTTP_413_CONTENT_TOO_LARGE, f"Plik „{nazwa}” jest większy niż 5 MB."
+            )
+        if any(nazwa == wczesniej for wczesniej, _ in przyjete) or (cel / nazwa).exists() or (cel / nazwa).is_symlink():
+            raise HTTPException(status.HTTP_409_CONFLICT, f"Plik „{nazwa}” już istnieje w tym katalogu.")
+        przyjete.append((nazwa, dane))
+
+    def zapisz_wszystkie() -> None:
+        for nazwa, dane in przyjete:
+            with (cel / nazwa).open("xb") as uchwyt:
+                uchwyt.write(dane)
+
+    try:
+        await asyncio.to_thread(zapisz_wszystkie)
+    except FileExistsError:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Plik o tej nazwie już istnieje.") from None
+    return [
+        {"sciezka": _relative(root, cel / nazwa), "rozmiar": len(dane)} for nazwa, dane in przyjete
+    ]
+
+
+@api.patch("/projekty/{name}/pliki")
+async def move_entry(
+    name: str, payload: PrzeniesienieWpisu, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, str]:
+    """Zmienia nazwę albo przenosi plik lub katalog w obrębie projektu."""
+    root = await _project(request, name)
+    zrodlo = _wpis(root, payload.z)
+    cel = _wpis(root, payload.na)
+    await _wolne_drzewo(request, name, owner)
+    if not (zrodlo.exists() or zrodlo.is_symlink()):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku ani katalogu.")
+    if cel.exists() or cel.is_symlink():
+        raise HTTPException(status.HTTP_409_CONFLICT, "Miejsce docelowe jest już zajęte.")
+    if zrodlo.is_dir() and not zrodlo.is_symlink() and cel.is_relative_to(zrodlo):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nie można przenieść katalogu do jego wnętrza.")
+
+    def przenies() -> None:
+        cel.parent.mkdir(parents=True, exist_ok=True)
+        os.rename(zrodlo, cel)
+
+    try:
+        await asyncio.to_thread(przenies)
+    except OSError:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nie można przenieść tego wpisu.") from None
+    baza = root.resolve()
+    return {"z": zrodlo.relative_to(baza).as_posix(), "na": cel.relative_to(baza).as_posix()}
+
+
+@api.delete("/projekty/{name}/pliki")
+async def delete_entry(
+    name: str,
+    request: Request,
+    sciezka: str = Query(..., min_length=1),
+    owner: uuid.UUID = Depends(wlasciciel),
+) -> dict[str, bool]:
+    """Usuwa plik albo katalog projektu (bezpowrotnie; dowiązanie – samo dowiązanie)."""
+    root = await _project(request, name)
+    wpis = _wpis(root, sciezka)
+    await _wolne_drzewo(request, name, owner)
+    if not (wpis.exists() or wpis.is_symlink()):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono pliku ani katalogu.")
+    if wpis.is_dir() and not wpis.is_symlink():
+        await asyncio.to_thread(remove_tree, wpis)
+    else:
+        wpis.unlink()
+    return {"ok": True}
+
+
+@api.get("/projekty/{name}/szukaj")
+async def search_files(
+    name: str, request: Request, q: str = Query(..., min_length=1, max_length=200)
+) -> list[dict[str, Any]]:
+    """Szuka tekstu w plikach projektu (``git grep`` bez wyrażeń regularnych, z limitem wyników)."""
+    root = await _project(request, name)
+    if not (root / ".git").is_dir():
+        return []
+    kod, wyjscie, _ = await run_git(
+        _settings(request),
+        root,
+        "grep",
+        "-n",
+        "-I",
+        "-z",
+        "--fixed-strings",
+        "--untracked",
+        "--max-count=50",
+        "-e",
+        q,
+        "--",
+        ".",
+        ":(exclude).nexus-sesje",
+        timeout=SZUKAJ_LIMIT_CZASU_S,
+        check=False,
+    )
+    if kod not in (0, 1):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Nie udało się przeszukać projektu.")
+    wyniki: list[dict[str, Any]] = []
+    for wiersz in wyjscie.decode("utf-8", "replace").split("\n"):
+        czesci = wiersz.split("\x00", 2)
+        if len(czesci) != 3 or not czesci[1].isdigit():
+            continue
+        wyniki.append({"sciezka": czesci[0], "wiersz": int(czesci[1]), "tekst": czesci[2][:SZUKAJ_MAX_TEKST]})
+        if len(wyniki) >= SZUKAJ_LIMIT_WYNIKOW:
+            break
+    return wyniki
+
+
+# --- podgląd plików projektu (strona w ramce) -----------------------------------------------------
+#
+# Plik projektu podajemy tak, jak strony użytkownika: przez ``strony._site_response`` z nagłówkiem
+# ``SITE_CSP`` (``sandbox``, więc dokument nie ma pochodzenia aplikacji i nie sięga do jej ciasteczek).
+# Ścieżki względne w HTML działają, bo podgląd to katalog: ``…/podglad/index.html`` ładuje
+# ``…/podglad/style.css``. Ramka w piaskownicy nie wysyła ciasteczek sesji, więc dla niej służy
+# adres z podpisem (``GET …/podglad-adres``), a ta sama treść jest też pod adresem z sesją.
+
+PODGLAD_WAZNOSC_S = 12 * 3600
+
+
+def _klucz_podgladu(settings: Settings) -> bytes:
+    """Klucz podpisu adresów podglądu (plik 600 w katalogu projektów, tworzony raz)."""
+    sciezka = settings.kod_dir / ".klucz-podgladu"
+    try:
+        return sciezka.read_bytes()
+    except FileNotFoundError:
+        settings.kod_dir.mkdir(parents=True, exist_ok=True)
+        klucz = os.urandom(32)
+        try:
+            uchwyt = os.open(sciezka, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            return sciezka.read_bytes()
+        with os.fdopen(uchwyt, "wb") as plik:
+            plik.write(klucz)
+        return klucz
+
+
+def _podpis_podgladu(settings: Settings, owner: uuid.UUID, name: str, wygasa: int) -> str:
+    tresc = f"{owner}:{name}:{wygasa}".encode()
+    return hmac.new(_klucz_podgladu(settings), tresc, hashlib.sha256).hexdigest()[:40]
+
+
+def token_podgladu(settings: Settings, owner: uuid.UUID, name: str, teraz: float | None = None) -> str:
+    """Podpisany token podglądu projektu: ``<wygasa>.<konto>.<podpis>``."""
+    wygasa = int((teraz or time.time()) + PODGLAD_WAZNOSC_S)
+    return f"{wygasa}.{owner}.{_podpis_podgladu(settings, owner, name, wygasa)}"
+
+
+def _wlasciciel_z_tokenu(settings: Settings, name: str, token: str) -> uuid.UUID | None:
+    wygasa_tekst, _, reszta = token.partition(".")
+    konto_tekst, _, podpis = reszta.partition(".")
+    if not wygasa_tekst.isdigit() or int(wygasa_tekst) < time.time():
+        return None
+    try:
+        owner = uuid.UUID(konto_tekst)
+    except ValueError:
+        return None
+    oczekiwany = _podpis_podgladu(settings, owner, name, int(wygasa_tekst))
+    return owner if hmac.compare_digest(podpis, oczekiwany) else None
+
+
+def _odpowiedz_podgladu(root: Path, sciezka: str, przekierowanie: str) -> Response:
+    """Plik projektu z nagłówkami ``SITE_CSP``; katalog podaje swój ``index.html``.
+
+    Miejsce na parametry wstrzyknięcia narzędzi podglądu (10.1, ``?narzedzia=1``): dopisuje je
+    wołający, a nie ta funkcja.
+    """
+    try:
+        cel = safe_path(root, sciezka)
+    except WorkspaceError:
+        return _not_found()
+    if _zastrzezona(root, cel) and cel != root.resolve():
+        return _not_found()
+    if cel.is_dir():
+        if sciezka and not sciezka.endswith("/"):
+            return RedirectResponse(przekierowanie + "/", status_code=status.HTTP_308_PERMANENT_REDIRECT)
+        cel = cel / "index.html"
+    if not cel.is_file():
+        return _not_found()
+    return _site_response(cel, cache="no-store")
+
+
+@api.get("/projekty/{name}/podglad-adres")
+async def adres_podgladu(name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> dict[str, Any]:
+    """Adres podglądu do ramki: katalog projektu pod podpisanym tokenem (ważny 12 godzin)."""
+    await _project(request, name)
+    token = token_podgladu(_settings(request), owner, name)
+    return {"adres": f"/api/kod/podglad/{token}/{name}/", "wygasa_za_s": PODGLAD_WAZNOSC_S}
+
+
+@api.get("/projekty/{name}/podglad/{sciezka:path}", include_in_schema=False)
+async def podglad_pliku(name: str, sciezka: str, request: Request) -> Response:
+    """Plik projektu jako strona w piaskownicy (``SITE_CSP``), dla sesji aplikacji."""
+    root = await _project(request, name)
+    return await asyncio.to_thread(
+        _odpowiedz_podgladu, root, sciezka, f"/api/kod/projekty/{name}/podglad/{sciezka}"
+    )
+
+
+@publiczny.get("/podglad/{token}/{name}/{sciezka:path}", include_in_schema=False)
+async def podglad_pliku_z_tokenem(token: str, name: str, sciezka: str, request: Request) -> Response:
+    """Ten sam podgląd pod adresem z podpisem – dla ramki, która nie niesie ciasteczek."""
+    settings = _settings(request)
+    owner = _wlasciciel_z_tokenu(settings, name, token)
+    root = None
+    if owner is not None:
+        try:
+            root = projekt_konta(settings, name, owner)
+        except WorkspaceError:
+            root = None
+    if root is None:
+        return Response(
+            "Podgląd wygasł – odśwież stronę modułu.",
+            status_code=status.HTTP_403_FORBIDDEN,
+            media_type="text/plain; charset=utf-8",
+            headers={"Content-Security-Policy": SITE_CSP},
+        )
+    return await asyncio.to_thread(
+        _odpowiedz_podgladu, root, sciezka, f"/api/kod/podglad/{token}/{name}/{sciezka}"
+    )
+
+
+router.include_router(api)
+router.include_router(publiczny)
