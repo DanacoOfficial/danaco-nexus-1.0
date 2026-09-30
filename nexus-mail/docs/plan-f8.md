@@ -67,3 +67,10 @@ wysyłki na stosie deweloperskim, więc zaproszenie nie trafia do kalendarza. Do
 skrzynka planowania gościa przez JMAP (`CalendarEventNotification/get` w Stalwarcie) albo
 `autoAddInvitations: true` w obiekcie `CalendarScheduling` planu konfiguracji — decyzja o
 bezpieczeństwie (auto-dodawanie bez weryfikacji nadawcy) wymaga ADR.
+
+Stalwart prowadzi „Scheduling Inbox” (retencja 30 dni, `expungeSchedulingInboxAfter`) i obiekty
+`CalendarEventNotification` z szkicu JMAP for Calendars (draft-ietf-jmap-calendars-22,
+https://datatracker.ietf.org/doc/draft-ietf-jmap-calendars/22/). Następna sonda:
+`CalendarEventNotification/get` u gościa po wysłaniu zaproszenia — jeśli zaproszenie tam jest,
+webmail pokaże je w panelu „Kalendarz” z przyciskami akceptacji (odpowiedź przez
+`CalendarEvent/set` z `participationStatus` gościa i `sendSchedulingMessages: true`).
