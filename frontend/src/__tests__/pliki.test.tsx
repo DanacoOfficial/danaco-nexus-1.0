@@ -46,8 +46,9 @@ describe("przestrzeń plików", () => {
     await waitFor(() => expect(screen.getByText("Umowa najmu")).toBeTruthy());
     expect(screen.getByText("scan_0012.pdf")).toBeTruthy();
     expect(screen.getByText("morze.jpg")).toBeTruthy();
-    expect(screen.getByText("z 1 GB")).toBeTruthy();
-    expect(screen.getByText("Plan Osobisty")).toBeTruthy();
+    // Pasek przestrzeni jest i w panelu bocznym, i w przełączniku wąskiego modułu (CSS wybiera jeden).
+    expect(screen.getAllByText("z 1 GB").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Plan Osobisty").length).toBeGreaterThan(0);
   });
 
   it("filtr rodzaju pyta serwer o wskazaną grupę", async () => {
