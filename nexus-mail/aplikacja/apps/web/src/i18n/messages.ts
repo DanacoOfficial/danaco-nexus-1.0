@@ -59,6 +59,20 @@ const pl = {
   saved: 'Zapisano.',
   saveFailed: 'Nie udało się zapisać.',
   close: 'Zamknij',
+  rules: 'Reguły wiadomości',
+  noRules: 'Nie masz jeszcze reguł.',
+  addRule: 'Dodaj regułę',
+  ruleName: 'Nazwa reguły',
+  ruleField: 'Pole',
+  ruleMatch: 'Porównanie',
+  ruleValue: 'Wartość',
+  ruleAction: 'Akcja',
+  contains: 'zawiera',
+  equals: 'jest równe',
+  moveTo: 'Przenieś do',
+  markRead: 'Oznacz jako przeczytaną',
+  stopRules: 'Zatrzymaj kolejne reguły',
+  ruleInvalid: 'Uzupełnij regułę nr',
 };
 
 export type MessageKey = keyof typeof pl;
@@ -120,6 +134,20 @@ const en: Record<MessageKey, string> = {
   saved: 'Saved.',
   saveFailed: 'Could not save.',
   close: 'Close',
+  rules: 'Message rules',
+  noRules: 'You have no rules yet.',
+  addRule: 'Add rule',
+  ruleName: 'Rule name',
+  ruleField: 'Field',
+  ruleMatch: 'Comparison',
+  ruleValue: 'Value',
+  ruleAction: 'Action',
+  contains: 'contains',
+  equals: 'is',
+  moveTo: 'Move to',
+  markRead: 'Mark as read',
+  stopRules: 'Stop further rules',
+  ruleInvalid: 'Complete rule no.',
 };
 
 export type Locale = 'pl' | 'en';
