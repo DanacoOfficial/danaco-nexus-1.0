@@ -25,6 +25,7 @@ integracyjne serwera — dopiero po `stack.sh down`, które przywraca katalog we
 | `account-center.spec.ts` | bramka F6: rejestracja w Nexus Accounts → skrzynka w Account Center (dostępność na żywo, nazwa zastrzeżona odrzucona) → SSO do webmaila → wysyłka i odbiór |
 | `rules.spec.ts` | reguła zapisana w webmailu staje się skryptem Sieve konta; Stalwart odkłada pasującą pocztę do wskazanego folderu przy doręczeniu |
 | `webmail.spec.ts` | logowanie OIDC, wysyłka do siebie i odczyt w czytniku (iframe), wyszukiwanie z operatorami, cofnięcie wysyłki do szkiców, wylogowanie kończące sesję dostawcy |
+| `app-passwords.spec.ts` | hasło aplikacji utworzone w webmailu loguje przez IMAPS (katalog OIDC domyślny), złe hasło i hasło odwołane są odrzucane |
 | `final.spec.ts` | scenariusz końcowy F16 jednej osoby: rejestracja → skrzynka w Account Center → aplikacja uwierzytelniająca (TOTP) i kody zapasowe → ponowne logowanie z drugim składnikiem → reguła Sieve i poczta do siebie (jedna wiadomość odłożona regułą) → Copilot na lokalnym modelu → zaproszenie od współpracownika przyjęte w kalendarzu (odpowiedź iTIP u organizatora) → rola administratora platformy i domena w portalu (znów z TOTP) |
 
 Pomiary wydajności na tym samym stosie: `pnpm test:perf` (`tests/perf`, konfiguracja
