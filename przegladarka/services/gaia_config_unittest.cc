@@ -37,11 +37,17 @@ TEST(NexusGaiaConfigTest, PointsIdentityAndSyncAtNexus) {
   EXPECT_EQ(*Url(config, "add_account_url"),
             "https://account.example/oauth2/authorize");
   EXPECT_EQ(*Url(config, "sync_url"), "https://sync.example/chrome-sync");
-  EXPECT_EQ(*config.FindStringByDottedPath("api_keys.GOOGLE_CLIENT_ID_MAIN"),
-            "client");
-  EXPECT_FALSE(
-      config.FindStringByDottedPath("api_keys.GOOGLE_CLIENT_SECRET_MAIN")
-          ->empty());
+  // Every OAuth client is configured, or Chromium disallows browser sign-in.
+  for (const char* suffix : {"MAIN", "REMOTING", "REMOTING_HOST"}) {
+    SCOPED_TRACE(suffix);
+    const std::string* id = config.FindStringByDottedPath(
+        std::string("api_keys.GOOGLE_CLIENT_ID_") + suffix);
+    const std::string* secret = config.FindStringByDottedPath(
+        std::string("api_keys.GOOGLE_CLIENT_SECRET_") + suffix);
+    ASSERT_TRUE(id && secret);
+    EXPECT_EQ(*id, "client");
+    EXPECT_FALSE(secret->empty());
+  }
 }
 
 TEST(NexusGaiaConfigTest, LeavesNoGoogleOrigin) {
@@ -50,10 +56,10 @@ TEST(NexusGaiaConfigTest, LeavesNoGoogleOrigin) {
   EXPECT_EQ(json.find("google.com"), std::string::npos);
   EXPECT_EQ(json.find("googleapis.com"), std::string::npos);
   base::DictValue config = Parse(json);
-  for (const char* key : {"gaia_url", "google_url", "secure_google_url",
-                          "lso_origin_url", "google_apis_origin_url",
-                          "oauth_account_manager_origin_url",
-                          "account_capabilities_origin_url"}) {
+  for (const char* key :
+       {"gaia_url", "google_url", "secure_google_url", "lso_origin_url",
+        "google_apis_origin_url", "oauth_account_manager_origin_url",
+        "account_capabilities_origin_url"}) {
     EXPECT_EQ(*Url(config, key), "https://account.example") << key;
   }
 }
