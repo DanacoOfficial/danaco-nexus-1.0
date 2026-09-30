@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent } from "react"
 import { api, type AssistantTurn, type FileInfo, type VoiceConfig } from "../api";
 import { Composer } from "../components/Composer";
 import { CloseIcon, Logo, MenuIcon, PaperclipIcon, PlusIcon } from "../components/icons";
-import { PreviewModal } from "../components/PreviewModal";
+import { OknoPodgladu } from "../components/OknoPodgladu";
 import { Sidebar } from "../components/Sidebar";
 import { AssistantMessage, UserMessage } from "../components/Turns";
 import { findModule, MODULES } from "../modules/registry";
@@ -689,7 +689,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         {activeId === "chat" ? chatView : moduleView}
       </PrzejscieWidoku>
       <BottomBar entries={entries} activeId={activeId} onSelect={selectEntry} noweZmiany={noweZmiany} />
-      {preview && <PreviewModal file={preview} onClose={() => setPreview(null)} />}
+      {preview && <OknoPodgladu file={preview} onClose={() => setPreview(null)} />}
       {tasksOpen && (
         <TasksPanel
           tasks={tasks}
