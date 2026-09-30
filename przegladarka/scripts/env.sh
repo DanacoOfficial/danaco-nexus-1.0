@@ -20,6 +20,10 @@ export BOTO_CONFIG="${NEXUS_CACHE_ROOT}/boto.cfg"
 # Chromium bundles its own Go toolchain (Dawn/Tint generators); a host GOROOT makes the
 # bundled `go` compile with mismatched standard library objects.
 unset GOROOT GOTOOLCHAIN
+# Windows cross-builds: MSVC + Windows SDK package built on the server (ADR-0039).
+: "${NEXUS_WIN_TOOLCHAIN_ENV:=/danaco/programy/kod/msvc/pakiet-chromium/chromium.env}"
+# shellcheck source=/dev/null
+[[ -f "${NEXUS_WIN_TOOLCHAIN_ENV}" ]] && . "${NEXUS_WIN_TOOLCHAIN_ENV}"
 # Builds must never pick up Google API keys from the environment (ADR-0010).
 unset GOOGLE_API_KEY GOOGLE_DEFAULT_CLIENT_ID GOOGLE_DEFAULT_CLIENT_SECRET
 mkdir -p "${VPYTHON_VIRTUALENV_ROOT}" "${CIPD_CACHE_DIR}" "${SISO_CACHE_DIR}" "${NEXUS_CACHE_ROOT}/gsutil"
