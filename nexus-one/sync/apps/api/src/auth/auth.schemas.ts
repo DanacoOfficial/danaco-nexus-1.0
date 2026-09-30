@@ -55,4 +55,9 @@ export const mfaRequiredSchema = z.object({
   challengeId: z.string(),
   methods: z.array(z.enum(['totp', 'backup_code', 'passkey'])),
 });
+/** WebAuthn ceremony options (PublicKeyCredential*OptionsJSON) and the handle of the stored challenge. */
+export const webauthnOptionsSchema = z.object({
+  handle: z.string(),
+  options: z.looseObject({ challenge: z.string() }),
+});
 export const loginResponseSchema = z.union([authenticatedSchema, mfaRequiredSchema]);

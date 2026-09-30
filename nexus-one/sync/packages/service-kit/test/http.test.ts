@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { Controller, Get, HttpException, Module, Post, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpException, Module, Post } from '@nestjs/common';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';

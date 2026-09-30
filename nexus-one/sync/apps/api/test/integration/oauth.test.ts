@@ -337,3 +337,48 @@ describe('browser authorization (ADR-0019)', () => {
     expect(res.body).toContain('Signed in to Nexus One');
   });
 });
+
+describe('browser authorization defaults', () => {
+  it('names the device "Nexus One" without device details and defaults the refresh scope to openid', async () => {
+    const session = await portalSession();
+    const { verifier, challenge } = pkce();
+    const url = new URL(authorizeUrl(challenge), ORIGIN);
+    url.searchParams.delete('device_name');
+    url.searchParams.delete('platform');
+    const authorize = await session.client.request('GET', url.pathname + url.search);
+    const code = new URL(String(authorize.headers.location)).searchParams.get('code')!;
+    const exchanged = await token({
+      grant_type: 'authorization_code',
+      client_id: 'nexus-browser',
+      code,
+      code_verifier: verifier,
+      redirect_uri: REDIRECT,
+    });
+    expect(exchanged.status).toBe(200);
+    const devices = await session.client.request('GET', '/v1/me/devices');
+    expect(devices.json.items).toEqual([
+      expect.objectContaining({ name: 'Nexus One', platform: 'unknown' }),
+    ]);
+    const refreshed = await token({
+      grant_type: 'refresh_token',
+      client_id: 'nexus-browser',
+      refresh_token: exchanged.json.refresh_token,
+    });
+    expect(refreshed.json.scope).toBe('openid');
+    expect(decodeJwt(refreshed.json.access_token).aud).toBe('account');
+  });
+
+  it('accepts revocation of unknown tokens (RFC 7009) and SSO discovery of malformed addresses', async () => {
+    const { body, headers } = form({ token: 'not-a-token' });
+    const revoked = await t.app.inject({
+      method: 'POST',
+      url: '/oauth2/revoke',
+      payload: body,
+      headers,
+    });
+    expect(revoked.statusCode).toBe(200);
+    expect(
+      (await new PortalClient(t.app).request('GET', '/v1/auth/sso/discover?email=no-at-sign')).json,
+    ).toEqual({ sso: false });
+  });
+});

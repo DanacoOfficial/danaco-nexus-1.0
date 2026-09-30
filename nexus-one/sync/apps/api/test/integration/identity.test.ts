@@ -384,6 +384,21 @@ describe('organisations and single sign-on', () => {
         }),
       ).searchParams.get('error'),
     ).toBe('saml_invalid');
+    const empty = await new PortalClient(t.app).request('POST', `/v1/auth/saml/${org.id}/acs`, {});
+    expect(location(empty).searchParams.get('error')).toBe('saml_invalid');
+
+    // A SAML organisation cannot be driven through the OIDC endpoints.
+    const anonymous = new PortalClient(t.app);
+    expect((await anonymous.request('GET', `/v1/auth/oidc/org:${org.id}/authorize`)).status).toBe(
+      404,
+    );
+    const oidcCallback = await anonymous.request(
+      'GET',
+      `/v1/auth/oidc/org:${org.id}/callback?state=x&code=y`,
+    );
+    expect(location(oidcCallback).searchParams.get('error')).toBe('not_found');
+    const unknown = await anonymous.request('GET', '/v1/auth/oidc/unknown/callback');
+    expect(location(unknown).searchParams.get('error')).toBe('not_found');
   });
 
   it('signs members in with organisation OIDC and links existing accounts in the verified domain', async () => {

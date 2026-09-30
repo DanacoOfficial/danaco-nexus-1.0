@@ -20,6 +20,7 @@ import {
   registerSchema,
   resetSchema,
   tokenSchema,
+  webauthnOptionsSchema,
 } from './auth.schemas.js';
 import { AuthService, type LoginOutcome } from './auth.service.js';
 import { SessionCookies } from './session-cookies.js';
@@ -76,6 +77,7 @@ export class AuthController {
   @HttpCode(200)
   @RateLimit({ name: 'verify-email', limit: 20, windowSeconds: 3600 })
   @ApiZodBody(tokenSchema)
+  @ApiZodResponse(200, z.object({ status: z.literal('verified') }), 'E-mail address confirmed')
   @ApiProblems(401, 422, 429)
   async verifyEmail(
     @ZodBody(tokenSchema) body: z.infer<typeof tokenSchema>,
@@ -122,6 +124,7 @@ export class AuthController {
   @Post('mfa/passkey/options')
   @HttpCode(200)
   @ApiZodBody(mfaPasskeyOptionsSchema)
+  @ApiZodResponse(200, webauthnOptionsSchema, 'Assertion options for the second factor')
   @ApiProblems(401, 422)
   async mfaPasskeyOptions(
     @ZodBody(mfaPasskeyOptionsSchema) body: z.infer<typeof mfaPasskeyOptionsSchema>,
@@ -156,6 +159,7 @@ export class AuthController {
   @Post('passkeys/options')
   @HttpCode(200)
   @RateLimit({ name: 'passkey-login', limit: 30, windowSeconds: 60 })
+  @ApiZodResponse(200, webauthnOptionsSchema, 'Assertion options for a discoverable credential')
   async passkeyOptions() {
     return this.passkeys.authenticationOptions(null);
   }
@@ -222,6 +226,11 @@ export class AuthController {
   @HttpCode(202)
   @RateLimit({ name: 'forgot', limit: 5, windowSeconds: 3600 })
   @ApiZodBody(forgotSchema)
+  @ApiZodResponse(
+    202,
+    z.object({ status: z.literal('reset_sent_if_registered') }),
+    'Reset link sent when the address is registered',
+  )
   @ApiProblems(422, 429)
   async forgot(
     @ZodBody(forgotSchema) body: z.infer<typeof forgotSchema>,
@@ -236,6 +245,7 @@ export class AuthController {
   @HttpCode(200)
   @RateLimit({ name: 'reset', limit: 10, windowSeconds: 3600 })
   @ApiZodBody(resetSchema)
+  @ApiZodResponse(200, z.object({ status: z.literal('password_reset') }), 'Password changed')
   @ApiProblems(401, 422, 429)
   async reset(@ZodBody(resetSchema) body: z.infer<typeof resetSchema>, @Meta() meta: RequestMeta) {
     await this.accounts.resetPassword(body.token, body.password, meta);
@@ -245,6 +255,11 @@ export class AuthController {
   /** CSRF token of the current portal session (after a reload the portal reads it from here). */
   @Public()
   @Get('session')
+  @ApiZodResponse(
+    200,
+    z.object({ signedIn: z.boolean(), csrfToken: z.string().optional() }),
+    'Whether a portal session cookie is present',
+  )
   async session(@Req() request: FastifyRequest) {
     const refresh = this.cookies.peek(request);
     return {

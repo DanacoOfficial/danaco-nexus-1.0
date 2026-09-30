@@ -204,9 +204,13 @@ export class AuthService {
     meta: RequestMeta,
   ): Promise<EstablishedSession & { authorizeRequest?: string }> {
     const challenge = await this.challenges.get(challengeId);
-    let result;
     try {
-      result = await this.passkeys.authenticate(handle, response);
+      const result = await this.passkeys.authenticate(handle, response);
+      // The WebAuthn handle is supplied by the client: a handle from the usernameless sign-in
+      // options carries no account, so the asserting credential must belong to this challenge's
+      // account — otherwise someone who knows the password could finish with their own passkey.
+      if (result.accountId !== challenge.accountId)
+        throw new UnauthorizedError('webauthn_unknown_credential', 'Unknown passkey');
     } catch (error) {
       await this.challenges.fail(challengeId, challenge);
       await this.audit.record('mfa_challenge_failed', challenge.accountId, meta, {
@@ -214,8 +218,6 @@ export class AuthService {
       });
       throw error;
     }
-    if (result.accountId !== challenge.accountId)
-      throw new UnauthorizedError('webauthn_unknown_credential');
     await this.challenges.consume(challengeId);
     const session = await this.establish(
       challenge.accountId,

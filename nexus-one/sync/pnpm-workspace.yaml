@@ -2,12 +2,16 @@ packages:
   - packages/*
   - apps/*
 allowBuilds:
-  '@scarf/scarf': set this to true or false
-  '@swc/core': set this to true or false
-  cpu-features: set this to true or false
-  esbuild: set this to true or false
-  protobufjs: set this to true or false
-  ssh2: set this to true or false
+  # Telemetry and optional native accelerators of test-only dependencies stay disabled.
+  '@scarf/scarf': false
+  '@swc/core': true
+  cpu-features: false
+  esbuild: true
+  protobufjs: true
+  ssh2: false
+  '@node-rs/argon2': true
+  sharp: true
+  '@bufbuild/buf': true
 minimumReleaseAgeExclude:
   - '@testcontainers/postgresql@12.2.0'
   - '@testcontainers/redis@12.2.0'

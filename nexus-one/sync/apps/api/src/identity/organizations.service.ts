@@ -63,7 +63,7 @@ export class OrganizationsService {
     private readonly clock: Clock,
   ) {}
 
-  private view(row: OrganizationRow, role?: string) {
+  private view(row: OrganizationRow, role: string) {
     return {
       id: row.id,
       name: row.name,
@@ -71,7 +71,7 @@ export class OrganizationsService {
       domainVerified: row.domainVerifiedAt !== null,
       verificationRecord: `nexus-verification=${row.domainVerificationToken}`,
       ssoProtocol: row.ssoProtocol,
-      ...(role ? { role } : {}),
+      role,
     };
   }
 
@@ -238,16 +238,20 @@ export class OrganizationsService {
     return `${this.config.PUBLIC_ORIGIN}/v1/auth/saml/${organizationId}/metadata`;
   }
 
-  async samlLoginUrl(organizationId: string, relayState: string): Promise<string> {
+  private async samlFor(organizationId: string): Promise<{ org: OrganizationRow; saml: SAML }> {
     const { org, sso } = await this.ssoFor(organizationId);
     if (sso.protocol !== 'saml') throw new NotFoundError('SAML configuration');
-    return this.saml(org, sso).getAuthorizeUrlAsync(relayState, undefined, {});
+    return { org, saml: this.saml(org, sso) };
+  }
+
+  async samlLoginUrl(organizationId: string, relayState: string): Promise<string> {
+    const { saml } = await this.samlFor(organizationId);
+    return saml.getAuthorizeUrlAsync(relayState, undefined, {});
   }
 
   async samlMetadata(organizationId: string): Promise<string> {
-    const { org, sso } = await this.ssoFor(organizationId);
-    if (sso.protocol !== 'saml') throw new NotFoundError('SAML configuration');
-    return this.saml(org, sso).generateServiceProviderMetadata(null, null);
+    const { saml } = await this.samlFor(organizationId);
+    return saml.generateServiceProviderMetadata(null, null);
   }
 
   /** Validates a SAML response (signature, audience, validity window) and maps it to claims. */
@@ -255,11 +259,10 @@ export class OrganizationsService {
     organizationId: string,
     samlResponse: string,
   ): Promise<{ org: OrganizationRow; claims: ExternalClaims }> {
-    const { org, sso } = await this.ssoFor(organizationId);
-    if (sso.protocol !== 'saml') throw new NotFoundError('SAML configuration');
+    const { org, saml } = await this.samlFor(organizationId);
     let profile: Profile | null;
     try {
-      ({ profile } = await this.saml(org, sso).validatePostResponseAsync({
+      ({ profile } = await saml.validatePostResponseAsync({
         SAMLResponse: samlResponse,
       }));
     } catch (error) {

@@ -6,7 +6,17 @@ import { createLocalJWKSet, type JWTHeaderParameters } from 'jose';
 import type { Logger } from 'pino';
 import { AccountsService } from './accounts/accounts.service.js';
 import { AuditService } from './audit/audit.service.js';
+import { AvatarController } from './avatars/avatar.controller.js';
+import { AvatarService } from './avatars/avatar.service.js';
 import { AuthController } from './auth/auth.controller.js';
+import { BillingController } from './billing/billing.controller.js';
+import { BillingService } from './billing/billing.service.js';
+import { PAYMENT_PROVIDER } from './billing/payment-provider.js';
+import { StripeProvider } from './billing/stripe.provider.js';
+import { UnavailablePaymentProvider } from './billing/unavailable.provider.js';
+import { ServiceClient } from './internal/service-client.js';
+import { PrivacyController } from './privacy/privacy.controller.js';
+import { PRIVACY_LOGGER, PrivacyService } from './privacy/privacy.service.js';
 import { AuthService } from './auth/auth.service.js';
 import { MfaChallengeStore } from './auth/mfa-challenge.store.js';
 import { SessionCookies } from './auth/session-cookies.js';
@@ -33,7 +43,8 @@ import { TotpService } from './mfa/totp.service.js';
 import { PasskeysService } from './passkeys/passkeys.service.js';
 import { TokensService, VALKEY } from './tokens/tokens.service.js';
 
-export const LOGGER = Symbol('LOGGER');
+export { LOGGER } from './app.tokens.js';
+import { LOGGER } from './app.tokens.js';
 
 /** Providers shared by the Account API and the Sync entry point. */
 export function coreProviders(config: AccountConfig, logger: Logger, clock: Clock = new Clock()) {
@@ -106,6 +117,9 @@ export class AppModule {
         JwksController,
         OAuthController,
         IdentityController,
+        BillingController,
+        AvatarController,
+        PrivacyController,
       ],
       providers: [
         ...core.providers,
@@ -121,6 +135,27 @@ export class AppModule {
         ExternalIdentityService,
         OrganizationsService,
         { provide: DNS_RESOLVER, useValue: txtResolver },
+        ServiceClient,
+        AvatarService,
+        BillingService,
+        PrivacyService,
+        { provide: PRIVACY_LOGGER, useValue: logger },
+        {
+          provide: PAYMENT_PROVIDER,
+          useValue:
+            config.PAYMENT_PROVIDER === 'stripe'
+              ? new StripeProvider({
+                  apiKey: config.STRIPE_API_KEY!,
+                  webhookSecret: config.STRIPE_WEBHOOK_SECRET!,
+                  apiBase: config.STRIPE_API_BASE,
+                  prices: {
+                    plus: config.STRIPE_PRICE_PLUS,
+                    pro: config.STRIPE_PRICE_PRO,
+                    business: config.STRIPE_PRICE_BUSINESS,
+                  },
+                })
+              : new UnavailablePaymentProvider(),
+        },
       ],
     };
   }

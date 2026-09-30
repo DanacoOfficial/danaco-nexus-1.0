@@ -26,8 +26,12 @@ export const accountEnvSchema = z.object({
   WEBAUTHN_RP_ID: z.string().min(1),
   WEBAUTHN_RP_NAME: z.string().default('Nexus One'),
   WEBAUTHN_ORIGINS: csv,
-  /** Nexus Cloud internal endpoint used for avatar storage. */
+  /** Nexus Cloud internal endpoint used for avatar storage and account deletion. */
   CLOUD_INTERNAL_URL: z.url(),
+  /** Public Nexus Cloud origin serving avatars. */
+  CLOUD_PUBLIC_URL: z.url().default('https://cloud.nexus-one.app'),
+  /** Assistant internal endpoint notified when an account is deleted. */
+  ASSISTANT_INTERNAL_URL: z.url().default('http://assistant-api:8080'),
   /** Browser OAuth client (ADR-0019). */
   BROWSER_CLIENT_ID: z.string().default('nexus-browser'),
   OIDC_GOOGLE_CLIENT_ID: optionalSecret,
@@ -46,6 +50,7 @@ export const accountEnvSchema = z.object({
   PAYMENT_PROVIDER: z.enum(['none', 'stripe']).default('none'),
   STRIPE_API_KEY: optionalSecret,
   STRIPE_WEBHOOK_SECRET: optionalSecret,
+  STRIPE_API_BASE: z.url().default('https://api.stripe.com'),
   STRIPE_PRICE_PLUS: optionalSecret,
   STRIPE_PRICE_PRO: optionalSecret,
   STRIPE_PRICE_BUSINESS: optionalSecret,

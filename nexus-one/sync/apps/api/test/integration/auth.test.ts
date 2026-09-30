@@ -603,6 +603,28 @@ describe('passkeys', () => {
     expect(forged.json.code).toBe('webauthn_unknown_credential');
   });
 
+  it('rejects a usernameless challenge used to finish another account’s second step', async () => {
+    const victim = await signedIn();
+    await addPasskey(victim.client, authenticator());
+    const attacker = await signedIn();
+    const attackerDevice = authenticator();
+    await addPasskey(attacker.client, attackerDevice);
+    const login = new PortalClient(t.app);
+    const first = await login.request('POST', '/v1/auth/login', {
+      email: victim.email,
+      password: PASSWORD,
+    });
+    // Handle from the usernameless sign-in options: its challenge is bound to no account.
+    const unbound = await login.request('POST', '/v1/auth/passkeys/options');
+    const attempt = await login.request('POST', '/v1/auth/mfa/passkey/verify', {
+      challengeId: first.json.challengeId,
+      handle: unbound.json.handle,
+      response: attackerDevice.get(unbound.json.options),
+    });
+    expect(attempt.json.code).toBe('webauthn_unknown_credential');
+    expect(login.accessToken).toBeUndefined();
+  });
+
   it('rejects tampered registrations and wrong challenges', async () => {
     const { client } = await signedIn();
     const options = await client.request('POST', '/v1/me/passkeys/options');

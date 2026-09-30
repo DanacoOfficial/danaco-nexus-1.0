@@ -9,9 +9,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json --noEmit",
     "start": "node dist/main.js",
     "start:sync": "node dist/sync-main.js",
-    "migrate": "node dist/database/migrate.js",
+    "migrate": "node dist/database/migrate-main.js",
     "db:generate": "drizzle-kit generate",
-    "openapi": "node --conditions=nexus-source --import @swc-node/register/esm-register src/openapi.ts"
+    "proto": "scripts/sync-proto.sh ../../../chromium/src",
+    "openapi": "NEXUS_WRITE_OPENAPI=1 vitest run --root ../.. --project integration apps/api/test/integration/openapi.test.ts"
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.15.0",
@@ -41,6 +42,8 @@
     "zod": "4.6.5"
   },
   "devDependencies": {
+    "@bufbuild/buf": "^1.59.0",
+    "@bufbuild/protoc-gen-es": "^2.15.0",
     "@swc-node/register": "^1.12.1",
     "@testcontainers/postgresql": "12.2.0",
     "@testcontainers/redis": "12.2.0",

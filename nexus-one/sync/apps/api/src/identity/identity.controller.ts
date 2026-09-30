@@ -18,6 +18,7 @@ import { ApiBearerAuth, ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
 import {
   ApiProblems,
   ApiZodBody,
+  ApiZodResponse,
   CurrentPrincipal,
   DomainError,
   NotFoundError,
@@ -36,6 +37,8 @@ import { SessionCookies } from '../auth/session-cookies.js';
 import { Meta, type RequestMeta } from '../common/request-meta.js';
 import { RateLimit } from '../common/rate-limit.guard.js';
 import { ACCOUNT_CONFIG, type AccountConfig } from '../config.js';
+import { LOGGER } from '../app.tokens.js';
+import type { Logger } from 'pino';
 import { PasskeysService } from '../passkeys/passkeys.service.js';
 import { VALKEY } from '../tokens/tokens.service.js';
 import {
@@ -50,6 +53,32 @@ export function safeNext(next: unknown): string | undefined {
     ? next
     : undefined;
 }
+
+const organizationSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  domain: z.string(),
+  domainVerified: z.boolean(),
+  verificationRecord: z.string(),
+  ssoProtocol: z.enum(['oidc', 'saml']).nullable(),
+  role: z.enum(['owner', 'admin', 'member']).optional(),
+});
+const discoverySchema = z.union([
+  z.object({ sso: z.literal(false) }),
+  z.object({
+    sso: z.literal(true),
+    organizationId: z.uuid(),
+    name: z.string(),
+    protocol: z.enum(['oidc', 'saml']),
+    startUrl: z.url(),
+  }),
+]);
+const identitySchema = z.object({
+  id: z.uuid(),
+  provider: z.string(),
+  email: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+});
 
 const createOrganizationSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -72,10 +101,16 @@ export class IdentityController {
     private readonly cookies: SessionCookies,
     @Inject(VALKEY) private readonly valkey: Redis,
     @Inject(ACCOUNT_CONFIG) private readonly config: AccountConfig,
+    @Inject(LOGGER) private readonly logger: Logger,
   ) {}
 
   @Public()
   @Get('v1/auth/providers')
+  @ApiZodResponse(
+    200,
+    z.object({ providers: z.array(z.string()) }),
+    'Configured identity providers',
+  )
   providers() {
     return { providers: this.external.availableProviders() };
   }
@@ -147,9 +182,7 @@ export class IdentityController {
     try {
       return await this.handleCallback(provider, params, reply, meta);
     } catch (error) {
-      if (error instanceof DomainError)
-        return this.redirectToPortal(reply, '/signin', { error: error.code });
-      throw error;
+      return this.failToPortal(reply, error);
     }
   }
 
@@ -215,6 +248,19 @@ export class IdentityController {
       .send();
   }
 
+  /**
+   * Redirect flows end on a portal page even when something unexpected fails: the browser must
+   * never be left on a raw JSON error inside a sign-in navigation. Unexpected errors are logged.
+   */
+  private failToPortal(reply: FastifyReply, error: unknown) {
+    if (error instanceof DomainError) {
+      this.logger.info({ code: error.code, detail: error.detail }, 'external sign-in rejected');
+      return this.redirectToPortal(reply, '/signin', { error: error.code });
+    }
+    this.logger.error({ err: error }, 'external sign-in failed');
+    return this.redirectToPortal(reply, '/signin', { error: 'internal_error' });
+  }
+
   private redirectToPortal(reply: FastifyReply, path: string, params: Record<string, string>) {
     return reply
       .status(302)
@@ -225,6 +271,7 @@ export class IdentityController {
   @Public()
   @Get('v1/auth/sso/discover')
   @RateLimit({ name: 'sso-discover', limit: 60, windowSeconds: 60 })
+  @ApiZodResponse(200, discoverySchema, 'Organisation single sign-on for the e-mail domain')
   async discover(@Query('email') email: string | undefined) {
     const found = email ? await this.organizations.discover(email) : undefined;
     if (!found) return { sso: false };
@@ -300,9 +347,7 @@ export class IdentityController {
         relayState?.organizationId === organizationId ? relayState.next : undefined,
       );
     } catch (error) {
-      if (error instanceof DomainError)
-        return this.redirectToPortal(reply, '/signin', { error: error.code });
-      throw error;
+      return this.failToPortal(reply, error);
     }
   }
 
@@ -316,6 +361,7 @@ export class IdentityController {
   @ApiBearerAuth('bearer')
   @RequireScopes('nexus.account')
   @Get('v1/me/identities')
+  @ApiZodResponse(200, z.object({ items: z.array(identitySchema) }), 'Linked identity providers')
   async identities(@CurrentPrincipal() principal: Principal) {
     return { items: await this.external.listLinks(principal.accountId) };
   }
@@ -323,6 +369,8 @@ export class IdentityController {
   @ApiBearerAuth('bearer')
   @RequireScopes('nexus.account')
   @Post('v1/me/identities/:provider/link')
+  @ApiZodResponse(201, z.object({ redirectUrl: z.url() }), 'Provider sign-in page')
+  @ApiProblems(401, 404)
   async link(@CurrentPrincipal() principal: Principal, @Param('provider') provider: string) {
     return { redirectUrl: await this.begin(provider, undefined, principal.accountId) };
   }
@@ -331,6 +379,7 @@ export class IdentityController {
   @RequireScopes('nexus.account')
   @Delete('v1/me/identities/:id')
   @HttpCode(204)
+  @ApiProblems(401, 404, 409)
   async unlink(
     @CurrentPrincipal() principal: Principal,
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -348,6 +397,7 @@ export class IdentityController {
   @RequireScopes('nexus.account')
   @Post('v1/organizations')
   @ApiZodBody(createOrganizationSchema)
+  @ApiZodResponse(201, organizationSchema, 'Organisation created; publish the verification record')
   @ApiProblems(401, 409, 422)
   async createOrganization(
     @CurrentPrincipal() principal: Principal,
@@ -359,6 +409,11 @@ export class IdentityController {
   @ApiBearerAuth('bearer')
   @RequireScopes('nexus.account')
   @Get('v1/organizations')
+  @ApiZodResponse(
+    200,
+    z.object({ items: z.array(organizationSchema) }),
+    'Organisations of the account',
+  )
   async listOrganizations(@CurrentPrincipal() principal: Principal) {
     return { items: await this.organizations.listForAccount(principal.accountId) };
   }
@@ -366,6 +421,8 @@ export class IdentityController {
   @ApiBearerAuth('bearer')
   @RequireScopes('nexus.account')
   @Get('v1/organizations/:id')
+  @ApiZodResponse(200, organizationSchema, 'Organisation')
+  @ApiProblems(401, 404)
   async getOrganization(
     @CurrentPrincipal() principal: Principal,
     @Param('id', new ParseUUIDPipe()) id: string,
@@ -376,6 +433,7 @@ export class IdentityController {
   @ApiBearerAuth('bearer')
   @RequireScopes('nexus.account')
   @Post('v1/organizations/:id/verify-domain')
+  @ApiZodResponse(201, organizationSchema, 'Domain verified')
   @ApiProblems(401, 403, 404, 422)
   async verifyDomain(
     @CurrentPrincipal() principal: Principal,
@@ -388,6 +446,7 @@ export class IdentityController {
   @RequireScopes('nexus.account')
   @Put('v1/organizations/:id/sso')
   @ApiZodBody(ssoConfigSchema)
+  @ApiZodResponse(200, organizationSchema, 'Single sign-on configured')
   @ApiProblems(401, 403, 404, 422)
   async configureSso(
     @CurrentPrincipal() principal: Principal,

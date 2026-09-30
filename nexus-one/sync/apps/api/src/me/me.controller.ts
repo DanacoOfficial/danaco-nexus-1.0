@@ -13,6 +13,7 @@ import {
   ApiProblems,
   ApiZodBody,
   ApiZodQuery,
+  ApiZodResponse,
   CurrentPrincipal,
   ForbiddenError,
   RequireScopes,
@@ -23,12 +24,23 @@ import {
 import { z } from 'zod';
 import { AccountsService, toProfile } from '../accounts/accounts.service.js';
 import { AuditService } from '../audit/audit.service.js';
-import { webauthnResponseSchema } from '../auth/auth.schemas.js';
+import { webauthnOptionsSchema, webauthnResponseSchema } from '../auth/auth.schemas.js';
 import { passwordSchema } from '../auth/password.js';
 import { Meta, type RequestMeta } from '../common/request-meta.js';
 import { RateLimit } from '../common/rate-limit.guard.js';
 import { TotpService } from '../mfa/totp.service.js';
 import { PasskeysService } from '../passkeys/passkeys.service.js';
+import {
+  auditEventSchema,
+  backupCodesSchema,
+  deviceSchema,
+  itemsOf,
+  meSchema,
+  passkeySchema,
+  profileSchema,
+  sessionSchema,
+  totpSetupSchema,
+} from './me.schemas.js';
 import { SessionsService } from './sessions.service.js';
 
 const profilePatchSchema = z.object({
@@ -78,6 +90,7 @@ export class MeController {
   ) {}
 
   @Get()
+  @ApiZodResponse(200, meSchema, 'Profile, plan and second-factor summary')
   @ApiProblems(401)
   async profile(@CurrentPrincipal() principal: Principal) {
     const account = await this.accounts.findById(principal.accountId);
@@ -94,6 +107,7 @@ export class MeController {
 
   @Patch()
   @ApiZodBody(profilePatchSchema)
+  @ApiZodResponse(200, profileSchema, 'Updated profile')
   @ApiProblems(401, 422)
   async updateProfile(
     @CurrentPrincipal() principal: Principal,
@@ -105,6 +119,7 @@ export class MeController {
   @Post('email/resend-verification')
   @HttpCode(202)
   @RateLimit({ name: 'resend-verification', limit: 5, windowSeconds: 3600 })
+  @ApiZodResponse(202, z.object({ status: z.literal('verification_sent') }), 'E-mail sent')
   @ApiProblems(401, 409, 429)
   async resendVerification(@CurrentPrincipal() principal: Principal) {
     await this.accounts.resendVerification(principal.accountId);
@@ -131,6 +146,7 @@ export class MeController {
   }
 
   @Post('mfa/totp/setup')
+  @ApiZodResponse(201, totpSetupSchema, 'Secret to enrol in an authenticator app')
   @ApiProblems(401, 403, 409)
   async totpSetup(@CurrentPrincipal() principal: Principal) {
     requireStrongSession(principal, (await this.passkeys.count(principal.accountId)) > 0);
@@ -139,6 +155,7 @@ export class MeController {
 
   @Post('mfa/totp/confirm')
   @ApiZodBody(totpCodeSchema)
+  @ApiZodResponse(201, backupCodesSchema, 'Authenticator enabled; one-time backup codes')
   @ApiProblems(401, 404, 409, 422)
   async totpConfirm(
     @CurrentPrincipal() principal: Principal,
@@ -157,6 +174,7 @@ export class MeController {
   }
 
   @Post('mfa/backup-codes')
+  @ApiZodResponse(201, backupCodesSchema, 'New backup codes; previous ones stop working')
   @ApiProblems(401, 403)
   async regenerateBackupCodes(@CurrentPrincipal() principal: Principal, @Meta() meta: RequestMeta) {
     const enabled = await this.totp.isEnabled(principal.accountId);
@@ -166,11 +184,13 @@ export class MeController {
   }
 
   @Get('passkeys')
+  @ApiZodResponse(200, itemsOf(passkeySchema), 'Registered passkeys')
   async listPasskeys(@CurrentPrincipal() principal: Principal) {
     return { items: await this.passkeys.list(principal.accountId) };
   }
 
   @Post('passkeys/options')
+  @ApiZodResponse(201, webauthnOptionsSchema, 'Registration options for a new passkey')
   @ApiProblems(401, 403)
   async passkeyOptions(@CurrentPrincipal() principal: Principal) {
     requireStrongSession(principal, await this.totp.isEnabled(principal.accountId));
@@ -179,6 +199,7 @@ export class MeController {
 
   @Post('passkeys')
   @ApiZodBody(passkeyRegisterSchema)
+  @ApiZodResponse(201, passkeySchema, 'Registered passkey')
   @ApiProblems(401, 422)
   async registerPasskey(
     @CurrentPrincipal() principal: Principal,
@@ -219,6 +240,7 @@ export class MeController {
   }
 
   @Get('sessions')
+  @ApiZodResponse(200, itemsOf(sessionSchema), 'Active sessions, most recently used first')
   async listSessions(@CurrentPrincipal() principal: Principal) {
     return { items: await this.sessions.list(principal.accountId, principal.sessionId) };
   }
@@ -235,6 +257,7 @@ export class MeController {
   }
 
   @Delete('sessions')
+  @ApiZodResponse(200, z.object({ revoked: z.number().int() }), 'Number of revoked sessions')
   @ApiProblems(401)
   async revokeOtherSessions(@CurrentPrincipal() principal: Principal, @Meta() meta: RequestMeta) {
     return {
@@ -243,6 +266,7 @@ export class MeController {
   }
 
   @Get('devices')
+  @ApiZodResponse(200, itemsOf(deviceSchema), 'Devices signed in to the browser')
   async listDevices(@CurrentPrincipal() principal: Principal) {
     return { items: await this.sessions.listDevices(principal.accountId) };
   }
@@ -260,6 +284,11 @@ export class MeController {
 
   @Get('audit')
   @ApiZodQuery(auditQuerySchema)
+  @ApiZodResponse(
+    200,
+    z.object({ items: z.array(auditEventSchema), nextCursor: z.string().nullable() }),
+    'Security events, newest first',
+  )
   async auditLog(
     @CurrentPrincipal() principal: Principal,
     @ZodQuery(auditQuerySchema) query: z.infer<typeof auditQuerySchema>,
