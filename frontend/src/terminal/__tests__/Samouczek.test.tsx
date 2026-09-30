@@ -3,6 +3,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Samouczek } from "../Samouczek";
 import { KROKI_SAMOUCZKA, samouczekObejrzany, zapamietajSamouczek } from "../samouczek";
+import { POLECENIA, programPolecenia } from "../polecenia";
 import { dialogWJsdom } from "./dialogJsdom";
 
 dialogWJsdom();
@@ -44,6 +45,22 @@ describe("samouczek terminala", () => {
     expect(screen.queryByRole("button", { name: "Dalej" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Zakończ" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("ma siedem kroków, każdy z tytułem i treścią (decyzja właściciela 2.1)", () => {
+    expect(KROKI_SAMOUCZKA).toHaveLength(7);
+    for (const krok of KROKI_SAMOUCZKA) {
+      expect(krok.tytul.trim().length, krok.tytul).toBeGreaterThan(0);
+      expect(krok.tytul.endsWith("."), krok.tytul).toBe(false);
+      expect(krok.tresc.length, krok.tytul).toBeGreaterThan(0);
+    }
+  });
+
+  it("polecenia z kroków należą do wykazu 50 poleceń", () => {
+    const znane = new Set(POLECENIA.map((polecenie) => programPolecenia(polecenie)));
+    for (const krok of KROKI_SAMOUCZKA) {
+      for (const przyklad of krok.polecenia ?? []) expect(znane.has(przyklad.split(" ")[0]!), przyklad).toBe(true);
+    }
   });
 
   it("obejmuje wymagane tematy: Ctrl+C, kopiowanie, karty, 15 minut i limit", () => {
