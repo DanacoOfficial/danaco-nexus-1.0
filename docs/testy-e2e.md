@@ -85,3 +85,9 @@ jedną pozycję; usunięcie opróżnia listę.
 Organizator zapisuje wydarzenie z gościem (`sendSchedulingMessages`, uczestnicy przez
 `calendarAddress`, `organizerCalendarAddress`); gość na tym samym serwerze ma je w kalendarzu i dostaje
 `CalendarEventNotification` typu `created`. Forma RFC 8984 (`sendTo`) nie wysyła niczego.
+
+### Skrzynka udostępniona (`shared-mailbox.spec.ts`)
+
+Właściciel wysyła wiadomość do siebie i udostępnia Odebrane drugiemu użytkownikowi
+(`Principal/query`, `Mailbox/set` z `shareWith/<principalId>`); drugi użytkownik wybiera
+„<adres właściciela> (udostępniona)” w przełączniku kont i widzi tę wiadomość.
