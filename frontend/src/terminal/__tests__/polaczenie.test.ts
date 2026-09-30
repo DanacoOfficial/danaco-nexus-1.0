@@ -114,7 +114,7 @@ describe("protokół", () => {
 });
 
 describe("kody zamknięcia", () => {
-  for (const kod of [4401, 4403, 4404, 4408, 4429]) {
+  for (const kod of [4401, 4403, 4404, 4408, 4409, 1011, 4429]) {
     it(`kod ${kod} kończy sesję polskim komunikatem i nie łączy ponownie`, () => {
       const { polaczenie, konce } = zestaw();
       polaczenie.start();
@@ -125,6 +125,28 @@ describe("kody zamknięcia", () => {
       expect(FalszywyWebSocket.instancje).toHaveLength(1);
     });
   }
+
+  it("4429 i 1011 pokazują dokładniejszy komunikat z ramki blad serwera, jeśli przyszedł", () => {
+    for (const kod of [4429, 1011]) {
+      const { polaczenie, konce } = zestaw();
+      polaczenie.start();
+      ostatnie().otworz();
+      ostatnie().ramka({ typ: "blad", kod: "X", komunikat: "Komunikat serwera po polsku." });
+      ostatnie().zerwij(kod);
+      expect(konce[0]?.komunikat).toBe("Komunikat serwera po polsku.");
+    }
+  });
+
+  it("4404 przy ponownym dołączeniu oznacza wygasłą sesję, nie brak projektu", () => {
+    const { polaczenie, konce } = zestaw();
+    polaczenie.start();
+    ostatnie().otworz();
+    ostatnie().ramka(GOTOWE);
+    ostatnie().zerwij(1006);
+    vi.advanceTimersByTime(1000);
+    ostatnie().zerwij(4404);
+    expect(konce[0]?.komunikat).toBe("Sesja terminala wygasła po zerwaniu połączenia. Otwórz nową kartę.");
+  });
 
   it("bezczynność mówi o 15 minutach i o nowej karcie", () => {
     expect(KOMUNIKATY_KODOW[4408]).toBe("Sesja zakończona po 15 minutach bezczynności. Otwórz nową kartę.");

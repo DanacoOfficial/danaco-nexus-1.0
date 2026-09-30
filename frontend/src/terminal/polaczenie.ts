@@ -6,6 +6,8 @@
 import {
   adresTerminala,
   KODY_OSTATECZNE,
+  KODY_Z_KOMUNIKATEM_SERWERA,
+  KOMUNIKAT_SESJA_WYGASLA,
   KOMUNIKATY_KODOW,
   KOMUNIKATY_KONCA,
   odczytajRamke,
@@ -198,12 +200,16 @@ export class PolaczenieTerminala {
       return;
     }
     if ((KODY_OSTATECZNE as readonly number[]).includes(kod)) {
-      const komunikat =
-        KOMUNIKATY_KODOW[kod] ?? (this.ostatniBlad || KOMUNIKATY_KONCA.zamkniete);
-      this.zakoncz(komunikat, kod);
+      this.zakoncz(this.komunikatKodu(kod), kod);
       return;
     }
     this.zaplanujPonowienie();
+  }
+
+  private komunikatKodu(kod: number): string {
+    if (kod === 4404 && this.dolaczam) return KOMUNIKAT_SESJA_WYGASLA;
+    if (this.ostatniBlad && KODY_Z_KOMUNIKATEM_SERWERA.includes(kod)) return this.ostatniBlad;
+    return KOMUNIKATY_KODOW[kod] ?? (this.ostatniBlad || KOMUNIKATY_KONCA.zamkniete);
   }
 
   private zaplanujPonowienie(): void {

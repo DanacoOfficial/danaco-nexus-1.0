@@ -34,7 +34,7 @@ export interface RamkaBlad {
 export type RamkaSerwera = RamkaGotowe | RamkaKoniec | RamkaBlad | { typ: "pong" };
 
 /** Kody zamknięcia, po których nie ma sensu łączyć się ponownie. */
-export const KODY_OSTATECZNE = [1000, 4401, 4403, 4404, 4408, 4429] as const;
+export const KODY_OSTATECZNE = [1000, 1011, 4401, 4403, 4404, 4408, 4409, 4429] as const;
 
 /** Komunikaty w panelu dla kodów zamknięcia z kontraktu. */
 export const KOMUNIKATY_KODOW: Readonly<Record<number, string>> = {
@@ -42,8 +42,16 @@ export const KOMUNIKATY_KODOW: Readonly<Record<number, string>> = {
   4403: "Terminal nie jest dostępny z tego adresu ani dla tego konta.",
   4404: "Nie znaleziono projektu. Odśwież listę projektów i otwórz terminal ponownie.",
   4408: "Sesja zakończona po 15 minutach bezczynności. Otwórz nową kartę.",
+  4409: "Ta sesja terminala została otwarta w innej karcie. Otwórz nową kartę.",
+  1011: "Terminal jest chwilowo niedostępny na serwerze. Spróbuj ponownie później.",
   4429: "Osiągnięto limit terminali. Zamknij inną kartę i otwórz nową.",
 };
+
+/** Po ponownym dołączeniu 4404 oznacza wygaśnięcie sesji (powłoka żyje po zerwaniu tylko 60 s), nie brak projektu. */
+export const KOMUNIKAT_SESJA_WYGASLA = "Sesja terminala wygasła po zerwaniu połączenia. Otwórz nową kartę.";
+
+/** Kody, przy których komunikat z ramki `blad` serwera (np. o planie i limicie) jest dokładniejszy od stałego. */
+export const KODY_Z_KOMUNIKATEM_SERWERA: readonly number[] = [1011, 4429];
 
 export const KOMUNIKATY_KONCA: Readonly<Record<PowodKonca, string>> = {
   wyjscie: "Powłoka zakończyła działanie. Otwórz nową kartę.",
