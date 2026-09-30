@@ -2,6 +2,7 @@
 // Biblioteka i proces roboczy ładowane na żądanie z własnych plików aplikacji (bez CDN).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CEL_DOTYKU } from "./celeDotyku";
 
 interface Strona {
   getViewport(opcje: { scale: number }): { width: number; height: number };
@@ -230,7 +231,7 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
   };
 
   const zmienSkale = (czynnik: number) => ustawSkale(Math.min(6, Math.max(0.2, skala * czynnik)));
-  const przycisk = "rounded-md border border-line-control bg-raised px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-hover disabled:opacity-50";
+  const przycisk = `rounded-md border border-line-control bg-raised px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-hover disabled:opacity-50 ${CEL_DOTYKU}`;
 
   if (blad)
     return (
@@ -261,7 +262,7 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
             onChange={(event) => ustawPole(event.target.value)}
             onKeyDown={(event) => event.key === "Enter" && przejdz(Number(pole))}
             onBlur={() => przejdz(Number(pole))}
-            className="w-14 rounded-md border border-line-control bg-raised px-1.5 py-1 text-xs text-fg"
+            className={`w-14 rounded-md border border-line-control bg-raised px-1.5 py-1 text-xs text-fg ${CEL_DOTYKU}`}
             aria-label="Numer strony"
           />
           <span aria-label={`z ${dokument.numPages}`}>z {dokument.numPages}</span>

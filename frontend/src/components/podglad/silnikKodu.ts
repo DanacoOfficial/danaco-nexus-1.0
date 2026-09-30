@@ -28,20 +28,25 @@ export function odczytajSilnik(): SilnikKodu {
 
 /** Wspólny magazyn: zmiana z jednego miejsca (edytor, Ustawienia, druga karta) widoczna jest we wszystkich. */
 const sluchacze = new Set<() => void>();
+/** Ostatni wybór z tej karty i to, czy trafił do pamięci przeglądarki. */
 let biezacy: SilnikKodu | null = null;
+let niezapisany = false;
 
 export function zapamietajSilnik(silnik: SilnikKodu): void {
+  biezacy = silnik;
   try {
     localStorage.setItem(KLUCZ, silnik);
+    niezapisany = false;
   } catch {
-    /* pamięć przeglądarki niedostępna – wybór obowiązuje do przeładowania */
+    /* zapis odrzucony (tryb prywatny, brak miejsca): wybór obowiązuje w tej karcie do przeładowania */
+    niezapisany = true;
   }
-  biezacy = silnik;
   sluchacze.forEach((sluchacz) => sluchacz());
 }
 
-/** Aktualny wybór; przy zablokowanej pamięci przeglądarki obowiązuje ostatni wybór z tej karty. */
+/** Aktualny wybór; gdy zapis się nie powiódł albo pamięć jest zablokowana, obowiązuje wybór z tej karty. */
 function zdjecieSilnika(): SilnikKodu {
+  if (niezapisany && biezacy) return biezacy;
   try {
     const zapisany = localStorage.getItem(KLUCZ);
     return zapisany === "monaco" || zapisany === "codemirror" ? zapisany : domyslnySilnik();
@@ -53,7 +58,10 @@ function zdjecieSilnika(): SilnikKodu {
 function subskrybuj(sluchacz: () => void): () => void {
   sluchacze.add(sluchacz);
   const naStorage = (zdarzenie: StorageEvent) => {
-    if (zdarzenie.key === KLUCZ || zdarzenie.key === null) sluchacz();
+    if (zdarzenie.key === KLUCZ || zdarzenie.key === null) {
+      niezapisany = false;
+      sluchacz();
+    }
   };
   window.addEventListener("storage", naStorage);
   return () => {

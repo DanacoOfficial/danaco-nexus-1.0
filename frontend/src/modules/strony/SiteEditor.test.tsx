@@ -75,6 +75,22 @@ describe("SiteEditor – podgląd z inspekcją", () => {
     });
   });
 
+  it("po zamknięciu panelu podglądu zmiana szerokości nie otwiera go ponownie", async () => {
+    const kontekst = okno();
+    const otwarty = [{ rodzaj: "podglad-www" as const, adres: "/api/strony/pracownia/podglad/tok/" }];
+    const wnetrze = <SiteEditor address="pracownia" onBack={vi.fn()} openConversation={vi.fn()} />;
+    const { rerender } = render(<DostawcaPaneli value={{ ...kontekst, otwartePanele: [] }}>{wnetrze}</DostawcaPaneli>);
+    const przycisk = await screen.findByRole("button", { name: "Podgląd z inspekcją" });
+    await waitFor(() => expect((przycisk as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(przycisk);
+    rerender(<DostawcaPaneli value={{ ...kontekst, otwartePanele: otwarty }}>{wnetrze}</DostawcaPaneli>);
+    fireEvent.click(screen.getByRole("radio", { name: /Tablet/ }));
+    expect(kontekst.otworzObok).toHaveBeenCalledTimes(2);
+    rerender(<DostawcaPaneli value={{ ...kontekst, otwartePanele: [] }}>{wnetrze}</DostawcaPaneli>);
+    fireEvent.click(screen.getByRole("radio", { name: /Telefon/ }));
+    expect(kontekst.otworzObok).toHaveBeenCalledTimes(2);
+  });
+
   it("poza oknem roboczym nie ma przycisku, a podgląd jest w ramce", async () => {
     edytor(null);
     expect(await screen.findByTitle("Podgląd strony Pracownia")).toBeTruthy();

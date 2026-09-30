@@ -540,6 +540,32 @@ describe("okno robocze – paski i nagłówki", () => {
   });
 });
 
+describe("okno robocze – działania okna bez rozmowy", () => {
+  it("bez panelu z rozmową „Więcej” ma „Podziel okno” i „Terminal”; „Terminal” otwiera terminal obok", async () => {
+    otworz(modul("sonda"));
+    await screen.findByText("Sonda modułu");
+    fireEvent.click(screen.getByRole("button", { name: /Więcej/ }));
+    expect(screen.getByRole("menuitem", { name: /Podziel okno/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: /Terminal/ }));
+    await waitFor(() => expect(panele().length).toBe(2));
+    expect(screen.getByRole("heading", { level: 1, name: "Terminal" })).toBeTruthy();
+  });
+
+  it("„Podziel okno” z „Więcej” otwiera drugą, nową rozmowę", async () => {
+    otworz(modul("sonda"));
+    await screen.findByText("Sonda modułu");
+    fireEvent.click(screen.getByRole("button", { name: /Więcej/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Podziel okno/ }));
+    await waitFor(() => expect(panele().length).toBe(2));
+  });
+
+  it("z rozmową w oknie te działania są w menu konta, a „Więcej” nie jest potrzebne", async () => {
+    otworz(chat("A"));
+    await screen.findByText("Przygotuj ofertę");
+    expect(screen.queryByRole("button", { name: /Więcej/ })).toBeNull();
+  });
+});
+
 describe("okno robocze – rozmowa głosowa", () => {
   const dwieRozmowy = () => otworz(chat("A", { rodzaj: "rozmowa", id: "B" }));
 

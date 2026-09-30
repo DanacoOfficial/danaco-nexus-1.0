@@ -24,8 +24,9 @@ import { PrzejscieWidoku } from "../ruch";
 import { useNieprzeczytaneNowosci } from "../nowosci";
 import { BezPolaczenia } from "./BezPolaczenia";
 import { EkranWylogowania } from "./EkranWylogowania";
-import { PanelIcon } from "./icons";
-import { BottomBar, NavRail, navEntries } from "./ModuleNav";
+import { PanelIcon, SplitIcon, TerminalIcon } from "./icons";
+import { BottomBar, NavRail, navEntries, type AkcjaOkna } from "./ModuleNav";
+import { SKROT_PODZIALU_OKNA } from "./polecenia";
 import { Paleta } from "./Paleta";
 import { DostawcaPaneli, type OtwieraniePaneli, type ZalacznikDoRozmowy } from "./panele/kontekstPaneli";
 import {
@@ -391,8 +392,8 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   const zrodloWynikow = czyRozmowa(aktywna) ? uklad.aktywny : dwa && czyRozmowa(uklad.panele[inny(uklad.aktywny)]) ? inny(uklad.aktywny) : null;
   const wynikiRozmowy = zrodloWynikow === null ? NIC : plikiPaneli[zrodloWynikow];
   const kontrakt = useMemo<OtwieraniePaneli>(
-    () => ({ otworzObok, otworzTutaj, dolaczDoRozmowy, wynikiRozmowy }),
-    [otworzObok, otworzTutaj, dolaczDoRozmowy, wynikiRozmowy],
+    () => ({ otworzObok, otworzTutaj, dolaczDoRozmowy, wynikiRozmowy, otwartePanele: uklad.panele }),
+    [otworzObok, otworzTutaj, dolaczDoRozmowy, wynikiRozmowy, uklad.panele],
   );
 
   // Skróty okna z panelami: Ctrl+\ dzieli okno, Ctrl+Alt+←/→ przenosi fokus między panelami.
@@ -401,6 +402,17 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     else zastosuj({ typ: "przenies-fokus", cel: inny(ukladRef.current.aktywny) }, false);
   }, [otworzObok, zastosuj]);
   const otworzTerminal = useCallback(() => otworzObok({ rodzaj: "terminal" }), [otworzObok]);
+  // Menu konta z tymi działaniami jest w pasku rozmów, ukrytym, gdy żaden panel nie ma rozmowy.
+  const akcjeOkna = useMemo<AkcjaOkna[]>(
+    () =>
+      pokazSidebar
+        ? []
+        : [
+            { id: "podziel-okno", label: "Podziel okno", description: "Druga rozmowa obok", icon: SplitIcon, shortcut: SKROT_PODZIALU_OKNA, onSelect: podzielOkno },
+            { id: "terminal", label: "Terminal", description: "Powłoka w drugim panelu okna", icon: TerminalIcon, onSelect: otworzTerminal },
+          ],
+    [pokazSidebar, podzielOkno, otworzTerminal],
+  );
   useSkrotyPaneli({ podziel: podzielOkno, fokus: panele.przeniesFokus });
 
   // --- Adres i układ ---
@@ -715,6 +727,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
           onSelect={selectEntry}
           railFooter={<TasksButton variant="rail" tasks={tasks} onClick={() => setTasksOpen(true)} />}
           noweZmiany={noweZmiany}
+          akcjeOkna={akcjeOkna}
         />
         <ObszarOgloszen />
         {/* Przejście między modułami: ujęcie bierze sam podmieniany obszar, więc pasek modułów
@@ -774,7 +787,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
             />
           </main>
         </PrzejscieWidoku>
-        <BottomBar entries={entries} activeId={activeId} onSelect={selectEntry} noweZmiany={noweZmiany} />
+        <BottomBar entries={entries} activeId={activeId} onSelect={selectEntry} noweZmiany={noweZmiany} akcjeOkna={akcjeOkna} />
         {preview && <OknoPodgladu file={preview} onClose={() => setPreview(null)} />}
         {tasksOpen && (
           <TasksPanel

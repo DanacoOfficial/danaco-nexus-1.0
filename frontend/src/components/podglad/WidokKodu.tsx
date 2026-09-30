@@ -5,6 +5,7 @@ import { kopiujDoSchowka } from "./schowek";
 import { useSilnikKodu, type SilnikKodu } from "./silnikKodu";
 import type { ZaznaczenieKodu } from "./zaznaczenie";
 import type { JezykKodu } from "./zrodla";
+import { CEL_DOTYKU } from "./celeDotyku";
 
 export interface WlasciwosciWidokuKodu {
   wartosc: string;
@@ -88,7 +89,7 @@ export function WidokKodu({ silnik, naDolaczZaznaczenie, ...reszta }: Wlasciwosc
     ustawStatus("");
   }, []);
 
-  const przycisk = "rounded-md border border-line-control bg-raised px-2.5 py-1 text-xs font-medium text-fg hover:bg-hover";
+  const przycisk = `rounded-md border border-line-control bg-raised px-2.5 py-1 text-xs font-medium text-fg hover:bg-hover ${CEL_DOTYKU}`;
   return (
     <div className="flex size-full min-h-0 flex-col">
       <div className="min-h-0 flex-1">

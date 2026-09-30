@@ -24,6 +24,7 @@ import {
   rozpoznajTyp,
   type ZrodloPliku,
 } from "./zrodla";
+import { CEL_DOTYKU, CEL_DOTYKU_LISTY } from "./celeDotyku";
 
 export interface WlasciwosciPodgladu {
   zrodlo: ZrodloPliku;
@@ -129,7 +130,7 @@ export function PodgladPliku({
     else naZamknij?.();
   };
 
-  const przycisk = "rounded-md border border-line-control bg-raised px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-hover";
+  const przycisk = `rounded-md border border-line-control bg-raised px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-hover ${CEL_DOTYKU}`;
 
   let tresciWidoku;
   if (stan.stan === "ladowanie") {
@@ -240,7 +241,7 @@ export function PodgladPliku({
             <button type="button" className={przycisk} aria-pressed={zawijanie} onClick={() => ustawZawijanie(!zawijanie)}>
               Zawijanie wierszy
             </button>
-            <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} bezOpisow />
+            <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} bezOpisow className={`w-40 ${CEL_DOTYKU_LISTY}`} />
           </>
         )}
         {mozeEdytowac && !edycja && stan.stan === "gotowe" && (
@@ -255,11 +256,11 @@ export function PodgladPliku({
             Edytuj
           </button>
         )}
-        <a className="icon-btn" href={hrefPobrania} download={nazwa} aria-label="Pobierz">
+        <a className={`icon-btn ${CEL_DOTYKU}`} href={hrefPobrania} download={nazwa} aria-label="Pobierz">
           <DownloadIcon />
         </a>
         {naZamknij && (
-          <button type="button" className="icon-btn" onClick={zamknij} aria-label="Zamknij">
+          <button type="button" className={`icon-btn ${CEL_DOTYKU}`} onClick={zamknij} aria-label="Zamknij">
             <CloseIcon />
           </button>
         )}

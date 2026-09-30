@@ -32,6 +32,8 @@ export interface OtwieraniePaneli {
   dolaczDoRozmowy: (tekst: string, zrodlo?: ZrodloPliku, zalacznik?: ZalacznikDoRozmowy) => void;
   /** Pliki-wyniki rozmowy z panelu rozmowy, w kolejności pojawienia się (strzałki podglądu – 7.7). */
   wynikiRozmowy: FileInfo[];
+  /** Zawartość otwartych paneli; pozwala hostowi sprawdzić, czy otwarty przez niego panel nadal jest w oknie. */
+  otwartePanele?: ZawartoscPanelu[];
 }
 
 const Kontekst = createContext<OtwieraniePaneli | null>(null);
