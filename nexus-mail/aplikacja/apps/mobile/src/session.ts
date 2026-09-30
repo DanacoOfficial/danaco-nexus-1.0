@@ -40,12 +40,15 @@ export class Session {
     await this.store.deleteItemAsync(KEY);
   }
 
-  /** A valid access token, renewed when needed; null when the user has to sign in again. */
-  async accessToken(): Promise<string | null> {
+  /**
+   * A valid access token, renewed when needed; null when the user has to sign in again. `force`
+   * renews even an unexpired token — after a 401 the server no longer accepts it (revoked, rotated key).
+   */
+  async accessToken(force = false): Promise<string | null> {
     const saved = await this.store.getItemAsync(KEY);
     if (!saved) return null;
     const tokens = JSON.parse(saved) as Tokens;
-    if (tokens.expiresAt - MARGIN_MS > this.now()) return tokens.accessToken;
+    if (!force && tokens.expiresAt - MARGIN_MS > this.now()) return tokens.accessToken;
     if (!tokens.refreshToken) {
       await this.signOut();
       return null;

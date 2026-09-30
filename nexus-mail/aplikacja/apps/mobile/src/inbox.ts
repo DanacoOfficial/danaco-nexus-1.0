@@ -28,13 +28,13 @@ export function toRow(email: Pick<Email, 'id' | 'from' | 'subject' | 'preview' |
  */
 export async function openMail(
   sessionUrl: string,
-  token: () => Promise<string | null>,
+  token: (forceRefresh: boolean) => Promise<string | null>,
   fetchImpl?: typeof fetch,
 ): Promise<MailApi> {
   const client = new JmapClient({
     sessionUrl,
-    authorization: bearer(async () => {
-      const value = await token();
+    authorization: bearer(async (forceRefresh) => {
+      const value = await token(forceRefresh);
       if (!value) throw new Error('signed out');
       return value;
     }),

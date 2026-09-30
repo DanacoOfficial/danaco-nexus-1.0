@@ -1,5 +1,5 @@
 import { CAPABILITIES } from '@nexus-mail/jmap-client';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { inbox, openMail, toRow } from './inbox';
 
 const SESSION = {
@@ -68,6 +68,22 @@ describe('inbox', () => {
     const api = await openMail('https://mail.example.com/.well-known/jmap', () => Promise.resolve('t1'), fetchImpl);
     expect(await inbox(api)).toHaveLength(1);
     expect(authorizations.every((value) => value === 'Bearer t1')).toBe(true);
+  });
+
+  it('asks the session for a renewed token after a 401', async () => {
+    const { fetchImpl } = server([{ id: 'm1', role: 'inbox' }]);
+    let first = true;
+    const rejecting = ((input: RequestInfo | URL, init?: RequestInit) => {
+      if (first && !String(input).endsWith('/.well-known/jmap')) {
+        first = false;
+        return Promise.resolve(new Response(null, { status: 401 }));
+      }
+      return fetchImpl(input, init);
+    }) as typeof fetch;
+    const token = vi.fn((force: boolean) => Promise.resolve(force ? 't2' : 't1'));
+    const api = await openMail('https://mail.example.com/.well-known/jmap', token, rejecting);
+    expect(await inbox(api)).toHaveLength(1);
+    expect(token).toHaveBeenCalledWith(true);
   });
 
   it('is empty without an inbox', async () => {
