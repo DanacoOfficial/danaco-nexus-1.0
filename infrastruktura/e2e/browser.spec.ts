@@ -78,30 +78,10 @@ test('signs the browser in with a Nexus account through the portal', async ({ pa
   await signInBrowser(page);
 });
 
-test('Cloud panel and Sync of a signed-in browser', async ({ page }) => {
-  // A top-chrome WebUI opened in a regular tab is killed by the browser ("bad Mojo message:
-  // Incorrect scheme"); the panel has to be driven inside the side panel, whose WebContents is
-  // not a tab. Until the harness attaches to it, NEXUS_BROWSER_PANELS=1 runs this anyway.
-  test.fixme(!process.env.NEXUS_BROWSER_PANELS, 'panel must be driven in the side panel');
+test('Sync of a signed-in browser reaches Nexus Sync', async ({ page }) => {
   const email = await signInBrowser(page);
-
-  // The Cloud panel gets a token for nexus.cloud and lists the account's (empty) root folder
-  // through the portal gateway.
-  const cloud = await nexus.newPage();
-  cloud.on('console', (message) => console.log(`[cloud panel] ${message.type()}: ${message.text()}`));
-  await cloud.goto('chrome://nexus-cloud.top-chrome/');
-  await expect(cloud.getByRole('heading', { name: 'Nexus Cloud', level: 1 })).toBeVisible({
-    timeout: 30_000,
-  });
-  try {
-    await expect(cloud.getByText('No files here yet')).toBeVisible({ timeout: 30_000 });
-  } catch (error) {
-    if (!cloud.isClosed()) console.log(await cloud.locator('body').ariaSnapshot());
-    throw error;
-  }
-
-  // Sync: the signed-in profile commits its data (device info, preferences) to Nexus Sync, which
-  // the account owner sees on the privacy page of the portal.
+  // The signed-in profile commits its data (device info, preferences) to Nexus Sync, which the
+  // account owner sees on the privacy page of the portal.
   await page.goto('/signin');
   await signInOnPortal(page, email);
   await expect(page.getByRole('heading', { name: 'Profile', level: 1 })).toBeVisible();
@@ -110,4 +90,20 @@ test('Cloud panel and Sync of a signed-in browser', async ({ page }) => {
     await expect(page.getByText('Nothing synchronized yet')).toHaveCount(0, { timeout: 2_000 });
     await expect(page.locator('dl dt').first()).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 90_000 });
+});
+
+test('Cloud panel of a signed-in browser', async ({ page }) => {
+  // A top-chrome WebUI opened in a regular tab is killed by the browser ("bad Mojo message:
+  // Incorrect scheme"); the panel has to be driven inside the side panel, whose WebContents is
+  // not a tab. Until the harness attaches to it, NEXUS_BROWSER_PANELS=1 runs this anyway.
+  test.fixme(!process.env.NEXUS_BROWSER_PANELS, 'panel must be driven in the side panel');
+  await signInBrowser(page);
+  // The Cloud panel gets a token for nexus.cloud and lists the account's (empty) root folder
+  // through the portal gateway.
+  const cloud = await nexus.newPage();
+  await cloud.goto('chrome://nexus-cloud.top-chrome/');
+  await expect(cloud.getByRole('heading', { name: 'Nexus Cloud', level: 1 })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(cloud.getByText('No files here yet')).toBeVisible({ timeout: 30_000 });
 });
