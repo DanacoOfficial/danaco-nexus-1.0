@@ -6,6 +6,7 @@ import zrodloSeo from "../seo.ts?raw";
 import zrodloSeoPortalu from "../portal/seo.ts?raw";
 import zrodloLandingu from "../landing/Landing.tsx?raw";
 import zrodloNieZnaleziono from "../portal/NieZnaleziono.tsx?raw";
+import zrodloGlownej from "../portal/strony/Glowna.tsx?raw";
 import zrodloStronSeo from "../dane/strony-seo.json?raw";
 
 // Rozbite na części, by sam test nie był wystąpieniem starego hasła w grepie kontrolnym.
@@ -33,5 +34,12 @@ describe("hasło H1", () => {
       expect(zrodlo).not.toMatch(STARE_HASLO);
     }
     expect(indeks).not.toMatch(STARE_HASLO);
+  });
+
+  it("H1 strony głównej portalu i opisy /start nie parafrazują starego hasła", () => {
+    const parafraza = new RegExp(["powiedz, co ma powstać", "piszesz, co ma powstać", "odbierz\\S* gotowy plik"].join("|"), "i");
+    expect(zrodloGlownej).not.toMatch(parafraza);
+    expect(zrodloStronSeo).not.toMatch(parafraza);
+    expect(stronySeo["/start"].opis).toContain(HASLO);
   });
 });

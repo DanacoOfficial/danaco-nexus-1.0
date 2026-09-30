@@ -187,7 +187,7 @@ describe("powłoka portalu", () => {
     expect(screen.getByRole("main")).toBeTruthy();
     // Filtr typografii wiąże półpauzę z poprzednim słowem twardą spacją, więc `\s` zamiast zwykłej spacji.
     await waitFor(() =>
-      expect(screen.getByRole("heading", { level: 1, name: /^Powiedz, co ma powstać\s–\s+odbierz gotowy plik$/ })).toBeTruthy(),
+      expect(screen.getByRole("heading", { level: 1, name: /^Pismo, arkusz, plakat\s–\s+Nexus robi to za Ciebie$/ })).toBeTruthy(),
     );
   });
 

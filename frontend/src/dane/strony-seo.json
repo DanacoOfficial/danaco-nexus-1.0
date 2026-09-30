@@ -1,7 +1,7 @@
 {
   "/": {
     "tytul": "Danaco Nexus – osobisty asystent AI w chmurze",
-    "opis": "Osobisty asystent AI: stare zdjęcia jak nowe, plany, notatki z nagrań, rozmowa głosowa po polsku i porządek w dokumentach. Piszesz, co ma powstać – odbierasz gotowy plik.",
+    "opis": "Osobisty asystent AI: stare zdjęcia jak nowe, plany, notatki z nagrań, rozmowa głosowa po polsku i porządek w dokumentach. Ty mówisz, Nexus robi resztę.",
     "kanoniczny": "/",
     "obraz": "/og.png",
     "spoleczny_tytul": "Danaco Nexus – Ty mówisz, Nexus robi resztę",
@@ -9,7 +9,7 @@
   },
   "/start": {
     "tytul": "Danaco Nexus – osobisty asystent AI do pracy i domu",
-    "opis": "Powiedz, co ma powstać. Nexus dobiera narzędzia, wykonuje pracę i oddaje gotowy plik: dokumenty, zdjęcia, nagrania, strony i poczta w jednym miejscu.",
+    "opis": "Ty mówisz, Nexus robi resztę: dobiera narzędzia, wykonuje pracę i zostawia gotowy plik w Twojej przestrzeni. Dokumenty, zdjęcia, nagrania, strony i poczta w jednym miejscu.",
     "kanoniczny": "/",
     "obraz": "/og.png"
   },
