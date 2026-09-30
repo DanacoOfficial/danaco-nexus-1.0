@@ -5,14 +5,9 @@ import { ApiError, apiFetch } from "../../api";
 import { downloadUrl as adresChmury } from "../../modules/cloud/api";
 import { downloadFileUrl as adresPobraniaKodu } from "../../modules/kod/api";
 
-// TYMCZASOWO: identyczne typy definiuje W1 w `shell/panele/model.ts` (koordynacja G3 §3.1).
-// Po scaleniu W1 zastąpić ten blok importem z tego pliku.
-export type RodzajZrodla = "plikiRozmow" | "chmura" | "projektKodu" | "szkicStrony";
-export interface ZrodloPliku {
-  rodzaj: RodzajZrodla;
-  /** Id pliku | ścieżka chmury | nazwa projektu | id strony. */
-  kontekst: string;
-}
+import type { RodzajZrodla, ZrodloPliku } from "../../shell/panele/model";
+
+export type { RodzajZrodla, ZrodloPliku };
 
 /** Ile bajtów tekstu pokazuje podgląd; dłuższy plik jest ucinany (z komunikatem i pobraniem). */
 export const LIMIT_TEKSTU = 5 * 1024 * 1024;
