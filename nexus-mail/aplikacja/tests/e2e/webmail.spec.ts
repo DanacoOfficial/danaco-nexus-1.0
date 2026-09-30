@@ -21,7 +21,7 @@ async function signIn(page: Page): Promise<void> {
 async function compose(page: Page, subject: string, body: string): Promise<void> {
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('combobox')).toContainText(user.email);
+  await expect(dialog.getByRole('combobox').first()).toContainText(user.email);
   await dialog.getByLabel('Do', { exact: true }).fill(user.email);
   await dialog.getByLabel('Temat').fill(subject);
   await dialog.getByLabel('Nowa wiadomość').fill(body);

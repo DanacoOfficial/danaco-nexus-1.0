@@ -13,7 +13,7 @@ test('groups a reply with the original message into one conversation', async ({ 
   const subject = `Spotkanie ${Date.now()}`;
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();
   let dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('combobox')).toContainText(user.email);
+  await expect(dialog.getByRole('combobox').first()).toContainText(user.email);
   await dialog.getByLabel('Do', { exact: true }).fill(user.email);
   await dialog.getByLabel('Temat').fill(subject);
   await dialog.getByLabel('Nowa wiadomość').fill('Czy pasuje wtorek?');
