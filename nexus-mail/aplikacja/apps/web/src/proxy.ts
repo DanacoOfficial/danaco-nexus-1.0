@@ -5,7 +5,11 @@ import { contentSecurityPolicy, needsPagePolicy } from './server/csp';
 export function proxy(request: NextRequest): NextResponse {
   if (!needsPagePolicy(request.nextUrl.pathname)) return NextResponse.next();
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
-  const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV === 'development');
+  const policy = contentSecurityPolicy(
+    nonce,
+    process.env.NODE_ENV === 'development',
+    (process.env['PUBLIC_URL'] ?? '').startsWith('https://'),
+  );
   const headers = new Headers(request.headers);
   headers.set('x-nonce', nonce);
   headers.set('content-security-policy', policy);

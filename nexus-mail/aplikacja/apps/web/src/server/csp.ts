@@ -3,7 +3,7 @@
  * only to the webmail's own origin (the BFF proxies JMAP), message bodies only in same-origin
  * frames that carry their own sandboxed policy (ADR-0020), and no embedding by other sites.
  */
-export function contentSecurityPolicy(nonce: string, development: boolean): string {
+export function contentSecurityPolicy(nonce: string, development: boolean, secureOrigin = true): string {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ''}`,
@@ -19,7 +19,8 @@ export function contentSecurityPolicy(nonce: string, development: boolean): stri
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    'upgrade-insecure-requests',
+    // Only meaningful on HTTPS; on a plain-HTTP loopback origin it would break every request.
+    ...(secureOrigin ? ['upgrade-insecure-requests'] : []),
   ].join('; ');
 }
 
