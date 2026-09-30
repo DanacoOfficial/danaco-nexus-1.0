@@ -243,8 +243,14 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SettingsPageShowsNexusSettings) {
                       "      'nexus-appearance-section [role=radiogroup]')) {"
                       "    await new Promise(r => setTimeout(r, 20));"
                       "  }"
-                      "  return document.body.innerText.includes('Personal');"
+                      "  return !!document.getElementById('settings-profile');"
                       "})"));
+  // Strings came from the browser (loadTimeData), which also sets the page
+  // language; the built page declares "en".
+  const std::string lang =
+      content::EvalJs(tab, "document.documentElement.lang").ExtractString();
+  EXPECT_EQ(lang, content::EvalJs(tab, "navigator.language").ExtractString());
+  EXPECT_NE(lang, "en");
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, IdentityAndSyncUseNexusServices) {

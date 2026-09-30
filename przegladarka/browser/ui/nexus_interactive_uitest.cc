@@ -5,7 +5,9 @@
 // it (Cmd+Shift+. on macOS).
 
 #include "base/test/run_until.h"
+#include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_key.h"
@@ -31,6 +33,8 @@ IN_PROC_BROWSER_TEST_F(NexusSidebarShortcutTest, ShortcutTogglesSidebar) {
   const bool control = true;
   const bool command = false;
 #endif
+  ASSERT_TRUE(chrome::IsCommandEnabled(browser(),
+                                       IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL));
   ASSERT_TRUE(ui_test_utils::SendKeyPressSync(
       browser(), ui::VKEY_OEM_PERIOD, control, /*shift=*/true, /*alt=*/false,
       command));
