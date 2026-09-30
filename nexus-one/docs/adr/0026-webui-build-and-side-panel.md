@@ -47,9 +47,14 @@ Wariant B.
    `http://127.0.0.1:11434` dla trybu lokalnego asystenta.
 5. Sidebar używa frameworku panelu bocznego upstream (`SidePanelRegistry`, `SidePanelEntry`,
    `SidePanelWebUIViewT`): nowe identyfikatory `kNexusAssistant`, `kNexusCloud`, `kNexusCollections`,
-   `kNexusNotes`; Zakładki i Historia to istniejące panele upstream (włączone domyślnie). Szerokość,
-   przypinanie do paska narzędzi i jego stan per profil daje framework upstream. Skrót `Ctrl+Shift+.`
-   przełącza sidebar (ostatni panel albo asystent).
+   `kNexusNotes`, `kNexusHistory`; Zakładki to panel upstream. Historia jest własnym modułem Nexus
+   (panel upstream „by date” jest w przypiętej wersji niedokończony i wywraca przeglądarkę po
+   włączeniu). Szerokość, przypinanie do paska narzędzi i jego stan per profil daje framework upstream.
+   Skrót `Ctrl+Shift+.` wywołuje polecenie panelu asystenta, które przełącza sidebar (otwiera asystenta
+   albo zamyka otwarty panel).
+6. Strony są top-chrome WebUI z włączonym `chrome.send` (mostek) i zgłaszają gotowość wiadomością
+   `showUI` po pierwszym renderze; panel pokazuje się dopiero wtedy. Pliki strony są serwowane także
+   pod ścieżką `<strona>/…`, bo zbudowany HTML odwołuje się do nich jako `../<strona>/…`.
 
 ## Konsekwencje
 
