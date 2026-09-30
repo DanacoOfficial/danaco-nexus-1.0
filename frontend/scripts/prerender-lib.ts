@@ -80,12 +80,24 @@ export function zastosujGlowe(dokument: string, glowa: Znaczniki): string {
   return wynik;
 }
 
+/** React wynosi na początek wyniku podpowiedzi ładowania obrazów (`<link rel="preload" as="image">`);
+ * w dokumencie jest ich miejsce w `<head>`, a nie w `#root`. */
+export function wydzielPreloady(html: string): { html: string; preloady: string[] } {
+  const poczatek = /^(?:<link rel="preload"[^>]*>)+/.exec(html);
+  if (!poczatek) return { html, preloady: [] };
+  return { html: html.slice(poczatek[0].length), preloady: poczatek[0].match(/<link rel="preload"[^>]*>/g) ?? [] };
+}
+
 /** Składa dokument strony z powłoki `dist/index.html`, wyrenderowanej treści i danych początkowych. */
 export function zlozDokument(powloka: string, dane: DaneDokumentu): string {
   if (!powloka.includes('<div id="root"></div>')) {
     throw new Error('Powłoka nie zawiera pustego <div id="root"></div>');
   }
-  let wynik = powloka.replace('<div id="root"></div>', () => `<div id="root">${dane.html}</div>`);
+  const { html, preloady } = wydzielPreloady(dane.html);
+  let wynik = powloka.replace('<div id="root"></div>', () => `<div id="root">${html}</div>`);
+  if (preloady.length) {
+    wynik = wynik.replace("</head>", () => `    ${preloady.join("\n    ")}\n  </head>`);
+  }
   // Znacznik na korzeniu dokumentu: arkusz wyłącza wtedy animacje wjazdu (strona stoi w stanie końcowym).
   wynik = wynik.replace(/<html\b/i, '<html data-prerender="1"');
   const skrypt = /<script\s+type="module"/i;

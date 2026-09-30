@@ -5,7 +5,8 @@
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PASMO } from "../ui/pasmo";
-import { Logotype, Mark } from "../components/icons";
+import { Mark } from "../components/icons";
+import { LogotypStrony } from "../prerender/logotyp";
 import { SCIEZKA } from "../shell/route";
 import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
 import { SPRZEDAWCA } from "./sprzedawca";
@@ -217,7 +218,7 @@ function Naglowek({
           {/* Warianty z zapytaniem o szerokość, bo logotyp ma na stałe `inline-flex`, które
               wygrywa ze zwykłym `hidden`. */}
           <Mark size={24} className="hidden max-sm:block" />
-          <Logotype height={24} className="max-sm:hidden" />
+          <LogotypStrony height={24} className="max-sm:hidden" />
         </Odsylacz>
         <nav aria-label="Nawigacja portalu" className="hidden grow xl:block">
           <ul className="flex flex-wrap items-center gap-1">
@@ -286,7 +287,7 @@ function Stopka() {
       <div className={`${PASMO} py-10`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Logotype height={22} />
+            <LogotypStrony height={22} />
             <p className="mt-3 max-w-md text-sm text-muted">
               Twój agent do dokumentów, poczty, kalendarza i wiedzy. Rozmowy, pliki i historia
               w Twojej przestrzeni w chmurze.

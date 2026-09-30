@@ -2,7 +2,8 @@
 // Treść, układ i ruch: landing/LANDING_PAGE_SPEC.md. Wartości wizualne: design-tokens.
 
 import { Fragment, useEffect, useRef, useState } from "react";
-import { CloudIcon, FileIcon, Logo, Logotype, PauseIcon, PlayIcon, ToolIcon } from "../components/icons";
+import { CloudIcon, FileIcon, Logo, PauseIcon, PlayIcon, ToolIcon } from "../components/icons";
+import { LogotypStrony } from "../prerender/logotyp";
 import { ruchWyciszonySystemowo, ustawOgraniczonyRuch } from "../preferencje";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { useSamaAktualizacja } from "../pwa";
@@ -294,7 +295,7 @@ function Nawigacja() {
     >
       <div className={`${PASMO} flex h-16 items-center gap-4 xl:gap-6`}>
         <a href="#top" className="flex items-center" aria-label="Danaco Nexus — początek strony">
-          <Logotype height={24} />
+          <LogotypStrony height={24} />
         </a>
         <nav className="hidden items-center gap-4 text-sm text-muted lg:flex xl:gap-6" aria-label="Sekcje strony">
           {SEKCJE_NAWIGACJI.map(({ id, etykieta }) => (
@@ -447,7 +448,7 @@ export function Stopka() {
     <footer className="safe-bottom border-t border-line pt-16 pb-10 md:pt-20">
       <div className={`${PASMO} grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 lg:grid-cols-[1.7fr_repeat(4,1fr)] lg:gap-x-8`}>
         <div className="col-span-2 md:col-span-4 lg:col-span-1">
-          <Logotype height={26} />
+          <LogotypStrony height={26} />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
             Danaco Nexus to osobisty asystent AI w chmurze — do pism, skanów, zdjęć, nagrań i poczty.
             Mówisz, co ma powstać, a odbierasz gotowy plik. Rozmowy i pliki zostają w Twojej przestrzeni.
