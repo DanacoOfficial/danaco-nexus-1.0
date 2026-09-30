@@ -1,0 +1,284 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Nexus Mail admin-api",
+    "version": "0.1.0",
+    "description": "API of the administration portal (ADR-0025). Every call needs a Nexus Accounts access token for the resource urn:nexus:admin (scope portal); the role is checked against the organization of the target. Errors are RFC 9457 problems."
+  },
+  "servers": [{ "url": "http://127.0.0.1:13004" }],
+  "security": [{ "bearer": [] }],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "security": [],
+        "responses": { "200": { "description": "The service is up" } }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "me",
+        "summary": "Roles of the caller",
+        "responses": {
+          "200": {
+            "description": "Subject and portal roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["subject", "roles"],
+                  "properties": {
+                    "subject": { "type": "string" },
+                    "roles": { "type": "array", "items": { "$ref": "#/components/schemas/RoleAssignment" } }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/admins": {
+      "parameters": [{ "$ref": "#/components/parameters/Organization" }],
+      "get": {
+        "operationId": "listAdmins",
+        "summary": "Administrators of an organization",
+        "responses": {
+          "200": {
+            "description": "Role assignments",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/RoleAssignment" } }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/admins/{subject}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Organization" },
+        { "name": "subject", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "put": {
+        "operationId": "grantRole",
+        "summary": "Grant or replace a role (never above the caller's own)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["role"],
+                "properties": { "role": { "$ref": "#/components/schemas/Role" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": { "description": "Granted" },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" }
+        }
+      },
+      "delete": {
+        "operationId": "revokeRole",
+        "summary": "Revoke the role",
+        "responses": {
+          "204": { "description": "Revoked" },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/audit": {
+      "parameters": [{ "$ref": "#/components/parameters/Organization" }],
+      "get": {
+        "operationId": "auditLog",
+        "summary": "Audit log of the organization, newest first",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit records",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/AuditRecord" } }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/domains": {
+      "parameters": [{ "$ref": "#/components/parameters/Organization" }],
+      "get": {
+        "operationId": "listDomains",
+        "responses": {
+          "200": {
+            "description": "Domains of the organization",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Domain" } }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "502": { "$ref": "#/components/responses/Problem" }
+        }
+      },
+      "post": {
+        "operationId": "addDomain",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": { "name": { "type": "string", "minLength": 3, "maxLength": 253 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The domain, unverified until its DNS records are in place",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Domain" } } }
+          },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "409": { "$ref": "#/components/responses/Problem" },
+          "422": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/users": {
+      "parameters": [{ "$ref": "#/components/parameters/Organization" }],
+      "get": {
+        "operationId": "listUsers",
+        "parameters": [{ "name": "query", "in": "query", "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "description": "Users of the organization",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/UserProfile" } }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/users/{id}/disable": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "post": {
+        "operationId": "disableUser",
+        "summary": "Disable a user of an organization the caller administers",
+        "responses": {
+          "204": { "description": "Disabled" },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "404": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } },
+    "parameters": {
+      "Organization": {
+        "name": "org",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "format": "uuid" }
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "RFC 9457 problem",
+        "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+      }
+    },
+    "schemas": {
+      "Role": { "type": "string", "enum": ["owner", "admin", "helpdesk", "auditor"] },
+      "RoleAssignment": {
+        "type": "object",
+        "required": ["subject", "organizationId", "role"],
+        "properties": {
+          "subject": { "type": "string" },
+          "organizationId": { "type": ["string", "null"], "description": "null is the platform" },
+          "role": { "$ref": "#/components/schemas/Role" }
+        }
+      },
+      "AuditRecord": {
+        "type": "object",
+        "required": ["id", "at", "actor", "role", "operation", "organizationId", "target", "outcome"],
+        "properties": {
+          "id": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" },
+          "actor": { "type": "string" },
+          "role": { "oneOf": [{ "$ref": "#/components/schemas/Role" }, { "type": "null" }] },
+          "operation": { "type": "string" },
+          "organizationId": { "type": ["string", "null"] },
+          "target": { "type": ["string", "null"] },
+          "outcome": { "type": "string", "enum": ["allowed", "denied", "failed"] },
+          "reason": { "type": "string" }
+        }
+      },
+      "Domain": {
+        "type": "object",
+        "required": ["name", "kind", "organizationId", "verified"],
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "type": "string" },
+          "organizationId": { "type": ["string", "null"] },
+          "verified": { "type": "boolean" }
+        }
+      },
+      "UserProfile": {
+        "type": "object",
+        "required": ["id", "email", "displayName", "roles", "organizationId", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string" },
+          "displayName": { "type": "string" },
+          "roles": { "type": "array", "items": { "type": "string" } },
+          "organizationId": { "type": ["string", "null"] },
+          "status": { "type": "string" }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "required": ["type", "title", "status"],
+        "properties": {
+          "type": { "type": "string", "format": "uri" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "instance": { "type": "string" }
+        }
+      }
+    }
+  }
+}
