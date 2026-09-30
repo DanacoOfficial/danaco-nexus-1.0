@@ -56,11 +56,21 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
         usedBytes: 1024 ** 3,
         quotaBytes: 15 * 1024 ** 3,
         suspended: false,
+        legalHold: false,
         aliases: ['info@a.example'],
       },
-      { id: 'm2', address: 'b@a.example', usedBytes: 0, quotaBytes: 1024 ** 3, suspended: true, aliases: [] },
+      {
+        id: 'm2',
+        address: 'b@a.example',
+        usedBytes: 0,
+        quotaBytes: 1024 ** 3,
+        suspended: true,
+        legalHold: true,
+        aliases: [],
+      },
     ]),
     setAliases: vi.fn().mockResolvedValue({}),
+    setLegalHold: vi.fn().mockResolvedValue({}),
     setQuota: vi.fn().mockResolvedValue({}),
     setSuspended: vi.fn().mockResolvedValue({}),
     trace: vi.fn().mockResolvedValue([
@@ -186,6 +196,12 @@ describe('AdminApp', () => {
     await waitFor(() => {
       expect(api.setAliases).toHaveBeenLastCalledWith('m1', ['info@a.example', 'biuro@a.example']);
     });
+    fireEvent.click(screen.getByText(t.legalHold));
+    fireEvent.click(screen.getByText(t.releaseHold));
+    await waitFor(() => {
+      expect(api.setLegalHold).toHaveBeenCalledWith('m1', true);
+      expect(api.setLegalHold).toHaveBeenCalledWith('m2', false);
+    });
     fireEvent.click(screen.getByText(t.suspendSending));
     fireEvent.click(screen.getByText(t.resumeSending));
     await waitFor(() => {
@@ -302,6 +318,7 @@ describe('AdminClient', () => {
     await api.setQuota('m 1', 5);
     await api.setSuspended('m1', true);
     await api.setAliases('m1', []);
+    await api.setLegalHold('m1', true);
     await api.trace(ORG, ' ewa@a.example ');
     await api.trace(ORG, '<m1@x>');
     const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
@@ -323,6 +340,7 @@ describe('AdminClient', () => {
       'PUT /api/admin/mailboxes/m%201/quota',
       'PUT /api/admin/mailboxes/m1/suspended',
       'PUT /api/admin/mailboxes/m1/aliases',
+      'PUT /api/admin/mailboxes/m1/legal-hold',
       `GET /api/admin/organizations/${ORG}/trace?address=ewa%40a.example`,
       `GET /api/admin/organizations/${ORG}/trace?messageId=%3Cm1%40x%3E`,
     ]);
