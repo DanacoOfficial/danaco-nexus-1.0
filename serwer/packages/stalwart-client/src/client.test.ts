@@ -779,7 +779,8 @@ describe('quarantine', () => {
                 from: message.from ?? null,
                 subject: message.subject ?? null,
                 receivedAt: message.receivedAt,
-                'header:X-Spam-Status:asText': message.spam ?? null,
+                'header:X-Spam-Score:asText': message.spam ?? null,
+                'header:X-Spam-Status:asText': message.spam === undefined ? null : 'Yes',
               };
             });
           return [method, { list }, tag];
@@ -871,9 +872,10 @@ describe('quarantine', () => {
     });
   });
 
-  it('reads the spam score from the status header', () => {
-    expect(spamScore('No, score=-1.5')).toBe(-1.5);
-    expect(spamScore('Yes')).toBeNull();
-    expect(spamScore(null)).toBeNull();
+  it('reads the spam score from the score header, then from the status header', () => {
+    expect(spamScore('ham, score=-2.30', 'No')).toBe(-2.3);
+    expect(spamScore(null, 'No, score=-1.5')).toBe(-1.5);
+    expect(spamScore('spam', 'Yes')).toBeNull();
+    expect(spamScore(null, null)).toBeNull();
   });
 });
