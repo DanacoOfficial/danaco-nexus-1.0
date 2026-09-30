@@ -88,6 +88,13 @@ up() {
     "token_endpoint_auth_method": "none"
   },
   {
+    "client_id": "nexus-mobile",
+    "client_name": "Nexus Mail (Android, iOS)",
+    "redirect_uris": ["pl.danaco-core.nexus-mail:/callback"],
+    "grant_types": ["authorization_code", "refresh_token"],
+    "token_endpoint_auth_method": "none"
+  },
+  {
     "client_id": "nexus-account-center-service",
     "client_name": "Konto Nexus (usługa)",
     "grant_types": ["client_credentials"],
