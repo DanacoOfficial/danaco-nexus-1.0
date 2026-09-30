@@ -56,9 +56,11 @@ function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.f
         usedBytes: 1024 ** 3,
         quotaBytes: 15 * 1024 ** 3,
         suspended: false,
+        aliases: ['info@a.example'],
       },
-      { id: 'm2', address: 'b@a.example', usedBytes: 0, quotaBytes: 1024 ** 3, suspended: true },
+      { id: 'm2', address: 'b@a.example', usedBytes: 0, quotaBytes: 1024 ** 3, suspended: true, aliases: [] },
     ]),
+    setAliases: vi.fn().mockResolvedValue({}),
     setQuota: vi.fn().mockResolvedValue({}),
     setSuspended: vi.fn().mockResolvedValue({}),
     trace: vi.fn().mockResolvedValue([
@@ -173,6 +175,16 @@ describe('AdminApp', () => {
     fireEvent.submit(field.closest('form')!);
     await waitFor(() => {
       expect(api.setQuota).toHaveBeenCalledWith('m1', 20 * 1024 ** 3);
+    });
+    const aliasField = screen.getByLabelText(`${t.aliases} a@a.example`);
+    fireEvent.submit(aliasField.closest('form')!);
+    await waitFor(() => {
+      expect(api.setAliases).toHaveBeenCalledWith('m1', ['info@a.example']);
+    });
+    fireEvent.change(aliasField, { target: { value: 'info@a.example, biuro@a.example' } });
+    fireEvent.submit(aliasField.closest('form')!);
+    await waitFor(() => {
+      expect(api.setAliases).toHaveBeenLastCalledWith('m1', ['info@a.example', 'biuro@a.example']);
     });
     fireEvent.click(screen.getByText(t.suspendSending));
     fireEvent.click(screen.getByText(t.resumeSending));
@@ -289,6 +301,7 @@ describe('AdminClient', () => {
     await api.mailboxes('u1');
     await api.setQuota('m 1', 5);
     await api.setSuspended('m1', true);
+    await api.setAliases('m1', []);
     await api.trace(ORG, ' ewa@a.example ');
     await api.trace(ORG, '<m1@x>');
     const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
@@ -309,6 +322,7 @@ describe('AdminClient', () => {
       'GET /api/admin/users/u1/mailboxes',
       'PUT /api/admin/mailboxes/m%201/quota',
       'PUT /api/admin/mailboxes/m1/suspended',
+      'PUT /api/admin/mailboxes/m1/aliases',
       `GET /api/admin/organizations/${ORG}/trace?address=ewa%40a.example`,
       `GET /api/admin/organizations/${ORG}/trace?messageId=%3Cm1%40x%3E`,
     ]);

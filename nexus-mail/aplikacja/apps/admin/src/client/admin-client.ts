@@ -43,6 +43,7 @@ export interface Mailbox {
   usedBytes: number;
   quotaBytes: number;
   suspended: boolean;
+  aliases: string[];
 }
 
 export interface TraceEvent {
@@ -92,6 +93,7 @@ export interface AdminApi {
   mailboxes: (userId: string) => Promise<Mailbox[]>;
   setQuota: (mailboxId: string, quotaBytes: number) => Promise<Mailbox>;
   setSuspended: (mailboxId: string, enabled: boolean) => Promise<Mailbox>;
+  setAliases: (mailboxId: string, aliases: string[]) => Promise<Mailbox>;
 }
 
 /** Calls of the portal BFF (`/api/admin/...`); state-changing calls carry the CSRF marker. */
@@ -175,6 +177,10 @@ export class AdminClient implements AdminApi {
 
   setQuota(mailboxId: string, quotaBytes: number): Promise<Mailbox> {
     return this.call(`mailboxes/${encodeURIComponent(mailboxId)}/quota`, 'PUT', { quotaBytes });
+  }
+
+  setAliases(mailboxId: string, aliases: string[]): Promise<Mailbox> {
+    return this.call(`mailboxes/${encodeURIComponent(mailboxId)}/aliases`, 'PUT', { aliases });
   }
 
   setSuspended(mailboxId: string, enabled: boolean): Promise<Mailbox> {

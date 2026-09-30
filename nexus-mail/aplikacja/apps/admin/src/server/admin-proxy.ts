@@ -20,7 +20,7 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
     method: 'DELETE',
     pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists\/[A-Za-z0-9_-]{1,64}$/,
   },
-  { method: 'PUT', pattern: /^mailboxes\/[A-Za-z0-9_-]{1,64}\/(quota|suspended)$/ },
+  { method: 'PUT', pattern: /^mailboxes\/[A-Za-z0-9_-]{1,64}\/(quota|suspended|aliases)$/ },
 ];
 
 export interface AdminProxyContext {
