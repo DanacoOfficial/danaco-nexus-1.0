@@ -11,7 +11,11 @@ docker compose -f compose/compose.yaml ps
 ```
 Portale (Account `/`, Cloud `/cloud/`, asystent `/assistant/`) i ich API są pod jednym originem
 `http://localhost:8443` (usługa `portal`, `compose/portal-gateway.conf`); przedtem `pnpm build` w
-`nexus-account`, `nexus-cloud`, `nexus-copilot`. Test całego stosu: `pnpm -C e2e install && pnpm -C e2e test`.
+`nexus-account`, `nexus-cloud`, `nexus-copilot`. Test całego stosu: `pnpm -C e2e install && pnpm -C e2e test`
+(`stack.spec.ts` — portale; `browser.spec.ts` — przeglądarka Nexus One z `NEXUS_BROWSER`, domyślnie
+`chromium/src/out/linux-x64-testing/chrome`, skierowana na stos przełącznikami ADR-0034).
+Account jest publikowany pod `http://localhost:47300` (wystawca tokenów i adres powrotu logowania
+przeglądarki); portal pod `http://localhost:8443` przyjmuje też `/oauth2/authorize`.
 
 Migracje (`account-migrate`, `cloud-migrate`, `assistant-migrate`) kończą się przed startem API.
 Kontrola zdrowia: `GET /health/live` i `/health/ready` na każdym API, `GET /healthz` na serwerze
