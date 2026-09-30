@@ -1,8 +1,7 @@
 // Komunikaty błędów dla klienta: po polsku, bez treści wyjątków i bez nazw narzędzi.
 //
-// Wcześniej czat i moduły pokazywały to, co przyszło z fetch albo z serwera: „Failed to fetch”,
-// „Błąd serwera (500)”, a czasem wprost treść wyjątku. Klient nie wiedział, co się stało ani co
-// zrobić. Ten plik jest jedynym miejscem, w którym powstają teksty o braku sieci i awarii
+// Surowa treść z fetch albo z serwera („Failed to fetch”, „Błąd serwera (500)”, treść wyjątku)
+// nie mówi klientowi, co się stało ani co zrobić. Ten plik jest jedynym miejscem, w którym powstają teksty o braku sieci i awarii
 // serwera; trzy klienty HTTP aplikacji (api.ts, _biuro/http.ts, _tworczy/http.ts) biorą je stąd.
 
 export const BRAK_POLACZENIA = "Brak połączenia z serwerem. Sprawdź internet – spróbujemy ponownie.";
