@@ -13,7 +13,6 @@ const THUMBNAIL = /^(image\/(jpeg|png|webp|gif|tiff|bmp)|application\/pdf)/;
 /** Od tej szerokości okna plik otwiera się w panelu obok rozmowy (poniżej – okno nakładkowe). */
 export const SZEROKOSC_PANELU_PLIKU = 1024;
 
-/** Podgląd mają typy rozpoznane przez wspólny podgląd plików; SVG tylko do pobrania (aktywna treść). */
 /** Adres modułu Pliki z zaznaczonym plikiem (parametr `plik` = identyfikator pliku konta). */
 export function adresWPlikach(file: FileInfo): string {
   return `/m/pliki?plik=${encodeURIComponent(file.id)}`;
@@ -27,6 +26,7 @@ function przejdzWAplikacji(zdarzenie: MouseEvent<HTMLAnchorElement>, adres: stri
   window.dispatchEvent(new PopStateEvent("popstate"));
 }
 
+/** Podgląd mają typy rozpoznane przez wspólny podgląd plików; SVG tylko do pobrania (aktywna treść). */
 export function canPreview(file: FileInfo): boolean {
   if (file.mime === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg")) return false;
   return rozpoznajTyp(file.name, file.mime).rodzaj !== "inny";
