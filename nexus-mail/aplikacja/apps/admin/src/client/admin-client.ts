@@ -1,0 +1,111 @@
+export type Role = 'owner' | 'admin' | 'helpdesk' | 'auditor';
+
+export interface RoleAssignment {
+  subject: string;
+  organizationId: string | null;
+  role: Role;
+}
+
+export interface Domain {
+  name: string;
+  organizationId: string | null;
+  verified: boolean;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  displayName: string;
+  organizationId: string | null;
+  status: string;
+}
+
+export interface AuditRecord {
+  id: string;
+  at: string;
+  actor: string;
+  role: Role | null;
+  operation: string;
+  target: string | null;
+  outcome: 'allowed' | 'denied' | 'failed';
+  reason?: string;
+}
+
+/** A refused or failed portal call; `forbidden` is the admin API's decision for the caller's role. */
+export class AdminError extends Error {
+  constructor(readonly status: number) {
+    super(`admin API answered HTTP ${status}`);
+    this.name = 'AdminError';
+  }
+
+  get forbidden(): boolean {
+    return this.status === 403;
+  }
+}
+
+/** What the portal interface needs from the admin API. */
+export interface AdminApi {
+  me: () => Promise<RoleAssignment[]>;
+  domains: (organization: string) => Promise<Domain[]>;
+  addDomain: (organization: string, name: string) => Promise<Domain>;
+  users: (organization: string, query: string) => Promise<UserProfile[]>;
+  disable: (userId: string) => Promise<void>;
+  admins: (organization: string) => Promise<RoleAssignment[]>;
+  grant: (organization: string, subject: string, role: Role) => Promise<void>;
+  revoke: (organization: string, subject: string) => Promise<void>;
+  audit: (organization: string) => Promise<AuditRecord[]>;
+}
+
+/** Calls of the portal BFF (`/api/admin/...`); state-changing calls carry the CSRF marker. */
+export class AdminClient implements AdminApi {
+  constructor(private readonly fetchImpl: typeof fetch = (input, init) => fetch(input, init)) {}
+
+  private async call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+    const response = await this.fetchImpl(`/api/admin/${path}`, {
+      method,
+      headers: {
+        'x-requested-with': 'nexus',
+        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+      },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+    if (!response.ok) throw new AdminError(response.status);
+    return (response.status === 204 ? undefined : await response.json()) as T;
+  }
+
+  async me(): Promise<RoleAssignment[]> {
+    return (await this.call<{ roles: RoleAssignment[] }>('me')).roles;
+  }
+
+  domains(organization: string): Promise<Domain[]> {
+    return this.call(`organizations/${organization}/domains`);
+  }
+
+  addDomain(organization: string, name: string): Promise<Domain> {
+    return this.call(`organizations/${organization}/domains`, 'POST', { name });
+  }
+
+  users(organization: string, query: string): Promise<UserProfile[]> {
+    return this.call(`organizations/${organization}/users?query=${encodeURIComponent(query)}`);
+  }
+
+  disable(userId: string): Promise<void> {
+    return this.call(`users/${userId}/disable`, 'POST');
+  }
+
+  admins(organization: string): Promise<RoleAssignment[]> {
+    return this.call(`organizations/${organization}/admins`);
+  }
+
+  grant(organization: string, subject: string, role: Role): Promise<void> {
+    return this.call(`organizations/${organization}/admins/${encodeURIComponent(subject)}`, 'PUT', { role });
+  }
+
+  revoke(organization: string, subject: string): Promise<void> {
+    return this.call(`organizations/${organization}/admins/${encodeURIComponent(subject)}`, 'DELETE');
+  }
+
+  audit(organization: string): Promise<AuditRecord[]> {
+    return this.call(`organizations/${organization}/audit?limit=100`);
+  }
+}

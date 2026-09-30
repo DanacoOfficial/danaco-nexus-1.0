@@ -1,0 +1,200 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { type AdminApi, AdminClient, AdminError } from '../client/admin-client';
+import { messages } from '../i18n/messages';
+import { AdminApp } from './admin-app';
+
+const t = messages('pl');
+const ORG = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
+
+function client(overrides: Partial<Record<keyof AdminApi, ReturnType<typeof vi.fn>>> = {}) {
+  return {
+    me: vi.fn().mockResolvedValue([{ subject: 'me', organizationId: ORG, role: 'owner' }]),
+    domains: vi.fn().mockResolvedValue([
+      { name: 'a.example', organizationId: ORG, verified: true },
+      { name: 'b.example', organizationId: ORG, verified: false },
+    ]),
+    addDomain: vi.fn().mockResolvedValue({ name: 'c.example', organizationId: ORG, verified: false }),
+    users: vi.fn().mockResolvedValue([
+      { id: 'u1', email: 'a@example.com', displayName: 'Anna', organizationId: ORG, status: 'active' },
+      { id: 'u2', email: 'b@example.com', displayName: 'Ben', organizationId: ORG, status: 'disabled' },
+    ]),
+    disable: vi.fn().mockResolvedValue(undefined),
+    admins: vi.fn().mockResolvedValue([{ subject: 'helper', organizationId: ORG, role: 'helpdesk' }]),
+    grant: vi.fn().mockResolvedValue(undefined),
+    revoke: vi.fn().mockResolvedValue(undefined),
+    audit: vi.fn().mockResolvedValue([
+      {
+        id: '2',
+        at: '2026-09-30T09:00:00.000Z',
+        actor: 'helper',
+        role: 'helpdesk',
+        operation: 'domains.write',
+        target: 'x.example',
+        outcome: 'denied',
+        reason: 'operation',
+      },
+      {
+        id: '1',
+        at: '2026-09-30T08:00:00.000Z',
+        actor: 'me',
+        role: 'owner',
+        operation: 'domains.read',
+        target: null,
+        outcome: 'allowed',
+      },
+    ]),
+    ...overrides,
+  } as Record<keyof AdminApi, ReturnType<typeof vi.fn>> & AdminApi;
+}
+
+afterEach(cleanup);
+
+describe('AdminApp', () => {
+  it('explains the lack of a role and a failed role lookup', async () => {
+    render(
+      <AdminApp email="x@example.com" locale="pl" client={client({ me: vi.fn().mockResolvedValue([]) })} />,
+    );
+    expect(screen.getByText(t.loading)).toBeTruthy();
+    expect((await screen.findByRole('alert')).textContent).toBe(t.noAccess);
+    cleanup();
+    render(
+      <AdminApp
+        email="x@example.com"
+        locale="pl"
+        client={client({ me: vi.fn().mockRejectedValue(new Error('down')) })}
+      />,
+    );
+    expect((await screen.findByRole('alert')).textContent).toBe(t.noAccess);
+  });
+
+  it('lists and adds domains of the organization', async () => {
+    const api = client();
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    expect(await screen.findByText(`a.example — ${t.verified}`)).toBeTruthy();
+    expect(screen.getByText(`b.example — ${t.unverified}`)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(t.domainName), { target: { value: ' c.example ' } });
+    fireEvent.click(screen.getByText(t.addDomain));
+    await waitFor(() => {
+      expect(api.addDomain).toHaveBeenCalledWith(ORG, 'c.example');
+    });
+    await waitFor(() => {
+      expect(api.domains).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('searches and locks users', async () => {
+    const api = client();
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.users }));
+    fireEvent.change(screen.getByLabelText(t.searchUsers), { target: { value: 'a' } });
+    fireEvent.click(screen.getByText(t.search));
+    fireEvent.click(await screen.findByRole('button', { name: `${t.disable} a@example.com` }));
+    await waitFor(() => {
+      expect(api.disable).toHaveBeenCalledWith('u1');
+    });
+    expect(screen.getByText(t.disabled)).toBeTruthy();
+  });
+
+  it('grants and revokes roles', async () => {
+    const api = client();
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.admins }));
+    expect(await screen.findByText(`helper — ${t.roleHelpdesk}`)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(t.subject), { target: { value: ' carol ' } });
+    fireEvent.change(screen.getByLabelText(t.role), { target: { value: 'admin' } });
+    fireEvent.click(screen.getByText(t.grant));
+    await waitFor(() => {
+      expect(api.grant).toHaveBeenCalledWith(ORG, 'carol', 'admin');
+    });
+    expect(await screen.findByText(t.saved)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: `${t.revoke} helper` }));
+    await waitFor(() => {
+      expect(api.revoke).toHaveBeenCalledWith(ORG, 'helper');
+    });
+  });
+
+  it('shows the audit with refusals and their reasons', async () => {
+    render(<AdminApp email="x@example.com" locale="pl" client={client()} />);
+    fireEvent.click(await screen.findByRole('tab', { name: t.audit }));
+    expect(await screen.findByText(`${t.denied} — operation`)).toBeTruthy();
+    expect(screen.getByText('domains.write (x.example)')).toBeTruthy();
+    expect(screen.getByText('2026-09-30 09:00:00')).toBeTruthy();
+  });
+
+  it('explains refused and failed operations', async () => {
+    const api = client({
+      addDomain: vi.fn().mockRejectedValue(new AdminError(403)),
+      audit: vi.fn().mockRejectedValue(new AdminError(502)),
+    });
+    render(<AdminApp email="x@example.com" locale="pl" client={api} />);
+    fireEvent.change(await screen.findByLabelText(t.domainName), { target: { value: 'x.example' } });
+    fireEvent.click(screen.getByText(t.addDomain));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.forbidden);
+    fireEvent.click(screen.getByRole('tab', { name: t.audit }));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.error);
+  });
+
+  it('lets a platform operator choose the organization', async () => {
+    const api = client({
+      me: vi.fn().mockResolvedValue([{ subject: 'op', organizationId: null, role: 'auditor' }]),
+    });
+    render(<AdminApp email="op@example.com" locale="en" client={api} />);
+    const field = await screen.findByLabelText(messages('en').organization);
+    expect(screen.queryByRole('tabpanel')).toBeNull();
+    fireEvent.change(field, { target: { value: ORG } });
+    await waitFor(() => {
+      expect(api.domains).toHaveBeenCalledWith(ORG);
+    });
+    fireEvent.change(field, { target: { value: ' ' } });
+    expect(screen.queryByRole('tabpanel')).toBeNull();
+  });
+});
+
+describe('AdminClient', () => {
+  it('calls the portal BFF with the CSRF marker and reports failures', async () => {
+    const fetchImpl = vi.fn((url: string, init: RequestInit) => {
+      if (url.endsWith('/disable')) return Promise.resolve(new Response(null, { status: 204 }));
+      if (url.includes('forbidden')) return Promise.resolve(new Response(null, { status: 403 }));
+      return Promise.resolve(Response.json(init.method === 'GET' ? { roles: [], url } : { ok: true }));
+    });
+    const api = new AdminClient(fetchImpl as unknown as typeof fetch);
+    expect(await api.me()).toEqual([]);
+    await api.domains(ORG);
+    await api.addDomain(ORG, 'a.example');
+    await api.users(ORG, 'a b');
+    await api.disable('u1');
+    await api.admins(ORG);
+    await api.grant(ORG, 'x/y', 'auditor');
+    await api.revoke(ORG, 'x');
+    await api.audit(ORG);
+    const calls = fetchImpl.mock.calls.map(([url, init]) => `${init.method} ${url}`);
+    expect(calls).toEqual([
+      'GET /api/admin/me',
+      `GET /api/admin/organizations/${ORG}/domains`,
+      `POST /api/admin/organizations/${ORG}/domains`,
+      `GET /api/admin/organizations/${ORG}/users?query=a%20b`,
+      'POST /api/admin/users/u1/disable',
+      `GET /api/admin/organizations/${ORG}/admins`,
+      `PUT /api/admin/organizations/${ORG}/admins/x%2Fy`,
+      `DELETE /api/admin/organizations/${ORG}/admins/x`,
+      `GET /api/admin/organizations/${ORG}/audit?limit=100`,
+    ]);
+    expect(new Headers(fetchImpl.mock.calls[2]?.[1].headers).get('x-requested-with')).toBe('nexus');
+    const error: unknown = await api.domains('forbidden').catch((failure: unknown) => failure);
+    expect(error).toBeInstanceOf(AdminError);
+    expect((error as AdminError).forbidden).toBe(true);
+    expect(new AdminError(500).forbidden).toBe(false);
+  });
+
+  it('uses the platform fetch by default', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue(Response.json({ roles: [] }));
+    try {
+      expect(await new AdminClient().me()).toEqual([]);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});
