@@ -25,7 +25,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 FROM stalwartlabs/stalwart:v0.16.24
 USER root
 RUN apt-get update && apt-get install -y --only-upgrade --no-install-recommends libssl3t64 openssl openssl-provider-legacy \
-  && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/* \
+  && mkdir -p /credentials && chown stalwart /credentials
 COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
 COPY --from=cli /usr/local/bin/stalwart-cli /usr/local/bin/stalwart-cli
 COPY --from=build /out/plan /opt/stalwart-plan
