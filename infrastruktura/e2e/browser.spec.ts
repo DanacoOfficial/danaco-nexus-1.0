@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { registerAccount, signInOnPortal } from './helpers';
+import { SidePanel } from './side-panel';
 
 // F14 in the Nexus One browser against the compose stack: the browser signs in with a Nexus
 // account (OAuth 2.1 + PKCE through the portal, ADR-0019/0023) and its panels use the
@@ -23,7 +24,8 @@ test.beforeEach(async () => {
   profile = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'nexus-e2e-'));
   nexus = await chromium.launchPersistentContext(profile, {
     executablePath: BROWSER,
-    headless: true,
+    // Side panels exist only in a windowed browser (run under xvfb-run, see package.json).
+    headless: !process.env.DISPLAY,
     locale: 'en-US',
     // Playwright turns Sync off by default; the scenario needs it.
     ignoreDefaultArgs: ['--disable-sync'],
@@ -92,18 +94,45 @@ test('Sync of a signed-in browser reaches Nexus Sync', async ({ page }) => {
   }).toPass({ timeout: 90_000 });
 });
 
-test('Cloud panel of a signed-in browser', async ({ page }) => {
-  // A top-chrome WebUI opened in a regular tab is killed by the browser ("bad Mojo message:
-  // Incorrect scheme"); the panel has to be driven inside the side panel, whose WebContents is
-  // not a tab. Until the harness attaches to it, NEXUS_BROWSER_PANELS=1 runs this anyway.
-  test.fixme(!process.env.NEXUS_BROWSER_PANELS, 'panel must be driven in the side panel');
+
+test('assistant side panel answers with the local model', async ({ page }) => {
+  test.skip(!process.env.DISPLAY, 'side panels need a windowed browser (xvfb-run)');
+  test.setTimeout(300_000);
   await signInBrowser(page);
-  // The Cloud panel gets a token for nexus.cloud and lists the account's (empty) root folder
-  // through the portal gateway.
-  const cloud = await nexus.newPage();
-  await cloud.goto('chrome://nexus-cloud.top-chrome/');
-  await expect(cloud.getByRole('heading', { name: 'Nexus Cloud', level: 1 })).toBeVisible({
-    timeout: 30_000,
-  });
-  await expect(cloud.getByText('No files here yet')).toBeVisible({ timeout: 30_000 });
+  const tab = await nexus.newPage();
+  await tab.goto('chrome://version/');
+  // Ctrl+Shift+. opens the sidebar on the assistant; it gets a token for nexus.assistant and
+  // streams the answer of the model through the portal gateway.
+  const panel = await SidePanel.open(nexus, tab, /^chrome:\/\/nexus-assistant\.top-chrome\//);
+  try {
+    expect(await panel.evaluate<number>('1 + 1')).toBe(2);
+    await panel.evaluate(`(async () => {
+      await customElements.whenDefined('nexus-assistant-app');
+      const app = document.querySelector('nexus-assistant-app');
+      for (let i = 0; !app?.config; i++) {
+        if (i > 100) throw new Error('assistant panel has no service configuration');
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      app.draft = 'Reply with one word: hello';
+      await app.updateComplete;
+      void app.send(new Event('submit', { cancelable: true })).catch(() => {});
+    })()`);
+    await expect(async () => {
+      const answer = await panel.evaluate<{ busy: string | null; text: string; error: string }>(
+        `(() => {
+          const last = [...document.querySelectorAll('.turn--assistant')].at(-1);
+          return {
+            busy: last?.getAttribute('aria-busy') ?? null,
+            text: last?.querySelector('.turn__text')?.textContent?.trim() ?? '',
+            error: document.querySelector('nx-alert[tone=danger]')?.textContent ?? '',
+          };
+        })()`,
+      );
+      expect(answer.error).toBe('');
+      expect(answer.busy).toBe('false');
+      expect(answer.text).not.toBe('');
+    }).toPass({ timeout: 150_000 });
+  } finally {
+    await panel.close();
+  }
 });
