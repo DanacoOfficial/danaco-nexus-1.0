@@ -51,7 +51,9 @@ Zadania okresowe (harmonogram w `nexus-mail-infra`): `POST /v1/domains/{name}/dk
 (codziennie dla każdej domeny), `POST /v1/mailboxes/maintenance/end-probations` (co godzinę),
 `POST /v1/organizations/maintenance/apply-retention` (codziennie; usuwa wiadomości starsze niż
 retencja organizacji ustawiona przez `PUT /v1/organizations/{id}/retention`, z pominięciem skrzynek
-objętych legal hold; paczka `RETENTION_BATCH_SIZE`, domyślnie 500).
+objętych legal hold; paczka `RETENTION_BATCH_SIZE`, domyślnie 500). Retencja woła `Email/query`
+i `Email/set` na kontach użytkowników kluczem API administratora (uprawnienia `Inherit`, jak klucz
+ze `stalwart-init`); test `tests/integration/retention.test.ts` sprawdza to na żywym Stalwarcie.
 
 ## Polecenia
 
