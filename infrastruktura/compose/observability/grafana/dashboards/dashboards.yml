@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: nexus-mail
+    folder: Nexus Mail
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards
