@@ -24,6 +24,7 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/password_manager/core/common/password_manager_pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "components/sync/base/sync_util.h"
 #include "components/version_info/channel.h"
@@ -36,6 +37,7 @@
 #include "extensions/test/extension_test_message_listener.h"
 #include "extensions/test/test_extension_dir.h"
 #include "google_apis/gaia/gaia_urls.h"
+#include "google_apis/google_api_keys.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "nexus/browser/collections/collections_store.h"
@@ -275,6 +277,18 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, AppMenuOpensNexusSettings) {
   EXPECT_EQ(tabs, browser()->tab_strip_model()->count());
 }
 
+// The password leak check sends credential hashes to a Google service
+// (ADR-0010); it is off until the user enables it.
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, PasswordLeakCheckIsOffByDefault) {
+  PrefService* prefs = browser()->GetProfile()->GetPrefs();
+  EXPECT_FALSE(prefs->GetBoolean(
+      password_manager::prefs::kPasswordLeakDetectionEnabled));
+  EXPECT_TRUE(prefs
+                  ->FindPreference(
+                      password_manager::prefs::kPasswordLeakDetectionEnabled)
+                  ->IsDefaultValue());
+}
+
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, IdentityAndSyncUseNexusServices) {
   const std::string account = BUILDFLAG(NEXUS_ACCOUNT_ORIGIN);
   EXPECT_EQ(GaiaUrls::GetInstance()->oauth2_token_url().spec(),
@@ -285,6 +299,10 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, IdentityAndSyncUseNexusServices) {
                                       version_info::Channel::STABLE)
                 .spec(),
             BUILDFLAG(NEXUS_SYNC_URL));
+  // Browser sign-in (DICE) is allowed only with every OAuth client set.
+  EXPECT_TRUE(google_apis::HasOAuthClientConfigured());
+  EXPECT_EQ(google_apis::GetOAuth2ClientID(google_apis::CLIENT_MAIN),
+            BUILDFLAG(NEXUS_BROWSER_CLIENT_ID));
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OpensEverySidebarModule) {

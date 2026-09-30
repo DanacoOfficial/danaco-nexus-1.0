@@ -9,4 +9,4 @@
 070-sync-prefs.patch chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
 080-updater.patch chrome/updater/branding.gni components/update_client/request_sender.cc components/update_client/request_sender.h components/update_client/BUILD.gn components/update_client/DEPS
 090-profiles.patch chrome/browser/chrome_content_browser_client.cc components/policy/core/common/policy_paths.cc chrome/common/chrome_paths.cc
-060-privacy-defaults.patch components/gcm_driver/ components/safe_browsing/core/common/safe_browsing_prefs.cc chrome/browser/ui/browser_ui_prefs.cc components/search_engines/
+060-privacy-defaults.patch components/gcm_driver/ components/safe_browsing/core/common/safe_browsing_prefs.cc chrome/browser/ui/browser_ui_prefs.cc components/search_engines/ components/password_manager/core/browser/password_manager.cc
