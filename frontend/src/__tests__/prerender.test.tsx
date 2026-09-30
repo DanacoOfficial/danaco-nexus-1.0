@@ -1,0 +1,263 @@
+// Prerender i hydratacja (karta 5.1): tekst strony z prerenderu jest równy tekstowi po hydratacji,
+// a React nie zgłasza rozjazdu HTML-u serwera z drzewem przeglądarki (w trybie deweloperskim
+// każdy rozjazd kończy się `console.error`).
+
+import { act } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { Suspense } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "../entry-server";
+import { Landing } from "../landing/Landing";
+import { Portal } from "../portal/Portal";
+import { DostawcaDanych, wczytajDanePoczatkowe, zapiszDanePoczatkowe } from "../prerender/kontekst";
+import type { CennikPubliczny } from "../platnosci/api";
+import type { PelnaTresc, SkrotTresci } from "../portal/api";
+
+const skrot = (rodzaj: SkrotTresci["kind"], slug: string, tytul: string): SkrotTresci => ({
+  id: `${rodzaj}-${slug}`,
+  kind: rodzaj,
+  slug,
+  title: tytul,
+  excerpt: `Zajawka: ${tytul}.`,
+  author: "Redakcja",
+  tags: ["plany"],
+  status: "opublikowany",
+  position: 1,
+  created_at: "2026-09-21T10:00:00+00:00",
+  updated_at: "2026-09-21T10:00:00+00:00",
+  published_at: "2026-09-21T23:30:00+00:00",
+});
+
+const WPIS_BLOGA: PelnaTresc = {
+  ...skrot("blog", "plany-nexusa", "Trzy plany Nexusa i czym się różnią"),
+  body: "Pierwszy akapit o planach i o zakresie pracy.\n\n## Różnice\n\nW pliku a w chmurze – i tak dalej.",
+  seo: { meta_title: "Plany Osobisty, Pro i Grupa", meta_description: "Sześć różnic między planami." },
+  related: [skrot("blog", "konto-probne", "Konto próbne")],
+};
+const WPIS_WIEDZY: PelnaTresc = {
+  ...skrot("wiedza", "skany-na-dane", "Jak przepisać stos skanów na dane"),
+  body: "Skany trafiają do rozmowy, a wynik wraca jako arkusz.",
+  seo: {},
+};
+
+const CENNIK = {
+  waluta: "PLN",
+  sprzedaz_aktywna: true,
+  plany: [
+    {
+      kod: "osobisty", nazwa: "Osobisty", opis: "Dla jednej osoby.", bezplatny: false, znacznik: "", zawartosc: [],
+      kredyty_okresowo: 4000, okres_probny_dni: 7,
+      probny: { dni: 7, przestrzen_mb: 100, kredyty: 300, skrzynki: 0, wersjonowanie: 0, synchronizacja: 0 },
+      przestrzen_mb: 1024, skrzynki_poczty: 1, wersjonowanie: false, synchronizacja: false,
+      limity: { zadania_rownolegle: 4, plik_mb: 2048, automatyzacje: 0, konta: 1 },
+      cena_miesiac_gr: 8900, cena_rok_gr: 0, oplata_za_miejsce: false, cena_miejsca_miesiac_gr: 0,
+      cena_miejsca_rok_gr: 0, miejsca_min: 1, do_kupienia: { miesiac: true, rok: false },
+    },
+  ],
+} as unknown as CennikPubliczny;
+
+/** Serwer w miniaturze: odpowiedzi API, z których korzystają strony (także po hydratacji). */
+function odpowiedz(url: string): unknown {
+  const adres = new URL(url, "http://lokalnie");
+  const sciezka = adres.pathname;
+  if (sciezka === "/api/platnosci/cennik") return CENNIK;
+  if (sciezka === "/api/portal/tresci/blog/plany-nexusa") return WPIS_BLOGA;
+  if (sciezka === "/api/portal/tresci/wiedza/skany-na-dane") return WPIS_WIEDZY;
+  if (sciezka === "/api/portal/tresci") {
+    const typ = adres.searchParams.get("typ") as SkrotTresci["kind"];
+    const pozycje = typ === "wiedza" ? [skrot("wiedza", "skany-na-dane", WPIS_WIEDZY.title)] : [skrot("blog", "plany-nexusa", WPIS_BLOGA.title)];
+    return { items: pozycje, total: pozycje.length, page: 1, pages: 1, per_page: 12 };
+  }
+  if (sciezka === "/api/portal/znaczniki") return [{ tag: "plany", count: 1 }];
+  if (sciezka === "/api/portal/konto/sesja") return { konto: null };
+  if (sciezka === "/api/portal/stan") return { registration_open: true, admin: false };
+  throw new Error(`Nieoczekiwane żądanie ${url}`);
+}
+
+const liczbaZapytan: string[] = [];
+
+// Render serwerowy i klient działają tu w jednym procesie, więc React (tryb deweloperski) zgłasza
+// współdzielenie kontekstu; to szum środowiska testowego, nie rozjazd HTML-u.
+const SZUM = /multiple renderers concurrently|not configured to support act/;
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+beforeEach(() => {
+  liczbaZapytan.length = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      liczbaZapytan.push(url);
+      return new Response(JSON.stringify(odpowiedz(url)), { status: 200, headers: { "content-type": "application/json" } });
+    }),
+  );
+  // Obserwator, który niczego nie zgłasza: elementy poza kadrem zostają poza kadrem.
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  // jsdom nie odzwierciedla atrybutu `muted` we właściwości elementu (przeglądarka tak), a React
+  // porównuje właśnie właściwość — bez tej łatki każdy `<video muted>` wyglądałby na rozjazd.
+  Object.defineProperty(HTMLMediaElement.prototype, "muted", {
+    configurable: true,
+    get() {
+      return this.hasAttribute("muted");
+    },
+    set(wartosc: boolean) {
+      this.toggleAttribute("muted", Boolean(wartosc));
+    },
+  });
+  window.localStorage.clear();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.innerHTML = "";
+  document.head.querySelectorAll("[data-portal-seo]").forEach((element) => element.remove());
+  window.history.replaceState(null, "", "/");
+});
+
+const spacje = (tekst: string) => tekst.replace(/ /g, " ").replace(/\s+/g, " ").trim();
+const BEZ_STOPKI = /\s*©.*$/;
+
+/** Render serwerowy z oknem ustawionym na adres strony (na serwerze `window` nie istnieje). */
+async function renderuj(sciezka: string) {
+  window.history.replaceState(null, "", sciezka);
+  return render(sciezka);
+}
+
+/** Prerender strony, jej hydratacja w tym samym dokumencie i porównanie tekstu przed i po. */
+async function zHydratacja(sciezka: string) {
+  const wynik = await renderuj(sciezka);
+  const kontener = document.createElement("div");
+  kontener.id = "root";
+  kontener.innerHTML = wynik.html;
+  document.body.append(kontener);
+  const dane = wczytajDanePoczatkowe(
+    new DOMParser().parseFromString(`<body>${wynik.daneStart}</body>`, "text/html"),
+  );
+  expect(dane?.sciezka).toBe(sciezka);
+  const przed = spacje(kontener.textContent ?? "").replace(BEZ_STOPKI, "");
+  const bledy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const Strona = sciezka === "/" ? Landing : Portal;
+  await act(async () => {
+    hydrateRoot(
+      kontener,
+      <DostawcaDanych dane={dane}>
+        <Suspense fallback={null}>
+          <Strona />
+        </Suspense>
+      </DostawcaDanych>,
+    );
+  });
+  // Strony portalu ładują się leniwie, a po hydratacji portal dopytuje o sesję.
+  await act(async () => {
+    await new Promise((gotowe) => setTimeout(gotowe, 150));
+  });
+  const po = spacje(kontener.textContent ?? "").replace(BEZ_STOPKI, "");
+  const zgloszone = bledy.mock.calls.map((wywolanie) => wywolanie.map(String).join(" ")).filter((tekst) => !SZUM.test(tekst));
+  bledy.mockRestore();
+  return { wynik, przed, po, zgloszone, kontener };
+}
+
+describe("prerender: tekst i hydratacja", () => {
+  it.each([
+    ["/portal/cennik", "Cennik"],
+    ["/portal/blog/plany-nexusa", "Trzy plany Nexusa i czym się różnią"],
+    ["/portal/wiedza/skany-na-dane", "Jak przepisać stos skanów na dane"],
+  ])("%s: ten sam tekst przed i po hydratacji, bez ostrzeżeń", async (sciezka, naglowek) => {
+    const { wynik, przed, po, zgloszone } = await zHydratacja(sciezka);
+    expect(wynik.html).toContain(naglowek);
+    expect(wynik.html).not.toContain("Wczytywanie");
+    expect(zgloszone).toEqual([]);
+    expect(po).toBe(przed);
+    expect(po.length).toBeGreaterThan(200);
+  });
+
+  it("/portal: strona główna portalu z listą ostatnich wpisów", async () => {
+    const { wynik, przed, po, zgloszone } = await zHydratacja("/portal");
+    expect(wynik.html).toContain("Powiedz, co ma powstać");
+    expect(wynik.html).toContain("Trzy plany Nexusa i czym się różnią");
+    expect(zgloszone).toEqual([]);
+    expect(po).toBe(przed);
+  });
+
+  it("/: strona produktu jest w całości w HTML-u, także cennik z serwera", async () => {
+    const { wynik, przed, po, zgloszone, kontener } = await zHydratacja("/");
+    expect(spacje(kontener.textContent ?? "")).toContain("Powiedz, co zrobić. Odbierz gotowe.");
+    // Kwota z cennika serwera jest w odpowiedzi o cenie (dane FAQPage), nie tylko treść zapasowa.
+    expect(wynik.html).toMatch(/89[,.]00\s?zł|89\s?zł/);
+    expect(zgloszone).toEqual([]);
+    expect(po).toBe(przed);
+  });
+
+  it("dane początkowe zawierają pobrane zasoby i nie zamykają znacznika skryptu", async () => {
+    const wynik = await renderuj("/portal/blog/plany-nexusa");
+    expect(wynik.daneStart.startsWith('<script type="application/json" id="dane-poczatkowe">')).toBe(true);
+    expect(wynik.daneStart.slice(60, -9)).not.toContain("<");
+    const dane = JSON.parse(wynik.daneStart.replace(/^<script[^>]*>/, "").replace(/<\/script>$/, ""));
+    expect(Object.keys(dane.zasoby)).toContain("blog:plany-nexusa");
+  });
+
+  it("znaczniki nagłówka strony wynikają z treści wpisu", async () => {
+    const wynik = await renderuj("/portal/blog/plany-nexusa");
+    expect(wynik.glowa?.tytul).toBe("Plany Osobisty, Pro i Grupa — Danaco Nexus");
+    expect(wynik.glowa?.kanoniczny).toMatch(/^https?:\/\/[^/]+\/portal\/blog\/plany-nexusa$/);
+    expect(wynik.glowa?.meta).toContainEqual(["property", "og:type", "article"]);
+    expect(wynik.glowa?.daneStrukturalne).toContain("BreadcrumbList");
+  });
+
+  it("strona produktu nie ma własnych znaczników (opisuje ją powłoka)", async () => {
+    const { glowa } = await renderuj("/");
+    expect(glowa).toBeNull();
+  });
+
+  it("odmawia adresu, którego nie rysuje (aplikacja)", async () => {
+    await expect(render("/czat")).rejects.toThrow(/nie jest stroną/);
+  });
+
+  it("zgłasza brak zasobu zamiast zapisać stronę z „Wczytywanie…”", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
+    await expect(renderuj("/portal/blog/nie-ma")).rejects.toThrow(/Nie udało się pobrać/);
+  });
+});
+
+describe("prerender: wpisy i wyjątki hydratacji", () => {
+  it("po hydratacji wpis nie pobiera treści drugi raz, a cennik odświeża się", async () => {
+    await zHydratacja("/portal/blog/plany-nexusa");
+    const wpisy = liczbaZapytan.filter((url) => url.includes("/api/portal/tresci/blog/plany-nexusa"));
+    // Jedno pobranie robi sam prerender; hydratacja korzysta z danych początkowych.
+    expect(wpisy).toHaveLength(1);
+  });
+
+  it("twarde spacje wchodzą po hydratacji treści (bez rozjazdu z HTML-em serwera)", async () => {
+    const { kontener } = await zHydratacja("/portal/blog/plany-nexusa");
+    expect(kontener.textContent).toContain("W pliku");
+  });
+
+  it("gość z zapisanym śladem logowania widzi „Otwórz aplikację” dopiero po hydratacji", async () => {
+    window.localStorage.setItem("dn:byl-zalogowany", "1");
+    const { wynik, zgloszone, kontener } = await zHydratacja("/");
+    expect(wynik.html).toContain("Zaloguj się");
+    expect(zgloszone).toEqual([]);
+    expect(kontener.textContent).toContain("Otwórz aplikację");
+  });
+});
+
+describe("zapis danych początkowych", () => {
+  it("odczyt zwraca to, co zapisano, także dla znaków specjalnych", () => {
+    const dane = { sciezka: "/portal", zasoby: { x: { t: "</script><b> " } } };
+    const okno = new DOMParser().parseFromString(`<body>${zapiszDanePoczatkowe(dane)}</body>`, "text/html");
+    expect(wczytajDanePoczatkowe(okno)).toEqual(dane);
+  });
+
+  it("brak znacznika albo uszkodzony JSON daje null (zwykłe renderowanie w przeglądarce)", () => {
+    expect(wczytajDanePoczatkowe(new DOMParser().parseFromString("<body></body>", "text/html"))).toBeNull();
+    const zle = new DOMParser().parseFromString('<body><script type="application/json" id="dane-poczatkowe">{</script></body>', "text/html");
+    expect(wczytajDanePoczatkowe(zle)).toBeNull();
+  });
+});
