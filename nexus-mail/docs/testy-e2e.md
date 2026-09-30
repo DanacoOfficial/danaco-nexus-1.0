@@ -91,3 +91,5 @@ Organizator zapisuje wydarzenie z gościem (`sendSchedulingMessages`, uczestnicy
 Właściciel wysyła wiadomość do siebie i udostępnia Odebrane drugiemu użytkownikowi
 (`Principal/query`, `Mailbox/set` z `shareWith/<principalId>`); drugi użytkownik wybiera
 „<adres właściciela> (udostępniona)” w przełączniku kont i widzi tę wiadomość.
+Przed przełączeniem scenariusz otwiera panel „Wszystkie skrzynki” i sprawdza, że wiadomość właściciela
+jest na liście łączącej konto własne i udostępnione.
