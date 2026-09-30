@@ -75,7 +75,7 @@ up() {
     "client_id": "nexus-webmail",
     "client_name": "Nexus Mail",
     "redirect_uris": ["http://127.0.0.1:13100/auth/callback"],
-    "post_logout_redirect_uris": ["http://127.0.0.1:13100/signed-out"],
+    "post_logout_redirect_uris": ["http://127.0.0.1:13100/"],
     "grant_types": ["authorization_code", "refresh_token"],
     "token_endpoint_auth_method": "none"
   },
@@ -83,7 +83,7 @@ up() {
     "client_id": "nexus-account-center",
     "client_name": "Konto Nexus",
     "redirect_uris": ["http://127.0.0.1:13101/auth/callback"],
-    "post_logout_redirect_uris": ["http://127.0.0.1:13101/signed-out"],
+    "post_logout_redirect_uris": ["http://127.0.0.1:13101/"],
     "grant_types": ["authorization_code", "refresh_token"],
     "token_endpoint_auth_method": "none"
   },

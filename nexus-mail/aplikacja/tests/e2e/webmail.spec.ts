@@ -74,7 +74,11 @@ test('undo returns a sent message to drafts before the server releases it', asyn
 test('signs out and ends the session', async ({ page }) => {
   await signIn(page);
   await page.getByRole('button', { name: 'Wyloguj' }).click();
-  await expect(page).not.toHaveURL(/127\.0\.0\.1:13100\/$/);
+  // Nexus Accounts confirms ending its session; the browser then returns to the webmail, which
+  // asks to sign in again.
+  await expect(page.getByRole('heading', { name: 'Wylogowanie' })).toBeVisible();
+  await page.getByRole('button', { name: 'Wyloguj się' }).click();
+  await expect(page).toHaveURL(/127\.0\.0\.1:13001\/interaction\//);
   const me = await page.request.get('/api/me');
   expect(me.status()).toBe(401);
 });
