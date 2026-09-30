@@ -138,7 +138,12 @@ describe("ekran logowania", () => {
 
   it("stawia kursor w pustym polu loginu", () => {
     render(<Login onLoggedIn={() => {}} />);
-    expect(document.activeElement).toBe(screen.getByLabelText("Login albo adres e-mail"));
+    expect(document.activeElement).toBe(screen.getByLabelText("Nazwa użytkownika albo adres e-mail"));
+  });
+
+  it("opis pod nazwą produktu nie zostawia „i” na końcu wiersza (twarda spacja)", () => {
+    render(<Login onLoggedIn={() => {}} />);
+    expect(screen.getByText(/spraw codziennych/).textContent).toContain("plików i\u00a0spraw codziennych");
   });
 
   it("z ekranu otwartego pod adresem modułu wraca po rejestracji do tego modułu", () => {

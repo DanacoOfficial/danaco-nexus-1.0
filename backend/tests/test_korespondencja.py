@@ -645,7 +645,7 @@ async def test_zakup_pro_daje_plan_aktywny_z_rachunkiem(baza: Database) -> None:
     assert "Kolejna opłata: 249,00 zł brutto" in plasko(wiadomosc.tekst)
     assert "Faktura online: https://invoice.stripe.com/i/in_pro" in wiadomosc.tekst
     assert "Zapłacono: 28 września 2026, 14:00\n" in wiadomosc.tekst
-    assert "Wersje plików — powrót do wczorajszej wersji dokumentu" in wiadomosc.tekst
+    assert "Wersje plików – powrót do wczorajszej wersji dokumentu" in wiadomosc.tekst
 
 
 async def test_grupa_rachunek_z_miejscami_i_kwota_odnowienia_z_cennika(baza: Database) -> None:

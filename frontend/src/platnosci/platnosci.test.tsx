@@ -189,7 +189,7 @@ describe("pomocnicze funkcje sprzedaży", () => {
     // inaczej użytkownik pozna różnicę dopiero odmową przyjęcia pliku.
     // Ile pracy — słowami: liczby kredytów nie pokazujemy nigdzie w produkcie.
     const zdanie = opisOkresuProbnego(PLAN_OSOBISTY);
-    expect(zdanie).toMatch(/kilkadziesiąt zadań/);
+    expect(zdanie).toMatch(/kilka pierwszych zadań/);
     expect(zdanie).not.toMatch(/kredyt/i);
     expect(zdanie).toMatch(/100 MB/);
     expect(zdanie).not.toMatch(/1 GB/);
