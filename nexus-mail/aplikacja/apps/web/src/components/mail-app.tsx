@@ -11,6 +11,7 @@ import { type Locale, messages } from '../i18n/messages';
 import { ComposePanel, type ComposeSeed } from './compose-panel';
 import { ReaderPane } from './reader-pane';
 import { RulesPanel } from './rules-panel';
+import { ShortcutsHelp } from './shortcuts-help';
 import { Sidebar } from './sidebar';
 import { ThemeSwitcher } from './theme-switcher';
 import { VacationPanel } from './vacation-panel';
@@ -64,6 +65,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
   const [vacationOpen, setVacationOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     let active: Ready | null = null;
@@ -121,6 +123,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       else if (event.key === 'e') void controller.moveToRole('archive');
       else if (event.key === '#' || event.key === 'Delete') void controller.moveToRole('trash');
       else if (event.key === 's') void controller.toggleFlag();
+      else if (event.key === '?') setHelpOpen(true);
       else if (event.key === '/') {
         event.preventDefault();
         document.getElementById('nm-search')?.focus();
@@ -290,6 +293,14 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           }}
           onUndone={() => {
             setToast({ text: t.undone });
+          }}
+        />
+      ) : null}
+      {helpOpen ? (
+        <ShortcutsHelp
+          t={t}
+          onClose={() => {
+            setHelpOpen(false);
           }}
         />
       ) : null}

@@ -259,6 +259,16 @@ describe('mail app', () => {
     fireEvent.click(screen.getByRole('button', { name: t.close }));
     expect(screen.queryByRole('heading', { name: t.vacation })).toBeNull();
 
+    fireEvent.keyDown(window, { key: '?' });
+    const help = await screen.findByRole('heading', { name: t.shortcuts });
+    expect(screen.getByText('Ctrl + Enter')).toBeTruthy();
+    fireEvent.keyDown(help, { key: 'Escape' });
+    expect(screen.queryByRole('heading', { name: t.shortcuts })).toBeNull();
+    fireEvent.keyDown(window, { key: '?' });
+    fireEvent.keyDown(await screen.findByRole('heading', { name: t.shortcuts }), { key: 'x' });
+    fireEvent.click(screen.getAllByRole('button', { name: t.close }).at(-1)!);
+    expect(screen.queryByRole('heading', { name: t.shortcuts })).toBeNull();
+
     fireEvent.click(screen.getByRole('button', { name: t.rules }));
     expect(await screen.findByRole('heading', { name: t.rules })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t.close }));
