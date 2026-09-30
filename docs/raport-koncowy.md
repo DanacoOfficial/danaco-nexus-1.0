@@ -27,7 +27,17 @@ Stan: 2026-09-30. Zlecenie: `docs/zlecenie.md`; szczegóły faz: `PROGRESS.md`; 
 
 ## Bramki
 
-(uzupełniane wynikiem `logs/gates.sh`)
+Przebieg 2026-09-30 (format, lint, typy, testy z pokryciem, budowa w każdym repozytorium):
+
+| Repozytorium | Format | Lint | Typy | Linie | Gałęzie | Budowa |
+|---|---|---|---|---|---|---|
+| `nexus-mail` | ✓ | ✓ | ✓ | 98,69% | 95,24% | ✓ (w tym desktop Tauri) |
+| `nexus-mail-server` | ✓ | ✓ | ✓ | 99,84% | 97,23% | ✓ |
+| `nexus-mail-accounts` | ✓ | ✓ | ✓ | 99,23% | 95,42% | ✓ |
+| `nexus-mail-copilot` | ✓ | ✓ | ✓ | 99,67% | 97,95% | ✓ |
+| `nexus-mail-admin` | ✓ | ✓ | ✓ | 99,61% | 96,73% | ✓ |
+| `nexus-mail-infra` | `make check` ✓ (Compose ×5 nakładek, shellcheck, promtool) | | | | | |
+| desktop (Rust) | `cargo fmt` ✓ | `clippy -D warnings` ✓ | | testy 2/2 | | ✓ |
 
 ## Artefakty
 
