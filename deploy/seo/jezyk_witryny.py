@@ -24,6 +24,12 @@ Wpięcie do bramki wydania (zbuduj.sh) – poza tym plikiem (należy do grupy se
 
 Odbudowa listy wyjątków z zestawienia audytu:
     python3 deploy/seo/jezyk_witryny.py wyjatki-z-audytu ZESTAWIENIE.json
+
+Zamiana pauzy na półpauzę (decyzja 2.11):
+    python3 deploy/seo/jezyk_witryny.py zamien-kreski              # tylko liczby zamian na plik
+    python3 deploy/seo/jezyk_witryny.py zamien-kreski --zastosuj   # zapisuje zmiany
+Zakres jak w `zrodla`, bez komentarzy, bloków kodu i testów; po zamianie materiałów `docs/portal`
+trzeba je wczytać ponownie (`python -m nexus.cli materialy-portalu … --opublikuj`).
 """
 
 from __future__ import annotations
@@ -81,22 +87,77 @@ def pliki_zrodel() -> list[Path]:
             if not plik.is_file() or plik.suffix not in ROZSZERZENIA:
                 continue
             czesci = plik.relative_to(REPO).parts
+            if czesci[:2] == ("docs", "portal") and not czesci[2].startswith("tresci-"):
+                continue  # README i szkice w docs/portal nie trafiają do klienta
             if "__tests__" in czesci or ".test." in plik.name or plik.name.endswith(".test.ts"):
                 continue
             wynik.append(plik)
     return wynik
 
 
-def bez_komentarza(linia: str, plik: Path) -> str:
-    """Usuwa komentarze, które nie trafiają do klienta (TS/TSX/HTML); Markdown zostaje bez zmian."""
-    if plik.suffix in {".ts", ".tsx"}:
-        znak = linia.strip()
-        if znak.startswith(("//", "/*", "*")):
-            return ""
-        return re.sub(r"(?<![:\"'])//\s.*$", "", linia)
-    if plik.suffix == ".html":
-        return re.sub(r"<!--.*?-->", "", linia)
-    return linia
+KOMENTARZ_LINIOWY = re.compile(r"(?<![:\"'])//\s.*$")
+KOMENTARZ_HTML = re.compile(r"<!--.*?-->")
+
+
+def segmenty_linii(plik: Path) -> list[list[tuple[str, bool]]]:
+    """Dzieli każdy wiersz pliku na kawałki (tekst, czy_dla_klienta).
+
+    Poza tekstem dla klienta zostają komentarze TS/TSX (`//`, `/* … */`), komentarze HTML i bloki
+    kodu Markdown. Złączone kawałki dają dokładnie oryginalny wiersz.
+    """
+    wynik: list[list[tuple[str, bool]]] = []
+    w_bloku_kodu = w_komentarzu = False
+    for wiersz in plik.read_text(encoding="utf-8").splitlines(keepends=True):
+        if plik.suffix == ".md":
+            if wiersz.lstrip().startswith("```"):
+                w_bloku_kodu = not w_bloku_kodu
+                wynik.append([(wiersz, False)])
+            else:
+                wynik.append([(wiersz, not w_bloku_kodu)])
+        elif plik.suffix in {".ts", ".tsx"}:
+            if w_komentarzu:
+                w_komentarzu = "*/" not in wiersz
+                wynik.append([(wiersz, False)])
+            elif wiersz.strip().startswith(("//", "*")):
+                wynik.append([(wiersz, False)])
+            elif wiersz.strip().startswith("/*"):
+                w_komentarzu = "*/" not in wiersz
+                wynik.append([(wiersz, False)])
+            else:
+                m = KOMENTARZ_LINIOWY.search(wiersz)
+                wynik.append(
+                    [(wiersz[: m.start()], True), (wiersz[m.start() :], False)] if m else [(wiersz, True)]
+                )
+        elif plik.suffix == ".html":
+            kawalki: list[tuple[str, bool]] = []
+            poczatek = 0
+            for m in KOMENTARZ_HTML.finditer(wiersz):
+                kawalki += [(wiersz[poczatek : m.start()], True), (m.group(0), False)]
+                poczatek = m.end()
+            kawalki.append((wiersz[poczatek:], True))
+            wynik.append(kawalki)
+        else:
+            wynik.append([(wiersz, True)])
+    return wynik
+
+
+def zamien_kreski(zastosuj: bool = False) -> dict[str, int]:
+    """Zamienia „—” na „–” w tekście dla klienta; zwraca liczbę zamian na plik."""
+    wynik: dict[str, int] = {}
+    for plik in pliki_zrodel():
+        zamian = 0
+        nowe: list[str] = []
+        for kawalki in segmenty_linii(plik):
+            for tekst, dla_klienta in kawalki:
+                if dla_klienta:
+                    zamian += tekst.count(PAUZA)
+                    tekst = tekst.replace(PAUZA, "\u2013")
+                nowe.append(tekst)
+        if zamian:
+            wynik[str(plik.relative_to(REPO))] = zamian
+            if zastosuj:
+                plik.write_text("".join(nowe), encoding="utf-8")
+    return wynik
 
 
 def forma_sam(linia: str, doslownie: bool) -> list[re.Match[str]]:
@@ -112,31 +173,14 @@ def kontrola_zrodel(doslownie: bool = False) -> list[str]:
     uwagi: list[str] = []
     for plik in pliki_zrodel():
         wzgledna = plik.relative_to(REPO)
-        w_bloku_kodu = False
-        w_komentarzu = False
-        for numer, surowa in enumerate(plik.read_text(encoding="utf-8").splitlines(), 1):
-            if plik.suffix == ".md" and surowa.lstrip().startswith("```"):
-                w_bloku_kodu = not w_bloku_kodu
-                continue
-            if w_bloku_kodu:
-                continue
-            if plik.suffix in {".ts", ".tsx"}:
-                if w_komentarzu:
-                    if "*/" in surowa:
-                        w_komentarzu = False
-                    continue
-                if surowa.strip().startswith("/*") and "*/" not in surowa:
-                    w_komentarzu = True
-                    continue
-            linia = bez_komentarza(surowa, plik)
+        for numer, kawalki in enumerate(segmenty_linii(plik), 1):
+            linia = "".join(t for t, dla_klienta in kawalki if dla_klienta)
             if not linia.strip():
                 continue
             miejsce = f"{wzgledna}:{numer}"
             for trafienie in forma_sam(linia, doslownie):
-                uwagi.append(
-                    "forma „sam”: "
-                    f"{miejsce}: …{linia[max(0, trafienie.start() - 25) : trafienie.end() + 25].strip()}…"
-                )
+                fragment = linia[max(0, trafienie.start() - 25) : trafienie.end() + 25].strip()
+                uwagi.append(f"forma „sam”: {miejsce}: …{fragment}…")
             if PAUZA in linia:
                 uwagi.append(f"pauza „—” zamiast „–”: {miejsce}: {linia.strip()[:100]}")
             if (
@@ -277,9 +321,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("tryb", choices=["zrodla", "lt", "wszystko", "wyjatki-z-audytu"])
+    parser.add_argument("tryb", choices=["zrodla", "lt", "wszystko", "wyjatki-z-audytu", "zamien-kreski"])
     parser.add_argument("pliki", nargs="*", type=Path)
     parser.add_argument("--adres", default="http://127.0.0.1:8010")
+    parser.add_argument("--zastosuj", action="store_true", help="zamien-kreski: zapisz zmiany w plikach")
     parser.add_argument(
         "--doslownie", action="store_true", help="formy „sam” jak dosłowny grep (także „ten sam”, „to samo”)"
     )
@@ -288,6 +333,15 @@ def main() -> int:
         if len(opcje.pliki) != 1:
             parser.error("podaj plik zestawienia trafień audytu")
         wyjatki_z_audytu(opcje.pliki[0])
+        return 0
+    if opcje.tryb == "zamien-kreski":
+        wynik = zamien_kreski(opcje.zastosuj)
+        for sciezka, ile in sorted(wynik.items()):
+            print(f"{ile:4d}  {sciezka}")
+        print(
+            f"razem {sum(wynik.values())} zamian w {len(wynik)} plikach "
+            f"({'zapisano' if opcje.zastosuj else 'próba'})"
+        )
         return 0
     uwagi: list[str] = []
     if opcje.tryb in {"zrodla", "wszystko"}:

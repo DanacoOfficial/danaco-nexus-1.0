@@ -53,7 +53,7 @@ def test_kalki_i_odmiana_nazwy() -> None:
 
 def test_kontrola_zrodel_pomija_komentarze_testy_i_bloki_kodu(tmp_path: Path, monkeypatch) -> None:
     (tmp_path / "frontend/src/landing").mkdir(parents=True)
-    (tmp_path / "docs/portal").mkdir(parents=True)
+    (tmp_path / "docs/portal/tresci-blog").mkdir(parents=True)
     (tmp_path / "frontend/src/landing/A.tsx").write_text(
         "// komentarz — z pauzą i sam\n"
         "/* blok\n — też */\n"
@@ -62,7 +62,7 @@ def test_kontrola_zrodel_pomija_komentarze_testy_i_bloki_kodu(tmp_path: Path, mo
         encoding="utf-8",
     )
     (tmp_path / "frontend/src/landing/A.test.tsx").write_text('const t = "— sam";\n', encoding="utf-8")
-    (tmp_path / "docs/portal/a.md").write_text(
+    (tmp_path / "docs/portal/tresci-blog/a.md").write_text(
         "```\n— sam\n```\n## Tytuł.\nZwykły – tekst\n", encoding="utf-8"
     )
     monkeypatch.setattr(jw, "REPO", tmp_path)
@@ -123,3 +123,39 @@ def test_porcje_dziela_po_akapitach_z_zachowaniem_przesuniec() -> None:
     wynik = jw.porcje(tekst, limit=130)
     assert [start for start, _ in wynik] == [0, 122, 244][: len(wynik)]
     assert "\n".join(k for _, k in wynik).count("a" * 60) == 5
+
+
+def test_zamien_kreski_liczy_i_zapisuje_tylko_tekst_dla_klienta(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "frontend/src/portal").mkdir(parents=True)
+    (tmp_path / "docs/portal/tresci-blog").mkdir(parents=True)
+    zrodlo = (
+        "// komentarz — zostaje\n"
+        'const a = "Jedno — drugie"; // ogon — zostaje\n'
+        "/* blok\n"
+        " — zostaje */\n"
+        'const b = "Trzecie — czwarte — piąte";\n'
+        'const url = "https://x.pl/a"; // zwykły\n'
+    )
+    (tmp_path / "frontend/src/portal/A.ts").write_text(zrodlo, encoding="utf-8")
+    (tmp_path / "docs/portal/tresci-blog/a.md").write_text(
+        "Tekst — z pauzą\n```\nkod — zostaje\n```\nKoniec — tu\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(jw, "REPO", tmp_path)
+
+    wynik = jw.zamien_kreski(zastosuj=False)
+    assert wynik == {"frontend/src/portal/A.ts": 3, "docs/portal/tresci-blog/a.md": 2}
+    assert (tmp_path / "frontend/src/portal/A.ts").read_text(encoding="utf-8") == zrodlo  # próba nie zapisuje
+
+    jw.zamien_kreski(zastosuj=True)
+    assert (tmp_path / "frontend/src/portal/A.ts").read_text(encoding="utf-8") == (
+        "// komentarz — zostaje\n"
+        'const a = "Jedno – drugie"; // ogon — zostaje\n'
+        "/* blok\n"
+        " — zostaje */\n"
+        'const b = "Trzecie – czwarte – piąte";\n'
+        'const url = "https://x.pl/a"; // zwykły\n'
+    )
+    assert (tmp_path / "docs/portal/tresci-blog/a.md").read_text(encoding="utf-8") == (
+        "Tekst – z pauzą\n```\nkod — zostaje\n```\nKoniec – tu\n"
+    )
+    assert jw.zamien_kreski(zastosuj=False) == {}
