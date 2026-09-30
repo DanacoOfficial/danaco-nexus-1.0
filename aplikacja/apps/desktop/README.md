@@ -15,7 +15,14 @@ cargo test                      # testy jednostkowe (adres webmaila, nawigacja w
 NEXUS_MAIL_URL=http://127.0.0.1:13100/ cargo run   # okno ze stosem deweloperskim
 ```
 
+## Powiadomienia
+
+Okno nie ma Web Push, ale otwarty webmail i tak odbiera push JMAP. Gdy zmiana dotyczy poczty,
+a okno jest ukryte, webmail (`apps/web/src/client/desktop-notifications.ts`) wywołuje plugin
+`tauri-plugin-notification`. Uprawnienie ma tylko adres webmaila (`capabilities/remote-webmail.json`)
+i obejmuje wyłącznie powiadomienia.
+
 ## Dalej (F11)
 
-Powiadomienia systemowe z push JMAP (WebSocket), logowanie PKCE przez przeglądarkę systemową bez BFF,
+Logowanie PKCE przez przeglądarkę systemową bez BFF,
 konta IMAP/SMTP innych dostawców (ADR-0023), paczki instalacyjne (`bundle.active`).

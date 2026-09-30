@@ -1,0 +1,24 @@
+/** The part of the Tauri 2 IPC bridge the desktop window exposes to the webmail. */
+interface TauriInternals {
+  invoke: (command: string, args: Record<string, unknown>) => Promise<unknown>;
+}
+
+export type DesktopNotify = (title: string, body: string) => void;
+
+/**
+ * System notifications inside the Nexus Mail desktop app (Tauri 2), where the browser Push API is
+ * unavailable: the open window already receives JMAP push, so new mail becomes a native
+ * notification through the notification plugin. Returns null in an ordinary browser.
+ */
+export function desktopNotifier(host: { __TAURI_INTERNALS__?: TauriInternals } | undefined): DesktopNotify | null {
+  const bridge = host?.__TAURI_INTERNALS__;
+  if (!bridge) return null;
+  return (title, body) => {
+    void bridge.invoke('plugin:notification|notify', { options: { title, body } }).catch(() => undefined);
+  };
+}
+
+/** True when a push state change reports new or changed mail. */
+export function mailChanged(changed: Record<string, Record<string, string>>): boolean {
+  return Object.values(changed).some((states) => 'Email' in states);
+}
