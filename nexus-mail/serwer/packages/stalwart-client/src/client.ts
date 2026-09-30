@@ -563,4 +563,125 @@ export class StalwartAdminClient {
       destroyed += ids.length - failures.length;
     }
   }
+
+  // Quarantine (the Junk folder)
+
+  private async mail(calls: [string, Record<string, unknown>][]): Promise<MethodResponse[]> {
+    return this.transport.call(calls, undefined, MAIL_CAPABILITIES);
+  }
+
+  /** Identifier of the account's folder with the given RFC 8621 role, `null` when it has none. */
+  private async roleMailbox(accountId: string, role: string): Promise<string | null> {
+    const query = StalwartAdminClient.response(
+      await this.mail([['Mailbox/query', { accountId, filter: { role } }]]),
+      'Mailbox/query',
+    );
+    const ids = Array.isArray(query['ids']) ? query['ids'].map(String) : [];
+    return ids[0] ?? null;
+  }
+
+  /** Newest messages of the account's Junk folder: headers only, never the body. */
+  async listJunkEmails(accountId: string, limit: number): Promise<JunkEmailSummary[]> {
+    const junk = await this.roleMailbox(accountId, 'junk');
+    if (junk === null) return [];
+    const responses = await this.mail([
+      [
+        'Email/query',
+        {
+          accountId,
+          filter: { inMailbox: junk },
+          sort: [{ property: 'receivedAt', isAscending: false }],
+          limit,
+        },
+      ],
+      [
+        'Email/get',
+        {
+          accountId,
+          '#ids': { resultOf: 'c0', name: 'Email/query', path: '/ids' },
+          properties: ['id', 'from', 'subject', 'receivedAt', SPAM_STATUS_HEADER],
+        },
+      ],
+    ]);
+    const list = StalwartAdminClient.response(responses, 'Email/get')['list'];
+    return (Array.isArray(list) ? list : []).map((entry) => {
+      const email = asRecord(entry);
+      const from = Array.isArray(email['from']) ? asRecord(email['from'][0]) : {};
+      return {
+        id: text(email['id']),
+        from: text(from['email']),
+        subject: text(email['subject']),
+        receivedAt: text(email['receivedAt']),
+        spamScore: spamScore(email[SPAM_STATUS_HEADER]),
+      };
+    });
+  }
+
+  /** Folder ids of a message that must be in the Junk folder; otherwise it is not quarantined. */
+  private async junkEmail(accountId: string, emailId: string): Promise<string> {
+    const junk = await this.roleMailbox(accountId, 'junk');
+    const found = StalwartAdminClient.response(
+      await this.mail([['Email/get', { accountId, ids: [emailId], properties: ['mailboxIds'] }]]),
+      'Email/get',
+    );
+    const email = Array.isArray(found['list']) ? asRecord(found['list'][0]) : {};
+    if (junk === null || asRecord(email['mailboxIds'])[junk] !== true) {
+      throw new StalwartError(`Message ${emailId} of ${accountId} is not in quarantine`, 'notFound', 404);
+    }
+    return junk;
+  }
+
+  /** Moves a quarantined message to the Inbox and marks it as not junk. */
+  async releaseJunkEmail(accountId: string, emailId: string): Promise<void> {
+    await this.junkEmail(accountId, emailId);
+    const inbox = await this.roleMailbox(accountId, 'inbox');
+    if (inbox === null) throw new StalwartError(`Account ${accountId} has no Inbox`, 'notFound', 404);
+    const result = StalwartAdminClient.response(
+      await this.mail([
+        [
+          'Email/set',
+          {
+            accountId,
+            update: {
+              [emailId]: { mailboxIds: { [inbox]: true }, 'keywords/$junk': null, 'keywords/$notjunk': true },
+            },
+          },
+        ],
+      ]),
+      'Email/set',
+    );
+    const failure = asRecord(result['notUpdated'])[emailId];
+    if (failure !== undefined)
+      throw writeError(failure, `Could not release message ${emailId} of ${accountId}`);
+  }
+
+  /** Destroys a quarantined message. */
+  async destroyJunkEmail(accountId: string, emailId: string): Promise<void> {
+    await this.junkEmail(accountId, emailId);
+    const result = StalwartAdminClient.response(
+      await this.mail([['Email/set', { accountId, destroy: [emailId] }]]),
+      'Email/set',
+    );
+    const failure = asRecord(result['notDestroyed'])[emailId];
+    if (failure !== undefined)
+      throw writeError(failure, `Could not delete message ${emailId} of ${accountId}`);
+  }
+}
+
+/** Spam verdict header added by Stalwart, e.g. `Yes, score=7.35`, read as text through JMAP. */
+const SPAM_STATUS_HEADER = 'header:X-Spam-Status:asText';
+
+export interface JunkEmailSummary {
+  id: string;
+  /** First sender address. */
+  from: string;
+  subject: string;
+  receivedAt: string;
+  /** Spam score from the X-Spam-Status header; `null` when the header is missing. */
+  spamScore: number | null;
+}
+
+export function spamScore(header: unknown): number | null {
+  const match = typeof header === 'string' ? /score=(-?\d+(?:\.\d+)?)/i.exec(header) : null;
+  return match ? Number(match[1]) : null;
 }

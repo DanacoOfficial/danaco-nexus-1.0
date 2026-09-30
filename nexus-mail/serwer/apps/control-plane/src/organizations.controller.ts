@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Inject,
@@ -8,17 +9,21 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import { SQL_POOL, type SqlPool } from './database/database.js';
 import { ControlPlaneStore } from './database/store.js';
-import { Actor, BodySchema, parse } from './http.js';
+import { Actor, BodySchema, parse, QuerySchema } from './http.js';
+import { type QuarantineListing, QuarantineService } from './quarantine.service.js';
 import { type RetentionRun, RetentionService } from './retention.service.js';
 import { ServiceTokenGuard } from './service-auth.js';
 
 const OrganizationSchema = z.object({ name: z.string().trim().min(1).max(200) });
+const QuarantineQuerySchema = z.object({ limit: z.coerce.number().int().min(1).max(500).default(100) });
+const MessageIdSchema = z.string().min(1).max(200);
 const RetentionSchema = z.object({ retentionDays: z.number().int().min(1).max(3650).nullable() });
 
 /**
@@ -34,6 +39,7 @@ export class OrganizationsController {
     @Inject(SQL_POOL) private readonly db: SqlPool,
     private readonly store: ControlPlaneStore,
     private readonly retention: RetentionService,
+    private readonly quarantine: QuarantineService,
   ) {}
 
   @Put(':id')
@@ -73,5 +79,50 @@ export class OrganizationsController {
   @HttpCode(200)
   applyRetention(): Promise<RetentionRun> {
     return this.retention.apply();
+  }
+
+  /** Headers of quarantined (Junk) messages in the organization's mailboxes; never their content. */
+  @Get(':id/quarantine')
+  @QuerySchema(QuarantineQuerySchema)
+  listQuarantine(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: unknown,
+    @Actor() actor: string,
+  ): Promise<QuarantineListing> {
+    return this.quarantine.list(id, parse(QuarantineQuerySchema, query).limit, actor);
+  }
+
+  /** Moves the message to the Inbox and marks it as not junk. */
+  @Post(':id/quarantine/:mailboxId/:emailId/release')
+  @HttpCode(204)
+  releaseQuarantined(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('mailboxId') mailboxId: string,
+    @Param('emailId') emailId: string,
+    @Actor() actor: string,
+  ): Promise<void> {
+    return this.quarantine.release(
+      id,
+      parse(MessageIdSchema, mailboxId),
+      parse(MessageIdSchema, emailId),
+      actor,
+    );
+  }
+
+  /** Deletes the message; refused with 409 for a mailbox under legal hold. */
+  @Delete(':id/quarantine/:mailboxId/:emailId')
+  @HttpCode(204)
+  deleteQuarantined(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('mailboxId') mailboxId: string,
+    @Param('emailId') emailId: string,
+    @Actor() actor: string,
+  ): Promise<void> {
+    return this.quarantine.destroy(
+      id,
+      parse(MessageIdSchema, mailboxId),
+      parse(MessageIdSchema, emailId),
+      actor,
+    );
   }
 }

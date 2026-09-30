@@ -1,4 +1,4 @@
-import { type MailboxAccount, StalwartError } from '@nexus-mail/stalwart-client';
+import { type JunkEmailSummary, type MailboxAccount, StalwartError } from '@nexus-mail/stalwart-client';
 
 interface FakeAccount {
   id: string;
@@ -224,5 +224,36 @@ export class FakeStalwart {
     const kept = all.filter((at) => at >= before);
     this.emails.set(accountId, kept);
     return all.length - kept.length;
+  }
+
+  /** Junk folder of each account; released messages move to `inbox`. */
+  readonly junk = new Map<string, JunkEmailSummary[]>();
+  readonly inbox = new Map<string, string[]>();
+
+  async listJunkEmails(accountId: string, limit: number): Promise<JunkEmailSummary[]> {
+    this.check();
+    return (this.junk.get(accountId) ?? []).slice(0, limit);
+  }
+
+  private takeJunk(accountId: string, emailId: string): void {
+    const messages = this.junk.get(accountId) ?? [];
+    if (!messages.some((message) => message.id === emailId)) {
+      throw new StalwartError(`Message ${emailId} is not in quarantine`, 'notFound', 404);
+    }
+    this.junk.set(
+      accountId,
+      messages.filter((message) => message.id !== emailId),
+    );
+  }
+
+  async releaseJunkEmail(accountId: string, emailId: string): Promise<void> {
+    this.check();
+    this.takeJunk(accountId, emailId);
+    this.inbox.set(accountId, [...(this.inbox.get(accountId) ?? []), emailId]);
+  }
+
+  async destroyJunkEmail(accountId: string, emailId: string): Promise<void> {
+    this.check();
+    this.takeJunk(accountId, emailId);
   }
 }

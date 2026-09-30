@@ -339,6 +339,99 @@ describe('organization mail retention', () => {
   });
 });
 
+describe('organization quarantine', () => {
+  const org = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
+  const other = '1c7d8b3f-9e2a-4d4b-8f6c-2b3c4d5e6f70';
+  const spam = (id: string, receivedAt: string) => ({
+    id,
+    from: 'spam@bad.example',
+    subject: 'Win',
+    receivedAt,
+    spamScore: 9.1,
+  });
+
+  async function seed(): Promise<Harness> {
+    const harness = await createHarness();
+    h = harness;
+    const api = request(harness.app.getHttpServer());
+    await api.put(`/v1/organizations/${org}`).set(harness.auth).send({ name: 'Acme' }).expect(204);
+    await api.put(`/v1/organizations/${other}`).set(harness.auth).send({ name: 'Other' }).expect(204);
+    await harness.pool.query(
+      `INSERT INTO domains (name, organization_id, kind, ownership_token) VALUES
+       ('acme.example', $1, 'customer', 't1'), ('other.example', $2, 'customer', 't2')`,
+      [org, other],
+    );
+    await harness.pool.query(
+      `INSERT INTO mailboxes (id, address, domain, kind, owner_subject, legal_hold) VALUES
+       ('a1', 'ann@acme.example', 'acme.example', 'user', 'ann', false),
+       ('a2', 'bob@acme.example', 'acme.example', 'user', 'bob', true),
+       ('a3', 'eve@other.example', 'other.example', 'user', 'eve', false)`,
+    );
+    harness.stalwart.junk.set('a1', [spam('e1', '2026-09-01T00:00:00Z'), spam('e2', '2026-09-03T00:00:00Z')]);
+    harness.stalwart.junk.set('a2', [spam('e3', '2026-09-02T00:00:00Z')]);
+    harness.stalwart.junk.set('a3', [spam('e4', '2026-09-04T00:00:00Z')]);
+    return harness;
+  }
+
+  it('lists the headers of quarantined messages of the organization, newest first', async () => {
+    const h = await seed();
+    const api = request(h.app.getHttpServer());
+    const listed = await api
+      .get(`/v1/organizations/${org}/quarantine`)
+      .set(h.auth)
+      .set('x-nexus-actor', 'admin-api')
+      .expect(200);
+    expect(listed.body.failed).toBe(0);
+    expect(listed.body.messages.map((m: { id: string }) => m.id)).toEqual(['e2', 'e3', 'e1']);
+    expect(listed.body.messages[0]).toEqual({
+      ...spam('e2', '2026-09-03T00:00:00Z'),
+      mailboxId: 'a1',
+      mailbox: 'ann@acme.example',
+    });
+    const limited = await api.get(`/v1/organizations/${org}/quarantine?limit=1`).set(h.auth).expect(200);
+    expect(limited.body.messages).toHaveLength(1);
+    h.stalwart.failNext = new StalwartError('down', 'network', 503);
+    const partial = await api.get(`/v1/organizations/${org}/quarantine`).set(h.auth).expect(200);
+    expect(partial.body).toMatchObject({ failed: 1 });
+    expect(partial.body.messages).toHaveLength(1);
+    await api.get(`/v1/organizations/${org}/quarantine?limit=0`).set(h.auth).expect(400);
+    await api.get(`/v1/organizations/${org}/quarantine`).expect(401);
+    const unknown = '2d8e9c4a-0f3b-4e5c-9a7d-3c4d5e6f7081';
+    await api.get(`/v1/organizations/${unknown}/quarantine`).set(h.auth).expect(404);
+    const audit = await api.get('/v1/audit').set(h.auth).expect(200);
+    expect(
+      audit.body.filter((entry: { action: string }) => entry.action === 'organization.quarantine.read'),
+    ).toHaveLength(3);
+  });
+
+  it('releases and deletes quarantined messages, refusing deletion under legal hold', async () => {
+    const h = await seed();
+    const api = request(h.app.getHttpServer());
+    const base = `/v1/organizations/${org}/quarantine`;
+    await api.post(`${base}/a1/e1/release`).set(h.auth).expect(204);
+    expect(h.stalwart.inbox.get('a1')).toEqual(['e1']);
+    const gone = await api.post(`${base}/a1/e1/release`).set(h.auth).expect(404);
+    expect(gone.body.type).toContain('mail-server/notFound');
+    await api.delete(`${base}/a1/e2`).set(h.auth).expect(204);
+    expect(h.stalwart.junk.get('a1')).toEqual([]);
+    const held = await api.delete(`${base}/a2/e3`).set(h.auth).expect(409);
+    expect(held.body.type).toContain('legal-hold');
+    await api.post(`${base}/a2/e3/release`).set(h.auth).expect(204);
+    const foreign = await api.delete(`${base}/a3/e4`).set(h.auth).expect(404);
+    expect(foreign.body.type).toContain('mailbox-not-found');
+    await api.post(`${base}/a3/e4/release`).set(h.auth).expect(404);
+    await api
+      .post(`${base}/${'x'.repeat(201)}/e4/release`)
+      .set(h.auth)
+      .expect(400);
+    await api.delete(`${base}/a1/e1`).expect(401);
+    const audit = await api.get('/v1/audit').set(h.auth).expect(200);
+    const actions = audit.body.map((entry: { action: string }) => entry.action);
+    expect(actions.filter((a: string) => a === 'organization.quarantine.release')).toHaveLength(2);
+    expect(actions.filter((a: string) => a === 'organization.quarantine.delete')).toHaveLength(1);
+  });
+});
+
 describe('service tokens', () => {
   it('accepts any configured token', () => {
     expect(matchesAnyToken('b', ['a', 'b'])).toBe(true);

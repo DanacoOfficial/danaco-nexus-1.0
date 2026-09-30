@@ -347,6 +347,17 @@ export class ControlPlaneStore {
     return rows[0] ? ControlPlaneStore.mailboxRow(rows[0]) : null;
   }
 
+  /** Mailboxes in the domains of an organization, ordered by address. */
+  async organizationMailboxes(organizationId: string): Promise<MailboxRow[]> {
+    const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
+      `SELECT m.id, m.address, m.domain, m.kind, m.owner_subject, m.legal_hold, m.probation_until
+       FROM mailboxes m JOIN domains d ON d.name = m.domain
+       WHERE d.organization_id = $1 ORDER BY m.address`,
+      [organizationId],
+    );
+    return rows.map((row) => ControlPlaneStore.mailboxRow(row));
+  }
+
   async mailboxesOf(ownerSubject: string): Promise<MailboxRow[]> {
     const { rows } = await this.db.query<Parameters<typeof ControlPlaneStore.mailboxRow>[0]>(
       `SELECT id, address, domain, kind, owner_subject, legal_hold, probation_until
