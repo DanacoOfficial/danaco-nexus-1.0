@@ -168,6 +168,32 @@ describe('audit log', () => {
   });
 });
 
+describe('organizations', () => {
+  it('keeps a replica of Accounts organizations for domains to reference', async () => {
+    h = await createHarness();
+    const api = request(h.app.getHttpServer());
+    const id = '0b6c7a2e-8d1f-4c3a-9e5b-1a2b3c4d5e6f';
+    await api
+      .put(`/v1/organizations/${id}`)
+      .set(h.auth)
+      .set('x-nexus-actor', 'admin-api')
+      .send({ name: 'Acme' })
+      .expect(204);
+    await api.put(`/v1/organizations/${id}`).set(h.auth).send({ name: 'Acme S.A.' }).expect(204);
+    const created = await api
+      .post('/v1/domains')
+      .set(h.auth)
+      .send({ name: 'org.example', organizationId: id })
+      .expect(201);
+    expect(created.body.organizationId).toBe(id);
+    await api.put('/v1/organizations/not-a-uuid').set(h.auth).send({ name: 'x' }).expect(400);
+    await api.put(`/v1/organizations/${id}`).set(h.auth).send({}).expect(400);
+    await api.put(`/v1/organizations/${id}`).send({ name: 'x' }).expect(401);
+    const audit = await api.get('/v1/audit').set(h.auth).expect(200);
+    expect(audit.body.map((entry: { action: string }) => entry.action)).toContain('organization.upsert');
+  });
+});
+
 describe('service tokens', () => {
   it('accepts any configured token', () => {
     expect(matchesAnyToken('b', ['a', 'b'])).toBe(true);

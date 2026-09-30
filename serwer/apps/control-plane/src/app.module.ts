@@ -29,6 +29,7 @@ import {
   STALWART,
 } from './tokens.js';
 import { TraceController } from './trace/trace.controller.js';
+import { OrganizationsController } from './organizations.controller.js';
 import { TraceService } from './trace/trace.service.js';
 
 /** Collaborators that talk to the outside world; tests pass doubles for them. */
@@ -69,6 +70,7 @@ export class AppModule {
         MailboxesController,
         MailingListsController,
         TraceController,
+        OrganizationsController,
       ],
       providers: [
         { provide: APP_CONFIG, useValue: config },
