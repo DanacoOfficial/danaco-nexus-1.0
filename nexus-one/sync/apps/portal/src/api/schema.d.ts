@@ -196,6 +196,22 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/auth/service-token': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['Auth_serviceToken'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/v1/auth/session': {
     parameters: {
       query?: never;
@@ -1904,6 +1920,122 @@ export interface operations {
       };
       /** @description Problem Details (RFC 9457) */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': {
+            type: string;
+            title: string;
+            status: number;
+            code: string;
+            detail?: string;
+            instance?: string;
+            traceId?: string;
+            errors?: {
+              pointer: string;
+              detail: string;
+            }[];
+          };
+        };
+      };
+      /** @description Problem Details (RFC 9457) */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': {
+            type: string;
+            title: string;
+            status: number;
+            code: string;
+            detail?: string;
+            instance?: string;
+            traceId?: string;
+            errors?: {
+              pointer: string;
+              detail: string;
+            }[];
+          };
+        };
+      };
+      /** @description Problem Details (RFC 9457) */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': {
+            type: string;
+            title: string;
+            status: number;
+            code: string;
+            detail?: string;
+            instance?: string;
+            traceId?: string;
+            errors?: {
+              pointer: string;
+              detail: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  Auth_serviceToken: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          audience: 'cloud' | 'assistant';
+        };
+      };
+    };
+    responses: {
+      /** @description Access token for the requested service */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            accessToken: string;
+            expiresIn: number;
+            /** @enum {string} */
+            audience: 'cloud' | 'assistant';
+          };
+        };
+      };
+      /** @description Problem Details (RFC 9457) */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/problem+json': {
+            type: string;
+            title: string;
+            status: number;
+            code: string;
+            detail?: string;
+            instance?: string;
+            traceId?: string;
+            errors?: {
+              pointer: string;
+              detail: string;
+            }[];
+          };
+        };
+      };
+      /** @description Problem Details (RFC 9457) */
+      403: {
         headers: {
           [name: string]: unknown;
         };
