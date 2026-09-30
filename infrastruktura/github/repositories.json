@@ -1,11 +1,7 @@
 {
   "owner": "nexus-one",
   "repositories": {
-    "nexus-one-browser": [
-      "checks",
-      "webui",
-      "build (linux-x64-testing, [self-hosted, linux, x64, chromium], chrome nexus_unittests browser_tests interactive_ui_tests)"
-    ],
+    "nexus-one-browser": ["checks", "webui", "build-linux-x64-testing"],
     "nexus-design-system": ["lint", "test", "visual", "security"],
     "nexus-account": ["lint", "test"],
     "nexus-cloud": ["test"],
