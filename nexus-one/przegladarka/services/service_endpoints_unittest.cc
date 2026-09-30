@@ -54,5 +54,14 @@ TEST(ServiceEndpointsTest, IgnoresUnsafeValues) {
   EXPECT_EQ(endpoints.sync_url, BUILDFLAG(NEXUS_SYNC_URL));
 }
 
+TEST(ServiceEndpointsTest, CspSourcesCoverPathsBelowAGatewayPrefix) {
+  EXPECT_EQ(CspSourceFor("https://cloud.nexus-one.app"),
+            "https://cloud.nexus-one.app");
+  EXPECT_EQ(CspSourceFor("http://localhost:8443/cloud-api"),
+            "http://localhost:8443/cloud-api/");
+  EXPECT_EQ(CspSourceFor("http://localhost:8443/cloud-api/"),
+            "http://localhost:8443/cloud-api/");
+}
+
 }  // namespace
 }  // namespace nexus

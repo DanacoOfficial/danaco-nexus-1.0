@@ -46,6 +46,11 @@ NEXUS_SERVICES_EXPORT ServiceEndpoints GetServiceEndpoints();
 // Whether `url` is accepted as an endpoint (see ServiceEndpointsFor()).
 NEXUS_SERVICES_EXPORT bool IsAcceptedEndpoint(std::string_view url);
 
+// CSP source expression that allows requests below `endpoint`. A source with a
+// path matches only that exact path unless it ends with "/", so an endpoint
+// with a path (a gateway prefix such as /cloud-api) gets a trailing slash.
+NEXUS_SERVICES_EXPORT std::string CspSourceFor(std::string_view endpoint);
+
 }  // namespace nexus
 
 #endif  // NEXUS_SERVICES_SERVICE_ENDPOINTS_H_

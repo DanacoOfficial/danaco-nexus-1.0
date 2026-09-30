@@ -99,8 +99,9 @@ void SetUpNexusPage(content::WebUI* web_ui,
   const ServiceEndpoints endpoints = GetServiceEndpoints();
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ConnectSrc,
-      base::StrCat({"connect-src 'self' ", endpoints.assistant_api, " ",
-                    endpoints.cloud_api, " ", kLocalModelOrigin, ";"}));
+      base::StrCat(
+          {"connect-src 'self' ", CspSourceFor(endpoints.assistant_api), " ",
+           CspSourceFor(endpoints.cloud_api), " ", kLocalModelOrigin, ";"}));
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::TrustedTypes,
       "trusted-types lit-html;");
