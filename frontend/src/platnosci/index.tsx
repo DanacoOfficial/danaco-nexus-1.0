@@ -15,11 +15,11 @@ import { MojaSubskrypcja } from "./MojaSubskrypcja";
 import { Plany } from "./Plany";
 import { StanPlanu } from "./StanPlanu";
 import { cenaPlanu, data, kwota, opisOkresu, platnosciApi, type CennikInfo, type Okres } from "./api";
+import { Button } from "../ui";
 
 type Widok = "subskrypcja" | "plany";
 type Powrot = "" | "udany" | "anulowany" | "rozliczenia";
 
-const PRZYCISK = "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
 const RAMKA = "mx-auto max-w-page space-y-5 px-4 py-6 md:px-6";
 
 export function PlatnosciIcon({ size = 24, ...reszta }: SVGProps<SVGSVGElement> & { size?: number }) {
@@ -220,15 +220,15 @@ export function PlatnosciPage() {
             ["plany", "Plany i ceny"],
           ] as const
         ).map(([klucz, etykieta]) => (
-          <button
+          <Button
+            variant={widok === klucz ? "primary" : "ghost"}
             key={klucz}
             type="button"
             aria-current={widok === klucz}
             onClick={() => setWidok(klucz)}
-            className={`${PRZYCISK} ${widok === klucz ? "bg-accent-fill text-on-accent" : "text-muted hover:text-fg"}`}
           >
             {etykieta}
-          </button>
+          </Button>
         ))}
       </nav>
 

@@ -32,9 +32,9 @@ import {
   type SubskrypcjaInfo,
   type ZgodyZakupu,
 } from "./api";
+import { Button } from "../ui";
 
 const KARTA = "flex flex-col rounded-3xl border border-line bg-raised/40 p-5 md:p-6";
-const PRZYCISK = "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
 const POLE =
   "w-full rounded-xl border border-line bg-app px-3.5 py-2.5 text-[15px] outline-none transition-colors focus:border-accent";
 
@@ -42,15 +42,15 @@ function Przelacznik({ okres, onZmiana }: { okres: Okres; onZmiana: (wartosc: Ok
   return (
     <div className="inline-flex rounded-xl border border-line bg-raised/40 p-1" role="group" aria-label="Okres rozliczeniowy">
       {(["miesiac", "rok"] as const).map((wartosc) => (
-        <button
+        <Button
+          variant={okres === wartosc ? "primary" : "ghost"}
           key={wartosc}
           type="button"
           aria-pressed={okres === wartosc}
           onClick={() => onZmiana(wartosc)}
-          className={`${PRZYCISK} ${okres === wartosc ? "bg-accent-fill text-on-accent" : "text-muted hover:text-fg"}`}
         >
           {wartosc === "miesiac" ? "Miesięcznie" : "Rocznie"}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -153,18 +153,14 @@ function Karta({
                 : opisOkresuProbnego(plan)}
             </p>
           )}
-          <button
-            type="button"
+          <Button
+            variant={dostepny && !biezacy ? "primary" : "secondary"}
+            className="mt-5 w-full"
             disabled={!dostepny || zajety || biezacy}
             onClick={() => onKup(plan)}
-            className={`${PRZYCISK} mt-5 w-full ${
-              dostepny && !biezacy
-                ? "bg-accent-fill text-on-accent hover:bg-accent-fill-hover"
-                : "border border-line text-muted"
-            } disabled:cursor-default`}
           >
             {etykietaZakupu(dostepny, biezacy, zmiana, okres)}
-          </button>
+          </Button>
           {!dostepny && !biezacy && okres === "miesiac" && (
             <p className="mt-2 text-xs text-muted">
               Ten plan nie jest jeszcze w sprzedaży. Damy znać, gdy ruszy.
@@ -319,23 +315,22 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
                 maxLength={64}
                 onChange={(event) => setKupon(event.target.value)}
               />
-              <button type="submit" className={`${PRZYCISK} border border-line hover:bg-hover`}>
+              <Button variant="secondary" type="submit">
                 Sprawdź
-              </button>
+              </Button>
               {rabat && (
-                <button type="button" className={`${PRZYCISK} text-muted hover:text-fg`} onClick={usunKupon}>
+                <Button variant="ghost" onClick={usunKupon}>
                   Usuń kod
-                </button>
+                </Button>
               )}
             </form>
           ) : (
-            <button
-              type="button"
-              className={`${PRZYCISK} text-muted underline-offset-4 hover:text-fg hover:underline`}
+            <Button
+              variant="ghost"
               onClick={() => setPokazKod(true)}
             >
               Mam kod rabatowy
-            </button>
+            </Button>
           ))}
       </div>
 

@@ -22,10 +22,8 @@ import {
   type GrupaInfo,
   type PodgladZaproszenia,
 } from "./api";
+import { Button, IconButton } from "../ui";
 
-const PRZYCISK = "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
-const GLOWNY = `${PRZYCISK} bg-accent-fill text-on-accent hover:bg-accent-fill-hover disabled:opacity-60`;
-const DRUGI = `${PRZYCISK} border border-line text-muted hover:text-fg`;
 
 /** Token zaproszenia z fragmentu adresu (`#zaproszenie=…`), a ze starego odsyłacza — z zapytania. */
 export function tokenZaproszenia(fragment: string, zapytanie: string): string {
@@ -124,13 +122,13 @@ function KartaZaproszenia({
       )}
       <div className="mt-4 flex flex-wrap gap-2">
         {podglad && (
-          <button type="button" disabled={zajety} onClick={() => void przyjmij()} className={GLOWNY}>
+          <Button variant="primary" disabled={zajety} onClick={() => void przyjmij()}>
             Przyjmij zaproszenie
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={onZamknij} className={DRUGI}>
+        <Button variant="secondary" onClick={onZamknij}>
           {podglad ? "Nie teraz" : "Zamknij"}
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -154,15 +152,14 @@ function MenuCzlonka({
   if (!mogeUsunac && !mogePrzekazac) return null;
   return (
     <div className="relative">
-      <button
-        type="button"
-        aria-label={`Działania: ${czlonek.email}`}
+      <IconButton
+        icon={<MoreIcon size={16} />}
+        label={`Działania: ${czlonek.email}`}
+        size="sm"
+        hideTooltip
         aria-expanded={otwarte}
         onClick={() => setOtwarte((stan) => !stan)}
-        className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-fg"
-      >
-        <MoreIcon size={16} />
-      </button>
+      />
       {otwarte && (
         <div
           role="menu"
@@ -309,9 +306,9 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
             maxLength={120}
             className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-app px-3 text-sm text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
           />
-          <button type="submit" disabled={zajety} className={GLOWNY}>
+          <Button variant="primary" type="submit" disabled={zajety}>
             Załóż grupę
-          </button>
+          </Button>
         </form>
       </section>
     );
@@ -404,9 +401,9 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
               required
               className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-app px-3 text-sm text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
             />
-            <button type="submit" disabled={zajety || wolne === 0} className={GLOWNY}>
+            <Button variant="primary" type="submit" disabled={zajety || wolne === 0}>
               Zaproś
-            </button>
+            </Button>
           </form>
           {odsylacz && (
             <p className="mt-2 text-sm text-muted">
@@ -414,8 +411,8 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
               <code className="rounded-md border border-line px-1.5 py-0.5 text-xs break-all">{odsylacz}</code>
             </p>
           )}
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             disabled={zajety}
             onClick={async () => {
               const zgoda = await potwierdz({
@@ -426,10 +423,10 @@ export function Grupa({ onPrzyjecie, onZmianaPlanu }: { onPrzyjecie?: () => void
               });
               if (zgoda) void dzialaj(() => grupaApi.rozwiaz());
             }}
-            className={`${DRUGI} mt-4`}
+            className="mt-4"
           >
             Rozwiąż grupę
-          </button>
+          </Button>
         </>
       )}
     </section>
