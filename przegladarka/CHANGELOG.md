@@ -16,6 +16,9 @@ numer wydania Nexus.
 - Logowanie kontem Nexus (OAuth 2.1 + PKCE) i tokeny per usługa dla paneli.
 - Motywy z tokenów Nexus Design System, warianty ciemne Dark/AMOLED/Midnight.
 - Synchronizacja kolekcji i Workspaces przez prefy Sync (ADR-0027).
+- Wpis „Nexus settings” w menu aplikacji otwierający `chrome://nexus-settings`.
+- Przełączniki `--nexus-account-origin`, `--nexus-sync-url`, `--nexus-portal-origin`,
+  `--nexus-assistant-api`, `--nexus-cloud-api` (ADR-0034; tylko https albo http pętli zwrotnej).
 - Rodzaje profili i filtr treści profilu rodzinnego; katalog polityk `/etc/nexus-one/policies`
   (ADR-0028).
 - Nexus One Updater: tożsamość i serwer aktualizacji Nexus (`chrome/updater/branding.gni`).
@@ -30,6 +33,8 @@ numer wydania Nexus.
 - Strony WebUI ładują teksty przeglądarki (wcześniej zawsze po angielsku).
 - Sekcja Workspaces nie nadpisuje `Element.remove()`.
 - Przełączanie sidebara nie zamyka panelu, który dopiero się ładuje.
+- Logowanie kontem Nexus zaczyna autoryzację na originie portalu, gdzie jest sesja użytkownika;
+  wcześniej niezalogowany użytkownik nie wracał z portalu do przeglądarki (ADR-0023).
 
 ### Dodane (cd.)
 - `nexus_unittests`, skrypty `export-patches.sh`, `rebrand-strings.py`, `generate-strings.py`.
