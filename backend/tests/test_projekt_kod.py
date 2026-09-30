@@ -235,7 +235,9 @@ from nexus.config import Settings  # noqa: E402
 
 def test_podglad_podaje_plik_z_csp_sandbox(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
-    (katalog / "index.html").write_text('<link rel="stylesheet" href="css/style.css"><h1>Cześć</h1>', encoding="utf-8")
+    (katalog / "index.html").write_text(
+        '<link rel="stylesheet" href="css/style.css"><h1>Cześć</h1>', encoding="utf-8"
+    )
     (katalog / "css").mkdir()
     (katalog / "css/style.css").write_text("h1{color:red}", encoding="utf-8")
     strona = client.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html")
@@ -380,7 +382,10 @@ def test_wgrywanie_plikow(client: TestClient, settings: Settings) -> None:  # no
     odp = client.post(
         adres,
         params={"katalog": "media"},
-        files=[("pliki", ("../../ucieczka.png", b"PNG1", "image/png")), ("pliki", ("b.txt", b"bb", "text/plain"))],
+        files=[
+            ("pliki", ("../../ucieczka.png", b"PNG1", "image/png")),
+            ("pliki", ("b.txt", b"bb", "text/plain")),
+        ],
         headers=HEADERS,
     )
     assert odp.status_code == 201, odp.text
@@ -388,18 +393,37 @@ def test_wgrywanie_plikow(client: TestClient, settings: Settings) -> None:  # no
     assert (katalog / "media/ucieczka.png").read_bytes() == b"PNG1"
     assert not (katalog.parent / "ucieczka.png").exists()
     # drugi raz ta sama nazwa – 409, nic nie jest nadpisane
-    powtorka = client.post(adres, params={"katalog": "media"}, files=[("pliki", ("b.txt", b"nowy", "text/plain"))], headers=HEADERS)
+    powtorka = client.post(
+        adres,
+        params={"katalog": "media"},
+        files=[("pliki", ("b.txt", b"nowy", "text/plain"))],
+        headers=HEADERS,
+    )
     assert powtorka.status_code == 409
     assert (katalog / "media/b.txt").read_bytes() == b"bb"
-    za_duzy = client.post(adres, files=[("pliki", ("duzy.bin", b"x" * (5 * 1024 * 1024 + 1), "application/octet-stream"))], headers=HEADERS)
+    za_duzy = client.post(
+        adres,
+        files=[("pliki", ("duzy.bin", b"x" * (5 * 1024 * 1024 + 1), "application/octet-stream"))],
+        headers=HEADERS,
+    )
     assert za_duzy.status_code == 413 and not (katalog / "duzy.bin").exists()
     for zly in (".git", "../poza", "nie-ma"):
-        odp = client.post(adres, params={"katalog": zly}, files=[("pliki", ("c.txt", b"c", "text/plain"))], headers=HEADERS)
+        odp = client.post(
+            adres, params={"katalog": zly}, files=[("pliki", ("c.txt", b"c", "text/plain"))], headers=HEADERS
+        )
         assert odp.status_code in (400, 403, 404), zly
     assert not (katalog / ".git/c.txt").exists()
-    assert client.post(adres, files=[("pliki", ("", b"c", "text/plain"))], headers=HEADERS).status_code in (400, 422)
+    assert client.post(adres, files=[("pliki", ("", b"c", "text/plain"))], headers=HEADERS).status_code in (
+        400,
+        422,
+    )
     # nazwa zastrzeżona w podkatalogu (plik „.git” przekierowałby git w tym katalogu)
-    zastrzezona = client.post(adres, params={"katalog": "media"}, files=[("pliki", (".git", b"gitdir: /", "text/plain"))], headers=HEADERS)
+    zastrzezona = client.post(
+        adres,
+        params={"katalog": "media"},
+        files=[("pliki", (".git", b"gitdir: /", "text/plain"))],
+        headers=HEADERS,
+    )
     assert zastrzezona.status_code == 403 and not (katalog / "media/.git").exists()
 
 
@@ -413,7 +437,9 @@ def test_wyszukiwanie_w_plikach(client: TestClient, settings: Settings) -> None:
     assert odp.status_code == 200, odp.text
     assert odp.json() == [{"sciezka": "a.py", "wiersz": 2, "tekst": "szukane (1+1) [a]"}]
     wszystkie = client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "szukane"}).json()
-    assert {w["sciezka"] for w in wszystkie} == {"a.py", "nieśledzony.txt"}, "binarny plik nie jest przeszukiwany"
+    assert {w["sciezka"] for w in wszystkie} == {"a.py", "nieśledzony.txt"}, (
+        "binarny plik nie jest przeszukiwany"
+    )
     assert client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": "-e nic"}).json() == []
     assert client.get(f"/api/kod/projekty/{PROJEKT}/szukaj", params={"q": ""}).status_code == 422
 
@@ -442,7 +468,12 @@ def test_operacje_na_plikach_wylacznie_dla_wlasciciela(client: TestClient, setti
     assert obcy.patch(f"{baza}/pliki", json={"z": "a.txt", "na": "b.txt"}, headers=HEADERS).status_code == 404
     assert obcy.delete(f"{baza}/pliki", params={"sciezka": "a.txt"}, headers=HEADERS).status_code == 404
     assert obcy.get(f"{baza}/szukaj", params={"q": "a"}).status_code == 404
-    assert obcy.post(f"{baza}/pliki/wgraj", files=[("pliki", ("c.txt", b"c", "text/plain"))], headers=HEADERS).status_code == 404
+    assert (
+        obcy.post(
+            f"{baza}/pliki/wgraj", files=[("pliki", ("c.txt", b"c", "text/plain"))], headers=HEADERS
+        ).status_code
+        == 404
+    )
     assert (katalog / "a.txt").is_file() and not (katalog / "x").exists()
 
 
@@ -478,10 +509,18 @@ def test_dwa_konta_moga_miec_projekt_o_tej_samej_nazwie(client: TestClient, sett
     nazwy_a = {w["name"] for w in client.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]}
     nazwy_b = {w["name"] for w in obcy.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]}
     assert "tylko-a.txt" in nazwy_a and "tylko-a.txt" not in nazwy_b
-    assert obcy.put(
-        "/api/kod/projekty/sklep-demo/plik", params={"sciezka": "tylko-b.txt"}, json={"tresc": "b"}, headers=HEADERS
-    ).status_code == 200
-    assert "tylko-b.txt" not in {w["name"] for w in client.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]}
+    assert (
+        obcy.put(
+            "/api/kod/projekty/sklep-demo/plik",
+            params={"sciezka": "tylko-b.txt"},
+            json={"tresc": "b"},
+            headers=HEADERS,
+        ).status_code
+        == 200
+    )
+    assert "tylko-b.txt" not in {
+        w["name"] for w in client.get("/api/kod/projekty/sklep-demo/drzewo").json()["entries"]
+    }
     assert (katalog_a / "tylko-b.txt").exists() is False
     # listy projektów: każde konto ma jeden
     assert [p["name"] for p in client.get("/api/kod/projekty").json()] == ["sklep-demo"]
@@ -519,7 +558,10 @@ def test_projekt_sprzed_przestrzeni_kont_zostaje_na_miejscu(client: TestClient, 
     assert obcy.get("/api/kod/projekty").json() == []
     assert obcy.post("/api/kod/projekty", json={"name": "stary"}, headers=HEADERS).status_code == 201
     assert (stary / "dane.txt").read_text(encoding="utf-8") == "nie zginie"
-    assert client.get("/api/kod/projekty/stary/plik", params={"sciezka": "dane.txt"}).json()["text"] == "nie zginie"
+    assert (
+        client.get("/api/kod/projekty/stary/plik", params={"sciezka": "dane.txt"}).json()["text"]
+        == "nie zginie"
+    )
     assert "dane.txt" not in {w["name"] for w in obcy.get("/api/kod/projekty/stary/drzewo").json()["entries"]}
 
 
@@ -568,7 +610,6 @@ def test_usuniecie_konta_kasuje_tylko_jego_projekty(settings: Settings) -> None:
 
 import uuid as _uuid  # noqa: E402
 
-from nexus.agent import sesje_kodu  # noqa: E402
 from nexus.agent.runner import AgentRunner, BladZlecenia  # noqa: E402
 
 
@@ -620,7 +661,9 @@ def test_sesja_z_drzewem_zaklada_worktree_i_galaz(client: TestClient, settings: 
     assert dane["galaz"].startswith("nexus/sesja-") and dane["drzewo"].startswith(".nexus-sesje/")
     drzewo = katalog / dane["drzewo"]
     assert (drzewo / "README.md").is_file() and (drzewo / ".git").is_file()
-    galezie = subprocess.run(["git", "-C", str(katalog), "branch", "--list", dane["galaz"]], capture_output=True, text=True).stdout
+    galezie = subprocess.run(
+        ["git", "-C", str(katalog), "branch", "--list", dane["galaz"]], capture_output=True, text=True
+    ).stdout
     assert dane["galaz"] in galezie
     # .nexus-sesje nie jest widoczne w drzewie, zmianach, ZIP-ie, wyszukiwaniu ani podglądzie
     nazwy = {w["name"] for w in client.get(f"/api/kod/projekty/{PROJEKT}/drzewo").json()["entries"]}
@@ -636,15 +679,21 @@ def test_sesja_z_drzewem_zaklada_worktree_i_galaz(client: TestClient, settings: 
     for parametry in ({}, {"git": "1"}):
         zawartosc = client.get(f"/api/kod/projekty/{PROJEKT}/zip", params=parametry).content
         assert not [n for n in zipfile.ZipFile(io.BytesIO(zawartosc)).namelist() if ".nexus-sesje" in n]
-    assert client.put(
-        f"/api/kod/projekty/{PROJEKT}/plik", params={"sciezka": f"{dane['drzewo']}/x.txt"}, json={"tresc": "x"}, headers=HEADERS
-    ).status_code == 403
+    assert (
+        client.put(
+            f"/api/kod/projekty/{PROJEKT}/plik",
+            params={"sciezka": f"{dane['drzewo']}/x.txt"},
+            json={"tresc": "x"},
+            headers=HEADERS,
+        ).status_code
+        == 403
+    )
     # sesja pojawia się na liście z gałęzią
     lista = client.get(f"/api/kod/projekty/{PROJEKT}/rozmowy").json()
     assert lista[0]["galaz"] == dane["galaz"] and lista[0]["tryb"] == "drzewo"
 
 
-def test_dwa_przebiegi_w_projekcie_nie_dziela_katalogu_roboczego(client: TestClient, settings: Settings) -> None:  # noqa: F811
+def test_dwa_przebiegi_nie_dziela_katalogu(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
     a = _sesja(client, "drzewo", "A").json()
     b = _sesja(client, "drzewo", "B").json()
@@ -659,11 +708,13 @@ def test_dwa_przebiegi_w_projekcie_nie_dziela_katalogu_roboczego(client: TestCli
     (ka / "z-a.txt").write_text("a", encoding="utf-8")
     assert not (kb / "z-a.txt").exists() and not (katalog / "z-a.txt").exists()
     # w piaskownicy drzewo dostaje zapis do .git projektu (obiekty i gałęzie)
-    assert _opcje(settings, _rozmowa_meta(client, settings, a["id"])).git_projektu == katalog.resolve() / ".git"
+    assert (
+        _opcje(settings, _rozmowa_meta(client, settings, a["id"])).git_projektu == katalog.resolve() / ".git"
+    )
     assert _opcje(settings, _rozmowa_meta(client, settings, wspolna["id"])).git_projektu is None
 
 
-def test_podmienione_metadane_drzewa_nie_wskazuja_poza_projekt(client: TestClient, settings: Settings) -> None:  # noqa: F811
+def test_metadane_drzewa_nie_wskazuja_poza(client: TestClient, settings: Settings) -> None:  # noqa: F811
     z_projektem(client, settings)
     for zla in ("../../etc", "/etc", ".nexus-sesje/../../x", "inny/katalog"):
         with __import__("pytest").raises(BladZlecenia):
@@ -676,15 +727,24 @@ def test_scalenie_bez_konfliktu(client: TestClient, settings: Settings) -> None:
     katalog = z_projektem(client, settings)
     sesja = _sesja(client, "drzewo", "Nowa funkcja").json()
     drzewo = katalog / sesja["drzewo"]
-    (drzewo / "funkcja.py").write_text("print(1)\n", encoding="utf-8")  # niezatwierdzone – scalenie je obejmie
+    (drzewo / "funkcja.py").write_text(
+        "print(1)\n", encoding="utf-8"
+    )  # niezatwierdzone – scalenie je obejmie
     odp = client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{sesja['id']}/scal", headers=HEADERS)
     assert odp.status_code == 200, odp.text
     assert odp.json()["scalono"] is True and odp.json()["konflikty"] == []
     assert (katalog / "funkcja.py").read_text(encoding="utf-8") == "print(1)\n"
-    log = subprocess.run(["git", "-C", str(katalog), "log", "--merges", "--format=%s"], capture_output=True, text=True).stdout
+    log = subprocess.run(
+        ["git", "-C", str(katalog), "log", "--merges", "--format=%s"], capture_output=True, text=True
+    ).stdout
     assert "Scalenie sesji „Nowa funkcja”" in log
     # kolejne scalenie bez zmian też się udaje
-    assert client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{sesja['id']}/scal", headers=HEADERS).json()["scalono"] is True
+    assert (
+        client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{sesja['id']}/scal", headers=HEADERS).json()[
+            "scalono"
+        ]
+        is True
+    )
 
 
 def test_scalenie_z_konfliktem_przerywa_i_podaje_pliki(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -710,12 +770,21 @@ def test_scalenie_z_konfliktem_przerywa_i_podaje_pliki(client: TestClient, setti
 def test_scal_dla_sesji_wspolnej_i_cudzej(client: TestClient, settings: Settings) -> None:  # noqa: F811
     z_projektem(client, settings)
     wspolna = _sesja(client, "wspolne").json()
-    assert client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{wspolna['id']}/scal", headers=HEADERS).status_code == 400
-    assert client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{_uuid.uuid4()}/scal", headers=HEADERS).status_code == 404
+    assert (
+        client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{wspolna['id']}/scal", headers=HEADERS).status_code
+        == 400
+    )
+    assert (
+        client.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{_uuid.uuid4()}/scal", headers=HEADERS).status_code
+        == 404
+    )
     drzewo = _sesja(client, "drzewo").json()
     obcy = _drugie_konto(client)
     assert obcy.post("/api/kod/projekty", json={"name": PROJEKT}, headers=HEADERS).status_code == 201
-    assert obcy.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{drzewo['id']}/scal", headers=HEADERS).status_code == 404
+    assert (
+        obcy.post(f"/api/kod/projekty/{PROJEKT}/rozmowy/{drzewo['id']}/scal", headers=HEADERS).status_code
+        == 404
+    )
 
 
 def test_scal_czeka_na_koniec_przebiegu_sesji(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -748,28 +817,38 @@ def test_blokada_w_trybie_wspolnym_daje_409_i_tryb_przegladu(client: TestClient,
     (katalog / "a.txt").write_text("x", encoding="utf-8")
     _przebieg_dla(settings, pierwsza["id"])
     # druga sesja we wspólnym drzewie nie może zlecić pracy
-    odp = client.post(f"/api/conversations/{druga['id']}/messages", json={"text": "zmień coś"}, headers=HEADERS)
+    odp = client.post(
+        f"/api/conversations/{druga['id']}/messages", json={"text": "zmień coś"}, headers=HEADERS
+    )
     assert odp.status_code == 409, odp.text
     assert "W projekcie pracuje sesja „Pierwsza”" in odp.json()["detail"]
     # sesja z osobnym drzewem nie jest blokowana (poza limitem zadań planu, który nie dotyczy tego testu)
-    osobna_odp = client.post(f"/api/conversations/{osobna['id']}/messages", json={"text": "zmień coś"}, headers=HEADERS)
+    osobna_odp = client.post(
+        f"/api/conversations/{osobna['id']}/messages", json={"text": "zmień coś"}, headers=HEADERS
+    )
     assert "W projekcie pracuje sesja" not in (osobna_odp.text if osobna_odp.status_code == 409 else "")
     # zapis z okna do wspólnego katalogu też czeka
     zapis = client.put(
-        f"/api/kod/projekty/{PROJEKT}/plik", params={"sciezka": "a.txt"}, json={"tresc": "y"}, headers={**HEADERS, "If-Match": sha("x")}
+        f"/api/kod/projekty/{PROJEKT}/plik",
+        params={"sciezka": "a.txt"},
+        json={"tresc": "y"},
+        headers={**HEADERS, "If-Match": sha("x")},
     )
     assert zapis.status_code == 409
     # przebieg sesji z osobnym drzewem nie blokuje wspólnego katalogu
     assert (katalog / "a.txt").read_text(encoding="utf-8") == "x"
 
 
-def test_przebieg_w_osobnym_drzewie_nie_blokuje_zapisu_we_wspolnym(client: TestClient, settings: Settings) -> None:  # noqa: F811
+def test_osobne_drzewo_nie_blokuje_wspolnego(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
     osobna = _sesja(client, "drzewo", "Osobna").json()
     (katalog / "a.txt").write_text("x", encoding="utf-8")
     _przebieg_dla(settings, osobna["id"])
     zapis = client.put(
-        f"/api/kod/projekty/{PROJEKT}/plik", params={"sciezka": "a.txt"}, json={"tresc": "y"}, headers={**HEADERS, "If-Match": sha("x")}
+        f"/api/kod/projekty/{PROJEKT}/plik",
+        params={"sciezka": "a.txt"},
+        json={"tresc": "y"},
+        headers={**HEADERS, "If-Match": sha("x")},
     )
     assert zapis.status_code == 200, zapis.text
 
@@ -781,9 +860,16 @@ def test_usuniecie_sesji_usuwa_drzewo_i_galaz(client: TestClient, settings: Sett
     assert drzewo.is_dir()
     assert client.delete(f"/api/conversations/{sesja['id']}", headers=HEADERS).status_code == 200
     assert not drzewo.exists()
-    galezie = subprocess.run(["git", "-C", str(katalog), "branch", "--list", "nexus/*"], capture_output=True, text=True).stdout
+    galezie = subprocess.run(
+        ["git", "-C", str(katalog), "branch", "--list", "nexus/*"], capture_output=True, text=True
+    ).stdout
     assert galezie.strip() == ""
-    assert subprocess.run(["git", "-C", str(katalog), "worktree", "list"], capture_output=True, text=True).stdout.count("\n") == 1
+    assert (
+        subprocess.run(
+            ["git", "-C", str(katalog), "worktree", "list"], capture_output=True, text=True
+        ).stdout.count("\n")
+        == 1
+    )
 
 
 def test_drzewo_wymaga_repozytorium_z_commitem(client: TestClient, settings: Settings) -> None:  # noqa: F811

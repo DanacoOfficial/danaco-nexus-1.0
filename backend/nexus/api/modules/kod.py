@@ -56,7 +56,8 @@ from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, Run
 
 api = APIRouter(prefix="/api/kod", tags=["kod"], dependencies=[Depends(require_session)])
-#: Trasy bez sesji aplikacji (podgląd w ramce z piaskownicy nie niesie ciasteczek) – dostęp daje podpisany adres.
+#: Trasy bez sesji aplikacji (podgląd w ramce z piaskownicy nie niesie ciasteczek)
+#: – dostęp daje podpisany adres.
 publiczny = APIRouter(prefix="/api/kod", tags=["kod"])
 router = APIRouter()
 
@@ -82,7 +83,9 @@ class NewConversation(BaseModel):
     title: str | None = Field(None, max_length=200)
     tryb: Literal["wspolne", "drzewo"] = Field(
         "wspolne",
-        description="wspolne – wspólne drzewo projektu (z blokadą zapisu); drzewo – osobne drzewo robocze i gałąź.",
+        description=(
+            "wspolne – wspólne drzewo projektu (z blokadą zapisu); drzewo – osobne drzewo robocze i gałąź."
+        ),
     )
 
 
@@ -415,7 +418,9 @@ def _dozwolona_sciezka(root: Path, relative: str) -> Path:
     """Ścieżka w projekcie (przez ``_inside``) spoza ``.git`` i ``.nexus-sesje``."""
     path = _inside(root, relative)
     if _zastrzezona(root, path):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać.")
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać."
+        )
     if path == root.resolve():
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Wskaż plik lub katalog wewnątrz projektu.")
     return path
@@ -1141,7 +1146,9 @@ def _wpis(root: Path, relative: str) -> Path:
     rodzic = _inside(root, pure.parent.as_posix())
     wpis = rodzic / pure.name
     if _zastrzezona(root, wpis):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać.")
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać."
+        )
     return wpis
 
 
@@ -1200,7 +1207,9 @@ async def upload_files(
     root = await _project(request, name)
     cel = root.resolve() if not katalog.strip("/") else _dozwolona_sciezka(root, katalog)
     if _zastrzezona(root, cel):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać.")
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Ten katalog jest zastrzeżony i nie można go zmieniać."
+        )
     if not cel.is_dir():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono katalogu.")
     if not pliki or len(pliki) > WGRAJ_MAX_PLIKOW:
@@ -1216,7 +1225,8 @@ async def upload_files(
             raise HTTPException(
                 status.HTTP_413_CONTENT_TOO_LARGE, f"Plik „{nazwa}” jest większy niż 5 MB."
             )
-        if any(nazwa == wczesniej for wczesniej, _ in przyjete) or (cel / nazwa).exists() or (cel / nazwa).is_symlink():
+        zajeta = any(nazwa == wczesniej for wczesniej, _ in przyjete)
+        if zajeta or (cel / nazwa).exists() or (cel / nazwa).is_symlink():
             raise HTTPException(status.HTTP_409_CONFLICT, f"Plik „{nazwa}” już istnieje w tym katalogu.")
         przyjete.append((nazwa, dane))
 
@@ -1395,7 +1405,9 @@ def _odpowiedz_podgladu(root: Path, sciezka: str, przekierowanie: str) -> Respon
 
 
 @api.get("/projekty/{name}/podglad-adres")
-async def adres_podgladu(name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)) -> dict[str, Any]:
+async def adres_podgladu(
+    name: str, request: Request, owner: uuid.UUID = Depends(wlasciciel)
+) -> dict[str, Any]:
     """Adres podglądu do ramki: katalog projektu pod podpisanym tokenem (ważny 12 godzin)."""
     await _project(request, name)
     token = token_podgladu(_settings(request), owner, name)

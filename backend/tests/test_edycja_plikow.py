@@ -26,9 +26,12 @@ def sha(tresc: str | bytes) -> str:
 
 
 def zaloguj(klient: TestClient) -> None:
-    assert klient.post(
-        "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
-    ).status_code == 200
+    assert (
+        klient.post(
+            "/api/auth/login", json={"username": "admin", "password": PASSWORD}, headers=HEADERS
+        ).status_code
+        == 200
+    )
 
 
 def z_projektem(klient: TestClient, ustawienia: Settings, nazwa: str = PROJEKT) -> Path:  # noqa: F811
@@ -43,7 +46,10 @@ def zapisz(klient: TestClient, sciezka: str, tresc: str, if_match: str | None = 
     if if_match is not None:
         naglowki["If-Match"] = if_match
     return klient.put(
-        f"/api/kod/projekty/{nazwa}/plik", params={"sciezka": sciezka}, json={"tresc": tresc}, headers=naglowki
+        f"/api/kod/projekty/{nazwa}/plik",
+        params={"sciezka": sciezka},
+        json={"tresc": tresc},
+        headers=naglowki,
     )
 
 

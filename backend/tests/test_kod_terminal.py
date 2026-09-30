@@ -204,7 +204,7 @@ def test_nawiasy_w_cudzyslowie_to_zwykly_argument(
         "node -e \"console.log(1)\"",
         "echo 'a | b; c > d'",
         'echo "$(nie-podstawia)"',
-        "echo a\;b",
+        r"echo a\;b",
     ],
 )
 def test_rozbierz_przepuszcza_znaki_w_cudzyslowie(polecenie: str, tmp_path) -> None:  # noqa: ANN001
