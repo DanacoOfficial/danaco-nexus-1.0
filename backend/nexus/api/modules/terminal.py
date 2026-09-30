@@ -98,8 +98,14 @@ KOLUMNY_MAX = 1000
 WIERSZE_MAX = 500
 CZAS_SIGHUP_S = 2.0
 
-PATH_PODSTAWOWY = ("/danaco/programy/bin", "/danaco/programy/kod/node/bin")
+#: Node przed systemem: ``npm`` (``#!/usr/bin/env node``) musi dostać Node z tego samego katalogu.
+PATH_NODE = ("/danaco/programy/kod/node/bin",)
 PATH_SYSTEMOWY = ("/usr/local/bin", "/usr/bin", "/bin")
+#: Nakładki serwera (np. ``rm`` przenoszący do kosza ``/danaco/kosz``, niewidocznego w piaskownicy)
+#: idą za systemem: w powłoce projektu działają zwykłe programy, nakładki tylko dla brakujących nazw.
+PATH_NAKLADKI = ("/danaco/programy/bin",)
+#: Nazwy spoza wykazu poleceń klienta (tożsamość produktu: bez nazw silnika AI w interfejsie).
+POLECENIA_UKRYTE = frozenset({"claude"})
 KATALOG_DOMOWY = ".terminal"
 
 BASHRC = r"""# Powłoka terminala Nexusa. Ten plik możesz zmienić – zostanie, dopóki go nie usuniesz.
@@ -658,7 +664,8 @@ def _rozmiar_pty(master: int, wiersze: int, kolumny: int) -> None:
 
 
 def sciezka_programow() -> str:
-    """``PATH`` powłoki: łańcuch narzędzi Nexusa (``/danaco/programy/…`` z ``PATH`` serwera) i system.
+    """``PATH`` powłoki: Node łańcucha narzędzi, system, pozostałe katalogi ``/danaco/programy/…``
+    z ``PATH`` serwera, na końcu nakładki serwera.
 
     Z ``PATH`` serwera wchodzą wyłącznie katalogi łańcucha narzędzi — to jedyne, co piaskownica
     montuje poza ``/usr``; ścieżki środowisk wirtualnych i katalogów serwera zostają za progiem.
@@ -668,7 +675,7 @@ def sciezka_programow() -> str:
         for wpis in os.environ.get("PATH", "").split(":")
         if wpis.startswith(f"{TOOLCHAIN}/") and Path(wpis).is_dir()
     ]
-    return ":".join(dict.fromkeys((*PATH_PODSTAWOWY, *z_serwera, *PATH_SYSTEMOWY)))
+    return ":".join(dict.fromkeys((*PATH_NODE, *PATH_SYSTEMOWY, *z_serwera, *PATH_NAKLADKI)))
 
 
 def _przygotuj_dom(dom: Path) -> None:
@@ -896,7 +903,11 @@ def programy_piaskownicy() -> list[str]:
         try:
             with os.scandir(katalog) as wpisy:
                 for wpis in wpisy:
-                    if wpis.name.startswith(".") or not os.access(wpis.path, os.X_OK):
+                    if (
+                        wpis.name.startswith(".")
+                        or wpis.name in POLECENIA_UKRYTE
+                        or not os.access(wpis.path, os.X_OK)
+                    ):
                         continue
                     with contextlib.suppress(OSError):
                         if wpis.is_file():  # dowiązania do plików też (bash, python3)

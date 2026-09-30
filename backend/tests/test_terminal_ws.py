@@ -284,8 +284,10 @@ def test_sciezka_programow_zawiera_lancuch_narzedzi_bez_katalogow_serwera(
         "/danaco/nexus/repozytorium/.venv/bin:/danaco/programy/kod/rust/cargo/bin:/usr/bin:/nie/ma/tego",
     )
     sciezka = terminal.sciezka_programow().split(":")
-    assert sciezka[:2] == ["/danaco/programy/bin", "/danaco/programy/kod/node/bin"]
-    assert sciezka[-3:] == ["/usr/local/bin", "/usr/bin", "/bin"]
+    assert sciezka[:4] == ["/danaco/programy/kod/node/bin", "/usr/local/bin", "/usr/bin", "/bin"]
+    # Nakładki serwera (``rm`` do kosza niewidocznego w piaskownicy) nie zasłaniają programów systemu.
+    assert sciezka[-1] == "/danaco/programy/bin"
+    assert "/danaco/programy/kod/rust/cargo/bin" in sciezka
     assert not any(wpis.startswith("/danaco/nexus") or wpis == "/nie/ma/tego" for wpis in sciezka)
     assert len(sciezka) == len(set(sciezka))
 
@@ -302,6 +304,7 @@ def test_lista_polecen_wymaga_sesji_i_zawiera_podstawowe_programy(
     assert {"ls", "cat", "grep", "bash", "python3"} <= set(polecenia)
     assert polecenia == sorted(set(polecenia))
     assert not any(nazwa.startswith(".") for nazwa in polecenia)
+    assert "claude" not in polecenia
 
 
 # --- powłoka w piaskownicy ---------------------------------------------------------------------
@@ -600,6 +603,11 @@ def test_zapis_tylko_w_projekcie(client: TestClient, settings: Settings) -> None
         )
         assert "nie-wolno" in odpowiedz  # komunikat o odmowie zapisu
     assert (katalog / "wolno.txt").is_file()
+    with terminal_ws(client) as gniazdo:
+        gniazdo.czekaj(r"\$ ")
+        # ``rm`` z systemu, nie nakładka serwera przenosząca do kosza (w piaskownicy go nie ma).
+        gniazdo.polecenie('cd "$NEXUS_KATALOG" && rm wolno.txt && echo usun-$((4*4))', r"usun-16")
+    assert not (katalog / "wolno.txt").exists()
     assert (katalog / ".terminal" / ".gitignore").read_text() == "*\n"
 
 
