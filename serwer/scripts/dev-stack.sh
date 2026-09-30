@@ -57,8 +57,8 @@ stop() {
 }
 
 wait_tcp() {
-  local host=$1 port=$2 name=$3
-  for _ in $(seq 1 100); do
+  local host=$1 port=$2 name=$3 attempts=${4:-100}
+  for _ in $(seq 1 "$attempts"); do
     if (exec 3<>"/dev/tcp/$host/$port") 2>/dev/null; then return 0; fi
     sleep 0.2
   done
@@ -112,12 +112,37 @@ stalwart_env() {
     "$@"
 }
 
+# Integration tests create OIDC directories with a throwaway issuer and webhooks to throwaway receivers;
+# when a run is interrupted before its cleanup they stay in the registry. The reload then waits on the
+# dead issuer's discovery past the 60 s timeout of stalwart-cli, and the webhook floods the log with
+# delivery errors. Only the Nexus Accounts directory and the control-plane webhook belong to the stack.
+remove_test_leftovers() {
+  local user=$1 password=$2 id webhooks
+  local -a ids=()
+  local -a cli=(env STALWART_URL="http://127.0.0.1:$(port stalwart.http)" STALWART_USER="$user"
+    STALWART_PASSWORD="$password" "$STALWART_CLI" --no-color)
+  ids=()
+  for id in $("${cli[@]}" query Directory 2>/dev/null | awk 'NR > 1 { print $1 }'); do
+    "${cli[@]}" get Directory "$id" 2>/dev/null | grep -q 'Description: Nexus Accounts contract test' && ids+=("$id")
+  done
+  if ((${#ids[@]})); then
+    log "removing ${#ids[@]} OIDC directories left by integration tests"
+    "${cli[@]}" delete Directory --ids "$(IFS=,; echo "${ids[*]}")" >>"$RUN/logs/stalwart-apply.log" 2>&1
+  fi
+  webhooks=$("${cli[@]}" query WebHook 2>/dev/null | awk 'NR > 1 && $2 !~ /\/internal\/webhooks\/stalwart$/ { print $1 }' | paste -sd,)
+  if [[ -n $webhooks ]]; then
+    log "removing webhooks left by integration tests: $webhooks"
+    "${cli[@]}" delete WebHook --ids "$webhooks" >>"$RUN/logs/stalwart-apply.log" 2>&1
+  fi
+}
+
 apply_plan() {
   local user=$1 password=$2
   stalwart_env node "$SERVER/packages/stalwart-plan/dist/cli.js" "$RUN/environment.json" |
     STALWART_URL="http://127.0.0.1:$(port stalwart.http)" STALWART_USER=$user STALWART_PASSWORD=$password \
       "$STALWART_CLI" --no-color apply --stdin >"$RUN/logs/stalwart-apply.log" 2>&1 ||
     fail "stalwart-cli apply failed (see $RUN/logs/stalwart-apply.log)"
+  remove_test_leftovers "$user" "$password"
   # Session parameters (sender authentication, limits) are read at reload, not when the registry changes.
   STALWART_URL="http://127.0.0.1:$(port stalwart.http)" STALWART_USER=$user STALWART_PASSWORD=$password \
     "$STALWART_CLI" --no-color create Action/ReloadSettings >>"$RUN/logs/stalwart-apply.log" 2>&1 ||
@@ -200,8 +225,10 @@ CONF
   [[ -f $RUN/stalwart/.bootstrapped ]] || bootstrap_stalwart
   # The webhook signature key is read by Stalwart from its environment (plan: EnvironmentVariable).
   start stalwart env NEXUS_WEBHOOK_KEY="$(cat "$RUN/secrets/webhook")" "$STALWART" --config="$RUN/stalwart/config.json"
-  wait_tcp 127.0.0.1 "$(port stalwart.http)" stalwart
-  wait_tcp 127.0.0.1 "$(port stalwart.smtp)" stalwart
+  # Stalwart opens its listeners only after building the registry, which takes over 30 s on a data
+  # store that integration tests have filled: wait up to 3 minutes.
+  wait_tcp 127.0.0.1 "$(port stalwart.http)" stalwart 900
+  wait_tcp 127.0.0.1 "$(port stalwart.smtp)" stalwart 900
   # Every start re-applies the plan, so a changed environment converges without a reset.
   apply_plan administrator@example.com "$(cat "$RUN/secrets/admin")"
   write_stack_env
