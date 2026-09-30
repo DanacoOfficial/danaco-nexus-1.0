@@ -107,6 +107,16 @@ export function adresStronyProduktu(userAgent: string | null = typeof navigator 
   return userAgent !== null && jestOknemAplikacji(userAgent) ? SCIEZKA.stronaProduktu : "/";
 }
 
+/**
+ * Adres „Strona produktu” ustalany po zamontowaniu: pierwszy render (także prerender strony
+ * po stronie serwera) daje „/”, więc hydratacja nie trafia na inny `href` w oknie aplikacji.
+ */
+function useAdresStronyProduktu(): string {
+  const [adres, setAdres] = useState("/");
+  useEffect(() => setAdres(adresStronyProduktu()), []);
+  return adres;
+}
+
 const POZYCJE = MAPA_PORTALU.flatMap((grupa) => grupa.pozycje);
 /**
  * Pozycje paska nagłówka. Pasmo treści ma 1120 px na laptopie (1200 px pasma minus
@@ -178,7 +188,7 @@ function MapaPortalu({
   className?: string;
 }) {
   const Obszar = obszarNawigacji ? "nav" : "div";
-  const adresProduktu = adresStronyProduktu();
+  const adresProduktu = useAdresStronyProduktu();
   return (
     <Obszar className={className} aria-label={obszarNawigacji ? tytul : undefined}>
       <h2 className={tytulUkryty ? "sr-only" : "font-heading text-xl font-semibold text-fg"}>{tytul}</h2>
