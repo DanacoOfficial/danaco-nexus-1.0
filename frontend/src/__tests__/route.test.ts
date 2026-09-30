@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { adresStronyProduktu, parseRoute, przeniesienie, resolveScreen, routePath, safeNext } from "../shell/route";
+import {
+  adresStronyProduktu,
+  adresZUkladu,
+  indeksGlownegoPanelu,
+  parseRoute,
+  przeniesienie,
+  resolveScreen,
+  routePath,
+  safeNext,
+  trasaZUkladu,
+  ukladZTrasy,
+} from "../shell/route";
+import type { UkladPaneli } from "../shell/panele/model";
 
 const ID = "0b8f3c1e-3c52-4d0f-9d61-8c1a2b3c4d5e";
 
@@ -134,5 +146,126 @@ describe("adresStronyProduktu", () => {
   it("adres z przeglądarki i z okna aplikacji otwiera stronę produktu, nie aplikację", () => {
     expect(parseRoute(adresStronyProduktu(false), "", false).view).toBe("landing");
     expect(parseRoute(adresStronyProduktu(true), "", true).view).toBe("landing");
+  });
+});
+
+const ID2 = "9a7e6d5c-4b3a-4c2d-8e1f-0a9b8c7d6e5f";
+
+describe("parametr ?obok=", () => {
+  it("rozmowa obok przy rozmowie i przy nowym czacie", () => {
+    expect(parseRoute(`/c/${ID}`, `?obok=${ID2}`)).toEqual({
+      view: "chat",
+      conversationId: ID,
+      obok: { rodzaj: "rozmowa", id: ID2 },
+    });
+    expect(parseRoute("/czat", `?obok=${ID2}`)).toEqual({
+      view: "chat",
+      conversationId: null,
+      obok: { rodzaj: "rozmowa", id: ID2 },
+    });
+  });
+
+  it("moduł obok: m:<id>", () => {
+    expect(parseRoute(`/c/${ID}`, "?obok=m:pliki")).toEqual({
+      view: "chat",
+      conversationId: ID,
+      obok: { rodzaj: "modul", id: "pliki" },
+    });
+  });
+
+  it("nieprawidłowa wartość jest ignorowana, trasa zostaje bez obok", () => {
+    const nieprawidlowe = [
+      "",
+      "abc",
+      "nie-uuid",
+      `${ID2}x`,
+      "m:",
+      "m:../x",
+      "m:Pliki",
+      `m:${"a".repeat(41)}`,
+      "m:czat",
+      "m:chat",
+      "javascript:alert(1)",
+      "//obcy.example",
+      ID, // ta sama rozmowa co główna
+    ];
+    for (const wartosc of nieprawidlowe) {
+      expect(parseRoute(`/c/${ID}`, `?obok=${encodeURIComponent(wartosc)}`), wartosc).toEqual({
+        view: "chat",
+        conversationId: ID,
+      });
+    }
+  });
+
+  it("nie poluzowuje białej listy: obok nie zmienia adresów spoza niej", () => {
+    expect(parseRoute("/cokolwiek", `?obok=${ID2}`)).toEqual({ view: "notFound", sciezka: "/cokolwiek" });
+    expect(parseRoute("/c/nie-uuid", `?obok=${ID2}`)).toEqual({ view: "notFound", sciezka: "/c/nie-uuid" });
+    expect(parseRoute("/czatt", "?obok=m:pliki")).toEqual({ view: "notFound", sciezka: "/czatt" });
+    expect(parseRoute("/start", `?obok=${ID2}`)).toEqual({ view: "landing" });
+    expect(parseRoute("/zaloguj", `?obok=${ID2}`)).toEqual({ view: "login" });
+    // Moduł nie przyjmuje obok: parametr dotyczy tras czatu.
+    expect(parseRoute("/m/pliki", `?obok=${ID2}`)).toEqual({ view: "module", moduleId: "pliki" });
+  });
+
+  it("routePath odwraca parseRoute", () => {
+    for (const [sciezka, zapytanie] of [
+      ["/czat", `?obok=${ID2}`],
+      [`/c/${ID}`, `?obok=${ID2}`],
+      [`/c/${ID}`, "?obok=m:kod"],
+    ] as const) {
+      expect(routePath(parseRoute(sciezka, zapytanie))).toBe(`${sciezka}${zapytanie}`);
+    }
+  });
+});
+
+describe("układ paneli a adres", () => {
+  const uklad = (panele: UkladPaneli["panele"], aktywny: 0 | 1 = 0): UkladPaneli => ({ panele, proporcja: 0.5, aktywny });
+
+  it("adres z układu: pierwszy panel z adresem jest główny, drugi to obok", () => {
+    expect(adresZUkladu(uklad([{ rodzaj: "rozmowa", id: ID }]))).toBe(`/c/${ID}`);
+    expect(adresZUkladu(uklad([{ rodzaj: "rozmowa", id: ID }, { rodzaj: "rozmowa", id: ID2 }]))).toBe(`/c/${ID}?obok=${ID2}`);
+    expect(adresZUkladu(uklad([{ rodzaj: "rozmowa", id: ID }, { rodzaj: "modul", modul: "pliki" }]))).toBe(`/c/${ID}?obok=m:pliki`);
+    expect(adresZUkladu(uklad([{ rodzaj: "rozmowa", id: null }, { rodzaj: "rozmowa", id: ID2 }]))).toBe(`/czat?obok=${ID2}`);
+  });
+
+  it("panel bez adresu (plik, terminal, podgląd, nowa rozmowa obok) nie trafia do adresu", () => {
+    expect(adresZUkladu(uklad([{ rodzaj: "rozmowa", id: ID }, { rodzaj: "terminal" }]))).toBe(`/c/${ID}`);
+    expect(adresZUkladu(uklad([{ rodzaj: "rozmowa", id: ID }, { rodzaj: "rozmowa", id: null }]))).toBe(`/c/${ID}`);
+    expect(adresZUkladu(uklad([{ rodzaj: "terminal" }, { rodzaj: "rozmowa", id: ID }], 1))).toBe(`/c/${ID}`);
+    expect(indeksGlownegoPanelu(uklad([{ rodzaj: "terminal" }, { rodzaj: "rozmowa", id: ID }]))).toBe(1);
+    expect(trasaZUkladu(uklad([{ rodzaj: "terminal" }, { rodzaj: "podglad-www", adres: "/x" }]))).toBeNull();
+  });
+
+  it("moduł jako panel główny nie niesie obok", () => {
+    expect(adresZUkladu(uklad([{ rodzaj: "modul", modul: "kod" }, { rodzaj: "rozmowa", id: ID }]))).toBe("/m/kod");
+  });
+
+  it("dwie takie same rozmowy dają adres bez obok", () => {
+    expect(adresZUkladu(uklad([{ rodzaj: "rozmowa", id: ID }, { rodzaj: "rozmowa", id: ID }]))).toBe(`/c/${ID}`);
+  });
+
+  it("układ z adresu: jeden albo dwa panele, aktywny lewy", () => {
+    expect(ukladZTrasy(parseRoute(`/c/${ID}`, ""))).toEqual(uklad([{ rodzaj: "rozmowa", id: ID }]));
+    expect(ukladZTrasy(parseRoute(`/c/${ID}`, `?obok=${ID2}`))).toEqual(
+      uklad([{ rodzaj: "rozmowa", id: ID }, { rodzaj: "rozmowa", id: ID2 }]),
+    );
+    expect(ukladZTrasy(parseRoute("/czat", "?obok=m:pliki"))).toEqual(
+      uklad([{ rodzaj: "rozmowa", id: null }, { rodzaj: "modul", modul: "pliki" }]),
+    );
+    expect(ukladZTrasy(parseRoute("/m/kod", ""))).toEqual(uklad([{ rodzaj: "modul", modul: "kod" }]));
+    expect(ukladZTrasy(parseRoute("/start", ""))).toBeNull();
+    expect(ukladZTrasy(parseRoute("/cokolwiek", ""))).toBeNull();
+  });
+
+  it("adres i układ są wzajemnie odwrotne", () => {
+    for (const [sciezka, zapytanie] of [
+      [`/c/${ID}`, ""],
+      [`/c/${ID}`, `?obok=${ID2}`],
+      ["/czat", "?obok=m:pliki"],
+      ["/m/kod", ""],
+    ] as const) {
+      const trasa = parseRoute(sciezka, zapytanie);
+      expect(adresZUkladu(ukladZTrasy(trasa)!)).toBe(`${sciezka}${zapytanie}`);
+    }
   });
 });
