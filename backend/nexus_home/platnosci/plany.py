@@ -254,6 +254,9 @@ def wyzszy_plan_w_sprzedazy(zadania_rownolegle: int, ustawienia: UstawieniaPlatn
     for pozycja in KATALOG:
         if int(pozycja.limity.get("zadania_rownolegle", 1)) <= zadania_rownolegle:
             continue
-        if any(do_kupienia(pozycja, okres, ustawienia, kwoty.get(f"{pozycja.kod}:{okres}", 0)) for okres in OKRESY):
+        if any(
+            do_kupienia(pozycja, okres, ustawienia, kwoty.get(f"{pozycja.kod}:{okres}", 0))
+            for okres in OKRESY
+        ):
             return True
     return False
