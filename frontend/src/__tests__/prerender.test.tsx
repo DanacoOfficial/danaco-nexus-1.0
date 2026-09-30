@@ -227,6 +227,32 @@ describe("prerender: tekst i hydratacja", () => {
   });
 });
 
+describe("prerender: cennik bez odpowiedzi serwera", () => {
+  it("strona produktu powstaje z treścią zapasową cennika", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        new URL(url, "http://lokalnie").pathname === "/api/platnosci/cennik"
+          ? new Response("{}", { status: 503 })
+          : new Response(JSON.stringify(odpowiedz(url)), { status: 200, headers: { "content-type": "application/json" } }),
+      ),
+    );
+    // Świeże moduły: `landing/ceny.ts` pamięta cennik pobrany w poprzednich testach.
+    vi.resetModules();
+    const { render: renderSwiezy } = await import("../entry-server");
+    const ostrzezenia = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const wynik = await renderSwiezy("/");
+    ostrzezenia.mockRestore();
+    expect(wynik.daneStart).toContain('"cennik":null');
+    expect(wynik.html).toContain('id="cennik"');
+  });
+
+  it("strona cennika portalu bez cennika nie powstaje (serwer poda powłokę)", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
+    await expect(renderuj("/portal/cennik")).rejects.toThrow(/cennik/);
+  });
+});
+
 describe("prerender: wpisy i wyjątki hydratacji", () => {
   it("po hydratacji wpis nie pobiera treści drugi raz, a cennik odświeża się", async () => {
     await zHydratacja("/portal/blog/plany-nexusa");

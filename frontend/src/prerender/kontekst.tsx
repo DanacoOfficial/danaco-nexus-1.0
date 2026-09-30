@@ -50,10 +50,12 @@ export function useDanePoczatkowe<T>(
 ): { dane: T | undefined; zuzyj: () => void } {
   const { dane, zbieracz } = useContext(Kontekst);
   const zasoby = dane?.zasoby;
-  const jest = zasoby !== undefined && klucz in zasoby && zasoby[klucz] !== null;
+  // Klucz z wartością `null` to zasób, którego prerender nie dostał (treść zapasowa): serwer nie
+  // prosi o niego ponownie, a oba rendery startują bez danych.
+  const jest = zasoby !== undefined && klucz in zasoby;
   if (!jest) zbieracz?.zasob(klucz, pobierz);
   return {
-    dane: jest ? (zasoby[klucz] as T) : undefined,
+    dane: jest && zasoby[klucz] !== null ? (zasoby[klucz] as T) : undefined,
     zuzyj: () => {
       if (zasoby) delete zasoby[klucz];
     },

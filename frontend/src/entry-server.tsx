@@ -8,6 +8,7 @@ import { Landing } from "./landing/Landing";
 import { Portal } from "./portal/Portal";
 import { czyPortal } from "./portal/trasy";
 import { znacznikiStrony, type ZnacznikiStrony } from "./portal/seo";
+import { KLUCZ_CENNIKA } from "./landing/ceny";
 import { DostawcaDanych, zapiszDanePoczatkowe, type DanePoczatkowe, type Zbieracz } from "./prerender/kontekst";
 
 /** Adresy strony produktu (`/start` pokazuje tę samą treść co `/`). */
@@ -90,11 +91,18 @@ export async function render(sciezka: string, poczatkowe: Record<string, unknown
     }
     await Promise.all(
       [...zadania].map(async ([klucz, pobierz]) => {
+        // Cennik strony produktu ma treść zapasową (jak w przeglądarce bez odpowiedzi serwera):
+        // pusty cennik zapisuje `null` i strona powstaje dalej. Błąd pobrania (strona cennika
+        // portalu nie ma treści zapasowej) i brak treści portalu przerywają stronę.
+        const zapasowy = klucz === KLUCZ_CENNIKA;
         const wynik = await pobierz().catch((blad: unknown) => {
           throw new Error(`Nie udało się pobrać „${klucz}” dla ${sciezka}: ${String(blad)}`);
         });
-        if (wynik === null || wynik === undefined) throw new Error(`Pusta odpowiedź dla „${klucz}” (${sciezka})`);
-        dane.zasoby[klucz] = wynik;
+        if (wynik === null || wynik === undefined) {
+          if (!zapasowy) throw new Error(`Pusta odpowiedź dla „${klucz}” (${sciezka})`);
+          console.warn(`prerender: brak cennika dla ${sciezka} – treść zapasowa`);
+        }
+        dane.zasoby[klucz] = wynik ?? null;
       }),
     );
   }
