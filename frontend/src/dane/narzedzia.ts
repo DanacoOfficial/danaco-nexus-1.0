@@ -1,4 +1,4 @@
-// Katalog narzędzi agenta. Wynik frontend/scripts/narzedzia.py — nie edytować ręcznie.
+// Katalog narzędzi agenta. Wynik frontend/scripts/narzedzia.py – nie edytować ręcznie.
 // Źródło prawdy: rejestr backend/nexus/tools (narzędzia, które widzi agent) i możliwości,
 // które agent wykonuje sam programami serwera (MOZLIWOSCI_PROGRAMOW w skrypcie).
 
@@ -18,13 +18,13 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "id": "program-grafika-wektorowa",
         "nazwa": "Zaprojektuj grafikę",
         "opis": "Logo, znak, plakat, ulotka i wizytówka powstają jako grafika wektorowa do dalszej edycji i druku.",
-        "przyklad": "Zaprojektuj logo dla mojej firmy — znak i nazwa, wersja do druku."
+        "przyklad": "Zaprojektuj logo dla mojej firmy – znak i nazwa, wersja do druku."
       },
       {
         "id": "program-obraz-z-opisu",
         "nazwa": "Wygeneruj obraz z opisu",
         "opis": "Zdjęcie produktu, scena, tło albo ilustracja powstają z opisu, w kilku wariantach do wyboru.",
-        "przyklad": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle — trzy wersje."
+        "przyklad": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle – trzy wersje."
       },
       {
         "id": "program-diagram",
@@ -60,7 +60,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "program-zdjecie-korekta",
         "nazwa": "Popraw zdjęcie",
-        "opis": "Balans bieli, ekspozycja, kontrast i ostrość — zdjęcie wraca naturalne, bez przesadnego efektu.",
+        "opis": "Balans bieli, ekspozycja, kontrast i ostrość – zdjęcie wraca naturalne, bez przesadnego efektu.",
         "przyklad": "Odśwież to zdjęcie z lat 90. i popraw kolory."
       },
       {
@@ -79,7 +79,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "id": "program-zdjecie-twarze",
         "nazwa": "Odtwórz twarze na zdjęciu",
         "opis": "Rozmyte twarze na starym zdjęciu wracają wyraźne, bez zmiany rysów.",
-        "przyklad": "Twarze na tym starym zdjęciu rozmyły się — odtwórz je."
+        "przyklad": "Twarze na tym starym zdjęciu rozmyły się – odtwórz je."
       },
       {
         "id": "program-zdjecie-koloryzacja",
@@ -91,7 +91,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "id": "ask_user_selection",
         "nazwa": "Zaznacz obiekt myszką",
         "opis": "Prosi użytkownika o zaznaczenie obiektu myszką na zdjęciu albo pierwszej klatce filmu: kliknięcia w obiekt, obszary do pominięcia i ramka.",
-        "przyklad": "Zmień kolor tej kurtki na granatowy — pokażę ci, którą."
+        "przyklad": "Zmień kolor tej kurtki na granatowy – pokażę ci, którą."
       }
     ]
   },
@@ -110,7 +110,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "id": "program-pdf",
         "nazwa": "Połącz i podziel PDF",
         "opis": "Strony łączysz, dzielisz, obracasz i porządkujesz, a stos skanów rozdzielasz na osobne pisma.",
-        "przyklad": "Ten PDF to kilka dokumentów — podziel go i nazwij według treści."
+        "przyklad": "Ten PDF to kilka dokumentów – podziel go i nazwij według treści."
       },
       {
         "id": "program-dokument",
@@ -133,8 +133,8 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "extract_text",
         "nazwa": "Wyciągnij tekst",
-        "opis": "Wyciąga z pliku sam tekst, bez układu i grafiki.",
-        "przyklad": "Wyciągnij z tego PDF-u sam tekst."
+        "opis": "Wyciąga z pliku wyłącznie tekst, bez układu i grafiki.",
+        "przyklad": "Wyciągnij z tego PDF-u tylko tekst."
       },
       {
         "id": "view_pages",
@@ -153,7 +153,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "wiedza",
     "tytul": "Wiedza i wyszukiwanie",
-    "opis": "Pytasz własnymi słowami, a odpowiedź przychodzi z Twoich dokumentów, ze stron i z publikacji naukowych — razem z adresem źródła.",
+    "opis": "Pytasz własnymi słowami, a odpowiedź przychodzi z Twoich dokumentów, ze stron i z publikacji naukowych – razem z adresem źródła.",
     "narzedzia": [
       {
         "id": "index_documents",
@@ -305,12 +305,12 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "dzwiek",
     "tytul": "Dźwięk i wideo",
-    "opis": "Nagranie wraca jako tekst z napisami i czasem każdego słowa. Ze zdjęć i klipów powstaje gotowy film, a z opisu — piosenka, lektor albo animacja.",
+    "opis": "Nagranie wraca jako tekst z napisami i czasem każdego słowa. Ze zdjęć i klipów powstaje gotowy film, a z opisu – piosenka, lektor albo animacja.",
     "narzedzia": [
       {
         "id": "program-film",
         "nazwa": "Złóż film ze zdjęć i klipów",
-        "opis": "Ze zdjęć i klipów powstaje film z przejściami, napisami, lektorem i muzyką — też pionowy na rolki.",
+        "opis": "Ze zdjęć i klipów powstaje film z przejściami, napisami, lektorem i muzyką – też pionowy na rolki.",
         "przyklad": "Złóż z tych dziesięciu zdjęć filmik promocyjny 9:16 z napisami i spokojnym podkładem."
       },
       {
@@ -335,13 +335,13 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "id": "program-nagranie",
         "nazwa": "Oczyść i przytnij nagranie",
         "opis": "Szum znika, cisza zostaje wycięta, a głośność pasuje do Spotify, YouTube albo podcastu.",
-        "przyklad": "W tym nagraniu słychać szum — wyczyść je i przygotuj pod Spotify."
+        "przyklad": "W tym nagraniu słychać szum – wyczyść je i przygotuj pod Spotify."
       },
       {
         "id": "program-sciezki",
         "nazwa": "Rozdziel ścieżki utworu",
         "opis": "Z utworu wychodzi osobno wokal, perkusja, bas i reszta.",
-        "przyklad": "Wyciągnij z tego utworu sam wokal."
+        "przyklad": "Wyciągnij z tego utworu tylko wokal."
       }
     ]
   },
@@ -353,8 +353,8 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "program-strona-budowa",
         "nazwa": "Zbuduj stronę",
-        "opis": "Strona powstaje z najlepiej dobranego szablonu, sekcji i motywu albo od zera — i dostaje Twoje treści i markę.",
-        "przyklad": "Zrób stronę dla mojej kancelarii — poważną, z cennikiem i kontaktem."
+        "opis": "Strona powstaje z najlepiej dobranego szablonu, sekcji i motywu albo od zera – i dostaje Twoje treści i markę.",
+        "przyklad": "Zrób stronę dla mojej kancelarii – poważną, z cennikiem i kontaktem."
       },
       {
         "id": "site_kit_catalog",
@@ -377,7 +377,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "site_list",
         "nazwa": "Twoje strony",
-        "opis": "Pokazuje Twoje strony, a dla wskazanego adresu — pliki jej szkicu.",
+        "opis": "Pokazuje Twoje strony, a dla wskazanego adresu – pliki jej szkicu.",
         "przyklad": "Pokaż moje strony i stan ich publikacji."
       },
       {
@@ -389,7 +389,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "site_write_file",
         "nazwa": "Zapisz plik strony",
-        "opis": "Zapisuje plik szkicu strony — tworzy nowy albo zastępuje istniejący w całości.",
+        "opis": "Zapisuje plik szkicu strony – tworzy nowy albo zastępuje istniejący w całości.",
         "przyklad": "Zmień tekst na stronie głównej na ten nowy."
       },
       {
@@ -431,14 +431,14 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "program-strona-zrzut",
         "nazwa": "Zrób zrzut strony",
-        "opis": "Strona pokazana tak, jak zobaczy ją odwiedzający — na telefonie, tablecie i komputerze.",
+        "opis": "Strona pokazana tak, jak zobaczy ją odwiedzający – na telefonie, tablecie i komputerze.",
         "przyklad": "Pokaż, jak moja strona wygląda na telefonie."
       },
       {
         "id": "program-strona-odchudzanie",
         "nazwa": "Odchudź pliki strony",
         "opis": "Zdjęcia i grafiki strony tracą zbędne kilobajty bez widocznej zmiany, więc strona ładuje się szybciej.",
-        "przyklad": "Strona wolno się ładuje — odchudź zdjęcia."
+        "przyklad": "Strona wolno się ładuje – odchudź zdjęcia."
       }
     ]
   },
@@ -451,7 +451,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "id": "inspect_files",
         "nazwa": "Sprawdź pliki",
         "opis": "Mówi, co jest w pliku i w jakim jest stanie, zanim zacznie się obróbka.",
-        "przyklad": "Sprawdź, czy w tym PDF-ie jest tekst, czy sam skan."
+        "przyklad": "Sprawdź, czy w tym PDF-ie jest tekst, czy to tylko skan."
       },
       {
         "id": "create_archive",
@@ -511,7 +511,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "server_programs",
         "nazwa": "Programy serwera",
-        "opis": `Spis programów serwera — ${LICZBA_PROGRAMOW} pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.`,
+        "opis": `Spis programów serwera – ${LICZBA_PROGRAMOW} pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.`,
         "przyklad": "Jakie programy do nut i muzyki masz na serwerze?"
       },
       {
@@ -537,7 +537,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "id": "pc_info",
         "nazwa": "Stan komputera",
         "opis": "Mówi, w jakim stanie jest Twój komputer: pamięć, dyski, czas pracy i najcięższe programy.",
-        "przyklad": "Komputer zwalnia — sprawdź, co go obciąża."
+        "przyklad": "Komputer zwalnia – sprawdź, co go obciąża."
       },
       {
         "id": "pc_find_files",
@@ -561,7 +561,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
         "id": "pc_powershell",
         "nazwa": "Wykonaj polecenie",
         "opis": "Wykonuje na Twoim komputerze polecenie, które diagnozuje albo naprawia usterkę.",
-        "przyklad": "Zrób miejsce na dysku C — wyczyść pliki tymczasowe."
+        "przyklad": "Zrób miejsce na dysku C – wyczyść pliki tymczasowe."
       }
     ]
   }

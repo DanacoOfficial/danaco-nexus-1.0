@@ -55,7 +55,7 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "wiedza",
         "Wiedza i wyszukiwanie",
         "Pytasz własnymi słowami, a odpowiedź przychodzi z Twoich dokumentów, ze stron "
-        "i z publikacji naukowych — razem z adresem źródła.",
+        "i z publikacji naukowych – razem z adresem źródła.",
         ("index_documents", "search_documents", "knowledge_save", "knowledge_read",
          "knowledge_notes", "web_search", "web_fetch_page", "browser_open", "browser_click",
          "browser_type", "browser_scroll", "browser_back", "scholar_search", "scholar_paper"),
@@ -72,7 +72,7 @@ DZIEDZINY: list[tuple[str, str, str, tuple[str, ...]]] = [
         "dzwiek",
         "Dźwięk i wideo",
         "Nagranie wraca jako tekst z napisami i czasem każdego słowa. "
-        "Ze zdjęć i klipów powstaje gotowy film, a z opisu — piosenka, lektor albo animacja.",
+        "Ze zdjęć i klipów powstaje gotowy film, a z opisu – piosenka, lektor albo animacja.",
         ("program-film", "program-muzyka", "program-lektor", "program-transkrypcja",
          "program-nagranie", "program-sciezki"),
     ),
@@ -149,7 +149,7 @@ MOZLIWOSCI_PROGRAMOW: dict[str, tuple[str, str]] = {
     ),
     "program-zdjecie-korekta": (
         "Popraw zdjęcie",
-        "Balans bieli, ekspozycja, kontrast i ostrość — zdjęcie wraca naturalne, bez przesadnego efektu.",
+        "Balans bieli, ekspozycja, kontrast i ostrość – zdjęcie wraca naturalne, bez przesadnego efektu.",
     ),
     "program-zdjecie-tlo": (
         "Wytnij z tła",
@@ -189,7 +189,7 @@ MOZLIWOSCI_PROGRAMOW: dict[str, tuple[str, str]] = {
     ),
     "program-film": (
         "Złóż film ze zdjęć i klipów",
-        "Ze zdjęć i klipów powstaje film z przejściami, napisami, lektorem i muzyką — też pionowy na rolki.",
+        "Ze zdjęć i klipów powstaje film z przejściami, napisami, lektorem i muzyką – też pionowy na rolki.",
     ),
     "program-muzyka": (
         "Skomponuj utwór",
@@ -217,7 +217,7 @@ MOZLIWOSCI_PROGRAMOW: dict[str, tuple[str, str]] = {
     ),
     "program-strona-zrzut": (
         "Zrób zrzut strony",
-        "Strona pokazana tak, jak zobaczy ją odwiedzający — na telefonie, tablecie i komputerze.",
+        "Strona pokazana tak, jak zobaczy ją odwiedzający – na telefonie, tablecie i komputerze.",
     ),
     "program-strona-odchudzanie": (
         "Odchudź pliki strony",
@@ -225,7 +225,7 @@ MOZLIWOSCI_PROGRAMOW: dict[str, tuple[str, str]] = {
     ),
     "program-strona-budowa": (
         "Zbuduj stronę",
-        "Strona powstaje z najlepiej dobranego szablonu, sekcji i motywu albo od zera — i dostaje Twoje treści i markę.",
+        "Strona powstaje z najlepiej dobranego szablonu, sekcji i motywu albo od zera – i dostaje Twoje treści i markę.",
     ),
     "program-kod-kontrola": (
         "Sprawdź jakość kodu",
@@ -236,17 +236,17 @@ MOZLIWOSCI_PROGRAMOW: dict[str, tuple[str, str]] = {
 # Przykład mówi, co użytkownik ma napisać, żeby narzędzie weszło do gry. Ma go każde
 # narzędzie: w katalogu na stronie pusty przykład wygląda jak luka w ofercie.
 PRZYKLADY: dict[str, str] = {
-    "program-grafika-wektorowa": "Zaprojektuj logo dla mojej firmy — znak i nazwa, wersja do druku.",
-    "program-obraz-z-opisu": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle — trzy wersje.",
+    "program-grafika-wektorowa": "Zaprojektuj logo dla mojej firmy – znak i nazwa, wersja do druku.",
+    "program-obraz-z-opisu": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle – trzy wersje.",
     "program-diagram": "Narysuj schemat obiegu faktury w naszej firmie.",
     "program-druk": "Przygotuj tę ulotkę dla drukarni: papier powlekany, spad 3 mm.",
     "program-zdjecie-korekta": "Odśwież to zdjęcie z lat 90. i popraw kolory.",
     "program-zdjecie-tlo": "Wytnij produkt z tła i zapisz z przezroczystością.",
     "program-zdjecie-powieksz": "Powiększ ten skan czterokrotnie, ma iść do druku.",
-    "program-zdjecie-twarze": "Twarze na tym starym zdjęciu rozmyły się — odtwórz je.",
+    "program-zdjecie-twarze": "Twarze na tym starym zdjęciu rozmyły się – odtwórz je.",
     "program-zdjecie-koloryzacja": "Pokoloruj to zdjęcie dziadków z lat 50.",
     "program-ocr": "Rozpoznaj tekst z tych skanów i zrób przeszukiwalny PDF.",
-    "program-pdf": "Ten PDF to kilka dokumentów — podziel go i nazwij według treści.",
+    "program-pdf": "Ten PDF to kilka dokumentów – podziel go i nazwij według treści.",
     "program-dokument": "Napisz pismo do ubezpieczyciela w DOCX na podstawie tych dokumentów.",
     "program-sklad": "Złóż z tego ofertę do druku, w jednym stylu i z naszym logo.",
     "program-tlumaczenie": "Przetłumacz tę instrukcję na angielski, zachowaj układ.",
@@ -254,14 +254,14 @@ PRZYKLADY: dict[str, str] = {
     "program-muzyka": "Skomponuj minutową piosenkę o naszej kawiarni: pop, gitara akustyczna, damski wokal.",
     "program-lektor": "Nagraj lektora do tego tekstu reklamy, spokojnie, pod film na YouTube.",
     "program-transkrypcja": "Spisz ten wywiad i zaznacz, kto mówi.",
-    "program-nagranie": "W tym nagraniu słychać szum — wyczyść je i przygotuj pod Spotify.",
-    "program-sciezki": "Wyciągnij z tego utworu sam wokal.",
+    "program-nagranie": "W tym nagraniu słychać szum – wyczyść je i przygotuj pod Spotify.",
+    "program-sciezki": "Wyciągnij z tego utworu tylko wokal.",
     "program-strona-audyt": "Sprawdź, czy moja strona nie ma błędów dostępności.",
     "program-strona-zrzut": "Pokaż, jak moja strona wygląda na telefonie.",
-    "program-strona-odchudzanie": "Strona wolno się ładuje — odchudź zdjęcia.",
+    "program-strona-odchudzanie": "Strona wolno się ładuje – odchudź zdjęcia.",
     "program-kod-kontrola": "Przejrzyj ten projekt pod kątem błędów i podatności.",
-    "program-strona-budowa": "Zrób stronę dla mojej kancelarii — poważną, z cennikiem i kontaktem.",
-    "design_vector": "Zaprojektuj logo dla mojej firmy — znak i nazwa, wersja do druku.",
+    "program-strona-budowa": "Zrób stronę dla mojej kancelarii – poważną, z cennikiem i kontaktem.",
+    "design_vector": "Zaprojektuj logo dla mojej firmy – znak i nazwa, wersja do druku.",
     "design_compose": "Zrób baner na stronę z tym zdjęciem i hasłem u góry.",
     "enhance_photo": "Odśwież to zdjęcie z lat 90. i popraw kolory.",
     "retouch_portrait": "Przygotuj z tego zdjęcia portret do CV.",
@@ -270,7 +270,7 @@ PRZYKLADY: dict[str, str] = {
     "change_background": "Zamień tło na jednolite szare jak w studiu.",
     "erase_objects": "Usuń przechodnia z lewej strony kadru.",
     "ocr_documents": "Rozpoznaj tekst z tych skanów i zrób przeszukiwalny PDF.",
-    "detect_document_boundaries": "Ten PDF to kilka dokumentów — podziel go i nazwij według treści.",
+    "detect_document_boundaries": "Ten PDF to kilka dokumentów – podziel go i nazwij według treści.",
     "pdf_merge": "Połącz te faktury w jeden plik w kolejności dat.",
     "pdf_split": "Wytnij z umowy strony 12–18.",
     "write_document": "Napisz pismo do ubezpieczyciela w DOCX na podstawie tych dokumentów.",
@@ -289,11 +289,11 @@ PRZYKLADY: dict[str, str] = {
     "typeset_document": "Złóż z tego ofertę do druku, w jednym stylu i z naszym logo.",
     "transcribe_speakers": "Spisz ten wywiad z czasem każdego słowa, potrzebuję dokładnych napisów.",
     "read_document_aloud": "Przeczytaj mi ten raport na głos, posłucham w samochodzie.",
-    "restore_faces": "Twarze na tym starym zdjęciu rozmyły się — odtwórz je.",
+    "restore_faces": "Twarze na tym starym zdjęciu rozmyły się – odtwórz je.",
     "inpaint_photo": "Usuń ten samochód z lewej strony zdjęcia.",
     "blur_background_by_depth": "Rozmyj tło tak, żeby wyglądało jak z lustrzanki.",
     "icon_find": "Wstaw tu ikonę koperty w tym samym stylu co reszta.",
-    "ask_user_selection": "Zmień kolor tej kurtki na granatowy — pokażę ci, którą.",
+    "ask_user_selection": "Zmień kolor tej kurtki na granatowy – pokażę ci, którą.",
     "video_to_gif": "Zrób GIF-a z fragmentu 00:10–00:15 tego filmu.",
     "web_audit": "Sprawdź, czy moja strona nie ma błędów dostępności.",
     "find_faces": "Rozdziel te dwieście zdjęć z wesela według osób.",
@@ -302,13 +302,13 @@ PRZYKLADY: dict[str, str] = {
     "site_vendor_assets": "Ściągnij na nasz serwer wszystko, co strona bierze z obcych serwerów.",
     "app_templates": "Jakie gotowe aplikacje masz na serwerze?",
     "app_from_template": "Załóż mi panel zamówień z gotowego szablonu i przebierz go w moją markę.",
-    "clean_audio": "W tym nagraniu słychać szum — wyczyść je przed spisaniem.",
-    "split_audio_tracks": "Wyciągnij z tego utworu sam wokal.",
+    "clean_audio": "W tym nagraniu słychać szum – wyczyść je przed spisaniem.",
+    "split_audio_tracks": "Wyciągnij z tego utworu tylko wokal.",
     "transcribe_audio": "Zamień to nagranie w notatkę ze spotkania.",
     "media_process": "Wytnij z nagrania fragment 00:30–02:00 i zapisz jako MP3.",
     "video_compose": "Złóż z tych dziesięciu zdjęć filmik promocyjny 9:16 z napisami i spokojnym podkładem.",
     "audio_compose": "Zrób spot radiowy: trzy zdania lektora i muzyka w tle.",
-    "generate_image": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle — trzy wersje.",
+    "generate_image": "Zrób zdjęcie naszego kubka na drewnianym stole w porannym świetle – trzy wersje.",
     "generate_music": "Skomponuj minutową piosenkę o naszej kawiarni: pop, gitara akustyczna, damski wokal.",
     "voice_over": "Nagraj lektora do tego tekstu reklamy, spokojnie, pod film na YouTube.",
     "master_audio": "Przygotuj ten utwór do wysłania na Spotify.",
@@ -319,7 +319,7 @@ PRZYKLADY: dict[str, str] = {
     "program_instrukcja": "Jak na serwerze złożyć nuty w LilyPond, żeby wyglądały jak z wydawnictwa?",
     "run_program": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI.",
     "site_publish": "Opublikuj tę stronę pod moim adresem.",
-    "site_from_kit": "Zrób stronę dla mojej kancelarii — poważną, z cennikiem i kontaktem.",
+    "site_from_kit": "Zrób stronę dla mojej kancelarii – poważną, z cennikiem i kontaktem.",
     "site_from_template": "Weź ten gotowy szablon bloga i zrób z niego moją stronę.",
     "lottie_library": "Wstaw na stronę animowaną ikonę ładowania.",
     "asset_library": "Pokaż, jakie masz ilustracje i tła do strony.",
@@ -332,16 +332,16 @@ PRZYKLADY: dict[str, str] = {
     "pc_find_files": "Znajdź na moim komputerze umowę najmu z zeszłego roku.",
     "pc_screenshot": "Zrób zrzut mojego ekranu i powiedz, co jest nie tak.",
     "render_lottie": "Zrób z tej animacji zwykły film, żeby dało się ją wstawić na stronę.",
-    "depth_map": "Policz, co jest na tym zdjęciu bliżej, a co dalej — potrzebuję maski pierwszego planu.",
+    "depth_map": "Policz, co jest na tym zdjęciu bliżej, a co dalej – potrzebuję maski pierwszego planu.",
     "convert_images": "Zamień te zdjęcia na PNG i złóż je w jeden PDF.",
     "imagemagick": "Przytnij to zdjęcie do kwadratu i dodaj białą ramkę.",
-    "enhance_document_scan": "Ten skan jest krzywy i szary — wyprostuj go i wybiel tło.",
+    "enhance_document_scan": "Ten skan jest krzywy i szary – wyprostuj go i wybiel tło.",
     "pdf_edit_pages": "Usuń z tego PDF-u puste strony i obróć te położone bokiem.",
     "convert_documents": "Zamień ten dokument Worda na PDF.",
-    "extract_text": "Wyciągnij z tego PDF-u sam tekst.",
+    "extract_text": "Wyciągnij z tego PDF-u tylko tekst.",
     "view_pages": "Pokaż mi strony 3–5 tego dokumentu.",
     "convert_text_format": "Zrób z tego tekstu e-booka do czytnika.",
-    "analyze_document_structure": "Wyciągnij z tej umowy tabelę z terminami, nie sam tekst.",
+    "analyze_document_structure": "Wyciągnij z tej umowy tabelę z terminami, a nie tylko tekst.",
     "knowledge_save": "Zapisz tę stronę w kolekcji Dotacje.",
     "knowledge_read": "Pokaż, co mam zebrane w kolekcji Dotacje.",
     "knowledge_notes": "Dopisz do tej kolekcji notatkę z wnioskami z dzisiejszego czytania.",
@@ -356,7 +356,7 @@ PRZYKLADY: dict[str, str] = {
     "calendar_list": "Co mam w kalendarzu w przyszłym tygodniu?",
     "calendar_update": "Przesuń spotkanie z czwartku na piątek na 14.",
     "calendar_delete": "Usuń z kalendarza odwołane szkolenie.",
-    "edit_subtitles": "Te napisy spóźniają się o dwie sekundy — popraw czasy.",
+    "edit_subtitles": "Te napisy spóźniają się o dwie sekundy – popraw czasy.",
     "site_list": "Pokaż moje strony i stan ich publikacji.",
     "site_read_file": "Pokaż, co jest teraz na stronie kontaktowej.",
     "site_write_file": "Zmień tekst na stronie głównej na ten nowy.",
@@ -365,14 +365,14 @@ PRZYKLADY: dict[str, str] = {
     "site_save_version": "Zapisz obecną wersję strony, zanim zacznę zmieniać układ.",
     "site_unpublish": "Zdejmij tę stronę z sieci.",
     "web_screenshot": "Pokaż, jak moja strona wygląda na telefonie.",
-    "site_optimize_assets": "Strona wolno się ładuje — odchudź zdjęcia.",
-    "inspect_files": "Sprawdź, czy w tym PDF-ie jest tekst, czy sam skan.",
+    "site_optimize_assets": "Strona wolno się ładuje – odchudź zdjęcia.",
+    "inspect_files": "Sprawdź, czy w tym PDF-ie jest tekst, czy to tylko skan.",
     "extract_archive": "Rozpakuj to archiwum i rozpoznaj tekst we wszystkich skanach.",
     "cloud_browse": "Co mam w chmurze w katalogu Umowy?",
     "cloud_import": "Weź z mojej chmury faktury z marca.",
-    "pc_info": "Komputer zwalnia — sprawdź, co go obciąża.",
+    "pc_info": "Komputer zwalnia – sprawdź, co go obciąża.",
     "pc_read_file": "Pokaż, co jest w tym pliku na moim pulpicie.",
-    "pc_powershell": "Zrób miejsce na dysku C — wyczyść pliki tymczasowe.",
+    "pc_powershell": "Zrób miejsce na dysku C – wyczyść pliki tymczasowe.",
 }
 
 
@@ -627,7 +627,7 @@ def main() -> int:
     ]
 
     tresc = (
-        "// Katalog narzędzi agenta. Wynik frontend/scripts/narzedzia.py — nie edytować ręcznie.\n"
+        "// Katalog narzędzi agenta. Wynik frontend/scripts/narzedzia.py – nie edytować ręcznie.\n"
         "// Źródło prawdy: rejestr backend/nexus/tools (narzędzia, które widzi agent) i możliwości,\n"
         "// które agent wykonuje sam programami serwera (MOZLIWOSCI_PROGRAMOW w skrypcie).\n\n"
         "export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };\n"
