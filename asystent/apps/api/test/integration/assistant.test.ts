@@ -134,6 +134,7 @@ describe('assistant with a local model', () => {
       'GET',
       `/v1/assistant/conversations?limit=2&cursor=${page.json.nextCursor}`,
     );
+    expect(rest.status, JSON.stringify(rest.json)).toBe(200);
     expect(rest.json.nextCursor).toBeNull();
     const titles = [...page.json.items, ...rest.json.items].map((c: { title: string }) => c.title);
     expect(titles.sort()).toEqual(['New chat', 'One', 'Three', 'Two']);
