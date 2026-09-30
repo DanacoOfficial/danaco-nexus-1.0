@@ -1,6 +1,9 @@
 import { randomBytes } from 'node:crypto';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ConfigError, issuerUrl, loadConfig } from './config.js';
+import { ConfigError, issuerUrl, loadConfig, withFileSecrets } from './config.js';
 
 const base = {
   PUBLIC_URL: 'https://accounts.example.com',
@@ -28,6 +31,47 @@ function issues(environment: Record<string, string>): string[] {
     return (error as ConfigError).issues;
   }
 }
+
+describe('file secrets', () => {
+  it('reads NAME from NAME_FILE unless NAME is set, keeping path settings as they are', () => {
+    const files: Record<string, string> = {
+      '/run/secrets/db': 'postgres://u:p@db/accounts\n',
+      '/run/secrets/k': 'direct',
+    };
+    const read = (path: string) => {
+      const value = files[path];
+      if (value === undefined) throw new Error(`unexpected read of ${path}`);
+      return value;
+    };
+    expect(
+      withFileSecrets(
+        {
+          DATABASE_URL_FILE: '/run/secrets/db',
+          COOKIE_KEYS: 'set',
+          COOKIE_KEYS_FILE: '/run/secrets/k',
+          OIDC_CLIENTS_FILE: '/etc/clients.json',
+          SMTP_CA_FILE: '/etc/ca.pem',
+          EMPTY_FILE: '',
+        },
+        read,
+      ),
+    ).toMatchObject({
+      DATABASE_URL: 'postgres://u:p@db/accounts',
+      COOKIE_KEYS: 'set',
+      OIDC_CLIENTS_FILE: '/etc/clients.json',
+    });
+  });
+
+  it('loads configuration with secrets from files', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'secrets-'));
+    writeFileSync(join(directory, 'cookie'), `${'c'.repeat(32)}\n`);
+    const rest: Record<string, string> = { ...base };
+    delete rest['COOKIE_KEYS'];
+    expect(loadConfig({ ...rest, COOKIE_KEYS_FILE: join(directory, 'cookie') }).COOKIE_KEYS).toEqual([
+      'c'.repeat(32),
+    ]);
+  });
+});
 
 describe('configuration', () => {
   it('applies defaults and parses lists and flags', () => {
