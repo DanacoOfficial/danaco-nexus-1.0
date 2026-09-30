@@ -9,9 +9,13 @@ Cele z PRD: zimny start < 2 s, nowa karta < 300 ms, zużycie RAM porównywalne z
 - **nowa karta** — od otwarcia karty na `chrome://newtab` do wyrenderowania treści strony Nexus
   (`nexus-newtab-app main`); pierwsze otwarcie rozgrzewa proces renderujący i nie jest liczone.
 
+- **pamięć** — suma PSS procesów profilu po otwarciu tych samych pięciu statycznych stron (bez sieci
+  i bez strony nowej karty, która w każdej przeglądarce jest inna), mediana z 5 uruchomień.
+
 Wynik to JSON z medianą, p95, minimum i maksimum. Ten sam skrypt mierzy inne przeglądarki Chromium
-(Edge, Chrome) — wystarczy podać ich binarkę; na hoście deweloperskim nie ma Edge, porównanie wykonuje
-job CI `linux-x64` na runnerze z zainstalowanym Edge.
+(Edge, Chrome) — wystarczy podać ich binarkę. Na hoście Edge nie jest instalowany systemowo: paczkę
+`microsoft-edge-stable` tej samej wersji głównej rozpakowuje się `dpkg-deb -x` do `tools/edge`
+(poza repozytorium) i mierzy `tools/edge/root/opt/microsoft/msedge/msedge`.
 
 ## Wymagania wiarygodnego pomiaru
 - wariant `linux-x64` (`is_official_build=true`); wariant `*-testing` jest budową komponentową z

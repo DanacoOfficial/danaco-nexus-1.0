@@ -1,10 +1,10 @@
-// Performance measurements of a built browser (F11): cold start and new tab page.
+// Performance measurements of a built browser (F11): cold start, new tab page and memory.
 //   node smoke/measure-performance.mjs <path to chrome binary> [runs=10]
 // Cold start: process launch until the first page is loaded, on a fresh profile each run.
 // New tab: opening a tab on chrome://newtab until the Nexus page has rendered its content.
 // Prints median and p95 per metric as JSON; the same script measures other browsers (Edge,
 // Chrome) by passing their binary.
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -71,13 +71,61 @@ async function newTabTimes(executablePath, runs) {
   return samples;
 }
 
+/** Proportional set size (MB) of every process started with `--user-data-dir=<profile>`. */
+export function profilePssMb(profile) {
+  let kb = 0;
+  for (const pid of readdirSync('/proc').filter((name) => /^\d+$/.test(name))) {
+    try {
+      const cmdline = readFileSync(`/proc/${pid}/cmdline`, 'utf8');
+      if (!cmdline.includes(`--user-data-dir=${profile}`)) continue;
+      const rollup = readFileSync(`/proc/${pid}/smaps_rollup`, 'utf8');
+      kb += Number(/^Pss:\s+(\d+) kB/m.exec(rollup)?.[1] ?? 0);
+    } catch {
+      // The process exited while it was being read.
+    }
+  }
+  return Math.round(kb / 1024);
+}
+
+// Memory: the same five static pages in both browsers (no network, no browser-specific NTP),
+// measured after they settle. PSS splits shared pages between processes, so the sum is not
+// inflated by shared libraries.
+async function memoryMb(executablePath) {
+  const work = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'nexus-perf-'));
+  const profile = join(work, 'profile');
+  const context = await chromium.launchPersistentContext(profile, {
+    executablePath,
+    headless: true,
+    args: ['--no-first-run'],
+  });
+  try {
+    for (let i = 0; i < 5; i += 1) {
+      const page = await context.newPage();
+      await page.goto(
+        `data:text/html,<title>Page ${i}</title><h1>Page ${i}</h1>${'<p>lorem ipsum</p>'.repeat(200)}`,
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    return profilePssMb(profile);
+  } finally {
+    await context.close();
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
 async function main(executablePath, runs) {
   const cold = [];
   for (let i = 0; i < runs; i += 1) cold.push(await coldStart(executablePath));
+  const memory = [];
+  for (let i = 0; i < Math.min(runs, 5); i += 1) memory.push(await memoryMb(executablePath));
   const result = {
     browser: executablePath,
     coldStart: summarize(cold),
     newTab: summarize(await newTabTimes(executablePath, runs)),
+    memoryFivePagesMb: {
+      runs: memory.length,
+      median: [...memory].sort((a, b) => a - b)[Math.floor(memory.length / 2)],
+    },
   };
   console.log(JSON.stringify(result, null, 2));
 }
