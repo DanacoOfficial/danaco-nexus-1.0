@@ -29,7 +29,7 @@ import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { SekcjaPolecen } from "./SekcjaPolecen";
 import { sciezka } from "../portal/trasy";
 import { SPRZEDAWCA } from "../portal/sprzedawca";
-import { HERO_AKAPIT, HERO_FAKTY } from "./tresc";
+import { HERO_AKAPIT, HERO_FAKTY, HERO_H2 } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, useWejscieDoAplikacji } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
@@ -364,18 +364,23 @@ function Hero() {
         <h1 className="mt-10 font-heading text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.02] font-bold tracking-tighter text-balance">
           <Kaskada tekst="Ty mówisz," krok={1} /> <Kaskada tekst="Nexus robi resztę" krok={3} className="aurora-tekst" />
         </h1>
-        <p
-          className="wejscie mx-auto mt-9 w-full text-lg leading-relaxed text-muted text-balance"
+        <h2
+          className="wejscie mx-auto mt-7 max-w-3xl font-heading text-[clamp(1.25rem,2.6vw,1.75rem)] leading-snug font-medium text-fg text-balance"
           style={{ "--opoznienie": opoznienieKroku(6) } as React.CSSProperties}
         >
-          {/* Akapit pod hasłem (`HERO_AKAPIT`, najwyżej 25 słów) niesie trzy rzeczy naraz: nazwę
-            kategorii, odbiorców i obietnicę. Pełną listę zastosowań widać w sekcji „Funkcje”
-            i w sekcji poleceń na żywo. */}
+          {HERO_H2}
+        </h2>
+        <p
+          className="wejscie mx-auto mt-6 w-full text-lg leading-relaxed text-muted text-balance"
+          style={{ "--opoznienie": opoznienieKroku(7) } as React.CSSProperties}
+        >
+          {/* Akapit pod drugim nagłówkiem (`HERO_AKAPIT`) niesie kategorię i odbiorców; obietnicę niesie
+            sam nagłówek. Pełną listę zastosowań widać w sekcji „Funkcje” i w sekcji poleceń na żywo. */}
           {HERO_AKAPIT}
         </p>
         <div
           className="wejscie mt-11 flex flex-col items-center justify-center gap-3 sm:flex-row"
-          style={{ "--opoznienie": opoznienieKroku(7) } as React.CSSProperties}
+          style={{ "--opoznienie": opoznienieKroku(8) } as React.CSSProperties}
         >
           <PrzyciskInstalacji />
           <a
@@ -401,7 +406,7 @@ function Hero() {
           instalacji). Węższe okno (poniżej 1280 px) i telefon zawijają je do kolejnych wierszy. */}
         <ul
           className="wejscie mt-12 flex w-full flex-wrap items-stretch justify-center gap-2 text-sm text-muted xl:flex-nowrap"
-          style={{ "--opoznienie": opoznienieKroku(8) } as React.CSSProperties}
+          style={{ "--opoznienie": opoznienieKroku(9) } as React.CSSProperties}
         >
           {HERO_FAKTY.map((fakt, indeks) => {
             const Ikona = IKONY_FAKTOW[indeks % IKONY_FAKTOW.length];
@@ -414,7 +419,7 @@ function Hero() {
           })}
         </ul>
       </div>
-      <div className={`${PASMO} wejscie mt-16 md:mt-24`} style={{ "--opoznienie": opoznienieKroku(9) } as React.CSSProperties}>
+      <div className={`${PASMO} wejscie mt-16 md:mt-24`} style={{ "--opoznienie": opoznienieKroku(10) } as React.CSSProperties}>
         <ScenaHero />
       </div>
     </section>
