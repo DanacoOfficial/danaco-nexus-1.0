@@ -1,0 +1,12 @@
+import("//build/config/locales.gni")
+import("//tools/grit/grit_rule.gni")
+
+# User-visible strings of the Nexus overlay (generated from strings.json by
+# scripts/generate-strings.py); packed into the locale paks by
+# patches/040-side-panel.patch.
+grit_strings("strings") {
+  source = "nexus_strings.grd"
+  inputs = [ "resources/nexus_strings_pl.xtb" ]
+  outputs = [ "grit/nexus_strings.h" ]
+  output_prefix = "nexus_strings_"
+}

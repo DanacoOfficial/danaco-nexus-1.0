@@ -1,0 +1,16 @@
+# Endpoints of Nexus services compiled into the browser (ADR-0019). Development
+# and test builds point them at a local stack; --gaia-config and --sync-url
+# still override them at run time.
+declare_args() {
+  # Origin of Nexus Account: OAuth 2.1 endpoints for the browser client and
+  # sign-in pages.
+  nexus_account_origin = "https://account.nexus-one.app"
+
+  # Chromium Sync protocol endpoint of Nexus Sync (the browser appends
+  # /command/).
+  nexus_sync_url = "https://sync.nexus-one.app/chrome-sync"
+
+  # Public OAuth client of the browser registered in Nexus Account
+  # (BROWSER_CLIENT_ID).
+  nexus_browser_client_id = "nexus-browser"
+}

@@ -1,0 +1,35 @@
+{
+  "comment": "User-visible strings of the Nexus overlay. scripts/generate-strings.py writes app/nexus_strings.grd and the translation bundles from this file. The marketing name of the assistant appears only here (ADR-0009).",
+  "messages": [
+    {
+      "name": "IDS_NEXUS_SIDE_PANEL_ASSISTANT_TITLE",
+      "desc": "Title of the side panel with the AI assistant; the marketing name of the assistant.",
+      "en": "Nexus Copilot",
+      "pl": "Nexus Copilot"
+    },
+    {
+      "name": "IDS_NEXUS_SIDE_PANEL_CLOUD_TITLE",
+      "desc": "Title of the side panel with the user's Nexus Cloud files.",
+      "en": "Nexus Cloud",
+      "pl": "Nexus Cloud"
+    },
+    {
+      "name": "IDS_NEXUS_SIDE_PANEL_COLLECTIONS_TITLE",
+      "desc": "Title of the side panel with collections of saved pages and notes.",
+      "en": "Collections",
+      "pl": "Kolekcje"
+    },
+    {
+      "name": "IDS_NEXUS_SIDE_PANEL_NOTES_TITLE",
+      "desc": "Title of the side panel with the user's notes.",
+      "en": "Notes",
+      "pl": "Notatki"
+    },
+    {
+      "name": "IDS_NEXUS_TOGGLE_SIDEBAR",
+      "desc": "Command and keyboard shortcut that shows or hides the sidebar.",
+      "en": "Show or hide sidebar",
+      "pl": "Pokaż lub ukryj pasek boczny"
+    }
+  ]
+}

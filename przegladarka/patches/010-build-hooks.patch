@@ -1,0 +1,12 @@
+diff --git a/BUILD.gn b/BUILD.gn
+index d55402aaad0d7abdb4f9cddfd775ae348e621f0c..61b47c15ae13652db2368a2fe2e33383a711a039 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -98,6 +98,7 @@ group("gn_all") {
+     deps = [
+       "//base:base_perftests",
+       "//base:base_unittests",
++      "//nexus:nexus_unittests",
+       "//build/modules",
+       "//codelabs",
+       "//components:components_unittests",

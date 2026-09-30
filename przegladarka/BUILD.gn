@@ -1,0 +1,12 @@
+import("//testing/test.gni")
+
+# Unit tests of the Nexus overlay: code under //nexus and the behaviour Nexus
+# patches add to upstream components. Coverage of Nexus files is measured on
+# this target (docs/testing.md).
+test("nexus_unittests") {
+  deps = [
+    "//base/test:run_all_unittests",
+    "//nexus/browser:unit_tests",
+    "//nexus/services:unit_tests",
+  ]
+}

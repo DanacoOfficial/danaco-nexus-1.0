@@ -1,0 +1,26 @@
+# Environment for Chromium tooling. Sourced by every script in this directory.
+# depot_tools writes caches under $HOME by default; the home directory on the
+# build hosts is read-only for new entries, so every cache is redirected.
+NEXUS_BROWSER_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+NEXUS_WORKSPACE_ROOT="$(cd "${NEXUS_BROWSER_ROOT}/.." && pwd)"
+: "${NEXUS_CACHE_ROOT:=${XDG_CACHE_HOME:-/danaco/cache/konta/${USER}}/nexus-one}"
+: "${DEPOT_TOOLS_DIR:=${NEXUS_WORKSPACE_ROOT}/tools/depot_tools}"
+: "${CHROMIUM_SRC_PARENT:=${NEXUS_WORKSPACE_ROOT}/chromium}"
+CHROMIUM_SRC="${CHROMIUM_SRC_PARENT}/src"
+export NEXUS_BROWSER_ROOT NEXUS_WORKSPACE_ROOT NEXUS_CACHE_ROOT DEPOT_TOOLS_DIR CHROMIUM_SRC_PARENT CHROMIUM_SRC
+export PATH="${DEPOT_TOOLS_DIR}:${PATH}"
+export DEPOT_TOOLS_UPDATE=0
+export DEPOT_TOOLS_METRICS=0
+export VPYTHON_VIRTUALENV_ROOT="${NEXUS_CACHE_ROOT}/vpython-root"
+export CIPD_CACHE_DIR="${NEXUS_CACHE_ROOT}/cipd"
+export GCLIENT_PY3=1
+export SISO_CACHE_DIR="${NEXUS_CACHE_ROOT}/siso"
+# gsutil keeps tracker files in ~/.gsutil unless a boto config names another state_dir.
+export BOTO_CONFIG="${NEXUS_CACHE_ROOT}/boto.cfg"
+# Chromium bundles its own Go toolchain (Dawn/Tint generators); a host GOROOT makes the
+# bundled `go` compile with mismatched standard library objects.
+unset GOROOT GOTOOLCHAIN
+# Builds must never pick up Google API keys from the environment (ADR-0010).
+unset GOOGLE_API_KEY GOOGLE_DEFAULT_CLIENT_ID GOOGLE_DEFAULT_CLIENT_SECRET
+mkdir -p "${VPYTHON_VIRTUALENV_ROOT}" "${CIPD_CACHE_DIR}" "${SISO_CACHE_DIR}" "${NEXUS_CACHE_ROOT}/gsutil"
+[[ -f "${BOTO_CONFIG}" ]] || printf '[GSUtil]\nstate_dir = %s\n' "${NEXUS_CACHE_ROOT}/gsutil" > "${BOTO_CONFIG}"

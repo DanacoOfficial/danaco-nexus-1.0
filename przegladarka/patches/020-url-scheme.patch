@@ -1,0 +1,145 @@
+diff --git a/components/omnibox/browser/autocomplete_input.cc b/components/omnibox/browser/autocomplete_input.cc
+index d0165b048f2e1c37e6533fe051f18f784e2e6119..f9c4a0bbea34c150ca819358e5a51504ab2d89c9 100644
+--- a/components/omnibox/browser/autocomplete_input.cc
++++ b/components/omnibox/browser/autocomplete_input.cc
+@@ -282,6 +282,12 @@ metrics::OmniboxInputType AutocompleteInput::Parse(
+   if (!canonicalized_url->is_valid())
+     return metrics::OmniboxInputType::QUERY;
+ 
++  // Nexus One: nexus://page is the displayed form of chrome://page and the
++  // fixer has already mapped it back (ADR-0011).
++  if (base::EqualsCaseInsensitiveASCII(parsed_scheme_utf8, "nexus")) {
++    return metrics::OmniboxInputType::URL;
++  }
++
+ #if BUILDFLAG(IS_CHROMEOS)
+   if (base::EqualsCaseInsensitiveASCII(parsed_scheme_utf8,
+                                        chromeos::kAppInstallUriScheme)) {
+diff --git a/components/omnibox/browser/location_bar_model_impl.cc b/components/omnibox/browser/location_bar_model_impl.cc
+index fceda6b6429a016ef24f349704df3cb365b014a5..fdd21b12c4f2bb702048073317e66f79314fb4df 100644
+--- a/components/omnibox/browser/location_bar_model_impl.cc
++++ b/components/omnibox/browser/location_bar_model_impl.cc
+@@ -23,6 +23,7 @@
+ #include "components/search_engines/template_url_service.h"
+ #include "components/security_state/core/security_state.h"
+ #include "components/strings/grit/components_strings.h"
++#include "components/url_formatter/url_fixer.h"
+ #include "net/cert/cert_status_flags.h"
+ #include "net/cert/x509_certificate.h"
+ #include "net/ssl/ssl_connection_status_flags.h"
+@@ -138,11 +139,13 @@ std::u16string LocationBarModelImpl::GetFormattedURL(
+   // Note that we can't unescape spaces here, because if the user copies this
+   // and pastes it into another program, that program may think the URL ends at
+   // the space.
+-  const std::u16string formatted_text =
++  // Nexus One shows internal pages as nexus:// (ADR-0011); they stay chrome://
++  // internally, and the URL fixer maps typed nexus:// input back.
++  const std::u16string formatted_text = url_formatter::WithNexusDisplayScheme(
+       delegate_->FormattedStringWithEquivalentMeaning(
+           url, url_formatter::FormatUrl(url, format_types,
+                                         base::UnescapeRule::NORMAL, nullptr,
+-                                        nullptr, nullptr));
++                                        nullptr, nullptr)));
+ 
+   // Truncating the URL breaks editing and then pressing enter, but hopefully
+   // people won't try to do much with such enormous URLs anyway. If this becomes
+diff --git a/components/url_formatter/url_fixer.cc b/components/url_formatter/url_fixer.cc
+index d5d9a14c8d3d56a2dbae8e4353f943fd5c970b58..5ae70bfdf9adff2aa0c1c2b8d2fe92984e40f0e7 100644
+--- a/components/url_formatter/url_fixer.cc
++++ b/components/url_formatter/url_fixer.cc
+@@ -15,6 +15,7 @@
+ #include "base/files/file_util.h"
+ #include "base/i18n/char_iterator.h"
+ #include "base/strings/escape.h"
++#include "base/strings/strcat.h"
+ #include "base/strings/string_number_conversions.h"
+ #include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
+@@ -38,6 +39,10 @@ namespace {
+ 
+ // Hardcode these constants to avoid dependences on //chrome and //content.
+ const char kChromeUIScheme[] = "chrome";
++// Nexus One display alias of chrome:// (ADR-0011); input is mapped back.
++const char kNexusUIScheme[] = "nexus";
++const char16_t kChromeUIPrefix16[] = u"chrome://";
++const char16_t kNexusUIPrefix16[] = u"nexus://";
+ const char kDevToolsScheme[] = "devtools";
+ const char kChromeUIDefaultHost[] = "version";
+ const char kViewSourceScheme[] = "view-source";
+@@ -445,7 +450,8 @@ std::string SegmentURLInternal(std::string* text, url::Parsed* parts) {
+       (*text)[semicolon] = ':';
+       if (GetValidScheme(*text, &parts->scheme, &scheme) &&
+           (url::IsStandard(scheme) || scheme == url::kAboutScheme ||
+-           scheme == kChromeUIScheme || scheme == url::kFileScheme)) {
++           scheme == kChromeUIScheme || scheme == kNexusUIScheme ||
++           scheme == url::kFileScheme)) {
+         found_scheme = true;
+       } else {
+         (*text)[semicolon] = ';';
+@@ -461,7 +467,8 @@ std::string SegmentURLInternal(std::string* text, url::Parsed* parts) {
+   // Proceed with about, chrome, and devtools schemes,
+   // but not file or nonstandard schemes.
+   if ((scheme != url::kAboutScheme) && (scheme != kChromeUIScheme) &&
+-      (scheme != kDevToolsScheme) && !url::IsStandard(scheme)) {
++      (scheme != kNexusUIScheme) && (scheme != kDevToolsScheme) &&
++      !url::IsStandard(scheme)) {
+     return scheme;
+   }
+ 
+@@ -613,12 +620,12 @@ GURL FixupURLInternal(const std::string& text,
+   }
+ 
+   // For some schemes whose layouts we understand, we rebuild the URL.
+-  bool chrome_url =
+-      (scheme == url::kAboutScheme) || (scheme == kChromeUIScheme);
++  bool chrome_url = (scheme == url::kAboutScheme) ||
++                    (scheme == kChromeUIScheme) || (scheme == kNexusUIScheme);
+   bool devtools_url = (scheme == kDevToolsScheme);
+   if (chrome_url || devtools_url || url::IsStandard(scheme)) {
+-    // Replace the about: scheme with the chrome: scheme.
+-    std::string url(scheme == url::kAboutScheme ? kChromeUIScheme : scheme);
++    // Replace the about: and nexus: schemes with the chrome: scheme.
++    std::string url(chrome_url ? kChromeUIScheme : scheme);
+     url.append(url::kStandardSchemeSeparator);
+ 
+     // We need to check whether the |username| is valid because it is our
+@@ -739,9 +746,20 @@ void OffsetComponent(int offset, url::Component* part) {
+ 
+ bool IsEquivalentScheme(const std::string& scheme1,
+                         const std::string& scheme2) {
+-  return scheme1 == scheme2 ||
+-         (scheme1 == url::kAboutScheme && scheme2 == kChromeUIScheme) ||
+-         (scheme1 == kChromeUIScheme && scheme2 == url::kAboutScheme);
++  auto is_internal = [](const std::string& scheme) {
++    return scheme == url::kAboutScheme || scheme == kChromeUIScheme ||
++           scheme == kNexusUIScheme;
++  };
++  return scheme1 == scheme2 || (is_internal(scheme1) && is_internal(scheme2));
++}
++
++std::u16string WithNexusDisplayScheme(const std::u16string& text) {
++  const std::u16string_view chrome_prefix(kChromeUIPrefix16);
++  if (!base::StartsWith(text, chrome_prefix)) {
++    return text;
++  }
++  return base::StrCat(
++      {kNexusUIPrefix16, std::u16string_view(text).substr(chrome_prefix.size())});
+ }
+ 
+ }  // namespace url_formatter
+diff --git a/components/url_formatter/url_fixer.h b/components/url_formatter/url_fixer.h
+index beb105587531a683a0b82ab1407fe19c635274cd..b34135251554201c5f89805ac0ca59c43f0dcbec 100644
+--- a/components/url_formatter/url_fixer.h
++++ b/components/url_formatter/url_fixer.h
+@@ -83,6 +83,11 @@ void OffsetComponent(int offset, url::Component* part);
+ // also true when one scheme is "about" and the other "chrome".
+ bool IsEquivalentScheme(const std::string& scheme1, const std::string& scheme2);
+ 
++// Nexus One: returns |text| with a leading "chrome://" shown as "nexus://".
++// Internal pages keep the chrome: scheme; FixupURL() maps nexus: input back
++// (ADR-0011).
++std::u16string WithNexusDisplayScheme(const std::u16string& text);
++
+ // For paths like ~, we use $HOME for the current user's home directory.
+ // For tests, we allow our idea of $HOME to be overriden by this variable.
+ extern const char* home_directory_override;

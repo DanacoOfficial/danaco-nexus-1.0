@@ -1,0 +1,4 @@
+# Patches applied in order by scripts/apply-patches.sh (paths relative to patches/).
+010-build-hooks.patch
+020-url-scheme.patch
+030-services.patch

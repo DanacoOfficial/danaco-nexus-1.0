@@ -1,0 +1,36 @@
+import("//build/buildflag_header.gni")
+import("//nexus/build/config/nexus_services.gni")
+
+buildflag_header("buildflags") {
+  header = "buildflags.h"
+  flags = [
+    "NEXUS_ACCOUNT_ORIGIN=\"$nexus_account_origin\"",
+    "NEXUS_SYNC_URL=\"$nexus_sync_url\"",
+    "NEXUS_BROWSER_CLIENT_ID=\"$nexus_browser_client_id\"",
+  ]
+}
+
+# Built-in Gaia configuration: the browser's identity and Sync stack talks to
+# Nexus Account instead of Google (ADR-0019). Depends only on //base so
+# //google_apis can use it.
+component("services") {
+  output_name = "nexus_services"
+  sources = [
+    "gaia_config.cc",
+    "gaia_config.h",
+    "nexus_services_export.h",
+  ]
+  defines = [ "IS_NEXUS_SERVICES_IMPL" ]
+  public_deps = [ ":buildflags" ]
+  deps = [ "//base" ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "gaia_config_unittest.cc" ]
+  deps = [
+    ":services",
+    "//base",
+    "//testing/gtest",
+  ]
+}
