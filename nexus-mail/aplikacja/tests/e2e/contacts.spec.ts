@@ -59,3 +59,23 @@ test('suggests a recipient from the address book', async ({ page }) => {
   await dialog.getByLabel('Do', { exact: true }).fill('zof');
   await expect(dialog.locator('#nm-contacts option[value="Zofia Kowalczyk <zofia@example.com>"]')).toHaveCount(1);
 });
+
+/** The contacts panel adds a contact on the server, finds it by a fragment and removes it. */
+test('adds, finds and removes a contact from the contacts panel', async ({ page }) => {
+  const user = await createUser();
+  await page.goto('/');
+  await page.getByLabel('Adres e-mail').fill(user.email);
+  await page.getByLabel('Hasło').fill(user.password);
+  await page.getByRole('button', { name: 'Dalej' }).click();
+  await page.getByRole('button', { name: 'Kontakty' }).click();
+  const panel = page.getByRole('dialog', { name: 'Kontakty' });
+  await expect(panel.getByText('Brak kontaktów.')).toBeVisible();
+  await panel.getByLabel('Imię i nazwisko').fill('Marek Zieliński');
+  await panel.getByLabel('Adres e-mail').fill('marek@example.com');
+  await panel.getByRole('button', { name: 'Dodaj kontakt' }).click();
+  await expect(panel.getByText('Marek Zieliński')).toBeVisible();
+  await panel.getByLabel('Szukaj w poczcie').fill('ziel');
+  await expect(panel.getByText('marek@example.com')).toBeVisible();
+  await panel.getByRole('button', { name: 'Usuń Marek Zieliński' }).click();
+  await expect(panel.getByText('Brak kontaktów.')).toBeVisible();
+});
