@@ -1,9 +1,10 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
 import { GranicaBledu } from "./ui/GranicaBledu";
 import { przenosParametryWejscia, zapamietajWejscie } from "./lejek/wejscie";
 import { setupPwa } from "./pwa";
+import { DostawcaDanych, wczytajDanePoczatkowe } from "./prerender/kontekst";
 import { applyTheme, storedTheme } from "./theme";
 import "./styles.css";
 
@@ -15,10 +16,18 @@ applyTheme(storedTheme());
 // Panel osadzony (?widok=panel) nie rejestruje service workera – działa w ramce cudzej strony.
 if (new URLSearchParams(window.location.search).get("widok") !== "panel") setupPwa();
 
-createRoot(document.getElementById("root") as HTMLElement).render(
+const korzen = document.getElementById("root") as HTMLElement;
+// Strona z prerenderu (`scripts/prerender.ts`) ma wypełniony `#root` i dane początkowe: przeglądarka
+// przejmuje istniejący HTML (hydratacja), zamiast rysować go od nowa. Pusta powłoka – jak dotąd.
+const danePoczatkowe = wczytajDanePoczatkowe();
+const aplikacja = (
   <StrictMode>
-    <GranicaBledu>
-      <App />
-    </GranicaBledu>
-  </StrictMode>,
+    <DostawcaDanych dane={danePoczatkowe}>
+      <GranicaBledu>
+        <App />
+      </GranicaBledu>
+    </DostawcaDanych>
+  </StrictMode>
 );
+if (danePoczatkowe && korzen.hasChildNodes()) hydrateRoot(korzen, aplikacja);
+else createRoot(korzen).render(aplikacja);
