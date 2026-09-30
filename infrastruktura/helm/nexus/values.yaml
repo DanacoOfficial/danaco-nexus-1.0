@@ -57,3 +57,12 @@ resources:
 ingress:
   className: nginx
   tlsSecretPrefix: tls-
+
+autoscaling:
+  maxReplicas: 6
+  cpuPercent: 70
+
+networkPolicy:
+  ingressNamespace: ingress-nginx
+  # PostgreSQL, Valkey, HTTPS (S3, AI providers, other Nexus APIs), ClamAV, SMTP submission, Ollama.
+  egressPorts: [5432, 6379, 443, 3310, 587, 11434]
