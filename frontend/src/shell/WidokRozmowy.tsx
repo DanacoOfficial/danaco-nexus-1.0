@@ -143,6 +143,8 @@ export interface OtoczenieRozmowy {
   panelBezPolaczenia: IndeksPanelu | null;
   /** Panel, który niesie paski rozmowy: aktualizacja, konto próbne, plan (pierwszy z rozmową). */
   panelPaskowCzatu: IndeksPanelu | null;
+  /** Panel z rozmową, do którego prowadzi odsyłacz „Przejdź do pola wiadomości” (aktywny albo pierwszy z rozmową). */
+  panelOdsylacza: IndeksPanelu | null;
   onNieautoryzowany: () => void;
   onListaZmieniona: () => void;
   /** Rozmowa panelu dostała albo zmieniła identyfikator (pierwsza wiadomość, nieudane wczytanie). */
@@ -183,6 +185,7 @@ export function WidokRozmowy({ id, okno }: Props) {
     uchwyty,
     panelBezPolaczenia,
     panelPaskowCzatu,
+    panelOdsylacza,
     onNieautoryzowany,
     onListaZmieniona,
     onIdRozmowy,
@@ -328,8 +331,8 @@ export function WidokRozmowy({ id, okno }: Props) {
   return (
     <div
       ref={korzen}
-      // Cel odsyłacza „Przejdź do pola wiadomości” w panelu aktywnym.
-      id={aktywny ? "widok-rozmowy" : undefined}
+      // Cel odsyłacza „Przejdź do pola wiadomości”.
+      id={panelOdsylacza === indeks ? "widok-rozmowy" : undefined}
       tabIndex={-1}
       data-widok-rozmowy
       className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-app outline-none"

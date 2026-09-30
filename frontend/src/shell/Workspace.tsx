@@ -554,6 +554,10 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   const panelBezPolaczenia = ([0, 1] as const).find((i) => jestTrescia(uklad.panele[i])) ?? null;
   const panelPaskowCzatu = ([0, 1] as const).find((i) => czyRozmowa(uklad.panele[i])) ?? null;
 
+  const panelOdsylacza = czyRozmowa(aktywna) ? uklad.aktywny : panelPaskowCzatu;
+  // Odsyłacz do pola wiadomości ma cel widoczny: na kartach tylko wtedy, gdy panel aktywny jest rozmową.
+  const odsylaczDoPola = czyRozmowa(aktywna) || (dwa && !czyKarty() && panelOdsylacza !== null);
+
   const okno: OtoczenieRozmowy = {
     conversations: lista.conversations,
     entries,
@@ -565,6 +569,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     uchwyty,
     panelBezPolaczenia,
     panelPaskowCzatu,
+    panelOdsylacza,
     onNieautoryzowany: onLoggedOut,
     onListaZmieniona: refreshList,
     onIdRozmowy: (indeks, id) => {
@@ -636,7 +641,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
           Przejdź do treści
         </a>
         {/* W widoku rozmowy treść to długa lista wypowiedzi – drugi odsyłacz prowadzi od razu do pola wiadomości. */}
-        {activeId === "chat" && (
+        {odsylaczDoPola && (
           <a
             href="#widok-rozmowy"
             onClick={(zdarzenie) => {

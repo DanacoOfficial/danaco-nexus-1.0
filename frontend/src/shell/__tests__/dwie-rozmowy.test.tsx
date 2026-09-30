@@ -41,6 +41,7 @@ function Uklad({ poczatkowy }: { poczatkowy: StanUkladu }) {
     uchwyty,
     panelBezPolaczenia: null,
     panelPaskowCzatu: null,
+    panelOdsylacza: null,
     onNieautoryzowany: () => undefined,
     onListaZmieniona: () => undefined,
     onIdRozmowy: () => undefined,

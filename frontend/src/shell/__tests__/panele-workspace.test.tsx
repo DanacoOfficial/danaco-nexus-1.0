@@ -3,7 +3,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { setDeviceToken } from "../../api";
+import { api, setDeviceToken } from "../../api";
 import type { Route } from "../route";
 
 // Rejestr z dwoma modułami próbnymi: prawdziwy ładuje wszystkie strony modułów, a tu liczy się powłoka.
@@ -36,6 +36,27 @@ vi.mock("../../modules/registry", async () => {
   ];
   return { MODULES, findModule: (id: string | null) => MODULES.find((m) => m.id === id) };
 });
+
+// Rozmowa głosowa potrzebuje mikrofonu; próba sprawdza tylko, w którym panelu i ile razy jest otwarta.
+vi.mock("../../voice/VoiceMode", () => ({
+  VoiceMode: ({ onSend, onClose }: { onSend: (tekst: string) => Promise<boolean>; onClose: () => void }) => (
+    <div role="dialog" aria-label="Głos próbny">
+      <button type="button" onClick={() => void onSend("powiedziane głosem")}>
+        głos-wyslij
+      </button>
+      <button type="button" onClick={onClose}>
+        głos-zamknij
+      </button>
+    </div>
+  ),
+}));
+
+vi.mock("../../voice/player", () => ({ unlockAudio: vi.fn() }));
+
+// Sesja Kodu ma własne zależności; próba sprawdza tylko, że powłoka ją podłącza dla rozmowy w trybie code.
+vi.mock("../../modules/kod/PanelSesjiKodu", () => ({
+  PanelSesjiKodu: ({ zawartosc }: { zawartosc: { projekt?: string } }) => <p>Sesja Kodu: {zawartosc.projekt}</p>,
+}));
 
 const { Workspace } = await import("../Workspace");
 
@@ -72,6 +93,8 @@ const SZCZEGOLY: Record<string, unknown> = {
   B: { id: "B", title: "Notatki ze spotkania", files: [], active_run: null, turns: [] },
 };
 
+let glosDostepny = false;
+
 function atrapa() {
   vi.stubGlobal(
     "fetch",
@@ -79,7 +102,8 @@ function atrapa() {
       if (adres === "/api/conversations") return json(LISTA);
       const rozmowa = adres.match(/^\/api\/conversations\/([AB])$/);
       if (rozmowa) return json(SZCZEGOLY[rozmowa[1]!]);
-      if (adres.startsWith("/api/voice/config")) return json({ available: false, voices: [], default_voice: "" });
+      if (adres.startsWith("/api/voice/config")) return json({ available: glosDostepny, voices: [], default_voice: "" });
+      if (adres.match(/^\/api\/conversations\/[AB]\/messages$/)) return json({ run_id: "run-1" }, 202);
       if (adres.includes("tasks")) return json([]);
       return json({});
     }),
@@ -92,6 +116,8 @@ const chat = (id: string | null, obok?: { rodzaj: "rozmowa" | "modul"; id: strin
   ...(obok ? { obok } : {}),
 });
 const modul = (id: string): Route => ({ view: "module", moduleId: id });
+
+const sendMessage = vi.spyOn(api, "sendMessage");
 
 function otworz(route: Route) {
   const navigate = vi.fn();
@@ -114,6 +140,8 @@ beforeEach(() => {
     };
   }
   setDeviceToken(null);
+  glosDostepny = false;
+  sendMessage.mockClear();
   localStorage.clear();
   localStorage.setItem("nexus:co-tu-jest", "1");
   (window as { innerWidth: number }).innerWidth = 1440;
@@ -389,5 +417,104 @@ describe("okno robocze – paski i nagłówki", () => {
     expect(cel).not.toBeNull();
     expect(lewy().contains(cel)).toBe(true);
     act(() => undefined);
+  });
+
+  it("odsyłacz do pola wiadomości ma cel także wtedy, gdy panel aktywny to terminal", async () => {
+    localStorage.setItem(
+      "nexus-uklad-paneli:v1",
+      JSON.stringify({ panele: [{ rodzaj: "rozmowa", id: "A" }, { rodzaj: "terminal" }], proporcja: 0.5, aktywny: 1 }),
+    );
+    otworz(chat("A"));
+    await screen.findByText("Przygotuj ofertę");
+    const odsylacz = screen.getByText("Przejdź do pola wiadomości");
+    expect(lewy().contains(document.querySelector(odsylacz.getAttribute("href")!))).toBe(true);
+  });
+
+  it("bez rozmowy w oknie nie ma odsyłacza do pola wiadomości", async () => {
+    otworz(modul("sonda"));
+    await screen.findByText("Sonda modułu");
+    expect(screen.queryByText("Przejdź do pola wiadomości")).toBeNull();
+  });
+});
+
+describe("okno robocze – rozmowa głosowa", () => {
+  const dwieRozmowy = () => otworz(chat("A", { rodzaj: "rozmowa", id: "B" }));
+
+  it("jedna rozmowa głosowa na okno: włączona w drugim panelu przenosi się, nie dubluje", async () => {
+    glosDostepny = true;
+    dwieRozmowy();
+    await screen.findByText("Przygotuj ofertę");
+    fireEvent.click(await within(prawy()).findByRole("button", { name: "Rozmowa głosowa" }));
+    expect(await screen.findAllByRole("dialog", { name: "Głos próbny" })).toHaveLength(1);
+    fireEvent.click(within(lewy()).getByRole("button", { name: "Rozmowa głosowa" }));
+    await waitFor(() => expect(zapisanyUklad().aktywny).toBe(0));
+    expect(screen.getAllByRole("dialog", { name: "Głos próbny" })).toHaveLength(1);
+  });
+
+  it("głos z paska modułów działa w panelu aktywnym: wypowiedź trafia do jego rozmowy", async () => {
+    glosDostepny = true;
+    dwieRozmowy();
+    await screen.findByText("Przygotuj ofertę");
+    await within(prawy()).findByRole("button", { name: "Rozmowa głosowa" });
+    fireEvent.pointerDown(prawy());
+    fireEvent.click(screen.getAllByRole("button", { name: /^Głos/ })[0]!);
+    fireEvent.click(await screen.findByRole("button", { name: "głos-wyslij" }));
+    await waitFor(() => expect(sendMessage).toHaveBeenCalled());
+    expect(sendMessage.mock.calls[0]![0]).toBe("B");
+    expect(sendMessage.mock.calls[0]![1]).toBe("powiedziane głosem");
+    expect(sendMessage.mock.calls[0]![3]).toBe(true);
+  });
+
+  it("zamknięcie głosu zdejmuje nakładkę", async () => {
+    glosDostepny = true;
+    dwieRozmowy();
+    await screen.findByText("Przygotuj ofertę");
+    fireEvent.click(await within(lewy()).findByRole("button", { name: "Rozmowa głosowa" }));
+    fireEvent.click(await screen.findByRole("button", { name: "głos-zamknij" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Głos próbny" })).toBeNull());
+  });
+
+  it("głos bez skonfigurowanych modeli mowy: komunikat zamiast nakładki", async () => {
+    dwieRozmowy();
+    await screen.findByText("Przygotuj ofertę");
+    fireEvent.click(screen.getAllByRole("button", { name: /^Głos/ })[0]!);
+    expect(await screen.findByText(/Rozmowa głosowa jest niedostępna/)).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "Głos próbny" })).toBeNull();
+  });
+});
+
+describe("okno robocze – sesja Kodu i zmiana adresu", () => {
+  it("rozmowa w trybie code z projektem renderuje PanelSesjiKodu", async () => {
+    localStorage.setItem(
+      "nexus-uklad-paneli:v1",
+      JSON.stringify({ panele: [{ rodzaj: "rozmowa", id: "A" }, { rodzaj: "rozmowa", id: null, tryb: "code", projekt: "sklep" }], proporcja: 0.5, aktywny: 1 }),
+    );
+    otworz(chat("A"));
+    expect(await screen.findByText("Sesja Kodu: sklep")).toBeTruthy();
+    expect(prawy().getAttribute("aria-label")).toContain("Sesja: sklep");
+  });
+
+  it("adres zmieniony z zewnątrz (powiadomienie, „wstecz”) podmienia panel główny", async () => {
+    const navigate = vi.fn();
+    const wynik = render(<Workspace username="Anna" cloudUrl="" route={chat("A")} navigate={navigate} onLoggedOut={() => undefined} />);
+    await screen.findByText("Przygotuj ofertę");
+    wynik.rerender(<Workspace username="Anna" cloudUrl="" route={chat("B")} navigate={navigate} onLoggedOut={() => undefined} />);
+    await waitFor(() => expect(zapisanyUklad().panele).toEqual([{ rodzaj: "rozmowa", id: "B" }]));
+    // Układ już zgadza się z adresem, więc powłoka nie wypycha go z powrotem.
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("adres z ?obok= zastępuje oba panele, adres modułu – panel główny, drugi zostaje", async () => {
+    const navigate = vi.fn();
+    const wynik = render(<Workspace username="Anna" cloudUrl="" route={chat("A")} navigate={navigate} onLoggedOut={() => undefined} />);
+    await screen.findByText("Przygotuj ofertę");
+    wynik.rerender(
+      <Workspace username="Anna" cloudUrl="" route={chat("A", { rodzaj: "rozmowa", id: "B" })} navigate={navigate} onLoggedOut={() => undefined} />,
+    );
+    await waitFor(() => expect(panele().length).toBe(2));
+    wynik.rerender(<Workspace username="Anna" cloudUrl="" route={modul("sonda")} navigate={navigate} onLoggedOut={() => undefined} />);
+    await waitFor(() =>
+      expect(zapisanyUklad().panele).toEqual([{ rodzaj: "modul", modul: "sonda" }, { rodzaj: "rozmowa", id: "B" }]),
+    );
   });
 });
