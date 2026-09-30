@@ -15,7 +15,8 @@ export const NBSP = " ";
 const JEDNOLITEROWE = /([aiouwzAIOUWZ])\s+(?=\S|$)/gu;
 /** Znak, po którym litera jest częścią słowa, skrótu albo adresu, a nie osobnym wyrazem. */
 const PRZED_WYRAZEM = /[\p{L}\p{N}_.@/]/u;
-const PRZED_MYSLNIKIEM = /(\S) +—/g;
+/** Pauza „—” i półpauza „–”: teksty strony używają obu, a żadna nie zaczyna wiersza. */
+const PRZED_MYSLNIKIEM = /(\S) +([–—])/g;
 const LICZBA_I_JEDNOSTKA = /(\d) +(?=[A-Za-zżźćńółęąśŻŹĆŃÓŁĘĄŚ%×])/g;
 const SKROTY = /(^|[^\p{L}\p{N}])(rozdz\.|pkt|ust\.|art\.|nr|ok\.|np\.|tzw\.) +/gu;
 
@@ -27,7 +28,7 @@ export function typografia(tekst: string): string {
     .replace(JEDNOLITEROWE, (calosc, litera: string, miejsce: number, zrodlo: string) =>
       miejsce > 0 && PRZED_WYRAZEM.test(zrodlo[miejsce - 1]) ? calosc : litera + NBSP,
     )
-    .replace(PRZED_MYSLNIKIEM, `$1${NBSP}—`)
+    .replace(PRZED_MYSLNIKIEM, `$1${NBSP}$2`)
     .replace(LICZBA_I_JEDNOSTKA, `$1${NBSP}`)
     .replace(SKROTY, `$1$2${NBSP}`);
 }
