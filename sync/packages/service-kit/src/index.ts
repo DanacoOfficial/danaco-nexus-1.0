@@ -8,6 +8,7 @@ export * from './logger.js';
 export * from './openapi.js';
 export * from './problem-filter.js';
 export * from './rate-limit.js';
+export * from './rate-limit-guard.js';
 export * from './telemetry.js';
 export * from './validation.js';
 export * from './plans.js';

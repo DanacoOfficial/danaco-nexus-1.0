@@ -1,6 +1,15 @@
 import { Controller, Get, HttpCode, Post, Req, Res } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
-import { ApiProblems, ApiZodBody, ApiZodResponse, Public, ZodBody } from '@nexus/service-kit';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  ApiProblems,
+  ApiZodBody,
+  ApiZodResponse,
+  CurrentPrincipal,
+  Public,
+  RequireScopes,
+  ZodBody,
+  type Principal,
+} from '@nexus/service-kit';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { AccountsService } from '../accounts/accounts.service.js';
@@ -19,6 +28,8 @@ import {
   passkeyLoginSchema,
   registerSchema,
   resetSchema,
+  serviceTokenResponseSchema,
+  serviceTokenSchema,
   tokenSchema,
   webauthnOptionsSchema,
 } from './auth.schemas.js';
@@ -250,6 +261,32 @@ export class AuthController {
   async reset(@ZodBody(resetSchema) body: z.infer<typeof resetSchema>, @Meta() meta: RequestMeta) {
     await this.accounts.resetPassword(body.token, body.password, meta);
     return { status: 'password_reset' as const };
+  }
+
+  /**
+   * Access token of the same session for another Nexus API (ADR-0023): portals of Cloud and the
+   * assistant share the portal origin and exchange the Account token instead of holding secrets.
+   */
+  @Post('service-token')
+  @HttpCode(200)
+  @ApiBearerAuth('bearer')
+  @RequireScopes('nexus.account')
+  @RateLimit({ name: 'service-token', limit: 120, windowSeconds: 60 })
+  @ApiZodBody(serviceTokenSchema)
+  @ApiZodResponse(200, serviceTokenResponseSchema, 'Access token for the requested service')
+  @ApiProblems(401, 403, 422, 429)
+  async serviceToken(
+    @CurrentPrincipal() principal: Principal,
+    @ZodBody(serviceTokenSchema) body: z.infer<typeof serviceTokenSchema>,
+  ) {
+    const { accessToken, expiresIn } = await this.tokens.issueAccessToken(
+      principal.accountId,
+      principal.sessionId,
+      body.audience,
+      [`nexus.${body.audience}`],
+      principal.amr,
+    );
+    return { accessToken, expiresIn, audience: body.audience };
   }
 
   /** CSRF token of the current portal session (after a reload the portal reads it from here). */

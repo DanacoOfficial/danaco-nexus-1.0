@@ -71,6 +71,9 @@ export default defineConfig({
         test: {
           name: 'portal',
           root: './apps/portal',
+          // One tester iframe at a time: with the integration containers busy on the same host,
+          // parallel iframes starve each other and miss the readiness deadline.
+          fileParallelism: false,
           include: ['test/**/*.test.tsx', 'test/**/*.test.ts'],
           browser: {
             enabled: true,

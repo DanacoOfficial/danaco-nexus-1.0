@@ -60,4 +60,10 @@ export const webauthnOptionsSchema = z.object({
   handle: z.string(),
   options: z.looseObject({ challenge: z.string() }),
 });
+export const serviceTokenSchema = z.object({ audience: z.enum(['cloud', 'assistant']) });
+export const serviceTokenResponseSchema = z.object({
+  accessToken: z.string(),
+  expiresIn: z.number().int(),
+  audience: z.enum(['cloud', 'assistant']),
+});
 export const loginResponseSchema = z.union([authenticatedSchema, mfaRequiredSchema]);

@@ -461,3 +461,34 @@ describe('GDPR export and erasure', () => {
     );
   });
 });
+
+describe('service tokens for portals (ADR-0023)', () => {
+  it('exchanges the portal token for a Cloud or assistant token of the same session', async () => {
+    const { client, accountId } = await signedIn();
+    const jwks = createLocalJWKSet(
+      (await t.app.inject({ method: 'GET', url: '/.well-known/jwks.json' })).json(),
+    );
+    const portalClaims = (await jwtVerify(client.accessToken!, jwks, { audience: 'account' }))
+      .payload;
+    const portalToken = client.accessToken!;
+    for (const audience of ['cloud', 'assistant'] as const) {
+      const res = await client.request('POST', '/v1/auth/service-token', { audience });
+      // PortalClient adopts any accessToken it sees; the exchange must not replace the portal's.
+      client.accessToken = portalToken;
+      expect(res.json).toMatchObject({ audience, expiresIn: 600 });
+      const { payload } = await jwtVerify(res.json.accessToken, jwks, { issuer: ORIGIN, audience });
+      expect(payload).toMatchObject({
+        sub: accountId,
+        sid: portalClaims.sid,
+        scope: `nexus.${audience}`,
+      });
+    }
+    expect(
+      (await client.request('POST', '/v1/auth/service-token', { audience: 'account' })).status,
+    ).toBe(422);
+    const anonymous = new PortalClient(t.app);
+    expect(
+      (await anonymous.request('POST', '/v1/auth/service-token', { audience: 'cloud' })).status,
+    ).toBe(401);
+  });
+});
