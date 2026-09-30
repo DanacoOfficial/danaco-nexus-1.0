@@ -227,7 +227,7 @@ def test_spis_bibliotek_liczy_z_dysku_i_nie_wybiera_za_model(tmp_path: Path) -> 
 
 from fastapi.testclient import TestClient  # noqa: E402
 from test_api import HEADERS, client, set_password, settings  # noqa: E402, F401
-from test_edycja_plikow import PROJEKT, dodaj_przebieg, sha, z_projektem, zaloguj  # noqa: E402, F401
+from test_edycja_plikow_kod import PROJEKT, dodaj_przebieg, sha, z_projektem, zaloguj  # noqa: E402, F401
 
 from nexus.api.modules.strony import SITE_CSP  # noqa: E402
 from nexus.config import Settings  # noqa: E402
