@@ -5,7 +5,7 @@
   "type": "module",
   "description": "End-to-end tests of the whole compose stack through the portal origin (F14)",
   "scripts": {
-    "test": "playwright test"
+    "test": "xvfb-run -a -s '-screen 0 1400x900x24' playwright test"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
