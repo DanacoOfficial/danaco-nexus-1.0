@@ -1,3 +1,4 @@
+import { withFileSecrets } from '@nexus-mail/bff';
 import { z } from 'zod';
 
 /** Server-side configuration of the webmail BFF (ADR-0021), validated once per process. */
@@ -24,7 +25,7 @@ export type WebConfig = z.output<typeof WebConfigSchema>;
 let cached: WebConfig | null = null;
 
 export function webConfig(environment: NodeJS.ProcessEnv = process.env): WebConfig {
-  cached ??= WebConfigSchema.parse(environment);
+  cached ??= WebConfigSchema.parse(withFileSecrets(environment));
   return cached;
 }
 
