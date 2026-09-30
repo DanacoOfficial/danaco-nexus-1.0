@@ -74,3 +74,10 @@ https://datatracker.ietf.org/doc/draft-ietf-jmap-calendars/22/). Następna sonda
 `CalendarEventNotification/get` u gościa po wysłaniu zaproszenia — jeśli zaproszenie tam jest,
 webmail pokaże je w panelu „Kalendarz” z przyciskami akceptacji (odpowiedź przez
 `CalendarEvent/set` z `participationStatus` gościa i `sendSchedulingMessages: true`).
+
+Trzecia sonda: `CalendarEventNotification/get` u gościa istnieje (bez błędu metody), ale jest
+pusty; kalendarz gościa też pusty — także gdy gość był zalogowany przed wysłaniem zaproszenia
+(sonda druga). Stalwart nie przetwarza więc planowania dla uczestników wydarzenia utworzonego
+przez JMAP na tym stosie. Zadanie otwarte (BLOCKERS.md): diagnoza po stronie serwera — dziennik
+Stalwarta (`calendar.itip`/`scheduling`) przy `CalendarEvent/set`, wersja 0.16.24 i znane
+zgłoszenie #2700.
