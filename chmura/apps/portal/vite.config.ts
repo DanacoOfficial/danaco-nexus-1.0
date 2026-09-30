@@ -7,7 +7,11 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   base: '/cloud/',
   plugins: [react(), tailwindcss()],
-  resolve: { conditions: ['nexus-source', 'module', 'browser', 'default'] },
+  // One React for the portal and the design system sources (see nexus-account portal).
+  resolve: {
+    conditions: ['nexus-source', 'module', 'browser', 'default'],
+    dedupe: ['react', 'react-dom'],
+  },
   server: {
     port: 5174,
     proxy: {
