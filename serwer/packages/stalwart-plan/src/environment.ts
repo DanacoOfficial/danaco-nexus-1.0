@@ -100,6 +100,11 @@ export const PlanEnvironmentSchema = z.object({
       audience: z.string().min(1),
       scopes: z.array(z.string().min(1)).min(1),
       usernameClaim: z.string().min(1),
+      /**
+       * Makes Nexus Accounts the default directory: Stalwart verifies bearer tokens only there. The
+       * administrator's password then stops working; the plan is applied with an API key instead.
+       */
+      defaultDirectory: z.boolean().default(false),
     })
     .nullable(),
   limits: z.object({
