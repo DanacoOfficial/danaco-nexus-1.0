@@ -210,10 +210,10 @@ export interface ZnacznikiStrony {
   daneStrukturalne: string | null;
 }
 
-/** Znaczniki nagłówka dla danych pozycjonowania — jedno źródło dla efektu i dla prerenderu. */
+/** Znaczniki nagłówka dla danych pozycjonowania – jedno źródło dla efektu i dla prerenderu. */
 export function znacznikiStrony(dane: DanePozycjonowania): ZnacznikiStrony {
   // Marka dochodzi tylko wtedy, gdy tytuł jej nie ma (tytuły SEO redakcji już ją niosą);
-  // ta sama reguła działa po stronie serwera — `z_marka` w `backend/nexus/api/znaczniki.py`.
+  // ta sama reguła działa po stronie serwera (`z_marka` w `backend/nexus/api/znaczniki.py`).
   const pelny = dane.tytul.includes(NAZWA_WITRYNY) ? dane.tytul : `${dane.tytul} — ${NAZWA_WITRYNY}`;
   const obraz = adresBezwzgledny(dane.obraz ?? OBRAZ_DOMYSLNY);
   const obrazOpis = dane.obraz ? (dane.obrazOpis ?? dane.tytul) : OBRAZ_OPIS_DOMYSLNY;

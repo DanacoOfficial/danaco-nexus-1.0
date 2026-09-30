@@ -16,7 +16,7 @@ import {
 const POWLOKA = `<!doctype html>
 <html lang="pl" dir="ltr" class="dark">
   <head>
-    <title>Danaco Nexus — osobisty asystent AI w chmurze</title>
+    <title>Danaco Nexus – osobisty asystent AI w chmurze</title>
     <meta
       name="description"
       content="Opis powłoki."
@@ -32,11 +32,11 @@ const POWLOKA = `<!doctype html>
 </html>`;
 
 const GLOWA: Znaczniki = {
-  tytul: "Cennik — Danaco Nexus",
+  tytul: "Cennik – Danaco Nexus",
   meta: [
     ["name", "description", "Plany „Osobisty”, Pro i Grupa \"Nexus\" & różnice."],
     ["name", "robots", "index, follow, max-image-preview:large"],
-    ["property", "og:title", "Cennik — Danaco Nexus"],
+    ["property", "og:title", "Cennik – Danaco Nexus"],
     ["property", "og:url", "https://danaco-nexus.pl/portal/cennik"],
   ],
   kanoniczny: "https://danaco-nexus.pl/portal/cennik",
@@ -68,7 +68,7 @@ describe("sciezkiZMapy", () => {
 describe("zastosujGlowe", () => {
   it("podmienia istniejące znaczniki w miejscu, a brakujące dopisuje ze znacznikiem portalu", () => {
     const wynik = zastosujGlowe(POWLOKA, GLOWA);
-    expect(wynik).toContain("<title>Cennik — Danaco Nexus</title>");
+    expect(wynik).toContain("<title>Cennik – Danaco Nexus</title>");
     // Opis rozpisany w wielu wierszach też zostaje podmieniony, bez drugiego znacznika.
     expect(wynik.match(/name="description"/g)).toHaveLength(1);
     expect(wynik).toContain(
@@ -120,7 +120,7 @@ describe("zlozDokument", () => {
 
   it("strona bez własnego nagłówka zostawia znaczniki powłoki", () => {
     const wynik = zlozDokument(POWLOKA, { ...dane, glowa: null });
-    expect(wynik).toContain("<title>Danaco Nexus — osobisty asystent AI w chmurze</title>");
+    expect(wynik).toContain("<title>Danaco Nexus – osobisty asystent AI w chmurze</title>");
     expect(wynik).not.toContain("data-portal-seo");
   });
 

@@ -101,7 +101,7 @@ beforeEach(() => {
     },
   );
   // jsdom nie odzwierciedla atrybutu `muted` we właściwości elementu (przeglądarka tak), a React
-  // porównuje właśnie właściwość — bez tej łatki każdy `<video muted>` wyglądałby na rozjazd.
+  // porównuje właśnie właściwość – bez tej łatki każdy `<video muted>` wyglądałby na rozjazd.
   Object.defineProperty(HTMLMediaElement.prototype, "muted", {
     configurable: true,
     get() {
@@ -205,7 +205,8 @@ describe("prerender: tekst i hydratacja", () => {
 
   it("znaczniki nagłówka strony wynikają z treści wpisu", async () => {
     const wynik = await renderuj("/portal/blog/plany-nexusa");
-    expect(wynik.glowa?.tytul).toBe("Plany Osobisty, Pro i Grupa — Danaco Nexus");
+    // Znak przed marką ustala portal/seo.ts (półpauza po decyzji 2.11); test nie zakłada, który.
+    expect(wynik.glowa?.tytul).toMatch(/^Plany Osobisty, Pro i Grupa [–\u2014] Danaco Nexus$/);
     expect(wynik.glowa?.kanoniczny).toMatch(/^https?:\/\/[^/]+\/portal\/blog\/plany-nexusa$/);
     expect(wynik.glowa?.meta).toContainEqual(["property", "og:type", "article"]);
     expect(wynik.glowa?.daneStrukturalne).toContain("BreadcrumbList");

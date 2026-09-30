@@ -162,7 +162,7 @@
    czego odsłaniać: elementy stoją w stanie końcowym, a pierwszy rysunek (LCP) nie czeka na
    animację. Reguła jest poza warstwami, żeby wygrywać z `animation` z warstwy komponentów;
    zostaje po hydratacji, bo zdjęcie jej odtworzyłoby wejście od początku. Oddech punktu w łuku
-   hero jest ruchem ciągłym, nie wejściem — zostaje. */
+   hero jest ruchem ciągłym, nie wejściem, więc zostaje. */
 :root[data-prerender] .landing .wejscie,
 :root[data-prerender] .landing .wejscie-slowo,
 :root[data-prerender] .landing .luk-rysuje,

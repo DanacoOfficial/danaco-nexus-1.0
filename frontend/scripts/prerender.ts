@@ -4,10 +4,10 @@
 //
 // Wymaga zbudowanych: `dist/` (vite build) i `dist-ssr/` (vite build --ssr src/entry-server.tsx
 // --outDir dist-ssr). Dla każdego adresu z mapy witryny (14 stron stałych + pozycje treści)
-// zapisuje `dist/prerender/<ścieżka>/index.html` — pełny `dist/index.html` z wypełnionym `#root`,
+// zapisuje `dist/prerender/<ścieżka>/index.html` – pełny `dist/index.html` z wypełnionym `#root`,
 // znacznikami nagłówka strony i danymi początkowymi w `<script type="application/json"
 // id="dane-poczatkowe">`. Serwer podaje ten plik zamiast pustej powłoki.
-// Kod wyjścia: 0 — wszystkie adresy zapisane; 1 — którykolwiek zawiódł.
+// Kod wyjścia: 0 – wszystkie adresy zapisane; 1 – którykolwiek zawiódł.
 
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";

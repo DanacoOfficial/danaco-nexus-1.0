@@ -21,7 +21,7 @@ export function useWidocznosc<T extends Element>({
   margines = "0px",
   ciagla = false,
 }: OpcjeWidocznosci = {}): [RefObject<T | null>, boolean, boolean] {
-  // Strona z prerenderu (serwer i pierwszy render hydratacji) jest widoczna w całości — tak ją
+  // Strona z prerenderu (serwer i pierwszy render hydratacji) jest widoczna w całości – tak ją
   // widzi robot i przeglądarka przed skryptem. Obserwator chowa dopiero to, co leży poza kadrem.
   const zPrerenderu = useRenderZPrerenderu();
   const [widoczne, setWidoczne] = useState(() => zPrerenderu || typeof IntersectionObserver === "undefined");

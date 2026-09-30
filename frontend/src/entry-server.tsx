@@ -64,7 +64,7 @@ async function jedenPrzebieg(sciezka: string, dane: DanePoczatkowe, zbieracz: Zb
 /**
  * Rysuje stronę. Komponenty pobierają dane w hookach (`useZasob`, `useCennikPubliczny`), więc
  * render idzie w kilku przebiegach: każdy zbiera brakujące zasoby, po ich pobraniu następny
- * rysuje stronę z danymi — aż strona niczego więcej nie zażąda.
+ * rysuje stronę z danymi – aż strona niczego więcej nie zażąda.
  */
 export async function render(sciezka: string, poczatkowe: Record<string, unknown> = {}): Promise<WynikRenderu> {
   if (!czyPrerenderowana(sciezka)) throw new Error(`Adres ${sciezka} nie jest stroną prerenderowaną`);

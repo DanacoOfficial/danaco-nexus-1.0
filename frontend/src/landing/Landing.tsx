@@ -430,7 +430,7 @@ function Hero() {
  Gdy system prosi o ograniczony ruch, przycisk tylko to mówi: ustawienia systemu nie łamiemy. */
 function PrzelacznikRuchu() {
   // Napis zależy od ustawień przeglądarki, więc pierwszy render hydratacji pokazuje stan domyślny
-  // (jak HTML z prerenderu), a właściwy — zaraz po niej.
+  // (jak HTML z prerenderu), a właściwy – zaraz po niej.
   const zPrerenderu = useRenderZPrerenderu();
   const ograniczony = useReducedMotion() && !zPrerenderu;
   const systemowo = !zPrerenderu && ruchWyciszonySystemowo();
