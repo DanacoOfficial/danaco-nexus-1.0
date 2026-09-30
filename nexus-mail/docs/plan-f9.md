@@ -17,5 +17,6 @@
 
 - Na stosie E2E: delegacja skrzynki jednego użytkownika drugiemu przez ACL Stalwarta i sprawdzenie,
   czy sesja JMAP drugiego użytkownika ogłasza dodatkowe konto.
-- Replika IndexedDB (`@nexus-mail/sync`) jest kluczowana `accountId` — sprawdzić, że dwa konta
-  w jednej przeglądarce nie dzielą magazynu.
+- Replika IndexedDB (`@nexus-mail/sync`): sprawdzone 2026-09-30 — jedna baza na konto
+  (`IndexedDbStore.databaseName(accountId)` = `nexus-mail:<accountId>`), więc dwa konta w jednej
+  przeglądarce nie dzielą magazynu, a wylogowanie usuwa bazę jednego konta.
