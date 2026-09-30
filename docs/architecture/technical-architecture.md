@@ -181,20 +181,31 @@ flowchart TB
 ### 4.1. Bezpieczeństwo
 
 TLS 1.3 na Ingress, mTLS między usługami w klastrze (siatka usług opcjonalna — Linkerd), JWT EdDSA
-(ADR-0015), CSP ze nonce, szyfrowanie at rest: PostgreSQL (szyfrowanie wolumenów + kolumny wrażliwe
+(ADR-0015), CSP (4.3a), szyfrowanie at rest: PostgreSQL (szyfrowanie wolumenów + kolumny wrażliwe
 AES-256-GCM kluczem z KEK), S3 SSE. Szczegóły: `docs/security/` (F10).
 
 ### 4.2. Obserwowalność
 
 OpenTelemetry SDK w każdej usłudze: traces (HTTP, SQL, Valkey, S3, dostawcy AI), metryki RED (rate, errors,
 duration) i biznesowe (logowania, commity sync, bajty uploadu, tokeny AI). Logi `pino` JSON z `trace_id`.
-Prometheus + Grafana + Tempo + Loki; alerty w `nexus-infra/monitoring/alerts/`.
+Prometheus + Grafana + Tempo + Loki; alerty w `nexus-infra/monitoring/alerts.yaml`, kolektor
+`nexus-infra/monitoring/otel-collector.yaml`.
 
 ### 4.3. Wdrożenie
 
-Kubernetes (Helm chart `nexus-platform`), jeden Deployment na proces, HPA na CPU i opóźnienie p95,
-PodDisruptionBudget, NetworkPolicy „deny all” z wyjątkami, migracje bazy jako Job przed wdrożeniem (hook Helm
-`pre-upgrade`). Lokalnie: Docker Compose albo stos natywny (ADR-0016).
+Kubernetes (Helm chart `nexus-infra/helm/nexus`, instalowany przez Terraform), jeden Deployment na
+proces, migracje bazy jako Job przed wdrożeniem, przestrzeń nazw z Pod Security `restricted`.
+Lokalnie: Docker Compose albo stos natywny (ADR-0016). Przewodnik: `nexus-infra/docs/deployment.md`.
+
+Stan wobec projektu (30.09.2026): chart nie zawiera jeszcze HPA, PodDisruptionBudget, NetworkPolicy
+ani serwowania portali — są w projekcie, nie w kodzie.
+
+### 4.3a. Nagłówki portali
+
+Portale to statyczne paczki (Vite) bez renderowania po stronie serwera, więc CSP jest stała:
+`script-src 'self'` bez nonce, `style-src 'self' 'unsafe-inline'` (style komponentów), `frame-ancestors
+'none'` (`nexus-infra/compose/portal-headers.conf`). API mają własną restrykcyjną CSP. Nonce dotyczy
+stron renderowanych przez serwer, których obecnie nie ma.
 
 ### 4.4. Wersjonowanie API
 
