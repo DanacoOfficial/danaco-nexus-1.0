@@ -1,16 +1,19 @@
 ---
-seo_tytul: Tłumaczenie PDF i DOCX z zachowaniem układu — Danaco Nexus
-seo_opis: Przetłumacz umowę lub instrukcję w DOCX, PPTX albo PDF tak, by tabele, numeracja i podpisy zostały na miejscu. Kiedy potrzebny jest tłumacz przysięgły.
-zajawka: Tłumaczenie dokumentu z zachowaniem układu: polecenie, terminologia, zakres przekładu, sprawdzenie przed podpisem i granice — bez tłumaczeń uwierzytelnionych.
+seo_tytul: Tłumaczenie umów i plików DOCX – Danaco Nexus
+seo_opis: Przetłumacz umowę w pliku DOCX tak, by paragrafy, tabele załączników i podpisy zostały na miejscu. Terminologia, sprawdzenie przed podpisem, granice.
+zajawka: Tłumaczenie umów i plików DOCX: paragrafy i załączniki na swoich miejscach, spójna terminologia stron, sprawdzenie obu wersji przed podpisem.
 znaczniki: tłumaczenie, dokumenty, PDF
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Jak przetłumaczyć umowę z zachowaniem układu
 
-Umowę tłumaczysz bez rozbierania jej na kawałki: dołączasz plik DOCX, PPTX albo PDF
-z tekstem cyfrowym i podajesz język docelowy (zeskanowaną umowę najpierw przepuść przez OCR
-na czacie — [jak przepisać skany](/portal/wiedza/skany-na-dane)). Wraca dokument o tym samym układzie — tabele, numeracja paragrafów i podpisy
-zostają na swoich miejscach.
+Umowę tłumaczysz bez rozbierania jej na kawałki: dołączasz plik DOCX i podajesz język
+docelowy. Wraca dokument o tym samym układzie – numeracja paragrafów, tabele załączników
+i podpisy zostają na swoich miejscach. Ten poradnik dotyczy umów i innych dokumentów
+prawnych, w których liczy się każde odwołanie po numerze. Zwykły PDF z angielskiego
+opisuje osobny poradnik: [jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego).
 
 ## Układ dokumentu i odwołania po numerach
 
@@ -57,3 +60,8 @@ zastąpi. Do negocjacji, korespondencji i pracy wewnętrznej przekład z Nexus
 docelowy. Przetłumaczony plik
 odbierzesz w tej samej rozmowie, a jego kopia trafi do modułu Pliki. Możesz też wgrać umowę
 w module Tłumacz, w zakładce „Dokumenty”.
+
+## Zobacz też
+
+- [Jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – przekład pliku PDF, także ze skanu
+- [Tłumaczenie PDF z zachowaniem układu](/portal/s/tlumaczenie-pdf-z-zachowaniem-ukladu) – przekład pliku zamiast wklejonego tekstu

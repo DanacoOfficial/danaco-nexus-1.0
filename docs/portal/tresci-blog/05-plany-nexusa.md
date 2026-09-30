@@ -4,6 +4,8 @@ seo_opis: Zakres pracy, miejsce na pliki, zadania naraz, wersje i synchronizacj
 zajawka: Nexus ma trzy plany: Osobisty, Pro i Grupa. Czym się różnią, na czym opiera się rozliczenie i jak zmienić plan.
 znaczniki: plany, cennik
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Trzy plany Nexusa i co je różni
 
@@ -26,7 +28,7 @@ gdy ruszy, będzie się do niej liczyć. Archiwum skanów zapełnia ją szybciej
 tekstowe.
 
 **Poczta.** Własne skrzynki (IMAP i SMTP) podłączasz w każdym planie, bez limitu ich
-liczby. Adresy e-mail @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl, są
+liczby. Adresy e-mail @nexus.mail.pl, na przykład `jan.nowak@nexus.mail.pl`, są
 w przygotowaniu: cennik zapowiada jeden w planie Osobistym i do dziesięciu w Pro
 i w Grupie. Ruszą przy aktywnej subskrypcji, poza okresem próbnym. Adres kończy się
 na @nexus.mail.pl, nie na @nexus.pl — domena nexus.pl należy do kogoś innego.

@@ -10,7 +10,7 @@ import { DZIEDZINY, LICZBA_NARZEDZI, type Narzedzie } from "../../dane/narzedzia
 import { odtworz } from "../../modules/mozliwosci/odtwarzanie";
 import { ograniczonyRuch } from "../../preferencje";
 import { nagranieNarzedzia } from "../../modules/mozliwosci/ruch";
-import { okruszki, usePozycjonowanie } from "../seo";
+import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
 import { NaglowekStrony, OdsylaczPrzycisk, Okruszki, Znacznik } from "../ui";
 
@@ -82,8 +82,7 @@ export function Narzedzia() {
   const [szukane, setSzukane] = useState("");
 
   usePozycjonowanie({
-    tytul: "Narzędzia Nexusa",
-    opis: OPIS,
+    ...seoStrony("/portal/narzedzia"),
     sciezka: sciezka("narzedzia"),
     dane: okruszki([
       { nazwa: "Portal", sciezka: sciezka("glowna") },

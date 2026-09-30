@@ -12,6 +12,7 @@
     "dev": "vite",
     "prebuild": "npm run zasoby && npm run narzedzia && npm run axe",
     "build": "tsc --noEmit && vite build",
+    "prerender": "node scripts/prerender.ts",
     "typecheck": "tsc --noEmit",
     "pretest": "npm run zasoby && npm run narzedzia && npm run axe",
     "test": "vitest run"

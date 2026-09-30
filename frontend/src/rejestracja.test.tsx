@@ -250,7 +250,7 @@ describe("wezwania zakupu i pasek konta próbnego", () => {
     expect(window.location.search).toBe("?widok=rejestracja");
   });
 
-  it("„Kup w aplikacji” w cenniku portalu prowadzi przez rejestrację do wybranego planu", async () => {
+  it("wezwanie planu w cenniku portalu prowadzi przez rejestrację do wybranego planu", async () => {
     podstawLokalizacje("/portal/cennik");
     const cennik = {
       waluta: "pln",
@@ -285,7 +285,8 @@ describe("wezwania zakupu i pasek konta próbnego", () => {
         <Cennik />
       </DostawcaNawigacji>,
     );
-    const kup = await screen.findByRole("link", { name: "Kup w aplikacji" });
+    // Plan z okresem próbnym otwiera próbę – wezwanie mówi o skutku, nie o miejscu zakupu (karta 6.8).
+    const kup = await screen.findByRole("link", { name: "Zacznij 7 dni próbnych" });
     expect(kup.getAttribute("href")).toBe(adresZakupu("osobisty", "cennik-portalu"));
   });
 });

@@ -5,6 +5,9 @@
 export type Narzedzie = { id: string; nazwa: string; opis: string; przyklad: string };
 export type DziedzinaNarzedzi = { id: string; tytul: string; opis: string; narzedzia: Narzedzie[] };
 
+/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */
+export const LICZBA_PROGRAMOW = 1117;
+
 export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "projekt",
@@ -356,7 +359,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "site_kit_catalog",
         "nazwa": "Przejrzyj wzory witryn",
-        "opis": "Katalog tego, z czego można zbudować witrynę: ponad tysiąc szablonów otwartych (z licencjami, stosem i opisem; wyszukiwanie polem szukaj_szablonu), biblioteki bloków oraz zestaw Danaco Web Kit — presety branżowe, motywy, kroje nagłówkowe, nazwane sekcje z opisami i szablony aplikacji.",
+        "opis": "Katalog tego, z czego można zbudować witrynę: ponad tysiąc otwartych szablonów z licencjami i opisem, biblioteki bloków oraz zestaw Danaco Web Kit – wzory dla branż, motywy, kroje nagłówków, gotowe sekcje i szablony aplikacji.",
         "przyklad": "Pokaż, jakie masz wzory stron dla restauracji."
       },
       {
@@ -485,7 +488,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "aplikacje",
     "tytul": "Aplikacje i kod",
-    "opis": "Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu i ponad 500 programów serwera do użycia na Twoich plikach.",
+    "opis": `Panel, strona sprzedażowa albo sklep powstaje z gotowej aplikacji przebranej w Twoją markę. Obok stoi kontrola jakości kodu i ${LICZBA_PROGRAMOW} programów serwera do użycia na Twoich plikach.`,
     "narzedzia": [
       {
         "id": "app_templates",
@@ -508,7 +511,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "server_programs",
         "nazwa": "Programy serwera",
-        "opis": "Spis programów serwera — ponad 500 pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.",
+        "opis": `Spis programów serwera — ${LICZBA_PROGRAMOW} pozycji: grafika i zdjęcia, dźwięk i muzyka, nuty i MIDI, wideo, 3D i CAD, dokumenty, druk, OCR, dane, kod.`,
         "przyklad": "Jakie programy do nut i muzyki masz na serwerze?"
       },
       {
@@ -520,7 +523,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
       {
         "id": "run_program",
         "nazwa": "Uruchom program serwera",
-        "opis": "Uruchamia dowolny z ponad 500 programów serwera na plikach z rozmowy: nuty i MIDI (musescore, fluidsynth, sfizz_render), zdjęcia RAW i HDR (darktable-cli, rawtherapee-cli, enfuse), filtry obrazu (gmic, oiiotool), 3D i CAD (openscad, freecadcmd, blender, f3d), dźwięk (rubberband, sox, lame, środowisko python (dzwiek)), PDF (mutool, pdfcpu, gs), skład (typst, weasyprint) i dane (python, jq, sqlite3).",
+        "opis": `Uruchamia dowolny z ${LICZBA_PROGRAMOW} programów serwera na plikach z rozmowy: nuty i MIDI, zdjęcia RAW i HDR, filtry obrazu, 3D i CAD, dźwięk, PDF, skład dokumentów i dane.`,
         "przyklad": "Złóż nuty tej melodii w LilyPond i daj mi PDF z plikiem MIDI."
       }
     ]
@@ -528,7 +531,7 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
   {
     "id": "komputer",
     "tytul": "Twój komputer",
-    "opis": "Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna i wykona polecenie. Połączenie z komputerem jest domyślnie wyłączone — włączasz je sam.",
+    "opis": "Połącz komputer przez Nexus Desktop, a Nexus znajdzie plik na dysku, sprawdzi stan sprzętu, zrobi zrzut okna i wykona polecenie. Połączenie jest domyślnie wyłączone – włączasz je osobiście.",
     "narzedzia": [
       {
         "id": "pc_info",
@@ -566,5 +569,3 @@ export const DZIEDZINY: DziedzinaNarzedzi[] = [
 
 /** Pozycje katalogu: narzędzia agenta i możliwości wykonywane programami serwera. */
 export const LICZBA_NARZEDZI = 81;
-/** Programy serwera, z których agent korzysta sam (0 = budowa bez katalogu serwera). */
-export const LICZBA_PROGRAMOW = 1050;

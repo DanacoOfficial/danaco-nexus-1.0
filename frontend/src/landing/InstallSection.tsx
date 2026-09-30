@@ -41,8 +41,8 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
 /** Trzy rzeczy, które warto wiedzieć po krokach instalacji. */
 const ZALETY_INSTALACJI: { tytul: string; opis: string; ikona: ComponentType<IconProps> }[] = [
   {
-    tytul: "Jedna wersja",
-    opis: "Cała praca dzieje się po stronie usługi — okno na urządzeniu jest tylko wejściem.",
+    tytul: "Pięć wejść do jednej usługi",
+    opis: "Przeglądarka, osobne okno, aplikacja na Androida, Nexus Desktop na Windows i dodatek do przeglądarki. Cała praca dzieje się po stronie usługi – każde wejście jest tylko dodatkiem do niej.",
     ikona: CloudIcon,
   },
   {
@@ -129,7 +129,7 @@ export function InstallSection() {
       <Naglowek
         nad="Instalacja"
         tytul="Instalacja w kilka sekund, z przeglądarki."
-        akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje samo okno — z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze."
+        akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje samo okno – z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze. Chcesz więcej? Dołóż aplikację na Androida, Nexus Desktop na Windows albo dodatek do przeglądarki."
       />
       <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
         <div className="min-w-0 lg:order-2">
@@ -215,7 +215,7 @@ export function InstallSection() {
         ))}
       </ul>
       <p className="mt-6 text-center text-sm text-muted">
-        Instalacja jest wygodą, nie warunkiem —{" "}
+        Instalacja jest wygodą, nie warunkiem –{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
           wejdź na /wyprobuj
         </a>{" "}

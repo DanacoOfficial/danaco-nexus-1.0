@@ -1,8 +1,9 @@
 // Pobieranie danych portalu: jeden hook dla wszystkich stron (stan wczytywania, błąd, odświeżenie).
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError } from "../api";
+import { useDanePoczatkowe } from "../prerender/kontekst";
 
 export interface Zasob<T> {
   dane: T | null;
@@ -21,13 +22,21 @@ export interface Zasob<T> {
  * odrzucane, więc szybka zmiana trasy nie nadpisuje treści nowej strony starą.
  */
 export function useZasob<T>(pobierz: () => Promise<T>, klucz: string): Zasob<T> {
-  const [dane, setDane] = useState<T | null>(null);
+  // Strona z prerenderu dostaje treść od razu (serwer i pierwszy render hydratacji), bez pobierania.
+  const { dane: poczatkowe, zuzyj } = useDanePoczatkowe<T>(klucz, pobierz);
+  const [dane, setDane] = useState<T | null>(poczatkowe ?? null);
   const [blad, setBlad] = useState("");
-  const [ladowanie, setLadowanie] = useState(true);
+  const [ladowanie, setLadowanie] = useState(poczatkowe === undefined);
   const [brak, setBrak] = useState(false);
   const [licznik, setLicznik] = useState(0);
+  const zPrerenderu = useRef<string | null>(poczatkowe === undefined ? null : klucz);
 
   useEffect(() => {
+    if (zPrerenderu.current === klucz && licznik === 0) {
+      zuzyj();
+      return;
+    }
+    zPrerenderu.current = null;
     let aktualne = true;
     setLadowanie(true);
     setBlad("");

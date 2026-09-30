@@ -3,7 +3,7 @@
 // istniał, działał i żeby ręczne wstrzymanie nie było wznawiane przez obserwatora
 // widoczności.
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ScenaHero } from "../landing/ScenaHero";
 
@@ -24,7 +24,10 @@ beforeEach(() => {
   HTMLMediaElement.prototype.pause = vi.fn();
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove("dark");
+});
 
 describe("scena hero", () => {
   it("daje przycisk wstrzymania pokazu", () => {
@@ -45,5 +48,25 @@ describe("scena hero", () => {
     for (const przycisk of container.querySelectorAll("button")) {
       expect(przycisk.querySelector("button")).toBeNull();
     }
+  });
+
+  it("w motywie ciemnym gra nagranie ciemne, w jasnym jasne, a zmianę motywu podchwytuje", async () => {
+    document.documentElement.classList.add("dark");
+    const { container } = render(<ScenaHero />);
+    const zrodla = () => [...container.querySelectorAll("video source")].map((e) => e.getAttribute("src"));
+    expect(container.querySelector("video")?.getAttribute("poster")).toBe("/film/scena-hero.png");
+    expect(zrodla()).toEqual([
+      "/film/scena-hero.webm",
+      "/film/scena-hero.mp4",
+    ]);
+    await act(async () => {
+      document.documentElement.classList.remove("dark");
+      await Promise.resolve();
+    });
+    expect(container.querySelector("video")?.getAttribute("poster")).toBe("/ruch/start/uruchomienie-komputer-jasny.png");
+    expect(zrodla()).toEqual([
+      "/ruch/start/uruchomienie-komputer-jasny.webm",
+      "/ruch/start/uruchomienie-komputer-jasny.mp4",
+    ]);
   });
 });

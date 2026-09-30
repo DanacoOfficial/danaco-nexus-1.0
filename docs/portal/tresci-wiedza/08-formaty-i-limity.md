@@ -4,6 +4,8 @@ seo_opis: Jakie pliki przyjmuje Danaco Nexus — dokumenty, arkusze, skany, zdj�
 zajawka: Wykaz przyjmowanych formatów dokumentów, obrazów, dźwięku i wideo, postać wyniku oraz limity przestrzeni, pliku i czasu zadania.
 znaczniki: formaty, limity, pliki
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Obsługiwane formaty i limity
 
@@ -78,3 +80,8 @@ gorzej niż rozmowa z komunikatora, gdzie każdy mówi do własnego urządzenia
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) i dołącz plik w formacie, którego używasz
 najczęściej. Zobaczysz od razu,
 czy wchodzi bez konwersji, a gotowy wynik odbierzesz w module Pliki.
+
+## Zobacz też
+
+- [Jak przetłumaczyć PDF z angielskiego na polski](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – PDF, DOCX i PPTX w przekładzie
+- [Jak przepisać nagranie z dyktafonu na tekst](/portal/wiedza/nagranie-z-dyktafonu-na-tekst) – formaty nagrań w praktyce

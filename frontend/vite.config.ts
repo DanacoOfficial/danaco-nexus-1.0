@@ -6,15 +6,19 @@ import { defineConfig } from "vitest/config";
 // Edytory kodu i przeglądarka PDF (Monaco, CodeMirror, pdf.js wraz z procesami roboczymi) ładują się
 // dopiero przy otwarciu pliku – poza wstępnym buforem, żeby nie ważyły na pierwszym uruchomieniu.
 const CIEZKIE_PACZKI_PODGLADU = ["**/monaco-*.js", "**/codemirror-*.js", "**/pdfjs-*.js", "**/editor.worker-*.js", "**/pdf.worker*.js", "**/KodMonaco-*.css"];
+// Budowa serwerowa prerenderu (`vite build --ssr src/entry-server.tsx --outDir dist-ssr`):
+// bez service workera i z zastępnikiem `src/pwa.ts`, którego okno i worker nie mają na serwerze.
+const PWA_SERWER = decodeURIComponent(new URL("./src/prerender/pwa-serwer.ts", import.meta.url).pathname);
 
 const DESCRIPTION =
   "Osobisty asystent AI: rozmowa i przesyłanie plików – dokumenty, zdjęcia, PDF, OCR, audio, wideo i automatyzacja.";
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+  resolve: isSsrBuild ? { alias: [{ find: /^(\.\.?\/)+pwa$/, replacement: PWA_SERWER }] } : undefined,
   plugins: [
     react(),
     tailwindcss(),
-    VitePWA({
+    ...(isSsrBuild ? [] : [VitePWA({
       registerType: "prompt",
       injectRegister: false,
       // Ikony, po które sięga przeglądarka; warianty 1024 px są dla sklepów z aplikacjami.
@@ -171,11 +175,16 @@ export default defineConfig({
           },
         ],
       },
-    }),
+    })]),
   ],
   server: { proxy: { "/api": "http://127.0.0.1:8930", "/pobierz": "http://127.0.0.1:8930" } },
   build: {
     sourcemap: false,
+    // Budowa serwerowa nie kopiuje `public/` ani nie czyści `dist/`: wynik idzie do `dist-ssr`.
+    copyPublicDir: !isSsrBuild,
+    // Wykaz plików kawałków klienta: prerender dołącza do strony arkusze jej leniwych kawałków
+    // (strona produktu, karty cennika), żeby pierwszy rysunek miał komplet stylów.
+    manifest: !isSsrBuild,
     chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {
@@ -199,4 +208,4 @@ export default defineConfig({
     },
   },
   test: { environment: "jsdom" },
-});
+}));

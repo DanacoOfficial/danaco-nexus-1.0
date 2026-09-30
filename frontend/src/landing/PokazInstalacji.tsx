@@ -17,7 +17,7 @@ import { ograniczonyRuch, useWidocznosc } from "../ruch";
 import "./PokazInstalacji.css";
 
 /** Etapy pokazu — podpisy pod sceną, podświetlane razem z ruchem. */
-const ETAPY = ["Klik „Pobieram”", "Potwierdzenie", "Ikona na pasku", "Własne okno"];
+const ETAPY = ["Kliknięcie „Pobieram”", "Potwierdzenie", "Ikona na pasku", "Własne okno"];
 
 /** Znak aplikacji w skali sceny — rozmiar nadaje CSS w jednostkach kadru, nie w pikselach. */
 function Znak() {
@@ -86,7 +86,7 @@ export function PokazInstalacji() {
                 </span>
               </span>
               <span className="pokaz__monit-przyciski">
-                <span className="pokaz__monit-zainstaluj">POBIERAM</span>
+                <span className="pokaz__monit-zainstaluj">Zainstaluj</span>
                 <span className="pokaz__monit-anuluj">Anuluj</span>
               </span>
             </div>

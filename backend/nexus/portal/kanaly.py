@@ -16,8 +16,9 @@ from nexus.models.portal import PortalContent
 # odpowiadają trasowaniu w ``frontend/src/portal/trasy.ts``; adres strony produktu to korzeń witryny,
 # bo „/start” pokazuje tę samą treść i wskazuje „/” jako kanoniczny. Trzy strony zgodności są
 # publiczne i indeksowalne, więc mają wpis w mapie — rzadko się zmieniają, stąd niski priorytet.
-#: ``/wyprobuj`` celowo poza mapą: otwarcie adresu zakłada konto próbne, a robot przestrzegający
-#: ``robots.txt`` widzi tam tylko komunikat; strona ma „noindex” (``nexus.api.znaczniki``).
+#: ``/wyprobuj`` celowo poza mapą: to ekran wejścia do aplikacji, nie treść do indeksowania
+#: (konto próbne powstaje dopiero po kliknięciu „Zacznij”, nie przy wczytaniu adresu); strona ma
+#: „noindex” (``nexus.api.znaczniki``).
 STRONY_STALE = (
     ("/", "1.0", "daily"),
     ("/portal", "0.9", "daily"),
@@ -88,7 +89,10 @@ def _czas(wartosc: datetime | None) -> str:
 
 def atom(baza: str, pozycje: list[PortalContent], tytul: str = "Danaco Nexus — blog") -> str:
     """Kanał Atom 1.0 z podanymi pozycjami (najnowsza pierwsza)."""
-    zaktualizowano = _czas(max((p.published_at for p in pozycje if p.published_at), default=None))
+    # Kanał „updated” to najnowsza zmiana w którejkolwiek pozycji, nie data ostatniej publikacji:
+    # poprawiony wpis ma się pokazać czytnikowi jako zmieniony.
+    zmiany = [z for p in pozycje for z in (p.updated_at, p.published_at) if z]
+    zaktualizowano = _czas(max(zmiany, default=None))
     wiersze = [
         '<?xml version="1.0" encoding="utf-8"?>',
         '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="pl">',
@@ -137,10 +141,13 @@ def sitemap(baza: str, pozycje: list[PortalContent]) -> str:
         adres = adres_pozycji(baza, record)
         if czy_zamkniety(adres[len(baza) :]):
             continue
+        # ``lastmod`` to data zmiany treści (z nagłówka materiału albo z zapisu); bez niej pole
+        # znika, zamiast pokazywać chwilę generowania mapy — fałszywa świeżość psuje zaufanie robota.
+        lastmod = [f"<lastmod>{record.updated_at.isoformat()}</lastmod>"] if record.updated_at else []
         wiersze += [
             "<url>",
             f"<loc>{escape(adres)}</loc>",
-            f"<lastmod>{_czas(record.updated_at)}</lastmod>",
+            *lastmod,
             "<changefreq>monthly</changefreq>",
             "<priority>0.7</priority>",
             "</url>",

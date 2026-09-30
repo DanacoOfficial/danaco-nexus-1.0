@@ -1,7 +1,6 @@
 // Sekcje strony produktu: kroki, różnice, ruch, filmy, prywatność, zaufanie, cennik, pytania, brama.
 // Treść i zachowanie: landing/LANDING_PAGE_SPEC.md, rozdz. 7.
 
-import { wejscieDoAplikacji } from "../sladLogowania";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CheckIcon, ChevronIcon, FileIcon, PlusIcon, StopIcon } from "../components/icons";
 import { ArrowRightIcon, DocumentIcon, GlobeIcon, LockIcon, ShieldIcon } from "../shell/icons";
@@ -60,11 +59,10 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
-import type { CennikPubliczny } from "../platnosci/api";
 import { adresZakupu } from "../rejestracja";
-import { pobierzCennik, pytaniaZCenami, useCennikPubliczny } from "./ceny";
-import { PASMO, tlo } from "./uzyj";
-import { kaskada, ograniczonyRuch, TloNaZywo, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
+import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
+import { PASMO, useTlo, useWejscieDoAplikacji } from "./uzyj";
+import { kaskada, TloNaZywo, useOgraniczonyRuch, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { DrogaDanych } from "./DrogaDanych";
 import { Licznik } from "./Licznik";
@@ -121,8 +119,9 @@ export function Naglowek({
 /** „Jedno zdanie. Cztery kroki.” — droga od wyblakłej odbitki do kartki do druku. */
 export function SekcjaKroki() {
   const [element, widoczne] = useWidocznosc<HTMLOListElement>();
+  const tloSekcji = useTlo("cieply-swit", 0.7);
   return (
-    <Sekcja id="jak-dziala" className="landing-tlo" style={tlo("cieply-swit", 0.7)}>
+    <Sekcja id="jak-dziala" className="landing-tlo" style={tloSekcji}>
       <Naglowek
         nad="Jak to działa"
         tytul="Jedno zdanie. Cztery kroki."
@@ -225,10 +224,12 @@ export function SekcjaRoznice() {
 
 /** Nagranie z pakietu ruchu: gra tylko w polu widzenia, bez dźwięku, z opisem dla czytnika. */
 function Nagranie({ zrodlo, opis }: { zrodlo: string; opis: string }) {
-  const [element, widoczne] = useWidocznosc<HTMLVideoElement>({ ciagla: true });
+  const [element, widocznaSurowo, zmierzone] = useWidocznosc<HTMLVideoElement>({ ciagla: true });
+  // Nagranie rusza dopiero po pomiarze: strona z prerenderu jest „widoczna” z założenia.
+  const widoczne = widocznaSurowo && zmierzone;
   // Przy ograniczonym ruchu nagranie nie rusza samo: stoi pierwsza klatka, a sterowanie
   // pozwala je puścić świadomie. Treść `main` rysuje się od nowa po zmianie przełącznika.
-  const bezRuchu = ograniczonyRuch();
+  const bezRuchu = useOgraniczonyRuch();
   useEffect(() => {
     const film = element.current;
     if (!film || bezRuchu) return;
@@ -303,13 +304,18 @@ const METRYKA_FILMU = "60 s · lektor PL · napisy PL i EN";
 
 function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => void }) {
   const zajawka = useRef<HTMLVideoElement>(null);
+  // Źródło zajawki ustawiamy dopiero, gdy kafel zbliża się do pola widzenia (`preload="none"`):
+  // sześć nagrań pobieranych od wejścia na stronę to megabajty, których nikt jeszcze nie ogląda.
+  // Strona z prerenderu jest „widoczna” z założenia – źródło czeka na pierwszy pomiar obserwatora.
+  const [kafel, bliskoSurowo, zmierzone] = useWidocznosc<HTMLElement>({ margines: "200px" });
+  const blisko = bliskoSurowo && zmierzone;
   // Zajawka w pętli to ruch dłuższy niż pięć sekund — przy ograniczonym ruchu stoi na plakacie.
-  const bezRuchu = ograniczonyRuch();
-  useOdtwarzajWWidoku(zajawka, [bezRuchu], bezRuchu);
+  const bezRuchu = useOgraniczonyRuch();
+  useOdtwarzajWWidoku(zajawka, [bezRuchu, blisko], bezRuchu);
   return (
     // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
     // przycinanie stoi piętro niżej, bo `overflow-hidden` na karcie uciąłby jej cień.
-    <article className="landing-karta group/kafel">
+    <article ref={kafel} className="landing-karta group/kafel">
       <div className="overflow-hidden rounded-[inherit] bg-app">
         <button
           type="button"
@@ -324,8 +330,9 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
           <video
             ref={zajawka}
             className="size-full object-cover transition-transform duration-(--duration-slow) ease-(--easing-standard) group-hover:scale-[1.04]"
-            src={film.zajawka}
-            poster={film.plakat}
+            src={blisko ? film.zajawka : undefined}
+            preload="none"
+            poster={blisko ? film.plakat : undefined}
             autoPlay={!bezRuchu}
             muted
             loop
@@ -417,8 +424,9 @@ function PowiekszenieFilmu({ film, onZamknij }: { film: FilmPromocyjny; onZamkni
 export function SekcjaFilmy() {
   const [otwarty, setOtwarty] = useState<FilmPromocyjny | null>(null);
   const [kafle, widoczne] = useWidocznosc<HTMLDivElement>();
+  const tloSekcji = useTlo("aurora-mgla", 0.85);
   return (
-    <Sekcja id="filmy" className="landing-tlo" style={tlo("aurora-mgla", 0.85)}>
+    <Sekcja id="filmy" className="landing-tlo" style={tloSekcji}>
       {/* Ziarno filmowe nad sekcją ze statyczną grafiką — tła na żywo mają je w złożeniu.
           Na czas odtwarzania gaśnie: film ma własne ziarno w materiale, a nakładanie
           drugiej warstwy brudzi obraz. */}
@@ -449,7 +457,7 @@ const IKONY_GWARANCJI = [
   <LockIcon key="logowanie" size={20} />,
 ];
 
-/** Prywatność — „Pod dachem Danaco.” Schemat drogi danych i cztery gwarancje.
+/** Prywatność – „Do zadania idzie tylko to, co potrzebne”. Schemat drogi danych i cztery gwarancje.
  *
  * Układ: nagłówek z opisem po lewej, schemat po prawej, pod spodem rząd czterech kart
  * gwarancji na całą szerokość pasma — tekst z jednej strony schematu, żeby było wiadomo,
@@ -457,13 +465,14 @@ const IKONY_GWARANCJI = [
  */
 export function SekcjaPrywatnosc() {
   const [gwarancje, widoczne] = useWidocznosc<HTMLDivElement>();
+  const tloSekcji = useTlo("noc-horyzont", 0.9);
   return (
-    <Sekcja id="prywatnosc" className="landing-tlo" style={tlo("noc-horyzont", 0.9)}>
+    <Sekcja id="prywatnosc" className="landing-tlo" style={tloSekcji}>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
         <Naglowek
           nad="Prywatność"
-          tytul="Pod dachem Danaco."
-          akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa — 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Poza tę przestrzeń wychodzi wyłącznie to, czego wymaga bieżące zadanie."
+          tytul="Do zadania idzie tylko to, co potrzebne"
+          akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa – 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Co dokładnie wychodzi poza serwer, opisuje karta o serwerze w Unii Europejskiej poniżej."
         />
         <DrogaDanych />
       </div>
@@ -486,7 +495,7 @@ export function SekcjaPrywatnosc() {
 
 /** Zaufanie — liczby sprawdzalne w aplikacji, bez opinii i logotypów klientów. */
 export function SekcjaZaufanie() {
-  const [liczby, widoczne] = useWidocznosc<HTMLDListElement>();
+  const [liczby, widoczne, zmierzone] = useWidocznosc<HTMLDListElement>();
   return (
     <Sekcja id="zaufanie">
       <Naglowek
@@ -513,7 +522,7 @@ export function SekcjaZaufanie() {
               style={kaskada(indeks)}
             >
               <span className="transition-colors duration-(--duration-base) group-hover:text-accent">
-                <Licznik tekst={liczba} start={widoczne} />
+                <Licznik tekst={liczba} start={widoczne && zmierzone} />
               </span>
             </dt>
             <dd
@@ -553,7 +562,8 @@ export function SekcjaZaufanie() {
   );
 }
 
-import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca } from "./PlanyCennika";
+import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca, PrzelicznikZakresu } from "./PlanyCennika";
+import { zdanieOPlanieWiekszym } from "./przelicznik";
 
 /** Cennik — ceny i dostępność bierzemy z serwera, nie z treści strony.
  *
@@ -567,18 +577,8 @@ import { KalkulatorGrupy, KartaPlanu, maCeneMiejsca } from "./PlanyCennika";
  */
 export function SekcjaCennik() {
   const [plany, widoczne] = useWidocznosc<HTMLDivElement>();
-  const [zServera, setZServera] = useState<CennikPubliczny | null>(null);
-
-  useEffect(() => {
-    let aktualne = true;
-    // Jedno pobranie cennika dla tej sekcji i odpowiedzi o cenie (`landing/ceny.ts`).
-    void pobierzCennik().then((dane) => {
-      if (aktualne && dane) setZServera(dane);
-    });
-    return () => {
-      aktualne = false;
-    };
-  }, []);
+  // Jedno pobranie cennika dla tej sekcji i odpowiedzi o cenie (`landing/ceny.ts`).
+  const zServera = useCennikPubliczny();
 
   const zywe = (kod: string) => zServera?.plany.find((pozycja) => pozycja.kod === kod);
   const sprzedaz = Boolean(zServera?.sprzedaz_aktywna);
@@ -596,8 +596,16 @@ export function SekcjaCennik() {
     <Sekcja id="cennik">
       <Naglowek
         nad="Cennik"
-        tytul="Trzy plany do wyboru."
-        akapit="Plan Osobisty zaczynasz od 7 dni próbnych — kartę podajesz na początku, a zrezygnować możesz w każdym dniu próby. Pro i Grupa rozliczają się co miesiąc od pierwszego dnia. Zanim zapłacisz, aplikację otworzysz pod /wyprobuj — bez konta i bez karty."
+        tytul="Płacisz za pracę, którą Nexus wykona za Ciebie"
+        akapit={[
+          "Plan Osobisty zaczynasz od 7 dni próbnych – kartę podajesz na początku, a zrezygnować możesz w każdym dniu próby.",
+          "Pro i Grupa rozliczają się co miesiąc od pierwszego dnia.",
+          // Krotność zakresu i ceny z cennika serwera; bez cennika zdania nie ma.
+          zdanieOPlanieWiekszym(zServera),
+          "Zanim zapłacisz, aplikację otworzysz pod /wyprobuj – bez konta i bez karty.",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         srodek
       />
       <div ref={plany}>
@@ -615,6 +623,7 @@ export function SekcjaCennik() {
             />
           ))}
         </div>
+        <PrzelicznikZakresu cennik={zServera} className="mt-16" />
         {maCeneMiejsca(grupa) && planGrupy && (
           <KalkulatorGrupy
             plan={grupa}
@@ -644,6 +653,9 @@ export function zajawka(odpowiedz: string): string {
 
 /** Ile pytań widać od razu; reszta czeka za przyciskiem.
  *
+ * Wszystkie pytania są w dokumencie od początku (klasa `hidden` tylko je chowa) – dane
+ * strukturalne FAQPage opisują wyłącznie pytania obecne w treści strony.
+ *
  * Dwadzieścia pozycji jedna pod drugą to sekcja dłuższa niż cała reszta strony razem —
  * przewijało się przez nią jak przez spis treści, a większość pytań i tak nie dotyczy
  * osoby, która właśnie weszła. Sześć pierwszych odpowiada na to, o co pytają wszyscy.
@@ -660,7 +672,6 @@ export function SekcjaPytania() {
   const [wszystkie, setWszystkie] = useState(false);
   const [lista, widoczne] = useWidocznosc<HTMLDivElement>();
   const pytania = pytaniaZCenami(useCennikPubliczny());
-  const pokazane = wszystkie ? pytania : pytania.slice(0, PYTAN_OD_RAZU);
   const ukryte = pytania.length > PYTAN_OD_RAZU;
   const przycisk = (klasa: string) =>
     ukryte && (
@@ -694,11 +705,11 @@ export function SekcjaPytania() {
         </div>
         <div ref={lista} className="min-w-0">
           <div id="lista-pytan" className="space-y-3">
-            {pokazane.map(({ pytanie, odpowiedz }, indeks) => (
+            {pytania.map(({ pytanie, odpowiedz }, indeks) => (
               <details
                 key={pytanie}
                 name="pytania"
-                className="pytanie ui-ujawnij group rounded-2xl"
+                className={`pytanie ui-ujawnij group rounded-2xl ${!wszystkie && indeks >= PYTAN_OD_RAZU ? "hidden" : ""}`}
                 data-widoczny={widoczne ? "true" : "false"}
                 style={kaskada(indeks)}
               >
@@ -728,6 +739,7 @@ export function SekcjaPytania() {
 }
 
 export function Brama({ instaluj }: { instaluj: ReactNode }) {
+  const wejscie = useWejscieDoAplikacji();
   return (
     <Sekcja className="landing-tlo">
       {/* Brama do własnej przestrzeni: łuk na żywo zamiast klatki, z klatką pod spodem. */}
@@ -735,18 +747,19 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
       {/* Panel na całą szerokość paska — krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
       <div className="brama-panel relative isolate my-6 overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:my-12 md:px-12 md:py-28">
         <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">
-          Opisz pierwsze zadanie.
+          Jedno zdanie dzieli Cię od gotowego pliku
         </h2>
         <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">
-          Plan Osobisty zaczyna się od 7 dni próbnych. Instalacja trwa kilka sekund i nie wymaga sklepu z aplikacjami.
+          Skan, nagranie albo zdjęcie – wybierz jeden plik i zobacz, co z niego wyjdzie. Plan Osobisty zaczyna się od 7 dni próbnych,
+          a instalacja trwa kilka sekund i nie wymaga sklepu z aplikacjami.
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           {instaluj}
           <a
-            href={wejscieDoAplikacji().adres}
+            href={wejscie.adres}
             className="ui-nacisk group/przycisk inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line-strong px-6 font-medium transition-colors hover:border-accent hover:bg-hover sm:w-auto"
           >
-            {wejscieDoAplikacji().etykieta}{" "}
+            {wejscie.etykieta}{" "}
             <ArrowRightIcon size={18} className="transition-transform group-hover/przycisk:translate-x-1" />
           </a>
         </div>
@@ -754,7 +767,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
           <a href="/wyprobuj" className="odsylacz-w-tekscie">
             Wejdź na /wyprobuj
           </a>{" "}
-          i przepisz jeden skan — plik dostaniesz w tej samej rozmowie.
+          i przepisz jeden skan – plik dostaniesz w tej samej rozmowie. Konto próbne działa 2 dni i nie wymaga karty.
         </p>
       </div>
     </Sekcja>

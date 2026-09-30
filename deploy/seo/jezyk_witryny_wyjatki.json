@@ -1,0 +1,229 @@
+{
+ "opis": "Odsiew LanguageTool dla tekstów witryny: reguły z natury fałszywe dla nagłówków i etykiet, słowa własne oraz trafienia uznane w audycie 29.09.2026 za poprawne użycie. `zawsze_bledy_kontekst` – fragmenty kontekstu, które są błędami, mimo że reguła i fragment są na liście.",
+ "reguly_pomijane": [
+  "BRAK_KROPKI",
+  "KROPKA_W_CUDZYSLOWIE",
+  "ZDANIA_ZLOZONE"
+ ],
+ "slowa": [
+  "@nexus",
+  "Argon2",
+  "Danaco",
+  "HEIC",
+  "IMAP",
+  "Lighthouse",
+  "M4A",
+  "MOV",
+  "Naharnowicz",
+  "ODS",
+  "ODT",
+  "QR",
+  "SRT",
+  "UDW",
+  "VTT",
+  "WEBM",
+  "WEBP",
+  "cloud",
+  "danaco",
+  "danaco-nexus",
+  "darktable-cli",
+  "enfuse",
+  "e‑mail",
+  "f3d",
+  "fluidsynth",
+  "freecadcmd",
+  "gmic",
+  "gs",
+  "h",
+  "jq",
+  "lame",
+  "maintenance",
+  "musescore",
+  "mutool",
+  "narzędzi10",
+  "nie-ma-takiej-strony",
+  "oiiotool",
+  "openscad",
+  "pdfcpu",
+  "przeszukiwalny",
+  "przeszukiwalnym",
+  "px",
+  "python",
+  "rawtherapee-cli",
+  "rubberband",
+  "sfizz_render",
+  "sox",
+  "sqlite3",
+  "szukaj_szablonu",
+  "typst",
+  "weasyprint",
+  "wyprobuj"
+ ],
+ "trafienia_poprawne": [
+  {
+   "regula": "ZAIMKI_DLUZSZE",
+   "fragment": "Tobie"
+  },
+  {
+   "regula": "PREP_CASUS",
+   "fragment": "których"
+  },
+  {
+   "regula": "ZWROTNE_BEZ_SIE",
+   "fragment": "przebarwić"
+  },
+  {
+   "regula": "NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER",
+   "fragment": "WebDAV"
+  },
+  {
+   "regula": "Z_POWODY",
+   "fragment": "listy"
+  },
+  {
+   "regula": "UPPERCASE_SENTENCE_START",
+   "fragment": "i"
+  },
+  {
+   "regula": "NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER",
+   "fragment": "CalDAV"
+  },
+  {
+   "regula": "PREP_CASUS",
+   "fragment": "Nexus"
+  },
+  {
+   "regula": "POZA_TYM",
+   "fragment": "W Danaco Nexus to między innymi rozpoznawanie tekstu ze skanów, transkrypcja"
+  },
+  {
+   "regula": "SKROTY_Z_KROPKA",
+   "fragment": "DOC"
+  },
+  {
+   "regula": "KONTYNUOWAC_DALEJ",
+   "fragment": "trwa dalej"
+  },
+  {
+   "regula": "UPPERCASE_SENTENCE_START",
+   "fragment": "jak"
+  },
+  {
+   "regula": "WORD_REPEAT_RULE",
+   "fragment": "Blog\nBlog"
+  },
+  {
+   "regula": "BRAK_PRZECINKA_GDY",
+   "fragment": "aplikacji\nKiedy"
+  },
+  {
+   "regula": "BRAK_PRZECINKA_GDY",
+   "fragment": "Pro\nGdy"
+  },
+  {
+   "regula": "BRAK_PRZECINKA_GDY",
+   "fragment": "Grupę\nGdy"
+  },
+  {
+   "regula": "PYTANIE_CO",
+   "fragment": "pytania\nJak"
+  },
+  {
+   "regula": "KLIKNAC_W_NA",
+   "fragment": "kliknięcia w"
+  },
+  {
+   "regula": "BRAK_PRZECINKA_ANI",
+   "fragment": " albo"
+  },
+  {
+   "regula": "KLIKNAC_W_NA",
+   "fragment": "Kliknij na"
+  },
+  {
+   "regula": "NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER",
+   "fragment": "LilyPond"
+  },
+  {
+   "regula": "SUBST_ADJ_UNIFY",
+   "fragment": "folderze Pobrane"
+  },
+  {
+   "regula": "NIE_RZECZOWNIK",
+   "fragment": "nie zleceniem"
+  },
+  {
+   "regula": "SUBST_ADJ_UNIFY",
+   "fragment": "Plany Osobisty"
+  },
+  {
+   "regula": "UPPERCASE_SENTENCE_START",
+   "fragment": "kartka"
+  },
+  {
+   "regula": "NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU",
+   "fragment": "Poczta"
+  },
+  {
+   "regula": "NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU",
+   "fragment": "Dźwięk"
+  },
+  {
+   "regula": "NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU",
+   "fragment": "Strony"
+  },
+  {
+   "regula": "NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU",
+   "fragment": "Pliki"
+  },
+  {
+   "regula": "NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU",
+   "fragment": "Aplikacje"
+  },
+  {
+   "regula": "NIEZGODNOSC_PRZYPADKU_PO_LICZEBNIKU",
+   "fragment": "Twój"
+  },
+  {
+   "regula": "SKROTY_Z_KROPKA",
+   "fragment": "PL"
+  },
+  {
+   "regula": "UPPERCASE_SENTENCE_START",
+   "fragment": "za"
+  },
+  {
+   "regula": "BRAK_PRZECINKA_KTORY",
+   "fragment": "04\nNa jakich"
+  },
+  {
+   "regula": "NIETYPOWA_KOMBINACJA_DUZYCH_I_MALYCH_LITER",
+   "fragment": "iPhonie"
+  },
+  {
+   "regula": "BRAK_PRZECINKA_TEN_CO",
+   "fragment": "06\nOd czego"
+  },
+  {
+   "regula": "PL_DWA_WYRAZY",
+   "fragment": "Centrum wiedzy\nCentrum wiedzy"
+  },
+  {
+   "regula": "BRAK_PRZECINKA_KTORY",
+   "fragment": "pliki\nKtóre"
+  },
+  {
+   "regula": "UPPERCASE_SENTENCE_START",
+   "fragment": "plany"
+  }
+ ],
+ "zawsze_bledy_kontekst": [
+  "poradnik co Nexus robi sam",
+  "poradnik które wejście",
+  "Mówię – możesz przerwać",
+  "dzwiek",
+  "Każda z nich jest tylko dodatkiem",
+  "to opłata za plan",
+  "W Danaco Nexus to między innymi"
+ ]
+}

@@ -1,9 +1,11 @@
 ---
-seo_tytul: Pliki i chmura osobista: miejsce i udostępnianie — Danaco Nexus
+seo_tytul: Pliki i chmura: miejsce i udostępnianie – Danaco Nexus
 seo_opis: Gdzie Nexus zapisuje wyniki pracy, czym moduł Chmura różni się od modułu Pliki, ile masz miejsca w każdym planie i jak udostępnić plik odsyłaczem.
 zajawka: Moduły Pliki i Chmura: wyniki pracy, katalogi, udostępnianie, wersje, synchronizacja i przestrzeń w każdym planie.
 znaczniki: pliki, chmura, przestrzeń
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Pliki i chmura osobista
 
