@@ -1,0 +1,7 @@
+#!/bin/sh
+# irb (Ruby 3.4.11 z /danaco/programy/kod/ruby). Gemy uzytkownika: GEM_HOME=~/.local/share/gem/ruby/3.4.0 (katalog Ruby tylko do odczytu); w projektach bundle config set path vendor/bundle.
+R=/danaco/programy/kod/ruby/program/mise/installs/ruby/3.4.11
+export GEM_HOME="${GEM_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/gem/ruby/3.4.0}"
+export GEM_PATH="$GEM_HOME:$R/lib/ruby/gems/3.4.0${GEM_PATH:+:$GEM_PATH}"
+export PATH="$R/bin:$GEM_HOME/bin:$PATH"
+exec "$R/bin/irb" "$@"

@@ -42,7 +42,12 @@ nie ma); `zbierz.sh` zbiera go zawsze.
 
 `indeks.json` i `INDEKS.md` są plikami generowanymi – `zbierz.sh` ich nie kopiuje.
 
-## Poza pakietem
+## Próby programów rejestru (runda 2, W4)
 
-`bin/plantuml` uruchamia nieistniejący `plantuml.jar` (rejestr i nakładki zmienia wyłącznie próba programów,
-zob. dziennik zmian rundy).
+`test_proby_programow_z_rejestru` przechodzi dla wszystkich wpisów. Pakiet zawiera poprawione wpisy rejestru
+(`katalog/rejestr/*.json`: próby, statusy, opisy), nakładki `bin/` (`plantuml`, `carla`, `rdfgraphisomorphism`,
+`python-lektor-chatterbox`, `gpac` (dom w katalogu tymczasowym, gdy `~` jest zamknięty) oraz `rake`, `irb`, `bundle`, `gem`, `ruby` z gemami Rubiego w `GEM_PATH`) i skille
+programów (nowe: `plantuml`, `kokoro`, `carla`, `rdfgraphisomorphism`, `audiocpp-model-perf`; uzupełnione:
+`ruby`, `mkvtoolnix`). `USUNIETE.tsv` wymienia 11 wpisów rejestru usuniętych, bo programów nie da się sensownie
+naprawić. Czego nie da się przenieść jako plik (jar PlantUML, pakiety środowisk, pamięć Hugging Face, cel rustup,
+prawa blokady Fluttera), zapisuje `zmiany-poza-plikami-w4.sh`.

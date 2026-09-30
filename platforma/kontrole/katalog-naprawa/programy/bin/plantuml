@@ -1,0 +1,3 @@
+#!/bin/bash
+# PlantUML (plantuml.jar z github.com/plantuml/plantuml/releases, JDK 21); bez ekranu (headless).
+exec /danaco/programy/kod/java/jdk-21/bin/java -Djava.awt.headless=true -jar /danaco/programy/grafika/plantuml/program/plantuml.jar "$@"

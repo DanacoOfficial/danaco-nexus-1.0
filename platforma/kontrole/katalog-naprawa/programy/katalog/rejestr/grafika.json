@@ -1,0 +1,1541 @@
+{
+  "dzial": "grafika",
+  "narzedzia": [
+    {
+      "polecenie": "apca-kontrast",
+      "sciezka": "/danaco/programy/bin/apca-kontrast",
+      "dzial": "grafika",
+      "do_czego": "Kontrast tekstu i tla wg APCA (Lc) z progami dla rozmiaru tekstu - uzupelnienie WCAG 2 przy doborze kolorow.",
+      "kiedy_uzywac": [
+        "czy kolor tekstu marki jest czytelny na tle",
+        "dobor koloru tekstu w trybie ciemnym"
+      ],
+      "wywolanie": "apca-kontrast '#E8E6F0' '#0B0D14'",
+      "proba": "apca-kontrast '#000' '#fff' >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "kontrola-jakosci-stron-web",
+      "wersja": "apca-w3 0.1.9"
+    },
+    {
+      "polecenie": "autotrace",
+      "sciezka": "/danaco/programy/bin/autotrace",
+      "dzial": "grafika",
+      "do_czego": "Wektoryzacja bitmapy do SVG/EPS/PDF, takze linia srodkowa (centerline) - szkice, podpisy, rysunki kreskowe jako pojedyncze sciezki.",
+      "kiedy_uzywac": [
+        "szkic odreczny lub podpis jako linie srodkowe",
+        "wektoryzacja prostego rysunku kreskowego"
+      ],
+      "wywolanie": "autotrace -centerline -output-format svg -output-file linie.svg szkic.png",
+      "proba": "autotrace --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wektoryzacja",
+      "kiedy_NIE_uzywac": "logo z ostrymi narozami - vtracer, potrace albo recraft wektoryzuj",
+      "wersja": "0.31.10"
+    },
+    {
+      "polecenie": "awatar",
+      "sciezka": "/danaco/programy/bin/awatar",
+      "dzial": "grafika",
+      "do_czego": "Awatary SVG/PNG offline z tekstu (id, e-mail, imię): 31 stylów DiceBear 9.4.3, 6 wariantów Boring Avatars, Multiavatar; licencja i podpis każdego stylu.",
+      "kiedy_uzywac": [
+        "awatar użytkownika bez zdjęcia (komentarze, konto, czat)",
+        "dane testowe i makiety z osobami",
+        "sekcja zespołu albo opinii bez zdjęć"
+      ],
+      "wywolanie": "awatar notionists jan@firma.pl -o jan.svg; awatar style; awatar licencja adventurer",
+      "proba": "awatar initials Proba 2>/dev/null | grep -q '<svg'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Zdjęcia prawdziwych osób - zdjecia-szukaj; ilustrowane postacie do scen - grafika/ilustracje (Open Peeps, Humaaans).",
+      "wejscie": "styl i ziarno (dowolny tekst)",
+      "wyjscie": "SVG na stdout albo plik SVG/PNG; galeria do katalogu",
+      "wersja": "DiceBear 9.4.3, Boring 2.0.4",
+      "zaleznosci": [
+        "node",
+        "resvg"
+      ]
+    },
+    {
+      "polecenie": "birdfont-export",
+      "sciezka": "/usr/bin/birdfont-export",
+      "dzial": "grafika",
+      "do_czego": "Prosty kroj z glifow SVG (Birdfont): birdfont-import sklada SVG w projekt .bf, birdfont-export zapisuje TTF, EOT i SVG.",
+      "kiedy_uzywac": [
+        "kroj ikon z plikow SVG",
+        "kroj z kilku liter rysowanych w wektorze",
+        "szybki TTF z glifow SVG"
+      ],
+      "wywolanie": "birdfont-import k.bf A.svg B.svg && mkdir -p out && birdfont-export -t -o out k.bf",
+      "proba": "birdfont-export --help 2>/dev/null | grep -q Usage",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow-pisma",
+      "kiedy_NIE_uzywac": "Kroj produkcyjny z kerningiem i wariantami - fontmake albo fontc z fontParts.",
+      "wersja": "2.33.6"
+    },
+    {
+      "polecenie": "collink",
+      "sciezka": "/usr/bin/collink",
+      "dzial": "grafika",
+      "do_czego": "ArgyllCMS: laczenie profili ICC, przeliczenia barw (xicclu), konwersja TIFF/JPEG do CMYK z profilu (cctiff), gamuty (iccgamut).",
+      "kiedy_uzywac": [
+        "zdjecia do druku w CMYK z profilem ISO Coated",
+        "sprawdzenie, czy kolor marki miesci sie w gamucie druku"
+      ],
+      "wywolanie": "cctiff -ip /usr/share/color/argyll/ref/sRGB.icm -ip /usr/share/color/icc/ISOcoated_v2_300_bas.ICC we.tif wy-cmyk.tif",
+      "proba": "collink 2>&1 | grep -q 'Link ICC profiles'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "collink",
+      "wersja": "ArgyllCMS 3.3.0"
+    },
+    {
+      "polecenie": "colormind",
+      "sciezka": "/danaco/programy/bin/colormind",
+      "dzial": "grafika",
+      "do_czego": "Domkniecie palety 5 barw z 1-2 kolorow marki przez siec Colormind (uczona na paletach z fotografii i sztuki), probnik PNG.",
+      "kiedy_uzywac": [
+        "kolory dodatkowe do barwy marki",
+        "kilka propozycji palety do wyboru",
+        "probnik palety do moodboardu"
+      ],
+      "wywolanie": "colormind '#6d5ce8' -n 3 --png palety.png",
+      "proba": "colormind --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-zewnetrznych-api-obrazu",
+      "kiedy_NIE_uzywac": "Skale tonalne i kontrast dostepnosci - leonardo, pastel, okolors."
+    },
+    {
+      "polecenie": "d2",
+      "sciezka": "/danaco/programy/bin/d2",
+      "dzial": "grafika",
+      "do_czego": "D2 0.9.0 (d2lang): diagramy architektury, przepływów, sekwencji i schematów baz danych z tekstu .d2 do SVG, PNG, PDF, PPTX albo GIF; układy dagre, elk i tala, motywy jasne i ciemne, styl odręczny --sketch; bez okna.",
+      "kiedy_uzywac": [
+        "diagram architektury systemu do dokumentacji albo oferty",
+        "schemat przepływu procesu z tekstu do SVG lub PNG",
+        "diagram sekwencji API albo schemat bazy danych",
+        "diagram do prezentacji PowerPoint (PPTX)"
+      ],
+      "wywolanie": "d2 --layout elk --theme 0 architektura.d2 architektura.svg",
+      "proba": "d2 --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "d2"
+    },
+    {
+      "polecenie": "didder",
+      "sciezka": "/danaco/programy/bin/didder",
+      "dzial": "grafika",
+      "do_czego": "Dithering obrazow (Floyd-Steinberg, Atkinson, Bayer i inne) z wlasna paleta - styl druku, risografii i rastra gazetowego.",
+      "kiedy_uzywac": [
+        "plakat w stylu risografii z kolorow marki",
+        "zdjecie w estetyce 1-bit lub gazety",
+        "tekstura rastra do tla"
+      ],
+      "wywolanie": "didder --palette 'black white #6d5ce8' -i in.png -o out.png edm --serpentine FloydSteinberg",
+      "proba": "didder --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "didder",
+      "wersja": "1.3.0"
+    },
+    {
+      "polecenie": "diffenator2",
+      "sciezka": "/danaco/programy/bin/diffenator2",
+      "dzial": "grafika",
+      "do_czego": "Porownanie dwoch wersji kroju: glify, kerning, metryki, tabele i slowa renderowane inaczej - raport HTML przed wydaniem kroju.",
+      "kiedy_uzywac": [
+        "nowa wersja kroju marki",
+        "kontrola poprawek glifow",
+        "co sie zmienilo miedzy wersjami fontu"
+      ],
+      "wywolanie": "diffenator2 diff -fb stary.ttf -fa nowy.ttf -o raport --no-diffbrowsers",
+      "proba": "diffenator2 --help </dev/null >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow-pisma",
+      "wersja": "0.5.0"
+    },
+    {
+      "polecenie": "dot",
+      "sciezka": "/usr/bin/dot",
+      "dzial": "grafika",
+      "do_czego": "Graphviz 14.1 (dot, neato, fdp, sfdp, circo, twopi): automatyczny układ grafów z opisu w języku DOT do SVG, PNG albo PDF — drzewa, grafy zależności, schematy hierarchiczne; rysuje też grafy z madge i depcruise.",
+      "kiedy_uzywac": [
+        "graf zależności modułów albo pakietów",
+        "drzewo, hierarchia albo schemat organizacyjny z tekstu",
+        "plik .dot do SVG lub PNG",
+        "duży graf sieci z układem sfdp"
+      ],
+      "wywolanie": "dot -Tsvg -Grankdir=LR zaleznosci.dot -o zaleznosci.svg",
+      "proba": "dot -V >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "dot"
+    },
+    {
+      "polecenie": "drawio",
+      "sciezka": "/danaco/programy/bin/drawio",
+      "dzial": "grafika",
+      "do_czego": "draw.io 31.4 (Electron): eksport plików .drawio (procesy, architektura, UML, mapy myśli) do PNG, SVG i PDF bez okna, z przezroczystym tłem, skalą i wszystkimi stronami; na serwerze zawsze --no-sandbox i xvfb-run -a.",
+      "kiedy_uzywac": [
+        "plik .drawio od klienta do PNG, SVG albo PDF",
+        "diagram procesu lub architektury edytowalny w draw.io",
+        "wszystkie strony diagramu do jednego PDF"
+      ],
+      "wywolanie": "xvfb-run -a drawio --no-sandbox -x -f png --scale 2 -o diagram.png diagram.drawio",
+      "proba": "xvfb-run -a drawio --no-sandbox --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "drawio"
+    },
+    {
+      "polecenie": "eglinfo",
+      "sciezka": "/usr/bin/eglinfo",
+      "dzial": "grafika",
+      "do_czego": "Mesa llvmpipe/lavapipe + EGL surfaceless i OSMesa: programowe OpenGL 4.5 i Vulkan bez GPU dla glslViewer, WebGL w Chromium, render 3D bez ekranu.",
+      "kiedy_uzywac": [
+        "diagnoza OpenGL/EGL bez ekranu",
+        "WebGL lub shader nie renderuje"
+      ],
+      "wywolanie": "EGL_PLATFORM=surfaceless eglinfo -B",
+      "proba": "EGL_PLATFORM=surfaceless eglinfo -B 2>/dev/null | grep -q llvmpipe",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "glslviewer",
+      "wersja": "Mesa 26.0.8"
+    },
+    {
+      "polecenie": "europeana",
+      "sciezka": "/danaco/programy/bin/europeana",
+      "dzial": "grafika",
+      "do_czego": "Szukanie i pobieranie dziel z Europeany (Rijksmuseum, Polona, muzea UE) z licencja otwarta - obraz i metadane licencji.",
+      "kiedy_uzywac": [
+        "ilustracja lub ornament historyczny do projektu",
+        "plakat archiwalny do moodboardu",
+        "materialy o historii miasta lub branzy"
+      ],
+      "wywolanie": "europeana szukaj 'poster' --rijks -n 10; europeana pobierz <id> -o materialy/",
+      "proba": "europeana --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-zewnetrznych-api-obrazu",
+      "kiedy_NIE_uzywac": "The Met, Art Institute of Chicago, Smithsonian - muzea-cc0."
+    },
+    {
+      "polecenie": "excalidraw-canvas",
+      "sciezka": "/danaco/programy/bin/excalidraw-canvas",
+      "dzial": "grafika",
+      "do_czego": "Wiersz poleceń kanwy Excalidraw (mcp-excalidraw-server 2.0.0): start i stop serwera kanwy (domyślnie 127.0.0.1:3000), dodawanie, opis i wyrównywanie elementów, import i eksport .excalidraw, migawki; wynik JSON. Mermaid i zrzut wymagają karty przeglądarki.",
+      "kiedy_uzywac": [
+        "szkic schematu w stylu odręcznym ze skryptu",
+        "makieta low-fi do omówienia z klientem",
+        "plik .excalidraw z elementów opisanych w JSON"
+      ],
+      "wywolanie": "export EXPRESS_SERVER_URL=http://127.0.0.1:3311 PORT=3311 HOST=127.0.0.1; excalidraw-canvas start; excalidraw-canvas add elementy.json; excalidraw-canvas export --out schemat.excalidraw; excalidraw-canvas stop",
+      "proba": "excalidraw-canvas --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Schemat do publikacji z tekstu - d2 albo mmdc; gotowy plik .excalidraw do SVG lub PNG - excalidraw-eksport."
+    },
+    {
+      "polecenie": "excalidraw-eksport",
+      "sciezka": "/danaco/programy/bin/excalidraw-eksport",
+      "dzial": "grafika",
+      "do_czego": "Scena Excalidraw (.excalidraw JSON) do SVG albo PNG - schematy i szkice w stylu odrecznym.",
+      "kiedy_uzywac": [
+        "schemat procesu w stylu odrecznym",
+        "szkic do prezentacji"
+      ],
+      "wywolanie": "excalidraw-eksport schemat.excalidraw -o schemat.svg",
+      "proba": "excalidraw-eksport --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "biblioteki-dodatki-web",
+      "wersja": "@excalidraw/utils 0.1.5"
+    },
+    {
+      "polecenie": "excalidraw-mcp",
+      "sciezka": "/danaco/programy/bin/excalidraw-mcp",
+      "dzial": "grafika",
+      "do_czego": "Serwer MCP (26 narzedzi) i CLI kanwy Excalidraw: schematy, przeplywy i makiety low-fi, opis sceny, eksport .excalidraw.",
+      "kiedy_uzywac": [
+        "schemat procesu lub architektury do oferty",
+        "makieta low-fi do omowienia z klientem",
+        "diagram Mermaid jako szkic Excalidraw"
+      ],
+      "wywolanie": "excalidraw-canvas start; excalidraw-canvas add el.json; excalidraw-canvas export --out s.excalidraw",
+      "proba": "excalidraw-canvas --help </dev/null | grep -q Excalidraw",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "serwery-mcp-tworcze",
+      "kiedy_NIE_uzywac": "Diagram do publikacji w SVG z tekstu - d2, mmdc, drawio.",
+      "wersja": "2.0.0"
+    },
+    {
+      "polecenie": "fantasticon",
+      "sciezka": "/danaco/programy/bin/fantasticon",
+      "dzial": "grafika",
+      "do_czego": "Font ikon (WOFF2, WOFF, TTF, EOT) z katalogu SVG wraz z CSS klas .icon-nazwa, podgladem HTML i mapa kodow JSON.",
+      "kiedy_uzywac": [
+        "zestaw ikon marki jako font",
+        "ikony do CMS albo starszej strony",
+        "font ikon z podgladem HTML dla klienta"
+      ],
+      "wywolanie": "fantasticon ikony -o font -n ikony-marki -t woff2 -g css -g html",
+      "proba": "fantasticon --help </dev/null | grep -q Usage",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "generatory-i-kontrola-ikon-svg",
+      "kiedy_NIE_uzywac": "Nowoczesna strona - lepiej sprite SVG (svg-sprite) albo SVG inline.",
+      "wersja": "4.1.0"
+    },
+    {
+      "polecenie": "favicons",
+      "sciezka": "/danaco/programy/bin/favicons",
+      "dzial": "grafika",
+      "do_czego": "Ikony strony i PWA z jednego znaku SVG/PNG: favicon.ico, apple-touch, android, mstile, manifest i znaczniki head.html.",
+      "kiedy_uzywac": [
+        "ikony nowej strony",
+        "zmiana znaku marki",
+        "aplikacja PWA"
+      ],
+      "wywolanie": "favicons znak.svg -o public/ikony --sciezka /ikony --nazwa Marka --tlo '#1d1b4b'",
+      "proba": "favicons --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ikony-qr-web",
+      "wersja": "7.3.1"
+    },
+    {
+      "polecenie": "figma-mcp",
+      "sciezka": "/danaco/programy/bin/figma-mcp",
+      "dzial": "grafika",
+      "do_czego": "Serwer MCP Figma Context: uklad, style i komponenty z pliku Figma klienta dla modelu oraz pobieranie obrazow z pliku; wymaga tokenu.",
+      "kiedy_uzywac": [
+        "wdrozenie makiety z Figmy 1:1",
+        "ikony i grafiki z pliku Figma",
+        "style i typografia z projektu klienta"
+      ],
+      "wywolanie": "klient MCP: command /danaco/programy/bin/figma-mcp, env FIGMA_API_KEY",
+      "proba": "test -f /danaco/programy/web/figma-mcp/program/node_modules/figma-developer-mcp/dist/bin.js >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "serwery-mcp-tworcze",
+      "wersja": "0.13.2"
+    },
+    {
+      "polecenie": "fontc",
+      "sciezka": "/danaco/programy/bin/fontc",
+      "dzial": "grafika",
+      "do_czego": "Kompilator krojow Google w Ruscie: UFO, designspace i .glyphs do TTF (takze zmiennych), wielokrotnie szybciej niz fontmake.",
+      "kiedy_uzywac": [
+        "szybkie przebudowy kroju marki",
+        "kroj zmienny z designspace",
+        "zrodla Glyphs od projektanta do TTF"
+      ],
+      "wywolanie": "fontc Marka.designspace -o Marka.ttf",
+      "proba": "fontc --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "fontc",
+      "kiedy_NIE_uzywac": "Nietypowe funkcje i duze rodziny, gdy wynik ma byc wzorcowy - fontmake.",
+      "wersja": "1.0.0"
+    },
+    {
+      "polecenie": "fontforge",
+      "sciezka": "/danaco/programy/bin/fontforge",
+      "dzial": "grafika",
+      "do_czego": "FontForge 20251009: edycja krojów pisma skryptami Pythona (moduł fontforge) bez okna — sprawdzanie i dorysowanie polskich znaków, konwersje OTF, TTF, WOFF2, SVG i UFO, znak firmowy z liter, generowanie fontu po zmianach.",
+      "kiedy_uzywac": [
+        "sprawdź, czy krój (font) ma polskie znaki",
+        "konwersja fontu OTF do TTF albo WOFF2",
+        "logotyp z liter kroju zamieniony na krzywe",
+        "skrypt Pythona zmieniający glify kroju"
+      ],
+      "wywolanie": "fontforge -lang=py -c \"import fontforge,sys; f=fontforge.open(sys.argv[1]); print([c for c in 'ąćęłńóśźżĄĆĘŁŃÓŚŹŻ' if ord(c) not in f])\" Kroj.otf",
+      "proba": "fontforge -lang=py -c 'import fontforge' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "fontforge"
+    },
+    {
+      "polecenie": "fontparts",
+      "sciezka": "/danaco/programy/bin/fontparts",
+      "dzial": "grafika",
+      "do_czego": "Python z fontParts, defcon i ufo2ft: skrypty edycji krojow UFO (glify znaku, kerning, metryki) i kompilacja do OTF/TTF.",
+      "kiedy_uzywac": [
+        "litery logotypu jako glify",
+        "znak marki w kroju",
+        "poprawki kroju naglowkow"
+      ],
+      "wywolanie": "fontparts skrypt.py",
+      "proba": "fontparts -c 'import fontParts.world, ufo2ft' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow",
+      "wersja": "1.1.1"
+    },
+    {
+      "polecenie": "fontra",
+      "sciezka": "/danaco/programy/bin/fontra",
+      "dzial": "grafika",
+      "do_czego": "Fontra (wersja rozwojowa 2026.9): edytor krojów pisma w przeglądarce — lokalny serwer HTTP do ręcznej edycji glifów przez człowieka (UFO, designspace, .fontra); uruchamiać tylko na czas pracy, bez jednostki systemd.",
+      "kiedy_uzywac": [
+        "ręczna poprawka glifów znaku lub kroju marki",
+        "edycja kroju w przeglądarce przez tunel lub port lokalny",
+        "przegląd źródeł UFO albo designspace przez projektanta"
+      ],
+      "wywolanie": "fontra --host 127.0.0.1 --http-port 8000 filesystem ./zrodla",
+      "proba": "fontra --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow",
+      "kiedy_NIE_uzywac": "Operacje wsadowe bez człowieka (podzbiór, scalanie, instancje) - fontra-workflow; skryptowa edycja glifów - fontparts.",
+      "wersja": "fontra main 2026-09-24"
+    },
+    {
+      "polecenie": "fontra-workflow",
+      "sciezka": "/danaco/programy/bin/fontra-workflow",
+      "dzial": "grafika",
+      "do_czego": "Wsadowe operacje na krojach z pliku YAML (Fontra): podzbiory glifow, scalanie, instancje, konwersje .ufo/.designspace/.fontra/.ttf.",
+      "kiedy_uzywac": [
+        "podzbior glifow kroju marki",
+        "scalenie dwoch krojow lub instancja zmiennego"
+      ],
+      "wywolanie": "fontra-workflow przeplyw.yml",
+      "proba": "fontra-workflow --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow",
+      "wersja": "fontra main 2026-09-24"
+    },
+    {
+      "polecenie": "fontspector",
+      "sciezka": "/danaco/programy/bin/fontspector",
+      "dzial": "grafika",
+      "do_czego": "Kontrola jakosci plikow krojow (ponad 200 testow, profile googlefonts/opentype/universal) z raportem HTML - nastepca fontbakery.",
+      "kiedy_uzywac": [
+        "sprawdzenie kroju marki przed publikacja",
+        "ocena jakosci kroju z internetu"
+      ],
+      "wywolanie": "fontspector --profile googlefonts Kroj.ttf --html raport.html",
+      "proba": "fontspector --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow",
+      "wersja": "1.8.0"
+    },
+    {
+      "polecenie": "fonttools",
+      "sciezka": "/danaco/programy/bin/fonttools",
+      "dzial": "grafika",
+      "do_czego": "fontTools 4.66 z brotli (środowisko kod/narzedzia/fonttools): polecenia do krojów pisma — subset, merge, varLib (kroje zmienne, instancje), feaLib, ttx, diff, scaleUpem, ttLib.woff2 (kompresja i rozpakowanie WOFF2).",
+      "kiedy_uzywac": [
+        "instancja kroju zmiennego w wybranej grubości",
+        "porównanie dwóch wersji fontu (fonttools diff)",
+        "scalenie dwóch krojów w jeden plik",
+        "dopisanie cech OpenType z pliku .fea"
+      ],
+      "wywolanie": "fonttools varLib.instancer 'Kroj[wght].ttf' wght=700 -o Kroj-Bold.ttf",
+      "proba": "fonttools help >/dev/null 2>&1 && /danaco/programy/kod/narzedzia/fonttools/srodowisko/bin/python -c 'import brotli'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "dane",
+      "wersja": "fontTools 4.66.0, brotli 1.2.0"
+    },
+    {
+      "polecenie": "gftools",
+      "sciezka": "/danaco/programy/bin/gftools",
+      "dzial": "grafika",
+      "do_czego": "Narzedzia Google Fonts: budowa rodziny krojow ze zrodel (builder), poprawki tabel i metadanych (fix-font), zmiana nazw.",
+      "kiedy_uzywac": [
+        "budowa kroju marki ze zrodel .glyphs/.ufo",
+        "poprawki metadanych kroju przed wydaniem"
+      ],
+      "wywolanie": "gftools fix-font Kroj.ttf -o Kroj-fix.ttf",
+      "proba": "gftools --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow",
+      "wersja": "0.10.0"
+    },
+    {
+      "polecenie": "gimp",
+      "sciezka": "/danaco/programy/bin/gimp",
+      "dzial": "grafika",
+      "do_czego": "GIMP 3.2.2: edytor rastrowy (warstwy, maski, filtry GEGL, pędzle); na serwerze wyłącznie wsadowo przez Script-Fu z --batch-interpreter=plug-in-script-fu-eval i zawsze --quit (inaczej proces zostaje w tle); Python-Fu nie działa.",
+      "kiedy_uzywac": [
+        "retusz zdjęcia skryptem Script-Fu (maski, warstwy, filtry)",
+        "plik XCF z warstwami do PNG",
+        "obróbka obrazu, której nie zrobi magick ani vips"
+      ],
+      "wywolanie": "gimp -i -d -f --batch-interpreter=plug-in-script-fu-eval -b '(let* ((i (car (gimp-file-load RUN-NONINTERACTIVE \"we.png\" \"we.png\")))) (gimp-image-scale i 800 600) (gimp-image-flatten i) (file-png-export RUN-NONINTERACTIVE i \"wy.png\"))' --quit",
+      "proba": "gimp --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "gimp",
+      "kiedy_NIE_uzywac": "Proste skalowanie, kadrowanie i konwersja - magick albo vips (sam start GIMP-a trwa ok. 1,5 s)."
+    },
+    {
+      "polecenie": "glslViewer",
+      "sciezka": "/danaco/programy/bin/glslViewer",
+      "dzial": "grafika",
+      "do_czego": "Render shaderów GLSL do PNG i sekwencji klatek bez okna (Mesa llvmpipe): tła generatywne, gradienty aurora, faktury, pętle do wideo.",
+      "kiedy_uzywac": [
+        "tło generatywne marki w 4K",
+        "animowany gradient do wideo",
+        "faktura proceduralna"
+      ],
+      "wywolanie": "glslViewer tlo.frag --headless -w 3840 -h 2160 -E screenshot,tlo.png",
+      "proba": "timeout 15 glslViewer --version </dev/null 2>&1 | grep -q \"3\\.5\"",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "glslviewer",
+      "kiedy_NIE_uzywac": "Samo --version/--help nie kończy programu - zawsze z -E screenshot/sequence albo timeout.",
+      "wersja": "3.5.2"
+    },
+    {
+      "polecenie": "glyphhanger",
+      "sciezka": "/danaco/programy/bin/glyphhanger",
+      "dzial": "grafika",
+      "do_czego": "Zbiera znaki uzyte na stronie (Chrome) i tnie kroj do podzbioru WOFF2/WOFF z CSS unicode-range - mniejsze kroje na stronie.",
+      "kiedy_uzywac": [
+        "odchudzenie krojow na stronie",
+        "kroj naglowkow tylko z uzytych znakow",
+        "unicode-range do @font-face"
+      ],
+      "wywolanie": "glyphhanger ./dist/index.html --subset=kroj.ttf --formats=woff2 --css",
+      "proba": "glyphhanger --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "zasoby-frontend-svg-ikony-czcionki",
+      "wersja": "6.0.0"
+    },
+    {
+      "polecenie": "hb-view",
+      "sciezka": "/danaco/programy/bin/hb-view",
+      "dzial": "grafika",
+      "do_czego": "HarfBuzz 12.3 hb-view: renderuje tekst wybranym krojem do PNG, SVG albo PDF z pełnym kształtowaniem (ligatury, kerning, cechy OpenType, osie zmienne); obok hb-shape (lista glifów) i hb-subset (przycięcie kroju).",
+      "kiedy_uzywac": [
+        "podgląd kroju (fontu) z polskimi znakami do PNG",
+        "sprawdź ligatury i cechy OpenType kroju (ss01, tnum)",
+        "próbka tekstu w kroju dla klienta"
+      ],
+      "wywolanie": "hb-view Kroj.ttf 'Zażółć gęślą jaźń' --font-size=64 --features='ss01,tnum' -o probka.png",
+      "proba": "hb-view --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "hb-view"
+    },
+    {
+      "polecenie": "ia",
+      "sciezka": "/danaco/programy/bin/ia",
+      "dzial": "grafika",
+      "do_czego": "Internet Archive CLI (internetarchive 5.11.1): wyszukiwanie, metadane, lista plików i pobieranie pozycji archive.org (filmy, nagrania, skany, książki, kolekcje NASA); wysyłanie i zmiany wymagają konta (ia configure). Licencję sprawdzać przy każdej pozycji.",
+      "kiedy_uzywac": [
+        "materiał archiwalny z archive.org do filmu albo projektu",
+        "pobierz pliki pozycji Internet Archive po identyfikatorze",
+        "wyszukaj kolekcję archiwalną (NASA, Prelinger) w archive.org"
+      ],
+      "wywolanie": "ia search 'collection:nasa AND title:apollo' -f identifier -f title; ia download Apollo11AudioHighlights --glob='*.mp3'",
+      "proba": "ia --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Zdjęcia stockowe z licencją - szukaj-zdjec albo pixabay; muzyka i dźwięki z licencją - stock-szukaj."
+    },
+    {
+      "polecenie": "iconify-api",
+      "sciezka": "/danaco/programy/bin/iconify-api",
+      "dzial": "grafika",
+      "do_czego": "Lokalny serwer Iconify API 3.2 na 243 zestawach ikon z zasobów (Lucide, Phosphor, Material Symbols, Tabler, MDI): wyszukiwanie, SVG z kolorem i rozmiarem, JSON dla komponentów Iconify — bez internetu, na 127.0.0.1 (domyślnie port 3100).",
+      "kiedy_uzywac": [
+        "wyszukiwanie ikon przez HTTP",
+        "strona w budowie z komponentami Iconify bez api.iconify.design",
+        "ikona SVG w kolorze marki przez adres URL"
+      ],
+      "wywolanie": "iconify-api 3100 & sleep 3; curl -s 'http://127.0.0.1:3100/search?query=calendar&prefixes=lucide,ph&limit=20'",
+      "proba": "test -f /danaco/programy/web/iconify-api/program/lib/index.js >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "serwery-obrazow-i-ikon",
+      "kiedy_NIE_uzywac": "Pojedyncza ikona do pliku - danaco-ikona svg.",
+      "wersja": "3.2.0"
+    },
+    {
+      "polecenie": "inkscape",
+      "sciezka": "/danaco/programy/bin/inkscape",
+      "dzial": "grafika",
+      "do_czego": "Inkscape 1.4.3: edytor wektorowy SVG; bez okna eksportuje SVG do PNG, PDF, EPS i czystego SVG (DPI, szerokość, obszar rysunku, tekst na krzywe), importuje PDF, wykonuje akcje --actions. Zawsze podawać --export-filename albo --export-type.",
+      "kiedy_uzywac": [
+        "eksport logo SVG do PNG w wysokiej rozdzielczości",
+        "SVG do PDF albo EPS dla drukarni",
+        "tekst na krzywe w pliku SVG",
+        "strona PDF do edytowalnego SVG"
+      ],
+      "wywolanie": "inkscape logo.svg --export-type=pdf --export-text-to-path --export-filename=logo-druk.pdf",
+      "proba": "inkscape --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "inkscape",
+      "kiedy_NIE_uzywac": "Wieloetapowa edycja SVG przez agenta - inkscape-mcp; sam szybki render SVG do PNG - resvg."
+    },
+    {
+      "polecenie": "inkscape-mcp",
+      "sciezka": "/danaco/programy/bin/inkscape-mcp",
+      "dzial": "grafika",
+      "do_czego": "Serwer MCP Inkscape (18 narzedzi): konwersje, trasowanie, sciezki, operacje logiczne, LPE, warstwy, DXF - edycja SVG bez okna.",
+      "kiedy_uzywac": [
+        "wieloetapowa edycja logo lub ikony w SVG",
+        "pliki do druku lub ciecia DXF",
+        "porzadkowanie eksportu SVG"
+      ],
+      "wywolanie": "klient MCP: command /danaco/programy/bin/inkscape-mcp",
+      "proba": "test -x /danaco/programy/grafika/inkscape-mcp/srodowisko/bin/inkscape-mcp >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "serwery-mcp-tworcze",
+      "kiedy_NIE_uzywac": "Jednorazowa konwersja - inkscape --export-type bezposrednio.",
+      "wersja": "3.4.7",
+      "zaleznosci": [
+        "inkscape"
+      ]
+    },
+    {
+      "polecenie": "krita",
+      "sciezka": "/danaco/programy/bin/krita",
+      "dzial": "grafika",
+      "do_czego": "Krita 6.0.4: malarstwo cyfrowe i retusz warstwowy; na serwerze tylko eksport i konwersja plików (.kra, PSD, PNG, TIFF, sekwencje animacji) bez okna, zawsze przez xvfb-run -a (brak wtyczki Qt offscreen); nie generuje nowej treści.",
+      "kiedy_uzywac": [
+        "plik .kra od ilustratora do PNG albo JPEG",
+        "animacja z Krity do sekwencji klatek",
+        "warstwowy plik Krity do TIFF dla druku"
+      ],
+      "wywolanie": "xvfb-run -a krita ilustracja.kra --export --export-filename ilustracja.png",
+      "proba": "xvfb-run -a krita --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "krita",
+      "kiedy_NIE_uzywac": "Malowanie przez agenta - krita-mcp z krita-mcp-krita; zwykłe konwersje formatów - magick albo vips."
+    },
+    {
+      "polecenie": "krita-mcp",
+      "sciezka": "/danaco/programy/bin/krita-mcp",
+      "dzial": "grafika",
+      "do_czego": "Serwer MCP (stdio, FastMCP) do Krity: 15 narzędzi — płótno, kolor, pędzel z presetów, pociągnięcia z listy punktów, kształty, wypełnienie, cofnij, zapis PNG. Wymaga Krity z wtyczką uruchomionej przez krita-mcp-krita (KRITA_URL, domyślnie localhost:5678).",
+      "kiedy_uzywac": [
+        "szkic lub prosta ilustracja malowana przez agenta",
+        "operacje na płótnie Krity z zapisem PNG"
+      ],
+      "wywolanie": "krita-mcp-krita & sleep 40   # potem klient MCP: command /danaco/programy/bin/krita-mcp, env KRITA_URL=http://localhost:5678",
+      "proba": "test -f /danaco/programy/grafika/krita-mcp/program/server.py >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "serwery-mcp-tworcze",
+      "kiedy_NIE_uzywac": "Wsadowa obróbka obrazów - magick, gmic; grafika wektorowa - inkscape-mcp.",
+      "zaleznosci": [
+        "krita"
+      ]
+    },
+    {
+      "polecenie": "krita-mcp-krita",
+      "sciezka": "/danaco/programy/bin/krita-mcp-krita",
+      "dzial": "grafika",
+      "do_czego": "Uruchamia Kritę 6.0.4 bez ekranu (xvfb-run) z wtyczką Krita MCP Bridge (HTTP 127.0.0.1:5678) dla serwera krita-mcp; przy pierwszym starcie kopiuje wtyczkę do ~/.local/share/krita/pykrita i włącza ją w ~/.config/kritarc. Działa do zatrzymania.",
+      "kiedy_uzywac": [
+        "uruchom Kritę przed pracą przez krita-mcp",
+        "agent ma malować szkic w prawdziwej Kricie",
+        "Krita bez ekranu z mostem HTTP na porcie 5678"
+      ],
+      "wywolanie": "krita-mcp-krita & sleep 40; curl -s -X POST -d '{\"action\":\"list_brushes\",\"params\":{}}' http://localhost:5678",
+      "proba": "test -x /danaco/programy/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco/programy/grafika/krita-mcp/program/krita-plugin/kritamcp && timeout 60 xvfb-run -a krita --version 2>&1 | grep -q 'krita 6'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30"
+    },
+    {
+      "polecenie": "kroje-szukaj",
+      "sciezka": "/danaco/programy/bin/kroje-szukaj",
+      "dzial": "grafika",
+      "do_czego": "Wyszukiwanie w indeksie 2448 rodzin krojow serwera (Google Fonts, Fontshare, Velvetyne, Fontsource, GUST) po nazwie, kategorii, polskich znakach, osiach, licencji i dopuszczalnosci komercyjnej (kolumna komercyjnie, --komercyjne).",
+      "kiedy_uzywac": [
+        "dobor kroju z pelnym ąćęłńóśźż",
+        "szukanie kroju zmiennego lub mono",
+        "sciezka do pliku kroju do pyftsubset"
+      ],
+      "wywolanie": "kroje-szukaj --kategoria sans --pl --zmienny --komercyjne; kroje-szukaj \"Space Grotesk\" --pliki",
+      "proba": "kroje-szukaj --kategoria serif --pl -n 1 | grep wynikow >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "kroje-szukaj",
+      "kiedy_NIE_uzywac": "Do rozpoznania kroju z obrazu uzyj rozpoznaj-kroj; do zamiennika kroju komercyjnego kroj-zastepczy.",
+      "wejscie": "fragment nazwy i filtry",
+      "wyjscie": "lista rodzin lub plikow ze sciezkami",
+      "wersja": "1.1",
+      "zaleznosci": [
+        "/danaco/programy/zasoby/kroje/indeks-rodzin.tsv"
+      ]
+    },
+    {
+      "polecenie": "logo-marki",
+      "sciezka": "/danaco/programy/bin/logo-marki",
+      "dzial": "grafika",
+      "do_czego": "Logotypy marek do oznaczenia integracji i partnerow: lokalny indeks 28,7 tys. marek (12,9 tys. komercyjnie; cbi i VectorLogoZone ze znacznikiem [NIEKOMERCYJNE], arcticons/brandico/entypo-social [SA]), Wikidata/Commons, logo.dev, Brandfetch; eksport SVG z licencja.",
+      "kiedy_uzywac": [
+        "sekcja integracji lub partnerow na stronie",
+        "logo metody platnosci lub technologii",
+        "brak logo marki w Iconify pod znana nazwa",
+        "logo do makiety wewnetrznej, gdy nie ma wersji komercyjnej"
+      ],
+      "wywolanie": "logo-marki allegro; logo-marki netflix --komercyjne; logo-marki --svg iconify:simple-icons:allegro -o allegro.svg; logo-marki orlen --online",
+      "proba": "logo-marki allegro --limit 1 | grep simple-icons >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "logo-marki",
+      "kiedy_NIE_uzywac": "Nie jako wzor lub element wlasnego logo - to znaki towarowe; do ikon interfejsu uzyj danaco-ikona. Wynikow [NIEKOMERCYJNE] nie uzywaj w pracach komercyjnych (przed komercjalizacja: licencje-sprawdz); w materialach klienta uzyj --komercyjne.",
+      "wejscie": "nazwa marki albo --domena",
+      "wyjscie": "lista trafien lub plik SVG z .licencja.txt",
+      "wersja": "1.1",
+      "zaleznosci": [
+        "/danaco/programy/zasoby/logotypy/indeks.tsv",
+        "/danaco/programy/zasoby/web/ikony/iconify",
+        "/danaco/programy/zasoby/tylko-niekomercyjnie/logotypy/vectorlogozone"
+      ]
+    },
+    {
+      "polecenie": "lutgen",
+      "sciezka": "/danaco/programy/bin/lutgen",
+      "dzial": "grafika",
+      "do_czego": "Tablica Hald CLUT z palety kolorow i nakladanie jej na zdjecia - gradacja zdjec i wideo pod palete marki (ffmpeg haldclut).",
+      "kiedy_uzywac": [
+        "wspolna gradacja sesji pod palete marki",
+        "LUT marki do filmu promo"
+      ],
+      "wywolanie": "lutgen generate -o marka.png -- 0B0D14 7C5CFF E8E6F0",
+      "proba": "lutgen --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-koloru-i-tekstur",
+      "kiedy_NIE_uzywac": "subtelna korekta kolorow zdjecia - haldclut-film albo darktable",
+      "wersja": "1.1.1"
+    },
+    {
+      "polecenie": "mmdc",
+      "sciezka": "/danaco/programy/bin/mmdc",
+      "dzial": "grafika",
+      "do_czego": "Mermaid CLI 11.17: diagramy Mermaid (flowchart, sekwencji, klas, ER, stanów, Gantta, mindmap) z pliku .mmd albo bloków mermaid w Markdown do SVG, PNG i PDF; renderuje Chromium w tle (Puppeteer), ok. 1 s na diagram.",
+      "kiedy_uzywac": [
+        "diagram przepływu albo sekwencji z tekstu Mermaid",
+        "bloki mermaid z README.md zamienione na obrazy",
+        "diagram Gantta harmonogramu projektu",
+        "diagram w ciemnym motywie z przezroczystym tłem"
+      ],
+      "wywolanie": "mmdc -i przeplyw.mmd -o przeplyw.svg -t neutral -b transparent",
+      "proba": "mmdc --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "mermaid"
+    },
+    {
+      "polecenie": "muzea-cc0",
+      "sciezka": "/danaco/programy/bin/muzea-cc0",
+      "dzial": "grafika",
+      "do_czego": "Dziela z domeny publicznej (CC0) z The Met, Art Institute of Chicago i Smithsonian z metadanymi - ornamenty, grafiki, plakaty.",
+      "kiedy_uzywac": [
+        "moodboard z dziel CC0",
+        "ornament lub grafika archiwalna bez ryzyka licencyjnego"
+      ],
+      "wywolanie": "muzea-cc0 szukaj \"art nouveau poster\" -n 5; muzea-cc0 pobierz aic:182672 -o materialy/",
+      "proba": "muzea-cc0 --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wyszukiwanie-zasobow-cc0-i-stock",
+      "wersja": "klient API"
+    },
+    {
+      "polecenie": "nanoemoji",
+      "sciezka": "/danaco/programy/bin/nanoemoji",
+      "dzial": "grafika",
+      "do_czego": "Kolorowy kroj (COLRv1, OT-SVG, CBDT) z plikow SVG - emoji i ikony marki w kolorze jako znaki fontu.",
+      "kiedy_uzywac": [
+        "emoji marki jako font kolorowy",
+        "ikony w kolorze jako znaki kroju"
+      ],
+      "wywolanie": "nanoemoji --family 'Marka Emoji' --output_file marka.ttf --color_format glyf_colr_1 svg/emoji_u*.svg",
+      "proba": "test -x /danaco/programy/grafika/kroje-python/srodowisko/bin/nanoemoji >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow-pisma",
+      "wersja": "0.16.0"
+    },
+    {
+      "polecenie": "okolors",
+      "sciezka": "/danaco/programy/bin/okolors",
+      "dzial": "grafika",
+      "do_czego": "Paleta dominujacych kolorow ze zdjecia w przestrzeni OKLab (k-srednie) - kolory marki z fotografii klienta i moodboardu.",
+      "kiedy_uzywac": [
+        "paleta marki ze zdjec klienta",
+        "kolory motywu strony z moodboardu"
+      ],
+      "wywolanie": "okolors zdjecie.jpg -k 8 -o hex",
+      "proba": "okolors --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-koloru-i-tekstur",
+      "wersja": "0.9.0"
+    },
+    {
+      "polecenie": "oslllo-svg-fixer",
+      "sciezka": "/danaco/programy/bin/oslllo-svg-fixer",
+      "dzial": "grafika",
+      "do_czego": "Zamienia ikony SVG rysowane obrysem (stroke) na wypelnienia - warunek poprawnego fontu ikon z Lucide, Tabler i podobnych.",
+      "kiedy_uzywac": [
+        "ikony liniowe przed zrobieniem fontu ikon",
+        "SVG z obrysem do narzedzia wymagajacego wypelnien"
+      ],
+      "wywolanie": "oslllo-svg-fixer -s ikony -d ikony-wypelnione",
+      "proba": "oslllo-svg-fixer --help 2>&1 | grep -q Usage",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "generatory-i-kontrola-ikon-svg",
+      "wersja": "6.0.1"
+    },
+    {
+      "polecenie": "pastel",
+      "sciezka": "/danaco/programy/bin/pastel",
+      "dzial": "grafika",
+      "do_czego": "Kolory w terminalu: konwersje HEX/RGB/HSL/Lab/OKLCh, mieszanie, gradienty percepcyjne, zestawy odroznialnych barw.",
+      "kiedy_uzywac": [
+        "odcienie i gradienty palety marki",
+        "kolor marki w OKLCh do CSS",
+        "kolory serii na wykres"
+      ],
+      "wywolanie": "pastel gradient -n 7 '#ffb199' '#7c5cff' | pastel format hex",
+      "proba": "pastel --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-koloru-i-tekstur",
+      "wersja": "0.12.0"
+    },
+    {
+      "polecenie": "penpot-mcp",
+      "sciezka": "/danaco/programy/bin/penpot-mcp",
+      "dzial": "grafika",
+      "do_czego": "Oficjalny serwer MCP Penpot 2.17 (HTTP 127.0.0.1:4401/mcp, most WebSocket 4402): agent czyta i zmienia plik Penpot — warstwy, komponenty, eksport kształtów, import obrazów, kod Plugin API — przez wtyczkę w przeglądarce. Penpota na serwerze nie ma.",
+      "kiedy_uzywac": [
+        "makieta w Penpot edytowalna przez klienta, tworzona przez agenta",
+        "eksport kształtów i komponentów z pliku Penpot",
+        "zmiany w projekcie Penpot przez Plugin API"
+      ],
+      "wywolanie": "penpot-mcp   # klient MCP: http://127.0.0.1:4401/mcp; w Penpot → Wtyczki wczytać /danaco/programy/web/penpot-mcp/program/packages/plugin/dist",
+      "proba": "penpot-mcp --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "penpot-mcp",
+      "kiedy_NIE_uzywac": "Bez instancji Penpot (własnej albo design.penpot.app) - makieta z Figmy przez figma-mcp albo szkic w excalidraw-canvas.",
+      "wersja": "2.17.0"
+    },
+    {
+      "polecenie": "photopea",
+      "sciezka": "/danaco/programy/bin/photopea",
+      "dzial": "grafika",
+      "do_czego": "Photopea (edytor zgodny z PSD) sterowana skryptem w Chromium bez okna: mockupy PSD, style warstw, eksport PNG/JPG/PSD/PDF.",
+      "kiedy_uzywac": [
+        "mockup PSD z inteligentnym obiektem",
+        "przetworzenie PSD klienta bez Photoshopa"
+      ],
+      "wywolanie": "photopea mockup.psd -f skrypt.js -o wynik/",
+      "proba": "photopea -h >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "photopea",
+      "wersja": "photopea.com"
+    },
+    {
+      "polecenie": "pixabay",
+      "sciezka": "/danaco/programy/bin/pixabay",
+      "dzial": "grafika",
+      "do_czego": "Zdjecia, ilustracje, wektory i filmy z Pixabay z metadanymi (autor, strona, tagi). Darmowy klucz: PIXABAY_API_KEY, plik wskazany PIXABAY_API_KEY_FILE albo /etc/danaco/klucze/pixabay.",
+      "kiedy_uzywac": [
+        "zdjecie tla lub film do makiety",
+        "gdy Openverse/Unsplash/Pexels nie maja ujecia"
+      ],
+      "wywolanie": "pixabay szukaj \"gory mgla\" --min-szer 3000 --pobierz zdjecia/",
+      "proba": "pixabay --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wyszukiwanie-zasobow-cc0-i-stock",
+      "wersja": "klient API"
+    },
+    {
+      "polecenie": "plantuml",
+      "sciezka": "/danaco/programy/bin/plantuml",
+      "dzial": "grafika",
+      "do_czego": "PlantUML 1.2026.8: diagramy UML (klas, sekwencji, przypadków użycia, stanów, komponentów) z tekstu @startuml do PNG i SVG na Javie 21, bez ekranu (headless); plik plantuml.jar w grafika/plantuml/program. Diagramy z układem grafowym korzystają z dot (Graphviz).",
+      "kiedy_uzywac": [
+        "diagram UML klas albo sekwencji z pliku .puml",
+        "istniejące diagramy PlantUML z repozytorium do SVG"
+      ],
+      "wywolanie": "plantuml -tsvg diagram.puml",
+      "proba": "printf '@startuml\\nA -> B : x\\n@enduml\\n' | plantuml -pipe -tsvg | grep -q '<svg'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "kiedy_NIE_uzywac": "Diagram do dalszej edycji w edytorze (drawio) albo architektura w D2 (d2, mmdc dla Mermaid, dot dla Graphviz).",
+      "skill": "plantuml"
+    },
+    {
+      "polecenie": "potrace",
+      "sciezka": "/usr/bin/potrace",
+      "dzial": "grafika",
+      "do_czego": "Potrace 1.16: wektoryzacja czarno-białej bitmapy (logo, podpis, rysunek kreskowy) gładkimi krzywymi do SVG, PDF, EPS, DXF lub GeoJSON; przyjmuje tylko PBM, PGM, PPM i BMP — PNG najpierw przez magick do .pbm.",
+      "kiedy_uzywac": [
+        "wektoryzacja logo z bitmapy do SVG",
+        "podpis odręczny ze skanu do wektora",
+        "czarno-biały rysunek do DXF dla plotera lub lasera"
+      ],
+      "wywolanie": "magick logo.png -threshold 50% logo.pbm && potrace logo.pbm -s --tight -o logo.svg",
+      "proba": "potrace --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "potrace",
+      "kiedy_NIE_uzywac": "Logo kolorowe - vtracer (python-druk); linie środkowe szkicu - autotrace -centerline."
+    },
+    {
+      "polecenie": "processing-java",
+      "sciezka": "/danaco/programy/bin/processing-java",
+      "dzial": "grafika",
+      "do_czego": "Processing 4.5 z wiersza polecen: szkice generatywne .pde kompilowane i uruchamiane bez ekranu, eksport PDF wektorowy i PNG.",
+      "kiedy_uzywac": [
+        "plakat generatywny w wektorze",
+        "seria wariantow znaku dynamicznego",
+        "wzor lub faktura do druku"
+      ],
+      "wywolanie": "processing-java --sketch=$PWD/plakat --output=$PWD/wyj --force --run",
+      "proba": "processing-java --help 2>&1 | grep -q 'Command line edition'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "processing-java",
+      "kiedy_NIE_uzywac": "Grafika generatywna w przegladarce - p5.js (web/biblioteki-generatywne).",
+      "wersja": "4.5.7"
+    },
+    {
+      "polecenie": "pwa-asset-generator",
+      "sciezka": "/danaco/programy/bin/pwa-asset-generator",
+      "dzial": "grafika",
+      "do_czego": "Ikony PWA (maskable), apple-touch, favicony i ekrany startowe iOS jasne/ciemne ze znaku SVG z wpisami do manifestu i HTML.",
+      "kiedy_uzywac": [
+        "komplet ikon aplikacji PWA ze znaku",
+        "ekrany startowe iOS w trybie jasnym i ciemnym"
+      ],
+      "wywolanie": "pwa-asset-generator znak.svg ./ikony --background '#0B0D14' --icon-only --favicon --type png",
+      "proba": "pwa-asset-generator --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "zasoby-frontend-svg-ikony-czcionki",
+      "wersja": "8.1.7"
+    },
+    {
+      "polecenie": "pyftfeatfreeze",
+      "sciezka": "/danaco/programy/bin/pyftfeatfreeze",
+      "dzial": "grafika",
+      "do_czego": "Zamraza funkcje OpenType (ss01, tnum, zero, onum) jako domyslne glify kroju i zmienia nazwe rodziny - dla programow biurowych.",
+      "kiedy_uzywac": [
+        "alternatywne cyfry kroju w PowerPoint lub Word",
+        "zestaw stylistyczny jako domyslny",
+        "kroj marki do Canvy lub CMS"
+      ],
+      "wywolanie": "pyftfeatfreeze -f 'ss01,tnum' -S -U Biuro Kroj.ttf Kroj-Biuro.ttf",
+      "proba": "pyftfeatfreeze --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow-pisma",
+      "wersja": "1.32.2"
+    },
+    {
+      "polecenie": "pyftsubset",
+      "sciezka": "/danaco/programy/bin/pyftsubset",
+      "dzial": "grafika",
+      "do_czego": "pyftsubset (fontTools 4.66 z brotli, środowisko kod/narzedzia/fonttools): przycina krój do użytych znaków lub zakresów Unicode (np. łacina z polskimi) i cech OpenType; zapisuje TTF, WOFF i WOFF2 — lżejsze fonty na stronę.",
+      "kiedy_uzywac": [
+        "zmniejsz font na stronę do polskich znaków",
+        "krój WOFF2 tylko z użytych znaków",
+        "podzbiór kroju do konkretnego tekstu nagłówka"
+      ],
+      "wywolanie": "pyftsubset Kroj.ttf --unicodes='U+0020-007E,U+00A0-00FF,U+0104-0107,U+0118-0119,U+0141-0144,U+015A-015B,U+0179-017C' --layout-features='*' --flavor=woff2 --output-file=kroj-pl.woff2",
+      "proba": "/danaco/programy/kod/narzedzia/fonttools/srodowisko/bin/python -c 'import brotli, fontTools.subset' && pyftsubset --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "dane",
+      "obowiazkowy_dla": [
+        "web"
+      ],
+      "wersja": "fontTools 4.66.0, brotli 1.2.0"
+    },
+    {
+      "polecenie": "python-brand-yml",
+      "sciezka": "/danaco/programy/bin/python-brand-yml",
+      "dzial": "grafika",
+      "do_czego": "Posit brand.yml: jeden plik _brand.yml z identyfikacją marki (paleta, role kolorów, kroje, logo) — odczyt z walidacją, źródło tokenów CSS i motywów.",
+      "kiedy_uzywac": [
+        "opis marki klienta w jednym pliku",
+        "kolory i kroje marki do tokenów CSS"
+      ],
+      "wywolanie": "python-brand-yml -c \"from brand_yml import Brand; print(Brand.from_yaml('_brand.yml').color.palette)\"",
+      "proba": "python-brand-yml -c 'import brand_yml' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "tokeny-projektowe",
+      "wersja": "0.2.0"
+    },
+    {
+      "polecenie": "python-druk",
+      "sciezka": "/danaco/programy/bin/python-druk",
+      "dzial": "grafika",
+      "do_czego": "Python 3.13 do druku i wektorów: pikepdf, PyMuPDF, img2pdf, WeasyPrint (HTML do PDF), psd-tools, vtracer (wektoryzacja kolorowa), picosvg, skia-python, CairoSVG, vpype, fontmake, ufo2ft, fontbakery, drawbot-skia.",
+      "kiedy_uzywac": [
+        "wektoryzacja kolorowego logo do SVG (vtracer)",
+        "skrypt prepress: łączenie, przycinanie i kompresja PDF",
+        "warstwy pliku PSD od klienta do PNG (psd-tools)",
+        "kompilacja kroju ze źródeł UFO (fontmake)"
+      ],
+      "wywolanie": "python-druk -c \"import vtracer; vtracer.convert_image_to_svg_py('logo.png', 'logo.svg', colormode='color')\"",
+      "proba": "python-druk -c 'import pikepdf, fitz, vtracer, weasyprint, psd_tools' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-druk"
+    },
+    {
+      "polecenie": "python-kolor",
+      "sciezka": "/danaco/programy/bin/python-kolor",
+      "dzial": "grafika",
+      "do_czego": "Python z colour-science (DeltaE 2000, CAM16, konwersje przestrzeni barw) i inkex (skrypty zmieniajace SVG jak rozszerzenia Inkscape).",
+      "kiedy_uzywac": [
+        "zgodnosc kolorow wydruku lub ekranu z marka (DeltaE)",
+        "skrypt zmieniajacy SVG obiektowo"
+      ],
+      "wywolanie": "python-kolor -c \"import colour; print(colour.delta_E(lab1, lab2, method='CIE 2000'))\"",
+      "proba": "python-kolor -c 'import colour, inkex' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-koloru-i-tekstur",
+      "wersja": "colour 0.4.7, inkex 1.4.1"
+    },
+    {
+      "polecenie": "qr-marka",
+      "sciezka": "/danaco/programy/bin/qr-marka",
+      "dzial": "grafika",
+      "do_czego": "Kod QR w stylu marki: ksztalt punktow i naroznikow, kolory, gradient, logo w srodku -> SVG do druku albo PNG.",
+      "kiedy_uzywac": [
+        "QR na ulotke, wizytowke lub opakowanie",
+        "QR w kolorach marki z logo",
+        "wektorowy QR do druku"
+      ],
+      "wywolanie": "qr-marka 'https://example.pl' -o qr.png --kolor '#1d1b4b' --logo znak.svg",
+      "proba": "qr-marka --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "generatory-grafiki-web-marketingowej",
+      "kiedy_NIE_uzywac": "Zwykly czarno-bialy QR - qrencode.",
+      "wersja": "1.9.2"
+    },
+    {
+      "polecenie": "qrencode",
+      "sciezka": "/usr/bin/qrencode",
+      "dzial": "grafika",
+      "do_czego": "qrencode 4.1.1: zwykły kod QR (także Micro QR) z tekstu lub adresu do PNG, SVG, EPS albo w terminalu (ASCII, UTF8); poziom korekcji L–H, rozmiar modułu, margines, kolor pierwszego planu i tła.",
+      "kiedy_uzywac": [
+        "kod QR z adresem strony do PNG albo SVG",
+        "czarno-biały kod QR na ulotkę lub wizytówkę",
+        "podgląd kodu QR w terminalu"
+      ],
+      "wywolanie": "qrencode -t SVG -l M -m 2 -o kod.svg 'https://example.pl/oferta'",
+      "proba": "qrencode --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "qrencode",
+      "kiedy_NIE_uzywac": "QR w kolorach marki z logo - qr-marka; QR wektorowy z osobnym kolorem wzorców - segno; kody EAN i DataMatrix - zint."
+    },
+    {
+      "polecenie": "resvg",
+      "sciezka": "/danaco/programy/bin/resvg",
+      "dzial": "grafika",
+      "do_czego": "resvg 0.48 (Rust): wierny render SVG do PNG — filtry, maski, gradienty, tekst fontami systemowymi — w zadanej szerokości, wysokości, skali albo DPI; tylko PNG. Renderuje tekst, z którym nie radzi sobie tvg-svg2png; PDF i EPS robi rsvg-convert.",
+      "kiedy_uzywac": [
+        "logo SVG do PNG w dużej rozdzielczości",
+        "podgląd grafiki wektorowej jako PNG",
+        "ikona SVG do PNG w kilku rozmiarach"
+      ],
+      "wywolanie": "resvg --width 2048 --background white logo.svg logo-2048.png",
+      "proba": "resvg --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "resvg"
+    },
+    {
+      "polecenie": "rozpoznaj-kroj",
+      "sciezka": "/danaco/programy/bin/rozpoznaj-kroj",
+      "dzial": "grafika",
+      "do_czego": "Zgaduje kroj z obrazu napisu (klasyfikator 49 krojow Google Fonts i systemowych) - tylko podpowiedz, poprawny zwykle w top-3.",
+      "kiedy_uzywac": [
+        "skan starego logo klienta",
+        "zdjecie szyldu - szukanie podobnego kroju"
+      ],
+      "wywolanie": "rozpoznaj-kroj napis.png -n 5",
+      "proba": "rozpoznaj-kroj --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow-pisma",
+      "kiedy_NIE_uzywac": "Pewna identyfikacja kroju - porownanie wizualne z kandydatami (hb-view)."
+    },
+    {
+      "polecenie": "rsvg-convert",
+      "sciezka": "/usr/bin/rsvg-convert",
+      "dzial": "grafika",
+      "do_czego": "librsvg 2.61 rsvg-convert: szybki render SVG do PNG, PDF (1.4–1.7), PS, EPS i SVG z kontrolą szerokości, DPI, tła i arkusza CSS, eksportem jednego elementu po id; kilka plików SVG składa w jeden wielostronicowy PDF.",
+      "kiedy_uzywac": [
+        "SVG do PDF dla drukarni albo dokumentu",
+        "kilka plików SVG w jeden PDF",
+        "jeden element SVG po id do PNG"
+      ],
+      "wywolanie": "rsvg-convert -f pdf -o katalog.pdf strona1.svg strona2.svg",
+      "proba": "rsvg-convert --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "rsvg-convert"
+    },
+    {
+      "polecenie": "scribus",
+      "sciezka": "/danaco/programy/bin/scribus",
+      "dzial": "grafika",
+      "do_czego": "Scribus 1.6.6: skład DTP sterowany skryptem Pythona (moduł scribus) — broszury, katalogi, ulotki, PDF/X z CMYK, spadami i znacznikami cięcia; na serwerze zawsze xvfb-run -a (także z -g i do --version), ścieżki skryptu i plików bezwzględne.",
+      "kiedy_uzywac": [
+        "broszura, katalog albo ulotka do druku offsetowego",
+        "PDF/X-3 z CMYK i spadami ze skryptu",
+        "seria dokumentów składanych z szablonu"
+      ],
+      "wywolanie": "xvfb-run -a scribus -g -ns -py \"$(pwd)/sklad.py\"",
+      "proba": "xvfb-run -a scribus --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "scribus"
+    },
+    {
+      "polecenie": "segno",
+      "sciezka": "/danaco/programy/bin/segno",
+      "dzial": "grafika",
+      "do_czego": "Kody QR i Micro QR do SVG/PDF/EPS/PNG w kolorach marki (osobno moduly, wzorce pozycjonujace, tlo).",
+      "kiedy_uzywac": [
+        "QR na wizytowke, opakowanie, plakat",
+        "QR wektorowy do druku"
+      ],
+      "wywolanie": "segno 'https://danaco.pl' --dark '#7C5CFF' --finder-dark '#0B0D14' --scale 10 -o qr.svg",
+      "proba": "segno --ver >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ikony-qr-web",
+      "wersja": "1.6.6"
+    },
+    {
+      "polecenie": "stock-szukaj",
+      "sciezka": "/danaco/programy/bin/stock-szukaj",
+      "dzial": "grafika",
+      "do_czego": "Wyszukiwanie wolnych materialow: Openverse (audio, obrazy CC), NASA, Jamendo (klucz); wynik JSON z licencja i autorem.",
+      "kiedy_uzywac": [
+        "wolny dzwiek albo zdjecie z licencja",
+        "material NASA do filmu",
+        "muzyka Jamendo (klucz)"
+      ],
+      "wywolanie": "stock-szukaj openverse-audio 'rain' --komercyjne",
+      "proba": "stock-szukaj --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "stock-szukaj",
+      "wersja": "stock-szukaj 1.0 (Danaco), internetarchi"
+    },
+    {
+      "polecenie": "style-dictionary",
+      "sciezka": "/danaco/programy/bin/style-dictionary",
+      "dzial": "grafika",
+      "do_czego": "Style Dictionary 5.5: buduje tokeny projektowe z JSON (także format DTCG $value) naraz na wiele platform — zmienne CSS i SCSS, JS/ES6, Android XML, Compose, iOS Swift i Objective-C; konfiguracja w config.json, init tworzy przykład.",
+      "kiedy_uzywac": [
+        "tokeny marki dla strony i aplikacji mobilnej naraz",
+        "zmienne CSS z kolorów i odstępów marki",
+        "kolory marki do Androida i iOS z jednego pliku"
+      ],
+      "wywolanie": "style-dictionary build --config config.json",
+      "proba": "style-dictionary --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "style-dictionary",
+      "kiedy_NIE_uzywac": "Sama walidacja i formatowanie tokens.json (DTCG) - terrazzo check; opis marki w jednym pliku - python-brand-yml."
+    },
+    {
+      "polecenie": "svg-sprite",
+      "sciezka": "/danaco/programy/bin/svg-sprite",
+      "dzial": "grafika",
+      "do_czego": "Sprite SVG z wielu ikon (tryby symbol, stack, css, view) z optymalizacja SVGO - jeden plik ikon na strone.",
+      "kiedy_uzywac": [
+        "ikony strony przez svg use href",
+        "jeden plik zamiast wielu SVG",
+        "sprite ikon do systemu projektowego"
+      ],
+      "wywolanie": "svg-sprite --symbol --symbol-dest sprite --symbol-sprite ikony.svg ikony/*.svg",
+      "proba": "svg-sprite --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "generatory-i-kontrola-ikon-svg",
+      "wersja": "2.0.4"
+    },
+    {
+      "polecenie": "svglint",
+      "sciezka": "/danaco/programy/bin/svglint",
+      "dzial": "grafika",
+      "do_czego": "Kontrola plikow SVG wedlug regul (.svglintrc.js): wymagane viewBox i title, zakazane elementy i atrybuty.",
+      "kiedy_uzywac": [
+        "zestaw ikon marki przed wydaniem",
+        "kontrola eksportu SVG z Figmy lub Inkscape",
+        "jednolite atrybuty w ikonach"
+      ],
+      "wywolanie": "svglint --ci ikony/*.svg",
+      "proba": "svglint --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "generatory-i-kontrola-ikon-svg",
+      "wersja": "4.2.1"
+    },
+    {
+      "polecenie": "svgo",
+      "sciezka": "/danaco/programy/kod/node/bin/svgo",
+      "dzial": "grafika",
+      "do_czego": "SVGO 4.1: zmniejsza pliki SVG bez widocznej zmiany — usuwa metadane, komentarze i zbędne atrybuty, zaokrągla liczby, upraszcza ścieżki; pojedyncze pliki albo katalogi (-f, -r), --multipass, konfiguracja svgo.config.mjs.",
+      "kiedy_uzywac": [
+        "zmniejsz SVG (logo, ikona) przed publikacją na stronie",
+        "optymalizacja katalogu ikon SVG",
+        "czyszczenie SVG wyeksportowanego z Figmy lub Inkscape"
+      ],
+      "wywolanie": "svgo -f ikony/ -o ikony-min/ --multipass",
+      "proba": "svgo --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "svgo",
+      "obowiazkowy_dla": [
+        "web"
+      ]
+    },
+    {
+      "polecenie": "szukaj-zdjec",
+      "sciezka": "/danaco/programy/bin/szukaj-zdjec",
+      "dzial": "grafika",
+      "do_czego": "Zdjecia na wolnych licencjach: Openverse i Wikimedia (bez klucza), Pexels i Unsplash (klucz); licencja, autor, uznanie, pobieranie.",
+      "kiedy_uzywac": [
+        "zdjecie do strony lub posta",
+        "ilustracja do artykulu"
+      ],
+      "wywolanie": "szukaj-zdjec 'kawa' --komercyjne --pobierz zdjecia/",
+      "proba": "szukaj-zdjec --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "szukaj-zdjec"
+    },
+    {
+      "polecenie": "terrazzo",
+      "sciezka": "/danaco/programy/bin/terrazzo",
+      "dzial": "grafika",
+      "do_czego": "Terrazzo CLI 2.7.1 (tz, pakiet z node_modules mermaid): walidacja i lint tokenów projektowych DTCG (tokens.json), formatowanie, import zmiennych z Figmy. Build do CSS lub Tailwind wymaga w projekcie terrazzo.config i wtyczek @terrazzo/plugin-*, których tu nie ma.",
+      "kiedy_uzywac": [
+        "sprawdź tokens.json w formacie DTCG",
+        "tokeny projektowe ze zmiennych Figmy do tokens.json",
+        "formatowanie i porządkowanie pliku tokenów"
+      ],
+      "wywolanie": "terrazzo check tokens.json",
+      "proba": "terrazzo --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Gotowe zmienne CSS, Android i iOS z tokenów bez instalacji wtyczek w projekcie - style-dictionary."
+    },
+    {
+      "polecenie": "tlo-svg",
+      "sciezka": "/danaco/programy/bin/tlo-svg",
+      "dzial": "grafika",
+      "do_czego": "Generator tel SVG/PNG w stylu Haikei: fale, warstwy fal, szczyty, blob, sceny blobów, siatka gradientowa (mesh), rozmyty gradient; palety webgradients, uiGradients, CoolHue, Nice.",
+      "kiedy_uzywac": [
+        "tło sekcji hero albo nagłówka strony",
+        "przekładka falą między sekcjami",
+        "plama za ilustracją, tło karty, grafika social media",
+        "siatka gradientowa z ziarnem zamiast płaskiego koloru"
+      ],
+      "wywolanie": "tlo-svg warstwy --paleta \"webgradients:Night Fade\" --tlo \"#1e1b4b\" -o hero.svg",
+      "proba": "tlo-svg fale --ziarno proba 2>/dev/null | grep -q '<path'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Wzory powtarzalne (kropki, kratka) - grafika/wzory (Hero Patterns, Pattern Monster); tło ruchome - Vanta/tsParticles; tekstura zdjęciowa - grafika/tekstury.",
+      "wejscie": "rodzaj tła, kolory albo paleta z kolekcji, ziarno",
+      "wyjscie": "SVG, PNG (resvg) albo reguła CSS z data-URI",
+      "wersja": "1.0 (2026-09-29)",
+      "zaleznosci": [
+        "node",
+        "resvg"
+      ]
+    },
+    {
+      "polecenie": "transicc",
+      "sciezka": "/danaco/programy/bin/transicc",
+      "dzial": "grafika",
+      "do_czego": "LittleCMS 2.17 transicc: przelicza pojedyncze kolory między profilami ICC (RGB, CMYK, Lab, XYZ, Gray) z wyborem intencji i kompensacją czarnego punktu; wbudowane *sRGB i *Lab, profile drukowe ECI (ISO Coated v2, PSO Coated i Uncoated) w /usr/share/color/icc. Pliki obrazów: tificc, jpgicc.",
+      "kiedy_uzywac": [
+        "kolor marki RGB na CMYK według profilu drukarni",
+        "wartości Lab koloru z RGB",
+        "porównanie intencji renderowania dla koloru marki"
+      ],
+      "wywolanie": "echo '75 59 255' | transicc -n -i'*sRGB' -o/usr/share/color/icc/ISOcoated_v2_300_bas.ICC -t1 -b",
+      "proba": "echo '255 0 0' | transicc -n -i'*sRGB' -o'*Lab' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "transicc"
+    },
+    {
+      "polecenie": "ttfautohint",
+      "sciezka": "/usr/bin/ttfautohint",
+      "dzial": "grafika",
+      "do_czego": "Automatyczny hinting krojow TrueType: ostry tekst w malych stopniach na Windows i w dokumentach biurowych.",
+      "kiedy_uzywac": [
+        "kroj marki do instalacji na komputerach klienta",
+        "kroj do DOCX i PPTX",
+        "nierowne litery w malym stopniu"
+      ],
+      "wywolanie": "ttfautohint kroj.ttf kroj-hinted.ttf",
+      "proba": "ttfautohint --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-krojow-pisma",
+      "kiedy_NIE_uzywac": "Kroje WOFF2 na strony - zwykle bez hintingu (pyftsubset).",
+      "wersja": "1.8.4"
+    },
+    {
+      "polecenie": "ttx",
+      "sciezka": "/danaco/programy/bin/ttx",
+      "dzial": "grafika",
+      "do_czego": "TTX (fontTools 4.66 z brotli): zamienia plik kroju TTF, OTF lub WOFF2 na czytelny XML i z powrotem — podgląd i ręczna edycja tabel (name, OS/2, cmap, GSUB, kern), lista tabel (-l), zrzut wybranych (-t).",
+      "kiedy_uzywac": [
+        "podgląd nazw i metadanych fontu (tabela name)",
+        "ręczna poprawka tabeli kroju przez XML",
+        "lista tabel w pliku kroju"
+      ],
+      "wywolanie": "ttx -t name -t OS/2 -o - Kroj.ttf",
+      "proba": "ttx --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "dane",
+      "wersja": "fontTools 4.66.0"
+    },
+    {
+      "polecenie": "tvg-lottie2gif",
+      "sciezka": "/danaco/programy/bin/tvg-lottie2gif",
+      "dzial": "grafika",
+      "do_czego": "Szybki render animacji Lottie do GIF (ThorVG) - podglad animacji znaku i ikon.",
+      "kiedy_uzywac": [
+        "podglad animacji Lottie jako GIF",
+        "GIF z animacji Lottie do wiadomosci"
+      ],
+      "wywolanie": "tvg-lottie2gif anim.json -r 1080x1080 -f 30",
+      "proba": "test -x /danaco/programy/bin/tvg-lottie2gif >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ikony-qr-web",
+      "wersja": "ThorVG 1.1.2"
+    },
+    {
+      "polecenie": "tvg-svg2png",
+      "sciezka": "/danaco/programy/bin/tvg-svg2png",
+      "dzial": "grafika",
+      "do_czego": "Bardzo szybki render SVG do PNG w dowolnej rozdzielczosci (ThorVG), bez przegladarki.",
+      "kiedy_uzywac": [
+        "eksport znaku SVG do duzego PNG",
+        "szybki podglad wielu SVG"
+      ],
+      "wywolanie": "tvg-svg2png znak.svg -r 4096x4096",
+      "proba": "test -x /danaco/programy/bin/tvg-svg2png >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "ikony-qr-web",
+      "kiedy_NIE_uzywac": "SVG z tekstem <text> - najpierw tekst na krzywe albo resvg",
+      "wersja": "ThorVG 1.1.2"
+    },
+    {
+      "polecenie": "vpype-vsketch",
+      "sciezka": "/danaco/programy/bin/vpype-vsketch",
+      "dzial": "grafika",
+      "do_czego": "vpype ze srodowiska vsketch: optymalizacja i sklad SVG liniowych (linemerge, linesort, layout) dla plotera i druku.",
+      "kiedy_uzywac": [
+        "optymalizacja SVG z vsk przed ploterem",
+        "sklad SVG na arkusz"
+      ],
+      "wywolanie": "vpype-vsketch read we.svg linemerge linesort write wy.svg",
+      "proba": "vpype-vsketch --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "vsk",
+      "wersja": "vpype (vsketch)"
+    },
+    {
+      "polecenie": "vsk",
+      "sciezka": "/danaco/programy/bin/vsk",
+      "dzial": "grafika",
+      "do_czego": "Generatywne szkice wektorowe w Pythonie (vsketch), wsadowy zapis wielu wariantow do SVG do druku, plotera i lasera.",
+      "kiedy_uzywac": [
+        "ornament lub wzor generatywny do identyfikacji",
+        "seria wariantow SVG od ziarna losowosci"
+      ],
+      "wywolanie": "vsk save szkic/ -n 20 -s 1",
+      "proba": "vsk --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "vsk",
+      "wersja": "vsketch 1.2.0"
+    },
+    {
+      "polecenie": "zdjecia-szukaj",
+      "sciezka": "/danaco/programy/bin/zdjecia-szukaj",
+      "dzial": "grafika",
+      "do_czego": "Zdjęcia stockowe na strony: offline po indeksie 25 000 zdjęć Unsplash Lite (słowa PL/EN, orientacja, kolor); --pobierz wydaje plik 1920 px z kopii lokalnej bez sieci (inne rozmiary z Unsplash), zawsze z .licencja.txt; online przez szukaj-zdjec i pixabay.",
+      "kiedy_uzywac": [
+        "zdjecie hero lub tla sekcji",
+        "szybki dobor zdjec bez sieci i kluczy API",
+        "plik z gotowym opisem licencji i autora"
+      ],
+      "wywolanie": "zdjecia-szukaj biuro zespol --orientacja pozioma; zdjecia-szukaj --pobierz ID --szer 1920 -o public/img",
+      "proba": "zdjecia-szukaj gory jezioro -n 1 | grep Unsplash >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "zdjecia-szukaj",
+      "kiedy_NIE_uzywac": "Nie publikuj miniatur z podglad/ ani całego katalogu 1920/ (warunki zbioru) - plik na stronę tylko przez --pobierz; zdjęcia produktów klienta i ludzi do reklam - własna sesja.",
+      "wejscie": "slowa kluczowe PL lub EN",
+      "wyjscie": "lista zdjec lub plik JPG/WebP/AVIF z .licencja.txt",
+      "wersja": "1.1",
+      "zaleznosci": [
+        "/danaco/programy/zasoby/zdjecia/unsplash-lite/indeks.tsv",
+        "/danaco/programy/zasoby/zdjecia/unsplash-lite/1920",
+        "szukaj-zdjec",
+        "pixabay"
+      ]
+    },
+    {
+      "polecenie": "zint",
+      "sciezka": "/usr/bin/zint",
+      "dzial": "grafika",
+      "do_czego": "Ponad 50 kodow kreskowych (EAN-13/EANX, UPC, Code 128, DataMatrix, QR, GS1) do SVG, EPS, PNG - opakowania, etykiety.",
+      "kiedy_uzywac": [
+        "kod EAN na opakowanie produktu",
+        "DataMatrix lub GS1 na etykiete"
+      ],
+      "wywolanie": "zint -b EANX -d 590123412345 --filetype=svg -o ean.svg",
+      "proba": "zint --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "zint",
+      "wersja": "2.15.0"
+    },
+    {
+      "polecenie": "ociocheck",
+      "sciezka": "/danaco/programy/bin/ociocheck",
+      "dzial": "grafika",
+      "do_czego": "ociocheck (OpenColorIO 2.5) — sprawdza poprawność konfiguracji OCIO (config.ocio: przestrzenie barw, role, LUT-y), zanim użyje jej oiiotool, Blender albo Krita.",
+      "kiedy_uzywac": [
+        "kontrola pliku config.ocio",
+        "diagnoza błędów zarządzania kolorem w OCIO"
+      ],
+      "wywolanie": "ociocheck --iconfig config.ocio",
+      "proba": "ociocheck --help 2>&1 | grep -q OpenColorIO",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "jpgicc",
+      "sciezka": "/danaco/programy/bin/jpgicc",
+      "dzial": "grafika",
+      "do_czego": "jpgicc (LittleCMS 2.17) — przelicza kolory zdjęcia JPEG między profilami ICC (np. sRGB do CMYK dla drukarni), z wyborem intencji renderingu (-t) i jakości (-q).",
+      "kiedy_uzywac": [
+        "JPEG w CMYK z profilem drukarni",
+        "konwersja JPEG między profilami ICC"
+      ],
+      "wywolanie": "jpgicc -i sRGB.icc -o ISOcoated_v2.icc -q 95 zdjecie.jpg zdjecie-cmyk.jpg",
+      "proba": "jpgicc 2>&1 | grep -q 'Little CMS'",
+      "skill": "transicc",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "tificc",
+      "sciezka": "/danaco/programy/bin/tificc",
+      "dzial": "grafika",
+      "do_czego": "tificc (LittleCMS 2.17) — przelicza kolory obrazu TIFF między profilami ICC (RGB, CMYK, Lab), także 16-bitowego; przygotowanie pliku do druku z profilem drukarni.",
+      "kiedy_uzywac": [
+        "TIFF do druku w CMYK",
+        "konwersja TIFF między profilami ICC"
+      ],
+      "wywolanie": "tificc -i sRGB.icc -o ISOcoated_v2.icc obraz.tif obraz-cmyk.tif",
+      "proba": "tificc 2>&1 | grep -q 'Little CMS'",
+      "skill": "transicc",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "linkicc",
+      "sciezka": "/danaco/programy/bin/linkicc",
+      "dzial": "grafika",
+      "do_czego": "linkicc (LittleCMS 2.17) – miał budować profil ICC typu device link z łańcucha profili; w tej kompilacji każde zbudowanie kończy się „Transform creation failed” (także przykład z pomocy programu), więc agent go nie uruchamia. Do konwersji kolorów: transicc, tificc, jpgicc.",
+      "kiedy_uzywac": [
+        "stała konwersja kolorów dla drukarni",
+        "profil device link z dwóch profili ICC"
+      ],
+      "wywolanie": "linkicc -o srgb-do-fogra.icc sRGB.icc ISOcoated_v2.icc",
+      "proba": "linkicc 2>&1 | grep -q 'Little CMS'",
+      "status": "nie-dziala",
+      "zweryfikowano": "2026-09-30"
+    },
+    {
+      "polecenie": "psicc",
+      "sciezka": "/danaco/programy/bin/psicc",
+      "dzial": "grafika",
+      "do_czego": "psicc (LittleCMS 2.17) — generuje z profilu ICC zasoby PostScript (CSA i CRD) dla przepływów druku PostScript.",
+      "kiedy_uzywac": [
+        "zasoby koloru dla druku PostScript",
+        "CSA lub CRD z profilu ICC"
+      ],
+      "wywolanie": "psicc -i/usr/share/color/icc/ISOcoated_v2_bas.ICC csa.ps",
+      "proba": "psicc 2>&1 | grep -q 'Little CMS'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30"
+    },
+    {
+      "polecenie": "hb-shape",
+      "sciezka": "/danaco/programy/bin/hb-shape",
+      "dzial": "grafika",
+      "do_czego": "hb-shape (HarfBuzz 12.3) — pokazuje glify i przesunięcia po kształtowaniu tekstu danym krojem (kerning, ligatury, polskie znaki, pisma złożone); diagnostyka fontów.",
+      "kiedy_uzywac": [
+        "czy font poprawnie składa polskie znaki",
+        "sprawdzenie kerningu i ligatur kroju"
+      ],
+      "wywolanie": "hb-shape Satoshi-Regular.otf 'Zażółć gęślą jaźń'",
+      "proba": "hb-shape --version 2>&1 | grep -q HarfBuzz",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "hb-subset",
+      "sciezka": "/danaco/programy/bin/hb-subset",
+      "dzial": "grafika",
+      "do_czego": "hb-subset (HarfBuzz 12.3) — wycina z fontu tylko potrzebne znaki (np. polski zestaw) i zapisuje mniejszy TTF/OTF; odchudzanie krojów na strony, dalej woff2 przez fonttools.",
+      "kiedy_uzywac": [
+        "mniejszy font na stronę z samymi polskimi znakami",
+        "podzbiór kroju do aplikacji"
+      ],
+      "wywolanie": "hb-subset font.ttf --text='AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻaąbcćdeęfghijklłmnńoóprsśtuwyzźż' -o font-pl.ttf",
+      "proba": "hb-subset --version 2>&1 | grep -q HarfBuzz",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    }
+  ]
+}
