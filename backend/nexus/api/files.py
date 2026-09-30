@@ -183,13 +183,27 @@ async def upload(
     return file_payload(record)
 
 
+def _naglowki_wersji(znacznik: str) -> dict[str, str]:
+    """Pobranie i miniatura z ``ETag``: plik bywa nadpisany (``PUT /tresc``), więc przeglądarka
+    sprawdza znacznik przy każdym użyciu (``no-cache``) i dostaje 304, gdy treść się nie zmieniła."""
+    return {"Cache-Control": "private, no-cache", "ETag": znacznik}
+
+
+def _bez_zmian(request: Request, znacznik: str) -> bool:
+    """Czy ``If-None-Match`` wskazuje bieżącą wersję (wtedy odpowiedź 304 bez treści)."""
+    naglowek = request.headers.get("if-none-match") or ""
+    return any(
+        czesc.strip().removeprefix("W/") in (znacznik, "*") for czesc in naglowek.split(",") if czesc.strip()
+    )
+
+
 @router.get("/{file_id}/download")
 async def download(
     file_id: uuid.UUID,
     request: Request,
     inline: bool = False,
     owner: uuid.UUID = Depends(wlasciciel),
-) -> FileResponse:
+) -> Response:
     """Pobiera plik (``inline=1`` – wyświetlenie w przeglądarce, gdy to bezpieczne)."""
     record = await _record(request, file_id, owner)
     storage: FileStorage = request.app.state.storage
@@ -204,11 +218,13 @@ async def download(
         # Pobrany wynik pracy to krok aktywacji w lejku (plan lejka S17). Zapis jest jednorazowy
         # na konto i nie może zatrzymać pobrania — błąd trafia tylko do dziennika.
         await zapisz_zdarzenie(request.app.state.database, owner, "plik_wynikowy_pobrany")
+    znacznik = f'"{record.sha256}"'
+    if _bez_zmian(request, znacznik):
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=_naglowki_wersji(znacznik))
     headers = {
         "Content-Disposition": _content_disposition(record.name, show_inline),
         "X-Content-Type-Options": "nosniff",
-        "Cache-Control": "private, max-age=3600",
-        "ETag": f'"{record.sha256}"',
+        **_naglowki_wersji(znacznik),
     }
     if show_inline:
         # Podgląd PDF i TXT w ramce okna podglądu (ta sama domena) – jak w cloud.py; bez
@@ -469,6 +485,9 @@ async def thumbnail(
 ) -> Response:
     """Miniatura obrazu, klatki filmu albo pierwszej strony PDF (JPEG, z pamięci podręcznej)."""
     record = await _record(request, file_id, owner)
+    znacznik = f'"{record.sha256}-miniatura"'
+    if _bez_zmian(request, znacznik):
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=_naglowki_wersji(znacznik))
     settings = request.app.state.settings
     storage: FileStorage = request.app.state.storage
     cached = settings.cache_dir / "thumbnails" / f"{record.id.hex}.jpg"
@@ -479,4 +498,4 @@ async def thumbnail(
     )
     if data is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Brak miniatury dla tego pliku.")
-    return Response(data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+    return Response(data, media_type="image/jpeg", headers=_naglowki_wersji(znacznik))

@@ -153,6 +153,30 @@ def test_obraz_png_zapisany_bajtowo_i_miniatura_odswiezona(client: TestClient, s
     assert Image.open(io.BytesIO(miniatura.content)).size == (20, 20), "miniatura liczona od nowa"
 
 
+def test_po_nadpisaniu_przegladarka_nie_trzyma_starej_wersji(client: TestClient, settings: Settings) -> None:  # noqa: F811
+    """Pobranie i miniatura są rewalidowane znacznikiem (304), więc po zapisie widać nową treść."""
+    przygotuj(client, settings)
+    stary = png(40, 30)
+    plik = wyslij(client, "obraz.png", stary, "image/png")
+    for adres in (f"/api/files/{plik}/download?inline=1", f"/api/files/{plik}/thumbnail"):
+        pierwsze = client.get(adres)
+        assert pierwsze.status_code == 200
+        assert pierwsze.headers["cache-control"] == "private, no-cache"
+        znacznik = pierwsze.headers["etag"]
+        powtorka = client.get(adres, headers={"If-None-Match": znacznik})
+        assert powtorka.status_code == 304
+        assert powtorka.content == b""
+    stary_znacznik = client.get(f"/api/files/{plik}/download?inline=1").headers["etag"]
+    stara_miniatura = client.get(f"/api/files/{plik}/thumbnail").headers["etag"]
+    assert zapisz(client, plik, png(20, 20), sha(stary)).status_code == 200
+    po_zapisie = client.get(f"/api/files/{plik}/download?inline=1", headers={"If-None-Match": stary_znacznik})
+    assert po_zapisie.status_code == 200
+    assert Image.open(io.BytesIO(po_zapisie.content)).size == (20, 20)
+    miniatura = client.get(f"/api/files/{plik}/thumbnail", headers={"If-None-Match": stara_miniatura})
+    assert miniatura.status_code == 200
+    assert miniatura.content
+
+
 def test_obraz_z_trescia_niebedaca_obrazem_jest_odrzucony(client: TestClient, settings: Settings) -> None:  # noqa: F811
     przygotuj(client, settings)
     stary = png(8, 8)
