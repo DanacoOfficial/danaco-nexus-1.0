@@ -170,13 +170,13 @@ export function WidokRoznic({
             <span className="roznice-wiersz-usuniete roznice-znak-usuniete rounded-sm px-1.5" aria-hidden>
               −
             </span>
-            Wersja na serwerze: {usuniete} usuniętych wierszy
+            Wersja na serwerze – usunięte wiersze: {usuniete}
           </li>
           <li className="flex items-center gap-1.5">
             <span className="roznice-wiersz-dopisane roznice-znak-dopisane rounded-sm px-1.5" aria-hidden>
               +
             </span>
-            Twoja wersja: {dopisane} dopisanych wierszy
+            Twoja wersja – dopisane wiersze: {dopisane}
           </li>
         </ul>
       </div>
@@ -214,7 +214,7 @@ export function WidokRoznic({
                           className="underline"
                           onClick={() => ustawRozwiniete((s) => new Set(s).add(element.id))}
                         >
-                          Pokaż {element.do - element.od} niezmienionych wierszy
+                          Pokaż niezmienione wiersze ({element.do - element.od})
                         </button>
                       </td>
                     </tr>

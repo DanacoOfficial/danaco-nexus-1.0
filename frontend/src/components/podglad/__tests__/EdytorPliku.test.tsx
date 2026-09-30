@@ -248,7 +248,7 @@ describe("EdytorPliku – konflikt 412 i 409", () => {
     const widok = await screen.findByRole("region", { name: "Plik zmieniono na serwerze" });
     expect(within(widok).getByText("wersja serwera").closest("tr")?.dataset.rodzaj).toBe("usuniete");
     expect(within(widok).getByText("moja wersja").closest("tr")?.dataset.rodzaj).toBe("dopisane");
-    expect(within(widok).getByText(/Wersja na serwerze: 1 usuniętych/)).toBeTruthy();
+    expect(within(widok).getByText(/Wersja na serwerze – usunięte wiersze: 1/)).toBeTruthy();
     expect(within(widok).getByRole("button", { name: "Zachowaj moją wersję" })).toBeTruthy();
     // podczas konfliktu zwykły zapis jest wyłączony
     expect((screen.getByRole("button", { name: "Zapisz" }) as HTMLButtonElement).disabled).toBe(true);

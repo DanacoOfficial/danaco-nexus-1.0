@@ -34,8 +34,8 @@ describe("WidokRoznic", () => {
   it("legenda podaje liczby usuniętych i dopisanych wierszy", () => {
     render(<WidokRoznic sciezka="a.txt" wersjaSerwera={serwer} wersjaMoja={moja} zrodlo={zrodlo} />);
     const legenda = screen.getByRole("list", { name: "Legenda" });
-    expect(legenda.textContent).toContain("Wersja na serwerze: 1 usuniętych");
-    expect(legenda.textContent).toContain("Twoja wersja: 2 dopisanych");
+    expect(legenda.textContent).toContain("Wersja na serwerze – usunięte wiersze: 1");
+    expect(legenda.textContent).toContain("Twoja wersja – dopisane wiersze: 2");
   });
 
   it("zaznaczone wiersze trafiają do rozmowy jako fragment różnic", () => {
@@ -119,7 +119,7 @@ describe("WidokRoznic", () => {
     const dlugi = Array.from({ length: 30 }, (_, i) => `wiersz ${i}`);
     render(<WidokRoznic sciezka="a.txt" wersjaSerwera={dlugi.join("\n")} wersjaMoja={[...dlugi.slice(0, 15), "ZMIANA", ...dlugi.slice(16)].join("\n")} />);
     expect(screen.queryByText("wiersz 3")).toBeNull();
-    fireEvent.click(screen.getAllByRole("button", { name: /Pokaż \d+ niezmienionych wierszy/ })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /Pokaż niezmienione wiersze \(\d+\)/ })[0]);
     expect(screen.getByText("wiersz 3")).toBeTruthy();
   });
 

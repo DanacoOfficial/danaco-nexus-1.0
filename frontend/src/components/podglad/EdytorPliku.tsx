@@ -296,7 +296,7 @@ export function EdytorPliku({
       )}
       {pytanieZakonczenia && (
         <div role="alertdialog" aria-label="Niezapisane zmiany" className="flex flex-wrap items-center gap-2 border-b border-line bg-warning-soft px-4 py-2 text-sm text-fg">
-          <span>Masz niezapisane zmiany.</span>
+          <span>Plik ma niezapisane zmiany.</span>
           <button
             type="button"
             className={przyciskGlowny}

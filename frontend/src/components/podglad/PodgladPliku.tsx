@@ -247,7 +247,7 @@ export function PodgladPliku({
       </div>
       {pytanieZamkniecia && (
         <div role="alertdialog" aria-label="Niezapisane zmiany" className="flex flex-wrap items-center gap-2 border-b border-line bg-warning-soft px-4 py-2 text-sm text-fg">
-          <span>Masz niezapisane zmiany. Zamknięcie je utraci.</span>
+          <span>Plik ma niezapisane zmiany – zamknięcie spowoduje ich utratę.</span>
           <button type="button" className={przycisk} onClick={() => naZamknij?.()}>
             Zamknij bez zapisywania
           </button>
