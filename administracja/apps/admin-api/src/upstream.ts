@@ -82,6 +82,44 @@ export class ControlPlaneClient {
     });
   }
 
+  mailboxesOf(owner: string): Promise<Mailbox[]> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/mailboxes?owner=${encodeURIComponent(owner)}`),
+      this.token,
+    );
+  }
+
+  mailbox(id: string): Promise<Mailbox> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/mailboxes/${encodeURIComponent(id)}`),
+      this.token,
+    );
+  }
+
+  setQuota(id: string, quotaBytes: number): Promise<Mailbox> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/mailboxes/${encodeURIComponent(id)}/quota`),
+      this.token,
+      { method: 'PUT', body: { quotaBytes } },
+    );
+  }
+
+  setSuspended(id: string, enabled: boolean): Promise<Mailbox> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/mailboxes/${encodeURIComponent(id)}/suspended`),
+      this.token,
+      { method: 'PUT', body: { enabled } },
+    );
+  }
+
   /** Message trace events (webhook of Stalwart) for an address or a Message-ID in a time range. */
   trace(query: TraceQuery): Promise<TraceEvent[]> {
     const parameters = new URLSearchParams({
@@ -93,6 +131,18 @@ export class ControlPlaneClient {
     });
     return call('control-plane', this.fetchImpl, this.url(`/v1/trace?${parameters.toString()}`), this.token);
   }
+}
+
+export interface Mailbox {
+  id: string;
+  address: string;
+  domain: string;
+  ownerSubject: string | null;
+  usedBytes: number;
+  quotaBytes: number;
+  suspended: boolean;
+  legalHold: boolean;
+  aliases: string[];
 }
 
 export interface TraceQuery {

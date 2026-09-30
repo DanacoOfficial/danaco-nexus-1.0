@@ -59,6 +59,10 @@ async function start(
         ((name: string) => Promise.resolve({ name, kind: 'custom', organizationId: ORG_A, verified: false })),
     ),
     upsertOrganization: vi.fn(() => Promise.resolve()),
+    mailboxesOf: vi.fn(() => Promise.resolve([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }])),
+    mailbox: vi.fn(() => Promise.resolve({ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' })),
+    setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
+    setSuspended: vi.fn((id: string, suspended: boolean) => Promise.resolve({ id, suspended })),
     trace: vi.fn(() =>
       Promise.resolve([
         {
@@ -294,6 +298,45 @@ describe('admin API', () => {
       .set('authorization', token);
     expect(failure.status).toBe(500);
     expect(failure.text).not.toContain('secret');
+  });
+});
+
+describe('mailboxes', () => {
+  it('lists the mailboxes of a user and changes quota and sending', async () => {
+    const { server, controlPlane } = await start();
+    const token = await auth('admin-a');
+    const listed = await request(server).get(`/v1/users/${ALICE}/mailboxes`).set('authorization', token);
+    expect(listed.body).toEqual([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }]);
+    const quota = await request(server)
+      .put('/v1/mailboxes/m1/quota')
+      .set('authorization', token)
+      .send({ quotaBytes: 1024 });
+    expect(quota.body).toEqual({ id: 'm1', quotaBytes: 1024 });
+    const suspended = await request(server)
+      .put('/v1/mailboxes/m1/suspended')
+      .set('authorization', token)
+      .send({ enabled: true });
+    expect(suspended.body).toEqual({ id: 'm1', suspended: true });
+    expect(controlPlane.setSuspended).toHaveBeenCalledWith('m1', true);
+    expect(
+      (
+        await request(server)
+          .put('/v1/mailboxes/m1/quota')
+          .set('authorization', token)
+          .send({ quotaBytes: -1 })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await request(server)
+          .put('/v1/mailboxes/..%2Fx/suspended')
+          .set('authorization', token)
+          .send({ enabled: true })
+      ).status,
+    ).toBe(400);
+    expect(
+      (await request(server).get('/v1/users/not-a-uuid/mailboxes').set('authorization', token)).status,
+    ).toBe(400);
   });
 });
 
