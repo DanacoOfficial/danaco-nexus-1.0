@@ -1,7 +1,7 @@
 """Polecenia administracyjne: ``python -m nexus.cli set-password``, ``doctor``,
 ``konto-testowe``, ``materialy-portalu``, ``eksport-tresci-portalu``, ``zmiana-dokumentow``
-``schemat --indeksy``, ``poczta-testowa``, ``subskrypcje-osierocone`` oraz ``lejek`` (widoki
-zestawień i konta testowe, ``nexus.lejek.polecenia``)."""
+``schemat --indeksy``, ``poczta-testowa``, ``subskrypcje-osierocone``, ``oidc-klucze`` oraz ``lejek``
+(widoki zestawień i konta testowe, ``nexus.lejek.polecenia``)."""
 
 from __future__ import annotations
 
@@ -288,6 +288,21 @@ async def _subskrypcje_osierocone(usun: bool) -> str:
     return f"Usunięto rekordów subskrypcji bez konta i bez Stripe: {usuniete} ({opis}); zostało: {zostalo}."
 
 
+def _klucze_oidc(dzialanie: str) -> str:
+    """Stan, rotacja albo sprzątanie kluczy ES256 w katalogu konfiguracji etapu."""
+    from nexus.oidc.klucze import magazyn
+
+    klucze = magazyn(get_settings().oidc_klucze_dir)
+    if dzialanie == "rotuj":
+        return f"Nowy aktywny klucz: {klucze.rotuj()}. Poprzednie zostają w JWKS przez dobę."
+    if dzialanie == "sprzataj":
+        usuniete = klucze.sprzataj()
+        return f"Usunięte klucze: {', '.join(usuniete)}." if usuniete else "Nie ma kluczy do usunięcia."
+    aktywny = klucze.aktywny().kid
+    opublikowane = ", ".join(klucz.kid for klucz in klucze.opublikowane())
+    return f"Katalog: {klucze.katalog}\nAktywny: {aktywny}\nW JWKS: {opublikowane}"
+
+
 def main(argv: list[str] | None = None) -> int:
     """Punkt wejścia poleceń administracyjnych."""
     parser = argparse.ArgumentParser(prog="nexus.cli", description="Administracja Danaco Nexus")
@@ -392,7 +407,14 @@ def main(argv: list[str] | None = None) -> int:
         "podgląd albo --usun",
     )
     osierocone.add_argument("--usun", action="store_true", help="Usuń rekordy (bez tego: podgląd)")
+    klucze_oidc = commands.add_parser(
+        "oidc-klucze", help="Klucze podpisu tokenów OIDC: pokaz (zakłada pierwszy), rotuj, sprzataj"
+    )
+    klucze_oidc.add_argument("dzialanie", choices=("pokaz", "rotuj", "sprzataj"))
     arguments = parser.parse_args(argv)
+
+    if arguments.command == "oidc-klucze":
+        print(_klucze_oidc(arguments.dzialanie))
 
     if arguments.command == "subskrypcje-osierocone":
         print(asyncio.run(_subskrypcje_osierocone(arguments.usun)))

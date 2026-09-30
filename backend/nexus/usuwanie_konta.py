@@ -56,6 +56,7 @@ from nexus.models.pliki import KatalogPlikow
 from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
 from nexus.models.ustawienia import UstawieniaKonta
+from nexus.oidc import serwis as oidc
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus.storage import FileStorage
 
@@ -132,6 +133,7 @@ async def usun_dane_konta(
         await session.execute(delete(UstawieniaKonta).where(UstawieniaKonta.owner_id == owner))
         await session.execute(delete(UserSession).where(UserSession.owner_id == owner))
         await session.execute(delete(DeviceToken).where(DeviceToken.owner_id == owner))
+        await oidc.usun_konto(session, owner)
         await session.execute(delete(PushSubscription).where(PushSubscription.owner_id == owner))
         await session.execute(delete(PendingAction).where(PendingAction.owner_id == owner))
         await session.execute(delete(WiadomoscWKolejce).where(WiadomoscWKolejce.konto == owner))
@@ -289,11 +291,13 @@ async def sprzataj_przeterminowane(database: Database) -> dict[str, int]:
         urzadzenia = await session.execute(
             delete(UrzadzenieLogowania).where(UrzadzenieLogowania.ostatnie_at < teraz - ZNANE_URZADZENIE)
         )
+        aplikacje = await oidc.sprzataj(session, teraz)
     return {
         "sesje": sesje.rowcount or 0,
         "dzialania": dzialania.rowcount or 0,
         "poczta": poczta.rowcount or 0,
         "urzadzenia": urzadzenia.rowcount or 0,
+        "oidc": aplikacje,
     }
 
 

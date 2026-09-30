@@ -21,7 +21,7 @@ from starlette.types import Receive, Scope, Send
 
 from nexus import __version__
 from nexus.agent import piaskownica
-from nexus.api import auth, conversations, files, modules, runs, voice, znaczniki
+from nexus.api import auth, conversations, files, modules, oidc, runs, voice, znaczniki
 from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.events import EventBus
@@ -286,7 +286,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             tresc = "Nieprawidłowe dane w żądaniu."
         return JSONResponse({"detail": tresc, "pola": nazwane}, status_code=422)
 
-    for module in (auth, conversations, files, runs, voice):
+    for module in (auth, conversations, files, oidc, runs, voice):
         app.include_router(module.router)
     # Moduły aplikacji (nexus/api/modules/*.py) – podłączane automatycznie.
     for router in modules.routers():

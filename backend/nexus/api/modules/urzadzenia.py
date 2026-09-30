@@ -6,6 +6,9 @@ Urządzenie wysyła go w nagłówku ``Authorization: Bearer nxd_…``.
 Okno aplikacji Android i Nexus Desktop zakłada klucz dla siebie z własnej sesji (ciasteczko
 jak w przeglądarce). Klucz zapamiętuje tę sesję, a cofnięcie klucza ją kończy: zgubiony
 telefon traci wtedy i klucz, i zalogowane okno, więc nie założy sobie nowego klucza.
+
+Lista obejmuje też aplikacje Nexus One zalogowane przez OIDC (rodzaj ``nexus-one``); ich
+cofnięcie unieważnia refresh token, a access token wygasa najpóźniej po 15 minutach.
 """
 
 from __future__ import annotations
@@ -20,6 +23,8 @@ from sqlalchemy import delete, select
 
 from nexus.api.auth import DEVICE_TOKEN_PREFIX, require_session, token_hash, token_sesji, wlasciciel
 from nexus.db import Database, DeviceToken, UserSession, utcnow
+from nexus.models.oidc import OidcUrzadzenie
+from nexus.oidc import serwis as oidc
 
 router = APIRouter(prefix="/api/urzadzenia", tags=["urzadzenia"], dependencies=[Depends(require_session)])
 
@@ -57,6 +62,18 @@ def _payload(record: DeviceToken, zywe_sesje: set[str] | None = None) -> dict[st
     }
 
 
+def _payload_oidc(record: OidcUrzadzenie) -> dict[str, Any]:
+    return {
+        "id": str(record.id),
+        "name": record.nazwa,
+        "kind": "nexus-one",
+        "created_at": record.utworzone_at.isoformat(),
+        "last_used_at": record.ostatnio_at.isoformat(),
+        "revoked": False,
+        "wylogowuje_okno": False,
+    }
+
+
 @router.get("")
 async def list_devices(
     request: Request, owner: uuid.UUID = Depends(wlasciciel)
@@ -80,7 +97,8 @@ async def list_devices(
                 )
             ).all()
         )
-    return [_payload(row, zywe) for row in rows]
+    aplikacje = [_payload_oidc(row) for row in await oidc.urzadzenia_konta(database, owner)]
+    return aplikacje + [_payload(row, zywe) for row in rows]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -125,6 +143,8 @@ async def revoke_device(
             select(DeviceToken).where(DeviceToken.id == device_id, DeviceToken.owner_id == owner)
         )
         if record is None:
+            if await oidc.cofnij_urzadzenie(database, owner, device_id):
+                return {"ok": True}
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Nie znaleziono urządzenia.")
         record.revoked = True
         if record.sesja_hash:
