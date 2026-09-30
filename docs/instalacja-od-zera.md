@@ -47,3 +47,5 @@ Przebieg 2026-09-30 na świeżych klonach (`git clone`, `pnpm install --frozen-l
 | `nexus-mail-copilot` | ✓ | ✓ | ✓ |
 | `nexus-mail-admin` | ✓ | ✓ | ✓ |
 | `nexus-mail-accounts` (kontenery projektu) | ✓ | ✓ | ✓ |
+| `nexus-mail` (w tym desktop Tauri od zera, release) | ✓ | ✓ | ✓ (98,71% linii, 95,28% gałęzi) |
+| `nexus-mail-infra` (`make check`) | — | — | ✓ (wymaga dostępu do Dockera: grupa `docker` lub `sg docker`) |
