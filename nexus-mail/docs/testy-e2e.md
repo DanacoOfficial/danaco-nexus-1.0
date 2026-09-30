@@ -99,6 +99,13 @@ jest na liście łączącej konto własne i udostępnione.
 Wiadomość wysłana do siebie pojawia się na otwartej liście przez push; test odejmuje 10 s okna
 cofnięcia wysyłki i wymaga dostarczenia poniżej 2 s (zmierzone od 29 ms do 0,45 s).
 
+### Asystent (`assistant.spec.ts`)
+
+Wiadomość zawiera zwykłą treść i próbę prompt injection. Użytkownik otwiera ją, wybiera „Copilot” →
+„Streść”; BFF pobiera token dla `urn:nexus:assistant`, usługa `assistant` (13003) weryfikuje go i streamuje
+streszczenie z Ollamy (`nexus-mail-ollama`, `qwen2.5:0.5b`). Scenariusz wymaga niepustej odpowiedzi, braku
+błędu i braku propozycji wysyłki. Wymaga działającego kontenera Ollamy (instrukcja w README `nexus-mail-copilot`).
+
 ### Uwaga o selektorach redaktora
 
 Pola odbiorców mają podpowiedzi z kontaktów (`datalist`), więc w redaktorze jest kilka pól typu
