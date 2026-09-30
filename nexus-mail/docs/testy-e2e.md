@@ -51,3 +51,8 @@ Użytkownik wysyła wiadomość do siebie, odpowiada na nią z czytnika i po otw
 sekcję „Pozostałe wiadomości w wątku” — Stalwart łączy obie wiadomości w jeden wątek JMAP po
 nagłówkach `In-Reply-To`/`References`. Scenariusz wykrył komunikat „Wiadomość wysłana.”
 zasłaniający przycisk „Wyślij” redaktora.
+
+### Podpowiedzi z książki adresowej (`contacts.spec.ts`)
+
+Karta kontaktu zapisana w Stalwarcie przez JMAP for Contacts (`ContactCard/set` przez BFF) jest
+podpowiadana w polu „Do” redaktora po wpisaniu fragmentu nazwy.
