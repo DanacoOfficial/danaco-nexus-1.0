@@ -1,6 +1,7 @@
 import { type KeyValue, OidcClient, SESSION_COOKIE, SessionStore } from '@nexus-mail/bff';
 import { afterEach, describe, expect, it } from 'vitest';
 import { aliases, availability, create, mailboxes, me } from './handlers';
+import type { Counters } from './rate-limit';
 import { runtime, useRuntime } from './runtime';
 
 const PUBLIC = 'https://konto.example.com';
@@ -47,12 +48,62 @@ async function install(respond: (url: string, init?: RequestInit) => Response) {
     publicOrigin: PUBLIC,
     webmailUrl: 'https://mail.example.com',
     domains: ['example.com'],
+    counters,
   });
-  return { cookie: `${SESSION_COOKIE}=${sessionId}` };
+  return { cookie: `${SESSION_COOKIE}=${sessionId}`, counters };
 }
+
+class MemoryCounters implements Counters {
+  readonly values = new Map<string, number>();
+  readonly expiries = new Map<string, number>();
+  incr(key: string) {
+    const next = (this.values.get(key) ?? 0) + 1;
+    this.values.set(key, next);
+    return Promise.resolve(next);
+  }
+  expire(key: string, seconds: number) {
+    this.expiries.set(key, seconds);
+    return Promise.resolve(1);
+  }
+}
+
+let counters = new MemoryCounters();
 
 afterEach(() => {
   useRuntime(null);
+  counters = new MemoryCounters();
+});
+
+describe('mailbox creation limits', () => {
+  it('counts attempts per address and per session and refuses beyond the daily limit', async () => {
+    const { cookie } = await install((_url, init) =>
+      init?.method === 'POST'
+        ? Response.json({ type: 'x/address-unavailable', title: 'Taken', status: 409 }, { status: 409 })
+        : Response.json([]),
+    );
+    const attempt = () =>
+      create(
+        post({ localPart: 'a', domain: 'example.com' }, cookie, {
+          'x-forwarded-for': '203.0.113.9, 10.0.0.1',
+        }),
+      );
+    for (let index = 0; index < 3; index += 1) expect((await attempt()).status).toBe(409);
+    const limited = await attempt();
+    expect(limited.status).toBe(429);
+    expect(counters.values.get('nexus-account-center:limit:create:ip:10.0.0.1')).toBe(4);
+    expect(counters.expiries.get('nexus-account-center:limit:create:ip:10.0.0.1')).toBe(86_400);
+    // Without a proxy header or a session the requests still count, under shared keys.
+    expect((await create(post({ localPart: 'a', domain: 'example.com' }, ''))).status).toBe(401);
+    expect(counters.values.get('nexus-account-center:limit:create:ip:unknown')).toBe(1);
+    expect(counters.values.get('nexus-account-center:limit:create:session:anonymous')).toBe(1);
+  });
+
+  it('stops at the address limit before counting the session', async () => {
+    const { cookie } = await install(() => Response.json([]));
+    counters.values.set('nexus-account-center:limit:create:ip:unknown', 10);
+    expect((await create(post({ localPart: 'a', domain: 'example.com' }, cookie))).status).toBe(429);
+    expect(counters.values.size).toBe(1);
+  });
 });
 
 const post = (body: unknown, cookie: string, headers: Record<string, string> = {}) =>
@@ -122,7 +173,7 @@ describe('Account Center routes', () => {
   });
 
   it('creates mailboxes and answers problems as problem details', async () => {
-    const { cookie } = await install((url, init) => {
+    const { cookie } = await install((_url, init) => {
       if (init?.method === 'POST')
         return Response.json(
           { type: 'x/address-unavailable', title: 'Address not available', status: 409 },

@@ -2,6 +2,7 @@ import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexu
 import { Redis } from 'ioredis';
 import { centerConfig, RESOURCES, SCOPE } from './config';
 import type { MailboxContext } from './mailboxes';
+import type { Counters } from './rate-limit';
 import { serviceTokenSource } from './service-token';
 
 export interface CenterRuntime {
@@ -10,6 +11,7 @@ export interface CenterRuntime {
   publicOrigin: string;
   webmailUrl: string;
   domains: string[];
+  counters: Counters;
 }
 
 let current: CenterRuntime | null = null;
@@ -19,7 +21,8 @@ export function runtime(): CenterRuntime {
   if (current) return current;
   const config = centerConfig();
   const key = Buffer.from(config.SESSION_KEY, 'base64');
-  const kv: KeyValue = new Redis(config.VALKEY_URL, { maxRetriesPerRequest: 3 });
+  const valkey = new Redis(config.VALKEY_URL, { maxRetriesPerRequest: 3 });
+  const kv: KeyValue = valkey;
   const sessions = new SessionStore(kv, key, config.SESSION_TTL_DAYS * 86_400);
   const oidc = new OidcClient(config.ACCOUNTS_ISSUER, config.OIDC_CLIENT_ID);
   current = {
@@ -39,6 +42,7 @@ export function runtime(): CenterRuntime {
     publicOrigin: new URL(config.PUBLIC_URL).origin,
     webmailUrl: config.WEBMAIL_URL,
     domains: config.MAIL_DOMAINS,
+    counters: valkey,
   };
   return current;
 }

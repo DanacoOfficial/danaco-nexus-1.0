@@ -19,7 +19,7 @@ describe('alias editor', () => {
       Response.json({ title: 'Alias limit reached' }, { status: 409 }),
       new Response('x', { status: 500 }),
     ];
-    const fetchMock = vi.fn(() => Promise.resolve(responses.shift() ?? Response.json({})));
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(responses.shift() ?? Response.json({})));
     vi.stubGlobal('fetch', fetchMock);
     const onChange = vi.fn();
     render(<AliasEditor t={t} mailboxId="m 1" aliases={['ewa@example.com']} onChange={onChange} />);
