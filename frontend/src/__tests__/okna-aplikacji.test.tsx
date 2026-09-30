@@ -36,7 +36,7 @@ const STRONA = {
   conversation_id: null,
   versions: [{ id: "v1", note: "Pierwsza", created_at: "2026-09-20T10:00:00Z", files: 3 }],
   public_url: "https://example.pl/s/kancelaria/",
-  files: [],
+  files: [{ path: "index.html", size: 1200, modified: "2026-09-20T10:00:00Z" }],
   preview_url: "/podglad/kancelaria/",
 };
 
@@ -155,5 +155,19 @@ describe("Baza wiedzy", () => {
     await waitFor(() => expect(usun).toHaveBeenCalledWith("k1"));
     expect(oknoPotwierdzenia).not.toHaveBeenCalled();
     expect(oknoPytania).not.toHaveBeenCalled();
+  });
+});
+
+describe("Strony – przycisk publikacji", () => {
+  it("jest nieaktywny, dopóki asystent nie zbuduje pierwszego szkicu, i podaje powód", async () => {
+    api.get.mockResolvedValue({ ...STRONA, files: [] });
+    const { SiteEditor } = await import("../modules/strony/SiteEditor");
+    render(<SiteEditor address="kancelaria" onBack={() => undefined} openConversation={() => undefined} />);
+
+    const przycisk = await screen.findByRole("button", { name: /^Opublikuj$/ });
+    await waitFor(() => expect(przycisk.getAttribute("aria-disabled")).toBe("true"));
+    fireEvent.click(przycisk);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(api.publish).not.toHaveBeenCalled();
   });
 });

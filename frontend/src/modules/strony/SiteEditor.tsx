@@ -26,6 +26,8 @@ import { formatDate, sitesApi, type SiteDetail } from "./api";
 
 type Panel = "none" | "versions" | "files";
 
+const POWOD_BRAKU_SZKICU = "Najpierw poproś asystenta o zbudowanie strony – wtedy pojawi się szkic do publikacji.";
+
 export function SiteEditor({
   address,
   firstPrompt,
@@ -102,6 +104,8 @@ export function SiteEditor({
     }
   };
 
+  // Pusta strona (asystent jeszcze nic nie zbudował) nie ma czego publikować.
+  const maSzkic = (site?.files.length ?? 0) > 0;
   const publicUrl = `${window.location.origin}/s/${address}/`;
   const publish = async () => {
     const first = !site?.published_at;
@@ -192,7 +196,12 @@ export function SiteEditor({
             </Button>
           </>
         )}
-        <Button variant="primary" onClick={publish} disabled={busy || !site}>
+        <Button
+          variant="primary"
+          onClick={publish}
+          disabled={busy || !site || !maSzkic}
+          disabledReason={site && !maSzkic ? POWOD_BRAKU_SZKICU : undefined}
+        >
           <GlobeIcon size={16} /> {site?.published_at ? "Aktualizuj publikację" : "Opublikuj"}
         </Button>
       </header>
@@ -206,7 +215,7 @@ export function SiteEditor({
           <Button variant="secondary" onClick={() => act(() => sitesApi.rejectPublish(address))} disabled={busy}>
             Odrzuć
           </Button>
-          <Button variant="primary" onClick={publish} disabled={busy}>
+          <Button variant="primary" onClick={publish} disabled={busy || !maSzkic}>
             Opublikuj
           </Button>
         </div>
@@ -239,7 +248,7 @@ export function SiteEditor({
           <ChatPanel
             conversation={conversation}
             conversationId={conversationId}
-            placeholder="Opisz zmianę, np. „dodaj sekcję z cennikiem” albo „zmień kolory na granatowe”"
+            placeholder="Opisz zmianę, np. „dodaj cennik”"
             prepare={(text) => sitePrefix(address) + text}
             display={stripSitePrefix}
             accept="image/*,.svg,.pdf,.woff2,.ttf,.mp4,.webm"
