@@ -104,3 +104,38 @@ describe("FileCard poza oknem roboczym", () => {
     expect(naPodglad).toHaveBeenCalledWith(f);
   });
 });
+
+describe("FileCard – Pokaż w Plikach", () => {
+  it("odsyłacz prowadzi do /m/pliki?plik=<id> i przechodzi bez przeładowania", () => {
+    const f = plik("a.txt", "text/plain");
+    const popstate = vi.fn();
+    window.addEventListener("popstate", popstate);
+    render(<FileCard file={f} onPreview={vi.fn()} />);
+    const odsylacz = screen.getByRole("link", { name: "Pokaż w Plikach" });
+    expect(odsylacz.getAttribute("href")).toBe("/m/pliki?plik=id-a.txt");
+    fireEvent.click(odsylacz);
+    expect(window.location.pathname + window.location.search).toBe("/m/pliki?plik=id-a.txt");
+    expect(popstate).toHaveBeenCalledTimes(1);
+    window.removeEventListener("popstate", popstate);
+    window.history.pushState(null, "", "/");
+  });
+
+  it("klik z Ctrl zostaje zwykłym odsyłaczem", () => {
+    const popstate = vi.fn();
+    window.addEventListener("popstate", popstate);
+    render(<FileCard file={plik("a.txt", "text/plain")} onPreview={vi.fn()} />);
+    fireEvent.click(screen.getByRole("link", { name: "Pokaż w Plikach" }), { ctrlKey: true });
+    expect(popstate).not.toHaveBeenCalled();
+    window.removeEventListener("popstate", popstate);
+  });
+
+  it("identyfikator jest kodowany w adresie", () => {
+    render(<FileCard file={{ ...plik("a.txt", "text/plain"), id: "a b/c" }} onPreview={vi.fn()} />);
+    expect(screen.getByRole("link", { name: "Pokaż w Plikach" }).getAttribute("href")).toBe("/m/pliki?plik=a%20b%2Fc");
+  });
+
+  it("kompaktowa karta (załącznik użytkownika) nie ma tego działania", () => {
+    render(<FileCard file={plik("a.txt", "text/plain")} onPreview={vi.fn()} compact />);
+    expect(screen.queryByRole("link", { name: "Pokaż w Plikach" })).toBeNull();
+  });
+});

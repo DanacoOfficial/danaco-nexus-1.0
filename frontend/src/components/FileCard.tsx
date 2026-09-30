@@ -1,8 +1,9 @@
 // Karta pliku: miniatura, nazwa, rozmiar, podgląd i pobieranie.
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import { downloadUrl, thumbnailUrl, type FileInfo } from "../api";
 import { formatSize } from "../runState";
+import { FolderIcon } from "../ui/Icons";
 import { useOtwieraniePaneli, zawartoscPlikuRozmowy } from "../shell/panele/kontekstPaneli";
 import { DownloadIcon, EyeIcon, FileIcon } from "./icons";
 import { rozpoznajTyp } from "./podglad/zrodla";
@@ -13,6 +14,19 @@ const THUMBNAIL = /^(image\/(jpeg|png|webp|gif|tiff|bmp)|application\/pdf)/;
 export const SZEROKOSC_PANELU_PLIKU = 1024;
 
 /** Podgląd mają typy rozpoznane przez wspólny podgląd plików; SVG tylko do pobrania (aktywna treść). */
+/** Adres modułu Pliki z zaznaczonym plikiem (parametr `plik` = identyfikator pliku konta). */
+export function adresWPlikach(file: FileInfo): string {
+  return `/m/pliki?plik=${encodeURIComponent(file.id)}`;
+}
+
+/** Przejście w aplikacji bez przeładowania (App nasłuchuje `popstate`); z modyfikatorem – zwykły odsyłacz. */
+function przejdzWAplikacji(zdarzenie: MouseEvent<HTMLAnchorElement>, adres: string) {
+  if (zdarzenie.button !== 0 || zdarzenie.metaKey || zdarzenie.ctrlKey || zdarzenie.shiftKey || zdarzenie.altKey) return;
+  zdarzenie.preventDefault();
+  window.history.pushState(null, "", adres);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
 export function canPreview(file: FileInfo): boolean {
   if (file.mime === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg")) return false;
   return rozpoznajTyp(file.name, file.mime).rodzaj !== "inny";
@@ -78,6 +92,17 @@ export function FileCard({
           <button type="button" className="icon-btn size-8" onClick={preview} aria-label="Podgląd">
             <EyeIcon size={17} />
           </button>
+        )}
+        {!compact && (
+          <a
+            className="icon-btn size-8"
+            href={adresWPlikach(file)}
+            aria-label="Pokaż w Plikach"
+            title="Pokaż w Plikach"
+            onClick={(zdarzenie) => przejdzWAplikacji(zdarzenie, adresWPlikach(file))}
+          >
+            <FolderIcon size={17} />
+          </a>
         )}
         <a className="icon-btn size-8" href={downloadUrl(file)} download={file.name} aria-label="Pobierz">
           <DownloadIcon size={17} />
