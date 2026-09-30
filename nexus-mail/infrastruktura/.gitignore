@@ -1,2 +1,4 @@
 compose/.env
 compose/secrets/
+compose/tls/
+compose/dkim/
