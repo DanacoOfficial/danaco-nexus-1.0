@@ -43,3 +43,9 @@ przyjmowane bez błędu, ale w ciągu ~2 minut zaproszenie nie pojawiło się w 
 (ten sam serwer, domena `example.edu`). Do sprawdzenia: kolejka wysyłki Stalwarta i dziennik
 Mailpit (czy iMIP wyszedł na zewnątrz zamiast do lokalnej skrzynki), ustawienia planowania
 (`x:Scheduling`/iTIP) w planie konfiguracji serwera.
+Sprawdzone dalej: w Mailpit nie ma żadnej wiadomości „Spotkanie”, więc Stalwart nie wygenerował
+iMIP (wiadomość nie opuściła serwera ani nie trafiła do lokalnej skrzynki). Plan konfiguracji
+serwera nie ustawia niczego dla planowania kalendarza; jedyne odniesienie to uprawnienie
+`calendarSchedulingSend` odbierane zawieszonym skrzynkom. Następny krok: ustalić w dokumentacji
+Stalwarta 0.16, czy wysyłka iTIP wymaga włączenia (ustawienie serwera lub uprawnienie roli dla
+kont z katalogu OIDC), i dodać je do planu konfiguracji.
