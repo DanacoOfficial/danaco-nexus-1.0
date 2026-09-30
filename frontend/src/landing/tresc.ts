@@ -343,7 +343,7 @@ export const ROZNICE = [
 export const PRZED_I_PO = {
   przed: { src: "/przyklady/zdjecie-przed.webp", alt: "Wyblakła odbitka w sepii: uśmiechnięta kobieta w ogrodzie, kolory zszarzałe, obraz miękki i ziarnisty", szerokosc: 800, wysokosc: 800 },
   po: { src: "/przyklady/zdjecie-po.webp", alt: "To samo zdjęcie po pracy Nexusa: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra", szerokosc: 800, wysokosc: 800 },
-  podpis: "Przykład poglądowy zespołu Danaco: wyblakła odbitka i ta sama odbitka po jednym poleceniu.",
+  podpis: "Przykład poglądowy zespołu Danaco: wyblakła odbitka i wynik po jednym poleceniu.",
   plik: { adres: "/przyklady/kartka-urodzinowa-a5.pdf", etykieta: "Pobierz kartkę A5 (PDF)" },
 };
 
