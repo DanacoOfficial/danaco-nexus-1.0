@@ -1,0 +1,786 @@
+{
+  "dzial": "ai",
+  "narzedzia": [
+    {
+      "polecenie": "accelerate",
+      "sciezka": "/danaco/programy/bin/accelerate",
+      "dzial": "ai",
+      "do_czego": "Hugging Face Accelerate (środowisko python-obrazy, torch CPU): uruchamia skrypty trenowania i inferencji PyTorch na CPU, wielu GPU lub maszynach bez zmian w kodzie; podpolecenia config, env, launch, estimate-memory, merge-weights, test.",
+      "kiedy_uzywac": [
+        "uruchom skrypt treningu PyTorch przez accelerate launch",
+        "wersje torch i accelerate do zgłoszenia błędu (accelerate env)",
+        "oszacuj pamięć potrzebną na model z Hugging Face"
+      ],
+      "wywolanie": "accelerate launch --cpu --num_processes 1 trening.py",
+      "proba": "accelerate env >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-obrazy"
+    },
+    {
+      "polecenie": "accelerate-config",
+      "sciezka": "/danaco/programy/obraz/python-obrazy/srodowisko/bin/accelerate-config",
+      "dzial": "ai",
+      "do_czego": "Kreator pliku default_config.yaml dla Accelerate (typ maszyny, liczba procesów, precyzja); podpolecenia default i update tworzą albo odświeżają konfigurację bez pytań.",
+      "kiedy_uzywac": [
+        "pierwsza konfiguracja Accelerate na serwerze",
+        "domyślna konfiguracja Accelerate bez pytań w skrypcie"
+      ],
+      "wywolanie": "accelerate-config default --config_file ./accelerate.yaml",
+      "proba": "accelerate-config --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-obrazy"
+    },
+    {
+      "polecenie": "accelerate-estimate-memory",
+      "sciezka": "/danaco/programy/obraz/python-obrazy/srodowisko/bin/accelerate-estimate-memory",
+      "dzial": "ai",
+      "do_czego": "Szacuje pamięć potrzebną na model z Hugging Face Hub (transformers albo timm) w float32, float16, int8 i int4 bez pobierania wag; wymaga dostępu do Hub (HF_HUB_OFFLINE=0).",
+      "kiedy_uzywac": [
+        "czy model zmieści się w RAM serwera",
+        "rozmiar modelu w int8 i int4 przed pobraniem"
+      ],
+      "wywolanie": "HF_HUB_OFFLINE=0 accelerate-estimate-memory Qwen/Qwen3-4B --dtypes float16 int8 int4",
+      "proba": "accelerate-estimate-memory --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-obrazy"
+    },
+    {
+      "polecenie": "accelerate-launch",
+      "sciezka": "/danaco/programy/obraz/python-obrazy/srodowisko/bin/accelerate-launch",
+      "dzial": "ai",
+      "do_czego": "Uruchamia skrypt Pythona przez Accelerate z ustawieniami sprzętu (CPU, liczba procesów, mixed precision, DeepSpeed, FSDP) - to samo co accelerate launch.",
+      "kiedy_uzywac": [
+        "trening albo dostrajanie modelu skryptem PyTorch na CPU",
+        "rozproszone uruchomienie skryptu w kilku procesach"
+      ],
+      "wywolanie": "accelerate-launch --cpu --num_processes 2 trening.py --epochs 1",
+      "proba": "accelerate-launch --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-obrazy"
+    },
+    {
+      "polecenie": "accelerate-merge-weights",
+      "sciezka": "/danaco/programy/obraz/python-obrazy/srodowisko/bin/accelerate-merge-weights",
+      "dzial": "ai",
+      "do_czego": "Scala wagi zapisane przez FSDP w wielu shardach (SHARDED_STATE_DICT) w jeden plik safetensors; działa na CPU i potrzebuje RAM na cały model.",
+      "kiedy_uzywac": [
+        "połącz shardy checkpointu FSDP po treningu",
+        "jeden plik safetensors modelu do publikacji"
+      ],
+      "wywolanie": "accelerate-merge-weights checkpoint/pytorch_model_fsdp_0 scalony/",
+      "proba": "accelerate-merge-weights --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-obrazy"
+    },
+    {
+      "polecenie": "bfl",
+      "sciezka": "/danaco/programy/bin/bfl",
+      "dzial": "ai",
+      "do_czego": "Klient Black Forest Labs API: FLUX 1.1 pro Ultra, FLUX.1 Kontext pro/max (edycja obrazu opisem), FLUX.2 pro. Wymaga klucza BFL_API_KEY.",
+      "kiedy_uzywac": [
+        "fotorealistyczna grafika kampanii w wysokiej jakosci",
+        "edycja zdjecia produktu opisem (tlo, styl)"
+      ],
+      "wywolanie": "bfl edytuj produkt.jpg \"ciemnofioletowe studio, zachowaj etykiete\" -m flux-kontext-pro -o packshot",
+      "proba": "bfl --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-api-obrazu-generatywnego",
+      "kiedy_NIE_uzywac": "brak klucza lub budzetu - sd-cpp, comfyui lokalnie",
+      "wersja": "klient API"
+    },
+    {
+      "polecenie": "bielik",
+      "sciezka": "/danaco/programy/bin/bielik",
+      "dzial": "ai",
+      "do_czego": "Bielik 11B v3.0 Instruct (GGUF Q4_K_M, llama.cpp na CPU): lokalny copywriting po polsku — hasła, nagłówki, opisy; ok. 6 tokenów/s, bez API.",
+      "kiedy_uzywac": [
+        "szkic tekstu reklamowego po polsku bez chmury",
+        "warianty haseł i nagłówków"
+      ],
+      "wywolanie": "bielik \"Napisz trzy hasła dla piekarni z Krakowa.\"",
+      "proba": "bielik --help >/dev/null 2>&1 && test -s /danaco/programy/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "bielik",
+      "kiedy_NIE_uzywac": "Ciężkie (7 GB RAM, kilkanaście s-minut): tylko pojedynczo, gdy model w chmurze jest niedostępny.",
+      "wersja": "11B v3.0 Q4_K_M",
+      "zaleznosci": [
+        "llama-cli"
+      ]
+    },
+    {
+      "polecenie": "bielik-minitron",
+      "sciezka": "/danaco/programy/bin/bielik-minitron",
+      "dzial": "ai",
+      "do_czego": "Bielik Minitron 7B lokalnie (llama.cpp, CPU): szybszy od bielik 11B polski model do krotkich tekstow reklamowych.",
+      "kiedy_uzywac": [
+        "szkic hasel i naglowkow po polsku bez API",
+        "krotkie przeredagowanie tekstu"
+      ],
+      "wywolanie": "bielik-minitron \"Trzy hasla dla piekarni\"",
+      "proba": "bielik-minitron --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "bielik-minitron",
+      "kiedy_NIE_uzywac": "dlugie i trudne teksty - bielik (11B)",
+      "wersja": "7B v3.0 Q5_K_M"
+    },
+    {
+      "polecenie": "claid",
+      "sciezka": "/danaco/programy/bin/claid",
+      "dzial": "ai",
+      "do_czego": "Klient Claid.ai: poprawa zdjec produktowych (wyostrzenie, odszumienie, HDR), powiekszanie do druku, usuwanie tla; wymaga klucza.",
+      "kiedy_uzywac": [
+        "slabe zdjecia produktow od klienta",
+        "powiekszenie zdjecia do druku",
+        "seria zdjec do sklepu"
+      ],
+      "wywolanie": "claid popraw zdjecie.jpg -o poprawione.png",
+      "proba": "claid --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-zewnetrznych-api-obrazu",
+      "kiedy_NIE_uzywac": "Bez klucza - lokalnie realesrgan, rembg, iopaint."
+    },
+    {
+      "polecenie": "claude",
+      "sciezka": "/danaco/programy/bin/claude",
+      "dzial": "ai",
+      "do_czego": "Claude Code (Anthropic) w terminalu: agent programistyczny z dostępem do plików i poleceń; tryb nieinteraktywny -p/--print zwraca odpowiedź do skryptu (tekst albo JSON).",
+      "kiedy_uzywac": [
+        "zleć zadanie programistyczne drugiej instancji Claude ze skryptu",
+        "druga opinia modelu o kodzie albo tekście",
+        "odpowiedź Claude w potoku powłoki (--output-format json)"
+      ],
+      "wywolanie": "claude -p 'Streść README.md w trzech zdaniach' --output-format text",
+      "proba": "claude --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "claude"
+    },
+    {
+      "polecenie": "comfyui-mcp",
+      "sciezka": "/danaco/programy/bin/comfyui-mcp",
+      "dzial": "ai",
+      "do_czego": "Serwer MCP (stdio, 41 narzędzi) sterujący ComfyUI: workflow, kolejka, generowanie obrazu i wideo, modele i węzły. Sam ComfyUI (CPU; GGUF, ControlNet, IP-Adapter, IC-Light, LayerStyle) uruchamia się z /danaco/programy/obraz/comfyui/program.",
+      "kiedy_uzywac": [
+        "agent ma sterować ComfyUI zamiast ręcznej edycji JSON workflow",
+        "generowanie obrazu przepływem ComfyUI z ControlNet albo IP-Adapter",
+        "kolejka wielu zadań ComfyUI z jednego agenta"
+      ],
+      "wywolanie": "cd /danaco/programy/obraz/comfyui/program && .venv/bin/python main.py --cpu --listen 127.0.0.1 --port 8188 & COMFYUI_URL=http://127.0.0.1:8188 comfyui-mcp --compact",
+      "proba": "comfyui-mcp --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "serwery-mcp-tworcze",
+      "wersja": "0.52.203",
+      "zaleznosci": [
+        "comfyui (main.py)"
+      ]
+    },
+    {
+      "polecenie": "ct2-marian-converter",
+      "sciezka": "/danaco/programy/dzwiek/mowa/srodowisko/bin/ct2-marian-converter",
+      "dzial": "ai",
+      "do_czego": "Konwertuje model Marian NMT (model.npz i słowniki .yml/.spm) do formatu CTranslate2 z kwantyzacją int8/float16.",
+      "kiedy_uzywac": [
+        "własny model tłumaczenia Marian do CTranslate2",
+        "kwantyzacja int8 modelu Marian do pracy na CPU"
+      ],
+      "wywolanie": "ct2-marian-converter --model_path model.npz --vocab_paths vocab.src.spm vocab.trg.spm --output_dir marian-ct2 --quantization int8",
+      "proba": "/danaco/programy/dzwiek/mowa/srodowisko/bin/python -c 'import ctranslate2.converters.marian, yaml' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-mowa"
+    },
+    {
+      "polecenie": "ct2-opennmt-py-converter",
+      "sciezka": "/danaco/programy/dzwiek/mowa/srodowisko/bin/ct2-opennmt-py-converter",
+      "dzial": "ai",
+      "do_czego": "Konwertuje model OpenNMT-py (checkpoint .pt) do formatu CTranslate2 z kwantyzacją; środowisko mowa ma torch (CPU).",
+      "kiedy_uzywac": [
+        "model tłumaczenia OpenNMT-py do CTranslate2",
+        "kwantyzacja int8 modelu OpenNMT-py"
+      ],
+      "wywolanie": "ct2-opennmt-py-converter --model_path model.pt --output_dir model-ct2 --quantization int8",
+      "proba": "ct2-opennmt-py-converter --help >/dev/null 2>&1 && /danaco/programy/dzwiek/mowa/srodowisko/bin/python -c 'import importlib.util as u; assert u.find_spec(\"torch\")'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "python-mowa"
+    },
+    {
+      "polecenie": "ct2-opus-mt-converter",
+      "sciezka": "/danaco/programy/dzwiek/mowa/srodowisko/bin/ct2-opus-mt-converter",
+      "dzial": "ai",
+      "do_czego": "Konwertuje model tłumaczenia OPUS-MT (Marian: plik .npz i słowniki, np. Helsinki-NLP) do formatu CTranslate2 z opcjonalną kwantyzacją int8 - szybkie tłumaczenie na CPU.",
+      "kiedy_uzywac": [
+        "szybkie tłumaczenie maszynowe OPUS-MT na CPU",
+        "model OPUS-MT pl-en do CTranslate2"
+      ],
+      "wywolanie": "ct2-opus-mt-converter --model_dir opus-mt-pl-en --output_dir opus-mt-pl-en-ct2 --quantization int8",
+      "proba": "/danaco/programy/dzwiek/mowa/srodowisko/bin/python -c 'import ctranslate2.converters.opus_mt' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-mowa"
+    },
+    {
+      "polecenie": "ct2-transformers-converter",
+      "sciezka": "/danaco/programy/dzwiek/mowa/srodowisko/bin/ct2-transformers-converter",
+      "dzial": "ai",
+      "do_czego": "Konwertuje model Hugging Face Transformers (Whisper, NLLB, M2M100, MarianMT, T5, Llama i inne) do formatu CTranslate2 z kwantyzacją int8/float16; środowisko mowa ma transformers i torch (CPU).",
+      "kiedy_uzywac": [
+        "model Whisper z Hugging Face do faster-whisper",
+        "kwantyzacja int8 modelu tłumaczenia do pracy na CPU",
+        "szybsza inferencja modelu seq2seq bez GPU"
+      ],
+      "wywolanie": "HF_HUB_OFFLINE=0 ct2-transformers-converter --model openai/whisper-small --output_dir whisper-small-ct2 --quantization int8",
+      "proba": "ct2-transformers-converter --help >/dev/null 2>&1 && /danaco/programy/dzwiek/mowa/srodowisko/bin/python -c 'import importlib.util as u; assert u.find_spec(\"torch\") and u.find_spec(\"transformers\")'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "python-mowa"
+    },
+    {
+      "polecenie": "diffusers-cli",
+      "sciezka": "/danaco/programy/bin/diffusers-cli",
+      "dzial": "ai",
+      "do_czego": "CLI biblioteki diffusers (środowisko python-obrazy): env - wersje do zgłoszeń, schema - parametry potoku z repozytorium Hub, run - uruchomienie dowolnego potoku diffusers, custom_blocks.",
+      "kiedy_uzywac": [
+        "wersje diffusers i torch do zgłoszenia błędu",
+        "jakie parametry przyjmuje potok diffusers z Hub"
+      ],
+      "wywolanie": "diffusers-cli env",
+      "proba": "diffusers-cli env >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-obrazy"
+    },
+    {
+      "polecenie": "elevenlabs",
+      "sciezka": "/danaco/programy/bin/elevenlabs",
+      "dzial": "ai",
+      "do_czego": "ElevenLabs API: lektor wielojezyczny (takze PL), efekty dzwiekowe z opisu, muzyka z opisu. Klucz ELEVENLABS_API_KEY.",
+      "kiedy_uzywac": [
+        "lektor reklamy najwyzszej jakosci",
+        "efekt dzwiekowy lub podklad z opisu"
+      ],
+      "wywolanie": "elevenlabs mow \"Tekst lektora\" -g <voice_id> -o lektor.mp3",
+      "proba": "elevenlabs --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-api-wideo-i-dzwieku",
+      "kiedy_NIE_uzywac": "bez klucza - moss-tts, python-lektor-*, python-stable-audio",
+      "wersja": "klient API"
+    },
+    {
+      "polecenie": "fal",
+      "sciezka": "/danaco/programy/bin/fal",
+      "dzial": "ai",
+      "do_czego": "Klient kolejki fal.ai: dowolny model obrazu, wideo (Kling, Seedance) i dzwieku jednym poleceniem, wyniki pobierane lokalnie. Klucz FAL_KEY.",
+      "kiedy_uzywac": [
+        "model niedostepny lokalnie ani w innym kliencie",
+        "wideo z obrazu przez Kling"
+      ],
+      "wywolanie": "fal fal-ai/flux-pro/kontext '{\"prompt\": \"tlo studyjne\"}' --plik produkt.jpg -o wynik/",
+      "proba": "fal --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-api-wideo-i-dzwieku",
+      "wersja": "klient API"
+    },
+    {
+      "polecenie": "firefly",
+      "sciezka": "/danaco/programy/bin/firefly",
+      "dzial": "ai",
+      "do_czego": "Klient Adobe Firefly Services: generowanie z opisu, rozszerzanie kadru i wypelnianie maski na modelu z czysta licencja; wymaga klucza.",
+      "kiedy_uzywac": [
+        "klient korporacyjny wymaga czystej licencji",
+        "poszerzenie zdjecia do banera",
+        "podmiana fragmentu zdjecia"
+      ],
+      "wywolanie": "firefly rozszerz zdjecie.jpg --szer 2688 --wys 1536 -o baner",
+      "proba": "firefly --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-zewnetrznych-api-obrazu"
+    },
+    {
+      "polecenie": "florence2",
+      "sciezka": "/danaco/programy/bin/florence2",
+      "dzial": "ai",
+      "do_czego": "Florence-2 large lokalnie: szczegolowy opis obrazu, obiekty z ramkami, OCR, ramka dla frazy - alt, katalogowanie zdjec.",
+      "kiedy_uzywac": [
+        "alt i opis zdjec do strony lub katalogu",
+        "znalezienie logo lub obiektu na zdjeciu"
+      ],
+      "wywolanie": "florence2 zdjecie.jpg --zadanie od",
+      "proba": "florence2 --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "florence2",
+      "kiedy_NIE_uzywac": "fakty historyczne o obiekcie (zmysla)",
+      "wersja": "Florence-2 large"
+    },
+    {
+      "polecenie": "gemini-obraz",
+      "sciezka": "/danaco/programy/bin/gemini-obraz",
+      "dzial": "ai",
+      "do_czego": "Gemini 2.5 Flash Image (generowanie i edycja opisem, laczenie zdjec, spojnosc postaci) i Imagen 4 przez Gemini API. Klucz GEMINI_API_KEY.",
+      "kiedy_uzywac": [
+        "szybka edycja zdjecia opisem",
+        "polaczenie produktu z tlem z innego zdjecia"
+      ],
+      "wywolanie": "gemini-obraz edytuj produkt.jpg tlo.jpg -p \"umiesc produkt na tle, zachowaj logo\" -o wynik",
+      "proba": "gemini-obraz --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-api-obrazu-generatywnego",
+      "wersja": "klient API"
+    },
+    {
+      "polecenie": "gradio",
+      "sciezka": "/danaco/programy/bin/gradio",
+      "dzial": "ai",
+      "do_czego": "Uruchamia aplikację Gradio (app.py) z przeładowaniem po każdej zmianie kodu: interfejs WWW do modelu albo funkcji Pythona w przeglądarce; interpreter środowiska rembg (gradio + rembg).",
+      "kiedy_uzywac": [
+        "szybki interfejs WWW do modelu ML dla klienta",
+        "demo usuwania tła albo innego modelu w przeglądarce",
+        "podgląd aplikacji Gradio z przeładowaniem po zmianie"
+      ],
+      "wywolanie": "gradio app.py",
+      "proba": "gradio --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "uslugi-python-w-piaskownicy"
+    },
+    {
+      "polecenie": "hf",
+      "sciezka": "/danaco/programy/kod/python/srodowiska/wiedza/bin/hf",
+      "dzial": "ai",
+      "do_czego": "Hugging Face Hub CLI (huggingface_hub 1.31, środowisko wiedza): pobieranie i wysyłanie modeli i zbiorów, cache, logowanie, repozytoria, zadania. Na serwerze HF_HUB_OFFLINE=1 - pobieranie wymaga HF_HUB_OFFLINE=0.",
+      "kiedy_uzywac": [
+        "pobierz model albo zbiór danych z Hugging Face",
+        "jakie modele są już w cache Hugging Face",
+        "wyślij model albo zbiór danych na Hub"
+      ],
+      "wywolanie": "HF_HUB_OFFLINE=0 hf download Qwen/Qwen3-0.6B --local-dir ./qwen3-0.6b",
+      "proba": "hf version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "hf"
+    },
+    {
+      "polecenie": "ideogram",
+      "sciezka": "/danaco/programy/bin/ideogram",
+      "dzial": "ai",
+      "do_czego": "Ideogram 3.0 API: obrazy z czytelnym tekstem (plakaty, szyldy, okladki) i paleta marki. Klucz IDEOGRAM_API_KEY.",
+      "kiedy_uzywac": [
+        "plakat lub szyld z napisem",
+        "szkic znaku z nazwa firmy"
+      ],
+      "wywolanie": "ideogram \"plakat 'Jazz nad Wisla'\" --proporcje 3x4 --styl DESIGN -o plakat",
+      "proba": "ideogram --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-api-obrazu-generatywnego",
+      "wersja": "klient API"
+    },
+    {
+      "polecenie": "llama-cli",
+      "sciezka": "/danaco/programy/bin/llama-cli",
+      "dzial": "ai",
+      "do_czego": "llama.cpp na CPU: rozmowa i generowanie tekstu lokalnym modelem GGUF bez API (na dysku m.in. Qwen3-4B-Instruct, Bielik 11B i 7B, PLLuM 12B w /danaco/programy/modele); -st kończy po jednej odpowiedzi.",
+      "kiedy_uzywac": [
+        "zapytaj lokalny model językowy bez wysyłania danych",
+        "test modelu GGUF przed wdrożeniem",
+        "krótka generacja tekstu w skrypcie bez sieci"
+      ],
+      "wywolanie": "llama-cli -m /danaco/programy/modele/obraz/enkodery/Qwen3-4B-Instruct-2507-Q8_0.gguf -p 'Wymień trzy stolice Europy.' -n 200 -st",
+      "proba": "llama-cli --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "llama-cpp"
+    },
+    {
+      "polecenie": "llama-mtmd-cli",
+      "sciezka": "/danaco/programy/bin/llama-mtmd-cli",
+      "dzial": "ai",
+      "do_czego": "llama.cpp multimodalny na CPU: pytania o obraz modelem wizyjnym GGUF z projektorem --mmproj (na dysku Qwen3-VL 8B, Qwen2.5-VL 7B, PaddleOCR-VL, Moondream 2); silnik polecenia ocr-vlm.",
+      "kiedy_uzywac": [
+        "opisz zdjęcie lokalnym modelem wizyjnym bez API",
+        "odczytaj tekst albo tabelę z obrazu modelem VLM",
+        "pytanie o zawartość grafiki po polsku"
+      ],
+      "wywolanie": "llama-mtmd-cli -m /danaco/programy/modele/dokumenty/ocr-dokladny-gguf/Qwen3VL-8B-Instruct-Q4_K_M.gguf --mmproj /danaco/programy/modele/dokumenty/ocr-dokladny-gguf/mmproj-Qwen3VL-8B-Instruct-F16.gguf --image zdjecie.jpg -p 'Opisz zdjęcie po polsku.'",
+      "proba": "llama-mtmd-cli --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "llama-server",
+      "sciezka": "/danaco/programy/bin/llama-server",
+      "dzial": "ai",
+      "do_czego": "Serwer HTTP llama.cpp z API zgodnym z OpenAI (/v1/chat/completions, /v1/embeddings) i czatem w przeglądarce dla modelu GGUF na CPU; domyślnie 127.0.0.1:8080.",
+      "kiedy_uzywac": [
+        "lokalny endpoint zgodny z OpenAI dla aplikacji albo agenta",
+        "serwer embeddingów z modelu GGUF",
+        "czat w przeglądarce z Bielikiem bez API"
+      ],
+      "wywolanie": "llama-server -m /danaco/programy/modele/tekst/bielik-11b-v3-instruct-gguf/Bielik-11B-v3.0-Instruct.Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 4096",
+      "proba": "llama-server --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "llama-tts",
+      "sciezka": "/danaco/programy/bin/llama-tts",
+      "dzial": "ai",
+      "do_czego": "Synteza mowy w llama.cpp (OuteTTS + WavTokenizer w GGUF) na CPU. Modeli OuteTTS nie ma na dysku - trzeba je pobrać; lektor po polsku: piper, kokoro, python-lektor-*.",
+      "kiedy_uzywac": [
+        "synteza mowy modelem OuteTTS przez llama.cpp (po pobraniu modelu)",
+        "eksperyment z TTS w GGUF bez Pythona"
+      ],
+      "wywolanie": "llama-tts -m OuteTTS-0.2-500M-Q8_0.gguf -mv WavTokenizer-Large-75-F16.gguf -p 'Hello world' -o wynik.wav",
+      "proba": "llama-tts --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "magnific",
+      "sciezka": "/danaco/programy/bin/magnific",
+      "dzial": "ai",
+      "do_czego": "Klient Magnific (Freepik API): kreatywne powiekszanie 2-16x z dopisaniem szczegolow albo wierny tryb Precision; wymaga klucza.",
+      "kiedy_uzywac": [
+        "wydruk wielkoformatowy z malego pliku",
+        "billboard lub baner z dodaniem faktury"
+      ],
+      "wywolanie": "magnific zdjecie.jpg --skala 4x -o duze.png",
+      "proba": "magnific --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-zewnetrznych-api-obrazu",
+      "kiedy_NIE_uzywac": "Zwykle powiekszenie bez dopisywania tresci - realesrgan lokalnie."
+    },
+    {
+      "polecenie": "mcp",
+      "sciezka": "/danaco/programy/bezpieczenstwo/semgrep/srodowisko/bin/mcp",
+      "dzial": "ai",
+      "do_czego": "CLI pakietu Python MCP (środowisko semgrep): mcp dev, run i install serwerów FastMCP; wymagany typer jest zainstalowany.",
+      "kiedy_uzywac": [
+        "serwer FastMCP z pliku w trybie deweloperskim (mcp dev)",
+        "wpis serwera MCP do konfiguracji Claude Desktop (mcp install)"
+      ],
+      "wywolanie": "mcp dev serwer.py",
+      "proba": "mcp version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "skill": "uslugi-python-w-piaskownicy"
+    },
+    {
+      "polecenie": "moondream",
+      "sciezka": "/danaco/programy/bin/moondream",
+      "dzial": "ai",
+      "do_czego": "Maly model wizyjno-jezykowy Moondream 2 na CPU: odpowiedz po angielsku o obraz - opis, kolory, czytelnosc, uklad.",
+      "kiedy_uzywac": [
+        "szybka samokontrola kompozycji projektu",
+        "czy logo jest czytelne na tle",
+        "szkic opisu alternatywnego zdjecia"
+      ],
+      "wywolanie": "moondream projekt.png 'Is the logo readable on the background?'",
+      "proba": "moondream --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "modele-obrazu-specjalistyczne",
+      "kiedy_NIE_uzywac": "Odczyt tekstu z obrazu - tesseract, easyocr; dokladna ocena - Qwen2.5-VL.",
+      "wersja": "2025-04-14",
+      "zaleznosci": [
+        "llama-mtmd-cli"
+      ]
+    },
+    {
+      "polecenie": "onnxruntime_test",
+      "sciezka": "/danaco/programy/kod/python/srodowiska/wiedza/bin/onnxruntime_test",
+      "dzial": "ai",
+      "do_czego": "Testuje model ONNX w ONNX Runtime (środowisko wiedza): wczytuje plik .onnx, wykonuje N przebiegów na losowych danych i podaje czas; --profile zapisuje ślad dla Chrome.",
+      "kiedy_uzywac": [
+        "czy plik .onnx się wczytuje i liczy",
+        "pomiar czasu inferencji modelu ONNX na CPU"
+      ],
+      "wywolanie": "onnxruntime_test model.onnx 20",
+      "proba": "onnxruntime_test --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "torch-onnx-uruchamianie"
+    },
+    {
+      "polecenie": "openai-obraz",
+      "sciezka": "/danaco/programy/bin/openai-obraz",
+      "dzial": "ai",
+      "do_czego": "Klient OpenAI Images (gpt-image-1): generowanie i edycja obrazu wg polecenia, przezroczyste tlo, tekst w obrazie; wymaga klucza.",
+      "kiedy_uzywac": [
+        "grafika reklamowa z napisem wg briefu",
+        "produkt na nowym tle z zachowaniem ksztaltu",
+        "element z przezroczystym tlem"
+      ],
+      "wywolanie": "openai-obraz edytuj produkt.png -p 'na marmurowym blacie' -o scena",
+      "proba": "openai-obraz --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-zewnetrznych-api-obrazu",
+      "kiedy_NIE_uzywac": "Bez klucza albo gdy wystarczy lokalnie - sd-cpp, comfyui."
+    },
+    {
+      "polecenie": "osadzenia-pl",
+      "sciezka": "/danaco/programy/bin/osadzenia-pl",
+      "dzial": "ai",
+      "do_czego": "Polskie osadzenia tekstu (MMLW RoBERTa large, CPU): grupowanie fraz kluczowych, ranking tekstow wzgledem zapytania, wektory.",
+      "kiedy_uzywac": [
+        "grupowanie slow kluczowych",
+        "dopasowanie fraz do podstron",
+        "wektory do qdrant"
+      ],
+      "wywolanie": "osadzenia-pl grupuj frazy.txt; osadzenia-pl szukaj 'zapytanie' teksty.txt",
+      "proba": "osadzenia-pl --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "seo-tresc",
+      "zaleznosci": [
+        "kod/python/srodowiska/wiedza",
+        "modele/tekst/mmlw-retrieval-roberta-large"
+      ]
+    },
+    {
+      "polecenie": "photoroom",
+      "sciezka": "/danaco/programy/bin/photoroom",
+      "dzial": "ai",
+      "do_czego": "Photoroom API: usuniecie tla, tlo z opisu (AI), cien AI, wyrownanie i rozmiar - packshoty produktow. Klucz PHOTOROOM_API_KEY.",
+      "kiedy_uzywac": [
+        "seria packshotow do sklepu",
+        "tlo z opisu z realistycznym cieniem"
+      ],
+      "wywolanie": "photoroom edytuj produkt.jpg -p \"marmurowy blat\" --cien ai.soft --rozmiar 2000x2000 -o packshot.png",
+      "proba": "photoroom --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-api-obrazu-generatywnego",
+      "kiedy_NIE_uzywac": "samo wyciecie tla - transparent-background lub rembg lokalnie",
+      "wersja": "klient API"
+    },
+    {
+      "polecenie": "pllum",
+      "sciezka": "/danaco/programy/bin/pllum",
+      "dzial": "ai",
+      "do_czego": "Polski model PLLuM 12B chat (GGUF, CPU): tekst w rejestrze formalnym, warianty i przeredagowanie - drugi glos obok Bielika.",
+      "kiedy_uzywac": [
+        "formalny akapit oferty lub pisma",
+        "drugi wariant tekstu do porownania z Bielikiem",
+        "przeredagowanie na styl urzedowy"
+      ],
+      "wywolanie": "pllum 'Napisz formalny akapit oferty dla spolki z o.o.'",
+      "proba": "pllum --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-jezykowe-pl",
+      "kiedy_NIE_uzywac": "Szybkie odpowiedzi przy pelnym obciazeniu CPU - ponizej 1 tok/s.",
+      "wersja": "2512 i1-Q4_K_M",
+      "zaleznosci": [
+        "llama-cli"
+      ]
+    },
+    {
+      "polecenie": "python-obrazy",
+      "sciezka": "/danaco/programy/bin/python-obrazy",
+      "dzial": "ai",
+      "do_czego": "Python 3.13 z torch 2.14 (CPU), diffusers 0.40, transformers 5.17 i accelerate: własne potoki modeli generatywnych obrazu bez sieci (HF_HUB_OFFLINE=1) z modeli na dysku, np. VAE FLUX.2 w /danaco/programy/modele/obraz/flux2-small-decoder.",
+      "kiedy_uzywac": [
+        "skrypt z potokiem diffusers na CPU",
+        "wczytanie lokalnego modelu diffusers albo transformers",
+        "eksperyment z VAE FLUX.2 w Pythonie"
+      ],
+      "wywolanie": "python-obrazy -c \"from diffusers import AutoencoderKLFlux2; v=AutoencoderKLFlux2.from_pretrained('/danaco/programy/modele/obraz/flux2-small-decoder'); print(v.config.latent_channels)\"",
+      "proba": "python-obrazy -c 'import torch, diffusers, transformers, accelerate' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-obrazy",
+      "kiedy_NIE_uzywac": "Generowanie obrazu gotowym poleceniem - sd-cpp-serwer (GGUF) albo comfyui-mcp."
+    },
+    {
+      "polecenie": "python-wiedza",
+      "sciezka": "/danaco/programy/bin/python-wiedza",
+      "dzial": "ai",
+      "do_czego": "Python 3.13.15 środowiska wiedza: embeddingi (sentence-transformers, fastembed ONNX), qdrant-client (baza wektorowa, też :memory:), transformers i torch na CPU, scikit-learn, sympy, psycopg; polski model mmlw-retrieval-roberta-large na dysku — RAG i klasyfikacja.",
+      "kiedy_uzywac": [
+        "embeddingi tekstu po polsku do wyszukiwania semantycznego",
+        "prototyp RAG z bazą Qdrant w pamięci",
+        "klasyfikacja tekstu scikit-learn albo transformers na CPU",
+        "obliczenia symboliczne sympy"
+      ],
+      "wywolanie": "python-wiedza -c \"from sentence_transformers import SentenceTransformer as S; m=S('/danaco/programy/modele/tekst/mmlw-retrieval-roberta-large'); print(m.encode(['zapytanie: faktura VAT']).shape)\"",
+      "proba": "python-wiedza -c \"import importlib.util as u, fastembed, qdrant_client, psycopg; assert all(u.find_spec(m) for m in ('sentence_transformers', 'torch', 'transformers', 'sklearn', 'sympy'))\" >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-wiedza"
+    },
+    {
+      "polecenie": "recraft",
+      "sciezka": "/danaco/programy/bin/recraft",
+      "dzial": "ai",
+      "do_czego": "Klient Recraft API (V3/V4): wektor SVG z opisu z kolorami marki, wektoryzacja, usuwanie tla, powiekszanie. Platne, klucz.",
+      "kiedy_uzywac": [
+        "ilustracja lub ikona wektorowa",
+        "szkice znaku",
+        "wektoryzacja trudnego logo"
+      ],
+      "wywolanie": "recraft generuj 'opis' --styl vector_illustration -o znak",
+      "proba": "recraft --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wektoryzacja",
+      "kiedy_NIE_uzywac": "bez klucza RECRAFT_API_KEY"
+    },
+    {
+      "polecenie": "replicate",
+      "sciezka": "/danaco/programy/bin/replicate",
+      "dzial": "ai",
+      "do_czego": "Klient Replicate: dowolny otwarty model (obraz, wideo, dzwiek) na GPU w chmurze, pliki lokalne jako wejscie, wyniki do katalogu; wymaga klucza.",
+      "kiedy_uzywac": [
+        "ciezki model za wolny na CPU serwera",
+        "SUPIR, IC-Light, InstantID, modele wideo",
+        "test modelu przed wdrozeniem lokalnym"
+      ],
+      "wywolanie": "replicate owner/model -i prompt='...' -i image=@zdjecie.jpg -o wyniki/",
+      "proba": "replicate --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-zewnetrznych-api-obrazu",
+      "kiedy_NIE_uzywac": "Modele dostepne lokalnie w rozsadnym czasie - sd-cpp, comfyui."
+    },
+    {
+      "polecenie": "sd-cpp",
+      "sciezka": "/danaco/programy/bin/sd-cpp",
+      "dzial": "ai",
+      "do_czego": "stable-diffusion.cpp: obraz (Z-Image, Qwen-Image, FLUX) i wideo (Wan 2.2) z GGUF na CPU; sd-cpp-serwer - to samo jako usluga HTTP.",
+      "kiedy_uzywac": [
+        "obraz z opisu",
+        "krotkie ujecie wideo z opisu lub obrazu"
+      ],
+      "wywolanie": "sd-cpp --diffusion-model z.gguf --vae ae.safetensors --llm qwen3.gguf -p opis --cfg-scale 1 --steps 8",
+      "proba": "sd-cpp --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "sd-cpp"
+    },
+    {
+      "polecenie": "sd-cpp-serwer",
+      "sciezka": "/danaco/programy/bin/sd-cpp-serwer",
+      "dzial": "ai",
+      "do_czego": "stable-diffusion.cpp jako serwer HTTP (domyślnie 127.0.0.1:1234): generowanie obrazów z modeli GGUF (Z-Image, Qwen-Image, FLUX, Chroma) na CPU przez API bez ponownego ładowania modelu.",
+      "kiedy_uzywac": [
+        "wiele obrazów z jednego modelu bez ładowania go za każdym razem",
+        "lokalne API generowania obrazów dla aplikacji"
+      ],
+      "wywolanie": "sd-cpp-serwer --diffusion-model /danaco/programy/modele/obraz/z-image-turbo/z_image_turbo-Q8_0.gguf --vae ae.safetensors --llm /danaco/programy/modele/obraz/enkodery/Qwen3-4B-Q8_0.gguf --listen-port 1234",
+      "proba": "sd-cpp-serwer --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "tiny-agents",
+      "sciezka": "/danaco/programy/kod/python/srodowiska/wiedza/bin/tiny-agents",
+      "dzial": "ai",
+      "do_czego": "Lekki agent Hugging Face w terminalu: model przez Inference Providers albo endpoint zgodny z OpenAI (np. llama-server) plus narzędzia z serwerów MCP; konfiguracja w agent.json.",
+      "kiedy_uzywac": [
+        "prosty agent z narzędziami MCP na lokalnym llama-server",
+        "prototyp agenta bez pisania kodu"
+      ],
+      "wywolanie": "tiny-agents run ./agent.json",
+      "proba": "tiny-agents --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "uslugi-python-w-piaskownicy"
+    },
+    {
+      "polecenie": "torchfrtrace",
+      "sciezka": "/danaco/programy/kod/python/srodowiska/wiedza/bin/torchfrtrace",
+      "dzial": "ai",
+      "do_czego": "Analizator zrzutów PyTorch Flight Recorder: czyta ślady operacji zbiorczych (NCCL) z każdego procesu i wskazuje niezgodne albo zawieszone wywołania w treningu rozproszonym.",
+      "kiedy_uzywac": [
+        "diagnoza zawieszonego treningu rozproszonego PyTorch",
+        "analiza śladów flight recorder z wielu procesów"
+      ],
+      "wywolanie": "torchfrtrace ./slady -p nccl_trace_rank_",
+      "proba": "torchfrtrace --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "torch-onnx-uruchamianie"
+    },
+    {
+      "polecenie": "torchrun",
+      "sciezka": "/danaco/programy/kod/python/srodowiska/wiedza/bin/torchrun",
+      "dzial": "ai",
+      "do_czego": "Uruchamia skrypt PyTorch w wielu procesach (torch.distributed elastic): --nproc-per-node, --nnodes, rendezvous; torch 2.14 CPU ze środowiska wiedza.",
+      "kiedy_uzywac": [
+        "trening rozproszony PyTorch w kilku procesach CPU",
+        "test skryptu DDP przed uruchomieniem na klastrze"
+      ],
+      "wywolanie": "torchrun --standalone --nproc-per-node 4 trening.py",
+      "proba": "torchrun --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "torch-onnx-uruchamianie"
+    },
+    {
+      "polecenie": "transformers",
+      "sciezka": "/danaco/programy/kod/python/srodowiska/wiedza/bin/transformers",
+      "dzial": "ai",
+      "do_czego": "CLI biblioteki Transformers 5.17 (środowisko wiedza, torch CPU): chat z modelem w terminalu, serve - serwer zgodny z API OpenAI, download, env.",
+      "kiedy_uzywac": [
+        "rozmowa z modelem Hugging Face w terminalu",
+        "serwer API zgodny z OpenAI z modelu transformers",
+        "wersje transformers i torch do zgłoszenia błędu"
+      ],
+      "wywolanie": "HF_HUB_OFFLINE=0 transformers chat Qwen/Qwen3-0.6B",
+      "proba": "transformers env >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-wiedza"
+    },
+    {
+      "polecenie": "vectorizer-ai",
+      "sciezka": "/danaco/programy/bin/vectorizer-ai",
+      "dzial": "ai",
+      "do_czego": "Klient Vectorizer.AI: dokladna wektoryzacja logo z rastra do SVG/PDF/EPS/DXF (tryb test darmowy ze znakiem wodnym). Platne.",
+      "kiedy_uzywac": [
+        "logo klienta tylko w PNG/JPG",
+        "wektor do druku"
+      ],
+      "wywolanie": "vectorizer-ai logo.png -t production -o logo.svg",
+      "proba": "vectorizer-ai --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wektoryzacja",
+      "kiedy_NIE_uzywac": "proste ksztalty - vtracer/potrace; bez VECTORIZER_AI_ID/SECRET"
+    },
+    {
+      "polecenie": "wideo-api",
+      "sciezka": "/danaco/programy/bin/wideo-api",
+      "dzial": "ai",
+      "do_czego": "Ujecia wideo z API: Google Veo 3 (z opisu lub obrazu) i Runway Gen-4 (image-to-video); Kling przez fal. Klucze GEMINI_API_KEY, RUNWAYML_API_SECRET.",
+      "kiedy_uzywac": [
+        "ujecie do reklamy lub intro z obrazu startowego",
+        "gdy lokalne modele wideo na CPU sa za wolne"
+      ],
+      "wywolanie": "wideo-api veo \"produkt obraca sie na ciemnym tle\" --obraz start.jpg -o ujecie.mp4",
+      "proba": "wideo-api --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "klienci-api-wideo-i-dzwieku",
+      "wersja": "klient API"
+    }
+  ]
+}
