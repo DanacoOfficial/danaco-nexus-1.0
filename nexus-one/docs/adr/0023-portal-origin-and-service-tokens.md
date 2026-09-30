@@ -48,3 +48,15 @@ Wariant B.
 - Dobre: portal usługi potrzebuje tylko klienta sesji Account (odtworzenie sesji + wymiana tokenu).
 - Złe: portale dzielą origin, więc XSS w jednym dotyczy wszystkich — łagodzone ścisłym CSP z nonce
   (F10) i wspólnymi komponentami bez `dangerouslySetInnerHTML`.
+
+## Uzupełnienie 2026-09-30: logowanie przeglądarki na originie portalu
+
+Ciasteczko sesji portalu (`__Host-nx_rt`) istnieje tylko na originie portalu, więc żądanie
+autoryzacji przeglądarki (`/oauth2/authorize`) musi trafiać tam, a nie na origin Account — inaczej
+zalogowany użytkownik nie byłby rozpoznany, a po logowaniu portal nie miałby dokąd wrócić (SPA nie
+obsługuje ścieżek API). Decyzja:
+- brama portali (`my.<domena>`, compose `portal`) przekazuje `= /oauth2/authorize` do Account API;
+- przeglądarka buduje adres autoryzacji na originie portalu, kod odbiera i wymienia na originie
+  Account (`redirect_uri` = `PUBLIC_ORIGIN/browser-signin/complete`, przechwytywany przez kartę);
+- portal po zalogowaniu ładuje `next` zaczynające się od `/oauth2/` pełną nawigacją.
+Korekta: CSP portali jest stała, bez nonce (portale są statyczne) — `technical-architecture.md` 4.3a.
