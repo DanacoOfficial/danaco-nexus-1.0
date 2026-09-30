@@ -3,7 +3,7 @@ import type { Email, Identity, Mailbox } from '@nexus-mail/jmap-client';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { messages } from '../i18n/messages';
-import { ComposePanel, seedFields } from './compose-panel';
+import { ComposePanel, seedFields, withSignature } from './compose-panel';
 import { bodyText, currentTheme, ReaderPane } from './reader-pane';
 import { Sidebar } from './sidebar';
 import { applyTheme, ThemeSwitcher } from './theme-switcher';
@@ -230,6 +230,44 @@ describe('reader', () => {
     expect(bodyText({ ...email, textBody: [{ partId: null } as never, { partId: '9' } as never] })).toBe(
       'podgląd',
     );
+  });
+});
+
+describe('signature', () => {
+  it('goes under the new text and above the quote, only when set', () => {
+    expect(withSignature('\n\n> cytat', 'Jan Kowalski\nDanaco')).toBe(
+      '\n\n-- \nJan Kowalski\nDanaco\n\n> cytat',
+    );
+    expect(withSignature('', '  ')).toBe('');
+  });
+
+  it('is added when the composer opens with the first identity', async () => {
+    const identity = {
+      id: 'i1',
+      name: 'Jan',
+      email: 'jan@example.com',
+      replyTo: null,
+      bcc: null,
+      textSignature: 'Jan',
+      htmlSignature: '',
+      mayDelete: false,
+    };
+    render(
+      <ComposePanel
+        t={t}
+        seed={{}}
+        composer={{} as never}
+        identities={() => Promise.resolve([identity])}
+        onClose={vi.fn()}
+        onSent={vi.fn()}
+        onUndone={vi.fn()}
+      />,
+    );
+    await waitFor(() => {
+      expect((screen.getByRole('textbox', { name: t.compose }) as HTMLTextAreaElement).value).toBe(
+        '\n\n-- \nJan',
+      );
+    });
   });
 });
 
