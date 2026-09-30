@@ -27,7 +27,7 @@ test('a rule saved in the webmail files matching mail on the server', async ({ p
 
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('combobox')).toContainText(user.email);
+  await expect(dialog.getByRole('combobox').first()).toContainText(user.email);
   await dialog.getByLabel('Do', { exact: true }).fill(user.email);
   await dialog.getByLabel('Temat').fill(`Twoja ${marker}`);
   await dialog.getByRole('button', { name: 'Wyślij', exact: true }).click();

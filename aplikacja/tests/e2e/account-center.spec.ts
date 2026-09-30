@@ -35,7 +35,7 @@ test('registration → mailbox in Account Center → send and receive in the web
   const subject = `Pierwsza wiadomość ${Date.now()}`;
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('combobox')).toContainText(address);
+  await expect(dialog.getByRole('combobox').first()).toContainText(address);
   await dialog.getByLabel('Do', { exact: true }).fill(address);
   await dialog.getByLabel('Temat').fill(subject);
   await dialog.getByLabel('Nowa wiadomość').fill('Witaj w Nexus Mail.');

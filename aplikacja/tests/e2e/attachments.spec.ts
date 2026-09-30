@@ -13,7 +13,7 @@ test('sends a message with an attachment and shows it in the reader', async ({ p
   const subject = `Umowa ${Date.now()}`;
   await page.getByRole('button', { name: 'Nowa wiadomość' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('combobox')).toContainText(user.email);
+  await expect(dialog.getByRole('combobox').first()).toContainText(user.email);
   await dialog.getByLabel('Do', { exact: true }).fill(user.email);
   await dialog.getByLabel('Temat').fill(subject);
   await dialog.getByLabel('Dołącz plik').setInputFiles({
