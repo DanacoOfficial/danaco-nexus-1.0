@@ -288,7 +288,7 @@ export function PlikiPage() {
         {przestrzen && <PasekPrzestrzeni przestrzen={przestrzen} />}
       </nav>
 
-      <main className="flex min-w-0 flex-1 flex-col">
+      <section className="flex min-w-0 flex-1 flex-col">
         <header className="border-b border-line px-5 py-4">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="font-heading text-lg font-semibold">{nazwaWidoku}</h2>
@@ -447,7 +447,7 @@ export function PlikiPage() {
             </Stagger>
           )}
         </div>
-      </main>
+      </section>
       {oknoPotwierdzenia}
       {powiadomienie}
     </div>
