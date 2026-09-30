@@ -164,115 +164,117 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
     );
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-app">
-      {/* Tytuł strony na telefonie: widoczny nagłówek modułu jest ukryty poniżej `md`,
-          a pasek powłoki niesie tylko etykietę. */}
-      <h1 className="sr-only md:hidden">Kalendarz</h1>
-      <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5 md:px-5">
-        <h1 className="mr-2 hidden text-lg font-semibold md:block">Kalendarz</h1>
-        <div className="flex items-center">
-          <button type="button" className="icon-btn" aria-label="Poprzedni okres" onClick={() => move(-1)}>
-            <ChevronLeftIcon />
-          </button>
-          <Button variant="ghost" onClick={() => setAnchor(startOfDay(new Date()))}>
-            Dziś
-          </Button>
-          <button type="button" className="icon-btn" aria-label="Następny okres" onClick={() => move(1)}>
-            <ChevronRightIcon />
-          </button>
-        </div>
-        <h2 className="order-first w-full truncate text-base font-semibold md:order-none md:w-auto md:min-w-0 md:flex-1">
-          {rangeLabel(view, anchor)}
-        </h2>
-        <div className="flex rounded-xl border border-line p-0.5" role="tablist" aria-label="Widok">
-          {VIEWS.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={view === id}
-              className={`rounded-lg px-2.5 py-1 text-sm ${view === id ? "bg-hover font-medium" : "text-muted hover:text-fg"}`}
-              onClick={() => setView(id)}
-            >
-              {label}
+    <>
+      <div className="@container flex h-full min-h-0 flex-col bg-app">
+        {/* Tytuł strony na telefonie: widoczny nagłówek modułu jest ukryty poniżej `md`,
+            a pasek powłoki niesie tylko etykietę. */}
+        <h1 className="sr-only @3xl:hidden">Kalendarz</h1>
+        <header className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5 @3xl:px-5">
+          <h1 className="mr-2 hidden text-lg font-semibold @3xl:block">Kalendarz</h1>
+          <div className="flex items-center">
+            <button type="button" className="icon-btn" aria-label="Poprzedni okres" onClick={() => move(-1)}>
+              <ChevronLeftIcon />
             </button>
-          ))}
-        </div>
-        <button type="button" className="icon-btn" aria-label="Synchronizacja z telefonem" onClick={() => setSyncOpen(true)}>
-          <SyncIcon />
-        </button>
-        <Button variant="secondary" onClick={() => setPlanOpen(true)}>
-          <SparkIcon size={17} /> <span className="hidden sm:inline">Zaplanuj z Nexusem</span>
-        </Button>
-        <Button variant="primary" onClick={() => newEvent()}>
-          <PlusIcon size={18} /> <span className="hidden sm:inline">Dodaj</span>
-        </Button>
-      </header>
+            <Button variant="ghost" onClick={() => setAnchor(startOfDay(new Date()))}>
+              Dziś
+            </Button>
+            <button type="button" className="icon-btn" aria-label="Następny okres" onClick={() => move(1)}>
+              <ChevronRightIcon />
+            </button>
+          </div>
+          <h2 className="order-first w-full truncate text-base font-semibold @3xl:order-none @3xl:w-auto @3xl:min-w-0 @3xl:flex-1">
+            {rangeLabel(view, anchor)}
+          </h2>
+          <div className="flex rounded-xl border border-line p-0.5" role="tablist" aria-label="Widok">
+            {VIEWS.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={view === id}
+                className={`rounded-lg px-2.5 py-1 text-sm ${view === id ? "bg-hover font-medium" : "text-muted hover:text-fg"}`}
+                onClick={() => setView(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="icon-btn" aria-label="Synchronizacja z telefonem" onClick={() => setSyncOpen(true)}>
+            <SyncIcon />
+          </button>
+          <Button variant="secondary" onClick={() => setPlanOpen(true)}>
+            <SparkIcon size={17} /> <span className="hidden @xl:inline">Zaplanuj z Nexusem</span>
+          </Button>
+          <Button variant="primary" onClick={() => newEvent()}>
+            <PlusIcon size={18} /> <span className="hidden @xl:inline">Dodaj</span>
+          </Button>
+        </header>
 
-      {(calendars?.length ?? 0) > 1 && (
-        <div className="flex flex-wrap gap-2 border-b border-line px-3 py-2 md:px-5">
-          {calendars?.map((calendar) => (
-            <div key={calendar.id} className="flex items-center gap-1.5 text-xs text-muted">
-              {/* Kolor kalendarza jest podpowiedzią, nie nośnikiem stanu: stan niesie pole wyboru. */}
-              <span
-                aria-hidden="true"
-                className="size-3 shrink-0 rounded-sm"
-                style={{ background: calendar.color, opacity: hidden.has(calendar.id) ? 0.35 : 1 }}
-              />
-              <Checkbox
-                checked={!hidden.has(calendar.id)}
-                label={calendar.name}
-                onChange={() =>
-                  setHidden((current) => {
-                    const next = new Set(current);
-                    if (next.has(calendar.id)) next.delete(calendar.id);
-                    else next.add(calendar.id);
-                    return next;
-                  })
-                }
-              />
-            </div>
-          ))}
-        </div>
-      )}
+        {(calendars?.length ?? 0) > 1 && (
+          <div className="flex flex-wrap gap-2 border-b border-line px-3 py-2 @3xl:px-5">
+            {calendars?.map((calendar) => (
+              <div key={calendar.id} className="flex items-center gap-1.5 text-xs text-muted">
+                {/* Kolor kalendarza jest podpowiedzią, nie nośnikiem stanu: stan niesie pole wyboru. */}
+                <span
+                  aria-hidden="true"
+                  className="size-3 shrink-0 rounded-sm"
+                  style={{ background: calendar.color, opacity: hidden.has(calendar.id) ? 0.35 : 1 }}
+                />
+                <Checkbox
+                  checked={!hidden.has(calendar.id)}
+                  label={calendar.name}
+                  onChange={() =>
+                    setHidden((current) => {
+                      const next = new Set(current);
+                      if (next.has(calendar.id)) next.delete(calendar.id);
+                      else next.add(calendar.id);
+                      return next;
+                    })
+                  }
+                />
+              </div>
+            ))}
+          </div>
+        )}
 
-      {(pending.length > 0 || error) && (
-        <div className="space-y-2 px-3 pt-3 md:px-5">
-          <ErrorBanner message={error} onClose={() => setError("")} />
-          {pending.map((item) => (
-            <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft/40 px-3 py-2 text-sm">
-              <SparkIcon size={17} className="text-accent" />
-              <span className="min-w-0 flex-1">
-                Nexus prosi o usunięcie: <strong>{item.payload.summary || "(bez tytułu)"}</strong>{" "}
-                <span className="text-muted">({parseWhen(item.payload.start).toLocaleDateString("pl-PL")})</span>
-              </span>
-              <Button variant="ghost" onClick={() => decide(item, false)}>
-                Zostaw
-              </Button>
-              <Button variant="destructive" onClick={() => decide(item, true)}>
-                Usuń
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
+        {(pending.length > 0 || error) && (
+          <div className="space-y-2 px-3 pt-3 @3xl:px-5">
+            <ErrorBanner message={error} onClose={() => setError("")} />
+            {pending.map((item) => (
+              <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft/40 px-3 py-2 text-sm">
+                <SparkIcon size={17} className="text-accent" />
+                <span className="min-w-0 flex-1">
+                  Nexus prosi o usunięcie: <strong>{item.payload.summary || "(bez tytułu)"}</strong>{" "}
+                  <span className="text-muted">({parseWhen(item.payload.start).toLocaleDateString("pl-PL")})</span>
+                </span>
+                <Button variant="ghost" onClick={() => decide(item, false)}>
+                  Zostaw
+                </Button>
+                <Button variant="destructive" onClick={() => decide(item, true)}>
+                  Usuń
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
 
-      {/* Siatka i boczna kolumna obok siebie: kalendarz mówi, co jest w tym tygodniu,
-          kolumna — co przed Tobą i czym ma się zająć Nexus. Na węższym oknie kolumna
-          znika, bo siatka tygodnia potrzebuje całej szerokości. */}
-      <div className="flex min-h-0 flex-1">
-        <div className="relative min-h-0 flex-1">
-          {events === null || calendars === null ? (
-            <Loading />
-          ) : view === "miesiac" ? (
-            <MonthView anchor={anchor} events={visible} onEvent={openEvent} onDay={(day) => newEvent({ day })} />
-          ) : view === "tydzien" ? (
-            <WeekView anchor={anchor} events={visible} onEvent={openEvent} onSlot={(day, hour) => newEvent({ day, hour })} />
-          ) : (
-            <ListView from={from} events={visible} onEvent={openEvent} />
-          )}
+        {/* Siatka i boczna kolumna obok siebie: kalendarz mówi, co jest w tym tygodniu,
+            kolumna — co przed Tobą i czym ma się zająć Nexus. Na węższym oknie kolumna
+            znika, bo siatka tygodnia potrzebuje całej szerokości. */}
+        <div className="flex min-h-0 flex-1">
+          <div className="relative min-h-0 min-w-0 flex-1">
+            {events === null || calendars === null ? (
+              <Loading />
+            ) : view === "miesiac" ? (
+              <MonthView anchor={anchor} events={visible} onEvent={openEvent} onDay={(day) => newEvent({ day })} />
+            ) : view === "tydzien" ? (
+              <WeekView anchor={anchor} events={visible} onEvent={openEvent} onSlot={(day, hour) => newEvent({ day, hour })} />
+            ) : (
+              <ListView from={from} events={visible} onEvent={openEvent} />
+            )}
+          </div>
+          <PanelBoczny events={visible} onEvent={openEvent} onOtworzRozmowe={openConversation} />
         </div>
-        <PanelBoczny events={visible} onEvent={openEvent} onOtworzRozmowe={openConversation} />
       </div>
 
       {dialog && (
@@ -297,7 +299,7 @@ export function KalendarzPage({ openConversation, openChat }: ModulePageProps) {
       {syncOpen && <SyncDialog onClose={() => setSyncOpen(false)} />}
       {confirmDialog}
       {toastNode}
-    </div>
+    </>
   );
 }
 
@@ -483,7 +485,7 @@ function ListView({ from, events, onEvent }: { from: Date; events: CalendarEvent
     );
   const today = new Date();
   return (
-    <div className="h-full overflow-y-auto px-3 py-3 md:px-5">
+    <div className="h-full overflow-y-auto px-3 py-3 @3xl:px-5">
       <div className="mx-auto max-w-3xl space-y-4">
         {days.map(({ day, items }) => (
           <section key={day.toISOString()}>

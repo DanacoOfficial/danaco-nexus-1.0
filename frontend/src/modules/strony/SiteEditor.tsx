@@ -157,228 +157,230 @@ export function SiteEditor({
   const textFile = (path: string) => /\.(html?|css|m?js|json|svg|txt|md|xml|csv|webmanifest)$/i.test(path);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <header className="safe-top flex flex-wrap items-center gap-2 border-b border-line/60 px-3 py-2 md:px-4">
-        <button type="button" className="icon-btn" onClick={onBack} aria-label="Wróć do listy stron">
-          <ArrowLeftIcon />
-        </button>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[15px] font-semibold">{site?.title ?? address}</h1>
-          <p className="truncate font-mono text-xs text-muted">
-            /s/{address}/ · {site?.published_at ? `opublikowana ${formatDate(site.published_at)}` : "szkic"}
-          </p>
-        </div>
-        <button
-          type="button"
-          className={`icon-btn ${panel === "files" ? "bg-hover text-fg" : ""}`}
-          onClick={() => setPanel(panel === "files" ? "none" : "files")}
-          aria-label="Pliki strony"
-          title="Pliki strony"
-        >
-          <CodeIcon />
-        </button>
-        <button
-          type="button"
-          className={`icon-btn ${panel === "versions" ? "bg-hover text-fg" : ""}`}
-          onClick={() => setPanel(panel === "versions" ? "none" : "versions")}
-          aria-label="Wersje"
-          title="Wersje"
-        >
-          <HistoryIcon />
-        </button>
-        {site?.published_at && (
-          <>
-            <a className="icon-btn" href={site.public_url} target="_blank" rel="noopener noreferrer" aria-label="Otwórz opublikowaną stronę" title="Otwórz opublikowaną stronę">
-              <ExternalIcon />
-            </a>
-            <Button variant="secondary" onClick={unpublish} disabled={busy}>
-              Wycofaj
-            </Button>
-          </>
-        )}
-        <Button
-          variant="primary"
-          onClick={publish}
-          disabled={busy || !site || !maSzkic}
-          disabledReason={site && !maSzkic ? POWOD_BRAKU_SZKICU : undefined}
-        >
-          <GlobeIcon size={16} /> {site?.published_at ? "Aktualizuj publikację" : "Opublikuj"}
-        </Button>
-      </header>
-
-      {site?.publish_request && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-accent/30 bg-accent-soft/60 px-4 py-2 text-sm">
-          <span className="flex-1">
-            Asystent proponuje publikację strony{site.publish_request.note ? `: ${site.publish_request.note.replace(/\.$/, "")}.` : "."} Sprawdź podgląd i
-            zatwierdź.
-          </span>
-          <Button variant="secondary" onClick={() => act(() => sitesApi.rejectPublish(address))} disabled={busy}>
-            Odrzuć
-          </Button>
-          <Button variant="primary" onClick={publish} disabled={busy || !maSzkic}>
-            Opublikuj
-          </Button>
-        </div>
-      )}
-      {error && (
-        <div className="px-4 pt-2">
-          <ErrorBanner text={error} onClose={() => setError("")} />
-        </div>
-      )}
-
-      <div className="flex border-b border-line/60 lg:hidden">
-        {(["chat", "preview"] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            className={`flex-1 py-2 text-sm ${mobileTab === tab ? "border-b-2 border-accent font-medium" : "text-muted"}`}
-            onClick={() => setMobileTab(tab)}
-          >
-            {tab === "chat" ? "Rozmowa" : "Podgląd"}
+    <>
+      <div className="@container flex h-full min-h-0 flex-col">
+        <header className="safe-top flex flex-wrap items-center gap-2 border-b border-line/60 px-3 py-2 @3xl:px-4">
+          <button type="button" className="icon-btn" onClick={onBack} aria-label="Wróć do listy stron">
+            <ArrowLeftIcon />
           </button>
-        ))}
-      </div>
-
-      <div className="relative flex min-h-0 flex-1">
-        <section
-          className={`min-h-0 w-full flex-col border-line/60 lg:flex lg:w-[400px] lg:shrink-0 lg:border-r xl:w-[440px] ${
-            mobileTab === "chat" ? "flex" : "hidden"
-          }`}
-        >
-          <ChatPanel
-            conversation={conversation}
-            conversationId={conversationId}
-            placeholder="Opisz zmianę, np. „dodaj cennik”"
-            prepare={(text) => sitePrefix(address) + text}
-            display={stripSitePrefix}
-            accept="image/*,.svg,.pdf,.woff2,.ttf,.mp4,.webm"
-            empty={
-              <div className="space-y-2">
-                {/* „w podglądzie”, a nie „obok”: obok jest dopiero od szerokości `lg`. Niżej
-                    podgląd siedzi w zakładce (patrz `mobileTab`), więc „obok” kazało szukać
-                    czegoś, czego na telefonie nie widać. */}
-                <p>Opisz, co ma się znaleźć na stronie – asystent zbuduje ją i zobaczysz efekt na żywo w podglądzie.</p>
-                {conversationId && (
-                  <button type="button" className="text-accent hover:underline" onClick={() => openConversation(conversationId)}>
-                    Otwórz tę rozmowę na czacie
-                  </button>
-                )}
-              </div>
-            }
-          />
-        </section>
-
-        <section className={`min-h-0 flex-1 flex-col bg-side lg:flex ${mobileTab === "preview" ? "flex" : "hidden"}`}>
-          <div className="flex flex-wrap items-center gap-2 border-b border-line/60 px-3 py-2">
-            <Segmented
-              label="Szerokość podglądu"
-              value={device}
-              onChange={setDevice}
-              options={[
-                { value: "desktop", label: "Komputer", icon: <DesktopIcon size={15} /> },
-                { value: "tablet", label: "Tablet", icon: <TabletIcon size={15} /> },
-                { value: "phone", label: "Telefon", icon: <PhoneIcon size={15} /> },
-              ]}
-            />
-            {htmlPages.length > 1 && (
-              <Select
-                label="Podstrona"
-                hideLabel
-                size="sm"
-                className="w-44"
-                value={page || "index.html"}
-                onChange={(path) => setPage(path === "index.html" ? "" : path)}
-                options={htmlPages.map((path) => ({ value: path, label: path }))}
-              />
-            )}
-            <span className="flex-1" />
-            {conversation.running && <Spinner label="Asystent pracuje…" />}
-            <button type="button" className="icon-btn" onClick={() => setFrameKey((key) => key + 1)} aria-label="Odśwież podgląd">
-              <RefreshIcon size={18} />
-            </button>
-            {site && (
-              <a className="icon-btn" href={frameSrc} target="_blank" rel="noopener noreferrer" aria-label="Otwórz podgląd w nowej karcie">
-                <ExternalIcon size={18} />
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[15px] font-semibold">{site?.title ?? address}</h1>
+            <p className="truncate font-mono text-xs text-muted">
+              /s/{address}/ · {site?.published_at ? `opublikowana ${formatDate(site.published_at)}` : "szkic"}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={`icon-btn ${panel === "files" ? "bg-hover text-fg" : ""}`}
+            onClick={() => setPanel(panel === "files" ? "none" : "files")}
+            aria-label="Pliki strony"
+            title="Pliki strony"
+          >
+            <CodeIcon />
+          </button>
+          <button
+            type="button"
+            className={`icon-btn ${panel === "versions" ? "bg-hover text-fg" : ""}`}
+            onClick={() => setPanel(panel === "versions" ? "none" : "versions")}
+            aria-label="Wersje"
+            title="Wersje"
+          >
+            <HistoryIcon />
+          </button>
+          {site?.published_at && (
+            <>
+              <a className="icon-btn" href={site.public_url} target="_blank" rel="noopener noreferrer" aria-label="Otwórz opublikowaną stronę" title="Otwórz opublikowaną stronę">
+                <ExternalIcon />
               </a>
-            )}
-          </div>
-          <div className="min-h-0 flex-1 overflow-auto p-3">
-            {site ? (
-              <div
-                className="mx-auto h-full overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-[width]"
-                style={{ width: width ? `${width}px` : "100%", maxWidth: "100%" }}
-              >
-                <iframe
-                  key={frameKey}
-                  title={`Podgląd strony ${site.title}`}
-                  src={frameSrc}
-                  sandbox="allow-scripts allow-forms allow-popups allow-modals"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full border-0"
-                />
-              </div>
-            ) : (
-              <Spinner label="Wczytywanie podglądu…" />
-            )}
-          </div>
-        </section>
+              <Button variant="secondary" onClick={unpublish} disabled={busy}>
+                Wycofaj
+              </Button>
+            </>
+          )}
+          <Button
+            variant="primary"
+            onClick={publish}
+            disabled={busy || !site || !maSzkic}
+            disabledReason={site && !maSzkic ? POWOD_BRAKU_SZKICU : undefined}
+          >
+            <GlobeIcon size={16} /> {site?.published_at ? "Aktualizuj publikację" : "Opublikuj"}
+          </Button>
+        </header>
 
-        {panel !== "none" && site && (
-          <aside className="absolute inset-y-0 right-0 z-10 flex w-full max-w-sm animate-rise flex-col border-l border-line bg-app shadow-xl">
-            <div className="flex items-center gap-2 border-b border-line/60 px-4 py-3">
-              <h2 className="flex-1 font-medium">{panel === "versions" ? "Wersje" : "Pliki strony"}</h2>
-              {panel === "versions" && (
-                <Button variant="secondary" onClick={saveVersion} disabled={busy}>
-                  Zapisz wersję
-                </Button>
-              )}
-              <button type="button" className="icon-btn" onClick={() => setPanel("none")} aria-label="Zamknij panel">
-                <CloseIcon size={18} />
-              </button>
-            </div>
-            <ul className="min-h-0 flex-1 divide-y divide-line/60 overflow-y-auto">
-              {panel === "versions" &&
-                (site.versions.length ? (
-                  site.versions.map((version) => (
-                    <li key={version.id} className="flex items-center gap-2 px-4 py-2.5 text-sm">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">
-                          {version.note || "Wersja"}
-                          {version.id === site.published_version && <span className="ml-2 text-xs text-accent">opublikowana</span>}
-                        </p>
-                        <p className="text-xs text-muted">
-                          {version.id} · {formatDate(version.created_at)} · {version.files} pl.
-                        </p>
-                      </div>
-                      <Button variant="secondary" onClick={() => restore(version.id)} disabled={busy}>
-                        Przywróć
-                      </Button>
-                    </li>
-                  ))
-                ) : (
-                  <li className="px-4 py-6 text-center text-sm text-muted">Brak zapisanych wersji. Wersja powstaje przy każdej publikacji.</li>
-                ))}
-              {panel === "files" &&
-                site.files.map((file) => (
-                  <li key={file.path} className="flex items-center gap-2 px-4 py-2 text-sm">
-                    <span className="min-w-0 flex-1 truncate font-mono text-xs">{file.path}</span>
-                    <span className="text-xs text-muted tabular-nums">{formatSize(file.size)}</span>
-                    {textFile(file.path) && (
-                      <button type="button" className="icon-btn size-8" onClick={() => showSource(file.path)} aria-label={`Pokaż kod ${file.path}`}>
-                        <CodeIcon size={16} />
-                      </button>
-                    )}
-                  </li>
-                ))}
-            </ul>
-          </aside>
+        {site?.publish_request && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-accent/30 bg-accent-soft/60 px-4 py-2 text-sm">
+            <span className="flex-1">
+              Asystent proponuje publikację strony{site.publish_request.note ? `: ${site.publish_request.note.replace(/\.$/, "")}.` : "."} Sprawdź podgląd i
+              zatwierdź.
+            </span>
+            <Button variant="secondary" onClick={() => act(() => sitesApi.rejectPublish(address))} disabled={busy}>
+              Odrzuć
+            </Button>
+            <Button variant="primary" onClick={publish} disabled={busy || !maSzkic}>
+              Opublikuj
+            </Button>
+          </div>
         )}
+        {error && (
+          <div className="px-4 pt-2">
+            <ErrorBanner text={error} onClose={() => setError("")} />
+          </div>
+        )}
+
+        <div className="flex border-b border-line/60 @5xl:hidden">
+          {(["chat", "preview"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              className={`flex-1 py-2 text-sm ${mobileTab === tab ? "border-b-2 border-accent font-medium" : "text-muted"}`}
+              onClick={() => setMobileTab(tab)}
+            >
+              {tab === "chat" ? "Rozmowa" : "Podgląd"}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative flex min-h-0 flex-1">
+          <section
+            className={`min-h-0 w-full flex-col border-line/60 @5xl:flex @5xl:w-[400px] @5xl:shrink-0 @5xl:border-r @7xl:w-[440px] ${
+              mobileTab === "chat" ? "flex" : "hidden"
+            }`}
+          >
+            <ChatPanel
+              conversation={conversation}
+              conversationId={conversationId}
+              placeholder="Opisz zmianę, np. „dodaj cennik”"
+              prepare={(text) => sitePrefix(address) + text}
+              display={stripSitePrefix}
+              accept="image/*,.svg,.pdf,.woff2,.ttf,.mp4,.webm"
+              empty={
+                <div className="space-y-2">
+                  {/* „w podglądzie”, a nie „obok”: obok jest dopiero od szerokości `lg`. Niżej
+                      podgląd siedzi w zakładce (patrz `mobileTab`), więc „obok” kazało szukać
+                      czegoś, czego na telefonie nie widać. */}
+                  <p>Opisz, co ma się znaleźć na stronie – asystent zbuduje ją i zobaczysz efekt na żywo w podglądzie.</p>
+                  {conversationId && (
+                    <button type="button" className="text-accent hover:underline" onClick={() => openConversation(conversationId)}>
+                      Otwórz tę rozmowę na czacie
+                    </button>
+                  )}
+                </div>
+              }
+            />
+          </section>
+
+          <section className={`min-h-0 flex-1 flex-col bg-side @5xl:flex ${mobileTab === "preview" ? "flex" : "hidden"}`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-line/60 px-3 py-2">
+              <Segmented
+                label="Szerokość podglądu"
+                value={device}
+                onChange={setDevice}
+                options={[
+                  { value: "desktop", label: "Komputer", icon: <DesktopIcon size={15} /> },
+                  { value: "tablet", label: "Tablet", icon: <TabletIcon size={15} /> },
+                  { value: "phone", label: "Telefon", icon: <PhoneIcon size={15} /> },
+                ]}
+              />
+              {htmlPages.length > 1 && (
+                <Select
+                  label="Podstrona"
+                  hideLabel
+                  size="sm"
+                  className="w-44"
+                  value={page || "index.html"}
+                  onChange={(path) => setPage(path === "index.html" ? "" : path)}
+                  options={htmlPages.map((path) => ({ value: path, label: path }))}
+                />
+              )}
+              <span className="flex-1" />
+              {conversation.running && <Spinner label="Asystent pracuje…" />}
+              <button type="button" className="icon-btn" onClick={() => setFrameKey((key) => key + 1)} aria-label="Odśwież podgląd">
+                <RefreshIcon size={18} />
+              </button>
+              {site && (
+                <a className="icon-btn" href={frameSrc} target="_blank" rel="noopener noreferrer" aria-label="Otwórz podgląd w nowej karcie">
+                  <ExternalIcon size={18} />
+                </a>
+              )}
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto p-3">
+              {site ? (
+                <div
+                  className="mx-auto h-full overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-[width]"
+                  style={{ width: width ? `${width}px` : "100%", maxWidth: "100%" }}
+                >
+                  <iframe
+                    key={frameKey}
+                    title={`Podgląd strony ${site.title}`}
+                    src={frameSrc}
+                    sandbox="allow-scripts allow-forms allow-popups allow-modals"
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full border-0"
+                  />
+                </div>
+              ) : (
+                <Spinner label="Wczytywanie podglądu…" />
+              )}
+            </div>
+          </section>
+
+          {panel !== "none" && site && (
+            <aside className="absolute inset-y-0 right-0 z-10 flex w-full max-w-sm animate-rise flex-col border-l border-line bg-app shadow-xl">
+              <div className="flex items-center gap-2 border-b border-line/60 px-4 py-3">
+                <h2 className="flex-1 font-medium">{panel === "versions" ? "Wersje" : "Pliki strony"}</h2>
+                {panel === "versions" && (
+                  <Button variant="secondary" onClick={saveVersion} disabled={busy}>
+                    Zapisz wersję
+                  </Button>
+                )}
+                <button type="button" className="icon-btn" onClick={() => setPanel("none")} aria-label="Zamknij panel">
+                  <CloseIcon size={18} />
+                </button>
+              </div>
+              <ul className="min-h-0 flex-1 divide-y divide-line/60 overflow-y-auto">
+                {panel === "versions" &&
+                  (site.versions.length ? (
+                    site.versions.map((version) => (
+                      <li key={version.id} className="flex items-center gap-2 px-4 py-2.5 text-sm">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium">
+                            {version.note || "Wersja"}
+                            {version.id === site.published_version && <span className="ml-2 text-xs text-accent">opublikowana</span>}
+                          </p>
+                          <p className="text-xs text-muted">
+                            {version.id} · {formatDate(version.created_at)} · {version.files} pl.
+                          </p>
+                        </div>
+                        <Button variant="secondary" onClick={() => restore(version.id)} disabled={busy}>
+                          Przywróć
+                        </Button>
+                      </li>
+                    ))
+                  ) : (
+                    <li className="px-4 py-6 text-center text-sm text-muted">Brak zapisanych wersji. Wersja powstaje przy każdej publikacji.</li>
+                  ))}
+                {panel === "files" &&
+                  site.files.map((file) => (
+                    <li key={file.path} className="flex items-center gap-2 px-4 py-2 text-sm">
+                      <span className="min-w-0 flex-1 truncate font-mono text-xs">{file.path}</span>
+                      <span className="text-xs text-muted tabular-nums">{formatSize(file.size)}</span>
+                      {textFile(file.path) && (
+                        <button type="button" className="icon-btn size-8" onClick={() => showSource(file.path)} aria-label={`Pokaż kod ${file.path}`}>
+                          <CodeIcon size={16} />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            </aside>
+          )}
+        </div>
       </div>
 
       {source && <PodgladKodu path={source.path} content={source.content} onClose={() => setSource(null)} />}
       {oknoPotwierdzenia}
       {oknoPytania}
-    </div>
+    </>
   );
 }
 

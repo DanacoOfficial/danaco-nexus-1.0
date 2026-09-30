@@ -74,7 +74,7 @@ export function PanelBoczny({
   return (
     <aside
       aria-label="Najbliższe terminy i zlecenia"
-      className="hidden w-[320px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-line bg-side/40 p-4 xl:flex"
+      className="hidden w-[320px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-line bg-side/40 p-4 @7xl:flex"
     >
       <section>
         <h2 className="text-xs font-semibold tracking-[0.08em] text-subtle uppercase">Co przed Tobą</h2>
