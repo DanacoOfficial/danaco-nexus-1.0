@@ -19,7 +19,9 @@ PROGRAMY = Path("/danaco/programy")
 pliki = sorted(
     plik
     for plik in PROGRAMY.glob("**/README.md")
-    if len(plik.relative_to(PROGRAMY).parts) <= 4 and "node_modules" not in plik.parts and "skille" not in plik.parts
+    if len(plik.relative_to(PROGRAMY).parts) <= 4
+    and "node_modules" not in plik.parts
+    and "skille" not in plik.parts
 )
 braki = {}
 for plik in pliki:
