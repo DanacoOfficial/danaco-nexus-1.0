@@ -194,11 +194,13 @@ Prometheus + Grafana + Tempo + Loki; alerty w `nexus-infra/monitoring/alerts.yam
 ### 4.3. Wdrożenie
 
 Kubernetes (Helm chart `nexus-infra/helm/nexus`, instalowany przez Terraform), jeden Deployment na
-proces, migracje bazy jako Job przed wdrożeniem, przestrzeń nazw z Pod Security `restricted`.
+proces, HPA na CPU, PodDisruptionBudget, NetworkPolicy „deny all” z wyjątkami (ingress
+controller, DNS, porty zależności), migracje bazy jako Job przed wdrożeniem, przestrzeń nazw z
+Pod Security `restricted`.
 Lokalnie: Docker Compose albo stos natywny (ADR-0016). Przewodnik: `nexus-infra/docs/deployment.md`.
 
-Stan wobec projektu (30.09.2026): chart nie zawiera jeszcze HPA, PodDisruptionBudget, NetworkPolicy
-ani serwowania portali — są w projekcie, nie w kodzie.
+Stan wobec projektu (30.09.2026): HPA skaluje tylko po CPU (bez opóźnienia p95 — wymaga adaptera
+metryk), chart nie serwuje portali. Walidacja: `helm lint` + `kubeconform -strict` (30/30).
 
 ### 4.3a. Nagłówki portali
 
