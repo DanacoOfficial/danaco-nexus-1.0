@@ -547,3 +547,172 @@ def test_dlugi_tytul_z_nexusem_bez_dopisku_marki() -> None:
     assert len(dlugi) > znaczniki.PROG_TYTULU_Z_NEXUS
     assert znaczniki.z_marka(dlugi) == dlugi
     assert znaczniki.z_marka("Nexus w pracy") == "Nexus w pracy — Danaco Nexus"
+
+
+# --- prerender podawany przez serwer (karta 5.1) ------------------------------------------------------
+
+ORGANIZACJA = (
+    '<script type="application/ld+json">{"@context":"https://schema.org","@graph":'
+    '[{"@type":"Organization","@id":"https://danaco-nexus.pl/#organizacja","name":"Danaco"}]}</script>'
+)
+
+
+def _prerender(tresc: str, *, tytul: str = "Tytuł z budowy") -> str:
+    """Dokument tak, jak składa go ``frontend/scripts/prerender.ts``: wypełniony ``#root`` i własna głowa."""
+    return (
+        '<!doctype html><html lang="pl" data-prerender="1"><head><meta charset="utf-8">'
+        f"<title>{tytul}</title>"
+        '<meta name="description" content="Opis z budowy" />'
+        '<link rel="canonical" href="https://przyklad.pl/z-budowy" data-portal-seo="1" />'
+        f"{ORGANIZACJA}"
+        '<script type="application/ld+json" data-portal-seo="1">{"@type":"WebPage"}</script>'
+        f'</head><body><div id="root"><h1>{tresc}</h1><p>Treść z prerenderu.</p></div></body></html>'
+    )
+
+
+def _zapisz_prerender(katalog: Path, adres: str, dokument: str) -> Path:
+    plik = katalog.joinpath(*[c for c in adres.split("/") if c]) / "index.html"
+    plik.parent.mkdir(parents=True, exist_ok=True)
+    plik.write_text(dokument, encoding="utf-8")
+    return plik
+
+
+def _tylko_jeden(dokument: str) -> None:
+    assert dokument.count("<title>") == 1
+    assert len(re.findall(r'<link\s[^>]*rel="canonical"', dokument)) == 1
+    assert len(re.findall(r'<meta\s[^>]*name="description"', dokument)) == 1
+    assert dokument.count('"@type":"Organization"') == 1
+
+
+def test_prerender_podaje_tresc_z_root_i_po_jednym_znaczniku(
+    klient: TestClient, ustawienia: Settings
+) -> None:
+    _zapisz_prerender(ustawienia.static_dir / "prerender", "/portal/cennik", _prerender("Cennik"))
+
+    odpowiedz = klient.get("/portal/cennik")
+
+    assert odpowiedz.status_code == 200
+    assert "<h1>Cennik</h1>" in odpowiedz.text and "Treść z prerenderu." in odpowiedz.text
+    assert "<title>Cennik Danaco Nexus — plany Osobisty, Pro i Grupa</title>" in odpowiedz.text
+    assert 'rel="canonical" href="https://danaco-nexus.pl/portal/cennik"' in odpowiedz.text
+    assert "Tytuł z budowy" not in odpowiedz.text and "z-budowy" not in odpowiedz.text
+    _tylko_jeden(odpowiedz.text)
+    assert odpowiedz.headers["cache-control"] == "no-cache"
+    assert "x-robots-tag" not in odpowiedz.headers
+
+
+def test_prerender_strony_glownej_i_wpisu_z_bazy(klient: TestClient, ustawienia: Settings) -> None:
+    katalog = ustawienia.static_dir / "prerender"
+    _zapisz_prerender(katalog, "/", _prerender("Strona produktu"))
+    _zapisz_prerender(katalog, "/portal/blog/pierwszy-wpis", _prerender("Pierwszy wpis"))
+
+    glowna = klient.get("/").text
+    wpis = klient.get("/portal/blog/pierwszy-wpis").text
+
+    assert "<h1>Strona produktu</h1>" in glowna and "<h1>Pierwszy wpis</h1>" in wpis
+    assert "<title>Pierwszy wpis — Danaco Nexus</title>" in wpis
+    assert 'rel="canonical" href="https://danaco-nexus.pl/portal/blog/pierwszy-wpis"' in wpis
+    _tylko_jeden(glowna)
+    _tylko_jeden(wpis)
+
+
+def test_podmiana_znacznikow_jest_idempotentna() -> None:
+    raz = znaczniki.zastosuj(_prerender("A"), znaczniki.STALE["/portal/cennik"], "https://danaco-nexus.pl")
+    dwa = znaczniki.zastosuj(raz, znaczniki.STALE["/portal/cennik"], "https://danaco-nexus.pl")
+    assert raz == dwa
+
+
+def test_bez_pliku_prerenderu_powloka_jak_dotad(klient: TestClient, ustawienia: Settings) -> None:
+    odpowiedz = klient.get("/portal/cennik")
+    assert odpowiedz.status_code == 200
+    assert '<div id="root"></div>' in odpowiedz.text
+    assert "<title>Cennik Danaco Nexus — plany Osobisty, Pro i Grupa</title>" in odpowiedz.text
+
+
+@pytest.mark.parametrize("zapytanie", ["widok=chmura", "source=pwa", "share=1", "tekst=abc", "next=%2Fczat"])
+def test_parametry_powloki_omijaja_prerender(
+    klient: TestClient, ustawienia: Settings, zapytanie: str
+) -> None:
+    _zapisz_prerender(ustawienia.static_dir / "prerender", "/portal/cennik", _prerender("Cennik"))
+    odpowiedz = klient.get(f"/portal/cennik?{zapytanie}")
+    assert odpowiedz.status_code == 200
+    assert '<div id="root"></div>' in odpowiedz.text
+    assert "Treść z prerenderu." not in odpowiedz.text
+
+
+def test_host_aplikacji_nie_dostaje_prerenderu_i_ma_noindex(
+    klient: TestClient, ustawienia: Settings
+) -> None:
+    _zapisz_prerender(ustawienia.static_dir / "prerender", "/portal/cennik", _prerender("Cennik"))
+    odpowiedz = klient.get("/portal/cennik", headers={"host": "app.danaco-nexus.pl"})
+    assert '<div id="root"></div>' in odpowiedz.text
+    assert odpowiedz.headers["x-robots-tag"] == "noindex"
+    assert 'name="robots" content="noindex, nofollow"' in odpowiedz.text
+
+
+def test_adres_spoza_bialej_listy_ma_404_mimo_pliku_prerenderu(
+    klient: TestClient, ustawienia: Settings
+) -> None:
+    katalog = ustawienia.static_dir / "prerender"
+    _zapisz_prerender(katalog, "/nie-ma-takiej-trasy", _prerender("Obca"))
+    _zapisz_prerender(katalog, "/portal/blog/nie-ma-takiego-wpisu", _prerender("Wycofany"))
+    for adres in ("/nie-ma-takiej-trasy", "/portal/blog/nie-ma-takiego-wpisu"):
+        odpowiedz = klient.get(adres)
+        assert odpowiedz.status_code == 404, adres
+        assert "Treść z prerenderu." not in odpowiedz.text, adres
+        assert odpowiedz.headers["x-robots-tag"] == "noindex"
+
+
+def test_strona_za_logowaniem_z_prerenderem_zostaje_z_noindex(
+    klient: TestClient, ustawienia: Settings
+) -> None:
+    _zapisz_prerender(ustawienia.static_dir / "prerender", "/zaloguj", _prerender("Logowanie"))
+    odpowiedz = klient.get("/zaloguj")
+    assert "Treść z prerenderu." not in odpowiedz.text
+    assert odpowiedz.headers["x-robots-tag"] == "noindex"
+
+
+def test_sciezka_prerenderu_nie_wychodzi_poza_katalog(tmp_path: Path) -> None:
+    katalog = tmp_path / "prerender"
+    _zapisz_prerender(katalog, "/portal/cennik", _prerender("Cennik"))
+    (tmp_path / "index.html").write_text("poza katalogiem", encoding="utf-8")
+    (tmp_path / "portal" / "tajne").mkdir(parents=True)
+    (tmp_path / "portal" / "tajne" / "index.html").write_text("tajne", encoding="utf-8")
+
+    oczekiwany = (katalog / "portal" / "cennik" / "index.html").resolve()
+    assert znaczniki.sciezka_prerenderu(katalog, "/portal/cennik") == oczekiwany
+    assert znaczniki.sciezka_prerenderu(katalog, "/portal/cennik/") is not None
+    assert znaczniki.sciezka_prerenderu(katalog, "/portal/nie-ma") is None
+    assert znaczniki.sciezka_prerenderu(katalog, "/..") is None
+    assert znaczniki.sciezka_prerenderu(katalog, "/../portal/tajne") is None
+    assert znaczniki.sciezka_prerenderu(katalog, "/portal/../../portal/tajne") is None
+
+
+def test_zapytanie_z_kropkami_w_adresie_nie_wyprowadza_z_katalogu(
+    klient: TestClient, ustawienia: Settings
+) -> None:
+    (ustawienia.static_dir / "prerender").mkdir()
+    (ustawienia.static_dir / "poza.html").write_text("<html>poza</html>", encoding="utf-8")
+    for adres in ("/portal/../poza", "/%2e%2e/prerender/portal/cennik"):
+        assert "Treść z prerenderu." not in klient.get(adres).text
+
+
+def test_prerender_z_katalogu_danych_ma_pierwszenstwo_tylko_dla_biezacej_powloki(
+    klient: TestClient, ustawienia: Settings
+) -> None:
+    from nexus.portal import prerender
+
+    _zapisz_prerender(ustawienia.static_dir / "prerender", "/portal/cennik", _prerender("Z budowy"))
+    dane = prerender.katalog_danych(ustawienia)
+    _zapisz_prerender(dane, "/portal/cennik", _prerender("Po publikacji"))
+
+    # Bez odcisku powłoki katalog danych jest pomijany (pochodzi z innego wydania).
+    assert "<h1>Z budowy</h1>" in klient.get("/portal/cennik").text
+
+    (dane / prerender.PLIK_ODCISKU).write_text(
+        prerender.odcisk_powloki(ustawienia.static_dir) or "", encoding="utf-8"
+    )
+    assert "<h1>Po publikacji</h1>" in klient.get("/portal/cennik").text
+
+    (dane / prerender.PLIK_ODCISKU).write_text("inny-odcisk\n", encoding="utf-8")
+    assert "<h1>Z budowy</h1>" in klient.get("/portal/cennik").text
