@@ -16,20 +16,23 @@ check:
 	docker run --rm -v "$$PWD:/mnt:ro" -w /mnt koalaman/shellcheck:stable backup/*.sh scripts/*.sh
 	docker run --rm -v "$$PWD/compose/observability:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.7.3 check config /etc/prometheus/prometheus.yml
 
-# Random secrets (mode 0600) for a fresh installation; existing files are kept.
+# Random secrets for a fresh installation; existing files are kept. The directory (0700) guards them on
+# the host; the files are 0644 because Compose bind-mounts them as they are and the services run
+# unprivileged (file secrets outside Swarm have no uid/mode options).
 secrets:
 	@mkdir -p compose/secrets && chmod 700 compose/secrets
 	@for name in $(SECRETS); do \
 	  file=compose/secrets/$$name; \
-	  [ -f $$file ] || (umask 077; openssl rand -base64 32 | tr -d '\n' >$$file); \
+	  [ -f $$file ] || (umask 022; openssl rand -base64 32 | tr -d '\n' >$$file); \
 	done
 	@password=$$(cat compose/secrets/postgres_password); \
 	for db in accounts control admin; do \
 	  file=compose/secrets/$${db}_database_url; \
 	  [ "$$db" = control ] && file=compose/secrets/control_plane_database_url; \
-	  [ -f $$file ] || (umask 077; printf 'postgres://nexus:%s@postgres:5432/%s' \
+	  [ -f $$file ] || (umask 022; printf 'postgres://nexus:%s@postgres:5432/%s' \
 	    "$$(printf %s "$$password" | jq -sRr @uri)" $$db >$$file); \
 	done
+	@chmod 644 compose/secrets/*
 
 # Images from sibling checkouts (no BuildKit required); REGISTRY and TAG as in compose/.env.
 REGISTRY ?= nexus-mail

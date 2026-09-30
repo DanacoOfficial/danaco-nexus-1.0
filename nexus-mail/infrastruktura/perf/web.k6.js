@@ -1,0 +1,35 @@
+// k6: latency of the public entry points under load (no session): webmail and Account Center sign-in
+// pages, the admin portal, and the OIDC discovery and JWKS documents of Nexus Accounts.
+// docker run --rm --network host -v "$PWD/perf:/perf" grafana/k6 run /perf/web.k6.js
+import http from 'k6/http';
+import { check } from 'k6';
+
+const base = {
+  web: __ENV.WEB_URL || 'http://127.0.0.1:13100',
+  center: __ENV.CENTER_URL || 'http://127.0.0.1:13101',
+  admin: __ENV.ADMIN_URL || 'http://127.0.0.1:13102',
+  accounts: __ENV.ACCOUNTS_URL || 'http://127.0.0.1:13001',
+};
+
+export const options = {
+  scenarios: {
+    steady: { executor: 'constant-vus', vus: Number(__ENV.VUS || 20), duration: __ENV.DURATION || '30s' },
+  },
+  thresholds: {
+    http_req_failed: ['rate<0.01'],
+    'http_req_duration{endpoint:discovery}': ['p(95)<200'],
+    'http_req_duration{endpoint:signed-out}': ['p(95)<500'],
+  },
+  summaryTrendStats: ['med', 'p(95)', 'max'],
+};
+
+export default function () {
+  const responses = http.batch([
+    ['GET', `${base.web}/signed-out`, null, { tags: { endpoint: 'signed-out' } }],
+    ['GET', `${base.center}/signed-out`, null, { tags: { endpoint: 'signed-out' } }],
+    ['GET', `${base.admin}/signed-out`, null, { tags: { endpoint: 'signed-out' } }],
+    ['GET', `${base.accounts}/oidc/.well-known/openid-configuration`, null, { tags: { endpoint: 'discovery' } }],
+    ['GET', `${base.accounts}/oidc/jwks`, null, { tags: { endpoint: 'discovery' } }],
+  ]);
+  for (const response of responses) check(response, { 'status 200': (r) => r.status === 200 });
+}
