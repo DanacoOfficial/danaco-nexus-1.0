@@ -2,7 +2,7 @@ import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException } from '
 import { trace } from '@opentelemetry/api';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Logger } from 'pino';
-import { DomainError, PROBLEM_TYPE_BASE, RateLimitedError, type ProblemDetails } from './errors.js';
+import { DomainError, PROBLEM_TYPE_BASE, type ProblemDetails } from './errors.js';
 
 function currentTraceId(): string | undefined {
   const span = trace.getActiveSpan();
@@ -37,8 +37,9 @@ export class ProblemDetailsFilter implements ExceptionFilter {
 
     if (exception instanceof DomainError) {
       problem = exception.toProblem(instance, traceId);
-      if (exception instanceof RateLimitedError)
-        void reply.header('Retry-After', String(exception.retryAfterSeconds));
+      // Rate limits, queue timeouts and busy upstreams tell clients when to retry.
+      const retryAfter = (exception as { retryAfterSeconds?: unknown }).retryAfterSeconds;
+      if (typeof retryAfter === 'number') void reply.header('Retry-After', String(retryAfter));
       if (exception.status >= 500)
         this.logger.error({ err: exception, traceId }, exception.message);
     } else if (exception instanceof HttpException) {
