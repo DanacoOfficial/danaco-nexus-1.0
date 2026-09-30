@@ -5,8 +5,8 @@
 import { useState } from "react";
 import { describe } from "../_biuro/http";
 import { SendMailIcon } from "../_biuro/icons";
-import { Checkbox, Select } from "../../ui";
-import { buttonClass, ErrorBanner, Field, inputClass, Modal, useConfirm } from "../_biuro/ui";
+import { Button, Checkbox, Select } from "../../ui";
+import { ErrorBanner, Field, inputClass, Modal, useConfirm } from "../_biuro/ui";
 import { mailApi, parseAddresses, type DraftPayload, type MailAccount, type PendingMail } from "./api";
 
 export function ComposeDialog({
@@ -108,15 +108,15 @@ export function ComposeDialog({
       wide
       footer={
         <>
-          <button type="button" className={`${buttonClass.ghost} mr-auto`} disabled={busy !== ""} onClick={() => act("draft")}>
+          <Button variant="ghost" className="mr-auto" disabled={busy !== ""} onClick={() => act("draft")}>
             {busy === "draft" && <span className="spinner" />} Zapisz w Szkicach
-          </button>
-          <button type="button" className={buttonClass.secondary} disabled={busy !== ""} onClick={() => act("save")}>
+          </Button>
+          <Button variant="secondary" disabled={busy !== ""} onClick={() => act("save")}>
             {busy === "save" && <span className="spinner" />} Na później
-          </button>
-          <button type="button" className={buttonClass.primary} disabled={busy !== ""} onClick={() => act("send")}>
+          </Button>
+          <Button variant="primary" disabled={busy !== ""} onClick={() => act("send")}>
             {busy === "send" ? <span className="spinner" /> : <SendMailIcon size={17} />} Wyślij
-          </button>
+          </Button>
         </>
       }
     >

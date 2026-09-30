@@ -4,11 +4,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { PaperclipIcon, PlusIcon, SparkIcon } from "../../components/icons";
 import { SettingsIcon } from "../../shell/icons";
-import { Select } from "../../ui";
+import { Button, Select } from "../../ui";
 import type { ModulePageProps } from "../registry";
 import { describe } from "../_biuro/http";
 import { ClockIcon, InboxIcon, MailIcon, SearchIcon, StarIcon } from "../_biuro/icons";
-import { buttonClass, EmptyState, ErrorBanner, Field, inputClass, Loading, Modal, useConfirm, useToast } from "../_biuro/ui";
+import { EmptyState, ErrorBanner, Field, inputClass, Loading, Modal, useConfirm, useToast } from "../_biuro/ui";
 import {
   displayName,
   listDate,
@@ -43,9 +43,9 @@ function NotConfigured({ state, onPodlacz }: { state: MailState; onPodlacz: () =
           Hasło zapisuje się po Twojej stronie konta i nie wraca do przeglądarki.
         </p>
         {state.error && <p className="mt-3 text-danger">{state.error}</p>}
-        <button type="button" onClick={onPodlacz} className={`mt-5 ${buttonClass.primary}`}>
+        <Button variant="primary" onClick={onPodlacz} className="mt-5">
           Podłącz skrzynkę
-        </button>
+        </Button>
         {/* Pusty moduł kończył się jednym zdaniem i przyciskiem. Tu jest jeszcze to, o co
           pyta każdy przed podaniem hasła: skąd Nexus weźmie ustawienia serwera i co
           właściwie zrobi ze skrzynką. */}
@@ -288,12 +288,12 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
               <AdresSkrzynki adres={biezaceKonto.address} />
             </div>
           )}
-          <button type="button" className={`${buttonClass.primary} mt-3 w-full`} onClick={() => setCompose({ initial: newDraft() })}>
+          <Button variant="primary" className="mt-3 w-full" onClick={() => setCompose({ initial: newDraft() })}>
             <PlusIcon size={18} /> Nowa wiadomość
-          </button>
-          <button type="button" className={`${buttonClass.ghost} mt-1.5 w-full`} onClick={() => setUstawienia(true)}>
+          </Button>
+          <Button variant="ghost" className="mt-1.5 w-full" onClick={() => setUstawienia(true)}>
             Skrzynki i ustawienia
-          </button>
+          </Button>
         </div>
         <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
           <button
@@ -437,9 +437,9 @@ export function PocztaPage({ openConversation }: ModulePageProps) {
               )}
               {more && messages && (
                 <div className="p-3 text-center">
-                  <button type="button" className={buttonClass.secondary} onClick={() => loadMessages(true)}>
+                  <Button variant="secondary" onClick={() => loadMessages(true)}>
                     Starsze wiadomości ({total - messages.length})
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -542,12 +542,12 @@ function PendingList({
                   </div>
                 </div>
                 <div className="mt-3 flex justify-end gap-2">
-                  <button type="button" className={buttonClass.ghost} onClick={() => onDiscard(item)}>
+                  <Button variant="ghost" onClick={() => onDiscard(item)}>
                     Odrzuć
-                  </button>
-                  <button type="button" className={buttonClass.primary} onClick={() => onOpen(item)}>
+                  </Button>
+                  <Button variant="primary" onClick={() => onOpen(item)}>
                     Sprawdź i wyślij
-                  </button>
+                  </Button>
                 </div>
               </li>
             ))}
@@ -587,12 +587,12 @@ function NexusReplyDialog({
       onClose={onClose}
       footer={
         <>
-          <button type="button" className={buttonClass.secondary} onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Anuluj
-          </button>
-          <button type="button" className={buttonClass.primary} disabled={busy} onClick={start}>
+          </Button>
+          <Button variant="primary" disabled={busy} onClick={start}>
             {busy ? <span className="spinner" /> : <SparkIcon size={17} />} Przygotuj odpowiedź
-          </button>
+          </Button>
         </>
       }
     >

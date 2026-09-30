@@ -6,8 +6,8 @@
 
 import { useState, type FormEvent } from "react";
 import { describe } from "../_biuro/http";
-import { Select } from "../../ui";
-import { buttonClass, ErrorBanner, Field, inputClass } from "../_biuro/ui";
+import { Button, Select } from "../../ui";
+import { ErrorBanner, Field, inputClass } from "../_biuro/ui";
 import { mailApi, type KontoPocztowe, type MailAccount } from "./api";
 import { AdresSkrzynki, SkrzynkaNexusa } from "./SkrzynkaNexusa";
 
@@ -127,9 +127,9 @@ export function UstawieniaKonta({ konta, onZmiana, onZamknij }: Props) {
           </p>
         </div>
         {onZamknij && (
-          <button type="button" onClick={onZamknij} className={buttonClass.secondary}>
+          <Button variant="secondary" onClick={onZamknij}>
             Wróć do poczty
-          </button>
+          </Button>
         )}
       </div>
 
@@ -154,14 +154,13 @@ export function UstawieniaKonta({ konta, onZmiana, onZamknij }: Props) {
                 // Odłączona skrzynka Nexusa przyjmowałaby pocztę, której nikt nie widzi — usuwa się ją w sekcji wyżej.
                 <span className="shrink-0 text-xs text-subtle">Skrzynka Nexusa</span>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   disabled={zajety !== ""}
                   onClick={() => void odlacz(konto.id)}
-                  className={buttonClass.secondary}
                 >
                   Odłącz
-                </button>
+                </Button>
               )}
             </li>
           ))}
@@ -266,17 +265,16 @@ export function UstawieniaKonta({ konta, onZmiana, onZamknij }: Props) {
         )}
 
         <div className="flex flex-wrap gap-3 pt-2">
-          <button type="submit" disabled={zajety !== ""} className={buttonClass.primary}>
+          <Button variant="primary" type="submit" disabled={zajety !== ""}>
             {zajety === "zapis" ? "Sprawdzam i zapisuję…" : "Podłącz skrzynkę"}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
             disabled={zajety !== "" || !dane.adres || !dane.haslo || !dane.imap_host}
             onClick={() => void sprawdz()}
-            className={buttonClass.secondary}
           >
             {zajety === "sprawdzanie" ? "Sprawdzam…" : "Sprawdź połączenie"}
-          </button>
+          </Button>
         </div>
       </form>
     </div>
