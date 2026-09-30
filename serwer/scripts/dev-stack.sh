@@ -174,8 +174,10 @@ up() {
   node "$SERVER/scripts/dev-environment.mjs" "$RUN" >/dev/null
 
   start dns node "$SERVER/packages/dns-zone/dist/dev-server-cli.js" "127.0.0.1:$(port dns)" "$RUN/dns/records.json"
+  # The sink offers STARTTLS with the stack certificate: Nexus Accounts refuses to send mail without TLS.
   start sink mailpit --smtp "127.0.0.1:$(port sinkSmtp)" --listen "127.0.0.1:$(port sinkHttp)" \
-    --database "$RUN/mailpit/mailpit.db" --smtp-auth-accept-any --smtp-auth-allow-insecure --disable-version-check
+    --database "$RUN/mailpit/mailpit.db" --smtp-auth-accept-any --smtp-auth-allow-insecure --disable-version-check \
+    --smtp-tls-cert "$RUN/tls/mail.crt" --smtp-tls-key "$RUN/tls/mail.key"
   cat >"$RUN/clamav-milter.conf" <<CONF
 MilterSocket inet:$(port milter)@127.0.0.1
 ClamdSocket unix:$CLAMD_SOCKET
