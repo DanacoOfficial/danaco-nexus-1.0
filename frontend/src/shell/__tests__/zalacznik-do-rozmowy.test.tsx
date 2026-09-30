@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setDeviceToken } from "../../api";
 import type { Route } from "../route";
+import { wyczyscWersje } from "../../components/wersjeRobocze";
 import { nazwaWycinkaElementu, nazwaZrzutuPodgladu, zalacznikZDolaczenia } from "../zalacznikDoRozmowy";
 
 vi.mock("../../modules/registry", async () => {
@@ -64,6 +65,7 @@ class FakeXHR {
 const LISTA = [{ id: "B", title: "Notatki", updated_at: "2026-09-30T07:00:00Z", active: false }];
 
 beforeEach(() => {
+  wyczyscWersje();
   setDeviceToken(null);
   wgrania.length = 0;
   odpowiedzWgrania = { status: 200, body: { id: "obraz-1", name: "zrzut-podgladu-20260930-101500.png", mime: "image/png", size: 4 } };
