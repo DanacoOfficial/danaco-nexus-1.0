@@ -1,0 +1,40 @@
+# Testy end-to-end (Playwright)
+
+Uprząż: `nexus-mail/tests/e2e` (scenariusze), `nexus-mail/playwright.config.ts`, skrypt stosu
+`nexus-mail/tests/e2e/stack.sh` i przełączniki Stalwarta `nexus-mail-server/scripts/e2e-stalwart.mjs`.
+
+## Stos
+
+| Usługa | Adres | Uwagi |
+|---|---|---|
+| Stalwart, DNS, Mailpit (TLS), clamav-milter | stos serwera (`dev-stack.sh up`) | domena `example.edu` w katalogu OIDC |
+| Nexus Accounts | `127.0.0.1:13001` | baza `nexus_e2e`, klienci: webmail, Account Center, usługa Account Center |
+| webmail (BFF) | `127.0.0.1:13100` | Valkey DB 6 |
+| płaszczyzna sterowania | `127.0.0.1:13002` | baza `nexus_e2e_control`, domena samoobsługowa `example.edu` |
+| Account Center | `127.0.0.1:13101` | Valkey DB 7 |
+
+`stack.sh up` uruchamia usługi, ponownie stosuje plan Stalwarta (Stalwart sprawdza discovery OIDC przy
+przeładowaniu), ustawia katalog Nexus Accounts jako domyślny (tokeny Bearer weryfikuje tylko katalog
+domyślny) i zapisuje `.run/e2e/e2e.env`. Po przełączeniu Basic administratora nie działa: plan i testy
+integracyjne serwera — dopiero po `stack.sh down`, które przywraca katalog wewnętrzny.
+
+## Scenariusze
+
+| Plik | Co sprawdza |
+|---|---|
+| `account-center.spec.ts` | bramka F6: rejestracja w Nexus Accounts → skrzynka w Account Center (dostępność na żywo, nazwa zastrzeżona odrzucona) → SSO do webmaila → wysyłka i odbiór |
+| `webmail.spec.ts` | logowanie OIDC, wysyłka do siebie i odczyt w czytniku (iframe), wyszukiwanie z operatorami, cofnięcie wysyłki do szkiców, wylogowanie kończące sesję dostawcy |
+
+Użytkownicy powstają przez publiczne API rejestracji; link weryfikacyjny odczytywany jest z Mailpit.
+Wyszukiwanie obejmuje wszystkie foldery, więc wiadomość wysłana do siebie ma w wynikach dwie kopie
+(Wysłane i Odebrane).
+
+## Uruchomienie
+
+```bash
+cd nexus-mail-server && scripts/dev-stack.sh up
+cd ../nexus-mail && tests/e2e/stack.sh up && pnpm test:e2e
+tests/e2e/stack.sh down
+```
+
+Raport HTML: `nexus-mail/.run/e2e/report`, ślady nieudanych testów: `.run/e2e/results`.
