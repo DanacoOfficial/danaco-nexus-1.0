@@ -23,6 +23,8 @@
 
 ## Weryfikacja przed kodem
 
-- Czy strumień SSE Stalwarta zgłasza zmiany typów `CalendarEvent`/`ContactCard` przy subskrypcji
-  z `types=*`.
+- Strumień SSE (sprawdzone 2026-09-30 przez BFF, `types=*`): po utworzeniu kontaktu i wydarzenia
+  Stalwart wysyła `StateChange` z `AddressBook`, `ContactCard`, `Calendar` i `CalendarEvent` w ciągu
+  ~1 s (dwa zdarzenia, zmiany łączone). Panele mogą więc odświeżać się z tego samego strumienia co
+  poczta — wystarczy subskrybować te typy.
 - Czy `PushSubscription/set` działa przez BFF (weryfikacja subskrypcji przez `verificationCode`).
