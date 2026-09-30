@@ -40,10 +40,33 @@ describe("parseRoute", () => {
     expect(parseRoute("/start", "", true)).toEqual({ view: "landing" });
   });
 
-  it("nieznane i błędne adresy prowadzą do czatu", () => {
-    expect(parseRoute("/c/nie-uuid", "")).toEqual({ view: "chat", conversationId: null });
-    expect(parseRoute("/m/../x", "")).toEqual({ view: "chat", conversationId: null });
-    expect(parseRoute("/cokolwiek", "")).toEqual({ view: "chat", conversationId: null });
+  it("adresy spoza białej listy to trasa notFound, a nie czat", () => {
+    expect(parseRoute("/c/nie-uuid", "")).toEqual({ view: "notFound", sciezka: "/c/nie-uuid" });
+    expect(parseRoute("/m/../x", "")).toEqual({ view: "notFound", sciezka: "/m/../x" });
+    expect(parseRoute("/cokolwiek", "")).toEqual({ view: "notFound", sciezka: "/cokolwiek" });
+    expect(parseRoute("/czatt", "")).toEqual({ view: "notFound", sciezka: "/czatt" });
+    expect(parseRoute("/m/", "")).toEqual({ view: "notFound", sciezka: "/m/" });
+  });
+
+  // Ta sama lista co w `backend/tests/test_znaczniki.py` (biała lista tras aplikacji poza portalem).
+  it("biała lista tras aplikacji: każda trasa jest rozpoznana, a nie notFound", () => {
+    const ZNANE = ["/", "/start", "/wyprobuj", "/zaloguj", "/czat", `/c/${ID}`, "/m/pliki", "/m/deep-research/", "/share-target"];
+    for (const adres of ZNANE) {
+      expect(parseRoute(adres, "", true).view, adres).not.toBe("notFound");
+    }
+    // „/” w przeglądarce to strona produktu, w oknie aplikacji – czat.
+    expect(parseRoute("/", "").view).toBe("landing");
+    expect(parseRoute("/share-target", "")).toEqual({ view: "chat", conversationId: null });
+  });
+
+  it("trasy portalu mają własne trasowanie, nie notFound", () => {
+    expect(parseRoute("/portal", "").view).toBe("portal");
+    expect(parseRoute("/portal/adres-ktorego-nie-ma", "").view).toBe("portal");
+  });
+
+  it("notFound zachowuje adres w routePath i pokazuje logowanie niezalogowanemu jak dotąd", () => {
+    expect(routePath(parseRoute("/cokolwiek", ""))).toBe("/cokolwiek");
+    expect(resolveScreen(parseRoute("/cokolwiek", ""), false)).toBe("login");
   });
 
   it("routePath odwraca parseRoute", () => {

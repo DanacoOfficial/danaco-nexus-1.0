@@ -7,7 +7,9 @@ export type Route =
   | { view: "portal" }
   | { view: "demo" }
   | { view: "chat"; conversationId: string | null }
-  | { view: "module"; moduleId: string };
+  | { view: "module"; moduleId: string }
+  /** Adres spoza białej listy tras aplikacji – ekran „Nie znaleziono strony”. */
+  | { view: "notFound"; sciezka: string };
 
 /** Co faktycznie pokazać dla trasy i stanu logowania. */
 export type Screen = "panel" | "landing" | "demo" | "login" | "app";
@@ -15,6 +17,13 @@ export type Screen = "panel" | "landing" | "demo" | "login" | "app";
 const CONVERSATION = /^\/c\/([0-9a-f-]{36})\/?$/;
 const MODULE = /^\/m\/([a-z0-9][a-z0-9-]{0,39})\/?$/;
 const CZAT = new Set(["czat", "chat", "rozmowa"]);
+
+/**
+ * Biała lista tras aplikacji poza portalem (ta sama co w `backend/nexus/api/znaczniki.py`):
+ * `/`, `/start`, `/wyprobuj`, `/zaloguj`, `/czat`, `/c/<uuid>`, `/m/<id>`, `/share-target`
+ * (portal ma własną mapę pod `/portal`). Każdy inny adres to trasa `notFound`.
+ */
+const UDOSTEPNIANIE = "/share-target";
 
 /** Stałe adresy części publicznej; portal odsyła do nich po nazwie. */
 export const SCIEZKA = {
@@ -59,7 +68,11 @@ export function parseRoute(pathname: string, search: string, oknoAplikacji = fal
     if (CZAT.has(module[1])) return { view: "chat", conversationId: null };
     return { view: "module", moduleId: module[1] };
   }
-  return { view: "chat", conversationId: null };
+  // „/” poza stroną produktu to start aplikacji (okno aplikacji, skróty, udostępnianie, chmura),
+  // a „/share-target” odbiera plik udostępniony z innej aplikacji: oba otwierają czat.
+  if (sciezka === "/" || sciezka === UDOSTEPNIANIE) return { view: "chat", conversationId: null };
+  // Literówka w adresie nie ma wpuszczać do czatu ani na logowanie.
+  return { view: "notFound", sciezka: pathname };
 }
 
 /**
@@ -86,6 +99,8 @@ export function routePath(route: Route): string {
       return `/m/${route.moduleId}`;
     case "chat":
       return route.conversationId ? `/c/${route.conversationId}` : SCIEZKA.czat;
+    case "notFound":
+      return route.sciezka;
   }
 }
 
