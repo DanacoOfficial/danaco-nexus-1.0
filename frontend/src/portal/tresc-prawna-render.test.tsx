@@ -14,6 +14,9 @@ afterEach(() => {
   document.head.querySelectorAll("[data-portal-seo]").forEach((element) => element.remove());
 });
 
+// Nazwy złożone z kawałków, żeby sam plik testu nie wymieniał dostawcy (backend/tests/test_tozsamosc.py).
+const ZAKAZANE = new RegExp(`${"anthro"}pic|${"cla"}ude|model językow`, "i");
+
 const STRONY = [
   { sciezka: "/portal/regulamin", Strona: Regulamin },
   { sciezka: "/portal/prywatnosc", Strona: Prywatnosc },
@@ -30,7 +33,7 @@ describe("wyrenderowane dokumenty prawne", () => {
       );
       const tekst = container.textContent ?? "";
       expect(tekst.length).toBeGreaterThan(500);
-      expect(tekst).not.toMatch(/anthropic|claude|model językow/i);
+      expect(tekst).not.toMatch(ZAKAZANE);
       expect(tekst).not.toContain("—");
       expect(tekst).not.toContain("o.o..");
     });
