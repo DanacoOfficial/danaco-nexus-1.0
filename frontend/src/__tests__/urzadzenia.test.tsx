@@ -1,4 +1,4 @@
-// Moduł Urządzenia: teksty o kluczach urządzeń mają mówić to, co naprawdę robi serwer i aplikacje.
+// Moduł Sprzęt (urządzenia i ich klucze): teksty o kluczach urządzeń mają mówić to, co naprawdę robi serwer i aplikacje.
 // Cofnięcie klucza założonego przez okno aplikacji wylogowuje to okno; klucz z formularza
 // jest dla innego urządzenia i nie wiąże sesji przeglądarki, która go wydała.
 
@@ -129,7 +129,7 @@ describe("klucze urządzeń", () => {
     const { module: modul } = await import("../modules/urzadzenia");
     render(<DevicesPage />);
 
-    expect(modul.label).toBe("Urządzenia");
-    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Urządzenia");
+    expect(modul.label).toBe("Sprzęt");
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Sprzęt");
   });
 });

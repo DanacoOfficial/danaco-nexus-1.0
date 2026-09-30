@@ -350,7 +350,7 @@ export function DevicesPage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ModuleHeader title="Urządzenia" subtitle="Telefon, komputer i przeglądarka połączone z Twoim Nexusem" />
+      <ModuleHeader title="Sprzęt" subtitle="Telefon, komputer i przeglądarka połączone z Twoim Nexusem" />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-6 pb-16 md:px-6">
           <NewDevice onCreated={load} />
