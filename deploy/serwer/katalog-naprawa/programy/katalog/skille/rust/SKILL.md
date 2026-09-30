@@ -61,7 +61,7 @@ uruchamiają narzędzia z `…/rustup/toolchains/stable-x86_64-unknown-linux-gnu
 | Cele | tylko `x86_64-unknown-linux-gnu` |
 | Dokumentacja lokalna | `rustup doc --path` → `…/share/doc/rust/html/index.html` |
 | Wtyczki cargo | `cargo --list`: m.in. `audit`, `binstall`, `deb`, `deny`, `flamegraph`, `fuzz`, `llvm-cov`, `machete`, `modules`, `mutants`, `nextest`, `packager`, `xwin`, `zigbuild` |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json` — 14 wpisów (`skill: rust`); `rls`, `cargo-miri`, `rust-gdbgui` ze statusem `nie-dziala` |
+| Rejestr | `/danaco/programy/katalog/rejestr/kod.json` — 11 wpisów (`skill: rust`); `rls`, `cargo-miri` i `rust-gdbgui` usunięte z rejestru 30.09.2026 (nie działają) |
 | Opis katalogu | `/danaco/programy/kod/rust/README.md` |
 
 ## 3. Pliki tymczasowe i pamięć podręczna

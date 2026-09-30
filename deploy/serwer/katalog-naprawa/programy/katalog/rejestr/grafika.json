@@ -615,7 +615,7 @@
         "warstwowy plik Krity do TIFF dla druku"
       ],
       "wywolanie": "xvfb-run -a krita ilustracja.kra --export --export-filename ilustracja.png",
-      "proba": "xvfb-run -a krita --version >/dev/null 2>&1",
+      "proba": "flock \"${TMPDIR:-/tmp}/proba-krita.lock\" xvfb-run -a krita --version >/dev/null 2>&1",
       "status": "dziala",
       "zweryfikowano": "2026-09-29",
       "skill": "krita",
@@ -651,7 +651,7 @@
         "Krita bez ekranu z mostem HTTP na porcie 5678"
       ],
       "wywolanie": "krita-mcp-krita & sleep 40; curl -s -X POST -d '{\"action\":\"list_brushes\",\"params\":{}}' http://localhost:5678",
-      "proba": "test -x /danaco/programy/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco/programy/grafika/krita-mcp/program/krita-plugin/kritamcp && timeout 60 xvfb-run -a krita --version 2>&1 | grep -q 'krita 6'",
+      "proba": "test -x /danaco/programy/grafika/krita-mcp/program/krita-mcp-krita.sh && test -d /danaco/programy/grafika/krita-mcp/program/krita-plugin/kritamcp && timeout 60 flock \"${TMPDIR:-/tmp}/proba-krita.lock\" xvfb-run -a krita --version 2>&1 | grep -q 'krita 6'",
       "status": "dziala",
       "zweryfikowano": "2026-09-30"
     },
