@@ -28,6 +28,7 @@ let controlPlane: {
   setQuota: ReturnType<typeof vi.fn>;
   setSuspended: ReturnType<typeof vi.fn>;
   setAliases: ReturnType<typeof vi.fn>;
+  setLegalHold: ReturnType<typeof vi.fn>;
   domain: ReturnType<typeof vi.fn>;
   lists: ReturnType<typeof vi.fn>;
   createList: ReturnType<typeof vi.fn>;
@@ -79,6 +80,9 @@ beforeEach(async () => {
     ),
     setQuota: vi.fn((id: string, quotaBytes: number) =>
       Promise.resolve({ ...mailbox(id, 'alice'), quotaBytes }),
+    ),
+    setLegalHold: vi.fn((id: string, legalHold: boolean) =>
+      Promise.resolve({ ...mailbox(id, 'alice'), legalHold }),
     ),
     setAliases: vi.fn((id: string, aliases: string[]) =>
       Promise.resolve({ ...mailbox(id, 'alice'), aliases }),
@@ -169,6 +173,8 @@ describe('PortalService mailboxes', () => {
       aliases: ['info@a.example'],
     });
     await expect(portal.setAliases('helpdesk-a', 'm-alice', [])).rejects.toThrow('denied');
+    expect(await portal.setLegalHold('owner-a', 'm-alice', true)).toMatchObject({ legalHold: true });
+    await expect(portal.setLegalHold('helpdesk-a', 'm-alice', true)).rejects.toThrow('denied');
   });
 
   it('refuses mailboxes of another organization and unowned mailboxes', async () => {
