@@ -1,0 +1,35 @@
+# Sidebar Nexus One
+
+Decyzja: ADR-0026. Kod: `browser/ui/side_panel/`, `browser/ui/webui/`, `webui/src/pages/`.
+
+| Moduł | Źródło | Strona / panel | Polecenie |
+|---|---|---|---|
+| Asystent | Nexus | `chrome://nexus-assistant.top-chrome` | `IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL` (`Ctrl+Shift+.`, przełącza sidebar) |
+| Cloud | Nexus | `chrome://nexus-cloud.top-chrome` | `IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL` |
+| Kolekcje (z Workspaces i wyborem motywu) | Nexus | `chrome://nexus-collections.top-chrome` | `IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL` |
+| Notatki | Nexus | `chrome://nexus-notes.top-chrome` | `IDC_SHOW_NEXUS_NOTES_SIDE_PANEL` |
+| Historia | Nexus | `chrome://nexus-history.top-chrome` | `IDC_SHOW_NEXUS_HISTORY_SIDE_PANEL` |
+| Zakładki | upstream | panel zakładek Chromium | `IDC_SHOW_BOOKMARK_SIDE_PANEL` |
+
+W pasku adresu strony wewnętrzne wyświetlają się jako `nexus://` (ADR-0011).
+
+## Jak działa panel Nexus
+
+1. `RegisterNexusSidePanelEntries` rejestruje wpis w `SidePanelRegistry` okna.
+2. Otwarcie tworzy `SidePanelWebUIViewT` z `WebUIContentsWrapperT` dla strony panelu (top-chrome WebUI
+   z włączonym `chrome.send`).
+3. Strona po pierwszym renderze wysyła `showUI`; dopiero wtedy panel się pokazuje.
+4. Most `NexusBridgeHandler` obsługuje: konfigurację usług, tokeny OAuth per usługa, treść aktywnej karty
+   (na żądanie użytkownika), otwieranie adresów, logowanie, kolekcje, Workspaces, historię, wariant
+   ciemnego motywu. Każde żądanie ma identyfikator odpowiedzi i jest walidowane.
+
+## Zasoby
+
+Strony budowane są przez Vite do `webui/dist` i pakowane przez GRIT. Po zmianie `webui/src` trzeba
+przebudować `dist` (`pnpm -C webui build`, robi to `scripts/build.sh`) przed ninja.
+
+## Testy
+
+`pnpm -C webui test` (Vitest w przeglądarce + axe), `nexus_unittests` (most), `browser_tests
+--gtest_filter='Nexus*'` (otwieranie modułów, przełączanie, most, kolekcje, filtr rodzinny),
+`interactive_ui_tests --gtest_filter='Nexus*'` (skrót klawiszowy).
