@@ -454,6 +454,18 @@ describe("ekran planów: kredyty i okres próbny", () => {
     expect(screen.getByText(/zadania naraz|zadanie naraz/)).toBeTruthy();
   });
 
+  it("karty Pro i Grupy pokazują krotność względem planu Osobistego, Grupa ze wspólnym zakresem", () => {
+    const osobisty: PlanInfo = { ...PLAN_OSOBISTY, kredyty_okresowo: 4000, limity: { ...PLAN_OSOBISTY.limity, zadania_rownolegle: 4 } };
+    const pro: PlanInfo = { ...PLAN_PRO, kredyty_okresowo: 20000, limity: { ...PLAN_PRO.limity, zadania_rownolegle: 8 } };
+    const grupa: PlanInfo = { ...PLAN_ZESPOL, kod: "grupa", nazwa: "Grupa", kredyty_okresowo: 20000, oplata_za_miejsce: true };
+    render(<Plany cennik={cennik({ plany: [osobisty, pro, grupa] })} />);
+    expect(screen.getByText("Miesięczny zakres pracy · 4 zadania naraz")).toBeTruthy();
+    expect(screen.getByText("5 razy więcej pracy niż w planie Osobistym · 8 zadań naraz")).toBeTruthy();
+    expect(
+      screen.getByText("5 razy więcej pracy niż w planie Osobistym, wspólnej dla całej grupy · 8 zadań naraz"),
+    ).toBeTruthy();
+  });
+
   it("odmienia liczbę zadań naraz po polsku", () => {
     // Pro i Grupa dają osiem zadań naraz: „8 zadania” byłoby błędem na karcie planu.
     expect(zadaniaNaraz(1)).toBe("jedno zadanie naraz");
