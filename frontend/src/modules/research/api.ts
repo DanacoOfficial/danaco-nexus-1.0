@@ -1,7 +1,7 @@
 // Klient API modułów Research i Baza wiedzy (/api/research).
 
-import { ApiError } from "../../api";
-import { komunikatDlaKlienta } from "../../bledy";
+import { ApiError, bladPolaczenia, szczegolBledu } from "../../api";
+import { komunikatDlaKlienta, komunikatHttp, zglosSiec } from "../../bledy";
 
 export type ResearchKind = "deep" | "scholar";
 export type ResearchDepth = "quick" | "standard" | "deep";
@@ -85,26 +85,22 @@ export interface SearchHit {
 }
 
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const response = await fetch(url, {
-    method,
-    credentials: "same-origin",
-    headers:
-      body === undefined
-        ? { "X-Nexus-Request": "1" }
-        : { "X-Nexus-Request": "1", "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  if (!response.ok) {
-    let message = `Błąd serwera (${response.status})`;
-    try {
-      const data = await response.json();
-      if (typeof data.detail === "string") message = data.detail;
-      else if (Array.isArray(data.detail) && data.detail[0]?.msg) message = String(data.detail[0].msg);
-    } catch {
-      /* odpowiedź bez treści JSON */
-    }
-    throw new ApiError(response.status, message);
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      credentials: "same-origin",
+      headers:
+        body === undefined
+          ? { "X-Nexus-Request": "1" }
+          : { "X-Nexus-Request": "1", "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (blad) {
+    throw bladPolaczenia(blad);
   }
+  zglosSiec(true);
+  if (!response.ok) throw new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
   return (await response.json()) as T;
 }
 
@@ -157,6 +153,20 @@ export const researchApi = {
 };
 
 export const ACTIVE = new Set(["queued", "running"]);
+
+/** Nazwa domyślnej kolekcji badań na kontach sprzed zmiany („Research”). Serwer ich nie przenosi
+ *  (nowe konta dostają od razu „Badania”), więc klient pokazuje tę nazwę po polsku. */
+export const KOLEKCJA_BADAN = "Research";
+
+/** Nazwa kolekcji do wyświetlenia: polska nazwa domyślnej kolekcji badań, reszta bez zmian. */
+export function nazwaKolekcji(nazwa: string): string {
+  return nazwa === KOLEKCJA_BADAN ? "Badania" : nazwa;
+}
+
+/** Czy to domyślna kolekcja badań (stara nazwa „Research” albo nowa „Badania”). */
+export function czyKolekcjaBadan(nazwa: string): boolean {
+  return nazwa === KOLEKCJA_BADAN || nazwa === "Badania";
+}
 
 /** Komunikat błędu do wyświetlenia. */
 export function errorText(failure: unknown): string {

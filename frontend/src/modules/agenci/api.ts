@@ -1,27 +1,25 @@
 // Zapytania modułów Agenci i Kod (sesja przeglądarki, nagłówek chroniący przed CSRF).
 
-import { ApiError } from "../../api";
+import { ApiError, bladPolaczenia, szczegolBledu } from "../../api";
+import { komunikatHttp, zglosSiec } from "../../bledy";
 
 export async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
-  const response = await fetch(url, {
-    method,
-    credentials: "same-origin",
-    headers: {
-      "X-Nexus-Request": "1",
-      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  if (!response.ok) {
-    let message = `Błąd serwera (${response.status})`;
-    try {
-      const data = await response.json();
-      if (typeof data.detail === "string") message = data.detail;
-    } catch {
-      /* odpowiedź bez treści JSON */
-    }
-    throw new ApiError(response.status, message);
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      credentials: "same-origin",
+      headers: {
+        "X-Nexus-Request": "1",
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (blad) {
+    throw bladPolaczenia(blad);
   }
+  zglosSiec(true);
+  if (!response.ok) throw new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
   return (await response.json()) as T;
 }
 

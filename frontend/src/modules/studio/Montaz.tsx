@@ -3,7 +3,8 @@
 
 import { useState } from "react";
 import { thumbnailUrl, type FileInfo } from "../../api";
-import { FileDrop, buttonPrimary, buttonSecondary, inputClass, labelClass } from "../_tworczy/ui";
+import { Button, Select } from "../../ui";
+import { FileDrop, inputClass, labelClass } from "../_tworczy/ui";
 import { isVideo } from "../_tworczy/logic";
 
 export const MONTAZ_ACCEPT = ".jpg,.jpeg,.png,.webp,.avif,.heic,.mp4,.mov,.mkv,.webm";
@@ -247,21 +248,13 @@ export function MontazPanel({
                         Głos serwera przeczyta zdanie nad muzyką; na cztery sekundy wchodzi jedno zdanie.
                       </span>
                     </label>
-                    <label className="block">
-                      <span className={labelClass}>Ruch kamery</span>
-                      <select
-                        className={inputClass}
-                        value={ujecie.ruch}
-                        disabled={isVideo(ujecie.plik.mime, ujecie.plik.name)}
-                        onChange={(event) => popraw(numer, { ruch: event.target.value as Ruch })}
-                      >
-                        {RUCHY.map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.label}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <Select
+                      label="Ruch kamery"
+                      value={ujecie.ruch}
+                      disabled={isVideo(ujecie.plik.mime, ujecie.plik.name)}
+                      onChange={(ruch) => popraw(numer, { ruch })}
+                      options={RUCHY.map((r) => ({ value: r.id, label: r.label }))}
+                    />
                   </div>
                 )}
               </li>
@@ -279,57 +272,34 @@ export function MontazPanel({
                 onChange={(event) => onUstawienia({ ...ustawienia, tytul: event.target.value })}
               />
             </label>
-            <label className="block">
-              <span className={labelClass}>Kadr</span>
-              <select
-                className={inputClass}
-                value={ustawienia.kadr}
-                onChange={(event) => onUstawienia({ ...ustawienia, kadr: event.target.value as Kadr })}
-              >
-                {KADRY.map((k) => (
-                  <option key={k.id} value={k.id}>
-                    {k.label} — {k.gdzie}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className={labelClass}>Przejście</span>
-              <select
-                className={inputClass}
-                value={ustawienia.przejscie}
-                onChange={(event) => onUstawienia({ ...ustawienia, przejscie: event.target.value })}
-              >
-                {PRZEJSCIA.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block sm:col-span-2">
-              <span className={labelClass}>Podkład muzyczny</span>
-              <select
-                className={inputClass}
-                value={ustawienia.nastroj}
-                onChange={(event) => onUstawienia({ ...ustawienia, nastroj: event.target.value })}
-              >
-                {NASTROJE.map((n) => (
-                  <option key={n.id || "brak"} value={n.id}>
-                    {n.label} — {n.opis}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select
+              label="Kadr"
+              value={ustawienia.kadr}
+              onChange={(kadr) => onUstawienia({ ...ustawienia, kadr })}
+              options={KADRY.map((k) => ({ value: k.id, label: `${k.label} – ${k.gdzie}` }))}
+            />
+            <Select
+              label="Przejście"
+              value={ustawienia.przejscie}
+              onChange={(przejscie) => onUstawienia({ ...ustawienia, przejscie })}
+              options={PRZEJSCIA.map((p) => ({ value: p.id, label: p.label }))}
+            />
+            <Select
+              label="Podkład muzyczny"
+              className="sm:col-span-2"
+              value={ustawienia.nastroj}
+              onChange={(nastroj) => onUstawienia({ ...ustawienia, nastroj })}
+              options={NASTROJE.map((n) => ({ value: n.id, label: `${n.label} – ${n.opis}` }))}
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" className={buttonPrimary} onClick={onZloz} disabled={zajete}>
+            <Button variant="primary" onClick={onZloz} disabled={zajete}>
               Złóż film
-            </button>
-            <button type="button" className={buttonSecondary} onClick={() => onZmiana([])} disabled={zajete}>
+            </Button>
+            <Button variant="secondary" onClick={() => onZmiana([])} disabled={zajete}>
               Wyczyść ujęcia
-            </button>
+            </Button>
             <p className="text-xs text-muted">
               {ujecia.length} {ujecia.length === 1 ? "ujęcie" : "ujęć"} · około {Math.max(1, Math.round(dlugosc))} s
               gotowego filmu

@@ -19,10 +19,10 @@ import {
   type PlanGrupyInfo,
   type SubskrypcjaInfo,
 } from "./api";
+import { buttonClass } from "../modules/_biuro/ui";
+import { Button } from "../ui";
 
 const KARTA = "rounded-3xl border border-line bg-raised/40 p-5 md:p-6";
-const PRZYCISK = "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
-const OBRAMOWANY = `${PRZYCISK} border border-line hover:bg-hover`;
 // Faktury w tych stanach czekają na zapłatę – przy nich pokazujemy odsyłacz do płatności.
 const DO_ZAPLATY = ["open", "uncollectible"];
 
@@ -40,9 +40,9 @@ function Faktury({ faktury, zajety, onOdswiez }: { faktury: FakturaInfo[]; zajet
     <section className={KARTA}>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-heading text-lg">Faktury</h2>
-        <button type="button" className={OBRAMOWANY} disabled={zajety} onClick={onOdswiez}>
+        <Button variant="secondary" disabled={zajety} onClick={onOdswiez}>
           Pobierz ze Stripe
-        </button>
+        </Button>
       </header>
       {faktury.length === 0 ? (
         <p className="mt-4 text-sm text-muted">
@@ -63,7 +63,7 @@ function Faktury({ faktury, zajety, onOdswiez }: { faktury: FakturaInfo[]; zajet
               <div className="flex items-center gap-2">
                 {DO_ZAPLATY.includes(faktura.status) && faktura.strona_url && (
                   <a
-                    className={`${PRZYCISK} inline-flex items-center gap-1.5 bg-accent-fill text-on-accent hover:bg-accent-fill-hover`}
+                    className={buttonClass.primary}
                     href={faktura.strona_url}
                     target="_blank"
                     rel="noreferrer noopener"
@@ -73,7 +73,7 @@ function Faktury({ faktury, zajety, onOdswiez }: { faktury: FakturaInfo[]; zajet
                 )}
                 {faktura.pdf_url && (
                   <a
-                    className={`${OBRAMOWANY} inline-flex items-center gap-1.5`}
+                    className={buttonClass.secondary}
                     href={faktura.pdf_url}
                     target="_blank"
                     rel="noreferrer noopener"
@@ -131,9 +131,9 @@ function PlanGrupy({
           </p>
         </div>
         {subskrypcja.ma_konto_stripe && (
-          <button type="button" className={OBRAMOWANY} disabled={zajety} onClick={onPortal}>
+          <Button variant="secondary" disabled={zajety} onClick={onPortal}>
             Zarządzaj płatnościami
-          </button>
+          </Button>
         )}
       </header>
       <dl className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -156,14 +156,9 @@ function PlanGrupy({
             Masz też własny plan {subskrypcja.nazwa_planu}, opłacany osobno — w grupie pracujesz na planie{" "}
             {grupa.nazwa_planu}. Rezygnację potwierdzisz w rozliczeniach Stripe.
           </p>
-          <button
-            type="button"
-            className={`${OBRAMOWANY} mt-3 text-danger`}
-            disabled={zajety}
-            onClick={onZrezygnuj}
-          >
+          <Button variant="destructive" className="mt-3" disabled={zajety} onClick={onZrezygnuj}>
             Zrezygnuj z planu {subskrypcja.nazwa_planu}
-          </button>
+          </Button>
         </div>
       )}
     </section>
@@ -246,17 +241,16 @@ export function MojaSubskrypcja({
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={OBRAMOWANY} onClick={onZmienPlan}>
+              <Button variant="secondary" onClick={onZmienPlan}>
                 Zmień plan
-              </button>
-              <button
-                type="button"
-                className={`${PRZYCISK} bg-accent-fill text-on-accent hover:bg-accent-fill-hover`}
+              </Button>
+              <Button
+                variant="primary"
                 disabled={zajety || !subskrypcja.ma_konto_stripe}
                 onClick={onPortal}
               >
                 Zarządzaj płatnościami
-              </button>
+              </Button>
             </div>
           </header>
           {subskrypcja.anuluj_na_koniec && (
@@ -272,9 +266,9 @@ export function MojaSubskrypcja({
           </dl>
           {mozeZrezygnowac ? (
             <div className="mt-5 border-t border-line pt-4">
-              <button type="button" className={`${OBRAMOWANY} text-danger`} disabled={zajety} onClick={() => void zrezygnuj()}>
+              <Button variant="destructive" disabled={zajety} onClick={() => void zrezygnuj()}>
                 Zrezygnuj z planu
-              </button>
+              </Button>
               <p className="mt-2 text-sm text-muted">
                 Rezygnację potwierdzasz w rozliczeniach Stripe. Plan działa do końca opłaconego okresu,
                 a dane zostają na koncie.

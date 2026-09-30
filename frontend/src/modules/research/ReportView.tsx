@@ -12,10 +12,12 @@ import {
 import { AlertIcon, CheckIcon, DownloadIcon, StopIcon, TrashIcon } from "../../components/icons";
 import { renderMarkdown } from "../../components/Markdown";
 import { applyRunEvent, emptyAssistantTurn, toolLabel } from "../../runState";
+import { useConfirm } from "../_biuro/ui";
 import { ACTIVE, errorText, researchApi, shortDate, type Collection, type ReportDetail } from "./api";
 import { hostname, prepareReport, type Citation } from "./citations";
 import { ChatIcon, CopyIcon, ExternalIcon, GlobeIcon, ScholarIcon } from "./icons";
 import { SourcePanel } from "./SourcePanel";
+import { Button } from "../../ui";
 
 const DEPTH_LABELS: Record<string, string> = { quick: "Szybkie", standard: "Standardowe", deep: "Dogłębne" };
 const TOOL_NAMES: Record<string, string> = {
@@ -103,6 +105,7 @@ export function ReportView({ reportId, collections, openConversation, onChanged,
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<Citation | null>(null);
   const [copied, setCopied] = useState(false);
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
   const unsubscribe = useRef<(() => void) | null>(null);
 
   const load = useCallback(() => {
@@ -198,8 +201,15 @@ export function ReportView({ reportId, collections, openConversation, onChanged,
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
 
-  const remove = () => {
-    if (!detail || !window.confirm("Usunąć badanie z listy? Rozmowa z raportem zostanie w historii czatu.")) return;
+  const remove = async () => {
+    if (!detail) return;
+    const zgoda = await potwierdz({
+      title: "Usunąć badanie?",
+      message: "Badanie zniknie z listy. Rozmowa z raportem zostanie w historii czatu.",
+      confirmLabel: "Usuń badanie",
+      danger: true,
+    });
+    if (!zgoda) return;
     researchApi
       .deleteReport(detail.id)
       .then(onDeleted)
@@ -233,27 +243,27 @@ export function ReportView({ reportId, collections, openConversation, onChanged,
           </div>
           <h2 className="mt-2 text-xl leading-snug font-semibold tracking-tight md:text-2xl">{detail.question}</h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className={ACTION} onClick={() => openConversation(detail.conversation_id)}>
+            <Button variant="secondary" size="sm" onClick={() => openConversation(detail.conversation_id)}>
               <ChatIcon size={15} /> Dopytaj w czacie
-            </button>
+            </Button>
             {running && live?.run_id && (
-              <button type="button" className={ACTION} onClick={() => api.cancelRun(live.run_id!).catch(() => undefined)}>
+              <Button variant="secondary" size="sm" onClick={() => api.cancelRun(live.run_id!).catch(() => undefined)}>
                 <StopIcon size={15} /> Zatrzymaj
-              </button>
+              </Button>
             )}
             {!running && text && (
               <>
-                <button type="button" className={ACTION} onClick={copy}>
+                <Button variant="secondary" size="sm" onClick={copy}>
                   {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />} {copied ? "Skopiowano" : "Kopiuj"}
-                </button>
-                <button type="button" className={ACTION} onClick={download}>
+                </Button>
+                <Button variant="secondary" size="sm" onClick={download}>
                   <DownloadIcon size={15} /> Markdown
-                </button>
+                </Button>
               </>
             )}
-            <button type="button" className={`${ACTION} ml-auto`} onClick={remove} aria-label="Usuń badanie z listy">
+            <Button variant="destructive" size="sm" className="ml-auto" onClick={remove} aria-label="Usuń badanie z listy">
               <TrashIcon size={15} />
-            </button>
+            </Button>
           </div>
 
           {error && (
@@ -326,9 +336,8 @@ export function ReportView({ reportId, collections, openConversation, onChanged,
           onSaved={onChanged}
         />
       )}
+      {oknoPotwierdzenia}
     </div>
   );
 }
 
-const ACTION =
-  "inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm transition-colors hover:bg-raised";

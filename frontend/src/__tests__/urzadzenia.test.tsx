@@ -1,4 +1,4 @@
-// Moduł Sprzęt: teksty o kluczach urządzeń mają mówić to, co naprawdę robi serwer i aplikacje.
+// Moduł Sprzęt (urządzenia i ich klucze): teksty o kluczach urządzeń mają mówić to, co naprawdę robi serwer i aplikacje.
 // Cofnięcie klucza założonego przez okno aplikacji wylogowuje to okno; klucz z formularza
 // jest dla innego urządzenia i nie wiąże sesji przeglądarki, która go wydała.
 
@@ -71,10 +71,10 @@ describe("klucze urządzeń", () => {
     expect(uwaga.textContent).not.toContain("Zgubione urządzenie odłącz");
   });
 
-  it("przy cofaniu mówi, czy okno aplikacji zostanie wylogowane", async () => {
+  it("przy cofaniu mówi w oknie aplikacji, czy okno zostanie wylogowane", async () => {
     devices.mockResolvedValue([klucz("1", "Telefon", true), klucz("2", "Stary telefon", false)]);
     revokeDevice.mockResolvedValue({ ok: true });
-    const pytanie = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const okno = vi.spyOn(window, "confirm");
     render(<DevicesPage />);
 
     await screen.findByText("Telefon");
@@ -83,9 +83,53 @@ describe("klucze urządzeń", () => {
     const [cofnijTelefon, cofnijStary] = screen.getAllByRole("button", { name: /Cofnij/ });
 
     fireEvent.click(cofnijTelefon);
-    expect(pytanie).toHaveBeenLastCalledWith(expect.stringContaining("zostanie wylogowane"));
+    expect((await screen.findByRole("dialog", { name: "Odłączyć urządzenie?" })).textContent).toContain("zostanie wylogowane");
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
     fireEvent.click(cofnijStary);
-    expect(pytanie).toHaveBeenLastCalledWith(expect.stringContaining("Klucz przestanie działać od razu."));
-    await waitFor(() => expect(revokeDevice).not.toHaveBeenCalled());
+    expect((await screen.findByRole("dialog", { name: "Odłączyć urządzenie?" })).textContent).toContain("Klucz przestanie działać od razu.");
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+
+    expect(revokeDevice).not.toHaveBeenCalled();
+    expect(okno).not.toHaveBeenCalled();
+  });
+
+  it("odłączenie potwierdzone w oknie aplikacji cofa klucz", async () => {
+    devices.mockResolvedValue([klucz("2", "Stary telefon", false)]);
+    revokeDevice.mockResolvedValue({ ok: true });
+    render(<DevicesPage />);
+
+    await screen.findByText("Stary telefon");
+    fireEvent.click(screen.getByRole("button", { name: /Cofnij/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Odłącz" }));
+
+    await waitFor(() => expect(revokeDevice).toHaveBeenCalledWith("2"));
+  });
+
+  it("typ bez gotowej aplikacji jest oznaczony „wkrótce” i nieaktywny", async () => {
+    devices.mockResolvedValue([]);
+    render(<DevicesPage />);
+
+    const inne = await screen.findByRole("button", { name: /Inne urządzenie/ });
+    expect((inne as HTMLButtonElement).disabled).toBe(true);
+    expect(inne.textContent).toContain("wkrótce");
+    const rozszerzenie = screen.getByRole("button", { name: /Rozszerzenie przeglądarki/ });
+    expect((rozszerzenie as HTMLButtonElement).disabled).toBe(false);
+    expect(rozszerzenie.textContent).not.toContain("wkrótce");
+  });
+
+  it("podpowiedź dla innego urządzenia jest zdaniem dla człowieka, bez opisu nagłówka HTTP", () => {
+    expect(KIND_HINTS.inne).not.toMatch(/Authorization|Bearer|nagłówk/);
+    expect(KIND_HINTS.inne).toContain("gotowa aplikacja");
+  });
+
+  it("moduł ma jedną nazwę: pozycja w pasku, nagłówek i pozycja w Ustawieniach", async () => {
+    devices.mockResolvedValue([]);
+    const { module: modul } = await import("../modules/urzadzenia");
+    render(<DevicesPage />);
+
+    expect(modul.label).toBe("Sprzęt");
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Sprzęt");
   });
 });

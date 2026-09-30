@@ -1,4 +1,4 @@
-// Moduł „Urządzenia”: klucze urządzeń, parowanie telefonu kodem QR, powiadomienia push.
+// Moduł „Sprzęt” (urządzenia): klucze urządzeń, parowanie telefonu kodem QR, powiadomienia push.
 
 import type { NexusModule } from "../registry";
 import { DevicesIcon } from "../../shell/icons";

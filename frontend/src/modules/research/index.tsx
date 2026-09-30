@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "../../api";
 import { CloseIcon, PlusIcon } from "../../components/icons";
+import { Button, Select } from "../../ui";
 import type { ModulePageProps, NexusModule } from "../registry";
 import {
   ACTIVE,
   errorText,
+  czyKolekcjaBadan,
   researchApi,
   shortDate,
   type Collection,
@@ -171,54 +173,47 @@ function NewResearch({
                 aria-pressed={depth === option.id}
                 onClick={() => setDepth(option.id)}
                 className={`rounded-xl px-2 py-2 text-center transition-colors ${
-                  depth === option.id ? "bg-accent-fill text-on-accent" : "hover:bg-raised"
+                  depth === option.id ? "bg-accent-soft text-accent ring-1 ring-accent" : "hover:bg-raised"
                 }`}
               >
                 <span className="block text-sm font-medium">{option.label}</span>
-                {/* Podpis wybranej głębokości był bielą przy 80% krycia na wypełnieniu Iris:
-                  kontrast 3,6 przy 11 px, czyli poniżej progu 4,5 (WCAG 1.4.3). Pełna biel
-                  daje 5,5 i nadal czyta się jako podpis, bo jest mniejsza i lżejsza. */}
-                <span className={`block text-[11px] ${depth === option.id ? "text-on-accent" : "text-muted"}`}>
-                  {option.hint}
-                </span>
+                {/* Wybrana głębokość ma miękkie tło akcentu z obwódką, nie pełne wypełnienie: pełne
+                  wypełnienie zarezerwowane jest dla przycisku głównego (karta 11.5), a podpis
+                  11 px na wypełnieniu Iris i tak nie osiągał kontrastu 4,5 (WCAG 1.4.3). */}
+                <span className="block text-[11px] text-muted">{option.hint}</span>
               </button>
             ))}
           </div>
         </fieldset>
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium">Źródła zapisz w bazie wiedzy</span>
-          <select
-            value={collection}
-            onChange={(event) => setCollection(event.target.value)}
-            className="w-full rounded-xl border border-line bg-app px-3 py-2 text-sm"
-          >
-            {/* Nazwa „Research” zostaje w bazie — to identyfikator kolekcji założonej
-              przy pierwszym badaniu, a nie etykieta. Zmiana nazwy rozjechałaby istniejące
-              kolekcje; w interfejsie pokazujemy więc polski opis. */}
-            <option value="">Kolekcja domyślna</option>
-            {collections
-              .filter((item) => item.name !== "Research")
-              .map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            <option value={NO_SAVE}>Nie zapisuj źródeł</option>
-          </select>
-        </label>
+        {/* Domyślna kolekcja badań nazywa się „Badania” (na kontach sprzed zmiany – „Research”,
+          bo zmiana nazwy rozjechałaby istniejące kolekcje); w tym wyborze stoi jako „Kolekcja
+          domyślna”, więc obie nazwy są pominięte na liście. */}
+        <Select
+          label="Źródła zapisz w bazie wiedzy"
+          value={collection}
+          onChange={setCollection}
+          options={[
+            { value: "", label: "Kolekcja domyślna" },
+            ...collections
+              .filter((item) => !czyKolekcjaBadan(item.name))
+              .map((item) => ({ value: item.id, label: item.name })),
+            { value: NO_SAVE, label: "Nie zapisuj źródeł" },
+          ]}
+        />
         {error && (
           <div role="alert" className="rounded-xl border border-danger/40 bg-danger-soft px-3.5 py-2 text-sm text-danger">
             {error}
           </div>
         )}
-        <button
+        <Button
+          variant="primary"
           type="submit"
           disabled={busy || question.trim().length < 3}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-accent-fill px-4 py-3 font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-50"
+          className="w-full"
         >
           {busy ? <span className="spinner" /> : <ResearchIcon size={18} />}
           Rozpocznij badanie
-        </button>
+        </Button>
       </form>
       <div className="mt-8">
         <div className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">Przykłady</div>

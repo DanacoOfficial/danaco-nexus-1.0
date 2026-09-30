@@ -7,7 +7,8 @@ import type { ModulePageProps, NexusModule } from "../registry";
 import { BeforeAfter } from "../_tworczy/BeforeAfter";
 import { cancelJob, errorText, requestJson, waitForJob, type JobState } from "../_tworczy/http";
 import { BrushIcon, ExpandIcon, ImageIcon, LayersIcon, ScissorsIcon } from "../_tworczy/icons";
-import { buttonPrimary, buttonSecondary, ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader, Segmented, Spinner } from "../_tworczy/ui";
+import { Button, Checkbox, Select } from "../../ui";
+import { buttonPrimary, ErrorBanner, FileDrop, labelClass, ModuleHeader, Segmented, Spinner } from "../_tworczy/ui";
 import { MaskCanvas, type MaskHandle } from "./MaskCanvas";
 
 type Tool = "remove" | "background" | "erase" | "upscale";
@@ -141,15 +142,15 @@ function ImagesPage(_: ModulePageProps) {
     <div className="flex h-full min-h-0 flex-col">
       <ModuleHeader title="Obrazy" subtitle="Usuwanie i zmiana tła, gumka obiektów, powiększanie AI">
         {source && (
-          <button type="button" className={buttonSecondary} onClick={() => pickSource(null)}>
+          <Button variant="secondary" onClick={() => pickSource(null)}>
             Nowy obraz
-          </button>
+          </Button>
         )}
       </ModuleHeader>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
         <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[320px_1fr]">
           <aside className="space-y-4">
-            <Segmented label="Narzędzie" value={tool} onChange={setTool} options={tools} />
+            <Segmented label="Narzędzie" value={tool} onChange={setTool} options={tools} siatka />
             {tool === "remove" && (
               <p className="text-sm text-muted">
                 Model AI wycina główny obiekt (osobę, produkt, zwierzę) i zapisuje PNG z przezroczystym tłem.
@@ -157,16 +158,18 @@ function ImagesPage(_: ModulePageProps) {
             )}
             {tool === "background" && (
               <div className="space-y-3">
-                <label className="block">
-                  <span className={labelClass}>Nowe tło</span>
-                  <select className={inputClass} value={mode} onChange={(event) => setMode(event.target.value as BackgroundMode)}>
-                    <option value="color">Jednolity kolor</option>
-                    <option value="gradient">Gradient</option>
-                    <option value="image">Inne zdjęcie</option>
-                    <option value="blur">Rozmyte tło (portret)</option>
-                    <option value="transparent">Przezroczyste</option>
-                  </select>
-                </label>
+                <Select
+                  label="Nowe tło"
+                  value={mode}
+                  onChange={setMode}
+                  options={[
+                    { value: "color", label: "Jednolity kolor" },
+                    { value: "gradient", label: "Gradient" },
+                    { value: "image", label: "Inne zdjęcie" },
+                    { value: "blur", label: "Rozmyte tło (portret)" },
+                    { value: "transparent", label: "Przezroczyste" },
+                  ]}
+                />
                 {(mode === "color" || mode === "gradient") && (
                   <div className="space-y-2">
                     <div className="flex flex-wrap gap-1.5">
@@ -212,9 +215,9 @@ function ImagesPage(_: ModulePageProps) {
                     <div className="flex items-center gap-2 text-sm">
                       <img src={downloadUrl(backgroundImage, true)} alt="Nowe tło" className="size-14 rounded-lg object-cover" />
                       <span className="min-w-0 flex-1 truncate">{backgroundImage.name}</span>
-                      <button type="button" className={buttonSecondary} onClick={() => setBackgroundImage(null)}>
+                      <Button variant="secondary" onClick={() => setBackgroundImage(null)}>
                         Zmień
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <FileDrop compact accept={IMAGE_ACCEPT} hint="Zdjęcie nowego tła" onUploaded={setBackgroundImage} onError={setError} />
@@ -228,9 +231,9 @@ function ImagesPage(_: ModulePageProps) {
                   <span className={labelClass}>Pędzel: {brush} px</span>
                   <input type="range" min={6} max={120} value={brush} onChange={(event) => setBrush(Number(event.target.value))} className="w-full accent-[var(--accent)]" />
                 </label>
-                <button type="button" className={buttonSecondary} onClick={() => mask.current?.clear()} disabled={maskEmpty}>
+                <Button variant="secondary" onClick={() => mask.current?.clear()} disabled={maskEmpty}>
                   Wyczyść zaznaczenie
-                </button>
+                </Button>
               </div>
             )}
             {tool === "upscale" && (
@@ -254,16 +257,16 @@ function ImagesPage(_: ModulePageProps) {
                     { value: "anime", label: "Grafika / rysunek" },
                   ]}
                 />
-                <p className="text-sm text-muted">Real-ESRGAN działa na procesorze – duże zdjęcie może się przetwarzać kilka minut.</p>
+                <p className="text-sm text-muted">Powiększanie działa na procesorze – duże zdjęcie może się przetwarzać kilka minut.</p>
               </div>
             )}
             {(tool === "remove" || (tool === "background" && mode !== "transparent")) && (
-              <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" checked={fast} onChange={(event) => setFast(event.target.checked)} className="mt-1 accent-[var(--accent)]" />
-                <span>
-                  Tryb szybki <span className="text-muted">– kilka sekund zamiast ok. minuty, mniej dokładne krawędzie</span>
-                </span>
-              </label>
+              <Checkbox
+                checked={fast}
+                onChange={setFast}
+                label="Tryb szybki"
+                description="Kilka sekund zamiast ok. minuty, mniej dokładne krawędzie."
+              />
             )}
             {unavailable && (
               <p className="rounded-xl border border-line bg-raised px-3 py-2 text-sm text-muted">
@@ -274,19 +277,18 @@ function ImagesPage(_: ModulePageProps) {
               {running ? (
                 <>
                   <Spinner label={job?.progress || "Przetwarzanie…"} />
-                  <button type="button" className={buttonSecondary} onClick={cancel}>
+                  <Button variant="secondary" onClick={cancel}>
                     Anuluj
-                  </button>
+                  </Button>
                 </>
               ) : (
-                <button
-                  type="button"
-                  className={buttonPrimary}
+                <Button
+                  variant="primary"
                   onClick={run}
                   disabled={!source || unavailable || (tool === "erase" && maskEmpty) || (tool === "background" && mode === "image" && !backgroundImage)}
                 >
                   Wykonaj
-                </button>
+                </Button>
               )}
             </div>
             <ErrorBanner text={error} onClose={() => setError("")} />
@@ -333,12 +335,12 @@ function ImagesPage(_: ModulePageProps) {
                   <a className={buttonPrimary} href={downloadUrl(result)} download={result.name}>
                     <DownloadIcon size={16} /> Pobierz {result.name}
                   </a>
-                  <button type="button" className={buttonSecondary} onClick={() => pickSource(result)}>
+                  <Button variant="secondary" onClick={() => pickSource(result)}>
                     Edytuj dalej wynik
-                  </button>
-                  <button type="button" className={buttonSecondary} onClick={() => setResult(null)}>
+                  </Button>
+                  <Button variant="secondary" onClick={() => setResult(null)}>
                     Wróć do oryginału
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : tool === "erase" ? (

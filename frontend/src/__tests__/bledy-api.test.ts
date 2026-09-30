@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiRequest, ApiError } from "../api";
 import { call, describe as opisz } from "../modules/_biuro/http";
 import { requestJson, errorText } from "../modules/_tworczy/http";
+import { request as zapytanieAgentow } from "../modules/agenci/api";
+import { researchApi } from "../modules/research/api";
 import {
   BLAD_OGOLNY,
   BRAK_POLACZENIA,
@@ -60,6 +62,18 @@ describe("brak sieci", () => {
     await apiRequest("GET", "/api/x");
     odpiecie();
     expect(stany).toEqual([false, true]);
+  });
+});
+
+describe("pozostałe klienty HTTP modułów", () => {
+  it("Agenci i Badania też zamieniają brak sieci i awarię serwera na komunikaty po polsku", async () => {
+    siecPada();
+    await expect(zapytanieAgentow("GET", "/api/agenci/zadania")).rejects.toMatchObject({ message: BRAK_POLACZENIA });
+    await expect(researchApi.collections()).rejects.toMatchObject({ message: BRAK_POLACZENIA });
+
+    odpowiedz(500, "Internal Server Error", "text/plain");
+    await expect(zapytanieAgentow("GET", "/api/agenci/zadania")).rejects.toMatchObject({ message: SERWER_NIE_ODPOWIADA });
+    await expect(researchApi.collections()).rejects.toMatchObject({ message: SERWER_NIE_ODPOWIADA });
   });
 });
 

@@ -7,7 +7,8 @@
 // Nie pada tu słowo „kredyty”: jednostka rozliczeniowa jest nasza, nie użytkownika.
 // Człowiek ma wiedzieć, że praca stanęła i jak ją wznowić, a nie ile czego mu zabrakło.
 
-const PRZYCISK = "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
+import { Button } from "../ui";
+
 
 export function BrakKredytow({
   komunikat,
@@ -29,16 +30,15 @@ export function BrakKredytow({
       </h2>
       <p className="mt-1 text-sm text-muted">{komunikat}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          type="button"
+        <Button
+          variant="primary"
           onClick={onDokup}
-          className={`${PRZYCISK} bg-accent-fill text-on-accent hover:bg-accent-fill-hover`}
         >
           Przedłuż dostęp
-        </button>
-        <button type="button" onClick={onZamknij} className={`${PRZYCISK} border border-line text-muted hover:text-fg`}>
+        </Button>
+        <Button variant="secondary" onClick={onZamknij}>
           Zamknij
-        </button>
+        </Button>
       </div>
     </section>
   );

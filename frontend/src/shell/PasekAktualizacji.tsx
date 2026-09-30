@@ -13,6 +13,7 @@
 
 import { useState } from "react";
 import { usePwa } from "../pwa";
+import { Button } from "../ui";
 
 export function PasekAktualizacji() {
   const pwa = usePwa();
@@ -25,20 +26,21 @@ export function PasekAktualizacji() {
       <span className="hidden min-w-0 flex-1 truncate text-muted sm:inline">
         Odświeżenie wczyta ją od razu. Rozmowy i pliki zostają na koncie.
       </span>
-      <button
-        type="button"
-        className="ml-auto shrink-0 rounded-lg bg-accent-fill px-3 py-1 font-medium text-on-accent"
+      <Button
+        variant="primary"
+        size="sm"
+        className="ml-auto"
         onClick={pwa.update}
       >
         Odśwież
-      </button>
-      <button
-        type="button"
-        className="shrink-0 rounded-lg px-2 py-1 text-muted hover:text-fg"
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={() => setSchowany(true)}
       >
         Później
-      </button>
+      </Button>
     </div>
   );
 }

@@ -37,9 +37,10 @@ export function sitePrefix(address: string): string {
   return `[Strona: ${address}]\n`;
 }
 
-/** Tekst wiadomości bez technicznego znacznika strony (do wyświetlenia). */
+/** Tekst wiadomości bez technicznych znaczników (do wyświetlenia): adresu strony i wzorca
+ *  (`[Wzorzec: <układ> | <katalog>]`), którego agent potrzebuje, a klient nie ma po co widzieć. */
 export function stripSitePrefix(text: string): string {
-  return text.replace(/^\[Strona: [a-z0-9-]+\]\n?/, "");
+  return text.replace(/^(?:\[Strona: [a-z0-9-]+\]\n?)?(?:\[Wzorzec: [^\]\n]*\]\n?)?/, "");
 }
 
 export type Device = "desktop" | "tablet" | "phone";

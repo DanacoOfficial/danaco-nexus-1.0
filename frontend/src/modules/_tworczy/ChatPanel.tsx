@@ -5,6 +5,7 @@ import { uploadFile, type FileInfo } from "../../api";
 import { CloseIcon, PaperclipIcon, SendIcon, StopIcon } from "../../components/icons";
 import { PreviewModal } from "../../components/PreviewModal";
 import { AssistantMessage, UserMessage } from "../../components/Turns";
+import { IconButton } from "../../ui";
 import type { ConversationState } from "./useConversation";
 import { ErrorBanner } from "./ui";
 
@@ -152,15 +153,14 @@ export function ChatPanel({ conversation, conversationId, placeholder, empty, pr
               <StopIcon size={16} />
             </button>
           ) : (
-            <button
-              type="button"
-              className="icon-btn bg-accent-fill text-on-accent hover:bg-accent-fill-hover hover:text-on-accent"
+            <IconButton
+              variant="primary"
+              icon={<SendIcon size={16} />}
+              label="Wyślij"
+              hideTooltip
               onClick={submit}
               disabled={(!text.trim() && !files.length) || uploading > 0 || !conversationId}
-              aria-label="Wyślij"
-            >
-              <SendIcon size={16} />
-            </button>
+            />
           )}
         </div>
       </div>

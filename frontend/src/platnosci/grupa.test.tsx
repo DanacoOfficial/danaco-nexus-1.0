@@ -4,7 +4,7 @@
 // tego, co w tym panelu kosztuje pieniądze albo odbiera komuś dostęp: kto może zapraszać,
 // kto kogo usuwa i czy rzeczy nieodwracalne nie stoją na wierzchu jako zwykłe przyciski.
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../api";
 import { Grupa } from "./Grupa";
@@ -44,6 +44,25 @@ function grupa(nadpisz: Partial<GrupaInfo> = {}): GrupaInfo {
 }
 
 describe("panel grupy", () => {
+  it("rozwiązanie grupy pyta w oknie aplikacji, nie w oknie przeglądarki", async () => {
+    vi.spyOn(grupaApi, "moja").mockResolvedValue({ grupa: grupa() });
+    const rozwiaz = vi.spyOn(grupaApi, "rozwiaz").mockResolvedValue({ grupa: null });
+    const okno = vi.spyOn(window, "confirm");
+    render(<Grupa />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Rozwiąż grupę" }));
+    const pytanie = await screen.findByRole("dialog", { name: "Rozwiązać grupę?" });
+    expect(pytanie.textContent).toContain("Każdy wróci do rozliczania się na własnym koncie.");
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(rozwiaz).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Rozwiąż grupę" }));
+    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Rozwiąż grupę" }));
+    await waitFor(() => expect(rozwiaz).toHaveBeenCalledTimes(1));
+    expect(okno).not.toHaveBeenCalled();
+  });
+
   it("bez grupy tłumaczy, na czym polega plan, i pozwala ją założyć", async () => {
     vi.spyOn(grupaApi, "moja").mockResolvedValue({ grupa: null, miejsca: 5 });
     const zaloz = vi.spyOn(grupaApi, "zaloz").mockResolvedValue({ grupa: grupa() });

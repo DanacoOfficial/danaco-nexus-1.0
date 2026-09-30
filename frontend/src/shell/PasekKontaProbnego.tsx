@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { platnosciApi, type KredytyInfo } from "../platnosci/api";
+import { Button } from "../ui";
 
 /** Zdanie o pozostałym dostępie — bez liczb, tak jak wszędzie indziej w produkcie. */
 const OPISY: Record<KredytyInfo["stan"], string> = {
@@ -42,14 +43,15 @@ export function PasekKontaProbnego({ onZaloz }: { onZaloz: () => void }) {
           {OPISY[dostep.stan]}
         </span>
       )}
-      <button
-        type="button"
+      <Button
+        variant="primary"
+        size="sm"
         onClick={onZaloz}
         // „accent-fill”, nie „accent”: biel na akcencie tekstowym daje 2,48:1 (DESIGN_SYSTEM, 4.4).
-        className="ml-auto shrink-0 rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover"
+        className="ml-auto"
       >
         Załóż konto
-      </button>
+      </Button>
     </div>
   );
 }
