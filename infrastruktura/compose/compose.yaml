@@ -11,7 +11,7 @@ x-service-env: &service-env
   VALKEY_URL: redis://valkey:6379
   NEXUS_KEK: ${NEXUS_KEK:?run gen-dev-env.sh}
   PORTAL_ORIGIN: http://localhost:8443
-  ACCOUNT_ISSUER: http://account-api:8080
+  ACCOUNT_ISSUER: http://localhost:47300
   ACCOUNT_JWKS_URL: http://account-api:8080/.well-known/jwks.json
 
 services:
@@ -102,7 +102,7 @@ services:
     environment:
       <<: *service-env
       PORT: '8080'
-      PUBLIC_ORIGIN: http://account-api:8080
+      PUBLIC_ORIGIN: http://localhost:47300
       DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/account
       CSRF_SECRET: ${CSRF_SECRET:?run gen-dev-env.sh}
       SMTP_URL: smtp://mailpit:1025
@@ -125,7 +125,7 @@ services:
       <<: *service-env
       PORT: '8080'
       SYNC_PORT: '8081'
-      PUBLIC_ORIGIN: http://account-api:8080
+      PUBLIC_ORIGIN: http://localhost:47300
       DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/account
       CSRF_SECRET: ${CSRF_SECRET}
       SMTP_URL: smtp://mailpit:1025
