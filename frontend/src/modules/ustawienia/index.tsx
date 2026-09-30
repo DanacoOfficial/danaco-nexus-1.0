@@ -136,7 +136,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
 
   /** Wylogowanie z okna konta: sesja kończy się na serwerze, a ekran wraca do logowania. */
   const wyloguj = async () => {
-    setStan("Wylogowuję…");
+    setStan("Wylogowywanie…");
     try {
       await api.logout();
     } catch {
@@ -457,7 +457,7 @@ function Bezpieczenstwo() {
   useEffect(wczytaj, [wczytaj]);
 
   const zakoncz = async () => {
-    setStan("Wylogowuję…");
+    setStan("Wylogowywanie…");
     try {
       const wynik = await apiRequest<{ zakonczone: number }>("POST", "/api/konto/sesje/zakoncz-pozostale");
       setStan(

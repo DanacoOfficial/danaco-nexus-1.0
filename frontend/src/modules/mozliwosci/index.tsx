@@ -121,7 +121,7 @@ function Strona({ openChat }: ModulePageProps) {
         <div className="mx-auto w-full max-w-5xl px-5 py-8">
           <p className="max-w-2xl text-sm text-muted">
             {LICZBA_NARZEDZI} narzędzi w {DZIEDZINY.length} dziedzinach. Nie musisz ich wybierać ani
-            zapamiętywać – piszesz zdaniem, co ma powstać, a agent sam sięga po to, czego trzeba.
+            zapamiętywać – piszesz zdaniem, co ma powstać, a agent samodzielnie sięga po to, czego trzeba.
             Przykład pod każdym narzędziem możesz kliknąć i wysłać.
           </p>
 
@@ -164,7 +164,7 @@ function Strona({ openChat }: ModulePageProps) {
 
           {widoczne.length === 0 && (
             <p className="mt-10 text-center text-sm text-muted">
-              Nic nie pasuje do „{szukane}”. Spróbuj innego słowa — albo po prostu opisz zadanie w rozmowie.
+              Nic nie pasuje do „{szukane}”. Spróbuj innego słowa albo po prostu opisz zadanie w rozmowie.
             </p>
           )}
 

@@ -75,6 +75,8 @@ describe("Wyloguj w Ustawieniach", () => {
 
       fireEvent.click(await screen.findByRole("button", { name: "Wyloguj" }));
 
+      // Stan w formie bezosobowej, nie „Wylogowuję…”.
+      expect(await screen.findByText("Wylogowywanie…")).toBeTruthy();
       await waitFor(() => expect(przejdz).toHaveBeenCalledWith("/zaloguj"));
       expect(wywolania).toContainEqual({ metoda: "POST", adres: "/api/auth/logout" });
     } finally {

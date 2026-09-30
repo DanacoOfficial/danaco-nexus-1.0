@@ -154,8 +154,8 @@ export const researchApi = {
 
 export const ACTIVE = new Set(["queued", "running"]);
 
-/** Nazwa domyślnej kolekcji badań w bazie („Research”) to identyfikator założony przy pierwszym
- *  badaniu, a nie etykieta: zmiana nazwy rozjechałaby istniejące kolekcje. Klient widzi polską. */
+/** Nazwa domyślnej kolekcji badań na kontach sprzed zmiany („Research”). Serwer ich nie przenosi
+ *  (nowe konta dostają od razu „Badania”), więc klient pokazuje tę nazwę po polsku. */
 export const KOLEKCJA_BADAN = "Research";
 
 /** Nazwa kolekcji do wyświetlenia: polska nazwa domyślnej kolekcji badań, reszta bez zmian. */
