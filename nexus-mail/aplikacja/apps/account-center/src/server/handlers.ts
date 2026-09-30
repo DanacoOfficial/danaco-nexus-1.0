@@ -1,6 +1,7 @@
 import { authRoutes, crossSiteRejected, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
 import { z } from 'zod';
 import { CenterError, checkAvailability, createMailbox, listMailboxes, setAliases } from './mailboxes';
+import { consume, CREATE_LIMITS } from './rate-limit';
 import { runtime } from './runtime';
 
 const routes = authRoutes(runtime);
@@ -35,6 +36,15 @@ async function guarded(action: () => Promise<unknown>): Promise<Response> {
     if (error instanceof CenterError) return problem(error.status, error.code, error.message, error.details);
     throw error;
   }
+}
+
+/**
+ * Client address as seen by the reverse proxy (Caddy sets `x-forwarded-for`; the last entry is the
+ * one it appended, which a client cannot forge).
+ */
+export function clientAddress(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  return forwarded?.split(',').pop()?.trim() || 'unknown';
 }
 
 const session = (request: Request) => readCookie(request.headers.get('cookie'), SESSION_COOKIE);
@@ -76,10 +86,17 @@ export async function aliases(request: Request, mailboxId: string): Promise<Resp
 
 /** `POST /api/mailboxes` — creates a mailbox for the signed-in person. */
 export async function create(request: Request): Promise<Response> {
-  const { mailboxes: context, publicOrigin } = runtime();
+  const { mailboxes: context, publicOrigin, counters } = runtime();
   if (crossSiteRejected(request, publicOrigin))
     return problem(403, 'cross-site', 'Cross-site request refused');
   const parsed = CreateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return problem(400, 'invalid-request', 'Enter a name and a domain');
+  // Limits count attempts, successful or not, so guessing addresses cannot be used to probe.
+  const ip = clientAddress(request);
+  const sessionId = session(request) ?? 'anonymous';
+  const allowed =
+    (await consume(counters, CREATE_LIMITS.ip, ip)) &&
+    (await consume(counters, CREATE_LIMITS.session, sessionId));
+  if (!allowed) return problem(429, 'rate-limited', 'Too many new mailboxes. Try again tomorrow.');
   return guarded(() => createMailbox(context, session(request), parsed.data));
 }
