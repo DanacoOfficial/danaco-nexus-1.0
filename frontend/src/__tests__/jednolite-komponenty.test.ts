@@ -21,7 +21,6 @@ const WYLACZONE = [
 /** Jawna lista tymczasowa: miejsca migruje inny wykonawca; każdy wpis znika razem z jego zmianą. */
 const TYMCZASOWE = [
   "modules/pliki/", // usuwa W3 (karta 8.4)
-  "modules/cloud/", // usuwa W3 (karta 8.4)
 ];
 
 /** Miejsca, w których przycisk główny ma jeszcze własny wygląd; każde należy do innego wykonawcy. */
