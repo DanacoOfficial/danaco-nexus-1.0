@@ -381,6 +381,50 @@ describe('mail operations', () => {
     expect(await refused.api.cancelSubmission('sub1')).toBe(false);
   });
 
+  it('reads, creates, replaces and activates the rules Sieve script', async () => {
+    const sets: Record<string, unknown>[] = [];
+    let scripts: { id: string; name: string; blobId: string; isActive: boolean }[] = [];
+    let failure: Record<string, unknown> | null = null;
+    const fake = server(
+      {
+        'SieveScript/get': () => ({ list: scripts }),
+        'SieveScript/set': (args) => {
+          sets.push(args);
+          if (failure) return failure;
+          if (args['create']) scripts = [{ id: 's1', name: 'rules', blobId: 'b1', isActive: true }];
+          return { created: args['create'] ? { rules: { id: 's1' } } : undefined, updated: { s1: null } };
+        },
+      },
+      (url, init) => {
+        if (url.includes('/jmap/upload/')) {
+          expect(init.headers['content-type']).toBe('application/sieve');
+          return Response.json({ blobId: 'b2', type: 'application/sieve', size: 10 });
+        }
+        if (url.includes('/jmap/download/')) return new Response('require ["fileinto"];');
+        return new Response(null, { status: 204 });
+      },
+    );
+    const api = new MailApi(client(fake.fetch).client, 'a1');
+    expect(await api.sieveScript('rules')).toBeNull();
+    await api.saveSieveScript('rules', 'require ["fileinto"];');
+    expect(sets[0]).toMatchObject({
+      create: { rules: { name: 'rules', blobId: 'b2' } },
+      onSuccessActivateScript: '#rules',
+    });
+    expect(await api.sieveScript('rules')).toEqual({ id: 's1', content: 'require ["fileinto"];' });
+    await api.saveSieveScript('rules', 'x');
+    expect(sets[1]).toMatchObject({ update: { s1: { blobId: 'b2' } }, onSuccessActivateScript: 's1' });
+    failure = { notUpdated: { s1: { type: 'invalidScript', description: 'line 1' } } };
+    await expect(api.saveSieveScript('rules', 'bad')).rejects.toThrow(
+      'Sieve script not saved: invalidScript (line 1)',
+    );
+    failure = { notUpdated: { s1: { type: 'forbidden' } } };
+    await expect(api.saveSieveScript('rules', 'bad')).rejects.toThrow('Sieve script not saved: forbidden');
+    scripts = [];
+    failure = { notCreated: { rules: { type: 'quotaExceeded' } } };
+    await expect(api.saveSieveScript('rules', 'x')).rejects.toThrow('quotaExceeded');
+  });
+
   it('forwards the remaining calls with the account and capabilities', async () => {
     const seen: string[] = [];
     const answer = (name: string) => (args: Record<string, unknown>) => {

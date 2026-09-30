@@ -13,6 +13,7 @@ import {
   type Mailbox,
   type QueryResponse,
   type SetResponse,
+  type SieveScript,
   type Thread,
   type VacationResponse,
 } from './types.js';
@@ -257,6 +258,57 @@ export class MailApi {
       [CAPABILITIES.mail, CAPABILITIES.vacationResponse],
     );
     return result.list[0];
+  }
+
+  /** Text of the account's Sieve script with the given name (RFC 9661), or null when absent. */
+  async sieveScript(name: string): Promise<{ id: Id; content: string } | null> {
+    const scripts = await this.client.call<GetResponse<SieveScript>>(
+      'SieveScript/get',
+      { accountId: this.accountId, ids: null },
+      [CAPABILITIES.sieve],
+    );
+    const script = scripts.list.find((entry) => entry.name === name);
+    if (!script) return null;
+    const response = await this.client.download(
+      this.accountId,
+      script.blobId,
+      `${name}.siv`,
+      'application/sieve',
+    );
+    return { id: script.id, content: await response.text() };
+  }
+
+  /**
+   * Stores a Sieve script under a name and makes it the active one: the text is uploaded as a
+   * blob, then created or replaced in one SieveScript/set that also activates it.
+   */
+  async saveSieveScript(name: string, content: string): Promise<void> {
+    const { blobId } = await this.client.upload(
+      this.accountId,
+      new TextEncoder().encode(content),
+      'application/sieve',
+    );
+    const existing = await this.client.call<GetResponse<SieveScript>>(
+      'SieveScript/get',
+      { accountId: this.accountId, ids: null, properties: ['name'] },
+      [CAPABILITIES.sieve],
+    );
+    const current = existing.list.find((entry) => entry.name === name);
+    const result = await this.client.call<SetResponse<SieveScript>>(
+      'SieveScript/set',
+      {
+        accountId: this.accountId,
+        ...(current
+          ? { update: { [current.id]: { blobId } }, onSuccessActivateScript: current.id }
+          : { create: { rules: { name, blobId } }, onSuccessActivateScript: '#rules' }),
+      },
+      [CAPABILITIES.sieve],
+    );
+    const failure = current ? result.notUpdated?.[current.id] : result.notCreated?.['rules'];
+    if (failure)
+      throw new Error(
+        `Sieve script not saved: ${failure.type}${failure.description ? ` (${failure.description})` : ''}`,
+      );
   }
 
   async setVacation(patch: Partial<Omit<VacationResponse, 'id'>>): Promise<void> {
