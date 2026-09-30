@@ -1,5 +1,5 @@
-# Keeps the commit-pinned GitHub Actions (uses: owner/action@<sha> # <tag>) and npm packages
-# current; Dependabot rewrites the SHA and the tag comment together.
+# Keeps the commit-pinned GitHub Actions (uses: owner/action@<sha> # <tag>), the npm packages of
+# the update server and the E2E suite, and the compose images current.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,7 +10,11 @@ updates:
       actions:
         patterns: ['*']
   - package-ecosystem: npm
-    directory: /
+    directories: [/update-server, /e2e]
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+  - package-ecosystem: docker-compose
+    directory: /compose
+    schedule:
+      interval: weekly
