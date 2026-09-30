@@ -538,6 +538,8 @@ class SesjaPodgladu:
         self._sygnal = asyncio.Event()
         self.zgubione_klatki = 0
         self.zgubione_wpisy = 0
+        self._najazd_w_toku = False
+        self._ostatni_najazd: dict[str, float] | None = None
         self.zamkniete: str | None = None
         self._zadania_tla: set[asyncio.Task[Any]] = set()
 
@@ -811,6 +813,9 @@ class SesjaPodgladu:
             parametry["deltaX"] = _liczba(m.get("dx"), -5000, 5000, 0)
             parametry["deltaY"] = _liczba(m.get("dy"), -5000, 5000, 0)
         await self._polecenie("Input.dispatchMouseEvent", parametry)
+        if self.wskazywanie and typ == "mouseMoved" and not self._najazd_w_toku:
+            self._najazd_w_toku = True
+            self._w_tle(self._najazd(int(x), int(y)))
 
     async def _klawisz(self, m: dict[str, Any]) -> None:
         if not self._wymagaj_przejecia():
@@ -888,13 +893,38 @@ class SesjaPodgladu:
         else:
             await self._polecenie("Overlay.setInspectMode", {"mode": "none", "highlightConfig": {}})
             await self._polecenie("Overlay.hideHighlight")
+            if self._ostatni_najazd is not None:
+                self._ostatni_najazd = None
+                self._wymien_najazd(None)
         self.wskazywanie = wlacz
+
+    async def _najazd(self, x: int, y: int) -> None:
+        """Obrys elementu pod wskaźnikiem we wskazywaniu (nakładka Chromium nie trafia do strumienia)."""
+        try:
+            trafiony = await self._polecenie("DOM.getNodeForLocation", {"x": x, "y": y})
+            identyfikator = (trafiony or {}).get("backendNodeId")
+            obrys = None
+            if isinstance(identyfikator, int):
+                model = await self._polecenie("DOM.getBoxModel", {"backendNodeId": identyfikator})
+                if model and "model" in model:
+                    obrys = pudelko_elementu(model["model"])[1]
+            if self.wskazywanie and obrys != self._ostatni_najazd:
+                self._ostatni_najazd = obrys
+                self._wymien_najazd(obrys)
+        finally:
+            self._najazd_w_toku = False
+
+    def _wymien_najazd(self, obrys: dict[str, float] | None) -> None:
+        """Komunikat „najazd” zastępuje poprzedni, jeszcze niewysłany — liczy się tylko ostatni."""
+        self._krytyczne = deque(k for k in self._krytyczne if k["typ"] != "najazd")
+        self.komunikat("najazd", obrys=obrys)
 
     async def _wskazano(self, identyfikator_zaplecza: Any) -> None:
         """Użytkownik kliknął element w trybie wskazywania: opis trafia do panelu, tryb się wyłącza."""
         if not isinstance(identyfikator_zaplecza, int):
             return
         self.wskazywanie = False
+        self._ostatni_najazd = None
         await self._polecenie("Overlay.setInspectMode", {"mode": "none", "highlightConfig": {}})
         wyniki = await self._polecenie(
             "DOM.pushNodesByBackendIdsToFrontend", {"backendNodeIds": [identyfikator_zaplecza]}

@@ -822,6 +822,31 @@ async def test_select_an_element_wlacza_tryb_wskazywania_i_opisuje_kliknity_elem
         zadanie.cancel()
 
 
+async def test_najazd_we_wskazywaniu_wysyla_obrys_elementu_pod_wskaznikiem() -> None:
+    atrapa = AtrapaCdp()
+    _przygotuj_inspektora(atrapa)
+    atrapa.odpowiedzi["DOM.getNodeForLocation"] = {"backendNodeId": 9}
+    sesja, atrapa, odbiornik, zadanie = await sesja_z_atrapa(atrapa)
+    try:
+        atrapa.emituj("Page.screencastFrame", klatka(1))
+        await sesja.obsluz({"typ": "przejmij"})
+        await sesja.obsluz(
+            {"typ": "mysz", "zdarzenie": "ruch", "x": 60, "y": 60}
+        )  # bez wskazywania: brak najazdu
+        await oproznij(sesja)
+        assert not odbiornik.typy("najazd")
+        await sesja.obsluz({"typ": "wskazywanie", "wlacz": True})
+        await sesja.obsluz({"typ": "mysz", "zdarzenie": "ruch", "x": 60, "y": 60})
+        await poczekaj(lambda: odbiornik.typy("najazd"))
+        assert atrapa.parametry("DOM.getNodeForLocation") == [{"x": 60, "y": 60}]
+        assert odbiornik.typy("najazd")[-1]["obrys"] == {"x": 38.0, "y": 38.0, "w": 224.0, "h": 64.0}
+        await sesja.obsluz({"typ": "wskazywanie", "wlacz": False})
+        await oproznij(sesja)
+        assert odbiornik.typy("najazd")[-1]["obrys"] is None
+    finally:
+        zadanie.cancel()
+
+
 async def test_pobranie_wezla_po_selektorze() -> None:
     atrapa = AtrapaCdp()
     _przygotuj_inspektora(atrapa)
