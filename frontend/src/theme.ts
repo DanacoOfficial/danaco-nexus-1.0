@@ -1,5 +1,7 @@
 // Motyw interfejsu: ciemny (domyślny), jasny albo zgodny z systemem.
 
+import { zapiszPreferencje } from "./preferencje";
+
 export type ThemeChoice = "dark" | "light" | "system";
 
 const STORAGE_KEY = "nexus-theme";
@@ -34,6 +36,19 @@ export function saveTheme(choice: ThemeChoice): void {
     // Wybór obowiązuje do zamknięcia karty.
   }
   applyTheme(choice);
+}
+
+/**
+ * Jedyna droga zmiany motywu: kopia lokalna (pierwsza klatka po przeładowaniu), zastosowanie
+ * w oknie i zapis na koncie. Wołają ją menu konta, paleta poleceń i Ustawienia – dzięki temu
+ * motyw wybrany w dowolnym z nich przetrwa przeładowanie i kolejne logowanie.
+ */
+export function ustawMotyw(choice: ThemeChoice): Promise<void> {
+  saveTheme(choice);
+  return zapiszPreferencje({ motyw: choice }).then(
+    () => undefined,
+    () => undefined, // konto chwilowo niedostępne – wybór działa lokalnie
+  );
 }
 
 export function nextTheme(choice: ThemeChoice): ThemeChoice {

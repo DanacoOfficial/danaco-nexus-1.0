@@ -3,7 +3,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "./api";
 import { przySmianiePreferencji, wczytajPreferencje, zastosujRuch } from "./preferencje";
-import { applyTheme } from "./theme";
+import { saveTheme } from "./theme";
 import { Login } from "./components/Login";
 import { isStandalone, jestOknemAplikacji } from "./pwa";
 import { EkranStartowy } from "./shell/EkranStartowy";
@@ -191,7 +191,8 @@ function MainApp({
     startUstawiony.current = true;
     void wczytajPreferencje()
       .then((dane) => {
-        applyTheme(dane.motyw);
+        // Motyw konta jest źródłem prawdy; kopia lokalna schodzi się z nim od razu.
+        saveTheme(dane.motyw);
         zastosujRuch();
         const naStarcie = dane.modul_startowy;
         // „/” dochodzi tu tylko jako start aplikacji (`?source=pwa`, okno na Androida i komputer).

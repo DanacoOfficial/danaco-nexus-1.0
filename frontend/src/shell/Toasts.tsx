@@ -1,7 +1,7 @@
 // Krótkie powiadomienia w aplikacji (np. zadanie zakończone w innej rozmowie).
 
 import { useEffect } from "react";
-import { CheckIcon, CloseIcon } from "../components/icons";
+import { AlertIcon, CheckIcon, CloseIcon, StopIcon } from "../components/icons";
 import { NagranieStartu, ograniczonyRuch } from "../ruch";
 
 export interface Toast {
@@ -10,11 +10,14 @@ export interface Toast {
   body: string;
   actionLabel?: string;
   onAction?: () => void;
+  /** Ujęcie ikony: radość tylko przy sukcesie; domyślnie sukces. */
+  wariant?: "sukces" | "blad" | "neutralny";
 }
 
 const LIFETIME_MS = 9000;
 
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string) => void }) {
+  const wariant = toast.wariant ?? "sukces";
   useEffect(() => {
     const timer = window.setTimeout(() => onDismiss(toast.id), LIFETIME_MS);
     return () => window.clearTimeout(timer);
@@ -23,9 +26,13 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
     <div role="status" className="pointer-events-auto flex w-full animate-rise items-start gap-3 rounded-2xl border border-line bg-side px-4 py-3 shadow-2xl shadow-black/30">
       {/* Zakończone zadanie ma w pakiecie ruchu własne ujęcie (moment-sukces); przy
           ograniczonym ruchu zostaje znacznik. */}
-      {ograniczonyRuch() ? (
-        <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
-          <CheckIcon size={14} />
+      {ograniczonyRuch() || wariant !== "sukces" ? (
+        <span
+          className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full ${
+            wariant === "blad" ? "bg-danger-soft text-danger" : "bg-accent-soft text-accent"
+          }`}
+        >
+          {wariant === "blad" ? <AlertIcon size={14} /> : wariant === "neutralny" ? <StopIcon size={12} /> : <CheckIcon size={14} />}
         </span>
       ) : (
         <NagranieStartu nazwa="moment-sukces" className="mt-0.5 size-6 shrink-0 object-contain" />

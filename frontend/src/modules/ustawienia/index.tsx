@@ -12,10 +12,10 @@ import { api, apiRequest, speakText, type VoiceConfig } from "../../api";
 import { oznaczNowosciPrzeczytane } from "../../nowosci";
 import { disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { SettingsIcon } from "../../shell/icons";
-import { applyTheme, saveTheme, type ThemeChoice } from "../../theme";
+import { ustawMotyw, type ThemeChoice } from "../../theme";
 import { MODULES } from "../registry";
 import type { ModulePageProps, NexusModule } from "../registry";
-import { preferencje, wczytajPreferencje, zapiszPreferencje, type Preferencje } from "../../preferencje";
+import { preferencje, przySmianiePreferencji, wczytajPreferencje, zapiszPreferencje, type Preferencje } from "../../preferencje";
 import { Button, Input, Select, Switch } from "../../ui";
 
 /** Klucz głosu — ten sam, którego używa okno rozmowy głosowej. */
@@ -251,11 +251,7 @@ function Wyglad({ dane, ustaw }: { dane: Preferencje; ustaw: (zmiany: Partial<Pr
             type="button"
             role="radio"
             aria-checked={dane.motyw === pozycja.wartosc}
-            onClick={() => {
-              ustaw({ motyw: pozycja.wartosc });
-              saveTheme(pozycja.wartosc);
-              applyTheme(pozycja.wartosc);
-            }}
+            onClick={() => void ustawMotyw(pozycja.wartosc)}
             className={`ui-nacisk rounded-xl border px-4 py-3 text-left transition-colors ${
               dane.motyw === pozycja.wartosc
                 ? "border-accent bg-accent-soft text-accent"
@@ -583,6 +579,9 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
   const [dane, setDane] = useState<Preferencje>(preferencje);
   const [profil, setProfil] = useState<Profil | null>(null);
 
+  // Zmiana motywu (i każda inna zapisana gdzie indziej w oknie) od razu odświeża zaznaczenia.
+  useEffect(() => przySmianiePreferencji(setDane), []);
+
   useEffect(() => {
     wczytajPreferencje().then(setDane).catch(() => undefined);
     apiRequest<Profil>("GET", "/api/konto").then(setProfil).catch(() => setProfil(null));
@@ -594,6 +593,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
   }, []);
 
   return (
+    <div className="h-full overflow-y-auto">
     <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-6">
       <h1 className="font-heading text-2xl font-bold tracking-tight">Ustawienia</h1>
       <p className="mt-1 text-muted">Konto, wygląd, praca, głos, powiadomienia i Twoje dane.</p>
@@ -607,6 +607,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
         <CoNowego />
         <Skroty openModule={openModule} />
       </div>
+    </div>
     </div>
   );
 }

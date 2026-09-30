@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import type { ConversationSummary } from "../api";
+import { useConfirm } from "../modules/_biuro/ui";
+import { Menu } from "../ui/Menu";
 import { usePwa } from "../pwa";
 import { CardIcon, MoreIcon, PanelIcon, SearchIcon, SettingsIcon } from "../shell/icons";
 import { PasekDostepu } from "../platnosci/PasekDostepu";
-import { nextTheme, saveTheme, type ThemeChoice } from "../theme";
+import type { ThemeChoice } from "../theme";
 import {
+  CheckIcon,
   ChevronIcon,
   CloseIcon,
   EditIcon,
@@ -29,6 +32,7 @@ interface Props {
   cloudUrl: string;
   open: boolean;
   theme: ThemeChoice;
+  /** Wybór motywu z menu konta; powłoka zapisuje go jedną funkcją zmiany motywu (`ustawMotyw`). */
   onTheme: (theme: ThemeChoice) => void;
   onSelect: (id: string) => void;
   onNew: () => void;
@@ -46,7 +50,11 @@ interface Props {
   onClose: () => void;
 }
 
-const THEME_LABELS: Record<ThemeChoice, string> = { dark: "Motyw ciemny", light: "Motyw jasny", system: "Motyw systemu" };
+const OPCJE_MOTYWU: Array<{ wartosc: ThemeChoice; nazwa: string; Ikona: typeof MoonIcon }> = [
+  { wartosc: "dark", nazwa: "Ciemny", Ikona: MoonIcon },
+  { wartosc: "light", nazwa: "Jasny", Ikona: SunIcon },
+  { wartosc: "system", nazwa: "Jak w systemie", Ikona: MonitorIcon },
+];
 
 function groupLabel(date: Date): string {
   const today = new Date();
@@ -86,16 +94,40 @@ export function Sidebar(props: Props) {
     else groups.push([label, [conversation]]);
   }
 
+  // Potwierdzenie w oknie aplikacji (jak w modułach), nie w oknie przeglądarki.
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
+  const usunRozmowe = async (conversation: ConversationSummary) => {
+    // Usunięcie rozmowy z trwającym zadaniem kończy je razem z procesami
+    // w tle (piaskownica agenta), więc pytanie mówi o tym wprost.
+    const zgoda = await potwierdz(
+      conversation.active
+        ? {
+            title: "Zakończyć zadanie i usunąć rozmowę?",
+            message: (
+              <>
+                <p>Rozmowa „{conversation.title}” ma trwające zadanie.</p>
+                <p className="mt-2">
+                  Usunięcie zakończy je i wszystkie procesy uruchomione w tej rozmowie, także w tle, oraz skasuje
+                  rozmowę wraz z plikami.
+                </p>
+              </>
+            ),
+            confirmLabel: "Zakończ i usuń",
+            danger: true,
+          }
+        : {
+            title: "Usunąć rozmowę?",
+            message: <p>Rozmowa „{conversation.title}” zostanie usunięta wraz z jej plikami.</p>,
+            confirmLabel: "Usuń",
+            danger: true,
+          },
+    );
+    if (zgoda) props.onDelete(conversation.id);
+  };
+
   const commit = (id: string) => {
     if (draft.trim()) props.onRename(id, draft.trim());
     setEditing(null);
-  };
-
-  const ThemeIcon = props.theme === "dark" ? MoonIcon : props.theme === "light" ? SunIcon : MonitorIcon;
-  const changeTheme = () => {
-    const next = nextTheme(props.theme);
-    saveTheme(next);
-    props.onTheme(next);
   };
 
   return (
@@ -173,7 +205,15 @@ export function Sidebar(props: Props) {
           >
             <PlusIcon size={18} />
           </button>
-          <div className="relative shrink-0">
+          <div
+            className="relative shrink-0"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && menuOtwarte) {
+                event.preventDefault();
+                setMenuOtwarte(false);
+              }
+            }}
+          >
             <button
               type="button"
               onClick={() => setMenuOtwarte((otwarte) => !otwarte)}
@@ -224,19 +264,24 @@ export function Sidebar(props: Props) {
                     {editing === conversation.id ? (
                       <input
                         autoFocus
+                        aria-label="Nazwa rozmowy"
                         className="m-1 w-full rounded-md border border-accent bg-app px-2 py-1 text-sm outline-none"
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
                         onBlur={() => commit(conversation.id)}
                         onKeyDown={(event) => {
                           if (event.key === "Enter") commit(conversation.id);
-                          if (event.key === "Escape") setEditing(null);
+                          if (event.key === "Escape") {
+                            // Esc anuluje edycję i nie idzie dalej (nie zatrzymuje zadania w czacie).
+                            event.preventDefault();
+                            setEditing(null);
+                          }
                         }}
                       />
                     ) : (
                       <button
                         type="button"
-                        className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm"
+                        className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm max-md:min-h-11 max-md:pr-12"
                         onClick={() => props.onSelect(conversation.id)}
                         title={conversation.title}
                       >
@@ -245,10 +290,43 @@ export function Sidebar(props: Props) {
                       </button>
                     )}
                     {editing !== conversation.id && (
+                      // Na telefonie jedno menu „…” (cel 44 px) zamiast dwóch ikon, które
+                      // nachodziły na tytuł; na komputerze ikony pokazują się po wskazaniu.
+                      <div className="absolute top-1/2 right-0.5 -translate-y-1/2 md:hidden">
+                        <Menu
+                          label="Działania rozmowy"
+                          align="end"
+                          trigger={
+                            <button type="button" className="icon-btn size-11" aria-label={`Działania rozmowy: ${conversation.title}`}>
+                              <MoreIcon size={18} />
+                            </button>
+                          }
+                          items={[
+                            {
+                              id: "nazwa",
+                              label: "Zmień nazwę",
+                              icon: <EditIcon size={14} />,
+                              onSelect: () => {
+                                setEditing(conversation.id);
+                                setDraft(conversation.title);
+                              },
+                            },
+                            {
+                              id: "usun",
+                              label: "Usuń rozmowę",
+                              icon: <TrashIcon size={14} />,
+                              destructive: true,
+                              onSelect: () => void usunRozmowe(conversation),
+                            },
+                          ]}
+                        />
+                      </div>
+                    )}
+                    {editing !== conversation.id && (
                       <div
-                        className={`absolute right-1 flex gap-0.5 rounded-md bg-hover pl-2 ${
-                          active ? "flex" : "hidden group-hover:flex group-focus-within:flex"
-                        } max-md:flex max-md:bg-transparent`}
+                        className={`absolute right-1 gap-0.5 rounded-md bg-hover pl-2 ${
+                          active ? "hidden md:flex" : "hidden md:group-hover:flex md:group-focus-within:flex"
+                        }`}
                       >
                         <button
                           type="button"
@@ -265,18 +343,7 @@ export function Sidebar(props: Props) {
                           type="button"
                           className="icon-btn size-7 hover:text-danger"
                           aria-label="Usuń rozmowę"
-                          onClick={() => {
-                            // Usunięcie rozmowy z trwającym zadaniem kończy je razem z procesami
-                            // w tle (piaskownica agenta), więc pytanie mówi o tym wprost.
-                            const pytanie = conversation.active
-                              ? `Rozmowa „${conversation.title}” ma trwające zadanie.\n\n` +
-                                "Usunięcie zakończy je i wszystkie procesy uruchomione w tej rozmowie, " +
-                                "także w tle, oraz skasuje rozmowę wraz z plikami.\n\nZakończyć i usunąć?"
-                              : `Usunąć rozmowę „${conversation.title}” wraz z jej plikami?`;
-                            if (window.confirm(pytanie)) {
-                              props.onDelete(conversation.id);
-                            }
-                          }}
+                          onClick={() => void usunRozmowe(conversation)}
                         >
                           <TrashIcon size={14} />
                         </button>
@@ -321,7 +388,15 @@ export function Sidebar(props: Props) {
           {/* Konto jest wejściem do wszystkiego, co dotyczy „mnie”: ustawień, wyglądu,
             stanu dostępu, rozliczeń i wyjścia. Wcześniej stały tu dwie ikony bez nazwy
             i nic poza nimi — reszta była rozsypana po modułach albo nie było jej wcale. */}
-          <div className="relative">
+          <div
+            className="relative"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && kontoOtwarte) {
+                event.preventDefault();
+                setKontoOtwarte(false);
+              }
+            }}
+          >
             <button
               type="button"
               onClick={() => setKontoOtwarte((stan) => !stan)}
@@ -379,11 +454,24 @@ export function Sidebar(props: Props) {
                     </button>
                   </>
                 )}
-                {/* Motyw zostaje przełącznikiem: jedno kliknięcie zmienia wygląd i mówi,
-                  co jest ustawione teraz — bez schodzenia do osobnego ekranu. */}
-                <button type="button" role="menuitem" onClick={changeTheme} className={pozycjaMenu}>
-                  <ThemeIcon size={16} /> {THEME_LABELS[props.theme]}
-                </button>
+                {/* Motyw: trzy nazwane opcje z zaznaczeniem zamiast przełącznika w cyklu –
+                  widać, co jest ustawione, i można wybrać wprost. */}
+                <div role="group" aria-label="Motyw" className="border-t border-line/60">
+                  <div className="px-3 pt-2 pb-0.5 text-xs font-medium text-muted">Motyw</div>
+                  {OPCJE_MOTYWU.map(({ wartosc, nazwa, Ikona }) => (
+                    <button
+                      key={wartosc}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={props.theme === wartosc}
+                      onClick={() => props.onTheme(wartosc)}
+                      className={pozycjaMenu}
+                    >
+                      <Ikona size={16} /> {nazwa}
+                      {props.theme === wartosc && <CheckIcon size={14} className="ml-auto text-accent" />}
+                    </button>
+                  ))}
+                </div>
                 <button
                   type="button"
                   role="menuitem"
@@ -400,6 +488,8 @@ export function Sidebar(props: Props) {
           </div>
         </div>
       </aside>
+      {/* Poza `aside`: jego przesunięcie tworzy własny układ odniesienia dla `fixed`, a okno ma zakrywać cały ekran. */}
+      {oknoPotwierdzenia}
     </>
   );
 }

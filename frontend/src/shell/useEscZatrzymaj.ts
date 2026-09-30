@@ -1,27 +1,51 @@
 // Klawisz Esc zatrzymuje pracującego agenta (DESIGN_SYSTEM, rozdz. 2 — „praca agenta
-// jest jawna i przerywalna”). Gdy otwarte jest okno dialogowe albo arkusz, klawisz
-// należy do niego i przebieg zostaje bez zmian.
+// jest jawna i przerywalna”), ale wyłącznie w widoku czatu tej rozmowy. Esc użyty do zamknięcia
+// menu, listy, edycji nazwy, okna albo palety należy do nich i zadania nie rusza.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
-/** Nasłuch klawisza Esc, aktywny tylko wtedy, gdy trwa bieg. */
-export function useEscZatrzymaj(biegTrwa: boolean, zatrzymaj: () => void): void {
+/** Pole wiadomości: jedyny `textarea`, w którym Esc ma zatrzymywać zadanie. */
+const POLE_WIADOMOSCI = 'textarea[aria-label="Wiadomość do Nexusa"]';
+
+/** Elementy, w których Esc służy do czego innego (zamknięcie, anulowanie edycji). */
+const WLASNY_ESC = 'input, textarea, [role="menu"], [role="listbox"], [aria-expanded="true"]';
+
+/**
+ * Nasłuch klawisza Esc, aktywny tylko wtedy, gdy trwa bieg w widoku czatu.
+ * `obszar` to korzeń widoku rozmowy (treść i pole wiadomości): fokus poza nim nie zatrzymuje zadania.
+ */
+export function useEscZatrzymaj(biegTrwa: boolean, zatrzymaj: () => void, obszar?: RefObject<Element | null>): void {
   const uchwyt = useRef(zatrzymaj);
   uchwyt.current = zatrzymaj;
   useEffect(() => {
     if (!biegTrwa) return;
     const onKey = (event: KeyboardEvent) => {
-      if (!czyZatrzymac(event, document)) return;
+      if (!czyZatrzymac(event, document, obszar?.current ?? null)) return;
       event.preventDefault();
       uchwyt.current();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [biegTrwa]);
+  }, [biegTrwa, obszar]);
 }
 
-/** Czy to zdarzenie ma zatrzymać bieg (funkcja czysta — do testu bez powłoki). */
-export function czyZatrzymac(event: Pick<KeyboardEvent, "key" | "defaultPrevented">, dokument: Document): boolean {
+/**
+ * Czy to zdarzenie ma zatrzymać bieg (funkcja czysta — do testu bez powłoki).
+ * Prawda tylko dla Esc, którego nikt inny nie obsłużył, gdy nie ma okna dialogowego, a fokus jest
+ * w polu wiadomości albo na treści rozmowy (także bez fokusu – kliknięcie w tekst rozmowy
+ * zostawia fokus na `body`). Zdarzenia z innych pól i z otwartych menu, list i rozwijań są pomijane.
+ */
+export function czyZatrzymac(
+  event: Pick<KeyboardEvent, "key" | "defaultPrevented"> & { target?: EventTarget | null },
+  dokument: Document,
+  obszar?: Element | null,
+): boolean {
   if (event.key !== "Escape" || event.defaultPrevented) return false;
-  return dokument.querySelector('[role="dialog"], dialog[open]') === null;
+  if (dokument.querySelector('[role="dialog"], dialog[open]') !== null) return false;
+  const cel = event.target instanceof Element ? event.target : null;
+  const bezFokusu = cel === null || cel === dokument.body || cel === dokument.documentElement;
+  if (bezFokusu) return true;
+  if (obszar && !obszar.contains(cel)) return false;
+  if (cel.closest(POLE_WIADOMOSCI)) return true;
+  return cel.closest(WLASNY_ESC) === null;
 }

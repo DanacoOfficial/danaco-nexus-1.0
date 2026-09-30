@@ -275,6 +275,7 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
 
   const running = overview?.active.filter((task) => task.status === "running").length ?? 0;
   return (
+    <div className="h-full overflow-y-auto">
     <div className="mx-auto w-full max-w-4xl space-y-5 px-4 py-6">
       <header className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
@@ -327,6 +328,7 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
           ))}
         </section>
       )}
+    </div>
     </div>
   );
 }

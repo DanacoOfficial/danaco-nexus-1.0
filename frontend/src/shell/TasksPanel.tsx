@@ -6,7 +6,8 @@ import { CloseIcon, StopIcon } from "../components/icons";
 import { toolLabel } from "../runState";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { LayersIcon } from "./icons";
-import { startApi, type ActiveTask } from "./startApi";
+import { startApi, type ActiveTask, type StatusZadania } from "./startApi";
+import type { Toast } from "./Toasts";
 
 const POLL_BUSY_MS = 3000;
 const POLL_IDLE_MS = 15000;
@@ -15,6 +16,29 @@ const POLL_IDLE_MS = 15000;
 export function finishedSince(previous: ActiveTask[], current: ActiveTask[]): ActiveTask[] {
   const still = new Set(current.map((task) => task.run_id));
   return previous.filter((task) => !still.has(task.run_id));
+}
+
+/** Tytuł i wariant dymka według stanu zakończonego zadania: sukces tylko przy sukcesie. */
+export function opisZakonczenia(status: StatusZadania | null): Pick<Toast, "title" | "wariant"> {
+  if (status === "done") return { title: "Zakończone", wariant: "sukces" };
+  if (status === "error") return { title: "Nie powiodło się", wariant: "blad" };
+  if (status === "cancelled") return { title: "Anulowane", wariant: "neutralny" };
+  return { title: "Zadanie nie jest już w toku", wariant: "neutralny" };
+}
+
+/** Dymek o zadaniu, które skończyło się w tle; stan pobrany z serwera (`null` = nieznany). */
+export function powiadomienieOZadaniu(
+  task: ActiveTask,
+  status: StatusZadania | null,
+  otworz: (conversationId: string) => void,
+): Toast {
+  return {
+    id: task.run_id,
+    ...opisZakonczenia(status),
+    body: task.title,
+    actionLabel: "Otwórz rozmowę",
+    onAction: () => otworz(task.conversation_id),
+  };
 }
 
 export function elapsedLabel(since: string, now: number = Date.now()): string {
