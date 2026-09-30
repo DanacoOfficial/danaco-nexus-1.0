@@ -1,0 +1,158 @@
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { CupSigner, parseCup2Key } from './cup.js';
+import { buildResponse, type Release, SAFE_JSON_PREFIX, updateRequestSchema } from './omaha.js';
+
+/**
+ * HTTP front of the update server:
+ *   POST /service/update2/json  Omaha 4 update check, CUP-signed (X-Cup-Server-Proof + ETag)
+ *   POST /cr/report             updater crash report intake (stored by `sink`)
+ *   POST /log/                  updater event log intake (stored by `sink`)
+ *   GET  /healthz               liveness
+ * Errors are RFC 9457 problem documents.
+ */
+
+export const MAX_BODY_BYTES = 256 * 1024;
+export const MAX_REPORT_BYTES = 8 * 1024 * 1024;
+
+export interface IntakeSink {
+  crashReport(body: Buffer, contentType: string): Promise<void>;
+  eventLog(body: Buffer, contentType: string): Promise<void>;
+}
+
+export interface ServerOptions {
+  releases: () => readonly Release[];
+  signer: CupSigner;
+  sink: IntakeSink;
+  serverName: string;
+  now?: () => Date;
+  log?: (entry: Record<string, unknown>) => void;
+}
+
+class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    readonly title: string,
+    readonly detail?: string,
+  ) {
+    super(title);
+  }
+}
+
+function readBody(req: IncomingMessage, limit: number): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const declared = Number(req.headers['content-length'] ?? 0);
+    if (declared > limit) {
+      reject(new HttpError(413, 'Payload Too Large'));
+      req.resume();
+      return;
+    }
+    const chunks: Buffer[] = [];
+    let size = 0;
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(new HttpError(413, 'Payload Too Large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+function problem(res: ServerResponse, error: HttpError) {
+  res.writeHead(error.status, { 'content-type': 'application/problem+json' });
+  res.end(
+    JSON.stringify({
+      type: 'about:blank',
+      title: error.title,
+      status: error.status,
+      ...(error.detail ? { detail: error.detail } : {}),
+    }),
+  );
+}
+
+export function createHandler(options: ServerOptions) {
+  const now = options.now ?? (() => new Date());
+  const log = options.log ?? (() => undefined);
+
+  async function updateCheck(req: IncomingMessage, res: ServerResponse, url: URL) {
+    const cup = parseCup2Key(url.searchParams.get('cup2key') ?? undefined);
+    if (!cup) throw new HttpError(400, 'Bad Request', 'cup2key is required');
+    if (!options.signer.has(cup.keyId)) {
+      throw new HttpError(400, 'Bad Request', `Unknown CUP key ${cup.keyId}`);
+    }
+    const body = await readBody(req, MAX_BODY_BYTES);
+    let json: unknown;
+    try {
+      json = JSON.parse(body.toString('utf8'));
+    } catch {
+      throw new HttpError(400, 'Bad Request', 'Body is not JSON');
+    }
+    const parsed = updateRequestSchema.safeParse(json);
+    if (!parsed.success) throw new HttpError(400, 'Bad Request', 'Not an Omaha 4.0 request');
+    const request = parsed.data.request;
+    const response =
+      SAFE_JSON_PREFIX +
+      JSON.stringify(buildResponse(request, options.releases(), now(), options.serverName));
+    const proof = options.signer.proof(cup, body, response);
+    log({
+      msg: 'updatecheck',
+      apps: request.apps.map((app) => app.appid),
+      test: request.testsource !== '',
+    });
+    res.writeHead(200, {
+      'content-type': 'application/json',
+      'cache-control': 'no-store',
+      'x-cup-server-proof': proof,
+      etag: `W/"${proof}"`,
+    });
+    res.end(response);
+  }
+
+  async function intake(
+    req: IncomingMessage,
+    res: ServerResponse,
+    store: (body: Buffer, type: string) => Promise<void>,
+  ) {
+    const body = await readBody(req, MAX_REPORT_BYTES);
+    if (body.length === 0) throw new HttpError(400, 'Bad Request', 'Empty body');
+    await store(body, req.headers['content-type'] ?? 'application/octet-stream');
+    res.writeHead(204);
+    res.end();
+  }
+
+  return async (req: IncomingMessage, res: ServerResponse) => {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    try {
+      if (req.method === 'GET' && url.pathname === '/healthz') {
+        res.writeHead(200, { 'content-type': 'text/plain' });
+        res.end('ok');
+        return;
+      }
+      if (req.method !== 'POST') throw new HttpError(405, 'Method Not Allowed');
+      if (url.pathname === '/service/update2/json') return await updateCheck(req, res, url);
+      if (url.pathname === '/cr/report') {
+        return await intake(req, res, (b, t) => options.sink.crashReport(b, t));
+      }
+      if (url.pathname === '/log/' || url.pathname === '/log') {
+        return await intake(req, res, (b, t) => options.sink.eventLog(b, t));
+      }
+      throw new HttpError(404, 'Not Found');
+    } catch (error) {
+      if (error instanceof HttpError) {
+        problem(res, error);
+        return;
+      }
+      log({ msg: 'request failed', path: url.pathname, err: String(error) });
+      problem(res, new HttpError(500, 'Internal Server Error'));
+    }
+  };
+}
+
+export function createUpdateServer(options: ServerOptions): Server {
+  const handler = createHandler(options);
+  return createServer((req, res) => void handler(req, res));
+}
