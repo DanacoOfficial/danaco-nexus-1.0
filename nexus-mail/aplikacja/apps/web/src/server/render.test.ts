@@ -132,6 +132,32 @@ describe('message rendering', () => {
     expect((await renderEmail('a1', 'e1', false, 'light', unfetched.context)).status).toBe(200);
   });
 
+  it('names unnamed inline parts, tolerates missing text values and uses the global fetch', async () => {
+    const unnamed = await setup({
+      ...htmlEmail,
+      attachments: [{ partId: '3', blobId: 'b-logo', type: 'image/png', cid: '<logo>', name: null }],
+    });
+    const html = await (await renderEmail('a1', 'e1', false, 'light', unnamed.context)).text();
+    expect(html).toContain('/jmap/download/a1/b-logo/inline?accept=image%2Fpng');
+
+    const noValue = await setup({
+      bodyValues: {},
+      htmlBody: [],
+      textBody: [{ partId: 't', blobId: 'b', type: 'text/plain', cid: null, name: null }],
+      attachments: [],
+    });
+    expect((await renderEmail('a1', 'e1', false, 'light', noValue.context)).status).toBe(200);
+
+    const { fetch: scripted, ...withoutFetch } = noValue.context;
+    const original = globalThis.fetch;
+    globalThis.fetch = scripted;
+    try {
+      expect((await renderEmail('a1', 'e1', false, 'light', withoutFetch)).status).toBe(200);
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
   it('answers 401, 404 and 502 for missing sessions, messages and mail server failures', async () => {
     const missing = await setup(null);
     expect((await renderEmail('a1', 'e1', false, 'light', missing.context)).status).toBe(404);
