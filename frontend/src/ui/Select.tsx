@@ -118,7 +118,7 @@ export function Select<V extends string>({
           aria-labelledby={`${id}-etykieta`}
           aria-expanded={otwarta}
           aria-haspopup="listbox"
-          aria-controls={`${id}-lista`}
+          aria-controls={otwarta ? `${id}-lista` : undefined}
           aria-activedescendant={otwarta ? `${id}-opcja-${aktywna}` : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={opisPola(id, description, error)}

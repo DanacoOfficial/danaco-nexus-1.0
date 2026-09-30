@@ -119,6 +119,16 @@ describe("pola formularzy", () => {
     expect(zmiana).toHaveBeenCalledWith("");
   });
 
+  it("Select wskazuje listę w aria-controls dopiero po otwarciu (bez odwołania do nieistniejącego elementu)", () => {
+    render(<Select label="Kadr" value="a" onChange={() => undefined} options={[{ value: "a", label: "16:9" }, { value: "b", label: "1:1" }]} />);
+    const pole = screen.getByRole("combobox", { name: "Kadr" });
+    expect(pole.getAttribute("aria-controls")).toBeNull();
+
+    fireEvent.click(pole);
+
+    expect(pole.getAttribute("aria-controls")).toBe(screen.getByRole("listbox").id);
+  });
+
   it("Checkbox przekazuje ref, oznacza pole niepoprawne i wskazuje wspólny opis błędu", () => {
     const ref = createRef<HTMLButtonElement>();
     render(
