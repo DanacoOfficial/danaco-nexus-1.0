@@ -41,12 +41,12 @@ z listą pól powstała jedna tabela z sumą na dole.
 
 <figure>
 <img src="/przyklady/faktura-skan-przed.webp" alt="Zdjęcie faktury z telefonu: kartka przechylona, z cieniem i ziarnem, tekst wyblakły" width="672" height="510" loading="lazy" decoding="async">
-<figcaption>Przed: zdjęcie faktury z telefonu, przechylone, z cieniem i ziarnem.</figcaption>
+<figcaption style="color: var(--muted); text-align: center; font-size: 0.875rem">Przed: zdjęcie faktury z telefonu, przechylone, z cieniem i ziarnem.</figcaption>
 </figure>
 
 <figure>
 <img src="/przyklady/zestawienie-faktur-po.webp" alt="Arkusz z trzema fakturami: data, kontrahent, numer i kwota brutto, na dole suma 2 944,62 zł" width="720" height="217" loading="lazy" decoding="async">
-<figcaption>Po: zestawienie z trzech faktur, z sumą 2 944,62 zł na dole.</figcaption>
+<figcaption style="color: var(--muted); text-align: center; font-size: 0.875rem">Po: zestawienie z trzech faktur, z sumą 2 944,62 zł na dole.</figcaption>
 </figure>
 
 Pobierz pliki z przykładu: [arkusz XLSX](/przyklady/zestawienie-faktur.xlsx), [tabela w wersji

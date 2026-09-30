@@ -41,12 +41,12 @@ na polski. Tytuł, tabela i stopka zostały w tych samych miejscach.
 
 <figure>
 <img src="/przyklady/karta-en.webp" alt="Oryginał po angielsku: tytuł Office move checklist, zdanie wstępne i tabela zadań z trzema wierszami" width="640" height="420" loading="lazy" decoding="async">
-<figcaption>Przed: oryginał po angielsku.</figcaption>
+<figcaption style="color: var(--muted); text-align: center; font-size: 0.875rem">Przed: oryginał po angielsku.</figcaption>
 </figure>
 
 <figure>
 <img src="/przyklady/karta-pl.webp" alt="Przekład po polsku: tytuł Lista kontrolna przeprowadzki biura, zdanie wstępne i tabela w tym samym układzie" width="640" height="420" loading="lazy" decoding="async">
-<figcaption>Po: przekład po polsku w tym samym układzie.</figcaption>
+<figcaption style="color: var(--muted); text-align: center; font-size: 0.875rem">Po: przekład po polsku w tym samym układzie.</figcaption>
 </figure>
 
 Pobierz oba pliki: [oryginał (PDF)](/przyklady/karta-en.pdf) i [przekład (PDF)](/przyklady/karta-pl.pdf).

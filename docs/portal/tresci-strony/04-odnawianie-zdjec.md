@@ -41,12 +41,12 @@ kartkę do wydruku”. Poniżej odbitka na początku i na końcu pracy.
 
 <figure>
 <img src="/przyklady/zdjecie-przed.webp" alt="Wyblakła odbitka w sepii: uśmiechnięta kobieta w ogrodzie, kolory zszarzałe, obraz miękki i ziarnisty" width="800" height="800" loading="lazy" decoding="async">
-<figcaption>Przed: wyblakła odbitka.</figcaption>
+<figcaption style="color: var(--muted); text-align: center; font-size: 0.875rem">Przed: wyblakła odbitka.</figcaption>
 </figure>
 
 <figure>
 <img src="/przyklady/zdjecie-po.webp" alt="To samo zdjęcie po odnowieniu: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra" width="800" height="800" loading="lazy" decoding="async">
-<figcaption>Po: kolory i ostrość wróciły.</figcaption>
+<figcaption style="color: var(--muted); text-align: center; font-size: 0.875rem">Po: kolory i ostrość wróciły.</figcaption>
 </figure>
 
 [Pobierz kartkę A5 do druku (PDF)](/przyklady/kartka-urodzinowa-a5.pdf). To przykład poglądowy
