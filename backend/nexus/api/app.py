@@ -43,8 +43,7 @@ SECURITY_HEADERS = {
         "worker-src 'self'; manifest-src 'self'"
     ),
 }
-# Pliki, które przeglądarka musi zawsze sprawdzać: PWA (aktualizacje aplikacji) i skrypt narzędzi
-# inspekcji podglądu stron (`/podglad/narzedzia.js`, bez skrótu w nazwie).
+# Pliki PWA, które przeglądarka musi zawsze sprawdzać (aktualizacje aplikacji).
 NO_CACHE_FILES = frozenset(
     {"sw.js", "registerSW.js", "share-target.js", "manifest.webmanifest", "index.html", "narzedzia.js"}
 )
