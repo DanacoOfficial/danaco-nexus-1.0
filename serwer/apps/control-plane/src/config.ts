@@ -94,6 +94,8 @@ export const configSchema = z.object({
   /** Groups (distribution lists) one person may create, and members of each. */
   SELF_SERVICE_MAX_LISTS: z.coerce.number().int().min(0).max(100).default(5),
   SELF_SERVICE_MAX_LIST_MEMBERS: z.coerce.number().int().min(1).max(5000).default(100),
+  /** Custom domains one person may add. */
+  SELF_SERVICE_MAX_DOMAINS: z.coerce.number().int().min(0).max(100).default(3),
   /** Aliases a person may give each of their mailboxes. */
   SELF_SERVICE_MAX_ALIASES: z.coerce.number().int().min(0).max(50).default(10),
 });

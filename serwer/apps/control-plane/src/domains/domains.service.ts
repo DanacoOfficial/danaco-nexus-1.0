@@ -153,6 +153,43 @@ export class DomainsService {
     return this.get(name);
   }
 
+  /** Custom domains the person added in Account Center. */
+  async listForSelf(subject: string): Promise<DomainView[]> {
+    const owned = await this.store.domainsOwnedBy(subject);
+    return Promise.all(owned.map((name) => this.get(name)));
+  }
+
+  /** A person adding their own domain: never a system domain, up to the per-person limit. */
+  async createForSelf(rawName: string, subject: string): Promise<DomainView> {
+    const name = normalizeDomain(rawName);
+    if (this.config.SYSTEM_DOMAINS.includes(name)) {
+      throw new DomainProblem(409, 'domain-exists', 'Domain already exists');
+    }
+    if ((await this.store.domainsOwnedBy(subject)).length >= this.config.SELF_SERVICE_MAX_DOMAINS) {
+      throw new DomainProblem(409, 'domain-limit', 'Domain limit reached', undefined, {
+        limit: this.config.SELF_SERVICE_MAX_DOMAINS,
+      });
+    }
+    const created = await this.create(name, null, subject);
+    await this.store.insertDomainOwner(created.name, subject);
+    return created;
+  }
+
+  /** The domain if the person owns it; anyone else's domain answers as if it did not exist. */
+  async requireOwned(rawName: string, subject: string): Promise<string> {
+    const name = normalizeDomain(rawName);
+    if (!(await this.store.domainsOwnedBy(subject)).includes(name)) {
+      throw new DomainProblem(404, 'domain-not-found', 'Domain not found');
+    }
+    return name;
+  }
+
+  async removeForSelf(rawName: string, subject: string): Promise<void> {
+    const name = await this.requireOwned(rawName, subject);
+    await this.remove(name, subject);
+    await this.store.deleteDomainOwner(name);
+  }
+
   async records(name: string): Promise<ZoneRecord[]> {
     const domain = await this.require(name);
     const keys = (await this.store.dkimKeys(domain.name)).filter((key) => key.stage !== 'retired');

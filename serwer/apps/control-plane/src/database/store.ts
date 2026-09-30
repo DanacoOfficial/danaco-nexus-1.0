@@ -198,6 +198,27 @@ export class ControlPlaneStore {
     await this.db.query('DELETE FROM dkim_keys WHERE id = $1', [id]);
   }
 
+  // Custom domains owned by people
+
+  async insertDomainOwner(domain: string, ownerSubject: string): Promise<void> {
+    await this.db.query('INSERT INTO domain_owners (domain, owner_subject) VALUES ($1, $2)', [
+      domain,
+      ownerSubject,
+    ]);
+  }
+
+  async domainsOwnedBy(ownerSubject: string): Promise<string[]> {
+    const result = await this.db.query<{ domain: string }>(
+      'SELECT domain FROM domain_owners WHERE owner_subject = $1 ORDER BY domain',
+      [ownerSubject],
+    );
+    return result.rows.map((row) => row.domain);
+  }
+
+  async deleteDomainOwner(domain: string): Promise<void> {
+    await this.db.query('DELETE FROM domain_owners WHERE domain = $1', [domain]);
+  }
+
   // Groups owned by people (self-service lists)
 
   async insertListOwner(owner: ListOwnerRow): Promise<void> {
