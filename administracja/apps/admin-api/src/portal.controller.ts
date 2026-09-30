@@ -48,6 +48,9 @@ const Recipients = z.array(z.email()).max(5000);
 const ListBody = z.object({ localPart: z.string().regex(/^[a-z0-9._-]{1,64}$/), recipients: Recipients });
 const RecipientsBody = z.object({ recipients: Recipients });
 const AliasesBody = z.object({ aliases: z.array(z.email()).max(50) });
+const PolicyBody = z
+  .object({ mfaRequired: z.boolean(), passwordMinLength: z.number().int().min(8).max(128) })
+  .partial();
 /** One of address or Message-ID; the range defaults to the last day. */
 const TraceQuerySchema = z
   .object({
@@ -253,6 +256,20 @@ export class PortalController {
       parse(DomainName, domain),
       parse(MailboxId, id),
     );
+  }
+
+  @Get('organizations/:org/policy')
+  async policy(@Req() request: Request, @Param('org') org: string) {
+    return this.portal.policy(await this.subject(request), parse(Organization, org));
+  }
+
+  @Put('organizations/:org/policy')
+  async setPolicy(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
+    const policy = parse(PolicyBody, body);
+    return this.portal.setPolicy(await this.subject(request), parse(Organization, org), {
+      ...(policy.mfaRequired !== undefined ? { mfaRequired: policy.mfaRequired } : {}),
+      ...(policy.passwordMinLength !== undefined ? { passwordMinLength: policy.passwordMinLength } : {}),
+    });
   }
 
   @Get('users/:id/mailboxes')

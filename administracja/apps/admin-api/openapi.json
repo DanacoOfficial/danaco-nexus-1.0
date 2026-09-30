@@ -938,6 +938,86 @@
           }
         }
       }
+    },
+    "/v1/organizations/{org}/policy": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Organization"
+        }
+      ],
+      "get": {
+        "operationId": "getPolicy",
+        "summary": "Sign-in policy of the organization (policies.read)",
+        "responses": {
+          "200": {
+            "description": "Policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationPolicy"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setPolicy",
+        "summary": "Change the sign-in policy (policies.write)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mfaRequired": {
+                    "type": "boolean"
+                  },
+                  "passwordMinLength": {
+                    "type": "integer",
+                    "minimum": 8,
+                    "maximum": 128
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Policy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationPolicy"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "502": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1193,6 +1273,18 @@
           },
           "description": {
             "type": ["string", "null"]
+          }
+        }
+      },
+      "OrganizationPolicy": {
+        "type": "object",
+        "required": ["mfaRequired", "passwordMinLength"],
+        "properties": {
+          "mfaRequired": {
+            "type": "boolean"
+          },
+          "passwordMinLength": {
+            "type": "integer"
           }
         }
       }

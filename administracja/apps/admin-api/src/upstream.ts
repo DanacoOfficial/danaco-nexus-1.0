@@ -231,6 +231,16 @@ export interface TraceEvent {
   status: string | null;
 }
 
+export interface OrganizationPolicy {
+  mfaRequired: boolean;
+  passwordMinLength: number;
+}
+
+export interface Organization extends OrganizationPolicy {
+  id: string;
+  name: string;
+}
+
 export interface UserProfile {
   id: string;
   email: string;
@@ -297,8 +307,19 @@ export class AccountsClient {
     return result.users;
   }
 
-  async organizations(): Promise<{ id: string; name: string }[]> {
+  async organizations(): Promise<Organization[]> {
     return call('accounts', this.fetchImpl, this.url('/v1/admin/organizations'), await this.token());
+  }
+
+  /** Sign-in policy of an organization: second factor required and minimum password length. */
+  async updatePolicy(id: string, policy: Partial<OrganizationPolicy>): Promise<Organization> {
+    return call(
+      'accounts',
+      this.fetchImpl,
+      this.url(`/v1/admin/organizations/${encodeURIComponent(id)}`),
+      await this.token(),
+      { method: 'PATCH', body: policy },
+    );
   }
 
   async disable(id: string): Promise<void> {
