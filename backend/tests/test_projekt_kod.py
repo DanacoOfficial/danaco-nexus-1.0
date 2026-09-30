@@ -227,7 +227,14 @@ def test_spis_bibliotek_liczy_z_dysku_i_nie_wybiera_za_model(tmp_path: Path) -> 
 
 from fastapi.testclient import TestClient  # noqa: E402
 from test_api import HEADERS, client, set_password, settings  # noqa: E402, F401
-from test_edycja_plikow_kod import PROJEKT, dodaj_przebieg, sha, z_projektem, zaloguj  # noqa: E402, F401
+from test_edycja_plikow_kod import (  # noqa: E402, F401
+    PROJEKT,
+    dodaj_przebieg,
+    drugi_klient,
+    sha,
+    z_projektem,
+    zaloguj,
+)
 
 from nexus.api.modules.strony import SITE_CSP  # noqa: E402
 from nexus.config import Settings  # noqa: E402
@@ -297,10 +304,10 @@ def test_podglad_cudzy_projekt_i_sciezki_poza_projektem(client: TestClient, sett
         assert "nie" != odp.text
     (katalog / "dowiazanie.txt").symlink_to(katalog.parent / "tajne.txt")
     assert client.get(f"/api/kod/projekty/{PROJEKT}/podglad/dowiazanie.txt").status_code == 404
-    obcy = TestClient(client.app)
+    obcy = drugi_klient(client)
     assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     assert obcy.get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 404
-    assert TestClient(client.app).get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 401
+    assert drugi_klient(client).get(f"/api/kod/projekty/{PROJEKT}/podglad/index.html").status_code == 401
 
 
 def test_podglad_z_podpisanym_adresem_bez_ciasteczka(client: TestClient, settings: Settings) -> None:  # noqa: F811
@@ -309,7 +316,7 @@ def test_podglad_z_podpisanym_adresem_bez_ciasteczka(client: TestClient, setting
     (katalog / "index.html").write_text("<p>ramka</p>", encoding="utf-8")
     (katalog / "a.js").write_text("1", encoding="utf-8")
     adres = client.get(f"/api/kod/projekty/{PROJEKT}/podglad-adres").json()["adres"]
-    bez_sesji = TestClient(client.app)
+    bez_sesji = drugi_klient(client)
     strona = bez_sesji.get(adres + "index.html")
     assert strona.status_code == 200 and strona.headers["content-security-policy"] == SITE_CSP
     assert bez_sesji.get(adres + "a.js").status_code == 200
@@ -486,7 +493,7 @@ def test_wyszukiwanie_ma_limit_wynikow(client: TestClient, settings: Settings) -
 def test_operacje_na_plikach_wylacznie_dla_wlasciciela(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
     (katalog / "a.txt").write_text("a", encoding="utf-8")
-    obcy = TestClient(client.app)
+    obcy = drugi_klient(client)
     assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     baza = f"/api/kod/projekty/{PROJEKT}"
     assert obcy.post(f"{baza}/pliki", json={"sciezka": "x"}, headers=HEADERS).status_code == 404
@@ -517,7 +524,7 @@ def test_operacje_na_plikach_czekaja_na_przebieg_agenta(client: TestClient, sett
 
 
 def _drugie_konto(klient: TestClient) -> TestClient:
-    obcy = TestClient(klient.app)
+    obcy = drugi_klient(klient)
     assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     return obcy
 

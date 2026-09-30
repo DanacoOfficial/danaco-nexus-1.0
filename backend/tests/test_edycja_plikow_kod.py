@@ -34,6 +34,17 @@ def zaloguj(klient: TestClient) -> None:
     )
 
 
+def drugi_klient(klient: TestClient) -> TestClient:
+    """Drugi klient tej samej aplikacji z własnymi ciasteczkami (inne konto).
+
+    Dzieli z pierwszym portal i pętlę zdarzeń: bez tego każde żądanie startuje nową pętlę, a połączenia
+    asyncpg puli PostgreSQL, związane z pętlą pierwszego klienta, przestają działać.
+    """
+    drugi = TestClient(klient.app)
+    drugi.portal = klient.portal
+    return drugi
+
+
 def z_projektem(klient: TestClient, ustawienia: Settings, nazwa: str = PROJEKT) -> Path:  # noqa: F811
     set_password(ustawienia)
     zaloguj(klient)
@@ -178,7 +189,7 @@ def test_zapis_do_katalogu_i_pliku_binarnego_odrzucany(client: TestClient, setti
 def test_cudzy_projekt_jest_jak_nieistniejacy(client: TestClient, settings: Settings) -> None:  # noqa: F811
     katalog = z_projektem(client, settings)
     (katalog / "a.txt").write_text("x", encoding="utf-8")
-    obcy = TestClient(client.app)
+    obcy = drugi_klient(client)
     assert obcy.post("/api/auth/gosc", headers=HEADERS).status_code == 200
     wynik = zapisz(obcy, "a.txt", "podmiana", if_match=sha("x"))
     assert wynik.status_code == 404

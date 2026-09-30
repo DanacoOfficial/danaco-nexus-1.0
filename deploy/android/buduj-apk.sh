@@ -133,7 +133,7 @@ zainstaluj_jdk() {
     info="$(curl -fsSL "$api")"
     link="$(printf '%s' "$info" | grep -o '"link": *"[^"]*\.tar\.gz"' | head -1 | sed 's/.*"\(http[^"]*\)"/\1/')"
     sum="$(printf '%s' "$info" | grep -o '"checksum": *"[0-9a-f]\{64\}"' | head -1 | grep -o '[0-9a-f]\{64\}')"
-    [ -n "$link" ] && [ -n "$sum" ] || { echo "Nie udało się ustalić adresu JDK 21." >&2; exit 1; }
+    if [ -z "$link" ] || [ -z "$sum" ]; then echo "Nie udało się ustalić adresu JDK 21." >&2; exit 1; fi
     curl -fsSL -o "$archiwum" "$link"
     echo "$sum  $archiwum" | sha256sum -c --quiet
     rm -rf "$JDK.nowy" && mkdir -p "$JDK.nowy"
