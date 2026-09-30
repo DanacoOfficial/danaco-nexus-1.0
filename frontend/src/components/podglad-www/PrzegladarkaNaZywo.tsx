@@ -5,6 +5,14 @@
 // „Oddaj agentowi” agent czeka. Konsola, sieć i elementy pokazuje panel narzędzi inspekcji
 // (`renderujNarzedzia` — komponent NarzedziaInspekcji podglądu stron własnych, zasilany tym samym
 // interfejsem `ZrodloInspekcji`); bez niego działa wbudowany, prosty widok zdarzeń.
+//
+// Podpięcie (po scaleniu 7.2 i 5. wykonawcy do gałęzi grupy):
+//   import { PrzegladarkaNaZywo } from "../components/podglad-www/PrzegladarkaNaZywo";
+//   <PrzegladarkaNaZywo renderujNarzedzia={(zrodlo) => <NarzedziaInspekcji zrodlo={zrodlo} />} />
+// jako zawartość panelu `podglad-www` w trybie na żywo (komponent sam łączy się z serwerem i sam
+// rozłącza przy odmontowaniu; zamiast własnego kanału przyjmuje też `kanal` z zewnątrz, gdy dwa
+// miejsca mają pokazywać tę samą sesję). Wejście z kroku rozmowy, w którym agent używa narzędzi
+// `browser_*` („Pokaż na żywo”), otwiera ten panel — zmiana w Turns.tsx należy do 1. wykonawcy.
 
 import {
   type FormEvent,
