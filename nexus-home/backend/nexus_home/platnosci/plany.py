@@ -25,7 +25,7 @@ from sqlalchemy import select
 
 from nexus.config import get_settings
 from nexus.db import Database, utcnow
-from nexus.platnosci.konfiguracja import UstawieniaPlatnosci
+from nexus.platnosci.konfiguracja import OKRESY, UstawieniaPlatnosci
 from nexus.platnosci.model import Plan
 
 PLAN_DOMYSLNY = "osobisty"
@@ -241,3 +241,22 @@ def do_kupienia(pozycja: PlanKatalogu, okres: str, ustawienia: UstawieniaPlatnos
     if pozycja.oplata_za_miejsce and not ustawienia.cena_miejsca(okres):
         return False
     return kwota_gr > 0 and bool(ustawienia.cena_stripe(pozycja.kod, okres))
+
+
+def wyzszy_plan_w_sprzedazy(zadania_rownolegle: int, ustawienia: UstawieniaPlatnosci) -> bool:
+    """Czy da się teraz kupić plan z większą liczbą zadań naraz niż `zadania_rownolegle`.
+
+    Komunikat o limicie zadań odsyła do wyższego planu tylko wtedy, gdy taki plan naprawdę
+    jest w sprzedaży: plan Pro i Grupa mają ten sam limit, więc z nich nie ma dokąd
+    przechodzić, a przed startem sprzedaży (brak kwot i cen Stripe) nie ma go nikt.
+    """
+    kwoty = ustawienia.kwoty_groszy
+    for pozycja in KATALOG:
+        if int(pozycja.limity.get("zadania_rownolegle", 1)) <= zadania_rownolegle:
+            continue
+        if any(
+            do_kupienia(pozycja, okres, ustawienia, kwoty.get(f"{pozycja.kod}:{okres}", 0))
+            for okres in OKRESY
+        ):
+            return True
+    return False
