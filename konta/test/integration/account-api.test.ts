@@ -259,6 +259,56 @@ describe('self-service account API', () => {
   });
 });
 
+describe('sign-out (RP-initiated logout)', () => {
+  it('asks in the Nexus look and returns to the application', async () => {
+    await registerAndVerify(t, 'leaving@example.org');
+    const { agent, verifier, login } = await signIn(t, 'leaving@example.org', PASSWORD, [
+      'urn:nexus:accounts',
+    ]);
+    const token = await exchange(agent, String(login.headers['location']), verifier, 'urn:nexus:accounts');
+    const idToken = (token.body as { id_token: string }).id_token;
+    const back = 'https://mail.example.com/';
+    const confirm = await agent
+      .get(`/oidc/session/end?id_token_hint=${idToken}&post_logout_redirect_uri=${encodeURIComponent(back)}`)
+      .set('accept-language', 'pl-PL')
+      .expect(200);
+    expect(confirm.text).toContain('Wylogowanie');
+    expect(confirm.headers['content-security-policy']).toContain(
+      "form-action 'self' https://mail.example.com;",
+    );
+    const xsrf = /name="xsrf" value="([^"]+)"/.exec(confirm.text)?.[1];
+    const action = /action="([^"]+)"/.exec(confirm.text)?.[1];
+    if (!xsrf || !action) throw new Error('no logout form');
+    const done = await agent
+      .post(new URL(action, 'http://127.0.0.1').pathname)
+      .type('form')
+      .send({ xsrf, logout: 'yes' });
+    expect(done.status).toBe(303);
+    expect(String(done.headers['location'])).toBe(back);
+
+    // Without a return address the provider shows its own "signed out" page.
+    const again = await signIn(t, 'leaving@example.org', PASSWORD, ['urn:nexus:accounts']);
+    await exchange(
+      again.agent,
+      String(again.login.headers['location']),
+      again.verifier,
+      'urn:nexus:accounts',
+    );
+    const plain = await again.agent.get('/oidc/session/end').set('accept-language', 'en').expect(200);
+    expect(plain.text).toContain('Sign out');
+    expect(plain.headers['content-security-policy']).toContain("form-action 'self';");
+    const plainXsrf = /name="xsrf" value="([^"]+)"/.exec(plain.text)?.[1] ?? '';
+    const finished = await again.agent
+      .post('/oidc/session/end/confirm')
+      .type('form')
+      .send({ xsrf: plainXsrf, logout: 'yes' });
+    const success = await again.agent
+      .get(new URL(String(finished.headers['location']), 'http://127.0.0.1').pathname)
+      .set('accept-language', 'en');
+    expect(success.text).toContain('Signed out');
+  });
+});
+
 describe('mailbox address (ADR-0022)', () => {
   async function mailTokenEmail(email: string): Promise<unknown> {
     const { agent, verifier, login } = await signIn(t, email, PASSWORD, ['urn:nexus:mail']);

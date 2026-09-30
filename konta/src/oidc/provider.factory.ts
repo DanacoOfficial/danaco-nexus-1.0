@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { Kysely } from 'kysely';
 import Provider, {
   type Account,
@@ -9,6 +10,7 @@ import Provider, {
 import type { AppConfig } from '../config/config.js';
 import { issuerUrl } from '../config/config.js';
 import type { Database, User } from '../database/schema.js';
+import { localeFromHeader, logoutView, signedOutView, type ViewLocale } from '../interaction/views.js';
 import type { KeySet } from './signing-keys.service.js';
 import { adapterFactory } from './postgres-adapter.js';
 
@@ -34,6 +36,25 @@ export function resourceServers(config: AppConfig): ResourceServer[] {
     },
     { indicator: 'urn:nexus:assistant', audience: 'nexus-mail-assistant', scopes: ['assistant'] },
   ];
+}
+
+/** Renders a provider-owned page with the sign-in pages' CSP (nonce scripts and styles only). */
+function renderProviderPage(
+  ctx: KoaContextWithOIDC,
+  build: (locale: ViewLocale, nonce: string) => string,
+): void {
+  const nonce = randomBytes(16).toString('base64');
+  // The confirmation form ends in a redirect to the application, which form-action must allow.
+  const requested = ctx.oidc.params?.['post_logout_redirect_uri'];
+  const target = typeof requested === 'string' ? URL.parse(requested) : null;
+  const formAction = target ? `'self' ${target.origin}` : `'self'`;
+  ctx.set(
+    'Content-Security-Policy',
+    `default-src 'none'; style-src 'nonce-${nonce}'; form-action ${formAction}; frame-ancestors 'none'; base-uri 'none'`,
+  );
+  ctx.set('Cache-Control', 'no-store');
+  ctx.type = 'html';
+  ctx.body = build(localeFromHeader(ctx.get('accept-language')), nonce);
 }
 
 export const OIDC_SCOPES = ['openid', 'email', 'profile', 'offline_access'];
@@ -113,7 +134,16 @@ export function createProvider(dependencies: ProviderDependencies): Provider {
       introspection: { enabled: true },
       revocation: { enabled: true },
       userinfo: { enabled: true },
-      rpInitiatedLogout: { enabled: true },
+      rpInitiatedLogout: {
+        enabled: true,
+        // Branded, localized pages under the same CSP as the sign-in pages instead of the defaults.
+        logoutSource: (ctx, form) => {
+          renderProviderPage(ctx, (locale, nonce) => logoutView(locale, nonce, form));
+        },
+        postLogoutSuccessSource: (ctx) => {
+          renderProviderPage(ctx, signedOutView);
+        },
+      },
       resourceIndicators: {
         enabled: true,
         defaultResource: () => undefined,
