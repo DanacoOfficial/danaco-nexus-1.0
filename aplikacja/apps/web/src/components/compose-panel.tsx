@@ -66,6 +66,8 @@ export interface ComposePanelProps {
   onClose: () => void;
   onSent: (undo: () => void) => void;
   onUndone: () => void;
+  /** Addresses from the contacts matching the text typed so far. */
+  suggest?: (text: string) => Promise<string[]>;
   /** Uploads an attachment; omitted where attaching is not available. */
   upload?: (file: File) => Promise<Attachment>;
 }
@@ -81,7 +83,9 @@ export function ComposePanel({
   onSent,
   onUndone,
   upload,
+  suggest,
 }: ComposePanelProps) {
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [list, setList] = useState<Identity[]>([]);
   const [fields, setFields] = useState<ComposeFields>(() => seedFields(seed, ''));
   const [problem, setProblem] = useState<string | null>(null);
@@ -209,9 +213,24 @@ export function ComposePanel({
         {(['to', 'cc', 'bcc'] as const).map((key) => (
           <label key={key} className="flex items-center gap-2">
             <span className="w-12 text-muted">{t[key]}</span>
-            <input className={input} value={fields[key]} onChange={change(key)} autoComplete="email" />
+            <input
+              className={input}
+              value={fields[key]}
+              {...(suggest ? { list: 'nm-contacts' } : {})}
+              autoComplete="email"
+              onChange={(event) => {
+                change(key)(event);
+                const last = event.target.value.split(',').at(-1)?.trim() ?? '';
+                if (suggest && last.length >= 2) void suggest(last).then(setSuggestions);
+              }}
+            />
           </label>
         ))}
+        <datalist id="nm-contacts">
+          {suggestions.map((address) => (
+            <option key={address} value={address} />
+          ))}
+        </datalist>
         <label className="flex items-center gap-2">
           <span className="w-12 text-muted">{t.subject}</span>
           <input className={input} value={fields.subject} onChange={change('subject')} />

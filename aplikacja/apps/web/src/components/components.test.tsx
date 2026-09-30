@@ -514,3 +514,44 @@ describe('compose', () => {
     vi.useRealTimers();
   });
 });
+
+describe('address suggestions', () => {
+  it('formats contact addresses and offers them while typing a recipient', async () => {
+    const { suggestAddresses } = await import('./mail-app');
+    const contacts = {
+      search: vi.fn(() =>
+        Promise.resolve([
+          { id: 'c1', addressBookIds: {}, name: { full: 'Anna Nowak' }, emails: { e: { address: 'anna@example.com' } } },
+          { id: 'c2', addressBookIds: {}, emails: { e: { address: 'biuro@example.com' } } },
+          { id: 'c3', addressBookIds: {} },
+        ]),
+      ),
+    };
+    expect(await suggestAddresses(contacts, 'an')).toEqual(['Anna Nowak <anna@example.com>', 'biuro@example.com']);
+
+    const suggest = vi.fn(() => Promise.resolve(['Anna Nowak <anna@example.com>']));
+    const view = render(
+      <ComposePanel
+        t={t}
+        seed={{}}
+        composer={{ saveDraft: vi.fn(), send: vi.fn(), undo: vi.fn() } as never}
+        identities={() => Promise.resolve([])}
+        onClose={vi.fn()}
+        onSent={vi.fn()}
+        onUndone={vi.fn()}
+        suggest={suggest}
+      />,
+    );
+    const to = screen.getAllByRole('combobox')[1]!;
+    fireEvent.change(to, { target: { value: 'x@example.com, a' } });
+    expect(suggest).not.toHaveBeenCalled();
+    fireEvent.change(to, { target: { value: 'x@example.com, an' } });
+    expect(suggest).toHaveBeenCalledWith('an');
+    await waitFor(() => {
+      expect(view.container.querySelector('#nm-contacts option')?.getAttribute('value')).toBe(
+        'Anna Nowak <anna@example.com>',
+      );
+    });
+    view.unmount();
+  });
+});
