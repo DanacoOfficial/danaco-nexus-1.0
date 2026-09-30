@@ -105,6 +105,7 @@ describe("pomocnicze", () => {
 
   it("tłumaczy nazwy narzędzi", () => {
     expect(toolLabel("pdf_split")).toBe("Podział PDF");
+    expect(toolLabel("browser_open")).toBe("Przeglądarka: otwarcie strony");
     expect(toolLabel("nieznane")).toBe("nieznane");
   });
 

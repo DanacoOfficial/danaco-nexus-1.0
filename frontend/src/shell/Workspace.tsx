@@ -10,6 +10,7 @@ import { api, type FileInfo, type VoiceConfig } from "../api";
 import { Logo } from "../components/icons";
 import { OknoPodgladu } from "../components/OknoPodgladu";
 import { Sidebar } from "../components/Sidebar";
+import { zapomnijKontoGoscia } from "../components/Turns";
 import { PanelSesjiKodu } from "../modules/kod/PanelSesjiKodu";
 import { findModule, MODULES } from "../modules/registry";
 import { adresRejestracji } from "../rejestracja";
@@ -128,6 +129,8 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   }, []);
   // Motyw zapisany gdzie indziej (Ustawienia, wczytanie preferencji konta) dochodzi tu zdarzeniem.
   useEffect(() => przySmianiePreferencji((dane) => setTheme(dane.motyw)), []);
+  // Odpowiedź „czy konto gościa” (przycisk „Pokaż na żywo”) należy do zalogowanego konta.
+  useEffect(() => zapomnijKontoGoscia, [username]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // Pytanie o wydanie zadajemy raz, tutaj: pasek modułów jest w drzewie dwa razy (bok na komputerze, dół na telefonie).
   const noweZmiany = useNieprzeczytaneNowosci();
