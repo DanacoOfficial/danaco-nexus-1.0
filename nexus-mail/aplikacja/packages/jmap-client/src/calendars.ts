@@ -166,6 +166,28 @@ export class CalendarApi {
     if (failure) throw new Error(failure.description ?? failure.type);
   }
 
+  /**
+   * Answers an invitation as one participant of the event; the server tells the organizer
+   * (iTIP REPLY).
+   */
+  async respond(
+    id: Id,
+    participantId: string,
+    status: 'accepted' | 'declined' | 'tentative',
+  ): Promise<void> {
+    const response = await this.client.call<SetResponse<CalendarEvent>>(
+      'CalendarEvent/set',
+      {
+        accountId: this.accountId,
+        sendSchedulingMessages: true,
+        update: { [id]: { [`participants/${participantId}/participationStatus`]: status } },
+      },
+      USING,
+    );
+    const failure = response.notUpdated?.[id];
+    if (failure) throw new Error(failure.description ?? failure.type);
+  }
+
   async remove(id: Id): Promise<void> {
     const response = await this.client.call<SetResponse<CalendarEvent>>(
       'CalendarEvent/set',

@@ -80,7 +80,14 @@ describe('CalendarApi', () => {
     expect(sets[2]).toMatchObject({ sendSchedulingMessages: true, create: { event } });
     await calendar.remove('ev1');
     await calendar.update('ev1', { progress: 'completed' });
+    await calendar.respond('ev1', 'guest', 'accepted');
+    expect(server.calls.at(-1)?.[1]).toEqual({
+      accountId: 'a1',
+      sendSchedulingMessages: true,
+      update: { ev1: { 'participants/guest/participationStatus': 'accepted' } },
+    });
     refuse = true;
+    await expect(calendar.respond('ev1', 'guest', 'declined')).rejects.toThrow('gone');
     await expect(calendar.update('ev1', { title: 'x' })).rejects.toThrow('gone');
     await expect(calendar.save(event)).rejects.toThrow('invalidProperties');
     await expect(calendar.save(event, 'ev1')).rejects.toThrow('gone');
