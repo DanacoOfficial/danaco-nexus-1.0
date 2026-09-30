@@ -86,7 +86,7 @@ function UstawieniaProgramu({ haslo, serwer }: { haslo: NoweHasloAplikacji; serw
         </Button>
       </span>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-muted">
-        <dt>Login</dt>
+        <dt>Nazwa użytkownika</dt>
         <dd className="font-mono break-all text-fg">{haslo.login}</dd>
         <dt>Odbiór (IMAP)</dt>
         <dd className="text-fg">
