@@ -1,0 +1,201 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+// Browser tests of the Nexus overlay: branding, the nexus:// alias, the
+// built-in Nexus service endpoints, the sidebar modules and their bridge to the
+// browser (ADR-0011, ADR-0019, ADR-0026).
+
+#include <string>
+
+#include "base/strings/utf_string_conversions.h"
+#include "base/test/run_until.h"
+#include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/browser_commands.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
+#include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
+#include "chrome/browser/ui/side_panel/side_panel_ui.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/test/base/in_process_browser_test.h"
+#include "chrome/test/base/ui_test_utils.h"
+#include "components/omnibox/browser/omnibox_view.h"
+#include "components/sync/base/sync_util.h"
+#include "components/version_info/channel.h"
+#include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
+#include "google_apis/gaia/gaia_urls.h"
+#include "net/test/embedded_test_server/embedded_test_server.h"
+#include "nexus/browser/collections/collections_store.h"
+#include "nexus/services/buildflags.h"
+
+namespace nexus {
+namespace {
+
+// Sends a bridge message from a Nexus page and returns the answer as
+// {ok, value}, like webui/src/browser-bridge.ts does.
+constexpr char kSendScript[] = R"(
+  new Promise(resolve => {
+    window.cr = {webUIResponse: (id, ok, value) => resolve({ok, value})};
+    chrome.send($1, ['cb', ...$2]);
+  }))";
+
+class NexusBrowserTest : public InProcessBrowserTest {
+ protected:
+  void SetUpOnMainThread() override {
+    InProcessBrowserTest::SetUpOnMainThread();
+    side_panel()->DisableAnimationsForTesting();
+    side_panel()->SetNoDelaysForTesting(true);
+  }
+
+  SidePanelUI* side_panel() {
+    return browser()->GetFeatures().side_panel_ui();
+  }
+
+  // Opens a sidebar module and waits until its page has rendered.
+  content::WebContents* OpenPanel(SidePanelEntryId id, const char* element) {
+    side_panel()->Show(id);
+    EXPECT_TRUE(base::test::RunUntil([&] {
+      return side_panel()->IsSidePanelEntryShowing(SidePanelEntryKey(id)) &&
+             side_panel()->GetWebContentsForTest(id);
+    }));
+    content::WebContents* contents = side_panel()->GetWebContentsForTest(id);
+    EXPECT_TRUE(content::WaitForLoadStop(contents));
+    EXPECT_TRUE(base::test::RunUntil([&] {
+      return content::EvalJs(contents,
+                             content::JsReplace(
+                                 "!!customElements.get($1) && "
+                                 "!!document.querySelector($1)",
+                                 element))
+          .ExtractBool();
+    }));
+    return contents;
+  }
+
+  base::Value Send(content::WebContents* page,
+                   const std::string& message,
+                   base::ListValue args = {}) {
+    return content::EvalJs(page,
+                           content::JsReplace(kSendScript, message,
+                                              base::Value(std::move(args))))
+        .ExtractDict()
+        .Clone();
+  }
+};
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, VersionPageNamesNexusOne) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("chrome://version")));
+  const std::string text =
+      content::EvalJs(browser()->tab_strip_model()->GetActiveWebContents(),
+                      "document.body.innerText")
+          .ExtractString();
+  EXPECT_NE(text.find("Nexus One"), std::string::npos);
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OmniboxOpensAndShowsNexusPages) {
+  ui_test_utils::SendToOmniboxAndSubmit(browser(), "nexus://version");
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  EXPECT_TRUE(content::WaitForLoadStop(tab));
+  EXPECT_EQ(tab->GetLastCommittedURL(), GURL("chrome://version/"));
+  OmniboxView* omnibox = browser()->window()->GetLocationBar()->GetOmniboxView();
+  EXPECT_EQ(omnibox->GetText(), u"nexus://version");
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, IdentityAndSyncUseNexusServices) {
+  const std::string account = BUILDFLAG(NEXUS_ACCOUNT_ORIGIN);
+  EXPECT_EQ(GaiaUrls::GetInstance()->oauth2_token_url().spec(),
+            account + "/oauth2/v4/token");
+  EXPECT_EQ(GaiaUrls::GetInstance()->oauth_user_info_url().spec(),
+            account + "/oauth2/v1/userinfo");
+  EXPECT_EQ(syncer::GetSyncServiceURL(*base::CommandLine::ForCurrentProcess(),
+                                      version_info::Channel::STABLE)
+                .spec(),
+            BUILDFLAG(NEXUS_SYNC_URL));
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OpensEverySidebarModule) {
+  OpenPanel(SidePanelEntryId::kNexusAssistant, "nexus-assistant-app");
+  OpenPanel(SidePanelEntryId::kNexusCloud, "nexus-cloud-app");
+  OpenPanel(SidePanelEntryId::kNexusCollections, "nexus-collections-app");
+  content::WebContents* notes =
+      OpenPanel(SidePanelEntryId::kNexusNotes, "nexus-collections-app");
+  EXPECT_EQ(content::EvalJs(notes, "document.querySelector("
+                                   "'nexus-collections-app').mode"),
+            "notes");
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ToggleCommandShowsAndHidesSidebar) {
+  chrome::ExecuteCommand(browser(), IDC_TOGGLE_NEXUS_SIDEBAR);
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return side_panel()->IsSidePanelEntryShowing(
+        SidePanelEntryKey(SidePanelEntryId::kNexusAssistant));
+  }));
+  chrome::ExecuteCommand(browser(), IDC_TOGGLE_NEXUS_SIDEBAR);
+  EXPECT_TRUE(
+      base::test::RunUntil([&] { return !side_panel()->IsSidePanelShowing(); }));
+  for (int command :
+       {IDC_SHOW_NEXUS_CLOUD_SIDE_PANEL, IDC_SHOW_NEXUS_COLLECTIONS_SIDE_PANEL,
+        IDC_SHOW_NEXUS_NOTES_SIDE_PANEL, IDC_SHOW_NEXUS_ASSISTANT_SIDE_PANEL}) {
+    EXPECT_TRUE(chrome::IsCommandEnabled(browser(), command));
+    chrome::ExecuteCommand(browser(), command);
+    EXPECT_TRUE(
+        base::test::RunUntil([&] { return side_panel()->IsSidePanelShowing(); }));
+  }
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeReportsServicesAndSignInState) {
+  content::WebContents* panel =
+      OpenPanel(SidePanelEntryId::kNexusAssistant, "nexus-assistant-app");
+  base::Value config = Send(panel, "getServiceConfig");
+  ASSERT_TRUE(*config.GetDict().FindBool("ok"));
+  const base::DictValue& value = *config.GetDict().FindDict("value");
+  EXPECT_EQ(*value.FindString("accountOrigin"),
+            BUILDFLAG(NEXUS_ACCOUNT_ORIGIN));
+  EXPECT_EQ(*value.FindString("assistantApi"), BUILDFLAG(NEXUS_ASSISTANT_API));
+  EXPECT_EQ(value.FindBool("signedIn"), false);
+  base::ListValue audience;
+  audience.Append("assistant");
+  base::Value token = Send(panel, "getAccessToken", std::move(audience));
+  EXPECT_FALSE(*token.GetDict().FindBool("ok"));
+  EXPECT_EQ(*token.GetDict().FindStringByDottedPath("value.code"),
+            "signed_out");
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeReadsTheActiveTabOnRequest) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("/title2.html")));
+  content::WebContents* panel =
+      OpenPanel(SidePanelEntryId::kNexusAssistant, "nexus-assistant-app");
+  base::Value page = Send(panel, "getActivePageContent");
+  ASSERT_TRUE(*page.GetDict().FindBool("ok"));
+  EXPECT_EQ(*page.GetDict().FindStringByDottedPath("value.title"),
+            "Title Of Awesomeness");
+  EXPECT_EQ(*page.GetDict().FindStringByDottedPath("value.url"),
+            embedded_test_server()->GetURL("/title2.html").spec());
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("chrome://version")));
+  base::Value internal = Send(panel, "getActivePageContent");
+  EXPECT_FALSE(*internal.GetDict().FindBool("ok"));
+}
+
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, CollectionsPersistInProfile) {
+  content::WebContents* panel =
+      OpenPanel(SidePanelEntryId::kNexusCollections, "nexus-collections-app");
+  base::ListValue name;
+  name.Append("Travel");
+  base::Value created = Send(panel, "createCollection", std::move(name));
+  ASSERT_TRUE(*created.GetDict().FindBool("ok"));
+  const base::ListValue& stored =
+      browser()->profile()->GetPrefs()->GetList(kCollectionsPref);
+  ASSERT_EQ(stored.size(), 1u);
+  EXPECT_EQ(*stored[0].GetDict().FindString("name"), "Travel");
+  base::ListValue url;
+  url.Append("javascript:alert(1)");
+  EXPECT_FALSE(
+      *Send(panel, "openUrl", std::move(url)).GetDict().FindBool("ok"));
+}
+
+}  // namespace
+}  // namespace nexus

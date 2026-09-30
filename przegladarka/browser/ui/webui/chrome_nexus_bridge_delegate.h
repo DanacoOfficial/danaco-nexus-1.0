@@ -1,0 +1,65 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+#ifndef NEXUS_BROWSER_UI_WEBUI_CHROME_NEXUS_BRIDGE_DELEGATE_H_
+#define NEXUS_BROWSER_UI_WEBUI_CHROME_NEXUS_BRIDGE_DELEGATE_H_
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
+#include "base/time/default_clock.h"
+#include "nexus/browser/collections/collections_store.h"
+#include "nexus/browser/ui/webui/nexus_bridge_handler.h"
+
+class Profile;
+
+namespace content {
+class WebUI;
+}
+
+namespace signin {
+class PrimaryAccountAccessTokenFetcher;
+}
+
+namespace nexus {
+
+// NexusBridgeDelegate over the profile's identity, the window hosting the
+// page and the profile's collections.
+class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
+ public:
+  explicit ChromeNexusBridgeDelegate(content::WebUI* web_ui);
+  ChromeNexusBridgeDelegate(const ChromeNexusBridgeDelegate&) = delete;
+  ChromeNexusBridgeDelegate& operator=(const ChromeNexusBridgeDelegate&) =
+      delete;
+  ~ChromeNexusBridgeDelegate() override;
+
+  // NexusBridgeDelegate:
+  bool IsSignedIn() override;
+  void GetAccessToken(const std::string& scope,
+                      TokenCallback callback) override;
+  void GetActivePageContent(PageCallback callback) override;
+  void OpenUrl(const GURL& url) override;
+  void StartSignIn() override;
+  CollectionsStore& Collections() override;
+  PrefService& Prefs() override;
+  WorkspacesStore& Workspaces() override;
+  std::vector<WorkspacesStore::Tab> CurrentWindowTabs() override;
+  void OpenTabsInNewWindow(
+      const std::vector<WorkspacesStore::Tab>& tabs) override;
+
+ private:
+  raw_ptr<content::WebUI> web_ui_;
+  raw_ptr<Profile> profile_;
+  CollectionsStore collections_;
+  WorkspacesStore workspaces_;
+  std::vector<std::unique_ptr<signin::PrimaryAccountAccessTokenFetcher>>
+      fetchers_;
+  base::WeakPtrFactory<ChromeNexusBridgeDelegate> weak_factory_{this};
+};
+
+}  // namespace nexus
+
+#endif  // NEXUS_BROWSER_UI_WEBUI_CHROME_NEXUS_BRIDGE_DELEGATE_H_

@@ -1,0 +1,116 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+#ifndef NEXUS_BROWSER_UI_WEBUI_NEXUS_BRIDGE_HANDLER_H_
+#define NEXUS_BROWSER_UI_WEBUI_NEXUS_BRIDGE_HANDLER_H_
+
+#include <optional>
+#include <string>
+
+#include "base/functional/callback_forward.h"
+#include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
+#include "base/values.h"
+#include "content/public/browser/web_ui_message_handler.h"
+#include "nexus/browser/workspaces/workspaces_store.h"
+#include "url/gurl.h"
+
+class PrefService;
+
+namespace nexus {
+
+class CollectionsStore;
+
+struct PageContent {
+  std::string title;
+  GURL url;
+  std::string text;
+};
+
+// What the bridge needs from the browser; the Chrome implementation lives in
+// chrome_nexus_bridge_delegate.cc, tests provide their own.
+class NexusBridgeDelegate {
+ public:
+  using TokenCallback = base::OnceCallback<void(std::optional<std::string>)>;
+  using PageCallback = base::OnceCallback<void(std::optional<PageContent>)>;
+
+  virtual ~NexusBridgeDelegate() = default;
+
+  virtual bool IsSignedIn() = 0;
+  // OAuth token of the signed-in Nexus account for `scope`; nullopt when no
+  // account is signed in or the token cannot be issued.
+  virtual void GetAccessToken(const std::string& scope,
+                              TokenCallback callback) = 0;
+  // Content of the active tab of the window hosting the page; nullopt for
+  // pages without web content (new tab, internal pages).
+  virtual void GetActivePageContent(PageCallback callback) = 0;
+  virtual void OpenUrl(const GURL& url) = 0;
+  virtual void StartSignIn() = 0;
+  virtual CollectionsStore& Collections() = 0;
+  // Profile prefs (theme variant).
+  virtual PrefService& Prefs() = 0;
+  virtual WorkspacesStore& Workspaces() = 0;
+  // Tabs of the window hosting the page, in tab strip order.
+  virtual std::vector<WorkspacesStore::Tab> CurrentWindowTabs() = 0;
+  virtual void OpenTabsInNewWindow(
+      const std::vector<WorkspacesStore::Tab>& tabs) = 0;
+};
+
+// Messages of the Nexus WebUI pages (ADR-0026). Every request carries a
+// callback id and is answered through ResolveJavascriptCallback or
+// RejectJavascriptCallback with {code, message}.
+class NexusBridgeHandler : public content::WebUIMessageHandler {
+ public:
+  static constexpr size_t kMaxPageTextLength = 200000;
+
+  NexusBridgeHandler(std::unique_ptr<NexusBridgeDelegate> delegate,
+                     base::DictValue service_config);
+  NexusBridgeHandler(const NexusBridgeHandler&) = delete;
+  NexusBridgeHandler& operator=(const NexusBridgeHandler&) = delete;
+  ~NexusBridgeHandler() override;
+
+  // content::WebUIMessageHandler:
+  void RegisterMessages() override;
+
+ private:
+  using Handler = void (NexusBridgeHandler::*)(const base::ListValue&);
+
+  void Dispatch(Handler method, const base::ListValue& args);
+  void HandleGetServiceConfig(const base::ListValue& args);
+  void HandleGetAccessToken(const base::ListValue& args);
+  void HandleGetActivePageContent(const base::ListValue& args);
+  void HandleOpenUrl(const base::ListValue& args);
+  void HandleStartSignIn(const base::ListValue& args);
+  void HandleGetDarkVariant(const base::ListValue& args);
+  void HandleSetDarkVariant(const base::ListValue& args);
+  void HandleListCollections(const base::ListValue& args);
+  void HandleCreateCollection(const base::ListValue& args);
+  void HandleAddToCollection(const base::ListValue& args);
+  void HandleRemoveFromCollection(const base::ListValue& args);
+  void HandleDeleteCollection(const base::ListValue& args);
+  void HandleListWorkspaces(const base::ListValue& args);
+  void HandleSaveWorkspace(const base::ListValue& args);
+  void HandleOpenWorkspace(const base::ListValue& args);
+  void HandleRenameWorkspace(const base::ListValue& args);
+  void HandleDeleteWorkspace(const base::ListValue& args);
+
+  void OnAccessToken(base::Value callback_id,
+                     std::optional<std::string> token);
+  void OnPageContent(base::Value callback_id,
+                     std::optional<PageContent> content);
+  void Resolve(const base::Value& callback_id, base::Value result);
+  void Reject(const base::Value& callback_id,
+              std::string_view code,
+              std::string_view message);
+  // Answers a collection change: the updated collection or an error.
+  void ResolveCollection(const base::Value& callback_id,
+                         std::optional<base::DictValue> collection);
+
+  std::unique_ptr<NexusBridgeDelegate> delegate_;
+  base::DictValue service_config_;
+  base::WeakPtrFactory<NexusBridgeHandler> weak_factory_{this};
+};
+
+}  // namespace nexus
+
+#endif  // NEXUS_BROWSER_UI_WEBUI_NEXUS_BRIDGE_HANDLER_H_

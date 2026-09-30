@@ -5,7 +5,7 @@ import("//testing/test.gni")
 # this target (docs/testing.md).
 test("nexus_unittests") {
   deps = [
-    "//base/test:run_all_unittests",
+    "//content/test:run_all_unittests",
     "//nexus/browser:unit_tests",
     "//nexus/services:unit_tests",
   ]

@@ -1,0 +1,91 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+#include "nexus/browser/ui/webui/nexus_panel_ui.h"
+
+#include <memory>
+#include <string>
+
+#include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
+#include "chrome/browser/profiles/profile.h"
+#include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_data_source.h"
+#include "content/public/browser/webui_config_map.h"
+#include "nexus/browser/ui/webui/chrome_nexus_bridge_delegate.h"
+#include "nexus/browser/ui/webui/nexus_bridge_handler.h"
+#include "nexus/browser/ui/webui/nexus_webui_strings.h"
+#include "nexus/services/buildflags.h"
+#include "nexus/webui/grit/nexus_webui_resources_map.h"
+#include "services/network/public/mojom/content_security_policy.mojom.h"
+
+namespace nexus {
+
+namespace {
+
+// Port of Ollama on the user's device; local mode of the assistant talks to it
+// directly (PRD AI-05).
+constexpr char kLocalModelOrigin[] = "http://127.0.0.1:11434";
+
+void AddPageResources(content::WebUIDataSource* source, Panel panel) {
+  const std::string prefix = base::StrCat({GetPanelInfo(panel).page_dir, "/"});
+  for (const webui::ResourcePath& resource : kNexusWebuiResources) {
+    const std::string_view path(resource.path);
+    if (base::StartsWith(path, prefix)) {
+      const std::string_view relative = path.substr(prefix.size());
+      source->AddResourcePath(relative, resource.id);
+      if (relative == "index.html") {
+        source->SetDefaultResource(resource.id);
+      }
+    } else if (base::StartsWith(path, "shared/")) {
+      source->AddResourcePath(path, resource.id);
+    }
+  }
+}
+
+}  // namespace
+
+base::DictValue ServiceConfig() {
+  base::DictValue config;
+  config.Set("accountOrigin", BUILDFLAG(NEXUS_ACCOUNT_ORIGIN));
+  config.Set("portalOrigin", BUILDFLAG(NEXUS_PORTAL_ORIGIN));
+  config.Set("assistantApi", BUILDFLAG(NEXUS_ASSISTANT_API));
+  config.Set("cloudApi", BUILDFLAG(NEXUS_CLOUD_API));
+  return config;
+}
+
+NexusPanelUI::NexusPanelUI(content::WebUI* web_ui, Panel panel)
+    : TopChromeWebUIController(web_ui), panel_(panel) {
+  Profile* profile = Profile::FromWebUI(web_ui);
+  content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
+      profile, std::string(GetPanelInfo(panel).host));
+  AddPageResources(source, panel);
+  source->AddLocalizedStrings(kNexusWebUIStrings);
+  source->UseStringsJs();
+  // Pages call only Nexus services and, in local mode, the model on this
+  // device; Lit renders through its Trusted Types policy (ADR-0026).
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::ConnectSrc,
+      base::StrCat({"connect-src 'self' ", BUILDFLAG(NEXUS_ASSISTANT_API), " ",
+                    BUILDFLAG(NEXUS_CLOUD_API), " ", kLocalModelOrigin, ";"}));
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::TrustedTypes,
+      "trusted-types lit-html;");
+  web_ui->AddMessageHandler(std::make_unique<NexusBridgeHandler>(
+      std::make_unique<ChromeNexusBridgeDelegate>(web_ui), ServiceConfig()));
+}
+
+NexusPanelUI::~NexusPanelUI() = default;
+
+WEB_UI_CONTROLLER_TYPE_IMPL(NexusPanelUI)
+
+void RegisterNexusWebUIConfigs() {
+  auto& map = content::WebUIConfigMap::GetInstance();
+  map.AddWebUIConfig(std::make_unique<NexusPanelUIConfig<Panel::kAssistant>>());
+  map.AddWebUIConfig(std::make_unique<NexusPanelUIConfig<Panel::kCloud>>());
+  map.AddWebUIConfig(
+      std::make_unique<NexusPanelUIConfig<Panel::kCollections>>());
+  map.AddWebUIConfig(std::make_unique<NexusPanelUIConfig<Panel::kNotes>>());
+}
+
+}  // namespace nexus

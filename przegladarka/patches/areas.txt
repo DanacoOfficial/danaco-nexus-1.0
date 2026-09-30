@@ -1,8 +1,9 @@
 # Patch areas: "<patch file> <upstream path prefix>...". scripts/export-patches.sh writes the
 # changes under each prefix to the named patch; order of application is patches/series.
-010-build-hooks.patch BUILD.gn chrome/BUILD.gn chrome/browser/BUILD.gn chrome/test/BUILD.gn chrome/chrome_repack_locales.gni
+010-build-hooks.patch BUILD.gn chrome/BUILD.gn chrome/browser/BUILD.gn chrome/test/BUILD.gn chrome/chrome_repack_locales.gni chrome/chrome_paks.gni chrome/browser/ui/BUILD.gn chrome/browser/ui/DEPS chrome/browser/prefs/BUILD.gn chrome/browser/prefs/browser_prefs.cc chrome/browser/prefs/DEPS tools/gritsettings/resource_ids.spec
 020-url-scheme.patch components/url_formatter/ components/omnibox/browser/ chrome/common/chrome_content_client.cc
-030-services.patch google_apis/BUILD.gn google_apis/gaia/
-040-side-panel.patch chrome/browser/ui/views/side_panel/ chrome/browser/ui/side_panel/ chrome/app/chrome_command_ids.h chrome/browser/ui/views/accelerator_table.cc chrome/browser/ui/browser_command_controller.cc chrome/browser/ui/actions/ chrome/browser/ui/browser_actions.cc
+030-services.patch google_apis/BUILD.gn google_apis/gaia/ components/signin/public/base/oauth_consumer_id.h components/signin/public/base/oauth_consumer_registry.cc
+040-side-panel.patch chrome/browser/ui/views/side_panel/ chrome/browser/ui/side_panel/ chrome/app/chrome_command_ids.h chrome/browser/ui/accelerator_table.cc chrome/browser/ui/browser_command_controller.cc chrome/browser/ui/actions/ chrome/browser/ui/browser_actions.cc chrome/browser/ui/webui/chrome_web_ui_configs.cc tools/metrics/histograms/metadata/page/histograms.xml
 050-color-mixers.patch chrome/browser/ui/color/
+070-sync-prefs.patch chrome/browser/sync/prefs/chrome_syncable_prefs_database.cc
 060-privacy-defaults.patch components/gcm_driver/ components/safe_browsing/core/common/safe_browsing_prefs.cc chrome/browser/ui/browser_ui_prefs.cc components/search_engines/

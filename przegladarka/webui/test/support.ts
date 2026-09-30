@@ -1,0 +1,192 @@
+import { vi } from 'vitest';
+import type {
+  BrowserBridge,
+  Collection,
+  DarkVariant,
+  PageContent,
+  ServiceConfig,
+  Workspace,
+} from '../src/browser-bridge.js';
+import { setPageBridge } from '../src/page.js';
+
+export const CONFIG: ServiceConfig = {
+  accountOrigin: 'https://account.nexus.test',
+  portalOrigin: 'https://my.nexus.test',
+  assistantApi: 'https://assistant.nexus.test',
+  cloudApi: 'https://cloud.nexus.test',
+  signedIn: true,
+};
+
+export const PAGE: PageContent = {
+  title: 'Trip report',
+  url: 'https://example.com/trip',
+  text: 'We went to Kraków.',
+};
+
+/** In-memory browser side: service config, tokens, active page and collections. */
+export class FakeBridge implements BrowserBridge {
+  config: ServiceConfig = { ...CONFIG };
+  collections: Collection[] = [];
+  tokens = 0;
+  page: PageContent = PAGE;
+  failCollections = false;
+  private ids = 0;
+  readonly opened: string[] = [];
+  signIns = 0;
+
+  getServiceConfig = vi.fn(async () => this.config);
+  getAccessToken = vi.fn(async (audience: string) => `${audience}-token-${++this.tokens}`);
+  getActivePageContent = vi.fn(async () => this.page);
+  openUrl = vi.fn(async (url: string) => {
+    this.opened.push(url);
+  });
+  startSignIn = vi.fn(async () => {
+    this.signIns += 1;
+  });
+  listCollections = vi.fn(async () => {
+    if (this.failCollections) throw new Error('storage');
+    return structuredClone(this.collections);
+  });
+  createCollection = vi.fn(async (name: string) => {
+    const collection: Collection = { id: `c${++this.ids}`, name, items: [] };
+    this.collections.push(collection);
+    return structuredClone(collection);
+  });
+  addToCollection = vi.fn(
+    async (
+      collectionId: string,
+      item: { kind: 'page' | 'note'; title: string; url: string; text: string },
+    ) => {
+      const collection = this.collections.find((c) => c.id === collectionId)!;
+      collection.items.push({
+        id: `i${++this.ids}`,
+        createdAt: '2026-09-30T10:00:00.000Z',
+        ...item,
+      });
+      return structuredClone(collection);
+    },
+  );
+  removeFromCollection = vi.fn(async (collectionId: string, itemId: string) => {
+    const collection = this.collections.find((c) => c.id === collectionId)!;
+    collection.items = collection.items.filter((item) => item.id !== itemId);
+    return structuredClone(collection);
+  });
+  deleteCollection = vi.fn(async (collectionId: string) => {
+    this.collections = this.collections.filter((c) => c.id !== collectionId);
+  });
+  workspaces: Workspace[] = [];
+  windowTabs: Workspace['tabs'] = [{ url: 'https://a.example/', title: 'A', pinned: false }];
+  readonly openedWorkspaces: string[] = [];
+  listWorkspaces = vi.fn(async () => structuredClone(this.workspaces));
+  saveWorkspace = vi.fn(async (name: string) => {
+    let workspace = this.workspaces.find((w) => w.name === name);
+    if (!workspace) {
+      workspace = { id: `w${++this.ids}`, name, updatedAt: '', tabs: [] };
+      this.workspaces.push(workspace);
+    }
+    workspace.tabs = structuredClone(this.windowTabs);
+    workspace.updatedAt = '2026-09-30T10:00:00.000Z';
+    return structuredClone(workspace);
+  });
+  openWorkspace = vi.fn(async (id: string) => {
+    this.openedWorkspaces.push(id);
+  });
+  renameWorkspace = vi.fn(async (id: string, name: string) => {
+    this.workspaces.find((w) => w.id === id)!.name = name;
+  });
+  deleteWorkspace = vi.fn(async (id: string) => {
+    this.workspaces = this.workspaces.filter((w) => w.id !== id);
+  });
+  darkVariant: DarkVariant = 'dark';
+  getDarkVariant = vi.fn(async () => this.darkVariant);
+  setDarkVariant = vi.fn(async (variant: DarkVariant) => {
+    this.darkVariant = variant;
+    return variant;
+  });
+}
+
+export function install(bridge = new FakeBridge()): FakeBridge {
+  setPageBridge(bridge);
+  return bridge;
+}
+
+export const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+export function sse(
+  events: [string, unknown][],
+  hold?: Promise<void>,
+  signal?: AbortSignal,
+): Response {
+  const encoder = new TextEncoder();
+  return new Response(
+    new ReadableStream<Uint8Array>({
+      async start(controller) {
+        for (const [index, [event, data]] of events.entries()) {
+          if (hold && index === events.length - 1) {
+            signal?.addEventListener('abort', () =>
+              controller.error(new DOMException('aborted', 'AbortError')),
+            );
+            await hold;
+          }
+          controller.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+        }
+        controller.close();
+      },
+    }),
+    { headers: { 'content-type': 'text/event-stream' } },
+  );
+}
+
+export async function settle(
+  element: HTMLElement & { updateComplete?: Promise<unknown> },
+  rounds = 5,
+) {
+  for (let i = 0; i < rounds; i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await element.updateComplete;
+  }
+}
+
+export async function until(check: () => boolean, timeout = 2000) {
+  const start = Date.now();
+  while (!check()) {
+    if (Date.now() - start > timeout) throw new Error('condition not met');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
+
+export function mount<T extends HTMLElement>(
+  tag: string,
+  attributes: Record<string, string> = {},
+): T {
+  const element = document.createElement(tag) as T;
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  document.body.append(element);
+  return element;
+}
+
+/** Text of the element's own light DOM and its components' shadow roots. */
+export function textOf(root: Element): string {
+  let text = '';
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) text += node.textContent;
+    if (node instanceof Element && node.shadowRoot) walk(node.shadowRoot);
+    node.childNodes.forEach(walk);
+  };
+  walk(root);
+  return text.replace(/\s+/g, ' ');
+}
+
+export function button(root: Element, label: string): HTMLElement {
+  const match = [...root.querySelectorAll('nx-button, button')].find(
+    (el) => textOf(el).trim() === label,
+  );
+  if (!match) throw new Error(`no button "${label}"`);
+  return match as HTMLElement;
+}
+
+export function click(element: HTMLElement) {
+  const inner = element.shadowRoot?.querySelector('button');
+  (inner ?? element).click();
+}

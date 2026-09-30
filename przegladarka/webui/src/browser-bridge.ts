@@ -1,0 +1,195 @@
+/**
+ * Channel between Nexus WebUI pages and the browser process (ADR-0026): `chrome.send` requests
+ * answered through `cr.webUIResponse`, the protocol of WebUIMessageHandler::ResolveJavascriptCallback.
+ */
+
+export interface ServiceConfig {
+  /** Nexus Account origin (sign-in pages). */
+  accountOrigin: string;
+  /** Origin of the web portals (my.<domain>, ADR-0023). */
+  portalOrigin: string;
+  assistantApi: string;
+  cloudApi: string;
+  /** Whether a Nexus account is signed in to this profile. */
+  signedIn: boolean;
+}
+
+export interface PageContent {
+  title: string;
+  url: string;
+  text: string;
+}
+
+export interface Note {
+  id: string;
+  collectionId: string;
+  title: string;
+  text: string;
+  url: string;
+  createdAt: string;
+}
+
+export interface Collection {
+  id: string;
+  name: string;
+  items: {
+    id: string;
+    kind: 'page' | 'note';
+    title: string;
+    url: string;
+    text: string;
+    createdAt: string;
+  }[];
+}
+
+export interface Workspace {
+  id: string;
+  name: string;
+  updatedAt: string;
+  tabs: { url: string; title: string; pinned: boolean }[];
+}
+
+export type Audience = 'assistant' | 'cloud';
+
+export type DarkVariant = 'dark' | 'amoled' | 'midnight';
+
+/** Operations the browser offers to Nexus pages; tests provide their own implementation. */
+export interface BrowserBridge {
+  getServiceConfig(): Promise<ServiceConfig>;
+  /** OAuth access token of the signed-in Nexus account for one service. */
+  getAccessToken(audience: Audience): Promise<string>;
+  /** Text of the active tab; only called on an explicit user action (PRD AI-05). */
+  getActivePageContent(): Promise<PageContent>;
+  openUrl(url: string): Promise<void>;
+  startSignIn(): Promise<void>;
+  listCollections(): Promise<Collection[]>;
+  createCollection(name: string): Promise<Collection>;
+  addToCollection(
+    collectionId: string,
+    item: { kind: 'page' | 'note'; title: string; url: string; text: string },
+  ): Promise<Collection>;
+  removeFromCollection(collectionId: string, itemId: string): Promise<Collection>;
+  deleteCollection(collectionId: string): Promise<void>;
+  listWorkspaces(): Promise<Workspace[]>;
+  /** Saves the tabs of the current window under `name` (replaces a workspace of that name). */
+  saveWorkspace(name: string): Promise<Workspace>;
+  /** Opens the workspace's tabs in a new window. */
+  openWorkspace(id: string): Promise<void>;
+  renameWorkspace(id: string, name: string): Promise<void>;
+  deleteWorkspace(id: string): Promise<void>;
+  /** Dark theme variant of the browser frame (Nexus theme pref). */
+  getDarkVariant(): Promise<DarkVariant>;
+  setDarkVariant(variant: DarkVariant): Promise<DarkVariant>;
+}
+
+interface WebUIResponseTarget {
+  webUIResponse(id: string, success: boolean, response: unknown): void;
+}
+
+declare global {
+  var cr: WebUIResponseTarget | undefined;
+  var chrome: { send?: (message: string, args: unknown[]) => void } | undefined;
+}
+
+export class BridgeError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'BridgeError';
+  }
+}
+
+/** Implementation over chrome.send; one pending promise per callback id. */
+export class ChromeBridge implements BrowserBridge {
+  private next = 0;
+  private readonly pending = new Map<
+    string,
+    { resolve: (value: unknown) => void; reject: (error: Error) => void }
+  >();
+
+  constructor(private readonly target: typeof globalThis = globalThis) {
+    const existing = target.cr;
+    target.cr = {
+      ...existing,
+      webUIResponse: (id, success, response) => {
+        const entry = this.pending.get(id);
+        if (!entry) return;
+        this.pending.delete(id);
+        if (success) entry.resolve(response);
+        else {
+          const failure = (response ?? {}) as { code?: string; message?: string };
+          entry.reject(
+            new BridgeError(failure.code ?? 'failed', failure.message ?? 'Request failed'),
+          );
+        }
+      },
+    };
+  }
+
+  private send<T>(message: string, ...args: unknown[]): Promise<T> {
+    const send = this.target.chrome?.send;
+    if (!send) return Promise.reject(new BridgeError('unavailable', 'Not running in the browser'));
+    const id = `${message}_${++this.next}`;
+    return new Promise<T>((resolve, reject) => {
+      this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject });
+      send(message, [id, ...args]);
+    });
+  }
+
+  getServiceConfig() {
+    return this.send<ServiceConfig>('getServiceConfig');
+  }
+  getAccessToken(audience: Audience) {
+    return this.send<string>('getAccessToken', audience);
+  }
+  getActivePageContent() {
+    return this.send<PageContent>('getActivePageContent');
+  }
+  openUrl(url: string) {
+    return this.send<undefined>('openUrl', url);
+  }
+  startSignIn() {
+    return this.send<undefined>('startSignIn');
+  }
+  listCollections() {
+    return this.send<Collection[]>('listCollections');
+  }
+  createCollection(name: string) {
+    return this.send<Collection>('createCollection', name);
+  }
+  addToCollection(
+    collectionId: string,
+    item: { kind: 'page' | 'note'; title: string; url: string; text: string },
+  ) {
+    return this.send<Collection>('addToCollection', collectionId, item);
+  }
+  removeFromCollection(collectionId: string, itemId: string) {
+    return this.send<Collection>('removeFromCollection', collectionId, itemId);
+  }
+  deleteCollection(collectionId: string) {
+    return this.send<undefined>('deleteCollection', collectionId);
+  }
+  listWorkspaces() {
+    return this.send<Workspace[]>('listWorkspaces');
+  }
+  saveWorkspace(name: string) {
+    return this.send<Workspace>('saveWorkspace', name);
+  }
+  openWorkspace(id: string) {
+    return this.send<undefined>('openWorkspace', id);
+  }
+  renameWorkspace(id: string, name: string) {
+    return this.send<undefined>('renameWorkspace', id, name);
+  }
+  deleteWorkspace(id: string) {
+    return this.send<undefined>('deleteWorkspace', id);
+  }
+  getDarkVariant() {
+    return this.send<DarkVariant>('getDarkVariant');
+  }
+  setDarkVariant(variant: DarkVariant) {
+    return this.send<DarkVariant>('setDarkVariant', variant);
+  }
+}

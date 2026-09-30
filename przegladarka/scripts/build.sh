@@ -15,6 +15,10 @@ args_file="${NEXUS_BROWSER_ROOT}/build/args/${variant}.gn"
 
 "${NEXUS_BROWSER_ROOT}/scripts/apply-patches.sh"
 
+# WebUI pages are built with Vite before GRIT packs them (ADR-0026).
+pnpm -C "${NEXUS_BROWSER_ROOT}/webui" install --frozen-lockfile
+pnpm -C "${NEXUS_BROWSER_ROOT}/webui" build
+
 out="out/${variant}"
 cd "${CHROMIUM_SRC}"
 mkdir -p "${out}"

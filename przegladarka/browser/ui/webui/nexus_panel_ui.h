@@ -1,0 +1,89 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+#ifndef NEXUS_BROWSER_UI_WEBUI_NEXUS_PANEL_UI_H_
+#define NEXUS_BROWSER_UI_WEBUI_NEXUS_PANEL_UI_H_
+
+#include <string_view>
+
+#include "base/values.h"
+#include "chrome/browser/ui/webui/top_chrome/top_chrome_web_ui_controller.h"
+#include "chrome/browser/ui/webui/top_chrome/top_chrome_webui_config.h"
+#include "content/public/common/url_constants.h"
+
+namespace nexus {
+
+// Sidebar modules served as WebUI pages (ADR-0026).
+enum class Panel { kAssistant, kCloud, kCollections, kNotes };
+
+struct PanelInfo {
+  // chrome://<host>; top-chrome WebUIs end in ".top-chrome".
+  std::string_view host;
+  // Directory of the page in the built WebUI bundle (webui/src/pages/<dir>).
+  std::string_view page_dir;
+  std::string_view webui_name;
+};
+
+constexpr PanelInfo GetPanelInfo(Panel panel) {
+  switch (panel) {
+    case Panel::kAssistant:
+      return {"nexus-assistant.top-chrome", "assistant", "NexusAssistant"};
+    case Panel::kCloud:
+      return {"nexus-cloud.top-chrome", "cloud", "NexusCloud"};
+    case Panel::kCollections:
+      return {"nexus-collections.top-chrome", "collections",
+              "NexusCollections"};
+    case Panel::kNotes:
+      return {"nexus-notes.top-chrome", "notes", "NexusNotes"};
+  }
+}
+
+// Endpoints of Nexus services given to the pages (from nexus_services.gni).
+base::DictValue ServiceConfig();
+
+// Controller of every sidebar page; the page is chosen by the template below.
+class NexusPanelUI : public TopChromeWebUIController {
+ public:
+  NexusPanelUI(content::WebUI* web_ui, Panel panel);
+  NexusPanelUI(const NexusPanelUI&) = delete;
+  NexusPanelUI& operator=(const NexusPanelUI&) = delete;
+  ~NexusPanelUI() override;
+
+  Panel panel() const { return panel_; }
+
+  WEB_UI_CONTROLLER_TYPE_DECL();
+
+ private:
+  const Panel panel_;
+};
+
+template <Panel P>
+class NexusPanelUIT : public NexusPanelUI {
+ public:
+  explicit NexusPanelUIT(content::WebUI* web_ui) : NexusPanelUI(web_ui, P) {}
+  static constexpr std::string_view GetWebUIName() {
+    return GetPanelInfo(P).webui_name;
+  }
+};
+
+template <Panel P>
+class NexusPanelUIConfig : public DefaultTopChromeWebUIConfig<NexusPanelUIT<P>> {
+ public:
+  NexusPanelUIConfig()
+      : DefaultTopChromeWebUIConfig<NexusPanelUIT<P>>(
+            content::kChromeUIScheme,
+            GetPanelInfo(P).host) {}
+};
+
+using NexusAssistantUI = NexusPanelUIT<Panel::kAssistant>;
+using NexusCloudUI = NexusPanelUIT<Panel::kCloud>;
+using NexusCollectionsUI = NexusPanelUIT<Panel::kCollections>;
+using NexusNotesUI = NexusPanelUIT<Panel::kNotes>;
+
+// Registers the configs of all sidebar pages; called from
+// RegisterChromeWebUIConfigs() (patches/040-side-panel.patch).
+void RegisterNexusWebUIConfigs();
+
+}  // namespace nexus
+
+#endif  // NEXUS_BROWSER_UI_WEBUI_NEXUS_PANEL_UI_H_

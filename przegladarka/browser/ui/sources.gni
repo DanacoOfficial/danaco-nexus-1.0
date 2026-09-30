@@ -1,0 +1,21 @@
+# Nexus sources compiled into //chrome/browser/ui (they include //chrome
+# headers, so they cannot be a separate target that //chrome depends on).
+# Added by patches/040-side-panel.patch.
+nexus_chrome_browser_ui_sources = [
+  "//nexus/browser/ui/side_panel/nexus_side_panel.cc",
+  "//nexus/browser/ui/side_panel/nexus_side_panel.h",
+  "//nexus/browser/ui/signin/nexus_signin.cc",
+  "//nexus/browser/ui/signin/nexus_signin.h",
+  "//nexus/browser/ui/webui/chrome_nexus_bridge_delegate.cc",
+  "//nexus/browser/ui/webui/chrome_nexus_bridge_delegate.h",
+  "//nexus/browser/ui/webui/nexus_panel_ui.cc",
+  "//nexus/browser/ui/webui/nexus_panel_ui.h",
+  "//nexus/browser/ui/webui/nexus_webui_strings.h",
+]
+
+nexus_chrome_browser_ui_deps = [
+  "//nexus/app:strings",
+  "//nexus/browser",
+  "//nexus/services",
+  "//nexus/webui:resources",
+]

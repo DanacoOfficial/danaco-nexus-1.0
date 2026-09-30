@@ -6,4 +6,49 @@
 <translation id="3025453112819752060">Kolekcje</translation>
 <translation id="8414685983518053656">Notatki</translation>
 <translation id="3591971060169997453">Pokaż lub ukryj pasek boczny</translation>
+<translation id="1639239467298939599">Wczytywanie</translation>
+<translation id="8725066075913043281">Spróbuj ponownie</translation>
+<translation id="7352651011704765696">Coś poszło nie tak</translation>
+<translation id="2855579833411576809">Zaloguj się do konta Nexus, aby korzystać z tej funkcji.</translation>
+<translation id="3950820424414687140">Zaloguj się</translation>
+<translation id="5029638151022515046">Brak połączenia z usługami Nexus. Sprawdź sieć.</translation>
+<translation id="8261506727792406068">Usuń</translation>
+<translation id="4881695831933465202">Otwórz</translation>
+<translation id="8351337233624080143">Zadaj pytanie albo poproś Copilota o pracę z bieżącą stroną. Treść strony jest wysyłana tylko na Twoje żądanie.</translation>
+<translation id="5488357322146334497">Wiadomość</translation>
+<translation id="1483493594462132177">Wyślij</translation>
+<translation id="1272079795634619415">Zatrzymaj</translation>
+<translation id="4019307866058159967">Streść stronę</translation>
+<translation id="4195990053335521936">Wyjaśnij stronę</translation>
+<translation id="1536390784834419204">Przetłumacz stronę</translation>
+<translation id="7075940712561313534">Zapisz jako notatkę</translation>
+<translation id="1634832139557374726">Zapisano w Notatkach</translation>
+<translation id="6520348729490712013">Tryb lokalny (tylko to urządzenie)</translation>
+<translation id="541479082025393043">Nie działa żaden model lokalny. Uruchom Ollamę na tym urządzeniu albo wyłącz tryb lokalny.</translation>
+<translation id="5397794290049113714">Ty</translation>
+<translation id="623102964990068844"><ph name="VALUE_1"/> (bieżąca strona)</translation>
+<translation id="5918851125986884102">Zatrzymano.</translation>
+<translation id="8182499095352748937">Wykorzystano limit na ten miesiąc. Zmień plan albo dodaj własny klucz dostawcy.</translation>
+<translation id="372379811230517664">Copilot jest teraz zajęty. Spróbuj za kilka sekund.</translation>
+<translation id="5482422365108186388">Model nie mógł odpowiedzieć. Spróbuj później.</translation>
+<translation id="276149922469879645">Brak plików</translation>
+<translation id="5178725015288440003">Prześlij pliki</translation>
+<translation id="3462886251566979518">Przesyłanie: <ph name="VALUE_1"/></translation>
+<translation id="3971929916379323826">Folder wyżej</translation>
+<translation id="4928570777022236136">Otwórz Nexus Cloud</translation>
+<translation id="5302735748273824524">Zajęte <ph name="VALUE_1"/> z <ph name="VALUE_2"/></translation>
+<translation id="1933473637067638138">Za mało miejsca w planie.</translation>
+<translation id="5614630269199965293">Utwórz kolekcję, aby trzymać strony i notatki razem.</translation>
+<translation id="4790702029991481630">Nowa kolekcja</translation>
+<translation id="3704404779286699782">Nazwa kolekcji</translation>
+<translation id="7210195709091459237">Dodaj bieżącą stronę</translation>
+<translation id="6190520986372214623">Obszary robocze</translation>
+<translation id="2447262864796231339">Nazwa obszaru roboczego</translation>
+<translation id="8626791250356849361">Zapisz karty tego okna</translation>
+<translation id="5162317163119807394">Zapisz karty tego okna, aby otworzyć je później na dowolnym urządzeniu.</translation>
+<translation id="5935620244734366732">Karty: <ph name="VALUE_1"/></translation>
+<translation id="7716958527072043792">Elementy: <ph name="VALUE_1"/></translation>
+<translation id="3529663954069698710">Brak notatek. Napisz notatkę albo zapisz odpowiedź Copilota.</translation>
+<translation id="3335772982573114336">Nowa notatka</translation>
+<translation id="6191923786918697370">Zapisz notatkę</translation>
 </translationbundle>

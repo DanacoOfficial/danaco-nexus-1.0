@@ -7,6 +7,9 @@ buildflag_header("buildflags") {
     "NEXUS_ACCOUNT_ORIGIN=\"$nexus_account_origin\"",
     "NEXUS_SYNC_URL=\"$nexus_sync_url\"",
     "NEXUS_BROWSER_CLIENT_ID=\"$nexus_browser_client_id\"",
+    "NEXUS_PORTAL_ORIGIN=\"$nexus_portal_origin\"",
+    "NEXUS_ASSISTANT_API=\"$nexus_assistant_api\"",
+    "NEXUS_CLOUD_API=\"$nexus_cloud_api\"",
   ]
 }
 

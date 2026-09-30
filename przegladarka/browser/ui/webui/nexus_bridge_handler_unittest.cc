@@ -1,0 +1,316 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+#include "nexus/browser/ui/webui/nexus_bridge_handler.h"
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "base/memory/raw_ptr.h"
+#include "base/strings/string_number_conversions.h"
+#include "base/test/simple_test_clock.h"
+#include "components/prefs/testing_pref_service.h"
+#include "content/public/test/browser_task_environment.h"
+#include "content/public/test/test_web_ui.h"
+#include "nexus/browser/collections/collections_store.h"
+#include "nexus/browser/ui/color/nexus_theme_prefs.h"
+#include "testing/gtest/include/gtest/gtest.h"
+
+namespace nexus {
+namespace {
+
+class FakeDelegate : public NexusBridgeDelegate {
+ public:
+  FakeDelegate(CollectionsStore& store,
+               WorkspacesStore& workspaces,
+               PrefService& prefs)
+      : store_(store), workspaces_(workspaces), prefs_(prefs) {}
+
+  bool IsSignedIn() override { return signed_in; }
+  void GetAccessToken(const std::string& scope,
+                      TokenCallback callback) override {
+    scopes.push_back(scope);
+    std::move(callback).Run(signed_in ? std::optional<std::string>("token-" +
+                                                                   scope)
+                                      : std::nullopt);
+  }
+  void GetActivePageContent(PageCallback callback) override {
+    std::move(callback).Run(page);
+  }
+  void OpenUrl(const GURL& url) override { opened.push_back(url); }
+  void StartSignIn() override { ++sign_ins; }
+  CollectionsStore& Collections() override { return *store_; }
+  PrefService& Prefs() override { return *prefs_; }
+  WorkspacesStore& Workspaces() override { return *workspaces_; }
+  std::vector<WorkspacesStore::Tab> CurrentWindowTabs() override {
+    return window_tabs;
+  }
+  void OpenTabsInNewWindow(
+      const std::vector<WorkspacesStore::Tab>& tabs) override {
+    opened_windows.push_back(tabs);
+  }
+
+  std::vector<WorkspacesStore::Tab> window_tabs;
+  std::vector<std::vector<WorkspacesStore::Tab>> opened_windows;
+
+  bool signed_in = true;
+  std::optional<PageContent> page;
+  std::vector<std::string> scopes;
+  std::vector<GURL> opened;
+  int sign_ins = 0;
+
+ private:
+  raw_ref<CollectionsStore> store_;
+  raw_ref<WorkspacesStore> workspaces_;
+  raw_ref<PrefService> prefs_;
+};
+
+class NexusBridgeHandlerTest : public testing::Test {
+ protected:
+  NexusBridgeHandlerTest() {
+    CollectionsStore::RegisterProfilePrefs(prefs_.registry());
+    RegisterThemeProfilePrefs(prefs_.registry());
+    WorkspacesStore::RegisterProfilePrefs(prefs_.registry());
+    auto delegate =
+        std::make_unique<FakeDelegate>(store_, workspaces_, prefs_);
+    delegate_ = delegate.get();
+    base::DictValue config;
+    config.Set("accountOrigin", "https://account.example");
+    web_ui_.AddMessageHandler(
+        std::make_unique<NexusBridgeHandler>(std::move(delegate),
+                                             std::move(config)));
+  }
+
+  // Sends `message` with a fresh callback id and returns the answer.
+  const content::TestWebUI::CallData& Send(const std::string& message,
+                                           base::ListValue args = {}) {
+    base::ListValue full;
+    full.Append("cb" + base::NumberToString(++next_id_));
+    for (base::Value& arg : args) {
+      full.Append(std::move(arg));
+    }
+    web_ui_.HandleReceivedMessage(message, full);
+    const auto& call = *web_ui_.call_data().back();
+    EXPECT_EQ(call.function_name(), "cr.webUIResponse");
+    return call;
+  }
+
+  static bool Succeeded(const content::TestWebUI::CallData& call) {
+    return call.arg2()->GetBool();
+  }
+  static std::string ErrorCode(const content::TestWebUI::CallData& call) {
+    return *call.arg3()->GetDict().FindString("code");
+  }
+
+  content::BrowserTaskEnvironment task_environment_;
+  TestingPrefServiceSimple prefs_;
+  base::SimpleTestClock clock_;
+  CollectionsStore store_{prefs_, clock_};
+  WorkspacesStore workspaces_{prefs_, clock_};
+  content::TestWebUI web_ui_;
+  raw_ptr<FakeDelegate> delegate_;
+  int next_id_ = 0;
+};
+
+TEST_F(NexusBridgeHandlerTest, ReportsServiceConfigWithSignInState) {
+  const auto& signed_in = Send("getServiceConfig");
+  ASSERT_TRUE(Succeeded(signed_in));
+  EXPECT_EQ(*signed_in.arg3()->GetDict().FindString("accountOrigin"),
+            "https://account.example");
+  EXPECT_EQ(signed_in.arg3()->GetDict().FindBool("signedIn"), true);
+  delegate_->signed_in = false;
+  EXPECT_EQ(Send("getServiceConfig").arg3()->GetDict().FindBool("signedIn"),
+            false);
+}
+
+TEST_F(NexusBridgeHandlerTest, SavesOpensRenamesAndDeletesWorkspaces) {
+  base::ListValue name;
+  name.Append("Work");
+  const auto& empty = Send("saveWorkspace", name.Clone());
+  EXPECT_FALSE(Succeeded(empty));
+  EXPECT_EQ(ErrorCode(empty), "invalid_request");
+  EXPECT_FALSE(Succeeded(Send("saveWorkspace")));
+
+  delegate_->window_tabs = {{GURL("https://a.example/"), "A", true}};
+  const auto& saved = Send("saveWorkspace", name.Clone());
+  ASSERT_TRUE(Succeeded(saved));
+  const std::string id = *saved.arg3()->GetDict().FindString("id");
+  EXPECT_EQ(Send("listWorkspaces").arg3()->GetList().size(), 1u);
+
+  base::ListValue open;
+  open.Append(id);
+  ASSERT_TRUE(Succeeded(Send("openWorkspace", std::move(open))));
+  ASSERT_EQ(delegate_->opened_windows.size(), 1u);
+  EXPECT_EQ(delegate_->opened_windows[0][0].url, GURL("https://a.example/"));
+  base::ListValue missing;
+  missing.Append("missing");
+  EXPECT_EQ(ErrorCode(Send("openWorkspace", missing.Clone())), "not_found");
+  EXPECT_EQ(ErrorCode(Send("openWorkspace")), "not_found");
+
+  base::ListValue rename;
+  rename.Append(id);
+  rename.Append("Office");
+  ASSERT_TRUE(Succeeded(Send("renameWorkspace", std::move(rename))));
+  EXPECT_FALSE(Succeeded(Send("renameWorkspace", missing.Clone())));
+
+  base::ListValue remove;
+  remove.Append(id);
+  ASSERT_TRUE(Succeeded(Send("deleteWorkspace", remove.Clone())));
+  EXPECT_EQ(ErrorCode(Send("deleteWorkspace", std::move(remove))),
+            "not_found");
+  EXPECT_EQ(ErrorCode(Send("deleteWorkspace")), "not_found");
+}
+
+TEST_F(NexusBridgeHandlerTest, ReadsAndWritesDarkVariant) {
+  const auto& initial = Send("getDarkVariant");
+  ASSERT_TRUE(Succeeded(initial));
+  EXPECT_EQ(initial.arg3()->GetString(), "dark");
+
+  base::ListValue amoled;
+  amoled.Append("amoled");
+  ASSERT_TRUE(Succeeded(Send("setDarkVariant", std::move(amoled))));
+  EXPECT_EQ(prefs_.GetString(kDarkVariantPref), "amoled");
+
+  base::ListValue bad;
+  bad.Append("neon");
+  const auto& rejected = Send("setDarkVariant", std::move(bad));
+  EXPECT_FALSE(Succeeded(rejected));
+  EXPECT_EQ(ErrorCode(rejected), "invalid_request");
+
+  const auto& missing = Send("setDarkVariant");
+  EXPECT_FALSE(Succeeded(missing));
+  EXPECT_EQ(prefs_.GetString(kDarkVariantPref), "amoled");
+}
+
+TEST_F(NexusBridgeHandlerTest, IssuesTokensOnlyForNexusServices) {
+  base::ListValue assistant;
+  assistant.Append("assistant");
+  const auto& token = Send("getAccessToken", std::move(assistant));
+  ASSERT_TRUE(Succeeded(token));
+  EXPECT_EQ(token.arg3()->GetString(), "token-nexus.assistant");
+  base::ListValue cloud;
+  cloud.Append("cloud");
+  EXPECT_EQ(Send("getAccessToken", std::move(cloud)).arg3()->GetString(),
+            "token-nexus.cloud");
+  base::ListValue other;
+  other.Append("https://www.googleapis.com/auth/chromesync");
+  EXPECT_EQ(ErrorCode(Send("getAccessToken", std::move(other))),
+            "invalid_request");
+  EXPECT_EQ(ErrorCode(Send("getAccessToken")), "invalid_request");
+  delegate_->signed_in = false;
+  base::ListValue signed_out;
+  signed_out.Append("cloud");
+  EXPECT_EQ(ErrorCode(Send("getAccessToken", std::move(signed_out))),
+            "signed_out");
+  EXPECT_EQ(delegate_->scopes,
+            (std::vector<std::string>{"nexus.assistant", "nexus.cloud",
+                                      "nexus.cloud"}));
+}
+
+TEST_F(NexusBridgeHandlerTest, SharesOnlyWebPageContentAndBoundsIt) {
+  EXPECT_EQ(ErrorCode(Send("getActivePageContent")), "no_page");
+  delegate_->page = PageContent{"Settings", GURL("chrome://settings"), "x"};
+  EXPECT_EQ(ErrorCode(Send("getActivePageContent")), "no_page");
+  // A multi-byte character straddles the limit and must not be split.
+  std::string text(NexusBridgeHandler::kMaxPageTextLength - 1, 'a');
+  text += "\xC5\x82 tail";
+  delegate_->page = PageContent{"Trip", GURL("https://example.com/"), text};
+  const auto& page = Send("getActivePageContent");
+  ASSERT_TRUE(Succeeded(page));
+  const base::DictValue& content = page.arg3()->GetDict();
+  EXPECT_EQ(*content.FindString("title"), "Trip");
+  EXPECT_EQ(*content.FindString("url"), "https://example.com/");
+  EXPECT_EQ(content.FindString("text")->size(),
+            NexusBridgeHandler::kMaxPageTextLength - 1);
+}
+
+TEST_F(NexusBridgeHandlerTest, OpensOnlyWebAddresses) {
+  base::ListValue web;
+  web.Append("https://my.example/cloud/");
+  EXPECT_TRUE(Succeeded(Send("openUrl", std::move(web))));
+  for (const char* url : {"chrome://settings", "javascript:alert(1)",
+                          "file:///etc/passwd", "not a url"}) {
+    base::ListValue args;
+    args.Append(url);
+    EXPECT_EQ(ErrorCode(Send("openUrl", std::move(args))), "invalid_request")
+        << url;
+  }
+  EXPECT_EQ(ErrorCode(Send("openUrl")), "invalid_request");
+  EXPECT_EQ(delegate_->opened,
+            (std::vector<GURL>{GURL("https://my.example/cloud/")}));
+  EXPECT_TRUE(Succeeded(Send("startSignIn")));
+  EXPECT_EQ(delegate_->sign_ins, 1);
+}
+
+TEST_F(NexusBridgeHandlerTest, ManagesCollections) {
+  base::ListValue name;
+  name.Append("Travel");
+  const auto& created = Send("createCollection", std::move(name));
+  ASSERT_TRUE(Succeeded(created));
+  const std::string id = *created.arg3()->GetDict().FindString("id");
+  EXPECT_EQ(ErrorCode(Send("createCollection")), "invalid_request");
+
+  base::DictValue item;
+  item.Set("kind", "page");
+  item.Set("title", "Trip");
+  item.Set("url", "https://example.com/");
+  item.Set("text", "");
+  base::ListValue add;
+  add.Append(id);
+  add.Append(item.Clone());
+  const auto& added = Send("addToCollection", std::move(add));
+  ASSERT_TRUE(Succeeded(added));
+  const std::string item_id = *(*added.arg3()->GetDict().FindList("items"))[0]
+                                   .GetDict()
+                                   .FindString("id");
+
+  base::DictValue bad_kind = item.Clone();
+  bad_kind.Set("kind", "folder");
+  base::ListValue bad;
+  bad.Append(id);
+  bad.Append(std::move(bad_kind));
+  EXPECT_EQ(ErrorCode(Send("addToCollection", std::move(bad))),
+            "invalid_request");
+  base::ListValue missing_item;
+  missing_item.Append(id);
+  EXPECT_EQ(ErrorCode(Send("addToCollection", std::move(missing_item))),
+            "invalid_request");
+  base::ListValue unknown;
+  unknown.Append("missing");
+  unknown.Append(item.Clone());
+  EXPECT_EQ(ErrorCode(Send("addToCollection", std::move(unknown))),
+            "invalid_request");
+
+  EXPECT_EQ(Send("listCollections").arg3()->GetList().size(), 1u);
+
+  base::ListValue remove;
+  remove.Append(id);
+  remove.Append(item_id);
+  EXPECT_TRUE(Succeeded(Send("removeFromCollection", std::move(remove))));
+  base::ListValue remove_again;
+  remove_again.Append(id);
+  EXPECT_EQ(ErrorCode(Send("removeFromCollection", std::move(remove_again))),
+            "invalid_request");
+
+  base::ListValue del;
+  del.Append(id);
+  EXPECT_TRUE(Succeeded(Send("deleteCollection", std::move(del))));
+  base::ListValue del_again;
+  del_again.Append(id);
+  EXPECT_EQ(ErrorCode(Send("deleteCollection", std::move(del_again))),
+            "not_found");
+}
+
+TEST_F(NexusBridgeHandlerTest, IgnoresMessagesWithoutCallbackId) {
+  const size_t before = web_ui_.call_data().size();
+  web_ui_.HandleReceivedMessage("getServiceConfig", base::ListValue());
+  base::ListValue numeric;
+  numeric.Append(1);
+  web_ui_.HandleReceivedMessage("listCollections", numeric);
+  EXPECT_EQ(web_ui_.call_data().size(), before);
+}
+
+}  // namespace
+}  // namespace nexus
