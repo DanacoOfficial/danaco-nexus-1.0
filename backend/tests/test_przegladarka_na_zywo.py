@@ -139,6 +139,24 @@ def test_zamkniecie_zabija_proces_sterownika_i_sprzata_gniazdo() -> None:
 
 
 @BEZ_CHROMIUM
+def test_po_padzie_sterownika_nowy_start_nie_zostawia_starego_posrednika() -> None:
+    okno = Przegladarka(uuid.uuid4())
+    try:
+        okno.polecenie({"akcja": "otworz", "adres": "about:blank"})
+        stary_przekaznik = okno._przekaznik
+        stary_proces = okno._proces
+        assert stary_przekaznik is not None and stary_proces is not None
+        stary_proces.kill()
+        stary_proces.wait()
+        okno.polecenie({"akcja": "otworz", "adres": "about:blank"})  # nowy sterownik, nowy pośrednik
+        assert okno._przekaznik is not stary_przekaznik
+        assert stary_przekaznik.poll() is not None, "poprzedni przekaźnik musi zostać zatrzymany"
+    finally:
+        okno.zamknij()
+    assert okno._przekaznik is None
+
+
+@BEZ_CHROMIUM
 def test_gniazdo_odrzuca_metody_spoza_wykazu(przegladarka: Przegladarka) -> None:
     przegladarka.polecenie({"akcja": "otworz", "adres": "about:blank"})
     klient = KlientGniazda(gniazdo_konta(przegladarka.wlasciciel))
