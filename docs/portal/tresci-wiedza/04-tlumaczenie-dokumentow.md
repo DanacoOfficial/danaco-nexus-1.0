@@ -4,6 +4,8 @@ seo_opis: Przetłumacz umowę w pliku DOCX tak, by paragrafy, tabele załączni
 zajawka: Tłumaczenie umów i plików DOCX: paragrafy i załączniki na swoich miejscach, spójna terminologia stron, sprawdzenie obu wersji przed podpisem.
 znaczniki: tłumaczenie, dokumenty, PDF
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Jak przetłumaczyć umowę z zachowaniem układu
 

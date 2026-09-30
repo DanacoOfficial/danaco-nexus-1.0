@@ -4,6 +4,8 @@ seo_opis: Czat, Pliki, Chmura, Wiedza, Poczta, Kalendarz, Obrazy, Studio, Strony
 zajawka: Przewodnik po modułach Nexusa: rozmowa, Twoje rzeczy, biuro, tworzenie, praca i ustawienia — co znajdziesz pod każdą pozycją paska.
 znaczniki: moduły, nawigacja
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-28
 ---
 # Co gdzie znajdziesz
 

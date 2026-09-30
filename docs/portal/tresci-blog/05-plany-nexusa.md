@@ -4,6 +4,8 @@ seo_opis: Zakres pracy, miejsce na pliki, zadania naraz, wersje i synchronizacj
 zajawka: Nexus ma trzy plany: Osobisty, Pro i Grupa. Czym się różnią, na czym opiera się rozliczenie i jak zmienić plan.
 znaczniki: plany, cennik
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Trzy plany Nexusa i co je różni
 

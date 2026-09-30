@@ -4,6 +4,8 @@ seo_opis: Gdzie wpisać zlecenie, jak dołączyć pliki, co Nexus robi sam, jak 
 zajawka: Pole wiadomości, dołączanie plików, zadania równoległe, przerwanie pracy, dyktowanie i paleta poleceń — opis okna, w którym zlecasz pracę.
 znaczniki: czat, zadania, polecenia
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-28
 ---
 # Jak zlecać zadania
 

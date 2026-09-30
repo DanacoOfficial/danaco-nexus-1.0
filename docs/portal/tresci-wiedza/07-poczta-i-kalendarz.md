@@ -4,6 +4,8 @@ seo_opis: Hasło aplikacji zamiast hasła do konta, adresy serwerów IMAP i SMT
 zajawka: Co przygotować przed podłączeniem skrzynki: hasło aplikacji i dane serwerów. Ile miejsca zajmie poczta i jak działa kalendarz w telefonie.
 znaczniki: poczta, kalendarz, IMAP
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Jak podłączyć pocztę i kalendarz
 

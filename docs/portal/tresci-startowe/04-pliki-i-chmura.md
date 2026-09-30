@@ -4,6 +4,8 @@ seo_opis: Gdzie Nexus zapisuje wyniki pracy, czym moduł Chmura różni się od 
 zajawka: Moduły Pliki i Chmura: wyniki pracy, katalogi, udostępnianie, wersje, synchronizacja i przestrzeń w każdym planie.
 znaczniki: pliki, chmura, przestrzeń
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Pliki i chmura osobista
 

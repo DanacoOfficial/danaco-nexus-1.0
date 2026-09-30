@@ -4,6 +4,8 @@ seo_opis: Kiedy wystarczy przeglądarka, a kiedy opłaca się własne okno, apl
 zajawka: Przeglądarka, własne okno, telefon, Nexus Desktop i dodatek do przeglądarki — które wejście wybrać i kiedy każde się opłaca.
 znaczniki: urządzenia, aplikacje
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Które wejście do Nexusa wybrać
 

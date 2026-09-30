@@ -4,6 +4,8 @@ seo_opis: Motyw jasny i ciemny, ograniczony ruch, wysyłanie Enterem, moduł na
 zajawka: Motyw, ograniczony ruch, wysyłanie wiadomości, moduł na start, głos, powiadomienia i dane konta w module Ustawienia.
 znaczniki: ustawienia, wygląd
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Ustawienia okna
 

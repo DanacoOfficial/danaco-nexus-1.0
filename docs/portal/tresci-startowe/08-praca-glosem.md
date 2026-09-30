@@ -4,6 +4,8 @@ seo_opis: Jak podyktować wiadomość i prowadzić z Nexusem rozmowę na głos
 zajawka: Dyktowanie wiadomości, rozmowa głosowa, wybór głosu i najczęstsze przyczyny, dla których mikrofon nie rusza.
 znaczniki: głos, dyktowanie
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Praca głosem
 

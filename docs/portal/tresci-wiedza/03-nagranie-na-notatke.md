@@ -4,6 +4,8 @@ seo_opis: Z nagrania spotkania powstaje notatka z ustaleniami i lista zadań:
 zajawka: Notatka ze spotkania na jedną stronę i lista zadań z terminami – z nagrania, które leży na dysku. Polecenie, wynik i zgoda uczestników.
 znaczniki: transkrypcja, nagrania, notatki
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Jak zrobić notatkę ze spotkania z nagrania
 

@@ -4,6 +4,8 @@ seo_opis: PDF z angielskiego na polski z zachowanym układem tabel, numeracji 
 zajawka: Plik PDF z angielskiego na polski bez kopiowania tekstu: układ tabel i punktów zostaje, a skan przechodzi najpierw odczyt tekstu.
 znaczniki: tłumaczenie, PDF, dokumenty
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-28
+zmieniono: 2026-09-29
 ---
 # Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu
 

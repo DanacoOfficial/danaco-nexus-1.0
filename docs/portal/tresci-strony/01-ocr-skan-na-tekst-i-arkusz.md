@@ -4,6 +4,8 @@ seo_opis: Skany faktur, umów i pism zamień na tekst do wyszukiwania albo arku
 zajawka: Stos skanów albo zdjęć z telefonu zamieniasz na tekst, PDF z warstwą tekstową albo arkusz gotowy do sumowania. OCR po polsku, bez przepisywania.
 znaczniki: OCR, skany, faktury, arkusze
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-29
+zmieniono: 2026-09-29
 ---
 # OCR po polsku: skan na tekst i arkusz
 

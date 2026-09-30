@@ -4,6 +4,8 @@ seo_opis: Przetłumacz PDF, DOCX albo prezentację tak, by tabele, numeracja i 
 zajawka: Plik zamiast kopiowania tekstu: dołączasz dokument, podajesz język i odbierasz przekład o tym samym układzie. Tabele, numeracja i podpisy zostają.
 znaczniki: tłumaczenie, PDF, dokumenty, układ
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-29
+zmieniono: 2026-09-29
 ---
 # Tłumaczenie PDF z zachowaniem układu
 

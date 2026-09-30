@@ -4,6 +4,8 @@ seo_opis: Agent AI nie tylko odpowiada, ale wykonuje zadanie narzędziami i odd
 zajawka: Czat z AI odpowiada tekstem, agent AI wykonuje zadanie do końca: dobiera narzędzia, pracuje na plikach i oddaje wynik. Różnice, zastosowania i granice.
 znaczniki: agent AI, pojęcia
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-28
+zmieniono: 2026-09-29
 ---
 # Agent AI — co to jest i czym różni się od czatu
 

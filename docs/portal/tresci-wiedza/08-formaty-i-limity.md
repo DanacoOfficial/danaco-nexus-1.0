@@ -4,6 +4,8 @@ seo_opis: Jakie pliki przyjmuje Danaco Nexus — dokumenty, arkusze, skany, zdj�
 zajawka: Wykaz przyjmowanych formatów dokumentów, obrazów, dźwięku i wideo, postać wyniku oraz limity przestrzeni, pliku i czasu zadania.
 znaczniki: formaty, limity, pliki
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Obsługiwane formaty i limity
 

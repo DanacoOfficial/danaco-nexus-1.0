@@ -4,6 +4,8 @@ seo_opis: Które działania Nexus wykonuje bez pytania, które czekają na Twój
 zajawka: Trzy zakresy pracy agenta: bez pytania, na Twoje zatwierdzenie i poza zakresem — oraz to, gdzie dane wychodzą poza serwer.
 znaczniki: zgody, bezpieczeństwo, agent
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Co Nexus robi sam, co po zatwierdzeniu, a co zostaje Tobie
 

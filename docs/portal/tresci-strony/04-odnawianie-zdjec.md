@@ -4,6 +4,8 @@ seo_opis: Wyblakłe odbitki i skany zdjęć z lat 90. odświeżysz jednym pole
 zajawka: Pudełko odbitek zamieniasz w odświeżone pliki: kolory wracają, zagięcia i datownik znikają, a wybrane zdjęcia powiększysz do jakości drukarskiej.
 znaczniki: zdjęcia, odnawianie, zastosowania
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-29
+zmieniono: 2026-09-29
 ---
 # Odnawianie starych zdjęć: kolory wracają, zagięcia znikają
 

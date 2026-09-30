@@ -4,6 +4,8 @@ seo_opis: Jak zacząć pracę z Danaco Nexus: konto próbne bez rejestracji, za
 zajawka: Od konta próbnego do pierwszego zadania: logowanie, pierwsze polecenie, instalacja w osobnym oknie i siedem dni próbnych planu Osobistego.
 znaczniki: start, konto, instalacja
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Pierwsze uruchomienie
 

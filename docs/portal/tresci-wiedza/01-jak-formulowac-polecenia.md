@@ -4,6 +4,8 @@ seo_opis: Jak opisać zadanie asystentowi AI, żeby wynik był od razu dobry: wy
 zajawka: Cztery rzeczy, które warto nazwać w poleceniu, jak poprawiać wynik, jak zlecać duże zadania i gotowe przykłady poleceń.
 znaczniki: polecenia, przykłady
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Jak formułować polecenia
 

@@ -4,6 +4,8 @@ seo_opis: Nagranie z dyktafonu, telefonu albo spotkania zamień na tekst ze zna
 zajawka: Godzinę nagrania zamieniasz na tekst ze znacznikami czasu, notatkę z ustaleniami albo napisy do filmu. Transkrypcja po polsku, jednym poleceniem.
 znaczniki: transkrypcja, nagrania, notatki, napisy
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-29
+zmieniono: 2026-09-29
 ---
 # Transkrypcja nagrań po polsku: tekst, notatka, napisy
 

@@ -4,6 +4,8 @@ seo_opis: Danaco Nexus to osobisty agent AI: opisujesz zadanie, odbierasz gotowy
 zajawka: Powiedz, co zrobić, i odbierz gotowe: arkusz, dokument, notatkę albo obraz. Poznaj produkt, jego wejścia, plany i firmę, która go tworzy.
 znaczniki: o nas, produkt
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-29
+zmieniono: 2026-09-29
 ---
 # O Danaco Nexus: powiedz, co zrobić, i odbierz gotowe
 

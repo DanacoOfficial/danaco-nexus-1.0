@@ -4,6 +4,8 @@ seo_opis: Co dzieje się między poleceniem a gotowym plikiem: gdzie pracuje age
 zajawka: Podział pracy między serwer, agenta i model językowy — bez skrótów i bez obietnic, których nie da się sprawdzić.
 znaczniki: jak to działa, prywatność, bezpieczeństwo
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-28
+zmieniono: 2026-09-29
 ---
 # Jak działa Danaco Nexus
 

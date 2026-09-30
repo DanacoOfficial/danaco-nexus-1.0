@@ -4,6 +4,8 @@ seo_opis: Gdzie są konto, rozmowy i pliki, co wychodzi poza serwer przy zadani
 zajawka: Co zostaje na serwerze, co trafia do silnika przy wykonaniu zadania, które funkcje dotykają danych osób trzecich i jak usunąć konto.
 znaczniki: prywatność, bezpieczeństwo, dane
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-30
 ---
 # Prywatność w Nexusie: gdzie leżą Twoje pliki
 

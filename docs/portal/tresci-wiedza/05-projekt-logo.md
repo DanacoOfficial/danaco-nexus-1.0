@@ -4,6 +4,8 @@ seo_opis: Jak zlecić projekt logo w rozmowie: co podać, jak pracować na wari
 zajawka: Logo zaprojektowane od zera z opisu firmy: informacje do zlecenia, warianty, wersje znaku, plik wektorowy i prawa do projektu.
 znaczniki: logo, grafika, projekt
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-28
 ---
 # Jak zlecić projekt logo
 

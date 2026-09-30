@@ -4,6 +4,8 @@ seo_opis: Jak zamienić stos skanów lub zdjęć faktur w arkusz z datami i k
 zajawka: Stos skanów w arkusz albo przeszukiwalny PDF jednym poleceniem: przygotowanie materiału, polecenie, postać wyniku i sprawdzenie odczytu.
 znaczniki: OCR, skany, faktury, arkusz
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-21
+zmieniono: 2026-09-29
 ---
 # Jak przepisać stos skanów na dane
 

@@ -4,6 +4,8 @@ seo_opis: Dariusz Naharnowicz jest twórcą Danaco Nexus i autorem bloga, centr
 zajawka: Twórca Danaco Nexus i autor bloga, centrum wiedzy oraz dokumentacji portalu. Za produktem stoi spółka Danaco Holding Group z siedzibą w Cieszynie.
 znaczniki: autor, o nas
 autor: Dariusz Naharnowicz
+opublikowano: 2026-09-29
+zmieniono: 2026-09-29
 ---
 # Dariusz Naharnowicz – twórca Danaco Nexus
 
