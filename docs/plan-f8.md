@@ -32,8 +32,14 @@ zadania są przechowywane w kalendarzu jako JSCalendar `Task`. Uwaga: odwołanie
 `/created/*/id` z `CalendarEvent/set` w tej samej paczce Stalwart odrzuca (`invalidResultReference`)
 — identyfikatory utworzonych obiektów trzeba odczytać z odpowiedzi i wysłać drugie żądanie.
 
-## Zaproszenia (w toku)
+## Zaproszenia (w toku — dostarczenie niepotwierdzone)
 
 Wydarzenie z uczestnikami zapisuje się z `sendSchedulingMessages: true`; organizator ma role
 `owner` i `attendee`, goście `attendee` z `expectReply`. Sprawdzane na stosie E2E: czy Stalwart
 wysyła iMIP (`text/calendar; method=REQUEST`) i czy trafia ono do skrzynki gościa.
+
+Wynik sondy (2026-09-30): `CalendarEvent/set` z uczestnikami i `sendSchedulingMessages: true` jest
+przyjmowane bez błędu, ale w ciągu ~2 minut zaproszenie nie pojawiło się w skrzynce gościa
+(ten sam serwer, domena `example.edu`). Do sprawdzenia: kolejka wysyłki Stalwarta i dziennik
+Mailpit (czy iMIP wyszedł na zewnątrz zamiast do lokalnej skrzynki), ustawienia planowania
+(`x:Scheduling`/iTIP) w planie konfiguracji serwera.
