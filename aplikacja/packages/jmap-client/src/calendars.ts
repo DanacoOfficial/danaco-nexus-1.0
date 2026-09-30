@@ -27,10 +27,23 @@ export interface CalendarEvent {
   duration?: string;
   showWithoutTime?: boolean;
   locations?: Record<string, { name?: string }> | null;
+  /**
+   * JSCalendar 2.0 participants, addressed by `calendarAddress` (`mailto:…`) — Stalwart ignores the
+   * RFC 8984 `sendTo`/`email` form and then sends no invitations.
+   */
   participants?: Record<
     string,
-    { name?: string; email?: string; roles?: Record<string, true>; participationStatus?: string }
+    {
+      '@type'?: 'Participant';
+      name?: string;
+      calendarAddress: string;
+      roles?: Record<string, true>;
+      participationStatus?: 'needs-action' | 'accepted' | 'declined' | 'tentative' | 'delegated';
+      expectReply?: boolean;
+    }
   > | null;
+  /** The organizer's `calendarAddress`; with participants, the server schedules the event. */
+  organizerCalendarAddress?: string;
   /**
    * Stalwart implements JSCalendar 2.0 (JMAP for Calendars): a single `recurrenceRule`, not the
    * `recurrenceRules` array of RFC 8984, which it rejects as an invalid property.
