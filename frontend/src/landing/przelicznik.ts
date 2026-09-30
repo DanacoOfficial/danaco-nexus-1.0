@@ -106,7 +106,7 @@ export function wierszePrzelicznika(cennik: CennikPubliczny | null): WierszPrzel
     klucz: jednostka.kod,
     podpis: `Plan ${jednostka.nazwa}`,
     cena: cenaPlanu(jednostka),
-    zakres: "1 miesięczny zakres pracy",
+    zakres: "jeden miesięczny zakres pracy",
   });
 
   const wiekszy = planWedlugKodu(cennik, PLAN_WIEKSZY);

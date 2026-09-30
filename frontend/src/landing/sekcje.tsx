@@ -449,7 +449,7 @@ const IKONY_GWARANCJI = [
   <LockIcon key="logowanie" size={20} />,
 ];
 
-/** Prywatność — „Do zadania idzie tylko to, co potrzebne”. Schemat drogi danych i cztery gwarancje.
+/** Prywatność – „Do zadania idzie tylko to, co potrzebne”. Schemat drogi danych i cztery gwarancje.
  *
  * Układ: nagłówek z opisem po lewej, schemat po prawej, pod spodem rząd czterech kart
  * gwarancji na całą szerokość pasma — tekst z jednej strony schematu, żeby było wiadomo,

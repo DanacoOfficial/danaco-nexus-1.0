@@ -102,7 +102,7 @@ describe("przelicznik zakresu pracy z cennika serwera", () => {
   it("każdy plan i przedłużenie dostępu ma wiersz z odpowiednikiem liczbowym", () => {
     const wiersze = wierszePrzelicznika(dane);
     expect(wiersze.map((wiersz) => wiersz.klucz)).toEqual(["osobisty", "pro", "zespol", "przedluzenie"]);
-    for (const wiersz of wiersze) expect(wiersz.zakres, wiersz.klucz).toMatch(/\d/);
+    for (const wiersz of wiersze) expect(wiersz.zakres, wiersz.klucz).toMatch(/\d|jeden/);
     const tekst = zwykle(JSON.stringify(wiersze));
     expect(tekst).toContain("89 zł miesięcznie");
     expect(tekst).toContain("249 zł miesięcznie");

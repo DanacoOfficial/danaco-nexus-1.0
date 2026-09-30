@@ -261,7 +261,7 @@ export function Cennik() {
             <dd className="mt-2 text-sm text-muted">
               Gdy zaczynasz pracować w Nexusie codziennie. Pro dokłada wersje plików, czyli powrót
               do wczorajszej wersji dokumentu, synchronizację z komputerem i telefonem oraz osiem
-              zadań naraz zamiast czterech. Zakres pracy rośnie pięciokrotnie, czyli do 5 miesięcznych
+              zadań naraz zamiast czterech. Zakres pracy rośnie pięciokrotnie, czyli do pięciu miesięcznych
               zakresów planu Osobistego, a przestrzeń do 2 GB. Adresów e-mail @nexus.mail.pl, gdy je
               uruchomimy, będzie do 10 zamiast jednego.
             </dd>
