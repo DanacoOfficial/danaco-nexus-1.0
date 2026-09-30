@@ -48,9 +48,9 @@ if [ "${1:-} ${2:-}" = "run build" ] && [ -n "${ATRAPA_ZMIEN_PLIK:-}" ]; then
 fi
 mkdir -p dist && echo interfejs > dist/index.html
 """
-# Interpreter bramki: `-m pytest --collect-only` podaje liczbę zebranych testów, `-m pytest` — wiersz
+# Interpreter bramki: `-m pytest --collect-only` podaje liczbę zebranych testów, `-m pytest` – wiersz
 # podsumowania (ATRAPA_PYTEST_PODSUMOWANIE) i zapisuje PYTEST_ADDOPTS, który dostał; reszta wywołań
-# (`-c …`) kończy się kodem 0 bez wyjścia; `-c "import xdist"` — kodem ATRAPA_XDIST_KOD (1 = bez xdist).
+# (`-c …`) kończy się kodem 0 bez wyjścia; `-c "import xdist"` – kodem ATRAPA_XDIST_KOD (1 = bez xdist).
 ATRAPA_PYTHON = """\
 #!/bin/sh
 case "$*" in
@@ -1106,7 +1106,7 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
     assert "liczba testów zgodna: zebrane 6, odznaczone jawnie 1, wykonane 5" in wynik.stderr
 
     # Z pytest-xdist w środowisku bramki przebieg jest równoległy (podział wg plików); bez niego
-    # albo z PYTEST_XDIST_N=0 — sekwencyjny, z tym samym wynikiem i kontrolą liczby.
+    # albo z PYTEST_XDIST_N=0 – sekwencyjny, z tym samym wynikiem i kontrolą liczby.
     assert "pytest: równolegle, procesy 4 (pytest-xdist, podział wg plików)" in wynik.stderr
     assert "-n 4 --dist loadfile" in wywolania
     for dodatki, oczekiwany in (
@@ -1173,7 +1173,7 @@ def test_kontrola_liczby_testow_liczy_wszystkie_wyniki(tmp_path: Path) -> None:
     )
     assert zgodny.returncode == 0, zgodny.stderr
     assert "wykonane 1787" in zgodny.stdout
-    # Jeden test mniej albo więcej odznaczonych niż dozwolonych — odmowa z liczbami.
+    # Jeden test mniej albo więcej odznaczonych niż dozwolonych – odmowa z liczbami.
     for zebrane, dozwolone, wynik in (
         (1788, 1, "1786 passed, 1 deselected, 1 warning in 5.0s"),
         (1788, 1, "1774 passed, 14 deselected in 5.0s"),

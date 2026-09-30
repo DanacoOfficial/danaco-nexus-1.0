@@ -1,4 +1,4 @@
-"""Czy pytest wykonał wszystkie zebrane testy — bez cichego odznaczania.
+"""Czy pytest wykonał wszystkie zebrane testy – bez cichego odznaczania.
 
     python3 deploy/wydania/kontrola-liczby-testow.py <zebrane> <dozwolone odznaczone> <wynik pytest>
 
@@ -9,7 +9,7 @@ kroku pytest (``--deselect`` z wykazu w zbuduj.sh). ``<wynik pytest>`` to plik z
 
 Warunek: passed + failed + skipped + xfailed + xpassed + error == zebrane − dozwolone odznaczone,
 a odznaczonych w wyniku (o ile podsumowanie je podaje; pytest-xdist nie podaje) jest dokładnie tyle, ile
-dozwolonych. Inaczej — kod 1 i komunikat z liczbami:
+dozwolonych. Inaczej – kod 1 i komunikat z liczbami:
 znacznik (``-m``), wyrażenie (``-k``) albo ``--deselect`` z ``PYTEST_ADDOPTS`` zmniejszyłby bramkę
 po cichu: dziennik mówiłby „passed”, choć część testów (np. katalog programów serwera) się nie wykonała.
 
@@ -46,7 +46,10 @@ def main(argv: list[str]) -> int:
     zebrane, dozwolone, plik = int(argv[0]), int(argv[1]), Path(argv[2])
     liczby = podsumowanie(plik.read_text(encoding="utf-8", errors="replace"))
     if not liczby:
-        print("KONTROLA LICZBY TESTÓW: w wyniku pytest brak wiersza podsumowania", file=sys.stderr)
+        print(
+            "KONTROLA LICZBY TESTÓW: w wyniku pytest brak wiersza podsumowania",
+            file=sys.stderr,
+        )
         return 1
     wykonane = sum(liczby.get(nazwa, 0) for nazwa in WYNIKI)
     odznaczone = liczby.get("deselected", 0)

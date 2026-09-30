@@ -164,7 +164,7 @@ podstawionym tokenem GitHuba). Bez `gitleaks` na ścieżce krok mówi o pominię
 bramka ma działać także na maszynie bez kompletu narzędzi serwera.
 
 Trzy pokrętła, gdy zajdzie potrzeba: `LIMIT_PYTEST_S` (domyślnie 900 s), `PYTEST_XDIST_N`
-(liczba procesów testów, domyślnie 4, `0` = przebieg sekwencyjny) i `BRAMKA_LOCK` (nazwa blokady —
+(liczba procesów testów, domyślnie 4, `0` = przebieg sekwencyjny) i `BRAMKA_LOCK` (nazwa blokady –
 pozwala puścić dwie budowy obok siebie, np. przy równoległej pracy).
 
 ### Krok pytest: liczba testów i czas
