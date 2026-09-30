@@ -4,7 +4,7 @@
 // nie czyta go żaden klient Nexusa (docs/moduly/start.md, rozdz. „Urządzenia”).
 
 import { useCallback, useEffect, useState, type ComponentType, type FormEvent } from "react";
-import { ApiError } from "../../api";
+import { komunikatDlaKlienta } from "../../bledy";
 import { AlertIcon, CheckIcon, CloseIcon, DownloadIcon, TrashIcon } from "../../components/icons";
 import { formatSize } from "../../runState";
 import { BellIcon, CopyIcon, KeyIcon, PhoneIcon, PuzzleIcon, WindowsIcon, type IconProps } from "../../shell/icons";
@@ -38,7 +38,16 @@ export const KIND_HINTS: Record<DeviceKind, string> = {
   // zostaje jako zapas (`desktop/src/ui/settings.html` — sekcja „Wklej klucz ręcznie”).
   desktop: "W Nexus Desktop wystarczy „Połącz komputer” w ustawieniach — klucz powstanie z sesji okna. Ten klucz wklej, gdy wolisz zrobić to ręcznie.",
   rozszerzenie: "Kliknij ikonę rozszerzenia Nexus, otwórz ustawienia i wklej adres serwera oraz klucz.",
-  inne: "Urządzenie wysyła klucz w nagłówku Authorization: Bearer <klucz>.",
+  inne: "Inne urządzenia połączysz, gdy będzie dla nich gotowa aplikacja. Ten klucz nie będzie potrzebny, możesz go cofnąć.",
+};
+
+/** Typy urządzeń z gotową aplikacją. Reszta jest w formularzu oznaczona „wkrótce” i nieaktywna,
+ *  żeby nikt nie zakładał klucza, którego nie ma czym użyć. */
+export const GOTOWE_APLIKACJE: Record<DeviceKind, boolean> = {
+  android: true,
+  desktop: true,
+  rozszerzenie: true,
+  inne: false,
 };
 
 /** Adres parowania w kodzie QR: serwer i klucz urządzenia (dziś tylko dla urządzeń własnych). */
@@ -92,7 +101,7 @@ function NewDevice({ onCreated }: { onCreated: () => void }) {
       setName("");
       onCreated();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(komunikatDlaKlienta(failure));
     } finally {
       setBusy(false);
     }
@@ -154,18 +163,23 @@ function NewDevice({ onCreated }: { onCreated: () => void }) {
         {(Object.keys(KIND_LABELS) as DeviceKind[]).map((value) => {
           const KindIcon = KIND_ICONS[value];
           const active = kind === value;
+          const gotowe = GOTOWE_APLIKACJE[value];
           return (
             <button
               key={value}
               type="button"
               aria-pressed={active}
+              disabled={!gotowe}
               onClick={() => setKind(value)}
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                 active ? "border-accent bg-accent-soft text-fg" : "border-line text-muted hover:bg-hover hover:text-fg"
               }`}
             >
               <KindIcon size={18} className={active ? "text-accent" : ""} />
-              <span className="leading-tight">{KIND_LABELS[value]}</span>
+              <span className="leading-tight">
+                {KIND_LABELS[value]}
+                {!gotowe && <span className="block text-xs text-subtle">wkrótce</span>}
+              </span>
             </button>
           );
         })}
@@ -221,7 +235,7 @@ function PushSection() {
     try {
       setStatus(status === "on" ? await disablePush() : await enablePush());
     } catch (failure) {
-      setMessage(failure instanceof Error ? failure.message : String(failure));
+      setMessage(komunikatDlaKlienta(failure));
     } finally {
       setBusy(false);
     }
@@ -233,7 +247,7 @@ function PushSection() {
       const report = await startApi.pushTest();
       setMessage(report.sent ? `Wysłano powiadomienie próbne (${report.sent}).` : "Nie wysłano – brak aktywnych subskrypcji.");
     } catch (failure) {
-      setMessage(failure instanceof Error ? failure.message : String(failure));
+      setMessage(komunikatDlaKlienta(failure));
     } finally {
       setBusy(false);
     }
@@ -309,7 +323,7 @@ export function DevicesPage() {
     startApi
       .devices()
       .then(setDevices)
-      .catch((failure) => setError(failure instanceof ApiError ? failure.message : String(failure)));
+      .catch((failure) => setError(komunikatDlaKlienta(failure)));
   }, []);
 
   useEffect(load, [load]);
@@ -328,7 +342,7 @@ export function DevicesPage() {
     startApi
       .revokeDevice(device.id)
       .then(load)
-      .catch((failure) => setError(failure instanceof Error ? failure.message : String(failure)));
+      .catch((failure) => setError(komunikatDlaKlienta(failure)));
   };
 
   const active = devices?.filter((device) => !device.revoked) ?? [];

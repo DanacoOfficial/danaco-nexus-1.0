@@ -1,4 +1,4 @@
-// Moduł Sprzęt: teksty o kluczach urządzeń mają mówić to, co naprawdę robi serwer i aplikacje.
+// Moduł Urządzenia: teksty o kluczach urządzeń mają mówić to, co naprawdę robi serwer i aplikacje.
 // Cofnięcie klucza założonego przez okno aplikacji wylogowuje to okno; klucz z formularza
 // jest dla innego urządzenia i nie wiąże sesji przeglądarki, która go wydała.
 
@@ -105,5 +105,31 @@ describe("klucze urządzeń", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Odłącz" }));
 
     await waitFor(() => expect(revokeDevice).toHaveBeenCalledWith("2"));
+  });
+
+  it("typ bez gotowej aplikacji jest oznaczony „wkrótce” i nieaktywny", async () => {
+    devices.mockResolvedValue([]);
+    render(<DevicesPage />);
+
+    const inne = await screen.findByRole("button", { name: /Inne urządzenie/ });
+    expect((inne as HTMLButtonElement).disabled).toBe(true);
+    expect(inne.textContent).toContain("wkrótce");
+    const rozszerzenie = screen.getByRole("button", { name: /Rozszerzenie przeglądarki/ });
+    expect((rozszerzenie as HTMLButtonElement).disabled).toBe(false);
+    expect(rozszerzenie.textContent).not.toContain("wkrótce");
+  });
+
+  it("podpowiedź dla innego urządzenia jest zdaniem dla człowieka, bez opisu nagłówka HTTP", () => {
+    expect(KIND_HINTS.inne).not.toMatch(/Authorization|Bearer|nagłówk/);
+    expect(KIND_HINTS.inne).toContain("gotowa aplikacja");
+  });
+
+  it("moduł ma jedną nazwę: pozycja w pasku, nagłówek i pozycja w Ustawieniach", async () => {
+    devices.mockResolvedValue([]);
+    const { module: modul } = await import("../modules/urzadzenia");
+    render(<DevicesPage />);
+
+    expect(modul.label).toBe("Urządzenia");
+    expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Urządzenia");
   });
 });
