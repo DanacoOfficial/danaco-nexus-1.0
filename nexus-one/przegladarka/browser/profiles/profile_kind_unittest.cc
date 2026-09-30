@@ -4,6 +4,8 @@
 #include "nexus/browser/profiles/profile_kind.h"
 
 #include "components/prefs/testing_pref_service.h"
+#include "components/sync/base/client_tag_hash.h"
+#include "components/sync/base/data_type.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace nexus {
@@ -35,6 +37,16 @@ TEST_F(ProfileKindTest, StringRoundTripAndFallback) {
   EXPECT_EQ(ReadProfileKind(prefs_), ProfileKind::kPersonal);
   prefs_.SetString(kProfileKindPref, "business");
   EXPECT_EQ(ReadProfileKind(prefs_), ProfileKind::kBusiness);
+}
+
+// Nexus Account writes the family prefs into a child's sync data itself
+// (ADR-0033); its tag hash (apps/api/src/sync/family-prefs.ts) must match the
+// one the browser computes.
+TEST_F(ProfileKindTest, ServerTagHashMatchesSync) {
+  EXPECT_EQ(syncer::ClientTagHash::FromUnhashed(syncer::PREFERENCES,
+                                                kProfileKindPref)
+                .value(),
+            "BFONy/e+rUf3EJ/1ky4LTFYJqpc=");
 }
 
 TEST_F(ProfileKindTest, NormalizesHosts) {

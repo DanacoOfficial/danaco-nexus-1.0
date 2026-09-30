@@ -32,7 +32,8 @@ files=(chrome chrome_crashpad_handler chrome_sandbox icudtl.dat v8_context_snaps
 for file in "${files[@]}"; do
   [[ -e "${out}/${file}" ]] && cp -a "${out}/${file}" "${app}/"
 done
-cp -a "${out}/locales" "${app}/"
+mkdir -p "${app}/locales"
+cp -a "${out}"/locales/*.pak "${app}/locales/"
 # Component builds (testing variants) also need their shared libraries.
 compgen -G "${out}/*.so" > /dev/null && cp -a "${out}"/*.so "${app}/"
 mv "${app}/chrome" "${app}/nexus-one"
@@ -52,6 +53,13 @@ for size in 16 24 32 48 64 128 256; do
   [[ -f "${icon}" ]] && mkdir -p "${target}" && cp "${icon}" "${target}/nexus-one.png"
 done
 
+# Build outputs are group-writable; installed files must not be.
+chmod -R go-w "${work}/root"
+for file in "${files[@]}"; do
+  [[ "${file}" == chrome_sandbox || -e "${out}/${file}" ]] && continue
+  echo "warning: ${out}/${file} missing" >&2
+done
+
 tarball="${dest}/nexus-one-${version}-${arch}.tar.xz"
 tar -C "${work}/root/opt" -cJf "${tarball}" nexus-one
 
@@ -59,6 +67,7 @@ mkdir -p "${work}/root/DEBIAN"
 sed -e "s/@VERSION@/${version}/" -e "s/@ARCH@/${arch}/" \
   "${NEXUS_BROWSER_ROOT}/build/linux/control.in" > "${work}/root/DEBIAN/control"
 install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/postinst" "${work}/root/DEBIAN/postinst"
+install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/prerm" "${work}/root/DEBIAN/prerm"
 deb="${dest}/nexus-one_${version}_${arch}.deb"
 dpkg-deb --root-owner-group --build "${work}/root" "${deb}" > /dev/null
 

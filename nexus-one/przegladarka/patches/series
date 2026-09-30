@@ -3,6 +3,7 @@
 020-url-scheme.patch
 030-services.patch
 040-side-panel.patch
+045-pages.patch
 050-color-mixers.patch
 060-privacy-defaults.patch
 070-sync-prefs.patch
