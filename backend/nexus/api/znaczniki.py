@@ -14,8 +14,10 @@ dla których dane biorą się z bazy. Ekrany za logowaniem zostają z „noindex
 from __future__ import annotations
 
 import html
+import json
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 #: Znaczniki podmieniane w dokumencie. Kolejność bez znaczenia — każdy ma własne wyrażenie.
 TYTUL = re.compile(r"<title>.*?</title>", re.I | re.S)
@@ -32,109 +34,41 @@ class Znaczniki:
     sciezka: str
     obraz: str = "/og.png"
     indeksuj: bool = True
+    #: Tytuł i opis podglądu społecznościowego, gdy różnią się od tytułu i opisu strony.
+    spoleczny_tytul: str = ""
+    spoleczny_opis: str = ""
 
 
-#: Adresy publiczne o stałej treści. Odpowiednik ``PUBLICZNE`` z ``frontend/src/seo.ts``;
-#: dwa źródła, bo robot dostaje HTML z serwera, a przeglądarka podmienia znaczniki sama.
-#: Zgodność pilnuje test ``test_znaczniki``.
-STALE: dict[str, Znaczniki] = {
-    # „/start” to ta sama strona produktu co korzeń witryny: kanoniczny i og:url wskazują „/”,
-    # żeby sygnały nie rozchodziły się między dwa adresy (tak samo robi ``frontend/src/seo.ts``).
-    "/start": Znaczniki(
-        "Danaco Nexus — osobisty asystent AI do pracy i domu",
-        "Powiedz, co ma powstać. Nexus dobiera narzędzia, wykonuje pracę i oddaje gotowy plik: "
-        "dokumenty, zdjęcia, nagrania, strony i poczta w jednym miejscu.",
-        "/",
-    ),
-    # Otwarcie „/wyprobuj” zakłada konto próbne, a robot bez skryptów widzi tam tylko komunikat —
-    # adres jest poza mapą witryny i poza indeksem. Stroną docelową dla wyszukiwań „bez
-    # rejestracji” jest wpis ``/portal/blog/konto-probne``.
-    "/wyprobuj": Znaczniki(
-        "Wypróbuj Danaco Nexus bez rejestracji",
-        "Otwiera się pełna aplikacja na koncie próbnym — bez karty, bez zakładania konta. "
-        "Rozmowy i pliki znikają razem z kontem próbnym.",
-        "/wyprobuj",
-        indeksuj=False,
-    ),
-    "/portal": Znaczniki(
-        "Danaco Nexus — asystent AI dla firm i osób prywatnych",
-        "Czym jest Danaco Nexus, co potrafi i ile kosztuje. Blog, baza wiedzy i dokumentacja.",
-        "/portal",
-    ),
-    "/portal/cennik": Znaczniki(
-        "Cennik Danaco Nexus — plany Osobisty, Pro i Grupa",
-        "Siedem dni próbnych, potem plan miesięczny. Ceny, zakres pracy i to, co obejmuje każdy plan.",
-        "/portal/cennik",
-    ),
-    "/portal/funkcje": Znaczniki(
-        "Funkcje Danaco Nexus — co asystent robi na co dzień",
-        "Dokumenty, zdjęcia, nagrania, poczta, kalendarz, badania, strony i kod — jedna rozmowa "
-        "zamiast kilkunastu programów.",
-        "/portal/funkcje",
-    ),
-    "/portal/kontakt": Znaczniki(
-        "Kontakt — Danaco Nexus",
-        "Napisz do nas: pytania o produkt, wdrożenia i współpracę.",
-        "/portal/kontakt",
-    ),
-    # Poniższe strony miały znaczniki wyłącznie z przeglądarki (`usePozycjonowanie`), więc
-    # odsyłacz wrzucony na komunikator albo portal społecznościowy pokazywał opis całej
-    # witryny zamiast opisu strony — te serwisy nie uruchamiają skryptów. Treść idzie za
-    # komponentami z `frontend/src/portal/strony/`.
-    "/portal/oferta": Znaczniki(
-        "Oferta Danaco Nexus — osiem rodzajów pracy",
-        "Osiem rodzajów pracy, które Nexus przejmuje w całości: od skanu faktury, przez skrzynkę "
-        "i kalendarz, po raport z przypisami i stronę opublikowaną pod adresem Nexusa.",
-        "/portal/oferta",
-    ),
-    "/portal/zastosowania": Znaczniki(
-        "Zastosowania Danaco Nexus — osiem sytuacji z życia i pracy",
-        "Osiem sytuacji z życia i z pracy, w których wystarczy opisać zadanie zdaniem. Przy każdej "
-        "widać, co dokładnie napisać, co wraca z powrotem i które narzędzia wykonują pracę.",
-        "/portal/zastosowania",
-    ),
-    "/portal/narzedzia": Znaczniki(
-        "Narzędzia agenta Danaco Nexus — pełny wykaz",
-        "Wykaz narzędzi, po które Nexus sięga w Twoim imieniu — od poprawy zdjęcia i rozpoznania "
-        "tekstu ze skanu po publikację strony i pracę na Twoim komputerze.",
-        "/portal/narzedzia",
-    ),
-    "/portal/dokumentacja": Znaczniki(
-        "Dokumentacja Danaco Nexus — jak zacząć i jak pracować",
-        "Jak uruchomić Nexusa, podłączyć pocztę, kalendarz i chmurę oraz pracować z każdym modułem.",
-        "/portal/dokumentacja",
-    ),
-    "/portal/blog": Znaczniki(
-        "Blog Danaco Nexus — praca z asystentem i zmiany w produkcie",
-        "Materiały o pracy z Danaco Nexus i zmianach w produkcie: co doszło, co się zmieniło "
-        "i jak tego użyć.",
-        "/portal/blog",
-    ),
-    "/portal/wiedza": Znaczniki(
-        "Centrum wiedzy Danaco Nexus — poradniki i odpowiedzi",
-        "Opracowania, poradniki i odpowiedzi na częste pytania — od pierwszego uruchomienia "
-        "po pracę z każdym modułem.",
-        "/portal/wiedza",
-    ),
-    "/portal/prywatnosc": Znaczniki(
-        "Polityka prywatności — Danaco Nexus",
-        "Jakie dane zbiera Danaco Nexus, po co, na jakiej podstawie, jak długo je trzyma "
-        "i co trafia do modelu językowego.",
-        "/portal/prywatnosc",
-    ),
-    "/portal/regulamin": Znaczniki(
-        "Regulamin — Danaco Nexus",
-        "Zasady korzystania z Danaco Nexus: zakres usług, konto, plany i płatności, reklamacje "
-        "i odpowiedzialność.",
-        "/portal/regulamin",
-    ),
-    "/portal/cookies": Znaczniki(
-        "Pliki cookie — Danaco Nexus",
-        "Trzy ciasteczka niezbędne do działania usługi, wpisy pamięci przeglądarki, dwa zasobniki "
-        "pamięci podręcznej, zero narzędzi śledzących.",
-        "/portal/cookies",
-    ),
-}
+#: Plik ze wspólnym źródłem tytułów i opisów stron stałych. Czyta go także przeglądarka
+#: (``frontend/src/seo.ts``, ``frontend/src/portal/seo.ts``), więc robot bez JavaScriptu
+#: i klient widzą ten sam tytuł i opis. Wydanie zawiera ``frontend/src`` (``deploy/wydania``).
+PLIK_STRON_SEO = Path(__file__).resolve().parents[3] / "frontend" / "src" / "dane" / "strony-seo.json"
+
+
+def wczytaj_strony(plik: Path = PLIK_STRON_SEO) -> dict[str, Znaczniki]:
+    """Znaczniki stron stałych z pliku JSON: ścieżka → tytuł, opis, podgląd, kanoniczny."""
+    surowe = json.loads(plik.read_text(encoding="utf-8"))
+    return {
+        adres: Znaczniki(
+            tytul=pozycja["tytul"],
+            opis=pozycja["opis"],
+            sciezka=pozycja.get("kanoniczny", adres),
+            obraz=pozycja.get("obraz", "/og.png"),
+            indeksuj=pozycja.get("indeksuj", True),
+            spoleczny_tytul=pozycja.get("spoleczny_tytul", ""),
+            spoleczny_opis=pozycja.get("spoleczny_opis", ""),
+        )
+        for adres, pozycja in surowe.items()
+    }
+
+
+#: Adresy publiczne o stałej treści: strona produktu (``/``, ``/start``), piaskownica i strony
+#: portalu. ``/start`` to ta sama strona produktu co korzeń — kanoniczny i og:url wskazują „/”.
+#: ``/wyprobuj`` jest poza indeksem i mapą witryny: konto próbne powstaje dopiero po kliknięciu
+#: „Zacznij” (nie przy wczytaniu adresu), ale robot bez skryptów widzi tam wyłącznie ekran wejścia;
+#: stroną docelową dla wyszukiwań „bez rejestracji” jest wpis ``/portal/blog/konto-probne``.
+#: Zgodność z tym, co ustawia przeglądarka, pilnuje jedno źródło (plik JSON) i ``test_znaczniki``.
+STALE: dict[str, Znaczniki] = wczytaj_strony()
 
 #: Strony portalu, które naprawdę istnieją. Indeksowane biorą się z mapy witryny
 #: (``nexus.portal.kanaly.STRONY_STALE`` — jedno źródło dla mapy i dla tej kontroli),
@@ -147,14 +81,92 @@ STALE: dict[str, Znaczniki] = {
 ZAMKNIETE_STRONY = frozenset({"/portal/szukaj", "/portal/konto", "/portal/panel", "/portal/admin"})
 
 
+def _czlony(sciezka: str) -> list[str]:
+    return [czesc for czesc in sciezka.strip("/").split("/") if czesc]
+
+
 def strona_portalu(sciezka: str) -> bool:
-    """Czy ``/portal/<nazwa>`` jest stroną portalu (dwa człony, bez pozycji treści)."""
+    """Czy adres pod ``/portal`` może być stroną portalu (zgodnie z ``frontend/src/portal/trasy.ts``).
+
+    Prawda dla ``/portal``, strony stałej (``/portal/<nazwa>`` z mapy witryny albo jednej
+    z czterech zamkniętych) i adresu pozycji treści (``/portal/<sekcja>/<adres>``, gdzie sekcja
+    to ``blog``, ``wiedza``, ``dokumentacja`` albo ``s``). Fałsz dla nieznanej sekcji z dalszymi
+    członami, dla czterech i więcej członów oraz dla samego ``/portal/s`` — klient pokazuje
+    tam „nie znaleziono”, więc serwer ma odpowiedzieć 404, a nie 200 z powłoką. To, czy sama
+    pozycja istnieje, rozstrzyga baza. Adres spoza portalu: prawda — nie nam o nim rozstrzygać
+    (robi to ``trasa_aplikacji``).
+    """
     from nexus.portal.kanaly import STRONY_STALE
 
-    czesci = [czesc for czesc in sciezka.strip("/").split("/") if czesc]
-    if len(czesci) != 2 or czesci[0] != "portal":
-        return True  # nie ta postać adresu — nie nam o niej rozstrzygać
-    return sciezka in ZAMKNIETE_STRONY or any(sciezka == adres for adres, _, _ in STRONY_STALE)
+    czesci = _czlony(sciezka)
+    if not czesci or czesci[0] != "portal":
+        return True
+    adres = "/" + "/".join(czesci)
+    if len(czesci) == 1:
+        return True
+    if len(czesci) == 2:
+        return adres in ZAMKNIETE_STRONY or any(adres == stala for stala, _, _ in STRONY_STALE)
+    if len(czesci) == 3:
+        return sciezka_tresci(adres) is not None
+    return False
+
+
+#: Trasy aplikacji poza portalem — jedyne adresy z powłoką aplikacji i kodem 200. Każdy inny
+#: adres (spoza portalu i spoza plików) dostaje 404 z powłoką i ``noindex``: klient rysuje wtedy
+#: „Nie znaleziono strony”, a wyszukiwarka nie trzyma „miękkiego 404”. Ta sama lista trafia do
+#: ``frontend/src/shell/route.ts`` (``wykonanie/g2/do-g1/w1.md``). ``<uuid>`` to 36 znaków
+#: ``[0-9a-f-]``, ``<id>`` to ``[a-z0-9][a-z0-9-]{0,39}`` — jak w ``route.ts``.
+TRASY_APLIKACJI = (
+    "/",
+    "/start",
+    "/wyprobuj",
+    "/zaloguj",
+    "/czat",
+    "/c/<uuid>",
+    "/m/<id>",
+    "/share-target",
+)
+_TYPY_CZLONOW = {
+    "<uuid>": r"[0-9a-f-]{36}",
+    "<id>": r"[a-z0-9][a-z0-9-]{0,39}",
+}
+
+
+def _wzorzec_trasy(trasa: str) -> re.Pattern[str]:
+    wzorzec = re.escape(trasa)
+    for znak, wyrazenie in _TYPY_CZLONOW.items():
+        wzorzec = wzorzec.replace(re.escape(znak), wyrazenie)
+    return re.compile(wzorzec)
+
+
+_WZORCE_TRAS = tuple(_wzorzec_trasy(trasa) for trasa in TRASY_APLIKACJI)
+
+
+def trasa_aplikacji(sciezka: str) -> bool:
+    """Czy ścieżka jest jedną z tras aplikacji z ``TRASY_APLIKACJI`` (ukośnik końcowy pomijany)."""
+    adres = "/" + "/".join(_czlony(sciezka))
+    return any(wzorzec.fullmatch(adres) for wzorzec in _WZORCE_TRAS)
+
+
+def adres_znany(sciezka: str) -> bool:
+    """Czy serwer ma odpowiedzieć powłoką z kodem 200 (trasa aplikacji albo strona portalu)."""
+    czesci = _czlony(sciezka)
+    if czesci and czesci[0] == "portal":
+        return strona_portalu(sciezka)
+    return trasa_aplikacji(sciezka)
+
+
+def indeksowalna_trasa(sciezka: str) -> bool:
+    """Czy adres nie ma dostać ``noindex``: strony stałe z jawnym pozwoleniem i pozycje treści.
+
+    Trasy aplikacji za logowaniem (``/zaloguj``, ``/czat``, ``/c/…``, ``/m/…``, ``/share-target``)
+    i zamknięte strony portalu nie trafiają do indeksu.
+    """
+    adres = "/" + "/".join(_czlony(sciezka))
+    stala = STALE.get(adres)
+    if stala is not None:
+        return stala.indeksuj
+    return sciezka_tresci(adres) is not None
 
 
 #: Sekcje portalu z pozycjami treści: ``/portal/<sekcja>/<adres>`` → rodzaj treści w bazie.
@@ -209,16 +221,31 @@ def _meta(dokument: str, rodzaj: str, nazwa: str, wartosc: str) -> str:
     )
     nowy = f'<meta {rodzaj}="{nazwa}" content="{html.escape(wartosc, quote=True)}">'
     if wzorzec.search(dokument):
-        return wzorzec.sub(nowy, dokument, count=1)
+        return wzorzec.sub(lambda _: nowy, dokument, count=1)
     return dokument.replace("</head>", f"  {nowy}\n</head>", 1)
 
 
+KANONICZNY = re.compile(r"""<link\s+[^>]*rel\s*=\s*["']canonical["'][^>]*>\s*""", re.I)
+
+
+def bez_indeksu(dokument: str) -> str:
+    """Dokument z ``noindex, nofollow`` i bez adresu kanonicznego (sprzeczny sygnał przy noindex)."""
+    return KANONICZNY.sub("", _meta(dokument, META_NAZWA, "robots", "noindex, nofollow"))
+
+
 def zastosuj(dokument: str, znaczniki: Znaczniki, adres_bazowy: str) -> str:
-    """Zwraca ``index.html`` z podmienionymi znacznikami strony."""
+    """Zwraca ``index.html`` z podmienionymi znacznikami strony.
+
+    Strona wyłączona z indeksu (``indeksuj=False``) nie dostaje adresu kanonicznego —
+    ``noindex`` razem z ``canonical`` to sprzeczne sygnały, a ten z ``index.html`` zostałby
+    inaczej pod adresem, którego nikt nie ma indeksować.
+    """
     baza = adres_bazowy.rstrip("/")
     pelny = f"{baza}{znaczniki.sciezka}" if baza else znaczniki.sciezka
     obraz = f"{baza}{znaczniki.obraz}" if baza else znaczniki.obraz
-    wynik = TYTUL.sub(f"<title>{html.escape(znaczniki.tytul)}</title>", dokument, count=1)
+    tytul_spoleczny = znaczniki.spoleczny_tytul or znaczniki.tytul
+    opis_spoleczny = znaczniki.spoleczny_opis or znaczniki.opis
+    wynik = TYTUL.sub(lambda _: f"<title>{html.escape(znaczniki.tytul)}</title>", dokument, count=1)
     wynik = _meta(wynik, META_NAZWA, "description", znaczniki.opis)
     wynik = _meta(
         wynik,
@@ -226,18 +253,34 @@ def zastosuj(dokument: str, znaczniki: Znaczniki, adres_bazowy: str) -> str:
         "robots",
         "index, follow, max-image-preview:large" if znaczniki.indeksuj else "noindex, nofollow",
     )
-    wynik = _meta(wynik, META_WLASCIWOSC, "og:title", znaczniki.tytul)
-    wynik = _meta(wynik, META_WLASCIWOSC, "og:description", znaczniki.opis)
+    wynik = _meta(wynik, META_WLASCIWOSC, "og:title", tytul_spoleczny)
+    wynik = _meta(wynik, META_WLASCIWOSC, "og:description", opis_spoleczny)
     wynik = _meta(wynik, META_WLASCIWOSC, "og:url", pelny)
     wynik = _meta(wynik, META_WLASCIWOSC, "og:image", obraz)
-    wynik = _meta(wynik, META_NAZWA, "twitter:title", znaczniki.tytul)
-    wynik = _meta(wynik, META_NAZWA, "twitter:description", znaczniki.opis)
+    wynik = _meta(wynik, META_NAZWA, "twitter:title", tytul_spoleczny)
+    wynik = _meta(wynik, META_NAZWA, "twitter:description", opis_spoleczny)
     wynik = _meta(wynik, META_NAZWA, "twitter:image", obraz)
-    kanoniczny = re.compile(r"""<link\s+[^>]*rel\s*=\s*["']canonical["'][^>]*>""", re.I)
+    if not znaczniki.indeksuj:
+        return KANONICZNY.sub("", wynik)
     nowy_kanoniczny = f'<link rel="canonical" href="{html.escape(pelny, quote=True)}">'
-    if kanoniczny.search(wynik):
-        return kanoniczny.sub(nowy_kanoniczny, wynik, count=1)
+    if KANONICZNY.search(wynik):
+        return KANONICZNY.sub(lambda _: nowy_kanoniczny, wynik, count=1)
     return wynik.replace("</head>", f"  {nowy_kanoniczny}\n</head>", 1)
 
 
-__all__ = ["SEKCJE_TRESCI", "STALE", "Znaczniki", "sciezka_tresci", "skroc_opis", "z_marka", "zastosuj"]
+__all__ = [
+    "SEKCJE_TRESCI",
+    "STALE",
+    "TRASY_APLIKACJI",
+    "Znaczniki",
+    "adres_znany",
+    "bez_indeksu",
+    "indeksowalna_trasa",
+    "sciezka_tresci",
+    "skroc_opis",
+    "strona_portalu",
+    "trasa_aplikacji",
+    "wczytaj_strony",
+    "z_marka",
+    "zastosuj",
+]
