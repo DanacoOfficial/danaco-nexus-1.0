@@ -25,5 +25,6 @@ Pełne zapisy: `docs/adr/`. Każdy zapis zawiera kontekst, tabelę porównania w
 | [0019](docs/adr/0019-slad-wiadomosci-i-organizacje.md) | Message trace, organizacje i legal hold w płaszczyźnie sterowania na podstawie webhooków Stalwarta. |
 | [0020](docs/adr/0020-renderowanie-html.md) | HTML wiadomości: DOMPurify + blokada zdalnych treści + pośrednik obrazów + iframe sandbox z CSP w srcdoc. |
 | [0021](docs/adr/0021-uwierzytelnianie-klientow-web.md) | Aplikacje web: BFF Next.js z sesją w ciasteczku HttpOnly i pośrednikiem JMAP; token nigdy w JavaScripcie strony. |
+| [0022](docs/adr/0022-samoobsluga-skrzynek.md) | Account Center: BFF + trasy `/v1/me/mailboxes` płaszczyzny sterowania; adres skrzynki jako oświadczenie `email` tokenu poczty. |
 
 
