@@ -65,3 +65,6 @@ jako pięć wystąpień (`expandRecurrences`). Stalwart przyjmuje pojedyncze `re
 
 Drugi scenariusz tego pliku dodaje wydarzenie z panelu „Kalendarz” webmaila, sprawdza je na liście
 tygodnia (godzina, czas trwania) i usuwa.
+
+Drugi scenariusz `contacts.spec.ts` dodaje kontakt z panelu „Kontakty”, znajduje go po fragmencie
+nazwiska i usuwa.
