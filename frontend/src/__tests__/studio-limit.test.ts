@@ -31,7 +31,9 @@ describe("nowa rozmowa w Studiu", () => {
   });
 
   it("po odmowie limitu usuwa świeżo założoną rozmowę i oddaje błąd", async () => {
-    const odmowa = new Error("Plan Osobisty pozwala na 4 zadania naraz, a w toku jest już 4.");
+    const odmowa = Object.assign(new Error("Plan Osobisty pozwala na 4 zadania naraz, a w toku jest już 4."), {
+      status: 409,
+    });
     wyslij.mockRejectedValue(odmowa);
 
     await expect(wyslijWNowejRozmowie("Zrób napisy", ["p1"])).rejects.toBe(odmowa);
@@ -40,10 +42,19 @@ describe("nowa rozmowa w Studiu", () => {
   });
 
   it("nieudane sprzątanie nie zasłania pierwotnego błędu", async () => {
-    const odmowa = new Error("limit");
+    const odmowa = Object.assign(new Error("limit"), { status: 409 });
     wyslij.mockRejectedValue(odmowa);
     usun.mockRejectedValue(new Error("sieć"));
 
     await expect(wyslijWNowejRozmowie("x", [])).rejects.toBe(odmowa);
+  });
+
+  it.each([0, 502])("przy braku sieci i błędzie serwera (%i) rozmowa zostaje – mogła już przyjąć pliki", async (kod) => {
+    const blad = Object.assign(new Error("Brak połączenia z serwerem."), { status: kod });
+    wyslij.mockRejectedValue(blad);
+
+    await expect(wyslijWNowejRozmowie("Zrób napisy", ["p1"])).rejects.toBe(blad);
+
+    expect(usun).not.toHaveBeenCalled();
   });
 });
