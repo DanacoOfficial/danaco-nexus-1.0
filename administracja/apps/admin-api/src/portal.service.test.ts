@@ -37,6 +37,9 @@ let controlPlane: {
   retention: ReturnType<typeof vi.fn>;
   setRetention: ReturnType<typeof vi.fn>;
   live: ReturnType<typeof vi.fn>;
+  quarantine: ReturnType<typeof vi.fn>;
+  releaseQuarantined: ReturnType<typeof vi.fn>;
+  deleteQuarantined: ReturnType<typeof vi.fn>;
 };
 let accounts: {
   user: ReturnType<typeof vi.fn>;
@@ -83,6 +86,9 @@ beforeEach(async () => {
     retention: vi.fn().mockResolvedValue({ retentionDays: 90 }),
     setRetention: vi.fn((_id: string, retentionDays: number | null) => Promise.resolve({ retentionDays })),
     live: vi.fn().mockResolvedValue('up'),
+    quarantine: vi.fn().mockResolvedValue({ messages: [], failed: 0 }),
+    releaseQuarantined: vi.fn().mockResolvedValue(undefined),
+    deleteQuarantined: vi.fn().mockResolvedValue(undefined),
     mailboxesOf: vi.fn((owner: string) => Promise.resolve([mailbox('m1', owner)])),
     mailbox: vi.fn((id: string) =>
       Promise.resolve(id === 'system' ? mailbox(id, null) : mailbox(id, id === 'm-bob' ? 'bob' : 'alice')),
@@ -241,6 +247,28 @@ describe('PortalService retention', () => {
     accounts.organizations.mockResolvedValueOnce([]);
     await expect(portal.setRetention('admin-a', ORG_A, 30)).rejects.toThrow('not found');
     expect(controlPlane.setRetention).not.toHaveBeenCalled();
+  });
+});
+
+describe('PortalService quarantine', () => {
+  it('lets auditors read, helpdesk release and only admins delete', async () => {
+    expect(await portal.quarantine('auditor-a', ORG_A, 50)).toEqual({ messages: [], failed: 0 });
+    expect(controlPlane.quarantine).toHaveBeenCalledWith(ORG_A, 50);
+    await portal.releaseQuarantined('helpdesk-a', ORG_A, 'm1', 'e1');
+    expect(controlPlane.releaseQuarantined).toHaveBeenCalledWith(ORG_A, 'm1', 'e1');
+    await expect(portal.releaseQuarantined('auditor-a', ORG_A, 'm1', 'e1')).rejects.toThrow('denied');
+    await expect(portal.deleteQuarantined('helpdesk-a', ORG_A, 'm1', 'e1')).rejects.toThrow('denied');
+    expect(controlPlane.deleteQuarantined).not.toHaveBeenCalled();
+    await portal.deleteQuarantined('admin-a', ORG_A, 'm1', 'e1');
+    expect(controlPlane.deleteQuarantined).toHaveBeenCalledWith(ORG_A, 'm1', 'e1');
+    await expect(portal.quarantine('admin-b', ORG_A, 50)).rejects.toThrow('denied');
+  });
+
+  it('treats an organization unknown to the control plane as having an empty quarantine', async () => {
+    controlPlane.quarantine.mockRejectedValueOnce(new UpstreamError('control-plane', 404));
+    expect(await portal.quarantine('admin-a', ORG_A, 10)).toEqual({ messages: [], failed: 0 });
+    controlPlane.quarantine.mockRejectedValueOnce(new UpstreamError('control-plane', 502));
+    await expect(portal.quarantine('admin-a', ORG_A, 10)).rejects.toThrow('502');
   });
 });
 

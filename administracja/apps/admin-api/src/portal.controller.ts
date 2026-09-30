@@ -52,6 +52,9 @@ const PolicyBody = z
   .object({ mfaRequired: z.boolean(), passwordMinLength: z.number().int().min(8).max(128) })
   .partial();
 const RetentionBody = z.object({ retentionDays: z.number().int().min(1).max(3650).nullable() });
+/** JMAP ids of Stalwart mailboxes (accounts) and messages. */
+const JmapId = z.string().regex(/^[A-Za-z0-9_-]{1,200}$/);
+const QuarantineQuery = z.object({ limit: z.coerce.number().int().min(1).max(500).default(100) });
 /** One of address or Message-ID; the range defaults to the last day. */
 const TraceQuerySchema = z
   .object({
@@ -287,6 +290,44 @@ export class PortalController {
   async setRetention(@Req() request: Request, @Param('org') org: string, @Body() body: unknown) {
     const { retentionDays } = parse(RetentionBody, body);
     return this.portal.setRetention(await this.subject(request), parse(Organization, org), retentionDays);
+  }
+
+  @Get('organizations/:org/quarantine')
+  async quarantine(@Req() request: Request, @Param('org') org: string, @Query() query: unknown) {
+    const { limit } = parse(QuarantineQuery, query);
+    return this.portal.quarantine(await this.subject(request), parse(Organization, org), limit);
+  }
+
+  @Post('organizations/:org/quarantine/:mailbox/:email/release')
+  @HttpCode(204)
+  async releaseQuarantined(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('mailbox') mailbox: string,
+    @Param('email') email: string,
+  ): Promise<void> {
+    await this.portal.releaseQuarantined(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(JmapId, mailbox),
+      parse(JmapId, email),
+    );
+  }
+
+  @Delete('organizations/:org/quarantine/:mailbox/:email')
+  @HttpCode(204)
+  async deleteQuarantined(
+    @Req() request: Request,
+    @Param('org') org: string,
+    @Param('mailbox') mailbox: string,
+    @Param('email') email: string,
+  ): Promise<void> {
+    await this.portal.deleteQuarantined(
+      await this.subject(request),
+      parse(Organization, org),
+      parse(JmapId, mailbox),
+      parse(JmapId, email),
+    );
   }
 
   @Get('users/:id/mailboxes')

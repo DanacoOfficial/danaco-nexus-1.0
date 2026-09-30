@@ -1051,6 +1051,72 @@
         }
       }
     },
+    "/v1/organizations/{org}/quarantine": {
+      "parameters": [{ "$ref": "#/components/parameters/Organization" }],
+      "get": {
+        "operationId": "listQuarantine",
+        "summary": "Headers of quarantined (Junk) messages of the organization, newest first (quarantine.read)",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quarantine",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/QuarantineListing" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "502": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/quarantine/{mailbox}/{email}": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Organization" },
+        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "email", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "delete": {
+        "operationId": "deleteQuarantined",
+        "summary": "Delete a quarantined message; 409 when the mailbox is under legal hold (quarantine.write)",
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "404": { "$ref": "#/components/responses/Problem" },
+          "409": { "$ref": "#/components/responses/Problem" },
+          "502": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/v1/organizations/{org}/quarantine/{mailbox}/{email}/release": {
+      "parameters": [
+        { "$ref": "#/components/parameters/Organization" },
+        { "name": "mailbox", "in": "path", "required": true, "schema": { "type": "string" } },
+        { "name": "email", "in": "path", "required": true, "schema": { "type": "string" } }
+      ],
+      "post": {
+        "operationId": "releaseQuarantined",
+        "summary": "Move a quarantined message to the Inbox and mark it as not junk (quarantine.release)",
+        "responses": {
+          "204": { "description": "Released" },
+          "400": { "$ref": "#/components/responses/Problem" },
+          "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" },
+          "404": { "$ref": "#/components/responses/Problem" },
+          "502": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
     "/v1/organizations/{org}/retention": {
       "parameters": [
         {
@@ -1379,6 +1445,30 @@
           "description": {
             "type": ["string", "null"]
           }
+        }
+      },
+      "QuarantineListing": {
+        "type": "object",
+        "description": "Headers of quarantined messages only; the message content is never exposed (ADR-0029).",
+        "required": ["messages", "failed"],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "mailboxId", "mailbox", "from", "subject", "receivedAt", "spamScore"],
+              "properties": {
+                "id": { "type": "string" },
+                "mailboxId": { "type": "string" },
+                "mailbox": { "type": "string", "description": "Address of the recipient mailbox" },
+                "from": { "type": "string" },
+                "subject": { "type": "string" },
+                "receivedAt": { "type": "string", "format": "date-time" },
+                "spamScore": { "type": ["number", "null"], "description": "From X-Spam-Status" }
+              }
+            }
+          },
+          "failed": { "type": "integer", "description": "Mailboxes the mail server failed on" }
         }
       },
       "Retention": {

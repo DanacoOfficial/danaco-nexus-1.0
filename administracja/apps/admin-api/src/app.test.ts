@@ -71,6 +71,24 @@ async function start(
     retention: vi.fn(() => Promise.resolve({ retentionDays: null })),
     setRetention: vi.fn((_id: string, retentionDays: number | null) => Promise.resolve({ retentionDays })),
     live: vi.fn(() => Promise.resolve('up')),
+    quarantine: vi.fn(() =>
+      Promise.resolve({
+        messages: [
+          {
+            id: 'e1',
+            mailboxId: 'm1',
+            mailbox: 'a@a.example',
+            from: 'spam@bad.example',
+            subject: 'Win',
+            receivedAt: '2026-09-30T10:00:00Z',
+            spamScore: 8.2,
+          },
+        ],
+        failed: 0,
+      }),
+    ),
+    releaseQuarantined: vi.fn(() => Promise.resolve()),
+    deleteQuarantined: vi.fn(() => Promise.reject(new UpstreamError('control-plane', 409))),
     mailboxesOf: vi.fn(() => Promise.resolve([{ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' }])),
     mailbox: vi.fn(() => Promise.resolve({ id: 'm1', ownerSubject: ALICE, address: 'a@a.example' })),
     setQuota: vi.fn((id: string, quotaBytes: number) => Promise.resolve({ id, quotaBytes })),
@@ -391,6 +409,42 @@ describe('organization mail retention', () => {
     for (const body of [{}, { retentionDays: 0 }, { retentionDays: 3651 }, { retentionDays: 'x' }]) {
       expect((await request(server).put(path).set('authorization', token).send(body)).status).toBe(400);
     }
+  });
+});
+
+describe('quarantine', () => {
+  it('lists, releases and deletes quarantined messages and validates the input', async () => {
+    const { server, controlPlane } = await start();
+    const token = await auth('helpdesk-a');
+    const base = `/v1/organizations/${ORG_A}/quarantine`;
+    const listed = await request(server).get(`${base}?limit=5`).set('authorization', token);
+    expect(listed.status).toBe(200);
+    expect(listed.body.messages[0]).toMatchObject({ id: 'e1', spamScore: 8.2 });
+    expect(controlPlane.quarantine).toHaveBeenLastCalledWith(ORG_A, 5);
+    await request(server).get(base).set('authorization', token);
+    expect(controlPlane.quarantine).toHaveBeenLastCalledWith(ORG_A, 100);
+    expect((await request(server).get(`${base}?limit=0`).set('authorization', token)).status).toBe(400);
+    const released = await request(server).post(`${base}/m1/e1/release`).set('authorization', token);
+    expect(released.status).toBe(204);
+    expect(controlPlane.releaseQuarantined).toHaveBeenCalledWith(ORG_A, 'm1', 'e1');
+    expect((await request(server).post(`${base}/m%2F1/e1/release`).set('authorization', token)).status).toBe(
+      400,
+    );
+    const denied = await request(server).delete(`${base}/m1/e1`).set('authorization', token);
+    expect(denied.status).toBe(403);
+    expect(controlPlane.deleteQuarantined).not.toHaveBeenCalled();
+    const held = await request(server)
+      .delete(`${base}/m1/e1`)
+      .set('authorization', await auth('admin-a'));
+    expect(held.status).toBe(409);
+    expect(controlPlane.deleteQuarantined).toHaveBeenCalledWith(ORG_A, 'm1', 'e1');
+    expect(
+      (
+        await request(server)
+          .delete(`${base}/m1/e%20`)
+          .set('authorization', await auth('admin-a'))
+      ).status,
+    ).toBe(400);
   });
 });
 
