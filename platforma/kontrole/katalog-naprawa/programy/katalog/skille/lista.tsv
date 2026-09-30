@@ -14,7 +14,7 @@ goimports	jezyk-go	kod/go/narzedzia/goimports	goimports
 golangci-lint	jezyk-go	kod/go/golangci-lint	golangci-lint
 gopls	jezyk-go	kod/go/narzedzia/gopls	gopls
 gotestsum	jezyk-go	kod/go/narzedzia/gotestsum	gotestsum
-jdk-21	jezyk-java	kod/java/jdk-21	jar jarsigner java javac javadoc javap jcmd jdb jdeps jfr jinfo jlink jmap jpackage jps jshell jstack jstat keytool java-(jdk-21)
+jdk-21	jezyk-java	kod/java/jdk-21	jar jarsigner java javac javadoc javap jcmd jconsole jdb jdeps jfr jinfo jlink jmap jpackage jps jshell jstack jstat jwebserver keytool java-(jdk-21)
 ast-grep	jezyk-javascript		ast-grep comby
 basedpyright	jezyk-javascript		basedpyright
 basedpyright-langserver	jezyk-javascript		basedpyright-langserver

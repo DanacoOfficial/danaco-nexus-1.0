@@ -248,8 +248,9 @@ wirtualnym ekranie, gdy nie ma `DISPLAY`, a wprost, gdy ekran jest; argumenty pr
 Okno ma tytuł „Java Monitoring & Management Console” i klasę `sun-tools-jconsole-JConsole` – po klasie
 wykryjesz je przez `xdotool search --class sun-tools-jconsole-JConsole`, a zrzut zrobisz przez `import -window root`.
 Okno JMX służy do zrzutu i diagnozy z wykresami; do samych liczb użyj `jcmd` albo `jstat` (przepisy 11–13).
-Program kończ przez `kill`, bo sam się nie zamknie. Na serwerze działa poza piaskownicą `run_program`:
-tam nie ma JDK 21 (leży w `/danaco/uslugi`).
+Program kończ przez `kill`, bo sam się nie zamknie. W `run_program` działa tak samo: piaskownica montuje
+JDK 21 (`/danaco/uslugi/java`) tylko do odczytu, a nakładka zakłada własny ekran – okno i zrzut powstają
+w katalogu roboczym zadania.
 
 ## 6. Łączenie z innymi programami serwera
 
