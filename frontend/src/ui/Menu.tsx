@@ -174,6 +174,8 @@ export function Menu({ trigger, items, align = "start", side = "bottom", label =
             marginBlock: "var(--space-1)",
             padding: "var(--space-1)",
             minInlineSize: "var(--layout-menu-min)",
+            // Opisy pozycji są długie; bez górnej granicy menu rozciągało się na pół ekranu.
+            maxInlineSize: "min(24rem, calc(100vw - var(--space-8)))",
             maxBlockSize: "var(--layout-panel)",
           }}
         >
