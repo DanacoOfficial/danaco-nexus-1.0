@@ -40,7 +40,6 @@ const ROBOTY_INDEKSUJ = "index, follow, max-image-preview:large";
 const id = (nazwa: string): { "@id": string } => ({ "@id": adresBezwzgledny(`/#${nazwa}`) });
 const ORGANIZACJA = () => id("organizacja");
 const WITRYNA = () => id("witryna");
-const APLIKACJA = () => id("aplikacja");
 
 /** Strona autora materiałów (kontrakt z treściami: `/portal/s/autor`). */
 const STRONA_AUTORA = "/portal/s/autor";
@@ -209,14 +208,9 @@ export interface PlanCennika {
   do_kupienia?: Partial<Record<"miesiac" | "rok", boolean>>;
 }
 
-/**
- * Oferta aplikacji z cennika serwera: ten sam byt „#aplikacja” co w `index.html`, z ofertą.
- *
- * Kwoty nie mogą stać w statycznym `index.html` (rozjechałyby się z cennikiem, gdy zmieni się cena),
- * więc dochodzą stąd, z odpowiedzi serwera. Brak płatnych planów — `null`.
- */
-export function aplikacjaZCennika(cennik: { waluta: string; plany: PlanCennika[] }): Record<string, unknown> | null {
-  const zbiorcza = oferty(
+/** Oferta aplikacji z cennika serwera (AggregateOffer płatnych planów); bez płatnych planów — `null`. */
+export function ofertaAplikacji(cennik: { waluta: string; plany: PlanCennika[] }): Record<string, unknown> | null {
+  return oferty(
     cennik.plany.map((plan) => ({
       kod: plan.kod,
       nazwa: plan.nazwa,
@@ -227,8 +221,39 @@ export function aplikacjaZCennika(cennik: { waluta: string; plany: PlanCennika[]
     (cennik.waluta || "pln").toUpperCase(),
     adresBezwzgledny("/portal/cennik"),
   );
-  if (!zbiorcza) return null;
-  return { "@context": "https://schema.org", "@type": "WebApplication", ...APLIKACJA(), offers: zbiorcza };
+}
+
+/**
+ * Dopisuje ofertę z cennika do węzła `WebApplication` („#aplikacja”) w danych strukturalnych
+ * z `index.html` — jeden byt, bez drugiego węzła o tym samym „@id”.
+ *
+ * Kwoty nie mogą stać w statycznym `index.html` (rozjechałyby się z cennikiem, gdy zmieni się
+ * cena), więc dochodzą stąd, z odpowiedzi serwera. Zwraca, czy oferta trafiła do dokumentu:
+ * brak płatnych planów albo brak węzła aplikacji oznacza `false` i dokument zostaje bez zmian.
+ */
+export function dolaczOferteAplikacji(cennik: { waluta: string; plany: PlanCennika[] }): boolean {
+  const zbiorcza = ofertaAplikacji(cennik);
+  if (!zbiorcza) return false;
+  const skrypty = document.head.querySelectorAll<HTMLScriptElement>(
+    `script[type="application/ld+json"]:not([${ZNACZNIK}]):not([data-seo-ekran])`,
+  );
+  for (const skrypt of Array.from(skrypty)) {
+    let dane: unknown;
+    try {
+      dane = JSON.parse(skrypt.textContent ?? "");
+    } catch {
+      continue;
+    }
+    const graf = (dane as { "@graph"?: unknown })["@graph"];
+    const aplikacja = Array.isArray(graf)
+      ? (graf as Record<string, unknown>[]).find((wezel) => wezel["@type"] === "WebApplication")
+      : undefined;
+    if (!aplikacja) continue;
+    aplikacja.offers = zbiorcza;
+    skrypt.textContent = JSON.stringify(dane);
+    return true;
+  }
+  return false;
 }
 
 /**

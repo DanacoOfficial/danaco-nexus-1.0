@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import indeksHtml from "../../index.html?raw";
 import { STRONY_SEO } from "../dane/strony-seo";
-import { aplikacjaZCennika, artykul, oferta, seoStrony, usePozycjonowanie, witryna } from "./seo";
+import { artykul, dolaczOferteAplikacji, oferta, ofertaAplikacji, seoStrony, usePozycjonowanie, witryna } from "./seo";
 import { COOKIES, POLITYKA_PRYWATNOSCI, REGULAMIN } from "./tresc-prawna";
 import { PREFIKS } from "./trasy";
 
@@ -109,7 +109,7 @@ describe("dane strukturalne: jedna organizacja i oferta z cennika", () => {
     const wszystko = JSON.stringify([
       witryna(),
       artykul({ tytul: "T", opis: "O", sciezka: "/portal/blog/t", autor: "Anna", opublikowano: null, zmieniono: "2026-09-01" }),
-      aplikacjaZCennika(kwoty),
+      ofertaAplikacji(kwoty),
       oferta({ opis: "O", waluta: "PLN", sciezka: "/portal/cennik", plany: [] }),
     ]);
     expect(wszystko).not.toContain("aggregateRating");
@@ -125,17 +125,36 @@ describe("dane strukturalne: jedna organizacja i oferta z cennika", () => {
     expect(JSON.stringify(wpis)).not.toContain('"Organization"');
   });
 
-  it("WebApplication z cennika serwera: ten sam @id co w index.html, oferty tylko płatnych planów", () => {
-    const dane = aplikacjaZCennika(kwoty) as { "@id": string; "@type": string; offers: { lowPrice: string; highPrice: string; priceCurrency: string; offers: { sku: string }[] } };
-    expect(dane["@type"]).toBe("WebApplication");
-    expect(dane["@id"]).toBe("http://localhost:3000/#aplikacja");
-    expect(dane.offers.priceCurrency).toBe("PLN");
-    expect(dane.offers.lowPrice).toBe("89.00");
-    expect(dane.offers.highPrice).toBe("249.00");
-    expect(dane.offers.offers.map((pozycja) => pozycja.sku)).toEqual(["osobisty", "pro"]);
+  it("oferta aplikacji z cennika: widełki cen i oferty tylko płatnych planów", () => {
+    const dane = ofertaAplikacji(kwoty) as { lowPrice: string; highPrice: string; priceCurrency: string; offers: { sku: string }[] };
+    expect(dane.priceCurrency).toBe("PLN");
+    expect(dane.lowPrice).toBe("89.00");
+    expect(dane.highPrice).toBe("249.00");
+    expect(dane.offers.map((pozycja) => pozycja.sku)).toEqual(["osobisty", "pro"]);
   });
 
+  it("oferta trafia do węzła WebApplication z index.html, bez drugiego węzła o tym samym @id", () => {
+    document.head.innerHTML = `<script type="application/ld+json">${bloki(indeksHtml)}</script>`;
+    expect(dolaczOferteAplikacji(kwoty)).toBe(true);
+    const skrypty = document.head.querySelectorAll('script[type="application/ld+json"]');
+    expect(skrypty).toHaveLength(1);
+    const graf = (JSON.parse(skrypty[0].textContent ?? "{}") as { "@graph": Record<string, unknown>[] })["@graph"];
+    const aplikacje = graf.filter((wezel) => wezel["@type"] === "WebApplication");
+    expect(aplikacje).toHaveLength(1);
+    expect(aplikacje[0]["@id"]).toBe("https://danaco-nexus.pl/#aplikacja");
+    expect((aplikacje[0].offers as { lowPrice: string }).lowPrice).toBe("89.00");
+    expect(graf.filter((wezel) => wezel["@type"] === "Organization")).toHaveLength(1);
+  });
+
+  it("bez węzła aplikacji albo bez płatnych planów dokument zostaje bez zmian", () => {
+    document.head.innerHTML = "";
+    expect(dolaczOferteAplikacji(kwoty)).toBe(false);
+    document.head.innerHTML = `<script type="application/ld+json">${bloki(indeksHtml)}</script>`;
+    const przed = document.head.innerHTML;
+    expect(dolaczOferteAplikacji({ waluta: "pln", plany: [kwoty.plany[0]] })).toBe(false);
+    expect(document.head.innerHTML).toBe(przed);
+  });
   it("cennik bez płatnych planów nie daje oferty aplikacji", () => {
-    expect(aplikacjaZCennika({ waluta: "pln", plany: [kwoty.plany[0]] })).toBeNull();
+    expect(ofertaAplikacji({ waluta: "pln", plany: [kwoty.plany[0]] })).toBeNull();
   });
 });

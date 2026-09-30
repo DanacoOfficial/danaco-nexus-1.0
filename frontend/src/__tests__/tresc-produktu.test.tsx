@@ -3,6 +3,7 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { STRONY_SEO } from "../dane/strony-seo";
 import { ODSYLACZE_PRAWNE } from "../landing/Landing";
 import {
   DZIEN,
@@ -95,7 +96,9 @@ describe("nagłówki strony produktu", () => {
 describe("strona Funkcje w portalu", () => {
   it("ma jedną nazwę w tytule i korzyść w nagłówku", () => {
     render(<Funkcje />);
-    expect(document.title).toBe("Funkcje — Danaco Nexus");
+    // Tytuł idzie ze wspólnego pliku z serwerem (dane/strony-seo.json) i ma nazwę produktu raz.
+    expect(document.title).toBe(STRONY_SEO["/portal/funkcje"].tytul);
+    expect(document.title.split("Danaco Nexus")).toHaveLength(2);
     const naglowek = screen.getByRole("heading", { level: 1 }).textContent ?? "";
     // Nagłówek ma mówić, co czytelnik z tego ma — nie powtarzać nazwy zakładki. Samo
     // brzmienie jest sprawą redakcji, więc test pilnuje kształtu, a nie jednego zdania:

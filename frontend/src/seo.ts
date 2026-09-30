@@ -7,7 +7,7 @@
 
 import { adresBezwzgledny } from "./adresPubliczny";
 import { STRONY_SEO, type WpisSeo } from "./dane/strony-seo";
-import { aplikacjaZCennika } from "./portal/seo";
+import { dolaczOferteAplikacji } from "./portal/seo";
 import { SCIEZKA, type Screen } from "./shell/route";
 
 const WITRYNA = "Danaco Nexus";
@@ -110,14 +110,7 @@ function dopiszOferte(numer: number): void {
   void import("./platnosci/api")
     .then(({ platnosciApi }) => platnosciApi.cennikPubliczny())
     .then((cennik) => {
-      if (numer !== wywolanie) return;
-      const dane = aplikacjaZCennika(cennik);
-      if (!dane) return;
-      const skrypt = document.createElement("script");
-      skrypt.type = "application/ld+json";
-      skrypt.textContent = JSON.stringify(dane);
-      skrypt.setAttribute(ZNACZNIK, "1");
-      document.head.append(skrypt);
+      if (numer === wywolanie) dolaczOferteAplikacji(cennik);
     })
     .catch(() => undefined);
 }
