@@ -1,7 +1,7 @@
 """Moduł Kod: przestrzenie projektów (git), podgląd plików, zmiany i historia, rozmowy w trybie ``code``.
 
 Projekty leżą w ``<data_dir>/kod/<nazwa>``. Rozmowa programistyczna to zwykła rozmowa
-z ``meta = {"mode": "code", "workspace": <nazwa>}`` – agent (Claude Code) pracuje wtedy
+z ``meta = {"mode": "code", "workspace": <nazwa>}`` – agent pracuje wtedy
 w katalogu projektu z narzędziami Read/Write/Edit/Glob/Grep/Bash.
 """
 
@@ -699,7 +699,7 @@ async def list_conversations(
 async def create_conversation(
     name: str, payload: NewConversation, request: Request, owner: uuid.UUID = Depends(wlasciciel)
 ) -> dict[str, Any]:
-    """Nowa rozmowa z Claude Code w trybie ``code`` dla projektu.
+    """Nowa rozmowa z agentem w trybie ``code`` dla projektu.
 
     ``tryb="drzewo"`` zakłada osobne drzewo robocze (``git worktree``) i gałąź sesji;
     ``tryb="wspolne"`` – sesja pracuje w katalogu projektu, a zapis jest blokowany na czas
