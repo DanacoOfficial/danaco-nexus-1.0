@@ -30,6 +30,7 @@ Zakres: przeglądarka (nakładka Chromium), Nexus Account (+ Sync), Nexus Cloud,
 | R | Zaprzeczenie zmian bezpieczeństwa | dziennik audytu (logowania, MFA, passkeys, filtr rodzinny, czyszczenie Sync) widoczny dla właściciela |
 | I | Wyciek haseł/passkeys przez serwer Sync | typy wrażliwe przyjmowane tylko zaszyfrowane hasłem Sync (ADR-0021) |
 | I | Odczyt dowolnego pliku przez most | pobrania wskazywane GUID-em z `DownloadManager`, limit 64 MB (ADR-0032) |
+| I | Skróty haseł do usługi Google (sprawdzanie wycieków upstream po wysłaniu formularza logowania — wykryte w E2E F14) | preferencja `password_manager.leak_detection` domyślnie wyłączona (łatka 060, test `PasswordLeakCheckIsOffByDefault`); włączenie tylko świadomą decyzją użytkownika |
 | I | Wyciek tokenów do stron | tokeny tylko dla stron WebUI, per usługa (`nexus.assistant`, `nexus.cloud`), krótkie życie |
 | D | Zalanie API | limity żądań (Valkey), limity kolejki modeli, limity rozmiaru ciał (Sync 16 MB, pobrania 64 MB) |
 | D | Duże odpowiedzi modelu / pętle | limit tokenów per plan, przerwanie strumienia (F7) |
