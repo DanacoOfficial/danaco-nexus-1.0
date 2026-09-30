@@ -79,7 +79,7 @@ Ten dokument opisuje zasady i przegląd zasobów; szczegóły pól — w tych sp
 | `DELETE /v1/nodes/{id}` | do kosza |
 | `GET /v1/trash`, `POST /v1/trash/{id}/restore`, `DELETE /v1/trash/{id}`, `DELETE /v1/trash` | kosz |
 | `POST /v1/nodes/{id}/shares`, `GET /v1/nodes/{id}/shares`, `DELETE /v1/shares/{id}` | udostępnianie |
-| `GET /v1/public/shares/{token}`, `POST /v1/public/shares/{token}/unlock`, `GET /v1/public/shares/{token}/content` | dostęp przez link |
+| `GET /v1/public/shares/{token}`, `POST /v1/public/shares/{token}/unlock`, `GET /v1/public/shares/{token}/items`, `GET /v1/public/shares/{token}/files/{fileId}/content`, `PUT …/files/{fileId}/content` (link `edit`, ADR-0037) | dostęp przez link |
 | `GET /v1/usage` | zajętość i limit |
 | `POST /v1/backups`, `GET /v1/backups`, `GET /v1/backups/{id}/content`, `DELETE /v1/backups/{id}` | kopie profilu |
 | `POST /v1/internal/avatars` | upload avatara przez Account (token usługowy) |
