@@ -57,7 +57,6 @@ interface Props {
   onClose: () => void;
 }
 
-
 const OPCJE_MOTYWU: Array<{ wartosc: ThemeChoice; nazwa: string; Ikona: typeof MoonIcon }> = [
   { wartosc: "dark", nazwa: "Ciemny", Ikona: MoonIcon },
   { wartosc: "light", nazwa: "Jasny", Ikona: SunIcon },
