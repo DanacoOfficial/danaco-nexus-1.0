@@ -29,6 +29,7 @@ RUSTUP_HOME=$P/kod/rust/rustup CARGO_HOME=$P/kod/rust/cargo $P/kod/rust/cargo/bi
 
 # Flutter: blokada SDK. W4 dawała jej o+rw; od rundy 3 prawa 0664 i ACL kont grupy (zmiany-poza-plikami-r3.sh).
 bash "$(dirname "$0")/zmiany-poza-plikami-r3.sh"
+bash "$(dirname "$0")/zmiany-poza-plikami-r4.sh"
 
 # ACE-Step: kod modelu zsynchronizowany z pakietem (kopie zapasowe: katalog-kopia).
 $P/dzwiek/muzyka/ace-step/srodowisko/bin/python -c "
