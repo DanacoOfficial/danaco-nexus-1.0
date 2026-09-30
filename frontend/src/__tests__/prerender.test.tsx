@@ -8,7 +8,6 @@ import { Suspense } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "../entry-server";
 import { Landing } from "../landing/Landing";
-import { HERO_H2 } from "../landing/tresc";
 import { Portal } from "../portal/Portal";
 import { DostawcaDanych, wczytajDanePoczatkowe, zapiszDanePoczatkowe } from "../prerender/kontekst";
 import type { CennikPubliczny } from "../platnosci/api";
@@ -181,7 +180,7 @@ describe("prerender: tekst i hydratacja", () => {
 
   it("/portal: strona główna portalu z listą ostatnich wpisów", async () => {
     const { wynik, przed, po, zgloszone } = await zHydratacja("/portal");
-    expect(spacje(wynik.html)).toContain("Pismo, arkusz, plakat");
+    expect(wynik.html).toContain("Powiedz, co ma powstać");
     expect(wynik.html).toContain("Trzy plany Nexusa i czym się różnią");
     expect(zgloszone).toEqual([]);
     expect(po).toBe(przed);
@@ -190,11 +189,6 @@ describe("prerender: tekst i hydratacja", () => {
   it("/: strona produktu jest w całości w HTML-u, także cennik z serwera", async () => {
     const { wynik, przed, po, zgloszone, kontener } = await zHydratacja("/");
     expect(spacje(kontener.textContent ?? "")).toContain("Ty mówisz, Nexus robi resztę");
-    const h1 = kontener.querySelector("h1");
-    const h2 = h1?.parentElement?.querySelector("h2");
-    expect(spacje(h2?.textContent ?? "")).toBe(HERO_H2);
-    expect(h1?.nextElementSibling).toBe(h2);
-    expect(spacje(wynik.html)).toContain(HERO_H2);
     // Kwota z cennika serwera jest w odpowiedzi o cenie (dane FAQPage), nie tylko treść zapasowa.
     expect(wynik.html).toMatch(/89[,.]00\s?zł|89\s?zł/);
     expect(zgloszone).toEqual([]);

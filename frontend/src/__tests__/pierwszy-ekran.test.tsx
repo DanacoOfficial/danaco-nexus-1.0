@@ -1,11 +1,11 @@
 // Pierwszy ekran strony produktu i portalu: nazwa kategorii, oba profile odbiorców (decyzja 2.9)
-// oraz nagłówek drugiego poziomu i akapit pod hasłem w limicie słów (karty 6.1 i 6.6).
+// i akapit pod hasłem w limicie słów (karty 6.1 i 6.6).
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Brama } from "../landing/sekcje";
-import { HERO_AKAPIT, HERO_H2, KARTY } from "../landing/tresc";
+import { HERO_AKAPIT, KARTY } from "../landing/tresc";
 import { Glowna } from "../portal/strony/Glowna";
 import { OFERTA } from "../portal/tresc";
 
@@ -22,8 +22,9 @@ describe("akapit pod hasłem na stronie produktu", () => {
     expect(slowa(HERO_AKAPIT)).toBeLessThanOrEqual(25);
   });
 
-  it("nazywa kategorię produktu", () => {
+  it("nazywa kategorię produktu i obietnicę", () => {
     expect(HERO_AKAPIT).toMatch(/agent AI/);
+    expect(HERO_AKAPIT).toMatch(/gotowy plik/);
   });
 
   it("mówi do obu profili: dom i jednoosobowa firma oraz małe biuro", () => {
@@ -32,35 +33,10 @@ describe("akapit pod hasłem na stronie produktu", () => {
     expect(HERO_AKAPIT).toMatch(/małego biura/);
   });
 
-  it("nie powtarza obietnicy z nagłówka drugiego poziomu", () => {
-    expect(HERO_AKAPIT).not.toMatch(/jedn\S+ zdani/i);
-    expect(HERO_AKAPIT).not.toMatch(/gotow/i);
-  });
-
   it("nie używa form „sam”, pauzy ani nazw silnika", () => {
     expect(HERO_AKAPIT).not.toMatch(/\bsam[aeiy]?\b/i);
     expect(HERO_AKAPIT).not.toContain("—");
     expect(HERO_AKAPIT).not.toMatch(/claude|anthropic|gpt|openai/i);
-  });
-});
-
-describe("nagłówek drugiego poziomu pod hasłem na stronie produktu", () => {
-  it("niesie obietnicę: jedno zdanie, powrót do swoich spraw, gotowy wynik", () => {
-    expect(HERO_H2).toMatch(/jednym zdaniem/);
-    expect(HERO_H2).toMatch(/wracasz do swoich spraw/);
-    expect(HERO_H2).toMatch(/pismo, arkusz czy plakat/);
-  });
-
-  it("nie kończy się kropką i nie używa form „sam”, pauzy „—” ani nazw silnika", () => {
-    expect(HERO_H2).not.toMatch(/[.!?]$/);
-    expect(HERO_H2).not.toMatch(/\bsam[aeiy]?\b/i);
-    expect(HERO_H2).not.toContain("—");
-    expect(HERO_H2).not.toMatch(/claude|anthropic|gpt|openai/i);
-  });
-
-  it("zwraca się do odbiorcy wielką literą", () => {
-    expect(HERO_H2).toMatch(/\bCiebie\b/);
-    expect(HERO_H2).not.toMatch(/\bciebie\b/);
   });
 });
 

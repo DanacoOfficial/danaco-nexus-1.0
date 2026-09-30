@@ -5,17 +5,11 @@ import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
 
 /**
- * Zdanie pod hasłem H1 (nagłówek drugiego poziomu): obietnica odciążenia z trzema przykładami wyniku.
- * Nagłówek, więc bez kropki na końcu.
+ * Akapit pod hasłem: nazwa kategorii (osobisty agent AI), odbiorcy (odbiorca główny – sprawy domowe
+ * i jednoosobowa firma, drugorzędny – małe biuro; decyzja 2.9) i obietnica. Najwyżej 25 słów.
  */
-export const HERO_H2 =
-  "Zlecasz jednym zdaniem i wracasz do swoich spraw, a gotowe pismo, arkusz czy plakat czeka na Ciebie w Nexusie";
-
-/**
- * Akapit pod drugim nagłówkiem: nazwa kategorii (osobisty agent AI) i odbiorcy (odbiorca główny – sprawy
- * domowe i jednoosobowa firma, drugorzędny – małe biuro; decyzja 2.9). Obietnicę niesie H2. Najwyżej 25 słów.
- */
-export const HERO_AKAPIT = "Osobisty agent AI po polsku – dla domu, jednoosobowej firmy i małego biura.";
+export const HERO_AKAPIT =
+  "Osobisty agent AI po polsku – dla domu, jednoosobowej firmy i małego biura. Zamień jedno zdanie w gotowy plik: pismo, arkusz, plakat.";
 
 export const HERO_FAKTY = [
   // Pierwsza kapsuła niesie główny przekaz strony – ma stać w pierwszym ekranie,
