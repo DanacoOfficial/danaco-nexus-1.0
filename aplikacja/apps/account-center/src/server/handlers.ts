@@ -11,6 +11,7 @@ import {
 } from './mailboxes';
 import { consume, CREATE_LIMITS } from './rate-limit';
 import { runtime } from './runtime';
+import { security, type SecurityAction } from './security';
 
 const routes = authRoutes(runtime);
 
@@ -157,6 +158,35 @@ export async function domainRoute(request: Request, name?: string, verify = fals
   const parsed = DomainSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return problem(400, 'invalid-request', 'Enter a domain name');
   return guarded(() => domains(context, sessionId, { kind: 'create', name: parsed.data.name }));
+}
+
+const CodeSchema = z.object({ code: z.string().trim().min(6).max(64) });
+
+/**
+ * `/api/security` — second factor and devices of the signed-in person: `GET` the state, `POST` with
+ * `step` = `begin-totp` | `confirm-totp` | `disable-totp` | `backup-codes`; `/api/security/devices`
+ * (`GET`) and `/api/security/devices/{id}` (`DELETE`).
+ */
+export async function securityRoute(request: Request, device?: string): Promise<Response> {
+  const { mailboxes: context, publicOrigin } = runtime();
+  if (crossSiteRejected(request, publicOrigin))
+    return problem(403, 'cross-site', 'Cross-site request refused');
+  const sessionId = session(request);
+  const run = (action: SecurityAction) => guarded(() => security(context, sessionId, action));
+  const step = new URL(request.url).searchParams.get('step');
+  if (device !== undefined)
+    return request.method === 'DELETE' && device
+      ? run({ kind: 'revoke-device', id: device })
+      : run({ kind: 'devices' });
+  if (request.method === 'GET') return run({ kind: 'state' });
+  if (step === 'begin-totp') return run({ kind: 'begin-totp' });
+  if (step === 'backup-codes') return run({ kind: 'backup-codes' });
+  if (step === 'confirm-totp' || step === 'disable-totp') {
+    const parsed = CodeSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return problem(400, 'invalid-request', 'Enter the code');
+    return run({ kind: step, code: parsed.data.code });
+  }
+  return problem(400, 'invalid-request', 'Unknown step');
 }
 
 /** `POST /api/mailboxes` — creates a mailbox for the signed-in person. */
