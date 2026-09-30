@@ -237,7 +237,16 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     (zawartosc: ZawartoscPanelu, cel: IndeksPanelu) => {
       const gdzie = znajdz(zawartosc);
       if (gdzie !== null) {
+        // Ten sam plik z innym przypięciem: przełącznik „Przypnij/Odepnij” panelu.
+        if (zawartosc.rodzaj === "plik" && jestPrzypietym(ukladRef.current.panele[gdzie]) !== jestPrzypietym(zawartosc)) {
+          zastosuj({ typ: "przypnij", indeks: gdzie, przypiety: jestPrzypietym(zawartosc) }, false);
+        }
         if (gdzie !== ukladRef.current.aktywny) zastosuj({ typ: "przenies-fokus", cel: gdzie }, false);
+        return;
+      }
+      // Przypięty plik zastępuje przypięty panel (przejście między wynikami w tym panelu).
+      if (jestPrzypietym(zawartosc) && jestPrzypietym(ukladRef.current.panele[cel])) {
+        zastosuj({ typ: "podmien-zawartosc", indeks: cel, zawartosc, wymus: true }, true);
         return;
       }
       const { indeks, wymus } = celPodmiany(ukladRef.current, cel);

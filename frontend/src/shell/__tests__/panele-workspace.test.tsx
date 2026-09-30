@@ -58,6 +58,28 @@ vi.mock("../../modules/kod/PanelSesjiKodu", () => ({
   PanelSesjiKodu: ({ zawartosc }: { zawartosc: { projekt?: string } }) => <p>Sesja Kodu: {zawartosc.projekt}</p>,
 }));
 
+// Panel pliku woła kontrakt tak jak prawdziwy: „Przypnij/Odepnij” i przejście do następnego wyniku.
+vi.mock("../panele/PanelPliku", async () => {
+  const { useOtwieraniePaneli } = await import("../panele/kontekstPaneli");
+  type Plik = { rodzaj: "plik"; zrodlo: { rodzaj: "plikiRozmow"; kontekst: string }; sciezka: string; nazwa: string; mime: string; przypiety?: boolean };
+  const PanelPliku = ({ zawartosc }: { zawartosc: Plik }) => {
+    const okno = useOtwieraniePaneli();
+    const nastepny: Plik = { ...zawartosc, zrodlo: { rodzaj: "plikiRozmow", kontekst: "f3" }, sciezka: "cennik.xlsx", nazwa: "cennik.xlsx" };
+    return (
+      <div>
+        <p>Plik: {zawartosc.nazwa}</p>
+        <button type="button" onClick={() => okno?.otworzTutaj({ ...zawartosc, przypiety: !zawartosc.przypiety })}>
+          plik-przypnij
+        </button>
+        <button type="button" onClick={() => okno?.otworzTutaj(nastepny)}>
+          plik-nastepny
+        </button>
+      </div>
+    );
+  };
+  return { PanelPliku };
+});
+
 const { Workspace } = await import("../Workspace");
 
 const json = (dane: unknown, status = 200) =>
@@ -109,6 +131,14 @@ function atrapa() {
     }),
   );
 }
+
+const PLIK_F1 = {
+  rodzaj: "plik",
+  zrodlo: { rodzaj: "plikiRozmow", kontekst: "f1" },
+  sciezka: "brief.txt",
+  nazwa: "brief.txt",
+  mime: "text/plain",
+};
 
 const chat = (id: string | null, obok?: { rodzaj: "rozmowa" | "modul"; id: string }): Route => ({
   view: "chat",
@@ -330,6 +360,30 @@ describe("okno robocze – kontrakt dostawcy paneli", () => {
     otworz(modul("sonda"));
     fireEvent.click(await screen.findByRole("button", { name: "sonda-tutaj-rozmowa" }));
     await waitFor(() => expect(zapisanyUklad().aktywny).toBe(1));
+    expect(zapisanyUklad().panele[0]).toEqual({ rodzaj: "modul", modul: "sonda" });
+  });
+
+  it("przypięcie pliku w panelu z kontraktu: „Przypnij” i „Odepnij” zmieniają panel", async () => {
+    localStorage.setItem(
+      "nexus-uklad-paneli:v1",
+      JSON.stringify({ panele: [{ rodzaj: "modul", modul: "sonda" }, PLIK_F1], proporcja: 0.5, aktywny: 1 }),
+    );
+    otworz(modul("sonda"));
+    fireEvent.click(await screen.findByRole("button", { name: "plik-przypnij" }));
+    await waitFor(() => expect(zapisanyUklad().panele[1]).toEqual({ ...PLIK_F1, przypiety: true }));
+    fireEvent.click(screen.getByRole("button", { name: "plik-przypnij" }));
+    await waitFor(() => expect(zapisanyUklad().panele[1].przypiety).toBeFalsy());
+    expect(zapisanyUklad().panele[1]).toMatchObject(PLIK_F1);
+  });
+
+  it("następny wynik w przypiętym panelu zastępuje ten panel, drugi panel zostaje", async () => {
+    localStorage.setItem(
+      "nexus-uklad-paneli:v1",
+      JSON.stringify({ panele: [{ rodzaj: "modul", modul: "sonda" }, { ...PLIK_F1, przypiety: true }], proporcja: 0.5, aktywny: 1 }),
+    );
+    otworz(modul("sonda"));
+    fireEvent.click(await screen.findByRole("button", { name: "plik-nastepny" }));
+    await waitFor(() => expect(zapisanyUklad().panele[1]).toMatchObject({ sciezka: "cennik.xlsx", przypiety: true }));
     expect(zapisanyUklad().panele[0]).toEqual({ rodzaj: "modul", modul: "sonda" });
   });
 
