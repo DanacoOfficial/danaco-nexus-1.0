@@ -49,6 +49,15 @@ export function seedFields(seed: ComposeSeed, identityId: string): ComposeFields
   return empty;
 }
 
+/**
+ * Puts the identity's signature under the new text and above any quoted message, separated by the
+ * standard "-- " line (RFC 3676 §4.3) that mail clients recognise and trim in replies.
+ */
+export function withSignature(text: string, signature: string): string {
+  if (!signature.trim()) return text;
+  return `\n\n-- \n${signature.trim()}${text}`;
+}
+
 export interface ComposePanelProps {
   t: Record<MessageKey, string>;
   seed: ComposeSeed;
@@ -80,9 +89,15 @@ export function ComposePanel({
   useEffect(() => {
     void identities().then((loaded) => {
       setList(loaded);
-      setFields((current) =>
-        current.identityId ? current : { ...current, identityId: loaded[0]?.id ?? '' },
-      );
+      setFields((current) => {
+        if (current.identityId) return current;
+        const identity = loaded[0];
+        return {
+          ...current,
+          identityId: identity?.id ?? '',
+          text: withSignature(current.text, identity?.textSignature ?? ''),
+        };
+      });
     });
   }, [identities]);
 
