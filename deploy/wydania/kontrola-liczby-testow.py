@@ -1,0 +1,76 @@
+"""Czy pytest wykonał wszystkie zebrane testy — bez cichego odznaczania.
+
+    python3 deploy/wydania/kontrola-liczby-testow.py <zebrane> <dozwolone odznaczone> <wynik pytest>
+
+``<zebrane>`` to liczba z ``pytest --collect-only -q`` w tym samym środowisku i bez żadnego
+``--deselect``/``-m``/``-k``. ``<dozwolone odznaczone>`` to liczba testów odznaczonych jawnie w
+kroku pytest (``--deselect`` z wykazu w zbuduj.sh). ``<wynik pytest>`` to plik z wyjściem przebiegu
+(ostatni wiersz: ``1 failed, 1735 passed, 38 skipped, 1 deselected, 15 warnings in 200.66s``).
+
+Warunek: passed + failed + skipped + xfailed + xpassed + error == zebrane − dozwolone odznaczone,
+a odznaczonych w wyniku jest dokładnie tyle, ile dozwolonych. Inaczej — kod 1 i komunikat z liczbami:
+znacznik (``-m``), wyrażenie (``-k``) albo ``--deselect`` z ``PYTEST_ADDOPTS`` zmniejszyłby bramkę
+po cichu, tak jak 29.09.2026, gdy 13 testów katalogu programów serwera nie wykonało się w 20 bramkach.
+
+Na standardowe wyjście idzie jeden wiersz podsumowania (do dziennika wydania).
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+WYNIKI = ("passed", "failed", "skipped", "xfailed", "xpassed", "error", "errors")
+LICZBY = re.compile(r"\d+ (passed|failed|skipped|error|deselected|xfailed|xpassed)")
+
+
+def podsumowanie(tekst: str) -> dict[str, int]:
+    """Liczby z ostatniego wiersza podsumowania pytest (`-q` i zwykłego)."""
+    for wiersz in reversed(tekst.splitlines()):
+        wiersz = wiersz.strip()
+        if " in " not in wiersz or not LICZBY.search(wiersz):
+            continue
+        liczby: dict[str, int] = {}
+        for ile, nazwa in re.findall(r"(\d+) ([a-z]+)", wiersz.split(" in ")[0]):
+            liczby[nazwa] = liczby.get(nazwa, 0) + int(ile)
+        return liczby
+    return {}
+
+
+def zebrane_z(tekst: str) -> int | None:
+    """Liczba z wiersza „N tests collected” (`--collect-only -q`)."""
+    trafienia = re.findall(r"(\d+) tests? collected", tekst)
+    return int(trafienia[-1]) if trafienia else None
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 3:
+        print(__doc__, file=sys.stderr)
+        return 2
+    zebrane, dozwolone, plik = int(argv[0]), int(argv[1]), Path(argv[2])
+    liczby = podsumowanie(plik.read_text(encoding="utf-8", errors="replace"))
+    if not liczby:
+        print("KONTROLA LICZBY TESTÓW: w wyniku pytest brak wiersza podsumowania", file=sys.stderr)
+        return 1
+    wykonane = sum(liczby.get(nazwa, 0) for nazwa in WYNIKI)
+    odznaczone = liczby.get("deselected", 0)
+    opis = (
+        f"zebrane {zebrane}, odznaczone jawnie {dozwolone}, wykonane {wykonane} "
+        f"(zaliczone {liczby.get('passed', 0)}, pominięte {liczby.get('skipped', 0)}, "
+        f"niezaliczone {liczby.get('failed', 0) + liczby.get('error', 0) + liczby.get('errors', 0)})"
+    )
+    if odznaczone != dozwolone or wykonane != zebrane - dozwolone:
+        print(
+            f"KONTROLA LICZBY TESTÓW: {opis}, odznaczone w wyniku {odznaczone}. "
+            f"Oczekiwano: wykonane = zebrane − {dozwolone} = {zebrane - dozwolone}, odznaczone = {dozwolone}. "
+            "Ktoś zawęził przebieg (-m, -k, --deselect w PYTEST_ADDOPTS) albo zbieranie różni się od wykonania.",
+            file=sys.stderr,
+        )
+        return 1
+    print(f"liczba testów zgodna: {opis}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

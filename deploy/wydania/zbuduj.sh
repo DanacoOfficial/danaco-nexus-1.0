@@ -276,9 +276,34 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # a każdy kasuje w nim najstarsze katalogi `pytest-N` — także ten, na którym bramka jeszcze
   # pracuje (28.09: `no such table: files` w test_limit_przestrzeni_konta przy kilku pytest naraz).
   TMP_PYTEST="$(mktemp -d)"
-  ( cd backend && timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q -o faulthandler_timeout=600 \
-      --basetemp "$TMP_PYTEST" --deselect tests/test_research.py::test_openalex_real_network ) >>"$DZIENNIK" 2>&1
+  # Przebieg nie zależy od środowiska powłoki: PYTEST_ADDOPTS z `-m "not serwer"` albo `--deselect`
+  # zawężał bramkę po cichu (29.09.2026 trzynaście testów katalogu programów serwera nie wykonało się
+  # w kilkunastu bramkach, a dziennik mówił „passed”). Jedyne odznaczenia to wykaz niżej, a kontrola
+  # liczby testów porównuje zebrane z wykonanymi.
+  ODZNACZONE_TESTY=(tests/test_research.py::test_openalex_real_network)
+  OPCJE_ODZNACZEN=()
+  for odznaczony in "${ODZNACZONE_TESTY[@]}"; do OPCJE_ODZNACZEN+=(--deselect "$odznaczony"); done
+  ( cd backend && PYTEST_ADDOPTS="" "$PYTHON" -m pytest --collect-only -q -p no:cacheprovider ) \
+    >"$TMP_PYTEST/zebrane.txt" 2>&1 || { cat "$TMP_PYTEST/zebrane.txt" >>"$DZIENNIK"; false; }
+  ZEBRANE_TESTY="$(sed -nE 's/^([0-9]+) tests? collected.*/\1/p' "$TMP_PYTEST/zebrane.txt" | tail -n 1)"
+  if [ -z "$ZEBRANE_TESTY" ]; then
+    tail -n 5 "$TMP_PYTEST/zebrane.txt" >>"$DZIENNIK"
+    powiedz "BŁĄD: pytest --collect-only nie podał liczby zebranych testów"
+    false
+  fi
+  printf 'testy zebrane: %s\n' "$ZEBRANE_TESTY" >>"$DZIENNIK"
+  WYNIK_PYTESTA=0
+  ( cd backend && PYTEST_ADDOPTS="" timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q -p no:cacheprovider \
+      -o faulthandler_timeout=600 --basetemp "$TMP_PYTEST/podstawa" "${OPCJE_ODZNACZEN[@]}" ) \
+    >"$TMP_PYTEST/wynik.txt" 2>&1 || WYNIK_PYTESTA=$?
+  cat "$TMP_PYTEST/wynik.txt" >>"$DZIENNIK"
+  if [ "$WYNIK_PYTESTA" -eq 0 ]; then
+    python3 "$KORZEN/deploy/wydania/kontrola-liczby-testow.py" "$ZEBRANE_TESTY" "${#ODZNACZONE_TESTY[@]}" \
+      "$TMP_PYTEST/wynik.txt" 2>&1 | tee -a "$DZIENNIK" >&2 || WYNIK_PYTESTA=1
+  fi
   rm -rf "$TMP_PYTEST"
+  # Kod wyjścia to kod pytest (124 = limit czasu) albo 1 przy niezgodnej liczbie testów.
+  ( exit "$WYNIK_PYTESTA" )
   powiedz "--- testy interfejsu ---"
   # `npm test`, nie `npx vitest run`: hak `pretest` przegenerowuje `frontend/public`
   # i katalog narzędzi ze źródeł. Część testów czyta te pliki (ekran ładowania jest
