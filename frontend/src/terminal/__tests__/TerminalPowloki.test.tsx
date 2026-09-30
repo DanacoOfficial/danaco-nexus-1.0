@@ -319,7 +319,7 @@ describe("terminal: wykaz poleceń i skróty", () => {
     await otworzTerminal({ polecenia: ["ls", "pwd"] });
     await waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/terminal/polecenia", expect.anything()));
     fireEvent.click(screen.getByRole("button", { name: /Polecenia/ }));
-    await waitFor(() => expect(screen.getByRole("option", { name: /^tree/ }).getAttribute("aria-disabled")).toBe("true"));
+    await waitFor(() => expect(screen.getByRole("option", { name: /^top/ }).getAttribute("aria-disabled")).toBe("true"));
     expect(screen.getByRole("option", { name: /^ls/ }).getAttribute("aria-disabled")).toBeNull();
   });
 

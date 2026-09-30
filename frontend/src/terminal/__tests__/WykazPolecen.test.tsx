@@ -87,7 +87,7 @@ describe("lista poleceń", () => {
 
   it("polecenia spoza listy z serwera są nieaktywne i nie wstawiają tekstu", () => {
     const naWybor = otworz(vi.fn(), new Set(["ls", "cd"]));
-    const niedostepna = screen.getByRole("option", { name: /^tree/ });
+    const niedostepna = screen.getByRole("option", { name: /^top/ });
     expect(niedostepna.getAttribute("aria-disabled")).toBe("true");
     expect(within(niedostepna).getByText("niedostępne w tym terminalu")).toBeTruthy();
     fireEvent.click(niedostepna);

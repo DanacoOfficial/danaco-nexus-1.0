@@ -31,7 +31,7 @@ export const POLECENIA: readonly Polecenie[] = [
   { polecenie: "ls", opis: "Wypisuje pliki i katalogi; z opcją -la także ukryte, z rozmiarami i datami.", przyklad: "ls -la", kategoria: "nawigacja" },
   { polecenie: "cd", opis: "Przechodzi do innego katalogu; cd .. wraca o poziom wyżej, a cd bez argumentu do katalogu głównego projektu.", przyklad: "cd ..", kategoria: "nawigacja" },
   { polecenie: "mkdir", opis: "Tworzy nowy katalog; z opcją -p także brakujące katalogi pośrednie.", przyklad: "mkdir -p nowy/katalog", kategoria: "nawigacja" },
-  { polecenie: "tree", opis: "Rysuje drzewo katalogów i plików; opcja -L 2 ogranicza głębokość do dwóch poziomów.", przyklad: "tree -L 2", kategoria: "nawigacja" },
+  { polecenie: "rmdir", opis: "Usuwa pusty katalog; katalog z zawartością wymaga polecenia rm z opcją -r.", przyklad: "rmdir pusty-katalog", kategoria: "nawigacja" },
   { polecenie: "du", opis: "Pokazuje, ile miejsca zajmują katalogi; opcja -sh daje jedną sumę w czytelnych jednostkach.", przyklad: "du -sh *", kategoria: "nawigacja" },
 
   { polecenie: "cp", opis: "Kopiuje plik; z opcją -r kopiuje cały katalog z zawartością.", przyklad: "cp plik.txt kopia.txt", kategoria: "pliki" },
