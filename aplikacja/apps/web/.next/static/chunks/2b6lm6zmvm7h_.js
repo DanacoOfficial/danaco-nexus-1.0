@@ -7,8 +7,8 @@
     var i,
       s = e.i(78029);
     let a = ['#6A45F5', '#B3261E', '#1B6E3E', '#8A4F00', '#33207F', '#5733D6', '#3F424D', '#4527AD'];
-    function r({ name: e, email: t, size: n = 32 }) {
-      let i, l, o;
+    function l({ name: e, email: t, size: n = 32 }) {
+      let i, r, o;
       return (0, s.jsx)('span', {
         'aria-hidden': 'true',
         className: 'nm-avatar',
@@ -23,39 +23,39 @@
           fontSize: Math.round(0.42 * n),
         },
         children:
-          ((l = (i = (e ?? '')
+          ((r = (i = (e ?? '')
             .replace(/["'()]/g, '')
             .trim()
             .split(/\s+/)
             .filter(Boolean))[0]),
           (o = i.length > 1 ? i[i.length - 1] : void 0),
-          l
-            ? `${Array.from(l)[0] ?? ''}${o ? (Array.from(o)[0] ?? '') : ''}`.toUpperCase()
+          r
+            ? `${Array.from(r)[0] ?? ''}${o ? (Array.from(o)[0] ?? '') : ''}`.toUpperCase()
             : (Array.from(t)[0] ?? '?').toUpperCase()),
       });
     }
-    var l = e.i(63555),
+    var r = e.i(63555),
       o = e.i(96545);
     function c(e, t, n) {
       let i,
         s = n.initialDeps ?? [],
         a = !0;
-      function r() {
-        let r = e();
+      function l() {
+        let l = e();
         return (
-          (r.length !== s.length || r.some((e, t) => s[t] !== e)) &&
-            ((s = r),
-            (i = t(...r)),
+          (l.length !== s.length || l.some((e, t) => s[t] !== e)) &&
+            ((s = l),
+            (i = t(...l)),
             (null == n ? void 0 : n.onChange) && !(a && n.skipInitialOnChange) && n.onChange(i),
             (a = !1)),
           i
         );
       }
       return (
-        (r.updateDeps = (e) => {
+        (l.updateDeps = (e) => {
           s = e;
         }),
-        r
+        l
       );
     }
     function u(e, t) {
@@ -112,41 +112,41 @@
       },
       y = { passive: !0 },
       b = 'u' < typeof window || 'onscrollend' in window,
-      w = (e, t) =>
+      x = (e, t) =>
         ((e, t, n) => {
           var i, s;
           let a,
-            r = e.scrollElement;
-          if (!r) return;
-          let l = e.targetWindow;
+            l = e.scrollElement;
           if (!l) return;
+          let r = e.targetWindow;
+          if (!r) return;
           let o = e.options.useScrollendEvent && b,
             c = 0,
             u = o
               ? null
-              : ((i = () => t(n(r), !1)),
+              : ((i = () => t(n(l), !1)),
                 (s = e.options.isScrollingResetDelay),
                 Object.assign(
                   function (...e) {
-                    (l.clearTimeout(a), (a = l.setTimeout(() => i.apply(this, e), s)));
+                    (r.clearTimeout(a), (a = r.setTimeout(() => i.apply(this, e), s)));
                   },
                   {
                     cancel: () => {
-                      l.clearTimeout(a);
+                      r.clearTimeout(a);
                     },
                   },
                 )),
             d = (e) => () => {
-              ((c = n(r)), null == u || u(), t(c, e));
+              ((c = n(l)), null == u || u(), t(c, e));
             },
             h = d(!0),
             m = d(!1);
           return (
-            r.addEventListener('scroll', h, y),
-            o && r.addEventListener('scrollend', m, y),
+            l.addEventListener('scroll', h, y),
+            o && l.addEventListener('scrollend', m, y),
             () => {
-              (r.removeEventListener('scroll', h),
-                o && r.removeEventListener('scrollend', m),
+              (l.removeEventListener('scroll', h),
+                o && l.removeEventListener('scrollend', m),
                 null == u || u.cancel());
             }
           );
@@ -154,7 +154,7 @@
           let { horizontal: n, isRtl: i } = e.options;
           return n ? t.scrollLeft * ((i && -1) || 1) : t.scrollTop;
         }),
-      x = (e, t, n) => {
+      w = (e, t, n) => {
         if (n.options.useCachedMeasurements) {
           let t = n.indexFromElement(e),
             i = n.options.getItemKey(t);
@@ -270,7 +270,7 @@
               getItemKey: f,
               rangeExtractor: p,
               onChange: () => {},
-              measureElement: x,
+              measureElement: w,
               initialRect: { width: 0, height: 0 },
               scrollMargin: 0,
               gap: 0,
@@ -295,7 +295,7 @@
             let i = this.options,
               s = null,
               a = null,
-              r = !1;
+              l = !1;
             if (
               void 0 !== i &&
               i.enabled &&
@@ -304,7 +304,7 @@
               null !== this.scrollElement
             ) {
               let e = i.count,
-                l = n.count,
+                r = n.count,
                 o = this.getMeasurements(),
                 c = (null == (t = this._singleLaneMeasurements) ? void 0 : t.items) ?? o,
                 u = (e) => {
@@ -313,55 +313,55 @@
                 },
                 d = e > 0 ? u(0) : null,
                 h = e > 0 ? u(e - 1) : null;
-              if (l !== e || (e > 0 && l > 0 && (n.getItemKey(0) !== d || n.getItemKey(l - 1) !== h))) {
-                r = !0;
+              if (r !== e || (e > 0 && r > 0 && (n.getItemKey(0) !== d || n.getItemKey(r - 1) !== h))) {
+                l = !0;
                 let t = e > 0 ? (this.getVirtualItemForOffset(this.getScrollOffset()) ?? o[0]) : null;
                 t && (s = [t.key, this.getScrollOffset() - t.start]);
                 let c = !0 === n.followOnAppend ? 'auto' : n.followOnAppend || null;
                 c &&
-                  l > 0 &&
+                  r > 0 &&
                   this.isAtEnd(i.scrollEndThreshold) &&
-                  (0 === e || n.getItemKey(l - 1) !== h) &&
-                  (l > e ||
+                  (0 === e || n.getItemKey(r - 1) !== h) &&
+                  (r > e ||
                     (function (e, t, n, i) {
                       if (0 === t) return !1;
                       let s = i(0),
                         a = new Set(),
-                        r = 0;
-                      for (; r < e;) {
-                        let e = n(r);
+                        l = 0;
+                      for (; l < e;) {
+                        let e = n(l);
                         if (e === s) break;
-                        (a.add(e), r++);
+                        (a.add(e), l++);
                       }
-                      let l = e - r;
-                      if (0 === l || l >= t) return !1;
-                      for (let e = 0; e < l; e++) if (i(e) !== n(r + e)) return !1;
-                      for (let e = l; e < t; e++) if (a.has(i(e))) return !1;
+                      let r = e - l;
+                      if (0 === r || r >= t) return !1;
+                      for (let e = 0; e < r; e++) if (i(e) !== n(l + e)) return !1;
+                      for (let e = r; e < t; e++) if (a.has(i(e))) return !1;
                       return !0;
-                    })(e, l, u, n.getItemKey)) &&
+                    })(e, r, u, n.getItemKey)) &&
                   (a = c);
               }
             }
-            ((this.options = n), r && ((this.pendingMin = 0), this.itemSizeCacheVersion++));
-            let l = !1,
+            ((this.options = n), l && ((this.pendingMin = 0), this.itemSizeCacheVersion++));
+            let r = !1,
               o = 0;
             if (s && null !== this.scrollOffset) {
               let [e, t] = s,
                 n = this.getMeasurements(),
-                { count: i, getItemKey: r } = this.options,
+                { count: i, getItemKey: l } = this.options,
                 c = 0;
-              for (; c < i && r(c) !== e;) c++;
+              for (; c < i && l(c) !== e;) c++;
               if (c < i) {
                 let e = n[c];
                 if (e) {
                   let n = Math.max(0, e.start + t);
                   a ||
                     n === this.scrollOffset ||
-                    ((o = n - this.scrollOffset), (this.scrollOffset = n), (l = !0));
+                    ((o = n - this.scrollOffset), (this.scrollOffset = n), (r = !0));
                 }
               }
             }
-            (l || a) && (this.pendingScrollAnchor = [l ? s[0] : null, l ? s[1] : 0, a, o]);
+            (r || a) && (this.pendingScrollAnchor = [r ? s[0] : null, r ? s[1] : 0, a, o]);
           }),
           (this.notify = (e) => {
             var t, n;
@@ -555,7 +555,7 @@
               this.options.laneAssignmentMode,
               this.options.gap,
             ],
-            (e, t, n, i, s, a, r, l) => (
+            (e, t, n, i, s, a, l, r) => (
               void 0 !== this.prevLanes && this.prevLanes !== a && (this.lanesChangedFlag = !0),
               (this.prevLanes = a),
               (this.pendingMin = null),
@@ -566,8 +566,8 @@
                 getItemKey: i,
                 enabled: s,
                 lanes: a,
-                laneAssignmentMode: r,
-                gap: l,
+                laneAssignmentMode: l,
+                gap: r,
               }
             ),
             { key: !1 },
@@ -583,8 +583,8 @@
                 getItemKey: i,
                 enabled: s,
                 lanes: a,
-                laneAssignmentMode: r,
-                gap: l,
+                laneAssignmentMode: l,
+                gap: r,
               },
               o,
             ) => {
@@ -622,24 +622,24 @@
               ) {
                 let s,
                   a,
-                  r = 2 * e,
+                  l = 2 * e,
                   o = null == (c = this._singleLaneMeasurements) ? void 0 : c.flat;
-                if (!o || o.length < r) {
-                  let e = new Float64Array(r);
+                if (!o || o.length < l) {
+                  let e = new Float64Array(l);
                   (o && h > 0 && e.set(o.subarray(0, 2 * h)), (o = e));
                 }
                 let m = 0 === h ? Array(e) : this._singleLaneMeasurements.items.slice();
                 if (0 === h) s = t + n;
                 else {
                   let e = h - 1;
-                  s = o[2 * e] + o[2 * e + 1] + l;
+                  s = o[2 * e] + o[2 * e + 1] + r;
                 }
                 for (let t = h; t < e; t++) {
                   let e = i(t);
                   m[t] = e;
                   let n = d.get(e),
                     a = 'number' == typeof n ? n : this.options.estimateSize(t);
-                  ((o[2 * t] = s), (o[2 * t + 1] = a), (s += a + l));
+                  ((o[2 * t] = s), (o[2 * t + 1] = a), (s += a + r));
                 }
                 this._singleLaneMeasurements = { flat: o, items: m };
                 let f =
@@ -687,11 +687,11 @@
                   o,
                   c = i(s),
                   u = this.laneAssignments.get(s),
-                  h = 'estimate' === r || d.has(c);
+                  h = 'estimate' === l || d.has(c);
                 if (void 0 !== u && this.options.lanes > 1) {
                   let i = f[(e = u)],
                     s = void 0 !== i ? m[i] : void 0;
-                  o = s ? s.end + l : t + n;
+                  o = s ? s.end + r : t + n;
                 } else if (g === a) {
                   let t = 0,
                     n = p[0],
@@ -700,15 +700,15 @@
                     let s = p[e];
                     (s < n || (s === n && f[e] < i)) && ((t = e), (n = s), (i = f[e]));
                   }
-                  ((e = t), (o = n + l), h && this.laneAssignments.set(s, e));
+                  ((e = t), (o = n + r), h && this.laneAssignments.set(s, e));
                 } else ((e = s % this.options.lanes), (o = t + n), h && this.laneAssignments.set(s, e));
                 let y = d.get(c),
                   b = 'number' == typeof y ? y : this.options.estimateSize(s),
-                  w = o + b;
-                ((m[s] = { index: s, start: o, size: b, end: w, key: c, lane: e }),
+                  x = o + b;
+                ((m[s] = { index: s, start: o, size: b, end: x, key: c, lane: e }),
                   void 0 === f[e] && g++,
                   (f[e] = s),
-                  (p[e] = w));
+                  (p[e] = x));
               }
               return ((this.measurementsCache = m), m);
             },
@@ -737,27 +737,27 @@
                           return i > 0 ? i - 1 : 0;
                         })(s, a, n),
                         i = e,
-                        r = n + t;
-                      for (; i < a && s[2 * i] + s[2 * i + 1] < r;) i++;
+                        l = n + t;
+                      for (; i < a && s[2 * i] + s[2 * i + 1] < l;) i++;
                       return { startIndex: e, endIndex: i };
                     }
-                    let r = E(0, a, (t) => e[t].start, n),
-                      l = r;
-                    if (1 === i) for (; l < a && e[l].end < n + t;) l++;
+                    let l = j(0, a, (t) => e[t].start, n),
+                      r = l;
+                    if (1 === i) for (; r < a && e[r].end < n + t;) r++;
                     else if (i > 1) {
                       let s = Array(i).fill(0);
-                      for (; l < a && s.some((e) => e < n + t);) {
-                        let t = e[l];
-                        ((s[t.lane] = t.end), l++);
+                      for (; r < a && s.some((e) => e < n + t);) {
+                        let t = e[r];
+                        ((s[t.lane] = t.end), r++);
                       }
                       let o = Array(i).fill(n + t);
-                      for (; r >= 0 && o.some((e) => e >= n);) {
-                        let t = e[r];
-                        ((o[t.lane] = t.start), r--);
+                      for (; l >= 0 && o.some((e) => e >= n);) {
+                        let t = e[l];
+                        ((o[t.lane] = t.start), l--);
                       }
-                      ((r = Math.max(0, r - (r % i))), (l = Math.min(a, l + (i - 1 - (l % i)))));
+                      ((l = Math.max(0, l - (l % i))), (r = Math.min(a, r + (i - 1 - (r % i)))));
                     }
-                    return { startIndex: r, endIndex: l };
+                    return { startIndex: l, endIndex: r };
                   })(
                     e,
                     t,
@@ -828,17 +828,17 @@
           }),
           (this.resizeItem = (e, t) => {
             var n, i, s;
-            let a, r, l;
+            let a, l, r;
             if (!this.isIndexInRange(e)) return;
             let o = null == (n = this._singleLaneMeasurements) ? void 0 : n.flat;
             if (1 === this.options.lanes && null != o)
-              ((l = this.options.getItemKey(e)), (r = o[2 * e]), (a = o[2 * e + 1]));
+              ((r = this.options.getItemKey(e)), (l = o[2 * e]), (a = o[2 * e + 1]));
             else {
               let t = this.measurementsCache[e];
               if (!t) return;
-              ((l = t.key), (r = t.start), (a = t.size));
+              ((r = t.key), (l = t.start), (a = t.size));
             }
-            let c = this.itemSizeCache.get(l) ?? a,
+            let c = this.itemSizeCache.get(r) ?? a,
               u = t - c;
             if (0 !== u) {
               let n =
@@ -847,17 +847,17 @@
                   this.getVirtualDistanceFromEnd() <= this.options.scrollEndThreshold,
                 o = n ? this.getTotalSize() : 0,
                 d = this.getScrollOffset() + this.scrollAdjustments,
-                h = this.itemSizeCache.has(l) ? r + c <= d && 'backward' !== this.scrollDirection : r < d,
+                h = this.itemSizeCache.has(r) ? l + c <= d && 'backward' !== this.scrollDirection : l < d,
                 m =
                   (null == (s = this.scrollState) ? void 0 : s.behavior) !== 'smooth' &&
                   (void 0 !== this.shouldAdjustScrollPositionOnItemSizeChange
                     ? this.shouldAdjustScrollPositionOnItemSizeChange(
                         this.measurementsCache[e] ?? {
                           index: e,
-                          key: l,
-                          start: r,
+                          key: r,
+                          start: l,
                           size: a,
-                          end: r + a,
+                          end: l + a,
                           lane: 0,
                         },
                         u,
@@ -865,7 +865,7 @@
                       )
                     : h);
               ((null === this.pendingMin || e < this.pendingMin) && (this.pendingMin = e),
-                this.itemSizeCache.set(l, t),
+                this.itemSizeCache.set(r, t),
                 this.itemSizeCacheVersion++);
               let f = !1;
               (n
@@ -893,7 +893,7 @@
             if (0 === n.length) return;
             let i = null == (t = this._singleLaneMeasurements) ? void 0 : t.flat,
               s = 1 === this.options.lanes && null != i,
-              a = E(0, n.length - 1, s ? (e) => i[2 * e] : (e) => u(n[e]).start, e);
+              a = j(0, n.length - 1, s ? (e) => i[2 * e] : (e) => u(n[e]).start, e);
             return u(n[a]);
           }),
           (this.getMaxScrollOffset = () => {
@@ -960,12 +960,12 @@
             let i = this.getOffsetForIndex(e, t);
             if (!i) return;
             let [s, a] = i,
-              r = this.now();
+              l = this.now();
             ((this.scrollState = {
               index: e,
               align: a,
               behavior: n,
-              startedAt: r,
+              startedAt: l,
               lastTargetOffset: s,
               stableFrames: 0,
             }),
@@ -1102,7 +1102,7 @@
         this.scheduleScrollReconcile();
       }
     }
-    let E = (e, t, n, i) => {
+    let j = (e, t, n, i) => {
         for (; e <= t;) {
           let s = ((e + t) / 2) | 0,
             a = n(s);
@@ -1114,18 +1114,18 @@
         }
         return e > 0 ? e - 1 : 0;
       },
-      T = 'u' > typeof document ? l.useLayoutEffect : l.useEffect;
-    function I(e, t, n) {
+      E = 'u' > typeof document ? r.useLayoutEffect : r.useEffect;
+    function T(e, t, n) {
       let i = e.indexOf(n),
         s = null === t ? i : e.indexOf(t);
       if (s < 0 || i < 0) return new Set([n]);
-      let [a, r] = s <= i ? [s, i] : [i, s];
-      return new Set(e.slice(a, r + 1));
+      let [a, l] = s <= i ? [s, i] : [i, s];
+      return new Set(e.slice(a, l + 1));
     }
-    function j(e) {
+    function I(e) {
       let { messages: t, selected: n, active: i, labels: a, onOpen: c, onSelectionChange: u } = e,
-        d = (0, l.useRef)(null),
-        h = (0, l.useRef)(null),
+        d = (0, r.useRef)(null),
+        h = (0, r.useRef)(null),
         m = e.rowHeight ?? 72,
         f = (function ({
           useFlushSync: e = !0,
@@ -1133,8 +1133,8 @@
           directDomUpdatesMode: n = 'transform',
           ...i
         }) {
-          let s = l.useReducer((e) => e + 1, 0)[1],
-            a = l.useRef({
+          let s = r.useReducer((e) => e + 1, 0)[1],
+            a = r.useRef({
               enabled: t,
               mode: n,
               container: null,
@@ -1143,7 +1143,7 @@
               prevRange: null,
             });
           ((a.current.enabled = t), (a.current.mode = n));
-          let r = l.useRef(!1),
+          let l = r.useRef(!1),
             c = (e) => {
               let t = a.current;
               if (!t.enabled || !t.container) return;
@@ -1161,22 +1161,22 @@
               let n = !!e.options.horizontal,
                 i = 'transform' === t.mode,
                 s = n ? 'left' : 'top',
-                r = e.options.scrollMargin;
+                l = e.options.scrollMargin;
               for (let a of e.getVirtualItems()) {
-                let l = a.start - r,
+                let r = a.start - l,
                   o = e.elementsCache.get(a.key);
                 o &&
-                  t.lastPositions.get(o) !== l &&
-                  (t.lastPositions.set(o, l),
+                  t.lastPositions.get(o) !== r &&
+                  (t.lastPositions.set(o, r),
                   i
-                    ? (o.style.transform = n ? `translate3d(${l}px, 0, 0)` : `translate3d(0, ${l}px, 0)`)
-                    : (o.style[s] = `${l}px`));
+                    ? (o.style.transform = n ? `translate3d(${r}px, 0, 0)` : `translate3d(0, ${r}px, 0)`)
+                    : (o.style[s] = `${r}px`));
               }
             },
             d = {
               ...i,
               onChange: (t, n) => {
-                var l;
+                var r;
                 let c = a.current,
                   d = !0;
                 if (c.enabled) {
@@ -1192,20 +1192,20 @@
                       ? { startIndex: e.startIndex, endIndex: e.endIndex, isScrolling: t.isScrolling }
                       : null);
                 }
-                (d && (e && n && !r.current ? (0, o.flushSync)(s) : s()),
-                  null == (l = i.onChange) || l.call(i, t, n));
+                (d && (e && n && !l.current ? (0, o.flushSync)(s) : s()),
+                  null == (r = i.onChange) || r.call(i, t, n));
               },
             },
-            [h] = l.useState(() => {
+            [h] = r.useState(() => {
               let e = new S(d),
                 t = e.measureElement;
               return (
                 (e.measureElement = (e) => {
-                  r.current = !0;
+                  l.current = !0;
                   try {
                     t(e);
                   } finally {
-                    r.current = !1;
+                    l.current = !1;
                   }
                 }),
                 Object.assign(e, {
@@ -1223,16 +1223,16 @@
             });
           return (
             h.setOptions(d),
-            T(() => h._didMount(), []),
-            T(() => (c(h), h._willUpdate())),
-            T(() => {
+            E(() => h._didMount(), []),
+            E(() => (c(h), h._willUpdate())),
+            E(() => {
               u(h);
             }),
             h
           );
         })({
           observeElementRect: g,
-          observeElementOffset: w,
+          observeElementOffset: x,
           scrollToFn: v,
           ...{
             count: t.length,
@@ -1246,9 +1246,9 @@
         y = f.getVirtualItems(),
         b = y[y.length - 1];
       b && e.onEndReached && b.index >= t.length - 10 && e.onEndReached();
-      let x = (0, l.useCallback)(
+      let w = (0, r.useCallback)(
         (e, t) => {
-          if (t.shiftKey) return void u(I(p, h.current, e));
+          if (t.shiftKey) return void u(T(p, h.current, e));
           if (((h.current = e), t.ctrlKey || t.metaKey)) {
             let t = new Set(n);
             (t.has(e) ? t.delete(e) : t.add(e), u(t));
@@ -1276,7 +1276,7 @@
                     (e.preventDefault(),
                     (h.current = n),
                     f.scrollToIndex(p.indexOf(n)),
-                    e.shiftKey ? u(I(p, i, n)) : u(new Set([n])),
+                    e.shiftKey ? u(T(p, i, n)) : u(new Set([n])),
                     c(n));
                 };
               switch (e.key) {
@@ -1304,8 +1304,8 @@
             },
             children: (0, s.jsx)('div', {
               style: { height: f.getTotalSize(), position: 'relative' },
-              children: y.map((l) => {
-                let o = t[l.index];
+              children: y.map((r) => {
+                let o = t[r.index];
                 if (!o) return null;
                 let c = !o.keywords.$seen,
                   u = !!o.keywords.$flagged,
@@ -1325,18 +1325,18 @@
                       e.onDragStart?.(i, t);
                     },
                     onClick: (e) => {
-                      x(o.id, e);
+                      w(o.id, e);
                     },
                     style: {
                       position: 'absolute',
                       top: 0,
                       left: 0,
                       width: '100%',
-                      height: l.size,
-                      transform: `translateY(${l.start}px)`,
+                      height: r.size,
+                      transform: `translateY(${r.start}px)`,
                     },
                     children: [
-                      (0, s.jsx)(r, { name: d?.name ?? null, email: d?.email ?? '?', size: 36 }),
+                      (0, s.jsx)(l, { name: d?.name ?? null, email: d?.email ?? '?', size: 36 }),
                       (0, s.jsxs)('div', {
                         className: 'nm-row-body',
                         children: [
@@ -1369,15 +1369,15 @@
                                       hour: '2-digit',
                                       minute: '2-digit',
                                     }).format(i);
-                                  let r = t.getTime() - i.getTime();
-                                  if (r > 0 && r < 5184e5)
+                                  let l = t.getTime() - i.getTime();
+                                  if (l > 0 && l < 5184e5)
                                     return new Intl.DateTimeFormat(n, { ...s, weekday: 'short' }).format(i);
-                                  let l =
+                                  let r =
                                     new Intl.DateTimeFormat('en-CA', { ...s, year: 'numeric' }).format(i) ===
                                     new Intl.DateTimeFormat('en-CA', { ...s, year: 'numeric' }).format(t);
                                   return new Intl.DateTimeFormat(
                                     n,
-                                    l
+                                    r
                                       ? { ...s, day: 'numeric', month: 'short' }
                                       : { ...s, dateStyle: 'short' },
                                   ).format(i);
@@ -1452,7 +1452,7 @@
         return 'cannotCalculateChanges' === this.type;
       }
     }
-    class C extends Error {
+    class N extends Error {
       cause;
       constructor(e) {
         (super(`JMAP server unreachable: ${e instanceof Error ? e.message : String(e)}`),
@@ -1460,9 +1460,10 @@
           (this.name = 'JmapNetworkError'));
       }
     }
-    let k = 'urn:ietf:params:jmap:mail',
-      N = 'urn:ietf:params:jmap:vacationresponse';
-    class M {
+    let C = 'urn:ietf:params:jmap:mail',
+      k = 'urn:ietf:params:jmap:vacationresponse',
+      M = 'urn:ietf:params:jmap:sieve';
+    class z {
       name;
       callId;
       response;
@@ -1488,17 +1489,17 @@
         return n;
       }
     }
-    class _ {
+    class D {
       client;
       calls = [];
       using = new Set(['urn:ietf:params:jmap:core']);
       constructor(e) {
         this.client = e;
       }
-      call(e, t, n = [k]) {
+      call(e, t, n = [C]) {
         for (let e of n) this.using.add(e);
         let i = `c${this.calls.length}`,
-          s = new M(e, i);
+          s = new z(e, i);
         return (this.calls.push({ invocation: [e, t, i], call: s }), s);
       }
       async send() {
@@ -1512,10 +1513,10 @@
         return e.createdIds ?? {};
       }
     }
-    function z(e, t) {
+    function _(e, t) {
       return e.replace(/\{([a-zA-Z]+)\}/g, (e, n) => (n in t ? encodeURIComponent(t[n] ?? '') : e));
     }
-    class D {
+    class R {
       options;
       fetchImpl;
       timeoutMs;
@@ -1536,7 +1537,7 @@
             signal: t.signal ?? AbortSignal.timeout(this.timeoutMs),
           });
         } catch (e) {
-          throw new C(e);
+          throw new N(e);
         }
         return 401 === i.status && s && !n ? this.authorizedFetch(e, t, !0) : i;
       }
@@ -1562,7 +1563,7 @@
       async connect(e = !1) {
         if (this.session && !e) return this.session;
         let t = await this.authorizedFetch(this.options.sessionUrl, { method: 'GET' });
-        if (!t.ok) throw await D.failure(t);
+        if (!t.ok) throw await R.failure(t);
         let n = await t.json();
         return (
           (this.session = {
@@ -1575,7 +1576,7 @@
           this.session
         );
       }
-      async accountId(e = k) {
+      async accountId(e = C) {
         let t = (await this.connect()).primaryAccounts[e];
         if (!t) throw new A(403, 'accountNotFound', `no account supports ${e}`);
         return t;
@@ -1587,12 +1588,12 @@
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify(e),
           });
-        if (!n.ok) throw await D.failure(n);
+        if (!n.ok) throw await R.failure(n);
         let i = await n.json();
         return (i.sessionState !== t.state && (this.session = null), i);
       }
       batch() {
-        return new _(this);
+        return new D(this);
       }
       async call(e, t, n) {
         let i = this.batch(),
@@ -1601,24 +1602,24 @@
       }
       async upload(e, t, n) {
         let i = await this.connect(),
-          s = await this.authorizedFetch(z(i.uploadUrl, { accountId: e }), {
+          s = await this.authorizedFetch(_(i.uploadUrl, { accountId: e }), {
             method: 'POST',
             headers: { 'content-type': n },
             body: t,
           });
-        if (!s.ok) throw await D.failure(s);
+        if (!s.ok) throw await R.failure(s);
         return await s.json();
       }
       async downloadUrl(e, t, n, i) {
-        return z((await this.connect()).downloadUrl, { accountId: e, blobId: t, name: n, type: i });
+        return _((await this.connect()).downloadUrl, { accountId: e, blobId: t, name: n, type: i });
       }
       async download(e, t, n, i) {
         let s = await this.authorizedFetch(await this.downloadUrl(e, t, n, i));
-        if (!s.ok) throw await D.failure(s);
+        if (!s.ok) throw await R.failure(s);
         return s;
       }
     }
-    let R = [
+    let L = [
         'id',
         'threadId',
         'mailboxIds',
@@ -1631,8 +1632,8 @@
         'preview',
         'hasAttachment',
       ],
-      L = [
-        ...R,
+      $ = [
+        ...L,
         'blobId',
         'messageId',
         'inReplyTo',
@@ -1647,15 +1648,15 @@
         'htmlBody',
         'attachments',
       ],
-      F = [k, 'urn:ietf:params:jmap:submission'];
-    class $ {
+      F = [C, 'urn:ietf:params:jmap:submission'];
+    class U {
       client;
       accountId;
       constructor(e, t) {
         ((this.client = e), (this.accountId = t));
       }
       static async open(e) {
-        return new $(e, await e.accountId(k));
+        return new U(e, await e.accountId(C));
       }
       async mailboxes() {
         return this.client.call('Mailbox/get', { accountId: this.accountId, ids: null });
@@ -1677,10 +1678,10 @@
             collapseThreads: e.collapseThreads ?? !1,
             calculateTotal: !0,
           }),
-          i = t.call('Email/get', { accountId: this.accountId, '#ids': n.ref('/ids'), properties: R });
+          i = t.call('Email/get', { accountId: this.accountId, '#ids': n.ref('/ids'), properties: L });
         return (await t.send(), { query: n.result(), emails: i.result() });
       }
-      async emails(e, t = L) {
+      async emails(e, t = $) {
         return this.client.call('Email/get', {
           accountId: this.accountId,
           ids: e,
@@ -1736,7 +1737,7 @@
       async saveDraft(e, t, n) {
         let i = await this.client.call('Email/set', {
             accountId: this.accountId,
-            create: { draft: $.draftObject(e, t) },
+            create: { draft: U.draftObject(e, t) },
             ...(n ? { destroy: [n] } : {}),
           }),
           s = i.created?.draft;
@@ -1780,22 +1781,56 @@
       async vacation() {
         return (
           await this.client.call('VacationResponse/get', { accountId: this.accountId, ids: ['singleton'] }, [
+            C,
             k,
-            N,
           ])
         ).list[0];
+      }
+      async sieveScript(e) {
+        let t = (
+          await this.client.call('SieveScript/get', { accountId: this.accountId, ids: null }, [M])
+        ).list.find((t) => t.name === e);
+        if (!t) return null;
+        let n = await this.client.download(this.accountId, t.blobId, `${e}.siv`, 'application/sieve');
+        return { id: t.id, content: await n.text() };
+      }
+      async saveSieveScript(e, t) {
+        let { blobId: n } = await this.client.upload(
+            this.accountId,
+            new TextEncoder().encode(t),
+            'application/sieve',
+          ),
+          i = (
+            await this.client.call(
+              'SieveScript/get',
+              { accountId: this.accountId, ids: null, properties: ['name'] },
+              [M],
+            )
+          ).list.find((t) => t.name === e),
+          s = await this.client.call(
+            'SieveScript/set',
+            {
+              accountId: this.accountId,
+              ...(i
+                ? { update: { [i.id]: { blobId: n } }, onSuccessActivateScript: i.id }
+                : { create: { rules: { name: e, blobId: n } }, onSuccessActivateScript: '#rules' }),
+            },
+            [M],
+          ),
+          a = i ? s.notUpdated?.[i.id] : s.notCreated?.rules;
+        if (a) throw Error(`Sieve script not saved: ${a.type}${a.description ? ` (${a.description})` : ''}`);
       }
       async setVacation(e) {
         let t = await this.client.call(
             'VacationResponse/set',
             { accountId: this.accountId, update: { singleton: e } },
-            [k, N],
+            [C, k],
           ),
           n = t.notUpdated?.singleton;
         if (n) throw Error(`Vacation response not saved: ${n.type}`);
       }
     }
-    class U {
+    class P {
       buffer = '';
       event = '';
       data = [];
@@ -1833,26 +1868,26 @@
         );
       }
     }
-    async function P(e, t) {
+    async function W(e, t) {
       let n = await e.connect(),
         i = new AbortController(),
-        s = z(n.eventSourceUrl, {
+        s = _(n.eventSourceUrl, {
           types: '*' === t.types ? '*' : t.types.join(','),
           closeafter: 'no',
           ping: String(t.pingSeconds ?? 60),
         }),
         a = await e.authorizedFetch(s, { headers: { accept: 'text/event-stream' }, signal: i.signal });
       if (!a.ok || !a.body) throw Error(`Event source refused: HTTP ${a.status}`);
-      let r = a.body.pipeThrough(new TextDecoderStream()).getReader(),
-        l = new U();
+      let l = a.body.pipeThrough(new TextDecoderStream()).getReader(),
+        r = new P();
       return (
         (async () => {
           let e = null;
           try {
             for (;;) {
-              let { done: e, value: n } = await r.read();
+              let { done: e, value: n } = await l.read();
               if (e) break;
-              for (let e of l.feed(n)) {
+              for (let e of r.feed(n)) {
                 if ('state' !== e.event) continue;
                 let n = JSON.parse(e.data);
                 'StateChange' === n['@type'] && t.onStateChange(n);
@@ -1868,10 +1903,10 @@
         }
       );
     }
-    let W = 'objects',
-      B = 'states',
-      H = 'queue';
-    function q(e) {
+    let B = 'objects',
+      H = 'states',
+      q = 'queue';
+    function K(e) {
       return new Promise((t, n) => {
         ((e.onsuccess = () => {
           t(e.result);
@@ -1881,7 +1916,7 @@
           }));
       });
     }
-    function K(e) {
+    function V(e) {
       return new Promise((t, n) => {
         ((e.oncomplete = () => {
           t();
@@ -1891,7 +1926,7 @@
           }));
       });
     }
-    class V {
+    class Y {
       db;
       constructor(e) {
         this.db = e;
@@ -1900,73 +1935,73 @@
         return `nexus-mail:${e}`;
       }
       static async open(e, t) {
-        let n = e.open(V.databaseName(t), 1);
+        let n = e.open(Y.databaseName(t), 1);
         return (
           (n.onupgradeneeded = () => {
             let e = n.result;
-            (e.createObjectStore(W, { keyPath: ['type', 'object.id'] }).createIndex('type', 'type'),
-              e.createObjectStore(B, { keyPath: 'type' }),
-              e.createObjectStore(H, { keyPath: 'id' }));
+            (e.createObjectStore(B, { keyPath: ['type', 'object.id'] }).createIndex('type', 'type'),
+              e.createObjectStore(H, { keyPath: 'type' }),
+              e.createObjectStore(q, { keyPath: 'id' }));
           }),
-          new V(await q(n))
+          new Y(await K(n))
         );
       }
       close() {
         this.db.close();
       }
       async state(e) {
-        let t = await q(this.db.transaction(B).objectStore(B).get(e));
+        let t = await K(this.db.transaction(H).objectStore(H).get(e));
         return t?.state ?? null;
       }
       async setState(e, t) {
-        let n = this.db.transaction(B, 'readwrite');
-        (n.objectStore(B).put({ type: e, state: t }), await K(n));
+        let n = this.db.transaction(H, 'readwrite');
+        (n.objectStore(H).put({ type: e, state: t }), await V(n));
       }
       async get(e, t) {
-        let n = await q(this.db.transaction(W).objectStore(W).get([e, t]));
+        let n = await K(this.db.transaction(B).objectStore(B).get([e, t]));
         return n?.object;
       }
       async all(e) {
-        return (await q(this.db.transaction(W).objectStore(W).index('type').getAll(e))).map((e) => e.object);
+        return (await K(this.db.transaction(B).objectStore(B).index('type').getAll(e))).map((e) => e.object);
       }
       async put(e, t) {
-        let n = this.db.transaction(W, 'readwrite'),
-          i = n.objectStore(W);
+        let n = this.db.transaction(B, 'readwrite'),
+          i = n.objectStore(B);
         for (let n of t) i.put({ type: e, object: n });
-        await K(n);
+        await V(n);
       }
       async remove(e, t) {
-        let n = this.db.transaction(W, 'readwrite'),
-          i = n.objectStore(W);
+        let n = this.db.transaction(B, 'readwrite'),
+          i = n.objectStore(B);
         for (let n of t) i.delete([e, n]);
-        await K(n);
+        await V(n);
       }
       async clear(e) {
-        let t = this.db.transaction([W, B], 'readwrite');
-        for (let n of await q(t.objectStore(W).index('type').getAllKeys(e))) t.objectStore(W).delete(n);
-        (t.objectStore(B).put({ type: e, state: null }), await K(t));
+        let t = this.db.transaction([B, H], 'readwrite');
+        for (let n of await K(t.objectStore(B).index('type').getAllKeys(e))) t.objectStore(B).delete(n);
+        (t.objectStore(H).put({ type: e, state: null }), await V(t));
       }
       async enqueue(e) {
-        let t = this.db.transaction(H, 'readwrite');
-        (t.objectStore(H).put(e), await K(t));
+        let t = this.db.transaction(q, 'readwrite');
+        (t.objectStore(q).put(e), await V(t));
       }
       async pending() {
-        return (await q(this.db.transaction(H).objectStore(H).getAll())).sort(
+        return (await K(this.db.transaction(q).objectStore(q).getAll())).sort(
           (e, t) => e.createdAt - t.createdAt || e.id.localeCompare(t.id),
         );
       }
       async complete(e) {
-        let t = this.db.transaction(H, 'readwrite');
-        (t.objectStore(H).delete(e), await K(t));
+        let t = this.db.transaction(q, 'readwrite');
+        (t.objectStore(q).delete(e), await V(t));
       }
       async retry(e) {
-        let t = this.db.transaction(H, 'readwrite'),
-          n = t.objectStore(H),
-          i = await q(n.get(e));
-        (i && n.put({ ...i, attempts: i.attempts + 1 }), await K(t));
+        let t = this.db.transaction(q, 'readwrite'),
+          n = t.objectStore(q),
+          i = await K(n.get(e));
+        (i && n.put({ ...i, attempts: i.attempts + 1 }), await V(t));
       }
     }
-    function Y(e, t) {
+    function J(e, t) {
       let n = structuredClone(e);
       for (let [e, i] of Object.entries(t)) {
         let t = e.split('/').map((e) => e.replace(/~1/g, '/').replace(/~0/g, '~')),
@@ -1986,7 +2021,7 @@
         Object.keys(t).some((e) => i === e || i.startsWith(`${e}/`)) || (n[i] = s);
       return { ...n, ...t };
     }
-    class J {
+    class Z {
       api;
       store;
       now;
@@ -2011,7 +2046,7 @@
         let n = [];
         for (let e of t) {
           let t = await this.localPatch(e.id);
-          t.destroyed || n.push(Object.keys(t.patch).length > 0 ? Y(e, t.patch) : e);
+          t.destroyed || n.push(Object.keys(t.patch).length > 0 ? J(e, t.patch) : e);
         }
         await this.store.put(e, n);
       }
@@ -2051,7 +2086,7 @@
       async syncEmails() {
         let e = await this.store.state('Email');
         if (null === e) {
-          let e = await this.api.emails([], R);
+          let e = await this.api.emails([], L);
           await this.store.setState('Email', e.state);
           return;
         }
@@ -2061,7 +2096,7 @@
             await this.store.remove('Email', t.destroyed);
             let n = [...t.created, ...t.updated];
             if (n.length > 0) {
-              let e = await this.api.emails(n, R);
+              let e = await this.api.emails(n, L);
               await this.putWithLocalChanges('Email', e.list);
             }
             if (((e = t.newState), await this.store.setState('Email', e), !t.hasMoreChanges)) return;
@@ -2069,7 +2104,7 @@
         } catch (t) {
           if (!(t instanceof O && t.requiresResync)) throw t;
           await this.store.clear('Email');
-          let e = await this.api.emails([], R);
+          let e = await this.api.emails([], L);
           await this.store.setState('Email', e.state);
         }
       }
@@ -2081,7 +2116,7 @@
       }
       async updateEmail(e, t) {
         let n = await this.store.get('Email', e);
-        (n && (await this.store.put('Email', [Y(n, t)])), await this.store.enqueue(this.operation(e, t, !1)));
+        (n && (await this.store.put('Email', [J(n, t)])), await this.store.enqueue(this.operation(e, t, !1)));
       }
       async destroyEmail(e) {
         (await this.store.remove('Email', [e]), await this.store.enqueue(this.operation(e, null, !0)));
@@ -2112,18 +2147,18 @@
           (Object.keys(n).length > 0 && (s = await this.api.updateEmails(n)),
             i.length > 0 && (a = await this.api.destroyEmails(i)));
         } catch (e) {
-          if (e instanceof C) return { sent: 0, dropped: 0, offline: !0 };
+          if (e instanceof N) return { sent: 0, dropped: 0, offline: !0 };
           throw e;
         }
-        let r = { ...(s?.notUpdated ?? {}), ...(a?.notDestroyed ?? {}) },
-          l = 0,
+        let l = { ...(s?.notUpdated ?? {}), ...(a?.notDestroyed ?? {}) },
+          r = 0,
           o = 0,
           c = [];
         for (let [e, n] of t) {
-          let t = r[e];
+          let t = l[e];
           if (!t) {
             for (let e of n) await this.store.complete(e.id);
-            l += 1;
+            r += 1;
             continue;
           }
           let i = 'notFound' === t.type || n.some((e) => e.attempts + 1 >= this.maxAttempts);
@@ -2131,32 +2166,32 @@
           i && ((o += 1), 'notFound' === t.type ? await this.store.remove('Email', [e]) : c.push(e));
         }
         if (c.length > 0) {
-          let e = await this.api.emails(c, R);
+          let e = await this.api.emails(c, L);
           await this.store.put('Email', e.list);
         }
-        return { sent: l, dropped: o, offline: !1 };
+        return { sent: r, dropped: o, offline: !1 };
       }
     }
     function X(e, t) {
       ((this.v = e), (this.k = t));
     }
-    function Z(e, t) {
+    function Q(e, t) {
       (null == t || t > e.length) && (t = e.length);
       for (var n = 0, i = Array(t); n < t; n++) i[n] = e[n];
       return i;
     }
-    function Q(e) {
+    function ee(e) {
       var t, n;
       function i(t, n) {
         try {
           var a = e[t](n),
-            r = a.value,
-            l = r instanceof X;
-          Promise.resolve(l ? r.v : r).then(
+            l = a.value,
+            r = l instanceof X;
+          Promise.resolve(r ? l.v : l).then(
             function (n) {
-              if (l) {
-                var o = 'return' === t && r.k ? t : 'next';
-                if (!r.k || n.done) return i(o, n);
+              if (r) {
+                var o = 'return' === t && l.k ? t : 'next';
+                if (!l.k || n.done) return i(o, n);
                 n = e[o](n).value;
               }
               s(!!a.done, n);
@@ -2174,108 +2209,108 @@
           (t = t.next) ? i(t.key, t.arg) : (n = null));
       }
       ((this._invoke = function (e, s) {
-        return new Promise(function (a, r) {
-          var l = { key: e, arg: s, resolve: a, reject: r, next: null };
-          n ? (n = n.next = l) : ((t = n = l), i(e, s));
+        return new Promise(function (a, l) {
+          var r = { key: e, arg: s, resolve: a, reject: l, next: null };
+          n ? (n = n.next = r) : ((t = n = r), i(e, s));
         });
       }),
         'function' != typeof e.return && (this.return = void 0));
     }
-    ((Q.prototype[('function' == typeof Symbol && Symbol.asyncIterator) || '@@asyncIterator'] = function () {
+    ((ee.prototype[('function' == typeof Symbol && Symbol.asyncIterator) || '@@asyncIterator'] = function () {
       return this;
     }),
-      (Q.prototype.next = function (e) {
+      (ee.prototype.next = function (e) {
         return this._invoke('next', e);
       }),
-      (Q.prototype.throw = function (e) {
+      (ee.prototype.throw = function (e) {
         return this._invoke('throw', e);
       }),
-      (Q.prototype.return = function (e) {
+      (ee.prototype.return = function (e) {
         return this._invoke('return', e);
       }));
-    let ee = Object.entries,
-      et = Object.setPrototypeOf,
-      en = Object.isFrozen,
-      ei = Object.getPrototypeOf,
-      es = Object.getOwnPropertyDescriptor,
-      ea = Object.freeze,
+    let et = Object.entries,
+      en = Object.setPrototypeOf,
+      ei = Object.isFrozen,
+      es = Object.getPrototypeOf,
+      ea = Object.getOwnPropertyDescriptor,
+      el = Object.freeze,
       er = Object.seal,
-      el = Object.create,
-      eo = 'u' > typeof Reflect && Reflect,
-      ec = eo.apply,
-      eu = eo.construct;
-    (ea ||
-      (ea = function (e) {
+      eo = Object.create,
+      ec = 'u' > typeof Reflect && Reflect,
+      eu = ec.apply,
+      ed = ec.construct;
+    (el ||
+      (el = function (e) {
         return e;
       }),
       er ||
         (er = function (e) {
           return e;
         }),
-      ec ||
-        (ec = function (e, t) {
+      eu ||
+        (eu = function (e, t) {
           for (var n = arguments.length, i = Array(n > 2 ? n - 2 : 0), s = 2; s < n; s++)
             i[s - 2] = arguments[s];
           return e.apply(t, i);
         }),
-      eu ||
-        (eu = function (e) {
+      ed ||
+        (ed = function (e) {
           for (var t = arguments.length, n = Array(t > 1 ? t - 1 : 0), i = 1; i < t; i++)
             n[i - 1] = arguments[i];
           return new e(...n);
         }));
-    let ed = eN(Array.prototype.forEach);
+    let eh = eM(Array.prototype.forEach);
     Array.prototype.indexOf;
-    let eh = eN(Array.prototype.lastIndexOf),
-      em = eN(Array.prototype.pop),
-      ef = eN(Array.prototype.push);
+    let em = eM(Array.prototype.lastIndexOf),
+      ef = eM(Array.prototype.pop),
+      ep = eM(Array.prototype.push);
     Array.prototype.slice;
-    let ep = eN(Array.prototype.splice),
-      eg = Array.isArray,
-      ey = eN(String.prototype.toLowerCase),
-      eb = eN(String.prototype.toString),
-      ew = eN(String.prototype.match),
-      ex = eN(String.prototype.replace),
-      ev = eN(String.prototype.indexOf),
-      eS = eN(String.prototype.trim),
-      eE = eN(Number.prototype.toString),
-      eT = eN(Boolean.prototype.toString),
-      eI = 'u' < typeof BigInt ? null : eN(BigInt.prototype.toString),
-      ej = 'u' < typeof Symbol ? null : eN(Symbol.prototype.toString),
-      eA = eN(Object.prototype.hasOwnProperty),
-      eO = eN(Object.prototype.toString),
-      eC = eN(RegExp.prototype.test),
+    let eg = eM(Array.prototype.splice),
+      ey = Array.isArray,
+      eb = eM(String.prototype.toLowerCase),
+      ex = eM(String.prototype.toString),
+      ew = eM(String.prototype.match),
+      ev = eM(String.prototype.replace),
+      eS = eM(String.prototype.indexOf),
+      ej = eM(String.prototype.trim),
+      eE = eM(Number.prototype.toString),
+      eT = eM(Boolean.prototype.toString),
+      eI = 'u' < typeof BigInt ? null : eM(BigInt.prototype.toString),
+      eA = 'u' < typeof Symbol ? null : eM(Symbol.prototype.toString),
+      eO = eM(Object.prototype.hasOwnProperty),
+      eN = eM(Object.prototype.toString),
+      eC = eM(RegExp.prototype.test),
       ek =
         ((i = TypeError),
         function () {
           for (var e = arguments.length, t = Array(e), n = 0; n < e; n++) t[n] = arguments[n];
-          return eu(i, t);
+          return ed(i, t);
         });
-    function eN(e) {
+    function eM(e) {
       return function (t) {
         t instanceof RegExp && (t.lastIndex = 0);
         for (var n = arguments.length, i = Array(n > 1 ? n - 1 : 0), s = 1; s < n; s++)
           i[s - 1] = arguments[s];
-        return ec(e, t, i);
+        return eu(e, t, i);
       };
     }
-    function eM(e, t) {
-      let n = arguments.length > 2 && void 0 !== arguments[2] ? arguments[2] : ey;
-      if ((et && et(e, null), !eg(t))) return e;
+    function ez(e, t) {
+      let n = arguments.length > 2 && void 0 !== arguments[2] ? arguments[2] : eb;
+      if ((en && en(e, null), !ey(t))) return e;
       let i = t.length;
       for (; i--;) {
         let s = t[i];
         if ('string' == typeof s) {
           let e = n(s);
-          e !== s && (en(t) || (t[i] = e), (s = e));
+          e !== s && (ei(t) || (t[i] = e), (s = e));
         }
         e[s] = !0;
       }
       return e;
     }
-    function e_(e) {
-      let t = el(null);
-      for (let i of ee(e)) {
+    function eD(e) {
+      let t = eo(null);
+      for (let i of et(e)) {
         var n =
           (function (e) {
             if (Array.isArray(e)) return e;
@@ -2287,34 +2322,34 @@
                 i,
                 s,
                 a,
-                r = [],
-                l = !0,
+                l = [],
+                r = !0,
                 o = !1;
               try {
                 ((s = (t = t.call(e)).next), !1);
-                for (; !(l = (n = s.call(t)).done) && (r.push(n.value), 2 !== r.length); l = !0);
+                for (; !(r = (n = s.call(t)).done) && (l.push(n.value), 2 !== l.length); r = !0);
               } catch (e) {
                 ((o = !0), (i = e));
               } finally {
                 try {
-                  if (!l && null != t.return && ((a = t.return()), Object(a) !== a)) return;
+                  if (!r && null != t.return && ((a = t.return()), Object(a) !== a)) return;
                 } finally {
                   if (o) throw i;
                 }
               }
-              return r;
+              return l;
             }
           })(i) ||
           (function (e) {
             if (e) {
-              if ('string' == typeof e) return Z(e, 2);
+              if ('string' == typeof e) return Q(e, 2);
               var t = {}.toString.call(e).slice(8, -1);
               return (
                 'Object' === t && e.constructor && (t = e.constructor.name),
                 'Map' === t || 'Set' === t
                   ? Array.from(e)
                   : 'Arguments' === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t)
-                    ? Z(e, 2)
+                    ? Q(e, 2)
                     : void 0
               );
             }
@@ -2326,32 +2361,32 @@
           })();
         let s = n[0],
           a = n[1];
-        eA(e, s) &&
-          (eg(a)
+        eO(e, s) &&
+          (ey(a)
             ? (t[s] = (function (e) {
-                for (let t = 0; t < e.length; t++) eA(e, t) || (e[t] = null);
+                for (let t = 0; t < e.length; t++) eO(e, t) || (e[t] = null);
                 return e;
               })(a))
             : a && 'object' == typeof a && a.constructor === Object
-              ? (t[s] = e_(a))
+              ? (t[s] = eD(a))
               : (t[s] = a));
       }
       return t;
     }
-    function ez(e, t) {
+    function e_(e, t) {
       for (; null !== e;) {
-        let n = es(e, t);
+        let n = ea(e, t);
         if (n) {
-          if (n.get) return eN(n.get);
-          if ('function' == typeof n.value) return eN(n.value);
+          if (n.get) return eM(n.get);
+          if ('function' == typeof n.value) return eM(n.value);
         }
-        e = ei(e);
+        e = es(e);
       }
       return function () {
         return null;
       };
     }
-    let eD = ea([
+    let eR = el([
         'a',
         'abbr',
         'acronym',
@@ -2472,7 +2507,7 @@
         'video',
         'wbr',
       ]),
-      eR = ea([
+      eL = el([
         'svg',
         'a',
         'altglyph',
@@ -2521,7 +2556,7 @@
         'view',
         'vkern',
       ]),
-      eL = ea([
+      e$ = el([
         'feBlend',
         'feColorMatrix',
         'feComponentTransfer',
@@ -2548,7 +2583,7 @@
         'feTile',
         'feTurbulence',
       ]),
-      eF = ea([
+      eF = el([
         'animate',
         'color-profile',
         'cursor',
@@ -2572,7 +2607,7 @@
         'unknown',
         'use',
       ]),
-      e$ = ea([
+      eU = el([
         'math',
         'menclose',
         'merror',
@@ -2604,7 +2639,7 @@
         'munderover',
         'mprescripts',
       ]),
-      eU = ea([
+      eP = el([
         'maction',
         'maligngroup',
         'malignmark',
@@ -2621,8 +2656,8 @@
         'mprescripts',
         'none',
       ]),
-      eP = ea(['#text']),
-      eW = ea([
+      eW = el(['#text']),
+      eB = el([
         'accept',
         'action',
         'align',
@@ -2742,7 +2777,7 @@
         'wrap',
         'xmlns',
       ]),
-      eB = ea([
+      eH = el([
         'accent-height',
         'accumulate',
         'additive',
@@ -2936,7 +2971,7 @@
         'z',
         'zoomandpan',
       ]),
-      eH = ea([
+      eq = el([
         'accent',
         'accentunder',
         'align',
@@ -2992,32 +3027,32 @@
         'width',
         'xmlns',
       ]),
-      eq = ea(['xlink:href', 'xml:id', 'xlink:title', 'xml:space', 'xmlns:xlink']),
-      eK = er(/{{[\w\W]*|^[\w\W]*}}/g),
-      eV = er(/<%[\w\W]*|^[\w\W]*%>/g),
-      eY = er(/\${[\w\W]*/g),
+      eK = el(['xlink:href', 'xml:id', 'xlink:title', 'xml:space', 'xmlns:xlink']),
+      eV = er(/{{[\w\W]*|^[\w\W]*}}/g),
+      eY = er(/<%[\w\W]*|^[\w\W]*%>/g),
+      eJ = er(/\${[\w\W]*/g),
       eG = er(/^data-[\-\w.\u00B7-\uFFFF]+$/),
-      eJ = er(/^aria-[\-\w]+$/),
+      eZ = er(/^aria-[\-\w]+$/),
       eX = er(
         /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
       ),
-      eZ = er(/^(?:\w+script|data):/i),
-      eQ = er(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g),
-      e0 = er(/^html$/i),
-      e1 = er(/^[a-z][.\w]*(-[.\w]+)+$/i),
-      e2 = er(/<[/\w!]/g),
-      e3 = er(/<[/\w]/g),
-      e5 = er(/<\/no(script|embed|frames)/i),
-      e4 = er(/\/>/i),
-      e6 = ['style', 'script', 'xmp', 'iframe', 'noembed', 'noframes', 'plaintext', 'noscript'],
-      e8 = ea(eM({}, e6)),
-      e7 =
+      eQ = er(/^(?:\w+script|data):/i),
+      e0 = er(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g),
+      e1 = er(/^html$/i),
+      e2 = er(/^[a-z][.\w]*(-[.\w]+)+$/i),
+      e3 = er(/<[/\w!]/g),
+      e5 = er(/<[/\w]/g),
+      e4 = er(/<\/no(script|embed|frames)/i),
+      e6 = er(/\/>/i),
+      e8 = ['style', 'script', 'xmp', 'iframe', 'noembed', 'noframes', 'plaintext', 'noscript'],
+      e7 = el(ez({}, e8)),
+      e9 =
         ((n = {}),
-        ed(e6, (e) => {
+        eh(e8, (e) => {
           n[e] = er(RegExp('</' + e + '(?=[\\t\\n\\f\\r />])', 'i'));
         }),
-        ea(n)),
-      e9 = function (e, t) {
+        el(n)),
+      te = function (e, t) {
         if ('object' != typeof e || 'function' != typeof e.createPolicy) return null;
         let n = null,
           i = 'data-tt-policy-suffix';
@@ -3029,7 +3064,7 @@
           return (console.warn('TrustedTypes policy ' + s + ' could not be created.'), null);
         }
       },
-      te = function () {
+      tt = function () {
         return {
           afterSanitizeAttributes: [],
           afterSanitizeElements: [],
@@ -3042,12 +3077,12 @@
           uponSanitizeShadowNode: [],
         };
       },
-      tt = function (e, t, n, i) {
-        return eA(e, t) && eg(e[t]) ? eM(i.base ? e_(i.base) : {}, e[t], i.transform) : n;
+      tn = function (e, t, n, i) {
+        return eO(e, t) && ey(e[t]) ? ez(i.base ? eD(i.base) : {}, e[t], i.transform) : n;
       },
-      tn = function (e, t, n) {
-        let i = eA(e, t) ? e[t] : void 0;
-        return i && 'object' == typeof i ? e_(i) : n();
+      ti = function (e, t, n) {
+        let i = eO(e, t) ? e[t] : void 0;
+        return i && 'object' == typeof i ? eD(i) : n();
       };
     !(function e() {
       let t,
@@ -3066,8 +3101,8 @@
       )
         return ((s.isSupported = !1), s);
       let a = i.document,
-        r = a,
-        l = r.currentScript;
+        l = a,
+        r = l.currentScript;
       i.DocumentFragment;
       let o = i.HTMLTemplateElement,
         c = i.Node,
@@ -3077,68 +3112,68 @@
       let h = i.DOMParser,
         m = i.trustedTypes,
         f = u.prototype,
-        p = ez(f, 'cloneNode'),
-        g = ez(f, 'remove'),
-        y = ez(f, 'removeAttributeNode'),
-        b = ez(f, 'nextSibling'),
-        w = ez(f, 'childNodes'),
-        x = ez(f, 'parentNode'),
-        v = ez(f, 'shadowRoot'),
-        S = ez(f, 'attributes'),
-        E = c && c.prototype ? ez(c.prototype, 'nodeType') : null,
-        T = c && c.prototype ? ez(c.prototype, 'nodeName') : null,
-        I = c && c.prototype ? ez(c.prototype, 'ownerDocument') : null,
-        j = function (e) {
-          return E ? E(e) : e.nodeType;
+        p = e_(f, 'cloneNode'),
+        g = e_(f, 'remove'),
+        y = e_(f, 'removeAttributeNode'),
+        b = e_(f, 'nextSibling'),
+        x = e_(f, 'childNodes'),
+        w = e_(f, 'parentNode'),
+        v = e_(f, 'shadowRoot'),
+        S = e_(f, 'attributes'),
+        j = c && c.prototype ? e_(c.prototype, 'nodeType') : null,
+        E = c && c.prototype ? e_(c.prototype, 'nodeName') : null,
+        T = c && c.prototype ? e_(c.prototype, 'ownerDocument') : null,
+        I = function (e) {
+          return j ? j(e) : e.nodeType;
         },
         A = function (e) {
-          return T ? T(e) : e.nodeName;
+          return E ? E(e) : e.nodeName;
         };
       if ('function' == typeof o) {
         let e = a.createElement('template');
         e.content && e.content.ownerDocument && (a = e.content.ownerDocument);
       }
       let O = '',
-        C = !1,
-        k = 0,
-        N = function () {
-          if (k > 0)
+        N = !1,
+        C = 0,
+        k = function () {
+          if (C > 0)
             throw ek(
               'A configured TRUSTED_TYPES_POLICY callback (createHTML or createScriptURL) must not call DOMPurify.sanitize, as that causes infinite recursion. Do not pass a policy whose callbacks wrap DOMPurify as TRUSTED_TYPES_POLICY; see the "DOMPurify and Trusted Types" section of the README.',
             );
         },
         M = function (e) {
-          (N(), k++);
+          (k(), C++);
           try {
             return t.createHTML(e);
           } finally {
-            k--;
+            C--;
           }
         },
-        _ = function (e) {
-          (N(), k++);
+        z = function (e) {
+          (k(), C++);
           try {
             return t.createScriptURL(e);
           } finally {
-            k--;
+            C--;
           }
         },
-        z = a,
-        D = z.implementation,
-        R = z.createNodeIterator,
-        L = z.createDocumentFragment,
-        F = z.getElementsByTagName,
-        $ = r.importNode,
-        U = te();
+        D = a,
+        _ = D.implementation,
+        R = D.createNodeIterator,
+        L = D.createDocumentFragment,
+        $ = D.getElementsByTagName,
+        F = l.importNode,
+        U = tt();
       s.isSupported =
-        'function' == typeof ee && 'function' == typeof x && D && void 0 !== D.createHTMLDocument;
+        'function' == typeof et && 'function' == typeof w && _ && void 0 !== _.createHTMLDocument;
       let P = eX,
         W = null,
-        B = eM({}, [...eD, ...eR, ...eL, ...e$, ...eP]),
+        B = ez({}, [...eR, ...eL, ...e$, ...eU, ...eW]),
         H = null,
-        q = eM({}, [...eW, ...eB, ...eH, ...eq]),
+        q = ez({}, [...eB, ...eH, ...eq, ...eK]),
         K = Object.seal(
-          el(null, {
+          eo(null, {
             tagNameCheck: { writable: !0, configurable: !1, enumerable: !0, value: null },
             attributeNameCheck: { writable: !0, configurable: !1, enumerable: !0, value: null },
             allowCustomizedBuiltInElements: { writable: !0, configurable: !1, enumerable: !0, value: !1 },
@@ -3146,34 +3181,34 @@
         ),
         V = null,
         Y = null,
-        G = Object.seal(
-          el(null, {
+        J = Object.seal(
+          eo(null, {
             tagCheck: { writable: !0, configurable: !1, enumerable: !0, value: null },
             attributeCheck: { writable: !0, configurable: !1, enumerable: !0, value: null },
           }),
         ),
-        J = !0,
-        X = !0,
-        Z = !1,
+        G = !0,
+        Z = !0,
+        X = !1,
         Q = !0,
-        et = !1,
+        ee = !1,
         en = !0,
         ei = !1,
         es = !1,
-        eo = null,
+        ea = null,
         ec = null,
         eu = !1,
-        eN = !1,
-        e6 = !1,
-        ti = !1,
+        ed = !1,
+        eM = !1,
+        e8 = !1,
         ts = !0,
         ta = !1,
-        tr = 'user-content-',
-        tl = !0,
+        tl = 'user-content-',
+        tr = !0,
         to = !1,
         tc = {},
         tu = null,
-        td = eM({}, [
+        td = ez({}, [
           'annotation-xml',
           'audio',
           'colgroup',
@@ -3202,9 +3237,9 @@
           'xmp',
         ]),
         th = null,
-        tm = eM({}, ['audio', 'video', 'img', 'source', 'image', 'track']),
+        tm = ez({}, ['audio', 'video', 'img', 'source', 'image', 'track']),
         tf = null,
-        tp = eM({}, [
+        tp = ez({}, [
           'alt',
           'class',
           'for',
@@ -3223,58 +3258,58 @@
         tg = 'http://www.w3.org/1998/Math/MathML',
         ty = 'http://www.w3.org/2000/svg',
         tb = 'http://www.w3.org/1999/xhtml',
-        tw = tb,
-        tx = !1,
+        tx = tb,
+        tw = !1,
         tv = null,
-        tS = eM({}, [tg, ty, tb], eb),
-        tE = ea(['mi', 'mo', 'mn', 'ms', 'mtext']),
-        tT = eM({}, tE),
-        tI = ea(['annotation-xml']),
-        tj = eM({}, tI),
-        tA = eM({}, ['title', 'style', 'font', 'a', 'script']),
+        tS = ez({}, [tg, ty, tb], ex),
+        tj = el(['mi', 'mo', 'mn', 'ms', 'mtext']),
+        tE = ez({}, tj),
+        tT = el(['annotation-xml']),
+        tI = ez({}, tT),
+        tA = ez({}, ['title', 'style', 'font', 'a', 'script']),
         tO = null,
-        tC = ['application/xhtml+xml', 'text/html'],
+        tN = ['application/xhtml+xml', 'text/html'],
+        tC = null,
         tk = null,
-        tN = null,
         tM = a.createElement('form'),
-        t_ = function (e) {
+        tz = function (e) {
           return e instanceof RegExp || e instanceof Function;
         },
-        tz = function () {
+        tD = function () {
           let e = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : {};
-          if (tN && tN === e) return;
+          if (tk && tk === e) return;
           ((e && 'object' == typeof e) || (e = {}),
-            (e = e_(e)),
-            (tk =
+            (e = eD(e)),
+            (tC =
               'application/xhtml+xml' ===
-              (tO = -1 === tC.indexOf(e.PARSER_MEDIA_TYPE) ? 'text/html' : e.PARSER_MEDIA_TYPE)
-                ? eb
-                : ey),
-            (W = tt(e, 'ALLOWED_TAGS', B, { transform: tk })),
-            (H = tt(e, 'ALLOWED_ATTR', q, { transform: tk })),
-            (tv = tt(e, 'ALLOWED_NAMESPACES', tS, { transform: eb })),
-            (tf = tt(e, 'ADD_URI_SAFE_ATTR', tp, { transform: tk, base: tp })),
-            (th = tt(e, 'ADD_DATA_URI_TAGS', tm, { transform: tk, base: tm })),
-            (tu = tt(e, 'FORBID_CONTENTS', td, { transform: tk })),
-            (V = tt(e, 'FORBID_TAGS', e_({}), { transform: tk })),
-            (Y = tt(e, 'FORBID_ATTR', e_({}), { transform: tk })),
+              (tO = -1 === tN.indexOf(e.PARSER_MEDIA_TYPE) ? 'text/html' : e.PARSER_MEDIA_TYPE)
+                ? ex
+                : eb),
+            (W = tn(e, 'ALLOWED_TAGS', B, { transform: tC })),
+            (H = tn(e, 'ALLOWED_ATTR', q, { transform: tC })),
+            (tv = tn(e, 'ALLOWED_NAMESPACES', tS, { transform: ex })),
+            (tf = tn(e, 'ADD_URI_SAFE_ATTR', tp, { transform: tC, base: tp })),
+            (th = tn(e, 'ADD_DATA_URI_TAGS', tm, { transform: tC, base: tm })),
+            (tu = tn(e, 'FORBID_CONTENTS', td, { transform: tC })),
+            (V = tn(e, 'FORBID_TAGS', eD({}), { transform: tC })),
+            (Y = tn(e, 'FORBID_ATTR', eD({}), { transform: tC })),
             (tc =
-              !!eA(e, 'USE_PROFILES') &&
-              (e.USE_PROFILES && 'object' == typeof e.USE_PROFILES ? e_(e.USE_PROFILES) : e.USE_PROFILES)),
-            (J = !1 !== e.ALLOW_ARIA_ATTR),
-            (X = !1 !== e.ALLOW_DATA_ATTR),
-            (Z = e.ALLOW_UNKNOWN_PROTOCOLS || !1),
+              !!eO(e, 'USE_PROFILES') &&
+              (e.USE_PROFILES && 'object' == typeof e.USE_PROFILES ? eD(e.USE_PROFILES) : e.USE_PROFILES)),
+            (G = !1 !== e.ALLOW_ARIA_ATTR),
+            (Z = !1 !== e.ALLOW_DATA_ATTR),
+            (X = e.ALLOW_UNKNOWN_PROTOCOLS || !1),
             (Q = !1 !== e.ALLOW_SELF_CLOSE_IN_ATTR),
-            (et = e.SAFE_FOR_TEMPLATES || !1),
+            (ee = e.SAFE_FOR_TEMPLATES || !1),
             (en = !1 !== e.SAFE_FOR_XML),
             (ei = e.WHOLE_DOCUMENT || !1),
-            (eN = e.RETURN_DOM || !1),
-            (e6 = e.RETURN_DOM_FRAGMENT || !1),
-            (ti = e.RETURN_TRUSTED_TYPE || !1),
+            (ed = e.RETURN_DOM || !1),
+            (eM = e.RETURN_DOM_FRAGMENT || !1),
+            (e8 = e.RETURN_TRUSTED_TYPE || !1),
             (eu = e.FORCE_BODY || !1),
             (ts = !1 !== e.SANITIZE_DOM),
             (ta = e.SANITIZE_NAMED_PROPS || !1),
-            (tl = !1 !== e.KEEP_CONTENT),
+            (tr = !1 !== e.KEEP_CONTENT),
             (to = e.IN_PLACE || !1),
             (P = !(function (e) {
               try {
@@ -3285,45 +3320,45 @@
             })(e.ALLOWED_URI_REGEXP)
               ? eX
               : e.ALLOWED_URI_REGEXP),
-            (tw = 'string' == typeof e.NAMESPACE ? e.NAMESPACE : tb),
-            (tT = tn(e, 'MATHML_TEXT_INTEGRATION_POINTS', () => eM({}, tE))),
-            (tj = tn(e, 'HTML_INTEGRATION_POINTS', () => eM({}, tI))));
-          let i = tn(e, 'CUSTOM_ELEMENT_HANDLING', () => el(null));
+            (tx = 'string' == typeof e.NAMESPACE ? e.NAMESPACE : tb),
+            (tE = ti(e, 'MATHML_TEXT_INTEGRATION_POINTS', () => ez({}, tj))),
+            (tI = ti(e, 'HTML_INTEGRATION_POINTS', () => ez({}, tT))));
+          let i = ti(e, 'CUSTOM_ELEMENT_HANDLING', () => eo(null));
           if (
-            ((K = el(null)),
-            eA(i, 'tagNameCheck') && t_(i.tagNameCheck) && (K.tagNameCheck = i.tagNameCheck),
-            eA(i, 'attributeNameCheck') &&
-              t_(i.attributeNameCheck) &&
+            ((K = eo(null)),
+            eO(i, 'tagNameCheck') && tz(i.tagNameCheck) && (K.tagNameCheck = i.tagNameCheck),
+            eO(i, 'attributeNameCheck') &&
+              tz(i.attributeNameCheck) &&
               (K.attributeNameCheck = i.attributeNameCheck),
-            eA(i, 'allowCustomizedBuiltInElements') &&
+            eO(i, 'allowCustomizedBuiltInElements') &&
               'boolean' == typeof i.allowCustomizedBuiltInElements &&
               (K.allowCustomizedBuiltInElements = i.allowCustomizedBuiltInElements),
             er(K),
-            et && (X = !1),
-            e6 && (eN = !0),
+            ee && (Z = !1),
+            eM && (ed = !0),
             tc &&
-              ((W = eM({}, eP)),
-              (H = el(null)),
-              !0 === tc.html && (eM(W, eD), eM(H, eW)),
-              !0 === tc.svg && (eM(W, eR), eM(H, eB), eM(H, eq)),
-              !0 === tc.svgFilters && (eM(W, eL), eM(H, eB), eM(H, eq)),
-              !0 === tc.mathMl && (eM(W, e$), eM(H, eH), eM(H, eq))),
-            (G.tagCheck = null),
-            (G.attributeCheck = null),
-            eA(e, 'ADD_TAGS') &&
+              ((W = ez({}, eW)),
+              (H = eo(null)),
+              !0 === tc.html && (ez(W, eR), ez(H, eB)),
+              !0 === tc.svg && (ez(W, eL), ez(H, eH), ez(H, eK)),
+              !0 === tc.svgFilters && (ez(W, e$), ez(H, eH), ez(H, eK)),
+              !0 === tc.mathMl && (ez(W, eU), ez(H, eq), ez(H, eK))),
+            (J.tagCheck = null),
+            (J.attributeCheck = null),
+            eO(e, 'ADD_TAGS') &&
               ('function' == typeof e.ADD_TAGS
-                ? (G.tagCheck = e.ADD_TAGS)
-                : eg(e.ADD_TAGS) && (W === B && (W = e_(W)), eM(W, e.ADD_TAGS, tk))),
-            eA(e, 'ADD_ATTR') &&
+                ? (J.tagCheck = e.ADD_TAGS)
+                : ey(e.ADD_TAGS) && (W === B && (W = eD(W)), ez(W, e.ADD_TAGS, tC))),
+            eO(e, 'ADD_ATTR') &&
               ('function' == typeof e.ADD_ATTR
-                ? (G.attributeCheck = e.ADD_ATTR)
-                : eg(e.ADD_ATTR) && (H === q && (H = e_(H)), eM(H, e.ADD_ATTR, tk))),
-            eA(e, 'ADD_FORBID_CONTENTS') &&
-              eg(e.ADD_FORBID_CONTENTS) &&
-              (tu === td && (tu = e_(tu)), eM(tu, e.ADD_FORBID_CONTENTS, tk)),
-            tl && (W['#text'] = !0),
-            ei && eM(W, ['html', 'head', 'body']),
-            W.table && (eM(W, ['tbody']), delete V.tbody),
+                ? (J.attributeCheck = e.ADD_ATTR)
+                : ey(e.ADD_ATTR) && (H === q && (H = eD(H)), ez(H, e.ADD_ATTR, tC))),
+            eO(e, 'ADD_FORBID_CONTENTS') &&
+              ey(e.ADD_FORBID_CONTENTS) &&
+              (tu === td && (tu = eD(tu)), ez(tu, e.ADD_FORBID_CONTENTS, tC)),
+            tr && (W['#text'] = !0),
+            ei && ez(W, ['html', 'head', 'body']),
+            W.table && (ez(W, ['tbody']), delete V.tbody),
             e.TRUSTED_TYPES_POLICY)
           ) {
             if ('function' != typeof e.TRUSTED_TYPES_POLICY.createHTML)
@@ -3340,52 +3375,52 @@
           } else
             null === e.TRUSTED_TYPES_POLICY
               ? ((t = void 0), (O = ''))
-              : (void 0 === t && (C || ((n = e9(m, l)), (C = !0)), (t = n)),
+              : (void 0 === t && (N || ((n = te(m, r)), (N = !0)), (t = n)),
                 t && 'string' == typeof O && (O = M('')));
-          (ea && ea(e), (tN = e));
+          (el && el(e), (tk = e));
         },
-        tD = eM({}, [...eR, ...eL, ...eF]),
-        tR = eM({}, [...e$, ...eU]),
+        t_ = ez({}, [...eL, ...e$, ...eF]),
+        tR = ez({}, [...eU, ...eP]),
         tL = function (e) {
           var t, n, i;
-          let s = x(e);
-          (s && s.tagName) || (s = { namespaceURI: tw, tagName: 'template' });
-          let a = ey(e.tagName),
-            r = ey(s.tagName);
+          let s = w(e);
+          (s && s.tagName) || (s = { namespaceURI: tx, tagName: 'template' });
+          let a = eb(e.tagName),
+            l = eb(s.tagName);
           return (
             !!tv[e.namespaceURI] &&
             (e.namespaceURI === ty
               ? (t = s).namespaceURI === tb
                 ? 'svg' === a
                 : t.namespaceURI === tg
-                  ? 'svg' === a && ('annotation-xml' === r || tT[r])
-                  : !!tD[a]
+                  ? 'svg' === a && ('annotation-xml' === l || tE[l])
+                  : !!t_[a]
               : e.namespaceURI === tg
                 ? (n = s).namespaceURI === tb
                   ? 'math' === a
                   : n.namespaceURI === ty
-                    ? 'math' === a && tj[r]
+                    ? 'math' === a && tI[l]
                     : !!tR[a]
                 : e.namespaceURI === tb
-                  ? ((i = s).namespaceURI !== ty || !!tj[r]) &&
-                    (i.namespaceURI !== tg || !!tT[r]) &&
+                  ? ((i = s).namespaceURI !== ty || !!tI[l]) &&
+                    (i.namespaceURI !== tg || !!tE[l]) &&
                     !tR[a] &&
-                    (tA[a] || !tD[a])
+                    (tA[a] || !t_[a])
                   : 'application/xhtml+xml' === tO && !!tv[e.namespaceURI])
           );
         },
-        tF = function (e) {
-          ef(s.removed, { element: e });
+        t$ = function (e) {
+          ep(s.removed, { element: e });
           try {
-            x(e).removeChild(e);
+            w(e).removeChild(e);
           } catch (t) {
-            if ((g(e), !x(e)))
+            if ((g(e), !w(e)))
               throw ek(
                 'a node selected for removal could not be detached from its tree and cannot be safely returned; refusing to sanitize in place',
               );
           }
         },
-        t$ = function (e, t, n) {
+        tF = function (e, t, n) {
           try {
             y(e, t);
           } catch (t) {
@@ -3396,13 +3431,13 @@
         },
         tU = function (e) {
           tB(e);
-          let t = w(e);
+          let t = x(e);
           if (t) {
             let e = [];
-            (ed(t, (t) => {
-              ef(e, t);
+            (eh(t, (t) => {
+              ep(e, t);
             }),
-              ed(e, (e) => {
+              eh(e, (e) => {
                 try {
                   g(e);
                 } catch (e) {}
@@ -3413,7 +3448,7 @@
             for (let t = n.length - 1; t >= 0; --t) {
               let i = n[t],
                 s = i && i.name;
-              'string' == typeof s && t$(e, i, s);
+              'string' == typeof s && tF(e, i, s);
             }
         },
         tP = function (e, t, n) {
@@ -3423,7 +3458,7 @@
             } catch (e) {
               n = null;
             }
-          ef(s.removed, { attribute: n || null, from: t });
+          ep(s.removed, { attribute: n || null, from: t });
           try {
             n ? y(t, n) : t.removeAttribute(e);
           } catch (n) {
@@ -3432,9 +3467,9 @@
             } catch (e) {}
           }
           if ('is' === e)
-            if (eN || e6)
+            if (ed || eM)
               try {
-                tF(t);
+                t$(t);
               } catch (e) {}
             else
               try {
@@ -3447,15 +3482,15 @@
             for (let n = t.length - 1; n >= 0; --n) {
               let i = t[n],
                 s = i && i.name;
-              'string' != typeof s || H[tk(s)] || t$(e, i, s);
+              'string' != typeof s || H[tC(s)] || tF(e, i, s);
             }
         },
         tB = function (e) {
           let t = [e];
           for (; t.length > 0;) {
             let e = t.pop();
-            1 === j(e) && tW(e);
-            let n = w(e);
+            1 === I(e) && tW(e);
+            let n = x(e);
             if (n) for (let e = n.length - 1; e >= 0; --e) t.push(n[e]);
           }
         },
@@ -3467,21 +3502,21 @@
           let t = [e];
           for (; t.length > 0;) {
             let e = t.pop(),
-              n = j(e);
-            if (7 === n || (8 === n && eC(e3, e.data))) {
+              n = I(e);
+            if (7 === n || (8 === n && eC(e5, e.data))) {
               try {
                 g(e);
               } catch (e) {}
               continue;
             }
             if (1 === n) {
-              let t = tk(A(e));
+              let t = tC(A(e));
               try {
                 (e.hasAttribute && e.hasAttribute('patchsrc') && e.removeAttribute('patchsrc'),
                   e.hasAttribute && e.hasAttribute('for') && tH('for', t) && e.removeAttribute('for'));
               } catch (e) {}
             }
-            let i = w(e);
+            let i = x(e);
             if (i) for (let e = i.length - 1; e >= 0; --e) t.push(i[e]);
           }
         },
@@ -3494,28 +3529,28 @@
             i = t && t[0];
           }
           'application/xhtml+xml' === tO &&
-            tw === tb &&
+            tx === tb &&
             (e = '<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body>' + e + '</body></html>');
           let s = t ? M(e) : e;
-          if (tw === tb)
+          if (tx === tb)
             try {
               n = new h().parseFromString(s, tO);
             } catch (e) {}
           if (!n || !n.documentElement) {
-            n = D.createDocument(tw, 'template', null);
+            n = _.createDocument(tx, 'template', null);
             try {
-              n.documentElement.innerHTML = tx ? O : s;
+              n.documentElement.innerHTML = tw ? O : s;
             } catch (e) {}
           }
-          let r = n.body || n.documentElement;
-          return (e && i && r.insertBefore(a.createTextNode(i), r.childNodes[0] || null), tw === tb)
-            ? F.call(n, ei ? 'html' : 'body')[0]
+          let l = n.body || n.documentElement;
+          return (e && i && l.insertBefore(a.createTextNode(i), l.childNodes[0] || null), tx === tb)
+            ? $.call(n, ei ? 'html' : 'body')[0]
             : ei
               ? n.documentElement
-              : r;
+              : l;
         },
         tV = function (e) {
-          let t = I ? I(e) : e.ownerDocument;
+          let t = T ? T(e) : e.ownerDocument;
           return R.call(
             t || e,
             e,
@@ -3528,12 +3563,12 @@
           );
         },
         tY = function (e) {
-          return ((e = ex(e, eK, ' ')), (e = ex(e, eV, ' ')), (e = ex(e, eY, ' ')));
+          return ((e = ev(e, eV, ' ')), (e = ev(e, eY, ' ')), (e = ev(e, eJ, ' ')));
         },
-        tG = function (e) {
+        tJ = function (e) {
           var t;
           e.normalize();
-          let n = I ? I(e) : e.ownerDocument,
+          let n = T ? T(e) : e.ownerDocument,
             i = R.call(
               n || e,
               e,
@@ -3544,15 +3579,15 @@
           for (; s;) ((s.data = tY(s.data)), (s = i.nextNode()));
           let a = null == (t = e.querySelectorAll) ? void 0 : t.call(e, 'template');
           a &&
-            ed(a, (e) => {
-              tX(e.content) && tG(e.content);
+            eh(a, (e) => {
+              tZ(e.content) && tJ(e.content);
             });
         },
-        tJ = function (e) {
-          let t = T ? T(e) : null;
+        tG = function (e) {
+          let t = E ? E(e) : null;
           return (
             'string' == typeof t &&
-            'form' === tk(t) &&
+            'form' === tC(t) &&
             ('string' != typeof e.nodeName ||
               'string' != typeof e.textContent ||
               'function' != typeof e.removeChild ||
@@ -3564,30 +3599,30 @@
               'string' != typeof e.namespaceURI ||
               'function' != typeof e.insertBefore ||
               'function' != typeof e.hasChildNodes ||
-              e.nodeType !== E(e) ||
-              e.childNodes !== w(e))
+              e.nodeType !== j(e) ||
+              e.childNodes !== x(e))
           );
         },
-        tX = function (e) {
-          if (!E || 'object' != typeof e || null === e) return !1;
+        tZ = function (e) {
+          if (!j || 'object' != typeof e || null === e) return !1;
           try {
-            return 11 === E(e);
+            return 11 === j(e);
           } catch (e) {
             return !1;
           }
         },
-        tZ = function (e) {
-          if (!E || 'object' != typeof e || null === e) return !1;
+        tX = function (e) {
+          if (!j || 'object' != typeof e || null === e) return !1;
           try {
-            return 'number' == typeof E(e);
+            return 'number' == typeof j(e);
           } catch (e) {
             return !1;
           }
         };
       function tQ(e, t, n) {
         0 !== e.length &&
-          ed(e, (e) => {
-            e.call(s, t, n, tN);
+          eh(e, (e) => {
+            e.call(s, t, n, tk);
           });
       }
       let t0 = function (e, t) {
@@ -3601,9 +3636,9 @@
         },
         t1 = function (e, t, n) {
           if (!V[t] && t8(t) && t0(K.tagNameCheck, t)) return !1;
-          if (tl && !tu[t]) {
-            let t = x(e),
-              i = w(e);
+          if (tr && !tu[t]) {
+            let t = w(e),
+              i = x(e);
             if (i && t) {
               let s = i.length;
               for (let a = s - 1; a >= 0; --a) {
@@ -3612,20 +3647,20 @@
               }
             }
           }
-          return (tF(e), !0);
+          return (t$(e), !0);
         },
         t2 = function (e, t, n, i) {
-          return 0 === e.length ? t : t === n || t === i ? e_(t) : t;
+          return 0 === e.length ? t : t === n || t === i ? eD(t) : t;
         },
         t3 = function (e, t) {
-          return e !== t && null === x(e) && (to && tB(e), !0);
+          return e !== t && null === w(e) && (to && tB(e), !0);
         },
         t5 = function (e, t) {
           if ((tQ(U.beforeSanitizeElements, e, null), t3(e, t))) return !0;
-          if (tJ(e)) return (tF(e), !0);
-          let n = tk(A(e));
+          if (tG(e)) return (t$(e), !0);
+          let n = tC(A(e));
           if (
-            ((W = t2(U.uponSanitizeElement, W, B, eo)),
+            ((W = t2(U.uponSanitizeElement, W, B, ea)),
             tQ(U.uponSanitizeElement, e, { tagName: n, allowedTags: W }),
             t3(e, t))
           )
@@ -3633,51 +3668,51 @@
           if (
             (en &&
               e.hasChildNodes() &&
-              !tZ(e.firstElementChild) &&
-              eC(e2, e.textContent) &&
-              eC(e2, e.innerHTML)) ||
+              !tX(e.firstElementChild) &&
+              eC(e3, e.textContent) &&
+              eC(e3, e.innerHTML)) ||
             (en &&
               e.namespaceURI === tb &&
-              e8[n] &&
-              (tZ(e.firstElementChild) || ('string' == typeof e.textContent && eC(e7[n], e.textContent)))) ||
+              e7[n] &&
+              (tX(e.firstElementChild) || ('string' == typeof e.textContent && eC(e9[n], e.textContent)))) ||
             7 === e.nodeType ||
-            (en && 8 === e.nodeType && eC(e3, e.data))
+            (en && 8 === e.nodeType && eC(e5, e.data))
           )
-            return (tF(e), !0);
-          if (V[n] || (!(G.tagCheck instanceof Function && G.tagCheck(n)) && !W[n])) {
+            return (t$(e), !0);
+          if (V[n] || (!(J.tagCheck instanceof Function && J.tagCheck(n)) && !W[n])) {
             let i = t1(e, n, t);
             return !!(!1 === i && (tQ(U.afterSanitizeElements, e, null), t3(e, t))) || i;
           }
           if (
-            (1 === j(e) && !tL(e)) ||
-            (('noscript' === n || 'noembed' === n || 'noframes' === n) && eC(e5, e.innerHTML))
+            (1 === I(e) && !tL(e)) ||
+            (('noscript' === n || 'noembed' === n || 'noframes' === n) && eC(e4, e.innerHTML))
           )
-            return (tF(e), !0);
-          if (et && 3 === e.nodeType) {
+            return (t$(e), !0);
+          if (ee && 3 === e.nodeType) {
             let t = tY(e.textContent);
-            e.textContent !== t && (ef(s.removed, { element: e.cloneNode() }), (e.textContent = t));
+            e.textContent !== t && (ep(s.removed, { element: e.cloneNode() }), (e.textContent = t));
           }
           return (tQ(U.afterSanitizeElements, e, null), t3(e, t));
         },
         t4 = function (e, t, n) {
           if (Y[t] || tH(t, e) || (ts && ('id' === t || 'name' === t) && (n in a || n in tM))) return !1;
-          let i = H[t] || (G.attributeCheck instanceof Function && G.attributeCheck(t, e));
+          let i = H[t] || (J.attributeCheck instanceof Function && J.attributeCheck(t, e));
           return (
-            !!((X && eC(eG, t)) || (J && eC(eJ, t))) ||
+            !!((Z && eC(eG, t)) || (G && eC(eZ, t))) ||
             (i
               ? !(
-                  !(tf[t] || eC(P, ex(n, eQ, ''))) &&
+                  !(tf[t] || eC(P, ev(n, e0, ''))) &&
                   (('src' !== t && 'xlink:href' !== t && 'href' !== t) ||
                     'script' === e ||
-                    0 !== ev(n, 'data:') ||
+                    0 !== eS(n, 'data:') ||
                     !th[e]) &&
-                  (!Z || eC(eZ, ex(n, eQ, '')))
+                  (!X || eC(eQ, ev(n, e0, '')))
                 ) || !n
               : (t8(e) && t0(K.tagNameCheck, e) && t0(K.attributeNameCheck, t, e)) ||
                 ('is' === t && K.allowCustomizedBuiltInElements && t0(K.tagNameCheck, n)))
           );
         },
-        t6 = eM({}, [
+        t6 = ez({}, [
           'annotation-xml',
           'color-profile',
           'font-face',
@@ -3688,7 +3723,7 @@
           'missing-glyph',
         ]),
         t8 = function (e) {
-          return !t6[ey(e)] && eC(e1, e);
+          return !t6[eb(e)] && eC(e2, e);
         },
         t7 = function (e, n, i, s) {
           if (t && 'object' == typeof m && 'function' == typeof m.getAttributeType && !i)
@@ -3696,13 +3731,13 @@
               case 'TrustedHTML':
                 return M(s);
               case 'TrustedScriptURL':
-                return _(s);
+                return z(s);
             }
           return s;
         },
         t9 = function (e, t, n, i) {
           try {
-            if ((n ? e.setAttributeNS(n, t, i) : e.setAttribute(t, i), tJ(e))) return (tF(e), !1);
+            if ((n ? e.setAttributeNS(n, t, i) : e.setAttribute(t, i), tG(e))) return (t$(e), !1);
             return !0;
           } catch (n) {
             return (tP(t, e), !1);
@@ -3711,7 +3746,7 @@
         ne = function (e, t) {
           if ((tQ(U.beforeSanitizeAttributes, e, null), t3(e, t))) return;
           let n = e.attributes;
-          if (!n || tJ(e)) return;
+          if (!n || tG(e)) return;
           let i = {
               attrName: '',
               attrValue: '',
@@ -3720,14 +3755,14 @@
               forceKeepAttr: void 0,
             },
             a = n.length,
-            r = tk(e.nodeName);
+            l = tC(e.nodeName);
           for (; a--;) {
             let t = n[a],
-              l = t.name,
+              r = t.name,
               o = t.namespaceURI,
               c = t.value,
-              u = tk(l),
-              d = 'value' === l ? c : eS(c),
+              u = tC(r),
+              d = 'value' === r ? c : ej(c),
               h = !1;
             if (
               ((i.attrName = u),
@@ -3736,7 +3771,7 @@
               (i.forceKeepAttr = void 0),
               tQ(U.uponSanitizeAttribute, e, i),
               (d = i.attrValue),
-              ta && ('id' === u || 'name' === u) && 0 !== ev(d, tr) && (tP(l, e, t), (d = tr + d), (h = !0)),
+              ta && ('id' === u || 'name' === u) && 0 !== eS(d, tl) && (tP(r, e, t), (d = tl + d), (h = !0)),
               (en &&
                 eC(
                   /((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i,
@@ -3744,15 +3779,15 @@
                 )) ||
                 ('attributename' === u && ew(d, 'href')))
             ) {
-              tP(l, e, t);
+              tP(r, e, t);
               continue;
             }
             if (!i.forceKeepAttr) {
-              if (!i.keepAttr || (!Q && eC(e4, d)) || (et && (d = tY(d)), !t4(r, u, d))) {
-                tP(l, e, t);
+              if (!i.keepAttr || (!Q && eC(e6, d)) || (ee && (d = tY(d)), !t4(l, u, d))) {
+                tP(r, e, t);
                 continue;
               }
-              (d = t7(r, u, o, d)) !== c && t9(e, l, o, d) && h && em(s.removed);
+              (d = t7(l, u, o, d)) !== c && t9(e, r, o, d) && h && ef(s.removed);
             }
           }
           (tQ(U.afterSanitizeAttributes, e, null), t3(e, t));
@@ -3765,11 +3800,11 @@
               (tQ(U.uponSanitizeShadowNode, t, null),
               t5(t, e),
               ne(t, e),
-              tX(t.content) && nt(t.content),
-              1 === j(t))
+              tZ(t.content) && nt(t.content),
+              1 === I(t))
             ) {
               let e = v(t);
-              tX(e) && (nn(e), nt(e));
+              tZ(e) && (nn(e), nt(e));
             }
           tQ(U.afterSanitizeShadowDOM, e, null);
         },
@@ -3782,19 +3817,19 @@
               continue;
             }
             let n = e.node,
-              i = 1 === j(n),
-              s = w(n);
+              i = 1 === I(n),
+              s = x(n);
             if (s) for (let e = s.length - 1; e >= 0; --e) t.push({ node: s[e], shadow: null });
             if (i) {
-              let e = T ? T(n) : null;
-              if ('string' == typeof e && 'template' === tk(e)) {
+              let e = E ? E(n) : null;
+              if ('string' == typeof e && 'template' === tC(e)) {
                 let e = n.content;
-                tX(e) && t.push({ node: e, shadow: null });
+                tZ(e) && t.push({ node: e, shadow: null });
               }
             }
             if (i) {
               let e = v(n);
-              tX(e) && t.push({ node: null, shadow: e }, { node: e, shadow: null });
+              tZ(e) && t.push({ node: null, shadow: e }, { node: e, shadow: null });
             }
           }
         };
@@ -3803,12 +3838,12 @@
           let n = arguments.length > 1 && void 0 !== arguments[1] ? arguments[1] : {},
             i = null,
             a = null,
-            l = null,
+            r = null,
             o = null;
           if (
-            ((tx = !e) && (e = '<!-->'),
+            ((tw = !e) && (e = '<!-->'),
             'string' != typeof e &&
-              !tZ(e) &&
+              !tX(e) &&
               'string' !=
                 typeof (e = (function (e) {
                   switch (typeof e) {
@@ -3821,44 +3856,44 @@
                     case 'bigint':
                       return eI ? eI(e) : '0';
                     case 'symbol':
-                      return ej ? ej(e) : 'Symbol()';
+                      return eA ? eA(e) : 'Symbol()';
                     case 'undefined':
                     default:
-                      return eO(e);
+                      return eN(e);
                     case 'function':
                     case 'object': {
-                      if (null === e) return eO(e);
-                      let t = ez(e, 'toString');
+                      if (null === e) return eN(e);
+                      let t = e_(e, 'toString');
                       if ('function' == typeof t) {
                         let n = t(e);
-                        return 'string' == typeof n ? n : eO(n);
+                        return 'string' == typeof n ? n : eN(n);
                       }
-                      return eO(e);
+                      return eN(e);
                     }
                   }
                 })(e)))
           )
             throw ek('dirty is not a string, aborting');
           if (!s.isSupported) return e;
-          (es ? ((W = eo), (H = ec)) : tz(n),
-            (U.uponSanitizeElement.length > 0 || U.uponSanitizeAttribute.length > 0) && (W = e_(W)),
-            U.uponSanitizeAttribute.length > 0 && (H = e_(H)),
+          (es ? ((W = ea), (H = ec)) : tD(n),
+            (U.uponSanitizeElement.length > 0 || U.uponSanitizeAttribute.length > 0) && (W = eD(W)),
+            U.uponSanitizeAttribute.length > 0 && (H = eD(H)),
             (s.removed = []));
-          let c = to && 'string' != typeof e && tZ(e);
+          let c = to && 'string' != typeof e && tX(e);
           if (c) {
             tq(e);
             let t = A(e);
             if ('string' == typeof t) {
-              let n = tk(t);
+              let n = tC(t);
               if (!W[n] || V[n]) throw (tU(e), ek('root node is forbidden and cannot be sanitized in-place'));
             }
-            if (tJ(e)) throw (tU(e), ek('root node is clobbered and cannot be sanitized in-place'));
+            if (tG(e)) throw (tU(e), ek('root node is clobbered and cannot be sanitized in-place'));
             try {
               nn(e);
             } catch (t) {
               throw (tU(e), t);
             }
-          } else if (tZ(e))
+          } else if (tX(e))
             ((1 === (a = (i = tK('<!---->')).ownerDocument.importNode(e, !0)).nodeType &&
               'BODY' === a.nodeName) ||
             'HTML' === a.nodeName
@@ -3866,19 +3901,19 @@
               : i.appendChild(a),
               nn(i));
           else {
-            if (!eN && !et && !ei && -1 === e.indexOf('<')) return t && ti ? M(e) : e;
-            if (!(i = tK(e))) return eN ? null : ti ? O : '';
+            if (!ed && !ee && !ei && -1 === e.indexOf('<')) return t && e8 ? M(e) : e;
+            if (!(i = tK(e))) return ed ? null : e8 ? O : '';
           }
-          i && eu && tF(i.firstChild);
+          i && eu && t$(i.firstChild);
           let u = c ? e : i;
           try {
             let e = tV(u);
-            for (; (l = e.nextNode());) (t5(l, u), ne(l, u), tX(l.content) && nt(l.content));
+            for (; (r = e.nextNode());) (t5(r, u), ne(r, u), tZ(r.content) && nt(r.content));
           } catch (t) {
             throw (
               c &&
                 (tU(e),
-                ed(s.removed, (e) => {
+                eh(s.removed, (e) => {
                   e.element && tB(e.element);
                 })),
               t
@@ -3887,7 +3922,7 @@
           if (c) {
             let t = !1;
             if (
-              (ed(s.removed, (n) => {
+              (eh(s.removed, (n) => {
                 n.element && (n.element === e && (t = !0), tB(n.element));
               }),
               t)
@@ -3895,13 +3930,13 @@
               throw ek(
                 'a node selected for removal could not be safely returned; refusing to sanitize in place',
               );
-            return (et && tG(e), e);
+            return (ee && tJ(e), e);
           }
-          if (eN) {
-            if ((et && tG(i), e6))
+          if (ed) {
+            if ((ee && tJ(i), eM))
               for (o = L.call(i.ownerDocument); i.firstChild;) o.appendChild(i.firstChild);
             else o = i;
-            return ((H.shadowroot || H.shadowrootmode) && (o = $.call(r, o, !0)), o);
+            return ((H.shadowroot || H.shadowrootmode) && (o = F.call(l, o, !0)), o);
           }
           let d = ei ? i.outerHTML : i.innerHTML;
           return (
@@ -3910,45 +3945,45 @@
               i.ownerDocument &&
               i.ownerDocument.doctype &&
               i.ownerDocument.doctype.name &&
-              eC(e0, i.ownerDocument.doctype.name) &&
+              eC(e1, i.ownerDocument.doctype.name) &&
               (d = '<!DOCTYPE ' + i.ownerDocument.doctype.name + '>\n' + d),
-            et && (d = tY(d)),
-            t && ti ? M(d) : d
+            ee && (d = tY(d)),
+            t && e8 ? M(d) : d
           );
         }),
         (s.setConfig = function () {
           let e = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : {};
-          (tz(e), (es = !0), (eo = W), (ec = H));
+          (tD(e), (es = !0), (ea = W), (ec = H));
         }),
         (s.clearConfig = function () {
-          ((tN = null), (es = !1), (eo = null), (ec = null), (t = n), (O = ''));
+          ((tk = null), (es = !1), (ea = null), (ec = null), (t = n), (O = ''));
         }),
         (s.isValidAttribute = function (e, t, n) {
-          return (tN || tz({}), t4(tk(e), tk(t), n));
+          return (tk || tD({}), t4(tC(e), tC(t), n));
         }),
         (s.addHook = function (e, t) {
-          'function' != typeof t || (eA(U, e) && ef(U[e], t));
+          'function' != typeof t || (eO(U, e) && ep(U[e], t));
         }),
         (s.removeHook = function (e, t) {
-          if (eA(U, e)) {
+          if (eO(U, e)) {
             if (void 0 !== t) {
-              let n = eh(U[e], t);
-              return -1 === n ? void 0 : ep(U[e], n, 1)[0];
+              let n = em(U[e], t);
+              return -1 === n ? void 0 : eg(U[e], n, 1)[0];
             }
-            return em(U[e]);
+            return ef(U[e]);
           }
         }),
         (s.removeHooks = function (e) {
-          eA(U, e) && (U[e] = []);
+          eO(U, e) && (U[e] = []);
         }),
         (s.removeAllHooks = function () {
-          U = te();
+          U = tt();
         }),
         s
       );
     })();
-    let ti = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
-    function ts(e) {
+    let ts = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
+    function ta(e) {
       let t = [],
         n = [],
         i = new Set();
@@ -3964,21 +3999,21 @@
       })(e)) {
         let e = /^(.*?)<([^>]+)>$/.exec(s),
           a = (e ? e[2] : s)?.trim() ?? '',
-          r =
+          l =
             e?.[1]
               ?.trim()
               .replace(/^"(.*)"$/, '$1')
               .trim() || null;
-        if (!ti.test(a)) {
+        if (!ts.test(a)) {
           n.push(s);
           continue;
         }
-        let l = a.toLowerCase();
-        i.has(l) || (i.add(l), t.push({ name: r, email: a }));
+        let r = a.toLowerCase();
+        i.has(r) || (i.add(r), t.push({ name: l, email: a }));
       }
       return { valid: t, invalid: n };
     }
-    function ta(e) {
+    function tl(e) {
       return e.name
         ? /[",;<>@]/.test(e.name)
           ? `"${e.name.replace(/"/g, '')}" <${e.email}>`
@@ -3989,15 +4024,15 @@
       let n = (e ?? '').replace(/^\s*((re|odp|aw|fwd?|pd|przekaż|wg|tr)\s*(\[\d+\])?\s*:\s*)+/i, '').trim();
       return `${t}: ${n}`;
     }
-    function tl(e, t) {
+    function to(e, t) {
       let n = t.find((t) => t.id === e.identityId);
       if (!n) return { problem: 'no-identity', invalid: [], draft: null };
-      let i = ts(e.to),
-        s = ts(e.cc),
-        a = ts(e.bcc),
-        r = [...i.invalid, ...s.invalid, ...a.invalid];
-      return r.length > 0
-        ? { problem: 'invalid-recipients', invalid: r, draft: null }
+      let i = ta(e.to),
+        s = ta(e.cc),
+        a = ta(e.bcc),
+        l = [...i.invalid, ...s.invalid, ...a.invalid];
+      return l.length > 0
+        ? { problem: 'invalid-recipients', invalid: l, draft: null }
         : i.valid.length + s.valid.length + a.valid.length === 0
           ? { problem: 'no-recipients', invalid: [], draft: null }
           : {
@@ -4017,7 +4052,7 @@
               },
             };
     }
-    class to {
+    class tc {
       api;
       folders;
       now;
@@ -4043,14 +4078,14 @@
         let i = await this.saveDraft(e),
           s = n ?? new Date(this.now().getTime() + 1e4),
           a = [...e.to, ...(e.cc ?? []), ...(e.bcc ?? [])].map((e) => e.email),
-          r = await this.api.submit({
+          l = await this.api.submit({
             emailId: i,
             identityId: t,
             draftsMailboxId: this.folders.drafts,
             sentMailboxId: this.folders.sent,
             sendAt: { at: s, from: e.identity.email, recipients: a },
           });
-        return (this.submitted.set(r, i), (this.draftId = null), { submissionId: r, releaseAt: s });
+        return (this.submitted.set(l, i), (this.draftId = null), { submissionId: l, releaseAt: s });
       }
       async undo(e) {
         if (!(await this.api.cancelSubmission(e))) return !1;
@@ -4069,9 +4104,9 @@
         );
       }
     }
-    let tc = /(-?)(?:([a-z_]+):)?(?:"([^"]*)"|(\S+))/gi,
-      tu = { k: 1024, m: 1048576, g: 0x40000000 },
-      td = {
+    let tu = /(-?)(?:([a-z_]+):)?(?:"([^"]*)"|(\S+))/gi,
+      td = { k: 1024, m: 1048576, g: 0x40000000 },
+      th = {
         mailboxes: [],
         mailboxId: null,
         query: '',
@@ -4084,10 +4119,10 @@
         error: null,
         online: !0,
       };
-    function th(e, t) {
+    function tm(e, t) {
       return e.find((e) => e.role === t);
     }
-    function tm(e, t, n) {
+    function tf(e, t, n) {
       if (null === n || !t.has(n)) return n;
       let i = e.indexOf(n);
       for (let n = 1; n < e.length; n += 1) {
@@ -4098,7 +4133,7 @@
       }
       return null;
     }
-    class tf {
+    class tp {
       api;
       sync;
       now;
@@ -4109,7 +4144,7 @@
         ((this.api = e),
           (this.sync = t),
           (this.now = n),
-          (this.state = td),
+          (this.state = th),
           (this.listeners = new Set()),
           (this.queryToken = 0),
           (this.subscribe = (e) => (this.listeners.add(e), () => this.listeners.delete(e))),
@@ -4121,7 +4156,7 @@
         for (let t of ((this.state = { ...this.state, ...e }), this.listeners)) t();
       }
       fail(e) {
-        e instanceof C
+        e instanceof N
           ? this.update({ online: !1, loading: !1 })
           : this.update({ error: e instanceof Error ? e.message : String(e), loading: !1 });
       }
@@ -4130,7 +4165,7 @@
         try {
           await this.sync.syncMailboxes();
           let e = (await this.api.mailboxes()).list,
-            t = th(e, 'inbox') ?? e[0];
+            t = tm(e, 'inbox') ?? e[0];
           (this.update({ mailboxes: e, online: !0 }), await this.openMailbox(t?.id ?? null));
         } catch (e) {
           this.fail(e);
@@ -4144,7 +4179,7 @@
                 let n = [[]];
                 for (let i of (function (e) {
                   let t = [];
-                  for (let n of e.matchAll(tc)) {
+                  for (let n of e.matchAll(tu)) {
                     let e = n[3] ?? n[4] ?? '',
                       i = n[2]?.toLowerCase() ?? null;
                     ('' !== e || null !== i) && t.push({ negated: '-' === n[1], key: i, value: e });
@@ -4206,7 +4241,7 @@
                         let e = (function (e) {
                           let t = /^(\d+(?:\.\d+)?)([kmg]?)b?$/i.exec(e);
                           if (!t?.[1]) return null;
-                          let n = tu[(t[2] ?? '').toLowerCase()] ?? 1;
+                          let n = td[(t[2] ?? '').toLowerCase()] ?? 1;
                           return Math.round(Number(t[1]) * n);
                         })(i);
                         if (null === e) return null;
@@ -4239,14 +4274,14 @@
         this.update({ loading: !0, error: null });
         try {
           let i = a || (n ? { inMailbox: n } : void 0),
-            r = await this.api.page({ ...(i ? { filter: i } : {}), position: e ? s.length : 0, limit: 100 });
+            l = await this.api.page({ ...(i ? { filter: i } : {}), position: e ? s.length : 0, limit: 100 });
           if (t !== this.queryToken) return;
-          let l = { ...this.state.emails };
-          for (let e of r.emails.list) l[e.id] = e;
+          let r = { ...this.state.emails };
+          for (let e of l.emails.list) r[e.id] = e;
           this.update({
-            ids: e ? [...s, ...r.query.ids] : r.query.ids,
-            total: r.query.total ?? r.query.ids.length,
-            emails: l,
+            ids: e ? [...s, ...l.query.ids] : l.query.ids,
+            total: l.query.total ?? l.query.ids.length,
+            emails: r,
             loading: !1,
             online: !0,
           });
@@ -4319,7 +4354,7 @@
             ));
         }
         (this.update({
-          active: tm(this.state.ids, n, this.state.active),
+          active: tf(this.state.ids, n, this.state.active),
           ids: this.state.ids.filter((e) => !n.has(e)),
           total: this.state.total - n.size,
           selected: new Set(),
@@ -4327,14 +4362,14 @@
           await this.flush());
       }
       async moveToRole(e, t) {
-        let n = th(this.state.mailboxes, e);
+        let n = tm(this.state.mailboxes, e);
         if (!n) return;
         let i = this.targets(t);
         if ('trash' === e && this.state.mailboxId === n.id) {
           let e = new Set(i);
           for (let e of i) await this.sync.destroyEmail(e);
           (this.update({
-            active: tm(this.state.ids, e, this.state.active),
+            active: tf(this.state.ids, e, this.state.active),
             ids: this.state.ids.filter((t) => !e.has(t)),
             total: this.state.total - e.size,
             selected: new Set(),
@@ -4366,10 +4401,10 @@
         return (await this.api.identities()).list;
       }
       mailbox(e) {
-        return th(this.state.mailboxes, e);
+        return tm(this.state.mailboxes, e);
       }
     }
-    let tp = {
+    let tg = {
         appName: 'Nexus Mail',
         compose: 'Nowa wiadomość',
         folders: 'Foldery',
@@ -4417,8 +4452,31 @@
         recipientsInvalid: 'Popraw adresy odbiorców.',
         sendFailed: 'Nie udało się wysłać wiadomości.',
         error: 'Wystąpił błąd',
+        vacation: 'Odpowiedź automatyczna',
+        vacationOn: 'Odpowiadaj automatycznie',
+        vacationFrom: 'Od',
+        vacationTo: 'Do',
+        vacationText: 'Treść odpowiedzi',
+        save: 'Zapisz',
+        saved: 'Zapisano.',
+        saveFailed: 'Nie udało się zapisać.',
+        close: 'Zamknij',
+        rules: 'Reguły wiadomości',
+        noRules: 'Nie masz jeszcze reguł.',
+        addRule: 'Dodaj regułę',
+        ruleName: 'Nazwa reguły',
+        ruleField: 'Pole',
+        ruleMatch: 'Porównanie',
+        ruleValue: 'Wartość',
+        ruleAction: 'Akcja',
+        contains: 'zawiera',
+        equals: 'jest równe',
+        moveTo: 'Przenieś do',
+        markRead: 'Oznacz jako przeczytaną',
+        stopRules: 'Zatrzymaj kolejne reguły',
+        ruleInvalid: 'Uzupełnij regułę nr',
       },
-      tg = {
+      ty = {
         appName: 'Nexus Mail',
         compose: 'New message',
         folders: 'Folders',
@@ -4466,8 +4524,31 @@
         recipientsInvalid: 'Check the recipient addresses.',
         sendFailed: 'The message could not be sent.',
         error: 'An error occurred',
+        vacation: 'Automatic reply',
+        vacationOn: 'Reply automatically',
+        vacationFrom: 'From',
+        vacationTo: 'Until',
+        vacationText: 'Reply text',
+        save: 'Save',
+        saved: 'Saved.',
+        saveFailed: 'Could not save.',
+        close: 'Close',
+        rules: 'Message rules',
+        noRules: 'You have no rules yet.',
+        addRule: 'Add rule',
+        ruleName: 'Rule name',
+        ruleField: 'Field',
+        ruleMatch: 'Comparison',
+        ruleValue: 'Value',
+        ruleAction: 'Action',
+        contains: 'contains',
+        equals: 'is',
+        moveTo: 'Move to',
+        markRead: 'Mark as read',
+        stopRules: 'Stop further rules',
+        ruleInvalid: 'Complete rule no.',
       };
-    function ty(e) {
+    function tb(e) {
       return (
         e.textBody
           .map((t) => (t.partId ? e.bodyValues[t.partId]?.value : void 0))
@@ -4475,24 +4556,24 @@
           .join('\n') || e.preview
       );
     }
-    function tb({
+    function tx({
       t: e,
       email: t,
       api: n,
       onArchive: i,
       onDelete: a,
-      onSpam: r,
+      onSpam: l,
       onFlag: o,
       onUnread: c,
       onReply: u,
       onForward: d,
     }) {
       let h,
-        [m, f] = (0, l.useState)(null),
-        [p, g] = (0, l.useState)(!1),
-        [y, b] = (0, l.useState)(0),
-        w = `/api/render?account=${encodeURIComponent(n.accountId)}&email=${encodeURIComponent(t.id)}&theme=${'dark' === (h = document.documentElement.dataset.theme) || 'amoled' === h || 'midnight' === h ? 'dark' : 'light'}${p ? '&remote=1' : ''}`;
-      ((0, l.useEffect)(() => {
+        [m, f] = (0, r.useState)(null),
+        [p, g] = (0, r.useState)(!1),
+        [y, b] = (0, r.useState)(0),
+        x = `/api/render?account=${encodeURIComponent(n.accountId)}&email=${encodeURIComponent(t.id)}&theme=${'dark' === (h = document.documentElement.dataset.theme) || 'amoled' === h || 'midnight' === h ? 'dark' : 'light'}${p ? '&remote=1' : ''}`;
+      ((0, r.useEffect)(() => {
         let e = !1;
         return (
           f(null),
@@ -4505,19 +4586,19 @@
           }
         );
       }, [n, t.id]),
-        (0, l.useEffect)(() => {
+        (0, r.useEffect)(() => {
           let e = !1;
           return (
             b(0),
-            fetch(w, { method: 'HEAD' }).then((t) => {
+            fetch(x, { method: 'HEAD' }).then((t) => {
               e || b(Number(t.headers.get('x-nexus-blocked-remote') ?? '0'));
             }),
             () => {
               e = !0;
             }
           );
-        }, [w]));
-      let x = 'rounded-lg px-3 py-1.5 hover:bg-hover disabled:opacity-50';
+        }, [x]));
+      let w = 'rounded-lg px-3 py-1.5 hover:bg-hover disabled:opacity-50';
       return (0, s.jsxs)('article', {
         className: 'flex min-h-0 flex-1 flex-col bg-surface',
         'aria-labelledby': 'nm-reader-subject',
@@ -4529,7 +4610,7 @@
             children: [
               (0, s.jsx)('button', {
                 type: 'button',
-                className: x,
+                className: w,
                 disabled: !m,
                 onClick: () => {
                   m && u(m, !1);
@@ -4538,7 +4619,7 @@
               }),
               (0, s.jsx)('button', {
                 type: 'button',
-                className: x,
+                className: w,
                 disabled: !m,
                 onClick: () => {
                   m && u(m, !0);
@@ -4547,24 +4628,24 @@
               }),
               (0, s.jsx)('button', {
                 type: 'button',
-                className: x,
+                className: w,
                 disabled: !m,
                 onClick: () => {
                   m && d(m);
                 },
                 children: e.forward,
               }),
-              (0, s.jsx)('button', { type: 'button', className: x, onClick: i, children: e.archive }),
-              (0, s.jsx)('button', { type: 'button', className: x, onClick: r, children: e.spam }),
-              (0, s.jsx)('button', { type: 'button', className: x, onClick: a, children: e.delete }),
+              (0, s.jsx)('button', { type: 'button', className: w, onClick: i, children: e.archive }),
+              (0, s.jsx)('button', { type: 'button', className: w, onClick: l, children: e.spam }),
+              (0, s.jsx)('button', { type: 'button', className: w, onClick: a, children: e.delete }),
               (0, s.jsx)('button', {
                 type: 'button',
-                className: x,
+                className: w,
                 'aria-pressed': !!t.keywords.$flagged,
                 onClick: o,
                 children: e.flag,
               }),
-              (0, s.jsx)('button', { type: 'button', className: x, onClick: c, children: e.markUnread }),
+              (0, s.jsx)('button', { type: 'button', className: w, onClick: c, children: e.markUnread }),
             ],
           }),
           (0, s.jsxs)('header', {
@@ -4578,7 +4659,7 @@
               (0, s.jsxs)('p', {
                 children: [
                   (0, s.jsxs)('span', { className: 'text-muted', children: [e.from, ': '] }),
-                  (t.from ?? []).map(ta).join(', '),
+                  (t.from ?? []).map(tl).join(', '),
                 ],
               }),
               (0, s.jsxs)('p', {
@@ -4586,8 +4667,8 @@
                 children: [
                   e.to,
                   ': ',
-                  (t.to ?? []).map(ta).join(', '),
-                  t.cc?.length ? ` \xb7 ${e.cc}: ${t.cc.map(ta).join(', ')}` : '',
+                  (t.to ?? []).map(tl).join(', '),
+                  t.cc?.length ? ` \xb7 ${e.cc}: ${t.cc.map(tl).join(', ')}` : '',
                 ],
               }),
             ],
@@ -4611,7 +4692,7 @@
             : null,
           (0, s.jsx)('iframe', {
             title: t.subject || e.noSubject,
-            src: w,
+            src: x,
             sandbox: 'allow-popups allow-popups-to-escape-sandbox',
             className: 'min-h-0 w-full flex-1 border-0 bg-surface',
           }),
@@ -4638,15 +4719,15 @@
         ],
       });
     }
-    function tw({ t: e, seed: t, composer: n, identities: i, onClose: a, onSent: r, onUndone: o }) {
-      let [c, u] = (0, l.useState)([]),
-        [d, h] = (0, l.useState)(() =>
+    function tw({ t: e, seed: t, composer: n, identities: i, onClose: a, onSent: l, onUndone: o }) {
+      let [c, u] = (0, r.useState)([]),
+        [d, h] = (0, r.useState)(() =>
           (function (e) {
-            var t, n, i, s, a, r, l, o;
+            var t, n, i, s, a, l, r, o;
             let c = { identityId: '', to: '', cc: '', bcc: '', subject: '', text: '' };
             if (e.replyTo) {
-              let r,
-                l,
+              let l,
+                r,
                 o,
                 u,
                 d,
@@ -4656,20 +4737,20 @@
                   ((t = e.replyTo),
                   (n = e.own ?? []),
                   (i = e.all ?? !1),
-                  (s = ty(e.replyTo)),
+                  (s = tb(e.replyTo)),
                   (a = (e, t) => `${t}, ${e}:`),
-                  (r = new Set(n.map((e) => e.toLowerCase()))),
-                  (l = t.replyTo?.length ? t.replyTo : (t.from ?? [])),
+                  (l = new Set(n.map((e) => e.toLowerCase()))),
+                  (r = t.replyTo?.length ? t.replyTo : (t.from ?? [])),
                   0 ===
                     (u = (o = (e, t) => {
                       let n = [],
                         i = new Set(t);
                       for (let t of e) {
                         let e = t.email.toLowerCase();
-                        i.has(e) || r.has(e) || (i.add(e), n.push(t));
+                        i.has(e) || l.has(e) || (i.add(e), n.push(t));
                       }
                       return n;
-                    })(l, new Set())).length && (u = o(t.to ?? [], new Set())),
+                    })(r, new Set())).length && (u = o(t.to ?? [], new Set())),
                   (d = i
                     ? o([...(t.to ?? []), ...(t.cc ?? [])], new Set(u.map((e) => e.email.toLowerCase())))
                     : []),
@@ -4683,7 +4764,7 @@
                     references: [...(t.references ?? []), ...h],
                     quotedText: `
 
-${a(m ? ta(m) : '', t.sentAt ?? t.receivedAt)}
+${a(m ? tl(m) : '', t.sentAt ?? t.receivedAt)}
 ${s
   .split('\n')
   .map((e) => (e.startsWith('>') ? `>${e}` : `> ${e}`))
@@ -4691,8 +4772,8 @@ ${s
                   });
               return {
                 ...c,
-                to: f.to.map(ta).join(', '),
-                cc: f.cc.map(ta).join(', '),
+                to: f.to.map(tl).join(', '),
+                cc: f.cc.map(tl).join(', '),
                 subject: f.subject,
                 text: f.quotedText,
                 inReplyTo: f.inReplyTo,
@@ -4701,40 +4782,57 @@ ${s
             }
             if (e.forward) {
               let t =
-                ((r = e.forward),
-                (l = ty(e.forward)),
+                ((l = e.forward),
+                (r = tb(e.forward)),
                 (o = (e) => `---------- Forwarded message ----------
 From: ${e.from}
 Date: ${e.date}
 Subject: ${e.subject}
 To: ${e.to}`),
                 {
-                  subject: tr(r.subject, 'Fwd'),
+                  subject: tr(l.subject, 'Fwd'),
                   text: `
 
-${o({ from: (r.from ?? []).map(ta).join(', '), to: (r.to ?? []).map(ta).join(', '), date: r.sentAt ?? r.receivedAt, subject: r.subject ?? '' })}
+${o({ from: (l.from ?? []).map(tl).join(', '), to: (l.to ?? []).map(tl).join(', '), date: l.sentAt ?? l.receivedAt, subject: l.subject ?? '' })}
 
-${l}`,
+${r}`,
                 });
               return { ...c, subject: t.subject, text: t.text };
             }
             return c;
           })(t),
         ),
-        [m, f] = (0, l.useState)(null),
-        [p, g] = (0, l.useState)(!1),
-        [y, b] = (0, l.useState)(!1),
-        [w, x] = (0, l.useState)(''),
-        v = (0, l.useRef)(!1);
-      ((0, l.useEffect)(() => {
+        [m, f] = (0, r.useState)(null),
+        [p, g] = (0, r.useState)(!1),
+        [y, b] = (0, r.useState)(!1),
+        [x, w] = (0, r.useState)(''),
+        v = (0, r.useRef)(!1);
+      ((0, r.useEffect)(() => {
         i().then((e) => {
-          (u(e), h((t) => (t.identityId ? t : { ...t, identityId: e[0]?.id ?? '' })));
+          (u(e),
+            h((t) => {
+              var n, i;
+              if (t.identityId) return t;
+              let s = e[0];
+              return {
+                ...t,
+                identityId: s?.id ?? '',
+                text:
+                  ((n = t.text),
+                  (i = s?.textSignature ?? '').trim()
+                    ? `
+
+-- 
+${i.trim()}${n}`
+                    : n),
+              };
+            }));
         });
       }, [i]),
-        (0, l.useEffect)(() => {
+        (0, r.useEffect)(() => {
           if (!v.current) return;
           let e = setTimeout(() => {
-            let e = tl(d, c);
+            let e = to(d, c);
             e.draft &&
               n.saveDraft(e.draft).then(() => {
                 g(!0);
@@ -4747,9 +4845,9 @@ ${l}`,
       let S = (e) => (t) => {
         ((v.current = !0), g(!1), h({ ...d, [e]: t.target.value }));
       };
-      async function E() {
-        let t = w ? new Date(w) : void 0,
-          i = tl(d, c);
+      async function j() {
+        let t = x ? new Date(x) : void 0,
+          i = to(d, c);
         if (!i.draft)
           return void f(
             'invalid-recipients' === i.problem
@@ -4761,7 +4859,7 @@ ${l}`,
           let { submissionId: e } = await n.send(i.draft, d.identityId, t);
           ((v.current = !1),
             a(),
-            r(() => {
+            l(() => {
               n.undo(e).then((e) => {
                 e && o();
               });
@@ -4772,7 +4870,7 @@ ${l}`,
           b(!1);
         }
       }
-      let T = 'w-full rounded-lg border border-line bg-canvas px-3 py-2';
+      let E = 'w-full rounded-lg border border-line bg-canvas px-3 py-2';
       return (0, s.jsxs)('section', {
         role: 'dialog',
         'aria-modal': 'false',
@@ -4780,7 +4878,7 @@ ${l}`,
         className:
           'nm-enter fixed right-6 bottom-0 flex w-[min(640px,calc(100vw-2rem))] flex-col gap-2 rounded-t-2xl border border-line bg-raised p-4 shadow-xl',
         onKeyDown: (e) => {
-          ('Enter' === e.key && (e.ctrlKey || e.metaKey) && E(), 'Escape' === e.key && a());
+          ('Enter' === e.key && (e.ctrlKey || e.metaKey) && j(), 'Escape' === e.key && a());
         },
         children: [
           (0, s.jsx)('h2', {
@@ -4791,7 +4889,7 @@ ${l}`,
           (0, s.jsxs)('form', {
             className: 'flex flex-col gap-2',
             onSubmit: (e) => {
-              (e.preventDefault(), E());
+              (e.preventDefault(), j());
             },
             children: [
               (0, s.jsxs)('label', {
@@ -4799,10 +4897,10 @@ ${l}`,
                 children: [
                   (0, s.jsx)('span', { className: 'w-12 text-muted', children: e.from }),
                   (0, s.jsx)('select', {
-                    className: T,
+                    className: E,
                     value: d.identityId,
                     onChange: S('identityId'),
-                    children: c.map((e) => (0, s.jsx)('option', { value: e.id, children: ta(e) }, e.id)),
+                    children: c.map((e) => (0, s.jsx)('option', { value: e.id, children: tl(e) }, e.id)),
                   }),
                 ],
               }),
@@ -4814,7 +4912,7 @@ ${l}`,
                     children: [
                       (0, s.jsx)('span', { className: 'w-12 text-muted', children: e[t] }),
                       (0, s.jsx)('input', {
-                        className: T,
+                        className: E,
                         value: d[t],
                         onChange: S(t),
                         autoComplete: 'email',
@@ -4828,12 +4926,12 @@ ${l}`,
                 className: 'flex items-center gap-2',
                 children: [
                   (0, s.jsx)('span', { className: 'w-12 text-muted', children: e.subject }),
-                  (0, s.jsx)('input', { className: T, value: d.subject, onChange: S('subject') }),
+                  (0, s.jsx)('input', { className: E, value: d.subject, onChange: S('subject') }),
                 ],
               }),
               (0, s.jsx)('textarea', {
                 'aria-label': e.compose,
-                className: `${T} min-h-60`,
+                className: `${E} min-h-60`,
                 value: d.text,
                 onChange: S('text'),
               }),
@@ -4846,7 +4944,7 @@ ${l}`,
                     disabled: y,
                     className:
                       'rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent disabled:opacity-50',
-                    children: w ? e.schedule : e.send,
+                    children: x ? e.schedule : e.send,
                   }),
                   (0, s.jsxs)('label', {
                     className: 'flex items-center gap-2',
@@ -4854,10 +4952,10 @@ ${l}`,
                       (0, s.jsx)('span', { className: 'text-muted', children: e.sendLater }),
                       (0, s.jsx)('input', {
                         type: 'datetime-local',
-                        value: w,
+                        value: x,
                         className: 'rounded-lg border border-line bg-canvas px-2 py-1',
                         onChange: (e) => {
-                          x(e.target.value);
+                          w(e.target.value);
                         },
                       }),
                     ],
@@ -4880,14 +4978,289 @@ ${l}`,
         ],
       });
     }
-    let tx = ['inbox', 'drafts', 'sent', 'archive', 'junk', 'trash'];
     function tv(e) {
-      let t = e.role ? tx.indexOf(e.role) : -1;
-      return -1 === t ? tx.length : t;
+      return `"${e.replace(/[\\"]/g, (e) => `\\${e}`)}"`;
     }
-    function tS({ t: e, mailboxes: t, current: n, onOpen: i, onCompose: a, onDrop: r }) {
-      let l = [...t].sort(
-        (e, t) => tv(e) - tv(t) || e.sortOrder - t.sortOrder || e.name.localeCompare(t.name),
+    let tS = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/,
+      tj = '# nexus-rules ',
+      tE = 'nexus-rules';
+    function tT(e, t, n) {
+      return {
+        ...e,
+        actions: [
+          'move' === t
+            ? { type: 'move', folder: n }
+            : 'forward' === t
+              ? { type: 'forward', address: n }
+              : { type: t },
+        ],
+      };
+    }
+    function tI(e) {
+      return e?.type === 'move' ? e.folder : e?.type === 'forward' ? e.address : '';
+    }
+    function tA({ t: e, api: t, folders: n, onClose: i }) {
+      let [a, l] = (0, r.useState)(null),
+        [o, c] = (0, r.useState)(null),
+        u = n[0]?.name ?? '';
+      if (
+        ((0, r.useEffect)(() => {
+          t.sieveScript(tE).then((e) => {
+            l(
+              (function (e) {
+                let t = e?.split('\n', 1)[0] ?? '';
+                if (!t.startsWith(tj)) return [];
+                try {
+                  let e = JSON.parse(t.slice(tj.length));
+                  return Array.isArray(e) ? e : [];
+                } catch {
+                  return [];
+                }
+              })(e?.content),
+            );
+          });
+        }, [t]),
+        !a)
+      )
+        return null;
+      let d = (e, t) => {
+        (l(a.map((n, i) => (i === e ? t : n))), c(null));
+      };
+      async function h(n) {
+        let i = n.findIndex(
+          (e) =>
+            (function (e) {
+              let t = [];
+              for (let n of (e.value.trim() || t.push('empty-value'),
+              0 === e.actions.length && t.push('no-actions'),
+              e.actions))
+                ('forward' !== n.type || tS.test(n.address.trim()) || t.push('invalid-forward'),
+                  'move' !== n.type || n.folder.trim() || t.push('empty-folder'));
+              return t;
+            })(e).length > 0,
+        );
+        if (i >= 0) return void c(`${e.ruleInvalid} ${i + 1}`);
+        try {
+          (await t.saveSieveScript(
+            tE,
+            `${tj}${JSON.stringify(n)}
+${(function (e) {
+  let t = new Set(['fileinto', 'imap4flags']);
+  e.some((e) => e.actions.some((e) => 'forward' === e.type)) && t.add('copy');
+  let n = [`require [${[...t].sort().map(tv).join(', ')}];`];
+  for (let t of e) {
+    for (let e of (n.push(
+      '',
+      `# ${t.name.replace(/[\r\n]+/g, ' ')}`,
+      `if ${(function (e) {
+        let t = 'is' === e.match ? ':is' : ':contains';
+        return 'subject' === e.field
+          ? `header ${t} "subject" ${tv(e.value)}`
+          : `address ${t} ${tv(e.field)} ${tv(e.value)}`;
+      })(t)} {`,
+    ),
+    t.actions))
+      n.push(
+        `  ${(function (e) {
+          switch (e.type) {
+            case 'move':
+              return `fileinto ${tv(e.folder)};`;
+            case 'flag':
+              return 'addflag "\\\\Flagged";';
+            case 'read':
+              return 'addflag "\\\\Seen";';
+            case 'forward':
+              return `redirect :copy ${tv(e.address)};`;
+            case 'discard':
+              return 'discard;';
+          }
+        })(e)}`,
+      );
+    (t.stop && n.push('  stop;'), n.push('}'));
+  }
+  return `${n.join('\n')}
+`;
+})(n)}`,
+          ),
+            c(e.saved));
+        } catch (t) {
+          c(`${e.saveFailed} ${t instanceof Error ? t.message : ''}`.trim());
+        }
+      }
+      let m = 'rounded-lg border border-line bg-canvas px-2 py-1';
+      return (0, s.jsxs)('section', {
+        role: 'dialog',
+        'aria-labelledby': 'nm-rules-title',
+        className:
+          'nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(720px,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto rounded-2xl border border-line bg-raised p-5 shadow-xl',
+        children: [
+          (0, s.jsx)('h2', { id: 'nm-rules-title', className: 'text-lg font-semibold', children: e.rules }),
+          0 === a.length ? (0, s.jsx)('p', { className: 'text-muted', children: e.noRules }) : null,
+          (0, s.jsx)('ol', {
+            className: 'flex flex-col gap-3',
+            children: a.map((t, i) => {
+              let r = t.actions[0],
+                o = r?.type ?? 'move';
+              return (0, s.jsxs)(
+                'li',
+                {
+                  className: 'flex flex-wrap items-center gap-2 rounded-xl bg-surface p-3',
+                  children: [
+                    (0, s.jsx)('input', {
+                      'aria-label': e.ruleName,
+                      className: m,
+                      placeholder: e.ruleName,
+                      value: t.name,
+                      onChange: (e) => {
+                        d(i, { ...t, name: e.target.value });
+                      },
+                    }),
+                    (0, s.jsxs)('select', {
+                      'aria-label': e.ruleField,
+                      className: m,
+                      value: t.field,
+                      onChange: (e) => {
+                        d(i, { ...t, field: e.target.value });
+                      },
+                      children: [
+                        (0, s.jsx)('option', { value: 'from', children: e.from }),
+                        (0, s.jsx)('option', { value: 'to', children: e.to }),
+                        (0, s.jsx)('option', { value: 'subject', children: e.subject }),
+                      ],
+                    }),
+                    (0, s.jsxs)('select', {
+                      'aria-label': e.ruleMatch,
+                      className: m,
+                      value: t.match,
+                      onChange: (e) => {
+                        d(i, { ...t, match: e.target.value });
+                      },
+                      children: [
+                        (0, s.jsx)('option', { value: 'contains', children: e.contains }),
+                        (0, s.jsx)('option', { value: 'is', children: e.equals }),
+                      ],
+                    }),
+                    (0, s.jsx)('input', {
+                      'aria-label': e.ruleValue,
+                      className: m,
+                      value: t.value,
+                      onChange: (e) => {
+                        d(i, { ...t, value: e.target.value });
+                      },
+                    }),
+                    (0, s.jsxs)('select', {
+                      'aria-label': e.ruleAction,
+                      className: m,
+                      value: o,
+                      onChange: (e) => {
+                        let n = e.target.value;
+                        d(i, tT(t, n, 'move' === n ? u : ''));
+                      },
+                      children: [
+                        (0, s.jsx)('option', { value: 'move', children: e.moveTo }),
+                        (0, s.jsx)('option', { value: 'flag', children: e.flag }),
+                        (0, s.jsx)('option', { value: 'read', children: e.markRead }),
+                        (0, s.jsx)('option', { value: 'forward', children: e.forward }),
+                        (0, s.jsx)('option', { value: 'discard', children: e.delete }),
+                      ],
+                    }),
+                    'move' === o
+                      ? (0, s.jsx)('select', {
+                          'aria-label': e.folders,
+                          className: m,
+                          value: tI(r),
+                          onChange: (e) => {
+                            d(i, tT(t, 'move', e.target.value));
+                          },
+                          children: n.map((e) =>
+                            (0, s.jsx)('option', { value: e.name, children: e.name }, e.id),
+                          ),
+                        })
+                      : null,
+                    'forward' === o
+                      ? (0, s.jsx)('input', {
+                          'aria-label': e.to,
+                          className: m,
+                          value: tI(r),
+                          onChange: (e) => {
+                            d(i, tT(t, 'forward', e.target.value));
+                          },
+                        })
+                      : null,
+                    (0, s.jsxs)('label', {
+                      className: 'flex items-center gap-1',
+                      children: [
+                        (0, s.jsx)('input', {
+                          type: 'checkbox',
+                          checked: t.stop,
+                          onChange: (e) => {
+                            d(i, { ...t, stop: e.target.checked });
+                          },
+                        }),
+                        (0, s.jsx)('span', { children: e.stopRules }),
+                      ],
+                    }),
+                    (0, s.jsx)('button', {
+                      type: 'button',
+                      className: 'text-danger',
+                      onClick: () => {
+                        l(a.filter((e, t) => t !== i));
+                      },
+                      children: e.delete,
+                    }),
+                  ],
+                },
+                i,
+              );
+            }),
+          }),
+          (0, s.jsx)('p', { role: 'status', className: 'text-muted', children: o }),
+          (0, s.jsxs)('div', {
+            className: 'flex gap-2',
+            children: [
+              (0, s.jsx)('button', {
+                type: 'button',
+                className: 'rounded-lg px-3 py-2 hover:bg-hover',
+                onClick: () => {
+                  l([
+                    ...a,
+                    {
+                      name: '',
+                      field: 'from',
+                      match: 'contains',
+                      value: '',
+                      actions: [{ type: 'move', folder: u }],
+                      stop: !1,
+                    },
+                  ]);
+                },
+                children: e.addRule,
+              }),
+              (0, s.jsx)('button', {
+                type: 'button',
+                className: 'rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent',
+                onClick: () => void h(a),
+                children: e.save,
+              }),
+              (0, s.jsx)('button', {
+                type: 'button',
+                className: 'rounded-lg px-3 py-2 hover:bg-hover',
+                onClick: i,
+                children: e.close,
+              }),
+            ],
+          }),
+        ],
+      });
+    }
+    let tO = ['inbox', 'drafts', 'sent', 'archive', 'junk', 'trash'];
+    function tN(e) {
+      let t = e.role ? tO.indexOf(e.role) : -1;
+      return -1 === t ? tO.length : t;
+    }
+    function tC({ t: e, mailboxes: t, current: n, onOpen: i, onCompose: a, onDrop: l }) {
+      let r = [...t].sort(
+        (e, t) => tN(e) - tN(t) || e.sortOrder - t.sortOrder || e.name.localeCompare(t.name),
       );
       return (0, s.jsxs)('nav', {
         className: 'flex min-h-0 flex-col gap-2 p-3 max-lg:hidden',
@@ -4901,7 +5274,7 @@ ${l}`,
           }),
           (0, s.jsx)('ul', {
             className: 'flex flex-col gap-0.5 overflow-y-auto',
-            children: l.map((e) =>
+            children: r.map((e) =>
               (0, s.jsx)(
                 'li',
                 {
@@ -4919,7 +5292,7 @@ ${l}`,
                       t.preventDefault();
                       let n = JSON.parse(t.dataTransfer.getData('application/x-nexus-emails') || '[]');
                       Array.isArray(n) &&
-                        r(
+                        l(
                           n.filter((e) => 'string' == typeof e),
                           e.id,
                         );
@@ -4939,14 +5312,14 @@ ${l}`,
         ],
       });
     }
-    let tE = ['light', 'dark', 'amoled', 'midnight'],
-      tT = { light: 'themeLight', dark: 'themeDark', amoled: 'themeAmoled', midnight: 'themeMidnight' };
-    function tI({ t: e }) {
-      let [t, n] = (0, l.useState)('light');
+    let tk = ['light', 'dark', 'amoled', 'midnight'],
+      tM = { light: 'themeLight', dark: 'themeDark', amoled: 'themeAmoled', midnight: 'themeMidnight' };
+    function tz({ t: e }) {
+      let [t, n] = (0, r.useState)('light');
       return (
-        (0, l.useEffect)(() => {
+        (0, r.useEffect)(() => {
           let e = document.documentElement.dataset.theme;
-          tE.includes(e) && n(e);
+          tk.includes(e) && n(e);
         }, []),
         (0, s.jsxs)('label', {
           className: 'flex items-center gap-2',
@@ -4963,23 +5336,177 @@ ${l}`,
                   localStorage.setItem('nm-theme', t);
                 } catch {}
               },
-              children: tE.map((t) => (0, s.jsx)('option', { value: t, children: e[tT[t]] }, t)),
+              children: tk.map((t) => (0, s.jsx)('option', { value: t, children: e[tM[t]] }, t)),
             }),
           ],
         })
       );
     }
-    async function tj() {
-      let e = new D({
+    function tD(e) {
+      if (!e) return '';
+      let t = new Date(e),
+        n = 6e4 * t.getTimezoneOffset();
+      return new Date(t.getTime() - n).toISOString().slice(0, 16);
+    }
+    function t_(e) {
+      return e ? new Date(e).toISOString().replace(/\.\d{3}Z$/, 'Z') : null;
+    }
+    function tR({ t: e, api: t, onClose: n }) {
+      let [i, a] = (0, r.useState)(null),
+        [l, o] = (0, r.useState)(null);
+      if (
+        ((0, r.useEffect)(() => {
+          t.vacation().then((e) => {
+            a(
+              e ?? {
+                id: 'singleton',
+                isEnabled: !1,
+                fromDate: null,
+                toDate: null,
+                subject: null,
+                textBody: null,
+                htmlBody: null,
+              },
+            );
+          });
+        }, [t]),
+        !i)
+      )
+        return null;
+      let c = (e) => {
+          (a({ ...i, ...e }), o(null));
+        },
+        u = 'w-full rounded-lg border border-line bg-canvas px-3 py-2';
+      return (0, s.jsxs)('section', {
+        role: 'dialog',
+        'aria-labelledby': 'nm-vacation-title',
+        className:
+          'nm-enter fixed top-16 right-6 flex w-[min(480px,calc(100vw-2rem))] flex-col gap-3 rounded-2xl border border-line bg-raised p-5 shadow-xl',
+        children: [
+          (0, s.jsx)('h2', {
+            id: 'nm-vacation-title',
+            className: 'text-lg font-semibold',
+            children: e.vacation,
+          }),
+          (0, s.jsxs)('label', {
+            className: 'flex items-center gap-2',
+            children: [
+              (0, s.jsx)('input', {
+                type: 'checkbox',
+                checked: i.isEnabled,
+                onChange: (e) => {
+                  c({ isEnabled: e.target.checked });
+                },
+              }),
+              (0, s.jsx)('span', { children: e.vacationOn }),
+            ],
+          }),
+          (0, s.jsxs)('div', {
+            className: 'flex gap-2',
+            children: [
+              (0, s.jsxs)('label', {
+                className: 'flex flex-1 flex-col gap-1',
+                children: [
+                  (0, s.jsx)('span', { className: 'text-muted', children: e.vacationFrom }),
+                  (0, s.jsx)('input', {
+                    type: 'datetime-local',
+                    className: u,
+                    value: tD(i.fromDate),
+                    onChange: (e) => {
+                      c({ fromDate: t_(e.target.value) });
+                    },
+                  }),
+                ],
+              }),
+              (0, s.jsxs)('label', {
+                className: 'flex flex-1 flex-col gap-1',
+                children: [
+                  (0, s.jsx)('span', { className: 'text-muted', children: e.vacationTo }),
+                  (0, s.jsx)('input', {
+                    type: 'datetime-local',
+                    className: u,
+                    value: tD(i.toDate),
+                    onChange: (e) => {
+                      c({ toDate: t_(e.target.value) });
+                    },
+                  }),
+                ],
+              }),
+            ],
+          }),
+          (0, s.jsxs)('label', {
+            className: 'flex flex-col gap-1',
+            children: [
+              (0, s.jsx)('span', { className: 'text-muted', children: e.subject }),
+              (0, s.jsx)('input', {
+                className: u,
+                value: i.subject ?? '',
+                onChange: (e) => {
+                  c({ subject: e.target.value || null });
+                },
+              }),
+            ],
+          }),
+          (0, s.jsxs)('label', {
+            className: 'flex flex-col gap-1',
+            children: [
+              (0, s.jsx)('span', { className: 'text-muted', children: e.vacationText }),
+              (0, s.jsx)('textarea', {
+                className: `${u} min-h-32`,
+                value: i.textBody ?? '',
+                onChange: (e) => {
+                  c({ textBody: e.target.value || null });
+                },
+              }),
+            ],
+          }),
+          (0, s.jsx)('p', { role: 'status', className: 'text-muted', children: l }),
+          (0, s.jsxs)('div', {
+            className: 'flex gap-2',
+            children: [
+              (0, s.jsx)('button', {
+                type: 'button',
+                className: 'rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent',
+                onClick: () => {
+                  t.setVacation({
+                    isEnabled: i.isEnabled,
+                    fromDate: i.fromDate,
+                    toDate: i.toDate,
+                    subject: i.subject,
+                    textBody: i.textBody,
+                    htmlBody: i.htmlBody,
+                  })
+                    .then(() => {
+                      o(e.saved);
+                    })
+                    .catch(() => {
+                      o(e.saveFailed);
+                    });
+                },
+                children: e.save,
+              }),
+              (0, s.jsx)('button', {
+                type: 'button',
+                className: 'rounded-lg px-3 py-2 hover:bg-hover',
+                onClick: n,
+                children: e.close,
+              }),
+            ],
+          }),
+        ],
+      });
+    }
+    async function tL() {
+      let e = new R({
           sessionUrl: `${window.location.origin}/.well-known/jmap`,
           sameOrigin: !0,
           headers: { 'x-requested-with': 'nexus' },
         }),
-        t = await $.open(e),
-        n = await V.open(indexedDB, t.accountId),
-        i = new tf(t, new J(t, n));
+        t = await U.open(e),
+        n = await Y.open(indexedDB, t.accountId),
+        i = new tp(t, new Z(t, n));
       await i.start();
-      let s = P(e, {
+      let s = W(e, {
         types: ['Email', 'Mailbox', 'EmailSubmission'],
         onStateChange: (e) => {
           i.onStateChange(e);
@@ -4995,24 +5522,26 @@ ${l}`,
         },
       };
     }
-    let tA = () => () => void 0;
+    let t$ = () => () => void 0;
     e.s(
       [
         'MailApp',
         0,
         function ({ email: e, name: t, locale: n }) {
-          let i = 'en' === n ? tg : tp,
-            [a, r] = (0, l.useState)(null),
-            [o, c] = (0, l.useState)(null),
-            [u, d] = (0, l.useState)(null),
-            [h, m] = (0, l.useState)(null);
-          (0, l.useEffect)(() => {
+          let i = 'en' === n ? ty : tg,
+            [a, l] = (0, r.useState)(null),
+            [o, c] = (0, r.useState)(null),
+            [u, d] = (0, r.useState)(null),
+            [h, m] = (0, r.useState)(null),
+            [f, p] = (0, r.useState)(!1),
+            [g, y] = (0, r.useState)(!1);
+          (0, r.useEffect)(() => {
             let e = null,
               t = !1;
             return (
-              tj()
+              tL()
                 .then((n) => {
-                  t ? n.stop() : ((e = n), r(n));
+                  t ? n.stop() : ((e = n), l(n));
                 })
                 .catch((e) => {
                   401 === e.status
@@ -5024,46 +5553,46 @@ ${l}`,
               }
             );
           }, []);
-          let f = a?.controller,
-            p = (0, l.useSyncExternalStore)(f?.subscribe ?? tA, f?.snapshot ?? (() => td), () => td),
-            g = (0, l.useMemo)(() => new Date(), [p.ids]),
-            y = (0, l.useMemo)(
-              () => p.ids.map((e) => p.emails[e]).filter((e) => void 0 !== e),
-              [p.ids, p.emails],
+          let b = a?.controller,
+            x = (0, r.useSyncExternalStore)(b?.subscribe ?? t$, b?.snapshot ?? (() => th), () => th),
+            w = (0, r.useMemo)(() => new Date(), [x.ids]),
+            v = (0, r.useMemo)(
+              () => x.ids.map((e) => x.emails[e]).filter((e) => void 0 !== e),
+              [x.ids, x.emails],
             ),
-            b = (0, l.useMemo)(() => {
-              let e = f?.mailbox('drafts'),
-                t = f?.mailbox('sent');
-              return a && e && t ? new to(a.api, { drafts: e.id, sent: t.id }) : null;
-            }, [a, f, p.mailboxes]),
-            w = (0, l.useCallback)(() => (f ? f.identities() : Promise.resolve([])), [f]),
-            x = (0, l.useCallback)(
+            S = (0, r.useMemo)(() => {
+              let e = b?.mailbox('drafts'),
+                t = b?.mailbox('sent');
+              return a && e && t ? new tc(a.api, { drafts: e.id, sent: t.id }) : null;
+            }, [a, b, x.mailboxes]),
+            j = (0, r.useCallback)(() => (b ? b.identities() : Promise.resolve([])), [b]),
+            E = (0, r.useCallback)(
               (e) => {
-                !f ||
+                !b ||
                   e.target instanceof HTMLInputElement ||
                   e.target instanceof HTMLTextAreaElement ||
                   ('c' === e.key
                     ? d({})
                     : 'e' === e.key
-                      ? f.moveToRole('archive')
+                      ? b.moveToRole('archive')
                       : '#' === e.key || 'Delete' === e.key
-                        ? f.moveToRole('trash')
+                        ? b.moveToRole('trash')
                         : 's' === e.key
-                          ? f.toggleFlag()
+                          ? b.toggleFlag()
                           : '/' === e.key &&
                             (e.preventDefault(), document.getElementById('nm-search')?.focus()));
               },
-              [f],
+              [b],
             );
           if (
-            ((0, l.useEffect)(
+            ((0, r.useEffect)(
               () => (
-                window.addEventListener('keydown', x),
+                window.addEventListener('keydown', E),
                 () => {
-                  window.removeEventListener('keydown', x);
+                  window.removeEventListener('keydown', E);
                 }
               ),
-              [x],
+              [E],
             ),
             o)
           )
@@ -5071,20 +5600,20 @@ ${l}`,
               className: 'grid h-full place-items-center p-8 text-center',
               children: (0, s.jsxs)('p', { role: 'alert', children: [i.error, ': ', o] }),
             });
-          let v = p.active ? p.emails[p.active] : void 0;
+          let T = x.active ? x.emails[x.active] : void 0;
           return (0, s.jsxs)('div', {
             className:
               'grid h-full grid-cols-[260px_minmax(320px,420px)_1fr] bg-canvas max-lg:grid-cols-[1fr]',
             children: [
-              (0, s.jsx)(tS, {
+              (0, s.jsx)(tC, {
                 t: i,
-                mailboxes: p.mailboxes,
-                current: p.mailboxId,
-                onOpen: (e) => void f?.openMailbox(e),
+                mailboxes: x.mailboxes,
+                current: x.mailboxId,
+                onOpen: (e) => void b?.openMailbox(e),
                 onCompose: () => {
                   d({});
                 },
-                onDrop: (e, t) => void f?.move(t, e),
+                onDrop: (e, t) => void b?.move(t, e),
               }),
               (0, s.jsxs)('section', {
                 className: 'flex min-h-0 flex-col border-x border-line bg-surface',
@@ -5096,7 +5625,7 @@ ${l}`,
                     onSubmit: (e) => {
                       e.preventDefault();
                       let t = new FormData(e.currentTarget).get('q');
-                      f?.search('string' == typeof t ? t : '');
+                      b?.search('string' == typeof t ? t : '');
                     },
                     children: [
                       (0, s.jsx)('label', {
@@ -5114,27 +5643,27 @@ ${l}`,
                       }),
                     ],
                   }),
-                  p.online
+                  x.online
                     ? null
                     : (0, s.jsx)('p', {
                         role: 'status',
                         className: 'bg-subtle px-3 py-2 text-muted',
                         children: i.offline,
                       }),
-                  p.error
+                  x.error
                     ? (0, s.jsxs)('p', {
                         role: 'alert',
                         className: 'px-3 py-2 text-danger',
-                        children: [i.error, ': ', p.error],
+                        children: [i.error, ': ', x.error],
                       })
                     : null,
                   (0, s.jsx)('div', {
                     className: 'min-h-0 flex-1',
-                    children: (0, s.jsx)(j, {
-                      messages: y,
-                      selected: p.selected,
-                      active: p.active,
-                      now: g,
+                    children: (0, s.jsx)(I, {
+                      messages: v,
+                      selected: x.selected,
+                      active: x.active,
+                      now: w,
                       locale: 'en' === n ? 'en-US' : 'pl-PL',
                       labels: {
                         list: i.list,
@@ -5142,11 +5671,11 @@ ${l}`,
                         unread: i.unread,
                         flagged: i.flagged,
                         attachment: i.attachment,
-                        empty: p.loading ? i.loading : i.empty,
+                        empty: x.loading ? i.loading : i.empty,
                       },
-                      onOpen: (e) => void f?.open(e),
-                      onSelectionChange: (e) => f?.select(e),
-                      onEndReached: () => void f?.loadMore(),
+                      onOpen: (e) => void b?.open(e),
+                      onSelectionChange: (e) => b?.select(e),
+                      onEndReached: () => void b?.loadMore(),
                       onDragStart: (e, t) => {
                         (t.dataTransfer.setData('application/x-nexus-emails', JSON.stringify(e)),
                           (t.dataTransfer.effectAllowed = 'move'));
@@ -5163,7 +5692,23 @@ ${l}`,
                       'flex items-center justify-end gap-3 border-b border-line bg-surface px-4 py-2',
                     children: [
                       (0, s.jsx)('span', { className: 'text-muted', children: t || e }),
-                      (0, s.jsx)(tI, { t: i }),
+                      (0, s.jsx)('button', {
+                        type: 'button',
+                        className: 'rounded-lg px-3 py-1 hover:bg-hover',
+                        onClick: () => {
+                          y(!0);
+                        },
+                        children: i.rules,
+                      }),
+                      (0, s.jsx)('button', {
+                        type: 'button',
+                        className: 'rounded-lg px-3 py-1 hover:bg-hover',
+                        onClick: () => {
+                          p(!0);
+                        },
+                        children: i.vacation,
+                      }),
+                      (0, s.jsx)(tz, { t: i }),
                       (0, s.jsx)('form', {
                         action: '/auth/logout',
                         method: 'post',
@@ -5186,16 +5731,16 @@ ${l}`,
                       }),
                     ],
                   }),
-                  v && a
-                    ? (0, s.jsx)(tb, {
+                  T && a
+                    ? (0, s.jsx)(tx, {
                         t: i,
-                        email: v,
+                        email: T,
                         api: a.api,
-                        onArchive: () => void f?.moveToRole('archive', [v.id]),
-                        onDelete: () => void f?.moveToRole('trash', [v.id]),
-                        onSpam: () => void f?.moveToRole('junk', [v.id]),
-                        onFlag: () => void f?.toggleFlag([v.id]),
-                        onUnread: () => void f?.setKeyword([v.id], '$seen', !1),
+                        onArchive: () => void b?.moveToRole('archive', [T.id]),
+                        onDelete: () => void b?.moveToRole('trash', [T.id]),
+                        onSpam: () => void b?.moveToRole('junk', [T.id]),
+                        onFlag: () => void b?.toggleFlag([T.id]),
+                        onUnread: () => void b?.setKeyword([T.id], '$seen', !1),
                         onReply: (t, n) => {
                           d({ replyTo: t, all: n, own: [e] });
                         },
@@ -5209,12 +5754,12 @@ ${l}`,
                       }),
                 ],
               }),
-              u && b && f
+              u && S && b
                 ? (0, s.jsx)(tw, {
                     t: i,
                     seed: u,
-                    composer: b,
-                    identities: w,
+                    composer: S,
+                    identities: j,
                     onClose: () => {
                       d(null);
                     },
@@ -5223,6 +5768,25 @@ ${l}`,
                     },
                     onUndone: () => {
                       m({ text: i.undone });
+                    },
+                  })
+                : null,
+              g && a
+                ? (0, s.jsx)(tA, {
+                    t: i,
+                    api: a.api,
+                    folders: x.mailboxes,
+                    onClose: () => {
+                      y(!1);
+                    },
+                  })
+                : null,
+              f && a
+                ? (0, s.jsx)(tR, {
+                    t: i,
+                    api: a.api,
+                    onClose: () => {
+                      p(!1);
                     },
                   })
                 : null,

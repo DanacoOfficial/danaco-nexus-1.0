@@ -73,6 +73,10 @@ const pl = {
   markRead: 'Oznacz jako przeczytaną',
   stopRules: 'Zatrzymaj kolejne reguły',
   ruleInvalid: 'Uzupełnij regułę nr',
+  shortcuts: 'Skróty klawiszowe',
+  shortcutMove: 'Poprzednia / następna wiadomość',
+  shortcutOpen: 'Otwórz wiadomość',
+  shortcutSelect: 'Zaznacz kilka wiadomości',
 };
 
 export type MessageKey = keyof typeof pl;
@@ -148,6 +152,10 @@ const en: Record<MessageKey, string> = {
   markRead: 'Mark as read',
   stopRules: 'Stop further rules',
   ruleInvalid: 'Complete rule no.',
+  shortcuts: 'Keyboard shortcuts',
+  shortcutMove: 'Previous / next message',
+  shortcutOpen: 'Open message',
+  shortcutSelect: 'Select several messages',
 };
 
 export type Locale = 'pl' | 'en';

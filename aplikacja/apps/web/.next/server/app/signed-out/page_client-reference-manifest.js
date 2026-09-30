@@ -123,9 +123,9 @@ globalThis.__RSC_MANIFEST['/signed-out/page'] = {
   },
   edgeRscModuleMapping: {},
   entryCSSFiles: {
-    '[project]/apps/web/src/app/layout': [{ path: 'static/chunks/2nqvt-h5yk4bl.css', inlined: false }],
+    '[project]/apps/web/src/app/layout': [{ path: 'static/chunks/30rojfhx6kxj9.css', inlined: false }],
     '[project]/node_modules/.pnpm/next@16.3.7_@playwright+test@1.63.0_@types+node@24.19.0_react-dom@19.3.0_react@19.3.0__react@19.3.0/node_modules/next/dist/client/components/builtin/global-error':
-      [{ path: 'static/chunks/2nqvt-h5yk4bl.css', inlined: false }],
+      [{ path: 'static/chunks/30rojfhx6kxj9.css', inlined: false }],
   },
   entryJSFiles: {
     '[project]/apps/web/src/app/layout': ['static/chunks/09jo4ieqglqhc.js'],

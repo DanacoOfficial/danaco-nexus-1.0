@@ -1459,8 +1459,9 @@ module.exports = [
       }
     }
     let D = 'urn:ietf:params:jmap:mail',
-      E = 'urn:ietf:params:jmap:vacationresponse';
-    class F {
+      E = 'urn:ietf:params:jmap:vacationresponse',
+      F = 'urn:ietf:params:jmap:sieve';
+    class G {
       name;
       callId;
       response;
@@ -1486,7 +1487,7 @@ module.exports = [
         return c;
       }
     }
-    class G {
+    class H {
       client;
       calls = [];
       using = new Set(['urn:ietf:params:jmap:core']);
@@ -1496,7 +1497,7 @@ module.exports = [
       call(a, b, c = [D]) {
         for (let a of c) this.using.add(a);
         let d = `c${this.calls.length}`,
-          e = new F(a, d);
+          e = new G(a, d);
         return (this.calls.push({ invocation: [a, b, d], call: e }), e);
       }
       async send() {
@@ -1510,10 +1511,10 @@ module.exports = [
         return a.createdIds ?? {};
       }
     }
-    function H(a, b) {
+    function I(a, b) {
       return a.replace(/\{([a-zA-Z]+)\}/g, (a, c) => (c in b ? encodeURIComponent(b[c] ?? '') : a));
     }
-    class I {
+    class J {
       options;
       fetchImpl;
       timeoutMs;
@@ -1560,7 +1561,7 @@ module.exports = [
       async connect(a = !1) {
         if (this.session && !a) return this.session;
         let b = await this.authorizedFetch(this.options.sessionUrl, { method: 'GET' });
-        if (!b.ok) throw await I.failure(b);
+        if (!b.ok) throw await J.failure(b);
         let c = await b.json();
         return (
           (this.session = {
@@ -1585,12 +1586,12 @@ module.exports = [
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify(a),
           });
-        if (!c.ok) throw await I.failure(c);
+        if (!c.ok) throw await J.failure(c);
         let d = await c.json();
         return (d.sessionState !== b.state && (this.session = null), d);
       }
       batch() {
-        return new G(this);
+        return new H(this);
       }
       async call(a, b, c) {
         let d = this.batch(),
@@ -1599,24 +1600,24 @@ module.exports = [
       }
       async upload(a, b, c) {
         let d = await this.connect(),
-          e = await this.authorizedFetch(H(d.uploadUrl, { accountId: a }), {
+          e = await this.authorizedFetch(I(d.uploadUrl, { accountId: a }), {
             method: 'POST',
             headers: { 'content-type': c },
             body: b,
           });
-        if (!e.ok) throw await I.failure(e);
+        if (!e.ok) throw await J.failure(e);
         return await e.json();
       }
       async downloadUrl(a, b, c, d) {
-        return H((await this.connect()).downloadUrl, { accountId: a, blobId: b, name: c, type: d });
+        return I((await this.connect()).downloadUrl, { accountId: a, blobId: b, name: c, type: d });
       }
       async download(a, b, c, d) {
         let e = await this.authorizedFetch(await this.downloadUrl(a, b, c, d));
-        if (!e.ok) throw await I.failure(e);
+        if (!e.ok) throw await J.failure(e);
         return e;
       }
     }
-    let J = [
+    let K = [
         'id',
         'threadId',
         'mailboxIds',
@@ -1629,8 +1630,8 @@ module.exports = [
         'preview',
         'hasAttachment',
       ],
-      K = [
-        ...J,
+      L = [
+        ...K,
         'blobId',
         'messageId',
         'inReplyTo',
@@ -1645,15 +1646,15 @@ module.exports = [
         'htmlBody',
         'attachments',
       ],
-      L = [D, 'urn:ietf:params:jmap:submission'];
-    class M {
+      M = [D, 'urn:ietf:params:jmap:submission'];
+    class N {
       client;
       accountId;
       constructor(a, b) {
         ((this.client = a), (this.accountId = b));
       }
       static async open(a) {
-        return new M(a, await a.accountId(D));
+        return new N(a, await a.accountId(D));
       }
       async mailboxes() {
         return this.client.call('Mailbox/get', { accountId: this.accountId, ids: null });
@@ -1675,10 +1676,10 @@ module.exports = [
             collapseThreads: a.collapseThreads ?? !1,
             calculateTotal: !0,
           }),
-          d = b.call('Email/get', { accountId: this.accountId, '#ids': c.ref('/ids'), properties: J });
+          d = b.call('Email/get', { accountId: this.accountId, '#ids': c.ref('/ids'), properties: K });
         return (await b.send(), { query: c.result(), emails: d.result() });
       }
-      async emails(a, b = K) {
+      async emails(a, b = L) {
         return this.client.call('Email/get', {
           accountId: this.accountId,
           ids: a,
@@ -1701,7 +1702,7 @@ module.exports = [
         return this.client.call('Email/set', { accountId: this.accountId, destroy: a });
       }
       async identities() {
-        return this.client.call('Identity/get', { accountId: this.accountId, ids: null }, L);
+        return this.client.call('Identity/get', { accountId: this.accountId, ids: null }, M);
       }
       static draftObject(a, b) {
         let c = (a) => ({ name: a.name ?? null, email: a.email }),
@@ -1734,7 +1735,7 @@ module.exports = [
       async saveDraft(a, b, c) {
         let d = await this.client.call('Email/set', {
             accountId: this.accountId,
-            create: { draft: M.draftObject(a, b) },
+            create: { draft: N.draftObject(a, b) },
             ...(c ? { destroy: [c] } : {}),
           }),
           e = d.created?.draft;
@@ -1761,7 +1762,7 @@ module.exports = [
                 },
               },
             },
-            L,
+            M,
           ),
           d = c.created?.submission;
         if (!d) throw Error(`Message not submitted: ${c.notCreated?.submission?.type ?? 'unknown'}`);
@@ -1771,7 +1772,7 @@ module.exports = [
         let b = await this.client.call(
           'EmailSubmission/set',
           { accountId: this.accountId, update: { [a]: { undoStatus: 'canceled' } } },
-          L,
+          M,
         );
         return !!(b.updated && a in b.updated);
       }
@@ -1783,6 +1784,40 @@ module.exports = [
           ])
         ).list[0];
       }
+      async sieveScript(a) {
+        let b = (
+          await this.client.call('SieveScript/get', { accountId: this.accountId, ids: null }, [F])
+        ).list.find((b) => b.name === a);
+        if (!b) return null;
+        let c = await this.client.download(this.accountId, b.blobId, `${a}.siv`, 'application/sieve');
+        return { id: b.id, content: await c.text() };
+      }
+      async saveSieveScript(a, b) {
+        let { blobId: c } = await this.client.upload(
+            this.accountId,
+            new TextEncoder().encode(b),
+            'application/sieve',
+          ),
+          d = (
+            await this.client.call(
+              'SieveScript/get',
+              { accountId: this.accountId, ids: null, properties: ['name'] },
+              [F],
+            )
+          ).list.find((b) => b.name === a),
+          e = await this.client.call(
+            'SieveScript/set',
+            {
+              accountId: this.accountId,
+              ...(d
+                ? { update: { [d.id]: { blobId: c } }, onSuccessActivateScript: d.id }
+                : { create: { rules: { name: a, blobId: c } }, onSuccessActivateScript: '#rules' }),
+            },
+            [F],
+          ),
+          f = d ? e.notUpdated?.[d.id] : e.notCreated?.rules;
+        if (f) throw Error(`Sieve script not saved: ${f.type}${f.description ? ` (${f.description})` : ''}`);
+      }
       async setVacation(a) {
         let b = await this.client.call(
             'VacationResponse/set',
@@ -1793,7 +1828,7 @@ module.exports = [
         if (c) throw Error(`Vacation response not saved: ${c.type}`);
       }
     }
-    class N {
+    class O {
       buffer = '';
       event = '';
       data = [];
@@ -1831,10 +1866,10 @@ module.exports = [
         );
       }
     }
-    async function O(a, b) {
+    async function P(a, b) {
       let c = await a.connect(),
         d = new AbortController(),
-        e = H(c.eventSourceUrl, {
+        e = I(c.eventSourceUrl, {
           types: '*' === b.types ? '*' : b.types.join(','),
           closeafter: 'no',
           ping: String(b.pingSeconds ?? 60),
@@ -1842,7 +1877,7 @@ module.exports = [
         f = await a.authorizedFetch(e, { headers: { accept: 'text/event-stream' }, signal: d.signal });
       if (!f.ok || !f.body) throw Error(`Event source refused: HTTP ${f.status}`);
       let g = f.body.pipeThrough(new TextDecoderStream()).getReader(),
-        h = new N();
+        h = new O();
       return (
         (async () => {
           let a = null;
@@ -1866,10 +1901,10 @@ module.exports = [
         }
       );
     }
-    let P = 'objects',
-      Q = 'states',
-      R = 'queue';
-    function S(a) {
+    let Q = 'objects',
+      R = 'states',
+      S = 'queue';
+    function T(a) {
       return new Promise((b, c) => {
         ((a.onsuccess = () => {
           b(a.result);
@@ -1879,7 +1914,7 @@ module.exports = [
           }));
       });
     }
-    function T(a) {
+    function U(a) {
       return new Promise((b, c) => {
         ((a.oncomplete = () => {
           b();
@@ -1889,7 +1924,7 @@ module.exports = [
           }));
       });
     }
-    class U {
+    class V {
       db;
       constructor(a) {
         this.db = a;
@@ -1898,73 +1933,73 @@ module.exports = [
         return `nexus-mail:${a}`;
       }
       static async open(a, b) {
-        let c = a.open(U.databaseName(b), 1);
+        let c = a.open(V.databaseName(b), 1);
         return (
           (c.onupgradeneeded = () => {
             let a = c.result;
-            (a.createObjectStore(P, { keyPath: ['type', 'object.id'] }).createIndex('type', 'type'),
-              a.createObjectStore(Q, { keyPath: 'type' }),
-              a.createObjectStore(R, { keyPath: 'id' }));
+            (a.createObjectStore(Q, { keyPath: ['type', 'object.id'] }).createIndex('type', 'type'),
+              a.createObjectStore(R, { keyPath: 'type' }),
+              a.createObjectStore(S, { keyPath: 'id' }));
           }),
-          new U(await S(c))
+          new V(await T(c))
         );
       }
       close() {
         this.db.close();
       }
       async state(a) {
-        let b = await S(this.db.transaction(Q).objectStore(Q).get(a));
+        let b = await T(this.db.transaction(R).objectStore(R).get(a));
         return b?.state ?? null;
       }
       async setState(a, b) {
-        let c = this.db.transaction(Q, 'readwrite');
-        (c.objectStore(Q).put({ type: a, state: b }), await T(c));
+        let c = this.db.transaction(R, 'readwrite');
+        (c.objectStore(R).put({ type: a, state: b }), await U(c));
       }
       async get(a, b) {
-        let c = await S(this.db.transaction(P).objectStore(P).get([a, b]));
+        let c = await T(this.db.transaction(Q).objectStore(Q).get([a, b]));
         return c?.object;
       }
       async all(a) {
-        return (await S(this.db.transaction(P).objectStore(P).index('type').getAll(a))).map((a) => a.object);
+        return (await T(this.db.transaction(Q).objectStore(Q).index('type').getAll(a))).map((a) => a.object);
       }
       async put(a, b) {
-        let c = this.db.transaction(P, 'readwrite'),
-          d = c.objectStore(P);
+        let c = this.db.transaction(Q, 'readwrite'),
+          d = c.objectStore(Q);
         for (let c of b) d.put({ type: a, object: c });
-        await T(c);
+        await U(c);
       }
       async remove(a, b) {
-        let c = this.db.transaction(P, 'readwrite'),
-          d = c.objectStore(P);
+        let c = this.db.transaction(Q, 'readwrite'),
+          d = c.objectStore(Q);
         for (let c of b) d.delete([a, c]);
-        await T(c);
+        await U(c);
       }
       async clear(a) {
-        let b = this.db.transaction([P, Q], 'readwrite');
-        for (let c of await S(b.objectStore(P).index('type').getAllKeys(a))) b.objectStore(P).delete(c);
-        (b.objectStore(Q).put({ type: a, state: null }), await T(b));
+        let b = this.db.transaction([Q, R], 'readwrite');
+        for (let c of await T(b.objectStore(Q).index('type').getAllKeys(a))) b.objectStore(Q).delete(c);
+        (b.objectStore(R).put({ type: a, state: null }), await U(b));
       }
       async enqueue(a) {
-        let b = this.db.transaction(R, 'readwrite');
-        (b.objectStore(R).put(a), await T(b));
+        let b = this.db.transaction(S, 'readwrite');
+        (b.objectStore(S).put(a), await U(b));
       }
       async pending() {
-        return (await S(this.db.transaction(R).objectStore(R).getAll())).sort(
+        return (await T(this.db.transaction(S).objectStore(S).getAll())).sort(
           (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id),
         );
       }
       async complete(a) {
-        let b = this.db.transaction(R, 'readwrite');
-        (b.objectStore(R).delete(a), await T(b));
+        let b = this.db.transaction(S, 'readwrite');
+        (b.objectStore(S).delete(a), await U(b));
       }
       async retry(a) {
-        let b = this.db.transaction(R, 'readwrite'),
-          c = b.objectStore(R),
-          d = await S(c.get(a));
-        (d && c.put({ ...d, attempts: d.attempts + 1 }), await T(b));
+        let b = this.db.transaction(S, 'readwrite'),
+          c = b.objectStore(S),
+          d = await T(c.get(a));
+        (d && c.put({ ...d, attempts: d.attempts + 1 }), await U(b));
       }
     }
-    function V(a, b) {
+    function W(a, b) {
       let c = structuredClone(a);
       for (let [a, d] of Object.entries(b)) {
         let b = a.split('/').map((a) => a.replace(/~1/g, '/').replace(/~0/g, '~')),
@@ -1978,13 +2013,13 @@ module.exports = [
       }
       return c;
     }
-    function W(a, b) {
+    function X(a, b) {
       let c = {};
       for (let [d, e] of Object.entries(a))
         Object.keys(b).some((a) => d === a || d.startsWith(`${a}/`)) || (c[d] = e);
       return { ...c, ...b };
     }
-    class X {
+    class Y {
       api;
       store;
       now;
@@ -2002,14 +2037,14 @@ module.exports = [
         let b = {},
           c = !1;
         for (let d of await this.store.pending())
-          d.objectId === a && (d.destroy ? (c = !0) : d.patch && (b = W(b, d.patch)));
+          d.objectId === a && (d.destroy ? (c = !0) : d.patch && (b = X(b, d.patch)));
         return { patch: b, destroyed: c };
       }
       async putWithLocalChanges(a, b) {
         let c = [];
         for (let a of b) {
           let b = await this.localPatch(a.id);
-          b.destroyed || c.push(Object.keys(b.patch).length > 0 ? V(a, b.patch) : a);
+          b.destroyed || c.push(Object.keys(b.patch).length > 0 ? W(a, b.patch) : a);
         }
         await this.store.put(a, c);
       }
@@ -2049,7 +2084,7 @@ module.exports = [
       async syncEmails() {
         let a = await this.store.state('Email');
         if (null === a) {
-          let a = await this.api.emails([], J);
+          let a = await this.api.emails([], K);
           await this.store.setState('Email', a.state);
           return;
         }
@@ -2059,7 +2094,7 @@ module.exports = [
             await this.store.remove('Email', b.destroyed);
             let c = [...b.created, ...b.updated];
             if (c.length > 0) {
-              let a = await this.api.emails(c, J);
+              let a = await this.api.emails(c, K);
               await this.putWithLocalChanges('Email', a.list);
             }
             if (((a = b.newState), await this.store.setState('Email', a), !b.hasMoreChanges)) return;
@@ -2067,7 +2102,7 @@ module.exports = [
         } catch (b) {
           if (!(b instanceof B && b.requiresResync)) throw b;
           await this.store.clear('Email');
-          let a = await this.api.emails([], J);
+          let a = await this.api.emails([], K);
           await this.store.setState('Email', a.state);
         }
       }
@@ -2079,7 +2114,7 @@ module.exports = [
       }
       async updateEmail(a, b) {
         let c = await this.store.get('Email', a);
-        (c && (await this.store.put('Email', [V(c, b)])), await this.store.enqueue(this.operation(a, b, !1)));
+        (c && (await this.store.put('Email', [W(c, b)])), await this.store.enqueue(this.operation(a, b, !1)));
       }
       async destroyEmail(a) {
         (await this.store.remove('Email', [a]), await this.store.enqueue(this.operation(a, null, !0)));
@@ -2103,7 +2138,7 @@ module.exports = [
         let c = {},
           d = [];
         for (let [a, e] of b)
-          e.some((a) => a.destroy) ? d.push(a) : (c[a] = e.reduce((a, b) => W(a, b.patch ?? {}), {}));
+          e.some((a) => a.destroy) ? d.push(a) : (c[a] = e.reduce((a, b) => X(a, b.patch ?? {}), {}));
         let e = null,
           f = null;
         try {
@@ -2129,27 +2164,27 @@ module.exports = [
           d && ((i += 1), 'notFound' === b.type ? await this.store.remove('Email', [a]) : j.push(a));
         }
         if (j.length > 0) {
-          let a = await this.api.emails(j, J);
+          let a = await this.api.emails(j, K);
           await this.store.put('Email', a.list);
         }
         return { sent: h, dropped: i, offline: !1 };
       }
     }
-    function Y(a, b) {
+    function Z(a, b) {
       ((this.v = a), (this.k = b));
     }
-    function Z(a, b) {
+    function $(a, b) {
       (null == b || b > a.length) && (b = a.length);
       for (var c = 0, d = Array(b); c < b; c++) d[c] = a[c];
       return d;
     }
-    function $(a) {
+    function _(a) {
       var b, c;
       function d(b, c) {
         try {
           var f = a[b](c),
             g = f.value,
-            h = g instanceof Y;
+            h = g instanceof Z;
           Promise.resolve(h ? g.v : g).then(
             function (c) {
               if (h) {
@@ -2179,101 +2214,101 @@ module.exports = [
       }),
         'function' != typeof a.return && (this.return = void 0));
     }
-    (($.prototype[('function' == typeof Symbol && Symbol.asyncIterator) || '@@asyncIterator'] = function () {
+    ((_.prototype[('function' == typeof Symbol && Symbol.asyncIterator) || '@@asyncIterator'] = function () {
       return this;
     }),
-      ($.prototype.next = function (a) {
+      (_.prototype.next = function (a) {
         return this._invoke('next', a);
       }),
-      ($.prototype.throw = function (a) {
+      (_.prototype.throw = function (a) {
         return this._invoke('throw', a);
       }),
-      ($.prototype.return = function (a) {
+      (_.prototype.return = function (a) {
         return this._invoke('return', a);
       }));
-    let _ = Object.entries,
-      aa = Object.setPrototypeOf,
-      ab = Object.isFrozen,
-      ac = Object.getPrototypeOf,
-      ad = Object.getOwnPropertyDescriptor,
-      ae = Object.freeze,
-      af = Object.seal,
-      ag = Object.create,
-      ah = 'u' > typeof Reflect && Reflect,
-      ai = ah.apply,
-      aj = ah.construct;
-    (ae ||
-      (ae = function (a) {
+    let aa = Object.entries,
+      ab = Object.setPrototypeOf,
+      ac = Object.isFrozen,
+      ad = Object.getPrototypeOf,
+      ae = Object.getOwnPropertyDescriptor,
+      af = Object.freeze,
+      ag = Object.seal,
+      ah = Object.create,
+      ai = 'u' > typeof Reflect && Reflect,
+      aj = ai.apply,
+      ak = ai.construct;
+    (af ||
+      (af = function (a) {
         return a;
       }),
-      af ||
-        (af = function (a) {
+      ag ||
+        (ag = function (a) {
           return a;
         }),
-      ai ||
-        (ai = function (a, b) {
+      aj ||
+        (aj = function (a, b) {
           for (var c = arguments.length, d = Array(c > 2 ? c - 2 : 0), e = 2; e < c; e++)
             d[e - 2] = arguments[e];
           return a.apply(b, d);
         }),
-      aj ||
-        (aj = function (a) {
+      ak ||
+        (ak = function (a) {
           for (var b = arguments.length, c = Array(b > 1 ? b - 1 : 0), d = 1; d < b; d++)
             c[d - 1] = arguments[d];
           return new a(...c);
         }));
-    let ak = aE(Array.prototype.forEach);
+    let al = aF(Array.prototype.forEach);
     Array.prototype.indexOf;
-    let al = aE(Array.prototype.lastIndexOf),
-      am = aE(Array.prototype.pop),
-      an = aE(Array.prototype.push);
+    let am = aF(Array.prototype.lastIndexOf),
+      an = aF(Array.prototype.pop),
+      ao = aF(Array.prototype.push);
     Array.prototype.slice;
-    let ao = aE(Array.prototype.splice),
-      ap = Array.isArray,
-      aq = aE(String.prototype.toLowerCase),
-      ar = aE(String.prototype.toString),
-      as = aE(String.prototype.match),
-      at = aE(String.prototype.replace),
-      au = aE(String.prototype.indexOf),
-      av = aE(String.prototype.trim),
-      aw = aE(Number.prototype.toString),
-      ax = aE(Boolean.prototype.toString),
-      ay = 'u' < typeof BigInt ? null : aE(BigInt.prototype.toString),
-      az = 'u' < typeof Symbol ? null : aE(Symbol.prototype.toString),
-      aA = aE(Object.prototype.hasOwnProperty),
-      aB = aE(Object.prototype.toString),
-      aC = aE(RegExp.prototype.test),
-      aD =
+    let ap = aF(Array.prototype.splice),
+      aq = Array.isArray,
+      ar = aF(String.prototype.toLowerCase),
+      as = aF(String.prototype.toString),
+      at = aF(String.prototype.match),
+      au = aF(String.prototype.replace),
+      av = aF(String.prototype.indexOf),
+      aw = aF(String.prototype.trim),
+      ax = aF(Number.prototype.toString),
+      ay = aF(Boolean.prototype.toString),
+      az = 'u' < typeof BigInt ? null : aF(BigInt.prototype.toString),
+      aA = 'u' < typeof Symbol ? null : aF(Symbol.prototype.toString),
+      aB = aF(Object.prototype.hasOwnProperty),
+      aC = aF(Object.prototype.toString),
+      aD = aF(RegExp.prototype.test),
+      aE =
         ((d = TypeError),
         function () {
           for (var a = arguments.length, b = Array(a), c = 0; c < a; c++) b[c] = arguments[c];
-          return aj(d, b);
+          return ak(d, b);
         });
-    function aE(a) {
+    function aF(a) {
       return function (b) {
         b instanceof RegExp && (b.lastIndex = 0);
         for (var c = arguments.length, d = Array(c > 1 ? c - 1 : 0), e = 1; e < c; e++)
           d[e - 1] = arguments[e];
-        return ai(a, b, d);
+        return aj(a, b, d);
       };
     }
-    function aF(a, b) {
-      let c = arguments.length > 2 && void 0 !== arguments[2] ? arguments[2] : aq;
-      if ((aa && aa(a, null), !ap(b))) return a;
+    function aG(a, b) {
+      let c = arguments.length > 2 && void 0 !== arguments[2] ? arguments[2] : ar;
+      if ((ab && ab(a, null), !aq(b))) return a;
       let d = b.length;
       for (; d--;) {
         let e = b[d];
         if ('string' == typeof e) {
           let a = c(e);
-          a !== e && (ab(b) || (b[d] = a), (e = a));
+          a !== e && (ac(b) || (b[d] = a), (e = a));
         }
         a[e] = !0;
       }
       return a;
     }
-    function aG(a) {
-      let b = ag(null);
-      for (let d of _(a)) {
+    function aH(a) {
+      let b = ah(null);
+      for (let d of aa(a)) {
         var c =
           (function (a) {
             if (Array.isArray(a)) return a;
@@ -2305,14 +2340,14 @@ module.exports = [
           })(d) ||
           (function (a) {
             if (a) {
-              if ('string' == typeof a) return Z(a, 2);
+              if ('string' == typeof a) return $(a, 2);
               var b = {}.toString.call(a).slice(8, -1);
               return (
                 'Object' === b && a.constructor && (b = a.constructor.name),
                 'Map' === b || 'Set' === b
                   ? Array.from(a)
                   : 'Arguments' === b || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(b)
-                    ? Z(a, 2)
+                    ? $(a, 2)
                     : void 0
               );
             }
@@ -2324,32 +2359,32 @@ module.exports = [
           })();
         let e = c[0],
           f = c[1];
-        aA(a, e) &&
-          (ap(f)
+        aB(a, e) &&
+          (aq(f)
             ? (b[e] = (function (a) {
-                for (let b = 0; b < a.length; b++) aA(a, b) || (a[b] = null);
+                for (let b = 0; b < a.length; b++) aB(a, b) || (a[b] = null);
                 return a;
               })(f))
             : f && 'object' == typeof f && f.constructor === Object
-              ? (b[e] = aG(f))
+              ? (b[e] = aH(f))
               : (b[e] = f));
       }
       return b;
     }
-    function aH(a, b) {
+    function aI(a, b) {
       for (; null !== a;) {
-        let c = ad(a, b);
+        let c = ae(a, b);
         if (c) {
-          if (c.get) return aE(c.get);
-          if ('function' == typeof c.value) return aE(c.value);
+          if (c.get) return aF(c.get);
+          if ('function' == typeof c.value) return aF(c.value);
         }
-        a = ac(a);
+        a = ad(a);
       }
       return function () {
         return null;
       };
     }
-    let aI = ae([
+    let aJ = af([
         'a',
         'abbr',
         'acronym',
@@ -2470,7 +2505,7 @@ module.exports = [
         'video',
         'wbr',
       ]),
-      aJ = ae([
+      aK = af([
         'svg',
         'a',
         'altglyph',
@@ -2519,7 +2554,7 @@ module.exports = [
         'view',
         'vkern',
       ]),
-      aK = ae([
+      aL = af([
         'feBlend',
         'feColorMatrix',
         'feComponentTransfer',
@@ -2546,7 +2581,7 @@ module.exports = [
         'feTile',
         'feTurbulence',
       ]),
-      aL = ae([
+      aM = af([
         'animate',
         'color-profile',
         'cursor',
@@ -2570,7 +2605,7 @@ module.exports = [
         'unknown',
         'use',
       ]),
-      aM = ae([
+      aN = af([
         'math',
         'menclose',
         'merror',
@@ -2602,7 +2637,7 @@ module.exports = [
         'munderover',
         'mprescripts',
       ]),
-      aN = ae([
+      aO = af([
         'maction',
         'maligngroup',
         'malignmark',
@@ -2619,8 +2654,8 @@ module.exports = [
         'mprescripts',
         'none',
       ]),
-      aO = ae(['#text']),
-      aP = ae([
+      aP = af(['#text']),
+      aQ = af([
         'accept',
         'action',
         'align',
@@ -2740,7 +2775,7 @@ module.exports = [
         'wrap',
         'xmlns',
       ]),
-      aQ = ae([
+      aR = af([
         'accent-height',
         'accumulate',
         'additive',
@@ -2934,7 +2969,7 @@ module.exports = [
         'z',
         'zoomandpan',
       ]),
-      aR = ae([
+      aS = af([
         'accent',
         'accentunder',
         'align',
@@ -2990,32 +3025,32 @@ module.exports = [
         'width',
         'xmlns',
       ]),
-      aS = ae(['xlink:href', 'xml:id', 'xlink:title', 'xml:space', 'xmlns:xlink']),
-      aT = af(/{{[\w\W]*|^[\w\W]*}}/g),
-      aU = af(/<%[\w\W]*|^[\w\W]*%>/g),
-      aV = af(/\${[\w\W]*/g),
-      aW = af(/^data-[\-\w.\u00B7-\uFFFF]+$/),
-      aX = af(/^aria-[\-\w]+$/),
-      aY = af(
+      aT = af(['xlink:href', 'xml:id', 'xlink:title', 'xml:space', 'xmlns:xlink']),
+      aU = ag(/{{[\w\W]*|^[\w\W]*}}/g),
+      aV = ag(/<%[\w\W]*|^[\w\W]*%>/g),
+      aW = ag(/\${[\w\W]*/g),
+      aX = ag(/^data-[\-\w.\u00B7-\uFFFF]+$/),
+      aY = ag(/^aria-[\-\w]+$/),
+      aZ = ag(
         /^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
       ),
-      aZ = af(/^(?:\w+script|data):/i),
-      a$ = af(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g),
-      a_ = af(/^html$/i),
-      a0 = af(/^[a-z][.\w]*(-[.\w]+)+$/i),
-      a1 = af(/<[/\w!]/g),
-      a2 = af(/<[/\w]/g),
-      a3 = af(/<\/no(script|embed|frames)/i),
-      a4 = af(/\/>/i),
-      a5 = ['style', 'script', 'xmp', 'iframe', 'noembed', 'noframes', 'plaintext', 'noscript'],
-      a6 = ae(aF({}, a5)),
-      a7 =
+      a$ = ag(/^(?:\w+script|data):/i),
+      a_ = ag(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g),
+      a0 = ag(/^html$/i),
+      a1 = ag(/^[a-z][.\w]*(-[.\w]+)+$/i),
+      a2 = ag(/<[/\w!]/g),
+      a3 = ag(/<[/\w]/g),
+      a4 = ag(/<\/no(script|embed|frames)/i),
+      a5 = ag(/\/>/i),
+      a6 = ['style', 'script', 'xmp', 'iframe', 'noembed', 'noframes', 'plaintext', 'noscript'],
+      a7 = af(aG({}, a6)),
+      a8 =
         ((c = {}),
-        ak(a5, (a) => {
-          c[a] = af(RegExp('</' + a + '(?=[\\t\\n\\f\\r />])', 'i'));
+        al(a6, (a) => {
+          c[a] = ag(RegExp('</' + a + '(?=[\\t\\n\\f\\r />])', 'i'));
         }),
-        ae(c)),
-      a8 = function (a, b) {
+        af(c)),
+      a9 = function (a, b) {
         if ('object' != typeof a || 'function' != typeof a.createPolicy) return null;
         let c = null,
           d = 'data-tt-policy-suffix';
@@ -3027,7 +3062,7 @@ module.exports = [
           return (console.warn('TrustedTypes policy ' + e + ' could not be created.'), null);
         }
       },
-      a9 = function () {
+      ba = function () {
         return {
           afterSanitizeAttributes: [],
           afterSanitizeElements: [],
@@ -3040,12 +3075,12 @@ module.exports = [
           uponSanitizeShadowNode: [],
         };
       },
-      ba = function (a, b, c, d) {
-        return aA(a, b) && ap(a[b]) ? aF(d.base ? aG(d.base) : {}, a[b], d.transform) : c;
+      bb = function (a, b, c, d) {
+        return aB(a, b) && aq(a[b]) ? aG(d.base ? aH(d.base) : {}, a[b], d.transform) : c;
       },
-      bb = function (a, b, c) {
-        let d = aA(a, b) ? a[b] : void 0;
-        return d && 'object' == typeof d ? aG(d) : c();
+      bc = function (a, b, c) {
+        let d = aB(a, b) ? a[b] : void 0;
+        return d && 'object' == typeof d ? aH(d) : c();
       };
     !(function a() {
       let b,
@@ -3070,17 +3105,17 @@ module.exports = [
       let m = d.DOMParser,
         n = d.trustedTypes,
         o = k.prototype,
-        p = aH(o, 'cloneNode'),
-        q = aH(o, 'remove'),
-        r = aH(o, 'removeAttributeNode'),
-        s = aH(o, 'nextSibling'),
-        t = aH(o, 'childNodes'),
-        u = aH(o, 'parentNode'),
-        v = aH(o, 'shadowRoot'),
-        w = aH(o, 'attributes'),
-        x = j && j.prototype ? aH(j.prototype, 'nodeType') : null,
-        y = j && j.prototype ? aH(j.prototype, 'nodeName') : null,
-        z = j && j.prototype ? aH(j.prototype, 'ownerDocument') : null,
+        p = aI(o, 'cloneNode'),
+        q = aI(o, 'remove'),
+        r = aI(o, 'removeAttributeNode'),
+        s = aI(o, 'nextSibling'),
+        t = aI(o, 'childNodes'),
+        u = aI(o, 'parentNode'),
+        v = aI(o, 'shadowRoot'),
+        w = aI(o, 'attributes'),
+        x = j && j.prototype ? aI(j.prototype, 'nodeType') : null,
+        y = j && j.prototype ? aI(j.prototype, 'nodeName') : null,
+        z = j && j.prototype ? aI(j.prototype, 'ownerDocument') : null,
         A = function (a) {
           return x ? x(a) : a.nodeType;
         },
@@ -3096,7 +3131,7 @@ module.exports = [
         E = 0,
         F = function () {
           if (E > 0)
-            throw aD(
+            throw aE(
               'A configured TRUSTED_TYPES_POLICY callback (createHTML or createScriptURL) must not call DOMPurify.sanitize, as that causes infinite recursion. Do not pass a policy whose callbacks wrap DOMPurify as TRUSTED_TYPES_POLICY; see the "DOMPurify and Trusted Types" section of the README.',
             );
         },
@@ -3122,16 +3157,16 @@ module.exports = [
         L = I.createDocumentFragment,
         M = I.getElementsByTagName,
         N = g.importNode,
-        O = a9();
+        O = ba();
       e.isSupported =
-        'function' == typeof _ && 'function' == typeof u && J && void 0 !== J.createHTMLDocument;
-      let P = aY,
+        'function' == typeof aa && 'function' == typeof u && J && void 0 !== J.createHTMLDocument;
+      let P = aZ,
         Q = null,
-        R = aF({}, [...aI, ...aJ, ...aK, ...aM, ...aO]),
+        R = aG({}, [...aJ, ...aK, ...aL, ...aN, ...aP]),
         S = null,
-        T = aF({}, [...aP, ...aQ, ...aR, ...aS]),
+        T = aG({}, [...aQ, ...aR, ...aS, ...aT]),
         U = Object.seal(
-          ag(null, {
+          ah(null, {
             tagNameCheck: { writable: !0, configurable: !1, enumerable: !0, value: null },
             attributeNameCheck: { writable: !0, configurable: !1, enumerable: !0, value: null },
             allowCustomizedBuiltInElements: { writable: !0, configurable: !1, enumerable: !0, value: !1 },
@@ -3140,7 +3175,7 @@ module.exports = [
         V = null,
         W = null,
         X = Object.seal(
-          ag(null, {
+          ah(null, {
             tagCheck: { writable: !0, configurable: !1, enumerable: !0, value: null },
             attributeCheck: { writable: !0, configurable: !1, enumerable: !0, value: null },
           }),
@@ -3148,16 +3183,16 @@ module.exports = [
         Y = !0,
         Z = !0,
         $ = !1,
-        aa = !0,
+        _ = !0,
         ab = !1,
         ac = !0,
         ad = !1,
-        ah = !1,
+        ae = !1,
         ai = null,
         aj = null,
-        aE = !1,
-        a5 = !1,
-        bc = !1,
+        ak = !1,
+        aF = !1,
+        a6 = !1,
         bd = !1,
         be = !0,
         bf = !1,
@@ -3166,7 +3201,7 @@ module.exports = [
         bi = !1,
         bj = {},
         bk = null,
-        bl = aF({}, [
+        bl = aG({}, [
           'annotation-xml',
           'audio',
           'colgroup',
@@ -3195,9 +3230,9 @@ module.exports = [
           'xmp',
         ]),
         bm = null,
-        bn = aF({}, ['audio', 'video', 'img', 'source', 'image', 'track']),
+        bn = aG({}, ['audio', 'video', 'img', 'source', 'image', 'track']),
         bo = null,
-        bp = aF({}, [
+        bp = aG({}, [
           'alt',
           'class',
           'for',
@@ -3219,12 +3254,12 @@ module.exports = [
         bt = bs,
         bu = !1,
         bv = null,
-        bw = aF({}, [bq, br, bs], ar),
-        bx = ae(['mi', 'mo', 'mn', 'ms', 'mtext']),
-        by = aF({}, bx),
-        bz = ae(['annotation-xml']),
-        bA = aF({}, bz),
-        bB = aF({}, ['title', 'style', 'font', 'a', 'script']),
+        bw = aG({}, [bq, br, bs], as),
+        bx = af(['mi', 'mo', 'mn', 'ms', 'mtext']),
+        by = aG({}, bx),
+        bz = af(['annotation-xml']),
+        bA = aG({}, bz),
+        bB = aG({}, ['title', 'style', 'font', 'a', 'script']),
         bC = null,
         bD = ['application/xhtml+xml', 'text/html'],
         bE = null,
@@ -3237,92 +3272,92 @@ module.exports = [
           let a = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : {};
           if (bF && bF === a) return;
           ((a && 'object' == typeof a) || (a = {}),
-            (a = aG(a)),
+            (a = aH(a)),
             (bE =
               'application/xhtml+xml' ===
               (bC = -1 === bD.indexOf(a.PARSER_MEDIA_TYPE) ? 'text/html' : a.PARSER_MEDIA_TYPE)
-                ? ar
-                : aq),
-            (Q = ba(a, 'ALLOWED_TAGS', R, { transform: bE })),
-            (S = ba(a, 'ALLOWED_ATTR', T, { transform: bE })),
-            (bv = ba(a, 'ALLOWED_NAMESPACES', bw, { transform: ar })),
-            (bo = ba(a, 'ADD_URI_SAFE_ATTR', bp, { transform: bE, base: bp })),
-            (bm = ba(a, 'ADD_DATA_URI_TAGS', bn, { transform: bE, base: bn })),
-            (bk = ba(a, 'FORBID_CONTENTS', bl, { transform: bE })),
-            (V = ba(a, 'FORBID_TAGS', aG({}), { transform: bE })),
-            (W = ba(a, 'FORBID_ATTR', aG({}), { transform: bE })),
+                ? as
+                : ar),
+            (Q = bb(a, 'ALLOWED_TAGS', R, { transform: bE })),
+            (S = bb(a, 'ALLOWED_ATTR', T, { transform: bE })),
+            (bv = bb(a, 'ALLOWED_NAMESPACES', bw, { transform: as })),
+            (bo = bb(a, 'ADD_URI_SAFE_ATTR', bp, { transform: bE, base: bp })),
+            (bm = bb(a, 'ADD_DATA_URI_TAGS', bn, { transform: bE, base: bn })),
+            (bk = bb(a, 'FORBID_CONTENTS', bl, { transform: bE })),
+            (V = bb(a, 'FORBID_TAGS', aH({}), { transform: bE })),
+            (W = bb(a, 'FORBID_ATTR', aH({}), { transform: bE })),
             (bj =
-              !!aA(a, 'USE_PROFILES') &&
-              (a.USE_PROFILES && 'object' == typeof a.USE_PROFILES ? aG(a.USE_PROFILES) : a.USE_PROFILES)),
+              !!aB(a, 'USE_PROFILES') &&
+              (a.USE_PROFILES && 'object' == typeof a.USE_PROFILES ? aH(a.USE_PROFILES) : a.USE_PROFILES)),
             (Y = !1 !== a.ALLOW_ARIA_ATTR),
             (Z = !1 !== a.ALLOW_DATA_ATTR),
             ($ = a.ALLOW_UNKNOWN_PROTOCOLS || !1),
-            (aa = !1 !== a.ALLOW_SELF_CLOSE_IN_ATTR),
+            (_ = !1 !== a.ALLOW_SELF_CLOSE_IN_ATTR),
             (ab = a.SAFE_FOR_TEMPLATES || !1),
             (ac = !1 !== a.SAFE_FOR_XML),
             (ad = a.WHOLE_DOCUMENT || !1),
-            (a5 = a.RETURN_DOM || !1),
-            (bc = a.RETURN_DOM_FRAGMENT || !1),
+            (aF = a.RETURN_DOM || !1),
+            (a6 = a.RETURN_DOM_FRAGMENT || !1),
             (bd = a.RETURN_TRUSTED_TYPE || !1),
-            (aE = a.FORCE_BODY || !1),
+            (ak = a.FORCE_BODY || !1),
             (be = !1 !== a.SANITIZE_DOM),
             (bf = a.SANITIZE_NAMED_PROPS || !1),
             (bh = !1 !== a.KEEP_CONTENT),
             (bi = a.IN_PLACE || !1),
             (P = !(function (a) {
               try {
-                return (aC(a, ''), !0);
+                return (aD(a, ''), !0);
               } catch (a) {
                 return !1;
               }
             })(a.ALLOWED_URI_REGEXP)
-              ? aY
+              ? aZ
               : a.ALLOWED_URI_REGEXP),
             (bt = 'string' == typeof a.NAMESPACE ? a.NAMESPACE : bs),
-            (by = bb(a, 'MATHML_TEXT_INTEGRATION_POINTS', () => aF({}, bx))),
-            (bA = bb(a, 'HTML_INTEGRATION_POINTS', () => aF({}, bz))));
-          let d = bb(a, 'CUSTOM_ELEMENT_HANDLING', () => ag(null));
+            (by = bc(a, 'MATHML_TEXT_INTEGRATION_POINTS', () => aG({}, bx))),
+            (bA = bc(a, 'HTML_INTEGRATION_POINTS', () => aG({}, bz))));
+          let d = bc(a, 'CUSTOM_ELEMENT_HANDLING', () => ah(null));
           if (
-            ((U = ag(null)),
-            aA(d, 'tagNameCheck') && bH(d.tagNameCheck) && (U.tagNameCheck = d.tagNameCheck),
-            aA(d, 'attributeNameCheck') &&
+            ((U = ah(null)),
+            aB(d, 'tagNameCheck') && bH(d.tagNameCheck) && (U.tagNameCheck = d.tagNameCheck),
+            aB(d, 'attributeNameCheck') &&
               bH(d.attributeNameCheck) &&
               (U.attributeNameCheck = d.attributeNameCheck),
-            aA(d, 'allowCustomizedBuiltInElements') &&
+            aB(d, 'allowCustomizedBuiltInElements') &&
               'boolean' == typeof d.allowCustomizedBuiltInElements &&
               (U.allowCustomizedBuiltInElements = d.allowCustomizedBuiltInElements),
-            af(U),
+            ag(U),
             ab && (Z = !1),
-            bc && (a5 = !0),
+            a6 && (aF = !0),
             bj &&
-              ((Q = aF({}, aO)),
-              (S = ag(null)),
-              !0 === bj.html && (aF(Q, aI), aF(S, aP)),
-              !0 === bj.svg && (aF(Q, aJ), aF(S, aQ), aF(S, aS)),
-              !0 === bj.svgFilters && (aF(Q, aK), aF(S, aQ), aF(S, aS)),
-              !0 === bj.mathMl && (aF(Q, aM), aF(S, aR), aF(S, aS))),
+              ((Q = aG({}, aP)),
+              (S = ah(null)),
+              !0 === bj.html && (aG(Q, aJ), aG(S, aQ)),
+              !0 === bj.svg && (aG(Q, aK), aG(S, aR), aG(S, aT)),
+              !0 === bj.svgFilters && (aG(Q, aL), aG(S, aR), aG(S, aT)),
+              !0 === bj.mathMl && (aG(Q, aN), aG(S, aS), aG(S, aT))),
             (X.tagCheck = null),
             (X.attributeCheck = null),
-            aA(a, 'ADD_TAGS') &&
+            aB(a, 'ADD_TAGS') &&
               ('function' == typeof a.ADD_TAGS
                 ? (X.tagCheck = a.ADD_TAGS)
-                : ap(a.ADD_TAGS) && (Q === R && (Q = aG(Q)), aF(Q, a.ADD_TAGS, bE))),
-            aA(a, 'ADD_ATTR') &&
+                : aq(a.ADD_TAGS) && (Q === R && (Q = aH(Q)), aG(Q, a.ADD_TAGS, bE))),
+            aB(a, 'ADD_ATTR') &&
               ('function' == typeof a.ADD_ATTR
                 ? (X.attributeCheck = a.ADD_ATTR)
-                : ap(a.ADD_ATTR) && (S === T && (S = aG(S)), aF(S, a.ADD_ATTR, bE))),
-            aA(a, 'ADD_FORBID_CONTENTS') &&
-              ap(a.ADD_FORBID_CONTENTS) &&
-              (bk === bl && (bk = aG(bk)), aF(bk, a.ADD_FORBID_CONTENTS, bE)),
+                : aq(a.ADD_ATTR) && (S === T && (S = aH(S)), aG(S, a.ADD_ATTR, bE))),
+            aB(a, 'ADD_FORBID_CONTENTS') &&
+              aq(a.ADD_FORBID_CONTENTS) &&
+              (bk === bl && (bk = aH(bk)), aG(bk, a.ADD_FORBID_CONTENTS, bE)),
             bh && (Q['#text'] = !0),
-            ad && aF(Q, ['html', 'head', 'body']),
-            Q.table && (aF(Q, ['tbody']), delete V.tbody),
+            ad && aG(Q, ['html', 'head', 'body']),
+            Q.table && (aG(Q, ['tbody']), delete V.tbody),
             a.TRUSTED_TYPES_POLICY)
           ) {
             if ('function' != typeof a.TRUSTED_TYPES_POLICY.createHTML)
-              throw aD('TRUSTED_TYPES_POLICY configuration option must provide a "createHTML" hook.');
+              throw aE('TRUSTED_TYPES_POLICY configuration option must provide a "createHTML" hook.');
             if ('function' != typeof a.TRUSTED_TYPES_POLICY.createScriptURL)
-              throw aD('TRUSTED_TYPES_POLICY configuration option must provide a "createScriptURL" hook.');
+              throw aE('TRUSTED_TYPES_POLICY configuration option must provide a "createScriptURL" hook.');
             let c = b;
             b = a.TRUSTED_TYPES_POLICY;
             try {
@@ -3333,18 +3368,18 @@ module.exports = [
           } else
             null === a.TRUSTED_TYPES_POLICY
               ? ((b = void 0), (C = ''))
-              : (void 0 === b && (D || ((c = a8(n, h)), (D = !0)), (b = c)),
+              : (void 0 === b && (D || ((c = a9(n, h)), (D = !0)), (b = c)),
                 b && 'string' == typeof C && (C = G('')));
-          (ae && ae(a), (bF = a));
+          (af && af(a), (bF = a));
         },
-        bJ = aF({}, [...aJ, ...aK, ...aL]),
-        bK = aF({}, [...aM, ...aN]),
+        bJ = aG({}, [...aK, ...aL, ...aM]),
+        bK = aG({}, [...aN, ...aO]),
         bL = function (a) {
           var b, c, d;
           let e = u(a);
           (e && e.tagName) || (e = { namespaceURI: bt, tagName: 'template' });
-          let f = aq(a.tagName),
-            g = aq(e.tagName);
+          let f = ar(a.tagName),
+            g = ar(e.tagName);
           return (
             !!bv[a.namespaceURI] &&
             (a.namespaceURI === br
@@ -3368,12 +3403,12 @@ module.exports = [
           );
         },
         bM = function (a) {
-          an(e.removed, { element: a });
+          ao(e.removed, { element: a });
           try {
             u(a).removeChild(a);
           } catch (b) {
             if ((q(a), !u(a)))
-              throw aD(
+              throw aE(
                 'a node selected for removal could not be detached from its tree and cannot be safely returned; refusing to sanitize in place',
               );
           }
@@ -3392,10 +3427,10 @@ module.exports = [
           let b = t(a);
           if (b) {
             let a = [];
-            (ak(b, (b) => {
-              an(a, b);
+            (al(b, (b) => {
+              ao(a, b);
             }),
-              ak(a, (a) => {
+              al(a, (a) => {
                 try {
                   q(a);
                 } catch (a) {}
@@ -3416,7 +3451,7 @@ module.exports = [
             } catch (a) {
               c = null;
             }
-          an(e.removed, { attribute: c || null, from: b });
+          ao(e.removed, { attribute: c || null, from: b });
           try {
             c ? r(b, c) : b.removeAttribute(a);
           } catch (c) {
@@ -3425,7 +3460,7 @@ module.exports = [
             } catch (a) {}
           }
           if ('is' === a)
-            if (a5 || bc)
+            if (aF || a6)
               try {
                 bM(b);
               } catch (a) {}
@@ -3461,7 +3496,7 @@ module.exports = [
           for (; b.length > 0;) {
             let a = b.pop(),
               c = A(a);
-            if (7 === c || (8 === c && aC(a2, a.data))) {
+            if (7 === c || (8 === c && aD(a3, a.data))) {
               try {
                 q(a);
               } catch (a) {}
@@ -3481,9 +3516,9 @@ module.exports = [
         bU = function (a) {
           let c = null,
             d = null;
-          if (aE) a = '<remove></remove>' + a;
+          if (ak) a = '<remove></remove>' + a;
           else {
-            let b = as(a, /^[\r\n\t ]+/);
+            let b = at(a, /^[\r\n\t ]+/);
             d = b && b[0];
           }
           'application/xhtml+xml' === bC &&
@@ -3521,7 +3556,7 @@ module.exports = [
           );
         },
         bW = function (a) {
-          return ((a = at(a, aT, ' ')), (a = at(a, aU, ' ')), (a = at(a, aV, ' ')));
+          return ((a = au(a, aU, ' ')), (a = au(a, aV, ' ')), (a = au(a, aW, ' ')));
         },
         bX = function (a) {
           var b;
@@ -3537,7 +3572,7 @@ module.exports = [
           for (; e;) ((e.data = bW(e.data)), (e = d.nextNode()));
           let f = null == (b = a.querySelectorAll) ? void 0 : b.call(a, 'template');
           f &&
-            ak(f, (a) => {
+            al(f, (a) => {
               bZ(a.content) && bX(a.content);
             });
         },
@@ -3579,12 +3614,12 @@ module.exports = [
         };
       function b_(a, b, c) {
         0 !== a.length &&
-          ak(a, (a) => {
+          al(a, (a) => {
             a.call(e, b, c, bF);
           });
       }
       let b0 = function (a, b) {
-          if (a instanceof RegExp) return aC(a, b);
+          if (a instanceof RegExp) return aD(a, b);
           if (a instanceof Function) {
             for (var c = arguments.length, d = Array(c > 2 ? c - 2 : 0), e = 2; e < c; e++)
               d[e - 2] = arguments[e];
@@ -3608,7 +3643,7 @@ module.exports = [
           return (bM(a), !0);
         },
         b2 = function (a, b, c, d) {
-          return 0 === a.length ? b : b === c || b === d ? aG(b) : b;
+          return 0 === a.length ? b : b === c || b === d ? aH(b) : b;
         },
         b3 = function (a, b) {
           return a !== b && null === u(a) && (bi && bR(a), !0);
@@ -3627,14 +3662,14 @@ module.exports = [
             (ac &&
               a.hasChildNodes() &&
               !b$(a.firstElementChild) &&
-              aC(a1, a.textContent) &&
-              aC(a1, a.innerHTML)) ||
+              aD(a2, a.textContent) &&
+              aD(a2, a.innerHTML)) ||
             (ac &&
               a.namespaceURI === bs &&
-              a6[c] &&
-              (b$(a.firstElementChild) || ('string' == typeof a.textContent && aC(a7[c], a.textContent)))) ||
+              a7[c] &&
+              (b$(a.firstElementChild) || ('string' == typeof a.textContent && aD(a8[c], a.textContent)))) ||
             7 === a.nodeType ||
-            (ac && 8 === a.nodeType && aC(a2, a.data))
+            (ac && 8 === a.nodeType && aD(a3, a.data))
           )
             return (bM(a), !0);
           if (V[c] || (!(X.tagCheck instanceof Function && X.tagCheck(c)) && !Q[c])) {
@@ -3643,12 +3678,12 @@ module.exports = [
           }
           if (
             (1 === A(a) && !bL(a)) ||
-            (('noscript' === c || 'noembed' === c || 'noframes' === c) && aC(a3, a.innerHTML))
+            (('noscript' === c || 'noembed' === c || 'noframes' === c) && aD(a4, a.innerHTML))
           )
             return (bM(a), !0);
           if (ab && 3 === a.nodeType) {
             let b = bW(a.textContent);
-            a.textContent !== b && (an(e.removed, { element: a.cloneNode() }), (a.textContent = b));
+            a.textContent !== b && (ao(e.removed, { element: a.cloneNode() }), (a.textContent = b));
           }
           return (b_(O.afterSanitizeElements, a, null), b3(a, b));
         },
@@ -3656,21 +3691,21 @@ module.exports = [
           if (W[b] || bS(b, a) || (be && ('id' === b || 'name' === b) && (c in f || c in bG))) return !1;
           let d = S[b] || (X.attributeCheck instanceof Function && X.attributeCheck(b, a));
           return (
-            !!((Z && aC(aW, b)) || (Y && aC(aX, b))) ||
+            !!((Z && aD(aX, b)) || (Y && aD(aY, b))) ||
             (d
               ? !(
-                  !(bo[b] || aC(P, at(c, a$, ''))) &&
+                  !(bo[b] || aD(P, au(c, a_, ''))) &&
                   (('src' !== b && 'xlink:href' !== b && 'href' !== b) ||
                     'script' === a ||
-                    0 !== au(c, 'data:') ||
+                    0 !== av(c, 'data:') ||
                     !bm[a]) &&
-                  (!$ || aC(aZ, at(c, a$, '')))
+                  (!$ || aD(a$, au(c, a_, '')))
                 ) || !c
               : (b7(a) && b0(U.tagNameCheck, a) && b0(U.attributeNameCheck, b, a)) ||
                 ('is' === b && U.allowCustomizedBuiltInElements && b0(U.tagNameCheck, c)))
           );
         },
-        b6 = aF({}, [
+        b6 = aG({}, [
           'annotation-xml',
           'color-profile',
           'font-face',
@@ -3681,7 +3716,7 @@ module.exports = [
           'missing-glyph',
         ]),
         b7 = function (a) {
-          return !b6[aq(a)] && aC(a0, a);
+          return !b6[ar(a)] && aD(a1, a);
         },
         b8 = function (a, c, d, e) {
           if (b && 'object' == typeof n && 'function' == typeof n.getAttributeType && !d)
@@ -3720,7 +3755,7 @@ module.exports = [
               i = b.namespaceURI,
               j = b.value,
               k = bE(h),
-              l = 'value' === h ? j : av(j),
+              l = 'value' === h ? j : aw(j),
               m = !1;
             if (
               ((d.attrName = k),
@@ -3729,23 +3764,23 @@ module.exports = [
               (d.forceKeepAttr = void 0),
               b_(O.uponSanitizeAttribute, a, d),
               (l = d.attrValue),
-              bf && ('id' === k || 'name' === k) && 0 !== au(l, bg) && (bP(h, a, b), (l = bg + l), (m = !0)),
+              bf && ('id' === k || 'name' === k) && 0 !== av(l, bg) && (bP(h, a, b), (l = bg + l), (m = !0)),
               (ac &&
-                aC(
+                aD(
                   /((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i,
                   l,
                 )) ||
-                ('attributename' === k && as(l, 'href')))
+                ('attributename' === k && at(l, 'href')))
             ) {
               bP(h, a, b);
               continue;
             }
             if (!d.forceKeepAttr) {
-              if (!d.keepAttr || (!aa && aC(a4, l)) || (ab && (l = bW(l)), !b5(g, k, l))) {
+              if (!d.keepAttr || (!_ && aD(a5, l)) || (ab && (l = bW(l)), !b5(g, k, l))) {
                 bP(h, a, b);
                 continue;
               }
-              (l = b8(g, k, i, l)) !== j && b9(a, h, i, l) && m && am(e.removed);
+              (l = b8(g, k, i, l)) !== j && b9(a, h, i, l) && m && an(e.removed);
             }
           }
           (b_(O.afterSanitizeAttributes, a, null), b3(a, b));
@@ -3808,34 +3843,34 @@ module.exports = [
                     case 'string':
                       return a;
                     case 'number':
-                      return aw(a);
-                    case 'boolean':
                       return ax(a);
+                    case 'boolean':
+                      return ay(a);
                     case 'bigint':
-                      return ay ? ay(a) : '0';
+                      return az ? az(a) : '0';
                     case 'symbol':
-                      return az ? az(a) : 'Symbol()';
+                      return aA ? aA(a) : 'Symbol()';
                     case 'undefined':
                     default:
-                      return aB(a);
+                      return aC(a);
                     case 'function':
                     case 'object': {
-                      if (null === a) return aB(a);
-                      let b = aH(a, 'toString');
+                      if (null === a) return aC(a);
+                      let b = aI(a, 'toString');
                       if ('function' == typeof b) {
                         let c = b(a);
-                        return 'string' == typeof c ? c : aB(c);
+                        return 'string' == typeof c ? c : aC(c);
                       }
-                      return aB(a);
+                      return aC(a);
                     }
                   }
                 })(a)))
           )
-            throw aD('dirty is not a string, aborting');
+            throw aE('dirty is not a string, aborting');
           if (!e.isSupported) return a;
-          (ah ? ((Q = ai), (S = aj)) : bI(c),
-            (O.uponSanitizeElement.length > 0 || O.uponSanitizeAttribute.length > 0) && (Q = aG(Q)),
-            O.uponSanitizeAttribute.length > 0 && (S = aG(S)),
+          (ae ? ((Q = ai), (S = aj)) : bI(c),
+            (O.uponSanitizeElement.length > 0 || O.uponSanitizeAttribute.length > 0) && (Q = aH(Q)),
+            O.uponSanitizeAttribute.length > 0 && (S = aH(S)),
             (e.removed = []));
           let j = bi && 'string' != typeof a && b$(a);
           if (j) {
@@ -3843,9 +3878,9 @@ module.exports = [
             let b = B(a);
             if ('string' == typeof b) {
               let c = bE(b);
-              if (!Q[c] || V[c]) throw (bO(a), aD('root node is forbidden and cannot be sanitized in-place'));
+              if (!Q[c] || V[c]) throw (bO(a), aE('root node is forbidden and cannot be sanitized in-place'));
             }
-            if (bY(a)) throw (bO(a), aD('root node is clobbered and cannot be sanitized in-place'));
+            if (bY(a)) throw (bO(a), aE('root node is clobbered and cannot be sanitized in-place'));
             try {
               cc(a);
             } catch (b) {
@@ -3859,10 +3894,10 @@ module.exports = [
               : d.appendChild(f),
               cc(d));
           else {
-            if (!a5 && !ab && !ad && -1 === a.indexOf('<')) return b && bd ? G(a) : a;
-            if (!(d = bU(a))) return a5 ? null : bd ? C : '';
+            if (!aF && !ab && !ad && -1 === a.indexOf('<')) return b && bd ? G(a) : a;
+            if (!(d = bU(a))) return aF ? null : bd ? C : '';
           }
-          d && aE && bM(d.firstChild);
+          d && ak && bM(d.firstChild);
           let k = j ? a : d;
           try {
             let a = bV(k);
@@ -3871,7 +3906,7 @@ module.exports = [
             throw (
               j &&
                 (bO(a),
-                ak(e.removed, (a) => {
+                al(e.removed, (a) => {
                   a.element && bR(a.element);
                 })),
               b
@@ -3880,18 +3915,18 @@ module.exports = [
           if (j) {
             let b = !1;
             if (
-              (ak(e.removed, (c) => {
+              (al(e.removed, (c) => {
                 c.element && (c.element === a && (b = !0), bR(c.element));
               }),
               b)
             )
-              throw aD(
+              throw aE(
                 'a node selected for removal could not be safely returned; refusing to sanitize in place',
               );
             return (ab && bX(a), a);
           }
-          if (a5) {
-            if ((ab && bX(d), bc))
+          if (aF) {
+            if ((ab && bX(d), a6))
               for (i = L.call(d.ownerDocument); d.firstChild;) i.appendChild(d.firstChild);
             else i = d;
             return ((S.shadowroot || S.shadowrootmode) && (i = N.call(g, i, !0)), i);
@@ -3903,7 +3938,7 @@ module.exports = [
               d.ownerDocument &&
               d.ownerDocument.doctype &&
               d.ownerDocument.doctype.name &&
-              aC(a_, d.ownerDocument.doctype.name) &&
+              aD(a0, d.ownerDocument.doctype.name) &&
               (l = '<!DOCTYPE ' + d.ownerDocument.doctype.name + '>\n' + l),
             ab && (l = bW(l)),
             b && bd ? G(l) : l
@@ -3911,37 +3946,37 @@ module.exports = [
         }),
         (e.setConfig = function () {
           let a = arguments.length > 0 && void 0 !== arguments[0] ? arguments[0] : {};
-          (bI(a), (ah = !0), (ai = Q), (aj = S));
+          (bI(a), (ae = !0), (ai = Q), (aj = S));
         }),
         (e.clearConfig = function () {
-          ((bF = null), (ah = !1), (ai = null), (aj = null), (b = c), (C = ''));
+          ((bF = null), (ae = !1), (ai = null), (aj = null), (b = c), (C = ''));
         }),
         (e.isValidAttribute = function (a, b, c) {
           return (bF || bI({}), b5(bE(a), bE(b), c));
         }),
         (e.addHook = function (a, b) {
-          'function' != typeof b || (aA(O, a) && an(O[a], b));
+          'function' != typeof b || (aB(O, a) && ao(O[a], b));
         }),
         (e.removeHook = function (a, b) {
-          if (aA(O, a)) {
+          if (aB(O, a)) {
             if (void 0 !== b) {
-              let c = al(O[a], b);
-              return -1 === c ? void 0 : ao(O[a], c, 1)[0];
+              let c = am(O[a], b);
+              return -1 === c ? void 0 : ap(O[a], c, 1)[0];
             }
-            return am(O[a]);
+            return an(O[a]);
           }
         }),
         (e.removeHooks = function (a) {
-          aA(O, a) && (O[a] = []);
+          aB(O, a) && (O[a] = []);
         }),
         (e.removeAllHooks = function () {
-          O = a9();
+          O = ba();
         }),
         e
       );
     })();
-    let bc = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
-    function bd(a) {
+    let bd = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
+    function be(a) {
       let b = [],
         c = [],
         d = new Set();
@@ -3962,7 +3997,7 @@ module.exports = [
               ?.trim()
               .replace(/^"(.*)"$/, '$1')
               .trim() || null;
-        if (!bc.test(f)) {
+        if (!bd.test(f)) {
           c.push(e);
           continue;
         }
@@ -3971,23 +4006,23 @@ module.exports = [
       }
       return { valid: b, invalid: c };
     }
-    function be(a) {
+    function bf(a) {
       return a.name
         ? /[",;<>@]/.test(a.name)
           ? `"${a.name.replace(/"/g, '')}" <${a.email}>`
           : `${a.name} <${a.email}>`
         : a.email;
     }
-    function bf(a, b) {
+    function bg(a, b) {
       let c = (a ?? '').replace(/^\s*((re|odp|aw|fwd?|pd|przekaż|wg|tr)\s*(\[\d+\])?\s*:\s*)+/i, '').trim();
       return `${b}: ${c}`;
     }
-    function bg(a, b) {
+    function bh(a, b) {
       let c = b.find((b) => b.id === a.identityId);
       if (!c) return { problem: 'no-identity', invalid: [], draft: null };
-      let d = bd(a.to),
-        e = bd(a.cc),
-        f = bd(a.bcc),
+      let d = be(a.to),
+        e = be(a.cc),
+        f = be(a.bcc),
         g = [...d.invalid, ...e.invalid, ...f.invalid];
       return g.length > 0
         ? { problem: 'invalid-recipients', invalid: g, draft: null }
@@ -4010,7 +4045,7 @@ module.exports = [
               },
             };
     }
-    class bh {
+    class bi {
       api;
       folders;
       now;
@@ -4062,9 +4097,9 @@ module.exports = [
         );
       }
     }
-    let bi = /(-?)(?:([a-z_]+):)?(?:"([^"]*)"|(\S+))/gi,
-      bj = { k: 1024, m: 1048576, g: 0x40000000 },
-      bk = {
+    let bj = /(-?)(?:([a-z_]+):)?(?:"([^"]*)"|(\S+))/gi,
+      bk = { k: 1024, m: 1048576, g: 0x40000000 },
+      bl = {
         mailboxes: [],
         mailboxId: null,
         query: '',
@@ -4077,10 +4112,10 @@ module.exports = [
         error: null,
         online: !0,
       };
-    function bl(a, b) {
+    function bm(a, b) {
       return a.find((a) => a.role === b);
     }
-    function bm(a, b, c) {
+    function bn(a, b, c) {
       if (null === c || !b.has(c)) return c;
       let d = a.indexOf(c);
       for (let c = 1; c < a.length; c += 1) {
@@ -4091,7 +4126,7 @@ module.exports = [
       }
       return null;
     }
-    class bn {
+    class bo {
       api;
       sync;
       now;
@@ -4102,7 +4137,7 @@ module.exports = [
         ((this.api = a),
           (this.sync = b),
           (this.now = c),
-          (this.state = bk),
+          (this.state = bl),
           (this.listeners = new Set()),
           (this.queryToken = 0),
           (this.subscribe = (a) => (this.listeners.add(a), () => this.listeners.delete(a))),
@@ -4123,7 +4158,7 @@ module.exports = [
         try {
           await this.sync.syncMailboxes();
           let a = (await this.api.mailboxes()).list,
-            b = bl(a, 'inbox') ?? a[0];
+            b = bm(a, 'inbox') ?? a[0];
           (this.update({ mailboxes: a, online: !0 }), await this.openMailbox(b?.id ?? null));
         } catch (a) {
           this.fail(a);
@@ -4137,7 +4172,7 @@ module.exports = [
                 let c = [[]];
                 for (let d of (function (a) {
                   let b = [];
-                  for (let c of a.matchAll(bi)) {
+                  for (let c of a.matchAll(bj)) {
                     let a = c[3] ?? c[4] ?? '',
                       d = c[2]?.toLowerCase() ?? null;
                     ('' !== a || null !== d) && b.push({ negated: '-' === c[1], key: d, value: a });
@@ -4199,7 +4234,7 @@ module.exports = [
                         let a = (function (a) {
                           let b = /^(\d+(?:\.\d+)?)([kmg]?)b?$/i.exec(a);
                           if (!b?.[1]) return null;
-                          let c = bj[(b[2] ?? '').toLowerCase()] ?? 1;
+                          let c = bk[(b[2] ?? '').toLowerCase()] ?? 1;
                           return Math.round(Number(b[1]) * c);
                         })(d);
                         if (null === a) return null;
@@ -4312,7 +4347,7 @@ module.exports = [
             ));
         }
         (this.update({
-          active: bm(this.state.ids, c, this.state.active),
+          active: bn(this.state.ids, c, this.state.active),
           ids: this.state.ids.filter((a) => !c.has(a)),
           total: this.state.total - c.size,
           selected: new Set(),
@@ -4320,14 +4355,14 @@ module.exports = [
           await this.flush());
       }
       async moveToRole(a, b) {
-        let c = bl(this.state.mailboxes, a);
+        let c = bm(this.state.mailboxes, a);
         if (!c) return;
         let d = this.targets(b);
         if ('trash' === a && this.state.mailboxId === c.id) {
           let a = new Set(d);
           for (let a of d) await this.sync.destroyEmail(a);
           (this.update({
-            active: bm(this.state.ids, a, this.state.active),
+            active: bn(this.state.ids, a, this.state.active),
             ids: this.state.ids.filter((b) => !a.has(b)),
             total: this.state.total - a.size,
             selected: new Set(),
@@ -4359,10 +4394,10 @@ module.exports = [
         return (await this.api.identities()).list;
       }
       mailbox(a) {
-        return bl(this.state.mailboxes, a);
+        return bm(this.state.mailboxes, a);
       }
     }
-    let bo = {
+    let bp = {
         appName: 'Nexus Mail',
         compose: 'Nowa wiadomość',
         folders: 'Foldery',
@@ -4410,8 +4445,31 @@ module.exports = [
         recipientsInvalid: 'Popraw adresy odbiorców.',
         sendFailed: 'Nie udało się wysłać wiadomości.',
         error: 'Wystąpił błąd',
+        vacation: 'Odpowiedź automatyczna',
+        vacationOn: 'Odpowiadaj automatycznie',
+        vacationFrom: 'Od',
+        vacationTo: 'Do',
+        vacationText: 'Treść odpowiedzi',
+        save: 'Zapisz',
+        saved: 'Zapisano.',
+        saveFailed: 'Nie udało się zapisać.',
+        close: 'Zamknij',
+        rules: 'Reguły wiadomości',
+        noRules: 'Nie masz jeszcze reguł.',
+        addRule: 'Dodaj regułę',
+        ruleName: 'Nazwa reguły',
+        ruleField: 'Pole',
+        ruleMatch: 'Porównanie',
+        ruleValue: 'Wartość',
+        ruleAction: 'Akcja',
+        contains: 'zawiera',
+        equals: 'jest równe',
+        moveTo: 'Przenieś do',
+        markRead: 'Oznacz jako przeczytaną',
+        stopRules: 'Zatrzymaj kolejne reguły',
+        ruleInvalid: 'Uzupełnij regułę nr',
       },
-      bp = {
+      bq = {
         appName: 'Nexus Mail',
         compose: 'New message',
         folders: 'Folders',
@@ -4459,8 +4517,31 @@ module.exports = [
         recipientsInvalid: 'Check the recipient addresses.',
         sendFailed: 'The message could not be sent.',
         error: 'An error occurred',
+        vacation: 'Automatic reply',
+        vacationOn: 'Reply automatically',
+        vacationFrom: 'From',
+        vacationTo: 'Until',
+        vacationText: 'Reply text',
+        save: 'Save',
+        saved: 'Saved.',
+        saveFailed: 'Could not save.',
+        close: 'Close',
+        rules: 'Message rules',
+        noRules: 'You have no rules yet.',
+        addRule: 'Add rule',
+        ruleName: 'Rule name',
+        ruleField: 'Field',
+        ruleMatch: 'Comparison',
+        ruleValue: 'Value',
+        ruleAction: 'Action',
+        contains: 'contains',
+        equals: 'is',
+        moveTo: 'Move to',
+        markRead: 'Mark as read',
+        stopRules: 'Stop further rules',
+        ruleInvalid: 'Complete rule no.',
       };
-    function bq(a) {
+    function br(a) {
       return (
         a.textBody
           .map((b) => (b.partId ? a.bodyValues[b.partId]?.value : void 0))
@@ -4468,7 +4549,7 @@ module.exports = [
           .join('\n') || a.preview
       );
     }
-    function br({
+    function bs({
       t: a,
       email: b,
       api: c,
@@ -4571,7 +4652,7 @@ module.exports = [
               (0, e.jsxs)('p', {
                 children: [
                   (0, e.jsxs)('span', { className: 'text-muted', children: [a.from, ': '] }),
-                  (b.from ?? []).map(be).join(', '),
+                  (b.from ?? []).map(bf).join(', '),
                 ],
               }),
               (0, e.jsxs)('p', {
@@ -4579,8 +4660,8 @@ module.exports = [
                 children: [
                   a.to,
                   ': ',
-                  (b.to ?? []).map(be).join(', '),
-                  b.cc?.length ? ` \xb7 ${a.cc}: ${b.cc.map(be).join(', ')}` : '',
+                  (b.to ?? []).map(bf).join(', '),
+                  b.cc?.length ? ` \xb7 ${a.cc}: ${b.cc.map(bf).join(', ')}` : '',
                 ],
               }),
             ],
@@ -4631,7 +4712,7 @@ module.exports = [
         ],
       });
     }
-    function bs({ t: a, seed: b, composer: c, identities: d, onClose: f, onSent: g, onUndone: i }) {
+    function bt({ t: a, seed: b, composer: c, identities: d, onClose: f, onSent: g, onUndone: i }) {
       let [j, k] = (0, h.useState)([]),
         [l, m] = (0, h.useState)(() =>
           (function (a) {
@@ -4649,7 +4730,7 @@ module.exports = [
                   ((b = a.replyTo),
                   (c = a.own ?? []),
                   (d = a.all ?? !1),
-                  (e = bq(a.replyTo)),
+                  (e = br(a.replyTo)),
                   (f = (a, b) => `${b}, ${a}:`),
                   (g = new Set(c.map((a) => a.toLowerCase()))),
                   (h = b.replyTo?.length ? b.replyTo : (b.from ?? [])),
@@ -4671,12 +4752,12 @@ module.exports = [
                   {
                     to: k,
                     cc: l,
-                    subject: bf(b.subject, 'Re'),
+                    subject: bg(b.subject, 'Re'),
                     inReplyTo: m,
                     references: [...(b.references ?? []), ...m],
                     quotedText: `
 
-${f(n ? be(n) : '', b.sentAt ?? b.receivedAt)}
+${f(n ? bf(n) : '', b.sentAt ?? b.receivedAt)}
 ${e
   .split('\n')
   .map((a) => (a.startsWith('>') ? `>${a}` : `> ${a}`))
@@ -4684,8 +4765,8 @@ ${e
                   });
               return {
                 ...j,
-                to: o.to.map(be).join(', '),
-                cc: o.cc.map(be).join(', '),
+                to: o.to.map(bf).join(', '),
+                cc: o.cc.map(bf).join(', '),
                 subject: o.subject,
                 text: o.quotedText,
                 inReplyTo: o.inReplyTo,
@@ -4695,17 +4776,17 @@ ${e
             if (a.forward) {
               let b =
                 ((g = a.forward),
-                (h = bq(a.forward)),
+                (h = br(a.forward)),
                 (i = (a) => `---------- Forwarded message ----------
 From: ${a.from}
 Date: ${a.date}
 Subject: ${a.subject}
 To: ${a.to}`),
                 {
-                  subject: bf(g.subject, 'Fwd'),
+                  subject: bg(g.subject, 'Fwd'),
                   text: `
 
-${i({ from: (g.from ?? []).map(be).join(', '), to: (g.to ?? []).map(be).join(', '), date: g.sentAt ?? g.receivedAt, subject: g.subject ?? '' })}
+${i({ from: (g.from ?? []).map(bf).join(', '), to: (g.to ?? []).map(bf).join(', '), date: g.sentAt ?? g.receivedAt, subject: g.subject ?? '' })}
 
 ${h}`,
                 });
@@ -4721,13 +4802,30 @@ ${h}`,
         v = (0, h.useRef)(!1);
       ((0, h.useEffect)(() => {
         d().then((a) => {
-          (k(a), m((b) => (b.identityId ? b : { ...b, identityId: a[0]?.id ?? '' })));
+          (k(a),
+            m((b) => {
+              var c, d;
+              if (b.identityId) return b;
+              let e = a[0];
+              return {
+                ...b,
+                identityId: e?.id ?? '',
+                text:
+                  ((c = b.text),
+                  (d = e?.textSignature ?? '').trim()
+                    ? `
+
+-- 
+${d.trim()}${c}`
+                    : c),
+              };
+            }));
         });
       }, [d]),
         (0, h.useEffect)(() => {
           if (!v.current) return;
           let a = setTimeout(() => {
-            let a = bg(l, j);
+            let a = bh(l, j);
             a.draft &&
               c.saveDraft(a.draft).then(() => {
                 q(!0);
@@ -4742,7 +4840,7 @@ ${h}`,
       };
       async function x() {
         let b = t ? new Date(t) : void 0,
-          d = bg(l, j);
+          d = bh(l, j);
         if (!d.draft)
           return void o(
             'invalid-recipients' === d.problem
@@ -4795,7 +4893,7 @@ ${h}`,
                     className: y,
                     value: l.identityId,
                     onChange: w('identityId'),
-                    children: j.map((a) => (0, e.jsx)('option', { value: a.id, children: be(a) }, a.id)),
+                    children: j.map((a) => (0, e.jsx)('option', { value: a.id, children: bf(a) }, a.id)),
                   }),
                 ],
               }),
@@ -4873,14 +4971,289 @@ ${h}`,
         ],
       });
     }
-    let bt = ['inbox', 'drafts', 'sent', 'archive', 'junk', 'trash'];
     function bu(a) {
-      let b = a.role ? bt.indexOf(a.role) : -1;
-      return -1 === b ? bt.length : b;
+      return `"${a.replace(/[\\"]/g, (a) => `\\${a}`)}"`;
     }
-    function bv({ t: a, mailboxes: b, current: c, onOpen: d, onCompose: f, onDrop: g }) {
+    let bv = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/,
+      bw = '# nexus-rules ',
+      bx = 'nexus-rules';
+    function by(a, b, c) {
+      return {
+        ...a,
+        actions: [
+          'move' === b
+            ? { type: 'move', folder: c }
+            : 'forward' === b
+              ? { type: 'forward', address: c }
+              : { type: b },
+        ],
+      };
+    }
+    function bz(a) {
+      return a?.type === 'move' ? a.folder : a?.type === 'forward' ? a.address : '';
+    }
+    function bA({ t: a, api: b, folders: c, onClose: d }) {
+      let [f, g] = (0, h.useState)(null),
+        [i, j] = (0, h.useState)(null),
+        k = c[0]?.name ?? '';
+      if (
+        ((0, h.useEffect)(() => {
+          b.sieveScript(bx).then((a) => {
+            g(
+              (function (a) {
+                let b = a?.split('\n', 1)[0] ?? '';
+                if (!b.startsWith(bw)) return [];
+                try {
+                  let a = JSON.parse(b.slice(bw.length));
+                  return Array.isArray(a) ? a : [];
+                } catch {
+                  return [];
+                }
+              })(a?.content),
+            );
+          });
+        }, [b]),
+        !f)
+      )
+        return null;
+      let l = (a, b) => {
+        (g(f.map((c, d) => (d === a ? b : c))), j(null));
+      };
+      async function m(c) {
+        let d = c.findIndex(
+          (a) =>
+            (function (a) {
+              let b = [];
+              for (let c of (a.value.trim() || b.push('empty-value'),
+              0 === a.actions.length && b.push('no-actions'),
+              a.actions))
+                ('forward' !== c.type || bv.test(c.address.trim()) || b.push('invalid-forward'),
+                  'move' !== c.type || c.folder.trim() || b.push('empty-folder'));
+              return b;
+            })(a).length > 0,
+        );
+        if (d >= 0) return void j(`${a.ruleInvalid} ${d + 1}`);
+        try {
+          (await b.saveSieveScript(
+            bx,
+            `${bw}${JSON.stringify(c)}
+${(function (a) {
+  let b = new Set(['fileinto', 'imap4flags']);
+  a.some((a) => a.actions.some((a) => 'forward' === a.type)) && b.add('copy');
+  let c = [`require [${[...b].sort().map(bu).join(', ')}];`];
+  for (let b of a) {
+    for (let a of (c.push(
+      '',
+      `# ${b.name.replace(/[\r\n]+/g, ' ')}`,
+      `if ${(function (a) {
+        let b = 'is' === a.match ? ':is' : ':contains';
+        return 'subject' === a.field
+          ? `header ${b} "subject" ${bu(a.value)}`
+          : `address ${b} ${bu(a.field)} ${bu(a.value)}`;
+      })(b)} {`,
+    ),
+    b.actions))
+      c.push(
+        `  ${(function (a) {
+          switch (a.type) {
+            case 'move':
+              return `fileinto ${bu(a.folder)};`;
+            case 'flag':
+              return 'addflag "\\\\Flagged";';
+            case 'read':
+              return 'addflag "\\\\Seen";';
+            case 'forward':
+              return `redirect :copy ${bu(a.address)};`;
+            case 'discard':
+              return 'discard;';
+          }
+        })(a)}`,
+      );
+    (b.stop && c.push('  stop;'), c.push('}'));
+  }
+  return `${c.join('\n')}
+`;
+})(c)}`,
+          ),
+            j(a.saved));
+        } catch (b) {
+          j(`${a.saveFailed} ${b instanceof Error ? b.message : ''}`.trim());
+        }
+      }
+      let n = 'rounded-lg border border-line bg-canvas px-2 py-1';
+      return (0, e.jsxs)('section', {
+        role: 'dialog',
+        'aria-labelledby': 'nm-rules-title',
+        className:
+          'nm-enter fixed top-16 right-6 flex max-h-[80vh] w-[min(720px,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto rounded-2xl border border-line bg-raised p-5 shadow-xl',
+        children: [
+          (0, e.jsx)('h2', { id: 'nm-rules-title', className: 'text-lg font-semibold', children: a.rules }),
+          0 === f.length ? (0, e.jsx)('p', { className: 'text-muted', children: a.noRules }) : null,
+          (0, e.jsx)('ol', {
+            className: 'flex flex-col gap-3',
+            children: f.map((b, d) => {
+              let h = b.actions[0],
+                i = h?.type ?? 'move';
+              return (0, e.jsxs)(
+                'li',
+                {
+                  className: 'flex flex-wrap items-center gap-2 rounded-xl bg-surface p-3',
+                  children: [
+                    (0, e.jsx)('input', {
+                      'aria-label': a.ruleName,
+                      className: n,
+                      placeholder: a.ruleName,
+                      value: b.name,
+                      onChange: (a) => {
+                        l(d, { ...b, name: a.target.value });
+                      },
+                    }),
+                    (0, e.jsxs)('select', {
+                      'aria-label': a.ruleField,
+                      className: n,
+                      value: b.field,
+                      onChange: (a) => {
+                        l(d, { ...b, field: a.target.value });
+                      },
+                      children: [
+                        (0, e.jsx)('option', { value: 'from', children: a.from }),
+                        (0, e.jsx)('option', { value: 'to', children: a.to }),
+                        (0, e.jsx)('option', { value: 'subject', children: a.subject }),
+                      ],
+                    }),
+                    (0, e.jsxs)('select', {
+                      'aria-label': a.ruleMatch,
+                      className: n,
+                      value: b.match,
+                      onChange: (a) => {
+                        l(d, { ...b, match: a.target.value });
+                      },
+                      children: [
+                        (0, e.jsx)('option', { value: 'contains', children: a.contains }),
+                        (0, e.jsx)('option', { value: 'is', children: a.equals }),
+                      ],
+                    }),
+                    (0, e.jsx)('input', {
+                      'aria-label': a.ruleValue,
+                      className: n,
+                      value: b.value,
+                      onChange: (a) => {
+                        l(d, { ...b, value: a.target.value });
+                      },
+                    }),
+                    (0, e.jsxs)('select', {
+                      'aria-label': a.ruleAction,
+                      className: n,
+                      value: i,
+                      onChange: (a) => {
+                        let c = a.target.value;
+                        l(d, by(b, c, 'move' === c ? k : ''));
+                      },
+                      children: [
+                        (0, e.jsx)('option', { value: 'move', children: a.moveTo }),
+                        (0, e.jsx)('option', { value: 'flag', children: a.flag }),
+                        (0, e.jsx)('option', { value: 'read', children: a.markRead }),
+                        (0, e.jsx)('option', { value: 'forward', children: a.forward }),
+                        (0, e.jsx)('option', { value: 'discard', children: a.delete }),
+                      ],
+                    }),
+                    'move' === i
+                      ? (0, e.jsx)('select', {
+                          'aria-label': a.folders,
+                          className: n,
+                          value: bz(h),
+                          onChange: (a) => {
+                            l(d, by(b, 'move', a.target.value));
+                          },
+                          children: c.map((a) =>
+                            (0, e.jsx)('option', { value: a.name, children: a.name }, a.id),
+                          ),
+                        })
+                      : null,
+                    'forward' === i
+                      ? (0, e.jsx)('input', {
+                          'aria-label': a.to,
+                          className: n,
+                          value: bz(h),
+                          onChange: (a) => {
+                            l(d, by(b, 'forward', a.target.value));
+                          },
+                        })
+                      : null,
+                    (0, e.jsxs)('label', {
+                      className: 'flex items-center gap-1',
+                      children: [
+                        (0, e.jsx)('input', {
+                          type: 'checkbox',
+                          checked: b.stop,
+                          onChange: (a) => {
+                            l(d, { ...b, stop: a.target.checked });
+                          },
+                        }),
+                        (0, e.jsx)('span', { children: a.stopRules }),
+                      ],
+                    }),
+                    (0, e.jsx)('button', {
+                      type: 'button',
+                      className: 'text-danger',
+                      onClick: () => {
+                        g(f.filter((a, b) => b !== d));
+                      },
+                      children: a.delete,
+                    }),
+                  ],
+                },
+                d,
+              );
+            }),
+          }),
+          (0, e.jsx)('p', { role: 'status', className: 'text-muted', children: i }),
+          (0, e.jsxs)('div', {
+            className: 'flex gap-2',
+            children: [
+              (0, e.jsx)('button', {
+                type: 'button',
+                className: 'rounded-lg px-3 py-2 hover:bg-hover',
+                onClick: () => {
+                  g([
+                    ...f,
+                    {
+                      name: '',
+                      field: 'from',
+                      match: 'contains',
+                      value: '',
+                      actions: [{ type: 'move', folder: k }],
+                      stop: !1,
+                    },
+                  ]);
+                },
+                children: a.addRule,
+              }),
+              (0, e.jsx)('button', {
+                type: 'button',
+                className: 'rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent',
+                onClick: () => void m(f),
+                children: a.save,
+              }),
+              (0, e.jsx)('button', {
+                type: 'button',
+                className: 'rounded-lg px-3 py-2 hover:bg-hover',
+                onClick: d,
+                children: a.close,
+              }),
+            ],
+          }),
+        ],
+      });
+    }
+    let bB = ['inbox', 'drafts', 'sent', 'archive', 'junk', 'trash'];
+    function bC(a) {
+      let b = a.role ? bB.indexOf(a.role) : -1;
+      return -1 === b ? bB.length : b;
+    }
+    function bD({ t: a, mailboxes: b, current: c, onOpen: d, onCompose: f, onDrop: g }) {
       let h = [...b].sort(
-        (a, b) => bu(a) - bu(b) || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
+        (a, b) => bC(a) - bC(b) || a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
       );
       return (0, e.jsxs)('nav', {
         className: 'flex min-h-0 flex-col gap-2 p-3 max-lg:hidden',
@@ -4932,14 +5305,14 @@ ${h}`,
         ],
       });
     }
-    let bw = ['light', 'dark', 'amoled', 'midnight'],
-      bx = { light: 'themeLight', dark: 'themeDark', amoled: 'themeAmoled', midnight: 'themeMidnight' };
-    function by({ t: a }) {
+    let bE = ['light', 'dark', 'amoled', 'midnight'],
+      bF = { light: 'themeLight', dark: 'themeDark', amoled: 'themeAmoled', midnight: 'themeMidnight' };
+    function bG({ t: a }) {
       let [b, c] = (0, h.useState)('light');
       return (
         (0, h.useEffect)(() => {
           let a = document.documentElement.dataset.theme;
-          bw.includes(a) && c(a);
+          bE.includes(a) && c(a);
         }, []),
         (0, e.jsxs)('label', {
           className: 'flex items-center gap-2',
@@ -4956,23 +5329,177 @@ ${h}`,
                   localStorage.setItem('nm-theme', b);
                 } catch {}
               },
-              children: bw.map((b) => (0, e.jsx)('option', { value: b, children: a[bx[b]] }, b)),
+              children: bE.map((b) => (0, e.jsx)('option', { value: b, children: a[bF[b]] }, b)),
             }),
           ],
         })
       );
     }
-    async function bz() {
-      let a = new I({
+    function bH(a) {
+      if (!a) return '';
+      let b = new Date(a),
+        c = 6e4 * b.getTimezoneOffset();
+      return new Date(b.getTime() - c).toISOString().slice(0, 16);
+    }
+    function bI(a) {
+      return a ? new Date(a).toISOString().replace(/\.\d{3}Z$/, 'Z') : null;
+    }
+    function bJ({ t: a, api: b, onClose: c }) {
+      let [d, f] = (0, h.useState)(null),
+        [g, i] = (0, h.useState)(null);
+      if (
+        ((0, h.useEffect)(() => {
+          b.vacation().then((a) => {
+            f(
+              a ?? {
+                id: 'singleton',
+                isEnabled: !1,
+                fromDate: null,
+                toDate: null,
+                subject: null,
+                textBody: null,
+                htmlBody: null,
+              },
+            );
+          });
+        }, [b]),
+        !d)
+      )
+        return null;
+      let j = (a) => {
+          (f({ ...d, ...a }), i(null));
+        },
+        k = 'w-full rounded-lg border border-line bg-canvas px-3 py-2';
+      return (0, e.jsxs)('section', {
+        role: 'dialog',
+        'aria-labelledby': 'nm-vacation-title',
+        className:
+          'nm-enter fixed top-16 right-6 flex w-[min(480px,calc(100vw-2rem))] flex-col gap-3 rounded-2xl border border-line bg-raised p-5 shadow-xl',
+        children: [
+          (0, e.jsx)('h2', {
+            id: 'nm-vacation-title',
+            className: 'text-lg font-semibold',
+            children: a.vacation,
+          }),
+          (0, e.jsxs)('label', {
+            className: 'flex items-center gap-2',
+            children: [
+              (0, e.jsx)('input', {
+                type: 'checkbox',
+                checked: d.isEnabled,
+                onChange: (a) => {
+                  j({ isEnabled: a.target.checked });
+                },
+              }),
+              (0, e.jsx)('span', { children: a.vacationOn }),
+            ],
+          }),
+          (0, e.jsxs)('div', {
+            className: 'flex gap-2',
+            children: [
+              (0, e.jsxs)('label', {
+                className: 'flex flex-1 flex-col gap-1',
+                children: [
+                  (0, e.jsx)('span', { className: 'text-muted', children: a.vacationFrom }),
+                  (0, e.jsx)('input', {
+                    type: 'datetime-local',
+                    className: k,
+                    value: bH(d.fromDate),
+                    onChange: (a) => {
+                      j({ fromDate: bI(a.target.value) });
+                    },
+                  }),
+                ],
+              }),
+              (0, e.jsxs)('label', {
+                className: 'flex flex-1 flex-col gap-1',
+                children: [
+                  (0, e.jsx)('span', { className: 'text-muted', children: a.vacationTo }),
+                  (0, e.jsx)('input', {
+                    type: 'datetime-local',
+                    className: k,
+                    value: bH(d.toDate),
+                    onChange: (a) => {
+                      j({ toDate: bI(a.target.value) });
+                    },
+                  }),
+                ],
+              }),
+            ],
+          }),
+          (0, e.jsxs)('label', {
+            className: 'flex flex-col gap-1',
+            children: [
+              (0, e.jsx)('span', { className: 'text-muted', children: a.subject }),
+              (0, e.jsx)('input', {
+                className: k,
+                value: d.subject ?? '',
+                onChange: (a) => {
+                  j({ subject: a.target.value || null });
+                },
+              }),
+            ],
+          }),
+          (0, e.jsxs)('label', {
+            className: 'flex flex-col gap-1',
+            children: [
+              (0, e.jsx)('span', { className: 'text-muted', children: a.vacationText }),
+              (0, e.jsx)('textarea', {
+                className: `${k} min-h-32`,
+                value: d.textBody ?? '',
+                onChange: (a) => {
+                  j({ textBody: a.target.value || null });
+                },
+              }),
+            ],
+          }),
+          (0, e.jsx)('p', { role: 'status', className: 'text-muted', children: g }),
+          (0, e.jsxs)('div', {
+            className: 'flex gap-2',
+            children: [
+              (0, e.jsx)('button', {
+                type: 'button',
+                className: 'rounded-xl bg-accent px-5 py-2 font-semibold text-on-accent',
+                onClick: () => {
+                  b.setVacation({
+                    isEnabled: d.isEnabled,
+                    fromDate: d.fromDate,
+                    toDate: d.toDate,
+                    subject: d.subject,
+                    textBody: d.textBody,
+                    htmlBody: d.htmlBody,
+                  })
+                    .then(() => {
+                      i(a.saved);
+                    })
+                    .catch(() => {
+                      i(a.saveFailed);
+                    });
+                },
+                children: a.save,
+              }),
+              (0, e.jsx)('button', {
+                type: 'button',
+                className: 'rounded-lg px-3 py-2 hover:bg-hover',
+                onClick: c,
+                children: a.close,
+              }),
+            ],
+          }),
+        ],
+      });
+    }
+    async function bK() {
+      let a = new J({
           sessionUrl: `${window.location.origin}/.well-known/jmap`,
           sameOrigin: !0,
           headers: { 'x-requested-with': 'nexus' },
         }),
-        b = await M.open(a),
-        c = await U.open(indexedDB, b.accountId),
-        d = new bn(b, new X(b, c));
+        b = await N.open(a),
+        c = await V.open(indexedDB, b.accountId),
+        d = new bo(b, new Y(b, c));
       await d.start();
-      let e = O(a, {
+      let e = P(a, {
         types: ['Email', 'Mailbox', 'EmailSubmission'],
         onStateChange: (a) => {
           d.onStateChange(a);
@@ -4988,22 +5515,24 @@ ${h}`,
         },
       };
     }
-    let bA = () => () => void 0;
+    let bL = () => () => void 0;
     a.s(
       [
         'MailApp',
         0,
         function ({ email: a, name: b, locale: c }) {
-          let d = 'en' === c ? bp : bo,
+          let d = 'en' === c ? bq : bp,
             [f, g] = (0, h.useState)(null),
             [i, j] = (0, h.useState)(null),
             [k, l] = (0, h.useState)(null),
-            [m, n] = (0, h.useState)(null);
+            [m, n] = (0, h.useState)(null),
+            [o, p] = (0, h.useState)(!1),
+            [q, r] = (0, h.useState)(!1);
           (0, h.useEffect)(() => {
             let a = null,
               b = !1;
             return (
-              bz()
+              bK()
                 .then((c) => {
                   b ? c.stop() : ((a = c), g(c));
                 })
@@ -5017,46 +5546,46 @@ ${h}`,
               }
             );
           }, []);
-          let o = f?.controller,
-            p = (0, h.useSyncExternalStore)(o?.subscribe ?? bA, o?.snapshot ?? (() => bk), () => bk),
-            q = (0, h.useMemo)(() => new Date(), [p.ids]),
-            r = (0, h.useMemo)(
-              () => p.ids.map((a) => p.emails[a]).filter((a) => void 0 !== a),
-              [p.ids, p.emails],
+          let s = f?.controller,
+            t = (0, h.useSyncExternalStore)(s?.subscribe ?? bL, s?.snapshot ?? (() => bl), () => bl),
+            u = (0, h.useMemo)(() => new Date(), [t.ids]),
+            v = (0, h.useMemo)(
+              () => t.ids.map((a) => t.emails[a]).filter((a) => void 0 !== a),
+              [t.ids, t.emails],
             ),
-            s = (0, h.useMemo)(() => {
-              let a = o?.mailbox('drafts'),
-                b = o?.mailbox('sent');
-              return f && a && b ? new bh(f.api, { drafts: a.id, sent: b.id }) : null;
-            }, [f, o, p.mailboxes]),
-            t = (0, h.useCallback)(() => (o ? o.identities() : Promise.resolve([])), [o]),
-            u = (0, h.useCallback)(
+            w = (0, h.useMemo)(() => {
+              let a = s?.mailbox('drafts'),
+                b = s?.mailbox('sent');
+              return f && a && b ? new bi(f.api, { drafts: a.id, sent: b.id }) : null;
+            }, [f, s, t.mailboxes]),
+            x = (0, h.useCallback)(() => (s ? s.identities() : Promise.resolve([])), [s]),
+            y = (0, h.useCallback)(
               (a) => {
-                !o ||
+                !s ||
                   a.target instanceof HTMLInputElement ||
                   a.target instanceof HTMLTextAreaElement ||
                   ('c' === a.key
                     ? l({})
                     : 'e' === a.key
-                      ? o.moveToRole('archive')
+                      ? s.moveToRole('archive')
                       : '#' === a.key || 'Delete' === a.key
-                        ? o.moveToRole('trash')
+                        ? s.moveToRole('trash')
                         : 's' === a.key
-                          ? o.toggleFlag()
+                          ? s.toggleFlag()
                           : '/' === a.key &&
                             (a.preventDefault(), document.getElementById('nm-search')?.focus()));
               },
-              [o],
+              [s],
             );
           if (
             ((0, h.useEffect)(
               () => (
-                window.addEventListener('keydown', u),
+                window.addEventListener('keydown', y),
                 () => {
-                  window.removeEventListener('keydown', u);
+                  window.removeEventListener('keydown', y);
                 }
               ),
-              [u],
+              [y],
             ),
             i)
           )
@@ -5064,20 +5593,20 @@ ${h}`,
               className: 'grid h-full place-items-center p-8 text-center',
               children: (0, e.jsxs)('p', { role: 'alert', children: [d.error, ': ', i] }),
             });
-          let v = p.active ? p.emails[p.active] : void 0;
+          let A = t.active ? t.emails[t.active] : void 0;
           return (0, e.jsxs)('div', {
             className:
               'grid h-full grid-cols-[260px_minmax(320px,420px)_1fr] bg-canvas max-lg:grid-cols-[1fr]',
             children: [
-              (0, e.jsx)(bv, {
+              (0, e.jsx)(bD, {
                 t: d,
-                mailboxes: p.mailboxes,
-                current: p.mailboxId,
-                onOpen: (a) => void o?.openMailbox(a),
+                mailboxes: t.mailboxes,
+                current: t.mailboxId,
+                onOpen: (a) => void s?.openMailbox(a),
                 onCompose: () => {
                   l({});
                 },
-                onDrop: (a, b) => void o?.move(b, a),
+                onDrop: (a, b) => void s?.move(b, a),
               }),
               (0, e.jsxs)('section', {
                 className: 'flex min-h-0 flex-col border-x border-line bg-surface',
@@ -5089,7 +5618,7 @@ ${h}`,
                     onSubmit: (a) => {
                       a.preventDefault();
                       let b = new FormData(a.currentTarget).get('q');
-                      o?.search('string' == typeof b ? b : '');
+                      s?.search('string' == typeof b ? b : '');
                     },
                     children: [
                       (0, e.jsx)('label', {
@@ -5107,27 +5636,27 @@ ${h}`,
                       }),
                     ],
                   }),
-                  p.online
+                  t.online
                     ? null
                     : (0, e.jsx)('p', {
                         role: 'status',
                         className: 'bg-subtle px-3 py-2 text-muted',
                         children: d.offline,
                       }),
-                  p.error
+                  t.error
                     ? (0, e.jsxs)('p', {
                         role: 'alert',
                         className: 'px-3 py-2 text-danger',
-                        children: [d.error, ': ', p.error],
+                        children: [d.error, ': ', t.error],
                       })
                     : null,
                   (0, e.jsx)('div', {
                     className: 'min-h-0 flex-1',
                     children: (0, e.jsx)(z, {
-                      messages: r,
-                      selected: p.selected,
-                      active: p.active,
-                      now: q,
+                      messages: v,
+                      selected: t.selected,
+                      active: t.active,
+                      now: u,
                       locale: 'en' === c ? 'en-US' : 'pl-PL',
                       labels: {
                         list: d.list,
@@ -5135,11 +5664,11 @@ ${h}`,
                         unread: d.unread,
                         flagged: d.flagged,
                         attachment: d.attachment,
-                        empty: p.loading ? d.loading : d.empty,
+                        empty: t.loading ? d.loading : d.empty,
                       },
-                      onOpen: (a) => void o?.open(a),
-                      onSelectionChange: (a) => o?.select(a),
-                      onEndReached: () => void o?.loadMore(),
+                      onOpen: (a) => void s?.open(a),
+                      onSelectionChange: (a) => s?.select(a),
+                      onEndReached: () => void s?.loadMore(),
                       onDragStart: (a, b) => {
                         (b.dataTransfer.setData('application/x-nexus-emails', JSON.stringify(a)),
                           (b.dataTransfer.effectAllowed = 'move'));
@@ -5156,7 +5685,23 @@ ${h}`,
                       'flex items-center justify-end gap-3 border-b border-line bg-surface px-4 py-2',
                     children: [
                       (0, e.jsx)('span', { className: 'text-muted', children: b || a }),
-                      (0, e.jsx)(by, { t: d }),
+                      (0, e.jsx)('button', {
+                        type: 'button',
+                        className: 'rounded-lg px-3 py-1 hover:bg-hover',
+                        onClick: () => {
+                          r(!0);
+                        },
+                        children: d.rules,
+                      }),
+                      (0, e.jsx)('button', {
+                        type: 'button',
+                        className: 'rounded-lg px-3 py-1 hover:bg-hover',
+                        onClick: () => {
+                          p(!0);
+                        },
+                        children: d.vacation,
+                      }),
+                      (0, e.jsx)(bG, { t: d }),
                       (0, e.jsx)('form', {
                         action: '/auth/logout',
                         method: 'post',
@@ -5179,16 +5724,16 @@ ${h}`,
                       }),
                     ],
                   }),
-                  v && f
-                    ? (0, e.jsx)(br, {
+                  A && f
+                    ? (0, e.jsx)(bs, {
                         t: d,
-                        email: v,
+                        email: A,
                         api: f.api,
-                        onArchive: () => void o?.moveToRole('archive', [v.id]),
-                        onDelete: () => void o?.moveToRole('trash', [v.id]),
-                        onSpam: () => void o?.moveToRole('junk', [v.id]),
-                        onFlag: () => void o?.toggleFlag([v.id]),
-                        onUnread: () => void o?.setKeyword([v.id], '$seen', !1),
+                        onArchive: () => void s?.moveToRole('archive', [A.id]),
+                        onDelete: () => void s?.moveToRole('trash', [A.id]),
+                        onSpam: () => void s?.moveToRole('junk', [A.id]),
+                        onFlag: () => void s?.toggleFlag([A.id]),
+                        onUnread: () => void s?.setKeyword([A.id], '$seen', !1),
                         onReply: (b, c) => {
                           l({ replyTo: b, all: c, own: [a] });
                         },
@@ -5202,12 +5747,12 @@ ${h}`,
                       }),
                 ],
               }),
-              k && s && o
-                ? (0, e.jsx)(bs, {
+              k && w && s
+                ? (0, e.jsx)(bt, {
                     t: d,
                     seed: k,
-                    composer: s,
-                    identities: t,
+                    composer: w,
+                    identities: x,
                     onClose: () => {
                       l(null);
                     },
@@ -5216,6 +5761,25 @@ ${h}`,
                     },
                     onUndone: () => {
                       n({ text: d.undone });
+                    },
+                  })
+                : null,
+              q && f
+                ? (0, e.jsx)(bA, {
+                    t: d,
+                    api: f.api,
+                    folders: t.mailboxes,
+                    onClose: () => {
+                      r(!1);
+                    },
+                  })
+                : null,
+              o && f
+                ? (0, e.jsx)(bJ, {
+                    t: d,
+                    api: f.api,
+                    onClose: () => {
+                      p(!1);
                     },
                   })
                 : null,
