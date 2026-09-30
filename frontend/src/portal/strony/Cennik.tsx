@@ -83,7 +83,7 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
       {rok > 0 && (
         <p className="mt-1 text-sm text-muted">
           Rocznie {kwota(rok, waluta)}
-          {oszczednosc > 0 ? ` — taniej o ${oszczednosc}%` : ""}
+          {oszczednosc > 0 ? ` – taniej o ${oszczednosc}%` : ""}
         </p>
       )}
     </div>
@@ -233,7 +233,7 @@ export function Cennik() {
                       </li>
                     ))}
                   </ul>
-                  {/* Bez liczby kredytów — patrz `opisZakresuPracy` w module płatności. */}
+                  {/* Bez liczby kredytów – patrz `opisZakresuPracy` w module płatności. */}
                   <p className="text-sm text-muted">{opisZakresuPracy(plan)}</p>
                   {/* Bez słowa „kredyt”: jednostka rozliczeniowa jest nasza, nie
                     użytkownika. Klient ma wiedzieć, ile pracy mieści się w planie i jak

@@ -30,7 +30,7 @@ export function NieZnalezionoStrony({
 }) {
   usePozycjonowanie({
     tytul: "Nie znaleziono strony",
-    opis: "Tego adresu nie ma w Danaco Nexus. Wróć na stronę produktu, do portalu albo napisz do nas.",
+    opis: "Pod tym adresem nie ma strony Danaco Nexus. Wróć na stronę produktu, do portalu albo napisz do nas.",
     sciezka: adres ?? "/",
     noindex: true,
   });

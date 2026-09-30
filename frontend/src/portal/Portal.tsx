@@ -214,8 +214,8 @@ function Naglowek({
     <header className="safe-top sticky top-0 z-20 border-b border-line bg-glass backdrop-blur-xl">
       <div className={`${PASMO} flex min-h-16 flex-wrap items-center gap-4 py-2`}>
         <Odsylacz adres={sciezka("glowna")} className="flex items-center" aria-label={nazwa(sciezka("glowna"))}>
-          {/* Na telefonie (poniżej 640 px) sam znak: logotyp z napisem zajmuje 151 px, a obok
-              „Aplikacji” i „Menu” stoi tam jeszcze odsyłacz do konta — z napisem pasek spadłby
+          {/* Na telefonie (poniżej 640 px) widać tylko znak: logotyp z napisem zajmuje 151 px, a obok
+              „Aplikacji” i „Menu” stoi tam jeszcze odsyłacz do konta – z napisem pasek spadłby
               do drugiego wiersza. Znak ma 23 px i pasek zostaje jednowierszowy także przy 360 px. */}
           {/* Warianty z zapytaniem o szerokość, bo logotyp ma na stałe `inline-flex`, które
               wygrywa ze zwykłym `hidden`. */}
@@ -308,11 +308,11 @@ function Stopka() {
         </div>
         <MapaPortalu tytul="Mapa portalu" tytulUkryty obszarNawigacji className="mt-8" />
       </div>
-      {/* Kreska po krawędzi treści, nie po krawędzi pasma — `PASMO` ma własne odstępy
-        boczne, więc obramowanie na nim samym wychodziło poza tekst z obu stron. */}
+      {/* Kreska po krawędzi treści, nie po krawędzi pasma – `PASMO` ma własne odstępy
+        boczne, więc obramowanie na pasmie wychodziło poza tekst z obu stron. */}
       <div className={PASMO}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-sm text-subtle">
-          {/* Stopka jak na stronie produktu: nazwa spółki bez oznaczeń rejestrowych — to strona
+          {/* Stopka jak na stronie produktu: nazwa spółki bez oznaczeń rejestrowych – to strona
               produktu. Pełne dane sprzedawcy są na stronie kontaktu i w dokumentach prawnych. */}
           <p suppressHydrationWarning>
             © {new Date().getFullYear()} {SPRZEDAWCA.nazwa}
@@ -374,7 +374,7 @@ function Zawartosc({
           strona="blog"
           rodzaj="blog"
           tytul="Blog"
-          opis="Materiały o pracy z Danaco Nexus i zmianach w produkcie."
+          opis="Materiały o pracy z Danaco Nexusem i zmianach w produkcie."
           wstep={WSTEP_BLOGA}
         />
       );
