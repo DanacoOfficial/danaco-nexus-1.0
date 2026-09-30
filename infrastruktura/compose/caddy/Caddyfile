@@ -1,0 +1,48 @@
+{
+	email postmaster@{$DOMAIN}
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+(common) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+accounts.{$DOMAIN} {
+	import common
+	reverse_proxy accounts:13001
+}
+
+mail.{$DOMAIN} {
+	import common
+	# JMAP and DAV go straight to Stalwart; everything else is the webmail BFF.
+	@stalwart path /jmap* /.well-known/jmap /dav/* /.well-known/caldav /.well-known/carddav
+	reverse_proxy @stalwart stalwart:8080
+	reverse_proxy web:13100
+}
+
+konto.{$DOMAIN} {
+	import common
+	reverse_proxy account-center:13101
+}
+
+admin.{$DOMAIN} {
+	import common
+	reverse_proxy admin:13102
+}
+
+mta-sts.{$DOMAIN} {
+	import common
+	reverse_proxy control-plane:13002
+}
