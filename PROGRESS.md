@@ -1,6 +1,6 @@
 # Postęp
 
-Ostatnia aktualizacja: 2026-09-30.
+Ostatnia aktualizacja: 2026-09-30 (wieczór).
 
 | Faza | Stan | Bramka | Uwagi |
 |---|---|---|---|
@@ -13,12 +13,12 @@ Ostatnia aktualizacja: 2026-09-30.
 | F6 Cloud | API i portal ukończone (nexus-cloud `54e416a`); E2E portalu Cloud → F14 | `pnpm test` 51/51 (unit, integracja z PostgreSQL/Valkey/MinIO/ClamAV, portal w Chromium), pokrycie 98,2% linii / 95,2% gałęzi; `openapi.json` sprawdzany testem kontraktu | ADR-0023, ADR-0024; `docs/uploads.md` |
 | F7 Copilot | API, adaptery i portal ukończone (nexus-copilot `4febb83`); E2E portalu → F14; sidebar przeglądarki → F9 | `pnpm test` 98/98 (adaptery na nagraniach, integracja z PostgreSQL/Valkey/prawdziwą Ollamą `qwen2.5:0.5b`, portal w Chromium), pokrycie 98,0% linii / 95,3% gałęzi; `openapi.json` ze schematem `text/event-stream` sprawdzany testem | ADR-0025; `docs/streaming.md`; BLOCKERS B-02 (klucze AI — strumienie 4 dostawców z dokumentacji, nie nagrane) |
 | F8 Rdzeń przeglądarki | w toku (nexus-one-browser) | zrobione: branding „Nexus One” + podmiana nazwy w tekstach, `nexus://` (omnibox, wiersz poleceń, wyświetlanie), wbudowana konfiguracja Gaia/Sync na Nexus, domyślne ustawienia bez usług Google (GCM, Safe Browsing, tłumaczenie, DuckDuckGo) — test dymny `pnpm -C webui smoke` zaliczony; `nexus_unittests` (URL, Gaia, kolekcje, most WebUI, logowanie PKCE, mikser kolorów); WebUI sidebaru (Lit, 25 testów, axe); w budowie: sidebar (4 moduły, `Ctrl+Shift+.`), logowanie kontem Nexus, motywy z tokenów DS + pref wariantu ciemnego (wybór w panelu Kolekcji, sekcja „Motyw ciemny”) (`nexus.theme.dark_variant`, most `get/setDarkVariant`), synchronizacja kolekcji przez PREFERENCES (ADR-0027), Workspaces (`nexus.workspaces`, zapis kart okna, otwarcie w nowym oknie, sekcja w panelu Kolekcji, sync jak kolekcje), `browser_tests`/`interactive_ui_tests` `Nexus*` | ADR-0026; klient updatera: `chrome/updater/branding.gni` (łatka 080) — tożsamość Nexus One Updater, nowe appid, `update_check_url`/crash/log na `update.nexus-one.app` (serwer Omaha w F11 musi obsłużyć `/service/update2/json`, `/cr/report`, `/log/` i podpisywać CUP; łatka `components/update_client/request_sender.cc` podmieni klucze CUP Google na klucz Nexus — `docs/research/update-server-notes.md`); serwer `nexus-infra/update-server` (Omaha 4 + CUP, intake crash/log, Dockerfile) — 21 testów, 100% linii; obraz uruchomiony: `/healthz` ok; Trivy/Semgrep/gitleaks bez znalezisk (npm z obrazu bazowego usunięty); Dockerfile Account/Cloud/Copilot (kontekst = obszar roboczy, `/.dockerignore`), `nexus-infra/compose/compose.yaml` (Postgres z bazą na usługę, Valkey, MinIO, ClamAV, Ollama, Mailpit, migracje jednorazowe, API, Sync, serwer aktualizacji; sekrety dev z `gen-dev-env.sh`) — obrazy Account/Cloud/Copilot zbudowane; cały stos `docker compose` działa: migracje Account/Cloud/Assistant przechodzą, Account API, Sync, Cloud API, Assistant API — `/health/live` 200, serwer aktualizacji `/healthz` 200; `nexus_unittests` 48/48; Historia w sidebarze: upstream `kByDateHistoryInSidePanel` w przypiętej wersji jest niedokończona (awaria w `HistorySidePanelCoordinator::CreateHistoryWebView`), więc powstał własny moduł Historii Nexus (`nexus-history.top-chrome`, most `queryHistory`/`deleteHistoryUrl` na `HistoryService`, wyszukiwanie, grupowanie po dniach); skrót `Ctrl+Shift+.` przełącza sidebar przez polecenie panelu asystenta (osobne `IDC_TOGGLE_NEXUS_SIDEBAR` usunięte — Chromium go nie rejestrował); `browser_tests Nexus*`: pierwszy przebieg 3/9, po poprawkach 4/10 (filtr rodzinny przechodzi; 6 testów paneli sidebara padało: skrypty stron pod `../<strona>/…` nie były zarejestrowane w źródle danych i uchwyt `showUI` trzymał wiszący wskaźnik do kontrolera — poprawione); wcześniej — panele WebUI nie wysyłały `showUI`, poprawione (+ `webui/dist` musi być przebudowany przed ninja, reguła DNS w setupie testu, panel Historii włączony), ponowny przebieg w `logs/nexus-browser-tests.log`, odpowiedź z `X-Cup-Server-Proof` (`logs/update-server-smoke.log`); łatka CUP klienta: klucz Nexus dla hosta serwera aktualizacji, upstream dla CWS; profile (ADR-0028): `nexus.profile.kind`, filtr rodzinny `FamilyNavigationThrottle` (łatka 090) + test przeglądarkowy; zostaje: polityki/SSO profilu biznesowego, panel rodzica w Account, budowa i test updatera, MV3+CWS, pakowanie; nexus-account `pnpm test` (przez `sg docker`) 218/218, 98,9% linii / 95,5% gałęzi; passkeys: serwer Sync przyjmuje `WEBAUTHN_CREDENTIAL` (895275) tylko zaszyfrowane (typ wrażliwy, test jednostkowy) — test end-to-end passkeys z przeglądarką w F14 |
-| F9 WebUI | do zrobienia | | |
-| F10 Bezpieczeństwo | do zrobienia | | |
-| F11 Wydajność | do zrobienia | | |
-| F12 CI/CD | do zrobienia | | |
-| F13 Dokumentacja | do zrobienia | | |
-| F14 Walidacja | do zrobienia | | obowiązkowo: E2E portalu Cloud + E2E portalu asystenta (odsunięte z F6/F7) |
+| F9 WebUI | ukończona dla widoków Nexus | `docs/validation/gates.md` | |
+| F10 Bezpieczeństwo | częściowo | skany bez High/Critical | brak CodeQL C++, ASVS L2 w toku |
+| F11 Wydajność | otwarte | pomiar na `out/linux-x64` (zbudowany 30.09 15:49) | |
+| F12 CI/CD | spełnione lokalnie | actionlint, ochrona gałęzi jako kod | nie uruchomione na GitHub |
+| F13 Dokumentacja | częściowo | instrukcje usług od zera | PRD/TAD/UX o F8–F9, Chromium od zera |
+| F14 Walidacja | częściowo | `nexus-infra/e2e` 5/5 | obowiązkowo: E2E portalu Cloud + E2E portalu asystenta (odsunięte z F6/F7) |
 
 ## Bramki pozostałych faz (ze zlecenia, streszczenie)
 - F8: Linux x64 zbudowany i uruchomiony; zaliczone `browser_tests`/`interactive_ui_tests` dla kodu Nexus; pozostałe platformy — joby CI albo wpis w BLOCKERS. Zakres: branding, `nexus://`, UA Chromium, „O programie”; profile prywatne/biznesowe (polityki, SSO)/rodzinne (ochrona rodzicielska, filtrowanie); sidebar (Copilot, Zakładki, Historia, Kolekcje, Notatki, Cloud; szerokość, przypinanie, skróty); Workspaces z synchronizacją; MV3 + CWS per profil; hasła z sync i passkeys; klient Nexus Updater; `args.gn` Win x64/ARM64, Linux x64, macOS x64/arm64 z `is_official_build=true`. Z F5: endpoint sync na Nexus i logowanie kontem Nexus w UI przeglądarki. Z F6: panel Cloud w sidebarze, zapis pobrań do Cloud, backup profilu. Z F7: podsumowanie strony (ekstrakcja w przeglądarce, Mojo do panelu), notatki do Kolekcji.
@@ -56,8 +56,14 @@ Ostatnia aktualizacja: 2026-09-30.
 - `browser_tests Nexus*`: 15/15 (pełny przebieg po poprawkach przełączania i tekstów, każdy test osobno, `[ OK ]`); `interactive_ui_tests Nexus*` 2/2; `sync_integration_tests *FamilyPrefsSyncTest*` 2/2; `updater_tests` 366/366; `nexus_unittests` 54/54; WebUI 36 testów, 98,0% linii / 95,3% gałęzi.
 - Copilot: test retencji uniezależniony od innych testów (wspólna baza), limit testu dokumentów z lokalnym modelem 480 s; integracja 19/19.
 
+## Stan 30.09 wieczór — Windows i decyzje właściciela
+- Właściciel pracuje na Windows: Windows x64 jest platformą priorytetową (ADR-0039). Narzędzia MSVC 14.51 + Windows SDK 10.0.28000.2270 pobrane od Microsoftu do `/danaco/programy/kod/msvc`, pakiet Chromium `8c7fa958ee.zip` przyjęty przez `vs_toolchain.py`; `.gclient` z `target_os = ["linux", "win"]`; `gn gen out/win-x64` OK.
+- Maszyna testowa Windows 11 (`maszyna-windows`, KVM): zainstalowana, zrzut ekranu, klawiatura i mysz przez VNC sprawdzone.
+- Decyzje właściciela (ADR-0040): platformy Linux+Windows+macOS+Android; usługi produkcyjne na `danaco-nexus` jak Danaco Nexus (systemd + Caddy); otwarte listy zagrożeń + Google Safe Browsing opt-in; klucze CUP i OpenPGP generuje agent na serwerze; Android rdzeń + usługi, Google Play + własny APK; jedno konto z Danaco Nexus (ADR-0041, proponowana — czeka na wybór chmury A/B).
+- Oficjalny `out/linux-x64` zbudowany 30.09 15:49 (`chrome`); `updater_test` nie powstał — potrzebny do kroku 8 F14.
+
 ## Procesy w tle
-- `logs/build-official.log` — budowa oficjalnego `chromium/src/out/linux-x64` (`chrome`, `updater_test`); potem pomiar F11 (Nexus i Edge `tools/edge`) i krok 8 F14 (aktualizacja z serwera).
+- `logs/build-win-x64.log` — budowa `out/win-x64` (`chrome`, `mini_installer`); potem instalacja i uruchomienie w `maszyna-windows`.
 
 ## Uwagi środowiskowe
 - Zawsze `. tools/dev-env.sh` przed pnpm/Playwright (własny magazyn pnpm, przeglądarki Playwright).

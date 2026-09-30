@@ -25,7 +25,7 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
   produkcyjnej).
 - Jedyny krok: rejestracja aplikacji i ustawienie zmiennych `OIDC_*` w sekretach wdrożenia.
 
-## B-04. Produkcyjny klucz CUP serwera aktualizacji
+## B-04. Produkcyjny klucz CUP serwera aktualizacji — decyzja 30.09: klucz generuje agent na `danaco-nexus` (ADR-0040)
 - Gotowe: serwer `nexus-infra/update-server` podpisuje odpowiedzi Omaha 4 (CUP, ECDSA P-256, wiele
   wersji kluczy przez `CUP_KEYS`); łatka `080-updater.patch` weryfikuje odpowiedzi
   `update.nexus-one.app` kluczem z `nexus_cup_public_key`/`nexus_cup_key_version`, inne serwery
