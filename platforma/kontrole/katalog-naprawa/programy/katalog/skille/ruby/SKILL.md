@@ -73,7 +73,7 @@ bundle -v
 
 Polecenia są w PATH przez `/danaco/programy/bin/{ruby,gem,bundle}` — proste wrappery przekazujące
 wywołanie do rzeczywistej instalacji. Katalog rejestru/domeny: **web/ruby**
-(`/danaco/programy/web/ruby/program/mise/installs/ruby/3.4.11/`) — Ruby zarządzany przez **mise**
+(`/danaco/programy/kod/ruby/program/mise/installs/ruby/3.4.11/`) — Ruby zarządzany przez **mise**
 (menedżer wersji języków, `/danaco/programy/bin/mise`), zainstalowany jako gotowa binarka (bez
 kompilacji `ruby-build`), z OpenSSL 3.5, Psych i zlib wbudowanymi. **Ten katalog instalacji Ruby
 należy do roota i jest tylko do odczytu** — dlatego gemy nigdy nie instalują się „obok” interpretera,
@@ -83,8 +83,8 @@ tylko w katalogu użytkownika (patrz niżej).
 ```
 INSTALLATION DIRECTORY: /danaco/uzytkownik/admin/.local/share/gem/ruby/3.4.0
 ```
-czyli dla dowolnego konta agenta: `~/.local/share/gem/ruby/3.4.0` — dokładnie tak, jak podaje wpis
-rejestru (`programy -p ruby`). `gem install` bez żadnych dodatkowych flag zapisuje tam automatycznie (nie
+czyli dla dowolnego konta agenta: `~/.local/share/gem/ruby/3.4.0` — dokładnie tak, jak podaje
+`/danaco/programy/INDEKS.md`. `gem install` bez żadnych dodatkowych flag zapisuje tam automatycznie (nie
 trzeba `--user-install` — to jedyny zapisywalny katalog gemów, więc RubyGems używa go domyślnie).
 Wykonywalne pliki instalowanych gemów (np. `rails`, `rubocop` po doinstalowaniu) trafiają do
 `~/.local/share/gem/ruby/3.4.0/bin` — ta ścieżka jest już w `PATH` na serwerze.
@@ -345,16 +345,22 @@ początku zadania `bundle install` (z siecią), później w kolejnych krokach te
 `bundle install --local` albo od razu `bundle exec` (który i tak korzysta z już zainstalowanego
 `vendor/bundle`, bez potrzeby ponownego `install`).
 
-### 5.12 Brak domyślnych narzędzi poza rdzeniem — `rake` jako przykład
+### 5.12 `rake` i `irb` z rdzenia Rubiego
 ```
-gem list rake
-bundle exec rake -T
+rake --version
+rake -T
+irb --version
 ```
-Wynik: `gem list rake` nie zwraca nic (rake nie jest domyślnie zainstalowany w katalogu użytkownika
-na tym serwerze), a `bundle exec rake -T` w projekcie bez `rake` w `Gemfile` kończy się czytelnym
-błędem: `can't find executable rake for gem rake. rake is not currently included in the bundle,
-perhaps you meant to add it to your Gemfile?` — jeśli projekt klienta zakłada `Rakefile`, dopisz
-`gem "rake"` do `Gemfile` i doinstaluj, zanim zgłosisz to jako błąd w kodzie klienta.
+`rake` (13.2.1) i `irb` są w `PATH` przez nakładki `/danaco/programy/bin/{rake,irb}`: nakładki dodają
+do `GEM_PATH` katalog gemów samego Rubiego, więc `rake` dołączony do Ruby 3.4 działa bez `bundle`.
+W projekcie z `Gemfile` nadal używaj `bundle exec rake -T` – wtedy rake pochodzi z pakietu projektu
+(bez `rake` w `Gemfile` Bundler odpowie: `can't find executable rake for gem rake ... perhaps you meant
+to add it to your Gemfile?` – dopisz `gem "rake"`). Zadania z pliku `Rakefile` wołasz `rake <zadanie>`.
+
+`irb` to interaktywna konsola (REPL) – dla agenta bez terminala interaktywnego bezpieczne jest tylko
+`irb --version`; wyrażenia i skrypty liczy `ruby -e` albo `ruby plik.rb`. Gemy konta (`GEM_HOME` = `~/.local/share/gem/ruby/3.4.0`) muszą być spójne: `irb` 1.18 i `rdoc` 8.0
+konta wymagają gemu `rbs` >= 4.0 (jest zainstalowany); przy `UnsatisfiableDependencyError` napraw to
+poleceniem `gem install rbs`.
 
 ### 5.13 Przetwarzanie danych z biblioteki standardowej (`json`, bez sieci)
 ```
@@ -399,7 +405,7 @@ natywnymi rozszerzeniami skompilowanymi pod inną wersję ABI Ruby.
   `vendor/bundle` kończy się błędem, nie cichym sukcesem.
 - **Domyślny katalog instalacji Ruby jest tylko do odczytu** (należy do roota) — nie próbuj
   instalować gemów „obok” interpretera ani modyfikować plików w
-  `/danaco/programy/web/ruby/program/...`; jedyny zapisywalny cel to katalog gemów użytkownika albo
+  `/danaco/programy/kod/ruby/program/...`; jedyny zapisywalny cel to katalog gemów użytkownika albo
   jawnie wskazany `GEM_HOME`/`vendor/bundle`.
 - **Poziom jakości dla kodu Ruby dostarczanego klientowi**: uruchom `ruby -c` jako minimalną bramkę
   składniową przed dostarczeniem wygenerowanego skryptu; dla większych projektów klienta odsyłaj do

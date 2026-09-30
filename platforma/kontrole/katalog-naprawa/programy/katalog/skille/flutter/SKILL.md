@@ -5,6 +5,8 @@ description: Flutter 3.47 (Dart 3.13) — buduje aplikacje mobilne (Android) i w
 
 # flutter — aplikacje mobilne i web z jednego kodu Dart
 
+> **Aktualizacja 30.09.2026.** Plik blokady SDK `/danaco/programy/kod/flutter/bin/cache/lockfile` jest zapisywalny dla każdego konta (tryb 0666), więc `flutter --version` działa także dla procesów bez grupy `programy-zapis`. Opis błędu blokady niżej jest historyczny.
+
 ## 1. Do czego służy, mocne strony, kiedy NIE używać
 
 Flutter to framework Google do budowy aplikacji z jednej bazy kodu w języku Dart, kompilowanej do
@@ -63,7 +65,7 @@ sekcje na tym serwerze:
   Sprawdzone w piaskownicy `run_program`: `flutter doctor -v` zgłasza `Java binary at:
   /danaco/programy/kod/java/jdk-21/bin/java` z dopiskiem „This JDK is specified by the JAVA_HOME
   environment variable" i `Java version OpenJDK Runtime Environment Temurin-21.0.12.1+1` — czyli
-  **JDK 21 Temurin**, ten sam, który rejestr programów (`programy java`) wskazuje jako docelowy dla Gradle/Androida.
+  **JDK 21 Temurin**, ten sam, który wskazuje `/danaco/programy/INDEKS.md` jako docelowy dla Gradle/Androida.
   Nie ma tu niezgodności do naprawiania; jeśli w jakiejś przyszłej sesji `flutter doctor` pokaże inną
   wersję Javy, sprawdź `echo $JAVA_HOME` i `flutter config --jdk-dir` w tym konkretnym wywołaniu, ale
   domyślny stan na tym serwerze jest poprawny.
