@@ -68,6 +68,7 @@ export function Files() {
   const [dialog, setDialog] = useState<Dialogs>();
   const [menu, setMenu] = useState<string>();
   const [uploads, setUploads] = useState<UploadState[]>([]);
+  const [uploaded, setUploaded] = useState<string>();
   const input = useRef<HTMLInputElement>(null);
 
   const upload = (files: FileList, parentId: string) => {
@@ -87,6 +88,7 @@ export function Files() {
         onError: (error) => update({ error: error.message }),
         onSuccess: () => {
           setUploads((all) => all.filter((u) => u.name !== file.name));
+          setUploaded(file.name);
           folder.reload();
         },
       });
@@ -182,6 +184,9 @@ export function Files() {
                 <ErrorMessage message={u.error} />
               </div>
             ))}
+            <p role="status" className="text-sm text-fg-muted">
+              {uploaded ? t('files.uploaded', { name: uploaded }) : ''}
+            </p>
             <ErrorMessage message={trash.message ?? download.message} />
             {children.length === 0 ? (
               <EmptyState heading={t('files.empty')} description={t('files.emptyBody')} />
