@@ -119,14 +119,24 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
     return () => clearInterval(zegar);
   }, [kanal]);
 
-  useEffect(
-    () =>
-      kanal.naWskazanie(({ obrys: nowy }) => {
-        setObrys(nowy);
-        if (nowy) setTimeout(() => setObrys(null), 4000);
-      }),
-    [kanal],
-  );
+  useEffect(() => {
+    let zegar: ReturnType<typeof setTimeout> | null = null;
+    const odsubskrybujWybor = kanal.naWskazanie(({ obrys: nowy }) => {
+      setObrys(nowy);
+      if (zegar) clearTimeout(zegar);
+      if (nowy) zegar = setTimeout(() => setObrys(null), 4000);
+    });
+    // Podczas wskazywania obrys idzie za wskaźnikiem (nakładka Chromium nie trafia do strumienia).
+    const odsubskrybujNajazd = kanal.naNajazd((nowy) => {
+      if (zegar) clearTimeout(zegar);
+      setObrys(nowy);
+    });
+    return () => {
+      if (zegar) clearTimeout(zegar);
+      odsubskrybujWybor();
+      odsubskrybujNajazd();
+    };
+  }, [kanal]);
 
   // ---- obraz ------------------------------------------------------------------------------
 
@@ -206,7 +216,7 @@ export function PrzegladarkaNaZywo({ kanal: kanalZewnetrzny, renderujNarzedzia, 
 
   const naWcisniecie = (z: ZdarzenieWskaznika<HTMLCanvasElement>) => {
     if (!mozeSterowac) return;
-    canvas.current?.focus();
+    canvas.current?.focus({ preventScroll: true });
     z.currentTarget.setPointerCapture?.(z.pointerId);
     if (z.pointerType === "touch") {
       dotyk.current = { x: z.clientX, y: z.clientY, przesunieto: false };

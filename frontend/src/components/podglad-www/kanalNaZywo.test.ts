@@ -299,3 +299,18 @@ describe("wiadomości", () => {
     expect(kanal.pobierzStan().aktywna).toBe(false);
   });
 });
+
+describe("najazd we wskazywaniu", () => {
+  it("przekazuje obrys elementu pod wskaźnikiem i jego brak", () => {
+    const kanal = nowyKanal();
+    kanal.polacz();
+    ostatnie().otworz();
+    const obrysy: unknown[] = [];
+    const koniec = kanal.naNajazd((o) => obrysy.push(o));
+    ostatnie().odbierz({ typ: "najazd", obrys: { x: 1, y: 2, w: 3, h: 4 } });
+    ostatnie().odbierz({ typ: "najazd", obrys: null });
+    koniec();
+    ostatnie().odbierz({ typ: "najazd", obrys: { x: 9, y: 9, w: 9, h: 9 } });
+    expect(obrysy).toEqual([{ x: 1, y: 2, w: 3, h: 4 }, null]);
+  });
+});

@@ -249,6 +249,19 @@ describe("PrzegladarkaNaZywo", () => {
     expect(screen.getByTestId("opis-elementu").textContent).toContain("main > button#kup");
   });
 
+  it("w trybie wskazywania obrys idzie za wskaźnikiem, a po wyłączeniu znika", async () => {
+    await polacz({ sterowanie: "uzytkownik" });
+    await klatka();
+    await act(async () => {
+      gniazdo().odbierz({ typ: "najazd", obrys: { x: 720, y: 450, w: 144, h: 90 } });
+    });
+    expect(screen.getByTestId("obrys-elementu").style.left).toBe("50%");
+    await act(async () => {
+      gniazdo().odbierz({ typ: "najazd", obrys: null });
+    });
+    expect(screen.queryByTestId("obrys-elementu")).toBeNull();
+  });
+
   it("konsola i sieć pokazują wpisy strony w zakładkach", async () => {
     await polacz();
     await act(async () => {

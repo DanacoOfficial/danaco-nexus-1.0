@@ -179,6 +179,7 @@ export class KanalNaZywo implements ZrodloInspekcji {
   private sluchaczeKlatek = new Set<(klatka: Klatka) => void>();
   private sluchaczeInspekcji = new Set<(zdarzenie: ZdarzenieInspekcji) => void>();
   private sluchaczeWskazania = new Set<(wskazano: WskazanyElement) => void>();
+  private sluchaczeNajazdu = new Set<(obrys: ObrysElementu | null) => void>();
   private oczekujace = new Map<number, (odpowiedz: WiadomoscSerwera) => void>();
   private bufor: ZdarzenieInspekcji[] = [];
   private numerZadania = 0;
@@ -226,6 +227,12 @@ export class KanalNaZywo implements ZrodloInspekcji {
   naWskazanie(sluchacz: (wskazano: WskazanyElement) => void): () => void {
     this.sluchaczeWskazania.add(sluchacz);
     return () => this.sluchaczeWskazania.delete(sluchacz);
+  }
+
+  /** Obrys elementu pod wskaźnikiem w trybie wskazywania (`null` — brak elementu albo koniec trybu). */
+  naNajazd(sluchacz: (obrys: ObrysElementu | null) => void): () => void {
+    this.sluchaczeNajazdu.add(sluchacz);
+    return () => this.sluchaczeNajazdu.delete(sluchacz);
   }
 
   private ustaw(zmiany: Partial<StanKanalu>): void {
@@ -425,6 +432,9 @@ export class KanalNaZywo implements ZrodloInspekcji {
         this.emituj({ rodzaj: "wskazano", wezel });
         break;
       }
+      case "najazd":
+        for (const sluchacz of this.sluchaczeNajazdu) sluchacz((wiadomosc.obrys as ObrysElementu | null) ?? null);
+        break;
       case "pong":
         this.poPongu(wiadomosc);
         break;
