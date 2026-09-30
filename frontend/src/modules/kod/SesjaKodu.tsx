@@ -15,7 +15,7 @@ import {
 import { AssistantMessage, UserMessage } from "../../components/Turns";
 import { SendIcon, StopIcon } from "../../components/icons";
 import { applyRunEvent, emptyAssistantTurn } from "../../runState";
-import { Button, Select } from "../../ui";
+import { Button, IconButton, Select } from "../../ui";
 import { kodApi, type CodeConversation, type TrybSesji, type WynikScalenia } from "./api";
 
 const openFile = (file: FileInfo) => window.open(downloadUrl(file, true), "_blank", "noopener");
@@ -32,6 +32,7 @@ export function SesjaKodu({
   onRunFinished,
   openConversation,
   startOd = "ostatnia",
+  sesja,
   wykluczone = [],
   onZmianaSesji,
   etykieta = "Sesja kodu",
@@ -41,6 +42,8 @@ export function SesjaKodu({
   openConversation: (id: string) => void;
   /** „ostatnia” – otwiera najnowszą sesję projektu; „nowa” – zaczyna od pustej sesji (druga połówka podziału). */
   startOd?: "ostatnia" | "nowa";
+  /** Sesja do otwarcia na starcie (np. z panelu okna roboczego); brak takiej sesji – zachowanie według `startOd`. */
+  sesja?: string;
   /** Sesje otwarte w drugiej połówce: nie są oferowane na liście wyboru i nie są wybierane na starcie. */
   wykluczone?: string[];
   /** Powiadomienie o zmianie otwartej sesji (null – jeszcze nie założona). */
@@ -144,6 +147,11 @@ export function SesjaKodu({
       .then((items) => {
         if (cancelled) return;
         setConversations(items);
+        const wskazana = sesja ? items.find((item) => item.id === sesja) : undefined;
+        if (wskazana) {
+          setConversationId(wskazana.id);
+          return;
+        }
         if (startOd === "nowa") return;
         const pierwsza = items.find((item) => !wykluczoneRef.current.includes(item.id));
         if (pierwsza) setConversationId(pierwsza.id);
@@ -152,7 +160,7 @@ export function SesjaKodu({
     return () => {
       cancelled = true;
     };
-  }, [project, startOd]);
+  }, [project, startOd, sesja]);
 
   useEffect(() => {
     if (!conversationId) return;
@@ -408,23 +416,20 @@ export function SesjaKodu({
           disabled={!!przeglad}
         />
         {runId ? (
-          <button
-            type="button"
+          <IconButton
+            icon={<StopIcon size={16} />}
+            label="Zatrzymaj"
+            variant="secondary"
             onClick={() => void api.cancelRun(runId)}
-            className="grid size-10 place-items-center rounded-full bg-fg text-app"
-            aria-label="Zatrzymaj"
-          >
-            <StopIcon size={16} />
-          </button>
+          />
         ) : (
-          <button
+          <IconButton
+            icon={<SendIcon size={18} />}
+            label="Wyślij"
+            variant="primary"
             type="submit"
             disabled={!text.trim() || !!przeglad}
-            className="grid size-10 place-items-center rounded-full bg-accent-fill text-on-accent disabled:opacity-40"
-            aria-label="Wyślij"
-          >
-            <SendIcon size={18} />
-          </button>
+          />
         )}
       </form>
     </section>

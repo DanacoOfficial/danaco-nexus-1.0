@@ -8,6 +8,7 @@
 // i przekierowań, wyłącznie z wykazu programów. Komunikat o odmowie mówi, czego brakuje.
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Button } from "../../ui";
 import { kodApi } from "./api";
 
 interface Wpis {
@@ -148,13 +149,9 @@ export function Terminal({ project }: { project: string }) {
           placeholder="np. npm test"
           className="min-w-0 flex-1 bg-transparent font-mono text-[12.5px] text-fg outline-none placeholder:text-subtle disabled:opacity-60"
         />
-        <button
-          type="submit"
-          disabled={!tekst.trim() || zajety}
-          className="rounded-lg bg-accent-fill px-3 py-1 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-50"
-        >
+        <Button type="submit" size="sm" variant="primary" disabled={!tekst.trim() || zajety}>
           Uruchom
-        </button>
+        </Button>
       </form>
     </div>
   );

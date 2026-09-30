@@ -1,5 +1,7 @@
 // Zapytania modułu Kod: projekty, pliki, git i rozmowy programistyczne.
 
+import { ApiError, bladPolaczenia, szczegolBledu } from "../../api";
+import { komunikatHttp, zglosSiec } from "../../bledy";
 import { request } from "../agenci/api";
 
 export interface Project {
@@ -36,6 +38,13 @@ export interface Commit {
   author: string;
   date: string;
   subject: string;
+}
+
+/** Trafienie wyszukiwania tekstu w plikach projektu. */
+export interface WynikSzukania {
+  sciezka: string;
+  wiersz: number;
+  tekst: string;
 }
 
 export interface CodeConversation {
@@ -86,6 +95,32 @@ export const kodApi = {
   log: (name: string) => request<Commit[]>("GET", `${base(name)}/git/log`),
   commit: (name: string, hash: string) =>
     request<{ diff: string; truncated: boolean }>("GET", `${base(name)}/git/commit/${encodeURIComponent(hash)}`),
+  /** Pusty plik albo katalog; istniejący wpis kończy się błędem 409. */
+  utworzWpis: (name: string, sciezka: string, katalog: boolean) =>
+    request<{ sciezka: string; katalog: boolean }>("POST", `${base(name)}/pliki`, { sciezka, katalog }),
+  /** Zmiana nazwy albo przeniesienie w obrębie projektu. */
+  przenies: (name: string, z: string, na: string) => request<{ z: string; na: string }>("PATCH", `${base(name)}/pliki`, { z, na }),
+  usunWpis: (name: string, path: string) => request<{ ok: boolean }>("DELETE", `${base(name)}/pliki${query(path)}`),
+  szukaj: (name: string, tekst: string) => request<WynikSzukania[]>("GET", `${base(name)}/szukaj?q=${encodeURIComponent(tekst)}`),
+  /** Wgranie plików do katalogu projektu (bez nadpisywania istniejących). */
+  wgraj: async (name: string, katalog: string, pliki: File[]) => {
+    const dane = new FormData();
+    for (const plik of pliki) dane.append("pliki", plik, plik.name);
+    let odpowiedz: Response;
+    try {
+      odpowiedz = await fetch(`${base(name)}/pliki/wgraj?katalog=${encodeURIComponent(katalog)}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-Nexus-Request": "1" },
+        body: dane,
+      });
+    } catch (blad) {
+      throw bladPolaczenia(blad);
+    }
+    zglosSiec(true);
+    if (!odpowiedz.ok) throw new ApiError(odpowiedz.status, komunikatHttp(odpowiedz.status, await szczegolBledu(odpowiedz)));
+    return (await odpowiedz.json()) as Array<{ sciezka: string; rozmiar: number }>;
+  },
   conversations: (name: string) => request<CodeConversation[]>("GET", `${base(name)}/rozmowy`),
   createConversation: (name: string) => request<CodeConversation>("POST", `${base(name)}/rozmowy`, {}),
   /** Druga i kolejne sesje: użytkownik wybiera tryb (karta 7.6, decyzja 2.2). */

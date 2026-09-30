@@ -1,33 +1,35 @@
 // Moduł Kod: przestrzenie projektów, drzewo plików z podglądem, zmiany i historia git,
 // sesja programistyczna nad repozytorium (rozmowa w trybie „code”).
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type SVGProps } from "react";
-import { ChevronIcon, DownloadIcon, FileIcon, PlusIcon, RefreshIcon, TrashIcon } from "../../components/icons";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type SVGProps } from "react";
+import { DownloadIcon, PlusIcon, RefreshIcon, TrashIcon } from "../../components/icons";
 import { MoreIcon } from "../../shell/icons";
 import { Button, Input, Menu, Sheet } from "../../ui";
-import { formatSize } from "../../runState";
+import { PodgladPliku } from "../../components/podglad/PodgladPliku";
+import { mimeDlaNazwy } from "../../components/podglad/zrodla";
+import { useOtwieraniePaneli } from "../../shell/panele/kontekstPaneli";
 import type { ModulePageProps, NexusModule } from "../registry";
 import {
   bladNazwyProjektu,
   changeLabel,
   diffLineClass,
-  downloadFileUrl,
   kodApi,
   PODPOWIEDZ_NAZWY,
   zipUrl,
   type Commit,
-  type FilePreview,
   type GitChange,
   type Project,
-  type TreeEntry,
 } from "./api";
 import "./kod.css";
-import { highlightCode } from "./podswietlanie";
+import { DrzewoPlikow } from "./DrzewoPlikow";
 import { OknoPotwierdzenia } from "./Potwierdzenie";
 import { SesjaKodu } from "./SesjaKodu";
+import { SesjeProjektu } from "./SesjeProjektu";
 import { Terminal } from "./Terminal";
+import { usunUklad, wczytajUklad, zapiszUklad } from "./ukladProjektu";
 
 type Tab = "pliki" | "zmiany" | "historia" | "terminal" | "sesja";
+const ZAKLADKI: readonly string[] = ["pliki", "zmiany", "historia", "terminal", "sesja"];
 
 function CodeIcon({ size = 20, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
   return (
@@ -48,24 +50,7 @@ function CodeIcon({ size = 20, ...props }: SVGProps<SVGSVGElement> & { size?: nu
   );
 }
 
-function FolderIcon({ size = 16, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinejoin="round"
-      aria-hidden="true"
-      {...props}
-    >
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    </svg>
-  );
-}
-
+const nazwaPliku = (sciezka: string) => sciezka.split("/").pop() ?? sciezka;
 const errorText = (reason: unknown) => (reason instanceof Error ? reason.message : String(reason));
 /** Szerokość okna roboczego modułu, w którym mieszczą się kolumny (nie okna przeglądarki). */
 const SZEROKO = 896; // 56 rem: projekty + podgląd + panel sesji obok siebie
@@ -86,44 +71,7 @@ function useSzerokosc(): [(element: HTMLElement | null) => void, number] {
   return [setElement, szerokosc];
 }
 
-// --- podgląd pliku i różnic --------------------------------------------------------------------
-
-function CodeView({ preview, project }: { preview: FilePreview; project: string }) {
-  const highlighted = useMemo(() => highlightCode(preview.text, preview.path), [preview]);
-  const lines = useMemo(() => preview.text.split("\n").length, [preview.text]);
-  return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="flex min-w-0 items-center gap-2 border-b border-line px-3 py-2 text-sm">
-        <span className="min-w-0 flex-1 truncate font-mono text-xs">{preview.path}</span>
-        <span className="text-xs text-muted">
-          {formatSize(preview.size)}
-          {highlighted.language && ` · ${highlighted.language}`}
-        </span>
-        <a
-          href={downloadFileUrl(project, preview.path)}
-          className="text-muted hover:text-fg"
-          aria-label="Pobierz plik"
-          title="Pobierz plik"
-        >
-          <DownloadIcon size={16} />
-        </a>
-      </div>
-      {preview.binary ? (
-        <p className="p-4 text-sm text-muted">Plik binarny – podgląd niedostępny, można go pobrać.</p>
-      ) : (
-        <div className="kod-code flex min-h-0 min-w-0 flex-1 overflow-auto" tabIndex={0} role="region" aria-label={`Treść pliku ${preview.path}`}>
-          <pre className="sticky left-0 shrink-0 border-r border-line bg-app px-2 py-3 text-right text-muted select-none">
-            {Array.from({ length: lines }, (_, index) => index + 1).join("\n")}
-          </pre>
-          <pre className="min-w-0 flex-1 px-3 py-3">
-            <code dangerouslySetInnerHTML={{ __html: highlighted.html }} />
-          </pre>
-        </div>
-      )}
-      {preview.truncated && <p className="border-t border-line px-3 py-1.5 text-xs text-muted">Pokazano początek pliku.</p>}
-    </div>
-  );
-}
+// --- podgląd różnic ----------------------------------------------------------------------------
 
 export function DiffView({ diff, empty }: { diff: string; empty: string }) {
   if (!diff.trim()) return <p className="p-4 text-sm text-muted">{empty}</p>;
@@ -135,89 +83,6 @@ export function DiffView({ diff, empty }: { diff: string; empty: string }) {
         </div>
       ))}
     </pre>
-  );
-}
-
-// --- drzewo plików -----------------------------------------------------------------------------
-
-function Tree({
-  project,
-  version,
-  selected,
-  onSelect,
-}: {
-  project: string;
-  version: number;
-  selected: string;
-  onSelect: (path: string) => void;
-}) {
-  const [entries, setEntries] = useState<Record<string, TreeEntry[]>>({});
-  const [open, setOpen] = useState<Set<string>>(() => new Set([""]));
-  const [error, setError] = useState("");
-
-  const loadDir = useCallback(
-    async (path: string) => {
-      try {
-        const listing = await kodApi.tree(project, path);
-        setEntries((current) => ({ ...current, [path]: listing.entries }));
-      } catch (reason) {
-        setError(errorText(reason));
-      }
-    },
-    [project],
-  );
-
-  useEffect(() => {
-    // Odświeżenie (np. po zakończeniu zadania) wczytuje ponownie otwarte katalogi;
-    // rozwinięcie katalogu wczytuje go samodzielnie, więc zbiór otwartych nie jest zależnością.
-    for (const path of open) void loadDir(path);
-  }, [loadDir, version]);
-
-  const toggle = (path: string) => {
-    setOpen((current) => {
-      const next = new Set(current);
-      if (next.has(path)) {
-        next.delete(path);
-      } else {
-        next.add(path);
-        if (!entries[path]) void loadDir(path);
-      }
-      return next;
-    });
-  };
-
-  const render = (path: string, depth: number) =>
-    (entries[path] ?? []).map((entry) => (
-      <li key={entry.path}>
-        <button
-          type="button"
-          onClick={() => (entry.type === "dir" ? toggle(entry.path) : onSelect(entry.path))}
-          className={`flex w-full items-center gap-1.5 rounded-md py-1 pr-2 text-left text-sm hover:bg-hover ${
-            selected === entry.path ? "bg-hover text-fg" : "text-fg/90"
-          }`}
-          style={{ paddingLeft: 8 + depth * 14 }}
-          aria-expanded={entry.type === "dir" ? open.has(entry.path) : undefined}
-        >
-          {entry.type === "dir" ? (
-            <>
-              <ChevronIcon size={13} className={`shrink-0 text-muted transition-transform ${open.has(entry.path) ? "rotate-90" : ""}`} />
-              <FolderIcon size={15} className="shrink-0 text-accent" />
-            </>
-          ) : (
-            <FileIcon size={15} className="ml-[19px] shrink-0 text-muted" />
-          )}
-          <span className="truncate">{entry.name}</span>
-        </button>
-        {entry.type === "dir" && open.has(entry.path) && <ul>{render(entry.path, depth + 1)}</ul>}
-      </li>
-    ));
-
-  return (
-    <nav className="min-h-0 overflow-y-auto p-2" aria-label="Pliki projektu">
-      {error && <p className="px-2 text-xs text-danger">{error}</p>}
-      <ul>{render("", 0)}</ul>
-      {entries[""]?.length === 0 && <p className="px-2 text-sm text-muted">Pusty projekt.</p>}
-    </nav>
   );
 }
 
@@ -386,13 +251,15 @@ function NewProjectForm({ onCreated }: { onCreated: (project: Project) => void }
         aria-label="Adres repozytorium"
         inputMode="url"
       />
-      <button
+      <Button
         type="submit"
+        size="sm"
+        variant="primary"
+        fullWidth
         disabled={busy || Boolean(bladNazwy) || (!name.trim() && !repo.trim())}
-        className="w-full rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50"
       >
         {busy ? (repo.trim() ? "Klonuję…" : "Tworzę…") : repo.trim() ? "Klonuj" : "Utwórz"}
-      </button>
+      </Button>
       {error && <p className="text-xs text-danger">{error}</p>}
     </form>
   );
@@ -403,13 +270,18 @@ export function KodPage({ openConversation }: ModulePageProps) {
   const [current, setCurrent] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [tab, setTab] = useState<Tab>("pliki");
-  const [file, setFile] = useState<FilePreview | null>(null);
+  const [plik, setPlik] = useState<string | null>(null);
+  const [niezapisany, setNiezapisany] = useState(false);
+  const [oczekujacy, setOczekujacy] = useState<string | null>(null);
+  const byloZmian = useRef(false);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState("");
   const [korzen, szerokoscModulu] = useSzerokosc();
-  const wide = szerokoscModulu >= SZEROKO;
-  const mozeDzielic = szerokoscModulu >= PODZIAL_MIN;
-  const [podzialWlaczony, setPodzial] = useState(false);
+  // W oknie roboczym sesje otwierają się w panelach obok; poza nim moduł ma własny panel sesji.
+  const panele = useOtwieraniePaneli();
+  const wide = !panele && szerokoscModulu >= SZEROKO;
+  const mozeDzielic = !panele && szerokoscModulu >= PODZIAL_MIN;
+  const [podzialWlaczony, setPodzialStan] = useState(false);
   const podzial = podzialWlaczony && mozeDzielic;
   const [sesjaA, setSesjaA] = useState<string | null>(null);
   const [sesjaB, setSesjaB] = useState<string | null>(null);
@@ -430,24 +302,33 @@ export function KodPage({ openConversation }: ModulePageProps) {
     void loadProjects();
   }, [loadProjects]);
 
-  // Po otwarciu projektu środkowa kolumna pokazywała pustkę z jednym zdaniem, choć plik
-  // do pokazania był tuż obok. Otwieramy więc od razu opis projektu (README), a gdy go nie
-  // ma — pierwszy plik z korzenia. Wybór użytkownika to nadpisuje.
+  // Po otwarciu projektu wraca zapamiętany układ (plik, zakładka, podział); bez niego otwiera się
+  // opis projektu (README), a gdy go nie ma – pierwszy plik z korzenia. Wybór użytkownika to nadpisuje.
   useEffect(() => {
-    setFile(null);
+    setPlik(null);
+    setNiezapisany(false);
     if (!current) return;
+    const zapisany = wczytajUklad(current);
+    setTab(zapisany.zakladka && ZAKLADKI.includes(zapisany.zakladka) ? (zapisany.zakladka as Tab) : "pliki");
+    setPodzialStan(zapisany.podzial ?? false);
+    if (zapisany.plik === null) return;
     let aktualne = true;
     void (async () => {
       try {
+        if (zapisany.plik) {
+          const rodzic = zapisany.plik.includes("/") ? zapisany.plik.slice(0, zapisany.plik.lastIndexOf("/")) : "";
+          const { entries } = await kodApi.tree(current, rodzic);
+          if (entries.some((wpis) => wpis.type === "file" && wpis.path === zapisany.plik)) {
+            if (aktualne) setPlik(zapisany.plik);
+            return;
+          }
+        }
         const { entries } = await kodApi.tree(current, "");
         const pliki = entries.filter((wpis) => wpis.type === "file");
-        const start =
-          pliki.find((wpis) => /^readme(\.|$)/i.test(wpis.name)) ?? pliki[0] ?? null;
-        if (!start) return;
-        const podglad = await kodApi.file(current, start.path);
-        if (aktualne) setFile(podglad);
+        const start = pliki.find((wpis) => /^readme(\.|$)/i.test(wpis.name)) ?? pliki[0] ?? null;
+        if (start && aktualne) setPlik(start.path);
       } catch {
-        // Brak dostępu albo pusty projekt — zostaje stan „nic nie wybrano”.
+        // Brak dostępu albo pusty projekt – zostaje stan „nic nie wybrano”.
       }
     })();
     return () => {
@@ -455,22 +336,67 @@ export function KodPage({ openConversation }: ModulePageProps) {
     };
   }, [current]);
 
-  const refresh = useCallback(() => setVersion((value) => value + 1), []);
+  const zapamietany = useMemo(() => (current ? wczytajUklad(current) : {}), [current]);
 
-  const openFile = async (path: string) => {
-    if (!current) return;
-    try {
-      setFile(await kodApi.file(current, path));
-      setTab("pliki");
-    } catch (reason) {
-      setError(errorText(reason));
+  const zmienZakladke = (nowa: Tab) => {
+    setTab(nowa);
+    if (current) zapiszUklad(current, { zakladka: nowa });
+  };
+  const przelaczPodzial = () => {
+    const nowy = !podzialWlaczony;
+    setPodzialStan(nowy);
+    if (current) zapiszUklad(current, { podzial: nowy });
+  };
+  const ustawPlik = (sciezka: string | null) => {
+    setPlik(sciezka);
+    if (current) zapiszUklad(current, { plik: sciezka });
+  };
+  const zapiszSesjeA = (id: string | null) => {
+    setSesjaA(id);
+    if (id && current) zapiszUklad(current, { sesjaA: id });
+  };
+  const zapiszSesjeB = (id: string | null) => {
+    setSesjaB(id);
+    if (id && current) zapiszUklad(current, { sesjaB: id });
+  };
+  const wpisUsuniety = (sciezka: string) => {
+    if (plik === sciezka || plik?.startsWith(`${sciezka}/`)) {
+      setNiezapisany(false);
+      byloZmian.current = false;
+      ustawPlik(null);
     }
   };
+  const wpisPrzemianowany = (z: string, na: string) => {
+    if (plik === z || plik?.startsWith(`${z}/`)) ustawPlik(na + plik.slice(z.length));
+  };
+  const otworzSesje = (id: string | null) => {
+    if (current) panele?.otworzObok({ rodzaj: "rozmowa", tryb: "code", projekt: current, id });
+  };
+
+  const refresh = useCallback(() => setVersion((value) => value + 1), []);
+
+  const openFile = (path: string) => {
+    if (!current) return;
+    if (niezapisany && path !== plik) {
+      setOczekujacy(path);
+      return;
+    }
+    ustawPlik(path);
+    zmienZakladke("pliki");
+  };
+
+  // Zapis i odrzucenie zmian w edytorze zmieniają stan repozytorium: odświeżenie odsłania je w „Zmiany”.
+  const zmianaEdytora = useCallback((zmieniony: boolean) => {
+    setNiezapisany(zmieniony);
+    if (byloZmian.current && !zmieniony) setVersion((wartosc) => wartosc + 1);
+    byloZmian.current = zmieniony;
+  }, []);
 
   const remove = async () => {
     if (!current) return;
     try {
       await kodApi.remove(current);
+      usunUklad(current);
       setCurrent(null);
       await loadProjects();
     } catch (reason) {
@@ -566,7 +492,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
                     type="button"
                     role="tab"
                     aria-selected={activeTab === item.id}
-                    onClick={() => setTab(item.id)}
+                    onClick={() => zmienZakladke(item.id)}
                     className={`shrink-0 rounded-lg px-2.5 py-1 text-sm whitespace-nowrap ${
                       activeTab === item.id ? "bg-hover font-medium" : "text-muted hover:text-fg"
                     }`}
@@ -635,32 +561,55 @@ export function KodPage({ openConversation }: ModulePageProps) {
               </p>
             )}
             {activeTab === "pliki" && (
-              <div className="flex min-h-0 flex-1 flex-col @[38rem]/glowna:flex-row">
+              <div className="flex min-h-0 flex-1 flex-col @[40rem]/glowna:flex-row">
                 {/* Drzewo stoi obok podglądu tylko wtedy, gdy kolumna jest dość szeroka;
                     w węższej zwija się do szuflady otwieranej przyciskiem. */}
-                <div className="hidden shrink-0 overflow-hidden border-r border-line @[38rem]/glowna:flex @[38rem]/glowna:w-64 @[38rem]/glowna:flex-col">
-                  <Tree key={current} project={current} version={version} selected={file?.path ?? ""} onSelect={(path) => void openFile(path)} />
+                <div className="hidden shrink-0 overflow-hidden border-r border-line @[40rem]/glowna:flex @[40rem]/glowna:w-64 @[40rem]/glowna:flex-col">
+                  <DrzewoPlikow
+                    key={current}
+                    project={current}
+                    version={version}
+                    selected={plik ?? ""}
+                    onSelect={openFile}
+                    onZmiana={refresh}
+                    onUsunieto={wpisUsuniety}
+                    onZmienionoNazwe={wpisPrzemianowany}
+                  />
                 </div>
-                <div className="flex items-center border-b border-line px-3 py-1.5 @[38rem]/glowna:hidden">
+                <div className="flex items-center border-b border-line px-3 py-1.5 @[40rem]/glowna:hidden">
                   <Button size="sm" variant="secondary" onClick={() => setSzuflada(true)} aria-haspopup="dialog">
                     Drzewo plików
                   </Button>
                 </div>
                 <Sheet open={szuflada} onOpenChange={setSzuflada} title="Pliki projektu" side="left">
                   {szuflada && (
-                    <Tree
-                      project={current}
-                      version={version}
-                      selected={file?.path ?? ""}
-                      onSelect={(path) => {
-                        setSzuflada(false);
-                        void openFile(path);
-                      }}
-                    />
+                    <div className="flex h-full min-h-0 flex-col">
+                      <DrzewoPlikow
+                        project={current}
+                        version={version}
+                        selected={plik ?? ""}
+                        onSelect={(path) => {
+                          setSzuflada(false);
+                          openFile(path);
+                        }}
+                        onZmiana={refresh}
+                        onUsunieto={wpisUsuniety}
+                        onZmienionoNazwe={wpisPrzemianowany}
+                      />
+                    </div>
                   )}
                 </Sheet>
-                {file ? (
-                  <CodeView preview={file} project={current} />
+                {plik ? (
+                  <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                    <PodgladPliku
+                      zrodlo={{ rodzaj: "projektKodu", kontekst: current }}
+                      sciezka={plik}
+                      nazwa={nazwaPliku(plik)}
+                      mime={mimeDlaNazwy(nazwaPliku(plik), "")}
+                      naZmiany={zmianaEdytora}
+                      naZamknij={() => ustawPlik(null)}
+                    />
+                  </div>
                 ) : (
                   // Jedno szare zdanie w pustce na pół ekranu wyglądało na brak treści,
                   // a nie na stan „nic jeszcze nie wybrano”. Tu jest powód i droga dalej.
@@ -675,12 +624,37 @@ export function KodPage({ openConversation }: ModulePageProps) {
                 )}
               </div>
             )}
+            <OknoPotwierdzenia
+              open={oczekujacy !== null}
+              tytul="Odrzucić zmiany?"
+              opis={`Plik „${plik ? nazwaPliku(plik) : ""}” ma niezapisane zmiany. Otwarcie innego pliku je utraci.`}
+              etykieta="Odrzuć zmiany"
+              onPotwierdz={() => {
+                setNiezapisany(false);
+                byloZmian.current = false;
+                if (oczekujacy) {
+                  ustawPlik(oczekujacy);
+                  zmienZakladke("pliki");
+                }
+              }}
+              onZamknij={() => setOczekujacy(null)}
+            />
             {activeTab === "terminal" && <Terminal key={current} project={current} />}
             {activeTab === "zmiany" && <Changes project={current} version={version} />}
             {activeTab === "historia" && <History project={current} version={version} />}
             {activeTab === "sesja" && (
               <div className="flex min-h-0 flex-1 flex-col">
-                <SesjaKodu project={current} onRunFinished={refresh} openConversation={openConversation} />
+                {panele ? (
+                  <SesjeProjektu project={current} ostatnia={wczytajUklad(current).sesjaPanelu} onOtworz={otworzSesje} />
+                ) : (
+                  <SesjaKodu
+                    project={current}
+                    onRunFinished={refresh}
+                    openConversation={openConversation}
+                    sesja={zapamietany.sesjaA}
+                    onZmianaSesji={zapiszSesjeA}
+                  />
+                )}
               </div>
             )}
           </section>
@@ -698,7 +672,7 @@ export function KodPage({ openConversation }: ModulePageProps) {
                 {mozeDzielic && (
                   <button
                     type="button"
-                    onClick={() => setPodzial((stan) => !stan)}
+                    onClick={przelaczPodzial}
                     className="ml-auto rounded-lg px-2 py-1 text-xs text-muted transition-colors hover:bg-hover hover:text-fg"
                     aria-pressed={podzial}
                   >
@@ -712,8 +686,9 @@ export function KodPage({ openConversation }: ModulePageProps) {
                     project={current}
                     onRunFinished={refresh}
                     openConversation={openConversation}
+                    sesja={zapamietany.sesjaA}
                     wykluczone={sesjaB ? [sesjaB] : []}
-                    onZmianaSesji={setSesjaA}
+                    onZmianaSesji={zapiszSesjeA}
                     etykieta={podzial ? "Sesja kodu – pierwsza" : undefined}
                   />
                 </div>
@@ -725,8 +700,9 @@ export function KodPage({ openConversation }: ModulePageProps) {
                       onRunFinished={refresh}
                       openConversation={openConversation}
                       startOd="nowa"
+                      sesja={zapamietany.sesjaB}
                       wykluczone={sesjaA ? [sesjaA] : []}
-                      onZmianaSesji={setSesjaB}
+                      onZmianaSesji={zapiszSesjeB}
                       etykieta="Sesja kodu – druga"
                     />
                   </div>
@@ -749,13 +725,9 @@ export function KodPage({ openConversation }: ModulePageProps) {
               git, a Ty widzisz każdą zmianę w zakładce „Zmiany”. Terminal obok wykonuje polecenia
               w tym samym katalogu.
             </p>
-            <button
-              type="button"
-              onClick={() => setAdding(true)}
-              className="ui-nacisk mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-accent-fill px-5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover"
-            >
-              <PlusIcon size={16} /> Nowy projekt
-            </button>
+            <Button className="mt-6" variant="primary" iconStart={<PlusIcon size={16} />} onClick={() => setAdding(true)}>
+              Nowy projekt
+            </Button>
             <p className="mt-3 text-xs text-subtle">
               Możesz też sklonować publiczne repozytorium — adres podajesz w tym samym formularzu.
             </p>
