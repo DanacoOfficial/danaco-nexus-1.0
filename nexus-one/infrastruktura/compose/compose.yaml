@@ -143,6 +143,8 @@ services:
       <<: *service-env
       PORT: '8080'
       PUBLIC_ORIGIN: http://cloud-api:8080
+      # The Cloud panel of the browser (ADR-0026) calls the API from its WebUI origin.
+      CORS_ORIGINS: chrome://nexus-cloud.top-chrome
       DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/cloud
       S3_ENDPOINT: http://minio:9000
       S3_BUCKET: nexus-cloud
@@ -163,6 +165,8 @@ services:
       <<: *service-env
       PORT: '8080'
       PUBLIC_ORIGIN: http://assistant-api:8080
+      # The assistant panel of the browser calls the API from its WebUI origin.
+      CORS_ORIGINS: chrome://nexus-assistant.top-chrome
       DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/assistant
       OLLAMA_URL: http://ollama:11434
       ASSISTANT_SERVER_MODELS: ollama:qwen2.5:0.5b
@@ -195,10 +199,12 @@ services:
       - ../../nexus-account/apps/portal/dist:/srv/account:ro
       - ../../nexus-cloud/apps/portal/dist:/srv/cloud:ro
       - ../../nexus-copilot/apps/portal/dist:/srv/assistant:ro
+    # nginx resolves the API names once at start; restart with them so it never keeps the address
+    # of a recreated container.
     depends_on:
-      account-api: { condition: service_started }
-      cloud-api: { condition: service_started }
-      assistant-api: { condition: service_started }
+      account-api: { condition: service_started, restart: true }
+      cloud-api: { condition: service_started, restart: true }
+      assistant-api: { condition: service_started, restart: true }
     ports:
       - '127.0.0.1:8443:8443'
 
