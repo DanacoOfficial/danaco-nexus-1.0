@@ -12,7 +12,8 @@ import { CheckIcon, ChevronIcon, SparkIcon } from "../components/icons";
 import { ArrowRightIcon } from "../shell/icons";
 import { kwota, opisPrzestrzeni, opisZakresuPracy, type CennikPubliczny, type PlanInfo } from "../platnosci/api";
 import { kaskada } from "../ruch";
-import { obietnicaPrzelicznika, wierszePrzelicznika } from "./przelicznik";
+import { useCennikPubliczny } from "./ceny";
+import { obietnicaPrzelicznika, PLAN_JEDNOSTKI, planWedlugKodu, wierszePrzelicznika } from "./przelicznik";
 import type { Plan } from "./tresc";
 import { wezwanieDoPlanu } from "./wezwania";
 import "./sekcje-dolne.css";
@@ -129,6 +130,9 @@ export function KartaPlanu({
   widoczne: boolean;
 }) {
   const polecany = plan.kod === PLAN_POLECANY;
+  // Plan Osobisty jest jednostką krotności zakresu („5 razy więcej pracy”); bierzemy go z tego
+  // samego cennika co sekcja, więc karta nie potrzebuje od rodzica dodatkowego argumentu.
+  const jednostka = planWedlugKodu(useCennikPubliczny(), PLAN_JEDNOSTKI);
   const doKupienia = sprzedaz && Boolean(zywy?.do_kupienia.miesiac);
   const czynny = doKupienia || plan.dostepny;
   // Znacznik z treści strony jest wartością zastępczą na czas, gdy serwer milczy.
@@ -247,7 +251,7 @@ export function KartaPlanu({
               ))}
             </ul>
             <p className="mt-3 text-xs text-subtle">
-              {opisZakresuPracy(zywy)} · plik do {opisPrzestrzeni(zywy.limity.plik_mb)}
+              {opisZakresuPracy(zywy, jednostka)} · plik do {opisPrzestrzeni(zywy.limity.plik_mb)}
             </p>
           </details>
         )}

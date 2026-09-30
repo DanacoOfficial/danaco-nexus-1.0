@@ -37,4 +37,11 @@ describe("sekcja przykładów poleceń", () => {
     fireEvent.click(screen.getByRole("button", { name: "Wstrzymaj pokaz przykładów" }));
     expect(screen.getByRole("button", { name: "Wznów pokaz przykładów" })).toBeTruthy();
   });
+
+  it("podpowiedź obiecuje to samo co aplikacja: narzędzia, praca i gotowy wynik, bez „sam”", () => {
+    const { container } = render(<SekcjaPolecen />);
+    const podpowiedz = container.querySelector(".polecenia-podpowiedz")?.textContent ?? "";
+    expect(podpowiedz).toBe("Jedno zdanie wystarczy – Nexus dobierze narzędzia, wykona pracę i odda gotowy wynik.");
+    expect(podpowiedz).not.toMatch(/\bsam(a|o|i|e)?\b/i);
+  });
 });

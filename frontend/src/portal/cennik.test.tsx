@@ -157,6 +157,30 @@ describe("wezwania i znaczniki w cenniku portalu (karta 6.8)", () => {
   });
 });
 
+describe("krotność zakresu na kartach cennika portalu (karta 6.3)", () => {
+  it("Pro i Grupa mówią „5 razy więcej pracy niż w planie Osobistym”, Osobisty nie", async () => {
+    vi.stubGlobal("fetch", async () =>
+      new Response(
+        JSON.stringify({
+          ...CENNIK,
+          plany: CENNIK.plany.map((p) => (p.kod === "osobisty" ? p : { ...p, kredyty_okresowo: 20000 })),
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    render(
+      <DostawcaNawigacji nawiguj={() => {}}>
+        <Cennik />
+      </DostawcaNawigacji>,
+    );
+    await waitFor(() => expect(screen.getAllByText("Ceny końcowe").length).toBe(3));
+    const razy = screen.getAllByText(/5 razy więcej pracy niż w planie Osobistym/);
+    expect(razy.length).toBe(2);
+    expect(zwykle(razy[0].textContent)).toContain("4 zadania naraz");
+    expect(screen.getAllByText(/Miesięczny zakres pracy/).length).toBe(1);
+  });
+});
+
 describe("teksty sprzedażowe aplikacji", () => {
   // Zdania z przeglądu powierzchni (raport lejka 03, tabela 4.5): każde przeczyło innemu
   // miejscu albo stanowi produktu. Wracają najczęściej przy kopiowaniu starszych akapitów.
