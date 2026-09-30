@@ -22,6 +22,7 @@ let controlPlane: {
   domains: ReturnType<typeof vi.fn>;
   createDomain: ReturnType<typeof vi.fn>;
   upsertOrganization: ReturnType<typeof vi.fn>;
+  trace: ReturnType<typeof vi.fn>;
 };
 let accounts: {
   user: ReturnType<typeof vi.fn>;
@@ -44,6 +45,14 @@ beforeEach(async () => {
       Promise.resolve({ name, kind: 'custom', organizationId, verified: false }),
     ),
     upsertOrganization: vi.fn().mockResolvedValue(undefined),
+    trace: vi
+      .fn()
+      .mockResolvedValue([
+        event('delivered', 'ext@other.example', 'Ewa@A.example'),
+        event('received', 'x@b.example', 'y@b.example'),
+        event('queued', 'anna@a.example', null),
+        event('rejected', null, null),
+      ]),
   };
   const directory: Record<string, UserProfile> = {
     root: user('root', null, ['admin']),
@@ -71,6 +80,54 @@ beforeEach(async () => {
   await roles.grant({ subject: 'helpdesk-a', organizationId: ORG_A, role: 'helpdesk' }, null);
   await roles.grant({ subject: 'auditor-a', organizationId: ORG_A, role: 'auditor' }, null);
   await roles.grant({ subject: 'admin-b', organizationId: ORG_B, role: 'admin' }, null);
+});
+
+function event(name: string, sender: string | null, recipient: string | null) {
+  return {
+    at: '2026-09-30T10:00:00.000Z',
+    event: name,
+    queueId: 'q1',
+    messageId: '<m1@example>',
+    sender,
+    recipient,
+    remoteHost: null,
+    status: '250',
+    details: { internal: 'not passed on' },
+  };
+}
+
+describe('PortalService.trace', () => {
+  const query = {
+    address: 'ewa@a.example',
+    from: '2026-09-29T10:00:00Z',
+    to: '2026-09-30T10:00:00Z',
+    limit: 200,
+  };
+
+  it('returns only events of the organization’s domains, without internal details', async () => {
+    const found = await portal.trace('helpdesk-a', ORG_A, query);
+    expect(found.map((entry) => entry.event)).toEqual(['delivered', 'queued']);
+    expect(found[0]).not.toHaveProperty('details');
+    expect(controlPlane.trace).toHaveBeenCalledWith(query);
+    const records = await audit.list(ORG_A, 10);
+    expect(records[0]).toMatchObject({
+      operation: 'trace.read',
+      target: 'ewa@a.example',
+      outcome: 'allowed',
+    });
+  });
+
+  it('refuses a person without a role in the organization', async () => {
+    await expect(
+      portal.trace('admin-b', ORG_A, {
+        from: query.from,
+        to: query.to,
+        limit: 10,
+        messageId: '<m1@example>',
+      }),
+    ).rejects.toThrow('denied');
+    expect(controlPlane.trace).not.toHaveBeenCalled();
+  });
 });
 
 describe('PortalService.me', () => {

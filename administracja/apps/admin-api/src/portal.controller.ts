@@ -33,6 +33,17 @@ class Invalid extends Error {}
 const Organization = z.uuid();
 const DomainBody = z.object({ name: z.string().min(3).max(253) });
 const RoleBody = z.object({ role: z.string().refine(isRole) });
+const DAY_MS = 86_400_000;
+/** One of address or Message-ID; the range defaults to the last day. */
+const TraceQuerySchema = z
+  .object({
+    address: z.email().optional(),
+    messageId: z.string().min(1).max(500).optional(),
+    from: z.iso.datetime({ offset: true }).optional(),
+    to: z.iso.datetime({ offset: true }).optional(),
+    limit: z.coerce.number().int().min(1).max(1000).default(200),
+  })
+  .refine((query) => query.address !== undefined || query.messageId !== undefined);
 
 function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
@@ -154,6 +165,20 @@ export class PortalController {
   @Get('organizations/:org/users')
   async users(@Req() request: Request, @Param('org') org: string, @Query('query') query?: string) {
     return this.portal.users(await this.subject(request), parse(Organization, org), query ?? '');
+  }
+
+  @Get('organizations/:org/trace')
+  async trace(@Req() request: Request, @Param('org') org: string, @Query() query: Record<string, unknown>) {
+    const input = parse(TraceQuerySchema, query);
+    const to = input.to ?? new Date().toISOString();
+    const from = input.from ?? new Date(Date.parse(to) - DAY_MS).toISOString();
+    return this.portal.trace(await this.subject(request), parse(Organization, org), {
+      from,
+      to,
+      limit: input.limit,
+      ...(input.address ? { address: input.address.toLowerCase() } : {}),
+      ...(input.messageId ? { messageId: input.messageId } : {}),
+    });
   }
 
   @Post('users/:id/disable')
