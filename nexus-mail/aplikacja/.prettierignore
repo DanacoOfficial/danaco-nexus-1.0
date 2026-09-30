@@ -11,3 +11,4 @@ apps/mobile/ios
 test-results
 playwright-report
 .run
+**/next-env.d.ts
