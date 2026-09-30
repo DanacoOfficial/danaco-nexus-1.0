@@ -169,7 +169,7 @@ export function Kredyty() {
       <p className="mt-1 text-sm text-muted">
         {stan.grupa
           ? `Zakres pracy jest wspólny dla całej grupy — pasek pokazuje, ile wykorzystali wszyscy ${wGrupie(stan.grupa)}.`
-          : "Pasek pokazuje, ile pracy Nexusa wykorzystałeś w tym okresie."}{" "}
+          : "Pasek pokazuje, ile pracy Nexusa wykorzystano w tym okresie."}{" "}
         Dłuższe zadania i narzędzia, które liczą dłużej, zużywają go szybciej.
       </p>
 

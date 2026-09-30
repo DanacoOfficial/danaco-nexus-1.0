@@ -8,6 +8,7 @@ podmiotu przetwarzającego jest obowiązkiem, a nie wyborem.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -130,3 +131,123 @@ def test_katalog_narzedzi_ma_przyklad_przy_kazdej_pozycji() -> None:
     )
     puste = re.findall(wzorzec, katalog)
     assert puste == [], f"narzędzia bez przykładu polecenia: {puste}"
+
+
+# --- Komunikaty błędów dla klienta: bez nazwy narzędzia silnika i bez treści wyjątku (11.3) ---
+
+import asyncio  # noqa: E402
+import subprocess  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+
+import httpx  # noqa: E402
+
+from nexus.platnosci.klient import BladStripe, KlientHttpStripe  # noqa: E402
+from nexus.platnosci.konfiguracja import UstawieniaPlatnosci  # noqa: E402
+from nexus.tworczy import tlumaczenie  # noqa: E402
+
+#: Fragmenty, które nie mogą trafić do klienta w komunikacie o błędzie.
+ZAKAZANE_W_KOMUNIKACIE = (
+    "claude",
+    "cli",
+    "/login",
+    "not logged in",
+    "all connection attempts failed",
+    "traceback",
+    "sk_test",
+    "stripe",
+    "ocr_documents",
+)
+
+
+def _czysty(komunikat: str) -> None:
+    niski = komunikat.lower()
+    for fragment in ZAKAZANE_W_KOMUNIKACIE:
+        assert fragment not in niski, f"komunikat dla klienta zawiera „{fragment}”: {komunikat}"
+
+
+def test_tlumacz_nie_przekazuje_tresci_bledu_silnika() -> None:
+    koperta = json.dumps({"is_error": True, "result": "Not logged in · Please run /login"})
+
+    with pytest.raises(tlumaczenie.TranslationError) as blad:
+        tlumaczenie.parse_cli_output(koperta, 1)
+
+    assert str(blad.value) == tlumaczenie.KOMUNIKAT_AWARII
+    _czysty(str(blad.value))
+
+
+def test_tlumacz_nie_przekazuje_stderr_ani_wyjatku_systemowego(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    uruchom = tlumaczenie._default_runner(5)
+
+    def zly_kod(*_a: object, **_k: object) -> SimpleNamespace:
+        return SimpleNamespace(returncode=1, stdout="", stderr="Claude Code CLI: Traceback ... /danaco/uslugi/claude")
+
+    monkeypatch.setattr(subprocess, "run", zly_kod)
+    with pytest.raises(tlumaczenie.TranslationError) as blad:
+        uruchom(["x"], {}, tmp_path)
+    assert str(blad.value) == tlumaczenie.KOMUNIKAT_AWARII
+    _czysty(str(blad.value))
+    assert "/danaco" not in str(blad.value)
+
+    def brak_programu(*_a: object, **_k: object) -> None:
+        raise FileNotFoundError(2, "No such file", "/danaco/uslugi/claude")
+
+    monkeypatch.setattr(subprocess, "run", brak_programu)
+    with pytest.raises(tlumaczenie.TranslationError) as blad:
+        uruchom(["x"], {}, tmp_path)
+    assert str(blad.value) == tlumaczenie.KOMUNIKAT_AWARII
+    assert "/danaco" not in str(blad.value)
+
+
+def _blad_stripe(obsluga: httpx.MockTransport) -> BladStripe:
+    klient = KlientHttpStripe(UstawieniaPlatnosci(stripe_klucz="sk_test_123"), transport=obsluga)
+
+    async def przebieg() -> None:
+        try:
+            await klient.pobierz_sesje_checkout("cs_1")
+        finally:
+            await klient.zamknij()
+
+    with pytest.raises(BladStripe) as blad:
+        asyncio.run(przebieg())
+    return blad.value
+
+
+def test_stripe_brak_polaczenia_nie_pokazuje_tresci_wyjatku() -> None:
+    def rozlaczony(_zadanie: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("All connection attempts failed")
+
+    blad = _blad_stripe(httpx.MockTransport(rozlaczony))
+
+    _czysty(str(blad))
+    assert str(blad) == "Nie udało się połączyć z systemem płatności. Spróbuj za chwilę."
+
+
+def test_stripe_komunikat_dla_programisty_nie_trafia_do_klienta() -> None:
+    def odpowiedz(_zadanie: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            401, json={"error": {"type": "invalid_request_error", "message": "Invalid API Key provided: sk_test_***123"}}
+        )
+
+    blad = _blad_stripe(httpx.MockTransport(odpowiedz))
+
+    _czysty(str(blad))
+    assert blad.status == 400
+
+
+def test_stripe_blad_serwera_dostawcy_to_komunikat_ogolny() -> None:
+    def odpowiedz(_zadanie: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, json={"error": {"message": "Stripe is down: upstream connect error"}})
+
+    blad = _blad_stripe(httpx.MockTransport(odpowiedz))
+
+    _czysty(str(blad))
+    assert blad.status == 502
+
+
+def test_stripe_odmowa_karty_zachowuje_tekst_dla_platnika() -> None:
+    def odpowiedz(_zadanie: httpx.Request) -> httpx.Response:
+        return httpx.Response(402, json={"error": {"type": "card_error", "message": "Twoja karta została odrzucona."}})
+
+    blad = _blad_stripe(httpx.MockTransport(odpowiedz))
+
+    assert str(blad) == "Twoja karta została odrzucona."

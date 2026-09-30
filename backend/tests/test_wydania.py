@@ -326,6 +326,7 @@ def _szkielet(repo: Path) -> None:
         "marka/landing/ladowanie/ladowanie.css",
         "README.md",
         "CHANGELOG.md",
+        "NOWOSCI.md",
         ".gitignore",
         ".gitleaks.toml",
     ):

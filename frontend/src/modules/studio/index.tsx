@@ -3,10 +3,11 @@
 // Akcje wykonuje asystent w rozmowie widocznej obok.
 
 import { useRef, useState } from "react";
-import { api, downloadUrl, type FileInfo } from "../../api";
+import { downloadUrl, type FileInfo } from "../../api";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { ChatPanel } from "../_tworczy/ChatPanel";
 import { errorText } from "../_tworczy/http";
+import { wyslijWNowejRozmowie } from "../_tworczy/nowaRozmowa";
 import { FilmIcon, ScissorsIcon } from "../_tworczy/icons";
 import { ffmpegTime, formatTime, isVideo, parseTime, studioPrompt, type StudioAction, type StudioOptions } from "../_tworczy/logic";
 import { buttonSecondary, ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader } from "../_tworczy/ui";
@@ -75,13 +76,13 @@ function StudioPage({ openConversation }: ModulePageProps) {
         await conversation.send(prompt, pliki);
       } else {
         // Nowa rozmowa: wiadomość wysłana przed podpięciem panelu, który sam podejmie trwające zadanie.
-        const id = (await api.createConversation()).id;
-        await api.sendMessage(
-          id,
-          prompt,
-          pliki.map((plik) => plik.id),
+        // Odmowa (np. limit zadań naraz) nie zostawia pustej „Nowej rozmowy” na liście.
+        setConversationId(
+          await wyslijWNowejRozmowie(
+            prompt,
+            pliki.map((plik) => plik.id),
+          ),
         );
-        setConversationId(id);
       }
     } catch (failure) {
       setError(errorText(failure));

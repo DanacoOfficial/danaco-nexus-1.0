@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { speakText, transcribeAudio, type VoiceConfig } from "../api";
+import { komunikatDlaKlienta } from "../bledy";
 import { CloseIcon } from "../components/icons";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { playAudio, stopAudio } from "./player";
@@ -177,7 +178,7 @@ export function VoiceMode({ config, replyText, replyDone, onSend, onClose }: Pro
       }
     } catch (failure) {
       if ((failure as Error).name === "AbortError") return;
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(komunikatDlaKlienta(failure));
       listen();
     }
   }, [listen, onSend]);
@@ -213,7 +214,7 @@ export function VoiceMode({ config, replyText, replyDone, onSend, onClose }: Pro
       }
     } catch (failure) {
       if ((failure as Error).name !== "AbortError") {
-        setError(failure instanceof Error ? failure.message : String(failure));
+        setError(komunikatDlaKlienta(failure));
       }
     } finally {
       player.current = false;
