@@ -10,12 +10,31 @@ const hoisted = vi.hoisted(() => ({
   open: vi.fn(),
   subscribe: vi.fn(),
   controller: null as unknown,
+  accounts: [] as { id: string; name: string; personal: boolean }[],
+  opened: [] as string[],
 }));
 
 vi.mock('@nexus-mail/jmap-client', async (original) => ({
   ...(await original<typeof import('@nexus-mail/jmap-client')>()),
-  JmapClient: class {},
-  MailApi: { open: hoisted.open },
+  JmapClient: class {
+    accounts() {
+      return Promise.resolve(hoisted.accounts);
+    }
+    accountId() {
+      return Promise.reject(new Error('no such capability in the test double'));
+    }
+  },
+  MailApi: class {
+    static open = hoisted.open;
+    readonly emails = () => Promise.resolve({ list: [] });
+    readonly conversation = () => Promise.resolve([]);
+    constructor(
+      _client: unknown,
+      readonly accountId: string,
+    ) {
+      hoisted.opened.push(accountId);
+    }
+  },
   subscribe: hoisted.subscribe,
 }));
 
@@ -78,6 +97,8 @@ let controller: FakeController;
 const stop = vi.fn();
 
 beforeEach(() => {
+  hoisted.accounts = [];
+  hoisted.opened = [];
   controller = new FakeController();
   hoisted.controller = controller;
   hoisted.open.mockResolvedValue({
@@ -321,5 +342,21 @@ describe('mail app', () => {
     });
     expect(screen.queryByRole('alert')).toBeNull();
     view.unmount();
+  });
+});
+
+describe('shared accounts', () => {
+  it('switches to a mailbox shared with the user', async () => {
+    hoisted.accounts = [
+      { id: 'acc', name: 'jan@example.com', personal: true },
+      { id: 'shared', name: 'biuro@example.com', personal: false },
+    ];
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    const picker = await screen.findByRole('combobox', { name: t.account });
+    expect(screen.getByRole('option', { name: `biuro@example.com (${t.shared})` })).toBeTruthy();
+    fireEvent.change(picker, { target: { value: 'shared' } });
+    await waitFor(() => {
+      expect(hoisted.opened).toContain('shared');
+    });
   });
 });

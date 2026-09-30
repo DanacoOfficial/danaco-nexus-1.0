@@ -42,6 +42,8 @@ interface Ready {
   /** Calendar of the account; null when the server offers none. */
   calendar: CalendarApi | null;
   notes: NotesApi;
+  /** The user's own account and the mailboxes shared with the user. */
+  mailAccounts: { id: string; name: string; personal: boolean }[];
   stop: () => void;
 }
 
@@ -57,13 +59,14 @@ export async function suggestAddresses(contacts: Pick<ContactsApi, 'search'>, te
 }
 
 /** Connects the browser to the BFF (ADR-0021): same-origin JMAP, push over SSE, IndexedDB replica. */
-async function connect(): Promise<Ready> {
+async function connect(accountId?: string): Promise<Ready> {
   const client = new JmapClient({
     sessionUrl: `${window.location.origin}/.well-known/jmap`,
     sameOrigin: true,
     headers: { 'x-requested-with': 'nexus' },
   });
-  const api = await MailApi.open(client);
+  const api = accountId ? new MailApi(client, accountId) : await MailApi.open(client);
+  const mailAccounts = await client.accounts();
   const store = await IndexedDbStore.open(indexedDB, api.accountId);
   const controller = new MailController(api, new SyncEngine(api, store));
   const contacts = await ContactsApi.open(client).catch(() => null);
@@ -82,7 +85,7 @@ async function connect(): Promise<Ready> {
       close?.();
     });
   };
-  return { controller, api, contacts, calendar, notes: new NotesApi(client, api.accountId), stop };
+  return { controller, api, contacts, calendar, notes: new NotesApi(client, api.accountId), mailAccounts, stop };
 }
 
 const noop = () => () => undefined;
@@ -100,11 +103,13 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [contactsOpen, setContactsOpen] = useState(false);
   const [tasksOpen, setTasksOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
+  /** The account shown; undefined is the user's own. */
+  const [accountId, setAccountId] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     let active: Ready | null = null;
     let cancelled = false;
-    connect()
+    connect(accountId)
       .then((connection) => {
         if (cancelled) connection.stop();
         else {
@@ -120,7 +125,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       cancelled = true;
       active?.stop();
     };
-  }, []);
+  }, [accountId]);
 
   const controller = ready?.controller;
   const state = useSyncExternalStore(
@@ -255,7 +260,26 @@ export function MailApp({ email, name, locale }: MailAppProps) {
       </section>
       <main className="flex min-h-0 flex-col max-lg:hidden">
         <header className="flex items-center justify-end gap-3 border-b border-line bg-surface px-4 py-2">
-          <span className="text-muted">{name || email}</span>
+          {ready && ready.mailAccounts.length > 1 ? (
+            <label className="flex items-center gap-2">
+              <span className="nm-sr-only">{t.account}</span>
+              <select
+                className="rounded-lg border border-line bg-canvas px-2 py-1"
+                value={ready.api.accountId}
+                onChange={(event) => {
+                  setAccountId(event.target.value);
+                }}
+              >
+                {ready.mailAccounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.personal ? account.name : `${account.name} (${t.shared})`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <span className="text-muted">{name || email}</span>
+          )}
           {ready ? (
             <button
               type="button"
