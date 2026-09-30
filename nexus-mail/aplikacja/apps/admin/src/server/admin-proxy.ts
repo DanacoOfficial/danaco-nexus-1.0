@@ -9,6 +9,17 @@ const ALLOWED: { method: string; pattern: RegExp }[] = [
   { method: 'DELETE', pattern: /^organizations\/[0-9a-f-]{36}\/admins\/[^/]{1,200}$/ },
   { method: 'POST', pattern: /^users\/[0-9a-f-]{36}\/disable$/ },
   { method: 'GET', pattern: /^users\/[0-9a-f-]{36}\/mailboxes$/ },
+  { method: 'GET', pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists$/ },
+  { method: 'POST', pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists$/ },
+  {
+    method: 'PUT',
+    pattern:
+      /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists\/[A-Za-z0-9_-]{1,64}\/recipients$/,
+  },
+  {
+    method: 'DELETE',
+    pattern: /^organizations\/[0-9a-f-]{36}\/domains\/[a-z0-9.-]{3,253}\/lists\/[A-Za-z0-9_-]{1,64}$/,
+  },
   { method: 'PUT', pattern: /^mailboxes\/[A-Za-z0-9_-]{1,64}\/(quota|suspended)$/ },
 ];
 

@@ -7,6 +7,7 @@ import {
   AdminError,
   type AuditRecord,
   type Domain,
+  type Group,
   type Mailbox,
   type Role,
   type RoleAssignment,
@@ -157,6 +158,7 @@ const button = 'rounded-lg border border-line px-3 py-1.5 hover:bg-hover';
 function Domains({ client, organization, t, onError }: PanelProps) {
   const [domains, setDomains] = useState<Domain[]>([]);
   const [name, setName] = useState('');
+  const [open, setOpen] = useState<string | null>(null);
   const load = useCallback(() => {
     client.domains(organization).then(setDomains, onError);
   }, [client, organization, onError]);
@@ -166,11 +168,26 @@ function Domains({ client, organization, t, onError }: PanelProps) {
       <ul>
         {domains.length === 0 ? <li>{t.empty}</li> : null}
         {domains.map((domain) => (
-          <li key={domain.name}>
-            {domain.name} — {domain.verified ? t.verified : t.unverified}
+          <li key={domain.name} className="flex items-center gap-3">
+            <span>
+              {domain.name} — {domain.verified ? t.verified : t.unverified}
+            </span>
+            <button
+              type="button"
+              className={button}
+              aria-label={`${t.groups} ${domain.name}`}
+              onClick={() => {
+                setOpen(domain.name);
+              }}
+            >
+              {t.groups}
+            </button>
           </li>
         ))}
       </ul>
+      {open ? (
+        <Groups client={client} organization={organization} domain={open} t={t} onError={onError} />
+      ) : null}
       <form
         className="flex gap-2"
         onSubmit={(event) => {
@@ -319,6 +336,104 @@ function Mailboxes({
         </li>
       ))}
     </ul>
+  );
+}
+
+const lines = (text: string) =>
+  text
+    .split(/[\s,;]+/)
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+/** Groups (distribution lists) of one domain: create with members, change members, delete. */
+function Groups({ client, organization, domain, t, onError }: PanelProps & { domain: string }) {
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [localPart, setLocalPart] = useState('');
+  const [members, setMembers] = useState('');
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  const load = useCallback(() => {
+    client.groups(organization, domain).then(setGroups, onError);
+  }, [client, organization, domain, onError]);
+  useEffect(load, [load]);
+  return (
+    <section aria-label={`${t.groups} ${domain}`} className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-2">
+        {groups.map((group) => (
+          <li key={group.id} className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold">{group.address}</span>
+            <input
+              aria-label={`${t.members} ${group.address}`}
+              className={input}
+              value={edits[group.id] ?? group.recipients.join(', ')}
+              onChange={(event) => {
+                setEdits({ ...edits, [group.id]: event.target.value });
+              }}
+            />
+            <button
+              type="button"
+              className={button}
+              onClick={() => {
+                client
+                  .setGroupMembers(
+                    organization,
+                    domain,
+                    group.id,
+                    lines(edits[group.id] ?? group.recipients.join(', ')),
+                  )
+                  .then(load, onError);
+              }}
+            >
+              {t.saveMembers}
+            </button>
+            <button
+              type="button"
+              className={button}
+              aria-label={`${t.deleteGroup} ${group.address}`}
+              onClick={() => {
+                client.deleteGroup(organization, domain, group.id).then(load, onError);
+              }}
+            >
+              {t.deleteGroup}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form
+        className="flex flex-wrap gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!localPart.trim()) return;
+          client
+            .createGroup(organization, domain, localPart.trim().toLowerCase(), lines(members))
+            .then(() => {
+              setLocalPart('');
+              setMembers('');
+              load();
+            }, onError);
+        }}
+      >
+        <input
+          aria-label={t.groupName}
+          className={input}
+          value={localPart}
+          onChange={(event) => {
+            setLocalPart(event.target.value);
+          }}
+        />
+        <span className="self-center">@{domain}</span>
+        <input
+          aria-label={t.members}
+          className={input}
+          value={members}
+          onChange={(event) => {
+            setMembers(event.target.value);
+          }}
+        />
+        <button type="submit" className={button}>
+          {t.createGroup}
+        </button>
+      </form>
+    </section>
   );
 }
 
