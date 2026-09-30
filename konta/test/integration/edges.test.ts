@@ -127,6 +127,10 @@ describe('sign-in interaction edges', () => {
     const page = await agent.get(`/interaction/${uid}`).set('accept-language', 'en-US').expect(200);
     expect(page.text).toContain('hint@example.com');
     expect(page.headers['content-security-policy']).toContain('nonce-');
+    // The sign-in form ends in a redirect to the client, which form-action must allow.
+    expect(page.headers['content-security-policy']).toContain(
+      `form-action 'self' ${new URL(WEB_CLIENT.redirect_uri).origin};`,
+    );
     await agent.get('/interaction/other-uid').expect(400);
     await request(t.http).get(`/interaction/${uid}`).expect(400);
     await request(t.http)
