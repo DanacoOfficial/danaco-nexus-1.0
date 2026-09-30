@@ -65,13 +65,13 @@ do tego podstawę.
 ## Gdzie dane wychodzą poza serwer
 
 Serwer stoi w Unii Europejskiej, a na Twoim urządzeniu zostaje tylko interfejs. Do wykonania zadania
-model językowy dostaje treść polecenia, historię bieżącej rozmowy, wyniki narzędzi oraz te
+silnik dostaje treść polecenia, historię bieżącej rozmowy, wyniki narzędzi oraz te
 fragmenty plików i wiadomości, które agent musi przeczytać. Nie chodzi tylko o pliki dołączone:
 bywają to też fragmenty z bazy wiedzy (także z innych rozmów), pliki z chmury albo wiadomości
 z poczty. Pełna treść plików, których zadanie nie wymaga, zostaje w przestrzeni Twojego konta.
-Model językowy nie jest jedynym odbiorcą: rozmowa głosowa korzysta z usługi mowy Google Cloud,
+Silnik nie jest jedynym odbiorcą: rozmowa głosowa korzysta z usługi mowy Google Cloud,
 a wiadomość, której wysyłkę zatwierdzisz, wychodzi przez serwer poczty. Pełny wykaz odbiorców
-podaje [polityka prywatności](/portal/prywatnosc) w rozdziale 6, a to, co trafia do modelu, streszcza
+podaje [polityka prywatności](/portal/prywatnosc) w rozdziale 6, a to, co trafia do silnika, streszcza
 wpis [„Prywatność w Nexusie: gdzie leżą Twoje pliki”](/portal/blog/prywatnosc-i-dane).
 
 ## Od czego zacząć

@@ -17,7 +17,7 @@ odpowiada tekstem i zostawia resztę pracy Tobie.
 
 Poproś czat o zestawienie faktur ze skanów, a dostaniesz instrukcję: jakiego programu użyć do
 rozpoznania tekstu, jak ułożyć kolumny, gdzie wkleić wynik. Poproś o to samo agenta, a dostaniesz
-arkusz. Różnica nie leży w tym, jak dobrze model rozumie polecenie, tylko w tym, czy może coś
+arkusz. Różnica nie leży w tym, jak dobrze silnik rozumie polecenie, tylko w tym, czy może coś
 zrobić: otworzyć plik, rozpoznać tekst, policzyć sumy i zapisać wynik.
 
 Dlatego agent ma dostęp do narzędzi. W Danaco Nexus to między innymi rozpoznawanie tekstu ze

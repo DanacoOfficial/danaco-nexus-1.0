@@ -83,4 +83,4 @@ urządzenia i ich klucze przejrzysz później w module Sprzęt, a dane konta 
 
 ## Zobacz też
 
-- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – pełny podział pracy między serwer, agenta i model
+- [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – pełny podział pracy między serwer, agenta i silnik

@@ -33,7 +33,7 @@ Na komputerze pasek z zajętym miejscem, limitem i nazwą planu widzisz w mod
 
 ## Kto to widzi
 
-Tylko Ty. Przestrzeń należy do konta i stoi osobno od przestrzeni innych osób korzystających z Nexusa. Poza nią wychodzi wyłącznie to, czego wymaga bieżące zadanie: treść polecenia i dołączone pliki trafiają wtedy do modelu prowadzącego rozmowę. Szczegóły opisuje wpis [prywatność w Nexusie](/portal/blog/prywatnosc-i-dane).
+Tylko Ty. Przestrzeń należy do konta i stoi osobno od przestrzeni innych osób korzystających z Nexusa. Poza nią wychodzi wyłącznie to, czego wymaga bieżące zadanie: treść polecenia i dołączone pliki trafiają wtedy do silnika prowadzącego rozmowę. Szczegóły opisuje wpis [prywatność w Nexusie](/portal/blog/prywatnosc-i-dane).
 
 ## Jak wyjąć plik i jak go oddać do pracy
 

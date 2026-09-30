@@ -1,7 +1,7 @@
 ---
 seo_tytul: Jak działa Danaco Nexus: serwer, agent i pliki
-seo_opis: Co dzieje się między poleceniem a gotowym plikiem: gdzie pracuje agent, co trafia do modelu językowego, a co zostaje w przestrzeni Twojego konta.
-zajawka: Podział pracy między serwer, agenta i model językowy – bez skrótów i bez obietnic, których nie da się sprawdzić.
+seo_opis: Co dzieje się między poleceniem a gotowym plikiem: gdzie pracuje agent, co trafia do silnika, a co zostaje w przestrzeni Twojego konta.
+zajawka: Podział pracy między serwer, agenta i silnik – bez skrótów i bez obietnic, których nie da się sprawdzić.
 znaczniki: jak to działa, prywatność, bezpieczeństwo
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-28
@@ -20,7 +20,7 @@ wychodzi poza serwer.
 - **Agent** wykonuje zadanie w wydzielonej przestrzeni Twojego konta: czyta pliki, uruchamia
   programy do dokumentów, dźwięku i obrazu, zapisuje wynik. Granicy tej przestrzeni pilnuje
   piaskownica systemowa, a nie treść instrukcji.
-- **Model językowy** rozumie polecenie i planuje kolejne kroki agenta. Dostaje treść polecenia,
+- **Silnik** rozumie polecenie i planuje kolejne kroki agenta. Dostaje treść polecenia,
   historię bieżącej rozmowy i te fragmenty danych, które agent musi przeczytać, żeby wykonać
   zadanie. Pełna treść plików, których zadanie nie dotyczy, zostaje w przestrzeni konta.
 

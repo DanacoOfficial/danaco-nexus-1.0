@@ -55,7 +55,7 @@ przedłużysz dostępu albo nie odnowisz planu.
 
 Podział na to, co agent robi bez pytania, i to, co czeka na Twoje zatwierdzenie, opisuje poradnik
 [„Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie”](/portal/wiedza/zakres-pracy).
-Zakres schodzi według rzeczywistej pracy: ile tekstu model przeczyta, także z wcześniejszej
+Zakres schodzi według rzeczywistej pracy: ile tekstu silnik przeczyta, także z wcześniejszej
 rozmowy i dołączonych plików, i ile napisze. Cięższe narzędzia, takie jak odczyt skanów,
 transkrypcja czy powiększanie zdjęć, liczą się dodatkowo. Nie liczy się liczba wiadomości:
 przepisanie stosu skanów to jedno zdanie i wiele godzin pracy maszyny.
