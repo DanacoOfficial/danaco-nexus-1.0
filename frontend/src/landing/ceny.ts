@@ -48,10 +48,10 @@ function cenaPlanu(plan: PlanInfo, waluta: string): string {
   const miesiac = `${kwota(plan.cena_miesiac_gr, waluta)} miesięcznie`;
   // Starsze wydania serwera nie podają opłaty za miejsce — wtedy plan ma jedną cenę.
   const zaMiejsce = plan.cena_miejsca_miesiac_gr ?? 0;
-  if (!plan.oplata_za_miejsce || zaMiejsce <= 0) return `${plan.nazwa} — ${miesiac}`;
+  if (!plan.oplata_za_miejsce || zaMiejsce <= 0) return `${plan.nazwa} – ${miesiac}`;
   const najmniej = plan.miejsca_min ?? 1;
   const minimum = najmniej > 1 ? ` (co najmniej ${najmniej})` : "";
-  return `${plan.nazwa} — ${miesiac} za plan i ${kwota(zaMiejsce, waluta)} za każdego użytkownika${minimum}`;
+  return `${plan.nazwa} – ${miesiac} za plan i ${kwota(zaMiejsce, waluta)} za każdego użytkownika${minimum}`;
 }
 
 /** Zdanie z cenami planów w sprzedaży albo pusty napis, gdy sprzedaży nie ma lub brak cen. */

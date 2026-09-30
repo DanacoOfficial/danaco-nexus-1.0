@@ -1,6 +1,6 @@
 // Treść strony produktu. Źródło: landing/LANDING_PAGE_SPEC.md, rozdz. 7 (dokument wiążący).
 
-// Liczba narzędzi pochodzi z rejestru agenta — wpisana ręcznie rozjechałaby się z aplikacją.
+// Liczba narzędzi pochodzi z rejestru agenta – wpisana ręcznie rozjechałaby się z aplikacją.
 import { LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
 
@@ -12,7 +12,7 @@ export const HERO_AKAPIT =
   "Osobisty agent AI po polsku – dla domu, jednoosobowej firmy i małego biura. Zamień jedno zdanie w gotowy plik: pismo, arkusz, plakat.";
 
 export const HERO_FAKTY = [
-  // Pierwsza kapsuła niesie główny przekaz strony — ma stać w pierwszym ekranie,
+  // Pierwsza kapsuła niesie główny przekaz strony – ma stać w pierwszym ekranie,
   // a nie dopiero w sekcji różnic w połowie strony.
   "Opisujesz wynik, dostajesz plik",
   `${LICZBA_PROGRAMOW} programów w jednej rozmowie`,
@@ -28,29 +28,29 @@ export interface Krok {
   znacznik: string;
 }
 
-/** „Jedno zdanie. Cztery kroki.” — droga od wyblakłej odbitki do kartki do druku. */
+/** „Jedno zdanie. Cztery kroki.” – droga od wyblakłej odbitki do kartki do druku. */
 export const KROKI: Krok[] = [
   {
     numer: "1",
-    tytul: "Stara odbitka.",
+    tytul: "Stara odbitka",
     opis: "Wyblakły skan z 1974 roku. Nexus ogląda zdjęcie i planuje kolejne kroki.",
     znacznik: "Analiza zdjęcia · 800 × 800 px",
   },
   {
     numer: "2",
-    tytul: "Kolory wracają.",
+    tytul: "Kolory wracają",
     opis: "Nexus poprawia kolory, kontrast i ostrość. Bez programu graficznego po Twojej stronie.",
     znacznik: "Korekta zdjęcia · kolory, kontrast, ostrość",
   },
   {
     numer: "3",
-    tytul: "Cztery razy większe.",
-    opis: "Powiększenie AI z odtworzeniem szczegółów — ostro nawet na dużym wydruku.",
+    tytul: "Cztery razy większe",
+    opis: "Powiększenie AI z odtworzeniem szczegółów – ostro nawet na dużym wydruku.",
     znacznik: "Powiększenie AI · 800 → 3200 px",
   },
   {
     numer: "4",
-    tytul: "Kartka urodzinowa.",
+    tytul: "Kartka urodzinowa",
     opis: "Zdjęcie trafia na kartkę A5 z życzeniami. Plik PDF pobierasz gotowy do druku.",
     znacznik: "kartka-babcia-80.pdf · A5 · gotowa do druku",
   },
@@ -72,104 +72,104 @@ export interface Karta {
 export const KARTY: Karta[] = [
   {
     rodzaj: "zycie",
-    naglowek: "Bajka na dobranoc, czytana na głos.",
-    opis: "Mów, zamiast pisać. Nexus słucha po polsku i czyta odpowiedź na głos — także bajkę o smoku, który bał się ciemności.",
+    naglowek: "Bajka na dobranoc, czytana na głos",
+    opis: "Mów, zamiast pisać. Nexus słucha po polsku i czyta odpowiedź na głos – także bajkę o smoku, który bał się ciemności.",
     narzedzia: "Tryb rozmowy głosowej · czytanie odpowiedzi na głos",
     szeroka: true,
   },
   {
     rodzaj: "praca",
-    naglowek: "Logo, ulotka i plakat do druku.",
+    naglowek: "Logo, ulotka i plakat do druku",
     opis: "Opisujesz, co ma powstać. Odbierasz projekt w trzech postaciach: PNG do sieci, SVG do edycji, PDF do druku.",
     narzedzia: "design_vector · design_compose",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Sobota w Kazimierzu.",
-    opis: "Weekend, przeprowadzka, plan treningów — w PDF albo w arkuszu.",
+    naglowek: "Sobota w Kazimierzu",
+    opis: "Weekend, przeprowadzka, plan treningów – w PDF albo w arkuszu.",
     narzedzia: "write_document",
   },
   {
     rodzaj: "praca",
-    naglowek: "Krzywe zdjęcie faktury. Czysty PDF.",
+    naglowek: "Krzywe zdjęcie faktury. Czysty PDF",
     opis: "Nexus prostuje skan, rozpoznaje tekst po polsku i wypisuje kwotę z terminem. Z 300 zdjęć składa jedną tabelę.",
     narzedzia: "enhance_document_scan · ocr_documents",
   },
   {
     rodzaj: "zycie",
-    naglowek: "312 zdjęć z wakacji. Jedno polecenie.",
+    naglowek: "312 zdjęć z wakacji. Jedno polecenie",
     opis: "Korekta, zmniejszenie do wysyłki rodzinie, archiwum ZIP i zapis w chmurze.",
     narzedzia: "enhance_photo · convert_images · create_archive · cloud_save",
   },
   {
     rodzaj: "praca",
-    naglowek: "Pismo do ubezpieczyciela.",
+    naglowek: "Pismo do ubezpieczyciela",
     opis: "Dołączasz dokumenty sprawy i mówisz, o co chodzi. Wracasz z gotowym pismem w DOCX i PDF.",
     narzedzia: "ocr_documents · write_document",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Kolacja z tego, co w lodówce.",
-    opis: "Wypisujesz, co masz w lodówce, i dostajesz przepis z listą zakupów. Zmieniasz zdanie — Nexus pamięta całą rozmowę.",
+    naglowek: "Kolacja z tego, co w lodówce",
+    opis: "Wypisujesz, co masz w lodówce, i dostajesz przepis z listą zakupów. Zmieniasz zdanie – Nexus pamięta całą rozmowę.",
     narzedzia: "web_search · write_document",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Filmik ze zdjęć z wakacji.",
+    naglowek: "Filmik ze zdjęć z wakacji",
     opis: "Wskazujesz zdjęcia i klipy, Nexus składa z nich film z napisami i podkładem. Wynik nadaje się na telefon i na ekran.",
     narzedzia: "video_compose · video_to_gif",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Strona dla klubu. Adres jeszcze tego dnia.",
+    naglowek: "Strona dla klubu. Adres jeszcze tego dnia",
     opis: "Opisujesz, co ma być na stronie, i oglądasz ją na żywo. Publikujesz samodzielnie, a strona staje pod adresem /s/nazwa-strony/.",
     narzedzia: "site_write_file · site_save_version · site_publish",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Tło wycięte, obiekt starty z kadru.",
+    naglowek: "Tło wycięte, obiekt starty z kadru",
     opis: "Wytnij tło, wstaw nowe, usuń z kadru to, co przeszkadza. Mówisz, co ma zniknąć – resztę robi Nexus.",
     narzedzia: "remove_background · change_background · erase_objects",
   },
   {
     rodzaj: "zycie",
-    naglowek: "Instrukcja po niemiecku. Czytasz po polsku.",
+    naglowek: "Instrukcja po niemiecku. Czytasz po polsku",
     opis: "Tłumaczenie DOCX, PPTX i PDF z zachowaniem układu – tabele, podpisy i numeracja zostają na swoim miejscu.",
     narzedzia: "translate_document",
   },
   {
     rodzaj: "praca",
-    naglowek: "Godzina nagrania. Jedna strona notatek.",
+    naglowek: "Godzina nagrania. Jedna strona notatek",
     opis: "Transkrypcja, streszczenie i lista zadań z każdego spotkania.",
     narzedzia: "transcribe_audio · write_document",
   },
   {
     rodzaj: "praca",
-    naglowek: "Skrzynka odpisana. Termin w kalendarzu.",
+    naglowek: "Skrzynka odpisana. Termin w kalendarzu",
     opis: "Nexus czyta pocztę, szuka w niej konkretnej sprawy i pisze odpowiedź. Wysyła dopiero wtedy, gdy ją przeczytasz i klikniesz „Wyślij”.",
     narzedzia: "mail_search · mail_read · mail_draft · calendar_create",
   },
   {
     rodzaj: "praca",
-    naglowek: "Pytasz własnymi słowami.",
+    naglowek: "Pytasz własnymi słowami",
     opis: "Wyszukiwanie po znaczeniu we wszystkich zaindeksowanych dokumentach. Dostajesz fragment i źródło.",
     narzedzia: "index_documents · search_documents",
   },
   {
     rodzaj: "praca",
-    naglowek: "Pliki pod tym samym dachem.",
+    naglowek: "Pliki pod tym samym dachem",
     opis: "Chmura osobista pod adresem Nexusa, jedno logowanie, pliki i wyniki w jednym miejscu. Synchronizacja z komputerem i telefonem – od planu Pro.",
     narzedzia: "cloud_browse · cloud_import · cloud_save",
   },
   {
     rodzaj: "praca",
-    naglowek: "Temat zbadany. Każde zdanie ze źródłem.",
-    opis: "Nexus przegląda strony i prace naukowe, zapisuje materiał w bazie wiedzy i oddaje raport z przypisami — bez wklejania odsyłaczy po kolei.",
+    naglowek: "Temat zbadany. Każde zdanie ze źródłem",
+    opis: "Nexus przegląda strony i prace naukowe, zapisuje materiał w bazie wiedzy i oddaje raport z przypisami – bez wklejania odsyłaczy po kolei.",
     narzedzia: "web_search · web_fetch_page · scholar_search · knowledge_save",
   },
   {
     rodzaj: "praca",
-    naglowek: "Sięga do Twojego komputera.",
+    naglowek: "Sięga do Twojego komputera",
     opis: "Po połączeniu komputera przez Nexus Desktop znajdzie plik na dysku, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które coś zmienia, czeka na Twoją zgodę.",
     narzedzia: "pc_find_files · pc_info · pc_screenshot · pc_powershell",
   },
@@ -183,7 +183,7 @@ export interface Pora {
   wynik: string[];
 }
 
-/** „Jeden dzień z Nexusem” — trzy pory dnia w barwach Aurory. */
+/** „Jeden dzień z Nexusem” – trzy pory dnia w barwach Aurory. */
 export const DZIEN: Pora[] = [
   {
     godzina: "7:40",
@@ -203,7 +203,7 @@ export const DZIEN: Pora[] = [
     godzina: "20:30",
     pora: "Wieczorem",
     tytul: "Bajka o smoku",
-    opis: "Zosia chce bajkę. Nexus ją napisze i przeczyta na głos — spokojnie, po polsku.",
+    opis: "Zosia chce bajkę. Nexus ją napisze i przeczyta na głos – spokojnie, po polsku.",
     wynik: ["Smok, który bał się ciemności", "Czytanie na głos · 6 min"],
   },
 ];
@@ -212,13 +212,13 @@ export interface FilmPromocyjny {
   /** Identyfikator w atrybutach dostępności i kluczach listy. */
   id: string;
   tytul: string;
-  /** Jedno zdanie pod tytułem — czym ten film różni się od drugiego. */
+  /** Jedno zdanie pod tytułem – czym ten film różni się od drugiego. */
   opis: string;
   /** Plakat pod przyciskiem odtwarzania i jako `poster` odtwarzacza. */
   plakat: string;
   /** Krótka pętla bez dźwięku puszczana pod przyciskiem. */
   zajawka: string;
-  /** Źródła odtwarzacza: WebM przed MP4 — przeglądarka bierze pierwsze, które zna. */
+  /** Źródła odtwarzacza: WebM przed MP4 – przeglądarka bierze pierwsze, które zna. */
   zrodla: { plik: string; typ: string }[];
   /** Napisy WebVTT: kod języka → adres pliku. */
   napisy: { jezyk: string; etykieta: string; plik: string }[];
@@ -279,12 +279,12 @@ export const NAGRANIA: Nagranie[] = [
   {
     plik: "/ruch/upuszczanie-pliku.mp4",
     tytul: "Pliki prosto do rozmowy",
-    opis: "Przeciągnij dokument, zdjęcie albo nagranie — Nexus przyjmuje je w miejscu upuszczenia.",
+    opis: "Przeciągnij dokument, zdjęcie albo nagranie – Nexus przyjmuje je w miejscu upuszczenia.",
   },
   {
     plik: "/ruch/pasek-paleta.mp4",
     tytul: "Paleta poleceń Ctrl K",
-    opis: "Wszystko, co Nexus potrafi, w jednym polu — bez zdejmowania rąk z klawiatury.",
+    opis: "Wszystko, co Nexus potrafi, w jednym polu – bez zdejmowania rąk z klawiatury.",
   },
 ];
 
@@ -317,35 +317,78 @@ export const LICZBY = [
 ];
 
 /**
- * „Czym to się różni od czatu z AI” — odpowiedź na pytanie, które gość zadaje przed cennikiem.
+ * „Czym to się różni od czatu z AI” – odpowiedź na pytanie, które gość zadaje przed cennikiem.
  * Każda różnica ma pokrycie w rejestrze narzędzi albo w module aplikacji.
  */
 export const ROZNICE = [
   {
     tytul: "Kończy gotowym plikiem",
-    opis: `Zamiast opisu „jak to zrobić” dostajesz PDF, DOCX, XLSX, archiwum ZIP albo poprawione zdjęcie. Pracę wykonuje agent ${LICZBA_PROGRAMOW} programami serwera.`,
+    opis: `Nie instrukcja, tylko PDF, DOCX, XLSX, archiwum ZIP albo poprawione zdjęcie – prosto do druku, do księgowej albo do rodziny. Pracę wykonuje agent ${LICZBA_PROGRAMOW} programami serwera.`,
   },
   {
     tytul: "Pamięta Twoje pliki",
-    opis: "Dokumenty, nagrania i notatki zostają w Twojej przestrzeni i są przeszukiwane po znaczeniu. Nie wklejasz tej samej umowy po raz trzeci.",
+    opis: "Dokumenty, nagrania i notatki czekają w Twojej przestrzeni i znajdują się po znaczeniu. Umowę wgrywasz raz, a nie trzy razy.",
   },
   {
     tytul: "Widzisz każdy krok",
-    opis: "Karta pracy pokazuje nazwę narzędzia i czas kroku. Zadanie zatrzymasz w każdej chwili — na komputerze klawiszem Esc.",
+    opis: "Każdy krok ma nazwę narzędzia i czas, a zadanie zatrzymasz w każdej chwili – na komputerze klawiszem Esc. Pracujesz pod pełną kontrolą.",
   },
   {
     tytul: "Jedno okno zamiast sześciu",
-    opis: "Rozmowa, poczta, kalendarz, chmura osobista, dokumenty i badania stoją obok siebie, pod jednym logowaniem.",
+    opis: "Rozmowa, poczta, kalendarz, chmura, dokumenty i badania obok siebie, pod jednym logowaniem. Koniec z przeskakiwaniem między kartami.",
   },
 ];
 
-// „Widzisz każdy krok” mówi już karta w sekcji różnic — na jednej stronie ten nagłówek pada raz.
-export const ZASADY = [
-  { tytul: "Zatrzymasz w każdej chwili", opis: "Przycisk zatrzymania, na komputerze klawisz Esc." },
-  { tytul: "Wyniki w otwartych formatach", opis: "PDF, DOCX, TXT, XLSX i archiwum ZIP — otwierasz je, czym chcesz." },
+/** Para „przed i po” w sekcji „Jak to działa”: materiał zespołu Danaco (przykład poglądowy, `public/przyklady`). */
+export const PRZED_I_PO = {
+  przed: { src: "/przyklady/zdjecie-przed.webp", alt: "Wyblakła odbitka w sepii: uśmiechnięta kobieta w ogrodzie, kolory zszarzałe, obraz miękki i ziarnisty", szerokosc: 800, wysokosc: 800 },
+  po: { src: "/przyklady/zdjecie-po.webp", alt: "To samo zdjęcie odnowione: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra", szerokosc: 800, wysokosc: 800 },
+  podpis: "Przykład poglądowy zespołu Danaco: tak wraca do życia wyblakła odbitka.",
+  plik: { adres: "/przyklady/kartka-urodzinowa-a5.pdf", etykieta: "Pobierz kartkę A5 (PDF)" },
+};
+
+export interface PrzykladDoPobrania {
+  tytul: string;
+  opis: string;
+  format: string;
+  adres: string;
+}
+
+/** Trzy pliki wynikowe do pobrania w sekcji „Zaufanie” – przykłady własne Danaco, bez opinii klientów. */
+export const PRZYKLADY_DO_POBRANIA: PrzykladDoPobrania[] = [
+  {
+    tytul: "Kartka do druku",
+    opis: "Odnowione zdjęcie złożone w kartkę A5 z życzeniami. Otwierasz i drukujesz.",
+    format: "PDF",
+    adres: "/przyklady/kartka-urodzinowa-a5.pdf",
+  },
+  {
+    tytul: "Arkusz z faktur",
+    opis: "Data, kontrahent, numer, netto, VAT i brutto w jednej tabeli, z sumą na dole.",
+    format: "XLSX",
+    adres: "/przyklady/zestawienie-faktur.xlsx",
+  },
+  {
+    tytul: "Notatka z nagrania",
+    opis: "Streszczenie, ustalenia i lista zadań z kilkuminutowej rozmowy zespołu.",
+    format: "DOCX",
+    adres: "/przyklady/notatka-ze-spotkania.docx",
+  },
 ];
 
-// Pasek faktów pod liczbami: to, co czytelnik może sprawdzić i co dotyczy jego pracy —
+/** „Kto tworzy Nexusa”: spółka i dane kontaktowe z `portal/sprzedawca.ts`, autor jak na stronie /portal/s/autor. */
+export const TWORCA_NEXUSA = {
+  autor: "Dariusz Naharnowicz",
+  zajawka: "Za Nexusem stoi spółka z Cieszyna i autor, do którego napiszesz wprost.",
+};
+
+// „Widzisz każdy krok” mówi już karta w sekcji różnic – na jednej stronie ten nagłówek pada raz.
+export const ZASADY = [
+  { tytul: "Zatrzymasz w każdej chwili", opis: "Przycisk zatrzymania, na komputerze klawisz Esc." },
+  { tytul: "Wyniki w otwartych formatach", opis: "PDF, DOCX, TXT, XLSX i archiwum ZIP – otwierasz je, czym chcesz." },
+];
+
+// Pasek faktów pod liczbami: to, co czytelnik może sprawdzić i co dotyczy jego pracy –
 // bez nazw silników i modeli, które nic mu nie mówią.
 export const TECHNOLOGIE = [
   "Serwer w UE",
@@ -359,7 +402,7 @@ export const TECHNOLOGIE = [
 ];
 
 export interface Plan {
-  /** Kod planu z katalogu serwera — po nim dobieramy żywą cenę i dostępność zakupu. */
+  /** Kod planu z katalogu serwera – po nim dobieramy żywą cenę i dostępność zakupu. */
   kod: string;
   nazwa: string;
   znacznik: string;
@@ -383,16 +426,16 @@ export const PLANY: Plan[] = [
     przycisk: "Zacznij 7 dni próbnych",
     zawartosc: [
       "Rozmowa pisana i głosowa z Nexusem",
-      "Dokumenty, zdjęcia i nagrania — wynikiem jest plik",
+      "Dokumenty, zdjęcia i nagrania – wynikiem jest plik",
       "OCR skanów z językiem polskim",
       "Wyszukiwanie w Twoich plikach i notatkach",
       "Cztery zadania naraz",
       // Przestrzeń konta jest jedna i wspólna (`plany.py`: „wspólna dla plików rozmów,
-      // chmury osobistej i skrzynek”). „Chmura — 1 GB” czytało się tak, jakby pliki
+      // chmury osobistej i skrzynek”). „Chmura – 1 GB” czytało się tak, jakby pliki
       // rozmów miały osobny zapas. Poczta podłączona przez IMAP zostaje u dostawcy i tej
-      // przestrzeni nie zajmuje — tak samo mówi portal (`portal/tresc.ts`).
+      // przestrzeni nie zajmuje – tak samo mówi portal (`portal/tresc.ts`).
       "1 GB na pliki i chmurę – poczta nie zajmuje miejsca",
-      "Adres e-mail @nexus.mail.pl — w przygotowaniu",
+      "Adres e-mail @nexus.mail.pl – w przygotowaniu",
       "Aplikacja na komputer i telefon",
     ],
   },
@@ -408,17 +451,17 @@ export const PLANY: Plan[] = [
       "Wszystko z planu Osobistego",
       "Osiem zadań naraz zamiast czterech",
       "5 razy więcej pracy w miesiącu niż w planie Osobistym",
-      "Wersje plików — wracasz do wczorajszej wersji dokumentu",
+      "Wersje plików – wracasz do wczorajszej wersji dokumentu",
       "Synchronizacja z komputerem i telefonem",
       "2 GB na pliki i chmurę – poczta nie zajmuje miejsca",
       // Zamiast „automatyzacji według harmonogramu”: katalog planów takiej pozycji nie zna
-      // (`platnosci/uprawnienia.py` — „automatyzacje nie mają jeszcze modułu”), a karta
+      // (`platnosci/uprawnienia.py` – „automatyzacje nie mają jeszcze modułu”), a karta
       // planu na stronie sprzedażowej nie może obiecywać czegoś, czego produkt nie robi.
       // Z tego samego powodu adresy @nexus.mail.pl są „w przygotowaniu”: skrzynki ruszają
       // dopiero po testach własnego serwera poczty (docs/poczta/PLAN-USLUGI-POCZTY.md), a własne
-      // skrzynki IMAP podłącza się bez limitu planu. Domena zawsze w pełnej postaci — nexus.pl
+      // skrzynki IMAP podłącza się bez limitu planu. Domena zawsze w pełnej postaci – nexus.pl
       // to cudza domena z czynną pocztą.
-      "Do 10 adresów e-mail @nexus.mail.pl — w przygotowaniu",
+      "Do 10 adresów e-mail @nexus.mail.pl – w przygotowaniu",
     ],
   },
   {
@@ -432,8 +475,8 @@ export const PLANY: Plan[] = [
     zawartosc: [
       "Wszystko z planu Pro",
       "Własne konto i 2 GB przestrzeni dla każdej osoby",
-      "Wspólny zakres pracy — przedłuża go założyciel grupy",
-      "Osiem zadań naraz — kilka osób pracuje jednocześnie",
+      "Wspólny zakres pracy – przedłuża go założyciel grupy",
+      "Osiem zadań naraz – kilka osób pracuje jednocześnie",
       "Zapraszasz kolejne osoby adresem e‑mail",
       "Rolę założyciela przekażesz innej osobie",
       // Cena za plan i za każdą osobę stoi w bloku ceny karty i w kalkulatorze grupy
@@ -454,12 +497,12 @@ export const PYTANIA = [
   {
     pytanie: "Czy muszę coś instalować?",
     odpowiedz:
-      "Nie musisz. Nexus działa w zwykłej karcie przeglądarki. Jeśli wolisz własne okno z ikoną na pulpicie i ekranie głównym, dodajesz je z przeglądarki w kilka sekund — sklep z aplikacjami nie jest potrzebny.",
+      "Nie musisz. Nexus działa w zwykłej karcie przeglądarki. Jeśli wolisz własne okno z ikoną na pulpicie i ekranie głównym, dodajesz je z przeglądarki w kilka sekund – sklep z aplikacjami nie jest potrzebny.",
   },
   {
     pytanie: "Czy to działa jak zwykła aplikacja?",
     odpowiedz:
-      "Tak. Nexus otwiera się we własnym oknie, bez paska adresu, ma ikonę na pulpicie lub ekranie głównym i widać go w przełączniku aplikacji. Nowe wersje instalują się same — po aktualizacji zobaczysz krótki komunikat. Na Androidzie możesz też udostępniać do Nexusa pliki z innych aplikacji.",
+      "Tak. Nexus otwiera się we własnym oknie, bez paska adresu, ma ikonę na pulpicie lub ekranie głównym i widać go w przełączniku aplikacji. Nowe wersje instalują się w tle – po aktualizacji zobaczysz krótki komunikat. Na Androidzie możesz też udostępniać do Nexusa pliki z innych aplikacji.",
   },
   {
     pytanie: "Na jakich urządzeniach działa Nexus?",
@@ -476,7 +519,7 @@ export const PYTANIA = [
     // miejscem, w którym czytelnik jeszcze waha się przed wejściem do aplikacji.
     pytanie: "Od czego zacząć?",
     odpowiedz:
-      "Od jednego własnego zadania. Wejdź na danaco-nexus.pl/wyprobuj, wgraj skan albo nagranie i napisz jednym zdaniem, co ma z niego powstać. Plik odbierzesz w tej samej rozmowie. Gdy wynik Cię przekona, załóż zwykłe konto. Konto próbne znika po 2 dniach, a jego rozmów i plików nie przenosimy — to, co chcesz zachować, pobierz przed rejestracją.",
+      "Od jednego własnego zadania. Wejdź na danaco-nexus.pl/wyprobuj, wgraj skan albo nagranie i napisz jednym zdaniem, co ma z niego powstać. Plik odbierzesz w tej samej rozmowie. Gdy wynik Cię przekona, załóż zwykłe konto. Konto próbne znika po 2 dniach, a jego rozmów i plików nie przenosimy – to, co chcesz zachować, pobierz przed rejestracją.",
   },
   {
     pytanie: "Co Nexus liczy u siebie?",
@@ -491,16 +534,16 @@ export const PYTANIA = [
   {
     pytanie: "Jakie są limity plików i zadań?",
     odpowiedz:
-      "Jeden plik może mieć do 2 GB — niezależnie od planu. Przestrzeń całego konta zależy już od planu: 1 GB w Osobistym, 2 GB w Pro, 2 GB na osobę w Grupie. Zwykłe zadanie trwa najwyżej 2 godziny, a raport badawczy — do 6 godzin.",
+      "Jeden plik może mieć do 2 GB – niezależnie od planu. Przestrzeń całego konta zależy już od planu: 1 GB w Osobistym, 2 GB w Pro, 2 GB na osobę w Grupie. Zwykłe zadanie trwa najwyżej 2 godziny, a raport badawczy – do 6 godzin.",
   },
   {
     pytanie: "Czym jest chmura osobista?",
     odpowiedz:
-      "To Twój dysk w Nexusie: przechowuje pliki i wyniki pracy, a asystent pobiera z niego pliki i zapisuje w nim wyniki. W planach Pro i Grupa dostajesz też własne konto pod adresem cloud.danaco-nexus.pl — z synchronizacją z komputerem i telefonem i udostępnianiem. Logujesz się raz: sesja Nexusa otwiera też chmurę.",
+      "To Twój dysk w Nexusie: przechowuje pliki i wyniki pracy, a asystent pobiera z niego pliki i zapisuje w nim wyniki. W planach Pro i Grupa dostajesz też własne konto pod adresem cloud.danaco-nexus.pl – z synchronizacją z komputerem i telefonem i udostępnianiem. Logujesz się raz: sesja Nexusa otwiera też chmurę.",
   },
   {
     pytanie: PYTANIE_O_CENE,
-    // Kwoty dopisuje `landing/ceny.ts` z `GET /api/platnosci/cennik` — tu tylko zdanie,
+    // Kwoty dopisuje `landing/ceny.ts` z `GET /api/platnosci/cennik` – tu tylko zdanie,
     // które jest prawdą także wtedy, gdy cennik się nie wczyta.
     odpowiedz:
       "Każdy z trzech planów jest płatny miesięcznie. Plan Osobisty zaczyna się od 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Rezygnację składasz w dowolnym dniu okresu próbnego. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
@@ -533,7 +576,7 @@ export const PYTANIA = [
   {
     pytanie: "Czy Nexus obsłuży moją pocztę i kalendarz?",
     odpowiedz:
-      "Tak. Podłączasz konta IMAP i SMTP — także kilka naraz, z własnymi podpisami. Nexus czyta skrzynkę, wyszukuje w niej sprawy i przygotowuje odpowiedzi, ale wiadomość trafia do „Oczekujących”: wysyłasz ją Ty, przyciskiem. Kalendarz działa przez CalDAV chmury osobistej — w planach Pro i Grupa terminy widać też w telefonie.",
+      "Tak. Podłączasz konta IMAP i SMTP – także kilka naraz, z własnymi podpisami. Nexus czyta skrzynkę, wyszukuje w niej sprawy i przygotowuje odpowiedzi, ale wiadomość trafia do „Oczekujących”: wysyłasz ją Ty, przyciskiem. Kalendarz działa przez CalDAV chmury osobistej – w planach Pro i Grupa terminy widać też w telefonie.",
   },
   {
     pytanie: "Czy Nexus szuka w internecie?",
@@ -543,12 +586,12 @@ export const PYTANIA = [
   {
     pytanie: "Co Nexus może zrobić na moim komputerze?",
     odpowiedz:
-      "Tyle, ile mu pozwolisz — i dopiero wtedy, gdy włączysz połączenie z komputerem. Agent znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które zmienia system, wstrzymuje się i czeka na Twoją zgodę. Dopóki połączenia nie włączysz, Twój komputer pozostaje poza zasięgiem.",
+      "Tyle, ile mu pozwolisz – i dopiero wtedy, gdy włączysz połączenie z komputerem. Agent znajdzie wtedy plik na dysku, odczyta go, sprawdzi stan sprzętu i zrobi zrzut okna. Polecenie, które zmienia system, wstrzymuje się i czeka na Twoją zgodę. Dopóki połączenia nie włączysz, Twój komputer pozostaje poza zasięgiem.",
   },
   {
     pytanie: "Czy Nexus zbuduje stronę internetową?",
     odpowiedz:
-      "Tak. Opisujesz, co ma być na stronie, i oglądasz szkic na żywo w module Strony. Każda wersja zostaje zapisana, więc wrócisz do poprzedniej. Publikację zatwierdzasz samodzielnie — agent może o nią tylko poprosić. Strona staje pod adresem /s/nazwa-strony/; własnej domeny Nexus nie podpina.",
+      "Tak. Opisujesz, co ma być na stronie, i oglądasz szkic na żywo w module Strony. Każda wersja zostaje zapisana, więc wrócisz do poprzedniej. Publikację zatwierdzasz samodzielnie – agent może o nią tylko poprosić. Strona staje pod adresem /s/nazwa-strony/; własnej domeny Nexus nie podpina.",
   },
   {
     pytanie: "Czy mogę mówić do Nexusa po polsku?",

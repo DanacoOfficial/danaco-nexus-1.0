@@ -5,7 +5,7 @@ zajawka: Plik PDF z angielskiego na polski bez kopiowania tekstu: układ tabel 
 znaczniki: tłumaczenie, PDF, dokumenty
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-28
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu
 
@@ -21,14 +21,14 @@ na pliku i oddaje plik, więc wersje językowe da się porównać strona w str
 
 ## PDF z tekstem i PDF ze skanu
 
-- **PDF z tekstem cyfrowym** (zapisany z edytora albo wygenerowany przez program) — tłumaczysz
+- **PDF z tekstem cyfrowym** (zapisany z edytora albo wygenerowany przez program) – tłumaczysz
   wprost.
-- **PDF ze skanu albo zdjęcia** — najpierw potrzebny jest odczyt tekstu (OCR). W rozmowie
+- **PDF ze skanu albo zdjęcia** – najpierw potrzebny jest odczyt tekstu (OCR). W rozmowie
   wystarczy o to poprosić; jak przygotować skany, opisuje poradnik
-  [jak przepisać stos skanów na dane](/portal/wiedza/skany-na-dane).
+  [„Jak przepisać stos skanów na dane”](/portal/wiedza/skany-na-dane).
 
 Umowy w plikach DOCX, z odwołaniami po numerach paragrafów, mają osobny poradnik:
-[tłumaczenie umów i plików DOCX](/portal/wiedza/tlumaczenie-dokumentow).
+[„Jak przetłumaczyć umowę z zachowaniem układu”](/portal/wiedza/tlumaczenie-dokumentow).
 
 ## Polecenie
 
@@ -44,10 +44,10 @@ na grafice, a nie na tekście dokumentu.
 
 ## Kiedy potrzebny jest tłumacz przysięgły
 
-Dokument składany w sądzie, urzędzie albo u notariusza wymaga tłumaczenia uwierzytelnionego —
+Dokument składany w sądzie, urzędzie albo u notariusza wymaga tłumaczenia uwierzytelnionego –
 tego żaden plik nie zastąpi. Do pracy wewnętrznej, korespondencji i przygotowania do rozmów
 przekład z Nexusa wystarcza. Umowy i wersje językowe opisuje poradnik
-[tłumaczenie umów i plików DOCX](/portal/wiedza/tlumaczenie-dokumentow).
+[„Jak przetłumaczyć umowę z zachowaniem układu”](/portal/wiedza/tlumaczenie-dokumentow).
 
 ## Od czego zacząć
 
@@ -56,6 +56,6 @@ polski z zachowaniem układu”. Przetłumaczony plik odbierzesz w tej samej r
 
 ## Zobacz też
 
-- [Jak przetłumaczyć umowę z zachowaniem układu](/portal/wiedza/tlumaczenie-dokumentow) – umowy, instrukcje i pliki DOCX
-- [Skany faktur do arkusza](/portal/wiedza/skany-na-dane) – gdy PDF jest skanem, najpierw odczyt tekstu
+- [Jak przetłumaczyć umowę z zachowaniem układu](/portal/wiedza/tlumaczenie-dokumentow) – umowy, instrukcje i pliki DOCX
+- [Jak przepisać stos skanów na dane](/portal/wiedza/skany-na-dane) – gdy PDF jest skanem, najpierw odczyt tekstu
 - [Tłumaczenie PDF z zachowaniem układu](/portal/s/tlumaczenie-pdf-z-zachowaniem-ukladu) – co zostaje na swoim miejscu

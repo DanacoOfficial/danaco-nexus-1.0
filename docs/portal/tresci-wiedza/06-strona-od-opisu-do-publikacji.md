@@ -1,11 +1,11 @@
 ---
-seo_tytul: Strona firmowa z opisu: budowa i publikacja — Danaco Nexus
+seo_tytul: Strona firmowa z opisu: budowa i publikacja – Danaco Nexus
 seo_opis: Jak zbudować stronę firmową z opisu w rozmowie: od czego zacząć, jakie treści dołączyć, jak poprawiać szkic i co sprawdzić przed publikacją.
 zajawka: Strona internetowa z opisu: cel strony, treść i zdjęcia, poprawki na szkicu, wersje, publikacja i kontrola przed pokazaniem jej innym.
 znaczniki: strony www, strona firmowa
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-28
+zmieniono: 2026-09-30
 ---
 # Jak zbudować i opublikować stronę
 
@@ -17,7 +17,7 @@ adresem Nexusa, w postaci /s/nazwa-strony/. Przyciski i panele modułu opisuje
 ## Punkt wyjścia opisu
 
 Podaj trzy rzeczy: czym firma się zajmuje, do kogo mówi i co odwiedzający ma zrobić.
-Ostatnia jest najważniejsza — zadzwonić, wypełnić formularz, pobrać cennik, przyjść pod
+Ostatnia jest najważniejsza – zadzwonić, wypełnić formularz, pobrać cennik, przyjść pod
 adres. Układ strony idzie za tym celem.
 
 Wymień też podstrony, których potrzebujesz. Cztery dobrze napisane wystarczą częściej, niż
@@ -40,7 +40,7 @@ Poprawiaj po jednej rzeczy naraz i nazywaj miejsce: „Na stronie głównej skr
 sześciu słów”, „W ofercie zamień trzy kafle na listę”. Szkic odświeża się po każdej zmianie,
 więc widzisz skutek od razu.
 
-Wersja powstaje przy każdej publikacji. Możesz ją też zapisać sam przyciskiem „Zapisz
+Wersja powstaje przy każdej publikacji. Możesz ją też zapisać przyciskiem „Zapisz
 wersję” w panelu „Wersje” albo poprosić o to Nexusa, najlepiej przed większą przebudową.
 Do zapisanej wersji wracasz przyciskiem „Przywróć”, bez odtwarzania jej poleceniami; bieżący
 szkic zostaje wtedy najpierw zapisany jako osobna wersja. Pojedynczych poprawek
@@ -49,7 +49,7 @@ jest 50 ostatnich wersji.
 
 ## Publikacja
 
-Publikacja jest Twoją decyzją. Nexus może o nią poprosić, natomiast przycisk naciskasz sam,
+Publikacja jest Twoją decyzją. Nexus może o nią poprosić, natomiast przycisk naciskasz osobiście,
 a strona staje pod adresem Nexusa w postaci /s/nazwa-strony/.
 
 Własnej domeny Nexus na razie nie podpina. Przy własnym adresie internetowym traktuj
@@ -58,10 +58,10 @@ zanim przeniesiesz ją na docelowy hosting.
 
 ## Zanim pokażesz stronę innym
 
-- **Telefon** — obejrzyj każdą podstronę na wąskim ekranie, bo stamtąd przychodzi większość
+- **Telefon** – obejrzyj każdą podstronę na wąskim ekranie, bo stamtąd przychodzi większość
   odwiedzających.
-- **Kontakt** — wybierz numer i wyślij wiadomość na podany adres, zanim zrobi to klient.
-- **Teksty prawne** — politykę prywatności i informację o plikach cookie dopisz do swojej
+- **Kontakt** – wybierz numer i wyślij wiadomość na podany adres, zanim zrobi to klient.
+- **Teksty prawne** – politykę prywatności i informację o plikach cookie dopisz do swojej
   działalności; wzór to punkt wyjścia, nie dokument gotowy do wklejenia bez czytania.
 
 ## Od czego zacząć

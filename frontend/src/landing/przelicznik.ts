@@ -1,6 +1,6 @@
-// Przelicznik planów: ile pracy kupuje się za 89, 249 i 20–200 zł (karta 6.3).
+// Przelicznik planów jako obietnica: ile więcej pracy daje wyższy plan i przedłużenie dostępu (karta 6.3).
 //
-// Klient ma zobaczyć odpowiednik liczbowy, a nie oceny w rodzaju „praca od czasu do czasu”.
+// Klient widzi obietnicę względną („5 razy więcej pracy”, „+150% zakresu”), a nie opis rozliczeń.
 // Liczby wynikają wyłącznie z księgi rozliczeń (`docs/platnosci/KREDYTY.md`) i z cennika serwera
 // (`GET /api/platnosci/cennik`): zakres pracy planu, kwoty przedłużenia i ceny planów. Nic tu nie
 // jest wpisane na sztywno poza jednym mnożnikiem, który pilnuje test
@@ -56,12 +56,15 @@ export function opisUdzialu(udzial: number): string {
   return `${Math.round(udzial * 100)}%`;
 }
 
-/** „2 takie zakresy”, „5 takich zakresów” – liczebnik w polskiej odmianie. */
-export function takichZakresow(liczba: number): string {
-  const jednosci = liczba % 10;
-  const setki = liczba % 100;
-  const forma = jednosci >= 2 && jednosci <= 4 && (setki < 12 || setki > 14) ? "takie zakresy" : "takich zakresów";
-  return `${liczba} ${forma}`;
+/**
+ * Zdanie reklamowe nad przelicznikiem: obietnica krotności z cennika serwera, bez opisu miary.
+ * Pusty napis, gdy cennik nie pozwala policzyć całkowitej krotności.
+ */
+export function obietnicaPrzelicznika(cennik: CennikPubliczny | null): string {
+  const wiekszy = planWedlugKodu(cennik, PLAN_WIEKSZY);
+  const krotnosc = krotnoscZakresu(wiekszy, planWedlugKodu(cennik, PLAN_JEDNOSTKI));
+  if (!wiekszy || !krotnosc) return "";
+  return `Zacznij od planu Osobistego, a w planie ${wiekszy.nazwa} zrobisz ${razy(krotnosc)} więcej w każdym miesiącu. Chcesz jeszcze więcej? Dostęp przedłużysz, kiedy zechcesz.`;
 }
 
 /** Krotność w zdaniu: „5 razy”, „2,8 raza”. */
@@ -85,7 +88,7 @@ export interface WierszPrzelicznika {
   klucz: string;
   /** Co klient płaci: „89 zł miesięcznie”, „20–200 zł jednorazowo”. */
   cena: string;
-  /** Co za to dostaje, wyrażone w miesięcznym zakresie planu Osobistego. */
+  /** Co za to dostaje: obietnica względna wobec planu Osobistego. */
   zakres: string;
   /** Który plan albo która płatność. */
   podpis: string;
@@ -106,7 +109,7 @@ export function wierszePrzelicznika(cennik: CennikPubliczny | null): WierszPrzel
     klucz: jednostka.kod,
     podpis: `Plan ${jednostka.nazwa}`,
     cena: cenaPlanu(jednostka),
-    zakres: "jeden miesięczny zakres pracy",
+    zakres: "Pełny miesiąc pracy z Nexusem na start",
   });
 
   const wiekszy = planWedlugKodu(cennik, PLAN_WIEKSZY);
@@ -116,7 +119,7 @@ export function wierszePrzelicznika(cennik: CennikPubliczny | null): WierszPrzel
       klucz: wiekszy.kod,
       podpis: `Plan ${wiekszy.nazwa}`,
       cena: cenaPlanu(wiekszy),
-      zakres: `${takichZakresow(krotnosc)} w miesiącu`,
+      zakres: `${razy(krotnosc)} więcej pracy w każdym miesiącu`,
     });
   }
 
@@ -126,7 +129,7 @@ export function wierszePrzelicznika(cennik: CennikPubliczny | null): WierszPrzel
       klucz: grupa.kod,
       podpis: `Plan ${grupa.nazwa}`,
       cena: cenaPlanu(grupa),
-      zakres: `${takichZakresow(krotnosc)} wspólnych dla całej grupy`,
+      zakres: `${razy(krotnosc)} więcej pracy, wspólnej dla całej grupy`,
     });
   }
 
@@ -139,7 +142,7 @@ export function wierszePrzelicznika(cennik: CennikPubliczny | null): WierszPrzel
         klucz: "przedluzenie",
         podpis: "Przedłużenie dostępu",
         cena: `${(kwoty[0] / 100).toLocaleString("pl-PL")}–${kwota(kwoty[kwoty.length - 1], waluta)} jednorazowo`,
-        zakres: `od ${opisUdzialu(najmniej)} do ${opisUdzialu(najwiecej)} miesięcznego zakresu`,
+        zakres: `Od +${opisUdzialu(najmniej)} do +${opisUdzialu(najwiecej)} zakresu pracy`,
       });
     }
   }

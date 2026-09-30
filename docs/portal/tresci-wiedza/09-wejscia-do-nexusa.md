@@ -1,16 +1,16 @@
 ---
 seo_tytul: Nexus: przeglądarka, telefon i komputer – Danaco Nexus
 seo_opis: Kiedy wystarczy przeglądarka, a kiedy opłaca się własne okno, aplikacja na Androida, Nexus Desktop albo dodatek do przeglądarki. Porządek w kluczach.
-zajawka: Przeglądarka, własne okno, telefon, Nexus Desktop i dodatek do przeglądarki — które wejście wybrać i kiedy każde się opłaca.
+zajawka: Przeglądarka, własne okno, telefon, Nexus Desktop i dodatek do przeglądarki – które wejście wybrać i kiedy każde się opłaca.
 znaczniki: urządzenia, aplikacje
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Które wejście do Nexusa wybrać
 
-Przeglądarka wystarcza do wszystkiego i od niej warto zacząć. Pozostałe wejścia — własne
-okno, telefon, Nexus Desktop i dodatek do przeglądarki — dokładają wygodę albo dostęp do
+Przeglądarka wystarcza do wszystkiego i od niej warto zacząć. Pozostałe wejścia – własne
+okno, telefon, Nexus Desktop i dodatek do przeglądarki – dokładają wygodę albo dostęp do
 rzeczy spoza serwera. Poniżej wskazówki, kiedy który z nich się opłaca; łączenie urządzeń krok po kroku opisuje
 dokumentacja [urządzeń i zgód](/portal/dokumentacja/urzadzenia-i-zgody).
 
@@ -31,9 +31,9 @@ komputerze zostań przy przeglądarce i wyloguj się po skończonej pracy.
 
 ## Telefon, gdy praca dzieje się w ruchu
 
-Aplikacja na Androida dokłada rzeczy, których przeglądarka nie ma. Dwie z nich — przekazanie
+Aplikacja na Androida dokłada rzeczy, których przeglądarka nie ma. Dwie z nich – przekazanie
 zawartości ekranu telefonu do rozmowy (z panelu nad innymi aplikacjami) i szkice odpowiedzi
-na SMS — startują wyłączone i każda wymaga osobnej zgody.
+na SMS – startują wyłączone i każda wymaga osobnej zgody.
 Wpis Nexusa w systemowym menu „Udostępnij” daje aplikacja zainstalowana z przeglądarki
 jako własne okno, nie aplikacja na Androida.
 
@@ -66,10 +66,10 @@ urządzeniach i od razu odłącza ich klucze, a klucze rozszerzeń zostają.
 ## Od czego zacząć
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj) w przeglądarce i zleć jedno własne zadanie. Jeśli wrócisz do Nexusa
-nazajutrz, dodaj go jako własne okno — resztę wejść podłączysz z modułu Sprzęt, gdy okażą
+nazajutrz, dodaj go jako własne okno – resztę wejść podłączysz z modułu Sprzęt, gdy okażą
 się potrzebne.
 
 ## Zobacz też
 
 - [Jak działa Danaco Nexus](/portal/wiedza/jak-dziala-danaco-nexus) – gdzie leżą dane, gdy pracujesz z kilku urządzeń
-- [Agent AI – co to jest i czym różni się od czatu](/portal/wiedza/agent-ai-co-to) – czym jest agent, z którym rozmawiasz
+- [Agent AI – co to jest i czym różni się od czatu](/portal/wiedza/agent-ai-co-to) – czym jest agent, z którym rozmawiasz

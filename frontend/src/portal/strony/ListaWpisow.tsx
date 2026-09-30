@@ -75,7 +75,7 @@ export function ListaWpisow({
   const pozycje = lista.dane?.items ?? [];
   return (
     <>
-      {/* Okruszki nad nagłówkiem — tak jak na pozostałych stronach portalu. Na dole listy
+      {/* Okruszki nad nagłówkiem – tak jak na pozostałych stronach portalu. Na dole listy
           wskazywały miejsce, w którym czytelnik już jest, i zostawiały pustkę nad stopką. */}
       <Okruszki
         pozycje={[

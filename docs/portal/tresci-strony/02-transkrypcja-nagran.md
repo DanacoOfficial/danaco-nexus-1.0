@@ -5,13 +5,16 @@ zajawka: Godzinę nagrania zamieniasz na tekst ze znacznikami czasu, notatkę z�
 znaczniki: transkrypcja, nagrania, notatki, napisy
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-29
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Transkrypcja nagrań po polsku: tekst, notatka, napisy
 
 Nagranie trwa godzinę, a wysłuchanie go od nowa zajęłoby kolejną. Nexus spisuje wypowiedzi po
-polsku, a potem robi z nich to, czego potrzebujesz: pełny zapis, notatkę na jedną stronę albo
-napisy do filmu. Dołączasz plik i opisujesz wynik jednym zdaniem.
+polsku, a potem robi z nich to, czego potrzebujesz: pełny zapis ze znacznikami czasu, notatkę na
+jedną stronę albo napisy do filmu. Dołączasz plik i opisujesz wynik jednym zdaniem, na przykład
+„wypisz ustalenia i zadania z terminami”. Po chwili odbierasz gotowy dokument, do którego
+wracasz jak do zwykłej notatki, bez odtwarzania nagrania. Poniżej zobaczysz, jak wygląda taki wynik
+dla krótkiej rozmowy zespołu Danaco: streszczenie, ustalenia, zadania i fragment zapisu.
 
 ## Trzy wyniki z jednego nagrania
 
@@ -34,6 +37,23 @@ Najczęstsze formaty wchodzą bez konwersji: MP3, WAV, M4A, OGG i FLAC oraz fil
 MKV i WEBM. Zapis jest dokładniejszy, gdy mikrofon stoi blisko mówiącego, a rozmówcy nie
 przerywają sobie nawzajem. Dłuższe nagranie spisuje się dłużej, a postęp widzisz na karcie
 pracy.
+
+## Przykład: notatka z krótkiej rozmowy
+
+Tak wygląda notatka DOCX, jaką Nexus oddaje z kilkuminutowej rozmowy o planie tygodnia:
+streszczenie, ustalenia i tabela zadań. To materiał poglądowy zespołu Danaco; oto tabela:
+
+| Zadanie | Odpowiada | Termin |
+|---|---|---|
+| Zamknąć faktury z września | Osoba od finansów | środa |
+| Odpowiedzieć na zaległe zapytania | Osoba od obsługi klienta | dziś |
+| Przygotować ofertę jesienną | Prowadząca | piątek |
+
+Pod tabelą notatka zawiera fragment zapisu ze znacznikami czasu, na przykład „[00:00:19]
+Prowadząca: To zamknijmy je do środy, żeby zestawienie poszło do księgowej w czwartek”.
+
+[Pobierz notatkę z przykładu (DOCX)](/przyklady/notatka-ze-spotkania.docx). Rozmowa i osoby są
+fikcyjne, a notatkę przygotował zespół Danaco.
 
 ## Dla kogo
 

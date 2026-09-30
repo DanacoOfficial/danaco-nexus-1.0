@@ -101,13 +101,13 @@ function opoznienieKroku(kroki: number): string {
   return `calc(var(--krok-wejscia, var(--stagger-step)) * ${kroki})`;
 }
 
-/** Nagłówek wchodzący słowo po słowie — kaskada co jeden krok (LANDING_PAGE_SPEC, rozdz. 7.2). */
+/** Nagłówek wchodzący słowo po słowie – kaskada co jeden krok (LANDING_PAGE_SPEC, rozdz. 7.2). */
 function Kaskada({ tekst, krok, className = "" }: { tekst: string; krok: number; className?: string }) {
   const slowa = tekst.split(" ");
   return (
     <>
       {slowa.map((slowo, indeks) => (
-        // Odstęp stoi poza maską — `overflow: hidden` zjadłby spację na końcu słowa.
+        // Odstęp stoi poza maską – `overflow: hidden` zjadłby spację na końcu słowa.
         <Fragment key={`${slowo}-${indeks}`}>
           <span className="maska-slowa">
             <span
@@ -134,7 +134,7 @@ function LukHero() {
     <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto w-full max-w-5xl">
       {/* Cel przelotu ekranu ładowania: łuk znaku dolatuje dokładnie w ten łuk i przestaje
         być znakiem, a staje się łukiem nagłówka. Znacznik jest osobnym, pustym prostokątem,
-        bo skrypt planszy mierzy sam prostokąt — a prostokąt samego <svg> jest szerszy niż
+        bo skrypt planszy mierzy prostokąt znacznika, a prostokąt <svg> jest szerszy niż
         łuk w środku (łuk zajmuje 40…360 z 400 jednostek kadru) i przelot kończyłby się
         łukiem o kilkanaście procent za szerokim. Skrypt planszy rysuje łuk kołowy, więc
         prostokąt opisuje koło tego łuku w kadrze 400 × 260: środek 200, promień 160
@@ -178,9 +178,9 @@ function LukHero() {
   );
 }
 
-/** Dane strukturalne pytań i odpowiedzi (schema.org FAQPage) — LANDING_PAGE_SPEC, rozdz. 13. */
+/** Dane strukturalne pytań i odpowiedzi (schema.org FAQPage) – LANDING_PAGE_SPEC, rozdz. 13. */
 export function DanePytan() {
-  // Odpowiedź o cenie z kwotami z cennika serwera (`landing/ceny.ts`) — te dane czytają
+  // Odpowiedź o cenie z kwotami z cennika serwera (`landing/ceny.ts`) – te dane czytają
   // wyszukiwarki i asystenci AI, więc nie mogą mówić o cenach inaczej niż kasa.
   const pytania = pytaniaZCenami(useCennikPubliczny());
   const dane = {
@@ -295,7 +295,7 @@ function Nawigacja() {
       }`}
     >
       <div className={`${PASMO} flex h-16 items-center gap-4 xl:gap-6`}>
-        <a href="#top" className="flex items-center" aria-label="Danaco Nexus — początek strony">
+        <a href="#top" className="flex items-center" aria-label="Danaco Nexus – początek strony">
           <LogotypStrony height={24} />
         </a>
         <nav className="hidden items-center gap-4 text-sm text-muted lg:flex xl:gap-6" aria-label="Sekcje strony">
@@ -349,7 +349,7 @@ function Hero() {
       className="landing-tlo hero-tlo hero-wejscie relative pt-36 pb-16 md:pt-52 md:pb-20"
     >
       {/* Zorza gra pełnym światłem; kontrast tekstu trzyma własna poświata kolumny treści
-          (`.hero-tresc`), a nie przygaszanie całego tła — ściemniony ekran psułby pierwsze wrażenie. */}
+          (`.hero-tresc`), a nie przygaszanie całego tła – ściemniony ekran psułby pierwsze wrażenie. */}
       <TloNaZywo nazwa="aurora" hero opcje={{ maska: "obie", intensywnosc: 0.9, wstega: 0.75 }} />
       <LukHero />
       <div className={`${PASMO} hero-tresc text-center`}>
@@ -421,7 +421,7 @@ function Hero() {
   );
 }
 
-/** Wyciszenie animacji całej strony — widoczne i dostępne bez konta i bez zmiany ustawień systemu.
+/** Wyciszenie animacji całej strony – widoczne i dostępne bez konta i bez zmiany ustawień systemu.
  Gdy system prosi o ograniczony ruch, przycisk tylko to mówi: ustawienia systemu nie łamiemy. */
 function PrzelacznikRuchu() {
   // Napis zależy od ustawień przeglądarki, więc pierwszy render hydratacji pokazuje stan domyślny
@@ -449,7 +449,7 @@ export function Stopka() {
         <div className="col-span-2 md:col-span-4 lg:col-span-1">
           <LogotypStrony height={26} />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
-            Danaco Nexus to osobisty asystent AI w chmurze — do pism, skanów, zdjęć, nagrań i poczty.
+            Danaco Nexus to osobisty asystent AI w chmurze – do pism, skanów, zdjęć, nagrań i poczty.
             Mówisz, co ma powstać, a odbierasz gotowy plik. Rozmowy i pliki zostają w Twojej przestrzeni.
           </p>
           <a
@@ -463,7 +463,7 @@ export function Stopka() {
         {STOPKA.map(({ tytul, pozycje }) => (
           <nav key={tytul} aria-label={tytul}>
             {/* Nagłówek kolumny musi odróżniać się od odsyłaczy pod nim: wersaliki, akcent
-              i kreska — sama grubość tego samego szarego tekstu nie wystarcza. */}
+              i kreska – zmiana grubości tego szarego tekstu nie wystarcza. */}
             <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-fg uppercase">
               <span aria-hidden="true" className="h-3.5 w-1 rounded-full bg-accent" />
               {tytul}
@@ -481,8 +481,8 @@ export function Stopka() {
         ))}
       </div>
       {/* Kreska idzie po krawędzi treści, nie po krawędzi pasma.
-        `PASMO` ma własne odstępy boczne, więc obramowanie postawione na nim samym
-        wychodziło o te odstępy poza tekst z obu stron — linia była szersza niż to,
+        `PASMO` ma własne odstępy boczne, więc obramowanie postawione bezpośrednio na nim
+        wychodziło o te odstępy poza tekst z obu stron – linia była szersza niż to,
         co rozdziela, i nie trzymała się kolumn wyżej. */}
       <div className={PASMO}>
         <div className="mt-14 flex flex-col items-center gap-3 border-t border-line pt-6 text-sm text-subtle sm:flex-row">
@@ -510,7 +510,7 @@ export function Stopka() {
 
 export function Landing() {
   // Wejście strony czeka na planszę otwarcia (ekran ładowania marki). Stan ustalamy przy
-  // pierwszym rysowaniu, bo później byłoby za późno — kaskada nagłówka ruszyłaby pod zasłoną.
+  // pierwszym rysowaniu, bo później byłoby za późno – kaskada nagłówka ruszyłaby pod zasłoną.
   const otwarcieTrwa = useOtwarcie();
   const ograniczony = useReducedMotion();
   useSamaAktualizacja();
@@ -542,7 +542,7 @@ export function Landing() {
         <SekcjaRoznice />
         <SekcjaRuch />
         <SekcjaFilmy />
-        {/* Świt prowadzi z dnia w noc prywatności — kolory obu sekcji, wschód sprzężony z przewijaniem. */}
+        {/* Świt prowadzi z dnia w noc prywatności – kolory obu sekcji, wschód sprzężony z przewijaniem. */}
         <PasSwitu barwa="chlodny" od="var(--app)" do="var(--app)" />
         <SekcjaPrywatnosc />
         <InstallSection />

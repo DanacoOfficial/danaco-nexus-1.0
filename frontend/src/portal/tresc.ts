@@ -24,7 +24,7 @@ export interface Funkcjonalnosc {
 export const OFERTA: PozycjaOferty[] = [
   {
     nazwa: "Koniec z przekładaniem",
-    opis: "Przestajesz być przenośnikiem między sześcioma programami. Plik, o którym mówisz, jest tym samym plikiem, który Nexus otwiera, poprawia i odsyła pocztą — bez pobierania, wgrywania i szukania go potem w folderze Pobrane.",
+    opis: "Przestajesz być przenośnikiem między sześcioma programami. Plik, o którym mówisz, jest tym samym plikiem, który Nexus otwiera, poprawia i odsyła pocztą – bez pobierania, wgrywania i szukania go potem w folderze Pobrane.",
     dla: "Jedna osoba albo mały zespół",
     zakres: [
       "Rozmowy z historią i plikami",
@@ -35,7 +35,7 @@ export const OFERTA: PozycjaOferty[] = [
   },
   {
     nazwa: "Znak i materiały",
-    opis: "Nie wybierasz już między szablonem, który nie pasuje, a fakturą ze studia. Opisujesz, czym firma się zajmuje, i dostajesz znak w trzech postaciach — w tym plik wektorowy, który grafik przejmie, gdy zechcesz go zatrudnić.",
+    opis: "Nie wybierasz już między szablonem, który nie pasuje, a fakturą ze studia. Opisujesz, czym firma się zajmuje, i dostajesz znak w trzech postaciach – w tym plik wektorowy, który grafik przejmie, gdy zechcesz go zatrudnić.",
     dla: "Jednoosobowa firma bez grafika",
     zakres: [
       "Logo, plakat, ulotka, ikona",
@@ -55,7 +55,7 @@ export const OFERTA: PozycjaOferty[] = [
   },
   {
     nazwa: "Spotkania i zdjęcia",
-    opis: "Spotkanie kończy się wtedy, kiedy się kończy — nie wtedy, gdy ktoś je spisze. Z nagrania wraca notatka i lista zadań z terminami, a ze zdjęcia materiał, który można pokazać klientowi.",
+    opis: "Spotkanie kończy się wtedy, kiedy się kończy – nie wtedy, gdy ktoś je spisze. Z nagrania wraca notatka i lista zadań z terminami, a ze zdjęcia materiał, który można pokazać klientowi.",
     dla: "Marketing i szkolenia",
     zakres: [
       "Korekta, powiększanie, usuwanie tła",
@@ -145,7 +145,7 @@ export const FUNKCJONALNOSCI: Funkcjonalnosc[] = [
   {
     grupa: "Dokumenty",
     nazwa: "Skład do druku",
-    opis: "Oferta, raport, CV i umowa złożone tak, jak składa je drukarnia — z krojem, światłem i numeracją stron.",
+    opis: "Oferta, raport, CV i umowa złożone tak, jak składa je drukarnia – z krojem, światłem i numeracją stron.",
   },
   {
     grupa: "Biuro",
@@ -205,7 +205,7 @@ export const FUNKCJONALNOSCI: Funkcjonalnosc[] = [
   {
     grupa: "Wiedza i badania",
     nazwa: "Praca w przeglądarce",
-    opis: "Nexus otwiera stronę, klika i wypełnia pola, gdy sam tekst nie wystarcza. Sięganie do cudzych stron włączasz osobno.",
+    opis: "Nexus otwiera stronę, klika i wypełnia pola, gdy zwykły odczyt strony nie wystarcza. Sięganie do cudzych stron włączasz osobno.",
   },
   {
     grupa: "Wytwarzanie",
@@ -241,7 +241,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Jak zacząć bez zakładania konta?",
     odpowiedz:
-      "Pod adresem /wyprobuj otwiera się pełna aplikacja na koncie próbnym — bez rejestracji, bez karty, bez instalacji. Pracujesz w niej tak jak klienci: opisujesz zadanie, dołączasz pliki, odbierasz wynik. Rozmowy i pliki znikają razem z kontem próbnym, więc to miejsce na sprawdzenie, a nie na pracę, której szkoda stracić.",
+      "Pod adresem /wyprobuj otwiera się pełna aplikacja na koncie próbnym – bez rejestracji, bez karty, bez instalacji. Pracujesz w niej tak jak klienci: opisujesz zadanie, dołączasz pliki, odbierasz wynik. Rozmowy i pliki znikają razem z kontem próbnym, więc to miejsce na sprawdzenie, a nie na pracę, której szkoda stracić.",
   },
   {
     pytanie: "Czy trzeba coś instalować?",
@@ -251,14 +251,14 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Jak wygląda uruchomienie konta?",
     odpowiedz:
-      "Zakładasz konto w portalu swoim adresem e-mail i tym samym adresem logujesz się do aplikacji — jedno konto prowadzi subskrypcję i wpuszcza do Nexusa. Na serwerze niczego nie instalujesz. Dostęp do poczty, kalendarza i chmury ustawiasz raz, przy pierwszym uruchomieniu.",
+      "Zakładasz konto w portalu swoim adresem e-mail i tym samym adresem logujesz się do aplikacji – jedno konto prowadzi subskrypcję i wpuszcza do Nexusa. Na serwerze niczego nie instalujesz. Dostęp do poczty, kalendarza i chmury ustawiasz raz, przy pierwszym uruchomieniu.",
   },
   {
     pytanie: PYTANIE_O_CENE_PORTALU,
     // Kwoty dopisuje strona cennika z `GET /api/platnosci/cennik` (ta sama funkcja co na stronie
     // produktu, `landing/ceny.ts`) — tu zdanie, które jest prawdą także bez odpowiedzi serwera.
     odpowiedz:
-      "Plan Osobisty otwiera 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Obejmuje rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą. Plan Pro dokłada wersje plików, synchronizację i osiem zadań naraz, a plan Grupa — osobne konta dla całego zespołu. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
+      "Plan Osobisty otwiera 7 dni próbnych: kartę podajesz od razu, a po tym czasie subskrypcja przechodzi w płatną. Obejmuje rozmowę, pracę na plikach, rozpoznawanie tekstu ze skanów, wyszukiwanie i chmurę osobistą. Plan Pro dokłada wersje plików, synchronizację i osiem zadań naraz, a plan Grupa – osobne konta dla całego zespołu. Aktualne ceny wszystkich planów są w cenniku na tej stronie.",
   },
   {
     pytanie: "Co się dzieje po siedmiu dniach próbnych?",
@@ -268,12 +268,12 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Czy mogę zrezygnować?",
     odpowiedz:
-      "Tak, w każdej chwili — w aplikacji, w module „Twój plan”. Rezygnację potwierdzasz w rozliczeniach, plan działa do końca opłaconego okresu, a dane zostają na koncie.",
+      "Tak, w każdej chwili – w aplikacji, w module „Twój plan”. Rezygnację potwierdzasz w rozliczeniach, plan działa do końca opłaconego okresu, a dane zostają na koncie.",
   },
   {
     pytanie: "Gdzie leżą moje dane?",
     odpowiedz:
-      "Na serwerze w Unii Europejskiej, w przestrzeni Twojego konta. Plan Osobisty daje 1 GB, Pro 2 GB, Grupa 2 GB na każdą osobę, a pierwsze 7 dni 100 MB. Na Twoim urządzeniu zostaje sam interfejs.",
+      "Na serwerze w Unii Europejskiej, w przestrzeni Twojego konta. Plan Osobisty daje 1 GB, Pro 2 GB, Grupa 2 GB na każdą osobę, a pierwsze 7 dni 100 MB. Na Twoim urządzeniu zostaje tylko interfejs.",
   },
   {
     pytanie: "Kto widzi moje pliki?",
@@ -286,9 +286,9 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
       "Konto usuwasz samodzielnie w panelu klienta. Operacja wymaga hasła i słowa potwierdzenia, kasuje konto razem z rozmowami, plikami, bazą wiedzy, stronami, projektami i chmurą, i nie da się jej cofnąć. Zanim ją potwierdzisz, pobierz to, co chcesz zachować. Zostają wyłącznie dokumenty rozliczeniowe, które przechowujemy z mocy prawa.",
   },
   {
-    pytanie: "Co z pocztą — czy dostaję własny adres?",
+    pytanie: "Co z pocztą – czy dostaję własny adres?",
     odpowiedz:
-      "Dziś podłączasz własne konta IMAP i SMTP — także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl (jeden w planie Osobistym, do dziesięciu w Pro i Grupie), są w przygotowaniu — ruszą przy aktywnej subskrypcji, poza okresem próbnym, a skrzynka zajmie miejsce we wspólnej przestrzeni konta. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl — domena nexus.pl należy do kogoś innego.",
+      "Dziś podłączasz własne konta IMAP i SMTP – także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl (jeden w planie Osobistym, do dziesięciu w Pro i Grupie), są w przygotowaniu – ruszą przy aktywnej subskrypcji, poza okresem próbnym, a skrzynka zajmie miejsce we wspólnej przestrzeni konta. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.",
   },
   {
     pytanie: "Pod jakim adresem staje opublikowana strona?",
@@ -296,9 +296,9 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
       "Pod adresem Nexusa, w postaci /s/nazwa-strony/. Publikację zatwierdzasz samodzielnie, agent może o nią tylko poprosić. Własnej domeny Nexus na razie nie podpina.",
   },
   {
-    pytanie: "Co Nexus robi sam, a co dopiero po zatwierdzeniu?",
+    pytanie: "Co Nexus robi bez pytania, a co dopiero po zatwierdzeniu?",
     odpowiedz:
-      "Sam czyta, szuka, przelicza i przygotowuje pliki. Na Twój przycisk czeka to, co wychodzi poza Nexusa i widzi to ktoś jeszcze. Tak działa wysyłka wiadomości, usunięcie wydarzenia z kalendarza, publikacja strony i polecenie na Twoim komputerze.",
+      "Czyta, szuka, przelicza i przygotowuje pliki bez pytania. Na Twój przycisk czeka to, co wychodzi poza Nexusa i widzi to ktoś jeszcze. Tak działa wysyłka wiadomości, usunięcie wydarzenia z kalendarza, publikacja strony i polecenie na Twoim komputerze.",
   },
   {
     pytanie: "Czy pracę widać na telefonie?",
@@ -309,5 +309,5 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
 
 export const KONTAKT = {
   adresPoczty: "support@danaco-nexus.pl",
-  opis: "Odpowiadamy w dni robocze na podany adres. Napisz, co masz do zrobienia i na jakich plikach pracujesz — wskażemy plan i pierwsze zadanie.",
+  opis: "Odpowiadamy w dni robocze na podany adres. Napisz, co masz do zrobienia i na jakich plikach pracujesz – wskażemy plan i pierwsze zadanie.",
 };

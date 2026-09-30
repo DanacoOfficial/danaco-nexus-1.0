@@ -16,9 +16,9 @@ const ADRES_POCZTY = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/;
 
 /** Pierwszy brak w formularzu albo pusty napis, gdy komplet. Komunikat wskazuje jedno pole. */
 export function sprawdzPola(imie: string, adres: string, wiadomosc: string): string {
-  if (imie.trim().length < 2) return "Wpisz imię i nazwisko — co najmniej dwa znaki. Tak wiemy, do kogo piszemy.";
-  if (!ADRES_POCZTY.test(adres.trim())) return "Popraw adres e-mail — potrzebujemy postaci nazwa@domena.pl, bo na ten adres idzie odpowiedź.";
-  if (wiadomosc.trim().length < 10) return "Opisz sprawę w co najmniej 10 znakach — napisz, co masz do zrobienia i w jakich plikach.";
+  if (imie.trim().length < 2) return "Wpisz imię i nazwisko – co najmniej dwa znaki. Tak wiemy, do kogo piszemy.";
+  if (!ADRES_POCZTY.test(adres.trim())) return "Popraw adres e-mail – potrzebujemy postaci nazwa@domena.pl, bo na ten adres idzie odpowiedź.";
+  if (wiadomosc.trim().length < 10) return "Opisz sprawę w co najmniej 10 znakach – napisz, co masz do zrobienia i w jakich plikach.";
   return "";
 }
 
@@ -128,7 +128,7 @@ export function Kontakt() {
           {blad && <Komunikat tekst={blad} rodzaj="blad" />}
           {wyslano && (
             <Komunikat
-              tekst="Wiadomość przyjęta. Odpowiedź pójdzie na podany adres w dni robocze. Zanim odpiszemy, zrób własne zadanie na /wyprobuj — bez rejestracji."
+              tekst="Wiadomość przyjęta. Odpowiedź pójdzie na podany adres w dni robocze. Zanim odpiszemy, zrób własne zadanie na /wyprobuj – bez rejestracji."
               rodzaj="sukces"
             />
           )}

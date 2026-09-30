@@ -1,43 +1,43 @@
 ---
-seo_tytul: Jak zlecać zadania w oknie czatu Nexusa — Danaco Nexus
-seo_opis: Gdzie wpisać zlecenie, jak dołączyć pliki, co Nexus robi sam, jak przerwać pracę, dyktować i korzystać z palety poleceń. Opis okna czatu.
-zajawka: Pole wiadomości, dołączanie plików, zadania równoległe, przerwanie pracy, dyktowanie i paleta poleceń — opis okna, w którym zlecasz pracę.
+seo_tytul: Jak zlecać zadania w oknie czatu Nexusa – Danaco Nexus
+seo_opis: Gdzie wpisać zlecenie, jak dołączyć pliki, co Nexus robi bez pytania, jak przerwać pracę, dyktować i korzystać z palety poleceń. Opis okna czatu.
+zajawka: Pole wiadomości, dołączanie plików, zadania równoległe, przerwanie pracy, dyktowanie i paleta poleceń – opis okna, w którym zlecasz pracę.
 znaczniki: czat, zadania, polecenia
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-28
+zmieniono: 2026-09-30
 ---
 # Jak zlecać zadania
 
-Ta strona opisuje okno czatu. Jak ująć samo polecenie, żeby wynik był od razu dobry, podpowiada poradnik [jak formułować polecenia](/portal/wiedza/jak-formulowac-polecenia).
+Ta strona opisuje okno czatu. Jak ująć polecenie, żeby wynik był od razu dobry, podpowiada poradnik [„Jak formułować polecenia”](/portal/wiedza/jak-formulowac-polecenia).
 
 Zlecenie to zdanie w polu wiadomości. Im dokładniej powiesz, co ma powstać, tym mniej poprawek na końcu.
 
 ## Powiedz, co ma powstać
 
-Zamiast „popraw to zdjęcie” napisz, czego oczekujesz na wyjściu: „odnów to zdjęcie babci — zeskanowane, wyblakłe, zagięty róg; oddaj plik do druku 20×30”. Nexus dobiera narzędzia, wykonuje pracę i oddaje plik.
+Zamiast „popraw to zdjęcie” napisz, czego oczekujesz na wyjściu: „odnów to zdjęcie babci – zeskanowane, wyblakłe, zagięty róg; oddaj plik do druku 20×30”. Nexus dobiera narzędzia, wykonuje pracę i oddaje plik.
 
 Trzy rzeczy zwykle przesądzają o wyniku:
 
-- **Format pliku** — PDF, DOCX, PNG z przezroczystością, arkusz.
-- **Adresat** — „do urzędu”, „dla klienta”, „na stronę”. Ton i układ idą za tym.
-- **Czego nie ruszać** — „zostaw kadr”, „nie zmieniaj kolorów firmowych”.
+- **Format pliku** – PDF, DOCX, PNG z przezroczystością, arkusz.
+- **Adresat** – „do urzędu”, „dla klienta”, „na stronę”. Ton i układ idą za tym.
+- **Czego nie ruszać** – „zostaw kadr”, „nie zmieniaj kolorów firmowych”.
 
 ## Dołącz pliki
 
-Dokumenty, zdjęcia, nagrania i archiwa dołączasz przyciskiem **Dodaj pliki** przy polu wiadomości. Możesz je też przeciągnąć na okno. Jeden plik może mieć do 2 GB, niezależnie od planu — pozostałe granice zbiera poradnik [obsługiwane formaty i limity](/portal/wiedza/formaty-i-limity).
+Dokumenty, zdjęcia, nagrania i archiwa dołączasz przyciskiem **Dodaj pliki** przy polu wiadomości. Możesz je też przeciągnąć na okno. Jeden plik może mieć do 2 GB, niezależnie od planu – pozostałe granice zbiera poradnik [„Obsługiwane formaty i limity”](/portal/wiedza/formaty-i-limity).
 
 Pliki zostają w przestrzeni Twojego konta. Wynik pracy znajdziesz później w module **Pliki**, a nie tylko w rozmowie.
 
-## Co Nexus robi sam, a co czeka na Twój przycisk
+## Co Nexus robi bez pytania, a co czeka na Twój przycisk
 
-Sam czyta, szuka, przelicza, przygotowuje pliki i obsługuje przeglądarkę, a w niej także wypełnia formularze na stronach. Twojego zatwierdzenia wymagają cztery czynności: wysłanie wiadomości e-mail, usunięcie wydarzenia z kalendarza, publikacja strony i polecenie zmieniające Twój komputer.
+Nexus czyta, szuka, przelicza, przygotowuje pliki i obsługuje przeglądarkę, a w niej także wypełnia formularze na stronach. Twojego zatwierdzenia wymagają cztery czynności: wysłanie wiadomości e-mail, usunięcie wydarzenia z kalendarza, publikacja strony i polecenie zmieniające Twój komputer.
 
 ## Kilka zadań naraz
 
 Każda rozmowa pracuje osobno. Możesz zlecić coś dłuższego, wrócić do listy rozmów i zacząć następne. Przycisk **Zadania** na dole paska po lewej (na telefonie: ikona w górnym pasku) otwiera panel **Zadania w toku**. Panel pokazuje wszystko, co teraz liczy, wraz z rozmową, z której pochodzi. Ile zadań chodzi jednocześnie, rozstrzyga plan.
 
-Gdy zadanie się skończy albo nie powiedzie, Nexus daje znać powiadomieniem — o ile włączysz je w module **Ustawienia**. Powiadomienie nie pojawia się, gdy ta rozmowa jest otwarta w aktywnym oknie.
+Gdy zadanie się skończy albo nie powiedzie, Nexus daje znać powiadomieniem – o ile włączysz je w module **Ustawienia**. Powiadomienie nie pojawia się, gdy ta rozmowa jest otwarta w aktywnym oknie.
 
 ## Przerwanie pracy
 

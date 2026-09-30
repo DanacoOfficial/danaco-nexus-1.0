@@ -1,15 +1,19 @@
 // Prerender stron witryny i portalu (karta 5.1 planu naprawy).
 //
-//   npm run prerender -- --dist dist [--baza http://127.0.0.1:8930] [--sciezka /portal/blog/x]
+//   npm run prerender -- --dist dist [--baza http://127.0.0.1:8930] [--sciezka /portal/blog/x ...]
+//                        [--wyjscie katalog]
 //
 // Wymaga zbudowanych: `dist/` (vite build) i `dist-ssr/` (vite build --ssr src/entry-server.tsx
 // --outDir dist-ssr). Dla każdego adresu z mapy witryny (14 stron stałych + pozycje treści)
 // zapisuje `dist/prerender/<ścieżka>/index.html` – pełny `dist/index.html` z wypełnionym `#root`,
 // znacznikami nagłówka strony i danymi początkowymi w `<script type="application/json"
 // id="dane-poczatkowe">`. Serwer podaje ten plik zamiast pustej powłoki.
+// `--sciezka` można powtarzać; `--wyjscie` (domyślnie `<dist>/prerender`) wskazuje katalog wyniku,
+// gdy `dist` jest tylko do odczytu (wydanie na serwerze zapisuje pliki do katalogu danych).
+// Każdy plik powstaje przez zapis do pliku tymczasowego i zmianę nazwy: serwer nie odczyta połowy pliku.
 // Kod wyjścia: 0 – wszystkie adresy zapisane; 1 – którykolwiek zawiódł.
 
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { arkuszeKawalka, dolaczArkusze, sciezkaPliku, sciezkiZMapy, zlozDokument, type WpisWykazu } from "./prerender-lib.ts";
@@ -24,7 +28,10 @@ function argument(nazwa: string, domyslna?: string): string | undefined {
 const dist = resolve(argument("dist", "dist") as string);
 const ssr = resolve(argument("ssr", "dist-ssr") as string);
 const baza = (argument("baza", process.env.PRERENDER_BAZA ?? "http://127.0.0.1:8930") as string).replace(/\/+$/, "");
-const jedna = argument("sciezka");
+const wyjscie = resolve(argument("wyjscie", join(dist, "prerender")) as string);
+const wskazane = process.argv.flatMap((wartosc, indeks, wszystkie) =>
+  wartosc === "--sciezka" && wszystkie[indeks + 1] ? [wszystkie[indeks + 1]] : [],
+);
 
 // Komponenty pobierają dane względnymi adresami (`/api/…`); serwer nie ma „strony”, więc
 // względne adresy kierujemy na instancję z `--baza`.
@@ -59,7 +66,7 @@ async function wczytajPakiet(): Promise<{
 }
 
 async function adresy(): Promise<string[]> {
-  if (jedna) return [jedna];
+  if (wskazane.length) return wskazane;
   const odpowiedz = await fetch("/sitemap.xml");
   if (!odpowiedz.ok) throw new Error(`Mapa witryny niedostępna: HTTP ${odpowiedz.status}`);
   return sciezkiZMapy(await odpowiedz.text());
@@ -80,11 +87,13 @@ for (const sciezka of lista) {
       zlozDokument(powloka, { html: wynik.html, glowa: wynik.glowa, daneStart: wynik.daneStart }),
       arkuszeKawalka(wykaz, zrodlo, zrodlo === "src/portal/Portal.tsx"),
     );
-    const plik = join(dist, "prerender", sciezkaPliku(sciezka));
+    const plik = join(wyjscie, sciezkaPliku(sciezka));
     await mkdir(dirname(plik), { recursive: true });
-    await writeFile(plik, dokument, "utf-8");
+    const tymczasowy = `${plik}.${process.pid}.tmp`;
+    await writeFile(tymczasowy, dokument, "utf-8");
+    await rename(tymczasowy, plik);
     zapisane += 1;
-    console.log(`prerender: ${sciezka} -> ${plik.slice(dist.length + 1)} (${dokument.length} B)`);
+    console.log(`prerender: ${sciezka} -> ${plik.slice(wyjscie.length + 1)} (${dokument.length} B)`);
   } catch (blad) {
     bledy += 1;
     console.error(`prerender: BŁĄD ${sciezka}: ${blad instanceof Error ? blad.message : String(blad)}`);

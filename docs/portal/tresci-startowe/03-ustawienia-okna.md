@@ -1,11 +1,11 @@
 ---
 seo_tytul: Ustawienia: wygląd, powiadomienia i głos – Danaco Nexus
-seo_opis: Motyw jasny i ciemny, ograniczony ruch, wysyłanie Enterem, moduł na start, głos, powiadomienia i dane konta — co ustawisz w module Ustawienia.
+seo_opis: Motyw jasny i ciemny, ograniczony ruch, wysyłanie Enterem, moduł na start, głos, powiadomienia i dane konta – co ustawisz w module Ustawienia.
 zajawka: Motyw, ograniczony ruch, wysyłanie wiadomości, moduł na start, głos, powiadomienia i dane konta w module Ustawienia.
 znaczniki: ustawienia, wygląd
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Ustawienia okna
 
@@ -41,10 +41,10 @@ Sekcja **Konto** trzyma nazwę, firmę i adres e-mail. W tej sekcji zmieniasz 
 
 ## Co jeszcze stoi w ustawieniach
 
-- **Skrzynki pocztowe** — podłączenie własnej poczty, podpis i konto do wysyłki ([jak podłączyć pocztę](/portal/wiedza/poczta-i-kalendarz)).
-- **Urządzenia** — klucze dla telefonu, Nexus Desktop i rozszerzenia przeglądarki.
-- **Plan i dostęp** — wykorzystanie, przedłużenie dostępu, faktury.
-- **Chmura osobista** — pliki; wersje plików oraz synchronizacja z komputerem i telefonem w planach Pro i Grupa.
+- **Skrzynki pocztowe** – podłączenie własnej poczty, podpis i konto do wysyłki ([jak podłączyć pocztę](/portal/wiedza/poczta-i-kalendarz)).
+- **Urządzenia** – klucze dla telefonu, Nexus Desktop i rozszerzenia przeglądarki.
+- **Plan i dostęp** – wykorzystanie, przedłużenie dostępu, faktury.
+- **Chmura osobista** – pliki; wersje plików oraz synchronizacja z komputerem i telefonem w planach Pro i Grupa.
 
 ## Co nowego
 

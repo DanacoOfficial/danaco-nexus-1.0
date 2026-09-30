@@ -207,6 +207,24 @@ def sciezka_tresci(sciezka: str) -> tuple[str, str] | None:
     return rodzaj, czesci[2]
 
 
+#: Parametry adresu, przy których robot i gość dostają powłokę aplikacji zamiast prerenderu:
+#: widok wskazany w adresie, udostępnienie, tekst z udostępnienia i adres powrotu.
+PARAMETRY_POWLOKI = frozenset({"widok", "source", "share", "tekst", "next"})
+
+
+def sciezka_prerenderu(katalog: Path, sciezka: str) -> Path | None:
+    """Plik prerenderu adresu w ``katalog`` (``/`` → ``index.html``, ``/a/b`` → ``a/b/index.html``).
+
+    Ta sama reguła co ``sciezkaPliku`` w ``frontend/scripts/prerender-lib.ts``. Zwraca ``None``,
+    gdy pliku nie ma albo ścieżka wychodziłaby poza ``katalog`` (człony ``..``, dowiązania).
+    """
+    czlony = _czlony(sciezka)
+    plik = (katalog.joinpath(*czlony) / "index.html").resolve()
+    if not plik.is_relative_to(katalog.resolve()) or not plik.is_file():
+        return None
+    return plik
+
+
 MARKA = "Danaco Nexus"
 
 
@@ -218,13 +236,13 @@ def z_marka(tytul: str) -> str:
     """Tytuł strony z marką po półpauzie — chyba że redakcja wpisała ją już w tytule SEO.
 
     Ta sama reguła działa w przeglądarce (``frontend/src/portal/seo.ts``), więc robot bez
-    skryptów i przeglądarka widzą ten sam tytuł, bez podwójnego „— Danaco Nexus”.
+    skryptów i przeglądarka widzą ten sam tytuł, bez podwójnego „– Danaco Nexus”.
     """
     tytul = tytul.strip()
     # Długi tytuł z nazwą produktu już ją niesie; dopisek przekroczyłby 60 znaków.
     if MARKA in tytul or ("Nexus" in tytul and len(tytul) > PROG_TYTULU_Z_NEXUS):
         return tytul
-    return f"{tytul} — {MARKA}"
+    return f"{tytul} – {MARKA}"
 
 
 def skroc_opis(tekst: str, limit: int = 300) -> str:
@@ -261,7 +279,11 @@ def bez_indeksu(dokument: str) -> str:
 
 
 def zastosuj(dokument: str, znaczniki: Znaczniki, adres_bazowy: str) -> str:
-    """Zwraca ``index.html`` z podmienionymi znacznikami strony.
+    """Zwraca ``index.html`` albo plik prerenderu z podmienionymi znacznikami strony.
+
+    Znaczniki zastępują istniejące (tytuł, opis, kanoniczny, Open Graph): dokument po
+    prerenderze ma już własne, więc po podmianie zostaje po jednym z każdego, a ponowne
+    zastosowanie daje ten sam wynik.
 
     Strona wyłączona z indeksu (``indeksuj=False``) nie dostaje adresu kanonicznego —
     ``noindex`` razem z ``canonical`` to sprzeczne sygnały, a ten z ``index.html`` zostałby
@@ -302,7 +324,9 @@ __all__ = [
     "Znaczniki",
     "adres_znany",
     "bez_indeksu",
+    "PARAMETRY_POWLOKI",
     "indeksowalna_trasa",
+    "sciezka_prerenderu",
     "sciezka_tresci",
     "skroc_opis",
     "strona_portalu",

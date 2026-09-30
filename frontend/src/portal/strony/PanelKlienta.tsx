@@ -77,7 +77,7 @@ function PanelZalogowanego({ konto, odswiez }: { konto: ProfilKlienta; odswiez: 
           <h2 className="font-heading text-lg font-semibold text-fg">Subskrypcja</h2>
           <p className="mt-3 text-sm text-muted">
             Plan <span className="text-fg">{plan?.nazwa ?? konto.plan}</span>
-            {plan?.opis ? ` — ${plan.opis}` : ""}
+            {plan?.opis ? ` – ${plan.opis}` : ""}
           </p>
           {plan ? (
             <ul className="mt-4 flex flex-col gap-1.5 text-sm text-muted">
@@ -92,7 +92,7 @@ function PanelZalogowanego({ konto, odswiez }: { konto: ProfilKlienta; odswiez: 
             </ul>
           ) : (
             <p className="mt-4 text-sm text-muted">
-              Zakres planu jest na stronie cennika — tam stoi zawsze aktualny.
+              Zakres planu jest na stronie cennika – tam stoi zawsze aktualny.
             </p>
           )}
           <div className="mt-5 flex flex-wrap gap-3">
@@ -109,11 +109,11 @@ function PanelZalogowanego({ konto, odswiez }: { konto: ProfilKlienta; odswiez: 
           <dl className="mt-3 flex flex-col gap-2 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-subtle">Nazwa</dt>
-              <dd className="text-fg">{konto.name || "—"}</dd>
+              <dd className="text-fg">{konto.name || "–"}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-subtle">Firma</dt>
-              <dd className="text-fg">{konto.company || "—"}</dd>
+              <dd className="text-fg">{konto.company || "–"}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-subtle">Konto założone</dt>
@@ -121,7 +121,7 @@ function PanelZalogowanego({ konto, odswiez }: { konto: ProfilKlienta; odswiez: 
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-subtle">Ostatnie logowanie</dt>
-              <dd className="text-fg">{dataPolska(konto.last_login_at) || "—"}</dd>
+              <dd className="text-fg">{dataPolska(konto.last_login_at) || "–"}</dd>
             </div>
           </dl>
           <div className="mt-5 flex flex-wrap gap-3">

@@ -1,15 +1,15 @@
 ---
 seo_tytul: Pierwsze uruchomienie: konto i instalacja – Danaco Nexus
-seo_opis: Jak zacząć pracę z Danaco Nexus: konto próbne bez rejestracji, zakładanie konta, pierwsze zadanie i instalacja w osobnym oknie na komputerze i telefonie.
+seo_opis: Jak zacząć pracę z Nexusem: konto próbne bez rejestracji, zakładanie konta, pierwsze zadanie i instalacja w osobnym oknie na komputerze i telefonie.
 zajawka: Od konta próbnego do pierwszego zadania: logowanie, pierwsze polecenie, instalacja w osobnym oknie i siedem dni próbnych planu Osobistego.
 znaczniki: start, konto, instalacja
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Pierwsze uruchomienie
 
-Nexus działa w przeglądarce. Do pierwszego zadania nic nie instalujesz — instalacja przydaje się później, gdy chcesz mieć Nexusa w osobnym oknie i na pasku zadań.
+Nexus działa w przeglądarce. Do pierwszego zadania nic nie instalujesz – instalacja przydaje się później, gdy chcesz mieć Nexusa w osobnym oknie i na pasku zadań.
 
 ## Wypróbuj bez zakładania konta
 
@@ -21,7 +21,7 @@ Moduł **Chmura** działa na koncie próbnym, ale bez synchronizacji z komputer
 
 ## Konto i logowanie
 
-Konto zakładasz w portalu swoim adresem e-mail. Tym samym adresem i hasłem logujesz się do aplikacji — jedno konto prowadzi subskrypcję i wpuszcza do Nexusa.
+Konto zakładasz w portalu swoim adresem e-mail. Tym samym adresem i hasłem logujesz się do aplikacji – jedno konto prowadzi subskrypcję i wpuszcza do Nexusa.
 
 Zainstalowane okno bez zalogowanej sesji otwiera się od razu na logowaniu, nie na stronie sprzedażowej.
 
@@ -29,7 +29,7 @@ Zainstalowane okno bez zalogowanej sesji otwiera się od razu na logowaniu, nie 
 
 Pusty ekran czatu pokazuje dwie karty z przykładami i rząd krótszych podpowiedzi. Kliknięcie wstawia gotowe polecenie do pola wiadomości, podpisanego **Napisz do Nexusa**. Treść możesz poprawić przed wysłaniem.
 
-Żeby zlecić swoje zadanie, opisz je zdaniem i dołącz pliki przyciskiem **Dodaj pliki**. Narzędzia dobiera Nexus. Opisujesz wynik, dostajesz plik. Jak napisać polecenie, żeby wynik był od razu dobry, podpowiada poradnik [jak formułować polecenia](/portal/wiedza/jak-formulowac-polecenia).
+Żeby zlecić swoje zadanie, opisz je zdaniem i dołącz pliki przyciskiem **Dodaj pliki**. Narzędzia dobiera Nexus. Opisujesz wynik, dostajesz plik. Jak napisać polecenie, żeby wynik był od razu dobry, podpowiada poradnik [„Jak formułować polecenia”](/portal/wiedza/jak-formulowac-polecenia).
 
 Na komputerze wiadomość wysyła Enter, a w module **Ustawienia** możesz to zmienić na Ctrl + Enter. Na telefonie Enter dodaje nową linię, a wiadomość wysyła przycisk.
 
@@ -37,7 +37,7 @@ Na komputerze wiadomość wysyła Enter, a w module **Ustawienia** możesz to 
 
 Na stronie produktu jest sekcja **Instalacja**. W przeglądarkach opartych na silniku Chromium instalacja pojawia się też jako ikona w pasku adresu. Po instalacji Nexus otwiera się w osobnym oknie, bez pasków przeglądarki, i ma własną ikonę.
 
-To samo robisz na telefonie. Oprócz tego są aplikacja na Androida, Nexus Desktop na Windows i dodatek do przeglądarki — opisuje je materiał [„Urządzenia i zgody”](/portal/dokumentacja/urzadzenia-i-zgody).
+To samo robisz na telefonie. Oprócz tego są aplikacja na Androida, Nexus Desktop na Windows i dodatek do przeglądarki – opisuje je materiał [„Urządzenia i zgody”](/portal/dokumentacja/urzadzenia-i-zgody).
 
 ## Siedem dni próbnych
 

@@ -1,18 +1,18 @@
 ---
-seo_tytul: Plany Osobisty, Pro i Grupa: czym się różnią — Danaco Nexus
-seo_opis: Zakres pracy, miejsce na pliki, zadania naraz, wersje i synchronizacja — sześć różnic między planami Danaco Nexus i to, jak liczy się rozliczenie.
+seo_tytul: Plany Osobisty, Pro i Grupa: czym się różnią – Danaco Nexus
+seo_opis: Zakres pracy, miejsce na pliki, zadania naraz, wersje i synchronizacja – sześć różnic między planami Danaco Nexus i to, jak liczy się rozliczenie.
 zajawka: Nexus ma trzy plany: Osobisty, Pro i Grupa. Czym się różnią, na czym opiera się rozliczenie i jak zmienić plan.
 znaczniki: plany, cennik
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Trzy plany Nexusa i co je różni
 
 Nexus ma trzy plany: Osobisty, Pro i Grupa (ceny podaje [cennik Danaco Nexus](/portal/cennik)). Różnią się zakresem pracy na okres
 rozliczeniowy, miejscem na dane i liczbą zadań liczonych równocześnie, a od planu Pro
 dochodzą wersje plików oraz synchronizacja chmury i kalendarza z Twoimi urządzeniami.
-Rodzaje pracy — rozmowa, pliki, odczyt dokumentów, obraz, dźwięk, tłumaczenia, strony —
+Rodzaje pracy – rozmowa, pliki, odczyt dokumentów, obraz, dźwięk, tłumaczenia, strony –
 są w każdym te same.
 
 ## Sześć różnic między planami
@@ -31,10 +31,10 @@ tekstowe.
 liczby. Adresy e-mail @nexus.mail.pl, na przykład `jan.nowak@nexus.mail.pl`, są
 w przygotowaniu: cennik zapowiada jeden w planie Osobistym i do dziesięciu w Pro
 i w Grupie. Ruszą przy aktywnej subskrypcji, poza okresem próbnym. Adres kończy się
-na @nexus.mail.pl, nie na @nexus.pl — domena nexus.pl należy do kogoś innego.
+na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.
 
 **Zadania naraz.** Cztery w planie Osobistym, osiem w Pro i w Grupie. Ma to znaczenie
-przy pracy, która idzie w tle — transkrypcji nagrań, odczycie dużych stosów, przeliczaniu
+przy pracy, która idzie w tle – transkrypcji nagrań, odczycie dużych stosów, przeliczaniu
 arkuszy.
 
 **Wersje i synchronizacja.** Od planu Pro chmura pamięta poprzednie postaci pliku
@@ -53,9 +53,9 @@ dobiega końca albo się wyczerpał, nad rozmową pojawia się pasek z przycisk
 **Zmień plan**. Po wyczerpaniu zakresu Nexus nie przyjmuje kolejnego zlecenia, dopóki nie
 przedłużysz dostępu albo nie odnowisz planu.
 
-Co agent robi sam, a co czeka na Twoje zatwierdzenie, opisuje poradnik
-[co Nexus robi sam, co po zatwierdzeniu, a co zostaje Tobie](/portal/wiedza/zakres-pracy).
-Zakres schodzi według rzeczywistej pracy: ile tekstu model przeczyta, także z wcześniejszej
+Podział na to, co agent robi bez pytania, i to, co czeka na Twoje zatwierdzenie, opisuje poradnik
+[„Co Nexus robi bez pytania, co po zatwierdzeniu, a co zostaje Tobie”](/portal/wiedza/zakres-pracy).
+Zakres schodzi według rzeczywistej pracy: ile tekstu silnik przeczyta, także z wcześniejszej
 rozmowy i dołączonych plików, i ile napisze. Cięższe narzędzia, takie jak odczyt skanów,
 transkrypcja czy powiększanie zdjęć, liczą się dodatkowo. Nie liczy się liczba wiadomości:
 przepisanie stosu skanów to jedno zdanie i wiele godzin pracy maszyny.

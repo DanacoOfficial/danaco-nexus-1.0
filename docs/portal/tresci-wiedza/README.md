@@ -7,11 +7,11 @@ deploy/nexus-cli.sh materialy-portalu --katalog docs/portal/tresci-wiedza --rodz
 ```
 
 Bez `--opublikuj` pozycje lądują jako szkice do przejrzenia na `/portal/admin`.
-Wczytanie jest powtarzalne — pozycja o tym samym adresie zostaje zaktualizowana.
+Wczytanie jest powtarzalne – pozycja o tym samym adresie zostaje zaktualizowana.
 Z `--synchronizuj` katalog jest jedynym źródłem prawdy dla swojego rodzaju: pozycje,
 których nie ma wśród plików, znikają z portalu.
 
-Spis centrum wiedzy idzie numerami z nazw plików, nie datą publikacji — numer ustala
+Spis centrum wiedzy idzie numerami z nazw plików, nie datą publikacji – numer ustala
 kolejność czytania: od podstaw do spraw szczegółowych. Adres pozycji bierze się z części
 nazwy po numerze, więc przenumerowanie pliku zmienia kolejność w spisie, a nie adres.
 Zmiana części po numerze to już nowy adres: stara pozycja zostaje w bazie, dopóki
@@ -29,6 +29,6 @@ Podział działów, żeby się nie dublowały:
 
 | Dział | Czym jest | Katalog |
 |---|---|---|
-| Dokumentacja | opis ekranów i modułów — „gdzie to jest i co robi” | `docs/portal/tresci-startowe` |
-| Centrum wiedzy | poradniki i odpowiedzi — „jak to zrobić dobrze” | `docs/portal/tresci-wiedza` |
-| Blog | praca z Nexusem i zmiany w produkcie — „co nowego i po co” | `docs/portal/tresci-blog` |
+| Dokumentacja | opis ekranów i modułów – „gdzie to jest i co robi” | `docs/portal/tresci-startowe` |
+| Centrum wiedzy | poradniki i odpowiedzi – „jak to zrobić dobrze” | `docs/portal/tresci-wiedza` |
+| Blog | praca z Nexusem i zmiany w produkcie – „co nowego i po co” | `docs/portal/tresci-blog` |

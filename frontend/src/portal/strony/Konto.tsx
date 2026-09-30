@@ -135,7 +135,7 @@ function FormularzGoscia({
         return;
       }
       if (zgodaWymagana && !akceptacja) {
-        setBladZgody("Zaznacz akceptację regulaminu — bez niej nie założymy konta.");
+        setBladZgody("Zaznacz akceptację regulaminu – bez niej nie założymy konta.");
         poleZgody.current?.focus();
         return;
       }
@@ -218,7 +218,7 @@ function FormularzGoscia({
         )}
         {widok === "rejestracja" && zrodlo === ZRODLO_KONTA_PROBNEGO && (
           <Komunikat
-            tekst="Nowe konto zaczyna od czystej przestrzeni — rozmów i plików z konta próbnego nie przenosimy. Pliki, które chcesz zachować, pobierz przed założeniem konta."
+            tekst="Nowe konto zaczyna od czystej przestrzeni – rozmów i plików z konta próbnego nie przenosimy. Pliki, które chcesz zachować, pobierz przed założeniem konta."
             rodzaj="info"
           />
         )}
@@ -301,7 +301,7 @@ function FormularzGoscia({
       {widok === "odzyskiwanie" && !pocztaDziala && (
         <p className="mt-4 rounded-xl border border-line px-3.5 py-2.5 text-sm text-muted">
           Wysyłka wiadomości nie jest jeszcze podłączona na tym serwerze. Odsyłacz do ustawienia
-          hasła nie dojdzie — napisz do nas ze strony Kontakt, ustawimy hasło ręcznie.
+          hasła nie dojdzie – napisz do nas ze strony Kontakt, ustawimy hasło ręcznie.
         </p>
       )}
     </Karta>
@@ -425,7 +425,7 @@ function PasekPotwierdzenia({ adres, pocztaDziala }: { adres: string; pocztaDzia
         pocztaDziala
           ? "Wysłaliśmy odsyłacz. Sprawdź skrzynkę, także folder ze spamem."
           : "Wysyłka wiadomości nie jest jeszcze podłączona na tym serwerze, więc odsyłacz nie dojdzie. " +
-              "Potwierdzenie adresu niczego nie blokuje — konto działa normalnie.",
+              "Potwierdzenie adresu niczego nie blokuje – konto działa normalnie.",
       );
     } catch (error) {
       setBlad(komunikat(error, "Nie udało się wysłać odsyłacza. Spróbuj ponownie za chwilę."));
@@ -599,7 +599,7 @@ function UsuniecieKonta({ poUsunieciu }: { poUsunieciu: () => void }) {
     <Karta>
       <h2 className="font-heading text-lg font-semibold text-fg">Usunięcie konta</h2>
       <p className="mt-2 text-sm text-muted">
-        Usunięcie kasuje konto razem z rozmowami, plikami, bazą wiedzy, stronami, projektami i chmurą. Operacji nie da się cofnąć — najpierw pobierz, co chcesz zachować. Opłacany plan trzeba wcześniej wyłączyć w module Twój plan.
+        Usunięcie kasuje konto razem z rozmowami, plikami, bazą wiedzy, stronami, projektami i chmurą. Operacji nie da się cofnąć – najpierw pobierz, co chcesz zachować. Opłacany plan trzeba wcześniej wyłączyć w module Twój plan.
       </p>
       {otwarte ? (
         <form

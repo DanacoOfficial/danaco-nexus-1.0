@@ -9,6 +9,7 @@ import {
   najnizszaCenaMiesieczna,
   opisUdzialu,
   stosunekCen,
+  obietnicaPrzelicznika,
   udzialPrzedluzenia,
   wierszePrzelicznika,
   zdanieOCenachPlanow,
@@ -102,14 +103,21 @@ describe("przelicznik zakresu pracy z cennika serwera", () => {
   it("każdy plan i przedłużenie dostępu ma wiersz z odpowiednikiem liczbowym", () => {
     const wiersze = wierszePrzelicznika(dane);
     expect(wiersze.map((wiersz) => wiersz.klucz)).toEqual(["osobisty", "pro", "zespol", "przedluzenie"]);
-    for (const wiersz of wiersze) expect(wiersz.zakres, wiersz.klucz).toMatch(/\d|jeden/);
+    for (const wiersz of wiersze) expect(wiersz.zakres, wiersz.klucz).toMatch(/\d|miesiąc/);
     const tekst = zwykle(JSON.stringify(wiersze));
     expect(tekst).toContain("89 zł miesięcznie");
     expect(tekst).toContain("249 zł miesięcznie");
-    expect(tekst).toContain("5 takich zakresów w miesiącu");
-    expect(tekst).toContain("5 takich zakresów wspólnych dla całej grupy");
+    expect(tekst).toContain("5 razy więcej pracy w każdym miesiącu");
+    expect(tekst).toContain("5 razy więcej pracy, wspólnej dla całej grupy");
     expect(tekst).toContain("20–200 zł jednorazowo");
-    expect(tekst).toContain("od 15% do 150% miesięcznego zakresu");
+    expect(tekst).toContain("Od +15% do +150% zakresu pracy");
+  });
+
+  it("obietnica nad przelicznikiem bierze krotność z cennika i nie opisuje miary", () => {
+    const zdanie = zwykle(obietnicaPrzelicznika(dane));
+    expect(zdanie).toContain("5 razy więcej w każdym miesiącu");
+    expect(zdanie).not.toMatch(/kredyt|miara|miarą|zakres pracy planu/i);
+    expect(obietnicaPrzelicznika(null)).toBe("");
   });
 
   it("bez cennika albo bez planu Osobistego nie ma przelicznika ani zdań", () => {
@@ -205,8 +213,9 @@ describe("sekcja cennika na stronie produktu", () => {
     const tekst = zwykle(container.textContent);
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Płacisz za pracę, którą Nexus wykona za Ciebie");
     expect(tekst).toContain("Plan Pro daje 5 razy więcej pracy w miesiącu za cenę wyższą 2,8 raza.");
-    expect(tekst).toContain("Ile pracy dostajesz za ile złotych");
-    expect(tekst).toContain("od 15% do 150% miesięcznego zakresu");
+    expect(tekst).toContain("Więcej pracy za każdą złotówkę");
+    expect(tekst).toContain("zrobisz 5 razy więcej w każdym miesiącu");
+    expect(tekst).toContain("Od +15% do +150% zakresu pracy");
     // Tekst, który zmienia ta karta, jest bez pauzy „—” (reszta strony: karta 6.7).
     expect(screen.getByText(/Zanim zapłacisz/).textContent).not.toContain("—");
     expect(container.querySelector("section[aria-labelledby]")?.textContent).not.toContain("—");
@@ -230,7 +239,7 @@ describe("sekcja cennika na stronie produktu", () => {
     const { container } = render(<SekcjaCennik />);
     await waitFor(() => expect(screen.getAllByRole("link", { name: /Zacznij 7 dni próbnych/ }).length).toBeGreaterThan(0));
     const tekst = zwykle(container.textContent);
-    expect(tekst).not.toContain("Ile pracy dostajesz");
+    expect(tekst).not.toContain("Więcej pracy za każdą złotówkę");
     expect(tekst).not.toMatch(/\b(89|249|49) zł/);
     expect(tekst).not.toContain("razy więcej pracy w miesiącu za cenę");
   });

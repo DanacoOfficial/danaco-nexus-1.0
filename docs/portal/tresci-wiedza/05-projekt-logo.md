@@ -1,11 +1,11 @@
 ---
-seo_tytul: Logo z opisu: jak zlecić projekt znaku — Danaco Nexus
+seo_tytul: Logo z opisu: jak zlecić projekt znaku – Danaco Nexus
 seo_opis: Jak zlecić projekt logo w rozmowie: co podać, jak pracować na wariantach, o które wersje poprosić i co daje plik SVG. Znak w PNG, SVG i PDF.
 zajawka: Logo zaprojektowane od zera z opisu firmy: informacje do zlecenia, warianty, wersje znaku, plik wektorowy i prawa do projektu.
 znaczniki: logo, grafika, projekt
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-28
+zmieniono: 2026-09-30
 ---
 # Jak zlecić projekt logo
 
@@ -31,7 +31,7 @@ skojarzenia do uniknięcia.
 ## Praca na wariantach
 
 Poproś o trzy propozycje w jednym poleceniu (więcej o dobrym poleceniu w poradniku
-[jak formułować polecenia](/portal/wiedza/jak-formulowac-polecenia)), zamiast prosić o jedną i odrzucać ją w kółko.
+[„Jak formułować polecenia”](/portal/wiedza/jak-formulowac-polecenia)), zamiast prosić o jedną i odrzucać ją w kółko.
 Porównanie wariantów obok siebie szybciej pokazuje, co Ci odpowiada.
 
 Potem wskazuj pojedyncze zmiany: „Zostaw wariant drugi, pogrub znak, odsuń napis o pół
@@ -39,10 +39,10 @@ wysokości litery”. Nexus pracuje wtedy na powstałym projekcie.
 
 ## Wersje, o które warto poprosić
 
-- **Poziomą i pionową** — pierwsza wchodzi w nagłówek strony, druga w stopkę i awatar.
-- **Jednokolorową** — do pieczątki, faksu i haftu.
-- **Na ciemnym tle** — inwersja rzadko powstaje sama z siebie.
-- **Samą sygnaturę** — znak bez napisu, jako ikona i znak wodny.
+- **Poziomą i pionową** – pierwsza wchodzi w nagłówek strony, druga w stopkę i awatar.
+- **Jednokolorową** – do pieczątki, faksu i haftu.
+- **Na ciemnym tle** – inwersja rzadko wychodzi dobrze bez osobnej wersji.
+- **Tylko sygnaturę** – znak bez napisu, jako ikona i znak wodny.
 
 ## Plik wektorowy i co z niego wynika
 
@@ -53,7 +53,7 @@ Ten sam plik pozwala później zmienić kolor bez odtwarzania projektu od nowa.
 ## Prawa do znaku
 
 Projekt powstaje na Twoje zlecenie i możesz go używać komercyjnie. Rejestracja znaku
-towarowego to osobna sprawa urzędowa — Nexus nie sprawdza kolizji ze znakami już
+towarowego to osobna sprawa urzędowa – Nexus nie sprawdza kolizji ze znakami już
 zastrzeżonymi i nie prowadzi zgłoszenia.
 
 ## Od czego zacząć

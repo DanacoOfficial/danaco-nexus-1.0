@@ -28,7 +28,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
     kroki: [
       "Otwórz danaco-nexus.pl w Chrome.",
       "Stuknij „Pobieram”.",
-      "Potwierdź — ikona pojawi się na ekranie głównym.",
+      "Potwierdź – ikona pojawi się na ekranie głównym.",
     ],
   },
   ios: {
@@ -125,11 +125,11 @@ export function InstallSection() {
     <Sekcja id="instalacja">
       {/* Nagłówek na całą szerokość pasma, pod nim dwie kolumny: system i kroki po lewej, pokaz
         instalacji po prawej, wyśrodkowane względem siebie. Na telefonie pokaz wchodzi zaraz pod
-        nagłówek — widać, o czym mowa, zanim przyjdą kroki. */}
+        nagłówek – widać, o czym mowa, zanim przyjdą kroki. */}
       <Naglowek
         nad="Instalacja"
-        tytul="Instalacja w kilka sekund, z przeglądarki."
-        akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje samo okno – z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze. Chcesz więcej? Dołóż aplikację na Androida, Nexus Desktop na Windows albo dodatek do przeglądarki."
+        tytul="Instalacja w kilka sekund, z przeglądarki"
+        akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje tylko okno – z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze. Chcesz więcej? Dołóż aplikację na Androida, Nexus Desktop na Windows albo dodatek do przeglądarki."
       />
       <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
         <div className="min-w-0 lg:order-2">
@@ -139,7 +139,7 @@ export function InstallSection() {
         <div className="min-w-0 lg:order-1">
           {/* Na telefonie trzy zakładki nie mieszczą się w jednym wierszu: „iPhone i iPad”
             łamało się na dwie linijki i odrywało od swojej ikony. Etykiety zostają więc
-            w całości, a sam wiersz zawija się na kolejną linijkę — przewijanie w bok ucinało
+            w całości, a sam wiersz zawija się na kolejną linijkę – przewijanie w bok ucinało
             ostatnią zakładkę przy krawędzi i wyglądało jak usterka. */}
           <div role="tablist" aria-label="System urządzenia" className="flex flex-wrap gap-2">
             {(Object.keys(KROKI) as Platforma[]).map((klucz) => {

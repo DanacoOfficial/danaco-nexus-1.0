@@ -1,11 +1,11 @@
 ---
 seo_tytul: Transkrypcja nagrania z dyktafonu na tekst – Danaco Nexus
-seo_opis: Jak zamienić nagranie z dyktafonu albo telefonu w tekst po polsku: jakie pliki, jak nagrywać i co dostajesz — tekst, notatkę albo napisy.
+seo_opis: Jak zamienić nagranie z dyktafonu albo telefonu w tekst po polsku: jakie pliki, jak nagrywać i co dostajesz – tekst, notatkę albo napisy.
 zajawka: Nagranie z dyktafonu albo telefonu zamienisz w tekst po polsku jednym poleceniem. Co przygotować, jak nagrywać i jaką postać może mieć wynik.
 znaczniki: transkrypcja, nagrania
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-28
-zmieniono: 2026-09-29
+zmieniono: 2026-09-30
 ---
 # Jak przepisać nagranie z dyktafonu na tekst
 
@@ -15,9 +15,9 @@ czasu, a na życzenie układa z nich notatkę albo listę zadań.
 
 ## Jakie pliki się nadają
 
-Najczęstsze formaty nagrań wchodzą bez konwersji: MP3, WAV, M4A, OGG i FLAC, a z filmów — MP4,
+Najczęstsze formaty nagrań wchodzą bez konwersji: MP3, WAV, M4A, OGG i FLAC, a z filmów – MP4,
 MOV, MKV i WEBM. Nagranie z aplikacji dyktafonu w telefonie zwykle jest w M4A albo MP3.
-Pełny wykaz i limity zbiera poradnik [obsługiwane formaty i limity](/portal/wiedza/formaty-i-limity).
+Pełny wykaz i limity zbiera poradnik [„Obsługiwane formaty i limity”](/portal/wiedza/formaty-i-limity).
 
 ## Jak nagrywać, żeby zapis był dokładny
 
@@ -32,21 +32,21 @@ Pełny wykaz i limity zbiera poradnik [obsługiwane formaty i limity](/portal/
 
 Napisz, co ma z nagrania powstać. Przykład: „Przepisz to nagranie na tekst, zachowaj znaczniki
 czasu i zapisz jako DOCX”. Jeśli padają nazwiska, nazwy firm albo terminy branżowe, dopisz je
-w poleceniu — zapis będzie wtedy zgodny z ich pisownią.
+w poleceniu – zapis będzie wtedy zgodny z ich pisownią.
 
 ## Co dostajesz
 
-- **Zapis tekstowy** — pełna treść ze znacznikami czasu, w DOCX albo TXT.
-- **Notatkę** — streszczenie najważniejszych ustaleń, jeśli o nią poprosisz.
-- **Napisy** — pliki SRT i VTT do nagrania wideo.
+- **Zapis tekstowy** – pełna treść ze znacznikami czasu, w DOCX albo TXT.
+- **Notatkę** – streszczenie najważniejszych ustaleń, jeśli o nią poprosisz.
+- **Napisy** – pliki SRT i VTT do nagrania wideo.
 
 Gdy z nagrania ze spotkania potrzebujesz notatki i listy zadań, a nie pełnego zapisu,
-sięgnij po poradnik [notatka ze spotkania z nagrania](/portal/wiedza/nagranie-na-notatke).
+sięgnij po poradnik [„Jak zrobić notatkę ze spotkania z nagrania”](/portal/wiedza/nagranie-na-notatke).
 
 ## Granice
 
 Transkrypcja odtwarza to, co słychać. Fragmenty zagłuszone albo niewyraźne mogą wymagać
-poprawki, a nagranie z udziałem innych osób wymaga ich wiedzy o nagrywaniu — tę odpowiedzialność
+poprawki, a nagranie z udziałem innych osób wymaga ich wiedzy o nagrywaniu – tę odpowiedzialność
 masz Ty. Dyktowanie wiadomości na bieżąco to osobna funkcja: opisuje ją dokumentacja
 [dyktowania i rozmowy głosowej](/portal/dokumentacja/praca-glosem).
 
@@ -58,5 +58,5 @@ o zapis w DOCX. Plik odbierzesz w tej samej rozmowie.
 ## Zobacz też
 
 - [Jak zrobić notatkę ze spotkania z nagrania](/portal/wiedza/nagranie-na-notatke) – notatka z ustaleniami i lista zadań
-- [Formaty plików i limity](/portal/wiedza/formaty-i-limity) – jakie nagrania przyjmuje Nexus
+- [Obsługiwane formaty i limity](/portal/wiedza/formaty-i-limity) – jakie nagrania przyjmuje Nexus
 - [Transkrypcja nagrań po polsku](/portal/s/transkrypcja-nagran) – trzy wyniki z jednego nagrania
