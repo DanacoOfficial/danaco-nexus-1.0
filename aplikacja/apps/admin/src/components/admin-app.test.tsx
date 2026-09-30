@@ -115,6 +115,8 @@ describe('AdminApp', () => {
     const api = client();
     render(<AdminApp email="x@example.com" locale="pl" client={api} />);
     fireEvent.click(await screen.findByRole('button', { name: `${t.groups} a.example` }));
+    // The unverified domain offers no groups: the mail server does not serve it yet.
+    expect(screen.queryByRole('button', { name: `${t.groups} b.example` })).toBeNull();
     expect(await screen.findByText('team@a.example')).toBeTruthy();
     fireEvent.click(screen.getByText(t.saveMembers));
     await waitFor(() => {

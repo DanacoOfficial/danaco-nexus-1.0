@@ -172,16 +172,19 @@ function Domains({ client, organization, t, onError }: PanelProps) {
             <span>
               {domain.name} — {domain.verified ? t.verified : t.unverified}
             </span>
-            <button
-              type="button"
-              className={button}
-              aria-label={`${t.groups} ${domain.name}`}
-              onClick={() => {
-                setOpen(domain.name);
-              }}
-            >
-              {t.groups}
-            </button>
+            {/* Groups need a verified domain: the mail server serves only domains with their DNS in place. */}
+            {domain.verified ? (
+              <button
+                type="button"
+                className={button}
+                aria-label={`${t.groups} ${domain.name}`}
+                onClick={() => {
+                  setOpen(domain.name);
+                }}
+              >
+                {t.groups}
+              </button>
+            ) : null}
           </li>
         ))}
       </ul>
