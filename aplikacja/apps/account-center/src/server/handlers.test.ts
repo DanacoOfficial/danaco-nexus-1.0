@@ -1,6 +1,6 @@
 import { type KeyValue, OidcClient, SESSION_COOKIE, SessionStore } from '@nexus-mail/bff';
 import { afterEach, describe, expect, it } from 'vitest';
-import { availability, create, mailboxes, me } from './handlers';
+import { aliases, availability, create, mailboxes, me } from './handlers';
 import { runtime, useRuntime } from './runtime';
 
 const PUBLIC = 'https://konto.example.com';
@@ -144,6 +144,25 @@ describe('Account Center routes', () => {
         .status,
     ).toBe(403);
     expect((await mailboxes(new Request(`${PUBLIC}/api/mailboxes`))).status).toBe(401);
+  });
+
+  it('replaces aliases of a mailbox through the control plane', async () => {
+    const seen: string[] = [];
+    const { cookie } = await install((url, init) => {
+      seen.push(`${init?.method ?? 'GET'} ${url}`);
+      return Response.json({ id: 'm', address: 'a@example.com', aliases: ['b@example.com'] });
+    });
+    const request = (body: unknown, headers: Record<string, string> = {}) =>
+      new Request(`${PUBLIC}/api/mailboxes/m/aliases`, {
+        method: 'PUT',
+        headers: { cookie, origin: PUBLIC, 'x-requested-with': 'nexus', ...headers },
+        body: typeof body === 'string' ? body : JSON.stringify(body),
+      });
+    const done = await aliases(request({ aliases: ['b@example.com'] }), 'm');
+    expect(await done.json()).toMatchObject({ aliases: ['b@example.com'] });
+    expect(seen).toEqual(['PUT http://cp/v1/me/mailboxes/m/aliases']);
+    expect((await aliases(request('{'), 'm')).status).toBe(400);
+    expect((await aliases(request({ aliases: ['x'] }, { origin: 'https://evil' }), 'm')).status).toBe(403);
   });
 
   it('creates the mailbox and passes unexpected failures on', async () => {

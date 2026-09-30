@@ -1,6 +1,6 @@
 import { authRoutes, crossSiteRejected, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
 import { z } from 'zod';
-import { CenterError, checkAvailability, createMailbox, listMailboxes } from './mailboxes';
+import { CenterError, checkAvailability, createMailbox, listMailboxes, setAliases } from './mailboxes';
 import { runtime } from './runtime';
 
 const routes = authRoutes(runtime);
@@ -60,6 +60,18 @@ export function availability(request: Request): Promise<Response> {
       query.get('domain') ?? '',
     ),
   );
+}
+
+const AliasesSchema = z.object({ aliases: z.array(z.string().trim().min(1).max(320)).max(50) });
+
+/** `PUT /api/mailboxes/{id}/aliases` — replaces the aliases of one of the person's mailboxes. */
+export async function aliases(request: Request, mailboxId: string): Promise<Response> {
+  const { mailboxes: context, publicOrigin } = runtime();
+  if (crossSiteRejected(request, publicOrigin))
+    return problem(403, 'cross-site', 'Cross-site request refused');
+  const parsed = AliasesSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return problem(400, 'invalid-request', 'Enter the aliases');
+  return guarded(() => setAliases(context, session(request), mailboxId, parsed.data.aliases));
 }
 
 /** `POST /api/mailboxes` — creates a mailbox for the signed-in person. */

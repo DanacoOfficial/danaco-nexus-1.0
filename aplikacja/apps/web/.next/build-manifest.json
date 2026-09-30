@@ -3,9 +3,7 @@
     "/_app": []
   },
   "devFiles": [],
-  "polyfillFiles": [
-    "static/chunks/0cz1d0mv5g_q7.js"
-  ],
+  "polyfillFiles": ["static/chunks/0cz1d0mv5g_q7.js"],
   "lowPriorityFiles": [
     "static/XAKlZ8Af9WnrskpH0NWCY/_buildManifest.js",
     "static/XAKlZ8Af9WnrskpH0NWCY/_ssgManifest.js",

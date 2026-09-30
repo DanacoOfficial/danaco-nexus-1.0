@@ -1,9 +1,7 @@
 {
   "devFiles": [],
   "ampDevFiles": [],
-  "polyfillFiles": [
-    "static/chunks/0cz1d0mv5g_q7.js"
-  ],
+  "polyfillFiles": ["static/chunks/0cz1d0mv5g_q7.js"],
   "lowPriorityFiles": [],
   "rootMainFiles": [
     "static/chunks/3oa5vyb21__qs.js",
