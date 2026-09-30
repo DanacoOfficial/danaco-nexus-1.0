@@ -126,8 +126,8 @@ describe('configuration and crypto helpers', () => {
       OIDC_CLIENT_ID: 'nexus-webmail',
       SESSION_TTL_DAYS: 14,
     });
-    expect(webConfig(environment).PUBLIC_URL).toBe(PUBLIC);
-    expect(webConfig({}).PUBLIC_URL).toBe(PUBLIC);
+    expect(webConfig(environment as unknown as NodeJS.ProcessEnv).PUBLIC_URL).toBe(PUBLIC);
+    expect(webConfig({} as NodeJS.ProcessEnv).PUBLIC_URL).toBe(PUBLIC);
     expect(WebConfigSchema.safeParse({ ...environment, SESSION_KEY: 'short' }).success).toBe(false);
   });
 
@@ -207,7 +207,7 @@ describe('sign-in flow', () => {
   it('refuses a token response without an ID token and a token endpoint error', async () => {
     const idp = await provider();
     const ctx = context(idp.oidc);
-    const noIdToken = new OidcClient(ISSUER, 'nexus-webmail', ((input: RequestInfo | URL) =>
+    const noIdToken = new OidcClient(ISSUER, 'nexus-webmail', (input: RequestInfo | URL) =>
       Promise.resolve(
         String(input).endsWith('openid-configuration')
           ? Response.json({
@@ -217,7 +217,8 @@ describe('sign-in flow', () => {
               jwks_uri: `${ISSUER}/jwks`,
             })
           : Response.json({ access_token: 'a', token_type: 'Bearer', expires_in: 60 }),
-      )));
+      ),
+    );
     const local = context(noIdToken);
     const started = await startLogin(local.auth, null);
     const state = new URL(started.location).searchParams.get('state');

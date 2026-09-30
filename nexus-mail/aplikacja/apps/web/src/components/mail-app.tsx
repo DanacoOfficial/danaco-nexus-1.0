@@ -1,0 +1,291 @@
+'use client';
+
+import { MessageList } from '@nexus-mail/design-system/web';
+import { JmapClient, MailApi, subscribe } from '@nexus-mail/jmap-client';
+import { IndexedDbStore, SyncEngine } from '@nexus-mail/sync';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { Composer } from '../client/composer';
+import { MailController } from '../client/mail-controller';
+import { INITIAL_STATE } from '../client/mail-state';
+import { type Locale, messages } from '../i18n/messages';
+import { ComposePanel, type ComposeSeed } from './compose-panel';
+import { ReaderPane } from './reader-pane';
+import { Sidebar } from './sidebar';
+import { ThemeSwitcher } from './theme-switcher';
+
+export interface MailAppProps {
+  email: string;
+  name: string;
+  locale: Locale;
+}
+
+interface Ready {
+  controller: MailController;
+  api: MailApi;
+  stop: () => void;
+}
+
+/** Connects the browser to the BFF (ADR-0021): same-origin JMAP, push over SSE, IndexedDB replica. */
+async function connect(): Promise<Ready> {
+  const client = new JmapClient({
+    sessionUrl: `${window.location.origin}/.well-known/jmap`,
+    sameOrigin: true,
+    headers: { 'x-requested-with': 'nexus' },
+  });
+  const api = await MailApi.open(client);
+  const store = await IndexedDbStore.open(indexedDB, api.accountId);
+  const controller = new MailController(api, new SyncEngine(api, store));
+  await controller.start();
+  const stop = await subscribe(client, {
+    types: ['Email', 'Mailbox', 'EmailSubmission'],
+    onStateChange: (change) => {
+      void controller.onStateChange(change);
+    },
+  });
+  return { controller, api, stop };
+}
+
+const noop = () => () => undefined;
+
+export function MailApp({ email, name, locale }: MailAppProps) {
+  const t = messages(locale);
+  const [ready, setReady] = useState<Ready | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [compose, setCompose] = useState<ComposeSeed | null>(null);
+  const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
+
+  useEffect(() => {
+    let active: Ready | null = null;
+    let cancelled = false;
+    connect()
+      .then((connection) => {
+        if (cancelled) connection.stop();
+        else {
+          active = connection;
+          setReady(connection);
+        }
+      })
+      .catch((error: unknown) => {
+        if ((error as { status?: number }).status === 401) window.location.assign('/auth/login');
+        else setFailure(error instanceof Error ? error.message : String(error));
+      });
+    return () => {
+      cancelled = true;
+      active?.stop();
+    };
+  }, []);
+
+  const controller = ready?.controller;
+  const state = useSyncExternalStore(
+    controller?.subscribe ?? noop,
+    controller?.snapshot ?? (() => INITIAL_STATE),
+    () => INITIAL_STATE,
+  );
+  const now = useMemo(() => new Date(), [state.ids]);
+  const summaries = useMemo(
+    () => state.ids.map((id) => state.emails[id]).filter((entry) => entry !== undefined),
+    [state.ids, state.emails],
+  );
+
+  const composer = useMemo(() => {
+    const drafts = controller?.mailbox('drafts');
+    const sent = controller?.mailbox('sent');
+    return ready && drafts && sent ? new Composer(ready.api, { drafts: drafts.id, sent: sent.id }) : null;
+  }, [ready, controller, state.mailboxes]);
+
+  const loadIdentities = useCallback(
+    () => (controller ? controller.identities() : Promise.resolve([])),
+    [controller],
+  );
+
+  const keyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (
+        !controller ||
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement
+      )
+        return;
+      if (event.key === 'c') setCompose({});
+      else if (event.key === 'e') void controller.moveToRole('archive');
+      else if (event.key === '#' || event.key === 'Delete') void controller.moveToRole('trash');
+      else if (event.key === 's') void controller.toggleFlag();
+      else if (event.key === '/') {
+        event.preventDefault();
+        document.getElementById('nm-search')?.focus();
+      }
+    },
+    [controller],
+  );
+  useEffect(() => {
+    window.addEventListener('keydown', keyDown);
+    return () => {
+      window.removeEventListener('keydown', keyDown);
+    };
+  }, [keyDown]);
+
+  if (failure) {
+    return (
+      <main className="grid h-full place-items-center p-8 text-center">
+        <p role="alert">
+          {t.error}: {failure}
+        </p>
+      </main>
+    );
+  }
+
+  const activeEmail = state.active ? state.emails[state.active] : undefined;
+
+  return (
+    <div className="grid h-full grid-cols-[260px_minmax(320px,420px)_1fr] bg-canvas max-lg:grid-cols-[1fr]">
+      <Sidebar
+        t={t}
+        mailboxes={state.mailboxes}
+        current={state.mailboxId}
+        onOpen={(id) => void controller?.openMailbox(id)}
+        onCompose={() => {
+          setCompose({});
+        }}
+        onDrop={(ids, target) => void controller?.move(target, ids)}
+      />
+      <section className="flex min-h-0 flex-col border-x border-line bg-surface" aria-label={t.list}>
+        <form
+          role="search"
+          className="flex items-center gap-2 border-b border-line p-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const query = new FormData(event.currentTarget).get('q');
+            void controller?.search(typeof query === 'string' ? query : '');
+          }}
+        >
+          <label className="nm-sr-only" htmlFor="nm-search">
+            {t.search}
+          </label>
+          <input
+            id="nm-search"
+            name="q"
+            type="search"
+            placeholder={t.search}
+            title={t.searchHint}
+            className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-ink"
+          />
+        </form>
+        {!state.online ? (
+          <p role="status" className="bg-subtle px-3 py-2 text-muted">
+            {t.offline}
+          </p>
+        ) : null}
+        {state.error ? (
+          <p role="alert" className="px-3 py-2 text-danger">
+            {t.error}: {state.error}
+          </p>
+        ) : null}
+        <div className="min-h-0 flex-1">
+          <MessageList
+            messages={summaries}
+            selected={state.selected}
+            active={state.active}
+            now={now}
+            locale={locale === 'en' ? 'en-US' : 'pl-PL'}
+            labels={{
+              list: t.list,
+              noSubject: t.noSubject,
+              unread: t.unread,
+              flagged: t.flagged,
+              attachment: t.attachment,
+              empty: state.loading ? t.loading : t.empty,
+            }}
+            onOpen={(id) => void controller?.open(id)}
+            onSelectionChange={(selection) => controller?.select(selection)}
+            onEndReached={() => void controller?.loadMore()}
+            onDragStart={(ids, event) => {
+              event.dataTransfer.setData('application/x-nexus-emails', JSON.stringify(ids));
+              event.dataTransfer.effectAllowed = 'move';
+            }}
+          />
+        </div>
+      </section>
+      <main className="flex min-h-0 flex-col max-lg:hidden">
+        <header className="flex items-center justify-end gap-3 border-b border-line bg-surface px-4 py-2">
+          <span className="text-muted">{name || email}</span>
+          <ThemeSwitcher t={t} />
+          <form
+            action="/auth/logout"
+            method="post"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void fetch('/auth/logout', { method: 'POST', headers: { 'x-requested-with': 'nexus' } })
+                .then((response) => response.json() as Promise<{ location: string }>)
+                .then((body) => {
+                  window.location.assign(body.location);
+                });
+            }}
+          >
+            <button type="submit" className="rounded-lg px-3 py-1 text-accent hover:bg-hover">
+              {t.signOut}
+            </button>
+          </form>
+        </header>
+        {activeEmail && ready ? (
+          <ReaderPane
+            t={t}
+            email={activeEmail}
+            api={ready.api}
+            onArchive={() => void controller?.moveToRole('archive', [activeEmail.id])}
+            onDelete={() => void controller?.moveToRole('trash', [activeEmail.id])}
+            onSpam={() => void controller?.moveToRole('junk', [activeEmail.id])}
+            onFlag={() => void controller?.toggleFlag([activeEmail.id])}
+            onUnread={() => void controller?.setKeyword([activeEmail.id], '$seen', false)}
+            onReply={(full, all) => {
+              setCompose({ replyTo: full, all, own: [email] });
+            }}
+            onForward={(full) => {
+              setCompose({ forward: full });
+            }}
+          />
+        ) : (
+          <p className="grid flex-1 place-items-center text-muted">{t.noMessageSelected}</p>
+        )}
+      </main>
+      {compose && composer && controller ? (
+        <ComposePanel
+          t={t}
+          seed={compose}
+          composer={composer}
+          identities={loadIdentities}
+          onClose={() => {
+            setCompose(null);
+          }}
+          onSent={(undo) => {
+            setToast({ text: t.sent, undo });
+          }}
+          onUndone={() => {
+            setToast({ text: t.undone });
+          }}
+        />
+      ) : null}
+      {toast ? (
+        <div
+          role="status"
+          className="nm-enter fixed bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-xl bg-raised px-5 py-3 shadow-lg"
+        >
+          <span>{toast.text}</span>
+          {toast.undo ? (
+            <button type="button" className="font-semibold text-accent" onClick={toast.undo}>
+              {t.undo}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            aria-label="×"
+            onClick={() => {
+              setToast(null);
+            }}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

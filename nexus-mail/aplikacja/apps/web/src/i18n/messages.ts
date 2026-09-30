@@ -1,0 +1,113 @@
+/**
+ * Interface texts of the webmail. Polish is the primary language, English the second; keys are
+ * identical, so a missing translation fails type checking.
+ */
+const pl = {
+  appName: 'Nexus Mail',
+  compose: 'Nowa wiadomość',
+  folders: 'Foldery',
+  search: 'Szukaj w poczcie',
+  searchHint: 'np. from:anna has:attachment is:unread',
+  list: 'Lista wiadomości',
+  noSubject: '(bez tematu)',
+  unread: 'nieprzeczytana',
+  flagged: 'oznaczona flagą',
+  attachment: 'ma załącznik',
+  empty: 'Brak wiadomości',
+  loading: 'Wczytywanie…',
+  offline: 'Brak połączenia — zmiany zostaną wysłane po jego odzyskaniu.',
+  reply: 'Odpowiedz',
+  replyAll: 'Odpowiedz wszystkim',
+  forward: 'Przekaż dalej',
+  archive: 'Archiwizuj',
+  delete: 'Usuń',
+  spam: 'Oznacz jako spam',
+  flag: 'Flaga',
+  markUnread: 'Oznacz jako nieprzeczytaną',
+  loadImages: 'Obrazy zdalne zostały zablokowane, aby chronić Twoją prywatność.',
+  showImages: 'Pokaż obrazy',
+  from: 'Od',
+  to: 'Do',
+  cc: 'DW',
+  bcc: 'UDW',
+  subject: 'Temat',
+  send: 'Wyślij',
+  sendLater: 'Wyślij później',
+  discard: 'Odrzuć',
+  sent: 'Wiadomość wysłana.',
+  undo: 'Cofnij',
+  undone: 'Wysyłanie anulowane — wiadomość wróciła do szkiców.',
+  draftSaved: 'Szkic zapisany',
+  attach: 'Dołącz plik',
+  signOut: 'Wyloguj',
+  theme: 'Motyw',
+  themeLight: 'Jasny',
+  themeDark: 'Ciemny',
+  themeAmoled: 'AMOLED',
+  themeMidnight: 'Midnight',
+  noMessageSelected: 'Wybierz wiadomość, aby ją przeczytać.',
+  recipientsInvalid: 'Popraw adresy odbiorców.',
+  sendFailed: 'Nie udało się wysłać wiadomości.',
+  error: 'Wystąpił błąd',
+};
+
+export type MessageKey = keyof typeof pl;
+
+const en: Record<MessageKey, string> = {
+  appName: 'Nexus Mail',
+  compose: 'New message',
+  folders: 'Folders',
+  search: 'Search mail',
+  searchHint: 'e.g. from:anna has:attachment is:unread',
+  list: 'Message list',
+  noSubject: '(no subject)',
+  unread: 'unread',
+  flagged: 'flagged',
+  attachment: 'has attachment',
+  empty: 'No messages',
+  loading: 'Loading…',
+  offline: 'Offline — changes will be sent when the connection returns.',
+  reply: 'Reply',
+  replyAll: 'Reply all',
+  forward: 'Forward',
+  archive: 'Archive',
+  delete: 'Delete',
+  spam: 'Report spam',
+  flag: 'Flag',
+  markUnread: 'Mark as unread',
+  loadImages: 'Remote images were blocked to protect your privacy.',
+  showImages: 'Show images',
+  from: 'From',
+  to: 'To',
+  cc: 'Cc',
+  bcc: 'Bcc',
+  subject: 'Subject',
+  send: 'Send',
+  sendLater: 'Send later',
+  discard: 'Discard',
+  sent: 'Message sent.',
+  undo: 'Undo',
+  undone: 'Sending cancelled — the message is back in drafts.',
+  draftSaved: 'Draft saved',
+  attach: 'Attach file',
+  signOut: 'Sign out',
+  theme: 'Theme',
+  themeLight: 'Light',
+  themeDark: 'Dark',
+  themeAmoled: 'AMOLED',
+  themeMidnight: 'Midnight',
+  noMessageSelected: 'Select a message to read it.',
+  recipientsInvalid: 'Check the recipient addresses.',
+  sendFailed: 'The message could not be sent.',
+  error: 'An error occurred',
+};
+
+export type Locale = 'pl' | 'en';
+
+export function messages(locale: Locale): Record<MessageKey, string> {
+  return locale === 'en' ? en : pl;
+}
+
+export function localeFromLanguage(language: string | null | undefined): Locale {
+  return language?.toLowerCase().startsWith('en') ? 'en' : 'pl';
+}
