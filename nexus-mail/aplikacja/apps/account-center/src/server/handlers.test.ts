@@ -1,6 +1,6 @@
 import { type KeyValue, OidcClient, SESSION_COOKIE, SessionStore } from '@nexus-mail/bff';
 import { afterEach, describe, expect, it } from 'vitest';
-import { aliases, availability, create, mailboxes, me } from './handlers';
+import { aliases, availability, create, groupRoute, mailboxes, me } from './handlers';
 import type { Counters } from './rate-limit';
 import { runtime, useRuntime } from './runtime';
 
@@ -195,6 +195,38 @@ describe('Account Center routes', () => {
         .status,
     ).toBe(403);
     expect((await mailboxes(new Request(`${PUBLIC}/api/mailboxes`))).status).toBe(401);
+  });
+
+  it('passes group actions to the control plane', async () => {
+    const seen: string[] = [];
+    const { cookie } = await install((url, init) => {
+      seen.push(`${init?.method ?? 'GET'} ${url} ${typeof init?.body === 'string' ? init.body : ''}`.trim());
+      if (init?.method === 'DELETE') return new Response(null, { status: 204 });
+      return Response.json(init?.method ? { id: 'g' } : []);
+    });
+    const call = (method: string, id?: string, body?: unknown, headers: Record<string, string> = {}) =>
+      groupRoute(
+        new Request(`${PUBLIC}/api/groups${id ? `/${id}` : ''}`, {
+          method,
+          headers: { cookie, origin: PUBLIC, 'x-requested-with': 'nexus', ...headers },
+          ...(body === undefined ? {} : { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+        }),
+        id,
+      );
+    expect(await (await call('GET')).json()).toEqual([]);
+    await call('POST', undefined, { localPart: 'rodzina', domain: 'example.com', recipients: ['a@x.pl'] });
+    await call('PUT', 'g 1', { recipients: ['b@x.pl'] });
+    expect(await (await call('DELETE', 'g')).json()).toEqual({ deleted: 'g' });
+    expect(seen).toEqual([
+      'GET http://cp/v1/me/lists',
+      'POST http://cp/v1/me/lists {"localPart":"rodzina","domain":"example.com","recipients":["a@x.pl"]}',
+      'PUT http://cp/v1/me/lists/g%201/recipients {"recipients":["b@x.pl"]}',
+      'DELETE http://cp/v1/me/lists/g',
+    ]);
+    expect((await call('POST', undefined, '{')).status).toBe(400);
+    expect((await call('PUT', 'g', { recipients: 'x' })).status).toBe(400);
+    expect((await call('GET', undefined, undefined, { origin: 'https://evil' })).status).toBe(200);
+    expect((await call('POST', undefined, {}, { origin: 'https://evil' })).status).toBe(403);
   });
 
   it('replaces aliases of a mailbox through the control plane', async () => {

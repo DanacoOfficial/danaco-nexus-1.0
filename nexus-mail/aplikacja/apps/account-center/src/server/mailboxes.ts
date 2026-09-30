@@ -99,6 +99,52 @@ export async function checkAvailability(
   );
 }
 
+export interface GroupView {
+  id: string;
+  address: string;
+  recipients: string[];
+  description: string | null;
+}
+
+/**
+ * Groups (distribution lists) of the signed-in person: `list` reads them, `create` adds one,
+ * `members` replaces the recipients and `remove` deletes the group.
+ */
+export async function groups(
+  context: MailboxContext,
+  sessionId: string | undefined,
+  action:
+    | { kind: 'list' }
+    | { kind: 'create'; localPart: string; domain: string; recipients: string[] }
+    | { kind: 'members'; id: string; recipients: string[] }
+    | { kind: 'remove'; id: string },
+): Promise<GroupView[] | GroupView | undefined> {
+  const token = await userToken(context, sessionId);
+  const root = `${base(context.controlPlaneUrl)}/v1/me/lists`;
+  switch (action.kind) {
+    case 'list':
+      return call<GroupView[]>(context, root, token);
+    case 'create':
+      return call<GroupView>(context, root, token, {
+        method: 'POST',
+        body: JSON.stringify({
+          localPart: action.localPart,
+          domain: action.domain,
+          recipients: action.recipients,
+        }),
+      });
+    case 'members':
+      return call<GroupView>(context, `${root}/${encodeURIComponent(action.id)}/recipients`, token, {
+        method: 'PUT',
+        body: JSON.stringify({ recipients: action.recipients }),
+      });
+    case 'remove':
+      return call<undefined>(context, `${root}/${encodeURIComponent(action.id)}`, token, {
+        method: 'DELETE',
+      });
+  }
+}
+
 /** Replaces the aliases of one of the person's mailboxes. */
 export async function setAliases(
   context: MailboxContext,

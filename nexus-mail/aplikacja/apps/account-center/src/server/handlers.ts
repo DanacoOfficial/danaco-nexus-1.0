@@ -1,6 +1,13 @@
 import { authRoutes, crossSiteRejected, readCookie, SESSION_COOKIE } from '@nexus-mail/bff';
 import { z } from 'zod';
-import { CenterError, checkAvailability, createMailbox, listMailboxes, setAliases } from './mailboxes';
+import {
+  CenterError,
+  checkAvailability,
+  createMailbox,
+  groups,
+  listMailboxes,
+  setAliases,
+} from './mailboxes';
 import { consume, CREATE_LIMITS } from './rate-limit';
 import { runtime } from './runtime';
 
@@ -82,6 +89,41 @@ export async function aliases(request: Request, mailboxId: string): Promise<Resp
   const parsed = AliasesSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return problem(400, 'invalid-request', 'Enter the aliases');
   return guarded(() => setAliases(context, session(request), mailboxId, parsed.data.aliases));
+}
+
+const GroupSchema = z.object({
+  localPart: z.string().trim().min(1).max(64),
+  domain: z.string().trim().min(3).max(253),
+  recipients: z.array(z.string().trim().min(3).max(320)).max(5000),
+});
+const MembersSchema = z.object({ recipients: z.array(z.string().trim().min(3).max(320)).max(5000) });
+
+/**
+ * `/api/groups` (GET list, POST create) and `/api/groups/{id}` (PUT members, DELETE) — groups
+ * of the signed-in person.
+ */
+export async function groupRoute(request: Request, id?: string): Promise<Response> {
+  const { mailboxes: context, publicOrigin } = runtime();
+  if (crossSiteRejected(request, publicOrigin))
+    return problem(403, 'cross-site', 'Cross-site request refused');
+  const sessionId = session(request);
+  if (request.method === 'GET') return guarded(() => groups(context, sessionId, { kind: 'list' }));
+  if (request.method === 'DELETE' && id)
+    return guarded(async () => {
+      await groups(context, sessionId, { kind: 'remove', id });
+      return { deleted: id };
+    });
+  const body: unknown = await request.json().catch(() => null);
+  if (request.method === 'PUT' && id) {
+    const parsed = MembersSchema.safeParse(body);
+    if (!parsed.success) return problem(400, 'invalid-request', 'Enter the members');
+    return guarded(() =>
+      groups(context, sessionId, { kind: 'members', id, recipients: parsed.data.recipients }),
+    );
+  }
+  const parsed = GroupSchema.safeParse(body);
+  if (!parsed.success) return problem(400, 'invalid-request', 'Enter a name, a domain and the members');
+  return guarded(() => groups(context, sessionId, { kind: 'create', ...parsed.data }));
 }
 
 /** `POST /api/mailboxes` — creates a mailbox for the signed-in person. */

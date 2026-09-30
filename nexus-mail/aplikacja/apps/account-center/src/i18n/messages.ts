@@ -17,6 +17,11 @@ const pl = {
   newAlias: 'Nowy alias',
   addAlias: 'Dodaj alias',
   removeAlias: 'Usuń alias',
+  groups: 'Grupy',
+  groupName: 'Nazwa grupy',
+  members: 'Członkowie (jeden adres w wierszu)',
+  createGroup: 'Utwórz grupę',
+  deleteGroup: 'Usuń grupę',
 };
 
 export type MessageKey = keyof typeof pl;
@@ -39,6 +44,11 @@ const en: Record<MessageKey, string> = {
   newAlias: 'New alias',
   addAlias: 'Add alias',
   removeAlias: 'Remove alias',
+  groups: 'Groups',
+  groupName: 'Group name',
+  members: 'Members (one address per line)',
+  createGroup: 'Create group',
+  deleteGroup: 'Delete group',
 };
 
 export type Locale = 'pl' | 'en';
