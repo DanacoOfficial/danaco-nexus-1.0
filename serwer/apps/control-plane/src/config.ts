@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 const secret = z.string().min(32, 'must be at least 32 characters');
@@ -109,9 +110,26 @@ export class ConfigError extends Error {
   }
 }
 
+/**
+ * Container secrets: `NAME_FILE=/run/secrets/x` supplies `NAME` from that file (one trailing newline
+ * removed) unless `NAME` is set directly. Keeps secrets out of `docker inspect` and process listings.
+ */
+export function withFileSecrets(
+  env: Record<string, string | undefined>,
+  read: (path: string) => string = (path) => readFileSync(path, 'utf8'),
+): Record<string, string | undefined> {
+  const resolved = { ...env };
+  for (const [key, path] of Object.entries(env)) {
+    const name = key.slice(0, -'_FILE'.length);
+    if (!key.endsWith('_FILE') || !path || resolved[name] !== undefined) continue;
+    resolved[name] = read(path).replace(/\r?\n$/, '');
+  }
+  return resolved;
+}
+
 /** Validates the environment once at start-up; the process must not run with partial configuration. */
 export function loadConfig(env: Record<string, string | undefined>): AppConfig {
-  const result = configSchema.safeParse(env);
+  const result = configSchema.safeParse(withFileSecrets(env));
   if (!result.success) {
     throw new ConfigError(result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`));
   }
