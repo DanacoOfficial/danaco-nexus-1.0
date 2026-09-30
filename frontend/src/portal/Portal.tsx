@@ -10,11 +10,11 @@ import { LogotypStrony } from "../prerender/logotyp";
 import { SCIEZKA } from "../shell/route";
 import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
 import { SPRZEDAWCA } from "./sprzedawca";
-import { usePozycjonowanie } from "./seo";
 import { jestOknemAplikacji, useSamaAktualizacja } from "../pwa";
 import { czyAktywna, czyPortal, parsujTrase, PREFIKS, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
 import { WSTEP_BLOGA, WSTEP_WIEDZY } from "./strony/wstepy";
-import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
+import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk, useNawigacja } from "./ui";
+import { NieZnalezionoStrony } from "./NieZnaleziono";
 import { useTypografia } from "../typografia";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { useAdresPrerenderu, useRenderZPrerenderu } from "../prerender/kontekst";
@@ -143,32 +143,11 @@ const adresPoczatkowy = (adresPrerenderu: string | null): Adres =>
     : biezacyAdres();
 
 function Nieznana({ adres }: { adres: string }) {
-  usePozycjonowanie({
-    tytul: "Nie znaleziono strony",
-    opis: "Tego adresu nie ma w portalu Danaco Nexus. Poniżej jest spis wszystkich sekcji.",
-    sciezka: adres,
-    noindex: true,
-  });
+  const nawiguj = useNawigacja();
   return (
-    <div className="py-16">
-      <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
-        Nie znaleziono strony
-      </h1>
-      <p className="mt-4 max-w-2xl text-muted">
-        Adres <span className="text-fg">{adres}</span> nie istnieje w portalu — mógł się zmienić albo zawiera
-        literówkę. Wróć na stronę główną, poszukaj treści albo wybierz sekcję ze spisu.
-      </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <OdsylaczPrzycisk adres={sciezka("glowna")}>{nazwa(sciezka("glowna"))}</OdsylaczPrzycisk>
-        <OdsylaczPrzycisk adres={sciezka("szukaj")} wariant="drugorzedny">
-          {nazwa(sciezka("szukaj"))}
-        </OdsylaczPrzycisk>
-        <OdsylaczPrzycisk adres={SCIEZKA.aplikacja} wariant="drugorzedny">
-          {nazwa(SCIEZKA.aplikacja)}
-        </OdsylaczPrzycisk>
-      </div>
+    <NieZnalezionoStrony adres={adres} nawiguj={nawiguj}>
       <MapaPortalu tytul="Spis sekcji portalu" className="mt-12 border-t border-line pt-8" />
-    </div>
+    </NieZnalezionoStrony>
   );
 }
 
@@ -235,8 +214,8 @@ function Naglowek({
     <header className="safe-top sticky top-0 z-20 border-b border-line bg-glass backdrop-blur-xl">
       <div className={`${PASMO} flex min-h-16 flex-wrap items-center gap-4 py-2`}>
         <Odsylacz adres={sciezka("glowna")} className="flex items-center" aria-label={nazwa(sciezka("glowna"))}>
-          {/* Na telefonie (poniżej 640 px) sam znak: logotyp z napisem zajmuje 151 px, a obok
-              „Aplikacji” i „Menu” stoi tam jeszcze odsyłacz do konta — z napisem pasek spadłby
+          {/* Na telefonie (poniżej 640 px) widać tylko znak: logotyp z napisem zajmuje 151 px, a obok
+              „Aplikacji” i „Menu” stoi tam jeszcze odsyłacz do konta – z napisem pasek spadłby
               do drugiego wiersza. Znak ma 23 px i pasek zostaje jednowierszowy także przy 360 px. */}
           {/* Warianty z zapytaniem o szerokość, bo logotyp ma na stałe `inline-flex`, które
               wygrywa ze zwykłym `hidden`. */}
@@ -329,11 +308,11 @@ function Stopka() {
         </div>
         <MapaPortalu tytul="Mapa portalu" tytulUkryty obszarNawigacji className="mt-8" />
       </div>
-      {/* Kreska po krawędzi treści, nie po krawędzi pasma — `PASMO` ma własne odstępy
-        boczne, więc obramowanie na nim samym wychodziło poza tekst z obu stron. */}
+      {/* Kreska po krawędzi treści, nie po krawędzi pasma – `PASMO` ma własne odstępy
+        boczne, więc obramowanie na pasmie wychodziło poza tekst z obu stron. */}
       <div className={PASMO}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-5 text-sm text-subtle">
-          {/* Stopka jak na stronie produktu: nazwa spółki bez oznaczeń rejestrowych — to strona
+          {/* Stopka jak na stronie produktu: nazwa spółki bez oznaczeń rejestrowych – to strona
               produktu. Pełne dane sprzedawcy są na stronie kontaktu i w dokumentach prawnych. */}
           <p suppressHydrationWarning>
             © {new Date().getFullYear()} {SPRZEDAWCA.nazwa}
@@ -395,7 +374,7 @@ function Zawartosc({
           strona="blog"
           rodzaj="blog"
           tytul="Blog"
-          opis="Materiały o pracy z Danaco Nexus i zmianach w produkcie."
+          opis="Materiały o pracy z Danaco Nexusem i zmianach w produkcie."
           wstep={WSTEP_BLOGA}
         />
       );

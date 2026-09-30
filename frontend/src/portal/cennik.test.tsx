@@ -151,9 +151,9 @@ describe("wezwania i znaczniki w cenniku portalu (karta 6.8)", () => {
     const plany = CENNIK.plany.map((p) => (p.kod === "osobisty" ? p : { ...p, kredyty_okresowo: 20000 }));
     await wyrenderuj({ ...CENNIK, plany, doladowania_gr: [2000, 20000] } as CennikPubliczny);
     const tekst = zwykle(document.body.textContent);
-    expect(tekst).toContain("Ile pracy dostajesz za ile złotych");
-    expect(tekst).toContain("5 takich zakresów w miesiącu");
-    expect(tekst).toContain("od 15% do 150% miesięcznego zakresu");
+    expect(tekst).toContain("Więcej pracy za każdą złotówkę");
+    expect(tekst).toContain("5 razy więcej pracy w każdym miesiącu");
+    expect(tekst).toContain("Od +15% do +150% zakresu pracy");
   });
 });
 
