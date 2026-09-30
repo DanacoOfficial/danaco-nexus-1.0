@@ -183,7 +183,7 @@ function StudioPage({ openConversation }: ModulePageProps) {
                   <h2 className="text-sm font-medium text-fg">Co Studio zrobi z nagraniem</h2>
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                     {ACTIONS.map((akcja) => (
-                      <li key={akcja.id} className="rounded-xl border border-line bg-raised/60 px-4 py-3">
+                      <li key={akcja.id} className="rounded-xl bg-raised/60 px-4 py-3">
                         <span className="block text-sm font-medium text-fg">{akcja.title}</span>
                         <span className="mt-0.5 block text-xs text-muted">
                           {akcja.description}

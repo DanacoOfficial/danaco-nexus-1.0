@@ -52,22 +52,22 @@ function NotConfigured({ state, onPodlacz }: { state: MailState; onPodlacz: () =
         <p className="mt-8 text-xs tracking-wide text-subtle uppercase">Ustawienia serwera wpiszą się same</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           {["Gmail", "Outlook", "WP", "Onet", "Interia", "o2", "własny IMAP"].map((nazwa) => (
-            <span key={nazwa} className="rounded-full border border-line px-3 py-1 text-xs text-muted">
+            <span key={nazwa} className="rounded-full bg-raised/60 px-3 py-1 text-xs text-muted">
               {nazwa}
             </span>
           ))}
         </div>
         <ul className="mt-6 grid gap-2 text-left text-sm text-muted sm:grid-cols-2">
-          <li className="rounded-xl border border-line bg-raised/50 px-3 py-2">
+          <li className="rounded-xl bg-raised/60 px-3 py-2">
             Szuka w skrzynce konkretnej sprawy, nie tylko po słowie w temacie.
           </li>
-          <li className="rounded-xl border border-line bg-raised/50 px-3 py-2">
+          <li className="rounded-xl bg-raised/60 px-3 py-2">
             Pisze odpowiedź i zostawia ją w wersjach roboczych — wysyłasz Ty.
           </li>
-          <li className="rounded-xl border border-line bg-raised/50 px-3 py-2">
+          <li className="rounded-xl bg-raised/60 px-3 py-2">
             Wyciąga z wiadomości terminy i wstawia je do kalendarza.
           </li>
-          <li className="rounded-xl border border-line bg-raised/50 px-3 py-2">
+          <li className="rounded-xl bg-raised/60 px-3 py-2">
             Zapisuje załączniki w Twoich plikach i od razu je rozumie.
           </li>
         </ul>
