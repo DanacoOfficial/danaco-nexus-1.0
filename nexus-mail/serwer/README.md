@@ -57,9 +57,12 @@ ze `stalwart-init`); test `tests/integration/retention.test.ts` sprawdza to na �
 
 Kwarantanna (ADR-0029): spam trafia do folderu Junk skrzynki. `GET /v1/organizations/{id}/quarantine?limit=`
 zwraca z folderów Junk skrzynek domen organizacji tylko nagłówki (nadawca, temat, `receivedAt`, wynik
-z `X-Spam-Status`), nigdy treści. `POST …/quarantine/{mailboxId}/{emailId}/release` przenosi wiadomość
+z `X-Spam-Score`, które Stalwart 0.16 dopisuje obok `X-Spam-Status: Yes|No`; `X-Spam-Status` ze `score=` jako zapasowe),
+nigdy treści. `POST …/quarantine/{mailboxId}/{emailId}/release` przenosi wiadomość
 do Inbox (`$junk` zdjęte, `$notjunk` ustawione), `DELETE …/quarantine/{mailboxId}/{emailId}` ją usuwa;
 w skrzynce objętej legal hold usunięcie kończy się 409. Każda operacja, także odczyt, trafia do audytu.
+Test `tests/integration/quarantine.test.ts` sprawdza to na żywym Stalwarcie; filtr dev nie oznacza GTUBE
+od zaufanej domeny lokalnej jako spamu, więc test umieszcza wiadomości w Junk przez IMAP APPEND.
 
 ## Polecenia
 
