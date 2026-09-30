@@ -34,4 +34,5 @@ Pełne ADR w formacie MADR: `docs/adr/`.
 | [0029](docs/adr/0029-update-server.md) | Serwer aktualizacji Omaha 4 z CUP | `node:http` + zod, katalog wydań w JSON, CUP P-256; klient wybiera klucz Nexus tylko dla hosta serwera Nexus (CWS zostaje na kluczu upstream). | zaakceptowana |
 | [0030](docs/adr/0030-new-tab-page.md) | Strona nowej karty Nexus One | Własna strona WebUI (Lit + DS) jako `chrome://newtab` zamiast NTP upstream zależnego od usług Google; Home = nowa karta. | zaakceptowana |
 | [0031](docs/adr/0031-welcome-page.md) | Strona powitalna i wybór rodzaju profilu | `chrome://nexus-welcome` przy pierwszym uruchomieniu; rodzaj profilu zmienialny ze strony tylko w profilu osobistym. | zaakceptowana |
+| [0032](docs/adr/0032-save-downloads-to-cloud.md) | Zapis pobranych plików do Nexus Cloud | Most `listDownloads`/`readDownload` (GUID, ≤64 MB), przycisk „Zapisz w Cloud” w panelu, przesyłanie tus. | zaakceptowana |
 | [0020](docs/adr/0020-logo-danaco-nexus-family.md) | Znak Nexus One w rodzinie Danaco Nexus: kierunek „Brama” | Kafel, Aurora, grubość, punkt i Figtree z Danaco Nexus; łuk rodzica domknięty podstawą; geometria w `draw.ts`. | zaakceptowana |
