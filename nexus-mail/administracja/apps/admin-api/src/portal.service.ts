@@ -7,6 +7,7 @@ import type {
   Mailbox,
   MailingList,
   OrganizationPolicy,
+  QuarantineListing,
   ServiceState,
   TraceEvent,
   TraceQuery,
@@ -331,6 +332,41 @@ export class PortalService {
       if (error instanceof UpstreamError && error.status === 404) return { retentionDays: null };
       throw error;
     }
+  }
+
+  /**
+   * Quarantined messages of the organization: headers only (ADR-0029). An organization unknown to
+   * the control plane has no mailboxes, so its quarantine is empty.
+   */
+  async quarantine(subject: string, organizationId: string, limit: number): Promise<QuarantineListing> {
+    await this.guard(subject, 'quarantine.read', organizationId, null);
+    try {
+      return await this.controlPlane.quarantine(organizationId, limit);
+    } catch (error) {
+      if (error instanceof UpstreamError && error.status === 404) return { messages: [], failed: 0 };
+      throw error;
+    }
+  }
+
+  async releaseQuarantined(
+    subject: string,
+    organizationId: string,
+    mailboxId: string,
+    emailId: string,
+  ): Promise<void> {
+    await this.guard(subject, 'quarantine.release', organizationId, `${mailboxId}/${emailId}`);
+    await this.controlPlane.releaseQuarantined(organizationId, mailboxId, emailId);
+  }
+
+  /** The control plane refuses deletion in a mailbox under legal hold (409). */
+  async deleteQuarantined(
+    subject: string,
+    organizationId: string,
+    mailboxId: string,
+    emailId: string,
+  ): Promise<void> {
+    await this.guard(subject, 'quarantine.write', organizationId, `${mailboxId}/${emailId}`);
+    await this.controlPlane.deleteQuarantined(organizationId, mailboxId, emailId);
   }
 
   /** Mailboxes owned by a user of the organization (the organization is the user's own). */

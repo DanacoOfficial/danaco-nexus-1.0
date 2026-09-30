@@ -109,6 +109,25 @@ describe('ControlPlaneClient retention', () => {
   });
 });
 
+describe('ControlPlaneClient quarantine', () => {
+  it('lists, releases and deletes quarantined messages', async () => {
+    const { fetch, calls } = recorder(
+      Response.json({ messages: [], failed: 0 }),
+      new Response(null, { status: 204 }),
+      new Response(null, { status: 204 }),
+    );
+    const client = new ControlPlaneClient('http://cp', 'service', fetch);
+    expect(await client.quarantine('o 1', 20)).toEqual({ messages: [], failed: 0 });
+    await client.releaseQuarantined('o 1', 'm/1', 'e 1');
+    await client.deleteQuarantined('o 1', 'm1', 'e1');
+    expect(calls.map((call) => `${call.init.method} ${call.url}`)).toEqual([
+      'GET http://cp/v1/organizations/o%201/quarantine?limit=20',
+      'POST http://cp/v1/organizations/o%201/quarantine/m%2F1/e%201/release',
+      'DELETE http://cp/v1/organizations/o%201/quarantine/m1/e1',
+    ]);
+  });
+});
+
 describe('ControlPlaneClient mailboxes', () => {
   it('lists by owner, reads and updates quota and sending', async () => {
     const { fetch, calls } = recorder(

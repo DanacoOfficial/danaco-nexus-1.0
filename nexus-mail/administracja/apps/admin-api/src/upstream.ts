@@ -44,6 +44,22 @@ async function probe(fetchImpl: typeof fetch, url: string, timeoutMs: number): P
   }
 }
 
+export interface QuarantinedMessage {
+  id: string;
+  mailboxId: string;
+  mailbox: string;
+  from: string;
+  subject: string;
+  receivedAt: string;
+  spamScore: number | null;
+}
+
+export interface QuarantineListing {
+  messages: QuarantinedMessage[];
+  /** Mailboxes the mail server failed on. */
+  failed: number;
+}
+
 export interface Domain {
   name: string;
   kind: string;
@@ -114,6 +130,42 @@ export class ControlPlaneClient {
       this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/retention`),
       this.token,
       { method: 'PUT', body: { retentionDays } },
+    );
+  }
+
+  /** Headers of quarantined messages in the organization's mailboxes (never their content). */
+  quarantine(organizationId: string, limit: number): Promise<QuarantineListing> {
+    return call(
+      'control-plane',
+      this.fetchImpl,
+      this.url(`/v1/organizations/${encodeURIComponent(organizationId)}/quarantine?limit=${limit}`),
+      this.token,
+    );
+  }
+
+  private quarantinedUrl(organizationId: string, mailboxId: string, emailId: string): string {
+    return this.url(
+      `/v1/organizations/${encodeURIComponent(organizationId)}/quarantine/${encodeURIComponent(mailboxId)}/${encodeURIComponent(emailId)}`,
+    );
+  }
+
+  async releaseQuarantined(organizationId: string, mailboxId: string, emailId: string): Promise<void> {
+    await call(
+      'control-plane',
+      this.fetchImpl,
+      `${this.quarantinedUrl(organizationId, mailboxId, emailId)}/release`,
+      this.token,
+      { method: 'POST' },
+    );
+  }
+
+  async deleteQuarantined(organizationId: string, mailboxId: string, emailId: string): Promise<void> {
+    await call(
+      'control-plane',
+      this.fetchImpl,
+      this.quarantinedUrl(organizationId, mailboxId, emailId),
+      this.token,
+      { method: 'DELETE' },
     );
   }
 
