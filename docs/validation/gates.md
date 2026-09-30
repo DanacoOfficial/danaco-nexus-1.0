@@ -1,0 +1,22 @@
+# Bramki faz — stan weryfikacji (2026-09-30)
+
+Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak dowodu, nie „nie działa”.
+
+| Faza | Wymóg | Dowód | Stan |
+|---|---|---|---|
+| F4 Account | testy, pokrycie ≥ 95% | `pnpm test` 225/225, 98,8% linii / 95,4% gałęzi | spełnione |
+| F6 Cloud | testy, pokrycie | 98,1% linii / 95,2% gałęzi | spełnione (E2E portalu → F14) |
+| F7 Copilot | testy, pokrycie | 98/98, 98,0% / 95,3% | spełnione (E2E portalu → F14, B-02) |
+| F8 | build Linux x64 + uruchomienie | `linux-x64-testing` zbudowany, test dymny, pakiet `.deb`/`.tar.xz` | częściowo: wariant oficjalny `linux-x64` nie zbudowany na hoście |
+| F8 | `browser_tests` Nexus | 15 testów, każdy osobno `[ OK ]` | spełnione |
+| F8 | `interactive_ui_tests` Nexus | `NexusSidebarShortcutTest` | otwarte — skrót klawiszowy nie otwiera panelu w teście (polecenie działa w `browser_tests`) |
+| F8 | profile rodzinne end-to-end | Account (integracja) + `sync_integration_tests FamilyPrefsSyncTest` 2/2 | spełnione |
+| F8 | MV3 + CWS | `RunsManifestV3ExtensionsFromWebStore` | spełnione |
+| F8 | Nexus Updater | branding, CUP (łatka 080), serwer 21 testów | otwarte: budowa i `updater_tests` |
+| F8 | Windows/macOS | `args.gn`, joby CI | poza hostem (B-05, runnery CI) |
+| F9 | widoki, axe, pl+en | WebUI 48 testów, axe dla stron; tłumaczenia z przeglądarki naprawione | spełnione dla widoków Nexus; upstream bez zmian |
+| F10 | skany | Semgrep 0, gitleaks 0, osv 0 (po nadpisaniu esbuild), Trivy obrazów 0 High/Critical | częściowo: ZAP, CodeQL, ASVS L2 — otwarte |
+| F11 | start < 2 s, NTP < 300 ms | skrypt pomiarowy; wynik orientacyjny na `*-testing` 3,0 s / 350 ms | otwarte: wymaga `linux-x64` oficjalnego i Edge |
+| F12 | CI, ochrona gałęzi, wydania | workflowy (actionlint), branch protection jako kod, release-please | spełnione lokalnie; nie uruchomione na GitHub |
+| F13 | dokumentacja | runbook, pakowanie, wydajność, model zagrożeń, runnery | częściowo |
+| F14 | E2E całości | — | otwarte |
