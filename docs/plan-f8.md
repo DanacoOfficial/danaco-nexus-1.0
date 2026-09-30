@@ -15,8 +15,10 @@ JMAP do Stalwarta 0.16 (przez BFF webmaila), a CalDAV/CardDAV zostają dla klien
 4. E2E na żywym Stalwarcie: utworzenie wydarzenia, zaproszenie drugiego użytkownika, odpowiedź
    z czytnika; kontakt dodany z nagłówka wiadomości i podpowiadany w redaktorze.
 
-## Weryfikacja przed kodem
+## Weryfikacja przed kodem (wykonana 2026-09-30)
 
-- Sprawdzić na stosie deweloperskim, które capability JMAP ogłasza Stalwart 0.16.24 w zasobie
-  sesji (`urn:ietf:params:jmap:contacts`, `urn:ietf:params:jmap:calendars`); brakujące pokryć
-  przez CalDAV/CardDAV w BFF i odnotować decyzję w ADR.
+Sesja JMAP Stalwarta 0.16.24 na stosie E2E ogłasza m.in. `urn:ietf:params:jmap:calendars`,
+`calendars:parse`, `contacts`, `contacts:parse`, `principals`, `principals:availability`,
+`filenode`, `quota`, `websocket`, `webpush-vapid`. Kalendarz, kontakty i wolny/zajęty są więc
+dostępne przez JMAP bez CalDAV/CardDAV w BFF; `calendars:parse` pozwala czytać zaproszenia iTIP
+z załączników `text/calendar` po stronie serwera.
