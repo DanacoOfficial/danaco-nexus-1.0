@@ -209,6 +209,47 @@ export function consentView(
   });
 }
 
+/**
+ * Sign-out confirmation of the provider (RP-initiated logout). `form` is the provider's hidden form
+ * with its anti-forgery field; the buttons submit it with or without ending the session.
+ */
+export function logoutView(locale: ViewLocale, nonce: string, form: string): string {
+  const t = LOGOUT_TEXT[locale];
+  return page({
+    locale,
+    title: t.title,
+    nonce,
+    body: `${form}<h1>${t.title}</h1><p>${t.intro}</p>
+<button type="submit" form="op.logoutForm" name="logout" value="yes" autofocus>${t.confirm}</button>
+<button type="submit" form="op.logoutForm" class="secondary">${t.stay}</button>`,
+  });
+}
+
+/** Shown when sign-out finished without a return address. */
+export function signedOutView(locale: ViewLocale, nonce: string): string {
+  const t = LOGOUT_TEXT[locale];
+  return page({ locale, title: t.done, nonce, body: `<h1>${t.done}</h1><p>${t.doneIntro}</p>` });
+}
+
+const LOGOUT_TEXT = {
+  pl: {
+    title: 'Wylogowanie',
+    intro: 'Czy wylogować Cię ze wszystkich aplikacji Nexus w tej przeglądarce?',
+    confirm: 'Wyloguj się',
+    stay: 'Pozostań zalogowany',
+    done: 'Wylogowano',
+    doneIntro: 'Możesz zamknąć tę kartę.',
+  },
+  en: {
+    title: 'Sign out',
+    intro: 'Sign out of all Nexus applications in this browser?',
+    confirm: 'Sign out',
+    stay: 'Stay signed in',
+    done: 'Signed out',
+    doneIntro: 'You can close this tab.',
+  },
+} as const;
+
 export function errorView(locale: ViewLocale, nonce: string, message: string): string {
   const t = text(locale);
   return page({
