@@ -21,6 +21,9 @@ export function setPageBridge(value: BrowserBridge): void {
 export async function startPage(define: () => void): Promise<void> {
   await loadBrowserStrings().catch(() => undefined);
   define();
+  // Side panels stay hidden until the page reports it has rendered.
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  globalThis.chrome?.send?.('showUI', []);
 }
 
 export function defineElement(tag: string, constructor: CustomElementConstructor): void {
