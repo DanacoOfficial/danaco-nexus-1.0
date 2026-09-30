@@ -8,6 +8,7 @@ strony, więc nie ma ekranu zgody. Szczegóły protokołu: ``nexus/oidc/serwis.p
 from __future__ import annotations
 
 import html
+import logging
 import uuid
 from datetime import datetime
 from typing import Any
@@ -22,7 +23,7 @@ from nexus.config import Settings
 from nexus.db import Database, UserSession, utcnow
 from nexus.oidc import serwis
 from nexus.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, Klient, odbiorcy
-from nexus.oidc.klucze import ALGORYTM, magazyn
+from nexus.oidc.klucze import ALGORYTM, BrakKlucza, magazyn
 from nexus.oidc.roszczenia import roszczenia_konta
 from nexus.oidc.tokeny import (
     TTL_DOSTEPU,
@@ -37,6 +38,7 @@ from nexus.oidc.tokeny import (
 )
 
 router = APIRouter(tags=["oidc"], include_in_schema=False)
+logger = logging.getLogger(__name__)
 
 BEZ_PAMIECI = {"Cache-Control": "no-store", "Pragma": "no-cache", "X-Robots-Tag": "noindex"}
 PUBLICZNE = {"Cache-Control": "public, max-age=300", "X-Robots-Tag": "noindex"}
@@ -130,7 +132,10 @@ async def konfiguracja(request: Request) -> Response:
 @router.get("/.well-known/jwks.json")
 async def jwks(request: Request) -> Response:
     klucze = magazyn(_ustawienia(request).oidc_klucze_dir)
-    klucze.aktywny()
+    try:
+        klucze.aktywny()
+    except BrakKlucza:
+        return _nieskonfigurowany()
     return _json({"keys": [klucz.jwk() for klucz in klucze.opublikowane()]}, naglowki=PUBLICZNE)
 
 
@@ -277,7 +282,11 @@ async def token(request: Request) -> Response:
         return _blad(blad.kod, blad.opis)
     if zasob and not ZASOBY[zasob] & set(zakresy):
         return _blad("invalid_target", "Przyznane zakresy nie obejmują tego zasobu.")
-    return await _odpowiedz_tokenu(request, klient, wydanie, zakresy, zasob)
+    try:
+        return await _odpowiedz_tokenu(request, klient, wydanie, zakresy, zasob)
+    except BrakKlucza:
+        logger.error("OIDC: brak klucza podpisu — uruchom nexus-cli oidc-klucze pokaz.")
+        return _nieskonfigurowany()
 
 
 @router.api_route("/oauth/userinfo", methods=["GET", "POST"])

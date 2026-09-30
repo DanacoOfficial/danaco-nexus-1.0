@@ -27,6 +27,10 @@ _KID = re.compile(r"^(\d{14})-[0-9a-f]{8}$")
 _FORMAT_CZASU = "%Y%m%d%H%M%S"
 
 
+class BrakKlucza(Exception):
+    """Nie ma klucza podpisu, a katalog nie pozwala go założyć."""
+
+
 @dataclass(frozen=True)
 class Klucz:
     kid: str
@@ -98,13 +102,20 @@ class MagazynKluczy:
         return next((klucz.publiczny for klucz in self.opublikowane() if klucz.kid == kid), None)
 
     def aktywny(self) -> Klucz:
-        """Najnowszy klucz; bez żadnego zakłada pierwszy (pod blokadą pliku — kilka procesów API)."""
+        """Najnowszy klucz; bez żadnego zakłada pierwszy (pod blokadą pliku — kilka procesów API).
+
+        Usługa na serwerze ma katalog konfiguracji tylko do odczytu (``ProtectSystem=strict``),
+        więc tam pierwszy klucz zakłada ``nexus-cli oidc-klucze pokaz``; tu zostaje ``BrakKlucza``.
+        """
         klucze = self.wszystkie()
         if klucze:
             return klucze[-1]
-        with self._blokada_pliku():
-            if not self._wczytaj():
-                self._zapisz_nowy()
+        try:
+            with self._blokada_pliku():
+                if not self._wczytaj():
+                    self._zapisz_nowy()
+        except OSError as blad:
+            raise BrakKlucza(f"Brak klucza podpisu w {self.katalog}: {blad.strerror}") from blad
         self._stan = None
         return self.wszystkie()[-1]
 
