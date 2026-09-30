@@ -1,11 +1,13 @@
 packages:
   - .
+# Install scripts run only where needed: swc ships its native binary through them; the rest
+# (telemetry, optional native speed-ups of Testcontainers' SSH client) work without.
 allowBuilds:
-  '@scarf/scarf': set this to true or false
-  '@swc/core': set this to true or false
-  cpu-features: set this to true or false
-  protobufjs: set this to true or false
-  ssh2: set this to true or false
+  '@scarf/scarf': false
+  '@swc/core': true
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
 minimumReleaseAgeExclude:
   - '@swc/core-darwin-arm64@1.16.12'
   - '@swc/core-darwin-x64@1.16.12'
@@ -38,3 +40,11 @@ onlyBuiltDependencies:
   - '@swc/core'
   - '@node-rs/argon2'
   - esbuild
+
+# Supply chain (F14): new releases wait a day, no git/tarball sub-dependencies, no trust downgrades.
+minimumReleaseAge: 1440
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+# why-is-node-running (vitest, dev only) 3.2.2 lost publish provenance; version pinned by integrity in the lockfile.
+trustPolicyExclude:
+  - why-is-node-running@3.2.2
