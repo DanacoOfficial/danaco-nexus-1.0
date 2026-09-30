@@ -13,6 +13,7 @@ import {
   type FileInfo,
   type Turn,
 } from "../api";
+import { komunikatDlaKlienta } from "../bledy";
 import { applyRunEvent, emptyAssistantTurn } from "../runState";
 
 interface Options {
@@ -44,7 +45,7 @@ export function useChat({ onUnauthorized, onOpened }: Options) {
       return;
     }
     if (failure instanceof ApiError && failure.status === 402) setBrakKredytow(true);
-    setError(failure instanceof Error ? failure.message : String(failure));
+    setError(komunikatDlaKlienta(failure));
   }, []);
 
   const refreshList = useCallback(() => {

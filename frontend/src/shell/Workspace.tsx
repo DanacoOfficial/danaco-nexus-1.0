@@ -11,9 +11,12 @@ import { AssistantMessage, UserMessage } from "../components/Turns";
 import { findModule, MODULES } from "../modules/registry";
 import { BrakKredytow } from "../platnosci/BrakKredytow";
 import { takeSharedContent } from "../share";
+import { Button } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
-import { applyTheme, nextTheme, saveTheme, storedTheme, type ThemeChoice } from "../theme";
-import { useEscZatrzymaj } from "./useEscZatrzymaj";
+import { przySmianiePreferencji } from "../preferencje";
+import { applyTheme, nextTheme, storedTheme, ustawMotyw, type ThemeChoice } from "../theme";
+import { CoTuJest } from "./CoTuJest";
+import { POLE_WIADOMOSCI, useEscZatrzymaj } from "./useEscZatrzymaj";
 import { unlockAudio } from "../voice/player";
 import { VoiceMode } from "../voice/VoiceMode";
 import { ArrowRightIcon, PanelIcon } from "./icons";
@@ -28,7 +31,8 @@ import { PasekPlanu } from "../platnosci/PasekPlanu";
 import { PasekKontaProbnego } from "./PasekKontaProbnego";
 import { adresRejestracji } from "../rejestracja";
 import { SCIEZKA, type Route } from "./route";
-import { TasksButton, TasksPanel, useActiveTasks } from "./TasksPanel";
+import { startApi } from "./startApi";
+import { TasksButton, TasksPanel, powiadomienieOZadaniu, useActiveTasks } from "./TasksPanel";
 import { Toasts, type Toast } from "./Toasts";
 import { displayTurn } from "./turnDisplay";
 import { useChat } from "./useChat";
@@ -126,6 +130,13 @@ interface Props {
 
 export function Workspace({ username, cloudUrl, gosc = false, route, navigate, onLoggedOut }: Props) {
   const [theme, setTheme] = useState<ThemeChoice>(storedTheme());
+  // Jedna droga zmiany motywu (menu konta, paleta, Ustawienia): zapis na koncie i zastosowanie.
+  const zmienMotyw = useCallback((wybor: ThemeChoice) => {
+    setTheme(wybor);
+    void ustawMotyw(wybor);
+  }, []);
+  // Motyw zapisany gdzie indziej (Ustawienia, wczytanie preferencji konta) dochodzi tu zdarzeniem.
+  useEffect(() => przySmianiePreferencji((dane) => setTheme(dane.motyw)), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // Wyjście z aplikacji ma swoje ujęcie w pakiecie ruchu; bez niego kliknięcie „Wyloguj”
   // gasiło okno w tej samej klatce i wyglądało jak awaria, a nie jak zamknięcie sesji.
@@ -157,6 +168,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   const [tasksOpen, setTasksOpen] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const scroller = useRef<HTMLDivElement>(null);
+  const widokCzatu = useRef<HTMLElement>(null);
   const stickToBottom = useRef(true);
 
   // Adres bywa aliasem („/m/chmura” zamiast „/m/cloud”), a cała powłoka — podświetlenie
@@ -178,6 +190,12 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
   activeIdRef.current = activeId;
   const currentIdRef = useRef(chat.currentId);
   currentIdRef.current = chat.currentId;
+
+  // Wylogowanie z menu konta i z palety: sesję zamykamy od razu; ujęcie przykrywa tylko ten moment.
+  const wyloguj = useCallback(() => {
+    setWylogowanie(true);
+    void api.logout().catch(() => undefined);
+  }, []);
 
   const dismissToast = useCallback((id: string) => setToasts((items) => items.filter((item) => item.id !== id)), []);
 
@@ -201,16 +219,13 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     chat.refreshList();
     const background = finished.filter((task) => task.conversation_id !== currentIdRef.current || activeIdRef.current !== "chat");
     if (!background.length) return;
-    setToasts((items) => [
-      ...items,
-      ...background.map((task) => ({
-        id: task.run_id,
-        title: "Zadanie zakończone",
-        body: task.title,
-        actionLabel: "Otwórz rozmowę",
-        onAction: () => openConversation(task.conversation_id),
-      })),
-    ]);
+    // Tytuł dymka wynika ze stanu zadania: anulowane nie ma udawać zakończonego powodzeniem.
+    void Promise.all(
+      background.map(async (task) => {
+        const status = await startApi.runStatus(task.run_id).then((odpowiedz) => odpowiedz.status).catch(() => null);
+        return powiadomienieOZadaniu(task, status, openConversation);
+      }),
+    ).then((dymki) => setToasts((items) => [...items, ...dymki]));
   });
 
   // Rozmowa z adresu strony (także po „wstecz” w przeglądarce).
@@ -266,8 +281,9 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
 
   // Esc zatrzymuje pracującego agenta (DESIGN_SYSTEM, rozdz. 2). Warunek zatrzymania
   // jest funkcją czystą w `useEscZatrzymaj`, więc da się go sprawdzić testem bez powłoki.
-  const biegTrwa = chat.activeRun !== null;
-  useEscZatrzymaj(biegTrwa, chat.stop);
+  // Hak działa tylko w widoku czatu: w module (Pliki, Ustawienia…) Esc nie dotyka zadania z rozmowy.
+  const biegTrwa = chat.activeRun !== null && activeId === "chat";
+  useEscZatrzymaj(biegTrwa, chat.stop, widokCzatu);
 
   const startVoice = () => {
     if (!voiceConfig?.available) {
@@ -357,7 +373,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         cloudUrl={cloudUrl}
         open={sidebarOpen}
         theme={theme}
-        onTheme={setTheme}
+        onTheme={zmienMotyw}
         onSelect={openConversation}
         onNew={() => {
           setSidebarOpen(false);
@@ -366,11 +382,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         }}
         onRename={(id, title) => void chat.rename(id, title)}
         onDelete={(id) => void chat.remove(id)}
-        onLogout={() => {
-          // Sesję zamykamy od razu; ujęcie przykrywa tylko ten moment.
-          setWylogowanie(true);
-          void api.logout().catch(() => undefined);
-        }}
+        onLogout={wyloguj}
         onClose={() => setSidebarOpen(false)}
         onZwin={() => zwinPanel(true)}
         zwiniety={panelZwiniety}
@@ -378,6 +390,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
         onDostep={() => navigate("/m/platnosci")}
       />
       <main
+        ref={widokCzatu}
         className="relative flex min-w-0 flex-1 flex-col bg-app"
         onDragOver={(event) => {
           event.preventDefault();
@@ -504,6 +517,7 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
                   Naciśnij <kbd className="rounded-sm border border-line px-1.5 py-0.5 font-mono text-xs">Ctrl</kbd>{" "}
                   <kbd className="rounded-sm border border-line px-1.5 py-0.5 font-mono text-xs">K</kbd>, aby otworzyć paletę poleceń.
                 </p>
+                <CoTuJest entries={entries} onOpenModule={(id) => navigate(`/m/${id}`)} />
               </div>
             ) : (
               <div className="space-y-7">
@@ -577,7 +591,8 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
             onPrefillConsumed={() => setPrefill("")}
             onVoice={voiceConfig?.available ? startVoice : undefined}
           />
-          <div className="py-1.5 text-center text-xs text-muted">
+          {/* Przy wysokości okna poniżej 480 px (powiększenie 200 %) każdy wiersz jest cenny: zastrzeżenie znika. */}
+          <div className="py-1.5 text-center text-xs text-muted [@media(max-height:480px)]:hidden">
             Danaco Nexus może się pomylić. Wyniki warto sprawdzić przed użyciem.
           </div>
         </div>
@@ -598,13 +613,16 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
     <main className="relative flex min-w-0 flex-1 flex-col bg-app">
       <header className="safe-top flex items-center gap-2 border-b border-line/60 px-3 py-2 md:hidden">
         <Logo size={24} className="rounded-md" />
-        {/* Etykieta paska, nie tytuł dokumentu: własny nagłówek rysuje moduł. Gdy oba były
-            `h1`, na telefonie ta sama nazwa padała dwa razy (np. „Obrazy” w pasku i w nagłówku
-            modułu), a czytnik ekranu ogłaszał dwa tytuły tej samej strony. */}
-        <p className="min-w-0 flex-1 truncate text-[15px] font-medium">{module?.label ?? "Moduł"}</p>
+        {/* Bez nazwy modułu: rysuje ją sam moduł (nagłówek) i dolny pasek. Powtórzona w górnym pasku
+            padała dwa razy (np. „Obrazy” w pasku i w nagłówku modułu), a czytnik ekranu ogłaszał
+            tę samą nazwę podwójnie – jedna nazwa na moduł. */}
+        <span className="min-w-0 flex-1" />
         <TasksButton tasks={tasks} onClick={() => setTasksOpen(true)} />
       </header>
-      <div className="min-h-0 flex-1">
+      {/* Ten sam pasek co nad czatem: brak sieci widać w każdym module, nie tylko w rozmowie. */}
+      <BezPolaczenia />
+      {/* `overflow-y-auto`: zabezpieczenie domyślne – moduł bez własnego przewijania nie ucina treści. */}
+      <div className="min-h-0 flex-1 overflow-y-auto">
         {module ? (
           <module.Page openConversation={openConversation} openModule={(id) => navigate(`/m/${id}`)} openChat={openChat} />
         ) : (
@@ -614,9 +632,9 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
               więc czytnik ekranu nie miał od czego zacząć — choć sam komunikat był na miejscu. */}
             <h1 className="text-xl font-semibold">Ten moduł nie jest dostępny</h1>
             <p className="max-w-sm text-sm text-muted">Moduł „{activeId}” nie jest zainstalowany w tej wersji Nexusa.</p>
-            <button type="button" className="rounded-xl bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent" onClick={() => navigate(SCIEZKA.czat)}>
+            <Button variant="primary" onClick={() => navigate(SCIEZKA.czat)}>
               Wróć do czatu
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -636,6 +654,19 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
       >
         Przejdź do treści
       </a>
+      {/* W widoku rozmowy treść to długa lista wypowiedzi – drugi odsyłacz prowadzi od razu do pola wiadomości. */}
+      {activeId === "chat" && (
+        <a
+          href="#pole-wiadomosci"
+          onClick={(zdarzenie) => {
+            zdarzenie.preventDefault();
+            document.querySelector<HTMLElement>(POLE_WIADOMOSCI)?.focus();
+          }}
+          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-(--z-toast) focus:rounded-md focus:bg-accent-fill focus:px-4 focus:py-2 focus:text-on-accent"
+        >
+          Przejdź do pola wiadomości
+        </a>
+      )}
       <NavRail
         entries={entries}
         activeId={activeId}
@@ -677,11 +708,11 @@ export function Workspace({ username, cloudUrl, gosc = false, route, navigate, o
           navigate(SCIEZKA.czat);
           chat.open(null);
         }}
-        onToggleTheme={() => {
-          const wybor = nextTheme(theme);
-          setTheme(wybor);
-          saveTheme(wybor);
-        }}
+        onToggleTheme={() => zmienMotyw(nextTheme(theme))}
+        onLogout={wyloguj}
+        onKomunikat={(tekst) =>
+          setToasts((items) => [...items, { id: `paleta-${Date.now()}`, title: "Nie udało się", body: tekst, wariant: "blad" }])
+        }
         onAsk={(pytanie) => {
           if (activeId !== "chat") navigate(chat.currentId ? `/c/${chat.currentId}` : SCIEZKA.czat);
           setPrefill(pytanie);

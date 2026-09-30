@@ -41,7 +41,11 @@ export interface DownloadInfo {
   sha256?: string;
 }
 
+/** Stan zakończonego zadania z `GET /api/runs/{id}` (pozostałe pola pomijamy). */
+export type StatusZadania = "queued" | "running" | "done" | "error" | "cancelled";
+
 export const startApi = {
+  runStatus: (runId: string) => apiRequest<{ status: StatusZadania }>("GET", `/api/runs/${runId}`),
   activeTasks: () => apiRequest<ActiveTask[]>("GET", "/api/w-toku"),
   pushKey: () => apiRequest<PushKey>("GET", "/api/push/klucz"),
   pushSubscribe: (subscription: PushSubscriptionJSON, name: string) =>

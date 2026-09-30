@@ -56,6 +56,14 @@ describe("panel wykorzystania dostępu", () => {
     await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/dobiega końca/));
   });
 
+  it("opis paska używa form bezosobowych", async () => {
+    odpowiedz(PELNE);
+    const { container } = render(<Kredyty />);
+    await waitFor(() => expect(screen.getByRole("meter", { name: "Wykorzystanie dostępu" })).toBeTruthy());
+    expect(container.textContent).toContain("ile pracy Nexusa wykorzystano w tym okresie");
+    expect(container.textContent).not.toMatch(/wykorzystałeś|będziesz musiał/);
+  });
+
   it("nie pokazuje niczego o silniku ani o kontach usługodawcy", async () => {
     odpowiedz(PELNE);
     const { container } = render(<Kredyty />);

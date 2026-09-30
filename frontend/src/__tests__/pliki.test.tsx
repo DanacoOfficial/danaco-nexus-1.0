@@ -87,6 +87,15 @@ describe("przestrzeń plików", () => {
     expect(karty[0]?.className).toContain("rounded-xl");
   });
 
+  it("moduł nie zagnieżdża drugiego głównego regionu (4.16)", async () => {
+    // Powłoka aplikacji ma już `main`; Pliki muszą używać `section`.
+    serwer();
+    const { container } = render(<PlikiPage />);
+    await waitFor(() => expect(screen.getByText("Umowa najmu")).toBeTruthy());
+    expect(container.querySelectorAll("main").length).toBe(0);
+    expect(container.querySelector("section")).toBeTruthy();
+  });
+
   it("moduł ma krótką etykietę mieszczącą się w pasku", () => {
     expect(modulPlikow.id).toBe("pliki");
     expect(modulPlikow.label.length).toBeLessThanOrEqual(9);

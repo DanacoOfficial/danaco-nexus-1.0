@@ -4,10 +4,16 @@ import { afterEach, describe, expect, it, beforeEach, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { DOMYSLNE, preferencje, zapiszPreferencje } from "../preferencje";
 import { apiRequest } from "../api";
-import { CoNowego } from "../modules/ustawienia";
+import { CoNowego, module as modulUstawien } from "../modules/ustawienia";
 
 vi.mock("../api", () => ({
   apiRequest: vi.fn(async (_metoda: string, _adres: string, cialo?: unknown) => cialo ?? {}),
+  api: {
+    voiceConfig: vi.fn(async () => {
+      throw new Error("brak konfiguracji głosu w teście");
+    }),
+  },
+  speakText: vi.fn(),
 }));
 
 describe("preferencje konta", () => {
@@ -61,5 +67,56 @@ describe("co nowego", () => {
 
     const { container } = render(<CoNowego />);
     await waitFor(() => expect(container.textContent).not.toContain("Co nowego"));
+  });
+});
+
+describe("konto i sesje logowania", () => {
+  afterEach(cleanup);
+
+  const PROFIL = {
+    email: "ala@example.pl",
+    name: "Ala",
+    company: "",
+    gosc: false,
+    wlasne_konto: true,
+    adres_potwierdzony: true,
+  };
+
+  function odpowiedzi(sesje: unknown[]) {
+    vi.mocked(apiRequest).mockImplementation(async (metoda: string, adres: string, cialo?: unknown) => {
+      if (adres === "/api/konto/sesje") return sesje;
+      if (adres === "/api/konto" && metoda === "GET") return PROFIL;
+      if (adres === "/api/konto" && metoda === "PATCH") return { ...PROFIL, ...(cialo as object) };
+      if (adres === "/api/nowosci") return { pozycje: [], wszystkich: 0, wydanie: "" };
+      return {};
+    });
+  }
+
+  it("sesje pokazują nazwę urządzenia, nie surowy User-Agent", async () => {
+    odpowiedzi([
+      {
+        biezaca: true,
+        utworzona: "2026-09-29T10:00:00Z",
+        ostatnio: "2026-09-29T10:05:00Z",
+        wygasa: "2026-10-29T10:00:00Z",
+        adres_ip: "203.0.113.5",
+        przegladarka: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36 Edg/140.0",
+      },
+    ]);
+    const Strona = modulUstawien.Page;
+    const { container } = render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    expect(await screen.findByText("Windows – Edge")).toBeTruthy();
+    expect(container.textContent).not.toContain("Mozilla/5.0");
+    expect(container.textContent).not.toContain("AppleWebKit");
+  });
+
+  it("komunikat „Zapisane.” trafia do obszaru role=status", async () => {
+    odpowiedzi([]);
+    const Strona = modulUstawien.Page;
+    render(<Strona openModule={() => undefined} openConversation={() => undefined} openChat={() => undefined} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Zapisz profil" }));
+    await waitFor(() =>
+      expect(screen.getAllByRole("status").some((el) => el.textContent === "Zapisane.")).toBe(true),
+    );
   });
 });

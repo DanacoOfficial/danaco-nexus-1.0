@@ -6,7 +6,7 @@ import { uploadFile } from "../../api";
 import { CloseIcon, EditIcon, FileIcon, PlusIcon, RefreshIcon, TrashIcon } from "../../components/icons";
 import { Markdown } from "../../components/Markdown";
 import type { ModulePageProps, NexusModule } from "../registry";
-import { errorText, researchApi, shortDate, type Collection, type Note, type SearchHit, type Source } from "../research/api";
+import { errorText, nazwaKolekcji, researchApi, shortDate, type Collection, type Note, type SearchHit, type Source } from "../research/api";
 import { hostname } from "../research/citations";
 import {
   ChatIcon,
@@ -19,20 +19,17 @@ import {
   SearchIcon,
   UploadIcon,
 } from "../research/icons";
-import { opoznienieKaskady } from "../../ui";
+import { Button, Checkbox, opoznienieKaskady, Select } from "../../ui";
+import { useConfirm, useZapytaj } from "../_biuro/ui";
 
 type Tab = "zrodla" | "notatki";
 type Opened = { type: "source"; id: string } | { type: "note"; id: string | null } | null;
 
 const KIND_ICONS = { strona: GlobeIcon, plik: FileIcon, praca: ScholarIcon, tekst: NoteIcon } as const;
 const KIND_LABELS = { strona: "Strona", plik: "Plik", praca: "Praca naukowa", tekst: "Tekst" } as const;
-const BUTTON =
-  "inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm transition-colors hover:bg-raised disabled:opacity-50";
 /** Nazwy kolekcji na start — najczęstsze szuflady, nie wymyślne przykłady. */
 const POCZATKOWE_KOLEKCJE = ["Klienci", "Umowy i faktury", "Przepisy i normy", "Nauka", "Projekt"];
 
-const PRIMARY =
-  "inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-50";
 
 function IndexBadge({ item }: { item: { indexed: boolean; index_error?: string } }) {
   if (item.index_error) return <span className="text-xs text-danger">Błąd indeksu</span>;
@@ -53,6 +50,8 @@ function SourceDetail({
 }) {
   const [source, setSource] = useState<Source | null>(null);
   const [error, setError] = useState("");
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
+  const [zapytaj, oknoPytania] = useZapytaj();
   useEffect(() => {
     setSource(null);
     researchApi
@@ -61,8 +60,15 @@ function SourceDetail({
       .catch((failure) => setError(errorText(failure)));
   }, [id]);
 
-  const remove = () => {
-    if (!source || !window.confirm(`Usunąć źródło „${source.title}”?`)) return;
+  const remove = async () => {
+    if (!source) return;
+    const zgoda = await potwierdz({
+      title: "Usunąć źródło?",
+      message: `Źródło „${source.title}” zostanie usunięte z kolekcji.`,
+      confirmLabel: "Usuń źródło",
+      danger: true,
+    });
+    if (!zgoda) return;
     researchApi
       .deleteSource(source.id)
       .then(() => {
@@ -81,9 +87,9 @@ function SourceDetail({
       })
       .catch((failure) => setError(errorText(failure)));
   };
-  const rename = () => {
+  const rename = async () => {
     if (!source) return;
-    const title = window.prompt("Tytuł źródła", source.title)?.trim();
+    const title = await zapytaj({ tytul: "Zmień tytuł źródła", etykieta: "Tytuł źródła", wartosc: source.title });
     if (!title || title === source.title) return;
     researchApi
       .updateSource(source.id, { title })
@@ -128,34 +134,31 @@ function SourceDetail({
             <p className="mt-2 rounded-lg bg-raised px-3 py-2 text-sm">{meta.citation}</p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" className={BUTTON} onClick={rename}>
+            <Button variant="secondary" size="sm" onClick={rename}>
               <EditIcon size={14} /> Tytuł
-            </button>
+            </Button>
             {source.index_error && (
-              <button type="button" className={BUTTON} onClick={reindex}>
+              <Button variant="secondary" size="sm" onClick={reindex}>
                 <RefreshIcon size={14} /> Indeksuj ponownie
-              </button>
+              </Button>
             )}
             {collections.length > 1 && (
-              <select
-                value=""
-                onChange={(event) => event.target.value && move(event.target.value)}
-                className="rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-                aria-label="Przenieś do kolekcji"
-              >
-                <option value="">Przenieś do…</option>
-                {collections
+              <Select
+                label="Przenieś do kolekcji"
+                hideLabel
+                size="sm"
+                className="w-48"
+                value={null}
+                placeholder="Przenieś do…"
+                onChange={move}
+                options={collections
                   .filter((item) => item.id !== source.collection_id)
-                  .map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-              </select>
+                  .map((item) => ({ value: item.id, label: nazwaKolekcji(item.name) }))}
+              />
             )}
-            <button type="button" className={`${BUTTON} ml-auto text-danger`} onClick={remove} aria-label="Usuń źródło">
+            <Button variant="destructive" size="sm" className="ml-auto" onClick={remove} aria-label="Usuń źródło">
               <TrashIcon size={14} />
-            </button>
+            </Button>
           </div>
           {source.index_error && <p className="mt-2 text-xs text-danger">{source.index_error}</p>}
           <div className="mt-4 border-t border-line pt-4 text-sm leading-6 break-words whitespace-pre-wrap">
@@ -163,6 +166,8 @@ function SourceDetail({
           </div>
         </>
       )}
+      {oknoPotwierdzenia}
+      {oknoPytania}
     </DetailFrame>
   );
 }
@@ -183,6 +188,7 @@ function NoteEditor({
   const [content, setContent] = useState(note?.content ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
 
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -200,8 +206,15 @@ function NoteEditor({
       .catch((failure) => setError(errorText(failure)))
       .finally(() => setBusy(false));
   };
-  const remove = () => {
-    if (!note || !window.confirm(`Usunąć notatkę „${note.title}”?`)) return;
+  const remove = async () => {
+    if (!note) return;
+    const zgoda = await potwierdz({
+      title: "Usunąć notatkę?",
+      message: `Notatka „${note.title}” zostanie usunięta.`,
+      confirmLabel: "Usuń notatkę",
+      danger: true,
+    });
+    if (!zgoda) return;
     researchApi
       .deleteNote(note.id)
       .then(() => {
@@ -232,13 +245,13 @@ function NoteEditor({
             className="min-h-60 flex-1 resize-y rounded-lg border border-line bg-app px-3 py-2 font-mono text-[13px] leading-6"
           />
           <div className="flex gap-2">
-            <button type="submit" className={PRIMARY} disabled={busy || !content.trim()}>
+            <Button variant="primary" size="sm" type="submit" disabled={busy || !content.trim()}>
               {busy && <span className="spinner size-3.5" />} Zapisz
-            </button>
+            </Button>
             {note && (
-              <button type="button" className={BUTTON} onClick={() => setEditing(false)}>
+              <Button variant="secondary" size="sm" onClick={() => setEditing(false)}>
                 Anuluj
-              </button>
+              </Button>
             )}
           </div>
         </form>
@@ -248,12 +261,12 @@ function NoteEditor({
             <h3 className="text-[17px] font-semibold">{note.title}</h3>
             <p className="mt-1 text-xs text-muted">Zmieniono {shortDate(note.updated_at)}</p>
             <div className="mt-3 flex gap-2">
-              <button type="button" className={BUTTON} onClick={() => setEditing(true)}>
+              <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
                 <EditIcon size={14} /> Edytuj
-              </button>
-              <button type="button" className={`${BUTTON} ml-auto text-danger`} onClick={remove} aria-label="Usuń notatkę">
+              </Button>
+              <Button variant="destructive" size="sm" className="ml-auto" onClick={remove} aria-label="Usuń notatkę">
                 <TrashIcon size={14} />
-              </button>
+              </Button>
             </div>
             <div className="mt-4 border-t border-line pt-4">
               <Markdown text={note.content} />
@@ -261,6 +274,7 @@ function NoteEditor({
           </>
         )
       )}
+      {oknoPotwierdzenia}
     </DetailFrame>
   );
 }
@@ -298,6 +312,8 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
   const [url, setUrl] = useState("");
   const [adding, setAdding] = useState(false);
   const [uploads, setUploads] = useState<{ name: string; progress: number }[]>([]);
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
+  const [zapytaj, oknoPytania] = useZapytaj();
   const [newCollection, setNewCollection] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[] | null>(null);
@@ -387,9 +403,9 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
       .catch((failure) => setError(errorText(failure)));
   };
 
-  const renameCollection = () => {
+  const renameCollection = async () => {
     if (!current) return;
-    const name = window.prompt("Nazwa kolekcji", current.name)?.trim();
+    const name = await zapytaj({ tytul: "Zmień nazwę kolekcji", etykieta: "Nazwa kolekcji", wartosc: current.name });
     if (!name || name === current.name) return;
     researchApi
       .updateCollection(current.id, { name })
@@ -397,11 +413,17 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
       .catch((failure) => setError(errorText(failure)));
   };
 
-  const deleteCollection = () => {
+  const deleteCollection = async () => {
     if (!current) return;
     const count = current.sources + current.notes;
     const warning = count ? ` Zostanie usuniętych ${count} źródeł i notatek.` : "";
-    if (!window.confirm(`Usunąć kolekcję „${current.name}”?${warning}`)) return;
+    const zgoda = await potwierdz({
+      title: "Usunąć kolekcję?",
+      message: `Kolekcja „${nazwaKolekcji(current.name)}” zostanie usunięta.${warning}`,
+      confirmLabel: "Usuń kolekcję",
+      danger: true,
+    });
+    if (!zgoda) return;
     researchApi
       .deleteCollection(current.id)
       .then(() => {
@@ -536,7 +558,7 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
             }`}
           >
             <LibraryIcon size={17} className="shrink-0 text-muted" />
-            <span className="min-w-0 flex-1 truncate text-sm">{item.name}</span>
+            <span className="min-w-0 flex-1 truncate text-sm">{nazwaKolekcji(item.name)}</span>
             <span className="text-xs text-muted tabular-nums">{item.sources + item.notes}</span>
           </button>
         ))}
@@ -562,7 +584,7 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
           <button type="button" className="icon-btn" onClick={() => setListOpen(true)} aria-label="Kolekcje">
             <LibraryIcon size={19} />
           </button>
-          <span className="min-w-0 truncate text-sm font-medium">{current?.name ?? "Baza wiedzy"}</span>
+          <span className="min-w-0 truncate text-sm font-medium">{current ? nazwaKolekcji(current.name) : "Baza wiedzy"}</span>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-3xl px-4 pt-5 pb-28 md:px-8">
@@ -581,9 +603,9 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                   Zbieraj strony, pliki, prace naukowe i notatki w kolekcjach. Nexus przeszukuje je po znaczeniu i odpowiada
                   na pytania na ich podstawie.
                 </p>
-                <button type="button" className={`${PRIMARY} mt-6`} onClick={() => setNewCollection("")}>
+                <Button variant="primary" size="sm" className="mt-6" onClick={() => setNewCollection("")}>
                   <PlusIcon size={16} /> Nowa kolekcja
-                </button>
+                </Button>
                 {/* Pusty moduł kończył się jednym przyciskiem i pytaniem, jak nazwać kolekcję.
                   Gotowe nazwy pokazują, do czego ta szuflada służy, i zakładają ją jednym
                   kliknięciem — nazwę zawsze można potem zmienić. */}
@@ -605,7 +627,7 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
               <>
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-xl font-semibold tracking-tight md:text-2xl">{current.name}</h2>
+                    <h2 className="truncate text-xl font-semibold tracking-tight md:text-2xl">{nazwaKolekcji(current.name)}</h2>
                     <p className="text-sm text-muted">
                       {current.sources} źródeł · {current.notes} notatek
                       {current.description ? ` · ${current.description}` : ""}
@@ -631,14 +653,14 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                       aria-label="Adres strony"
                     />
                   </label>
-                  <button type="submit" className={PRIMARY} disabled={adding || !url.trim()}>
+                  <Button variant="primary" size="sm" type="submit" disabled={adding || !url.trim()}>
                     {adding ? <span className="spinner size-3.5" /> : <PlusIcon size={15} />} Dodaj
-                  </button>
+                  </Button>
                 </form>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" className={BUTTON} onClick={() => fileInput.current?.click()}>
+                  <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>
                     <UploadIcon size={15} /> Plik
-                  </button>
+                  </Button>
                   <input
                     ref={fileInput}
                     type="file"
@@ -648,24 +670,25 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                     accept=".pdf,.txt,.md,.csv,.json,.html,.htm,.docx,.doc,.odt,.rtf,.pptx,.xlsx,.epub"
                     onChange={(event) => addFiles(event.target.files)}
                   />
-                  <button
-                    type="button"
-                    className={BUTTON}
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       setTab("notatki");
                       setOpened({ type: "note", id: null });
                     }}
                   >
                     <NoteIcon size={15} /> Notatka
-                  </button>
-                  <button
-                    type="button"
-                    className={`${BUTTON} ml-auto`}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="ml-auto"
                     onClick={() => startChat(true)}
                     disabled={current.sources + current.notes === 0}
                   >
                     <ChatIcon size={15} /> Rozmawiaj z kolekcją
-                  </button>
+                  </Button>
                 </div>
                 {uploads.length > 0 && (
                   <ul className="mt-3 space-y-1.5">
@@ -752,12 +775,10 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                           const KindIcon = KIND_ICONS[item.kind] ?? FileIcon;
                           return (
                             <li key={item.id} className="flex items-start gap-3 py-2.5">
-                              <input
-                                type="checkbox"
+                              <Checkbox
                                 checked={selected.has(item.id)}
                                 onChange={() => toggle(item.id)}
-                                className="mt-1 size-4 shrink-0 accent-[var(--accent)]"
-                                aria-label={`Wybierz: ${item.title}`}
+                                ariaLabel={`Wybierz: ${item.title}`}
                               />
                               <button
                                 type="button"
@@ -781,12 +802,10 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                       {tab === "notatki" &&
                         notes.map((item) => (
                           <li key={item.id} className="flex items-start gap-3 py-2.5">
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               checked={selected.has(item.id)}
                               onChange={() => toggle(item.id)}
-                              className="mt-1 size-4 shrink-0 accent-[var(--accent)]"
-                              aria-label={`Wybierz: ${item.title}`}
+                              ariaLabel={`Wybierz: ${item.title}`}
                             />
                             <button
                               type="button"
@@ -828,9 +847,9 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                 placeholder="Pytanie do wybranych dokumentów (opcjonalnie)"
                 className="min-w-0 flex-1 rounded-lg border border-line bg-app px-3 py-1.5 text-sm"
               />
-              <button type="button" className={PRIMARY} onClick={() => startChat(false)}>
+              <Button variant="primary" size="sm" onClick={() => startChat(false)}>
                 <ChatIcon size={15} /> Rozmawiaj
-              </button>
+              </Button>
               <button type="button" className="icon-btn" onClick={() => setSelected(new Set())} aria-label="Wyczyść wybór">
                 <CloseIcon size={17} />
               </button>
@@ -856,6 +875,8 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
           onChanged={refresh}
         />
       )}
+      {oknoPotwierdzenia}
+      {oknoPytania}
     </div>
   );
 }

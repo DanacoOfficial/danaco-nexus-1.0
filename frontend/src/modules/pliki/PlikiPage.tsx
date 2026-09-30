@@ -49,6 +49,9 @@ export function PlikiPage() {
   const [przestrzen, setPrzestrzen] = useState<Przestrzen | null>(null);
   const [zaznaczone, setZaznaczone] = useState<Set<string>>(new Set());
   const [blad, setBlad] = useState("");
+  // Nieudane wczytanie listy to stan błędu, a nie pustka: „Tu jeszcze nic nie ma” przy braku sieci
+  // sugerowało, że pliki zniknęły.
+  const [bladListy, setBladListy] = useState(false);
   const [potwierdz, oknoPotwierdzenia] = useConfirm();
   const [powiadom, powiadomienie] = useToast();
   const wysylka = useRef<HTMLInputElement>(null);
@@ -68,8 +71,12 @@ export function PlikiPage() {
       .then((wynik) => {
         setPliki(wynik.pliki);
         setPrzestrzen(wynik.przestrzen);
+        setBladListy(false);
       })
-      .catch((awaria) => setBlad(describe(awaria)));
+      .catch((awaria) => {
+        setBladListy(true);
+        setBlad(describe(awaria));
+      });
   }, [wybrany, rodzaj, szukane]);
 
   useEffect(wczytajKatalogi, [wczytajKatalogi]);
@@ -180,7 +187,30 @@ export function PlikiPage() {
     return katalogi?.find((pozycja) => pozycja.id === wybrany)?.nazwa ?? "Katalog";
   }, [wybrany, katalogi]);
 
-  if (!katalogi) return <Loading />;
+  if (!katalogi) {
+    // Bez katalogów nie ma czego narysować; przy błędzie (brak sieci) ekran nie może wisieć
+    // na „Wczytywanie…” w nieskończoność.
+    return blad ? (
+      <div className="flex h-full items-center justify-center">
+        <EmptyState icon={<FolderIcon size={26} />} title="Nie udało się wczytać plików">
+          <p>{blad}</p>
+          <button
+            type="button"
+            className={`${buttonClass.secondary} mt-4`}
+            onClick={() => {
+              setBlad("");
+              wczytajKatalogi();
+              wczytajPliki();
+            }}
+          >
+            Spróbuj ponownie
+          </button>
+        </EmptyState>
+      </div>
+    ) : (
+      <Loading />
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0 bg-app">
@@ -258,7 +288,7 @@ export function PlikiPage() {
         {przestrzen && <PasekPrzestrzeni przestrzen={przestrzen} />}
       </nav>
 
-      <main className="flex min-w-0 flex-1 flex-col">
+      <section className="flex min-w-0 flex-1 flex-col">
         <header className="border-b border-line px-5 py-4">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="font-heading text-lg font-semibold">{nazwaWidoku}</h2>
@@ -338,7 +368,14 @@ export function PlikiPage() {
         )}
 
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
-          {pliki === null ? (
+          {bladListy ? (
+            <EmptyState icon={<FolderIcon size={26} />} title="Nie udało się wczytać plików">
+              <p>Twoje pliki są bezpieczne. Sprawdź połączenie i spróbuj ponownie.</p>
+              <button type="button" className={`${buttonClass.secondary} mt-4`} onClick={wczytajPliki}>
+                Spróbuj ponownie
+              </button>
+            </EmptyState>
+          ) : pliki === null ? (
             <Loading />
           ) : pliki.length === 0 ? (
             <EmptyState icon={<FolderIcon size={26} />} title="Tu jeszcze nic nie ma">
@@ -410,7 +447,7 @@ export function PlikiPage() {
             </Stagger>
           )}
         </div>
-      </main>
+      </section>
       {oknoPotwierdzenia}
       {powiadomienie}
     </div>

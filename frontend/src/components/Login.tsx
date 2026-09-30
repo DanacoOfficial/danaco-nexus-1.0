@@ -5,6 +5,7 @@ import { api } from "../api";
 import { adresRejestracji } from "../rejestracja";
 import { EkranPrzejscia, ograniczonyRuch, useOtwarcie, ZnakRuchu } from "../ruch";
 import { safeNext, SCIEZKA } from "../shell/route";
+import { Button } from "../ui/Button";
 import { Logo } from "./icons";
 
 const input =
@@ -110,13 +111,9 @@ export function Login({ onLoggedIn }: { onLoggedIn: (username: string) => void }
             {error}
           </div>
         )}
-        <button
-          type="submit"
-          disabled={busy}
-          className="mt-7 h-11 w-full rounded-md bg-accent-fill font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-60"
-        >
+        <Button type="submit" variant="primary" fullWidth disabled={busy} className="mt-7">
           {busy ? "Logowanie…" : "Zaloguj się"}
-        </button>
+        </Button>
         {/* Ekran logowania jest też pierwszym ekranem nowej osoby, która kliknęła „Kup” albo otworzyła
           aplikację zainstalowaną z przeglądarki — bez tych odsyłaczy nie miała dokąd pójść. */}
         <nav aria-label="Konto" className="mt-6 flex flex-col items-center gap-2 text-sm">

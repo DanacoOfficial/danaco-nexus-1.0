@@ -1,11 +1,14 @@
 // Panel boczny: nowa rozmowa, historia, chmura osobista, instalacja aplikacji, motyw, konto.
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { ConversationSummary } from "../api";
+import { useConfirm } from "../modules/_biuro/ui";
+import { Menu } from "../ui/Menu";
+import { useOknoModalne } from "../ui/useOknoModalne";
 import { usePwa } from "../pwa";
 import { CardIcon, MoreIcon, PanelIcon, SearchIcon, SettingsIcon } from "../shell/icons";
 import { PasekDostepu } from "../platnosci/PasekDostepu";
-import { nextTheme, saveTheme, type ThemeChoice } from "../theme";
+import type { ThemeChoice } from "../theme";
 import {
   ChevronIcon,
   CloseIcon,
@@ -29,6 +32,7 @@ interface Props {
   cloudUrl: string;
   open: boolean;
   theme: ThemeChoice;
+  /** Wybór motywu z menu konta; powłoka zapisuje go jedną funkcją zmiany motywu (`ustawMotyw`). */
   onTheme: (theme: ThemeChoice) => void;
   onSelect: (id: string) => void;
   onNew: () => void;
@@ -46,7 +50,11 @@ interface Props {
   onClose: () => void;
 }
 
-const THEME_LABELS: Record<ThemeChoice, string> = { dark: "Motyw ciemny", light: "Motyw jasny", system: "Motyw systemu" };
+const OPCJE_MOTYWU: Array<{ wartosc: ThemeChoice; nazwa: string; Ikona: typeof MoonIcon }> = [
+  { wartosc: "dark", nazwa: "Ciemny", Ikona: MoonIcon },
+  { wartosc: "light", nazwa: "Jasny", Ikona: SunIcon },
+  { wartosc: "system", nazwa: "Jak w systemie", Ikona: MonitorIcon },
+];
 
 function groupLabel(date: Date): string {
   const today = new Date();
@@ -58,21 +66,37 @@ function groupLabel(date: Date): string {
   return date.toLocaleDateString("pl-PL", { month: "long", year: "numeric" });
 }
 
-/** Pozycja menu konta: ikona, nazwa, całe pole klikalne. */
-const pozycjaMenu =
-  "flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-sm text-fg transition-colors hover:bg-hover";
-
 const navItem =
   "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-fg transition-colors hover:bg-hover";
 
+/**
+ * Klawiatura otwartej szuflady rozmów (telefon): pułapka fokusu, Esc i powrót fokusu do przycisku
+ * historii. Montowana z krótkim opóźnieniem – w chwili otwarcia panel jest jeszcze
+ * `invisible` i nie przyjąłby fokusu.
+ */
+function KlawiaturaSzuflady({ panel, onClose }: { panel: RefObject<HTMLElement | null>; onClose: () => void }) {
+  const [gotowa, setGotowa] = useState(false);
+  useEffect(() => {
+    // Krótkie opóźnienie zamiast jednej klatki: przejście `visibility` zaczyna się dopiero po
+    // przeliczeniu stylów, a panel jest ogniskowalny, gdy przestaje być `invisible`.
+    const czas = window.setTimeout(() => setGotowa(true), 60);
+    return () => window.clearTimeout(czas);
+  }, []);
+  return gotowa ? <Pulapka panel={panel} onClose={onClose} /> : null;
+}
+
+function Pulapka({ panel, onClose }: { panel: RefObject<HTMLElement | null>; onClose: () => void }) {
+  useOknoModalne(panel, onClose);
+  return null;
+}
+
 export function Sidebar(props: Props) {
+  const panel = useRef<HTMLElement>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [iosHelp, setIosHelp] = useState(false);
-  const [kontoOtwarte, setKontoOtwarte] = useState(false);
   const pwa = usePwa();
   const [szukane, setSzukane] = useState("");
-  const [menuOtwarte, setMenuOtwarte] = useState(false);
   // Szukamy bez znaków diakrytycznych i wielkości liter: „umowa” ma znaleźć „Umowę”.
   const igla = szukane.trim().toLocaleLowerCase("pl-PL");
   const widoczne = igla
@@ -86,16 +110,40 @@ export function Sidebar(props: Props) {
     else groups.push([label, [conversation]]);
   }
 
+  // Potwierdzenie w oknie aplikacji (jak w modułach), nie w oknie przeglądarki.
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
+  const usunRozmowe = async (conversation: ConversationSummary) => {
+    // Usunięcie rozmowy z trwającym zadaniem kończy je razem z procesami
+    // w tle (piaskownica agenta), więc pytanie mówi o tym wprost.
+    const zgoda = await potwierdz(
+      conversation.active
+        ? {
+            title: "Zakończyć zadanie i usunąć rozmowę?",
+            message: (
+              <>
+                <p>Rozmowa „{conversation.title}” ma trwające zadanie.</p>
+                <p className="mt-2">
+                  Usunięcie zakończy je i wszystkie procesy uruchomione w tej rozmowie, także w tle, oraz skasuje
+                  rozmowę wraz z plikami.
+                </p>
+              </>
+            ),
+            confirmLabel: "Zakończ i usuń",
+            danger: true,
+          }
+        : {
+            title: "Usunąć rozmowę?",
+            message: <p>Rozmowa „{conversation.title}” zostanie usunięta wraz z jej plikami.</p>,
+            confirmLabel: "Usuń",
+            danger: true,
+          },
+    );
+    if (zgoda) props.onDelete(conversation.id);
+  };
+
   const commit = (id: string) => {
     if (draft.trim()) props.onRename(id, draft.trim());
     setEditing(null);
-  };
-
-  const ThemeIcon = props.theme === "dark" ? MoonIcon : props.theme === "light" ? SunIcon : MonitorIcon;
-  const changeTheme = () => {
-    const next = nextTheme(props.theme);
-    saveTheme(next);
-    props.onTheme(next);
   };
 
   return (
@@ -122,7 +170,13 @@ export function Sidebar(props: Props) {
           props.open ? "translate-x-0 shadow-2xl" : "invisible -translate-x-full"
         } ${props.zwiniety ? "md:hidden" : "md:flex"}`}
         aria-label="Panel boczny"
+        ref={panel}
+        tabIndex={-1}
+        // Otwarta szuflada (telefon) jest oknem modalnym; na komputerze panel to zwykły obszar.
+        role={props.open ? "dialog" : undefined}
+        aria-modal={props.open ? true : undefined}
       >
+        {props.open && <KlawiaturaSzuflady panel={panel} onClose={props.onClose} />}
         <div className="titlebar-drag flex items-center gap-2.5 px-4 pt-3 pb-2">
           {/* Na komputerze logo jest na pasku modułów obok. */}
           <Logo size={28} className="md:hidden" />
@@ -173,41 +227,6 @@ export function Sidebar(props: Props) {
           >
             <PlusIcon size={18} />
           </button>
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() => setMenuOtwarte((otwarte) => !otwarte)}
-              className="icon-btn z-etykieta size-9 rounded-lg"
-              data-etykieta="Więcej"
-              data-strona="lewo"
-              aria-haspopup="menu"
-              aria-expanded={menuOtwarte}
-              aria-label="Więcej działań"
-            >
-              <MoreIcon size={18} />
-            </button>
-            {menuOtwarte && (
-              <div
-                role="menu"
-                className="absolute top-full right-0 z-20 mt-1 w-56 rounded-xl border border-line bg-raised p-1 shadow-[var(--shadow-floating)]"
-              >
-                {/* To menu dotyczy panelu rozmów, nie konta. Ustawienia i wylogowanie
-                  stoją w menu konta na dole — powtarzanie ich tutaj kazało zgadywać,
-                  czym te dwa menu się różnią. */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setMenuOtwarte(false);
-                    props.onZwin();
-                  }}
-                  className={`${navItem} hidden md:flex`}
-                >
-                  <PanelIcon size={16} /> Zwiń panel rozmów
-                </button>
-              </div>
-            )}
-          </div>
         </div>
 
         <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-2" aria-label="Historia rozmów">
@@ -224,19 +243,24 @@ export function Sidebar(props: Props) {
                     {editing === conversation.id ? (
                       <input
                         autoFocus
+                        aria-label="Nazwa rozmowy"
                         className="m-1 w-full rounded-md border border-accent bg-app px-2 py-1 text-sm outline-none"
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
                         onBlur={() => commit(conversation.id)}
                         onKeyDown={(event) => {
                           if (event.key === "Enter") commit(conversation.id);
-                          if (event.key === "Escape") setEditing(null);
+                          if (event.key === "Escape") {
+                            // Esc anuluje edycję i nie idzie dalej (nie zatrzymuje zadania w czacie).
+                            event.preventDefault();
+                            setEditing(null);
+                          }
                         }}
                       />
                     ) : (
                       <button
                         type="button"
-                        className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm"
+                        className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm max-md:min-h-11 max-md:pr-12"
                         onClick={() => props.onSelect(conversation.id)}
                         title={conversation.title}
                       >
@@ -245,10 +269,43 @@ export function Sidebar(props: Props) {
                       </button>
                     )}
                     {editing !== conversation.id && (
+                      // Na telefonie jedno menu „…” (cel 44 px) zamiast dwóch ikon, które
+                      // nachodziły na tytuł; na komputerze ikony pokazują się po wskazaniu.
+                      <div className="absolute top-1/2 right-0.5 -translate-y-1/2 md:hidden">
+                        <Menu
+                          label="Działania rozmowy"
+                          align="end"
+                          trigger={
+                            <button type="button" className="icon-btn size-11" aria-label={`Działania rozmowy: ${conversation.title}`}>
+                              <MoreIcon size={18} />
+                            </button>
+                          }
+                          items={[
+                            {
+                              id: "nazwa",
+                              label: "Zmień nazwę",
+                              icon: <EditIcon size={14} />,
+                              onSelect: () => {
+                                setEditing(conversation.id);
+                                setDraft(conversation.title);
+                              },
+                            },
+                            {
+                              id: "usun",
+                              label: "Usuń rozmowę",
+                              icon: <TrashIcon size={14} />,
+                              destructive: true,
+                              onSelect: () => void usunRozmowe(conversation),
+                            },
+                          ]}
+                        />
+                      </div>
+                    )}
+                    {editing !== conversation.id && (
                       <div
-                        className={`absolute right-1 flex gap-0.5 rounded-md bg-hover pl-2 ${
-                          active ? "flex" : "hidden group-hover:flex group-focus-within:flex"
-                        } max-md:flex max-md:bg-transparent`}
+                        className={`absolute right-1 gap-0.5 rounded-md bg-hover pl-2 ${
+                          active ? "hidden md:flex" : "hidden md:group-hover:flex md:group-focus-within:flex"
+                        }`}
                       >
                         <button
                           type="button"
@@ -265,18 +322,7 @@ export function Sidebar(props: Props) {
                           type="button"
                           className="icon-btn size-7 hover:text-danger"
                           aria-label="Usuń rozmowę"
-                          onClick={() => {
-                            // Usunięcie rozmowy z trwającym zadaniem kończy je razem z procesami
-                            // w tle (piaskownica agenta), więc pytanie mówi o tym wprost.
-                            const pytanie = conversation.active
-                              ? `Rozmowa „${conversation.title}” ma trwające zadanie.\n\n` +
-                                "Usunięcie zakończy je i wszystkie procesy uruchomione w tej rozmowie, " +
-                                "także w tle, oraz skasuje rozmowę wraz z plikami.\n\nZakończyć i usunąć?"
-                              : `Usunąć rozmowę „${conversation.title}” wraz z jej plikami?`;
-                            if (window.confirm(pytanie)) {
-                              props.onDelete(conversation.id);
-                            }
-                          }}
+                          onClick={() => void usunRozmowe(conversation)}
                         >
                           <TrashIcon size={14} />
                         </button>
@@ -318,88 +364,60 @@ export function Sidebar(props: Props) {
               <b>Do ekranu początkowego</b>. Nexus otworzy się jak zwykła aplikacja, na pełnym ekranie.
             </p>
           )}
+          {/* Pasek dostępu stoi poza menu: to wskaźnik, nie pozycja menu (role=menu dopuszcza
+            tylko pozycje), a przy okazji stan dostępu widać bez otwierania czegokolwiek. */}
+          {props.onDostep && <PasekDostepu onOtworz={props.onDostep} />}
           {/* Konto jest wejściem do wszystkiego, co dotyczy „mnie”: ustawień, wyglądu,
-            stanu dostępu, rozliczeń i wyjścia. Wcześniej stały tu dwie ikony bez nazwy
-            i nic poza nimi — reszta była rozsypana po modułach albo nie było jej wcale. */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setKontoOtwarte((stan) => !stan)}
-              aria-expanded={kontoOtwarte}
-              aria-haspopup="menu"
-              className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-hover"
-            >
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-fill text-sm font-semibold text-on-accent">
-                {props.username.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{props.username}</span>
-                <span className="block truncate text-xs text-muted">Konto, plan i ustawienia</span>
-              </span>
-              <ChevronIcon size={16} className={`shrink-0 text-muted transition-transform ${kontoOtwarte ? "rotate-180" : ""}`} />
-            </button>
-            {kontoOtwarte && (
-              <div
-                role="menu"
-                className="absolute bottom-full left-2 z-20 mb-1 w-[calc(100%-1rem)] overflow-hidden rounded-xl border border-line bg-raised shadow-lg"
+            planu i wyjścia. Menu z `ui/Menu`: strzałki, Home, End, Esc i fokus na pozycjach. */}
+          <Menu
+            label="Konto"
+            side="top"
+            align="start"
+            className="flex w-full"
+            trigger={
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left transition-colors hover:bg-hover"
               >
-                {props.onUstawienia && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setKontoOtwarte(false);
-                      props.onUstawienia?.();
-                    }}
-                    className={pozycjaMenu}
-                  >
-                    <SettingsIcon size={16} /> Ustawienia
-                  </button>
-                )}
-                {props.onDostep && (
-                  <>
-                    {/* Stan dostępu wprost w menu: żeby go sprawdzić, nie trzeba wychodzić
-                      z rozmowy do modułu Płatności. Pasek bez liczb, jak wszędzie indziej. */}
-                    <div className="border-b border-line/60">
-                      <PasekDostepu onOtworz={() => {
-                        setKontoOtwarte(false);
-                        props.onDostep?.();
-                      }} />
-                    </div>
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setKontoOtwarte(false);
-                        props.onDostep?.();
-                      }}
-                      className={pozycjaMenu}
-                    >
-                      <CardIcon size={16} /> Plan i dostęp
-                    </button>
-                  </>
-                )}
-                {/* Motyw zostaje przełącznikiem: jedno kliknięcie zmienia wygląd i mówi,
-                  co jest ustawione teraz — bez schodzenia do osobnego ekranu. */}
-                <button type="button" role="menuitem" onClick={changeTheme} className={pozycjaMenu}>
-                  <ThemeIcon size={16} /> {THEME_LABELS[props.theme]}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    setKontoOtwarte(false);
-                    props.onLogout();
-                  }}
-                  className={`${pozycjaMenu} border-t border-line/60 text-danger`}
-                >
-                  <LogoutIcon size={16} /> Wyloguj
-                </button>
-              </div>
-            )}
-          </div>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-fill text-sm font-semibold text-on-accent">
+                  {props.username.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{props.username}</span>
+                  <span className="block truncate text-xs text-muted">Konto, plan i ustawienia</span>
+                </span>
+                <ChevronIcon size={16} className="shrink-0 text-muted" />
+              </button>
+            }
+            items={[
+              ...(props.onUstawienia
+                ? [{ id: "ustawienia", label: "Ustawienia", icon: <SettingsIcon size={16} />, onSelect: props.onUstawienia }]
+                : []),
+              ...(props.onDostep
+                ? [{ id: "plan", label: "Plan i dostęp", icon: <CardIcon size={16} />, onSelect: props.onDostep }]
+                : []),
+              { type: "separator" as const },
+              // Motyw: trzy nazwane opcje z zaznaczeniem zamiast przełącznika w cyklu –
+              // widać, co jest ustawione, i można wybrać wprost.
+              {
+                type: "group" as const,
+                label: "Motyw",
+                items: OPCJE_MOTYWU.map(({ wartosc, nazwa, Ikona }) => ({
+                  id: `motyw-${wartosc}`,
+                  label: nazwa,
+                  icon: <Ikona size={16} />,
+                  checked: props.theme === wartosc,
+                  onSelect: () => props.onTheme(wartosc),
+                })),
+              },
+              { type: "separator" as const },
+              { id: "wyloguj", label: "Wyloguj", icon: <LogoutIcon size={16} />, destructive: true, onSelect: props.onLogout },
+            ]}
+          />
         </div>
       </aside>
+      {/* Poza `aside`: jego przesunięcie tworzy własny układ odniesienia dla `fixed`, a okno ma zakrywać cały ekran. */}
+      {oknoPotwierdzenia}
     </>
   );
 }

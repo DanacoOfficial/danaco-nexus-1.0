@@ -170,3 +170,82 @@ def test_terminal_nie_siega_uslug_na_petli_zwrotnej_serwera(
     assert dane["kod"] != 0
     assert "Failed to connect" in dane["wyjscie"] or "Could not connect" in dane["wyjscie"], dane["wyjscie"]
     _uruchomienia.clear()
+
+
+def test_nawiasy_w_cudzyslowie_to_zwykly_argument(
+    client: TestClient,  # noqa: F811
+    settings: Settings,  # noqa: F811
+) -> None:
+    """`python3 -c "print(2+2)"` i `node -e "console.log(1)"` były odrzucane przez nawiasy."""
+    z_projektem(client, settings)
+    if shutil.which("python3") is None:
+        pytest.skip("brak python3")
+    wynik = client.post(
+        f"/api/kod/projekty/{PROJEKT}/polecenie",
+        json={"polecenie": 'python3 -c "print(2+2)"'},
+        headers=HEADERS,
+    )
+    assert wynik.status_code == 200, wynik.text
+    assert wynik.json()["wyjscie"].strip() == "4"
+    if shutil.which("node") is not None:
+        wynik = client.post(
+            f"/api/kod/projekty/{PROJEKT}/polecenie",
+            json={"polecenie": "node -e \"console.log(1)\""},
+            headers=HEADERS,
+        )
+        assert wynik.status_code == 200, wynik.text
+        assert wynik.json()["wyjscie"].strip() == "1"
+
+
+@pytest.mark.parametrize(
+    "polecenie",
+    [
+        'python3 -c "print(2+2)"',
+        "node -e \"console.log(1)\"",
+        "echo 'a | b; c > d'",
+        'echo "$(nie-podstawia)"',
+        r"echo a\;b",
+    ],
+)
+def test_rozbierz_przepuszcza_znaki_w_cudzyslowie(polecenie: str, tmp_path) -> None:  # noqa: ANN001
+    from nexus.api.modules.kod import _rozbierz
+
+    assert _rozbierz(polecenie, tmp_path)[0] in {"python3", "node", "echo"}
+
+
+@pytest.mark.parametrize(
+    "polecenie",
+    ["ls | wc -l", "echo a > plik", "cat < plik", "ls; ls", "ls && ls", 'echo "a" | wc'],
+)
+def test_potoki_i_przekierowania_maja_wlasny_komunikat(polecenie: str, tmp_path) -> None:  # noqa: ANN001
+    from fastapi import HTTPException
+
+    from nexus.api.modules.kod import _rozbierz
+
+    with pytest.raises(HTTPException) as blad:
+        _rozbierz(polecenie, tmp_path)
+    assert blad.value.status_code == 422
+    assert "potoki, przekierowania i łączenie poleceń nie są obsługiwane" in blad.value.detail.lower()
+
+
+def test_program_spoza_wykazu_ma_komunikat_o_programie(tmp_path) -> None:  # noqa: ANN001
+    from fastapi import HTTPException
+
+    from nexus.api.modules.kod import _rozbierz
+
+    with pytest.raises(HTTPException) as blad:
+        _rozbierz('rm -rf "a(b)"', tmp_path)
+    assert "nie jest tu dostępny" in blad.value.detail
+    assert "potoki" not in blad.value.detail.lower()
+
+
+@pytest.mark.parametrize("polecenie", ["echo $(whoami)", "echo `id`", "echo (a)", "echo {a}"])
+def test_podstawienia_poza_cudzyslowem_sa_odrzucane(polecenie: str, tmp_path) -> None:  # noqa: ANN001
+    from fastapi import HTTPException
+
+    from nexus.api.modules.kod import _rozbierz
+
+    with pytest.raises(HTTPException) as blad:
+        _rozbierz(polecenie, tmp_path)
+    assert blad.value.status_code == 422
+    assert "podstawienia" in blad.value.detail.lower()

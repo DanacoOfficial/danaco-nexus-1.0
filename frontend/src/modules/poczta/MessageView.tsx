@@ -6,8 +6,8 @@ import { formatSize } from "../../runState";
 import { BackIcon, ImageIcon, ReplyIcon, StarIcon } from "../_biuro/icons";
 import { attachmentUrl, formatAddress, imageProxyUrl, type MailMessage } from "./api";
 import { EMAIL_BASE_STYLE, sanitizeEmailHtml } from "./sanitize";
-import { buttonClass } from "../_biuro/ui";
 
+import { Button } from "../../ui";
 function EmailHtml({ html }: { html: string }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -60,24 +60,24 @@ export function MessageView({
   return (
     <article className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-1 border-b border-line px-3 py-2">
-        <button type="button" className="icon-btn lg:hidden" onClick={onBack} aria-label="Wróć do listy">
+        <button type="button" className="icon-btn @5xl:hidden" onClick={onBack} aria-label="Wróć do listy">
           <BackIcon />
         </button>
-        <button type="button" className={buttonClass.ghost} onClick={onReply}>
+        <Button variant="ghost" onClick={onReply}>
           <ReplyIcon size={17} /> Odpowiedz
-        </button>
-        <button type="button" className={`${buttonClass.ghost} text-accent`} onClick={onReplyWithNexus}>
+        </Button>
+        <Button variant="ghost" className="text-accent" onClick={onReplyWithNexus}>
           <SparkIcon size={17} /> Odpowiedz z Nexusem
-        </button>
+        </Button>
         <span className="flex-1" />
         <button type="button" className="icon-btn" onClick={onToggleFlag} aria-label={flagged ? "Usuń oznaczenie ważne" : "Oznacz jako ważne"} aria-pressed={flagged}>
           <StarIcon filled={flagged} className={flagged ? "text-accent" : ""} />
         </button>
-        <button type="button" className={buttonClass.ghost} onClick={onMarkUnread}>
+        <Button variant="ghost" onClick={onMarkUnread}>
           Nieprzeczytana
-        </button>
+        </Button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 @3xl:px-6">
         <h2 className="text-xl font-semibold break-words">{message.subject || "(bez tematu)"}</h2>
         <div className="mt-3 space-y-0.5 text-sm">
           <div>
@@ -115,9 +115,9 @@ export function MessageView({
             <span className="min-w-0 flex-1 text-muted">
               Zablokowano obrazy z internetu ({sanitized.blockedImages}) – mogą informować nadawcę o otwarciu wiadomości.
             </span>
-            <button type="button" className={buttonClass.secondary} onClick={() => setShowImages(true)}>
+            <Button variant="secondary" onClick={() => setShowImages(true)}>
               Pokaż obrazy
-            </button>
+            </Button>
           </div>
         )}
 

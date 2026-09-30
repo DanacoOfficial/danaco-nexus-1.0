@@ -57,6 +57,58 @@ export function podzialPaska(entries: NavEntry[]): { pasek: NavEntry[]; wiecej: 
   return { pasek: entries.filter((pozycja) => !POD_WIECEJ.includes(pozycja.id)), wiecej };
 }
 
+/** Wysokość okna, poniżej której pasek modułów ma gęstszy wiersz. */
+export const PROG_GESTEGO_PASKA_PX = 800;
+
+/** Wysokości pozycji paska (piksele CSS) potrzebne do policzenia, ile ich się mieści. */
+export interface MiaryPaska {
+  /** Wysokość listy modułów (obszaru między znakiem a przyciskiem „Więcej”). */
+  dostepna: number;
+  /** Wysokość jednego wiersza modułu. */
+  wiersz: number;
+}
+
+// Odstępy listy z `NavRail`: `gap-0.5` między wierszami grupy, `gap-1` między grupami, granica grupy
+// (kreska 1 px + `pt-1.5`) i `py-1` listy.
+const ODSTEP_WIERSZY_PX = 2;
+const ODSTEP_GRUP_PX = 4 + 1 + 6;
+const MARGINES_LISTY_PX = 8;
+
+/** Wysokość listy, w której stoją pozycje z podanych grup (liczby pozycji w kolejnych grupach). */
+function wysokoscListy(rozmiaryGrup: number[], wiersz: number): number {
+  const grupy = rozmiaryGrup.filter((rozmiar) => rozmiar > 0);
+  if (grupy.length === 0) return 0;
+  const wiersze = grupy.reduce((suma, rozmiar) => suma + rozmiar * wiersz + (rozmiar - 1) * ODSTEP_WIERSZY_PX, 0);
+  return wiersze + (grupy.length - 1) * ODSTEP_GRUP_PX + MARGINES_LISTY_PX;
+}
+
+/**
+ * Dzieli pozycje paska na te, które mieszczą się w podanej wysokości, i nadmiar (idzie do „Więcej”).
+ * Czat i głos zostają zawsze, aktywny moduł też; pozostałe wchodzą w kolejności paska, aż zabraknie
+ * miejsca. Bez miar (pierwszy rysunek, testy bez układu) mieszczą się wszystkie.
+ */
+export function dopasujDoWysokosci(
+  pasek: NavEntry[],
+  aktywny: string,
+  miary: MiaryPaska | null,
+): { pasek: NavEntry[]; nadmiar: NavEntry[] } {
+  if (!miary || miary.dostepna <= 0 || miary.wiersz <= 0) return { pasek, nadmiar: [] };
+  const stale = new Set([CHAT_ENTRY.id, VOICE_ENTRY.id, aktywny]);
+  const wybrane = new Set(pasek.filter((pozycja) => stale.has(pozycja.id)).map((pozycja) => pozycja.id));
+  const rozmiaryGrup = (ids: Set<string>) =>
+    grupyNawigacji(pasek).map((grupa) => grupa.pozycje.filter((pozycja) => ids.has(pozycja.id)).length);
+  for (const pozycja of pasek) {
+    if (wybrane.has(pozycja.id)) continue;
+    const proba = new Set(wybrane).add(pozycja.id);
+    if (wysokoscListy(rozmiaryGrup(proba), miary.wiersz) > miary.dostepna) break;
+    wybrane.add(pozycja.id);
+  }
+  return {
+    pasek: pasek.filter((pozycja) => wybrane.has(pozycja.id)),
+    nadmiar: pasek.filter((pozycja) => !wybrane.has(pozycja.id)),
+  };
+}
+
 export interface GrupaNawigacji {
   tytul: string;
   pozycje: NavEntry[];
@@ -144,9 +196,41 @@ function useKrawedzie(element: RefObject<HTMLElement | null>, zaleznosc: unknown
   return krawedzie;
 }
 
+/** Wysokość okna i miary listy modułów: podstawa do przeniesienia pozycji, które się nie mieszczą, do „Więcej”. */
+function useMiaryPaska(lista: RefObject<HTMLElement | null>): { miary: MiaryPaska | null; gesty: boolean } {
+  const [miary, setMiary] = useState<MiaryPaska | null>(null);
+  const [gesty, setGesty] = useState(() => typeof window !== "undefined" && window.innerHeight < PROG_GESTEGO_PASKA_PX);
+  useEffect(() => {
+    const cel = lista.current;
+    if (!cel) return;
+    const zmierz = () => {
+      setGesty(window.innerHeight < PROG_GESTEGO_PASKA_PX);
+      const pierwszy = cel.querySelector("button");
+      const wiersz = pierwszy instanceof HTMLElement ? pierwszy.offsetHeight : 0;
+      // W środowisku bez układu (testy) wysokości są zerowe – wtedy pokazujemy wszystko.
+      setMiary(cel.clientHeight > 0 && wiersz > 0 ? { dostepna: cel.clientHeight, wiersz } : null);
+    };
+    zmierz();
+    window.addEventListener("resize", zmierz);
+    const obserwator = typeof ResizeObserver === "function" ? new ResizeObserver(zmierz) : null;
+    obserwator?.observe(cel);
+    return () => {
+      window.removeEventListener("resize", zmierz);
+      obserwator?.disconnect();
+    };
+    // Wiersz zmienia wysokość z gęstością, więc miarę liczymy na nowo także po jej zmianie.
+  }, [lista, gesty]);
+  return { miary, gesty };
+}
+
 export function NavRail({ entries, activeId, onSelect, railFooter, noweZmiany = false }: Props) {
   const lista = useRef<HTMLDivElement>(null);
-  const { pasek, wiecej } = podzialPaska(entries);
+  const { pasek: pasekWszystkie, wiecej: wiecejStale } = podzialPaska(entries);
+  // Pozycje, które nie mieszczą się w oknie, schodzą pod „Więcej” zamiast ginąć pod krawędzią;
+  // aktywny moduł zostaje w pasku, a przy oknie niższym niż 800 px wiersze są gęstsze.
+  const { miary, gesty } = useMiaryPaska(lista);
+  const { pasek, nadmiar } = dopasujDoWysokosci(pasekWszystkie, activeId, miary);
+  const wiecej = entries.filter((pozycja) => wiecejStale.includes(pozycja) || nadmiar.includes(pozycja));
   const wiecejAktywne = wiecej.find((pozycja) => pozycja.id === activeId) ?? null;
   // Modułów jest więcej, niż mieści się na ekranie laptopa. Bez znaku, że lista sięga
   // dalej, połowa z nich wygląda na nieistniejącą — stąd cieniowanie przy krawędziach.
@@ -222,16 +306,16 @@ export function NavRail({ entries, activeId, onSelect, railFooter, noweZmiany = 
                     title={entry.description}
                     aria-current={active ? "page" : undefined}
                     onClick={() => onSelect(entry.id)}
-                    className={`group flex w-full flex-col items-center gap-0.5 rounded-xl px-0.5 py-1 text-[11px] font-medium transition-colors ${
-                      active ? "text-accent" : "text-muted hover:text-fg"
-                    }`}
+                    className={`group flex w-full flex-col items-center rounded-xl px-0.5 text-[11px] font-medium transition-colors ${
+                      gesty ? "gap-0 py-0.5" : "gap-0.5 py-1"
+                    } ${active ? "text-accent" : "text-muted hover:text-fg"}`}
                   >
                     <span
-                      className={`grid h-6 w-full max-w-[52px] place-items-center rounded-lg transition-colors ${
-                        active ? "bg-accent-soft" : "group-hover:bg-hover"
-                      }`}
+                      className={`grid w-full max-w-[52px] place-items-center rounded-lg transition-colors ${
+                        gesty ? "h-5" : "h-6"
+                      } ${active ? "bg-accent-soft" : "group-hover:bg-hover"}`}
                     >
-                      <EntryIcon size={18} />
+                      <EntryIcon size={gesty ? 16 : 18} />
                     </span>
                     <span className="max-w-full truncate leading-tight">{entry.label}</span>
                   </button>

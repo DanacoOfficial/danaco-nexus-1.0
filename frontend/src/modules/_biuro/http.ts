@@ -1,31 +1,26 @@
 // Wspólny klient HTTP modułów Cloud, Poczta i Kalendarz (sesja przeglądarki + nagłówek CSRF).
 
-import { ApiError } from "../../api";
+import { ApiError, bladPolaczenia, szczegolBledu } from "../../api";
+import { komunikatDlaKlienta, komunikatHttp, zglosSiec } from "../../bledy";
 
 const APP_HEADER = { "X-Nexus-Request": "1" };
 
-async function errorMessage(response: Response): Promise<string> {
-  let message = `Błąd serwera (${response.status})`;
-  try {
-    const data = await response.json();
-    if (typeof data.detail === "string") message = data.detail;
-    else if (Array.isArray(data.detail) && data.detail[0]?.msg) message = String(data.detail[0].msg);
-  } catch {
-    /* odpowiedź bez treści JSON */
-  }
-  return message;
-}
-
 /** Zapytanie JSON do API Nexusa. */
 export async function call<T>(method: string, url: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(url, {
-    method,
-    credentials: "same-origin",
-    headers: body === undefined ? APP_HEADER : { ...APP_HEADER, "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal,
-  });
-  if (!response.ok) throw new ApiError(response.status, await errorMessage(response));
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      credentials: "same-origin",
+      headers: body === undefined ? APP_HEADER : { ...APP_HEADER, "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+    });
+  } catch (blad) {
+    throw bladPolaczenia(blad);
+  }
+  zglosSiec(true);
+  if (!response.ok) throw new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
   return (await response.json()) as T;
 }
 
@@ -86,7 +81,7 @@ export function sendBlob(
   });
 }
 
-/** Komunikat błędu do wyświetlenia. */
+/** Komunikat błędu do wyświetlenia: po polsku, bez treści wyjątków. */
 export function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  return komunikatDlaKlienta(error);
 }

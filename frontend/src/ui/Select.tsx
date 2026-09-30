@@ -1,7 +1,7 @@
 // Lista wyboru: wzorzec WAI-ARIA combobox + listbox (ui-kit, rozdz. 3.4).
 // Bez elementu natywnego — lista ma kroje i barwy produktu.
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Field, opisPola } from "./Field";
 import { CheckIcon, ChevronDownIcon } from "./Icons";
 import { cx, type BaseProps, type IconSlot } from "./types";
@@ -25,6 +25,21 @@ export interface SelectProps<V extends string> extends BaseProps {
   size?: "sm" | "md" | "lg";
   disabled?: boolean;
   hideLabel?: boolean;
+}
+
+/** Miejsce, jakiego potrzebuje lista, żeby otworzyć się pod polem (px); poniżej — otwiera się nad nim. */
+const MIEJSCE_NA_LISTE = 220;
+
+/** Najbliższy przodek, który przycina zawartość (okno z przewijanym wnętrzem, panel), albo okno. */
+function przodekPrzycinajacy(element: HTMLElement | null): { gora: number; dol: number } {
+  for (let wezel = element?.parentElement; wezel; wezel = wezel.parentElement) {
+    const nadpisanie = getComputedStyle(wezel).overflowY;
+    if (nadpisanie === "auto" || nadpisanie === "scroll" || nadpisanie === "hidden") {
+      const ramka = wezel.getBoundingClientRect();
+      return { gora: Math.max(0, ramka.top), dol: Math.min(window.innerHeight, ramka.bottom) };
+    }
+  }
+  return { gora: 0, dol: window.innerHeight };
 }
 
 const WYSOKOSC: Record<NonNullable<SelectProps<string>["size"]>, string> = {
@@ -52,6 +67,21 @@ export function Select<V extends string>({
   const [aktywna, setAktywna] = useState(() => Math.max(0, options.findIndex((opcja) => opcja.value === value)));
   const korzen = useRef<HTMLDivElement>(null);
   const wyzwalacz = useRef<HTMLButtonElement>(null);
+  // Lista w oknie z przewijanym wnętrzem była obcinana przez jego dolną krawędź: gdy pod polem
+  // brakuje miejsca, a nad nim jest więcej, otwiera się do góry i mieści się w dostępnej wysokości.
+  const [nadPolem, setNadPolem] = useState(false);
+  const [maksWysokosc, setMaksWysokosc] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (!otwarta || !wyzwalacz.current) return;
+    const pole = wyzwalacz.current.getBoundingClientRect();
+    const granice = przodekPrzycinajacy(wyzwalacz.current);
+    const pod = granice.dol - pole.bottom - 8;
+    const nad = pole.top - granice.gora - 8;
+    const goraLepiej = pod < MIEJSCE_NA_LISTE && nad > pod;
+    setNadPolem(goraLepiej);
+    setMaksWysokosc(Math.max(96, goraLepiej ? nad : pod));
+  }, [otwarta]);
 
   useEffect(() => {
     if (!otwarta) return;
@@ -98,6 +128,7 @@ export function Select<V extends string>({
       zdarzenie.preventDefault();
       wybierz(aktywna);
     } else if (zdarzenie.key === "Escape") {
+      zdarzenie.preventDefault();
       setOtwarta(false);
       wyzwalacz.current?.focus();
     } else if (zdarzenie.key.length === 1) {
@@ -118,7 +149,7 @@ export function Select<V extends string>({
           aria-labelledby={`${id}-etykieta`}
           aria-expanded={otwarta}
           aria-haspopup="listbox"
-          aria-controls={`${id}-lista`}
+          aria-controls={otwarta ? `${id}-lista` : undefined}
           aria-activedescendant={otwarta ? `${id}-opcja-${aktywna}` : undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={opisPola(id, description, error)}
@@ -147,10 +178,12 @@ export function Select<V extends string>({
             className="ui-wysuw absolute w-full overflow-auto rounded-lg border border-line bg-raised shadow-medium"
             style={{
               zIndex: "var(--z-dropdown)",
-              insetBlockStart: `calc(100% + var(--space-1))`,
+              ...(nadPolem
+                ? { insetBlockEnd: `calc(100% + var(--space-1))` }
+                : { insetBlockStart: `calc(100% + var(--space-1))` }),
               padding: "var(--space-1)",
               minInlineSize: "var(--layout-menu-min)",
-              maxBlockSize: "var(--layout-panel)",
+              maxBlockSize: maksWysokosc ? `min(${maksWysokosc}px, var(--layout-panel))` : "var(--layout-panel)",
             }}
           >
             {options.map((opcja, index) => (

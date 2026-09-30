@@ -4,13 +4,16 @@
 // nie czyta go żaden klient Nexusa (docs/moduly/start.md, rozdz. „Urządzenia”).
 
 import { useCallback, useEffect, useState, type ComponentType, type FormEvent } from "react";
-import { ApiError } from "../../api";
+import { komunikatDlaKlienta } from "../../bledy";
 import { AlertIcon, CheckIcon, CloseIcon, DownloadIcon, TrashIcon } from "../../components/icons";
 import { formatSize } from "../../runState";
-import { BellIcon, CopyIcon, DevicesIcon, KeyIcon, PhoneIcon, PuzzleIcon, WindowsIcon, type IconProps } from "../../shell/icons";
+import { BellIcon, CopyIcon, KeyIcon, PhoneIcon, PuzzleIcon, WindowsIcon, type IconProps } from "../../shell/icons";
 import { disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { fetchDownloads, startApi, type Device, type DeviceKind, type DownloadInfo } from "../../shell/startApi";
+import { useConfirm } from "../_biuro/ui";
+import { ModuleHeader } from "../_tworczy/ui";
 import { QrCode } from "./Qr";
+import { Button } from "../../ui";
 
 export const KIND_LABELS: Record<DeviceKind, string> = {
   android: "Telefon z Androidem",
@@ -35,7 +38,16 @@ export const KIND_HINTS: Record<DeviceKind, string> = {
   // zostaje jako zapas (`desktop/src/ui/settings.html` — sekcja „Wklej klucz ręcznie”).
   desktop: "W Nexus Desktop wystarczy „Połącz komputer” w ustawieniach — klucz powstanie z sesji okna. Ten klucz wklej, gdy wolisz zrobić to ręcznie.",
   rozszerzenie: "Kliknij ikonę rozszerzenia Nexus, otwórz ustawienia i wklej adres serwera oraz klucz.",
-  inne: "Urządzenie wysyła klucz w nagłówku Authorization: Bearer <klucz>.",
+  inne: "Inne urządzenia połączysz, gdy będzie dla nich gotowa aplikacja. Ten klucz nie będzie potrzebny, możesz go cofnąć.",
+};
+
+/** Typy urządzeń z gotową aplikacją. Reszta jest w formularzu oznaczona „wkrótce” i nieaktywna,
+ *  żeby nikt nie zakładał klucza, którego nie ma czym użyć. */
+export const GOTOWE_APLIKACJE: Record<DeviceKind, boolean> = {
+  android: true,
+  desktop: true,
+  rozszerzenie: true,
+  inne: false,
 };
 
 /** Adres parowania w kodzie QR: serwer i klucz urządzenia (dziś tylko dla urządzeń własnych). */
@@ -55,9 +67,9 @@ const input =
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [done, setDone] = useState(false);
   return (
-    <button
-      type="button"
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-hover"
+    <Button
+      variant="secondary"
+      size="sm"
       onClick={() => {
         void navigator.clipboard?.writeText(text).then(() => {
           setDone(true);
@@ -66,7 +78,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       }}
     >
       {done ? <CheckIcon size={15} className="text-success" /> : <CopyIcon size={15} />} {done ? "Skopiowano" : label}
-    </button>
+    </Button>
   );
 }
 
@@ -89,7 +101,7 @@ function NewDevice({ onCreated }: { onCreated: () => void }) {
       setName("");
       onCreated();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(komunikatDlaKlienta(failure));
     } finally {
       setBusy(false);
     }
@@ -151,18 +163,23 @@ function NewDevice({ onCreated }: { onCreated: () => void }) {
         {(Object.keys(KIND_LABELS) as DeviceKind[]).map((value) => {
           const KindIcon = KIND_ICONS[value];
           const active = kind === value;
+          const gotowe = GOTOWE_APLIKACJE[value];
           return (
             <button
               key={value}
               type="button"
               aria-pressed={active}
+              disabled={!gotowe}
               onClick={() => setKind(value)}
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors ${
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                 active ? "border-accent bg-accent-soft text-fg" : "border-line text-muted hover:bg-hover hover:text-fg"
               }`}
             >
               <KindIcon size={18} className={active ? "text-accent" : ""} />
-              <span className="leading-tight">{KIND_LABELS[value]}</span>
+              <span className="leading-tight">
+                {KIND_LABELS[value]}
+                {!gotowe && <span className="block text-xs text-subtle">wkrótce</span>}
+              </span>
             </button>
           );
         })}
@@ -176,13 +193,13 @@ function NewDevice({ onCreated }: { onCreated: () => void }) {
           placeholder={`Nazwa, np. ${kind === "android" ? "Mój telefon" : kind === "desktop" ? "Laptop w biurze" : "Chrome – praca"}`}
           aria-label="Nazwa urządzenia"
         />
-        <button
+        <Button
+          variant="primary"
           type="submit"
           disabled={busy}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-accent-fill px-5 py-2.5 font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-60"
         >
           {busy ? <span className="spinner" /> : <KeyIcon size={18} />} Utwórz klucz
-        </button>
+        </Button>
       </div>
       {error && (
         <div role="alert" className="mt-3 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
@@ -218,7 +235,7 @@ function PushSection() {
     try {
       setStatus(status === "on" ? await disablePush() : await enablePush());
     } catch (failure) {
-      setMessage(failure instanceof Error ? failure.message : String(failure));
+      setMessage(komunikatDlaKlienta(failure));
     } finally {
       setBusy(false);
     }
@@ -230,7 +247,7 @@ function PushSection() {
       const report = await startApi.pushTest();
       setMessage(report.sent ? `Wysłano powiadomienie próbne (${report.sent}).` : "Nie wysłano – brak aktywnych subskrypcji.");
     } catch (failure) {
-      setMessage(failure instanceof Error ? failure.message : String(failure));
+      setMessage(komunikatDlaKlienta(failure));
     } finally {
       setBusy(false);
     }
@@ -250,20 +267,13 @@ function PushSection() {
       </div>
       {(status === "on" || status === "off") && (
         <div className="mt-4 flex flex-wrap gap-2 pl-[52px]">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void toggle()}
-            className={`rounded-xl px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 ${
-              status === "on" ? "border border-line hover:bg-hover" : "bg-accent-fill text-on-accent hover:bg-accent-fill-hover"
-            }`}
-          >
+          <Button variant={status === "on" ? "secondary" : "primary"} disabled={busy} onClick={() => void toggle()}>
             {status === "on" ? "Wyłącz powiadomienia" : "Włącz powiadomienia"}
-          </button>
+          </Button>
           {status === "on" && (
-            <button type="button" disabled={busy} onClick={() => void test()} className="rounded-xl border border-line px-4 py-2 text-sm hover:bg-hover disabled:opacity-60">
+            <Button variant="secondary" disabled={busy} onClick={() => void test()}>
               Wyślij próbne
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -307,105 +317,106 @@ function Downloads() {
 export function DevicesPage() {
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [error, setError] = useState("");
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
 
   const load = useCallback(() => {
     startApi
       .devices()
       .then(setDevices)
-      .catch((failure) => setError(failure instanceof ApiError ? failure.message : String(failure)));
+      .catch((failure) => setError(komunikatDlaKlienta(failure)));
   }, []);
 
   useEffect(load, [load]);
 
-  const revoke = (device: Device) => {
+  const revoke = async (device: Device) => {
     const skutek = device.wylogowuje_okno
       ? "Klucz przestanie działać, a okno Nexusa na tym urządzeniu zostanie wylogowane."
       : "Klucz przestanie działać od razu.";
-    if (!window.confirm(`Odłączyć „${device.name}”? ${skutek}`)) return;
+    const zgoda = await potwierdz({
+      title: "Odłączyć urządzenie?",
+      message: `Urządzenie „${device.name}” zostanie odłączone. ${skutek}`,
+      confirmLabel: "Odłącz",
+      danger: true,
+    });
+    if (!zgoda) return;
     startApi
       .revokeDevice(device.id)
       .then(load)
-      .catch((failure) => setError(failure instanceof Error ? failure.message : String(failure)));
+      .catch((failure) => setError(komunikatDlaKlienta(failure)));
   };
 
   const active = devices?.filter((device) => !device.revoked) ?? [];
   const revoked = devices?.filter((device) => device.revoked) ?? [];
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-6 pb-16 md:px-6 md:pt-10">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-2xl bg-accent-soft text-accent">
-            <DevicesIcon size={22} />
-          </span>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Urządzenia</h1>
-            <p className="text-sm text-muted">Telefon, komputer i przeglądarka połączone z Twoim Nexusem.</p>
-          </div>
-        </div>
+    <div className="flex h-full min-h-0 flex-col">
+      <ModuleHeader title="Sprzęt" subtitle="Telefon, komputer i przeglądarka połączone z Twoim Nexusem" />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-3xl space-y-5 px-4 pt-6 pb-16 md:px-6">
+          <NewDevice onCreated={load} />
 
-        <NewDevice onCreated={load} />
-
-        <section className={card}>
-          <h2 className="text-base font-semibold">Połączone urządzenia</h2>
-          <p className="mt-1 text-sm text-muted">
-            Zgubiony telefon albo komputer odłącz przyciskiem „Cofnij” przy jego kluczu. Przy kluczu z dopiskiem
-            „wyloguje też okno aplikacji” kończy to również logowanie w oknie Nexusa na tamtym urządzeniu.
-          </p>
-          {error && (
-            <div role="alert" className="mt-3 flex items-center gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
-              <AlertIcon size={16} /> {error}
-            </div>
-          )}
-          {devices === null && !error && <div className="mt-4 text-sm text-muted">Wczytuję…</div>}
-          {devices !== null && active.length === 0 && (
-            <div className="mt-3 rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
-              Żadne urządzenie nie jest jeszcze połączone.
-            </div>
-          )}
-          <ul className="mt-2 divide-y divide-line">
-            {active.map((device) => {
-              const KindIcon = KIND_ICONS[device.kind] ?? KeyIcon;
-              return (
-                <li key={device.id} className="flex items-center gap-3 py-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-hover text-muted">
-                    <KindIcon size={18} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{device.name}</span>
-                    <span className="block truncate text-xs text-muted">
-                      {KIND_LABELS[device.kind] ?? device.kind} · ostatnio: {formatDate(device.last_used_at)}
-                      {device.wylogowuje_okno && " · „Cofnij” wyloguje też okno aplikacji"}
+          <section className={card}>
+            <h2 className="text-base font-semibold">Połączone urządzenia</h2>
+            <p className="mt-1 text-sm text-muted">
+              Zgubiony telefon albo komputer odłącz przyciskiem „Cofnij” przy jego kluczu. Przy kluczu z dopiskiem
+              „wyloguje też okno aplikacji” kończy to również logowanie w oknie Nexusa na tamtym urządzeniu.
+            </p>
+            {error && (
+              <div role="alert" className="mt-3 flex items-center gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+                <AlertIcon size={16} /> {error}
+              </div>
+            )}
+            {devices === null && !error && <div className="mt-4 text-sm text-muted">Wczytuję…</div>}
+            {devices !== null && active.length === 0 && (
+              <div className="mt-3 rounded-2xl border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
+                Żadne urządzenie nie jest jeszcze połączone.
+              </div>
+            )}
+            <ul className="mt-2 divide-y divide-line">
+              {active.map((device) => {
+                const KindIcon = KIND_ICONS[device.kind] ?? KeyIcon;
+                return (
+                  <li key={device.id} className="flex items-center gap-3 py-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-hover text-muted">
+                      <KindIcon size={18} />
                     </span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => revoke(device)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:border-danger/50 hover:text-danger"
-                  >
-                    <TrashIcon size={15} /> Cofnij
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          {revoked.length > 0 && (
-            <details className="mt-3 text-sm text-muted">
-              <summary className="cursor-pointer select-none">Cofnięte klucze ({revoked.length})</summary>
-              <ul className="mt-2 space-y-1 pl-4">
-                {revoked.map((device) => (
-                  <li key={device.id} className="truncate">
-                    {device.name} · utworzony {formatDate(device.created_at)}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">{device.name}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {KIND_LABELS[device.kind] ?? device.kind} · ostatnio: {formatDate(device.last_used_at)}
+                        {device.wylogowuje_okno && " · „Cofnij” wyloguje też okno aplikacji"}
+                      </span>
+                    </span>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => revoke(device)}
+                    >
+                      <TrashIcon size={15} /> Cofnij
+                    </Button>
                   </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </section>
+                );
+              })}
+            </ul>
+            {revoked.length > 0 && (
+              <details className="mt-3 text-sm text-muted">
+                <summary className="cursor-pointer select-none">Cofnięte klucze ({revoked.length})</summary>
+                <ul className="mt-2 space-y-1 pl-4">
+                  {revoked.map((device) => (
+                    <li key={device.id} className="truncate">
+                      {device.name} · utworzony {formatDate(device.created_at)}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </section>
 
-        <PushSection />
-        <Downloads />
+          <PushSection />
+          <Downloads />
+        </div>
       </div>
+      {oknoPotwierdzenia}
     </div>
   );
 }

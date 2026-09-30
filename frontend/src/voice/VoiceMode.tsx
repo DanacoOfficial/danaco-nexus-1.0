@@ -3,7 +3,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { speakText, transcribeAudio, type VoiceConfig } from "../api";
+import { komunikatDlaKlienta } from "../bledy";
 import { CloseIcon } from "../components/icons";
+import { Button, Select } from "../ui";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { playAudio, stopAudio } from "./player";
 import { speakable, takeSentences } from "./sentences";
@@ -177,7 +179,7 @@ export function VoiceMode({ config, replyText, replyDone, onSend, onClose }: Pro
       }
     } catch (failure) {
       if ((failure as Error).name === "AbortError") return;
-      setError(failure instanceof Error ? failure.message : String(failure));
+      setError(komunikatDlaKlienta(failure));
       listen();
     }
   }, [listen, onSend]);
@@ -213,7 +215,7 @@ export function VoiceMode({ config, replyText, replyDone, onSend, onClose }: Pro
       }
     } catch (failure) {
       if ((failure as Error).name !== "AbortError") {
-        setError(failure instanceof Error ? failure.message : String(failure));
+        setError(komunikatDlaKlienta(failure));
       }
     } finally {
       player.current = false;
@@ -410,18 +412,15 @@ export function VoiceMode({ config, replyText, replyDone, onSend, onClose }: Pro
         głosów na środku, a podpis obok niej, i nie było wiadomo, co jest czym. */}
       <div className="flex w-full max-w-2xl items-center justify-between gap-3 py-3">
         <span className="font-heading text-sm font-semibold text-fg">Rozmowa głosowa</span>
-        <select
+        <Select
+          label="Głos asystenta"
+          hideLabel
+          size="sm"
+          className="w-56"
           value={voice}
-          onChange={(event) => chooseVoice(event.target.value)}
-          className="rounded-lg border border-line bg-raised px-3 py-1.5 text-sm text-fg outline-none"
-          aria-label="Głos asystenta"
-        >
-          {config.voices.map((option) => (
-            <option key={option.id} value={option.id}>
-              Głos: {option.name}
-            </option>
-          ))}
-        </select>
+          onChange={chooseVoice}
+          options={config.voices.map((option) => ({ value: option.id, label: `Głos: ${option.name}` }))}
+        />
       </div>
 
       <div className="flex w-full max-w-md flex-1 flex-col items-center justify-center gap-10">
@@ -467,17 +466,16 @@ export function VoiceMode({ config, replyText, replyDone, onSend, onClose }: Pro
 
       <div className="flex w-full max-w-md items-center justify-center gap-6 pb-6">
         {phase === "error" ? (
-          <button
-            type="button"
+          <Button
+            variant="primary"
             onClick={() => {
               setError("");
               go("starting");
               setProba((numer) => numer + 1);
             }}
-            className="rounded-full bg-accent-fill px-6 py-4 text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
           >
             Spróbuj ponownie
-          </button>
+          </Button>
         ) : (
         <button
           type="button"

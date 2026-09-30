@@ -1,28 +1,25 @@
 // Zapytania JSON modułów twórczych (Strony, Obrazy, Tłumacz, Studio) i odpytywanie zadań w tle.
 
-import { ApiError, type FileInfo } from "../../api";
+import { ApiError, bladPolaczenia, szczegolBledu, type FileInfo } from "../../api";
+import { komunikatDlaKlienta, komunikatHttp, zglosSiec } from "../../bledy";
 
 const APP_HEADER = { "X-Nexus-Request": "1" };
 
 export async function requestJson<T>(method: string, url: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(url, {
-    method,
-    credentials: "same-origin",
-    headers: body === undefined ? APP_HEADER : { ...APP_HEADER, "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal,
-  });
-  if (!response.ok) {
-    let message = `Błąd serwera (${response.status})`;
-    try {
-      const data = await response.json();
-      if (typeof data.detail === "string") message = data.detail;
-      else if (Array.isArray(data.detail) && data.detail[0]?.msg) message = String(data.detail[0].msg);
-    } catch {
-      /* odpowiedź bez treści JSON */
-    }
-    throw new ApiError(response.status, message);
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      credentials: "same-origin",
+      headers: body === undefined ? APP_HEADER : { ...APP_HEADER, "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+    });
+  } catch (blad) {
+    throw bladPolaczenia(blad);
   }
+  zglosSiec(true);
+  if (!response.ok) throw new ApiError(response.status, komunikatHttp(response.status, await szczegolBledu(response)));
   return (await response.json()) as T;
 }
 
@@ -67,5 +64,5 @@ export function cancelJob(base: string, jobId: string): Promise<JobState> {
 }
 
 export function errorText(failure: unknown): string {
-  return failure instanceof Error ? failure.message : String(failure);
+  return komunikatDlaKlienta(failure);
 }

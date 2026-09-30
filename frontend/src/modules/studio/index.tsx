@@ -3,13 +3,15 @@
 // Akcje wykonuje asystent w rozmowie widocznej obok.
 
 import { useRef, useState } from "react";
-import { api, downloadUrl, type FileInfo } from "../../api";
+import { downloadUrl, type FileInfo } from "../../api";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { ChatPanel } from "../_tworczy/ChatPanel";
 import { errorText } from "../_tworczy/http";
+import { wyslijWNowejRozmowie } from "../_tworczy/nowaRozmowa";
 import { FilmIcon, ScissorsIcon } from "../_tworczy/icons";
 import { ffmpegTime, formatTime, isVideo, parseTime, studioPrompt, type StudioAction, type StudioOptions } from "../_tworczy/logic";
-import { buttonSecondary, ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader } from "../_tworczy/ui";
+import { Button, Checkbox, Select } from "../../ui";
+import { ErrorBanner, FileDrop, inputClass, labelClass, ModuleHeader } from "../_tworczy/ui";
 import { MontazPanel, montazPrompt, type Kadr, type Ujecie } from "./Montaz";
 import { useConversation } from "../_tworczy/useConversation";
 
@@ -75,13 +77,13 @@ function StudioPage({ openConversation }: ModulePageProps) {
         await conversation.send(prompt, pliki);
       } else {
         // Nowa rozmowa: wiadomość wysłana przed podpięciem panelu, który sam podejmie trwające zadanie.
-        const id = (await api.createConversation()).id;
-        await api.sendMessage(
-          id,
-          prompt,
-          pliki.map((plik) => plik.id),
+        // Odmowa (np. limit zadań naraz) nie zostawia pustej „Nowej rozmowy” na liście.
+        setConversationId(
+          await wyslijWNowejRozmowie(
+            prompt,
+            pliki.map((plik) => plik.id),
+          ),
         );
-        setConversationId(id);
       }
     } catch (failure) {
       setError(errorText(failure));
@@ -151,9 +153,9 @@ function StudioPage({ openConversation }: ModulePageProps) {
           ))}
         </div>
         {(file || ujecia.length > 0 || conversationId) && (
-          <button type="button" className={buttonSecondary} onClick={reset}>
+          <Button variant="secondary" onClick={reset}>
             Od nowa
-          </button>
+          </Button>
         )}
       </ModuleHeader>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -181,7 +183,7 @@ function StudioPage({ openConversation }: ModulePageProps) {
                   <h2 className="text-sm font-medium text-fg">Co Studio zrobi z nagraniem</h2>
                   <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                     {ACTIONS.map((akcja) => (
-                      <li key={akcja.id} className="rounded-xl border border-line bg-raised/60 px-4 py-3">
+                      <li key={akcja.id} className="rounded-xl bg-raised/60 px-4 py-3">
                         <span className="block text-sm font-medium text-fg">{akcja.title}</span>
                         <span className="mt-0.5 block text-xs text-muted">
                           {akcja.description}
@@ -220,9 +222,9 @@ function StudioPage({ openConversation }: ModulePageProps) {
                           onChange={(event) => (which === "start" ? setStart : setEnd)(event.target.value)}
                           placeholder="m:ss"
                         />
-                        <button type="button" className={buttonSecondary} onClick={() => markFromPlayer(which)} title="Ustaw z bieżącej pozycji odtwarzacza">
+                        <Button variant="secondary" onClick={() => markFromPlayer(which)} title="Ustaw z bieżącej pozycji odtwarzacza">
                           Teraz
-                        </button>
+                        </Button>
                       </div>
                     </label>
                   ))}
@@ -234,38 +236,32 @@ function StudioPage({ openConversation }: ModulePageProps) {
                   </p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <label className="block">
-                    <span className={labelClass}>Język mowy</span>
-                    <select className={inputClass} value={language} onChange={(event) => setLanguage(event.target.value)}>
-                      {LANGUAGES.map((item) => (
-                        <option key={item.value} value={item.value}>
-                          {item.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className={labelClass}>Format wyniku</span>
-                    <select className={inputClass} value={format} onChange={(event) => setFormat(event.target.value)}>
-                      {(video ? ["mp4", "webm", "gif", "mp3", "wav", "m4a"] : ["mp3", "wav", "m4a", "ogg", "flac"]).map((item) => (
-                        <option key={item} value={item}>
-                          {item.toUpperCase()}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className={labelClass}>Napisy</span>
-                    <select className={inputClass} value={subtitleFormat} onChange={(event) => setSubtitleFormat(event.target.value as "srt" | "vtt")}>
-                      <option value="srt">SRT</option>
-                      <option value="vtt">VTT</option>
-                    </select>
-                  </label>
+                  <Select
+                    label="Język mowy"
+                    value={language}
+                    onChange={setLanguage}
+                    options={LANGUAGES.map((item) => ({ value: item.value, label: item.label }))}
+                  />
+                  <Select
+                    label="Format wyniku"
+                    value={format}
+                    onChange={setFormat}
+                    options={(video ? ["mp4", "webm", "gif", "mp3", "wav", "m4a"] : ["mp3", "wav", "m4a", "ogg", "flac"]).map((item) => ({
+                      value: item,
+                      label: item.toUpperCase(),
+                    }))}
+                  />
+                  <Select
+                    label="Napisy"
+                    value={subtitleFormat}
+                    onChange={setSubtitleFormat}
+                    options={[
+                      { value: "srt", label: "SRT" },
+                      { value: "vtt", label: "VTT" },
+                    ]}
+                  />
                 </div>
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={withNotes} onChange={(event) => setWithNotes(event.target.checked)} className="accent-[var(--accent)]" />
-                  Streszczenie zapisz też jako notatkę DOCX
-                </label>
+                <Checkbox checked={withNotes} onChange={setWithNotes} label="Streszczenie zapisz też jako notatkę DOCX" />
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   {ACTIONS.filter((action) => !action.video || video).map((action) => (
                     <button

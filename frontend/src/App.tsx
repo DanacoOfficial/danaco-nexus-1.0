@@ -3,13 +3,13 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "./api";
 import { przySmianiePreferencji, wczytajPreferencje, zastosujRuch } from "./preferencje";
-import { applyTheme } from "./theme";
+import { saveTheme } from "./theme";
 import { Login } from "./components/Login";
 import { isStandalone, jestOknemAplikacji } from "./pwa";
 import { EkranStartowy } from "./shell/EkranStartowy";
 import { applyIndexing } from "./seo";
 import { zapamietajZalogowanie } from "./sladLogowania";
-import { parseRoute, przeniesienie, resolveScreen, safeNext, SCIEZKA, type Screen } from "./shell/route";
+import { adresStronyProduktu, parseRoute, przeniesienie, resolveScreen, safeNext, SCIEZKA, type Screen } from "./shell/route";
 import { wejscieLogowania } from "./rejestracja";
 
 /** Ile plansza otwarcia czeka na odpowiedź o sesji, zanim ustąpi ujęciu uruchomienia. */
@@ -191,7 +191,8 @@ function MainApp({
     startUstawiony.current = true;
     void wczytajPreferencje()
       .then((dane) => {
-        applyTheme(dane.motyw);
+        // Motyw konta jest źródłem prawdy; kopia lokalna schodzi się z nim od razu.
+        saveTheme(dane.motyw);
         zastosujRuch();
         const naStarcie = dane.modul_startowy;
         // „/” dochodzi tu tylko jako start aplikacji (`?source=pwa`, okno na Androida i komputer).
@@ -260,7 +261,7 @@ function MainApp({
       <div className="relative h-full">
         <Login onLoggedIn={() => void loadMe()} />
         {!isStandalone() && (
-          <a href="/start" className="safe-top absolute top-3 left-4 text-sm text-muted transition-colors hover:text-fg">
+          <a href={adresStronyProduktu(jestOknemAplikacji())} className="safe-top absolute top-3 left-4 text-sm text-muted transition-colors hover:text-fg">
             ← Danaco Nexus
           </a>
         )}

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { CheckIcon, CloseIcon } from "../../components/icons";
-import { errorText, researchApi, type Collection, type PagePreview } from "./api";
+import { Button, Select } from "../../ui";
+import { errorText, nazwaKolekcji, researchApi, type Collection, type PagePreview } from "./api";
 import { hostname, type Citation } from "./citations";
 import { ExternalIcon, LibraryIcon } from "./icons";
 
@@ -96,15 +97,15 @@ export function SourcePanel({ citation, collections, defaultCollection, onClose,
               <ExternalIcon size={15} /> Otwórz stronę
             </a>
             {!preview && (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={loadPreview}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm transition-colors hover:bg-raised disabled:opacity-60"
               >
                 {loading ? <span className="spinner size-3.5" /> : null}
                 {loading ? "Pobieram…" : "Pokaż treść"}
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -114,27 +115,24 @@ export function SourcePanel({ citation, collections, defaultCollection, onClose,
               <LibraryIcon size={16} className="text-muted" /> Zapisz w bazie wiedzy
             </div>
             <div className="mt-2 flex gap-2">
-              <select
+              <Select
+                label="Kolekcja"
+                hideLabel
+                size="sm"
+                className="min-w-0 flex-1"
                 value={target}
-                onChange={(event) => setTarget(event.target.value)}
-                className="min-w-0 flex-1 rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-                aria-label="Kolekcja"
-              >
-                {collections.map((collection) => (
-                  <option key={collection.id} value={collection.id}>
-                    {collection.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
+                onChange={setTarget}
+                options={collections.map((collection) => ({ value: collection.id, label: nazwaKolekcji(collection.name) }))}
+              />
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={save}
                 disabled={saving || saved}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-60"
               >
                 {saved ? <CheckIcon size={15} /> : saving ? <span className="spinner size-3.5" /> : null}
                 {saved ? "Zapisano" : "Zapisz"}
-              </button>
+              </Button>
             </div>
           </div>
         )}

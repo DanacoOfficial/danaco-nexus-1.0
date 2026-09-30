@@ -425,7 +425,7 @@ fi
 # skryptów poza gitem i niosą konfigurację etapów, a `tar` całego `deploy/` zabierał je do
 # każdego wydania. Jednostki czytają je z repozytorium (stary serwer) albo z konfiguracja/
 # (ns341156), nigdy z wydania.
-KOD=(backend/nexus deploy README.md CHANGELOG.md)
+KOD=(backend/nexus deploy README.md CHANGELOG.md NOWOSCI.md)
 # W układzie ns341156 z kopii kodu w wersji powstaje też jej środowisko Pythona (niżej),
 # a blokada zostaje w wersji: po niej widać, z jakich zależności wersja powstała.
 if [ "$UKLAD" = aplikacja ]; then

@@ -7,7 +7,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { describe as opisBledu } from "../_biuro/http";
-import { buttonClass, copyText, ErrorBanner, Field, inputClass, Modal } from "../_biuro/ui";
+import { copyText, ErrorBanner, Field, inputClass, Modal } from "../_biuro/ui";
 import {
   DOMENA_OBCA,
   nazwaZWpisu,
@@ -20,6 +20,7 @@ import {
   type StanSkrzynek,
 } from "./api";
 
+import { Button } from "../../ui";
 /** Przycisk kopiujący pełny adres do schowka. */
 export function KopiujAdres({ adres }: { adres: string }) {
   const [skopiowano, setSkopiowano] = useState(false);
@@ -29,14 +30,13 @@ export function KopiujAdres({ adres }: { adres: string }) {
     return () => window.clearTimeout(zegar);
   }, [skopiowano]);
   return (
-    <button
-      type="button"
-      className={buttonClass.ghost}
+    <Button
+      variant="ghost"
       aria-label={`Kopiuj adres ${adres}`}
       onClick={() => void copyText(adres).then(() => setSkopiowano(true))}
     >
       {skopiowano ? "Skopiowano" : "Kopiuj"}
-    </button>
+    </Button>
   );
 }
 
@@ -81,9 +81,9 @@ function UstawieniaProgramu({ haslo, serwer }: { haslo: NoweHasloAplikacji; serw
       <p className="font-medium text-fg">Hasło aplikacji „{haslo.haslo.etykieta}” — widzisz je tylko teraz:</p>
       <span className="inline-flex max-w-full flex-wrap items-center gap-1">
         <code className="break-all rounded bg-app px-2 py-1 font-mono text-fg">{haslo.tajne}</code>
-        <button type="button" className={buttonClass.ghost} onClick={() => void copyText(haslo.tajne)}>
+        <Button variant="ghost" onClick={() => void copyText(haslo.tajne)}>
           Kopiuj hasło
-        </button>
+        </Button>
       </span>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-muted">
         <dt>Login</dt>
@@ -173,9 +173,8 @@ function PozycjaSkrzynki({
                   <span className="min-w-0 truncate">
                     {haslo.etykieta} <span className="text-xs text-subtle">od {data(haslo.utworzone_at)}</span>
                   </span>
-                  <button
-                    type="button"
-                    className={buttonClass.ghost}
+                  <Button
+                    variant="ghost"
                     disabled={zajety}
                     onClick={() =>
                       void wykonaj(async () => {
@@ -186,7 +185,7 @@ function PozycjaSkrzynki({
                     }
                   >
                     Odwołaj
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -203,9 +202,9 @@ function PozycjaSkrzynki({
                 />
               </Field>
             </div>
-            <button type="submit" disabled={zajety} className={buttonClass.secondary}>
+            <Button variant="secondary" type="submit" disabled={zajety}>
               Utwórz hasło aplikacji
-            </button>
+            </Button>
           </form>
           {noweHaslo && <UstawieniaProgramu haslo={noweHaslo} serwer={serwer} />}
         </div>
@@ -216,9 +215,8 @@ function PozycjaSkrzynki({
 
       {dostepna && (
         <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-          <button
-            type="button"
-            className={buttonClass.secondary}
+          <Button
+            variant="secondary"
             disabled={zajety || Boolean(skrzynka.eksport_zlecony_at)}
             onClick={() =>
               void wykonaj(async () => {
@@ -229,10 +227,9 @@ function PozycjaSkrzynki({
             }
           >
             {skrzynka.eksport_zlecony_at ? "Eksport w toku…" : "Eksportuj pocztę do Plików"}
-          </button>
-          <button
-            type="button"
-            className={buttonClass.secondary}
+          </Button>
+          <Button
+            variant="secondary"
             disabled={zajety}
             onClick={() => {
               setPotwierdzenie("");
@@ -240,7 +237,7 @@ function PozycjaSkrzynki({
             }}
           >
             Usuń skrzynkę
-          </button>
+          </Button>
         </div>
       )}
 
@@ -250,17 +247,16 @@ function PozycjaSkrzynki({
           onClose={() => setUsuwanie(false)}
           footer={
             <>
-              <button type="button" className={buttonClass.secondary} onClick={() => setUsuwanie(false)}>
+              <Button variant="secondary" onClick={() => setUsuwanie(false)}>
                 Anuluj
-              </button>
-              <button
-                type="button"
-                className={buttonClass.danger}
+              </Button>
+              <Button
+                variant="destructive"
                 disabled={zajety || potwierdzenie.trim().toLowerCase() !== skrzynka.adres}
                 onClick={() => void usun()}
               >
                 Usuń skrzynkę i pocztę
-              </button>
+              </Button>
             </>
           }
         >
@@ -357,9 +353,9 @@ function Zakladanie({ stan, onZalozona }: { stan: StanSkrzynek; onZalozona: (skr
             <p className="mt-1 flex flex-wrap items-center gap-1 text-muted">
               Wolne:
               {sprawdzenie.propozycje.map((propozycja) => (
-                <button key={propozycja} type="button" className={buttonClass.ghost} onClick={() => setWpis(propozycja)}>
+                <Button variant="ghost" key={propozycja} type="button" onClick={() => setWpis(propozycja)}>
                   {propozycja}@{stan.domena}
-                </button>
+                </Button>
               ))}
             </p>
           )}
@@ -367,13 +363,13 @@ function Zakladanie({ stan, onZalozona }: { stan: StanSkrzynek; onZalozona: (skr
       )}
       <OstrzezenieDomeny domena={stan.domena} />
       {blad && <ErrorBanner message={blad} />}
-      <button
+      <Button
+        variant="primary"
         type="submit"
         disabled={zajety || !nazwa || obca || sprawdzenie?.wolny === false}
-        className={buttonClass.primary}
       >
         {zajety ? "Zakładam…" : "Załóż skrzynkę"}
-      </button>
+      </Button>
     </form>
   );
 }

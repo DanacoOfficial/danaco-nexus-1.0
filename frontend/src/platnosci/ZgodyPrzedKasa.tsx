@@ -6,12 +6,11 @@
 // polach, pole dostaje `aria-invalid` i fokus, a zaznaczenie zdejmuje błąd.
 
 import type { RefObject } from "react";
+import { Checkbox } from "../ui";
 import type { ZgodyKasy, ZgodyZakupu } from "./api";
 
 export const BLAD_ZGOD =
   "Zaznacz oba pola: akceptację regulaminu i zgodę na rozpoczęcie usługi od razu. Bez nich nie przejdziemy do płatności.";
-
-const POLE = "mt-0.5 size-4 shrink-0 accent-[var(--accent)]";
 
 export function ZgodyPrzedKasa({
   zgody,
@@ -24,8 +23,8 @@ export function ZgodyPrzedKasa({
   zgody: ZgodyKasy;
   wartosci: ZgodyZakupu;
   blad: string;
-  poleRegulaminu: RefObject<HTMLInputElement | null>;
-  poleWykonania: RefObject<HTMLInputElement | null>;
+  poleRegulaminu: RefObject<HTMLButtonElement | null>;
+  poleWykonania: RefObject<HTMLButtonElement | null>;
   onZmiana: (wartosci: ZgodyZakupu) => void;
 }) {
   const opis = blad ? "zgody-kasy-blad zgody-kasy-dokumenty" : "zgody-kasy-dokumenty";
@@ -35,30 +34,22 @@ export function ZgodyPrzedKasa({
         Przed płatnością
       </h2>
       <div className="mt-3 flex flex-col gap-3">
-        <label className="flex items-start gap-3 text-sm text-fg">
-          <input
-            ref={poleRegulaminu}
-            type="checkbox"
-            checked={wartosci.akceptacja_regulaminu}
-            onChange={(zdarzenie) => onZmiana({ ...wartosci, akceptacja_regulaminu: zdarzenie.target.checked })}
-            aria-invalid={blad && !wartosci.akceptacja_regulaminu ? true : undefined}
-            aria-describedby={opis}
-            className={POLE}
-          />
-          <span>{zgody.regulamin}</span>
-        </label>
-        <label className="flex items-start gap-3 text-sm text-fg">
-          <input
-            ref={poleWykonania}
-            type="checkbox"
-            checked={wartosci.natychmiastowe_wykonanie}
-            onChange={(zdarzenie) => onZmiana({ ...wartosci, natychmiastowe_wykonanie: zdarzenie.target.checked })}
-            aria-invalid={blad && !wartosci.natychmiastowe_wykonanie ? true : undefined}
-            aria-describedby={opis}
-            className={POLE}
-          />
-          <span>{zgody.wykonanie}</span>
-        </label>
+        <Checkbox
+          ref={poleRegulaminu}
+          checked={wartosci.akceptacja_regulaminu}
+          onChange={(zaznaczone) => onZmiana({ ...wartosci, akceptacja_regulaminu: zaznaczone })}
+          invalid={Boolean(blad) && !wartosci.akceptacja_regulaminu}
+          describedBy={opis}
+          label={zgody.regulamin}
+        />
+        <Checkbox
+          ref={poleWykonania}
+          checked={wartosci.natychmiastowe_wykonanie}
+          onChange={(zaznaczone) => onZmiana({ ...wartosci, natychmiastowe_wykonanie: zaznaczone })}
+          invalid={Boolean(blad) && !wartosci.natychmiastowe_wykonanie}
+          describedBy={opis}
+          label={zgody.wykonanie}
+        />
         {blad && (
           <p
             id="zgody-kasy-blad"

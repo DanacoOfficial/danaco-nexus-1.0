@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type SVGProps } from "react";
 import { AlertIcon, CheckIcon, StopIcon } from "../../components/icons";
+import { Button, Select } from "../../ui";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { WlasniAgenci } from "./WlasniAgenci";
 import {
@@ -16,6 +17,11 @@ import {
 } from "./api";
 
 const POLL_MS = 2500;
+
+/** Jeden opis kolejki w całej aplikacji: liczba zadań konta, które czekają na wolne miejsce. */
+export function opisKolejki(liczba: number): string {
+  return `Twoje zadania w kolejce: ${liczba}.`;
+}
 
 function AgentsIcon({ size = 20, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
   return (
@@ -100,13 +106,13 @@ function TaskCard({
           {elapsed(task.started_at ?? task.created_at, task.finished_at, now)}
         </span>
         {onCancel && (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={onCancel}
-            className="inline-flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-xs text-muted hover:border-danger/50 hover:text-danger"
           >
             <StopIcon size={12} /> Anuluj
-          </button>
+          </Button>
         )}
       </div>
       {(task.activity || task.tools_total > 0 || task.agents.length > 0) && task.status === "running" && (
@@ -202,40 +208,37 @@ function NewTaskForm({ onCreated }: { onCreated: (conversationId: string) => voi
         className="w-full resize-y rounded-xl border border-line bg-app px-3 py-2 text-sm outline-none focus:border-accent"
       />
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <select
+        <Select
+          label="Tryb"
+          hideLabel
+          size="sm"
+          className="w-48"
           value={mode}
-          onChange={(event) => setMode(event.target.value as Mode)}
-          className="rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-          aria-label="Tryb"
-        >
-          {(Object.keys(MODE_LABELS) as Mode[]).map((key) => (
-            <option key={key} value={key}>
-              {MODE_LABELS[key]}
-            </option>
-          ))}
-        </select>
+          onChange={setMode}
+          options={(Object.keys(MODE_LABELS) as Mode[]).map((key) => ({ value: key, label: MODE_LABELS[key] }))}
+        />
         {mode === "code" && (
-          <select
-            value={workspace}
-            onChange={(event) => setWorkspace(event.target.value)}
-            className="rounded-lg border border-line bg-app px-2 py-1.5 text-sm"
-            aria-label="Projekt"
-          >
-            {projects.length === 0 && <option value="">Brak projektów</option>}
-            {projects.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+          <Select
+            label="Projekt"
+            hideLabel
+            size="sm"
+            className="w-48"
+            value={workspace || null}
+            onChange={setWorkspace}
+            placeholder="Brak projektów"
+            disabled={projects.length === 0}
+            options={projects.map((name) => ({ value: name, label: name }))}
+          />
         )}
-        <button
+        <Button
+          variant="primary"
+          size="sm"
           type="submit"
           disabled={!text.trim() || busy || (mode === "code" && !workspace)}
-          className="ml-auto rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50"
+          className="ml-auto"
         >
           {busy ? "Uruchamiam…" : "Uruchom w tle"}
-        </button>
+        </Button>
       </div>
       {error && <p className="mt-2 text-sm text-danger">{error}</p>}
     </form>
@@ -274,16 +277,17 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
   };
 
   const running = overview?.active.filter((task) => task.status === "running").length ?? 0;
+  const oczekujace = overview?.active.filter((task) => task.status === "queued").length ?? 0;
   return (
+    <div className="h-full overflow-y-auto">
     <div className="mx-auto w-full max-w-4xl space-y-5 px-4 py-6">
       <header className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="font-heading text-2xl font-bold tracking-tight">Agenci</h1>
           <p className="text-sm text-muted">
             Twoje specjalizacje i wszystko, co teraz pracuje w tle.
-            {overview &&
-              ` Pracuje ${running} z ${overview.config.concurrency} miejsc` +
-                (overview.config.queued ? `, w kolejce: ${overview.config.queued}.` : ".")}
+            {overview && ` Pracuje ${running} z ${overview.config.concurrency} miejsc.`}
+            {oczekujace > 0 && ` ${opisKolejki(oczekujace)}`}
           </p>
         </div>
       </header>
@@ -327,6 +331,7 @@ export function AgenciPage({ openConversation }: ModulePageProps) {
           ))}
         </section>
       )}
+    </div>
     </div>
   );
 }

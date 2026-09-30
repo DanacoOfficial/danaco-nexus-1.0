@@ -96,4 +96,29 @@ describe("panel montażu", () => {
 
     expect(onZmiana.mock.calls[0][0].map((u: Ujecie) => u.plik.name)).toEqual(["a.jpg", "c.jpg"]);
   });
+
+  it("kadr, przejście i podkład wybiera się z listy biblioteki, nie z natywnego <select>", () => {
+    const onUstawienia = vi.fn();
+    const { container } = render(
+      <MontazPanel
+        ujecia={[ujecie("a.jpg")]}
+        onZmiana={vi.fn()}
+        onDodano={vi.fn()}
+        onBlad={vi.fn()}
+        ustawienia={USTAWIENIA}
+        onUstawienia={onUstawienia}
+        onZloz={vi.fn()}
+        zajete={false}
+      />,
+    );
+    expect(container.querySelector("select")).toBeNull();
+
+    fireEvent.click(screen.getByRole("combobox", { name: "Kadr" }));
+    fireEvent.click(screen.getByRole("option", { name: /^1:1/ }));
+
+    expect(onUstawienia).toHaveBeenCalledWith({ ...USTAWIENIA, kadr: "1:1" });
+    // Opis kadru i podkładu jest po półpauzie, bez długiej kreski.
+    fireEvent.click(screen.getByRole("combobox", { name: "Podkład muzyczny" }));
+    expect(screen.getByRole("option", { name: /Spokojny – tło pod lektora/ })).toBeTruthy();
+  });
 });

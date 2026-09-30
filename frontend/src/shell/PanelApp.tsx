@@ -6,6 +6,8 @@ import { api, ApiError, setDeviceToken, type AssistantTurn, type FileInfo } from
 import { Composer } from "../components/Composer";
 import { CheckIcon, CloseIcon, Logo, MonitorIcon, PlusIcon } from "../components/icons";
 import { PreviewModal } from "../components/PreviewModal";
+import { buttonClass } from "../modules/_biuro/ui";
+import { Button, Select } from "../ui";
 import { ObszarOgloszen } from "../ui/ObszarOgloszen";
 import { AssistantMessage, UserMessage } from "../components/Turns";
 import {
@@ -146,13 +148,13 @@ export function PanelApp() {
             href="/zaloguj?next=/m/urzadzenia"
             target="_blank"
             rel="noopener"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-fill-hover"
+            className={buttonClass.primary}
           >
             Zaloguj się <ExternalIcon size={14} />
           </a>
-          <button type="button" className="rounded-xl border border-line px-4 py-2 text-sm hover:bg-hover" onClick={checkSession}>
+          <Button variant="secondary" onClick={checkSession}>
             Spróbuj ponownie
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -164,20 +166,21 @@ export function PanelApp() {
       <ObszarOgloszen />
       <header className="flex items-center gap-1.5 border-b border-line/70 px-2.5 py-2">
         <Logo size={24} className="shrink-0 rounded-md" />
-        <select
-          aria-label="Rozmowa"
-          className="min-w-0 flex-1 truncate rounded-lg bg-transparent px-1.5 py-1 text-sm font-medium outline-none hover:bg-hover"
+        <Select
+          label="Rozmowa"
+          hideLabel
+          size="sm"
+          className="min-w-0 flex-1"
           value={chat.currentId ?? ""}
-          onChange={(event) => chat.open(event.target.value || null)}
-        >
-          <option value="">Nowa rozmowa</option>
-          {chat.conversations.slice(0, 30).map((conversation) => (
-            <option key={conversation.id} value={conversation.id}>
-              {conversation.active ? "● " : ""}
-              {conversation.title}
-            </option>
-          ))}
-        </select>
+          onChange={(id) => chat.open(id || null)}
+          options={[
+            { value: "", label: "Nowa rozmowa" },
+            ...chat.conversations.slice(0, 30).map((conversation) => ({
+              value: conversation.id,
+              label: `${conversation.active ? "● " : ""}${conversation.title}`,
+            })),
+          ]}
+        />
         {chat.currentId && (
           <a
             className="icon-btn size-8"

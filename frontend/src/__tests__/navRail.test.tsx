@@ -1,6 +1,16 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { BottomBar, CHAT_ENTRY, NavRail, VOICE_ENTRY, grupyNawigacji, navEntries, podzialPaska, type NavEntry } from "../shell/ModuleNav";
+import {
+  BottomBar,
+  CHAT_ENTRY,
+  NavRail,
+  VOICE_ENTRY,
+  dopasujDoWysokosci,
+  grupyNawigacji,
+  navEntries,
+  podzialPaska,
+  type NavEntry,
+} from "../shell/ModuleNav";
 import { MODULES } from "../modules/registry";
 
 afterEach(cleanup);
@@ -177,5 +187,87 @@ describe("nadmiar paska komputera", () => {
     render(<NavRail entries={navEntries(MODULES)} activeId="ustawienia" onSelect={() => undefined} />);
     expect(screen.getByText("Ustawienia")).toBeTruthy();
     expect(screen.queryByText("Więcej")).toBeNull();
+  });
+});
+
+
+// --- dopasowanie paska do wysokości okna (11.2) -----------------------------------------------
+
+describe("pasek modułów dopasowany do wysokości okna", () => {
+  const wszystkie = navEntries(MODULES);
+  const { pasek } = podzialPaska(wszystkie);
+  const ids = (lista: NavEntry[]) => lista.map((pozycja) => pozycja.id);
+
+  it("bez miar pokazuje wszystkie pozycje", () => {
+    expect(dopasujDoWysokosci(pasek, "chat", null)).toEqual({ pasek, nadmiar: [] });
+  });
+
+  it("przy dużej wysokości nic nie schodzi do „Więcej”", () => {
+    const wynik = dopasujDoWysokosci(pasek, "chat", { dostepna: 1200, wiersz: 50 });
+    expect(wynik.nadmiar).toEqual([]);
+  });
+
+  it("przy niskim oknie nadmiar schodzi do „Więcej”, a pasek i nadmiar razem dają wszystkie pozycje", () => {
+    const wynik = dopasujDoWysokosci(pasek, "chat", { dostepna: 380, wiersz: 50 });
+    expect(wynik.nadmiar.length).toBeGreaterThan(0);
+    expect(ids([...wynik.pasek, ...wynik.nadmiar]).sort()).toEqual(ids(pasek).sort());
+    // Czat i głos nigdy nie schodzą, a schodzą pozycje z końca paska.
+    expect(ids(wynik.pasek).slice(0, 2)).toEqual(["chat", "glos"]);
+    expect(ids(wynik.nadmiar)).not.toContain("chat");
+  });
+
+  it("aktywny moduł zostaje w pasku, także gdy stoi na końcu i normalnie by się nie zmieścił", () => {
+    const ostatni = pasek[pasek.length - 1]!.id;
+    const bez = dopasujDoWysokosci(pasek, "chat", { dostepna: 380, wiersz: 50 });
+    expect(ids(bez.nadmiar)).toContain(ostatni);
+    const z = dopasujDoWysokosci(pasek, ostatni, { dostepna: 380, wiersz: 50 });
+    expect(ids(z.pasek)).toContain(ostatni);
+  });
+
+  it("gęstszy wiersz mieści więcej pozycji przy tej samej wysokości", () => {
+    const zwykly = dopasujDoWysokosci(pasek, "chat", { dostepna: 380, wiersz: 50 });
+    const gesty = dopasujDoWysokosci(pasek, "chat", { dostepna: 380, wiersz: 37 });
+    expect(gesty.pasek.length).toBeGreaterThan(zwykly.pasek.length);
+  });
+
+  it("nawet przy bardzo małej wysokości czat i głos zostają w pasku", () => {
+    const wynik = dopasujDoWysokosci(pasek, "chat", { dostepna: 10, wiersz: 50 });
+    expect(ids(wynik.pasek)).toEqual(["chat", "glos"]);
+  });
+
+  describe("w pasku na ekranie", () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    function zmierzone(dostepna: number, wiersz: number, wysokoscOkna: number) {
+      vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(dostepna);
+      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(wiersz);
+      vi.stubGlobal("innerHeight", wysokoscOkna);
+    }
+
+    it("pozycja, która się nie mieści, jest w menu „Więcej”, a nie ginie pod krawędzią", () => {
+      zmierzone(380, 50, 720);
+      render(<NavRail entries={wszystkie} activeId="chat" onSelect={() => undefined} />);
+      const pasekDom = screen.getByRole("navigation", { name: "Moduły" });
+      const wPasku = [...pasekDom.querySelectorAll("[role=group] button")].map((b) => b.textContent);
+      expect(wPasku[0]).toBe("Czat");
+      const ostatni = pasek[pasek.length - 1]!;
+      expect(wPasku).not.toContain(ostatni.label);
+      fireEvent.click(screen.getByRole("button", { name: /Więcej/ }));
+      const menu = screen.getByRole("menu");
+      expect(menu.textContent).toContain(ostatni.label);
+    });
+
+    it("poniżej 800 px wysokości wiersze są gęstsze", () => {
+      zmierzone(900, 37, 720);
+      render(<NavRail entries={wszystkie} activeId="chat" onSelect={() => undefined} />);
+      expect(screen.getByRole("button", { name: "Czat" }).className).toContain("py-0.5");
+    });
+
+    it("od 800 px wysokości wiersze są zwykłe", () => {
+      zmierzone(900, 50, 900);
+      render(<NavRail entries={wszystkie} activeId="chat" onSelect={() => undefined} />);
+      expect(screen.getByRole("button", { name: "Czat" }).className).toContain("py-1");
+      expect(screen.getByRole("button", { name: "Czat" }).className).not.toContain("py-0.5");
+    });
   });
 });

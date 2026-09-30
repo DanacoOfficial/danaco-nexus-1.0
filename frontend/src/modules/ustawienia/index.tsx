@@ -10,12 +10,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, apiRequest, speakText, type VoiceConfig } from "../../api";
 import { oznaczNowosciPrzeczytane } from "../../nowosci";
-import { disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
+import { deviceLabel, disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
 import { SettingsIcon } from "../../shell/icons";
-import { applyTheme, saveTheme, type ThemeChoice } from "../../theme";
+import { ustawMotyw, type ThemeChoice } from "../../theme";
 import { MODULES } from "../registry";
 import type { ModulePageProps, NexusModule } from "../registry";
-import { preferencje, wczytajPreferencje, zapiszPreferencje, type Preferencje } from "../../preferencje";
+import { preferencje, przySmianiePreferencji, wczytajPreferencje, zapiszPreferencje, type Preferencje } from "../../preferencje";
 import { Button, Input, Select, Switch } from "../../ui";
 
 /** Klucz głosu — ten sam, którego używa okno rozmowy głosowej. */
@@ -134,6 +134,17 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
     }
   };
 
+  /** Wylogowanie z okna konta: sesja kończy się na serwerze, a ekran wraca do logowania. */
+  const wyloguj = async () => {
+    setStan("Wylogowywanie…");
+    try {
+      await api.logout();
+    } catch {
+      // Brak odpowiedzi serwera nie zatrzymuje wyjścia: ciasteczko sesji i tak wygasa.
+    }
+    window.location.assign("/zaloguj");
+  };
+
   const zmienHaslo = async () => {
     if (haslo.nowe !== haslo.powtorz) {
       setStanHasla("Nowe hasło i jego powtórzenie muszą być takie same.");
@@ -205,7 +216,7 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
               {zmieniaHaslo ? "Anuluj zmianę hasła" : "Zmień hasło"}
             </Button>
           )}
-          {stan && <span className="text-sm text-muted">{stan}</span>}
+          <span role="status" className="text-sm text-muted">{stan}</span>
         </div>
       )}
       {zmieniaHaslo && (
@@ -233,10 +244,15 @@ function Konto({ profil, onZmiana }: { profil: Profil | null; onZmiana: (dane: P
           />
           <div className="sm:col-span-3 flex flex-wrap items-center gap-3">
             <Button onClick={() => void zmienHaslo()}>Zmień hasło</Button>
-            {stanHasla && <span className="text-sm text-muted">{stanHasla}</span>}
+            <span role="status" className="text-sm text-muted">{stanHasla}</span>
           </div>
         </div>
       )}
+      <div className="mt-4 border-t border-line/60 pt-4">
+        <Button variant="secondary" onClick={() => void wyloguj()}>
+          Wyloguj
+        </Button>
+      </div>
     </Sekcja>
   );
 }
@@ -251,11 +267,7 @@ function Wyglad({ dane, ustaw }: { dane: Preferencje; ustaw: (zmiany: Partial<Pr
             type="button"
             role="radio"
             aria-checked={dane.motyw === pozycja.wartosc}
-            onClick={() => {
-              ustaw({ motyw: pozycja.wartosc });
-              saveTheme(pozycja.wartosc);
-              applyTheme(pozycja.wartosc);
-            }}
+            onClick={() => void ustawMotyw(pozycja.wartosc)}
             className={`ui-nacisk rounded-xl border px-4 py-3 text-left transition-colors ${
               dane.motyw === pozycja.wartosc
                 ? "border-accent bg-accent-soft text-accent"
@@ -441,7 +453,7 @@ function Bezpieczenstwo() {
   useEffect(wczytaj, [wczytaj]);
 
   const zakoncz = async () => {
-    setStan("Wylogowuję…");
+    setStan("Wylogowywanie…");
     try {
       const wynik = await apiRequest<{ zakonczone: number }>("POST", "/api/konto/sesje/zakoncz-pozostale");
       setStan(
@@ -474,7 +486,7 @@ function Bezpieczenstwo() {
         {sesje?.map((sesja) => (
           <li key={`${sesja.utworzona}-${sesja.adres_ip}`} className="flex flex-wrap items-center gap-2 py-3">
             <span className="min-w-0 flex-1 text-sm text-fg">
-              {sesja.przegladarka || "Nieznana przeglądarka"}
+              {sesja.przegladarka ? deviceLabel(sesja.przegladarka) : "Nieznana przeglądarka"}
               {sesja.biezaca && <span className="ml-2 rounded-md bg-accent-soft px-1.5 py-0.5 text-xs text-accent">ta przeglądarka</span>}
             </span>
             <span className="text-xs text-muted">
@@ -490,7 +502,7 @@ function Bezpieczenstwo() {
         <Button variant="secondary" onClick={() => void pobierz()}>
           Pobierz moje dane (JSON)
         </Button>
-        {stan && <span className="text-sm text-muted">{stan}</span>}
+        <span role="status" className="text-sm text-muted">{stan}</span>
       </div>
     </Sekcja>
   );
@@ -551,13 +563,19 @@ export function CoNowego() {
   );
 }
 
+/** Nazwa modułu z rejestru; przy braku modułu w tej wersji – sam identyfikator. */
+function nazwaModulu(id: string): string {
+  return MODULES.find((modul) => modul.id === id)?.label ?? id;
+}
+
 /** Odsyła tam, gdzie ustawienie musi zajść w swoim kontekście. */
 function Skroty({ openModule }: { openModule: (id: string) => void }) {
+  // Nazwa pozycji to nazwa modułu z rejestru (etykieta = nagłówek = pozycja w Ustawieniach).
   const pozycje: Array<{ id: string; tytul: string; opis: string }> = [
-    { id: "poczta", tytul: "Skrzynki pocztowe", opis: "Podłącz własną pocztę, ustaw podpis i konto do wysyłki." },
-    { id: "urzadzenia", tytul: "Urządzenia", opis: "Klucze dla telefonu, komputera i rozszerzenia przeglądarki." },
-    { id: "platnosci", tytul: "Plan i dostęp", opis: "Wykorzystanie, przedłużenie dostępu, faktury." },
-    { id: "cloud", tytul: "Chmura osobista", opis: "Pliki, wersje i synchronizacja z komputerem." },
+    { id: "poczta", tytul: nazwaModulu("poczta"), opis: "Podłącz własną pocztę, ustaw podpis i konto do wysyłki." },
+    { id: "urzadzenia", tytul: nazwaModulu("urzadzenia"), opis: "Klucze dla telefonu, komputera i rozszerzenia przeglądarki." },
+    { id: "platnosci", tytul: nazwaModulu("platnosci"), opis: "Wykorzystanie, przedłużenie dostępu, faktury." },
+    { id: "cloud", tytul: nazwaModulu("cloud"), opis: "Pliki, wersje i synchronizacja z komputerem." },
   ];
   return (
     <Sekcja tytul="Pozostałe ustawienia" opis="Rzeczy, które ustawia się tam, gdzie z nich korzystasz.">
@@ -583,6 +601,9 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
   const [dane, setDane] = useState<Preferencje>(preferencje);
   const [profil, setProfil] = useState<Profil | null>(null);
 
+  // Zmiana motywu (i każda inna zapisana gdzie indziej w oknie) od razu odświeża zaznaczenia.
+  useEffect(() => przySmianiePreferencji(setDane), []);
+
   useEffect(() => {
     wczytajPreferencje().then(setDane).catch(() => undefined);
     apiRequest<Profil>("GET", "/api/konto").then(setProfil).catch(() => setProfil(null));
@@ -594,6 +615,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
   }, []);
 
   return (
+    <div className="h-full overflow-y-auto">
     <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-6">
       <h1 className="font-heading text-2xl font-bold tracking-tight">Ustawienia</h1>
       <p className="mt-1 text-muted">Konto, wygląd, praca, głos, powiadomienia i Twoje dane.</p>
@@ -607,6 +629,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
         <CoNowego />
         <Skroty openModule={openModule} />
       </div>
+    </div>
     </div>
   );
 }

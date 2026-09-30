@@ -5,7 +5,7 @@
 // po zmianie planu albo rezygnacji w portalu Stripe. „?zaproszenie=…” to odsyłacz
 // zaproszenia do Grupy — kartę przyjęcia pokazuje sekcja Grupa (`Grupa.tsx`).
 
-import { useCallback, useEffect, useState, type SVGProps } from "react";
+import { useCallback, useEffect, useState, type ReactNode, type SVGProps } from "react";
 import { ApiError } from "../api";
 import { AlertIcon, CheckIcon } from "../components/icons";
 import type { NexusModule } from "../modules/registry";
@@ -15,12 +15,21 @@ import { MojaSubskrypcja } from "./MojaSubskrypcja";
 import { Plany } from "./Plany";
 import { StanPlanu } from "./StanPlanu";
 import { cenaPlanu, data, kwota, opisOkresu, platnosciApi, type CennikInfo, type Okres } from "./api";
+import { Button } from "../ui";
 
 type Widok = "subskrypcja" | "plany";
 type Powrot = "" | "udany" | "anulowany" | "rozliczenia";
 
-const PRZYCISK = "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
 const RAMKA = "mx-auto max-w-page space-y-5 px-4 py-6 md:px-6";
+
+/** Pojemnik przewijania modułu: powłoka daje mu stałą wysokość, więc bez niego treść ponad ekran ginie. */
+function Przewijany({ children }: { children: ReactNode }) {
+  return (
+    <div className="h-full overflow-y-auto">
+      <div className={RAMKA}>{children}</div>
+    </div>
+  );
+}
 
 export function PlatnosciIcon({ size = 24, ...reszta }: SVGProps<SVGSVGElement> & { size?: number }) {
   return (
@@ -156,7 +165,7 @@ export function PlatnosciPage() {
 
   if (blad && !cennik) {
     return (
-      <div className={RAMKA}>
+      <Przewijany>
         <h1 className="font-heading text-2xl font-bold tracking-tight">Twój plan</h1>
         <p
           role="alert"
@@ -168,22 +177,22 @@ export function PlatnosciPage() {
           Cennik pobiera się z serwera. Odśwież stronę za chwilę — dostęp i plan pozostają
           bez zmian.
         </p>
-      </div>
+      </Przewijany>
     );
   }
   if (!cennik) {
     return (
-      <div className={RAMKA}>
+      <Przewijany>
         <h1 className="font-heading text-2xl font-bold tracking-tight">Twój plan</h1>
         <p className="flex items-center gap-2 text-sm text-muted">
           <span className="spinner" /> Wczytywanie cennika…
         </p>
-      </div>
+      </Przewijany>
     );
   }
 
   return (
-    <div className={RAMKA}>
+    <Przewijany>
       {/* Tytuł strony stał dotąd tylko w gałęzi wczytywania i błędu — gotowa strona
         płatności nie miała nagłówka pierwszego stopnia wcale (zmierzone na wydaniu
         21.09.2026: `/m/platnosci` zero widocznych `h1`). Czytnik ekranu nie miał od
@@ -220,15 +229,15 @@ export function PlatnosciPage() {
             ["plany", "Plany i ceny"],
           ] as const
         ).map(([klucz, etykieta]) => (
-          <button
+          <Button
+            variant={widok === klucz ? "primary" : "ghost"}
             key={klucz}
             type="button"
             aria-current={widok === klucz}
             onClick={() => setWidok(klucz)}
-            className={`${PRZYCISK} ${widok === klucz ? "bg-accent-fill text-on-accent" : "text-muted hover:text-fg"}`}
           >
             {etykieta}
-          </button>
+          </Button>
         ))}
       </nav>
 
@@ -257,7 +266,7 @@ export function PlatnosciPage() {
           />
         </>
       )}
-    </div>
+    </Przewijany>
   );
 }
 

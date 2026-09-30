@@ -10,8 +10,8 @@ import { useState } from "react";
 import { ApiError } from "../api";
 import { AlertIcon, CheckIcon } from "../components/icons";
 import { data, dopisekMiejsc, kwota, platnosciApi, type Okres, type PlanInfo, type PodgladZmiany } from "./api";
+import { Button } from "../ui";
 
-const PRZYCISK = "rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
 const POLE =
   "w-24 rounded-xl border border-line bg-app px-3.5 py-2.5 text-[15px] outline-none transition-colors focus:border-accent";
 
@@ -163,27 +163,25 @@ export function ZmianaPlanuGrupy({
       )}
       <div className="mt-4 flex flex-wrap gap-2">
         {podglad ? (
-          <button
-            type="button"
+          <Button
+            variant="primary"
             disabled={zajety}
             onClick={() => void potwierdz()}
-            className={`${PRZYCISK} bg-accent-fill text-on-accent hover:bg-accent-fill-hover disabled:opacity-60`}
           >
             Potwierdź zmianę planu
-          </button>
+          </Button>
         ) : (
-          <button
-            type="button"
+          <Button
+            variant="primary"
             disabled={zajety}
             onClick={() => void sprawdz()}
-            className={`${PRZYCISK} bg-accent-fill text-on-accent hover:bg-accent-fill-hover disabled:opacity-60`}
           >
             Sprawdź koszt zmiany
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={onAnuluj} className={`${PRZYCISK} border border-line text-muted hover:text-fg`}>
+        <Button variant="secondary" onClick={onAnuluj}>
           Anuluj
-        </button>
+        </Button>
       </div>
     </section>
   );

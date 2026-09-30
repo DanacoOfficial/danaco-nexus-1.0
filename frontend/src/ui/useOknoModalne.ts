@@ -39,6 +39,8 @@ export function useOknoModalne(panel: RefObject<HTMLElement | null>, onZamknij: 
 
     const naKlawisz = (zdarzenie: KeyboardEvent) => {
       if (zdarzenie.key === "Escape") {
+        // Otwarte menu albo lista w oknie mają pierwszeństwo: pierwszy Esc zamyka je, drugi – okno.
+        if (zdarzenie.target instanceof Element && zdarzenie.target.closest('[role="menu"], [role="listbox"]')) return;
         zdarzenie.stopPropagation();
         zamknij.current();
         return;

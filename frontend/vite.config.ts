@@ -3,6 +3,9 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
+// Edytory kodu i przeglądarka PDF (Monaco, CodeMirror, pdf.js wraz z procesami roboczymi) ładują się
+// dopiero przy otwarciu pliku – poza wstępnym buforem, żeby nie ważyły na pierwszym uruchomieniu.
+const CIEZKIE_PACZKI_PODGLADU = ["**/monaco-*.js", "**/codemirror-*.js", "**/pdfjs-*.js", "**/editor.worker-*.js", "**/pdf.worker*.js", "**/KodMonaco-*.css"];
 // Budowa serwerowa prerenderu (`vite build --ssr src/entry-server.tsx --outDir dist-ssr`):
 // bez service workera i z zastępnikiem `src/pwa.ts`, którego okno i worker nie mają na serwerze.
 const PWA_SERWER = decodeURIComponent(new URL("./src/prerender/pwa-serwer.ts", import.meta.url).pathname);
@@ -126,7 +129,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         // Materiały idą z sieci i zostają w pamięci po obejrzeniu — reguły niżej.
         globPatterns: ["**/*.{js,css,html,webmanifest,woff2}", "znak/*.svg"],
         // Obrazy i kroje wiadomości e-mail czytają klienci poczty, nie aplikacja.
-        globIgnores: ["marka/**"],
+        globIgnores: ["marka/**", "podglad/**", ...CIEZKIE_PACZKI_PODGLADU],
         navigateFallback: "/index.html",
         // Instalatory i panel osadzany (inne nagłówki ramki) zawsze z sieci, nie z pamięci podręcznej.
         // Kanały dla wyszukiwarek też: bez tego przejście pod /sitemap.xml zwracałoby powłokę aplikacji.
@@ -156,6 +159,16 @@ export default defineConfig(({ isSsrBuild }) => ({
             },
           },
           {
+            // Paczki podglądu i edytora: po pierwszym otwarciu pliku zostają w pamięci podręcznej.
+            urlPattern: /\/assets\/(monaco|codemirror|pdfjs|editor\.worker|pdf\.worker)[^/]*\.js$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "nexus-podglad-edytor",
+              expiration: { maxEntries: 60, maxAgeSeconds: 2592000 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // Nagrania: odtwarzacz prosi o zakresy bajtów, a odpowiedzi 206 worker nie zapisze.
             urlPattern: /\/(film|kampania|ruch)\/[^?]+\.(mp4|webm|vtt)$/,
             handler: "NetworkOnly",
@@ -175,6 +188,18 @@ export default defineConfig(({ isSsrBuild }) => ({
     chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {
+        // Paczki edytorów i PDF mają stałe przedrostki nazw (wykluczone z wstępnego bufora wyżej).
+        chunkFileNames: (chunk: { moduleIds: string[] }) => {
+          const ids = chunk.moduleIds;
+          const przedrostek = ids.some((id) => id.includes("/node_modules/monaco-editor/"))
+            ? "monaco-"
+            : ids.some((id) => id.includes("/node_modules/pdfjs-dist/"))
+              ? "pdfjs-"
+              : ids.some((id) => /\/node_modules\/(@codemirror|@lezer)\//.test(id))
+                ? "codemirror-"
+                : "";
+          return `assets/${przedrostek}[name]-[hash].js`;
+        },
         // React zmienia się rzadko, kod aplikacji przy każdym wydaniu: osobna paczka
         // zostaje w pamięci podręcznej i wydanie nie ciągnie biblioteki drugi raz.
         manualChunks: (id: string) =>

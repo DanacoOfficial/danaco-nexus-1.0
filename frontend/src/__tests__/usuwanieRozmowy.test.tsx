@@ -3,7 +3,7 @@
 // wprost, zanim użytkownik się zgodzi.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Sidebar } from "../components/Sidebar";
 import type { ConversationSummary } from "../api";
 
@@ -42,31 +42,66 @@ const rozmowa = (active: boolean): ConversationSummary => ({
 });
 
 describe("usuwanie rozmowy", () => {
-  it("rozmowa bez zadania: zwykłe pytanie o usunięcie z plikami", () => {
-    const pytanie = vi.spyOn(window, "confirm").mockReturnValue(true);
+  it("rozmowa bez zadania: okno aplikacji pyta o usunięcie z plikami, nie okno przeglądarki", async () => {
+    const okno = vi.spyOn(window, "confirm");
     const usun = vi.fn();
     panel(rozmowa(false), usun);
     fireEvent.click(screen.getByRole("button", { name: "Usuń rozmowę" }));
-    expect(pytanie.mock.calls[0][0]).toBe("Usunąć rozmowę „Raport sprzedaży” wraz z jej plikami?");
-    expect(usun).toHaveBeenCalledWith("r1");
-  });
-
-  it("rozmowa z trwającym zadaniem: pytanie mówi, że usunięcie zakończy procesy w tle", () => {
-    const pytanie = vi.spyOn(window, "confirm").mockReturnValue(true);
-    const usun = vi.fn();
-    panel(rozmowa(true), usun);
-    fireEvent.click(screen.getByRole("button", { name: "Usuń rozmowę" }));
-    const tresc = pytanie.mock.calls[0][0] as string;
-    expect(tresc).toContain("ma trwające zadanie");
-    expect(tresc).toContain("wszystkie procesy uruchomione w tej rozmowie, także w tle");
-    expect(usun).toHaveBeenCalledWith("r1");
-  });
-
-  it("odmowa w pytaniu niczego nie usuwa ani nie zatrzymuje", () => {
-    vi.spyOn(window, "confirm").mockReturnValue(false);
-    const usun = vi.fn();
-    panel(rozmowa(true), usun);
-    fireEvent.click(screen.getByRole("button", { name: "Usuń rozmowę" }));
+    const dialog = await screen.findByRole("dialog", { name: "Usunąć rozmowę?" });
+    expect(dialog.textContent).toContain("Rozmowa „Raport sprzedaży” zostanie usunięta wraz z jej plikami.");
     expect(usun).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Usuń" }));
+    await waitFor(() => expect(usun).toHaveBeenCalledWith("r1"));
+    expect(okno).not.toHaveBeenCalled();
+  });
+
+  it("rozmowa z trwającym zadaniem: pytanie mówi, że usunięcie zakończy procesy w tle", async () => {
+    const usun = vi.fn();
+    panel(rozmowa(true), usun);
+    fireEvent.click(screen.getByRole("button", { name: "Usuń rozmowę" }));
+    const dialog = await screen.findByRole("dialog", { name: "Zakończyć zadanie i usunąć rozmowę?" });
+    expect(dialog.textContent).toContain("ma trwające zadanie");
+    expect(dialog.textContent).toContain("wszystkie procesy uruchomione w tej rozmowie, także w tle");
+    fireEvent.click(screen.getByRole("button", { name: "Zakończ i usuń" }));
+    await waitFor(() => expect(usun).toHaveBeenCalledWith("r1"));
+  });
+
+  it("odmowa w oknie niczego nie usuwa ani nie zatrzymuje", async () => {
+    const usun = vi.fn();
+    panel(rozmowa(true), usun);
+    fireEvent.click(screen.getByRole("button", { name: "Usuń rozmowę" }));
+    await screen.findByRole("dialog", { name: /rozmow/ });
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: /rozmow/ })).toBeNull());
+    expect(usun).not.toHaveBeenCalled();
+  });
+});
+
+describe("wiersz rozmowy na telefonie", () => {
+  it("ma jedno menu „…” z nazwą i usuwaniem zamiast dwóch ikon na tytule", async () => {
+    const usun = vi.fn();
+    panel(rozmowa(false), usun);
+    fireEvent.click(screen.getByRole("button", { name: "Działania rozmowy: Raport sprzedaży" }));
+    expect(screen.getByRole("menuitem", { name: "Zmień nazwę" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Usuń rozmowę" }));
+    await screen.findByRole("dialog", { name: /rozmow/ });
+    fireEvent.click(screen.getByRole("button", { name: "Usuń" }));
+    await waitFor(() => expect(usun).toHaveBeenCalledWith("r1"));
+  });
+
+  it("zmiana nazwy z menu otwiera pole z etykietą „Nazwa rozmowy”", () => {
+    panel(rozmowa(false), vi.fn());
+    fireEvent.click(screen.getByRole("button", { name: "Działania rozmowy: Raport sprzedaży" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Zmień nazwę" }));
+    const pole = screen.getByRole("textbox", { name: "Nazwa rozmowy" }) as HTMLInputElement;
+    expect(pole.value).toBe("Raport sprzedaży");
+  });
+
+  it("ikony komputera są schowane na telefonie, a menu na komputerze", () => {
+    panel(rozmowa(false), vi.fn());
+    const ikony = screen.getByRole("button", { name: "Zmień nazwę" }).parentElement as HTMLElement;
+    expect(ikony.className).toContain("hidden md:");
+    const menu = screen.getByRole("button", { name: /^Działania rozmowy/ }).closest("div.absolute") as HTMLElement;
+    expect(menu.className).toContain("md:hidden");
   });
 });

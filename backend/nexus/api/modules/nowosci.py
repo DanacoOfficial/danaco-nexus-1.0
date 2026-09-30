@@ -1,9 +1,16 @@
-"""Co nowego w Nexusie — wykaz zmian wydania, czytany z dziennika zmian.
+"""Co nowego w Nexusie — wykaz zmian wydania pisany dla klienta.
 
 Produkt zmienia się po kilkanaście razy dziennie, a użytkownik nie miał gdzie tego
 zobaczyć: jedyną informacją o nowym wydaniu było to, że coś wygląda inaczej. Ten moduł
-czyta `CHANGELOG.md` wydania (kopiowany do artefaktu razem z kodem) i oddaje pozycje
-najnowszej sekcji w postaci, którą da się pokazać w oknie.
+czyta `NOWOSCI.md` wydania (osobny plik w korzeniu repozytorium, kopiowany do artefaktu
+obok `frontend/`) i oddaje pozycje najnowszej sekcji w postaci, którą da się pokazać
+w oknie. Dziennika zmian `CHANGELOG.md` nie czyta nigdy: to dokument dla zespołu, pełen
+ścieżek, nazw serwerów i numerów zadań, którego klient nie ma po co widzieć.
+
+Plik `NOWOSCI.md` redaguje właściciel albo redaktor, językiem klienta. Pusty plik albo jego
+brak oznacza brak wykazu: sekcja w Ustawieniach jest wtedy ukryta, a kropka nowości
+przy „Więcej” nieaktywna. Jako zabezpieczenie pozycje z wewnętrznymi śladami (ścieżki,
+nazwy serwerów, numery zadań) są pomijane, zanim trafią do odpowiedzi.
 
 Nie ma tu żadnych danych użytkownika, ale wykaz i tak jest za sesją: to, co dokładnie
 zmieniło się w środku produktu, nie musi być publiczne.
@@ -22,24 +29,32 @@ from nexus.api.auth import require_session
 
 router = APIRouter(prefix="/api/nowosci", tags=["nowosci"], dependencies=[Depends(require_session)])
 
-#: Ile pozycji oddajemy. Dziennik bywa długi, a okno ma pokazać, co się zmieniło teraz.
+#: Ile pozycji oddajemy. Plik bywa długi, a okno ma pokazać, co się zmieniło teraz.
 LIMIT = 12
-#: Ile znaków treści pokazujemy. Wpisy w dzienniku są pisane dla kogoś, kto wchodzi w kod;
-#: w oknie ma zostać zdanie, po którym wiadomo, czego dotyczy zmiana.
+#: Ile znaków treści pokazujemy. Wpisy bywają długie; w oknie ma zostać zdanie,
+#: po którym wiadomo, czego dotyczy zmiana.
 DLUGOSC_TRESCI = 220
-#: Nagłówek sekcji dziennika: „## [Nieopublikowane]” albo „## [1.2.0] - 2026-09-21”.
+#: Nagłówek sekcji pliku: „## [Nieopublikowane]” albo „## [1.2.0] - 2026-09-21”.
 SEKCJA = re.compile(r"^##\s+\[([^\]]+)\](?:\s*[-–]\s*(\S+))?\s*$")
 #: Pozycja: „- **Tytuł.** treść…”, ciąg dalszy we wciętych wierszach.
 POZYCJA = re.compile(r"^-\s+\*\*(.+?)\*\*\s*(.*)$")
 #: Nagłówek rodzaju zmian w sekcji („### Dodano”, „### Zmieniono”).
 RODZAJ = re.compile(r"^###\s+(.+?)\s*$")
+#: Ślady wewnętrzne, których nie ma w tekście dla klienta: ścieżki plików i katalogów,
+#: nazwy serwerów Danaco, numery zadań („Z47”, „karta 4.5”) i nazwy wewnętrznych plików.
+SLADY_WEWNETRZNE = re.compile(
+    r"(?:\b(?:frontend|backend|deploy|docs|tests|nexus|audyt)/|(?<![\w.])/(?:danaco|etc|var|usr|home)\b"
+    r"|\bdanaco-(?:nexus|server|system|web|data)\b|\bZ\d{2,3}\b|\b(?:karta|karty|zadanie|zadania)\s+\d+(?:\.\d+)?\b"
+    r"|\b(?:CHANGELOG|PLAN-NAPRAWY|AUDYT)\b|\.(?:py|tsx?|sh|toml|env)\b)",
+    re.IGNORECASE,
+)
 
 
-def _dziennik(request: Request) -> Path:
-    """Ścieżka dziennika zmian wydania: obok katalogu z gotowym interfejsem."""
+def _plik_nowosci(request: Request) -> Path:
+    """Ścieżka pliku nowości dla klienta: obok katalogu z gotowym interfejsem."""
     statyczne = Path(request.app.state.settings.static_dir).resolve()
-    # <wydanie>/frontend/dist -> <wydanie>/CHANGELOG.md
-    return statyczne.parent.parent / "CHANGELOG.md"
+    # <wydanie>/frontend/dist -> <wydanie>/NOWOSCI.md
+    return statyczne.parent.parent / "NOWOSCI.md"
 
 
 def _oczysc(tekst: str) -> str:
@@ -59,7 +74,7 @@ def _oczysc(tekst: str) -> str:
 
 
 def _skroc(tekst: str, limit: int = DLUGOSC_TRESCI) -> str:
-    """Pierwsze zdania mieszczące się w limicie; reszta zostaje w dzienniku."""
+    """Pierwsze zdania mieszczące się w limicie; reszta zostaje poza oknem."""
     tekst = tekst.strip()
     if len(tekst) <= limit:
         return tekst
@@ -72,7 +87,7 @@ def _skroc(tekst: str, limit: int = DLUGOSC_TRESCI) -> str:
 
 
 def czytaj_nowosci(tresc: str, limit: int = LIMIT) -> dict[str, Any]:
-    """Pozycje najnowszej sekcji dziennika zmian."""
+    """Pozycje najnowszej sekcji pliku nowości."""
     wiersze = tresc.splitlines()
     wersja = ""
     data = ""
@@ -112,13 +127,14 @@ def czytaj_nowosci(tresc: str, limit: int = LIMIT) -> dict[str, Any]:
         }
         for p in pozycje
     ]
+    pozycje = [p for p in pozycje if not SLADY_WEWNETRZNE.search(f"{p['tytul']} {p['tresc']}")]
     return {"wersja": wersja, "data": data, "pozycje": pozycje[:limit], "wszystkich": len(pozycje)}
 
 
 @router.get("")
 async def nowosci(request: Request) -> dict[str, Any]:
     """Co przyniosło bieżące wydanie."""
-    plik = _dziennik(request)
+    plik = _plik_nowosci(request)
     try:
         tresc = plik.read_text(encoding="utf-8")
     except OSError:

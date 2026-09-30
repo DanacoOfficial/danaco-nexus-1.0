@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { stripSitePrefix } from "../_tworczy/logic";
 import { SiteList } from "./SiteList";
 
 // Ścieżki w nowym układzie programów (zasoby/web/…) — frontend bierze je z serwera, nie składa sam.
@@ -43,9 +44,13 @@ describe("SiteList", () => {
     await waitFor(() => expect(onOpen).toHaveBeenCalledTimes(2));
 
     const [[, zPresetu], [, zSzablonu]] = onOpen.mock.calls as [string, string][];
-    expect(zPresetu).toContain(`(${PRESET})`);
-    expect(zSzablonu).toContain(`(${SZABLON})`);
+    // Katalog i identyfikator idą do agenta w ukrytym nagłówku, którego klient nie widzi.
+    expect(zPresetu).toContain(`[Wzorzec: law-firm | ${PRESET}]`);
+    expect(zSzablonu).toContain(`[Wzorzec: astro-kancelaria | ${SZABLON}]`);
     expect(zPresetu + zSzablonu).not.toContain("/danaco/programy/web/");
+    const widoczne = stripSitePrefix(zPresetu) + stripSitePrefix(zSzablonu);
+    expect(widoczne).not.toContain("/danaco/");
+    expect(widoczne).not.toMatch(/site_kit_catalog|law-firm/);
   });
 
   it("pokazuje limit publikacji planu i zapowiedź wycofania strony ponad limit", async () => {

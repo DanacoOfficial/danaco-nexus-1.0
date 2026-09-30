@@ -10,7 +10,9 @@ import { useState } from "react";
 import { api, ApiError } from "../api";
 import { Logo } from "../components/icons";
 import { EkranPrzejscia } from "../ruch";
-import { SCIEZKA } from "../shell/route";
+import { jestOknemAplikacji } from "../pwa";
+import { adresStronyProduktu, SCIEZKA } from "../shell/route";
+import { Button } from "../ui";
 
 interface Props {
   /** Konto próbne gotowe: powłoka pobiera dane użytkownika i pokazuje aplikację. */
@@ -19,8 +21,6 @@ interface Props {
 
 type Stan = "powitanie" | "zakladanie" | "gotowe";
 
-const PRZYCISK =
-  "rounded-lg bg-accent-fill px-4 py-2 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover";
 
 export function WejscieGoscia({ onWejscie }: Props) {
   const [stan, setStan] = useState<Stan>("powitanie");
@@ -80,13 +80,13 @@ export function WejscieGoscia({ onWejscie }: Props) {
             </p>
           )}
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <button type="button" onClick={zacznij} className={PRZYCISK}>
+            <Button variant="primary" onClick={zacznij}>
               {blad ? "Spróbuj ponownie" : "Zacznij"}
-            </button>
+            </Button>
             <a href={SCIEZKA.aplikacja} className="text-sm text-muted underline-offset-4 hover:underline">
               Mam konto — zaloguj się
             </a>
-            <a href={SCIEZKA.stronaProduktu} className="text-sm text-muted underline-offset-4 hover:underline">
+            <a href={adresStronyProduktu(jestOknemAplikacji())} className="text-sm text-muted underline-offset-4 hover:underline">
               Wróć na stronę
             </a>
           </div>
