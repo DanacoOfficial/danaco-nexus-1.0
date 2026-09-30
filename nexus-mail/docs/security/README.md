@@ -38,3 +38,5 @@ i konfiguracji usług.
   potwierdzenia użytkownika; korpus prompt injection w testach.
 - HTML wiadomości: sanityzacja DOMPurify, obrazy zdalne przez proxy z blokadą sieci prywatnych
   (sprawdzanie adresu w chwili połączenia) i CSP.
+
+- 2026-09-30: Semgrep (`--config auto`) na kodzie zasad organizacji (`admin-api`, portal) — 0 uwag (`logs/skan-polityka3.log`; Semgrep wymaga `HOME=$TMPDIR`, bo katalog domowy jest zamknięty do zapisu).
