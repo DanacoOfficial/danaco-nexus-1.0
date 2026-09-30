@@ -175,35 +175,13 @@ services:
       MAIL_HOST_IPV4: ${MAIL_HOST_IPV4:-}
       MAIL_HOST_IPV6: ${MAIL_HOST_IPV6:-}
       REPORT_DOMAIN: ${PRIMARY_DOMAIN}
+      DNS_RESOLVER: ${DNS_RESOLVER:-127.0.0.11:53}
     secrets: [control_plane_database_url, control_plane_service_token, webhook_secret]
     volumes:
       - stalwart-credentials:/credentials:ro
     depends_on:
       postgres: { condition: service_healthy }
       stalwart: { condition: service_healthy }
-
-  assistant:
-    <<: *service
-    image: ${REGISTRY:-nexus-mail}/assistant:${TAG:-dev}
-    profiles: [assistant]
-    environment:
-      NODE_ENV: production
-      HOST: 0.0.0.0
-      ACCOUNTS_ISSUER: ${ACCOUNTS_URL}/oidc
-      ASSISTANT_PROVIDERS: ${ASSISTANT_PROVIDERS:-ollama}
-      ASSISTANT_LOCAL_ONLY: ${ASSISTANT_LOCAL_ONLY:-true}
-      OLLAMA_URL: http://ollama:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:0.5b}
-    depends_on:
-      accounts: { condition: service_healthy }
-      ollama: { condition: service_started }
-
-  ollama:
-    image: ollama/ollama:latest
-    profiles: [assistant]
-    restart: unless-stopped
-    volumes: [ollama:/root/.ollama]
-    networks: [internal]
 
   admin-api:
     <<: *service
@@ -233,7 +211,6 @@ services:
       JMAP_URL: http://stalwart:8080
       VALKEY_URL: redis://valkey:6379/2
       SESSION_KEY_FILE: /run/secrets/web_session_key
-      ASSISTANT_URL: ${WEB_ASSISTANT_URL:-}
     secrets: [web_session_key]
     depends_on:
       accounts: { condition: service_healthy }
@@ -298,7 +275,6 @@ volumes:
   clamav: {}
   stalwart: {}
   stalwart-credentials: {}
-  ollama: {}
   caddy-data: {}
   caddy-config: {}
 
