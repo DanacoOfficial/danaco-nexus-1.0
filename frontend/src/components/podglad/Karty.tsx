@@ -1,6 +1,7 @@
 // Karty (role=tablist) z obsługą klawiatury: strzałki, Home i End; fokus podąża za wyborem.
 
 import { useRef, type ReactNode } from "react";
+import { CEL_DOTYKU } from "./celeDotyku";
 
 export interface Karta {
   id: string;
@@ -45,7 +46,7 @@ export function Karty({
             aria-selected={wybrana}
             aria-controls={`${prefiks}-panel-${karta.id}`}
             tabIndex={wybrana ? 0 : -1}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
+            className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${CEL_DOTYKU} ${
               wybrana ? "border-accent text-fg" : "border-transparent text-muted hover:text-fg"
             }`}
             onClick={() => naZmiane(karta.id)}

@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import "./podglad.css";
+import { CEL_DOTYKU } from "./celeDotyku";
 
 const MIN = 0.05;
 const MAX = 32;
@@ -145,7 +146,7 @@ export function PodgladObrazu({ dane, mime, nazwa }: { dane: ArrayBuffer; mime: 
     event.preventDefault();
   };
 
-  const przycisk = "rounded-md border border-line-control bg-raised px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-hover";
+  const przycisk = `rounded-md border border-line-control bg-raised px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-hover ${CEL_DOTYKU}`;
 
   return (
     <div className="flex size-full min-h-0 flex-col">

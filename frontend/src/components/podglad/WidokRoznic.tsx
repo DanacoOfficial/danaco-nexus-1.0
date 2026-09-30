@@ -7,6 +7,7 @@ import "./podglad.css";
 import { porownaj, tekstRoznic, type WierszRoznic } from "./roznice";
 import type { ZrodloPliku } from "./zrodla";
 import { kopiujDoSchowka } from "./schowek";
+import { CEL_DOTYKU } from "./celeDotyku";
 
 const KONTEKST = 3;
 const PROG_ZWINIECIA = 8;
@@ -133,10 +134,8 @@ export function WidokRoznic({
     ustawStatus("Dołączono do rozmowy.");
   };
 
-  const przycisk =
-    "rounded-md border border-line-control bg-raised px-3 py-1.5 text-sm font-medium text-fg hover:bg-hover disabled:opacity-50";
-  const przyciskGlowny =
-    "rounded-md bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50";
+  const przycisk = `rounded-md border border-line-control bg-raised px-3 py-1.5 text-sm font-medium text-fg hover:bg-hover disabled:opacity-50 ${CEL_DOTYKU}`;
+  const przyciskGlowny = `rounded-md bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50 ${CEL_DOTYKU}`;
 
   return (
     <section className="flex size-full min-h-0 flex-col" aria-label={tytul}>
