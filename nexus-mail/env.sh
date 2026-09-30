@@ -2,3 +2,8 @@
 . /etc/profile.d/51-danaco-cache.sh
 export PNPM_CONFIG_STORE_DIR=/danaco/cache/konta/admin/pnpm-store
 export PLAYWRIGHT_BROWSERS_PATH=/danaco/cache/playwright
+# Android (apps/mobile): SDK in the shared cache, user state outside the closed home.
+export ANDROID_HOME=/danaco/cache/android-sdk ANDROID_USER_HOME=/danaco/cache/konta/admin/android
+export JAVA_HOME=/danaco/programy/kod/java/jdk-21
+# Rust (apps/desktop): the shared registry is read-only.
+export CARGO_HOME=/danaco/cache/konta/admin/cargo PATH=/danaco/programy/kod/rust/cargo/bin:$PATH
