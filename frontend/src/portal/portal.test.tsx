@@ -185,8 +185,9 @@ describe("powłoka portalu", () => {
     expect(screen.getByRole("link", { name: "Przejdź do treści" })).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Nawigacja portalu" })).toBeTruthy();
     expect(screen.getByRole("main")).toBeTruthy();
+    // Filtr typografii wiąże półpauzę z poprzednim słowem twardą spacją, więc `\s` zamiast zwykłej spacji.
     await waitFor(() =>
-      expect(screen.getByRole("heading", { level: 1, name: "Powiedz, co ma powstać – odbierz gotowy plik" })).toBeTruthy(),
+      expect(screen.getByRole("heading", { level: 1, name: /^Powiedz, co ma powstać\s–\s+odbierz gotowy plik$/ })).toBeTruthy(),
     );
   });
 
