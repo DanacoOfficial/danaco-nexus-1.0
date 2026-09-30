@@ -73,3 +73,14 @@ describe("scalZeZnacznikami i tekstRoznic", () => {
     expect(tekstRoznic(porownaj("a\nb", "a\nc"))).toBe("  a\n- b\n+ c");
   });
 });
+
+describe("porownaj – bardzo duże różnice", () => {
+  it("powyżej progu wierszy daje prosty widok: całość usunięta, całość dopisana", () => {
+    const stara = Array.from({ length: 3000 }, (_, i) => `a${i}`).join("\n");
+    const nowa = Array.from({ length: 3000 }, (_, i) => `b${i}`).join("\n");
+    const wiersze = porownaj(stara, nowa);
+    expect(wiersze.filter((w) => w.rodzaj === "usuniete")).toHaveLength(3000);
+    expect(wiersze.filter((w) => w.rodzaj === "dopisane")).toHaveLength(3000);
+    expect(wiersze.some((w) => w.rodzaj === "rowne")).toBe(false);
+  });
+});

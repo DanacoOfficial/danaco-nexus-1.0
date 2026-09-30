@@ -23,6 +23,8 @@ export function podzielNaWiersze(tekst: string): string[] {
 }
 
 const LIMIT_ROZNICY = 3000;
+/** Powyżej tylu różniących się wierszy (po odcięciu wspólnego początku i końca) widok jest prosty: całość usunięta i dopisana. */
+const LIMIT_WIERSZY = 5000;
 
 function myers(a: string[], b: string[]): { rodzaj: RodzajWiersza; tekst: string }[] | null {
   const n = a.length;
@@ -101,7 +103,9 @@ export function porownaj(stara: string, nowa: string): WierszRoznic[] {
   const operacje: { rodzaj: RodzajWiersza; tekst: string }[] = [];
   for (let i = 0; i < poczatek; i++) operacje.push({ rodzaj: "rowne", tekst: a[i] });
   const srodek =
-    (srodekA.length === 0 || srodekB.length === 0 ? null : myers(srodekA, srodekB)) ??
+    (srodekA.length === 0 || srodekB.length === 0 || srodekA.length + srodekB.length > LIMIT_WIERSZY
+      ? null
+      : myers(srodekA, srodekB)) ??
     // Brak wspólnych wierszy albo różnica ponad limit: całość usunięta i dopisana.
     [
       ...srodekA.map((tekst) => ({ rodzaj: "usuniete" as const, tekst })),

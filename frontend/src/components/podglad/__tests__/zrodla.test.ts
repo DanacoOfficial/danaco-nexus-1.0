@@ -66,13 +66,13 @@ describe("rozpoznajTyp", () => {
   });
 });
 
-function atrapaFetch(odpowiedz: () => Response) {
+function atrapaFetch(odpowiedz: (url: string) => Response) {
   const wywolania: { url: string; init: RequestInit }[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init: RequestInit) => {
       wywolania.push({ url, init });
-      return odpowiedz();
+      return odpowiedz(url);
     }),
   );
   return wywolania;
@@ -115,7 +115,7 @@ describe("adapterZrodla – adresy", () => {
     await expect(adapterZrodla({ rodzaj: "projektKodu", kontekst: "p" }).adresHtml!("a.html")).rejects.toBeInstanceOf(ApiError);
   });
 
-  it("szkic strony", () => {
+  it("szkic strony: bez zapisu, przed pierwszym odczytem adres zapasowy", () => {
     const a = adapterZrodla({ rodzaj: "szkicStrony", kontekst: "moja-strona" });
     expect(a.adresSurowy("css/a.css")).toBe("/api/strony/moja-strona/pliki/css/a.css");
     expect(a.zapisz).toBeUndefined();
@@ -162,10 +162,72 @@ describe("adapterZrodla – odczyt", () => {
     expect(komunikatBledu(blad)).toMatch(/Nie znaleziono pliku/);
   });
 
-  it("szkic strony zamienia JSON na bajty tekstu", async () => {
-    atrapaFetch(() => new Response(JSON.stringify({ path: "a.html", content: "zażółć" })));
-    const dane = await adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" }).pobierz("a.html");
-    expect(dekodujTekst(dane)).toBe("zażółć");
+  describe("szkic strony – adres podglądu z tokenem", () => {
+    const PODGLAD = "/api/strony/s/podglad/tok1/";
+    const odpowiedzPodgladu = (url: string, token = "tok1") =>
+      url === "/api/strony/s"
+        ? new Response(JSON.stringify({ preview_url: `/api/strony/s/podglad/${token}/` }))
+        : null;
+
+    it.each(["logo.png", "zdjecie.jpg", "umowa.pdf", "strona.html"])("%s czytany spod adresu podglądu, nie z /pliki/", async (plik) => {
+      const w = atrapaFetch((url) => odpowiedzPodgladu(url) ?? new Response(new Uint8Array([137, 80, 78, 71])));
+      const dane = await adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" }).pobierz(plik);
+      expect(new Uint8Array(dane)).toEqual(new Uint8Array([137, 80, 78, 71]));
+      expect(w.map((x) => x.url)).toEqual(["/api/strony/s", `${PODGLAD}${plik}`]);
+      expect(w.some((x) => x.url.includes("/pliki/"))).toBe(false);
+    });
+
+    it("ścieżki z podkatalogiem i znakami specjalnymi są kodowane segmentami", async () => {
+      const w = atrapaFetch((url) => odpowiedzPodgladu(url) ?? new Response("x"));
+      await adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" }).pobierz("img/moje zdjęcie.jpg");
+      expect(w[1].url).toBe(`${PODGLAD}img/moje%20zdj%C4%99cie.jpg`);
+    });
+
+    it("adres podglądu jest pobierany raz, a potem służy adresowi synchronicznemu i pobraniu", async () => {
+      const w = atrapaFetch((url) => odpowiedzPodgladu(url) ?? new Response("x"));
+      const a = adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" });
+      await a.pobierz("logo.png");
+      await a.pobierz("umowa.pdf");
+      expect(w.filter((x) => x.url === "/api/strony/s")).toHaveLength(1);
+      expect(a.adresPobrania("logo.png")).toBe(`${PODGLAD}logo.png`);
+      expect(a.adresSurowy("a b.mp3")).toBe(`${PODGLAD}a%20b.mp3`);
+    });
+
+    it("403 (wygasły token): adres pobrany ponownie jeden raz, odczyt powtórzony", async () => {
+      let numer = 0;
+      const w = atrapaFetch((url) => {
+        if (url === "/api/strony/s") return odpowiedzPodgladu(url, numer++ === 0 ? "stary" : "nowy")!;
+        return url.includes("/stary/") ? new Response("wygasł", { status: 403 }) : new Response("ok");
+      });
+      const dane = await adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" }).pobierz("logo.png");
+      expect(dekodujTekst(dane)).toBe("ok");
+      expect(w.map((x) => x.url)).toEqual([
+        "/api/strony/s",
+        "/api/strony/s/podglad/stary/logo.png",
+        "/api/strony/s",
+        "/api/strony/s/podglad/nowy/logo.png",
+      ]);
+    });
+
+    it("ponowny 403 po odświeżeniu adresu kończy się błędem, bez pętli", async () => {
+      const w = atrapaFetch((url) => odpowiedzPodgladu(url) ?? new Response("x", { status: 403 }));
+      const blad = await adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" }).pobierz("a.png").catch((e) => e);
+      expect(blad).toBeInstanceOf(ApiError);
+      expect(blad.status).toBe(403);
+      expect(w).toHaveLength(4);
+    });
+
+    it("adresHtml i adresBezposredni dają adres serwera ze świeżym tokenem", async () => {
+      atrapaFetch((url) => odpowiedzPodgladu(url) ?? new Response("x"));
+      const a = adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" });
+      expect(await a.adresHtml!("index.html")).toBe(`${PODGLAD}index.html`);
+      expect(await a.adresBezposredni!("film.mp4")).toBe(`${PODGLAD}film.mp4`);
+    });
+
+    it("brak preview_url w odpowiedzi to błąd", async () => {
+      atrapaFetch(() => new Response("{}"));
+      await expect(adapterZrodla({ rodzaj: "szkicStrony", kontekst: "s" }).pobierz("a.png")).rejects.toBeInstanceOf(ApiError);
+    });
   });
 });
 

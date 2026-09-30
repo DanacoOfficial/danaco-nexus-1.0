@@ -57,7 +57,19 @@ function stubSerwera() {
       zadania.push(url);
       if (url.endsWith("/podglad-adres")) return new Response(JSON.stringify({ adres: "/api/kod/podglad/tok.en/sklep/" }));
       const nazwa = Object.keys(TRESCI).find((n) => decodeURIComponent(url).includes(n)) ?? "";
-      if (url.startsWith("/api/strony")) return new Response(JSON.stringify({ path: nazwa, content: TRESCI[nazwa] }));
+      if (url.startsWith("/api/strony")) {
+        // Jak serwer: adres podglądu z tokenem; punkt /pliki/ czyta tylko pliki tekstowe (400 dla reszty).
+        if (/^\/api\/strony\/[^/]+$/.test(url)) {
+          return new Response(JSON.stringify({ preview_url: "/api/strony/moja-strona/podglad/tok.en/" }));
+        }
+        if (url.includes("/pliki/")) {
+          if (!/\.(html|htm|css|js|mjs|json|svg|txt|md|xml|csv)$/.test(url)) {
+            return new Response(JSON.stringify({ detail: "Punkt czyta tylko pliki tekstowe." }), { status: 400 });
+          }
+          return new Response(JSON.stringify({ path: nazwa, content: TRESCI[nazwa] }));
+        }
+        if (!url.startsWith("/api/strony/moja-strona/podglad/tok.en/")) return new Response("", { status: 403 });
+      }
       return new Response(TRESCI[nazwa] ?? "");
     }),
   );
@@ -83,6 +95,10 @@ describe("PodgladPliku – siedem typów i PDF w każdym adapterze", () => {
           const ramka = (await screen.findByTitle(`Podgląd strony ${nazwa}`)) as HTMLIFrameElement;
           expect(ramka.getAttribute("sandbox")).not.toContain("allow-same-origin");
           if (rodzaj === "projektKodu") expect(ramka.getAttribute("src")).toBe(`/api/kod/podglad/tok.en/sklep/${nazwa}`);
+          else if (rodzaj === "szkicStrony") {
+            expect(ramka.getAttribute("src")).toBe(`/api/strony/moja-strona/podglad/tok.en/${nazwa}`);
+            expect(ramka.getAttribute("srcdoc")).toBeNull();
+          }
           else expect(ramka.getAttribute("srcdoc")).toContain("Content-Security-Policy");
         } else if (nazwa.endsWith(".md")) {
           expect((await screen.findByRole("heading", { name: "Nagłówek" })).closest(".markdown")).not.toBeNull();

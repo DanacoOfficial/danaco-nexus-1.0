@@ -272,6 +272,11 @@ export interface AdapterZrodla {
   /** Adres pobrania z zapisem na dysk. */
   adresPobrania(sciezka: string): string;
   /**
+   * Adres do odtwarzania audio i wideo oraz pobrania, gdy sam adres synchroniczny nie wystarcza
+   * (szkic strony: adres podglądu z tokenem pobierany z serwera).
+   */
+  adresBezposredni?(sciezka: string, sygnal?: AbortSignal): Promise<string>;
+  /**
    * Adres dokumentu HTML z nagłówkiem CSP po stronie serwera (tylko projekt Kodu). Ramka w piaskownicy
    * nie niesie ciasteczek sesji, więc adres jest podpisany (`GET …/podglad-adres`); przy błędzie – wyjątek,
    * a podgląd wraca do dokumentu wstawianego przez srcdoc.
@@ -411,23 +416,49 @@ function adapterProjektuKodu(nazwa: string): AdapterZrodla {
   });
 }
 
-/** Szkic strony: `kontekst` = id strony; pliki tekstowe przez `GET /api/strony/{id}/pliki/{ścieżka}` (bez zapisu). */
+/**
+ * Szkic strony: `kontekst` = id strony. Pliki (tekstowe i binarne) czytane są spod adresu podglądu z tokenem
+ * (`preview_url` z `GET /api/strony/{id}`): serwer oddaje je z nagłówkami CSP, a punkt `…/pliki/{ścieżka}`
+ * zwraca wyłącznie JSON z plikami tekstowymi. Wygasły token (403) jest pobierany ponownie jeden raz. Bez zapisu.
+ */
 function adapterSzkicuStrony(adres: string): AdapterZrodla {
   const baza = `/api/strony/${koduj(adres)}`;
-  const adresPliku = (sciezka: string) => `${baza}/pliki/${zSegmentami(sciezka)}`;
-  const czytaj = async (sciezka: string, sygnal?: AbortSignal): Promise<ArrayBuffer> => {
-    const dane = (await (await pobierzOdpowiedz(adresPliku(sciezka), { signal: sygnal })).json()) as { content?: string };
-    const bajty = kodujTekst(dane.content ?? "");
-    return bajty.buffer.slice(bajty.byteOffset, bajty.byteOffset + bajty.byteLength) as ArrayBuffer;
+  let zapamietany: string | null = null;
+
+  const pobierzAdresPodgladu = async (sygnal?: AbortSignal): Promise<string> => {
+    const dane = (await (await pobierzOdpowiedz(baza, { signal: sygnal })).json()) as { preview_url?: string };
+    if (!dane.preview_url) throw new ApiError(0, "Serwer nie podał adresu podglądu.");
+    zapamietany = dane.preview_url.replace(/\/?$/, "/");
+    return zapamietany;
   };
+  const adresPodgladu = async (sygnal?: AbortSignal, odswiez = false): Promise<string> =>
+    !odswiez && zapamietany ? zapamietany : pobierzAdresPodgladu(sygnal);
+  /** Adres pliku pod podglądem; do czasu pierwszego odczytu – zapasowy punkt JSON (tylko pliki tekstowe). */
+  const adresSynchroniczny = (sciezka: string) =>
+    zapamietany ? zapamietany + zSegmentami(sciezka) : `${baza}/pliki/${zSegmentami(sciezka)}`;
+
+  const otworz = async (sciezka: string, sygnal?: AbortSignal): Promise<Response> => {
+    try {
+      return await pobierzOdpowiedz((await adresPodgladu(sygnal)) + zSegmentami(sciezka), { signal: sygnal });
+    } catch (blad) {
+      if (!(blad instanceof ApiError) || blad.status !== 403) throw blad;
+      // Token wygasł: jedno ponowienie z nowym adresem.
+      return pobierzOdpowiedz((await adresPodgladu(sygnal, true)) + zSegmentami(sciezka), { signal: sygnal });
+    }
+  };
+
   return {
-    pobierz: czytaj,
-    async pobierzFragment(sciezka, limit, sygnal) {
-      const dane = await czytaj(sciezka, sygnal);
-      return dane.byteLength > limit ? { dane: dane.slice(0, limit), obciety: true } : { dane, obciety: false };
+    async pobierz(sciezka, sygnal) {
+      return (await czytajCialo(await otworz(sciezka, sygnal))).dane;
     },
-    adresSurowy: adresPliku,
-    adresPobrania: adresPliku,
+    async pobierzFragment(sciezka, limit, sygnal) {
+      return czytajCialo(await otworz(sciezka, sygnal), limit);
+    },
+    adresSurowy: adresSynchroniczny,
+    adresPobrania: adresSynchroniczny,
+    adresBezposredni: async (sciezka, sygnal) => (await adresPodgladu(sygnal, true)) + zSegmentami(sciezka),
+    // Ramka pod adresem serwera (nie srcdoc): ścieżki względne do CSS i obrazów strony działają.
+    adresHtml: async (sciezka, sygnal) => (await adresPodgladu(sygnal, true)) + zSegmentami(sciezka),
   };
 }
 

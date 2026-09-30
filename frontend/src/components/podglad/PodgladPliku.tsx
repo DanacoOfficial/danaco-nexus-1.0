@@ -40,7 +40,7 @@ export interface WlasciwosciPodgladu {
 type Stan =
   | { stan: "ladowanie" }
   | { stan: "blad"; komunikat: string }
-  | { stan: "gotowe"; dane: ArrayBuffer | null; tresc: TrescPliku | null; adresHtml?: string };
+  | { stan: "gotowe"; dane: ArrayBuffer | null; tresc: TrescPliku | null; adresHtml?: string; adresMedia?: string };
 
 export function PodgladPliku({
   zrodlo,
@@ -72,7 +72,12 @@ export function PodgladPliku({
     void (async () => {
       try {
         if (typ.rodzaj === "audio" || typ.rodzaj === "wideo" || typ.rodzaj === "inny") {
-          ustawStan({ stan: "gotowe", dane: null, tresc: null });
+          // Szkic strony: adres z tokenem pobierany z serwera; inne źródła używają adresu synchronicznego.
+          const adresMedia = adapter.adresBezposredni
+            ? await adapter.adresBezposredni(sciezka, kontroler.signal).catch(() => undefined)
+            : undefined;
+          if (kontroler.signal.aborted) return;
+          ustawStan({ stan: "gotowe", dane: null, tresc: null, adresMedia });
         } else if (typ.rodzaj === "obraz" || typ.rodzaj === "pdf") {
           const dane = await adapter.pobierz(sciezka, kontroler.signal);
           ustawStan({ stan: "gotowe", dane, tresc: null });
@@ -105,6 +110,8 @@ export function PodgladPliku({
     czyEdytowalny(typ.rodzaj) && (naEdycje !== undefined || (adapter.zapisz !== undefined && tresc?.utf8 === true));
   const tekstowy = czyEdytowalny(typ.rodzaj);
   const opcje = { silnik, zawijanie };
+  const adresMedia = stan.stan === "gotowe" ? stan.adresMedia : undefined;
+  const hrefPobrania = adresMedia ?? adapter.adresPobrania(sciezka);
 
   const zamknij = () => {
     if (zmieniony) ustawPytanieZamkniecia(true);
@@ -159,14 +166,14 @@ export function PodgladPliku({
       case "audio":
         tresciWidoku = (
           <div className="flex size-full items-center justify-center p-4">
-            <audio src={adapter.adresSurowy(sciezka)} controls className="w-full max-w-md" aria-label={nazwa} />
+            <audio src={adresMedia ?? adapter.adresSurowy(sciezka)} controls className="w-full max-w-md" aria-label={nazwa} />
           </div>
         );
         break;
       case "wideo":
         tresciWidoku = (
           <div className="flex size-full items-center justify-center bg-side p-2">
-            <video src={adapter.adresSurowy(sciezka)} controls className="max-h-full max-w-full" aria-label={nazwa} />
+            <video src={adresMedia ?? adapter.adresSurowy(sciezka)} controls className="max-h-full max-w-full" aria-label={nazwa} />
           </div>
         );
         break;
@@ -174,7 +181,7 @@ export function PodgladPliku({
         tresciWidoku = (
           <div className="p-6 text-sm text-fg">
             <p>Dla tego typu pliku nie ma podglądu.</p>
-            <a className={`${przycisk} mt-3 inline-block`} href={adapter.adresPobrania(sciezka)} download={nazwa}>
+            <a className={`${przycisk} mt-3 inline-block`} href={hrefPobrania} download={nazwa}>
               Pobierz plik
             </a>
           </div>
@@ -197,7 +204,7 @@ export function PodgladPliku({
               {tresc.obciety && (
                 <p role="status" className="border-b border-line bg-warning-soft px-4 py-2 text-sm text-fg">
                   Plik jest większy niż 5 MB, więc pokazano tylko jego początek.{" "}
-                  <a className="underline" href={adapter.adresPobrania(sciezka)} download={nazwa}>
+                  <a className="underline" href={hrefPobrania} download={nazwa}>
                     Pobierz cały plik
                   </a>
                 </p>
@@ -236,7 +243,7 @@ export function PodgladPliku({
             Edytuj
           </button>
         )}
-        <a className="icon-btn" href={adapter.adresPobrania(sciezka)} download={nazwa} aria-label="Pobierz">
+        <a className="icon-btn" href={hrefPobrania} download={nazwa} aria-label="Pobierz">
           <DownloadIcon />
         </a>
         {naZamknij && (
