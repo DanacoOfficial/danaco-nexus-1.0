@@ -42,3 +42,14 @@ services:
 resources:
   requests: { cpu: 100m, memory: 192Mi }
   limits: { memory: 512Mi }
+
+# Periodic control-plane jobs (CronJobs, UTC); the script is helm/nexus-mail/files/maintenance.sh,
+# a copy of scripts/maintenance.sh kept identical by `make check`.
+maintenance:
+  image: curlimages/curl:8.16.0
+  jobs:
+    end-probations: '5 * * * *'
+    apply-retention: '30 3 * * *'
+  resources:
+    requests: { cpu: 10m, memory: 16Mi }
+    limits: { memory: 64Mi }

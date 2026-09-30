@@ -20,6 +20,14 @@ i kopie zapasowe — kolejne etapy F15 (`docs/plan-f15.md` w repozytorium koordy
    (`stalwart-plan --container`), nowy klucz API płaszczyzny sterowania w wolumenie `stalwart-credentials`.
 3. `stalwart`, potem `accounts`, `control-plane` (klucz API z wolumenu), `admin-api`, aplikacje Next.js, `caddy`.
 
+## Zadania okresowe
+
+`scripts/maintenance.sh` wywołuje zadania płaszczyzny sterowania tokenem usługowym
+(`control_plane_service_token`): `end-probations` co godzinę i `apply-retention` (retencja poczty
+organizacji) raz na dobę. W Compose robi to usługa `maintenance` (`maintenance.sh loop`, godzina
+retencji UTC w `RETENTION_HOUR`, domyślnie 3), w Helm — CronJoby `maintenance-<zadanie>` z harmonogramem
+`maintenance.jobs` (kopia skryptu w `helm/nexus-mail/files`, zgodność pilnuje `make check`).
+
 ## Pliki do przygotowania
 
 - `compose/tls/mail.crt`, `mail.key`, `ca.crt` — certyfikat serwera poczty (SMTP/IMAP; HTTPS robi Caddy).
