@@ -85,7 +85,7 @@ export function FileCard({
         <span className="truncate text-sm font-medium" title={file.name}>
           {file.name}
         </span>
-        <span className="text-xs text-muted">{formatSize(file.size)}</span>
+        <span className="text-xs whitespace-nowrap text-muted">{formatSize(file.size)}</span>
       </button>
       <div className="flex shrink-0">
         {canPreview(file) && !compact && (

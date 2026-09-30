@@ -278,7 +278,7 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
         />
       )}
       {item.files.length > 0 && (
-        <div className="mt-2.5 grid gap-2 pl-7 sm:grid-cols-2">
+        <div className="mt-2.5 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2 pl-7">
           {item.files.map((file) => (
             <FileCard key={file.id} file={file} onPreview={onPreview} />
           ))}
@@ -349,7 +349,7 @@ function AgentItem({
         </div>
       )}
       {!open && item.files.length > 0 && (
-        <div className="grid gap-2 px-3.5 pb-3 pl-10 sm:grid-cols-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-2 px-3.5 pb-3 pl-10">
           {item.files.map((file) => (
             <FileCard key={file.id} file={file} onPreview={onPreview} />
           ))}
