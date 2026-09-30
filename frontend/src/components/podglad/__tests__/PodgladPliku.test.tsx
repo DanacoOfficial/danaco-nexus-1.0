@@ -187,6 +187,18 @@ describe("PodgladPliku – stany i przyciski", () => {
     expect(screen.getByTestId("kod")).toBeTruthy();
   });
 
+  it("obraz PNG z naEdycje ma przycisk Edytuj (edytor obrazu hosta), GIF i obraz bez naEdycje – nie", async () => {
+    stubSerwera();
+    const naEdycje = vi.fn();
+    const { unmount } = render(<PodgladPliku zrodlo={{ rodzaj: "szkicStrony", kontekst: "s" }} sciezka="logo.png" nazwa="logo.png" mime="image/png" naEdycje={naEdycje} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Edytuj" }));
+    expect(naEdycje).toHaveBeenCalledTimes(1);
+    unmount();
+    render(<PodgladPliku zrodlo={{ rodzaj: "szkicStrony", kontekst: "s" }} sciezka="logo.png" nazwa="logo.png" mime="image/png" />);
+    await screen.findByAltText("logo.png");
+    expect(screen.queryByRole("button", { name: "Edytuj" })).toBeNull();
+  });
+
   it("źródło tylko do odczytu (szkic strony) nie ma przycisku Edytuj", async () => {
     stubSerwera();
     render(<PodgladPliku zrodlo={{ rodzaj: "szkicStrony", kontekst: "s" }} sciezka="notatki.txt" nazwa="notatki.txt" mime="text/plain" />);

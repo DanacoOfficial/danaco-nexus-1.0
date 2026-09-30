@@ -30,7 +30,7 @@ export interface WlasciwosciPodgladu {
   sciezka: string;
   nazwa: string;
   mime: string;
-  /** Gdy podane, przycisk „Edytuj” wywołuje je zamiast przełączać podgląd w tryb zapisu. */
+  /** Gdy podane, przycisk „Edytuj” wywołuje je zamiast przełączać podgląd w tryb zapisu (także dla obrazów PNG i JPEG). */
   naEdycje?: () => void;
   naZamknij?: () => void;
   /** Informuje hosta o niezapisanych zmianach (host może wtedy blokować przełączanie pliku). */
@@ -108,8 +108,11 @@ export function PodgladPliku({
   }, [zmieniony]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tresc = stan.stan === "gotowe" ? stan.tresc : null;
+  // Obraz PNG albo JPEG edytuje host (edytor obrazu) – przycisk jest, gdy host podał `naEdycje`.
+  const obrazEdytowalny = typ.rodzaj === "obraz" && (/^image\/(png|jpeg)$/i.test(mime) || /\.(png|jpe?g)$/i.test(nazwa)) && naEdycje !== undefined;
   const mozeEdytowac =
-    czyEdytowalny(typ.rodzaj) && (naEdycje !== undefined || (adapter.zapisz !== undefined && tresc?.utf8 === true));
+    obrazEdytowalny ||
+    (czyEdytowalny(typ.rodzaj) && (naEdycje !== undefined || (adapter.zapisz !== undefined && tresc?.utf8 === true)));
   const tekstowy = czyEdytowalny(typ.rodzaj);
   const opcje: OpcjeKodu = {
     silnik,
