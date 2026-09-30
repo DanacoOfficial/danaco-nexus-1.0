@@ -36,8 +36,8 @@ Poprawkę możesz zgłosić kolejnym zdaniem w tej samej rozmowie, na przykład
 
 ## Przykład: odbitka przed i po
 
-Polecenie z przykładu brzmiało: „Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego
-kartkę do wydruku”. Poniżej odbitka na początku i na końcu pracy.
+Przykładowe polecenie: „Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego
+kartkę do wydruku”. Poniżej ilustracja poglądowa: wyblakła odbitka i efekt, do którego prowadzi.
 
 <figure>
 <img src="/przyklady/zdjecie-przed.webp" alt="Wyblakła odbitka w sepii: uśmiechnięta kobieta w ogrodzie, kolory zszarzałe, obraz miękki i ziarnisty" width="800" height="800" loading="lazy" decoding="async">
@@ -45,7 +45,7 @@ kartkę do wydruku”. Poniżej odbitka na początku i na końcu pracy.
 </figure>
 
 <figure>
-<img src="/przyklady/zdjecie-po.webp" alt="To samo zdjęcie po odnowieniu: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra" width="800" height="800" loading="lazy" decoding="async">
+<img src="/przyklady/zdjecie-po.webp" alt="To samo zdjęcie odnowione: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra" width="800" height="800" loading="lazy" decoding="async">
 <figcaption style="color: var(--muted); text-align: center; font-size: 0.875rem">Po: kolory i ostrość wróciły.</figcaption>
 </figure>
 

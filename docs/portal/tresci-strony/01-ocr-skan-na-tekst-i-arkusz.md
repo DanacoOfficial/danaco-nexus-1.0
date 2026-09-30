@@ -36,8 +36,8 @@ sprawdzenia, zamiast szukać ich w całym zestawieniu.
 
 ## Przykład: od zdjęcia faktury do arkusza
 
-Trzy faktury testowe fikcyjnej firmy trafiły do Nexusa jako zdjęcia z telefonu. Po jednym poleceniu
-z listą pól powstała jedna tabela z sumą na dole.
+Trzy faktury testowe fikcyjnej firmy, sfotografowane telefonem, i arkusz, jaki dostajesz po jednym
+poleceniu z listą pól: jedna tabela z sumą na dole. To materiał poglądowy zespołu Danaco.
 
 <figure>
 <img src="/przyklady/faktura-skan-przed.webp" alt="Zdjęcie faktury z telefonu: kartka przechylona, z cieniem i ziarnem, tekst wyblakły" width="672" height="510" loading="lazy" decoding="async">

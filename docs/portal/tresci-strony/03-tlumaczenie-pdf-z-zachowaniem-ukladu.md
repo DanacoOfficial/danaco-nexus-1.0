@@ -36,8 +36,9 @@ Lista terminów, które mają brzmieć zawsze tak samo, usuwa najczęstszą przy
 
 ## Przykład: karta w dwóch językach
 
-Jednostronicowa karta z tytułem, tabelą zadań i stopką została przetłumaczona z angielskiego
-na polski. Tytuł, tabela i stopka zostały w tych samych miejscach.
+Jednostronicowa karta z tytułem, tabelą zadań i stopką po angielsku i jej przekład na polski
+w takim układzie, jaki dostajesz: tytuł, tabela i stopka w tych samych miejscach. To materiał
+poglądowy zespołu Danaco.
 
 <figure>
 <img src="/przyklady/karta-en.webp" alt="Oryginał po angielsku: tytuł Office move checklist, zdanie wstępne i tabela zadań z trzema wierszami" width="640" height="420" loading="lazy" decoding="async">

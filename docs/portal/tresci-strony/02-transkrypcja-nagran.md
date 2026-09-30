@@ -40,8 +40,8 @@ pracy.
 
 ## Przykład: notatka z krótkiej rozmowy
 
-Kilkuminutowa, fikcyjna rozmowa zespołu o planie tygodnia zamieniła się w notatkę DOCX. Wynik
-zawiera streszczenie, ustalenia i tabelę zadań; oto jej treść:
+Tak wygląda notatka DOCX, jaką Nexus oddaje z kilkuminutowej rozmowy o planie tygodnia:
+streszczenie, ustalenia i tabela zadań. To materiał poglądowy zespołu Danaco; oto tabela:
 
 | Zadanie | Odpowiada | Termin |
 |---|---|---|

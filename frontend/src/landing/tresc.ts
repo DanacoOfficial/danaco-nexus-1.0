@@ -342,8 +342,8 @@ export const ROZNICE = [
 /** Para „przed i po” w sekcji „Jak to działa”: materiał zespołu Danaco (przykład poglądowy, `public/przyklady`). */
 export const PRZED_I_PO = {
   przed: { src: "/przyklady/zdjecie-przed.webp", alt: "Wyblakła odbitka w sepii: uśmiechnięta kobieta w ogrodzie, kolory zszarzałe, obraz miękki i ziarnisty", szerokosc: 800, wysokosc: 800 },
-  po: { src: "/przyklady/zdjecie-po.webp", alt: "To samo zdjęcie po pracy Nexusa: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra", szerokosc: 800, wysokosc: 800 },
-  podpis: "Przykład poglądowy zespołu Danaco: wyblakła odbitka i wynik po jednym poleceniu.",
+  po: { src: "/przyklady/zdjecie-po.webp", alt: "To samo zdjęcie odnowione: żywe kolory ogrodu, ostra twarz, wyraźne szczegóły swetra", szerokosc: 800, wysokosc: 800 },
+  podpis: "Przykład poglądowy zespołu Danaco: tak wraca do życia wyblakła odbitka.",
   plik: { adres: "/przyklady/kartka-urodzinowa-a5.pdf", etykieta: "Pobierz kartkę A5 (PDF)" },
 };
 
