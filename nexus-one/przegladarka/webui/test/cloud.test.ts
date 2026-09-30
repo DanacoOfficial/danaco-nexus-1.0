@@ -78,6 +78,8 @@ describe('cloud panel', () => {
     expect(requests[0]!.auth).toBe('Bearer cloud-token-1');
     expect(textOf(element)).toContain('2 KB');
     expect(textOf(element)).toContain('1 KB of 5 GB used');
+    // The root folder has no name; the panel title stands in for it.
+    expect(element.querySelector('h1')!.textContent).toBe('Nexus Cloud');
     click(button(element, '📄 report.pdf'));
     await until(() => bridge.opened.length === 1);
     expect(bridge.opened[0]).toBe('https://cloud.nexus.test/dl/abc');
