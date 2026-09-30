@@ -28,7 +28,8 @@ export type AuditEventType =
   | 'data_export_requested'
   | 'deletion_scheduled'
   | 'deletion_canceled'
-  | 'browser_signin';
+  | 'browser_signin'
+  | 'sync_data_cleared';
 
 @Injectable()
 export class AuditService {

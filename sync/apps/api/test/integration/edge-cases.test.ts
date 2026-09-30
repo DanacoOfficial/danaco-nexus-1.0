@@ -276,7 +276,9 @@ describe('account edge cases', () => {
 
   it('exports sync entities as stored', async () => {
     const { client, accountId } = await signedIn();
-    await db().insert(syncStores).values({ accountId, birthday: 'b1' });
+    await db()
+      .insert(syncStores)
+      .values({ accountId, birthday: 'b1', keystoreKey: Buffer.from('sealed-keystore-key') });
     await db()
       .insert(syncEntities)
       .values({

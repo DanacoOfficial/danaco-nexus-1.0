@@ -65,6 +65,7 @@ export class FakeApi {
     this.on('GET /v1/me', () => json(this.me));
     this.on('POST /v1/auth/logout', () => new Response(null, { status: 204 }));
     this.on('GET /v1/auth/providers', () => json({ providers: [] }));
+    this.on('GET /v1/me/sync', () => json({ types: [] }));
   }
 
   on(route: string, handler: Handler): this {

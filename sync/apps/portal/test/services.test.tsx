@@ -167,6 +167,27 @@ describe('privacy', () => {
     await screen.findByRole('button', { name: 'Delete account' });
   });
 
+  it('shows synchronized data by category and clears it', async () => {
+    let types = [
+      { dataType: 32904, items: 12 },
+      { dataType: 37702, items: 3 },
+      { dataType: 163425, items: 2 },
+      { dataType: 999999, items: 1 },
+    ];
+    fake.on('GET /v1/me/sync', () => json({ types }));
+    fake.on('DELETE /v1/me/sync', () => {
+      types = [];
+      return new Response(null, { status: 204 });
+    });
+    renderApp(fake, '/privacy');
+    expect(await screen.findByText('Bookmarks')).toBeTruthy();
+    expect(screen.getByText('Settings').nextElementSibling?.textContent).toBe('5');
+    expect(screen.getByText('Other')).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Clear sync data' }));
+    expect(await screen.findByText(/Sync data cleared/)).toBeTruthy();
+    expect(await screen.findByText('Nothing synchronized yet')).toBeTruthy();
+  });
+
   it('deletes a password-less account without asking for a password', async () => {
     fake.me.hasPassword = false;
     fake.on('POST /v1/me/deletion', () => problem('step_up_required', 403));

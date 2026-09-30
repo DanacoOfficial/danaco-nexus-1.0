@@ -318,6 +318,8 @@ export const syncStores = sync.table('stores', {
   nextVersion: bigint('next_version', { mode: 'bigint' })
     .notNull()
     .default(sql`1`),
+  /** Keystore key (protocol requirement, ADR-0021), encrypted with the key-encryption key. */
+  keystoreKey: bytea('keystore_key').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
