@@ -1,0 +1,29 @@
+# Web applications of the monorepo (`APP` = web | account-center | admin): the app and the workspace
+# packages it uses are built, then only Next.js's self-contained server runs, as `node`.
+ARG APP=web
+
+FROM node:24-bookworm-slim AS base
+ENV PNPM_HOME=/pnpm CI=true NEXT_TELEMETRY_DISABLED=1
+RUN corepack enable && corepack prepare pnpm@12.4.2 --activate
+WORKDIR /app
+
+FROM base AS build
+ARG APP
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm fetch
+COPY . .
+RUN pnpm install --frozen-lockfile --offline \
+  && NEXT_OUTPUT=standalone pnpm --filter "@nexus-mail/${APP}..." run build
+
+FROM node:24-bookworm-slim
+ARG APP
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 APP=${APP}
+WORKDIR /app
+COPY --from=build --chown=node:node /app/apps/${APP}/.next/standalone ./
+COPY --from=build --chown=node:node /app/apps/${APP}/.next/static ./apps/${APP}/.next/static
+COPY --from=build --chown=node:node /app/apps/${APP}/public ./apps/${APP}/public
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=5 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/signed-out').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+CMD ["sh", "-c", "exec node apps/${APP}/server.js"]
