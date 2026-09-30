@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# @nexus/service-kit comes from nexus-account and the portal uses the design system, both from
+# source (ADR-0022), so the repositories are checked out side by side as in the workspace.
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        task: [lint, test]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: nexus-cloud
+      - uses: actions/checkout@v5
+        with:
+          repository: nexus-one/nexus-account
+          path: nexus-account
+      - uses: actions/checkout@v5
+        with:
+          repository: nexus-one/nexus-design-system
+          path: nexus-design-system
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: nexus-cloud/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: pnpm -C nexus-design-system install --frozen-lockfile && pnpm -C nexus-design-system build
+      - run: pnpm -C nexus-account install --frozen-lockfile
+      # The injected copy of service-kit is taken at install time, so it is built first.
+      - run: pnpm -C nexus-account/packages/service-kit build
+      - run: pnpm -C nexus-cloud install --frozen-lockfile
+      - if: matrix.task == 'lint'
+        run: pnpm -C nexus-cloud lint && pnpm -C nexus-cloud typecheck
+      - if: matrix.task == 'test'
+        run: pnpm -C nexus-cloud exec playwright install --with-deps chromium
+      # Unit, integration (PostgreSQL, Valkey, MinIO, ClamAV) and portal tests; 95% coverage gate.
+      - if: matrix.task == 'test'
+        run: pnpm -C nexus-cloud test
+      - if: matrix.task == 'test'
+        name: OpenAPI contract is up to date
+        run: git -C nexus-cloud diff --exit-code apps/api/openapi.json
+      - if: matrix.task == 'test' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: nexus-cloud/coverage/
