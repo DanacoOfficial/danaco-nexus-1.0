@@ -30,6 +30,8 @@ export interface ReaderPaneProps {
   onUnread: () => void;
   onReply: (full: Email, all: boolean) => void;
   onForward: (full: Email) => void;
+  /** Opens the assistant on this conversation (oldest first); absent when no assistant is deployed. */
+  onAssistant?: (conversation: Email[]) => void;
 }
 
 /**
@@ -47,6 +49,7 @@ export function ReaderPane({
   onUnread,
   onReply,
   onForward,
+  onAssistant,
 }: ReaderPaneProps) {
   const [full, setFull] = useState<Email | null>(null);
   const [remote, setRemote] = useState(false);
@@ -122,6 +125,19 @@ export function ReaderPane({
         >
           {t.forward}
         </button>
+        {onAssistant ? (
+          <button
+            type="button"
+            className={action}
+            disabled={!full}
+            onClick={() => {
+              if (full)
+                onAssistant([...thread, full].sort((a, b) => a.receivedAt.localeCompare(b.receivedAt)));
+            }}
+          >
+            {t.assistant}
+          </button>
+        ) : null}
         <button type="button" className={action} onClick={onArchive}>
           {t.archive}
         </button>

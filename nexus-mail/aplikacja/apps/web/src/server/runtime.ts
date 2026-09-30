@@ -1,15 +1,31 @@
 import { type AuthContext, type KeyValue, OidcClient, SessionStore } from '@nexus-mail/bff';
 import { Redis } from 'ioredis';
+import { ASSISTANT_RESOURCE } from './assistant';
 import { webConfig } from './config';
 
 export interface Runtime {
   auth: AuthContext;
   jmapUrl: string;
   publicOrigin: string;
+  /** Base URL of the assistant service, or null when it is not deployed. */
+  assistantUrl: string | null;
   fetch?: typeof fetch;
 }
 
 let current: Runtime | null = null;
+
+/**
+ * Resources and scopes requested at sign-in. The assistant token is obtained later with the refresh
+ * token, so the assistant resource and scope must be granted at sign-in when the assistant is deployed.
+ */
+export function signInRequest(withAssistant: boolean): Pick<AuthContext, 'resources' | 'scope'> {
+  return withAssistant
+    ? {
+        resources: ['urn:nexus:mail', 'urn:nexus:accounts', ASSISTANT_RESOURCE],
+        scope: 'openid email profile offline_access mail account assistant',
+      }
+    : { resources: ['urn:nexus:mail', 'urn:nexus:accounts'] };
+}
 
 /** Builds the process-wide collaborators from the environment on first use. */
 export function runtime(): Runtime {
@@ -25,10 +41,11 @@ export function runtime(): Runtime {
       sessions,
       key,
       publicUrl: config.PUBLIC_URL,
-      resources: ['urn:nexus:mail', 'urn:nexus:accounts'],
+      ...signInRequest(config.ASSISTANT_URL !== undefined),
     },
     jmapUrl: config.JMAP_URL,
     publicOrigin: new URL(config.PUBLIC_URL).origin,
+    assistantUrl: config.ASSISTANT_URL ?? null,
   };
   return current;
 }

@@ -12,6 +12,8 @@ export interface ComposeSeed {
   all?: boolean;
   own?: string[];
   forward?: Email;
+  /** A reply proposed by the assistant; it only fills the form, the user still reviews and sends. */
+  draft?: { to: string[]; subject: string; text: string };
 }
 
 const AUTOSAVE_MS = 2000;
@@ -29,14 +31,16 @@ export function seedFields(seed: ComposeSeed, identityId: string): ComposeFields
     );
     return {
       ...empty,
-      to: reply.to.map(formatAddress).join(', '),
+      to: seed.draft ? seed.draft.to.join(', ') : reply.to.map(formatAddress).join(', '),
       cc: reply.cc.map(formatAddress).join(', '),
       subject: reply.subject,
-      text: reply.quotedText,
+      text: seed.draft ? `${seed.draft.text}${reply.quotedText}` : reply.quotedText,
       inReplyTo: reply.inReplyTo,
       references: reply.references,
     };
   }
+  if (seed.draft)
+    return { ...empty, to: seed.draft.to.join(', '), subject: seed.draft.subject, text: seed.draft.text };
   if (seed.forward) {
     const forward = forwardDraft(
       seed.forward,

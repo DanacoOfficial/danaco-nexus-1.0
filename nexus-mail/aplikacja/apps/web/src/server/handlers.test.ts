@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LOGIN_COOKIE, SESSION_COOKIE } from '@nexus-mail/bff';
-import { callback, jmap, login, me, signOut } from './handlers';
+import { assistant, callback, jmap, login, me, signOut } from './handlers';
 import { OidcClient } from '@nexus-mail/bff';
-import { runtime, useRuntime } from './runtime';
+import { runtime, signInRequest, useRuntime } from './runtime';
 import { type KeyValue, SessionStore } from '@nexus-mail/bff';
 
 const PUBLIC = 'https://mail.example.com';
@@ -37,6 +37,7 @@ function install(oidc: Partial<OidcClient>) {
     },
     jmapUrl: 'http://127.0.0.1:12080',
     publicOrigin: PUBLIC,
+    assistantUrl: null,
     fetch: (input: RequestInfo | URL) => {
       upstream.push(String(input));
       return Promise.resolve(Response.json({ ok: true }));
@@ -166,6 +167,23 @@ describe('route handlers', () => {
         }),
       ),
     ).rejects.toThrow('network down');
+  });
+
+  it('routes assistant requests through the BFF and reports a missing assistant', async () => {
+    install({});
+    const response = await assistant(
+      new Request(`${PUBLIC}/api/assistant/summarize`, { method: 'POST', body: '{}' }),
+      'summarize',
+    );
+    expect(response.status).toBe(404);
+  });
+
+  it('requests the assistant resource and scope at sign-in only when it is deployed', () => {
+    expect(signInRequest(false)).toEqual({ resources: ['urn:nexus:mail', 'urn:nexus:accounts'] });
+    expect(signInRequest(true)).toEqual({
+      resources: ['urn:nexus:mail', 'urn:nexus:accounts', 'urn:nexus:assistant'],
+      scope: 'openid email profile offline_access mail account assistant',
+    });
   });
 
   it('builds the runtime from the environment once', () => {

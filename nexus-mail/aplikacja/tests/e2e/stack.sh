@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# End-to-end stack of the webmail: Nexus Accounts (13001) and the webmail BFF (13100) on top of the
+# End-to-end stack of the webmail: Nexus Accounts (13001), the assistant (13003, on the local Ollama)
+# and the webmail BFF (13100) on top of the
 # server development stack (nexus-mail-server/scripts/dev-stack.sh up: Stalwart, DNS, Mailpit).
 # Accounts of the example.edu domain authenticate in Stalwart through Nexus Accounts (OIDC directory).
 #
@@ -11,6 +12,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 WORKSPACE=$(cd "$ROOT/.." && pwd)
 ACCOUNTS=$WORKSPACE/nexus-mail-accounts
 SERVER=$WORKSPACE/nexus-mail-server
+COPILOT=$WORKSPACE/nexus-mail-copilot
 RUN=${NEXUS_E2E_RUN:-$ROOT/.run/e2e}
 STACK_ENV=$SERVER/.run/stack.env
 
@@ -118,10 +120,20 @@ JSON
     node "$ACCOUNTS/dist/main.js"
   wait_http http://127.0.0.1:13001/oidc/.well-known/openid-configuration accounts
 
+  # Assistant (ADR-0024) on the local Ollama of the development stack (container nexus-mail-ollama).
+  [[ -f $COPILOT/apps/assistant/dist/main.js ]] || (cd "$COPILOT" && pnpm build >/dev/null)
+  start assistant env NODE_ENV=development PORT=13003 HOST=127.0.0.1 \
+    ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc ASSISTANT_PROVIDERS=ollama \
+    OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}" OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:0.5b}" \
+    RATE_LIMIT_BURST=100 MAX_OUTPUT_TOKENS=256 \
+    node "$COPILOT/apps/assistant/dist/main.js"
+  wait_http http://127.0.0.1:13003/health assistant
+
   [[ -f $ROOT/apps/web/.next/BUILD_ID ]] || (cd "$ROOT/apps/web" && npx next build >/dev/null)
   start web env NODE_ENV=production PUBLIC_URL=http://127.0.0.1:13100 \
     ACCOUNTS_ISSUER=http://127.0.0.1:13001/oidc JMAP_URL="$STALWART_HTTP_URL" \
     VALKEY_URL=redis://127.0.0.1:16379/6 SESSION_KEY="$(secret session-key)" \
+    ASSISTANT_URL=http://127.0.0.1:13003 \
     bash -c "cd '$ROOT/apps/web' && exec npx next start -H 127.0.0.1 -p 13100"
   wait_http http://127.0.0.1:13100/signed-out web
 
@@ -173,6 +185,7 @@ down() {
   stop account-center
   stop control-plane
   stop web
+  stop assistant
   stop accounts
 }
 

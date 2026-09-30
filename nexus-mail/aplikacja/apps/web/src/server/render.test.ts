@@ -188,6 +188,7 @@ describe('message rendering', () => {
       },
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
+      assistantUrl: null,
       fetch: context.fetch,
     });
     const cookie = `${SESSION_COOKIE}=${sessionId}`;
@@ -217,6 +218,7 @@ describe('message rendering', () => {
       },
       jmapUrl: context.jmapUrl,
       publicOrigin: PUBLIC,
+      assistantUrl: null,
     });
     expect(typeof render).toBe('function');
   });

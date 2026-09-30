@@ -15,6 +15,8 @@ export const WebConfigSchema = z.object({
     .string()
     .refine((value) => Buffer.from(value, 'base64').length === 32, 'must be 32 bytes, base64 encoded'),
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(14),
+  /** Base URL of the assistant service (ADR-0024); without it the webmail offers no assistant. */
+  ASSISTANT_URL: z.url().optional(),
 });
 
 export type WebConfig = z.output<typeof WebConfigSchema>;
