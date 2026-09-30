@@ -47,6 +47,9 @@ helpdesk lub wyżej, zapis w audycie); w Account Center właściciel zmienia has
 uwierzytelniającą i wylogowuje obce urządzenia (sekcja „Bezpieczeństwo”); zakładka „Ślad wiadomości”
 pokazuje, co wyszło.
 
+**Grupa (lista dystrybucyjna) w domenie organizacji** — portal: Domeny → „Grupy” przy domenie → nazwa
+i członkowie; zmiana członków i usunięcie w tym samym miejscu (rola admin lub owner).
+
 **Limit skrzynki** — portal: Użytkownicy → Skrzynki → „Limit (GB)” (rola admin lub owner).
 
 **Programy pocztowe bez OpenID Connect** (Thunderbird, Apple Mail, telefon przez IMAP) — konto nie
