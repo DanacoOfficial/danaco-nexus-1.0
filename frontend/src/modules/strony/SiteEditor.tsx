@@ -5,6 +5,7 @@ import type { RunEvent } from "../../api";
 import { CloseIcon, RefreshIcon } from "../../components/icons";
 import { formatSize } from "../../runState";
 import { useOknoModalne } from "../../ui/useOknoModalne";
+import { useConfirm, useZapytaj } from "../_biuro/ui";
 import { ChatPanel } from "../_tworczy/ChatPanel";
 import { errorText } from "../_tworczy/http";
 import {
@@ -46,6 +47,8 @@ export function SiteEditor({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const promptSent = useRef(false);
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
+  const [zapytaj, oknoPytania] = useZapytaj();
 
   const refreshSite = useCallback(
     () =>
@@ -99,26 +102,43 @@ export function SiteEditor({
   };
 
   const publicUrl = `${window.location.origin}/s/${address}/`;
-  const publish = () => {
+  const publish = async () => {
     const first = !site?.published_at;
-    const question = first
-      ? `Opublikować stronę pod adresem ${publicUrl}? Będzie dostępna publicznie dla każdego.`
-      : `Zastąpić opublikowaną wersję bieżącym szkicem? Zmiany będą od razu widoczne pod ${publicUrl}`;
-    if (window.confirm(question)) act(() => sitesApi.publish(address));
+    const zgoda = await potwierdz({
+      title: first ? "Opublikować stronę?" : "Zaktualizować publikację?",
+      message: first
+        ? `Strona będzie dostępna publicznie dla każdego pod adresem ${publicUrl}`
+        : `Opublikowana wersja zostanie zastąpiona bieżącym szkicem. Zmiany będą od razu widoczne pod ${publicUrl}`,
+      confirmLabel: first ? "Opublikuj" : "Aktualizuj publikację",
+    });
+    if (zgoda) act(() => sitesApi.publish(address));
   };
-  const unpublish = () => {
-    if (window.confirm("Wycofać publikację? Adres publiczny przestanie działać (szkic zostaje).")) {
-      act(() => sitesApi.unpublish(address));
-    }
+  const unpublish = async () => {
+    const zgoda = await potwierdz({
+      title: "Wycofać publikację?",
+      message: "Adres publiczny przestanie działać. Szkic zostaje.",
+      confirmLabel: "Wycofaj",
+      danger: true,
+    });
+    if (zgoda) act(() => sitesApi.unpublish(address));
   };
-  const saveVersion = () => {
-    const note = window.prompt("Opis wersji (opcjonalnie):", "");
+  const saveVersion = async () => {
+    const note = await zapytaj({
+      tytul: "Zapisz wersję",
+      etykieta: "Opis wersji",
+      opis: "Opcjonalny – pomaga znaleźć tę wersję na liście.",
+      dozwolonePuste: true,
+      maxDlugosc: 200,
+    });
     if (note !== null) act(() => sitesApi.saveVersion(address, note));
   };
-  const restore = (version: string) => {
-    if (window.confirm(`Przywrócić wersję ${version}? Bieżący szkic zostanie zapisany jako nowa wersja.`)) {
-      act(() => sitesApi.restore(address, version));
-    }
+  const restore = async (version: string) => {
+    const zgoda = await potwierdz({
+      title: `Przywrócić wersję ${version}?`,
+      message: "Bieżący szkic zostanie zapisany jako nowa wersja.",
+      confirmLabel: "Przywróć",
+    });
+    if (zgoda) act(() => sitesApi.restore(address, version));
   };
   const showSource = (path: string) =>
     sitesApi
@@ -349,6 +369,8 @@ export function SiteEditor({
       </div>
 
       {source && <PodgladKodu path={source.path} content={source.content} onClose={() => setSource(null)} />}
+      {oknoPotwierdzenia}
+      {oknoPytania}
     </div>
   );
 }

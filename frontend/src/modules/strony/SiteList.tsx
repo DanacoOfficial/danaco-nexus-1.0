@@ -7,6 +7,7 @@ import { GlobeIcon } from "../_tworczy/icons";
 import { isValidAddress, slugify } from "../_tworczy/logic";
 import { buttonPrimary, buttonSecondary, ErrorBanner, inputClass, labelClass, ModuleHeader, Spinner } from "../_tworczy/ui";
 import { Stagger } from "../../ui";
+import { useConfirm } from "../_biuro/ui";
 import {
   formatDate,
   opisLimituPublikacji,
@@ -148,6 +149,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
   const [addressTouched, setAddressTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [potwierdz, oknoPotwierdzenia] = useConfirm();
   const [presety, setPresety] = useState<Preset[] | null>(null);
   const [wszystkiePresety, setWszystkiePresety] = useState(false);
   const [szablony, setSzablony] = useState<SzablonKolekcji[]>([]);
@@ -236,7 +238,13 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
   };
 
   const remove = async (site: Site) => {
-    if (!window.confirm(`Usunąć stronę „${site.title}” razem z wersjami i publikacją? Tej operacji nie można cofnąć.`)) return;
+    const zgoda = await potwierdz({
+      title: "Usunąć stronę?",
+      message: `Strona „${site.title}” zostanie usunięta razem z wersjami i publikacją. Tej operacji nie można cofnąć.`,
+      confirmLabel: "Usuń stronę",
+      danger: true,
+    });
+    if (!zgoda) return;
     try {
       await sitesApi.remove(site.address);
       load();
@@ -392,6 +400,7 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
           )}
         </div>
       </div>
+      {oknoPotwierdzenia}
     </div>
   );
 }
