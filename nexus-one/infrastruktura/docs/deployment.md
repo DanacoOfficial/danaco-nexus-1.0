@@ -38,8 +38,9 @@ terraform init
 terraform apply -var kubeconfig_path=~/.kube/nexus -var release_version=1.2.0
 ```
 Terraform tworzy przestrzeń nazw z Pod Security `restricted` i instaluje chart `helm/nexus`
-(`atomic`, więc nieudane wydanie wraca do poprzedniego). Chart: Deployment + Service + Ingress na
-usługę, Job migracji przed API, sekrety z `secretRef` (External Secrets / sealed secrets,
+(`atomic`, więc nieudane wydanie wraca do poprzedniego). Chart: Deployment + Service + Ingress +
+HPA (CPU) + PodDisruptionBudget na usługę, NetworkPolicy „deny all” z wyjątkami (`networkPolicy`
+w `values.yaml`: przestrzeń nazw ingress controllera, porty zależności), Job migracji przed API, sekrety z `secretRef` (External Secrets / sealed secrets,
 tworzone poza Terraform). Zależności (PostgreSQL, Valkey, S3, ClamAV) są zewnętrzne — usługi
 zarządzane dostawcy chmury albo osobne charty.
 
