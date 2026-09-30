@@ -41,8 +41,26 @@ class Znaczniki:
 
 #: Plik ze wspólnym źródłem tytułów i opisów stron stałych. Czyta go także przeglądarka
 #: (``frontend/src/seo.ts``, ``frontend/src/portal/seo.ts``), więc robot bez JavaScriptu
-#: i klient widzą ten sam tytuł i opis. Wydanie zawiera ``frontend/src`` (``deploy/wydania``).
-PLIK_STRON_SEO = Path(__file__).resolve().parents[3] / "frontend" / "src" / "dane" / "strony-seo.json"
+#: i klient widzą ten sam tytuł i opis. W repozytorium plik leży w ``frontend/src/dane``, a w wersji
+#: wydania (``deploy/wydania/zbuduj.sh``) źródła interfejsu są w ``zrodla/frontend/src`` obok
+#: ``backend`` — ``frontend/`` wersji ma wyłącznie ``dist``.
+_KORZEN = Path(__file__).resolve().parents[3]
+_WZGLEDNA_STRON_SEO = Path("frontend", "src", "dane", "strony-seo.json")
+KANDYDACI_STRON_SEO = (_KORZEN / _WZGLEDNA_STRON_SEO, _KORZEN / "zrodla" / _WZGLEDNA_STRON_SEO)
+
+
+def plik_stron_seo(kandydaci: tuple[Path, ...] = KANDYDACI_STRON_SEO) -> Path:
+    """Pierwszy istniejący plik z listy; brak wszystkich to błąd uruchomienia z pełną listą ścieżek."""
+    for kandydat in kandydaci:
+        if kandydat.is_file():
+            return kandydat
+    raise FileNotFoundError(
+        "Brak pliku znaczników stron stałych (strony-seo.json); sprawdzone: "
+        + ", ".join(str(kandydat) for kandydat in kandydaci)
+    )
+
+
+PLIK_STRON_SEO = plik_stron_seo()
 
 
 def wczytaj_strony(plik: Path = PLIK_STRON_SEO) -> dict[str, Znaczniki]:

@@ -212,6 +212,31 @@ def test_stale_pochodza_z_pliku_json_wspolnego_z_przegladarka() -> None:
         assert stale.spoleczny_tytul == wpis.get("spoleczny_tytul", ""), adres
 
 
+def test_plik_json_znaleziony_takze_w_ukladzie_wersji_wydania(tmp_path: Path) -> None:
+    """Wersja wydania ma źródła interfejsu w ``zrodla/frontend/src``, a ``frontend/`` tylko z ``dist``.
+
+    Bez drugiego kandydata import modułu kończył się ``FileNotFoundError`` i usługa nie wstawała.
+    """
+    wersja = tmp_path / "wersja"
+    (wersja / "frontend" / "dist").mkdir(parents=True)
+    w_zrodlach = wersja / "zrodla" / "frontend" / "src" / "dane" / "strony-seo.json"
+    w_zrodlach.parent.mkdir(parents=True)
+    w_zrodlach.write_text(PLIK_JSON.read_text(encoding="utf-8"), encoding="utf-8")
+    kandydaci = (wersja / "frontend" / "src" / "dane" / "strony-seo.json", w_zrodlach)
+    assert znaczniki.plik_stron_seo(kandydaci) == w_zrodlach
+    assert set(znaczniki.wczytaj_strony(w_zrodlach)) == set(znaczniki.STALE)
+    with pytest.raises(FileNotFoundError, match="strony-seo.json"):
+        znaczniki.plik_stron_seo(kandydaci[:1])
+
+
+def test_kandydaci_pliku_json_obejmuja_repozytorium_i_wersje_wydania() -> None:
+    korzen = Path(znaczniki.__file__).resolve().parents[3]
+    assert znaczniki.KANDYDACI_STRON_SEO == (
+        korzen / "frontend" / "src" / "dane" / "strony-seo.json",
+        korzen / "zrodla" / "frontend" / "src" / "dane" / "strony-seo.json",
+    )
+
+
 def test_plik_json_obejmuje_strone_produktu_i_wszystkie_strony_stale() -> None:
     """Komplet: „/”, „/start”, „/wyprobuj” i 13 stron portalu z mapy witryny (razem 16 wpisów)."""
     z_mapy = {adres for adres, _, _ in kanaly.STRONY_STALE}
