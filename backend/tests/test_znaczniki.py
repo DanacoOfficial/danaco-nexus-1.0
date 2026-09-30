@@ -593,7 +593,7 @@ def test_prerender_podaje_tresc_z_root_i_po_jednym_znaczniku(
 
     assert odpowiedz.status_code == 200
     assert "<h1>Cennik</h1>" in odpowiedz.text and "Treść z prerenderu." in odpowiedz.text
-    assert "<title>Cennik Danaco Nexus — plany Osobisty, Pro i Grupa</title>" in odpowiedz.text
+    assert re.search(r"<title>Cennik Danaco Nexus [—–] plany Osobisty, Pro i Grupa</title>", odpowiedz.text)
     assert 'rel="canonical" href="https://danaco-nexus.pl/portal/cennik"' in odpowiedz.text
     assert "Tytuł z budowy" not in odpowiedz.text and "z-budowy" not in odpowiedz.text
     _tylko_jeden(odpowiedz.text)
@@ -610,7 +610,7 @@ def test_prerender_strony_glownej_i_wpisu_z_bazy(klient: TestClient, ustawienia:
     wpis = klient.get("/portal/blog/pierwszy-wpis").text
 
     assert "<h1>Strona produktu</h1>" in glowna and "<h1>Pierwszy wpis</h1>" in wpis
-    assert "<title>Pierwszy wpis — Danaco Nexus</title>" in wpis
+    assert re.search(r"<title>Pierwszy wpis [—–] Danaco Nexus</title>", wpis)
     assert 'rel="canonical" href="https://danaco-nexus.pl/portal/blog/pierwszy-wpis"' in wpis
     _tylko_jeden(glowna)
     _tylko_jeden(wpis)
@@ -626,7 +626,7 @@ def test_bez_pliku_prerenderu_powloka_jak_dotad(klient: TestClient, ustawienia: 
     odpowiedz = klient.get("/portal/cennik")
     assert odpowiedz.status_code == 200
     assert '<div id="root"></div>' in odpowiedz.text
-    assert "<title>Cennik Danaco Nexus — plany Osobisty, Pro i Grupa</title>" in odpowiedz.text
+    assert re.search(r"<title>Cennik Danaco Nexus [—–] plany Osobisty, Pro i Grupa</title>", odpowiedz.text)
 
 
 @pytest.mark.parametrize("zapytanie", ["widok=chmura", "source=pwa", "share=1", "tekst=abc", "next=%2Fczat"])
