@@ -10,7 +10,7 @@ pliki (każdy do 300 kB). Wygenerowane są ręcznie skryptem z tego katalogu:
 ```
 
 Generatora **nie** woła żaden hak `prebuild`/`pretest`: pakiet marki (`marka/`) leży poza gitem,
-a budowa ma zostawiać drzewo czyste. Ponowne uruchomienie daje te same bajty PDF (`invariant=1`).
+a budowa ma zostawiać drzewo czyste. Ponowne uruchomienie daje te same bajty PDF (`invariant=1`); DOCX niesie znacznik czasu zapisu, więc po ponownym uruchomieniu przywróć go z gita (`git checkout -- frontend/public/przyklady/notatka-ze-spotkania.docx`), jeśli treść się nie zmieniła.
 Skrypt kończy się kodem 1, gdy któryś plik przekracza 300 kB; test
 `backend/tests/test_materialy_przyklady.py` pilnuje tego samego limitu i istnienia każdego pliku,
 do którego prowadzi odnośnik `/przyklady/…` w treściach i w komponentach strony produktu.

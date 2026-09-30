@@ -16,7 +16,6 @@ from __future__ import annotations
 import argparse
 import io
 import random
-import shutil
 import subprocess
 import tempfile
 import zipfile
@@ -37,7 +36,11 @@ CZCIONKI = Path("/usr/share/fonts/truetype/lato")
 LIMIT_BAJTOW = 300_000
 # Pakiet marki leży poza gitem: w kopii roboczej bywa niepełny, więc próbujemy też głównego katalogu serwera.
 MARKA_DOMYSLNA = next(
-    (k for k in (REPO / "marka", Path("/danaco/nexus/repozytorium/marka")) if (k / "landing" / "strona" / "zasoby").is_dir()),
+    (
+        k
+        for k in (REPO / "marka", Path("/danaco/nexus/repozytorium/marka"))
+        if (k / "landing" / "strona" / "zasoby").is_dir()
+    ),
     REPO / "marka",
 )
 
@@ -85,7 +88,7 @@ class Faktura:
 
     @property
     def netto(self) -> Decimal:
-        return sum((p.ilosc * p.cena for p in self.pozycje), Decimal("0"))
+        return sum((p.ilosc * p.cena for p in self.pozycje), Decimal(0))
 
     @property
     def podatek(self) -> Decimal:
@@ -97,12 +100,24 @@ class Faktura:
 
 
 FAKTURY = (
-    Faktura("FV/PRZ/2026/09/001", "2026-09-01", "Kontrahent Przykładowy A Sp. z o.o.",
-            (Pozycja("Konsultacje – przykładowa usługa", 2, Decimal("450.00")),)),
-    Faktura("FV/PRZ/2026/09/002", "2026-09-08", "Kontrahent Przykładowy B Sp. z o.o.",
-            (Pozycja("Materiały biurowe – przykład", 12, Decimal("24.50")),)),
-    Faktura("FV/PRZ/2026/09/003", "2026-09-15", "Kontrahent Przykładowy C Sp. z o.o.",
-            (Pozycja("Wydruk ulotek – przykładowa usługa", 1, Decimal("1200.00")),)),
+    Faktura(
+        "FV/PRZ/2026/09/001",
+        "2026-09-01",
+        "Kontrahent Przykładowy A Sp. z o.o.",
+        (Pozycja("Konsultacje – przykładowa usługa", 2, Decimal("450.00")),),
+    ),
+    Faktura(
+        "FV/PRZ/2026/09/002",
+        "2026-09-08",
+        "Kontrahent Przykładowy B Sp. z o.o.",
+        (Pozycja("Materiały biurowe – przykład", 12, Decimal("24.50")),),
+    ),
+    Faktura(
+        "FV/PRZ/2026/09/003",
+        "2026-09-15",
+        "Kontrahent Przykładowy C Sp. z o.o.",
+        (Pozycja("Wydruk ulotek – przykładowa usługa", 1, Decimal("1200.00")),),
+    ),
 )
 
 
@@ -140,8 +155,14 @@ def rysuj_fakture(c: canvas.Canvas, f: Faktura) -> None:
     y = wys - 215
     c.setFont("Lato-B", 8.5)
     c.setFillColorRGB(*SZARY)
-    for x, tekst, prawa in ((l, "LP.", False), (l + 28, "NAZWA USŁUGI", False), (330, "ILOŚĆ", True),
-                            (400, "CENA NETTO", True), (450, "VAT", True), (p, "WARTOŚĆ BRUTTO", True)):
+    for x, tekst, prawa in (
+        (l, "LP.", False),
+        (l + 28, "NAZWA USŁUGI", False),
+        (330, "ILOŚĆ", True),
+        (400, "CENA NETTO", True),
+        (450, "VAT", True),
+        (p, "WARTOŚĆ BRUTTO", True),
+    ):
         (c.drawRightString if prawa else c.drawString)(x, y, tekst)
     c.setStrokeColorRGB(0.8, 0.8, 0.85)
     c.setLineWidth(0.6)
@@ -162,17 +183,28 @@ def rysuj_fakture(c: canvas.Canvas, f: Faktura) -> None:
     c.line(l, y + 10, p, y + 10)
 
     y -= 16
-    for etykieta, wartosc, gruby in (("Razem netto", f.netto, False), ("VAT 23%", f.podatek, False),
-                                     ("Do zapłaty", f.brutto, True)):
+    for etykieta, wartosc, gruby in (
+        ("Razem netto", f.netto, False),
+        ("VAT 23%", f.podatek, False),
+        ("Do zapłaty", f.brutto, True),
+    ):
         c.setFont("Lato-B" if gruby else "Lato", 12 if gruby else 10)
         c.drawString(360, y, etykieta)
         c.drawRightString(p, y, f"{kwota(wartosc)} zł")
         y -= 20
     c.setFont("Lato", 9)
     c.setFillColorRGB(*SZARY)
-    c.drawString(l, y - 20, "Termin płatności: 14 dni od daty wystawienia. Forma płatności: przelew.")
+    c.drawString(
+        l,
+        y - 20,
+        "Termin płatności: 14 dni od daty wystawienia. Forma płatności: przelew.",
+    )
     c.setFont("Lato-I", 9)
-    c.drawString(l, 60, "Dokument przykładowy przygotowany przez zespół Danaco. Dane są fikcyjne, numer NIP jest przykładowy.")
+    c.drawString(
+        l,
+        60,
+        "Dokument przykładowy przygotowany przez zespół Danaco. Dane są fikcyjne, numer NIP jest przykładowy.",
+    )
 
 
 def pdf_faktur(sciezka: Path) -> None:
@@ -187,51 +219,85 @@ def pdf_faktur(sciezka: Path) -> None:
 
 def csv_zestawienia(sciezka: Path) -> None:
     """Zestawienie faktur: CSV ze średnikiem i BOM (Excel po polsku otwiera bez kreatora)."""
-    wiersze = [("Data wystawienia", "Kontrahent", "Numer faktury", "Netto", "VAT", "Brutto")]
+    wiersze = [
+        ("Data wystawienia", "Kontrahent", "Numer faktury", "Netto", "VAT", "Brutto")
+    ]
     for f in FAKTURY:
-        wiersze.append((f.data, f.kontrahent, f.numer, f"{f.netto:.2f}".replace(".", ","),
-                        f"{f.podatek:.2f}".replace(".", ","), f"{f.brutto:.2f}".replace(".", ",")))
-    sciezka.write_text("﻿" + "\n".join(";".join(w) for w in wiersze) + "\n", encoding="utf-8")
+        wiersze.append(
+            (
+                f.data,
+                f.kontrahent,
+                f.numer,
+                f"{f.netto:.2f}".replace(".", ","),
+                f"{f.podatek:.2f}".replace(".", ","),
+                f"{f.brutto:.2f}".replace(".", ","),
+            )
+        )
+    sciezka.write_text(
+        "﻿" + "\n".join(";".join(w) for w in wiersze) + "\n", encoding="utf-8"
+    )
 
 
 def xlsx_zestawienia(sciezka: Path) -> None:
     """Minimalny skoroszyt XLSX zapisany bez zależności (openpyxl nie jest w środowisku)."""
-    naglowki = ["Data wystawienia", "Kontrahent", "Numer faktury", "Netto", "VAT", "Brutto"]
+    naglowki = [
+        "Data wystawienia",
+        "Kontrahent",
+        "Numer faktury",
+        "Netto",
+        "VAT",
+        "Brutto",
+    ]
 
     def komorka(ref: str, wartosc: object, styl: int = 0) -> str:
         if isinstance(wartosc, Decimal):
             return f'<c r="{ref}" s="{styl}"><v>{wartosc}</v></c>'
         return f'<c r="{ref}" s="{styl}" t="inlineStr"><is><t>{escape(str(wartosc))}</t></is></c>'
 
-    wiersze = ["<row r=\"1\">" + "".join(komorka(f"{chr(65 + i)}1", h, 1) for i, h in enumerate(naglowki)) + "</row>"]
+    wiersze = [
+        '<row r="1">'
+        + "".join(komorka(f"{chr(65 + i)}1", h, 1) for i, h in enumerate(naglowki))
+        + "</row>"
+    ]
     for n, f in enumerate(FAKTURY, 2):
         dane = [f.data, f.kontrahent, f.numer, f.netto, f.podatek, f.brutto]
-        wiersze.append(f'<row r="{n}">' + "".join(
-            komorka(f"{chr(65 + i)}{n}", v, 2 if isinstance(v, Decimal) else 0) for i, v in enumerate(dane)) + "</row>")
+        wiersze.append(
+            f'<row r="{n}">'
+            + "".join(
+                komorka(f"{chr(65 + i)}{n}", v, 2 if isinstance(v, Decimal) else 0)
+                for i, v in enumerate(dane)
+            )
+            + "</row>"
+        )
     ost = len(FAKTURY) + 1
     suma = ost + 1
     formuly = "".join(
-        f'<c r="{k}{suma}" s="3"><f>SUM({k}2:{k}{ost})</f><v>{sum((getattr(f, a) for f in FAKTURY), Decimal("0"))}</v></c>'
-        for k, a in (("D", "netto"), ("E", "podatek"), ("F", "brutto")))
+        f'<c r="{k}{suma}" s="3"><f>SUM({k}2:{k}{ost})</f><v>{sum((getattr(f, a) for f in FAKTURY), Decimal(0))}</v></c>'
+        for k, a in (("D", "netto"), ("E", "podatek"), ("F", "brutto"))
+    )
     wiersze.append(f'<row r="{suma}">{komorka(f"A{suma}", "Razem", 1)}{formuly}</row>')
 
-    arkusz = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-              '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-              '<cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="38" customWidth="1"/>'
-              '<col min="3" max="3" width="22" customWidth="1"/><col min="4" max="6" width="14" customWidth="1"/></cols>'
-              f'<sheetData>{"".join(wiersze)}</sheetData></worksheet>')
-    style = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-             '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-             '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;zł&quot;"/></numFmts>'
-             '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
-             '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
-             '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
-             '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-             '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-             '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
-             '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
-             '<xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs>'
-             '</styleSheet>')
+    arkusz = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        '<cols><col min="1" max="1" width="18" customWidth="1"/><col min="2" max="2" width="38" customWidth="1"/>'
+        '<col min="3" max="3" width="22" customWidth="1"/><col min="4" max="6" width="14" customWidth="1"/></cols>'
+        f"<sheetData>{''.join(wiersze)}</sheetData></worksheet>"
+    )
+    style = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        '<numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;zł&quot;"/></numFmts>'
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+        '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+        '<cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+        '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+        '<xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs>'
+        "</styleSheet>"
+    )
     pliki = {
         "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
         "_rels/.rels": '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
@@ -242,16 +308,35 @@ def xlsx_zestawienia(sciezka: Path) -> None:
     }
     with zipfile.ZipFile(sciezka, "w", zipfile.ZIP_DEFLATED) as z:
         for nazwa, tresc in pliki.items():
-            z.writestr(zipfile.ZipInfo(nazwa, (2026, 9, 30, 0, 0, 0)), tresc, zipfile.ZIP_DEFLATED)
+            z.writestr(
+                zipfile.ZipInfo(nazwa, (2026, 9, 30, 0, 0, 0)),
+                tresc,
+                zipfile.ZIP_DEFLATED,
+            )
 
 
 # ------------------------------------------------------------------ obrazy
 
+
 def pdf_do_obrazu(pdf: Path, strona: int, szerokosc: int) -> Image.Image:
     with tempfile.TemporaryDirectory() as tmp:
         cel = Path(tmp) / "s"
-        subprocess.run(["pdftoppm", "-png", "-r", "150", "-f", str(strona), "-l", str(strona), "-singlefile",
-                        str(pdf), str(cel)], check=True)
+        subprocess.run(
+            [
+                "pdftoppm",
+                "-png",
+                "-r",
+                "150",
+                "-f",
+                str(strona),
+                "-l",
+                str(strona),
+                "-singlefile",
+                str(pdf),
+                str(cel),
+            ],
+            check=True,
+        )
         obraz = Image.open(str(cel) + ".png").convert("RGB")
     wys = round(obraz.height * szerokosc / obraz.width)
     return obraz.resize((szerokosc, wys), Image.LANCZOS)
@@ -262,11 +347,19 @@ def zepsuj_skan(obraz: Image.Image, ziarno: int = 7) -> Image.Image:
     rnd = random.Random(ziarno)
     szary = ImageEnhance.Contrast(obraz.convert("L")).enhance(0.55)
     szary = ImageEnhance.Brightness(szary).enhance(0.86)
-    kolor = Image.merge("RGB", (szary.point(lambda v: min(255, int(v * 1.02))), szary,
-                                szary.point(lambda v: int(v * 0.90))))
+    kolor = Image.merge(
+        "RGB",
+        (
+            szary.point(lambda v: min(255, int(v * 1.02))),
+            szary,
+            szary.point(lambda v: int(v * 0.90)),
+        ),
+    )
     w, h = kolor.size
     # Miękki cień: jasność spada od góry ku dołowi kartki (lampa nad telefonem).
-    cien = Image.linear_gradient("L").resize((w, h)).point(lambda v: 255 - int(v * 0.32))
+    cien = (
+        Image.linear_gradient("L").resize((w, h)).point(lambda v: 255 - int(v * 0.32))
+    )
     kolor = ImageChops.multiply(kolor, Image.merge("RGB", (cien, cien, cien)))
     kolor = kolor.filter(ImageFilter.GaussianBlur(0.9))
     piksele = kolor.load()
@@ -274,7 +367,11 @@ def zepsuj_skan(obraz: Image.Image, ziarno: int = 7) -> Image.Image:
         x, y = rnd.randrange(w), rnd.randrange(h)
         d = rnd.randint(-22, 22)
         r, g, b = piksele[x, y]
-        piksele[x, y] = (max(0, min(255, r + d)), max(0, min(255, g + d)), max(0, min(255, b + d)))
+        piksele[x, y] = (
+            max(0, min(255, r + d)),
+            max(0, min(255, g + d)),
+            max(0, min(255, b + d)),
+        )
     tlo = Image.new("RGB", (w + 60, h + 60), (44, 40, 36))
     tlo.paste(kolor, (30, 30))
     tlo = tlo.rotate(-1.8, resample=Image.BICUBIC, expand=False, fillcolor=(44, 40, 36))
@@ -295,17 +392,35 @@ def podglad_arkusza(cel: Path) -> None:
     d = ImageDraw.Draw(obraz)
     zwykla = ImageFont.truetype(str(CZCIONKI / "Lato-Regular.ttf"), 15)
     gruba = ImageFont.truetype(str(CZCIONKI / "Lato-Bold.ttf"), 15)
-    kolumny = [("Data", 100, False), ("Kontrahent", 240, False), ("Numer faktury", 170, False), ("Brutto", 210, True)]
+    kolumny = [
+        ("Data", 100, False),
+        ("Kontrahent", 240, False),
+        ("Numer faktury", 170, False),
+        ("Brutto", 210, True),
+    ]
     x0 = 0
     d.rectangle((0, 0, szer, 40), fill=(238, 240, 248))
     xs = []
     for nazwa, szer_kol, prawa in kolumny:
         xs.append((x0, szer_kol, prawa))
         tekst_szer = d.textlength(nazwa, font=gruba)
-        d.text((x0 + (szer_kol - 12 - tekst_szer if prawa else 12), 10), nazwa, font=gruba, fill=(30, 32, 60))
+        d.text(
+            (x0 + (szer_kol - 12 - tekst_szer if prawa else 12), 10),
+            nazwa,
+            font=gruba,
+            fill=(30, 32, 60),
+        )
         x0 += szer_kol
-    wiersze = [(f.data, f.kontrahent.replace(" Sp. z o.o.", ""), f.numer, f"{kwota(f.brutto)} zł") for f in FAKTURY]
-    suma = sum((f.brutto for f in FAKTURY), Decimal("0"))
+    wiersze = [
+        (
+            f.data,
+            f.kontrahent.replace(" Sp. z o.o.", ""),
+            f.numer,
+            f"{kwota(f.brutto)} zł",
+        )
+        for f in FAKTURY
+    ]
+    suma = sum((f.brutto for f in FAKTURY), Decimal(0))
     wiersze.append(("Razem", "", "", f"{kwota(suma)} zł"))
     for i, w in enumerate(wiersze):
         y = 40 + i * 44
@@ -313,12 +428,20 @@ def podglad_arkusza(cel: Path) -> None:
         for (x, sz, prawa), tekst in zip(xs, w):
             font = gruba if i == len(wiersze) - 1 else zwykla
             tw = d.textlength(tekst, font=font)
-            d.text((x + (sz - 12 - tw if prawa else 12), y + 13), tekst, font=font, fill=(30, 32, 60))
-    d.line((0, 40 + len(wiersze) * 44, szer, 40 + len(wiersze) * 44), fill=(220, 222, 232))
+            d.text(
+                (x + (sz - 12 - tw if prawa else 12), y + 13),
+                tekst,
+                font=font,
+                fill=(30, 32, 60),
+            )
+    d.line(
+        (0, 40 + len(wiersze) * 44, szer, 40 + len(wiersze) * 44), fill=(220, 222, 232)
+    )
     zapisz_webp(obraz.crop((0, 0, szer, 40 + len(wiersze) * 44 + 1)), cel)
 
 
 # ------------------------------------------------------------------ zdjęcie i kartka
+
 
 def kartka_pdf(zdjecie: Image.Image, cel: Path) -> None:
     czcionki()
@@ -340,11 +463,19 @@ def kartka_pdf(zdjecie: Image.Image, cel: Path) -> None:
     c.setFont("Lato-B", 26)
     c.drawCentredString(szer / 2, wys - bok - 78, "Babciu, 80 lat!")
     c.setFont("Lato", 12)
-    c.drawCentredString(szer / 2, wys - bok - 104, "Dużo słońca w ogrodzie, zdrowia i uśmiechu")
-    c.drawCentredString(szer / 2, wys - bok - 120, "w każdy dzień. Do zobaczenia w niedzielę!")
+    c.drawCentredString(
+        szer / 2, wys - bok - 104, "Dużo słońca w ogrodzie, zdrowia i uśmiechu"
+    )
+    c.drawCentredString(
+        szer / 2, wys - bok - 120, "w każdy dzień. Do zobaczenia w niedzielę!"
+    )
     c.setFont("Lato-I", 8)
     c.setFillColorRGB(*SZARY)
-    c.drawCentredString(szer / 2, 22, "Kartka przykładowa przygotowana przez zespół Danaco. Format A5, gotowa do druku.")
+    c.drawCentredString(
+        szer / 2,
+        22,
+        "Kartka przykładowa przygotowana przez zespół Danaco. Format A5, gotowa do druku.",
+    )
     c.save()
 
 
@@ -356,9 +487,11 @@ TEKSTY_KARTY = {
         "podtytul": "Example document, layout preserved in translation",
         "wstep": "Use this list to move a small office over one weekend without losing a single file.",
         "kolumny": ("Task", "Owner", "Due"),
-        "wiersze": (("Back up all shared folders", "Office manager", "Friday"),
-                    ("Label boxes by room", "Everyone", "Friday"),
-                    ("Move the network cabinet", "IT contact", "Saturday")),
+        "wiersze": (
+            ("Back up all shared folders", "Office manager", "Friday"),
+            ("Label boxes by room", "Everyone", "Friday"),
+            ("Move the network cabinet", "IT contact", "Saturday"),
+        ),
         "stopka": "Prepared by the Danaco team. The content is fictional.",
     },
     "pl": {
@@ -366,9 +499,11 @@ TEKSTY_KARTY = {
         "podtytul": "Dokument przykładowy, układ zachowany w tłumaczeniu",
         "wstep": "Ta lista pozwala przenieść małe biuro w jeden weekend, nie gubiąc ani jednego pliku.",
         "kolumny": ("Zadanie", "Odpowiada", "Termin"),
-        "wiersze": (("Kopia zapasowa wspólnych folderów", "Osoba od biura", "Piątek"),
-                    ("Opisz pudła według pokoi", "Wszyscy", "Piątek"),
-                    ("Przenieś szafę sieciową", "Osoba od IT", "Sobota")),
+        "wiersze": (
+            ("Kopia zapasowa wspólnych folderów", "Osoba od biura", "Piątek"),
+            ("Opisz pudła według pokoi", "Wszyscy", "Piątek"),
+            ("Przenieś szafę sieciową", "Osoba od IT", "Sobota"),
+        ),
         "stopka": "Opracował zespół Danaco. Treść jest fikcyjna.",
     },
 }
@@ -413,6 +548,7 @@ def karta_pdf(jezyk: str, cel: Path) -> None:
 
 # ------------------------------------------------------------------ notatka z nagrania
 
+
 def notatka_docx(cel: Path) -> None:
     from docx import Document
     from docx.shared import Pt
@@ -423,34 +559,60 @@ def notatka_docx(cel: Path) -> None:
     d.styles["Normal"].font.name = "Calibri"
     d.styles["Normal"].font.size = Pt(11)
     d.add_heading("Notatka ze spotkania: planowanie tygodnia", level=1)
-    d.add_paragraph("Przykład przygotowany przez zespół Danaco. Rozmowa i osoby są fikcyjne, "
-                    "a układ notatki pokazuje, co Nexus oddaje po wgraniu nagrania.")
-    d.add_paragraph("Czas nagrania: 6 min 40 s · Uczestnicy: prowadząca, osoba od finansów, osoba od obsługi klienta")
+    d.add_paragraph(
+        "Przykład przygotowany przez zespół Danaco. Rozmowa i osoby są fikcyjne, "
+        "a układ notatki pokazuje, co Nexus oddaje po wgraniu nagrania."
+    )
+    d.add_paragraph(
+        "Czas nagrania: 6 min 40 s · Uczestnicy: prowadząca, osoba od finansów, osoba od obsługi klienta"
+    )
     d.add_heading("Streszczenie", level=2)
-    d.add_paragraph("Zespół uzgodnił kolejność prac na najbliższy tydzień: zamknięcie faktur z września, "
-                    "odpowiedzi na zaległe zapytania klientów i przygotowanie krótkiej oferty na jesień.")
+    d.add_paragraph(
+        "Zespół uzgodnił kolejność prac na najbliższy tydzień: zamknięcie faktur z września, "
+        "odpowiedzi na zaległe zapytania klientów i przygotowanie krótkiej oferty na jesień."
+    )
     d.add_heading("Ustalenia", level=2)
-    for punkt in ("Faktury wrześniowe są zamykane do środy, żeby zestawienie trafiło do księgowej w czwartek.",
-                  "Zapytania starsze niż tydzień dostają odpowiedź jeszcze dziś.",
-                  "Oferta jesienna powstaje jako jedna strona PDF, bez osobnych wersji dla każdego klienta."):
+    for punkt in (
+        "Faktury wrześniowe są zamykane do środy, żeby zestawienie trafiło do księgowej w czwartek.",
+        "Zapytania starsze niż tydzień dostają odpowiedź jeszcze dziś.",
+        "Oferta jesienna powstaje jako jedna strona PDF, bez osobnych wersji dla każdego klienta.",
+    ):
         d.add_paragraph(punkt, style="List Bullet")
     d.add_heading("Zadania", level=2)
     tabela = d.add_table(rows=1, cols=3)
     tabela.style = "Light Grid Accent 1"
     for komorka, tekst in zip(tabela.rows[0].cells, ("Zadanie", "Odpowiada", "Termin")):
         komorka.text = tekst
-    for wiersz in (("Zamknąć faktury z września", "Osoba od finansów", "środa"),
-                   ("Odpowiedzieć na zaległe zapytania", "Osoba od obsługi klienta", "dziś"),
-                   ("Przygotować ofertę jesienną", "Prowadząca", "piątek")):
+    for wiersz in (
+        ("Zamknąć faktury z września", "Osoba od finansów", "środa"),
+        ("Odpowiedzieć na zaległe zapytania", "Osoba od obsługi klienta", "dziś"),
+        ("Przygotować ofertę jesienną", "Prowadząca", "piątek"),
+    ):
         komorki = tabela.add_row().cells
         for komorka, tekst in zip(komorki, wiersz):
             komorka.text = tekst
     d.add_heading("Zapis rozmowy (fragment)", level=2)
     for czas, mowca, tekst in (
-        ("00:00:04", "Prowadząca", "Zacznijmy od faktur. Ile zostało do zamknięcia w tym miesiącu?"),
-        ("00:00:11", "Osoba od finansów", "Trzy dokumenty czekają na akceptację, reszta jest gotowa."),
-        ("00:00:19", "Prowadząca", "To zamknijmy je do środy, żeby zestawienie poszło do księgowej w czwartek."),
-        ("00:00:31", "Osoba od obsługi klienta", "Mam cztery zapytania starsze niż tydzień, odpowiem na nie jeszcze dziś."),
+        (
+            "00:00:04",
+            "Prowadząca",
+            "Zacznijmy od faktur. Ile zostało do zamknięcia w tym miesiącu?",
+        ),
+        (
+            "00:00:11",
+            "Osoba od finansów",
+            "Trzy dokumenty czekają na akceptację, reszta jest gotowa.",
+        ),
+        (
+            "00:00:19",
+            "Prowadząca",
+            "To zamknijmy je do środy, żeby zestawienie poszło do księgowej w czwartek.",
+        ),
+        (
+            "00:00:31",
+            "Osoba od obsługi klienta",
+            "Mam cztery zapytania starsze niż tydzień, odpowiem na nie jeszcze dziś.",
+        ),
     ):
         d.add_paragraph(f"[{czas}] {mowca}: {tekst}")
     d.save(cel)
@@ -458,10 +620,20 @@ def notatka_docx(cel: Path) -> None:
 
 # ------------------------------------------------------------------ całość
 
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--marka", type=Path, default=MARKA_DOMYSLNA, help="pakiet marki (poza gitem, tylko odczyt)")
-    ap.add_argument("--wyjscie", type=Path, default=REPO / "frontend" / "public" / "przyklady")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--marka",
+        type=Path,
+        default=MARKA_DOMYSLNA,
+        help="pakiet marki (poza gitem, tylko odczyt)",
+    )
+    ap.add_argument(
+        "--wyjscie", type=Path, default=REPO / "frontend" / "public" / "przyklady"
+    )
     a = ap.parse_args()
     czcionki()
     wyj: Path = a.wyjscie
@@ -479,7 +651,9 @@ def main() -> int:
     pdf_faktur(wyj / "faktury-przykladowe.pdf")
     strona = pdf_do_obrazu(wyj / "faktury-przykladowe.pdf", 1, 640)
     # Skan obejmuje górną część kartki, w której leży treść faktury (dolna połowa jest pusta).
-    zapisz_webp(zepsuj_skan(strona.crop((0, 0, 640, 470))), wyj / "faktura-skan-przed.webp", 74)
+    zapisz_webp(
+        zepsuj_skan(strona.crop((0, 0, 640, 470))), wyj / "faktura-skan-przed.webp", 74
+    )
     podglad_arkusza(wyj / "zestawienie-faktur-po.webp")
     xlsx_zestawienia(wyj / "zestawienie-faktur.xlsx")
     csv_zestawienia(wyj / "zestawienie-faktur.csv")
@@ -487,8 +661,11 @@ def main() -> int:
     # 3. Tłumaczenie z zachowaniem układu: ten sam układ po angielsku i po polsku.
     for jezyk in ("en", "pl"):
         karta_pdf(jezyk, wyj / f"karta-{jezyk}.pdf")
-        zapisz_webp(pdf_do_obrazu(wyj / f"karta-{jezyk}.pdf", 1, 640).crop((0, 0, 640, 420)),
-                    wyj / f"karta-{jezyk}.webp", 82)
+        zapisz_webp(
+            pdf_do_obrazu(wyj / f"karta-{jezyk}.pdf", 1, 640).crop((0, 0, 640, 420)),
+            wyj / f"karta-{jezyk}.webp",
+            82,
+        )
 
     # 4. Notatka z nagrania.
     notatka_docx(wyj / "notatka-ze-spotkania.docx")
