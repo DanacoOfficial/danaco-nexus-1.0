@@ -10,11 +10,11 @@ import { LogotypStrony } from "../prerender/logotyp";
 import { SCIEZKA } from "../shell/route";
 import { portalApi, type ProfilKlienta, type StanPortalu } from "./api";
 import { SPRZEDAWCA } from "./sprzedawca";
-import { usePozycjonowanie } from "./seo";
 import { jestOknemAplikacji, useSamaAktualizacja } from "../pwa";
 import { czyAktywna, czyPortal, parsujTrase, PREFIKS, sciezka, rodzajTresci, type PortalTrasa } from "./trasy";
 import { WSTEP_BLOGA, WSTEP_WIEDZY } from "./strony/wstepy";
-import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk } from "./ui";
+import { DostawcaNawigacji, Ladowanie, Odsylacz, OdsylaczPrzycisk, Przycisk, useNawigacja } from "./ui";
+import { NieZnalezionoStrony } from "./NieZnaleziono";
 import { useTypografia } from "../typografia";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { useAdresPrerenderu, useRenderZPrerenderu } from "../prerender/kontekst";
@@ -143,32 +143,11 @@ const adresPoczatkowy = (adresPrerenderu: string | null): Adres =>
     : biezacyAdres();
 
 function Nieznana({ adres }: { adres: string }) {
-  usePozycjonowanie({
-    tytul: "Nie znaleziono strony",
-    opis: "Tego adresu nie ma w portalu Danaco Nexus. Poniżej jest spis wszystkich sekcji.",
-    sciezka: adres,
-    noindex: true,
-  });
+  const nawiguj = useNawigacja();
   return (
-    <div className="py-16">
-      <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
-        Nie znaleziono strony
-      </h1>
-      <p className="mt-4 max-w-2xl text-muted">
-        Adres <span className="text-fg">{adres}</span> nie istnieje w portalu — mógł się zmienić albo zawiera
-        literówkę. Wróć na stronę główną, poszukaj treści albo wybierz sekcję ze spisu.
-      </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <OdsylaczPrzycisk adres={sciezka("glowna")}>{nazwa(sciezka("glowna"))}</OdsylaczPrzycisk>
-        <OdsylaczPrzycisk adres={sciezka("szukaj")} wariant="drugorzedny">
-          {nazwa(sciezka("szukaj"))}
-        </OdsylaczPrzycisk>
-        <OdsylaczPrzycisk adres={SCIEZKA.aplikacja} wariant="drugorzedny">
-          {nazwa(SCIEZKA.aplikacja)}
-        </OdsylaczPrzycisk>
-      </div>
+    <NieZnalezionoStrony adres={adres} nawiguj={nawiguj}>
       <MapaPortalu tytul="Spis sekcji portalu" className="mt-12 border-t border-line pt-8" />
-    </div>
+    </NieZnalezionoStrony>
   );
 }
 
