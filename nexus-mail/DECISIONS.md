@@ -28,3 +28,4 @@ Pełne zapisy: `docs/adr/`. Każdy zapis zawiera kontekst, tabelę porównania w
 | [0022](docs/adr/0022-samoobsluga-skrzynek.md) | Account Center: BFF + trasy `/v1/me/mailboxes` płaszczyzny sterowania; adres skrzynki jako oświadczenie `email` tokenu poczty. |
 
 
+- 2026-09-30 — ADR-0023: konta innych dostawców (IMAP/SMTP) tylko w klientach natywnych; webmail obsługuje konta Nexus i skrzynki udostępnione przez JMAP, serwer nie przechowuje poświadczeń cudzych kont.

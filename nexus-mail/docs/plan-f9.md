@@ -10,7 +10,7 @@
 2. Konta współdzielone w obrębie jednego konta JMAP (`urn:ietf:params:jmap:mail:share`, ogłaszane przez
    Stalwarta): skrzynki delegowane widoczne jako dodatkowe `accounts` sesji — klient JMAP wybiera
    `accountId` per skrzynka zamiast jednego `primaryAccounts`.
-3. Konta zewnętrzne (IMAP/SMTP innych dostawców) — poza JMAP; wymaga decyzji (ADR): pośrednik po
+3. Konta zewnętrzne (IMAP/SMTP innych dostawców) — ADR-0023: tylko klienci natywni (F11); dawniej rozważany pośrednik po
    stronie serwera albo wyłącznie klienci natywni (desktop/mobile).
 
 ## Weryfikacja przed kodem
