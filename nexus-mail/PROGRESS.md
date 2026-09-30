@@ -9,7 +9,7 @@ Stan faz według zlecenia (rozdz. 6). Legenda: ukończone · w toku · zablokowa
 | F2 Architektura | w toku (ADR 0001–0012, 0015–0019 zapisane) | — | PRD, C4, przepływy, modele danych, diagramy sekwencji |
 | F3 Branding i design system | w toku — logo (ADR-0013), assety platform i BIMI, tokeny 4 motywów z testem WCAG AA (258 testów, pokrycie 100%) | `nexus-mail` (packages/brand, packages/design-system) | komponenty web + RN, Storybook, testy wizualne, `docs/design-system/` |
 | F4 Serwer pocztowy | w toku — bramka integracyjna zaliczona (9/9); płaszczyzna sterowania: domeny z weryfikacją DNS, DKIM RSA+Ed25519 z rotacją, skrzynki, aliasy, listy, okres próbny, karencja adresów, legal hold, message trace z podpisanych webhooków (format zweryfikowany na żywym Stalwarcie), audyt, OpenAPI 3.1; 132 testy jednostkowe, 2 integracyjne | `nexus-mail-server` (commit płaszczyzny sterowania) | skrzynki współdzielone i ACL (RFC 4314), kwarantanna, raporty DMARC, wyszukiwanie; PostgreSQL w stosie deweloperskim |
-| F5 Nexus Accounts | nierozpoczęte | — | |
+| F5 Nexus Accounts | bramka zaliczona — 106 testów (jednostkowe + integracyjne na PostgreSQL 18 i Valkey 8), pokrycie 99,4% linii / 95,4% gałęzi; OpenAPI wygenerowane; passkeys testowane pełną ceremonią WebAuthn (programowy uwierzytelniacz); MFA wymuszane przez organizację | `nexus-mail-accounts` (commit bramki F5) | SAML 2.0 i OIDC wejściowe dla organizacji (federacja), hasła aplikacji IMAP/SMTP przez Stalwart |
 | F6 Account Center | nierozpoczęte | — | |
 | F7 Webmail | nierozpoczęte | — | |
 | F8 Kalendarz, Zadania, Kontakty, Notatki | nierozpoczęte | — | |

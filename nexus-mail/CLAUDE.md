@@ -50,8 +50,8 @@ są w `.gitignore`.
 | Stalwart ManageSieve | 14190 |
 | Stalwart HTTPS (JMAP, CalDAV, CardDAV, WebDAV) | 12443 |
 | Stalwart HTTP (zarządzanie, JMAP bez TLS dla testów) | 12080 |
-| PostgreSQL projektu | 15432 |
-| Valkey projektu | 16379 |
+| PostgreSQL projektu (kontener `nexus-mail-postgres`, baza `accounts`) | 15432 |
+| Valkey projektu (kontener `nexus-mail-valkey`) | 16379 |
 | clamd (TCP) | 13310 |
 | nexus-mail-accounts API | 13001 |
 | nexus-mail-server control-plane API | 13002 |
@@ -71,4 +71,6 @@ jest źródłem; tu skrót).
 |---|---|---|---|
 | wszystkie Node (najpierw `. env.sh`) | `pnpm install` | `pnpm test` (z pokryciem: `pnpm test:cov`) | `pnpm build` |
 | `nexus-mail-server` | `pnpm install` | `pnpm test:cov`; stos: `scripts/dev-stack.sh up`, potem `pnpm test:integration` | `pnpm build` |
+| `nexus-mail-accounts` | `pnpm install` | `TEST_DATABASE_URL=$(cat .run/test-database-url) TEST_VALKEY_URL=redis://127.0.0.1:16379 pnpm test:cov` (kontenery `nexus-mail-postgres`, `nexus-mail-valkey`; bez zmiennych — Testcontainers przez `/usr/bin/sg docker`) | `pnpm build` |
+| `nexus-mail` (klienci) | `pnpm install` | `pnpm test:cov` | `pnpm build`; logo i ikony: `python3 packages/brand/scripts/build-logos.py`, `build-assets.py` |
 | `nexus-mail-infra` | — | `make check` | `docker compose up -d` |
