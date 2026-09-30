@@ -24,4 +24,12 @@ numer wydania Nexus.
   `chrome://nexus-settings`.
 - „Zapisz w Cloud” dla pobranych plików i kopia zapasowa danych Nexus profilu do Cloud (ADR-0032).
 - Pakiety Linux `.deb` i `.tar.xz` (`scripts/package.sh`).
+- Test dostarczania prefów rodzinnych przez Sync (`sync_integration_tests`, ADR-0033), test MV3 + CWS.
+
+### Poprawione
+- Strony WebUI ładują teksty przeglądarki (wcześniej zawsze po angielsku).
+- Sekcja Workspaces nie nadpisuje `Element.remove()`.
+- Przełączanie sidebara nie zamyka panelu, który dopiero się ładuje.
+
+### Dodane (cd.)
 - `nexus_unittests`, skrypty `export-patches.sh`, `rebrand-strings.py`, `generate-strings.py`.

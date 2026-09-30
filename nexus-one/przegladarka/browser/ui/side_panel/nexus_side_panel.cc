@@ -118,7 +118,7 @@ void ToggleNexusSidebar(BrowserWindowInterface* browser) {
   }
   // A panel counts as open once it has content; a panel still loading its
   // page (WebUI panels show after showUI) is not closed by the toggle.
-  if (side_panel->GetCurrentEntryId().has_value()) {
+  if (side_panel->IsSidePanelShowing()) {
     side_panel->Close();
     return;
   }
