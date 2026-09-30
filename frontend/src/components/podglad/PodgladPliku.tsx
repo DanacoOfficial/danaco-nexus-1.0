@@ -11,7 +11,8 @@ import { PodgladObrazu } from "./PodgladObrazu";
 import { PodgladPdf } from "./PodgladPdf";
 import { PodgladTekstu } from "./PodgladTekstu";
 import type { TrescPliku } from "./typy";
-import { PrzelacznikSilnika, useSilnikKodu } from "./WidokKodu";
+import { PrzelacznikSilnika } from "./PrzelacznikSilnika";
+import { useSilnikKodu } from "./silnikKodu";
 import {
   adapterZrodla,
   czyEdytowalny,
@@ -228,7 +229,7 @@ export function PodgladPliku({
             <button type="button" className={przycisk} aria-pressed={zawijanie} onClick={() => ustawZawijanie(!zawijanie)}>
               Zawijanie wierszy
             </button>
-            <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} />
+            <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} bezOpisow />
           </>
         )}
         {mozeEdytowac && !edycja && stan.stan === "gotowe" && (

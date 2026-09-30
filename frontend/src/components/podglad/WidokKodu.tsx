@@ -83,22 +83,5 @@ export function WidokKodu({ silnik, ...reszta }: WlasciwosciWidokuKodu & { silni
   );
 }
 
-/** Przełącznik silnika edytora (Monaco / lekki CodeMirror) z zapamiętaniem wyboru. */
-export function PrzelacznikSilnika({ silnik, naZmiane }: { silnik: SilnikKodu; naZmiane: (s: SilnikKodu) => void }) {
-  return (
-    <label className="flex items-center gap-1.5 text-xs text-muted">
-      <span>Edytor</span>
-      <select
-        className="min-w-28 rounded-md border border-line-control bg-raised py-1 pr-6 pl-2 text-xs text-fg"
-        value={silnik}
-        onChange={(event) => naZmiane(event.target.value as SilnikKodu)}
-        aria-label="Silnik edytora kodu"
-      >
-        <option value="monaco">Rozbudowany</option>
-        <option value="codemirror">Lekki</option>
-      </select>
-    </label>
-  );
-}
-
+export { PrzelacznikSilnika } from "./PrzelacznikSilnika";
 export { useSilnikKodu };

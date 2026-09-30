@@ -16,6 +16,8 @@ import { ustawMotyw, type ThemeChoice } from "../../theme";
 import { MODULES } from "../registry";
 import type { ModulePageProps, NexusModule } from "../registry";
 import { preferencje, przySmianiePreferencji, wczytajPreferencje, zapiszPreferencje, type Preferencje } from "../../preferencje";
+import { PrzelacznikSilnika } from "../../components/podglad/PrzelacznikSilnika";
+import { useSilnikKodu } from "../../components/podglad/silnikKodu";
 import { Button, Input, Select, Switch } from "../../ui";
 
 /** Klucz głosu — ten sam, którego używa okno rozmowy głosowej. */
@@ -287,6 +289,21 @@ function Wyglad({ dane, ustaw }: { dane: Preferencje; ustaw: (zmiany: Partial<Pr
           onChange={(wlaczone) => ustaw({ ograniczony_ruch: wlaczone })}
         />
       </div>
+    </Sekcja>
+  );
+}
+
+/** Silnik edytora kodu: ten sam wybór co przełącznik w oknie pliku (klucz `nexus-silnik-kodu`). */
+function EdytorKodu() {
+  const [silnik, ustawSilnik] = useSilnikKodu();
+  return (
+    <Sekcja tytul="Edytor kodu" opis="Czym otwierają się pliki tekstowe i kod w podglądzie oraz w edycji.">
+      <Wiersz
+        tytul="Silnik edytora"
+        opis="Rozbudowany jest jak w edytorach na komputerze, lekki jest szybszy i oszczędniejszy. Zmiana działa od razu w otwartych plikach."
+      >
+        <PrzelacznikSilnika silnik={silnik} naZmiane={ustawSilnik} className="w-56" />
+      </Wiersz>
     </Sekcja>
   );
 }
@@ -623,6 +640,7 @@ function UstawieniaPage({ openModule }: ModulePageProps) {
         <Konto profil={profil} onZmiana={setProfil} />
         <Wyglad dane={dane} ustaw={ustaw} />
         <Praca dane={dane} ustaw={ustaw} />
+        <EdytorKodu />
         <Glos dane={dane} ustaw={ustaw} />
         <Powiadomienia />
         <Bezpieczenstwo />

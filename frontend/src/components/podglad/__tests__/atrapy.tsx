@@ -1,5 +1,4 @@
 // Wspólne atrapy testów podglądu: silniki edytora nie działają w jsdom.
-import { vi } from "vitest";
 
 export function atrapaWidokuKodu() {
   return {
@@ -12,7 +11,5 @@ export function atrapaWidokuKodu() {
         onChange={(e) => naZmiane?.(e.target.value)}
       />
     ),
-    PrzelacznikSilnika: () => null,
-    useSilnikKodu: () => ["codemirror", vi.fn()],
   };
 }
