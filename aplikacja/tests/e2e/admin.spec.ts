@@ -87,6 +87,18 @@ test('portal roles: owner acts, helpdesk is refused and audited', async ({ brows
   await ownerPage.getByRole('tab', { name: 'Audyt' }).click();
   await expect(ownerPage.getByRole('row', { name: /domains\.write.*odmowa — operation/ })).toBeVisible();
   await expect(ownerPage.getByRole('row', { name: /admins\.manage.*odmowa — operation/ })).toBeVisible();
+
+  // Sign-in policy: the portal changes it in Nexus Accounts, which applies it at the next sign-in.
+  await ownerPage.getByRole('tab', { name: 'Zasady' }).click();
+  await ownerPage.getByLabel(/Wymagaj drugiego składnika/).check();
+  await ownerPage.getByLabel('Minimalna długość hasła').fill('14');
+  await ownerPage.getByRole('button', { name: 'Zapisz zasady' }).click();
+  await expect(ownerPage.getByText('Zapisano.')).toBeVisible();
+  expect(
+    accountsSql(
+      `SELECT mfa_required || ':' || password_min_length FROM organizations WHERE id = '${organization}'`,
+    ),
+  ).toBe('true:14');
 });
 
 test('a user without a portal role is told so', async ({ browser }) => {
