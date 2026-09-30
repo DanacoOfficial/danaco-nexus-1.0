@@ -1,0 +1,28 @@
+# Plan fazy F10 — Synchronizacja w czasie rzeczywistym
+
+Źródło wymagań: `docs/zlecenie.md` (F10).
+
+## Stan wyjściowy
+
+- Webmail subskrybuje push JMAP przez SSE (`subscribe` w `@nexus-mail/jmap-client`, przez BFF) dla
+  `Email`, `Mailbox`, `EmailSubmission`; zmiany stanu odświeżają listę i foldery.
+- Replika IndexedDB z kolejką offline (`@nexus-mail/sync`) — zmiany zrobione bez sieci są wysyłane po
+  odzyskaniu połączenia.
+- Stalwart ogłasza też `urn:ietf:params:jmap:websocket` i `webpush-vapid` (sprawdzone w sesji).
+
+## Zakres
+
+1. Push dla kalendarza, kontaktów i zadań (`CalendarEvent`, `ContactCard`, `CalendarEventNotification`)
+   — panele odświeżają się, gdy zmiana przyjdzie z innego urządzenia.
+2. Powiadomienia przeglądarki (Web Push, `PushSubscription/set` z kluczem VAPID) o nowej poczcie
+   i zaproszeniach, także przy zamkniętej karcie (service worker).
+3. Rozstrzyganie konfliktów kolejki offline: zmiana odrzucona przez serwer (`notUpdated`) wraca
+   do stanu serwera z komunikatem, zamiast zostać w kolejce.
+4. Pomiar: opóźnienie od dostarczenia wiadomości do pojawienia się na liście (cel < 2 s na stosie
+   deweloperskim), jako test E2E z pomiarem czasu.
+
+## Weryfikacja przed kodem
+
+- Czy strumień SSE Stalwarta zgłasza zmiany typów `CalendarEvent`/`ContactCard` przy subskrypcji
+  z `types=*`.
+- Czy `PushSubscription/set` działa przez BFF (weryfikacja subskrypcji przez `verificationCode`).
