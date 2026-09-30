@@ -12,6 +12,8 @@ const hoisted = vi.hoisted(() => ({
   controller: null as unknown,
   accounts: [] as { id: string; name: string; personal: boolean }[],
   opened: [] as string[],
+  push: null as unknown,
+  enable: vi.fn(),
 }));
 
 vi.mock('@nexus-mail/jmap-client', async (original) => ({
@@ -24,6 +26,7 @@ vi.mock('@nexus-mail/jmap-client', async (original) => ({
       return Promise.reject(new Error('no such capability in the test double'));
     }
   },
+  WebPushApi: class {},
   MailApi: class {
     static open = hoisted.open;
     readonly emails = () => Promise.resolve({ list: [] });
@@ -91,6 +94,11 @@ vi.mock('../client/mail-controller', () => ({
       return hoisted.controller as object;
     }
   },
+}));
+
+vi.mock('../client/notifications', () => ({
+  browserPush: () => hoisted.push,
+  enableNotifications: (...args: unknown[]) => hoisted.enable(...args) as Promise<string>,
 }));
 
 const { MailApp } = await import('./mail-app');
@@ -387,5 +395,33 @@ describe('refused offline changes', () => {
     expect(screen.getByText(t.changesRejected)).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: t.close })[0]!);
     expect(screen.queryByText(t.changesRejected)).toBeNull();
+  });
+});
+
+describe('mail notifications', () => {
+  it('offers to turn notifications on and renews them once allowed', async () => {
+    hoisted.push = {};
+    vi.stubGlobal('Notification', { permission: 'default' });
+    hoisted.enable.mockResolvedValueOnce('denied').mockRejectedValueOnce(new Error('x')).mockResolvedValue('enabled');
+    const view = render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    const button = await screen.findByRole('button', { name: t.enableNotifications });
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: t.enableNotifications }).getAttribute('title')).toBe(t.notificationsDenied);
+    });
+    fireEvent.click(screen.getByRole('button', { name: t.enableNotifications }));
+    fireEvent.click(screen.getByRole('button', { name: t.enableNotifications }));
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: t.enableNotifications })).toBeNull();
+    });
+    view.unmount();
+
+    vi.stubGlobal('Notification', { permission: 'granted' });
+    hoisted.enable.mockReset().mockRejectedValueOnce(new Error('expired')).mockResolvedValue('enabled');
+    render(<MailApp email="jan@example.com" name="Jan" locale="pl" />);
+    await waitFor(() => {
+      expect(hoisted.enable).toHaveBeenCalled();
+    });
+    hoisted.push = null;
   });
 });
