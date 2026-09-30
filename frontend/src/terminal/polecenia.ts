@@ -29,7 +29,7 @@ export const KATEGORIE: ReadonlyArray<{ id: KategoriaPolecen; nazwa: string }> =
 export const POLECENIA: readonly Polecenie[] = [
   { polecenie: "pwd", opis: "Pokazuje pełną ścieżkę katalogu, w którym znajduje się terminal.", przyklad: "pwd", kategoria: "nawigacja" },
   { polecenie: "ls", opis: "Wypisuje pliki i katalogi; z opcją -la także ukryte, z rozmiarami i datami.", przyklad: "ls -la", kategoria: "nawigacja" },
-  { polecenie: "cd", opis: "Przechodzi do innego katalogu; cd .. wraca o poziom wyżej, a cd bez argumentu do katalogu głównego projektu.", przyklad: "cd ..", kategoria: "nawigacja" },
+  { polecenie: "cd", opis: "Przechodzi do innego katalogu; cd .. wraca o poziom wyżej.", przyklad: "cd ..", kategoria: "nawigacja" },
   { polecenie: "mkdir", opis: "Tworzy nowy katalog; z opcją -p także brakujące katalogi pośrednie.", przyklad: "mkdir -p nowy/katalog", kategoria: "nawigacja" },
   { polecenie: "rmdir", opis: "Usuwa pusty katalog; katalog z zawartością wymaga polecenia rm z opcją -r.", przyklad: "rmdir pusty-katalog", kategoria: "nawigacja" },
   { polecenie: "du", opis: "Pokazuje, ile miejsca zajmują katalogi; opcja -sh daje jedną sumę w czytelnych jednostkach.", przyklad: "du -sh *", kategoria: "nawigacja" },

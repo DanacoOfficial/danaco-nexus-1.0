@@ -34,7 +34,11 @@ describe("lista poleceń", () => {
     otworz();
     const opcja = screen.getByRole("option", { name: /^pwd/ });
     fireEvent.focus(opcja);
-    expect(screen.getByRole("tooltip").textContent).toContain("ścieżkę katalogu");
+    const dymek = screen.getByRole("tooltip");
+    expect(dymek.textContent).toContain("ścieżkę katalogu");
+    // Opis wskazuje tylko pozycja z dymkiem, nie każda opcja listy.
+    expect(opcja.getAttribute("aria-describedby")).toBe(dymek.id);
+    expect(screen.getByRole("option", { name: /^ls/ }).getAttribute("aria-describedby")).toBeNull();
     fireEvent.blur(opcja);
     expect(screen.queryByRole("tooltip")).toBeNull();
   });

@@ -21,6 +21,8 @@ export interface WykazPolecenProps {
 }
 
 interface DymekStan {
+  /** Polecenie, którego dotyczy dymek – tylko ta pozycja wskazuje go w aria-describedby. */
+  polecenie: string;
   tekst: string;
   przyklad: string;
   x: number;
@@ -103,6 +105,7 @@ export function WykazPolecen({ naWybor, dostepne = null, className }: WykazPolec
     // Dymek obok listy, a gdy nie ma miejsca po prawej – pod pozycją.
     const poPrawej = ramka.right + 296 < szerokosc;
     setDymek({
+      polecenie: polecenie.polecenie,
       tekst: polecenie.opis,
       przyklad: polecenie.przyklad,
       x: poPrawej ? ramka.right + 8 : Math.max(8, Math.min(ramka.left, szerokosc - 296)),
@@ -213,7 +216,7 @@ export function WykazPolecen({ naWybor, dostepne = null, className }: WykazPolec
                       role="option"
                       aria-selected={false}
                       aria-disabled={niedostepne || undefined}
-                      aria-describedby={dymek ? `${id}-dymek` : undefined}
+                      aria-describedby={dymek?.polecenie === polecenie.polecenie ? `${id}-dymek` : undefined}
                       tabIndex={niedostepne ? undefined : -1}
                       onClick={() => wybierz(polecenie)}
                       onKeyDown={(zdarzenie) => wPozycji(zdarzenie, polecenie)}

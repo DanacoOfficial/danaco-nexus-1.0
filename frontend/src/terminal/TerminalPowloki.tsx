@@ -177,7 +177,7 @@ function KartyTerminala({ projekt, naZamknij }: TerminalPowlokiProps) {
         >
           {TEKSTY.nowaKarta}
         </Button>
-        <span className="text-xs text-subtle" aria-label="Liczba otwartych terminali">
+        <span className="text-xs text-subtle">
           {limity ? TEKSTY.licznik(karty.length, limity.terminale) : null}
         </span>
         <span className="ms-auto flex flex-wrap items-center gap-1">
