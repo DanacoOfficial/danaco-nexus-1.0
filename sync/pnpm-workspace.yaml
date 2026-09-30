@@ -1,6 +1,9 @@
 packages:
   - packages/*
   - apps/*
+overrides:
+  # drizzle-kit's loader pins esbuild 0.18 (GHSA-67mh-4wv8-2f99); it only transpiles config files.
+  '@esbuild-kit/core-utils>esbuild': ^0.25.0
 allowBuilds:
   # Telemetry and optional native accelerators of test-only dependencies stay disabled.
   '@scarf/scarf': false
