@@ -5,7 +5,7 @@ import type { RunEvent } from "../../api";
 import { CloseIcon, RefreshIcon } from "../../components/icons";
 import { formatSize } from "../../runState";
 import { useOknoModalne } from "../../ui/useOknoModalne";
-import { Select } from "../../ui";
+import { Button, Select } from "../../ui";
 import { useConfirm, useZapytaj } from "../_biuro/ui";
 import { ChatPanel } from "../_tworczy/ChatPanel";
 import { errorText } from "../_tworczy/http";
@@ -20,7 +20,7 @@ import {
   TabletIcon,
 } from "../_tworczy/icons";
 import { DEVICE_WIDTHS, sitePrefix, stripSitePrefix, type Device } from "../_tworczy/logic";
-import { buttonPrimary, buttonSecondary, ErrorBanner, Segmented, Spinner } from "../_tworczy/ui";
+import { ErrorBanner, Segmented, Spinner } from "../_tworczy/ui";
 import { useConversation } from "../_tworczy/useConversation";
 import { formatDate, sitesApi, type SiteDetail } from "./api";
 
@@ -187,14 +187,14 @@ export function SiteEditor({
             <a className="icon-btn" href={site.public_url} target="_blank" rel="noopener noreferrer" aria-label="Otwórz opublikowaną stronę" title="Otwórz opublikowaną stronę">
               <ExternalIcon />
             </a>
-            <button type="button" className={buttonSecondary} onClick={unpublish} disabled={busy}>
+            <Button variant="secondary" onClick={unpublish} disabled={busy}>
               Wycofaj
-            </button>
+            </Button>
           </>
         )}
-        <button type="button" className={buttonPrimary} onClick={publish} disabled={busy || !site}>
+        <Button variant="primary" onClick={publish} disabled={busy || !site}>
           <GlobeIcon size={16} /> {site?.published_at ? "Aktualizuj publikację" : "Opublikuj"}
-        </button>
+        </Button>
       </header>
 
       {site?.publish_request && (
@@ -203,12 +203,12 @@ export function SiteEditor({
             Asystent proponuje publikację strony{site.publish_request.note ? `: ${site.publish_request.note.replace(/\.$/, "")}.` : "."} Sprawdź podgląd i
             zatwierdź.
           </span>
-          <button type="button" className={buttonSecondary} onClick={() => act(() => sitesApi.rejectPublish(address))} disabled={busy}>
+          <Button variant="secondary" onClick={() => act(() => sitesApi.rejectPublish(address))} disabled={busy}>
             Odrzuć
-          </button>
-          <button type="button" className={buttonPrimary} onClick={publish} disabled={busy}>
+          </Button>
+          <Button variant="primary" onClick={publish} disabled={busy}>
             Opublikuj
-          </button>
+          </Button>
         </div>
       )}
       {error && (
@@ -319,9 +319,9 @@ export function SiteEditor({
             <div className="flex items-center gap-2 border-b border-line/60 px-4 py-3">
               <h2 className="flex-1 font-medium">{panel === "versions" ? "Wersje" : "Pliki strony"}</h2>
               {panel === "versions" && (
-                <button type="button" className={buttonSecondary} onClick={saveVersion} disabled={busy}>
+                <Button variant="secondary" onClick={saveVersion} disabled={busy}>
                   Zapisz wersję
-                </button>
+                </Button>
               )}
               <button type="button" className="icon-btn" onClick={() => setPanel("none")} aria-label="Zamknij panel">
                 <CloseIcon size={18} />
@@ -341,9 +341,9 @@ export function SiteEditor({
                           {version.id} · {formatDate(version.created_at)} · {version.files} pl.
                         </p>
                       </div>
-                      <button type="button" className={buttonSecondary} onClick={() => restore(version.id)} disabled={busy}>
+                      <Button variant="secondary" onClick={() => restore(version.id)} disabled={busy}>
                         Przywróć
-                      </button>
+                      </Button>
                     </li>
                   ))
                 ) : (

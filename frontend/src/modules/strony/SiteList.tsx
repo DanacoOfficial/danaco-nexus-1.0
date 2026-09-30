@@ -5,8 +5,8 @@ import { PlusIcon, TrashIcon } from "../../components/icons";
 import { errorText } from "../_tworczy/http";
 import { GlobeIcon } from "../_tworczy/icons";
 import { isValidAddress, slugify } from "../_tworczy/logic";
-import { buttonPrimary, buttonSecondary, ErrorBanner, inputClass, labelClass, ModuleHeader, Spinner } from "../_tworczy/ui";
-import { Stagger } from "../../ui";
+import { ErrorBanner, inputClass, labelClass, ModuleHeader, Spinner } from "../_tworczy/ui";
+import { Button, Stagger } from "../../ui";
 import { useConfirm } from "../_biuro/ui";
 import {
   formatDate,
@@ -256,9 +256,9 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ModuleHeader title="Strony" subtitle="Twórca stron WWW – opisz stronę, a asystent ją zbuduje i opublikuje">
-        <button type="button" className={buttonPrimary} onClick={() => setCreating((value) => !value)}>
+        <Button variant="primary" onClick={() => setCreating((value) => !value)}>
           <PlusIcon size={16} /> Nowa strona
-        </button>
+        </Button>
       </ModuleHeader>
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 md:px-6">
         <div className="mx-auto max-w-5xl space-y-5">
@@ -321,12 +321,12 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
                 ))}
               </div>
               <div className="flex justify-end gap-2">
-                <button type="button" className={buttonSecondary} onClick={() => setCreating(false)}>
+                <Button variant="secondary" onClick={() => setCreating(false)}>
                   Anuluj
-                </button>
-                <button type="submit" className={buttonPrimary} disabled={busy || !title.trim() || !addressOk}>
+                </Button>
+                <Button variant="primary" type="submit" disabled={busy || !title.trim() || !addressOk}>
                   {busy ? "Tworzenie…" : "Utwórz i zbuduj"}
-                </button>
+                </Button>
               </div>
             </form>
           )}
@@ -340,9 +340,9 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
                   Nie masz jeszcze żadnej strony. Opisz, czego potrzebujesz – asystent zbuduje stronę, a Ty zobaczysz ją na żywo
                   i opublikujesz jednym kliknięciem.
                 </p>
-                <button type="button" className={buttonPrimary} onClick={() => setCreating(true)}>
+                <Button variant="primary" onClick={() => setCreating(true)}>
                   <PlusIcon size={16} /> Utwórz pierwszą stronę
-                </button>
+                </Button>
               </div>
               <PasekPresetow
                 presety={presety}
@@ -390,9 +390,9 @@ export function SiteList({ onOpen }: { onOpen: (address: string, firstPrompt?: s
                     <button type="button" className="icon-btn size-8" aria-label={`Usuń ${site.title}`} onClick={() => remove(site)}>
                       <TrashIcon size={16} />
                     </button>
-                    <button type="button" className={buttonSecondary} onClick={() => onOpen(site.address)}>
+                    <Button variant="secondary" onClick={() => onOpen(site.address)}>
                       Otwórz
-                    </button>
+                    </Button>
                   </div>
                 </article>
               ))}
