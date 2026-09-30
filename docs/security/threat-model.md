@@ -21,6 +21,7 @@ Zakres: przeglądarka (nakładka Chromium), Nexus Account (+ Sync), Nexus Cloud,
 |---|---|---|
 | S | Podszycie się pod serwer aktualizacji | CUP ECDSA P-256, klucz Nexus tylko dla hosta Nexus (ADR-0029); klucz produkcyjny — BLOCKERS B-04 |
 | S | Kradzież sesji portalu | cookie `HttpOnly`/`Secure`/`SameSite`, CSRF, rotacja refresh tokenów z wykrywaniem ponownego użycia (F4) |
+| S | Przekierowanie logowania i paneli na obcy serwer przełącznikami `--nexus-*` | wymaga kontroli nad wierszem poleceń (= dostęp do profilu, jak upstream `--gaia-config`); przyjmowane tylko `https://` albo `http://` pętli zwrotnej (ADR-0034) |
 | S | Obca strona wywołuje most WebUI | most tylko na hostach `chrome://nexus-*`; CSP `connect-src` do usług Nexus, Trusted Types (ADR-0026) |
 | S | Obce konto przejmuje dziecko | kod jednorazowy 15 min (SHA-256 w bazie), akceptacja przez zalogowane dziecko, limit prób (ADR-0033) |
 | T | Dziecko zdejmuje filtr (zmiana prefa, reset Sync) | serwer odrzuca commit (CONFLICT) i odtwarza prefy po resecie; strona nie zmienia rodzaju profilu zarządzanego (ADR-0031, ADR-0033) |
@@ -39,4 +40,4 @@ Zakres: przeglądarka (nakładka Chromium), Nexus Account (+ Sync), Nexus Cloud,
 - Klucze produkcyjne (CUP, podpis kodu) — B-04, B-05.
 - Filtr rodzinny działa na hostach, nie na kategoriach treści (ADR-0028).
 - Brak chmurowego zarządzania politykami profilu firmowego (ADR-0028) — polityki platformowe.
-- Pełny przegląd ASVS 5.0 L2 i skany ZAP/CodeQL — F10 (w toku).
+- Pełny przegląd ASVS 5.0 L2 i CodeQL — F10 (w toku); ZAP portali: 0 FAIL (`asvs-l2.md`).
