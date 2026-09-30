@@ -339,10 +339,10 @@ bez ograniczeń użycia komercyjnego w procesach audytu bezpieczeństwa Danaco.
 | `--language` | wymuszony język źródła; lista dozwolonych wartości: `--list-languages` |
 | `--namespaces` | tylko wskazane przestrzenie nazw (lista rozdzielona przecinkami) |
 
-Próba na serwerze (katalog z jednym plikiem `a.c`, wynik w katalogu tymczasowym konta):
+Próba na serwerze (katalog z jednym plikiem `a.c`, wynik w katalogu tymczasowym konta `$TMPDIR`):
 
 ```
-joern-parse katalog_ze_zrodlami -o /danaco/cache/konta/admin/tmp/cpg.bin
+joern-parse katalog_ze_zrodlami -o "$TMPDIR/cpg.bin"
 ```
 
-Wynik: komunikat „Successfully wrote graph to: …”, plik ok. 70 kB dla kilkuwierszowego programu. Wczytanie: `joern /danaco/cache/konta/admin/tmp/cpg.bin`. Graf należy budować w katalogu tymczasowym albo w katalogu projektu, nigdy w katalogu domowym konta.
+Wynik: komunikat „Successfully wrote graph to: …”, plik ok. 70 kB dla kilkuwierszowego programu. Wczytanie: `joern "$TMPDIR/cpg.bin"`. Graf należy budować w katalogu tymczasowym albo w katalogu projektu, nigdy w katalogu domowym konta.
