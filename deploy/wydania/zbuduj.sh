@@ -311,8 +311,7 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   WYNIK_PYTESTA=0
   ( cd backend && PYTEST_ADDOPTS="" timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q -p no:cacheprovider \
       -o faulthandler_timeout=600 --basetemp "$TMP_PYTEST/podstawa" "${ROWNOLEGLE[@]}" \
-      "${OPCJE_ODZNACZEN[@]}" ) >"$TMP_PYTEST/wynik.txt" 2>&1 || WYNIK_PYTESTA=$?
-  cat "$TMP_PYTEST/wynik.txt" >>"$DZIENNIK"
+      "${OPCJE_ODZNACZEN[@]}" ) 2>&1 | tee "$TMP_PYTEST/wynik.txt" >>"$DZIENNIK" || WYNIK_PYTESTA="${PIPESTATUS[0]}"
   # Liczby idą do dziennika także przy czerwonym teście; przerwany przebieg (limit czasu) nie ma
   # wiersza podsumowania, więc kontrola milczy o tym, czego nie ma.
   KONTROLA_LICZBY=0

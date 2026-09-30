@@ -39,12 +39,6 @@ def podsumowanie(tekst: str) -> dict[str, int]:
     return {}
 
 
-def zebrane_z(tekst: str) -> int | None:
-    """Liczba z wiersza „N tests collected” (`--collect-only -q`)."""
-    trafienia = re.findall(r"(\d+) tests? collected", tekst)
-    return int(trafienia[-1]) if trafienia else None
-
-
 def main(argv: list[str]) -> int:
     if len(argv) != 3:
         print(__doc__, file=sys.stderr)
