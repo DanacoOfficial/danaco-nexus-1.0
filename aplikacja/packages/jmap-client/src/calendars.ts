@@ -123,12 +123,18 @@ export class CalendarApi {
       .sort((a, b) => done(a) - done(b) || (a.due ?? '\uffff').localeCompare(b.due ?? '\uffff'));
   }
 
-  async save(event: EventInput, id?: Id): Promise<Id> {
+  /**
+   * Stores an event or task. With `invite`, the server sends the scheduling messages (iMIP
+   * invitations or updates) to the participants.
+   */
+  async save(event: EventInput, id?: Id, invite = false): Promise<Id> {
     const response = await this.client.call<SetResponse<CalendarEvent>>(
       'CalendarEvent/set',
-      id
-        ? { accountId: this.accountId, update: { [id]: event } }
-        : { accountId: this.accountId, create: { event } },
+      {
+        accountId: this.accountId,
+        ...(invite ? { sendSchedulingMessages: true } : {}),
+        ...(id ? { update: { [id]: event } } : { create: { event } }),
+      },
       USING,
     );
     const failure = id ? response.notUpdated?.[id] : response.notCreated?.['event'];

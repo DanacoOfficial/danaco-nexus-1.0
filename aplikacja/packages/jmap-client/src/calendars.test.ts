@@ -74,6 +74,10 @@ describe('CalendarApi', () => {
     const event = { calendarIds: { cal1: true as const }, title: 'Plan', start: '2026-10-01T10:00:00', duration: 'PT1H' };
     expect(await calendar.save(event)).toBe('ev9');
     expect(await calendar.save(event, 'ev1')).toBe('ev1');
+    await calendar.save(event, undefined, true);
+    const sets = server.calls.filter(([name]) => name === 'CalendarEvent/set').map(([, args]) => args);
+    expect(sets[0]).not.toHaveProperty('sendSchedulingMessages');
+    expect(sets[2]).toMatchObject({ sendSchedulingMessages: true, create: { event } });
     await calendar.remove('ev1');
     await calendar.update('ev1', { progress: 'completed' });
     refuse = true;
