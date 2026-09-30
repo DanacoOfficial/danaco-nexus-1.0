@@ -23,7 +23,9 @@ export interface CommandItem {
   /** Trafienie po znaczeniu, nie po słowach. */
   semanticMatch?: boolean;
   preview?: () => ReactNode;
-  onRun: (options: { newTab?: boolean }) => void;
+  /** Pozycję można otworzyć w drugim panelu okna: Shift+Enter albo Ctrl/⌘+kliknięcie. */
+  obok?: boolean;
+  onRun: (options: { newTab?: boolean; obok?: boolean }) => void;
 }
 
 export interface CommandPaletteProps extends BaseProps {
@@ -116,11 +118,12 @@ export function CommandPalette({
   const plaska = useMemo(() => grupy.flatMap(([, lista]) => lista), [grupy]);
   const wybrana = plaska[aktywna];
 
-  const uruchom = (pozycja: CommandItem | undefined, nowaKarta = false) => {
+  const uruchom = (pozycja: CommandItem | undefined, obok = false) => {
     if (!pozycja) return;
-    pozycja.onRun({ newTab: nowaKarta });
+    pozycja.onRun(obok && pozycja.obok ? { obok: true } : {});
     onOpenChange(false);
   };
+  const jestObok = plaska.some((pozycja) => pozycja.obok);
 
   const zmianaZapytania = (wartosc: string) => {
     const tryb = ZNAK_TRYBU[wartosc.slice(0, 1)];
@@ -182,7 +185,7 @@ export function CommandPalette({
                   onAskAssistant(query);
                   onOpenChange(false);
                 } else {
-                  uruchom(wybrana);
+                  uruchom(wybrana, zdarzenie.shiftKey);
                 }
               } else if (zdarzenie.key === "Tab") {
                 zdarzenie.preventDefault();
@@ -237,7 +240,7 @@ export function CommandPalette({
                         role="option"
                         aria-selected={index === aktywna}
                         onMouseEnter={() => setAktywna(index)}
-                        onClick={() => uruchom(pozycja)}
+                        onClick={(zdarzenie) => uruchom(pozycja, zdarzenie.ctrlKey || zdarzenie.metaKey)}
                         className={cx("flex cursor-default items-center rounded-md", index === aktywna && "bg-hover")}
                         style={{ blockSize: "var(--control-lg)", paddingInline: "var(--space-2)", gap: "var(--space-2)" }}
                       >
@@ -282,6 +285,11 @@ export function CommandPalette({
           <span className="inline-flex items-center" style={{ gap: "var(--space-1)" }}>
             <Kbd keys={["⏎"]} /> otwórz
           </span>
+          {jestObok ? (
+            <span className="inline-flex items-center" style={{ gap: "var(--space-1)" }}>
+              <Kbd keys={["Shift", "⏎"]} /> otwórz obok
+            </span>
+          ) : null}
           <span className="inline-flex items-center" style={{ gap: "var(--space-1)" }}>
             <Kbd keys={["Ctrl", "⏎"]} /> zapytaj asystenta
           </span>

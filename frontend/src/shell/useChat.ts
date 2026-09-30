@@ -1,20 +1,65 @@
-// Stan czatu: lista rozmów, otwarta rozmowa, wysyłanie wiadomości i śledzenie strumienia zadania.
-// Wspólny dla pełnej aplikacji i kompaktowego panelu (?widok=panel).
+// Lista rozmów i nawigacja po nich. Stan jednej rozmowy (szczegóły, zadanie, strumień) trzyma
+// `useRozmowa`; `useChat` łączy oba dla widoków z jedną rozmową naraz (kompaktowy panel
+// ?widok=panel, moduły twórcze), a okno robocze bierze `useListaRozmow` i daje każdemu
+// panelowi własne `useRozmowa`.
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  api,
-  ApiError,
-  subscribeRun,
-  UTRACONO_PODGLAD,
-  type AssistantTurn,
-  type ConversationDetail,
-  type ConversationSummary,
-  type FileInfo,
-  type Turn,
-} from "../api";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { api, ApiError, type ConversationDetail, type ConversationSummary } from "../api";
 import { komunikatDlaKlienta } from "../bledy";
-import { applyRunEvent, emptyAssistantTurn } from "../runState";
+import { useRozmowa } from "./useRozmowa";
+
+interface OpcjeListy {
+  /** Wywoływane przy 401 – sesja wygasła albo klucz urządzenia jest nieważny. */
+  onUnauthorized: () => void;
+  /** Niepowodzenie operacji na liście (odświeżenie, zmiana nazwy, usunięcie) w postaci komunikatu dla klienta. */
+  onBlad?: (komunikat: string) => void;
+}
+
+/** Lista rozmów konta z odświeżaniem, zmianą nazwy i usuwaniem. */
+export function useListaRozmow({ onUnauthorized, onBlad }: OpcjeListy) {
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const callbacks = useRef({ onUnauthorized, onBlad });
+  callbacks.current = { onUnauthorized, onBlad };
+
+  const handleError = useCallback((failure: unknown) => {
+    if (failure instanceof ApiError && failure.status === 401) {
+      callbacks.current.onUnauthorized();
+      return;
+    }
+    callbacks.current.onBlad?.(komunikatDlaKlienta(failure));
+  }, []);
+
+  const refreshList = useCallback(() => {
+    api.conversations().then(setConversations).catch(handleError);
+  }, [handleError]);
+
+  const rename = useCallback(
+    (id: string, title: string) =>
+      api
+        .renameConversation(id, title)
+        .then(() => refreshList())
+        .catch(handleError),
+    [refreshList, handleError],
+  );
+
+  /** Usuwa rozmowę; prawda, gdy serwer ją usunął. */
+  const remove = useCallback(
+    (id: string) =>
+      api
+        .deleteConversation(id)
+        .then(() => {
+          refreshList();
+          return true;
+        })
+        .catch((failure: unknown) => {
+          handleError(failure);
+          return false;
+        }),
+    [refreshList, handleError],
+  );
+
+  return { conversations, refreshList, rename, remove, handleError };
+}
 
 interface Options {
   /** Wywoływane przy 401 – sesja wygasła albo klucz urządzenia jest nieważny. */
@@ -24,233 +69,38 @@ interface Options {
 }
 
 export function useChat({ onUnauthorized, onOpened }: Options) {
-  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
-  const [currentId, setCurrentId] = useState<string | null>(null);
-  const [detail, setDetail] = useState<ConversationDetail | null>(null);
-  const [activeRun, setActiveRun] = useState<string | null>(null);
-  const [error, setError] = useState("");
-  // Odmowa z braku kredytów ma własny widok; sam czerwony pasek wyglądałby na awarię.
-  const [brakKredytow, setBrakKredytow] = useState(false);
-  const activeRunRef = useRef<string | null>(null);
-  activeRunRef.current = activeRun;
-  const currentIdRef = useRef<string | null>(null);
-  currentIdRef.current = currentId;
-  const unsubscribe = useRef<(() => void) | null>(null);
-  const callbacks = useRef({ onUnauthorized, onOpened });
-  callbacks.current = { onUnauthorized, onOpened };
+  const odswiez = useRef<() => void>(() => undefined);
+  const rozmowa = useRozmowa({ onUnauthorized, onOpened, onListaZmieniona: () => odswiez.current() });
+  const lista = useListaRozmow({ onUnauthorized, onBlad: rozmowa.setError });
+  odswiez.current = lista.refreshList;
 
-  const handleError = useCallback((failure: unknown) => {
-    if (failure instanceof ApiError && failure.status === 401) {
-      callbacks.current.onUnauthorized();
-      return;
-    }
-    if (failure instanceof ApiError && failure.status === 402) setBrakKredytow(true);
-    setError(komunikatDlaKlienta(failure));
-  }, []);
-
-  const refreshList = useCallback(() => {
-    api
-      .conversations()
-      .then((list) => {
-        setConversations(list);
-        // Tytuł nadawany przez serwer po pierwszej wiadomości trafia także do nagłówka.
-        setDetail((current) => {
-          const title = current && list.find((item) => item.id === current.id)?.title;
-          return current && title && title !== current.title ? { ...current, title } : current;
-        });
-      })
-      .catch(handleError);
-  }, [handleError]);
-
-  const follow = useCallback(
-    (runId: string, conversationId: string) => {
-      unsubscribe.current?.();
-      setActiveRun(runId);
-      unsubscribe.current = subscribeRun(
-        runId,
-        (event) => {
-          setDetail((current) => {
-            if (!current || current.id !== conversationId) return current;
-            const turns = current.turns.map((turn) =>
-              turn.type === "assistant" && turn.run_id === runId ? applyRunEvent(turn, event) : turn,
-            );
-            return { ...current, turns };
-          });
-          if (event.type === "run.completed" || event.type === "run.failed" || event.type === "run.cancelled") {
-            setActiveRun(null);
-            unsubscribe.current = null;
-            // Dopisek, którego agent nie zdążył odebrać, otwiera na serwerze następne zadanie
-            // tej rozmowy — okno od razu przechodzi do śledzenia go.
-            reload.current(conversationId);
-            refreshList();
-          }
-        },
-        {
-          onFatal: (status) => {
-            unsubscribe.current = null;
-            setActiveRun(null);
-            if (status === 401) {
-              callbacks.current.onUnauthorized();
-              return;
-            }
-            // Stan rozmowy z serwera bez ponownego śledzenia — przy 404 śledzenie od razu padłoby
-            // znowu. Ponowne otwarcie rozmowy wznawia je, jeśli zadanie jeszcze trwa.
-            setError(UTRACONO_PODGLAD);
-            reload.current(conversationId, undefined, false);
-          },
-        },
-      );
-    },
-    [handleError, refreshList],
-  );
-
-  /**
-   * Wczytuje rozmowę z serwera i śledzi jej trwające zadanie (zdarzenia odtwarzane od początku).
-   * `sledz = false` — sam stan z serwera, bez śledzenia (po utracie podglądu).
-   */
-  const load = useCallback(
-    (id: string, onFailure?: (failure: unknown) => void, sledz = true) => {
-      api
-        .conversation(id)
-        .then((data) => {
-          if (data.active_run && sledz) {
-            const hasTurn = data.turns.some((turn) => turn.type === "assistant" && turn.run_id === data.active_run?.id);
-            if (!hasTurn) data.turns.push(emptyAssistantTurn(data.active_run.id));
-            data.turns = data.turns.map((turn) =>
-              turn.type === "assistant" && turn.run_id === data.active_run?.id ? { ...turn, items: [], status: "running" } : turn,
-            );
-          }
-          // Po zakończeniu zadania wczytanie dotyczy rozmowy, którą ktoś mógł już zamknąć.
-          if (onFailure === undefined && currentIdRef.current !== id) return;
-          setDetail(data);
-          if (data.active_run && sledz) follow(data.active_run.id, id);
-        })
-        .catch(onFailure ?? handleError);
-    },
-    [follow, handleError],
-  );
-  const reload = useRef(load);
-  reload.current = load;
-
-  const open = useCallback(
-    (id: string | null) => {
-      unsubscribe.current?.();
-      unsubscribe.current = null;
-      setActiveRun(null);
-      setCurrentId(id);
-      callbacks.current.onOpened?.(id);
-      if (!id) {
-        setDetail(null);
-        return;
-      }
-      load(id, (failure) => {
-        handleError(failure);
-        setCurrentId(null);
-        callbacks.current.onOpened?.(null);
-      });
-    },
-    [load, handleError],
-  );
-
-  useEffect(() => () => unsubscribe.current?.(), []);
-
-  // Wypowiedź w trakcie trwającego zadania (np. rozpoczętego na czacie) czeka na jego koniec –
-  // rozmowa jest jedna, a zadania w niej wykonują się po kolei.
-  const waitForIdle = async () => {
-    const deadline = Date.now() + 15 * 60 * 1000;
-    while (activeRunRef.current && Date.now() < deadline) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-    }
-  };
-
-  /** Wysyła wiadomość (tworzy rozmowę, gdy żadna nie jest otwarta); zwraca identyfikator zadania. */
-  const send = async (text: string, files: FileInfo[], voice = false): Promise<string | null> => {
-    setBrakKredytow(false);
-    try {
-      let conversationId = currentId;
-      if (!conversationId) {
-        const created = await api.createConversation();
-        conversationId = created.id;
-        setCurrentId(created.id);
-        callbacks.current.onOpened?.(created.id);
-        setDetail({ id: created.id, title: created.title, turns: [], files: [], active_run: null });
-      }
-      if (voice) await waitForIdle();
-      const wyslana = await api.sendMessage(conversationId, text, files.map((file) => file.id), voice);
-      const { run_id } = wyslana;
-      if (wyslana.dopisek !== undefined) {
-        // Dopisek do trwającej pracy: pojawi się w turze agenta ze strumienia zdarzeń
-        // (zdarzenie „dopisek”), więc tu nie powstaje ani tura, ani nowe śledzenie.
-        refreshList();
-        return run_id;
-      }
-      if (wyslana.dolaczona) {
-        // Wiadomość dołączyła do zadania w kolejce albo otwiera następne po zatrzymywanym:
-        // kształt tur zna serwer, więc rozmowa wczytuje się od nowa.
-        load(conversationId);
-        refreshList();
-        return run_id;
-      }
-      const userTurn: Turn = {
-        type: "user",
-        id: `local-${run_id}`,
-        text,
-        files,
-        run_id,
-        voice,
-        created_at: new Date().toISOString(),
-      };
-      const assistantTurn: AssistantTurn = emptyAssistantTurn(run_id);
-      const id = conversationId;
-      setDetail((current) =>
-        current && current.id === id ? { ...current, turns: [...current.turns, userTurn, assistantTurn] } : current,
-      );
-      follow(run_id, id);
-      refreshList();
-      return run_id;
-    } catch (failure) {
-      handleError(failure);
-      return null;
-    }
-  };
-
-  const stop = () => {
-    if (activeRun) api.cancelRun(activeRun).catch(handleError);
-  };
-
-  const rename = (id: string, title: string) =>
-    api
-      .renameConversation(id, title)
-      .then(() => {
-        refreshList();
-        setDetail((current) => (current && current.id === id ? { ...current, title } : current));
-      })
-      .catch(handleError);
+  // Tytuł nadawany przez serwer po pierwszej wiadomości i zmiana nazwy trafiają też do nagłówka.
+  const detail = useMemo<ConversationDetail | null>(() => {
+    const biezaca = rozmowa.detail;
+    const title = biezaca && lista.conversations.find((item) => item.id === biezaca.id)?.title;
+    return biezaca && title && title !== biezaca.title ? { ...biezaca, title } : biezaca;
+  }, [rozmowa.detail, lista.conversations]);
 
   const remove = (id: string) =>
-    api
-      .deleteConversation(id)
-      .then(() => {
-        if (id === currentId) open(null);
-        refreshList();
-      })
-      .catch(handleError);
+    lista.remove(id).then((usunieta) => {
+      if (usunieta && id === rozmowa.currentId) rozmowa.open(null);
+    });
 
   return {
-    conversations,
-    currentId,
+    conversations: lista.conversations,
+    currentId: rozmowa.currentId,
     detail,
-    activeRun,
-    error,
-    setError,
-    brakKredytow,
-    setBrakKredytow,
-    handleError,
-    refreshList,
-    open,
-    send,
-    stop,
-    rename,
+    activeRun: rozmowa.activeRun,
+    error: rozmowa.error,
+    setError: rozmowa.setError,
+    brakKredytow: rozmowa.brakKredytow,
+    setBrakKredytow: rozmowa.setBrakKredytow,
+    handleError: rozmowa.handleError,
+    refreshList: lista.refreshList,
+    open: rozmowa.open,
+    send: rozmowa.send,
+    stop: rozmowa.stop,
+    rename: lista.rename,
     remove,
   };
 }
