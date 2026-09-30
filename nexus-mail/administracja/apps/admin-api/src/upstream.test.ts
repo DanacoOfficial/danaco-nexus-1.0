@@ -128,6 +128,35 @@ describe('ControlPlaneClient quarantine', () => {
   });
 });
 
+describe('ControlPlaneClient shared mailboxes', () => {
+  it('lists, creates, shares, revokes and deletes shared mailboxes', async () => {
+    const { fetch, calls } = recorder(
+      Response.json([]),
+      Response.json({ id: 's1' }),
+      Response.json({ id: 's1' }),
+      new Response(null, { status: 204 }),
+      new Response(null, { status: 204 }),
+    );
+    const client = new ControlPlaneClient('http://cp', 'service', fetch);
+    expect(await client.sharedMailboxes('o 1')).toEqual([]);
+    expect(await client.createSharedMailbox('o 1', { localPart: 'biuro', domain: 'a.example' })).toEqual({
+      id: 's1',
+    });
+    await client.grantSharedMailbox('o 1', 's/1', 'ann@a.example', 'read');
+    await client.revokeSharedMailbox('o 1', 's1', 'm 1');
+    await client.deleteSharedMailbox('o 1', 's1');
+    expect(
+      calls.map((call) => `${call.init.method} ${call.url} ${String(call.init.body ?? '')}`.trim()),
+    ).toEqual([
+      'GET http://cp/v1/organizations/o%201/shared-mailboxes',
+      'POST http://cp/v1/organizations/o%201/shared-mailboxes {"localPart":"biuro","domain":"a.example"}',
+      'PUT http://cp/v1/organizations/o%201/shared-mailboxes/s%2F1/members {"address":"ann@a.example","rights":"read"}',
+      'DELETE http://cp/v1/organizations/o%201/shared-mailboxes/s1/members/m%201',
+      'DELETE http://cp/v1/organizations/o%201/shared-mailboxes/s1',
+    ]);
+  });
+});
+
 describe('ControlPlaneClient mailboxes', () => {
   it('lists by owner, reads and updates quota and sending', async () => {
     const { fetch, calls } = recorder(
