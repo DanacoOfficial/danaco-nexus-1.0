@@ -1,6 +1,6 @@
 import type { Identity } from '@nexus-mail/jmap-client';
 import { describe, expect, it } from 'vitest';
-import { checkCompose, Composer, UNDO_SECONDS } from './composer.js';
+import { checkCompose, Composer, UNDO_SECONDS } from './composer';
 
 const identities: Identity[] = [
   {

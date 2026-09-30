@@ -1,9 +1,9 @@
 import type { MailApi } from '@nexus-mail/jmap-client';
 import { MemoryStore, SyncEngine } from '@nexus-mail/sync';
 import { describe, expect, it } from 'vitest';
-import { MailController } from './mail-controller.js';
-import { keywordPatch, listFilter, mailboxTree, movePatch, nextActive, sortMailboxes } from './mail-state.js';
-import { email, FakeMailAccount, mailbox } from './test-support/fake-mail.js';
+import { MailController } from './mail-controller';
+import { keywordPatch, listFilter, mailboxTree, movePatch, nextActive, sortMailboxes } from './mail-state';
+import { email, FakeMailAccount, mailbox } from './test-support/fake-mail';
 
 function setup() {
   const account = new FakeMailAccount();

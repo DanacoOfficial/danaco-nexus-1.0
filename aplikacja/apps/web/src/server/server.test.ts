@@ -9,12 +9,12 @@ import {
   readCookie,
   safeReturnPath,
   startLogin,
-} from './auth.js';
-import { webConfig, WebConfigSchema } from './config.js';
-import { open, pkcePair, seal, sessionKey } from './crypto.js';
-import { OidcClient, OidcError } from './oidc.js';
-import { crossSiteRejected, proxyJmap } from './proxy.js';
-import { type KeyValue, REFRESH_MARGIN_MS, SessionExpiredError, SessionStore } from './session.js';
+} from './auth';
+import { webConfig, WebConfigSchema } from './config';
+import { open, pkcePair, seal, sessionKey } from './crypto';
+import { OidcClient, OidcError } from './oidc';
+import { crossSiteRejected, proxyJmap } from './proxy';
+import { type KeyValue, REFRESH_MARGIN_MS, SessionExpiredError, SessionStore } from './session';
 
 const ISSUER = 'https://accounts.example.com/oidc';
 const PUBLIC = 'https://mail.example.com';

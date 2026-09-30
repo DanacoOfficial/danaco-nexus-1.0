@@ -1,7 +1,7 @@
 import { frameDocument, sanitizeEmailHtml } from '@nexus-mail/domain';
 import { JSDOM } from 'jsdom';
-import type { OidcClient } from './oidc.js';
-import { SessionExpiredError, type SessionStore } from './session.js';
+import type { OidcClient } from './oidc';
+import { SessionExpiredError, type SessionStore } from './session';
 
 export interface RenderContext {
   sessions: SessionStore;

@@ -1,5 +1,5 @@
-import { open, randomToken, seal, sessionKey } from './crypto.js';
-import type { OidcClient, TokenResponse } from './oidc.js';
+import { open, randomToken, seal, sessionKey } from './crypto';
+import type { OidcClient, TokenResponse } from './oidc';
 
 /** Minimal key-value contract; Valkey in production (`ioredis`), a map in tests. */
 export interface KeyValue {

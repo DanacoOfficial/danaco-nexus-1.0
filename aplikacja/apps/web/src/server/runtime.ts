@@ -1,8 +1,8 @@
 import { Redis } from 'ioredis';
-import type { AuthContext } from './auth.js';
-import { webConfig } from './config.js';
-import { OidcClient } from './oidc.js';
-import { type KeyValue, SessionStore } from './session.js';
+import type { AuthContext } from './auth';
+import { webConfig } from './config';
+import { OidcClient } from './oidc';
+import { type KeyValue, SessionStore } from './session';
 
 export interface Runtime {
   auth: AuthContext;

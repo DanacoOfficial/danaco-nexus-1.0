@@ -16,7 +16,7 @@ import {
   mailboxByRole,
   movePatch,
   nextActive,
-} from './mail-state.js';
+} from './mail-state';
 
 const PAGE = 100;
 

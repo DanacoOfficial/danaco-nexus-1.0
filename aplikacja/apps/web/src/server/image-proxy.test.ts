@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPrivateAddress, MAX_IMAGE_BYTES, proxyImage, type Resolver } from './image-proxy.js';
+import { isPrivateAddress, MAX_IMAGE_BYTES, proxyImage, type Resolver } from './image-proxy';
 
 const publicResolver: Resolver = (host) =>
   Promise.resolve(host === 'internal.example' ? [{ address: '10.0.0.5' }] : [{ address: '93.184.216.34' }]);

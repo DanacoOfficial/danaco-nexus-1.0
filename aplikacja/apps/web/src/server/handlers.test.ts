@@ -1,10 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LOGIN_COOKIE, SESSION_COOKIE } from './auth.js';
-import { callback, jmap, login, me, signOut } from './handlers.js';
-import { OidcClient } from './oidc.js';
-import { runtime, useRuntime } from './runtime.js';
-import { type KeyValue, SessionStore } from './session.js';
+import { LOGIN_COOKIE, SESSION_COOKIE } from './auth';
+import { callback, jmap, login, me, signOut } from './handlers';
+import { OidcClient } from './oidc';
+import { runtime, useRuntime } from './runtime';
+import { type KeyValue, SessionStore } from './session';
 
 const PUBLIC = 'https://mail.example.com';
 
