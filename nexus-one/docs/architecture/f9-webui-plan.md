@@ -9,7 +9,7 @@ Lit+DS powstają tylko dla funkcji Nexus.
 | Start (pierwsze uruchomienie) | własna strona `chrome://nexus-welcome` (logowanie kontem Nexus, wybór rodzaju profilu — tylko z profilu osobistego) | gotowe; otwierana przy pierwszym uruchomieniu (`startup_tab_provider.cc`, łatka 040), gdy preferencje instalatora nie podają własnych kart |
 | New Tab | własna strona `chrome://nexus-newtab` pod `chrome://newtab` (wyszukiwarka, skróty, Workspaces, kolekcje), ADR-0030 | gotowe |
 | Home | = New Tab (`homepage_is_newtabpage`) | — |
-| Settings | upstream `chrome://settings` + strona `chrome://nexus-settings` (konto, rodzaj profilu, motyw ciemny, odnośnik do ustawień przeglądarki) | gotowe (wpis w menu aplikacji — do zrobienia) |
+| Settings | upstream `chrome://settings` + strona `chrome://nexus-settings` (konto, rodzaj profilu, motyw ciemny, odnośnik do ustawień przeglądarki) | gotowe; wpis „Nexus settings” pod „Ustawieniami” w menu aplikacji (`IDC_SHOW_NEXUS_SETTINGS`, łatka 040) |
 | Profile | upstream wybór profilu + rodzaj profilu (ADR-0028) wybierany na stronie powitalnej, pokazywany w ustawieniach Nexus | gotowe |
 | Accounts | portal Nexus Account (`my.<domena>`) otwierany z Settings | gotowe (F4) |
 | Copilot | panel boczny asystenta | gotowe |
