@@ -19,7 +19,7 @@ import {
   SearchIcon,
   UploadIcon,
 } from "../research/icons";
-import { Checkbox, opoznienieKaskady, Select } from "../../ui";
+import { Button, Checkbox, opoznienieKaskady, Select } from "../../ui";
 import { useConfirm, useZapytaj } from "../_biuro/ui";
 
 type Tab = "zrodla" | "notatki";
@@ -27,13 +27,9 @@ type Opened = { type: "source"; id: string } | { type: "note"; id: string | null
 
 const KIND_ICONS = { strona: GlobeIcon, plik: FileIcon, praca: ScholarIcon, tekst: NoteIcon } as const;
 const KIND_LABELS = { strona: "Strona", plik: "Plik", praca: "Praca naukowa", tekst: "Tekst" } as const;
-const BUTTON =
-  "inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm transition-colors hover:bg-raised disabled:opacity-50";
 /** Nazwy kolekcji na start — najczęstsze szuflady, nie wymyślne przykłady. */
 const POCZATKOWE_KOLEKCJE = ["Klienci", "Umowy i faktury", "Przepisy i normy", "Nauka", "Projekt"];
 
-const PRIMARY =
-  "inline-flex items-center gap-1.5 rounded-lg bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-50";
 
 function IndexBadge({ item }: { item: { indexed: boolean; index_error?: string } }) {
   if (item.index_error) return <span className="text-xs text-danger">Błąd indeksu</span>;
@@ -138,13 +134,13 @@ function SourceDetail({
             <p className="mt-2 rounded-lg bg-raised px-3 py-2 text-sm">{meta.citation}</p>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" className={BUTTON} onClick={rename}>
+            <Button variant="secondary" size="sm" onClick={rename}>
               <EditIcon size={14} /> Tytuł
-            </button>
+            </Button>
             {source.index_error && (
-              <button type="button" className={BUTTON} onClick={reindex}>
+              <Button variant="secondary" size="sm" onClick={reindex}>
                 <RefreshIcon size={14} /> Indeksuj ponownie
-              </button>
+              </Button>
             )}
             {collections.length > 1 && (
               <Select
@@ -160,9 +156,9 @@ function SourceDetail({
                   .map((item) => ({ value: item.id, label: item.name }))}
               />
             )}
-            <button type="button" className={`${BUTTON} ml-auto text-danger`} onClick={remove} aria-label="Usuń źródło">
+            <Button variant="destructive" size="sm" className="ml-auto" onClick={remove} aria-label="Usuń źródło">
               <TrashIcon size={14} />
-            </button>
+            </Button>
           </div>
           {source.index_error && <p className="mt-2 text-xs text-danger">{source.index_error}</p>}
           <div className="mt-4 border-t border-line pt-4 text-sm leading-6 break-words whitespace-pre-wrap">
@@ -249,13 +245,13 @@ function NoteEditor({
             className="min-h-60 flex-1 resize-y rounded-lg border border-line bg-app px-3 py-2 font-mono text-[13px] leading-6"
           />
           <div className="flex gap-2">
-            <button type="submit" className={PRIMARY} disabled={busy || !content.trim()}>
+            <Button variant="primary" size="sm" type="submit" disabled={busy || !content.trim()}>
               {busy && <span className="spinner size-3.5" />} Zapisz
-            </button>
+            </Button>
             {note && (
-              <button type="button" className={BUTTON} onClick={() => setEditing(false)}>
+              <Button variant="secondary" size="sm" onClick={() => setEditing(false)}>
                 Anuluj
-              </button>
+              </Button>
             )}
           </div>
         </form>
@@ -265,12 +261,12 @@ function NoteEditor({
             <h3 className="text-[17px] font-semibold">{note.title}</h3>
             <p className="mt-1 text-xs text-muted">Zmieniono {shortDate(note.updated_at)}</p>
             <div className="mt-3 flex gap-2">
-              <button type="button" className={BUTTON} onClick={() => setEditing(true)}>
+              <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
                 <EditIcon size={14} /> Edytuj
-              </button>
-              <button type="button" className={`${BUTTON} ml-auto text-danger`} onClick={remove} aria-label="Usuń notatkę">
+              </Button>
+              <Button variant="destructive" size="sm" className="ml-auto" onClick={remove} aria-label="Usuń notatkę">
                 <TrashIcon size={14} />
-              </button>
+              </Button>
             </div>
             <div className="mt-4 border-t border-line pt-4">
               <Markdown text={note.content} />
@@ -607,9 +603,9 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                   Zbieraj strony, pliki, prace naukowe i notatki w kolekcjach. Nexus przeszukuje je po znaczeniu i odpowiada
                   na pytania na ich podstawie.
                 </p>
-                <button type="button" className={`${PRIMARY} mt-6`} onClick={() => setNewCollection("")}>
+                <Button variant="primary" size="sm" className="mt-6" onClick={() => setNewCollection("")}>
                   <PlusIcon size={16} /> Nowa kolekcja
-                </button>
+                </Button>
                 {/* Pusty moduł kończył się jednym przyciskiem i pytaniem, jak nazwać kolekcję.
                   Gotowe nazwy pokazują, do czego ta szuflada służy, i zakładają ją jednym
                   kliknięciem — nazwę zawsze można potem zmienić. */}
@@ -657,14 +653,14 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                       aria-label="Adres strony"
                     />
                   </label>
-                  <button type="submit" className={PRIMARY} disabled={adding || !url.trim()}>
+                  <Button variant="primary" size="sm" type="submit" disabled={adding || !url.trim()}>
                     {adding ? <span className="spinner size-3.5" /> : <PlusIcon size={15} />} Dodaj
-                  </button>
+                  </Button>
                 </form>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" className={BUTTON} onClick={() => fileInput.current?.click()}>
+                  <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>
                     <UploadIcon size={15} /> Plik
-                  </button>
+                  </Button>
                   <input
                     ref={fileInput}
                     type="file"
@@ -674,24 +670,25 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                     accept=".pdf,.txt,.md,.csv,.json,.html,.htm,.docx,.doc,.odt,.rtf,.pptx,.xlsx,.epub"
                     onChange={(event) => addFiles(event.target.files)}
                   />
-                  <button
-                    type="button"
-                    className={BUTTON}
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       setTab("notatki");
                       setOpened({ type: "note", id: null });
                     }}
                   >
                     <NoteIcon size={15} /> Notatka
-                  </button>
-                  <button
-                    type="button"
-                    className={`${BUTTON} ml-auto`}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="ml-auto"
                     onClick={() => startChat(true)}
                     disabled={current.sources + current.notes === 0}
                   >
                     <ChatIcon size={15} /> Rozmawiaj z kolekcją
-                  </button>
+                  </Button>
                 </div>
                 {uploads.length > 0 && (
                   <ul className="mt-3 space-y-1.5">
@@ -850,9 +847,9 @@ function KnowledgePage({ openConversation }: ModulePageProps) {
                 placeholder="Pytanie do wybranych dokumentów (opcjonalnie)"
                 className="min-w-0 flex-1 rounded-lg border border-line bg-app px-3 py-1.5 text-sm"
               />
-              <button type="button" className={PRIMARY} onClick={() => startChat(false)}>
+              <Button variant="primary" size="sm" onClick={() => startChat(false)}>
                 <ChatIcon size={15} /> Rozmawiaj
-              </button>
+              </Button>
               <button type="button" className="icon-btn" onClick={() => setSelected(new Set())} aria-label="Wyczyść wybór">
                 <CloseIcon size={17} />
               </button>

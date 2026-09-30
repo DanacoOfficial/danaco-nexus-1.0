@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "../../api";
 import { CloseIcon, PlusIcon } from "../../components/icons";
-import { Select } from "../../ui";
+import { Button, Select } from "../../ui";
 import type { ModulePageProps, NexusModule } from "../registry";
 import {
   ACTIVE,
@@ -172,16 +172,14 @@ function NewResearch({
                 aria-pressed={depth === option.id}
                 onClick={() => setDepth(option.id)}
                 className={`rounded-xl px-2 py-2 text-center transition-colors ${
-                  depth === option.id ? "bg-accent-fill text-on-accent" : "hover:bg-raised"
+                  depth === option.id ? "bg-accent-soft text-accent ring-1 ring-accent" : "hover:bg-raised"
                 }`}
               >
                 <span className="block text-sm font-medium">{option.label}</span>
-                {/* Podpis wybranej głębokości był bielą przy 80% krycia na wypełnieniu Iris:
-                  kontrast 3,6 przy 11 px, czyli poniżej progu 4,5 (WCAG 1.4.3). Pełna biel
-                  daje 5,5 i nadal czyta się jako podpis, bo jest mniejsza i lżejsza. */}
-                <span className={`block text-[11px] ${depth === option.id ? "text-on-accent" : "text-muted"}`}>
-                  {option.hint}
-                </span>
+                {/* Wybrana głębokość ma miękkie tło akcentu z obwódką, nie pełne wypełnienie: pełne
+                  wypełnienie zarezerwowane jest dla przycisku głównego (karta 11.5), a podpis
+                  11 px na wypełnieniu Iris i tak nie osiągał kontrastu 4,5 (WCAG 1.4.3). */}
+                <span className="block text-[11px] text-muted">{option.hint}</span>
               </button>
             ))}
           </div>
@@ -206,14 +204,15 @@ function NewResearch({
             {error}
           </div>
         )}
-        <button
+        <Button
+          variant="primary"
           type="submit"
           disabled={busy || question.trim().length < 3}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-accent-fill px-4 py-3 font-medium text-on-accent transition-colors hover:bg-accent-fill-hover disabled:opacity-50"
+          className="w-full"
         >
           {busy ? <span className="spinner" /> : <ResearchIcon size={18} />}
           Rozpocznij badanie
-        </button>
+        </Button>
       </form>
       <div className="mt-8">
         <div className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">Przykłady</div>
