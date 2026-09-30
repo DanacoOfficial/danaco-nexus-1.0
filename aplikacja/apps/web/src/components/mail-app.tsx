@@ -24,6 +24,8 @@ import { ReaderPane } from './reader-pane';
 import { RulesPanel } from './rules-panel';
 import { ShortcutsHelp } from './shortcuts-help';
 import { TasksPanel } from './tasks-panel';
+import { UnifiedPanel } from './unified-panel';
+import { unifiedInbox } from '../client/unified-inbox';
 import { Sidebar } from './sidebar';
 import { ThemeSwitcher } from './theme-switcher';
 import { VacationPanel } from './vacation-panel';
@@ -44,6 +46,8 @@ interface Ready {
   notes: NotesApi;
   /** The user's own account and the mailboxes shared with the user. */
   mailAccounts: { id: string; name: string; personal: boolean }[];
+  /** The combined inbox of every account above. */
+  unified: () => ReturnType<typeof unifiedInbox>;
   stop: () => void;
 }
 
@@ -67,6 +71,8 @@ async function connect(accountId?: string): Promise<Ready> {
   });
   const api = accountId ? new MailApi(client, accountId) : await MailApi.open(client);
   const mailAccounts = await client.accounts();
+  const unified = () =>
+    unifiedInbox(mailAccounts.map((account) => ({ api: new MailApi(client, account.id), name: account.name })));
   const store = await IndexedDbStore.open(indexedDB, api.accountId);
   const controller = new MailController(api, new SyncEngine(api, store));
   const contacts = await ContactsApi.open(client).catch(() => null);
@@ -85,7 +91,7 @@ async function connect(accountId?: string): Promise<Ready> {
       close?.();
     });
   };
-  return { controller, api, contacts, calendar, notes: new NotesApi(client, api.accountId), mailAccounts, stop };
+  return { controller, api, contacts, calendar, notes: new NotesApi(client, api.accountId), mailAccounts, unified, stop };
 }
 
 const noop = () => () => undefined;
@@ -105,6 +111,7 @@ export function MailApp({ email, name, locale }: MailAppProps) {
   const [notesOpen, setNotesOpen] = useState(false);
   /** The account shown; undefined is the user's own. */
   const [accountId, setAccountId] = useState<string | undefined>(undefined);
+  const [unifiedOpen, setUnifiedOpen] = useState(false);
 
   useEffect(() => {
     let active: Ready | null = null;
@@ -280,6 +287,17 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           ) : (
             <span className="text-muted">{name || email}</span>
           )}
+          {ready && ready.mailAccounts.length > 1 ? (
+            <button
+              type="button"
+              className="rounded-lg px-3 py-1 hover:bg-hover"
+              onClick={() => {
+                setUnifiedOpen(true);
+              }}
+            >
+              {t.allInboxes}
+            </button>
+          ) : null}
           {ready ? (
             <button
               type="button"
@@ -426,6 +444,19 @@ export function MailApp({ email, name, locale }: MailAppProps) {
           api={ready.contacts}
           onClose={() => {
             setContactsOpen(false);
+          }}
+        />
+      ) : null}
+      {unifiedOpen && ready ? (
+        <UnifiedPanel
+          t={t}
+          load={ready.unified}
+          onOpenAccount={(id) => {
+            setUnifiedOpen(false);
+            setAccountId(id);
+          }}
+          onClose={() => {
+            setUnifiedOpen(false);
           }}
         />
       ) : null}
