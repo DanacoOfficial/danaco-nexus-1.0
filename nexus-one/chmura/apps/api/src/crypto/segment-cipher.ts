@@ -54,7 +54,10 @@ export function sealSegment(
 
 export function openSegment(context: ObjectCipherContext, index: number, sealed: Buffer): Buffer {
   const last = index === segmentCount(context.size) - 1;
-  const decipher = createDecipheriv('aes-256-gcm', context.key, nonce(context.noncePrefix, index));
+  // A fixed tag length: a truncated segment must not verify with a shorter, weaker tag.
+  const decipher = createDecipheriv('aes-256-gcm', context.key, nonce(context.noncePrefix, index), {
+    authTagLength: TAG_SIZE,
+  });
   decipher.setAAD(associatedData(context.objectKey, index, last));
   decipher.setAuthTag(sealed.subarray(sealed.length - TAG_SIZE));
   return Buffer.concat([

@@ -96,6 +96,8 @@ describe('segment cipher', () => {
     const sealed = sealSegments(ctx, 0, Buffer.alloc(0));
     expect(sealed.length).toBe(16);
     expect(openSegment(ctx, 0, sealed).length).toBe(0);
+    // A segment truncated to part of its tag must not verify with the shorter tag.
+    expect(() => openSegment(ctx, 0, sealed.subarray(0, 8))).toThrow();
   });
 });
 
