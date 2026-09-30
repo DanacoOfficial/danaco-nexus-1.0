@@ -65,6 +65,13 @@ płaszczyzny sterowania (`POST /v1/organizations/maintenance/apply-retention`) u
 niż N dni ze skrzynek domen organizacji; skrzynki z legal hold są pomijane (ADR-0028). Usunięcie jest
 nieodwracalne poza kopiami zapasowymi.
 
+**Kwarantanna** — portal: zakładka „Kwarantanna” pokazuje wiadomości z folderów Junk skrzynek
+organizacji: data, skrzynka, nadawca, temat i wynik spamu; treści nie widać (ADR-0029). „Zwolnij”
+przenosi wiadomość do Odebranych i oznacza ją jako nie-spam (owner, admin, helpdesk); „Usuń” kasuje ją
+nieodwracalnie (owner, admin) — w skrzynce z legal hold portal odmawia (409). Komunikat o skrzynkach
+bez odpowiedzi oznacza błąd serwera poczty dla części skrzynek; lista jest wtedy niepełna. Każdy
+odczyt i każda akcja trafia do audytu (`organization.quarantine.*`).
+
 **Aliasy skrzynki** — portal: Użytkownicy → Skrzynki → „Aliasy” (adresy po przecinku); płaszczyzna
 sterowania odrzuca adres zajęty albo w domenie niezweryfikowanej.
 
