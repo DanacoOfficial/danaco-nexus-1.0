@@ -15,6 +15,7 @@ import secrets
 import time
 import uuid
 from collections import defaultdict, deque
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
@@ -29,6 +30,7 @@ from sqlalchemy import delete, select
 
 from nexus.chmura_konta import konto_chmury
 from nexus.db import ADMIN_OWNER, Database, DeviceToken, Setting, UserSession, utcnow
+from nexus.oidc.tokeny import sprawdz_token_dostepu, token_z_naglowka
 
 #: Domyślna nazwa ciasteczka sesji; obowiązująca pochodzi z ustawień (``NEXUS_COOKIE_NAME``).
 COOKIE_NAME = "nexus_session"
@@ -159,12 +161,43 @@ async def device_session(request: Request) -> UserSession | None:
     )
 
 
+def oidc_zakres(zakres: str) -> Callable[[Request], None]:
+    """Zależność routera, który przyjmuje token OIDC z zakresem ``zakres`` obok sesji.
+
+    Musi stać przed ``require_session``; routery bez niej odrzucają każdy token JWT.
+    """
+
+    def oznacz(request: Request) -> None:
+        request.state.oidc_zakres = zakres
+
+    return oznacz
+
+
+async def sesja_tokenu(request: Request) -> UserSession:
+    """Sesja konta z tokenu OIDC; zakres wyznacza router (``oidc_zakres``)."""
+    zakres = getattr(request.state, "oidc_zakres", "")
+    if not zakres:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Ten punkt nie przyjmuje tokenów aplikacji.")
+    token = await sprawdz_token_dostepu(request, zakres)
+    teraz = utcnow()
+    return UserSession(
+        token_hash=f"oidc:{token.rodzina_id}",
+        owner_id=token.owner_id,
+        created_at=teraz,
+        expires_at=teraz + timedelta(minutes=15),
+        last_seen_at=teraz,
+    )
+
+
 async def require_session(request: Request) -> UserSession:
     """Zależność FastAPI: wymaga ważnej sesji (i nagłówka CSRF dla zmian stanu).
 
     Urządzenia (Android, Desktop, rozszerzenie) uwierzytelniają się kluczem w nagłówku
     ``Authorization`` – takie żądania nie korzystają z ciasteczek, więc nie wymagają CSRF.
+    Token OIDC (``eyJ…``) działa tylko w routerach z ``oidc_zakres`` i też nie wymaga CSRF.
     """
+    if token_z_naglowka(request) is not None:
+        return await sesja_tokenu(request)
     device = await device_session(request)
     if device is not None:
         return device
