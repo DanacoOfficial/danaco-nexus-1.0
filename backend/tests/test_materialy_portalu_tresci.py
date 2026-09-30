@@ -12,7 +12,9 @@ from nexus.api import znaczniki
 
 KORZEN = Path(__file__).resolve().parents[2]
 KATALOG = KORZEN / "docs" / "portal"
-_spec = importlib.util.spec_from_file_location("jezyk_witryny", KORZEN / "deploy" / "seo" / "jezyk_witryny.py")
+_spec = importlib.util.spec_from_file_location(
+    "jezyk_witryny", KORZEN / "deploy" / "seo" / "jezyk_witryny.py"
+)
 assert _spec and _spec.loader
 jw = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(jw)
@@ -84,6 +86,8 @@ def test_tytul_z_marka_ma_polpauze_a_tresci_bez_pauzy() -> None:
 def test_tresci_portalu_bez_nazw_silnika_i_form_sam() -> None:
     for plik in _pliki():
         tekst = plik.read_text(encoding="utf-8")
-        assert not re.search(r"\b(?:claude|anthropic|opus|sonnet)\b|modele?u?m?\s+językow", tekst, re.I), plik.name
+        assert not re.search(r"\b(?:claude|anthropic|opus|sonnet)\b|modele?u?m?\s+językow", tekst, re.I), (
+            plik.name
+        )
         formy = [t.group(0) for wiersz in tekst.splitlines() for t in jw.forma_sam(wiersz, False)]
         assert not formy, f"{plik.parent.name}/{plik.name}: {formy}"

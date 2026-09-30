@@ -44,6 +44,9 @@ def test_regex_naglowkow_i_pauzy() -> None:
     assert not jw.NAGLOWEK_TSX.search("<h2>Najczęstsze pytania</h2>")
     assert jw.POLE_NAGLOWKA.search('  naglowek: "Sięga do Twojego komputera.",')
     assert not jw.POLE_NAGLOWKA.search('  opis: "Zwykłe zdanie z kropką.",')
+    assert jw.POLE_NAGLOWKA.search('<Sekcja tytul="Powiedz to własnymi słowami.">')
+    assert jw.POLE_NAGLOWKA.search("<Naglowek tytul={'Dziesięć dziedzin.'}>")
+    assert not jw.POLE_NAGLOWKA.search('<Sekcja tytul="Powiedz to własnymi słowami" akapit="Zdanie.">')
     assert jw.NAGLOWEK_MD.match("## Co Nexus robi sam.")
     assert not jw.NAGLOWEK_MD.match("## Co Nexus robi")
 
@@ -361,3 +364,15 @@ def test_plik_wyjatkow_z_repozytorium_ma_uzasadnienia_i_poprawny_format() -> Non
     plik = SKRYPT_LT.with_name("languagetool_wyjatki.json")
     wyjatki = lt.wczytaj_wyjatki(plik)
     assert wyjatki["reguly"] and wyjatki["slowa"] and wyjatki["poprawne"]
+
+
+def test_wielowierszowy_komentarz_html_nie_jest_tekstem_dla_klienta(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "frontend").mkdir()
+    (tmp_path / "frontend/index.html").write_text(
+        "<title>Tytuł – ok</title>\n<!-- komentarz — sam\n  dalej — sam -->\n<p>Tekst — z pauzą</p>\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(jw, "REPO", tmp_path)
+    uwagi = jw.kontrola_zrodel()
+    assert [u.split(":")[0] for u in uwagi] == ["pauza „—” zamiast „–”"]
+    assert "index.html:4" in uwagi[0]

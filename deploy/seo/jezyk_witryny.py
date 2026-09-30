@@ -68,7 +68,9 @@ PRZED_SAM_IDENTYCZNOSC = re.compile(
 PAUZA = "—"
 NAGLOWEK_TSX = re.compile(r"<h[1-4]\b[^>]*>([^<{]*?)\.\s*</h[1-4]>")
 NAGLOWEK_MD = re.compile(r"^#{1,6}\s+.*\.\s*$")
-POLE_NAGLOWKA = re.compile(r"""\b(?:tytul|naglowek|title|heading)\b\s*:\s*(["'`])(?P<t>[^"'`]*?)\.\1""")
+POLE_NAGLOWKA = re.compile(
+    r"""\b(?:tytul|naglowek|title|heading)\b\s*[:=]\s*\{?\s*(["'`])(?P<t>[^"'`]*?)\.\1"""
+)
 FUNKCJONALNOSCI = re.compile(r"[Ff]unkcjonalno(?:ść|ści|ścią|ściach|ściami|sci)\b")
 LOGIN = re.compile(r"(?<![\w.\"'/-])Login(?![\w(:=\"'])")
 # „Danaco Nexus” po przyimku bez końcówki przypadka: „z Danaco Nexus”, „w Danaco Nexus”.
@@ -77,7 +79,10 @@ TYTUL_PORADNIKA = re.compile(
     r"\bporadnik(?:i|a|iem|owi|ów)?\s+(?:co|jak|które|kiedy|dlaczego|czy|gdzie|ile|kto|kiedy)\s",
     re.IGNORECASE,
 )
-ODMIANA_NAZWY = re.compile(r"\b(?:z|ze|w|we|do|od|dla|na|o|przez|pod|po|bez)\s+Danaco Nexus(?![\wąćęłńóśźż])")
+ODMIANA_NAZWY = re.compile(
+    r"\b(?:z|ze|w|we|do|od|dla|na|o|przez|pod|po|bez|za|u|przy|nad|dzięki)[ \u00a0]+Danaco[ \u00a0]Nexus"
+    r"(?![\wąćęłńóśźż])"
+)
 
 
 def pliki_zrodel() -> list[Path]:
@@ -143,12 +148,22 @@ def segmenty_linii(plik: Path) -> list[list[tuple[str, bool]]]:
             else:
                 wynik.append(_kawalki_ts(wiersz))
         elif plik.suffix == ".html":
+            if w_komentarzu:
+                w_komentarzu = "-->" not in wiersz
+                wynik.append([(wiersz, False)])
+                continue
             kawalki: list[tuple[str, bool]] = []
             poczatek = 0
             for m in KOMENTARZ_HTML.finditer(wiersz):
                 kawalki += [(wiersz[poczatek : m.start()], True), (m.group(0), False)]
                 poczatek = m.end()
-            kawalki.append((wiersz[poczatek:], True))
+            reszta = wiersz[poczatek:]
+            otwarcie = reszta.find("<!--")
+            if otwarcie >= 0:
+                kawalki += [(reszta[:otwarcie], True), (reszta[otwarcie:], False)]
+                w_komentarzu = True
+            else:
+                kawalki.append((reszta, True))
             wynik.append(kawalki)
         else:
             wynik.append([(wiersz, True)])
