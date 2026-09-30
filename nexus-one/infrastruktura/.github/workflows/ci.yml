@@ -30,6 +30,12 @@ jobs:
           docker run --rm -v "$PWD/helm:/charts" alpine/helm:3.18.4 lint /charts/nexus
           docker run --rm -v "$PWD/helm:/charts" alpine/helm:3.18.4 template ci /charts/nexus > rendered.yaml
           docker run --rm -v "$PWD/rendered.yaml:/r.yaml" ghcr.io/yannh/kubeconform:v0.7.0 -strict -summary /r.yaml
+      - name: Monitoring configuration
+        run: |
+          docker run --rm -v "$PWD/monitoring:/m" otel/opentelemetry-collector-contrib:0.135.0 \
+            validate --config=/m/otel-collector.yaml
+          docker run --rm --entrypoint promtool -v "$PWD/monitoring:/m" prom/prometheus:v3.6.0 \
+            check rules /m/alerts.yaml
       - name: Branch protection definitions
         run: scripts/apply-branch-protection.sh --dry-run > /dev/null
       - name: Compose file
