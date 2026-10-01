@@ -30,8 +30,11 @@ przekierowuje na `/zaloguj?next=…` i po zalogowaniu wraca; klienci pierwszej s
   `scope=openid nexus.cloud` daje `nexus-api`. Bez zakresu zasobowego (np. `openid email`) — `nexus-api`
   (`nexus.oidc.klienci.odbiorcy`). Jeden odbiorca jest napisem, kilku — tablicą.
 - Zawężenie `scope` (RFC 6749 §6) zmienia tylko wydany access token. Rodzina zachowuje przyznany zakres.
-  Zakres spoza przyznanych daje `invalid_scope`. Kontrola `scope` i `resource` biegnie po rotacji, więc
-  odrzucone odświeżenie zużywa przedstawiony refresh token.
+  Zakres spoza przyznanych daje `invalid_scope`, `resource` bez pasującego zakresu — `invalid_target`.
+  Obie kontrole biegną na zakresie rodziny odczytanym bez zużycia tokenu, przed rotacją: odrzucone
+  odświeżenie nie zużywa refresh tokenu (tak samo zły `resource` przy wymianie kodu nie zużywa kodu).
+- Klienci są publiczni: pusty `client_secret` (formularz albo `Authorization: Basic`) jest tolerowany,
+  niepusty daje `401 invalid_client` w `/oauth/token` i `/oauth/revoke`.
 - ID token: ES256, 15 min, `aud` = `client_id`, `azp`, `nonce` (tylko z wymiany kodu), `auth_time`, `sid`
   i oświadczenia konta. Przy `scope=openid email profile` są to `email`, `email_verified`, `name`, `locale`,
   `nexus_plan` i `nexus_active`. `email` i `email_verified` występują, gdy konto ma adres (administrator go nie ma).
@@ -67,3 +70,19 @@ retencji: `sprzataj`. W środowisku bez ograniczeń (testy, rozwój) pierwszy kl
 Rozmowy, przebiegi i chmura przyjmują token przez `nexus.api.auth.oidc_zakres` (znacznik routera przed
 `require_session`), a `nexus.oidc.usluga.wymagaj_uslugi` odpowiada 402 kontom bez aktywnego planu.
 Punkty, kody błędów, strumień SSE i wdrożenie: [`docs/integracje/nexus-one.md`](../integracje/nexus-one.md).
+
+## Hasła aplikacji chmury urządzeń
+
+`POST /api/nexus-one/chmura/dostep` wydaje urządzeniu hasło aplikacji Nextcloud na własnym koncie Nextcloud
+klienta (`nexus.oidc.chmura`). Tabela `oidc_hasla_chmury` trzyma konto (`owner_id`), urządzenie, rodzinę,
+login Nextcloud, identyfikator tokenu w Nextcloud i jego unikalną nazwę — bez hasła i bez kluczy obcych:
+`usun_konto` kasuje rodziny i urządzenia w transakcji usunięcia konta, a wpis musi przetrwać do usunięcia
+hasła w Nextcloud. Wpis powstaje przed `occ user:auth-tokens:add`, więc przerwane wydanie zostawia ślad,
+po którym sprzątanie znajdzie token po nazwie.
+
+Model „oznacz, potem usuń”: każde unieważnienie rodziny (`_uniewaznij_rodziny` — wylogowanie, cofnięcie,
+zmiana hasła, ponowne użycie, nowe logowanie instalacji), cofnięcie urządzenia i usunięcie konta ustawiają
+`cofniecie_at` w tej samej transakcji; sprzątanie (`oznacz_wygasle`) dopisuje hasła urządzeń, które zniknęły
+z listy urządzeń (wygasłe logowanie, zablokowane konto). `cofnij_oznaczone` usuwa oznaczone hasła przez
+`occ user:auth-tokens:delete` po zapisie — od razu po zdarzeniach z interfejsu i `/oauth/revoke`,
+`/oauth/end-session`, a dla pozostałych i po błędach co godzinę w procesie roboczym.

@@ -50,3 +50,12 @@ def test_wykaz_zgodny_z_runbookiem_rotacji() -> None:
     w_tabelach = set(re.findall(r"`([a-z0-9.-]+)/?`", runbook))
     for etap, nazwy in konfiguracja.WYKAZ.items():
         assert nazwy <= w_tabelach, (etap, sorted(nazwy - w_tabelach))
+
+
+def test_klucze_oidc_naleza_do_wykazu_obu_etapow(tmp_path: Path) -> None:
+    """Katalog kluczy podpisu dostawcy OIDC (``oidc-klucze``) nie jest plikiem spoza wykazu."""
+    for etap in ("produkcja", "przedsionek"):
+        ustawienia, katalog = _etap(tmp_path, etap, ["nexus.env", "nexus-one-sync-sekret"])
+        (katalog / "oidc-klucze").mkdir()
+        wynik = konfiguracja.sprawdz(ustawienia, katalog)
+        assert wynik.ok and not wynik.ostrzezenie, (etap, wynik.detail)

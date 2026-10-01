@@ -57,6 +57,7 @@ from nexus.models.pliki import KatalogPlikow
 from nexus.models.push import PushSubscription
 from nexus.models.research import KnowledgeCollection, KnowledgeNote, KnowledgeSource, ResearchReport
 from nexus.models.ustawienia import UstawieniaKonta
+from nexus.oidc import chmura as oidc_chmura
 from nexus.oidc import serwis as oidc
 from nexus.platnosci.model import STATUSY_UPRAWNIAJACE, Subskrypcja
 from nexus.storage import FileStorage
@@ -162,6 +163,8 @@ async def usun_dane_konta(
     await _krok("skrzynki", _usun_skrzynki(settings, database, owner))
     await _krok("poczta", asyncio.to_thread(_usun_poczte, settings, owner))
     await _krok("kalendarz", asyncio.to_thread(_usun_kalendarze, settings, owner))
+    # Hasła aplikacji urządzeń Nexus One znikają przed kontem Nextcloud — także gdy jego usunięcie zawiedzie.
+    await _krok("hasła chmury Nexus One", oidc_chmura.cofnij_oznaczone(settings, database, owner))
     await _krok("chmura", _usun_chmure(settings, owner, transport))
     await _krok("Sync Nexus One", nexus_one_sync.zglos_usuniecie(settings, database, owner, transport))
     logger.info("Usunięto dane konta %s: %s", owner, wynik)

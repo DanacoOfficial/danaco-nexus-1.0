@@ -308,6 +308,60 @@ def test_zasob_zaweza_odbiorce_i_zakres(client: TestClient) -> None:
     assert client.get("/api/test-zasob", headers=naglowek).status_code == 401
     zly = _odswiez(client, sync["refresh_token"], resource="https://obcy.example")
     assert zly.json()["error"] == "invalid_target"
+    # Odrzucony zasób nie zużywa refresh tokenu: ten sam token działa dalej.
+    assert _odswiez(client, sync["refresh_token"]).status_code == 200
+
+
+def test_zly_zakres_i_zasob_nie_zuzywaja_refresh_tokenu(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    refresh = _tokeny(client)["refresh_token"]
+    for zmiany, blad in (
+        ({"scope": "openid nexus.wszystko"}, "invalid_scope"),
+        ({"scope": "openid nexus.sync", "resource": AUD_API}, "invalid_target"),
+        ({"scope": "nexus.assistant", "resource": AUD_SYNC}, "invalid_target"),
+        ({"resource": "https://obcy.example"}, "invalid_target"),
+    ):
+        odpowiedz = _odswiez(client, refresh, **zmiany)
+        assert odpowiedz.status_code == 400 and odpowiedz.json()["error"] == blad, (zmiany, odpowiedz.text)
+    nowy = _odswiez(client, refresh, scope="openid nexus.sync", resource=AUD_SYNC)
+    assert nowy.status_code == 200, nowy.text
+    assert _odczytaj(client, nowy.json()["access_token"], AUD_SYNC)["scope"] == "openid nexus.sync"
+    # Zużyty dopiero udaną rotacją; ponowne użycie wylogowuje urządzenie jak dotąd.
+    assert _odswiez(client, refresh).json()["error"] == "invalid_grant"
+    assert _odswiez(client, nowy.json()["refresh_token"]).json()["error"] == "invalid_grant"
+
+
+def test_zly_zasob_nie_zuzywa_kodu_autoryzacji(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    _, _, zapytanie = _authorize(client, scope="openid offline_access nexus.assistant")
+    zly = _wymien(client, zapytanie["code"], zapytanie["_weryfikator"], resource=AUD_SYNC)
+    assert zly.status_code == 400 and zly.json()["error"] == "invalid_target"
+    dobry = _wymien(client, zapytanie["code"], zapytanie["_weryfikator"], resource=AUD_API)
+    assert dobry.status_code == 200, dobry.text
+
+
+def test_klient_publiczny_z_sekretem_odrzucony(client: TestClient) -> None:
+    _zaloguj(client, "admin", HASLO)
+    _, _, zapytanie = _authorize(client)
+    # Pusty client_secret (niektóre biblioteki OAuth wysyłają go zawsze) jest tolerowany.
+    wydane = _wymien(client, zapytanie["code"], zapytanie["_weryfikator"], client_secret="")
+    assert wydane.status_code == 200, wydane.text
+    refresh = wydane.json()["refresh_token"]
+    for zmiany, naglowki in (
+        ({"client_secret": "sekret"}, {}),
+        ({}, {"Authorization": "Basic " + base64.b64encode(f"{DESKTOP}:sekret".encode()).decode()}),
+        ({}, {"Authorization": "Basic !!!"}),
+    ):
+        dane = {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": DESKTOP, **zmiany}
+        odpowiedz = client.post("/oauth/token", data=dane, headers=naglowki)
+        assert odpowiedz.status_code == 401 and odpowiedz.json()["error"] == "invalid_client", naglowki
+    # Odrzucony klient nie zużył tokenu; Basic z pustym sekretem też przechodzi.
+    pusty = {"Authorization": "Basic " + base64.b64encode(f"{DESKTOP}:".encode()).decode()}
+    dane = {"grant_type": "refresh_token", "refresh_token": refresh, "client_id": DESKTOP}
+    assert client.post("/oauth/token", data=dane, headers=pusty).status_code == 200
+    odwolanie = {"token": "x", "client_id": DESKTOP, "client_secret": "sekret"}
+    assert client.post("/oauth/revoke", data=odwolanie).status_code == 401
+    assert client.post("/oauth/revoke", data={**odwolanie, "client_secret": ""}).status_code == 200
 
 
 def test_zakres_wymagany_przez_zaleznosc(client: TestClient) -> None:

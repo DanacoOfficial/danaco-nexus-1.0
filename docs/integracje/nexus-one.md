@@ -1,6 +1,6 @@
 # Integracja Nexusa z przeglądarką Nexus One
 
-Stan: gałąź `nexus-one/e1-oidc`, 01.10.2026 (etap E1). Kontrakt po stronie Nexus One:
+Stan: gałąź `nexus-one/e2-api` (na `nexus-one/e1-oidc`), 01.10.2026 (etapy E1, E2 i E6 po stronie API). Kontrakt po stronie Nexus One:
 `/danaco/nexus-one1/docs/architecture/integracja-nexus.md`. Dostawca logowania szczegółowo:
 [`docs/architektura/NEXUS-ONE-OIDC.md`](../architektura/NEXUS-ONE-OIDC.md).
 
@@ -32,7 +32,9 @@ Prefiks `/nexus-one/sync` albo `/nexus-one/update` jest zdejmowany przed przekaz
 | `/oauth/nexus-one/callback`, `/oauth/nexus-one/android` | GET | adresy powrotu klientów; strona „Zalogowano” |
 
 Klienci publiczni (bez sekretu): `nexus-one-desktop` (`<wystawca>/oauth/nexus-one/callback`) i `nexus-one-android`
-(`<wystawca>/oauth/nexus-one/android`). Adres powrotu musi się zgadzać dokładnie.
+(`<wystawca>/oauth/nexus-one/android`). Adres powrotu musi się zgadzać dokładnie. Pusty `client_secret`
+(w formularzu albo `Authorization: Basic <client_id>:`) jest tolerowany; niepusty daje `401 invalid_client`
+w `/oauth/token` i `/oauth/revoke`.
 
 ### Zakresy
 
@@ -43,7 +45,11 @@ Klienci publiczni (bez sekretu): `nexus-one-desktop` (`<wystawca>/oauth/nexus-on
 | `nexus.assistant` | rozmowy i przebiegi agenta | `nexus-api` |
 | `nexus.cloud` | chmura | `nexus-api` |
 | `nexus.browser_policy` | zasady profilu (E2) | `nexus-api` |
+| `nexus.calendar` | następne wydarzenia kalendarza (E6) | `nexus-api` |
 | `nexus.sync` | serwer Sync | `nexus-one-sync` |
+
+Wykaz zakresów jest wspólny dla obu klientów (`nexus-one-desktop`, `nexus-one-android`) i w całości jest
+w `scopes_supported` odkrywania; klient prosi w `/oauth/authorize` o te, których używa.
 
 Parametr `resource` (RFC 8707) zawęża token do jednego odbiorcy: `nexus-api` albo `nexus-one-sync`.
 
@@ -53,7 +59,7 @@ Bez `resource` odbiorcy wynikają z zakresów access tokenu — przyznanych przy
 zawężonych parametrem `scope` przy `grant_type=refresh_token`:
 
 - `nexus.sync` → `nexus-one-sync`;
-- `nexus.assistant`, `nexus.cloud`, `nexus.browser_policy` → `nexus-api`;
+- `nexus.assistant`, `nexus.cloud`, `nexus.browser_policy`, `nexus.calendar` → `nexus-api`;
 - zakresy obu grup → oba odbiorcy;
 - żaden z powyższych (np. `scope=openid email`) → `nexus-api`.
 
@@ -70,9 +76,10 @@ Jeden odbiorca jest napisem, kilku — tablicą (JWT, RFC 7519 §4.1.3).
 
 Zawężenie dotyczy wyłącznie wydanego access tokenu. Refresh token zachowuje zakres przyznany przy logowaniu,
 więc następne odświeżenie bez `scope` daje znów pełny zakres. Zakres spoza przyznanych daje `invalid_scope`,
-a `resource` bez pasującego zakresu — `invalid_target`. Oba błędy pojawiają się już po rotacji: wysłany
-refresh token jest zużyty, a jego ponowne użycie unieważnia rodzinę (`invalid_grant`, wylogowanie
-urządzenia). Klient wysyła więc w `scope` wyłącznie zakresy przyznane przy logowaniu.
+a `resource` bez pasującego zakresu — `invalid_target`. Oba błędy pojawiają się przed rotacją: odrzucone
+żądanie nie zużywa refresh tokenu i klient może go użyć ponownie z poprawionym `scope` albo `resource`
+(tak samo zły `resource` przy wymianie kodu nie zużywa kodu). Zużywa go dopiero udana rotacja; ponowne
+użycie zużytego tokenu unieważnia rodzinę (`invalid_grant`, wylogowanie urządzenia).
 
 ### Oświadczenia (`id_token`, `userinfo`)
 
@@ -108,7 +115,7 @@ curl -s -c jar -X POST "$W/api/auth/login" -H 'X-Nexus-Request: 1' -H 'Content-T
 # 2. Kod autoryzacji: 302 na redirect_uri z code, state i iss
 curl -s -b jar -i -G "$W/oauth/authorize" \
   --data-urlencode response_type=code --data-urlencode client_id=nexus-one-desktop \
-  --data-urlencode redirect_uri="$R" --data-urlencode "scope=openid email profile offline_access nexus.assistant nexus.cloud nexus.sync" \
+  --data-urlencode redirect_uri="$R" --data-urlencode "scope=openid email profile offline_access nexus.assistant nexus.cloud nexus.browser_policy nexus.calendar nexus.sync" \
   --data-urlencode state=abc --data-urlencode nonce=xyz \
   --data-urlencode code_challenge="$C" --data-urlencode code_challenge_method=S256 \
   --data-urlencode device_id=instalacja-1 --data-urlencode device_name="Laptop Ani"
@@ -137,14 +144,18 @@ Na przedsionku żądania spoza wyjątków z rozdz. 8 (np. krok 1) wymagają has�
 
 Wszystkie przyjmują `Authorization: Bearer <access token>`; token nie potrzebuje nagłówka `X-Nexus-Request`.
 Token otwiera wyłącznie punkty z tej tabeli — reszta API odpowiada 401 (nie przyjmuje tokenów aplikacji).
-Sesje przeglądarkowe Nexusa (ciasteczko) działają w tych samych punktach bez zmian.
+Sesje przeglądarkowe Nexusa (ciasteczko) działają w tych samych punktach bez zmian, poza `/api/nexus-one/*`,
+które przyjmują wyłącznie token.
 
 | Punkt | Zakres | Uwagi |
 |---|---|---|
 | `GET /api/nexus-one/uprawnienia` | dowolny zakres Nexus One (`nexus.*`) | działa też dla kont bez aktywnego planu |
 | `GET/POST /api/conversations`, `GET/PATCH/DELETE /api/conversations/{id}`, `POST /api/conversations/{id}/messages` | `nexus.assistant` | rozmowy konta `sub` |
 | `GET /api/runs/{id}`, `POST /api/runs/{id}/cancel`, `GET /api/runs/{id}/events` | `nexus.assistant` | stan, anulowanie, strumień SSE |
-| `/api/cloud/*` (lista, pobieranie, wysyłanie…) | `nexus.cloud` | te same punkty co sesja; dostęp WebDAV dla urządzenia (`/api/nexus-one/chmura/dostep`) jest w etapie E2 |
+| `/api/cloud/*` (lista, pobieranie, wysyłanie…) | `nexus.cloud` | te same punkty co sesja (pośrednictwo Nexusa) |
+| `POST /api/nexus-one/chmura/dostep` | `nexus.cloud` | WebDAV własnego konta Nextcloud: login i hasło aplikacji urządzenia |
+| `GET /api/nexus-one/zasady-profilu` | `nexus.browser_policy` | rodzaj profilu i zasady Chromium; **bez 402** |
+| `GET /api/nexus-one/kalendarz/nastepne` | `nexus.calendar` | do 3 wydarzeń do końca dnia i liczba pozostałych |
 
 ### Uprawnienia
 
@@ -158,6 +169,94 @@ Sesje przeglądarkowe Nexusa (ciasteczko) działają w tych samych punktach bez 
 `plan` to kod planu albo `null`; `asystent` i `chmura` są równe `aktywny` (aktywny plan płatny obejmuje obie
 usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `null` bez aktywnego planu;
 `zakup_url` leży na domenie wystawcy etapu. Przeglądarka odpytuje przy starcie i co 15 minut.
+
+### Dostęp WebDAV urządzenia (E2)
+
+`POST /api/nexus-one/chmura/dostep` (bez treści, zakres `nexus.cloud`) → 200, `Cache-Control: no-store`:
+
+```json
+{"webdav_url": "https://cloud.danaco-nexus.pl/remote.php/dav/files/nexus-0f3c…/",
+ "login": "nexus-0f3c…", "haslo_aplikacji": "<72 znaki [A-Za-z0-9]>"}
+```
+
+- `login` to własne konto Nextcloud klienta (`nexus-<sub bez myślników>`), to samo, którym synchronizuje
+  aplikacja Nextcloud. Konto bez własnego konta Nextcloud dostaje je przy pierwszym wywołaniu, gdy plan obejmuje
+  synchronizację (Pro, Grupa, `bez_limitu`; pliki i kalendarze z dotychczasowej przestrzeni przechodzą do niego).
+  Plan bez synchronizacji (Osobisty) i bez własnego konta → `402 wymagana_synchronizacja_chmury`. Konto, które
+  ma już własne konto Nextcloud (np. po obniżeniu planu), dostaje hasło jak dotąd.
+- `webdav_url` kończy się `/` i wskazuje korzeń plików konta (Basic Auth `login`:`haslo_aplikacji`); ścieżki
+  `/remote.php/*` chmury nie przechodzą przez logowanie jednokrotne Nexusa.
+- Hasło jest hasłem aplikacji Nextcloud (`occ user:auth-tokens:add`) o nazwie
+  `Nexus One – <nazwa urządzenia> (<znacznik>)`, wydanym dla urządzenia tokenu (rodzina z `sid`). Nexus nie
+  przechowuje hasła — tylko identyfikator tokenu w Nextcloud i jego nazwę (tabela `oidc_hasla_chmury`).
+- Każde wywołanie wydaje **nowe** hasło i unieważnia poprzednie hasła tego urządzenia (innych urządzeń konta nie
+  dotyka). Przeglądarka trzyma hasło w magazynie haseł systemu i prosi o nowe tylko po `401` z WebDAV, nie przy
+  każdym starcie (wydanie to 2–3 wywołania `occ`, ok. 1–2 s).
+- Hasło żyje tak długo jak urządzenie na liście urządzeń konta (moduł Sprzęt). Usunięcie w Nextcloud:
+
+| Zdarzenie | Kiedy hasło przestaje działać |
+|---|---|
+| cofnięcie urządzenia w module Sprzęt, `/oauth/revoke`, `/oauth/end-session` | od razu |
+| zmiana hasła konta (aplikacja, portal, odzyskiwanie hasła) | od razu (wszystkie urządzenia konta) |
+| usunięcie konta | od razu, przed usunięciem konta Nextcloud |
+| ponowne wywołanie `chmura/dostep` z tego urządzenia | od razu (poprzednie hasło) |
+| ponowne logowanie tej samej instalacji (`device_id`), wykryte ponowne użycie refresh tokenu albo kodu, wygaśnięcie logowania (30 dni bez odświeżenia), blokada konta | w cogodzinnym sprzątaniu procesu roboczego |
+
+  Nieudane usunięcie (Nextcloud niedostępny) zostaje w tabeli i jest ponawiane co godzinę.
+
+```bash
+curl -s -X POST "$W/api/nexus-one/chmura/dostep" -H "Authorization: Bearer $TOKEN"
+curl -s -u "$LOGIN:$HASLO_APLIKACJI" -X PROPFIND -H 'Depth: 1' "$WEBDAV_URL"     # 207 Multi-Status
+```
+
+### Zasady profilu (E2)
+
+`GET /api/nexus-one/zasady-profilu` (zakres `nexus.browser_policy`) → 200 w kształcie
+`GET /v1/browser/profile-policy` z nexus-account (klucze angielskie, przeglądarka stosuje je bez tłumaczenia):
+
+```json
+{"kind": "personal", "organization": null, "policies": {}}
+```
+
+- `kind`: `personal` | `business` | `family`; `organization`: `{"id", "name"}` albo `null`; `policies`: zasady
+  Chromium o nazwach 1:1 (`URLAllowlist`, `URLBlocklist`, `ExtensionInstallForcelist`,
+  `IncognitoModeAvailability`, `ForceGoogleSafeSearch`…), stosowane jako zasady obowiązkowe profilu.
+- Dziś każde konto ma profil zwykły z pustym słownikiem `policies` (puste listy ustawiłyby w przeglądarce zasady
+  obowiązkowe). Organizacje i rodziny dochodzą w etapie E5 (`nexus/oidc/zasady.py`): organizacja ma
+  pierwszeństwo przed rodziną, konto dziecka dostaje zasady rodzica.
+- Punkt nie odpowiada 402: ograniczenia organizacji i rodziny nie mogą zależeć od płatności, a odpowiedź inna
+  niż 200 zostawia w przeglądarce poprzednie zasady.
+
+```bash
+curl -s "$W/api/nexus-one/zasady-profilu" -H "Authorization: Bearer $TOKEN"
+```
+
+### Następne wydarzenia (E6)
+
+`GET /api/nexus-one/kalendarz/nastepne` (zakres `nexus.calendar`, aktywny plan) → 200, `Cache-Control: no-store`:
+
+```json
+{"wydarzenia": [
+   {"tytul": "Przegląd", "poczatek": "2026-10-01T11:00:00+02:00", "koniec": "2026-10-01T12:00:00+02:00",
+    "miejsce": "Sala 2"},
+   {"tytul": "Obiad", "poczatek": "2026-10-01T14:00:00+02:00", "koniec": "2026-10-01T15:00:00+02:00",
+    "miejsce": null}],
+ "pozostale_dzis": 2}
+```
+
+- Źródło: kalendarze konta w CalDAV chmury Nexusa (moduł Kalendarz, `nexus/calendar.py`) z rozwiniętymi
+  seriami — te same, które konto widzi w Nexusie i w aplikacjach CalDAV.
+- Lista: wydarzenia trwające (`koniec` po teraz) i nadchodzące do końca dnia, posortowane po początku,
+  najwyżej 3. `pozostale_dzis` to wydarzenia dnia ponad zwrócone na liście (razem dziś:
+  `len(wydarzenia) + pozostale_dzis`). Wydarzenia całodniowe nie mają godziny — nie ma ich ani na liście,
+  ani w liczniku.
+- Dzień i czasy liczy strefa kalendarza konta — dziś jedna dla instalacji, `NEXUS_KALENDARZ_TIMEZONE`
+  (domyślnie `Europe/Warsaw`). `poczatek` i `koniec` to ISO 8601 / RFC 3339 z sekundami i przesunięciem strefy.
+  `miejsce` to pole `LOCATION` albo `null`.
+
+```bash
+curl -s "$W/api/nexus-one/kalendarz/nastepne" -H "Authorization: Bearer $TOKEN"
+```
 
 ### Rozmowy z przeglądarki
 
@@ -186,6 +285,10 @@ usługi); `kredyty` to saldo (dla członka grupy — puli założyciela) albo `n
 | 403 | token bez wymaganego zakresu | `{"detail": "Brak wymaganego zakresu."}`, `WWW-Authenticate: Bearer error="insufficient_scope", scope="…"` |
 | 402 | konto bez aktywnego planu płatnego (próbne, gość, okres próbny, anulowany, brak planu) | `{"kod": "wymagana_usluga_nexus", "zakup_url": "…", "komunikat": "…"}` |
 | 402 | aktywny plan, saldo kredytów wyczerpane (`POST …/messages`) | `{"kod": "brak_kredytow", "zakup_url": "…", "komunikat": "…"}` |
+| 402 | `chmura/dostep`: aktywny plan bez synchronizacji (Osobisty) i konto bez własnego konta Nextcloud | `{"kod": "wymagana_synchronizacja_chmury", "zakup_url": "…", "komunikat": "…"}` — przeglądarka pokazuje `komunikat` z odnośnikiem `zakup_url` (asystent tego konta działa) |
+| 409 | `chmura/dostep`: właściciel instalacji (konto techniczne chmury nie dostaje haseł urządzeń) | `{"kod": "chmura_konto_techniczne", "komunikat": "…"}` |
+| 502 | `chmura/dostep`: Nextcloud nie założył konta albo nie wydał hasła | `{"kod": "chmura_niedostepna", "komunikat": "…"}` — ponowić później |
+| 502, 503 | `kalendarz/nastepne`: CalDAV nie odpowiedział (502) albo chmura nie jest skonfigurowana (503) | `{"kod": "kalendarz_niedostepny", "komunikat": "…"}` |
 | 402 bez pola `kod` | limit planu: przestrzeń konta albo rozmiar pliku (chmura, wysyłanie) | `{"detail": "…"}` — klient obsługujący 402 sprawdza `kod` i przy jego braku pokazuje `detail` |
 | 404 | cudza albo nieistniejąca rozmowa lub przebieg | `{"detail": "…"}` |
 | 409 | limit zadań naraz planu albo trwająca sesja w tym samym projekcie (moduł Kod) | `{"detail": "…"}` |
@@ -345,5 +448,11 @@ woła Sync dopiero po `sync-sekret zaloz` (rozdz. 6), które zapisuje też kopi�
   tokenem sprawdza rodzinę i konto), w serwerze Sync po wygaśnięciu access tokenu (≤ 15 min).
 - `POST /api/konto/sesje/zakoncz-pozostale` nie wylogowuje urządzeń Nexus One.
 - `prompt=login` i `max_age` w `/oauth/authorize` są ignorowane.
-- Nie istnieją jeszcze: `/api/nexus-one/chmura/dostep`, `/api/nexus-one/zasady-profilu` (etap E2),
-  `/.well-known/assetlinks.json` dla Androida.
+- Tabela `oidc_hasla_chmury` (hasła aplikacji chmury urządzeń) powstaje sama przy starcie API i procesu
+  roboczego (`create_schema`), bez kroku ręcznego. Wydawanie i usuwanie haseł idzie przez `occ` z
+  `NEXUS_CHMURA_OCC`, tak jak zakładanie kont Nextcloud.
+- Przedsionek ma chmurę domyślnie wyłączoną (`NEXUS_CHMURA_URL=` w `przedsionek.env`): `chmura/dostep` odpowiada
+  tam `502 chmura_niedostepna`, a `kalendarz/nastepne` — `503 kalendarz_niedostepny`. Włączona chmura przedsionka
+  pracuje na produkcyjnym Nextcloud, więc próba E2E zakłada prawdziwe konto `nexus-<id>` i hasło aplikacji —
+  wyłącznie konto testowe, usuwane po teście (`deploy/wydania/README.md`).
+- Nie istnieje jeszcze `/.well-known/assetlinks.json` dla Androida.
