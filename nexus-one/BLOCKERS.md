@@ -53,12 +53,11 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
 
 ## B-07. Konto testowe Nexusa na przedsionku — ROZWIĄZANE 1.10
 - Dane: `/etc/danaco/nexus-one/przedsionek-konto-testowe.env` (konto z planem Pro + konto Basic
-  Auth przedsionka). Nadal po stronie Nexusa: chmura przedsionka (502, bez Nextcloud) i rozmowy
-  incognito (`POST /api/conversations {"incognito": true}` — po wdrożeniu kontraktu).
+  Auth przedsionka). Chmura przedsionka i rozmowy incognito działają od 1.10 po południu.
 
 ## B-08. Serwer Sync obszaru nexus-one2 — ROZWIĄZANE 1.10 (ADR-0046)
-- Usługi pod `test.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (porty 8980–8982,
-  trasy dodane przez Danaco Nexus). Produkcja — po wdrożeniu OIDC Nexus One na `danaco-nexus.pl`.
+- Usługi pod `test.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` (porty 8980–8982) i na
+  produkcji `api.danaco-nexus.pl/nexus-one2/*` (8990–8992), trasy dodane przez Danaco Nexus.
 
 ## B-09. macOS
 - Chromium nie da się zbudować dla macOS na Linuksie, a licencja Apple SDK wiąże go ze sprzętem

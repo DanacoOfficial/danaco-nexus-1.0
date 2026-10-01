@@ -37,3 +37,14 @@ z Nexusem (8960/8961, 8970/8971) należą do obszaru nexus-one1, który buduje r
 - Usunięcie konta w Nexusie powiadamia serwer Sync obszaru nexus-one1 (kontrakt Nexusa);
   dla nexus-one2 użytkownik czyści dane Sync z ustawień synchronizacji Chromium (żądanie
   `ClearServerData` protokołu); powiadomienie od Nexusa — po wyborze przeglądarki przez właściciela.
+
+## Uzupełnienie 2026-10-01 (popołudnie) — produkcja
+Nexus wdrożył OIDC Nexus One na produkcji (`https://danaco-nexus.pl`), rozmowy incognito i linki
+z edycją (`allow_edit`, odpowiedź `edycja`) — wydanie 20261001-093713-b2dbf7e6 — oraz trasy
+`https://api.danaco-nexus.pl/nexus-one2/{konto,sync,update}/*` → 127.0.0.1:8990–8992.
+- Jedna definicja stosu (`nexus-infra/deploy/stos`), etapy `przedsionek` i `produkcja`
+  (`nexus-one2@<etap>.service`, lista zagrożeń `nexus-one2-zagrozenia@<etap>.timer`).
+- Kompilacje dla właściciela (`win-x64`, `linux-x64`) łączą się z produkcją — logowanie własnym
+  kontem Nexus; `staging.gni` tylko dla budów testowych. Wydania mają klucz CUP 2 (`release.gni`).
+- Rozmowy incognito: przełącznik na nowej karcie i w panelu asystenta, zawsze włączony w oknie
+  incognito; rozmowa kasowana (`DELETE`) przy nowej rozmowie i zamknięciu strony.
