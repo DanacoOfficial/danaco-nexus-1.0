@@ -142,6 +142,13 @@ async def _urzadzenie(session: AsyncSession, kod: OidcKod) -> OidcUrzadzenie:
     return urzadzenie
 
 
+async def zakres_kodu(database: Database, kod: str, klient: str) -> list[str] | None:
+    """Zakres zapisany przy kodzie klienta — odczyt bez zużycia kodu; ``None``, gdy kodu nie ma."""
+    async with database.session() as session:
+        wpis = await session.get(OidcKod, skrot(kod))
+        return wpis.zakres.split() if wpis is not None and wpis.klient == klient else None
+
+
 async def wymien_kod(
     database: Database, kod: str, klient: str, redirect_uri: str, weryfikator: str
 ) -> Wydanie:
