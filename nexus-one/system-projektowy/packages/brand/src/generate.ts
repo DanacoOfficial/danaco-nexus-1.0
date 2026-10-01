@@ -245,6 +245,10 @@ export function generateAssets(
   const vectors = 'chromium/components/vector_icons/chromium';
   write(`${vectors}/product.icon`, vectorIcon(SELECTED, false));
   write(`${vectors}/product_refresh.icon`, vectorIcon(SELECTED, true));
+  // Location bar chip and dark infobars draw the omnibox copies of the product icon.
+  const omnibox = 'chromium/components/omnibox/browser/vector_icons';
+  for (const name of ['chrome_product', 'product_chrome_refresh_old', 'product_old'])
+    write(`${omnibox}/${name}.icon`, vectorIcon(SELECTED, false));
 
   // Logo direction mockups (docs/brand).
   for (const direction of sources.directions) {
