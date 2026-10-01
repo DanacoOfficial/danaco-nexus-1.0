@@ -53,5 +53,5 @@ to samo.” Wynika z tego:
 - Usługa Nexus One Cloud (`nexus-cloud`: własny magazyn S3, tus, ClamAV) jest wycofywana; panel
   Cloud, „Zapisz w Cloud”, kopia profilu, tryb „Szukaj w plikach” i karta „Ostatnie w Cloud” na
   nowej karcie przechodzą na API Nexusa. Pliki edytuje się bezpośrednio w chmurze Nexusa;
-  edycja przez link udostępnienia (ADR-0037) jest wycofana.
+  udostępnianie osobom z zewnątrz (także z prawem edycji, ADR-0037) idzie przez udostępnienia Nexusa.
 

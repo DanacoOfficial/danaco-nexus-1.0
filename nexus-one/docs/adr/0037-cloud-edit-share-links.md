@@ -1,6 +1,6 @@
 # ADR-0037: Edycja pliku przez link udostępnienia (CL-04)
 
-- Status: wycofana 2026-10-01 (ADR-0043: pliki edytuje się bezpośrednio w chmurze Nexusa; bez osobnej ścieżki edycji przez link)
+- Status: zastąpiona 2026-10-01 — funkcja zostaje, realizuje ją chmura Nexusa (uzupełnienie niżej)
 - Data: 2026-09-30
 
 ## Kontekst
@@ -22,3 +22,12 @@ przydział) wynikają z planu właściciela (ADR-0015 — plan z tokenu dostępu
 - Zmiana planu właściciela nie zmienia limitów istniejących linków — nowy link odświeża plan.
 - Wersje utworzone przez link są widoczne w historii wersji właściciela i można je przywrócić.
 - Pliki większe niż limit fragmentu wymagają wysyłki przez właściciela (tus).
+
+## Uzupełnienie 2026-10-01 (ADR-0043)
+Właściciel: udostępnianie plików z chmury osobom z zewnątrz, „tak jak ma to OneDrive”, jest
+konieczne. Implementacja w `nexus-cloud` odpada razem z tą usługą; funkcję realizują udostępnienia
+chmury Nexusa (`/api/cloud/udostepnienia`, linki publiczne Nextcloud). Stan Nexusa (1.10): link
+tylko do odczytu albo z wgrywaniem (dla folderów), hasło, data wygaśnięcia, etykieta. Do dodania
+w Nexusie: prawo edycji dla pojedynczego pliku przez link (nowa wersja pliku, historia wersji jak
+dotąd). Przeglądarka udostępnia pliki z panelu Cloud i z menu pobranych przez to samo API.
+
