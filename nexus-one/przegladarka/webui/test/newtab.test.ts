@@ -351,6 +351,46 @@ describe('new tab calendar', () => {
   });
 });
 
+describe('new tab status', () => {
+  it('shows Sync and Cloud storage of the account', async () => {
+    cloud = (url) =>
+      url.pathname === '/api/cloud/miejsce'
+        ? json({ used: 2048, available: 1024 * 1024 - 2048 })
+        : json({ path: '/', folder: null, entries: [] });
+    const element = page();
+    await until(() => element.querySelector('.home__status') !== null);
+    await until(() => textOf(element.querySelector('.home__status')!).includes('Cloud'));
+    expect(textOf(element.querySelector('.home__status')!).trim()).toBe(
+      'Sync: up to date · Cloud 2 KB / 1 MB',
+    );
+
+    document.body.replaceChildren();
+    bridge.syncStatus = 'paused';
+    cloud = () => json({ used: null, available: null });
+    const paused = page();
+    await until(() => paused.sync === 'paused');
+    await settle(paused);
+    expect(textOf(paused.querySelector('.home__status')!).trim()).toBe('Sync paused');
+
+    document.body.replaceChildren();
+    bridge.syncStatus = 'off';
+    const off = page();
+    await until(() => off.sync === 'off');
+    await settle(off);
+    expect(off.querySelector('.home__status')).toBeNull();
+  });
+
+  it('shows nothing about the account when signed out', async () => {
+    bridge.config.signedIn = false;
+    const element = page();
+    await until(() => element.sites !== undefined);
+    await settle(element);
+    expect(element.sync).toBeUndefined();
+    expect(element.querySelector('.home__status')).toBeNull();
+    expect(bridge.getSyncStatus).not.toHaveBeenCalled();
+  });
+});
+
 describe('new tab files', () => {
   it('shows recent Cloud files and downloads them', async () => {
     cloud = (url) =>

@@ -78,6 +78,9 @@ export type DarkVariant = 'dark' | 'amoled' | 'midnight';
 
 export type ProfileKind = 'personal' | 'business' | 'family';
 
+/** State of Chromium Sync with the Nexus account. */
+export type SyncStatus = 'off' | 'starting' | 'active' | 'paused' | 'error';
+
 /** Window layout chosen in Nexus settings (ADR-0042). */
 export interface Layout {
   /** Side panel (assistant) and module rail on the right; false puts them on the left. */
@@ -162,6 +165,8 @@ export interface BrowserBridge {
   getProfileKind(): Promise<ProfileKind>;
   /** Chooses the kind of a personal profile; managed profiles reject with `profile_locked`. */
   setProfileKind(kind: ProfileKind): Promise<ProfileKind>;
+  /** State of Sync, shown on the new tab. */
+  getSyncStatus(): Promise<SyncStatus>;
 }
 
 interface WebUIResponseTarget {
@@ -342,5 +347,8 @@ export class ChromeBridge implements BrowserBridge {
   }
   setProfileKind(kind: ProfileKind) {
     return this.send<ProfileKind>('setProfileKind', kind);
+  }
+  getSyncStatus() {
+    return this.send<SyncStatus>('getSyncStatus');
   }
 }

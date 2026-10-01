@@ -35,6 +35,7 @@ class FakeDelegate : public NexusBridgeDelegate {
   std::string AccountEmail() override {
     return signed_in ? "ala@example.com" : "";
   }
+  std::string SyncStatus() override { return signed_in ? "active" : "off"; }
   void GetAccessToken(const std::string& scope,
                       const std::string& rejected_token,
                       TokenCallback callback) override {
@@ -203,6 +204,7 @@ TEST_F(NexusBridgeHandlerTest, ReportsServiceConfigWithSignInState) {
   EXPECT_EQ(*signed_in.arg3()->GetDict().FindString("accountEmail"),
             "ala@example.com");
   EXPECT_EQ(*signed_in.arg3()->GetDict().FindString("organization"), "");
+  EXPECT_EQ(Send("getSyncStatus").arg3()->GetString(), "active");
   prefs_.SetString(kProfileOrganizationPref, "Danaco");
   EXPECT_EQ(*Send("getServiceConfig").arg3()->GetDict().FindString(
                 "organization"),

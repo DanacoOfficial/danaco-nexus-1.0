@@ -83,6 +83,7 @@ void NexusBridgeHandler::RegisterMessages() {
   add("listDownloads", &NexusBridgeHandler::HandleListDownloads);
   add("readDownload", &NexusBridgeHandler::HandleReadDownload);
   add("getProfileKind", &NexusBridgeHandler::HandleGetProfileKind);
+  add("getSyncStatus", &NexusBridgeHandler::HandleGetSyncStatus);
   add("setProfileKind", &NexusBridgeHandler::HandleSetProfileKind);
   add("listCollections", &NexusBridgeHandler::HandleListCollections);
   add("createCollection", &NexusBridgeHandler::HandleCreateCollection);
@@ -337,6 +338,10 @@ void NexusBridgeHandler::OnDefaultBrowser(base::Value callback_id,
   state.Set("isDefault", is_default);
   state.Set("canSet", can_set);
   Resolve(callback_id, base::Value(std::move(state)));
+}
+
+void NexusBridgeHandler::HandleGetSyncStatus(const base::ListValue& args) {
+  Resolve(args[0], base::Value(delegate_->SyncStatus()));
 }
 
 void NexusBridgeHandler::HandleGetProfileKind(const base::ListValue& args) {

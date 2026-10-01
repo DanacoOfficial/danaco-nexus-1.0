@@ -28,8 +28,21 @@ nexus-newtab-app {
   }
 }
 
+.home__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-self: stretch;
+  justify-content: space-between;
+}
+
+.home__status {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--nx-color-fg-muted);
+}
+
 .home__date {
-  align-self: flex-start;
   margin: 0;
   font-size: 0.8125rem;
   color: var(--nx-color-fg-muted);

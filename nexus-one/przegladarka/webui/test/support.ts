@@ -12,6 +12,7 @@ import {
   type ProfileKind,
   type ProtectionState,
   type ServiceConfig,
+  type SyncStatus,
   type TopSite,
   type Workspace,
 } from '../src/browser-bridge.js';
@@ -186,6 +187,8 @@ export class FakeBridge implements BrowserBridge {
     this.profileKind = kind;
     return kind;
   });
+  syncStatus: SyncStatus = 'active';
+  getSyncStatus = vi.fn(async () => this.syncStatus);
 }
 
 export function install(bridge = new FakeBridge()): FakeBridge {
