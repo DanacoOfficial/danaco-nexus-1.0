@@ -1,0 +1,5 @@
+#!/bin/sh
+# jwebserver (JDK 21 Temurin z /danaco/programy/kod/java/jdk-21 - osobna kopia narzedzi agenta, wersja w kod/java/WERSJA; niezalezna od JDK uslug).
+JAVA_HOME=/danaco/programy/kod/java/jdk-21
+export JAVA_HOME
+exec "$JAVA_HOME/bin/jwebserver" "$@"

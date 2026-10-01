@@ -36,12 +36,12 @@ podpisywanie, dokumentacja, analiza zależności i diagnostyka działającej JVM
 
 | Element | Ścieżka | Uwaga |
 |---|---|---|
-| JDK 21 (ten skill) | `/danaco/programy/kod/java/jdk-21/bin` (→ `/danaco/uslugi/java/jdk-21/bin`) | pełny JDK Temurin 21.0.12.1, w PATH Danaco jako pierwszy |
+| JDK 21 (ten skill) | `/danaco/programy/kod/java/jdk-21` (wersja: `kod/java/WERSJA`), polecenia przez nakładki `/danaco/programy/bin/<polecenie>` | pełny JDK Temurin 21.0.12.1+1 — własna kopia narzędzi agenta, widoczna też w piaskownicy `run_program`; JDK usług (`/danaco/uslugi/java`, LanguageTool) to osobna kopia, poza zasięgiem agenta |
 | Osobna Java systemowa | `/usr/bin/java` | **OpenJDK 25, tylko JRE — BEZ `javac`**, poza PATH agenta |
-| Rejestr | `/danaco/programy/katalog/rejestr/kod.json`, dział `kod` | 19 poleceń mapuje się na ten skill |
+| Rejestr | `/danaco/programy/katalog/rejestr/kod.json` (dział `kod`) i `web.json` (`jwebserver`) | 28 poleceń JDK, wszystkie z nakładką w `/danaco/programy/bin` |
 
 Bare `java`/`javac` w PATH to JUŻ JDK 21 (zweryfikowane: `command -v java` →
-`/danaco/programy/kod/java/jdk-21/bin/java`). Dla Gradle/Android, gdy skrypt nadpisuje PATH albo woła
+`/danaco/programy/bin/java` – nakładka ustawia `JAVA_HOME` i uruchamia `kod/java/jdk-21/bin/java`). Dla Gradle/Android, gdy skrypt nadpisuje PATH albo woła
 Javę pełną ścieżką, ustaw jawnie `JAVA_HOME=/danaco/programy/kod/java/jdk-21` — pomyłka z
 `/usr/bin/java` (OpenJDK 25, bez `javac`) to źródło trudnych do zdiagnozowania błędów budowania.
 
@@ -248,9 +248,10 @@ wirtualnym ekranie, gdy nie ma `DISPLAY`, a wprost, gdy ekran jest; argumenty pr
 Okno ma tytuł „Java Monitoring & Management Console” i klasę `sun-tools-jconsole-JConsole` – po klasie
 wykryjesz je przez `xdotool search --class sun-tools-jconsole-JConsole`, a zrzut zrobisz przez `import -window root`.
 Okno JMX służy do zrzutu i diagnozy z wykresami; do samych liczb użyj `jcmd` albo `jstat` (przepisy 11–13).
-Program kończ przez `kill`, bo sam się nie zamknie. W `run_program` działa tak samo: piaskownica montuje
-JDK 21 (`/danaco/uslugi/java`) tylko do odczytu, a nakładka zakłada własny ekran – okno i zrzut powstają
-w katalogu roboczym zadania.
+Program kończ przez `kill`, bo sam się nie zamknie. W `run_program` działa tak samo: JDK leży w `/danaco/programy`
+(piaskownica montuje go do odczytu), a nakładka zakłada własny ekran – okno i zrzut powstają w katalogu roboczym
+zadania. Połączenie z lokalnym PID kończy się na tym serwerze oknem „Secure connection failed. Retry insecurely?”
+(na hoście i w piaskownicy, 30.09.2026; przyczyna nieustalona), choć sam JMX przez Attach API działa – liczby bierz z `jcmd`/`jstat`.
 
 ## 6. Łączenie z innymi programami serwera
 

@@ -171,6 +171,7 @@ def test_skrypty_zmian_poza_plikami_maja_poprawna_skladnie() -> None:
         "zmiany-poza-plikami-w4.sh",
         "zmiany-poza-plikami-r3.sh",
         "zmiany-poza-plikami-r4.sh",
+        "zmiany-poza-plikami-r5.sh",
         "wgraj.sh",
     ):
         wynik = subprocess.run(

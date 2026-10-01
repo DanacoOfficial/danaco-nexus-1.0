@@ -190,7 +190,7 @@
       "polecenie": "bazel",
       "sciezka": "/danaco/programy/bin/bazel",
       "dzial": "kod",
-      "do_czego": "Bazel przez Bazelisk 1.29 (to samo co bazelisk): budowa i testy wielojęzycznych monorepo z plików BUILD i MODULE.bazel; wersję Bazela bierze z .bazelversion projektu i sam ją pobiera (bez pliku - najnowszą, teraz 9.2.0), JDK 21.",
+      "do_czego": "Bazel przez Bazelisk 1.29 (to samo co bazelisk): budowa i testy monorepo z BUILD i MODULE.bazel; wersja z .bazelversion (bez pliku najnowsza, teraz 9.2.0), pobrane wersje we wspólnej /danaco/cache/bazelisk, JDK 21.",
       "kiedy_uzywac": [
         "zbuduj i przetestuj projekt z MODULE.bazel (bazel build //...)",
         "monorepo wielojęzyczne budowane Bazelem",
@@ -199,7 +199,7 @@
       "wywolanie": "bazel build //... && bazel test //... && bazel shutdown",
       "proba": "USE_BAZEL_VERSION=9.2.0 bazel --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29"
+      "zweryfikowano": "2026-10-01"
     },
     {
       "polecenie": "bazelisk",
@@ -211,11 +211,11 @@
         "monorepo z BUILD/MODULE.bazel"
       ],
       "wywolanie": "bazel build //...",
-      "proba": "bazelisk version >/dev/null 2>&1",
+      "proba": "USE_BAZEL_VERSION=9.2.0 bazelisk version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
+      "zweryfikowano": "2026-10-01",
       "skill": "bazelisk",
-      "wersja": "1.29.0 (Bazel pobierany wg .bazelversion"
+      "wersja": "1.29.0 (Bazel 9.2.0 w /danaco/cache/bazelisk)"
     },
     {
       "polecenie": "bear",
@@ -1769,7 +1769,7 @@
     },
     {
       "polecenie": "jar",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jar",
+      "sciezka": "/danaco/programy/bin/jar",
       "dzial": "kod",
       "do_czego": "Tworzy, listuje, rozpakowuje i aktualizuje archiwa JAR (JDK 21.0.12.1): manifest z klasą główną (--main-class), JAR modułowe i wielowersyjne (--release), opis modułu (--describe-module), kontrola spójności (--validate).",
       "kiedy_uzywac": [
@@ -1780,12 +1780,13 @@
       "wywolanie": "jar --create --file aplikacja.jar --main-class pl.danaco.Main -C klasy .",
       "proba": "jar --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jarsigner",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jarsigner",
+      "sciezka": "/danaco/programy/bin/jarsigner",
       "dzial": "kod",
       "do_czego": "Podpisuje i weryfikuje archiwa JAR (JDK 21.0.12.1) kluczem z magazynu keytool (PKCS12, JKS, PKCS11), ze znacznikiem czasu TSA (-tsa); -verify -verbose -certs pokazuje łańcuch certyfikatów. APK podpisze tylko schematem v1, niewystarczającym dla nowych Androidów.",
       "kiedy_uzywac": [
@@ -1796,12 +1797,13 @@
       "wywolanie": "jarsigner -keystore firma.p12 -storepass:env HASLO -tsa http://timestamp.digicert.com aplikacja.jar firma",
       "proba": "jarsigner -version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "java",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/java",
+      "sciezka": "/danaco/programy/bin/java",
       "dzial": "kod",
       "do_czego": "Uruchamia programy JVM na OpenJDK 21.0.12.1 (Eclipse Temurin LTS): klasy, pliki JAR (-jar), moduły (-m) i pojedynczy plik .java bez kompilacji. Bez -Xmx JVM rezerwuje do ok. 30 GB sterty (25% RAM) - na serwerze zawsze ustawiaj -Xmx.",
       "kiedy_uzywac": [
@@ -1810,14 +1812,15 @@
         "lista modułów i wersja JDK (java --list-modules)"
       ],
       "wywolanie": "java -Xmx512m -jar aplikacja.jar",
-      "proba": "java --version >/dev/null 2>&1",
+      "proba": "java -Xmx64m -version 2>&1 | grep -q 'Temurin-21' && d=$(mktemp -d) && printf 'class H{public static void main(String[] a){System.out.println(6*7);}}' >\"$d/H.java\" && java -Xmx64m \"$d/H.java\" | grep -qx 42; r=$?; /usr/bin/rm -rf \"$d\"; exit $r",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "javac",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/javac",
+      "sciezka": "/danaco/programy/bin/javac",
       "dzial": "kod",
       "do_czego": "Kompilator Javy z JDK 21.0.12.1 (Temurin): pliki .java do .class, --release 8-21 dla starszych JVM, procesory adnotacji, moduły JPMS, ostrzeżenia -Xlint. Przy polskich znakach w źródłach podawaj -encoding UTF-8.",
       "kiedy_uzywac": [
@@ -1826,14 +1829,15 @@
         "wszystkie ostrzeżenia kompilatora Javy (-Xlint:all)"
       ],
       "wywolanie": "javac -encoding UTF-8 --release 17 -d klasy $(find src -name '*.java')",
-      "proba": "javac --version >/dev/null 2>&1",
+      "proba": "d=$(mktemp -d) && printf 'class H{public static void main(String[] a){System.out.println(6*7);}}' >\"$d/H.java\" && javac -d \"$d\" \"$d/H.java\" && java -Xmx64m -cp \"$d\" H | grep -qx 42; r=$?; /usr/bin/rm -rf \"$d\"; exit $r",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "javadoc",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/javadoc",
+      "sciezka": "/danaco/programy/bin/javadoc",
       "dzial": "kod",
       "do_czego": "Generuje dokumentację API w HTML z komentarzy /** */ w kodzie Java (JDK 21.0.12.1): pakiety, moduły, znaczniki @param i @return, wyszukiwarka; -Xdoclint sprawdza kompletność opisów. Przy polskich znakach podawaj -encoding i -charset UTF-8.",
       "kiedy_uzywac": [
@@ -1843,12 +1847,13 @@
       "wywolanie": "javadoc -d dok -encoding UTF-8 -charset UTF-8 -sourcepath src -subpackages pl.danaco",
       "proba": "javadoc --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "javap",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/javap",
+      "sciezka": "/danaco/programy/bin/javap",
       "dzial": "kod",
       "do_czego": "Deasembler plików .class (JDK 21.0.12.1): sygnatury klas i metod, kod bajtowy (-c), pula stałych i wersja pliku class (-v), także klasy w JAR i JDK. Nie odtwarza kodu źródłowego - do dekompilacji służy jadx.",
       "kiedy_uzywac": [
@@ -1859,12 +1864,13 @@
       "wywolanie": "javap -c -p -cp aplikacja.jar pl.danaco.Faktura",
       "proba": "javap -version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jcmd",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jcmd",
+      "sciezka": "/danaco/programy/bin/jcmd",
       "dzial": "kod",
       "do_czego": "Wysyła polecenia diagnostyczne do działającej JVM przez Attach API (JDK 21): Thread.print, GC.heap_dump, GC.class_histogram, VM.flags, JFR.start i JFR.dump, VM.native_memory; zastępuje jstack, jmap i jinfo jednym narzędziem, jcmd -l listuje JVM.",
       "kiedy_uzywac": [
@@ -1876,8 +1882,9 @@
       "wywolanie": "jcmd 12345 GC.heap_dump $TMPDIR/sterta.hprof",
       "proba": "jcmd -h >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jconsole",
@@ -1891,11 +1898,12 @@
       "wywolanie": "jconsole 12345  # bez DISPLAY sam startuje na wirtualnym ekranie; zrzut: xvfb-run -a sh -c 'jconsole 12345 & sleep 8; import -window root okno.png'",
       "proba": "timeout -k 2 30 xvfb-run -a sh -c '/danaco/programy/bin/jconsole >/dev/null 2>&1 & p=$!; ok=1; for i in $(seq 1 40); do if [ -n \"$(xdotool search --class sun-tools-jconsole-JConsole 2>/dev/null)\" ]; then ok=0; break; fi; sleep 0.5; done; kill $p 2>/dev/null; sleep 1; kill -9 $p 2>/dev/null; exit $ok'",
       "status": "dziala",
-      "zweryfikowano": "2026-09-30"
+      "zweryfikowano": "2026-09-30",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jdb",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jdb",
+      "sciezka": "/danaco/programy/bin/jdb",
       "dzial": "kod",
       "do_czego": "Tekstowy debuger Javy (JDI, JDK 21): uruchamia klasę pod debugerem albo łączy się z JVM z agentem JDWP (-attach host:port); pułapki (stop at, stop in), krokowanie, wątki, także wirtualne; zmienne lokalne wymagają kompilacji z javac -g.",
       "kiedy_uzywac": [
@@ -1906,12 +1914,13 @@
       "wywolanie": "jdb -sourcepath src -classpath klasy pl.danaco.Main",
       "proba": "jdb -version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jdeprscan",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jdeprscan",
+      "sciezka": "/danaco/programy/bin/jdeprscan",
       "dzial": "kod",
       "do_czego": "Skanuje JAR, katalog albo klasy pod kątem użycia przestarzałego API Java SE (@Deprecated); --for-removal zostawia tylko API do usunięcia, --release 8-21 wybiera wersję, -l listuje przestarzałe API. JDK 21.0.12.1.",
       "kiedy_uzywac": [
@@ -1922,12 +1931,13 @@
       "wywolanie": "jdeprscan --release 21 --for-removal aplikacja.jar",
       "proba": "jdeprscan --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-narzedzia-diagnostyczne"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-narzedzia-diagnostyczne",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jdeps",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jdeps",
+      "sciezka": "/danaco/programy/bin/jdeps",
       "dzial": "kod",
       "do_czego": "Analizuje zależności skompilowanych klas i JAR (JDK 21): pakiety i moduły, użycie wewnętrznego API JDK (--jdk-internals), moduły potrzebne do jlink (--print-module-deps), generowanie module-info.java, grafy DOT.",
       "kiedy_uzywac": [
@@ -1938,8 +1948,9 @@
       "wywolanie": "jdeps --print-module-deps --ignore-missing-deps aplikacja.jar",
       "proba": "jdeps --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jdtls",
@@ -1959,7 +1970,7 @@
     },
     {
       "polecenie": "jfr",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jfr",
+      "sciezka": "/danaco/programy/bin/jfr",
       "dzial": "kod",
       "do_czego": "Czyta nagrania Java Flight Recorder (.jfr, JDK 21): summary, print (tekst, --json, --xml), view z gotowymi tabelami (hot-methods, gc-pauses, allocation-by-class, cpu-load), metadata, scrub. Nagranie tworzy jcmd PID JFR.start albo -XX:StartFlightRecording.",
       "kiedy_uzywac": [
@@ -1971,12 +1982,13 @@
       "wywolanie": "jfr view hot-methods nagranie.jfr",
       "proba": "jfr --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jhsdb",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jhsdb",
+      "sciezka": "/danaco/programy/bin/jhsdb",
       "dzial": "kod",
       "do_czego": "HotSpot Serviceability Agent (JDK 21): jstack, jmap, jinfo, jsnap i konsola clhsdb na zrzucie core albo żywej JVM przez ptrace. Na serwerze --pid blokuje ptrace_scope=1 (Operacja niedozwolona) - żywą JVM badaj przez jcmd, jstack i jmap.",
       "kiedy_uzywac": [
@@ -1987,12 +1999,13 @@
       "wywolanie": "jhsdb jstack --core core.12345 --exe /danaco/programy/kod/java/jdk-21/bin/java",
       "proba": "jhsdb --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-narzedzia-diagnostyczne"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-narzedzia-diagnostyczne",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jimage",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jimage",
+      "sciezka": "/danaco/programy/bin/jimage",
       "dzial": "kod",
       "do_czego": "Czyta obraz modułów JDK w formacie jimage (lib/modules, także runtime zbudowany przez jlink): list z filtrem --include (glob:, regex:), info, extract do katalogu, verify. JDK 21.0.12.1.",
       "kiedy_uzywac": [
@@ -2003,12 +2016,13 @@
       "wywolanie": "jimage list --include 'regex:.*java/util/List.*' /danaco/programy/kod/java/jdk-21/lib/modules",
       "proba": "jimage --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-narzedzia-diagnostyczne"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-narzedzia-diagnostyczne",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jinfo",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jinfo",
+      "sciezka": "/danaco/programy/bin/jinfo",
       "dzial": "kod",
       "do_czego": "Wypisuje flagi JVM (-flags) i właściwości systemowe (-sysprops) działającej JVM, pojedynczą flagę (-flag nazwa) i zmienia w locie flagi zarządzalne (np. -flag +HeapDumpOnOutOfMemoryError). JDK 21, Attach API.",
       "kiedy_uzywac": [
@@ -2019,12 +2033,13 @@
       "wywolanie": "jinfo -flags 12345",
       "proba": "jinfo -h >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jlink",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jlink",
+      "sciezka": "/danaco/programy/bin/jlink",
       "dzial": "kod",
       "do_czego": "Buduje okrojony runtime Java z wybranych modułów JDK 21 (np. java.base z java.sql po --strip-debug ok. 44 MB) z launcherami, kompresją zip-0..9, bez nagłówków i stron man; JDK ma katalog jmods. Potrzebne moduły poda jdeps --print-module-deps.",
       "kiedy_uzywac": [
@@ -2035,12 +2050,13 @@
       "wywolanie": "jlink --add-modules java.base,java.sql --strip-debug --no-header-files --no-man-pages --compress zip-6 --output runtime",
       "proba": "jlink --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jmap",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jmap",
+      "sciezka": "/danaco/programy/bin/jmap",
       "dzial": "kod",
       "do_czego": "Zrzut sterty działającej JVM do pliku .hprof (-dump:live,format=b,file=...) i histogram obiektów według klas (-histo), statystyki class loaderów (-clstats); JDK 21 przez Attach API. To samo robi jcmd PID GC.heap_dump.",
       "kiedy_uzywac": [
@@ -2051,12 +2067,13 @@
       "wywolanie": "jmap -dump:live,format=b,file=$TMPDIR/sterta.hprof 12345",
       "proba": "jmap -h >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jmod",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jmod",
+      "sciezka": "/danaco/programy/bin/jmod",
       "dzial": "kod",
       "do_czego": "Tworzy i czyta pliki JMOD (JDK 21): create, list, describe, extract, hash; moduł z klasami, bibliotekami natywnymi, poleceniami i konfiguracją do jlink. create wymaga module-info.class i nazwanych pakietów.",
       "kiedy_uzywac": [
@@ -2067,12 +2084,13 @@
       "wywolanie": "jmod create --class-path klasy --main-class pl.danaco.Main --module-version 1.0 faktury.jmod",
       "proba": "jmod --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-narzedzia-diagnostyczne"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-narzedzia-diagnostyczne",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jpackage",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jpackage",
+      "sciezka": "/danaco/programy/bin/jpackage",
       "dzial": "kod",
       "do_czego": "Pakuje aplikację Java z własnym runtime (jlink) w natywny pakiet: na Linuksie deb, rpm albo app-image (katalog z launcherem), z ikoną, wersją i opisem. JDK 21.0.12.1; sprawdzone: deb z małym JAR ok. 39 MB w 18 s (dpkg-deb, fakeroot i rpmbuild są na serwerze).",
       "kiedy_uzywac": [
@@ -2083,12 +2101,13 @@
       "wywolanie": "jpackage --type deb -n faktury --app-version 1.0 -i lib --main-jar faktury.jar --main-class pl.danaco.Main -d dist",
       "proba": "jpackage --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jps",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jps",
+      "sciezka": "/danaco/programy/bin/jps",
       "dzial": "kod",
       "do_czego": "Wypisuje działające JVM bieżącego użytkownika z PID (JDK 21): -l pełna nazwa klasy głównej lub JAR, -m argumenty main, -v opcje JVM. Pierwszy krok przed jcmd, jstack, jmap i jstat.",
       "kiedy_uzywac": [
@@ -2098,8 +2117,9 @@
       "wywolanie": "jps -lmv",
       "proba": "jps -l >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jscodeshift",
@@ -2135,7 +2155,7 @@
     },
     {
       "polecenie": "jshell",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jshell",
+      "sciezka": "/danaco/programy/bin/jshell",
       "dzial": "kod",
       "do_czego": "REPL Javy 21 (JShell): wyrażenia, deklaracje i fragmenty kodu bez klasy i main, interaktywnie albo ze stdin (jshell -q -), z --class-path do bibliotek. Start ok. 1,5 s; bez -J-Djava.util.prefs.userRoot wypisuje ostrzeżenia o preferencjach.",
       "kiedy_uzywac": [
@@ -2146,8 +2166,9 @@
       "wywolanie": "echo 'System.out.println(java.time.LocalDate.now().plusDays(30));' | jshell -q -J-Djava.util.prefs.userRoot=$TMPDIR/prefs -",
       "proba": "jshell --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jsonschema",
@@ -2167,7 +2188,7 @@
     },
     {
       "polecenie": "jstack",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jstack",
+      "sciezka": "/danaco/programy/bin/jstack",
       "dzial": "kod",
       "do_czego": "Zrzut stosów wszystkich wątków działającej JVM (thread dump, JDK 21): stany, monitory i blokady java.util.concurrent (-l), wykrywanie zakleszczeń; przez Attach API bez restartu. To samo daje jcmd PID Thread.print.",
       "kiedy_uzywac": [
@@ -2178,12 +2199,13 @@
       "wywolanie": "jstack -l 12345",
       "proba": "jstack -h >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jstat",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jstat",
+      "sciezka": "/danaco/programy/bin/jstat",
       "dzial": "kod",
       "do_czego": "Statystyki działającej JVM z danych perfdata (JDK 21): zajętość generacji sterty, liczba i czas GC (-gcutil, -gc, -gccause), klasy, kompilacja JIT; próbkowanie co zadany interwał, np. co 1 s.",
       "kiedy_uzywac": [
@@ -2194,12 +2216,13 @@
       "wywolanie": "jstat -gcutil -t 12345 1s 10",
       "proba": "jstat -options >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "jstatd",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/jstatd",
+      "sciezka": "/danaco/programy/bin/jstatd",
       "dzial": "kod",
       "do_czego": "Demon RMI (JDK 21) udostępniający dane jstat lokalnych JVM zdalnym klientom (jstat, VisualVM). Wymaga pliku polityki bezpieczeństwa, a na tym serwerze także -J-Djava.rmi.server.hostname=127.0.0.1 (nazwa hosta wskazuje 127.0.1.1).",
       "kiedy_uzywac": [
@@ -2209,8 +2232,9 @@
       "wywolanie": "jstatd -J-Djava.security.policy=jstatd.policy -J-Djava.rmi.server.hostname=127.0.0.1 -p 1099",
       "proba": "jstatd -h >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-narzedzia-diagnostyczne"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-narzedzia-diagnostyczne",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "just",
@@ -2230,7 +2254,7 @@
     },
     {
       "polecenie": "keytool",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/keytool",
+      "sciezka": "/danaco/programy/bin/keytool",
       "dzial": "kod",
       "do_czego": "Zarządza magazynami kluczy i certyfikatów Javy (PKCS12, JKS; JDK 21.0.12.1): pary kluczy i CSR, import i eksport certyfikatów, podgląd certyfikatów i CRL, zaufane CA JDK (-cacerts). Zawsze podawaj -keystore - domyślny ~/.keystore jest niezapisywalny.",
       "kiedy_uzywac": [
@@ -2242,8 +2266,9 @@
       "wywolanie": "keytool -genkeypair -alias firma -keyalg RSA -keysize 3072 -validity 3650 -storetype PKCS12 -keystore firma.p12 -storepass:env HASLO -dname 'CN=Danaco, O=Danaco, C=PL'",
       "proba": "keytool -version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-21"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-21",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "kiota",
@@ -3670,7 +3695,7 @@
     },
     {
       "polecenie": "rmiregistry",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/rmiregistry",
+      "sciezka": "/danaco/programy/bin/rmiregistry",
       "dzial": "kod",
       "do_czego": "Rejestr nazw Java RMI (JDK 21): wiąże nazwy zdalnych obiektów na porcie (domyślnie 1099), z którego klienci pobierają stuby. Działa do przerwania; potrzebny tylko aplikacjom rozproszonym opartym na RMI.",
       "kiedy_uzywac": [
@@ -3680,8 +3705,9 @@
       "wywolanie": "rmiregistry 1099",
       "proba": "rmiregistry -J-version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-narzedzia-diagnostyczne"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-narzedzia-diagnostyczne",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "rpm",
@@ -4088,7 +4114,7 @@
     },
     {
       "polecenie": "serialver",
-      "sciezka": "/danaco/programy/kod/java/jdk-21/bin/serialver",
+      "sciezka": "/danaco/programy/bin/serialver",
       "dzial": "kod",
       "do_czego": "Wylicza serialVersionUID klasy Serializable (JDK 21) i wypisuje gotową deklarację pola do wklejenia w kod; klasy z -classpath albo JDK. Stały UID chroni deserializację zapisanych danych po zmianach klasy.",
       "kiedy_uzywac": [
@@ -4098,8 +4124,9 @@
       "wywolanie": "serialver -classpath klasy pl.danaco.Faktura",
       "proba": "serialver java.lang.String >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "jdk-narzedzia-diagnostyczne"
+      "zweryfikowano": "2026-09-30",
+      "skill": "jdk-narzedzia-diagnostyczne",
+      "wersja": "21.0.12.1+1 (Temurin)"
     },
     {
       "polecenie": "sg",
@@ -5004,6 +5031,23 @@
       "proba": "timeout 10 serena-hooks --help 2>&1 | grep -q 'Usage: serena-hooks'",
       "status": "dziala",
       "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "msvc-pakiet-chromium",
+      "sciezka": "/danaco/programy/bin/msvc-pakiet-chromium",
+      "dzial": "kod",
+      "do_czego": "MSVC 14.51 (VS 2026) i Windows SDK 10.0.28000 z Debugging Tools pobrane od Microsoftu (/danaco/programy/kod/msvc); składa pakiet narzędzi dla budowy Chromium na Windows z Linuksa.",
+      "kiedy_uzywac": [
+        "budowa Chromium lub forka na Windows z Linuksa",
+        "nowy pakiet narzędzi Windows po zmianie wersji SDK w Chromium"
+      ],
+      "wywolanie": "msvc-pakiet-chromium --depot-tools chromium/src/third_party/depot_tools && . /danaco/programy/kod/msvc/pakiet-chromium/chromium.env",
+      "proba": "test -f /danaco/programy/kod/msvc/pakiet-chromium/chromium.env",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "kiedy_NIE_uzywac": "projekty Rust (cargo-xwin) albo C bez MSVC (mingw, zig)",
+      "wersja": "MSVC 14.51.36231, SDK 10.0.28000.2270",
+      "skill": "msvc-pakiet-chromium"
     }
   ]
 }

@@ -23,6 +23,7 @@ w historii gita (commit 732208d). Obecny pakiet to kopie plików serwera zebrane
 | `sudo bash wgraj.sh --usun` | usuwa z rejestru (`<korzeń>/programy/katalog/rejestr/*.json`) wpisy z `USUNIETE.tsv`; osobny tryb, plików pakietu nie podmienia; idempotentny |
 | `sudo bash zmiany-poza-plikami-r3.sh` | prawa blokady Fluttera (root:programy-zapis 0664 + ACL kont grupy) i nakładki `bin/flutter`, `bin/dart` w miejscu dowiązań; idempotentny |
 | `sudo bash zmiany-poza-plikami-r4.sh` | prawa zapisu Fluttera do sprawdzenia wersji: `.git` i `bin/cache` dla grupy `programy-zapis` i ACL kont grupy; idempotentny |
+| `sudo bash zmiany-poza-plikami-r5.sh` | osobne JDK 21 i LanguageTool 6.6 agenta w `/danaco/programy` (pobranie z kontrolą SHA-256 w miejsce dowiązań do `/danaco/uslugi`) i wspólna pamięć Bazela `/danaco/cache/bazelisk`; idempotentny |
 | `zbierz.sh DZIENNIK.tsv` | odświeża pakiet ze stanu serwera według dziennika zmian (kolumny: czas, wykonawca, plik_serwera, dzialanie, kopia, uzasadnienie) i przelicza `bazy.sha256` |
 | `sprawdz_bin.py`, `sprawdz_readme.py` | ścieżki w nakładkach `bin/` i README programów, których nie ma na dysku (ta sama reguła co test skilli) |
 | `sprawdz_zasoby.py` | czy `danaco_zasoby.py` widzi zasoby serwera (test bramki wymaga ponad 1000) |
@@ -56,6 +57,7 @@ osobnym poleceniem, gdy potrzeba powtórzyć zmianę na czystym serwerze:
   kroków ponawia pobrania, dlatego nie jest częścią `--usun`); na końcu wywołuje skrypty r3 i r4.
 - `sudo bash zmiany-poza-plikami-r3.sh` – blokada Fluttera i nakładki `bin/flutter`, `bin/dart`.
 - `sudo bash zmiany-poza-plikami-r4.sh` – prawa Fluttera do sprawdzenia wersji (`.git`, `bin/cache`).
+- `sudo bash zmiany-poza-plikami-r5.sh` – JDK 21 i LanguageTool agenta, pamięć Bazela (opis niżej).
 
 Cel będący na serwerze dowiązaniem (`bin/flutter`, `bin/dart` przed skryptem r3) `wgraj.sh` pomija ze statusem
 `dowiazanie`: zapis w miejscu poszedłby przez dowiązanie i nadpisał plik programu w SDK. Dowiązanie na nakładkę
@@ -111,3 +113,18 @@ programów (nowe: `plantuml`, `kokoro`, `carla`, `rdfgraphisomorphism`, `audiocp
 `ruby`, `mkvtoolnix`). `USUNIETE.tsv` wymienia 11 wpisów rejestru usuniętych, bo programów nie da się sensownie
 naprawić (powtarza je `wgraj.sh --usun`). Czego nie da się przenieść jako plik (jar PlantUML, pakiety środowisk, pamięć
 Hugging Face, cel rustup), zapisuje `zmiany-poza-plikami-w4.sh`, a prawa blokady Fluttera `zmiany-poza-plikami-r3.sh`.
+
+## Komponenty agenta poza /danaco/uslugi (runda 4)
+
+Piaskownica `run_program` nie montuje `/danaco/uslugi`, więc narzędzie agenta wskazujące tam dowiązaniem nie działało
+w niej, a Nexus ukrywał je jako usługę. Zasada: komponent roboczy agenta ma osobną instalację w `/danaco/programy`,
+usługa zostaje w `/danaco/uslugi`.
+
+- JDK 21 (Temurin 21.0.12.1+1) w `kod/java/jdk-21`, wersja i SHA-256 w `kod/java/WERSJA`; 27 nakładek JDK w `bin/`
+  (`JAVA_HOME=/danaco/programy/kod/java/jdk-21`), wpisy JDK w `rejestr/kod.json` i `web.json` (jwebserver), skill `jdk-21`.
+- LanguageTool 6.6 w `serwery/languagetool` (pliki identyczne z instalacją usługi), wersja i SHA-256 w
+  `serwery/languagetool/WERSJA`; usługa `danaco-nexus-languagetool` działa dalej z `/danaco/uslugi`.
+- Bazel: nakładki `bin/bazel` i `bin/bazelisk` ustawiają `BAZELISK_HOME=/danaco/cache/bazelisk`. W piaskownicy (bez
+  sieci, `/danaco/cache` tylko do odczytu) działają wyłącznie wersje pobrane wcześniej (9.2.0); nową wersję pobiera
+  konto serwera (`USE_BAZEL_VERSION=<wersja> bazel --version`), po czym `zmiany-poza-plikami-r5.sh` wyrównuje prawa.
+- Maven systemowy w piaskownicy czyta `/etc/maven` (wpis `maven` w `ETC_DOZWOLONE`, `backend/nexus/agent/piaskownica.py`).
