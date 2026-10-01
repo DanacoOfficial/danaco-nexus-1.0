@@ -23,7 +23,13 @@ Opis doświadczenia użytkownika w stanie zaimplementowanym. Źródła: PRD (`pr
    działają bez dodatkowej konfiguracji.
 
 ## Okno przeglądarki
-- Nowa karta `chrome://nexus-newtab` (ADR-0030): wyszukiwarka, skróty, Workspaces, kolekcje.
+- Nowa karta `chrome://nexus-newtab` (ADR-0030, makieta ADR-0042): u góry data oraz stan
+  synchronizacji i miejsca w Cloud; znak Nexus z pozdrowieniem; pole z trybami „Zapytaj Nexus”,
+  „Szukaj w sieci”, „Szukaj w plikach” (ikony), przełącznikiem incognito i podpowiedziami; rozmowa
+  z Nexusem w polu (zwijana); kafelki skrótów — własne (kafelek „Dodaj”) przed najczęściej
+  odwiedzanymi; karty „Dziś w kalendarzu”, „Ostatnie w Cloud” (typ pliku, czas zmiany), „Kolekcje”,
+  „Przestrzenie robocze” z odnośnikami „Otwórz”, „Wszystkie”, „Nowa”. `@nexus <pytanie>` w pasku
+  adresu otwiera nową kartę z pytaniem (ADR-0049).
   Pasek adresu pokazuje `chrome://newtab/` jak w Chromium.
 - Sidebar (ADR-0026): Asystent, Cloud, Kolekcje, Notatki, Historia. `Ctrl+Shift+.` pokazuje i
   chowa panel; moduły są też w menu panelu bocznego.
