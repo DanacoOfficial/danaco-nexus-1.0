@@ -54,6 +54,15 @@ async function signIn(context, label) {
     login.on('framenavigated', (frame) => frame === login.mainFrame() && console.log(`   ${label} → ${frame.url().split('?')[0]}`));
     login.on('requestfailed', (r) => console.log(`   ${label} failed ${r.url().split('?')[0]} ${r.failure()?.errorText}`));
     login.on('crash', () => console.log(`   ${label}: renderer crashed`));
+    login.on('response', (r) => {
+      const url = new URL(r.url());
+      if (url.pathname.startsWith('/oauth/')) {
+        const shown = ['client_id', 'redirect_uri', 'scope', 'response_type']
+          .map((key) => `${key}=${url.searchParams.get(key)}`)
+          .join(' ');
+        console.log(`   ${label} ${r.status()} ${r.request().method()} ${url.pathname} ${shown}`);
+      }
+    });
     login.on('close', () => console.log(`   ${label}: tab closed`));
   }
   await login.waitForURL(/\/zaloguj/, { timeout: 30_000 }).catch(async (error) => {
@@ -64,8 +73,11 @@ async function signIn(context, label) {
   await login.locator('form input:not([type=password]):not([type=hidden])').first().fill(env.NEXUS_ONE_TEST_EMAIL);
   await login.locator('input[type=password]').first().fill(env.NEXUS_ONE_TEST_HASLO);
   await login.locator('button[type=submit]').first().click();
-  await login
-    .waitForURL(/\/oauth\/nexus-one\/callback/, { timeout: 60_000 })
+  // The browser takes the callback itself and closes the sign-in tab, so either may come first.
+  await Promise.race([
+    login.waitForURL(/\/oauth\/nexus-one\/callback/, { timeout: 60_000 }),
+    login.waitForEvent('close', { timeout: 60_000 }),
+  ])
     .catch(async (error) => {
       await login.screenshot({ path: `${process.env.TMPDIR ?? tmpdir()}/sync-${label.replace(/ /g, '-')}.png` });
       throw error;
