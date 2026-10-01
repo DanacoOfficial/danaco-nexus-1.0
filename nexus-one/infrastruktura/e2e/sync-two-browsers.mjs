@@ -39,6 +39,9 @@ async function browser() {
   return chromium.launchPersistentContext(profile, {
     executablePath: chrome,
     headless: false,
+    // The Nexus web app's service worker answers /oauth/authorize with its SPA (BLOCKERS B-13);
+    // the check is about the browser and Sync, so service workers stay off until Nexus fixes it.
+    serviceWorkers: 'block',
     args: ['--no-first-run', '--force-prefers-reduced-motion', '--host-resolver-rules=MAP test.danaco-nexus.pl 127.0.0.1', ...switches],
   });
 }
@@ -95,7 +98,15 @@ async function syncActive(context, label) {
     () => /Transport State[\s\S]{0,40}Active/.test(document.body.innerText),
     null,
     { timeout: 120_000 },
-  );
+  ).catch(async (error) => {
+    // The summary of sync-internals says why (no tokens or secrets on that part of the page).
+    const text = await page.innerText('body').catch(() => '');
+    for (const label of ['Transport State', 'Disable Reasons', 'Sync Consent', 'Username',
+      'Server Connection', 'Last Token Request Result', 'Has Token', 'Auth Error']) {
+      console.log(`     ${label}: ${(text.match(new RegExp(`${label}\\s+([^\\n]*)`)) ?? [])[1]}`);
+    }
+    throw error;
+  });
   console.log(`OK   ${label}: Chromium Sync active`);
   await page.close();
 }
