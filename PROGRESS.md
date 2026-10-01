@@ -272,6 +272,9 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   Przy okazji: Chromium na desktopie synchronizuje konto w trybie „transport” (bez zgody Sync) —
   wiersz stanu nowej karty liczy stan transportu (`feat/omnibox-ask` 113a29a), test dwóch
   przeglądarek sprawdza tylko transport.
+  Sprawdzone 12:46: po wdrożeniu poprawki na przedsionek i ponownym uruchomieniu Nexus One 1003
+  w maszynie Windows Sync ma stan „Active” po 15 s (`logs/vm-sync-debug-2.log`). Dodatkowo
+  `accountcapabilities:batchGet` (wcześniej 404) — konto dorosłe, konsumenckie.
 - Sync dwóch przeglądarek na przedsionku (1002 Linux): po zalogowaniu `/oauth/authorize` daje 404
   (strona błędu Nexusa) — do wyjaśnienia; o 11:58 to samo logowanie z Windows przeszło.
 
