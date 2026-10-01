@@ -1,7 +1,7 @@
 // „Wszystko, czego potrzebujesz. W jednym miejscu” — przykłady poleceń w sześciu tematach i pokaz na żywo.
 //
 // Po lewej tematy (każdy z własną ikoną i barwą) i trzy polecenia wybranego tematu, po prawej
-// okno rozmowy: polecenie wpisuje się w pole wiadomości, Nexus odhacza kroki narzędzi i oddaje
+// okno rozmowy: polecenie wpisuje się w pole wiadomości, Nexus odhacza kolejne kroki i oddaje
 // wynik — plik albo wpis. Pokaz sam przechodzi przez wszystkie osiemnaście poleceń; staje pod
 // kursorem, poza ekranem, po „Wstrzymaj” i przy ograniczonym ruchu (wtedy od razu stan końcowy).
 
@@ -114,10 +114,10 @@ export function SekcjaPolecen() {
 
   return (
     <Sekcja id={WSTEPY_SEKCJI.wszystko.id} className="polecenia-sekcja pt-10! md:pt-14!">
-      <Naglowek nad="Przykłady" {...wstep("wszystko")} />
+      <Naglowek nad="Zobacz w działaniu" {...wstep("wszystko")} />
       <p className="mt-8 text-muted">
-        Tak brzmią zwykłe polecenia – bez menu, bez składni, bez szukania programu. Wybierz temat i zobacz, co Nexus robi z jednym
-        zdaniem.
+        Mów do Nexusa tak, jak mówisz do drugiej osoby. Wybierz temat i zobacz, jak jedno polecenie zamienia się w gotowy
+        rezultat.
       </p>
       <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-16 lg:grid-cols-12 lg:gap-10">
         <div className="min-w-0 lg:col-span-5">
@@ -223,11 +223,11 @@ export function SekcjaPolecen() {
                       {polecenie.kroki.map((krok, indeks) => {
                         const stanKroku = stan.krok > indeks ? "gotowy" : stan.krok === indeks ? "trwa" : "czeka";
                         return (
-                          <li key={krok} className="polecenia-krok flex items-center gap-2.5 text-sm" data-stan={stanKroku}>
+                          <li key={krok.tekst} className="polecenia-krok flex items-center gap-2.5 text-sm" data-stan={stanKroku}>
                             <span className="polecenia-krok-znak grid size-5 shrink-0 place-items-center rounded-full">
                               {stanKroku === "gotowy" ? <CheckIcon size={12} /> : stanKroku === "trwa" ? <span className="polecenia-krecenie size-3 rounded-full" /> : null}
                             </span>
-                            {krok}
+                            {krok.tekst}
                           </li>
                         );
                       })}
@@ -252,7 +252,7 @@ export function SekcjaPolecen() {
               )}
               {!wyslane && (
                 <p className="polecenia-podpowiedz m-auto max-w-xs text-center text-sm text-subtle">
-                  Jedno zdanie wystarczy – Nexus dobierze narzędzia, wykona pracę i odda gotowy wynik.
+                  Wystarczy jedno zdanie. Nexus zajmie się resztą i odda Ci gotowy rezultat.
                 </p>
               )}
             </div>

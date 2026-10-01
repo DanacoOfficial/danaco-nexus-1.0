@@ -1,20 +1,17 @@
 // Funkcje w grupach tematycznych, w trzech sekcjach strony: „Stworzony do pracy”, „Stworzony
 // również do życia” i „Twórczość bez granic” (wstępy z `WSTEPY_SEKCJI`, grupy z `grupyFunkcji.ts`).
 //
-// Siedemnaście kart w jednej siatce to kilka ekranów tego samego kształtu. Każda grupa to rząd: z jednej strony dwa–cztery
-// banery, z drugiej nagłówek grupy, zdanie streszczenia i animowana karta pracy (polecenie →
-// kroki narzędzi → wynik). Strony panelu zmieniają się co rząd, żeby przewijanie nie było
-// oglądaniem tego samego kształtu. Nazwy kroków pochodzą z kart grupy (`nazwyNarzedzi`), więc
-// animacja pokazuje wyłącznie narzędzia, o których karta już mówi.
+// Każda grupa ma jeden układ: po lewej nagłówek grupy i pod nim jedna animowana karta pracy
+// (polecenie → kroki → wynik), po prawej karty grupy jedna pod drugą; kolumny od góry.
+// Kroki i wynik mówią słowami klienta (`GrupaFunkcji.kroki`), bez nazw narzędzi agenta.
 
 import { useEffect, useState, type ReactNode } from "react";
 import { CheckIcon, DownloadIcon, FileIcon, Logo, MicIcon, SunIcon } from "../components/icons";
 import { DocumentIcon, ImageIcon, LayoutIcon, MailIcon, SearchIcon } from "../shell/icons";
 import { kaskada, ograniczonyRuch, useWidocznosc } from "../ruch";
 import { GRUPY_FUNKCJI, grupySekcji, kartyBezGrupy, kartyGrupy, type GrupaFunkcji, type SekcjaFunkcji } from "./grupyFunkcji";
-import { Naglowek, nazwyNarzedzi, Sekcja, wstep } from "./sekcje";
+import { Naglowek, Sekcja, wstep } from "./sekcje";
 import { WSTEPY_SEKCJI, type Karta } from "./tresc";
-import { useTlo } from "./uzyj";
 import "./akcja.css";
 
 /** Barwy legendy kart: Apricot znaczy życie, Sky pracę (tokeny marki, bez wartości własnych). */
@@ -36,16 +33,11 @@ const IKONY_GRUP: Record<string, (rozmiar: number) => ReactNode> = {
 const ikonaGrupy = (id: string, rozmiar: number) => (IKONY_GRUP[id] ?? IKONY_GRUP.papiery)(rozmiar);
 
 /** Najwyżej cztery kroki w karcie pracy — dłuższa lista nie mieści się w jednym spojrzeniu. */
-const NAJWIECEJ_KROKOW = 4;
+export const NAJWIECEJ_KROKOW = 4;
 /** Takt animacji karty pracy. */
 const TAKT_MS = 1100;
 
-function krokiGrupy(karty: Karta[]): string[] {
-  const nazwy = karty.flatMap((karta) => nazwyNarzedzi(karta.narzedzia).split(" · "));
-  return [...new Set(nazwy)].slice(0, NAJWIECEJ_KROKOW);
-}
-
-/** Karta pracy: polecenie, kroki narzędzi po kolei i wynik. Gra tylko w polu widzenia.
+/** Karta pracy: polecenie, kroki po kolei i wynik. Gra tylko w polu widzenia.
  *
  * Na telefonie jej nie ma: tam grupy stoją jedna pod drugą, a sześć okien animacji
  * wydłużało sekcję o półtora ekranu, nie mówiąc nic ponad nagłówek i karty grupy. */
@@ -141,27 +133,25 @@ function KartaPracy({ grupa, kroki, akcent }: { grupa: GrupaFunkcji; kroki: stri
 function KartaFunkcji({
   karta,
   grupa,
-  szeroka,
   indeks,
   widoczne,
 }: {
   karta: Karta;
   grupa: GrupaFunkcji;
-  szeroka: boolean;
   indeks: number;
   widoczne: boolean;
 }) {
   const akcent = barwa(karta.rodzaj);
-  const narzedzia = nazwyNarzedzi(karta.narzedzia).split(" · ");
   return (
     <article
-      className={`landing-karta karta-akcji ui-ujawnij flex flex-col p-6 ${szeroka ? "sm:col-span-2" : ""}`}
+      className="landing-karta karta-akcji ui-ujawnij flex h-full flex-col p-6"
       data-widoczny={widoczne ? "true" : "false"}
       style={{ ...kaskada(indeks + 1), "--akcent": akcent } as React.CSSProperties}
     >
-      <div className="flex items-center justify-between gap-3">
+      {/* Na komputerze ikona, tytuł i plakietka stoją w jednym wierszu – karta w kolumnie obok pokazu jest niższa. */}
+      <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3">
         <span
-          className="karta-akcji-kropka karta-akcji-znak grid size-10 place-items-center rounded-xl"
+          className="karta-akcji-kropka karta-akcji-znak col-start-1 row-start-1 grid size-10 place-items-center rounded-xl"
           style={{ color: akcent, background: `color-mix(in srgb, ${akcent} 14%, transparent)` }}
           aria-hidden="true"
         >
@@ -169,46 +159,35 @@ function KartaFunkcji({
         </span>
         {/* Rodzaj karty podany słowem, nie samą barwą kropki – barwa nie może być jedynym nośnikiem informacji. */}
         <span
-          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-fg"
+          className="col-start-3 row-start-1 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold text-fg"
           style={{ background: `color-mix(in srgb, ${akcent} 12%, transparent)` }}
         >
           {/* Barwa grupy stoi na kropce obok tekstu, sam tekst ma kontrast roli --fg (WCAG 1.4.3). */}
           <span className="size-2 rounded-full" style={{ background: akcent }} aria-hidden="true" />
           {karta.rodzaj === "zycie" ? "Życie" : "Praca"}
         </span>
+        <h4 className="karta-akcji-tytul col-span-3 row-start-2 mt-5 font-heading text-xl font-bold tracking-tight text-balance lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mt-0">
+          {karta.naglowek}
+        </h4>
       </div>
-      <h4 className="karta-akcji-tytul mt-5 font-heading text-xl font-bold tracking-tight text-balance">{karta.naglowek}</h4>
-      <p className="mt-2.5 leading-relaxed text-muted">{karta.opis}</p>
-      <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Narzędzia">
-        {narzedzia.map((narzedzie) => (
-          <li key={narzedzie} className="funkcje-narzedzie rounded-full border border-line px-2.5 py-1 text-xs text-muted">
-            {narzedzie}
-          </li>
-        ))}
-      </ul>
+      <p className="mt-2.5 leading-relaxed text-muted lg:mt-4">{karta.opis}</p>
+      {/* Plakietka: jedna korzyść karty słowami klienta. */}
+      <p className="mt-auto flex pt-5">
+        <span className="funkcje-narzedzie rounded-full border border-line px-2.5 py-1 text-xs text-muted">{karta.plakietka}</span>
+      </p>
     </article>
   );
 }
 
 function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta[]; indeks: number }) {
   const [rzad, widoczne] = useWidocznosc<HTMLDivElement>({ margines: "0px 0px -10% 0px" });
-  const prawa = indeks % 2 === 1;
   // Akcent panelu idzie za przewagą kart: więcej „życia” — Apricot, więcej „pracy” — Sky.
   const zycia = karty.filter((karta) => karta.rodzaj === "zycie").length;
   const akcent = zycia * 2 > karty.length ? BARWA_ZYCIE : zycia * 2 === karty.length ? "var(--color-brand-iris)" : BARWA_PRACA;
-  const kroki = krokiGrupy(karty);
+  const kroki = grupa.kroki.slice(0, NAJWIECEJ_KROKOW);
   return (
-    <div
-      ref={rzad}
-      className="grid gap-8 lg:grid-cols-12 lg:gap-10 lg:items-start"
-      aria-labelledby={`grupa-${grupa.id}`}
-      role="group"
-    >
-      <div
-        className={`funkcje-wjazd lg:sticky lg:top-28 lg:col-span-5 ${prawa ? "lg:order-2" : ""}`}
-        data-widoczny={widoczne ? "true" : "false"}
-        data-strona={prawa ? "prawa" : "lewa"}
-      >
+    <div ref={rzad} className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10" aria-labelledby={`grupa-${grupa.id}`} role="group">
+      <div className="lg:col-span-5">
         {/* Tekst etykiety w roli --accent (kontrast w obu motywach), barwa grupy na ikonie i kresce obok. */}
         <p className="flex items-center gap-2.5 text-xs font-semibold tracking-[0.08em] text-accent uppercase">
           <span
@@ -228,17 +207,10 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
         <p className="mt-3 leading-relaxed text-muted text-pretty">{grupa.komunikat}</p>
         <KartaPracy grupa={grupa} kroki={kroki} akcent={akcent} />
       </div>
-      <div className="grid items-start gap-4 sm:grid-cols-2 lg:col-span-7">
+      {/* Karty jedną kolumną obok tekstu i pokazu, na tablecie dwiema; rząd siatki wyrównuje ich wysokość. */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7 lg:grid-cols-1">
         {karty.map((karta, pozycja) => (
-          <KartaFunkcji
-            key={karta.naglowek}
-            karta={karta}
-            grupa={grupa}
-            // Nieparzysta liczba kart: pierwsza bierze cały rząd, reszta idzie parami.
-            szeroka={karty.length % 2 === 1 && pozycja === 0}
-            indeks={pozycja}
-            widoczne={widoczne}
-          />
+          <KartaFunkcji key={karta.naglowek} karta={karta} grupa={grupa} indeks={pozycja} widoczne={widoczne} />
         ))}
       </div>
     </div>
@@ -246,23 +218,17 @@ function RzadGrupy({ grupa, karty, indeks }: { grupa: GrupaFunkcji; karty: Karta
 }
 
 /** Nadtytuł (kreska nad nagłówkiem) sekcji funkcji. */
-const NAD: Record<SekcjaFunkcji, string> = { praca: "Praca", zycie: "Życie", tworczosc: "Twórczość" };
+const NAD: Record<SekcjaFunkcji, string> = { praca: "W pracy", zycie: "Na co dzień", tworczosc: "Dla Twoich pomysłów" };
 
 /** Jedna z trzech sekcji funkcji. Kropka Apricot oznacza życie, Sky pracę – legenda stoi tylko
  * tam, gdzie karty są obu rodzajów (w sekcjach pracy i życia każda karta ma rodzaj sekcji). */
 export function SekcjaFunkcje({ sekcja }: { sekcja: SekcjaFunkcji }) {
   const reszta = kartyBezGrupy();
-  // Tło na jednej z trzech sekcji – trzy takie same tła pod rząd zlewały się w jedną płaszczyznę.
-  const tloSekcji = useTlo("szklo-kafle", 0.6);
   const grupy = grupySekcji(sekcja);
   const ostatniaStrony = GRUPY_FUNKCJI.length - 1;
   const mieszane = new Set(grupy.flatMap(({ grupa }) => kartyGrupy(grupa).map((karta) => karta.rodzaj))).size > 1;
   return (
-    <Sekcja
-      id={WSTEPY_SEKCJI[sekcja].id}
-      className={sekcja === "praca" ? "landing-tlo" : ""}
-      style={sekcja === "praca" ? tloSekcji : undefined}
-    >
+    <Sekcja id={WSTEPY_SEKCJI[sekcja].id}>
       <Naglowek nad={NAD[sekcja]} {...wstep(sekcja)} />
       {mieszane && (
         <p className="mt-6 flex flex-wrap items-center gap-5 text-sm text-muted">

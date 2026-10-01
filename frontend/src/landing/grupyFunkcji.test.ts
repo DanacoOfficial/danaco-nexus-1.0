@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { DZIEDZINY } from "../dane/narzedzia";
 import { GRUPY_FUNKCJI, grupySekcji, kartyBezGrupy, kartyGrupy } from "./grupyFunkcji";
+import { NAJWIECEJ_KROKOW } from "./SekcjaFunkcje";
 import { DZIEN, GWARANCJE, KARTY, KROKI, NAGRANIA, ROZNICE, ZASADY } from "./tresc";
 
 describe("grupy kart w sekcji Funkcje", () => {
@@ -53,5 +55,17 @@ describe("grupy kart w sekcji Funkcje", () => {
     const tytuly = GRUPY_FUNKCJI.map((grupa) => grupa.tytul);
     expect(new Set(tytuly).size).toBe(tytuly.length);
     for (const grupa of GRUPY_FUNKCJI) expect(naglowki.has(grupa.tytul), grupa.id).toBe(false);
+  });
+
+  it("pokaz pracy grupy ma jeden do czterech kroków słowami klienta, bez nazw narzędzi", () => {
+    const nazwy = new Set(DZIEDZINY.flatMap((dziedzina) => dziedzina.narzedzia.map((narzedzie) => narzedzie.nazwa)));
+    for (const grupa of GRUPY_FUNKCJI) {
+      expect(grupa.kroki.length, grupa.id).toBeGreaterThan(0);
+      expect(grupa.kroki.length, grupa.id).toBeLessThanOrEqual(NAJWIECEJ_KROKOW);
+      for (const krok of [...grupa.kroki, grupa.wynik]) {
+        expect(nazwy.has(krok), `${grupa.id}: ${krok}`).toBe(false);
+        expect(krok, grupa.id).not.toMatch(/\b[a-z]+_[a-z_]+\b| · /);
+      }
+    }
   });
 });

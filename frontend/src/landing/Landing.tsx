@@ -243,7 +243,7 @@ export function MenuMobilne({ aktywna }: { aktywna: string }) {
       {otwarte && (
         <div
           id="menu-strony"
-          className="safe-top fixed inset-x-0 top-16 z-(--z-sticky) max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-glass px-4 pb-6 backdrop-blur-xl"
+          className="safe-top fixed inset-x-0 top-16 z-(--z-sticky) max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-app/95 px-4 pb-6 backdrop-blur-xl"
         >
           <nav className="flex flex-col gap-0.5 pt-2" aria-label="Sekcje strony">
             {SEKCJE_NAWIGACJI.map(({ id, etykieta }) => (
@@ -278,7 +278,7 @@ export function MenuMobilne({ aktywna }: { aktywna: string }) {
   );
 }
 
-/** Pasek nawigacji: przezroczysty nad hero, szklany po przewinięciu. */
+/** Pasek nawigacji: przezroczysty nad hero, po przewinięciu tło strony w 90% z rozmyciem – treść pod paskiem nie prześwituje. */
 function Nawigacja() {
   const [szklo, setSzklo] = useState(false);
   const wejscie = useWejscieDoAplikacji();
@@ -292,20 +292,20 @@ function Nawigacja() {
   return (
     <header
       className={`safe-top fixed inset-x-0 top-0 z-(--z-sticky) transition-colors duration-(--duration-base) ${
-        szklo ? "border-b border-line bg-glass backdrop-blur-xl" : "border-b border-transparent"
+        szklo ? "border-b border-line bg-app/90 backdrop-blur-xl" : "border-b border-transparent"
       }`}
     >
       <div className={`${PASMO} flex h-16 items-center gap-4 xl:gap-6`}>
         <a href="#top" className="flex items-center" aria-label="Danaco Nexus – początek strony">
           <LogotypStrony height={24} />
         </a>
-        <nav className="hidden items-center gap-4 text-sm text-muted lg:flex xl:gap-6" aria-label="Sekcje strony">
+        <nav className="hidden items-center text-sm lg:flex xl:gap-0.5" aria-label="Sekcje strony">
           {SEKCJE_NAWIGACJI.map(({ id, etykieta }) => (
             <a
               key={id}
               href={`#${id}`}
               aria-current={aktywna === id ? "true" : undefined}
-              className="whitespace-nowrap transition-colors hover:text-fg aria-[current]:text-fg"
+              className="pasek-zakladka px-1.5 xl:px-2"
             >
               {etykieta}
             </a>
@@ -314,13 +314,13 @@ function Nawigacja() {
         <div className="ml-auto flex items-center gap-2">
           <a
             href="/wyprobuj"
-            className="hidden h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-fg lg:inline-flex xl:px-4"
+            className="pasek-zakladka hidden px-3 font-medium lg:inline-flex xl:px-4"
           >
             Wypróbuj
           </a>
           <a
             href={wejscie.adres}
-            className="hidden h-9 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-muted transition-colors hover:text-fg sm:inline-flex xl:px-4"
+            className="pasek-zakladka hidden px-3 font-medium sm:inline-flex xl:px-4"
           >
             {wejscie.etykieta}
           </a>
@@ -335,7 +335,7 @@ function Nawigacja() {
 /** Ikony odznak pierwszego ekranu, w kolejności `HERO_ODZNAKI`. */
 const IKONY_ODZNAK = [CheckIcon, CheckIcon, GlobeIcon, PhoneIcon];
 
-/** Odznaki pod przyciskami; „Bez rejestracji” prowadzi na konto próbne. */
+/** Odznaki pod przyciskami; „Bez rejestracji” wygląda jak pozostałe, a cała odznaka prowadzi na konto próbne. */
 function OdznakiHero() {
   return (
     <ul className="mx-auto flex max-w-[45rem] flex-wrap justify-center gap-2" aria-label="W skrócie">
@@ -347,7 +347,7 @@ function OdznakiHero() {
             {adres ? (
               <a href={adres} className="hero-odznaka">
                 {ikona}
-                <span className="odsylacz-w-tekscie">{etykieta}</span>
+                {etykieta}
               </a>
             ) : (
               <span className="hero-odznaka">
@@ -381,7 +381,7 @@ function Hero() {
       <TloNaZywo nazwa="aurora" hero opcje={{ maska: "obie", intensywnosc: 0.9, wstega: 0.75 }} />
       <LukHero />
       <div className={`${PASMO} hero-tresc text-center`}>
-        <h1 className="font-heading text-[6rem] leading-[0.9] font-bold tracking-tighter sm:text-[clamp(8rem,17vw,15rem)]">
+        <h1 className="font-heading text-[clamp(6rem,19vw,20rem)] leading-[0.9] font-bold tracking-tighter">
           <Kaskada tekst={HERO_MARKA} krok={1} className="aurora-tekst" />
         </h1>
         <HeroWarianty style={{ "--opoznienie": opoznienieKroku(2) } as React.CSSProperties} />
@@ -437,7 +437,7 @@ export function Stopka() {
           <LogotypStrony height={26} />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
             Danaco Nexus to osobisty asystent AI w chmurze – do pism, skanów, zdjęć, nagrań i poczty.
-            Mówisz, co ma powstać, a odbierasz gotowy plik. Rozmowy i pliki zostają w Twojej przestrzeni.
+            Mówisz, co ma powstać, a odbierasz gotowy plik. Rozmowy i pliki zostają na Twoim koncie.
           </p>
           <a
             href="/wyprobuj"

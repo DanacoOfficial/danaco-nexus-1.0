@@ -44,11 +44,37 @@
     color: var(--muted);
     transition:
       border-color var(--duration-base) var(--easing-standard),
+      background-color var(--duration-base) var(--easing-standard),
       color var(--duration-base) var(--easing-standard);
   }
-  a.hero-odznaka:hover {
+  a.hero-odznaka:hover,
+  a.hero-odznaka:focus-visible {
     color: var(--fg);
     border-color: var(--line-strong);
+    background: color-mix(in srgb, var(--raised) 75%, transparent);
+  }
+
+  /* ── Pasek nawigacji: zakładki, „Wypróbuj” i „Zaloguj się” ───── */
+  /* Przygaszony tekst w spoczynku; najechanie i fokus dają pełny tekst na pigułce w barwie akcentu. */
+  .pasek-zakladka {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    color: var(--muted);
+    transition:
+      color var(--duration-fast) var(--easing-standard),
+      background-color var(--duration-fast) var(--easing-standard);
+  }
+  .pasek-zakladka:hover,
+  .pasek-zakladka:focus-visible {
+    color: var(--fg);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .pasek-zakladka[aria-current] {
+    color: var(--fg);
   }
 
   /* ── Hero: scena produktu na szerokość pasma ──────────────────── */

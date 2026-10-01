@@ -28,7 +28,7 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
     kroki: [
       "Otwórz danaco-nexus.pl w Chrome.",
       "Stuknij „Pobierz Nexus”.",
-      "Potwierdź – ikona pojawi się na ekranie głównym.",
+      "Potwierdź, a ikona pojawi się na ekranie głównym.",
     ],
   },
   ios: {
@@ -41,18 +41,18 @@ const KROKI: Record<Platforma, { etykieta: string; ikona: ComponentType<IconProp
 /** Trzy rzeczy, które warto wiedzieć po krokach instalacji. */
 const ZALETY_INSTALACJI: { tytul: string; opis: string; ikona: ComponentType<IconProps> }[] = [
   {
-    tytul: "Pięć wejść do jednej usługi",
-    opis: "Przeglądarka, osobne okno, aplikacja na Androida, Nexus Desktop na Windows i dodatek do przeglądarki. Cała praca dzieje się po stronie usługi – każde wejście jest tylko dodatkiem do niej.",
+    tytul: "Pracujesz tam, gdzie Ci wygodnie",
+    opis: "Przeglądarka, własne okno, aplikacja na Androida, Nexus Desktop na Windows albo dodatek do przeglądarki. Wszędzie czeka na Ciebie Twoje konto i cała dotychczasowa praca.",
     ikona: CloudIcon,
   },
   {
-    tytul: "Ta sama przestrzeń wszędzie",
-    opis: "Telefon, tablet i komputer otwierają te same rozmowy i pliki.",
+    tytul: "Zaczynasz na telefonie, kończysz na komputerze",
+    opis: "Rozmowy i pliki są wspólne dla wszystkich Twoich urządzeń, więc pracę kontynuujesz tam, gdzie akurat jesteś.",
     ikona: DevicesIcon,
   },
   {
-    tytul: "Działa też w przeglądarce",
-    opis: "Bez instalacji aplikacja otwiera się w zwykłej karcie przeglądarki.",
+    tytul: "Instalacja nie jest konieczna",
+    opis: "Nexus działa również w zwykłej karcie przeglądarki, bez instalowania czegokolwiek.",
     ikona: GlobeIcon,
   },
 ];
@@ -127,9 +127,9 @@ export function InstallSection() {
         instalacji po prawej, wyśrodkowane względem siebie. Na telefonie pokaz wchodzi zaraz pod
         nagłówek – widać, o czym mowa, zanim przyjdą kroki. */}
       <Naglowek
-        nad="Instalacja"
-        tytul="Instalacja w kilka sekund, z przeglądarki"
-        akapit="Nexus pracuje na serwerze, a na urządzeniu zostaje tylko okno – z ikoną na pulpicie i ekranie głównym, bez paska adresu. Sklep z aplikacjami nie bierze w tym udziału. Ta sama przestrzeń otwiera się na telefonie, tablecie i komputerze. Chcesz więcej? Dołóż aplikację na Androida, Nexus Desktop na Windows albo dodatek do przeglądarki."
+        nad="Zawsze pod ręką"
+        tytul="Nexus na każdym Twoim urządzeniu"
+        akapit="Nexusa instalujesz prosto z przeglądarki, w kilka sekund i bez sklepu z aplikacjami. Na pulpicie albo ekranie głównym pojawi się ikona, a aplikacja otworzy się we własnym oknie. Na telefonie, tablecie i komputerze czekają na Ciebie Twoje rozmowy i pliki. Jeśli chcesz, dodasz też aplikację na Androida, Nexus Desktop na Windows albo dodatek do przeglądarki."
       />
       <div className="mt-12 grid grid-cols-1 items-center gap-10 lg:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
         <div className="min-w-0 lg:order-2">
@@ -215,11 +215,11 @@ export function InstallSection() {
         ))}
       </ul>
       <p className="mt-6 text-center text-sm text-muted">
-        Instalacja jest wygodą, nie warunkiem –{" "}
+        Chcesz najpierw zobaczyć Nexusa w działaniu?{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          wejdź na /wyprobuj
+          Otwórz go bez rejestracji
         </a>{" "}
-        i pracuj w karcie przeglądarki, bez konta.
+        i wypróbuj w karcie przeglądarki.
       </p>
     </Sekcja>
   );

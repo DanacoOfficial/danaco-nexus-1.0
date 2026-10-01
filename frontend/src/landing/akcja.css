@@ -49,21 +49,6 @@
   color: color-mix(in srgb, var(--akcent) 35%, var(--fg));
 }
 
-/* ── Funkcje: wjazd panelu z boku ─────────────────────────────────── */
-
-.funkcje-wjazd {
-  transition:
-    opacity var(--duration-slow) var(--easing-enter),
-    transform var(--duration-slow) var(--easing-enter);
-}
-.funkcje-wjazd[data-widoczny="false"] {
-  opacity: 0;
-  transform: translateX(calc(var(--distance-medium) * -2));
-}
-.funkcje-wjazd[data-strona="prawa"][data-widoczny="false"] {
-  transform: translateX(calc(var(--distance-medium) * 2));
-}
-
 /* ── Funkcje: okno karty pracy ────────────────────────────────────── */
 
 .funkcje-okno {

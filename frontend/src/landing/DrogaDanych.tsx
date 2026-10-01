@@ -13,7 +13,7 @@ const ZAWARTOSC_SERWERA = [
   "Baza wiedzy",
   "Narzędzia",
   "Chmura osobista",
-  "Sesje i hasła",
+  "Hasła i logowanie",
 ];
 
 function Lacznik({ podpis }: { podpis: string }) {
@@ -41,7 +41,7 @@ export function DrogaDanych() {
           <WindowsIcon size={22} /> Komputer
         </span>
       </div>
-      <Lacznik podpis="HTTPS" />
+      <Lacznik podpis="Szyfrowane połączenie" />
       <div className="droga-serwer rounded-lg border border-accent/40 bg-accent-soft/40 p-5">
         <p className="text-center font-heading text-lg font-bold">
           Serwer Danaco
@@ -57,9 +57,9 @@ export function DrogaDanych() {
           ))}
         </ul>
       </div>
-      <Lacznik podpis="tylko treść bieżącego zadania" />
+      <Lacznik podpis="Tylko to, czego wymaga zadanie" />
       <p className="rounded-lg border border-dashed border-line-strong px-4 py-3 text-center text-sm">
-        Silnik Nexusa · rozumowanie i plan
+        Silnik Nexusa, który planuje pracę
       </p>
     </div>
   );

@@ -85,8 +85,10 @@ export function Sekcja({
   className?: string;
   style?: React.CSSProperties;
 }) {
+  // Kotwica z menu stawia górną krawędź sekcji tuż pod paskiem nawigacji: margines przewijania
+  // równa się wysokości paska (`h-16` i kreska `border-b` w `Nawigacja`, Landing.tsx, plus wcięcie ekranu u góry).
   return (
-    <section id={id} className={`relative scroll-mt-24 py-20 md:py-28 ${className}`} style={style}>
+    <section id={id} className={`relative scroll-mt-[calc(4rem+1px+env(safe-area-inset-top))] py-16 md:py-20 ${className}`} style={style}>
       <div className={PASMO}>{children}</div>
     </section>
   );
@@ -187,11 +189,11 @@ export function SekcjaKroki() {
   const tloSekcji = useTlo("cieply-swit", 0.7);
   return (
     <Sekcja id={WSTEPY_SEKCJI.czas.id} className="landing-tlo" style={tloSekcji}>
-      <Naglowek nad="Jak to działa" {...wstep("czas")} srodek />
+      <Naglowek nad="Krok po kroku" {...wstep("czas")} srodek />
       {/* Przykład pod wstępem: jedno zdanie, które rozpisują „przed i po” oraz cztery karty kroków niżej. */}
       <p className="mx-auto mt-12 max-w-3xl text-center leading-relaxed text-muted text-pretty md:mt-14">
-        „Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Resztę rozpisuje Nexus, a Ty widzisz
-        każdy krok.
+        „Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Tyle wystarczy. Resztą zajmie się
+        Nexus, a Ty możesz śledzić każdy etap pracy.
       </p>
       <PrzedIPo />
       {/* Kreska postępu biegnie przez numery kroków i rysuje się, gdy siatka wejdzie w kadr. */}
@@ -219,11 +221,11 @@ export function SekcjaKroki() {
         ))}
       </ol>
       <p className="mt-10 text-center text-sm text-muted">
-        Te same cztery kroki ruszą przy Twoim zdjęciu.{" "}
+        Wypróbuj to na własnym zdjęciu.{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          Wejdź na /wyprobuj
-        </a>{" "}
-        i wgraj jedno – plik dostaniesz w tej samej rozmowie.
+          Otwórz Nexusa bez rejestracji
+        </a>
+        , dodaj zdjęcie i odbierz gotową kartkę bez wychodzenia z rozmowy.
       </p>
     </Sekcja>
   );
@@ -242,7 +244,7 @@ export function SekcjaRoznice() {
   const [element, widoczne] = useWidocznosc<HTMLUListElement>();
   return (
     <Sekcja id={WSTEPY_SEKCJI.dzialanie.id}>
-      <Naglowek nad="Czym to się różni" {...wstep("dzialanie")} srodek />
+      <Naglowek nad="Co wyróżnia Nexusa" {...wstep("dzialanie")} srodek />
       {/* Cztery karty w jednym rzędzie na pełną szerokość pasma; każda w innej barwie marki,
           która pod kursorem zapala obwódkę i poświatę karty. */}
       <ul ref={element} className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -273,11 +275,11 @@ export function SekcjaRoznice() {
         })}
       </ul>
       <p className="mt-10 text-center text-sm text-muted">
-        Sprawdzisz to na własnym dokumencie.{" "}
+        Przekonaj się na własnym dokumencie.{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
-          Otwórz aplikację bez rejestracji
+          Otwórz Nexusa bez rejestracji
         </a>{" "}
-        i zleć pierwsze zadanie.
+        i powierz mu pierwsze zadanie.
       </p>
     </Sekcja>
   );
@@ -317,7 +319,7 @@ export function SekcjaRuch() {
   const [siatka, widoczne] = useWidocznosc<HTMLDivElement>();
   return (
     <Sekcja id={WSTEPY_SEKCJI.rutyna.id}>
-      <Naglowek nad="W ruchu" {...wstep("rutyna")} srodek />
+      <Naglowek nad="Prosto i wygodnie" {...wstep("rutyna")} srodek />
       <div ref={siatka} className="mt-14 grid gap-4 sm:grid-cols-2">
         {NAGRANIA.map((nagranie, indeks) => (
           <figure
@@ -356,7 +358,7 @@ export { SekcjaFunkcje } from "./SekcjaFunkcje";
  * wejścia na stronę – dekodowanie obrazu, którego nikt nie widzi, kosztuje baterię.
  */
 /** Podpis w rogu kafla filmu – ten sam tekst wchodzi do nazwy dostępnej przycisku. */
-const METRYKA_FILMU = "60 s · lektor PL · napisy PL i EN";
+const METRYKA_FILMU = "Minuta z lektorem, napisy po polsku i angielsku";
 
 function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => void }) {
   const zajawka = useRef<HTMLVideoElement>(null);
@@ -371,8 +373,8 @@ function KafelFilmu({ film, onOtworz }: { film: FilmPromocyjny; onOtworz: () => 
   return (
     // `landing-karta` daje uniesienie, obrys i cień pod kursorem jak w pozostałych sekcjach;
     // przycinanie stoi piętro niżej, bo `overflow-hidden` na karcie uciąłby jej cień.
-    <article ref={kafel} className="landing-karta group/kafel">
-      <div className="overflow-hidden rounded-[inherit] bg-app">
+    <article ref={kafel} className="landing-karta group/kafel h-full">
+      <div className="h-full overflow-hidden rounded-[inherit] bg-app">
         <button
           type="button"
           onClick={onOtworz}
@@ -487,10 +489,10 @@ export function SekcjaFilmy() {
           Na czas odtwarzania gaśnie: film ma własne ziarno w materiale, a nakładanie
           drugiej warstwy brudzi obraz. */}
       <WarstwaZiarna ukryta={otwarty !== null} />
-      <Naglowek nad="Filmy" {...wstep("dlaCiebie")} srodek />
+      <Naglowek nad="Zobacz na filmie" {...wstep("dlaCiebie")} srodek />
       <div ref={kafle} className="mt-14 grid gap-8 md:grid-cols-2">
         {FILMY.map((film, indeks) => (
-          <div key={film.id} className="ui-ujawnij" data-widoczny={widoczne ? "true" : "false"} style={kaskada(indeks)}>
+          <div key={film.id} className="ui-ujawnij h-full" data-widoczny={widoczne ? "true" : "false"} style={kaskada(indeks)}>
             <KafelFilmu film={film} onOtworz={() => setOtwarty(film)} />
           </div>
         ))}
@@ -521,9 +523,9 @@ export function SekcjaPrywatnosc() {
     <Sekcja id="prywatnosc" className="landing-tlo" style={tloSekcji}>
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
         <Naglowek
-          nad="Prywatność"
-          tytul="Do zadania idzie tylko to, co potrzebne"
-          akapit="Każde konto dostaje własną przestrzeń w chmurze Nexusa – 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Leżą w niej Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Widzisz je tylko Ty: konta nie zaglądają do siebie nawzajem. Co dokładnie wychodzi poza serwer, opisuje karta o serwerze w Unii Europejskiej poniżej."
+          nad="Prywatność i bezpieczeństwo"
+          tytul="Twoje dane pod dobrą ochroną"
+          akapit="Każde konto ma w chmurze Nexusa własne, oddzielone miejsce: 1 GB w planie Osobistym, 2 GB w Pro i 2 GB na osobę w Grupie. Trafiają tam Twoje pliki, historia rozmów, baza wiedzy i wyniki pracy. Dostęp do nich masz tylko Ty, bo żadne konto nie widzi zawartości innego. Co dokładnie wychodzi poza serwer, wyjaśnia karta o serwerze w Unii Europejskiej poniżej."
         />
         <DrogaDanych />
       </div>
@@ -616,9 +618,9 @@ export function SekcjaZaufanie() {
   return (
     <Sekcja id="zaufanie">
       <Naglowek
-        nad="Zaufanie"
-        tytul="Zobacz wynik, zanim zaczniesz"
-        akapit="Pobierz kartkę do druku, arkusz z faktur i notatkę z nagrania – takie pliki Nexus oddaje po jednym poleceniu. Pod spodem konkretne liczby zamiast obietnic."
+        nad="Efekty do pobrania"
+        tytul="Zobacz efekty, zanim zaczniesz"
+        akapit="Pobierz przykładowe pliki i oceń ich jakość na własne oczy. Każdy z nich Nexus przygotował na podstawie jednego polecenia. Niżej znajdziesz liczby, które sprawdzisz w aplikacji."
         srodek
       />
       <PrzykladyDoPobrania />
@@ -714,14 +716,14 @@ export function SekcjaCennik() {
   return (
     <Sekcja id="cennik">
       <Naglowek
-        nad="Cennik"
+        nad="Plany i ceny"
         tytul="Płacisz za pracę, którą Nexus wykona za Ciebie"
         akapit={[
-          "Plan Osobisty zaczynasz od 7 dni próbnych – kartę podajesz na początku, a zrezygnować możesz w każdym dniu próby.",
+          "Plan Osobisty zaczynasz od 7 dni próbnych. Kartę podajesz na początku, a zrezygnować możesz w każdym dniu okresu próbnego.",
           "Pro i Grupa rozliczają się co miesiąc od pierwszego dnia.",
           // Krotność zakresu i ceny z cennika serwera; bez cennika zdania nie ma.
           zdanieOPlanieWiekszym(zServera),
-          "Zanim zapłacisz, aplikację otworzysz pod /wyprobuj – bez konta i bez karty.",
+          "Zanim zapłacisz, możesz wypróbować Nexusa bez rejestracji i bez karty.",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -810,9 +812,9 @@ export function SekcjaPytania() {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
           <Naglowek
-            nad="Pytania"
-            tytul="Najczęstsze pytania"
-            akapit="Krótkie odpowiedzi o plikach, prywatności, cenach i instalacji – opisują to, co Nexus robi dziś, a nie plany na przyszłość. Jeśli czegoś tu brakuje, sprawdź to pod /wyprobuj albo napisz do nas."
+            nad="Warto wiedzieć"
+            tytul="Odpowiedzi na najczęstsze pytania"
+            akapit="Zebraliśmy tu odpowiedzi na pytania o pliki, prywatność, ceny i instalację. Opisują to, co Nexus potrafi już dziś. Jeśli czegoś brakuje, wypróbuj Nexusa bez rejestracji albo napisz do nas."
           />
           {przycisk("mt-8 hidden lg:inline-flex")}
           <p className="mt-6 text-sm text-muted">
@@ -866,7 +868,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
       {/* Brama do własnej przestrzeni: łuk na żywo zamiast klatki, z klatką pod spodem. */}
       <TloNaZywo nazwa="luk" opcje={{ intensywnosc: 0.8 }} />
       {/* Panel na całą szerokość paska – krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
-      <div className="brama-panel relative isolate my-6 overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:my-12 md:px-12 md:py-28">
+      <div className="brama-panel relative isolate overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:px-12 md:py-28">
         <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">{tytul}</h2>
         <p className={`mx-auto mt-4 max-w-(--container-prose) ${KLASA_PODTYTULU}`}>{podtytul}</p>
         <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">{akapit}</p>
@@ -882,9 +884,9 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
         </div>
         <p className="mt-5 text-sm text-muted">
           <a href="/wyprobuj" className="odsylacz-w-tekscie">
-            Wejdź na /wyprobuj
+            Wypróbuj Nexusa bez rejestracji
           </a>{" "}
-          i przepisz jeden skan – plik dostaniesz w tej samej rozmowie. Konto próbne działa 2 dni i nie wymaga karty.
+          na własnym zadaniu. Konto próbne działa przez 2 dni i nie wymaga podawania karty.
         </p>
       </div>
     </Sekcja>
