@@ -594,6 +594,18 @@
       <message name="IDS_NEXUS_ASSISTANT_FROM_APP" desc="A conversation was started in the Nexus app.">
         in the Nexus app
       </message>
+      <message name="IDS_NEXUS_NEWTAB_ATTACH" desc="Paperclip button and list: files that go with the next question to the assistant.">
+        Attach files
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_ATTACH_SEARCH" desc="Field searching Nexus Cloud files to attach.">
+        Search Cloud
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_ATTACH_COMPUTER" desc="Button attaching files from the computer (they are put in Nexus Cloud first).">
+        From this computer
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_ATTACH_REMOVE" desc="Accessible name of the button removing an attachment; $1 is the file name.">
+        Remove attachment <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>

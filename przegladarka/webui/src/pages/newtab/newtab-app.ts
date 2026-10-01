@@ -54,6 +54,12 @@ const MODE_ICONS: Record<Mode, ReturnType<typeof svg>> = {
     fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
 };
 
+// Files attached from the computer go to this Cloud folder first: Nexus takes conversation
+// files from the Cloud (POST /api/cloud/do-rozmowy) when the browser signs in with a token.
+const ATTACHMENTS_FOLDER = '/Nexus One';
+const PAPERCLIP = svg`<path d="M11.5 6.5 7.2 10.8a1.6 1.6 0 0 1-2.3-2.3l4.6-4.6a2.6 2.6 0 0 1 3.7 3.7l-4.8 4.8a3.6 3.6 0 0 1-5.1-5.1L7.6 3"
+  fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+
 const SUGGESTIONS: StringKey[] = [
   'newtabSuggestPlan',
   'newtabSuggestEmail',
@@ -161,6 +167,10 @@ export class NexusNewTabApp extends LitElement {
     shortcuts: { state: true },
     adding: { state: true },
     shortcutError: { state: true },
+    attachments: { state: true },
+    attaching: { state: true },
+    attachResults: { state: true },
+    uploading: { state: true },
   };
 
   declare mode: Mode;
@@ -188,6 +198,11 @@ export class NexusNewTabApp extends LitElement {
   declare shortcuts: TopSite[];
   declare adding: boolean;
   declare shortcutError: boolean;
+  /** Cloud files that go with the next question (the mock-up's paperclip). */
+  declare attachments: CloudEntry[];
+  declare attaching: boolean;
+  declare attachResults: CloudEntry[] | undefined;
+  declare uploading: boolean;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -210,6 +225,9 @@ export class NexusNewTabApp extends LitElement {
     this.shortcuts = [];
     this.adding = false;
     this.shortcutError = false;
+    this.attachments = [];
+    this.attaching = false;
+    this.uploading = false;
   }
 
   protected override createRenderRoot() {
@@ -360,8 +378,20 @@ export class NexusNewTabApp extends LitElement {
       { role: 'user', text, status: 'done' },
       { role: 'assistant', text: '', status: 'streaming' },
     ];
+    const paths = this.attachments.map((entry) => entry.path);
+    this.attachments = [];
+    this.attaching = false;
+    const cloud = this.cloud();
+    const answer = paths.length
+      ? this.conversation().askWithFiles(
+          text,
+          paths,
+          (files, message, id) => cloud.toConversation(files, message, id),
+          signal,
+        )
+      : this.conversation().ask(text, signal);
     try {
-      for await (const chunk of this.conversation().ask(text, signal)) {
+      for await (const chunk of answer) {
         this.patchLast({ text: this.turns.at(-1)!.text + chunk });
       }
       this.patchLast({ status: 'done' });
@@ -376,6 +406,121 @@ export class NexusNewTabApp extends LitElement {
 
   stop() {
     this.controller?.abort();
+  }
+
+  /** Cloud files matching `text` for the attachment list. */
+  async searchAttachments(text: string) {
+    const query = text.trim();
+    if (!query) {
+      this.attachResults = undefined;
+      return;
+    }
+    try {
+      this.attachResults = (await this.cloud().search(query)).filter(
+        (entry) => entry.type === 'file',
+      );
+    } catch (error) {
+      this.error = errorKey(error);
+    }
+  }
+
+  attach(entry: CloudEntry) {
+    if (!this.attachments.some((item) => item.path === entry.path)) {
+      this.attachments = [...this.attachments, entry];
+    }
+  }
+
+  detach(path: string) {
+    this.attachments = this.attachments.filter((entry) => entry.path !== path);
+  }
+
+  /** Puts files from the computer in the Cloud folder of Nexus One and attaches them. */
+  async attachFromComputer(files: FileList | File[]) {
+    const cloud = this.cloud();
+    this.uploading = true;
+    try {
+      await cloud.ensureFolder(ATTACHMENTS_FOLDER);
+      for (const file of files) {
+        const path = `${ATTACHMENTS_FOLDER}/${file.name}`;
+        await cloud.upload(file, path);
+        this.attach({ path, name: file.name, type: 'file', size: file.size } as CloudEntry);
+      }
+    } catch (error) {
+      this.error = errorKey(error);
+    } finally {
+      this.uploading = false;
+    }
+  }
+
+  private renderAttach() {
+    return html`${
+      this.attachments.length
+        ? html`<ul class="attachments" aria-label=${t('newtabAttach')}>
+            ${this.attachments.map(
+              (entry) =>
+                html`<li class="chip attachments__item">
+                  ${entry.name}
+                  <button
+                    type="button"
+                    class="attachments__remove"
+                    aria-label=${t('newtabAttachRemove', entry.name)}
+                    @click=${() => this.detach(entry.path)}
+                  >
+                    ×
+                  </button>
+                </li>`,
+            )}
+          </ul>`
+        : nothing
+    }
+    ${
+      this.attaching
+        ? html`<div class="attach" role="group" aria-label=${t('newtabAttach')}>
+            <input
+              class="attach__search"
+              type="search"
+              aria-label=${t('newtabAttachSearch')}
+              placeholder=${t('newtabAttachSearch')}
+              @input=${(e: Event) =>
+                void this.searchAttachments((e.target as HTMLInputElement).value)}
+            />
+            <label class="chip attach__computer">
+              ${this.uploading ? t('loading') : t('newtabAttachComputer')}
+              <input
+                type="file"
+                multiple
+                hidden
+                ?disabled=${this.uploading}
+                @change=${(e: Event) => {
+                  const input = e.target as HTMLInputElement;
+                  if (input.files?.length) void this.attachFromComputer(input.files);
+                }}
+              />
+            </label>
+            ${
+              this.attachResults
+                ? this.attachResults.length
+                  ? html`<ul class="files">
+                      ${this.attachResults.map(
+                        (entry) =>
+                          html`<li>
+                            <button
+                              type="button"
+                              class="files__row"
+                              @click=${() => this.attach(entry)}
+                            >
+                              <span class="files__name">${entry.name}</span>
+                              <small>${entry.path}</small>
+                            </button>
+                          </li>`,
+                      )}
+                    </ul>`
+                  : html`<p class="composer__empty">${t('cloudNoResults')}</p>`
+                : nothing
+            }
+          </div>`
+        : nothing
+    }`;
   }
 
   /** Collapses or expands the conversation and remembers the choice (Nexus settings). */
@@ -534,6 +679,19 @@ export class NexusNewTabApp extends LitElement {
           @keydown=${(e: KeyboardEvent) => this.onKeydown(e)}
         ></textarea>
         ${
+          ask && this.config?.signedIn
+            ? html`<button
+                type="button"
+                class="composer__attach"
+                aria-label=${t('newtabAttach')}
+                aria-expanded=${this.attaching ? 'true' : 'false'}
+                @click=${() => (this.attaching = !this.attaching)}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">${PAPERCLIP}</svg>
+              </button>`
+            : nothing
+        }
+        ${
           this.streaming
             ? html`<button type="button" class="composer__send" @click=${() => this.stop()}>
                 ${t('assistantStop')}
@@ -548,6 +706,7 @@ export class NexusNewTabApp extends LitElement {
               </button>`
         }
       </div>
+      ${ask ? this.renderAttach() : nothing}
       ${this.mode === 'files' ? this.renderFiles(this.files) : nothing}
       ${
         ask

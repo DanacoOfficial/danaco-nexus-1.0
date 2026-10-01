@@ -28,6 +28,8 @@ let bridge: FakeBridge;
 let requests: { url: string; body: unknown; headers: Headers }[];
 /** Requests to the Nexus file API (recent files, file search), kept apart from the chat. */
 let cloudRequests: URL[];
+/** JSON bodies of POST requests to the file API, by path. */
+let cloudPosts: Record<string, unknown>;
 let cloud: (url: URL) => Response;
 /** The Nexus calendar (`/api/nexus-one/kalendarz/nastepne`); refused by default (no scope). */
 let calendar: () => Response;
@@ -40,6 +42,10 @@ function page(
     const request = new Request(input, init);
     if (request.url.includes('/api/cloud/')) {
       cloudRequests.push(new URL(request.url));
+      if (request.method === 'POST') {
+        const text = await request.clone().text();
+        cloudPosts[new URL(request.url).pathname] = text ? JSON.parse(text) : undefined;
+      }
       return cloud(new URL(request.url));
     }
     if (request.url.includes('/api/nexus-one/kalendarz/')) return calendar();
@@ -68,6 +74,7 @@ beforeEach(() => {
   bridge = install();
   requests = [];
   cloudRequests = [];
+  cloudPosts = {};
   cloud = () => json({ path: '/', folder: null, entries: [] });
   calendar = () => json({ detail: 'Brak wymaganego zakresu.' }, 403);
 });
@@ -569,5 +576,89 @@ describe('new tab files', () => {
     expect(element.files).toBeUndefined();
     click(button(element, 'See plans'));
     expect(bridge.opened.at(-1)).toBe('https://nexus.test/c');
+  });
+});
+
+describe('new tab attachments', () => {
+  const files = (url: URL) => {
+    if (url.pathname === '/api/cloud/szukaj') {
+      return url.searchParams.get('q') === 'nic'
+        ? json([])
+        : json([FILE, { ...FILE, path: '/Docs', name: 'Docs', type: 'folder' }]);
+    }
+    if (url.pathname === '/api/cloud/folder') return json({ detail: 'exists' }, 409);
+    if (url.pathname === '/api/cloud/plik') return json({});
+    if (url.pathname === '/api/cloud/do-rozmowy')
+      return json({ conversation_id: 'c-1', run_id: 'r-1' });
+    return json({ path: '/', folder: null, entries: [] });
+  };
+
+  async function search(element: NexusNewTabApp, text: string) {
+    const field = element.querySelector<HTMLInputElement>('.attach__search')!;
+    field.value = text;
+    field.dispatchEvent(new Event('input'));
+    await settle(element);
+  }
+
+  it('sends Cloud files and files from the computer with the question', async () => {
+    cloud = files;
+    const element = page(nexusApi([['Gotowe.']]));
+    await until(() => element.querySelector('.composer__attach') !== null);
+    click(element.querySelector<HTMLElement>('.composer__attach')!);
+    await settle(element);
+    await search(element, 'plan');
+    await until(() => element.querySelectorAll('.attach .files__row').length === 1);
+    click(element.querySelector<HTMLElement>('.attach .files__row')!);
+    click(element.querySelector<HTMLElement>('.attach .files__row')!);
+    await element.attachFromComputer([new File(['hi'], 'notatka.txt')]);
+    await settle(element);
+    expect(
+      cloudRequests.some((url) => url.searchParams.get('path') === '/Nexus One/notatka.txt'),
+    ).toBe(true);
+    expect(
+      [...element.querySelectorAll('.attachments__item')].map((e) =>
+        textOf(e).replace('×', '').trim(),
+      ),
+    ).toEqual(['plan.pdf', 'notatka.txt']);
+    click(element.querySelector<HTMLElement>('[aria-label="Remove attachment notatka.txt"]')!);
+    await settle(element);
+    expect(element.attachments.map((entry) => entry.path)).toEqual(['/Docs/plan.pdf']);
+    await search(element, '');
+    expect(element.attachResults).toBeUndefined();
+    await search(element, 'nic');
+    expect(element.attachResults).toEqual([]);
+    element.draft = 'Podsumuj';
+    await element.submit();
+    await until(() => textOf(element).includes('Gotowe.'));
+    expect(cloudPosts['/api/cloud/do-rozmowy']).toEqual({
+      paths: ['/Docs/plan.pdf'],
+      text: 'Podsumuj',
+      send: true,
+    });
+    expect(element.attachments).toEqual([]);
+    expect(element.querySelector('.attach')).toBeNull();
+  });
+
+  it('keeps incognito files in the incognito conversation and reports failures', async () => {
+    cloud = files;
+    const element = page(nexusApi([['Tak.']]));
+    await until(() => element.config !== undefined);
+    element.setIncognito(true);
+    element.attach(FILE as never);
+    element.draft = 'Co to?';
+    await element.submit();
+    await until(() => textOf(element).includes('Tak.'));
+    expect(requests[0]!.body).toEqual({ incognito: true });
+    expect(cloudPosts['/api/cloud/do-rozmowy']).toMatchObject({ conversation_id: 'c-1' });
+
+    cloud = () => json({ detail: 'down' }, 500);
+    element.attaching = true;
+    await settle(element);
+    await search(element, 'plan');
+    expect(element.error).toBeDefined();
+    element.error = undefined;
+    await element.attachFromComputer([new File(['x'], 'a.txt')]);
+    expect(element.error).toBeDefined();
+    expect(element.uploading).toBe(false);
   });
 });

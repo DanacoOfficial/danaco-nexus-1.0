@@ -151,8 +151,7 @@ export class NexusChat {
     return (await response.json()) as T;
   }
 
-  /** Sends `text` (with the page as context) and yields the answer as it is written. */
-  async *ask(text: string, signal: AbortSignal, page?: PageContext): AsyncIterable<string> {
+  private async ensureConversation(signal: AbortSignal): Promise<string> {
     if (!this.conversationId) {
       const created = await this.json<{ id: string }>(
         '/api/conversations',
@@ -161,8 +160,34 @@ export class NexusChat {
       );
       this.conversationId = created.id;
     }
+    return this.conversationId;
+  }
+
+  /**
+   * Sends `text` with Cloud files and yields the answer. `attach` hands the files to Nexus
+   * (`NexusCloud.toConversation`); an incognito conversation exists first, so the files stay in it.
+   */
+  async *askWithFiles(
+    text: string,
+    paths: string[],
+    attach: (
+      paths: string[],
+      text: string,
+      conversationId?: string,
+    ) => Promise<{ conversation_id: string; run_id: string | null }>,
+    signal: AbortSignal,
+  ): AsyncIterable<string> {
+    if (this.incognito) await this.ensureConversation(signal);
+    const sent = await attach(paths, text, this.conversationId);
+    this.conversationId = sent.conversation_id;
+    if (sent.run_id) yield* this.answer(sent.run_id, signal);
+  }
+
+  /** Sends `text` (with the page as context) and yields the answer as it is written. */
+  async *ask(text: string, signal: AbortSignal, page?: PageContext): AsyncIterable<string> {
+    const id = await this.ensureConversation(signal);
     const sent = await this.json<{ run_id: string }>(
-      `/api/conversations/${encodeURIComponent(this.conversationId)}/messages`,
+      `/api/conversations/${encodeURIComponent(id)}/messages`,
       {
         text,
         ...(page
@@ -177,8 +202,13 @@ export class NexusChat {
       },
       signal,
     );
+    yield* this.answer(sent.run_id, signal);
+  }
+
+  /** The assistant's text of run `runId` as it is written (Nexus SSE). */
+  private async *answer(runId: string, signal: AbortSignal): AsyncIterable<string> {
     const response = await this.fetchImpl(
-      `${this.api}/api/runs/${encodeURIComponent(sent.run_id)}/events`,
+      `${this.api}/api/runs/${encodeURIComponent(runId)}/events`,
       { headers: { accept: 'text/event-stream' }, signal },
     );
     if (!response.ok) throw await nexusError(response);
