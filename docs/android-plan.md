@@ -17,7 +17,9 @@
 |---|---|---|
 | 010 | `chrome/browser/ui/BUILD.gn` | źródła `//nexus/browser/ui` dopięte w gałęzi `!is_android` — bez zmian |
 | 010 | `browser_prefs.cc` | rejestracja prefów z `//nexus/browser` (wspólne) — bez zmian |
-| 090 | `chrome_content_browser_client.cc` | `NexusProtectionThrottle` i `NexusSignInThrottle` są w `//nexus/browser/ui` — dołączać pod `#if !BUILDFLAG(IS_ANDROID)`; filtr rodzinny wspólny |
+| 090 | `chrome_content_browser_client.cc` | `NexusProtectionThrottle` i `NexusSignInThrottle` (z `//nexus/browser/ui`) pod `#if !BUILDFLAG(IS_ANDROID)` — zrobione 1.10; filtr rodzinny wspólny |
+| 160 | `profile_impl.cc` | dostawca zasad profilu Nexus tylko poza Androidem (konto Nexus na Androidzie — etap B) |
+| 170 | pakiet startowy wyszukiwarek | Android sam wyłącza wpis `@gemini`/`@nexus` (`template_url_service_android.cc`) |
 | 045 | `search.cc` | nowa karta Nexus (`chrome://nexus-newtab`) tylko na desktopie; Android ma własną NTP |
 | 040, 100, 110, 130, 140, 150 | Views, pasek narzędzi, start | nie budują się na Androidzie |
 | 080, 120 | updater, instalator Windows | nie dotyczą Androida (aktualizacje przez Play/APK) |
