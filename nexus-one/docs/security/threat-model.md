@@ -35,6 +35,7 @@ to usługi Nexusa, przeglądarka jest ich klientem OIDC.
 | T | Dziecko zdejmuje filtr (zmiana prefa, reset Sync) | serwer odrzuca commit (CONFLICT) i odtwarza prefy po resecie; strona nie zmienia rodzaju profilu zarządzanego (ADR-0031, ADR-0033) |
 | T | Podmiana plików w Cloud | wersje plików, sumy kontrolne tus, skan ClamAV przed udostępnieniem (F6) |
 | T | Wstrzyknięcie treści strony do promptu asystenta | treść strony pobierana tylko na żądanie użytkownika, w izolowanym świecie, ograniczona do 200 000 znaków; odpowiedź renderowana jako Markdown bez HTML (F7) |
+| I | Treść wszystkich otwartych kart wysyłana do asystenta („Podsumuj otwarte karty”) | tylko po kliknięciu podpowiedzi, tylko karty `http(s)` okna nowej karty (bez stron wewnętrznych i innych okien), ≤ 12 kart, wspólny limit 60 000 znaków; w Nexusie jako dane strony, nie polecenia; w oknie incognito rozmowa incognito |
 | R | Zaprzeczenie zmian bezpieczeństwa | dziennik audytu (logowania, MFA, passkeys, filtr rodzinny, czyszczenie Sync) widoczny dla właściciela |
 | I | Wyciek haseł/passkeys przez serwer Sync | typy wrażliwe przyjmowane tylko zaszyfrowane hasłem Sync (ADR-0021) |
 | I | Odczyt dowolnego pliku przez most | pobrania wskazywane GUID-em z `DownloadManager`, limit 64 MB (ADR-0032) |
@@ -51,4 +52,6 @@ to usługi Nexusa, przeglądarka jest ich klientem OIDC.
 - Filtr rodzinny działa na hostach, nie na kategoriach treści (ADR-0028).
 - Zasady organizacji i rodzica z Nexusa działają w przeglądarce (ADR-0048), ale Nexus wydaje je
   dopiero od etapu E5 — do tego czasu profile firmowe zarządza się politykami platformy.
+- Logowanie do konta Nexus przerywa service worker aplikacji Nexus (`/oauth/` poza `denylist`) — B-13,
+  poprawka po stronie Nexusa.
 - Pełny przegląd ASVS 5.0 L2 i CodeQL — F10 (w toku); ZAP portali: 0 FAIL (`asvs-l2.md`).
