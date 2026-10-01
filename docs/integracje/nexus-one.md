@@ -249,8 +249,30 @@ do 24 godzin, do 40 prób). Serwer Sync powinien być idempotentny.
 
 Konfiguracja etapu: `NEXUS_SYNC_NEXUS_ONE_URL` (domyślnie `http://127.0.0.1:8960`; przedsionek:
 `http://127.0.0.1:8970`) i plik sekretu `NEXUS_SYNC_NEXUS_ONE_SEKRET_FILE` (domyślnie
-`<etap>/konfiguracja/nexus-one-sync-sekret`). Bez pliku sekretu integracja jest wyłączona. Sekret zakłada
-`deploy/nexus-cli.sh [--przedsionek] sync-sekret zaloz` (rotacja: `rotuj`), a te same bajty musi dostać serwer Sync.
+`<etap>/konfiguracja/nexus-one-sync-sekret`). Bez pliku sekretu integracja jest wyłączona.
+
+### Sekret współdzielony z serwerem Sync
+
+Nexus i serwer Sync używają tych samych bajtów. Sekret zakłada i rotuje
+`deploy/nexus-cli.sh [--przedsionek] sync-sekret zaloz|rotuj`; to polecenie przechodzi przez skrypt roota
+`deploy/nexus-one/sekret-sync.sh [--przedsionek] zaloz|rotuj|kopiuj`, który:
+
+1. sprawdza przed rotacją katalog docelowy i grupę (bez nich kończy się błędem i niczego nie rotuje),
+2. woła CLI jako konto usługi (`danaco-nexus`; ono pisze tylko plik w `konfiguracja/` etapu),
+3. zapisuje kopię dla jednostki Sync atomowo (plik tymczasowy w tym samym katalogu, `chown`, `chmod`, `mv`).
+
+| Etap | Plik Nexusa (0600, konto usługi) | Kopia dla jednostki Sync (`root:nexus-one-sync`, 0640) |
+|---|---|---|
+| przedsionek | `przedsionek/konfiguracja/nexus-one-sync-sekret` | `/etc/danaco/nexus-one/sync-sekret-test` |
+| produkcja | `produkcja/konfiguracja/nexus-one-sync-sekret` | `/etc/danaco/nexus-one/sync-sekret` |
+
+Jednostka Sync czyta kopię przy starcie, więc po `rotuj` trzeba ją zrestartować; do restartu Sync zna stary sekret
+i odrzuca wywołania Nexusa, a Nexus ponawia je (rozdz. 6). `kopiuj` nic nie
+rotuje: odtwarza kopię z obecnego sekretu i jest idempotentne (aktualna kopia zostaje bez zmian). Plik źródłowy czyta
+konto, do którego należy, a nie root; sekret musi mieć postać jednej linii znaków URL-safe (min. 32), inaczej
+skrypt kończy się błędem. Rotacja bez zapisanej kopii kończy się niezerowym kodem i poleceniem naprawy
+(`kopiuj`); wartość sekretu nie jest wypisywana. Ścieżkę pliku Nexusa podaje CLI (`sync-sekret pokaz`), więc
+skrypt respektuje też `NEXUS_SYNC_NEXUS_ONE_SEKRET_FILE`.
 
 ## 7. Baza `nexus_one_sync`
 
@@ -284,7 +306,8 @@ Plik `deploy/caddy/danaco-nexus.caddy` (wdrożenie do `/etc/caddy/witryny/` po s
 
 Przed pierwszym logowaniem na etapie: `deploy/nexus-cli.sh [--przedsionek] oidc-klucze pokaz` (jednostka API nie
 może pisać w katalogu konfiguracji; bez klucza `jwks.json` i `/oauth/token` odpowiadają 503). Usuwanie konta
-woła Sync dopiero po `sync-sekret zaloz` (rozdz. 6).
+woła Sync dopiero po `sync-sekret zaloz` (rozdz. 6), które zapisuje też kopię `/etc/danaco/nexus-one/sync-sekret`
+(przedsionek: `sync-sekret-test`); przy wdrożeniu E1 na produkcję plik Nexusa i kopia powstają od razu.
 
 - Zablokowanie konta i cofnięcie urządzenia w module Sprzęt działają w API Nexusa od razu (każde żądanie z
   tokenem sprawdza rodzinę i konto), w serwerze Sync po wygaśnięciu access tokenu (≤ 15 min).

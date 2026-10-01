@@ -26,6 +26,7 @@ WYKAZ: dict[str, frozenset[str]] = {
             "chmura-sso-sekret",
             "chmura-token",
             "google-api-key",
+            "nexus-one-sync-sekret",
             "nexus.env",
             "poczta-systemowa.json",
             "postgres",
@@ -44,6 +45,7 @@ WYKAZ: dict[str, frozenset[str]] = {
         {
             "google-api-key",
             "haslo-administratora",
+            "nexus-one-sync-sekret",
             "nexus.env",
             "przedsionek.env",
             "qdrant-api-key",

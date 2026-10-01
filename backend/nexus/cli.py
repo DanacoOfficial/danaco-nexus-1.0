@@ -306,7 +306,10 @@ def _sekret_sync(dzialanie: str) -> str:
     with os.fdopen(os.open(tymczasowy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as zapis:
         zapis.write(secrets.token_urlsafe(48) + "\n")
     tymczasowy.replace(plik)
-    return f"Zapisano nowy sekret: {plik} (prawa 0600). Przekaż go serwerowi Sync jako X-Nexus-One-Sekret."
+    return (
+        f"Zapisano nowy sekret: {plik} (prawa 0600). "
+        "Kopię dla serwera Sync zapisuje deploy/nexus-one/sekret-sync.sh (kopiuj)."
+    )
 
 
 def _klucze_oidc(dzialanie: str) -> str:
