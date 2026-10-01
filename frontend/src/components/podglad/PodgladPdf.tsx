@@ -2,6 +2,7 @@
 // Biblioteka i proces roboczy ładowane na żądanie z własnych plików aplikacji (bez CDN).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CEL_DOTYKU } from "./celeDotyku";
 
 interface Strona {
   getViewport(opcje: { scale: number }): { width: number; height: number };
@@ -18,13 +19,17 @@ interface ZadanieLadowania {
 }
 
 type Biblioteka = typeof import("pdfjs-dist");
-let biblioteka: Promise<Biblioteka> | null = null;
+interface Wczytana {
+  lib: Biblioteka;
+  /** Konstruktor procesu roboczego; każdy dokument dostaje własny proces. */
+  Proces: new () => Worker;
+}
+let biblioteka: Promise<Wczytana> | null = null;
 
-function wczytajBiblioteke(): Promise<Biblioteka> {
+function wczytajBiblioteke(): Promise<Wczytana> {
   biblioteka ??= (async () => {
     const [lib, proces] = await Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?worker")]);
-    lib.GlobalWorkerOptions.workerPort = new proces.default();
-    return lib;
+    return { lib, Proces: proces.default as unknown as new () => Worker };
   })().catch((blad) => {
     biblioteka = null;
     throw blad;
@@ -135,11 +140,17 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
   useEffect(() => {
     let aktualny = true;
     let ladowanie: ZadanieLadowania | null = null;
+    let proces: Worker | null = null;
     ustawDokument(null);
     ustawBlad(null);
     void (async () => {
       try {
-        const lib = await wczytajBiblioteke();
+        const { lib, Proces } = await wczytajBiblioteke();
+        if (!aktualny) return;
+        // Własny proces roboczy na dokument: wspólny port zamykany przez poprzednie zadanie odrzucał kolejne
+        // otwarcie („PDFWorker.create – the worker is being destroyed”), np. przy ponownym zamontowaniu podglądu.
+        proces = new Proces();
+        lib.GlobalWorkerOptions.workerPort = proces;
         // Proces roboczy przejmuje bufor – oryginał zostaje do pobrania i zapisu.
         const zadanie: ZadanieLadowania = lib.getDocument({ data: new Uint8Array(dane.slice(0)) });
         ladowanie = zadanie;
@@ -165,7 +176,10 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
     })();
     return () => {
       aktualny = false;
-      void ladowanie?.destroy();
+      const zamykany = proces;
+      void Promise.resolve(ladowanie?.destroy())
+        .catch(() => undefined)
+        .finally(() => zamykany?.terminate?.());
     };
   }, [dane]);
 
@@ -217,7 +231,7 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
   };
 
   const zmienSkale = (czynnik: number) => ustawSkale(Math.min(6, Math.max(0.2, skala * czynnik)));
-  const przycisk = "rounded-md border border-line-control bg-raised px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-hover disabled:opacity-50";
+  const przycisk = `rounded-md border border-line-control bg-raised px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-hover disabled:opacity-50 ${CEL_DOTYKU}`;
 
   if (blad)
     return (
@@ -248,7 +262,7 @@ export function PodgladPdf({ dane, nazwa }: { dane: ArrayBuffer; nazwa: string }
             onChange={(event) => ustawPole(event.target.value)}
             onKeyDown={(event) => event.key === "Enter" && przejdz(Number(pole))}
             onBlur={() => przejdz(Number(pole))}
-            className="w-14 rounded-md border border-line-control bg-raised px-1.5 py-1 text-xs text-fg"
+            className={`w-14 rounded-md border border-line-control bg-raised px-1.5 py-1 text-xs text-fg ${CEL_DOTYKU}`}
             aria-label="Numer strony"
           />
           <span aria-label={`z ${dokument.numPages}`}>z {dokument.numPages}</span>

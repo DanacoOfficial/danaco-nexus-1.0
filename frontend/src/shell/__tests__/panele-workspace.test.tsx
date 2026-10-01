@@ -316,7 +316,7 @@ describe("okno robocze – adres", () => {
 });
 
 describe("okno robocze – zamiana paneli", () => {
-  it("wersja robocza nie przechodzi do drugiej rozmowy po „Zamień panele”", async () => {
+  it("wersja robocza idzie za swoją rozmową po „Zamień panele” i nie trafia do drugiej", async () => {
     otworz(chat("A", { rodzaj: "rozmowa", id: "B" }));
     await screen.findByText("Przygotuj ofertę");
     const poleLewe = within(lewy()).getByLabelText("Wiadomość do Nexusa") as HTMLTextAreaElement;
@@ -324,9 +324,11 @@ describe("okno robocze – zamiana paneli", () => {
     fireEvent.click(screen.getByRole("button", { name: "Menu panelu lewego" }));
     fireEvent.click(within(lewy()).getByRole("button", { name: "Zamień panele" }));
     await waitFor(() => expect(zapisanyUklad().panele[0]).toEqual({ rodzaj: "rozmowa", id: "B" }));
-    // Rozmowa A jest teraz po prawej; żadne z pól nie niesie tekstu przeznaczonego dla A pod adresem B.
-    const pola = screen.getAllByLabelText("Wiadomość do Nexusa") as HTMLTextAreaElement[];
-    expect(pola.map((pole) => pole.value)).toEqual(["", ""]);
+    // Rozmowa A jest teraz po prawej i tam wraca jej wersja robocza; rozmowa B po lewej zostaje pusta.
+    await waitFor(() => {
+      const pola = screen.getAllByLabelText("Wiadomość do Nexusa") as HTMLTextAreaElement[];
+      expect(pola.map((pole) => pole.value)).toEqual(["", "robocza dla A"]);
+    });
   });
 
   it("zamiana paneli zmienia adres: druga rozmowa staje się główną", async () => {
@@ -535,6 +537,32 @@ describe("okno robocze – paski i nagłówki", () => {
     otworz(modul("sonda"));
     await screen.findByText("Sonda modułu");
     expect(screen.queryByText("Przejdź do pola wiadomości")).toBeNull();
+  });
+});
+
+describe("okno robocze – działania okna bez rozmowy", () => {
+  it("bez panelu z rozmową „Więcej” ma „Podziel okno” i „Terminal”; „Terminal” otwiera terminal obok", async () => {
+    otworz(modul("sonda"));
+    await screen.findByText("Sonda modułu");
+    fireEvent.click(screen.getByRole("button", { name: /Więcej/ }));
+    expect(screen.getByRole("menuitem", { name: /Podziel okno/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: /Terminal/ }));
+    await waitFor(() => expect(panele().length).toBe(2));
+    expect(screen.getByRole("heading", { level: 1, name: "Terminal" })).toBeTruthy();
+  });
+
+  it("„Podziel okno” z „Więcej” otwiera drugą, nową rozmowę", async () => {
+    otworz(modul("sonda"));
+    await screen.findByText("Sonda modułu");
+    fireEvent.click(screen.getByRole("button", { name: /Więcej/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Podziel okno/ }));
+    await waitFor(() => expect(panele().length).toBe(2));
+  });
+
+  it("z rozmową w oknie te działania są w menu konta, a „Więcej” nie jest potrzebne", async () => {
+    otworz(chat("A"));
+    await screen.findByText("Przygotuj ofertę");
+    expect(screen.queryByRole("button", { name: /Więcej/ })).toBeNull();
   });
 });
 

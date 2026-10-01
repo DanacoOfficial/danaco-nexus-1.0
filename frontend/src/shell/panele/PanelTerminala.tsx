@@ -13,7 +13,13 @@ export interface PanelTerminalaProps {
 }
 
 export function PanelTerminala({ zawartosc }: PanelTerminalaProps) {
-  return zawartosc.projekt ? <TerminalPowloki projekt={zawartosc.projekt} /> : <WyborProjektu />;
+  // Gdy panel rozmowy jest ukryty (wąski ekran), to jedyny nagłówek pierwszego poziomu na stronie.
+  return (
+    <>
+      <h1 className="sr-only">{zawartosc.projekt ? `Terminal: ${zawartosc.projekt}` : "Terminal"}</h1>
+      {zawartosc.projekt ? <TerminalPowloki projekt={zawartosc.projekt} /> : <WyborProjektu />}
+    </>
+  );
 }
 
 function WyborProjektu() {

@@ -1,12 +1,15 @@
 // Pole wiadomości: tekst, załączniki (przycisk, przeciąganie, wklejanie), wysyłanie i zatrzymywanie.
 
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
-import { uploadFile, type FileInfo } from "../api";
+import { ApiError, uploadFile, type FileInfo } from "../api";
+import { komunikatDlaKlienta } from "../bledy";
+import { cloudApi } from "../modules/cloud/api";
 import { preferencje } from "../preferencje";
 import { formatSize } from "../runState";
 import { FolderIcon } from "../ui/Icons";
 import { CloseIcon, FileIcon, MicIcon, PaperclipIcon, SendIcon, StopIcon, WaveIcon } from "./icons";
 import { WyborPlikow } from "./WyborPlikow";
+import { kluczWersji, przejmijWersje, zapamietajWersje, zapomnijWersje } from "./wersjeRobocze";
 import { dyktowanieDostepne, useDyktowanie } from "../voice/useDyktowanie";
 
 export const ACCEPTED_FILES =
@@ -27,6 +30,8 @@ interface Attachment {
 
 interface Props {
   conversationId: string | null;
+  /** Numer panelu: odróżnia wersje robocze dwóch nowych rozmów obok siebie. */
+  panel?: number;
   running: boolean;
   onSend: (text: string, files: FileInfo[]) => Promise<boolean>;
   onStop: () => void;
@@ -35,6 +40,9 @@ interface Props {
   /** Pliki z Plików (upuszczone albo wysłane do rozmowy) – dołączane przez identyfikator. */
   droppedExisting?: FileInfo[];
   onDroppedExistingConsumed?: () => void;
+  /** Ścieżki upuszczone z Chmury – importowane jako pliki konta i dołączane jako karty (bez wysyłania). */
+  droppedCloud?: string[];
+  onDroppedCloudConsumed?: () => void;
   prefill: string;
   onPrefillConsumed: () => void;
   onVoice?: () => void;
@@ -45,6 +53,7 @@ let counter = 0;
 export function Composer(props: Props) {
   const {
     conversationId,
+    panel = 0,
     running,
     onSend,
     onStop,
@@ -52,19 +61,44 @@ export function Composer(props: Props) {
     onDroppedConsumed,
     droppedExisting,
     onDroppedExistingConsumed,
+    droppedCloud,
+    onDroppedCloudConsumed,
     prefill,
     onPrefillConsumed,
     onVoice,
   } = props;
   const [text, setText] = useState("");
+  // Wersja robocza wraca do pola po zamianie paneli, powrocie do rozmowy albo ponownym otwarciu panelu.
+  // Odczyt jest w efekcie, nie w stanie początkowym: przejęcie usuwa wpis, a efekty i inicjalizatory
+  // w trybie rygorystycznym wykonują się podwójnie.
+  const klucz = kluczWersji(conversationId, panel);
+  const tekstRef = useRef(text);
+  tekstRef.current = text;
+  const kluczRef = useRef(klucz);
+  const wysyla = useRef(false);
   // Dyktowanie dopisuje rozpoznaną wypowiedź do tego, co już jest w polu — tekst
   // zostaje do poprawienia przed wysłaniem, w odróżnieniu od rozmowy głosowej.
   const dyktowanie = useDyktowanie((rozpoznane) =>
     setText((biezacy) => (biezacy.trim() ? `${biezacy.trimEnd()} ${rozpoznane}` : rozpoznane)),
   );
+  useEffect(() => {
+    const zapamietane = przejmijWersje(kluczRef.current);
+    if (zapamietane && !tekstRef.current) setText(zapamietane);
+    return () => zapamietajWersje(kluczRef.current, tekstRef.current);
+  }, []);
+  useEffect(() => {
+    const poprzedni = kluczRef.current;
+    if (poprzedni === klucz) return;
+    kluczRef.current = klucz;
+    // Rozmowa powstała z wysyłanej właśnie wiadomości: tekst zostaje w polu (a po wysłaniu i tak znika).
+    if (wysyla.current) return;
+    zapamietajWersje(poprzedni, tekstRef.current);
+    setText(przejmijWersje(klucz));
+  }, [klucz]);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [sending, setSending] = useState(false);
   const [wybor, setWybor] = useState(false);
+  const [komunikat, setKomunikat] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
   const picker = useRef<HTMLInputElement>(null);
 
@@ -99,6 +133,41 @@ export function Composer(props: Props) {
       return [...items, ...nowe];
     });
   };
+
+  // Pliki z Chmury: każdy import osobno, więc folder (serwer odpowiada 400) nie blokuje reszty.
+  // Bez rozmowy (nowa rozmowa) serwer jej nie zakłada – pierwsza wiadomość przypina pliki.
+  const dodajZChmury = async (sciezki: string[]) => {
+    setKomunikat("");
+    let foldery = 0;
+    let dodane = 0;
+    const bledy: string[] = [];
+    for (const sciezka of sciezki) {
+      const key = `a${++counter}`;
+      const nazwa = sciezka.split("/").filter(Boolean).pop() ?? sciezka;
+      setAttachments((items) => [...items, { key, name: nazwa, size: 0, progress: 0, status: "uploading" }]);
+      try {
+        const wynik = await cloudApi.importujPliki([sciezka], conversationId);
+        const info = wynik.files[0];
+        setAttachments((items) => items.map((item) => (item.key === key ? { ...item, name: info.name, size: info.size, status: "done", info, progress: 1 } : item)));
+        dodane += 1;
+      } catch (blad) {
+        setAttachments((items) => items.filter((item) => item.key !== key));
+        if (blad instanceof ApiError && blad.status === 400 && /folder/i.test(blad.message)) foldery += 1;
+        else bledy.push(komunikatDlaKlienta(blad));
+      }
+    }
+    if (bledy.length) setKomunikat(bledy[0]);
+    else if (foldery && !dodane) setKomunikat("Folderów nie da się dołączyć – przeciągnij pliki.");
+    else if (foldery) setKomunikat("Foldery pominięto – dołączono tylko pliki.");
+  };
+
+  useEffect(() => {
+    if (droppedCloud?.length) {
+      void dodajZChmury(droppedCloud);
+      onDroppedCloudConsumed?.();
+      textarea.current?.focus();
+    }
+  }, [droppedCloud]);
 
   useEffect(() => {
     if (droppedFiles.length) {
@@ -156,11 +225,14 @@ export function Composer(props: Props) {
   const submit = async () => {
     if (!canSend) return;
     setSending(true);
+    wysyla.current = true;
     const ok = await onSend(text.trim(), ready.map((item) => item.info as FileInfo));
+    wysyla.current = false;
     setSending(false);
     if (ok) {
       setText("");
       setAttachments([]);
+      zapomnijWersje(kluczRef.current);
     }
   };
 
@@ -199,6 +271,16 @@ export function Composer(props: Props) {
           className="w-full rounded-t-2xl bg-danger-soft px-4 py-2 text-left text-sm text-danger"
         >
           {dyktowanie.blad}
+        </button>
+      )}
+      {komunikat && (
+        <button
+          type="button"
+          role="alert"
+          onClick={() => setKomunikat("")}
+          className="w-full rounded-t-2xl bg-danger-soft px-4 py-2 text-left text-sm text-danger"
+        >
+          {komunikat}
         </button>
       )}
       {dyktowanie.stan === "nagrywanie" && (

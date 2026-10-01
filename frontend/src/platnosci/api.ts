@@ -441,19 +441,26 @@ export function opisOkresu(okres: string): string {
   return "";
 }
 
+/** Kod planu, którego miesięczny zakres pracy jest punktem odniesienia krotności. */
+export const KOD_PLANU_JEDNOSTKI = "osobisty";
+
 /** Zakres pracy planu jako obietnica, bez jednostek rozliczeniowych.
  *
  * Plan Osobisty (`jednostka`) jest punktem odniesienia: plan z jego wielokrotnością zakresu
  * mówi „5 razy więcej pracy niż w planie Osobistym”. Bez jednostki opis nie podaje liczby.
+ * Plan z opłatą za miejsce (Grupa) ma zakres wspólny dla całej grupy, więc opis to mówi –
+ * inaczej krotność czytałaby się jak przydział dla każdej osoby.
  */
 export function opisZakresuPracy(plan: PlanInfo, jednostka?: PlanInfo): string {
   const zadania = zadaniaNaraz(plan.limity.zadania_rownolegle);
   const baza = jednostka?.kredyty_okresowo ?? 0;
   const krotnosc = baza > 0 ? plan.kredyty_okresowo / baza : 0;
+  const wspolny = plan.oplata_za_miejsce === true;
+  const dopisek = wspolny ? ", wspólnej dla całej grupy" : "";
   let ile: string;
-  if (Number.isInteger(krotnosc) && krotnosc > 1) ile = `${krotnosc} razy więcej pracy niż w planie Osobistym`;
-  else if (plan.kredyty_okresowo >= 10_000) ile = "Więcej pracy w miesiącu";
-  else ile = "Miesięczny zakres pracy";
+  if (Number.isInteger(krotnosc) && krotnosc > 1) ile = `${krotnosc} razy więcej pracy niż w planie Osobistym${dopisek}`;
+  else if (plan.kredyty_okresowo >= 10_000) ile = `Więcej pracy w miesiącu${dopisek}`;
+  else ile = wspolny ? "Wspólny miesięczny zakres pracy" : "Miesięczny zakres pracy";
   return `${ile} · ${zadania}`;
 }
 

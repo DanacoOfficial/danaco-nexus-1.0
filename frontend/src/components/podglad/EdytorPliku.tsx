@@ -25,6 +25,7 @@ import {
   type RodzajPodgladu,
   type ZrodloPliku,
 } from "./zrodla";
+import { CEL_DOTYKU, CEL_DOTYKU_LISTY } from "./celeDotyku";
 
 export interface WlasciwosciEdytora {
   zrodlo: ZrodloPliku;
@@ -224,8 +225,8 @@ export function EdytorPliku({
     else naZakoncz?.();
   };
 
-  const przycisk = "rounded-md border border-line-control bg-raised px-3 py-1.5 text-sm font-medium text-fg hover:bg-hover disabled:opacity-50";
-  const przyciskGlowny = "rounded-md bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50";
+  const przycisk = `rounded-md border border-line-control bg-raised px-3 py-1.5 text-sm font-medium text-fg hover:bg-hover disabled:opacity-50 ${CEL_DOTYKU}`;
+  const przyciskGlowny = `rounded-md bg-accent-fill px-3 py-1.5 text-sm font-medium text-on-accent hover:bg-accent-fill-hover disabled:opacity-50 ${CEL_DOTYKU}`;
   const mozeMiecPodglad = rodzaj === "html" || rodzaj === "markdown";
 
   if (problem)
@@ -267,7 +268,7 @@ export function EdytorPliku({
             Podgląd na żywo
           </button>
         )}
-        <PrzelacznikSilnika silnik={opcje.silnik} naZmiane={zapamietajSilnik} bezOpisow />
+        <PrzelacznikSilnika silnik={opcje.silnik} naZmiane={zapamietajSilnik} bezOpisow className={`w-40 ${CEL_DOTYKU_LISTY}`} />
         <button type="button" className={przycisk} onClick={zakoncz}>
           Zakończ edycję
         </button>

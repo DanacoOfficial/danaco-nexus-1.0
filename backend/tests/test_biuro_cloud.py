@@ -406,6 +406,44 @@ def test_send_to_conversation(api: TestClient, cloud: FakeNextcloud) -> None:  #
     assert attach_only["run_id"] is None
 
 
+def test_tylko_pliki_bez_rozmowy_nie_zaklada_rozmowy(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
+    """tylko_pliki bez rozmowy: pliki konta bez rozmowy, a pierwsza wiadomość je przypina."""
+    cloud.folders.update({"/Konta", konto(""), konto("/Faktury")})
+    cloud.files[konto("/Faktury/FV 1.txt")] = b"Faktura 1"
+    przed = api.get("/api/conversations").json()
+    odpowiedz = api.post(
+        "/api/cloud/do-rozmowy",
+        json={"paths": ["/Faktury/FV 1.txt"], "send": False, "tylko_pliki": True},
+        headers=HEADERS,
+    )
+    assert odpowiedz.status_code == 200, odpowiedz.text
+    wynik = odpowiedz.json()
+    assert wynik["conversation_id"] is None and wynik["run_id"] is None
+    assert [f["name"] for f in wynik["files"]] == ["FV 1.txt"]
+    assert api.get("/api/conversations").json() == przed, "rozmowa nie powinna powstać"
+    assert [p["id"] for p in api.get("/api/pliki").json()["pliki"]] == [wynik["files"][0]["id"]]
+    rozmowa = api.post("/api/conversations", json={}, headers=HEADERS).json()["id"]
+    wyslana = api.post(
+        f"/api/conversations/{rozmowa}/messages",
+        json={"text": "Podsumuj", "file_ids": [wynik["files"][0]["id"]]},
+        headers=HEADERS,
+    )
+    assert wyslana.status_code in (200, 201, 202), wyslana.text
+    tura = api.get(f"/api/conversations/{rozmowa}").json()["turns"][0]
+    assert [f["name"] for f in tura["files"]] == ["FV 1.txt"]
+
+
+def test_do_rozmowy_bez_rozmowy_zaklada_nowa_jak_dotad(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
+    cloud.folders.update({"/Konta", konto("")})
+    cloud.files[konto("/Notatka.txt")] = b"Tekst"
+    bez_wysylki = api.post(
+        "/api/cloud/do-rozmowy", json={"paths": ["/Notatka.txt"], "send": False}, headers=HEADERS
+    ).json()
+    assert bez_wysylki["conversation_id"] and bez_wysylki["run_id"] is None
+    wynik = api.post("/api/cloud/do-rozmowy", json={"paths": ["/Notatka.txt"]}, headers=HEADERS).json()
+    assert wynik["conversation_id"] and wynik["run_id"]
+
+
 def test_sync_info(api: TestClient) -> None:  # noqa: F811
     info = api.get("/api/cloud/synchronizacja").json()
     assert info["server_url"] == "https://cloud.example.pl"
@@ -594,3 +632,21 @@ def test_kosz_konta_klienta_pokazuje_tylko_jego_elementy(tmp_path: Path) -> None
 
     asyncio.run(run())
     assert przeniesienia == ["/remote.php/dav/trashbin/admin/trash/moj.d1"]
+
+
+def test_tylko_pliki_do_istniejacej_rozmowy_i_obca_rozmowa(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
+    cloud.folders.update({"/Konta", konto("")})
+    cloud.files[konto("/Notatka.txt")] = b"Tekst"
+    rozmowa = api.post("/api/conversations", json={}, headers=HEADERS).json()["id"]
+    wynik = api.post(
+        "/api/cloud/do-rozmowy",
+        json={"paths": ["/Notatka.txt"], "tylko_pliki": True, "conversation_id": rozmowa},
+        headers=HEADERS,
+    ).json()
+    assert wynik["conversation_id"] == rozmowa and wynik["run_id"] is None
+    obca = api.post(
+        "/api/cloud/do-rozmowy",
+        json={"paths": ["/Notatka.txt"], "tylko_pliki": True, "conversation_id": str(uuid.uuid4())},
+        headers=HEADERS,
+    )
+    assert obca.status_code == 404

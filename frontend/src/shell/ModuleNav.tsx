@@ -6,12 +6,23 @@ import type { NexusModule } from "../modules/registry";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { ChatIcon, GridIcon, MoreIcon, type IconProps } from "./icons";
 import { Menu } from "../ui/Menu";
+import type { Shortcut } from "../ui/types";
 
 export interface NavEntry {
   id: string;
   label: string;
   description: string;
   icon: ComponentType<IconProps>;
+}
+
+/** Działanie na oknie roboczym (podział, terminal), dostępne w nawigacji, gdy pasek boczny rozmów jest ukryty. */
+export interface AkcjaOkna {
+  id: string;
+  label: string;
+  description: string;
+  icon: ComponentType<IconProps>;
+  shortcut?: Shortcut;
+  onSelect: () => void;
 }
 
 export const CHAT_ENTRY: NavEntry = {
@@ -152,6 +163,8 @@ interface Props {
   railFooter?: ReactNode;
   /** Czy wyszło wydanie, którego wykazu zmian nikt tu jeszcze nie otwierał. */
   noweZmiany?: boolean;
+  /** Działania okna pod „Więcej”; podaje je powłoka, gdy żaden panel nie ma rozmowy (brak menu konta). */
+  akcjeOkna?: AkcjaOkna[];
 }
 
 function useTyping(): boolean {
@@ -223,7 +236,7 @@ function useMiaryPaska(lista: RefObject<HTMLElement | null>): { miary: MiaryPask
   return { miary, gesty };
 }
 
-export function NavRail({ entries, activeId, onSelect, railFooter, noweZmiany = false }: Props) {
+export function NavRail({ entries, activeId, onSelect, railFooter, noweZmiany = false, akcjeOkna = [] }: Props) {
   const lista = useRef<HTMLDivElement>(null);
   const { pasek: pasekWszystkie, wiecej: wiecejStale } = podzialPaska(entries);
   // Pozycje, które nie mieszczą się w oknie, schodzą pod „Więcej” zamiast ginąć pod krawędzią;
@@ -325,7 +338,7 @@ export function NavRail({ entries, activeId, onSelect, railFooter, noweZmiany = 
           ))}
         </div>
       </div>
-      {wiecej.length > 0 && (
+      {(wiecej.length > 0 || akcjeOkna.length > 0) && (
         // Menu, nie kolejne ikony: te pozycje otwiera się raz na jakiś czas, a każda
         // dodatkowa ikona w pasku odbiera miejsce tym, z których korzysta się codziennie.
         <div className="w-full border-t border-line/60 px-1.5 pt-2">
@@ -333,17 +346,35 @@ export function NavRail({ entries, activeId, onSelect, railFooter, noweZmiany = 
             align="start"
             side="top"
             label="Pozostałe moduły"
-            items={wiecej.map((pozycja) => {
-              const Ikona = pozycja.icon;
-              return {
-                id: pozycja.id,
-                label: pozycja.label,
-                description: pozycja.description,
-                icon: <Ikona size={16} />,
-                checked: pozycja.id === activeId,
-                onSelect: () => onSelect(pozycja.id),
-              };
-            })}
+            items={[
+              ...wiecej.map((pozycja) => {
+                const Ikona = pozycja.icon;
+                return {
+                  id: pozycja.id,
+                  label: pozycja.label,
+                  description: pozycja.description,
+                  icon: <Ikona size={16} />,
+                  checked: pozycja.id === activeId,
+                  onSelect: () => onSelect(pozycja.id),
+                };
+              }),
+              ...(akcjeOkna.length > 0
+                ? [
+                    ...(wiecej.length > 0 ? [{ type: "separator" as const }] : []),
+                    ...akcjeOkna.map((akcja) => {
+                      const Ikona = akcja.icon;
+                      return {
+                        id: akcja.id,
+                        label: akcja.label,
+                        description: akcja.description,
+                        icon: <Ikona size={16} />,
+                        shortcut: akcja.shortcut,
+                        onSelect: akcja.onSelect,
+                      };
+                    }),
+                  ]
+                : []),
+            ]}
             trigger={
               <button
                 type="button"
@@ -386,7 +417,7 @@ export function NavRail({ entries, activeId, onSelect, railFooter, noweZmiany = 
   );
 }
 
-export function BottomBar({ entries, activeId, onSelect, noweZmiany = false }: Props) {
+export function BottomBar({ entries, activeId, onSelect, noweZmiany = false, akcjeOkna = [] }: Props) {
   const typing = useTyping();
   const [moreOpen, setMoreOpen] = useState(false);
   const { bar, more } = splitForBottomBar(entries, activeId);
@@ -435,6 +466,7 @@ export function BottomBar({ entries, activeId, onSelect, noweZmiany = false }: P
         <ArkuszModulow
           entries={entries}
           activeId={activeId}
+          akcjeOkna={akcjeOkna}
           onSelect={(id) => {
             setMoreOpen(false);
             onSelect(id);
@@ -482,11 +514,13 @@ export function bezZnakow(tekst: string): string {
 function ArkuszModulow({
   entries,
   activeId,
+  akcjeOkna,
   onSelect,
   onClose,
 }: {
   entries: NavEntry[];
   activeId: string;
+  akcjeOkna: AkcjaOkna[];
   onSelect: (id: string) => void;
   onClose: () => void;
 }) {
@@ -505,7 +539,8 @@ function ArkuszModulow({
   const grupy = grupyNawigacji(entries.filter((p) => !naDole.has(p.id)))
     .map((grupa) => ({ ...grupa, pozycje: grupa.pozycje.filter(pasuje) }))
     .filter((grupa) => grupa.pozycje.length > 0);
-  const nic = grupy.length === 0 && !dolne.some(pasuje);
+  const akcjePasujace = akcjeOkna.filter((akcja) => !igla || bezZnakow(`${akcja.label} ${akcja.description}`).includes(igla));
+  const nic = grupy.length === 0 && !dolne.some(pasuje) && akcjePasujace.length === 0;
 
   const wiersz = (pozycja: NavEntry) => {
     const EntryIcon = pozycja.icon;
@@ -583,6 +618,31 @@ function ArkuszModulow({
               {grupa.pozycje.map(wiersz)}
             </div>
           ))}
+          {akcjePasujace.length > 0 && (
+            <div className="mt-3">
+              <div className="px-3 pb-1 text-[11px] font-medium tracking-wide text-subtle uppercase">Okno</div>
+              {akcjePasujace.map((akcja) => {
+                const Ikona = akcja.icon;
+                return (
+                  <button
+                    key={akcja.id}
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      akcja.onSelect();
+                    }}
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-fg transition-colors hover:bg-hover"
+                  >
+                    <Ikona size={20} className="shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium">{akcja.label}</span>
+                      <span className="block truncate text-xs text-muted">{akcja.description}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {dolne.filter(pasuje).length > 0 && (

@@ -405,6 +405,29 @@ def test_tabela_adresow_status_i_przekierowanie(
     assert klient.head(adres).status_code == status
 
 
+@pytest.mark.parametrize(
+    ("adres", "naglowki"),
+    [
+        ("/index.html?__WB_REVISION__=abc", {}),
+        ("/index.html", {"Sec-Fetch-Mode": "cors"}),
+        ("/index.html", {"Sec-Fetch-Mode": "same-origin"}),
+    ],
+)
+def test_index_html_dla_service_workera_to_surowa_powloka(
+    klient: TestClient, ustawienia: Settings, adres: str, naglowki: dict[str, str]
+) -> None:
+    odpowiedz = klient.get(adres, headers=naglowki)
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.text == (ustawienia.static_dir / "index.html").read_text(encoding="utf-8")
+    assert odpowiedz.headers["cache-control"] == "no-cache"
+    assert odpowiedz.headers["x-robots-tag"] == "noindex"
+
+
+def test_index_html_przy_nawigacji_nadal_przekierowuje(klient: TestClient) -> None:
+    odpowiedz = klient.get("/index.html", headers={"Sec-Fetch-Mode": "navigate"})
+    assert odpowiedz.status_code == 301 and odpowiedz.headers["location"] == "/"
+
+
 def test_biala_lista_tras_aplikacji_ma_dokladnie_osiem_wzorcow() -> None:
     assert znaczniki.TRASY_APLIKACJI == (
         "/", "/start", "/wyprobuj", "/zaloguj", "/czat", "/c/<uuid>", "/m/<id>", "/share-target",

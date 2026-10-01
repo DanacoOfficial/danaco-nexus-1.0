@@ -83,7 +83,10 @@ describe("regresje cennika", () => {
     expect(opisZakresuPracy(OSOBISTY, OSOBISTY)).toBe("Miesięczny zakres pracy · 4 zadania naraz");
     expect(opisZakresuPracy(PRO)).toBe("Więcej pracy w miesiącu · 8 zadań naraz");
     expect(opisZakresuPracy(PRO, OSOBISTY)).toBe("5 razy więcej pracy niż w planie Osobistym · 8 zadań naraz");
-    expect(opisZakresuPracy(GRUPA, OSOBISTY)).toBe("5 razy więcej pracy niż w planie Osobistym · 8 zadań naraz");
+    expect(opisZakresuPracy(GRUPA, OSOBISTY)).toBe(
+      "5 razy więcej pracy niż w planie Osobistym, wspólnej dla całej grupy · 8 zadań naraz",
+    );
+    expect(opisZakresuPracy(GRUPA)).toBe("Więcej pracy w miesiącu, wspólnej dla całej grupy · 8 zadań naraz");
     const niecalkowita = { ...PRO, kredyty_okresowo: 10_000 };
     expect(opisZakresuPracy(niecalkowita, OSOBISTY)).toBe("Więcej pracy w miesiącu · 8 zadań naraz");
     for (const tekst of [opisZakresuPracy(PRO, OSOBISTY), opisZakresuPracy(OSOBISTY)]) {

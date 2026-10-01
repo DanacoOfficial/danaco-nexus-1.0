@@ -12,6 +12,7 @@ import { BLAD_ZGOD, ZgodyPrzedKasa } from "./ZgodyPrzedKasa";
 import { ZmianaPlanuGrupy } from "./ZmianaPlanuGrupy";
 import {
   dopisekMiejsc,
+  KOD_PLANU_JEDNOSTKI,
   opisZakresuPracy,
   cenaPlanu,
   kwota,
@@ -90,6 +91,7 @@ function etykietaZakupu(dostepny: boolean, biezacy: boolean, zmiana: boolean, ok
  * `panel` (zmiana planu z Grupą) zajmuje miejsce przycisku zakupu na tej karcie. */
 function Karta({
   plan,
+  jednostka,
   okres,
   waluta,
   subskrypcja,
@@ -99,6 +101,8 @@ function Karta({
   panel = null,
 }: {
   plan: PlanInfo;
+  /** Plan Osobisty z cennika: punkt odniesienia krotności zakresu pracy. */
+  jednostka?: PlanInfo;
   okres: Okres;
   waluta: string;
   subskrypcja: SubskrypcjaInfo;
@@ -138,7 +142,7 @@ function Karta({
       {/* Liczby kredytów nie pokazujemy: to jednostka rozliczeniowa między nami
           a dostawcą modelu, nie miara, którą kupujący ma porównywać między planami.
           Różnicę między planami widać po tym, ile pracy się nimi wykona. */}
-      <p className="mt-5 text-sm text-muted">{opisZakresuPracy(plan)}</p>
+      <p className="mt-5 text-sm text-muted">{opisZakresuPracy(plan, jednostka)}</p>
       <p className="mt-1 text-xs text-muted">Plik do {opisPrzestrzeni(plan.limity.plik_mb)}</p>
       {opisPublikacjiStron(plan.strony) && (
         <p className="mt-1 text-xs text-muted">{opisPublikacjiStron(plan.strony)}</p>
@@ -376,6 +380,7 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
           <Karta
             key={plan.kod}
             plan={plan}
+            jednostka={cennik.plany.find((pozycja) => pozycja.kod === KOD_PLANU_JEDNOSTKI)}
             okres={okres}
             waluta={cennik.waluta}
             subskrypcja={cennik.subskrypcja}

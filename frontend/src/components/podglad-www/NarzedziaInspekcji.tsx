@@ -41,7 +41,7 @@ export interface NarzedziaInspekcjiProps {
   zrodlo: ZrodloInspekcji;
   /** Dołącza treść do pola wiadomości rozmowy (podpina powłoka paneli). */
   naDolaczDoRozmowy?: (dane: DolaczenieDoRozmowy) => void;
-  /** Czy dołączać zrzuty (wycinek elementu i „Zrzut ekranu do rozmowy”); wyłącza się, gdy rozmowa przyjmuje sam tekst. */
+  /** Czy dołączać zrzuty (wycinek elementu i „Zrzut ekranu do rozmowy”); domyślnie tak – obraz trafia do rozmowy jako plik. Wyłącza się tylko w hoście, który przyjmuje sam tekst. */
   zrzuty?: boolean;
   className?: string;
 }

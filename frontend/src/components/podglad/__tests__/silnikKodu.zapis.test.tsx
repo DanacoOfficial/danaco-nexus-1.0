@@ -1,0 +1,49 @@
+import { act, cleanup, renderHook } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useSilnikKodu, zapamietajSilnik } from "../silnikKodu";
+
+const KLUCZ = "nexus-silnik-kodu";
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  zapamietajSilnik("codemirror");
+  localStorage.clear();
+});
+
+describe("wybór silnika przy odrzuconym zapisie", () => {
+  it("setItem rzuca, getItem działa: wybór zmienia się w bieżącej karcie", () => {
+    localStorage.setItem(KLUCZ, "codemirror");
+    const { result } = renderHook(() => useSilnikKodu());
+    expect(result.current[0]).toBe("codemirror");
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("quota", "QuotaExceededError");
+    });
+    act(() => result.current[1]("monaco"));
+    expect(result.current[0]).toBe("monaco");
+    act(() => result.current[1]("codemirror"));
+    expect(result.current[0]).toBe("codemirror");
+  });
+
+  it("po udanym zapisie obowiązuje pamięć przeglądarki, także po zmianie z innej karty", () => {
+    const { result } = renderHook(() => useSilnikKodu());
+    const zapis = vi.spyOn(Storage.prototype, "setItem").mockImplementationOnce(() => {
+      throw new Error("zablokowana");
+    });
+    act(() => result.current[1]("monaco"));
+    expect(result.current[0]).toBe("monaco");
+    zapis.mockRestore();
+    act(() => result.current[1]("codemirror"));
+    expect(localStorage.getItem(KLUCZ)).toBe("codemirror");
+    localStorage.setItem(KLUCZ, "monaco");
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: KLUCZ, newValue: "monaco" }));
+    });
+    expect(result.current[0]).toBe("monaco");
+  });
+});
