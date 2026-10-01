@@ -23,7 +23,9 @@ produkcji jest pusty. Nexus One Updater (łatka 080: marka „Danaco”, appid p
    z serwerem; strona „O programie” korzysta z interfejsu COM updatera.
 3. **Własne identyfikatory COM** updatera (dziś upstreamowe GUID-y Chromium Updatera w łatce 080),
    żeby instalacja Nexus One nie kolidowała z innymi przeglądarkami na Chromium.
-4. **Serwer:** instalator przeglądarki trafia do `/repo/windows/` (ten sam katalog co apt/dnf),
+4. **Serwer:** odpowiedź Omaha 4 opisuje pakiet jako `crx3` (serwer: `omaha.ts`, operacja
+   `install`), więc instalator przeglądarki jest pakowany w archiwum CRX3 (instalator + ścieżka
+   i argumenty uruchomienia). Pakiet trafia do `/repo/windows/` (ten sam katalog co apt/dnf),
    a wpis w `releases.json` (appid, wersja, kanał `stable`, `win`/`x64`, `full` = adres https,
    SHA-256, rozmiar; `installer` = nazwa pliku i argumenty) publikuje skrypt obok
    `publish-packages.sh`. Wycofanie wydania: `pulled: true`.
