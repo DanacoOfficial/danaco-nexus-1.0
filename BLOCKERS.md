@@ -98,5 +98,8 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
   `denylist` bez `/oauth/` (sprawdzone 1.10 ok. 12:20 UTC). Kto otworzył Nexusa w profilu Nexus One,
   ten nie zaloguje przeglądarki do konta. Po stronie przeglądarki nie ma wąskiego obejścia (wyłączenie
   service workerów całego źródła Nexusa odebrałoby aplikacji Nexus powiadomienia i tryb offline).
+- Potwierdzone 1.10 13:05: ta sama przeglądarka z wyłączonymi service workerami (Playwright
+  `serviceWorkers: 'block'`) dostaje `302` z `/oauth/authorize` i loguje się poprawnie
+  (`logs/sync-two-browsers-6.log`); test E2E Sync blokuje je do czasu poprawki.
 - Jedyny krok (repozytorium Nexusa): dopisać do `denylist` `NavigationRoute` wzorce `/^\/oauth\//`
   i `/^\/\.well-known\//`, wdrożyć na przedsionek; potem `nexus-infra/e2e/sync-two-browsers.mjs`.
