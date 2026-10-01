@@ -97,6 +97,13 @@ export class NexusSettingsApp extends LitElement {
       <section class="panel" aria-labelledby="settings-profile">
         <h2 class="panel__title" id="settings-profile">${t('settingsProfile')}</h2>
         <p>${t(KIND_LABELS[this.kind])}</p>
+        ${
+          this.config.organization
+            ? html`<p class="settings__managed">
+                ${t('settingsManagedBy', this.config.organization)}
+              </p>`
+            : nothing
+        }
         ${this.kind === 'personal' ? nothing : html`<p class="panel__muted">${t('welcomeProfileLocked')}</p>`}
       </section>
       <nexus-layout-section></nexus-layout-section>

@@ -19,6 +19,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/supports_user_data.h"
 #include "base/time/time.h"
+#include "base/timer/timer.h"
 #include "components/os_crypt/async/common/encryptor.h"
 #include "content/public/browser/navigation_throttle.h"
 #include "nexus/browser/account/nexus_oidc.h"
@@ -89,6 +90,11 @@ class NexusAccountService : public base::SupportsUserData::Data {
   base::CallbackListSubscription AddAccountChangedCallback(
       base::RepeatingClosure callback);
 
+  // Fetches the profile's policies from Nexus and applies them (ADR-0048);
+  // repeats every few hours while the account is signed in. Policies stay
+  // when the fetch fails or the account signs out.
+  void RefreshProfilePolicy();
+
  private:
   struct Request {
     std::string resource;
@@ -113,6 +119,9 @@ class NexusAccountService : public base::SupportsUserData::Data {
   // Drops token requests in flight; their responses are ignored.
   void CancelRequests();
   void FailQueue();
+  void FetchProfilePolicy(std::optional<std::string> access_token);
+  void OnProfilePolicy(network::SimpleURLLoader* loader,
+                       std::optional<std::string> body);
   void StoreRefreshToken(const std::string& refresh_token);
   std::optional<std::string> RefreshToken() const;
   std::string DeviceId();
@@ -130,6 +139,7 @@ class NexusAccountService : public base::SupportsUserData::Data {
   std::optional<std::string> refreshing_;
   std::set<std::unique_ptr<network::SimpleURLLoader>, base::UniquePtrComparator>
       loaders_;
+  base::RepeatingTimer policy_timer_;
   base::WeakPtrFactory<NexusAccountService> request_weak_factory_{this};
   base::WeakPtrFactory<NexusAccountService> weak_factory_{this};
 };

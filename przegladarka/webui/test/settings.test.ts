@@ -43,6 +43,14 @@ describe('settings page', () => {
     await until(() => bridge.signIns === 1);
   });
 
+  it('names the organisation whose policies apply', async () => {
+    bridge.config.organization = 'Danaco';
+    bridge.profileKind = 'business';
+    const element = mount<NexusSettingsApp>('nexus-settings-app');
+    await until(() => textOf(element).includes('Managed by Danaco'));
+    expect(element.querySelector('.settings__managed')).not.toBeNull();
+  });
+
   it('retries after a failure', async () => {
     bridge.getProfileKind.mockRejectedValueOnce(new Error('bridge'));
     const element = mount<NexusSettingsApp>('nexus-settings-app');

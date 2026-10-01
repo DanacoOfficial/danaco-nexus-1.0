@@ -528,6 +528,9 @@
       <message name="IDS_NEXUS_SETTINGS_SIGNED_IN_AS" desc="Shows the signed-in Nexus account; $1 is its e-mail.">
         Signed in as <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>
+      <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
+        Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
       <message name="IDS_NEXUS_CLOUD_UNAVAILABLE" desc="Error when the Nexus file service does not answer (server error).">
         Nexus Cloud is not available right now. Try again later.
       </message>
