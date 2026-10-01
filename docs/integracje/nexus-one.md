@@ -32,7 +32,9 @@ Prefiks `/nexus-one/sync` albo `/nexus-one/update` jest zdejmowany przed przekaz
 | `/oauth/nexus-one/callback`, `/oauth/nexus-one/android` | GET | adresy powrotu klientów; strona „Zalogowano” |
 
 Klienci publiczni (bez sekretu): `nexus-one-desktop` (`<wystawca>/oauth/nexus-one/callback`) i `nexus-one-android`
-(`<wystawca>/oauth/nexus-one/android`). Adres powrotu musi się zgadzać dokładnie.
+(`<wystawca>/oauth/nexus-one/android`). Adres powrotu musi się zgadzać dokładnie. Pusty `client_secret`
+(w formularzu albo `Authorization: Basic <client_id>:`) jest tolerowany; niepusty daje `401 invalid_client`
+w `/oauth/token` i `/oauth/revoke`.
 
 ### Zakresy
 
@@ -70,9 +72,10 @@ Jeden odbiorca jest napisem, kilku — tablicą (JWT, RFC 7519 §4.1.3).
 
 Zawężenie dotyczy wyłącznie wydanego access tokenu. Refresh token zachowuje zakres przyznany przy logowaniu,
 więc następne odświeżenie bez `scope` daje znów pełny zakres. Zakres spoza przyznanych daje `invalid_scope`,
-a `resource` bez pasującego zakresu — `invalid_target`. Oba błędy pojawiają się już po rotacji: wysłany
-refresh token jest zużyty, a jego ponowne użycie unieważnia rodzinę (`invalid_grant`, wylogowanie
-urządzenia). Klient wysyła więc w `scope` wyłącznie zakresy przyznane przy logowaniu.
+a `resource` bez pasującego zakresu — `invalid_target`. Oba błędy pojawiają się przed rotacją: odrzucone
+żądanie nie zużywa refresh tokenu i klient może go użyć ponownie z poprawionym `scope` albo `resource`
+(tak samo zły `resource` przy wymianie kodu nie zużywa kodu). Zużywa go dopiero udana rotacja; ponowne
+użycie zużytego tokenu unieważnia rodzinę (`invalid_grant`, wylogowanie urządzenia).
 
 ### Oświadczenia (`id_token`, `userinfo`)
 
