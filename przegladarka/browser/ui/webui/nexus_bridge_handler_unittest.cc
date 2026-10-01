@@ -16,6 +16,7 @@
 #include "content/public/test/test_web_ui.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
+#include "nexus/browser/protection/protection_prefs.h"
 #include "nexus/browser/ui/color/nexus_theme_prefs.h"
 #include "nexus/browser/ui/layout/nexus_layout_prefs.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -90,6 +91,11 @@ class FakeDelegate : public NexusBridgeDelegate {
     std::move(callback).Run(is_default_browser, true);
   }
 
+  size_t ThreatListSize() override { return threat_hosts; }
+  base::Time ThreatListUpdated() override { return threat_updated; }
+
+  size_t threat_hosts = 0;
+  base::Time threat_updated;
   bool side_panel_right = true;
   bool is_default_browser = false;
 
@@ -127,6 +133,7 @@ class NexusBridgeHandlerTest : public testing::Test {
     RegisterProfileKindPrefs(prefs_.registry());
     WorkspacesStore::RegisterProfilePrefs(prefs_.registry());
     RegisterLayoutProfilePrefs(prefs_.registry());
+    RegisterProtectionProfilePrefs(prefs_.registry());
     auto delegate = std::make_unique<FakeDelegate>(store_, workspaces_, prefs_);
     delegate_ = delegate.get();
     base::DictValue config;
@@ -389,6 +396,25 @@ TEST_F(NexusBridgeHandlerTest, ReadsAndWritesTheWindowLayout) {
   const auto& rejected = Send("setLayout");
   EXPECT_FALSE(Succeeded(rejected));
   EXPECT_EQ(ErrorCode(rejected), "invalid_request");
+}
+
+TEST_F(NexusBridgeHandlerTest, ReportsAndSwitchesProtection) {
+  const auto& pending = Send("getProtection");
+  ASSERT_TRUE(Succeeded(pending));
+  EXPECT_EQ(pending.arg3()->GetDict().FindBool("enabled"), true);
+  EXPECT_EQ(pending.arg3()->GetDict().FindInt("hosts"), 0);
+  EXPECT_EQ(pending.arg3()->GetDict().FindDouble("updated"), 0.0);
+
+  delegate_->threat_hosts = 1234;
+  delegate_->threat_updated = base::Time::FromMillisecondsSinceUnixEpoch(5000);
+  base::ListValue off;
+  off.Append(false);
+  const auto& updated = Send("setProtection", std::move(off));
+  ASSERT_TRUE(Succeeded(updated));
+  EXPECT_FALSE(prefs_.GetBoolean(kProtectionEnabledPref));
+  EXPECT_EQ(updated.arg3()->GetDict().FindInt("hosts"), 1234);
+  EXPECT_EQ(updated.arg3()->GetDict().FindDouble("updated"), 5000.0);
+  EXPECT_FALSE(Succeeded(Send("setProtection")));
 }
 
 TEST_F(NexusBridgeHandlerTest, ChecksAndSetsTheDefaultBrowser) {

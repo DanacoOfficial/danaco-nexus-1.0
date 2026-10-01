@@ -10,6 +10,7 @@ import {
   type HistoryEntry,
   type PageContent,
   type ProfileKind,
+  type ProtectionState,
   type ServiceConfig,
   type TopSite,
   type Workspace,
@@ -122,6 +123,12 @@ export class FakeBridge implements BrowserBridge {
   setLayout = vi.fn(async (changes: Partial<Layout>) => {
     this.layout = { ...this.layout, ...changes };
     return { ...this.layout };
+  });
+  protection: ProtectionState = { enabled: true, hosts: 0, updated: 0 };
+  getProtection = vi.fn(async () => ({ ...this.protection }));
+  setProtection = vi.fn(async (enabled: boolean) => {
+    this.protection = { ...this.protection, enabled };
+    return { ...this.protection };
   });
   defaultBrowser: DefaultBrowserState = { isDefault: false, canSet: true };
   getDefaultBrowser = vi.fn(async () => ({ ...this.defaultBrowser }));

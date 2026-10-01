@@ -1,24 +1,27 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 033f22b4146513c92f89eaa26bffc0366d7c9f19..1dadd90c2f899c7282b1ab42c2efac811acd3ab2 100644
+index 033f22b4146513c92f89eaa26bffc0366d7c9f19..047dc80c1be80952c0d79968cf561c6bff9a3b90 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -413,6 +413,7 @@
+@@ -413,6 +413,8 @@
  #include "net/ssl/client_cert_store.h"
  #include "net/ssl/ssl_cert_request_info.h"
  #include "net/ssl/ssl_private_key.h"
 +#include "nexus/browser/profiles/family_navigation_throttle.h"
++#include "nexus/browser/ui/protection/nexus_protection.h"
  #include "pdf/buildflags.h"
  #include "printing/buildflags/buildflags.h"
  #include "sandbox/policy/features.h"
-@@ -5512,6 +5513,11 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
+@@ -5512,6 +5514,13 @@ void ChromeContentBrowserClient::RemovePresentationObserver(
  void ChromeContentBrowserClient::CreateThrottlesForNavigation(
      content::NavigationThrottleRegistry& registry) {
    CreateAndAddChromeThrottlesForNavigation(registry);
-+  nexus::FamilyNavigationThrottle::MaybeAdd(
-+      registry,
++  const PrefService& nexus_prefs =
 +      *Profile::FromBrowserContext(
 +           registry.GetNavigationHandle().GetWebContents()->GetBrowserContext())
-+           ->GetPrefs());
++           ->GetPrefs();
++  nexus::FamilyNavigationThrottle::MaybeAdd(registry, nexus_prefs);
++  // Open threat lists instead of Google Safe Browsing (ADR-0044).
++  nexus::NexusProtectionThrottle::MaybeAdd(registry, nexus_prefs);
  }
  
  void ChromeContentBrowserClient::CreateThrottlesForCommitWithoutUrlLoader(

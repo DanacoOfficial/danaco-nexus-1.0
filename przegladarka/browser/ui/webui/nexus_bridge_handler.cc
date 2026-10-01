@@ -14,6 +14,7 @@
 #include "components/prefs/pref_service.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
+#include "nexus/browser/protection/protection_prefs.h"
 #include "nexus/browser/ui/color/nexus_theme_prefs.h"
 #include "nexus/browser/ui/layout/nexus_layout_prefs.h"
 #include "nexus/browser/workspaces/workspaces_store.h"
@@ -71,6 +72,8 @@ void NexusBridgeHandler::RegisterMessages() {
   add("getDarkVariant", &NexusBridgeHandler::HandleGetDarkVariant);
   add("setDarkVariant", &NexusBridgeHandler::HandleSetDarkVariant);
   add("getLayout", &NexusBridgeHandler::HandleGetLayout);
+  add("getProtection", &NexusBridgeHandler::HandleGetProtection);
+  add("setProtection", &NexusBridgeHandler::HandleSetProtection);
   add("setLayout", &NexusBridgeHandler::HandleSetLayout);
   add("getDefaultBrowser", &NexusBridgeHandler::HandleGetDefaultBrowser);
   add("makeDefaultBrowser", &NexusBridgeHandler::HandleMakeDefaultBrowser);
@@ -239,6 +242,35 @@ void NexusBridgeHandler::HandleSetLayout(const base::ListValue& args) {
     delegate_->Prefs().SetBoolean(kConversationCollapsedPref, *collapsed);
   }
   Resolve(args[0], base::Value(Layout()));
+}
+
+base::DictValue NexusBridgeHandler::Protection() {
+  base::DictValue protection;
+  protection.Set("enabled",
+                 delegate_->Prefs().GetBoolean(kProtectionEnabledPref));
+  protection.Set("hosts", static_cast<int>(delegate_->ThreatListSize()));
+  const base::Time updated = delegate_->ThreatListUpdated();
+  // Milliseconds since the Unix epoch for JavaScript dates; 0 before the
+  // first download.
+  protection.Set("updated", updated.is_null()
+                                ? 0.0
+                                : updated.InMillisecondsFSinceUnixEpoch());
+  return protection;
+}
+
+void NexusBridgeHandler::HandleGetProtection(const base::ListValue& args) {
+  Resolve(args[0], base::Value(Protection()));
+}
+
+void NexusBridgeHandler::HandleSetProtection(const base::ListValue& args) {
+  const std::optional<bool> enabled =
+      args.size() > 1 ? args[1].GetIfBool() : std::nullopt;
+  if (!enabled) {
+    Reject(args[0], "invalid_request", "Expected a boolean");
+    return;
+  }
+  delegate_->Prefs().SetBoolean(kProtectionEnabledPref, *enabled);
+  Resolve(args[0], base::Value(Protection()));
 }
 
 void NexusBridgeHandler::HandleGetDefaultBrowser(const base::ListValue& args) {

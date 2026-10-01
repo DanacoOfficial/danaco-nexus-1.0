@@ -64,6 +64,8 @@ describe('ChromeBridge', () => {
       bridge.setLayout({ railVisible: false }),
       bridge.getDefaultBrowser(),
       bridge.makeDefaultBrowser(),
+      bridge.getProtection(),
+      bridge.setProtection(false),
     ];
     expect(sent.slice(3).map((call) => call[0])).toEqual([
       'openUrl',
@@ -92,6 +94,8 @@ describe('ChromeBridge', () => {
       'setLayout',
       'getDefaultBrowser',
       'makeDefaultBrowser',
+      'getProtection',
+      'setProtection',
     ]);
     for (const call of sent.slice(3)) target.cr!.webUIResponse(call[1] as string, true, null);
     await Promise.all(calls);

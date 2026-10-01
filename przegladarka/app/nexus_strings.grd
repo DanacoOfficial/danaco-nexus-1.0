@@ -387,6 +387,27 @@
       <message name="IDS_NEXUS_WELCOME_INTRO" desc="Introduction under the title of the welcome page.">
         One Nexus account: your cloud, your assistant and sync on every device.
       </message>
+      <message name="IDS_NEXUS_PROTECTION_BLOCKED_TITLE" desc="Title of the page shown instead of a site on the threat lists.">
+        This site may be dangerous
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_BLOCKED_BODY" desc="Text of the page shown instead of a dangerous site; $1 is its host name.">
+        Nexus One blocked <ph name="VALUE_1">$1<ex>example</ex></ph>: it is on open lists of sites that spread malware or steal passwords and payment details. Go back or close this tab.
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_TITLE" desc="Heading of the protection setting.">
+        Protection against dangerous sites
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_ENABLED" desc="Switch that blocks sites on the open threat lists.">
+        Block sites on open threat lists
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_STATUS" desc="Status of the threat list; $1 is the number of sites, $2 the date of the last update.">
+        <ph name="VALUE_1">$1<ex>example</ex></ph> dangerous sites on the list, updated <ph name="VALUE_2">$2<ex>example</ex></ph>.
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_PENDING" desc="Status before the first threat list download.">
+        The threat list has not been downloaded yet.
+      </message>
+      <message name="IDS_NEXUS_PROTECTION_ACTIVE" desc="Label of the protection indicator in the address bar.">
+        Protection on
+      </message>
       <message name="IDS_NEXUS_HISTORY_TITLE" desc="Heading of the history side panel.">
         History
       </message>

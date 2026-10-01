@@ -65,6 +65,8 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
   void SetSidePanelOnRight(bool right) override;
   void GetDefaultBrowserState(DefaultBrowserCallback callback) override;
   void MakeDefaultBrowser(DefaultBrowserCallback callback) override;
+  size_t ThreatListSize() override;
+  base::Time ThreatListUpdated() override;
 
  private:
   base::CancelableTaskTracker history_tracker_;
