@@ -1,6 +1,6 @@
 # Integracja Nexusa z przeglądarką Nexus One
 
-Stan: gałąź `nexus-one/e1-oidc`, 30.09.2026 (etap E1). Kontrakt po stronie Nexus One:
+Stan: gałąź `nexus-one/e1-oidc`, 01.10.2026 (etap E1). Kontrakt po stronie Nexus One:
 `/danaco/nexus-one1/docs/architecture/integracja-nexus.md`. Dostawca logowania szczegółowo:
 [`docs/architektura/NEXUS-ONE-OIDC.md`](../architektura/NEXUS-ONE-OIDC.md).
 
@@ -47,10 +47,42 @@ Klienci publiczni (bez sekretu): `nexus-one-desktop` (`<wystawca>/oauth/nexus-on
 
 Parametr `resource` (RFC 8707) zawęża token do jednego odbiorcy: `nexus-api` albo `nexus-one-sync`.
 
+#### `aud` access tokenu
+
+Bez `resource` odbiorcy wynikają z zakresów access tokenu — przyznanych przy wymianie kodu albo
+zawężonych parametrem `scope` przy `grant_type=refresh_token`:
+
+- `nexus.sync` → `nexus-one-sync`;
+- `nexus.assistant`, `nexus.cloud`, `nexus.browser_policy` → `nexus-api`;
+- zakresy obu grup → oba odbiorcy;
+- żaden z powyższych (np. `scope=openid email`) → `nexus-api`.
+
+Jeden odbiorca jest napisem, kilku — tablicą (JWT, RFC 7519 §4.1.3).
+
+| `scope` przy odświeżeniu (bez `resource`) | `aud` | `scope` w odpowiedzi | `id_token` |
+|---|---|---|---|
+| `nexus.sync` | `"nexus-one-sync"` | `nexus.sync` | nie |
+| `openid nexus.sync` | `"nexus-one-sync"` | `openid nexus.sync` | tak |
+| `openid nexus.cloud` | `"nexus-api"` | `openid nexus.cloud` | tak |
+| `openid email` | `"nexus-api"` | `openid email` | tak |
+| `nexus.assistant nexus.sync` | `["nexus-api", "nexus-one-sync"]` | `nexus.assistant nexus.sync` | nie |
+| (brak) | odbiorcy pełnego zakresu logowania | pełny przyznany zakres | gdy przyznano `openid` |
+
+Zawężenie dotyczy wyłącznie wydanego access tokenu. Refresh token zachowuje zakres przyznany przy logowaniu,
+więc następne odświeżenie bez `scope` daje znów pełny zakres. Zakres spoza przyznanych daje `invalid_scope`,
+a `resource` bez pasującego zakresu — `invalid_target`. Oba błędy pojawiają się już po rotacji: wysłany
+refresh token jest zużyty, a jego ponowne użycie unieważnia rodzinę (`invalid_grant`, wylogowanie
+urządzenia). Klient wysyła więc w `scope` wyłącznie zakresy przyznane przy logowaniu.
+
 ### Oświadczenia (`id_token`, `userinfo`)
 
 `sub` (stały identyfikator konta, UUID), `email` i `email_verified` (zakres `email`), `name` i `locale`
 (zakres `profile`), `nexus_plan` (`osobisty`, `pro`, `zespol`, `bez_limitu` albo `null`), `nexus_active` (bool).
+
+`id_token` z wymiany kodu przy `scope=openid email profile` zawiera: `iss`, `sub`, `aud` (= `client_id`), `azp`,
+`exp`, `iat`, `auth_time`, `nonce`, `sid` oraz `email`, `email_verified`, `name`, `locale` (`pl`), `nexus_plan`
+i `nexus_active`. `email` i `email_verified` pojawiają się tylko wtedy, gdy konto ma adres. Konto administratora
+go nie ma, więc jego `id_token` nie ma tych dwóch pól. `id_token` z odświeżenia nie ma `nonce`.
 
 `nexus_active=true` tylko dla pełnoprawnych użytkowników z aktywnym planem płatnym: `osobisty`, `pro`, `zespol`
 (nazwa handlowa „Grupa”, także członek opłaconej grupy) i wewnętrznego `bez_limitu`; status subskrypcji

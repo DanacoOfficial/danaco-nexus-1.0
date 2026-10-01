@@ -1,6 +1,6 @@
 # Dostawca OIDC dla Nexus One (etap E1, rdzeń)
 
-Stan: gałąź `nexus-one/e1-oidc`, 30.09.2026. Kontrakt po stronie Nexus One:
+Stan: gałąź `nexus-one/e1-oidc`, 01.10.2026. Kontrakt po stronie Nexus One:
 `/danaco/nexus-one1/docs/architecture/integracja-nexus.md` (rozdz. 2), decyzja ADR-0042 tamtego repozytorium.
 
 ## Punkty
@@ -25,8 +25,16 @@ przekierowuje na `/zaloguj?next=…` i po zalogowaniu wraca; klienci pierwszej s
 - Access token: JWT ES256, `typ: at+jwt`, 15 min; `sub` (UUID konta), `client_id`, `scope`, `sid` (rodzina), `jti`.
 - `aud`: `nexus-api` (zakresy `nexus.assistant`, `nexus.cloud`, `nexus.browser_policy`) i `nexus-one-sync`
   (`nexus.sync`). Bez `resource` token ma wszystkich odbiorców wynikających z zakresów; z `resource` —
-  jednego, a `scope` zawężony do jego zakresów.
-- ID token: ES256, 15 min, `aud` = `client_id`, `nonce`, `auth_time`, `sid` i oświadczenia konta.
+  jednego, a `scope` zawężony do jego zakresów. Zakresy to te z access tokenu, także po zawężeniu
+  parametrem `scope` przy odświeżeniu: `scope=nexus.sync` daje `aud` `nexus-one-sync`, a
+  `scope=openid nexus.cloud` daje `nexus-api`. Bez zakresu zasobowego (np. `openid email`) — `nexus-api`
+  (`nexus.oidc.klienci.odbiorcy`). Jeden odbiorca jest napisem, kilku — tablicą.
+- Zawężenie `scope` (RFC 6749 §6) zmienia tylko wydany access token. Rodzina zachowuje przyznany zakres.
+  Zakres spoza przyznanych daje `invalid_scope`. Kontrola `scope` i `resource` biegnie po rotacji, więc
+  odrzucone odświeżenie zużywa przedstawiony refresh token.
+- ID token: ES256, 15 min, `aud` = `client_id`, `azp`, `nonce` (tylko z wymiany kodu), `auth_time`, `sid`
+  i oświadczenia konta. Przy `scope=openid email profile` są to `email`, `email_verified`, `name`, `locale`,
+  `nexus_plan` i `nexus_active`. `email` i `email_verified` występują, gdy konto ma adres (administrator go nie ma).
 - Refresh token: tylko z `offline_access`; 30 dni przesuwne, rotacja przy każdym użyciu, ponowne użycie
   zużytego tokenu unieważnia całą rodzinę. Kod autoryzacji: 60 s, jednorazowy; ponowne użycie unieważnia
   rodzinę wydaną z tego kodu.
