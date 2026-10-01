@@ -4,6 +4,8 @@ import {
   type BrowserBridge,
   type Collection,
   type DarkVariant,
+  type DefaultBrowserState,
+  type Layout,
   type DownloadEntry,
   type HistoryEntry,
   type PageContent,
@@ -114,6 +116,18 @@ export class FakeBridge implements BrowserBridge {
   });
   deleteWorkspace = vi.fn(async (id: string) => {
     this.workspaces = this.workspaces.filter((w) => w.id !== id);
+  });
+  layout: Layout = { sidePanelRight: true, railVisible: true, conversationCollapsed: false };
+  getLayout = vi.fn(async () => ({ ...this.layout }));
+  setLayout = vi.fn(async (changes: Partial<Layout>) => {
+    this.layout = { ...this.layout, ...changes };
+    return { ...this.layout };
+  });
+  defaultBrowser: DefaultBrowserState = { isDefault: false, canSet: true };
+  getDefaultBrowser = vi.fn(async () => ({ ...this.defaultBrowser }));
+  makeDefaultBrowser = vi.fn(async () => {
+    this.defaultBrowser = { ...this.defaultBrowser, isDefault: true };
+    return { ...this.defaultBrowser };
   });
   darkVariant: DarkVariant = 'dark';
   getDarkVariant = vi.fn(async () => this.darkVariant);

@@ -61,6 +61,10 @@ class ChromeNexusBridgeDelegate : public NexusBridgeDelegate {
       const std::string& id,
       int64_t max_bytes,
       base::OnceCallback<void(std::optional<std::string>)> callback) override;
+  bool IsSidePanelOnRight() override;
+  void SetSidePanelOnRight(bool right) override;
+  void GetDefaultBrowserState(DefaultBrowserCallback callback) override;
+  void MakeDefaultBrowser(DefaultBrowserCallback callback) override;
 
  private:
   base::CancelableTaskTracker history_tracker_;

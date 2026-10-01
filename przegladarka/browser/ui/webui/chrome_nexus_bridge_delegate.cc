@@ -8,35 +8,37 @@
 
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
-#include "base/task/thread_pool.h"
-#include "components/download/public/common/download_item.h"
-#include "content/public/browser/download_manager.h"
-
 #include "base/functional/bind.h"
 #include "base/strings/utf_string_conversions.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "base/task/thread_pool.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/history/top_sites_factory.h"
-#include "chrome/browser/search_engines/template_url_service_factory.h"
-#include "components/history/core/browser/top_sites.h"
-#include "components/search_engines/template_url.h"
-#include "components/search_engines/template_url_service.h"
-#include "content/public/browser/page_navigator.h"
 #include "chrome/browser/profiles/profile.h"
-#include "components/history/core/browser/history_service.h"
-#include "components/history/core/browser/history_types.h"
-#include "components/keyed_service/core/service_access_type.h"
+#include "chrome/browser/search_engines/template_url_service_factory.h"
+#include "chrome/browser/shell_integration.h"
 #include "chrome/browser/signin/identity_manager_factory.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
+#include "chrome/common/pref_names.h"
+#include "components/download/public/common/download_item.h"
+#include "components/history/core/browser/history_service.h"
+#include "components/history/core/browser/history_types.h"
+#include "components/history/core/browser/top_sites.h"
+#include "components/keyed_service/core/service_access_type.h"
+#include "components/prefs/pref_service.h"
+#include "components/search_engines/template_url.h"
+#include "components/search_engines/template_url_service.h"
 #include "components/signin/public/base/oauth_consumer_id.h"
 #include "components/signin/public/identity_manager/access_token_info.h"
 #include "components/signin/public/identity_manager/identity_manager.h"
 #include "components/signin/public/identity_manager/primary_account_access_token_fetcher.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/download_manager.h"
+#include "content/public/browser/page_navigator.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -91,10 +93,10 @@ void ChromeNexusBridgeDelegate::GetAccessToken(const std::string& scope,
       base::BindOnce(
           [](TokenCallback callback, GoogleServiceAuthError error,
              signin::AccessTokenInfo info) {
-            std::move(callback).Run(
-                error.state() == GoogleServiceAuthError::NONE
-                    ? std::optional<std::string>(info.token)
-                    : std::nullopt);
+            std::move(callback).Run(error.state() ==
+                                            GoogleServiceAuthError::NONE
+                                        ? std::optional<std::string>(info.token)
+                                        : std::nullopt);
           },
           std::move(callback)),
       signin::PrimaryAccountAccessTokenFetcher::Mode::kImmediate,
@@ -105,7 +107,8 @@ void ChromeNexusBridgeDelegate::GetAccessToken(const std::string& scope,
 void ChromeNexusBridgeDelegate::GetActivePageContent(PageCallback callback) {
   BrowserWindowInterface* browser =
       webui::GetBrowserWindowInterface(web_ui_->GetWebContents());
-  tabs::TabInterface* tab = browser ? browser->GetActiveTabInterface() : nullptr;
+  tabs::TabInterface* tab =
+      browser ? browser->GetActiveTabInterface() : nullptr;
   content::WebContents* contents = tab ? tab->GetContents() : nullptr;
   if (!contents || !contents->GetLastCommittedURL().SchemeIsHTTPOrHTTPS()) {
     std::move(callback).Run(std::nullopt);
@@ -116,7 +119,8 @@ void ChromeNexusBridgeDelegate::GetActivePageContent(PageCallback callback) {
       base::BindOnce(
           [](PageCallback callback, base::Value result) {
             const base::DictValue* dict = result.GetIfDict();
-            const std::string* title = dict ? dict->FindString("title") : nullptr;
+            const std::string* title =
+                dict ? dict->FindString("title") : nullptr;
             const std::string* url = dict ? dict->FindString("url") : nullptr;
             const std::string* text = dict ? dict->FindString("text") : nullptr;
             if (!title || !url || !text) {
@@ -267,7 +271,8 @@ void ChromeNexusBridgeDelegate::ReadDownload(
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_VISIBLE},
       base::BindOnce(
-          [](base::FilePath path, int64_t max_bytes) -> std::optional<std::string> {
+          [](base::FilePath path,
+             int64_t max_bytes) -> std::optional<std::string> {
             std::string contents;
             if (!base::ReadFileToStringWithMaxSize(
                     path, &contents, static_cast<size_t>(max_bytes))) {
@@ -318,6 +323,38 @@ void ChromeNexusBridgeDelegate::OpenTabsInNewWindow(
     Navigate(&params);
     target = params.browser;
   }
+}
+
+bool ChromeNexusBridgeDelegate::IsSidePanelOnRight() {
+  return profile_->GetPrefs()->GetBoolean(prefs::kSidePanelHorizontalAlignment);
+}
+
+void ChromeNexusBridgeDelegate::SetSidePanelOnRight(bool right) {
+  profile_->GetPrefs()->SetBoolean(prefs::kSidePanelHorizontalAlignment, right);
+}
+
+namespace {
+
+void ReportDefaultBrowser(NexusBridgeDelegate::DefaultBrowserCallback callback,
+                          shell_integration::DefaultWebClientState state) {
+  std::move(callback).Run(state == shell_integration::IS_DEFAULT,
+                          shell_integration::CanSetAsDefaultBrowser());
+}
+
+}  // namespace
+
+void ChromeNexusBridgeDelegate::GetDefaultBrowserState(
+    DefaultBrowserCallback callback) {
+  base::MakeRefCounted<shell_integration::DefaultBrowserWorker>()
+      ->StartCheckIsDefault(
+          base::BindOnce(&ReportDefaultBrowser, std::move(callback)));
+}
+
+void ChromeNexusBridgeDelegate::MakeDefaultBrowser(
+    DefaultBrowserCallback callback) {
+  base::MakeRefCounted<shell_integration::DefaultBrowserWorker>()
+      ->StartSetAsDefault(
+          base::BindOnce(&ReportDefaultBrowser, std::move(callback)));
 }
 
 }  // namespace nexus

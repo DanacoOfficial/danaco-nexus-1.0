@@ -62,6 +62,7 @@ export class NexusNewTabApp extends LitElement {
     draft: { state: true },
     turns: { state: true },
     error: { state: true },
+    collapsed: { state: true },
     config: { state: true },
     sites: { state: true },
     workspaces: { state: true },
@@ -72,6 +73,7 @@ export class NexusNewTabApp extends LitElement {
   declare draft: string;
   declare turns: Turn[];
   declare error: StringKey | undefined;
+  declare collapsed: boolean;
   declare config: ServiceConfig | undefined;
   declare sites: TopSite[] | undefined;
   declare workspaces: Workspace[] | undefined;
@@ -88,6 +90,7 @@ export class NexusNewTabApp extends LitElement {
     this.mode = 'ask';
     this.draft = '';
     this.turns = [];
+    this.collapsed = false;
   }
 
   protected override createRenderRoot() {
@@ -105,12 +108,14 @@ export class NexusNewTabApp extends LitElement {
   }
 
   async load() {
-    const [config, sites, workspaces, collections] = await Promise.allSettled([
+    const [config, sites, workspaces, collections, layout] = await Promise.allSettled([
       this.bridge.getServiceConfig(),
       this.bridge.topSites(),
       this.bridge.listWorkspaces(),
       this.bridge.listCollections(),
+      this.bridge.getLayout(),
     ]);
+    this.collapsed = layout.status === 'fulfilled' && layout.value.conversationCollapsed;
     this.config = config.status === 'fulfilled' ? config.value : undefined;
     this.sites = sites.status === 'fulfilled' ? sites.value : [];
     this.workspaces = workspaces.status === 'fulfilled' ? workspaces.value : [];
@@ -162,6 +167,8 @@ export class NexusNewTabApp extends LitElement {
     }
     this.draft = '';
     this.error = undefined;
+    // A new question shows its answer even when the conversation is kept collapsed.
+    this.collapsed = false;
     this.controller = new AbortController();
     const { signal } = this.controller;
     this.turns = [
@@ -182,6 +189,19 @@ export class NexusNewTabApp extends LitElement {
 
   stop() {
     this.controller?.abort();
+  }
+
+  /** Collapses or expands the conversation and remembers the choice (Nexus settings). */
+  async setCollapsed(collapsed: boolean) {
+    this.collapsed = collapsed;
+    await this.bridge.setLayout({ conversationCollapsed: collapsed }).catch(() => undefined);
+  }
+
+  newConversation() {
+    this.stop();
+    this.turns = [];
+    this.conversationId = undefined;
+    this.error = undefined;
   }
 
   suggest(key: StringKey) {
@@ -219,24 +239,40 @@ export class NexusNewTabApp extends LitElement {
 
   private renderThread() {
     if (!this.turns.length) return nothing;
-    return html`<ol class="thread" aria-label=${t('newtabConversation')} aria-live="polite">
-      ${this.turns.map(
-        (turn) =>
-          html`<li class="bubble bubble--${turn.role}">
-            ${
-              turn.role === 'user'
-                ? turn.text
-                : html`<span class="bubble__author">Nexus</span>
-                    <div class="markdown">${unsafeHTML(renderMarkdown(turn.text))}</div>
-                    ${
-                      turn.status === 'stopped'
-                        ? html`<span class="bubble__meta">${t('assistantStopped')}</span>`
-                        : nothing
-                    }`
-            }
-          </li>`,
-      )}
-    </ol>`;
+    const messages = this.turns.length;
+    if (this.collapsed) {
+      return html`<div class="thread__bar">
+        <button type="button" class="chip" @click=${() => void this.setCollapsed(false)}>
+          ${t('newtabExpand', messages)}
+        </button>
+      </div>`;
+    }
+    return html`<div class="thread__bar">
+        <button type="button" class="chip" @click=${() => this.newConversation()}>
+          ${t('newtabNewConversation')}
+        </button>
+        <button type="button" class="chip" @click=${() => void this.setCollapsed(true)}>
+          ${t('newtabCollapse')}
+        </button>
+      </div>
+      <ol class="thread" aria-label=${t('newtabConversation')} aria-live="polite">
+        ${this.turns.map(
+          (turn) =>
+            html`<li class="bubble bubble--${turn.role}">
+              ${
+                turn.role === 'user'
+                  ? turn.text
+                  : html`<span class="bubble__author">Nexus</span>
+                      <div class="markdown">${unsafeHTML(renderMarkdown(turn.text))}</div>
+                      ${
+                        turn.status === 'stopped'
+                          ? html`<span class="bubble__meta">${t('assistantStopped')}</span>`
+                          : nothing
+                      }`
+              }
+            </li>`,
+        )}
+      </ol>`;
   }
 
   private renderComposer() {

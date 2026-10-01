@@ -3,6 +3,8 @@ import type { BrowserBridge, ProfileKind, ServiceConfig } from '../../browser-br
 import { t, type StringKey } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { defineAppearanceSection } from '../collections/appearance-section.js';
+import { defineDefaultBrowserSection } from './default-browser-section.js';
+import { defineLayoutSection } from './layout-section.js';
 
 const KIND_LABELS: Record<ProfileKind, StringKey> = {
   personal: 'welcomePersonal',
@@ -11,7 +13,7 @@ const KIND_LABELS: Record<ProfileKind, StringKey> = {
 };
 
 /**
- * Nexus settings (F9 "Settings"): account, profile kind and theme. Everything else stays in
+ * Nexus settings (F9 "Settings"): account, profile kind, window layout, default browser and theme. Everything else stays in
  * Chromium's settings, linked from here (ADR-0002).
  */
 export class NexusSettingsApp extends LitElement {
@@ -85,6 +87,8 @@ export class NexusSettingsApp extends LitElement {
         <p>${t(KIND_LABELS[this.kind])}</p>
         ${this.kind === 'personal' ? nothing : html`<p class="panel__muted">${t('welcomeProfileLocked')}</p>`}
       </section>
+      <nexus-layout-section></nexus-layout-section>
+      <nexus-default-browser-section></nexus-default-browser-section>
       <nexus-appearance-section></nexus-appearance-section>
       <nx-button variant="ghost" @click=${() => this.navigate('chrome://settings/')}
         >${t('settingsAllBrowser')}</nx-button
@@ -95,5 +99,7 @@ export class NexusSettingsApp extends LitElement {
 
 export function defineSettingsApp(): void {
   defineAppearanceSection();
+  defineLayoutSection();
+  defineDefaultBrowserSection();
   defineElement('nexus-settings-app', NexusSettingsApp);
 }

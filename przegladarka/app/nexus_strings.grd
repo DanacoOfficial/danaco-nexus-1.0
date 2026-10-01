@@ -177,12 +177,6 @@
       <message name="IDS_NEXUS_ASSISTANT_SAVED" desc="Confirmation that the answer was saved as a note.">
         Saved to Notes
       </message>
-      <message name="IDS_NEXUS_ASSISTANT_LOCAL_MODE" desc="Switch that keeps all assistant requests on this device, using a local model.">
-        Local mode (this device only)
-      </message>
-      <message name="IDS_NEXUS_ASSISTANT_LOCAL_UNAVAILABLE" desc="Error when local mode is on but no local model runs on the device.">
-        No local model is running. Start Ollama on this device or turn local mode off.
-      </message>
       <message name="IDS_NEXUS_ASSISTANT_YOU" desc="Label of the user&#x27;s messages in the conversation.">
         You
       </message>
@@ -347,6 +341,51 @@
       </message>
       <message name="IDS_NEXUS_NEWTAB_CONVERSATION" desc="Accessible name of the conversation with the assistant on the new tab page.">
         Conversation with Nexus
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_COLLAPSE" desc="Button that hides the conversation on the new tab page, leaving only the field.">
+        Collapse conversation
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_EXPAND" desc="Button that shows the hidden conversation on the new tab page; $1 is the number of messages.">
+        Show conversation (<ph name="VALUE_1">$1<ex>example</ex></ph>)
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_NEW_CONVERSATION" desc="Button that starts a new conversation with the assistant on the new tab page.">
+        New conversation
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_LAYOUT" desc="Heading of the window layout settings.">
+        Window layout
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_SIDE" desc="Label of the choice of the window side for the module bar and the assistant panel.">
+        Module bar and assistant panel
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_SIDE_RIGHT" desc="Option that puts the module bar and the assistant panel on the right.">
+        On the right
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_SIDE_LEFT" desc="Option that puts the module bar and the assistant panel on the left.">
+        On the left
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_RAIL_VISIBLE" desc="Switch that shows the module bar at the edge of the window.">
+        Show the module bar
+      </message>
+      <message name="IDS_NEXUS_SETTINGS_CONVERSATION_COLLAPSED" desc="Switch that keeps the conversation on the new tab page collapsed.">
+        Keep the new tab conversation collapsed
+      </message>
+      <message name="IDS_NEXUS_DEFAULT_BROWSER" desc="Heading of the default browser setting.">
+        Default browser
+      </message>
+      <message name="IDS_NEXUS_DEFAULT_BROWSER_IS_DEFAULT" desc="Status when Nexus One is the default browser.">
+        Nexus One is your default browser.
+      </message>
+      <message name="IDS_NEXUS_DEFAULT_BROWSER_NOT_DEFAULT" desc="Status when Nexus One is not the default browser.">
+        Links from other apps open in another browser.
+      </message>
+      <message name="IDS_NEXUS_DEFAULT_BROWSER_MAKE" desc="Button that makes Nexus One the default browser.">
+        Make default
+      </message>
+      <message name="IDS_NEXUS_DEFAULT_BROWSER_LOCKED" desc="Status when the default browser cannot be changed from the browser.">
+        Your system or organisation manages the default browser.
+      </message>
+      <message name="IDS_NEXUS_WELCOME_INTRO" desc="Introduction under the title of the welcome page.">
+        One Nexus account: your cloud, your assistant and sync on every device.
       </message>
       <message name="IDS_NEXUS_HISTORY_TITLE" desc="Heading of the history side panel.">
         History

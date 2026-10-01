@@ -60,6 +60,10 @@ describe('ChromeBridge', () => {
       bridge.search('x'),
       bridge.listDownloads(),
       bridge.readDownload('d'),
+      bridge.getLayout(),
+      bridge.setLayout({ railVisible: false }),
+      bridge.getDefaultBrowser(),
+      bridge.makeDefaultBrowser(),
     ];
     expect(sent.slice(3).map((call) => call[0])).toEqual([
       'openUrl',
@@ -84,6 +88,10 @@ describe('ChromeBridge', () => {
       'search',
       'listDownloads',
       'readDownload',
+      'getLayout',
+      'setLayout',
+      'getDefaultBrowser',
+      'makeDefaultBrowser',
     ]);
     for (const call of sent.slice(3)) target.cr!.webUIResponse(call[1] as string, true, null);
     await Promise.all(calls);
@@ -330,7 +338,7 @@ describe('accessibility of full pages', () => {
 });
 
 describe('forms and controls', () => {
-  it('submits forms, toggles local mode and defines elements once', async () => {
+  it('submits forms and defines elements once', async () => {
     const { defineAssistantApp } = await import('../src/pages/assistant/assistant-app.js');
     const { defineCollectionsApp } = await import('../src/pages/collections/collections-app.js');
     const { defineElement } = await import('../src/page.js');
@@ -340,7 +348,6 @@ describe('forms and controls', () => {
     const bridge = new FakeBridge();
     setPageBridge(bridge);
     const assistant = document.createElement('nexus-assistant-app') as HTMLElement & {
-      localMode: boolean;
       draft: string;
       send: () => Promise<void>;
       updateComplete: Promise<unknown>;
@@ -348,11 +355,6 @@ describe('forms and controls', () => {
     document.body.append(assistant);
     await new Promise((resolve) => setTimeout(resolve, 20));
     await assistant.updateComplete;
-    const toggle = assistant.querySelector('nx-switch')!;
-    toggle.dispatchEvent(
-      new CustomEvent('nx-change', { detail: { checked: true }, bubbles: true }),
-    );
-    expect(assistant.localMode).toBe(true);
     const send = vi.spyOn(assistant, 'send').mockResolvedValue();
     assistant.draft = 'x';
     await assistant.updateComplete;

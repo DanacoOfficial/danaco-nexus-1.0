@@ -49,6 +49,8 @@ class NexusBridgeDelegate {
   using PageCallback = base::OnceCallback<void(std::optional<PageContent>)>;
   using HistoryCallback =
       base::OnceCallback<void(std::vector<HistoryEntry> entries)>;
+  using DefaultBrowserCallback =
+      base::OnceCallback<void(bool is_default, bool can_set)>;
 
   virtual ~NexusBridgeDelegate() = default;
 
@@ -89,6 +91,16 @@ class NexusBridgeDelegate {
       const std::string& id,
       int64_t max_bytes,
       base::OnceCallback<void(std::optional<std::string>)> callback) = 0;
+  // Side of the side panel and the module rail (Chromium's side panel
+  // alignment pref).
+  virtual bool IsSidePanelOnRight() = 0;
+  virtual void SetSidePanelOnRight(bool right) = 0;
+  // Whether this browser is the system default; `can_set` is false when the
+  // platform or a policy does not allow changing it.
+  virtual void GetDefaultBrowserState(DefaultBrowserCallback callback) = 0;
+  // Asks the system to make this browser the default (Windows opens its
+  // settings) and reports the state afterwards.
+  virtual void MakeDefaultBrowser(DefaultBrowserCallback callback) = 0;
 };
 
 // Messages of the Nexus WebUI pages (ADR-0026). Every request carries a
@@ -125,6 +137,12 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleOpenUrl(const base::ListValue& args);
   void HandleStartSignIn(const base::ListValue& args);
   void HandleGetDarkVariant(const base::ListValue& args);
+  void HandleGetLayout(const base::ListValue& args);
+  void HandleSetLayout(const base::ListValue& args);
+  void HandleGetDefaultBrowser(const base::ListValue& args);
+  void HandleMakeDefaultBrowser(const base::ListValue& args);
+  void OnDefaultBrowser(base::Value callback_id, bool is_default, bool can_set);
+  base::DictValue Layout();
   void HandleSetDarkVariant(const base::ListValue& args);
   void HandleGetProfileKind(const base::ListValue& args);
   void HandleSetProfileKind(const base::ListValue& args);
@@ -148,8 +166,7 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleRenameWorkspace(const base::ListValue& args);
   void HandleDeleteWorkspace(const base::ListValue& args);
 
-  void OnAccessToken(base::Value callback_id,
-                     std::optional<std::string> token);
+  void OnAccessToken(base::Value callback_id, std::optional<std::string> token);
   void OnPageContent(base::Value callback_id,
                      std::optional<PageContent> content);
   void Resolve(const base::Value& callback_id, base::Value result);

@@ -1,7 +1,9 @@
 import { html, LitElement } from 'lit';
 import { BridgeError, type BrowserBridge, type ProfileKind } from '../../browser-bridge.js';
+import { brandMark } from '../../brand-mark.js';
 import { t } from '../../i18n.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { defineDefaultBrowserSection } from '../settings/default-browser-section.js';
 
 const KINDS: { kind: ProfileKind; label: () => string }[] = [
   { kind: 'personal', label: () => t('welcomePersonal') },
@@ -70,42 +72,53 @@ export class NexusWelcomeApp extends LitElement {
   }
 
   protected override render() {
-    return html`<main class="welcome">
-      <h1>${t('welcomeTitle')}</h1>
-      <section class="panel" aria-labelledby="welcome-account">
-        <h2 class="panel__title" id="welcome-account">${t('welcomeAccount')}</h2>
-        ${
-          this.signedIn
-            ? html`<p>${t('welcomeSignedIn')}</p>`
-            : html`<p class="panel__muted">${t('welcomeAccountHint')}</p>
-                <nx-button variant="primary" @click=${() => void this.bridge.startSignIn()}
-                  >${t('signIn')}</nx-button
-                >`
-        }
-      </section>
-      <fieldset class="panel" ?disabled=${this.locked || this.kind === undefined}>
-        <legend class="panel__title">${t('welcomeProfile')}</legend>
-        ${KINDS.map(
-          ({ kind, label }) =>
-            html`<label class="choice">
-              <input
-                type="radio"
-                name="kind"
-                value=${kind}
-                .checked=${this.kind === kind}
-                @change=${() => void this.choose(kind)}
-              />
-              ${label()}
-            </label>`,
-        )}
-        ${this.locked ? html`<p class="panel__muted">${t('welcomeProfileLocked')}</p>` : ''}
-        ${this.failed ? html`<nx-alert tone="danger">${t('errorTitle')}</nx-alert>` : ''}
-      </fieldset>
-      <nx-button variant="primary" @click=${() => this.start()}>${t('welcomeStart')}</nx-button>
-    </main>`;
+    return html`<div class="ambient" aria-hidden="true">
+        <span class="ambient__blob ambient__blob--1"></span>
+        <span class="ambient__blob ambient__blob--2"></span>
+        <span class="ambient__blob ambient__blob--3"></span>
+      </div>
+      <main class="welcome">
+        <div class="welcome__hero">
+          ${brandMark('welcome', true)}
+          <h1>${t('welcomeTitle')}</h1>
+          <p class="welcome__intro">${t('welcomeIntro')}</p>
+        </div>
+        <section class="panel" aria-labelledby="welcome-account">
+          <h2 class="panel__title" id="welcome-account">${t('welcomeAccount')}</h2>
+          ${
+            this.signedIn
+              ? html`<p>${t('welcomeSignedIn')}</p>`
+              : html`<p class="panel__muted">${t('welcomeAccountHint')}</p>
+                  <nx-button variant="primary" @click=${() => void this.bridge.startSignIn()}
+                    >${t('signIn')}</nx-button
+                  >`
+          }
+        </section>
+        <fieldset class="panel" ?disabled=${this.locked || this.kind === undefined}>
+          <legend class="panel__title">${t('welcomeProfile')}</legend>
+          ${KINDS.map(
+            ({ kind, label }) =>
+              html`<label class="choice">
+                <input
+                  type="radio"
+                  name="kind"
+                  value=${kind}
+                  .checked=${this.kind === kind}
+                  @change=${() => void this.choose(kind)}
+                />
+                ${label()}
+              </label>`,
+          )}
+          ${this.locked ? html`<p class="panel__muted">${t('welcomeProfileLocked')}</p>` : ''}
+          ${this.failed ? html`<nx-alert tone="danger">${t('errorTitle')}</nx-alert>` : ''}
+        </fieldset>
+        <nexus-default-browser-section></nexus-default-browser-section>
+        <nx-button variant="primary" @click=${() => this.start()}>${t('welcomeStart')}</nx-button>
+      </main>`;
   }
 }
 
 export function defineWelcomeApp(): void {
+  defineDefaultBrowserSection();
   defineElement('nexus-welcome-app', NexusWelcomeApp);
 }

@@ -1,5 +1,5 @@
 diff --git a/chrome/install_static/chromium_install_modes.h b/chrome/install_static/chromium_install_modes.h
-index a6d969df56..5f2affc105 100644
+index a6d969df56d13d94eaa968934f909d6fd23b5f2f..5f2affc1052021cd065ddaf0df95046f0f42b4e0 100644
 --- a/chrome/install_static/chromium_install_modes.h
 +++ b/chrome/install_static/chromium_install_modes.h
 @@ -17,11 +17,11 @@ namespace install_static {
