@@ -447,6 +447,12 @@ nexus-newtab-app {
   cursor: default;
 }
 
+/* Recent files: the file type on a solid colour (no gradient), as in the mock-up. */
+.card__badge--file {
+  font-size: 0.5625rem;
+  letter-spacing: 0.02em;
+}
+
 /* Calendar card: the start time in the badge, the rest of the day under the events. */
 .card__badge--time {
   min-width: 3.25rem;

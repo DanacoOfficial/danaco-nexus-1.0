@@ -146,6 +146,8 @@ export const englishStrings = {
   newtabCardAll: "All",
   newtabCardNew: "New",
   newtabWorkspaceName: "Tabs of $1",
+  newtabChangedToday: "today, $1",
+  newtabChangedYesterday: "yesterday",
   settingsManagedBy: "Managed by $1",
   cloudUnavailable: "Nexus Cloud is not available right now. Try again later.",
   assistantIncognito: "Incognito",
