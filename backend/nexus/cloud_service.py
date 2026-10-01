@@ -63,7 +63,12 @@ SEARCH_BODY = """<?xml version="1.0" encoding="UTF-8"?>
 UPLOAD_ID = re.compile(r"^nexus-[0-9a-f]{16,40}$")
 MAX_CHUNKS = 10_000
 SHARE_LINK = 3
+# Bity uprawnień udziału Nextcloud: odczyt 1, zmiana 2, tworzenie 4, usuwanie 8 (dalsze udostępnianie 16
+# Nextcloud dokłada sam). Link do pliku z edycją to odczyt i zmiana — tworzenia ani usuwania plik
+# nie ma; folder z edycją pozwala też wgrywać i usuwać.
 SHARE_READ = 1
+SHARE_UPDATE = 2
+SHARE_FILE_EDIT = SHARE_READ | SHARE_UPDATE
 SHARE_UPLOAD_EDIT = 15
 
 
@@ -546,6 +551,11 @@ class CloudService:
         if self.public_url and token:
             url = f"{self.public_url}/s/{token}"
         expiration = (data.get("expiration") or "")[:10] or None
+        permissions = int(data.get("permissions") or 1)
+        edycja = bool(permissions & SHARE_UPDATE)
+        # Zapis nowej wersji przez link bez konta: publiczny WebDAV Nextcloud (PUT na ten adres).
+        baza = (self.public_url or self.base_url).rstrip("/")
+        webdav_url = f"{baza}/public.php/dav/files/{token}" if edycja and token else ""
         return {
             "id": str(data.get("id")),
             "url": url,
@@ -553,7 +563,10 @@ class CloudService:
             "path": self.sciezka_wzgledna(str(data.get("path") or "")),
             "expires": expiration,
             "has_password": bool(data.get("password") or data.get("share_with")),
-            "permissions": int(data.get("permissions") or 1),
+            "permissions": permissions,
+            "edycja": edycja,
+            "rodzaj": "folder" if data.get("item_type") == "folder" else "plik",
+            "webdav_url": webdav_url,
             "label": data.get("label") or "",
             "created": data.get("stime"),
         }
@@ -572,12 +585,21 @@ class CloudService:
         expires: date | None = None,
         allow_upload: bool = False,
         label: str = "",
+        allow_edit: bool = False,
     ) -> dict[str, Any]:
-        """Tworzy link publiczny (tylko do odczytu albo z wgrywaniem dla folderu)."""
+        """Tworzy link publiczny: tylko podgląd albo z edycją.
+
+        Edycja pliku pozwala osobie bez konta zapisać nową wersję (poprzednia trafia do historii
+        wersji), edycja folderu — także wgrywać i usuwać. ``allow_upload`` to dawna nazwa edycji.
+        """
+        permissions = SHARE_READ
+        if allow_edit or allow_upload:
+            folder = (await self.stat(path))["type"] == "folder"
+            permissions = SHARE_UPLOAD_EDIT if folder else SHARE_FILE_EDIT
         form: dict[str, str] = {
             "path": self.sciezka_konta(path),
             "shareType": str(SHARE_LINK),
-            "permissions": str(SHARE_UPLOAD_EDIT if allow_upload else SHARE_READ),
+            "permissions": str(permissions),
         }
         if password:
             form["password"] = password
@@ -593,12 +615,21 @@ class CloudService:
         password: str | None = None,
         expires: date | None | str = None,
         label: str | None = None,
+        allow_edit: bool | None = None,
     ) -> dict[str, Any]:
-        """Zmienia hasło (``""`` usuwa), datę wygaśnięcia (``""`` usuwa) albo etykietę linku."""
+        """Zmienia hasło (``""`` usuwa), datę wygaśnięcia (``""`` usuwa), etykietę albo prawo edycji."""
         if not share_id.isdigit():
             raise CloudError(400, "Nieprawidłowy identyfikator udostępnienia.")
         result: dict[str, Any] | None = None
         changes: list[dict[str, str]] = []
+        if allow_edit is not None:
+            permissions = SHARE_READ
+            if allow_edit:
+                biezacy = await self._ocs("GET", f"/{share_id}")
+                biezacy = biezacy[0] if isinstance(biezacy, list) and biezacy else biezacy or {}
+                folder = biezacy.get("item_type") == "folder"
+                permissions = SHARE_UPLOAD_EDIT if folder else SHARE_FILE_EDIT
+            changes.append({"permissions": str(permissions)})
         if password is not None:
             changes.append({"password": password})
         if expires is not None:

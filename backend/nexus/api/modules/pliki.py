@@ -31,6 +31,7 @@ from nexus.api.files import (
     zajete_miejsce,
 )
 from nexus.db import Database, StoredFile, utcnow
+from nexus.incognito import bez_incognito
 from nexus.models.pliki import RODZAJE, KatalogPlikow
 from nexus.platnosci.uprawnienia import limity_uzytkownika, opis_przestrzeni
 from nexus.storage import FileStorage, safe_filename
@@ -129,7 +130,7 @@ async def lista_katalogow(
             (
                 await session.execute(
                     select(StoredFile.katalog_id, func.count())
-                    .where(StoredFile.owner_id == owner, StoredFile.katalog_id.is_not(None))
+                    .where(StoredFile.owner_id == owner, StoredFile.katalog_id.is_not(None), bez_incognito())
                     .group_by(StoredFile.katalog_id)
                 )
             ).all()
@@ -262,7 +263,8 @@ async def lista_plikow(
     database = _database(request)
     if katalog_id is not None:
         await _katalog(database, katalog_id, owner)
-    zapytanie = select(StoredFile).where(StoredFile.owner_id == owner)
+    # Pliki rozmów incognito żyją tylko w tych rozmowach i znikają razem z nimi.
+    zapytanie = select(StoredFile).where(StoredFile.owner_id == owner, bez_incognito())
     if katalog_id is not None:
         zapytanie = zapytanie.where(StoredFile.katalog_id == katalog_id)
     elif bez_katalogu:

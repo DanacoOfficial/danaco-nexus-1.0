@@ -271,8 +271,8 @@ async def zakoncz_pozostale(
 async def eksport(request: Request, sesja: UserSession = Depends(require_session)) -> dict[str, Any]:
     """Dane konta w jednym dokumencie JSON (RODO, art. 20 — prawo do przenoszenia).
 
-    Eksport obejmuje profil, preferencje i spis rozmów. Treść plików i rozmów pobiera się
-    osobno — jeden dokument z całą pracą użytkownika potrafiłby mieć gigabajty.
+    Eksport obejmuje profil, preferencje i spis rozmów (bez rozmów incognito). Treść plików
+    i rozmów pobiera się osobno — jeden dokument z całą pracą użytkownika potrafiłby mieć gigabajty.
     """
     dane = await profil(request, sesja)
     ustawienia = await preferencje(request, sesja)
@@ -280,7 +280,7 @@ async def eksport(request: Request, sesja: UserSession = Depends(require_session
         rozmowy = (
             await session.scalars(
                 select(Conversation)
-                .where(Conversation.owner_id == sesja.owner_id)
+                .where(Conversation.owner_id == sesja.owner_id, Conversation.incognito.is_(False))
                 .order_by(Conversation.created_at.desc())
                 .limit(2000)
             )

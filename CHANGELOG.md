@@ -5,6 +5,16 @@ numeracja wersji zgodna z [SemVer](https://semver.org/lang/pl/).
 
 ## [Nieopublikowane]
 
+### Nexus One E2: rozmowy incognito i link z edycją (gałąź `nexus-one/e2-incognito-link`)
+
+- **Rozmowy incognito** (`POST /api/conversations` z `{"incognito": true}`, sesja i Bearer): poza listą, eksportem
+  konta, modułem Pliki, historią zadań i bazą wiedzy; kasowane z plikami i zapisem sesji CLI po `DELETE` albo po
+  bezczynności (`NEXUS_INCOGNITO_BEZCZYNNOSC_MIN`, domyślnie 120, krok procesu roboczego co 5 minut). Kolumna
+  `conversations.incognito`. Przełącznik i pasek „Incognito” w aplikacji.
+- **Link z prawem edycji pliku** (`allow_edit` w `/api/cloud/udostepnienia`): Nextcloud 3 dla pliku, 15 dla folderu;
+  zapis nowej wersji przez publiczny WebDAV, wybór „Tylko podgląd / Może edytować” w module Chmura.
+  Kontrakt: `docs/integracje/nexus-one.md`, rozdz. 3.
+
 ### Serwer, dane i brama (naprawy po audycie, tor R1, etap 2)
 
 - **Certyfikat poczty:** kopia z dowolnego katalogu wystawcy (zapasowy ZeroSSL), timer dobowy i kontrola
