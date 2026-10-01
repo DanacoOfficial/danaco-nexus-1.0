@@ -9,3 +9,5 @@
 070-sync-prefs.patch
 080-updater.patch
 090-profiles.patch
+100-pinned-nexus-actions.patch
+110-no-api-keys-infobar.patch

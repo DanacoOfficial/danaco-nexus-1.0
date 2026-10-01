@@ -1,30 +1,93 @@
 import { html, LitElement, nothing } from 'lit';
-import type { BrowserBridge, Collection, TopSite, Workspace } from '../../browser-bridge.js';
-import { t } from '../../i18n.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { errorKey } from '../../assistant-errors.js';
+import { brandMark } from '../../brand-mark.js';
+import type {
+  BrowserBridge,
+  Collection,
+  ServiceConfig,
+  TopSite,
+  Workspace,
+} from '../../browser-bridge.js';
+import { t, type StringKey } from '../../i18n.js';
+import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
+import { authorizedFetch, ServiceError, streamAnswer } from '../../services.js';
+
+type Mode = 'ask' | 'web';
+
+interface Turn {
+  role: 'user' | 'assistant';
+  text: string;
+  status: 'streaming' | 'done' | 'stopped' | 'failed';
+}
+
+const SUGGESTIONS: StringKey[] = [
+  'newtabSuggestPlan',
+  'newtabSuggestEmail',
+  'newtabSuggestExplain',
+  'newtabSuggestTranslate',
+];
+
+// Tile colours for sites without an icon: stable per host, from the Laguna palette and neighbours.
+const TILE_COLOURS = ['#14D2B8', '#1FA8F0', '#5B6CFF', '#8B4DFF', '#E0559B', '#F2994A', '#13A57E'];
+
+export function tileColour(host: string): string {
+  let hash = 0;
+  for (const char of host) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return TILE_COLOURS[hash % TILE_COLOURS.length]!;
+}
+
+export function greetingKey(hour: number): StringKey {
+  if (hour < 12) return 'newtabGreetingMorning';
+  return hour < 18 ? 'newtabGreetingDay' : 'newtabGreetingEvening';
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
 
 /**
- * New tab page (ADR-0030): search with the default engine, most visited sites, workspaces and
- * recent collections. Each block loads on its own so one failing source does not blank the page.
+ * New tab page (ADR-0030, ADR-0042): the Nexus mark, one field that asks the assistant or searches
+ * the web, the conversation inline, shortcuts, collections and workspaces. Each data source loads
+ * on its own so one failing source does not blank the page.
  */
 export class NexusNewTabApp extends LitElement {
   static override properties = {
-    query: { state: true },
+    mode: { state: true },
+    draft: { state: true },
+    turns: { state: true },
+    error: { state: true },
+    config: { state: true },
     sites: { state: true },
     workspaces: { state: true },
     collections: { state: true },
   };
 
-  declare query: string;
+  declare mode: Mode;
+  declare draft: string;
+  declare turns: Turn[];
+  declare error: StringKey | undefined;
+  declare config: ServiceConfig | undefined;
   declare sites: TopSite[] | undefined;
   declare workspaces: Workspace[] | undefined;
   declare collections: Collection[] | undefined;
 
   bridge: BrowserBridge = pageBridge();
+  fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
+  now: () => Date = () => new Date();
+  private conversationId: string | undefined;
+  private controller: AbortController | undefined;
 
   constructor() {
     super();
-    this.query = '';
+    this.mode = 'ask';
+    this.draft = '';
+    this.turns = [];
   }
 
   protected override createRenderRoot() {
@@ -36,88 +99,294 @@ export class NexusNewTabApp extends LitElement {
     void this.load();
   }
 
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.controller?.abort();
+  }
+
   async load() {
-    const [sites, workspaces, collections] = await Promise.allSettled([
+    const [config, sites, workspaces, collections] = await Promise.allSettled([
+      this.bridge.getServiceConfig(),
       this.bridge.topSites(),
       this.bridge.listWorkspaces(),
       this.bridge.listCollections(),
     ]);
+    this.config = config.status === 'fulfilled' ? config.value : undefined;
     this.sites = sites.status === 'fulfilled' ? sites.value : [];
     this.workspaces = workspaces.status === 'fulfilled' ? workspaces.value : [];
     this.collections = collections.status === 'fulfilled' ? collections.value : [];
   }
 
-  search(event?: Event) {
+  private get streaming() {
+    return this.turns.at(-1)?.status === 'streaming';
+  }
+
+  private patchLast(last: Partial<Turn>) {
+    const turns = [...this.turns];
+    turns[turns.length - 1] = { ...turns[turns.length - 1]!, ...last };
+    this.turns = turns;
+  }
+
+  private async *answer(message: string, signal: AbortSignal): AsyncIterable<string> {
+    const fetchImpl = authorizedFetch(this.bridge, 'assistant', this.fetchImpl);
+    const body = {
+      message,
+      ...(this.conversationId ? { conversationId: this.conversationId } : {}),
+    };
+    for await (const event of streamAnswer(
+      fetchImpl,
+      `${this.config!.assistantApi}/v1/assistant/chat`,
+      body,
+      signal,
+    )) {
+      if (event.event === 'meta' && event.data.conversationId)
+        this.conversationId = event.data.conversationId;
+      else if (event.event === 'delta') yield event.data.text;
+      else if (event.event === 'error')
+        throw new ServiceError(event.data.code, 0, event.data.title);
+    }
+  }
+
+  async submit(event?: Event) {
     event?.preventDefault();
-    const text = this.query.trim();
-    if (!text) return Promise.resolve();
-    return this.bridge.search(text);
+    const text = this.draft.trim();
+    if (!text || this.streaming) return;
+    if (this.mode === 'web') {
+      this.draft = '';
+      await this.bridge.search(text);
+      return;
+    }
+    if (!this.config?.signedIn) {
+      this.error = 'signedOut';
+      return;
+    }
+    this.draft = '';
+    this.error = undefined;
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    this.turns = [
+      ...this.turns,
+      { role: 'user', text, status: 'done' },
+      { role: 'assistant', text: '', status: 'streaming' },
+    ];
+    try {
+      for await (const chunk of this.answer(text, signal)) {
+        this.patchLast({ text: this.turns.at(-1)!.text + chunk });
+      }
+      this.patchLast({ status: 'done' });
+    } catch (error) {
+      this.patchLast({ status: signal.aborted ? 'stopped' : 'failed' });
+      if (!signal.aborted) this.error = errorKey(error);
+    }
+  }
+
+  stop() {
+    this.controller?.abort();
+  }
+
+  suggest(key: StringKey) {
+    this.mode = 'ask';
+    this.draft = `${t(key)}: `;
+    this.querySelector<HTMLTextAreaElement>('.composer__input')?.focus();
+  }
+
+  private onKeydown(event: KeyboardEvent) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      void this.submit();
+    }
+  }
+
+  private renderModes() {
+    const modes: [Mode, StringKey][] = [
+      ['ask', 'newtabModeAsk'],
+      ['web', 'newtabSearch'],
+    ];
+    return html`<div class="composer__modes" role="group" aria-label=${t('newtabModes')}>
+      ${modes.map(
+        ([mode, label]) =>
+          html`<button
+            type="button"
+            class="composer__mode"
+            aria-pressed=${this.mode === mode ? 'true' : 'false'}
+            @click=${() => (this.mode = mode)}
+          >
+            ${t(label)}
+          </button>`,
+      )}
+    </div>`;
+  }
+
+  private renderThread() {
+    if (!this.turns.length) return nothing;
+    return html`<ol class="thread" aria-label=${t('newtabConversation')} aria-live="polite">
+      ${this.turns.map(
+        (turn) =>
+          html`<li class="bubble bubble--${turn.role}">
+            ${
+              turn.role === 'user'
+                ? turn.text
+                : html`<span class="bubble__author">Nexus</span>
+                    <div class="markdown">${unsafeHTML(renderMarkdown(turn.text))}</div>
+                    ${
+                      turn.status === 'stopped'
+                        ? html`<span class="bubble__meta">${t('assistantStopped')}</span>`
+                        : nothing
+                    }`
+            }
+          </li>`,
+      )}
+    </ol>`;
+  }
+
+  private renderComposer() {
+    const ask = this.mode === 'ask';
+    return html`<form class="composer" @submit=${(e: Event) => void this.submit(e)}>
+      ${this.renderModes()} ${ask ? this.renderThread() : nothing}
+      ${
+        this.error
+          ? html`<nx-alert tone=${this.error === 'signedOut' ? 'info' : 'danger'}>
+              ${t(this.error)}
+              ${
+                this.error === 'signedOut'
+                  ? html`<nx-button size="sm" @click=${() => void this.bridge.startSignIn()}
+                      >${t('signIn')}</nx-button
+                    >`
+                  : nothing
+              }
+            </nx-alert>`
+          : nothing
+      }
+      <div class="composer__row">
+        <textarea
+          class="composer__input"
+          rows="1"
+          aria-label=${ask ? t('newtabModeAsk') : t('newtabSearch')}
+          placeholder=${ask ? t('newtabAskPlaceholder') : t('newtabWebPlaceholder')}
+          .value=${this.draft}
+          @input=${(e: Event) => (this.draft = (e.target as HTMLTextAreaElement).value)}
+          @keydown=${(e: KeyboardEvent) => this.onKeydown(e)}
+        ></textarea>
+        ${
+          this.streaming
+            ? html`<button type="button" class="composer__send" @click=${() => this.stop()}>
+                ${t('assistantStop')}
+              </button>`
+            : html`<button
+                type="submit"
+                class="composer__send"
+                aria-label=${ask ? t('assistantSend') : t('newtabSearchButton')}
+                ?disabled=${!this.draft.trim()}
+              >
+                →
+              </button>`
+        }
+      </div>
+      ${
+        ask
+          ? html`<div class="composer__chips" role="group" aria-label=${t('newtabSuggestions')}>
+              ${SUGGESTIONS.map(
+                (key) =>
+                  html`<button type="button" class="chip" @click=${() => this.suggest(key)}>
+                    ${t(key)}
+                  </button>`,
+              )}
+            </div>`
+          : nothing
+      }
+    </form>`;
   }
 
   private renderSites() {
     if (!this.sites?.length) return nothing;
-    return html`<nav aria-label=${t('newtabShortcuts')} class="tiles">
-      ${this.sites.map(
-        (site) =>
-          html`<button class="tile" @click=${() => void this.bridge.openUrl(site.url)}>
-            <span class="tile__title">${site.title || new URL(site.url).hostname}</span>
-          </button>`,
-      )}
+    return html`<nav aria-label=${t('newtabShortcuts')} class="shortcuts">
+      ${this.sites.slice(0, 8).map((site) => {
+        const host = hostOf(site.url);
+        return html`<button class="shortcut" @click=${() => void this.bridge.openUrl(site.url)}>
+          <span class="shortcut__icon" style="background:${tileColour(host)}" aria-hidden="true"
+            >${host.charAt(0).toUpperCase()}</span
+          >
+          <span class="shortcut__title">${site.title || host}</span>
+        </button>`;
+      })}
     </nav>`;
   }
 
-  private renderWorkspaces() {
-    if (!this.workspaces?.length) return nothing;
-    return html`<section class="panel" aria-labelledby="newtab-workspaces">
-      <h2 class="panel__title" id="newtab-workspaces">${t('workspacesTitle')}</h2>
-      <div class="panel__actions">
-        ${this.workspaces.map(
-          (workspace) =>
-            html`<nx-button size="sm" @click=${() => void this.bridge.openWorkspace(workspace.id)}
-              >${workspace.name}</nx-button
-            >`,
-        )}
-      </div>
-    </section>`;
-  }
-
-  private renderCollections() {
-    const recent = (this.collections ?? []).filter((c) => c.items.length).slice(0, 4);
-    if (!recent.length) return nothing;
-    return html`<section class="panel" aria-labelledby="newtab-collections">
-      <h2 class="panel__title" id="newtab-collections">${t('collectionsTitle')}</h2>
-      ${recent.map(
-        (collection) =>
-          html`<nx-card heading=${collection.name}>
-            <p class="panel__muted">${t('collectionsItems', collection.items.length)}</p>
-          </nx-card>`,
-      )}
-    </section>`;
+  private renderCards() {
+    const collections = (this.collections ?? []).filter((c) => c.items.length).slice(0, 3);
+    const workspaces = (this.workspaces ?? []).slice(0, 3);
+    if (!collections.length && !workspaces.length) return nothing;
+    return html`<div class="cards">
+      ${
+        collections.length
+          ? html`<section class="card" aria-labelledby="newtab-collections">
+              <h2 class="card__title" id="newtab-collections">${t('collectionsTitle')}</h2>
+              ${collections.map(
+                (collection) =>
+                  html`<div class="card__row">
+                    <span class="card__badge">${collection.items.length}</span>
+                    <span
+                      >${collection.name}<small
+                        >${t('collectionsItems', collection.items.length)}</small
+                      ></span
+                    >
+                  </div>`,
+              )}
+            </section>`
+          : nothing
+      }
+      ${
+        workspaces.length
+          ? html`<section class="card" aria-labelledby="newtab-workspaces">
+              <h2 class="card__title" id="newtab-workspaces">${t('workspacesTitle')}</h2>
+              ${workspaces.map(
+                (workspace) =>
+                  html`<button
+                    class="card__row card__row--action"
+                    @click=${() => void this.bridge.openWorkspace(workspace.id)}
+                  >
+                    <span class="card__badge">${workspace.tabs.length}</span>
+                    <span
+                      >${workspace.name}<small
+                        >${t('workspacesTabs', workspace.tabs.length)}</small
+                      ></span
+                    >
+                  </button>`,
+              )}
+            </section>`
+          : nothing
+      }
+    </div>`;
   }
 
   protected override render() {
-    return html`<main class="newtab">
-      <h1 class="visually-hidden">${t('newtabTitle')}</h1>
-      <form class="newtab__search" role="search" @submit=${(e: Event) => void this.search(e)}>
-        <nx-text-field
-          label=${t('newtabSearch')}
-          .value=${this.query}
-          @nx-input=${(e: CustomEvent<{ value: string }>) => (this.query = e.detail.value)}
-        ></nx-text-field>
-        <nx-button
-          variant="primary"
-          type="submit"
-          ?disabled=${!this.query.trim()}
-          @click=${(e: Event) => void this.search(e)}
-          >${t('newtabSearchButton')}</nx-button
-        >
-      </form>
-      ${
-        this.sites === undefined
-          ? html`<nx-spinner label=${t('loading')}></nx-spinner>`
-          : [this.renderSites(), this.renderWorkspaces(), this.renderCollections()]
-      }
-    </main>`;
+    const today = this.now();
+    return html`<div class="ambient" aria-hidden="true">
+        <span class="ambient__blob ambient__blob--1"></span>
+        <span class="ambient__blob ambient__blob--2"></span>
+        <span class="ambient__blob ambient__blob--3"></span>
+      </div>
+      <main class="home">
+        <h1 class="visually-hidden">${t('newtabTitle')}</h1>
+        <p class="home__date">
+          ${today.toLocaleDateString(document.documentElement.lang || undefined, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          })}
+        </p>
+        <div class="home__brand">
+          ${brandMark('newtab', true)}
+          <p class="home__wordmark"><span>nexus</span> <strong>one</strong></p>
+          <p class="home__greeting">${t(greetingKey(today.getHours()))}</p>
+        </div>
+        ${this.renderComposer()}
+        ${
+          this.sites === undefined
+            ? html`<nx-spinner label=${t('loading')}></nx-spinner>`
+            : [this.renderSites(), this.renderCards()]
+        }
+      </main>`;
   }
 }
 

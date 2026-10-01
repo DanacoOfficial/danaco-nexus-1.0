@@ -55,6 +55,26 @@ ${includes}
   };
 }
 
+/**
+ * Fails the build when the bundle carries more than one Lit runtime: each copy creates the
+ * 'lit-html' Trusted Types policy and WebUI CSP blocks the second, leaving pages blank.
+ */
+export function singleLitPlugin(): Plugin {
+  return {
+    name: 'nexus-single-lit',
+    generateBundle(_options, bundle) {
+      const policies = Object.values(bundle).reduce(
+        (count, chunk) =>
+          chunk.type === 'chunk'
+            ? count + (chunk.code.match(/createPolicy\(.lit-html./g) ?? []).length
+            : count,
+        0,
+      );
+      if (policies > 1) this.error(`${policies} Lit runtimes in the bundle; dedupe lit packages`);
+    },
+  };
+}
+
 export default defineConfig({
   root,
   base: './',
@@ -80,5 +100,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [grdPlugin()],
+  plugins: [singleLitPlugin(), grdPlugin()],
 });

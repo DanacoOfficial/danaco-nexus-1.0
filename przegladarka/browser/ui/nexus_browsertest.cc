@@ -5,6 +5,7 @@
 // built-in Nexus service endpoints, the sidebar modules and their bridge to the
 // browser (ADR-0011, ADR-0019, ADR-0026).
 
+#include <algorithm>
 #include <string>
 
 #include "base/strings/strcat.h"
@@ -13,6 +14,7 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
@@ -22,6 +24,7 @@
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/toolbar/app_menu_model.h"
+#include "chrome/browser/ui/toolbar/toolbar_pref_names.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/webui/chrome_web_ui_controller_factory.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -45,6 +48,7 @@
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
 #include "nexus/services/buildflags.h"
+#include "ui/actions/actions.h"
 
 namespace nexus {
 namespace {
@@ -137,13 +141,22 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NewTabOpensNexusPage) {
   EXPECT_EQ(tab->GetLastCommittedURL(), GURL("chrome://newtab/"));
   EXPECT_EQ(tab->GetController().GetLastCommittedEntry()->GetURL(),
             GURL("chrome://nexus-newtab/"));
+  // The page renders with Design System components registered and its own
+  // stylesheet applied (ADR-0042): DOM alone once hid an unstyled page.
   EXPECT_EQ(true,
             content::EvalJs(tab,
                             "customElements.whenDefined('nexus-newtab-app')"
                             ".then(() => document.querySelector("
                             "'nexus-newtab-app').updateComplete)"
-                            ".then(() => !!document.querySelector("
-                            "'nexus-newtab-app main.newtab'))"));
+                            ".then(() => {"
+                            "  const composer = document.querySelector("
+                            "      'nexus-newtab-app main.home .composer');"
+                            "  return !!composer &&"
+                            "      !!customElements.get('nx-button') &&"
+                            "      getComputedStyle(composer).borderRadius ==="
+                            "          '24px' &&"
+                            "      !!document.querySelector('.brand-mark');"
+                            "})"));
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, BridgeHandsFinishedDownloadsToPages) {
@@ -279,23 +292,41 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, AppMenuOpensNexusSettings) {
   EXPECT_EQ(tabs, browser()->tab_strip_model()->count());
 }
 
-// Only the panels that call Nexus services may make network requests; any
+// Only the pages that call Nexus services may make network requests; any
 // other WebUI renderer that tries is killed by the browser (ADR-0035).
-IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OnlyServicePanelsMayUseTheNetwork) {
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, OnlyServicePagesMayUseTheNetwork) {
   auto origin = [](std::string_view host) {
     return url::Origin::Create(GURL(base::StrCat({"chrome://", host, "/"})));
   };
-  EXPECT_TRUE(ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
-      origin("nexus-cloud.top-chrome")));
-  EXPECT_TRUE(ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
-      origin("nexus-assistant.top-chrome")));
-  for (const char* host : {"nexus-collections.top-chrome",
-                           "nexus-notes.top-chrome", "nexus-history.top-chrome",
-                           "nexus-newtab", "nexus-welcome", "nexus-settings"}) {
+  for (const char* host : {"nexus-cloud.top-chrome",
+                           "nexus-assistant.top-chrome", "nexus-newtab"}) {
+    EXPECT_TRUE(
+        ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
+            origin(host)))
+        << host;
+  }
+  for (const char* host :
+       {"nexus-collections.top-chrome", "nexus-notes.top-chrome",
+        "nexus-history.top-chrome", "nexus-welcome", "nexus-settings"}) {
     EXPECT_FALSE(
         ChromeWebUIControllerFactory::IsWebUIAllowedToMakeNetworkRequests(
             origin(host)))
         << host;
+  }
+}
+
+// The assistant, Cloud and Collections panels are pinned to the toolbar from
+// the first start (ADR-0042).
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, NexusPanelsArePinnedByDefault) {
+  const base::ListValue& pinned =
+      browser()->GetProfile()->GetPrefs()->GetList(prefs::kPinnedActions);
+  for (const actions::ActionId action :
+       {kActionSidePanelShowNexusAssistant, kActionSidePanelShowNexusCloud,
+        kActionSidePanelShowNexusCollections}) {
+    const std::optional<std::string>& name =
+        actions::ActionIdMap::ActionIdToString(action);
+    ASSERT_TRUE(name.has_value());
+    EXPECT_TRUE(std::ranges::contains(pinned, base::Value(*name))) << *name;
   }
 }
 
