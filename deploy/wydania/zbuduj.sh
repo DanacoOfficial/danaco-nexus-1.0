@@ -281,10 +281,18 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   # w tle (osobne dzienniki, dopisywane po zakończeniu), a bramka czeka na oba wyniki.
   powiedz "--- testy interfejsu i klientów w tle ---"
   TMP_KLIENCI="$(mktemp -d)"
+  # Vitest tylko dla plików zmienionych od commitu wydania produkcyjnego (--changed); bez tego
+  # commitu w historii albo z NEXUS_BRAMKA_PELNA=1 – wszystkie testy interfejsu.
+  OPCJE_VITEST=(--testTimeout=30000)
+  BAZA_ZMIAN="$(head -n 1 "${BIEZACA:-/nonexistent}/WYDANIE-COMMIT" 2>/dev/null || true)"
+  if [ "${NEXUS_BRAMKA_PELNA:-0}" != 1 ] && [ -n "$BAZA_ZMIAN" ] && git cat-file -e "$BAZA_ZMIAN^{commit}" 2>/dev/null; then
+    OPCJE_VITEST+=(--changed "$BAZA_ZMIAN")
+    printf 'testy interfejsu: zmienione od %s (wydanie produkcyjne)\n' "${BAZA_ZMIAN:0:8}" | tee -a "$DZIENNIK" >&2
+  fi
   (
     set +e
     # Limit pojedynczego testu wyższy niż domyślne 5 s: obok biegnie pytest na wszystkich rdzeniach.
-    ( cd frontend && npx tsc --noEmit && npm test -- --testTimeout=30000 ) >"$TMP_KLIENCI/interfejs.log" 2>&1
+    ( cd frontend && npx tsc --noEmit && npm test -- "${OPCJE_VITEST[@]}" ) >"$TMP_KLIENCI/interfejs.log" 2>&1
     echo $? >"$TMP_KLIENCI/interfejs.kod"
     bash "$KORZEN/deploy/wydania/testy-klientow.sh" desktop >"$TMP_KLIENCI/desktop.log" 2>"$TMP_KLIENCI/desktop.err"
     echo $? >"$TMP_KLIENCI/desktop.kod"
@@ -333,14 +341,32 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   else
     printf 'pytest: sekwencyjnie (PYTEST_XDIST_N=0 albo brak pytest-xdist w środowisku bramki)\n' | tee -a "$DZIENNIK" >&2
   fi
+  # Tylko testy dotknięte zmianą (pytest-testmon): baza powiązań test ↔ kod leży przy blokadzie
+  # bramki i przechodzi między budowami. Bez bazy, z NEXUS_BRAMKA_PELNA=1 albo bez pytest-testmon
+  # w środowisku idzie pełny przebieg (i zapisuje bazę na następne razy).
+  TRYB_TESTMON=()
+  WYBOR_TESTOW=pelny
+  if [ "${NEXUS_BRAMKA_PELNA:-0}" != 1 ] && PYTEST_ADDOPTS="" "$PYTHON" -c 'import testmon' 2>/dev/null; then
+    export TESTMON_DATAFILE="$KATALOG_BLOKAD/.testmondata"
+    TRYB_TESTMON=(--testmon -o "cache_dir=$TMP_PYTEST/cache")
+    [ -f "$TESTMON_DATAFILE" ] && WYBOR_TESTOW=zmienione
+  else
+    TRYB_TESTMON=(-p no:cacheprovider)
+  fi
+  printf 'pytest: testy %s (pytest-testmon: %s)\n' "$WYBOR_TESTOW" "${TESTMON_DATAFILE:-wyłączony}" | tee -a "$DZIENNIK" >&2
   WYNIK_PYTESTA=0
-  ( cd backend && PYTEST_ADDOPTS="" timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q -p no:cacheprovider \
+  ( cd backend && PYTEST_ADDOPTS="" timeout "$LIMIT_PYTEST_S" "$PYTHON" -m pytest -q "${TRYB_TESTMON[@]}" \
       -o faulthandler_timeout=600 --basetemp "$TMP_PYTEST/podstawa" "${ROWNOLEGLE[@]}" \
       "${OPCJE_ODZNACZEN[@]}" ) 2>&1 | tee "$TMP_PYTEST/wynik.txt" >>"$DZIENNIK" || WYNIK_PYTESTA="${PIPESTATUS[0]}"
+  # pytest kończy się kodem 5, gdy zmiana nie dotyka żadnego testu – to wynik zielony.
+  if [ "$WYBOR_TESTOW" = zmienione ] && [ "$WYNIK_PYTESTA" -eq 5 ]; then WYNIK_PYTESTA=0; fi
   # Liczby idą do dziennika także przy czerwonym teście; przerwany przebieg (limit czasu) nie ma
-  # wiersza podsumowania, więc kontrola milczy o tym, czego nie ma.
+  # wiersza podsumowania, więc kontrola milczy o tym, czego nie ma. Przy wyborze testów zmienionych
+  # liczba wykonanych jest z założenia mniejsza od zebranych – kontrola dotyczy przebiegu pełnego.
   KONTROLA_LICZBY=0
-  if [ "$WYNIK_PYTESTA" -ne 124 ]; then
+  if [ "$WYBOR_TESTOW" = zmienione ]; then
+    tail -n 1 "$TMP_PYTEST/wynik.txt" | sed 's/^/pytest (testy dotknięte zmianą): /' | tee -a "$DZIENNIK" >&2
+  elif [ "$WYNIK_PYTESTA" -ne 124 ]; then
     python3 "$KORZEN/deploy/wydania/kontrola-liczby-testow.py" "$ZEBRANE_TESTY" "${#ODZNACZONE_TESTY[@]}" \
       "$TMP_PYTEST/wynik.txt" 2>&1 | tee -a "$DZIENNIK" >&2 || KONTROLA_LICZBY=1
   fi
