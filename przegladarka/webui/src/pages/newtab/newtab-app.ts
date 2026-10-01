@@ -1,4 +1,4 @@
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing, svg } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { errorKey, purchaseUrl } from '../../assistant-errors.js';
 import { brandMark } from '../../brand-mark.js';
@@ -43,6 +43,15 @@ const SYNC_LABELS: Record<Exclude<SyncStatus, 'off'>, StringKey> = {
   active: 'newtabSyncActive',
   paused: 'newtabSyncPaused',
   error: 'newtabSyncError',
+};
+
+// Icons of the modes (mock-up): the assistant's spark, a magnifier, a cloud; 16 px, currentColor.
+const MODE_ICONS: Record<Mode, ReturnType<typeof svg>> = {
+  ask: svg`<path d="M8 1.5l1.6 4.2 4.4 1.3-4.4 1.3L8 12.5 6.4 8.3 2 7l4.4-1.3z"/>`,
+  web: svg`<circle cx="7" cy="7" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M10.2 10.2l3.3 3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`,
+  files: svg`<path d="M4.5 12.5h7.25a2.75 2.75 0 0 0 .4-5.47A4 4 0 0 0 4.4 6.4 3.05 3.05 0 0 0 4.5 12.5z"
+    fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>`,
 };
 
 const SUGGESTIONS: StringKey[] = [
@@ -426,6 +435,9 @@ export class NexusNewTabApp extends LitElement {
             aria-pressed=${this.mode === mode ? 'true' : 'false'}
             @click=${() => (this.mode = mode)}
           >
+            <svg class="composer__mode-icon" viewBox="0 0 16 16" aria-hidden="true">
+              ${MODE_ICONS[mode]}
+            </svg>
             ${t(label)}
           </button>`,
       )}
