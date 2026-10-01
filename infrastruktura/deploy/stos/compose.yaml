@@ -90,9 +90,12 @@ services:
       INTAKE_DIR: /data/intake
       SERVER_NAME: ${ETAP:?}
       THREAT_LIST_FILE: /data/threats/hosts.txt
+      # Signed apt repository (../publish-packages.sh), served at /repo/.
+      REPO_DIR: /repo
     volumes:
       - /etc/danaco/nexus-one2/cup-2.pem:/keys/cup-2.pem:ro
       - ${DATA_DIR:?}/update:/data
+      - /danaco/nexus-one2/dist/repo:/repo:ro
     ports:
       - '127.0.0.1:${PORT_UPDATE:?}:8080'
     restart: unless-stopped

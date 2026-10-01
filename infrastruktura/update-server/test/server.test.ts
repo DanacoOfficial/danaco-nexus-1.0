@@ -1,5 +1,8 @@
 import { createHash, generateKeyPairSync, verify } from 'node:crypto';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CupSigner } from '../src/cup.js';
 import type { Release } from '../src/omaha.js';
@@ -140,5 +143,46 @@ describe('update server', () => {
     expect(await health.text()).toBe('ok');
     expect((await fetch(`${base}/service/update2/json`)).status).toBe(405);
     expect((await fetch(`${base}/other`, { method: 'POST', body: 'x' })).status).toBe(404);
+    // No repository configured on this server.
+    expect((await fetch(`${base}/repo/dists/stable/InRelease`)).status).toBe(404);
+  });
+});
+
+describe('package repository', () => {
+  const root = mkdtempSync(join(process.env.TMPDIR ?? tmpdir(), 'repo-'));
+  mkdirSync(join(root, 'repo', 'dists', 'stable'), { recursive: true });
+  mkdirSync(join(root, 'repo', 'pool'), { recursive: true });
+  writeFileSync(join(root, 'repo', 'dists', 'stable', 'InRelease'), 'signed index');
+  writeFileSync(join(root, 'repo', 'pool', 'nexus-one_1.0_amd64.deb'), 'deb');
+  writeFileSync(join(root, 'secret'), 'outside');
+  const repoServer = createUpdateServer({
+    releases: () => [],
+    signer: new CupSigner([{ version: 3, privateKey }]),
+    sink,
+    serverName: 'test',
+    repoDir: join(root, 'repo'),
+  });
+  let repo = '';
+  beforeAll(async () => {
+    await new Promise<void>((resolve) => repoServer.listen(0, '127.0.0.1', resolve));
+    repo = `http://127.0.0.1:${(repoServer.address() as AddressInfo).port}`;
+  });
+  afterAll(() => new Promise<void>((resolve) => repoServer.close(() => resolve())));
+
+  it('serves the signed apt repository and nothing outside it', async () => {
+    const index = await fetch(`${repo}/repo/dists/stable/InRelease`);
+    expect(index.status).toBe(200);
+    expect(index.headers.get('cache-control')).toBe('no-cache');
+    expect(index.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect(await index.text()).toBe('signed index');
+    const deb = await fetch(`${repo}/repo/pool/nexus-one_1.0_amd64.deb`);
+    expect(deb.headers.get('content-type')).toBe('application/vnd.debian.binary-package');
+    expect(deb.headers.get('cache-control')).toContain('immutable');
+    // An encoded "../" stays in the path and is decoded only by the handler.
+    expect((await fetch(`${repo}/repo/..%2fsecret`)).status).toBe(404);
+    // Dot segments are resolved by the URL parser before routing.
+    expect((await fetch(`${repo}/repo/%2e%2e/secret`)).status).toBe(405);
+    expect((await fetch(`${repo}/repo/missing`)).status).toBe(404);
+    expect((await fetch(`${repo}/repo/dists`)).status).toBe(404);
   });
 });

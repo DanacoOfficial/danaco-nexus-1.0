@@ -1,4 +1,8 @@
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { extname, resolve, sep } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { CupSigner, parseCup2Key } from './cup.js';
 import { buildResponse, type Release, SAFE_JSON_PREFIX, updateRequestSchema } from './omaha.js';
 import type { ThreatListFile } from './threats.js';
@@ -9,9 +13,19 @@ import type { ThreatListFile } from './threats.js';
  *   POST /cr/report             updater crash report intake (stored by `sink`)
  *   POST /log/                  updater event log intake (stored by `sink`)
  *   GET  /protection/hosts.txt  open threat list for the browser's protection (ADR-0044)
+ *   GET  /repo/...              signed apt repository of the Linux packages (ADR-0040)
  *   GET  /healthz               liveness
  * Errors are RFC 9457 problem documents.
  */
+
+const REPO_TYPES: Record<string, string> = {
+  '.deb': 'application/vnd.debian.binary-package',
+  '.gpg': 'application/pgp-signature',
+  '.asc': 'application/pgp-keys',
+  '.gz': 'application/gzip',
+  '.xz': 'application/x-xz',
+  '': 'text/plain; charset=utf-8',
+};
 
 export const MAX_BODY_BYTES = 256 * 1024;
 export const MAX_REPORT_BYTES = 8 * 1024 * 1024;
@@ -28,6 +42,8 @@ export interface ServerOptions {
   serverName: string;
   /** Current threat list; undefined until the first build. */
   threatList?: () => ThreatListFile | undefined;
+  /** Signed package repositories (apt) published by `publish-packages.sh`, served under /repo/. */
+  repoDir?: string;
   now?: () => Date;
   log?: (entry: Record<string, unknown>) => void;
 }
@@ -128,6 +144,29 @@ export function createHandler(options: ServerOptions) {
     res.end();
   }
 
+  /** A file of the package repository; paths never leave `repoDir`. */
+  async function repoFile(res: ServerResponse, relative: string) {
+    if (!options.repoDir) throw new HttpError(404, 'Not Found');
+    const root = resolve(options.repoDir);
+    const file = resolve(root, decodeURIComponent(relative));
+    if (!file.startsWith(`${root}${sep}`)) throw new HttpError(404, 'Not Found');
+    let info;
+    try {
+      info = await stat(file);
+    } catch {
+      throw new HttpError(404, 'Not Found');
+    }
+    if (!info.isFile()) throw new HttpError(404, 'Not Found');
+    res.writeHead(200, {
+      'content-type': REPO_TYPES[extname(file)] ?? 'application/octet-stream',
+      'content-length': String(info.size),
+      // Package files never change; indexes change with each release.
+      'cache-control':
+        extname(file) === '.deb' ? 'public, max-age=31536000, immutable' : 'no-cache',
+    });
+    await pipeline(createReadStream(file), res);
+  }
+
   return async (req: IncomingMessage, res: ServerResponse) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     try {
@@ -151,6 +190,9 @@ export function createHandler(options: ServerOptions) {
         });
         res.end(list.body);
         return;
+      }
+      if (req.method === 'GET' && url.pathname.startsWith('/repo/')) {
+        return await repoFile(res, url.pathname.slice('/repo/'.length));
       }
       if (req.method !== 'POST') throw new HttpError(405, 'Method Not Allowed');
       if (url.pathname === '/service/update2/json') return await updateCheck(req, res, url);
