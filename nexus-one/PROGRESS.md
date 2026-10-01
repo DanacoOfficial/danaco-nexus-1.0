@@ -307,3 +307,10 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   (pozostałe łatki wyszły z eksportu identyczne — poprawka `export-patches.sh` potwierdzona).
   Druga próba od 13:01; gałęzie `feat/android-branding` i `feat/newtab-polish` przeniesione na `main`.
 - F11 na oficjalnej budowie: start 336 ms, nowa karta 102 ms, 412 MB (Edge 366 / 140 / 473).
+- Cykl 1004, druga próba: testy zielone (WebUI 96/96, nexus_unittests, browser_tests 30/30,
+  FamilyPrefsSync 2/2), wydanie 1004 w budowie od 13:04 (`logs/release-1004.log`).
+- `nexus-account`: adres awatara z segmentem rozmiaru Chromium (`/v1/avatars/s256-c-ns/…`, było 404)
+  — test integracyjny 10/10, wdrożenie na przedsionek i produkcję (`logs/deploy-account-*.log`).
+- E2E dwóch przeglądarek z zablokowanymi service workerami (B-13): logowanie przechodzi; Sync
+  świeżego profilu na Linuksie 1003 nie był „Active” w 120 s — diagnoza w toku
+  (`logs/sync-two-browsers-7.log`).
