@@ -187,6 +187,8 @@
     { "name": "IDS_NEXUS_CLOUD_FAVORITES_EMPTY", "desc": "No favourite files yet.", "en": "No favourites yet.", "pl": "Nie ma jeszcze ulubionych.", "js": "cloudFavoritesEmpty" },
     { "name": "IDS_NEXUS_CLOUD_FAVORITE", "desc": "Action marking a file or folder as a favourite.", "en": "Add to favourites", "pl": "Dodaj do ulubionych", "js": "cloudFavorite" },
     { "name": "IDS_NEXUS_CLOUD_UNFAVORITE", "desc": "Action removing a file or folder from favourites.", "en": "Remove from favourites", "pl": "Usuń z ulubionych", "js": "cloudUnfavorite" },
+    { "name": "IDS_NEXUS_CLOUD_MOVE", "desc": "Action moving a file or folder to another folder.", "en": "Move", "pl": "Przenieś", "js": "cloudMove" },
+    { "name": "IDS_NEXUS_CLOUD_MOVE_TO", "desc": "Field with the folder a file or folder is moved to, like /Docs/2026.", "en": "Move to folder", "pl": "Przenieś do folderu", "js": "cloudMoveTo" },
     { "name": "IDS_NEXUS_SETTINGS_MANAGED_BY", "desc": "Shows the organisation whose policies apply to the profile; $1 is its name.", "en": "Managed by $1", "pl": "Zarządzany przez: $1", "js": "settingsManagedBy" },
     { "name": "IDS_NEXUS_CLOUD_UNAVAILABLE", "desc": "Error when the Nexus file service does not answer (server error).", "en": "Nexus Cloud is not available right now. Try again later.", "pl": "Nexus Cloud jest chwilowo niedostępny. Spróbuj później.", "js": "cloudUnavailable" },
     { "name": "IDS_NEXUS_ASSISTANT_INCOGNITO", "desc": "Switch for an incognito conversation with the assistant, kept out of the Nexus history.", "en": "Incognito", "pl": "Incognito", "js": "assistantIncognito" },

@@ -180,6 +180,8 @@ export const englishStrings = {
   cloudFavoritesEmpty: "No favourites yet.",
   cloudFavorite: "Add to favourites",
   cloudUnfavorite: "Remove from favourites",
+  cloudMove: "Move",
+  cloudMoveTo: "Move to folder",
   settingsManagedBy: "Managed by $1",
   cloudUnavailable: "Nexus Cloud is not available right now. Try again later.",
   assistantIncognito: "Incognito",

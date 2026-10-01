@@ -207,6 +207,11 @@ export class NexusCloud {
     await this.send('POST', '/api/cloud/zmien-nazwe', { path, name });
   }
 
+  /** Moves files and folders into the folder `destination`. */
+  async move(paths: string[], destination: string): Promise<void> {
+    await this.send('POST', '/api/cloud/przenies', { paths, destination });
+  }
+
   /** Moves files and folders to the cloud's trash. */
   async remove(paths: string[]): Promise<void> {
     await this.send('POST', '/api/cloud/usun', { paths });
