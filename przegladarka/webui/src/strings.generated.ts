@@ -192,6 +192,7 @@ export const englishStrings = {
   cloudDeviceLinux: "Linux: Files → Other Locations → Connect to Server → the address with davs:// instead of https://.",
   cloudDeviceNeedsPlan: "A drive on this computer needs a plan with cloud sync.",
   cloudCopy: "Copy",
+  cloudDownloadZip: "Download as ZIP",
   settingsManagedBy: "Managed by $1",
   cloudUnavailable: "Nexus Cloud is not available right now. Try again later.",
   assistantIncognito: "Incognito",
