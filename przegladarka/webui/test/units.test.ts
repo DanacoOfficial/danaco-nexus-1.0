@@ -5,9 +5,11 @@ import { BridgeError, ChromeBridge } from '../src/browser-bridge.js';
 import { formatBytes, loadBrowserStrings, setStrings, t, language } from '../src/i18n.js';
 import { renderMarkdown } from '../src/markdown.js';
 import { pageBridge, setPageBridge, startPage } from '../src/page.js';
-import { authorizedFetch, ServiceError, streamAnswer, unwrap } from '../src/services.js';
+import { NexusChat, NexusError, nexusError } from '../src/nexus-chat.js';
+import { authorizedFetch, ServiceError, unwrap } from '../src/services.js';
+import { readSse } from '../src/sse.js';
 import { englishStrings } from '../src/strings.generated.js';
-import { FakeBridge, json, sse } from './support.js';
+import { FakeBridge, json } from './support.js';
 
 afterEach(() => {
   setStrings({});
@@ -139,6 +141,9 @@ describe('strings', () => {
     const define = vi.fn();
     await startPage(define);
     expect(define).toHaveBeenCalled();
+    setStrings({ newtabTitle: 'Nowa karta' });
+    await startPage(define, 'newtabTitle');
+    expect(document.title).toBe('Nowa karta');
   });
 
   it('registers the Design System components before the page elements', async () => {
@@ -213,56 +218,65 @@ describe('services', () => {
     ).rejects.toMatchObject({
       code: 'http_error',
     });
-    const signal = new AbortController().signal;
-    const events = [];
-    for await (const event of streamAnswer(
-      (async () =>
-        sse([
-          ['delta', { text: 'a' }],
-          ['done', {}],
-        ])) as typeof fetch,
-      'https://x',
-      {},
-      signal,
-    )) {
-      events.push(event);
-    }
-    expect(events.map((e) => e.event)).toEqual(['delta', 'done']);
-    const failing = streamAnswer(
-      (async () => json({ code: 'rate_limited', title: 'Slow' }, 429)) as typeof fetch,
-      'https://x',
-      {},
-      signal,
+    const parts = [];
+    const body = new Response(
+      'retry: 2000\r\n\n: keepalive\nid: 7\nevent: text.delta\ndata: {"text":\ndata: "a"}\n\nlast',
+    ).body!;
+    for await (const message of readSse(body)) parts.push(message);
+    expect(parts).toEqual([{ id: '7', event: 'text.delta', data: '{"text":\n"a"}' }]);
+    const noBody = new Response('id\ndata\n').body!;
+    const fields = [];
+    for await (const message of readSse(noBody)) fields.push(message);
+    expect(fields).toEqual([{ id: '', event: undefined, data: '' }]);
+  });
+
+  it('maps Nexus API errors', async () => {
+    const plan = await nexusError(
+      json({ kod: 'wymagana_usluga_nexus', komunikat: 'Plan', zakup_url: 'https://p' }, 402),
     );
-    await expect(failing[Symbol.asyncIterator]().next()).rejects.toMatchObject({
-      code: 'rate_limited',
-      status: 429,
+    expect(plan).toBeInstanceOf(NexusError);
+    expect(plan).toMatchObject({
+      code: 'wymagana_usluga_nexus',
+      status: 402,
+      purchaseUrl: 'https://p',
     });
-    const broken = streamAnswer(
-      (async () => new Response('oops', { status: 502 })) as typeof fetch,
-      'https://x',
-      {},
-      signal,
-    );
-    await expect(broken[Symbol.asyncIterator]().next()).rejects.toMatchObject({
+    expect(await nexusError(json({ detail: 'x' }, 401))).toMatchObject({ code: 'signed_out' });
+    expect(await nexusError(json({ detail: 'Full' }, 402))).toMatchObject({
+      code: 'plan_limit',
+      message: 'Full',
+    });
+    expect(await nexusError(json({ detail: 'Busy' }, 409))).toMatchObject({
+      code: 'assistant_busy',
+    });
+    expect(await nexusError(new Response('x', { status: 500, statusText: 'Boom' }))).toMatchObject({
       code: 'http_error',
+      message: 'Boom',
     });
-    const empty = streamAnswer(
-      (async () => new Response(null)) as typeof fetch,
-      'https://x',
-      {},
-      signal,
+    const signal = new AbortController().signal;
+    const noStream = new NexusChat(
+      (async (input: RequestInfo | URL) =>
+        String(input).endsWith('/events')
+          ? new Response(null)
+          : json(
+              String(input).endsWith('/messages') ? { run_id: 'r' } : { id: 'c' },
+            )) as typeof fetch,
+      'https://n',
     );
-    await expect(empty[Symbol.asyncIterator]().next()).rejects.toMatchObject({
+    await expect(noStream.ask('x', signal)[Symbol.asyncIterator]().next()).rejects.toMatchObject({
       code: 'network_error',
     });
-    const unnamed = streamAnswer(
-      (async () => new Response('data: {}\n\n')) as typeof fetch,
-      'https://x',
-      {},
-      signal,
+    const refused = new NexusChat(
+      (async (input: RequestInfo | URL) =>
+        String(input).endsWith('/events')
+          ? json({ detail: 'gone' }, 404)
+          : json(
+              String(input).endsWith('/messages') ? { run_id: 'r' } : { id: 'c' },
+            )) as typeof fetch,
+      'https://n',
     );
-    expect((await unnamed[Symbol.asyncIterator]().next()).done).toBe(true);
+    await expect(refused.ask('x', signal)[Symbol.asyncIterator]().next()).rejects.toMatchObject({
+      status: 404,
+    });
   });
 
   it('keeps one page bridge', () => {

@@ -242,3 +242,44 @@ export function click(element: HTMLElement) {
   const inner = element.shadowRoot?.querySelector('button');
   (inner ?? element).click();
 }
+
+/** Events of a Nexus run (contract §5): started, text deltas, then `end`. */
+export function nexusEvents(
+  text: string[],
+  end: [string, unknown] = ['run.completed', { error: '' }],
+  hold?: Promise<void>,
+  signal?: AbortSignal,
+): Response {
+  return sse(
+    [
+      ['run.started', {}],
+      ...text.map((part): [string, unknown] => ['text.delta', { text: part }]),
+      end,
+    ],
+    hold,
+    signal,
+  );
+}
+
+/**
+ * Nexus conversations API: one conversation "c-1", run "r-<n>" for the n-th message whose events
+ * come from `runs[n - 1]` (a list of text parts or a ready Response).
+ */
+export function nexusApi(
+  runs: (string[] | ((init: RequestInit) => Response | Promise<Response>))[],
+): (url: string, init: RequestInit) => Response | Promise<Response> {
+  let sent = 0;
+  return (url, init) => {
+    if (url.endsWith('/api/conversations')) return json({ id: 'c-1', title: 'New' }, 201);
+    if (/\/api\/conversations\/c-1\/messages$/.test(url)) {
+      sent += 1;
+      return json({ run_id: `r-${sent}` }, 202);
+    }
+    const run = /\/api\/runs\/r-(\d+)\/events$/.exec(url);
+    if (run) {
+      const answer = runs[Number(run[1]) - 1]!;
+      return typeof answer === 'function' ? answer(init) : nexusEvents(answer);
+    }
+    throw new Error(`unexpected ${url}`);
+  };
+}

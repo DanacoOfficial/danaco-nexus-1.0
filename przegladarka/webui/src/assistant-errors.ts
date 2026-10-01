@@ -1,20 +1,19 @@
 import type { StringKey } from './i18n.js';
+import { NexusError } from './nexus-chat.js';
 import { ServiceError } from './services.js';
 
 const ERRORS: Record<string, StringKey> = {
   network_error: 'offline',
-  assistant_quota_exceeded: 'assistantQuota',
-  queue_timeout: 'assistantBusy',
-  rate_limited: 'assistantBusy',
+  signed_out: 'signedOut',
+  wymagana_usluga_nexus: 'assistantNeedsPlan',
+  brak_kredytow: 'assistantNoCredits',
+  assistant_busy: 'assistantBusy',
+  run_failed: 'assistantProviderError',
 };
 
 /** Message for a failed assistant request (shared by the side panel and the new tab page). */
 export function errorKey(error: unknown): StringKey {
-  if (error instanceof ServiceError)
-    return (
-      ERRORS[error.code] ??
-      (error.code.startsWith('provider_') ? 'assistantProviderError' : 'errorTitle')
-    );
+  if (error instanceof ServiceError) return ERRORS[error.code] ?? 'errorTitle';
   if (
     error instanceof Error &&
     error.name === 'BridgeError' &&
@@ -22,4 +21,9 @@ export function errorKey(error: unknown): StringKey {
   )
     return 'signedOut';
   return 'errorTitle';
+}
+
+/** Plans page to offer with the error, when Nexus named one (402). */
+export function purchaseUrl(error: unknown): string | undefined {
+  return error instanceof NexusError ? error.purchaseUrl : undefined;
 }

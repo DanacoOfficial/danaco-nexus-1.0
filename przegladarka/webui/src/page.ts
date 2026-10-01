@@ -1,6 +1,6 @@
 import { defineComponents } from '@nexus/lit';
 import { ChromeBridge, type BrowserBridge } from './browser-bridge.js';
-import { loadBrowserStrings } from './i18n.js';
+import { loadBrowserStrings, t, type StringKey } from './i18n.js';
 
 let bridge: BrowserBridge | undefined;
 
@@ -17,10 +17,12 @@ export function setPageBridge(value: BrowserBridge): void {
 /**
  * Starts a WebUI page: localised strings from the browser first, then the element definitions, so
  * elements already in the page's HTML render in the user's language from the start. Design System
- * components are registered explicitly: importing `@nexus/lit` alone defines nothing.
+ * components are registered explicitly: importing `@nexus/lit` alone defines nothing. The tab title
+ * comes from the same strings, so it follows the browser language.
  */
-export async function startPage(define: () => void): Promise<void> {
+export async function startPage(define: () => void, title?: StringKey): Promise<void> {
   await loadBrowserStrings().catch(() => undefined);
+  if (title) document.title = t(title);
   defineComponents();
   define();
   // Side panels stay hidden until the page reports it has rendered.

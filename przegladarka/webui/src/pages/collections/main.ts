@@ -8,4 +8,4 @@ void startPage(() => {
   defineCollectionsApp();
   defineWorkspacesSection();
   defineAppearanceSection();
-});
+}, 'collectionsTitle');

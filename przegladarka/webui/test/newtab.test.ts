@@ -13,8 +13,9 @@ import {
   install,
   json,
   mount,
+  nexusApi,
+  nexusEvents,
   settle,
-  sse,
   textOf,
   until,
 } from './support.js';
@@ -40,13 +41,6 @@ function page(
   }) as typeof fetch;
   return element;
 }
-
-const answer = (text: string[]) =>
-  sse([
-    ['meta', { provider: 'ollama', model: 'm', attempt: 0, conversationId: 'c-1' }],
-    ...text.map((part): [string, unknown] => ['delta', { text: part }]),
-    ['done', { finishReason: 'stop', usage: { inputTokens: 1, outputTokens: 1 } }],
-  ]);
 
 beforeEach(() => {
   bridge = install();
@@ -98,8 +92,8 @@ describe('new tab page', () => {
     expect(bridge.openedWorkspaces).toEqual(['w1']);
   });
 
-  it('asks the assistant inline with the account token and keeps the conversation', async () => {
-    const element = page(() => answer(['Go to ', '**Kraków**.']));
+  it('asks Nexus inline with the account token and keeps the conversation', async () => {
+    const element = page(nexusApi([['Go to ', '**Kraków**.'], ['Zakopane.']]));
     await until(() => element.config !== undefined);
     await element.submit();
     expect(requests).toHaveLength(0);
@@ -108,24 +102,35 @@ describe('new tab page', () => {
     await settle(element);
     expect(textOf(element)).toContain('Where should we go?');
     expect(element.querySelector('.bubble--assistant strong')?.textContent).toBe('Kraków');
-    expect(requests[0]!.url).toBe('https://assistant.nexus.test/v1/assistant/chat');
-    expect(requests[0]!.headers.get('authorization')).toBe('Bearer assistant-token-1');
-    expect(requests[0]!.body).toEqual({ message: 'Where should we go?' });
+    expect(requests.map((r) => r.url)).toEqual([
+      'https://assistant.nexus.test/api/conversations',
+      'https://assistant.nexus.test/api/conversations/c-1/messages',
+      'https://assistant.nexus.test/api/runs/r-1/events',
+    ]);
+    expect(requests[1]!.headers.get('authorization')).toBe('Bearer assistant-token-2');
+    expect(requests[1]!.body).toEqual({ text: 'Where should we go?' });
     const field = element.querySelector<HTMLTextAreaElement>('.composer__input')!;
     field.value = 'And in winter?';
     field.dispatchEvent(new Event('input'));
     field.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true }),
     );
-    expect(requests).toHaveLength(1);
+    expect(requests).toHaveLength(3);
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    await until(() => requests.length === 2);
-    expect(requests[1]!.body).toEqual({ message: 'And in winter?', conversationId: 'c-1' });
+    await until(() => textOf(element).includes('Zakopane.'));
+    // The second question goes to the same conversation.
+    expect(requests.map((r) => r.url.split('/api/')[1])).toEqual([
+      'conversations',
+      'conversations/c-1/messages',
+      'runs/r-1/events',
+      'conversations/c-1/messages',
+      'runs/r-2/events',
+    ]);
   });
 
   it('collapses, expands and restarts the conversation', async () => {
     bridge.layout = { ...bridge.layout, conversationCollapsed: true };
-    const element = page(() => answer(['Hi']));
+    const element = page(nexusApi([['Hi'], ['Again']]));
     await until(() => element.config !== undefined);
     expect(element.collapsed).toBe(true);
     element.draft = 'Hello';
@@ -145,29 +150,19 @@ describe('new tab page', () => {
     expect(element.turns).toEqual([]);
     element.draft = 'Again';
     await element.submit();
-    expect(requests.at(-1)!.body).toEqual({ message: 'Again' });
+    // A new conversation is created for the next question.
+    expect(requests.filter((r) => r.url.endsWith('/api/conversations'))).toHaveLength(2);
   });
 
-  it('stops an answer and reports service errors', async () => {
+  it('stops an answer and reports Nexus errors with the plans page', async () => {
     let release!: () => void;
     const hold = new Promise<void>((resolve) => (release = resolve));
-    let calls = 0;
-    const element = page((_url, init) => {
-      calls += 1;
-      if (calls === 1)
-        return sse(
-          [
-            ['meta', { provider: 'ollama', model: 'm', attempt: 0 }],
-            ['delta', { text: 'Partial' }],
-            ['done', {}],
-          ],
-          hold,
-          init.signal ?? undefined,
-        );
-      if (calls === 2)
-        return sse([['error', { code: 'rate_limited', title: 'Busy', retryable: true }]]);
-      return json({ code: 'assistant_quota_exceeded', title: 'Quota' }, 429);
-    });
+    const element = page(
+      nexusApi([
+        (init) => nexusEvents(['Partial'], undefined, hold, init.signal ?? undefined),
+        () => nexusEvents([], ['run.failed', { error: 'model down' }]),
+      ]),
+    );
     await until(() => element.config !== undefined);
     element.draft = 'Hi';
     const running = element.submit();
@@ -180,11 +175,22 @@ describe('new tab page', () => {
     element.draft = 'Again';
     await element.submit();
     await settle(element);
-    expect(textOf(element)).toContain('busy');
-    element.draft = 'Once more';
-    await element.submit();
-    await settle(element);
-    expect(textOf(element)).toContain("this month's allowance");
+    expect(textOf(element)).toContain('The model could not answer');
+
+    document.body.replaceChildren();
+    const unpaid = page(() =>
+      json(
+        { kod: 'wymagana_usluga_nexus', komunikat: 'Plan', zakup_url: 'https://nexus.test/plans' },
+        402,
+      ),
+    );
+    await until(() => unpaid.config !== undefined);
+    unpaid.draft = 'Hi';
+    await unpaid.submit();
+    await settle(unpaid);
+    expect(textOf(unpaid)).toContain('part of Nexus plans');
+    click(button(unpaid, 'See plans'));
+    expect(bridge.opened).toEqual(['https://nexus.test/plans']);
   });
 
   it('asks signed-out users to sign in before sending to the assistant', async () => {

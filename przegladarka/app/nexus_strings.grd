@@ -408,6 +408,15 @@
       <message name="IDS_NEXUS_PROTECTION_ACTIVE" desc="Label of the protection indicator in the address bar.">
         Protection on
       </message>
+      <message name="IDS_NEXUS_ASSISTANT_NEEDS_PLAN" desc="Message when the account has no paid Nexus plan, which the assistant and Cloud require.">
+        The assistant and Cloud are part of Nexus plans.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_NO_CREDITS" desc="Message when the account has used up its assistant credits.">
+        You have used this period's credits.
+      </message>
+      <message name="IDS_NEXUS_ASSISTANT_PLANS" desc="Button that opens the Nexus plans page.">
+        See plans
+      </message>
       <message name="IDS_NEXUS_HISTORY_TITLE" desc="Heading of the history side panel.">
         History
       </message>

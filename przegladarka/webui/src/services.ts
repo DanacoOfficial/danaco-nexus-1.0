@@ -1,4 +1,3 @@
-import { readSse } from '@nexus/assistant-adapters';
 import createClient from 'openapi-fetch';
 import type { paths as CloudPaths } from './api/cloud.js';
 import type { Audience, BrowserBridge, ServiceConfig } from './browser-bridge.js';
@@ -13,15 +12,6 @@ export class ServiceError extends Error {
     super(message);
     this.name = 'ServiceError';
   }
-}
-
-async function problemOf(response: Response): Promise<ServiceError> {
-  const body = (await response.json().catch(() => ({}))) as { code?: string; title?: string };
-  return new ServiceError(
-    body.code ?? 'http_error',
-    response.status,
-    body.title ?? response.statusText,
-  );
 }
 
 /**
@@ -73,37 +63,4 @@ export async function unwrap<T>(
     result.response.status,
     error.title ?? 'Request failed',
   );
-}
-
-export type StreamEvent =
-  | {
-      event: 'meta';
-      data: { provider: string; model: string; attempt: number; conversationId?: string };
-    }
-  | { event: 'delta'; data: { text: string } }
-  | { event: 'error'; data: { code: string; title: string; retryable: boolean } }
-  | {
-      event: 'done';
-      data: { finishReason: string; usage: { inputTokens: number; outputTokens: number } };
-    };
-
-/** Streamed answer of the assistant API (docs/streaming.md in nexus-copilot). */
-export async function* streamAnswer(
-  fetchImpl: typeof fetch,
-  url: string,
-  body: unknown,
-  signal: AbortSignal,
-): AsyncIterable<StreamEvent> {
-  const response = await fetchImpl(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
-    body: JSON.stringify(body),
-    signal,
-  });
-  if (!response.ok) throw await problemOf(response);
-  if (!response.body) throw new ServiceError('network_error', 0, 'Empty response');
-  for await (const message of readSse(response.body)) {
-    if (message.event)
-      yield { event: message.event, data: JSON.parse(message.data) } as StreamEvent;
-  }
 }

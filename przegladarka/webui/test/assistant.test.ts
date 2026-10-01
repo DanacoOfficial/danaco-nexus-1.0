@@ -12,7 +12,8 @@ import {
   json,
   mount,
   settle,
-  sse,
+  nexusApi,
+  nexusEvents,
   textOf,
   until,
 } from './support.js';
@@ -38,12 +39,7 @@ function app(handler: (url: string, init: RequestInit) => Response | Promise<Res
   return element;
 }
 
-const answer = (text: string[], conversationId = 'c-1') =>
-  sse([
-    ['meta', { provider: 'ollama', model: 'm', attempt: 0, conversationId }],
-    ...text.map((part): [string, unknown] => ['delta', { text: part }]),
-    ['done', { finishReason: 'stop', usage: { inputTokens: 1, outputTokens: 1 } }],
-  ]);
+const answer = (text: string[]) => nexusApi(Array.from({ length: 10 }, () => text));
 
 beforeEach(() => {
   bridge = install();
@@ -54,77 +50,77 @@ afterEach(() => {
 });
 
 describe('assistant panel', () => {
-  it('chats through the assistant API with the account token and keeps the conversation', async () => {
-    const element = app(() => answer(['Go to ', '**Kraków**.']));
+  it('chats in a Nexus conversation with the account token', async () => {
+    const element = app(answer(['Go to ', '**Kraków**.']));
     await settle(element);
     element.draft = 'Where should we go?';
     await element.send();
     await settle(element);
     expect(textOf(element)).toContain('Where should we go?');
     expect(element.querySelector('strong')?.textContent).toBe('Kraków');
-    expect(requests[0]!.url).toBe('https://assistant.nexus.test/v1/assistant/chat');
+    expect(requests[0]!.url).toBe('https://assistant.nexus.test/api/conversations');
     expect(requests[0]!.headers.get('authorization')).toBe('Bearer assistant-token-1');
-    expect(requests[0]!.body).toEqual({ message: 'Where should we go?' });
+    expect(requests[1]!.body).toEqual({ text: 'Where should we go?' });
     element.draft = 'And in winter?';
     await element.send();
-    expect(requests[1]!.body).toEqual({ message: 'And in winter?', conversationId: 'c-1' });
+    expect(requests[3]!.url).toBe('https://assistant.nexus.test/api/conversations/c-1/messages');
+    expect(requests[3]!.body).toEqual({ text: 'And in winter?' });
     await element.send();
-    expect(requests).toHaveLength(2);
+    expect(requests).toHaveLength(5);
   });
 
-  it('runs page tasks on the active tab only when asked', async () => {
-    const element = app(() => answer(['- Kraków']));
+  it('sends page tasks with the active tab as page context only when asked', async () => {
+    const element = app(answer(['- Kraków']));
     await settle(element);
     expect(bridge.getActivePageContent).not.toHaveBeenCalled();
     click(button(element, 'Summarise page'));
-    await until(() => requests.length === 1);
+    await until(() => requests.length === 3);
     await settle(element);
-    expect(requests[0]!.url).toBe('https://assistant.nexus.test/v1/assistant/tasks/summarize');
-    expect(requests[0]!.body).toEqual({
-      content: 'We went to Kraków.',
-      title: 'Trip report',
-      language: navigator.language,
+    expect(requests[1]!.body).toEqual({
+      text: 'Summarise page',
+      kontekst_strony: {
+        adres: 'https://example.com/trip',
+        tytul: 'Trip report',
+        tekst: 'We went to Kraków.',
+      },
     });
     expect(textOf(element)).toContain('Trip report (current page)');
     click(button(element, 'Explain page'));
-    await until(() => requests.length === 2);
+    await until(() => requests.length === 5);
     await settle(element);
     click(button(element, 'Translate page'));
-    await until(() => requests.length === 3);
-    expect(requests.map((r) => r.url.split('/').at(-1))).toEqual([
-      'summarize',
-      'explain',
-      'translate',
-    ]);
+    await until(() => requests.length === 7);
+    const texts = requests
+      .filter((r) => r.url.endsWith('/messages'))
+      .map((r) => (r.body as { text: string }).text);
+    expect(texts).toEqual(['Summarise page', 'Explain page', 'Translate page']);
   });
 
   it('stops a running answer, retries after 401 and reports service errors', async () => {
     let release!: () => void;
     const hold = new Promise<void>((resolve) => (release = resolve));
-    let calls = 0;
-    const element = app((_url, init) => {
-      calls += 1;
-      if (calls === 1) return new Response(null, { status: 401 });
-      if (calls === 2)
-        return sse(
-          [
-            ['meta', { provider: 'ollama', model: 'm', attempt: 0 }],
-            ['delta', { text: 'Partial' }],
-            ['done', {}],
-          ],
-          hold,
-          init.signal ?? undefined,
-        );
-      if (calls === 3) return json({ code: 'assistant_quota_exceeded', title: 'Quota' }, 429);
-      if (calls === 4)
-        return sse([['error', { code: 'provider_timeout', title: 'Timeout', retryable: true }]]);
-      throw new TypeError('offline');
+    let messages = 0;
+    const element = app((url, init) => {
+      if (url.endsWith('/api/conversations')) return json({ id: 'c-1' }, 201);
+      if (url.endsWith('/messages')) {
+        messages += 1;
+        if (messages === 1) return new Response(null, { status: 401 });
+        if (messages === 3)
+          return json({ kod: 'brak_kredytow', zakup_url: 'https://nexus.test/plans' }, 402);
+        if (messages === 4) return json({ detail: 'Busy' }, 409);
+        if (messages === 5) throw new TypeError('offline');
+        return json({ run_id: `r-${messages}` }, 202);
+      }
+      if (url.endsWith('/r-2/events'))
+        return nexusEvents(['Partial'], undefined, hold, init.signal ?? undefined);
+      return nexusEvents([], ['run.failed', { error: 'x' }]);
     });
     await settle(element);
     element.draft = 'Hi';
     const running = element.send();
     await until(() => textOf(element).includes('Partial'));
-    expect(bridge.getAccessToken).toHaveBeenCalledTimes(2);
+    // Conversation, the refused message, its retry with a fresh token, the events.
+    expect(bridge.getAccessToken).toHaveBeenCalledTimes(4);
     click(button(element, 'Stop'));
     await running;
     await settle(element);
@@ -133,11 +129,13 @@ describe('assistant panel', () => {
     element.draft = 'Again';
     await element.send();
     await settle(element);
-    expect(textOf(element)).toContain("You have used this month's allowance");
+    expect(textOf(element)).toContain("You have used this period's credits.");
+    click(button(element, 'See plans'));
+    expect(bridge.opened).toEqual(['https://nexus.test/plans']);
     element.draft = 'Again';
     await element.send();
     await settle(element);
-    expect(textOf(element)).toContain('The model could not answer');
+    expect(textOf(element)).toContain('busy right now');
     element.draft = 'Again';
     await element.send();
     await settle(element);
@@ -145,7 +143,7 @@ describe('assistant panel', () => {
   });
 
   it('saves answers as notes', async () => {
-    const element = app(() => answer(['# Plan\nVisit Kraków']));
+    const element = app(answer(['# Plan\nVisit Kraków']));
     await settle(element);
     element.draft = 'Plan a trip';
     await element.send();
@@ -168,7 +166,7 @@ describe('assistant panel', () => {
 
   it('asks signed-out users to sign in and handles a missing page or configuration', async () => {
     bridge.config = { ...bridge.config, signedIn: false };
-    const element = app(() => answer([]));
+    const element = app(answer([]));
     await settle(element);
     click(button(element, 'Sign in'));
     expect(bridge.signIns).toBe(1);
@@ -179,7 +177,7 @@ describe('assistant panel', () => {
       Object.assign(new Error('Sign in'), { name: 'BridgeError', code: 'signed_out' }),
     );
     bridge.config = { ...bridge.config, signedIn: true };
-    const second = app(() => answer([]));
+    const second = app(answer([]));
     await settle(second);
     await second.pageTask('summarize');
     await settle(second);
@@ -191,13 +189,13 @@ describe('assistant panel', () => {
 
     document.body.replaceChildren();
     bridge.getServiceConfig.mockRejectedValueOnce(new Error('bridge'));
-    const broken = app(() => answer([]));
+    const broken = app(answer([]));
     await settle(broken);
     expect(textOf(broken)).toContain('Something went wrong');
   });
 
   it('sends with Enter and adds a line with Shift+Enter', async () => {
-    const element = app(() => answer(['ok']));
+    const element = app(answer(['ok']));
     await settle(element);
     element.draft = 'Hello';
     await settle(element);
@@ -207,7 +205,7 @@ describe('assistant panel', () => {
     );
     expect(requests).toHaveLength(0);
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    await until(() => requests.length === 1);
+    await until(() => requests.length === 3);
     field.dispatchEvent(new CustomEvent('nx-input', { detail: { value: 'typed' }, bubbles: true }));
     expect(element.draft).toBe('typed');
     vi.restoreAllMocks();
