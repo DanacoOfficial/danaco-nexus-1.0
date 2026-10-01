@@ -6,8 +6,8 @@ Każdy wiersz: co bramka wymaga, czym to sprawdzono, wynik. „Otwarte” = brak
 |---|---|---|---|
 | F4 Account | testy, pokrycie ≥ 95% | `pnpm test` (30.09, po poprawce powrotu logowania przeglądarki) 98,81% linii / 95,6% gałęzi; E2E portalu 3/3 (w tym panel rodzica, axe) | spełnione |
 | F5 Sync | serwer + współpraca z przeglądarką | testy protokołu (dwa klienty); 30.09 E2E z prawdziwym Chromium wykrył 422 na każdym żądaniu (gzip ciał) — poprawione | spełnione: `browser.spec.ts` — zalogowana przeglądarka `linux-x64-testing` synchronizuje dane z Nexus Sync, widoczne w portalu (`/privacy`); dwa profile przeglądarki — nie sprawdzone |
-| F6 Cloud | testy, pokrycie | 52 testy, 98,16% linii / 95,4% gałęzi (30.09) | spełnione; E2E portalu w stosie F14 |
-| F7 Copilot | testy, pokrycie | 97,99% / 95,34% (30.09, po poprawce ReDoS) | spełnione (E2E portalu → F14, B-02) |
+| F6 Cloud | testy, pokrycie | 52 testy, 98,16% linii / 95,4% gałęzi (30.09) | usługa `nexus-cloud` wycofana (ADR-0041): pliki to API Nexusa; panel Cloud przeglądarki — testy WebUI i `nexus-staging-smoke.py` (lista, wysłanie, link z edycją, 1.10) |
+| F7 Copilot | testy, pokrycie | 97,99% / 95,34% (30.09, po poprawce ReDoS) | usługa `nexus-copilot` wycofana (ADR-0043): asystent to rozmowy Nexusa; sprawdzone na żywo (SSE, kontekst strony, incognito) i na Windows 1.10 |
 | F8 | build Linux x64 + uruchomienie | `linux-x64-testing` zbudowany, test dymny, pakiet `.deb`/`.tar.xz` | częściowo: wariant oficjalny `linux-x64` nie zbudowany na hoście |
 | F8 | `browser_tests` Nexus | 18/18 (30.09, w tym `AppMenuOpensNexusSettings`, `PasswordLeakCheckIsOffByDefault`, `OnlyServicePanelsMayUseTheNetwork`), `nexus_unittests` z testami przełączników adresów i adresu autoryzacji | spełnione |
 | F8 | pakiet Linux | `.deb`/`.tar.xz` z `linux-x64-testing` (zasoby WebUI sprawdzane przez `package.sh`), `dpkg-deb -I/-c` | spełnione dla wariantu testowego |
