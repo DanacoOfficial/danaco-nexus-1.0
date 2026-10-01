@@ -174,6 +174,28 @@ export class NexusCloud {
     }
   }
 
+  /** Creates the folder `path`; an existing folder is fine. */
+  async ensureFolder(path: string): Promise<void> {
+    const response = await this.fetchImpl(`${this.api}/api/cloud/folder`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ path }),
+    });
+    if (!response.ok && response.status !== 409) throw await nexusError(response);
+  }
+
+  /**
+   * Hands Cloud files to a conversation of the assistant with `text` (Nexus imports them as the
+   * conversation's files); without `conversationId` Nexus starts a new conversation.
+   */
+  toConversation(paths: string[], text: string, conversationId?: string) {
+    return this.json<{ conversation_id: string; run_id: string | null }>(
+      'POST',
+      '/api/cloud/do-rozmowy',
+      { paths, text, send: true, ...(conversationId ? { conversation_id: conversationId } : {}) },
+    );
+  }
+
   /** Text of a file and the SHA-256 of what was read (the base of a later save). */
   async readText(path: string): Promise<{ text: string; sha256: string }> {
     const text = await (await this.download(path)).text();

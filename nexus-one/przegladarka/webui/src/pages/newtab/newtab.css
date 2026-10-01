@@ -459,6 +459,83 @@ nexus-newtab-app {
   cursor: default;
 }
 
+/* Paperclip of the conversation field: Cloud files (or files from the computer, put in the
+   Cloud first) go with the next question. */
+.composer__attach {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--nx-color-fg-muted);
+  cursor: pointer;
+}
+
+.composer__attach[aria-expanded='true'],
+.composer__attach:hover {
+  color: var(--nx-color-fg-default);
+}
+
+.composer__attach svg {
+  width: 18px;
+  height: 18px;
+}
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+
+.attachments__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--nx-color-bg-surface);
+}
+
+.attachments__remove {
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--nx-color-fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.attach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.attach__search {
+  flex: 1 1 200px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--nx-color-fg-muted) 40%, transparent);
+  border-radius: 10px;
+  background: var(--nx-color-bg-surface);
+  color: var(--nx-color-fg-default);
+  font: inherit;
+}
+
+.attach .files {
+  flex-basis: 100%;
+}
+
+.attach__computer {
+  cursor: pointer;
+}
+
 /* Shortcuts the user added can be removed; the "Add" tile opens a small form. */
 .shortcut-tile {
   position: relative;
