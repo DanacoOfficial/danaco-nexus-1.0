@@ -13,8 +13,8 @@ Trzy drogi, od najprostszej: pojedynczy host z `compose`, host z edge `nginx`, k
 - Sekrety w magazynie sekretów; wzór zmiennych: `compose/gen-dev-env.sh` (wartości deweloperskie).
   Każda usługa waliduje środowisko schematem przy starcie i nie wstaje przy brakach.
 - `CORS_ORIGINS` (lista po przecinku): Cloud API — `chrome://nexus-cloud.top-chrome`, API
-  asystenta — `chrome://nexus-assistant.top-chrome` (panele przeglądarki wołają API z originu
-  WebUI); bez tego panele pokazują „Cannot reach Nexus services”.
+  asystenta — `chrome://nexus-assistant.top-chrome,chrome://nexus-newtab` (panele i strona
+  nowej karty wołają API z originu WebUI); bez tego panele pokazują „Cannot reach Nexus services”.
 
 ## 1. Pojedynczy host (compose)
 ```bash

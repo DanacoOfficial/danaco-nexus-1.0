@@ -166,7 +166,7 @@ services:
       PORT: '8080'
       PUBLIC_ORIGIN: http://assistant-api:8080
       # The assistant panel of the browser calls the API from its WebUI origin.
-      CORS_ORIGINS: chrome://nexus-assistant.top-chrome
+      CORS_ORIGINS: chrome://nexus-assistant.top-chrome,chrome://nexus-newtab
       DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD}@postgres:5432/assistant
       OLLAMA_URL: http://ollama:11434
       ASSISTANT_SERVER_MODELS: ollama:qwen2.5:0.5b
