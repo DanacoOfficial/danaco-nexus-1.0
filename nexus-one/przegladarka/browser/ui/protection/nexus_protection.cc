@@ -176,7 +176,10 @@ void NexusProtectionThrottle::MaybeAdd(
   NexusProtectionService::Get().EnsureStarted();
   const bool enabled = prefs.GetBoolean(kProtectionEnabledPref);
   content::NavigationHandle& navigation = registry.GetNavigationHandle();
-  // "Protection on" in the location bar of the tab (ADR-0042, ADR-0044).
+  // "Protection on" in the location bar of the tab (ADR-0042, ADR-0044), only
+  // once a threat list is loaded: without one nothing is checked.
+  const bool active =
+      enabled && NexusProtectionService::Get().list().size() > 0;
   if (navigation.IsInPrimaryMainFrame()) {
     tabs::TabInterface* tab =
         tabs::TabInterface::MaybeGetFromContents(navigation.GetWebContents());
@@ -184,7 +187,7 @@ void NexusProtectionThrottle::MaybeAdd(
         tab && tab->GetTabFeatures()
             ? tab->GetTabFeatures()->page_action_controller()
             : nullptr;
-    if (page_actions && enabled) {
+    if (page_actions && active) {
       page_actions->Show(kActionNexusProtection);
       page_actions->ShowSuggestionChip(kActionNexusProtection);
     } else if (page_actions) {
