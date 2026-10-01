@@ -202,6 +202,21 @@ export class OAuthController {
     return this.oauth.userInfo(token);
   }
 
+  /** Form body `names=…&names=…`, sent as POST with `X-HTTP-Method-Override: GET`. */
+  @Public()
+  @ApiExcludeEndpoint()
+  @Post('v1/accountcapabilities::batchGet')
+  @HttpCode(200)
+  async accountCapabilities(@Req() request: FastifyRequest) {
+    const token = gaiaAccessToken(request);
+    if (!token) throw new OAuthError('invalid_token', 'Missing bearer token', 401);
+    const body = (request.body ?? {}) as { names?: string | string[] };
+    const names = (Array.isArray(body.names) ? body.names : [body.names])
+      .filter((name): name is string => typeof name === 'string')
+      .slice(0, 100);
+    return this.oauth.accountCapabilities(token, names);
+  }
+
   @Public()
   @Get('oauth2/v2/tokeninfo')
   async tokenInfo(
