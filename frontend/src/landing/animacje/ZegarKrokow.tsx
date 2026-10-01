@@ -26,13 +26,13 @@ export function ZegarKrokow() {
         <line x1="100" y1="100" x2="100" y2="34" className="zegar__wskazowka" />
         <circle cx="100" cy="100" r="11" className="zegar__punkt" />
       </svg>
-      <ol className="zegar__kroki">
+      <ul className="zegar__kroki">
         {KROKI.map((k, i) => (
           <li key={k.znacznik} style={{ "--i": i } as React.CSSProperties}>
             {k.znacznik}
           </li>
         ))}
-      </ol>
+      </ul>
     </div>
   );
 }

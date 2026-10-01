@@ -2,11 +2,12 @@
 // okno, świt nad horyzontem, zegar oddaje czas. Sam SVG i CSS, bez plików; warstwa leży pod
 // tekstem kolumny hero, cykl trwa tyle co wariant hasła. Przy ograniczonym ruchu stoi kadr końcowy.
 
+// Kafle siadają na górnej i dolnej krawędzi okna, poza tekstem kolumny hero.
 const KAFLE = Array.from({ length: 10 }, (_, i) => {
   const kol = i % 5;
   const wiersz = Math.floor(i / 5);
   const kat = (i / 10) * Math.PI * 2;
-  return { x: 330 + kol * 72, y: 250 + wiersz * 72, dx: Math.cos(kat) * 620, dy: Math.sin(kat) * 420 };
+  return { x: 214 + kol * 140, y: wiersz ? 344 : 14, dx: Math.cos(kat) * 620, dy: Math.sin(kat) * 420 };
 });
 
 const ISKRY = Array.from({ length: 24 }, (_, i) => {
@@ -17,7 +18,7 @@ const ISKRY = Array.from({ length: 24 }, (_, i) => {
 function OknoZKafli() {
   return (
     <g className="hr-a1">
-      <rect className="hr-a1-okno" x="300" y="220" width="400" height="190" rx="24" pathLength={100} />
+      <rect className="hr-a1-okno" x="120" y="40" width="760" height="330" rx="32" pathLength={100} />
       {KAFLE.map((k, i) => (
         <g key={i} className="hr-a1-kafel" style={{ "--dx": `${k.dx}px`, "--dy": `${k.dy}px`, "--i": i } as React.CSSProperties}>
           <rect x={k.x} y={k.y} width="52" height="52" rx="12" />

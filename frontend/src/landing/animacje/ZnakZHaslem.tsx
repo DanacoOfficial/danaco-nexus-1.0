@@ -29,7 +29,7 @@ export function ZnakZHaslem() {
   return (
     <div ref={wezel} className="znak-haslo" data-faza={faza} aria-hidden="true">
       <ZnakRuchu moment={faza === "czeka" ? "spoczynek" : "uruchomienie"} rozmiar={96} />
-      <span className="znak-haslo__wordmark aurora-tekst font-heading">
+      <span className="znak-haslo__wordmark font-heading">
         {[...WORDMARK].map((litera, i) => (
           <span key={i} style={{ "--i": i } as React.CSSProperties}>
             {litera}

@@ -16,7 +16,7 @@
   width: calc(100% + 16vw);
   height: calc(100% + 24rem);
   pointer-events: none;
-  opacity: 0.7;
+  opacity: 0.45;
 }
 .hero-ruch * { transform-box: fill-box; transform-origin: center; }
 #top[data-widoczny="false"] .hero-ruch *,
@@ -109,16 +109,16 @@
 .dzien__slonce { fill: var(--color-brand-apricot); filter: drop-shadow(0 0 14px var(--color-brand-rose)); }
 .dzien__pory { display: grid; gap: 0.75rem; }
 @media (min-width: 768px) { .dzien__pory { grid-template-columns: repeat(3, 1fr); } }
-.dzien__pory li { display: grid; gap: 0.25rem; opacity: clamp(0.35, calc((var(--p) - 0.2 - var(--i) * 0.22) * 6 + 0.35), 1); transition: opacity 200ms; }
+.dzien__pory li { --z: clamp(0, calc((var(--p) - 0.2 - var(--i) * 0.22) * 6), 1); display: grid; gap: 0.25rem; padding-left: 0.75rem; border-left: 3px solid color-mix(in srgb, var(--color-brand-rose) calc(var(--z) * 100%), var(--line)); }
 .dzien__pora { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 .dzien__tekst { font-size: 0.95rem; color: var(--muted); }
 .dzien[data-ograniczony="true"] { --p: 0.5; }
-.dzien[data-ograniczony="true"] .dzien__pory li { opacity: 1; }
+.dzien[data-ograniczony="true"] .dzien__pory li { --z: 1; }
 
 /* — A6: od pomysłu do dzieła — */
 .dzielo__zdanie { font-size: 0.95rem; color: var(--accent); }
 .dzielo__zdanie span { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; max-width: 100%; }
-.dzielo__dziela { width: 100%; margin-top: 1rem; }
+.dzielo__dziela { width: 100%; max-height: 15rem; margin-top: 1rem; }
 .dzielo__dzielo rect, .dzielo__dzielo path { fill: color-mix(in srgb, var(--color-brand-iris) 10%, transparent); stroke: var(--color-brand-iris); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 100; }
 .dzielo__dzielo text { fill: currentColor; font-size: 15px; text-anchor: middle; font-weight: 600; }
 .dzielo[data-gra="true"] .dzielo__zdanie span { animation: pisz 9s steps(34) infinite; }
@@ -131,22 +131,23 @@
 
 /* — A7: zespół — */
 .zespol { display: grid; justify-items: center; gap: 1rem; }
-.zespol__orbita { position: relative; width: min(100%, 26rem); aspect-ratio: 1.6; display: grid; place-items: center; }
+.zespol__orbita { position: relative; width: min(100%, 30rem); aspect-ratio: 1.25; display: grid; place-items: center; }
 .zespol__znak { position: relative; z-index: 1; }
 .zespol__pierscien { position: absolute; inset: 0; }
 .zespol__rola {
   position: absolute; left: 50%; top: 50%;
   --kat: calc(var(--i) / var(--n) * 360deg);
-  transform: translate(-50%, -50%) rotate(var(--kat)) translateX(min(11rem, 40vw)) rotate(calc(-1 * var(--kat))) scaleY(1);
+  transform: translate(-50%, -50%) rotate(var(--kat)) translateX(min(9rem, 24vw)) rotate(calc(-1 * var(--kat))) scaleY(1);
 }
 .zespol__rola > span { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--raised) 80%, transparent); font-size: 0.8rem; white-space: nowrap; }
 .zespol__zdanie { font-weight: 600; text-align: center; }
+@media (max-width: 639px) { .zespol__rola > span { font-size: 0.68rem; padding: 0.15rem 0.45rem; } }
 .zespol[data-gra="true"] .zespol__pierscien { animation: orbita 8s linear infinite; }
 .zespol[data-gra="true"] .zespol__rola > span { animation: orbita 8s linear infinite reverse, rola 8s var(--easing-standard) infinite; animation-delay: 0s, calc(var(--i) * 1100ms); }
 .zespol[data-gra="true"] .zespol__zdanie { animation: zdanie 8s var(--easing-enter) infinite; }
 @keyframes orbita { to { transform: rotate(360deg); } }
 @keyframes rola { 0%, 10% { border-color: var(--line); } 4% { border-color: var(--color-brand-iris); box-shadow: var(--shadow-glow-ai); } }
-@keyframes zdanie { 0%, 85% { opacity: 0.25; } 92%, 100% { opacity: 1; } }
+@keyframes zdanie { 0%, 85% { opacity: 0; } 92%, 100% { opacity: 1; } }
 
 /* — A8: rutyna oddaje czas — */
 .rutyna { display: grid; grid-template-columns: 1fr auto; gap: 1.25rem; align-items: center; }
@@ -179,12 +180,12 @@
 .czat-nexus__okno ol { display: grid; gap: 0.45rem; margin-top: 0.75rem; font-size: 0.9rem; }
 .czat-nexus__okno li { display: flex; gap: 0.5rem; align-items: center; }
 .czat-nexus__wynik { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.9rem; font-size: 0.85rem; }
-.czat-nexus__pobierz { padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.czat-nexus__pobierz { padding: 0.25rem 0.75rem; border-radius: 999px; background: color-mix(in srgb, var(--color-brand-iris) 65%, var(--color-neutral-950)); color: var(--on-accent); font-weight: 600; }
 .czat-nexus[data-gra="true"] .czat-nexus__strumien i { animation: strumien 11s linear infinite; animation-delay: calc(var(--i) * 0.9s); }
 .czat-nexus[data-gra="true"] .czat-nexus__okno li { animation: krok 11s var(--easing-enter) infinite; animation-delay: calc(var(--i) * 1.4s); }
 .czat-nexus[data-gra="true"] .czat-nexus__wynik { animation: wynik 11s var(--easing-enter) infinite; }
 @keyframes strumien { 0% { transform: scaleX(0); transform-origin: left; } 8%, 100% { transform: none; transform-origin: left; } }
-@keyframes krok { 0%, 8% { opacity: 0.3; } 14%, 100% { opacity: 1; } }
+@keyframes krok { 0%, 8% { opacity: 0; } 14%, 100% { opacity: 1; } }
 @keyframes wynik { 0%, 54% { opacity: 0; transform: translateY(8px); } 62%, 100% { opacity: 1; transform: none; } }
 
 /* — A10: zegar kroków (zmienna --p z przewinięcia) — */
@@ -197,7 +198,7 @@
 .zegar__kreska { fill: var(--line-strong); }
 .zegar__punkt { fill: var(--color-brand-sky); filter: drop-shadow(0 0 10px var(--color-brand-iris)); }
 .zegar__kroki { display: grid; gap: 0.35rem; font-size: 0.85rem; text-align: center; }
-.zegar__kroki li { opacity: clamp(0.35, calc((var(--p) - 0.25 - var(--i) * 0.13) * 8 + 0.35), 1); }
+.zegar__kroki li { --z: clamp(0, calc((var(--p) - 0.25 - var(--i) * 0.13) * 8), 1); text-decoration: underline 2px color-mix(in srgb, var(--color-brand-iris) calc(var(--z) * 100%), transparent); text-underline-offset: 4px; }
 .zegar[data-ograniczony="true"] { --p: 1; }
 
 /* Ograniczony ruch (system albo przełącznik strony): każdy materiał stoi w kadrze końcowym. */

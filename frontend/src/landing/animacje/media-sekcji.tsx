@@ -18,13 +18,8 @@ export type KluczMedium = "wszystko" | "praca" | "zycie" | "tworczosc" | "zespol
 
 export const MEDIA_SEKCJI: Record<KluczMedium, { uklad: string; tresc: () => ReactNode }> = {
   wszystko: {
-    uklad: "md:grid-cols-2",
-    tresc: () => (
-      <>
-        <PetlaFilmu temat="nexus-wszystko" pion opis="Film: Wszystko, czego potrzebujesz. W jednym miejscu" />
-        <PetlaFilmu temat="nexus-funkcje" opis="Film: co potrafi Nexus, 30 sekund o produkcie" />
-      </>
-    ),
+    uklad: "",
+    tresc: () => <PetlaFilmu temat="nexus-wszystko" pion opis="Film: Wszystko, czego potrzebujesz. W jednym miejscu" />,
   },
   praca: {
     uklad: "",
