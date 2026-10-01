@@ -200,7 +200,9 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   w nexus-one-browser, scalenie i testy po wydaniu Linuksa (`logs/merge-policy.sh`). Na żywo
   (przedsionek) 21/21 z nowym zakresem `nexus.browser_policy`.
 - Nowa karta: wiersz stanu z makiety („Synchronizacja: aktualna · Cloud x / y”), odnośniki kart
-  („Otwórz”, „Wszystkie”, „Nowa” — moduły panelu bocznego, zapis kart okna jako przestrzeni).
+  („Otwórz”, „Wszystkie”, „Nowa” — moduły panelu bocznego, zapis kart okna jako przestrzeni),
+  kafelek „Dodaj” (własne skróty przed najczęściej odwiedzanymi), pliki w „Ostatnie w Cloud”
+  z typem (PDF/DOC/XLS…) i czasem zmiany („dziś, 09:12”, „wczoraj”). WebUI 80/80, 98,7% / 96,0%.
 - Makieta — czego nie ma z przyczyn zewnętrznych: spinacz i mikrofon w polu rozmowy (BLOCKERS B-12).
 - Semgrep (`p/default`, `p/c`, `p/typescript`) na nakładce z nowym kodem: 0 znalezisk.
 - Pasek adresu: `@nexus <pytanie>` pyta asystenta Nexusa (ADR-0049, łatka 170, `?ask=` nowej
