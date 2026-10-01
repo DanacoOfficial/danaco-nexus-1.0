@@ -84,3 +84,15 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
 - Dyktowanie: Web Speech API Chromium wysyła mowę do Google (wymaga klucza Google, ADR-0010
   zostawia go pustym). Potrzebna usługa rozpoznawania mowy po stronie Nexusa (np. Whisper)
   albo decyzja właściciela o kluczu Google.
+
+## B-13. Logowanie Nexus One przerywa service worker aplikacji Nexus (przedsionek, od 1.10 ok. 11:19 UTC)
+- Objaw: po wpisaniu hasła na `/zaloguj` przekierowanie na `/oauth/authorize` kończy się stroną
+  „Błąd 404 — Tu nic nie ma” Nexusa; Nexus One nie dostaje kodu i nie loguje się
+  (`logs/sync-two-browsers-{4,5}.log`, zrzut w `$TMPDIR/sync-first-browser.png`). Serwer odpowiada
+  poprawnie (`curl` na `/oauth/authorize` daje 302), ale przeglądarka dostaje 200 z `index.html`:
+  `sw.js` PWA Nexusa (zmieniony 1.10 11:19 UTC) ma `NavigationRoute(index.html)` z `denylist`
+  bez `/oauth/` — po wizycie na `/zaloguj` service worker przejmuje nawigację do `/oauth/authorize`.
+  Logowanie z Windows o 11:58 przeszło (service worker nie był jeszcze aktywny w tym profilu).
+- Dotyczy każdego klienta OIDC Nexusa, który loguje w przeglądarce z aktywnym service workerem.
+- Jedyny krok (repozytorium Nexusa): dopisać do `denylist` `NavigationRoute` wzorce `/^\/oauth\//`
+  i `/^\/\.well-known\//`, wdrożyć na przedsionek; potem `nexus-infra/e2e/sync-two-browsers.mjs`.
