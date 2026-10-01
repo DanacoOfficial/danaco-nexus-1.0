@@ -60,3 +60,8 @@ Dotychczas strony WebUI brały tokeny z `IdentityManager` (konto Gaia przez `nex
 - Po starcie przeglądarka pobiera dane konta z `/oauth2/v1/userinfo` z nagłówkiem
   `Authorization: OAuth <token>` (`GaiaOAuthClient`), nie `Bearer`. Nexus One Account przyjmuje oba
   schematy; bez tego Sync przywróconego profilu stał w „Initializing” (wykryte w maszynie Windows).
+- `accountcapabilities:batchGet` odpowiada (wcześniej 404): wyświetlanie e-maila, propozycje
+  synchronizacji historii bez ograniczeń dla nieletnich i wybór wyszukiwarki — prawda; funkcje
+  wyłącznie Google, kontrola rodzicielska i zasady firmowe — fałsz, także dla kont dzieci z rodziny
+  (ADR-0033). Filtr rodzinny działa wyłącznie przez zarządzane preferencje z Nexus Sync, nie przez
+  mechanizm nadzorowanych użytkowników Chromium; zasady firmowe — ADR-0048 i polityki platformy.
