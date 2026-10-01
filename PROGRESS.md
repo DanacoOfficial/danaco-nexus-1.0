@@ -217,3 +217,5 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   `logs/updater-guids.py` (własne GUID-y COM updatera). Do zrobienia: klucz wydań CRX
   w `/etc/danaco/nexus-one2` (poza katalogiem zlecenia — po decyzji/poleceniu), budowa `updater`
   dla Windows i `tag_exe`/`crx3_build_action` dla Linuksa, `RELEASES_FILE` z `/repo/`, test w maszynie.
+- Etap B Androida — pierwszy krok w kodzie: logika konta Nexus bez nawigacji desktopu
+  (`BeginSignIn`, `nexus_signin_navigation`), w gałęzi `feat/profile-policy` (testy razem z ADR-0048).
