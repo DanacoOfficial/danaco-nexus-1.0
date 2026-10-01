@@ -78,9 +78,9 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
   profilu (ADR-0048). Sprawdzenie na żywo zasad innych niż puste — po E5.
 
 ## B-12. Załączniki i dyktowanie w polu rozmowy (makieta nowej karty)
-- Makieta ma przy polu rozmowy spinacz i mikrofon. Załącznik w rozmowie Nexusa to `file_ids`
-  z modułu Pliki (`POST /api/files`), a tego punktu nie ma na liście dostępnej tokenem przeglądarki
-  (kontrakt, rozdz. 3) — potrzebne od Nexusa: `POST /api/files` z zakresem `nexus.assistant`.
+- Makieta ma przy polu rozmowy spinacz i mikrofon. Spinacz — ROZWIĄZANE 1.10: pliki z Cloud
+  (i z komputera, wysłane najpierw do folderu Cloud „Nexus One”) idą do rozmowy przez
+  `POST /api/cloud/do-rozmowy`, dostępne tokenem przeglądarki (`/api/cloud/*`).
 - Dyktowanie: Web Speech API Chromium wysyła mowę do Google (wymaga klucza Google, ADR-0010
   zostawia go pustym). Potrzebna usługa rozpoznawania mowy po stronie Nexusa (np. Whisper)
   albo decyzja właściciela o kluczu Google.

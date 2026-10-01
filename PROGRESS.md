@@ -225,3 +225,5 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
 - Luka „ta sama historia co w Nexusie”: panel asystenta nie pokazywał wcześniejszych rozmów —
   dodana „Historia” (lista `GET /api/conversations`, tury `GET /api/conversations/{id}`, kontynuacja);
   na żywo 23/23 (`nexus-staging-smoke.py` sprawdza listę i tury). WebUI 82/82, 98,8% / 95,9%.
+- Spinacz z makiety: pliki z Cloud / z komputera do pytania (`POST /api/cloud/do-rozmowy`, B-12 —
+  zostaje tylko mikrofon). WebUI 84/84, 98,6% / 95,7%.
