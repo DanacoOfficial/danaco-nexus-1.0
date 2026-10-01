@@ -16,6 +16,7 @@ import {
   type Turn,
 } from "../api";
 import { komunikatDlaKlienta } from "../bledy";
+import { kluczWersji, zapomnijWersje } from "../components/wersjeRobocze";
 import { applyRunEvent, emptyAssistantTurn } from "../runState";
 
 export interface OpcjeRozmowy {
@@ -250,6 +251,8 @@ export function useRozmowa({ onUnauthorized, onOpened, onListaZmieniona }: Opcje
     setPrzelaczaIncognito(true);
     try {
       await api.deleteConversation(id);
+      // Niewysłany tekst z pola wiadomości też należał do tej rozmowy.
+      zapomnijWersje(kluczWersji(id, 0));
       open(null);
       return true;
     } catch (failure) {

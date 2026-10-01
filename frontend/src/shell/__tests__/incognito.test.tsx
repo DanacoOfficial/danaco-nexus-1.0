@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setDeviceToken } from "../../api";
-import { wyczyscWersje } from "../../components/wersjeRobocze";
+import { kluczWersji, przejmijWersje, wyczyscWersje, zapamietajWersje } from "../../components/wersjeRobocze";
 import { poBezczynnosci } from "../Incognito";
 import type { Route } from "../route";
 
@@ -86,10 +86,12 @@ describe("rozmowa incognito w aplikacji", () => {
     await waitFor(() => expect(zadania.filter((z) => z.adres === "/api/conversations" && z.metoda === "GET").length).toBeGreaterThan(1));
     expect(document.querySelector("[data-incognito]")).toBeTruthy();
 
+    zapamietajWersje(kluczWersji(ID, 1), "niewysłany szkic");
     fireEvent.click(within(oznaczenie).getByRole("button", { name: "Zakończ i usuń" }));
     await waitFor(() => expect(zadania.some((z) => z.metoda === "DELETE" && z.adres === `/api/conversations/${ID}`)).toBe(true));
     await waitFor(() => expect(document.querySelector("[data-incognito]")).toBeNull());
     expect((await screen.findByRole("switch", { name: "Incognito" })).getAttribute("aria-checked")).toBe("false");
+    expect(przejmijWersje(kluczWersji(ID, 1))).toBe("");
   });
 
   it("wyłączenie przełącznika w pustej rozmowie incognito kasuje ją", async () => {

@@ -238,8 +238,8 @@ edycją); Nextcloud 34 dokłada bit 16, stąd `permissions` 17, 19 i 31. Klient 
 
 Osoba bez konta zapisuje nową wersję pliku:
 
-- w przeglądarce, na stronie linku (`url`) — pliki tekstowe i Markdown (edytor Text Nextcloud); edytora
-  dokumentów biurowych na serwerze nie ma;
+- w przeglądarce, na stronie linku (`url`) — pliki tekstowe i Markdown otwierają się w edytorze Text
+  Nextcloud, „Zapisz dokument” zapisuje plik i dokłada wersję; edytora dokumentów biurowych na serwerze nie ma;
 - dowolny typ pliku — `PUT` na `webdav_url` bez logowania (programy obsługujące WebDAV). Link z hasłem
   wymaga Basic Auth: nazwa użytkownika `anonymous` albo token, hasło linku (bez niego 401):
 
@@ -251,7 +251,7 @@ curl -X PUT -H 'X-Requested-With: XMLHttpRequest' --data-binary @Oferta.docx \
 Poprzednia zawartość trafia do historii wersji pliku (`GET /api/cloud/wersje?path=…`, przywracanie
 `POST /api/cloud/wersje/przywroc`). Zapis przez link tylko do podglądu daje 403. Sprawdzone na Nextcloud 34
 produkcji (127.0.0.1:8940 i `https://cloud.danaco-nexus.pl`): zapis 204, nowa wersja w historii, odmowa 403,
-link z hasłem bez Basic Auth 401.
+link z hasłem bez Basic Auth 401, edycja Markdown na stronie linku w przeglądarce zapisana z nową wersją.
 
 ## 4. Kody błędów
 
