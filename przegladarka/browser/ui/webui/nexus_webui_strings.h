@@ -192,6 +192,8 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"cloudFavoritesEmpty", IDS_NEXUS_CLOUD_FAVORITES_EMPTY},
     {"cloudFavorite", IDS_NEXUS_CLOUD_FAVORITE},
     {"cloudUnfavorite", IDS_NEXUS_CLOUD_UNFAVORITE},
+    {"cloudMove", IDS_NEXUS_CLOUD_MOVE},
+    {"cloudMoveTo", IDS_NEXUS_CLOUD_MOVE_TO},
     {"settingsManagedBy", IDS_NEXUS_SETTINGS_MANAGED_BY},
     {"cloudUnavailable", IDS_NEXUS_CLOUD_UNAVAILABLE},
     {"assistantIncognito", IDS_NEXUS_ASSISTANT_INCOGNITO},

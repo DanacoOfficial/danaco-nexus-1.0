@@ -71,6 +71,7 @@ export class NexusCloudApp extends LitElement {
     trashItems: { state: true },
     versions: { state: true },
     favorites: { state: true },
+    moving: { state: true },
   };
 
   declare config: ServiceConfig | undefined;
@@ -91,6 +92,8 @@ export class NexusCloudApp extends LitElement {
   /** Path of the item whose actions (rename, versions, delete) are open. */
   declare actions: string | undefined;
   declare renaming: string | undefined;
+  /** Path of the item being moved to another folder. */
+  declare moving: string | undefined;
   declare confirmDelete: string | undefined;
   declare creatingFolder: boolean;
   /** The trash while it is shown. */
@@ -226,6 +229,7 @@ export class NexusCloudApp extends LitElement {
   toggleActions(entry: CloudEntry) {
     this.actions = this.actions === entry.path ? undefined : entry.path;
     this.renaming = undefined;
+    this.moving = undefined;
     this.confirmDelete = undefined;
   }
 
@@ -252,6 +256,24 @@ export class NexusCloudApp extends LitElement {
     try {
       await this.cloud.rename(entry.path, clean);
       this.renaming = undefined;
+      this.actions = undefined;
+      await this.reload();
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  /** Moves `entry` into the folder `destination` (a path like /Docs/2026). */
+  async move(entry: CloudEntry, destination: string) {
+    const folder = `/${destination.trim().replace(/^\/+|\/+$/g, '')}`;
+    if (folder === parentPath(entry.path)) {
+      this.moving = undefined;
+      return;
+    }
+    this.clearError();
+    try {
+      await this.cloud.move([entry.path], folder);
+      this.moving = undefined;
       this.actions = undefined;
       await this.reload();
     } catch (error) {
@@ -673,6 +695,21 @@ export class NexusCloudApp extends LitElement {
   }
 
   private renderActions(entry: CloudEntry) {
+    if (this.moving === entry.path) {
+      return html`<form
+        class="inline-form item__actions"
+        @submit=${(e: Event) => {
+          e.preventDefault();
+          const input = (e.target as HTMLFormElement).elements.namedItem(
+            'folder',
+          ) as HTMLInputElement;
+          void this.move(entry, input.value);
+        }}
+      >
+        <input name="folder" aria-label=${t('cloudMoveTo')} .value=${parentPath(entry.path)} />
+        <nx-button size="sm" type="submit">${t('cloudMove')}</nx-button>
+      </form>`;
+    }
     if (this.renaming === entry.path) {
       return html`<form
         class="inline-form item__actions"
@@ -691,6 +728,9 @@ export class NexusCloudApp extends LitElement {
     return html`<div class="item__actions" role="group" aria-label=${t('cloudMore', entry.name)}>
       <nx-button size="sm" variant="ghost" @click=${() => (this.renaming = entry.path)}
         >${t('cloudRename')}</nx-button
+      >
+      <nx-button size="sm" variant="ghost" @click=${() => (this.moving = entry.path)}
+        >${t('cloudMove')}</nx-button
       >
       <nx-button
         size="sm"

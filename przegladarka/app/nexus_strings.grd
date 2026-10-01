@@ -657,6 +657,12 @@
       <message name="IDS_NEXUS_CLOUD_UNFAVORITE" desc="Action removing a file or folder from favourites.">
         Remove from favourites
       </message>
+      <message name="IDS_NEXUS_CLOUD_MOVE" desc="Action moving a file or folder to another folder.">
+        Move
+      </message>
+      <message name="IDS_NEXUS_CLOUD_MOVE_TO" desc="Field with the folder a file or folder is moved to, like /Docs/2026.">
+        Move to folder
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>

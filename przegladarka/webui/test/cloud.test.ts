@@ -735,3 +735,42 @@ describe('cloud panel favourites', () => {
     expect(element.error).toBe('cloudUnavailable');
   });
 });
+
+describe('cloud panel move', () => {
+  it('moves an item to another folder', async () => {
+    let failing = false;
+    const element = app((seen) =>
+      seen.url.pathname === '/api/cloud/przenies'
+        ? failing
+          ? json({ detail: 'down' }, 500)
+          : json({ ok: true, paths: ['/Projects/report.pdf'] })
+        : undefined,
+    );
+    await until(() => textOf(element).includes('report.pdf'));
+    click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
+    await settle(element);
+    click(button(element, 'Move'));
+    await settle(element);
+    const form = element.querySelector<HTMLFormElement>('.item__actions')!;
+    expect(form.querySelector<HTMLInputElement>('[name=folder]')!.value).toBe('/');
+    form.requestSubmit();
+    await settle(element);
+    expect(requests.some((r) => r.url.pathname === '/api/cloud/przenies')).toBe(false);
+    click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
+    click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
+    await settle(element);
+    click(button(element, 'Move'));
+    await settle(element);
+    element.querySelector<HTMLInputElement>('.item__actions [name=folder]')!.value = 'Projects/';
+    element.querySelector<HTMLFormElement>('.item__actions')!.requestSubmit();
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/przenies'));
+    const sent = requests.find((r) => r.url.pathname === '/api/cloud/przenies')!;
+    expect(JSON.parse(await sent.body!.text())).toEqual({
+      paths: ['/report.pdf'],
+      destination: '/Projects',
+    });
+    failing = true;
+    await element.move(folders['/']![1]!, '/Projects');
+    expect(element.error).toBe('cloudUnavailable');
+  });
+});
