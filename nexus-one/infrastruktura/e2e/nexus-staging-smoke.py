@@ -21,7 +21,7 @@ import urllib.parse
 import urllib.request
 
 CLIENT_ID = "nexus-one-desktop"
-SCOPES = "openid email profile offline_access nexus.assistant nexus.cloud nexus.sync nexus.calendar"
+SCOPES = "openid email profile offline_access nexus.assistant nexus.cloud nexus.sync nexus.calendar nexus.browser_policy"
 
 
 def load_env(path):
@@ -244,6 +244,16 @@ def main():
         status == 200 and isinstance((today or {}).get("wydarzenia"), list)
         or status in (502, 503) and (today or {}).get("kod") == "kalendarz_niedostepny",
         f"HTTP {status} {today if status != 200 else ''}",
+    )
+
+    # Profile policies (ADR-0048): the browser applies them as Chromium policies.
+    status, _, policy = call("GET", "/api/nexus-one/zasady-profilu", headers=bearer)
+    check(
+        "profile policies",
+        status == 200
+        and (policy or {}).get("kind") in ("personal", "business", "family")
+        and isinstance((policy or {}).get("policies"), dict),
+        f"HTTP {status} kind={(policy or {}).get('kind')}",
     )
 
     # Incognito conversation (ADR-0043): created, then deleted at once.
