@@ -4,7 +4,7 @@
 
 import { useGra } from "./gra";
 
-const CZYNNOSCI = ["automatyzować powtarzalne zadania", "organizować informacje", "tworzyć dokumenty", "realizować procesy"];
+const CZYNNOSCI = ["Automatyzować powtarzalne zadania", "Organizować informacje", "Tworzyć dokumenty", "Realizować procesy"];
 
 export function RutynaOddajeCzas() {
   const { wezel, gra } = useGra<HTMLDivElement>();

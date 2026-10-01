@@ -31,7 +31,7 @@ export function CzatVsNexus() {
             ))}
           </ol>
           <p className="czat-nexus__wynik">
-            <span className="font-mono">zestawienie-faktur.xlsx</span>
+            <span>Zestawienie faktur w arkuszu XLSX</span>
             <span className="czat-nexus__pobierz">Pobierz</span>
           </p>
         </div>
