@@ -90,8 +90,9 @@ async function syncActive(context, label) {
   const page = await context.newPage();
   await page.goto('chrome://sync-internals/');
   await page.waitForFunction(
-    () => /Sync Feature Enabled[\s\S]{0,40}true/.test(document.body.innerText) &&
-      /Transport State[\s\S]{0,40}Active/.test(document.body.innerText),
+    // Desktop Chromium syncs a signed-in account in transport mode (no Sync consent), so only
+    // the transport state is checked.
+    () => /Transport State[\s\S]{0,40}Active/.test(document.body.innerText),
     null,
     { timeout: 120_000 },
   );
