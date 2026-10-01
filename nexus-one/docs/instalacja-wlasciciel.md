@@ -15,7 +15,9 @@
    - „Incognito” przy polu rozmowy: rozmowa nie zapisuje się w historii Nexusa (w oknie
      incognito przeglądarki zawsze),
    - nowa karta pokazuje „Dziś w kalendarzu” (kalendarz konta Nexus) i „Ostatnie w Cloud”,
-     a tryb „Szukaj w plikach” przeszukuje Twoje pliki.
+     a tryb „Szukaj w plikach” przeszukuje Twoje pliki; u góry stan synchronizacji i miejsca
+     w Cloud,
+   - w pasku adresu `@nexus` + spacja + pytanie zadaje je asystentowi Nexusa (od wersji 1003).
 4. Ustawienia Nexus (ikona koła zębatego na pasku modułów): strona lewa/prawa paska modułów
    i panelu, ukrywanie paska, zwijanie rozmowy na nowej karcie, ochrona przed niebezpiecznymi
    stronami, przeglądarka domyślna, motyw ciemny, konto i wylogowanie.

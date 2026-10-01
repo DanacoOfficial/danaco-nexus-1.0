@@ -6,6 +6,33 @@
 | Data | 2026-09-29 |
 | Powiązane | `prd.md`, `data-model.md`, `api-contracts.md`, `sequences.md`, `../adr/` |
 
+## 0. Stan od 2026-10-01: Nexus One w pakiecie Danaco Nexus
+
+Decyzje właściciela (ADR-0041, ADR-0043) zmieniły podział usług: konto, asystent, pliki i
+kalendarz to usługi **Danaco Nexus** (jedno konto we wszystkich produktach), a nexus-one2 wdraża
+tylko usługi samej przeglądarki: fasadę konta Chromium (Gaia) z wymianą tokenu Nexusa na sesję
+Sync, serwer Sync i serwer aktualizacji (Omaha 4 + CUP, lista zagrożeń, repozytoria apt/dnf) —
+na `danaco-nexus` przez systemd + compose (ADR-0046). Usługi `nexus-cloud` i `nexus-copilot`
+oraz tryb lokalny asystenta są wycofane; rozdziały 1–2 opisują pierwotny projekt.
+
+```mermaid
+flowchart LR
+  user([Użytkownik]) --> browser[Nexus One<br/>Chromium 154 + nakładka]
+  browser -- "OIDC PKCE, tokeny per zasób" --> oidc[Danaco Nexus<br/>OIDC]
+  browser -- "Bearer: rozmowy, SSE, pliki,<br/>kalendarz, zasady profilu" --> api[Danaco Nexus<br/>API]
+  browser -- "RFC 8693: token Nexusa → sesja Sync" --> facade[Nexus One Account<br/>fasada Gaia]
+  facade -- "JWKS" --> oidc
+  browser -- "protokół Chromium Sync" --> sync[Nexus One Sync]
+  browser -- "Omaha 4 + CUP, lista zagrożeń" --> update[Serwer aktualizacji]
+  update --> repo[(Repozytoria apt / dnf<br/>podpis OpenPGP)]
+  api --> cloud[(Nextcloud konta)]
+```
+
+Szczegóły kontraktu: `docs/integration/nexus-przedsionek.md` i kontrakt w repozytorium Nexusa
+(`docs/integracje/nexus-one.md`); przepływy przeglądarki: ADR-0045 (logowanie, dostęp stron
+WebUI do API), ADR-0046 (jedno logowanie z Sync), ADR-0047 (edycja plików, kalendarz),
+ADR-0048 (zasady profilu), ADR-0049 (`@nexus` w pasku adresu).
+
 ## 1. Kontekst systemu (C4 poziom 1)
 
 ```mermaid
