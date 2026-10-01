@@ -10,5 +10,5 @@
 
 /** Zakres danych trafiających do silnika prowadzącego rozmowę i to, co zostaje w przestrzeni konta. */
 export const OPIS_DANYCH_POZA_SERWEREM =
-  "Do silnika prowadzącego rozmowę trafia tylko to, czego wymaga bieżące zadanie: treść polecenia, historia bieżącej rozmowy, wyniki narzędzi i te fragmenty plików, które agent musi przeczytać. Reszta plików, baza wiedzy, hasła i dane rozliczeniowe zostają w Twojej przestrzeni. Pełny wykaz odbiorców danych podaje polityka prywatności.";
+  "Do silnika prowadzącego rozmowę trafia tylko to, czego wymaga bieżące zadanie: treść polecenia, historia bieżącej rozmowy, wyniki narzędzi i te fragmenty plików, które agent musi przeczytać. Reszta plików, baza wiedzy, hasła i dane rozliczeniowe zostają na Twoim koncie. Pełny wykaz odbiorców danych podaje polityka prywatności.";
 
