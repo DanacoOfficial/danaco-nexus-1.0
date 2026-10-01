@@ -93,7 +93,7 @@ describe("pytanie o cenę w cenniku portalu", () => {
       </DostawcaNawigacji>,
     );
     await waitFor(() => expect(screen.getAllByText("Ceny końcowe").length).toBe(3));
-    const odpowiedz = zwykle(screen.getByText(PYTANIE_O_CENE_PORTALU).nextElementSibling?.textContent);
+    const odpowiedz = zwykle(screen.getByText(PYTANIE_O_CENE_PORTALU).closest("details")?.querySelector("p")?.textContent);
     expect(odpowiedz).toContain("89 zł");
     expect(odpowiedz).toContain("249 zł");
     // Dane strukturalne dopisuje efekt po rysowaniu — pod obciążeniem bramki przychodzą chwilę po kwotach.
@@ -104,12 +104,12 @@ describe("pytanie o cenę w cenniku portalu", () => {
       expect(dane).toContain("Osobisty – 89 zł miesięcznie");
     });
     expect(zwykle(document.body.textContent)).not.toContain("2048 MB");
-    expect(zwykle(document.body.textContent)).toContain("Plik do 2 GB, w granicach przestrzeni planu");
+    expect(zwykle(document.body.textContent)).toContain("Plik do 2 GB, w granicach miejsca na pliki w planie");
   });
 
-  it("podaje limit pliku i przestrzeń okresu próbnego po ludzku", () => {
-    expect(limitPliku(plan({}))).toBe("Plik do 2 GB, w granicach przestrzeni planu (w okresie próbnym 100 MB).");
-    expect(limitPliku(plan({ okres_probny_dni: 0 }))).toBe("Plik do 2 GB, w granicach przestrzeni planu.");
+  it("podaje limit pliku i miejsce na pliki w okresie próbnym po ludzku", () => {
+    expect(limitPliku(plan({}))).toBe("Plik do 2 GB, w granicach miejsca na pliki w planie (w okresie próbnym 100 MB).");
+    expect(limitPliku(plan({ okres_probny_dni: 0 }))).toBe("Plik do 2 GB, w granicach miejsca na pliki w planie.");
   });
 });
 

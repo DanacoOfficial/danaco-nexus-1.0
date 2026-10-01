@@ -244,15 +244,19 @@ export function NaglowekStrony({
   tytul,
   opis,
   nad,
+  okruszki,
   children,
 }: {
   tytul: string;
   opis?: ReactNode;
   nad?: string;
+  /** Ścieżka nad nagłówkiem (portal → strona). */
+  okruszki?: { nazwa: string; sciezka: string }[];
   children?: ReactNode;
 }) {
   return (
-    <header className="pt-10 pb-4 md:pt-16">
+    <header className="pt-8 pb-4 md:pt-12">
+      {okruszki && <div className="mb-8 md:mb-10"><Okruszki pozycje={okruszki} /></div>}
       <NaglowekSekcji poziom="h1" nad={nad} tytul={tytul} akapit={opis}>
         {children}
       </NaglowekSekcji>

@@ -72,8 +72,10 @@ import { DrogaDanych } from "./DrogaDanych";
 import { Licznik } from "./Licznik";
 
 /** Sekcja, nagłówek sekcji i podtytuł – wspólny wzorzec witryny (`witryna/`). */
-export { KLASA_PODTYTULU, NaglowekSekcji as Naglowek, Sekcja } from "../witryna";
-import { KLASA_PODTYTULU, NaglowekSekcji as Naglowek, Sekcja } from "../witryna";
+export { KLASA_PODTYTULU, NaglowekSekcji as Naglowek } from "../witryna/NaglowekSekcji";
+export { Sekcja } from "../witryna/Sekcja";
+import { KLASA_PODTYTULU, NaglowekSekcji as Naglowek } from "../witryna/NaglowekSekcji";
+import { Sekcja } from "../witryna/Sekcja";
 
 /**
  * Wynik „przed i po” tuż pod nagłówkiem „Jak to działa”: dwa obrazy obok siebie i odnośnik do

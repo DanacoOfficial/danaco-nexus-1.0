@@ -3,10 +3,24 @@
 import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { FUNKCJONALNOSCI } from "../tresc";
 import { sciezka } from "../trasy";
-import { NaglowekStrony, OdsylaczPrzycisk, Okruszki } from "../ui";
+import { NaglowekStrony, OdsylaczPrzycisk, Sekcja } from "../ui";
+import { BlokMedium, Karta, SiatkaKart, Wezwanie } from "../../witryna";
+import { petlaStanu } from "../okladki";
+import type { IdStanu } from "../../ruch";
+
+/** Hasło i pętla stanu aplikacji dla każdej grupy funkcji. */
+const GRUPY: Record<string, { tytul: string; petla: IdStanu }> = {
+  Rozmowa: { tytul: "Mówisz, piszesz, wracasz do wątku", petla: "czytanie" },
+  Dokumenty: { tytul: "Papiery, które same się porządkują", petla: "ocr" },
+  Biuro: { tytul: "Poczta, kalendarz i pliki pod ręką", petla: "automatyzacja" },
+  "Obraz i dźwięk": { tytul: "Zdjęcia, grafika i nagrania bez programów", petla: "odnawianie" },
+  "Wiedza i badania": { tytul: "Odpowiedzi ze źródłem", petla: "wiedza" },
+  Wytwarzanie: { tytul: "Strony i aplikacje z opisu", petla: "sukces" },
+  "Urządzenia": { tytul: "Na komputerze i w telefonie", petla: "polaczenie" },
+};
 
 const OPIS =
-  "Pełny wykaz tego, co Nexus robi po zalogowaniu, w podziale na obszary pracy. Zadanie zlecasz jednym zdaniem – narzędzia dobiera Nexus.";
+  "Pełny wykaz tego, co Nexus robi po zalogowaniu – w siedmiu obszarach pracy. Zadanie zlecasz jednym zdaniem, a Nexus sam dobiera, czym je wykonać.";
 
 export function Funkcje() {
   usePozycjonowanie({
@@ -21,46 +35,41 @@ export function Funkcje() {
   const grupy = [...new Set(FUNKCJONALNOSCI.map((funkcja) => funkcja.grupa))];
   return (
     <>
-      <Okruszki
-        pozycje={[
+      <NaglowekStrony
+        okruszki={[
           { nazwa: "Portal", sciezka: sciezka("glowna") },
           { nazwa: "Funkcje", sciezka: sciezka("funkcje") },
         ]}
+        nad="Funkcje"
+        tytul="Wszystko, czego potrzebujesz, w jednym oknie"
+        opis={OPIS}
       />
-      <div className="mt-4">
-        <NaglowekStrony tytul="Co Nexus robi po zalogowaniu" opis={OPIS} />
-      </div>
-      {grupy.map((grupa, indeks) => (
-        // Identyfikator z indeksu: nazwy grup bywają wielowyrazowe, a spacja w `aria-labelledby`
-        // rozdziela listę identyfikatorów i sekcja straciłaby nazwę dostępną.
-        <section key={grupa} aria-labelledby={`grupa-${indeks}`} className="mt-10">
-          <h2 id={`grupa-${indeks}`} className="font-heading text-xl font-semibold text-fg">
-            {grupa}
-          </h2>
-          {/* Nieparzysta liczba kart: ostatnia bierze cały rząd, zamiast stać sama obok pustego pola. */}
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
-            {FUNKCJONALNOSCI.filter((funkcja) => funkcja.grupa === grupa).map((funkcja) => (
-              <li
-                key={funkcja.nazwa}
-                className="rounded-xl border border-line bg-raised p-4 transition-[border-color,transform] duration-(--duration-base) hover:-translate-y-0.5 hover:border-accent/50"
-              >
-                <h3 className="font-heading text-base font-semibold text-fg">{funkcja.nazwa}</h3>
-                <p className="mt-1.5 text-sm text-muted">{funkcja.opis}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <p className="mt-12 text-sm text-muted">
-        Wejdź na /wyprobuj i zleć jedno własne zadanie – przepisz skan, spisz nagranie albo
-        zaprojektuj logo. Plik dostaniesz w tej samej rozmowie, bez rejestracji i bez karty.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
+      {grupy.map((grupa, indeks) => {
+        const opis = GRUPY[grupa];
+        return (
+          <Sekcja key={grupa} nad={`${String(indeks + 1).padStart(2, "0")} · ${grupa}`} tytul={opis?.tytul ?? grupa} identyfikator={`grupa-${indeks}`}>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
+              <div className="lg:sticky lg:top-24">
+                <BlokMedium zrodla={opis ? petlaStanu(opis.petla) : null} opis={`Nagranie: ${grupa} w aplikacji`} />
+              </div>
+              <SiatkaKart kolumny={2}>
+                {FUNKCJONALNOSCI.filter((funkcja) => funkcja.grupa === grupa).map((funkcja) => (
+                  <Karta key={funkcja.nazwa} tytul={funkcja.nazwa} opis={funkcja.opis} />
+                ))}
+              </SiatkaKart>
+            </div>
+          </Sekcja>
+        );
+      })}
+      <Wezwanie
+        tytul="Zleć pierwsze zadanie jeszcze dziś"
+        opis="Przepisz skan, spisz nagranie albo zaprojektuj logo. Gotowy plik dostaniesz w tej samej rozmowie – bez rejestracji i bez karty."
+      >
         <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("dokumentacja")} wariant="drugorzedny">
           Szczegóły w dokumentacji
         </OdsylaczPrzycisk>
-      </div>
+      </Wezwanie>
     </>
   );
 }

@@ -12,12 +12,12 @@ import { ograniczonyRuch } from "../../preferencje";
 import { nagranieNarzedzia } from "../../modules/mozliwosci/ruch";
 import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { sciezka } from "../trasy";
-import { NaglowekStrony, OdsylaczPrzycisk, Okruszki, Znacznik } from "../ui";
+import { NaglowekStrony, OdsylaczPrzycisk, Znacznik } from "../ui";
+import { Karta, Wezwanie } from "../../witryna";
 
 const OPIS =
-  `Wykaz ${LICZBA_NARZEDZI} narzędzi, po które Nexus sięga w Twoim imieniu – od rozpoznania ` +
-  "tekstu ze skanu po publikację strony. Narzędzia dobiera Nexus: Ty piszesz zdaniem, " +
-  "co ma powstać.";
+  `${LICZBA_NARZEDZI} narzędzi, po które Nexus sięga w Twoim imieniu – od odczytania skanu po ` +
+  "publikację strony. Nie musisz ich znać ani wybierać: piszesz zdaniem, co ma powstać, a Nexus sam dobiera, czym to zrobić.";
 
 function Nagranie({ id }: { id: string }) {
   const zrodla = nagranieNarzedzia(id);
@@ -48,7 +48,7 @@ function Nagranie({ id }: { id: string }) {
   return (
     <video
       ref={element}
-      className="aspect-video w-full rounded-lg border border-line/60 bg-app object-cover"
+      className="aspect-video w-full rounded-2xl border border-line-strong bg-app object-cover shadow-floating"
       muted
       loop
       playsInline
@@ -64,16 +64,13 @@ function Nagranie({ id }: { id: string }) {
 function Pozycja({ narzedzie }: { narzedzie: Narzedzie }) {
   return (
     // min-w-0 i break-words: pozycja siatki ma domyślnie „min-width: auto”, więc jeden
-    // długi ciąg w opisie (np. wyliczenie formatów przez ukośniki) rozpychał kartę
-    // ponad szerokość telefonu i cała strona jechała w bok.
-    <li className="min-w-0 rounded-xl border border-line bg-raised p-4 break-words">
-      <h3 className="font-heading text-base font-semibold text-fg">{narzedzie.nazwa}</h3>
-      <p className="mt-1.5 text-sm text-muted">{narzedzie.opis}</p>
-      {narzedzie.przyklad && (
-        <p className="mt-3 border-l-2 border-accent/60 pl-3 text-sm italic text-subtle">
-          „{narzedzie.przyklad}”
-        </p>
-      )}
+    // długi ciąg w opisie rozpychał kartę ponad szerokość telefonu.
+    <li className="flex min-w-0 break-words">
+      <Karta tytul={narzedzie.nazwa} opis={narzedzie.opis}>
+        {narzedzie.przyklad && (
+          <p className="mt-2 border-l-2 border-accent/60 pl-3 text-sm text-subtle italic">„{narzedzie.przyklad}”</p>
+        )}
+      </Karta>
     </li>
   );
 }
@@ -109,18 +106,20 @@ export function Narzedzia() {
 
   return (
     <>
-      <Okruszki
-        pozycje={[
+      <NaglowekStrony
+        okruszki={[
           { nazwa: "Portal", sciezka: sciezka("glowna") },
           { nazwa: "Narzędzia Nexusa", sciezka: sciezka("narzedzia") },
         ]}
-      />
-      <div className="mt-4">
-        <NaglowekStrony tytul="Katalog narzędzi Nexusa" opis={OPIS}>
+        nad="Narzędzia"
+        tytul="Twój cyfrowy zespół ekspertów"
+        opis={OPIS}
+      >
+        <div className="flex flex-wrap gap-2">
           <Znacznik tekst={`${LICZBA_NARZEDZI} narzędzi`} />
           <Znacznik tekst={`${DZIEDZINY.length} dziedzin`} ton="cichy" />
-        </NaglowekStrony>
-      </div>
+        </div>
+      </NaglowekStrony>
 
       <label className="mt-8 block">
         <span className="sr-only">Szukaj wśród narzędzi</span>
@@ -128,7 +127,7 @@ export function Narzedzia() {
           value={szukane}
           onChange={(zdarzenie) => setSzukane(zdarzenie.target.value)}
           placeholder="Wpisz, co masz do zrobienia: faktury, nagranie, tło, logo, strona…"
-          className="h-11 w-full rounded-lg border border-line-control bg-raised px-3.5 text-sm outline-none transition-colors focus:border-accent"
+          className="h-12 w-full rounded-full border border-line-control bg-raised px-5 text-sm outline-none transition-colors focus:border-accent"
         />
       </label>
       <p aria-live="polite" className="mt-2 text-xs text-subtle">
@@ -143,19 +142,23 @@ export function Narzedzia() {
       )}
 
       {widoczne.map((grupa, indeks) => (
-        <section key={grupa.id} aria-labelledby={`dziedzina-${grupa.id}`} className="mt-12">
+        <section key={grupa.id} aria-labelledby={`dziedzina-${grupa.id}`} className="py-12 md:py-16">
           {/* Nagranie raz z prawej, raz z lewej – kolumna z nim zawsze ma tę samą szerokość,
               więc zamiana stron nie rozciąga obrazu na pół sekcji. */}
           <div
             className={`grid gap-6 md:items-center ${
-              indeks % 2 === 1 ? "md:grid-cols-[20rem_1fr]" : "md:grid-cols-[1fr_20rem]"
+              indeks % 2 === 1 ? "md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
             }`}
           >
             <div className={indeks % 2 === 1 ? "md:order-2" : ""}>
-              <h2 id={`dziedzina-${grupa.id}`} className="font-heading text-xl font-semibold text-fg">
+              <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.08em] text-accent uppercase">
+                <span aria-hidden="true" className="h-px w-8 bg-current" />
+                {String(indeks + 1).padStart(2, "0")} · {grupa.narzedzia.length} narzędzi
+              </p>
+              <h2 id={`dziedzina-${grupa.id}`} className="mt-4 font-heading text-3xl leading-tight font-bold tracking-tighter text-balance text-fg md:text-4xl">
                 {grupa.tytul}
               </h2>
-              <p className="mt-1.5 text-sm text-muted">{grupa.opis}</p>
+              <p className="mt-4 text-lg leading-relaxed text-muted">{grupa.opis}</p>
             </div>
             <div className={indeks % 2 === 1 ? "md:order-1" : ""}>
               {/* Pierwsze narzędzie dziedziny, dla którego istnieje nagranie –
@@ -165,7 +168,7 @@ export function Narzedzia() {
               />
             </div>
           </div>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {grupa.narzedzia.map((narzedzie) => (
               <Pozycja key={narzedzie.id} narzedzie={narzedzie} />
             ))}
@@ -173,16 +176,15 @@ export function Narzedzia() {
         </section>
       ))}
 
-      <p className="mt-12 text-sm text-muted">
-        Wejdź na /wyprobuj i zleć jedno z tych zadań na własnym pliku – wynik dostaniesz w tej samej
-        rozmowie. Bez rejestracji, bez karty, bez instalacji.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
+      <Wezwanie
+        tytul="Cały zespół do Twojej dyspozycji"
+        opis="Zleć jedno z tych zadań na własnym pliku – wynik dostaniesz w tej samej rozmowie. Bez rejestracji, bez karty, bez instalacji."
+      >
         <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
           Zobacz cennik
         </OdsylaczPrzycisk>
-      </div>
+      </Wezwanie>
     </>
   );
 }

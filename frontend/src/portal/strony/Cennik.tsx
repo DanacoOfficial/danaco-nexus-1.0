@@ -26,7 +26,8 @@ import { adresZakupu } from "../../rejestracja";
 import { dolaczOferteAplikacji, okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { PYTANIA, PYTANIE_O_CENE_PORTALU } from "../tresc";
 import { sciezka } from "../trasy";
-import { Karta, Komunikat, Ladowanie, NaglowekStrony, OdsylaczPrzycisk, Znacznik } from "../ui";
+import { Karta as KartaPortalu, Komunikat, Ladowanie, NaglowekStrony, OdsylaczPrzycisk, Sekcja, Znacznik } from "../ui";
+import { Akordeon, Karta, SiatkaKart } from "../../witryna";
 
 const OPIS =
   "Trzy plany Danaco Nexusa. Przy każdym widać, co obejmuje i co dokłada względem niższego.";
@@ -91,11 +92,11 @@ function Cena({ plan, waluta }: { plan: PlanInfo; waluta: string }) {
   );
 }
 
-/** „Plik do 2 GB, w granicach przestrzeni planu (w okresie próbnym 100 MB).” — jak mówi człowiek, nie „2048 MB”. */
+/** „Plik do 2 GB, w granicach miejsca na pliki w planie (w okresie próbnym 100 MB).” — jak mówi człowiek, nie „2048 MB”. */
 export function limitPliku(plan: PlanInfo): string {
   const probny =
     plan.okres_probny_dni > 0 ? ` (w okresie próbnym ${opisPrzestrzeni(plan.probny.przestrzen_mb)})` : "";
-  return `Plik do ${opisPrzestrzeni(plan.limity.plik_mb)}, w granicach przestrzeni planu${probny}.`;
+  return `Plik do ${opisPrzestrzeni(plan.limity.plik_mb)}, w granicach miejsca na pliki w planie${probny}.`;
 }
 
 /** Wezwanie do działania zależne od tego, czy plan da się już kupić.
@@ -168,7 +169,15 @@ export function Cennik() {
 
   return (
     <>
-      <NaglowekStrony tytul="Cennik" opis={OPIS} />
+      <NaglowekStrony
+        okruszki={[
+          { nazwa: "Portal", sciezka: sciezka("glowna") },
+          { nazwa: "Cennik", sciezka: sciezka("cennik") },
+        ]}
+        nad="Cennik"
+        tytul="Prosty plan, stała cena"
+        opis={OPIS}
+      />
 
       {blad && (
         <div className="mt-8">
@@ -182,7 +191,7 @@ export function Cennik() {
       )}
 
       {cennik && !cennik.sprzedaz_aktywna && (
-        <Karta className="mt-8">
+        <KartaPortalu className="mt-8">
           <h2 className="font-heading text-lg font-semibold text-fg">
             Sprzedaż rusza wkrótce
           </h2>
@@ -190,7 +199,7 @@ export function Cennik() {
             Planów nie da się jeszcze kupić. Zostaw nam wiadomość, a napiszemy w dniu startu
             sprzedaży. Aplikację możesz sprawdzić już teraz pod adresem /wyprobuj.
           </p>
-        </Karta>
+        </KartaPortalu>
       )}
 
       {cennik && (
@@ -202,7 +211,7 @@ export function Cennik() {
             const polecany = plan.kod === PLAN_POLECANY;
             return (
               <li key={plan.kod}>
-                <Karta
+                <KartaPortalu
                   className={`flex h-full flex-col gap-4 ${
                     polecany ? "border-accent/60 shadow-(--shadow-glow-ai) ring-1 ring-accent/30" : ""
                   }`}
@@ -249,7 +258,7 @@ export function Cennik() {
                     )}
                     <Przejscie dostepny={dostepny} plan={plan} />
                   </div>
-                </Karta>
+                </KartaPortalu>
               </li>
             );
           })}
@@ -258,48 +267,22 @@ export function Cennik() {
 
       <PrzelicznikZakresu cennik={cennik} className="mt-14" />
 
-      <section aria-labelledby="wybor-planu" className="mt-14">
-        <h2 id="wybor-planu" className="font-heading text-2xl font-semibold text-fg">
-          Kiedy wyższy plan ma sens
-        </h2>
-        <dl className="mt-6 flex flex-col gap-5">
-          <div className="rounded-xl border border-line bg-raised p-5">
-            <dt className="font-heading text-base font-semibold text-fg">
-              Z planu Osobistego na Pro
-            </dt>
-            <dd className="mt-2 text-sm text-muted">
-              Gdy zaczynasz pracować w Nexusie codziennie. Pro dokłada wersje plików, czyli powrót
-              do wczorajszej wersji dokumentu, synchronizację z komputerem i telefonem oraz osiem
-              zadań naraz zamiast czterech. Zakres pracy rośnie pięciokrotnie, a przestrzeń
-              do 2 GB. Adresów e-mail @nexus.mail.pl, gdy je
-              uruchomimy, będzie do 10 zamiast jednego.
-            </dd>
-          </div>
-          <div className="rounded-xl border border-line bg-raised p-5">
-            <dt className="font-heading text-base font-semibold text-fg">Z planu Pro na Grupę</dt>
-            <dd className="mt-2 text-sm text-muted">
-              Gdy z Nexusa ma korzystać więcej niż jedna osoba. Każdy pracuje na własnym koncie
-              i własnej skrzynce, a wspólny zakres pracy przedłuża założyciel grupy.
-              Osiem zadań naraz pozwala pracować kilku osobom jednocześnie, każda osoba ma własne
-              2 GB przestrzeni, a do opłaty za plan dochodzi opłata za każdego użytkownika.
-            </dd>
-          </div>
-        </dl>
-      </section>
+      <Sekcja nad="Wybór planu" tytul="Kiedy wyższy plan ma sens" identyfikator="wybor-planu">
+        <SiatkaKart kolumny={2}>
+          <Karta
+            tytul="Z planu Osobistego na Pro"
+            opis="Gdy zaczynasz pracować w Nexusie codziennie. Pro dokłada wersje plików, czyli powrót do wczorajszej wersji dokumentu, synchronizację z komputerem i telefonem oraz osiem zadań naraz zamiast czterech. Zakres pracy rośnie pięciokrotnie, a miejsce na pliki – do 2 GB. Adresów e-mail @nexus.mail.pl, gdy je uruchomimy, będzie do 10 zamiast jednego."
+          />
+          <Karta
+            tytul="Z planu Pro na Grupę"
+            opis="Gdy z Nexusa ma korzystać więcej niż jedna osoba. Każdy pracuje na własnym koncie i własnej skrzynce, a wspólny zakres pracy przedłuża założyciel grupy. Osiem zadań naraz pozwala pracować kilku osobom jednocześnie, każda osoba ma własne 2 GB na pliki, a do opłaty za plan dochodzi opłata za każdego użytkownika."
+          />
+        </SiatkaKart>
+      </Sekcja>
 
-      <section aria-labelledby="pytania" className="mt-14">
-        <h2 id="pytania" className="font-heading text-2xl font-semibold text-fg">
-          Najczęstsze pytania
-        </h2>
-        <dl className="mt-6 flex flex-col gap-5">
-          {pytania.map((pozycja) => (
-            <div key={pozycja.pytanie} className="rounded-xl border border-line bg-raised p-5">
-              <dt className="font-heading text-base font-semibold text-fg">{pozycja.pytanie}</dt>
-              <dd className="mt-2 text-sm text-muted">{pozycja.odpowiedz}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <Sekcja nad="Pytania" tytul="Najczęstsze pytania" identyfikator="pytania">
+        <Akordeon pytania={pytania} nazwa="pytania-cennika" />
+      </Sekcja>
     </>
   );
 }

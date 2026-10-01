@@ -69,15 +69,16 @@ describe("przykłady w kolejności odbiorców", () => {
 });
 
 describe("pierwszy ekran portalu", () => {
-  it("pod nagłówkiem nazywa kategorię i oba profile odbiorców", () => {
+  it("hasło jest uniwersalne, a zdanie pod nim nazywa kategorię i odbiorców (plan spójności, R2)", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ items: [], total: 0 }), { status: 200 })));
     render(<Glowna />);
     const naglowek = screen.getByRole("heading", { level: 1 }).closest("header");
     const tekst = naglowek?.textContent ?? "";
-    expect(tekst).toMatch(/agent AI/);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Jedna aplikacja. Nieskończone możliwości");
+    expect(tekst).toMatch(/asystent AI/);
     expect(tekst).toMatch(/domu/);
-    expect(tekst).toMatch(/jednoosobowej firmy/);
-    expect(tekst).toMatch(/małego biura/);
+    expect(tekst).toMatch(/firmy/);
+    expect(tekst).toMatch(/rodziny/);
   });
 });
 
@@ -96,7 +97,7 @@ describe("Brama na końcu strony produktu", () => {
 });
 
 describe("nagłówek portalu (karta 6.8)", () => {
-  it("główny przycisk to „Wypróbuj”, a „Aplikacja” jest drugim przyciskiem", async () => {
+  it("pasek portalu to pasek witryny: „Wypróbuj”, logowanie i „Pobierz Nexus” jak na stronie produktu", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
       const dane = adres.includes("/konto/ja")
         ? { detail: "Wymagane logowanie." }
@@ -111,13 +112,15 @@ describe("nagłówek portalu (karta 6.8)", () => {
     const { Portal } = await import("../portal/Portal");
     render(<Portal />);
     const naglowek = document.querySelector("body header") as HTMLElement;
+    expect(naglowek.hasAttribute("data-pasek-witryny")).toBe(true);
     const wyprobuj = within(naglowek).getByRole("link", { name: "Wypróbuj" });
-    const aplikacja = within(naglowek).getByRole("link", { name: "Aplikacja" });
+    const aplikacja = within(naglowek).getByRole("link", { name: "Zaloguj się" });
+    const pobierz = within(naglowek).getByRole("link", { name: "Pobierz Nexus" });
     expect(wyprobuj.getAttribute("href")).toBe("/wyprobuj");
     expect(aplikacja.getAttribute("href")).toBe("/zaloguj");
-    expect(wyprobuj.className).toContain("bg-accent-fill");
-    expect(aplikacja.className).not.toContain("bg-accent-fill");
-    // Kolejność w pasku: główny przycisk przed drugim.
+    expect(pobierz.getAttribute("href")).toBe("/#instalacja");
+    // Kolejność w pasku jak na stronie produktu: „Wypróbuj”, logowanie, instalacja.
     expect(wyprobuj.compareDocumentPosition(aplikacja) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(aplikacja.compareDocumentPosition(pobierz) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
