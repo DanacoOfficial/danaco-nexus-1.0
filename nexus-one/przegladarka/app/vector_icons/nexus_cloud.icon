@@ -1,0 +1,11 @@
+// Copyright 2026 Danaco. All rights reserved.
+// Use of this source code is governed by the license in the LICENSE file.
+
+// Nexus Cloud: cloud outline (ADR-0042).
+CANVAS_DIMENSIONS, 24,
+STROKE, 1.8,
+MOVE_TO, 7, 18,
+ARC_TO, 5, 5, 0, 1, 1, 8, 8.1f,
+ARC_TO, 6, 6, 0, 0, 1, 19.5f, 10,
+ARC_TO, 4, 4, 0, 0, 1, 18, 18,
+CLOSE
