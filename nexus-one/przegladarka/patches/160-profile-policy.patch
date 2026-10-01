@@ -1,4 +1,5 @@
 diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/profile_impl.cc
+index 5a70cea01adcd71e8d29c5ba5c4190dfbf48db2b..52cd155b4cd29f7100f66d94b3384a3201c14cd6 100644
 --- a/chrome/browser/profiles/profile_impl.cc
 +++ b/chrome/browser/profiles/profile_impl.cc
 @@ -183,6 +183,7 @@
@@ -35,16 +36,17 @@ diff --git a/chrome/browser/profiles/profile_impl.cc b/chrome/browser/profiles/p
 +  if (nexus_policy_provider_)
 +    nexus_policy_provider_->Shutdown();
 +#endif
-
+ 
    // This must be called before ProfileIOData::ShutdownOnUIThread but after
    // other profile-related destroy notifications are dispatched.
 diff --git a/chrome/browser/profiles/profile_impl.h b/chrome/browser/profiles/profile_impl.h
+index 5fd22e22cbfe535d4100b2a40ee0e6b0b57b0526..3c1b67136ed192659d4f59ef8ffb312de1463263 100644
 --- a/chrome/browser/profiles/profile_impl.h
 +++ b/chrome/browser/profiles/profile_impl.h
 @@ -53,6 +53,10 @@ class ProfilePolicyConnector;
  class ProfileCloudPolicyManager;
  }  // namespace policy
-
+ 
 +namespace nexus {
 +class ProfilePolicyProvider;
 +}  // namespace nexus
@@ -59,5 +61,5 @@ diff --git a/chrome/browser/profiles/profile_impl.h b/chrome/browser/profiles/pr
 +  // Policies of the Nexus account (ADR-0048).
 +  std::unique_ptr<nexus::ProfilePolicyProvider> nexus_policy_provider_;
  #endif
-
+ 
    std::unique_ptr<policy::ProfilePolicyConnector> profile_policy_connector_;
