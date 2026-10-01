@@ -1,5 +1,22 @@
 # Runbook usług Nexus
 
+## Produkcja i przedsionek na danaco-nexus (od 2026-10-01, ADR-0046)
+| Zadanie | Polecenie |
+|---|---|
+| stan stosów | `systemctl status nexus-one2@produkcja nexus-one2@przedsionek` |
+| restart po nowym obrazie | `sudo systemctl restart nexus-one2@<etap>` |
+| logi usługi | `docker logs nexus-one2-<etap>-<usługa>-1` (`account-api`, `account-sync`, `update-server`) |
+| zdrowie z zewnątrz | `curl https://api.danaco-nexus.pl/nexus-one2/update/healthz` (200) |
+| lista zagrożeń | `systemctl list-timers 'nexus-one2-zagrozenia@*'` (03:20 codziennie), ręcznie `sudo systemctl start nexus-one2-zagrozenia@<etap>` |
+| pakiety Linux | `deploy/publish-packages.sh` (apt + dnf w `dist/repo`) |
+| przeładowanie katalogu wydań | `docker kill -s HUP nexus-one2-<etap>-update-server-1` |
+| test na żywo | `python3 e2e/nexus-staging-smoke.py` (przedsionek, 21 kroków) |
+
+Usunięcie konta w Nexusie czyści dane Sync (`POST /wewnetrzne/konta/<sub>/usun` z sekretem,
+kontrakt Nexusa rozdz. 6). Klucze (CUP 2, OpenPGP) i sekrety etapów: `/etc/danaco/nexus-one2/`.
+
+## Pierwotny samodzielny stos
+
 Dotyczy stosu z `compose/compose.yaml` (lokalnie i na pojedynczym hoście) oraz jego odpowiednika w
 Kubernetes (Helm). Nazwy usług jak w compose.
 
