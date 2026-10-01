@@ -124,6 +124,10 @@ export class NexusNewTabApp extends LitElement {
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
   now: () => Date = () => new Date();
+  /** Query of the page: `?ask=` comes from the "@nexus" keyword of the address bar. */
+  query: () => string = () => location.search;
+  /** Drops the query once handled, so a reload does not ask again. */
+  clearQuery = () => history.replaceState(null, '', location.pathname);
   saveFile = saveBlob;
   private chat: NexusChat | undefined;
   private controller: AbortController | undefined;
@@ -192,6 +196,13 @@ export class NexusNewTabApp extends LitElement {
     } else {
       this.sync = undefined;
       this.quota = undefined;
+    }
+    const ask = new URLSearchParams(this.query()).get('ask')?.trim();
+    if (ask) {
+      this.clearQuery();
+      this.mode = 'ask';
+      this.draft = ask;
+      await this.submit();
     }
   }
 

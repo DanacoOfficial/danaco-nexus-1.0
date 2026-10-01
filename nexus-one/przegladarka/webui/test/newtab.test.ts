@@ -351,6 +351,19 @@ describe('new tab calendar', () => {
   });
 });
 
+describe('new tab question from the address bar', () => {
+  it('asks Nexus the question passed as ?ask= once', async () => {
+    // The page reads its query after the first data arrives.
+    const element = page(nexusApi([['Słonecznie.']]));
+    element.query = () => '?ask=%20Jaka%20jest%20pogoda%3F%20';
+    let cleared = 0;
+    element.clearQuery = () => void (cleared += 1);
+    await until(() => textOf(element).includes('Słonecznie.'));
+    expect(textOf(element)).toContain('Jaka jest pogoda?');
+    expect(cleared).toBe(1);
+  });
+});
+
 describe('new tab status', () => {
   it('shows Sync and Cloud storage of the account', async () => {
     cloud = (url) =>
