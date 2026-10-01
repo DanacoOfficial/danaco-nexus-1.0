@@ -27,7 +27,7 @@ o bezpieczeństwie.
 
 ## Zakres przekazywany do silnika
 
-Do silnika prowadzącego rozmowę trafia tylko to, czego wymaga bieżące zadanie: treść polecenia, historia bieżącej rozmowy, wyniki narzędzi i te fragmenty plików, które agent musi przeczytać. Reszta plików, baza wiedzy, hasła i dane rozliczeniowe zostają w Twojej przestrzeni. Pełny wykaz odbiorców danych podaje polityka prywatności.
+Do silnika prowadzącego rozmowę trafia tylko to, czego wymaga bieżące zadanie: treść polecenia, historia bieżącej rozmowy, wyniki narzędzi i te fragmenty plików, które agent musi przeczytać. Reszta plików, baza wiedzy, hasła i dane rozliczeniowe zostają na Twoim koncie. Pełny wykaz odbiorców danych podaje polityka prywatności.
 
 Wynikiem narzędzia bywa fragment pliku (także znaleziony w bazie wiedzy), treść wiadomości e-mail, wydarzenie z kalendarza albo wypis katalogu w chmurze. Pełna treść plików, których zadanie nie dotyczy, zostaje na Twoim koncie.
 
