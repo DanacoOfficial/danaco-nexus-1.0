@@ -76,14 +76,13 @@ content::NavigationThrottle::ThrottleCheckResult NexusSignInThrottle::Check() {
       base::StrCat({GetServiceEndpoints().account_origin, "/oauth2/authorize"});
   if (navigation_handle()->GetURL().spec().starts_with(add_account)) {
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-        FROM_HERE,
-        base::BindOnce(
-            [](base::WeakPtr<content::WebContents> contents) {
-              if (contents) {
-                StartNexusSignInIn(*contents);
-              }
-            },
-            contents->GetWeakPtr()));
+        FROM_HERE, base::BindOnce(
+                       [](base::WeakPtr<content::WebContents> contents) {
+                         if (contents) {
+                           StartNexusSignInIn(*contents);
+                         }
+                       },
+                       contents->GetWeakPtr()));
     return CANCEL_AND_IGNORE;
   }
   // The Nexus page "signed in" still loads; the code is single-use and
