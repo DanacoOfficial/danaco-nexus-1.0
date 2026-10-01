@@ -1157,7 +1157,8 @@ def test_bramka_pytest_nie_dziedziczy_zawezen_i_pilnuje_liczby_testow(repo: Path
     # albo z PYTEST_XDIST_N=0 – sekwencyjny, z tym samym wynikiem i kontrolą liczby.
     rdzenie = len(os.sched_getaffinity(0))
     procesy = rdzenie - 8 if rdzenie > 12 else 4
-    assert f"pytest: równolegle, procesy {procesy} (pytest-xdist, podział wg testów, pliki ze wspólnymi zasobami razem)" in wynik.stderr
+    podzial = "podział wg testów, pliki ze wspólnymi zasobami razem"
+    assert f"pytest: równolegle, procesy {procesy} (pytest-xdist, {podzial})" in wynik.stderr
     assert f"-n {procesy} --dist loadgroup" in wywolania
     for dodatki, oczekiwany in (
         ({"ATRAPA_XDIST_KOD": "1"}, "pytest: sekwencyjnie"),
