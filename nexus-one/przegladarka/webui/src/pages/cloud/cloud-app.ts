@@ -267,6 +267,17 @@ export class NexusCloudApp extends LitElement {
     }
   }
 
+  /** Downloads a folder with its contents as a ZIP archive. */
+  async downloadZip(entry: CloudEntry) {
+    this.clearError();
+    try {
+      this.saveFile(await this.cloud.zip([entry.path]), `${entry.name}.zip`);
+      this.actions = undefined;
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
   /** Moves `entry` into the folder `destination` (a path like /Docs/2026). */
   async move(entry: CloudEntry, destination: string) {
     const folder = `/${destination.trim().replace(/^\/+|\/+$/g, '')}`;
@@ -769,7 +780,9 @@ export class NexusCloudApp extends LitElement {
           ? html`<nx-button size="sm" variant="ghost" @click=${() => void this.showVersions(entry)}
               >${t('cloudVersions')}</nx-button
             >`
-          : nothing
+          : html`<nx-button size="sm" variant="ghost" @click=${() => void this.downloadZip(entry)}
+              >${t('cloudDownloadZip')}</nx-button
+            >`
       }
       <nx-button size="sm" variant="ghost" @click=${() => void this.deleteEntry(entry)}
         >${this.confirmDelete === entry.path ? t('cloudDeleteConfirm') : t('cloudDelete')}</nx-button

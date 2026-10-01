@@ -830,3 +830,29 @@ describe('cloud panel drive on this computer', () => {
     expect(element.error).toBe('cloudUnavailable');
   });
 });
+
+describe('cloud panel folder archive', () => {
+  it('downloads a folder as a ZIP archive', async () => {
+    let failing = false;
+    const element = app((seen) =>
+      seen.url.pathname === '/api/cloud/zip'
+        ? failing
+          ? json({ detail: 'down' }, 500)
+          : new Response('zip-bytes')
+        : undefined,
+    );
+    const saved: string[] = [];
+    element.saveFile = (_blob, name) => void saved.push(name);
+    await until(() => textOf(element).includes('Projects'));
+    click(element.querySelector<HTMLElement>('[aria-label="More for Projects"]')!);
+    await settle(element);
+    click(button(element, 'Download as ZIP'));
+    await until(() => saved.length === 1);
+    expect(saved).toEqual(['Projects.zip']);
+    const sent = requests.find((r) => r.url.pathname === '/api/cloud/zip')!;
+    expect(JSON.parse(await sent.body!.text())).toEqual({ paths: ['/Projects'] });
+    failing = true;
+    await element.downloadZip(folders['/']![0]!);
+    expect(element.error).toBe('cloudUnavailable');
+  });
+});
