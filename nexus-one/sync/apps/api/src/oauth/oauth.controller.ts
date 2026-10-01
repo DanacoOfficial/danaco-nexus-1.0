@@ -29,7 +29,7 @@ import { SessionCookies } from '../auth/session-cookies.js';
 import { Meta, type RequestMeta } from '../common/request-meta.js';
 import { RateLimit } from '../common/rate-limit.guard.js';
 import { ACCOUNT_CONFIG, type AccountConfig } from '../config.js';
-import { OAuthError, OAuthService } from './oauth.service.js';
+import { OAuthError, OAuthService, TOKEN_EXCHANGE_GRANT } from './oauth.service.js';
 
 /** OAuth endpoints answer with RFC 6749 error objects, not Problem Details. */
 @Catch(DomainError)
@@ -71,6 +71,16 @@ const tokenBody = z.discriminatedUnion('grant_type', [
     code: z.string(),
     code_verifier: z.string().min(43).max(128),
     redirect_uri: z.string(),
+  }),
+  z.object({
+    grant_type: z.literal(TOKEN_EXCHANGE_GRANT),
+    client_id: z.string(),
+    subject_token: z.string().max(8192),
+    subject_token_type: z.literal('urn:ietf:params:oauth:token-type:access_token'),
+    /** ID token of the same Nexus sign-in: names the account (e-mail, name). */
+    actor_token: z.string().max(8192),
+    actor_token_type: z.literal('urn:ietf:params:oauth:token-type:id_token'),
+    device_name: z.string().max(100).optional(),
   }),
   z.object({
     grant_type: z.literal('refresh_token'),
@@ -154,6 +164,17 @@ export class OAuthController {
           code: body.code,
           codeVerifier: body.code_verifier,
           redirectUri: body.redirect_uri,
+        },
+        meta,
+      );
+    }
+    if (body.grant_type === TOKEN_EXCHANGE_GRANT) {
+      return this.oauth.exchangeNexusToken(
+        {
+          clientId: body.client_id,
+          subjectToken: body.subject_token,
+          idToken: body.actor_token,
+          deviceName: body.device_name,
         },
         meta,
       );
