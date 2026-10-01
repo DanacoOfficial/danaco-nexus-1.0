@@ -158,6 +158,8 @@ inline constexpr webui::LocalizedString kNexusWebUIStrings[] = {
     {"newtabCardAll", IDS_NEXUS_NEWTAB_CARD_ALL},
     {"newtabCardNew", IDS_NEXUS_NEWTAB_CARD_NEW},
     {"newtabWorkspaceName", IDS_NEXUS_NEWTAB_WORKSPACE_NAME},
+    {"newtabChangedToday", IDS_NEXUS_NEWTAB_CHANGED_TODAY},
+    {"newtabChangedYesterday", IDS_NEXUS_NEWTAB_CHANGED_YESTERDAY},
     {"settingsManagedBy", IDS_NEXUS_SETTINGS_MANAGED_BY},
     {"cloudUnavailable", IDS_NEXUS_CLOUD_UNAVAILABLE},
     {"assistantIncognito", IDS_NEXUS_ASSISTANT_INCOGNITO},
