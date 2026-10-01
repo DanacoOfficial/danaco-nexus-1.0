@@ -22,6 +22,19 @@ class RebrandTextTest(unittest.TestCase):
     self.assertEqual(rebrand.rebrand_text("<ph>Chromium</ph>"),
                      "<ph>Nexus One</ph>")
 
+  def test_names_the_company_but_keeps_the_copyright(self):
+    self.assertEqual(
+        rebrand.rebrand_text(
+            '<message name="IDS_ABOUT_VERSION_COMPANY_NAME" desc="d">\n'
+            '            The Chromium Authors\n          </message>'),
+        '<message name="IDS_ABOUT_VERSION_COMPANY_NAME" desc="d">\n'
+        '            Danaco\n          </message>')
+    self.assertEqual(
+        rebrand.rebrand_text('<translation id="12">The Chromium Authors</translation>'),
+        '<translation id="12">Danaco</translation>')
+    copyright_line = "Copyright 2026 The Chromium Authors. All rights reserved."
+    self.assertEqual(rebrand.rebrand_text(copyright_line), copyright_line)
+
   def test_keeps_authors_os_links_and_identifiers(self):
     for text in [
         "Copyright The Chromium Authors",

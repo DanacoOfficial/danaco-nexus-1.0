@@ -34,7 +34,18 @@ TARGETS = [
 _WORD = re.compile(r"(?<![\w./-])Chromium(?![\w/-])(?! Authors)(?! OS)")
 
 
+# The publisher named by the installer and the About page; the copyright line keeps
+# "The Chromium Authors" next to the company (BRANDING).
+COMPANY = "Danaco"
+_COMPANY_MESSAGE = re.compile(
+    r'(<message name="IDS_ABOUT_VERSION_COMPANY_NAME"[^>]*>\s*)The Chromium Authors(\s*</message>)'
+)
+_COMPANY_TRANSLATION = re.compile(r"(<translation id=\"\d+\">)The Chromium Authors(</translation>)")
+
+
 def rebrand_text(text: str) -> str:
+    text = _COMPANY_MESSAGE.sub(rf"\g<1>{COMPANY}\g<2>", text)
+    text = _COMPANY_TRANSLATION.sub(rf"\g<1>{COMPANY}\g<2>", text)
     return _WORD.sub(PRODUCT, text)
 
 
