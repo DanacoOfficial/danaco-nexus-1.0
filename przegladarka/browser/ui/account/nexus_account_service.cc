@@ -7,6 +7,7 @@
 
 #include "base/base64.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback_helpers.h"
 #include "base/logging.h"
 #include "base/rand_util.h"
 #include "base/strings/strcat.h"
@@ -14,11 +15,13 @@
 #include "base/uuid.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/signin/identity_manager_factory.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "components/os_crypt/async/browser/os_crypt_async.h"
 #include "components/prefs/pref_service.h"
+#include "components/signin/public/identity_manager/identity_manager.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
@@ -104,6 +107,7 @@ void NexusAccountService::OnEncryptor(
   if (unsaved_refresh_token_) {
     StoreRefreshToken(*std::exchange(unsaved_refresh_token_, std::nullopt));
   }
+  EnsureSyncConnected();
   ProcessQueue();
 }
 
@@ -238,6 +242,16 @@ void NexusAccountService::ConnectSync(const std::string& access_token,
                           request_weak_factory_.GetWeakPtr()));
 }
 
+void NexusAccountService::EnsureSyncConnected() {
+  if (!IsSignedIn() || IdentityManagerFactory::GetForProfile(&profile_.get())
+                           ->HasPrimaryAccount(signin::ConsentLevel::kSignin)) {
+    return;
+  }
+  connect_sync_on_refresh_ = true;
+  access_tokens_.erase(kNexusSyncResource);
+  GetAccessToken(kNexusSyncResource, std::string(), base::DoNothing());
+}
+
 void NexusAccountService::OnSyncSession(std::optional<TokenResponse> response) {
   // Without Sync the Nexus account still works for the assistant and Cloud.
   if (!response || !response->refresh_token || !response->id_token) {
@@ -320,6 +334,11 @@ void NexusAccountService::OnRefreshed(std::optional<TokenResponse> response) {
   }
   if (response->refresh_token) {
     StoreRefreshToken(*response->refresh_token);
+  }
+  if (connect_sync_on_refresh_ && resource == kNexusSyncResource &&
+      response->id_token) {
+    connect_sync_on_refresh_ = false;
+    ConnectSync(response->access_token, *response->id_token);
   }
   access_tokens_[resource] = {
       response->access_token,

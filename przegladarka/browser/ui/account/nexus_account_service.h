@@ -80,6 +80,11 @@ class NexusAccountService : public base::SupportsUserData::Data {
 
   void SignOut();
 
+  // Connects Chromium Sync when the Nexus account is signed in without it (a
+  // sign-in of an earlier version, or a refused exchange): the next refresh
+  // for nexus-one-sync brings the ID token the exchange needs.
+  void EnsureSyncConnected();
+
   // Runs `callback` after every sign-in and sign-out.
   base::CallbackListSubscription AddAccountChangedCallback(
       base::RepeatingClosure callback);
@@ -119,6 +124,7 @@ class NexusAccountService : public base::SupportsUserData::Data {
   std::optional<PendingSignIn> pending_;
   std::map<std::string, std::pair<std::string, base::Time>> access_tokens_;
   base::RepeatingClosureList account_changed_;
+  bool connect_sync_on_refresh_ = false;
   std::vector<Request> queue_;
   // Resource of the refresh in flight.
   std::optional<std::string> refreshing_;

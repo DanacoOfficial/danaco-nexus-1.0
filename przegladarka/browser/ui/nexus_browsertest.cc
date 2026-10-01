@@ -634,6 +634,10 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
     }
     if (request.relative_url == "/facade/oauth2/v4/token") {
       facade_bodies_.push_back(request.content);
+      if (refuse_facade_) {
+        response->set_code(net::HTTP_SERVICE_UNAVAILABLE);
+        return response;
+      }
       std::string claims;
       base::Base64UrlEncode(R"({"sub":"acc-1","email":"ala@example.com"})",
                             base::Base64UrlEncodePolicy::OMIT_PADDING, &claims);
@@ -667,6 +671,7 @@ class NexusAccountBrowserTest : public NexusBrowserTest {
   net::EmbeddedTestServer issuer_;
   std::vector<std::string> token_bodies_;
   std::vector<std::string> facade_bodies_;
+  bool refuse_facade_ = false;
   bool refuse_refresh_ = false;
   std::string api_auth_;
 };
@@ -737,6 +742,46 @@ IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest, SignsInWithTheNexusAccount) {
   EXPECT_FALSE(account.IsSignedIn());
   EXPECT_FALSE(identity->HasPrimaryAccount(signin::ConsentLevel::kSignin));
   EXPECT_EQ(account.Email(), "");
+}
+
+IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
+                       ConnectsSyncOfAnAccountSignedInWithoutIt) {
+  // Nexus One Account is down at sign-in (or the sign-in is older than the
+  // single sign-in): the Nexus account works, Chromium has no account.
+  refuse_facade_ = true;
+  NexusAccountService& account =
+      NexusAccountService::Get(browser()->GetProfile());
+  account.StartSignIn(browser());
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(content::WaitForLoadStop(tab));
+  std::string state;
+  ASSERT_TRUE(
+      net::GetValueForKeyInQuery(tab->GetLastCommittedURL(), "state", &state));
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(),
+      GURL(base::StrCat(
+          {Issuer(), "/oauth/nexus-one/callback?code=c-1&state=", state}))));
+  ASSERT_TRUE(base::test::RunUntil([&] { return facade_bodies_.size() == 1; }));
+  signin::IdentityManager* identity =
+      IdentityManagerFactory::GetForProfile(browser()->GetProfile());
+  EXPECT_TRUE(account.IsSignedIn());
+  EXPECT_FALSE(identity->HasPrimaryAccount(signin::ConsentLevel::kSignin));
+
+  refuse_facade_ = false;
+  account.EnsureSyncConnected();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return identity->HasPrimaryAccount(signin::ConsentLevel::kSync);
+  }));
+  // The ID token came with a refresh for nexus-one-sync.
+  EXPECT_NE(token_bodies_.back().find("resource=nexus-one-sync"),
+            std::string::npos);
+  EXPECT_NE(facade_bodies_.back().find("subject_token=at-2"),
+            std::string::npos);
+  // Nothing more to do once Chromium has the account.
+  const size_t refreshes = token_bodies_.size();
+  account.EnsureSyncConnected();
+  EXPECT_EQ(token_bodies_.size(), refreshes);
 }
 
 IN_PROC_BROWSER_TEST_F(NexusAccountBrowserTest,
