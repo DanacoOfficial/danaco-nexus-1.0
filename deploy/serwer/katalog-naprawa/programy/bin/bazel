@@ -1,0 +1,6 @@
+#!/bin/sh
+# bazel przez Bazelisk (wersja z .bazelversion projektu).
+export JAVA_HOME="${JAVA_HOME:-/danaco/programy/kod/java/jdk-21}"; export PATH="$JAVA_HOME/bin:$PATH"
+# Wspolna pamiec pobranych wersji Bazela (w piaskownicy run_program tylko do odczytu, bez sieci).
+export BAZELISK_HOME="${BAZELISK_HOME:-/danaco/cache/bazelisk}"
+exec /danaco/programy/kod/bazelisk/program/bazelisk "$@"
