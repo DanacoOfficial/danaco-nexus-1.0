@@ -164,7 +164,11 @@ void ProfilePolicyProvider::OnLoaded(std::optional<std::string> contents) {
   }
   std::optional<ProfilePolicy> policy =
       stored ? ParseProfilePolicy(*stored) : std::nullopt;
-  Publish(policy ? policy->policies : base::DictValue());
+  if (policy) {
+    Publish(policy->policies);
+  } else {
+    Publish(base::DictValue());
+  }
 }
 
 void ProfilePolicyProvider::Apply(const ProfilePolicy& policy) {
@@ -190,7 +194,7 @@ void ProfilePolicyProvider::Publish(const base::DictValue& policies) {
   policy::PolicyBundle bundle;
   policy::PolicyMap& map = bundle.Get(
       policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, std::string()));
-  for (const auto& [name, value] : policies) {
+  for (const auto [name, value] : policies) {
     map.Set(name, policy::POLICY_LEVEL_MANDATORY, policy::POLICY_SCOPE_USER,
             policy::POLICY_SOURCE_CLOUD, value.Clone(), nullptr);
   }
