@@ -297,3 +297,7 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
    osobny profil), Sync, wiersz stanu nowej karty, zrzuty w `logs/windows/1003-staging/`.
    Następnie etap A Androida osobno (`logs/android-a.sh`, `logs/android-a.log`).
 3. Gałąź `feat/windows-update` (ADR-0050) — po kluczu wydań CRX; `feat/account-core` już w 1003.
+- Gałąź `feat/newtab-polish` (na `feat/android-branding`): kolekcje na nowej karcie opisane jak na
+  makiecie („strony, notatki”), przestrzenie z dopiskiem „zsynchronizowane” przy aktywnym Sync
+  (przestrzenie wędrują z Sync, łatka 070). Do wydania 1005.
+- Semgrep na nowym kodzie (most kart, pasek adresu, WebUI, OAuth konta): 0 wyników.
