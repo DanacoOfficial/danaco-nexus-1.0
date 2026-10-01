@@ -15,6 +15,7 @@ export const englishStrings = {
   open: "Open",
   assistantIntro: "Ask a question or let Nexus work with the current page. Page content is sent only when you ask.",
   assistantMessage: "Message",
+  assistantPlaceholder: "Write to Nexus…",
   assistantSend: "Send",
   assistantStop: "Stop",
   assistantSummarizePage: "Summarise page",

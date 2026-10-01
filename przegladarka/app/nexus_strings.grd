@@ -156,6 +156,9 @@
       <message name="IDS_NEXUS_ASSISTANT_MESSAGE" desc="Label of the field for a question to the assistant.">
         Message
       </message>
+      <message name="IDS_NEXUS_ASSISTANT_PLACEHOLDER" desc="Placeholder of the field for a message to the assistant in the side panel.">
+        Write to Nexus…
+      </message>
       <message name="IDS_NEXUS_ASSISTANT_SEND" desc="Button that sends a question to the assistant.">
         Send
       </message>

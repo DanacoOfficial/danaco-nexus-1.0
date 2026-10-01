@@ -2,6 +2,7 @@ import { html, LitElement, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { BrowserBridge, Collection, ServiceConfig } from '../../browser-bridge.js';
 import { language, t, type StringKey } from '../../i18n.js';
+import { brandMark } from '../../brand-mark.js';
 import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { errorKey, purchaseUrl } from '../../assistant-errors.js';
@@ -305,8 +306,16 @@ export class NexusAssistantApp extends LitElement {
       </section>`;
     }
     const busy = this.streaming;
-    return html`<section class="panel">
-      <h1 class="panel__title">${t('assistantTitle')}</h1>
+    return html`<section class="panel assistant">
+      <header class="assistant__header">
+        ${brandMark('assistant-mark')}
+        <h1 class="panel__title">${t('assistantTitle')}</h1>
+        ${
+          this.incognito
+            ? html`<span class="assistant__meta">${t('assistantIncognito')}</span>`
+            : nothing
+        }
+      </header>
       <div class="panel__actions" role="group" aria-label=${t('assistantHistory')}>
         ${
           this.config.incognito
@@ -356,7 +365,7 @@ export class NexusAssistantApp extends LitElement {
                     class="turn turn--${turn.role}"
                     aria-busy=${turn.status === 'streaming' ? 'true' : 'false'}
                   >
-                    <span class="turn__author"
+                    <span class="turn__author ${turn.role === 'user' ? 'visually-hidden' : ''}"
                       >${turn.role === 'user' ? t('assistantYou') : t('assistantTitle')}</span
                     >
                     ${turn.role === 'user' ? html`<p class="turn__text">${turn.text}</p>` : html`<div class="turn__text markdown">${unsafeHTML(renderMarkdown(turn.text))}</div>`}
@@ -395,26 +404,35 @@ export class NexusAssistantApp extends LitElement {
           : nothing
       }
       ${this.notice ? html`<nx-alert tone="success" heading=${t(this.notice)}></nx-alert>` : nothing}
-      <form class="composer" @submit=${(e: Event) => void this.send(e)}>
-        <nx-text-field
-          multiline
-          label=${t('assistantMessage')}
+      <form
+        class="chat-input"
+        @submit=${(e: Event) => {
+          e.preventDefault();
+          void this.send(e);
+        }}
+      >
+        <textarea
+          class="chat-input__field"
+          rows="1"
+          aria-label=${t('assistantMessage')}
+          placeholder=${t('assistantPlaceholder')}
           .value=${this.draft}
-          @nx-input=${(e: CustomEvent<{ value: string }>) => (this.draft = e.detail.value)}
+          @input=${(e: Event) => (this.draft = (e.target as HTMLTextAreaElement).value)}
           @keydown=${this.onKeydown}
-        ></nx-text-field>
+        ></textarea>
         ${
           busy
-            ? html`<nx-button variant="secondary" @click=${() => this.stop()}
-                >${t('assistantStop')}</nx-button
-              >`
-            : html`<nx-button
-                variant="primary"
+            ? html`<button type="button" class="chat-input__stop" @click=${() => this.stop()}>
+                ${t('assistantStop')}
+              </button>`
+            : html`<button
                 type="submit"
+                class="chat-input__send"
+                aria-label=${t('assistantSend')}
                 ?disabled=${!this.draft.trim()}
-                @click=${(e: Event) => void this.send(e)}
-                >${t('assistantSend')}</nx-button
-              >`
+              >
+                →
+              </button>`
         }
       </form>
     </section>`;

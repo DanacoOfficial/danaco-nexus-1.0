@@ -9,6 +9,8 @@ numer wydania Nexus.
 - Podpowiedzi nowej karty z makiety: „Podsumuj otwarte karty” i „Porównaj otwarte strony” (treść
   stron otwartych w oknie idzie do asystenta jako dane strony, tylko na to żądanie), „Znajdź plik
   w Cloud”; cztery karty nowej karty w dwóch rzędach po dwie.
+- Panel asystenta jak na makiecie: nagłówek ze znakiem, odpowiedzi w kartach z podpisem „Asystent
+  Nexus”, pytania w gradientowych dymkach, pole „Napisz do Nexusa…” z przyciskiem wysyłania na dole.
 - Zasady profilu z konta Nexus (`/api/nexus-one/zasady-profilu`) jako zasady Chromium profilu,
   „Zarządzany przez” w ustawieniach (ADR-0048); wiersz stanu Sync i Cloud na nowej karcie.
 - `@nexus <pytanie>` w pasku adresu pyta asystenta Nexusa (w miejscu `@gemini`, ADR-0049).
