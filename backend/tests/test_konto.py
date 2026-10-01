@@ -416,6 +416,18 @@ def test_robots_zamyka_aplikacje(client: TestClient) -> None:
     assert "Sitemap: https://danaco-nexus.pl/sitemap.xml" in odpowiedz.text
 
 
+def test_llms_txt_opisuje_produkt_i_strony(client: TestClient, settings: Settings) -> None:
+    zaloguj_administratora(client, settings)
+    wpis = utworz_tresc(client, title="Wpis dla asystentów")
+    opublikuj(client, wpis["id"])
+    odpowiedz = client.get("/llms.txt")
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.text.startswith("# Danaco Nexus\n")
+    assert "https://danaco-nexus.pl/portal/cennik" in odpowiedz.text
+    assert "Wpis dla asystentów" in odpowiedz.text
+    assert "/portal/szukaj" not in odpowiedz.text
+
+
 def test_mapa_witryny_i_kanal_atom(client: TestClient, settings: Settings) -> None:
     zaloguj_administratora(client, settings)
     wpis = utworz_tresc(client, title="Wpis w kanale")
