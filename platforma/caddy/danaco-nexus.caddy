@@ -2,7 +2,9 @@
 #   danaco-nexus.pl         → API i interfejs (127.0.0.1:8930)
 #   api.danaco-nexus.pl    → samo API (integracje)
 #   cloud.danaco-nexus.pl  → Nextcloud na FrankenPHP (127.0.0.1:8940)
-# Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta.
+# Instalacja: skopiować do /etc/caddy/witryny/ i przeładować Caddy hosta (procedura: deploy/caddy/README.md).
+# Sekrety (hasz hasła przedsionka, sekret SSO chmury) czyta się wprost z /etc/danaco/caddy/ (root:caddy, 0640);
+# /etc/danaco/<nazwa> to tylko dowiązania do tych plików. Treści sekretów nie ma w repozytorium.
 # Surowe dzienniki dostępu (z adresami IP) najwyżej 30 dni — decyzja D7 z 28.09.2026; agregaty bez IP
 # (deploy/seo/agregaty_dziennika.py) zostają dłużej.
 
@@ -93,7 +95,7 @@ test.danaco-nexus.pl {
 	# i tak nie wychodzi poza tę maszynę.
 	@z_zewnatrz not remote_ip 127.0.0.1/32 ::1
 	basic_auth @z_zewnatrz {
-		import /etc/danaco/przedsionek-haslo
+		import /etc/danaco/caddy/przedsionek-haslo
 	}
 	encode zstd gzip
 	request_body {
@@ -193,7 +195,7 @@ cloud.danaco-nexus.pl {
 		reverse_proxy 127.0.0.1:8940 {
 			# Sekret, bez którego serwer chmury odrzuca X-Nexus-User (deploy/chmura/sso-sekret.caddy).
 			# Bez pliku nagłówek jest pusty, a Caddy zapisuje błąd odczytu przy każdym żądaniu.
-			header_up X-Nexus-Sekret {file./etc/danaco/chmura-sso-sekret}
+			header_up X-Nexus-Sekret {file./etc/danaco/caddy/chmura-sso-sekret}
 			# Sesja Nexusa (ciasteczko domeny danaco-nexus.pl) nie trafia do PHP chmury (Z19):
 			# forward_auth wyżej czyta ją z pierwotnego żądania, a samo nexus_session wycinamy.
 			# Pozostałe ciasteczka (oc_*, nexus_session_test) zostają; dwie ostatnie reguły sprzątają separatory.
