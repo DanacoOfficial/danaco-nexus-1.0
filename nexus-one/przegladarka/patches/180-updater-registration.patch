@@ -1,0 +1,16 @@
+diff --git a/chrome/install_static/install_modes.cc b/chrome/install_static/install_modes.cc
+--- a/chrome/install_static/install_modes.cc
++++ b/chrome/install_static/install_modes.cc
+@@ -33,7 +33,12 @@ std::wstring GetUnregisteredKeyPathForProduct() {
+ }  // namespace
+
+ std::wstring GetClientsKeyPath(const wchar_t* app_guid) {
+ #if !BUILDFLAG(USE_GOOGLE_UPDATE_INTEGRATION)
++  // Nexus One: the installer writes the version (pv) where the Nexus One
++  // Updater looks for the apps it updates (ADR-0050).
++  if (app_guid && *app_guid) {
++    return std::wstring(L"Software\\Danaco\\Update\\Clients\\").append(app_guid);
++  }
+   return GetUnregisteredKeyPathForProduct();
+ #else
+   return GetClientsKeyPathForApp(app_guid);
