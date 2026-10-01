@@ -93,6 +93,13 @@ export function saveBlob(blob: Blob, name: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** WebDAV access of this device to the account's files (Nexus contract, E2). */
+export interface DeviceAccess {
+  webdav_url: string;
+  login: string;
+  haslo_aplikacji: string;
+}
+
 /** An item of the cloud's trash (`GET /api/cloud/kosz`), newest deletion first. */
 export interface TrashItem {
   id: string;
@@ -193,6 +200,14 @@ export class NexusCloud {
       await this.send('DELETE', base).catch(() => undefined);
       throw error;
     }
+  }
+
+  /**
+   * A new app password for this device's WebDAV access (the account's files as a network drive);
+   * the previous password of this device stops working.
+   */
+  deviceAccess() {
+    return this.json<DeviceAccess>('POST', '/api/nexus-one/chmura/dostep');
   }
 
   favorites() {

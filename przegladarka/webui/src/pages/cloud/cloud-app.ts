@@ -12,6 +12,7 @@ import {
   type CloudEntry,
   type CloudQuota,
   type CloudShare,
+  type DeviceAccess,
   type FileVersion,
   type TrashItem,
 } from '../../nexus-cloud.js';
@@ -72,6 +73,7 @@ export class NexusCloudApp extends LitElement {
     versions: { state: true },
     favorites: { state: true },
     moving: { state: true },
+    device: { state: true },
   };
 
   declare config: ServiceConfig | undefined;
@@ -92,6 +94,8 @@ export class NexusCloudApp extends LitElement {
   /** Path of the item whose actions (rename, versions, delete) are open. */
   declare actions: string | undefined;
   declare renaming: string | undefined;
+  /** The drive panel: undefined closed, null open before access was issued. */
+  declare device: DeviceAccess | null | undefined;
   /** Path of the item being moved to another folder. */
   declare moving: string | undefined;
   declare confirmDelete: string | undefined;
@@ -304,6 +308,21 @@ export class NexusCloudApp extends LitElement {
       await this.search(this.query);
     } else {
       await this.load();
+    }
+  }
+
+  /** Issues WebDAV access of this computer (a new app password each time). */
+  async issueDeviceAccess() {
+    this.clearError();
+    try {
+      this.device = await this.cloud.deviceAccess();
+    } catch (error) {
+      if (error instanceof ServiceError && error.code === 'wymagana_synchronizacja_chmury') {
+        this.error = 'cloudDeviceNeedsPlan';
+        this.plansUrl = purchaseUrl(error);
+      } else {
+        this.fail(error);
+      }
     }
   }
 
@@ -578,6 +597,13 @@ export class NexusCloudApp extends LitElement {
           <nx-button
             size="sm"
             variant="ghost"
+            aria-pressed=${this.device !== undefined ? 'true' : 'false'}
+            @click=${() => (this.device = this.device === undefined ? null : undefined)}
+            >${t('cloudDevice')}</nx-button
+          >
+          <nx-button
+            size="sm"
+            variant="ghost"
             aria-pressed=${this.favorites ? 'true' : 'false'}
             @click=${() => void this.toggleFavorites()}
             >${t('cloudFavorites')}</nx-button
@@ -640,8 +666,8 @@ export class NexusCloudApp extends LitElement {
         }
         ${this.renderQuota()}
       </section>
-      ${this.renderEditor()} ${this.renderVersions()} ${this.renderSharing()} ${this.renderTrash()}
-      ${this.renderDownloads()}`;
+      ${this.renderDevice()} ${this.renderEditor()} ${this.renderVersions()} ${this.renderSharing()}
+      ${this.renderTrash()} ${this.renderDownloads()}`;
   }
 
   private renderError() {
@@ -749,6 +775,34 @@ export class NexusCloudApp extends LitElement {
         >${this.confirmDelete === entry.path ? t('cloudDeleteConfirm') : t('cloudDelete')}</nx-button
       >
     </div>`;
+  }
+
+  private renderDevice() {
+    if (this.device === undefined) return nothing;
+    const access = this.device;
+    const row = (label: StringKey, value: string) =>
+      html`<div class="device__row">
+        <span class="item__meta">${t(label)}</span>
+        <code class="device__value">${value}</code>
+        <nx-button size="sm" variant="ghost" @click=${() => void this.copy(value)}
+          >${this.copied === value ? t('cloudShareCopied') : t('cloudCopy')}</nx-button
+        >
+      </div>`;
+    return html`<section class="panel" aria-labelledby="cloud-device">
+      <h2 class="panel__title" id="cloud-device">${t('cloudDevice')}</h2>
+      <p class="panel__muted">${t('cloudDeviceIntro')}</p>
+      ${
+        access
+          ? html`${row('cloudDeviceAddress', access.webdav_url)}
+              ${row('cloudDeviceLogin', access.login)}
+              ${row('cloudDevicePassword', access.haslo_aplikacji)}
+              <p class="panel__muted">${t('cloudDeviceWindows')}</p>
+              <p class="panel__muted">${t('cloudDeviceLinux')}</p>`
+          : html`<nx-button size="sm" @click=${() => void this.issueDeviceAccess()}
+              >${t('cloudDeviceConnect')}</nx-button
+            >`
+      }
+    </section>`;
   }
 
   private renderTrash() {

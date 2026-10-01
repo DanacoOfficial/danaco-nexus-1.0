@@ -663,6 +663,36 @@
       <message name="IDS_NEXUS_CLOUD_MOVE_TO" desc="Field with the folder a file or folder is moved to, like /Docs/2026.">
         Move to folder
       </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE" desc="Button and section connecting Nexus Cloud as a network drive of this computer.">
+        Drive on this computer
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_INTRO" desc="Explains the network drive and that each connection issues a new password.">
+        Connect Nexus Cloud as a network drive (WebDAV). Each connection issues a new password for this computer; the previous one stops working.
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_CONNECT" desc="Button issuing the network drive access.">
+        Issue access
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_ADDRESS" desc="Label of the WebDAV address.">
+        Address
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_LOGIN" desc="Label of the WebDAV login.">
+        Login
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_PASSWORD" desc="Label of the app password of this computer.">
+        App password
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_WINDOWS" desc="How to connect the drive on Windows.">
+        Windows: File Explorer → This PC → Map network drive → paste the address, then the login and password.
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_LINUX" desc="How to connect the drive on Linux.">
+        Linux: Files → Other Locations → Connect to Server → the address with davs:// instead of https://.
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DEVICE_NEEDS_PLAN" desc="The plan of the account has no cloud sync, so there is no network drive.">
+        A drive on this computer needs a plan with cloud sync.
+      </message>
+      <message name="IDS_NEXUS_CLOUD_COPY" desc="Button copying a value.">
+        Copy
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>
