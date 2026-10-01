@@ -70,6 +70,7 @@ export class NexusCloudApp extends LitElement {
     creatingFolder: { state: true },
     trashItems: { state: true },
     versions: { state: true },
+    favorites: { state: true },
   };
 
   declare config: ServiceConfig | undefined;
@@ -94,6 +95,8 @@ export class NexusCloudApp extends LitElement {
   declare creatingFolder: boolean;
   /** The trash while it is shown. */
   declare trashItems: TrashItem[] | undefined;
+  /** The account's favourites while they are shown instead of the folder. */
+  declare favorites: CloudEntry[] | undefined;
   /** Versions of a file while they are shown. */
   declare versions: { entry: CloudEntry; items: FileVersion[] } | undefined;
 
@@ -279,6 +282,31 @@ export class NexusCloudApp extends LitElement {
       await this.search(this.query);
     } else {
       await this.load();
+    }
+  }
+
+  async toggleFavorites() {
+    if (this.favorites) {
+      this.favorites = undefined;
+      return;
+    }
+    this.clearError();
+    try {
+      this.favorites = await this.cloud.favorites();
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async setFavorite(entry: CloudEntry, favorite: boolean) {
+    this.clearError();
+    try {
+      await this.cloud.setFavorite(entry.path, favorite);
+      this.actions = undefined;
+      if (this.favorites) this.favorites = await this.cloud.favorites();
+      await this.reload();
+    } catch (error) {
+      this.fail(error);
     }
   }
 
@@ -485,7 +513,7 @@ export class NexusCloudApp extends LitElement {
       </section>`;
     }
     const folder = this.path === '/' ? t('cloudTitle') : this.path.split('/').at(-1);
-    const entries = this.results ?? this.items;
+    const entries = this.favorites ?? this.results ?? this.items;
     return html`<section class="panel">
         <h1 class="panel__title">${folder}</h1>
         <nx-text-field
@@ -524,6 +552,13 @@ export class NexusCloudApp extends LitElement {
             ?disabled=${!!this.uploading}
             @click=${() => void this.backupProfile()}
             >${t('cloudBackup')}</nx-button
+          >
+          <nx-button
+            size="sm"
+            variant="ghost"
+            aria-pressed=${this.favorites ? 'true' : 'false'}
+            @click=${() => void this.toggleFavorites()}
+            >${t('cloudFavorites')}</nx-button
           >
           <nx-button
             size="sm"
@@ -572,7 +607,13 @@ export class NexusCloudApp extends LitElement {
                   ${entries.map((entry) => this.renderEntry(entry))}
                 </ul>`
               : html`<p class="panel__muted">
-                  ${this.results ? t('cloudNoResults') : t('cloudEmpty')}
+                  ${
+                    this.favorites
+                      ? t('cloudFavoritesEmpty')
+                      : this.results
+                        ? t('cloudNoResults')
+                        : t('cloudEmpty')
+                  }
                 </p>`
         }
         ${this.renderQuota()}
@@ -600,6 +641,7 @@ export class NexusCloudApp extends LitElement {
       <div class="item__main">
         <button class="link-button item__title" @click=${() => void this.open(entry)}>
           ${entry.type === 'folder' ? '📁' : '📄'} ${entry.name}
+          ${entry.favorite ? html`<span class="item__favorite" aria-label=${t('cloudFavorites')}>★</span>` : nothing}
         </button>
         ${
           entry.type === 'file' && entry.size !== null
@@ -649,6 +691,12 @@ export class NexusCloudApp extends LitElement {
     return html`<div class="item__actions" role="group" aria-label=${t('cloudMore', entry.name)}>
       <nx-button size="sm" variant="ghost" @click=${() => (this.renaming = entry.path)}
         >${t('cloudRename')}</nx-button
+      >
+      <nx-button
+        size="sm"
+        variant="ghost"
+        @click=${() => void this.setFavorite(entry, !entry.favorite)}
+        >${entry.favorite ? t('cloudUnfavorite') : t('cloudFavorite')}</nx-button
       >
       ${
         entry.type === 'file'

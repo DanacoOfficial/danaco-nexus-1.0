@@ -18,22 +18,35 @@ import subprocess
 import sys
 
 overlay = pathlib.Path(__file__).resolve().parent.parent
-src = pathlib.Path(os.environ.get('CHROMIUM_SRC', overlay.parent / 'chromium' / 'src')).resolve()
+
+
+def default_src():
+    """../chromium/src of the checkout; a git worktree uses the one of its main checkout."""
+    candidate = overlay.parent / 'chromium' / 'src'
+    if (candidate / '.gn').exists():
+        return candidate
+    common = subprocess.run(
+        ['git', '-C', str(overlay), 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+        capture_output=True, text=True, check=True).stdout.strip()
+    return pathlib.Path(common).parent.parent / 'chromium' / 'src'
+
+
+src = pathlib.Path(os.environ.get('CHROMIUM_SRC') or default_src()).resolve()
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--out', default='out/linux-x64-testing')
 parser.add_argument('paths', nargs='+')
 options = parser.parse_args()
 out = src / options.out
+commands = {}
+for entry in json.loads((out / 'compile_commands.json').read_text()):
+    commands[os.path.normpath(os.path.join(entry['directory'], entry['file']))] = entry
+
 scratch = out / 'nexus-syntax-check'
 shutil.rmtree(scratch, ignore_errors=True)
 (scratch / 'include').mkdir(parents=True)
 (scratch / 'include' / 'nexus').symlink_to(overlay)
 patched = scratch / 'patched'
-
-commands = {}
-for entry in json.loads((out / 'compile_commands.json').read_text()):
-    commands[os.path.normpath(os.path.join(entry['directory'], entry['file']))] = entry
 
 
 def compile_args(entry, file):

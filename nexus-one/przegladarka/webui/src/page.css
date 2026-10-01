@@ -84,6 +84,10 @@ body {
 }
 
 /* Cloud panel: actions of an item, inline forms (new folder, rename). */
+.item__favorite {
+  color: #f2b01e;
+}
+
 .item__more {
   padding: 0 6px;
   font-size: 1.1rem;
