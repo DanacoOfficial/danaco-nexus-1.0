@@ -143,5 +143,9 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   „Google Chrome” (nadpisanie ilustracji), nazwa asystenta „Nexus Copilot” → „Asystent Nexus”,
   zdublowany komunikat błędu w Cloud.
 - Instalator dla właściciela: `dist/windows/NexusOne2-instalator-win-x64-2026-10-01.exe`
-  (+ `.sha256`). Instaluje się jako „Danaco\Nexus One” — jeśli kompilacja obszaru nexus-one1 ma
-  tę samą tożsamość, instalacja jednej zastąpi drugą (do sprawdzenia przed porównaniem obu).
+  (SHA-256 `ad6303be…e550`, plik `.sha256` obok). Tożsamość „Danaco\Nexus One”; nexus-one1
+  potwierdził brak kolizji (u nich jeszcze tożsamość Chromium, appid updatera różne).
+- Znaczek „Ochrona aktywna” tylko z załadowaną listą zagrożeń: serwer listy obszaru nexus-one2
+  nie jest wdrożony (B-08), więc w kompilacji dla właściciela ochrona jest włączona, ale bez listy
+  — sekcja ustawień mówi „lista nie została jeszcze pobrana”.
+- Na końcowym drzewie: `browser_tests Nexus*` 23/23, `nexus_unittests` zielone, WebUI 66/66.
