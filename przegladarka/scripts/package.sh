@@ -74,6 +74,22 @@ done
 tarball="${dest}/nexus-one-${version}-${arch}.tar.xz"
 tar -C "${work}/root/opt" -cJf "${tarball}" nexus-one
 
+# RPM from the same tree, before the Debian control files join it.
+rpm_arch="$([[ "${arch}" == amd64 ]] && echo x86_64 || echo aarch64)"
+rpm=""
+if command -v rpmbuild > /dev/null; then
+  mkdir -p "${work}/rpm"
+  sed -e "s/@VERSION@/${version}/" "${NEXUS_BROWSER_ROOT}/build/linux/nexus-one.spec.in" \
+    > "${work}/rpm/nexus-one.spec"
+  rpmbuild -bb --quiet --target "${rpm_arch}" \
+    --define "_topdir ${work}/rpm" --define "staged ${work}/root" \
+    "${work}/rpm/nexus-one.spec" > /dev/null
+  rpm="${dest}/nexus-one-${version}-1.${rpm_arch}.rpm"
+  cp "${work}/rpm/RPMS/${rpm_arch}/$(basename "${rpm}")" "${rpm}"
+else
+  echo "warning: rpmbuild missing; no .rpm" >&2
+fi
+
 mkdir -p "${work}/root/DEBIAN"
 sed -e "s/@VERSION@/${version}/" -e "s/@ARCH@/${arch}/" \
   "${NEXUS_BROWSER_ROOT}/build/linux/control.in" > "${work}/root/DEBIAN/control"
@@ -82,6 +98,8 @@ install -m 0755 "${NEXUS_BROWSER_ROOT}/build/linux/prerm" "${work}/root/DEBIAN/p
 deb="${dest}/nexus-one_${version}_${arch}.deb"
 dpkg-deb --root-owner-group --build "${work}/root" "${deb}" > /dev/null
 
-(cd "${dest}" && sha256sum "$(basename "${tarball}")" "$(basename "${deb}")" > "SHA256SUMS-${arch}")
+(cd "${dest}" && sha256sum "$(basename "${tarball}")" "$(basename "${deb}")" \
+  ${rpm:+"$(basename "${rpm}")"} > "SHA256SUMS-${arch}")
 echo "${tarball}"
 echo "${deb}"
+[[ -z "${rpm}" ]] || echo "${rpm}"
