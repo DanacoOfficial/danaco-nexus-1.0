@@ -283,7 +283,8 @@ if [ "$BEZ_BRAMKI" != "--bez-bramki" ]; then
   TMP_KLIENCI="$(mktemp -d)"
   (
     set +e
-    ( cd frontend && npx tsc --noEmit && npm test ) >"$TMP_KLIENCI/interfejs.log" 2>&1
+    # Limit pojedynczego testu wyższy niż domyślne 5 s: obok biegnie pytest na wszystkich rdzeniach.
+    ( cd frontend && npx tsc --noEmit && npm test -- --testTimeout=30000 ) >"$TMP_KLIENCI/interfejs.log" 2>&1
     echo $? >"$TMP_KLIENCI/interfejs.kod"
     bash "$KORZEN/deploy/wydania/testy-klientow.sh" desktop >"$TMP_KLIENCI/desktop.log" 2>"$TMP_KLIENCI/desktop.err"
     echo $? >"$TMP_KLIENCI/desktop.kod"
