@@ -269,8 +269,8 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     """Decyzja 8: jconsole naprawdę działa na wirtualnym ekranie, także dla agenta.
 
     Próba czeka na prawdziwe okno (``xdotool search``), nie na ``-version``; nakładka zakłada ekran
-    sama. JDK 21 leży fizycznie w /danaco/uslugi/java, ale nie jest usługą Nexusa: agent widzi go
-    w katalogu programów i w piaskownicy ``run_program`` (montowany tylko do odczytu).
+    sama. JDK 21 agenta to osobna instalacja w /danaco/programy/kod/java/jdk-21 (katalog, nie
+    dowiązanie do JDK usług w /danaco/uslugi), więc nie jest usługą Nexusa.
     """
     wpis = next(w for w in _wpisy_rejestru() if w["polecenie"] == "jconsole")
     assert wpis["sciezka"] == "/danaco/programy/bin/jconsole"
@@ -283,21 +283,23 @@ def test_jconsole_dziala_przez_nakladke_i_jdk_jest_narzedziem_agenta() -> None:
     assert programy_serwera.uruchamialny("jconsole") == ""
     assert programy_serwera.dostep("jconsole") == "run_program"
     jdk = PROGRAMY / "kod" / "java" / "jdk-21" / "bin"
+    assert not (PROGRAMY / "kod" / "java" / "jdk-21").is_symlink()
     assert not programy_serwera.usluga_nexusa(jdk / "jconsole")
     assert not programy_serwera.usluga_nexusa(jdk / "javac")
     assert {"java", "javac", "jcmd", "jconsole"} <= set(programy_serwera.katalog_serwera())
 
 
 @pytest.mark.skipif(
-    not piaskownica.dostepna() or not Path("/danaco/uslugi/java/jdk-21").is_dir(),
+    not piaskownica.dostepna() or not (PROGRAMY / "kod" / "java" / "jdk-21" / "bin" / "java").is_file(),
     reason="brak bwrap albo JDK",
 )
 def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -> None:
-    """W ``run_program`` działają java, javac i okno jconsole; z /danaco/uslugi widać tylko java/."""
+    """W ``run_program`` działają java, javac i jconsole z /danaco/programy; /danaco/uslugi nie istnieje."""
     skrypt = (
         "java -version 2>&1 | head -1; javac -version 2>&1; "
-        "echo USLUGI=$(ls -A /danaco/uslugi) JAVA=$(ls -A /danaco/uslugi/java); "
-        "touch /danaco/uslugi/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
+        "echo JAVA=$(command -v java) JAVA_HOME=$JAVA_HOME; "
+        "[ -e /danaco/uslugi ] && echo WIDAC-USLUGI; "
+        "touch /danaco/programy/kod/java/jdk-21/proba 2>/dev/null && echo ZAPIS-W-JDK; "
         "timeout -k 2 40 xvfb-run -a sh -c '"
         "jconsole >/dev/null 2>&1 & p=$!; ok=1; "
         "for i in $(seq 1 60); do "
@@ -311,9 +313,10 @@ def test_piaskownica_run_program_ma_jdk_tylko_do_odczytu(harness: ToolHarness) -
     )
     wyjscie = wynik.data["wyjscie"]
     assert "KONIEC" in wyjscie and "ZAPIS-W-JDK" not in wyjscie, wyjscie
+    assert "WIDAC-USLUGI" not in wyjscie, wyjscie
     assert re.search(r'^(openjdk|java) version "21\.', wyjscie, re.MULTILINE), wyjscie
     assert re.search(r"^javac 21\.", wyjscie, re.MULTILINE), wyjscie
-    assert "USLUGI=java JAVA=jdk-21" in wyjscie, wyjscie
+    assert "JAVA=/danaco/programy/bin/java" in wyjscie, wyjscie
     assert "JCONSOLE-KOD:0" in wyjscie, wyjscie
 
 
