@@ -22,7 +22,6 @@ declare_args() {
   # Origin of the web portals (Account, /cloud/, /assistant/).
   nexus_portal_origin = "https://my.nexus-one.app"
 
-
   # Omaha 4 (JSON) update check endpoint of the Nexus update server, used by
   # //chrome/updater (ADR-0007).
   nexus_update_check_url = "https://update.nexus-one.app/service/update2/json"
