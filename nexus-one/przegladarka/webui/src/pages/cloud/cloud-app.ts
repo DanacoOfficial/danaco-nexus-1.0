@@ -93,6 +93,17 @@ export class NexusCloudApp extends LitElement {
 
   override async connectedCallback() {
     super.connectedCallback();
+    this.bridge.onAccountChanged(() => {
+      this.path = '/';
+      this.items = undefined;
+      this.sharing = undefined;
+      void this.start();
+    });
+    await this.start();
+  }
+
+  async start() {
+    this.clearError();
     try {
       this.config = await this.bridge.getServiceConfig();
       if (this.config.signedIn) await Promise.all([this.load(), this.loadDownloads()]);

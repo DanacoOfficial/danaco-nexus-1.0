@@ -49,7 +49,15 @@ class FakeDelegate : public NexusBridgeDelegate {
   }
   void OpenUrl(const GURL& url) override { opened.push_back(url); }
   void StartSignIn() override { ++sign_ins; }
-  void SignOut() override { signed_in = false; }
+  void SignOut() override {
+    signed_in = false;
+    account_changed.Notify();
+  }
+  base::CallbackListSubscription OnAccountChanged(
+      base::RepeatingClosure callback) override {
+    return account_changed.Add(std::move(callback));
+  }
+  base::RepeatingClosureList account_changed;
   CollectionsStore& Collections() override { return *store_; }
   PrefService& Prefs() override { return *prefs_; }
   WorkspacesStore& Workspaces() override { return *workspaces_; }
@@ -188,7 +196,13 @@ TEST_F(NexusBridgeHandlerTest, ReportsServiceConfigWithSignInState) {
   EXPECT_EQ(signed_in.arg3()->GetDict().FindBool("signedIn"), true);
   EXPECT_EQ(*signed_in.arg3()->GetDict().FindString("accountEmail"),
             "ala@example.com");
+  const size_t before = web_ui_.call_data().size();
   EXPECT_TRUE(Succeeded(Send("signOut")));
+  // The page hears about the change before the answer.
+  EXPECT_EQ(web_ui_.call_data()[before]->function_name(),
+            "cr.webUIListenerCallback");
+  EXPECT_EQ(web_ui_.call_data()[before]->arg1()->GetString(),
+            "account-changed");
   const auto& signed_out = Send("getServiceConfig");
   EXPECT_EQ(signed_out.arg3()->GetDict().FindBool("signedIn"), false);
   EXPECT_EQ(*signed_out.arg3()->GetDict().FindString("accountEmail"), "");

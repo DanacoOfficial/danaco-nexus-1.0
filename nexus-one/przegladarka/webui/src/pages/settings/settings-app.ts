@@ -43,6 +43,7 @@ export class NexusSettingsApp extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    this.bridge.onAccountChanged(() => void this.load());
     void this.load();
   }
 
@@ -57,9 +58,9 @@ export class NexusSettingsApp extends LitElement {
     }
   }
 
+  /** The browser reports the change (onAccountChanged), which reloads the page state. */
   async signOut() {
     await this.bridge.signOut();
-    this.config = await this.bridge.getServiceConfig();
   }
 
   protected override render() {

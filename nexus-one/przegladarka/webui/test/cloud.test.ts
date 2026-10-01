@@ -400,6 +400,9 @@ describe('cloud panel', () => {
     await settle(signedOut);
     click(button(signedOut, 'Sign in'));
     expect(bridge.signIns).toBe(1);
+    bridge.config = { ...bridge.config, signedIn: true };
+    bridge.accountChanged();
+    await until(() => textOf(signedOut).includes('report.pdf'));
 
     document.body.replaceChildren();
     bridge.getServiceConfig.mockRejectedValueOnce(new Error('bridge'));

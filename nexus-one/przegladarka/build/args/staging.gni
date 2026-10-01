@@ -1,0 +1,5 @@
+# Nexus services of the Danaco Nexus staging environment (ADR-0045). Production
+# (danaco-nexus.pl) does not serve the Nexus One OIDC endpoints yet, so builds
+# handed to the owner for testing sign in at the staging issuer. Its sign-in
+# pages ask for the staging Basic Auth password.
+nexus_issuer = "https://test.danaco-nexus.pl"

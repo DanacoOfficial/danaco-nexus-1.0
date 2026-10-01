@@ -171,6 +171,9 @@ describe('assistant panel', () => {
     click(button(element, 'Sign in'));
     expect(bridge.signIns).toBe(1);
     expect(textOf(element)).not.toContain('Summarise page');
+    bridge.config = { ...bridge.config, signedIn: true };
+    bridge.accountChanged();
+    await until(() => textOf(element).includes('Summarise page'));
 
     document.body.replaceChildren();
     bridge.getActivePageContent.mockRejectedValueOnce(

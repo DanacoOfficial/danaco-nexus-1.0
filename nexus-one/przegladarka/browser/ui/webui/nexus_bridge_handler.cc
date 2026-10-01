@@ -98,6 +98,19 @@ void NexusBridgeHandler::RegisterMessages() {
   add("deleteWorkspace", &NexusBridgeHandler::HandleDeleteWorkspace);
 }
 
+void NexusBridgeHandler::OnJavascriptAllowed() {
+  account_subscription_ = delegate_->OnAccountChanged(base::BindRepeating(
+      &NexusBridgeHandler::OnAccountChanged, weak_factory_.GetWeakPtr()));
+}
+
+void NexusBridgeHandler::OnJavascriptDisallowed() {
+  account_subscription_ = {};
+}
+
+void NexusBridgeHandler::OnAccountChanged() {
+  FireWebUIListener("account-changed");
+}
+
 void NexusBridgeHandler::Resolve(const base::Value& callback_id,
                                  base::Value result) {
   AllowJavascript();

@@ -198,6 +198,7 @@ void NexusAccountService::OnCodeExchanged(
       prefs->SetString(kAccountNamePref, claims->name);
     }
   }
+  account_changed_.Notify();
   // The exchanged token is valid for the Nexus API.
   access_tokens_[kNexusApiResource] = {
       response->access_token,
@@ -326,6 +327,12 @@ void NexusAccountService::SignOut() {
                            kAccountEmailPref, kAccountNamePref}) {
     prefs->ClearPref(name);
   }
+  account_changed_.Notify();
+}
+
+base::CallbackListSubscription NexusAccountService::AddAccountChangedCallback(
+    base::RepeatingClosure callback) {
+  return account_changed_.Add(std::move(callback));
 }
 
 // static

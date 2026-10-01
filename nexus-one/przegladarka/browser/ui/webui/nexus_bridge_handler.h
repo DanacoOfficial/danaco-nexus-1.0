@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 
+#include "base/callback_list.h"
 #include "base/functional/callback_forward.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
@@ -70,6 +71,9 @@ class NexusBridgeDelegate {
   virtual void OpenUrl(const GURL& url) = 0;
   virtual void StartSignIn() = 0;
   virtual void SignOut() = 0;
+  // Runs `callback` whenever the Nexus account signs in or out.
+  virtual base::CallbackListSubscription OnAccountChanged(
+      base::RepeatingClosure callback) = 0;
   virtual CollectionsStore& Collections() = 0;
   // Profile prefs (theme variant).
   virtual PrefService& Prefs() = 0;
@@ -136,6 +140,8 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
 
   // content::WebUIMessageHandler:
   void RegisterMessages() override;
+  void OnJavascriptAllowed() override;
+  void OnJavascriptDisallowed() override;
 
  private:
   using Handler = void (NexusBridgeHandler::*)(const base::ListValue&);
@@ -191,8 +197,12 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void ResolveCollection(const base::Value& callback_id,
                          std::optional<base::DictValue> collection);
 
+  // Tells the page that the account changed ("account-changed").
+  void OnAccountChanged();
+
   std::unique_ptr<NexusBridgeDelegate> delegate_;
   base::DictValue service_config_;
+  base::CallbackListSubscription account_subscription_;
   base::WeakPtrFactory<NexusBridgeHandler> weak_factory_{this};
 };
 
