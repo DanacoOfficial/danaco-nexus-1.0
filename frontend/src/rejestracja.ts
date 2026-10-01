@@ -47,6 +47,11 @@ export function wejscieLogowania(
   return null;
 }
 
+/** Czy adres powrotu obsługuje serwer (``/oauth/…`` dostawcy OIDC), a nie trasa okna aplikacji. */
+export function powrotDoSerwera(adres: string): boolean {
+  return adres.startsWith("/oauth/");
+}
+
 /** Parametry strony konta: widok startowy, bezpieczny adres powrotu i znacznik wezwania. */
 export function parametryKonta(zapytanie: string): {
   widok: "rejestracja" | "odzyskiwanie" | "";

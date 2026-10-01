@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 
 from nexus.api.auth import require_session, wlasciciel
 from nexus.db import Conversation, Database, Run, RunEvent
+from nexus.incognito import tytul
 
 router = APIRouter(prefix="/api/w-toku", tags=["w-toku"], dependencies=[Depends(require_session)])
 
@@ -52,7 +53,9 @@ async def active_runs(request: Request, owner: uuid.UUID = Depends(wlasciciel)) 
         {
             "run_id": str(run.id),
             "conversation_id": str(conversation.id),
-            "title": conversation.title,
+            # Trwające zadanie incognito jest widoczne (zajmuje miejsce w limicie), ale bez treści tytułu.
+            "title": tytul(conversation),
+            "incognito": bool(conversation.incognito),
             "mode": (conversation.meta or {}).get("mode", "chat"),
             "status": run.status,
             "created_at": run.created_at.isoformat(),

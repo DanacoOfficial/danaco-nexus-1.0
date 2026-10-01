@@ -8,6 +8,7 @@ import {
   adresRejestracji,
   adresZakupu,
   parametryKonta,
+  powrotDoSerwera,
   przekierowanieDoRejestracji,
   wejscieLogowania,
 } from "./rejestracja";
@@ -109,6 +110,14 @@ describe("adresy dróg do rejestracji", () => {
     expect(wejscieLogowania(true, false, zakup)).toEqual({ powrot: "/m/platnosci?plan=pro" });
     expect(wejscieLogowania(true, false, "")).toEqual({ powrot: "/czat" });
     expect(wejscieLogowania(false, false, "?next=%2Fm%2Fplatnosci")).toBeNull();
+  });
+
+  it("logowanie aplikacji Nexus One wraca pełnym przejściem do /oauth/authorize", () => {
+    const next = encodeURIComponent("/oauth/authorize?client_id=nexus-one-desktop&state=s");
+    const wejscie = wejscieLogowania(true, false, `?next=${next}`);
+    expect(wejscie).toEqual({ powrot: "/oauth/authorize?client_id=nexus-one-desktop&state=s" });
+    expect(powrotDoSerwera("/oauth/authorize?x=1")).toBe(true);
+    expect(powrotDoSerwera("/m/platnosci")).toBe(false);
   });
 
   it("strona konta czyta widok, powrót i znacznik z adresu", () => {

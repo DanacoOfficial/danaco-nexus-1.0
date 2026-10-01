@@ -3,6 +3,7 @@
 #   deploy/nexus-cli.sh doctor [--online]
 #   deploy/nexus-cli.sh set-password
 #   deploy/nexus-cli.sh --przedsionek materialy-portalu --katalog docs/portal/tresci-startowe
+#   deploy/nexus-cli.sh [--przedsionek] sync-sekret zaloz|rotuj   (przez deploy/nexus-one/sekret-sync.sh)
 #
 # Kod i środowisko Pythona pochodzą z wersji, na której stoi etap (bez --przedsionek:
 # produkcja), a nie z drzewa roboczego: polecenia wołają create_schema, więc kod spoza bramki
@@ -20,6 +21,19 @@ set -euo pipefail
 
 PROJEKT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APLIKACJA=/danaco/nexus/aplikacja
+# sync-sekret zaloz|rotuj zapisuje też kopię dla serwera Sync w /etc (konto usługi tam nie pisze),
+# więc idzie przez skrypt roota, który sam woła to polecenie (NEXUS_SEKRET_SYNC_SKRYPT) i dopisuje kopię.
+if [ -z "${NEXUS_SEKRET_SYNC_SKRYPT:-}" ]; then
+    ARGUMENTY=("$@")
+    ETAP_SYNC=()
+    if [ "${1:-}" = "--przedsionek" ]; then
+        ETAP_SYNC=(--przedsionek)
+        ARGUMENTY=("${@:2}")
+    fi
+    if [ "${#ARGUMENTY[@]}" -eq 2 ] && [ "${ARGUMENTY[0]}" = sync-sekret ] && [[ "${ARGUMENTY[1]}" =~ ^(zaloz|rotuj)$ ]]; then
+        exec "$PROJEKT/deploy/nexus-one/sekret-sync.sh" ${ETAP_SYNC[@]+"${ETAP_SYNC[@]}"} "${ARGUMENTY[1]}"
+    fi
+fi
 USLUGA_UZYTKOWNIK="${NEXUS_USLUGA_UZYTKOWNIK:-danaco-nexus}"
 # Przedsionek może działać na własnym koncie systemowym (Z30) — wtedy tylko ono czyta jego pliki
 # zmiennych, a mapa pg_ident wpuszcza je do jego bazy. Domyślnie konto etapu to właściciel katalogu

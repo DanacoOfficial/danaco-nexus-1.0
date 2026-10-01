@@ -7,9 +7,16 @@ import { useCallback, useEffect, useState, type ComponentType, type FormEvent } 
 import { komunikatDlaKlienta } from "../../bledy";
 import { AlertIcon, CheckIcon, CloseIcon, DownloadIcon, TrashIcon } from "../../components/icons";
 import { formatSize } from "../../runState";
-import { BellIcon, CopyIcon, KeyIcon, PhoneIcon, PuzzleIcon, WindowsIcon, type IconProps } from "../../shell/icons";
+import { BellIcon, CopyIcon, GlobeIcon, KeyIcon, PhoneIcon, PuzzleIcon, WindowsIcon, type IconProps } from "../../shell/icons";
 import { disablePush, enablePush, pushStatus, type PushStatus } from "../../shell/push";
-import { fetchDownloads, startApi, type Device, type DeviceKind, type DownloadInfo } from "../../shell/startApi";
+import {
+  fetchDownloads,
+  startApi,
+  type ConnectedKind,
+  type Device,
+  type DeviceKind,
+  type DownloadInfo,
+} from "../../shell/startApi";
 import { useConfirm } from "../_biuro/ui";
 import { ModuleHeader } from "../_tworczy/ui";
 import { QrCode } from "./Qr";
@@ -28,6 +35,10 @@ const KIND_ICONS: Record<DeviceKind, ComponentType<IconProps>> = {
   rozszerzenie: PuzzleIcon,
   inne: KeyIcon,
 };
+
+// Przeglądarka Nexus One loguje się kontem (bez klucza), więc jest tylko na liście, nie w formularzu.
+const LIST_LABELS: Record<ConnectedKind, string> = { ...KIND_LABELS, "nexus-one": "Przeglądarka Nexus One" };
+const LIST_ICONS: Record<ConnectedKind, ComponentType<IconProps>> = { ...KIND_ICONS, "nexus-one": GlobeIcon };
 
 export const KIND_HINTS: Record<DeviceKind, string> = {
   // Telefon nie ma ekranu „Połącz z serwerem”, pola na klucz ani czytnika kodów: aplikacja
@@ -89,7 +100,7 @@ function NewDevice({ onCreated }: { onCreated: () => void }) {
   const [kind, setKind] = useState<DeviceKind>("rozszerzenie");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [created, setCreated] = useState<(Device & { token: string }) | null>(null);
+  const [created, setCreated] = useState<(Device & { kind: DeviceKind; token: string }) | null>(null);
   const server = window.location.origin;
 
   const submit = async (event: FormEvent) => {
@@ -329,9 +340,12 @@ export function DevicesPage() {
   useEffect(load, [load]);
 
   const revoke = async (device: Device) => {
-    const skutek = device.wylogowuje_okno
-      ? "Klucz przestanie działać, a okno Nexusa na tym urządzeniu zostanie wylogowane."
-      : "Klucz przestanie działać od razu.";
+    const skutek =
+      device.kind === "nexus-one"
+        ? "Przeglądarka zostanie wylogowana z konta; dostęp wygaśnie najpóźniej po 15 minutach."
+        : device.wylogowuje_okno
+          ? "Klucz przestanie działać, a okno Nexusa na tym urządzeniu zostanie wylogowane."
+          : "Klucz przestanie działać od razu.";
     const zgoda = await potwierdz({
       title: "Odłączyć urządzenie?",
       message: `Urządzenie „${device.name}” zostanie odłączone. ${skutek}`,
@@ -374,7 +388,7 @@ export function DevicesPage() {
             )}
             <ul className="mt-2 divide-y divide-line">
               {active.map((device) => {
-                const KindIcon = KIND_ICONS[device.kind] ?? KeyIcon;
+                const KindIcon = LIST_ICONS[device.kind] ?? KeyIcon;
                 return (
                   <li key={device.id} className="flex items-center gap-3 py-3">
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-hover text-muted">
@@ -383,7 +397,7 @@ export function DevicesPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{device.name}</span>
                       <span className="block truncate text-xs text-muted">
-                        {KIND_LABELS[device.kind] ?? device.kind} · ostatnio: {formatDate(device.last_used_at)}
+                        {LIST_LABELS[device.kind] ?? device.kind} · ostatnio: {formatDate(device.last_used_at)}
                         {device.wylogowuje_okno && " · „Cofnij” wyloguje też okno aplikacji"}
                       </span>
                     </span>

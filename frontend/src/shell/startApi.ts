@@ -20,11 +20,13 @@ export interface PushKey {
 }
 
 export type DeviceKind = "android" | "desktop" | "rozszerzenie" | "inne";
+/** Rodzaj na liście połączonych: klucz urządzenia albo przeglądarka Nexus One zalogowana kontem (OIDC). */
+export type ConnectedKind = DeviceKind | "nexus-one";
 
 export interface Device {
   id: string;
   name: string;
-  kind: DeviceKind;
+  kind: ConnectedKind;
   created_at: string;
   last_used_at: string | null;
   revoked: boolean;
@@ -56,7 +58,7 @@ export const startApi = {
   // Klucz z modułu Sprzęt jest dla innego urządzenia: serwer nie wiąże go z sesją tego okna,
   // więc jego cofnięcie nie wyloguje przeglądarki, która go wydała.
   createDevice: (name: string, kind: DeviceKind) =>
-    apiRequest<Device & { token: string }>("POST", "/api/urzadzenia", { name, kind, dla_innego_urzadzenia: true }),
+    apiRequest<Device & { kind: DeviceKind; token: string }>("POST", "/api/urzadzenia", { name, kind, dla_innego_urzadzenia: true }),
   revokeDevice: (id: string) => apiRequest<{ ok: boolean }>("DELETE", `/api/urzadzenia/${id}`),
 };
 

@@ -44,6 +44,25 @@ class FakeNextcloud:
         self.shares: dict[int, dict[str, object]] = {}
         self.favorites: set[str] = set()
         self.requests: list[tuple[str, str]] = []
+        # Poprzednie zawartości nadpisanych plików (files_versions), od najstarszej.
+        self.versions: dict[str, list[bytes]] = {}
+        # Uprawnienia z formularza OCS, zanim Nextcloud je przyciął (co wysłał Nexus).
+        self.sent_permissions: list[int] = []
+
+    @staticmethod
+    def fileid(path: str) -> int:
+        return abs(hash(path)) % 10**6
+
+    def _write(self, path: str, data: bytes) -> None:
+        if path in self.files:
+            self.versions.setdefault(path, []).append(self.files[path])
+        self.files[path] = data
+
+    def _permissions(self, path: str, requested: int) -> int:
+        """Jak Nextcloud 34: link do pliku traci tworzenie i usuwanie, a każdy link dostaje bit 16."""
+        if path not in self.folders:
+            requested &= ~(4 | 8)
+        return requested | 16
 
     def transport(self) -> httpx.MockTransport:
         return httpx.MockTransport(self.handle)
@@ -64,7 +83,7 @@ class FakeNextcloud:
         return (
             f"<d:response><d:href>{href}</d:href><d:propstat><d:prop><d:resourcetype>{kind}</d:resourcetype>"
             f"<d:getlastmodified>Fri, 18 Sep 2026 10:00:00 GMT</d:getlastmodified>{mime}"
-            f"<oc:size>{size}</oc:size><oc:fileid>{abs(hash(path)) % 10**6}</oc:fileid>"
+            f"<oc:size>{size}</oc:size><oc:fileid>{self.fileid(path)}</oc:fileid>"
             f'<oc:favorite>{int(path in self.favorites)}</oc:favorite><d:getetag>"e{size}"</d:getetag>'
             "</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
         )
@@ -90,6 +109,10 @@ class FakeNextcloud:
             return self._ocs(request, url_path)
         if url_path.startswith(UPLOADS):
             return self._upload(request, unquote(url_path.removeprefix(UPLOADS)))
+        if url_path.startswith("/public.php/dav/files/"):
+            return self._public_put(request, unquote(url_path.removeprefix("/public.php/dav/files/")))
+        if url_path.startswith("/remote.php/dav/versions/"):
+            return self._versions(unquote(url_path).rstrip("/").rsplit("/", 1)[-1])
         if url_path.startswith("/index.php/core/preview"):
             return httpx.Response(200, content=b"\xff\xd8JPEG", headers={"content-type": "image/jpeg"})
         path = self._path(url_path)
@@ -120,7 +143,7 @@ class FakeNextcloud:
         if method == "PUT":
             if str(Path(path).parent.as_posix()) not in self.folders:
                 return httpx.Response(409)
-            self.files[path] = request.read()
+            self._write(path, request.read())
             return httpx.Response(201)
         if method == "MKCOL":
             if exists:
@@ -149,6 +172,33 @@ class FakeNextcloud:
             self.folders.discard(path)
             return httpx.Response(204)
         return httpx.Response(405)
+
+    def _public_put(self, request: httpx.Request, token: str) -> httpx.Response:
+        """Zapis przez link bez logowania (publiczny WebDAV): tylko link z bitem zmiany do pliku."""
+        share = next((s for s in self.shares.values() if s["token"] == token), None)
+        if share is None or "authorization" in request.headers:
+            return httpx.Response(401)
+        path = str(share["path"])
+        if request.method != "PUT" or path not in self.files or not int(share["permissions"]) & 2:
+            return httpx.Response(403)
+        self._write(path, request.read())
+        return httpx.Response(204)
+
+    def _versions(self, fileid: str) -> httpx.Response:
+        path = next((p for p in self.files if str(self.fileid(p)) == fileid), None)
+        if path is None:
+            return httpx.Response(404)
+        base = f"/remote.php/dav/versions/admin/versions/{fileid}"
+        entries = [f"<d:response><d:href>{base}/</d:href></d:response>"]
+        for number, data in enumerate(self.versions.get(path, []), start=1000):
+            entries.append(
+                f"<d:response><d:href>{base}/{number}</d:href><d:propstat><d:prop>"
+                f"<d:getcontentlength>{len(data)}</d:getcontentlength>"
+                "<d:getlastmodified>Fri, 18 Sep 2026 10:00:00 GMT</d:getlastmodified>"
+                "</d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>"
+            )
+        body = '<?xml version="1.0"?><d:multistatus xmlns:d="DAV:" xmlns:nc="http://nextcloud.org/ns">'
+        return httpx.Response(207, content=(body + "".join(entries) + "</d:multistatus>").encode())
 
     def _upload(self, request: httpx.Request, relative: str) -> httpx.Response:
         upload_id, _, part = relative.partition("/")
@@ -183,6 +233,8 @@ class FakeNextcloud:
             )
 
         share_id = url_path.rsplit("/", 1)[-1]
+        if request.method == "GET" and share_id.isdigit():
+            return ok([self.shares[int(share_id)]])
         if request.method == "GET":
             path = request.url.params.get("path")
             return ok([share for share in self.shares.values() if share["path"] == path])
@@ -193,13 +245,15 @@ class FakeNextcloud:
                     404, json={"ocs": {"meta": {"status": "failure", "message": "Wrong path"}}}
                 )
             new_id = len(self.shares) + 1
+            self.sent_permissions.append(int(form["permissions"]))
             share = {
                 "id": new_id,
                 "share_type": 3,
+                "item_type": "folder" if form["path"] in self.folders else "file",
                 "path": form["path"],
                 "token": f"tok{new_id}",
                 "url": f"https://127.0.0.1:8940/s/tok{new_id}",
-                "permissions": int(form["permissions"]),
+                "permissions": self._permissions(form["path"], int(form["permissions"])),
                 "expiration": f"{form['expireDate']} 00:00:00" if form.get("expireDate") else None,
                 "password": "***" if form.get("password") else None,
                 "label": form.get("label", ""),
@@ -213,6 +267,9 @@ class FakeNextcloud:
                 share["password"] = "***" if form["password"] else None
             if "expireDate" in form:
                 share["expiration"] = f"{form['expireDate']} 00:00:00" if form["expireDate"] else None
+            if "permissions" in form:
+                self.sent_permissions.append(int(form["permissions"]))
+                share["permissions"] = self._permissions(str(share["path"]), int(form["permissions"]))
             return ok(share)
         if request.method == "DELETE":
             self.shares.pop(int(share_id), None)
@@ -371,6 +428,61 @@ def test_shares(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
     assert missing.status_code == 404 and "Wrong path" in missing.json()["detail"]
 
 
+def test_link_tylko_podglad_i_link_z_edycja(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
+    cloud.folders.update({"/Konta", konto(""), konto("/Projekt")})
+    cloud.files[konto("/Oferta.txt")] = b"wersja 1"
+
+    podglad = api.post("/api/cloud/udostepnienia", json={"path": "/Oferta.txt"}, headers=HEADERS).json()
+    assert (podglad["edycja"], podglad["rodzaj"], podglad["webdav_url"], podglad["permissions"]) == (
+        False,
+        "plik",
+        "",
+        17,
+    )
+    edycja = api.post(
+        "/api/cloud/udostepnienia", json={"path": "/Oferta.txt", "allow_edit": True}, headers=HEADERS
+    ).json()
+    folder = api.post(
+        "/api/cloud/udostepnienia", json={"path": "/Projekt", "allow_edit": True}, headers=HEADERS
+    ).json()
+    # Dawna nazwa dla pliku daje to samo co edycja, a nie uprawnienia folderu.
+    dawna = api.post(
+        "/api/cloud/udostepnienia", json={"path": "/Oferta.txt", "allow_upload": True}, headers=HEADERS
+    ).json()
+    assert cloud.sent_permissions == [1, 3, 15, 3]
+    assert edycja["edycja"] is True and edycja["rodzaj"] == "plik" and edycja["permissions"] == 19
+    assert edycja["webdav_url"] == f"https://cloud.example.pl/public.php/dav/files/{edycja['token']}"
+    assert folder["edycja"] is True and folder["rodzaj"] == "folder" and folder["permissions"] == 31
+    assert dawna["edycja"] is True and dawna["permissions"] == 19
+
+    # Osoba bez konta zapisuje nową wersję przez link; poprzednia trafia do historii wersji.
+    with httpx.Client(transport=cloud.transport(), base_url="https://cloud.example.pl") as anonim:
+        zapis = anonim.put(f"/public.php/dav/files/{edycja['token']}", content=b"wersja druga")
+        odmowa = anonim.put(f"/public.php/dav/files/{podglad['token']}", content=b"zakazana")
+    assert (zapis.status_code, odmowa.status_code) == (204, 403)
+    assert cloud.files[konto("/Oferta.txt")] == b"wersja druga"
+    wersje = api.get("/api/cloud/wersje", params={"path": "/Oferta.txt"}).json()
+    assert [wersja["size"] for wersja in wersje] == [len(b"wersja 1")]
+
+    # Przełączenie istniejącego linku: edycja → podgląd → edycja.
+    zmieniony = api.patch(
+        f"/api/cloud/udostepnienia/{edycja['id']}", json={"allow_edit": False}, headers=HEADERS
+    ).json()
+    assert zmieniony["edycja"] is False and zmieniony["webdav_url"] == ""
+    przywrocony = api.patch(
+        f"/api/cloud/udostepnienia/{edycja['id']}", json={"allow_edit": True}, headers=HEADERS
+    ).json()
+    assert przywrocony["edycja"] is True and cloud.sent_permissions[-2:] == [1, 3]
+
+
+def test_link_z_edycja_do_brakujacego_pliku(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
+    cloud.folders.update({"/Konta", konto("")})
+    brak = api.post(
+        "/api/cloud/udostepnienia", json={"path": "/Brak.txt", "allow_edit": True}, headers=HEADERS
+    )
+    assert brak.status_code == 404 and cloud.sent_permissions == []
+
+
 def test_send_to_conversation(api: TestClient, cloud: FakeNextcloud) -> None:  # noqa: F811
     cloud.folders.update({"/Konta", konto(""), konto("/Faktury")})
     cloud.files[konto("/Faktury/FV 1.txt")] = b"Faktura 1"
@@ -511,6 +623,30 @@ def test_real_nextcloud_roundtrip() -> None:
                 assert [s["id"] for s in await service.shares(path)] == [share["id"]]
                 await service.delete_share(share["id"])
                 assert await service.shares(path) == []
+
+                # Link z edycją: osoba bez konta zapisuje nową wersję publicznym WebDAV-em.
+                tylko_podglad = await service.create_share(path)
+                edycja = await service.create_share(path, allow_edit=True)
+                assert (tylko_podglad["edycja"], edycja["edycja"]) == (False, True)
+                assert edycja["permissions"] & 2 and not edycja["permissions"] & 4
+                przed = len(await service.versions(path))
+                await asyncio.sleep(1.1)
+                async with httpx.AsyncClient(base_url=CHMURA_URL) as anonim:
+                    naglowki = {"X-Requested-With": "XMLHttpRequest"}
+                    odmowa = await anonim.put(
+                        f"/public.php/dav/files/{tylko_podglad['token']}", content=b"obcy", headers=naglowki
+                    )
+                    adres = f"/public.php/dav/files/{edycja['token']}"
+                    zapis = await anonim.put(adres, content=b"wersja z linku", headers=naglowki)
+                assert (odmowa.status_code, zapis.status_code) == (403, 204)
+                response = await service.open_download(path)
+                assert await response.aread() == b"wersja z linku"
+                await response.aclose()
+                assert len(await service.versions(path)) == przed + 1
+                zmieniony = await service.update_share(edycja["id"], allow_edit=False)
+                assert zmieniony["edycja"] is False
+                for link in (tylko_podglad, edycja):
+                    await service.delete_share(link["id"])
 
                 await service.set_favorite(path, True)
                 assert path in [e["path"] for e in await service.favorites()]

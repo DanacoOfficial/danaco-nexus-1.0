@@ -21,12 +21,13 @@ from starlette.types import Receive, Scope, Send
 
 from nexus import __version__
 from nexus.agent import piaskownica
-from nexus.api import auth, conversations, files, modules, runs, voice, znaczniki
+from nexus.api import auth, conversations, files, modules, oidc, runs, voice, znaczniki
 from nexus.config import Settings, get_settings
 from nexus.db import Database
 from nexus.events import EventBus
 from nexus.knowledge import KnowledgeBase
-from nexus.logging_setup import configure_logging
+from nexus.logging_setup import configure_logging, maskuj_tokeny_w_dzienniku_dostepu
+from nexus.oidc.usluga import OdmowaUslugi
 from nexus.portal.kanaly import host_aplikacji
 from nexus.storage import FileStorage
 from nexus.voice import VoiceEngine
@@ -217,12 +218,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         configure_logging(settings.logi_dir, "api")
+        maskuj_tokeny_w_dzienniku_dostepu()
         database = Database(settings.database_url)
         await database.create_schema()
         app.state.settings = settings
         app.state.database = database
         app.state.storage = FileStorage(settings.files_dir)
         app.state.login_throttle = auth.LoginThrottle(settings.login_attempts_per_15_min)
+        app.state.oidc_throttle = auth.LoginThrottle(oidc.NIEUDANE_WYMIANY_NA_15_MIN)
         app.state.goscie = auth.LicznikKontGoscia(
             settings.goscie_na_adres,
             settings.redis_url,
@@ -286,7 +289,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             tresc = "Nieprawidłowe dane w żądaniu."
         return JSONResponse({"detail": tresc, "pola": nazwane}, status_code=422)
 
-    for module in (auth, conversations, files, runs, voice):
+    @app.exception_handler(OdmowaUslugi)
+    async def odmowa_uslugi(_: Request, blad: OdmowaUslugi) -> JSONResponse:
+        return blad.odpowiedz()
+
+    for module in (auth, conversations, files, oidc, runs, voice):
         app.include_router(module.router)
     # Moduły aplikacji (nexus/api/modules/*.py) – podłączane automatycznie.
     for router in modules.routers():

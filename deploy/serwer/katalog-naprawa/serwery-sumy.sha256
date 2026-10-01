@@ -1,0 +1,12 @@
+# Sumy SHA-256 plików instalacji usług (ścieżki względem /danaco/uslugi), z których zmiany-poza-plikami-r6.sh kopiuje serwery agenta.
+# Źródło o innej sumie (inna wersja) zatrzymuje skrypt: sprawdź wersję, zaktualizuj sumy i WERSJA.
+b7105518e3ed1c0761f232e44fc09345535533c9cb0abf0e12809416c7ac64d9  caddy/caddy
+b43a9303680bf818c8a9198983b6d05c2c88bfecb7500a22de498f23dd7d5e47  caddy/caddy-limit
+f1823c24376c4a5f2f665d42dc2f52fe4e537e7c2b070b8ae7da575d83327e3a  qdrant/qdrant
+5bd1b8213365365ef37e14c35462b62c4156f694fa453a56b76e69dbb49b8243  frankenphp/frankenphp
+4697cdf2863240d95fd4e3c6f03c24730bcf92a7ddbec0c202ed49e3c86db6a7  valkey/bin/valkey-server
+1edca909b4a9ceff533dfb57c8f9ecb1ad765b916e3c2fc23267d8a9ef78d7c1  valkey/bin/valkey-cli
+d63fc53ea0f586ca3076594bf8b6c11710f14045ab086cd56b63bc8892972e20  valkey/bin/valkey-benchmark
+30a38e0516ec1bde4b8ca710cf28ba51ee78bd004cabbf3107e7a52d5414a64a  postgresql/usr/lib/postgresql/18/bin/postgres
+d1108fdb45b87f2313d7acfbb91a0a65ca97c6c2195f15d8ae9295121029ef67  postgresql/usr/lib/postgresql/18/bin/psql
+d09bacbe478cb5b215a36a19ceafeaeeeaaab89768f16f0ffd5dbca8aab27b63  postgresql/usr/lib/x86_64-linux-gnu/libpq.so.5.18

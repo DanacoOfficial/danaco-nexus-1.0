@@ -8,6 +8,7 @@ import { KartaZaznaczenia } from "./KartaZaznaczenia";
 import { NagranieKroku } from "./NagranieKroku";
 import { ograniczonyRuch, ZnakRuchu, type MomentZnaku } from "../ruch";
 import { adresNaZywo, useOtwieraniePaneli } from "../shell/panele/kontekstPaneli";
+import { CEL_PLANOW } from "./podglad-www/kanalNaZywo";
 import { FileCard } from "./FileCard";
 import { AlertIcon, CheckIcon, ChevronIcon, Logo, MicIcon, ToolIcon } from "./icons";
 import { Markdown } from "./Markdown";
@@ -238,6 +239,27 @@ function PokazNaZywo({ item }: { item: ToolItemData }) {
   );
 }
 
+/** Krok przeglądarki odrzucony dla konta próbnego: przejście do planów (w oknie roboczym – moduł „Twój plan” w panelu). */
+function ZobaczPlany({ item }: { item: ToolItemData }) {
+  const panele = useOtwieraniePaneli();
+  if (!jestKrokiemPrzegladarki(item.name) || item.data?.kod !== "gosc") return null;
+  return (
+    <div className="mt-1.5 pl-7">
+      <a
+        href={item.data.plany || CEL_PLANOW}
+        className="inline-flex min-h-8 items-center rounded-md border border-line-control bg-raised px-2.5 text-xs font-medium text-fg hover:bg-hover pointer-coarse:min-h-11"
+        onClick={(zdarzenie) => {
+          if (!panele) return;
+          zdarzenie.preventDefault();
+          panele.otworzTutaj({ rodzaj: "modul", modul: "platnosci" });
+        }}
+      >
+        Zobacz plany
+      </a>
+    </div>
+  );
+}
+
 function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview }) {
   const running = item.status === "running";
   const failed = item.status === "error" || item.status === "cancelled";
@@ -268,6 +290,7 @@ function ToolItem({ item, onPreview }: { item: ToolItemData; onPreview: Preview 
           {running ? item.progress : item.summary}
         </div>
       )}
+      {!running && <ZobaczPlany item={item} />}
       {running && item.name === "ask_user_selection" && item.zaznaczenie && (
         <KartaZaznaczenia prosba={item.zaznaczenie} />
       )}

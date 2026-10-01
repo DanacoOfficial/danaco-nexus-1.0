@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
 from nexus.api import conversations
-from nexus.api.auth import require_session
+from nexus.api.auth import oidc_zakres, require_session
 from nexus.api.conversations import file_payload
 from nexus.api.files import (
     INLINE_MIME_PREFIXES,
@@ -46,6 +46,7 @@ from nexus.chmura_konta import BladKontaChmury, KontoChmury, konto_wedlug_planu
 from nexus.cloud_service import CloudError, CloudService, check_name, clean_path
 from nexus.config import Settings
 from nexus.db import ADMIN_OWNER, Conversation, Database, StoredFile
+from nexus.oidc.usluga import wymagaj_uslugi
 from nexus.platnosci.uprawnienia import Limity, komunikat_braku_miejsca, limity_uzytkownika
 from nexus.storage import FileStorage, guess_mime, safe_filename
 
@@ -55,7 +56,11 @@ _dziennik = logging.getLogger(__name__)
 # zdanie o tym, co się stało; szczegół zostaje w dzienniku serwera.
 BRAK_POLACZENIA = "Chmura nie odpowiedziała. Spróbuj ponownie za chwilę."
 
-router = APIRouter(prefix="/api/cloud", tags=["cloud"], dependencies=[Depends(require_session)])
+router = APIRouter(
+    prefix="/api/cloud",
+    tags=["cloud"],
+    dependencies=[Depends(oidc_zakres("nexus.cloud")), Depends(require_session), Depends(wymagaj_uslugi)],
+)
 
 MAX_CHUNK_BYTES = 100 * 1024 * 1024
 MAX_TO_CONVERSATION = 20
@@ -169,7 +174,10 @@ class ShareCreate(BaseModel):
     path: str = Field(max_length=4000)
     password: str | None = Field(None, max_length=200)
     expires: date | None = None
-    allow_upload: bool = False
+    allow_edit: bool = Field(
+        False, description="Może edytować: plik — zapis nowej wersji przez link, folder — także wgrywanie."
+    )
+    allow_upload: bool = Field(False, description="Dawna nazwa allow_edit (działa tak samo).")
     label: str = Field("", max_length=250)
 
 
@@ -178,6 +186,7 @@ class ShareUpdate(BaseModel):
     expires: date | None = None
     clear_expiration: bool = False
     label: str | None = Field(None, max_length=250)
+    allow_edit: bool | None = Field(None, description="Przełącza link między podglądem a edycją.")
 
 
 class UploadStart(BaseModel):
@@ -506,19 +515,27 @@ async def create_share(payload: ShareCreate, request: Request) -> dict[str, Any]
     return await _call(
         request,
         lambda cloud: cloud.create_share(
-            payload.path, payload.password or None, payload.expires, payload.allow_upload, payload.label
+            payload.path,
+            payload.password or None,
+            payload.expires,
+            payload.allow_upload,
+            payload.label,
+            allow_edit=payload.allow_edit,
         ),
     )
 
 
 @router.patch("/udostepnienia/{share_id}")
 async def update_share(share_id: str, payload: ShareUpdate, request: Request) -> dict[str, Any]:
-    """Zmienia hasło, datę wygaśnięcia lub etykietę linku."""
+    """Zmienia hasło, datę wygaśnięcia, etykietę linku albo prawo edycji."""
     expires: date | str | None = "" if payload.clear_expiration else payload.expires
     if isinstance(expires, date) and expires <= date.today():
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Data wygaśnięcia musi być w przyszłości.")
     return await _call(
-        request, lambda cloud: cloud.update_share(share_id, payload.password, expires, payload.label)
+        request,
+        lambda cloud: cloud.update_share(
+            share_id, payload.password, expires, payload.label, allow_edit=payload.allow_edit
+        ),
     )
 
 

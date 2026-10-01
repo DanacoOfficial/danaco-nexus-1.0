@@ -1,7 +1,7 @@
 """Polecenia administracyjne: ``python -m nexus.cli set-password``, ``doctor``,
 ``konto-testowe``, ``materialy-portalu``, ``eksport-tresci-portalu``, ``zmiana-dokumentow``
-``schemat --indeksy``, ``poczta-testowa``, ``subskrypcje-osierocone`` oraz ``lejek`` (widoki
-zestawień i konta testowe, ``nexus.lejek.polecenia``)."""
+``schemat --indeksy``, ``poczta-testowa``, ``subskrypcje-osierocone``, ``oidc-klucze`` oraz ``lejek``
+(widoki zestawień i konta testowe, ``nexus.lejek.polecenia``)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,9 @@ import argparse
 import asyncio
 import getpass
 import json
+import os
 import sys
+import uuid
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -30,17 +32,46 @@ async def _set_password(username: str, password: str) -> None:
         await database.close()
 
 
+async def _aktywuj_plan_konta_testowego(database: Database, konto: uuid.UUID, plan: str) -> None:
+    """Zakłada aktywną subskrypcję planu bez Stripe: konto testowe ma usługę Nexus jak płacący klient.
+
+    Subskrypcji z identyfikatorami Stripe nie nadpisuje — to płatność prawdziwego klienta.
+    Bez ``okres_do`` nie powstają wiadomości o odnowieniu.
+    """
+    from nexus.platnosci.model import STATUS_AKTYWNA, Subskrypcja
+    from nexus.platnosci.uslugi import zmien_rekord_subskrypcji
+
+    def zmiana(rekord: Subskrypcja) -> bool:
+        if rekord.stripe_subscription_id or rekord.stripe_customer_id:
+            raise ValueError("Konto ma subskrypcję powiązaną ze Stripe – plan zmienia się przez płatność.")
+        rekord.plan_kod = plan
+        rekord.status = STATUS_AKTYWNA
+        rekord.okres = ""
+        rekord.okres_od = None
+        rekord.okres_do = None
+        rekord.anuluj_na_koniec = False
+        return True
+
+    await zmien_rekord_subskrypcji(database, str(konto), zmiana)
+
+
 async def _konto_testowe(email: str, haslo: str, plan: str, kredyty_dodatkowe: int) -> str:
-    """Zakłada konto klienta z kredytami, z pominięciem płatności.
+    """Zakłada konto klienta z kredytami i aktywną subskrypcją planu, z pominięciem płatności.
 
     Do wydania testerom i na własne konto właściciela: pełna przestrzeń i pełne możliwości,
-    bez przechodzenia przez Stripe. Konto jest zwykłym kontem portalu — testerzy pracują
-    dokładnie tak, jak będą pracować klienci.
+    bez przechodzenia przez Stripe. Konto jest zwykłym kontem portalu – testerzy pracują
+    dokładnie tak, jak będą pracować klienci, także w aplikacji Nexus One (usługa Nexus
+    wymaga aktywnego planu płatnego).
     """
     from nexus.lejek import konta_testowe
     from nexus.platnosci import kredyty
+    from nexus.platnosci.plany import pozycja_katalogu
     from nexus.portal.konta import BladKonta, utworz_konto, znajdz_konto
 
+    pozycja = pozycja_katalogu(plan)
+    if pozycja is None:
+        raise ValueError(f"Nieznany plan „{plan}”.")
+    plan = pozycja.kod
     settings = get_settings()
     database = Database(settings.database_url)
     try:
@@ -56,6 +87,7 @@ async def _konto_testowe(email: str, haslo: str, plan: str, kredyty_dodatkowe: i
                 except BladKonta as error:
                     raise ValueError(str(error)) from error
                 utworzone = True
+        await _aktywuj_plan_konta_testowego(database, user.id, plan)
         await kredyty.przydziel_z_planu(database, user.id, plan, "konto-testowe")
         # Konto testowe nie wchodzi do zestawień lejka (plan lejka S17).
         await konta_testowe.oznacz(database, user.id, konta_testowe.POWOD_POLECENIE)
@@ -288,6 +320,44 @@ async def _subskrypcje_osierocone(usun: bool) -> str:
     return f"Usunięto rekordów subskrypcji bez konta i bez Stripe: {usuniete} ({opis}); zostało: {zostalo}."
 
 
+def _sekret_sync(dzialanie: str) -> str:
+    """Zakłada albo rotuje sekret ``X-Nexus-One-Sekret`` (plik 0600); wartości nie wypisuje."""
+    import secrets
+
+    from nexus.nexus_one_sync import sekret
+
+    ustawienia = get_settings()
+    plik = ustawienia.sync_nexus_one_sekret_file
+    istnieje = bool(sekret(ustawienia))
+    if dzialanie == "pokaz" or (dzialanie == "zaloz" and istnieje):
+        return f"Sekret {'jest' if istnieje else 'nie jest'} ustawiony: {plik}."
+    plik.parent.mkdir(parents=True, exist_ok=True)
+    tymczasowy = plik.with_name(plik.name + ".nowy")
+    tymczasowy.unlink(missing_ok=True)
+    with os.fdopen(os.open(tymczasowy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as zapis:
+        zapis.write(secrets.token_urlsafe(48) + "\n")
+    tymczasowy.replace(plik)
+    return (
+        f"Zapisano nowy sekret: {plik} (prawa 0600). "
+        "Kopię dla serwera Sync zapisuje deploy/nexus-one/sekret-sync.sh (kopiuj)."
+    )
+
+
+def _klucze_oidc(dzialanie: str) -> str:
+    """Stan, rotacja albo sprzątanie kluczy ES256 w katalogu konfiguracji etapu."""
+    from nexus.oidc.klucze import magazyn
+
+    klucze = magazyn(get_settings().oidc_klucze_dir)
+    if dzialanie == "rotuj":
+        return f"Nowy aktywny klucz: {klucze.rotuj()}. Poprzednie zostają w JWKS przez dobę."
+    if dzialanie == "sprzataj":
+        usuniete = klucze.sprzataj()
+        return f"Usunięte klucze: {', '.join(usuniete)}." if usuniete else "Nie ma kluczy do usunięcia."
+    aktywny = klucze.aktywny().kid
+    opublikowane = ", ".join(klucz.kid for klucz in klucze.opublikowane())
+    return f"Katalog: {klucze.katalog}\nAktywny: {aktywny}\nW JWKS: {opublikowane}"
+
+
 def main(argv: list[str] | None = None) -> int:
     """Punkt wejścia poleceń administracyjnych."""
     parser = argparse.ArgumentParser(prog="nexus.cli", description="Administracja Danaco Nexus")
@@ -392,7 +462,21 @@ def main(argv: list[str] | None = None) -> int:
         "podgląd albo --usun",
     )
     osierocone.add_argument("--usun", action="store_true", help="Usuń rekordy (bez tego: podgląd)")
+    klucze_oidc = commands.add_parser(
+        "oidc-klucze", help="Klucze podpisu tokenów OIDC: pokaz (zakłada pierwszy), rotuj, sprzataj"
+    )
+    klucze_oidc.add_argument("dzialanie", choices=("pokaz", "rotuj", "sprzataj"))
+    sekret_sync = commands.add_parser(
+        "sync-sekret", help="Sekret współdzielony z serwerem Sync Nexus One: zaloz (brakujący), rotuj, pokaz"
+    )
+    sekret_sync.add_argument("dzialanie", choices=("zaloz", "rotuj", "pokaz"))
     arguments = parser.parse_args(argv)
+
+    if arguments.command == "oidc-klucze":
+        print(_klucze_oidc(arguments.dzialanie))
+
+    if arguments.command == "sync-sekret":
+        print(_sekret_sync(arguments.dzialanie))
 
     if arguments.command == "subskrypcje-osierocone":
         print(asyncio.run(_subskrypcje_osierocone(arguments.usun)))

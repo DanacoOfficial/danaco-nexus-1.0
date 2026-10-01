@@ -109,7 +109,7 @@ export function ShareDialog({ entry, onClose, onChanged }: { entry: CloudEntry; 
   const [password, setPassword] = useState("");
   const [usePassword, setUsePassword] = useState(false);
   const [expires, setExpires] = useState("");
-  const [allowUpload, setAllowUpload] = useState(false);
+  const [edycja, setEdycja] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState("");
 
@@ -130,7 +130,7 @@ export function ShareDialog({ entry, onClose, onChanged }: { entry: CloudEntry; 
         path: entry.path,
         password: usePassword ? password : undefined,
         expires: expires || undefined,
-        allow_upload: entry.type === "folder" && allowUpload,
+        allow_edit: edycja,
       });
       await copyText(share.url).catch(() => undefined);
       setCopied(share.id);
@@ -200,7 +200,26 @@ export function ShareDialog({ entry, onClose, onChanged }: { entry: CloudEntry; 
                       <LockIcon size={14} /> {share.has_password ? "z hasłem" : "bez hasła"}
                     </span>
                     <span>{share.expires ? `wygasa ${share.expires}` : "bez daty wygaśnięcia"}</span>
-                    {(share.permissions & 4) !== 0 && <span>z wgrywaniem</span>}
+                    <span className={share.edycja ? "font-medium text-fg" : undefined}>
+                      {share.edycja ? (entry.type === "folder" ? "może edytować i wgrywać" : "może edytować") : "tylko podgląd"}
+                    </span>
+                    <button
+                      type="button"
+                      className="text-accent hover:underline"
+                      onClick={() => change(share, { allow_edit: !share.edycja })}
+                    >
+                      {share.edycja ? "Zmień na podgląd" : "Pozwól edytować"}
+                    </button>
+                    {share.webdav_url ? (
+                      <button
+                        type="button"
+                        className="text-accent hover:underline"
+                        title="Zapis nowej wersji z programu obsługującego WebDAV, bez konta"
+                        onClick={() => copyText(share.webdav_url ?? "").then(() => setCopied(share.id))}
+                      >
+                        Kopiuj adres zapisu (WebDAV)
+                      </button>
+                    ) : null}
                     {share.has_password ? (
                       <button type="button" className="text-accent hover:underline" onClick={() => change(share, { password: "" })}>
                         Usuń hasło
@@ -237,9 +256,29 @@ export function ShareDialog({ entry, onClose, onChanged }: { entry: CloudEntry; 
           <Field label="Data wygaśnięcia (opcjonalnie)">
             <input className={inputClass} type="date" min={tomorrow()} value={expires} onChange={(event) => setExpires(event.target.value)} />
           </Field>
-          {entry.type === "folder" && (
-            <Checkbox checked={allowUpload} onChange={setAllowUpload} label="Pozwól wgrywać i zmieniać pliki w folderze" />
-          )}
+          <fieldset className="space-y-2 text-sm">
+            <legend className="mb-1 text-[13px] font-medium">Osoba z linkiem</legend>
+            {(
+              [
+                [false, "Tylko podgląd", "Może otworzyć i pobrać – bez zmian."],
+                [
+                  true,
+                  "Może edytować",
+                  entry.type === "folder"
+                    ? "Może zmieniać, wgrywać i usuwać pliki w folderze – bez konta Nexus."
+                    : "Może zapisać nową wersję pliku bez konta Nexus; poprzednie zostają w historii wersji.",
+                ],
+              ] as const
+            ).map(([wartosc, nazwa, opis]) => (
+              <label key={nazwa} className="flex cursor-pointer items-start gap-2">
+                <input type="radio" name="uprawnienia-linku" className="mt-1" checked={edycja === wartosc} onChange={() => setEdycja(wartosc)} />
+                <span>
+                  <span className="block">{nazwa}</span>
+                  <span className="block text-[13px] text-muted">{opis}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
           <button
             type="button"
             className={buttonClass.primary}

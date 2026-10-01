@@ -15,7 +15,15 @@
 #   NEXUS_CHMURA_DANE        pliki kont Nextcloud [uzytkownicy/chmura],
 #   NEXUS_CHMURA_GNIAZDA     gniazda PostgreSQL i Valkey [dane/run],
 #   NEXUS_CHMURA_TOKEN_FILE  hasło aplikacji dla Nexusa — to samo ustawienie czyta Nexus
-#                            [konfiguracja/chmura-token].
+#                            [konfiguracja/chmura-token],
+#   NEXUS_CHMURA_DOMENA      host publiczny chmury [cloud.danaco-nexus.pl],
+#   NEXUS_CHMURA_SCIEZKA     ścieżka pod hostem, np. /chmura (overwritewebroot) [pusta],
+#   NEXUS_CHMURA_BAZA        rola i baza PostgreSQL [nextcloud],
+#   NEXUS_CHMURA_VALKEY      gniazdo Valkey na pamięć i blokady (baza 1); pusta wartość = bez Valkey
+#                            (APCu i blokady w bazie) [<gniazda>/valkey.sock],
+#   NEXUS_CHMURA_PROXY       adres, z którego łączy się Caddy hosta (overwritecondaddr,
+#                            trusted_proxies) [127.0.0.1].
+# Druga instancja (chmura przedsionka) dostaje komplet parametrów z deploy/chmura/przedsionek.sh.
 # Kod 3: config.php wskazuje inne katalogi danych albo bazy niż te parametry (niczego nie
 # zmieniono).
 set -euo pipefail
@@ -34,11 +42,25 @@ GNIAZDA="${NEXUS_CHMURA_GNIAZDA:-$PRODUKCJA/dane/run}"
 PG_GNIAZDO="$GNIAZDA"
 PG_PORT=5433
 DOMENA_CHMURY="${NEXUS_CHMURA_DOMENA:-cloud.danaco-nexus.pl}"
+SCIEZKA_CHMURY="${NEXUS_CHMURA_SCIEZKA:-}"
+SCIEZKA_CHMURY="${SCIEZKA_CHMURY%/}"
+BAZA="${NEXUS_CHMURA_BAZA:-nextcloud}"
+# Bez dwukropka: jawnie pusta wartość wyłącza Valkey (osobna instancja nie dzieli bazy 1 produkcji).
+VALKEY="${NEXUS_CHMURA_VALKEY-$GNIAZDA/valkey.sock}"
+PROXY="${NEXUS_CHMURA_PROXY:-127.0.0.1}"
 ADMIN="admin"
 TYMCZASOWE="${NEXUS_CHMURA_TMP:-$PRODUKCJA/dane/tmp}"
 PHP_INI="${NEXUS_CHMURA_PHP_INI:-$PRODUKCJA/konfiguracja/chmura/php}"
 
 export PHP_INI_SCAN_DIR="$PHP_INI" TMPDIR="$TYMCZASOWE" HOME="$NC_KATALOG"
+
+case "$BAZA" in
+    *[!a-z0-9_]* | "" | [0-9]*) echo "NEXUS_CHMURA_BAZA: dozwolone małe litery, cyfry i _ ($BAZA)" >&2; exit 2 ;;
+esac
+case "$SCIEZKA_CHMURY" in
+    "" | /[A-Za-z0-9_-]*) ;;
+    *) echo "NEXUS_CHMURA_SCIEZKA: oczekiwano /nazwa albo pustej ($SCIEZKA_CHMURY)" >&2; exit 2 ;;
+esac
 
 if [ "$(id -un)" != "$KONTO" ]; then
     echo "Uruchom jako $KONTO: sudo -u $KONTO $0" >&2
@@ -78,7 +100,7 @@ if [ -f "$KONFIGURACJA_NC" ]; then
     fi
 fi
 
-echo "== Baza danych nextcloud"
+echo "== Baza danych $BAZA"
 if [ ! -s "$NC_KATALOG/db-haslo" ] && [ "${stan_nc[0]:-nie}" = tak ]; then
     # Zainstalowana instancja bez db-haslo (np. odtworzona z kopii, w której plik jest sekretem
     # poza nią): hasło roli jest już w config.php. Nowe losowe hasło zmieniłoby rolę, a Nextcloud
@@ -89,11 +111,12 @@ if [ ! -s "$NC_KATALOG/db-haslo" ] && [ "${stan_nc[0]:-nie}" = tak ]; then
         echo $CONFIG["dbpassword"] ?? "";' > "$NC_KATALOG/db-haslo")
 fi
 [ -s "$NC_KATALOG/db-haslo" ] || losowe_haslo > "$NC_KATALOG/db-haslo"
-psql_nexus -v haslo="$(cat "$NC_KATALOG/db-haslo")" <<'SQL'
-SELECT 'CREATE ROLE nextcloud LOGIN' WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nextcloud') \gexec
-ALTER ROLE nextcloud PASSWORD :'haslo';
-SELECT 'CREATE DATABASE nextcloud OWNER nextcloud ENCODING ''UTF8'' TEMPLATE template0'
-WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'nextcloud') \gexec
+# Rola i baza z parametru: druga instancja nie może zmienić hasła roli chmury produkcji.
+psql_nexus -v haslo="$(cat "$NC_KATALOG/db-haslo")" -v baza="$BAZA" <<'SQL'
+SELECT format('CREATE ROLE %I LOGIN', :'baza') WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'baza') \gexec
+ALTER ROLE :"baza" PASSWORD :'haslo';
+SELECT format('CREATE DATABASE %I OWNER %I ENCODING ''UTF8'' TEMPLATE template0', :'baza', :'baza')
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'baza') \gexec
 SQL
 
 echo "== Instalacja Nextcloud"
@@ -101,7 +124,7 @@ mkdir -p "$NC_DANE"
 if ! occ status --output=json 2>/dev/null | grep -q '"installed":true'; then
     [ -s "$NC_KATALOG/admin-haslo-poczatkowe" ] || losowe_haslo > "$NC_KATALOG/admin-haslo-poczatkowe"
     occ maintenance:install \
-        --database pgsql --database-name nextcloud --database-user nextcloud \
+        --database pgsql --database-name "$BAZA" --database-user "$BAZA" \
         --database-host "$PG_GNIAZDO:$PG_PORT" --database-pass "$(cat "$NC_KATALOG/db-haslo")" \
         --admin-user "$ADMIN" --admin-pass "$(cat "$NC_KATALOG/admin-haslo-poczatkowe")" \
         --data-dir "$NC_DANE"
@@ -111,23 +134,35 @@ echo "== Konfiguracja systemowa"
 occ config:system:set trusted_domains 0 --value=localhost
 occ config:system:set trusted_domains 1 --value=127.0.0.1
 occ config:system:set trusted_domains 2 --value="$DOMENA_CHMURY"
-occ config:system:set trusted_proxies 0 --value=127.0.0.1
-occ config:system:set overwrite.cli.url --value="https://$DOMENA_CHMURY"
+occ config:system:set trusted_proxies 0 --value="$PROXY"
+occ config:system:set overwrite.cli.url --value="https://$DOMENA_CHMURY$SCIEZKA_CHMURY"
+# Chmura pod ścieżką: adresy z prefiksem dostaje tylko ruch z Caddy hosta (overwritecondaddr niżej).
+# Nexus łączy się z 127.0.0.1 bez prefiksu i dostaje odnośniki WebDAV bez niego.
+if [ -n "$SCIEZKA_CHMURY" ]; then
+    occ config:system:set overwritewebroot --value="$SCIEZKA_CHMURY"
+else
+    occ config:system:delete overwritewebroot
+fi
 # Nowe konta (klienci z planem obejmującym synchronizację) zaczynają od pustej chmury:
 # przykładowe pliki Nextcloud zajmowałyby przestrzeń planu i myliły.
 occ config:system:set skeletondirectory --value=""
 occ config:system:set templatedirectory --value=""
 occ config:system:set overwriteprotocol --value=https
-occ config:system:set overwritecondaddr --value='^127\.0\.0\.1$'
+occ config:system:set overwritecondaddr --value="^${PROXY//./\\.}\$"
 occ config:system:set memcache.local --value='\OC\Memcache\APCu'
 # Valkey (Redis) projektu: pamięć rozproszona i blokady plików (baza 1; baza 0 należy do Nexusa).
-if [ -S "$GNIAZDA/valkey.sock" ]; then
-    occ config:system:set redis host --value="$GNIAZDA/valkey.sock"
+if [ -n "$VALKEY" ] && [ -S "$VALKEY" ]; then
+    occ config:system:set redis host --value="$VALKEY"
     occ config:system:set redis port --type=integer --value=0
     occ config:system:set redis dbindex --type=integer --value=1
     occ config:system:set redis timeout --type=float --value=1.5
     occ config:system:set memcache.distributed --value='\OC\Memcache\Redis'
     occ config:system:set memcache.locking --value='\OC\Memcache\Redis'
+elif [ -z "$VALKEY" ]; then
+    # Instancja bez Valkey: blokady plików w bazie, pamięć podręczna tylko APCu.
+    for klucz in memcache.distributed memcache.locking redis; do
+        occ config:system:delete "$klucz"
+    done
 fi
 occ config:system:set default_language --value=pl
 occ config:system:set default_locale --value=pl_PL

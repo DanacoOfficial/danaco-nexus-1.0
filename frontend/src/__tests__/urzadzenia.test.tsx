@@ -95,6 +95,16 @@ describe("klucze urządzeń", () => {
     expect(okno).not.toHaveBeenCalled();
   });
 
+  it("przeglądarka Nexus One jest na liście i przy cofaniu mówi o wylogowaniu konta", async () => {
+    devices.mockResolvedValue([{ ...klucz("3", "Laptop Ani", false), kind: "nexus-one" }]);
+    render(<DevicesPage />);
+
+    await screen.findByText("Laptop Ani");
+    expect(screen.getByText("Laptop Ani").closest("li")?.textContent).toContain("Przeglądarka Nexus One");
+    fireEvent.click(screen.getByRole("button", { name: /Cofnij/ }));
+    expect((await screen.findByRole("dialog", { name: "Odłączyć urządzenie?" })).textContent).toContain("15 minutach");
+  });
+
   it("odłączenie potwierdzone w oknie aplikacji cofa klucz", async () => {
     devices.mockResolvedValue([klucz("2", "Stary telefon", false)]);
     revokeDevice.mockResolvedValue({ ok: true });
