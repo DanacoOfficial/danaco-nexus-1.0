@@ -41,6 +41,17 @@ TEST(ParseProfilePolicyTest, AcceptsContractAnswers) {
   EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "family", "policies": {}})")));
 }
 
+TEST(ParseProfilePolicyTest, TellsManagedProfiles) {
+  EXPECT_FALSE(ParseProfilePolicy(Json(R"({"kind": "personal",
+      "organization": null, "policies": {}})"))->IsManaged());
+  EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "family",
+      "policies": {}})"))->IsManaged());
+  EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "personal",
+      "organization": {"name": "Danaco"}, "policies": {}})"))->IsManaged());
+  EXPECT_TRUE(ParseProfilePolicy(Json(R"({"kind": "personal",
+      "policies": {"ForceGoogleSafeSearch": true}})"))->IsManaged());
+}
+
 TEST(ParseProfilePolicyTest, RejectsMalformedAnswers) {
   for (const char* text : {
            R"([])",

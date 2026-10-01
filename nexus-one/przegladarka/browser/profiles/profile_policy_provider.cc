@@ -48,8 +48,9 @@ base::DictValue ToStored(const ProfilePolicy& policy) {
   if (policy.organization.empty()) {
     stored.Set("organization", base::Value());
   } else {
-    stored.Set("organization",
-               base::DictValue().Set("name", policy.organization));
+    base::DictValue organization;
+    organization.Set("name", policy.organization);
+    stored.Set("organization", std::move(organization));
   }
   stored.Set("policies", policy.policies.Clone());
   return stored;
@@ -61,6 +62,11 @@ ProfilePolicy::ProfilePolicy() = default;
 ProfilePolicy::ProfilePolicy(ProfilePolicy&&) = default;
 ProfilePolicy& ProfilePolicy::operator=(ProfilePolicy&&) = default;
 ProfilePolicy::~ProfilePolicy() = default;
+
+bool ProfilePolicy::IsManaged() const {
+  return kind != ProfileKind::kPersonal || !organization.empty() ||
+         !policies.empty();
+}
 
 std::optional<ProfilePolicy> ParseProfilePolicy(const base::Value& answer) {
   const base::DictValue* dict = answer.GetIfDict();
@@ -185,7 +191,7 @@ void ProfilePolicyProvider::Publish(const base::DictValue& policies) {
   policy::PolicyBundle bundle;
   policy::PolicyMap& map = bundle.Get(
       policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, std::string()));
-  for (const auto [name, value] : policies) {
+  for (const auto& [name, value] : policies) {
     map.Set(name, policy::POLICY_LEVEL_MANDATORY, policy::POLICY_SCOPE_USER,
             policy::POLICY_SOURCE_CLOUD, value.Clone(), nullptr);
   }

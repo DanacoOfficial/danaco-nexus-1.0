@@ -492,9 +492,18 @@ void NexusAccountService::OnProfilePolicy(network::SimpleURLLoader* loader,
     return;
   }
   PrefService* prefs = profile_->GetPrefs();
-  prefs->SetString(kProfileKindPref,
-                   std::string(ProfileKindToString(policy->kind)));
-  prefs->SetString(kProfileOrganizationPref, policy->organization);
+  if (policy->IsManaged()) {
+    prefs->SetString(kProfileKindPref,
+                     std::string(ProfileKindToString(policy->kind)));
+    prefs->SetString(kProfileOrganizationPref, policy->organization);
+    prefs->SetBoolean(kProfileKindFromPolicyPref, true);
+  } else if (prefs->GetBoolean(kProfileKindFromPolicyPref)) {
+    // Released by the organisation or the parent; a kind synced from the
+    // parent panel is left alone.
+    prefs->ClearPref(kProfileKindPref);
+    prefs->ClearPref(kProfileOrganizationPref);
+    prefs->ClearPref(kProfileKindFromPolicyPref);
+  }
   provider->Apply(*policy);
 }
 
