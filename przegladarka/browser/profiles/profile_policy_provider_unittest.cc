@@ -19,7 +19,9 @@ base::Value Json(std::string_view text) {
   return *base::JSONReader::Read(text, base::JSON_PARSE_RFC);
 }
 
-const policy::PolicyNamespace kChrome(policy::POLICY_DOMAIN_CHROME, "");
+policy::PolicyNamespace Chrome() {
+  return policy::PolicyNamespace(policy::POLICY_DOMAIN_CHROME, "");
+}
 
 TEST(ParseProfilePolicyTest, AcceptsContractAnswers) {
   std::optional<ProfilePolicy> personal = ParseProfilePolicy(
@@ -101,7 +103,7 @@ TEST_F(ProfilePolicyProviderTest, StartsEmptyWithoutStoredPolicies) {
   task_environment_.RunUntilIdle();
   EXPECT_TRUE(provider.IsInitializationComplete(policy::POLICY_DOMAIN_CHROME));
   EXPECT_TRUE(provider.IsFirstPolicyLoadComplete(policy::POLICY_DOMAIN_CHROME));
-  EXPECT_TRUE(provider.policies().Get(kChrome).empty());
+  EXPECT_TRUE(provider.policies().Get(Chrome()).empty());
   provider.Shutdown();
 }
 
@@ -116,7 +118,7 @@ TEST_F(ProfilePolicyProviderTest, AppliesAndStoresPolicies) {
             "policies": {"IncognitoModeAvailability": 1}})"));
     provider.Apply(*policy);
     const policy::PolicyMap::Entry* entry =
-        provider.policies().Get(kChrome).Get("IncognitoModeAvailability");
+        provider.policies().Get(Chrome()).Get("IncognitoModeAvailability");
     ASSERT_TRUE(entry);
     EXPECT_EQ(entry->level, policy::POLICY_LEVEL_MANDATORY);
     EXPECT_EQ(entry->scope, policy::POLICY_SCOPE_USER);
@@ -130,11 +132,11 @@ TEST_F(ProfilePolicyProviderTest, AppliesAndStoresPolicies) {
   ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/true);
   provider.Init(&registry_);
   EXPECT_TRUE(
-      provider.policies().Get(kChrome).Get("IncognitoModeAvailability"));
+      provider.policies().Get(Chrome()).Get("IncognitoModeAvailability"));
   // A refresh request is answered with the same policies.
   provider.RefreshPolicies(policy::PolicyFetchReason::kTest);
   EXPECT_TRUE(
-      provider.policies().Get(kChrome).Get("IncognitoModeAvailability"));
+      provider.policies().Get(Chrome()).Get("IncognitoModeAvailability"));
   provider.Shutdown();
 }
 
@@ -143,7 +145,7 @@ TEST_F(ProfilePolicyProviderTest, IgnoresDamagedStoredPolicies) {
   ProfilePolicyProvider provider(dir_.GetPath(), /*load_now=*/true);
   provider.Init(&registry_);
   EXPECT_TRUE(provider.IsInitializationComplete(policy::POLICY_DOMAIN_CHROME));
-  EXPECT_TRUE(provider.policies().Get(kChrome).empty());
+  EXPECT_TRUE(provider.policies().Get(Chrome()).empty());
   provider.Shutdown();
 }
 
@@ -157,8 +159,8 @@ TEST_F(ProfilePolicyProviderTest, AnswerBeforeStoredLoadWins) {
       R"({"kind": "personal", "policies": {"URLAllowlist": ["a.test"]}})"));
   provider.Apply(*policy);
   task_environment_.RunUntilIdle();
-  EXPECT_FALSE(provider.policies().Get(kChrome).Get("URLBlocklist"));
-  EXPECT_TRUE(provider.policies().Get(kChrome).Get("URLAllowlist"));
+  EXPECT_FALSE(provider.policies().Get(Chrome()).Get("URLBlocklist"));
+  EXPECT_TRUE(provider.policies().Get(Chrome()).Get("URLAllowlist"));
   provider.Shutdown();
 }
 
