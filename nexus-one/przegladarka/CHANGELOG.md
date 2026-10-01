@@ -8,6 +8,7 @@ numer wydania Nexus.
 ### Dodane
 - Zasady profilu z konta Nexus (`/api/nexus-one/zasady-profilu`) jako zasady Chromium profilu,
   „Zarządzany przez” w ustawieniach (ADR-0048); wiersz stanu Sync i Cloud na nowej karcie.
+- `@nexus <pytanie>` w pasku adresu pyta asystenta Nexusa (w miejscu `@gemini`, ADR-0049).
 - Edycja plików tekstowych Nexus Cloud w panelu, karta „Dziś w kalendarzu”, rozmowy incognito,
   przełącznik Google Safe Browsing (ADR-0047); pakiet `.rpm`.
 - Ikony aplikacji z rodziny Danaco Nexus (ADR-0020) i nazwa produktu „Nexus One” (`BRANDING`,
