@@ -400,7 +400,7 @@ z jednym obiektem JSON (UTF-8, bez zmiany znaków).
 | `tool.pending` | `name` — agent przygotowuje wywołanie narzędzia |
 | `tool.started` | `tool_use_id`, `name`, `input` (skrócone parametry), `parent_tool_use_id`, `agent` (`description`, `subagent_type`, `background`) — dwa ostatnie opcjonalne |
 | `tool.progress` | `tool_use_id`, `name`, `text` — postęp narzędzia |
-| `tool.finished` | `tool_use_id`, `name`, `status` (`done`, `error`, `cancelled`), `summary`, `files` (lista opisów plików), `duration_ms`, `parent_tool_use_id` (opcjonalnie) |
+| `tool.finished` | `tool_use_id`, `name`, `status` (`done`, `error`, `cancelled`), `summary`, `files` (lista opisów plików), `duration_ms`, `parent_tool_use_id` (opcjonalnie), `data` (opcjonalnie: `{"kod": "gosc", "plany": "/m/plan"}` przy kroku `browser_*` odrzuconym dla konta próbnego) |
 | `notice` | `text` — komunikat dla użytkownika (np. wznowienie na streszczeniu rozmowy) |
 | `dopisek` | `id`, `text`, `files`, `stan` — wiadomość dopisana w trakcie pracy |
 | `dopisek.odebrany` | `id` — agent odebrał dopisek |
@@ -447,7 +447,9 @@ data: {"error": "", "usage": {"input_tokens": 1520, "output_tokens": 61}, "saldo
 ```
 
 Gotowa odpowiedź rozmowy (`GET /api/conversations/{id}`) składa się z tur: `{"type": "user" | "assistant", …}`;
-tura agenta ma `items` (`text`, `thinking`, `tool`) i `status` przebiegu. `GET /api/runs/{id}` zwraca
+tura agenta ma `items` (`text`, `thinking`, `tool`) i `status` przebiegu. Pozycja `tool` niesie `tool_use_id`, `name`, `status`,
+`summary`, `duration_ms`, `files` i — jak w zdarzeniu `tool.finished` — opcjonalne `data` (odmowa kroku `browser_*` dla konta próbnego,
+dzięki temu czat po odświeżeniu znów pokazuje przycisk „Zobacz plany”). `GET /api/runs/{id}` zwraca
 `{"id", "status", "error", "usage", "conversation_id", "pozycja", "oczekiwanie_s"}`, a `POST /api/runs/{id}/cancel`
 — `{"status": "…"}`.
 

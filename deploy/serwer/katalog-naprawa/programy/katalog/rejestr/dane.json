@@ -95,8 +95,9 @@
       "wywolanie": "clusterdb -h /danaco/projekty/sklep/pg -p 55432 -d sklep -t zamowienia -v",
       "proba": "clusterdb --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "comm",
@@ -127,8 +128,9 @@
       "wywolanie": "createdb -h /danaco/projekty/sklep/pg -p 55432 -O sklep_app -E UTF8 --locale-provider=icu --icu-locale=pl-PL -T template0 sklep",
       "proba": "createdb --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "createuser",
@@ -143,8 +145,9 @@
       "wywolanie": "createuser -h /danaco/projekty/sklep/pg -p 55432 --login -P sklep_app",
       "proba": "createuser --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "crwl",
@@ -337,8 +340,9 @@
       "wywolanie": "dropdb -h /danaco/projekty/sklep/pg -p 55432 --if-exists sklep_test",
       "proba": "dropdb --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "dropuser",
@@ -353,8 +357,9 @@
       "wywolanie": "dropuser -h /danaco/projekty/sklep/pg -p 55432 --if-exists sklep_test",
       "proba": "dropuser --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "duckdb",
@@ -580,8 +585,9 @@
       "wywolanie": "initdb -D /danaco/projekty/sklep/pg/dane --locale-provider=icu --icu-locale=pl-PL -E UTF8 -U admin --auth-local=peer --auth-host=scram-sha-256",
       "proba": "initdb --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "isympy",
@@ -828,8 +834,9 @@
       "wywolanie": "oid2name -h /danaco/projekty/sklep/pg -p 55432 -d sklep -f 16423",
       "proba": "oid2name --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "osmium",
@@ -892,8 +899,9 @@
       "wywolanie": "pg_amcheck -h /danaco/projekty/sklep/pg -p 55432 -d sklep --install-missing --heapallindexed -P",
       "proba": "pg_amcheck --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_archivecleanup",
@@ -908,8 +916,9 @@
       "wywolanie": "pg_archivecleanup -n /danaco/projekty/sklep/archiwum-wal 000000010000000000000010.00000028.backup",
       "proba": "pg_archivecleanup --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_basebackup",
@@ -924,8 +933,9 @@
       "wywolanie": "pg_basebackup -h /danaco/projekty/sklep/pg -p 55432 -D /danaco/projekty/sklep/kopie/2026-09-29 -Fp -X stream -c fast -P",
       "proba": "pg_basebackup --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_checksums",
@@ -940,8 +950,9 @@
       "wywolanie": "pg_checksums -c -P -D /danaco/projekty/sklep/pg/dane",
       "proba": "pg_checksums --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_combinebackup",
@@ -956,8 +967,9 @@
       "wywolanie": "pg_combinebackup -o /danaco/projekty/sklep/odtworzona /danaco/projekty/sklep/kopie/pelna /danaco/projekty/sklep/kopie/przyrost1 /danaco/projekty/sklep/kopie/przyrost2",
       "proba": "pg_combinebackup --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_config",
@@ -972,8 +984,9 @@
       "wywolanie": "pg_config --sharedir --pkglibdir --libdir",
       "proba": "pg_config --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_controldata",
@@ -988,8 +1001,9 @@
       "wywolanie": "pg_controldata -D /danaco/projekty/sklep/pg/dane",
       "proba": "pg_controldata --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_createsubscriber",
@@ -1004,8 +1018,9 @@
       "wywolanie": "pg_createsubscriber -D /danaco/projekty/sklep/pg-replika -P 'host=/danaco/projekty/sklep/pg port=55432 dbname=sklep' -d sklep -n -v",
       "proba": "pg_createsubscriber --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_ctl",
@@ -1021,8 +1036,9 @@
       "wywolanie": "pg_ctl -D /danaco/projekty/sklep/pg/dane -l /danaco/projekty/sklep/pg/serwer.log -o \"-p 55432 -k /danaco/projekty/sklep/pg -h ''\" start",
       "proba": "pg_ctl --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_dump",
@@ -1036,8 +1052,9 @@
       "wywolanie": "pg_dump -Fc -d baza -f baza.dump",
       "proba": "/danaco/programy/bin/pg_dump --version >/dev/null 2>&1 || /danaco/programy/bin/pg_dump --help >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_dumpall",
@@ -1052,8 +1069,9 @@
       "wywolanie": "pg_dumpall -h /danaco/projekty/sklep/pg -p 55432 -g -f role-2026-09-29.sql",
       "proba": "pg_dumpall --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_isready",
@@ -1068,8 +1086,9 @@
       "wywolanie": "pg_isready -h /danaco/projekty/sklep/pg -p 55432 -t 5",
       "proba": "pg_isready --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_receivewal",
@@ -1084,8 +1103,9 @@
       "wywolanie": "pg_receivewal -h /danaco/projekty/sklep/pg -p 55432 -D /danaco/projekty/sklep/archiwum-wal -S archiwum -Z gzip -v",
       "proba": "pg_receivewal --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_recvlogical",
@@ -1100,8 +1120,9 @@
       "wywolanie": "pg_recvlogical -h /danaco/projekty/sklep/pg -p 55432 -d sklep -S zmiany --create-slot --if-not-exists --start -f -",
       "proba": "pg_recvlogical --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_resetwal",
@@ -1116,8 +1137,9 @@
       "wywolanie": "pg_resetwal -n -D /danaco/projekty/sklep/pg/dane",
       "proba": "pg_resetwal --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_restore",
@@ -1133,8 +1155,9 @@
       "wywolanie": "pg_restore -h /danaco/projekty/sklep/pg -p 55432 -d sklep --clean --if-exists --no-owner -j 4 sklep-2026-09-29.dump",
       "proba": "pg_restore --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_rewind",
@@ -1149,8 +1172,9 @@
       "wywolanie": "pg_rewind -D /danaco/projekty/sklep/pg/dane --source-server='host=/danaco/projekty/sklep/pg-nowy port=55433 user=admin dbname=postgres' -R -P",
       "proba": "pg_rewind --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_test_fsync",
@@ -1165,8 +1189,9 @@
       "wywolanie": "pg_test_fsync -f /danaco/projekty/sklep/pg/test_fsync.out -s 2",
       "proba": "pg_test_fsync --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_test_timing",
@@ -1181,8 +1206,9 @@
       "wywolanie": "pg_test_timing -d 3",
       "proba": "pg_test_timing -d 1 >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_upgrade",
@@ -1197,8 +1223,9 @@
       "wywolanie": "pg_upgrade -c -b /usr/lib/postgresql/16/bin -B /danaco/programy/serwery/postgresql/bin -d /danaco/projekty/sklep/pg16/dane -D /danaco/projekty/sklep/pg18/dane",
       "proba": "pg_upgrade --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_verifybackup",
@@ -1213,8 +1240,9 @@
       "wywolanie": "pg_verifybackup -P /danaco/projekty/sklep/kopie/2026-09-29",
       "proba": "pg_verifybackup --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_waldump",
@@ -1229,8 +1257,9 @@
       "wywolanie": "pg_waldump -p /danaco/projekty/sklep/pg/dane/pg_wal -z 000000010000000000000003",
       "proba": "pg_waldump --rmgr=list >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pg_walsummary",
@@ -1245,8 +1274,9 @@
       "wywolanie": "pg_walsummary /danaco/projekty/sklep/pg/dane/pg_wal/summaries/*.summary | head -50",
       "proba": "pg_walsummary --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pgbadger",
@@ -1277,8 +1307,9 @@
       "wywolanie": "pgbench -h /danaco/projekty/sklep/pg -p 55432 -i -s 10 bench && pgbench -h /danaco/projekty/sklep/pg -p 55432 -c 8 -j 4 -T 30 -P 5 bench",
       "proba": "pgbench --show-script=tpcb-like >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pgcli",
@@ -1361,8 +1392,9 @@
       "wywolanie": "postgres -D /danaco/projekty/sklep/pg/dane -C extension_control_path",
       "proba": "postgres --describe-config 2>/dev/null | grep -q '^extension_control_path'",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "postgrest",
@@ -1410,8 +1442,9 @@
       "wywolanie": "psql -h /danaco/projekty/sklep/pg -p 55432 -d sklep -X -v ON_ERROR_STOP=1 -c \"\\copy produkty(nazwa,cena) FROM 'produkty.csv' WITH (FORMAT csv, HEADER true)\"",
       "proba": "psql --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "pwiz",
@@ -1545,8 +1578,9 @@
       "wywolanie": "qdrant --config-path /danaco/projekty/wiedza/qdrant.yaml --disable-telemetry",
       "proba": "qdrant --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "qdrant"
+      "zweryfikowano": "2026-10-01",
+      "skill": "qdrant",
+      "wersja": "1.19.1"
     },
     {
       "polecenie": "qgis_process",
@@ -1652,8 +1686,9 @@
       "wywolanie": "reindexdb -h /danaco/projekty/sklep/pg -p 55432 -d sklep -t zamowienia --concurrently",
       "proba": "reindexdb --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "rev",
@@ -2039,8 +2074,9 @@
       "wywolanie": "vacuumdb -h /danaco/projekty/sklep/pg -p 55432 -d sklep --analyze -j 4",
       "proba": "vacuumdb --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "vacuumlo",
@@ -2055,8 +2091,9 @@
       "wywolanie": "vacuumlo -h /danaco/projekty/sklep/pg -p 55432 -n -v sklep",
       "proba": "vacuumlo --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "postgresql"
+      "zweryfikowano": "2026-10-01",
+      "skill": "postgresql",
+      "wersja": "18.6"
     },
     {
       "polecenie": "valkey-benchmark",
@@ -2071,7 +2108,9 @@
       "wywolanie": "valkey-benchmark -p 16379 -a \"$VALKEY_HASLO\" -t set,get -n 100000 -c 50 -q",
       "proba": "valkey-benchmark --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29"
+      "zweryfikowano": "2026-10-01",
+      "wersja": "9.1.2",
+      "skill": "valkey"
     },
     {
       "polecenie": "valkey-cli",
@@ -2086,8 +2125,9 @@
       "wywolanie": "valkey-cli -p 16379 -a \"$VALKEY_HASLO\" --no-auth-warning --scan --pattern 'sesja:*' | head -20",
       "proba": "valkey-cli --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "valkey"
+      "zweryfikowano": "2026-10-01",
+      "skill": "valkey",
+      "wersja": "9.1.2"
     },
     {
       "polecenie": "valkey-server",
@@ -2102,8 +2142,9 @@
       "wywolanie": "valkey-server --port 16379 --bind 127.0.0.1 --dir /danaco/projekty/sklep/valkey --save '' --maxmemory 256mb --maxmemory-policy allkeys-lru --requirepass \"$VALKEY_HASLO\"",
       "proba": "valkey-server --version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "valkey"
+      "zweryfikowano": "2026-10-01",
+      "skill": "valkey",
+      "wersja": "9.1.2"
     },
     {
       "polecenie": "wc",

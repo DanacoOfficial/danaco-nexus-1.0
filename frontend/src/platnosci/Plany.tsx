@@ -12,7 +12,6 @@ import { BLAD_ZGOD, ZgodyPrzedKasa } from "./ZgodyPrzedKasa";
 import { ZmianaPlanuGrupy } from "./ZmianaPlanuGrupy";
 import {
   dopisekMiejsc,
-  KOD_PLANU_JEDNOSTKI,
   opisZakresuPracy,
   cenaPlanu,
   kwota,
@@ -33,6 +32,7 @@ import {
   type SubskrypcjaInfo,
   type ZgodyZakupu,
 } from "./api";
+import { PLAN_JEDNOSTKI } from "../landing/przelicznik";
 import { Button } from "../ui";
 
 const KARTA = "flex flex-col rounded-3xl border border-line bg-raised/40 p-5 md:p-6";
@@ -380,7 +380,7 @@ export function Plany({ cennik, onZmieniono }: { cennik: CennikInfo; onZmieniono
           <Karta
             key={plan.kod}
             plan={plan}
-            jednostka={cennik.plany.find((pozycja) => pozycja.kod === KOD_PLANU_JEDNOSTKI)}
+            jednostka={cennik.plany.find((pozycja) => pozycja.kod === PLAN_JEDNOSTKI)}
             okres={okres}
             waluta={cennik.waluta}
             subskrypcja={cennik.subskrypcja}

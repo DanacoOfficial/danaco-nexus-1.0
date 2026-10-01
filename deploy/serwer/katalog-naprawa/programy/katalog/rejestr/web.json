@@ -255,8 +255,9 @@
       "wywolanie": "frankenphp php-cli <skrypt.php>",
       "proba": "frankenphp version >/dev/null 2>&1",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
-      "skill": "frankenphp"
+      "zweryfikowano": "2026-10-01",
+      "skill": "frankenphp",
+      "wersja": "1.12.7 (PHP 8.5.10)"
     },
     {
       "polecenie": "ghost",

@@ -101,7 +101,11 @@ def test_przebieg_na_sucho_rozpoznaje_stan_kazdego_pliku(tmp_path: Path) -> None
     assert (korzen / "programy/a/podmiana.md").read_text(encoding="utf-8") == "stary"
 
 
-def test_wgranie_podmienia_tylko_niezmieniony_plik_z_kopia_i_dziennikiem(tmp_path: Path) -> None:
+def _pliki_kopii(korzen: Path) -> list[Path]:
+    return sorted(p for p in (korzen / "cache" / "wgraj-kopie").rglob("*") if p.is_file())
+
+
+def test_wgranie_podmienia_tylko_niezmieniony_plik_i_nie_zostawia_kopii(tmp_path: Path) -> None:
     pakiet = _pakiet_probny(
         tmp_path,
         {"programy/a/podmiana.md": "nowy", "programy/a/nowszy.md": "z pakietu"},
@@ -118,7 +122,69 @@ def test_wgranie_podmienia_tylko_niezmieniony_plik_z_kopia_i_dziennikiem(tmp_pat
     assert "POMINIĘTY" in wynik.stdout
     wpisy = [wiersz.split("\t") for wiersz in dziennik.read_text(encoding="utf-8").splitlines()[1:]]
     assert [(Path(wpis[1]).name, wpis[2]) for wpis in wpisy] == [("podmiana.md", "podmieniony")]
-    assert Path(wpisy[0][3]).read_text(encoding="utf-8") == "stary"
+    # Kopia służyła tylko do sprawdzenia sumy po zapisie: po sukcesie jej nie ma na dysku ani w dzienniku.
+    assert wpisy[0][3] == "-"
+    assert _pliki_kopii(korzen) == []
+    assert not list((korzen / "cache" / "wgraj-kopie").glob("*")), "puste katalogi <data> też znikają"
+
+
+ATRAPA_CAT = """#!/bin/sh
+# Zapis pliku z pakietu urywa się po jednym bajcie (jak przy braku miejsca); reszta idzie do prawdziwego cat.
+if [ "$1" = "$ATRAPA_ZRODLO" ]; then
+  head -c 1 "$1"
+  [ -z "${ATRAPA_SYGNAL:-}" ] || { kill "-$ATRAPA_SYGNAL" "$PPID"; sleep 0.3; }
+  exit 0
+fi
+exec /usr/bin/cat "$@"
+"""
+
+
+def _wgraj_z_usterka(
+    tmp_path: Path, sygnal: str = ""
+) -> tuple[subprocess.CompletedProcess[str], Path, Path]:
+    """Podmiana jednego pliku, przy której ``cat`` zapisuje tylko bajt; zwraca wynik, korzeń i dziennik."""
+    pakiet = _pakiet_probny(tmp_path, {"programy/a/podmiana.md": "nowy"}, {"programy/a/podmiana.md": "stary"})
+    korzen = _serwer(tmp_path, {"programy/a/podmiana.md": "stary"})
+    atrapy = tmp_path / "atrapy"
+    atrapy.mkdir()
+    (atrapy / "cat").write_text(ATRAPA_CAT, encoding="utf-8")
+    (atrapy / "cat").chmod(0o755)
+    dziennik = tmp_path / "dziennik.tsv"
+    wynik = subprocess.run(
+        ["bash", str(pakiet / "wgraj.sh"), "--dziennik", str(dziennik)],
+        capture_output=True,
+        text=True,
+        env={
+            **os.environ,
+            "DANACO_KORZEN": str(korzen),
+            "PATH": f"{atrapy}{os.pathsep}{os.environ['PATH']}",
+            "ATRAPA_ZRODLO": str(pakiet / "programy/a/podmiana.md"),
+            "ATRAPA_SYGNAL": sygnal,
+        },
+        check=False,
+    )
+    return wynik, korzen, dziennik
+
+
+@pytest.mark.skipif(not Path("/usr/bin/cat").exists(), reason="brak /usr/bin/cat")
+def test_niezgodna_suma_po_zapisie_wycofuje_plik_z_kopii_i_nie_zostawia_kopii(tmp_path: Path) -> None:
+    wynik, korzen, dziennik = _wgraj_z_usterka(tmp_path)
+    assert wynik.returncode == 1, wynik.stdout + wynik.stderr
+    assert (korzen / "programy/a/podmiana.md").read_text(encoding="utf-8") == "stary"
+    assert "suma pliku po zapisie" in wynik.stdout
+    assert "WYCOFANY" in wynik.stderr and "błędów 1" in wynik.stderr
+    assert _pliki_kopii(korzen) == []
+    wpisy = [wiersz.split("\t") for wiersz in dziennik.read_text(encoding="utf-8").splitlines()[1:]]
+    assert [(Path(wpis[1]).name, wpis[2], wpis[3]) for wpis in wpisy] == [("podmiana.md", "wycofany", "-")]
+
+
+@pytest.mark.skipif(not Path("/usr/bin/cat").exists(), reason="brak /usr/bin/cat")
+def test_przerwanie_w_trakcie_zapisu_przywraca_plik_z_kopii(tmp_path: Path) -> None:
+    wynik, korzen, _dziennik = _wgraj_z_usterka(tmp_path, sygnal="TERM")
+    assert wynik.returncode == 143, wynik.stdout + wynik.stderr
+    assert (korzen / "programy/a/podmiana.md").read_text(encoding="utf-8") == "stary"
+    assert "WYCOFANY" in wynik.stderr
+    assert _pliki_kopii(korzen) == []
 
 
 def test_przywracanie_zaklada_tylko_brakujace_pliki(tmp_path: Path) -> None:

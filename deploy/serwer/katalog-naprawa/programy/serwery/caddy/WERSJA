@@ -1,0 +1,1 @@
+Caddy 2.11.4: caddy (b7105518...) i caddy-limit (b43a9303..., z modulem http.handlers.rate_limit). Skopiowany z /danaco/uslugi/caddy 2026-10-01 (2 plikow i 0 dowiazan identycznych z instalacja uslugi, sprawdzone sumami SHA-256 przez zmiany-poza-plikami-r6.sh); wydawca ani usluga nie podaja osobnych sum archiwum. Osobna kopia narzedzi agenta - usluga dziala z /danaco/uslugi/caddy.

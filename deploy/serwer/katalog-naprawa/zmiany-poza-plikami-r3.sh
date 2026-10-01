@@ -25,8 +25,10 @@ stat -c 'lockfile Fluttera: %A (%a) %U:%G' "$L"
 getfacl -p -s "$L" 2>/dev/null | grep -v '^#' || true
 
 # Nakładki flutter i dart: zamknięty katalog domowy konta (root:<konto> 0750) nie przyjmuje ~/.dart-tool, więc
-# SDK wywołane przez dowiązanie kończyło się kodem 255. Dowiązanie trafia do kopii zapasowej (jego cel w pliku .cel),
-# a na jego miejsce nakładka z pakietu z prawami i ACL jak bin/irb. Ponowne uruchomienie: „bez zmian”.
+# SDK wywołane przez dowiązanie kończyło się kodem 255. Dowiązanie trafia do kopii (jego cel w pliku .cel) tylko do
+# sprawdzenia zamiany: po udanej zamianie kopia jest kasowana (zasada właściciela: bez kopii zapasowych po sukcesie),
+# gdy zamiana padnie, kopia zostaje. Na miejscu dowiązania nakładka z pakietu z prawami i ACL jak bin/irb.
+# Ponowne uruchomienie: „bez zmian”.
 KOPIE=$KORZEN/cache/wgraj-kopie/$(date -u +%Y%m%d-%H%M%S)-r3
 for n in flutter dart; do
   zrodlo=$Z/programy/bin/$n
@@ -39,9 +41,12 @@ for n in flutter dart; do
     mkdir -p "$KOPIE/bin"
     cp -a "$cel" "$KOPIE/bin/$n"
     [ -L "$cel" ] && readlink "$cel" > "$KOPIE/bin/$n.cel"
-    rm -f "$cel"
+    /usr/bin/rm -f "$cel"
   fi
   install -m 0775 -o root -g programy-zapis "$zrodlo" "$cel"
   [ -e "$KORZEN/programy/bin/irb" ] && getfacl -p "$KORZEN/programy/bin/irb" | setfacl --set-file=- "$cel"
-  echo "nakładka $n: założona (kopia: $KOPIE/bin/$n)"
+  cmp -s "$zrodlo" "$cel" && [ ! -L "$cel" ] || { echo "nakładka $n: zamiana nie powiodła się, kopia w $KOPIE/bin" >&2; exit 1; }
+  echo "nakładka $n: założona"
 done
+# Wszystkie nakładki założone i sprawdzone: kopia dowiązań nie jest już potrzebna (bez kosza: /usr/bin/rm).
+if [ -d "$KOPIE" ]; then /usr/bin/rm -rf -- "$KOPIE"; fi
