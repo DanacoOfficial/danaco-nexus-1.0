@@ -219,3 +219,6 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   dla Windows i `tag_exe`/`crx3_build_action` dla Linuksa, `RELEASES_FILE` z `/repo/`, test w maszynie.
 - Etap B Androida — pierwszy krok w kodzie: logika konta Nexus bez nawigacji desktopu
   (`BeginSignIn`, `nexus_signin_navigation`), w gałęzi `feat/profile-policy` (testy razem z ADR-0048).
+- `scripts/syntax-check.py` (nakładka): kompilacja `-fsyntax-only` plików nakładki i plików Chromium
+  po łatkach, bez budowy — wykrył 3 błędy w kodzie ADR-0048 (poprawione); łatki 090/160/170 i nowy
+  kod nakładki kompilują się.
