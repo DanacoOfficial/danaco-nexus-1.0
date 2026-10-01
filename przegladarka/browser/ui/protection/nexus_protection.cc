@@ -14,8 +14,12 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/ui/actions/chrome_action_id.h"
+#include "chrome/browser/ui/page_action/page_action_controller.h"
+#include "chrome/browser/ui/tabs/public/tab_features.h"
 #include "chrome/common/chrome_paths.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
 #include "net/base/net_errors.h"
@@ -170,7 +174,24 @@ void NexusProtectionThrottle::MaybeAdd(
     content::NavigationThrottleRegistry& registry,
     const PrefService& prefs) {
   NexusProtectionService::Get().EnsureStarted();
-  if (prefs.GetBoolean(kProtectionEnabledPref)) {
+  const bool enabled = prefs.GetBoolean(kProtectionEnabledPref);
+  content::NavigationHandle& navigation = registry.GetNavigationHandle();
+  // "Protection on" in the location bar of the tab (ADR-0042, ADR-0044).
+  if (navigation.IsInPrimaryMainFrame()) {
+    tabs::TabInterface* tab =
+        tabs::TabInterface::MaybeGetFromContents(navigation.GetWebContents());
+    page_actions::PageActionController* page_actions =
+        tab && tab->GetTabFeatures()
+            ? tab->GetTabFeatures()->page_action_controller()
+            : nullptr;
+    if (page_actions && enabled) {
+      page_actions->Show(kActionNexusProtection);
+      page_actions->ShowSuggestionChip(kActionNexusProtection);
+    } else if (page_actions) {
+      page_actions->Hide(kActionNexusProtection);
+    }
+  }
+  if (enabled) {
     registry.AddThrottle(std::make_unique<NexusProtectionThrottle>(registry));
   }
 }
