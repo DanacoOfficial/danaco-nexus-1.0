@@ -25,8 +25,10 @@ export async function startPage(define: () => void, title?: StringKey): Promise<
   if (title) document.title = t(title);
   defineComponents();
   define();
-  // Side panels stay hidden until the page reports it has rendered.
-  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  // Side panels stay hidden until the page reports it has rendered. Lit renders in a microtask;
+  // a task later the first render is done. Not requestAnimationFrame: a panel that is not shown
+  // yet gets no frames on Windows, so it would never ask to be shown.
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
   globalThis.chrome?.send?.('showUI', []);
 }
 
