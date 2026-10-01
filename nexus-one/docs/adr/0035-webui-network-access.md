@@ -26,3 +26,8 @@ pytania. Chromium ma na takie przypadki listę wyjątków
 - Proces panelu może łączyć się z siecią; kompromitacja renderera panelu daje dostęp do tego, na
   co pozwala CSP i token usługi — tak samo jak w portalu tej usługi. Wpis w modelu zagrożeń.
 - Test `OnlyServicePanelsMayUseTheNetwork` pilnuje, by lista się nie rozrosła.
+
+## Uzupełnienie 2026-10-01 (ADR-0042)
+Strona nowej karty `chrome://nexus-newtab` dołącza do listy: odpowiada na pytania przez API
+asystenta bez otwierania panelu. Zakres celów nadal ogranicza `connect-src`; test nazywa się teraz
+`OnlyServicePagesMayUseTheNetwork`.
