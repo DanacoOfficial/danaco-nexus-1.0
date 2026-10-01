@@ -17,7 +17,7 @@ describe("pokaz instalacji", () => {
     const { container } = render(<PokazInstalacji />);
     expect(container.textContent).not.toContain("POBIERAM");
     expect(container.querySelector(".pokaz__monit-zainstaluj")?.textContent).toBe("Zainstaluj");
-    expect(screen.getByText("Kliknięcie „Pobieram”")).toBeTruthy();
+    expect(screen.getByText("Kliknięcie „Pobierz Nexus”")).toBeTruthy();
     expect(container.textContent).not.toContain("Klik „");
   });
 });

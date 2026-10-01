@@ -2,13 +2,13 @@
 // Treść, układ i ruch: landing/LANDING_PAGE_SPEC.md. Wartości wizualne: design-tokens.
 
 import { Fragment, useEffect, useRef, useState } from "react";
-import { CloudIcon, FileIcon, Logo, PauseIcon, PlayIcon, ToolIcon } from "../components/icons";
+import { CheckIcon, Logo, PauseIcon, PlayIcon } from "../components/icons";
 import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { LogotypStrony } from "../prerender/logotyp";
 import { ruchWyciszonySystemowo, ustawOgraniczonyRuch } from "../preferencje";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { useSamaAktualizacja } from "../pwa";
-import { ArrowRightIcon, DevicesIcon, KeyIcon } from "../shell/icons";
+import { ArrowRightIcon, GlobeIcon, PhoneIcon } from "../shell/icons";
 import { ScenaHero } from "./ScenaHero";
 import { InstallSection, PrzyciskInstalacji } from "./InstallSection";
 import {
@@ -30,7 +30,7 @@ import { SekcjaPolecen } from "./SekcjaPolecen";
 import { sciezka } from "../portal/trasy";
 import { SPRZEDAWCA } from "../portal/sprzedawca";
 import { HeroWarianty } from "./HeroWarianty";
-import { HERO_FAKTY, HERO_MARKA } from "./tresc";
+import { HERO_MARKA, HERO_ODZNAKI } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, useWejscieDoAplikacji } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
@@ -332,8 +332,35 @@ function Nawigacja() {
   );
 }
 
-/** Ikony kapsuł hero, po kolei: wynik w pliku, programy, wejście bez konta, pliki, urządzenia. */
-const IKONY_FAKTOW = [FileIcon, ToolIcon, KeyIcon, CloudIcon, DevicesIcon];
+/** Ikony odznak pierwszego ekranu, w kolejności `HERO_ODZNAKI`. */
+const IKONY_ODZNAK = [CheckIcon, CheckIcon, GlobeIcon, PhoneIcon];
+
+/** Odznaki pod przyciskami; „Bez rejestracji” prowadzi na konto próbne. */
+function OdznakiHero() {
+  return (
+    <ul className="mx-auto flex max-w-[45rem] flex-wrap justify-center gap-2" aria-label="W skrócie">
+      {HERO_ODZNAKI.map(({ etykieta, adres }, indeks) => {
+        const Ikona = IKONY_ODZNAK[indeks % IKONY_ODZNAK.length];
+        const ikona = <Ikona size={14} className="shrink-0 opacity-80" aria-hidden="true" />;
+        return (
+          <li key={etykieta} className="flex">
+            {adres ? (
+              <a href={adres} className="hero-odznaka">
+                {ikona}
+                <span className="odsylacz-w-tekscie">{etykieta}</span>
+              </a>
+            ) : (
+              <span className="hero-odznaka">
+                {ikona}
+                {etykieta}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function Hero() {
   const wejscie = useWejscieDoAplikacji();
@@ -354,21 +381,13 @@ function Hero() {
       <TloNaZywo nazwa="aurora" hero opcje={{ maska: "obie", intensywnosc: 0.9, wstega: 0.75 }} />
       <LukHero />
       <div className={`${PASMO} hero-tresc text-center`}>
-        <a
-          href="#zycie"
-          className="wejscie inline-flex items-center gap-2 rounded-full border border-line bg-raised/60 px-3.5 py-1.5 text-sm text-muted backdrop-blur transition-colors hover:text-fg"
-        >
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">Nowość</span>
-          Rozmowa głosowa po polsku
-          <ArrowRightIcon size={14} />
-        </a>
-        <h1 className="mt-10 font-heading text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.02] font-bold tracking-tighter text-balance">
+        <h1 className="font-heading text-[6rem] leading-[0.9] font-bold tracking-tighter sm:text-[clamp(8rem,17vw,15rem)]">
           <Kaskada tekst={HERO_MARKA} krok={1} className="aurora-tekst" />
         </h1>
-        <HeroWarianty style={{ "--opoznienie": opoznienieKroku(4) } as React.CSSProperties} />
+        <HeroWarianty style={{ "--opoznienie": opoznienieKroku(2) } as React.CSSProperties} />
         <div
-          className="wejscie mt-11 flex flex-col items-center justify-center gap-3 sm:flex-row"
-          style={{ "--opoznienie": opoznienieKroku(7) } as React.CSSProperties}
+          className="wejscie mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row"
+          style={{ "--opoznienie": opoznienieKroku(3) } as React.CSSProperties}
         >
           <PrzyciskInstalacji />
           <a
@@ -378,36 +397,11 @@ function Hero() {
             {wejscie.etykieta}
           </a>
         </div>
-        <p className="mt-5 text-sm text-muted">
-          Bez sklepu z aplikacjami · działa też w przeglądarce ·{" "}
-          <a href="#jak-dziala" className="odsylacz-w-tekscie">
-            Zobacz, jak działa
-          </a>
-        </p>
-        <p className="mt-3 text-sm">
-          <a href="/wyprobuj" className="odsylacz-w-tekscie">
-            Wejdź bez rejestracji
-          </a>{" "}
-          <span className="text-subtle">– otwiera się pełna aplikacja na koncie próbnym</span>
-        </p>
-        {/* Pięć kapsuł stoi w jednym wierszu na całą szerokość pasma (od logo do przycisku
-          instalacji). Węższe okno (poniżej 1280 px) i telefon zawijają je do kolejnych wierszy. */}
-        <ul
-          className="wejscie mt-12 flex w-full flex-wrap items-stretch justify-center gap-2 text-sm text-muted xl:flex-nowrap"
-          style={{ "--opoznienie": opoznienieKroku(8) } as React.CSSProperties}
-        >
-          {HERO_FAKTY.map((fakt, indeks) => {
-            const Ikona = IKONY_FAKTOW[indeks % IKONY_FAKTOW.length];
-            return (
-              <li key={fakt} className="hero-fakt whitespace-nowrap xl:flex-auto">
-                <Ikona size={15} className="hero-fakt-ikona shrink-0 text-accent" aria-hidden="true" />
-                {fakt}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="wejscie mt-6" style={{ "--opoznienie": opoznienieKroku(4) } as React.CSSProperties}>
+          <OdznakiHero />
+        </div>
       </div>
-      <div className={`${PASMO} wejscie mt-16 md:mt-24`} style={{ "--opoznienie": opoznienieKroku(9) } as React.CSSProperties}>
+      <div className={`${PASMO} wejscie mt-16 md:mt-24`} style={{ "--opoznienie": opoznienieKroku(5) } as React.CSSProperties}>
         <ScenaHero />
       </div>
     </section>

@@ -427,7 +427,7 @@
 .pokaz__etap {
   display: flex;
   align-items: flex-start;
-  /* Podpis zawija się w obrębie kolumny: „Kliknięcie „Pobieram”” nie mieści się w jednym wierszu
+  /* Podpis zawija się w obrębie kolumny: „Kliknięcie „Pobierz Nexus”” nie mieści się w jednym wierszu
      czwartej części sceny ani połowy ekranu telefonu i wchodził na numer sąsiedniego etapu. */
   min-width: 0;
   line-height: 1.5rem;

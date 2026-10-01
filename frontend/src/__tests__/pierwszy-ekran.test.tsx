@@ -1,11 +1,12 @@
 // Pierwszy ekran strony produktu i portalu: nazwa kategorii, oba profile odbiorców (decyzja 2.9)
-// i akapit pod hasłem w limicie słów (karty 6.1 i 6.6).
+// oraz hasła i odznaki pierwszego ekranu strony produktu (karty 6.1 i 6.6).
 
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { PrzyciskInstalacji } from "../landing/InstallSection";
 import { Brama } from "../landing/sekcje";
-import { HERO_WARIANTY, KARTY } from "../landing/tresc";
+import { HERO_ODZNAKI, HERO_WARIANTY, KARTY } from "../landing/tresc";
 import { Glowna } from "../portal/strony/Glowna";
 import { OFERTA } from "../portal/tresc";
 
@@ -18,21 +19,33 @@ afterEach(() => {
 const slowa = (tekst: string) => tekst.trim().split(/\s+/).filter((slowo) => slowo !== "–").length;
 
 describe("warianty pierwszego ekranu strony produktu", () => {
-  it("są trzy, każdy z hasłem, podhasłem i akapitem", () => {
+  it("są trzy, każdy z hasłem i podhasłem, bez akapitu", () => {
     expect(HERO_WARIANTY).toHaveLength(3);
     for (const wariant of HERO_WARIANTY) {
-      expect(wariant.haslo.length).toBeGreaterThan(0);
-      expect(wariant.podhaslo.length).toBeGreaterThan(0);
-      expect(slowa(wariant.akapit)).toBeLessThanOrEqual(40);
+      expect(Object.keys(wariant)).toEqual(["haslo", "podhaslo"]);
+      expect(slowa(wariant.haslo)).toBeGreaterThan(0);
+      expect(slowa(wariant.podhaslo)).toBeGreaterThan(0);
     }
   });
 
   it("nie używają form „sam”, pauzy ani nazw silnika", () => {
-    for (const tekst of HERO_WARIANTY.flatMap((wariant) => [wariant.haslo, wariant.podhaslo, wariant.akapit])) {
+    for (const tekst of HERO_WARIANTY.flatMap((wariant) => [wariant.haslo, wariant.podhaslo])) {
       expect(tekst).not.toMatch(/\bsam[aeiy]?\b/i);
       expect(tekst).not.toContain("—");
       expect(tekst).not.toMatch(/claude|anthropic|gpt|openai/i);
     }
+  });
+});
+
+describe("odznaki pierwszego ekranu", () => {
+  it("odznaka „Bez rejestracji” prowadzi na konto próbne, pozostałe są tekstem", () => {
+    expect(HERO_ODZNAKI.map((odznaka) => odznaka.etykieta)).toEqual([
+      "Bez instalacji",
+      "Bez rejestracji",
+      "Działa w przeglądarce",
+      "Windows · Android · iPhone",
+    ]);
+    expect(HERO_ODZNAKI.filter((odznaka) => odznaka.adres)).toEqual([{ etykieta: "Bez rejestracji", adres: "/wyprobuj" }]);
   });
 });
 
@@ -69,9 +82,9 @@ describe("pierwszy ekran portalu", () => {
 });
 
 describe("Brama na końcu strony produktu", () => {
-  it("zostawia przyciski bez zmian: „Pobieram” i „Zaloguj się”", () => {
-    render(<Brama instaluj={<a href="#instalacja">Pobieram</a>} />);
-    expect(screen.getByRole("link", { name: "Pobieram" })).toBeTruthy();
+  it("ma przyciski „Pobierz Nexus” i „Zaloguj się”", () => {
+    render(<Brama instaluj={<PrzyciskInstalacji />} />);
+    expect(screen.getByRole("link", { name: "Pobierz Nexus" })).toBeTruthy();
     expect(document.body.textContent).toMatch(/Zaloguj się/);
   });
 
