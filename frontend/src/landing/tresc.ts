@@ -7,7 +7,7 @@ import { OPIS_DANYCH_POZA_SERWEREM } from "../dane/opis-danych";
 /** Znak nad hasłami pierwszego ekranu. */
 export const HERO_MARKA = "Nexus.";
 
-/** Warianty pierwszego ekranu zmieniane w pętli (brzmienia właściciela z 1.10.2026). */
+/** Warianty pierwszego ekranu zmieniane w pętli (brzmienia właściciela). */
 export const HERO_WARIANTY = [
   {
     haslo: "Jedna aplikacja. Nieskończone możliwości.",
@@ -37,8 +37,8 @@ export interface WstepSekcji {
 }
 
 /**
- * Nagłówki dziesięciu sekcji opowieści strony, w kolejności wyświetlania (brzmienia właściciela
- * z 1.10.2026). Nagłówki bez kropki na końcu (decyzja 2.11), akapity dosłownie. Prywatność,
+ * Nagłówki dziesięciu sekcji opowieści strony, w kolejności wyświetlania (brzmienia
+ * właściciela). Nagłówki bez kropki na końcu (decyzja 2.11), akapity dosłownie. Prywatność,
  * Instalacja, Zaufanie, Cennik i Pytania stoją między sekcją 9 a 10 i mają własne nagłówki.
  */
 export const WSTEPY_SEKCJI = {

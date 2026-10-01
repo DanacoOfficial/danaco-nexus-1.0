@@ -181,8 +181,8 @@ describe("cennik na stronie produktu i w portalu", () => {
     expect(cennik.textContent).toContain("7 dni próbnych");
     unmount();
 
-    // Brama ma od 1.10.2026 wstęp „Przyszłość zaczyna się teraz” (brzmienie właściciela) bez zdania
-    // o okresie próbnym; dalej nie może obiecywać bezpłatności.
+    // Wstęp bramy („Przyszłość zaczyna się teraz”, brzmienie właściciela) nie mówi o okresie
+    // próbnym, ale też nie może obiecywać bezpłatności.
     const { container: brama } = render(<Brama instaluj={null} />);
     expect(brama.textContent).not.toMatch(DARMOWE);
   });
