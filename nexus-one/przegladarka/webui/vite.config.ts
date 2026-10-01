@@ -58,7 +58,12 @@ ${includes}
 export default defineConfig({
   root,
   base: './',
-  resolve: { conditions: ['nexus-source', 'module', 'browser', 'default'] },
+  resolve: {
+    conditions: ['nexus-source', 'module', 'browser', 'default'],
+    // Design System sources come from a sibling repository with its own node_modules; a second
+    // Lit copy registers a second 'lit-html' Trusted Types policy, which WebUI CSP rejects.
+    dedupe: ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'],
+  },
   build: {
     outDir: resolve(import.meta.dirname, 'dist'),
     emptyOutDir: true,

@@ -99,7 +99,7 @@ export class NexusWelcomeApp extends LitElement {
             </label>`,
         )}
         ${this.locked ? html`<p class="panel__muted">${t('welcomeProfileLocked')}</p>` : ''}
-        ${this.failed ? html`<nx-alert variant="danger">${t('errorTitle')}</nx-alert>` : ''}
+        ${this.failed ? html`<nx-alert tone="danger">${t('errorTitle')}</nx-alert>` : ''}
       </fieldset>
       <nx-button variant="primary" @click=${() => this.start()}>${t('welcomeStart')}</nx-button>
     </main>`;
