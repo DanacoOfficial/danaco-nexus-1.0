@@ -70,3 +70,19 @@ retencji: `sprzataj`. W środowisku bez ograniczeń (testy, rozwój) pierwszy kl
 Rozmowy, przebiegi i chmura przyjmują token przez `nexus.api.auth.oidc_zakres` (znacznik routera przed
 `require_session`), a `nexus.oidc.usluga.wymagaj_uslugi` odpowiada 402 kontom bez aktywnego planu.
 Punkty, kody błędów, strumień SSE i wdrożenie: [`docs/integracje/nexus-one.md`](../integracje/nexus-one.md).
+
+## Hasła aplikacji chmury urządzeń
+
+`POST /api/nexus-one/chmura/dostep` wydaje urządzeniu hasło aplikacji Nextcloud na własnym koncie Nextcloud
+klienta (`nexus.oidc.chmura`). Tabela `oidc_hasla_chmury` trzyma konto (`owner_id`), urządzenie, rodzinę,
+login Nextcloud, identyfikator tokenu w Nextcloud i jego unikalną nazwę — bez hasła i bez kluczy obcych:
+`usun_konto` kasuje rodziny i urządzenia w transakcji usunięcia konta, a wpis musi przetrwać do usunięcia
+hasła w Nextcloud. Wpis powstaje przed `occ user:auth-tokens:add`, więc przerwane wydanie zostawia ślad,
+po którym sprzątanie znajdzie token po nazwie.
+
+Model „oznacz, potem usuń”: każde unieważnienie rodziny (`_uniewaznij_rodziny` — wylogowanie, cofnięcie,
+zmiana hasła, ponowne użycie, nowe logowanie instalacji), cofnięcie urządzenia i usunięcie konta ustawiają
+`cofniecie_at` w tej samej transakcji; sprzątanie (`oznacz_wygasle`) dopisuje hasła urządzeń, które zniknęły
+z listy urządzeń (wygasłe logowanie, zablokowane konto). `cofnij_oznaczone` usuwa oznaczone hasła przez
+`occ user:auth-tokens:delete` po zapisie — od razu po zdarzeniach z interfejsu i `/oauth/revoke`,
+`/oauth/end-session`, a dla pozostałych i po błędach co godzinę w procesie roboczym.
