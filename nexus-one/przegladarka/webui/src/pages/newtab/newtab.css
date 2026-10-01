@@ -107,6 +107,18 @@ nexus-newtab-app {
   cursor: pointer;
 }
 
+.composer__mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.composer__mode-icon {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
 .composer__mode[aria-pressed='true'] {
   background: var(--nx-color-bg-surface);
   color: var(--nx-color-fg-default);
