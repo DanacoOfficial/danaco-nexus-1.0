@@ -24,6 +24,7 @@ w historii gita (commit 732208d). Obecny pakiet to kopie plików serwera zebrane
 | `sudo bash zmiany-poza-plikami-r3.sh` | prawa blokady Fluttera (root:programy-zapis 0664 + ACL kont grupy) i nakładki `bin/flutter`, `bin/dart` w miejscu dowiązań; idempotentny |
 | `sudo bash zmiany-poza-plikami-r4.sh` | prawa zapisu Fluttera do sprawdzenia wersji: `.git` i `bin/cache` dla grupy `programy-zapis` i ACL kont grupy; idempotentny |
 | `sudo bash zmiany-poza-plikami-r5.sh` | osobne JDK 21 i LanguageTool 6.6 agenta w `/danaco/programy` (pobranie z kontrolą SHA-256 w miejsce dowiązań do `/danaco/uslugi`) i wspólna pamięć Bazela `/danaco/cache/bazelisk`; idempotentny |
+| `sudo bash zmiany-poza-plikami-r6.sh` | osobne kopie PostgreSQL, Qdranta, Valkeya, FrankenPHP i Caddy agenta w `/danaco/programy/serwery` (kopiowane z instalacji usług po sprawdzeniu sum z `serwery-sumy.sha256`, w miejsce dowiązań do `/danaco/uslugi`) i nakładki `bin/` zamiast dowiązań; idempotentny |
 | `zbierz.sh DZIENNIK.tsv` | odświeża pakiet ze stanu serwera według dziennika zmian (kolumny: czas, wykonawca, plik_serwera, dzialanie, kopia, uzasadnienie) i przelicza `bazy.sha256` |
 | `sprawdz_bin.py`, `sprawdz_readme.py` | ścieżki w nakładkach `bin/` i README programów, których nie ma na dysku (ta sama reguła co test skilli) |
 | `sprawdz_zasoby.py` | czy `danaco_zasoby.py` widzi zasoby serwera (test bramki wymaga ponad 1000) |
@@ -60,6 +61,8 @@ osobnym poleceniem, gdy potrzeba powtórzyć zmianę na czystym serwerze:
 - `sudo bash zmiany-poza-plikami-r3.sh` – blokada Fluttera i nakładki `bin/flutter`, `bin/dart`.
 - `sudo bash zmiany-poza-plikami-r4.sh` – prawa Fluttera do sprawdzenia wersji (`.git`, `bin/cache`).
 - `sudo bash zmiany-poza-plikami-r5.sh` – JDK 21 i LanguageTool agenta, pamięć Bazela (opis niżej).
+- `sudo bash zmiany-poza-plikami-r6.sh` – PostgreSQL, Qdrant, Valkey, FrankenPHP i Caddy agenta oraz ich nakładki `bin/`
+  (opis niżej).
 
 Cel będący na serwerze dowiązaniem (`bin/flutter`, `bin/dart` przed skryptem r3) `wgraj.sh` pomija ze statusem
 `dowiazanie`: zapis w miejscu poszedłby przez dowiązanie i nadpisał plik programu w SDK. Dowiązanie na nakładkę
@@ -130,3 +133,28 @@ usługa zostaje w `/danaco/uslugi`.
   sieci, `/danaco/cache` tylko do odczytu) działają wyłącznie wersje pobrane wcześniej (9.2.0); nową wersję pobiera
   konto serwera (`USE_BAZEL_VERSION=<wersja> bazel --version`), po czym `zmiany-poza-plikami-r5.sh` wyrównuje prawa.
 - Maven systemowy w piaskownicy czyta `/etc/maven` (wpis `maven` w `ETC_DOZWOLONE`, `backend/nexus/agent/piaskownica.py`).
+
+## Serwery agenta poza /danaco/uslugi (tor zaległości Nexus One)
+
+Do 01.10.2026 `serwery/postgresql`, `qdrant`, `valkey`, `frankenphp` i `caddy` były dowiązaniami do instalacji usług
+Nexusa w `/danaco/uslugi`, a polecenia `bin/psql`, `bin/pg_dump`, `bin/qdrant`, `bin/valkey-*`, `bin/frankenphp` i `bin/caddy`
+dowiązaniami do nich – ten sam błąd co dawniej JDK: piaskownica `run_program` nie montuje `/danaco/uslugi`, więc dowiązania
+w niej nie działały, a Nexus ukrywał te programy jako usługi. Teraz narzędzia agenta mają osobne instalacje w `/danaco/programy`,
+a usługi (`danaco-nexus-postgres`, `-qdrant`, `-valkey`, `-chmura` i `danaco-caddy`) zostają w `/danaco/uslugi` bez zmian.
+
+- `serwery/<składnik>` to katalog `root:root` 0755 z tymi samymi plikami co instalacja usługi (PostgreSQL 18.6, Qdrant 1.19.1,
+  Valkey 9.1.2, FrankenPHP 1.12.7, Caddy 2.11.4 z `caddy-limit`); wersje i sumy w `WERSJA`, sumy plików, z których skrypt
+  kopiuje, w `serwery-sumy.sha256`. Instalacje usług są kompilacjami własnymi albo rozpakowanym pakietem `deb`, więc
+  zamiast pobierać z sieci skrypt kopiuje je lokalnie; źródło o innej sumie (inna wersja) zatrzymuje skrypt, a pełne
+  porównanie źródło–kopia (suma każdego pliku, cel każdego dowiązania) poprzedza zamianę dowiązania.
+- Nakładki `bin/` (36 narzędzi PostgreSQL, `qdrant`, `valkey-server`, `valkey-cli`, `valkey-benchmark`, `frankenphp`, `caddy`)
+  to skrypty `#!/bin/sh` z `exec` na plik w `serwery/<składnik>`; nakładki PostgreSQL ustawiają `LD_LIBRARY_PATH` biblioteki libpq.
+  `nakladka.sh` i `srodowisko.sh` instalacji usługi nie są kopiowane.
+- `bin/claude` zostaje dowiązaniem do `/danaco/uslugi/claude` (zasada właściciela: nie instaluje się innych kopii Claude Code).
+- Skrypt nie zostawia kopii zapasowych: kopia powstaje obok pod nazwą `.<składnik>.nowy`, a stare dowiązanie znika po udanej zamianie.
+  Kolejność na serwerze, na którym dowiązania jeszcze są: `sudo bash zmiany-poza-plikami-r6.sh`, potem `sudo bash wgraj.sh --sucho`
+  (wszystko „zgodny”). Wcześniejsze `wgraj.sh --przywroc` nie nadpisze opisów w usługach: ich suma na dysku różni się od sumy z bazy,
+  więc plik dostaje status „serwer-nowszy”.
+- Próba: pole `proba` 42 poleceń w odtworzonej piaskownicy `run_program` (42/42) oraz próby funkcjonalne (initdb, start i psql,
+  pg_dump; Valkey ping i set/get; Qdrant healthz i kolekcja; Caddy validate i serwer; FrankenPHP php-cli) – 5/5, bez sieci,
+  w piaskownicy `/danaco/uslugi` nie istnieje.
