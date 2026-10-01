@@ -12,6 +12,8 @@ import {
   type CloudEntry,
   type CloudQuota,
   type CloudShare,
+  type FileVersion,
+  type TrashItem,
 } from '../../nexus-cloud.js';
 import { defineElement, pageBridge } from '../../page.js';
 import { authorizedFetch, ServiceError } from '../../services.js';
@@ -62,6 +64,12 @@ export class NexusCloudApp extends LitElement {
     draft: { state: true },
     copied: { state: true },
     editing: { state: true },
+    actions: { state: true },
+    renaming: { state: true },
+    confirmDelete: { state: true },
+    creatingFolder: { state: true },
+    trashItems: { state: true },
+    versions: { state: true },
   };
 
   declare config: ServiceConfig | undefined;
@@ -79,6 +87,15 @@ export class NexusCloudApp extends LitElement {
   declare draft: ShareDraft;
   declare copied: string | undefined;
   declare editing: Editing | undefined;
+  /** Path of the item whose actions (rename, versions, delete) are open. */
+  declare actions: string | undefined;
+  declare renaming: string | undefined;
+  declare confirmDelete: string | undefined;
+  declare creatingFolder: boolean;
+  /** The trash while it is shown. */
+  declare trashItems: TrashItem[] | undefined;
+  /** Versions of a file while they are shown. */
+  declare versions: { entry: CloudEntry; items: FileVersion[] } | undefined;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -91,6 +108,7 @@ export class NexusCloudApp extends LitElement {
     this.path = '/';
     this.query = '';
     this.draft = { ...EMPTY_DRAFT };
+    this.creatingFolder = false;
   }
 
   protected override createRenderRoot() {
@@ -199,6 +217,124 @@ export class NexusCloudApp extends LitElement {
   /** Takes the cloud's newer version into the editor (local changes are dropped). */
   async loadNewer() {
     await this.edit(this.editing!.entry);
+  }
+
+  /** Opens or closes the actions of `entry`. */
+  toggleActions(entry: CloudEntry) {
+    this.actions = this.actions === entry.path ? undefined : entry.path;
+    this.renaming = undefined;
+    this.confirmDelete = undefined;
+  }
+
+  async createFolder(name: string) {
+    const clean = name.trim();
+    if (!clean) return;
+    this.clearError();
+    try {
+      await this.cloud.ensureFolder(joinPath(this.path, clean));
+      this.creatingFolder = false;
+      await this.load();
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async rename(entry: CloudEntry, name: string) {
+    const clean = name.trim();
+    if (!clean || clean === entry.name) {
+      this.renaming = undefined;
+      return;
+    }
+    this.clearError();
+    try {
+      await this.cloud.rename(entry.path, clean);
+      this.renaming = undefined;
+      this.actions = undefined;
+      await this.reload();
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  /** The first click asks, the second moves the item to the trash. */
+  async deleteEntry(entry: CloudEntry) {
+    if (this.confirmDelete !== entry.path) {
+      this.confirmDelete = entry.path;
+      return;
+    }
+    this.clearError();
+    try {
+      await this.cloud.remove([entry.path]);
+      this.confirmDelete = undefined;
+      this.actions = undefined;
+      await this.reload();
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  /** The open folder, or the search results when searching. */
+  private async reload() {
+    if (this.results) {
+      await this.search(this.query);
+    } else {
+      await this.load();
+    }
+  }
+
+  async showTrash() {
+    if (this.trashItems) {
+      this.trashItems = undefined;
+      return;
+    }
+    this.clearError();
+    try {
+      this.trashItems = await this.cloud.trash();
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async restoreTrash(item: TrashItem) {
+    this.clearError();
+    try {
+      await this.cloud.restoreTrash(item.id);
+      this.trashItems = this.trashItems?.filter((entry) => entry.id !== item.id);
+      await this.load();
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async showVersions(entry: CloudEntry) {
+    this.clearError();
+    try {
+      this.versions = { entry, items: await this.cloud.versions(entry.path) };
+      this.actions = undefined;
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async downloadVersion(version: FileVersion) {
+    const { entry } = this.versions!;
+    try {
+      this.saveFile(await this.cloud.downloadVersion(entry.path, version.id), entry.name);
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async restoreVersion(version: FileVersion) {
+    const { entry } = this.versions!;
+    this.clearError();
+    try {
+      await this.cloud.restoreVersion(entry.path, version.id);
+      this.versions = { entry, items: await this.cloud.versions(entry.path) };
+      await this.load();
+    } catch (error) {
+      this.fail(error);
+    }
   }
 
   async up() {
@@ -379,9 +515,22 @@ export class NexusCloudApp extends LitElement {
           <nx-button
             size="sm"
             variant="secondary"
+            @click=${() => (this.creatingFolder = !this.creatingFolder)}
+            >${t('cloudNewFolder')}</nx-button
+          >
+          <nx-button
+            size="sm"
+            variant="secondary"
             ?disabled=${!!this.uploading}
             @click=${() => void this.backupProfile()}
             >${t('cloudBackup')}</nx-button
+          >
+          <nx-button
+            size="sm"
+            variant="ghost"
+            aria-pressed=${this.trashItems ? 'true' : 'false'}
+            @click=${() => void this.showTrash()}
+            >${t('cloudTrash')}</nx-button
           >
           <nx-button
             size="sm"
@@ -390,6 +539,27 @@ export class NexusCloudApp extends LitElement {
             >${t('cloudOpenPortal')}</nx-button
           >
         </div>
+        ${
+          this.creatingFolder
+            ? html`<form
+                class="inline-form"
+                @submit=${(e: Event) => {
+                  e.preventDefault();
+                  const input = (e.target as HTMLFormElement).elements.namedItem(
+                    'name',
+                  ) as HTMLInputElement;
+                  void this.createFolder(input.value);
+                }}
+              >
+                <input
+                  name="name"
+                  aria-label=${t('cloudFolderName')}
+                  placeholder=${t('cloudFolderName')}
+                />
+                <nx-button size="sm" type="submit">${t('cloudCreate')}</nx-button>
+              </form>`
+            : nothing
+        }
         ${this.uploading ? html`<nx-progress label=${t('cloudUploading', this.uploading)}></nx-progress>` : nothing}
         ${this.renderError()}
         ${
@@ -407,7 +577,8 @@ export class NexusCloudApp extends LitElement {
         }
         ${this.renderQuota()}
       </section>
-      ${this.renderEditor()} ${this.renderSharing()} ${this.renderDownloads()}`;
+      ${this.renderEditor()} ${this.renderVersions()} ${this.renderSharing()} ${this.renderTrash()}
+      ${this.renderDownloads()}`;
   }
 
   private renderError() {
@@ -446,7 +617,127 @@ export class NexusCloudApp extends LitElement {
       <nx-button size="sm" variant="ghost" @click=${() => void this.share(entry)}
         >${t('cloudShare')}</nx-button
       >
+      <button
+        type="button"
+        class="link-button item__more"
+        aria-label=${t('cloudMore', entry.name)}
+        aria-expanded=${this.actions === entry.path ? 'true' : 'false'}
+        @click=${() => this.toggleActions(entry)}
+      >
+        ⋯
+      </button>
+      ${this.actions === entry.path ? this.renderActions(entry) : nothing}
     </li>`;
+  }
+
+  private renderActions(entry: CloudEntry) {
+    if (this.renaming === entry.path) {
+      return html`<form
+        class="inline-form item__actions"
+        @submit=${(e: Event) => {
+          e.preventDefault();
+          const input = (e.target as HTMLFormElement).elements.namedItem(
+            'name',
+          ) as HTMLInputElement;
+          void this.rename(entry, input.value);
+        }}
+      >
+        <input name="name" aria-label=${t('cloudNewName')} .value=${entry.name} />
+        <nx-button size="sm" type="submit">${t('cloudSave')}</nx-button>
+      </form>`;
+    }
+    return html`<div class="item__actions" role="group" aria-label=${t('cloudMore', entry.name)}>
+      <nx-button size="sm" variant="ghost" @click=${() => (this.renaming = entry.path)}
+        >${t('cloudRename')}</nx-button
+      >
+      ${
+        entry.type === 'file'
+          ? html`<nx-button size="sm" variant="ghost" @click=${() => void this.showVersions(entry)}
+              >${t('cloudVersions')}</nx-button
+            >`
+          : nothing
+      }
+      <nx-button size="sm" variant="ghost" @click=${() => void this.deleteEntry(entry)}
+        >${this.confirmDelete === entry.path ? t('cloudDeleteConfirm') : t('cloudDelete')}</nx-button
+      >
+    </div>`;
+  }
+
+  private renderTrash() {
+    const items = this.trashItems;
+    if (!items) return nothing;
+    return html`<section class="panel" aria-labelledby="cloud-trash">
+      <h2 class="panel__title" id="cloud-trash">${t('cloudTrash')}</h2>
+      ${
+        items.length
+          ? html`<ul class="item-list">
+              ${items.map(
+                (item) =>
+                  html`<li class="item">
+                    <div class="item__main">
+                      <span class="item__title"
+                        >${item.type === 'folder' ? '📁' : '📄'} ${item.name}</span
+                      >
+                      <span class="item__meta">${item.original}</span>
+                    </div>
+                    <nx-button
+                      size="sm"
+                      variant="ghost"
+                      @click=${() => void this.restoreTrash(item)}
+                      >${t('cloudRestore')}</nx-button
+                    >
+                  </li>`,
+              )}
+            </ul>`
+          : html`<p class="panel__muted">${t('cloudTrashEmpty')}</p>`
+      }
+    </section>`;
+  }
+
+  private renderVersions() {
+    const versions = this.versions;
+    if (!versions) return nothing;
+    return html`<section class="panel" aria-labelledby="cloud-versions">
+      <h2 class="panel__title" id="cloud-versions">
+        ${t('cloudVersions')}: ${versions.entry.name}
+      </h2>
+      ${
+        versions.items.length
+          ? html`<ul class="item-list">
+              ${versions.items.map(
+                (version) =>
+                  html`<li class="item">
+                    <div class="item__main">
+                      <span class="item__title"
+                        >${version.modified ? new Date(version.modified).toLocaleString() : version.id}</span
+                      >
+                      ${
+                        version.size === null
+                          ? nothing
+                          : html`<span class="item__meta">${formatBytes(version.size)}</span>`
+                      }
+                    </div>
+                    <nx-button
+                      size="sm"
+                      variant="ghost"
+                      @click=${() => void this.downloadVersion(version)}
+                      >${t('cloudDownload')}</nx-button
+                    >
+                    <nx-button
+                      size="sm"
+                      variant="ghost"
+                      @click=${() => void this.restoreVersion(version)}
+                      >${t('cloudRestore')}</nx-button
+                    >
+                  </li>`,
+              )}
+            </ul>`
+          : html`<p class="panel__muted">${t('cloudVersionsEmpty')}</p>`
+      }
+      <nx-button size="sm" variant="ghost" @click=${() => (this.versions = undefined)}
+        >${t('close')}</nx-button
+      >
+    </section>`;
   }
 
   private renderEditor() {

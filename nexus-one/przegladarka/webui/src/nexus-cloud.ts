@@ -91,6 +91,25 @@ export function saveBlob(blob: Blob, name: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** An item of the cloud's trash (`GET /api/cloud/kosz`), newest deletion first. */
+export interface TrashItem {
+  id: string;
+  name: string;
+  /** Where it was, relative to the account's files. */
+  original: string;
+  type: 'file' | 'folder';
+  size: number | null;
+  /** Unix seconds of the deletion. */
+  deleted: number | null;
+}
+
+/** A previous version of a file (`GET /api/cloud/wersje`), newest first. */
+export interface FileVersion {
+  id: string;
+  modified: string | null;
+  size: number | null;
+}
+
 /** Client of the Nexus file API over a fetch that adds the account's token. */
 export class NexusCloud {
   constructor(
@@ -172,6 +191,37 @@ export class NexusCloud {
       await this.send('DELETE', base).catch(() => undefined);
       throw error;
     }
+  }
+
+  async rename(path: string, name: string): Promise<void> {
+    await this.send('POST', '/api/cloud/zmien-nazwe', { path, name });
+  }
+
+  /** Moves files and folders to the cloud's trash. */
+  async remove(paths: string[]): Promise<void> {
+    await this.send('POST', '/api/cloud/usun', { paths });
+  }
+
+  trash() {
+    return this.json<TrashItem[]>('GET', '/api/cloud/kosz');
+  }
+
+  async restoreTrash(id: string): Promise<void> {
+    await this.send('POST', '/api/cloud/kosz/przywroc', { id });
+  }
+
+  versions(path: string) {
+    return this.json<FileVersion[]>('GET', `/api/cloud/wersje?${new URLSearchParams({ path })}`);
+  }
+
+  async downloadVersion(path: string, version: string): Promise<Blob> {
+    const query = new URLSearchParams({ path, version });
+    return (await this.send('GET', `/api/cloud/wersje/pobierz?${query}`)).blob();
+  }
+
+  /** Brings back a version; the current content stays as a version too. */
+  async restoreVersion(path: string, version: string): Promise<void> {
+    await this.send('POST', '/api/cloud/wersje/przywroc', { path, version });
   }
 
   /** Creates the folder `path`; an existing folder is fine. */

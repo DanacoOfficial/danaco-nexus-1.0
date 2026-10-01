@@ -504,3 +504,185 @@ describe('cloud panel', () => {
     expect(textOf(broken)).toContain('Something went wrong');
   });
 });
+
+describe('cloud panel file management', () => {
+  /** Answers the management API like Nexus: folders, rename, trash and versions. */
+  function manage(seen: Seen): Response | undefined {
+    const route = `${seen.method} ${seen.url.pathname}`;
+    if (route === 'POST /api/cloud/folder') return json({}, 201);
+    if (route === 'POST /api/cloud/zmien-nazwe') return json(entry('/renamed.pdf', 'file'));
+    if (route === 'POST /api/cloud/usun') return json({ ok: true, deleted: 1 });
+    if (route === 'GET /api/cloud/kosz') {
+      return json([
+        {
+          id: 'old.txt.d1',
+          name: 'old.txt',
+          original: '/old.txt',
+          type: 'file',
+          size: 3,
+          deleted: 1,
+        },
+        { id: 'Dir.d2', name: 'Dir', original: '/Dir', type: 'folder', size: null, deleted: 2 },
+      ]);
+    }
+    if (route === 'POST /api/cloud/kosz/przywroc') return json({ ok: true });
+    if (route === 'GET /api/cloud/wersje') {
+      return json([
+        { id: '1700000000', modified: '2026-09-29T10:00:00Z', size: 10 },
+        { id: '1600000000', modified: null, size: null },
+      ]);
+    }
+    if (route === 'GET /api/cloud/wersje/pobierz') return new Response('old-bytes');
+    if (route === 'POST /api/cloud/wersje/przywroc') return json(entry('/report.pdf', 'file'));
+    return undefined;
+  }
+
+  const bodyOf = async (route: string) => {
+    const seen = requests.find((r) => `${r.method} ${r.url.pathname}` === route)!;
+    return JSON.parse(await seen.body!.text()) as unknown;
+  };
+
+  it('creates folders, renames and deletes after a confirmation', async () => {
+    const element = app(manage);
+    await until(() => textOf(element).includes('report.pdf'));
+    click(button(element, 'New folder'));
+    await settle(element);
+    const form = element.querySelector<HTMLFormElement>('.inline-form')!;
+    form.querySelector<HTMLInputElement>('[name=name]')!.value = '  ';
+    form.requestSubmit();
+    await settle(element);
+    expect(requests.some((r) => r.url.pathname === '/api/cloud/folder')).toBe(false);
+    form.querySelector<HTMLInputElement>('[name=name]')!.value = 'Faktury';
+    form.requestSubmit();
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/folder'));
+    expect(await bodyOf('POST /api/cloud/folder')).toEqual({ path: '/Faktury' });
+    await until(() => !element.creatingFolder);
+
+    click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
+    await settle(element);
+    click(button(element, 'Rename'));
+    await settle(element);
+    const rename = element.querySelector<HTMLFormElement>('.item__actions')!;
+    rename.requestSubmit();
+    await settle(element);
+    expect(requests.some((r) => r.url.pathname === '/api/cloud/zmien-nazwe')).toBe(false);
+    click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
+    click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
+    await settle(element);
+    click(button(element, 'Rename'));
+    await settle(element);
+    const field = element.querySelector<HTMLInputElement>('.item__actions [name=name]')!;
+    field.value = 'renamed.pdf';
+    element.querySelector<HTMLFormElement>('.item__actions')!.requestSubmit();
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/zmien-nazwe'));
+    expect(await bodyOf('POST /api/cloud/zmien-nazwe')).toEqual({
+      path: '/report.pdf',
+      name: 'renamed.pdf',
+    });
+
+    await until(() => element.actions === undefined);
+    click(element.querySelector<HTMLElement>('[aria-label="More for Projects"]')!);
+    await settle(element);
+    expect(element.querySelector('.item__actions')!.textContent).not.toContain('Versions');
+    click(button(element, 'Delete'));
+    await settle(element);
+    expect(requests.some((r) => r.url.pathname === '/api/cloud/usun')).toBe(false);
+    click(button(element, 'Move to trash?'));
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/usun'));
+    expect(await bodyOf('POST /api/cloud/usun')).toEqual({ paths: ['/Projects'] });
+  });
+
+  it('restores from the trash and brings back versions', async () => {
+    const element = app(manage);
+    const saved: string[] = [];
+    element.saveFile = (_blob, name) => void saved.push(name);
+    await until(() => textOf(element).includes('report.pdf'));
+    click(button(element, 'Trash'));
+    await until(() => textOf(element).includes('old.txt'));
+    expect(textOf(element)).toContain('/Dir');
+    click(button(element, 'Restore'));
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/kosz/przywroc'));
+    expect(await bodyOf('POST /api/cloud/kosz/przywroc')).toEqual({ id: 'old.txt.d1' });
+    await until(() => element.trashItems?.length === 1);
+    click(button(element, 'Trash'));
+    await settle(element);
+    expect(element.trashItems).toBeUndefined();
+
+    click(element.querySelector<HTMLElement>('[aria-label="More for report.pdf"]')!);
+    await settle(element);
+    click(button(element, 'Versions'));
+    await until(() => textOf(element).includes('Versions: report.pdf'));
+    const section = element.querySelector('[aria-labelledby="cloud-versions"]')!;
+    click(
+      [...section.querySelectorAll<HTMLElement>('nx-button')].find(
+        (b) => textOf(b).trim() === 'Download',
+      )!,
+    );
+    await until(() => saved.length === 1);
+    expect(saved).toEqual(['report.pdf']);
+    click(
+      [...section.querySelectorAll<HTMLElement>('nx-button')].find(
+        (b) => textOf(b).trim() === 'Restore',
+      )!,
+    );
+    await until(() => requests.some((r) => r.url.pathname === '/api/cloud/wersje/przywroc'));
+    expect(await bodyOf('POST /api/cloud/wersje/przywroc')).toEqual({
+      path: '/report.pdf',
+      version: '1700000000',
+    });
+    click(button(element, 'Close'));
+    await settle(element);
+    expect(element.versions).toBeUndefined();
+  });
+
+  it('shows an empty trash, no versions and failures', async () => {
+    let failing = false;
+    const element = app((seen) => {
+      if (
+        failing &&
+        seen.url.pathname !== '/api/cloud/lista' &&
+        seen.url.pathname !== '/api/cloud/miejsce'
+      ) {
+        return json({ detail: 'down' }, 500);
+      }
+      if (seen.url.pathname === '/api/cloud/kosz') return json([]);
+      if (seen.url.pathname === '/api/cloud/wersje') return json([]);
+      return undefined;
+    });
+    await until(() => textOf(element).includes('report.pdf'));
+    await element.showTrash();
+    await settle(element);
+    expect(textOf(element)).toContain('The trash is empty.');
+    const report = folders['/']![1]!;
+    await element.showVersions(report);
+    await settle(element);
+    expect(textOf(element)).toContain('No previous versions.');
+    failing = true;
+    element.trashItems = undefined;
+    for (const action of [
+      () => element.showTrash(),
+      () => element.createFolder('X'),
+      () => element.rename(report, 'Y'),
+      () => element.showVersions(report),
+      () =>
+        element.restoreTrash({
+          id: 'a',
+          name: 'a',
+          original: '/a',
+          type: 'file',
+          size: 1,
+          deleted: 1,
+        }),
+      () => element.downloadVersion({ id: '1', modified: null, size: null }),
+      () => element.restoreVersion({ id: '1', modified: null, size: null }),
+    ]) {
+      element.error = undefined;
+      await action();
+      expect(element.error).toBe('cloudUnavailable');
+    }
+    element.confirmDelete = report.path;
+    element.error = undefined;
+    await element.deleteEntry(report);
+    expect(element.error).toBe('cloudUnavailable');
+  });
+});

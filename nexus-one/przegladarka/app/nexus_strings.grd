@@ -606,6 +606,45 @@
       <message name="IDS_NEXUS_NEWTAB_ATTACH_REMOVE" desc="Accessible name of the button removing an attachment; $1 is the file name.">
         Remove attachment <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>
+      <message name="IDS_NEXUS_CLOUD_NEW_FOLDER" desc="Button creating a folder in Nexus Cloud.">
+        New folder
+      </message>
+      <message name="IDS_NEXUS_CLOUD_FOLDER_NAME" desc="Field with the name of a new folder.">
+        Folder name
+      </message>
+      <message name="IDS_NEXUS_CLOUD_CREATE" desc="Button creating the folder.">
+        Create
+      </message>
+      <message name="IDS_NEXUS_CLOUD_MORE" desc="Accessible name of the button with more actions for a file; $1 is its name.">
+        More for <ph name="VALUE_1">$1<ex>example</ex></ph>
+      </message>
+      <message name="IDS_NEXUS_CLOUD_RENAME" desc="Action renaming a file or folder.">
+        Rename
+      </message>
+      <message name="IDS_NEXUS_CLOUD_NEW_NAME" desc="Field with the new name of a file or folder.">
+        New name
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DELETE" desc="Action moving a file or folder to the trash.">
+        Delete
+      </message>
+      <message name="IDS_NEXUS_CLOUD_DELETE_CONFIRM" desc="Second click of Delete: confirms moving to the trash.">
+        Move to trash?
+      </message>
+      <message name="IDS_NEXUS_CLOUD_TRASH" desc="Button and list of deleted Nexus Cloud files.">
+        Trash
+      </message>
+      <message name="IDS_NEXUS_CLOUD_TRASH_EMPTY" desc="The trash has nothing in it.">
+        The trash is empty.
+      </message>
+      <message name="IDS_NEXUS_CLOUD_RESTORE" desc="Brings back a deleted file or a previous version.">
+        Restore
+      </message>
+      <message name="IDS_NEXUS_CLOUD_VERSIONS" desc="Action and list of previous versions of a file.">
+        Versions
+      </message>
+      <message name="IDS_NEXUS_CLOUD_VERSIONS_EMPTY" desc="A file has no previous versions.">
+        No previous versions.
+      </message>
       <message name="IDS_NEXUS_SETTINGS_MANAGED_BY" desc="Shows the organisation whose policies apply to the profile; $1 is its name.">
         Managed by <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>
