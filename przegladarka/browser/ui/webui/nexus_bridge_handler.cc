@@ -85,6 +85,9 @@ void NexusBridgeHandler::RegisterMessages() {
   add("getProfileKind", &NexusBridgeHandler::HandleGetProfileKind);
   add("getSyncStatus", &NexusBridgeHandler::HandleGetSyncStatus);
   add("openPanel", &NexusBridgeHandler::HandleOpenPanel);
+  add("listShortcuts", &NexusBridgeHandler::HandleListShortcuts);
+  add("addShortcut", &NexusBridgeHandler::HandleAddShortcut);
+  add("removeShortcut", &NexusBridgeHandler::HandleRemoveShortcut);
   add("setProfileKind", &NexusBridgeHandler::HandleSetProfileKind);
   add("listCollections", &NexusBridgeHandler::HandleListCollections);
   add("createCollection", &NexusBridgeHandler::HandleCreateCollection);
@@ -352,6 +355,56 @@ void NexusBridgeHandler::HandleOpenPanel(const base::ListValue& args) {
     return;
   }
   Resolve(args[0], base::Value());
+}
+
+void NexusBridgeHandler::HandleListShortcuts(const base::ListValue& args) {
+  Resolve(args[0],
+          base::Value(delegate_->Prefs().GetList(kNewTabShortcutsPref).Clone()));
+}
+
+void NexusBridgeHandler::HandleAddShortcut(const base::ListValue& args) {
+  const std::string* title = StringArg(args, 1);
+  const std::string* spec = StringArg(args, 2);
+  const GURL url(spec ? *spec : std::string());
+  if (!title || !url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
+    Reject(args[0], "invalid_request", "A shortcut needs an http(s) address");
+    return;
+  }
+  std::string name(base::TrimWhitespaceASCII(*title, base::TRIM_ALL));
+  if (name.empty()) {
+    name = url.GetHost();
+  }
+  if (name.size() > kMaxShortcutTitleLength) {
+    Reject(args[0], "invalid_request", "The name is too long");
+    return;
+  }
+  base::ListValue shortcuts =
+      delegate_->Prefs().GetList(kNewTabShortcutsPref).Clone();
+  // The same address again renames its shortcut.
+  shortcuts.EraseIf([&](const base::Value& shortcut) {
+    const std::string* existing = shortcut.GetDict().FindString("url");
+    return existing && *existing == url.spec();
+  });
+  if (shortcuts.size() >= kMaxShortcuts) {
+    Reject(args[0], "limit", "Too many shortcuts");
+    return;
+  }
+  shortcuts.Append(
+      base::DictValue().Set("title", std::move(name)).Set("url", url.spec()));
+  delegate_->Prefs().SetList(kNewTabShortcutsPref, shortcuts.Clone());
+  Resolve(args[0], base::Value(std::move(shortcuts)));
+}
+
+void NexusBridgeHandler::HandleRemoveShortcut(const base::ListValue& args) {
+  const std::string* url = StringArg(args, 1);
+  base::ListValue shortcuts =
+      delegate_->Prefs().GetList(kNewTabShortcutsPref).Clone();
+  shortcuts.EraseIf([&](const base::Value& shortcut) {
+    const std::string* existing = shortcut.GetDict().FindString("url");
+    return url && existing && *existing == *url;
+  });
+  delegate_->Prefs().SetList(kNewTabShortcutsPref, shortcuts.Clone());
+  Resolve(args[0], base::Value(std::move(shortcuts)));
 }
 
 void NexusBridgeHandler::HandleGetProfileKind(const base::ListValue& args) {

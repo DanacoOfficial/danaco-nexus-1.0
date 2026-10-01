@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "base/memory/raw_ptr.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/test/simple_test_clock.h"
 #include "components/prefs/testing_pref_service.h"
@@ -232,6 +233,34 @@ TEST_F(NexusBridgeHandlerTest, ReportsServiceConfigWithSignInState) {
   const auto& signed_out = Send("getServiceConfig");
   EXPECT_EQ(signed_out.arg3()->GetDict().FindBool("signedIn"), false);
   EXPECT_EQ(*signed_out.arg3()->GetDict().FindString("accountEmail"), "");
+}
+
+TEST_F(NexusBridgeHandlerTest, KeepsShortcutsAddedOnTheNewTab) {
+  EXPECT_TRUE(Send("listShortcuts").arg3()->GetList().empty());
+  const auto add = [&](const char* title, const char* url) {
+    return Succeeded(
+        Send("addShortcut", base::ListValue().Append(title).Append(url)));
+  };
+  EXPECT_TRUE(add("  Poczta ", "https://mail.example/"));
+  EXPECT_TRUE(add("", "https://www.example.com/a"));
+  EXPECT_FALSE(add("Local", "file:///etc/passwd"));
+  EXPECT_FALSE(add(std::string(101, 'x').c_str(), "https://x.example/"));
+  // The same address renames its shortcut and moves it to the end.
+  EXPECT_TRUE(add("Mail", "https://mail.example/"));
+  const base::ListValue& shortcuts = prefs_.GetList(kNewTabShortcutsPref);
+  ASSERT_EQ(shortcuts.size(), 2u);
+  EXPECT_EQ(*shortcuts[0].GetDict().FindString("title"), "www.example.com");
+  EXPECT_EQ(*shortcuts[1].GetDict().FindString("title"), "Mail");
+  for (int i = 0; i < 10; ++i) {
+    EXPECT_TRUE(add("n", base::StrCat({"https://", base::NumberToString(i),
+                                       ".example/"})
+                             .c_str()));
+  }
+  EXPECT_FALSE(add("too many", "https://13.example/"));
+  const auto& removed = Send(
+      "removeShortcut", base::ListValue().Append("https://mail.example/"));
+  EXPECT_EQ(removed.arg3()->GetList().size(), 11u);
+  EXPECT_EQ(Send("listShortcuts").arg3()->GetList().size(), 11u);
 }
 
 TEST_F(NexusBridgeHandlerTest, ListsWebTopSitesOnly) {

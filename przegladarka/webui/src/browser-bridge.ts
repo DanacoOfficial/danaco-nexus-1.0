@@ -172,6 +172,11 @@ export interface BrowserBridge {
   getSyncStatus(): Promise<SyncStatus>;
   /** Opens a module of the side panel in the page's window. */
   openPanel(module: PanelModule): Promise<void>;
+  /** Shortcuts the user added on the new tab page, in the order added. */
+  listShortcuts(): Promise<TopSite[]>;
+  /** Adds (or renames) a shortcut; returns all shortcuts. Rejected beyond 12. */
+  addShortcut(title: string, url: string): Promise<TopSite[]>;
+  removeShortcut(url: string): Promise<TopSite[]>;
 }
 
 interface WebUIResponseTarget {
@@ -358,5 +363,14 @@ export class ChromeBridge implements BrowserBridge {
   }
   openPanel(module: PanelModule) {
     return this.send<undefined>('openPanel', module);
+  }
+  listShortcuts() {
+    return this.send<TopSite[]>('listShortcuts');
+  }
+  addShortcut(title: string, url: string) {
+    return this.send<TopSite[]>('addShortcut', title, url);
+  }
+  removeShortcut(url: string) {
+    return this.send<TopSite[]>('removeShortcut', url);
   }
 }

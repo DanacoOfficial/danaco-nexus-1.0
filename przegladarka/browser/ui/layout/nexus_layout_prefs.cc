@@ -10,6 +10,7 @@ namespace nexus {
 void RegisterLayoutProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(kRailVisiblePref, true);
   registry->RegisterBooleanPref(kConversationCollapsedPref, false);
+  registry->RegisterListPref(kNewTabShortcutsPref);
 }
 
 }  // namespace nexus

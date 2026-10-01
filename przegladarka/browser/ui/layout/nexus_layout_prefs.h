@@ -13,6 +13,9 @@ namespace nexus {
 inline constexpr char kRailVisiblePref[] = "nexus.layout.rail_visible";
 inline constexpr char kConversationCollapsedPref[] =
     "nexus.layout.conversation_collapsed";
+// Shortcuts the user added on the new tab page: [{title, url}], shown before
+// the most visited sites.
+inline constexpr char kNewTabShortcutsPref[] = "nexus.newtab.shortcuts";
 
 void RegisterLayoutProfilePrefs(PrefRegistrySimple* registry);
 

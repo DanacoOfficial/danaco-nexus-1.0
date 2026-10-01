@@ -149,6 +149,9 @@ export class NexusNewTabApp extends LitElement {
     calendar: { state: true },
     sync: { state: true },
     quota: { state: true },
+    shortcuts: { state: true },
+    adding: { state: true },
+    shortcutError: { state: true },
   };
 
   declare mode: Mode;
@@ -172,6 +175,10 @@ export class NexusNewTabApp extends LitElement {
   /** Sync and Cloud storage of the account, above the page (ADR-0042 mock-up). */
   declare sync: SyncStatus | undefined;
   declare quota: CloudQuota | undefined;
+  /** Shortcuts the user added ("Add" tile of the mock-up), before the most visited sites. */
+  declare shortcuts: TopSite[];
+  declare adding: boolean;
+  declare shortcutError: boolean;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -191,6 +198,9 @@ export class NexusNewTabApp extends LitElement {
     this.turns = [];
     this.collapsed = false;
     this.incognito = false;
+    this.shortcuts = [];
+    this.adding = false;
+    this.shortcutError = false;
   }
 
   protected override createRenderRoot() {
@@ -220,13 +230,15 @@ export class NexusNewTabApp extends LitElement {
   }
 
   async load() {
-    const [config, sites, workspaces, collections, layout] = await Promise.allSettled([
+    const [config, sites, workspaces, collections, layout, shortcuts] = await Promise.allSettled([
       this.bridge.getServiceConfig(),
       this.bridge.topSites(),
       this.bridge.listWorkspaces(),
       this.bridge.listCollections(),
       this.bridge.getLayout(),
+      this.bridge.listShortcuts(),
     ]);
+    this.shortcuts = shortcuts.status === 'fulfilled' ? shortcuts.value : [];
     this.collapsed = layout.status === 'fulfilled' && layout.value.conversationCollapsed;
     this.config = config.status === 'fulfilled' ? config.value : undefined;
     if (this.config?.incognito) this.incognito = true;
@@ -568,19 +580,95 @@ export class NexusNewTabApp extends LitElement {
     return html`<p class="home__status">${parts.join(' · ')}</p>`;
   }
 
+  async addShortcut(event: Event) {
+    event.preventDefault();
+    const form = event.target as HTMLFormElement;
+    const data = new FormData(form);
+    const raw = String(data.get('url') ?? '').trim();
+    // Addresses typed without a scheme are web addresses.
+    const url = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`;
+    try {
+      this.shortcuts = await this.bridge.addShortcut(String(data.get('title') ?? ''), url);
+      this.adding = false;
+      this.shortcutError = false;
+    } catch {
+      this.shortcutError = true;
+    }
+  }
+
+  async removeShortcut(url: string) {
+    this.shortcuts = await this.bridge.removeShortcut(url);
+  }
+
+  private renderTile(site: TopSite, removable: boolean) {
+    const host = hostOf(site.url);
+    const title = site.title || host;
+    return html`<div class="shortcut-tile">
+      <button class="shortcut" @click=${() => void this.bridge.openUrl(site.url)}>
+        <span class="shortcut__icon" style="background:${tileColour(host)}" aria-hidden="true"
+          >${host.charAt(0).toUpperCase()}</span
+        >
+        <span class="shortcut__title">${title}</span>
+      </button>
+      ${
+        removable
+          ? html`<button
+              type="button"
+              class="shortcut__remove"
+              aria-label=${t('newtabShortcutRemove', title)}
+              @click=${() => void this.removeShortcut(site.url)}
+            >
+              ×
+            </button>`
+          : nothing
+      }
+    </div>`;
+  }
+
   private renderSites() {
-    if (!this.sites?.length) return nothing;
+    const own = new Set(this.shortcuts.map((site) => site.url));
+    const visited = (this.sites ?? []).filter((site) => !own.has(site.url));
+    const tiles = [
+      ...this.shortcuts.map((site) => this.renderTile(site, true)),
+      ...visited.map((site) => this.renderTile(site, false)),
+    ].slice(0, 8);
     return html`<nav aria-label=${t('newtabShortcuts')} class="shortcuts">
-      ${this.sites.slice(0, 8).map((site) => {
-        const host = hostOf(site.url);
-        return html`<button class="shortcut" @click=${() => void this.bridge.openUrl(site.url)}>
-          <span class="shortcut__icon" style="background:${tileColour(host)}" aria-hidden="true"
-            >${host.charAt(0).toUpperCase()}</span
-          >
-          <span class="shortcut__title">${site.title || host}</span>
-        </button>`;
-      })}
-    </nav>`;
+        ${tiles}
+        <button
+          type="button"
+          class="shortcut shortcut--add"
+          aria-expanded=${this.adding ? 'true' : 'false'}
+          @click=${() => ((this.adding = !this.adding), (this.shortcutError = false))}
+        >
+          <span class="shortcut__icon" aria-hidden="true">+</span>
+          <span class="shortcut__title">${t('newtabAddShortcut')}</span>
+        </button>
+      </nav>
+      ${
+        this.adding
+          ? html`<form class="shortcut-form" @submit=${(e: Event) => void this.addShortcut(e)}>
+              <label>
+                ${t('newtabShortcutName')}
+                <input name="title" maxlength="100" autocomplete="off" />
+              </label>
+              <label>
+                ${t('newtabShortcutUrl')}
+                <input name="url" required autocomplete="off" inputmode="url" />
+              </label>
+              <button type="submit" class="chip">${t('newtabShortcutSave')}</button>
+              <button type="button" class="chip" @click=${() => (this.adding = false)}>
+                ${t('close')}
+              </button>
+              ${
+                this.shortcutError
+                  ? html`<p class="shortcut-form__error" role="alert">
+                      ${t('newtabShortcutInvalid')}
+                    </p>`
+                  : nothing
+              }
+            </form>`
+          : nothing
+      }`;
   }
 
   private renderCards() {
