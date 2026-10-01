@@ -249,6 +249,9 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   strony” (treść kart okna jako kontekst strony, wspólny limit 60 000 znaków, ≤ 12 kart),
   „Znajdź plik w Cloud”; cztery karty w układzie 2×2. WebUI 97/97, 98,7% / 96,0%; składnia C++ ok;
   podgląd `logs/preview-newtab-tabs.png`. Do zbudowania w 1004.
+- `feat/open-tabs`: panel asystenta jak na makiecie (nagłówek ze znakiem, odpowiedzi w kartach,
+  pole „Napisz do Nexusa…” na dole) — podgląd `logs/preview-panel-mock.png`; WebUI 97/97,
+  98,7% / 96,2%. Poprawka `export-patches.sh` w tej samej gałęzi.
 - Sync dwóch przeglądarek na przedsionku (1002 Linux): po zalogowaniu `/oauth/authorize` daje 404
   (strona błędu Nexusa) — do wyjaśnienia; o 11:58 to samo logowanie z Windows przeszło.
 
