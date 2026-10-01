@@ -25,6 +25,18 @@
 | 080, 120 | updater, instalator Windows | nie dotyczą Androida (aktualizacje przez Play/APK) |
 
 ## Etap B — usługi Nexusa
+
+### Podział konta Nexus na część wspólną i desktopową (pierwszy krok etapu B)
+`NexusAccountService` (`//nexus/browser/ui/account`) łączy logikę konta (tokeny, rotacja, wymiana
+na sesję Sync, zasady profilu ADR-0048) z nawigacją desktopu (`StartSignIn` w karcie przeglądarki,
+`NexusSignInThrottle`). Na Androidzie logika zostaje ta sama, zmienia się tylko otwarcie strony
+logowania (Custom Tab) i powrót (`<wystawca>/oauth/nexus-one/android`, klient `nexus-one-android`):
+- `//nexus/browser/account/nexus_account_core` — wszystko bez `//chrome/browser/ui`: kolejka
+  tokenów, `PostForm`, `ConnectSync` (przez interfejs „zaloguj konto Chromium”), zasady profilu;
+- desktop: obecna klasa jako cienka warstwa (nawigacja, throttle), Android: most JNI
+  `NexusAccountBridge` (start logowania w Custom Tab, przekazanie adresu powrotu do rdzenia);
+- testy: obecne `NexusAccountBrowserTest` bez zmian (desktop), rdzeń — testy jednostkowe
+  z `TestURLLoaderFactory`.
 - Logowanie: klient `nexus-one-android`, powrót `<wystawca>/oauth/nexus-one/android` (kontrakt
   Nexusa), PKCE jak na desktopie (`nexus_oidc` jest wspólny), Custom Tab zamiast karty.
 - Sync: wymiana tokenu w Nexus One Account i konto Chromium jak na desktopie (ADR-0046).
