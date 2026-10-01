@@ -18,6 +18,7 @@ from nexus.api.auth import require_session, wlasciciel
 from nexus.api.conversations import SendMessage, send_message
 from nexus.config import Settings
 from nexus.db import Conversation, Database, Run, RunEvent, utcnow
+from nexus.incognito import tytul
 from nexus.models.agenci import LIMIT_AGENTOW, AgentUzytkownika
 
 router = APIRouter(prefix="/api/agenci", tags=["agenci"], dependencies=[Depends(require_session)])
@@ -141,9 +142,11 @@ async def list_tasks(
         finished = (
             (
                 await session.scalars(
+                    # Zakończone zadania to historia — rozmowy incognito jej nie zostawiają.
                     moje.where(
                         Run.status.not_in(ACTIVE_STATUSES),
                         or_(Run.finished_at.is_(None), Run.finished_at >= since),
+                        Conversation.incognito.is_(False),
                     )
                     .order_by(Run.created_at.desc())
                     .limit(zakonczone)
@@ -192,7 +195,8 @@ async def list_tasks(
         return {
             "id": str(run.id),
             "conversation_id": str(run.conversation_id),
-            "title": conversation.title if conversation else "",
+            "title": tytul(conversation) if conversation else "",
+            "incognito": bool(conversation.incognito) if conversation else False,
             "mode": conversation_mode(meta),
             "workspace": meta.get("workspace", ""),
             "status": run.status,
