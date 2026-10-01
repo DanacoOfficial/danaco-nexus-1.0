@@ -1,11 +1,10 @@
-# Nexus One (workspace nexus-one2) services for the Danaco Nexus staging environment
-# (ADR-0045, ADR-0046): the OAuth/Gaia facade and token exchange of Nexus One Account, the
-# Chromium Sync server and the update server with the threat list. Caddy of danaco-nexus routes
-# https://test.danaco-nexus.pl/nexus-one2/{konto,sync,update}/* here (prefix stripped).
-# Run by nexus-one2-przedsionek.service; secrets in /etc/danaco/nexus-one2 (never in git),
-# data in /danaco/uslugi/nexus-one2/przedsionek.
-name: nexus-one2-przedsionek
-
+# Nexus One (workspace nexus-one2) services next to Danaco Nexus (ADR-0045, ADR-0046): the
+# OAuth/Gaia facade and token exchange of Nexus One Account, the Chromium Sync server and the
+# update server with the threat list. One stack per stage (przedsionek, produkcja): the stage's
+# public settings in ../<etap>.env, secrets in /etc/danaco/nexus-one2/<etap>.env (never in git),
+# data in /danaco/uslugi/nexus-one2/<etap>. Caddy of danaco-nexus routes
+# <host>/nexus-one2/{konto,sync,update}/* to the stage's ports (prefix stripped).
+# Run by nexus-one2-<etap>.service.
 x-account-env: &account-env
   NODE_ENV: production
   NEXUS_REGION: eu-central-1
@@ -15,16 +14,16 @@ x-account-env: &account-env
   NEXUS_KEK: ${NEXUS_KEK:?}
   CSRF_SECRET: ${CSRF_SECRET:?}
   DATABASE_URL: postgres://nexus:${POSTGRES_PASSWORD:?}@postgres:5432/account
-  PUBLIC_ORIGIN: https://test.danaco-nexus.pl/nexus-one2/konto
-  PORTAL_ORIGIN: https://test.danaco-nexus.pl
-  ACCOUNT_ISSUER: https://test.danaco-nexus.pl/nexus-one2/konto
+  PUBLIC_ORIGIN: ${ACCOUNT_ORIGIN:?}
+  PORTAL_ORIGIN: ${NEXUS_ISSUER:?}
+  ACCOUNT_ISSUER: ${ACCOUNT_ORIGIN:?}
   ACCOUNT_JWKS_URL: http://account-api:8080/.well-known/jwks.json
   # Accounts come from Danaco Nexus; the browser trades its Nexus token here (RFC 8693).
-  NEXUS_ISSUER: https://test.danaco-nexus.pl
+  NEXUS_ISSUER: ${NEXUS_ISSUER:?}
   # No portal of its own: mail and WebAuthn are not used on this deployment.
   SMTP_URL: smtp://127.0.0.1:9
   MAIL_FROM: Nexus One <no-reply@danaco-nexus.pl>
-  WEBAUTHN_RP_ID: test.danaco-nexus.pl
+  WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:?}
   CLOUD_INTERNAL_URL: http://127.0.0.1:9/
 
 services:
@@ -35,7 +34,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       POSTGRES_DB: account
     volumes:
-      - /danaco/uslugi/nexus-one2/przedsionek/postgres:/var/lib/postgresql
+      - ${DATA_DIR:?}/postgres:/var/lib/postgresql
     healthcheck:
       test: ['CMD', 'pg_isready', '-U', 'nexus', '-d', 'account']
       interval: 5s
@@ -51,7 +50,7 @@ services:
     restart: unless-stopped
 
   account-migrate:
-    image: nexus-account-api:przedsionek
+    image: nexus-account-api:nexus-one2
     command: ['node', 'dist/database/migrate-main.js']
     environment:
       <<: *account-env
@@ -59,18 +58,18 @@ services:
       postgres: { condition: service_healthy }
 
   account-api:
-    image: nexus-account-api:przedsionek
+    image: nexus-account-api:nexus-one2
     environment:
       <<: *account-env
     depends_on:
       account-migrate: { condition: service_completed_successfully }
       valkey: { condition: service_healthy }
     ports:
-      - '127.0.0.1:8980:8080'
+      - '127.0.0.1:${PORT_KONTO:?}:8080'
     restart: unless-stopped
 
   account-sync:
-    image: nexus-account-api:przedsionek
+    image: nexus-account-api:nexus-one2
     command: ['node', 'dist/sync-main.js']
     environment:
       <<: *account-env
@@ -78,22 +77,22 @@ services:
     depends_on:
       account-api: { condition: service_started }
     ports:
-      - '127.0.0.1:8981:8081'
+      - '127.0.0.1:${PORT_SYNC:?}:8081'
     restart: unless-stopped
 
   update-server:
-    image: nexus-update-server:przedsionek
+    image: nexus-update-server:nexus-one2
     # Group admin (1001) reads the CUP key, which stays root:admin 0640.
     user: '1000:1001'
     environment:
       CUP_KEYS: 2=/keys/cup-2.pem
       RELEASES_FILE: /data/releases.json
       INTAKE_DIR: /data/intake
-      SERVER_NAME: przedsionek
+      SERVER_NAME: ${ETAP:?}
       THREAT_LIST_FILE: /data/threats/hosts.txt
     volumes:
       - /etc/danaco/nexus-one2/cup-2.pem:/keys/cup-2.pem:ro
-      - /danaco/uslugi/nexus-one2/przedsionek/update:/data
+      - ${DATA_DIR:?}/update:/data
     ports:
-      - '127.0.0.1:8982:8080'
+      - '127.0.0.1:${PORT_UPDATE:?}:8080'
     restart: unless-stopped

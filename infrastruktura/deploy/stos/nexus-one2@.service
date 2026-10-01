@@ -1,0 +1,15 @@
+[Unit]
+Description=Nexus One (nexus-one2) — usługi etapu %i: konto/Gaia, Sync, aktualizacje (ADR-0046)
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/danaco/nexus-one2/nexus-infra/deploy/stos
+ExecStart=/usr/bin/docker compose -p nexus-one2-%i --env-file ../%i.env --env-file /etc/danaco/nexus-one2/%i.env up -d --wait
+ExecStop=/usr/bin/docker compose -p nexus-one2-%i --env-file ../%i.env --env-file /etc/danaco/nexus-one2/%i.env stop
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target
