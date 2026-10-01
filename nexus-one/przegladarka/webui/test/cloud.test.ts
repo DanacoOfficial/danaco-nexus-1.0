@@ -774,3 +774,59 @@ describe('cloud panel move', () => {
     expect(element.error).toBe('cloudUnavailable');
   });
 });
+
+describe('cloud panel drive on this computer', () => {
+  it('issues WebDAV access with copy buttons and explains a missing plan', async () => {
+    let plan = true;
+    const element = app((seen) => {
+      if (seen.url.pathname !== '/api/nexus-one/chmura/dostep') return undefined;
+      return plan
+        ? json({
+            webdav_url: 'https://cloud.nexus.test/remote.php/dav/files/nexus-1/',
+            login: 'nexus-1',
+            haslo_aplikacji: 'Secret123',
+          })
+        : json(
+            { kod: 'wymagana_synchronizacja_chmury', zakup_url: 'https://nexus.test/plany' },
+            402,
+          );
+    });
+    const copied: string[] = [];
+    element.writeClipboard = async (text) => void copied.push(text);
+    await until(() => textOf(element).includes('report.pdf'));
+    click(button(element, 'Drive on this computer'));
+    await settle(element);
+    click(button(element, 'Issue access'));
+    await until(() => textOf(element).includes('nexus-1/'));
+    expect(requests.find((r) => r.url.pathname === '/api/nexus-one/chmura/dostep')!.method).toBe(
+      'POST',
+    );
+    const section = element.querySelector('[aria-labelledby="cloud-device"]')!;
+    const copies = [...section.querySelectorAll<HTMLElement>('nx-button')];
+    click(copies[2]!);
+    await settle(element);
+    expect(copied).toEqual(['Secret123']);
+    expect(textOf(section)).toContain('Map network drive');
+
+    click(button(element, 'Drive on this computer'));
+    await settle(element);
+    expect(element.device).toBeUndefined();
+    plan = false;
+    click(button(element, 'Drive on this computer'));
+    await settle(element);
+    click(button(element, 'Issue access'));
+    await until(() => element.error === 'cloudDeviceNeedsPlan');
+    expect(element.plansUrl).toBe('https://nexus.test/plany');
+  });
+
+  it('reports other failures of the drive access', async () => {
+    const element = app((seen) =>
+      seen.url.pathname === '/api/nexus-one/chmura/dostep'
+        ? json({ detail: 'down' }, 500)
+        : undefined,
+    );
+    await until(() => textOf(element).includes('report.pdf'));
+    await element.issueDeviceAccess();
+    expect(element.error).toBe('cloudUnavailable');
+  });
+});

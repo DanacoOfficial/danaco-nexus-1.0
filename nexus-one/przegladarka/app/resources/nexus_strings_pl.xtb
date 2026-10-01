@@ -180,6 +180,15 @@
 <translation id="3836279383073156892">Usuń z ulubionych</translation>
 <translation id="7765158879357617694">Przenieś</translation>
 <translation id="6314912830763212735">Przenieś do folderu</translation>
+<translation id="2111538936585530997">Dysk na komputerze</translation>
+<translation id="6255796331073528215">Podłącz Nexus Cloud jako dysk sieciowy (WebDAV). Każde połączenie wydaje nowe hasło tego komputera; poprzednie przestaje działać.</translation>
+<translation id="3414377791714097615">Wydaj dane dostępu</translation>
+<translation id="1864111464094315414">Login</translation>
+<translation id="7288331682586819645">Hasło aplikacji</translation>
+<translation id="8915754040373151156">Windows: Eksplorator plików → Ten komputer → Mapuj dysk sieciowy → wklej adres, potem login i hasło.</translation>
+<translation id="7654442409505898344">Linux: Pliki → Inne położenia → Połącz z serwerem → adres z davs:// zamiast https://.</translation>
+<translation id="3999003705872678">Dysk na komputerze wymaga planu z synchronizacją chmury.</translation>
+<translation id="6896758677409633944">Kopiuj</translation>
 <translation id="6978505937623750641">Zarządzany przez: <ph name="VALUE_1"/></translation>
 <translation id="6741404225449663111">Nexus Cloud jest chwilowo niedostępny. Spróbuj później.</translation>
 <translation id="1049743911850919806">Incognito</translation>

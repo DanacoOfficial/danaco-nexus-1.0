@@ -84,6 +84,22 @@ body {
 }
 
 /* Cloud panel: actions of an item, inline forms (new folder, rename). */
+.device__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.device__row .item__meta {
+  grid-column: 1 / -1;
+}
+
+.device__value {
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+}
+
 .item__favorite {
   color: #f2b01e;
 }
