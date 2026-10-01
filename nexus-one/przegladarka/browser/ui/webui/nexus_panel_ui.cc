@@ -104,12 +104,14 @@ void AllowNexusApi(Profile* profile,
 
 }  // namespace
 
-base::DictValue ServiceConfig() {
+base::DictValue ServiceConfig(bool incognito) {
   ServiceEndpoints endpoints = GetServiceEndpoints();
   base::DictValue config;
   config.Set("issuer", std::move(endpoints.issuer));
   config.Set("assistantApi", std::move(endpoints.assistant_api));
   config.Set("cloudApi", std::move(endpoints.cloud_api));
+  // Conversations of an incognito window are not kept by Nexus (ADR-0043).
+  config.Set("incognito", incognito);
   return config;
 }
 
@@ -136,7 +138,8 @@ void SetUpNexusPage(content::WebUI* web_ui,
       network::mojom::CSPDirectiveName::TrustedTypes,
       "trusted-types lit-html;");
   web_ui->AddMessageHandler(std::make_unique<NexusBridgeHandler>(
-      std::make_unique<ChromeNexusBridgeDelegate>(web_ui), ServiceConfig()));
+      std::make_unique<ChromeNexusBridgeDelegate>(web_ui),
+      ServiceConfig(profile->IsOffTheRecord())));
 }
 
 NexusPanelUI::NexusPanelUI(content::WebUI* web_ui, Panel panel)

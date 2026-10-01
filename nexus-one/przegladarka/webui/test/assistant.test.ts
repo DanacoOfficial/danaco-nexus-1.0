@@ -50,6 +50,34 @@ afterEach(() => {
 });
 
 describe('assistant panel', () => {
+  it('switches to an incognito conversation and deletes it afterwards', async () => {
+    const element = app(nexusApi([['One'], ['Two']]));
+    await settle(element);
+    const toggle = element.querySelector('nx-switch')!;
+    toggle.dispatchEvent(
+      new CustomEvent('nx-change', { detail: { checked: true }, bubbles: true }),
+    );
+    await settle(element);
+    expect(textOf(element)).toContain('Not saved in your Nexus history');
+    element.draft = 'Hi';
+    await element.send();
+    await settle(element);
+    expect(requests[0]!.body).toEqual({ incognito: true });
+    element.setIncognito(true);
+    toggle.dispatchEvent(
+      new CustomEvent('nx-change', { detail: { checked: false }, bubbles: true }),
+    );
+    await until(() => requests.some((r) => r.url.endsWith('/api/conversations/c-1')));
+    expect(element.turns).toEqual([]);
+    document.body.replaceChildren();
+    bridge.config = { ...bridge.config, incognito: true };
+    const forced = app(nexusApi([['One']]));
+    await settle(forced);
+    expect(forced.incognito).toBe(true);
+    forced.setIncognito(false);
+    expect(forced.incognito).toBe(true);
+  });
+
   it('chats in a Nexus conversation with the account token', async () => {
     const element = app(answer(['Go to ', '**Kraków**.']));
     await settle(element);

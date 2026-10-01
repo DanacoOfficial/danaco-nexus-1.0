@@ -28,7 +28,10 @@ export interface CloudShare {
   url: string;
   expires: string | null;
   has_password: boolean;
-  permissions: number;
+  /** People with the link may change the file or folder (Nexus contract, link with editing). */
+  edycja?: boolean;
+  /** Nextcloud permission bits; older Nexus versions answer only these. */
+  permissions?: number;
 }
 
 export interface NewShare {
@@ -43,7 +46,7 @@ export interface NewShare {
 const READ_ONLY = 1;
 
 export function canEdit(share: CloudShare): boolean {
-  return (share.permissions & ~READ_ONLY) !== 0;
+  return share.edycja ?? ((share.permissions ?? READ_ONLY) & ~READ_ONLY) !== 0;
 }
 
 /** Nexus accepts up to 100 MB in one request; larger files go in chunks like the Nexus app. */
@@ -112,7 +115,7 @@ export class NexusCloud {
   createShare(share: NewShare) {
     return this.json<CloudShare>('POST', '/api/cloud/udostepnienia', {
       path: share.path,
-      allow_upload: share.allowEdit,
+      allow_edit: share.allowEdit,
       ...(share.password ? { password: share.password } : {}),
       ...(share.expires ? { expires: share.expires } : {}),
     });

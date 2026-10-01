@@ -57,10 +57,26 @@ export async function nexusError(response: Response): Promise<NexusError> {
 export class NexusChat {
   conversationId: string | undefined;
 
+  /**
+   * `incognito`: a conversation Nexus keeps out of the history, the list and the knowledge base,
+   * deleted when it is discarded or after two hours without activity (ADR-0043).
+   */
   constructor(
     private readonly fetchImpl: typeof fetch,
     private readonly api: string,
+    readonly incognito = false,
   ) {}
+
+  /** Deletes an incognito conversation at once; a kept one stays in the Nexus history. */
+  async discard(): Promise<void> {
+    if (!this.incognito || !this.conversationId) return;
+    const id = this.conversationId;
+    this.conversationId = undefined;
+    await this.fetchImpl(`${this.api}/api/conversations/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      keepalive: true,
+    }).catch(() => undefined);
+  }
 
   private async json<T>(path: string, body: unknown, signal: AbortSignal): Promise<T> {
     const response = await this.fetchImpl(`${this.api}${path}`, {
@@ -76,7 +92,11 @@ export class NexusChat {
   /** Sends `text` (with the page as context) and yields the answer as it is written. */
   async *ask(text: string, signal: AbortSignal, page?: PageContext): AsyncIterable<string> {
     if (!this.conversationId) {
-      const created = await this.json<{ id: string }>('/api/conversations', {}, signal);
+      const created = await this.json<{ id: string }>(
+        '/api/conversations',
+        this.incognito ? { incognito: true } : {},
+        signal,
+      );
       this.conversationId = created.id;
     }
     const sent = await this.json<{ run_id: string }>(

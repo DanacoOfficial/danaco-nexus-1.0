@@ -12,6 +12,8 @@ export interface ServiceConfig {
   signedIn: boolean;
   /** E-mail of the signed-in account; empty when signed out. */
   accountEmail: string;
+  /** The page belongs to an incognito window: conversations are always incognito. */
+  incognito: boolean;
 }
 
 export interface PageContent {

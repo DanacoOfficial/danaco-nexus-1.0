@@ -138,6 +138,8 @@ export const englishStrings = {
   settingsSignOut: "Sign out",
   settingsSignedInAs: "Signed in as $1",
   cloudUnavailable: "Nexus Cloud is not available right now. Try again later.",
+  assistantIncognito: "Incognito",
+  assistantIncognitoHint: "Not saved in your Nexus history; deleted when you close it.",
 } as const;
 
 export type StringKey = keyof typeof englishStrings;
