@@ -10,7 +10,10 @@
    (to samo konto co w aplikacji Nexus) → „Zalogowano”. Od tej chwili:
    - asystent (nowa karta, panel „Asystent Nexus”) to asystent Nexusa z tą samą historią,
    - panel „Nexus Cloud” to Twoje pliki Nexusa (przeglądanie, wysyłanie, edycja plików
-     tekstowych, udostępnianie linkiem — także z prawem edycji, hasłem i datą wygaśnięcia),
+     tekstowych, udostępnianie linkiem — także z prawem edycji, hasłem i datą wygaśnięcia;
+     od 1003: nowy folder, zmiana nazwy, przenoszenie, kosz, wersje, ulubione),
+   - panel asystenta ma „Historię” — te same rozmowy co w aplikacji Nexus, z kontynuacją (od 1003);
+     spinacz przy polu rozmowy na nowej karcie dołącza pliki z Cloud albo z komputera,
    - zakładki, hasła i historia synchronizują się między przeglądarkami zalogowanymi tym kontem,
    - „Incognito” przy polu rozmowy: rozmowa nie zapisuje się w historii Nexusa (w oknie
      incognito przeglądarki zawsze),
