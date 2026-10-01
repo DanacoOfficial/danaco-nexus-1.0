@@ -212,3 +212,8 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   Plan: cel `updater` dla `win-x64` (UpdaterSetup z tagiem aplikacji Nexus One), instalator
   przeglądarki jako pakiet „full” w `/repo/windows/` i wpis w `releases.json` (appid z łatki 080),
   sprawdzenie w maszynie: instalacja przez UpdaterSetup i aktualizacja 1003 → 1004.
+- ADR-0050 (proponowana) — przygotowane: łatka 180 i `app_guid` w łatce 120 (gałąź
+  `feat/windows-update`), `nexus-infra/deploy/publish-windows.sh` (CRX3 + `releases.json`),
+  `logs/updater-guids.py` (własne GUID-y COM updatera). Do zrobienia: klucz wydań CRX
+  w `/etc/danaco/nexus-one2` (poza katalogiem zlecenia — po decyzji/poleceniu), budowa `updater`
+  dla Windows i `tag_exe`/`crx3_build_action` dla Linuksa, `RELEASES_FILE` z `/repo/`, test w maszynie.
