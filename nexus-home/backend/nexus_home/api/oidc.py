@@ -7,6 +7,7 @@ strony, więc nie ma ekranu zgody. Szczegóły protokołu: ``nexus/oidc/serwis.p
 
 from __future__ import annotations
 
+import base64
 import html
 import logging
 import re
@@ -22,7 +23,7 @@ from sqlalchemy import delete
 from nexus.api.auth import LoginThrottle, client_ip, token_hash
 from nexus.config import Settings
 from nexus.db import Database, UserSession, utcnow
-from nexus.oidc import serwis
+from nexus.oidc import chmura, serwis
 from nexus.oidc.klienci import KLIENCI, ZAKRESY, ZASOBY, Klient, odbiorcy
 from nexus.oidc.klucze import ALGORYTM, BrakKlucza, magazyn
 from nexus.oidc.roszczenia import roszczenia_konta
@@ -264,41 +265,84 @@ async def token(request: Request) -> Response:
     return wynik
 
 
+def _sekret_klienta(request: Request, pole: dict[str, str]) -> str:
+    """Sekret podany w formularzu albo w ``Authorization: Basic`` (RFC 6749 §2.3.1); ``?`` — nieczytelny."""
+    sekret = pole.get("client_secret", "")
+    naglowek = request.headers.get("authorization", "")
+    if not sekret and naglowek[:6].lower() == "basic ":
+        try:
+            sekret = base64.b64decode(naglowek[6:].strip(), validate=True).decode("utf-8").partition(":")[2]
+        except (ValueError, UnicodeDecodeError):
+            return "?"
+    return sekret
+
+
+def _klient_publiczny(request: Request, pole: dict[str, str]) -> Klient | None:
+    """Klient z wykazu; niepusty sekret oznacza klienta, który nie jest naszym klientem publicznym."""
+    klient = KLIENCI.get(pole.get("client_id", ""))
+    if klient is None or _sekret_klienta(request, pole):
+        return None
+    return klient
+
+
+def _zakresy_zadania(przyznane: list[str], pole: dict[str, str], zasob: str) -> list[str] | JSONResponse:
+    """Zakresy wydawanego tokenu albo błąd ``invalid_scope``/``invalid_target`` — przed zużyciem grantu."""
+    zakresy = przyznane
+    if pole.get("scope"):
+        zawezone = pole["scope"].split()
+        if any(zakres not in przyznane for zakres in zawezone):
+            return _blad("invalid_scope", "Zakres szerszy niż przyznany.")
+        zakresy = list(dict.fromkeys(zawezone))
+    if zasob and not ZASOBY[zasob] & set(zakresy):
+        return _blad("invalid_target", "Przyznane zakresy nie obejmują tego zasobu.")
+    return zakresy
+
+
 async def _wymiana(request: Request) -> Response:
     formularz = await request.form()
     pole = {nazwa: str(formularz.get(nazwa) or "") for nazwa in formularz}
-    klient = KLIENCI.get(pole.get("client_id", ""))
+    klient = _klient_publiczny(request, pole)
     if klient is None:
-        return _blad("invalid_client", "Nieznany klient.", 401)
+        return _blad("invalid_client", "Nieznany klient albo klient publiczny z sekretem.", 401)
     zasob = pole.get("resource", "")
     if zasob and zasob not in ZASOBY:
         return _blad("invalid_target", "Nieznany zasób.")
     rodzaj = pole.get("grant_type", "")
     database = _baza(request)
+    # Zakres i zasób sprawdza się na danych grantu odczytanych bez zużycia: odrzucone żądanie
+    # nie może spalić kodu ani refresh tokenu (rotacja i wykrywanie ponownego użycia).
     try:
         if rodzaj == "authorization_code":
             if not all(pole.get(nazwa) for nazwa in ("code", "redirect_uri", "code_verifier")):
                 return _blad("invalid_request", "Wymagane code, redirect_uri i code_verifier.")
+            przyznane = await serwis.zakres_kodu(database, pole["code"], klient.client_id)
+            if przyznane is not None and isinstance(
+                odmowa := _zakresy_zadania(przyznane, {}, zasob), JSONResponse
+            ):
+                return odmowa
             wydanie = await serwis.wymien_kod(
                 database, pole["code"], klient.client_id, pole["redirect_uri"], pole["code_verifier"]
             )
-            zakresy = wydanie.rodzina.zakres.split()
         elif rodzaj == "refresh_token":
             if not pole.get("refresh_token"):
                 return _blad("invalid_request", "Wymagany refresh_token.")
+            rodzina = await serwis.rodzina_tokenu(database, pole["refresh_token"])
+            if (
+                rodzina is not None
+                and rodzina.klient == klient.client_id
+                and isinstance(odmowa := _zakresy_zadania(rodzina.zakres.split(), pole, zasob), JSONResponse)
+            ):
+                return odmowa
             wydanie = await serwis.odswiez(database, pole["refresh_token"], klient.client_id)
-            zakresy = wydanie.rodzina.zakres.split()
-            if pole.get("scope"):
-                zawezone = pole["scope"].split()
-                if any(zakres not in zakresy for zakres in zawezone):
-                    return _blad("invalid_scope", "Zakres szerszy niż przyznany.")
-                zakresy = list(dict.fromkeys(zawezone))
         else:
             return _blad("unsupported_grant_type", "Obsługiwane: authorization_code, refresh_token.")
     except serwis.BladOAuth as blad:
         return _blad(blad.kod, blad.opis)
-    if zasob and not ZASOBY[zasob] & set(zakresy):
-        return _blad("invalid_target", "Przyznane zakresy nie obejmują tego zasobu.")
+    zakresy = _zakresy_zadania(
+        wydanie.rodzina.zakres.split(), pole if rodzaj == "refresh_token" else {}, zasob
+    )
+    if isinstance(zakresy, JSONResponse):
+        return zakresy
     try:
         return await _odpowiedz_tokenu(request, klient, wydanie, zakresy, zasob)
     except BrakKlucza:
@@ -317,21 +361,28 @@ async def revoke(request: Request) -> Response:
     """RFC 7009: odpowiedź 200 także dla nieznanego tokenu; unieważnia rodzinę tokenu."""
     settings = _ustawienia(request)
     formularz = await request.form()
-    klient = KLIENCI.get(str(formularz.get("client_id") or ""))
+    klient = _klient_publiczny(request, {nazwa: str(formularz.get(nazwa) or "") for nazwa in formularz})
     if klient is None:
-        return _blad("invalid_client", "Nieznany klient.", 401)
+        return _blad("invalid_client", "Nieznany klient albo klient publiczny z sekretem.", 401)
     wartosc = str(formularz.get("token") or "")
     database = _baza(request)
     rodzina = await serwis.rodzina_tokenu(database, wartosc) if wartosc else None
+    owner: uuid.UUID | None = None
     if rodzina is not None:
-        await serwis.uniewaznij_rodzine(database, rodzina.id, "wylogowanie", klient.client_id)
+        if await serwis.uniewaznij_rodzine(database, rodzina.id, "wylogowanie", klient.client_id):
+            owner = rodzina.owner_id
     elif wartosc.startswith("eyJ") and wystawca(settings):
         try:
             dane = zweryfikuj(settings, wartosc, TYP_DOSTEPU)
-            if dane.get("client_id") == klient.client_id:
-                await serwis.uniewaznij_rodzine(database, uuid.UUID(str(dane["sid"])), "wylogowanie")
+            if dane.get("client_id") == klient.client_id and await serwis.uniewaznij_rodzine(
+                database, uuid.UUID(str(dane["sid"])), "wylogowanie"
+            ):
+                owner = uuid.UUID(str(dane["sub"]))
         except (BladTokenu, KeyError, ValueError):
             pass
+    if owner is not None:
+        # Wylogowane urządzenie traci od razu hasło aplikacji chmury (WebDAV).
+        await chmura.cofnij_bez_bledu(settings, database, owner)
     return Response(status_code=200, headers=BEZ_PAMIECI)
 
 
@@ -355,7 +406,8 @@ async def end_session(request: Request) -> Response:
             if klient_tokenu is None or (klient is not None and klient is not klient_tokenu):
                 raise BladTokenu("Token innego klienta.")
             klient, owner = klient_tokenu, uuid.UUID(str(dane["sub"]))
-            await serwis.uniewaznij_rodzine(database, uuid.UUID(str(dane["sid"])), "wylogowanie")
+            if await serwis.uniewaznij_rodzine(database, uuid.UUID(str(dane["sid"])), "wylogowanie"):
+                await chmura.cofnij_bez_bledu(settings, database, owner)
         except (BladTokenu, KeyError, ValueError):
             return _strona("Nie wylogowano", "Aplikacja podała nieprawidłowy token wylogowania.", 400)
     token = request.cookies.get(settings.cookie_name, "")
