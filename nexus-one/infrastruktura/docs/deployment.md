@@ -1,5 +1,12 @@
 # Wdrożenie usług Nexus
 
+> **Stan od 2026-10-01 (ADR-0041, ADR-0043, ADR-0046):** konto, asystent i pliki to usługi Danaco
+> Nexus. Wdrażane są tylko usługi przeglądarki — fasada konta Chromium (Gaia) z wymianą tokenu
+> Nexusa, serwer Sync i serwer aktualizacji (lista zagrożeń, repozytoria apt/dnf) — na
+> `danaco-nexus` przez systemd + `docker compose`, po jednym stosie na etap (przedsionek,
+> produkcja), za Caddy Nexusa. Opis i polecenia: `../deploy/stos/README.md`. Poniższe drogi
+> (`cloud-api`, `assistant-api`, Kubernetes) opisują pierwotny, samodzielny zestaw usług.
+
 Trzy drogi, od najprostszej: pojedynczy host z `compose`, host z edge `nginx`, klaster Kubernetes
 (Terraform + Helm). Operacje bieżące: `runbook.md`.
 
