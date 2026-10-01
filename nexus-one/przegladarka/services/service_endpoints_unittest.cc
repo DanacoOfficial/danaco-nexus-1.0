@@ -18,6 +18,20 @@ TEST(ServiceEndpointsTest, BuiltInWithoutSwitches) {
   EXPECT_EQ(endpoints.portal_origin, BUILDFLAG(NEXUS_PORTAL_ORIGIN));
   EXPECT_EQ(endpoints.assistant_api, BUILDFLAG(NEXUS_ASSISTANT_API));
   EXPECT_EQ(endpoints.cloud_api, BUILDFLAG(NEXUS_CLOUD_API));
+  EXPECT_EQ(endpoints.protection_list_url,
+            ProtectionListUrlFor(BUILDFLAG(NEXUS_UPDATE_CHECK_URL)));
+}
+
+TEST(ServiceEndpointsTest, ProtectionListComesFromTheUpdateServer) {
+  EXPECT_EQ(ProtectionListUrlFor("https://update.example/service/update2/json"),
+            "https://update.example/protection/hosts.txt");
+  EXPECT_EQ(ProtectionListUrlFor("http://127.0.0.1:47304"),
+            "http://127.0.0.1:47304/protection/hosts.txt");
+  base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
+  command_line.AppendSwitchASCII(kProtectionListUrlSwitch,
+                                 "http://localhost:9000/hosts.txt");
+  EXPECT_EQ(ServiceEndpointsFor(command_line).protection_list_url,
+            "http://localhost:9000/hosts.txt");
 }
 
 TEST(ServiceEndpointsTest, SwitchesPointAtALocalStack) {

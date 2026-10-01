@@ -101,6 +101,10 @@ class NexusBridgeDelegate {
   // Asks the system to make this browser the default (Windows opens its
   // settings) and reports the state afterwards.
   virtual void MakeDefaultBrowser(DefaultBrowserCallback callback) = 0;
+  // Size of the threat list in use and when it was downloaded (null before
+  // the first download; ADR-0044).
+  virtual size_t ThreatListSize() = 0;
+  virtual base::Time ThreatListUpdated() = 0;
 };
 
 // Messages of the Nexus WebUI pages (ADR-0026). Every request carries a
@@ -138,6 +142,9 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleStartSignIn(const base::ListValue& args);
   void HandleGetDarkVariant(const base::ListValue& args);
   void HandleGetLayout(const base::ListValue& args);
+  void HandleGetProtection(const base::ListValue& args);
+  void HandleSetProtection(const base::ListValue& args);
+  base::DictValue Protection();
   void HandleSetLayout(const base::ListValue& args);
   void HandleGetDefaultBrowser(const base::ListValue& args);
   void HandleMakeDefaultBrowser(const base::ListValue& args);

@@ -44,6 +44,7 @@
 #include "content/public/browser/web_ui.h"
 #include "content/public/common/isolated_world_ids.h"
 #include "google_apis/gaia/google_service_auth_error.h"
+#include "nexus/browser/ui/protection/nexus_protection.h"
 #include "nexus/browser/ui/signin/nexus_signin.h"
 
 namespace nexus {
@@ -355,6 +356,15 @@ void ChromeNexusBridgeDelegate::MakeDefaultBrowser(
   base::MakeRefCounted<shell_integration::DefaultBrowserWorker>()
       ->StartSetAsDefault(
           base::BindOnce(&ReportDefaultBrowser, std::move(callback)));
+}
+
+size_t ChromeNexusBridgeDelegate::ThreatListSize() {
+  NexusProtectionService::Get().EnsureStarted();
+  return NexusProtectionService::Get().list().size();
+}
+
+base::Time ChromeNexusBridgeDelegate::ThreatListUpdated() {
+  return NexusProtectionService::Get().updated();
 }
 
 }  // namespace nexus

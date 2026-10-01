@@ -9,6 +9,7 @@
 
 #include "base/command_line.h"
 #include "base/logging.h"
+#include "base/strings/strcat.h"
 #include "nexus/services/buildflags.h"
 
 namespace nexus {
@@ -73,6 +74,15 @@ std::string CspSourceFor(std::string_view endpoint) {
   return source;
 }
 
+std::string ProtectionListUrlFor(std::string_view update_check_url) {
+  const size_t scheme_end = update_check_url.find("://");
+  const size_t path_start = scheme_end == std::string_view::npos
+                                ? std::string_view::npos
+                                : update_check_url.find('/', scheme_end + 3);
+  return base::StrCat(
+      {update_check_url.substr(0, path_start), "/protection/hosts.txt"});
+}
+
 ServiceEndpoints ServiceEndpointsFor(const base::CommandLine& command_line) {
   ServiceEndpoints endpoints{
       .account_origin = BUILDFLAG(NEXUS_ACCOUNT_ORIGIN),
@@ -80,12 +90,16 @@ ServiceEndpoints ServiceEndpointsFor(const base::CommandLine& command_line) {
       .portal_origin = BUILDFLAG(NEXUS_PORTAL_ORIGIN),
       .assistant_api = BUILDFLAG(NEXUS_ASSISTANT_API),
       .cloud_api = BUILDFLAG(NEXUS_CLOUD_API),
+      .protection_list_url =
+          ProtectionListUrlFor(BUILDFLAG(NEXUS_UPDATE_CHECK_URL)),
   };
   Override(command_line, kAccountOriginSwitch, endpoints.account_origin);
   Override(command_line, kSyncUrlSwitch, endpoints.sync_url);
   Override(command_line, kPortalOriginSwitch, endpoints.portal_origin);
   Override(command_line, kAssistantApiSwitch, endpoints.assistant_api);
   Override(command_line, kCloudApiSwitch, endpoints.cloud_api);
+  Override(command_line, kProtectionListUrlSwitch,
+           endpoints.protection_list_url);
   return endpoints;
 }
 

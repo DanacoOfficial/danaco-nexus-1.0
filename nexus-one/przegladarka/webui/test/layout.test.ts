@@ -84,3 +84,30 @@ describe('default browser', () => {
     expect(textOf(failing)).toContain('Something went wrong');
   });
 });
+
+describe('protection', () => {
+  it('shows the threat list and switches protection', async () => {
+    const { defineProtectionSection } = await import('../src/pages/settings/protection-section.js');
+    defineProtectionSection();
+    const element = mount<HTMLElement & { state: unknown; failed: boolean }>(
+      'nexus-protection-section',
+    );
+    await until(() => textOf(element).includes('not been downloaded'));
+    document.body.replaceChildren();
+    bridge.protection = { enabled: true, hosts: 12345, updated: Date.UTC(2026, 9, 1) };
+    const fresh = mount<HTMLElement & { state: unknown; failed: boolean }>(
+      'nexus-protection-section',
+    );
+    const { language } = await import('../src/i18n.js');
+    // textOf() folds the narrow no-break space of grouped digits into a space.
+    const hosts = (12345).toLocaleString(language()).replace(/\s/g, ' ');
+    await until(() => textOf(fresh).includes(`${hosts} dangerous sites`));
+    toggle(fresh, 0, false);
+    await until(() => !bridge.protection.enabled);
+    bridge.setProtection.mockRejectedValueOnce(new Error('prefs'));
+    toggle(fresh, 0, true);
+    await until(() => fresh.failed);
+    await settle(fresh);
+    expect(textOf(fresh)).toContain('Something went wrong');
+  });
+});

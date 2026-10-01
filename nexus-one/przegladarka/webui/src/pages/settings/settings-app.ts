@@ -5,6 +5,7 @@ import { defineElement, pageBridge } from '../../page.js';
 import { defineAppearanceSection } from '../collections/appearance-section.js';
 import { defineDefaultBrowserSection } from './default-browser-section.js';
 import { defineLayoutSection } from './layout-section.js';
+import { defineProtectionSection } from './protection-section.js';
 
 const KIND_LABELS: Record<ProfileKind, StringKey> = {
   personal: 'welcomePersonal',
@@ -88,6 +89,7 @@ export class NexusSettingsApp extends LitElement {
         ${this.kind === 'personal' ? nothing : html`<p class="panel__muted">${t('welcomeProfileLocked')}</p>`}
       </section>
       <nexus-layout-section></nexus-layout-section>
+      <nexus-protection-section></nexus-protection-section>
       <nexus-default-browser-section></nexus-default-browser-section>
       <nexus-appearance-section></nexus-appearance-section>
       <nx-button variant="ghost" @click=${() => this.navigate('chrome://settings/')}
@@ -101,5 +103,6 @@ export function defineSettingsApp(): void {
   defineAppearanceSection();
   defineLayoutSection();
   defineDefaultBrowserSection();
+  defineProtectionSection();
   defineElement('nexus-settings-app', NexusSettingsApp);
 }

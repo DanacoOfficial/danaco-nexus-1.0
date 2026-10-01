@@ -35,10 +35,10 @@ index d725aa6b9b910dcdecdb8da5038c92a4bd1d2fdb..d3027377eef5f45acefc30b62c09dcb2
    "profile_pref_store_manager\\.cc": [
      "+services/preferences/tracked",
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 085b77cb112a792cba97dc548ead347ea9eb8375..7b683dd5298582b0087eabcd698b4d70de715e19 100644
+index 085b77cb112a792cba97dc548ead347ea9eb8375..82271cab03c9f6334102d05a87daacfc805ca08e 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -177,6 +177,11 @@
+@@ -177,6 +177,12 @@
  #include "components/prefs/pref_registry.h"
  #include "components/prefs/pref_registry_simple.h"
  #include "components/prefs/pref_service.h"
@@ -46,11 +46,12 @@ index 085b77cb112a792cba97dc548ead347ea9eb8375..7b683dd5298582b0087eabcd698b4d70
 +#include "nexus/browser/ui/color/nexus_theme_prefs.h"
 +#include "nexus/browser/ui/layout/nexus_layout_prefs.h"
 +#include "nexus/browser/profiles/profile_kind.h"
++#include "nexus/browser/protection/protection_prefs.h"
 +#include "nexus/browser/workspaces/workspaces_store.h"
  #include "components/privacy_sandbox/privacy_sandbox_prefs.h"
  #include "components/proxy_config/pref_proxy_config_tracker_impl.h"
  #include "components/regional_capabilities/regional_capabilities_prefs.h"
-@@ -1793,6 +1798,12 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1793,6 +1799,13 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
  void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
                            const std::string& locale) {
    TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
@@ -58,6 +59,7 @@ index 085b77cb112a792cba97dc548ead347ea9eb8375..7b683dd5298582b0087eabcd698b4d70
 +  nexus::CollectionsStore::RegisterProfilePrefs(registry);
 +  nexus::RegisterThemeProfilePrefs(registry);
 +  nexus::RegisterLayoutProfilePrefs(registry);
++  nexus::RegisterProtectionProfilePrefs(registry);
 +  nexus::WorkspacesStore::RegisterProfilePrefs(registry);
 +  nexus::RegisterProfileKindPrefs(registry);
    // User prefs. Please keep this list alphabetized.

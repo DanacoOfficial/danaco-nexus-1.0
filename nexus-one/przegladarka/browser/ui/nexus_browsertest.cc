@@ -47,12 +47,16 @@
 #include "google_apis/google_api_keys.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "nexus/app/grit/nexus_strings.h"
 #include "nexus/browser/collections/collections_store.h"
 #include "nexus/browser/profiles/profile_kind.h"
+#include "nexus/browser/protection/protection_prefs.h"
 #include "nexus/browser/ui/layout/nexus_layout_prefs.h"
+#include "nexus/browser/ui/protection/nexus_protection.h"
 #include "nexus/browser/ui/views/nexus_module_rail.h"
 #include "nexus/services/buildflags.h"
 #include "ui/actions/actions.h"
+#include "ui/base/l10n/l10n_util.h"
 #include "ui/events/event.h"
 #include "ui/events/event_utils.h"
 #include "ui/views/test/button_test_api.h"
@@ -529,6 +533,33 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, FamilyProfileBlocksFilteredHosts) {
   // A personal profile is not filtered.
   prefs->SetString(kProfileKindPref, "personal");
   EXPECT_TRUE(content::NavigateToURL(tab, blocked));
+}
+
+// Hosts on the open threat lists are blocked with the Nexus warning page
+// until the user turns protection off (ADR-0044).
+IN_PROC_BROWSER_TEST_F(NexusBrowserTest, ProtectionBlocksListedHosts) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  NexusProtectionService::Get().SetListForTesting("# test\nphish.example\n");
+  content::WebContents* tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+
+  const GURL blocked =
+      embedded_test_server()->GetURL("login.phish.example", "/title2.html");
+  EXPECT_FALSE(content::NavigateToURL(tab, blocked));
+  EXPECT_EQ(tab->GetController().GetLastCommittedEntry()->GetPageType(),
+            content::PAGE_TYPE_ERROR);
+  EXPECT_EQ(
+      content::EvalJs(tab, "document.querySelector('main h1').textContent")
+          .ExtractString(),
+      l10n_util::GetStringUTF8(IDS_NEXUS_PROTECTION_BLOCKED_TITLE));
+
+  EXPECT_TRUE(content::NavigateToURL(
+      tab, embedded_test_server()->GetURL("bank.example", "/title2.html")));
+
+  browser()->GetProfile()->GetPrefs()->SetBoolean(kProtectionEnabledPref,
+                                                  false);
+  EXPECT_TRUE(content::NavigateToURL(tab, blocked));
+  NexusProtectionService::Get().SetListForTesting("");
 }
 
 }  // namespace

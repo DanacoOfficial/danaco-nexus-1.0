@@ -83,6 +83,15 @@ export interface Layout {
   conversationCollapsed: boolean;
 }
 
+/** Protection against dangerous sites from open threat lists (ADR-0044). */
+export interface ProtectionState {
+  enabled: boolean;
+  /** Hosts on the list in use. */
+  hosts: number;
+  /** Milliseconds since the Unix epoch of the last download; 0 before the first. */
+  updated: number;
+}
+
 export interface DefaultBrowserState {
   isDefault: boolean;
   /** False when the platform or a policy does not allow changing the default browser. */
@@ -130,6 +139,8 @@ export interface BrowserBridge {
   getLayout(): Promise<Layout>;
   /** Changes the given layout fields and returns the whole layout. */
   setLayout(changes: Partial<Layout>): Promise<Layout>;
+  getProtection(): Promise<ProtectionState>;
+  setProtection(enabled: boolean): Promise<ProtectionState>;
   getDefaultBrowser(): Promise<DefaultBrowserState>;
   /** Asks the system to make Nexus One the default browser (Windows opens its settings). */
   makeDefaultBrowser(): Promise<DefaultBrowserState>;
@@ -261,6 +272,14 @@ export class ChromeBridge implements BrowserBridge {
 
   setLayout(changes: Partial<Layout>) {
     return this.send<Layout>('setLayout', changes);
+  }
+
+  getProtection() {
+    return this.send<ProtectionState>('getProtection');
+  }
+
+  setProtection(enabled: boolean) {
+    return this.send<ProtectionState>('setProtection', enabled);
   }
 
   getDefaultBrowser() {

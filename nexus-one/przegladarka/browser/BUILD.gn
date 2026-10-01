@@ -9,6 +9,10 @@ source_set("browser") {
     "profiles/family_navigation_throttle.h",
     "profiles/profile_kind.cc",
     "profiles/profile_kind.h",
+    "protection/protection_prefs.cc",
+    "protection/protection_prefs.h",
+    "protection/threat_list.cc",
+    "protection/threat_list.h",
     "signin/signin_request.cc",
     "signin/signin_request.h",
     "ui/color/nexus_color_mixer.cc",
@@ -60,6 +64,7 @@ source_set("unit_tests") {
   sources = [
     "collections/collections_store_unittest.cc",
     "profiles/profile_kind_unittest.cc",
+    "protection/threat_list_unittest.cc",
     "signin/signin_request_unittest.cc",
     "ui/color/nexus_color_mixer_unittest.cc",
     "ui/color/nexus_theme_prefs_unittest.cc",
