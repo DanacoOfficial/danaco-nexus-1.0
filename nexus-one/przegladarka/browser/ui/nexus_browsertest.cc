@@ -12,6 +12,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/run_until.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/extensions/chrome_test_extension_loader.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
@@ -263,11 +264,10 @@ IN_PROC_BROWSER_TEST_F(NexusBrowserTest, SettingsPageShowsNexusSettings) {
                       "  return !!document.getElementById('settings-profile');"
                       "})"));
   // Strings came from the browser (loadTimeData), which also sets the page
-  // language; the built page declares "en".
-  const std::string lang =
-      content::EvalJs(tab, "document.documentElement.lang").ExtractString();
-  EXPECT_EQ(lang, content::EvalJs(tab, "navigator.language").ExtractString());
-  EXPECT_NE(lang, "en");
+  // language to the browser UI language (dates and numbers follow it).
+  const std::string locale = g_browser_process->GetApplicationLocale();
+  EXPECT_EQ(content::EvalJs(tab, "document.documentElement.lang"),
+            locale.substr(0, locale.find('-')));
 }
 
 IN_PROC_BROWSER_TEST_F(NexusBrowserTest, AppMenuOpensNexusSettings) {
