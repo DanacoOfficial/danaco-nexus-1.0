@@ -85,7 +85,14 @@ function MomentInstalacji() {
  * Główne wezwanie strony. Gdy przeglądarka udostępnia własny monit instalacji — wywołuje go;
  * w pozostałych przypadkach prowadzi do kroków w sekcji „Instalacja”.
  */
-export function PrzyciskInstalacji({ rozmiar = "duzy" }: { rozmiar?: "duzy" | "maly" }) {
+export function PrzyciskInstalacji({
+  rozmiar = "duzy",
+  adres = "#instalacja",
+}: {
+  rozmiar?: "duzy" | "maly";
+  /** Kroki instalacji: kotwica na stronie produktu, z innych stron „/#instalacja”. */
+  adres?: string;
+}) {
   const pwa = usePwa();
   // W pasku (`maly`) przycisk jest niższy i nie łamie się — dwa słowa mieszczą się także na telefonie.
   const maly = rozmiar === "maly";
@@ -107,7 +114,7 @@ export function PrzyciskInstalacji({ rozmiar = "duzy" }: { rozmiar?: "duzy" | "m
     );
   }
   return (
-    <a href="#instalacja" className={`${GLOWNY} ${wymiar}`}>
+    <a href={adres} className={`${GLOWNY} ${wymiar}`}>
       {nazwa}
     </a>
   );
@@ -194,7 +201,7 @@ export function InstallSection() {
         </div>
       </div>
 
-      {/* Jedna instalacja, jedna przestrzeń: pakiety dla urządzeń (APK, instalator, rozszerzenie)
+      {/* Jedna instalacja, jedno konto: pakiety dla urządzeń (APK, instalator, rozszerzenie)
           wyglądałyby na osobne produkty, a praca i tak odbywa się po stronie usługi. */}
       <ul ref={zalety} className="mt-14 grid gap-4 md:grid-cols-3">
         {ZALETY_INSTALACJI.map(({ tytul, opis, ikona: Ikona }, indeks) => (

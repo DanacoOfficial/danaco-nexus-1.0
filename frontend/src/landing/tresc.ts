@@ -509,11 +509,6 @@ export const PRZYKLADY_DO_POBRANIA: PrzykladDoPobrania[] = [
   },
 ];
 
-/** „Kto tworzy Nexusa”: autor jak na stronie /portal/s/autor; adres kontaktowy z `portal/sprzedawca.ts`, bez danych spółki. */
-export const TWORCA_NEXUSA = {
-  autor: "Dariusz Naharnowicz",
-  zajawka: "Danaco Nexus powstaje w Danaco Group, a jego autor osobiście odpowiada na Twoje wiadomości.",
-};
 
 // „Widzisz każdy krok” mówi już karta w sekcji różnic – na jednej stronie ten nagłówek pada raz.
 export const ZASADY = [
@@ -563,10 +558,10 @@ export const PLANY: Plan[] = [
       "Odczytywanie polskiego tekstu ze skanów",
       "Wyszukiwanie w Twoich plikach i notatkach",
       "Cztery zadania naraz",
-      // Przestrzeń konta jest jedna i wspólna (`plany.py`: „wspólna dla plików rozmów,
+      // Miejsce na pliki konta jest jedno i wspólne (`plany.py`: „wspólna dla plików rozmów,
       // chmury osobistej i skrzynek”). „Chmura – 1 GB” czytało się tak, jakby pliki
       // rozmów miały osobny zapas. Poczta podłączona przez IMAP zostaje u dostawcy i tej
-      // przestrzeni nie zajmuje – tak samo mówi portal (`portal/tresc.ts`).
+      // miejsca nie zajmuje – tak samo mówi portal (`portal/tresc.ts`).
       "1 GB na pliki i chmurę – poczta nie zajmuje miejsca",
       "Adres e-mail @nexus.mail.pl – w przygotowaniu",
       "Aplikacja na komputer i telefon",

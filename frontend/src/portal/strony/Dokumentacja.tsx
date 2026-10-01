@@ -56,7 +56,6 @@ function TrescStrony({ slug }: { slug: string }) {
             tytul: pozycja.title,
             opis: pozycja.excerpt,
             sciezka: sciezka("dokumentacja", slug),
-            autor: pozycja.author,
             opublikowano: pozycja.published_at,
             zmieniono: pozycja.updated_at,
             typ: "TechArticle",

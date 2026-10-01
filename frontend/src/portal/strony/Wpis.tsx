@@ -27,11 +27,6 @@ function zaczynaSieOd(tresc: string, zajawka: string): boolean {
   return poczatek.length > 40 && wstep.startsWith(poczatek);
 }
 
-/** Autorzy, którzy mają własną stronę w portalu (adres to kontrakt karty 6.9: /portal/s/autor). */
-export const STRONY_AUTOROW: Record<string, string> = {
-  "Dariusz Naharnowicz": sciezka("strona", "autor"),
-};
-
 export function Wpis({
   strona,
   rodzaj,
@@ -71,7 +66,6 @@ export function Wpis({
             tytul: pozycja.title,
             opis: pozycja.excerpt,
             sciezka: adres,
-            autor: pozycja.author,
             opublikowano: pozycja.published_at,
             zmieniono: pozycja.updated_at,
             typ: TYPY_SCHEMA[rodzaj],
@@ -116,18 +110,6 @@ export function Wpis({
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-subtle">
           {pozycja.published_at && (
             <time dateTime={pozycja.published_at}>Opublikowano {dataPolska(pozycja.published_at)}</time>
-          )}
-          {pozycja.author && (
-            <span>
-              ·{" "}
-              {STRONY_AUTOROW[pozycja.author] && STRONY_AUTOROW[pozycja.author] !== adres ? (
-                <Odsylacz adres={STRONY_AUTOROW[pozycja.author]} className="odsylacz-w-tekscie" rel="author">
-                  {pozycja.author}
-                </Odsylacz>
-              ) : (
-                pozycja.author
-              )}
-            </span>
           )}
         </p>
         {/* Zajawka jako wstęp nad treścią – ale **tylko wtedy, gdy nie jest** pierwszym

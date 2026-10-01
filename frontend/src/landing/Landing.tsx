@@ -1,14 +1,11 @@
 // Publiczna strona produktu Danaco Nexus (dla gościa niezalogowanego).
 // Treść, układ i ruch: landing/LANDING_PAGE_SPEC.md. Wartości wizualne: design-tokens.
 
-import { Fragment, useEffect, useRef, useState } from "react";
-import { CheckIcon, Logo, PauseIcon, PlayIcon } from "../components/icons";
-import { useRenderZPrerenderu } from "../prerender/kontekst";
-import { LogotypStrony } from "../prerender/logotyp";
-import { ruchWyciszonySystemowo, ustawOgraniczonyRuch } from "../preferencje";
+import { Fragment, useRef } from "react";
+import { CheckIcon } from "../components/icons";
 import { useReducedMotion } from "../ui/useReducedMotion";
 import { useSamaAktualizacja } from "../pwa";
-import { ArrowRightIcon, GlobeIcon, PhoneIcon } from "../shell/icons";
+import { GlobeIcon, PhoneIcon } from "../shell/icons";
 import { ScenaHero } from "./ScenaHero";
 import { InstallSection, PrzyciskInstalacji } from "./InstallSection";
 import {
@@ -27,75 +24,16 @@ import {
 } from "./sekcje";
 import { SekcjaNarzedzi } from "./SekcjaNarzedzi";
 import { SekcjaPolecen } from "./SekcjaPolecen";
-import { sciezka } from "../portal/trasy";
-import { SPRZEDAWCA } from "../portal/sprzedawca";
 import { HeroWarianty } from "./HeroWarianty";
 import { HERO_MARKA, HERO_ODZNAKI } from "./tresc";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
 import { PASMO, useWejscieDoAplikacji } from "./uzyj";
 import { PasSwitu, TloNaZywo, useOtwarcie, useWidocznosc } from "../ruch";
 import { useTypografia } from "../typografia";
+import { MenuMobilne as MenuWitryny, Nawigacja as NawigacjaWitryny, Stopka as StopkaWitryny } from "../witryna";
 import "./wstep.css";
 
-/**
- * Kolumny stopki. Każdy odsyłacz prowadzi do istniejącej strony: kotwice tej strony albo
- * trasy portalu z trasownika (`portal/trasy.ts`), żeby zmiana ścieżki nie zostawiła w stopce
- * martwego odsyłacza. Stopka portalu (`portal/Portal.tsx`) jest osobnym komponentem.
- */
-const STOPKA = [
-  {
-    tytul: "Produkt",
-    pozycje: [
-      { etykieta: "Przykłady", adres: "#przyklady" },
-      { etykieta: "Funkcje", adres: "#funkcje" },
-      { etykieta: "Jak działa", adres: "#jak-dziala" },
-      { etykieta: "Narzędzia", adres: sciezka("narzedzia") },
-      { etykieta: "Zastosowania", adres: sciezka("zastosowania") },
-      { etykieta: "Instalacja", adres: "#instalacja" },
-      { etykieta: "Pytania", adres: "#pytania" },
-    ],
-  },
-  {
-    tytul: "Plany i konto",
-    pozycje: [
-      { etykieta: "Cennik", adres: "#cennik" },
-      { etykieta: "Pełny cennik", adres: sciezka("cennik") },
-      { etykieta: "Oferta", adres: sciezka("oferta") },
-      { etykieta: "Konto klienta", adres: sciezka("konto") },
-      { etykieta: "Portal", adres: sciezka("glowna") },
-    ],
-  },
-  {
-    tytul: "Zasoby",
-    pozycje: [
-      { etykieta: "Dokumentacja", adres: sciezka("dokumentacja") },
-      { etykieta: "Centrum wiedzy", adres: sciezka("wiedza") },
-      { etykieta: "Blog", adres: sciezka("blog") },
-      { etykieta: "Szukaj w portalu", adres: sciezka("szukaj") },
-      { etykieta: "Kanał Atom", adres: "/portal/atom.xml" },
-    ],
-  },
-  {
-    tytul: "Firma",
-    pozycje: [
-      { etykieta: "Danaco Group", adres: "https://danaco-group.pl" },
-      { etykieta: "Kontakt", adres: sciezka("kontakt") },
-      { etykieta: "Pomoc", adres: "mailto:support@danaco-nexus.pl" },
-      { etykieta: "Mapa witryny", adres: "/sitemap.xml" },
-    ],
-  },
-];
-
-/**
- * Dokumenty, do których gość musi trafić z każdej strony: polityka prywatności (RODO, art. 13),
- * regulamin i informacja o plikach cookie. Adresy z trasownika portalu, żeby zmiana ścieżki
- * strony nie zostawiła w stopce martwego odsyłacza.
- */
-export const ODSYLACZE_PRAWNE = [
-  { etykieta: "Polityka prywatności", adres: sciezka("prywatnosc") },
-  { etykieta: "Regulamin", adres: sciezka("regulamin") },
-  { etykieta: "Pliki cookie", adres: sciezka("cookies") },
-];
+export { ODSYLACZE_PRAWNE } from "../witryna";
 
 /** Opóźnienie wejścia liczone w krokach tokenu `--stagger-step` (żadnych wartości czasu w kodzie). */
 function opoznienieKroku(kroki: number): string {
@@ -196,140 +134,30 @@ export function DanePytan() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(dane) }} />;
 }
 
-/** Menu na telefon: cała nawigacja paska w rozwijanym panelu.
- *
- * Pasek chowa odsyłacze poniżej `lg`, a „Zaloguj się” poniżej `sm`; bez menu do cennika, pytań
- * czy logowania trzeba by przewinąć kilkanaście ekranów do stopki. Tu są jedno stuknięcie dalej.
- */
+/** Odsyłacze paska strony produktu: kotwice sekcji. */
+const ODSYLACZE_PASKA = SEKCJE_NAWIGACJI.map(({ id, etykieta }) => ({ etykieta, adres: `#${id}` }));
+
+/** Menu na telefon strony produktu – wspólne menu witryny z kotwicami sekcji. */
 export function MenuMobilne({ aktywna }: { aktywna: string }) {
-  const [otwarte, setOtwarte] = useState(false);
-  const wejscie = useWejscieDoAplikacji();
+  return <MenuWitryny odsylacze={ODSYLACZE_PASKA} biezacy={(adres) => adres === `#${aktywna}`} />;
+}
 
-  useEffect(() => {
-    if (!otwarte) return;
-    const klawisz = (zdarzenie: KeyboardEvent) => {
-      if (zdarzenie.key === "Escape") setOtwarte(false);
-    };
-    window.addEventListener("keydown", klawisz);
-    return () => window.removeEventListener("keydown", klawisz);
-  }, [otwarte]);
-
-  const pozycja =
-    "flex h-11 items-center rounded-xl px-3 text-base text-muted transition-colors hover:bg-raised hover:text-fg aria-[current]:bg-raised aria-[current]:text-fg";
-
+/** Pasek strony produktu: wspólny pasek witryny, przezroczysty nad hero. */
+function Nawigacja() {
+  const aktywna = useAktywnaSekcja();
   return (
-    <div className="lg:hidden">
-      <button
-        type="button"
-        onClick={() => setOtwarte((stan) => !stan)}
-        aria-expanded={otwarte}
-        aria-controls="menu-strony"
-        aria-label={otwarte ? "Zamknij menu" : "Otwórz menu"}
-        className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-raised hover:text-fg"
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.75}
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          {otwarte ? <path d="m6 6 12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-        </svg>
-      </button>
-      {otwarte && (
-        <div
-          id="menu-strony"
-          className="safe-top fixed inset-x-0 top-16 z-(--z-sticky) max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-line bg-app/95 px-4 pb-6 backdrop-blur-xl"
-        >
-          <nav className="flex flex-col gap-0.5 pt-2" aria-label="Sekcje strony">
-            {SEKCJE_NAWIGACJI.map(({ id, etykieta }) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                onClick={() => setOtwarte(false)}
-                aria-current={aktywna === id ? "true" : undefined}
-                className={pozycja}
-              >
-                {etykieta}
-              </a>
-            ))}
-          </nav>
-          <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
-            <a
-              href="/wyprobuj"
-              className="flex h-11 items-center justify-center rounded-full border border-line text-sm font-medium text-fg transition-colors hover:bg-raised"
-            >
-              Wypróbuj bez rejestracji
-            </a>
-            <a
-              href={wejscie.adres}
-              className="flex h-11 items-center justify-center rounded-full text-sm font-medium text-muted transition-colors hover:text-fg"
-            >
-              {wejscie.etykieta}
-            </a>
-          </div>
-        </div>
-      )}
-    </div>
+    <NawigacjaWitryny
+      miejsce="produkt"
+      odsylacze={ODSYLACZE_PASKA}
+      biezacy={(adres) => adres === `#${aktywna}`}
+      adresLogo="#top"
+    />
   );
 }
 
-/** Pasek nawigacji: przezroczysty nad hero, po przewinięciu tło strony w 90% z rozmyciem – treść pod paskiem nie prześwituje. */
-function Nawigacja() {
-  const [szklo, setSzklo] = useState(false);
-  const wejscie = useWejscieDoAplikacji();
-  const aktywna = useAktywnaSekcja();
-  useEffect(() => {
-    const przewin = () => setSzklo(window.scrollY > 24);
-    przewin();
-    window.addEventListener("scroll", przewin, { passive: true });
-    return () => window.removeEventListener("scroll", przewin);
-  }, []);
-  return (
-    <header
-      className={`safe-top fixed inset-x-0 top-0 z-(--z-sticky) transition-colors duration-(--duration-base) ${
-        szklo ? "border-b border-line bg-app/90 backdrop-blur-xl" : "border-b border-transparent"
-      }`}
-    >
-      <div className={`${PASMO} flex h-16 items-center gap-4 xl:gap-6`}>
-        <a href="#top" className="flex items-center" aria-label="Danaco Nexus – początek strony">
-          <LogotypStrony height={24} />
-        </a>
-        <nav className="hidden items-center text-sm lg:flex xl:gap-0.5" aria-label="Sekcje strony">
-          {SEKCJE_NAWIGACJI.map(({ id, etykieta }) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={aktywna === id ? "true" : undefined}
-              className="pasek-zakladka px-1.5 xl:px-2"
-            >
-              {etykieta}
-            </a>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <a
-            href="/wyprobuj"
-            className="pasek-zakladka hidden px-3 font-medium lg:inline-flex xl:px-4"
-          >
-            Wypróbuj
-          </a>
-          <a
-            href={wejscie.adres}
-            className="pasek-zakladka hidden px-3 font-medium sm:inline-flex xl:px-4"
-          >
-            {wejscie.etykieta}
-          </a>
-          <PrzyciskInstalacji rozmiar="maly" />
-          <MenuMobilne aktywna={aktywna} />
-        </div>
-      </div>
-    </header>
-  );
+/** Stopka strony produktu – ta sama co w całej witrynie. */
+export function Stopka() {
+  return <StopkaWitryny miejsce="produkt" />;
 }
 
 /** Ikony odznak pierwszego ekranu, w kolejności `HERO_ODZNAKI`. */
@@ -405,93 +233,6 @@ function Hero() {
         <ScenaHero />
       </div>
     </section>
-  );
-}
-
-/** Wyciszenie animacji całej strony – widoczne i dostępne bez konta i bez zmiany ustawień systemu.
- Gdy system prosi o ograniczony ruch, przycisk tylko to mówi: ustawienia systemu nie łamiemy. */
-function PrzelacznikRuchu() {
-  // Napis zależy od ustawień przeglądarki, więc pierwszy render hydratacji pokazuje stan domyślny
-  // (jak HTML z prerenderu), a właściwy – zaraz po niej.
-  const zPrerenderu = useRenderZPrerenderu();
-  const ograniczony = useReducedMotion() && !zPrerenderu;
-  const systemowo = !zPrerenderu && ruchWyciszonySystemowo();
-  return (
-    <button
-      type="button"
-      onClick={() => ustawOgraniczonyRuch(!ograniczony)}
-      disabled={systemowo}
-      className="stopka-odsylacz inline-flex cursor-pointer items-center gap-1.5 pointer-coarse:min-h-11 disabled:cursor-default"
-    >
-      {ograniczony ? <PlayIcon size={13} aria-hidden="true" /> : <PauseIcon size={13} aria-hidden="true" />}
-      {systemowo ? "Animacje wyciszone w systemie" : ograniczony ? "Włącz animacje" : "Wycisz animacje"}
-    </button>
-  );
-}
-
-export function Stopka() {
-  return (
-    <footer className="safe-bottom border-t border-line pt-16 pb-10 md:pt-20">
-      <div className={`${PASMO} grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 lg:grid-cols-[1.7fr_repeat(4,1fr)] lg:gap-x-8`}>
-        <div className="col-span-2 md:col-span-4 lg:col-span-1">
-          <LogotypStrony height={26} />
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted">
-            Danaco Nexus to osobisty asystent AI w chmurze – do pism, skanów, zdjęć, nagrań i poczty.
-            Mówisz, co ma powstać, a odbierasz gotowy plik. Rozmowy i pliki zostają na Twoim koncie.
-          </p>
-          <a
-            href="/wyprobuj"
-            className="ui-nacisk group/przycisk mt-6 inline-flex h-10 items-center gap-2 rounded-full border border-accent/45 px-4 text-sm font-medium transition-colors hover:border-transparent hover:bg-accent-fill hover:text-on-accent"
-          >
-            Wejdź bez rejestracji
-            <ArrowRightIcon size={15} className="transition-transform group-hover/przycisk:translate-x-1" />
-          </a>
-        </div>
-        {STOPKA.map(({ tytul, pozycje }) => (
-          <nav key={tytul} aria-label={tytul}>
-            {/* Nagłówek kolumny musi odróżniać się od odsyłaczy pod nim: wersaliki, akcent
-              i kreska – zmiana grubości tego szarego tekstu nie wystarcza. */}
-            <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.12em] text-fg uppercase">
-              <span aria-hidden="true" className="h-3.5 w-1 rounded-full bg-accent" />
-              {tytul}
-            </h2>
-            <ul className="mt-5 space-y-3 text-sm text-muted">
-              {pozycje.map(({ etykieta, adres }) => (
-                <li key={etykieta}>
-                  <a href={adres} className="stopka-odsylacz inline-flex items-center pb-0.5 pointer-coarse:min-h-11">
-                    {etykieta}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
-      </div>
-      {/* Kreska idzie po krawędzi treści, nie po krawędzi pasma.
-        `PASMO` ma własne odstępy boczne, więc obramowanie postawione bezpośrednio na nim
-        wychodziło o te odstępy poza tekst z obu stron – linia była szersza niż to,
-        co rozdziela, i nie trzymała się kolumn wyżej. */}
-      <div className={PASMO}>
-        <div className="mt-14 flex flex-col items-center gap-3 border-t border-line pt-6 text-sm text-subtle sm:flex-row">
-          <Logo size={20} />
-          <span suppressHydrationWarning>© {new Date().getFullYear()} {SPRZEDAWCA.nazwa}</span>
-          <nav aria-label="Dokumenty" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:ml-auto">
-            {ODSYLACZE_PRAWNE.map(({ etykieta, adres }) => (
-              <a key={adres} href={adres} className="stopka-odsylacz inline-flex items-center pointer-coarse:min-h-11">
-                {etykieta}
-              </a>
-            ))}
-          </nav>
-          <PrzelacznikRuchu />
-          <span>
-            Kontakt:{" "}
-            <a href={`mailto:${SPRZEDAWCA.poczta}`} className="stopka-odsylacz inline-flex items-center pointer-coarse:min-h-11">
-              {SPRZEDAWCA.poczta}
-            </a>
-          </span>
-        </div>
-      </div>
-    </footer>
   );
 }
 

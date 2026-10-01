@@ -4,7 +4,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { SPRZEDAWCA } from "../portal/sprzedawca";
 import { SekcjaKroki, SekcjaRoznice, SekcjaZaufanie } from "../landing/sekcje";
 import { PRZED_I_PO, PRZYKLADY_DO_POBRANIA, ROZNICE, WSTEPY_SEKCJI } from "../landing/tresc";
 
@@ -72,24 +71,16 @@ describe("„Zaufanie” – pliki do pobrania", () => {
     expect(container.textContent).toContain("danych fikcyjnych");
   });
 
-  it("blok „Kto tworzy Nexusa” podaje markę, autora i adres kontaktowy, bez danych spółki, oraz odsyła do dwóch stron", () => {
+  it("sekcja nie ma bloku o autorze ani odsyłacza do strony autora (uwaga właściciela 3)", () => {
     const { container } = render(<SekcjaZaufanie />);
-    const blok = container.querySelector(".kto-tworzy");
-    expect(blok?.querySelector("h3")?.textContent).toBe("Kto tworzy Nexusa");
-    const tekst = blok?.textContent ?? "";
-    expect(tekst).toContain("Danaco Group");
-    expect(tekst).toContain("Danaco Nexus");
-    expect(tekst).not.toContain(SPRZEDAWCA.nazwa);
-    expect(tekst).not.toMatch(/Sp\. z o\.o\.|Holding|Cieszyn|siedzib|ul\.|\b\d{2}-\d{3}\b|\b20\d\d\b/);
-    expect(tekst).toContain("Dariusz Naharnowicz");
-    expect(tekst).toContain("support@danaco-nexus.pl");
-    const adresy = [...(blok?.querySelectorAll("a") ?? [])].map((a) => a.getAttribute("href"));
-    expect(adresy).toContain("/portal/s/autor");
-    expect(adresy).toContain("/portal/s/o-danaco-nexus");
+    expect(container.querySelector(".kto-tworzy")).toBeNull();
+    expect(container.textContent).not.toContain("Kto tworzy Nexusa");
+    expect(container.textContent).not.toContain("Dariusz");
+    expect(container.querySelector('a[href="/portal/s/autor"]')).toBeNull();
   });
 
   it("renderuje się na serwerze bez okna", () => {
-    expect(renderToString(<SekcjaZaufanie />)).toContain("Kto tworzy Nexusa");
+    expect(renderToString(<SekcjaZaufanie />)).toContain("Zobacz efekty, zanim zaczniesz");
   });
 });
 

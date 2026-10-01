@@ -4,7 +4,7 @@ import { parseRoute, routePath } from "../shell/route";
 import { czyPortal, parsujTrase, rodzajTresci, sciezka } from "./trasy";
 import { okruszki, tytulZMarka, usePozycjonowanie, witryna } from "./seo";
 import { liczbaSlow, TYTUL_SEO_BLOGA, TYTUL_SEO_DOKUMENTACJI, TYTUL_SEO_WIEDZY, WSTEP_BLOGA, WSTEP_DOKUMENTACJI, WSTEP_WIEDZY } from "./strony/wstepy";
-import { STRONY_AUTOROW, Wpis } from "./strony/Wpis";
+import { Wpis } from "./strony/Wpis";
 import { portalApi } from "./api";
 import { dataPolska, komunikat, brakSesji } from "./api";
 import { ApiError } from "../api";
@@ -183,15 +183,16 @@ describe("powłoka portalu", () => {
     const { Portal } = await import("./Portal");
     render(<Portal />);
     expect(screen.getByRole("link", { name: "Przejdź do treści" })).toBeTruthy();
-    expect(screen.getByRole("navigation", { name: "Nawigacja portalu" })).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Strony portalu" })).toBeTruthy();
     expect(screen.getByRole("main")).toBeTruthy();
-    // Filtr typografii wiąże półpauzę z poprzednim słowem twardą spacją, więc `\s` zamiast zwykłej spacji.
+    expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
+    // Hasło uniwersalne, bez wyliczania funkcji (uwaga właściciela).
     await waitFor(() =>
-      expect(screen.getByRole("heading", { level: 1, name: /^Pismo, arkusz, plakat\s–\s+Nexus robi to za Ciebie$/ })).toBeTruthy(),
+      expect(screen.getByRole("heading", { level: 1, name: /^Jedna aplikacja\.\sNieskończone możliwości$/ })).toBeTruthy(),
     );
   });
 
-  it("trzyma pasek w jednym wierszu: krótka nawigacja i zawsze dostępne menu", async () => {
+  it("pasek witryny: strony portalu w jednym wierszu, materiały pod jednym przyciskiem", async () => {
     vi.stubGlobal("fetch", async (adres: string) => {
       const dane = adres.includes("/konto/ja")
         ? { detail: "Wymagane logowanie." }
@@ -205,20 +206,17 @@ describe("powłoka portalu", () => {
     });
     const { Portal } = await import("./Portal");
     render(<Portal />);
-    // Pasmo treści daje na nazwy 650 px; pięć pozycji zajmuje 482 px, dziewięć zajmowało 874 px
-    // i spychało akcje do drugiego wiersza. Reszta mapy portalu jest pod „Menu”.
-    const pasek = within(screen.getByRole("navigation", { name: "Nawigacja portalu" }));
+    const pasek = within(screen.getByRole("navigation", { name: "Strony portalu" }));
     const nazwy = pasek.getAllByRole("link").map((odsylacz) => odsylacz.textContent);
-    expect(nazwy).toEqual(["Oferta", "Funkcje", "Zastosowania", "Narzędzia agenta", "Cennik"]);
-    const przyciskMenu = screen.getByRole("button", { name: "Menu" });
-    expect(przyciskMenu.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(przyciskMenu);
-    const menu = within(screen.getByRole("navigation", { name: "Menu portalu" }));
-    for (const nazwa of ["Dokumentacja", "Blog", "Centrum wiedzy", "Kontakt"]) {
-      expect(menu.getByRole("link", { name: nazwa })).toBeTruthy();
+    expect(nazwy).toEqual(["Oferta", "Funkcje", "Zastosowania", "Narzędzia", "Cennik"]);
+    const materialy = pasek.getByRole("button", { name: "Materiały" });
+    expect(materialy.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(materialy);
+    for (const nazwa of ["Dokumentacja", "Blog", "Centrum wiedzy", "Szukaj"]) {
+      expect(pasek.getByRole("link", { name: nazwa })).toBeTruthy();
     }
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.getByRole("button", { name: "Menu" }).getAttribute("aria-expanded")).toBe("false");
+    expect(pasek.getByRole("button", { name: "Materiały" }).getAttribute("aria-expanded")).toBe("false");
   });
 });
 
@@ -348,10 +346,6 @@ describe("tytuły i wstępy portalu (karta 6.9)", () => {
       expect(pelny.length).toBeLessThanOrEqual(60);
     }
   });
-
-  it("autor z podpisu wpisu ma stronę pod adresem z kontraktu", () => {
-    expect(STRONY_AUTOROW["Dariusz Naharnowicz"]).toBe("/portal/s/autor");
-  });
 });
 
 describe("Wpis", () => {
@@ -370,27 +364,17 @@ describe("Wpis", () => {
     related: [],
   });
 
-  it("podpis autora prowadzi na stronę autora, a na stronie statycznej okruszki nie dublują „Portal”", async () => {
+  it("wpis nie pokazuje podpisu autora, a na stronie statycznej okruszki nie dublują „Portal”", async () => {
     vi.spyOn(portalApi, "szczegoly").mockResolvedValue(pozycja("Dariusz Naharnowicz") as never);
     const { container, unmount } = render(
       <DostawcaNawigacji nawiguj={() => {}}>
         <Wpis strona="strona" rodzaj="strona" slug="wpis" nazwaSekcji="Portal" />
       </DostawcaNawigacji>,
     );
-    const autor = await screen.findByRole("link", { name: "Dariusz Naharnowicz" });
-    expect(autor.getAttribute("href")).toBe("/portal/s/autor");
+    await screen.findByRole("heading", { level: 1, name: "Tytuł wpisu" });
+    expect(container.textContent).not.toContain("Dariusz Naharnowicz");
+    expect(container.querySelector('a[href="/portal/s/autor"]')).toBeNull();
     expect(within(container.querySelector("nav") as HTMLElement).getAllByRole("link")).toHaveLength(1);
     unmount();
-  });
-
-  it("autor bez własnej strony zostaje zwykłym tekstem", async () => {
-    vi.spyOn(portalApi, "szczegoly").mockResolvedValue(pozycja("Ktoś Inny") as never);
-    render(
-      <DostawcaNawigacji nawiguj={() => {}}>
-        <Wpis strona="blog" rodzaj="blog" slug="wpis" nazwaSekcji="Blog" />
-      </DostawcaNawigacji>,
-    );
-    await screen.findByText(/Ktoś Inny/);
-    expect(screen.queryByRole("link", { name: "Ktoś Inny" })).toBeNull();
   });
 });

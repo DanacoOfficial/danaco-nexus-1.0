@@ -23,7 +23,6 @@ export function KartaWpisu({ pozycja, adres }: { pozycja: SkrotTresci; adres: st
         <p className="grow text-sm text-muted">{pozycja.excerpt}</p>
         <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
           {pozycja.published_at && <time dateTime={pozycja.published_at}>{dataPolska(pozycja.published_at)}</time>}
-          {pozycja.author && <span>· {pozycja.author}</span>}
         </div>
         {pozycja.tags.length > 0 && (
           <ul className="flex flex-wrap gap-2">

@@ -42,9 +42,6 @@ const id = (nazwa: string): { "@id": string } => ({ "@id": adresBezwzgledny(`/#$
 const ORGANIZACJA = () => id("organizacja");
 const WITRYNA = () => id("witryna");
 
-/** Strona autora materiałów (kontrakt z treściami: `/portal/s/autor`). */
-const STRONA_AUTORA = "/portal/s/autor";
-
 /** Zapamiętane wartości znaczników z index.html, przywracane po opuszczeniu portalu. */
 type Przywrocenie = () => void;
 
@@ -114,7 +111,6 @@ export function artykul(dane: {
   tytul: string;
   opis: string;
   sciezka: string;
-  autor: string;
   opublikowano: string | null;
   zmieniono: string;
   typ?: "BlogPosting" | "TechArticle" | "Article";
@@ -128,10 +124,8 @@ export function artykul(dane: {
     mainEntityOfPage: adresBezwzgledny(dane.sciezka),
     datePublished: dane.opublikowano ?? undefined,
     dateModified: dane.zmieniono,
-    // Podpisany autor to osoba ze stroną autora; materiał bez podpisu pisze wydawca.
-    author: dane.autor
-      ? { "@type": "Person", name: dane.autor, url: adresBezwzgledny(STRONA_AUTORA) }
-      : ORGANIZACJA(),
+    // Materiały portalu podpisuje wydawca – witryna nie pokazuje autorów z imienia.
+    author: ORGANIZACJA(),
     publisher: ORGANIZACJA(),
   };
 }
