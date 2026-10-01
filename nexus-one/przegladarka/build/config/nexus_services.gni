@@ -2,6 +2,11 @@
 # Development and test builds point them at a local stack; --gaia-config and
 # --sync-url still override the identity and Sync endpoints at run time.
 declare_args() {
+  # Issuer of the Danaco Nexus OIDC provider: the browser signs in with the
+  # Nexus account there and calls the Nexus API on the same origin (ADR-0043).
+  # Staging builds use "https://test.danaco-nexus.pl".
+  nexus_issuer = "https://danaco-nexus.pl"
+
   # Origin of Nexus Account: OAuth 2.1 endpoints for the browser client and
   # sign-in pages.
   nexus_account_origin = "https://account.nexus-one.app"
@@ -17,9 +22,6 @@ declare_args() {
   # Origin of the web portals (Account, /cloud/, /assistant/).
   nexus_portal_origin = "https://my.nexus-one.app"
 
-  # APIs called by the WebUI pages of the sidebar.
-  nexus_assistant_api = "https://assistant.nexus-one.app"
-  nexus_cloud_api = "https://cloud.nexus-one.app"
 
   # Omaha 4 (JSON) update check endpoint of the Nexus update server, used by
   # //chrome/updater (ADR-0007).
@@ -35,4 +37,11 @@ declare_args() {
   # key (BLOCKERS B-04).
   nexus_cup_key_version = 1
   nexus_cup_public_key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEJGvHztDHGimNSyEYjn5ALrohsLREWZHIP0sqnRed4EuE9PWp6yPRqXSh8Q7OwMO0vmN4pllXSZK/9W5L6Pjvvw=="
+}
+
+declare_args() {
+  # Nexus API used by the WebUI pages: conversations with the assistant and the
+  # user's files (ADR-0041, ADR-0043). Both are the API of the issuer.
+  nexus_assistant_api = nexus_issuer
+  nexus_cloud_api = nexus_issuer
 }

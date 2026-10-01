@@ -6,7 +6,7 @@ import { formatBytes, loadBrowserStrings, setStrings, t, language } from '../src
 import { renderMarkdown } from '../src/markdown.js';
 import { pageBridge, setPageBridge, startPage } from '../src/page.js';
 import { NexusChat, NexusError, nexusError } from '../src/nexus-chat.js';
-import { authorizedFetch, ServiceError, unwrap } from '../src/services.js';
+import { authorizedFetch, ServiceError } from '../src/services.js';
 import { readSse } from '../src/sse.js';
 import { englishStrings } from '../src/strings.generated.js';
 import { FakeBridge, json } from './support.js';
@@ -26,6 +26,7 @@ describe('ChromeBridge', () => {
     const config = bridge.getServiceConfig();
     const token = bridge.getAccessToken('cloud');
     expect(sent[1]).toEqual(['getAccessToken', 'getAccessToken_2', 'cloud']);
+
     target.cr!.webUIResponse('getServiceConfig_1', true, { signedIn: true });
     target.cr!.webUIResponse('getAccessToken_2', false, { code: 'signed_out', message: 'Sign in' });
     target.cr!.webUIResponse('unknown', true, null);
@@ -42,6 +43,8 @@ describe('ChromeBridge', () => {
     const calls = [
       bridge.openUrl('https://a.example'),
       bridge.startSignIn(),
+      bridge.signOut(),
+      bridge.getAccessToken('cloud', 'old'),
       bridge.listCollections(),
       bridge.createCollection('A'),
       bridge.addToCollection('c', { kind: 'note', title: 't', url: '', text: 'x' }),
@@ -69,9 +72,12 @@ describe('ChromeBridge', () => {
       bridge.getProtection(),
       bridge.setProtection(false),
     ];
+    expect(sent[6]).toEqual(['getAccessToken', 'getAccessToken_7', 'cloud', 'old']);
     expect(sent.slice(3).map((call) => call[0])).toEqual([
       'openUrl',
       'startSignIn',
+      'signOut',
+      'getAccessToken',
       'listCollections',
       'createCollection',
       'addToCollection',
@@ -182,9 +188,14 @@ describe('services', () => {
       bridge,
       'cloud',
       fetchImpl,
-    )('https://cloud.nexus.test/v1/usage');
+    )('https://nexus.test/api/cloud/miejsce');
     expect(await response.json()).toEqual({ ok: true });
     expect(seen).toEqual(['Bearer cloud-token-1', 'Bearer cloud-token-2']);
+    // The refused token goes back to the browser, which drops it.
+    expect(bridge.getAccessToken.mock.calls.slice(0, 2)).toEqual([
+      ['cloud', undefined],
+      ['cloud', 'cloud-token-1'],
+    ]);
     const offline = authorizedFetch(bridge, 'cloud', (async () => {
       throw new TypeError('down');
     }) as typeof fetch);
@@ -203,21 +214,7 @@ describe('services', () => {
     );
   });
 
-  it('unwraps results and streams answers', async () => {
-    await expect(unwrap(Promise.resolve({ data: 1, response: new Response() }))).resolves.toBe(1);
-    await expect(
-      unwrap(
-        Promise.resolve({
-          error: { code: 'quota_exceeded', title: 'Full' },
-          response: new Response(null, { status: 413 }),
-        }),
-      ),
-    ).rejects.toMatchObject({ code: 'quota_exceeded', status: 413 });
-    await expect(
-      unwrap(Promise.resolve({ error: undefined, response: new Response(null, { status: 500 }) })),
-    ).rejects.toMatchObject({
-      code: 'http_error',
-    });
+  it('reads server-sent events', async () => {
     const parts = [];
     const body = new Response(
       'retry: 2000\r\n\n: keepalive\nid: 7\nevent: text.delta\ndata: {"text":\ndata: "a"}\n\nlast',

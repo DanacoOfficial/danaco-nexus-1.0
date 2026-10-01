@@ -165,7 +165,56 @@ nexus-newtab-app {
   color: var(--nx-color-fg-default);
 }
 
-:is(.composer__mode, .chip, .composer__send, .shortcut, .card__row--action):focus-visible {
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 40vh;
+  margin: 0;
+  padding: 0 4px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.files__row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--nx-radius-md);
+  background: none;
+  color: var(--nx-color-fg-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.files__row:hover {
+  background: var(--nx-color-bg-surface-sunken);
+}
+
+.files__row small {
+  grid-column: 2;
+  color: var(--nx-color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.composer__empty {
+  margin: 0;
+  padding: 4px 10px;
+  color: var(--nx-color-fg-muted);
+}
+
+:is(
+  .composer__mode,
+  .chip,
+  .composer__send,
+  .shortcut,
+  .card__row--action,
+  .files__row
+):focus-visible {
   outline: 2px solid var(--nx-color-border-focus);
   outline-offset: 2px;
 }

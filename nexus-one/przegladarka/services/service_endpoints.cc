@@ -85,6 +85,7 @@ std::string ProtectionListUrlFor(std::string_view update_check_url) {
 
 ServiceEndpoints ServiceEndpointsFor(const base::CommandLine& command_line) {
   ServiceEndpoints endpoints{
+      .issuer = BUILDFLAG(NEXUS_ISSUER),
       .account_origin = BUILDFLAG(NEXUS_ACCOUNT_ORIGIN),
       .sync_url = BUILDFLAG(NEXUS_SYNC_URL),
       .portal_origin = BUILDFLAG(NEXUS_PORTAL_ORIGIN),
@@ -93,6 +94,11 @@ ServiceEndpoints ServiceEndpointsFor(const base::CommandLine& command_line) {
       .protection_list_url =
           ProtectionListUrlFor(BUILDFLAG(NEXUS_UPDATE_CHECK_URL)),
   };
+  Override(command_line, kIssuerSwitch, endpoints.issuer);
+  if (endpoints.issuer != BUILDFLAG(NEXUS_ISSUER)) {
+    endpoints.assistant_api = endpoints.issuer;
+    endpoints.cloud_api = endpoints.issuer;
+  }
   Override(command_line, kAccountOriginSwitch, endpoints.account_origin);
   Override(command_line, kSyncUrlSwitch, endpoints.sync_url);
   Override(command_line, kPortalOriginSwitch, endpoints.portal_origin);

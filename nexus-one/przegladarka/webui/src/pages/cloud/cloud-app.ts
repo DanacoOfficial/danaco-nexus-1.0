@@ -1,70 +1,101 @@
 import { html, LitElement, nothing } from 'lit';
-import { Upload } from 'tus-js-client';
+import { purchaseUrl } from '../../assistant-errors.js';
 import type { BrowserBridge, DownloadEntry, ServiceConfig } from '../../browser-bridge.js';
 import { formatBytes, t, type StringKey } from '../../i18n.js';
+import {
+  canEdit,
+  joinPath,
+  NexusCloud,
+  parentPath,
+  saveBlob,
+  type CloudEntry,
+  type CloudQuota,
+  type CloudShare,
+} from '../../nexus-cloud.js';
 import { defineElement, pageBridge } from '../../page.js';
-import { cloudClient, ServiceError, unwrap } from '../../services.js';
+import { authorizedFetch, ServiceError } from '../../services.js';
 
-interface CloudNode {
-  id: string;
-  kind: 'folder' | 'file';
-  name: string;
-  size: number;
-  scanStatus: string | null;
+const ERRORS: Record<string, StringKey> = {
+  network_error: 'offline',
+  signed_out: 'signedOut',
+  wymagana_usluga_nexus: 'assistantNeedsPlan',
+  plan_limit: 'cloudQuota',
+};
+
+interface ShareDraft {
+  allowEdit: boolean;
+  password: string;
+  expires: string;
 }
 
-interface Folder {
-  id: string;
-  name: string;
-}
+const EMPTY_DRAFT: ShareDraft = { allowEdit: false, password: '', expires: '' };
 
-/** Nexus Cloud side panel (PRD CL-09): browse, open and upload files of the signed-in account. */
+/**
+ * Nexus Cloud side panel (ADR-0041): the files of the user's Nexus account through the Nexus file
+ * API — browse, search, download, upload and share with people outside Nexus by link.
+ */
 export class NexusCloudApp extends LitElement {
   static override properties = {
     config: { state: true },
     path: { state: true },
     items: { state: true },
-    usage: { state: true },
+    quota: { state: true },
+    query: { state: true },
+    results: { state: true },
     uploading: { state: true },
     error: { state: true },
+    plansUrl: { state: true },
     downloads: { state: true },
+    sharing: { state: true },
+    shares: { state: true },
+    draft: { state: true },
+    copied: { state: true },
   };
 
-  declare downloads: DownloadEntry[] | undefined;
-
   declare config: ServiceConfig | undefined;
-  declare path: Folder[];
-  declare items: CloudNode[] | undefined;
-  declare usage: { bytesUsed: number; quotaBytes: number } | undefined;
+  declare path: string;
+  declare items: CloudEntry[] | undefined;
+  declare quota: CloudQuota | undefined;
+  declare query: string;
+  declare results: CloudEntry[] | undefined;
   declare uploading: string | undefined;
   declare error: StringKey | undefined;
+  declare plansUrl: string | undefined;
+  declare downloads: DownloadEntry[] | undefined;
+  declare sharing: CloudEntry | undefined;
+  declare shares: CloudShare[] | undefined;
+  declare draft: ShareDraft;
+  declare copied: string | undefined;
 
   bridge: BrowserBridge = pageBridge();
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis);
-  /** tus implementation; tests replace it. */
-  uploadFactory: (
-    file: File,
-    options: ConstructorParameters<typeof Upload>[1],
-  ) => { start(): void } = (file, options) => new Upload(file, options);
+  /** Saves a downloaded file on the computer; replaced in tests. */
+  saveFile = saveBlob;
+  writeClipboard = (text: string) => navigator.clipboard.writeText(text);
 
   constructor() {
     super();
-    this.path = [];
+    this.path = '/';
+    this.query = '';
+    this.draft = { ...EMPTY_DRAFT };
   }
 
   protected override createRenderRoot() {
     return this;
   }
 
-  private get client() {
-    return cloudClient(this.config!, this.bridge, this.fetchImpl);
+  private get cloud() {
+    return new NexusCloud(
+      authorizedFetch(this.bridge, 'cloud', this.fetchImpl),
+      this.config!.cloudApi,
+    );
   }
 
   override async connectedCallback() {
     super.connectedCallback();
     try {
       this.config = await this.bridge.getServiceConfig();
-      if (this.config.signedIn) await Promise.all([this.openRoot(), this.loadDownloads()]);
+      if (this.config.signedIn) await Promise.all([this.load(), this.loadDownloads()]);
     } catch (error) {
       this.fail(error);
     }
@@ -72,58 +103,101 @@ export class NexusCloudApp extends LitElement {
 
   private fail(error: unknown) {
     this.error =
-      error instanceof ServiceError
-        ? error.code === 'network_error'
-          ? 'offline'
-          : error.code === 'quota_exceeded'
-            ? 'cloudQuota'
-            : 'errorTitle'
-        : 'errorTitle';
+      error instanceof ServiceError ? (ERRORS[error.code] ?? 'errorTitle') : 'errorTitle';
+    this.plansUrl = purchaseUrl(error);
   }
 
-  async openRoot() {
-    const root = await unwrap(this.client.GET('/v1/nodes/root'));
-    this.path = [{ id: root.id, name: t('cloudTitle') }];
-    await this.load();
+  private clearError() {
+    this.error = undefined;
+    this.plansUrl = undefined;
   }
 
   async load() {
-    this.error = undefined;
+    this.clearError();
     try {
-      const folder = this.path.at(-1)!;
-      const [children, usage] = await Promise.all([
-        unwrap(this.client.GET('/v1/nodes/{id}/children', { params: { path: { id: folder.id } } })),
-        unwrap(this.client.GET('/v1/usage')),
+      const [listing, quota] = await Promise.all([
+        this.cloud.list(this.path),
+        this.cloud.quota().catch(() => undefined),
       ]);
-      this.items = children.items as CloudNode[];
-      this.usage = usage;
+      this.items = listing.entries;
+      this.quota = quota;
     } catch (error) {
       this.fail(error);
     }
   }
 
-  async open(node: CloudNode) {
-    if (node.kind === 'folder') {
-      this.path = [...this.path, { id: node.id, name: node.name }];
+  async open(entry: CloudEntry) {
+    if (entry.type === 'folder') {
+      this.path = entry.path;
+      this.query = '';
+      this.results = undefined;
       await this.load();
       return;
     }
     try {
-      const link = await unwrap(
-        this.client.POST('/v1/files/{id}/link', {
-          params: { path: { id: node.id }, query: { disposition: 'inline' } } as never,
-        }),
-      );
-      await this.bridge.openUrl((link as { url: string }).url);
+      this.saveFile(await this.cloud.download(entry.path), entry.name);
     } catch (error) {
       this.fail(error);
     }
   }
 
   async up() {
-    if (this.path.length < 2) return;
-    this.path = this.path.slice(0, -1);
+    if (this.path === '/') return;
+    this.path = parentPath(this.path);
     await this.load();
+  }
+
+  async search(query: string) {
+    this.query = query;
+    if (query.trim().length < 2) {
+      this.results = undefined;
+      return;
+    }
+    this.clearError();
+    try {
+      this.results = await this.cloud.search(query.trim());
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async share(entry: CloudEntry) {
+    this.sharing = entry;
+    this.shares = undefined;
+    this.draft = { ...EMPTY_DRAFT };
+    this.copied = undefined;
+    this.clearError();
+    try {
+      this.shares = await this.cloud.shares(entry.path);
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async createShare() {
+    const entry = this.sharing!;
+    try {
+      const share = await this.cloud.createShare({ path: entry.path, ...this.draft });
+      this.shares = [...(this.shares ?? []), share];
+      this.draft = { ...EMPTY_DRAFT };
+      await this.copy(share.url);
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async removeShare(share: CloudShare) {
+    try {
+      await this.cloud.deleteShare(share.id);
+      this.shares = this.shares?.filter((item) => item.id !== share.id);
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  async copy(url: string) {
+    await this.writeClipboard(url).catch(() => undefined);
+    this.copied = url;
   }
 
   async loadDownloads() {
@@ -139,7 +213,7 @@ export class NexusCloudApp extends LitElement {
     try {
       const data = await this.bridge.readDownload(download.id);
       const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-      this.upload([
+      await this.upload([
         new File([bytes], download.name, {
           type: download.mimeType || 'application/octet-stream',
         }),
@@ -151,7 +225,7 @@ export class NexusCloudApp extends LitElement {
 
   /**
    * Backs up the profile's Nexus data (collections with notes, workspaces, theme and profile kind)
-   * as a JSON file in the open folder. Bookmarks, passwords and history are kept by Nexus Sync.
+   * as a JSON file in the open folder. Bookmarks, passwords and history are kept by Sync.
    */
   async backupProfile(now = new Date()) {
     try {
@@ -171,7 +245,7 @@ export class NexusCloudApp extends LitElement {
         workspaces,
       };
       const stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
-      this.upload([
+      await this.upload([
         new File([JSON.stringify(backup, null, 2)], `nexus-one-backup-${stamp}.json`, {
           type: 'application/json',
         }),
@@ -181,41 +255,22 @@ export class NexusCloudApp extends LitElement {
     }
   }
 
-  upload(files: FileList | File[] | null) {
+  async upload(files: FileList | File[] | null) {
     if (!files?.length) return;
-    const parent = this.path.at(-1)!;
-    const queue = [...files];
-    const next = () => {
-      const file = queue.shift();
-      if (!file) {
-        this.uploading = undefined;
-        void this.load();
-        return;
+    this.clearError();
+    let failure: unknown;
+    try {
+      for (const file of [...files]) {
+        this.uploading = file.name;
+        await this.cloud.upload(file, joinPath(this.path, file.name));
       }
-      this.uploading = file.name;
-      this.uploadFactory(file, {
-        endpoint: `${this.config!.cloudApi}/v1/uploads`,
-        chunkSize: 32 * 1024 * 1024,
-        metadata: {
-          filename: file.name,
-          filetype: file.type || 'application/octet-stream',
-          parentId: parent.id,
-        },
-        onBeforeRequest: async (request) => {
-          request.setHeader('Authorization', `Bearer ${await this.bridge.getAccessToken('cloud')}`);
-        },
-        onError: (error) => {
-          this.uploading = undefined;
-          this.fail(
-            error.message.includes('quota')
-              ? new ServiceError('quota_exceeded', 413, error.message)
-              : error,
-          );
-        },
-        onSuccess: next,
-      }).start();
-    };
-    next();
+    } catch (error) {
+      failure = error;
+    }
+    this.uploading = undefined;
+    // Files sent before a failure are listed; the failure stays on screen.
+    await this.load();
+    if (failure) this.fail(failure);
   }
 
   protected override render() {
@@ -233,11 +288,24 @@ export class NexusCloudApp extends LitElement {
         >
       </section>`;
     }
-    const folder = this.path.at(-1);
+    const folder = this.path === '/' ? t('cloudTitle') : this.path.split('/').at(-1);
+    const entries = this.results ?? this.items;
     return html`<section class="panel">
-        <h1 class="panel__title">${folder?.name || t('cloudTitle')}</h1>
+        <h1 class="panel__title">${folder}</h1>
+        <nx-text-field
+          type="search"
+          label=${t('cloudSearch')}
+          .value=${this.query}
+          @nx-input=${(e: CustomEvent<{ value: string }>) => void this.search(e.detail.value)}
+        ></nx-text-field>
         <div class="panel__actions">
-          ${this.path.length > 1 ? html`<nx-button size="sm" variant="ghost" @click=${() => void this.up()}>${t('cloudBack')}</nx-button>` : nothing}
+          ${
+            this.path !== '/' && !this.results
+              ? html`<nx-button size="sm" variant="ghost" @click=${() => void this.up()}
+                  >${t('cloudBack')}</nx-button
+                >`
+              : nothing
+          }
           <label class="nx-button" data-variant="secondary" data-size="sm">
             <span class="nx-button__label">${t('cloudUpload')}</span>
             <input
@@ -245,7 +313,7 @@ export class NexusCloudApp extends LitElement {
               multiple
               hidden
               aria-label=${t('cloudUpload')}
-              @change=${(e: Event) => this.upload((e.target as HTMLInputElement).files)}
+              @change=${(e: Event) => void this.upload((e.target as HTMLInputElement).files)}
             />
           </label>
           <nx-button
@@ -258,62 +326,167 @@ export class NexusCloudApp extends LitElement {
           <nx-button
             size="sm"
             variant="ghost"
-            @click=${() => void this.bridge.openUrl(`${this.config!.portalOrigin}/cloud/`)}
+            @click=${() => void this.bridge.openUrl(`${this.config!.issuer}/m/cloud`)}
             >${t('cloudOpenPortal')}</nx-button
           >
         </div>
         ${this.uploading ? html`<nx-progress label=${t('cloudUploading', this.uploading)}></nx-progress>` : nothing}
-        ${this.error ? html`<nx-alert tone="danger" heading=${t('errorTitle')}>${t(this.error)}<nx-button size="sm" @click=${() => void this.load()}>${t('retry')}</nx-button></nx-alert>` : nothing}
+        ${this.renderError()}
         ${
-          this.items === undefined
+          entries === undefined
             ? this.error
               ? nothing
               : html`<nx-spinner label=${t('loading')}></nx-spinner>`
-            : this.items.length
+            : entries.length
               ? html`<ul class="item-list">
-                  ${this.items.map(
-                    (node) =>
-                      html`<li class="item">
-                        <div class="item__main">
-                          <button
-                            class="link-button item__title"
-                            @click=${() => void this.open(node)}
-                          >
-                            ${node.kind === 'folder' ? '📁' : '📄'} ${node.name}
-                          </button>
-                          ${node.kind === 'file' ? html`<span class="item__meta">${formatBytes(node.size)}</span>` : nothing}
-                        </div>
-                      </li>`,
-                  )}
+                  ${entries.map((entry) => this.renderEntry(entry))}
                 </ul>`
-              : html`<p class="panel__muted">${t('cloudEmpty')}</p>`
+              : html`<p class="panel__muted">
+                  ${this.results ? t('cloudNoResults') : t('cloudEmpty')}
+                </p>`
         }
-        ${this.usage ? html`<p class="panel__muted">${t('cloudUsage', formatBytes(this.usage.bytesUsed), formatBytes(this.usage.quotaBytes))}</p>` : nothing}
+        ${this.renderQuota()}
       </section>
+      ${this.renderSharing()} ${this.renderDownloads()}`;
+  }
+
+  private renderError() {
+    if (!this.error) return nothing;
+    return html`<nx-alert tone=${this.plansUrl ? 'info' : 'danger'} heading=${t('errorTitle')}
+      >${t(this.error)}
       ${
-        this.downloads?.length
-          ? html`<section class="panel" aria-labelledby="cloud-downloads">
-              <h2 class="panel__title" id="cloud-downloads">${t('cloudDownloads')}</h2>
-              <ul class="item-list">
-                ${this.downloads.map(
-                  (download) =>
+        this.plansUrl
+          ? html`<nx-button size="sm" @click=${() => void this.bridge.openUrl(this.plansUrl!)}
+              >${t('assistantPlans')}</nx-button
+            >`
+          : html`<nx-button size="sm" @click=${() => void this.load()}>${t('retry')}</nx-button>`
+      }
+    </nx-alert>`;
+  }
+
+  private renderEntry(entry: CloudEntry) {
+    return html`<li class="item">
+      <div class="item__main">
+        <button class="link-button item__title" @click=${() => void this.open(entry)}>
+          ${entry.type === 'folder' ? '📁' : '📄'} ${entry.name}
+        </button>
+        ${
+          entry.type === 'file' && entry.size !== null
+            ? html`<span class="item__meta">${formatBytes(entry.size)}</span>`
+            : nothing
+        }
+      </div>
+      <nx-button size="sm" variant="ghost" @click=${() => void this.share(entry)}
+        >${t('cloudShare')}</nx-button
+      >
+    </li>`;
+  }
+
+  private renderQuota() {
+    const used = this.quota?.used;
+    if (used === null || used === undefined) return nothing;
+    const available = this.quota!.available;
+    return html`<p class="panel__muted">
+      ${
+        available === null
+          ? t('cloudUsed', formatBytes(used))
+          : t('cloudUsage', formatBytes(used), formatBytes(used + available))
+      }
+    </p>`;
+  }
+
+  private renderSharing() {
+    const entry = this.sharing;
+    if (!entry) return nothing;
+    return html`<section class="panel" aria-labelledby="cloud-share">
+      <h2 class="panel__title" id="cloud-share">${t('cloudShareTitle', entry.name)}</h2>
+      <p class="panel__muted">${t('cloudShareHint')}</p>
+      ${
+        this.shares === undefined
+          ? this.error
+            ? nothing
+            : html`<nx-spinner label=${t('loading')}></nx-spinner>`
+          : this.shares.length
+            ? html`<ul class="item-list">
+                ${this.shares.map(
+                  (share) =>
                     html`<li class="item">
                       <div class="item__main">
-                        <span class="item__title">${download.name}</span>
-                        <span class="item__meta">${formatBytes(download.size)}</span>
+                        <span class="item__title">${share.url}</span>
+                        <span class="item__meta"
+                          >${canEdit(share) ? t('cloudShareCanEdit') : t('cloudShareCanView')}${
+                            share.has_password ? ` · ${t('cloudShareProtected')}` : ''
+                          }${share.expires ? ` · ${share.expires}` : ''}</span
+                        >
                       </div>
+                      <nx-button size="sm" @click=${() => void this.copy(share.url)}
+                        >${this.copied === share.url ? t('cloudShareCopied') : t('cloudShareCopy')}</nx-button
+                      >
                       <nx-button
                         size="sm"
-                        ?disabled=${!!this.uploading}
-                        @click=${() => void this.saveDownload(download)}
-                        >${t('cloudSaveDownload')}</nx-button
+                        variant="ghost"
+                        @click=${() => void this.removeShare(share)}
+                        >${t('cloudShareRemove')}</nx-button
                       >
                     </li>`,
                 )}
-              </ul>
-            </section>`
-          : nothing
-      }`;
+              </ul>`
+            : html`<p class="panel__muted">${t('cloudShareNone')}</p>`
+      }
+      <nx-switch
+        .checked=${this.draft.allowEdit}
+        @nx-change=${(e: CustomEvent<{ checked: boolean }>) =>
+          (this.draft = { ...this.draft, allowEdit: e.detail.checked })}
+        >${t('cloudShareEdit')}</nx-switch
+      >
+      <nx-text-field
+        type="password"
+        label=${t('cloudSharePassword')}
+        .value=${this.draft.password}
+        @nx-input=${(e: CustomEvent<{ value: string }>) =>
+          (this.draft = { ...this.draft, password: e.detail.value })}
+      ></nx-text-field>
+      <label class="field"
+        >${t('cloudShareExpires')}
+        <input
+          type="date"
+          .value=${this.draft.expires}
+          @input=${(e: Event) =>
+            (this.draft = { ...this.draft, expires: (e.target as HTMLInputElement).value })}
+      /></label>
+      <div class="panel__actions">
+        <nx-button variant="primary" size="sm" @click=${() => void this.createShare()}
+          >${t('cloudShareCreate')}</nx-button
+        >
+        <nx-button size="sm" variant="ghost" @click=${() => (this.sharing = undefined)}
+          >${t('close')}</nx-button
+        >
+      </div>
+    </section>`;
+  }
+
+  private renderDownloads() {
+    if (!this.downloads?.length) return nothing;
+    return html`<section class="panel" aria-labelledby="cloud-downloads">
+      <h2 class="panel__title" id="cloud-downloads">${t('cloudDownloads')}</h2>
+      <ul class="item-list">
+        ${this.downloads.map(
+          (download) =>
+            html`<li class="item">
+              <div class="item__main">
+                <span class="item__title">${download.name}</span>
+                <span class="item__meta">${formatBytes(download.size)}</span>
+              </div>
+              <nx-button
+                size="sm"
+                ?disabled=${!!this.uploading}
+                @click=${() => void this.saveDownload(download)}
+                >${t('cloudSaveDownload')}</nx-button
+              >
+            </li>`,
+        )}
+      </ul>
+    </section>`;
   }
 }
 

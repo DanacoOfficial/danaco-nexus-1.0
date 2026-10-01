@@ -4,14 +4,14 @@
  */
 
 export interface ServiceConfig {
-  /** Nexus Account origin (sign-in pages). */
-  accountOrigin: string;
-  /** Origin of the web portals (my.<domain>, ADR-0023). */
-  portalOrigin: string;
+  /** Danaco Nexus (OIDC issuer and web app); the Nexus API lives on the same origin. */
+  issuer: string;
   assistantApi: string;
   cloudApi: string;
   /** Whether a Nexus account is signed in to this profile. */
   signedIn: boolean;
+  /** E-mail of the signed-in account; empty when signed out. */
+  accountEmail: string;
 }
 
 export interface PageContent {
@@ -102,11 +102,13 @@ export interface DefaultBrowserState {
 export interface BrowserBridge {
   getServiceConfig(): Promise<ServiceConfig>;
   /** OAuth access token of the signed-in Nexus account for one service. */
-  getAccessToken(audience: Audience): Promise<string>;
+  /** Token of the Nexus account; `rejected` is a token a service refused (401). */
+  getAccessToken(audience: Audience, rejected?: string): Promise<string>;
   /** Text of the active tab; only called on an explicit user action (PRD AI-05). */
   getActivePageContent(): Promise<PageContent>;
   openUrl(url: string): Promise<void>;
   startSignIn(): Promise<void>;
+  signOut(): Promise<void>;
   listCollections(): Promise<Collection[]>;
   createCollection(name: string): Promise<Collection>;
   addToCollection(
@@ -209,8 +211,10 @@ export class ChromeBridge implements BrowserBridge {
   getServiceConfig() {
     return this.send<ServiceConfig>('getServiceConfig');
   }
-  getAccessToken(audience: Audience) {
-    return this.send<string>('getAccessToken', audience);
+  getAccessToken(audience: Audience, rejected?: string) {
+    return rejected === undefined
+      ? this.send<string>('getAccessToken', audience)
+      : this.send<string>('getAccessToken', audience, rejected);
   }
   getActivePageContent() {
     return this.send<PageContent>('getActivePageContent');
@@ -220,6 +224,9 @@ export class ChromeBridge implements BrowserBridge {
   }
   startSignIn() {
     return this.send<undefined>('startSignIn');
+  }
+  signOut() {
+    return this.send<undefined>('signOut');
   }
   listCollections() {
     return this.send<Collection[]>('listCollections');

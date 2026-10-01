@@ -21,12 +21,16 @@ describe('settings page', () => {
     expect(textOf(element)).toContain('Personal');
     expect(textOf(element)).not.toContain('managed');
     expect(element.querySelector('nexus-appearance-section')).not.toBeNull();
+    expect(textOf(element)).toContain('Signed in as ala@nexus.test');
     click(button(element, 'Manage account'));
-    expect(bridge.opened).toEqual(['https://my.nexus.test/account/']);
+    expect(bridge.opened).toEqual(['https://nexus.test/portal/konto']);
     const visited: string[] = [];
     element.navigate = (url) => visited.push(url);
     click(button(element, 'All browser settings'));
     expect(visited).toEqual(['chrome://settings/']);
+    click(button(element, 'Sign out'));
+    await until(() => textOf(element).includes('Sign in'));
+    expect(bridge.signOut).toHaveBeenCalledTimes(1);
   });
 
   it('offers sign-in and marks a managed profile', async () => {

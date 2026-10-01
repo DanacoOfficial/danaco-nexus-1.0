@@ -32,9 +32,14 @@ class FakeDelegate : public NexusBridgeDelegate {
       : store_(store), workspaces_(workspaces), prefs_(prefs) {}
 
   bool IsSignedIn() override { return signed_in; }
+  std::string AccountEmail() override {
+    return signed_in ? "ala@example.com" : "";
+  }
   void GetAccessToken(const std::string& scope,
+                      const std::string& rejected_token,
                       TokenCallback callback) override {
     scopes.push_back(scope);
+    rejected_tokens.push_back(rejected_token);
     std::move(callback).Run(signed_in
                                 ? std::optional<std::string>("token-" + scope)
                                 : std::nullopt);
@@ -44,6 +49,7 @@ class FakeDelegate : public NexusBridgeDelegate {
   }
   void OpenUrl(const GURL& url) override { opened.push_back(url); }
   void StartSignIn() override { ++sign_ins; }
+  void SignOut() override { signed_in = false; }
   CollectionsStore& Collections() override { return *store_; }
   PrefService& Prefs() override { return *prefs_; }
   WorkspacesStore& Workspaces() override { return *workspaces_; }
@@ -94,6 +100,7 @@ class FakeDelegate : public NexusBridgeDelegate {
   size_t ThreatListSize() override { return threat_hosts; }
   base::Time ThreatListUpdated() override { return threat_updated; }
 
+  std::vector<std::string> rejected_tokens;
   size_t threat_hosts = 0;
   base::Time threat_updated;
   bool side_panel_right = true;
@@ -137,7 +144,7 @@ class NexusBridgeHandlerTest : public testing::Test {
     auto delegate = std::make_unique<FakeDelegate>(store_, workspaces_, prefs_);
     delegate_ = delegate.get();
     base::DictValue config;
-    config.Set("accountOrigin", "https://account.example");
+    config.Set("issuer", "https://nexus.example");
     web_ui_.AddMessageHandler(std::make_unique<NexusBridgeHandler>(
         std::move(delegate), std::move(config)));
   }
@@ -176,12 +183,15 @@ class NexusBridgeHandlerTest : public testing::Test {
 TEST_F(NexusBridgeHandlerTest, ReportsServiceConfigWithSignInState) {
   const auto& signed_in = Send("getServiceConfig");
   ASSERT_TRUE(Succeeded(signed_in));
-  EXPECT_EQ(*signed_in.arg3()->GetDict().FindString("accountOrigin"),
-            "https://account.example");
+  EXPECT_EQ(*signed_in.arg3()->GetDict().FindString("issuer"),
+            "https://nexus.example");
   EXPECT_EQ(signed_in.arg3()->GetDict().FindBool("signedIn"), true);
-  delegate_->signed_in = false;
-  EXPECT_EQ(Send("getServiceConfig").arg3()->GetDict().FindBool("signedIn"),
-            false);
+  EXPECT_EQ(*signed_in.arg3()->GetDict().FindString("accountEmail"),
+            "ala@example.com");
+  EXPECT_TRUE(Succeeded(Send("signOut")));
+  const auto& signed_out = Send("getServiceConfig");
+  EXPECT_EQ(signed_out.arg3()->GetDict().FindBool("signedIn"), false);
+  EXPECT_EQ(*signed_out.arg3()->GetDict().FindString("accountEmail"), "");
 }
 
 TEST_F(NexusBridgeHandlerTest, ListsWebTopSitesOnly) {
@@ -435,6 +445,7 @@ TEST_F(NexusBridgeHandlerTest, IssuesTokensOnlyForNexusServices) {
   EXPECT_EQ(token.arg3()->GetString(), "token-nexus.assistant");
   base::ListValue cloud;
   cloud.Append("cloud");
+  cloud.Append("refused");
   EXPECT_EQ(Send("getAccessToken", std::move(cloud)).arg3()->GetString(),
             "token-nexus.cloud");
   base::ListValue other;
@@ -450,6 +461,8 @@ TEST_F(NexusBridgeHandlerTest, IssuesTokensOnlyForNexusServices) {
   EXPECT_EQ(delegate_->scopes,
             (std::vector<std::string>{"nexus.assistant", "nexus.cloud",
                                       "nexus.cloud"}));
+  EXPECT_EQ(delegate_->rejected_tokens,
+            (std::vector<std::string>{"", "refused", ""}));
 }
 
 TEST_F(NexusBridgeHandlerTest, SharesOnlyWebPageContentAndBoundsIt) {

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@nexus/lit';
+import type { CloudEntry, CloudShare } from '../src/nexus-cloud.js';
 import { defineCloudApp, type NexusCloudApp } from '../src/pages/cloud/cloud-app.js';
 import {
   button,
@@ -15,43 +16,74 @@ import {
 
 defineCloudApp();
 
-const ROOT = '01890000-0000-7000-8000-000000000000';
-const FOLDER = '01890000-0000-7000-8000-0000000000f1';
-const FILE = '01890000-0000-7000-8000-00000000000f';
+interface Seen {
+  method: string;
+  url: URL;
+  auth: string | null;
+  body: Blob | null;
+}
+
+const entry = (path: string, type: 'file' | 'folder', size: number | null = null): CloudEntry => ({
+  path,
+  name: path.split('/').at(-1)!,
+  type,
+  size,
+  modified: '2026-09-30T10:00:00Z',
+  mime: type === 'file' ? 'application/pdf' : null,
+  shared_link: false,
+});
 
 let bridge: FakeBridge;
-let requests: { method: string; url: string; auth: string | null }[];
-let children: Record<string, unknown[]>;
+let requests: Seen[];
+let folders: Record<string, CloudEntry[]>;
+let shares: CloudShare[];
+let quota: { used: number | null; available: number | null };
 
-function app(overrides: (url: string) => Response | undefined = () => undefined) {
+function app(overrides: (seen: Seen) => Response | undefined = () => undefined) {
   const element = mount<NexusCloudApp>('nexus-cloud-app');
   element.fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init);
-    requests.push({
+    const body = ['GET', 'DELETE'].includes(request.method) ? null : await request.blob();
+    const seen = {
       method: request.method,
-      url: request.url,
+      url: new URL(request.url),
       auth: request.headers.get('authorization'),
-    });
-    const custom = overrides(request.url);
+      body,
+    };
+    requests.push(seen);
+    const custom = overrides(seen);
     if (custom) return custom;
-    const path = new URL(request.url).pathname;
-    if (path === '/v1/nodes/root') return json({ id: ROOT, name: '', kind: 'folder' });
-    if (path === '/v1/usage')
-      return json({
-        plan: 'free',
-        bytesUsed: 1024,
-        bytesReserved: 0,
-        quotaBytes: 5 * 1024 ** 3,
-        maxUploadBytes: 1,
-      });
-    const match = /^\/v1\/nodes\/([^/]+)\/children$/.exec(path);
-    if (match) return json({ items: children[match[1]!] ?? [] });
-    if (path === `/v1/files/${FILE}/link`)
-      return json({
-        url: 'https://cloud.nexus.test/dl/abc',
-        expiresAt: '2026-09-30T11:00:00.000Z',
-      });
-    return json({ code: 'not_found', title: 'Not found' }, 404);
+    const { pathname, searchParams } = seen.url;
+    const route = `${request.method} ${pathname}`;
+    if (route === 'GET /api/cloud/lista') {
+      const path = searchParams.get('path')!;
+      return json({ path, folder: null, entries: folders[path] ?? [] });
+    }
+    if (route === 'GET /api/cloud/miejsce') return json(quota);
+    if (route === 'GET /api/cloud/szukaj')
+      return json(
+        Object.values(folders)
+          .flat()
+          .filter((item) => item.name.includes(searchParams.get('q')!)),
+      );
+    if (route === 'GET /api/cloud/pobierz') return new Response('pdf-bytes');
+    if (route === 'GET /api/cloud/udostepnienia') return json(shares);
+    if (route === 'POST /api/cloud/udostepnienia') {
+      const sent = JSON.parse(await body!.text()) as { allow_upload: boolean; password?: string };
+      const share = {
+        id: String(shares.length + 1),
+        url: `https://cloud.nexus.test/s/${shares.length + 1}`,
+        expires: null,
+        has_password: !!sent.password,
+        permissions: sent.allow_upload ? 15 : 1,
+      };
+      shares.push(share);
+      return json(share, 201);
+    }
+    if (request.method === 'DELETE' && pathname.startsWith('/api/cloud/udostepnienia/'))
+      return json({ ok: true });
+    if (route === 'PUT /api/cloud/plik') return json(entry(searchParams.get('path')!, 'file'));
+    return json({ detail: 'Not found' }, 404);
   }) as typeof fetch;
   return element;
 }
@@ -59,12 +91,11 @@ function app(overrides: (url: string) => Response | undefined = () => undefined)
 beforeEach(() => {
   bridge = install();
   requests = [];
-  children = {
-    [ROOT]: [
-      { id: FOLDER, kind: 'folder', name: 'Projects', size: 0, scanStatus: null },
-      { id: FILE, kind: 'file', name: 'report.pdf', size: 2048, scanStatus: 'clean' },
-    ],
-    [FOLDER]: [],
+  shares = [];
+  quota = { used: 1024, available: 5 * 1024 ** 3 - 1024 };
+  folders = {
+    '/': [entry('/Projects', 'folder'), entry('/report.pdf', 'file', 2048)],
+    '/Projects': [],
   };
 });
 afterEach(() => {
@@ -72,26 +103,140 @@ afterEach(() => {
 });
 
 describe('cloud panel', () => {
-  it('lists files with the Cloud token, opens folders and files', async () => {
+  it('lists the Nexus files with the Cloud token, opens folders and downloads files', async () => {
     const element = app();
+    const saved: [string, string][] = [];
+    element.saveFile = (blob, name) => void blob.text().then((text) => saved.push([name, text]));
     await until(() => textOf(element).includes('report.pdf'));
     expect(requests[0]!.auth).toBe('Bearer cloud-token-1');
+    expect(requests[0]!.url.origin).toBe('https://nexus.test');
     expect(textOf(element)).toContain('2 KB');
     expect(textOf(element)).toContain('1 KB of 5 GB used');
-    // The root folder has no name; the panel title stands in for it.
     expect(element.querySelector('h1')!.textContent).toBe('Nexus Cloud');
     click(button(element, '📄 report.pdf'));
-    await until(() => bridge.opened.length === 1);
-    expect(bridge.opened[0]).toBe('https://cloud.nexus.test/dl/abc');
-    expect(requests.find((r) => r.url.includes('/link'))!.url).toContain('disposition=inline');
+    await until(() => saved.length === 1);
+    expect(saved[0]).toEqual(['report.pdf', 'pdf-bytes']);
     click(button(element, '📁 Projects'));
     await until(() => textOf(element).includes('No files here yet'));
     expect(element.querySelector('h1')!.textContent).toBe('Projects');
     click(button(element, 'Up one folder'));
     await until(() => textOf(element).includes('report.pdf'));
     await element.up();
+    expect(element.path).toBe('/');
     click(button(element, 'Open Nexus Cloud'));
-    expect(bridge.opened.at(-1)).toBe('https://my.nexus.test/cloud/');
+    expect(bridge.opened.at(-1)).toBe('https://nexus.test/m/cloud');
+
+    quota = { used: 2048, available: null };
+    await element.load();
+    await settle(element);
+    expect(textOf(element)).toContain('2 KB used');
+    quota = { used: null, available: null };
+    await element.load();
+    await settle(element);
+    expect(textOf(element)).not.toContain('used');
+  });
+
+  it('searches files by name', async () => {
+    const element = app();
+    await until(() => textOf(element).includes('report.pdf'));
+    await element.search('rep');
+    await settle(element);
+    expect(requests.at(-1)!.url.searchParams.get('q')).toBe('rep');
+    expect(textOf(element)).not.toContain('Projects');
+    expect(textOf(element)).toContain('report.pdf');
+    await element.search('zzz');
+    await settle(element);
+    expect(textOf(element)).toContain('No files match');
+    await element.search('z');
+    await settle(element);
+    expect(textOf(element)).toContain('report.pdf');
+    const field = element.querySelector('nx-text-field')!;
+    field.dispatchEvent(new CustomEvent('nx-input', { detail: { value: 'Proj' }, bubbles: true }));
+    await until(() => !textOf(element).includes('report.pdf'));
+    await element.open(entry('/Projects', 'folder'));
+    expect(element.query).toBe('');
+  });
+
+  it('shares a file with people outside Nexus by link, also with editing', async () => {
+    const element = app();
+    const copied: string[] = [];
+    element.writeClipboard = async (text) => void copied.push(text);
+    await until(() => textOf(element).includes('report.pdf'));
+    click(button(element, 'Share'));
+    await until(() => textOf(element).includes('No links yet'));
+    expect(textOf(element)).toContain('Share “Projects”');
+    click(button(element, 'Close'));
+    await settle(element);
+    await element.share(folders['/']![1]!);
+    await settle(element);
+    expect(requests.at(-1)!.url.searchParams.get('path')).toBe('/report.pdf');
+    const toggle = element.querySelector('nx-switch')!;
+    toggle.dispatchEvent(
+      new CustomEvent('nx-change', { detail: { checked: true }, bubbles: true }),
+    );
+    const password = element.querySelectorAll('nx-text-field')[1]!;
+    password.dispatchEvent(
+      new CustomEvent('nx-input', { detail: { value: 's3cret' }, bubbles: true }),
+    );
+    const date = element.querySelector<HTMLInputElement>('input[type=date]')!;
+    date.value = '2026-12-31';
+    date.dispatchEvent(new Event('input'));
+    click(button(element, 'Create link'));
+    await until(() => textOf(element).includes('Link copied'));
+    const created = requests.find((r) => r.method === 'POST')!;
+    expect(JSON.parse(await created.body!.text())).toEqual({
+      path: '/report.pdf',
+      allow_upload: true,
+      password: 's3cret',
+      expires: '2026-12-31',
+    });
+    expect(copied).toEqual(['https://cloud.nexus.test/s/1']);
+    expect(textOf(element)).toContain('Can edit · Password');
+
+    await element.createShare();
+    await settle(element);
+    expect(textOf(element)).toContain('Can view');
+    click(button(element, 'Copy link'));
+    await until(() => copied.length === 3);
+    element.writeClipboard = async () => {
+      throw new Error('denied');
+    };
+    await element.copy('https://x');
+    expect(element.copied).toBe('https://x');
+    shares[0] = { ...shares[0]!, expires: '2026-12-31' };
+    await element.share(folders['/']![1]!);
+    await settle(element);
+    expect(textOf(element)).toContain('2026-12-31');
+    await element.removeShare(shares[0]!);
+    await settle(element);
+    expect(requests.at(-1)!.method).toBe('DELETE');
+    expect(element.shares).toHaveLength(1);
+  });
+
+  it('reports sharing failures', async () => {
+    const element = app(({ method, url }) =>
+      url.pathname.startsWith('/api/cloud/udostepnienia') && method !== 'GET'
+        ? json({ detail: 'Nope' }, 500)
+        : url.pathname === '/api/cloud/udostepnienia' && url.searchParams.get('path') === '/x'
+          ? json({ detail: 'Nope' }, 500)
+          : undefined,
+    );
+    await until(() => textOf(element).includes('report.pdf'));
+    await element.share(entry('/x', 'file'));
+    await settle(element);
+    expect(element.shares).toBeUndefined();
+    expect(textOf(element)).toContain('Something went wrong');
+    await element.share(entry('/report.pdf', 'file'));
+    await element.createShare();
+    expect(element.error).toBe('errorTitle');
+    await element.removeShare({
+      id: '9',
+      url: '',
+      expires: null,
+      has_password: false,
+      permissions: 1,
+    });
+    expect(element.error).toBe('errorTitle');
   });
 
   it('saves a finished download to the open folder', async () => {
@@ -102,25 +247,21 @@ describe('cloud panel', () => {
     const element = app();
     await until(() => textOf(element).includes('invoice.pdf'));
     expect(textOf(element)).toContain('Recent downloads');
-    const uploaded: File[] = [];
-    element.uploadFactory = (file, options) => ({
-      start() {
-        uploaded.push(file as File);
-        options!.onSuccess!({} as never);
-      },
-    });
     click(button(element, 'Save to Cloud'));
-    await until(() => uploaded.length === 1);
-    expect(uploaded[0]!.name).toBe('invoice.pdf');
-    expect(uploaded[0]!.type).toBe('application/pdf');
-    expect(await uploaded[0]!.text()).toBe('hi!');
+    await until(() => requests.some((r) => r.method === 'PUT'));
+    const put = requests.find((r) => r.method === 'PUT')!;
+    expect(put.url.searchParams.get('path')).toBe('/invoice.pdf');
+    expect(await put.body!.text()).toBe('hi!');
+    expect(put.auth).toMatch(/^Bearer cloud-token-/);
 
     bridge.downloads = [{ id: 'other', name: 'x', mimeType: '', size: 1 }];
     await element.saveDownload({ id: 'gone', name: 'old.zip', mimeType: '', size: 10 });
     expect(element.error).toBe('errorTitle');
     bridge.downloads = [{ id: 'd2', name: 'data', mimeType: '', size: 3 }];
     await element.saveDownload(bridge.downloads[0]!);
-    expect(uploaded[1]!.type).toBe('application/octet-stream');
+    expect(requests.filter((r) => r.method === 'PUT').at(-1)!.body!.type).toBe(
+      'application/octet-stream',
+    );
 
     bridge.listDownloads.mockRejectedValueOnce(new Error('bridge'));
     await element.loadDownloads();
@@ -133,18 +274,10 @@ describe('cloud panel', () => {
     bridge.darkVariant = 'amoled';
     const element = app();
     await until(() => textOf(element).includes('report.pdf'));
-    const uploaded: File[] = [];
-    element.uploadFactory = (file, options) => ({
-      start() {
-        uploaded.push(file as File);
-        options!.onSuccess!({} as never);
-      },
-    });
     await element.backupProfile(new Date('2026-09-30T10:11:12.000Z'));
-    expect(uploaded[0]!.name).toBe('nexus-one-backup-2026-09-30-10-11-12.json');
-    expect(uploaded[0]!.type).toBe('application/json');
-    const backup = JSON.parse(await uploaded[0]!.text());
-    expect(backup).toMatchObject({
+    const put = requests.find((r) => r.method === 'PUT')!;
+    expect(put.url.searchParams.get('path')).toBe('/nexus-one-backup-2026-09-30-10-11-12.json');
+    expect(JSON.parse(await put.body!.text())).toMatchObject({
       format: 'nexus-one-profile-backup',
       version: 1,
       profileKind: 'personal',
@@ -153,79 +286,113 @@ describe('cloud panel', () => {
       workspaces: [{ name: 'Work' }],
     });
     click(button(element, 'Back up profile'));
-    await until(() => uploaded.length === 2);
+    await until(() => requests.filter((r) => r.method === 'PUT').length === 2);
 
     bridge.listWorkspaces.mockRejectedValueOnce(new Error('prefs'));
     await element.backupProfile();
     expect(element.error).toBe('errorTitle');
   });
 
-  it('uploads files with tus into the open folder and refreshes', async () => {
-    const element = app();
-    await until(() => textOf(element).includes('report.pdf'));
-    const started: { name: string; options: Record<string, unknown>; header?: string }[] = [];
-    let fail = false;
-    element.uploadFactory = (file, options) => ({
-      start() {
-        const entry: { name: string; options: Record<string, unknown>; header?: string } = {
-          name: (file as File).name,
-          options: options as never,
-        };
-        started.push(entry);
-        void (async () => {
-          await options!.onBeforeRequest!({
-            setHeader: (_name: string, value: string) => (entry.header = value),
-          } as never);
-          if (fail) options!.onError!(new Error('upload failed: quota'));
-          else options!.onSuccess!({} as never);
-        })();
-      },
+  it('uploads files into the open folder, large ones in chunks, and refreshes', async () => {
+    const element = app(({ method, url }) => {
+      if (method === 'POST' && url.pathname === '/api/cloud/przesylanie')
+        return json({ upload_id: 'u1' }, 201);
+      if (url.pathname.startsWith('/api/cloud/przesylanie/u1')) return json({ ok: true });
+      return undefined;
     });
+    await until(() => textOf(element).includes('report.pdf'));
+    await element.open(folders['/']![0]!);
     const input = element.querySelector('input[type=file]') as HTMLInputElement;
     const files = new DataTransfer();
     files.items.add(new File(['a'], 'a.txt', { type: 'text/plain' }));
     files.items.add(new File(['b'], 'b.bin'));
     input.files = files.files;
     input.dispatchEvent(new Event('change'));
-    await until(() => started.length === 2 && element.uploading === undefined);
-    expect(started.map((s) => s.name)).toEqual(['a.txt', 'b.bin']);
-    expect(started[0]!.options.endpoint).toBe('https://cloud.nexus.test/v1/uploads');
-    expect(started[0]!.options.metadata).toEqual({
-      filename: 'a.txt',
-      filetype: 'text/plain',
-      parentId: ROOT,
-    });
-    expect((started[1]!.options.metadata as { filetype: string }).filetype).toBe(
-      'application/octet-stream',
+    await until(
+      () => requests.filter((r) => r.method === 'PUT').length === 2 && !element.uploading,
     );
-    expect(started[0]!.header).toMatch(/^Bearer cloud-token-/);
-    fail = true;
-    element.upload(files.files);
-    await until(() => textOf(element).includes('Not enough storage'));
-    fail = false;
-    element.uploadFactory = (_file, options) => ({
-      start: () => options!.onError!(new Error('connection lost')),
+    expect(
+      requests.filter((r) => r.method === 'PUT').map((r) => r.url.searchParams.get('path')),
+    ).toEqual(['/Projects/a.txt', '/Projects/b.bin']);
+    expect(requests.at(-2)!.url.pathname).toBe('/api/cloud/lista');
+
+    const { NexusCloud } = await import('../src/nexus-cloud.js');
+    const cloud = new NexusCloud(element.fetchImpl, 'https://nexus.test');
+    const big = new File(['0123456789'], 'big.bin', { lastModified: 5000 });
+    requests = [];
+    await cloud.upload(big, '/big.bin', 4);
+    expect(requests.map((r) => `${r.method} ${r.url.pathname}`)).toEqual([
+      'POST /api/cloud/przesylanie',
+      'PUT /api/cloud/przesylanie/u1/1',
+      'PUT /api/cloud/przesylanie/u1/2',
+      'PUT /api/cloud/przesylanie/u1/3',
+      'POST /api/cloud/przesylanie/u1/zakoncz',
+    ]);
+    expect(JSON.parse(await requests.at(-1)!.body!.text())).toEqual({
+      path: '/big.bin',
+      size: 10,
+      mtime: 5,
     });
-    element.upload(files.files);
-    await until(() => textOf(element).includes('Something went wrong'));
-    element.upload(null);
+    await element.upload(null);
+  });
+
+  it('aborts a failed chunked upload and reports the plan limit', async () => {
+    const element = app(({ method, url }) => {
+      if (method === 'POST' && url.pathname === '/api/cloud/przesylanie')
+        return json({ upload_id: 'u2' }, 201);
+      if (method === 'PUT' && url.pathname === '/api/cloud/przesylanie/u2/2')
+        return json({ detail: 'Space' }, 402);
+      if (url.pathname.startsWith('/api/cloud/przesylanie/u2')) return json({ ok: true });
+      if (method === 'PUT') return json({ detail: 'Space' }, 402);
+      return undefined;
+    });
+    await until(() => textOf(element).includes('report.pdf'));
+    const { NexusCloud } = await import('../src/nexus-cloud.js');
+    const cloud = new NexusCloud(element.fetchImpl, 'https://nexus.test');
+    await expect(cloud.upload(new File(['01234567'], 'x'), '/x', 4)).rejects.toMatchObject({
+      code: 'plan_limit',
+    });
+    expect(requests.at(-1)!.method).toBe('DELETE');
+    await element.upload([new File(['a'], 'a.txt')]);
+    await settle(element);
+    expect(textOf(element)).toContain('Not enough storage in your plan.');
+  });
+
+  it('offers the plans page when the account has no Nexus plan', async () => {
+    const element = app(({ url }) =>
+      url.pathname === '/api/cloud/lista'
+        ? json({ kod: 'wymagana_usluga_nexus', zakup_url: 'https://nexus.test/cennik' }, 402)
+        : undefined,
+    );
+    await until(() => textOf(element).includes('See plans'));
+    click(button(element, 'See plans'));
+    expect(bridge.opened).toEqual(['https://nexus.test/cennik']);
   });
 
   it('shows errors with retry, the signed-out state and a missing configuration', async () => {
     let offline = true;
-    const element = app((url) => {
-      if (offline && url.endsWith('/children')) throw new TypeError('offline');
+    const element = app(({ url }) => {
+      if (offline && url.pathname === '/api/cloud/lista') throw new TypeError('offline');
       return undefined;
     });
     await until(() => textOf(element).includes('Cannot reach Nexus services'));
     offline = false;
     click(button(element, 'Try again'));
     await until(() => textOf(element).includes('report.pdf'));
-    children[ROOT] = [{ id: 'x', kind: 'file', name: 'gone.txt', size: 1, scanStatus: null }];
-    await element.load();
-    await element.open({ id: 'x', kind: 'file', name: 'gone.txt', size: 1, scanStatus: null });
+    await element.open(entry('/gone.txt', 'file'));
+    await settle(element);
+    expect(textOf(element)).not.toContain('Something went wrong');
+    element.saveFile = () => {
+      throw new Error('disk');
+    };
+    await element.open(entry('/gone.txt', 'file'));
     await settle(element);
     expect(textOf(element)).toContain('Something went wrong');
+    await element.search('report');
+    expect(element.results).toHaveLength(1);
+    element.fetchImpl = (async () => json({ detail: 'x' }, 500)) as typeof fetch;
+    await element.search('report');
+    expect(element.error).toBe('errorTitle');
 
     document.body.replaceChildren();
     bridge.config = { ...bridge.config, signedIn: false };

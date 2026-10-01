@@ -55,15 +55,21 @@ class NexusBridgeDelegate {
   virtual ~NexusBridgeDelegate() = default;
 
   virtual bool IsSignedIn() = 0;
+  // E-mail of the signed-in Nexus account; empty when signed out.
+  virtual std::string AccountEmail() = 0;
   // OAuth token of the signed-in Nexus account for `scope`; nullopt when no
-  // account is signed in or the token cannot be issued.
+  // account is signed in or the token cannot be issued. A non-empty
+  // `rejected_token` was refused by the service (401) and is not returned
+  // again.
   virtual void GetAccessToken(const std::string& scope,
+                              const std::string& rejected_token,
                               TokenCallback callback) = 0;
   // Content of the active tab of the window hosting the page; nullopt for
   // pages without web content (new tab, internal pages).
   virtual void GetActivePageContent(PageCallback callback) = 0;
   virtual void OpenUrl(const GURL& url) = 0;
   virtual void StartSignIn() = 0;
+  virtual void SignOut() = 0;
   virtual CollectionsStore& Collections() = 0;
   // Profile prefs (theme variant).
   virtual PrefService& Prefs() = 0;
@@ -140,6 +146,7 @@ class NexusBridgeHandler : public content::WebUIMessageHandler {
   void HandleGetActivePageContent(const base::ListValue& args);
   void HandleOpenUrl(const base::ListValue& args);
   void HandleStartSignIn(const base::ListValue& args);
+  void HandleSignOut(const base::ListValue& args);
   void HandleGetDarkVariant(const base::ListValue& args);
   void HandleGetLayout(const base::ListValue& args);
   void HandleGetProtection(const base::ListValue& args);
