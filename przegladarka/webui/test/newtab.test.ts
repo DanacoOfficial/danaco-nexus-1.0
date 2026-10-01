@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@nexus/lit';
 import {
+  changedLabel,
   defineNewTabApp,
+  fileBadge,
   greetingKey,
   tileColour,
   type NexusNewTabApp,
@@ -345,6 +347,17 @@ describe('new tab page', () => {
     expect(element.querySelector('.cards')).toBeNull();
   });
 
+  it('labels recent files by type and time of change', () => {
+    expect(fileBadge('Budżet Q4.xlsx')).toEqual({ label: 'XLS', colour: '#13855F' });
+    expect(fileBadge('Umowa.docx').label).toBe('DOC');
+    expect(fileBadge('notes').label).toBe('·');
+    expect(fileBadge('archive.tar.zst')).toEqual({ label: 'ZST', colour: '#56607A' });
+    const now = new Date(2026, 9, 1, 12, 0);
+    expect(changedLabel(new Date(2026, 9, 1, 9, 12).toISOString(), now)).toMatch(/^today, 0?9:12/);
+    expect(changedLabel(new Date(2026, 8, 30, 23, 0).toISOString(), now)).toBe('yesterday');
+    expect(changedLabel(null, now)).toBe('');
+  });
+
   it('greets by time of day and colours tiles by host', () => {
     expect(greetingKey(8)).toBe('newtabGreetingMorning');
     expect(greetingKey(13)).toBe('newtabGreetingDay');
@@ -462,11 +475,16 @@ describe('new tab files', () => {
             ],
           });
     const element = page();
+    element.now = () => new Date(2026, 9, 1, 12, 0);
     const saved: string[] = [];
     element.saveFile = (_blob, name) => void saved.push(name);
     await until(() => textOf(element).includes('Recent in Cloud'));
     const rows = [...element.querySelectorAll('#newtab-recent ~ .card__row')];
-    expect(rows.map((row) => textOf(row).trim())).toEqual(['📄 plan.pdf2 KB', '📄 old.txt2 KB']);
+    expect(rows.map((row) => textOf(row).replace(/\s+/g, ' ').trim())).toEqual([
+      'PDF plan.pdfyesterday',
+      // The date follows the browser's locale.
+      expect.stringMatching(/^TXT old\.txt1 \S+$/),
+    ]);
     expect(cloudRequests[0]!.searchParams.get('path')).toBe('/');
     click(rows[0] as HTMLElement);
     await until(() => saved.length === 1);

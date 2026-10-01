@@ -66,6 +66,58 @@ export function greetingKey(hour: number): StringKey {
   return hour < 18 ? 'newtabGreetingDay' : 'newtabGreetingEvening';
 }
 
+// File badges of the "Recent in Cloud" card: type and colour by extension (mock-up, ADR-0042).
+const FILE_COLOURS: Record<string, string> = {
+  pdf: '#D93F44',
+  doc: '#1F6FEB',
+  odt: '#1F6FEB',
+  rtf: '#1F6FEB',
+  xls: '#13855F',
+  ods: '#13855F',
+  csv: '#13855F',
+  ppt: '#C2620F',
+  odp: '#C2620F',
+  jpg: '#7A3DEB',
+  jpeg: '#7A3DEB',
+  png: '#7A3DEB',
+  gif: '#7A3DEB',
+  svg: '#7A3DEB',
+  webp: '#7A3DEB',
+};
+
+export function fileBadge(name: string): { label: string; colour: string } {
+  const dot = name.lastIndexOf('.');
+  // Office Open XML extensions show as their classic names (docx → DOC).
+  const ext =
+    dot > 0
+      ? name
+          .slice(dot + 1)
+          .toLowerCase()
+          .replace(/^(doc|xls|ppt)x$/, '$1')
+      : '';
+  return {
+    label: ext ? ext.slice(0, 4).toUpperCase() : '·',
+    colour: FILE_COLOURS[ext] ?? '#56607A',
+  };
+}
+
+/** "today, 09:12", "yesterday" or the date of a file change. */
+export function changedLabel(iso: string | null, now: Date): string {
+  if (!iso) return '';
+  const changed = new Date(iso);
+  const day = (date: Date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((day(now) - day(changed)) / 86_400_000);
+  if (days === 0) {
+    return t(
+      'newtabChangedToday',
+      changed.toLocaleTimeString(language(), { hour: '2-digit', minute: '2-digit' }),
+    );
+  }
+  if (days === 1) return t('newtabChangedYesterday');
+  return changed.toLocaleDateString(language(), { day: 'numeric', month: 'long' });
+}
+
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
@@ -590,20 +642,23 @@ export class NexusNewTabApp extends LitElement {
               >
                 ${t('newtabCardOpen')}
               </button>
-              ${recent.map(
-                (entry) =>
-                  html`<button
-                    class="card__row card__row--action"
-                    @click=${() => void this.openFile(entry)}
+              ${recent.map((entry) => {
+                const badge = fileBadge(entry.name);
+                return html`<button
+                  class="card__row card__row--action"
+                  @click=${() => void this.openFile(entry)}
+                >
+                  <span
+                    class="card__badge card__badge--file"
+                    style="background:${badge.colour}"
+                    aria-hidden="true"
+                    >${badge.label}</span
                   >
-                    <span class="card__badge" aria-hidden="true">📄</span>
-                    <span
-                      >${entry.name}<small
-                        >${entry.size === null ? '' : formatBytes(entry.size)}</small
-                      ></span
-                    >
-                  </button>`,
-              )}
+                  <span
+                    >${entry.name}<small>${changedLabel(entry.modified, this.now())}</small></span
+                  >
+                </button>`;
+              })}
             </section>`
           : nothing
       }
