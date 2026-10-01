@@ -102,7 +102,8 @@ describe('sign-in with the Danaco Nexus account (ADR-0045)', () => {
     const email = uniqueEmail('noname');
     const tokens = {
       access: await sign({ sub, scope: 'openid nexus.sync' }, 'nexus-one-sync'),
-      id: await sign({ sub, email, email_verified: true }, 'nexus-one-desktop'),
+      // The Android browser signs in as its own Nexus client.
+      id: await sign({ sub, email, email_verified: true }, 'nexus-one-android'),
     };
     const exchanged = await exchange(explicitKeys, tokens);
     expect(exchanged.status).toBe(200);

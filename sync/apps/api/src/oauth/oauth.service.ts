@@ -100,7 +100,7 @@ export class OAuthService {
   private nexusKeys: JWTVerifyGetKey | undefined;
 
   /** Verifies a JWT of the Danaco Nexus issuer (ES256, keys from its JWKS). */
-  private async verifyNexus(token: string, audience: string): Promise<JWTPayload> {
+  private async verifyNexus(token: string, audience: string | string[]): Promise<JWTPayload> {
     const issuer = this.config.NEXUS_ISSUER!.replace(/\/+$/, '');
     this.nexusKeys ??= createRemoteJWKSet(
       new URL(this.config.NEXUS_JWKS_URL ?? `${issuer}/.well-known/jwks.json`),
@@ -141,7 +141,7 @@ export class OAuthService {
     const scopes = typeof access.scope === 'string' ? access.scope.split(' ') : [];
     if (!scopes.includes('nexus.sync'))
       throw new OAuthError('invalid_scope', 'The Nexus token does not allow Sync');
-    const identity = await this.verifyNexus(input.idToken, this.config.NEXUS_BROWSER_CLIENT_ID);
+    const identity = await this.verifyNexus(input.idToken, this.config.NEXUS_BROWSER_CLIENT_IDS);
     if (!access.sub || identity.sub !== access.sub)
       throw new OAuthError('invalid_grant', 'The tokens belong to different accounts');
     if (typeof identity.email !== 'string' || !identity.email.includes('@'))
