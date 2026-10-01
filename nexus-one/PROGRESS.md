@@ -62,6 +62,12 @@ Ostatnia aktualizacja: 2026-09-30 (wieczór).
 - Decyzje właściciela (ADR-0040): platformy Linux+Windows+macOS+Android; usługi produkcyjne na `danaco-nexus` jak Danaco Nexus (systemd + Caddy); otwarte listy zagrożeń + Google Safe Browsing opt-in; klucze CUP i OpenPGP generuje agent na serwerze; Android rdzeń + usługi, Google Play + własny APK; jedno konto z Danaco Nexus (ADR-0041, proponowana — czeka na wybór chmury A/B).
 - Oficjalny `out/linux-x64` zbudowany 30.09 15:49 (`chrome`); `updater_test` nie powstał — potrzebny do kroku 8 F14.
 
+## Stan 1.10 noc — Windows uruchomiony, błąd WebUI
+- `out/win-x64` zbudowany (chrome, mini_installer), zainstalowany i uruchomiony w `maszyna-windows` (zrzuty `logs/windows/`).
+- Błąd we wszystkich wersjach (także Linux): komponenty DS `nx-*` nie były nigdy rejestrowane (`import '@nexus/lit'` nic nie definiuje), widoki pełnej karty nie miały CSS; po rejestracji druga kopia Lit łamała Trusted Types (`lit-html` dwa razy) i strona była pusta. Poprawione (nexus-one-browser `5cd945e`). Bramka F9 („spełnione”) była błędna — testy sprawdzały DOM, nie wygląd. Brakuje testu na zbudowanych zasobach w prawdziwej przeglądarce.
+- Windows — braki brandingu: katalog instalacji `Chromium`, wydawca „The Chromium Authors”, ilustracje pierwszego uruchomienia z logo Chromium, „Gemini” i „Google Chrome”, pasek „Google API keys are missing” (także Linux), skrót `Ctrl+Shift+.` przez VNC nie otworzył panelu (do sprawdzenia).
+- Właściciel poprosił o projekt wizualny okna: istnieje tylko DS (tokeny, komponenty, logo ADR-0020); makiety całego okna nie było — do opracowania i akceptacji.
+
 ## Procesy w tle
 - `logs/build-win-x64.log` — budowa `out/win-x64` (`chrome`, `mini_installer`); potem instalacja i uruchomienie w `maszyna-windows`.
 
