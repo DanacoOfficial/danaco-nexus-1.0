@@ -7,3 +7,5 @@ target_cpu = "arm64"
 # The overlay's desktop UI (side panel, module rail, Views) is not part of the
 # Android build; the shared code is.
 android_channel = "stable"
+# Package of the Nexus One app (Google Play and the APK from the update server).
+chrome_public_manifest_package = "pl.danaco.nexusone"
