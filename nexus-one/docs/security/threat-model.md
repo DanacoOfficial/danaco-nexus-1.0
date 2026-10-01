@@ -1,7 +1,9 @@
 # Model zagrożeń Nexus One (STRIDE)
 
 Zakres: przeglądarka (nakładka Chromium), Nexus Account (+ Sync), Nexus Cloud, Nexus Copilot
-(`assistant`), serwer aktualizacji, infrastruktura (`nexus-infra`). Stan na 2026-09-30.
+(`assistant`), serwer aktualizacji, infrastruktura (`nexus-infra`). Stan na 2026-09-30,
+uzupełniony 2026-10-01 o integrację z Danaco Nexus (ADR-0041–0049): konto, asystent i pliki
+to usługi Nexusa, przeglądarka jest ich klientem OIDC.
 
 ## Granice zaufania
 
@@ -14,12 +16,17 @@ Zakres: przeglądarka (nakładka Chromium), Nexus Account (+ Sync), Nexus Cloud,
 | T5 | API ↔ PostgreSQL / Valkey / MinIO / ClamAV / Ollama i dostawcy AI | sieć wewnętrzna, sekrety |
 | T6 | rodzic ↔ konto dziecka | kod zaproszenia, filtr (ADR-0033) |
 | T7 | serwer aktualizacji ↔ klient updatera | Omaha 4 + CUP (ADR-0029) |
+| T8 | przeglądarka ↔ Danaco Nexus (OIDC, API) | PKCE, tokeny per zasób, zasady profilu (ADR-0045, ADR-0048) |
 
 ## Zagrożenia i środki
 
 | Kategoria | Zagrożenie | Środek (stan) |
 |---|---|---|
-| S | Podszycie się pod serwer aktualizacji | CUP ECDSA P-256, klucz Nexus tylko dla hosta Nexus (ADR-0029); klucz produkcyjny — BLOCKERS B-04 |
+| S | Podszycie się pod serwer aktualizacji | CUP ECDSA P-256, klucz Nexus tylko dla hosta Nexus (ADR-0029); klucz produkcyjny 2 (ADR-0046) |
+| S | Przechwycenie kodu logowania Nexusa | PKCE S256 i `state` (kod bez weryfikatora jest bezużyteczny), powrót tylko na adres zwrotny klienta u wystawcy, kod wymieniany raz (ADR-0045) |
+| I | Kradzież tokenu odświeżania z profilu | szyfrowany OSCrypt (klucz systemowy), rotowany przy każdym użyciu; ponowne użycie unieważnia sesję po stronie Nexusa |
+| T | Podmiana zasad profilu w drodze albo z obcego serwera | zasady tylko od wystawcy Nexusa po HTTPS z tokenem konta; tylko odpowiedź 200 o poprawnym kształcie; wylogowanie nie zdejmuje zasad (ADR-0048) |
+| T | Zapis pliku Cloud nadpisuje zmiany z Nexusa | `If-Match` z SHA-256 wczytanej treści; konflikt pokazany użytkownikowi, poprzednia wersja zostaje w wersjach pliku (ADR-0047) |
 | S | Kradzież sesji portalu | cookie `HttpOnly`/`Secure`/`SameSite`, CSRF, rotacja refresh tokenów z wykrywaniem ponownego użycia (F4) |
 | S | Przekierowanie logowania i paneli na obcy serwer przełącznikami `--nexus-*` | wymaga kontroli nad wierszem poleceń (= dostęp do profilu, jak upstream `--gaia-config`); przyjmowane tylko `https://` albo `http://` pętli zwrotnej (ADR-0034) |
 | E | Proces panelu WebUI z dostępem do sieci (Cloud, asystent) | trzy hosty na liście Chromium — panele Cloud i asystenta oraz nowa karta (ADR-0035, ADR-0042, test `OnlyServicePagesMayUseTheNetwork`); `connect-src` ogranicza cele do API usług i lokalnego modelu |
@@ -40,7 +47,8 @@ Zakres: przeglądarka (nakładka Chromium), Nexus Account (+ Sync), Nexus Cloud,
 | E | Eskalacja w kontenerach | obrazy bez menedżerów pakietów, użytkownik nie-root, Trivy bez High/Critical (F4–F7) |
 
 ## Ryzyka otwarte
-- Klucze produkcyjne (CUP, podpis kodu) — B-04, B-05.
+- Podpis kodu (Authenticode) — B-05.
 - Filtr rodzinny działa na hostach, nie na kategoriach treści (ADR-0028).
-- Brak chmurowego zarządzania politykami profilu firmowego (ADR-0028) — polityki platformowe.
+- Zasady organizacji i rodzica z Nexusa działają w przeglądarce (ADR-0048), ale Nexus wydaje je
+  dopiero od etapu E5 — do tego czasu profile firmowe zarządza się politykami platformy.
 - Pełny przegląd ASVS 5.0 L2 i CodeQL — F10 (w toku); ZAP portali: 0 FAIL (`asvs-l2.md`).
