@@ -1,0 +1,36 @@
+# ADR-0050: Automatyczne aktualizacje Nexus One na Windows
+
+- Status: proponowana (do wykonania po wydaniu 1003)
+- Data: 2026-10-01
+
+## Kontekst
+Linux aktualizuje się z repozytoriów apt/dnf (ADR-0047). Na Windows przeglądarka instaluje się
+z `mini_installer`, który nie instaluje updatera, a gałąź Chromium bez marki Google nie rejestruje
+się w żadnym updaterze (`USE_GOOGLE_UPDATE_INTEGRATION=false`, puste `app_guid` w trybie
+instalacji, łatka 120). Serwer aktualizacji (Omaha 4 + CUP, klucz 2) działa, ale `releases.json`
+produkcji jest pusty. Nexus One Updater (łatka 080: marka „Danaco”, appid przeglądarki
+`{8a4e2b91-5c3d-4f76-a1e8-6b9d0c2f4e37}`) jest zbudowany i przetestowany tylko na Linuksie.
+
+## Decyzja (plan)
+1. **Instalator online:** cel `updater` dla `win-x64` daje metainstalator `UpdaterSetup.exe`,
+   oznaczany tagiem `appguid=<appid przeglądarki>&appname=Nexus One&needsadmin=False`
+   (`chrome/updater/tools`, cel `tag`). To jest plik do pobrania dla właściciela i użytkowników:
+   instaluje updater, pobiera z serwera aktualizacji instalator przeglądarki i go uruchamia.
+2. **Rejestracja przeglądarki w updaterze:** łatka 120 dostaje `app_guid` = appid przeglądarki,
+   a `install_static` włącza integrację z updaterem także dla budowy Nexus (dziś tylko
+   `is_chrome_branded`), ze ścieżkami rejestru `Software\Danaco\Update\Clients|ClientState\<appid>`
+   (marka updatera). `setup.exe` zapisuje wtedy wersję (`pv`), którą updater porównuje
+   z serwerem; strona „O programie” korzysta z interfejsu COM updatera.
+3. **Własne identyfikatory COM** updatera (dziś upstreamowe GUID-y Chromium Updatera w łatce 080),
+   żeby instalacja Nexus One nie kolidowała z innymi przeglądarkami na Chromium.
+4. **Serwer:** instalator przeglądarki trafia do `/repo/windows/` (ten sam katalog co apt/dnf),
+   a wpis w `releases.json` (appid, wersja, kanał `stable`, `win`/`x64`, `full` = adres https,
+   SHA-256, rozmiar; `installer` = nazwa pliku i argumenty) publikuje skrypt obok
+   `publish-packages.sh`. Wycofanie wydania: `pulled: true`.
+5. **Sprawdzenie w maszynie testowej:** instalacja przez oznaczony `UpdaterSetup.exe`, potem
+   wydanie 1004 na serwerze i `updater --wake` → przeglądarka w wersji 1004; CUP weryfikowany.
+
+## Konsekwencje
+- Jeden plik instalacyjny dla Windows, aktualizacje bez udziału użytkownika.
+- Podpis Authenticode (B-05) dotyczy wtedy dwóch plików: metainstalatora i instalatora
+  przeglądarki; bez niego SmartScreen ostrzega przy pierwszej instalacji.
