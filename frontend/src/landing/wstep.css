@@ -54,29 +54,6 @@
     background: color-mix(in srgb, var(--raised) 75%, transparent);
   }
 
-  /* ── Pasek nawigacji: zakładki, „Wypróbuj” i „Zaloguj się” ───── */
-  /* Przygaszony tekst w spoczynku; najechanie i fokus dają pełny tekst na pigułce w barwie akcentu. */
-  .pasek-zakladka {
-    display: inline-flex;
-    align-items: center;
-    height: 2.25rem;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    white-space: nowrap;
-    color: var(--muted);
-    transition:
-      color var(--duration-fast) var(--easing-standard),
-      background-color var(--duration-fast) var(--easing-standard);
-  }
-  .pasek-zakladka:hover,
-  .pasek-zakladka:focus-visible {
-    color: var(--fg);
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-  .pasek-zakladka[aria-current] {
-    color: var(--fg);
-  }
-
   /* ── Hero: scena produktu na szerokość pasma ──────────────────── */
   .scena-hero::before {
     content: "";
@@ -161,42 +138,15 @@
     .krok-karta:hover .krok-numer {
       transform: scale(1.1);
     }
-
-    /* Nagłówek sekcji wchodzi, gdy wjeżdża w kadr — animacja sprzężona z przewijaniem,
-       bez skryptu. Przeglądarka bez `animation-timeline` pokazuje nagłówek od razu,
-       w stanie końcowym, więc tekst nigdy nie zostaje ukryty. */
-    @supports (animation-timeline: view()) {
-      .naglowek-sekcji > * {
-        animation: naglowek-wejscie linear both;
-        animation-timeline: view();
-        animation-range: entry 5% entry 70%;
-      }
-      .naglowek-kreska {
-        animation: naglowek-kreska linear both;
-        animation-timeline: view();
-        animation-range: entry 10% entry 80%;
-      }
-    }
   }
 }
 
-@keyframes naglowek-wejscie {
-  from {
-    opacity: 0;
-    transform: translateY(var(--distance-medium));
-  }
-}
 @keyframes hero-postep {
   from {
     transform: scaleX(0);
   }
   to {
     transform: scaleX(1);
-  }
-}
-@keyframes naglowek-kreska {
-  from {
-    transform: scaleX(0);
   }
 }
 

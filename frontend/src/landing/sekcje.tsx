@@ -17,7 +17,6 @@ import {
   ROZNICE,
   WSTEPY_SEKCJI,
   TECHNOLOGIE,
-  TWORCA_NEXUSA,
   ZASADY,
   type FilmPromocyjny,
 } from "./tresc";
@@ -64,11 +63,9 @@ export function nazwyNarzedzi(opis: string): string {
   });
   return [...new Set(nazwy)].join(" · ");
 }
-import { SPRZEDAWCA } from "../portal/sprzedawca";
-import { sciezka } from "../portal/trasy";
 import { adresZakupu } from "../rejestracja";
 import { pytaniaZCenami, useCennikPubliczny } from "./ceny";
-import { PASMO, useTlo, useWejscieDoAplikacji } from "./uzyj";
+import { useTlo, useWejscieDoAplikacji } from "./uzyj";
 import { kaskada, TloNaZywo, useOgraniczonyRuch, useOdtwarzajWWidoku, useWidocznosc, WarstwaZiarna } from "../ruch";
 import { useOknoModalne } from "../ui/useOknoModalne";
 import { DrogaDanych } from "./DrogaDanych";
@@ -76,62 +73,11 @@ import { Licznik } from "./Licznik";
 import { MediumSekcji } from "./animacje/media-sekcji";
 import { ZnakZHaslem } from "./animacje/ZnakZHaslem";
 
-export function Sekcja({
-  id,
-  children,
-  className = "",
-  style,
-}: {
-  id?: string;
-  children: ReactNode;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  // Kotwica z menu stawia górną krawędź sekcji tuż pod paskiem nawigacji: margines przewijania
-  // równa się wysokości paska (`h-16` i kreska `border-b` w `Nawigacja`, Landing.tsx, plus wcięcie ekranu u góry).
-  return (
-    <section id={id} className={`relative scroll-mt-[calc(4rem+1px+env(safe-area-inset-top))] py-16 md:py-20 ${className}`} style={style}>
-      <div className={PASMO}>{children}</div>
-    </section>
-  );
-}
-
-/** Podtytuł pod nagłówkiem sekcji: mniejszy niż tytuł, większy niż akapit – ten sam we wszystkich sekcjach i w bramie. */
-export const KLASA_PODTYTULU = "podtytul-sekcji font-heading text-xl leading-snug font-semibold tracking-tight text-balance text-fg md:text-2xl lg:text-3xl";
-
-export function Naglowek({
-  nad,
-  tytul,
-  podtytul,
-  akapit,
-  srodek = false,
-}: {
-  nad: string;
-  tytul: string;
-  podtytul?: string;
-  akapit?: string;
-  srodek?: boolean;
-}) {
-  return (
-    // Nagłówek zajmuje całe pasmo – od lewej krawędzi logo do prawej krawędzi przycisku
-    // instalacji. Wąska kolumna tekstu łamałaby opis sekcji w pięć, sześć wierszy pośrodku
-    // pustej szerokości; w całym paśmie mieści się w dwóch, trzech. Wejście nagłówka to czysty
-    // CSS (`.naglowek-sekcji`), który bez JS
-    // kończy na stanie widocznym – nagłówek i opis czyta wyszukiwarka.
-    <div className={`naglowek-sekcji w-full ${srodek ? "text-center" : ""}`}>
-      <p
-        className={`inline-flex items-center gap-3 text-xs font-semibold tracking-[0.08em] text-accent uppercase ${srodek ? "justify-center" : ""}`}
-      >
-        <span aria-hidden="true" className="naglowek-kreska h-px w-8 bg-current" />
-        {nad}
-        {srodek && <span aria-hidden="true" className="naglowek-kreska h-px w-8 bg-current" />}
-      </p>
-      <h2 className="mt-4 font-heading text-3xl leading-tight font-bold tracking-tighter text-balance md:text-5xl lg:text-6xl">{tytul}</h2>
-      {podtytul && <p className={`mt-4 ${KLASA_PODTYTULU}`}>{podtytul}</p>}
-      {akapit && <p className="mt-6 text-lg leading-relaxed text-muted text-pretty md:text-xl">{akapit}</p>}
-    </div>
-  );
-}
+/** Sekcja, nagłówek sekcji i podtytuł – wspólny wzorzec witryny (`witryna/`). */
+export { KLASA_PODTYTULU, NaglowekSekcji as Naglowek } from "../witryna/NaglowekSekcji";
+export { Sekcja } from "../witryna/Sekcja";
+import { KLASA_PODTYTULU, NaglowekSekcji as Naglowek } from "../witryna/NaglowekSekcji";
+import { Sekcja } from "../witryna/Sekcja";
 
 /**
  * Wynik „przed i po” tuż pod nagłówkiem „Jak to działa”: dwa obrazy obok siebie i odnośnik do
@@ -191,10 +137,10 @@ export function SekcjaKroki() {
   const tloSekcji = useTlo("cieply-swit", 0.7);
   return (
     <Sekcja id={WSTEPY_SEKCJI.czas.id} className="landing-tlo" style={tloSekcji}>
-      <Naglowek nad="Krok po kroku" {...wstep("czas")} srodek />
+      <Naglowek nad="Krok po kroku" {...wstep("czas")} />
       <MediumSekcji klucz="czas" />
       {/* Przykład pod wstępem: jedno zdanie, które rozpisują „przed i po” oraz cztery karty kroków niżej. */}
-      <p className="mx-auto mt-12 max-w-3xl text-center leading-relaxed text-muted text-pretty md:mt-14">
+      <p className="mt-12 max-w-3xl leading-relaxed text-muted text-pretty md:mt-14">
         „Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Tyle wystarczy. Resztą zajmie się
         Nexus, a Ty możesz śledzić każdy etap pracy.
       </p>
@@ -223,7 +169,7 @@ export function SekcjaKroki() {
           </li>
         ))}
       </ol>
-      <p className="mt-10 text-center text-sm text-muted">
+      <p className="mt-10 text-sm text-muted">
         Wypróbuj to na własnym zdjęciu.{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
           Otwórz Nexusa bez rejestracji
@@ -247,7 +193,7 @@ export function SekcjaRoznice() {
   const [element, widoczne] = useWidocznosc<HTMLUListElement>();
   return (
     <Sekcja id={WSTEPY_SEKCJI.dzialanie.id}>
-      <Naglowek nad="Co wyróżnia Nexusa" {...wstep("dzialanie")} srodek />
+      <Naglowek nad="Co wyróżnia Nexusa" {...wstep("dzialanie")} />
       <MediumSekcji klucz="dzialanie" />
       {/* Cztery karty w jednym rzędzie na pełną szerokość pasma; każda w innej barwie marki,
           która pod kursorem zapala obwódkę i poświatę karty. */}
@@ -278,7 +224,7 @@ export function SekcjaRoznice() {
           );
         })}
       </ul>
-      <p className="mt-10 text-center text-sm text-muted">
+      <p className="mt-10 text-sm text-muted">
         Przekonaj się na własnym dokumencie.{" "}
         <a href="/wyprobuj" className="odsylacz-w-tekscie">
           Otwórz Nexusa bez rejestracji
@@ -323,7 +269,7 @@ export function SekcjaRuch() {
   const [siatka, widoczne] = useWidocznosc<HTMLDivElement>();
   return (
     <Sekcja id={WSTEPY_SEKCJI.rutyna.id}>
-      <Naglowek nad="Prosto i wygodnie" {...wstep("rutyna")} srodek />
+      <Naglowek nad="Prosto i wygodnie" {...wstep("rutyna")} />
       <MediumSekcji klucz="rutyna" />
       <div ref={siatka} className="mt-14 grid gap-4 sm:grid-cols-2">
         {NAGRANIA.map((nagranie, indeks) => (
@@ -494,7 +440,7 @@ export function SekcjaFilmy() {
           Na czas odtwarzania gaśnie: film ma własne ziarno w materiale, a nakładanie
           drugiej warstwy brudzi obraz. */}
       <WarstwaZiarna ukryta={otwarty !== null} />
-      <Naglowek nad="Zobacz na filmie" {...wstep("dlaCiebie")} srodek />
+      <Naglowek nad="Zobacz na filmie" {...wstep("dlaCiebie")} />
       <div ref={kafle} className="mt-14 grid gap-8 md:grid-cols-2">
         {FILMY.map((film, indeks) => (
           <div key={film.id} className="ui-ujawnij h-full" data-widoczny={widoczne ? "true" : "false"} style={kaskada(indeks)}>
@@ -578,46 +524,12 @@ function PrzykladyDoPobrania() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-center text-sm text-subtle">Przykłady przygotował zespół Danaco na danych fikcyjnych.</p>
+      <p className="mt-4 text-sm text-subtle">Przykłady przygotował zespół Danaco na danych fikcyjnych.</p>
     </div>
   );
 }
 
-/** „Kto tworzy Nexusa”: marka, autor i adres kontaktowy, bez danych spółki (decyzja właściciela 3) – te są w stopce i na stronie Kontakt. */
-function KtoTworzy() {
-  return (
-    <div className="kto-tworzy landing-karta mt-10 grid gap-6 p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-10 md:p-8">
-      <div>
-        <h3 className="font-heading text-2xl font-bold tracking-tight">Kto tworzy Nexusa</h3>
-        <p className="mt-3 leading-relaxed text-muted">{TWORCA_NEXUSA.zajawka}</p>
-        <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <a href={sciezka("strona", "autor")} className="odsylacz-w-tekscie inline-flex items-center pointer-coarse:min-h-11">
-            Poznaj autora
-          </a>
-          <a href={sciezka("strona", "o-danaco-nexus")} className="odsylacz-w-tekscie inline-flex items-center pointer-coarse:min-h-11">
-            O Danaco Nexus
-          </a>
-        </p>
-      </div>
-      <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
-        <div>
-          <dt className="text-subtle">Autor</dt>
-          <dd className="mt-1 font-medium">{TWORCA_NEXUSA.autor}</dd>
-        </div>
-        <div>
-          <dt className="text-subtle">Kontakt</dt>
-          <dd className="mt-1 font-medium">
-            <a href={`mailto:${SPRZEDAWCA.poczta}`} className="odsylacz-w-tekscie">
-              {SPRZEDAWCA.poczta}
-            </a>
-          </dd>
-        </div>
-      </dl>
-    </div>
-  );
-}
-
-/** Zaufanie: pliki do pobrania, liczby sprawdzalne w aplikacji i dane twórców; bez opinii klientów. */
+/** Zaufanie: pliki do pobrania i liczby sprawdzalne w aplikacji; bez opinii klientów. */
 export function SekcjaZaufanie() {
   const [liczby, widoczne, zmierzone] = useWidocznosc<HTMLDListElement>();
   return (
@@ -626,7 +538,6 @@ export function SekcjaZaufanie() {
         nad="Efekty do pobrania"
         tytul="Zobacz efekty, zanim zaczniesz"
         akapit="Pobierz przykładowe pliki i oceń ich jakość na własne oczy. Każdy z nich Nexus przygotował na podstawie jednego polecenia. Niżej znajdziesz liczby, które sprawdzisz w aplikacji."
-        srodek
       />
       <PrzykladyDoPobrania />
       {/* Liczby odliczają się od zera przy wejściu w widok (`Licznik`). */}
@@ -683,7 +594,6 @@ export function SekcjaZaufanie() {
           </li>
         ))}
       </ul>
-      <KtoTworzy />
     </Sekcja>
   );
 }
@@ -732,7 +642,6 @@ export function SekcjaCennik() {
         ]
           .filter(Boolean)
           .join(" ")}
-        srodek
       />
       <div ref={plany}>
         <div className="mt-16 grid gap-6 lg:grid-cols-3 lg:items-stretch lg:gap-5">
@@ -870,7 +779,7 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
   const { id, tytul, podtytul, akapit } = WSTEPY_SEKCJI.przyszlosc;
   return (
     <Sekcja id={id} className="landing-tlo">
-      {/* Brama do własnej przestrzeni: łuk na żywo zamiast klatki, z klatką pod spodem. */}
+      {/* Brama do własnego konta: łuk na żywo zamiast klatki, z klatką pod spodem. */}
       <TloNaZywo nazwa="luk" opcje={{ intensywnosc: 0.8 }} />
       {/* Panel na całą szerokość paska – krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
       <div className="brama-panel relative isolate overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:px-12 md:py-28">
@@ -899,16 +808,9 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
   );
 }
 
-/** Odsyłacze i ikony sekcji używane w nawigacji strony. */
-export const SEKCJE_NAWIGACJI = [
-  { id: "przyklady", etykieta: "Przykłady" },
-  { id: "funkcje", etykieta: "Funkcje" },
-  { id: "jak-dziala", etykieta: "Jak działa" },
-  { id: "prywatnosc", etykieta: "Prywatność" },
-  { id: "instalacja", etykieta: "Instalacja" },
-  { id: "cennik", etykieta: "Cennik" },
-  { id: "pytania", etykieta: "Pytania" },
-];
+/** Odsyłacze sekcji w pasku strony produktu – z mapy witryny. */
+export { SEKCJE_PRODUKTU as SEKCJE_NAWIGACJI } from "../witryna/mapa-witryny";
+import { SEKCJE_PRODUKTU as SEKCJE_NAWIGACJI } from "../witryna/mapa-witryny";
 
 /** Która sekcja jest teraz czytana – do `aria-current` w nawigacji. */
 export function useAktywnaSekcja(): string {

@@ -263,7 +263,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Co się dzieje po siedmiu dniach próbnych?",
     odpowiedz:
-      "Plan Osobisty przechodzi w płatny i dostajesz jego pełny zakres pracy oraz 1 GB przestrzeni zamiast 100 MB. Kartę podajesz na początku, więc niczego nie potwierdzasz drugi raz. Jeśli nie chcesz płatnego planu, rezygnujesz przed końcem tych dni.",
+      "Plan Osobisty przechodzi w płatny i dostajesz jego pełny zakres pracy oraz 1 GB na pliki zamiast 100 MB. Kartę podajesz na początku, więc niczego nie potwierdzasz drugi raz. Jeśli nie chcesz płatnego planu, rezygnujesz przed końcem tych dni.",
   },
   {
     pytanie: "Czy mogę zrezygnować?",
@@ -273,7 +273,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Gdzie leżą moje dane?",
     odpowiedz:
-      "Na serwerze w Unii Europejskiej, w przestrzeni Twojego konta. Plan Osobisty daje 1 GB, Pro 2 GB, Grupa 2 GB na każdą osobę, a pierwsze 7 dni 100 MB. Na Twoim urządzeniu zostaje tylko interfejs.",
+      "Na serwerze w Unii Europejskiej, na Twoim koncie. Plan Osobisty daje 1 GB, Pro 2 GB, Grupa 2 GB na każdą osobę, a pierwsze 7 dni 100 MB. Na Twoim urządzeniu zostaje tylko interfejs.",
   },
   {
     pytanie: "Kto widzi moje pliki?",
@@ -288,7 +288,7 @@ export const PYTANIA: { pytanie: string; odpowiedz: string }[] = [
   {
     pytanie: "Co z pocztą – czy dostaję własny adres?",
     odpowiedz:
-      "Dziś podłączasz własne konta IMAP i SMTP – także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl (jeden w planie Osobistym, do dziesięciu w Pro i Grupie), są w przygotowaniu – ruszą przy aktywnej subskrypcji, poza okresem próbnym, a skrzynka zajmie miejsce we wspólnej przestrzeni konta. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.",
+      "Dziś podłączasz własne konta IMAP i SMTP – także kilka naraz; wiadomości zostają u Twojego dostawcy, bo Nexus nie prowadzi ich kopii. Adresy @nexus.mail.pl, na przykład jan.nowak@nexus.mail.pl (jeden w planie Osobistym, do dziesięciu w Pro i Grupie), są w przygotowaniu – ruszą przy aktywnej subskrypcji, poza okresem próbnym, a skrzynka zajmie część wspólnego miejsca na pliki konta. Adres kończy się na @nexus.mail.pl, nie na @nexus.pl – domena nexus.pl należy do kogoś innego.",
   },
   {
     pytanie: "Pod jakim adresem staje opublikowana strona?",

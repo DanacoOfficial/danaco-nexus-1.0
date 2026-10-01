@@ -94,9 +94,9 @@ describe("regresje cennika", () => {
     }
   });
 
-  it("w Grupie każda osoba ma własną przestrzeń, nie wspólną", async () => {
+  it("w Grupie każda osoba ma własne miejsce na pliki, nie wspólne", async () => {
     const tekst = await wyrenderujCennik();
-    expect(tekst).toContain(`każda osoba ma własne ${GRUPA.przestrzen_mb / 1024} GB przestrzeni`);
+    expect(tekst).toContain(`każda osoba ma własne ${GRUPA.przestrzen_mb / 1024} GB na pliki`);
     expect(tekst).not.toMatch(/\d+ GB (wspólnej|dla całej grupy)/);
   });
 });

@@ -5,7 +5,7 @@ zajawka: Cztery rzeczy, które warto nazwać w poleceniu, jak poprawiać wynik,
 znaczniki: polecenia, przykłady
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Jak formułować polecenia
 
@@ -68,7 +68,3 @@ Odpowiedź jednym zdaniem wystarcza.
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz własny plik i opisz wynik jednym zdaniem.
 Więcej gotowych poleceń z wynikiem znajdziesz w [zastosowaniach Nexusa](/portal/zastosowania). Gotowy plik dostaniesz
 w tej samej rozmowie, a później znajdziesz go w module Pliki.
-
-## Zobacz też
-
-- [Agent AI – co to jest i czym różni się od czatu](/portal/wiedza/agent-ai-co-to) – po co w ogóle polecenie, a nie rozmowa

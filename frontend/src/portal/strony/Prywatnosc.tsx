@@ -4,7 +4,7 @@ import { Markdown } from "../../components/Markdown";
 import { okruszki, usePozycjonowanie } from "../seo";
 import { POLITYKA_PRYWATNOSCI as DOKUMENT } from "../tresc-prawna";
 import { sciezka } from "../trasy";
-import { NaglowekStrony, Odsylacz, Okruszki } from "../ui";
+import { NaglowekStrony, Odsylacz } from "../ui";
 
 export function Prywatnosc() {
   usePozycjonowanie({
@@ -18,43 +18,43 @@ export function Prywatnosc() {
   });
 
   return (
-    <div className="pt-8">
-      <Okruszki
-        pozycje={[
+    <div>
+      <NaglowekStrony okruszki={[
           { nazwa: "Portal", sciezka: sciezka("glowna") },
           { nazwa: DOKUMENT.tytul, sciezka: "/portal/prywatnosc" },
-        ]}
-      />
-      <NaglowekStrony tytul={DOKUMENT.tytul} opis={DOKUMENT.opis}>
+        ]} nad="Dokumenty" tytul={DOKUMENT.tytul} opis={DOKUMENT.opis}>
         <p className="text-sm text-subtle">
           Wersja {DOKUMENT.wersja} · obowiązuje od {DOKUMENT.obowiazujeOd}
         </p>
       </NaglowekStrony>
 
-      <nav aria-label="Spis rozdziałów" className="mt-8 rounded-xl border border-line bg-raised p-5">
-        <h2 className="text-sm font-semibold tracking-wide text-subtle uppercase">Spis rozdziałów</h2>
-        <ol className="mt-3 grid gap-1.5 sm:grid-cols-2">
-          {DOKUMENT.sekcje.map((sekcja) => (
-            <li key={sekcja.id}>
-              <a href={`#${sekcja.id}`} className="text-sm text-muted hover:text-fg">
-                {sekcja.tytul}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      {/* Spis rozdziałów przyklejony obok tekstu na szerokim ekranie; na telefonie nad tekstem. */}
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <nav aria-label="Spis rozdziałów" className="landing-karta self-start p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+          <h2 className="text-xs font-semibold tracking-[0.08em] text-accent uppercase">Spis rozdziałów</h2>
+          <ol className="mt-3 grid gap-1.5">
+            {DOKUMENT.sekcje.map((sekcja) => (
+              <li key={sekcja.id}>
+                <a href={`#${sekcja.id}`} className="stopka-odsylacz inline-flex text-sm text-muted pointer-coarse:min-h-11 pointer-coarse:items-center">
+                  {sekcja.tytul}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
 
-      <div className="mt-10 max-w-prose">
-        {DOKUMENT.sekcje.map((sekcja) => (
-          <section key={sekcja.id} aria-labelledby={sekcja.id} className="mt-10 first:mt-0 scroll-mt-24">
-            <h2 id={sekcja.id} className="font-heading text-xl font-semibold text-fg sm:text-2xl">
-              {sekcja.tytul}
-            </h2>
-            <div className="mt-4">
-              <Markdown text={sekcja.tresc} />
-            </div>
-          </section>
-        ))}
+        <div className="max-w-prose">
+          {DOKUMENT.sekcje.map((sekcja) => (
+            <section key={sekcja.id} aria-labelledby={sekcja.id} className="mt-12 first:mt-0 scroll-mt-24">
+              <h2 id={sekcja.id} className="font-heading text-2xl font-bold tracking-tight text-fg sm:text-3xl">
+                {sekcja.tytul}
+              </h2>
+              <div className="mt-4">
+                <Markdown text={sekcja.tresc} />
+              </div>
+            </section>
+          ))}
+        </div>
       </div>
 
       <nav aria-label="Powiązane dokumenty" className="mt-12 border-t border-line pt-6">

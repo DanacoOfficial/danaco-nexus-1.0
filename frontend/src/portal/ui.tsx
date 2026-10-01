@@ -10,46 +10,54 @@ import {
   type ReactNode,
 } from "react";
 import { kaskada, useWidocznosc, ZnakRuchu, type MomentZnaku } from "../ruch";
+import { NaglowekSekcji } from "../witryna/NaglowekSekcji";
+import { Sekcja as SekcjaWitryny } from "../witryna/Sekcja";
+import "../landing/akcja.css";
 
 /** Przejście do innej trasy portalu bez przeładowania strony. */
 export type Nawigacja = (sciezka: string) => void;
 
-const NawigacjaContext = createContext<Nawigacja>(() => {});
+// Bez dostawcy (strona produktu, ekrany poza portalem) odsyłacz jest zwykłym przejściem.
+const NawigacjaContext = createContext<Nawigacja | null>(null);
 
 export function DostawcaNawigacji({ nawiguj, children }: { nawiguj: Nawigacja; children: ReactNode }) {
   return <NawigacjaContext.Provider value={nawiguj}>{children}</NawigacjaContext.Provider>;
 }
 
 export function useNawigacja(): Nawigacja {
-  return useContext(NawigacjaContext);
+  const nawiguj = useContext(NawigacjaContext);
+  return nawiguj ?? ((adres) => window.location.assign(adres));
 }
 
 /** Odsyłacz wewnątrz portalu: zwykły znacznik a z przechwyceniem kliknięcia lewym przyciskiem. */
 export function Odsylacz({
   adres,
   children,
+  onClick,
   ...reszta
 }: { adres: string; children: ReactNode } & AnchorHTMLAttributes<HTMLAnchorElement>) {
-  const nawiguj = useNawigacja();
+  const nawiguj = useContext(NawigacjaContext);
   return (
     <a
       href={adres}
+      {...reszta}
       onClick={(zdarzenie) => {
+        onClick?.(zdarzenie);
+        if (!nawiguj || zdarzenie.defaultPrevented) return;
         if (zdarzenie.metaKey || zdarzenie.ctrlKey || zdarzenie.shiftKey || zdarzenie.button !== 0) return;
         zdarzenie.preventDefault();
         nawiguj(adres);
       }}
-      {...reszta}
     >
       {children}
     </a>
   );
 }
 
-// `ui-nacisk` daje wciśnięcie skalą `--scale-press` (motion, rozdz. 11) — jedna reguła
+// Kształt przycisków strony produktu (pigułka, 44 px). `ui-nacisk` daje wciśnięcie skalą `--scale-press` (motion, rozdz. 11) — jedna reguła
 // dla przycisku i dla odsyłacza w postaci przycisku.
 const PRZYCISK_PODSTAWA =
-  "ui-nacisk ui-przejscie inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
+  "ui-nacisk ui-przejscie inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
 const WARIANTY = {
   glowny: "bg-accent-fill text-on-accent hover:bg-accent-fill-hover",
   drugorzedny: "border border-line-strong text-fg hover:bg-raised",
@@ -87,48 +95,40 @@ export function OdsylaczPrzycisk({
   );
 }
 
-/** Sekcja strony z nagłówkiem drugiego stopnia i opcjonalnym wprowadzeniem.
- * Nagłówki w skali strony produktu (`landing/sekcje.tsx`, `Naglowek`): pogrubione, ściśnięty
- * światłem znak, łamanie w równych wierszach – portal sprzedaje tak samo jak strona produktu. */
+/** Sekcja strony portalu: nagłówek sekcji witryny (kreska z etykietą, tytuł, akapit) i treść
+ * wchodząca kaskadą – ten sam wzorzec co sekcje strony produktu (`witryna/`). */
 export function Sekcja({
   tytul,
   opis,
+  nad,
   children,
   identyfikator,
+  tlo,
 }: {
   tytul: string;
-  opis?: string;
+  opis?: ReactNode;
+  nad?: string;
   children: ReactNode;
   identyfikator?: string;
+  /** Grafika tła z `public/tla` (bez rozszerzenia). */
+  tlo?: string;
 }) {
   const wygenerowany = useId();
   const id = identyfikator ?? wygenerowany;
-  // Kaskada wejścia: nagłówek, wprowadzenie, treść — kolejność jak w choreografii (motion, rozdz. 5).
-  const [sekcja, widoczne] = useWidocznosc<HTMLElement>();
-  const stan = widoczne ? "true" : "false";
+  const [tresc, widoczne] = useWidocznosc<HTMLDivElement>();
   return (
-    <section ref={sekcja} aria-labelledby={id} className="py-10">
-      <h2
-        id={id}
-        className="ui-ujawnij font-heading text-3xl leading-tight font-bold tracking-tighter text-balance text-fg md:text-4xl"
-        data-widoczny={stan}
-      >
-        {tytul}
-      </h2>
-      {opis && (
-        <p className="ui-ujawnij mt-3 max-w-2xl text-muted" data-widoczny={stan} style={kaskada(1)}>
-          {opis}
-        </p>
-      )}
-      <div className="ui-ujawnij mt-6" data-widoczny={stan} style={kaskada(2)}>
+    <SekcjaWitryny pelna={false} etykieta={id} tlo={tlo}>
+      <NaglowekSekcji id={id} nad={nad} tytul={tytul} akapit={opis} />
+      <div ref={tresc} className="ui-ujawnij mt-10" data-widoczny={widoczne ? "true" : "false"} style={kaskada(1)}>
         {children}
       </div>
-    </section>
+    </SekcjaWitryny>
   );
 }
 
+/** Karta portalu – karta witryny (szkło, obwódka, poświata pod kursorem) z dowolną treścią. */
 export function Karta({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`landing-karta p-5 ${className}`}>{children}</div>;
+  return <div className={`landing-karta karta-akcji p-6 ${className}`}>{children}</div>;
 }
 
 /** Pole formularza z etykietą, podpowiedzią i komunikatem błędu powiązanym przez aria-describedby. */
@@ -241,29 +241,27 @@ export function Okruszki({ pozycje }: { pozycje: { nazwa: string; sciezka: strin
   );
 }
 
-/** Nagłówek strony portalu (jedyny nagłówek pierwszego stopnia na stronie). */
-export function NaglowekStrony({ tytul, opis, children }: { tytul: string; opis?: string; children?: ReactNode }) {
+/** Nagłówek strony portalu (jedyny nagłówek pierwszego stopnia) – nagłówek witryny w wariancie `h1`. */
+export function NaglowekStrony({
+  tytul,
+  opis,
+  nad,
+  okruszki,
+  children,
+}: {
+  tytul: string;
+  opis?: ReactNode;
+  nad?: string;
+  /** Ścieżka nad nagłówkiem (portal → strona). */
+  okruszki?: { nazwa: string; sciezka: string }[];
+  children?: ReactNode;
+}) {
   return (
-    <header className="pt-8 pb-2">
-      <h1
-        tabIndex={-1}
-        id="portal-tytul"
-        // Fokus ustawia skrypt po zmianie strony (czytnik ogłasza tytuł); nagłówek nie jest
-        // polem do obsługi, więc bez obrysu fokusu, który wyglądał jak zaznaczenie ramką.
-        className="ui-wejscie font-heading text-4xl leading-[1.05] font-bold tracking-tighter text-balance text-fg outline-none focus-visible:outline-none md:text-5xl lg:text-6xl"
-      >
-        {tytul}
-      </h1>
-      {opis && (
-        <p className="ui-wejscie mt-4 max-w-2xl text-lg text-muted" style={kaskada(1)}>
-          {opis}
-        </p>
-      )}
-      {children && (
-        <div className="ui-wejscie mt-6" style={kaskada(2)}>
-          {children}
-        </div>
-      )}
+    <header className="pt-8 pb-4 md:pt-12">
+      {okruszki && <div className="mb-8 md:mb-10"><Okruszki pozycje={okruszki} /></div>}
+      <NaglowekSekcji poziom="h1" nad={nad} tytul={tytul} akapit={opis}>
+        {children}
+      </NaglowekSekcji>
     </header>
   );
 }

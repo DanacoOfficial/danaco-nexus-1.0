@@ -7,34 +7,48 @@ import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { SCIEZKA } from "../../shell/route";
 import { sciezka, type PortalStrona } from "../trasy";
 import { Rozwijany } from "./Rozwijany";
-import { Karta, Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Okruszki, Przycisk, Znacznik } from "../ui";
+import { Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Przycisk, Znacznik } from "../ui";
+import { Karta } from "../../witryna";
+import { okladkaKampanii, tematMaterialu } from "../okladki";
 
 const NA_STRONIE = 9;
 
 export function KartaWpisu({ pozycja, adres }: { pozycja: SkrotTresci; adres: string }) {
+  const temat = tematMaterialu(pozycja.tags, pozycja.slug);
   return (
-    <li className="h-full">
-      <Karta className="flex h-full flex-col gap-3">
-        <h3 className="font-heading text-lg font-semibold text-fg">
-          <Odsylacz adres={adres} className="hover:text-accent">
+    <li className="flex h-full">
+      <Karta
+        okladka={
+          <img
+            src={okladkaKampanii(temat)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width={1280}
+            height={720}
+            className="aspect-video w-full object-cover"
+          />
+        }
+        nad={pozycja.published_at ? <time dateTime={pozycja.published_at}>{dataPolska(pozycja.published_at)}</time> : undefined}
+        tytul={
+          // Cała karta prowadzi do wpisu: odsyłacz tytułu rozciąga pole kliknięcia na kartę.
+          <Odsylacz adres={adres} className="after:absolute after:inset-0 hover:text-accent">
             {pozycja.title}
           </Odsylacz>
-        </h3>
-        <p className="grow text-sm text-muted">{pozycja.excerpt}</p>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-subtle">
-          {pozycja.published_at && <time dateTime={pozycja.published_at}>{dataPolska(pozycja.published_at)}</time>}
-          {pozycja.author && <span>· {pozycja.author}</span>}
-        </div>
-        {pozycja.tags.length > 0 && (
-          <ul className="flex flex-wrap gap-2">
-            {pozycja.tags.map((znacznik) => (
-              <li key={znacznik}>
-                <Znacznik tekst={znacznik} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Karta>
+        }
+        opis={pozycja.excerpt}
+        stopka={
+          pozycja.tags.length > 0 ? (
+            <ul className="flex flex-wrap gap-2">
+              {pozycja.tags.map((znacznik) => (
+                <li key={znacznik}>
+                  <Znacznik tekst={znacznik} />
+                </li>
+              ))}
+            </ul>
+          ) : undefined
+        }
+      />
     </li>
   );
 }
@@ -75,19 +89,17 @@ export function ListaWpisow({
   const pozycje = lista.dane?.items ?? [];
   return (
     <>
-      {/* Okruszki nad nagłówkiem – tak jak na pozostałych stronach portalu. Na dole listy
-          wskazywały miejsce, w którym czytelnik już jest, i zostawiały pustkę nad stopką. */}
-      <Okruszki
-        pozycje={[
+      <NaglowekStrony
+        okruszki={[
           { nazwa: "Portal", sciezka: sciezka("glowna") },
           { nazwa: tytul, sciezka: adresListy },
         ]}
-      />
-      <div className="mt-4">
-        <NaglowekStrony tytul={tytul} opis={opis}>
-          {wstep && <p className="max-w-prose text-base text-muted">{wstep}</p>}
-        </NaglowekStrony>
-      </div>
+        nad={rodzaj === "blog" ? "Blog" : "Poradniki"}
+        tytul={tytul}
+        opis={opis}
+      >
+        {wstep && <p className="max-w-4xl text-base leading-relaxed text-muted">{wstep}</p>}
+      </NaglowekStrony>
       {(znaczniki.dane?.length ?? 0) > 0 && (
         // Na telefonie dziesięć przycisków zajmowało pierwszy ekran przed pierwszym wpisem
         // (audyt 6.10): znaczniki są zwinięte pod nagłówkiem „Znaczniki”, a od 640 px widoczne.
@@ -147,7 +159,7 @@ export function ListaWpisow({
           )
         )}
         {pozycje.length > 0 && (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {pozycje.map((pozycja) => (
               <KartaWpisu key={pozycja.id} pozycja={pozycja} adres={sciezka(strona, pozycja.slug)} />
             ))}

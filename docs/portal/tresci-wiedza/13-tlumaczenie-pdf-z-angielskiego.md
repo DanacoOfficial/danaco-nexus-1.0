@@ -5,7 +5,7 @@ zajawka: Plik PDF z angielskiego na polski bez kopiowania tekstu: układ tabel 
 znaczniki: tłumaczenie, PDF, dokumenty
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-28
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu
 
@@ -53,9 +53,3 @@ przekład z Nexusa wystarcza. Umowy i wersje językowe opisuje poradnik
 
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz jeden PDF i napisz: „Przetłumacz na
 polski z zachowaniem układu”. Przetłumaczony plik odbierzesz w tej samej rozmowie.
-
-## Zobacz też
-
-- [Jak przetłumaczyć umowę z zachowaniem układu](/portal/wiedza/tlumaczenie-dokumentow) – umowy, instrukcje i pliki DOCX
-- [Jak przepisać stos skanów na dane](/portal/wiedza/skany-na-dane) – gdy PDF jest skanem, najpierw odczyt tekstu
-- [Tłumaczenie PDF z zachowaniem układu](/portal/s/tlumaczenie-pdf-z-zachowaniem-ukladu) – co zostaje na swoim miejscu

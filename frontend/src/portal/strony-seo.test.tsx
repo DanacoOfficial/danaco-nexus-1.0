@@ -108,7 +108,7 @@ describe("dane strukturalne: jedna organizacja i oferta z cennika", () => {
   it("żadne dane strukturalne nie zawierają aggregateRating (brak prawdziwych opinii)", () => {
     const wszystko = JSON.stringify([
       witryna(),
-      artykul({ tytul: "T", opis: "O", sciezka: "/portal/blog/t", autor: "Anna", opublikowano: null, zmieniono: "2026-09-01" }),
+      artykul({ tytul: "T", opis: "O", sciezka: "/portal/blog/t", opublikowano: null, zmieniono: "2026-09-01" }),
       ofertaAplikacji(kwoty),
       oferta({ opis: "O", waluta: "PLN", sciezka: "/portal/cennik", plany: [] }),
     ]);
@@ -116,12 +116,12 @@ describe("dane strukturalne: jedna organizacja i oferta z cennika", () => {
     expect(bloki(indeksHtml)).not.toContain("aggregateRating");
   });
 
-  it("artykuł: wydawca przez @id, autor z adresem strony autora, bez podpisu pisze organizacja", () => {
-    const wpis = artykul({ tytul: "T", opis: "O", sciezka: "/portal/blog/t", autor: "Anna Nowak", opublikowano: "2026-09-01", zmieniono: "2026-09-02" });
+  it("artykuł: wydawca i autor to organizacja przez @id, bez osoby i strony autora", () => {
+    const wpis = artykul({ tytul: "T", opis: "O", sciezka: "/portal/blog/t", opublikowano: "2026-09-01", zmieniono: "2026-09-02" });
     expect(wpis.publisher).toEqual({ "@id": "http://localhost:3000/#organizacja" });
-    expect(wpis.author).toEqual({ "@type": "Person", name: "Anna Nowak", url: "http://localhost:3000/portal/s/autor" });
-    const bezAutora = artykul({ tytul: "T", opis: "O", sciezka: "/portal/blog/t", autor: "", opublikowano: null, zmieniono: "2026-09-02" });
-    expect(bezAutora.author).toEqual({ "@id": "http://localhost:3000/#organizacja" });
+    expect(wpis.author).toEqual({ "@id": "http://localhost:3000/#organizacja" });
+    expect(JSON.stringify(wpis)).not.toContain("Person");
+    expect(JSON.stringify(wpis)).not.toContain("/portal/s/autor");
     expect(JSON.stringify(wpis)).not.toContain('"Organization"');
   });
 

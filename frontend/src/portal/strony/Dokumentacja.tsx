@@ -1,5 +1,8 @@
 // Dokumentacja: spis stron po lewej, treść wybranej strony po prawej.
 
+import { BlokMedium, Karta, NaglowekSekcji, SiatkaKart } from "../../witryna";
+import { PETLA_DOKUMENTACJI, petlaStanu } from "../okladki";
+import type { IdStanu } from "../../ruch";
 import { Markdown } from "../../components/Markdown";
 import { dataPolska, portalApi, type SkrotTresci } from "../api";
 import { useZasob } from "../dane";
@@ -8,7 +11,7 @@ import { SCIEZKA } from "../../shell/route";
 import { sciezka } from "../trasy";
 import { WSTEP_DOKUMENTACJI } from "./wstepy";
 import { Rozwijany } from "./Rozwijany";
-import { Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Okruszki } from "../ui";
+import { Komunikat, Ladowanie, Odsylacz, Okruszki } from "../ui";
 
 const OPIS =
   "Jak uruchomić Nexusa, zlecać zadania, podłączyć pocztę, kalendarz i chmurę oraz pracować z każdym modułem.";
@@ -56,7 +59,6 @@ function TrescStrony({ slug }: { slug: string }) {
             tytul: pozycja.title,
             opis: pozycja.excerpt,
             sciezka: sciezka("dokumentacja", slug),
-            autor: pozycja.author,
             opublikowano: pozycja.published_at,
             zmieniono: pozycja.updated_at,
             typ: "TechArticle",
@@ -90,21 +92,41 @@ function TrescStrony({ slug }: { slug: string }) {
   }
   return (
     <article>
-      <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
+      <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.08em] text-accent uppercase">
+        <span aria-hidden="true" className="h-px w-8 bg-current" />
+        Dokumentacja
+      </p>
+      <h1
+        tabIndex={-1}
+        id="portal-tytul"
+        className="mt-4 font-heading text-4xl leading-[1.05] font-bold tracking-tighter text-balance text-fg outline-none focus-visible:outline-none md:text-5xl"
+      >
         {pozycja.title}
       </h1>
-      {pozycja.excerpt && <p className="mt-3 text-muted">{pozycja.excerpt}</p>}
+      {pozycja.excerpt && <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted">{pozycja.excerpt}</p>}
       {/* Data zmiany treści (import bez zmian jej nie przesuwa): czytelnik widzi, czy opis
           odpowiada obecnej wersji – audyt SEO, raport 02, ustalenie 14. */}
       <p className="mt-2 text-xs text-subtle">
         <time dateTime={pozycja.updated_at}>Zaktualizowano {dataPolska(pozycja.updated_at)}</time>
       </p>
-      <div className="mt-6 max-w-prose">
+      {PETLA_DOKUMENTACJI[slug] && (
+        <div className="mt-8 max-w-3xl">
+          <BlokMedium zrodla={petlaStanu(PETLA_DOKUMENTACJI[slug])} opis={`Nagranie: ${pozycja.title}`} />
+        </div>
+      )}
+      <div className="mt-8 max-w-prose">
         {pozycja.body ? <Markdown text={pozycja.body} proza /> : <Komunikat tekst="Ta strona powstaje. Zanim się ukaże, odpowiemy na pytanie pocztą: support@danaco-nexus.pl." />}
       </div>
     </article>
   );
 }
+
+/** Trzy materiały na start – z pętlą ekranu, którego dotyczą. */
+const ZACZNIJ_OD: { slug: string; tytul: string; opis: string; petla: IdStanu }[] = [
+  { slug: "pierwsze-uruchomienie", tytul: "Pierwsze uruchomienie", opis: "Od wejścia na stronę do pierwszego gotowego pliku.", petla: "widoki" },
+  { slug: "jak-zlecac-zadania", tytul: "Jak zlecać zadania", opis: "Co napisać, żeby od razu dostać właściwy plik.", petla: "podglad-pliku" },
+  { slug: "mapa-modulow", tytul: "Co gdzie znajdziesz", opis: "Pasek modułów i to, co kryje się pod każdą ikoną.", petla: "szuflada" },
+];
 
 function Wprowadzenie({ pusty }: { pusty: boolean }) {
   usePozycjonowanie({
@@ -117,7 +139,26 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
   });
   return (
     <>
-      <NaglowekStrony tytul="Uruchom Nexusa i podłącz swoje konta" opis={OPIS} />
+      <NaglowekSekcji poziom="h1" nad="Dokumentacja" tytul="Uruchom Nexusa i podłącz swoje konta" akapit={OPIS} />
+      {!pusty && (
+        <div className="mt-10">
+          <SiatkaKart kolumny={3}>
+            {ZACZNIJ_OD.map((pozycja) => (
+              <Karta
+                key={pozycja.slug}
+                nad="Zacznij od"
+                tytul={
+                  <Odsylacz adres={sciezka("dokumentacja", pozycja.slug)} className="after:absolute after:inset-0 hover:text-accent">
+                    {pozycja.tytul}
+                  </Odsylacz>
+                }
+                opis={pozycja.opis}
+                okladka={<BlokMedium zrodla={petlaStanu(pozycja.petla)} opis={`Nagranie: ${pozycja.tytul}`} ramka={false} />}
+              />
+            ))}
+          </SiatkaKart>
+        </div>
+      )}
       {/* Spis bywa pusty (dokumentacja jest redagowana w panelu), a wtedy „wybierz zagadnienie
           ze spisu treści” każe zrobić coś niewykonalnego. W takim stanie strona mówi, co jest,
           i podaje dwa wyjścia, które działają już teraz. */}
@@ -140,7 +181,7 @@ function Wprowadzenie({ pusty }: { pusty: boolean }) {
         // „ze spisu treści”, a nie „obok”: spis stoi obok tekstu dopiero na szerokim
         // ekranie. Na telefonie jest **nad** tekstem, więc „obok” kazało szukać czegoś,
         // czego tam nie ma.
-        <div className="mt-4 max-w-prose space-y-4 text-muted">
+        <div className="mt-10 max-w-prose space-y-4 text-muted">
           <p>{WSTEP_DOKUMENTACJI}</p>
           {/* Tytuły materiałów w cudzysłowie: bez niego zdanie „Pasek modułów opisuje Co
               gdzie znajdziesz” czyta się jak dwa orzeczenia bez spójnika. */}
@@ -193,14 +234,14 @@ export function Dokumentacja({ slug }: { slug: string | null }) {
   const spis = useZasob(() => portalApi.lista({ typ: "dokumentacja", na_stronie: 50 }), "spis-dokumentacji");
   const pozycje = spis.dane?.items ?? [];
   return (
-    <div className="pt-8">
+    <div className="pt-8 md:pt-12">
       <Okruszki
         pozycje={[
           { nazwa: "Portal", sciezka: sciezka("glowna") },
           { nazwa: "Dokumentacja", sciezka: sciezka("dokumentacja") },
         ]}
       />
-      <div className="mt-6 grid gap-10 lg:grid-cols-[16rem_1fr]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 md:mt-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <Rozwijany etykieta="Spis treści" otwartyDomyslnie={!slug}>
             <SpisTresci aktywny={slug} pozycje={pozycje} ladowanie={spis.ladowanie} />

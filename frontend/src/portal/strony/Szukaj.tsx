@@ -6,6 +6,8 @@ import { useZasob } from "../dane";
 import { usePozycjonowanie } from "../seo";
 import { sciezka, type PortalStrona } from "../trasy";
 import { Komunikat, Ladowanie, NaglowekStrony, Odsylacz, Pole, Przycisk, useNawigacja } from "../ui";
+import { BlokMedium, Karta } from "../../witryna";
+import { petlaStanu } from "../okladki";
 
 const SEKCJE: Record<RodzajTresci, { nazwa: string; strona: PortalStrona }> = {
   blog: { nazwa: "Blog", strona: "blog" },
@@ -32,7 +34,8 @@ export function Szukaj({ zapytanie }: { zapytanie: string }) {
   return (
     <>
       <NaglowekStrony
-        tytul="Wyszukiwanie"
+        nad="Szukaj"
+        tytul="Znajdź odpowiedź w portalu"
         opis="Wpisz jedno słowo albo nazwę ekranu. Przeglądamy blog, centrum wiedzy i dokumentację naraz."
       />
       <form
@@ -54,6 +57,9 @@ export function Szukaj({ zapytanie }: { zapytanie: string }) {
         {wyniki.blad && <Komunikat tekst={wyniki.blad} rodzaj="blad" />}
         {zapytanie && !wyniki.ladowanie && (wyniki.dane?.total ?? 0) === 0 && (
           <>
+            <div className="mb-6 max-w-md">
+              <BlokMedium zrodla={petlaStanu("brak-wynikow")} opis="Nagranie: brak wyników wyszukiwania" />
+            </div>
             <Komunikat tekst={`Nic nie pasuje do „${zapytanie}”. Spróbuj jednego słowa zamiast całego pytania – na przykład „poczta”, nie „jak podłączyć pocztę”.`} />
             {/* Pusty wynik kończył rozmowę jednym zdaniem. Trzy wyjścia poniżej działają
                 niezależnie od tego, co ktoś wpisał: spis dokumentacji, centrum wiedzy
@@ -84,14 +90,17 @@ export function Szukaj({ zapytanie }: { zapytanie: string }) {
               {(wyniki.dane?.items ?? []).map((pozycja) => {
                 const sekcja = SEKCJE[pozycja.kind];
                 return (
-                  <li key={pozycja.id} className="rounded-xl border border-line bg-raised p-5">
-                    <p className="text-xs tracking-wide text-subtle uppercase">{sekcja.nazwa}</p>
-                    <h2 className="mt-1 font-heading text-lg font-semibold text-fg">
-                      <Odsylacz adres={sciezka(sekcja.strona, pozycja.slug)} className="hover:text-accent">
-                        {pozycja.title}
-                      </Odsylacz>
-                    </h2>
-                    <p className="mt-2 text-sm text-muted">{pozycja.excerpt}</p>
+                  <li key={pozycja.id} className="flex">
+                    <Karta
+                      naglowek="h2"
+                      nad={sekcja.nazwa}
+                      tytul={
+                        <Odsylacz adres={sciezka(sekcja.strona, pozycja.slug)} className="after:absolute after:inset-0 hover:text-accent">
+                          {pozycja.title}
+                        </Odsylacz>
+                      }
+                      opis={pozycja.excerpt}
+                    />
                   </li>
                 );
               })}

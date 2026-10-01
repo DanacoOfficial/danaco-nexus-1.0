@@ -8,8 +8,10 @@
 
 import { useState } from "react";
 import { api, ApiError } from "../api";
-import { Logo } from "../components/icons";
-import { EkranPrzejscia } from "../ruch";
+import { EkranPrzejscia, ZnakRuchu } from "../ruch";
+import { Nawigacja } from "../witryna/Nawigacja";
+import { Stopka } from "../witryna/Stopka";
+import { useTlo } from "../landing/uzyj";
 import { jestOknemAplikacji } from "../pwa";
 import { adresStronyProduktu, SCIEZKA } from "../shell/route";
 import { Button } from "../ui";
@@ -23,6 +25,7 @@ type Stan = "powitanie" | "zakladanie" | "gotowe";
 
 
 export function WejscieGoscia({ onWejscie }: Props) {
+  const tlo = useTlo("luk-brama", 0.45);
   const [stan, setStan] = useState<Stan>("powitanie");
   const [blad, setBlad] = useState("");
 
@@ -53,8 +56,10 @@ export function WejscieGoscia({ onWejscie }: Props) {
   }
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5 bg-app px-6 text-center">
-      <Logo size={36} />
+    <div className="landing flex h-full flex-col overflow-y-auto bg-app text-fg">
+      <Nawigacja miejsce="portal" odsylacze={[]} adresLogo={adresStronyProduktu(jestOknemAplikacji())} prosty />
+    <main className="landing-tlo safe-top flex grow flex-col items-center justify-center gap-6 px-6 pt-28 pb-16 text-center" style={tlo}>
+      <ZnakRuchu moment="uruchomienie" rozmiar={72} />
       {stan === "zakladanie" ? (
         <>
           <p className="text-sm text-muted" role="status" aria-live="polite">
@@ -66,9 +71,11 @@ export function WejscieGoscia({ onWejscie }: Props) {
         </>
       ) : (
         <>
-          <div className="max-w-md space-y-2">
-            <h1 className="font-heading text-2xl text-fg">Wypróbuj Danaco Nexus bez rejestracji</h1>
-            <p className="text-sm text-muted">
+          <div className="max-w-2xl space-y-4">
+            <h1 className="font-heading text-4xl leading-[1.05] font-bold tracking-tighter text-balance text-fg md:text-6xl">
+              Wypróbuj Danaco Nexus bez rejestracji
+            </h1>
+            <p className="text-lg leading-relaxed text-muted text-pretty">
               Dostajesz tymczasowe konto próbne i to samo okno co klienci: rozmowę z asystentem, pliki
               i programy serwera. Po okresie próbnym konto znika razem ze swoimi plikami.
             </p>
@@ -92,6 +99,8 @@ export function WejscieGoscia({ onWejscie }: Props) {
           </div>
         </>
       )}
+    </main>
+      <Stopka miejsce="portal" skrocona />
     </div>
   );
 }

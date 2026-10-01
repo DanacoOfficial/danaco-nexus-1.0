@@ -5,7 +5,7 @@ zajawka: Ty mówisz, Nexus robi resztę: gotowy arkusz, dokument, notatka albo o
 znaczniki: o nas, produkt
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-29
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # O Danaco Nexus: Ty mówisz, Nexus robi resztę
 
@@ -34,7 +34,9 @@ mało czasu i żadnej ochoty na naukę kolejnych programów. Sprawdza się też
 
 W przeglądarce, bez instalacji. Możesz też pracować w osobnym oknie: Nexus Desktop działa
 na Windows, jest aplikacja na Androida i dodatek do przeglądarki. Rozmowy, pliki i historia
-czekają w Twojej przestrzeni w chmurze, więc praca otwiera się identycznie na każdym urządzeniu.
+czekają na Twoim koncie w chmurze Nexusa, więc praca otwiera się identycznie na każdym urządzeniu.
+Gdzie leżą Twoje pliki i co dzieje się z poleceniem, opisuje poradnik
+[„Jak działa Danaco Nexus”](/portal/wiedza/jak-dziala-danaco-nexus).
 
 ## Jak zacząć
 
@@ -42,9 +44,4 @@ czekają w Twojej przestrzeni w chmurze, więc praca otwiera się identycznie 
 i bez instalacji. Po założeniu konta masz siedem dni próbnych planu Osobistego. Trzy plany:
 Osobisty, Pro i Grupa, opisuje [cennik](/portal/cennik).
 
-## Kto za tym stoi
-
-Twórcą Danaco Nexus jest [Dariusz Naharnowicz](/portal/s/autor). Produkt prowadzi Danaco Group –
-dane spółki są na stronie [Kontakt](/portal/kontakt).
-To, jak Nexus działa i gdzie leżą Twoje pliki, opisuje poradnik
-[„Jak działa Danaco Nexus”](/portal/wiedza/jak-dziala-danaco-nexus).
+Produkt prowadzi Danaco Group – dane spółki są na stronie [Kontakt](/portal/kontakt).

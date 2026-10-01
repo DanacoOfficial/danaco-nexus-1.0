@@ -368,6 +368,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 headers={"Cache-Control": "no-cache", "X-Robots-Tag": "noindex"},
             )
 
+        _PRZENIESIONE = {"/portal/s/autor": "/portal/s/o-danaco-nexus"}
+
         def _przekierowanie_adresu(sciezka: str, request: Request) -> Response | None:
             """301 na postać kanoniczną adresu: małe litery i bez ukośnika końcowego.
 
@@ -376,6 +378,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             Dotyczy wyłącznie stron (pliki i ``/api/`` nie docierają do tej funkcji).
             """
             kanoniczny = "/" + "/".join(czlon for czlon in sciezka.lower().split("/") if czlon)
+            # Strona autora zniknęła z witryny (plan spójności, R1); adres był w mapie witryny,
+            # więc wyszukiwarka dostaje stały odsyłacz do strony o produkcie.
+            kanoniczny = _PRZENIESIONE.get(kanoniczny, kanoniczny)
             if "/" + sciezka == kanoniczny:
                 return None
             zapytanie = request.url.query

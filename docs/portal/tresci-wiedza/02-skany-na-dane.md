@@ -5,7 +5,7 @@ zajawka: Stos skanów w arkusz albo przeszukiwalny PDF jednym poleceniem: przyg
 znaczniki: OCR, skany, faktury, arkusz
 autor: Dariusz Naharnowicz
 opublikowano: 2026-09-21
-zmieniono: 2026-09-30
+zmieniono: 2026-10-01
 ---
 # Jak przepisać stos skanów na dane
 
@@ -61,8 +61,3 @@ z którego pochodzi.
 [Wypróbuj Nexusa bez rejestracji](/wyprobuj), dołącz dziesięć skanów i poproś o arkusz z datami
 i kwotami. Plik
 dostaniesz w tej samej rozmowie i znajdziesz go później w module Pliki.
-
-## Zobacz też
-
-- [Jak przetłumaczyć PDF z angielskiego na polski bez utraty układu](/portal/wiedza/tlumaczenie-pdf-z-angielskiego) – gdy skan jest po angielsku
-- [OCR po polsku: skan na tekst i arkusz](/portal/s/ocr-skan-na-tekst-i-arkusz) – skan na tekst i arkusz w skrócie

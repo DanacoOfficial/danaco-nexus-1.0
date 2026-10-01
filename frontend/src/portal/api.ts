@@ -123,14 +123,25 @@ function zapytanie(wartosci: Record<string, string | number | undefined>): strin
   return tekst ? `?${tekst}` : "";
 }
 
+/** Strony publiczne nie pokazują autora (plan spójności, R1): pole nie trafia też do danych prerenderu. */
+function bezAutora<T extends { author?: string }>(pozycja: T): T {
+  return { ...pozycja, author: "" };
+}
+
 export const portalApi = {
   stan: () => apiRequest<StanPortalu>("GET", `${PORTAL}/stan`),
 
   lista: (opcje: { typ?: RodzajTresci; tag?: string; q?: string; strona?: number; na_stronie?: number }) =>
-    apiRequest<StronaListy>("GET", `${PORTAL}/tresci${zapytanie(opcje)}`),
+    apiRequest<StronaListy>("GET", `${PORTAL}/tresci${zapytanie(opcje)}`).then((strona) => ({
+      ...strona,
+      items: strona.items.map(bezAutora),
+    })),
 
   szczegoly: (typ: RodzajTresci, slug: string) =>
-    apiRequest<PelnaTresc>("GET", `${PORTAL}/tresci/${typ}/${encodeURIComponent(slug)}`),
+    apiRequest<PelnaTresc>("GET", `${PORTAL}/tresci/${typ}/${encodeURIComponent(slug)}`).then((pozycja) => ({
+      ...bezAutora(pozycja),
+      related: pozycja.related?.map(bezAutora),
+    })),
 
   znaczniki: (typ?: RodzajTresci) =>
     apiRequest<ZnacznikTresci[]>("GET", `${PORTAL}/znaczniki${zapytanie({ typ })}`),

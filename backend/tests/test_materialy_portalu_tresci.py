@@ -24,7 +24,6 @@ MARKA = "Danaco Nexus"
 
 #: Adresy stron rodzaju „strona” (/portal/s/<slug>) – kontrakt grupy G2, nie zmieniać.
 SLUGI_STRON = {
-    "autor",
     "o-danaco-nexus",
     "ocr-skan-na-tekst-i-arkusz",
     "odnawianie-zdjec",

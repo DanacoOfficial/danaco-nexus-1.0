@@ -1,68 +1,78 @@
-// Strona główna portalu: czym jest produkt, dla kogo, co obejmuje i gdzie szukać szczegółów.
+// Strona główna portalu: czym jest Nexus, dla kogo, co zdejmuje z głowy i gdzie szukać szczegółów.
+// Ten sam wzorzec co strona produktu: nagłówek sekcji, blok medium, siatka kart z okładkami.
 
 import { portalApi } from "../api";
 import { LICZBA_NARZEDZI } from "../../dane/narzedzia";
 import { OPIS_DANYCH_POZA_SERWEREM } from "../../dane/opis-danych";
+import { ScenaHero } from "../../landing/ScenaHero";
+import { PrzyciskInstalacji } from "../../landing/InstallSection";
+import { BlokMedium, Karta, SiatkaKart, Wezwanie } from "../../witryna";
 import { useZasob } from "../dane";
+import { nagranieKampanii, okladkaKampanii, petlaStanu, TEMAT_OFERTY } from "../okladki";
 import { seoStrony, usePozycjonowanie, witryna } from "../seo";
 import { FUNKCJONALNOSCI, OFERTA } from "../tresc";
 import { sciezka, type PortalStrona } from "../trasy";
-import { Karta, Ladowanie, NaglowekStrony, Odsylacz, OdsylaczPrzycisk, Sekcja } from "../ui";
+import { Ladowanie, NaglowekStrony, Odsylacz, OdsylaczPrzycisk, Sekcja } from "../ui";
 import { KartaWpisu } from "./ListaWpisow";
+import type { IdStanu } from "../../ruch";
 
-/** Zdanie widoczne pod nagłówkiem: nazwa kategorii i oba profile odbiorców (decyzja 2.9).
- * Tytuł i opis dla wyszukiwarki prowadzi `dane/strony-seo.json`. */
+/** Hasło strony głównej portalu: uniwersalne, bez wyliczania funkcji. */
+export const HASLO_PORTALU = "Jedna aplikacja. Nieskończone możliwości";
+
+/** Zdanie pod hasłem. Tytuł i opis dla wyszukiwarki prowadzi `dane/strony-seo.json`. */
 const LEAD =
-  "Osobisty agent AI dla domu, jednoosobowej firmy i małego biura. Opisujesz zadanie jednym zdaniem i odbierasz gotowy plik – dokumenty, poczta, kalendarz i Twoje pliki są w jednym oknie.";
+  "Osobisty asystent AI dla domu, firmy i rodziny. Mówisz, co ma powstać, a odbierasz gotowy plik – dokumenty, poczta, kalendarz i Twoje pliki w jednym oknie.";
 
-/** Sytuacje, w których czytelnik ma się rozpoznać – po jednej na rodzaj roboty, bez nazw technicznych.
- * Kolejność jak odbiorcy: najpierw dom i jednoosobowa firma, potem małe biuro (decyzja 2.9). */
-const ODBIORCY = [
+/** Sytuacje, w których czytelnik ma się rozpoznać – z pętlą stanu aplikacji nad każdą. */
+const ODBIORCY: { nazwa: string; opis: string; petla: IdStanu }[] = [
   {
-    nazwa: "Robota, do której brakuje specjalisty",
-    opis: "Logo, ulotka i strona firmowa powstają w rozmowie. Nie otwierasz programu graficznego i nie zamawiasz projektu na zewnątrz.",
+    nazwa: "Gdy brakuje specjalisty",
+    opis: "Logo, ulotka i strona firmowa powstają w rozmowie. Nie uczysz się programu graficznego i nie zamawiasz projektu na zewnątrz.",
+    petla: "wycieczka",
   },
   {
-    nazwa: "Materiał do opracowania",
-    opis: "Nagranie spotkania wraca jako tekst ze znacznikami czasu. Dokument w obcym języku wraca z nienaruszonym układem.",
+    nazwa: "Gdy papiery rosną w stos",
+    opis: "Trzysta faktur w skanach wraca jako tabela z kwotami i przeszukiwalny PDF. Nic nie przepisujesz ręcznie.",
+    petla: "ocr",
   },
   {
-    nazwa: "Stos skanów do przepisania",
-    opis: "Trzysta faktur w skanach wraca jako tabela z kwotami i przeszukiwalny plik PDF. Niczego nie przepisujesz ręcznie.",
+    nazwa: "Gdy liczy się każda minuta",
+    opis: "Nagranie spotkania wraca jako notatka ze znacznikami czasu, a pismo w obcym języku – w Twoim, z tym samym układem.",
+    petla: "transkrypcja",
   },
 ];
 
 /** Odpowiedź na drugą obawę czytelnika: gdzie leżą jego pliki i co wychodzi poza serwer. */
 const PRZECHOWYWANIE = [
   {
-    nazwa: "Jedno konto, jedna przestrzeń",
-    opis: "Pliki, rozmowy, pocztę i kalendarz widzi wyłącznie właściciel konta. Chmura osobista pod adresem cloud.danaco-nexus.pl otwiera się tym samym logowaniem.",
+    nazwa: "Jedno konto, wszystko na miejscu",
+    opis: "Pliki, rozmowy, pocztę i kalendarz widzisz tylko Ty. Chmura osobista pod adresem cloud.danaco-nexus.pl otwiera się tym samym logowaniem.",
   },
   {
     nazwa: "Co wychodzi poza serwer",
     opis: OPIS_DANYCH_POZA_SERWEREM,
   },
   {
-    nazwa: "Zgoda przed krokiem na zewnątrz",
+    nazwa: "Twoja zgoda przed każdym krokiem na zewnątrz",
     opis: "Wysłanie wiadomości, usunięcie wydarzenia i publikację strony zatwierdzasz samodzielnie. Funkcje sięgające cudzych danych są domyślnie wyłączone.",
   },
 ];
 
 /** Mapa portalu: każda pozycja mówi, na jakie pytanie odpowiada podstrona. */
 const PODSTRONY: { strona: PortalStrona; nazwa: string; opis: string }[] = [
-  { strona: "oferta", nazwa: "Oferta", opis: "Osiem rodzajów pracy, z zakresem i adresatem." },
-  { strona: "funkcje", nazwa: "Funkcje", opis: "Wykaz tego, co działa po zalogowaniu." },
-  { strona: "zastosowania", nazwa: "Zastosowania", opis: "Osiem sytuacji z pracy, rozpisanych krok po kroku." },
+  { strona: "oferta", nazwa: "Oferta", opis: "Osiem prac, które Nexus bierze na siebie od początku do końca." },
+  { strona: "funkcje", nazwa: "Funkcje", opis: "Wszystko, co masz pod ręką zaraz po zalogowaniu." },
+  { strona: "zastosowania", nazwa: "Zastosowania", opis: "Osiem sytuacji z życia i pracy – od polecenia do gotowego pliku." },
   {
     strona: "narzedzia",
     nazwa: "Narzędzia",
-    opis: `Katalog ${LICZBA_NARZEDZI} narzędzi w dziesięciu dziedzinach, z wyszukiwarką.`,
+    opis: `${LICZBA_NARZEDZI} narzędzi w dziesięciu dziedzinach, po które Nexus sięga za Ciebie.`,
   },
-  { strona: "cennik", nazwa: "Cennik", opis: "Plany Osobisty, Pro i Grupa oraz różnice między nimi." },
-  { strona: "wiedza", nazwa: "Centrum wiedzy", opis: "Poradniki i odpowiedzi na częste pytania." },
-  { strona: "blog", nazwa: "Blog", opis: "Zmiany w produkcie i praca z Nexusem." },
-  { strona: "dokumentacja", nazwa: "Dokumentacja", opis: "Opis ekranów i pierwsze uruchomienie." },
-  { strona: "kontakt", nazwa: "Kontakt", opis: "Pytanie o własną sprawę i dobór planu." },
+  { strona: "cennik", nazwa: "Cennik", opis: "Plany Osobisty, Pro i Grupa – i podpowiedź, kiedy opłaca się wyższy." },
+  { strona: "wiedza", nazwa: "Centrum wiedzy", opis: "Poradniki krok po kroku i odpowiedzi na częste pytania." },
+  { strona: "blog", nazwa: "Blog", opis: "Nowości w produkcie i praca z Nexusem na co dzień." },
+  { strona: "dokumentacja", nazwa: "Dokumentacja", opis: "Pierwsze uruchomienie i opis każdego ekranu." },
+  { strona: "kontakt", nazwa: "Kontakt", opis: "Masz własną sprawę? Napisz – dobierzemy plan." },
 ];
 
 export function Glowna() {
@@ -71,59 +81,74 @@ export function Glowna() {
 
   return (
     <>
-      <NaglowekStrony tytul="Pismo, arkusz, plakat – Nexus robi to za Ciebie" opis={LEAD}>
+      <NaglowekStrony nad="Danaco Nexus" tytul={HASLO_PORTALU} opis={LEAD}>
         <div className="flex flex-wrap gap-3">
-          <OdsylaczPrzycisk adres="/wyprobuj">Wejdź bez rejestracji</OdsylaczPrzycisk>
+          <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
           <OdsylaczPrzycisk adres={sciezka("oferta")} wariant="drugorzedny">
             Poznaj ofertę
           </OdsylaczPrzycisk>
-          <OdsylaczPrzycisk adres="/zaloguj" wariant="drugorzedny">
-            Zaloguj się do aplikacji
-          </OdsylaczPrzycisk>
+          <PrzyciskInstalacji rozmiar="maly" adres="/#instalacja" />
         </div>
       </NaglowekStrony>
 
+      <div className="mt-10 md:mt-14">
+        <ScenaHero />
+      </div>
+
       <Sekcja
+        nad="Dla kogo"
         tytul="Dla kogo jest Nexus"
-        opis="Nexus trafia do osób, które prowadzą sprawy domowe i jednoosobową firmę, oraz do małych biur – wszędzie tam, gdzie jest konkretna robota, a brakuje do niej programu albo czasu."
+        opis="Dla domu, jednoosobowej firmy i małego biura – wszędzie tam, gdzie jest konkretna robota, a brakuje na nią programu albo czasu."
       >
-        <ul className="grid gap-4 sm:grid-cols-3">
+        <SiatkaKart kolumny={3}>
           {ODBIORCY.map((pozycja) => (
-            <li key={pozycja.nazwa} className="rounded-xl border border-line bg-raised p-4">
-              <h3 className="font-heading text-base font-semibold text-fg">{pozycja.nazwa}</h3>
-              <p className="mt-1.5 text-sm text-muted">{pozycja.opis}</p>
-            </li>
+            <Karta
+              key={pozycja.nazwa}
+              tytul={pozycja.nazwa}
+              opis={pozycja.opis}
+              okladka={<BlokMedium zrodla={petlaStanu(pozycja.petla)} opis={`Nagranie: ${pozycja.nazwa}`} ramka={false} />}
+            />
           ))}
-        </ul>
+        </SiatkaKart>
       </Sekcja>
 
       <Sekcja
-        tytul="Do czego to służy"
-        opis="Osiem prac, które Nexus zdejmuje Ci z głowy – od skanu faktury po raport z przypisami do źródeł."
+        nad="Oferta"
+        tytul="Co Nexus zdejmuje Ci z głowy"
+        opis="Osiem prac, które oddajesz w całości – od skanu faktury po raport z przypisami do źródeł."
       >
-        <ul className="grid gap-5 sm:grid-cols-2">
+        <SiatkaKart kolumny={2}>
           {OFERTA.map((pozycja) => (
-            <li key={pozycja.nazwa}>
-              <Karta className="flex h-full flex-col gap-2">
-                <h3 className="font-heading text-lg font-semibold text-fg">{pozycja.nazwa}</h3>
-                <p className="text-sm text-muted">{pozycja.opis}</p>
-                <p className="mt-auto text-xs text-subtle">{pozycja.dla}</p>
-              </Karta>
-            </li>
+            <Karta
+              key={pozycja.nazwa}
+              nad={pozycja.dla}
+              tytul={pozycja.nazwa}
+              opis={pozycja.opis}
+              okladka={
+                <BlokMedium
+                  zrodla={nagranieKampanii(TEMAT_OFERTY[pozycja.nazwa] ?? "funkcje")}
+                  plakat={okladkaKampanii(TEMAT_OFERTY[pozycja.nazwa] ?? "funkcje")}
+                  opis={`Animacja: ${pozycja.nazwa}`}
+                  ramka={false}
+                />
+              }
+            />
           ))}
-        </ul>
+        </SiatkaKart>
+        <p className="mt-8">
+          <OdsylaczPrzycisk adres={sciezka("oferta")} wariant="drugorzedny">
+            Zobacz ofertę w szczegółach
+          </OdsylaczPrzycisk>
+        </p>
       </Sekcja>
 
-      <Sekcja tytul="Co dostajesz po zalogowaniu" opis="Sześć funkcji z codziennej pracy. Pozostałe opisuje pełny wykaz.">
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Sekcja nad="Funkcje" tytul="Co dostajesz od pierwszego dnia" opis="Sześć funkcji, po które sięgasz codziennie. Resztę znajdziesz w pełnym wykazie.">
+        <SiatkaKart kolumny={3}>
           {FUNKCJONALNOSCI.slice(0, 6).map((funkcja) => (
-            <li key={funkcja.nazwa} className="rounded-xl border border-line bg-raised p-4">
-              <h3 className="font-heading text-base font-semibold text-fg">{funkcja.nazwa}</h3>
-              <p className="mt-1.5 text-sm text-muted">{funkcja.opis}</p>
-            </li>
+            <Karta key={funkcja.nazwa} nad={funkcja.grupa} tytul={funkcja.nazwa} opis={funkcja.opis} />
           ))}
-        </ul>
-        <p className="mt-5 text-sm">
+        </SiatkaKart>
+        <p className="mt-8">
           <Odsylacz adres={sciezka("funkcje")} className="odsylacz-w-tekscie">
             Zobacz wszystkie funkcje
           </Odsylacz>
@@ -131,47 +156,50 @@ export function Glowna() {
       </Sekcja>
 
       <Sekcja
+        nad="Prywatność"
         tytul="Gdzie zostają Twoje pliki"
-        opis="Serwer stoi w Unii Europejskiej. Na urządzeniu zostaje tylko interfejs, więc dokumenty nie rozchodzą się po dyskach."
+        opis="Serwer stoi w Unii Europejskiej. Na urządzeniu zostaje tylko okno aplikacji, więc dokumenty nie rozchodzą się po dyskach."
       >
-        <ul className="grid gap-4 sm:grid-cols-3">
-          {PRZECHOWYWANIE.map((pozycja) => (
-            <li key={pozycja.nazwa} className="rounded-xl border border-line bg-raised p-4">
-              <h3 className="font-heading text-base font-semibold text-fg">{pozycja.nazwa}</h3>
-              <p className="mt-1.5 text-sm text-muted">{pozycja.opis}</p>
-            </li>
-          ))}
-        </ul>
+        <BlokMedium
+          zrodla={nagranieKampanii("marka")}
+          plakat={okladkaKampanii("marka")}
+          opis="Animacja: Twoje rozmowy i pliki pod jednym dachem konta"
+        />
+        <div className="mt-8">
+          <SiatkaKart kolumny={3}>
+            {PRZECHOWYWANIE.map((pozycja) => (
+              <Karta key={pozycja.nazwa} tytul={pozycja.nazwa} opis={pozycja.opis} />
+            ))}
+          </SiatkaKart>
+        </div>
       </Sekcja>
 
-      <Sekcja
-        tytul="Podstrony portalu"
-        opis="Każda podstrona odpowiada na inne pytanie. Zacznij od tej, która pasuje do Twojej sprawy."
-      >
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <Sekcja nad="Portal" tytul="Znajdź odpowiedź na swoje pytanie" opis="Każda strona odpowiada na inne pytanie. Zacznij od tej, która pasuje do Twojej sprawy.">
+        <SiatkaKart kolumny={3}>
           {PODSTRONY.map((pozycja) => (
-            <li key={pozycja.strona} className="rounded-xl border border-line bg-raised p-4">
-              <h3 className="font-heading text-base font-semibold text-fg">
-                <Odsylacz adres={sciezka(pozycja.strona)} className="text-accent hover:underline">
+            <Karta
+              key={pozycja.strona}
+              tytul={
+                <Odsylacz adres={sciezka(pozycja.strona)} className="after:absolute after:inset-0 hover:text-accent">
                   {pozycja.nazwa}
                 </Odsylacz>
-              </h3>
-              <p className="mt-1.5 text-sm text-muted">{pozycja.opis}</p>
-            </li>
+              }
+              opis={pozycja.opis}
+            />
           ))}
-        </ul>
+        </SiatkaKart>
       </Sekcja>
 
-      <Sekcja tytul="Z bloga" opis="Zmiany w produkcie i notatki z pracy nad Nexusem.">
+      <Sekcja nad="Blog" tytul="Nowości z bloga" opis="Zmiany w produkcie i praktyka pracy z Nexusem.">
         <div>
           {wpisy.ladowanie && <Ladowanie wierszy={2} etykieta="Wczytywanie wpisów" />}
           {!wpisy.ladowanie && (wpisy.dane?.items.length ?? 0) === 0 && (
             <p className="text-muted">
-              Pierwsze wpisy powstają. Zanim się pojawią, zajrzyj do dokumentacji – opisuje uruchomienie krok po kroku.
+              Pierwsze wpisy już powstają. Do tego czasu zajrzyj do dokumentacji – prowadzi przez uruchomienie krok po kroku.
             </p>
           )}
           {(wpisy.dane?.items.length ?? 0) > 0 && (
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {(wpisy.dane?.items ?? []).map((pozycja) => (
                 <KartaWpisu key={pozycja.id} pozycja={pozycja} adres={sciezka("blog", pozycja.slug)} />
               ))}
@@ -180,23 +208,20 @@ export function Glowna() {
         </div>
       </Sekcja>
 
-      <Sekcja
-        tytul="Od czego zacząć"
+      <Wezwanie
+        tytul="Zacznij od jednego zadania"
         opis={
-          "Przepisz jeden skan na koncie próbnym, a plik dostaniesz w tej samej rozmowie. Konto próbne działa " +
-          "bez rejestracji, bez karty i bez instalacji. Plan Osobisty zaczyna się od 7\u00a0dni próbnych ze 100\u00a0MB miejsca."
+          "Przepisz jeden skan na koncie próbnym – gotowy plik dostaniesz w tej samej rozmowie. Bez rejestracji, bez karty i bez instalacji. Plan Osobisty zaczyna się od 7\u00a0dni próbnych ze 100\u00a0MB miejsca na pliki."
         }
       >
-        <div className="flex flex-wrap gap-3">
-          <OdsylaczPrzycisk adres="/wyprobuj">Przepisz pierwszy skan</OdsylaczPrzycisk>
-          <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
-            Sprawdź plany
-          </OdsylaczPrzycisk>
-          <OdsylaczPrzycisk adres={sciezka("dokumentacja")} wariant="drugorzedny">
-            Przeczytaj dokumentację
-          </OdsylaczPrzycisk>
-        </div>
-      </Sekcja>
+        <OdsylaczPrzycisk adres="/wyprobuj">Przepisz pierwszy skan</OdsylaczPrzycisk>
+        <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
+          Sprawdź plany
+        </OdsylaczPrzycisk>
+        <OdsylaczPrzycisk adres={sciezka("dokumentacja")} wariant="drugorzedny">
+          Przeczytaj dokumentację
+        </OdsylaczPrzycisk>
+      </Wezwanie>
     </>
   );
 }

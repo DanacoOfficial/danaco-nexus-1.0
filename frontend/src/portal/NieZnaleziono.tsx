@@ -16,6 +16,7 @@ import { adresStronyProduktu } from "../shell/route";
 import { usePozycjonowanie } from "./seo";
 import { sciezka } from "./trasy";
 import { DostawcaNawigacji, OdsylaczPrzycisk, type Nawigacja } from "./ui";
+import { ZnakRuchu } from "../ruch";
 
 const przeladuj: Nawigacja = (adres) => window.location.assign(adres);
 
@@ -38,11 +39,20 @@ export function NieZnalezionoStrony({
   useEffect(() => ustawAdresProduktu(adresStronyProduktu(jestOknemAplikacji())), []);
   return (
     <DostawcaNawigacji nawiguj={nawiguj ?? przeladuj}>
-      <div className="py-16">
-        <h1 tabIndex={-1} id="portal-tytul" className="font-heading text-3xl font-semibold text-fg outline-none focus-visible:outline-none">
+      <div className="py-16 md:py-20">
+        <ZnakRuchu moment="blad" rozmiar={64} />
+        <p className="mt-8 inline-flex items-center gap-3 text-xs font-semibold tracking-[0.08em] text-accent uppercase">
+          <span aria-hidden="true" className="h-px w-8 bg-current" />
+          Błąd 404
+        </p>
+        <h1
+          tabIndex={-1}
+          id="portal-tytul"
+          className="mt-4 font-heading text-4xl leading-[1.05] font-bold tracking-tighter text-balance text-fg outline-none focus-visible:outline-none md:text-6xl"
+        >
           Tu nic nie ma – ale Nexus czeka obok
         </h1>
-        <p className="mt-4 max-w-2xl text-muted">
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
           {adres ? (
             <>
               Adres <span className="text-fg">{adres}</span> nie prowadzi do żadnej strony – mógł się zmienić albo zawiera
@@ -53,7 +63,7 @@ export function NieZnalezionoStrony({
           )}
           Wróć na start: Ty mówisz, Nexus robi resztę.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-8 flex flex-wrap gap-3">
           <OdsylaczPrzycisk adres={adresProduktu}>Strona produktu</OdsylaczPrzycisk>
           <OdsylaczPrzycisk adres={sciezka("glowna")} wariant="drugorzedny">
             Portal

@@ -7,10 +7,22 @@ import { kwota } from "../../platnosci/api";
 import { okruszki, seoStrony, usePozycjonowanie } from "../seo";
 import { OFERTA } from "../tresc";
 import { sciezka } from "../trasy";
-import { Karta, NaglowekStrony, OdsylaczPrzycisk, Okruszki, Sekcja } from "../ui";
+import { NaglowekStrony, OdsylaczPrzycisk, Sekcja } from "../ui";
+import { BlokMedium, Karta, SiatkaKart, Wezwanie } from "../../witryna";
+import { nagranieKampanii, okladkaKampanii, TEMAT_OFERTY } from "../okladki";
+import { GlobeIcon, LockIcon, ShieldIcon } from "../../shell/icons";
+import { CheckIcon } from "../../components/icons";
+
+/** Ikony granic produktu – w kolejności `GRANICE`. */
+const IKONY_GRANIC = [
+  <GlobeIcon key="domena" size={18} />,
+  <ShieldIcon key="siec" size={18} />,
+  <LockIcon key="dane" size={18} />,
+  <CheckIcon key="zgoda" size={18} />,
+];
 
 const OPIS =
-  "Od skanu faktury, przez skrzynkę i kalendarz, po raport z przypisami i stronę opublikowaną pod adresem Nexusa. Przy każdej pozycji widać zakres i adresata.";
+  "Od skanu faktury, przez skrzynkę i kalendarz, po raport z przypisami i stronę gotową do pokazania klientom. Przy każdej pracy widzisz, co dokładnie dostajesz i dla kogo jest.";
 
 /** Ograniczenia wypisane wprost — czytelnik ma je poznać przed założeniem konta, nie po nim. */
 const GRANICE = [
@@ -35,79 +47,76 @@ export function Oferta() {
     ]),
   });
 
+  const sciezkaStrony = [
+    { nazwa: "Portal", sciezka: sciezka("glowna") },
+    { nazwa: "Oferta", sciezka: sciezka("oferta") },
+  ];
+
   return (
     <>
-      <Okruszki
-        pozycje={[
-          { nazwa: "Portal", sciezka: sciezka("glowna") },
-          { nazwa: "Oferta", sciezka: sciezka("oferta") },
-        ]}
-      />
-      <div className="mt-4">
-        <NaglowekStrony tytul="Osiem prac, które Nexus zdejmuje Ci z głowy" opis={OPIS} />
-      </div>
-      <ul className="mt-8 grid gap-6 lg:grid-cols-2">
-        {OFERTA.map((pozycja) => (
-          <li key={pozycja.nazwa}>
-            <Karta className="flex h-full flex-col gap-4">
-              <div>
-                <h2 className="font-heading text-xl font-semibold text-fg">{pozycja.nazwa}</h2>
-                <p className="mt-2 text-muted">{pozycja.opis}</p>
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold text-fg">Zakres</h3>
-                <ul className="mt-2 flex flex-col gap-1.5 text-sm text-muted">
+      <NaglowekStrony okruszki={sciezkaStrony} nad="Oferta" tytul="Osiem prac, które Nexus zdejmuje Ci z głowy" opis={OPIS} />
+      <div className="mt-6">
+        <SiatkaKart kolumny={2}>
+          {OFERTA.map((pozycja) => {
+            const temat = TEMAT_OFERTY[pozycja.nazwa] ?? "funkcje";
+            return (
+              <Karta
+                key={pozycja.nazwa}
+                naglowek="h2"
+                nad={pozycja.dla}
+                tytul={pozycja.nazwa}
+                opis={pozycja.opis}
+                okladka={
+                  <BlokMedium
+                    zrodla={nagranieKampanii(temat)}
+                    plakat={okladkaKampanii(temat)}
+                    opis={`Animacja: ${pozycja.nazwa}`}
+                    ramka={false}
+                  />
+                }
+              >
+                <ul className="mt-2 flex flex-wrap gap-2" aria-label="Zakres">
                   {pozycja.zakres.map((element) => (
-                    <li key={element} className="flex gap-2">
-                      <span aria-hidden="true" className="text-accent">
-                        •
-                      </span>
+                    <li key={element} className="rounded-full border border-line px-3 py-1 text-xs text-muted">
                       {element}
                     </li>
                   ))}
                 </ul>
-              </div>
-              <p className="mt-auto text-sm text-subtle">Adresat: {pozycja.dla}</p>
-            </Karta>
-          </li>
-        ))}
-      </ul>
+              </Karta>
+            );
+          })}
+        </SiatkaKart>
+      </div>
+
       <Sekcja
-        tytul={najnizsza ? `Od ${kwota(najnizsza, cennik?.waluta)} miesięcznie` : "Stała opłata miesięczna za pracę Nexusa"}
+        nad="Cennik"
+        tytul={najnizsza ? `Od ${kwota(najnizsza, cennik?.waluta)} miesięcznie` : "Stała opłata miesięczna, bez niespodzianek"}
         opis={ceny}
       >
-        <p className="max-w-2xl text-muted">
-          Osobisty, Pro i Grupa różnią się miejscem w chmurze i liczbą zadań prowadzonych naraz. Plan Osobisty zaczyna się od
-          7&nbsp;dni próbnych ze 100&nbsp;MB miejsca. Plan Grupa to opłata za plan i za każdego użytkownika, a zakres pracy
+        <p className="max-w-3xl text-lg leading-relaxed text-muted">
+          Osobisty, Pro i Grupa różnią się miejscem na pliki i liczbą zadań prowadzonych naraz. Plan Osobisty zaczyna się od
+          7&nbsp;dni próbnych ze 100&nbsp;MB miejsca. W planie Grupa płacisz za plan i za każdego użytkownika, a zakres pracy
           jest wspólny. {zdanieOPlanieWiekszym(cennik)}
         </p>
       </Sekcja>
 
-      <Sekcja tytul="Granice produktu" opis="Cztery ograniczenia, o których mówimy przed założeniem konta.">
-        <ul className="flex max-w-2xl flex-col gap-1.5 text-sm text-muted">
-          {GRANICE.map((element) => (
-            <li key={element} className="flex gap-2">
-              <span aria-hidden="true" className="text-accent">
-                •
-              </span>
-              {element}
-            </li>
+      <Sekcja nad="Uczciwie" tytul="Granice produktu" opis="Cztery rzeczy, o których mówimy, zanim założysz konto.">
+        <SiatkaKart kolumny={2}>
+          {GRANICE.map((element, indeks) => (
+            <Karta key={element} ikona={IKONY_GRANIC[indeks % IKONY_GRANIC.length]} opis={element} />
           ))}
-        </ul>
+        </SiatkaKart>
       </Sekcja>
 
-      <p className="max-w-2xl text-muted">
-        Przepisz jeden skan na koncie próbnym, a plik dostaniesz w tej samej rozmowie.
-      </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <OdsylaczPrzycisk adres="/wyprobuj">Wejdź bez rejestracji</OdsylaczPrzycisk>
+      <Wezwanie tytul="Sprawdź na własnym zadaniu" opis="Przepisz jeden skan na koncie próbnym – gotowy plik dostaniesz w tej samej rozmowie.">
+        <OdsylaczPrzycisk adres="/wyprobuj">Wypróbuj bez rejestracji</OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("cennik")} wariant="drugorzedny">
           Zobacz plany i ceny
         </OdsylaczPrzycisk>
         <OdsylaczPrzycisk adres={sciezka("kontakt")} wariant="drugorzedny">
           Zapytaj o swoją sprawę
         </OdsylaczPrzycisk>
-      </div>
+      </Wezwanie>
     </>
   );
 }
