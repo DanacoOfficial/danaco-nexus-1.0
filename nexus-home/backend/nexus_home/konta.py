@@ -194,6 +194,10 @@ async def ustaw_haslo(
         )
         .values(revoked=True)
     )
+    # Aplikacje Nexus One (OIDC) logują się ponownie — refresh tokeny konta przestają działać.
+    from nexus.oidc.serwis import uniewaznij_konto
+
+    await uniewaznij_konto(session, user.id, "haslo")
 
 
 async def zaloz_sesje(
