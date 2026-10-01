@@ -57,9 +57,11 @@ class ProfilePolicyProvider : public policy::ConfigurationPolicyProvider {
   // The provider of the profile in `profile_dir`, if the profile has one.
   static ProfilePolicyProvider* ForProfile(const base::FilePath& profile_dir);
 
-  // `load_now` reads the stored policies on the calling sequence (synchronous
-  // profile creation, like the user cloud policy store); otherwise they are
-  // read in the background and the provider is initialised after that.
+  // `load_now` reads the stored policies on the calling sequence. ProfileImpl
+  // passes `force_immediate_policy_load`, set only for synchronous profile
+  // creation, where the user cloud policy store and the JSON pref store read
+  // their files on the same sequence too. Otherwise the policies are read in
+  // the background and the provider is initialised after that.
   ProfilePolicyProvider(const base::FilePath& profile_dir, bool load_now);
   ProfilePolicyProvider(const ProfilePolicyProvider&) = delete;
   ProfilePolicyProvider& operator=(const ProfilePolicyProvider&) = delete;
