@@ -149,3 +149,25 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   nie jest wdrożony (B-08), więc w kompilacji dla właściciela ochrona jest włączona, ale bez listy
   — sekcja ustawień mówi „lista nie została jeszcze pobrana”.
 - Na końcowym drzewie: `browser_tests Nexus*` 23/23, `nexus_unittests` zielone, WebUI 66/66.
+
+## Stan 1.10 popołudnie — domknięte braki (ADR-0046)
+- **Jedno logowanie działa na żywo:** logowanie kontem Nexus ustawia konto Chromium z Sync
+  (wymiana tokenu w Nexus One Account). Sprawdzone w maszynie Windows na wydaniu 154.0.8037.1001:
+  profil zalogowany wcześniej przeszedł na Sync sam (`sync-internals`: Sync Feature Enabled,
+  transport Active, serwer `test.danaco-nexus.pl/nexus-one2/sync`), zakładka utworzona w nim
+  pojawiła się w drugim, czystym profilu po zalogowaniu tym samym kontem
+  (`logs/windows/1001-sync-internals.png`, `1001-synced-bookmark.png`).
+- Usługi nexus-one2 na przedsionku (konto/Gaia + wymiana tokenu, Sync, aktualizacje + lista
+  zagrożeń) — systemd + compose, trasy Caddy od Nexusa; „Ochrona aktywna” z listą 386 tys. hostów.
+- Klucze CUP (wersja 2) i OpenPGP wygenerowane na serwerze; magazyn pnpm naprawiony (B-06).
+- Lista zagrożeń jako 64-bitowe klucze; martwe identyfikatory OAuth i stary przepływ logowania
+  przez portal usunięte; wejścia Chromium do logowania prowadzą do Nexusa.
+- Chmura przedsionka odpowiada już 200 (Nexus podpiął Nextcloud).
+- Wersja produktu 154.0.8037.1001 (aktualizacja w miejscu sprawdzona w maszynie).
+- Instalator: `dist/windows/NexusOne2-154.0.8037.1001-win-x64.exe` (SHA-256 `eeb1468a…113c`).
+- Testy: `browser_tests Nexus*` 25/25, `nexus_unittests` zielone, WebUI 67/67, `nexus-account`
+  231/231, `nexus-staging-smoke.py` 14/14.
+- Nadal: macOS (B-09, potrzebny Mac), Android (B-10, po wyborze przeglądarki), produkcja Nexusa
+  bez OIDC Nexus One, rozmowy incognito (Nexus), podpis Authenticode (B-05). Na Linuksie test
+  dwóch przeglądarek (`nexus-infra/e2e/sync-two-browsers.mjs`) wymaga budowy wydaniowej —
+  budowa testowa z DCHECK pada na upstreamowym DCHECK animacji na stronie logowania Nexusa.
