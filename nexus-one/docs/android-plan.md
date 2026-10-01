@@ -8,6 +8,9 @@
    `pl.danaco.nexusone`, ikony z pakietu marki (Satelita · Laguna, warianty adaptacyjne),
    wyszukiwarka domyślna i ustawienia bez usług Google jak na desktopie, ochrona z otwartych list
    (`ThreatList` jest niezależny od platformy).
+   Stan 1.10: nazwa „Nexus One” i ikony (zwykła, adaptacyjna z warstwami, monochromatyczna
+   Androida 13) w `overrides/chrome/android/java/res_chromium_base/` z `scripts/android-icons.py`
+   (gałąź `feat/android-branding`, scalana przez `logs/android-a.sh`).
 3. Kod Nexus zależny od Views/WebUI paska bocznego (`//nexus/browser/ui`) wyłączony na Androidzie
    w GN (`if (!is_android)`); wspólne części (`//nexus/browser` bez `ui/`, `//nexus/services`)
    budują się na obu.
