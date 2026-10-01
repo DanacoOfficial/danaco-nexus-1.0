@@ -86,7 +86,16 @@ DZIENNIK="$DZIENNIKI/wydanie-$ZNACZNIK.log"
 mkdir -p "$DZIENNIKI"
 
 KROK="przygotowanie"
-powiedz() { KROK="$*"; printf '%s\n' "$*" | tee -a "$DZIENNIK" >&2; }
+# Każdy krok dopisuje czas poprzedniego – cel właściciela: całe wydanie w około minutę.
+KROK_CZAS="" KROK_START=$SECONDS
+powiedz() {
+  KROK="$*"
+  if [ "${1#--- }" != "$1" ]; then
+    [ -z "$KROK_CZAS" ] || printf '  (%s: %d s)\n' "$KROK_CZAS" "$((SECONDS - KROK_START))" >>"$DZIENNIK"
+    KROK_CZAS="$1" KROK_START=$SECONDS
+  fi
+  printf '%s\n' "$*" | tee -a "$DZIENNIK" >&2
+}
 
 # Bez tego bramka kończyła się w pół zdania: ostatnim wierszem logu był nagłówek kroku,
 # a powód przerwania (limit czasu pytest, błąd ruff, nieudana budowa) leżał w osobnym
