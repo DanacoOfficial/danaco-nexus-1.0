@@ -1,0 +1,16 @@
+[Unit]
+Description=Nexus One (nexus-one2) — usługi przedsionka: konto/Gaia 127.0.0.1:8980, Sync 8981, aktualizacje 8982
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/danaco/nexus-one2/nexus-infra/deploy/przedsionek
+EnvironmentFile=/etc/danaco/nexus-one2/przedsionek.env
+ExecStart=/usr/bin/docker compose up -d --wait
+ExecStop=/usr/bin/docker compose stop
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target
