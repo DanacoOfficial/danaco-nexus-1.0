@@ -31,6 +31,15 @@ import { RateLimit } from '../common/rate-limit.guard.js';
 import { ACCOUNT_CONFIG, type AccountConfig } from '../config.js';
 import { OAuthError, OAuthService, TOKEN_EXCHANGE_GRANT } from './oauth.service.js';
 
+/**
+ * Access token of a Gaia-style call: `Bearer`, or `OAuth` as Chromium's GaiaOAuthClient sends it to
+ * the user info endpoint (without it the browser never learns the account's hosted domain).
+ */
+function gaiaAccessToken(request: FastifyRequest): string | undefined {
+  const [scheme, value] = (request.headers.authorization ?? '').split(' ');
+  return scheme?.toLowerCase() === 'oauth' && value ? value : bearerToken(request);
+}
+
 /** OAuth endpoints answer with RFC 6749 error objects, not Problem Details. */
 @Catch(DomainError)
 class OAuthErrorFilter implements ExceptionFilter {
@@ -188,7 +197,7 @@ export class OAuthController {
   @Public()
   @Get('oauth2/v1/userinfo')
   async userInfo(@Req() request: FastifyRequest) {
-    const token = bearerToken(request);
+    const token = gaiaAccessToken(request);
     if (!token) throw new OAuthError('invalid_token', 'Missing bearer token', 401);
     return this.oauth.userInfo(token);
   }
@@ -199,7 +208,7 @@ export class OAuthController {
     @Query('access_token') accessToken: string | undefined,
     @Req() request: FastifyRequest,
   ) {
-    const token = accessToken ?? bearerToken(request);
+    const token = accessToken ?? gaiaAccessToken(request);
     if (!token) throw new OAuthError('invalid_request', 'access_token is required');
     return this.oauth.tokenInfo(token);
   }
