@@ -167,12 +167,11 @@ void ChromeNexusBridgeDelegate::GetActivePageContent(PageCallback callback) {
     std::move(callback).Run(std::nullopt);
     return;
   }
-  ExtractPage(*contents,
-              base::BindOnce(
-                  [](PageCallback callback, base::Value result) {
-                    std::move(callback).Run(ToPageContent(result));
-                  },
-                  std::move(callback)));
+  ExtractPage(*contents, base::BindOnce(
+                             [](PageCallback callback, base::Value result) {
+                               std::move(callback).Run(ToPageContent(result));
+                             },
+                             std::move(callback)));
 }
 
 void ChromeNexusBridgeDelegate::GetOpenTabsContent(PagesCallback callback) {
@@ -181,8 +180,8 @@ void ChromeNexusBridgeDelegate::GetOpenTabsContent(PagesCallback callback) {
   std::vector<content::WebContents*> tabs;
   if (browser) {
     TabStripModel* strip = browser->GetTabStripModel();
-    for (int i = 0; i < strip->count() &&
-                    tabs.size() < NexusBridgeHandler::kMaxOpenTabs;
+    for (int i = 0;
+         i < strip->count() && tabs.size() < NexusBridgeHandler::kMaxOpenTabs;
          ++i) {
       content::WebContents* contents = strip->GetWebContentsAt(i);
       if (contents != web_ui_->GetWebContents() &&
@@ -198,17 +197,16 @@ void ChromeNexusBridgeDelegate::GetOpenTabsContent(PagesCallback callback) {
   using Answer = std::pair<size_t, PageContent>;
   // Answers arrive in any order; the slot keeps the tab strip order.
   auto barrier = base::BarrierCallback<Answer>(
-      tabs.size(),
-      base::BindOnce(
-          [](PagesCallback callback, std::vector<Answer> answers) {
-            std::ranges::sort(answers, {}, &Answer::first);
-            std::vector<PageContent> pages;
-            for (Answer& answer : answers) {
-              pages.push_back(std::move(answer.second));
-            }
-            std::move(callback).Run(std::move(pages));
-          },
-          std::move(callback)));
+      tabs.size(), base::BindOnce(
+                       [](PagesCallback callback, std::vector<Answer> answers) {
+                         std::ranges::sort(answers, {}, &Answer::first);
+                         std::vector<PageContent> pages;
+                         for (Answer& answer : answers) {
+                           pages.push_back(std::move(answer.second));
+                         }
+                         std::move(callback).Run(std::move(pages));
+                       },
+                       std::move(callback)));
   for (size_t slot = 0; slot < tabs.size(); ++slot) {
     content::WebContents* contents = tabs[slot];
     PageContent unread{base::UTF16ToUTF8(contents->GetTitle()),
@@ -223,8 +221,8 @@ void ChromeNexusBridgeDelegate::GetOpenTabsContent(PagesCallback callback) {
                     [](base::RepeatingCallback<void(Answer)> barrier,
                        size_t slot, PageContent unread, base::Value result) {
                       std::optional<PageContent> page = ToPageContent(result);
-                      barrier.Run(Answer(slot, page ? std::move(*page)
-                                                    : std::move(unread)));
+                      barrier.Run(Answer(
+                          slot, page ? std::move(*page) : std::move(unread)));
                     },
                     barrier, slot, std::move(unread)));
   }
