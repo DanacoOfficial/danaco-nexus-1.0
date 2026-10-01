@@ -228,11 +228,14 @@ NAPISY_FILMU_Z_SRT = ("promocja/film/wideo", "promocja/film-praca/wideo")
 OPISY_KAMPANII = {
     "nexus-analityka": ("Analityka biznesowa", "Liczby z faktur i arkuszy zamienione w wykres i wniosek."),
     "nexus-automatyzacja": ("Automatyzacja", "Powtarzalna robota ustawiona raz i wykonywana sama."),
-    "nexus-firmy": ("Dla firm", "Jedna przestrzeń dla zespołu: dokumenty, poczta, kalendarz."),
+    "nexus-czas": ("Czas", "Czas jest najcenniejszym zasobem – trzy zadania wykonane za Ciebie."),
+    "nexus-firmy": ("Dla firm", "Jedno miejsce dla zespołu: dokumenty, poczta, kalendarz."),
     "nexus-funkcje": ("Funkcje", "Przegląd tego, co Nexus robi na co dzień."),
     "nexus-marka": ("Marka", "Znak, łuk i Aurora — język wizualny Nexusa."),
+    "nexus-praca": ("Stworzony do pracy", "Od pojedynczych dokumentów po rozbudowane projekty biznesowe."),
     "nexus-produktywnosc": ("Produktywność", "Dzień pracy skrócony o rzeczy, których nie trzeba robić ręcznie."),
     "nexus-wiedza": ("Baza wiedzy", "Własne dokumenty jako pamięć agenta — z przypisami do źródła."),
+    "nexus-wszystko": ("Wszystko w jednym miejscu", "Jedna aplikacja. Nieskończone możliwości."),
     "nexus-wyszukiwanie": ("Wyszukiwanie", "Pytanie opisowe zamiast przypominania sobie nazwy pliku."),
 }
 

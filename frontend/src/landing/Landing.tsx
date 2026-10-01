@@ -296,7 +296,7 @@ function Nawigacja() {
       }`}
     >
       <div className={`${PASMO} flex h-16 items-center gap-4 xl:gap-6`}>
-        <a href="#top" className="flex items-center" aria-label="Danaco Nexus – początek strony">
+        <a href="#top" className="logo-w-ruchu flex items-center" aria-label="Danaco Nexus – początek strony">
           <LogotypStrony height={24} />
         </a>
         <nav className="hidden items-center text-sm lg:flex xl:gap-0.5" aria-label="Sekcje strony">

@@ -99,10 +99,42 @@ export const KAMPANIA = [
     }
   },
   {
+    "id": "nexus-czas-16x9",
+    "temat": "nexus-czas",
+    "tytul": "Czas",
+    "opis": "Czas jest najcenniejszym zasobem – trzy zadania wykonane za Ciebie.",
+    "kadr": "16:9",
+    "zrodla": {
+      "mp4": "/kampania/nexus-czas-16x9.mp4",
+      "webm": "/kampania/nexus-czas-16x9.webm"
+    },
+    "plakat": "/kampania/okladki/nexus-czas-16x9.webp",
+    "napisy": {
+      "pl": "/kampania/napisy/nexus-czas-16x9.pl.vtt",
+      "en": "/kampania/napisy/nexus-czas-16x9.en.vtt"
+    }
+  },
+  {
+    "id": "nexus-czas-9x16",
+    "temat": "nexus-czas",
+    "tytul": "Czas",
+    "opis": "Czas jest najcenniejszym zasobem – trzy zadania wykonane za Ciebie.",
+    "kadr": "9:16",
+    "zrodla": {
+      "mp4": "/kampania/nexus-czas-9x16.mp4",
+      "webm": "/kampania/nexus-czas-9x16.webm"
+    },
+    "plakat": "/kampania/okladki/nexus-czas-9x16.webp",
+    "napisy": {
+      "pl": "/kampania/napisy/nexus-czas-9x16.pl.vtt",
+      "en": "/kampania/napisy/nexus-czas-9x16.en.vtt"
+    }
+  },
+  {
     "id": "nexus-firmy-16x9",
     "temat": "nexus-firmy",
     "tytul": "Dla firm",
-    "opis": "Jedna przestrzeń dla zespołu: dokumenty, poczta, kalendarz.",
+    "opis": "Jedno miejsce dla zespołu: dokumenty, poczta, kalendarz.",
     "kadr": "16:9",
     "zrodla": {
       "mp4": "/kampania/nexus-firmy-16x9.mp4",
@@ -118,7 +150,7 @@ export const KAMPANIA = [
     "id": "nexus-firmy-1x1",
     "temat": "nexus-firmy",
     "tytul": "Dla firm",
-    "opis": "Jedna przestrzeń dla zespołu: dokumenty, poczta, kalendarz.",
+    "opis": "Jedno miejsce dla zespołu: dokumenty, poczta, kalendarz.",
     "kadr": "1:1",
     "zrodla": {
       "mp4": "/kampania/nexus-firmy-1x1.mp4",
@@ -134,7 +166,7 @@ export const KAMPANIA = [
     "id": "nexus-firmy-9x16",
     "temat": "nexus-firmy",
     "tytul": "Dla firm",
-    "opis": "Jedna przestrzeń dla zespołu: dokumenty, poczta, kalendarz.",
+    "opis": "Jedno miejsce dla zespołu: dokumenty, poczta, kalendarz.",
     "kadr": "9:16",
     "zrodla": {
       "mp4": "/kampania/nexus-firmy-9x16.mp4",
@@ -176,6 +208,38 @@ export const KAMPANIA = [
     "napisy": {
       "pl": "/kampania/napisy/nexus-marka-16x9.pl.vtt",
       "en": "/kampania/napisy/nexus-marka-16x9.en.vtt"
+    }
+  },
+  {
+    "id": "nexus-praca-16x9",
+    "temat": "nexus-praca",
+    "tytul": "Stworzony do pracy",
+    "opis": "Od pojedynczych dokumentów po rozbudowane projekty biznesowe.",
+    "kadr": "16:9",
+    "zrodla": {
+      "mp4": "/kampania/nexus-praca-16x9.mp4",
+      "webm": "/kampania/nexus-praca-16x9.webm"
+    },
+    "plakat": "/kampania/okladki/nexus-praca-16x9.webp",
+    "napisy": {
+      "pl": "/kampania/napisy/nexus-praca-16x9.pl.vtt",
+      "en": "/kampania/napisy/nexus-praca-16x9.en.vtt"
+    }
+  },
+  {
+    "id": "nexus-praca-9x16",
+    "temat": "nexus-praca",
+    "tytul": "Stworzony do pracy",
+    "opis": "Od pojedynczych dokumentów po rozbudowane projekty biznesowe.",
+    "kadr": "9:16",
+    "zrodla": {
+      "mp4": "/kampania/nexus-praca-9x16.mp4",
+      "webm": "/kampania/nexus-praca-9x16.webm"
+    },
+    "plakat": "/kampania/okladki/nexus-praca-9x16.webp",
+    "napisy": {
+      "pl": "/kampania/napisy/nexus-praca-9x16.pl.vtt",
+      "en": "/kampania/napisy/nexus-praca-9x16.en.vtt"
     }
   },
   {
@@ -272,6 +336,38 @@ export const KAMPANIA = [
     "napisy": {
       "pl": "/kampania/napisy/nexus-wiedza-9x16.pl.vtt",
       "en": "/kampania/napisy/nexus-wiedza-9x16.en.vtt"
+    }
+  },
+  {
+    "id": "nexus-wszystko-16x9",
+    "temat": "nexus-wszystko",
+    "tytul": "Wszystko w jednym miejscu",
+    "opis": "Jedna aplikacja. Nieskończone możliwości.",
+    "kadr": "16:9",
+    "zrodla": {
+      "mp4": "/kampania/nexus-wszystko-16x9.mp4",
+      "webm": "/kampania/nexus-wszystko-16x9.webm"
+    },
+    "plakat": "/kampania/okladki/nexus-wszystko-16x9.webp",
+    "napisy": {
+      "pl": "/kampania/napisy/nexus-wszystko-16x9.pl.vtt",
+      "en": "/kampania/napisy/nexus-wszystko-16x9.en.vtt"
+    }
+  },
+  {
+    "id": "nexus-wszystko-9x16",
+    "temat": "nexus-wszystko",
+    "tytul": "Wszystko w jednym miejscu",
+    "opis": "Jedna aplikacja. Nieskończone możliwości.",
+    "kadr": "9:16",
+    "zrodla": {
+      "mp4": "/kampania/nexus-wszystko-9x16.mp4",
+      "webm": "/kampania/nexus-wszystko-9x16.webm"
+    },
+    "plakat": "/kampania/okladki/nexus-wszystko-9x16.webp",
+    "napisy": {
+      "pl": "/kampania/napisy/nexus-wszystko-9x16.pl.vtt",
+      "en": "/kampania/napisy/nexus-wszystko-9x16.en.vtt"
     }
   },
   {
