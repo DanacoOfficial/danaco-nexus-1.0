@@ -171,3 +171,16 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   bez OIDC Nexus One, rozmowy incognito (Nexus), podpis Authenticode (B-05). Na Linuksie test
   dwóch przeglądarek (`nexus-infra/e2e/sync-two-browsers.mjs`) wymaga budowy wydaniowej —
   budowa testowa z DCHECK pada na upstreamowym DCHECK animacji na stronie logowania Nexusa.
+
+## Stan 1.10 wieczór — produkcja Nexusa, incognito, luki z decyzji właściciela (ADR-0046, ADR-0047)
+- Nexus wdrożył OIDC Nexus One na produkcji, incognito i linki z edycją; stos produkcyjny nexus-one2
+  (`api.danaco-nexus.pl/nexus-one2/*`, 8990–8992) działa obok przedsionka. Kompilacje dla właściciela
+  łączą się z produkcją (logowanie własnym kontem), budowy testowe — z przedsionkiem.
+- Przeglądarka: rozmowy incognito (przełącznik, zawsze w oknie incognito, kasowanie rozmowy),
+  `allow_edit`/`edycja` w udostępnieniach, edycja plików tekstowych w panelu Cloud z wykrywaniem
+  zmian w Nexusie, karta „Dziś w kalendarzu” na nowej karcie, przełącznik Google Safe Browsing
+  (aktywny tylko z kluczem Google API), wersja 154.0.8037.1002.
+- Repozytorium apt podpisane kluczem pakietów (`deploy/publish-packages.sh`, serwer aktualizacji
+  `/repo/`); instrukcja dla właściciela `docs/instalacja-wlasciciel.md`.
+- Na żywo (przedsionek, `nexus-staging-smoke.py`) 19/19: OIDC, rozmowa z kontekstem strony + SSE,
+  incognito (utworzenie, skasowanie), chmura (lista, wysłanie pliku), link z edycją.

@@ -1,0 +1,33 @@
+# Nexus One (wersja nexus-one2) — instalacja i sprawdzenie
+
+## Windows
+1. Uruchom instalator `dist/windows/NexusOne2-<wersja>-win-x64.exe` (instalacja dla bieżącego
+   użytkownika, bez uprawnień administratora). Instalator nie jest jeszcze podpisany certyfikatem
+   (BLOCKERS B-05) — Windows SmartScreen pokaże ostrzeżenie: „Więcej informacji” → „Uruchom mimo to”.
+2. Przeglądarka instaluje się w `%LOCALAPPDATA%\Danaco\Nexus One`; skrót „Nexus One” w menu Start
+   i na pulpicie. Nowsza wersja instaluje się na starszą (dane profilu zostają).
+3. Pierwsze uruchomienie: strona powitalna → „Zaloguj się” → logowanie kontem Danaco Nexus
+   (to samo konto co w aplikacji Nexus) → „Zalogowano”. Od tej chwili:
+   - asystent (nowa karta, panel „Asystent Nexus”) to asystent Nexusa z tą samą historią,
+   - panel „Nexus Cloud” to Twoje pliki Nexusa (przeglądanie, wysyłanie, edycja plików
+     tekstowych, udostępnianie linkiem — także z prawem edycji, hasłem i datą wygaśnięcia),
+   - zakładki, hasła i historia synchronizują się między przeglądarkami zalogowanymi tym kontem,
+   - „Incognito” przy polu rozmowy: rozmowa nie zapisuje się w historii Nexusa.
+4. Ustawienia Nexus (ikona koła zębatego na pasku modułów): strona lewa/prawa paska modułów
+   i panelu, ukrywanie paska, zwijanie rozmowy na nowej karcie, ochrona przed niebezpiecznymi
+   stronami, przeglądarka domyślna, motyw ciemny, konto i wylogowanie.
+
+## Linux (Debian, Ubuntu)
+Repozytorium apt podpisane kluczem pakietów Nexus One:
+
+```bash
+curl -fsSL https://api.danaco-nexus.pl/nexus-one2/update/repo/nexus-one.asc | sudo gpg --dearmor -o /usr/share/keyrings/nexus-one.gpg
+echo "deb [signed-by=/usr/share/keyrings/nexus-one.gpg] https://api.danaco-nexus.pl/nexus-one2/update/repo stable main" | sudo tee /etc/apt/sources.list.d/nexus-one.list
+sudo apt update && sudo apt install nexus-one
+```
+
+Odcisk klucza: `EE73 FA3A 7192 C7F1 E313  E439 267B 5DB6 40D4 B44E`.
+
+## Czego jeszcze nie ma
+macOS (BLOCKERS B-09), Android (B-10), podpis instalatora Windows (B-05), Google Safe Browsing
+wymaga klucza Google w konfiguracji budowy.
