@@ -23,6 +23,7 @@ export const CONFIG: ServiceConfig = {
   cloudApi: 'https://nexus.test',
   signedIn: true,
   accountEmail: 'ala@nexus.test',
+  organization: '',
   incognito: false,
 };
 

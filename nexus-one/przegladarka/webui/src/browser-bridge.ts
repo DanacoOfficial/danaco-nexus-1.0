@@ -12,6 +12,8 @@ export interface ServiceConfig {
   signedIn: boolean;
   /** E-mail of the signed-in account; empty when signed out. */
   accountEmail: string;
+  /** Organisation managing the profile through Nexus profile policies; empty without one. */
+  organization: string;
   /** The page belongs to an incognito window: conversations are always incognito. */
   incognito: boolean;
 }

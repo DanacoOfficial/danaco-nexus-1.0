@@ -8,6 +8,7 @@
 #include "base/base64.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
+#include "base/json/json_reader.h"
 #include "base/logging.h"
 #include "base/rand_util.h"
 #include "base/strings/strcat.h"
@@ -28,9 +29,12 @@
 #include "content/public/browser/storage_partition.h"
 #include "content/public/browser/web_contents.h"
 #include "net/base/network_interfaces.h"
+#include "net/http/http_request_headers.h"
 #include "net/http/http_response_headers.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "nexus/browser/account/nexus_account_prefs.h"
+#include "nexus/browser/profiles/profile_kind.h"
+#include "nexus/browser/profiles/profile_policy_provider.h"
 #include "nexus/browser/ui/signin/nexus_signin.h"
 #include "nexus/services/buildflags.h"
 #include "nexus/services/service_endpoints.h"
@@ -65,6 +69,28 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
         setting: "Signing out of the Nexus account in Nexus settings."
         policy_exception_justification: "Not implemented."
       })");
+
+constexpr net::NetworkTrafficAnnotationTag kPolicyTrafficAnnotation =
+    net::DefineNetworkTrafficAnnotation("nexus_profile_policy", R"(
+      semantics {
+        sender: "Nexus One account"
+        description:
+          "Fetches the browser policies the user's Nexus account sets for the "
+          "profile: an organisation's or a parent's Chromium policies."
+        trigger: "Signing in, starting the browser and every three hours."
+        data: "An access token of the Nexus account."
+        destination: OTHER
+        destination_other: "Danaco Nexus."
+      }
+      policy {
+        cookies_allowed: NO
+        setting: "Signing out of the Nexus account in Nexus settings."
+        policy_exception_justification: "Not implemented."
+      })");
+
+// An organisation's URL lists can be long; anything larger is not an answer.
+constexpr size_t kMaxPolicyBytes = 1024 * 1024;
+constexpr base::TimeDelta kPolicyRefreshInterval = base::Hours(3);
 
 std::string DeviceName() {
   return base::StrCat({"Nexus One (", net::GetHostName(), ")"});
@@ -108,6 +134,7 @@ void NexusAccountService::OnEncryptor(
     StoreRefreshToken(*std::exchange(unsaved_refresh_token_, std::nullopt));
   }
   EnsureSyncConnected();
+  RefreshProfilePolicy();
   ProcessQueue();
 }
 
@@ -229,6 +256,7 @@ void NexusAccountService::OnCodeExchanged(
   if (response->id_token) {
     ConnectSync(response->access_token, *response->id_token);
   }
+  RefreshProfilePolicy();
   ProcessQueue();
 }
 
@@ -402,6 +430,72 @@ void NexusAccountService::SignOut() {
 base::CallbackListSubscription NexusAccountService::AddAccountChangedCallback(
     base::RepeatingClosure callback) {
   return account_changed_.Add(std::move(callback));
+}
+
+void NexusAccountService::RefreshProfilePolicy() {
+  if (!IsSignedIn() || !ProfilePolicyProvider::ForProfile(profile_->GetPath())) {
+    policy_timer_.Stop();
+    return;
+  }
+  if (!policy_timer_.IsRunning()) {
+    policy_timer_.Start(FROM_HERE, kPolicyRefreshInterval, this,
+                        &NexusAccountService::RefreshProfilePolicy);
+  }
+  GetAccessToken(kNexusApiResource, std::string(),
+                 base::BindOnce(&NexusAccountService::FetchProfilePolicy,
+                                request_weak_factory_.GetWeakPtr()));
+}
+
+void NexusAccountService::FetchProfilePolicy(
+    std::optional<std::string> access_token) {
+  if (!access_token) {
+    return;
+  }
+  auto request = std::make_unique<network::ResourceRequest>();
+  request->url = GURL(base::StrCat({Issuer(), "/api/nexus-one/zasady-profilu"}));
+  request->credentials_mode = network::mojom::CredentialsMode::kOmit;
+  request->headers.SetHeader(net::HttpRequestHeaders::kAuthorization,
+                             base::StrCat({"Bearer ", *access_token}));
+  std::unique_ptr<network::SimpleURLLoader> loader =
+      network::SimpleURLLoader::Create(std::move(request),
+                                       kPolicyTrafficAnnotation);
+  network::SimpleURLLoader* raw = loader.get();
+  loaders_.insert(std::move(loader));
+  raw->DownloadToString(
+      profile_->GetDefaultStoragePartition()
+          ->GetURLLoaderFactoryForBrowserProcess()
+          .get(),
+      base::BindOnce(&NexusAccountService::OnProfilePolicy,
+                     request_weak_factory_.GetWeakPtr(), raw),
+      kMaxPolicyBytes);
+}
+
+void NexusAccountService::OnProfilePolicy(network::SimpleURLLoader* loader,
+                                          std::optional<std::string> body) {
+  const int status = loader->ResponseInfo() && loader->ResponseInfo()->headers
+                         ? loader->ResponseInfo()->headers->response_code()
+                         : 0;
+  if (auto it = loaders_.find(loader); it != loaders_.end()) {
+    loaders_.erase(it);
+  }
+  // Any answer but 200 keeps the policies in force (Nexus contract).
+  if (!body || status != 200) {
+    return;
+  }
+  std::optional<base::Value> answer =
+      base::JSONReader::Read(*body, base::JSON_PARSE_RFC);
+  std::optional<ProfilePolicy> policy =
+      answer ? ParseProfilePolicy(*answer) : std::nullopt;
+  ProfilePolicyProvider* provider =
+      ProfilePolicyProvider::ForProfile(profile_->GetPath());
+  if (!policy || !provider) {
+    return;
+  }
+  PrefService* prefs = profile_->GetPrefs();
+  prefs->SetString(kProfileKindPref,
+                   std::string(ProfileKindToString(policy->kind)));
+  prefs->SetString(kProfileOrganizationPref, policy->organization);
+  provider->Apply(*policy);
 }
 
 // static

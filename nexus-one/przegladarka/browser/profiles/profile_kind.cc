@@ -24,6 +24,7 @@ void RegisterProfileKindPrefs(PrefRegistrySimple* registry) {
                              kSyncable);
   registry->RegisterListPref(kFamilyBlockedHostsPref, base::ListValue(),
                              kSyncable);
+  registry->RegisterStringPref(kProfileOrganizationPref, std::string());
 }
 
 std::string_view ProfileKindToString(ProfileKind kind) {

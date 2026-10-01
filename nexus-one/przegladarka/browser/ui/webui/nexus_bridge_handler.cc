@@ -143,6 +143,9 @@ void NexusBridgeHandler::HandleGetServiceConfig(const base::ListValue& args) {
   base::DictValue config = service_config_.Clone();
   config.Set("signedIn", delegate_->IsSignedIn());
   config.Set("accountEmail", delegate_->AccountEmail());
+  // Set by the Nexus account's profile policies (ADR-0048).
+  config.Set("organization",
+             delegate_->Prefs().GetString(kProfileOrganizationPref));
   Resolve(args[0], base::Value(std::move(config)));
 }
 
