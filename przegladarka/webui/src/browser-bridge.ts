@@ -120,6 +120,8 @@ export interface BrowserBridge {
   getAccessToken(audience: Audience, rejected?: string): Promise<string>;
   /** Text of the active tab; only called on an explicit user action (PRD AI-05). */
   getActivePageContent(): Promise<PageContent>;
+  /** Web pages open in the window, in tab order; texts share one size budget. */
+  getOpenTabsContent(): Promise<PageContent[]>;
   openUrl(url: string): Promise<void>;
   startSignIn(): Promise<void>;
   signOut(): Promise<void>;
@@ -252,6 +254,9 @@ export class ChromeBridge implements BrowserBridge {
   }
   getActivePageContent() {
     return this.send<PageContent>('getActivePageContent');
+  }
+  getOpenTabsContent() {
+    return this.send<PageContent[]>('getOpenTabsContent');
   }
   openUrl(url: string) {
     return this.send<undefined>('openUrl', url);

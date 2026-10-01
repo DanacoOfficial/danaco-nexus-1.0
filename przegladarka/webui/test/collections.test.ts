@@ -28,11 +28,11 @@ describe('collections panel', () => {
     expect(textOf(element)).toContain('Travel');
     click(button(element, 'Add current page'));
     await until(() => textOf(element).includes('Trip report'));
-    expect(textOf(element)).toContain('1 items');
+    expect(textOf(element)).toContain('Items: 1');
     click(button(element, 'Trip report'));
     expect(bridge.opened).toEqual(['https://example.com/trip']);
     click(element.querySelector('[aria-label="Delete: Trip report"]') as HTMLElement);
-    await until(() => textOf(element).includes('0 items'));
+    await until(() => textOf(element).includes('Items: 0'));
     click(button(element, 'Delete'));
     await until(() => textOf(element).includes('Create a collection'));
     expect(bridge.collections).toEqual([]);

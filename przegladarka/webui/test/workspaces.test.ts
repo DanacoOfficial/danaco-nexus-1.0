@@ -28,7 +28,7 @@ describe('workspaces section', () => {
     await element.save(new Event('submit'));
     await settle(element);
     expect(textOf(element)).toContain('Work');
-    expect(textOf(element)).toContain('1 tabs');
+    expect(textOf(element)).toContain('Tabs: 1');
     expect(element.newName).toBe('');
 
     bridge.windowTabs = [
@@ -39,7 +39,7 @@ describe('workspaces section', () => {
     await element.save();
     await settle(element);
     expect(element.workspaces).toHaveLength(1);
-    expect(textOf(element)).toContain('2 tabs');
+    expect(textOf(element)).toContain('Tabs: 2');
 
     click(button(element, 'Open'));
     await until(() => bridge.openedWorkspaces.length === 1);

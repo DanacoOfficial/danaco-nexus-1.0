@@ -5,6 +5,7 @@ import { brandMark } from '../../brand-mark.js';
 import type {
   BrowserBridge,
   Collection,
+  PageContent,
   ServiceConfig,
   SyncStatus,
   TopSite,
@@ -13,7 +14,7 @@ import type {
 import { formatBytes, language, t, type StringKey } from '../../i18n.js';
 import { renderMarkdown } from '../../markdown.js';
 import { defineElement, pageBridge } from '../../page.js';
-import { NexusChat } from '../../nexus-chat.js';
+import { NexusChat, type PageContext } from '../../nexus-chat.js';
 import { nextEvents, type CalendarToday } from '../../nexus-calendar.js';
 import { NexusCloud, saveBlob, type CloudEntry, type CloudQuota } from '../../nexus-cloud.js';
 import { authorizedFetch } from '../../services.js';
@@ -60,12 +61,28 @@ const ATTACHMENTS_FOLDER = '/Nexus One';
 const PAPERCLIP = svg`<path d="M11.5 6.5 7.2 10.8a1.6 1.6 0 0 1-2.3-2.3l4.6-4.6a2.6 2.6 0 0 1 3.7 3.7l-4.8 4.8a3.6 3.6 0 0 1-5.1-5.1L7.6 3"
   fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
 
+// Suggestions of the mock-up: questions about the open tabs, a Cloud file search, a prompt.
 const SUGGESTIONS: StringKey[] = [
+  'newtabSuggestTabs',
+  'newtabSuggestFindFile',
+  'newtabSuggestCompare',
   'newtabSuggestPlan',
-  'newtabSuggestEmail',
-  'newtabSuggestExplain',
-  'newtabSuggestTranslate',
 ];
+const ABOUT_TABS: StringKey[] = ['newtabSuggestTabs', 'newtabSuggestCompare'];
+
+/**
+ * The open tabs as one page context of a question (Nexus takes one page per message): the
+ * first tab's address, the titles, and every tab as a numbered section.
+ */
+export function tabsContext(tabs: PageContent[]): PageContext {
+  return {
+    url: tabs[0]!.url,
+    title: tabs.map((tab) => tab.title).join(' · '),
+    text: tabs
+      .map((tab, index) => `[${index + 1}] ${tab.title}\n${tab.url}\n\n${tab.text}`)
+      .join('\n\n---\n\n'),
+  };
+}
 
 // Tile colours for sites without an icon: stable per host, from the Laguna palette and neighbours.
 const TILE_COLOURS = ['#14D2B8', '#1FA8F0', '#5B6CFF', '#8B4DFF', '#E0559B', '#F2994A', '#13A57E'];
@@ -349,7 +366,8 @@ export class NexusNewTabApp extends LitElement {
     return this.chat;
   }
 
-  async submit(event?: Event) {
+  /** `page`: what the question is about, sent as data (the open tabs). */
+  async submit(event?: Event, page?: PageContext) {
     event?.preventDefault();
     const text = this.draft.trim();
     if (!text || this.streaming) return;
@@ -389,7 +407,7 @@ export class NexusNewTabApp extends LitElement {
           (files, message, id) => cloud.toConversation(files, message, id),
           signal,
         )
-      : this.conversation().ask(text, signal);
+      : this.conversation().ask(text, signal, page);
     try {
       for await (const chunk of answer) {
         this.patchLast({ text: this.turns.at(-1)!.text + chunk });
@@ -553,9 +571,29 @@ export class NexusNewTabApp extends LitElement {
   }
 
   suggest(key: StringKey) {
-    this.mode = 'ask';
-    this.draft = `${t(key)}: `;
+    if (ABOUT_TABS.includes(key)) {
+      void this.askAboutTabs(key);
+      return;
+    }
+    this.mode = key === 'newtabSuggestFindFile' ? 'files' : 'ask';
+    this.draft = key === 'newtabSuggestFindFile' ? '' : `${t(key)}: `;
     this.querySelector<HTMLTextAreaElement>('.composer__input')?.focus();
+  }
+
+  /** Asks `key` about the web pages open in this window (read only on this request). */
+  async askAboutTabs(key: StringKey) {
+    if (!this.config?.signedIn) {
+      this.error = 'signedOut';
+      return;
+    }
+    const tabs = await this.bridge.getOpenTabsContent().catch((): PageContent[] => []);
+    if (!tabs.length) {
+      this.error = 'newtabNoOpenTabs';
+      return;
+    }
+    this.mode = 'ask';
+    this.draft = t(key);
+    await this.submit(undefined, tabsContext(tabs));
   }
 
   private onKeydown(event: KeyboardEvent) {

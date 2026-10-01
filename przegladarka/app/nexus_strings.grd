@@ -327,17 +327,20 @@
       <message name="IDS_NEXUS_NEWTAB_SUGGESTIONS" desc="Accessible name of the suggested questions under the new tab field.">
         Suggestions
       </message>
+      <message name="IDS_NEXUS_NEWTAB_SUGGEST_TABS" desc="Suggested request on the new tab page: the assistant summarizes the web pages open in the window.">
+        Summarize the open tabs
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SUGGEST_FIND_FILE" desc="Suggested action on the new tab page: switches the field to searching files in Nexus Cloud.">
+        Find a file in Cloud
+      </message>
+      <message name="IDS_NEXUS_NEWTAB_SUGGEST_COMPARE" desc="Suggested request on the new tab page: the assistant compares the web pages open in the window.">
+        Compare the open pages
+      </message>
       <message name="IDS_NEXUS_NEWTAB_SUGGEST_PLAN" desc="Suggested request to the assistant on the new tab page.">
         Plan my day
       </message>
-      <message name="IDS_NEXUS_NEWTAB_SUGGEST_EMAIL" desc="Suggested request to the assistant on the new tab page.">
-        Write a polite e-mail
-      </message>
-      <message name="IDS_NEXUS_NEWTAB_SUGGEST_EXPLAIN" desc="Suggested request to the assistant on the new tab page.">
-        Explain in simple words
-      </message>
-      <message name="IDS_NEXUS_NEWTAB_SUGGEST_TRANSLATE" desc="Suggested request to the assistant on the new tab page.">
-        Translate a text
+      <message name="IDS_NEXUS_NEWTAB_NO_OPEN_TABS" desc="Message on the new tab page when the user asks about open tabs but none shows a web page.">
+        No tab in this window shows a web page. Open the pages you want to ask about first.
       </message>
       <message name="IDS_NEXUS_NEWTAB_CONVERSATION" desc="Accessible name of the conversation with the assistant on the new tab page.">
         Conversation with Nexus
@@ -442,10 +445,10 @@
         Save the tabs of this window to reopen them later on any device.
       </message>
       <message name="IDS_NEXUS_WORKSPACES_TABS" desc="Number of tabs in a workspace; $1 is the count.">
-        <ph name="VALUE_1">$1<ex>example</ex></ph> tabs
+        Tabs: <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>
       <message name="IDS_NEXUS_COLLECTIONS_ITEMS" desc="Number of items in a collection; $1 is the count.">
-        <ph name="VALUE_1">$1<ex>example</ex></ph> items
+        Items: <ph name="VALUE_1">$1<ex>example</ex></ph>
       </message>
       <message name="IDS_NEXUS_NOTES_EMPTY" desc="Shown when the user has no notes.">
         No notes yet. Write one or save an answer from Nexus.

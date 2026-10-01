@@ -5,7 +5,9 @@
 
 #include <algorithm>
 #include <utility>
+#include <vector>
 
+#include "base/barrier_callback.h"
 #include "base/containers/fixed_flat_map.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
@@ -45,6 +47,7 @@
 #include "content/public/browser/web_ui.h"
 #include "content/public/common/isolated_world_ids.h"
 #include "google_apis/google_api_keys.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "nexus/browser/account/nexus_oidc.h"
 #include "nexus/browser/ui/account/nexus_account_service.h"
 #include "nexus/browser/ui/account/nexus_signin_navigation.h"
@@ -59,6 +62,28 @@ namespace {
 constexpr char16_t kExtractPageScript[] =
     u"({title: document.title, url: location.href,"
     u" text: document.body ? document.body.innerText : ''})";
+
+std::optional<PageContent> ToPageContent(const base::Value& result) {
+  const base::DictValue* dict = result.GetIfDict();
+  const std::string* title = dict ? dict->FindString("title") : nullptr;
+  const std::string* url = dict ? dict->FindString("url") : nullptr;
+  const std::string* text = dict ? dict->FindString("text") : nullptr;
+  if (!title || !url || !text) {
+    return std::nullopt;
+  }
+  return PageContent{*title, GURL(*url), *text};
+}
+
+// Reads the page in `contents`; a page that goes away before it answers (tab
+// closed, renderer gone) answers with an empty result.
+void ExtractPage(content::WebContents& contents,
+                 base::OnceCallback<void(base::Value)> callback) {
+  contents.GetPrimaryMainFrame()->ExecuteJavaScriptInIsolatedWorld(
+      kExtractPageScript,
+      mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback),
+                                                  base::Value()),
+      ISOLATED_WORLD_ID_CHROME_INTERNAL);
+}
 
 }  // namespace
 
@@ -142,23 +167,67 @@ void ChromeNexusBridgeDelegate::GetActivePageContent(PageCallback callback) {
     std::move(callback).Run(std::nullopt);
     return;
   }
-  contents->GetPrimaryMainFrame()->ExecuteJavaScriptInIsolatedWorld(
-      kExtractPageScript,
+  ExtractPage(*contents,
+              base::BindOnce(
+                  [](PageCallback callback, base::Value result) {
+                    std::move(callback).Run(ToPageContent(result));
+                  },
+                  std::move(callback)));
+}
+
+void ChromeNexusBridgeDelegate::GetOpenTabsContent(PagesCallback callback) {
+  BrowserWindowInterface* browser =
+      webui::GetBrowserWindowInterface(web_ui_->GetWebContents());
+  std::vector<content::WebContents*> tabs;
+  if (browser) {
+    TabStripModel* strip = browser->GetTabStripModel();
+    for (int i = 0; i < strip->count() &&
+                    tabs.size() < NexusBridgeHandler::kMaxOpenTabs;
+         ++i) {
+      content::WebContents* contents = strip->GetWebContentsAt(i);
+      if (contents != web_ui_->GetWebContents() &&
+          contents->GetLastCommittedURL().SchemeIsHTTPOrHTTPS()) {
+        tabs.push_back(contents);
+      }
+    }
+  }
+  if (tabs.empty()) {
+    std::move(callback).Run({});
+    return;
+  }
+  using Answer = std::pair<size_t, PageContent>;
+  // Answers arrive in any order; the slot keeps the tab strip order.
+  auto barrier = base::BarrierCallback<Answer>(
+      tabs.size(),
       base::BindOnce(
-          [](PageCallback callback, base::Value result) {
-            const base::DictValue* dict = result.GetIfDict();
-            const std::string* title =
-                dict ? dict->FindString("title") : nullptr;
-            const std::string* url = dict ? dict->FindString("url") : nullptr;
-            const std::string* text = dict ? dict->FindString("text") : nullptr;
-            if (!title || !url || !text) {
-              std::move(callback).Run(std::nullopt);
-              return;
+          [](PagesCallback callback, std::vector<Answer> answers) {
+            std::ranges::sort(answers, {}, &Answer::first);
+            std::vector<PageContent> pages;
+            for (Answer& answer : answers) {
+              pages.push_back(std::move(answer.second));
             }
-            std::move(callback).Run(PageContent{*title, GURL(*url), *text});
+            std::move(callback).Run(std::move(pages));
           },
-          std::move(callback)),
-      ISOLATED_WORLD_ID_CHROME_INTERNAL);
+          std::move(callback)));
+  for (size_t slot = 0; slot < tabs.size(); ++slot) {
+    content::WebContents* contents = tabs[slot];
+    PageContent unread{base::UTF16ToUTF8(contents->GetTitle()),
+                       contents->GetLastCommittedURL(), std::string()};
+    if (contents->WasDiscarded() ||
+        !contents->GetPrimaryMainFrame()->IsRenderFrameLive()) {
+      barrier.Run(Answer(slot, std::move(unread)));
+      continue;
+    }
+    ExtractPage(*contents,
+                base::BindOnce(
+                    [](base::RepeatingCallback<void(Answer)> barrier,
+                       size_t slot, PageContent unread, base::Value result) {
+                      std::optional<PageContent> page = ToPageContent(result);
+                      barrier.Run(Answer(slot, page ? std::move(*page)
+                                                    : std::move(unread)));
+                    },
+                    barrier, slot, std::move(unread)));
+  }
 }
 
 void ChromeNexusBridgeDelegate::OpenUrl(const GURL& url) {

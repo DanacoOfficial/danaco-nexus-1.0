@@ -67,6 +67,7 @@ void NexusBridgeHandler::RegisterMessages() {
   add("getServiceConfig", &NexusBridgeHandler::HandleGetServiceConfig);
   add("getAccessToken", &NexusBridgeHandler::HandleGetAccessToken);
   add("getActivePageContent", &NexusBridgeHandler::HandleGetActivePageContent);
+  add("getOpenTabsContent", &NexusBridgeHandler::HandleGetOpenTabsContent);
   add("openUrl", &NexusBridgeHandler::HandleOpenUrl);
   add("startSignIn", &NexusBridgeHandler::HandleStartSignIn);
   add("signOut", &NexusBridgeHandler::HandleSignOut);
@@ -200,6 +201,39 @@ void NexusBridgeHandler::OnPageContent(base::Value callback_id,
   result.Set("title", std::move(content->title));
   result.Set("url", content->url.spec());
   result.Set("text", std::move(text));
+  Resolve(callback_id, base::Value(std::move(result)));
+}
+
+void NexusBridgeHandler::HandleGetOpenTabsContent(const base::ListValue& args) {
+  delegate_->GetOpenTabsContent(
+      base::BindOnce(&NexusBridgeHandler::OnOpenTabsContent,
+                     weak_factory_.GetWeakPtr(), args[0].Clone()));
+}
+
+void NexusBridgeHandler::OnOpenTabsContent(base::Value callback_id,
+                                           std::vector<PageContent> pages) {
+  std::erase_if(pages, [](const PageContent& page) {
+    return !page.url.SchemeIsHTTPOrHTTPS();
+  });
+  if (pages.size() > kMaxOpenTabs) {
+    pages.resize(kMaxOpenTabs);
+  }
+  // An even share of the budget for every tab, so one long page does not
+  // push the others out.
+  const size_t share =
+      pages.empty() ? 0 : kMaxOpenTabsTextLength / pages.size();
+  base::ListValue result;
+  for (PageContent& page : pages) {
+    std::string text = std::move(page.text);
+    if (text.size() > share) {
+      base::TruncateUTF8ToByteSize(text, share, &text);
+    }
+    base::DictValue entry;
+    entry.Set("title", std::move(page.title));
+    entry.Set("url", page.url.spec());
+    entry.Set("text", std::move(text));
+    result.Append(std::move(entry));
+  }
   Resolve(callback_id, base::Value(std::move(result)));
 }
 
