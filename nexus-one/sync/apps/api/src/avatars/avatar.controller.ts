@@ -68,4 +68,20 @@ export class AvatarController {
       .header('Location', await this.avatars.publicUrl(accountId))
       .send();
   }
+
+  /**
+   * The same URL with a Google-style size segment (`s256-c-ns`), which Chromium's account
+   * fetcher inserts before the last path component; the stored avatar is already 512 px.
+   */
+  @Public()
+  @Get('v1/avatars/:options/:accountId')
+  async showSized(
+    @Param('options') options: string,
+    @Param('accountId', new ParseUUIDPipe()) accountId: string,
+    @Res() reply: FastifyReply,
+  ) {
+    if (!/^s\d{1,4}(-[a-z]{1,4})*$/.test(options))
+      throw new ValidationError([{ pointer: '/options', detail: 'Unknown size options' }]);
+    return this.show(accountId, reply);
+  }
 }
