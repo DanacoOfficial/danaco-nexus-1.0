@@ -44,3 +44,17 @@ Każda pozycja: co jest gotowe, czego brakuje, jedyny brakujący krok.
   Authenticode; `mac_team_identifier` updatera ma wartość upstream `PLACEHOLDER` do czasu ich
   otrzymania.
 - Jedyny krok: ustawić sekrety CI podpisu (pipeline podpisu — F12) i Team ID w `branding.gni`.
+
+## B-06. Wspólny magazyn pnpm tylko do odczytu dla konta admin
+- `/danaco/programy/zasoby/pnpm/store` (nakładka `/danaco/programy/bin/pnpm`, `umask 002`) ma być
+  zapisywalny dla grupy `danaco-projekty`, ale katalogi `store/v11/files/*` należą do `root:root`
+  z prawami 0755, a konto admin nie jest w grupie `danaco-projekty` — `pnpm install` nie zapisze
+  nowych pakietów (1.10: `Failed to write cafs: Permission denied`).
+- Obejście w tym obszarze: `PNPM_CONFIG_STORE_DIR=/danaco/cache/konta/admin/pnpm-store`.
+- Jedyny krok (właściciel serwera): `chgrp -R danaco-projekty` + `chmod -R g+w` magazynu
+  i dopisanie konta admin do grupy — albo zgoda na wykonanie tego przez agenta.
+
+## B-07. Konto testowe Nexusa na przedsionku
+- Logowanie OIDC, rozmowy i pliki są sprawdzone testami na lokalnym wystawcy; sprawdzenie na żywo
+  na `test.danaco-nexus.pl` wymaga konta z aktywnym planem płatnym. Prośba wysłana do sesji
+  Danaco Nexus 1.10 (także: chmura przedsionka odpowiadała 502, rozmowy incognito po stronie Nexusa).
