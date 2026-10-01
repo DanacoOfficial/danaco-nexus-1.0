@@ -1,8 +1,9 @@
 /**
  * Nexus One logo geometry. The mark belongs to the Danaco Nexus family, so it reuses the
  * parent's construction rules (marka/logo/LOGO_CONCEPTS.md, chapter 4): 84-unit superellipse
- * tile with n = 4.6, Aurora gradient at exactly 135°, a white figure of one 12-unit stroke with
- * round ends, and a 6.5-unit dot concentric with the arc. Only the figure differs per direction.
+ * tile with n = 4.6, a gradient at exactly 135°, a white figure of one 12-unit stroke with
+ * round ends, and a 6.5-unit dot concentric with the arc. The product differs from the parent
+ * in the gradient (Laguna instead of Aurora) and the figure (ADR-0042: "Satelita", an "o").
  * Every logo source SVG in src/logo is written by this module (`pnpm -C packages/brand draw`).
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -23,6 +24,13 @@ export const BRAND = {
     [0.72, '#7B5CFF'],
     [1, '#3BA7FF'],
   ] as const,
+  /** Nexus One gradient (ADR-0042): sea teal to violet; shares only the cool end with Aurora. */
+  laguna: [
+    [0, '#14D2B8'],
+    [0.4, '#1FA8F0'],
+    [0.75, '#5B6CFF'],
+    [1, '#8B4DFF'],
+  ] as const,
   ink: '#1D1B22',
   white: '#FFFFFF',
   neutral50: '#F9FAFE',
@@ -30,9 +38,15 @@ export const BRAND = {
   neutral500: '#787B87',
 };
 
-export const DIRECTIONS = ['1-single-arch', '2-open-orbit', '3-gate', '4-ring'] as const;
+export const DIRECTIONS = [
+  '1-single-arch',
+  '2-open-orbit',
+  '3-gate',
+  '4-ring',
+  '5-satelita',
+] as const;
 export type Direction = (typeof DIRECTIONS)[number];
-export const SELECTED: Direction = '3-gate';
+export const SELECTED: Direction = '5-satelita';
 
 /** Formats a coordinate with at most two decimals and no trailing zeros. */
 export function num(value: number): string {
@@ -122,6 +136,17 @@ export function figure(direction: Direction): string {
       );
     case '4-ring':
       return circle(cx, TILE / 2, o) + circle(cx, TILE / 2, i) + circle(cx, TILE / 2, DOT_RADIUS);
+    case '5-satelita': {
+      // An "o" as an orbit around the AI dot; it opens at the upper right, where one satellite
+      // of the stroke's width travels on the orbit ("one").
+      const centreY = TILE / 2;
+      const at = (-50 * Math.PI) / 180;
+      return (
+        arcOutline(cx, centreY, ARC_RADIUS, STROKE, -2, 262) +
+        circle(cx, centreY, DOT_RADIUS) +
+        circle(cx + ARC_RADIUS * Math.cos(at), centreY + ARC_RADIUS * Math.sin(at), STROKE / 2)
+      );
+    }
   }
 }
 
@@ -142,7 +167,7 @@ export function tileBody(direction: Direction, variant: Variant, glow: boolean, 
     }[variant];
     return `<path fill="${colour}" fill-rule="evenodd" d="${tile}${figure(direction)}"/>`;
   }
-  const stops = BRAND.aurora.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
+  const stops = BRAND.laguna.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
   const glowDefs = glow
     ? `<radialGradient id="${id}-glow" cx="0.25" cy="0.12" r="0.75"><stop offset="0" stop-color="${BRAND.white}" stop-opacity="0.3"/><stop offset="1" stop-color="${BRAND.white}" stop-opacity="0"/></radialGradient>`
     : '';

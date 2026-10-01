@@ -32,12 +32,13 @@ const result = generateAssets(sources, outDir);
 const read = (path: string) => readFileSync(join(outDir, path));
 
 describe('logo sources', () => {
-  it('ship four directions, each in light, dark and monochrome', () => {
+  it('ship five directions, each in light, dark and monochrome', () => {
     expect(sources.directions.map((d) => d.name)).toEqual([
       '1-single-arch',
       '2-open-orbit',
       '3-gate',
       '4-ring',
+      '5-satelita',
     ]);
     for (const d of sources.directions) {
       expect([d.light.width, d.dark.width, d.mono.width]).toEqual([512, 512, 512]);

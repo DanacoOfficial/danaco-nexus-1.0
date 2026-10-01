@@ -46,6 +46,14 @@ describe('Danaco Nexus geometry', () => {
     }
     expect(figure('2-open-orbit')).toContain('M35.5 42A6.5');
     expect(figure('4-ring')).toContain('M17 42A25 25');
+    expect(figure('5-satelita')).toContain('M35.5 42A6.5');
+  });
+
+  it('opens the Satelita orbit for one satellite of the stroke width', () => {
+    expect(SELECTED).toBe('5-satelita');
+    // Orbit from -2° to 262° (large arc), then the AI dot and the satellite at -50° on the orbit.
+    expect(figure('5-satelita')).toMatch(/^M66\.98 41\.13A25 25 0 1 1 /);
+    expect(figure('5-satelita')).toContain('M48.21 27.45A6 6 0 1 0 60.21 27.45');
   });
 
   it('keeps the parent arch outline for the selected gate', () => {
@@ -56,10 +64,10 @@ describe('Danaco Nexus geometry', () => {
 });
 
 describe('logo sources', () => {
-  it('uses the exact Aurora gradient and a glow only when asked', () => {
+  it('uses the exact Laguna gradient and a glow only when asked', () => {
     const aurora = icon(SELECTED, 'aurora');
     expect(aurora).toContain('x1="0" y1="0" x2="1" y2="1"');
-    for (const [offset, colour] of BRAND.aurora)
+    for (const [offset, colour] of BRAND.laguna)
       expect(aurora).toContain(`offset="${offset}" stop-color="${colour}"`);
     expect(aurora).toContain('radialGradient');
     expect(icon(SELECTED, 'aurora', false)).not.toContain('radialGradient');
