@@ -156,6 +156,51 @@ def sitemap(baza: str, pozycje: list[PortalContent]) -> str:
     return "\n".join(wiersze)
 
 
+#: Opisy stałych stron w /llms.txt – plik dla asystentów AI i wyszukiwarek odpowiedzi (llmstxt.org).
+OPISY_STRON_LLMS = {
+    "/": "Strona produktu: czym jest Danaco Nexus, przykłady, funkcje, prywatność, cennik i pytania",
+    "/portal": "Portal: przegląd produktu i najnowsze materiały",
+    "/portal/oferta": "Oferta i plany",
+    "/portal/funkcje": "Funkcje asystenta i aplikacji",
+    "/portal/zastosowania": "Zastosowania w domu, w firmie i w biurze",
+    "/portal/narzedzia": "Narzędzia i programy, z których korzysta agent",
+    "/portal/cennik": "Cennik planów Osobisty, Pro i Grupa",
+    "/portal/dokumentacja": "Dokumentacja dla użytkowników",
+    "/portal/blog": "Blog",
+    "/portal/wiedza": "Centrum wiedzy",
+    "/portal/kontakt": "Kontakt i dane firmy",
+    "/portal/prywatnosc": "Polityka prywatności",
+    "/portal/regulamin": "Regulamin",
+    "/portal/cookies": "Pliki cookie",
+}
+OPIS_LLMS = (
+    "Danaco Nexus to osobisty asystent AI po polsku, działający w chmurze na serwerze w Unii Europejskiej "
+    "i otwierany jako aplikacja w przeglądarce, na Windows, Androidzie i iPhonie. Na polecenie wykonuje "
+    "pracę od początku do końca – tworzy dokumenty, arkusze, grafiki, filmy i strony, przepisuje nagrania, "
+    "porządkuje pliki, pocztę i kalendarz – i oddaje gotowy plik. Producent: Danaco Group."
+)
+
+
+def llms(baza: str, pozycje: list[PortalContent]) -> str:
+    """Plik /llms.txt: opis produktu i spis stron w Markdown dla asystentów AI."""
+    wiersze = ["# Danaco Nexus", "", f"> {OPIS_LLMS}", "", "## Strony", ""]
+    for sciezka, _, _ in STRONY_STALE:
+        if czy_zamkniety(sciezka):
+            continue
+        opis = OPISY_STRON_LLMS.get(sciezka, "")
+        wiersze.append(f"- [{opis or sciezka}]({baza}{sciezka})")
+    rodzaje = (("dokumentacja", "Dokumentacja"), ("wiedza", "Centrum wiedzy"), ("blog", "Blog"))
+    for rodzaj, naglowek in rodzaje:
+        wpisy = [r for r in pozycje if r.kind == rodzaj and not (r.seo or {}).get("noindex")]
+        if not wpisy:
+            continue
+        wiersze += ["", f"## {naglowek}", ""]
+        for record in wpisy:
+            zajawka = f": {record.excerpt.strip()}" if record.excerpt and record.excerpt.strip() else ""
+            wiersze.append(f"- [{record.title}]({adres_pozycji(baza, record)}){zajawka}")
+    return "\n".join(wiersze) + "\n"
+
+
 #: Hosty samej aplikacji po rozdziale witryny (``docs/PLAN-ROZDZIALU.md`` repozytorium witryny,
 #: etap 3). Portal podawany stamtąd jest kopią witryny: nie może trafić do indeksu ani zgłaszać
 #: mapy witryny — robot ma go odwiedzić i zobaczyć ``X-Robots-Tag: noindex`` (``nexus.api.app``).
