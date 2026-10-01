@@ -1,4 +1,4 @@
-// „Dziesięć dziedzin, wszystkie narzędzia” — sekcja strony produktu z pełnym zakresem agenta.
+// „Twój cyfrowy zespół ekspertów” — dziesięć dziedzin, wszystkie narzędzia: sekcja strony produktu z pełnym zakresem agenta.
 //
 // Pełny zakres pokazany wprost, żeby Nexus nie wyglądał na program do faktur i kartek.
 // Spis pochodzi z rejestru backend/nexus/tools (frontend/scripts/narzedzia.py),
@@ -8,7 +8,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DZIEDZINY, LICZBA_NARZEDZI, LICZBA_PROGRAMOW } from "../dane/narzedzia";
 import { odtworz } from "../modules/mozliwosci/odtwarzanie";
 import { nagranieNarzedzia } from "../modules/mozliwosci/ruch";
-import { Naglowek, Sekcja } from "./sekcje";
+import { Naglowek, Sekcja, wstep } from "./sekcje";
+import { WSTEPY_SEKCJI } from "./tresc";
 import { ograniczonyRuch, PrzejscieWidoku, useWidocznosc } from "../ruch";
 import { useRenderZPrerenderu } from "../prerender/kontekst";
 import { ChevronIcon, CloudIcon, MicIcon, MonitorIcon, PauseIcon, PlayIcon } from "../components/icons";
@@ -145,12 +146,11 @@ export function SekcjaNarzedzi() {
 
   const tloSekcji = useTlo("aurora-mgla", 0.5);
   return (
-    <Sekcja id="narzedzia" className="landing-tlo" style={tloSekcji}>
-      <Naglowek
-        nad="Zakres"
-        tytul="Dziesięć dziedzin – jedna rozmowa"
-        akapit={`Nexus ma ${LICZBA_NARZEDZI} narzędzi i możliwości w dziesięciu dziedzinach, a pracę na plikach wykonuje ${LICZBA_PROGRAMOW} programami serwera. Projektuje grafikę od zera, prowadzi badanie ze źródłami, odpisuje na pocztę i pilnuje terminarza. Publikuje stronę pod adresem /s/nazwa-strony/ i sięga do plików na Twoim komputerze. Programy dobiera za Ciebie – Ty piszesz jednym zdaniem, co ma powstać.`}
-      />
+    <Sekcja id={WSTEPY_SEKCJI.zespol.id} className="landing-tlo" style={tloSekcji}>
+      <Naglowek nad="Zakres" {...wstep("zespol")} />
+      <p className="mt-6 leading-relaxed text-muted text-pretty">
+        {`Nexus ma ${LICZBA_NARZEDZI} narzędzi i możliwości w dziesięciu dziedzinach, a pracę na plikach wykonuje ${LICZBA_PROGRAMOW} programami serwera. Projektuje grafikę od zera, prowadzi badanie ze źródłami, odpisuje na pocztę i pilnuje terminarza. Publikuje stronę pod adresem /s/nazwa-strony/ i sięga do plików na Twoim komputerze. Programy dobiera za Ciebie – Ty piszesz jednym zdaniem, co ma powstać.`}
+      </p>
 
       <div
         ref={element}

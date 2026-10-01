@@ -1,4 +1,5 @@
 // Sekcje strony produktu: kroki, różnice, ruch, filmy, prywatność, zaufanie, cennik, pytania, brama.
+// Wstępy sekcji opowieści (tytuł, podtytuł, akapit) idą z `WSTEPY_SEKCJI` w tresc.ts.
 // Treść i zachowanie: landing/LANDING_PAGE_SPEC.md, rozdz. 7.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -14,6 +15,7 @@ import {
   PRZED_I_PO,
   PRZYKLADY_DO_POBRANIA,
   ROZNICE,
+  WSTEPY_SEKCJI,
   TECHNOLOGIE,
   TWORCA_NEXUSA,
   ZASADY,
@@ -90,14 +92,19 @@ export function Sekcja({
   );
 }
 
+/** Podtytuł pod nagłówkiem sekcji: mniejszy niż tytuł, większy niż akapit – ten sam we wszystkich sekcjach i w bramie. */
+export const KLASA_PODTYTULU = "podtytul-sekcji font-heading text-xl leading-snug font-semibold tracking-tight text-balance text-fg md:text-2xl lg:text-3xl";
+
 export function Naglowek({
   nad,
   tytul,
+  podtytul,
   akapit,
   srodek = false,
 }: {
   nad: string;
   tytul: string;
+  podtytul?: string;
   akapit?: string;
   srodek?: boolean;
 }) {
@@ -116,6 +123,7 @@ export function Naglowek({
         {srodek && <span aria-hidden="true" className="naglowek-kreska h-px w-8 bg-current" />}
       </p>
       <h2 className="mt-4 font-heading text-3xl leading-tight font-bold tracking-tighter text-balance md:text-5xl lg:text-6xl">{tytul}</h2>
+      {podtytul && <p className={`mt-4 ${KLASA_PODTYTULU}`}>{podtytul}</p>}
       {akapit && <p className="mt-6 text-lg leading-relaxed text-muted text-pretty md:text-xl">{akapit}</p>}
     </div>
   );
@@ -167,18 +175,24 @@ function PrzedIPo() {
   );
 }
 
-/** „Jedno zdanie. Cztery kroki.” – droga od wyblakłej odbitki do kartki do druku. */
+/** Wstęp sekcji z brzmień właściciela (`WSTEPY_SEKCJI`): kotwica, tytuł, podtytuł i akapit. */
+export function wstep(klucz: keyof typeof WSTEPY_SEKCJI) {
+  const { tytul, podtytul, akapit } = WSTEPY_SEKCJI[klucz];
+  return { tytul, podtytul, akapit };
+}
+
+/** „Czas jest najcenniejszym zasobem” – droga od wyblakłej odbitki do kartki do druku w czterech krokach. */
 export function SekcjaKroki() {
   const [element, widoczne] = useWidocznosc<HTMLOListElement>();
   const tloSekcji = useTlo("cieply-swit", 0.7);
   return (
-    <Sekcja id="jak-dziala" className="landing-tlo" style={tloSekcji}>
-      <Naglowek
-        nad="Jak to działa"
-        tytul="Jedno zdanie. Cztery kroki"
-        akapit="„Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Resztę rozpisuje Nexus, a Ty widzisz każdy krok."
-        srodek
-      />
+    <Sekcja id={WSTEPY_SEKCJI.czas.id} className="landing-tlo" style={tloSekcji}>
+      <Naglowek nad="Jak to działa" {...wstep("czas")} srodek />
+      {/* Przykład pod wstępem: jedno zdanie, które rozpisują „przed i po” oraz cztery karty kroków niżej. */}
+      <p className="mx-auto mt-12 max-w-3xl text-center leading-relaxed text-muted text-pretty md:mt-14">
+        „Babcia kończy w niedzielę 80 lat. Odśwież to zdjęcie i zrób z niego kartkę do wydruku.” Resztę rozpisuje Nexus, a Ty widzisz
+        każdy krok.
+      </p>
       <PrzedIPo />
       {/* Kreska postępu biegnie przez numery kroków i rysuje się, gdy siatka wejdzie w kadr. */}
       <ol
@@ -223,17 +237,12 @@ const AKCENTY_ROZNIC = [
   "var(--color-brand-rose)",
 ];
 
-/** „Czym to się różni” – odpowiedź na pytanie o przewagę nad zwykłym czatem z modelem. */
+/** „Więcej niż sztuczna inteligencja” – odpowiedź na pytanie o przewagę nad zwykłym czatem z modelem. */
 export function SekcjaRoznice() {
   const [element, widoczne] = useWidocznosc<HTMLUListElement>();
   return (
-    <Sekcja id="roznice">
-      <Naglowek
-        nad="Czym to się różni"
-        tytul="Opisujesz wynik. Dostajesz plik"
-        akapit="Czat podpowiada, jak coś zrobić. Nexus robi to za Ciebie i oddaje gotowy plik: PDF do druku, arkusz dla księgowej albo odnowione zdjęcie."
-        srodek
-      />
+    <Sekcja id={WSTEPY_SEKCJI.dzialanie.id}>
+      <Naglowek nad="Czym to się różni" {...wstep("dzialanie")} srodek />
       {/* Cztery karty w jednym rzędzie na pełną szerokość pasma; każda w innej barwie marki,
           która pod kursorem zapala obwódkę i poświatę karty. */}
       <ul ref={element} className="mt-14 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -303,17 +312,12 @@ function Nagranie({ zrodlo, opis }: { zrodlo: string; opis: string }) {
   );
 }
 
-/** „Tak to wygląda w ruchu” – nagrania zachowań interfejsu z pakietu motion. */
+/** „Mniej obowiązków. Więcej czasu” – nagrania zachowań interfejsu z pakietu motion. */
 export function SekcjaRuch() {
   const [siatka, widoczne] = useWidocznosc<HTMLDivElement>();
   return (
-    <Sekcja id="ruch">
-      <Naglowek
-        nad="W ruchu"
-        tytul="Widać, co robi. I kiedy skończy"
-        akapit="Nagrania z prawdziwego interfejsu: praca agenta, odpowiedź pisana na żywo, pliki upuszczone do rozmowy i paleta poleceń."
-        srodek
-      />
+    <Sekcja id={WSTEPY_SEKCJI.rutyna.id}>
+      <Naglowek nad="W ruchu" {...wstep("rutyna")} srodek />
       <div ref={siatka} className="mt-14 grid gap-4 sm:grid-cols-2">
         {NAGRANIA.map((nagranie, indeks) => (
           <figure
@@ -472,23 +476,18 @@ function PowiekszenieFilmu({ film, onZamknij }: { film: FilmPromocyjny; onZamkni
   );
 }
 
-/** Dwa filmy promocyjne: zwykły dzień i dzień pracy. */
+/** „Dla Ciebie, Twojej firmy i Twojej rodziny” – dwa filmy promocyjne: zwykły dzień i dzień pracy. */
 export function SekcjaFilmy() {
   const [otwarty, setOtwarty] = useState<FilmPromocyjny | null>(null);
   const [kafle, widoczne] = useWidocznosc<HTMLDivElement>();
   const tloSekcji = useTlo("aurora-mgla", 0.85);
   return (
-    <Sekcja id="filmy" className="landing-tlo" style={tloSekcji}>
+    <Sekcja id={WSTEPY_SEKCJI.dlaCiebie.id} className="landing-tlo" style={tloSekcji}>
       {/* Ziarno filmowe nad sekcją ze statyczną grafiką – tła na żywo mają je w złożeniu.
           Na czas odtwarzania gaśnie: film ma własne ziarno w materiale, a nakładanie
           drugiej warstwy brudzi obraz. */}
       <WarstwaZiarna ukryta={otwarty !== null} />
-      <Naglowek
-        nad="Filmy"
-        tytul="Zobacz Nexusa w działaniu"
-        akapit="Dwie minuty: pierwszy film o zwykłym dniu w domu, drugi o dniu pracy. Oba pokazują wyłącznie to, co Nexus potrafi dziś."
-        srodek
-      />
+      <Naglowek nad="Filmy" {...wstep("dlaCiebie")} srodek />
       <div ref={kafle} className="mt-14 grid gap-8 md:grid-cols-2">
         {FILMY.map((film, indeks) => (
           <div key={film.id} className="ui-ujawnij" data-widoczny={widoczne ? "true" : "false"} style={kaskada(indeks)}>
@@ -858,21 +857,19 @@ export function SekcjaPytania() {
   );
 }
 
+/** „Przyszłość zaczyna się teraz” – zamknięcie strony; przyciski bez zmian (decyzja właściciela). */
 export function Brama({ instaluj }: { instaluj: ReactNode }) {
   const wejscie = useWejscieDoAplikacji();
+  const { id, tytul, podtytul, akapit } = WSTEPY_SEKCJI.przyszlosc;
   return (
-    <Sekcja className="landing-tlo">
+    <Sekcja id={id} className="landing-tlo">
       {/* Brama do własnej przestrzeni: łuk na żywo zamiast klatki, z klatką pod spodem. */}
       <TloNaZywo nazwa="luk" opcje={{ intensywnosc: 0.8 }} />
       {/* Panel na całą szerokość paska – krawędź i poświata reagują na kursor (`sekcje-dolne.css`). */}
       <div className="brama-panel relative isolate my-6 overflow-hidden rounded-(--radius-2xl) px-6 py-20 text-center md:my-12 md:px-12 md:py-28">
-        <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">
-          Jedno zdanie dzieli Cię od gotowego pliku
-        </h2>
-        <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">
-          Skan, nagranie albo zdjęcie – wybierz jeden plik i zobacz, co z niego wyjdzie. Plan Osobisty zaczyna się od 7 dni próbnych,
-          a instalacja trwa kilka sekund i nie wymaga sklepu z aplikacjami.
-        </p>
+        <h2 className="font-heading text-4xl leading-tight font-bold tracking-tighter text-balance md:text-6xl">{tytul}</h2>
+        <p className={`mx-auto mt-4 max-w-(--container-prose) ${KLASA_PODTYTULU}`}>{podtytul}</p>
+        <p className="mx-auto mt-5 max-w-(--container-prose) text-lg text-muted text-pretty">{akapit}</p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           {instaluj}
           <a
@@ -897,8 +894,8 @@ export function Brama({ instaluj }: { instaluj: ReactNode }) {
 /** Odsyłacze i ikony sekcji używane w nawigacji strony. */
 export const SEKCJE_NAWIGACJI = [
   { id: "przyklady", etykieta: "Przykłady" },
-  { id: "jak-dziala", etykieta: "Jak działa" },
   { id: "funkcje", etykieta: "Funkcje" },
+  { id: "jak-dziala", etykieta: "Jak działa" },
   { id: "prywatnosc", etykieta: "Prywatność" },
   { id: "instalacja", etykieta: "Instalacja" },
   { id: "cennik", etykieta: "Cennik" },

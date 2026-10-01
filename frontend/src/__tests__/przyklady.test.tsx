@@ -6,7 +6,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { SPRZEDAWCA } from "../portal/sprzedawca";
 import { SekcjaKroki, SekcjaRoznice, SekcjaZaufanie } from "../landing/sekcje";
-import { PRZED_I_PO, PRZYKLADY_DO_POBRANIA, ROZNICE } from "../landing/tresc";
+import { PRZED_I_PO, PRZYKLADY_DO_POBRANIA, ROZNICE, WSTEPY_SEKCJI } from "../landing/tresc";
 
 afterEach(cleanup);
 
@@ -94,10 +94,13 @@ describe("„Zaufanie” – pliki do pobrania", () => {
 });
 
 describe("„Czym to się różni” – tekst reklamowy", () => {
-  it("zostają cztery karty, a akapit obiecuje wynik, nie opisuje faktów", () => {
+  it("zostają cztery karty pod wstępem „Więcej niż sztuczna inteligencja”, akapit mówi o wykonaniu pracy", () => {
     expect(ROZNICE).toHaveLength(4);
     const { container } = render(<SekcjaRoznice />);
-    expect(container.textContent).toMatch(/Czat podpowiada/);
+    expect(container.querySelector("h2")?.textContent).toBe(WSTEPY_SEKCJI.dzialanie.tytul);
+    expect(container.textContent).toContain(WSTEPY_SEKCJI.dzialanie.akapit);
+    expect(container.textContent).toMatch(/Chodzi o wykonanie pracy/);
+    expect(container.querySelectorAll("li h3")).toHaveLength(4);
     expect(container.textContent).not.toMatch(/\bsam[aeiy]?\b|—|claude|anthropic|gpt|openai/i);
   });
 });

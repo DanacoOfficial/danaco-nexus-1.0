@@ -28,6 +28,106 @@ export const HERO_WARIANTY = [
   },
 ] as const;
 
+export interface WstepSekcji {
+  /** Identyfikator kotwicy sekcji na stronie (`id` elementu `<section>`). */
+  id: string;
+  tytul: string;
+  podtytul: string;
+  akapit: string;
+}
+
+/**
+ * Nagłówki dziesięciu sekcji opowieści strony, w kolejności wyświetlania (brzmienia właściciela
+ * z 1.10.2026). Nagłówki bez kropki na końcu (decyzja 2.11), akapity dosłownie. Prywatność,
+ * Instalacja, Zaufanie, Cennik i Pytania stoją między sekcją 9 a 10 i mają własne nagłówki.
+ */
+export const WSTEPY_SEKCJI = {
+  wszystko: {
+    id: "przyklady",
+    tytul: "Wszystko, czego potrzebujesz. W jednym miejscu",
+    podtytul: "Jedna aplikacja. Nieskończone możliwości",
+    akapit:
+      "Nexus został stworzony po to, aby uprościć codzienność i pracę. Tworzy grafiki, filmy, dokumenty i prezentacje, buduje strony internetowe, sklepy e-commerce, aplikacje oraz zaawansowane systemy biznesowe. Pomaga w realizacji projektów zawodowych, organizacji codziennych obowiązków i rozwiązywaniu problemów. Niezależnie od tego, czy prowadzisz firmę, rozwijasz własne pomysły czy organizujesz życie prywatne, Nexus dostarcza narzędzia i wsparcie w jednym miejscu.",
+  },
+  praca: {
+    id: "funkcje",
+    tytul: "Stworzony do pracy",
+    podtytul: "Realizuj projekty szybciej niż kiedykolwiek wcześniej",
+    akapit:
+      "Od pojedynczych dokumentów po rozbudowane projekty biznesowe. Nexus pomaga przygotowywać oferty, raporty, prezentacje, analizy i strategie. Buduje strony internetowe, sklepy internetowe, systemy CRM, platformy PMS oraz aplikacje dostosowane do konkretnych potrzeb. Dzięki wsparciu inteligentnych agentów możesz skupić się na rozwoju firmy, obsłudze klientów i podejmowaniu decyzji, podczas gdy Nexus zajmuje się realizacją zadań.",
+  },
+  zycie: {
+    id: "zycie",
+    tytul: "Stworzony również do życia",
+    podtytul: "Technologia, która wspiera każdego dnia",
+    akapit:
+      "Nexus nie kończy pracy po zamknięciu biura. Pomaga organizować codzienne obowiązki, planować podróże, znajdować najlepsze oferty, przygotowywać harmonogramy i zarządzać czasem. Może wyszukać restaurację, zamówić jedzenie na dowóz, zaplanować wakacje lub pomóc rozwiązać problem, który od dawna odkładasz na później. To wsparcie dostępne zawsze wtedy, gdy go potrzebujesz.",
+  },
+  tworczosc: {
+    id: "tworczosc",
+    tytul: "Twórczość bez granic",
+    podtytul: "Od pomysłu do gotowego dzieła",
+    akapit:
+      "Opisz efekt, który chcesz osiągnąć, a Nexus pomoże go zrealizować. Tworzy grafiki, montuje filmy, generuje muzykę, projektuje identyfikację wizualną i przygotowuje materiały promocyjne. Może stworzyć logo dla nowej marki, kampanię reklamową dla firmy lub film podsumowujący ważne wydarzenie. Dzięki temu proces tworzenia staje się szybszy, prostszy i dostępny dla każdego.",
+  },
+  zespol: {
+    id: "narzedzia",
+    tytul: "Twój cyfrowy zespół ekspertów",
+    podtytul: "Specjaliści dostępni zawsze, gdy ich potrzebujesz",
+    akapit:
+      "Programista, grafik, analityk, copywriter, projektant, konsultant i osobisty asystent. Nexus łączy kompetencje wielu specjalistów w jednym środowisku. Zamiast szukać odpowiednich narzędzi i usług, możesz zlecić zadanie jednej platformie, która dobierze właściwe rozwiązania i przeprowadzi cały proces od początku do końca.",
+  },
+  rutyna: {
+    id: "ruch",
+    tytul: "Mniej obowiązków. Więcej czasu",
+    podtytul: "Pozwól technologii przejąć rutynę",
+    akapit:
+      "Wiele codziennych czynności nie wnosi wartości, a jednocześnie pochłania czas i energię. Nexus pomaga automatyzować powtarzalne zadania, organizować informacje, tworzyć dokumenty i realizować procesy, które wcześniej wymagały wielu godzin pracy. Dzięki temu możesz odzyskać czas i poświęcić go na rozwój, rodzinę, klientów lub odpoczynek.",
+  },
+  dzialanie: {
+    id: "roznice",
+    tytul: "Więcej niż sztuczna inteligencja",
+    podtytul: "Inteligencja, która działa",
+    akapit:
+      "Większość narzędzi odpowiada na pytania. Nexus idzie o krok dalej. Analizuje sytuację, planuje działania, wykorzystuje odpowiednie narzędzia i realizuje zadania prowadzące do konkretnego rezultatu. Nie chodzi o zdobycie informacji. Chodzi o wykonanie pracy i osiągnięcie celu.",
+  },
+  dlaCiebie: {
+    id: "filmy",
+    tytul: "Dla Ciebie, Twojej firmy i Twojej rodziny",
+    podtytul: "Jedna platforma dla całego życia",
+    akapit:
+      "Nexus wspiera zarówno przedsiębiorców, jak i osoby prywatne. Pomaga prowadzić firmę, rozwijać projekty, organizować codzienne obowiązki i wspierać edukację oraz rozwój najbliższych. Może przygotować prezentację biznesową rano, pomóc dziecku w nauce po południu, a wieczorem przeczytać bajkę na dobranoc. Wszystko w ramach jednego ekosystemu.",
+  },
+  czas: {
+    id: "jak-dziala",
+    tytul: "Czas jest najcenniejszym zasobem",
+    podtytul: "Wykorzystaj go na to, co naprawdę ważne",
+    akapit:
+      "Technologia powinna oddawać czas, a nie go zabierać. Nexus przejmuje obowiązki, analizuje informacje, wykonuje zadania i pomaga podejmować decyzje szybciej. Dzięki temu możesz więcej czasu poświęcić rodzinie, klientom, rozwojowi osobistemu, pasjom i wszystkim tym rzeczom, które mają realne znaczenie w Twoim życiu.",
+  },
+  przyszlosc: {
+    id: "przyszlosc",
+    tytul: "Przyszłość zaczyna się teraz",
+    podtytul: "Inteligencja dostępna na żądanie",
+    akapit:
+      "Jeszcze niedawno do realizacji wielu zadań potrzebny był cały zespół specjalistów oraz dziesiątki różnych narzędzi. Nexus łączy te możliwości w jednej platformie dostępnej zawsze wtedy, gdy jej potrzebujesz. Pomaga tworzyć, organizować, analizować, rozwijać pomysły i rozwiązywać problemy szybciej niż kiedykolwiek wcześniej. To nowy sposób pracy, tworzenia i codziennego funkcjonowania, zaprojektowany z myślą o przyszłości.",
+  },
+} satisfies Record<string, WstepSekcji>;
+
+/** Kolejność dziesięciu sekcji opowieści na stronie. */
+export const KOLEJNOSC_SEKCJI: WstepSekcji[] = [
+  WSTEPY_SEKCJI.wszystko,
+  WSTEPY_SEKCJI.praca,
+  WSTEPY_SEKCJI.zycie,
+  WSTEPY_SEKCJI.tworczosc,
+  WSTEPY_SEKCJI.zespol,
+  WSTEPY_SEKCJI.rutyna,
+  WSTEPY_SEKCJI.dzialanie,
+  WSTEPY_SEKCJI.dlaCiebie,
+  WSTEPY_SEKCJI.czas,
+  WSTEPY_SEKCJI.przyszlosc,
+];
+
 export const HERO_FAKTY = [
   // Pierwsza kapsuła niesie główny przekaz strony – ma stać w pierwszym ekranie,
   // a nie dopiero w sekcji różnic w połowie strony.

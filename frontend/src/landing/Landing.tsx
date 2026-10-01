@@ -47,8 +47,8 @@ const STOPKA = [
     tytul: "Produkt",
     pozycje: [
       { etykieta: "Przykłady", adres: "#przyklady" },
-      { etykieta: "Jak działa", adres: "#jak-dziala" },
       { etykieta: "Funkcje", adres: "#funkcje" },
+      { etykieta: "Jak działa", adres: "#jak-dziala" },
       { etykieta: "Narzędzia", adres: sciezka("narzedzia") },
       { etykieta: "Zastosowania", adres: sciezka("zastosowania") },
       { etykieta: "Instalacja", adres: "#instalacja" },
@@ -355,7 +355,7 @@ function Hero() {
       <LukHero />
       <div className={`${PASMO} hero-tresc text-center`}>
         <a
-          href="#funkcje"
+          href="#zycie"
           className="wejscie inline-flex items-center gap-2 rounded-full border border-line bg-raised/60 px-3.5 py-1.5 text-sm text-muted backdrop-blur transition-colors hover:text-fg"
         >
           <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">Nowość</span>
@@ -528,13 +528,17 @@ export function Landing() {
           każdy z nich od razu staje (albo rusza) zgodnie z przełącznikiem. */}
       <main id="tresc" key={ograniczony ? "bez-ruchu" : "z-ruchem"}>
         <Hero />
+        {/* Dziesięć sekcji opowieści w kolejności `KOLEJNOSC_SEKCJI` (tresc.ts); między 9 a 10
+            stoją prywatność, instalacja, zaufanie, cennik i pytania. */}
         <SekcjaPolecen />
-        <SekcjaKroki />
-        <SekcjaFunkcje />
+        <SekcjaFunkcje sekcja="praca" />
+        <SekcjaFunkcje sekcja="zycie" />
+        <SekcjaFunkcje sekcja="tworczosc" />
         <SekcjaNarzedzi />
-        <SekcjaRoznice />
         <SekcjaRuch />
+        <SekcjaRoznice />
         <SekcjaFilmy />
+        <SekcjaKroki />
         {/* Świt prowadzi z dnia w noc prywatności – kolory obu sekcji, wschód sprzężony z przewijaniem. */}
         <PasSwitu barwa="chlodny" od="var(--app)" do="var(--app)" />
         <SekcjaPrywatnosc />

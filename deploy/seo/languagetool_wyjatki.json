@@ -239,6 +239,10 @@
    "powod": "Nazwa dostawcy i formy prawnej w treści prawnej portalu (obowiązek informacyjny); zmiana tylko za zgodą właściciela."
   },
   {
+   "slowo": "PMS",
+   "powod": "Skrót branżowy (system zarządzania obiektem noclegowym, ang. property management system) w brzmieniu właściciela sekcji „Stworzony do pracy” z 1.10.2026; pisany zawsze wersalikami."
+  },
+  {
    "slowo": "api",
    "powod": "Człon nazwy domeny albo ścieżki wymienionej w polityce prywatności i cookies (pokazywany dosłownie)."
   },
