@@ -18,7 +18,9 @@ esac
 
 out="${CHROMIUM_SRC}/out/${variant}"
 [[ -x "${out}/chrome" ]] || { echo "missing ${out}/chrome; run build.sh ${variant}" >&2; exit 2; }
-version="$(cat "${NEXUS_BROWSER_ROOT}/CHROMIUM_VERSION")"
+# Product version: Chromium's MAJOR.MINOR.BUILD with the Nexus PATCH (overrides/chrome/VERSION).
+version="$(awk -F= '{v[$1]=$2} END {print v["MAJOR"]"."v["MINOR"]"."v["BUILD"]"."v["PATCH"]}' \
+  "${NEXUS_BROWSER_ROOT}/overrides/chrome/VERSION")"
 
 # The browser's resource pack must be newer than the built WebUI pages, or the package ships stale
 # pages (the chrome target was not rebuilt after `pnpm -C webui build`).

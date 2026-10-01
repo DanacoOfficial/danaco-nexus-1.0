@@ -75,6 +75,14 @@ std::string CspSourceFor(std::string_view endpoint) {
 }
 
 std::string ProtectionListUrlFor(std::string_view update_check_url) {
+  // The update server may live below a path prefix of a shared host.
+  constexpr std::string_view kUpdateCheckPath = "/service/update2/json";
+  if (update_check_url.ends_with(kUpdateCheckPath)) {
+    return base::StrCat(
+        {update_check_url.substr(
+             0, update_check_url.size() - kUpdateCheckPath.size()),
+         "/protection/hosts.txt"});
+  }
   const size_t scheme_end = update_check_url.find("://");
   const size_t path_start = scheme_end == std::string_view::npos
                                 ? std::string_view::npos

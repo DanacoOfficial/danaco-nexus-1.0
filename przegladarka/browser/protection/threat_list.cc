@@ -5,9 +5,12 @@
 
 #include <vector>
 
+#include "base/containers/span.h"
+#include "base/numerics/byte_conversions.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
+#include "crypto/hash.h"
 #include "url/gurl.h"
 
 namespace nexus {
@@ -34,16 +37,22 @@ std::string ThreatList::ParseHost(std::string_view line) {
   return std::string(url.host());
 }
 
+// static
+uint64_t ThreatList::HostKey(std::string_view host) {
+  const auto digest = crypto::hash::Sha256(host);
+  return base::U64FromLittleEndian(base::span(digest).first<8u>());
+}
+
 size_t ThreatList::Replace(std::string_view text) {
-  std::vector<std::string> hosts;
+  std::vector<uint64_t> hosts;
   for (std::string_view line : base::SplitStringPiece(
            text, "\n", base::KEEP_WHITESPACE, base::SPLIT_WANT_NONEMPTY)) {
-    std::string host = ParseHost(line);
+    const std::string host = ParseHost(line);
     if (!host.empty()) {
-      hosts.push_back(std::move(host));
+      hosts.push_back(HostKey(host));
     }
   }
-  hosts_ = base::flat_set<std::string>(std::move(hosts));
+  hosts_ = base::flat_set<uint64_t>(std::move(hosts));
   return hosts_.size();
 }
 
@@ -55,7 +64,7 @@ bool ThreatList::IsBlocked(const GURL& url) const {
   // The host itself and every parent domain ("a.b.example.com", then
   // "b.example.com", "example.com").
   while (!host.empty()) {
-    if (hosts_.contains(host)) {
+    if (hosts_.contains(HostKey(host))) {
       return true;
     }
     const size_t dot = host.find('.');

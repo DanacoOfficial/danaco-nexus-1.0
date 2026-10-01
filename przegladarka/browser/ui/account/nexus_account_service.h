@@ -28,7 +28,8 @@ class Profile;
 
 namespace content {
 class NavigationThrottleRegistry;
-}
+class WebContents;
+}  // namespace content
 
 namespace network {
 class SimpleURLLoader;
@@ -62,6 +63,8 @@ class NexusAccountService : public base::SupportsUserData::Data {
 
   // Opens the Nexus sign-in page in a tab of `browser`.
   void StartSignIn(BrowserWindowInterface* browser);
+  // Opens the Nexus sign-in page in `contents`.
+  void StartSignInIn(content::WebContents& contents);
 
   // Completes a pending sign-in when `url` is its callback; returns whether it
   // was.
@@ -90,7 +93,12 @@ class NexusAccountService : public base::SupportsUserData::Data {
   void OnEncryptor(scoped_refptr<os_crypt_async::Encryptor> encryptor);
   using FormCallback = base::OnceCallback<void(std::optional<TokenResponse>)>;
 
-  void PostForm(const std::string& body, FormCallback done);
+  void PostForm(const GURL& url, const std::string& body, FormCallback done);
+  // Signs Chromium (Sync) in with the same account: Nexus One Account trades
+  // the Nexus sign-in for a browser session (ADR-0045).
+  void ConnectSync(const std::string& access_token,
+                   const std::string& id_token);
+  void OnSyncSession(std::optional<TokenResponse> response);
   void OnFormResponse(network::SimpleURLLoader* loader,
                       FormCallback done,
                       std::optional<std::string> body);

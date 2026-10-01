@@ -193,7 +193,8 @@ export class ChromeBridge implements BrowserBridge {
       },
       webUIResponse: (id, success, response) => {
         const entry = this.pending.get(id);
-        if (!entry) return;
+        // Answers to someone else's requests (another bridge, a test) go on to them.
+        if (!entry) return existing?.webUIResponse(id, success, response);
         this.pending.delete(id);
         if (success) entry.resolve(response);
         else {

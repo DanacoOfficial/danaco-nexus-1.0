@@ -17,6 +17,17 @@ afterEach(() => {
 });
 
 describe('ChromeBridge', () => {
+  it('passes answers to requests of others on to the previous handler', () => {
+    const heard: string[] = [];
+    const target = {
+      cr: { webUIResponse: (id: string) => heard.push(id) },
+      chrome: { send: () => undefined },
+    } as unknown as typeof globalThis;
+    new ChromeBridge(target);
+    target.cr!.webUIResponse('test-1', true, null);
+    expect(heard).toEqual(['test-1']);
+  });
+
   it('sends requests with callback ids and resolves or rejects from cr.webUIResponse', async () => {
     const sent: unknown[][] = [];
     const target = {

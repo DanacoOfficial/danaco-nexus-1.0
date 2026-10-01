@@ -14,7 +14,7 @@ Wynik w `../dist`:
   przeglądarkę jako `x-www-browser`;
 - `SHA256SUMS-amd64`.
 
-Wersja pakietu = `CHROMIUM_VERSION`. Pakiet `.deb` dla wariantu `*-testing` (budowa komponentowa)
+Wersja pakietu = wersja produktu z `overrides/chrome/VERSION`: MAJOR.MINOR.BUILD Chromium (`CHROMIUM_VERSION`) i PATCH Nexus = 1000 + numer wydania Nexus na tej bazie (1001, 1002, …). Każdy instalator Windows musi mieć wyższą wersję niż zainstalowana — instalator tej samej wersji nie podmienia plików. Pakiet `.deb` dla wariantu `*-testing` (budowa komponentowa)
 zawiera biblioteki `*.so` i służy tylko do prób; wydania budowane są wariantem `linux-x64`
 (`is_official_build=true`).
 

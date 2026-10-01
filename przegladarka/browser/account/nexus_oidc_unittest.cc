@@ -58,6 +58,15 @@ TEST(NexusOidcTest, FormsTokenRequests) {
             "desktop&resource=nexus-one-sync");
 }
 
+TEST(NexusOidcTest, FormsTheSyncTokenExchange) {
+  EXPECT_EQ(SyncExchangeBody("nexus-browser", "a.b.c", "i.d.t", "Nexus One (pc)"),
+            "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-"
+            "exchange&client_id=nexus-browser&subject_token=a.b.c&subject_"
+            "token_type=urn%3Aietf%3Aparams%3Aoauth%3Atoken-type%3Aaccess_"
+            "token&actor_token=i.d.t&actor_token_type=urn%3Aietf%3Aparams%3A"
+            "oauth%3Atoken-type%3Aid_token&device_name=Nexus+One+%28pc%29");
+}
+
 TEST(NexusOidcTest, ParsesTokensAndAccountClaims) {
   EXPECT_FALSE(ParseTokenResponse("{}"));
   EXPECT_FALSE(ParseTokenResponse("not json"));

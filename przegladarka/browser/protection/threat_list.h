@@ -4,6 +4,7 @@
 #ifndef NEXUS_BROWSER_PROTECTION_THREAT_LIST_H_
 #define NEXUS_BROWSER_PROTECTION_THREAT_LIST_H_
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -14,7 +15,10 @@ class GURL;
 namespace nexus {
 
 // Hosts of dangerous sites from open threat lists (ADR-0044). A listed host
-// blocks itself and all its subdomains.
+// blocks itself and all its subdomains. Hosts are kept as 64-bit keys (the
+// first bytes of their SHA-256): about 400 000 hosts take 3 MB instead of
+// tens of megabytes of strings; a false match is about as likely as 1 in 2^45
+// per page load.
 class ThreatList {
  public:
   ThreatList();
@@ -33,8 +37,11 @@ class ThreatList {
   // Lower-cased host when `line` names one, empty otherwise.
   static std::string ParseHost(std::string_view line);
 
+  // Key of `host` in the list.
+  static uint64_t HostKey(std::string_view host);
+
  private:
-  base::flat_set<std::string> hosts_;
+  base::flat_set<uint64_t> hosts_;
 };
 
 }  // namespace nexus

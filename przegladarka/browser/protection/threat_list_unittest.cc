@@ -37,5 +37,15 @@ TEST(ThreatListTest, BlocksListedHostsAndSubdomainsOnly) {
   EXPECT_FALSE(list.IsBlocked(GURL("https://evil.example/")));
 }
 
+TEST(ThreatListTest, KeepsDistinctHostsAsKeys) {
+  ThreatList list;
+  EXPECT_EQ(list.Replace("phish.example\nPHISH.example\nother.example\n"), 2u);
+  EXPECT_EQ(ThreatList::HostKey("phish.example"),
+            ThreatList::HostKey("phish.example"));
+  EXPECT_NE(ThreatList::HostKey("phish.example"),
+            ThreatList::HostKey("phish.example."));
+  EXPECT_TRUE(list.IsBlocked(GURL("https://other.example/")));
+}
+
 }  // namespace
 }  // namespace nexus

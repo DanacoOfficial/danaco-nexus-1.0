@@ -7,8 +7,10 @@
 
 #include "base/base64.h"
 #include "base/functional/bind.h"
+#include "base/logging.h"
 #include "base/rand_util.h"
 #include "base/strings/strcat.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/uuid.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
@@ -17,6 +19,7 @@
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "components/os_crypt/async/browser/os_crypt_async.h"
 #include "components/prefs/pref_service.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle_registry.h"
 #include "content/public/browser/storage_partition.h"
@@ -25,6 +28,8 @@
 #include "net/http/http_response_headers.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "nexus/browser/account/nexus_account_prefs.h"
+#include "nexus/browser/ui/signin/nexus_signin.h"
+#include "nexus/services/buildflags.h"
 #include "nexus/services/service_endpoints.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -57,6 +62,14 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
         setting: "Signing out of the Nexus account in Nexus settings."
         policy_exception_justification: "Not implemented."
       })");
+
+std::string DeviceName() {
+  return base::StrCat({"Nexus One (", net::GetHostName(), ")"});
+}
+
+GURL TokenUrl() {
+  return GURL(base::StrCat({NexusAccountService::Issuer(), "/oauth/token"}));
+}
 
 }  // namespace
 
@@ -119,13 +132,18 @@ std::string NexusAccountService::DeviceId() {
 
 void NexusAccountService::StartSignIn(BrowserWindowInterface* browser) {
   pending_ = NewPendingSignIn();
-  const std::string device_name =
-      base::StrCat({"Nexus One (", net::GetHostName(), ")"});
   NavigateParams params(
-      browser, AuthorizeUrl(Issuer(), *pending_, DeviceId(), device_name),
+      browser, AuthorizeUrl(Issuer(), *pending_, DeviceId(), DeviceName()),
       ui::PAGE_TRANSITION_AUTO_TOPLEVEL);
   params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
   Navigate(&params);
+}
+
+void NexusAccountService::StartSignInIn(content::WebContents& contents) {
+  pending_ = NewPendingSignIn();
+  contents.GetController().LoadURL(
+      AuthorizeUrl(Issuer(), *pending_, DeviceId(), DeviceName()),
+      content::Referrer(), ui::PAGE_TRANSITION_AUTO_TOPLEVEL, std::string());
 }
 
 bool NexusAccountService::MaybeCompleteSignIn(const GURL& url) {
@@ -140,14 +158,17 @@ bool NexusAccountService::MaybeCompleteSignIn(const GURL& url) {
   const std::string body =
       CodeExchangeBody(Issuer(), *code, pending_->verifier);
   pending_.reset();
-  PostForm(body, base::BindOnce(&NexusAccountService::OnCodeExchanged,
-                                request_weak_factory_.GetWeakPtr()));
+  PostForm(TokenUrl(), body,
+           base::BindOnce(&NexusAccountService::OnCodeExchanged,
+                          request_weak_factory_.GetWeakPtr()));
   return true;
 }
 
-void NexusAccountService::PostForm(const std::string& body, FormCallback done) {
+void NexusAccountService::PostForm(const GURL& url,
+                                   const std::string& body,
+                                   FormCallback done) {
   auto request = std::make_unique<network::ResourceRequest>();
-  request->url = GURL(base::StrCat({Issuer(), "/oauth/token"}));
+  request->url = url;
   request->method = "POST";
   request->credentials_mode = network::mojom::CredentialsMode::kOmit;
   std::unique_ptr<network::SimpleURLLoader> loader =
@@ -197,11 +218,40 @@ void NexusAccountService::OnCodeExchanged(
     }
   }
   account_changed_.Notify();
-  // The exchanged token is valid for the Nexus API.
+  // The exchanged token is valid for the Nexus API and for nexus-one-sync.
   access_tokens_[kNexusApiResource] = {
       response->access_token,
       base::Time::Now() + response->expires_in - kExpiryMargin};
+  if (response->id_token) {
+    ConnectSync(response->access_token, *response->id_token);
+  }
   ProcessQueue();
+}
+
+void NexusAccountService::ConnectSync(const std::string& access_token,
+                                      const std::string& id_token) {
+  PostForm(GURL(base::StrCat(
+               {GetServiceEndpoints().account_origin, "/oauth2/v4/token"})),
+           SyncExchangeBody(BUILDFLAG(NEXUS_BROWSER_CLIENT_ID), access_token,
+                            id_token, DeviceName()),
+           base::BindOnce(&NexusAccountService::OnSyncSession,
+                          request_weak_factory_.GetWeakPtr()));
+}
+
+void NexusAccountService::OnSyncSession(std::optional<TokenResponse> response) {
+  // Without Sync the Nexus account still works for the assistant and Cloud.
+  if (!response || !response->refresh_token || !response->id_token) {
+    LOG(ERROR) << "Nexus sign-in: Nexus One Account refused the Sync session";
+    return;
+  }
+  std::optional<AccountClaims> claims = ClaimsFromIdToken(*response->id_token);
+  if (!claims) {
+    return;
+  }
+  SignInNexusAccount(&profile_.get(),
+                     {.account_id = claims->sub,
+                      .email = claims->email,
+                      .refresh_token = *response->refresh_token});
 }
 
 void NexusAccountService::GetAccessToken(const std::string& resource,
@@ -255,7 +305,7 @@ void NexusAccountService::ProcessQueue() {
     return;
   }
   refreshing_ = resource;
-  PostForm(RefreshBody(*refresh_token, resource),
+  PostForm(TokenUrl(), RefreshBody(*refresh_token, resource),
            base::BindOnce(&NexusAccountService::OnRefreshed,
                           request_weak_factory_.GetWeakPtr()));
 }
@@ -316,6 +366,8 @@ void NexusAccountService::FailQueue() {
 }
 
 void NexusAccountService::SignOut() {
+  // One account: Sync signs out with it.
+  SignOutNexusAccount(&profile_.get());
   unsaved_refresh_token_.reset();
   CancelRequests();
   FailQueue();
@@ -362,8 +414,27 @@ const char* NexusSignInThrottle::GetNameForLogging() {
 }
 
 content::NavigationThrottle::ThrottleCheckResult NexusSignInThrottle::Check() {
-  Profile* profile = Profile::FromBrowserContext(
-      navigation_handle()->GetWebContents()->GetBrowserContext());
+  content::WebContents* contents = navigation_handle()->GetWebContents();
+  Profile* profile = Profile::FromBrowserContext(contents->GetBrowserContext());
+  // Chromium's own sign-in entry points (avatar menu, "Turn on sync") open
+  // Nexus One Account's authorize page, which has no sign-in of its own: the
+  // account is the Nexus account (ADR-0045).
+  const std::string add_account =
+      base::StrCat({GetServiceEndpoints().account_origin, "/oauth2/authorize"});
+  if (navigation_handle()->GetURL().spec().starts_with(add_account)) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(
+            [](base::WeakPtr<content::WebContents> contents) {
+              if (contents) {
+                NexusAccountService::Get(
+                    Profile::FromBrowserContext(contents->GetBrowserContext()))
+                    .StartSignInIn(*contents);
+              }
+            },
+            contents->GetWeakPtr()));
+    return CANCEL_AND_IGNORE;
+  }
   // The Nexus page "signed in" still loads; the code is single-use and
   // already exchanged by the browser.
   NexusAccountService::Get(profile).MaybeCompleteSignIn(
