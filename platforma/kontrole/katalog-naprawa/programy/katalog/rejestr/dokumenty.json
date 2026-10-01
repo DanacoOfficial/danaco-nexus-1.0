@@ -568,7 +568,7 @@
       "polecenie": "languagetool",
       "sciezka": "/danaco/programy/bin/languagetool",
       "dzial": "dokumenty",
-      "do_czego": "LanguageTool 6.6 (languagetool-commandline.jar, JDK 21): pisownia, gramatyka, interpunkcja i styl po polsku (-l pl-PL), plik albo stdin, tekst lub --json. Serwer HTTP bez polecenia: /danaco/programy/serwery/languagetool/languagetool-server.jar — usługa danaco-nexus-languagetool, 127.0.0.1:8010.",
+      "do_czego": "LanguageTool 6.6 (languagetool-commandline.jar, JDK 21): pisownia, gramatyka, interpunkcja i styl po polsku (-l pl-PL), plik albo stdin, tekst lub --json. Osobna kopia w /danaco/programy/serwery/languagetool; usługa HTTP danaco-nexus-languagetool: 127.0.0.1:8010.",
       "kiedy_uzywac": [
         "sprawdź gramatykę i interpunkcję po polsku",
         "korekta tekstu przed publikacją",
@@ -578,9 +578,10 @@
       "wywolanie": "languagetool -l pl-PL --json tekst.txt",
       "proba": "echo 'To jest tekst z błendem.' | languagetool -l pl-PL - 2>/dev/null | grep -q MORFOLOGIK_RULE_PL_PL",
       "status": "dziala",
-      "zweryfikowano": "2026-09-29",
+      "zweryfikowano": "2026-10-01",
       "skill": "languagetool",
-      "kiedy_NIE_uzywac": "Wiele tekstów w pętli - usługa http://127.0.0.1:8010/v2/check (albo copy-sprawdz) zamiast startu JVM przy każdym pliku."
+      "kiedy_NIE_uzywac": "Wiele tekstów w pętli - usługa http://127.0.0.1:8010/v2/check (albo copy-sprawdz) zamiast startu JVM przy każdym pliku.",
+      "wersja": "6.6"
     },
     {
       "polecenie": "latex2mathml",

@@ -1023,6 +1023,24 @@
       "zweryfikowano": "2026-09-29",
       "skill": "wdio",
       "wersja": "9.32.0"
+    },
+    {
+      "polecenie": "maszyna-windows",
+      "sciezka": "/danaco/programy/bin/maszyna-windows",
+      "dzial": "testy",
+      "do_czego": "Maszyna testowa Windows 11 w KVM: uruchamianie programów Windows, zrzuty ekranu, mysz i klawiatura przez VNC, PowerShell przez SSH, folder wymiany z hostem.",
+      "kiedy_uzywac": [
+        "uruchom i przeklikaj program .exe albo instalator",
+        "zrzut ekranu aplikacji na Windows",
+        "test przeglądarki lub aplikacji na prawdziwym Windows"
+      ],
+      "wywolanie": "maszyna-windows start; maszyna-windows ekran ekran.png; maszyna-windows vnc move 640 400 click 1",
+      "proba": "maszyna-windows stan >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "kiedy_NIE_uzywac": "gdy wystarczy wine; Windows ewaluacyjny wygasa po 90 dniach",
+      "wersja": "dockurr/windows 6.05, Windows 11 26100",
+      "skill": "maszyna-windows"
     }
   ]
 }

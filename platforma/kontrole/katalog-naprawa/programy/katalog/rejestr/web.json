@@ -1,0 +1,980 @@
+{
+  "dzial": "web",
+  "narzedzia": [
+    {
+      "polecenie": "advertools",
+      "sciezka": "/danaco/programy/bin/advertools",
+      "dzial": "web",
+      "do_czego": "advertools: crawl witryny do tabeli (title, meta, naglowki, linki, JSON-LD, OG, statusy), mapy witryny i robots.txt.",
+      "kiedy_uzywac": [
+        "audyt SEO witryny",
+        "inwentarz podstron z mapy witryny"
+      ],
+      "wywolanie": "echo https://strona.pl/ | advertools crawl crawl.jl -l 1 -d strona.pl",
+      "proba": "advertools --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "seo-tresc",
+      "wersja": "0.18.0"
+    },
+    {
+      "polecenie": "bench",
+      "sciezka": "/danaco/programy/bin/bench",
+      "dzial": "web",
+      "do_czego": "frappe-bench: zaklada srodowisko Frappe w projekcie (Frappe CRM, Helpdesk, ERPNext), witryny i aplikacje.",
+      "kiedy_uzywac": [
+        "CRM klienta na Frappe CRM",
+        "nowa witryna Frappe z aplikacja"
+      ],
+      "wywolanie": "bench init frappe-bench --frappe-branch version-15",
+      "proba": "bench --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "bench",
+      "wersja": "5.31.0"
+    },
+    {
+      "polecenie": "bloki-ui",
+      "sciezka": "/danaco/programy/bin/bloki-ui",
+      "dzial": "web",
+      "do_czego": "Wyszukiwarka 19 727 gotowych bloków stron w 56 bibliotekach (shadcn, Flowbite, HyperUI, daisyUI, Chakra, Origin UI MIT...) po kategorii, frameworku i licencji.",
+      "kiedy_uzywac": [
+        "sekcja hero, cennik, FAQ, stopka, kontakt, opinie z gotowego kodu",
+        "formularz logowania, dashboard, karta produktu, koszyk",
+        "wybór bloku HTML+Tailwind, React, Vue albo Svelte o permisywnej licencji"
+      ],
+      "wywolanie": "bloki-ui szukaj cennik --framework html --licencja permisywna; bloki-ui kopiuj hyperui/marketing-pricing/1 ./src/sekcje",
+      "proba": "bloki-ui szukaj cennik --limit 1 >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Całe szablony stron - kolekcja/szablony (INDEKS.md); witryna na kontrakcie tokenów - Danaco Web Kit (web/kit).",
+      "wejscie": "kategoria (po polsku lub angielsku) albo fraza",
+      "wyjscie": "lista: id, framework, licencja, nazwa, ścieżka; kod bloku",
+      "wersja": "indeks 2026-09-29",
+      "zaleznosci": [
+        "python3"
+      ]
+    },
+    {
+      "polecenie": "browser-use",
+      "sciezka": "/danaco/programy/bin/browser-use",
+      "dzial": "web",
+      "do_czego": "browser-use 0.13 (CLI 0.1.13): wykonuje kod Pythona podany na stdin z gotowymi pomocnikami (new_tab, page_info, js, cdp, click_at_xy) w działającym Chrome przez CDP - demon łączy się pod BU_CDP_URL; sam CLI nie potrzebuje klucza API modelu, kroki pisze agent.",
+      "kiedy_uzywac": [
+        "agent klika, wypełnia formularz i czyta stronę w przeglądarce",
+        "skrypt CDP w już działającej przeglądarce",
+        "strona z JavaScriptem albo logowaniem, której nie pobierze curl"
+      ],
+      "wywolanie": "printf '%s\\n' 'new_tab(\"http://localhost:3000\")' 'wait_for_load()' 'print(page_info())' | BU_CDP_URL=http://127.0.0.1:9222 browser-use",
+      "proba": "browser-use --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "automatyzacja-przegladarki-i-pulpitu"
+    },
+    {
+      "polecenie": "chrome",
+      "sciezka": "/danaco/programy/bin/chrome",
+      "dzial": "web",
+      "do_czego": "Chrome for Testing 153 (/danaco/programy/web/chrome): przeglądarka dla lighthouse, pa11y, axe i puppeteer (CHROME_PATH), zrzut strony, PDF i DOM z wiersza poleceń. Na serwerze zawsze --no-sandbox, bez okna --headless=new; przy TMPDIR dłuższym niż ok. 100 znaków pada (Socket path too long).",
+      "kiedy_uzywac": [
+        "zrzut strony albo PDF z Chrome bez okna",
+        "przeglądarka dla lighthouse, pa11y i puppeteer",
+        "sprawdzenie strony w Chrome 153"
+      ],
+      "wywolanie": "env -u DISPLAY chrome --headless=new --no-sandbox --disable-gpu --window-size=1440,900 --screenshot=strona.png http://localhost:3000",
+      "proba": "chrome --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "playwright"
+    },
+    {
+      "polecenie": "chrome-debug",
+      "sciezka": "/danaco/programy/kod/node/bin/chrome-debug",
+      "dzial": "web",
+      "do_czego": "chrome-debug (skrypt Lighthouse 13.4.1, chrome-launcher): uruchamia czysty Chrome for Testing z portem zdalnego debugowania CDP (--port=9222) i zostawia go działającego dla lighthouse --port, puppeteer albo browser-use; pozostałe flagi --... przekazuje do Chrome.",
+      "kiedy_uzywac": [
+        "Chrome z portem CDP dla lighthouse --port albo puppeteer",
+        "podłączenie debugera DevTools do przeglądarki",
+        "jedna przeglądarka współdzielona przez kilka narzędzi"
+      ],
+      "wywolanie": "chrome-debug --port=9222 --headless=new --no-sandbox http://localhost:3000",
+      "proba": "command -v chrome-debug >/dev/null 2>&1 && chrome --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "lighthouse",
+      "kiedy_NIE_uzywac": "Nie wywołuj z --help ani --version: uruchamia Chrome i nie kończy działania. Po pracy zamknij uruchomioną przeglądarkę."
+    },
+    {
+      "polecenie": "chrome-webstore-upload",
+      "sciezka": "/danaco/programy/bin/chrome-webstore-upload",
+      "dzial": "web",
+      "do_czego": "Wysyla i publikuje rozszerzenie Chrome w Chrome Web Store (wymaga danych OAuth wydawcy).",
+      "kiedy_uzywac": [
+        "publikacja rozszerzenia Chrome",
+        "aktualizacja rozszerzenia w Web Store z potoku"
+      ],
+      "wywolanie": "chrome-webstore-upload --source ext.zip --auto-publish",
+      "proba": "chrome-webstore-upload --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-web-pomocnicze",
+      "wersja": "4.0.1"
+    },
+    {
+      "polecenie": "decap-server",
+      "sciezka": "/danaco/programy/bin/decap-server",
+      "dzial": "web",
+      "do_czego": "Panel tresci dla stron statycznych w git (/admin + config.yml); decap-server = lokalny backend bez logowania.",
+      "kiedy_uzywac": [
+        "panel edycji tresci dla strony statycznej",
+        "klient edytuje aktualnosci w repozytorium"
+      ],
+      "wywolanie": "decap-server",
+      "proba": "ls /danaco/programy/aplikacje/decap-cms/program/node_modules/decap-cms/dist/decap-cms.js >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-web-pomocnicze",
+      "wersja": "decap-cms-app 3.16.3, decap-cms 3.16.3, "
+    },
+    {
+      "polecenie": "dembrandt",
+      "sciezka": "/danaco/programy/bin/dembrandt",
+      "dzial": "web",
+      "do_czego": "Tokeny projektowe z działającej strony: kolory z rolami, typografia, odstępy, cienie, logo; eksport JSON, W3C DTCG, Tailwind v4, shadcn, DESIGN.md.",
+      "kiedy_uzywac": [
+        "audyt identyfikacji strony klienta",
+        "motyw nowej strony z obecnej",
+        "porównanie z konkurencją"
+      ],
+      "wywolanie": "dembrandt https://klient.pl --json-only > tokeny.json",
+      "proba": "dembrandt --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "tokeny-projektowe",
+      "wersja": "0.36.0"
+    },
+    {
+      "polecenie": "dembrandt-mcp",
+      "sciezka": "/danaco/programy/bin/dembrandt-mcp",
+      "dzial": "web",
+      "do_czego": "dembrandt 0.36.0 jako serwer MCP (stdio): agent wyciąga ze strony tokeny projektowe (kolory z rolami, typografia, odstępy, cienie, logo) narzędziem get_design_tokens (asynchronicznie, job_id), liczy dryf wizualny i eksportuje W3C DTCG albo DESIGN.md. Z terminala - dembrandt.",
+      "kiedy_uzywac": [
+        "tokeny projektowe strony jako narzędzie MCP agenta",
+        "agent porównuje wygląd strony z wzorcem marki (dryf)",
+        "eksport DTCG albo DESIGN.md z poziomu agenta"
+      ],
+      "wywolanie": "claude mcp add dembrandt -- dembrandt-mcp",
+      "proba": "printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"p\",\"version\":\"1\"}}}' | timeout 8 dembrandt-mcp 2>/dev/null | grep -q serverInfo",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "tokeny-projektowe",
+      "wersja": "0.36.0"
+    },
+    {
+      "polecenie": "designlang",
+      "sciezka": "/danaco/programy/bin/designlang",
+      "dzial": "web",
+      "do_czego": "System projektowy dowolnej strony jednym poleceniem: tokeny DTCG, typografia, kolory, komponenty, ruch, a11y, pliki Figma/Tailwind.",
+      "kiedy_uzywac": [
+        "audyt wizualny strony klienta lub konkurencji",
+        "tokeny z istniejacej strony do nowego projektu"
+      ],
+      "wywolanie": "designlang https://strona.pl -o audyt/",
+      "proba": "designlang --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "designlang",
+      "wersja": "13.3.2"
+    },
+    {
+      "polecenie": "django-admin",
+      "sciezka": "/danaco/programy/bin/django-admin",
+      "dzial": "web",
+      "do_czego": "Zaklada projekt Django i wykonuje polecenia zarzadzania (Django 6.1).",
+      "kiedy_uzywac": [
+        "nowy projekt Django",
+        "startapp i migracje"
+      ],
+      "wywolanie": "django-admin startproject nazwa",
+      "proba": "django-admin --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-web",
+      "wersja": "6.1.1"
+    },
+    {
+      "polecenie": "email-szablon",
+      "sciezka": "/danaco/programy/bin/email-szablon",
+      "dzial": "web",
+      "do_czego": "288 szablonow e-mail (MJML Danaco i Colorlib, Postmark, Cerberus, Foundation, React Email, Mailgun, Sendwithus, Mailchimp Blueprints [SA]) i 47 tylko niekomercyjnych (--niekomercyjne): lista, kopiowanie, kompilacja MJML do HTML, walidacja, podglad PNG.",
+      "kiedy_uzywac": [
+        "newsletter albo kampania w MJML",
+        "poczta transakcyjna: powitanie, reset hasła, zamówienie, faktura",
+        "kompilacja pliku .mjml do HTML z wersją tekstową",
+        "podgląd wiadomości jako PNG przed wysyłką"
+      ],
+      "wywolanie": "email-szablon kopiuj danaco/newsletter ./emails && email-szablon kompiluj ./emails/newsletter.mjml -o newsletter.html --tekst",
+      "proba": "email-szablon kompiluj /danaco/programy/zasoby/web/szablony-email/mjml-danaco/reset-hasla.mjml 2>/dev/null | grep -q '<table'",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Wysyłka poczty (to robi nodemailer/ESP); teksty wiadomości - copy-szablon. Szablonów [NIEKOMERCYJNE] (--niekomercyjne) nie oddawaj w pracy komercyjnej; [SA] wymaga podpisu i tej samej licencji zmienionego szablonu.",
+      "wejscie": "id szablonu albo plik .mjml (opcjonalnie dane JSON)",
+      "wyjscie": "HTML gotowy do wysyłki, .txt, PNG podglądu",
+      "wersja": "mjml 5.4.1; indeks 2026-09-29",
+      "zaleznosci": [
+        "node",
+        "mjml (web-biblioteki/inne)",
+        "shot-scraper"
+      ]
+    },
+    {
+      "polecenie": "extruct",
+      "sciezka": "/danaco/programy/bin/extruct",
+      "dzial": "web",
+      "do_czego": "Wyciaga dane strukturalne ze strony: JSON-LD, microdata, RDFa, Open Graph, microformats.",
+      "kiedy_uzywac": [
+        "sprawdz schema.org na stronie",
+        "dane produktu z JSON-LD",
+        "audyt danych strukturalnych SEO"
+      ],
+      "wywolanie": "extruct https://example.pl/produkt",
+      "proba": "extruct --help >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-web"
+    },
+    {
+      "polecenie": "frankenphp",
+      "sciezka": "/danaco/programy/bin/frankenphp",
+      "dzial": "web",
+      "do_czego": "Serwer aplikacji PHP 8.5 na Caddy; takze php-cli (frankenphp php-cli).",
+      "kiedy_uzywac": [
+        "uruchomienie aplikacji PHP",
+        "potrzebne polecenie php"
+      ],
+      "wywolanie": "frankenphp php-cli <skrypt.php>",
+      "proba": "frankenphp version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "frankenphp"
+    },
+    {
+      "polecenie": "ghost",
+      "sciezka": "/danaco/programy/bin/ghost",
+      "dzial": "web",
+      "do_czego": "Ghost-CLI 1.32.5 z Node 24: instalacja i obsługa bloga, newslettera i płatnych członkostw Ghost 6.65 w katalogu projektu z kopii wzorcowej (SQLite albo MySQL 8). Obecnie nie działa: kończy się EACCES przy zakładaniu ~/.ghost.",
+      "kiedy_uzywac": [
+        "blog albo newsletter klienta na Ghost",
+        "płatne członkostwa na blogu (Stripe)",
+        "instancja Ghost w katalogu projektu klienta"
+      ],
+      "wywolanie": "ghost install local --archive /danaco/programy/aplikacje/ghost/program/ghost-6.65.0.tgz --no-start --no-prompt --port 2369",
+      "proba": "ghost --version >/dev/null 2>&1",
+      "status": "nie-dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "node24-i-ghost",
+      "wersja": "1.32.5"
+    },
+    {
+      "polecenie": "gsc",
+      "sciezka": "/danaco/programy/bin/gsc",
+      "dzial": "web",
+      "do_czego": "Google Search Console: zapytania, strony, klikniecia, wyswietlenia i pozycje witryny za okres (OAuth), eksport CSV.",
+      "kiedy_uzywac": [
+        "raport SEO z danych Search Console",
+        "luki w tresciach i spadki pozycji"
+      ],
+      "wywolanie": "gsc raport https://www.strona.pl/ --dni 90 -o raport.csv",
+      "proba": "gsc --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "gsc",
+      "wersja": "searchconsole 0.1.0"
+    },
+    {
+      "polecenie": "histoire",
+      "sciezka": "/danaco/programy/bin/histoire",
+      "dzial": "web",
+      "do_czego": "Katalog komponentow Vue i Svelte (stories) na Vite - serwer podgladu i statyczny build do pokazania klientowi.",
+      "kiedy_uzywac": [
+        "katalog komponentow projektu Vue",
+        "warianty komponentow do akceptacji klienta"
+      ],
+      "wywolanie": "histoire build",
+      "proba": "histoire --version </dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-systemu-projektowego-web",
+      "kiedy_NIE_uzywac": "Projekt React - ladle; duzy system z dodatkami - storybook.",
+      "wersja": "1.0.0-beta.1"
+    },
+    {
+      "polecenie": "html-validate",
+      "sciezka": "/danaco/programy/bin/html-validate",
+      "dzial": "web",
+      "do_czego": "html-validate 11.16.1: szybka walidacja HTML offline konfigurowalnymi regułami (poprawność, dostępność, zagnieżdżenia, styl) dla plików i katalogów, --fix dla części błędów, wynik tekst, JSON, checkstyle do CI. Zgodność ze specyfikacją jak validator.w3.org - vnu.",
+      "kiedy_uzywac": [
+        "walidacja HTML wygenerowanej strony przed wdrożeniem",
+        "reguły dostępności i stylu znaczników w CI",
+        "szybka kontrola wielu plików HTML offline"
+      ],
+      "wywolanie": "html-validate --formatter codeframe dist/",
+      "proba": "html-validate --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "kontrola-jakosci-stron-web",
+      "wersja": "11.16.1"
+    },
+    {
+      "polecenie": "hugo",
+      "sciezka": "/danaco/programy/bin/hugo",
+      "dzial": "web",
+      "do_czego": "Generator stron statycznych (extended): Markdown, szablony Go, Sass, obrobka obrazow, wielojezycznosc.",
+      "kiedy_uzywac": [
+        "strona statyczna z Markdown",
+        "blog albo dokumentacja bez backendu"
+      ],
+      "wywolanie": "hugo --minify",
+      "proba": "hugo version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "hugo",
+      "wersja": "0.166.0"
+    },
+    {
+      "polecenie": "jwebserver",
+      "sciezka": "/danaco/programy/bin/jwebserver",
+      "dzial": "web",
+      "do_czego": "Prosty serwer HTTP plików statycznych z JDK 21 (Simple Web Server): katalog podany ścieżką bezwzględną (-d), domyślnie 127.0.0.1:8000, tylko GET i HEAD, bez HTTPS; do podglądu i testów, nie do produkcji.",
+      "kiedy_uzywac": [
+        "podgląd zbudowanej strony statycznej w przeglądarce",
+        "szybki serwer plików HTTP do testu",
+        "udostępnienie katalogu po HTTP w sieci (-b 0.0.0.0)"
+      ],
+      "wywolanie": "jwebserver -d \"$PWD/dist\" -p 8080",
+      "proba": "jwebserver --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-30",
+      "wersja": "21.0.12.1+1 (Temurin)"
+    },
+    {
+      "polecenie": "kroj-zastepczy",
+      "sciezka": "/danaco/programy/bin/kroj-zastepczy",
+      "dzial": "web",
+      "do_czego": "Regula @font-face kroju zastepczego (size-adjust, ascent i descent-override) liczona przez fontaine - tekst nie skacze przy ladowaniu.",
+      "kiedy_uzywac": [
+        "strona z krojem webowym i CLS",
+        "fallback dla Satoshi, Inter, Lora",
+        "metryki kroju z pliku"
+      ],
+      "wywolanie": "kroj-zastepczy 'Satoshi' --plik Satoshi-Regular.woff2",
+      "proba": "kroj-zastepczy Inter | grep -q size-adjust",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-systemu-projektowego-web",
+      "wersja": "1.0.0"
+    },
+    {
+      "polecenie": "ladle",
+      "sciezka": "/danaco/programy/bin/ladle",
+      "dzial": "web",
+      "do_czego": "Katalog komponentow React (stories) na Vite, lzejszy od Storybooka - serwer podgladu i statyczny build.",
+      "kiedy_uzywac": [
+        "szybki katalog komponentow React",
+        "warianty przyciskow i kart dla klienta"
+      ],
+      "wywolanie": "ladle build",
+      "proba": "ladle --help </dev/null >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-systemu-projektowego-web",
+      "kiedy_NIE_uzywac": "Duzy system projektowy z dodatkami i testami - storybook.",
+      "wersja": "5.1.1"
+    },
+    {
+      "polecenie": "laravel",
+      "sciezka": "/danaco/programy/bin/laravel",
+      "dzial": "web",
+      "do_czego": "Laravel installer: nowy projekt Laravel 13 z zestawem startowym (React, Vue, Livewire) i baza danych.",
+      "kiedy_uzywac": [
+        "nowy projekt Laravel",
+        "panel z zestawem startowym Laravel"
+      ],
+      "wywolanie": "laravel new sklep --no-interaction --database=sqlite",
+      "proba": "laravel --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "frankenphp",
+      "wersja": "5.32.0"
+    },
+    {
+      "polecenie": "linkinator",
+      "sciezka": "/danaco/programy/bin/linkinator",
+      "dzial": "web",
+      "do_czego": "Wykrywa zepsute odnosniki (404, petle przekierowan) w katalogu zbudowanej strony albo pod adresem URL, rekurencyjnie.",
+      "kiedy_uzywac": [
+        "zepsute linki przed publikacja strony",
+        "kontrola po migracji podstron",
+        "lista odnosnikow do CSV"
+      ],
+      "wywolanie": "linkinator dist --recurse --format csv",
+      "proba": "linkinator --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "analiza-tresci-i-stron-www",
+      "wersja": "8.1.0"
+    },
+    {
+      "polecenie": "lychee",
+      "sciezka": "/danaco/programy/bin/lychee",
+      "dzial": "web",
+      "do_czego": "lychee 0.24.2 (Rust): szybki, równoległy sprawdzacz odnośników w plikach HTML, Markdown i innych oraz pod adresami URL - martwe linki, brakujące pliki lokalne, kotwice, e-maile; tryb --offline, raport JSON, Markdown, JUnit. Pełzanie po całej witrynie - linkinator.",
+      "kiedy_uzywac": [
+        "martwe linki w zbudowanej stronie albo dokumentacji",
+        "zepsute odnośniki w plikach Markdown repozytorium",
+        "kontrola linków przed wdrożeniem w CI"
+      ],
+      "wywolanie": "lychee --root-dir \"$PWD/dist\" --format markdown --output linki.md 'dist/**/*.html'",
+      "proba": "lychee --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "lychee",
+      "obowiazkowy_dla": [
+        "web"
+      ]
+    },
+    {
+      "polecenie": "mitosis",
+      "sciezka": "/danaco/programy/bin/mitosis",
+      "dzial": "web",
+      "do_czego": "Jeden komponent .lite.tsx kompilowany do React, Vue, Svelte, Angular, Qwik i Solid - wspolne komponenty marki.",
+      "kiedy_uzywac": [
+        "ten sam komponent w projektach React i Vue",
+        "biblioteka komponentow niezalezna od frameworka"
+      ],
+      "wywolanie": "mitosis build (z mitosis.config.cjs: targets, stateType useState)",
+      "proba": "mitosis --version </dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-systemu-projektowego-web",
+      "kiedy_NIE_uzywac": "Jeden framework w projekcie - pisz komponent bezposrednio.",
+      "wersja": "0.14.0"
+    },
+    {
+      "polecenie": "motyw-shadcn",
+      "sciezka": "/danaco/programy/bin/motyw-shadcn",
+      "dzial": "web",
+      "do_czego": "Motyw shadcn/ui (zmienne CSS jasne i ciemne, @theme inline Tailwind 4) z presetu tweakcn albo JSON, z kolorem glownym marki.",
+      "kiedy_uzywac": [
+        "nowy projekt shadcn w kolorach marki",
+        "warianty motywu do akceptacji klienta",
+        "paleta marki na zmienne komponentow"
+      ],
+      "wywolanie": "motyw-shadcn cosmic-night --glowny '#6d5ce8' --promien 0.75rem -o app/globals.css",
+      "proba": "motyw-shadcn --lista | grep -q cosmic-night",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-systemu-projektowego-web",
+      "wersja": "a3b47b3",
+      "zaleznosci": [
+        "shadcn"
+      ]
+    },
+    {
+      "polecenie": "odoo",
+      "sciezka": "/danaco/programy/bin/odoo",
+      "dzial": "web",
+      "do_czego": "Odoo 19 Community (odoo-bin, Python 3.12): ERP z modułami CRM, sprzedaż, zakupy, magazyn, księgowość (l10n_pl), strona i sklep, POS, kadry; kopia wzorcowa - instancja w katalogu projektu z własną bazą PostgreSQL; KSeF i JPK wymagają modułów OCA albo partnerów.",
+      "kiedy_uzywac": [
+        "ERP albo CRM z fakturowaniem dla klienta",
+        "sklep internetowy i magazyn na Odoo",
+        "zarządzanie nieruchomościami z modułami OCA pms",
+        "własny moduł Odoo (odoo scaffold)"
+      ],
+      "wywolanie": "odoo --addons-path=/danaco/programy/aplikacje/odoo/program/addons --db_host=127.0.0.1 --db_port=5433 --db_user=odoo_projekt -d crm_klienta -i base,contacts,crm,sale --load-language=pl_PL --data-dir=./odoo-dane --stop-after-init",
+      "proba": "odoo --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "odoo",
+      "kiedy_NIE_uzywac": "nie uruchamiac na stale z katalogu programow; baza i dane w projekcie",
+      "wersja": "19.0"
+    },
+    {
+      "polecenie": "openproject-run",
+      "sciezka": "/danaco/programy/bin/openproject-run",
+      "dzial": "web",
+      "do_czego": "Wydanie wzorcowe OpenProject 17.8 (Gantt, agile, czas pracy); instancja per projekt na PostgreSQL przez openproject-run.",
+      "kiedy_uzywac": [
+        "rozbudowane zarzadzanie projektami dla klienta",
+        "Gantt, agile i czas pracy w jednym narzedziu"
+      ],
+      "wywolanie": "openproject-run rake db:migrate",
+      "proba": "OPENPROJECT_DIR=/danaco/programy/aplikacje/openproject/program/openproject SECRET_KEY_BASE=x openproject-run ruby -v >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "aplikacje-referencyjne",
+      "kiedy_NIE_uzywac": "Nie uruchamiac na stale z katalogu programu; instancja w katalogu projektu z wlasna baza.",
+      "wersja": "17.8.0 (Ruby 4.0.6 w paczce)"
+    },
+    {
+      "polecenie": "playwright-mcp",
+      "sciezka": "/danaco/programy/bin/playwright-mcp",
+      "dzial": "web",
+      "do_czego": "Serwer MCP Playwright 1.63 (stdio albo --port): bezgłowy Chromium jako ok. 24 narzędzia agenta - nawigacja, klikanie, formularze, drzewo dostępności, zrzuty, JS, sieć. Nakładka dodaje --headless --isolated --output-dir $TMPDIR/playwright-mcp, a przy długim TMPDIR przenosi gniazda do /tmp.",
+      "kiedy_uzywac": [
+        "agent ogląda i klika stronę w przeglądarce przez MCP",
+        "sprawdzenie wygenerowanej strony po zmianie kodu",
+        "logowanie i formularze na stronie z JavaScriptem"
+      ],
+      "wywolanie": "claude mcp add playwright -- playwright-mcp --viewport-size 1440x900",
+      "proba": "printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"p\",\"version\":\"1\"}}}' | timeout 10 playwright-mcp 2>/dev/null | grep -q serverInfo",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "playwright-mcp"
+    },
+    {
+      "polecenie": "pocketbase",
+      "sciezka": "/danaco/programy/bin/pocketbase",
+      "dzial": "web",
+      "do_czego": "PocketBase 0.40.4: backend w jednym pliku - SQLite, konta i logowanie, kolekcje z regułami dostępu, pliki, realtime, REST API i panel administracyjny (/_/). Domyślny --dir wskazuje katalog programu tylko do odczytu - zawsze podawaj --dir w projekcie.",
+      "kiedy_uzywac": [
+        "szybki backend aplikacji albo prototypu bez pisania API",
+        "logowanie użytkowników i baza dla aplikacji mobilnej",
+        "panel administracyjny danych dla klienta"
+      ],
+      "wywolanie": "pocketbase serve --http 127.0.0.1:8090 --dir ./pb_data",
+      "proba": "pocketbase --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "pocketbase",
+      "wersja": "0.40.4"
+    },
+    {
+      "polecenie": "puppeteer-node",
+      "sciezka": "/danaco/programy/bin/puppeteer-node",
+      "dzial": "web",
+      "do_czego": "Skrypty Node sterujace Chrome (puppeteer-core): zrzuty, PDF, klikanie po stronie; puppeteer-node ustawia sciezki.",
+      "kiedy_uzywac": [
+        "skrypt automatyzacji przegladarki w Node",
+        "zrzut albo PDF strony z logika JS"
+      ],
+      "wywolanie": "puppeteer-node skrypt.cjs",
+      "proba": "puppeteer-node -e \"require('puppeteer-core'); console.log('ok')\"",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-web-pomocnicze",
+      "wersja": "puppeteer-core 25.12.0 + Chrome for Test"
+    },
+    {
+      "polecenie": "pwabuilder",
+      "sciezka": "/danaco/programy/bin/pwabuilder",
+      "dzial": "web",
+      "do_czego": "Tworzy i buduje szablon PWA (Vite, service worker, manifest).",
+      "kiedy_uzywac": [
+        "nowa aplikacja PWA od szablonu",
+        "szkielet manifestu i service workera"
+      ],
+      "wywolanie": "pwabuilder create kasa -t default",
+      "proba": "pwabuilder --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "narzedzia-web-pomocnicze",
+      "kiedy_NIE_uzywac": "Pakiet MSIX do Microsoft Store - tylko serwis pwabuilder.com.",
+      "wersja": "0.0.17"
+    },
+    {
+      "polecenie": "python-web",
+      "sciezka": "/danaco/programy/bin/python-web",
+      "dzial": "web",
+      "do_czego": "Python 3.13 środowiska web: Django 6.1, Wagtail 8, Django REST Framework, django-ninja, Celery, Granian i Gunicorn, WhiteNoise, django-allauth, django-unfold, extruct, translate-toolkit i psycopg - uruchamianie projektów Django i Wagtail oraz skryptów webowych.",
+      "kiedy_uzywac": [
+        "uruchom projekt Django albo Wagtail (manage.py)",
+        "panel administracyjny Django z Unfold",
+        "skrypt wyciągający dane strukturalne ze stron (extruct)"
+      ],
+      "wywolanie": "python-web manage.py migrate && python-web manage.py runserver 127.0.0.1:8000",
+      "proba": "python-web -c 'import django, wagtail, rest_framework, celery, unfold, allauth, extruct, translate' >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-web",
+      "wersja": "3.13.15"
+    },
+    {
+      "polecenie": "rails",
+      "sciezka": "/danaco/programy/bin/rails",
+      "dzial": "web",
+      "do_czego": "Ruby on Rails 8: nowe aplikacje, generatory, migracje, serwer deweloperski (Ruby 3.4).",
+      "kiedy_uzywac": [
+        "nowa aplikacja Rails",
+        "praca w istniejacym projekcie Rails"
+      ],
+      "wywolanie": "rails new aplikacja --database=postgresql",
+      "proba": "rails --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "rails",
+      "wersja": "8.1.4 (Ruby 3.4.11)"
+    },
+    {
+      "polecenie": "shadcn",
+      "sciezka": "/danaco/programy/bin/shadcn",
+      "dzial": "web",
+      "do_czego": "shadcn CLI 4: komponenty shadcn/ui do projektu, podglad i wyszukiwanie w rejestrach, budowa rejestru marki, serwer MCP.",
+      "kiedy_uzywac": [
+        "nowy projekt z shadcn/ui",
+        "dodanie komponentu",
+        "rejestr komponentow marki"
+      ],
+      "wywolanie": "shadcn add button card; shadcn view button; shadcn build",
+      "proba": "shadcn --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "shadcn",
+      "wersja": "4.21.0"
+    },
+    {
+      "polecenie": "shot-scraper",
+      "sciezka": "/danaco/programy/bin/shot-scraper",
+      "dzial": "web",
+      "do_czego": "Zrzuty stron i fragmentow (selektor CSS, retina, wiele naraz z YAML, JavaScript przed zrzutem) przez Playwright Chromium.",
+      "kiedy_uzywac": [
+        "zrzut sekcji strony do raportu",
+        "seria zrzutow wielu stron z pliku YAML"
+      ],
+      "wywolanie": "shot-scraper shot https://strona.pl -s '.hero' --width 1440 --retina -o hero.png",
+      "proba": "shot-scraper --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "shot-scraper",
+      "wersja": "1.12"
+    },
+    {
+      "polecenie": "single-file",
+      "sciezka": "/danaco/programy/bin/single-file",
+      "dzial": "web",
+      "do_czego": "Zapisuje strone WWW do jednego pliku HTML ze wszystkimi obrazami, stylami i czcionkami (Chrome 153).",
+      "kiedy_uzywac": [
+        "archiwum strony w jednym pliku",
+        "zapis stanu strony klienta przed zmianami"
+      ],
+      "wywolanie": "single-file https://example.pl strona.html",
+      "proba": "single-file --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "automatyzacja-przegladarki-i-pulpitu",
+      "wersja": "2.16.0"
+    },
+    {
+      "polecenie": "slowa-kluczowe",
+      "sciezka": "/danaco/programy/bin/slowa-kluczowe",
+      "dzial": "web",
+      "do_czego": "Frazy kluczowe z tekstu polskiego (KeyBERT na modelu MMLW, kandydaci z fraz rzeczownikowych spaCy) - SEO, tagi, temat.",
+      "kiedy_uzywac": [
+        "frazy kluczowe artykulu do SEO",
+        "tagi i temat tekstu klienta"
+      ],
+      "wywolanie": "slowa-kluczowe artykul.txt -n 10 --ngram 1-3",
+      "proba": "slowa-kluczowe --help >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "slowa-kluczowe",
+      "wersja": "KeyBERT 0.9 + MMLW"
+    },
+    {
+      "polecenie": "slugify",
+      "sciezka": "/danaco/programy/dzwiek/glos/srodowisko/bin/slugify",
+      "dzial": "web",
+      "do_czego": "python-slugify 9.1 (środowisko dzwiek/glos): zamienia tekst na slug – małe litery ASCII bez polskich znaków, słowa połączone łącznikiem (Zażółć gęślą jaźń → zazolc-gesla-jazn); limit długości, stopwords, własny separator.",
+      "kiedy_uzywac": [
+        "adres URL (slug) z tytułu artykułu",
+        "nazwa pliku bez polskich znaków i spacji"
+      ],
+      "wywolanie": "slugify --max-length 60 --word-boundary 'Cennik usług 2026 – Kraków i okolice'",
+      "proba": "slugify 'Zażółć gęślą jaźń' | grep -q zazolc-gesla-jazn",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    },
+    {
+      "polecenie": "starlight-nowy",
+      "sciezka": "/danaco/programy/bin/starlight-nowy",
+      "dzial": "web",
+      "do_czego": "Nowy portal dokumentacji lub ksiegi marki (Astro Starlight) z gotowego szablonu z zaleznosciami, bez pobierania.",
+      "kiedy_uzywac": [
+        "portal ksiegi marki",
+        "dokumentacja produktu lub baza wiedzy"
+      ],
+      "wywolanie": "starlight-nowy ksiega && cd ksiega && npx astro build",
+      "proba": "test -d /danaco/programy/web/starlight/szablon/node_modules >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "starlight-nowy",
+      "wersja": "Astro 7.3.5 + Starlight 0.42.4"
+    },
+    {
+      "polecenie": "storybook",
+      "sciezka": "/danaco/programy/bin/storybook",
+      "dzial": "web",
+      "do_czego": "Storybook 10: katalog komponentow UI w projekcie (init, build statycznego katalogu, podglad wariantow).",
+      "kiedy_uzywac": [
+        "przeglad komponentow z klientem",
+        "zrzuty stanow komponentu"
+      ],
+      "wywolanie": "storybook init --yes --no-dev && storybook build -o sb",
+      "proba": "storybook --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "storybook",
+      "wersja": "10.6.0"
+    },
+    {
+      "polecenie": "stripe",
+      "sciezka": "/danaco/programy/bin/stripe",
+      "dzial": "web",
+      "do_czego": "Stripe CLI 1.52.0: przekierowanie webhooków na lokalny adres (listen), wyzwalanie testowych zdarzeń (trigger), podgląd logów żądań i operacje na zasobach API (klienci, płatności) w trybie testowym; wymaga klucza testowego (stripe login albo --api-key).",
+      "kiedy_uzywac": [
+        "test płatności i webhooków Stripe na lokalnym serwerze",
+        "wyzwól zdarzenie testowe payment_intent.succeeded",
+        "podgląd żądań API Stripe z projektu"
+      ],
+      "wywolanie": "stripe listen --forward-to localhost:3000/api/webhooks",
+      "proba": "stripe --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "stripe",
+      "wersja": "1.52.0"
+    },
+    {
+      "polecenie": "stylelint",
+      "sciezka": "/danaco/programy/kod/node/bin/stylelint",
+      "dzial": "web",
+      "do_czego": "Stylelint 17.15.0: linter CSS (SCSS i Less przez --custom-syntax) - błędne wartości, duplikaty właściwości i selektorów, niespójny zapis, poprawki --fix. Globalnie nie ma żadnego zestawu reguł: wymaga .stylelintrc.json w projekcie (np. stylelint-config-standard z npm).",
+      "kiedy_uzywac": [
+        "kontrola jakości arkuszy CSS przed publikacją",
+        "automatyczna poprawa stylu CSS (--fix)",
+        "lint SCSS w projekcie strony"
+      ],
+      "wywolanie": "stylelint 'src/**/*.css' --config .stylelintrc.json --fix",
+      "proba": "stylelint --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "stylelint",
+      "obowiazkowy_dla": [
+        "web"
+      ]
+    },
+    {
+      "polecenie": "svgr",
+      "sciezka": "/danaco/programy/bin/svgr",
+      "dzial": "web",
+      "do_czego": "Pliki SVG jako komponenty React/TypeScript (ikony z currentColor, 1em, optymalizacja SVGO).",
+      "kiedy_uzywac": [
+        "zestaw ikon marki do aplikacji React",
+        "znak jako komponent TSX"
+      ],
+      "wywolanie": "svgr --typescript --icon --out-dir src/ikony -- svg/",
+      "proba": "svgr --version >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "zasoby-frontend-svg-ikony-czcionki",
+      "wersja": "8.1.0"
+    },
+    {
+      "polecenie": "symfony",
+      "sciezka": "/danaco/programy/bin/symfony",
+      "dzial": "web",
+      "do_czego": "Symfony CLI: nowe projekty Symfony, lokalny serwer, kontrola wymagan PHP i podatnosci zaleznosci.",
+      "kiedy_uzywac": [
+        "nowy projekt Symfony",
+        "sprawdz podatnosci composer.lock"
+      ],
+      "wywolanie": "symfony new projekt --webapp --no-git",
+      "proba": "symfony version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "symfony",
+      "wersja": "5.20.0"
+    },
+    {
+      "polecenie": "vikunja",
+      "sciezka": "/danaco/programy/bin/vikunja",
+      "dzial": "web",
+      "do_czego": "Zadania i projekty (lista, kanban, Gantt) w jednej binarce; wydanie wzorcowe, instancja per projekt.",
+      "kiedy_uzywac": [
+        "lista zadan albo kanban dla klienta",
+        "prosty menedzer projektow bez Dockera"
+      ],
+      "wywolanie": "vikunja web",
+      "proba": "vikunja version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "vikunja",
+      "wersja": "2.6.0"
+    },
+    {
+      "polecenie": "vite",
+      "sciezka": "/danaco/programy/kod/node/bin/vite",
+      "dzial": "web",
+      "do_czego": "Vite 8.3.0 (silnik Rolldown): serwer deweloperski z odświeżaniem na żywo (HMR), build produkcyjny i podgląd (preview) aplikacji React, Vue, Svelte, Solid oraz stron statycznych z modułami JS; konfiguracja w vite.config.*.",
+      "kiedy_uzywac": [
+        "build produkcyjny aplikacji SPA do katalogu dist",
+        "serwer deweloperski z odświeżaniem na żywo",
+        "podgląd zbudowanej strony lokalnie (vite preview)"
+      ],
+      "wywolanie": "vite build --outDir dist && vite preview --host 127.0.0.1 --port 4173",
+      "proba": "vite --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "vite",
+      "obowiazkowy_dla": [
+        "web"
+      ]
+    },
+    {
+      "polecenie": "vnu",
+      "sciezka": "/danaco/programy/bin/vnu",
+      "dzial": "web",
+      "do_czego": "Nu Html Checker (vnu 26.9.16): walidacja HTML tym samym silnikiem co validator.w3.org - zgodność ze specyfikacją WHATWG, także CSS i SVG; pliki, katalogi, adresy albo stdin, wynik tekst, JSON, XML, gnu. Konfigurowalne reguły i szybki lint - html-validate.",
+      "kiedy_uzywac": [
+        "walidacja HTML jak validator.w3.org",
+        "błędy składni i zagnieżdżeń HTML po zmianie szablonu",
+        "walidacja CSS albo SVG (--also-check-css)"
+      ],
+      "wywolanie": "vnu --errors-only --skip-non-html --format json --stdout dist/ > vnu.json",
+      "proba": "vnu --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "vnu",
+      "obowiazkowy_dla": [
+        "web"
+      ]
+    },
+    {
+      "polecenie": "wagtail",
+      "sciezka": "/danaco/programy/bin/wagtail",
+      "dzial": "web",
+      "do_czego": "Zaklada witryne na CMS Wagtail 8 (Django) z gotowym panelem redakcyjnym.",
+      "kiedy_uzywac": [
+        "witryna z CMS w Pythonie",
+        "serwis tresciowy z redakcja"
+      ],
+      "wywolanie": "wagtail start strona",
+      "proba": "wagtail --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "python-web",
+      "wersja": "8.0"
+    },
+    {
+      "polecenie": "web-ext",
+      "sciezka": "/danaco/programy/bin/web-ext",
+      "dzial": "web",
+      "do_czego": "Lint, uruchomienie i pakowanie rozszerzen przegladarki (Firefox, Chrome) do ZIP.",
+      "kiedy_uzywac": [
+        "sprawdz rozszerzenie przegladarki",
+        "zbuduj paczke rozszerzenia"
+      ],
+      "wywolanie": "web-ext lint && web-ext build",
+      "proba": "web-ext --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "web-ext",
+      "wersja": "10.7.0"
+    },
+    {
+      "polecenie": "wp",
+      "sciezka": "/danaco/programy/bin/wp",
+      "dzial": "web",
+      "do_czego": "WP-CLI: instalacja i obsluga WordPress/WooCommerce z wiersza polecen.",
+      "kiedy_uzywac": [
+        "witryna lub sklep na WordPress",
+        "masowe zmiany w WordPress"
+      ],
+      "wywolanie": "wp plugin install woocommerce --activate",
+      "proba": "wp --version --allow-root >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wordpress-woocommerce",
+      "wersja": "2.12.0"
+    },
+    {
+      "polecenie": "wp-playground",
+      "sciezka": "/danaco/programy/bin/wp-playground",
+      "dzial": "web",
+      "do_czego": "WordPress w PHP-WASM bez serwera i bazy: podglad motywu lub wtyczki, blueprinty, migawki ZIP.",
+      "kiedy_uzywac": [
+        "szybki test wtyczki albo motywu WordPress",
+        "WordPress z blueprintu bez MariaDB"
+      ],
+      "wywolanie": "wp-playground server --port=9400 --mount=.:/wordpress/wp-content/plugins/wtyczka",
+      "proba": "wp-playground --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "wp-playground",
+      "wersja": "3.1.55"
+    },
+    {
+      "polecenie": "wp-playground-cli",
+      "sciezka": "/danaco/programy/kod/node/bin/wp-playground-cli",
+      "dzial": "web",
+      "do_czego": "Surowe WordPress Playground CLI 3.1.55 (PHP-WASM) bez nakładki wp-playground: pobrane wydania WordPressa i witryny polecenia start zapisuje w ~/.wordpress-playground, a zamknięty dom na to nie pozwala (EACCES). Działa sam PHP 8.3 (podpolecenie php); zwykle: wp-playground.",
+      "kiedy_uzywac": [
+        "skrypt PHP w PHP-WASM bez instalacji PHP (wp-playground-cli php)",
+        "diagnoza różnic między wp-playground a surowym CLI"
+      ],
+      "wywolanie": "wp-playground-cli php --wordpress-install-mode=do-not-attempt-installing --skip-sqlite-setup -- -r 'echo PHP_VERSION;'",
+      "proba": "wp-playground-cli php --wordpress-install-mode=do-not-attempt-installing --skip-sqlite-setup --verbosity=quiet -- -r 'echo 7*6;' | grep -q 42",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "kiedy_NIE_uzywac": "Zwykła praca z WordPressem (start, run-blueprint, build-snapshot) — użyj nakładki wp-playground, która przestawia HOME."
+    },
+    {
+      "polecenie": "yake",
+      "sciezka": "/danaco/programy/bin/yake",
+      "dzial": "web",
+      "do_czego": "Frazy kluczowe z pojedynczego tekstu metoda statystyczna (YAKE), bez modelu, takze po polsku (-l pl).",
+      "kiedy_uzywac": [
+        "szybki przeglad fraz w tekscie klienta",
+        "szkic slow kluczowych do meta opisu",
+        "tematy podstron konkurencji"
+      ],
+      "wywolanie": "yake -i tekst.txt -l pl -n 2 -t 15",
+      "proba": "yake -ti 'Pelna ksiegowosc dla spolek' -l pl -n 2 -t 2 >/dev/null",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "analiza-tresci-i-stron-www",
+      "kiedy_NIE_uzywac": "Powazna analiza SEO po polsku - lematyzacja python-tekst-pl albo KeyBERT z MMLW.",
+      "wersja": "0.7.3"
+    },
+    {
+      "polecenie": "zola",
+      "sciezka": "/danaco/programy/bin/zola",
+      "dzial": "web",
+      "do_czego": "Generator stron statycznych (jedna binarka, szablony Tera, Markdown, Sass, indeks wyszukiwania).",
+      "kiedy_uzywac": [
+        "prosta szybka witryna statyczna",
+        "blog albo dokumentacja bez Node"
+      ],
+      "wywolanie": "zola build",
+      "proba": "zola --version >/dev/null 2>&1",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29",
+      "skill": "zola",
+      "wersja": "0.23.6"
+    },
+    {
+      "polecenie": "flask",
+      "sciezka": "/danaco/programy/bin/flask",
+      "dzial": "web",
+      "do_czego": "Flask 3.1 CLI (Werkzeug 3.1) ze środowiska Sereny — uruchamia aplikację Flask (flask --app app run), serwer deweloperski z przeładowaniem i własne polecenia; dostępne tylko pakiety tego środowiska.",
+      "kiedy_uzywac": [
+        "uruchomienie małej aplikacji Flask",
+        "serwer deweloperski aplikacji WWW w Pythonie"
+      ],
+      "wywolanie": "flask --app app run --debug --port 5000",
+      "proba": "flask --version 2>&1 | grep -q 'Flask 3'",
+      "kiedy_NIE_uzywac": "Aplikacja z własnymi zależnościami: środowisko projektu (uv) z własnym Flaskiem.",
+      "status": "dziala",
+      "zweryfikowano": "2026-09-29"
+    }
+  ]
+}

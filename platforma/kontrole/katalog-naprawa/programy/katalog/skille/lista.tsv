@@ -118,7 +118,7 @@ python-dokumenty	tresci	dokumenty/python-dokumenty	docling-serialize docling-too
 dane	narzedzia-danaco	kod/python/srodowiska/dane	fonttools pyftsubset
 gimp	narzedzia-danaco		gimp
 inkscape	narzedzia-danaco		inkscape
-languagetool	narzedzia-danaco	uslugi/languagetool	languagetool languagetool-server
+languagetool	narzedzia-danaco	serwery/languagetool	languagetool languagetool-server
 lefthook	narzedzia-danaco	kod/narzedzia/lefthook	lefthook
 lnav	narzedzia-danaco	kod/narzedzia/lnav	lnav
 manim	grafika	wideo/manim	manimce
@@ -551,3 +551,5 @@ sharp	media-grafika	kod/node	sharp
 verthor	media-wideo		verthor
 svt-av1	media-wideo		SvtAv1EncApp
 terrazzo	grafika	grafika/mermaid	terrazzo
+maszyna-windows	testy	kod/maszyna-windows	maszyna-windows
+msvc-pakiet-chromium	kod	kod/msvc	msvc-pakiet-chromium
