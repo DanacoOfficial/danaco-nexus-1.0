@@ -148,7 +148,8 @@ def main():
     _, identity = claims(tokens["id_token"])
     print(f"   access: alg={head.get('alg')} aud={access.get('aud')} scope={access.get('scope')} exp-iat={access.get('exp', 0) - access.get('iat', 0)}")
     print(f"   id_token: aud={identity.get('aud')} email={'yes' if identity.get('email') else 'no'} email_verified={identity.get('email_verified')} name={'yes' if identity.get('name') else 'no'}")
-    check("id_token for nexus-one-desktop with a verified e-mail", identity.get("aud") in (CLIENT_ID, [CLIENT_ID]) and identity.get("email_verified") is True)
+    # email_verified may be false: Nexus does not block unconfirmed addresses (ADR-0045).
+    check("id_token for nexus-one-desktop with an e-mail", identity.get("aud") in (CLIENT_ID, [CLIENT_ID]) and bool(identity.get("email")))
     refresh = tokens["refresh_token"]
 
     def refreshed(resource):
@@ -162,6 +163,31 @@ def main():
         if status == 200 and body.get("refresh_token"):
             refresh = body["refresh_token"]
         return status, body
+
+    # Nexus One Account (this workspace) trades the sign-in for a Chromium Sync session (RFC 8693).
+    status, _, facade = call(
+        "POST",
+        f"{issuer}/nexus-one2/konto/oauth2/v4/token",
+        {
+            "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+            "client_id": "nexus-browser",
+            "subject_token": tokens["access_token"],
+            "subject_token_type": "urn:ietf:params:oauth:token-type:access_token",
+            "actor_token": tokens["id_token"],
+            "actor_token_type": "urn:ietf:params:oauth:token-type:id_token",
+            "device_name": "Nexus One (smoke)",
+        },
+        form=True,
+    )
+    check("token exchange at Nexus One Account", status == 200 and "refresh_token" in (facade or {}), f"HTTP {status} {facade if status != 200 else ''}")
+    if status == 200:
+        status, _, chrome_sync = call(
+            "POST",
+            f"{issuer}/nexus-one2/konto/oauth2/v4/token",
+            {"grant_type": "refresh_token", "client_id": "nexus-browser", "refresh_token": facade["refresh_token"], "scope": "https://www.googleapis.com/auth/chromesync"},
+            form=True,
+        )
+        check("Chromium Sync token from the facade", status == 200, f"HTTP {status}")
 
     status, sync = refreshed("nexus-one-sync")
     _, sync_claims = claims(sync["access_token"]) if status == 200 else ({}, {})
