@@ -280,6 +280,10 @@ F4 Nexus Account (NestJS) równolegle z kompilacją Chromium; F1 dokumenty resea
   `nexus-account-api` wdrożony na przedsionek i produkcję (12:46 schemat userinfo, 12:49 capabilities);
   dowody: testy integracyjne 9/9, jednostkowe 74/74, smoke przedsionka 31/31, VM.
 - `apply-patches.sh` zostawia indeks Chromium na HEAD (`git reset -q` po nałożeniu) — `feat/omnibox-ask`.
+- Wydanie 1003 zakończone 12:55: Linux opublikowany (apt i dnf instalują 1003), `apt upgrade`
+  1002 → 1003 ok. Cykl 1004 uruchomiony (`logs/cycle-1004.sh`, `logs/cycle-1004.log`): scalenie
+  `feat/omnibox-ask` + testy, Windows + Linux, maszyna Windows, potem Android etap A (z gałęzią
+  `feat/android-branding`: nazwa i ikony Nexus One — `scripts/android-icons.py`).
 - Sync dwóch przeglądarek na przedsionku (1002 Linux): po zalogowaniu `/oauth/authorize` daje 404
   (strona błędu Nexusa) — do wyjaśnienia; o 11:58 to samo logowanie z Windows przeszło.
 
