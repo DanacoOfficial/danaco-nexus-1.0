@@ -1,6 +1,6 @@
 # ADR-0042: Strona startowa z rozmową z Nexus i pasek narzędzi Nexus
 
-- Status: zaakceptowana (układ); znak i pasek modułów — czekają na decyzję właściciela
+- Status: zaakceptowana (1.10.2026: układ, znak, pasek modułów)
 - Data: 2026-10-01
 
 ## Kontekst
@@ -24,13 +24,18 @@ przypięte). Makieta całego okna `docs/design/propozycje-2026-10-01/okno-przegl
 - **Budowa WebUI:** komponenty Design Systemu rejestruje `startPage`; budowa przerywa się, gdy paczka
   zawiera więcej niż jedną kopię Lit (dwie polityki Trusted Types `lit-html` = pusta strona).
 
-## Czeka na właściciela
-- Znak: kierunki Satelita / Przejście / Spirala, gradienty Laguna / Zmierzch. Do decyzji WebUI używa
-  Satelity na Lagunie (`webui/src/brand-mark.ts`); zasoby marki (119 plików, ikony Chromium) nie są
-  generowane ponownie.
-- Pasek modułów po prawej stronie okna (zmiana ramy Views na trzech systemach) — albo przełącznik
-  w nagłówku panelu bocznego.
-- Karta „Ostatnie w Cloud” — zależy od wyboru chmury (ADR-0041 pkt 3).
+## Decyzje właściciela z 1.10.2026
+Wybrana wersja makiety: tryb ciemny z otwartym panelem asystenta (`makieta-ciemna-panel.png`), razem
+z logo i paskiem modułów.
+- **Znak:** kierunek „Satelita” na gradiencie „Laguna” — zastępuje „Bramę” (ADR-0020); zasoby marki
+  (ikony aplikacji, favicony, ikony Chromium, sklepy) generuje się z geometrii w pakiecie brand.
+- **Pasek modułów** (Asystent, Cloud, Kolekcje, Notatki, Historia, ustawienia) przy krawędzi okna,
+  jak w makiecie — zmiana ramy przeglądarki (Views).
+- **Ustawienia użytkownika:** strona paska modułów i panelu asystenta — prawa albo lewa (ta sama
+  preferencja co strona panelu bocznego Chromium, `prefs::kSidePanelHorizontalAlignment`); zwijanie
+  rozmowy na nowej karcie i panelu asystenta; pasek modułów można ukryć.
+- Tryb „Szukaj w plikach” w polu nowej karty i karta „Ostatnie w Cloud” — po wyborze chmury
+  (ADR-0041 pkt 3).
 
 ## Konsekwencje
 - Bramka F9 wymaga odtąd sprawdzenia wyglądu na zbudowanych zasobach w prawdziwej przeglądarce
