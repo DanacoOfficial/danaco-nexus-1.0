@@ -27,6 +27,10 @@ inline constexpr char kProfileKindPref[] = "nexus.profile.kind";
 // Name of the organisation managing the profile (Nexus profile policies,
 // ADR-0048); empty without one.
 inline constexpr char kProfileOrganizationPref[] = "nexus.profile.organization";
+// Whether the profile kind was set by Nexus profile policies (not by the
+// parent panel through Sync), so an unmanaged answer may reset it.
+inline constexpr char kProfileKindFromPolicyPref[] =
+    "nexus.profile.kind_from_policy";
 // Family filtering, set by the parent (synced from Nexus Account):
 //   mode: "blocklist" (everything but `blocked_hosts`) or "allowlist" (only
 //   `allowed_hosts`).

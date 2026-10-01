@@ -482,7 +482,7 @@ export class NexusNewTabApp extends LitElement {
   private renderStatus() {
     const parts: string[] = [];
     if (this.sync && this.sync !== 'off') parts.push(t(SYNC_LABELS[this.sync]));
-    const { used, available } = this.quota ?? {};
+    const { used, available } = this.quota ?? { used: null, available: null };
     if (typeof used === 'number' && typeof available === 'number') {
       parts.push(t('newtabCloudQuota', formatBytes(used), formatBytes(used + available)));
     }
