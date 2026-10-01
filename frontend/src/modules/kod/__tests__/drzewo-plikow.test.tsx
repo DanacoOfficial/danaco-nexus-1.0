@@ -100,7 +100,7 @@ describe("struktura i klawiatura", () => {
     const plik = await wiersz("app.py");
     plik.focus();
     fireEvent.keyDown(plik, { key: "Enter" });
-    expect(f.onSelect).toHaveBeenCalledWith("app.py");
+    await waitFor(() => expect(f.onSelect).toHaveBeenCalledWith("app.py"));
     fireEvent.keyDown(plik, { key: "Home" });
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("treeitem", { name: "src" })));
     fireEvent.keyDown(document.activeElement!, { key: "End" });

@@ -219,6 +219,10 @@ def test_wpisy_rejestru_wskazuja_istniejace_programy() -> None:
     assert not bez_proby, f"wpisy rejestru bez pola proba: {', '.join(bez_proby)}"
 
 
+@pytest.mark.skipif(
+    os.environ.get("NEXUS_PROBY_PROGRAMOW") != "1",
+    reason="próby ponad tysiąca programów sprawdzają stan serwera, nie kod wydania (NEXUS_PROBY_PROGRAMOW=1)",
+)
 def test_proby_programow_z_rejestru(tmp_path: Path) -> None:
     """Pole ``proba`` każdego programu przechodzi tak, jak agent uruchamia programy: bez ekranu.
 
