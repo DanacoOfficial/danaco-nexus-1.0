@@ -126,6 +126,13 @@ describe('strings', () => {
     await startPage(define);
     expect(define).toHaveBeenCalled();
   });
+
+  it('registers the Design System components before the page elements', async () => {
+    const define = vi.fn(() => expect(customElements.get('nx-button')).toBeDefined());
+    await startPage(define);
+    expect(define).toHaveBeenCalled();
+    expect(customElements.get('nx-text-field')).toBeDefined();
+  });
 });
 
 describe('markdown', () => {
